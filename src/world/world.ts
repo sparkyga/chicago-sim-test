@@ -5,7 +5,7 @@ import { loadPack, type Arr } from './format';
 import type { Manifest } from './manifest';
 import { Pool } from './pool';
 import { DeckGrid, type DeckPack } from './decks';
-import { Walks } from './walk';
+import { treadAt, Walks } from './walk';
 import { HeightGrid, type GroundGeo } from './build/ground';
 import type { BoxGeo } from './build/buildings';
 import type { FacadeGeo } from './build/facades';
@@ -41,6 +41,8 @@ interface NearResult {
 }
 
 const RAS = 512; // class raster cells per chunk side
+/** Metres past the line where even the last scenery is about to end. */
+export const FENCE = 100;
 const KEEP = 110; // chunks linger this far past the load radius
 /** Outer edges of the detail bands in metres. */
 const FULL = { trees: [70, 190, 1e6], cars: [70, 400] }, LITE = { trees: [38, 110, 1e6], cars: [40, 260] };
@@ -382,6 +384,16 @@ export class World {
     return true;
   }
 
+  /** Is some of the ground within r of the point still on its way? What lies too far from the player to be loaded does not count. */
+  awaits(x: number, z: number, r: number) {
+    const s = this.man.chunk, [i0, j0] = this.cell(x - r, z - r), [i1, j1] = this.cell(x + r, z + r);
+    for (let j = Math.max(0, j0); j <= Math.min(j1, this.man.nz - 1); j++) for (let i = Math.max(0, i0); i <= Math.min(i1, this.man.nx - 1); i++) {
+      const k = this.key(i, j), cx = this.man.x0 + i * s, cz = this.man.z0 + j * s;
+      if (this.known.has(k) && !this.chunks.has(k) && !this.failed.has(k) && this.dist(i, j) <= this.radius && Math.hypot(Math.max(cx - x, 0, x - cx - s), Math.max(cz - z, 0, z - cz - s)) <= r) return true;
+    }
+    return false;
+  }
+
   get pending() { return this.loading.size + this.ready.length; }
 
   chunkAt(x: number, z: number) {
@@ -441,6 +453,13 @@ export class World {
     return (g(i, j) * (1 - a) + g(i + 1, j) * a) * (1 - b) + (g(i, j + 1) * (1 - a) + g(i + 1, j + 1) * a) * b;
   }
 
+  /** One more lamp in the light that lies on the ground at night: `level` up to 255 in its middle, gone after `r` metres. Call it while the game starts, before the first picture. */
+  lamp(x: number, z: number, r: number, level: number) {
+    const n = this.man.nx * 64, u = (x - this.man.x0) / 4 - 0.5, v = (z - this.man.z0) / 4 - 0.5, k = r / 4;
+    for (let j = Math.max(0, Math.ceil(v - k)); j <= Math.min(n - 1, v + k); j++) for (let i = Math.max(0, Math.ceil(u - k)); i <= Math.min(n - 1, u + k); i++) { const o = (j * n + i) * 4, d = Math.hypot(i - u, j - v) / k; if (d < 1) this.aux[o] = Math.max(this.aux[o], level * (1 - d * d) ** 1.5); }
+    if (U.uAux.value) U.uAux.value.needsUpdate = true;
+  }
+
   /** Bare ground or water surface at a point, ignoring buildings and decks. */
   surface(x: number, z: number): Surface {
     const c = this.chunkAt(x, z), cls = this.classAt(x, z);
@@ -481,6 +500,19 @@ export class World {
     return f;
   }
 
+  /** Where a foot stands over a point: like `floor`, but on steps the way they are drawn. `from` is where somebody comes from: stairs and slopes may
+   *  lead higher than `maxY` from there, walls and decks overhead do not. */
+  footing(x: number, z: number, maxY: number, from: { x: number; y: number; z: number } | null = null) {
+    let f = this.floor(x, z, maxY);
+    if (from) {
+      const far = Math.hypot(x - from.x, z - from.z), h = far > 0.15 ? this.floor(x, z, maxY + far * 0.95) : f;
+      // Halfway there it has to be half as high.
+      if (h.y > maxY && Math.abs(this.floor((x + from.x) / 2, (z + from.z) / 2, maxY + far * 0.5).y - (h.y + from.y) / 2) < 0.2) f = h;
+    }
+    const s = f.prism?.steps, t = s ? treadAt(s, x, z) : null;
+    return t ?? (f.kind === 'deck' ? this.walks.step(x, z, f.y) : f.y);
+  }
+
   /** Lowest underside at or above minY. */
   ceiling(x: number, z: number, minY: number) {
     let y = this.collision.ceiling(x, z, minY);
@@ -497,6 +529,25 @@ export class World {
     return hit;
   }
 
+  /** Is a wall, a roof, a bridge or the ground between two points? Buildings are cut exactly; ground and decks are looked at every two metres or so.
+   *  The ground does not count for whoever is below it. */
+  hidden(ax: number, ay: number, az: number, bx: number, by: number, bz: number): boolean {
+    if (this.collision.between(ax, ay, az, bx, by, bz)) return true;
+    const dx = bx - ax, dy = by - ay, dz = bz - az, n = Math.min(60, Math.ceil(Math.hypot(dx, dy, dz) / 2)), h = Math.abs(dy / n) / 2, S = this.slit, land = ay > this.soil(ax, az);
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n, x = ax + dx * t, z = az + dz * t, y = ay + dy * t;
+      if (land && this.soil(x, z) > y + 0.15) return true;
+      S.lo = y - h; S.hi = y + h; S.hit = false;
+      this.decks(x, z, this.slits);
+      if (S.hit) return true;
+    }
+    return false;
+  }
+  private slit = { lo: 0, hi: 0, hit: false };
+  private slits = (y: number, th: number) => { const S = this.slit; if (y > S.lo && y - th < S.hi) S.hit = true; };
+  /** Height of the terrain alone. */
+  private soil(x: number, z: number) { const c = this.chunkAt(x, z); return c ? c.H.at(x - c.x0, z - c.z0) : this.roughHeight(x, z); }
+
   inPlay(x: number, z: number) { return inRing(this.play, x, z); }
 
   /** Nearest point inside the playable area. */
@@ -511,6 +562,28 @@ export class World {
       if (d < bd) { bd = d; bx = qx; bz = qz; }
     }
     return [bx, bz];
+  }
+
+  /** Metres outside the line around the playable area, negative inside, and the direction that leads out. */
+  past(x: number, z: number): [d: number, nx: number, nz: number] {
+    const p = this.play;
+    let bd = Infinity, bx = 0, bz = 0, k = 0;
+    for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) {
+      const ex = p[i] - p[j], ez = p[i + 1] - p[j + 1], t = Math.max(0, Math.min(1, ((x - p[j]) * ex + (z - p[j + 1]) * ez) / (ex * ex + ez * ez))), qx = p[j] + ex * t, qz = p[j + 1] + ez * t, d = (x - qx) ** 2 + (z - qz) ** 2;
+      if (d < bd) { bd = d; bx = qx; bz = qz; k = j; }
+    }
+    const s = this.inPlay(x, z) ? -1 : 1, d = Math.sqrt(bd);
+    if (d > 0.5) return [s * d, (s * (x - bx)) / d, (s * (z - bz)) / d];
+    const n = (k + 2) % p.length, ex = p[n] - p[k], ez = p[n + 1] - p[k + 1], l = Math.hypot(ex, ez), o = this.inPlay((p[k] + p[n]) / 2 + ez / l, (p[k + 1] + p[n + 1]) / 2 - ex / l) ? -1 : 1;
+    return [s * d, (o * ez) / l, (-o * ex) / l];
+  }
+  /** Within `m` metres of the playable area, on either side of its line. */
+  within(x: number, z: number, m: number) { return this.inPlay(x, z) || this.past(x, z)[0] < m; }
+  /** Nobody gets farther out than this, whatever happens. Long before it `game/edge.ts` has turned them around. */
+  fence(x: number, z: number): [number, number] {
+    if (this.inPlay(x, z)) return [x, z];
+    const [d, nx, nz] = this.past(x, z), o = d - FENCE;
+    return o > 0 ? [x - nx * o, z - nz * o] : [x, z];
   }
 }
 

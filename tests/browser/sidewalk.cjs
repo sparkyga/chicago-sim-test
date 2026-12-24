@@ -29,7 +29,9 @@ const { open, suite } = require('./lib.cjs');
           if (i % 3) continue;
           const own = C.moving.splice(0), r = C.resolve(q.x, q.z, q.y, q.y + 1.7, 0.12, 0.35); // people are solid themselves
           C.moving.push(...own);
-          if (Math.hypot(r.x - q.x, r.z - q.z) > 0.03) o.wall.push(at(q));
+          const deep = Math.hypot(r.x - q.x, r.z - q.z);
+          // Where exactly, how deep, and what they were doing there, so that a rare one can be found again.
+          if (deep > 0.03) o.wall.push(`${q.x.toFixed(2)},${q.z.toFixed(2)} by ${deep.toFixed(2)} m, ${(q.y - W.surface(q.x, q.z).y).toFixed(2)} m up, ${q.mode}, ${i} steps in, seen for ${e ? e.idle.toFixed(1) : 'the first time'}, others ${F.all.filter((u) => u !== w).map((u) => Math.hypot(u.p.x - q.x, u.p.z - q.z)).filter((v) => v < 1.5).map((v) => v.toFixed(2)).join('+') || 'none'}, player ${d.toFixed(2)} m`);
           if (off(w.line, q.x, q.z) > 1.7) o.off.push(at(q));
           for (const u of F.all) if (u !== w && Math.hypot(u.p.x - q.x, u.p.z - q.z) < 0.4) o.touch++;
           for (const k of T.cars) { const fx = q.x - k.x, fz = q.z - k.z; if (Math.abs(fx * k.hx + fz * k.hz) < k.len / 2 && Math.abs(fz * k.hx - fx * k.hz) < k.hw && Math.abs(k.y - q.y) < 2) o.hit.push(at(q)); }

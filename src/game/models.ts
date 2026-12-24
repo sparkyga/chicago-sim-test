@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Shape } from '../world/build/shape';
-import { drawFlag, paint, panel, sign, solid } from './art';
+import type { Air } from './seaplane';
+import { drawFlag, PANE, paint, panel, sign, solid } from './art';
 
 /** Alpha codes understood by the prop material. */
 const LAMP = 1, LIT = 8, GLASS = 9, GLOSS = 10, TAIL = 11, GLOW = 12;
@@ -11,15 +12,21 @@ export interface Model {
   wheels: { o: THREE.Object3D; r: number }[];
   /** Turns with the steering. */
   steer: THREE.Object3D[];
+  /** A steering wheel: turns about its own x. */
+  helm?: THREE.Object3D;
   spin: { o: THREE.Object3D; axis: 'x' | 'y' | 'z'; rate: number }[];
   crank?: THREE.Object3D;
   flames: THREE.Object3D[];
   legs: THREE.Object3D[];
+  /** Moving parts of the seaplane. */
+  air?: Air;
+  /** Arms of the jetpack, which fold down on the ground. */
+  grips: THREE.Object3D[];
 }
-const blank = (): Model => ({ root: new THREE.Group(), wheels: [], steer: [], spin: [], flames: [], legs: [] });
+export const blank = (): Model => ({ root: new THREE.Group(), wheels: [], steer: [], spin: [], flames: [], legs: [], grips: [] });
 
 /** Put a finished shape into a pivot at (x, y, z). Shape points are relative to the pivot. */
-function part(parent: THREE.Object3D, S: Shape, x = 0, y = 0, z = 0) {
+export function part(parent: THREE.Object3D, S: Shape, x = 0, y = 0, z = 0) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   g.add(solid(S));
@@ -201,12 +208,14 @@ export function boat(): Model {
   const m = blank(), S = new Shape();
   hull(S, [[-2.7, -0.28, 0.88, -0.08, 1.02, 0.62], [-0.6, -0.32, 0.98, -0.04, 1.14, 0.66], [1.1, -0.26, 0.86, 0.06, 1.06, 0.76], [2.2, -0.05, 0.5, 0.26, 0.72, 0.86], [3.0, 0.5, 0.03, 0.62, 0.05, 0.95]], WHITE, 0x17646e, 0xe8e2d2, 0.14);
   for (const s of [1, -1]) { const p = [[-2.7, 0.36, s * 0.975], [1.1, 0.46, s * 0.985], [1.1, 0.56, s * 1.015], [-2.7, 0.46, s * 1.0]]; if (s < 0) p.reverse(); S.quad(p[0], p[1], p[2], p[3], 0xe4002b, GLOSS); S.box(0.1, 0.42, s * 0.42, 0.5, 0.28, 0.5, 0xc75b39); S.box(-0.17, 0.72, s * 0.42, 0.1, 0.5, 0.5, 0xc75b39); }
-  S.box(-1.9, 0.36, 0, 0.6, 0.42, 1.6, 0xc75b39); S.box(1.35, 0.62, 0, 0.9, 0.3, 1.5, WHITE, GLOSS); S.quad([1.42, 0.76, 0.74], [1.42, 0.76, -0.74], [0.98, 1.2, -0.62], [0.98, 1.2, 0.62], 0x9cc6d6, GLASS, true);
+  S.box(-1.9, 0.36, 0, 0.6, 0.42, 1.6, 0xc75b39); S.box(1.35, 0.62, 0, 0.9, 0.3, 1.5, WHITE, GLOSS);
   S.box(0.85, 0.62, 0.42, 0.16, 0.3, 0.5, DARK); S.box(-2.86, 0.52, 0, 0.34, 0.5, 0.36, BLACK, GLOSS); S.box(-2.86, 0.0, 0, 0.12, 0.7, 0.1, BLACK); S.box(2.6, 0.92, 0, 0.2, 0.06, 0.12, STEEL); S.box(2.75, 0.98, 0, 0.06, 0.06, 0.1, 0x7dff9a, LAMP);
   S.tube([[-2.5, 0.66, -0.9], [-2.5, 1.35, -0.9]], [0.015, 0.015], 5, STEEL); S.ball(-2.5, 1.38, -0.9, 0.05, 0.05, 0.05, 8, 0xffffff, LAMP);
   m.root.add(solid(S));
+  // The windshield can be looked through: whoever steers from the seat has to see the next buoy.
+  const G = new Shape(); G.quad([1.42, 0.76, 0.74], [1.42, 0.76, -0.74], [0.98, 1.2, -0.62], [0.98, 1.2, 0.62], 0x9cc6d6, GLASS, true); { const p = solid(G); p.material = PANE; p.castShadow = false; p.renderOrder = 3; m.root.add(p); }
   const W = new Shape(); W.tube(Array.from({ length: 13 }, (_, i) => [0, Math.sin(i * 0.5236) * 0.17, Math.cos(i * 0.5236) * 0.17]), Array(13).fill(0.016), 6, BLACK, 0, false); W.beam([0, -0.16, 0], [0, 0.16, 0], 0.03, BLACK);
-  const g = part(m.root, W, 0.72, 0.86, 0.42); g.rotation.z = 0.5;
+  m.helm = part(m.root, W, 0.72, 0.86, 0.42); m.helm.rotation.set(0, 0, 0.5, 'ZYX');
   flagPole(m.root, -2.62, 0.6, 0.55);
   return m;
 }
@@ -245,6 +254,9 @@ export function hover(): Model {
   const B = new Shape(); for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2, c = Math.cos(a), s = Math.sin(a); B.quad([0.04, s * 0.05, c * 0.05], [-0.04, s * 0.94 - c * 0.1, c * 0.94 + s * 0.1], [0.04, s * 0.94 + c * 0.1, c * 0.94 - s * 0.1], [0.04, s * 0.05, c * 0.05], 0x2a2e31, 0, true); }
   B.tube([[-0.08, 0, 0], [0.12, 0, 0]], [0.1, 0.05], 10, RED, GLOSS);
   m.spin.push({ o: part(m.root, B, -1.75, 1.72), axis: 'x', rate: 38 });
+  const H = new Shape(); H.tube(Array.from({ length: 13 }, (_, i) => [0, Math.sin(i * 0.5236) * 0.15, Math.cos(i * 0.5236) * 0.15]), Array(13).fill(0.016), 6, BLACK, 0, false); H.beam([0, -0.14, 0], [0, 0.14, 0], 0.028, BLACK);
+  m.helm = part(m.root, H, 0.52, 1.36, -0.42); m.helm.rotation.set(0, 0, 0.55, 'ZYX');
+  const C = new Shape(); C.beam([0.78, 0.68, -0.42], [0.54, 1.35, -0.42], 0.045, DARK); m.root.add(solid(C));
   return m;
 }
 
@@ -321,5 +333,10 @@ export function jetpack(): Model {
   }
   S.box(-0.1, 0.02, 0, 0.1, 0.36, 0.2, DARK); S.box(-0.22, 0.14, 0, 0.05, 0.05, 0.05, 0x66e0ff, GLOW);
   m.root.add(solid(S));
+  // An arm on each side with a grip to steer by. On the ground they fold down.
+  for (const s of [1, -1]) {
+    const H = new Shape(), z = 0.092 * s; H.tube([[0, 0, 0], [0.09, -0.012, z * 0.8], [0.3, -0.03, z]], [0.02, 0.018, 0.016], 6, 0x3a3f42); H.beam([0.318, -0.045, z], [0.352, 0.09, z], 0.036, BLACK); H.ball(0.354, 0.1, z, 0.022, 0.018, 0.022, 7, RED);
+    m.grips.push(part(m.root, H, -0.08, -0.27, 0.17 * s));
+  }
   return m;
 }

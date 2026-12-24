@@ -40,6 +40,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .tr { right: 18px; top: 18px; justify-items: end; }
 .bl { left: 18px; bottom: 18px; justify-items: start; }
 .dot { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #17252f80; }
+.dot.path { width: 15px; height: 15px; margin: -7.5px; background: radial-gradient(circle, #fff 0 1.6px, transparent 2.3px); box-shadow: 0 0 0 1px #17252f8c, inset 0 0 0 2px #fff, inset 0 0 0 3px #17252f66; }
 .mid { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); display: grid; justify-items: center; gap: 8px; width: min(560px, 60vw); }
 .notes { display: grid; justify-items: center; gap: 6px; }
 .note { background: #17252fe6; color: var(--paper); border-radius: 4px; padding: 8px 14px 6px; font-weight: 600; text-align: center; text-wrap: balance; animation: rise .22s ease-out; transition: opacity .28s; }
@@ -338,6 +339,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
   .mid { bottom: 74px; }
   /* The panel of a vehicle or a game needs the corner, so messages move above it. */
   body:not(.is-touch) .hud:has(.ride:not([hidden])) .mid { bottom: 142px; }
+  body:not(.is-touch) .hud.aloft:not(:has(.ask:not([hidden]))) .mid { bottom: auto; top: 16px; width: min(560px, calc(100vw - 540px)); }
 }
 
 /* ---- while a menu is open ---- */
@@ -490,6 +492,10 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
   .is-touch .mid:has(:is(.job, .task):not([hidden])) .note:nth-last-child(n+2) { display: none; }
   .is-touch .hud:has(.mid .note):has(:is(.job, .task):not([hidden])) .br { visibility: hidden; }
 }
+/* A small game has the screen of a phone to itself: only the clock, its own panel and its buttons stay. */
+.is-touch.playing .hud :is(.mini, .xp, .topkeys, .tl) { display: none; }
+.is-touch.playing .br { top: calc(var(--edge) + env(safe-area-inset-top)); right: auto; left: calc(var(--edge) + env(safe-area-inset-left)); justify-items: start; }
+.is-touch.playing .bl { top: calc(var(--edge) + 66px + env(safe-area-inset-top)); }
 /* One thing at a time on a small screen. With five buttons or more, a title takes the place of the panel for its few seconds. */
 .is-touch .hud:has(.pads > :nth-child(5)):has(.arrive:not([hidden])) .br { visibility: hidden; }
 .is-touch .hud:has(.live.open) :is(.topkeys, .br) { visibility: hidden; }

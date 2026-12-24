@@ -64,12 +64,13 @@ export function kiosk(g: Game) {
 
 - Trees, street furniture and parked cars come from the map data and may stand in the way. `g.world.clearing(ring, { trees, furniture, cars })` leaves them out inside a ring of `[x, z]` corners. With `buildings` or `decks` set it also drops mapped buildings (you draw them then) or platforms and footbridges. `g.world.cut(x, z, top)` lowers a building with a wrong height. Call these when the module registers, not in `build()`.
 - `g.world.enclose(ring, [x, z, yaw])` marks a yard or a pond nobody is to be put into, and where people are let out of it. Teleports, R, vehicles that are called and getting off them keep to it. Only for places without a gate. Call it when the module registers.
+- `src/landmarks/ice.ts` freezes the harbor beside the old angler and North Pond from December 15 to March 5. The ice is a floor like any other (class `C.ICE`). `iceAt(x, z)` gives its height, or null where there is none now; `sweep(x, z, r)` keeps a round spot free of snow; `onIce` hears when a sheet forms or melts. Another sheet is one more outline in `SHEETS`.
 - Positions that two modules share are in `src/landmarks/spots.ts`.
 - A place on the map goes into `src/game/places.ts`. Where a jump to it ends, and what the player looks at from there, goes into `FRONTS` in `src/landmarks/exteriors/fronts.ts`. The suite `fronts` checks that nothing stands in the way. For the pin of a quest or a game, `look: [x, z]` is what the player faces on arrival; the suite `visit` checks it.
 
 ### Surfaces
 
-`M` in `src/game/art.ts` is the last argument of drawing calls: BRICK, STONE, BOARDS, CONCRETE, TILE, IVY (follows the season), FABRIC, CHAINLINK (use `solid(S, true)`), CORRUGATED, LOUVER, CHECKER, POOL, FOLIAGE, SHINGLE, ROCK, MOWN; LAMP and SIGN glow at night, LIT is bright at any hour, GLASS is dark reflecting glass, GLOSS is shiny. `PANE` is the shared see-through glass material. `sign()`, `paint()` and `panel()` make lettering and artwork.
+`M` in `src/game/art.ts` is the last argument of drawing calls: BRICK, STONE, BOARDS, CONCRETE, TILE, IVY (follows the season), FABRIC, CHAINLINK (use `solid(S, true)`), CORRUGATED, LOUVER, CHECKER, POOL, FOLIAGE, SHINGLE, ROCK, MOWN; LAMP and SIGN glow at night, LIT is bright at any hour, GLASS is dark reflecting glass, GLOSS is shiny, SHOW is shiny too and stays readable at night, for what has to be seen from far away. `PANE` is the shared see-through glass material. `sign()`, `paint()` and `panel()` make lettering and artwork.
 
 ### Light indoors
 
@@ -82,10 +83,16 @@ A closed interior needs a `Room`: `{ x, z, a, hx, hz, y0, y1, color, level, keep
 - `g.hud.line(who, text)` for speech, `g.hud.say(text)` for a short notice, `g.hud.announce(big, small, xp)` for a title card (rare).
 - `g.act = { title, keys, note, why, update, view, pose, cancel }` takes over the player: a seat, a batter's box, a train. `update` replaces walking. `keys` lists the controls; **on phones each key in it becomes a button**, so everything an act needs must be in that list and nothing may depend on a mouse click alone. Always give a way out with E, and clean up in `cancel`, which also runs on teleport.
 - On a phone the button for getting off a vehicle has its own code, `Leave`, so that it never triggers what a prompt offers. A key that was taken away (a locked phone, a call, a menu) is not a key that was let go: ask `g.input.slipped(code)` before acting on a release.
-- Input: `g.input.hit('Space')`, `held`, `eat`, `move()` for the direction keys or thumb stick, `key(code, name, label)` for the list.
+- Input: `g.input.hit('Space')`, `held`, `eat`, `move()` for the direction keys or thumb stick, `key(code, name, label)` for the list. A press is seen in the next frame. Whatever goes by time subtracts `g.input.late(code)`, the seconds between the press or the release and that frame: at 30 frames a second it is up to 33 ms.
 - `g.quests.complete(id)`, `has(id)`; `g.progress.gain(n, 'why')`; `g.store.data.counts[k]` and `best[k]` for anything to remember, then `g.store.touch()`.
+<<<<<<< HEAD
 - An act with `easy: true` ends by itself when the player calls a vehicle. In first person the figure is hidden; `landmarks/courts/hands.ts` draws a pair of arms for something held in the hands.
-- A small game with a best result: `g.games.add({ id, name, say, low?, x, z, look? })` when the module registers, `g.games.result(id, value)` at the end of a round. It handles records, XP (20 for the first round, 10 for a new best, three times a day at most) and the journal.
+=======
+- An act with `easy: true` ends by itself when the player calls a vehicle. In first person the figure is hidden; `landmarks/courts/hands.ts` draws a pair of arms for something held in the hands. An act that poses the figure itself and puts the camera where its eyes are returns `'own'` from `view`: then the whole body is drawn but the head.
+>>>>>>> origin/claude/happy-hawking-wbnfga
+- An act with `game: '<id>'` is a small game: unlock messages wait until it is over, and on a phone the small map, the street sign and the buttons at the top make room for it.
+- A small game with a best result: `g.games.add({ id, name, say, low?, x, z, look?, spots?, medals?, top? })` when the module registers, `g.games.result(id, value)` at the end of a round. It handles records, XP (20 for the first round, 10 for a new best, three times a day at most; 30, 50 and 80 for each medal, once) and the journal. `top` is a fourth medal, 100 XP, that nobody hears of before reaching it.
+- At the end of a round every small game shows the same card: `card(g).show({ title, big: '17', unit: 'of 30', ...judge(g, id, 17), dots, facts, who, says })` from `src/ui/card.ts`. `judge` hands the result to `g.games` and gives the medal, the difference to the best and what the next medal asks for. The card goes away after 8 seconds or with `close()`; its keys (Space "Again", E "Leave") belong into the `keys` of the act. `art` draws a little picture of the round. A number in the `keys` of an act belongs to the act, not to the vehicles.
 - `g.fx.burst(...)`, `g.fx.add(...)` for particles. `audio.play(name, level)`, `audio.loop(name, level)`, `audio.tone(...)`, `audio.hiss(...)`; multiply by `audio.near(x, z, range)` for sounds that belong to a place.
 - Time and weather: `g.stage.conditions` (time, cloud, rain, snow, wind, wet), `U.uNight.value` from 0 to 1, `g.live.data.cubs`.
 - `g.each.push((dt) => …)` runs every frame, everywhere, also behind the start screen and while loading. Return early when the player is far away.
@@ -107,14 +114,62 @@ g.marks.push({ id: 'races', title: 'Races', pins: () => list, line: () => course
 - `pins` and `line` are asked up to 20 times a second: return lists that are kept. A pin has `name`, `sub`, `what`, `icon: 'flag'` or a dot with `color`, `medal` and one button `act`. In a line, `dots` are gates, the next one first.
 - A secret quest shows ??? in the journal. `g.quests.hint(id)` shows its `hint` from then on: call it when the player has come close.
 
+## Races
+
+Racing against one's own time, on the water, in the air, on wheels or on foot. A course is data; grid, lights, clock, penalties, ghosts, medals, records, journal page, pins and the line on the maps come with it.
+
+```ts
+g.races.add({
+  id: 'oval', name: 'First laps', line: 'One or two sentences for the card.', kind: 'water', rides: ['boat'], // the first is lent to whoever is on something else
+  start: { x: 2288, z: 868, yaw: Math.PI }, laps: 2, w: 24,
+  gates: [{ x: 2286, z: 990 }, { x: 2322, z: 1068, mark: 'left', yaw: 3.7 }, { x: 2286, z: 890, w: 26, name: 'Home' }],
+  medals: [84, 70, 62, 57.5], // seconds for bronze, silver, gold and the fourth, which nobody hears about before gold
+  at: { x: 2317.6, z: 786, look: [2318, 800] },
+});
+stand(g, 'oval', { x: 2318, z: 789, a: -Math.PI / 2, jetty: 9.5 }); // src/game/race/stand.ts: board, flag, and a jetty with the boat
+```
+
+- The comments in `src/game/race.ts` are the full text. Ids are unique over all kinds: adding one again replaces it. The last gate is the finish. `left` and `right` are single buoys that stay on that side: green cans left, red cones right, always.
+- Ramps, floating booms and one field of steep waves are `over`. Anything else on a course is a `scene`: it gets the running race every frame and may place the camera with `view`. Let it go by `race.t`, so that everybody meets the same thing at the same second. `race.say(text)` puts a line below the clock.
+- Weather never decides: races use `sea`, not the wind. `hour` fixes the time of day.
+- Everything that moves a racer has to run on a fixed step (`STEP` in `vehicles.ts`), or times differ between screens. `tests/sim/races.sim.mjs` plays the same keys at 30, 60 and 144 frames a second and compares.
+- Boats: `src/game/boats.ts`. The table `FEEL` says how each one answers. `node tests/tools/race.mjs feel` puts that into numbers.
+- After a change to a boat or a course the recorded runs and the medals are wrong. In this order: `node tests/tools/race.mjs tune 60 <ids>` searches fast lines for the bot, `people 6 <ids>` sends a beginner, someone with practice and a good driver round, the medals go into the course, `ghosts <ids>` records the runs that ship with the game, and the suites `races` and `courses` check all of it. Medals: the fourth just above the bot's best line, gold for a good run without mistakes, silver for some practice, bronze for whoever gets round.
+- `g.races.gold[id]` takes a fast run that ships with the game. It drives at the pace of the next medal, and as it was recorded once gold is won. A ghost has a colour of its own and draws its line behind it, 1.6 seconds long (`race/ghost.ts`, `race/ribbon.ts`). `tests/browser/races.cjs` checks that one can see it, and races by touch and by controller.
+- In the air (`src/landmarks/races/air.ts`): `y: [lowest, highest]` above the water or ground under a gate; `pylons`, `left`, `right` and the finish are as tall as the highest one may fly. `line: [right of the middle, height]` is where the dotted line goes through: near the inner pylon, over a bridge. It must be clear of everything, the suite `airraces` flies along it. A `rule` with its own `tint` asks for something on the way through, such as flying on edge.
+- After a change to an air course or to `src/game/flight.ts`: `.v2/tools/plane/bot.mjs` searches the best line, `ghosts.mjs` records the fast run from it, `people.mjs` lets simulated people with mouse, keys and thumb fly the course and says who misses which gate. Then set the medals.
+
+## Flights
+
+`new Sortie(g, title, from, { update, board, again, news, view, end, game })` in `src/landmarks/seaplanes/sortie.ts` puts the player into a lent seaplane, on the water or in the air, and brings them back to the jetty. `board` is a clock or a score at the top, `news` hears what happens to the plane (`loop`, `roll`, `down`, `splash` and so on), `over = true` ends a round and leaves only the keys that are still needed. `controls()` in `src/game/pilot.ts` gives the keys of the plane for keyboard, phone and controller.
+
+Spray, wakes and smoke can be used by anything: `Spray` (whole sheets of water, up to as many as asked for), `Wake` (a ribbon behind something that floats), `Smoke` (a trail that hangs in the air), all in `src/render/`.
+
 ## People
 
 There are two kinds, and neither may be mistaken for a player's avatar. The game is for one player now, but avatars should stay recognisable.
 
-- `People` (`src/render/people.ts`) draws many plain figures in two draw calls: fans, passengers, visitors, staff. Moving them is up to the caller. `folk(rnd)` makes up someone in dull, single-colour clothes. No prints, no names.
+- `People` (`src/render/people.ts`) draws many plain figures in two draw calls: fans, passengers, visitors, staff. Moving them is up to the caller. `folk(rnd)` makes up someone in dull, single-colour clothes. No prints, no names. `WEAR.shorts` and `WEAR.barefoot` are for the beach.
 - `Locals` (`src/game/locals.ts`) are people the player can talk to: `g.locals.add({ id, name, job, x, z, yaw, mode, folk, lines })`. They stand still, carry a small speech mark, say one line per visit and give 20 XP the first time, 5 for each new line and 5 for waving back. They never call out, follow or block the way. Nobody can walk through them; that comes by itself.
 
+A move made by hand is a few key poses and a smooth way through them: `const THROW = new Keyed([{ t: -1, hip, R, L, rf, lf, … }, …])`, with 0 as the moment that counts (`src/anim/keys.ts`, examples in `src/landmarks/lawn/moves.ts`). The player and people play the same one: `avatar.update(dt, 'ride', 0, { motion: { motion: THROW, t: THROW.at(T) } })`, `person.move = { motion: THROW, t: THROW.at(T) }`. Whoever plays it decides how `T` runs: held back while a button is down, fast on the way through. Feet with the same place in neighbouring keys do not slide, and `THROW.feet` keeps them on the ground while the figure turns. `node tests/tools/strip.mjs out.png --with src/landmarks/lawn/moves.ts move:STONE` films it, and the suite `moves` checks joints and feet.
+
 Keep both few. One or two locals per landmark, about fifteen in the whole city. Lines are one or two short sentences: something true about the place, a hint, a bit of dry humour. First names only, never a real person.
+
+## The edge of the map
+
+`World.play` is the outline. There is no wall on it: road works stand 4 m outside, and past them one gets up to 90 m farther before being led home.
+
+- `src/game/edge.ts` runs after every step of the player, on foot or in any vehicle. On land it slows the way out from 55 m on, turns people around on the side with more room and leads them back along the way they came, cars in the lane for it, until they steer themselves. A bus backs out. Whoever is wedged, or keeps pushing for 18 seconds without getting anywhere, is fetched with a veil, vehicle and all. On the lake a current runs home from the buoys, in the air the wind turns the nose from 150 m before the line on.
+- `World.past(x, z)` gives the metres outside, negative inside, and the direction that leads out. `within(x, z, m)` is the test to use where a thing may lie a little outside, `inPlay` where it may not. Nobody passes `FENCE`, 100 m.
+- A craft that turns back by itself sets `vehicle.edge = 1` every frame while it does. It then gets the wind, but nobody turns it a second time.
+- `src/landmarks/border/line.ts` finds every street, alley, track, river and trail that leads out, from the map's own data, so it stays right when the map is rebuilt. A street stays open only if a lane of the traffic leads through it. `zones.ts` decides what closes the others: `plan()` deals out the rows of `fronts.ts` and the designs so that neighbours differ, and the alleys theirs. A big street gets something of its own by an entry in `GATES` (`gates.ts`), named after the street and the side it leaves by: `n`, `s` or `w`.
+- A design is a function `(Z, h, m)` that draws behind the row with the parts of `parts.ts`: +x points into the city, `h` is half the width of the street, `m` is 1 or -1 for the way round. Keep the first two metres behind the row free, one gets past it on the side of `m`.
+- Words are in `art.ts`. `LOCAL` has the line for each street by name, and a second one for its other end; `ALLEY` has those of the alleys. No sign says what another one says. Two short lines, dry, no exclamation marks.
+- `close()` in `line.ts` tells the traffic: `net.shut` marks closed roadways, `net.dead` single lanes from which every move leads into one. Nobody takes either, so check both when choosing a way for a car. A turn into a dead lane goes into the lane beside it. Outside the line cars may turn into a closed street, and are gone 30 m behind the corner.
+- `Zone.lamp` and `Zone.flasher` blink by themselves and glow at night. `g.world.lamp(x, z, r, level)` puts one more pool of lamplight on the ground, for every surface; call it while the game starts.
+
+The suites `border` (what stands there, who gets past), `over-land`, `over-gates` and `over-wet` (trips over the line) cover all of it. `SPOTS=300 WHY=1` makes the trips more and talkative.
 
 ## Animals and traffic
 

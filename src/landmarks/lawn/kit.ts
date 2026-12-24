@@ -73,10 +73,11 @@ export class Hold {
   step(dt: number, least = 0.1): '' | 'down' | 'up' | 'tap' | 'off' {
     const I = this.kit.g.input;
     if (this.on && this.kit.broken) { this.t = -1; return 'off'; }
-    if (!this.on) { if (!I.hit(this.code)) return ''; I.eat(this.code); this.t = 0; this.kit.broken = false; audio.hiss(760, 0.6, 0.05, 0.16, 0, 0.05, 'bandpass', 420); return 'down'; }
+    if (!this.on) { if (!I.hit(this.code)) return ''; I.eat(this.code); this.t = I.late(this.code); this.kit.broken = false; audio.hiss(760, 0.6, 0.05, 0.16, 0, 0.05, 'bandpass', 420); return 'down'; }
     this.t += dt;
     if (I.held(this.code)) return '';
     if (I.slipped(this.code)) { this.t = -1; return 'off'; }
+    this.t = max(0, this.t - I.late(this.code)); // it was let go a little before this frame
     if (this.t < least) { this.t = -1; return 'tap'; }
     return 'up';
   }
@@ -106,6 +107,7 @@ export class Kit {
     this.dots = new Many(S, DOTS + 1);
     this.dots.mesh.visible = false; this.dots.mesh.name = 'lawn-dots';
     for (let i = 0; i < 4; i++) { const e = el('div'); e.style.cssText = MARK; e.hidden = true; g.hud.root.append(e); this.words.push({ e, tag: '', x: 0, y: 0, z: 0, t: 0, px: 0, pz: 0 }); }
+    this.people.root.userData.people = this.people; // for film strips
     g.stage.scene.add(this.dots.mesh, this.people.root);
     g.each.push((dt) => this.each(dt));
   }
@@ -207,7 +209,7 @@ export class Kit {
   figure(dt: number, x: number, y: number, z: number, yaw: number, pose: Pose) {
     const A = this.g.avatar;
     A.root.position.set(x, y, z); A.root.rotation.set(0, yaw + PI / 2, 0);
-    A.update(dt, 'ride', 0, { pose });
+    A.update(dt, 'ride', 0, { pose, exact: true });
   }
   /** A point in the avatar's frame (+x forward, +y up, +z right) as a point in the world. */
   near(x: number, y: number, z: number, yaw: number, p: V3): V3 { const a = yaw + PI / 2, c = cos(a), s = sin(a); return [x + p[0] * c + p[2] * s, y + p[1], z - p[0] * s + p[2] * c]; }
@@ -232,7 +234,7 @@ export function swingPose(f: number, o: { rise?: number; reach?: readonly [numbe
   const twist = clamp(-f * (o.full ? 0.42 : 0.16), -1.05, 1.15), shift = o.full ? -s * 0.06 : 0, up = o.full ? k * 0.05 : 0;
   return { hands, shaft, pose: {
     hip: [-0.06 + rx * 0.4, HIP - 0.05 + up, shift + rz * 0.4], lean: lean * (1 - 0.45 * k) - rise * 0.7 + rx * 0.3, twist, look: 0.5 * (1 - k * (f < 0 ? 1 : 0.4)),
-    hands: [[hands[0] + shaft[0] * 0.05, hands[1] + shaft[1] * 0.05, hands[2] + shaft[2] * 0.05 + 0.02], [hands[0] - shaft[0] * 0.05, hands[1] - shaft[1] * 0.05, hands[2] - shaft[2] * 0.05 - 0.02]],
+    hands: [[hands[0] + shaft[0] * 0.045, hands[1] + shaft[1] * 0.045, hands[2] + shaft[2] * 0.045], [hands[0] - shaft[0] * 0.045, hands[1] - shaft[1] * 0.045, hands[2] - shaft[2] * 0.045]], bar: [shaft, shaft],
     feet: [[0.02, ANKLE + (f < -1.2 ? 0.05 : 0), o.full ? 0.21 : 0.15], [0.02, ANKLE, o.full ? -0.21 : -0.15]], toe: [f < -1.2 && o.full ? -0.7 : 0, 0],
     bend: [[-0.5, -0.6, 0.55], [-0.5, -0.6, -0.55]],
   } };

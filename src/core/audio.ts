@@ -38,6 +38,8 @@ class Audio {
 
   /** Is anybody listening? */
   get on() { return !!this.ctx && !this.hushed && this.vol > 0; }
+  /** The sound engine and the way to the loudspeaker, for whoever builds a longer sound of their own; null before the first click. */
+  get desk() { return this.ctx ? { c: this.ctx, out: this.out as AudioNode } : null; }
   /** Side of the next notes, -1 left to 1 right. Set it back to 0 afterwards. */
   pan = 0;
 
@@ -50,14 +52,14 @@ class Audio {
     return g;
   }
 
-  /** One note, for places that bring their own sounds: frequency, loudness, length in seconds, wave shape, start, attack, end frequency. */
-  tone(f: number, level: number, decay: number, type: OscillatorType = 'sine', at = 0, attack = 0.005, to = f) {
+  /** One note, for places that bring their own sounds: frequency, loudness, length in seconds, wave shape, start, attack, end frequency; and the only band of it that gets through (frequency, sharpness), as from a small radio. */
+  tone(f: number, level: number, decay: number, type: OscillatorType = 'sine', at = 0, attack = 0.005, to = f, band?: readonly [number, number]) {
     if (!this.ctx) return;
     const o = this.ctx.createOscillator(), t = this.ctx.currentTime + at;
     o.type = type;
     o.frequency.setValueAtTime(f, t);
     if (to !== f) o.frequency.exponentialRampToValueAtTime(to, t + attack + decay);
-    o.connect(this.env(level, attack, decay, at));
+    if (band) { const b = this.ctx.createBiquadFilter(); b.type = 'bandpass'; [b.frequency.value, b.Q.value] = band; o.connect(b).connect(this.env(level, attack, decay, at)); } else o.connect(this.env(level, attack, decay, at));
     o.start(t);
     o.stop(t + attack + decay + 0.05);
   }
@@ -82,7 +84,13 @@ class Audio {
     switch (name) {
       case 'step': this.hiss(200 + Math.random() * 60, 0.7, 1.0 * L, 0.07, 0, 0.003, 'lowpass'); this.hiss(1500 + Math.random() * 600, 0.8, 0.2 * L, 0.045, 0.012); break; // heel, then sole
       case 'step-soft': this.hiss(650 + Math.random() * 350, 0.5, 0.22 * L, 0.11, 0, 0.02); break;
+      case 'step-snow': this.hiss(200, 0.7, 0.45 * L, 0.05, 0, 0.004, 'lowpass'); this.hiss(1300 + Math.random() * 300, 1.3, 0.34 * L, 0.06, 0, 0.012, 'bandpass', 750); this.hiss(2700, 0.8, 0.14 * L, 0.05, 0.045, 0.012); break;
+      case 'step-sand': this.hiss(950 + Math.random() * 200, 0.6, 0.26 * L, 0.12, 0, 0.018, 'bandpass', 480); this.hiss(3300, 0.5, 0.08 * L, 0.1, 0.03, 0.02); break;
+      case 'step-gravel': this.hiss(230, 0.7, 0.5 * L, 0.05, 0, 0.003, 'lowpass'); for (const t of [0, 0.022, 0.05]) this.hiss(2100 + Math.random() * 1600, 1.6, 0.13 * L, 0.03, t + Math.random() * 0.01); break;
+      case 'step-wood': this.tone(128 + Math.random() * 26, 0.17 * L, 0.08, 'sine', 0, 0.002, 96); this.hiss(430, 1.1, 0.5 * L, 0.045, 0, 0.003, 'lowpass'); this.hiss(1700, 1, 0.08 * L, 0.03, 0.012); break;
+      case 'step-water': this.hiss(650 + Math.random() * 200, 0.7, 0.42 * L, 0.14, 0, 0.012, 'bandpass', 1700); this.hiss(3100, 0.6, 0.17 * L, 0.2, 0.05, 0.03); break;
       case 'step-metal': this.tone(310 + Math.random() * 60, 0.05 * L, 0.12, 'triangle'); this.hiss(1800, 2, 0.05 * L, 0.05); break;
+      case 'step-ice': this.hiss(2300 + Math.random() * 900, 0.9, 0.16 * L, 0.07, 0.01, 0.012, 'bandpass', 1300); this.hiss(240, 0.8, 0.5 * L, 0.06, 0, 0.003, 'lowpass'); if (Math.random() < 0.1) this.tone(900 + Math.random() * 500, 0.03 * L, 0.12, 'sine', 0.05, 0.004, 420); break; // a crust that gives, and now and then the ice answers
       case 'land': this.hiss(180, 0.8, 0.35 * L, 0.14); break;
       case 'bell': for (const at of [0, 0.16]) { this.tone(2350, 0.16 * L, 0.7, 'sine', at); this.tone(3710, 0.08 * L, 0.45, 'sine', at); } break;
       case 'beep': this.tone(880, 0.10 * L, 0.12, 'square'); this.tone(880, 0.10 * L, 0.12, 'square', 0.18); break;
@@ -120,7 +128,7 @@ class Audio {
   }
 
   /** Continuous sound, adjusted every frame. Level 0 fades it out. */
-  loop(name: 'engine' | 'motor' | 'jet' | 'rotor' | 'hover' | 'water' | 'wind' | 'rain' | 'train' | 'crowd' | 'surf' | 'hum' | 'city' | 'breeze' | 'crickets' | 'cicadas', level: number, pitch = 1) {
+  loop(name: 'engine' | 'motor' | 'jet' | 'rotor' | 'hover' | 'water' | 'wind' | 'rain' | 'train' | 'crowd' | 'surf' | 'hum' | 'city' | 'breeze' | 'crickets' | 'cicadas' | 'prop', level: number, pitch = 1) {
     const l = this.loops.get(name);
     if (!this.ctx) return;
     if (l) l.set(level, pitch); else if (level > 0.001) { const n = this.make(name); this.loops.set(name, n); n.set(level, pitch); }
@@ -155,6 +163,7 @@ class Audio {
       case 'motor': osc(120, 'triangle', 0.16); osc(241, 'sine', 0.06); break;
       case 'jet': air(420, 0.5, 0.75); air(1500, 0.7, 0.28); break;
       case 'rotor': air(170, 0.7, 0.8, 'bandpass', 11); osc(68, 'sawtooth', 0.10, 220); break;
+      case 'prop': osc(74, 'sawtooth', 0.3, 520); osc(37, 'square', 0.16, 260); osc(111.6, 'triangle', 0.12); air(240, 0.8, 0.42, 'bandpass', 37); break;
       case 'hover': air(260, 0.7, 0.6, 'bandpass', 23); osc(92, 'sawtooth', 0.12, 260); break;
       case 'water': air(900, 0.5, 0.4); break;
       case 'wind': air(380, 0.8, 0.6); break;
