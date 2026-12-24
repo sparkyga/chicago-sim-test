@@ -103,7 +103,7 @@ export class Shop {
     const wall = (x0: number, z0: number, x1: number, z1: number, y0: number, y1: number) => B.block([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], y0, y1);
     wall(D - 0.2, -W / 2, D + 0.02, W / 2, down, H); wall(0, W / 2 - 0.14, D, W / 2, down, H); wall(0, -W / 2, D, -W / 2 + 0.14, down, H); wall(-0.02, -W / 2, D, W / 2, 2.84, H); wall(-0.02, -W / 2, D, W / 2, down, 0.01);
     wall(D - 0.8, at(3.16), D - 0.2, at(0.3), 0, 1.4); wall(COUNTER.x0, at(COUNTER.u1), COUNTER.x1, at(COUNTER.u0), 0, COUNTER.v); B.block([[-0.02, -W / 2 - 0.12], [D + 0.22, -W / 2 - 0.12], [D + 0.22, W / 2 + 0.12], [-0.02, W / 2 + 0.12]], 3.42, H);
-    B.post(MAX.x, at(MAX.u), 0.27, 0, 1.8, true); // nobody gets in there, but if somebody does they do not walk through her
+    B.post(MAX.x, at(MAX.u), 0.27, 0, 1.8); B.solids.posts.at(-1)!.soft = false; // nobody gets in there, but if somebody does they do not walk through her
     const window = pressing(list.length ? list : [{ n: 1, what: 'sleeve', at: new THREE.Matrix4().makeScale(0, 0, 0) }]), see = new THREE.Mesh(geometry(pane.done()), PANE); see.renderOrder = 3;
     const spare = pressing([{ n: 8, what: 'record', at: new THREE.Matrix4().makeTranslation(PLATE.x, PLATE.v, at(PLATE.u)), spin: true }]); spare.mesh.visible = this.clock === 2;
     const [rx, , rz] = B.world(D / 2, 0, 0), extra: THREE.Object3D[] = [art.mesh(0.25), see, window.mesh, clock, watch, spare.mesh];

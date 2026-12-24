@@ -351,7 +351,7 @@ void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
   float s = max(dot(R, uSunDir), 0.0);
   glow += uSunCol * (pow(s, 220.0) * 1.1 + pow(s, 24.0) * 0.10) * open_;
   // Glitter toward the sun: single facets that flash up, as large as a few pixels at any distance.
-  if (uSunCol.r > 0.02) {
+  if (uSunCol.r > 0.05 && uFog.y < 0.002) {
     vec3 F = normalize(vec3(-V.x, V.y + 0.02, -V.z)); vec2 e = normalize(F.xz + 1e-4), u = uSunDir.xz / max(length(uSunDir.xz), 0.01);
     float way = pow(max(dot(e, u), 0.0), 26.0) * smoothstep(0.75, 0.05, abs(F.y - uSunDir.y)) * open_;
     if (way > 0.02) {

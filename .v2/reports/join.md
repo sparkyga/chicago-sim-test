@@ -23,7 +23,7 @@ Branch `claude/v2-join`. Pictures: `join-bridges.jpg`, `join-streets.jpg`.
 
 ## Checks
 
-- New suite `lanes` drives every lane and turn of the traffic by points of 1.5 m: road under the wheels, no step, nothing solid, 3.2 m of room (2.4 m in alleys), then the walks under the railroad and the tunnel. By default the mended places and a random fifth of the map; `SIM_ALL=1` for everything. The whole map had 487 bad points of 650,000 at the beginning. 44 were left: 30 in alleys and a side street with 2.5 to 3.2 m of room, the rest at road works, one alley and three small bumps.
+- New suite `lanes` drives every lane and turn of the traffic by points of 1.5 m: road under the wheels, no step, nothing solid, 3.2 m of room (2.4 m in alleys), then the walks under the railroad, on foot as well, and the tunnel. By default the mended places and a random fifth of the map; `SIM_ALL=1` for everything. The whole map had 487 bad points of 650,000 at the beginning. 44 were left: 30 in alleys and a side street with 2.5 to 3.2 m of room, the rest at road works, one alley and three small bumps.
 - New suite `ramps` watches the expressway ramps from beside the road. All 21 places, 180 s each: nobody stood for more than 43 s, and that was at a red light.
 - `hawk`: the check for two hedges on Sheffield Avenue had lost its hedges. It now runs into the ends of all hedges within reach. The camera is judged over 3 and 5 rounds instead of 1 and 3, because one ball moves the result by 7 %; the limits are the same. "No cars" in Lincoln Park means none on the field: the new map has some at a curb 46 m away.
 - `stations`: see Diversey.
@@ -38,13 +38,18 @@ Branch `claude/v2-join`. Pictures: `join-bridges.jpg`, `join-streets.jpg`.
 
 ## Ladders
 
-@LADDERS@
+`public/data/ladders.bin` was completed with the sweep of the whole map, the last time on the state with `houses` merged: 1,374 ladders and 66 doors, 17 KB. Five courts got theirs in that last run; a sweep after it was not made. Without a way out remain two places in the water:
+
+- a pool of 4 m² behind the quay wall at Ashland Avenue (-1516, -266), where the river of the new map reaches farther than the wall;
+- a single cell of water in a pier (1734, -531), 0.3 m².
+
+R helps in both. `tinker` passes: the putter is offered at the mini golf hut.
 
 ## Wrong or approximate, for `LOG.md`
 
 - Cortland Street stays 26.6 m wide; the map's outline of the real bridge is 18.4 m. The game "The gap" is built on this width, so it was not changed.
 - The roadways of Damen, North and Ashland are wider between their trusses than the streets that lead to them. The outer lanes are painted, but no car uses them.
 - Parked cars on Sheffield appear when a round begins and go when it ends.
-- The walk below the Drive at Belmont is uneven at the foot of the wall.
+- The walks below the Drive at Belmont and at North Avenue are uneven at the foot of the wall.
 - The abutment walls, the tiles and lamps of the tunnel and the legs under the school's walkway are guessed.
 - Seen once in four runs on the common branch before the newest traffic fixes, not since: a jam of seven cars on Belmont Avenue at (43, -2217).
