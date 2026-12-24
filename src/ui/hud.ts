@@ -86,6 +86,9 @@ export class Hud {
   touch = false;
   /** How to do something, for the way the player is playing. */
   how(keys: string, fingers: string) { return this.touch ? fingers : keys; }
+  /** In the seaplane messages stand at the top, or in a small window they would lie over the plane. */
+  aloft(on: boolean) { if (on !== this.up) { this.up = on; this.root.classList.toggle('aloft', on); } }
+  private up = false;
   /** The aiming dot only helps in first person. */
   dot(on: boolean) { show(this.aim, on); }
   ready(label = 'Start', again = false) { this.go.disabled = false; text(this.go, label); show(this.again, again); this.go.focus(); }

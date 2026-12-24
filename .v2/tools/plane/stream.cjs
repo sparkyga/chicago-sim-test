@@ -11,7 +11,7 @@ const { open } = require('../../../tests/browser/lib.cjs');
       const v = G.current; v.place(x, y, z, yaw); v.flight.launch(68); v.flight.hold = y;
       let near = 1e9, bare = 0, n = 0; const ms = []; sim.input.set('ShiftLeft', true);
       const t0 = performance.now(); let last = t0;
-      while (performance.now() - t0 < 16000) {
+      while (performance.now() - t0 < 10000) {
         const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
         if (dt > 0) { const a = performance.now(); sim.advance(dt, dt); ms.push(performance.now() - a); n++; if (!sim.world.isReady(v.x, v.z, 30)) bare++; let r = 30; while (r < 600 && sim.world.isReady(v.x, v.z, r)) r += 30; near = Math.min(near, r); }
         await new Promise((r) => setTimeout(r, 8));

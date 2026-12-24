@@ -7,6 +7,7 @@ import type { Fx } from '../render/fx';
 import { Smoke, Streaks } from '../render/smoke';
 import type { World } from '../world/world';
 import { MID, SPAN, V, type News } from './flight';
+import { TIP } from './seaplane';
 import type { Drive, Vehicle } from './vehicles';
 
 const PI = Math.PI, clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v), wrap = (a: number) => { a %= PI * 2; return a > PI ? a - PI * 2 : a < -PI ? a + PI * 2 : a; }, ease = (r: number, dt: number) => 1 - Math.exp(-r * dt);
@@ -27,6 +28,7 @@ export class Pilot {
   private dist = 11; private rise = 0; private stay = 0;
   private smoke = new Smoke(); private streaks = new Streaks();
   private spray = 0; private told = 0; private hint = 0;
+  private lean = 0; private press = 0; private sway = 0;
   private held = new THREE.Quaternion(); private want = new THREE.Quaternion(); private q = new THREE.Quaternion(); private m = new THREE.Matrix4(); private a = new THREE.Vector3(); private b = new THREE.Vector3(); private c = new THREE.Vector3(); private o = new THREE.Vector3();
   /** Everything that happens to the plane, for whoever counts. */
   readonly onNews: ((n: News, v: Vehicle) => void)[] = [];
@@ -75,16 +77,20 @@ export class Pilot {
     this.rise += ((v.grounded ? 2.9 : 3.9) - this.rise) * ease(2.5, dt);
   }
 
-  /** From behind. */
-  third(dt: number, rig: Rig, v: Vehicle, P: Player) {
+  /** From behind. On a phone held upright from further away, or the wings would fill the picture. */
+  third(dt: number, rig: Rig, v: Vehicle, P: Player, aspect: number) {
     if (this.cut) { rig.cut(); this.cut = false; this.dist = 10.5; this.rise = 2.9; }
-    rig.third(dt, v.x, v.y + this.rise, v.z, P.yaw, P.pitch, this.dist, 0, -this.roll);
+    const k = 1 + 0.4 * clamp((1 - aspect) / 0.5, 0, 1);
+    rig.third(dt, v.x, v.y + this.rise * (0.6 + 0.4 * k), v.z, P.yaw, P.pitch, this.dist * k, 0, -this.roll);
   }
 
   /** From the seat. Rolls and loops go all the way round; in turns the horizon leans a little less than the wings. */
   first(dt: number, rig: Rig, cam: THREE.PerspectiveCamera, v: Vehicle, P: Player) {
     const f = v.flight!, R = v.model.root, T = f.trick;
-    this.o.set(...v.def.eye).applyQuaternion(R.quaternion).add(R.position);
+    // The head is not screwed to the seat: pulling presses it down, a roll leaves it a little behind.
+    const press = v.grounded ? 0 : f.load, tip = clamp(-wrap(v.roll - this.lean) * 0.09, -0.07, 0.07);
+    this.lean = v.roll; this.press += (press - this.press) * ease(6, dt); this.sway += (tip * 9 - this.sway) * ease(7, dt);
+    this.o.set(v.def.eye[0] - this.press * 0.02, v.def.eye[1] - this.press * 0.045, clamp(this.sway, -0.06, 0.06)).applyQuaternion(R.quaternion).add(R.position);
     this.a.set(1, 0, 0).applyQuaternion(R.quaternion); this.b.set(0, 1, 0).applyQuaternion(R.quaternion);
     const aim = this.aiming(v) || (v.grounded && f.aimYaw !== null);
     if (aim) { const cp = Math.cos(P.pitch); this.a.set(-Math.sin(P.yaw) * cp, Math.sin(P.pitch), -Math.cos(P.yaw) * cp); }
@@ -120,7 +126,7 @@ export class Pilot {
     }
     // Where the tips are, for the streaks of a hard turn.
     if (!this.streaks.mesh.parent) this.scene.add(this.streaks.mesh);
-    const tip = (k: number): [number, number, number] => { this.a.set(0.55, 3.02, k * SPAN).applyQuaternion(R.quaternion).add(R.position); return [this.a.x, this.a.y, this.a.z]; };
+    const tip = (k: number): [number, number, number] => { this.a.set(TIP[0], TIP[1], k * SPAN).applyQuaternion(R.quaternion).add(R.position); return [this.a.x, this.a.y, this.a.z]; };
     this.streaks.add(dt, [tip(1), tip(-1)], v.grounded ? 0 : clamp((f.load - 0.62) / 0.35, 0, 1), cam);
     if (f.smoke) this.busy = true;
     if (f.smoke && !this.smoke.points.parent) this.scene.add(this.smoke.points);

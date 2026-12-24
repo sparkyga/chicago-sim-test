@@ -8,7 +8,12 @@ const { open } = require('../../../tests/browser/lib.cjs');
   while (a.length) { const k = a.shift(); if (k === '--first' || k === '--ui') o[k.slice(2)] = true; else if (k.startsWith('--')) { const n = k.slice(2); if (n in st) st[n] = a.shift(); else o[n] = a.shift(); } else views.push(k); }
   if (o.near) st.viewRadius = Number(o.near);
   const [w, h] = o.size.split('x').map(Number), { b, p, errs } = await open({ w, h, settings: st, save: { tutorial: true, xp: 9999, camera: { foot: 'third', ride: o.first ? 'first' : 'third' } } }), shots = [];
-  await p.evaluate(async (at) => { await sim.teleport(...at); sim.garage.summon('plane'); window.v = sim.garage.current; window.adv = (s, ...k) => { for (const c of k) sim.input.set(c, true); sim.advance(s); for (const c of k) sim.input.set(c, false); }; sim.advance(0.5); }, o.at.split(',').map(Number));
+  await p.evaluate(async (at) => { await sim.teleport(...at); sim.garage.summon('plane'); window.v = sim.garage.current; sim.hud.waiting.length = 0; for (const e of document.querySelectorAll('.notes .note, .arrive')) e.remove(); { const put = sim.hud.put.bind(sim.hud); sim.hud.put = (n, s) => { if (!/^Unlocked|^New in/.test(n.textContent)) put(n, s); }; } window.adv = (s, ...k) => { for (const c of k) sim.input.set(c, true); sim.advance(s); for (const c of k) sim.input.set(c, false); }; sim.advance(0.5);
+    // pick(n): choose from the mechanic's list as a player does (1 first flight, 2 landing, 3 tricks, 4 races). til(seconds, test, step): fly on until something is true.
+    window.settle = async () => { for (let i = 0; i < 3000 && (!sim.game.settled || !sim.world.isReady(sim.player.x, sim.player.z, Math.min(400, sim.world.radius)) || !sim.game.sites.ready(sim.player.x, sim.player.z)); i++) { sim.advance(1 / 60); await new Promise((r) => setTimeout(r, 5)); } window.v = sim.garage.current; };
+    window.pick = async (n) => { const g = sim.game, L = g.locals.list.find((l) => l.id === 'seaplane-mechanic'); g.goTo(1729, -604); await settle(); L.then(g); await 0; sim.advance(0.2); sim.input.set('Digit' + n, true); sim.advance(1 / 60); sim.input.set('Digit' + n, false); await new Promise((r) => setTimeout(r, 20)); await settle(); for (let i = 0; i < 400 && !sim.game.act; i++) { sim.advance(1 / 60); await new Promise((r) => setTimeout(r, 5)); } window.v = sim.garage.current; };
+    window.til = (s, ok, each) => { for (let t = 0; t < s; t += 1 / 30) { each?.(t); sim.advance(1 / 30, 1 / 30); if (ok?.(t)) return t; } return s; };
+  }, o.at.split(',').map(Number));
   for (const q of views) {
     const [code, cam] = q.split('|').map((s) => s.trim());
     await p.evaluate(async ([code, cam, ui]) => {
