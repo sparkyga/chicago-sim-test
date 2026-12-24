@@ -1,3 +1,4 @@
+import { CURB_H, RAISE } from './classes';
 import { inRing } from './collision';
 
 /** Where a trail or a path leaves a bridge that the survey got wrong: a point on the way a hand before the end of the deck, the way it goes on
@@ -29,6 +30,18 @@ export function land(a: Record<string, any>, ends: readonly number[][], size: nu
       if (!(across && inRing(ring, (ax + bx) / 2, (az + bz) / 2))) keep.push(i);
     }
     for (const [n, w] of [['dex', 4], ['dez', 2], ['dek', 1], ['det', 1]] as const) a[n] = a[n].constructor.from(keep.flatMap((i) => Array.from({ length: w }, (_, e) => a[n][i * w + e])));
+  }
+}
+
+/** The face below the open end of a bridge reaches a curb's height above the deck, which is right under a sidewalk. Across the road it lay there
+ *  as a dark bar, at every bridge. */
+export function flush(a: Record<string, any>, size: number) {
+  if (!a.dek || !a.di) return;
+  const q = size / 65535, curb = Math.round(CURB_H * 100);
+  for (let i = 0; i < a.dek.length; i++) {
+    if (a.dek[i]) continue;
+    const [ax, az, bx, bz] = a.dex.subarray(i * 4, i * 4 + 4), l = Math.hypot(bx - ax, bz - az) || 1, x = (ax + bx) / 2 + ((bz - az) / l) * (0.08 / q), z = (az + bz) / 2 - ((bx - ax) / l) * (0.08 / q), y = (a.dez[i * 2] + a.dez[i * 2 + 1]) / 200;
+    for (let t = 0; t < a.di.length; t += 3) if (Math.abs(height(a, t, x, z) - y) < 0.4) { if (!RAISE[a.dk[a.di[t]]]) { a.dez[i * 2] -= curb; a.dez[i * 2 + 1] -= curb; } break; }
   }
 }
 

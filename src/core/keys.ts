@@ -25,7 +25,7 @@ function learn(code: string, name: string) {
 
 /** What the game calls the key that was pressed. The digits of the number block count as the ones in the top row. */
 export function codeOf(e: { code: string; key: string; shiftKey?: boolean }): string {
-  const code = e.code.replace(/^Numpad(\d)$/, 'Digit$1'), k = e.key.toLowerCase();
+  const code = e.code.replace(/^Numpad(\d)$/, 'Digit$1'), k = (e.key ?? '').toLowerCase(); // some keyboards on phones say nothing
   if ((/^[a-z]$/.test(k) || !e.shiftKey) && learn(code, k)) for (const f of heard) f();
   return named(code, k);
 }

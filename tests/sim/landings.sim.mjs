@@ -1,8 +1,10 @@
-// The Lakefront Trail goes on over the bridge at Diversey Harbor: its ends were a step with a parapet right across both lanes, for bikes and on foot.
+// Where bridges begin and end. The Lakefront Trail goes on over the one at Diversey Harbor: its ends were a step with a parapet right across both lanes,
+// for bikes and on foot. And no bridge has a bar across its road.
 import { boot, suite } from './boot.mjs';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { parsePack } from '../../src/world/format';
+import { C } from '../../src/world/classes';
 import { LANDINGS, land } from '../../src/world/landings';
 
 const t = suite('landings'), s = await boot({ settings: { life: 0 } }), { world: W, player: P, garage: G, input: I } = s;
@@ -33,6 +35,17 @@ const cross = async (what, x, z0, z1) => {
     spots++; const gap = Math.max(...[0.04, 0.4, 1].map((q) => deck - drawn(...at(end + q), deck + 0.4))); most = Math.max(most, gap); if (gap > 0.3) bad.push(`${gap.toFixed(2)} m at ${at(end).map((v) => v.toFixed(1)).join(', ')}`);
   }
   t.ok(spots > 12 && !bad.length, `the drawn ground reaches the deck at ${spots} spots, ${(most * 100).toFixed(0)} cm lower at most${bad.length ? `; ${bad.slice(0, 5).join('; ')}` : ''}`);
+  // The face below the end of the deck stood a curb's height above the road, right across all lanes of the Drive.
+  const k3 = g.getAttribute('cls'), flat = [], bars = []; let faces = 0;
+  for (let k = 0; k < ix.length; k += 3) if (n.getY(ix[k]) > 0.5) flat.push(k);
+  const top = (x, z, y) => { let best = null; for (const k of flat) { const [a, b, d] = [ix[k], ix[k + 1], ix[k + 2]], cx = p.getX(d), cz = p.getZ(d), ax = p.getX(a) - cx, az = p.getZ(a) - cz, bx = p.getX(b) - cx, bz = p.getZ(b) - cz, D = ax * bz - bx * az; if (Math.abs(D) < 1e-6) continue; const u = ((x - cx) * bz - bx * (z - cz)) / D, v = (ax * (z - cz) - (x - cx) * az) / D; if (u < 0 || v < 0 || u + v > 1) continue; const h = u * p.getY(a) + v * p.getY(b) + (1 - u - v) * p.getY(d); if (Math.abs(h - y) < 0.3 && (best === null || h > best)) best = h; } return best; };
+  for (let k = 0; k < ix.length; k += 3) {
+    if (Math.abs(n.getY(ix[k])) > 0.1 || k3.getX(ix[k]) !== C.WALL) continue;
+    const q = [ix[k], ix[k + 1], ix[k + 2]].sort((a, b) => p.getY(b) - p.getY(a)), [a, b] = q, l = Math.hypot(p.getX(a) - p.getX(b), p.getZ(a) - p.getZ(b)); if (l < 0.3 || p.getY(a) - p.getY(b) > 0.3) continue; // the triangle with the upper edge
+    const y = (p.getY(a) + p.getY(b)) / 2, x = (p.getX(a) + p.getX(b)) / 2, z = (p.getZ(a) + p.getZ(b)) / 2, nx = n.getX(a) / 127 || 0, nz = n.getZ(a) / 127 || 0, u = Math.hypot(nx, nz) || 1, both = [-1, 1].map((s) => top(x + (nx / u) * 0.08 * s, z + (nz / u) * 0.08 * s, y));
+    if (both.some((h) => h === null)) continue; faces++; if (Math.max(...both) < y - 0.05) bars.push(`${(y - Math.max(...both)).toFixed(2)} m at ${(x + x0).toFixed(1)}, ${(z + z0).toFixed(1)}`);
+  }
+  t.ok(faces > 10 && !bars.length, `the Drive is even where its bridge begins (${faces} pieces)${bars.length ? `; ${bars.length} bars, ${bars.slice(0, 4).join('; ')}` : ''}`);
 }
 // Ground that is right already stays as it is, so that better map data simply wins.
 {

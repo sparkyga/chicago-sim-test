@@ -32,7 +32,7 @@
       addEventListener('error', function (e) {
         var l = e.target;
         if (l && l.src) boot('The program did not arrive. Check the connection.');
-        else if (l && l.rel === 'stylesheet') setTimeout(function () { var n = l.cloneNode(); n.href = l.href.replace(/[?].*/, '') + '?' + Date.now(); document.head.appendChild(n); }, 2000);
+        else if (l && l.rel) { if (l.rel === 'stylesheet') setTimeout(function () { var n = l.cloneNode(); n.href = l.href.replace(/[?].*/, '') + '?' + Date.now(); document.head.appendChild(n); }, 2000); } // an icon or a preload that is missing does no harm
         else boot('This browser cannot run it. Use a current Chrome, Edge, Firefox or Safari.');
       }, true);
       setTimeout(function () { boot('This takes longer than usual. It goes on loading. If nothing happens, try again.'); }, 40000);

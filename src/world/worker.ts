@@ -6,7 +6,7 @@ import { buildFacades } from './build/facades';
 import { buildProps, P } from './build/props';
 import { buildCars, buildTrees } from './build/plants';
 import { buildDecks } from './decks';
-import { land } from './landings';
+import { flush, land } from './landings';
 
 /** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors. */
 export interface Clearing { ring: Float32Array; what: number }
@@ -96,6 +96,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       if (j.cut?.length) cutDown(a, j.cut, j.size);
       if (j.grade?.length) regrade(a, j.grade, j.size);
       if (j.land?.length) land(a, j.land, j.size);
+      flush(a, j.size);
       const t0 = performance.now(), H = new HeightGrid(a.hgt as Int16Array), posts: number[] = [], steps: number[] = [];
       const ground = buildGround(p, j.size), facades = a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts, steps);
       const trees = buildTrees(p, j.size, H, posts, steps), cars = buildCars(p, j.size, H), decks = buildDecks(p, j.size);

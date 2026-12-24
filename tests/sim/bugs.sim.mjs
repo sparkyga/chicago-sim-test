@@ -67,7 +67,7 @@ await pause();
   const desk = { again() {}, show() {}, close() {} };
   let n = 0, now = '';
   console.error = (...a) => bad.set(a.map((q) => q?.message ?? q).join(' ').slice(0, 160), now);
-  for (const until = performance.now() + 2500; performance.now() < until; n++) {
+  for (const until = performance.now() + 2500; n < 150 || performance.now() < until; n++) { // on a busy machine it takes longer
     const [q, what] = hurt(); now = what; localStorage.setItem('chicago-sim.save', JSON.stringify(q));
     try {
       store.data = new Store().data;
@@ -78,6 +78,6 @@ await pause();
     } catch (e) { bad.set(e.message, what); }
   }
   console.error = err; store.data = was; localStorage.removeItem('chicago-sim.save');
-  t.ok(n > 100 && !bad.size, `${n} damaged saves do no harm (seed ${seed})${bad.size ? `: ${[...bad].slice(0, 4).map(([e, w]) => `${e} from ${w}`).join('; ')}` : ''}`);
+  t.ok(!bad.size, `${n} damaged saves do no harm (seed ${seed})${bad.size ? `: ${[...bad].slice(0, 4).map(([e, w]) => `${e} from ${w}`).join('; ')}` : ''}`);
 }
 t.done();
