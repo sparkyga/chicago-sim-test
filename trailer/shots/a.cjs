@@ -162,14 +162,15 @@ module.exports = [
     async setup() {
       const [{ body }, { kind }] = await Promise.all(['body', 'kinds'].map((n) => import(`/src/landmarks/fishing/${n}.ts`)));
       await R.go(3798, 676, -1.7); await this.dice(53); sim.garage.summon('swan');
-      await this.run(1.2, (t) => this.pedal(t - 1.2)); const F = (this.fish = body(kind('chinook'), null)); F.scale.setScalar(1.05); F.visible = false; sim.stage.scene.add(F);
+      await this.run(1.2, (t) => this.pedal(t - 1.2)); const F = (this.fish = body(kind('chinook'), null)); F.scale.setScalar(1.25); F.visible = false; sim.stage.scene.add(F);
+      const T = await import((await (await fetch('/src/render/people.ts')).text()).match(/"([^"]*three\.js[^"]*)"/)[1]), l = new T.PointLight(0xffc27a, 30, 14, 2); l.position.set(3803.2, 3.0, 680.6); sim.stage.scene.add(l); // a soft lamp for the board
     },
     /** It glides up to the rope and comes to rest. */
-    pedal(t) { const v = sim.garage.current, u = Math.min(1, (t + 1.2) / 2.1), k = 1 - (1 - u) ** 2; if (t < 0.3) R.keys('KeyW'); else R.keys(); v.x = 3799.4 + 3.3 * k; v.z = 674.6 + 1.3 * k; v.yaw = -1.95 + 0.25 * k; v.speed = 3 * (1 - u); this.aim(-1.7, -0.02); },
+    pedal(t) { const v = sim.garage.current, u = Math.min(1, (t + 1.2) / 2.1), k = 1 - (1 - u) ** 2; if (t < 0.3) R.keys('KeyW'); else R.keys(); v.x = 3799.7 + 3.4 * k; v.z = 676.45 + 0.95 * k; v.yaw = -1.95 + 0.25 * k; v.speed = 3 * (1 - u); this.aim(-1.7, -0.02); },
     frame(t) {
       if (!t) this.camera(0); this.pedal(t);
-      const f = this.fish, u = (t - 1.2) / 0.64, x = 3803.2 + 5.2 * u, y = -0.3 + 7.8 * u * (1 - u), z = 677.2 + 1.5 * u; f.visible = u > 0 && u < 1; f.position.set(x, y, z); f.rotation.set(0.5 * Math.sin(u * 9), -0.28, Math.atan2(7.8 * (1 - 2 * u), 5.4), 'YZX');
-      for (const [k, at] of [['a', 1.24], ['b', 1.83]]) if (t >= at && !this[k]) { this[k] = true; const px = k === 'a' ? 3803.4 : 3808.2, pz = k === 'a' ? 677.3 : 678.6; for (let i = 0; i < 34; i++) { const a = i * 2.4, w = 0.4 + 0.9 * Math.random(); sim.game.fx.add(px, 0.06, pz, Math.cos(a) * w, 1 + 2.2 * Math.random(), Math.sin(a) * w, 0.8, 0.03 + 0.05 * Math.random(), 0xdfeaf2, 0.85, 0, 9); } sim.game.fx.foam.add(px, 0.05, pz, 0.18, 1.6, 0.45, 0.6); }
+      const f = this.fish, u = (t - 1.2) / 0.64, x = 3803.2 + 5.2 * u, y = -0.3 + 7.8 * u * (1 - u), z = 678.35 + 0.2 * u; f.visible = u > 0 && u < 1; f.position.set(x, y, z); f.rotation.set(0.5 * Math.sin(u * 9), -0.75, Math.atan2(7.8 * (1 - 2 * u), 5.4), 'YZX');
+      for (const [k, at] of [['a', 1.24], ['b', 1.83]]) if (t >= at && !this[k]) { this[k] = true; const px = k === 'a' ? 3803.4 : 3808.2, pz = k === 'a' ? 678.3 : 678.5; for (let i = 0; i < 34; i++) { const a = i * 2.4, w = 0.4 + 0.9 * Math.random(); sim.game.fx.add(px, 0.06, pz, Math.cos(a) * w, 1 + 2.2 * Math.random(), Math.sin(a) * w, 0.8, 0.03 + 0.05 * Math.random(), 0xdfeaf2, 0.85, 0, 9); } sim.game.fx.foam.add(px, 0.05, pz, 0.18, 1.6, 0.45, 0.6); }
     },
-    camera(t) { R.look([3798.1 + 0.05 * t, 1.25, 678.6], [3806, 1.62, 678.3], 42); } },
+    camera(t) { R.look([3797.6 + 0.05 * t, 1.25, 679.0], [3806, 1.45, 679.06], 23); } },
 ];
