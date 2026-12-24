@@ -42,7 +42,7 @@ const { open, suite } = require('./lib.cjs');
 
   // Dry sand a little inland of the water line at North Avenue Beach.
   await go(1900, 250, -1.57);
-  const sand = await run(() => { const W = sim.world; let x = 1960; while (x > 1700 && W.surface(x, 250).water) x -= 0.5; return x - 9; });
+  const sand = await run(() => { const W = sim.world; let x = 1800; while (x < 1900 && !W.surface(x, 250).water) x += 0.5; return x - 9; });
   await go(sand, 250, -1.57);
   r = await run(() => { tap('Digit3'); const v = G.current; if (!v) return { v: 0, said: said() }; let dry = 0, far = 0; const keys = [['KeyW'], ['KeyW', 'KeyA'], ['KeyW', 'KeyD'], ['KeyS'], ['KeyW', 'KeyA', 'ShiftLeft']]; for (let i = 0; i < 40; i++) { hold(keys[i % 5], 1.2); if (!sim.world.surface(v.x, v.z).water) dry++; far = Math.max(far, Math.hypot(v.x - 1900, v.z - 250)); } return { v: 1, dry, far }; });
   t.ok(r.v && r.dry === 0 && r.far > 30, `the boat launches from the beach and never leaves the water (${(r.far || 0).toFixed(0)} m out)${r.said ?? ''}`);

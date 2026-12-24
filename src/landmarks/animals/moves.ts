@@ -111,6 +111,7 @@ export class Critter {
   /** Which hind foot it scratches with: right 1, left -1. */ paw: 1 | -1 = 1;
   /** Clinging to something steep: all of the body follows the pitch. */ steep = false;
   /** How much of it there is, while it slips into a hole or out of one. */ shown = 1;
+  /** On top of its mood: a bow, a jump, a jaw that holds something. */ also: Partial<Stance> | null = null;
   /** Frames since its bones were worked out. */ stale = 99;
   readonly lie = lie();
   private t = Math.random() * 50; private due = 0; private tail = 0; private way = 0; private held = false;
@@ -144,6 +145,7 @@ export class Critter {
     else if (m === 'scratch') Object.assign(w, { hip: 0.75, seat: 1, th: 1, sho: 0.06, bx: -0.12, tail: 0.35, roll: -0.10 * this.paw, kick: this.paw, neck: -0.10, head: -0.15, hyaw: -0.45 * this.paw, beat: 0.055 * Math.sin(t * 52) });
     else if (m === 'stand' && T < 0.2 && !squirrel) Object.assign(w, { hip: 0.16, sho: 0.05 }); // a loaf rather than a table
     if (this.steep) Object.assign(w, { hip: 0.62, sho: 0.62, wide: 0.9, neck: Math.abs(turnBy(0, p[ROLL])) > 2 ? -0.1 : -0.55, head: 0.15, tail: 0.1 + 0.25 * this.tail * (1 - run), curl: 0, ess: 0.25 }); // flat on the bark, arms wide, the tail along the trunk; head down it looks out
+    if (this.also) Object.assign(w, this.also);
     b.want = w; b.rate = 7; b.rests = m === 'sleep'; b.eyeUp = this.up; b.eye = this.mind === null || m === 'eat' || m === 'dig' || m === 'low' ? null : turnBy(this.yaw, this.mind);
     const lean = Math.abs(p[PITCH]) + Math.abs(turnBy(0, p[ROLL]));
     // On a trunk it runs along the bark, which is a ground of its own.

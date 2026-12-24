@@ -75,7 +75,7 @@ const { open, suite } = require('./lib.cjs');
   r = await p.evaluate(() => {
     walk(34.3, 7); walk(27, 0.2); walk(17, 0); walk(12, 0); walk(8.0, 4.0, 0.4); sim.advance(1.2);
     const out = [], l = G.locals.list.find((q) => q.id === 'elks-guide');
-    for (let i = 0; i < 7; i++) { const a = xp(), pr = prompt(); tap('KeyE'); out.push([pr, xp() - a, said()]); sim.advance(4); }
+    for (let i = 0; i < 7; i++) { const a = xp(), pr = prompt(); tap('KeyE'); out.push([pr, xp() - a, said()]); sim.advance(1); for (let n = 0; n < 40 && !/^Talk to/.test(prompt()); n++) sim.advance(0.5); /* until he has finished */ }
     return { out, y: P.y, met: G.locals.heard(l), lines: l.lines.length };
   });
   t.ok(r.out[0][0] === 'Talk to Merle, guide' && r.out[0][1] === 20 && r.out[1][1] === 5 && r.out[r.lines][1] === 0, `the guide talks: ${r.out.map((o) => o[1]).join(', ')} XP over ${r.met} visits`);

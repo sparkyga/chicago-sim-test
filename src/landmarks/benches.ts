@@ -58,7 +58,7 @@ export function benches(g: Game) {
   });
 
   /** Room for a person: no water, no wall, no trunk. */
-  const room = (x: number, z: number, y: number, r: number) => { if (W.surface(x, z).water) return false; const p = W.collision.resolve(x, z, y, y + 1.7, r, 0.55); return !p.hx && !p.hz && abs(W.floor(x, z, y + 0.55).y - y) < 0.5; };
+  const room = (x: number, z: number, y: number, r: number) => { const s = W.surface(x, z), wet = s.water, low = s.y; if (wet && W.floor(x, z, y + 0.55).y < low + 0.25) return false; /* a deck over the water is fine */ const p = W.collision.resolve(x, z, y, y + 1.7, r, 0.55); return !p.hx && !p.hz && abs(W.floor(x, z, y + 0.55).y - y) < 0.5; };
   /** For the feet of somebody who sits there: no trunk, no parked car. */
   const legs = (x: number, z: number, y: number) => { const p = W.collision.resolve(x, z, y, y + 1, 0.12, 0.3); return !p.hx && !p.hz; };
   /** And nobody sits there already, or so close that it would be their lap. */

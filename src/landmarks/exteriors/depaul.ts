@@ -1,13 +1,13 @@
-import * as THREE from 'three';
 import { M } from '../../game/art';
-import { carGeometry } from '../../render/models';
+import { bodyMesh, CODE } from '../../render/bodies';
 import type { Shape } from '../../world/build/shape';
+import { CARS } from '../../world/palette';
 import { fill, lantern, opening, path, pave, ring } from './arches';
 import { person } from './figures';
 import { box, label, SERIF, write, type Kit, type Place } from './kit';
 import { bar, flat, inset, roofed, square, walls, type XZ } from './roofs';
 import { skin } from './stages';
-import { trees } from './trees';
+import { potted, trees } from './trees';
 
 const B = M.BRICK, ST = M.STONE, CUT = M.CONCRETE, brick = 0x8a4a3c, st = 0xd8cdb6, hi = 0xe6ddc9;
 
@@ -16,7 +16,7 @@ export function depaul(k: Kit) {
   const p = k.at(-83.5, -500, Math.PI), D = p.draw;
   p.box(0, 0.55, 0, 0.5, 1.6, 6, brick, B, 'b'); D.box(0, 0.12, 0, 0.66, 0.6, 6.1, st, CUT, 'b'); D.box(0, 1.42, 0, 0.72, 0.18, 6.2, hi, CUT);
   for (const a of [0, Math.PI]) p.board(5, 0.72, label('DEPAUL UNIVERSITY', '#f4f1e8', '#1f4f9c', { border: '#d8cdb6', font: SERIF, weight: 700 }), a ? -0.265 : 0.265, 0.88, 0, { a, key: 'dep', px: 96 });
-  for (const s of [1, -1]) { p.box(0, 1, s * 3.35, 0.85, 2.6, 0.85, brick, B, 'b'); D.box(0, 0.15, s * 3.35, 1, 0.7, 1, st, CUT, 'b'); D.box(0, 2.36, s * 3.35, 1.05, 0.2, 1.05, hi, CUT); D.box(0, 2.8, s * 3.35, 0.3, 0.55, 0.3, 0xffd999, M.LAMP); D.box(0, 3.1, s * 3.35, 0.44, 0.08, 0.44, 0x24282a); square(D, 0, s * 3.35, 3.14, 3.4, 0.22, 0.03, 0x24282a); for (let i = 0; i < 5; i++) D.ball(0.75 * (i % 2 ? 1 : -1), 0.22, s * (0.6 + i * 0.5), 0.34, 0.3, 0.34, 7, i % 2 ? 0x5a7f3f : 0xc9b23a, M.FOLIAGE); }
+  for (const s of [1, -1]) { p.box(0, 1, s * 3.35, 0.85, 2.6, 0.85, brick, B, 'b'); D.box(0, 0.15, s * 3.35, 1, 0.7, 1, st, CUT, 'b'); D.box(0, 2.36, s * 3.35, 1.05, 0.2, 1.05, hi, CUT); D.box(0, 2.8, s * 3.35, 0.3, 0.55, 0.3, 0xffd999, M.LAMP); D.box(0, 3.1, s * 3.35, 0.44, 0.08, 0.44, 0x24282a); square(D, 0, s * 3.35, 3.14, 3.4, 0.22, 0.03, 0x24282a); for (let i = 0; i < 5; i++) D.ball(0.75 * (i % 2 ? 1 : -1), 0.22, s * (0.6 + i * 0.5), 0.34, 0.3, 0.34, 7, potted([0xc9b23a, 0x5a7f3f])[i % 2], M.FOLIAGE); }
 }
 
 const HALL: XZ[] = [[-117.7, -521.4], [-117.6, -512.9], [-114.2, -513], [-113.9, -488.5], [-117.2, -488.4], [-117.1, -479.9], [-113.9, -479.9], [-113.8, -472.1], [-102.9, -472.3], [-103, -480], [-99.9, -480.1], [-100.1, -489.4], [-102, -489.4], [-102.3, -513.3], [-100.7, -513.3], [-100.9, -525.3], [-103, -525.3], [-103, -529], [-115, -528.8], [-114.9, -521.4]];
@@ -103,7 +103,7 @@ export function studentCenter(k: Kit) {
   D.beam(P(Z, 3.7), P(Z, 10.7), 0.1, 0xb7bcbc); const back: XZ[] = [[-314.6, -375.9], [-308.8, -373.8], [-305.2, -366.8]].map((q) => { const [u, , v] = P(q as XZ, 0); return [u, v]; }), hood = [...ring(1.25), ...back], top = [...ring(0), ...back]; flat(D, hood, 3.7, 0xb0b3b3); flat(D, hood, 3.3, 0xdedcd4); flat(D, top, 10.72, 0x8d9293); b.block(hood, 3.3, 3.75); b.block(top, 3.7, 10.75); for (let i = 1; i < N; i += 2) { const [u, , v] = P(on(i / N, 0.7), 0); D.box(u, 3.27, v, 0.26, 0.05, 0.26, 0xffedc8, M.LAMP); }
   // On the roof the plant room, on the plaza planters and a banner.
   pave(k, [[-305.1, -366.9], [-302.4, -366.9], [-302.4, -386.6], [-316.4, -386.6]]);
-  const roof = k.at(-326, -358, 0, y); roof.box(0, 16.4, 0, 12, 3.4, 9, 0xc4b59a, B, 'b'); for (const [x, z] of [[-309.6, -379.6], [-304.4, -375.4]]) { const t = k.at(x, z), T = t.draw; T.cyl(0, 0, 0, 0.75, 0.42, 0.52, 14, 0xd6d2c6, CUT); t.post(0, 0, 0.52, 0, 0.8); for (let i = 0; i < 9; i++) T.ball(Math.cos(i * 2.4) * 0.3, 0.86 + (i % 3) * 0.1, Math.sin(i * 2.4) * 0.3, 0.2, 0.18, 0.2, 6, i % 3 ? 0x4f7f3c : 0xc9455e, M.FOLIAGE); }
+  const roof = k.at(-326, -358, 0, y); roof.box(0, 16.4, 0, 12, 3.4, 9, 0xc4b59a, B, 'b'); for (const [x, z] of [[-309.6, -379.6], [-304.4, -375.4]]) { const t = k.at(x, z), T = t.draw; T.cyl(0, 0, 0, 0.75, 0.42, 0.52, 14, 0xd6d2c6, CUT); t.post(0, 0, 0.52, 0, 0.8); for (let i = 0; i < 9; i++) T.ball(Math.cos(i * 2.4) * 0.3, 0.86 + (i % 3) * 0.1, Math.sin(i * 2.4) * 0.3, 0.2, 0.18, 0.2, 6, potted([0xc9455e, 0x4f7f3c, 0x4f7f3c])[i % 3], M.FOLIAGE); }
   const f = k.at(-300.4, -386.2, 0.785), F = f.draw; F.cyl(0, 0, -0.1, 5.4, 0.1, 0.07, 9, 0x2f5a48); for (const v of [5.1, 2.9]) F.beam([0, v, 0], [0, v, 0.95], 0.05, 0x2f5a48); f.post(0, 0, 0.12, 0, 5); f.board(0.8, 2.1, (g, w, h) => { box(g, 0, 0, w, h, '#1f4fa0'); g.fillStyle = '#f2c230'; for (let i = 0; i < 12; i++) { g.save(); g.translate(w / 2, h * 0.42); g.rotate(i * 0.5236); g.beginPath(); g.ellipse(0, -w * 0.24, w * 0.07, w * 0.13, 0, 0, 7); g.fill(); g.restore(); } g.fillStyle = '#4a2f1a'; g.beginPath(); g.arc(w / 2, h * 0.42, w * 0.14, 0, 7); g.fill(); write(g, 'DEPAUL', w / 2, h * 0.76, w * 0.84, h * 0.1, '#ffffff'); write(g, 'IN BLOOM', w / 2, h * 0.88, w * 0.7, h * 0.06, '#ffffff'); }, 0.03, 4.0, 0.5, { both: true, px: 110, key: 'dpflag' });
   // The monsignor, hands together, on a round table of stone with his name cut into its rim.
   const m = k.at(-306.9, -382.8, 0.785), S = m.draw, g = 0x6b9a86; for (const a of [0.5, 2.6, 4.7]) S.box(Math.cos(a) * 0.6, 0.12, Math.sin(a) * 0.6, 0.42, 0.42, 0.42, 0xb8a78e, CUT, 'b'); S.cyl(0, 0, 0.3, 0.82, 1.22, 1.22, 26, 0xd6c8b0, CUT); S.cyl(0, 0, 0.29, 0.3, 1.22, 1.22, 26, 0xa3967f); m.post(0, 0, 1.24, 0, 3.4);
@@ -111,12 +111,11 @@ export function studentCenter(k: Kit) {
   const F1 = 18, arc = 2.9 / F1, fw = 2 * 1.235 * Math.tan(arc / 2); for (let i = 0; i < F1; i++) { const a = ((F1 - 1) / 2 - i) * arc; m.board(fw, 0.4, (h, w, v) => { box(h, 0, 0, w, v, '#d6c8b0'); h.save(); h.translate(-i * w, 0); write(h, 'MONSIGNOR JOHN EGAN', (F1 * w) / 2, v * 0.33, F1 * w * 0.8, v * 0.36, '#6b5b45', { font: SERIF, weight: 700 }); write(h, 'A TWENTIETH CENTURY PRIEST', (F1 * w) / 2, v * 0.74, F1 * w * 0.8, v * 0.24, '#6b5b45', { font: SERIF, weight: 700 }); h.restore(); }, Math.cos(a) * 1.237, 0.56, Math.sin(a) * 1.237, { a: -a, px: 170 }); }
 }
 
-const CARS: THREE.BufferGeometry[] = [];
 /** A car parked on ground of its own, world x and z. It goes into the shell of the group, so it costs no draw call. */
 function parked(k: Kit, type: number, x: number, z: number, a: number, paint: number) {
-  const g = (CARS[type] ??= carGeometry(type, true)), P = g.getAttribute('position').array, N = g.getAttribute('normal').array, C = g.getAttribute('pcol').array, p = k.at(x, z, a), S = p.draw, v = S.v, half = type === 2 ? 2.5 : 2.32;
-  for (let i = 0; i < P.length / 3; i++) { const c = (C[i * 4] << 16) | (C[i * 4 + 1] << 8) | C[i * 4 + 2], body = C[i * 4 + 3] > 127, glass = c === 0x1c2429; S.put(P[i * 3], P[i * 3 + 1], P[i * 3 + 2], N[i * 4] / 127, N[i * 4 + 1] / 127, N[i * 4 + 2] / 127, body ? paint : c, body ? M.GLOSS : glass ? M.GLASS : 0); }
-  for (const i of g.index!.array) S.idx.push(v + i);
+  const g = bodyMesh(type), P = g.pos, N = g.nrm, C = g.col, p = k.at(x, z, a), S = p.draw, v = S.v, half = CARS[type][0] / 2;
+  for (let i = 0; i < P.length / 3; i++) { const c = (C[i * 4] << 16) | (C[i * 4 + 1] << 8) | C[i * 4 + 2], code = C[i * 4 + 3], roof = code === CODE.SIGN; S.put(P[i * 3], roof ? 1 : P[i * 3 + 1], P[i * 3 + 2], N[i * 4] / 127, N[i * 4 + 1] / 127, N[i * 4 + 2] / 127, code === CODE.PAINT ? paint : c, code === CODE.PAINT ? M.GLOSS : code === CODE.GLASS ? M.GLASS : 0); }
+  for (const i of g.idx) S.idx.push(v + i);
   p.bump(-half, half, -0.94, 0.94, 0, 1.5);
 }
 
@@ -128,8 +127,8 @@ export function massacre(k: Kit) {
   const run = (ax: number, az: number, bx: number, bz: number) => { const L = Math.hypot(bx - ax, bz - az), n = Math.round(L / 2.4), at = (f: number) => [ax + (bx - ax) * f, az + (bz - az) * f] as const; for (let i = 0; i <= n; i++) post(...at(i / n)); for (let i = 0; i < n; i++) { const a = at(i / n), b = at((i + 1) / n), g0 = p.under(...a), g1 = p.under(...b), m = 7; for (const y of [0.22, 1.02]) D.beam([a[0], g0 + y, a[1]], [b[0], g1 + y, b[1]], 0.06, black); for (let j = 1; j < m; j++) { const [x, z] = at((i + j / m) / n), g = g0 + ((g1 - g0) * j) / m; D.box(x, g + 0.68, z, 0.06, 1.26, 0.06, black, 0, 'tb'); square(D, x, z, g + 1.31, g + 1.35, 0.03, 0.015, black, 0, 0, true); } p.fence(...a, ...b, Math.min(g0, g1) - 0.3, Math.max(g0, g1) + 1.35); } };
   run(0, -17.5, 0, 0.2); run(0, 2.2, 0, 18.9); run(0, 18.9, -10.4, 18.9); const g = p.under(0, 2.2);
   p.board(0.62, 0.44, (c, w, h) => { box(c, 0, 0, w, h, '#22302a'); box(c, 4, 4, w - 8, h - 8, '#2d3f37'); ['PRIVATE LAWN', 'The wall that stood here', 'went to Canada, brick by brick.'].forEach((q, i) => write(c, q, w / 2, h * (0.25 + i * 0.25), w * (i ? 0.88 : 0.7), h * (i ? 0.14 : 0.18), '#e8e2cf', { font: SERIF, weight: 700 })); }, 0.07, g + 0.85, 3.4, { px: 260 }); D.box(0.03, g + 0.85, 3.4, 0.05, 0.48, 0.66, 0x22302a);
-  // Worn ground: rings from bare earth to thin grass round a middle, laid over the ground. Bark round the trees.
-  const EARTH = [0x6f6252, 0x6f6250, 0x70654d, 0x71694a, 0x727047, 0x747a47, 0x768649, 0x78934c], worn = (cx: number, cz: number, edge: number[][]) => { const n = edge.length, N = EARTH.length, P = (i: number, j: number) => { const [x, z] = edge[i % n], q = j ? (0.5 + (0.58 * j) / N) * (1 + 0.07 * Math.sin((i % n) * 2.7 + j)) : 0, X = cx + (x - cx) * q, Z = cz + (z - cz) * q; return [X, p.under(X, Z) + 0.075 - 0.004 * j, Z]; }; EARTH.forEach((c, j) => { for (let i = 0; i < n; i++) D.quad(P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1), c, M.ROCK); }); };
+  // Worn ground: rings from bare earth to thin grass round a middle, laid over the ground and facing up, or they would shade themselves. Bark round the trees.
+  const EARTH = [0x6f6252, 0x6f6250, 0x70654d, 0x71694a, 0x727047, 0x747a47, 0x768649, 0x78934c], worn = (cx: number, cz: number, edge: number[][]) => { const n = edge.length, N = EARTH.length, up = edge.reduce((q, [x, z], i) => q + x * edge[(i + 1) % n][1] - edge[(i + 1) % n][0] * z, 0) > 0, P = (i: number, j: number) => { const [x, z] = edge[i % n], q = j ? (0.5 + (0.58 * j) / N) * (1 + 0.07 * Math.sin((i % n) * 2.7 + j)) : 0, X = cx + (x - cx) * q, Z = cz + (z - cz) * q; return [X, p.under(X, Z) + 0.075 - 0.004 * j, Z]; }; EARTH.forEach((c, j) => { for (let i = 0; i < n; i++) { const q = [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)]; if (!up) q.reverse(); D.quad(q[0], q[1], q[2], q[3], c, M.ROCK); } }); };
   worn(-3.4, 14, [[-0.5, 8.6], [-1.6, 8.2], [-3.4, 8.9], [-4.7, 9.7], [-5.6, 10.9], [-6.2, 12.2], [-6.7, 13.6], [-7.2, 15.1], [-7.9, 16.6], [-7.6, 18.1], [-5.6, 18.4], [-3.6, 18.3], [-1.8, 18.4], [-0.4, 18.2], [-0.35, 16.4], [-0.4, 13.8], [-0.35, 11.2]]);
   for (const [x, z, r] of [[-1.6, -8.5, 1.5], [-1.9, -14.4, 1.7], [-1.5, 5.2, 1.0]]) worn(x, z, Array.from({ length: 9 }, (_, i) => [x + Math.cos(i * -0.698) * r * 0.75, z + Math.sin(i * -0.698) * r]));
   const two = [[-11.3, 9.2, 4.6, 11.5], [-16, 13.7, 4.1, 10.5]]; for (const [x, z] of [...two, [-14, -3.3]]) { const y = p.under(x, z); D.cyl(x, z, y - 0.1, y + 0.08, 1.3, 0.9, 12, 0x5a3b26, M.ROCK); }
@@ -145,7 +144,7 @@ export function massacre(k: Kit) {
     edge(-18.6, -13.9, -4.62, -4.27); edge(-23.3, -18.5, -6.82, -6.42); edge(-13.95, -7.2, -6.72, -5.9); edge(-23.4, -23, -16.4, -6.42); D.box(-23.17, y + h / 2, -6.65, 0.34, h, 0.34, white, CUT, 'b'); for (const x of [-7.5, -10.8, -13.7]) D.box(x, y + h / 2, -6.1, 0.3, h, 0.3, white, CUT, 'b'); }
   // Cars as in the photo: a green van with its nose at the lawn, one across the end of the row, white ones by the alley. A skip across the alley.
   { const y = p.under(-40, 5); D.box(-40.2, y + 0.65, 5, 1.1, 1.3, 1.9, 0x9c2f2a, 0, 'b'); D.box(-40.2, y + 1.34, 5, 1.2, 0.08, 2, 0x26282a); p.bump(-40.8, -39.6, 4, 6, y, y + 1.35); }
-  const A = 0, V = 2, H = 1, S = -Math.PI / 2, out = Math.PI, car = (type: number, x: number, z: number, a: number, c: number) => parked(k, type, ...W(x, z), t + a, c);
+  const A = 0, V = 4, H = 1, S = -Math.PI / 2, out = Math.PI, car = (type: number, x: number, z: number, a: number, c: number) => parked(k, type, ...W(x, z), t + a, c);
   car(V, -15.6, 8.6, 0, 0x4a635c); car(A, -18.8, 3.4, 0.02, 0x27332f); car(V, -15.2, 0.6, S, 0x34383d); car(V, -28.1, 7, 0, 0xc9ccca); car(A, -28.2, 4.2, 0.02, 0xd9dad6); car(H, -28.3, 1.5, out, 0x2a333c); car(A, -28.2, 12.5, out, 0x33433a);
   trees(k, two.map(([x, z, r, h]) => [...W(x, z), r, h]));
 }
