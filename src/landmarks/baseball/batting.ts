@@ -212,7 +212,7 @@ export class Batting {
   /** The seats fill, the title is read. */
   private titles(ago: number | null) {
     if (this.t < 3 && !(ago !== null && this.t > 0.6)) return;
-    this.words.clear(1); this.words.clear(2);
+    this.words.clear(1); this.words.clear(2); if (this.V.title) this.eye.cut();
     if (this.round!.mode === 'derby') { this.go('run'); this.beat = 1.4; } else { this.go('ready'); this.wait = 1.6; this.introduce(); }
   }
   /** Who throws now, in a game. */

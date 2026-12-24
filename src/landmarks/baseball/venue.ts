@@ -31,6 +31,8 @@ export interface Venue {
   /** Metres to the wall or the line straight ahead, and all of it as places ahead of the plate and to the right. */
   wall: number; outline: () => [number, number][];
   modes: Mode[]; ask: string;
+  /** The picture behind the title of a game, if it is another one than the field from above: eye and aim in metres ahead of the plate, to the right and up, and the lens; also for a screen held upright. */
+  title?: (tall: boolean) => { eye: [number, number, number]; at: [number, number, number]; fov: number };
   /** Rules for a ball. Without a world they only know the field, for forecasts. */
   rules: (W: World | null) => Rules;
   /** Where a fielder can stand for a ball at x, z. */

@@ -33,6 +33,7 @@ const wide = (a: number) => min(1.35, max(1, 1.6 / a));
 export function shot(v: Venue, { phase, t, side: s, first, eyes, gaze: g, fly: f, cut, small }: Scene, aspect: number): Shot {
   const spot = spots(v), HOME = v.d, fieldY = v.flat;
   const tall = aspect < 0.9, w = wide(aspect), b = f?.ball;
+  if (phase === 'title' && v.title) { const q = v.title(tall), k = 0.012 * t; return { eye: spot(mix(q.eye[0], q.at[0], k), mix(q.eye[1], q.at[1], k), q.eye[2]), at: spot(...q.at), fov: tall ? q.fov : q.fov * w, rate: 9, turn: 9 }; }
   if (phase === 'title') { const k = soft(2.4, 4, t); return { eye: spot(mix(-6.5, tall ? -10 : -9.5, k), mix(9, 0.4, k) * s, mix(5.2, tall ? 2.2 : 1.75, k)), at: spot(mix(60, 18, k), mix(-14, -0.7, k) * s, mix(tall ? 9 : 12, tall ? -0.4 : 1.45, k)), fov: tall ? mix(60, 28, k) : mix(46, 25, k) * w, rate: 6, turn: 9 }; } // the boards low enough for the title above them
   if (phase === 'hero') return tall ? { eye: spot(6.4, -2.6 * s, 1.15), at: spot(0.5, -0.9 * s, 1.05), fov: 44, rate: 3 } : { eye: spot(5.5, -2.6 * s, 1.1), at: spot(0.4, -0.75 * s, 1.35), fov: 34 * w, rate: 3 };
   // The card is on the right, or at the bottom of an upright screen.
