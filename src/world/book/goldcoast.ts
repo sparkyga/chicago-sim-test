@@ -207,4 +207,6 @@ export const goldcoast: Page[] = [
   { at: [1627, 1509], what: '1320 N Dearborn, orange brick with a small stone bay', kind: 'brick', floors: 2, high: 9.2, flat: true, wall: 0xa06d5c, side: 0x8e685b, door: 0.2, ...by },
   { at: [1629, 1502], what: '1322 N Dearborn, white with black windows', kind: 'greystone', floors: 3, high: 11.8, flat: true, wall: 0xdedbd2, side: 0x97816d, door: 0.7, ...by },
   { at: [1625, 1495], what: '1324 N Dearborn, yellow painted brick with a bay', kind: 'brick', floors: 3, high: 11.2, flat: true, wall: 0xcfbd8d, side: 0xb5a67e, door: 0.17, ...by },
+  // Bellevue Place at the lake
+  { at: [2068, 2015], what: '120 E Bellevue, the Fortnightly, the Bryan Lathrop house by Charles McKim, 1892', kind: 'brick', floors: 3, high: 12.8, flat: true, wall: 0x674f49, side: 0x674f49, door: 0.4, ...by },
 ];

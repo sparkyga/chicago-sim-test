@@ -62,6 +62,7 @@ export function goldcoast(g: Game) {
   ]);
   quarter(g, 'gc-rows2', 1910, 1985, [
     ['gc-bellevue', 1896, 2028, 230, R.bellevue24, R.bellevue28, R.bellevue32, R.bellevue34],
+    ['gc-fortnightly', 2068, 2025, 230, R.fortnightly],
     ['gc-cedar', 1945, 1940, 230, R.cedar30, R.cedar42],
   ]);
   group(g, 'gc-astor1210', 1904, 1758, 260, astor1210);
