@@ -1,13 +1,16 @@
 import { M } from '../../game/art';
+import type { Builder } from '../../game/builder';
 import { dice } from '../shows/kit';
 import type { Place } from './kit';
 
 /** Things that stand around outside: palms in boxes, pots of flowers, tables, racks for bikes. All take the frame of a place, heights included. */
 type P3 = [number, number, number];
+/** What can be drawn without turning the frame works for a builder of its own as well. */
+type Things = Pick<Builder, 'draw' | 'thin' | 'box' | 'post'>;
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** Feather palm: a curved trunk and a crown of long leaves, every one with its leaflets. */
-export function palm(p: Place, x: number, y: number, z: number, h: number, seed = 1, o: { fronds?: number; len?: number } = {}) {
+export function palm(p: Things, x: number, y: number, z: number, h: number, seed = 1, o: { fronds?: number; len?: number } = {}) {
   const { fronds = 14, len = 2.1 } = o, D = p.draw, T = p.thin, r = dice(seed * 7919 + 13), az0 = r() * 6.28, bow = h * (0.05 + r() * 0.08), c = Math.cos(az0) * bow, s = Math.sin(az0) * bow, top: P3 = [x + c, y + h, z + s];
   D.tube([[x, y - 0.1, z], [x + c * 0.25, y + h * 0.35, z + s * 0.25], [x + c * 0.62, y + h * 0.72, z + s * 0.62], top], [0.15, 0.105, 0.09, 0.1], 7, 0x9b8569, M.BOARDS);
   D.ball(top[0], top[1], top[2], 0.17, 0.26, 0.17, 7, 0x7f7443, M.FOLIAGE); for (let i = 0; i < 4; i++) D.ball(top[0] + Math.cos(i * 1.7) * 0.17, top[1] - 0.2, top[2] + Math.sin(i * 1.7) * 0.17, 0.1, 0.12, 0.1, 6, 0xc08a2e);
@@ -20,21 +23,21 @@ export function palm(p: Place, x: number, y: number, z: number, h: number, seed 
 }
 
 /** Box of planks with earth in it. Gives the height of the earth. */
-export function crate(p: Place, x: number, y: number, z: number, w: number, h: number, wood = 0xa98a5f, d = w) {
+export function crate(p: Things, x: number, y: number, z: number, w: number, h: number, wood = 0xa98a5f, d = w) {
   const D = p.draw; p.box(x, y + h / 2 - 0.1, z, w, h + 0.2, d, wood, M.BOARDS, 'tb'); D.box(x, y + h - 0.03, z, w + 0.1, 0.07, d + 0.1, 0xbfa074, M.BOARDS); D.box(x, y + h + 0.012, z, w - 0.14, 0.02, d - 0.14, 0x4d3b2b, 0, 'b'); return y + h;
 }
 
 /** A heap of flowers and leaves, `r` wide. */
-export function blooms(p: Place, x: number, y: number, z: number, r: number, h: number, colors: number[], seed = 1, n = Math.max(5, Math.round(r * 22))) {
+export function blooms(p: Things, x: number, y: number, z: number, r: number, h: number, colors: number[], seed = 1, n = Math.max(5, Math.round(r * 22))) {
   const D = p.draw, q = dice(seed * 131 + 7); D.ball(x, y, z, r, h, r, 8, 0x4f8440, M.FOLIAGE, -0.35, 1);
   for (let i = 0; i < n; i++) { const a = i * 2.4, k = Math.sqrt((i + 0.5) / n), u = r * 0.98 * k, v = h * Math.sqrt(Math.max(0.02, 1 - k * k * 0.92)), s = 0.055 + q() * 0.045; D.ball(x + Math.cos(a) * u, y + v, z + Math.sin(a) * u, s, s * 0.8, s, 5, colors[Math.floor(q() * colors.length)]); }
 }
 
 /** Pot with flowers. */
-export function pot(p: Place, x: number, y: number, z: number, r: number, color: number, flowers: number[], seed = 1) { p.draw.cyl(x, z, y - 0.02, y + r * 1.5, r * 0.72, r, 12, color, M.GLOSS); p.draw.cyl(x, z, y + r * 1.38, y + r * 1.52, r * 1.06, r * 1.06, 12, color, M.GLOSS); blooms(p, x, y + r * 1.5, z, r * 1.15, r * 1.0, flowers, seed); p.post(x, z, r, y - 0.2, y + r * 1.6); }
+export function pot(p: Things, x: number, y: number, z: number, r: number, color: number, flowers: number[], seed = 1) { p.draw.cyl(x, z, y - 0.02, y + r * 1.5, r * 0.72, r, 12, color, M.GLOSS); p.draw.cyl(x, z, y + r * 1.38, y + r * 1.52, r * 1.06, r * 1.06, 12, color, M.GLOSS); blooms(p, x, y + r * 1.5, z, r * 1.15, r * 1.0, flowers, seed); p.post(x, z, r, y - 0.2, y + r * 1.6); }
 
 /** Basket of flowers on chains. */
-export function basket(p: Place, x: number, y: number, z: number, flowers: number[], seed = 1) { const D = p.draw; for (let i = 0; i < 3; i++) D.beam([x, y + 0.62, z], [x + Math.cos(i * 2.09) * 0.2, y + 0.1, z + Math.sin(i * 2.09) * 0.2], 0.012, 0x3a3a3a); D.ball(x, y + 0.04, z, 0.21, 0.2, 0.21, 7, 0x6d5636, M.BOARDS, -1, 0.1); blooms(p, x, y + 0.05, z, 0.3, 0.2, flowers, seed, 9); }
+export function basket(p: Things, x: number, y: number, z: number, flowers: number[], seed = 1) { const D = p.draw; for (let i = 0; i < 3; i++) D.beam([x, y + 0.62, z], [x + Math.cos(i * 2.09) * 0.2, y + 0.1, z + Math.sin(i * 2.09) * 0.2], 0.012, 0x3a3a3a); D.ball(x, y + 0.04, z, 0.21, 0.2, 0.21, 7, 0x6d5636, M.BOARDS, -1, 0.1); blooms(p, x, y + 0.05, z, 0.3, 0.2, flowers, seed, 9); }
 
 /** Chair at a table, its back toward local -x of the turn `a`. */
 export function seat(p: Place, x: number, y: number, z: number, a: number, color = 0xf4f2ea, frame = color) {
