@@ -7,15 +7,16 @@ import { CROSSINGS, EAST, lowAt, midZ, northZ, pathY, southZ, WEST } from './lin
  *  above that is built by hand. */
 const OUT = 4.5, WALK = 4.5, FREE = 1e9;
 
+const FROM = [4.6, 9, 16, 26], REACH = WALK + 14;
+/** The streets with what is asked of them for every point of the ground. */
+const STREETS = CROSSINGS.filter((c) => c.y).map((c) => { const m = (c.curb[0] + c.curb[1]) / 2, sway = c.drift * 40; return { c, y: c.y!, mid: midZ(m), n: northZ(m), s: southZ(m), lo: c.curb[0] - REACH - sway, hi: c.curb[1] + REACH + sway }; });
 /** Height of a street in the middle, north or south of the bridge, from the four heights measured there. */
-const FROM = [4.6, 9, 16, 26];
 function street(x: number, z: number): number {
   let top = FREE;
-  for (const c of CROSSINGS) if (c.y) {
-    const m = (c.curb[0] + c.curb[1]) / 2, dz = z - midZ(m), out = Math.max(c.curb[0] + dz * c.drift - x, x - c.curb[1] - dz * c.drift, 0); if (out > WALK + 14) continue;
-    const n = northZ(m) - z, s = z - southZ(m), d = Math.max(n, s); if (d > FROM[3] + 4) continue;
-    const [a, b] = [c.y.slice(0, 4), c.y.slice(4)]; let y: number;
-    if (d <= 0) y = a[0] + ((b[0] - a[0]) * -n) / (southZ(m) - northZ(m)); else { const l = n > 0 ? a : b; let i = 0; while (i < 2 && FROM[i + 1] < d) i++; y = l[i] + (l[i + 1] - l[i]) * Math.min(1, Math.max(0, (d - FROM[i]) / (FROM[i + 1] - FROM[i]))); }
+  for (const { c, y: Y, mid, n: N, s: S, lo, hi } of STREETS) {
+    if (x < lo || x > hi) continue;
+    const n = N - z, d = Math.max(n, z - S), dx = (z - mid) * c.drift, out = Math.max(c.curb[0] + dx - x, x - c.curb[1] - dx, 0); if (out > REACH || d > FROM[3] + 4) continue;
+    let y: number; if (d <= 0) y = Y[0] + ((Y[4] - Y[0]) * -n) / (S - N); else { const o = n > 0 ? 0 : 4; let i = 0; while (i < 2 && FROM[i + 1] < d) i++; y = Y[o + i] + (Y[o + i + 1] - Y[o + i]) * Math.min(1, Math.max(0, (d - FROM[i]) / (FROM[i + 1] - FROM[i]))); }
     // Sidewalks lie a little higher; behind them the land may rise again.
     top = Math.min(top, y + 0.2 + Math.min(out, WALK) * 0.08 + Math.max(0, out - WALK) * 0.7 + Math.max(0, d - FROM[2]) * 0.12);
   }
