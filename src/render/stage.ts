@@ -18,6 +18,8 @@ export class Stage {
   /** Since when nothing can be drawn because the browser has taken the graphics memory back, or 0. Phones do so while another app is in front;
    *  most return it, and three.js then builds everything again. */
   gone = 0;
+  /** Meshes with several materials whose shadow is drawn in one go. */
+  readonly split = new Set<THREE.Mesh>();
   /** Everything stands still (`g.hold`): the sky as well. */
   still = false;
   /** Somebody else draws the picture in place of the city: a film camera one looks through. Whoever sets it takes it away again. */
@@ -27,6 +29,9 @@ export class Stage {
   constructor(host: HTMLElement, private settings: Settings) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    // Walls are drawn in two parts with a material each. Their shadow is one, and three.js would draw the parts one by one.
+    const all = this.renderer.shadowMap as unknown as { render(...a: unknown[]): void }, draw = all.render;
+    all.render = (...a) => { const M = [...this.split], was = M.map((m) => m.material); for (const m of M) m.material = (m.material as THREE.Material[])[0]; draw.apply(all, a); M.forEach((m, i) => { m.material = was[i]; }); };
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     // The first corner decides a flat colour. The other rule costs extra work for every triangle on Apple and Windows.
     const first = () => { const e = this.renderer.getContext().getExtension('WEBGL_provoking_vertex') as { FIRST_VERTEX_CONVENTION_WEBGL: number; provokingVertexWEBGL(m: number): void } | null; e?.provokingVertexWEBGL(e.FIRST_VERTEX_CONVENTION_WEBGL); };

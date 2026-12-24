@@ -46,6 +46,13 @@ const play = async (order) => { for (const n of order) { if (n === 7 && !B.get('
   await s.go(quest.x, quest.z, { face: quest.look }); s.run(1.2); s.hold(['KeyW'], 1.2); s.tap('KeyE'); s.run(0.2); await pause(5); t.ok(!!G.question.on || G.prompts.current === null || s.said.length > 0, 'afterwards she takes requests'); s.tap('Digit1'); await pause(5); s.run(0.3); t.ok(K.R.speaker.now?.id === 'side-b', `"Play ${title(8)}" is played by the loudspeaker (${K.R.speaker.now?.id ?? 'nothing'})`);
 }
 {
+  // A car comes just as the key goes down: the offer goes in that very frame, and the key still counts.
+  await fresh(); const q = S.hole; for (let i = 0; i < 200 && !G.street?.net; i++) { s.frame(); await pause(4); } await K.at(q.x + 0.2, q.z - 1, [q.x, q.z]);
+  const ahead = (c) => (q.x - c.x) * c.hx, next = () => G.street.traffic.cars.find((c) => c.hx < -0.7 && Math.abs(c.z - q.z) < 3 && ahead(c) > 3.5 + c.v * 1.5 && ahead(c) < 30); let c = null;
+  const came = K.until(() => K.label() === 'Take the record' && (c = next()), 90); if (c) c.v = ahead(c) / 1.5; s.input.set('KeyE', true); s.frame(); s.input.set('KeyE', false); s.frame();
+  t.ok(came && G.act?.why === 'Not with a record in your hands', `a car that comes in the same moment does not swallow the key (${came ? G.act?.title ?? 'nothing in the hands' : 'no car came'})`); G.leaveAct();
+}
+{
   const bad = []; const ORDERS = [[7, 6, 5, 4, 3, 2, 1], [2, 4, 7, 1, 6, 3, 5]];
   for (const o of ORDERS) { await fresh(); const order = o.flatMap((n) => (n === 7 && o.indexOf(3) > o.indexOf(7) ? [3, 7] : [n])).filter((n, i, a) => a.indexOf(n) === i); try { await play(order); await J[8](); if (!G.quests.has('records')) bad.push(`${o.join('')}: not done`); } catch (e) { bad.push(`${o.join('')}: ${e.message}`); } }
   t.ok(!bad.length, `two more orders end the same way${some(bad)}`);

@@ -30,13 +30,19 @@ type RGB = [number, number, number];
 const rgb = (h: number, k = 1): RGB => [Math.min(255, ((h >> 16) & 255) * k), Math.min(255, ((h >> 8) & 255) * k), Math.min(255, (h & 255) * k)];
 const REED = [0x5f8a3c, 0x6d9443, 0x547d38, 0x7ba04c], REEDTIP = [0x8fae55, 0xa2b562, 0x86a64f], GRASS = [0x8bb04e, 0x9bb954, 0x7fa648, 0xaabb5c], GRASSTIP = [0xd9c67c, 0xcdbd6c, 0xe2cd8a, 0xbfc068], SEDGE = [0x5c8f3e, 0x6b9c45], GOLD = [0xf0c02e, 0xe8b01f, 0xf6d04c], VIOLET = [0x8d5aa8, 0xa468b8, 0xb884c4], ROSE = [0xd986ab, 0xc96f98, 0xe4a2be], WHITE = [0xf4f1e4, 0xe9e6d2];
 
+/** From how far on (to its middle) a fine patch has simpler blades. */
+const LEAN = 27;
+/** From how far on a plain patch is seen with straight blades, and with half of them. A tall one is 19 and 11 pixels high there and at most one wide. */
+const STRAIGHT = 45, SPARSE = 75;
 /** One patch of plants around an origin. */
 export class Meadow {
   private pos = f32(30000); private col = u8(40000); private up = u8(10000); private idx = u32(30000); private n = 0;
+  /** Blades by themselves: three triangles each. A fine patch has them with two as well, for when one is not close to it, and a plain one with one, because from afar nobody sees them bend. */
+  private bent = u32(30000); private straight = [u32(6000), u32(6000)];
   private skip = 0; private r: () => number;
   /** `coarse` leaves out two blades of three and makes the others wider, for patches that are further away. */
   constructor(readonly x: number, readonly y: number, readonly z: number, seed: number, readonly coarse = false) { this.r = dice((Math.abs(Math.round(seed)) % 100000) * 13 + 7); }
-  get size() { return this.idx.n / 3; }
+  get size() { return (this.idx.n + this.bent.n) / 3; }
 
   private v(x: number, y: number, z: number, h: number, c: RGB, code: number) { this.pos.push(x - this.x, y - this.y, z - this.z); this.col.push(c[0], c[1], c[2], code); this.up.push(Math.min(255, h * 100)); return this.n++; }
   /** A blade from the ground, `h` tall, leaning over by `lean` toward `az`. */
@@ -44,7 +50,7 @@ export class Meadow {
     if (this.coarse) { if (this.skip++ % 3) return; w *= 2.3; }
     const t = this.r() * 3.14, wx = Math.cos(t) * w, wz = Math.sin(t) * w, dx = Math.cos(az) * lean, dz = Math.sin(az) * lean, m = 0.58, mid: RGB = [(c0[0] + c1[0]) / 2, (c0[1] + c1[1]) / 2, (c0[2] + c1[2]) / 2];
     const a = this.v(x - wx, y, z - wz, 0, c0, code), b = this.v(x + wx, y, z + wz, 0, c0, code), c = this.v(x + dx * 0.3 + wx * 0.8, y + h * m, z + dz * 0.3 + wz * 0.8, h * m, mid, code), d = this.v(x + dx * 0.3 - wx * 0.8, y + h * m, z + dz * 0.3 - wz * 0.8, h * m, mid, code), e = this.v(x + dx, y + h, z + dz, h, c1, code);
-    this.idx.push(a, b, c, a, c, d, d, c, e);
+    this.bent.push3(a, b, c); this.bent.push3(a, c, d); this.bent.push3(d, c, e); if (this.coarse) this.straight[this.skip % 6 === 1 ? 0 : 1].push3(a, b, e); else { this.straight[0].push3(a, b, c); this.straight[0].push3(a, c, e); }
   }
   /** A small spindle: the head of a flower or of a cattail. */
   private head(x: number, y: number, z: number, r: number, h: number, up: number, c: RGB, code: number) {
@@ -96,8 +102,10 @@ export class Meadow {
   mesh(): THREE.Mesh {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(this.pos.done(), 3)); g.setAttribute('pcol', new THREE.BufferAttribute(this.col.done(), 4, true)); g.setAttribute('up', new THREE.BufferAttribute(this.up.done(), 1, true));
-    g.setIndex(new THREE.BufferAttribute(packIndex(this.idx.done(), this.n), 1));
-    const m = new THREE.Mesh(g, PLANTS); m.receiveShadow = true; return m;
+    // Bent blades, everything else, simpler blades in two halves: close by one draws the first two, from afar the last three, from the other side of the water one half less.
+    const [half, rest] = this.straight, A = this.bent.n, B = this.idx.n, C = half.n + rest.n, all = new Uint32Array(A + B + C); all.set(this.bent.done()); all.set(this.idx.done(), A); all.set(half.done(), A + B); all.set(rest.done(), A + B + half.n);
+    g.setIndex(new THREE.BufferAttribute(packIndex(all, this.n), 1)); g.setDrawRange(0, A + B);
+    const m = new THREE.Mesh(g, PLANTS); m.receiveShadow = true; if (C) m.userData.range = (d: number) => (d < (this.coarse ? STRAIGHT : LEAN) ? [0, A + B] : [A, B + (d < SPARSE ? C : half.n)]); return m;
   }
 }
 

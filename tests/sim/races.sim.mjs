@@ -71,7 +71,7 @@ t.ok(R.on.rival && document.body.classList.contains('raced'), 'the ghost drives 
 
 // ---- restart and leave have to be held
 R.on.again(); drive(60, null, (r) => r.t > 3);
-s.tap('KeyR'); s.tap('KeyE'); s.run(0.2); t.ok(R.on.state === 'run', 'a tap on R or E does nothing');
+s.tap('KeyR'); s.tap('KeyE'); s.run(0.2); t.ok(R.on.state === 'run', 'a tap on R or E does nothing'); t.ok(R.on.hint.text === 'Hold E to leave', 'but says that it wants to be held');
 s.hold('KeyR', 0.6); t.ok(R.on.state === 'lights' && R.on.t === 0 && near(R.on.v.x, c.start.x, 0.01), 'R held starts again');
 s.run(5, () => R.on.state === 'run'); s.hold('KeyE', 0.6); t.ok(!R.on && !g.act, 'E held leaves'); await land(); s.run(0.3);
 t.ok(g.garage.riding && Math.hypot(g.player.x - c.start.x, g.player.z - c.start.z) < 30, 'and the boat is still there, since everybody has that one');
