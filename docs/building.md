@@ -219,6 +219,14 @@ There are two kinds, and neither may be mistaken for a player's avatar. The game
 
 A move made by hand is a few key poses and a smooth way through them: `const THROW = new Keyed([{ t: -1, hip, R, L, rf, lf, … }, …])`, with 0 as the moment that counts (`src/anim/keys.ts`, examples in `src/landmarks/lawn/moves.ts`). The player and people play the same one: `avatar.update(dt, 'ride', 0, { motion: { motion: THROW, t: THROW.at(T) } })`, `person.move = { motion: THROW, t: THROW.at(T) }`. Whoever plays it decides how `T` runs: held back while a button is down, fast on the way through. Feet with the same place in neighbouring keys do not slide, and `THROW.feet` keeps them on the ground while the figure turns. `node tests/tools/strip.mjs out.png --with src/landmarks/lawn/moves.ts move:STONE` films it, and the suite `moves` checks joints and feet.
 
+Which one to take for a movement:
+
+- **A recording**, if there is one: `clip('cheer')` in `src/anim/clips.ts` is played the same way. There are 80, among them walks, waves, dances, jumps, punches, squats and shots at a basket; `clipNames()` lists them, `node tests/tools/strip.mjs out.png --sheet clips` draws them. People have moved like that, so it nearly always looks better than what one makes by hand.
+- **`Keyed`** for the moves of a game. Every key says where the hips and both feet are, and the game decides how time passes.
+- **`move([...])`** (`src/anim/moves.ts`) for everything else. A key there only says what changes. `mirror` makes a left-hander, `wish` and `put` let a hand follow a ball on the way. `src/anim/made.ts` has a chair, climbing up and a laugh as examples.
+
+`Keyed` and `move` are the same code, and the top of `moves.ts` says all that a key can hold. A foot that gets a new place takes a step by itself, `late` makes a whip, `stop` holds a pose, `snap` goes straight through the moment of contact, `turn` bends single joints. `yours.faults()` names what the keys ask for and no body can do.
+
 Keep both few. One or two locals per landmark, about fifteen in the whole city. Lines are one or two short sentences: something true about the place, a hint, a bit of dry humour. First names only, never a real person.
 
 ## Bodies and movement
@@ -231,6 +239,25 @@ Every human figure has the skeleton of `src/anim/rig.ts`: +x ahead, +y up, +z to
 - **On top of walking**: `g.avatar.carrying` for things in one or both hands, `g.avatar.adjust((p) => …)` after `update` for hands that follow a ball, `extra.look` and `extra.face` for the eyes. All of it fades in and out by itself. A gesture in `emotes.ts` with `walks: true` goes on with the upper body when the player starts to walk.
 - `g.avatar.hand(0)` is the frame of the right hand: things hang along -y, the thumb is toward +x, the palm lies at (0, -0.064, -0.017).
 - Look at everything as a film strip before the browser (`tests/tools/strip.mjs`, below). The suites `figure` (joints, feet, jumps between any two things, slow frames, own eyes) and `steps` (the engine) run in half a minute.
+
+## The movement engine
+
+`Mover` (`src/anim/mover.ts`) walks, runs, stops, turns, jumps and lands for the player and for people close by. It can do that for figures of your own as well:
+
+```ts
+const M = new Mover(seed);                                                              // the seed makes people differ a little
+M.onstep = (foot, force, x, z) => { … };                                                // every footfall
+Object.assign(M.go, { x, y, z, yaw, vx, vz, ground: true, floor, style: 'stroll' });     // every frame: where it is and how fast it really moves
+M.update(dt);                                                                           // M.body is the pose, in the frame of the figure
+```
+
+- Give it the speed with which the figure is moving now, not the one it is meant to reach. It sees by itself when somebody starts, turns round or comes to a stop, and puts the feet where they belong. Never move feet or the stride yourself.
+- `floor(x, z)` is the height of the ground, for steps and slopes. `style` is a way of walking (`STYLES` in `src/anim/gait.ts`), and `STYLES[style].pace` the speed in m/s at which it looks natural: let people walk that fast.
+- `M.play(motion, { upper: true })` puts a gesture on top of walking. Without `upper` the whole body takes part, which needs somebody who stands. `M.adopt(body)` goes on from a pose that something else has made, such as sitting on a chair or a bicycle.
+- The recordings are cut by `pipeline/moves.py`, one line for each in `LOOPS` or `PIECES`; that needs `data/raw/moves`, which is not in git. They may be used freely but not sold as data, and they have to be credited, as in the README and in the settings.
+- What runs for every figure in every frame should make no objects: `hypot` from `src/anim/quat.ts` instead of `Math.hypot`, `r[0]` instead of `const [x] = r`.
+
+The suite `steps` measures what one would see: feet that slide, sink in or hang in the air, joints that bend the wrong way, twitches, slow machines. `PATHS_ONLY=stairs,corner node tests/sim/run.mjs steps` measures single paths of `tests/sim/walker.mjs`, and `strip.mjs path:stairs` draws them. The limits have their reasons next to them; if one is passed, look at the strip first. `made` does the same for moves made by hand.
 
 ## The edge of the map
 
