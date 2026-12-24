@@ -2,6 +2,7 @@ import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { volume, win } from '../exteriors/facade';
 import { blade, write, type Kit } from '../exteriors/kit';
+import { scroll } from './lakeviewwest-gable';
 import * as P from './parts';
 
 /** Around the crossing of Lincoln, Ashland and Belmont, after photos: what is left of two theaters, a tower of brick, and a corner of glass. */
@@ -88,4 +89,17 @@ export function deco(k: Kit) {
     p.board(l + 0.2, 1.86, (x, w, h) => { x.fillStyle = '#a9c4a4'; x.fillRect(0, 0, w, h); const u = h * 0.5, n = Math.max(4, Math.round(w / u)), e = w / n; for (let i = 0; i < n; i++) for (let j = 0; j < 2; j++) { x.fillStyle = i > n * 0.62 || i < 2 ? ['#e6dcbf', '#c9ab63', '#f1ecdc'][(i + j * 2) % 3] : (i + j) % 2 ? '#b2cbab' : '#a3bf9f'; x.fillRect(i * e, h * 0.24 + j * h * 0.38, e - 1, h * 0.38 - 1); } x.fillStyle = '#2a2430'; x.fillRect(0, 0, w, h * 0.22); x.fillStyle = '#c9ab63'; for (const v of [0.05, 0.1, 0.15]) x.fillRect(0, h * v, w, 2); for (const f of [0.18, 0.45, 0.74]) { x.fillStyle = '#7d3a2c'; for (let i = 0; i < 4; i++) x.fillRect(w * f + i * h * 0.09, 0, h * 0.045, h * (0.62 - i * 0.12)); x.fillStyle = '#c9a24a'; x.beginPath(); x.arc(w * f + h * 0.62, h * 0.12, h * 0.1, 0, 7); x.fill(); } }, 0.29, 4.05, 0, { px: 56 }); }
 }
 /** The upright sign of Dinkel's bakery, 3329 North Lincoln Avenue, whose front stays in the new house. */
-export function dinkels(k: Kit) { const p = k.wall(-1691.6, -2487.2, -1687.2, -2478.6); blade(p, "DINKEL'S", { z: 0, y: 4.4, h: 6, d: 1.35, body: 0x2f6e5c, css: '#1f5a48', color: '#ffb35a', edge: 0x9fb8ac }); }
+export function dinkels(k: Kit) { const p = k.wall(-1697.08, -2496.4, -1690.02, -2482.93); blade(p, "DINKEL'S", { z: 1.4, y: 3.9, h: 6.4, d: 1.35, body: 0x2f6e5c, css: '#1f5a48', color: '#ffb35a', edge: 0x9fb8ac }); }
+const ARCADE = [[-1177.38, -1816.13, -1193.99, -1832.14, 2], [-1193.99, -1832.14, -1215.52, -1852.62, 3]] as const;
+/** The long front across from St. Alphonsus, 3008 to 3032 North Lincoln Avenue, after photos of 2018: cream terracotta over shops, round windows between flat columns with wreaths over them, gables of a low curve along the edge. */
+export function arches(k: Kit) {
+  const CREAM = 0xd6caa9, SH = 0xb9ab88;
+  for (const [a, b, c, d, m] of ARCADE) { const p = k.wall(a, b, c, d), S = p.draw, l = Math.hypot(c - a, d - b), n = Math.max(3, Math.round(l / 2.95)), w = l / n, y0 = 4.3, H = 9.5; p.draw.box(0.1, (y0 + H) / 2, 0, 0.24, H - y0, l, CREAM, CUT, 'k');
+    S.box(0.2, y0, 0, 0.5, 0.36, l, CREAM, CUT, 'k'); S.box(0.2, y0 + 0.85, 0, 0.36, 0.16, l, SH, CUT, 'k'); S.box(0.24, 8.35, 0, 0.44, 0.26, l, SH, CUT, 'k'); S.box(0.42, 9.2, 0, 0.9, 0.24, l, CREAM, CUT, 'k'); S.box(0.3, 9.45, 0, 0.6, 0.3, l, CREAM, CUT, 'k'); for (let i = 0; i < n * 5; i++) S.box(0.42, 8.98, -l / 2 + (l * (i + 0.5)) / (n * 5), 0.5, 0.16, 0.2, SH, 0, 'kt');
+    for (let i = 0; i < n; i++) { const z = -l / 2 + w * (i + 0.5); win(S, 0.24, y0 + 0.95, z, 1.75, 2.95, { arch: true, cols: 2, rows: 1, frame: 0x3a322c, trim: CREAM, surround: 0.26, sill: false, lit: i % 3 > 0 }); S.box(0.4, y0 + 4.1, z, 0.24, 0.42, 0.26, SH, CUT, 'k'); for (const s of [1, -1]) { S.disc(0.25, 7.95, z + s * (w / 2 - 0.42), 0.25, 9, SH, CUT); S.disc(0.265, 7.95, z + s * (w / 2 - 0.42), 0.14, 8, CREAM, CUT); } }
+    for (let i = 0; i <= n; i++) { const z = Math.max(-l / 2 + 0.2, Math.min(l / 2 - 0.2, -l / 2 + w * i)); S.box(0.32, 6.6, z, 0.28, 3.3, 0.36, CREAM, CUT, 'k'); S.box(0.36, 8.1, z, 0.4, 0.3, 0.52, SH, CUT, 'k'); }
+    for (let i = 0; i < m; i++) { const z = -l / 2 + (l * (i + 0.5)) / m, r = Math.min(3.6, l / m / 2 - 0.5); scroll(S, 0.3, 9.58, z, r, (u) => 1.5 * (0.18 + 0.82 * Math.max(0, Math.cos((u / r) * 1.62))), CREAM, CUT, SH, 0.5, 14, 0.2); S.disc(0.34, 10.15, z, 0.36, 10, SH, CUT); }
+    for (const [z, t] of [[l / 2 - 3, 'LINCOLN TAP ROOM']] as const) if (m === 2) p.board(5.4, 1.1, (g, W, h) => { g.fillStyle = '#e3cf8e'; g.fillRect(0, 0, W, h); write(g, t, W / 2, h * 0.36, W * 0.9, h * 0.36, '#3a2c20', { weight: 800 }); write(g, 'WINE  BEER  LIQUORS', W / 2, h * 0.76, W * 0.8, h * 0.2, '#3a2c20', { weight: 700 }); }, 0.36, 3.55, z, { px: 80 }); }
+  // Newer flats on the roof, set back behind terraces.
+  const p = k.at(-1217.8, -1828.7); volume(p, [[-1240.4, -1825.3], [-1220.4, -1806], [-1202, -1825.4], [-1222.4, -1844.6]].map(([x, z]) => { const [u, , v] = p.local(x, 0, z); return [u, v] as [number, number]; }), 9, 13.6, 0xc9b78e, 0, { parapet: 0.2 });
+}
