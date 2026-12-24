@@ -11,6 +11,8 @@ import { CHAIRS, TOWELS } from '../../src/landmarks/beachhouse/sand';
 import { BLOWN } from '../../src/landmarks/jobs/dibs';
 import { SHIP } from '../../src/landmarks/beachhouse/plan';
 import { CHAIR as SHELL, CHAIRS as SHELLS, builder as laundry } from '../../src/landmarks/dryer/plan';
+import { NOOKS } from '../../src/landmarks/plates/list';
+import { playing as plays } from '../../src/landmarks/plates';
 import { builder as stool } from '../../src/landmarks/booth/plan';
 import { doubles, MIDDLE } from '../../src/landmarks/double';
 import { EMOTES } from '../../src/game/emotes';
@@ -47,6 +49,8 @@ async function hired(s) { s.store.data.film = ''; await take(s, 'Talk to Cleo', 
 /** Beside the plate of a ball field in a park. */
 const onField = (id, s) => ahead(diamond(FIELDS.find((p) => p.id === id), s.world), -1.3, 1.4);
 const OPEN = [1246, -1500, 3.2], keys = (s, list, on = true) => { for (const k of list) s.input.set(k, on); };
+/** Sit down on one of the nine benches and stay for so many seconds. */
+async function onPlate(s, id, t) { const n = NOOKS.find((q) => q.id === id); await fresh(s, n.x - Math.sin(n.yaw) * 0.95, n.z - Math.cos(n.yaw) * 0.95, n.yaw); /* a bench looks round twice a second */ s.run(4, () => s.game.prompts.current?.label === 'Sit down'); if (s.game.prompts.current?.label !== 'Sit down') throw new Error(`no seat at ${id}`); s.tap('KeyE'); s.run(8, () => !!plays.now, 1 / 30); s.run(t + 6, () => !plays.now || plays.now.t >= t, 1 / 30); if (!plays.now) throw new Error(`nothing comes by at ${id}`); return { length: 4 }; }
 /** Third person, everything let go, nothing going on. */
 export async function fresh(s, x, z, yaw = 0, y) {
   s.input.clear?.();
@@ -298,6 +302,9 @@ export const SCENES = {
   async riderhold(s) { return rider(s, (w, p) => p.led && !w); }, async ridersit(s) { return rider(s, (w, p) => p.mode === 'sit' && !w); }, async riderup(s) { return rider(s, (w) => w?.state === 'ride' && w.act === 'up' && w.at < 0.1, 5); }, async riderdown(s) { return rider(s, (w) => w?.state === 'ride' && w.seat >= 0 && !w.act && w.via.length > 1, 7); },
   async zoochat(s) { return guest(s, (o) => o.wait && !o.boss && o.act && o.mate?.act && o.long > 8, 9); }, async zoowalk(s) { return guest(s, (o) => !o.wait && !o.boss && o.mate && !o.mate.kid, 9); }, async zookid(s) { return guest(s, (o) => o.wait > 6 && o.mate?.kid && o.q.speed === 0, 9); }, async zoorain(s) { return guest(s, (o) => o.q.prop === 'paper' && !o.wait, 3, { rain: 0.8 }); },
   async waitchat(s) { return rider(s, (w) => w?.state === 'wait' && w.mate && w.over, 14, false); }, async waitbench(s) { return rider(s, (w) => w?.act === 'down', 3, false); }, async waitup(s) { return rider(s, (w) => w?.bench && w.act === 'up' && w.at < 0.1, 6, false); },
+  /** On benches with a brass plate, in the middle of what comes by. */
+  async benchgeese(s) { return onPlate(s, 'geese', 26); }, async benchrace(s) { return onPlate(s, 'race', 15); }, async benchbus(s) { return onPlate(s, 'bus', 12); }, async benchtrain(s) { return onPlate(s, 'train', 15); }, async benchtub(s) { return onPlate(s, 'moving', 30); },
+  async benchhat(s) { return onPlate(s, 'hat', 6); }, async benchleash(s) { return onPlate(s, 'leash', 15); }, async benchbasket(s) { return onPlate(s, 'basket', 9.5); }, async benchmartha(s) { return onPlate(s, 'martha', 45); },
   /** In front of dryer No. 7, in the middle of the second turn of the film. */
   async dryer(s) { const [x, y, z] = laundry().world(SHELL.x - 0.7, 0, SHELLS[3]); await take(s, 'Sit down', x, z, { r: 1, y }); s.run(16, null, 1 / 30); return { length: 3 }; },
   /** Hired on the lot at Byron and Western: in the middle of the second scene. */

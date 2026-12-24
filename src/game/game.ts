@@ -195,6 +195,8 @@ export class Game {
   private coverT = 0; private coverAt = [0, 0];
   /** False while the ground around the player is still loading. */
   settled = false;
+  /** Seconds since the player last turned the view with their own hands. */
+  get quiet() { return this.still; }
   /** Radians the view has turned, for the tutorial. */
   looked = 0;
   mapOpened = false;
