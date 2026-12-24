@@ -38,7 +38,7 @@ export function wedding(g: Game & { animals?: Fauna }) {
   g.quests.add({ id: 'wedding', name: 'The wedding on Roscoe Street', secret: true, xp: 200, hint: 'There is mail. Very small mail.', what: 'Best guest at a wedding you cannot mention.', steps: ['You are invited. Sit down on the steps after dark.'] });
   g.news.add({ id: 'wedding', ad: 'HARMONICA wanted, any size, will be played on foot.', head: 'WEDDING ON ROSCOE. GROOM RESEMBLES GRANDFATHER.' });
   hat({ id: 'bottlecap', name: 'Bottle cap', color: 0xc8342c, need: { quest: 'wedding', text: '???' } }, (S, on) => { // a gift, and slightly too small
-    const x = on.x + 0.012, y = on.y + on.up + 0.004, r = 0.052, n = 21; S.cyl(x, 0.01, y, y + 0.026, r * 1.12, r, n * 2, 0xd9b04a, M.GLOSS); S.cyl(x, 0.01, y + 0.026, y + 0.029, r * 0.97, r * 0.9, 24, 0xc8342c, M.GLOSS); S.cyl(x, 0.01, y + 0.029, y + 0.031, r * 0.42, r * 0.4, 14, 0xf1e3b0, M.GLOSS);
+    const x = on.x + 0.022, y = on.y + on.up - 0.007, r = 0.060, n = 21; S.cyl(x, 0.01, y, y + 0.026, r * 1.12, r, n * 2, 0xd9b04a, M.GLOSS); S.cyl(x, 0.01, y + 0.026, y + 0.029, r * 0.97, r * 0.9, 24, 0xc8342c, M.GLOSS); S.cyl(x, 0.01, y + 0.029, y + 0.031, r * 0.42, r * 0.4, 14, 0xf1e3b0, M.GLOSS);
   }, { hair: 'over' });
   // The lamp has to reach the print, and nothing grows on the way to it.
   const [cx, cz] = RAT; W.clearing([[cx - 6, cz + 1.4], [cx + 6, cz + 1.4], [cx + 6, cz + 8], [cx - 6, cz + 8]], { trees: false, furniture: false, cars: true }); W.clearing([[cx - 1.25, cz - 4.2], [cx + 0.7, cz - 4.2], [cx + 0.9, cz + 0.6], [cx - 1.25, cz + 0.6]], { trees: false, furniture: false, cars: false, plants: true });
