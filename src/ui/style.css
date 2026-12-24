@@ -136,6 +136,9 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .arrive.soft strong { font-size: clamp(28px, calc(3.6vw / var(--ui)), 46px); }
 .bare .corner, .bare .mid, .bare .dot, .bare .touch, .bare .arrive { visibility: hidden; }
 .bare .always { visibility: visible; }
+/* A show that needs the whole picture: only its keys stay. */
+.corner { transition: opacity .8s; }
+.story .corner:not(.br) { opacity: 0; }
 .no-showSign .sign, .no-showGrid .coord, .no-showArea :is(.area, .placeline), .no-showWay .way, .no-showCompass .strip, .no-showClock .live, .no-minimap .mini, .no-showXp :is(.xp, .gains), .no-showTitles .arrive, .no-showNotes .note:not(.speech, .always), .no-showTalk .speech, .no-showPrompt .prompt, .no-showRide .ride, .no-hints .hintline, .no-showDot .dot { display: none !important; }
 
 /* ---- live corner ---- */

@@ -17,6 +17,7 @@ import { Park } from './park';
 import { Seats } from './seat';
 import { Stands } from './stands';
 import { short, TEAM } from './team';
+import { zero } from '../zero';
 
 /** How far from the middle of the park its people are drawn. */
 const NEAR = 235;
@@ -49,11 +50,14 @@ export function ballgame(g: Game) {
   g.sites.add({ id: 'wrigley:loft', x: BOARD.x, z: BOARD.z, r: 75, build: loft });
   g.sites.add({ id: 'wrigley:goods', x: counter.at.x, z: counter.at.z, r: 32, build: () => goods(counter.at) });
   locals(g);
+  const alone = zero(g, { crowd, field: field.root, busy: () => batting.on });
+  people.root.userData.zero = alone;
   let here = false;
   g.each.push((dt) => {
     const P = g.player, near = Math.hypot(P.x - OX, P.z - OZ) < NEAR && g.sites.live.has('wrigley:field');
-    if (near !== here) { here = near; people.root.visible = near; if (near) { crew.reset(); counter.open(); crowd.arrive(); } else { crowd.leave(); counter.shut(); stands.empty(); } }
+    if (near !== here) { here = near; people.root.visible = near; alone.near(near); if (near) { crew.reset(); counter.open(); crowd.arrive(); } else { crowd.leave(); counter.shut(); stands.empty(); } }
     if (!near) return;
+    if (batting.on) alone.back();
     batting.offer(); seats.update(dt); counter.update(dt); ladder(g);
     if (!batting.on) crew.update(dt, null);
     crew.pitcher.keen = batting.on;

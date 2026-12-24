@@ -446,15 +446,15 @@ export function bentDepth(b: Bending) {
   return m;
 }
 
-/** Flat artwork: signs, flags, shirts. `lit` makes it glow at night. */
-export function decalMaterial(map: THREE.Texture, lit = 0, double = false, bend?: Bending) {
+/** Flat artwork: signs, flags, shirts. `lit` makes it glow at night; as an object it can change later. */
+export function decalMaterial(map: THREE.Texture, lit: number | { value: number } = 0, double = false, bend?: Bending) {
   map.colorSpace = THREE.SRGBColorSpace;
   return lambert({
-    name: `decal${lit > 0 ? 1 : 0}${bend ? `-${bend.name}` : ''}`,
+    name: `decal${typeof lit !== 'number' || lit > 0 ? 1 : 0}${bend ? `-${bend.name}` : ''}`,
     ...bent(bend),
     vHead: bend?.head,
     vBegin: bend && 'transformed = pv;',
-    uniforms: { uLit: { value: lit }, ...bend?.uniforms },
+    uniforms: { uLit: typeof lit === 'number' ? { value: lit } : lit, ...bend?.uniforms },
     fHead: 'uniform float uLit;',
     color: 'if (diffuseColor.a < 0.5) discard;\nglow = diffuseColor.rgb * uLit * (0.25 + 1.1 * uNight);',
   }, { map, side: double ? THREE.DoubleSide : THREE.FrontSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
