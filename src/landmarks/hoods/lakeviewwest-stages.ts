@@ -1,9 +1,10 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
-import { volume, win } from '../exteriors/facade';
+import { volume } from '../exteriors/facade';
 import { blade, write, type Kit } from '../exteriors/kit';
 import { scroll } from './lakeviewwest-gable';
 import * as P from './parts';
+import { win } from './lakeviewwest-win';
 
 /** Around the crossing of Lincoln, Ashland and Belmont, after photos: what is left of two theaters, a tower of brick, and a corner of glass. */
 const B = M.BRICK, CUT = M.CONCRETE, G = M.GLASS, DARK = 0x2b2927, TERRA = 0xd3c7ac, SHADE = 0xb5a686;
@@ -102,4 +103,11 @@ export function arches(k: Kit) {
     for (const [z, t] of [[l / 2 - 3, 'LINCOLN TAP ROOM']] as const) if (m === 2) p.board(5.4, 1.1, (g, W, h) => { g.fillStyle = '#e3cf8e'; g.fillRect(0, 0, W, h); write(g, t, W / 2, h * 0.36, W * 0.9, h * 0.36, '#3a2c20', { weight: 800 }); write(g, 'WINE  BEER  LIQUORS', W / 2, h * 0.76, W * 0.8, h * 0.2, '#3a2c20', { weight: 700 }); }, 0.36, 3.55, z, { px: 80 }); }
   // Newer flats on the roof, set back behind terraces.
   const p = k.at(-1217.8, -1828.7); volume(p, [[-1240.4, -1825.3], [-1220.4, -1806], [-1202, -1825.4], [-1222.4, -1844.6]].map(([x, z]) => { const [u, , v] = p.local(x, 0, z); return [u, v] as [number, number]; }), 9, 13.6, 0xc9b78e, 0, { parapet: 0.2 });
+}
+/** The bank at 3335 North Ashland Avenue: its corner is a drum of sea-green glass in steel ribs on a foot of red granite, the doors in the middle of it. */
+export function drum(k: Kit) {
+  const p = k.at(-1534.6, -2508, 0), S = p.draw, R = 6, H = 12.4, N = 22, G0 = 0x4f9a98, q = (a: number, r: number, y: number) => [Math.cos(a) * r, y, -Math.sin(a) * r];
+  p.block(Array.from({ length: 16 }, (_, i): [number, number] => { const a = (i / 16) * Math.PI * 2; return [Math.cos(a) * R, Math.sin(a) * R]; }), -1, H);
+  for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2, b = ((i + 1) / N) * Math.PI * 2; S.quad(q(a, R, 0.8), q(b, R, 0.8), q(b, R, H), q(a, R, H), i % 4 === 1 ? 0x79bab4 : G0, G); S.quad(q(a, R + 0.16, -1), q(b, R + 0.16, -1), q(b, R + 0.16, 0.8), q(a, R + 0.16, 0.8), 0x9a6455, CUT); S.quad(q(a, R + 0.16, 0.8), q(b, R + 0.16, 0.8), q(b, R, 0.8), q(a, R, 0.8), 0xa87565, CUT); S.beam(q(a, R + 0.07, 0.8), q(a, R + 0.07, H), i % 2 ? 0.1 : 0.17, i % 2 ? 0xa9c4c2 : 0x2f6e6c); for (const y of [3.4, 6.2, 9, 11.4]) S.quad(q(a, R + 0.06, y), q(b, R + 0.06, y), q(b, R + 0.06, y + 0.13), q(a, R + 0.06, y + 0.13), 0xa9c4c2); }
+  S.cyl(0, 0, H, H + 0.5, R + 0.5, R + 0.5, N, 0xc9c6ba, CUT); const a = 2.4; p.frame(Math.cos(a) * (R - 0.1), 0, -Math.sin(a) * (R - 0.1), a); S.box(0.35, 1.4, 0, 0.9, 2.8, 3.2, 0x7d8c8c, 0, 'b'); win(S, 0.82, 0.08, 0, 2.7, 2.4, { cols: 3, rows: 1, frame: 0xb7c2c2, sill: false, lit: true }); p.frame();
 }

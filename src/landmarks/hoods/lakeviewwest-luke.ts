@@ -1,9 +1,9 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
-import { win } from '../exteriors/facade';
 import { box, railing, write, SERIF, type Kit, type Place } from '../exteriors/kit';
 import { cross, pitched, roofed } from '../exteriors/roofs';
 import { rnd } from '../exteriors/townhouses';
+import { win } from './lakeviewwest-win';
 
 /** Church of St. Luke, 1500 West Belmont Avenue, Charles A. Stahl, 1960, after photos: a tall narrow hall of red brick with a shield of rough limestone toward Belmont, glass round its corners,
  *  a tower with louvers and a flat roof on its shoulder, a low stone aisle under a wide slab toward Greenview; beside it the school of 1905 under its slate roof, and a low lobby before that. */

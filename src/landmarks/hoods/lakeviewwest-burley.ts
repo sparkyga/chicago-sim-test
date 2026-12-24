@@ -1,9 +1,11 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
-import { cornice, each, mine, win } from '../exteriors/facade';
-import { box, railing, write, type Kit, type Place } from '../exteriors/kit';
+import { cornice, each, mine } from '../exteriors/facade';
+import { box, write, type Kit, type Place } from '../exteriors/kit';
 import { flat, roofed, type XZ } from '../exteriors/roofs';
 import { house, rnd } from '../exteriors/townhouses';
+import { win } from './lakeviewwest-win';
+import { ironFence } from './parts';
 
 /** Burley School, 1630 West Barry Avenue, William August Fiedler, 1896, after photos: a floor of rough limestone, three of red brick over it, five arches under the roof in the middle,
  *  the balcony with the name over it, a copper cornice gone green, and on both sides a bay with round windows that stands on a low stone block with the doors. */
@@ -30,7 +32,7 @@ function wall(S: Shape, l: number, o: { eaves?: number; top?: number } = {}) {
   S.box(0.12, 0.35, 0, 0.34, 0.9, l + 0.3, LIME, M.STONE, 'k'); belt(S, FOOT - 0.18, 0.4, l + 0.36, 0.3);
   if (l < 2) return;
   for (let i = 0; i < 6; i++) q(0.015, FOOT + 0.62 + i * 0.6, FOOT + 0.68 + i * 0.6, 0x6d2f26, 0);
-  belt(S, 8.45, 0.42, l + 0.16); cornice(S, 0, eaves, 0, l, 0.95, 1.05, COPPER, { step: 0.75, ends: 0.55 }); S.box(0.03, eaves - 0.25, 0, 0.12, 0.3, l, LIME, CUT, 'k');
+  belt(S, 8.45, 0.42, l + 0.16); cornice(S, 0, eaves, 0, l, 0.95, 1.05, COPPER, { step: 1.4, ends: 0.55 }); S.box(0.03, eaves - 0.25, 0, 0.12, 0.3, l, LIME, CUT, 'k');
 }
 const low = (S: Shape, z: number, w = 0.9) => { for (const s of [1, -1]) win(S, 0.13, 1.3, z + s * (w / 2 + 0.17), w, 1.75, { cols: 1, rows: 2, frame: 0x2f2b28, sill: false, lit: s > 0 }); S.box(0.18, 1.2, z, 0.16, 0.22, w * 2 + 0.7, LIME, CUT, 'k'); S.box(0.17, 3.2, z, 0.12, 0.34, w * 2 + 0.7, LIME, CUT, 'k'); };
 
@@ -78,7 +80,7 @@ export function burley(k: Kit) {
     p.frame(); flat(p.draw, b, FOOT + 0.3, 0x9d978b, CUT);
     each(p, q, (S, l, i) => { if (i === 3) return; S.quad([0, FOOT, l / 2], [0, FOOT, -l / 2], [0, TOP + 0.5, -l / 2], [0, TOP + 0.5, l / 2], RED, B); const w = Math.min(1.3, l - 1); one(S, 5.6, 0, w, 2.4, i + 1); one(S, 10, 0, w, 2.5, i + 4); for (const y of [5.25, 8.45, 9.65, 12.85]) belt(S, y, 0.28, l + 0.1, 0.1);
       S.disc(0.05, 14.9, 0, 0.82, 18, LIME, CUT); S.disc(0.07, 14.9, 0, 0.58, 18, 0x2c353b, M.GLASS); S.box(0.08, 14.9, 0, 0.03, 0.05, 1.16, FRAME, 0, 'k'); S.box(0.08, 14.9, 0, 0.03, 1.16, 0.05, FRAME, 0, 'k'); belt(S, 16.1, 0.2, l + 0.1, 0.08);
-      cornice(S, 0, EAVES, 0, l, 0.95, 1.05, COPPER, { step: 0.75, ends: 0.4 }); S.box(0, TOP + 0.55, 0, 0.3, 0.14, l + 0.15, LIME, CUT); });
+      cornice(S, 0, EAVES, 0, l, 0.95, 1.05, COPPER, { step: 1.1, ends: 0.4 }); S.box(0, TOP + 0.55, 0, 0.3, 0.14, l + 0.15, LIME, CUT); });
     p.frame(); flat(p.draw, q, TOP + 0.45, 0x9d978b, CUT);
   }
   p.frame(); garden(k); shelter(k);
@@ -89,8 +91,7 @@ function lattice(S: Shape, z: number, y0: number, y1: number) { const n = Math.r
 /** The strip toward Barry Avenue: an iron fence with openings at the doors, shrubs, and the sign on its red post at the corner of the parking lot. */
 function garden(k: Kit) {
   const p = k.at(-1642, -1995.1), S = p.draw, at = (x: number): XZ => [x + 1642, 0.0215 * -(x + 1642)];
-  for (const [a, b] of [[-1669.5, -1644.8], [-1639.2, -1617], [-1613.6, -1606]]) railing(p, [at(a), at(b)], 1.25);
-  { const [x, z] = at(-1606); railing(p, [[x, z], [x - 0.1, z - 6.4]], 1.25); }
+  const w = (x: number): XZ => [x, -1995.1 - 0.0215 * (x + 1642)]; ironFence(k, [w(-1669.5), w(-1606), [-1606.1, -2002.2]], { h: 1.25, gates: [w(-1642), w(-1615.3)], gap: 4.4 }); p.frame(); // the fence has a place of its own, and only one place draws at a time
   for (let i = 0; i < 22; i++) { const x = -1668 + i * 2.5; if (Math.abs(x + 1642) < 3.4 || Math.abs(x + 1615.3) < 2.4) continue; const [u, v] = at(x), y = p.under(u, v - 1.3), r = 0.55 + rnd(i) * 0.35; S.ball(u, y + 0.2, v - 1.3, r, 0.55 + rnd(i + 9) * 0.6, r, 6, i % 3 ? 0x4c7a3a : 0x5d8a45, M.FOLIAGE); }
   const [x, z] = at(-1609.6), y = p.under(x, z - 2); p.box(x, y + 1.5, z - 2, 0.42, 3.2, 0.5, 0x8e1f28); S.box(x, y + 3.7, z - 2, 0.42, 1.55, 3, 0x8e1f28);
   const sign = (c: CanvasRenderingContext2D, W: number, H: number) => { box(c, 0, 0, W, H, '#8e1f28'); write(c, 'BURLEY', W / 2, H * 0.2, W * 0.86, H * 0.3, '#f4c431', { weight: 900, font: 'Georgia, serif' }); write(c, 'ELEMENTARY SCHOOL', W / 2, H * 0.44, W * 0.86, H * 0.13, '#f4c431', { weight: 800 }); box(c, W * 0.2, H * 0.55, W * 0.75, H * 0.37, '#eceae2'); for (let i = 1; i < 4; i++) box(c, W * 0.2, H * (0.55 + i * 0.0925), W * 0.75, 1.5, '#b9b6ab'); box(c, W * 0.05, H * 0.55, W * 0.12, H * 0.37, '#2c5fa8'); box(c, W * 0.085, H * 0.62, W * 0.05, H * 0.22, '#f4c431'); };

@@ -1,11 +1,12 @@
 import { M } from '../../game/art';
 import type { Game } from '../../game/game';
 import type { Shape } from '../../world/build/shape';
-import { volume, win } from '../exteriors/facade';
-import { clear, group, railing, type Kit, type Place } from '../exteriors/kit';
+import { volume } from '../exteriors/facade';
+import { clear, group, type Kit, type Place } from '../exteriors/kit';
 import { flat, pitched, roofed, skirt, type XZ } from '../exteriors/roofs';
 import { house, rnd } from '../exteriors/townhouses';
 import * as P from './parts';
+import { win } from './lakeviewwest-win';
 
 /** St. Alphonsus School, 1439 West Wellington Avenue, after a postcard of about 1910 and a picture from the air of 2018: red brick with bands of pale stone, windows in long groups, two wings that step forward,
  *  a slate roof with dormers all round, and on the short sides a narrow bay with a tall arched window over the door. */
@@ -18,7 +19,7 @@ function bank(S: Shape, z: number, n: number, x = 0) {
 }
 function wall(S: Shape, l: number) {
   const q = (x: number, lo: number, hi: number, c: number, m: number, e = 0) => S.quad([x, lo, l / 2 + e], [x, lo, -l / 2 - e], [x, hi, -l / 2 - e], [x, hi, l / 2 + e], c, m); q(0, FOOT, H, RED, B); q(0.06, -1.2, FOOT, 0x7e4a3f, B, 0.06);
-  if (l > 2) for (const y of [FOOT - 0.1, FOOT + F - 0.12, FOOT + F * 2 - 0.12]) S.box(0.07, y + 0.12, 0, 0.16, 0.24, l + 0.16, STONE, CUT, 'k'); S.box(0.3, H - 0.1, 0, 0.7, 0.36, l + 0.7, STONE, CUT, 'k'); if (l > 2) for (let i = 0, n = Math.round(l / 0.8); i < n; i++) S.box(0.24, H - 0.42, -l / 2 + (l * (i + 0.5)) / n, 0.44, 0.24, 0.2, 0x6d4338, 0, 'kt');
+  if (l > 2) for (const y of [FOOT - 0.1, FOOT + F - 0.12, FOOT + F * 2 - 0.12]) S.box(0.07, y + 0.12, 0, 0.16, 0.24, l + 0.16, STONE, CUT, 'k'); S.box(0.3, H - 0.1, 0, 0.7, 0.36, l + 0.7, STONE, CUT, 'k'); if (l > 2) for (let i = 0, n = Math.round(l / 1.3); i < n; i++) S.box(0.24, H - 0.42, -l / 2 + (l * (i + 0.5)) / n, 0.44, 0.24, 0.2, 0x6d4338, 0, 'kt');
 }
 /** The bay in the middle of a short side: door, arched window, taller arched window. */
 function bay(S: Shape, p: Place) {
@@ -44,7 +45,7 @@ function school(k: Kit) {
 }
 function yard(k: Kit) {
   P.portal(k.wall(-1285.6, -1768, -1290.4, -1767.9), { doors: 2, trim: P.SAND, arch: 'flat', steps: 0.5, name: 'ST ALPHONSUS SCHOOL' }); P.schoolSign(k.at(-1276.5, -1773.2, Q), { name: 'ALPHONSUS', lines: ['ACADEMY AND CENTER', 'FOR THE ARTS'] }); P.flagpole(k.at(-1296.5, -1773), { flag: 'us' });
-  for (const l of [[[-1316.5, -1774.6], [-1291.5, -1775.1]], [[-1284.5, -1775.2], [-1259.5, -1775.7]]]) { const q = k.at(l[0][0], l[0][1]); railing(q, l.map(([x, z]): XZ => [x - l[0][0], z - l[0][1]]), 1.2); }
+  P.ironFence(k, [[-1316.5, -1774.6], [-1259.5, -1775.7]], { h: 1.2, gates: [[-1288, -1775.1]], gap: 6 });
 }
 export function academy(g: Game) {
   g.world.clearing([[-1297, -1757], [-1278, -1757], [-1278, -1742], [-1297, -1742]], { trees: false, furniture: false, cars: false, buildings: true }); g.world.clearing([[-1318, -1764], [-1257, -1764], [-1257, -1776], [-1318, -1776]], { cars: false }); clear(g, -1276.5, -1773.2, 2.5);

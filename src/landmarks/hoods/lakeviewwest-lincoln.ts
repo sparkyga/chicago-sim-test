@@ -1,9 +1,10 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
-import { cornice, win } from '../exteriors/facade';
+import { cornice } from '../exteriors/facade';
 import { box, label, railing, write, SERIF, type Draw, type Kit, type Place } from '../exteriors/kit';
 import type { XZ } from '../exteriors/roofs';
 import { house, rnd } from '../exteriors/townhouses';
+import { win } from './lakeviewwest-win';
 
 /** Buildings of Lincoln Avenue, Belmont Avenue and Irving Park Road that are drawn whole, after photos. */
 const B = M.BRICK, CUT = M.CONCRETE, G = M.GLASS, DARK = 0x2b2927;
@@ -22,7 +23,7 @@ export function bank(k: Kit) {
     const round = i > 0 && i < 6, w = round ? l + 0.12 : l; face(S, 0, -l / 2, l / 2, -1, 16.1, TERRA, CUT); S.box(0.09, 0.3, 0, 0.18, 1.2, w, 0x8b8172, M.STONE, 'k');
     // Bands that run round the whole house.
     for (const [y, h, d] of [[7.55, 0.3, 0.16], [11.35, 0.5, 0.1], [15.2, 0.32, 0.22], [15.85, 0.3, 0.12]]) S.box(d / 2, y, 0, d, h, w + d * 0.4, PALE, CUT, 'k');
-    if (round) { S.box(0.25, 12.15, 0, 0.5, 0.5, w + 0.28, PALE, CUT, 'k'); S.box(0.15, 11.8, 0, 0.3, 0.24, w + 0.15, 0xa8946f, CUT, 'k'); } else cornice(S, 0, 11.7, 0, w - 0.3, 0.5, 0.75, PALE, { step: 0.5, code: CUT, ends: 0.1 });
+    if (round) { S.box(0.25, 12.15, 0, 0.5, 0.5, w + 0.28, PALE, CUT, 'k'); S.box(0.15, 11.8, 0, 0.3, 0.24, w + 0.15, 0xa8946f, CUT, 'k'); } else cornice(S, 0, 11.7, 0, w - 0.3, 0.5, 0.75, PALE, { step: 1.2, code: CUT, ends: 0.1 });
     const one = (y: number, z: number, W: number, h: number, s = 0) => win(S, 0.02, y, z, W, h, { cols: 1, rows: 2, frame: 0x3d342c, trim: PALE, head: 0.16, lit: rnd(i * 5 + z + y + s) > 0.55 });
     if (round) { if (i > 1 && i < 5) { one(8.3, 0, 0.66, 2.2); one(5, 0, 0.66, 2.1); one(12.95, 0, 0.66, 1.8); } else face(S, 0.04, -0.2, 0.2, 5, 10.5, PALE, CUT);
       for (let y = 0; y < 3; y++) S.box(0.06, 3.75 + y * 0.28, 0, 0.12, 0.12, w, y % 2 ? 0xa8946f : PALE, CUT, 'k');

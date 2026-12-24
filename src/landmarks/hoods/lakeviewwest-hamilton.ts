@@ -1,12 +1,13 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
-import { each, mine, win } from '../exteriors/facade';
-import { clear, group, railing, type Kit, type Place } from '../exteriors/kit';
+import { each, mine } from '../exteriors/facade';
+import { clear, group, type Kit, type Place } from '../exteriors/kit';
 import { flat, roofed, type XZ } from '../exteriors/roofs';
 import { house, rnd } from '../exteriors/townhouses';
 import type { Game } from '../../game/game';
 import { ball, flemish, scroll } from './lakeviewwest-gable';
 import * as P from './parts';
+import { win } from './lakeviewwest-win';
 
 /** Hamilton School, 1650 West Cornelia Avenue, 1903, after a photo of 1912 and the school's facility report: dark red brick on a floor of stone, scrolled gables with stone balls at both ends of the front and over the doors,
  *  battlements between them, two low bays beside the entrance, corners of alternating stone on the top floor. The map measures 23 metres, so the gables still stand. */
@@ -57,7 +58,7 @@ function yard(k: Kit) {
   for (const [a, b, c, d] of [[-1686.2, -2822.7, -1686.3, -2828.1], [-1738.5, -2827, -1738.4, -2821.6]]) P.portal(k.wall(a, b, c, d), { doors: 1, w: 1.7, arch: 'round', trim: P.SAND, steps: 0.5 });
   P.flagpole(k.at(-1690.5, -2806.2), { flag: 'us' }); P.schoolSign(k.at(-1683.5, -2805.6, -Q), { name: 'HAMILTON', lines: ['ELEMENTARY SCHOOL', '1650 W CORNELIA'] });
   P.playground(k.at(-1677.2, -2834.2, Q), { size: 1, w: 10.6, d: 10.6, seed: 2 }); P.playground(k.at(-1677.4, -2815.8, Q), { size: 1, w: 13.4, d: 12.4, seed: 4 }); P.bench(k.at(-1685.2, -2816, 0)); P.bikeRack(k.at(-1722.5, -2806.8, -Q));
-  for (const l of [[[-1672.2, -2805.2], [-1672.5, -2824]], [[-1672.6, -2828], [-1673, -2846.5]], [[-1673.1, -2850], [-1673.3, -2868.4]], [[-1751.6, -2806], [-1752, -2824]], [[-1752.1, -2828], [-1752.4, -2868]]] as XZ[][]) { const q = k.at(l[0][0], l[0][1]); railing(q, l.map(([x, z]) => [x - l[0][0], z - l[0][1]]), 1.4); }
+  P.ironFence(k, [[-1672.2, -2805.2], [-1673.3, -2868.4]], { gates: [[-1672.5, -2826], [-1673, -2848]] }); P.ironFence(k, [[-1751.6, -2806], [-1752.4, -2868]], { gates: [[-1752, -2826]] });
 }
 export function hamilton(g: Game) {
   g.world.clearing([[-1722, -2830], [-1704, -2830], [-1704, -2822], [-1722, -2822]], { trees: false, furniture: false, cars: false, buildings: true });
