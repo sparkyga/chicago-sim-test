@@ -196,6 +196,15 @@ export function crate() {
   const m = solid(S); m.castShadow = m.receiveShadow = true; return m;
 }
 
+/** Casimir's second thermos: red, dented, with the cup off and full. */
+export function thermos() {
+  const S = new Shape(), r = 0xc0392f, s = 0xd9dcde;
+  S.cyl(0, 0, 0, 0.022, 0.047, 0.047, 14, 0x8a2a22, M.GLOSS); S.cyl(0, 0, 0.022, 0.235, 0.046, 0.046, 14, r, M.GLOSS); S.cyl(0, 0, 0.235, 0.262, 0.045, 0.031, 14, s, M.GLOSS); S.cyl(0, 0, 0.262, 0.285, 0.024, 0.024, 12, 0x2b3034);
+  S.tube([[0, 0.2, 0.045], [0, 0.19, 0.085], [0, 0.09, 0.085], [0, 0.075, 0.045]], Array(4).fill(0.007), 5, 0x2b3034);
+  S.cyl(0.13, 0.02, 0, 0.06, 0.032, 0.038, 14, s, M.GLOSS); S.cyl(0.13, 0.02, 0.05, 0.0515, 0.034, 0.034, 14, 0x3a1f10);
+  const m = solid(S); m.castShadow = m.receiveShadow = true; return m;
+}
+
 /** What a sign looks like. Drawn in this order, so rings lie over shadows. */
 export const SIGN = { weeds: 0, shadow: 1, glow: 2, ring: 3, mark: 4, halo: 5, glint: 6 } as const;
 const SLOTS = 32;

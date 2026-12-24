@@ -1,5 +1,6 @@
 import type { Game } from '../../game/game';
 import { button, el } from '../../ui/dom';
+import { DARES } from './dares';
 import { draw, drawTurtle } from './forms';
 import { ALL, GOLDEN, JUNK, RODS, type Kind } from './kinds';
 import { best, known, progress } from './log';
@@ -32,6 +33,14 @@ function rodPicture(id: string, own: boolean) {
   return c;
 }
 
+/** Casimir's list, once he has talked about it or something on it is done. */
+function list(g: Game) {
+  const L = g.store.data.fish, n = L.struck.length;
+  if (!(g.store.data.counts['met:casimir'] ?? 0) && !Object.keys(L.dares).length) return null;
+  return el('div', 'dares', el('h4', '', `Casimir's list${n ? `, ${n} of ${DARES.length} struck out` : ''}`),
+    el('ol', '', ...DARES.map((d) => { const out = L.struck.includes(d.id), done = !!L.dares[d.id]; return el('li', out ? 'out' : done ? 'done' : '', el('b', '', d.say), el('span', '', out ? `${DAY.format(L.dares[d.id])}` : done ? 'Done. Tell him.' : d.how)); })));
+}
+
 export function fishingPage(g: Game, again: () => void) {
   const L = g.store.data.fish, k = known(L), top = best(L), tile = (q: Kind) => {
     const r = L.kinds[q.id], secret = q === GOLDEN && !r;
@@ -50,6 +59,7 @@ export function fishingPage(g: Game, again: () => void) {
   return el('section', 'fishlog', el('h3', '', `Fishing, ${k} of ${ALL.length} kinds`),
     L.casts ? null : el('p', '', 'Stand still at the edge of the lake, a harbor, a pond or the river, and fish. Boats work too, once they have stopped.'),
     el('dl', 'stats', ...stats.flatMap(([a, b]) => [el('dt', '', a), el('dd', '', b)])),
+    list(g),
     el('h4', '', 'Kinds'), el('ul', 'kinds', ...ALL.map(tile)),
     el('h4', '', 'Rods'), el('ul', 'rods', ...rods));
 }

@@ -181,6 +181,9 @@ export class Angler {
 
   private go(p: Phase) { this.phase = p; this.t = 0; }
 
+  /** Time is up: whatever is on the line lets go, and nothing goes on until the next cast. */
+  halt() { this.fish = null; this.plan = null; this.swim = null; this.tension = this.strain = this.slack = this.coming = this.dip = 0; this.reeling = false; this.was = true; if (this.hole) { this.hole.again(); this.go('jig'); } else this.go('ready'); }
+
   /** The feet have moved: where the bobber or the fish is from here. */
   moved(d: number, s: number) { this.dist = d; this.side = s; if (this.fish) this.fish.side = s; }
 

@@ -22,6 +22,8 @@ export interface Now {
   /** The stick, -1 left to 1 right. */
   lean: number;
   first: boolean;
+  /** Not down on the bucket yet. */
+  standing: boolean;
   /** Aboard a boat: its turn, so that the feet go along with it. */
   boat: number | null;
   /** Ground above that at the feet, for sloping shores. */
@@ -76,6 +78,7 @@ export class Actor {
   /** Which move it is now. */
   private name(s: Now): string {
     const { a } = s, over = !!a.hole;
+    if (s.standing) return 'hold';
     switch (a.phase) {
       case 'load': return 'load';
       case 'fly': return 'cast';
@@ -83,10 +86,10 @@ export class Actor {
       case 'fight': return over ? 'seated' : a.t < 0.45 ? 'strike' : 'fight';
       case 'land':
         if (s.met) return 'hold';
-        if (over) return a.remains < TOSS ? (s.one ? 'dropin' : 'slip') : s.one && a.t < 0.45 ? 'reachin' : s.one ? 'bring' : 'lap';
+        if (over) return a.remains < TOSS ? (s.one && !s.brisk ? 'dropin' : 'slip') : s.brisk ? 'lap' : s.one && a.t < 0.45 ? 'reachin' : s.one ? 'bring' : 'lap';
         if (s.release >= 0) return 'letgo';
-        if (a.remains < TOSS) return s.one ? 'drop' : 'heave';
-        return s.brisk ? (s.one ? 'one' : 'show') : s.one ? 'one' : a.t < 0.95 ? 'kneel' : 'lift';
+        if (a.remains < TOSS) return s.one && !s.brisk ? 'drop' : 'heave';
+        return s.brisk ? 'show' : s.one ? 'one' : a.t < 0.95 ? 'kneel' : 'lift';
       case 'jig': return 'jig';
       default:
         if (this.laid > 0.5) return 'pickup';
@@ -106,7 +109,7 @@ export class Actor {
       case 'fight': this.fight(s, dt, r); return 12;
       case 'seated': M.seated.at(0, r); this.pull(r, a, 0.5); return 14;
       case 'sit': M.sit.at(s.seat, r); return 13;
-      case 'jig': M.jig.at(this.tapped, r); return 13;
+      case 'jig': M.jig.at(this.tapped, r); return this.id === 'jig' && t < 0.02 ? 7 : 13;
       case 'sign': { const g = this.sign!; g.t += dt; g.K.at(g.t, r); if (g.t > g.K.to) this.sign = null; return 13; }
       case 'letgo': M.letgo.at(-1.05 + s.release, r); return 12;
       case 'lift': M.lift.at(a.t - 0.95, r); return 13;
