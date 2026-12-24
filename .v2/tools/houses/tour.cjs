@@ -6,7 +6,7 @@ const { open } = require(`${__dirname}/../../../tests/browser/lib.cjs`);
 const a = process.argv.slice(2), out = a.shift(), o = { cond: 'bare', size: '960x540', near: '300', file: `${__dirname}/spots.json` };
 while (a.length) { const k = a.shift().slice(2); if (['lite', 'missing', 'raw'].includes(k)) o[k] = 1; else o[k] = a.shift(); }
 const COND = {
-  summer: ['2026-07-01T14:30:00-05:00', {}], bare: ['2026-03-24T13:30:00-05:00', {}], bare2: ['2026-03-24T10:00:00-05:00', {}], fall: ['2026-10-22T14:00:00-05:00', {}],
+  summer: ['2026-07-01T14:30:00-05:00', {}], bare: ['2026-03-24T13:30:00-05:00', {}], bare2: ['2026-03-24T10:00:00-05:00', {}], fall: ['2026-10-22T14:00:00-05:00', {}], boo: ['2026-10-30T18:40:00-05:00', {}],
   snow: ['2026-01-20T13:00:00-06:00', { snowCover: 0.9, cloud: 0.35 }], xmas: ['2026-12-24T14:00:00-06:00', { snowCover: 0.3, cloud: 0.6 }],
   night: ['2026-03-24T20:45:00-05:00', {}], eve: ['2026-12-20T18:30:00-06:00', { snowCover: 0.7, cloud: 0.3 }], late: ['2026-03-24T23:50:00-05:00', {}], dusk: ['2026-03-24T19:15:00-05:00', {}], rain: ['2026-07-01T14:00:00-05:00', { cloud: 1, rain: 0.6, wet: 1, visibility: 7000 }],
 };

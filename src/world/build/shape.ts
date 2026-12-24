@@ -2,6 +2,8 @@ import { f32, i8, packIndex, u32, u8 } from './mesh';
 
 export interface ShapeGeo { pos: Float32Array; nrm: Int8Array; col: Uint8Array; idx: Uint16Array | Uint32Array }
 
+const same = (p: number[], q: number[]) => p[0] === q[0] && p[1] === q[1] && p[2] === q[2];
+
 /** Builds small solid models in a turned local frame: +x forward, +y up, +z right. */
 export class Shape {
   pos = f32(3000); nrm = i8(4000); col = u8(4000); idx = u32(4000);
@@ -20,7 +22,7 @@ export class Shape {
     return this.v++;
   }
 
-  /** Four corners, counter-clockwise from outside. */
+  /** Four corners, counter-clockwise from outside. Two may be the same: that is a triangle. */
   quad(a: number[], b: number[], c: number[], d: number[], h: number, m = 0, both = false) {
     // Cross of the diagonals, which also works when two corners coincide.
     const ux = c[0] - a[0], uy = c[1] - a[1], uz = c[2] - a[2], wx = d[0] - b[0], wy = d[1] - b[1], wz = d[2] - b[2];
@@ -29,7 +31,8 @@ export class Shape {
     nx /= l; ny /= l; nz /= l;
     const k = this.v;
     for (const p of [a, b, c, d]) this.put(p[0], p[1], p[2], nx, ny, nz, h, m);
-    this.idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
+    if (!same(b, c)) this.idx.push(k, k + 1, k + 2);
+    if (!same(c, d) && !same(a, d)) this.idx.push(k, k + 2, k + 3);
     if (both && !this.twoSided) this.quad(d, c, b, a, h, m);
   }
 

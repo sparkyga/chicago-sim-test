@@ -495,7 +495,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
     if (art && y > 0.755) { vec2 z = floor(vec2((q.x + a) / 0.16, (y - 0.755) * 12.0)); pane_ = mix(pane_, pick(h21(z + sd), vec3(0.24, 0.20, 0.06), vec3(0.05, 0.14, 0.09), vec3(0.26, 0.22, 0.15), vec3(0.20, 0.05, 0.04)), 0.62 * (1.0 - smoothstep(0.05, 0.2, px))); }
     vec3 o = mix(reveal, mix(frameC * shade, pane_, gl), in_);
     c = mix(c, o, box * (1.0 - far));
-    if (side && st < 5.5 && (mark & 128) != 0 && h21(id + 21.0) < 0.07) { float ac = band(fu, -0.31, 0.31, e) * band(fv, lo + 0.02, lo + 0.42, g) * on; c = mix(c, vec3(0.42, 0.41, 0.37) * (1.0 - 0.4 * band(fract(fv / 0.06), 0.0, 0.4, g / 0.06) * (1.0 - smoothstep(0.02, 0.05, px))), ac); box *= 1.0 - ac; }
+    if (st < 5.5 && (mark & 128) != 0 && !bay && h21(id + 21.0) < (side ? 0.07 : 0.03)) { float ac = band(fu, -0.31, 0.31, e) * band(fv, lo + 0.02, lo + 0.42, g) * on; c = mix(c, vec3(0.42, 0.41, 0.37) * (1.0 - 0.4 * band(fract(fv / 0.06), 0.0, 0.4, g / 0.06) * (1.0 - smoothstep(0.02, 0.05, px))), ac); box *= 1.0 - ac; }
     if (loggia) { float bar = band(fv, 1.0, 1.08, g) + step(fv, 1.04) * mix(0.32, 1.0 - band(fract(fu / 0.12), 0.0, 0.76, e / 0.12), 1.0 - smoothstep(0.02, 0.06, px)); c = mix(c, frameC * 1.3 + 0.01, clamp(bar, 0.0, 1.0) * box * (1.0 - far)); box *= 1.0 - 0.5 * step(fv, 1.04); }
     if (uNight > 0.0) {
       float lit = lobby ? 1.0 : step(1.0 - uLitP, h21(id + 3.3)), tv = lobby ? 0.0 : step(0.94, h21(id + 13.0));
@@ -747,6 +747,15 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
     c = mix(c, mix(c * mix(1.0, 0.72, step(0.55, l2)), leaf, smoothstep(0.2, 0.7, uLeaf + (l - 0.5) * 0.6)), m * (1.0 - 0.45 * (1.0 - smoothstep(0.0, 0.5, uLeaf))));
   }
   #endif
+  if (uFest > 0.5 && uFest < 1.5 && door && !big && h11(sd * 2.3 + 6.0) < 0.42) { // before Halloween: a pumpkin or two beside the door, with a light in it at night
+    for (int i = 0; i < 2; i++) {
+      if (i == 1 && h11(sd * 1.1) < 0.5) break;
+      float s = i == 0 ? 0.17 : 0.12; vec2 z = vec2(du - (h11(sd) < 0.5 ? 1.0 : -1.0) * (i == 0 ? 0.76 : -0.80), v - b0 - s * 0.92) / s; float d = length(z * vec2(0.88, 1.0)), k = band(d, -1.0, 1.0, g / s) * (1.0 - far);
+      float cut = max(step(abs(abs(z.x) - 0.36) * 1.5 + max(0.12 - z.y, (z.y - 0.12) * 0.9), 0.24), step(abs(z.y + 0.36 - 0.30 * z.x * z.x), 0.10 + 0.05 * step(0.5, fract(z.x * 2.6))) * step(abs(z.x), 0.55));
+      c = mix(c, mix(vec3(0.55, 0.17, 0.02) * (0.78 + 0.22 * cos(z.x * 11.0)) * (0.75 + 0.35 * z.y), vec3(0.06, 0.025, 0.01), cut), k); c = mix(c, vec3(0.06, 0.09, 0.02), band(abs(z.x), -1.0, 0.12, e / s) * band(z.y, 0.9, 1.2, g / s) * (1.0 - far));
+      glow += k * cut * vec3(1.0, 0.55, 0.12) * uNight * 1.5; glow += (1.0 - k) * uNight * vec3(0.30, 0.13, 0.03) * exp(-d * d * 0.35) * 0.6;
+    }
+  }
   if (uFest > 1.5 && st > 0.5 && st < 6.5 && !side && !shop) { // around Christmas: wreaths on doors, and on some houses strings of lights
     if (door && !big && h11(sd * 1.9 + 4.0) < 0.5) { vec2 z = vec2(du, v - b0 - 1.52); float d = length(z), k = band(d, 0.10, 0.215, g) * (1.0 - far); c = mix(c, vec3(0.02, 0.075, 0.025) * (0.6 + 0.8 * vnoise(z * 40.0)), k); c = mix(c, vec3(0.30, 0.015, 0.015), band(abs(z.x), -1.0, 0.07, e) * band(z.y, -0.20, -0.09, g) * (1.0 - far)); }
     #ifndef LITE

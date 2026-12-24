@@ -1,4 +1,4 @@
-// Do the shaders of the walls and of what stands before them still compile, also the lighter ones for phones? A few seconds.   node .v2/tools/houses/compile.cjs
+// Do the shaders of the walls and of what stands before them still compile, also the lighter ones for phones? A few seconds.   PORT=5181 node tests/tools/shaders.cjs
 process.env.URL ??= `http://localhost:${process.env.PORT}/`;
 const { chromium } = require('playwright');
 (async () => {

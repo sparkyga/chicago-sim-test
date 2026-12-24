@@ -72,7 +72,7 @@ export function dress(a: Pack['a'], h: Pack['a'] | null, chunk: number) {
     let k = next.get(c) ?? h?.at[c] ?? 0;
     const from = k;
     while (k < end && h!.seed[k] !== a.bseed[b]) k++;
-    if (k < end) { next.set(c, k + 1); a.bstyle[b] = h!.style[k]; row[b] = h!.row[k]; tone[b] = h!.tone[k]; trade[b] = h!.trade[k]; if (trade[b] & 128) a.bflag[b] |= 16; num[b] = h!.num?.[k] ?? 0; }
+    if (k < end) { next.set(c, k + 1); a.bstyle[b] = h!.style[k] & 15; a.bflag[b] |= (h!.style[k] & 48) * 2; row[b] = h!.row[k]; tone[b] = h!.tone[k]; trade[b] = h!.trade[k]; if (trade[b] & 128) a.bflag[b] |= 16; num[b] = h!.num?.[k] ?? 0; }
     else { next.set(c, from); row[b] = mix(a.bseed[b]) & 0xffff; tone[b] = a.bseed[b] % 251; }
   }
   a.brow = row; a.btone = tone; a.btrade = trade; a.bnum = num;

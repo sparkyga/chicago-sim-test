@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np
 import shapely
 from binfmt import pack
+from classes import PLATFORM
 from common import OUT, WORK, log
 
 GARAGE, FRAME, BRICK, GREYSTONE, COURTYARD, STORE, MODERN = range(7)
@@ -224,7 +225,7 @@ def main():
         at.append(len(order))
     o = np.array(order)
     # The chunks as they are must agree, or the houses would swap their clothes.
-    bad = 0
+    bad, rails, plats = 0, [], []
     for i, j in sorted(have):
         raw = (OUT / "c" / f"{i}_{j}.bin").read_bytes()
         raw = gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw
@@ -234,8 +235,21 @@ def main():
         want = np.array([B[q]["seed"] for q in o[at[k]:at[k + 1]]], np.uint16)
         got = np.frombuffer(raw, "<u2", head["bseed"][2], 8 + n + head["bseed"][1]) if "bseed" in head else np.zeros(0, np.uint16)
         bad += len(want) != len(got) or bool((want != got).any())
+        # Rails and platforms, for the houses beside them: a chunk knows nothing of what lies in the next one.
+        arr = lambda k: np.frombuffer(raw, "<" + head[k][0], head[k][2], 8 + n + head[k][1]) if k in head else np.zeros(0, int)
+        cx, cz = x0 + (i + 0.5) * size_, z0 + (j + 0.5) * size_
+        t0, xy = arr("t0").astype(int), arr("txy").reshape(-1, 2) * 0.01
+        for a0, a1 in zip(t0, t0[1:]):
+            if a1 - a0 > 1:
+                rails.append(shapely.LineString([(cx + x, -(cz + z)) for x, z in xy[a0:a1]]))
+        di, dk, dxy = arr("di").reshape(-1, 3), arr("dk"), arr("dxy").reshape(-1, 2) * size_ / 65535
+        plats += [shapely.Polygon([(cx - size_ / 2 + x, -(cz - size_ / 2 + z)) for x, z in dxy[q]]) for q in di if dk[q[0]] == PLATFORM]
     log("chunks that do not match", bad, "of", len(have))
-    blob = pack({"at": np.array(at, np.uint32), "seed": np.array([B[q]["seed"] for q in order], np.uint16), "style": style[o].astype(np.uint8), "tone": tone[o].astype(np.uint8),
+    beside = np.zeros(len(B), int)
+    beside[np.unique(tree.query(np.array(rails, object), predicate="dwithin", distance=4.9)[1])] = 16
+    beside[np.unique(tree.query(np.array(plats, object), predicate="dwithin", distance=4.4)[1])] += 32
+    log("houses beside rails", int((beside & 16 > 0).sum()), "and platforms", int((beside & 32 > 0).sum()))
+    blob = pack({"at": np.array(at, np.uint32), "seed": np.array([B[q]["seed"] for q in order], np.uint16), "style": (style + beside)[o].astype(np.uint8), "tone": tone[o].astype(np.uint8),
                  "row": look[o].astype(np.uint16), "trade": sell[o].astype(np.uint8), "num": num[o].astype(np.uint16)})
     (OUT / "houses.bin").write_bytes(blob)
     log("houses.bin", len(blob), "bytes")

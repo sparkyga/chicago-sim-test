@@ -131,7 +131,7 @@ export function buildFacades(p: Pack): FacadeGeo {
         let nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
         const w = vert(A[0], A[1], A[2], nx, ny, nz, c, 0, 0, W, H, TRIM, stuff, s, w8);
         vert(B[0], B[1], B[2], nx, ny, nz, c, W, 0, W, H, TRIM, stuff, s, w8); vert(C[0], C[1], C[2], nx, ny, nz, c, W, H, W, H, TRIM, stuff, s, w8); vert(D[0], D[1], D[2], nx, ny, nz, c, 0, H, W, H, TRIM, stuff, s, w8);
-        to.push(w, w + 1, w + 2, w, w + 2, w + 3);
+        to.push(w, w + 1, w + 2); if (C !== D && A !== D) to.push(w, w + 2, w + 3); // or it is a triangle
       };
       /** The turret over a cut corner: five sides of an octagon with windows, a cornice of its own and a pointed roof. P: points along the cut. */
       const turret = (P: (t: number, d: number, y: number) => number[], L: number, c: number[], H: number, hw: number, f: number, sign: number) => {

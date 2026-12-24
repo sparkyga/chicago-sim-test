@@ -1,5 +1,6 @@
+import { C } from '../classes';
 import type { Pack } from '../format';
-import { STYLE, buildingColor } from '../palette';
+import { STYLE, buildingColor, roofColor } from '../palette';
 import { STOOP, inRing } from '../collision';
 import type { HeightGrid } from './ground';
 import { eaveOf, roofParams, roofY } from './roofs';
@@ -32,6 +33,22 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
   /** Kind of ground at a point in chunk metres. */
   const kind = (X: number, Z: number) => (a.cls as Uint8Array | undefined)?.[Math.min(511, Math.max(0, Math.floor(Z * 2))) * 512 + Math.min(511, Math.max(0, Math.floor(X * 2)))] ?? 0;
   const roadway = (k: number) => k >= 1 && k <= 4;
+  /** Room that trains and people on platforms need, one cell a metre. Houses beside the L have nothing behind them there. */
+  const track = (() => {
+    const { t0, txy, di, dxy, dk } = a;
+    if (!(t0?.length > 1) && !di?.length) return null;
+    const M = new Uint8Array(65536), k = size / 65535, mark = (x: number, z: number, r: number) => { for (let j = Math.max(0, Math.floor(z - r)); j <= Math.min(255, z + r); j++) for (let i = Math.max(0, Math.floor(x - r)); i <= Math.min(255, x + r); i++) if (Math.hypot(i + 0.5 - x, j + 0.5 - z) < r + 0.5) M[j * 256 + i] = 1; };
+    if (t0) for (let l = 0; l + 1 < t0.length; l++) for (let i = t0[l]; i + 1 < t0[l + 1]; i++) { const x = c + txy[i * 2] * 0.01, z = c + txy[i * 2 + 1] * 0.01, dx = (txy[i * 2 + 2] - txy[i * 2]) * 0.01, dz = (txy[i * 2 + 3] - txy[i * 2 + 1]) * 0.01, n = Math.ceil(Math.hypot(dx, dz)) || 1; for (let s = 0; s <= n; s++) mark(x + (dx * s) / n, z + (dz * s) / n, 1.9); }
+    if (di) for (let i = 0; i < di.length; i += 3) if (dk[di[i]] === C.PLATFORM) { const [x0, z0, x1, z1, x2, z2] = [0, 1, 2].flatMap((e) => [dxy[di[i + e] * 2] * k, dxy[di[i + e] * 2 + 1] * k]), n = Math.min(60, Math.ceil(Math.max(Math.hypot(x1 - x0, z1 - z0), Math.hypot(x2 - x0, z2 - z0), Math.hypot(x2 - x1, z2 - z1)))) || 1; for (let u = 0; u <= n; u++) for (let v = 0; v <= n - u; v++) mark(x0 + ((x1 - x0) * u + (x2 - x0) * v) / n, z0 + ((z1 - z0) * u + (z2 - z0) * v) / n, 1.6); }
+    return M;
+  })();
+  /** Would something that reaches d out of a wall, w to both sides of X, Z, stand in the way of trains? What lies in the next chunk is not known here:
+   *  there house b has to say whether it stands beside rails (bit 32, from build_houses.py). Beside a platform (bit 64) nothing may reach out at all. */
+  const busy = (b: number, X: number, Z: number, ux: number, uz: number, nx: number, nz: number, w: number, d: number) => {
+    if (bflag[b] & 64) return true;
+    for (let s = -1; s <= 1; s += 0.25) for (const q of [0.5, 1]) { const x = X + ux * w * s + nx * d * q, z = Z + uz * w * s + nz * d * q; if (x < 2 || z < 2 || x > size - 2 || z > size - 2 ? bflag[b] & 32 : track?.[Math.floor(z) * 256 + Math.floor(x)]) return true; }
+    return false;
+  };
   /** Posts along the edge of a canopy, except where it leans on a building. Under those of gas stations stand the pumps. */
   const canopy = (b: number) => {
     const { r } = rings[b], pitch = roofParams(a, bp0[b]), n = r.length / 2, mine: number[] = [], top = (x: number, z: number) => (pitch ? roofY(pitch, x, z) - 0.1 : pz1[bp0[b]] * 0.01 - 0.5);
@@ -106,7 +123,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
         const high = b0 > 0.4, wood = st === STYLE.FRAME && K.row % 5 < 3, col = st === STYLE.FRAME ? [0x8b7a66, 0x9a9284, 0x6d6f6c][K.row % 3] : K.row % 3 ? 0xa39c8d : 0x8f8a80, cheek = !wood && masonry && K.row % 4 < 2 ? face : col, skin = wood ? BOARDS : cheek === face && st !== STYLE.GREYSTONE ? BRICK : CONCRETE, T = STOOP.tread, w = STOOP.width / 2;
         // How far out it is to the sidewalk, or to the roadway if there is none.
         let far = 0; for (let d = 0.5; d < 13 && !far; d += 0.25) { const k = kind(X + nx * d, Z + nz * d); if (k >= 1 && k <= 6 || k === 9 || k === 25 || k === 7) far = d; }
-        let how: number = plain || !high && (K.porch === PORCH.PIERS || K.porch === PORCH.WIDE || K.porch === PORCH.STACK) ? PORCH.NONE : K.porch, y = g + 0.12, h0 = b0, end = 0;
+        let how: number = plain || !high && (K.porch === PORCH.PIERS || K.porch === PORCH.WIDE || K.porch === PORCH.STACK) || K.porch === PORCH.STACK && busy(b, X, Z, ux, uz, nx, nz, 1.5, 2) ? PORCH.NONE : K.porch, y = g + 0.12, h0 = b0, end = 0;
         if (high) {
           // The porch only where its floor and the steps before it end before the sidewalk.
           const deep = how === PORCH.PIERS ? 1.75 : how === PORCH.WIDE ? 1.9 : how === PORCH.STACK ? 1.7 : STOOP.landing, r0 = Math.max(3, Math.round(b0 / 0.19));
@@ -183,7 +200,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
         const F = frontOf(KF, L, lv, shop, false), m = L > 14 ? Math.floor(L / 7.5) : 1;
         for (let t = 0; t < m; t++) {
           const u = m === 1 && F.bays.length ? (F.bays[0].u < L / 2 ? L - 1.5 : 1.5) : ((t + 0.5) * L) / m, D = 1.1, w = 1.25;
-          if (F.bays.some((q) => Math.abs(q.u - u) < q.w / 2 + w + 0.15) || roadway(kind(c + ax + ux * u + nx * 1.2, c + az + uz * u + nz * 1.2))) continue;
+          if (F.bays.some((q) => Math.abs(q.u - u) < q.w / 2 + w + 0.15) || roadway(kind(c + ax + ux * u + nx * 1.2, c + az + uz * u + nz * 1.2)) || busy(b, c + ax + ux * u, c + az + uz * u, ux, uz, nx, nz, w, D)) continue;
           S.at(c + ax + ux * u, g, c + az + uz * u, ang);
           for (let k = 1; k < lv; k++) { const y = z0(k) + 0.02; S.box(D / 2, y - 0.07, 0, D, 0.16, w * 2, 0x6d6b68, 0, 'k'); rail([D - 0.03, y, w], [D - 0.03, y, -w], 1.05, iron); for (const o of [1, -1]) rail([0.02, y, o * w], [D, y, o * w], 1.05, iron); }
         }
@@ -193,7 +210,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
       if (k3 === 3 && !porch && !(bflag[b] & 8) && lv >= 2 && L > 4 && L < 40 && !pitched && old && dice(sd, 21) < 0.86) {
         const w = Math.min(L - 0.7, 5), D = 2, mx = ax + dx / 2, mz = az + dz / 2;
         if (taken(mx + nx * 2.4 + ux * w / 2, mz + nz * 2.4 + uz * w / 2) || taken(mx + nx * 2.4 - ux * w / 2, mz + nz * 2.4 - uz * w / 2) || taken(mx + nx * 1.2, mz + nz * 1.2)) continue;
-        if (roadway(kind(c + mx + nx * 2, c + mz + nz * 2))) continue; // it would stand in the alley
+        if (roadway(kind(c + mx + nx * 2, c + mz + nz * 2)) || busy(b, c + mx, c + mz, ux, uz, nx, nz, w / 2 + 0.2, D + 0.3)) continue; // it would stand in the alley
         porch = 1;
         const col = [0x6f5c49, 0x8b8579, 0x7a5a44, 0x85684c, 0x6b6964][Math.floor(dice(sd, 22) * 5)], n = Math.min(lv, 5), dir = sd & 1 ? 1 : -1, shut = dice(sd, 23) < 0.15, h = z0(n - 1) + 2.45;
         S.at(c + mx, g, c + mz, ang);
@@ -219,7 +236,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
       } else if (k3 !== 2 && !porch && !escape && !plain && lv >= 3 && L > 6 && !pitched && K.era < 1935 && (st === STYLE.STORE || st === STYLE.INDUSTRIAL || st === STYLE.COURTYARD || st === STYLE.BRICK || st === STYLE.CIVIC) && dice(sd, 24) < 0.4) {
         // An iron fire escape on the side of old walk-ups and factories.
         const u = L * (0.35 + 0.3 * dice(sd, 25)), w = 1.6, D = 0.95, X = ax + ux * u + nx, Z = az + uz * u + nz, dir = sd & 1 ? 1 : -1, ic = [0x23211f, 0x23211f, 0x4a3029, 0x2c3a33][sd % 4];
-        if (taken(X + ux * w, Z + uz * w) || taken(X - ux * w, Z - uz * w) || taken(X, Z)) continue;
+        if (taken(X + ux * w, Z + uz * w) || taken(X - ux * w, Z - uz * w) || taken(X, Z) || busy(b, c + X - nx, c + Z - nz, ux, uz, nx, nz, w, D + 0.1)) continue;
         escape = 1; S.at(c + ax + ux * u, g, c + az + uz * u, ang);
         for (let k = 1; k < Math.min(lv, 7); k++) {
           const y = z0(k) + 0.1;
@@ -231,13 +248,44 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
     }
     if (!(bflag[b] & 16) || st !== STYLE.INDUSTRIAL && st !== STYLE.CHURCH) onRoof(b, K, roof);
   }
+  /** Dormers where the attic has room for them: small ones with a gable on the slope to the street, or else one with a flat roof on a side. Gives side, place along the ridge and width of each. */
+  function dormers(b: number, K: Look, roof: NonNullable<ReturnType<typeof roofParams>>): number[][] {
+    const { r } = rings[b], sd = K.seed, st = K.style, q = bp0[b], out: number[][] = [], { ca, sa, slope } = roof;
+    if (slope < 0.55 || bp0[b + 1] - q > 1 || dice(sd, 61) > 0.36) return out;
+    let t0 = 1e9, t1 = -1e9, most = 0, fx = 0, fz = 0; const span = [0, 0];
+    for (let s = rv0[pr0[q]], e = rv0[pr0[q] + 1], i = s; i < e; i++) {
+      const j = i + 1 < e ? i + 1 : s, x = vxy[i * 2] * 0.01, z = vxy[i * 2 + 1] * 0.01, dx = vxy[j * 2] * 0.01 - x, dz = vxy[j * 2 + 1] * 0.01 - z, L = Math.hypot(dx, dz), t = (x - roof.cx) * ca - (z - roof.cz) * sa, v = -(x - roof.cx) * sa - (z - roof.cz) * ca - roof.off;
+      t0 = Math.min(t0, t); t1 = Math.max(t1, t); span[0] = Math.max(span[0], v); span[1] = Math.max(span[1], -v);
+      if ((vf[i] & 3) === 2 && L > most) { most = L; fx = -dz / L; fz = dx / L; }
+    }
+    const along = fx * ca - fz * sa, front = most > 0 && Math.abs(along) < 0.5, len = t1 - t0, sides = front ? [-fx * sa - fz * ca > 0 ? 1 : -1] : dice(sd, 62) < 0.45 ? [1] : dice(sd, 62) < 0.8 ? [-1] : [1, -1], wall = st === STYLE.FRAME ? hex(buildingColor(st, a.btone?.[b] ?? sd, K.row, sd)) : [0x6b655d, 0x7c766c, 0x575c60, 0x8a8274][K.row % 4], skin = st === STYLE.FRAME ? BOARDS : SHINGLE, top = hex(roofColor(st, sd, true)), tc = TRIMS[K.trim], lit = dice(sd, 63) < 0.4 ? 13 : 9;
+    for (const side of sides) {
+      const x1 = span[side > 0 ? 0 : 1] * 0.66, n = front ? Math.max(1, Math.min(3, Math.floor(len / 4.6))) : 1;
+      for (let k = 0; k < n; k++) {
+        const w = front ? 1.75 : Math.min(3.4, len * 0.34), o = front ? t0 + (len * (k + 0.5)) / n : (along < 0 ? t0 : t1) + (along < 0 ? 1 : -1) * len * (0.34 + 0.2 * dice(sd, 64)), at = (t: number, v: number) => { const v2 = side * v + roof.off; return [roof.cx + t * ca - v2 * sa, roof.cz - t * sa - v2 * ca]; };
+        const foot = -slope * x1, hi = front ? foot + 1.4 : -0.25 - 0.2 * x1, peak = hi + w * 0.36; // measured from the ridge
+        if (hi - foot < 1.15 || front && peak > -0.15) continue;
+        if ([-1, 1].some((m) => { const c = at(o + (m * w) / 2, x1 + 0.5), y = roofY(roof, ...(at(o + (m * w) / 2, x1) as [number, number])); return !inRing(r, c[0], c[1]) || Math.abs(y - roof.top - foot) > 0.08; })) continue; // over the edge, or on a hip
+        const [X, Z] = at(o, 0), h = w / 2, x0 = front ? -hi / slope : 0.25 / (slope - 0.2);
+        S.at(c + X, roof.top, c + Z, Math.atan2(side * ca, -side * sa));
+        S.quad([x1, foot - 0.1, h], [x1, foot - 0.1, -h], [x1, hi, -h], [x1, hi, h], wall, skin);
+        for (const m of [1, -1]) S.quad([x0, -slope * x0, m * h], [x1, foot - 0.1, m * h], [x1, hi, m * h], [x0, -slope * x0, m * h], wall, skin);
+        if (front) { const xr = -peak / slope, e = x1 + 0.22; S.quad([x1, hi, h], [x1, hi, -h], [x1, peak, 0], [x1, peak, 0], wall, skin); for (const m of [1, -1]) { const z = m * (h + 0.16), y = hi - 0.11; S.quad([-y / slope, y, z], [e, y, z], [e, peak + 0.03, 0], [xr, peak + 0.03, 0], top, SHINGLE); S.quad([e, y - 0.13, z], [e, peak - 0.1, 0], [e, peak + 0.03, 0], [e, y, z], tc); } }
+        else { S.quad([x0, -slope * x0 + 0.03, h + 0.15], [x1 + 0.25, hi - 0.02, h + 0.15], [x1 + 0.25, hi - 0.02, -h - 0.15], [x0, -slope * x0 + 0.03, -h - 0.15], top, SHINGLE); S.quad([x1 + 0.25, hi - 0.2, h + 0.15], [x1 + 0.25, hi - 0.2, -h - 0.15], [x1 + 0.25, hi - 0.02, -h - 0.15], [x1 + 0.25, hi - 0.02, h + 0.15], tc); }
+        const y0 = foot + 0.22, y1 = Math.min(hi - 0.12, y0 + 1.25), panes = w > 2.3 ? [-w * 0.23, w * 0.23] : [0];
+        for (const z of panes) { const g = (d: number, u: number, a0: number, a1: number, col: number, code: number) => S.quad([x1 + d, a0, z + u], [x1 + d, a0, z - u], [x1 + d, a1, z - u], [x1 + d, a1, z + u], col, code), ym = (y0 + y1) / 2; g(0.02, 0.5, y0 - 0.08, y1 + 0.08, tc, 0); g(0.035, 0.4, y0, ym - 0.03, 0x15191c, lit); g(0.035, 0.4, ym + 0.03, y1, 0x15191c, lit); }
+        out.push([side, o, w]);
+      }
+    }
+    return out;
+  }
   /** What stands on the roof of this kind of house: chimneys at the party walls, vents, a hatch, coolers in rows, a tank on the old factories. */
   function onRoof(b: number, K: Look, roof: ReturnType<typeof roofParams>) {
     const R = rings[b], st = K.style, sd = K.seed, q = bp0[b], top = pz1[q] * 0.01, W = R.x1 - R.x0, D = R.z1 - R.z0, area = W * D, para = PARAPET[st] ?? 0, d = (k: number) => dice(sd, k), n = R.r.length / 2;
     if (st === STYLE.GARAGE || st === STYLE.DECK) return;
     if (roof) {
-      const k = proof[q] * 8, f = a.roof;
-      if (d(1) < 0.66) { const o = d(2) < 0.5 ? 1.8 : -1.6, s = 0.9, x = f[k] + Math.cos(f[k + 2]) * o - Math.sin(f[k + 2]) * s, z = -(f[k + 1] + Math.sin(f[k + 2]) * o + Math.cos(f[k + 2]) * s), y = roofY(roof, x, z) - 0.3, h = Math.max(1.3, f[k + 5] + 0.6 - y); if (inRing(R.r, x, z) && h < 3.4) { S.at(c + x, y, c + z, f[k + 2]).box(0, h / 2, 0, 0.62, h, 0.62, 0x7d4a3b, BRICK, 'tb'); S.box(0, h + 0.05, 0, 0.74, 0.12, 0.74, 0x8f897c, 0, 'b'); } }
+      const k = proof[q] * 8, f = a.roof, up = st >= STYLE.FRAME && st <= STYLE.GREYSTONE || st === STYLE.MODERN ? dormers(b, K, roof) : [];
+      if (d(1) < 0.66 && !up.some(([side, o, w]) => side > 0 && Math.abs((d(2) < 0.5 ? 1.8 : -1.6) - o) < w / 2 + 0.6)) { const o = d(2) < 0.5 ? 1.8 : -1.6, s = 0.9, x = f[k] + Math.cos(f[k + 2]) * o - Math.sin(f[k + 2]) * s, z = -(f[k + 1] + Math.sin(f[k + 2]) * o + Math.cos(f[k + 2]) * s), y = roofY(roof, x, z) - 0.3, h = Math.max(1.3, f[k + 5] + 0.6 - y); if (inRing(R.r, x, z) && h < 3.4) { S.at(c + x, y, c + z, f[k + 2]).box(0, h / 2, 0, 0.62, h, 0.62, 0x7d4a3b, BRICK, 'tb'); S.box(0, h + 0.05, 0, 0.74, 0.12, 0.74, 0x8f897c, 0, 'b'); } }
       return;
     }
     // Along the longest wall and square to it, so that nothing stands askew.
@@ -258,6 +306,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
     const cooler = (t: number, s: number) => { if (at(t, s, 0.9, 0.9)) { S.box(0, 0.5, 0, 0.85, 0.8, 0.85, 0x9b9a92, LOUVER, 'tb'); S.quad([-0.42, 0.9, 0.42], [0.42, 0.9, 0.42], [0.42, 0.9, -0.42], [-0.42, 0.9, -0.42], 0x3c3e3e); } };
     const stack = (t: number, s: number, h: number) => { if (at(t, s, 0.25, 0.25)) S.cyl(0, 0, 0, h, 0.09, 0.09, 5, 0x77746d); };
     if (old && area > 40) {
+      if (d(26) < 0.1 && at(bl * (0.2 + 0.6 * d(27)), 0.7, 0.8, 0.8)) { const m = Math.sin(ang) > 0 ? 1 : -1; S.cyl(0, 0, 0, 0.7, 0.03, 0.03, 5, 0x77746d); S.ball(0, 0.85, 0.06 * m, 0.34, 0.36, 0.09, 8, 0xb9b7b0); } // a dish for television
       const m = area > 500 ? 4 : area > 160 ? 2 : 1;
       for (let k = 0; k < m; k++) if (at(bl * (0.12 + 0.76 * ((k + d(3)) / m)), 0.5, 0.95, 0.6)) { const h = para + 0.7 + 0.7 * d(5 + k); S.box(0, h / 2, 0, 0.95, h, 0.6, K.trim && k % 2 ? 0x8b5a49 : 0x74493b, BRICK, 'tb'); S.box(0, h + 0.05, 0, 1.06, 0.1, 0.72, 0x9a9384, 0, 'b'); }
       for (let k = 0; k < Math.min(3, m + 1); k++) stack(bl * (0.1 + 0.8 * d(10 + k)), deep * (0.25 + 0.5 * d(14 + k)), 0.55);
