@@ -14,16 +14,21 @@ export const pylons = (from: number, to: number) => (k: Kit) => {
     const p = k.at(x, z, x < 57 + (z + 2365) * 0.0225 ? Math.PI : 0), D = p.draw, tan = 0xd6bd8c, side = 0xbfa576, metal = 0x9c8a68;
     /** Tapered bar: at height y0 from u0 to v0 off the axis, at y1 from u1 to v1, `t` thick, on one of the four sides. */
     const fin = (turn: number, y0: number, y1: number, u0: number, v0: number, u1: number, v1: number, t: number, c = tan) => { const s = Math.sin(turn), o = Math.cos(turn), q = (u: number, y: number, w: number) => [u * o - w * s, y, u * s + w * o], h = t / 2; D.quad(q(u0, y0, h), q(v0, y0, h), q(v1, y1, h), q(u1, y1, h), c, G); D.quad(q(v0, y0, -h), q(u0, y0, -h), q(u1, y1, -h), q(v1, y1, -h), c, G); D.quad(q(v0, y0, h), q(v0, y0, -h), q(v1, y1, -h), q(v1, y1, h), side, G); D.quad(q(u0, y0, -h), q(u0, y0, h), q(u1, y1, h), q(u1, y1, -h), side, G); };
-    D.box(0, 0.02, 0, 1.3, 0.2, 1.5, 0xb5aea1, M.CONCRETE, 'b');
-    // Foot: four broad ribs that lean together. Over it a drum with the name of the street, six bands of colour, and four fins that meet at a lamp.
-    for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2, w = i % 2 ? 0.64 : 0.5; fin(a, 0.1, 2.6, 0.02, w, 0.02, w - 0.12, 0.44); }
-    D.cyl(0, 0, 2.42, 2.6, 0.5, 0.62, 16, metal, G); D.cyl(0, 0, 2.6, 3.04, 0.66, 0.66, 8, metal, G); D.cyl(0, 0, 3.04, 3.2, 0.62, 0.5, 16, tan, G); for (let i = 0; i < 8; i++) { const a = (i + 0.5) * (Math.PI / 4), r = 0.66 * Math.cos(Math.PI / 8) + 0.012; p.board(0.48, 0.24, (c, W, H) => { box(c, 0, 0, W, H, '#9c8a68'); write(c, i % 2 ? 'HALSTED' : 'NORTH', W / 2, H / 2, W * 0.94, H * 0.8, '#2f2820', { weight: 700 }); }, Math.cos(a) * r, 2.82, -Math.sin(a) * r, { a, key: `nh${i % 2}`, px: 110 }); }
-    RAINBOW.forEach((c, i) => { const y = 4.78 - i * 0.29; D.cyl(0, 0, y, y + 0.24, 0.4, 0.4, 14, c, G); D.cyl(0, 0, y - 0.05, y, 0.36, 0.36, 10, 0xf0d9a0, M.LAMP, false); }); D.cyl(0, 0, 5.02, 5.1, 0.42, 0.42, 14, metal, G);
-    for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2; fin(a, 3.18, 5.1, 0.4, 0.52, 0.32, 0.43, 0.15); fin(a, 5.1, 7.15, 0.3, 0.43, 0.02, 0.07, 0.15); }
-    for (let i = 0; i < 6; i++) { const y = 5.3 + i * 0.27, r = 0.32 * (1 - (y - 5.1) / 2.05) + 0.03; D.box(0, y, 0, 0.07, 0.07, r * 2, side); D.box(0, y, 0, r * 2, 0.07, 0.07, side); } D.cyl(0, 0, 6.95, 7.45, 0.09, 0.05, 8, tan, G); D.ball(0, 7.55, 0, 0.1, 0.13, 0.1, 7, 0xfff3d6, M.LAMP);
-    // Bronze plaque of the walk, on the side of the sidewalk.
-    D.box(0.5, 1.45, 0, 0.12, 0.95, 0.66, 0x5b4527, G); D.box(0.57, 1.66, 0, 0.03, 0.34, 0.3, metal, G); for (let i = 0; i < 4; i++) D.box(0.57, 1.38 - i * 0.08, 0, 0.02, 0.025, 0.46 - (i % 2) * 0.08, metal, G);
-    p.post(0, 0, 0.62, -0.2, 7);
+    // After photos: eight metres high, one metre wide. Four thin fins crossed at right angles carry a drum with the name, six bands of colour, a ladder of openings, and a lamp.
+    D.cyl(0, 0, -0.1, 0.1, 0.62, 0.58, 14, 0xb5aea1, M.CONCRETE);
+    const w = (y: number) => 0.5 - y * 0.036, drum = 2.55;
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2; fin(a, 0.1, drum, 0, w(0.1), 0, w(drum), 0.09); fin(a, 3.1, 5.6, 0, w(3.1), 0, w(5.6), 0.07);
+      fin(a, 5.6, 6.85, 0, 0.09, 0, 0.08, 0.07); fin(a, 5.6, 6.85, w(5.6) - 0.06, w(5.6), w(6.85) - 0.05, w(6.85), 0.07); for (let k = 0; k <= 6; k++) { const y = 5.6 + k * 0.205; fin(a, y, y + 0.05, 0.08, w(y) - 0.04, 0.08, w(y) - 0.04, 0.06, side); }
+      [0.21, 0.15, 0.1].forEach((r, k) => fin(a, 6.85 + k * 0.17, 7.02 + k * 0.17, 0, r, 0, r - 0.01, 0.07));
+    }
+    D.cyl(0, 0, drum - 0.26, drum - 0.12, 0.3, 0.3, 12, metal, G); D.cyl(0, 0, drum - 0.12, drum, 0.36, 0.42, 12, metal, G); D.cyl(0, 0, drum, 3.0, 0.48, 0.48, 8, metal, G); D.cyl(0, 0, 3.0, 3.16, 0.42, 0.38, 12, tan, G);
+    for (let i = 0; i < 8; i++) { const a = (i + 0.5) * (Math.PI / 4), r = 0.48 * Math.cos(Math.PI / 8) + 0.01; p.board(0.36, 0.22, (c, W, H) => { box(c, 0, 0, W, H, '#9c8a68'); write(c, i % 2 ? 'NORTH' : 'ALSTED', W / 2, H / 2, W * 0.96, H * 0.86, '#2f2820', { weight: 700 }); }, Math.cos(a) * r, drum + 0.23, -Math.sin(a) * r, { a, key: i % 2 ? 'pylonN' : 'pylonH', px: 150 }); }
+    RAINBOW.forEach((c, i) => { const y = 4.2 - i * 0.2; D.cyl(0, 0, y, y + 0.17, 0.3, 0.3, 14, c, M.SIGN, !i); if (i) D.cyl(0, 0, y + 0.17, y + 0.2, 0.26, 0.26, 8, 0xf0d9a0, M.LAMP, false); });
+    D.cyl(0, 0, 7.3, 7.72, 0.055, 0.035, 8, tan, G, false); D.ball(0, 7.84, 0, 0.09, 0.15, 0.09, 7, 0xfff3d6, M.LAMP);
+    // Two bronze plaques of the walk toward the sidewalk, left and right of a fin.
+    for (const e of [1, -1]) { D.box(0.07, 1.45, e * 0.25, 0.05, 0.82, 0.34, 0x5b4527, G); D.box(0.1, 1.66, e * 0.25, 0.02, 0.26, 0.2, metal, G); for (let i = 0; i < 4; i++) D.box(0.1, 1.42 - i * 0.075, e * 0.25, 0.015, 0.025, 0.25 - (i % 2) * 0.05, metal, G); }
+    p.post(0, 0, 0.48, -0.2, 7);
   }
 };
 
