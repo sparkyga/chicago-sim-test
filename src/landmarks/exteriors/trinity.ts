@@ -19,9 +19,10 @@ const turn4 = (l: [number, number][]) => [0, 1, 2, 3].flatMap((i) => l.map(([x, 
 /** The tower tops from far away: only their outlines. */
 export function trinityFar(S: Shape) {
   const [X, Y, Z, A] = AT, t = Math.PI / 8; S.at(X, Y, Z, A);
+  S.box(WALL - 0.3, 19.9, 0, 1.4, 1.8, (TZ - HT) * 2, STONE, CUT); S.box(WALL - 0.2, 23.6, 0, 1.3, 5.2, 6.2, BRICK, B, 'b'); S.quad([WALL + 0.5, 26.2, 3.6], [WALL + 0.5, 26.2, -3.6], [WALL + 0.5, 28.1, 0], [WALL + 0.5, 28.1, 0], STONE); S.box(WALL, 29.3, 0, 0.27, 1.8, 0.27, 0xf2f3f0); S.box(WALL, 29.7, 0, 0.27, 0.27, 1.3, 0xf2f3f0);
   for (const e of [1, -1]) {
     const z = e * TZ, ring = (r0: number, r1: number, y0: number, y1: number, col: number, code = 0) => stage(S, TX, z, y0, y1, r0, r1, 8, col, code, { turn: t }); S.box(TX, 20.3, z, 5.9, 1.6, 5.9, BUFF, B, 'b'); prism(S, TX, z, CANT, 21, 26.5, BRICK, B); prism(S, TX, z, CANT, 26.4, 27.1, STONE, 0, 0.9); ring(2.25, 2.25, 27.1, 31.2, BUFF, B); ring(2.5, 2.6, 31.2, 31.8, STONE); shaped(S, TX, z, 8, [[2.2, 31.7], [2.2, 33.2], [1.8, 34.38], [0.9, 35.3], [0.2, 35.6]], BRONZE, 0, { turn: t, w: 0 }); S.box(TX, 37, z, 0.2, 2.8, 0.2, 0x5b4038); S.box(TX, 37.8, z, 0.2, 0.2, 1.4, 0x5b4038);
-    for (let i = 0; i < 4; i++) { const c = Math.cos(i * Q), s = Math.sin(i * Q), d = Math.SQRT1_2; S.box(TX + c * 2.5, 23.4, z + s * 2.5, c ? 0.1 : 2.1, 4.3, c ? 2.1 : 0.1, NET); S.box(TX + c * 2.1, 29.1, z + s * 2.1, c ? 0.1 : 0.9, 2.7, c ? 0.9 : 0.1, NET); S.cyl(TX + (c - s) * d * 2.72, z + (s + c) * d * 2.72, 27.1, 29.4, 0.7, 0.2, 4, STONE); }
+    for (let i = 0; i < 4; i++) { const c = Math.cos(i * Q), s = Math.sin(i * Q), d = Math.SQRT1_2; S.box(TX + c * 2.85, 23.4, z + s * 2.85, c ? 0.1 : 2.1, 4.3, c ? 2.1 : 0.1, NET); S.box(TX + c * 2.4, 29.1, z + s * 2.4, c ? 0.1 : 0.9, 2.7, c ? 0.9 : 0.1, NET); S.cyl(TX + (c - s) * d * 2.72, z + (s + c) * d * 2.72, 27.1, 29.4, 0.7, 0.2, 4, STONE); }
   }
 }
 /** Belfry, arcaded octagon and bronze dome of both towers from near by. */

@@ -162,10 +162,10 @@ export function exteriors(g: Game) {
   // Spires and domes show from much further away than that.
   const S0 = H.steeples(); W6.crown(S0);
   const far = new Standins(g, S0);
-  far.add('angelsfront', -1804, 472, angelsFar, angelsFront, angelsTop);
-  far.add('kostkafront', -1036, 1559, kostkaFar, kostkaFront, kostkaTop);
-  far.add('trinityfront', -1057, 1963, trinityFar, trinityFront, trinityTop);
-  far.add('orthodoxtower', -2650, 1997, orthodoxFar, orthodoxTop);
+  far.add('angelsfront', -1804, 472, [-1832, 472, 38, 29.7], angelsFar, angelsFront, angelsTop);
+  far.add('kostkafront', -1036, 1559, [-1008, 1559, 32, 27.6], kostkaFar, kostkaFront, kostkaTop);
+  far.add('trinityfront', -1057, 1963, [-1083, 1963, 31, 25.2], trinityFar, trinityFront, trinityTop);
+  far.add('orthodoxtower', -2650, 1997, [-2638, 1996.5, 17, 15.7], orthodoxFar, orthodoxTop);
   g.stage.scene.add(far.mesh());
   acts(g);
 }

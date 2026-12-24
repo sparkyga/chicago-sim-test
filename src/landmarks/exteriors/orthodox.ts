@@ -49,7 +49,7 @@ function onion(S: Shape, x: number, neck: number, y0: number, y1: number, y2: nu
 export function orthodoxFar(S: Shape) {
   S.at(...AT); S.box(T, 9.5, 0, 4.4, 6, 4.4, WALL, 0, 'b'); const R = 2.3, n = { turn: E };
   tier(S, T, 0, 12.3, 13.1, 2.5, 2.5, 8, WOOD, 0, n); tier(S, T, 0, 13, 16.5, 1.7, 1.7, 8, 0x8e8068, 0, n); for (let i = 0; i < 8; i++) S.beam(at(T, i * E * 2 + E, R, 13), at(T, i * E * 2 + E, R, 16.5), 0.5, WOOD); tier(S, T, 0, 16.4, 16.95, 3.3, 3.3, 8, WOOD, 0, { ...n, foot: true }); tier(S, T, 0, 16.95, 17.9, 3.3, 2.15, 8, ROOF, 0, n); tier(S, T, 0, 17.8, 19.4, 2.1, 2.1, 8, 0xb5aa8c, 0, n); crown(S, T, LOFT, false); onion(S, T, 0.36, 23.8, 25.15, 27.05, 0.9, 29.1, false);
-  tier(S, D0, 0, 9.5, 14.4, 6.5, 6.5, 8, WALL, 0, n); for (let i = 0; i < 8; i++) { const P = (u: number, y: number) => at(D0, i * E * 2, 6.05, y, u); S.quad(P(0.75, 11.4), P(-0.75, 11.4), P(-0.75, 13.4), P(0.75, 13.4), WOOD); } crown(S, D0, DRUM, false); onion(S, D0, 0.5, 19.5, 21.05, 22.85, 1.22, 25.2, false);
+  tier(S, D0, 0, 9.5, 14.4, 6.5, 6.5, 8, WALL, 0, n); for (let i = 0; i < 8; i++) { const P = (u: number, y: number) => at(D0, i * E * 2, 6.3, y, u); S.quad(P(0.75, 11.4), P(-0.75, 11.4), P(-0.75, 13.4), P(0.75, 13.4), WOOD); } crown(S, D0, DRUM, false); onion(S, D0, 0.5, 19.5, 21.05, 22.85, 1.22, 25.2, false);
 }
 
 /** Wall that faces +x with openings: a hole is [middle, width, sill, head], or with a fifth number a head that rises to that point. */

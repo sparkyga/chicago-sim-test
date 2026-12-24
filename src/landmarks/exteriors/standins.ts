@@ -10,8 +10,10 @@ export class Standins {
 
   constructor(private g: Game, private S: Shape) {}
 
-  /** `draw` makes the stand-in in world coordinates, `parts` the real thing, as a group like any other. */
-  add(id: string, x: number, z: number, draw: (S: Shape) => void, ...parts: ((k: Kit) => void)[]) {
+  /** `draw` makes the stand-in in world coordinates, `parts` the real thing, as a group like any other. The mapped box of the building,
+   *  which reaches `r` metres from the middle `m`, is cut off at `top` for it. */
+  add(id: string, x: number, z: number, [mx, mz, r, top]: number[], draw: (S: Shape) => void, ...parts: ((k: Kit) => void)[]) {
+    this.g.world.lowerFar([[mx - r, mz - r], [mx - r, mz + r], [mx + r, mz + r], [mx + r, mz - r]], top);
     const a = this.S.idx.n; draw(this.S); this.at.set(id, [a, this.S.idx.n]);
     group(this.g, id, x, z, 'chunk', ...parts, (k) => { let gone = false; k.each.push(() => { if (!gone && k.root.parent) this.show(id, !(gone = true)); }); k.ends.push(() => { if (gone) this.show(id, true); }); });
   }
