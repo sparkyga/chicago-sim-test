@@ -42,8 +42,8 @@ export class Router {
   /** Notes of a search. Each square has two places: reached along a north-south way, and along an east-west one. */
   private g: Float32Array | null = null; private back!: Uint8Array; private head!: Uint8Array; private mark!: Uint16Array; private turn = 0;
   private jobs: Job[] = [];
-  /** Longest slice so far, for the tests. */
-  worst = 0;
+  /** Longest slice so far, and how many took more than a frame has, for the tests. */
+  worst = 0; late = 0;
   /** Knows of the fences around the player. */
   readonly scout: Scout;
 
@@ -79,7 +79,7 @@ export class Router {
     const t0 = performance.now();
     let r: IteratorResult<void, Line | null>;
     do r = j.run.next(); while (!r.done && performance.now() - t0 < ms);
-    this.worst = Math.max(this.worst, performance.now() - t0);
+    const t = performance.now() - t0; this.worst = Math.max(this.worst, t); if (t > 16) this.late++;
     if (r.done) { this.jobs.shift(); j.done(r.value); }
   }
   /** All at once, for tests. */
@@ -326,7 +326,7 @@ export class Router {
     // It begins and ends where one really is and wants to go: inside a building the way starts at the nearest street.
     const near = (p: [number, number], q: [number, number]) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 7;
     if (near(from, out[0])) out[0] = from; else out.unshift(from);
-    if (near(to, out[out.length - 1])) out[out.length - 1] = to; else out.push(to);
+    if (near(to, out[out.length - 1]) && out.length > 1) out[out.length - 1] = to; else out.push(to);
     this.crossed.set(out, squares);
     return out;
   }

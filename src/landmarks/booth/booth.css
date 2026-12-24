@@ -1,0 +1,31 @@
+/* What one sees from the stool: a dark pane, three lamps, and oneself. src/landmarks/booth/pane.ts */
+.pbooth { position: absolute; inset: 0; pointer-events: none; overflow: hidden; --pw: 60vw; }
+.pbooth .pane { position: absolute; left: 50%; top: 50%; width: var(--pw); aspect-ratio: 4 / 3; transform: translate(-50%, -50%); border-radius: calc(var(--pw) * .025); box-shadow: 0 0 0 calc(var(--pw) * .012) #8d8f90, 0 0 0 calc(var(--pw) * .018) #2a2523, 0 0 0 200vmax #17110e, inset 0 0 calc(var(--pw) * .16) #04060c; background: linear-gradient(118deg, #cfe0ff12 0 22%, #cfe0ff22 22.4% 31%, #cfe0ff08 31.4% 46%, #0a0f1c38 46.4%); }
+.pbooth .bulbs { position: absolute; left: 50%; top: calc(50% - var(--pw) * .375); transform: translate(-50%, -130%); display: flex; gap: calc(var(--pw) * .035); }
+.pbooth .bulbs b { width: clamp(30px, calc(var(--pw) * .068), 58px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font: 800 clamp(17px, calc(var(--pw) * .042), 36px) / 1 'Big Shoulders Variable', Impact, sans-serif; color: #7a5a3a; background: radial-gradient(circle at 38% 32%, #6b4a2c, #35231a 70%); box-shadow: inset 0 0 0 2px #0006; }
+.pbooth .bulbs b.on { color: #3a1500; background: radial-gradient(circle at 42% 36%, #fff6d8, #ffc85a 55%, #e88a24); box-shadow: 0 0 calc(var(--pw) * .05) #ffb04a; }
+.pbooth .pick { position: absolute; left: 50%; top: calc(50% + var(--pw) * .375); transform: translate(-50%, 62%); display: flex; align-items: center; gap: 14px; white-space: nowrap; font: 700 clamp(17px, calc(var(--pw) * .038), 30px) / 1.1 'Big Shoulders Variable', Impact, sans-serif; letter-spacing: .02em; color: #f3e6c8; }
+.pbooth .pick i { width: 0; height: 0; border: .34em solid transparent; border-right-color: #e0a94e; border-left-width: 0; }
+.pbooth .pick i + span + i { border: .34em solid transparent; border-left-color: #e0a94e; border-right-width: 0; }
+.pbooth .pick.one i { visibility: hidden; }
+.pbooth .pick span { min-width: 7.2em; text-align: center; }
+.pbooth .four { position: absolute; left: calc(50% + var(--pw) * .5 + 22px); top: 50%; transform: translateY(-50%); display: grid; gap: 7px; }
+.pbooth .four u { width: clamp(16px, calc(var(--pw) * .036), 30px); aspect-ratio: 4 / 3; border: 2px solid #8a7350; border-radius: 2px; }
+.pbooth .four u.on { background: #d9cfb6; border-color: #d9cfb6; }
+.pbooth .four u.now { border-color: #ffc85a; }
+.pbooth .flash { position: absolute; inset: 0; background: #fffdf6; opacity: 0; }
+.pbooth.dark .pane, .pbooth.dark .bulbs, .pbooth.dark .pick, .pbooth.dark .four { opacity: 0; }
+.pbooth .cloth { position: absolute; inset: 0; background: #0d090a; opacity: 0; }
+/* The strip in somebody's hand. */
+.pbooth .paper { position: absolute; left: 50%; top: 0; width: var(--sw); margin-left: calc(var(--sw) / -2); transform-origin: 50% 0; filter: drop-shadow(0 10px 26px #000b); }
+.pbooth .paper canvas { display: block; width: 100%; }
+.pbooth.paper-on { background: radial-gradient(ellipse at 50% 50%, #1b1512c4, #0c0908ea); pointer-events: auto; }
+@media (orientation: portrait) { .pbooth .four { left: 50%; top: calc(50% + var(--pw) * .5 + 20px); transform: translateX(-50%); grid-auto-flow: column; } }
+/* Strips in the journal. */
+.stripbox { display: flex; flex-wrap: wrap; gap: 12px; }
+.stripbox figure { margin: 0; width: 96px; }
+.stripbox canvas { display: block; width: 100%; border-radius: 2px; box-shadow: 0 2px 8px #0007; }
+.stripbox .wide { width: min(100%, 440px); }
+.stripbox figcaption { font-size: 12px; opacity: .8; margin-top: 4px; text-align: center; }
+/* Nothing else to look at in there. */
+.hud.inbooth .tl, .hud.inbooth .tr, .hud.inbooth .bl { opacity: 0; pointer-events: none; transition: opacity .3s; }

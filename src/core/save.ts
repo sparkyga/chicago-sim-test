@@ -52,17 +52,23 @@ export interface Save {
   /** Metres covered, by way of travel. */
   far: Record<string, number>;
   counts: Record<string, number>;
+  /** Strips from the photo booth, one line of text each: landmarks/booth/rules.ts. They are drawn from that. */
+  strips: string[];
+  /** The player's own silent film, as landmarks/extra/takes.ts writes it: clothes and keys, a few hundred letters. Empty until one was shot. */
+  film: string;
   fish: FishLog;
 }
 
 export const FRESH: Save = {
   v: 1, xp: 0, hoods: [], places: [], quests: {}, best: {},
   look: { skin: 'tan', hair: 'short', hairColor: 'brown', top: 'red', bottom: 'jeans', hat: 'none', glasses: 'none', walk: 'plain' },
-  known: [], keys: [], door: false, tutorial: false, at: null, pin: null, pins: {}, last: {}, ride: '', camera: { foot: 'first', ride: 'third' }, far: {}, counts: {},
+  known: [], keys: [], door: false, tutorial: false, at: null, pin: null, pins: {}, last: {}, ride: '', camera: { foot: 'first', ride: 'third' }, far: {}, counts: {}, strips: [], film: '',
   fish: { casts: 0, landed: 0, lost: 0, days: 0, day: '', kinds: {}, junk: {}, got: {}, rod: 'cane', tackle: 'bobber', holes: [], dares: {}, struck: [], smelt: { night: '', n: 0, best: 0 }, view: 'third' },
 };
 
 const KEY = 'chicago-sim.save', MARK = 'CHI-';
+/** Set in `counts` of a save from version 1 until the player has heard that there is more now. */
+export const GROWN = 'new:v2';
 
 /** A save as text that can be carried to another device: compressed, in letters that survive any message. */
 export async function packSave(s: Save): Promise<string> {
@@ -104,6 +110,7 @@ function check(q: any): Save | null {
   }
   const d = fresh as unknown as Save;
   if (!Number.isFinite(d.xp) || d.xp < 0) d.xp = 0;
+  if (q.pins === undefined) d.counts[GROWN] = 1; // from version 1, which had no saved spots: see Progress.welcome
   if (d.at && ![d.at.x, d.at.z, d.at.yaw].every(Number.isFinite)) d.at = null;
   if (d.at && !Number.isFinite(d.at.y)) delete d.at.y;
   if (d.pin && !([d.pin.x, d.pin.z].every(Number.isFinite) && typeof d.pin.label === 'string')) d.pin = null;

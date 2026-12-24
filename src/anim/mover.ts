@@ -35,7 +35,12 @@ export interface Go {
   hands: [number, number];
   /** Where to look, relative to where the figure faces: left and up are positive. */
   look: { yaw: number; pitch: number } | null;
+  /** Music to walk to: feet land on the beat, as far as the speed lets them. Null walks as it likes. */
+  beat: Beat | null;
 }
+/** Where the music is. `at` counts strides, two beats each: the right foot lands at whole numbers, the left one half way between. `rate` is strides a second.
+ *  `mark` is for whoever stands: how high the feet are lifted on the spot, in metres; 0 stands still. */
+export interface Beat { at: number; rate: number; mark: number }
 export interface Play {
   /** Piece of the move, in seconds. */
   from?: number; to?: number;
@@ -105,13 +110,15 @@ class Foot {
   touch = false;
   /** This step began in the air. How far the heel comes up in it. */
   flew = false; kick = 0.62;
+  /** How high it is lifted on the spot, to music. */
+  mark = 0;
   /** Toes up, as they were when the step began: it lands on its heel if it was going to. */
   heel = 0;
 }
 
 let count = 0;
 export class Mover {
-  readonly go: Go = { x: 0, y: 0, z: 0, yaw: 0, vx: 0, vy: 0, vz: 0, ground: true, floor: null, style: 'plain', hands: [0, 0], look: null };
+  readonly go: Go = { x: 0, y: 0, z: 0, yaw: 0, vx: 0, vy: 0, vz: 0, ground: true, floor: null, style: 'plain', hands: [0, 0], look: null, beat: null };
   readonly body = new Body();
   /** Right and left foot: 0 in the air, 1 carries everything. */
   readonly weight: [number, number] = [0.5, 0.5];
@@ -450,7 +457,7 @@ export class Mover {
     if (mode === 'move') { // from standing: the free foot swings at once, the other one pushes
       this.running = v > style.up || (abs(this.af) + abs(this.as) > 9 && style.up < 2.8) || (this.running && this.haltT < 0.25); // let go of the key for a moment: it still runs
       this.quick = max(v, 0.5); this.gaits(this.quick, style);
-      const o = this.mix.on, back = R.now[0] * cos(this.dir) - L.now[0] * cos(this.dir), free = !R.down ? 0 : !L.down ? 1 : abs(back) > 0.07 ? (back < 0 ? 0 : 1) : abs(this.s) > 0.3 ? (this.s > 0 ? 0 : 1) : this.lead, stand = 1 - free;
+      const o = this.mix.on, back = R.now[0] * cos(this.dir) - L.now[0] * cos(this.dir), free = !R.down ? 0 : !L.down ? 1 : g.beat ? (g.beat.at - down(g.beat.at) < 0.5 ? 1 : 0) : abs(back) > 0.07 ? (back < 0 ? 0 : 1) : abs(this.s) > 0.3 ? (this.s > 0 ? 0 : 1) : this.lead, stand = 1 - free;
       // Where in the stride the standing foot is under the hips. Right after a stop: where the stride is when that foot is where it is, for it lands in front of the hips and leaves behind them.
       const u0 = o[stand * 2], L0 = (o[stand * 2 + 1] - u0 + 1) % 1, S = this.feet[stand], r = this.row;
       this.mix.foot(stand as 0 | 1, (u0 + L0 * 0.04) % 1, r); this.place(r); const a = r[0] * cos(this.dir) - r[2] * sin(this.dir); this.mix.foot(stand as 0 | 1, (u0 + L0 * 0.94) % 1, r); this.place(r); const b = r[0] * cos(this.dir) - r[2] * sin(this.dir), x = S.now[0] * cos(this.dir) - S.now[2] * sin(this.dir);
@@ -574,9 +581,10 @@ export class Mover {
     const q0 = this.quick;
     this.quick += (v - this.quick) * (1 - exp(-dt / (v > this.quick ? 0.07 + 0.012 * v : 0.11))); // short quick steps at first
     this.gaits(this.quick, style, v, dt);
-    this.gain = this.pace * (1 - abs(this.grade) * 0.8 * clamp(1.5 - 0.75 * v, 0.6, 1));
+    this.gain = this.pace * (1 - abs(this.grade) * 0.8 * clamp(1.5 - 0.75 * v, 0.6, 1)); if (this.tuned && --this.tuned === 0) this.tune = 0;
     // When it brakes hard the gait changes fast. A foot in the air goes on from where it is, it does not follow from one gait to the next.
     if (q0 - this.quick > 5 * dt) for (let i = 0 as 0 | 1; i < 2; i++) { const F = this.feet[i]; if (!F.down && !F.T && F.early < 0 && F.way < 0.6) this.release(F, i, false); }
+    if (g.beat && !this.back) this.inStep(g.beat, v, dt);
     const m = this.mix, stride = m.stride * this.gain, part = max(0.05, v / stride);
     const gone = ((this.back ? -1 : 1) * v * dt) / stride; this.phase += gone;
     this.phase -= down(this.phase);
@@ -647,6 +655,24 @@ export class Mover {
     this.work += ((this.running ? min(1, v / 7) : 0.12) - this.work) * dt * 0.09;
   }
 
+  /** Strides as long as the music asks for: at the speed there is, a foot lands with every beat. Whoever is behind or ahead gets there within a few steps, with strides
+   *  that somebody could still take. */
+  private inStep(b: Beat, v: number, dt: number) {
+    const o = this.mix.on, half = (o[2] - o[0] + 1) % 1, u = b.at - down(b.at), first = u < 0.5, slope = 2 * (first ? half : 1 - half), to = o[0] + (first ? u * slope : half + (u - 0.5) * slope);
+    let e = to - this.phase; e -= Math.round(e);
+    const own = max(0.2, v) / (this.mix.stride * this.gain), rate = clamp(b.rate * slope + e * 6, own * 0.66, own * (1.5 + 0.9 * (1 - ease(v, 0.8, 1.9)))), want = clamp(max(0.2, v) / (rate * this.mix.stride), 0.4, 1.4);
+    this.tune = this.tune ? this.tune + (want - this.tune) * (1 - exp(-dt * 14)) : this.gain; this.gain = this.tune; this.tuned = 2;
+  }
+  private tune = 0; private tuned = 0;
+  /** On the spot to music: each foot goes up in time to come down on its beat. */
+  private marking(b: Beat) {
+    const u = b.at - down(b.at), T = min(2.2, 0.37 / b.rate);
+    for (let i = 0; i < 2; i++) {
+      const F = this.feet[i], left = ((i ? 0.5 : 0) - u + 1) % 1 / b.rate;
+      if (F.down && !F.T && this.feet[1 - i].down && left <= T && left > T - 0.09) { this.stepTo(F, left); F.mark = b.mark; F.kick = 0.3; }
+    }
+  }
+
   /** A nailed foot, seen from the figure. How it rolls over heel and ball comes from the row, or stays as it is. */
   private hold(F: Foot, r: Float64Array | null, dt: number, quick = 30) {
     const g = this.go, dx = F.X - g.x, dz = F.Z - g.z, S = sin(this.face), C = cos(this.face), n = F.now, yaw = wrap(F.yaw - this.face), k = 1 - exp(-dt * 16);
@@ -698,7 +724,7 @@ export class Mover {
     const k = F.down || F.torn ? 0 : 1; F.flew = !!k; F.kick = 0.62; F.heel = k * clamp(F.now[3], 0, 0.5); F.sx = F.vx * k; F.sy = clamp(F.vy * k, -3, F.known === 2 ? 4 : 2); F.sz = F.vz * k; F.sr = clamp(F.vr, -13, 13);
     this.off(F);
     if (k) { F.X0 = F.px; F.Z0 = F.pz; } // where it was seen last; the figure has moved on since
-    F.t = 0; F.T = T; F.down = false; F.torn = false; F.since = 0; F.from = -1;
+    F.t = 0; F.T = T; F.down = false; F.torn = false; F.since = 0; F.from = -1; F.mark = 0;
   }
 
   /** Where it stands, from the point of the figure: east and south. */
@@ -751,7 +777,8 @@ export class Mover {
         if (bad > worst) { worst = bad; who = i; }
       }
     }
-    if (!busy && who >= 0 && worst > 1 && (this.feet[who].torn || !(R.since < 0.05 || L.since < 0.05))) this.stepTo(this.feet[who], abs(this.spin) > 2 ? 0.21 : a ? 0.26 : this.haltT < 0.5 ? 0.27 : clamp(0.32 + 0.15 * hypot(this.feet[who].now[0] - spots[who][0], this.feet[who].now[2] - spots[who][2]), 0.32, 0.42));
+    if (g.beat && g.beat.mark > 0 && !this.halt) this.marking(g.beat);
+    else if (!busy && who >= 0 && worst > 1 && (this.feet[who].torn || !(R.since < 0.05 || L.since < 0.05))) this.stepTo(this.feet[who], abs(this.spin) > 2 ? 0.21 : a ? 0.26 : this.haltT < 0.5 ? 0.27 : clamp(0.32 + 0.15 * hypot(this.feet[who].now[0] - spots[who][0], this.feet[who].now[2] - spots[who][2]), 0.32, 0.42));
     let cx = 0, cz = 0, n = 0, low = 0, side = 0, give = 0;
     for (let i = 0; i < 2; i++) {
       const F = this.feet[i], m = F.now, s = spots[i], r = this.row;
@@ -760,7 +787,7 @@ export class Mover {
         F.t += dt;
         const p = min(1, F.t / F.T), e = ease(p, 0, 1), left = max(0, F.T - F.t), go = this.halt ? 0 : left, x1 = this.wx(s[0], s[2]) + g.vx * go, z1 = this.wz(s[0], s[2]) + g.vz * go, goal = this.face + s[9] + clamp(this.spin * left * 0.7, -0.5, 0.5);
         const dist = hypot(x1 - F.X0, z1 - F.Z0), q = p * (1 - p) * (1 - p) * F.T, on = q * min(1, (2.6 * dist) / (hypot(F.sx, F.sz) * F.T + 1e-6)), dx = F.X0 + (x1 - F.X0) * e + F.sx * on - g.x, dz = F.Z0 + (z1 - F.Z0) * e + F.sz * on - g.z, S = sin(this.face), C = cos(this.face), yaw = wrap(F.yaw0 + wrap(goal - F.yaw0) * e - this.face);
-        r[0] = -dx * S - dz * C; r[2] = dx * C - dz * S; r[1] = sin(PI * ease(p, 0, 1)) * (0.035 + 0.11 * min(0.5, dist)) * (F.flew ? min(1, dist * dist * 4) : 1);
+        r[0] = -dx * S - dz * C; r[2] = dx * C - dz * S; r[1] = sin(PI * ease(p, 0, 1)) * (0.035 + 0.11 * min(0.5, dist)) * (F.flew ? min(1, dist * dist * 4) : 1) + F.mark * sin(PI * ease(p, 0, 0.9));
         const lift = F.sy * q;
         const toe = F.heel * (1 - min(1, dist * 2.5)), pitch = toe + (F.flew ? 0 : -F.kick) * ease(p, 0, 0.42) * (1 - ease(p, 0.35, 0.85)) * min(1, 0.35 + dist * 2.5) + 0.16 * (F.brake ? ease(p, 0.4, 0.9) : sin(PI * ease(p, 0.5, 1))) * min(1, dist * 3) + 0.2 * F.brake * ease(p, 0.4, 0.95) + F.sr * q;
         r[3] = pitch; r[8] = toes(pitch) * 0.8 * (1 - ease(p, 0.3, 0.75)); r[9] = yaw * 0.7; r[4] = 0; r[5] = sin(yaw / 2); r[6] = 0; r[7] = cos(yaw / 2);

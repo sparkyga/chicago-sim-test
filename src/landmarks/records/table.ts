@@ -73,9 +73,9 @@ export function table(g: Game, book: Book, glint: Glint) {
     const board = sign('TODAY: THE SAME', 0.40, 0.2, '#f3ead2', '#23302c'); board.rotation.y = PI / 2; board.position.set(0.98, 0.56, 0.642); board.rotation.y = PI / 2 + PI;
     B.block([[-HALF, -HALF], [HALF, -HALF], [HALF, HALF], [-HALF, HALF]], 0, TOP + 0.05); B.post(0.82, 0.05, 0.24, 0, 0.9); B.post(-0.82, 0.02, 0.27, 0, 1.4);
     const s = (on = { top, rec, ball, ticket, y });
-    return B.built({ extra: [top, rec, ticket, board], update: (dt, d) => { clock += dt; bend += ((busy ? 1 : 0) - bend) * min(1, dt * 3.5); if (d < 3.2 && free(g)) offer(d); }, dispose: () => { if (on === s) on = null; } });
+    return B.built({ extra: [top, rec, ticket, board], update: (dt, d) => { clock += dt; bend += ((busy ? 1 : 0) - bend) * min(1, dt * 3.5); if (d < 3.2 && free(g)) offer(); }, dispose: () => { if (on === s) on = null; } });
   } });
-  const offer = (d: number) => { void d; const q = hypot(P.x - S.x - LEG, P.z - S.z + LEG); if (!done() && on && q < 1.45) g.prompts.offer({ label: 'Take the record', dist: q * 0.7, act: hold }); };
+  const offer = () => { const q = hypot(P.x - S.x - LEG, P.z - S.z + LEG); if (!done() && on && q < 1.45) g.prompts.offer({ label: 'Take the record', dist: q * 0.7, act: hold }); };
   const say = (l: string) => talk(g, 'Nils', l, VOICE, [nils.x, nils.z]);
 
   /** Both hands on the table: left and right until he has found something. */

@@ -42,6 +42,12 @@ export const topAt = (p: Prism, x: number, z: number) => (p.roof ? roofY(p.roof,
 
 /** How far the landing before a front door reaches out, how wide it is, and how deep a step is. */
 export const STOOP = { landing: 1, width: 1.9, tread: 0.28 };
+/** A turned box: from u0 to u1 out along its heading `a`, from w0 to w1 to the right of it. */
+export function slab(x: number, z: number, a: number, u0: number, u1: number, w0: number, w1: number, z0: number, z1: number): Prism {
+  const c = Math.cos(a), s = Math.sin(a), r = new Float32Array(8), X: number[] = [], Z: number[] = [];
+  [[u0, w1], [u0, w0], [u1, w0], [u1, w1]].forEach(([p, q], i) => { X.push((r[i * 2] = x + p * c + q * s)); Z.push((r[i * 2 + 1] = z - p * s + q * c)); });
+  return { minX: Math.min(...X), maxX: Math.max(...X), minZ: Math.min(...Z), maxZ: Math.max(...Z), z0, z1, rings: [r], style: 16 /* like a building, so animals go round it */ };
+}
 /** The stoop of a house as a block and a slope over the steps. x, z: on the wall; a: the way out of the door; g: ground; h: height of the landing over it; n: risers. */
 export function stoop(x: number, z: number, a: number, g: number, h: number, n: number): Prism[] {
   const c = Math.cos(a), s = Math.sin(a), { landing: L, width, tread } = STOOP;
@@ -58,8 +64,8 @@ export function stoop(x: number, z: number, a: number, g: number, h: number, n: 
 
 /** Thin wall such as a railing. `shut` keeps people from climbing over it: for barriers one cannot see, and for what is closed on purpose. */
 export interface Seg { ax: number; az: number; bx: number; bz: number; y0: number; y1: number; minX: number; maxX: number; minZ: number; maxZ: number; shut?: boolean }
-/** Pole, trunk or column. */
-export interface Post { x: number; z: number; r: number; y0: number; y1: number }
+/** Pole, trunk or column. `soft`: one squeezes past it, see `closes`; found out when somebody touches it for the first time. */
+export interface Post { x: number; z: number; r: number; y0: number; y1: number; soft?: boolean }
 
 const CELL = 16;
 const key = (i: number, j: number) => (i + 4096) * 8192 + (j + 4096);
@@ -176,8 +182,37 @@ export class CollisionWorld {
       if (s.shut && s.y1 > y0) { out.length = 0; return out; }
       take(s.y1);
     }
-    for (const p of this.posts.near(x, z, r, this.hitP)) if (p.y0 < y1 && Math.hypot(x - p.x, z - p.z) < r + p.r) take(p.y1);
+    for (const p of this.upright(x, z, r)) if (p.y0 < y1 && Math.hypot(x - p.x, z - p.z) < r + p.r && !p.soft) take(p.y1);
     return out;
+  }
+
+  /** The posts around a point. Before anybody goes through the list, each has been looked at once, whether it closes a gap: that asks for lists of its own. */
+  private upright(x: number, z: number, r: number): Post[] {
+    const l = this.posts.near(x, z, r, this.hitP);
+    for (let i = 0; i < l.length; i++) if (l[i].soft === undefined) { for (const p of l.slice()) this.closes(p); return this.posts.near(x, z, r, this.hitP); }
+    return l;
+  }
+
+  /** Does a trunk or a post close a gap, such as a tree between two houses or in the corner of a small yard? Then the places to stand round it do not hang together, though they would
+   *  without it, and behind it somebody would be caught. Such a post is not solid: one squeezes past. */
+  closes(p: Post): boolean {
+    if (p.soft !== undefined) return p.soft;
+    p.soft = false; // for whatever asks meanwhile
+    const lo = p.y0 + 0.05, hi = p.y0 + 1.8, spots: ({ x: number; z: number; n: number; id: number } | null)[] = [];
+    let touched = false;
+    for (let k = 0; k < 24; k++) {
+      const u = Math.cos((k * Math.PI) / 12), v = Math.sin((k * Math.PI) / 12); let c = { x: 0, z: 0, n: 4 };
+      for (const d of [0.36, 0.56]) { if (c.n < 4) break; c = { x: p.x + u * (p.r + d), z: p.z + v * (p.r + d), n: 4 }; for (let i = 0; i < 3 && c.n > 3; i++) { c = this.resolve(c.x, c.z, lo, hi, 0.34, 0.55); if (c.n) touched = true; } }
+      spots.push(c.n < 4 && Math.hypot(c.x - p.x, c.z - p.z) < p.r + 0.9 ? { x: c.x, z: c.z, n: c.n, id: k } : null);
+    }
+    if (!touched) return false;
+    const pass = (a: { x: number; z: number }, b: { x: number; z: number }) => { for (let i = 1, n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.12); i < n; i++) if (this.resolve(a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n, lo, hi, 0.32, 0.55).n) return false; return true; };
+    for (let k = 1; k < 24; k++) { const a = spots[k - 1], b = spots[k]; if (a && b && pass(a, b)) b.id = a.id; }
+    const first = spots[0], last = spots[23]; if (first && last && pass(last, first)) for (const q of spots) if (q && q.id === last.id) q.id = first.id;
+    const l = spots.filter((q) => q !== null); if (l.every((q) => q.id === l[0].id)) return false;
+    p.soft = true; // now without it
+    if (!l.some((a, i) => l.some((b, j) => j > i && a.id !== b.id && pass(a, b)))) p.soft = false;
+    return p.soft;
   }
 
   /** Is a building closer than r to the point, between y0 and y1? For a camera, which needs a little room to all sides. */
@@ -231,7 +266,7 @@ export class CollisionWorld {
   /** Push a vertical cylinder out of walls. Returns the new position and the
    *  sum of the contact normals (zero length when nothing was touched). */
   resolve(x: number, z: number, y0: number, y1: number, r: number, step: number) {
-    let hx = 0, hz = 0;
+    let hx = 0, hz = 0, n = 0;
     for (let it = 0; it < 4; it++) {
       let bx = 0, bz = 0, depth = 0;
       const take = (nx: number, nz: number, pen: number) => { if (pen > depth + 1e-5) { depth = pen; bx = nx; bz = nz; } };
@@ -260,8 +295,8 @@ export class CollisionWorld {
         const dx = x - s.ax - ex * t, dz = z - s.az - ez * t, d = Math.hypot(dx, dz);
         if (d < r) take(d < 1e-6 ? 1 : dx / d, d < 1e-6 ? 0 : dz / d, r - d);
       }
-      for (const p of this.posts.near(x, z, r, this.hitP)) {
-        if (p.y0 >= y1 || p.y1 <= y0 + step) continue;
+      for (const p of this.upright(x, z, r)) {
+        if (p.soft || p.y0 >= y1 || p.y1 <= y0 + step) continue;
         const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz);
         if (d < r + p.r) take(d < 1e-6 ? 1 : dx / d, d < 1e-6 ? 0 : dz / d, r + p.r - d);
       }
@@ -270,7 +305,13 @@ export class CollisionWorld {
       z += bz * (depth + 1e-4);
       hx += bx;
       hz += bz;
+      n++;
     }
-    return { x, z, hx, hz };
+    return { x, z, hx, hz, n };
+  }
+  /** No room for something of this size, wherever it is pushed: a crack between two houses, or between a fence and a wall. (The pushes of `resolve` come from both sides then, and their sum may be nothing.) */
+  narrow(x: number, z: number, y0: number, y1: number, r: number, step: number): boolean {
+    const a = this.resolve(x, z, y0, y1, r, step);
+    return a.n > 3 && this.resolve(a.x, a.z, y0, y1, r, step).n > 3;
   }
 }

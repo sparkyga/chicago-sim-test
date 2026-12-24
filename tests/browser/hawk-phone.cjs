@@ -15,17 +15,25 @@ const { open, suite } = require('./lib.cjs');
     const at = (sel, text) => run(([s, tx]) => { const e = [...document.querySelectorAll(s)].find((q) => q.offsetParent !== null && (!tx || q.textContent.trim() === tx)); if (!e) return null; const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, [sel, text]);
     const tap = async (sel, text) => { const q = await at(sel, text); if (!q) return false; await down(9, q[0], q[1]); await up(9); await p.waitForTimeout(60); return true; };
     /** Buttons and panels: large enough, on the screen, none over another; empty when all is well. */
-    const layout = () => run(() => {
+    const layout = () => run(async () => {
+      // A note that is still sliding in is not where it is going to be.
+      await Promise.race([Promise.all(document.getAnimations().filter((q) => q.effect?.getTiming().iterations !== Infinity).map((q) => q.finished.catch(() => {}))), new Promise((ok) => setTimeout(ok, 1500))]);
       const L = [...document.querySelectorAll('.pads button, .hud .prompt, .corner.br, .result, .notes .note')].filter((e) => e.offsetParent !== null && getComputedStyle(e).visibility !== 'hidden' && !e.classList.contains('out')).map((e) => [e.textContent.trim().slice(0, 18), e.getBoundingClientRect(), e.tagName === 'BUTTON', e.classList.contains('note')]), bad = [];
       for (const [n, r, k, note] of L) { if (k && (r.width < 40 || r.height < 40)) bad.push(`${n} is small`); if (r.left < 0 || r.top < 0 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) bad.push(`${n} is off screen`); for (const [m, q, , o] of L) if (n < m && !(note && o) && r.left < q.right - 1 && q.left < r.right - 1 && r.top < q.bottom - 1 && q.top < r.bottom - 1) bad.push(`${n} overlaps ${m}`); }
       return bad.join(', ');
     });
+    /** Is something said where one can read it: seen, on the screen, in the upper part? Messages wait for their turn, so any of them will do. */
+    const said = async () => {
+      const read = () => run(() => [...document.querySelectorAll('.notes .note')].some((e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return c.visibility !== 'hidden' && !e.classList.contains('out') && c.opacity > 0.9 && r.width > 60 && r.top >= 0 && r.left >= 0 && r.right <= innerWidth + 1 && r.bottom < innerHeight * 0.62; }));
+      await run(() => { sim.game.hud.say('Is anybody there?', 6); sim.advance(0.1); });
+      for (let q = 0; q < 12; q++) { await p.waitForTimeout(200); if (await read()) return true; } return false;
+    };
     const bad = [], sx = 86, sy = H - 92;
 
     // ---- Ballhawk ----
     await run(async () => { window.K = sim.game.hawk; window.S = sim.game.strikeout; await sim.teleport(-457.6, -3232.4, 0.2); sim.advance(0.5); });
     let label = await run(() => document.querySelector('.prompt')?.textContent); await tap('.prompt'); await adv(3);
-    let r = await run(() => ({ act: sim.game.act?.title, note: sim.game.act?.note, z: K.peek().round.me.z, map: getComputedStyle(document.querySelector('.mini')).display })); bad.push(await layout()); await shot('hawk');
+    let r = await run(() => ({ act: sim.game.act?.title, note: sim.game.act?.note, z: K.peek().round.me.z, map: getComputedStyle(document.querySelector('.mini')).display })); bad.push(await layout()); t.ok(await said(), `${side}: Ballhawk: what is said can be read, in the upper part of the screen`); await shot('hawk');
     t.ok(/Pick up the glove/.test(label) && r.act === 'Ballhawk' && r.map === 'none', `${side}: a tap picks up the glove, and the game has the screen to itself ("${r.note}")`);
     await down(1, sx, sy); await move(1, sx, sy - 56); await adv(0.9); const far = await run((z) => K.peek().round.me.z - z, r.z); await up(1); await adv(0.6);
     t.ok(far > 3 && (await run(() => K.peek().round.me.speed < 0.2)), `${side}: the left thumb runs ${far.toFixed(1)} m toward the ballpark, and lets go`);
@@ -43,7 +51,7 @@ const { open, suite } = require('./lib.cjs');
     t.ok(again === 'lull' && (await run(() => !sim.game.act && !document.body.classList.contains('hawking'))), `${side}: Again plays again, Leave leaves`);
 
     // ---- Strikeout ----
-    await run(async () => { await sim.teleport(-1568.4, -1001.4, 1.57); sim.advance(0.5); }); await tap('.prompt'); await adv(2.2); await run(() => { for (let q = 0; q < 600 && S.peek().duel.phase !== 'set'; q++) sim.advance(1 / 60); }); bad.push(await layout()); await shot('strikeout');
+    await run(async () => { await sim.teleport(-1568.4, -1001.4, 1.57); sim.advance(0.5); }); await tap('.prompt'); await adv(2.2); await run(() => { for (let q = 0; q < 600 && S.peek().duel.phase !== 'set'; q++) sim.advance(1 / 60); }); bad.push(await layout()); t.ok(await said(), `${side}: Strikeout: what is said can be read, in the upper part of the screen`); await shot('strikeout');
     await down(1, sx, sy); await move(1, sx + 40, sy - 40); await adv(0.6); r = await run(() => ({ ...S.peek().duel.spot })); const was = await run(() => S.peek().duel.kind);
     const f = await run(() => [...document.querySelectorAll('.pads button')].map((e) => e.textContent.trim()).find((q) => ['Heater', 'Let-up', 'Curve', 'Slider'].includes(q))); await tap('.pads button', f); await adv(0.05); const now = await run(() => S.peek().duel.kind);
     t.ok(r.x > 0.2 && r.y > 1 && was !== now, `${side}: the thumb puts the spot up and in (${(r.x * 100).toFixed(0)} cm, ${(r.y * 100).toFixed(0)} cm up), a button makes the ${was} a ${now}`);

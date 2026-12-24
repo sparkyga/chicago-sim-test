@@ -64,6 +64,8 @@ export class StreetLife {
   /** People there should be on foot right now. */
   private get few() { return Math.floor(this.crowd * this.mood + this.luck); }
   private you: You = { x: 0, y: 0, z: 0, r: 0.34 };
+  /** People of other modules who walk about: whoever drives stops for them, whoever is on foot goes around them. Add a list of your own once and keep it up to date. */
+  readonly guests: { x: number; y: number; z: number; vx: number; vz: number; r: number }[][] = [];
   /** Milliseconds spent in the last update. */
   ms = 0;
 
@@ -109,6 +111,7 @@ export class StreetLife {
     if (changed) { this.trim(true); while (F.strolling > this.few) F.remove(F.all[F.all.length - 1]); this.fill(); }
     const v = g.garage.riding ? g.garage.def! : null, you = this.you;
     you.x = P.x; you.y = P.y; you.z = P.z; you.r = v && v.kind !== 'pack' ? v.r + 0.3 : 0.34;
+    F.guests = this.guests;
     if (dt > 0) {
       this.soften(this.bodies); // nobody bumps into himself
       this.gather();
@@ -217,7 +220,7 @@ export class StreetLife {
     }
     W.walk.length = W.sum.length = n;
     const awake = h < 5 ? 0.12 : h < 7 ? 0.5 : h < 21 ? 1 : h < 23 ? 0.6 : 0.35, frost = w && w.temp < 25 ? 0.6 : 1;
-    this.crowd = (1.6 * Math.min(1, local / 90) + 19 * (1 - Math.exp(-Math.max(0, local - 55) / 800))) * (1 + (FAR - near) / near * 0.8) * awake * frost * (1 - 0.55 * C.rain) * (1 - 0.5 * C.snow) * (1 + 1.6 * this.game) * this.share;
+    this.crowd = (1.6 * Math.min(1, local / 90) + 11 * (1 - Math.exp(-Math.max(0, local - 55) / 800))) * (1 + (FAR - near) / near * 0.8) * awake * frost * (1 - 0.55 * C.rain) * (1 - 0.5 * C.snow) * (1 + 1.6 * this.game) * this.share;
     const F2 = this.walkers!, calls: { b: BusStop; hx: number; hz: number }[] = [];
     F2.cold = this.cold; F2.around = W.walk;
     F2.mild = !this.cold && C.rain < 0.1 && h > 7 && h < 22; F2.open = h > 8 && h < 22;
@@ -369,6 +372,8 @@ export class StreetLife {
     }
     if (G.walking || v?.def.kind === 'pack') put(P.x, P.y, P.z, 0.36, P.vx, P.vz, true);
     for (const [x, y, z, r] of BARS) put(x, y, z, r, 0, 0, false);
+    for (const l of this.guests) for (const q of l) put(q.x, q.y, q.z, q.r, q.vx, q.vz, false);
+    for (const o of IN_THE_WAY) if (o.v && o.v > 0.2 && Math.abs(o.x - P.x) < 120 && Math.abs(o.z - P.z) < 120) put(o.x, o.y ?? P.y, o.z, 0.5, Math.cos(o.a ?? 0) * o.v, -Math.sin(o.a ?? 0) * o.v, false);
     for (const w of this.walkers!.all) if (this.walkers!.crossing(w)) put(w.p.x, w.p.y, w.p.z, 0.3, w.vx, w.vz, false);
   }
 

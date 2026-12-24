@@ -16,7 +16,9 @@ const check = () => {
   if (![P.x, P.y, P.z, P.vx, P.vy, P.vz, P.yaw, P.pitch].every(Number.isFinite)) return 'a position is not a number';
   if (W.past(P.x, P.z)[0] > 100.5 && !game.act) return 'past the last fence';
   const g = W.surface(P.x, P.z);
-  if (P.y < g.y - (g.water ? 5 : 1.5) && W.isReady(P.x, P.z, 20)) return `${(g.y - P.y).toFixed(1)} m under the ground`;
+  // Whoever climbs out of the water hangs at the edge that is drawn. The raster of the ground may begin up to half a metre before it.
+  const y = P.climb ? Math.min(g.y, ...[0, 1, 2, 3, 4, 5, 6, 7].map((k) => W.surface(P.x + 0.6 * Math.cos(k * 0.785), P.z + 0.6 * Math.sin(k * 0.785)).y)) : g.y;
+  if (P.y < y - (g.water ? 5 : 1.5) && W.isReady(P.x, P.z, 20)) return `${(g.y - P.y).toFixed(1)} m under the ground`;
   if (P.y > 420) return 'above the ceiling';
   return null;
 };

@@ -1,24 +1,25 @@
 import { inRing } from './collision';
-import { loadPack } from './format';
+import { loadPack, type Pack } from './format';
 import { HeightGrid, buildGround, docked, type Level } from './build/ground';
 import { buildBlocks, buildPlan, type BlockJob, type PlanJob } from './build/beyond';
 import { C, isWater, RAISE } from './classes';
 import { buildFar } from './build/buildings';
 import { buildModel } from './build/model';
-import { buildFacades } from './build/facades';
+import { PLAIN, buildFacades } from './build/facades';
+import { cutCorners, dress, settle } from './build/look';
 import { buildProps, P } from './build/props';
 import { buildCars, buildTrees } from './build/plants';
 import { buildDecks, DeckGrid } from './decks';
-import { grow } from './build/grow';
+import { BANKS, grow } from './build/grow';
 import { flush, land } from './landings';
 
 /** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors, 64 everything on a wall, 128 the look of railings on bridges, 256 painted lines and slivers of raised ground in a roadway, 512 what is drawn of slivers beside it. The last two only above `y` metres. 1024 makes lawn of bare earth, 2048 posts under canopies, 4096 yards and small plants (`PEN`), 8192 the blanket of snow, in a convex ring. */
 export interface Clearing { ring: Float32Array; what: number; y?: number }
-export interface NearJob { id: number; type: 'near'; url: string; size: number; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][]; /** Corrected rails: points in chunk metres with height, 1 where raised, and the way to move them. */ grade?: { path: number[][]; under: number }[]; /** Bridges to straighten: a ring, a line and the heights along it. */ level?: Straight[]; /** Greatest height of the ground at each point of its grid, in centimetres. */ cap?: Int16Array; /** Benches to turn: x, z, yaw. */ face?: number[][]; /** Ends of bridges to put right, in chunk metres. */ land?: number[][]; /** Docks that lie on the water: a line in chunk metres, how far around it, and their height. */ float?: number[][]; /** Trees of modules: place in chunk metres, height, radius of the crown. */ plant?: number[][] }
-export interface Straight { ring: Float32Array; line: number[]; y: number[][] }
-export interface FarJob { id: number; type: 'far'; url: string }
+export interface NearJob { id: number; type: 'near'; url: string; size: number; /** Number of the chunk, and the file that says how its houses are dressed. */ chunk: number; looks: string; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][]; /** Spots in chunk metres in buildings that carry hand-made things (see hung.ts). */ hung?: number[][]; /** Corrected rails: points in chunk metres with height, 1 where raised, and the way to move them. */ grade?: { path: number[][]; under: number }[]; /** Bridges to straighten: a ring, a line and the heights along it. */ level?: Straight[]; /** Greatest height of the ground at each point of its grid, in centimetres. */ cap?: Int16Array; /** And its least height. */ lift?: Int16Array; /** Benches to turn: x, z, yaw. */ face?: number[][]; /** Ends of bridges to put right, in chunk metres. */ land?: number[][]; /** Docks that lie on the water: a line in chunk metres, how far around it, and their height. */ float?: number[][]; /** Trees of modules: place in chunk metres, height, radius of the crown. */ plant?: number[][] }
+export interface Straight { ring: Float32Array; line: number[]; y: number[][]; /** Two cross-sections of the mapped slab, [along, outer left, left curb, right curb, outer right], and where these four lines belong. */ was?: number[][]; to?: number[] }
+export interface FarJob { id: number; type: 'far'; url: string; /** Not for what lies beyond the map: nothing is written down about the houses there. */ looks?: string }
 /** The same tile cut from small blocks, for the model in the lantern. `coarse` for phones. */
-export interface ModelJob { id: number; type: 'model'; url: string; coarse: boolean }
+export interface ModelJob { id: number; type: 'model'; url: string; looks: string; coarse: boolean }
 export type Job = NearJob | FarJob | PlanJob | BlockJob | ModelJob;
 
 const buffers = (o: unknown, out: Set<ArrayBuffer>) => {
@@ -27,10 +28,14 @@ const buffers = (o: unknown, out: Set<ArrayBuffer>) => {
   return out;
 };
 
+/** How the houses are dressed. Without the file they still get clothes, by lottery. */
+let looks: Promise<Pack['a'] | null> | null = null;
+const looksOf = (url: string) => (looks ??= loadPack(url).then((p) => p.a, (e) => { console.warn(e); looks = null; return null; }));
+
 /** Drop trees, furniture and cars where a hand-built place stands. */
 function clear(a: Record<string, any>, rings: Clearing[], size: number) {
   const q = size / 65535;
-  for (const [bit, X, Z, names] of [[1, 'tx', 'ty', ['tx', 'ty', 'th', 'tr']], [2, 'px', 'py', ['px', 'py', 'pt', 'pa', 'pv']], [4, 'cx', 'cy', ['cx', 'cy', 'ca', 'cv']]] as const) {
+  for (const [bit, X, Z, names] of [[1, 'tx', 'ty', ['tx', 'ty', 'th', 'tr']], [2, 'px', 'py', ['px', 'py', 'pt', 'pa', 'pv', 'ph']], [4, 'cx', 'cy', ['cx', 'cy', 'ca', 'cv']]] as const) {
     const R = rings.filter((c) => c.what & bit), x = a[X], z = a[Z];
     if (!R.length || !x) continue;
     const keep: number[] = [];
@@ -41,6 +46,7 @@ function clear(a: Record<string, any>, rings: Clearing[], size: number) {
   // A building whose middle is in the ring gets the flag of the custom ones, which nothing here draws or makes solid.
   // Corners are in centimetres from the middle of the chunk.
   const B = rings.filter((c) => c.what & 104), at = (bit: number, x: number, z: number) => B.some((c) => c.what & bit && inRing(c.ring, x / 100 + size / 2, z / 100 + size / 2)), bare = B.some((c) => c.what & 64);
+  const hung = rings.filter((c) => c.what & 32);
   if (B.length && a.bstyle) for (let b = 0; b < a.bstyle.length; b++) {
     // A wall that a module covers becomes a party wall, on every part of the building: no windows, cornice, bay or door comes through.
     if (bare) for (let r = a.pr0[a.bp0[b]]; r < a.pr0[a.bp0[b + 1]]; r++) for (let s = a.rv0[r], e = a.rv0[r + 1], i = s; i < e; i++) { const j = i + 1 < e ? i + 1 : s; if (a.vf[i] & 7 && at(64, (a.vxy[i * 2] + a.vxy[j * 2]) / 2, (a.vxy[i * 2 + 1] + a.vxy[j * 2 + 1]) / 2)) a.vf[i] &= ~7; }
@@ -50,6 +56,7 @@ function clear(a: Record<string, any>, rings: Clearing[], size: number) {
       const j = i + 1 < s + n ? i + 1 : s;
       x += a.vxy[i * 2]; z += a.vxy[i * 2 + 1];
       if (a.vf[i] & 4 && at(32, (a.vxy[i * 2] + a.vxy[j * 2]) / 2, (a.vxy[i * 2 + 1] + a.vxy[j * 2 + 1]) / 2)) a.vf[i] &= ~4; // a wall with a front door
+      if (hung.length && [0.08, 0.3, 0.5, 0.7, 0.92].some((t) => { const x = (a.vxy[i * 2] * (1 - t) + a.vxy[j * 2] * t) / 100 + size / 2, z = (a.vxy[i * 2 + 1] * (1 - t) + a.vxy[j * 2 + 1] * t) / 100 + size / 2; return hung.some((c) => inRing(c.ring, x, z)); })) a.vf[i] |= PLAIN;
     }
     if (at(8, x / n, z / n)) a.bflag[b] |= 4;
   }
@@ -73,8 +80,19 @@ function plant(a: Record<string, any>, trees: number[][], size: number) {
 /** Give the bridge deck inside a ring its height from a profile along a line. The laser took trusses and arches for road. */
 function level(a: Record<string, any>, L: Straight[], size: number) {
   const q = size / 65535;
-  for (const { ring, line: [x0, z0, x1, z1], y } of L) {
+  for (const { ring, line: [x0, z0, x1, z1], y, was, to } of L) {
     const l = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / l, uz = (z1 - z0) / l;
+    // Across: every point between two of the four lines keeps its share of the way between them. Towards the ends of the slab it fades out.
+    if (was && to) for (const X of ['dxy', 'dex', 'dkbx']) if (a[X]) {
+      const P = (a[X] = Int32Array.from(a[X] as ArrayLike<number>)) /* may reach over the border */, [A, B] = was;
+      for (let i = 0; i < P.length; i += 2) {
+        const x = P[i] * q, z = P[i + 1] * q, s = (x - x0) * ux + (z - z0) * uz, o = (z - z0) * ux - (x - x0) * uz, k = Math.min(1, (Math.min(s - A[0], B[0] - s) + 14) / 5); if (k <= 0 || !inRing(ring, x, z)) continue;
+        const f = (s - A[0]) / (B[0] - A[0]), E = [1, 2, 3, 4].map((j) => A[j] + (B[j] - A[j]) * f); let j = 0; while (j < 2 && E[j + 1] < o) j++;
+        let h = Math.max(0, Math.min(1, (o - E[j]) / (E[j + 1] - E[j]))); if (j === 0) h = Math.max(0, 1 - (1 - h) / 0.72); else if (j === 2) h = Math.min(1, h / 0.72); // steps in the edge become straight
+        const d = to[j] + (to[j + 1] - to[j]) * h - Math.max(E[0], Math.min(E[3], o));
+        P[i] = Math.round((x - uz * d * k) / q); P[i + 1] = Math.round((z + ux * d * k) / q);
+      }
+    }
     const at = (x: number, z: number) => { const s = (x - x0) * ux + (z - z0) * uz; let i = 0; while (i < y.length - 2 && y[i + 1][0] < s) i++; const [a, b] = [y[i], y[i + 1]], f = Math.min(1, Math.max(0, (s - a[0]) / (b[0] - a[0]))); return Math.round((a[1] + (b[1] - a[1]) * f) * 100); };
     for (const [X, Y] of [['dxy', 'dz'], ['dex', 'dez'], ['dkbx', 'dkbz']]) if (a[X]) for (let i = 0; i < a[Y].length; i++) { const x = a[X][i * 2] * q, z = a[X][i * 2 + 1] * q; if (inRing(ring, x, z)) a[Y][i] = at(x, z); }
     if (a.dk) for (let i = 0; i < a.dk.length; i++) if ((a.dk[i] === C.PAINT_WHITE || a.dk[i] === C.PAINT_YELLOW) && inRing(ring, a.dxy[i * 2] * q, a.dxy[i * 2 + 1] * q)) a.dk[i] = C.STREET; // the module paints its own lines
@@ -89,20 +107,32 @@ function sow(a: Record<string, any>, rings: Clearing[], size: number) {
   for (let i = 0; i < n * n; i++) if (a.cls[i] === C.DIRT && hit(((i % n) + 0.5) * u, (Math.floor(i / n) + 0.5) * u)) a.cls[i] = C.LAWN;
 }
 
+/** Nothing may stick out of walls that another module has hung something on. */
+function keepFlat(a: Record<string, any>, spots: number[][], size: number) {
+  for (let b = 0; b < (a.bstyle?.length ?? 0); b++) {
+    const s = a.rv0[a.pr0[a.bp0[b]]], e = a.rv0[a.pr0[a.bp0[b]] + 1], ring = Float32Array.from(a.vxy.subarray(s * 2, e * 2), (v: number) => size / 2 + v * 0.01);
+    if (spots.some((h) => !h[2] && inRing(ring, h[0], h[1]))) { a.bflag[b] |= 16; for (let i = a.rv0[a.pr0[a.bp0[b]]], n = a.rv0[a.pr0[a.bp0[b + 1]]]; i < n; i++) a.vf[i] |= PLAIN; continue; }
+    for (let i = s; i < e; i++) { const j = i + 1 < e ? i - s + 1 : 0, k = i - s, x = (ring[k * 2] + ring[j * 2]) / 2, z = (ring[k * 2 + 1] + ring[j * 2 + 1]) / 2; if (spots.some((h) => h[2] && Math.hypot(h[0] - x, h[1] - z) < 0.3)) a.vf[i] |= PLAIN; }
+  }
+}
+
+/** What lies on a bank: slabs of these are the top of a wall beside a street, not a bridge. */
+const SOIL = new Set<number>([C.PAVED, C.LAWN, C.GRASS, C.MEADOW, C.WOODS, C.FLOWERS, C.ROCK, C.BALLAST, C.DIRT, C.PARKING, C.ALLEY, C.SERVICE]);
 /** Drop platforms, footbridges and raised stairs, with their edges and railings. */
 function clearDecks(a: Record<string, any>, rings: Clearing[], size: number) {
   const q = size / 65535, R = rings.filter((c) => c.what & 16), hit = (x: number, z: number) => R.some((c) => inRing(c.ring, x * q, z * q)), own = rings.filter((c) => c.what & 128);
   if (own.length && a.dek) { a.dek = a.dek.slice(); for (let i = 0; i < a.dek.length; i++) if (a.dek[i] === 1 && own.some((c) => inRing(c.ring, ((a.dex[i * 4] + a.dex[i * 4 + 2]) / 2) * q, ((a.dex[i * 4 + 1] + a.dex[i * 4 + 3]) / 2) * q))) a.dek[i] = 7; }
   // Where a module paves right down to the bed, raised scraps of a bridge that lie wholly inside go too, with their curbs and end faces.
   const W = rings.filter((c) => c.what & 512 && c.y! < 0), loose = (...p: number[]) => { for (let i = 0; i < p.length; i += 2) if (!W.some((c) => inRing(c.ring, p[i] * q, p[i + 1] * q))) return false; return W.length > 0; };
-  if ((!R.length && !W.length) || !a.di) return;
+  const Q = rings.filter((c) => c.what & BANKS), bank = (x: number, z: number) => Q.some((c) => inRing(c.ring, x * q, z * q));
+  if ((!R.length && !W.length && !Q.length) || !a.di) return;
   const tri: number[] = [], xy = a.dxy;
-  for (let i = 0; i < a.di.length; i += 3) { const [m, n, o] = [a.di[i], a.di[i + 1], a.di[i + 2]]; if (!hit((xy[m * 2] + xy[n * 2] + xy[o * 2]) / 3, (xy[m * 2 + 1] + xy[n * 2 + 1] + xy[o * 2 + 1]) / 3) && !(RAISE[a.dk[m]] > 0 && loose(xy[m * 2], xy[m * 2 + 1], xy[n * 2], xy[n * 2 + 1], xy[o * 2], xy[o * 2 + 1]))) tri.push(m, n, o); }
+  for (let i = 0; i < a.di.length; i += 3) { const [m, n, o] = [a.di[i], a.di[i + 1], a.di[i + 2]]; if (Q.length && SOIL.has(a.dk[m]) && bank((xy[m * 2] + xy[n * 2] + xy[o * 2]) / 3, (xy[m * 2 + 1] + xy[n * 2 + 1] + xy[o * 2 + 1]) / 3)) continue; if (!hit((xy[m * 2] + xy[n * 2] + xy[o * 2]) / 3, (xy[m * 2 + 1] + xy[n * 2 + 1] + xy[o * 2 + 1]) / 3) && !(RAISE[a.dk[m]] > 0 && loose(xy[m * 2], xy[m * 2 + 1], xy[n * 2], xy[n * 2 + 1], xy[o * 2], xy[o * 2 + 1]))) tri.push(m, n, o); }
   a.di = a.di.constructor.from(tri);
   for (const [X, per] of [['dkbx', { dkbx: 4, dkbz: 2 }], ['dex', { dex: 4, dez: 2, dek: 1, det: 1 }]] as const) {
     if (!a[X]) continue;
     const keep: number[] = [];
-    for (let i = 0; i * 4 < a[X].length; i++) if (!hit((a[X][i * 4] + a[X][i * 4 + 2]) / 2, (a[X][i * 4 + 1] + a[X][i * 4 + 3]) / 2) && !((X === 'dkbx' || !a.dek[i]) && loose(a[X][i * 4], a[X][i * 4 + 1], a[X][i * 4 + 2], a[X][i * 4 + 3]))) keep.push(i);
+    for (let i = 0; i * 4 < a[X].length; i++) if (!(Q.length && X === 'dex' && (a.dek[i] === 5 || a.dek[i] === 6) && bank((a.dex[i * 4] + a.dex[i * 4 + 2]) / 2, (a.dex[i * 4 + 1] + a.dex[i * 4 + 3]) / 2)) && !hit((a[X][i * 4] + a[X][i * 4 + 2]) / 2, (a[X][i * 4 + 1] + a[X][i * 4 + 3]) / 2) && !((X === 'dkbx' || !a.dek[i]) && loose(a[X][i * 4], a[X][i * 4 + 1], a[X][i * 4 + 2], a[X][i * 4 + 3]))) keep.push(i);
     for (const [n, k] of Object.entries(per)) a[n] = a[n].constructor.from(keep.flatMap((i) => Array.from({ length: k }, (_, e) => a[n][i * k + e])));
   }
 }
@@ -114,6 +144,7 @@ function cutDown(a: Record<string, any>, cuts: number[][], size: number) {
     if (on.some((k) => k[2] < 0)) a.bflag[b] |= 8; // no back porch
     if (!c) continue;
     if (!c[2]) { a.bflag[b] |= 4; continue; }
+    if (c[3] >= 0) { for (let p = a.bp0[b]; p < a.bp0[b + 1]; p++) { a.pz0[p] = Math.round(c[3] * 100); a.pz1[p] = Math.round(c[2] * 100); a.proof[p] = -1; } a.bflag[b] &= ~1; continue; }
     for (let p = a.bp0[b], top = Math.round(c[2] * 100); p < a.bp0[b + 1]; p++, top -= 5) if (a.pz1[p] > top) { a.pz1[p] = top; a.pz0[p] = Math.min(a.pz0[p], top); a.proof[p] = -1; }
   }
 }
@@ -166,30 +197,34 @@ self.onmessage = async (e: MessageEvent<Job>) => {
     }
     const p = await loadPack(j.url, j.type === 'near' ? 1 : 4), a = p.a;
     let res: Record<string, unknown>;
+    if (a.bstyle && j.looks) dress(a, await looksOf(j.looks), j.type === 'near' ? j.chunk : -1);
     if (j.type === 'near') {
       if (j.clear?.length) { clear(a, j.clear, j.size); clearDecks(a, j.clear, j.size); sow(a, j.clear, j.size); }
       if (j.plant?.length) plant(a, j.plant, j.size);
       if (j.cut?.length) cutDown(a, j.cut, j.size);
+      if (j.hung?.length) keepFlat(a, j.hung, j.size);
       if (j.grade?.length) regrade(a, j.grade, j.size);
       if (j.cap && a.hgt) a.hgt = Int16Array.from(a.hgt as Int16Array, (h, i) => Math.min(h, j.cap![i]));
+      if (j.lift && a.hgt) a.hgt = Int16Array.from(a.hgt as Int16Array, (h, i) => Math.max(h, j.lift![i]));
       if (j.level?.length) level(a, j.level, j.size);
       // Benches that somebody has turned: x, z, and where one looks who sits there.
       for (const [x, z, yaw] of j.face ?? []) for (let i = 0; i < (a.pt?.length ?? 0); i++) if (a.pt[i] === P.BENCH && Math.hypot((a.px[i] * j.size) / 65535 - x, (a.py[i] * j.size) / 65535 - z) < 1.2) a.pa[i] = Math.round(((yaw + Math.PI / 2) / Math.PI) * 128) & 255;
       if (j.land?.length) land(a, j.land, j.size);
       flush(a, j.size);
+      if (a.bstyle) { cutCorners(a); settle(a, j.size); }
       if (j.float?.length) lower(a, j.float);
       const docks = j.float?.length && a.cls ? docked(j.float) : undefined;
-      const t0 = performance.now(), H = docks ? new Stand(a.hgt as Int16Array, a.cls as Uint8Array, docks) : new HeightGrid(a.hgt as Int16Array), posts: number[] = [], steps: number[] = [], doors: number[] = [];
-      const decks = buildDecks(p, j.size), ground = buildGround(p, j.size, decks && new DeckGrid(decks, 0, 0), docks), facades = a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts, steps, doors);
+      const t0 = performance.now(), H = docks ? new Stand(a.hgt as Int16Array, a.cls as Uint8Array, docks) : new HeightGrid(a.hgt as Int16Array), posts: number[] = [], steps: number[] = [], doors: number[] = [], pads: number[] = [];
+      const decks = buildDecks(p, j.size), ground = buildGround(p, j.size, decks && new DeckGrid(decks, 0, 0), docks), facades = a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts, steps, doors, pads);
       const bare = (j.clear ?? []).filter((c) => c.what & 1), trees = buildTrees(p, j.size, H, posts, steps, (x, z) => bare.some((c) => inRing(c.ring, x, z))), cars = buildCars(p, j.size, H);
-      const green = await grow(p, j, H, ground, trees, posts, steps); // before the posts are packed: sheds and grills are solid
+      const green = await grow(p, j, H, ground, trees, posts, steps, doors, pads, decks?.tri, facades); // before the posts are packed: sheds and grills are solid
       const keep: Record<string, unknown> = {};
       for (const k of ['cls', 'hgt', 'pl', 'vxy', 'rv0', 'pr0', 'pz0', 'pz1', 'proof', 'roof', 'bp0', 'bstyle', 'bflag', 'bbase', 'bgmed', 'px', 'py', 'pt', 'pa', 'pv', 't0', 'txy', 'tz', 'tf']) if (a[k]) keep[k] = a[k];
       // Edges of land over water, for ladders: ends in chunk metres, the water to the left of the way from one to the other.
       const banks: number[] = [], sk = a.sk, k = j.size / 65535;
       if (sk) for (let o = 0; o < sk.length; o += 6) if (isWater(sk[o + 5])) banks.push(sk[o] * k, sk[o + 1] * k, sk[o + 2] * k, sk[o + 3] * k);
       if (banks.length) keep.banks = new Float32Array(banks);
-      res = { ground, facades, props, trees, cars, decks, keep, posts: new Float32Array(posts), steps: new Float32Array(steps), doors: new Float32Array(doors), ms: performance.now() - t0 };
+      res = { ground, facades, props, trees, cars, decks, keep, posts: new Float32Array(posts), steps: new Float32Array(steps), doors: new Float32Array(doors), pads: new Float32Array(pads), ms: performance.now() - t0 };
       Object.assign(res, green);
     } else if (j.type === 'model') res = { ...buildModel(p, j.coarse), m: p.m };
     else {

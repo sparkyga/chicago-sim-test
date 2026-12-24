@@ -12,10 +12,10 @@ One track is three files of its own, so composers never meet in one file: `music
 ## Rules for composers
 - Do not change instruments, effects or the desk in `music/studio/`: every track depends on them and would sound different when it is rendered again. New instruments go to the end of `voices.py` or `drums.py`; say so in your report. Bugs: tell the lead, who tells me.
 - `music/render.py <id>` must end without `ERROR`. At least three rounds a track with the picture in view and the ear's marks for every ten seconds. An excuse needs a reason in the score.
-- At most 3 MB a track on average (2:00 to 3:30 at the quality that is set). 24 tracks must stay under 70 MB.
+- At most 2.5 MB a track on average (2:00 to 3:30 at the quality that is set). The three sets below are done: 33 tracks, 70 MB. A new one takes the place of an old one, unless the lead agrees to more.
 - Take ids that nobody has. Mine are first-light, late-train, full-ahead, right-on-red, long-shadows, side-street, no-wake, rain-delay, lake-effect, porch-light, high-rise.
 
-## Three sets of moods that are free
+## Three sets of moods (all three are done, reports `composer-a.md`, `composer-b.md`, `composer-c.md`)
 Titles and keys are yours; no two of a set should share a lead instrument, a key and a metre.
 **Night first.** The game runs on Chicago's clock and people play in the evening: from four to midnight it is night for 61 % of the time over the year, 86 % in December. At least two tracks of every set should fit a clear night (`hour="night"`, or no hour at all).
 

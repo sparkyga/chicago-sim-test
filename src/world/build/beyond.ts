@@ -78,7 +78,7 @@ function mixed(p: number[], d: number[]) {
 function rows(L: { a: Pack['a']; i: number; x: number; z: number }[]): RowGeo {
   const n = L.length, at = new Float32Array(n * 4), size = new Float32Array(n * 4), wall = new Uint8Array(n * 4), roof = new Uint8Array(n * 4), kind = new Uint8Array(n);
   L.forEach(({ a, i, x, z }, k) => {
-    const st = a.rs[i], sd = a.rd[i], f = buildingColor(st, sd), e = sideColor(st, sd, f), l = a.rl[i] * 0.01, lots = Math.max(1, Math.round((l * 2) / 7.62));
+    const st = a.rs[i], sd = a.rd[i], f = buildingColor(st, sd, (sd * 37) & 1023, sd), e = sideColor(st, sd, f), l = a.rl[i] * 0.01, lots = Math.max(1, Math.round((l * 2) / 7.62));
     at.set([a.rx[i] * 0.02 + x, a.ry[i] * 0.01 - 1.4, a.rz[i] * 0.02 + z, (a.ra[i] / 256) * Math.PI], k * 4); size.set([l, a.rw[i] * 0.01, a.rh[i] * 0.1 + 1.4, lots], k * 4);
     wall.set([...f.map((q, c) => (q + e[c]) / 2), sd], k * 4); roof.set([...roofColor(st, sd), a.rp[i]], k * 4);
     kind[k] = st;
@@ -91,7 +91,7 @@ const LAND = 4096;
 export function buildPlan(p: Pack, lite: boolean): PlanGeo {
   const { a, m } = p, near = sheet(a.a as Uint8Array, m.aw, m.ah, [m.ax, m.az, m.aw * m.ar, m.ah * m.ar], lite ? 2 : 1), far = sheet(a.b as Uint8Array, m.bw, m.bh, [m.bx, m.bz, m.bw * m.br, m.bh * m.br], lite ? 2 : 1);
   const G = new Map<number, { x: number; z: number; pos: number[]; nrm: number[]; cls: number[]; idx: number[] }>();
-  const group = (x: number, z: number) => { const s = Math.max(Math.abs(x), Math.abs(z)) > 6144 ? LAND * 2 : LAND, i = Math.floor(x / s), j = Math.floor(z / s), k = (s === LAND ? 0 : 1e6) + (i + 64) * 256 + j + 64; let g = G.get(k); if (!g) G.set(k, (g = { x: (i + 0.5) * s, z: (j + 0.5) * s, pos: [], nrm: [], cls: [], idx: [] })); return g; };
+  const group = (x: number, z: number) => { const s = Math.max(Math.abs(x), Math.abs(z)) > 4096 ? LAND * 2 : LAND, i = Math.floor(x / s), j = Math.floor(z / s), k = (s === LAND ? 0 : 1e6) + (i + 64) * 256 + j + 64; let g = G.get(k); if (!g) G.set(k, (g = { x: (i + 0.5) * s, z: (j + 0.5) * s, pos: [], nrm: [], cls: [], idx: [] })); return g; };
   const seam = (u: number, v: number) => u === v; // both ends on the same grid line
   const lay = (xy: Int16Array, y: Int16Array | null, n: ArrayLike<number>, kinds: Uint8Array, stone: boolean) => {
     for (let i = 0, o = 0; i < n.length;) {
