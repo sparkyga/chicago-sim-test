@@ -36,7 +36,7 @@ export class Span {
   works(k: Kit, W: Works) {
     this.live = W; const { g } = this;
     if (this.closed) this.solid(true); else { g.world.collision.add(W.open.solids); g.world.collision.moving.push(...W.hulls); }
-    k.ends.push(() => { if (this.closed) this.solid(false, W); else { g.world.collision.remove(W.open.solids); this.unhull(W); } if (this.live === W) this.live = null; });
+    k.gone.push(() => { if (this.closed) this.solid(false, W); else { g.world.collision.remove(W.open.solids); this.unhull(W); } if (this.live === W) this.live = null; });
     this.show();
   }
   private solid(on: boolean, W = this.live!) { const { world } = this.g; if (on) { world.collision.add(W.shut.solids); world.walks.add(W.shut.floors); } else { world.collision.remove(W.shut.solids); world.walks.remove(W.shut.floors); } }
