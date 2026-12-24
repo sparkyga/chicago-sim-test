@@ -42,10 +42,10 @@ export class Progress {
     this.store.touch();
   }
 
-  /** Somebody comes back with progress from version 1: say once that there is more now, and hand over in one message what their XP already pays for. */
-  welcome() {
+  /** Somebody comes back with progress from version 1: say once that there is more now. Gives a second line for a moment later, about what their XP already pays for: a phone has room for one. */
+  welcome(): string {
     const d = this.store.data;
-    if (!d.counts[GROWN] || this.quiet()) return;
+    if (!d.counts[GROWN] || this.quiet()) return '';
     delete d.counts[GROWN]; this.store.touch();
     const got: Record<'ride' | 'look' | 'move', string[]> = { ride: [], look: [], move: [] }, { hud } = this;
     this.check(got);
@@ -54,7 +54,7 @@ export class Progress {
     got.move.push(...EMOTES.filter((e) => e.need?.quest && d.quests[e.need.quest]).map((e) => e.name));
     hud.say(`The city has grown. New quests, games and races are in the journal.${hud.how(' Press J.', '')}`, 8);
     const n = (l: string[], one: string) => (l.length ? [`${l.length} ${one}${l.length > 1 ? 's' : ''}`] : []), l = [...got.ride, ...n(got.look, 'new look'), ...n(got.move, 'new gesture')];
-    if (l.length) hud.say(`Already yours: ${l.join(', ')}.`, 8);
+    return l.length ? `Already yours: ${l.join(', ')}.` : '';
   }
 
   /** Announce whatever has just been unlocked, or only put the names into `got`. */
@@ -64,19 +64,19 @@ export class Progress {
     VEHICLES.forEach((v, i) => {
       if (v.hunt || !v.xp || v.xp > d.xp || d.known.includes(v.id)) return;
       d.known.push(v.id);
-      if (got) got.ride.push(v.name); else this.hud.say(`Unlocked: ${v.name}. ${this.hud.how(`Press ${cap(KEYS[i][1])}.`, 'It is under Rides.', 'It is in the garage.')}`, 7);
+      if (got) got.ride.push(v.name); else this.hud.news('ride', [v.name], cap(KEYS[i][1]));
     });
     for (const [slot, , items] of SLOTS) for (const it of items) {
       const k = `${slot}:${it.id}`;
       if (!(it.need?.xp || it.need?.best) || !earned(it.need, d) || d.known.includes(k)) continue; // quests and fish bring their own news
       d.known.push(k);
-      if (got) got.look.push(it.name); else this.hud.say(`New in Look: ${it.name}.${this.hud.how(' Press L.', '')}`, 6);
+      if (got) got.look.push(it.name); else this.hud.news('look', [it.name]);
     }
     for (const e of EMOTES) {
       const k = `gesture:${e.id}`;
       if (!e.need?.xp || e.need.xp > d.xp || d.known.includes(k)) continue;
       d.known.push(k);
-      if (got) got.move.push(e.name); else this.hud.say(`New gesture: ${e.name}.${this.hud.how(' Hold T.', '')}`, 6);
+      if (got) got.move.push(e.name); else this.hud.news('move', [e.name]);
     }
     if (d.known.length > before && !got) { audio.play('level'); this.store.touch(); }
   }

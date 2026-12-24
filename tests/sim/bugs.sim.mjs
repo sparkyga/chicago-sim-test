@@ -30,6 +30,13 @@ await pause();
   t.ok(!bad.length, `beside a wall the camera stays out of it in ${n - bad.length} of ${n} views${bad.length ? ` (${bad.slice(0, 5).join('; ')})` : ''}`);
 }
 
+// A thumb that pushes the stick only half way, out on the water: the game said that the wall was too high to climb, and there was no wall.
+{
+  await s.go(1250, -2500); await s.put(1250, -2500, 1.57); let most = 0; const x = P.x;
+  for (const k of [0.3, 0.6, 1]) s.run(3, () => { I.stick = [0, k]; most = Math.max(most, P.against); }); I.stick = [0, 0];
+  t.ok(P.swimming && Math.abs(P.x - x) > 4 && most < 0.3, `nothing is in the way of a swimmer in open water (${Math.abs(P.x - x).toFixed(1)} m, held up for ${most.toFixed(1)} s)`);
+}
+
 // Somebody who does exactly what the tutorial says, and presses something else once along the way. The bike or the jetpack was gone then, while the line
 // went on asking to ride or to rise, and who had found the bike early got nowhere with the step about walking.
 {
@@ -43,6 +50,9 @@ await pause();
     const there = task?.i === at; await oops(); s.run(0.4); let n = 0; for (; n < 12 && T.running; n++) next();
     if (!there || T.running) stuck.push(`${what}: ${there ? `"${task.text}"` : 'did not get that far'}`); T.running = false; await pause();
   }
+  // Who took the bike and rode off before looking around has done three steps, not none.
+  G.forget(); I.clear(); await s.put(2067, 655, -2.95); T.begin(); s.run(0.1); s.tap('Digit1'); s.run(0.3); s.hold('KeyW', 9); const before = task.text; DO[0][1](); s.run(0.7);
+  t.ok(/Look around/.test(before) && /jetpack/.test(task.text), `what was done early counts: after "${before}" comes "${task.text}"`); T.running = false; await pause();
   game.menu = was; Object.assign(store.data, keep); G.forget(); news();
   t.ok(!stuck.length, `the tutorial always says how to go on${stuck.length ? `; no way on after ${stuck.join(', ')}` : ''}`);
 }

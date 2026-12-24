@@ -93,7 +93,7 @@ const { open, suite } = require('./lib.cjs');
     }
     t.ok(sent && sent.aim > 2 && sent.z > 0.8 && sent.load > 0.4, `${side}: held with the stick to the right, the ball goes there ${JSON.stringify(sent)}`);
     bad.push(await layout());
-    await tap('.pads button', 'Stop'); await adv(0.5);
+    await tap('.pads button', 'Stop'); await adv(0.8); /* right after a rally it counts a moment later */
     t.ok(await run(() => !sim.game.act && sim.stage.camera.near === 0.12 && [...document.querySelectorAll('.pads button')].some((e) => e.textContent.trim() === 'Jump')), `${side}: Stop goes back to walking (${await run(() => JSON.stringify([sim.game.act?.title, sim.stage.camera.near, [...document.querySelectorAll('.pads button')].map((e) => e.textContent.trim()).join()]))})`);
     // A regular: the question with its answers, the card at the end, and its two buttons.
     r = await run(async () => { const h = sim.game.locals.list.find((l) => l.id === 'irene'); await sim.teleport(h.x, h.z, 0); sim.advance(1.4); window.T = court('courts:29').tennis; window.Y = court('courts:29').court; const c = Y.mate.spot, [x, z] = c.world(1.1, c.side * (c.w + 0.3)); stand(x, z, 0); sim.advance(0.4); return document.querySelector('.prompt')?.textContent; });
@@ -105,7 +105,7 @@ const { open, suite } = require('./lib.cjs');
     t.ok(/Irene/.test(r) && answers.length === 3 && answers.every((q) => q[1]) && now.act === 'Tennis' && now.mode === 'points', `${side}: "${r}", then ${answers.map((q) => q[0]).join(' / ')}, buttons ${now.keys}`);
     bad.push(await layout());
     await run(() => { const q = T.rally; q.pts = [6, 3]; q.phase = 'live'; q.n = 9; q.turn = -1; q.end('wide', 1); sim.advance(1.4); });
-    const end = await run(() => { const c = document.querySelector('.result:not([hidden])'), q = c?.textContent.includes('7 : 3') ? c.getBoundingClientRect() : null, pads = [...document.querySelectorAll('.pads button')].filter((e) => e.offsetParent).map((e) => [e.textContent.trim(), e.getBoundingClientRect()]); return { keys: pads.map((b) => b[0]).join(), inside: !!q && q.left >= -1 && q.right <= innerWidth + 1 && q.top >= -1 && q.bottom <= innerHeight + 1, over: q ? pads.filter(([, b]) => b.left < q.right - 1 && q.left < b.right - 1 && b.top < q.bottom - 1 && q.top < b.bottom - 1).map((b) => b[0]).join() : 'no card' }; });
+    const end = await run(() => { const c = document.querySelector('.result:not([hidden])'), q = c?.textContent.includes('7-3') ? c.getBoundingClientRect() : null, pads = [...document.querySelectorAll('.pads button')].filter((e) => e.offsetParent).map((e) => [e.textContent.trim(), e.getBoundingClientRect()]); return { keys: pads.map((b) => b[0]).join(), inside: !!q && q.left >= -1 && q.right <= innerWidth + 1 && q.top >= -1 && q.bottom <= innerHeight + 1, over: q ? pads.filter(([, b]) => b.left < q.right - 1 && q.left < b.right - 1 && b.top < q.bottom - 1 && q.top < b.bottom - 1).map((b) => b[0]).join() : 'no card' }; });
     t.ok(/Again/.test(end.keys) && /Leave/.test(end.keys) && end.inside && !end.over, `${side}: the card after a game fits and leaves its buttons free ${JSON.stringify(end)}`);
     bad.push(await layout());
     await tap('.pads button', 'Leave'); await adv(0.5);

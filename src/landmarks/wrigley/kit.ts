@@ -96,9 +96,9 @@ export class Kit extends Builder {
     if (solid) this.block([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]): [number, number] => [x - OX + (nx * ds * a - nz * dk * b) / 2, z - OZ + (nz * ds * a + nx * dk * b) / 2]), y0, y1);
     return this;
   }
-  /** Square bar between two local corners, a hollow tube unless `ends` closes it: 1 the first end, 2 the last one, 3 both. */
-  bar(a: number[], b: number[], w: number, color: number, code = 0, ends = 0) {
-    this.draw.beam(a, b, w, color, code);
+  /** Square bar between two local corners, a hollow tube unless `ends` closes it: 1 the first end, 2 the last one, 3 both. `skip` leaves out the side against a roof: 0 the lower one, 2 the upper one. */
+  bar(a: number[], b: number[], w: number, color: number, code = 0, ends = 0, skip = -1) {
+    this.draw.beam(a, b, w, color, code, skip);
     if (!ends) return this;
     // The same corners as in Shape.beam.
     const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(d[0], d[1], d[2]) || 1, u = d.map((q) => q / l), h = Math.hypot(u[2], u[0]), s = h < 0.05 ? [1, 0, 0] : [-u[2] / h, 0, u[0] / h], t = [s[1] * u[2] - s[2] * u[1], s[2] * u[0] - s[0] * u[2], s[0] * u[1] - s[1] * u[0]];

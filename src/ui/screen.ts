@@ -8,7 +8,7 @@ export interface Part { key: Flag; name: string; note?: string; el: string; keys
 /** Everything over the picture that is there to inform. What one needs to go on, such as a question, a race clock or the buttons on a phone, always stays. */
 export const SHOWN: Part[] = [
   { key: 'showSign', name: 'Street sign', el: '.sign' },
-  { key: 'showGrid', name: 'Coordinates', note: 'Where one is on the address grid', el: '.coord' },
+  { key: 'showGrid', name: 'Coordinates', note: 'Where you are on the address grid', el: '.coord' },
   { key: 'showArea', name: 'Neighborhood and place', el: '.area, .placeline' },
   { key: 'showWay', name: 'Waypoint', note: 'Distance, time and direction', el: '.way' },
   { key: 'showCompass', name: 'Compass', note: 'With the lake, the sun, the waypoint and saved pins', el: '.strip' },
@@ -38,8 +38,8 @@ export const preset = (s: Settings) => PRESETS.find((p) => SHOWN.every((q) => p.
 
 export const COLORS = ACCENTS;
 
-/** Who gives way when a window is too small for everything, the most important first: what one has to press or answer, what is being said, then the rest. */
-const ORDER = ['.ring, .ask, .task, .job, .fishing, .result, .race, .racelights, .bases, .rocalls', '.sight, .rushtip', '.prompt', '.pads button, .topkeys button', '.note', '.live, .ride', '.arrive', '.mini', '.sign', '.way', '.area', '.xp', '.placeline', '.song, .gains > *', '.coord', '.hintline', '.strip'];
+/** Who gives way when a window is too small for everything, the most important first: the card of the clock while a tap holds it open, questions and what a game is about, what one has to press, pictures and hints, what is being said, then the rest. */
+const FIRST = '.live.open', ORDER = [FIRST, '.ring, .ask, .task, .job, .fishing, .result, .race > *, .racelights, .bases, .rocalls, .gapfeet, .lidsay div', '.prompt', '.pads button, .topkeys button', '.sight, .rushtip, .gaptip, .pinsay.on', '.note', '.live:not(.open), .ride', '.arrive', '.mini', '.sign', '.way', '.area', '.xp', '.placeline', '.song, .gains > *', '.coord', '.hintline', '.strip'];
 /** The groups whose height others have to know, and what it is called in the style sheet. */
 const GROUPS = { tl: '.tl', tr: '.tr', bl: '.bl', br: '.br', mid: '.mid', title: '.arrive' };
 
@@ -59,7 +59,7 @@ export class Screen {
   }
 
   /** From here on, follow everything that can grow. Call it again when something new has been put on the screen. */
-  watch() { this.sizes.disconnect(); this.hud.root.querySelectorAll('.corner, .corner > *, .mid, .arrive, .strip, .pads, .topkeys, .ring, .result, .race, .sight, .bases, .rocalls, .rushtip').forEach((e) => this.sizes.observe(e)); }
+  watch() { this.sizes.disconnect(); this.hud.root.querySelectorAll('.corner, .corner > *, .mid, .arrive, .strip, .pads, .topkeys, .ring, .result, .race, .sight, .bases, .rocalls, .rushtip, .gapfeet, .gaptip, .pinsay, .lidsay div').forEach((e) => this.sizes.observe(e)); }
 
   /** How big it can be in this window before things run into each other. */
   scale() {
@@ -99,6 +99,10 @@ export class Screen {
     this.clear(root);
   }
 
+  /** Look again now and then: a game can move things without changing their size, and then no observer says anything. */
+  tick(dt: number) { if ((this.next -= dt) < 0) { this.next = 0.5; this.clear(); } }
+  private next = 0;
+
   /** Whatever still lies on something more important, or reaches out of the window, steps back. It keeps its place while it is away, so nothing jumps and nothing flickers. */
   clear(root = this.hud.root) {
     root.querySelectorAll('.stepped').forEach((e) => e.classList.remove('stepped'));
@@ -108,7 +112,7 @@ export class Screen {
       for (const e of root.querySelectorAll<HTMLElement>(q)) {
         if (!e.offsetWidth || getComputedStyle(e).visibility === 'hidden') continue;
         const l = q === '.arrive' ? words(e) : [e.getBoundingClientRect()];
-        if ((q !== ORDER[0] && l.some(out)) || l.some((a) => taken.some((b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1))) e.classList.add('stepped'); else here.push(...l);
+        if ((q !== FIRST && q !== ORDER[1] && l.some(out)) || l.some((a) => taken.some((b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1))) e.classList.add('stepped'); else here.push(...l);
       }
       taken.push(...here);
     }

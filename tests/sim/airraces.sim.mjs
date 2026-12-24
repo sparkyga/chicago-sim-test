@@ -23,7 +23,7 @@ for (const c of list) {
   const r = await race(s, c, PLANS[c.id]), m = c.medals, dry = layout(c).filter((l) => l.mark !== 'ring' && [l.a, l.b].some((k) => Math.abs(k) < 40 && !W.surface(l.x + l.rx * k, l.z + l.rz * k).water)).length;
   t.ok(r && !r.misses && r.medal === 4, `${c.name}: the bot gets round in ${r?.time.toFixed(2)} s${r?.misses ? `, ${r.misses} missed` : ''}`);
   if (!(m[0] > m[1] && m[1] > m[2] && m[2] > m[3]) || dry) t.ok(false, `${c.name}: medals in order, pylons in the water (${dry} are not)`);
-  if (!R.gold[c.id] || Math.abs(R.gold[c.id].t - (r?.time ?? 0)) > 0.5) t.ok(false, `${c.name}: its fast ghost fits the course (${R.gold[c.id]?.t} s). Run .v2/tools/plane/ghosts.mjs again`);
+  if (!R.gold[c.id] || Math.abs(R.gold[c.id].t - (r?.time ?? 0)) > 0.5) t.ok(false, `${c.name}: its fast ghost fits the course (${R.gold[c.id]?.t} s). Run tests/tools/making/plane/ghosts.mjs again`);
   R.leave(); await settle();
 }
 t.ok(!G.riding && P.grounded !== undefined && !W.surface(P.x, P.z).water, 'afterwards one stands on dry land without the lent plane');

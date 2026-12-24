@@ -12,6 +12,8 @@ import { runs, wrap, type Status } from './run';
 
 /** The space on Newport Avenue, 7.5 m between two parked cars, and where the wind left the chair. */
 export const SPOT = { x: -1044.35, z: -2708.35, a: 0.02 }, BLOWN = { x: -979.6, z: -2699.3 };
+/** The heaps of shoveled snow around the space: gone while it is July there (see july.ts). */
+export const HEAPS = { away: false };
 const ID = 'dibs', NAME = 'Dibs', FT = 3.28084;
 
 /** Hands on the armrests while it is carried. */
@@ -88,10 +90,11 @@ export function dibs(g: Game) {
     const bare = new Shape(), N = 7; for (let i = 0; i < N; i++) for (let j = 0; j < 2; j++) { const p = (a: number, b: number) => { const e = a === 0 || a === N ? 0.12 * Math.sin(b * 5) : 0, u = -3 + (6 * a) / N + e, v = -0.98 + b * 1.02 + 0.09 * Math.sin(a * 1.7 + b); return [u, h(u, v) + 0.018, v]; }; bare.quad(p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), p(i, j), [0x55575f, 0x595b63, 0x52545c][(i + j) % 3]); }
     snow.add(sweptMesh(bare));
 
-    let look = 0;
+    let look = 0, lies = false;
     spotLive = true;
     return B.built({ extra: [card, snow], update(dt, dist) {
-      if ((look -= dt) < 0) { look = 0.7; snow.visible = g.stage.conditions.snowCover > 0.22; }
+      if ((look -= dt) < 0) { look = 0.7; lies = g.stage.conditions.snowCover > 0.22; }
+      snow.visible = lies && !HEAPS.away;
       if (dist > 60) return;
       const P = g.player, d = Math.hypot(P.x - SPOT.x, P.z - SPOT.z), [nx, , nz] = B.world(cx, 0, cz), dn = Math.hypot(P.x - nx, P.z - nz), idle = able();
       if (state === 'held' && d < 2.9 && idle) g.prompts.offer({ label: 'Put the chair down', dist: 0.2, act: () => {

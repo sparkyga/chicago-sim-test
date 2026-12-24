@@ -50,7 +50,8 @@ export function climbPose(c: Climb, x: number, y: number, z: number): Pose {
   // The leg that comes last hangs down until its turn.
   const loose = mix(A[1], [-0.08, 0.16, -0.12], sm(top * 0.72, top * 0.95, t));
   const feet: Two = cross
-    ? [t < 0.64 ? swing(A[0], by(E, 0.02, 0.13, 0.12), t, 0.28, 0.6, 0.05) : swing(by(E, 0.02, 0.13, 0.12), end(0.1, 0.02), t, 0.66, 1, 0.1), t < 0.76 ? swing(loose, by(E, 0.08, -0.13, 0.16), t, 0.5, 0.76, 0.06) : swing(by(E, 0.08, -0.13, 0.16), end(-0.1, -0.05), t, 0.76, 1, 0.06)]
+    // Out to the side and round: straight up under the hips the knee would not know where to go.
+    ? [t < 0.64 ? swing(A[0], by(E, 0.02, 0.34, 0.12), t, 0.3, 0.62, 0.05) : swing(by(E, 0.02, 0.34, 0.12), end(0.1, 0.02), t, 0.66, 1, 0.1), t < 0.76 ? swing(loose, by(E, 0.08, -0.3, 0.16), t, 0.5, 0.76, 0.06) : swing(by(E, 0.08, -0.3, 0.16), end(-0.1, -0.05), t, 0.76, 1, 0.06)]
     : [swing(A[0], by(E, 0.18, 0.12, ANKLE), t, top * 0.62, top + 0.06, 0.08), swing(loose, end(-0.1, 0.1), t, top + 0.04, 1, 0.12)];
   return {
     ...onEdge(hands, over, hold, 0.12, 1), seat: true,

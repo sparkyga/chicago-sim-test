@@ -234,6 +234,10 @@ Landmarks:
 - The 606: the murals, the sculpture on the plaza and the rise of the arch at Milwaukee are our own. The look-out in Walsh Park is missing.
 - Most sentences on boards were compared with one source. A few come from memory.
 - 4 of 234 places on the banks of the river have no way out of the water within 35 m.
+- 46 sidewalks go level under railroads and Lake Shore Drive, because the laser survey had buried them in the banks. Their walls, tiles and lamps are guessed.
+- At (452, -3856) a slit of sky shows at the foot of a bank.
+- At Ashland Avenue and Cortland Street gray triangles show on the railroad bank, and the top of a wall lies across the tracks.
+- Now and then two cars touch at a corner, or one stands still for no reason. It happens in about every second hour of driving around.
 
 Finding the way:
 
@@ -242,7 +246,7 @@ Finding the way:
 Music:
 
 - All instruments are computed. A horn alone sounds a little like an organ, the choir on "oo" is nearly a pad, and a long ride cymbal lies over a song like haze.
-- Houses and busy streets by day have one song that was written for them. After it come songs that were meant for other places.
+- Houses and busy streets by day have three songs that were written for them. After those come songs that were meant for other places.
 - Only Chromium was tried. Whether music goes on beside other apps on an iPhone is unknown. On the loudspeaker of a phone the songs lose bass.
 - Thunder needs 4.7 seconds a mile, not the five that the song counts.
 
@@ -266,8 +270,19 @@ Games:
 Quests and secrets:
 
 - Characters, letters, shops and machines are invented, and so are the insides of their houses. Outlines and heights are from the map.
+- Whether hints are enough, jokes land and tricks fool anybody is a guess. Everybody who tested them knew the answer.
 - A flashlight 54 miles away would be below the horizon. The postcard from Lake Erie comes against the stream.
-- The clock of the device decides how long a bottle has been on its way.
+- In the postcards of 1909 streets are bare of cars and houses that came later sink into the ground. What stood in their place is not shown. A tavern keeps its modern sign.
+- The ride above the four stars turns on about 15,000 lamps that the city does not have, or the picture would not show. The stars and their roofs are invented.
+- The clock of the device decides how long a bottle has been on its way, and how late it is for those who only work at night.
+- The snowman takes trees, people and cars for air when it asks whether somebody is looking. Farther than 62 m nobody counts as looking.
+- In a silent film only the moves are kept. It shows the set, not the street, the hour or the weather around it.
+- In tight turns somebody in the marching band takes an extra step and is off the beat for a moment. Their lanterns light nobody up.
+- Rain and snow stop while the candles of the wedding are out.
+- On the open car people at the windows are painted flat, in eight kinds for 45 windows.
+- On the table in the tower heights are 1.6 times too large, and rows of houses share one height.
+- Passenger pigeons fly 34 m/s here. Real ones did about 27.
+- At the edge of a patch of another season a bare tree can carry clumps of leaves that seem to float.
 
 ### The city past the edge
 

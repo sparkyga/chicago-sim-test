@@ -56,10 +56,10 @@ export function pinball(g: Game) {
       peep = 1; sound.slot(); await wait(0.7);
       const n = d.counts['pinball:in'] ?? 0;
       if (!n) {
-        await wait(sal('We are closed.') * 0.55);
+        await wait(sal('We’re closed.') * 0.55);
         for (;;) {
           if (near() > 4) return;
-          const a = await g.ask('Sal', 'We are closed.', ['I saw the light', 'A haircut, please'], 'Never mind');
+          const a = await g.ask('Sal', 'We’re closed.', ['I saw the light', 'A haircut, please'], 'Never mind');
           if (a === null) return;
           if (a === 0) { await wait(sal('So look at something else.')); continue; }
           break;
@@ -129,7 +129,7 @@ export function pinball(g: Game) {
         const old = drape; drape += Math.max(-dt * 1.5, Math.min(dt * 2.4, (ask ? 1 : 0) - drape)); if (old === 0 && drape > 0) sound.draught(audio.near(c.sal.x, c.sal.z, 14) || 0.5); const k = drape * drape * (3 - 2 * drape), sway = Math.sin(drape * Math.PI) * 0.25; A.set(k, sway); Z.set(k, sway);
         c.update(dt, play.on ? play.good : 0, play.on ? play.looks : null, freeze > 0);
         if (late && x > 0) { const [rx, rz] = at(15.15, SHOP.wide - 0.4); sound.radio(dt, (x > IN.part ? 1 : 0.3) * audio.near(rx, rz, 18) * (play.on ? 0.45 : 1) * (freeze > 0 ? 0.03 : 1)); } else sound.radio(dt, 0);
-        if (visit && late && x > IN.back + 0.8 && !busy) { visit = false; if (d.counts['pinball:in'] === 1) { busy = true; void wait(0.4).then(() => wait(sal('Three balls. If you hear a whistle, you are here for a haircut.'))).then(() => { busy = false; }); } }
+        if (visit && late && x > IN.back + 0.8 && !busy) { visit = false; if (d.counts['pinball:in'] === 1) { busy = true; void wait(0.4).then(() => wait(sal('Three balls. If you hear a whistle, you’re here for a haircut.'))).then(() => { busy = false; }); } }
       },
       dispose: () => { if (play.on) g.leaveAct(); c.leave(); g.locals.dismiss(client); crew = dim = null; join(); mirror = null; hang(false); drape = 0; },
     });
@@ -168,10 +168,10 @@ export function pinball(g: Game) {
     const [x, z] = here(); if (x < -6 || x > 18 || z < -5 || z > 9 || Math.abs(g.player.y - SHOP.y) > 1.6) return;
     const away = Math.hypot(x + 0.2, z - DOOR.z);
     if (x < 0.1 && away < 1.7 && mode !== 'day' && ajar < 0.2) g.prompts.offer({ label: 'Knock', dist: away, act: () => { void knock(); } });
-    if (H && Math.hypot(x - HUBERT.x, z - HUBERT.z) < 1.8) { const p = H.p; g.prompts.offer({ label: 'Talk', dist: 1.2, act: () => { talk(g, 'Hubert', ['The barber? Closed. I check every night.', 'I whistle when I am happy. Do not read anything into it.', 'Quiet street. You hear every haircut.'][spoken++ % 3], VOICE.Hubert, [p.x, p.z]); } }); }
+    if (H && Math.hypot(x - HUBERT.x, z - HUBERT.z) < 1.8) { const p = H.p; g.prompts.offer({ label: 'Talk', dist: 1.2, act: () => { talk(g, 'Hubert', ['The barber? Closed. I check every night.', 'I whistle when I’m happy. Don’t read anything into it.', 'Quiet street. You hear every haircut.'][spoken++ % 3], VOICE.Hubert, [p.x, p.z]); } }); }
     if (!inside || !crew) return;
     const near = Math.hypot(g.player.x - crew.sal.x, g.player.z - crew.sal.z);
-    if (mode === 'day') { if (near < 2.2) g.prompts.offer({ label: 'Talk', dist: near, act: () => { sal(['Come back when it is dark.', 'Behind the curtain? Towels.', 'I close at eight. Very.', 'He asked for a little off the top. That was in March.'][spoken++ % 4]); } }); return; }
+    if (mode === 'day') { if (near < 2.2) g.prompts.offer({ label: 'Talk', dist: near, act: () => { sal(['Come back when it’s dark.', 'Behind the curtain? Towels.', 'I close at eight. Very.', 'He asked for a little off the top. That was in March.'][spoken++ % 4]); } }); return; }
     if (mode !== 'late') return;
     if (near < 1.9 && !crew.walking) g.prompts.offer({ label: 'Talk', dist: near, act: () => { void chat(); } });
     const m = Math.hypot(x - STAND.x, z - STAND.z); if (den && m < 1.15 && !freeze) g.prompts.offer({ label: 'Play', dist: m * 0.5, act: () => { if (den) play.start(den); } });

@@ -1,18 +1,19 @@
-// What is downloaded until one can start, and in the first minute of riding north along the lake. URL picks the version.
+// How much is downloaded and how long it takes, for a built site: until one can start, after a jump, and riding 650 m along the lake. URL picks the version, served by count.mjs; run it alone on the machine.
+//   URL=http://localhost:5202/ node .v2/tools/tester/load.cjs [phone]
 process.env.PLAYWRIGHT_BROWSERS_PATH ??= '0';
-const { chromium } = require('playwright'), zlib = require('zlib');
+const { chromium } = require('playwright');
 (async () => {
-  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), phone = process.argv[2] === 'phone', ctx = await b.newContext({ viewport: { width: 960, height: 540 } }), p = await ctx.newPage(); p.setDefaultTimeout(120000);
-  const got = [], errs = []; p.on('pageerror', (e) => errs.push(e.message)); let phase = 'start';
-  p.on('response', async (r) => { try { const u = new URL(r.url()); if (u.protocol === 'data:' || u.protocol === 'blob:') return; const h = phase, body = await r.body(); const t = /\.(js|css|html|json|webmanifest)$|\/$/.test(u.pathname); got.push({ h, u: u.pathname, raw: body.length, gz: t ? zlib.gzipSync(body, { level: 6 }).length : body.length }); } catch { /* gone */ } });
+  const phone = process.argv[2] === 'phone', b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const ctx = await b.newContext({ viewport: { width: 480, height: 270 } }), p = await ctx.newPage(); p.setDefaultTimeout(100000);
   await ctx.route((u) => !['localhost', '127.0.0.1'].includes(u.hostname) && u.protocol.startsWith('http'), (r) => r.abort());
-  if (phone) await p.addInitScript(() => localStorage.setItem('chicago-sim.settings', JSON.stringify({ viewRadius: 320, renderScale: 0.8, auto: false })));
-  const t0 = Date.now(); await p.goto(process.env.URL); await p.waitForFunction(() => window.sim && !document.querySelector('.go').disabled); const ready = Date.now() - t0;
-  await p.waitForTimeout(3000); phase = 'ride';
-  await p.click('.go'); await p.evaluate(async () => { sim.paused = true; sim.game.tutorial.stop(false); sim.input.set('Digit1', true); sim.advance(1 / 60); sim.input.set('Digit1', false); sim.advance(0.5); });
-  const n = await p.evaluate(async () => { const P = sim.player; for (let i = 0; i < 60; i++) { P.x = 2067 - i * 6; P.z = 655 - i * 9; if (sim.garage.current) { sim.garage.current.x = P.x; sim.garage.current.z = P.z; } sim.advance(1 / 30); await new Promise((r) => setTimeout(r, 150)); } return sim.world.chunks.size; });
-  await p.waitForTimeout(1500);
-  const sum = (l) => { const k = (f) => (l.reduce((a, q) => a + q[f], 0) / 1e6).toFixed(2); return `${l.length} files, ${k('raw')} MB, ${k('gz')} MB with text packed`; };
-  console.log(`start button after ${(ready / 1000).toFixed(1)} s on this machine\nuntil then and shortly after: ${sum(got.filter((q) => q.h === 'start'))}\nriding 650 m: ${sum(got.filter((q) => q.h === 'ride'))}; ${n} blocks loaded`);
-  console.log('biggest:', got.sort((a, c) => c.gz - a.gz).slice(0, 9).map((q) => `${q.u.split('/').pop()} ${(q.gz / 1000).toFixed(0)} KB`).join(', ')); if (errs.length) console.log('ERRORS', errs.slice(0, 4).join(' | ')); await b.close();
+  await p.addInitScript((ph) => { localStorage.setItem('chicago-sim.settings', JSON.stringify({ time: 'noon', weather: 'clear', season: 'summer', auto: false, viewRadius: ph ? 320 : 560, renderScale: 0.5 })); localStorage.setItem('chicago-sim.save', JSON.stringify({ v: 1, tutorial: true })); }, phone);
+  const tell = async (what, t) => { const [n, sum, l] = await (await fetch(`${process.env.URL}__count`)).json(); console.log(`${what}: ${(t / 1000).toFixed(1)} s, ${n} files, ${(sum / 1e6).toFixed(2)} MB; most: ${l.map(([k, v]) => `${k} ${(v / 1e6).toFixed(2)}`).join(', ')}`); };
+  await (await fetch(`${process.env.URL}__count`)).json();
+  let t = Date.now(); await p.goto(process.env.URL); await p.waitForFunction(() => window.sim && !document.querySelector('.go').disabled); await tell('until one can start', Date.now() - t);
+  await p.evaluate(() => { sim.paused = true; sim.play(); sim.game.tutorial.stop(false); }); await p.waitForTimeout(3000); await tell('the first seconds', 3000);
+  for (const [name, x, z] of [['Clark and Addison', -459, -3018], ['zoo farm', 1358, 270], ['Old Town', 1253, 936]]) {
+    const r = await p.evaluate(async ([x, z]) => { const t0 = performance.now(), wait = () => new Promise((q) => setTimeout(q, 0)); await sim.teleport(x, z, 0); const near = performance.now() - t0; while (performance.now() - t0 < 40000 && !sim.world.isReady(x, z, 300)) { sim.advance(1 / 60); await wait(); } return [near, performance.now() - t0]; }, [x, z]);
+    await tell(`jump to ${name}, on one's feet after ${(r[0] / 1000).toFixed(1)} s, 300 m around stand after`, r[1]);
+  }
+  await b.close();
 })();

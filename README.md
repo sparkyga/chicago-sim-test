@@ -47,8 +47,9 @@ phone's camera. It stops when you press Ctrl+C. Nothing is put on the internet.
 npm run build
 ```
 
-This makes the folder `dist`, about 70 MB of plain files. Any web host can serve it from the top of a domain
-or subdomain, not from a subfolder. There is no server part.
+This makes the folder `dist`, about 150 MB of plain files. A visitor loads about 15 MB to start and the
+rest while walking. Any web host can serve it from the top of a domain or subdomain, not from a
+subfolder. There is no server part.
 On Cloudflare Pages, connect the repository and set the build command to `npm run build` and the output
 directory to `dist`.
 
@@ -75,7 +76,7 @@ directory to `dist`.
 | N | Daylight on or off |
 | O | Settings |
 | H, F | Horn, light |
-| X | Walk by itself |
+| X | Auto-walk |
 | Z | Zoom in |
 | R | Get unstuck |
 | K, P | Photo mode, hide the interface |
@@ -90,7 +91,7 @@ can do at the moment.
 
 - **Addresses:** Chicago numbers its streets from State and Madison, 800 to a mile. The numbers under the
   street sign, such as 2436 N, 912 W, say where you are on that grid, on the lake too.
-- **The map** (M) understands places, corners such as "Clark and Belmont", addresses, and pairs of numbers.
+- **The map** (M) understands places, corners such as "Clark and Belmont," addresses, and pairs of numbers.
   Set a waypoint and a route follows streets and paths, or the water if you are in a boat. Save pins with
   names and colors of your own; the ribbon beside the search lists them, with the last places you
   went to and the next train nearby. The ruler measures, the layers choose what both maps show.
@@ -101,27 +102,48 @@ can do at the moment.
 - **On screen**, in the settings, has five ready-made sets from everything to nothing, a switch for every
   part, the size, and how solid the boxes are.
 
+## New in version 2
+
+- **People** have bodies with joints and walk from recorded movement. Animals have joints too.
+- **The city:** houses dressed one by one, trees by kind, yards, streets at their real width, landmarks after photos,
+  bridges and underpasses you can use. Past the edge of the map it goes on to the horizon.
+- **Light and weather:** clouds that drift with the real wind, a lake that changes with season and sky, wet streets, lamps, snow on the move.
+- **More to play:** races on the water and in the air, more courts and fields, pickleball, beach volleyball, softball, fielding.
+- **More to find:** about forty new quests and secrets. The journal lists those that are not secret.
+- **Finding your way:** coordinates like the street signs, addresses, routes, pins, links to a spot, photo mode.
+- **On screen:** choose what is shown, how large and how solid.
+- **Music:** 35 songs with a journal of their own, and settings for how often they play.
+- **Nobody gets stuck:** ladders, docks and climbing along the river and the harbors.
+
 ## What there is to do
 
 You start at North Avenue Beach with a bike, a jetpack and a motorboat. New places, quests and small
-games give XP. XP unlocks ten more vehicles and some clothes. The journal (J) keeps track of all of it.
+games give XP. XP unlocks more vehicles and some clothes. The journal (J) keeps track of all of it.
 
 - **Go inside:** Wrigley Field, the Music Box Theatre, Lincoln Park Zoo, the Conservatory, the Elks
-  National Memorial, the North Avenue beach house and The Wieners Circle.
+  National Memorial, the North Avenue beach house, The Wieners Circle, and some doors that are on no list.
 - **Ride the L:** the Red, Brown and Blue Lines, with trains on a timetable.
-- **Quests:** fifteen, from a home run at Wrigley Field to a ride along The 606.
-- **Small games:** batting practice, basketball, tennis, bags, mini golf, the driving range,
-  skipping stones.
-- **Fishing:** stand at the edge of any water, or in a boat, with a bobber or a lure. What bites depends
+- **Quests:** about fifty, from a home run at Wrigley Field to a shift behind a hot dog counter. A quest
+  that is a secret shows up as ??? until you have found it.
+- **Races:** on the water and in the air, each with medals, your record and your own ghost beside you.
+- **Ball games:** batting, softball and fielding, basketball with crates and Goat, tennis, pickleball,
+  beach volleyball, bags. Each court and field has its own times, opponents and records.
+- **Mini golf** with nine holes, and a driving range.
+- **Skipping stones and fishing:** stand at the edge of any water, or in a boat. What bites depends
   on the water, the hour, the weather and the season. In winter there are holes in the ice of Diversey
-  Harbor, and five boards along the water invite to a four-minute derby.
+  Harbor, and boards along the water invite you to a four-minute derby.
 - **People:** the ones with a speech mark over their heads have something to say.
-- **Animals:** eleven kinds live in the city, not counting the zoo. The journal says where to look.
-- **Music:** songs that come now and then, by place, hour and weather, and leave the city alone in between.
-  The journal keeps the ones you have heard and says where the others wait. Settings has the rest.
+- **Animals:** the journal says where to look for those that live in the city, not counting the zoo.
+- **Benches:** sit down. At some of them it is worth staying.
+- **The North Side Echo:** a newspaper in coin boxes. It prints what you did, and now and then what you have not found.
+- **Music:** 35 songs that come now and then, by place, hour and weather, and leave the city alone in between.
+  The journal keeps the ones you have heard and says where the others wait. Settings has the rest: how loud, how often, or never.
 - **Three empty slots** beside the XP bar want keys. That is all this file will tell you.
 
-The time and the weather are Chicago's own. N switches to daylight, Settings has the rest.
+The time and the weather are Chicago's own. N switches to daylight, Settings has the rest: hour, weather and
+season, how much of the interface is on the screen, coordinates, controls and picture quality.
+
+Progress from version 1 is kept. Old records count.
 
 ## Tests
 
@@ -130,7 +152,7 @@ npm test
 ```
 
 This checks the map data, then plays the game without drawing it: every teleport, every vehicle,
-falls onto roofs, everyone you can talk to. It takes two to five minutes. The browser tests need a test
+falls onto roofs, everyone you can talk to. It takes about half an hour on four cores; `node tests/sim/run.mjs races` runs one suite alone. The browser tests need a test
 browser once, about 150 MB, which also stays inside this folder:
 
 ```bash

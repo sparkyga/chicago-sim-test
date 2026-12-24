@@ -1,0 +1,3 @@
+// Nothing is painted: three.js and the game do all their work, the picture stays empty. Ten times as fast without a graphics card.   open({ before: require('…/noop.cjs') })
+module.exports = (_c, p) => p.addInitScript(() => { const G = WebGL2RenderingContext.prototype; for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements']) G[k] = () => {}; const get = G.getExtension;
+  G.getExtension = function (n) { const e = get.call(this, n); if (e && n === 'WEBGL_multi_draw') for (const k of ['multiDrawElementsWEBGL', 'multiDrawArraysWEBGL', 'multiDrawElementsInstancedWEBGL', 'multiDrawArraysInstancedWEBGL']) Object.defineProperty(e, k, { value: () => {}, configurable: true }); return e; }; });

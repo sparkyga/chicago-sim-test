@@ -7,6 +7,14 @@ import { button, el, noClick, press, show, text } from './dom';
 const KEY = '<svg viewBox="0 0 26 12" width="26" height="12" aria-hidden="true"><path d="M6 .9a5.1 5.1 0 1 0 4.7 7.1h4.1l1.3-1.4 1.4 1.4 1.4-1.4 1.4 1.4h2.2L25 5.6 22.9 4H10.7A5.1 5.1 0 0 0 6 .9zM5 4.3a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4z"/></svg>';
 
 export interface Task { text: string; keys: string[]; /** Words and buttons for a controller. */ pad?: [string, string[]]; i: number; n: number; p: number }
+/** What has just become available: vehicles, things to wear, gestures. */
+export type News = 'ride' | 'look' | 'move';
+/** One line for all of a kind, however many there are. `key` is the one for a single vehicle. */
+export function headline(kind: News, l: string[], how: Hud['how'], key = '') {
+  const names = l.length > 4 ? `${l.slice(0, 3).join(', ')} and ${l.length - 3} more` : l.join(', ');
+  if (kind === 'ride') return `Unlocked: ${names}. ${l.length > 1 ? how('Press G.', 'They are under Rides.', 'They are in the garage.') : how(`Press ${key}.`, 'It is under Rides.', 'It is in the garage.')}`;
+  return kind === 'look' ? `New in Look: ${names}.${how(' Press L.', '')}` : `New gesture: ${names}.${how(' Hold T.', '')}`;
+}
 export interface Where { street: string; block: string; grid: string; area: string; place: string }
 /** Something that was on the screen: when, who said it, and what. */
 export interface Told { at: number; who: string; text: string }
@@ -106,7 +114,7 @@ export class Hud {
   ready(label = 'Start', again = '') { this.go.disabled = false; text(this.go, label); if (again) text(this.again, again); show(this.again, !!again); this.go.focus(); }
   private failed = false;
   /** How much of the map has arrived, 0 to 1. Null while there is no connection. */
-  loading(share: number | null) { if (this.go.disabled && !this.failed) text(this.go, share === null ? 'Waiting for a connection' : `Loading map, ${Math.min(99, Math.floor(share * 100))}%`); }
+  loading(share: number | null) { if (this.go.disabled && !this.failed) text(this.go, share === null ? 'Waiting for a connection' : share >= 1 ? 'Building the city' : `Loading map, ${Math.floor(share * 100)}%`); }
   fail(t: string) { this.failed = true; this.go.disabled = true; text(this.go, 'Could not load'); text(this.lead, t); text(this.again, 'Try again'); this.again.onclick = () => location.reload(); show(this.again, true); show(this.root, false); show(this.start, true); }
   showStart(on: boolean) { show(this.start, on); show(this.root, !on); }
   toggleDebug() { this.debug.hidden = !this.debug.hidden; }
@@ -130,18 +138,35 @@ export class Hud {
   }
 
   /** Lines that came while there was no room. Whoever is on the screen has a moment to be read first. */
-  private waiting: { n: HTMLElement; s: number }[] = [];
+  private waiting: { n: HTMLElement; s: number; /** News waits for a quiet moment, and more of the same kind joins it. */ news?: { kind: News; names: string[]; at: number } }[] = [];
+  /** Something has become available. It is told when nothing else is on the screen, one line at a time. */
+  news(kind: News, names: string[], key = '') {
+    if (!names.length) return;
+    const now = performance.now(), w = this.waiting.find((q) => q.news?.kind === kind);
+    if (w) { const l = [...new Set([...w.news!.names, ...names])]; w.news = { kind, names: l, at: now }; w.n.textContent = headline(kind, l, this.how.bind(this), key); } else this.waiting.push({ n: el('div', 'note', headline(kind, names, this.how.bind(this), key)), s: 6, news: { kind, names, at: now } });
+  }
+  /** No game, no menu, no title, no question, no card, nothing to do and nothing said. */
+  busy = () => false;
+  private get still() { return !this.busy() && !this.notes.childElementCount && this.task.hidden && this.arrive.hidden && !this.root.classList.contains('under') && ![...this.root.querySelectorAll<HTMLElement>('.job, .result, .ask, .race')].some((e) => e.offsetWidth > 0); }
+  private tell() {
+    const i = this.waiting.findIndex((w) => w.news); if (i < 0 || performance.now() - this.waiting[i].news!.at < 900 || !this.still) return;
+    const { n, s } = this.waiting.splice(i, 1)[0]; this.keep('', n.textContent!); this.show(n, s);
+  }
   private put(n: HTMLElement, s: number) { if (this.waiting.length < 9) this.waiting.push({ n, s }); this.next(); }
   private next() {
-    for (let w = this.waiting[0]; w; w = this.waiting[0]) {
-      const first = this.notes.firstElementChild as HTMLElement | null, now = performance.now();
-      if (this.notes.children.length >= (this.touch ? 2 : 3)) { const left = 1700 - now + Number(first!.dataset.at); if (left > 0) { setTimeout(() => this.next(), left + 10); return; } first!.remove(); }
-      const { n, s } = this.waiting.shift()!;
-      n.dataset.at = String(now);
-      this.notes.append(n);
-      setTimeout(() => n.classList.add('out'), s * 1000);
-      setTimeout(() => { n.remove(); this.next(); }, s * 1000 + 300);
+    for (let i = this.waiting.findIndex((w) => !w.news); i >= 0; i = this.waiting.findIndex((w) => !w.news)) {
+      // Held upright a phone has room for one message beside the tutorial.
+      const first = this.notes.firstElementChild as HTMLElement | null, room = !this.touch ? 3 : !this.task.hidden && innerHeight > innerWidth ? 1 : 2;
+      if (this.notes.children.length >= room) { const left = 1700 - performance.now() + Number(first!.dataset.at); if (left > 0) { setTimeout(() => this.next(), left + 10); return; } first!.remove(); continue; }
+      const { n, s } = this.waiting.splice(i, 1)[0];
+      this.show(n, s);
     }
+  }
+  private show(n: HTMLElement, s: number) {
+    n.dataset.at = String(performance.now());
+    this.notes.append(n);
+    setTimeout(() => n.classList.add('out'), s * 1000);
+    setTimeout(() => { n.remove(); this.next(); }, s * 1000 + 300);
   }
 
   /** Someone speaking. */
@@ -158,7 +183,7 @@ export class Hud {
   /** On phones the prompt itself is the button. */
   tappable(input: Input) {
     let code = '';
-    this.prompt.addEventListener('pointerdown', (e) => { e.preventDefault(); this.prompt.setPointerCapture(e.pointerId); code = this.promptCode; input.set(code, true); });
+    this.prompt.addEventListener('pointerdown', (e) => { e.preventDefault(); code = this.promptCode; input.set(code, true); try { this.prompt.setPointerCapture(e.pointerId); } catch { /* a finger while the mouse is caught: a laptop with both */ } });
     const off = () => { if (code) input.set(code, false); code = ''; };
     this.prompt.addEventListener('pointerup', off); this.prompt.addEventListener('pointercancel', off);
     this.prompt.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -255,6 +280,7 @@ export class Hud {
   moved() { this.arriveQ = this.arriveQ.filter((q) => !q.here); if (this.arriveHere) this.arriveT = Math.min(this.arriveT, 0.35); }
 
   tick(dt: number) {
+    this.tell();
     if (this.arriveT > 0) { this.arriveT -= dt; if (this.arriveT < 0.35) this.arrive.classList.add('out'); if (this.arriveT <= 0) show(this.arrive, false); return; }
     if (this.held && !this.arriveQ[0]?.own) return;
     const q = this.arriveQ.shift();

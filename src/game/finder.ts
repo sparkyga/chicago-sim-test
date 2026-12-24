@@ -68,9 +68,12 @@ export class Finder {
 
   private update(dt: number) {
     const { g, router: R } = this, P = g.player, w = doorstep(g.waypoint), m = this.mode(), v = Math.hypot(P.vx, P.vz);
+    this.held = m === 'foot' && v < 1.5 && !g.act && g.input.move().some(Boolean) ? this.held + dt : 0;
     if (v > 1.5 && !g.act) this.pace[m] += (Math.max(PACE[m] * 0.6, v * 0.93) - this.pace[m]) * (1 - Math.exp(-dt / 25));
     if (g.settled && g.input.active) { R.load(); R.ready(this.mode()); }
-    R.work(R.idle ? 1 : g.input.active ? 2 : 6);
+    // Where frames are long there are fewer of them, so each does more: about an eighth of the time at most.
+    const share = Math.max(1, Math.min(2.5, dt * 60));
+    R.work((R.idle ? 1 : g.input.active ? 2 : 6) * share);
     if (!w || g.settings.route === 'off') { if (this.key) { this.key = ''; this.course = null; R.stop(); this.onRoute(); } this.trail.mesh.visible = false; return; }
     // Only once one has settled on a way of travelling: a hop off the bike is not a change of plans.
     if (m !== this.wish) { this.wish = m; this.since = 0; }
@@ -80,7 +83,7 @@ export class Finder {
     if (g.settled && !train && key !== this.key) { if (!this.key.startsWith(`${w.x} ${w.z} `)) this.course = null; this.key = key; this.way = way; this.none = ''; this.seek(w.x, w.z); }
     const c = this.course, land = this.way === 'foot' || this.way === 'bike' || this.way === 'car';
     if (land) R.scout.ride(this.way !== 'foot');
-    if (land && !train && g.settled && g.input.active) R.scout.work(R.surveyed ? 0.8 : 1.4, P, g.garage.walking ? P.grounded && !P.swimming && P.on.kind !== 'roof' : !!g.garage.current?.grounded, dt);
+    if (land && !train && g.settled && g.input.active) R.scout.work((R.surveyed ? 0.8 : 1.4) * share, P, g.garage.walking ? P.grounded && !P.swimming && P.on.kind !== 'roof' : !!g.garage.current?.grounded, dt);
     if ((this.rest -= dt) <= 0) {
       this.rest = 0.2;
       if (c) {
@@ -89,7 +92,9 @@ export class Finder {
         // A fence came to light on the way.
         if (land && R.scout.news !== this.heard && !R.seeks('way') && !train) { this.heard = R.scout.news; if (R.closed(c.under)) this.seek(w.x, w.z); }
         this.lostT = c.off > (this.way === 'water' || this.way === 'car' ? 70 : 40) && this.way !== 'air' ? this.lostT + 0.2 : 0;
-        if (g.settled && !train && !R.seeks('way') && (this.lostT > 1 || this.way === 'air')) { this.lostT = 0; this.seek(w.x, w.z); }
+        // Far off the line, or pushing against something round which there is no way in sight: a new route from here.
+        const stuck = land && this.held > 2.4 && !this.dodge; if (stuck) this.held = 0.6;
+        if (g.settled && !train && !R.seeks('way') && (this.lostT > 1 || stuck || this.way === 'air')) { this.lostT = 0; this.seek(w.x, w.z); }
       } else if (this.none && g.settled && !train && !R.seeks('way')) { const [x, z] = this.none.split(' ').map(Number); if (Math.hypot(P.x - x, P.z - z) > 250) { this.none = ''; this.seek(w.x, w.z); } }
     }
     this.trail.show(g.settings.route === 'ground' && c && !train && this.way !== 'air' ? this.steps : null, c, P, g.world, this.way);
@@ -100,8 +105,9 @@ export class Finder {
   /** The line on the map is some metres off, and cuts corners. So look for the farthest point of it that one can really walk straight to, and
    *  from there for the next one, through gates to the side as well. */
   private lead(c: Course, land: boolean) {
-    const P = this.g.player, S = this.router.scout, far = Math.max(14, Math.min(45, Math.hypot(P.vx, P.vz) * 2.4)), dots = this.g.settings.route === 'ground';
+    const P = this.g.player, S = this.router.scout, far = Math.max(14, Math.min(45, Math.hypot(P.vx, P.vz) * 2.4)), dots = this.g.settings.route === 'ground', foot = this.way === 'foot';
     this.steps = []; S.path = [];
+    if (this.dodge && (!land || Math.hypot(P.x - this.dodge[0], P.z - this.dodge[2]) < 0.45 || --this.dodges < 0)) this.dodge = null;
     if (land && c.under.length) {
       const near = (i: number) => Math.hypot(S.x(c.under[i]) - P.x, S.z(c.under[i]) - P.z);
       let i = 0, bd = Infinity;
@@ -112,7 +118,12 @@ export class Finder {
       let at: Stand = [P.x, P.y, P.z], from = 0, gone = c.gone, y = P.y;
       // First along the line itself: it runs in the middle of the sidewalk, or of the street.
       for (let leg = 0; leg < (dots ? 6 : 1); leg++) {
-        const m = [1, 0.7, 0.48, 0.3].map((f) => gone + f * (leg ? 40 : far)).find((m) => { const [x, z] = c.point(Math.min(m, c.total)); return S.straight(at, x, z); });
+        // On foot the arrow does not point close past a wall or a post if there is a nearer spot with a clear way. Whoever rides steers round them.
+        const M = [1, 0.7, 0.48, 0.3].map((f) => gone + f * (leg ? 40 : far)); let m: number | undefined, clear = !foot || !!leg;
+        for (const q of M) { const [x, z] = c.point(Math.min(q, c.total)), k = S.straight(at, x, z); if (k === 2) clear = true; if (k && (m === undefined || k === 2)) m = q; if (m !== undefined && clear) break; }
+        // Whoever has run into a notch between a wall and a post has to step aside first, and all the way, or the arrow would point into it for ever.
+        if (!clear && !this.dodge && this.held > 0.5) { this.dodge = S.aside(at, M.slice(1).map((m) => { const [x, z] = c.point(Math.min(m, c.total)); return [x, NaN, z] as Stand; })); this.dodges = 15; }
+        if (!leg && this.dodge) { this.steps.push((at = this.dodge)); y = at[1]; continue; }
         if (m === undefined) break;
         const [x, z] = c.point(Math.min(m, c.total));
         y = this.g.world.floor(x, z, y + 1.5).y; at = [x, y, z]; this.steps.push(at); gone = m;
@@ -125,23 +136,29 @@ export class Finder {
       for (let leg = 0; leg < (dots ? 7 : 1) && from < t.length; leg++) {
         const last = t.length - 1, reach = (k: number) => Math.hypot(t[k][0] - at[0], t[k][2] - at[2]) <= Math.max(far, 20);
         let k = from; while (k < last && reach(k + 1)) k++;
-        let ok = S.straight(at, t[k][0], t[k][2], t[k][1]);
-        while (!ok && k > from) { k = Math.max(from, Math.min(k - 1, Math.floor((from + k * 2) / 3))); ok = S.straight(at, t[k][0], t[k][2], t[k][1]); }
-        if (!ok) { const p = S.aside(at, t.slice(from, from + 3)); if (!p) break; this.steps.push((at = p)); continue; }
+        // Here too rather a nearer one with a clear way than a farther one past a post.
+        const well = leg || !foot ? 1 : 2; let ok = S.straight(at, t[k][0], t[k][2], t[k][1]), some = ok ? k : -1;
+        while (ok < well && k > from) { k = Math.max(from, Math.min(k - 1, Math.floor((from + k * 2) / 3))); ok = S.straight(at, t[k][0], t[k][2], t[k][1]); if (ok && some < 0) some = k; }
+        if (ok < well) k = some;
+        if (k < 0) { const p = foot ? S.aside(at, t.slice(from, from + 3)) : null; if (!p) break; this.steps.push((at = p)); continue; }
         this.steps.push((at = t[k])); from = k + 1;
       }
     }
     // Underfoot already: on to the next one, or the arrow would spin.
-    while (this.steps.length > 1 && Math.hypot(this.steps[0][0] - P.x, this.steps[0][2] - P.z) < 1.3) this.steps.shift();
+    while (this.steps.length > 1 && this.steps[0] !== this.dodge && Math.hypot(this.steps[0][0] - P.x, this.steps[0][2] - P.z) < 1.3) this.steps.shift();
     // Where it has not looked yet the line itself has to do.
     if (!this.steps.length || !land) this.steps = [6, 14, 24, 40, 60, 90, 130].map((m) => { const [x, z] = c.point(c.gone + m); return [x, NaN, z] as Stand; });
     this.to = this.steps.length && !Number.isNaN(this.steps[0][1]) ? [this.steps[0][0], this.steps[0][2]] : c.point(Math.min(c.total, c.gone + far));
   }
   private was = 0;
+  /** Where one has to step aside to first, and for how many more looks at the way that holds. */
+  private dodge: Stand | null = null; private dodges = 0;
+  /** For how long somebody on foot has been pushing against something without getting on. */
+  private held = 0;
   private seek(x: number, z: number) {
     const P = this.g.player, from: [number, number] = [P.x, P.z];
     this.knew = this.router.surveyed;
-    this.router.ask(this.way, from, [x, z], (l) => { this.course = l && l.length > 1 ? new Course(l) : null; if (this.course) { this.course.under = this.router.under(l!); this.course.tail = this.tail(this.course, x, z); this.was = 0; this.course.follow(this.g.player.x, this.g.player.z); this.lead(this.course, this.way === 'foot' || this.way === 'bike' || this.way === 'car'); } if (!l) this.none = `${from[0]} ${from[1]}`; this.onRoute(); });
+    this.router.ask(this.way, from, [x, z], (l) => { this.course = l && l.length > 1 ? new Course(l) : null; if (this.course) { this.course.under = this.router.under(l!); this.course.tail = this.tail(this.course, x, z); this.was = 0; this.dodge = null; this.course.follow(this.g.player.x, this.g.player.z); this.lead(this.course, this.way === 'foot' || this.way === 'bike' || this.way === 'car'); } if (!l) this.none = `${from[0]} ${from[1]}`; this.onRoute(); });
   }
   /** How much of a line leads on from the last square one can stand on. */
   private tail(c: Course, x: number, z: number) { const S = this.router.scout, k = c.under[c.under.length - 1], L = c.line; if (k === undefined || L.length < 2) return 0; const [a, b] = L[L.length - 2]; return Math.hypot(S.x(k) - x, S.z(k) - z) < 9 ? 0 : Math.hypot(a - x, b - z); }

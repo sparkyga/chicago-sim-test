@@ -78,6 +78,10 @@ const { devices } = require('playwright');
     const during = await widest();
     await run(() => { let n = 0; while (B.peek().phase !== 'over' && n++ < 6000) sim.advance(1 / 30); sim.advance(1); sim.draw(); });
     const card = await clash(), big = await run(() => { const b = document.querySelector('.result').getBoundingClientRect(); return { text: document.querySelector('.result strong').textContent, in: b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight }; });
+    { // On the smallest phones too, no number sticks out of the card.
+      const was = p.viewportSize(), wide = was.width > was.height; await p.setViewportSize(wide ? { width: 640, height: 360 } : { width: 360, height: 640 });
+      const out = await run(() => { sim.advance(0.1); const c = document.querySelector('.result').getBoundingClientRect(); return [...document.querySelectorAll('.result *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.left < c.left || r.right > c.right || r.bottom > c.bottom); }).map((e) => e.textContent.trim().slice(0, 12)); });
+      t.ok(!out.length, `the card keeps everything inside on a small phone${out.length ? `, but not ${out.join(', ')}` : ''}`); await p.setViewportSize(was); await run(() => sim.advance(0.1)); }
     wide.push(await layout());
     r = await run(() => [...document.querySelectorAll('.pads button')].map((e) => e.textContent.trim()).join());
     t.ok(!wide.join('') && /^\d+ of 10, 10 hits$/.test(during) && r === 'Again,Derby,Nine,Leave' && /ft$/.test(big.text) && big.in && !card.bad, `${side}: "${during}" is clear of the buttons, and the card (${big.text}) of ${r} ${wide.join(' ')} ${card.bad}`);

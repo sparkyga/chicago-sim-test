@@ -18,6 +18,8 @@ export class Stage {
   /** Since when nothing can be drawn because the browser has taken the graphics memory back, or 0. Phones do so while another app is in front;
    *  most return it, and three.js then builds everything again. */
   gone = 0;
+  /** Meshes with several materials whose shadow is drawn in one go. */
+  readonly split = new Set<THREE.Mesh>();
   /** Everything stands still (`g.hold`): the sky as well. */
   still = false;
   /** Somebody else draws the picture in place of the city: a film camera one looks through. Whoever sets it takes it away again. */
@@ -27,6 +29,9 @@ export class Stage {
   constructor(host: HTMLElement, private settings: Settings) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    // Walls are drawn in two parts with a material each. Their shadow is one, and three.js would draw the parts one by one.
+    const all = this.renderer.shadowMap as unknown as { render(...a: unknown[]): void }, draw = all.render;
+    all.render = (...a) => { const M = [...this.split], was = M.map((m) => m.material); for (const m of M) m.material = (m.material as THREE.Material[])[0]; draw.apply(all, a); M.forEach((m, i) => { m.material = was[i]; }); };
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     // The first corner decides a flat colour. The other rule costs extra work for every triangle on Apple and Windows.
     const first = () => { const e = this.renderer.getContext().getExtension('WEBGL_provoking_vertex') as { FIRST_VERTEX_CONVENTION_WEBGL: number; provokingVertexWEBGL(m: number): void } | null; e?.provokingVertexWEBGL(e.FIRST_VERTEX_CONVENTION_WEBGL); };
@@ -74,6 +79,14 @@ export class Stage {
   /** `height` is the eye's height above the ground: shadows reach further from up high. */
   render(dt = 0, height = 2) {
     if (this.instead) { this.air.apply(this.conditions, this.camera.position, this.still ? 0 : dt, this.still); this.instead(this.renderer, this.camera.aspect); return; }
+    this.place(dt, height);
+    this.sun.shadow.autoUpdate = this.sun.intensity > 0.03 && height < 1700; // no light, no shadows to draw, nor from where they do not reach the ground
+    this.renderer.render(this.scene, this.camera);
+  }
+  /** Ask the graphics chip for the programs of everything that would be in the picture now, without drawing it. It works on them in the background; only who draws has to wait. */
+  ask(height = 2) { this.place(0, height); this.renderer.compile(this.scene, this.camera); }
+  /** Light, weather and season, and what is in sight from here. */
+  private place(dt: number, height: number) {
     const near = this.settings.viewRadius < 400 ? 230 : 340; // phones: sharper, and fewer things to draw twice
     let r = near;
     while (r < near + height * 2.6 && r < 1700) r *= 1.35; // steps, so shadows do not crawl
@@ -82,7 +95,5 @@ export class Stage {
     this.air.apply(this.conditions, this.camera.position, this.still ? 0 : dt, this.still);
     this.camera.updateMatrixWorld();
     for (const f of this.before) f(this.camera, r);
-    this.sun.shadow.autoUpdate = this.sun.intensity > 0.03; // no light, no shadows to draw
-    this.renderer.render(this.scene, this.camera);
   }
 }

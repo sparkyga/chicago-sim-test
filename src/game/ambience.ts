@@ -7,7 +7,7 @@ import type { Game } from './game';
 const GREEN = new Set<number>([C.LAWN, C.GRASS, C.MEADOW, C.WOODS, C.FLOWERS, C.PITCH, C.POND]);
 const RINGS = [14, 32, 62, 104, 158, 226], AROUND = 12;
 /** Churches that strike the hour: place on the map and the pitch of the bell. */
-const BELLS: [number, number, number][] = [[763, 849, 220], [-1192, -1763, 247], [-1008, 1558, 196], [-1085, 1964, 262]];
+const BELLS: [x: number, z: number, hz: number, reach?: number][] = [[763, 849, 220], [-1192, -1763, 247], [-1008, 1558, 196], [-1085, 1964, 262], [730, -3547, 185, 400]];
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 
 /** What the city sounds like where the player stands: lake, rain, wind, traffic, birds, crickets, bells.
@@ -24,6 +24,8 @@ export class Ambience {
   private flash = 0;
   /** Where the next gull calls from, if one is about. Set by the animals. */
   caller: () => { x: number; z: number } | null = () => null;
+  /** One of the bells strikes the hour, and it can be heard here. */
+  onBell: (x: number, z: number) => void = () => {};
   /** 1: nothing is heard but the lake. For a moment that needs it; whoever sets it puts it back to 0. */
   hush = 0;
   /** Levels of the running loops, for tests. */
@@ -133,8 +135,8 @@ export class Ambience {
     const turned = this.struck >= 0 && ran >= 0 && ran < 90000;
     this.struck = h;
     if (!turned || h < 8 || h > 21) return;
-    for (const [x, z, f] of BELLS) {
-      const L = audio.near(x, z, 720) * 0.16;
+    for (const [x, z, f, reach] of BELLS) {
+      const L = audio.near(x, z, reach ?? 720) * 0.16; if (L > 0.002) this.onBell(x, z);
       if (L > 0.002) for (let i = 0; i < ((h + 11) % 12) + 1; i++) for (const [p, v, d] of [[0.5, 0.5, 3.4], [1, 1, 2.6], [1.19, 0.55, 1.9], [1.5, 0.3, 1.5], [2, 0.5, 1.2], [2.75, 0.2, 0.6]]) audio.tone(f * 2 * p, L * v, d, 'sine', i * 2.4, 0.006);
     }
   }

@@ -10,11 +10,11 @@ const WEST = Math.PI / 2;
 type Winter = Partial<Folk>;
 
 const LILY: Favor = {
-  id: 'lorna', who: 'Lorna', ask: 'There is an old lily pool north of the zoo, behind a wooden gate. Birds stop there when they are tired. Would you look in for me?', yes: 'I will look',
+  id: 'lorna', who: 'Lorna', ask: 'There’s an old lily pool north of the zoo, behind a wooden gate. Birds stop there when they’re tired. Would you look in for me?', yes: 'I’ll look',
   x: 1333, z: -526, label: 'the lily pool', done: 'Looked in on the lily pool for Lorna', thanks: 'You went to the lily pool. Good. Now there are two of us who check on it.',
 };
 const TIN: Favor = {
-  id: 'nadia', who: 'Nadia', ask: 'The Wizard of Oz was written in Chicago, and the Tin Man stands in Oz Park. Would you tell him it is still in print?', yes: 'I will tell him',
+  id: 'nadia', who: 'Nadia', ask: 'The Wizard of Oz was written in Chicago, and the Tin Man stands in Oz Park. Would you tell him it’s still in print?', yes: 'I’ll tell him',
   x: 487, z: -190.5, label: 'the Tin Man in Oz Park', done: 'Told the Tin Man for Nadia', thanks: 'You told him? How did he take it? He never shows much.',
 };
 
@@ -25,19 +25,19 @@ export function neighbors(g: Game) {
     id: 'lorna', name: 'Lorna', job: 'birder', x: 853.7, z: -3214.2, yaw: WEST, does: 'birds', scale: 0.97, hours: [5, 21],
     folk: { skin: 0xe3ad88, hair: 0xa9a7a3, top: 0x6f7a5c, low: 0x5b564a, accent: 0x8a7f63, wear: WEAR.cap | WEAR.vest },
     lines: F.lines(LILY, [
-      (q) => `Shh. ${month(q) < 3 || month(q) > 11 ? 'There may be an owl. There may also be a pine cone.' : month(q) > 5 && month(q) < 9 ? 'Green heron, second branch. No, that is a leaf.' : 'Warblers. They came a thousand miles and they are the size of a thumb.'}`,
-      'The woods belong to the birds. We get the path. It is a fair deal.',
-      'In spring and fall the tall buildings downtown turn lights off at night, so the birds do not get lost. It helps more than you would think.',
-      'Night herons nest at the zoo every summer, in the trees over the visitors. They know it is free.',
+      (q) => `Shh. ${month(q) < 3 || month(q) > 11 ? 'There may be an owl. There may also be a pine cone.' : month(q) > 5 && month(q) < 9 ? 'Green heron, second branch. No, that’s a leaf.' : 'Warblers. They came a thousand miles and they’re the size of a thumb.'}`,
+      'The woods belong to the birds. We get the path. It’s a fair deal.',
+      'In spring and fall the tall buildings downtown turn lights off at night, so the birds don’t get lost. It helps more than you would think.',
+      'Night herons nest at the zoo every summer, in the trees over the visitors. They know it’s free.',
       'The totem pole across the park is the second one. The first went home to British Columbia in 1985.',
     ]),
     then: () => F.offer(LILY),
   };
   const walt: Local = {
-    id: 'walt', name: 'Walt', job: 'chess player', x: 2084.86, z: 959.8, yaw: WEST, mode: 'sit', seat: 0.45, does: 'chess', hours: [7, 23],
+    id: 'walt', name: 'Walt', job: 'chess player', x: 2085.86, z: 959.8, yaw: WEST, mode: 'sit', seat: 0.45, does: 'chess', hours: [7, 23],
     folk: { skin: 0x704327, hair: 0xa9a7a3, top: 0x5a6b78, low: 0x3f4247, accent: 0x6d5f4c, wear: WEAR.vest },
     lines: [
-      'I play both sides. So far it is even.',
+      'I play both sides. So far it’s even.',
       'The pavilion is from 1957. Some of the games are, too.',
       'The man who paid for it made electric organs. That may be why we like it quiet.',
       'The stone king and the stone queen stand at opposite ends. It happens in the best families.',
@@ -51,9 +51,9 @@ export function neighbors(g: Game) {
     lines: [
       'Any requests? I know four songs, so choose carefully.',
       'Trains have stopped here since 1895. They always come in on the chorus.',
-      'This was Polish Downtown. An accordion on this corner was not a joke. It was a job.',
+      'This was Polish Downtown. An accordion on this corner wasn’t a joke. It was a job.',
       'Three streets, six corners. Whichever way you go, you wait for a light.',
-      'Up Damen there is a park in the air, on the old freight line. There is a ramp, so bring wheels.',
+      'Up Damen there’s a park in the air, on the old freight line. There’s a ramp, so bring wheels.',
       'The building shaped like an iron is full of studios. First Friday of the month they leave the doors open.',
     ],
   };
@@ -61,8 +61,8 @@ export function neighbors(g: Game) {
     id: 'paula', name: 'Paula', job: 'dog owner', x: 798.7, z: -2809.3, yaw: WEST, does: 'leash', scale: 0.98, hours: [6, 22],
     folk: { skin: 0xd9a27c, hair: 0x4e3020, top: 0x57798a, low: 0x4a4f57, accent: 0x9a8f7a, wear: WEAR.longHair },
     lines: [
-      'This is Biscuit. He is white. You will have to trust me on that.',
-      'The big dog beach is up at Montrose. This one is for dogs who do not like crowds, or waves, or sand.',
+      'This is Biscuit. He’s white. You’ll have to trust me on that.',
+      'The big dog beach is up at Montrose. This one is for dogs who don’t like crowds, or waves, or sand.',
       'The boats go out at the end of October and come back in May. In between the harbor is ours.',
       'The Belmont Rocks were just down the shore. Gay Chicago spent thirty summers there and painted the stones.',
       'People fish for perch along the harbor wall. Biscuit has offered advice.',
@@ -73,9 +73,9 @@ export function neighbors(g: Game) {
     folk: { skin: 0x9a6038, hair: 0x1f1a19, top: 0x7b6a7d, low: 0x33363c, accent: 0x5f6d58, wear: WEAR.apron | WEAR.longHair },
     lines: F.lines(TIN, [
       'Three floors of used books. The good ones are upstairs. So are the others.',
-      'Everything on the cart is a dollar. That is a price, not a review.',
-      'Nelson Algren lived a few blocks south and wrote about all of this. There is a fountain for him at Division and Ashland.',
-      'Bucktown is named after goats. People kept them in the yard. Now it is strollers.',
+      'Everything on the cart is a dollar. That’s a price, not a review.',
+      'Nelson Algren lived a few blocks south and wrote about all of this. There’s a fountain for him at Division and Ashland.',
+      'Bucktown is named after goats. People kept them in the yard. Now it’s strollers.',
       'If it rains, the cart goes in. If it drizzles, we call it character.',
     ]),
     then: () => F.offer(TIN),

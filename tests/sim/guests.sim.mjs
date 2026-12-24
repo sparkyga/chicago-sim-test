@@ -19,10 +19,14 @@ const look = () => {
     if (q.over) acts.add(q.over);
   }
 };
-for (let i = 0; i < 150 / dt; i++) { s.frame(dt); look(); if (i % 20 === 0) await pause(1); }
+// About one visit in four brings a child. If none has been watched for half a minute by then, everybody goes home and others come.
+for (let i = 0; i < 150 / dt || (kids < 30 / dt && i < 1800 / dt); i++) {
+  s.frame(dt); look(); if (i % 20 === 0) await pause(1);
+  if (i > 150 / dt && i % Math.round(60 / dt) === 0 && !G.all.some((o) => o.kid)) { for (const o of [...G.all]) G.leave(o); was.clear(); }
+}
 t.ok(most > 3 && most <= 8, `up to ${most} visitors, never more than eight`);
 t.ok(pairs > 100 && apart / pairs < 0.05, `who comes together stays together: ${apart} of ${pairs} pictures apart`);
-t.ok(kids > 0 && !alone, `children are never alone (${alone} of ${kids})`);
+t.ok(kids >= 30 / dt && !alone, `children are never alone (${alone} of ${kids})`);
 t.ok(stops >= 1 && acts.size >= 4, `they stop ${stops} times and do ${acts.size} things with their hands`);
 { // two grown-ups in front of a cage, and the thought of talking about it
   const pair = () => G.all.find((o) => o.mate && !o.boss && !o.kid && !o.mate.kid); for (let k = 0; !pair() && k < 60; k++) { for (const o of [...G.all]) G.leave(o); s.run(0.6, undefined, dt); while (G.all.length < 7) { const n = G.all.length; G.enter(true); if (G.all.length === n) break; } }

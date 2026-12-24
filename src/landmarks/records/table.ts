@@ -42,11 +42,11 @@ export function table(g: Game, book: Book, glint: Glint) {
     id: 'nils', name: 'Nils', job: 'regular', x: S.x - 0.80, z: S.z + 0.02, yaw: -PI / 2, mode: 'sit', seat: 0.45,
     folk: { skin: 0xe0ab86, hair: 0xe4e0d6, top: 0x4b5d6e, low: 0x55504a, accent: 0x6f5a45, wear: WEAR.vest },
     lines: [
-      () => (done() ? 'A parking ticket. Finally one that is good for something.' : 'Eleven years this table has been straight. Do not ask me why. Do not look under it.'),
+      () => (done() ? 'A parking ticket. Finally one that’s good for something.' : 'Eleven years this table has been straight. Don’t ask me why. Don’t look under it.'),
       () => (done() ? 'It leans a little toward Milwaukee. So do I.' : 'Everything on this street leans. Not this table.'),
       'The meatball is from Tuesday. We have an understanding.',
       'I come for the coffee. I stay because of the table.',
-      () => `They take the tables in when it gets cold. All but this one. ${cold(g) ? 'It is cold.' : 'You will see.'}`,
+      () => `They take the tables in when it gets cold. All but this one. ${cold(g) ? 'It’s cold.' : 'You’ll see.'}`,
     ],
     pose: (t) => {
       K.rest(); DOING.sit(K, t, 0.021, 0); const p = K.p, c = t % 15, up = ease(c, 9, 10) * (1 - ease(c, 12, 13)), b = bend; p.seat = true; p.hip[1] = 0.545; p.hip[0] = 0;
@@ -71,7 +71,7 @@ export function table(g: Game, book: Book, glint: Glint) {
     const F = new Shape(); for (let i = 0; i < 4; i++) F.box(LEG, 0.0012 + i * 0.0018, -LEG, 0.085 - i * 0.004, 0.0016, 0.055 - i * 0.003, i % 2 ? 0xf0ece0 : 0xe8762c); F.box(LEG + 0.002, 0.0084, -LEG, 0.06, 0.0006, 0.03, 0xe8762c); const ticket = solid(F); ticket.visible = done();
     const { mesh: rec } = record(2, { at: flat(LEG + 0.055, 0.004, -LEG - 0.055, 0.5) }, { uDust: { value: 0.7 } }); rec.visible = !done();
     const board = sign('TODAY: THE SAME', 0.40, 0.2, '#f3ead2', '#23302c'); board.rotation.y = PI / 2; board.position.set(0.98, 0.56, 0.642); board.rotation.y = PI / 2 + PI;
-    B.block([[-HALF, -HALF], [HALF, -HALF], [HALF, HALF], [-HALF, HALF]], 0, TOP + 0.05); B.post(0.82, 0.05, 0.24, 0, 0.9); B.post(-0.82, 0.02, 0.27, 0, 1.4);
+    B.block([[-HALF, -HALF], [HALF, -HALF], [HALF, HALF], [-HALF, HALF]], 0, TOP + 0.05); B.post(0.82, 0.05, 0.24, 0, 0.9); B.post(-0.82, 0.02, 0.27, 0, 1.4); B.solids.posts.at(-1)!.soft = false;
     const s = (on = { top, rec, ball, ticket, y });
     return B.built({ extra: [top, rec, ticket, board], update: (dt, d) => { clock += dt; bend += ((busy ? 1 : 0) - bend) * min(1, dt * 3.5); if (d < 3.2 && free(g)) offer(); }, dispose: () => { if (on === s) on = null; } });
   } });
@@ -98,7 +98,7 @@ export function table(g: Game, book: Book, glint: Glint) {
           if (abs(o.u) > EDGE) { phase = 'fall'; q = 0; falls++; kept = max(0, kept - 2); audio.tone(300, 0.06, 0.2, 'sine', 0.1, 0.01, 130); } else if (kept >= HOLD) { phase = 'fold'; q = 0; }
         } else if (phase === 'fall') {
           // It bounces once, and he puts it back. It has been through worse.
-          o.a *= exp(-4 * dt); if (q - dt < 0.42 && q >= 0.42) { audio.hiss(300, 0.8, 0.25, 0.06, 0, 0.002, 'lowpass'); audio.tone(110, 0.14, 0.08, 'sine', 0, 0.002, 70); say(['That happens to it. Again.', 'Five second rule. Again.', 'It is getting used to you.'][min(2, falls - 1)]); } if (q > 1.6) { phase = 'hold'; q = 0; o.u = 0; o.v = 0; o.a = 0; }
+          o.a *= exp(-4 * dt); if (q - dt < 0.42 && q >= 0.42) { audio.hiss(300, 0.8, 0.25, 0.06, 0, 0.002, 'lowpass'); audio.tone(110, 0.14, 0.08, 'sine', 0, 0.002, 70); say(['That happens to it. Again.', 'Five-second rule. Again.', 'It’s getting used to you.'][min(2, falls - 1)]); } if (q > 1.6) { phase = 'hold'; q = 0; o.u = 0; o.v = 0; o.a = 0; }
         } else { o.v *= exp(-5 * dt); o.a *= exp(-5 * dt); o.u += (0 - o.u) * min(1, dt * 1.5); act.note = ''; if (q - dt < 0.5 && q >= 0.5) { s.ticket.visible = true; busy = false; audio.tone(240, 0.12, 0.05, 'sine', 0, 0.001, 150); audio.hiss(700, 1, 0.12, 0.04); say(`A parking ticket. That will do until ${season()}.`); } if (q > 2.7) { stop(); g.act = null; const r = s.rec; takeRecord(g, book, { n: 2, lies: flat(S.x + LEG + 0.055, s.y + 0.02, S.z - LEG - 0.055, 0.5), from: { x: S.x + LEG + 0.2, z: S.z - 1.0 }, dust: 0.95, color: 0x8b7f70, grab: () => { r.visible = false; } }); return; } }
         s.top.rotation.z = o.a; const drop = phase === 'fall' ? min(q, 0.42) : 0, side = Math.sign(o.u || 1); spin += o.v * dt / 0.026; s.ball.position.set(-(o.u + (phase === 'fall' ? side * 0.35 * min(q, 0.42) : 0)), phase === 'fall' ? (q < 0.42 ? TOP + 0.0255 - 4.5 * drop * drop : max(0.03, 0.03 + 0.14 * sin(min(1, (q - 0.42) / 0.3) * PI))) : TOP + 0.0255, -0.16); s.ball.rotation.z = spin; s.ball.visible = phase !== 'fall' || q < 1.1;
       },

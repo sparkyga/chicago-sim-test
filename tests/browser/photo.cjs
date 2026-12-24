@@ -49,7 +49,7 @@ async function desk() {
   r = await run(() => { sim.garage.forget(); sim.store.data.camera.foot = 'first'; sim.advance(0.4); const c = sim.stage.camera.position, was = c.clone(); tap('KeyK'); sim.advance(0.1); const same = c.distanceTo(was), hid = !sim.game.avatar.root.visible; press('You'); const step = c.distanceTo(was), you = sim.game.avatar.root.visible; tap('Backspace'); sim.advance(0.1); return { same, hid, step, you, on: sim.booth.on }; });
   t.ok(r.same < 0.02 && r.hid && r.step > 0.5 && r.you && !r.on, `from one's own eyes it starts where one looks, and steps back ${r.step.toFixed(1)} m when the figure is wanted`);
   // What the pause must not do: undo a game, or let a message about XP fall out of it.
-  r = await run(() => { sim.game.tutorial.stop(false); sim.menu.open('help'); [...document.querySelectorAll('.help button')].find((e) => e.textContent === 'Take a picture').click(); return sim.menu.isOpen; }); await p.waitForTimeout(150);
+  r = await run(() => { sim.game.tutorial.stop(false); sim.menu.open('help'); [...document.querySelectorAll('.help button')].find((e) => e.textContent === 'Take a picture').click(); return sim.menu.isOpen; }); await p.waitForFunction(() => sim.booth.asked, null, { timeout: 10000 }).catch(() => {}); // the button waits a moment, and on a busy machine a moment is long
   t.ok(!r && (await run(() => { sim.advance(0.1); const on = sim.booth.on; sim.booth.close(); return on; })), 'the page with the controls has a button for it');
   all.push(...errs); await b.close();
 }

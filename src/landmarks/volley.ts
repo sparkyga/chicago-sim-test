@@ -86,10 +86,10 @@ export class Volley {
     g.quests.add({ id: 'kings', name: 'Five in a row', what: 'Beach volleyball: beat five pairs in a row, with Joss. North Avenue Beach has a net all year.', xp: 60, x: spots[0].x, z: spots[0].z, look: spots[0].look, count: () => `${min(5, max(g.games.best('volley') ?? 0, g.store.data.counts[MINE] ?? 0))} of 5` });
     const [jx, jz] = at(north, ...JOSS_AT(north));
     this.local = { id: 'joss', name: 'Joss', job: 'always here', x: jx, z: jz, yaw: north.a - PI / 2 + 1.1, mode: 'stand', folk: joss(false), when: () => this.resting(), lines: [
-      'I never get tired of this. My knees do.', 'Watch the ball, not me. I look the same every day.', () => { const n = g.games.best('volley') ?? 0; return n ? `Your best is ${n === 1 ? 'one pair' : `${n} in a row`}. I remember all of them.` : 'Winners stay on. It is a simple rule and it makes for long evenings.'; }, 'In winter there is one net left, a fire, and the same people. We just fall softer.', 'If they wait in the corner, that is because you keep going there.',
+      'I never get tired of this. My knees do.', 'Watch the ball, not me. I look the same every day.', () => { const n = g.games.best('volley') ?? 0; return n ? `Your best is ${n === 1 ? 'one pair' : `${n} in a row`}. I remember all of them.` : 'Winners stay on. It’s a simple rule and it makes for long evenings.'; }, 'In winter there’s one net left, a fire, and the same people. We just fall softer.', 'If they wait in the corner, that’s because you keep going there.',
     ] };
     g.locals.add(this.local);
-    this.act = { title: 'Beach volleyball', keys: PLAY, easy: true, game: 'volley', update: (dt) => this.update(dt), view: (dt, cam) => this.look(dt, cam), pose: () => this.pose(), cancel: () => this.end(true) };
+    this.act = { title: 'Beach volleyball', keys: PLAY, easy: true, asks: () => this.asks(), game: 'volley', update: (dt) => this.update(dt), view: (dt, cam) => this.look(dt, cam), pose: () => this.pose(), cancel: () => this.end(true) };
     for (const p of PLACES) {
       const L = p.half + 5, ring = (x0: number, x1: number, z0: number, z1: number) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([x, z]) => at(p, x, z));
       g.world.clearing(ring(-L, L, -9.5, 9.5)); g.world.clearing(ring(-L, L, 9, 17.5), { cars: false }); // the picture is taken from there
@@ -159,7 +159,7 @@ export class Volley {
   // --------------------------------------------------------------------- joining --
   private start(l: Live) {
     const { g } = this, P = g.player, C = g.stage.camera, S = g.store.data, m = (this.match = new Match(Math.random, true, l.p.half, [0.5, 0.5, 0.05, 0.05]));
-    this.on = l; this.t = 0; this.flip = false; this.down = ''; this.let.t = 9; this.closed = 0;
+    this.on = l; this.t = this.second = 0; this.flip = false; this.down = ''; this.let.t = 9; this.closed = 0;
     this.row = S.counts[MINE] ?? 0; this.stats = { kills: 0, saves: 0, best: 0, long: 0 };
     this.foot = S.camera.foot; P.autoRun = false;
     g.garage.makeRoom((x, z) => { const [u, w] = l.f.local(x, z); return max(abs(u) - l.p.half - 3, abs(w) - WIDE - 3); });
@@ -173,11 +173,12 @@ export class Volley {
     for (const b of l.them) if (b.x < 0.5) { b.man!.x = 1; }
     this.strong(l);
     g.act = this.act;
-    if (!S.counts[TAUGHT]) { this.go('lesson'); this.note = 'Let go when the rings meet'; g.hud.line('Joss', 'Hold to get ready. Let go when the rings meet.', 5); m.teach(() => { S.counts[TAUGHT] = 1; g.store.touch(); this.begin(0); }); } else this.begin(this.row ? 1 : 0);
+    if (!S.counts[TAUGHT]) { this.go('lesson'); this.note = this.how(); g.hud.line('Joss', 'Hold to get ready. Let go when the rings meet.', 5); m.teach(() => { S.counts[TAUGHT] = 1; g.store.touch(); this.begin(0); }); } else this.begin(this.row ? 1 : 0);
     if (l.seen.y >= 0) m.from(l.seen); // the same ball
   }
   /** The pair on the court gets its strength from how many were beaten before it, and its ways from who they are. */
   private strong(l: Live) { const n = strength(this.row), m = this.match, q = l.pair; m.setLevel(1, n); for (const k of m.mates(1)) { k.skill.run += q.run ?? 0; k.skill.dig += q.dig ?? 0; k.skill.hit += q.hit ?? 0; } }
+  private how() { return this.g.hud.how('Hold Space, let go when the rings meet', 'Hold Hit, let go when the rings meet'); }
   private go(m: Mode) { this.mode = m; this.modeT = 0; }
   private begin(server: 0 | 1) {
     const l = this.on!, m = this.match;
@@ -224,7 +225,7 @@ export class Volley {
     if (this.mode === 'game' || this.mode === 'change' || this.mode === 'five') {
       const behind = this.mode === 'game' && m.pts[1] > m.pts[0], best = g.games.best('volley') ?? 0;
       if (this.row > best) g.games.result('volley', this.row);
-      if (behind && this.row) { S.counts[MINE] = 0; if (!gone) g.hud.say(`The row ends at ${this.row === 1 ? 'one pair' : `${this.row} pairs`}`); } else if (behind) S.counts[MINE] = 0; else if (this.row && !gone) g.hud.say(`${this.row === 1 ? 'One pair' : `${this.row} pairs`} beaten. The row waits for you.`);
+      if (behind && this.row) { S.counts[MINE] = 0; if (!gone) g.hud.say(`The streak ends at ${this.row === 1 ? 'one pair' : `${this.row} pairs`}`); } else if (behind) S.counts[MINE] = 0; else if (this.row && !gone) g.hud.say(`${this.row === 1 ? 'One pair' : `${this.row} pairs`} beaten. The streak waits for you.`);
     }
     g.store.touch();
     l.signs.clear(); l.trail.clear(); l.score.mesh.visible = false;
@@ -238,6 +239,15 @@ export class Volley {
     this.pause(l);
   }
 
+  /** Seconds in which a second E ends the match. */
+  private second = 0;
+  /** In the middle of a match it takes two presses. Before the first ball, between two pairs and on the card there is nothing to lose. */
+  private asks() {
+    const m = this.match;
+    if (!this.on || this.mode !== 'game' || m.phase === 'over' || (!(m.pts[0] + m.pts[1]) && m.phase !== 'rally')) return false;
+    this.second = 2.6; audio.play('click'); return true;
+  }
+
   // --------------------------------------------------------------------- playing --
   private get sideways() { return (this.g.stage.camera.aspect >= 0.95) !== this.flip; }
 
@@ -247,8 +257,9 @@ export class Volley {
     if (input.hit('KeyE') && this.t > 0.4) {
       input.eat('KeyE');
       if (this.mode === 'five') { this.slap(l); return; }
-      g.act = null; this.end(); return;
+      if (this.second > 0 || !this.asks()) { g.act = null; this.end(); return; }
     }
+    this.act.title = (this.second -= dt) > 0 ? g.hud.how('E again ends the match', 'Leave again ends the match') : 'Beach volleyball'; this.act.why = g.hud.how('Finish the match first, or leave it with E', 'Finish the match first, or tap Leave');
     if (input.hit('KeyV')) { this.flip = !this.flip; S.camera.foot = this.foot; }
     if (this.sideways !== this.cam.side) { this.cam.k = 0; // after V, or when a phone was turned
       this.cam.p.copy(g.stage.camera.position); this.cam.q.copy(g.stage.camera.quaternion); this.cam.side = this.sideways; this.written(l); }
@@ -302,7 +313,7 @@ export class Volley {
       case 'jump': this.dust(l, n.man.x + at[0], n.man.z + at[1], 4, 0.9); break;
       case 'dive': sound.dive(near(n.man.x, n.man.z)); this.dust(l, n.man.x + at[0], n.man.z + at[1], 14, 1.7); break;
       case 'point': this.after(l, m, n, mine, loud); break;
-      case 'lesson': if (mine && this.mode === 'lesson') { if (n.good) { sound.claps(1, 0.5, 0.6); l.joss.act(GESTURES.clap(0.9)); } this.note = n.step === 0 ? (n.good ? 'Again' : 'Let go when the rings meet') : n.step === 1 && n.good ? 'Now over the net' : 'Let go when the rings meet'; if (n.good && n.step === 1) this.g.hud.line('Joss', 'Now one at the net. Hold, you jump by yourself. Let go at the top.', 5); } break;
+      case 'lesson': if (mine && this.mode === 'lesson') { if (n.good) { sound.claps(1, 0.5, 0.6); l.joss.act(GESTURES.clap(0.9)); } this.note = n.step === 0 ? (n.good ? 'Again' : this.how()) : n.step === 1 && n.good ? 'Now over the net' : this.how(); if (n.good && n.step === 1) this.g.hud.line('Joss', 'Now one at the net. Hold, you jump by yourself. Let go at the top.', 5); } break;
     }
   }
   /** Faces after a point. */
@@ -316,7 +327,7 @@ export class Volley {
     if (n.side === 0 && n.by.human && kill) this.stats.kills++;
     if (n.side === 0) sound.claps(min(5, 1 + l.watch.length + l.rest.length), 0.5 * loud, kill ? 1.4 : 0.8);
     for (const b of [...l.watch, ...l.rest, l.friend]) if (kill && !b.goal && b.rests === 'stand' && Math.random() < 0.6) b.act(GESTURES.clap(1.3));
-    const [a, b] = m.pts; this.note = `${a} : ${b}${this.row ? `, ${this.row} in a row` : ''}${m.won === null && a === 4 && b === 4 ? ', next one wins' : ''}`;
+    const [a, b] = m.pts; this.note = `${a}-${b}${this.row ? `, ${this.row} in a row` : ''}${m.won === null && a === 4 && b === 4 ? ', next one wins' : ''}`;
   }
 
   /** A game is over. */
@@ -521,7 +532,7 @@ const waits = (m: Match) => m.phase === 'rally' || m.phase === 'toss' || m.phase
 const eases = (m: Match, k: Man) => (m.phase === 'lesson' ? k.id > 0 : !waits(m) || (m.phase === 'ready' && k === m.serving));
 /** Where Joss stands in a break: beside the post on the far side. */
 const JOSS_AT = (p: Place): [number, number] => [-1.7, p.side - 0.1], faceOf = (_p: Place) => -PI / 2 + 0.25;
-const SAYS = [['They were good. Or we were cold. Again?', 'Everybody starts with zero. Again?'], ['The wind did that. Again?', 'My knees say sit down. I say again.'], ['That was a proper row. Again?', 'People stopped to watch. Two, I think.'], ['I will tell this one at home.', 'Nobody here has seen that before. Well, I have.']];
+const SAYS = [['They were good. Or we were cold. Again?', 'Everybody starts at zero. Again?'], ['The wind did that. Again?', 'My knees say sit down. I say again.'], ['Now that was a streak. Again?', 'People stopped to watch. Two, I think.'], ['I’ll tell this one at home.', 'Nobody here has seen that before. Well, I have.']];
 /** The frame of a net beside the court. */
 const off = (f: Frame, at: [number, number]): Frame => { NEAR.world = (x: number, z: number) => f.world(x + at[0], z + at[1]); NEAR.y = (x: number, z: number) => f.y(x + at[0], z + at[1]); NEAR.y0 = f.y0; NEAR.yaw = (h: number) => f.yaw(h); return NEAR as unknown as Frame; };
 const NEAR = {} as { world: Frame['world']; y: Frame['y']; y0: number; yaw: Frame['yaw'] };

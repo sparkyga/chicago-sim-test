@@ -3,9 +3,9 @@ import type { Game } from '../../game/game';
 import type { Carry, Dish } from './food';
 
 const WHO = 'Ro';
-const HELLO = ['Next. That is you.', 'There is a line. You are the line. Go.', 'What do you want. Besides attention.', 'Speak up. The grill is louder than you.', 'Read the board or use your words. Either one.', 'You are blocking my view of nobody. Order.'];
+const HELLO = ['Next. That’s you.', 'There’s a line. You’re the line. Go.', 'What do you want. Besides attention.', 'Speak up. The grill is louder than you.', 'Read the board or use your words. Either one.', 'You’re blocking my view of nobody. Order.'];
 const AGAIN = ['Oh good, you again.', 'You came back. On purpose.', 'My favorite customer. I say that to the pigeons too.'];
-const NO = ['Ketchup. On a hot dog. In this city. Start over.', 'Still no. It is in a locked case for your own good. Start over.', 'I am not mad. I am telling everyone. Start over.', 'One word. It starts with every and ends with thing.'];
+const NO = ['Ketchup. On a hot dog. In this city. Start over.', 'Still no. It’s in a locked case for your own good. Start over.', 'I’m not mad. I’m telling everyone. Start over.', 'One word. It starts with every and ends with thing.'];
 const TOP = ['What goes on it? Think before you talk.', 'And on it? Careful.', 'On it. Say it like you live here.'];
 
 /** Takes an order. Rude, quick, and never about anything that matters. */

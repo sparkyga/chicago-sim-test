@@ -40,7 +40,7 @@ export function journal(g: Game) {
   const quest = (q: Quest, desk: Desk): Row => {
     const done = g.quests.has(q.id), at = d().quests[q.id], stage = !done && q.steps ? g.quests.at(q.id) : 0, n = done ? '' : g.quests.count(q.id);
     return {
-      name: q.name, text: g.quests.text(q), done, note: n || (stage ? `Step ${stage} of ${q.steps!.length}` : ''),
+      name: q.name, text: g.quests.text(q), done, note: n || (!stage || q.steps!.length < 2 ? '' : stage < q.steps!.length ? `Step ${stage} of ${q.steps!.length}` : 'Last step'), // a full bar would look like done
       side: done ? (at > 1e12 ? `Done ${DAY.format(at)}` : 'Done') : [q.x !== undefined ? far(away(q.x, q.z!)) : '', XP(q.xp)].filter(Boolean).join(', '),
       acts: q.x !== undefined && !done ? [['Show', () => desk.show(q.x!, q.z!, q.name)]] : [],
     };
@@ -51,10 +51,10 @@ export function journal(g: Game) {
     const by = (q: Quest) => (q.x === undefined ? 1e9 : away(q.x, q.z!)), rest = open.filter((q) => !busy.includes(q)).sort((a, b) => by(a) - by(b)), secret = QUESTS.filter((q) => q.secret), dark = secret.filter((q) => !g.quests.has(q.id));
     return el('div', '',
       busy.length ? part('Under way', rows(...busy.map((q) => quest(q, desk)))) : null,
-      rest.length ? part(busy.length ? 'Not begun, nearest first' : 'Open, nearest first', rows(...rest.map((q) => quest(q, desk)))) : null,
+      rest.length ? part(busy.length ? 'Not started, nearest first' : 'Open, nearest first', rows(...rest.map((q) => quest(q, desk)))) : null,
       !open.length ? empty('Every quest on the list is done. The ones that are not on the list may be another matter.') : null,
       // Nobody is told how to find these. Whoever has come close to one gets a hint.
-      dark.length ? part(`Secret, ${secret.length - dark.length} of ${secret.length} found`, el('ul', 'secrets', ...dark.sort((a, b) => Number(g.quests.hinted(b)) - Number(g.quests.hinted(a))).map((q) => { const h = g.quests.hinted(q); return el('li', h ? 'warm' : '', el('b', '', '???'), h ? el('span', '', q.hint!) : null); }))) : null,
+      dark.length ? part(`Secret, ${secret.length - dark.length} of ${secret.length} found`, el('ul', 'secrets', ...dark.sort((a, b) => Number(!!g.quests.clue(b)) - Number(!!g.quests.clue(a))).map((q) => { const h = g.quests.clue(q), n = h && g.quests.count(q.id); return el('li', h ? 'warm' : '', el('b', '', '???'), h ? el('span', '', n ? `${h} ${n}.` : h) : null); }))) : null,
       done.length ? part(`Done, ${done.length}`, rows(...done.map((q) => quest(q, desk)))) : null);
   } });
 
@@ -64,7 +64,7 @@ export function journal(g: Game) {
   const game = (q: Pastime, desk: Desk, any: boolean): Row => {
     const n = g.games.rounds(q.id), b = g.games.best(q.id), m = g.games.medal(q.id), at = spots(q), next = q.medals && m < 3 ? `${MEDALS[m + 1]} at ${q.say(q.medals[m])}` : '';
     const more = at.length > 1 ? el('div', 'spots', ...at.slice(0, 9).map((s) => { const c = button('', () => desk.show(s.x, s.z, `${q.name}, ${s.name}`), 'chip'); c.append(s.name, el('small', '', far(s.m))); return c; })) : null;
-    return { name: q.name, lead: q.medals ? medal(m) : any ? el('i') : null, text: [b !== undefined ? `Best: ${q.say(b)}` : n ? 'No best yet' : 'Not played yet', q.also?.()].filter(Boolean).join(', '), note: [next, n ? `${n} ${n === 1 ? 'round' : 'rounds'}` : ''].filter(Boolean).join('. '), side: at.length === 1 ? far(at[0].m) : '', acts: at.length === 1 ? [['Show', () => desk.show(at[0].x, at[0].z, q.name)]] : [], more };
+    return { name: q.name, lead: q.medals ? medal(m) : any ? el('i') : null, text: cap([b !== undefined ? `best: ${q.say(b)}` : q.also?.() ? '' : n ? 'no best yet' : 'not played yet', q.also?.()].filter(Boolean).join(', ')), note: [next, n ? `${n} ${n === 1 ? 'round' : 'rounds'}` : ''].filter(Boolean).join('. '), side: at.length === 1 ? far(at[0].m) : '', acts: at.length === 1 ? [['Show', () => desk.show(at[0].x, at[0].z, q.name)]] : [], more };
   };
   P.add({ id: 'games', title: 'Games', count: () => `${g.games.list.filter((q) => g.games.rounds(q.id) || g.games.best(q.id) !== undefined).length} of ${g.games.list.length} played`, when: () => g.games.list.length > 0, now: () => { const a = g.act; return !!a && g.games.list.some((q) => q.id === a.game || (!!a.title && q.name.startsWith(a.title))); }, build(desk) {
     const l = [...g.games.list].sort((a, b) => a.name.localeCompare(b.name)), won = l.map((q) => g.games.medal(q.id)), any = l.some((q) => q.medals);
@@ -96,7 +96,7 @@ export function journal(g: Game) {
   // ------------------------------------------------- animals, people, fish --
   P.add({ id: 'wildlife', title: 'Wildlife', count: () => `${spotted(d().counts)} of ${WILDLIFE.length}`, build: () => {
     const n = spotted(d().counts);
-    return el('div', '', el('h3', '', `Wildlife, ${n} of ${WILDLIFE.length}`), el('div', 'chips', ...WILDLIFE.map((k) => { const v = !!d().counts[`seen:${k.id}`]; return chip(v ? cap(k.name) : k.hint, v, v ? 'Spotted' : 'Not spotted yet', null); })), n < WILDLIFE.length ? empty('Look at one from close by and it counts. The rest are hints where to look.') : null);
+    return el('div', '', el('h3', '', `Wildlife, ${n} of ${WILDLIFE.length}`), el('div', 'chips', ...WILDLIFE.map((k) => { const v = !!d().counts[`seen:${k.id}`]; return chip(v ? cap(k.name) : k.hint, v, v ? 'Spotted' : 'Not spotted yet', null); })), n < WILDLIFE.length ? empty('Look at one from close by and it counts. The rest are hints on where to look.') : null);
   } });
   P.add({ id: 'locals', title: 'Locals', when: () => g.locals.list.length > 0, count: () => `${g.locals.met} of ${g.locals.list.length} met`, build(desk) {
     const L = g.locals, met = L.list.filter((l) => L.heard(l)), rest = L.list.filter((l) => !L.heard(l)), hood = (x: number, z: number) => g.atlas.hoodAt(x, z)?.name, where = new Map<string, number>();

@@ -31,7 +31,7 @@ export function medals(c: Course, have: number) {
 /** What races put on the screen: the clock at the top, the arrow at the edge, and the two cards. */
 export class Panel {
   private top = el('div', 'race'); private time = el('strong'); private lap = el('span', 'lap'); private gate = el('span', 'gates'); private bar = el('div', 'racebar'); private me = el('i', 'me'); private other = el('i', 'other');
-  private place = el('small'); private diff = el('b'); private delta = el('div', 'racesplit', this.place, this.diff); private hint = el('p'); private hold = el('div', 'racehold', el('i'), el('span')); private lampRow = el('div', 'racelights', el('i'), el('i'), el('i'));
+  private place = el('small'); private diff = el('b'); private delta = el('div', 'racesplit', this.place, this.diff); private hint = el('p'); private hold = el('div', 'racehold', el('i'), el('span')); private told = -9; private lampRow = el('div', 'racelights', el('i'), el('i'), el('i'));
   private arrow = el('div', 'racearrow', el('i'), el('span'));
   readonly card = el('div', 'ask racecard');
   private deltaT = 0; private cardAge = 0;
@@ -64,7 +64,12 @@ export class Panel {
     if (r.rival) { const p = r.rival.at(r.time); let k = 0; while (k < r.total && (r.rival.split(k) ?? 1e9) <= r.time) k++; at(this.other, r.along(p.x, p.z, k)); }
     show(this.hint, !!hint); if (hint) { text(this.hint, hint.text); this.hint.classList.toggle('hot', hint.hot); }
     if (!hint && r.state === 'lights' && !this.races.runs(r.course.id)) { show(this.hint, true); this.hint.classList.remove('hot'); text(this.hint, H.how(`${H.name('KeyW', 'W')} just as they turn green gives a clean start`, 'Push the stick just as they turn green for a clean start')); }
-    show(this.hold, held > 0.02); if (held > 0.02) { (this.hold.firstElementChild as HTMLElement).style.transform = `scaleX(${Math.min(1, held).toFixed(2)})`; text(this.hold.lastElementChild as HTMLElement, key === 'KeyR' ? 'Hold to restart' : 'Hold to leave'); }
+    // Nobody has to take the lesson first. Whoever did not is told how a plane is steered, while it still runs along the water.
+    if (!hint && r.state === 'run' && r.course.kind === 'air' && r.time > 0.8 && r.time < 7 && !this.races.runs(r.course.id) && !this.g.quests.has('solo')) { show(this.hint, true); this.hint.classList.remove('hot'); text(this.hint, H.how(this.g.settings.flyByMouse ? 'It takes off by itself. The mouse steers.' : 'It takes off by itself. A and D steer.', 'It takes off by itself. Your left thumb steers.', 'It takes off by itself. The left stick steers.')); }
+    // Who only tapped the button reads what it wants, too.
+    if (held > 0.02) this.told = r.clock + 1.4;
+    const tell = held > 0.02 || (this.told > r.clock && this.told < r.clock + 1.5);
+    show(this.hold, tell); if (tell) { (this.hold.firstElementChild as HTMLElement).style.transform = `scaleX(${Math.min(1, held).toFixed(2)})`; text(this.hold.lastElementChild as HTMLElement, key === 'KeyR' ? 'Hold to restart' : 'Hold to leave'); }
     const L = r.lamps;
     show(this.lampRow, L >= 0);
     if (L >= 0) { this.lampRow.classList.toggle('go', L > 3); [...this.lampRow.children].forEach((e, i) => e.classList.toggle('on', i < L)); }
@@ -108,7 +113,7 @@ export class Panel {
   open(c: Course) {
     const { races: R, g } = this, H = g.hud, b = R.best(c.id), m = R.medal(c.id), who = g.settings.raceAgainst;
     // My own best run, whoever drives at the pace of the next medal, or nobody.
-    const label = { best: 'My best', gold: m >= 3 ? `The maker, ${stamp(R.pace(c.id))}` : `${MEDALS[m + 1]}, ${stamp(R.pace(c.id))}`, off: 'Nobody' };
+    const label = { best: 'My best', gold: m >= 3 ? `Skyline, ${stamp(R.pace(c.id))}` : `${MEDALS[m + 1]}, ${stamp(R.pace(c.id))}`, off: 'Nobody' };
     const row = el('div', 'racewho', el('span', '', 'Race against'), ...RIVALS.map((id, i) => { const q = this.act(String(i + 1), label[id], () => this.pick(c, id), id === who ? 'on' : ''); q.disabled = !this.can(c, id); q.setAttribute('aria-pressed', String(id === who)); return q; }));
     this.card.classList.remove('done');
     const map = el('canvas'), other = R.other(c), shut = other && R.locked(other.id);
@@ -116,9 +121,9 @@ export class Panel {
     this.card.replaceChildren(
       el('div', 'racehead', el('div', '', el('b', '', c.name), el('p', '', c.line), el('p', 'racefacts', facts(c))), map),
       medals(c, m),
-      el('p', 'racebest', [b === null ? `You have not ${DONE[c.kind]} it yet.` : `Your best: ${stamp(b)}${m ? `, ${MEDALS[m].toLowerCase()}` : ''}.`, shut ? 'Gold opens it the other way round.' : ''].filter(Boolean).join(' ')),
+      el('p', 'racebest', [b === null ? `You have not ${DONE[c.kind]} it yet.` : `Your best: ${stamp(b)}${m ? `, ${MEDALS[m].toLowerCase()}` : ''}.`, shut ? 'Gold opens it the other way around.' : ''].filter(Boolean).join(' ')),
       this.can(c, 'best') || this.can(c, 'gold') ? row : '',
-      el('div', 'answers', this.act(H.name('KeyE', 'E'), 'Start', () => R.begin(c.id), 'go2'), other && !shut ? this.act(H.name('KeyV', 'N'), c.after ? 'The first way round' : 'The other way round', () => R.open(other.id)) : null, this.act(H.name('Backspace', 'Backspace'), 'Not now', () => R.close(), 'leave')));
+      el('div', 'answers', this.act(H.name('KeyE', 'E'), 'Start', () => R.begin(c.id), 'go2'), other && !shut ? this.act(H.name('KeyV', 'N'), c.after ? 'The first way around' : 'The other way around', () => R.open(other.id)) : null, this.act(H.name('Backspace', 'Backspace'), 'Not now', () => R.close(), 'leave')));
     this.cardAge = 0;
     show(this.card, true);
   }
@@ -146,7 +151,7 @@ export class Panel {
     this.card.classList.add('done');
     this.card.replaceChildren(
       el('div', 'racetime', q.medal ? medal(q.medal, 58) : null, el('div', '', el('small', '', c.name), el('strong', '', stamp(q.time))), d === null ? null : el('em', d <= 0 ? 'good' : 'bad', gap(d))),
-      el('p', '', [up ? `${MEDALS[q.medal]}.` : '', q.was === null ? 'First time round.' : q.record ? 'New best.' : `Your best is ${stamp(q.was)}.`, q.misses ? `${q.misses} missed.` : '', lap ? `Best lap ${stamp(lap)}.` : '', !goal ? '' : have < 3 ? `${MEDALS[have + 1]} is ${(q.time - goal).toFixed(2)} s away.` : `There is one more, ${(q.time - goal).toFixed(2)} s away.`].filter(Boolean).join(' ')),
+      el('p', '', q.enough === false ? `${q.misses} of ${q.splits.length} gates missed, so the time does not count. Half of them would do.` : [up ? `${MEDALS[q.medal]}.` : '', q.was === null ? 'First time around.' : q.record ? 'New best.' : `Your best is ${stamp(q.was)}.`, q.misses ? `${q.misses} missed.` : '', lap ? `Best lap ${stamp(lap)}.` : '', !goal ? '' : have < 3 ? `${MEDALS[have + 1]} is ${(q.time - goal).toFixed(2)} s away.` : `There is one more, ${(q.time - goal).toFixed(2)} s away.`].filter(Boolean).join(' ')),
       bars.some((v) => v !== null) ? el('div', 'racebars', ...bars.map((v) => { const e = el('i', (v ?? 0) <= 0 ? 'good' : 'bad'); e.style.setProperty('--h', String(Math.min(1, Math.abs(v ?? 0) / most))); return e; })) : '',
       q.xp ? el('p', 'racexp', `+${q.xp} XP`) : '',
       el('div', 'answers', this.act(H.name('KeyR', 'R'), 'Again', () => r.again(), 'go2'), next ? this.act(H.name('KeyV', 'N'), `Next: ${next.name}`, () => { this.races.leave(); this.races.visit(next.id); }) : '', this.act(H.name('KeyE', 'E'), 'Leave', () => this.races.leave(), 'leave')));

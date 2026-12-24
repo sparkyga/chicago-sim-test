@@ -3,6 +3,7 @@ import { C } from '../../../world/classes';
 import { Shape } from '../../../world/build/shape';
 import type { Kit, Place } from '../kit';
 import { along, bridgeAt, dirAt, EAST, lowAt, midZ, NORTH, pathY, SOUTH, SPLITS, WEST, type P2, type Run } from './line';
+import { room, rooms } from './ways';
 
 /** Colours measured in photographs: concrete, the blue rubber lanes, the dashes, old and new walls, galvanised steel, wine red girders. */
 export const PALE = 0xd6d1c9, LANE = 0x47799d, DASH = 0xf0b84a, WALL = 0xb3a899, COPE = 0xc2b9ab, ZINC = 0x9aa3a8, WINE = 0x6f3538, SOIL = 0x5b4c3d, GREEN = 0x6d7c43;
@@ -31,6 +32,7 @@ export function wire(D: Shape, T: Shape, p: number[][], h = 1.12, o: { rub?: boo
 export function stations(x0: number, x1: number, step = 4) {
   const X = new Set<number>([x0, x1]); for (let x = Math.ceil(x0 / step) * step; x < x1; x += step) X.add(x);
   for (const r of [...NORTH, ...SOUTH]) for (const e of [r.p[0][0], r.p[r.p.length - 1][0]]) if (e > x0 && e < x1) X.add(e);
+  for (const e of [...rooms(-1), ...rooms(1)]) if (e > x0 && e < x1) X.add(e);
   return [...X].sort((a, b) => a - b).filter((x, i, l) => !i || x - l[i - 1] > 0.12);
 }
 const pick = (l: Run[], x: number) => l.find((r) => x < r.p[r.p.length - 1][0] + 0.06) ?? l[l.length - 1];
@@ -45,9 +47,18 @@ export function slope(k: Kit, r: Run, x: number) {
   return { top: [x, y, z], foot: [x + u * d, Math.min(y, d < 13 ? k.ground(x + u * d, z + w * d) : y - d * FALL) - 0.04, z + w * d], d, u, w };
 }
 function bank(k: Kit, r: Run, x0: number, x1: number) {
-  const p = flatPlace(k), D = p.draw, first = r.p[0][0], last = r.p[r.p.length - 1][0], a = Math.max(x0, first), b = Math.min(x1, last), n = Math.max(1, Math.round((b - a) / 2)), s = r.side, v = (q: number[]) => [q[0] - k.x, q[1] - k.y, q[2] - k.z], row = (x: number) => slope(k, r, x), at = [bridgeAt(first - 0.4), bridgeAt(last + 0.4)];
-  const L = Array.from({ length: n + 1 }, (_, i) => row(a + ((b - a) * i) / n));
-  for (let i = 0; i < n; i++) { const [e, f] = [L[i], L[i + 1]]; if (e.d + f.d < 0.6) continue; const q = s > 0 ? [f.top, e.top, e.foot, f.foot] : [e.top, f.top, f.foot, e.foot]; D.quad(v(q[3]), v(q[2]), v(q[1]), v(q[0]), GREEN, M.IVY); p.floors.quad(q[3], q[2], q[1], q[0], 0.4, C.GRASS); }
+  const p = flatPlace(k), D = p.draw, first = r.p[0][0], last = r.p[r.p.length - 1][0], a = Math.max(x0, first), b = Math.min(x1, last), s = r.side, v = (q: number[]) => [q[0] - k.x, q[1] - k.y, q[2] - k.z], row = (x: number) => slope(k, r, x), at = [bridgeAt(first - 0.4), bridgeAt(last + 0.4)];
+  // In steps of 2 m, and in fine ones where a path or stairs come up: there it dips under them.
+  const marks = [a, ...rooms(s).filter((x) => x > a + 0.1 && x < b - 0.1).sort((p, q) => p - q), b], L: ReturnType<typeof slope>[] = [row(a)], low: ReturnType<typeof room>[] = [];
+  for (let i = 0; i + 1 < marks.length; i++) { const [p, q] = [marks[i], marks[i + 1]], w = room(k, s, p, q), n = Math.max(1, Math.round((q - p) / (w ? 0.45 : 2))); for (let j = 1; j <= n; j++) { L.push(row(p + ((q - p) * j) / n)); low.push(w); } }
+  const n = L.length - 1;
+  for (let i = 0; i < n; i++) { const [e, f] = [L[i], L[i + 1]], w = low[i];
+    if (w) {
+      const J = Math.max(1, Math.ceil(Math.max(e.d, f.d) / 0.45)), P = (g: typeof e, j: number) => { const t = j / J, [X, Y, Z] = [0, 1, 2].map((c) => g.top[c] + (g.foot[c] - g.top[c]) * t); return [X, Math.min(Y, w(X, Z)), Z]; };
+      for (let j = 0; j < J; j++) { const q = s > 0 ? [P(f, j), P(e, j), P(e, j + 1), P(f, j + 1)] : [P(e, j), P(f, j), P(f, j + 1), P(e, j + 1)]; D.quad(v(q[3]), v(q[2]), v(q[1]), v(q[0]), GREEN, M.IVY); p.floors.quad(q[3], q[2], q[1], q[0], 0.4, C.GRASS); }
+      continue;
+    }
+    if (e.d + f.d < 0.6) continue; const q = s > 0 ? [f.top, e.top, e.foot, f.foot] : [e.top, f.top, f.foot, e.foot]; D.quad(v(q[3]), v(q[2]), v(q[1]), v(q[0]), GREEN, M.IVY); p.floors.quad(q[3], q[2], q[1], q[0], 0.4, C.GRASS); }
   for (const [c, x, e] of [[at[0], first, L[0]], [at[1], last, L[n]]] as const) if (c && x >= x0 - 0.01 && x <= x1 + 0.01 && e.d > 1.5) {
     const m = e.d + 0.4, low = Math.min(e.foot[1], ...[0.3, 0.7, 1].flatMap((f) => [1.2, -1.2].map((o) => k.ground(e.top[0] + e.u * m * f + e.w * o, e.top[2] + e.w * m * f - e.u * o)))) - 0.7 - k.y, y0 = e.top[1] + 0.35 - k.y, y1 = Math.max(y0 - m * FALL, low + 1.1), K = 5, Y = (d: number) => y0 + ((y1 - y0) * d) / m;
     p.frame(e.top[0] - k.x, 0, e.top[2] - k.z, Math.atan2(-e.w, e.u)); for (const z of [0.18, -0.18]) D.quad([-0.2, low, z], [m, low, z], [m, y1, z], [-0.2, y0, z], WALL, M.CONCRETE, true); D.quad([m, low, 0.18], [m, low, -0.18], [m, y1, -0.18], [m, y1, 0.18], WALL, M.CONCRETE, true);
@@ -73,7 +84,13 @@ export const strip = (x0: number, x1: number) => (k: Kit) => {
     for (const [side, l] of [[-1, NORTH], [1, SOUTH]] as const) {
       const r = pick(l, m), ea: P2 = [a, along(r.p, a)], eb: P2 = [b, along(r.p, b)], deck = r.kind === 'deck' || r.kind === 'gate', ia = split ? (side > 0 ? [a, along(split, a) + 1.5] as P2 : A(-1.5)) : A(side * EDGE), ib = split ? (side > 0 ? [b, along(split, b) + 1.5] as P2 : B(-1.5)) : B(side * EDGE), rise = deck ? 0 : 0.1;
       // The bed, or the pavement of a bridge.
-      const N = side < 0; if (deck) lay(N ? ea : ia, N ? ia : ea, ya - 0.01, N ? eb : ib, N ? ib : eb, yb - 0.01, 0xc3bdb2, M.CONCRETE); else {
+      const N = side < 0, way = r.kind === 'open' ? room(k, side, a, b) : null;
+      if (way) { // it dips under the path or the stairs that arrive here
+        const nx = Math.max(1, Math.ceil((b - a) / 0.45)), nt = Math.max(2, Math.ceil(Math.hypot(ea[0] - ia[0], ea[1] - ia[1]) / 0.4)), P = (i: number, j: number) => { const f = i / nx, t = j / nt, x = a + (b - a) * f, I: P2 = split ? (side > 0 ? [x, along(split, x) + 1.5] : cut(x)(-1.5)) : cut(x)(side * EDGE), X = I[0] + (x - I[0]) * t, Z = I[1] + (along(r.p, x) - I[1]) * t; return [X, Math.min(ya + (yb - ya) * f + rise * t, way(X, Z)), Z]; };
+        for (let i = 0; i < nx; i++) for (let j = 0; j < nt; j++) { const [e, f, g, h] = [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], q = N ? [e, f, g, h] : [h, g, f, e]; D.quad(v(q[0][0], q[0][1], q[0][2]), v(q[1][0], q[1][1], q[1][2]), v(q[2][0], q[2][1], q[2][2]), v(q[3][0], q[3][1], q[3][2]), j ? GREEN : SOIL, j ? M.IVY : M.ROCK); p.floors.quad(q[3], q[2], q[1], q[0], 0.3, C.TRAIL); }
+        floor(N ? ia : A(0), N ? A(0) : ia, ya, N ? ib : B(0), N ? B(0) : ib, yb, C.TRAIL); continue;
+      }
+      if (deck) lay(N ? ea : ia, N ? ia : ea, ya - 0.01, N ? eb : ib, N ? ib : eb, yb - 0.01, 0xc3bdb2, M.CONCRETE); else {
         // A strip of bare soil along the lanes, then what covers the ground.
         const f = 0.12, ma: P2 = [ia[0] + (ea[0] - ia[0]) * f, ia[1] + (ea[1] - ia[1]) * f], mb: P2 = [ib[0] + (eb[0] - ib[0]) * f, ib[1] + (eb[1] - ib[1]) * f];
         lay(N ? ma : ia, N ? ia : ma, N ? ya + rise * f : ya, N ? mb : ib, N ? ib : mb, N ? yb + rise * f : yb, SOIL, M.ROCK, N ? ya : ya + rise * f, N ? yb : yb + rise * f);

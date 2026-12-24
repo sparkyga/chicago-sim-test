@@ -7,7 +7,7 @@ import { OX, OZ } from './plan';
 export interface Flag { x: number; y: number; z: number; w: number; h: number; art: string; /** Hung from the side of a line rather than free: 0 free, 1 hangs straight down, below 0 so light that it opens early. */ hang?: number }
 type Draw = (c: CanvasRenderingContext2D, w: number, h: number) => void;
 
-const COLS = 10, ROWS = 3;
+const COLS = 10, ROWS = 1; // the cloth bends only along the wind: more rows would lie in the same planes
 /** Flags in one draw call. They stream with the real wind and sag when there is none. `arts` draws each picture on its cell of a
  *  4 by 4 sheet, 256 by 160 pixels; everything outside the picture must stay clear. */
 export function flagMesh(flags: Flag[], arts: Record<string, Draw>): THREE.Mesh {

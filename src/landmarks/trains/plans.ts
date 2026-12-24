@@ -51,6 +51,8 @@ export interface Plan {
   yard: Box[];
   /** Pavement spot where a visitor from the map arrives, and what they look at. */
   door: [number, number]; look: [number, number];
+  /** Where that visitor stands instead, if a bus shelter or a tree would be in the way of the look. Passengers still come and go by `door`. */
+  stand?: [number, number];
   /** Way on foot from the door to the foot of each stair, for the tests. */
   walk: [number, number][][];
   /** Said on arrival. */
@@ -224,13 +226,13 @@ export const PLANS: Plan[] = [
     house: { box: [-16.4, 21, -13.8, -5.7], face: -1, hi: [[-3.6, 8.6]], look: 'white' },
     gates: [{ a: [-10, -13.68], b: [-10, -5.82], mid: -9.75, n: 5 }],
     yard: [[-5, 10, -5.7, 2]],
-    door: [-18.6, -18.5], look: [-16.4, -9.6], walk: [[[-17.5, -16], [-17.4, -9], [-15, -8.72], [-11, -8.5], [-9, -8.5], [-2.6, -8.2], [-2.6, -4.2], [-3.9, 0.15]], [[-17.5, -16], [-17.4, -9], [-15, -8.72], [-11, -8.5], [-9, -8.5], [4, -8], [7.6, -4.2], [8.9, 0.3]]],
+    door: [-18.6, -18.5], stand: [-20.2, -8.2], look: [-16.4, -9.6], walk: [[[-17.5, -16], [-17.4, -9], [-15, -8.72], [-11, -8.5], [-9, -8.5], [-2.6, -8.2], [-2.6, -4.2], [-3.9, 0.15]], [[-17.5, -16], [-17.4, -9], [-15, -8.72], [-11, -8.5], [-9, -8.5], [4, -8], [7.6, -4.2], [8.9, 0.3]]],
     say: 'Addison. Get off here for the ballpark, like everyone else.',
   },
   {
     id: 'sheridan', name: 'Sheridan', x: -433.5, z: -3764.7, a: Math.PI, deck: 'plank', floor: 4.89,
     plats: [
-      { lo: 2, from: -63, to: 62, back: [[-63, 5.5], [-50.3, 7.7], [-44.1, 7.9], [62, 6.05]], holes: [[-18.5, -12.2, 4.81, 6.51]], roofs: [[-46, 20]], shelter: 30, stop: -4 },
+      { lo: 2, from: -63, to: 62, back: [[-63, 5.5], [-50.3, 7.7], [-44.1, 7.9], [62, 6.05]], holes: [[-18.5, -12.2, 4.81, 6.51]], roofs: [[-46, 20]], shelter: 30, stop: 3 },
       { hi: 3, from: -69, to: 58, back: [[-69, -6.05], [-60.4, -6], [53.7, -7.9], [58, -7.6]], holes: [[-18.5, -12.3, -5.85, -4.15]], roofs: [[-46, 20]], shelter: 30, stop: -7 },
     ],
     stairs: [{ up: [[-23, 5.66, 0, -12.2, 5.66, 1, 1.5]], to: 0 }, { up: [[-23.1, -5, 0, -12.3, -5, 1, 1.5]], to: 1 }],

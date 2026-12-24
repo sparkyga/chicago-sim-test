@@ -74,7 +74,7 @@ export function drummer(g: Game, book: Book, glint: Glint) {
     id: 'dez', name: 'Dez', job: 'drummer', x: D.x, z: D.z, yaw: D.yaw, mode: 'sit', seat: 0.42, pose, scale: 1.02,
     folk: { skin: 0x6b4128, hair: 0x221a17, top: 0x4f6b54, low: 0x3a3f4a, accent: 0xc98a3a, wear: WEAR.cap | WEAR.vest },
     lines: [
-      () => (traded() ? 'F sharp. The whole corner is in tune now.' : 'That one is a record. It says tsk. I would trade it for something with more ring.'),
+      () => (traded() ? 'F sharp. The whole corner is in tune now.' : 'That one is a record. It says tsk. I’d trade it for something with more ring.'),
       () => (traded() ? 'People slow down for it. Cars especially.' : 'It has to be round, it has to be metal, and it should have been somewhere.'),
       'The buckets had plaster in them, then pickles. The pickle one has the better tone.',
       () => (traded() ? 'If you find the other three, I can do chords.' : 'I tried a pan lid. Too polite.'),
@@ -91,7 +91,7 @@ export function drummer(g: Game, book: Book, glint: Glint) {
     for (const [k, r, c] of [['l', 0.155, 0xf1eee6], ['m', 0.14, 0xe0772e], ['h', 0.125, 0x4f8a5a]] as const) { const [x, h, z] = PLACE[k]; S.cyl(x, z, 0.004, h - 0.012, r, r * 0.86, 20, c, 0, true); S.tube([[x + r, 0.03, z], [x, 0.03, z + r], [x - r, 0.03, z], [x, 0.03, z - r], [x + r, 0.03, z]], [0.009, 0.009, 0.009, 0.009, 0.009], 4, c); S.disc(x, h - 0.011, z, 0.001, 3, c); }
     S.cyl(POLE[0], POLE[2], 0, 0.14, 0.085, 0.085, 14, 0x9aa1a5, M.METAL); S.cyl(POLE[0], POLE[2], 0.13, 0.135, 0.078, 0.078, 14, 0x8d8a83); S.beam([POLE[0], 0.1, POLE[2]], [POLE[0], POLE[1] - 0.004, POLE[2]], 0.022, 0xb58a55);
     S.cyl(0.98, 0.44, 0, 0.09, 0.12, 0.10, 14, 0x3b332d, M.FABRIC, false); S.cyl(0.98, 0.44, 0, 0.008, 0.17, 0.17, 16, 0x3b332d, M.FABRIC); for (let i = 0; i < 7; i++) S.cyl(0.98 + 0.05 * cos(i * 2.2), 0.44 + 0.05 * sin(i * 2.9), 0.01 + i * 0.002, 0.016 + i * 0.002, 0.013, 0.013, 7, i % 3 ? 0xc9ccd0 : 0xb9803c, M.GLOSS);
-    Q.post(0.5, 0.05, 0.42, -0.2, 0.7); Q.post(-0.05, 0, 0.3, -0.2, 1.6); Q.post(POLE[0], POLE[2], 0.12, -0.2, 1);
+    Q.post(0.5, 0.05, 0.42, -0.2, 0.7); Q.post(-0.05, 0, 0.3, -0.2, 1.6); Q.solids.posts.at(-1)!.soft = false; Q.post(POLE[0], POLE[2], 0.12, -0.2, 1);
     const pole = new THREE.Group(); pole.position.set(...POLE); const top = new Shape(); top.cyl(0, 0, -0.02, 0.05, 0.0033, 0.0033, 6, 0xd5d8da, M.METAL); top.ball(0, 0.05, 0, 0.009, 0.006, 0.009, 6, 0x9d3226);
     const { mesh: rec } = record(7, { at: new THREE.Matrix4().makeTranslation(0, 0.012, 0) }, { uDust: { value: 0.25 } }), C = new Shape(); hubcap(C); const cap = solid(C); cap.position.y = 0.004; pole.add(solid(top), rec, cap); rec.visible = !traded(); cap.visible = traded();
     const b = (bits = { rec, cap, pole });
@@ -123,7 +123,7 @@ export function drummer(g: Game, book: Book, glint: Glint) {
         if (!said && t > T.say) { said = 1; talk(g, 'Dez', 'Give it here.', VOICE, [D.x, D.z]); }
         if (!given && t > T.swap) { swap(); audio.hiss(1800, 1, 0.07, 0.06); ring(0.18, 0.2); }
         if (!tried && t > T.try) { tried = true; ring(1.5, 1.9); sway = 1.4; }
-        if (said === 1 && t > T.word) { said = 2; talk(g, 'Dez', 'That is an F sharp. Have you got any more potholes?', VOICE, [D.x, D.z]); }
+        if (said === 1 && t > T.word) { said = 2; talk(g, 'Dez', 'That’s an F sharp. Got any more potholes?', VOICE, [D.x, D.z]); }
         if (g.input.hit('KeyE')) { g.input.eat('KeyE'); end(false); if (g.act === act) g.act = null; return; }
         if (t > T.over) { end(true); const v = here(0.98, 0.98, 0.02); g.act = null; takeRecord(g, book, { n: 7, lies: new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0.5, D.yaw - PI / 2 + PI, 0, 'YXZ')).setPosition(v), from: { x: here(1.5, 0, 0.02).x, z: here(1.5, 0, 0.02).z }, dust: 0.3, color: 0xcfc4b0 }); }
       },

@@ -9,11 +9,14 @@ import { LIGHTS, LIGHTS_AT } from './patch';
 /** The two coloured pictures of the ground, fine around the map and coarse to the horizon. Shared with the far ground of the map itself. */
 export const PLAN = { uNear: { value: null as THREE.DataTexture | null }, uWide: { value: null as THREE.DataTexture | null }, uNearBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uWideBox: { value: new THREE.Vector4(0, 0, 1, 1) } };
 
-export function setPlan(near: Sheet, wide: Sheet) {
+/** `again` paints one of them once more. They are 13 MB on phones and 50 on computers, so only the graphics chip keeps them; it asks for them again when the browser had taken its memory away. */
+export function setPlan(near: Sheet, wide: Sheet, again: (s: Sheet) => Uint8Array) {
   for (const [s, t, b] of [[near, PLAN.uNear, PLAN.uNearBox], [wide, PLAN.uWide, PLAN.uWideBox]] as const) {
     const q = new THREE.DataTexture(s.px, s.w, s.h, THREE.RGBAFormat);
     q.colorSpace = THREE.SRGBColorSpace;
     q.magFilter = THREE.LinearFilter; q.minFilter = THREE.LinearMipmapLinearFilter; q.generateMipmaps = true; q.anisotropy = 8;
+    let px: Uint8Array | null = s.px; s.px = new Uint8Array(0);
+    Object.defineProperty(q.image, 'data', { get: () => (px ??= again(s)) }); q.onUpdate = () => { px = null; };
     q.needsUpdate = true;
     t.value?.dispose();
     t.value = q; b.value.set(...s.box);
@@ -132,20 +135,20 @@ export function spanMaterial() {
 /** What lights far away share: how big a point is, and how much of it haze and distance leave. Down a straight street many lamps fall into
  *  one spot of the picture. From the air they may add up to a bright line, but seen from the street they would end in a white blot. */
 const LIGHT = /* glsl */ `
-uniform float uNight, uScale, uFrom, uTime, uUp; uniform vec2 uFog; uniform vec4 uGrid; varying vec3 vC;
+uniform float uNight, uScale, uFrom, uTime, uUp; uniform vec2 uFog; uniform vec4 uGrid; varying vec3 vC; varying float vSoft; // 1: a small light with a wide glow
 ${LIGHTS_AT}
 void light(vec3 at, vec3 c, float size) {
   vec4 p = viewMatrix * vec4(at, 1.0);
   float r = length(p.xyz), f = 1.0 - exp(-pow(max(r - uFog.x, 0.0) * uFog.y, 1.2)) * (1.0 - smoothstep(9000.0, 16000.0, r)), px = uScale * size / r, least = 1.7 * pow(max(uScale / 370.0, 0.6), 0.8);
   float high = smoothstep(12.0, 90.0, uUp), many = least / uScale * r * r / (40.0 * max(8.0, abs(cameraPosition.y - at.y)));
   vC = c * uNight * (1.0 - f) * smoothstep(uFrom, uFrom * 1.6, r) * mix(1.0, 1.25, high) / ((1.0 + r / 2600.0) * pow(1.0 + many, mix(0.95, 0.35, high)));
-  gl_Position = projectionMatrix * p;
+  gl_Position = projectionMatrix * p; vSoft = 0.0;
   vec4 q = projectionMatrix * vec4(p.xyz * (1.0 - min(0.04, mix(16.0, 34.0, high) / r)), 1.0); // it shines through the crown next to it, but not through houses farther in front
   gl_Position.z = q.z / q.w * gl_Position.w;
-  gl_PointSize = uNight < 0.02 || r < uFrom ? 0.0 : clamp(px, least, 9.0);
+  gl_PointSize = uNight < 0.02 || r < uFrom ? 0.0 : clamp(px, least, max(9.0, uPaintS.w * uScale / r));
 }
 `;
-const DOT = 'varying vec3 vC; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(vC * smoothstep(1.0, 0.3, d), 1.0); }';
+const DOT = 'varying vec3 vC; varying float vSoft; void main() { float d = length(gl_PointCoord - 0.5) * 2.0, g = max(1.0 - d, 0.0); gl_FragColor = vec4(vC * mix(smoothstep(1.0, 0.3, d), g * g * 0.8 + pow(g, 5.0) * 1.3, vSoft), 1.0); }';
 const points = (name: string, vertexShader: string) => new THREE.ShaderMaterial({
   name, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: LIGHT + vertexShader, fragmentShader: DOT,
   uniforms: { ...LIGHTS, uGrid: U.uGrid, uNight: U.uNight, uFog: U.uFog, uTime: U.uTime, uScale: { value: 370 }, uFrom: { value: 70 }, uUp: { value: 0 } },
@@ -157,8 +160,10 @@ export const lampPoints = () => points('beyond-lamps', `attribute float kind;
     vec4 w = modelMatrix * vec4(position, 1.0);
     float h = fract(sin(dot(w.xz, vec2(12.9898, 78.233))) * 43758.5);
     vec3 c = h < 0.72 ? vec3(1.0, 0.62, 0.30) : vec3(1.0, 0.84, 0.62);
-    if (uTouched > 0.0 && kind < 0.5) c = lampAt(c, paintAt(w.xz)) * (1.0 - darkAt(w.xz));
-    light(w.xyz, kind > 0.5 ? vec3(1.0, 0.06, 0.03) * (h < 0.5 ? 1.3 : 0.25 + 1.6 * pow(max(0.0, sin(uTime * 2.1 + h * 40.0)), 3.0)) : c, kind > 0.5 ? 2.6 : 1.5);
+    float wide = 1.5, soft = 0.0;
+    if (uTouched > 0.0 && kind < 0.5) { vec3 k = paintAt(w.xz); c = lampAt(c, k) * (1.0 - darkAt(w.xz)); wide += uPaintS.w * (k.z + 0.7 * k.y + 1.1 * k.x); soft = min(1.0, (k.x + k.y + k.z) * uPaintS.w * 0.1); if (kind > 0.1) c *= kind > 0.3 ? k.y : kind > 0.2 ? k.z : k.x * min(1.0, uPaintS.w * 0.02); } // 0.15, 0.25 and 0.35: lamps that are only there while they are white, red or blue
+    else if (kind > 0.1 && kind < 0.5) c = vec3(0.0);
+    light(w.xyz, kind > 0.5 ? vec3(1.0, 0.06, 0.03) * (h < 0.5 ? 1.3 : 0.25 + 1.6 * pow(max(0.0, sin(uTime * 2.1 + h * 40.0)), 3.0)) : c, kind > 0.5 ? 2.6 : wide); vSoft = soft;
   }`);
 
 /** Cars on the expressways and main streets at night: white where they come towards the eye, red where they go away. They move along their stretch of road by themselves. */
@@ -167,5 +172,5 @@ export const carPoints = () => points('beyond-cars', `attribute vec2 way; attrib
     float s = mod(run.z + uTime * run.y, run.x);
     vec4 w = modelMatrix * vec4(position + vec3(way.x * s, 0.0, way.y * s), 1.0);
     float to = dot(way, normalize(cameraPosition.xz - w.xz));
-    light(w.xyz, to > 0.0 ? vec3(1.0, 0.93, 0.78) * (0.35 + 0.75 * to) : vec3(1.0, 0.09, 0.05) * (0.25 - 0.55 * to), 1.3);
+    light(w.xyz, to > 0.0 ? vec3(1.0, 0.93, 0.78) * (0.35 + 0.75 * to) : vec3(1.0, 0.09, 0.05) * (0.25 - 0.55 * to), 1.3); vC *= 1.0 - uPaintE.w;
   }`);

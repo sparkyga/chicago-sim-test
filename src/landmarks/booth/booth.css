@@ -20,7 +20,8 @@
 .pbooth .paper { position: absolute; left: 50%; top: 0; width: var(--sw); margin-left: calc(var(--sw) / -2); transform-origin: 50% 0; filter: drop-shadow(0 10px 26px #000b); }
 .pbooth .paper canvas { display: block; width: 100%; }
 .pbooth.paper-on { background: radial-gradient(ellipse at 50% 50%, #1b1512c4, #0c0908ea); pointer-events: auto; }
-@media (orientation: portrait) { .pbooth .four { left: 50%; top: calc(50% + var(--pw) * .5 + 20px); transform: translateX(-50%); grid-auto-flow: column; } }
+/* Upright: the buttons for the thumb are below the pane on the right, so the four go up beside the lamps and the pose to the left. */
+@media (orientation: portrait) { .pbooth .four { left: auto; right: calc(50% - var(--pw) * .5); top: calc(50% - var(--pw) * .375 - 30px); transform: none; grid-auto-flow: column; gap: 5px; } .pbooth .pick { left: 35%; } }
 /* Strips in the journal. */
 .stripbox { display: flex; flex-wrap: wrap; gap: 12px; }
 .stripbox figure { margin: 0; width: 96px; }

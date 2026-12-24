@@ -19,10 +19,12 @@ uniform vec4 uRing; // where the band begins, trees in it, first one drawn, vert
 uniform vec2 uNear; // between these distances the shape turns into the next, simpler one
 uniform vec3 uEye;
 uniform float uPx;
+uniform vec4 uPast;
 ivec2 cellAt(int i) { return ivec2(i & ${W - 1}, i >> 10); }
 void grow(out vec3 p, out vec3 n, out vec4 more, out vec4 who, out float shade, out vec3 foot, out float dist, out vec3 way, out float thin) {
   int t = int(uRing.x + mod(uRing.z + ii, uRing.y) + 0.5) * 2;
   vec4 A = texelFetch(uTrees, cellAt(t), 0), B = texelFetch(uTrees, cellAt(t + 1), 0);
+  if (uPast.w < 1.0 && distance(A.xz, uPast.xy) < uPast.z) B.xy *= uPast.w * (0.85 + 0.4 * fract(B.w * 7.3)); // the trees along a street were young once
   int o = int(B.z + 0.5) * int(uRing.w + 0.5) * 4 + int(vi + 0.5) * 4;
   vec4 a = texelFetch(uShape, cellAt(o), 0), b = texelFetch(uShape, cellAt(o + 1), 0), c = texelFetch(uShape, cellAt(o + 2), 0);
   more = texelFetch(uShape, cellAt(o + 3), 0);
@@ -84,6 +86,8 @@ function material(uniforms: Record<string, { value: unknown }>) {
         #endif
         if (vKind > 0.5 && vKind < 1.5 && vFull < 0.02) discard;
       }
+      // A lens that is pushed into a crown looks out of a ragged hole in it, not at the inside of its leaves.
+      if (vKind > 0.5) { float by = length(cameraPosition - vWP); if (by < 3.9 && by < 2.7 + 1.2 * vnoise3(vWP * 4.0)) discard; }
       vec3 c = uBark[int(vSort + 0.5)] * (1.05 + 0.5 * vTone);
       float hold = 0.8, a = 1.0;
       vec3 lean = vec3(0.0);
@@ -176,7 +180,7 @@ function depth(uniforms: Record<string, { value: unknown }>) {
   const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   m.customProgramCacheKey = () => 'grove-depth';
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uTime: U.uTime, uWind: U.uWind }, G, PATCH, uniforms);
+    Object.assign(s.uniforms, { uTime: U.uTime, uWind: U.uWind, uPast: U.uPast }, G, PATCH, uniforms);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime;\nuniform vec2 uWind;\n${READ}\n${YEAR.replace('uniform float uDay;', 'uniform float uDay; uniform vec4 uPatch, uIn[5];').replace('float seed, int row)', 'float seed, int row, float uDay)')}\nvarying vec3 vWP;\nvarying vec2 vP;\nflat varying float vKind, vTone;\nflat varying vec4 vWas;`)
       .replace('#include <begin_vertex>', `vec3 gn, gf; vec4 gm, gw; float gs, gd, gt; vec3 transformed, go; grow(transformed, gn, gm, gw, gs, gf, gd, go, gt);
         vWP = transformed; vP = gm.xy; vKind = gm.z; vTone = gw.y; vWas = vec4(wear(gw.x, gw.y, 0, uDay).a, wear(gw.x, gw.y, 1, uDay).a, 0.0, 0.0); float least = vWas.x, most = vWas.x;

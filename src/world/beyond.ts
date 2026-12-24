@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { blockMaterial, carPoints, lampPoints, landMaterial, rowMaterial, setPlan, spanMaterial } from '../render/beyond';
 import { U } from '../render/materials';
-import type { BeyondTile, PlanGeo, RowGeo } from './build/beyond';
+import { sheet, type BeyondTile, type PlanGeo, type RowGeo } from './build/beyond';
 import type { BoxGeo } from './build/buildings';
 import type { World } from './world';
 
@@ -15,6 +15,8 @@ interface Own { houses: THREE.Mesh; trees: THREE.Mesh | null; n: number }
 /** Distances in metres to the nearest side of a tile, for an eye in the street and one high up: single houses and trees to the first, rows
  *  and clumps to the second, from there on only what is tall. From the street other houses hide what is far away. */
 const FULL = { one: [900, 2200], rows: [2800, 7600] }, LITE = { one: [560, 1050], rows: [1500, 3400] };
+/** From this height on nobody can tell a row from its houses. */
+export const HIGH = 2400;
 /** Tiles along each side of a piece of the city's tall and wide buildings and lights. */
 const BIG = 4;
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -54,7 +56,7 @@ export class Beyond {
     this.index = index;
     const plan = this.job<PlanGeo>({ type: 'plan', url: new URL(`${base}/plan.bin`, location.href).href, lite: this.world.lite });
     const near = new Map(index.near.map(([i, j]) => [j * index.nx + i, `${i}_${j}.bin`])), at = new Map(index.far.map((f) => [f[1] * index.nx + f[0], f]));
-    // Tiles of the map and the ones with single houses stay by themselves. Farther out four go into one, or sixteen: every piece is a draw call.
+    // Tiles of the map and the ones with single houses stay by themselves. Farther out four go into one, or sixteen: every piece costs a draw call for its houses and one for its trees.
     const sets: { i: number; j: number; n: number; keys: number[] }[] = [], used = new Set<number>(), A = index.around, inner = (i: number, j: number) => i >= A && j >= A && i < A + this.world.man.nx / this.world.man.far && j < A + this.world.man.nz / this.world.man.far;
     for (const n of [4, 2]) for (let j = 0; j < index.nz; j += n) for (let i = 0; i < index.nx; i += n) {
       const all = Array.from({ length: n * n }, (_, q) => [i + (q % n), j + Math.floor(q / n)]).filter(([u, v]) => u < index.nx && v < index.nz), keys = all.map(([u, v]) => v * index.nx + u);
@@ -97,22 +99,26 @@ export class Beyond {
   }
 
   private ground(p: PlanGeo) {
-    setPlan(p.near, p.far);
-    for (const g of p.land) {
-      const q = new THREE.BufferGeometry();
-      q.setAttribute('position', new THREE.BufferAttribute(g.pos, 3)); q.setAttribute('normal', new THREE.BufferAttribute(g.nrm, 4, true)); q.setAttribute('cls', new THREE.BufferAttribute(g.cls, 1));
-      q.setIndex(new THREE.BufferAttribute(g.idx, 1));
-      this.add(new THREE.Mesh(q, this.mat.land), g.x, 0, g.z);
+    const { cls } = p;
+    setPlan(p.near, p.far, (s) => { const near = s === p.near; return sheet(near ? cls.near : cls.far, s.of[0], s.of[1], s.box, s.of[2]).px; });
+    // The ground in four quarters. It has few triangles, and one looks at two or three of the quarters at a time.
+    for (const L of [0, 1, 2, 3].map((q) => p.land.filter((g) => (g.x > 0 ? 1 : 0) + (g.z > 0 ? 2 : 0) === q)).filter((l) => l.length)) {
+      const n = L.reduce((s, g) => s + g.cls.length, 0), pos = new Float32Array(n * 3), nrm = new Int8Array(n * 4), cls = new Uint8Array(n), idx = new Uint32Array(L.reduce((s, g) => s + g.idx.length, 0)), q = new THREE.BufferGeometry(); let v = 0, o = 0;
+      for (const g of L) { for (let i = 0; i < g.pos.length; i += 3) { pos[v * 3 + i] = g.pos[i] + g.x; pos[v * 3 + i + 1] = g.pos[i + 1]; pos[v * 3 + i + 2] = g.pos[i + 2] + g.z; } nrm.set(g.nrm, v * 4); cls.set(g.cls, v); for (const i of g.idx) idx[o++] = v + i; v += g.cls.length; }
+      q.setAttribute('position', new THREE.BufferAttribute(pos, 3)); q.setAttribute('normal', new THREE.BufferAttribute(nrm, 4, true)); q.setAttribute('cls', new THREE.BufferAttribute(cls, 1)); q.setIndex(new THREE.BufferAttribute(idx, 1));
+      this.add(new THREE.Mesh(q, this.mat.land), 0, 0, 0);
     }
     const d = new THREE.BufferGeometry(), P = p.decks.pos;
     d.setAttribute('position', new THREE.BufferAttribute(P, 3)); d.setAttribute('cls', new THREE.BufferAttribute(p.decks.cls, 1)); d.setIndex(new THREE.BufferAttribute(p.decks.idx, 1));
     d.computeVertexNormals();
-    for (const g of pieces(d, (v) => (Math.floor(P[v * 3] / 8192) + 8) * 16 + Math.floor(P[v * 3 + 2] / 8192) + 8)) this.add(new THREE.Mesh(g, this.mat.span), 0, 0, 0);
+    this.add(new THREE.Mesh(d, this.mat.span), 0, 0, 0); // all bridges together are twenty thousand triangles
     this.walls = p.walls;
     const [a, b] = [p.near, p.far];
     this.sheets = [{ cls: p.cls.far, ...size(p.cls.far, b.box), x: b.box[0], z: b.box[1] }, { cls: p.cls.near, ...size(p.cls.near, a.box), x: a.box[0], z: a.box[1] }];
-    this.root.visible = true;
-    this.world.around(true);
+    // Its programs first, or the picture would stand still while the graphics chip gets them ready.
+    const some = new THREE.Group(), none = new THREE.BufferGeometry(), show = () => { this.root.visible = true; this.world.around(true); this.eye.x = 1e9; };
+    for (const k of ['position', 'normal']) none.setAttribute(k, new THREE.BufferAttribute(new Float32Array(9), 3)); for (const m of [this.mat.land, this.mat.block, this.mat.row, this.mat.span]) some.add(new THREE.Mesh(none, m));
+    if (this.world.warm) this.world.warm(some).then(show, show); else show();
   }
 
   /** Tall and wide buildings and lights of a large piece of the city. */
@@ -159,16 +165,16 @@ export class Beyond {
     const dark = U.uNight.value > 0.1;
     if (Math.hypot(eye.x - this.eye.x, eye.z - this.eye.z) > 6 || Math.abs(up - this.up) > 3) {
       this.eye.copy(eye); this.up = up;
-      const D = this.reach(up), F = this.reach(up, 'rows');
+      const D = up > HIGH ? 0 : this.reach(up), F = this.reach(up, 'rows');
       for (const p of this.patches) {
-        const d = this.at(p), here = d < D + (p.single ? 90 : 0), own = p.own;
-        if (p.url && d < D + 250 && p.state === 'none' && p.failed < 3) void this.fetch(p); else if (own && d > D + 900) this.drop(p);
+        const d = this.at(p), r = up > HIGH ? Math.hypot(d, up) : d, here = d < D + (p.single ? 90 : 0), own = p.own;
+        if (p.url && d < D + 250 && p.state === 'none' && p.failed < 3) void this.fetch(p); else if (own && d > this.reach(up) + 900) this.drop(p);
         // Until its single houses are there a tile keeps its rows. But not where blocks of the map are loaded: the rows would stand in front of
         // their houses, and a clump of trees seen from inside looks like a pyramid.
         p.single = here && (p.url ? !!own || (p.mapped && d < this.world.radius) : p.mapped);
         if (own) { own.houses.visible = here; if (own.trees) { own.trees.visible = here; this.world.thin(own.trees.geometry as THREE.InstancedBufferGeometry, own.n * this.world.share(d + p.half), d + p.half); } }
-        if (p.rows) { p.rows.visible = !p.single && d < F; (p.rows.geometry as THREE.InstancedBufferGeometry).instanceCount = Math.ceil(p.nr * (1 - 0.55 * smooth(2500, 7000, d))); } // the largest come first
-        if (p.crowns) { p.crowns.visible = !p.single && d < F; this.world.thin(p.crowns.geometry as THREE.InstancedBufferGeometry, p.nc * (this.world.lite ? 0.6 : 1) * (1 - 0.7 * smooth(1800, 6000, d)), 1e9); } // the shader widens the rest
+        if (p.rows) { p.rows.visible = !p.single && d < F; (p.rows.geometry as THREE.InstancedBufferGeometry).instanceCount = Math.ceil(p.nr * (1 - 0.55 * smooth(2500, 7000, r))); } // the largest come first
+        if (p.crowns) { p.crowns.visible = !p.single && d < F; this.world.thin(p.crowns.geometry as THREE.InstancedBufferGeometry, p.nc * (this.world.lite ? 0.6 : 1) * (1 - 0.7 * smooth(1800, 6000, r)), 1e9); } // the shader widens the rest
       }
       const [near, far] = this.world.lite ? [F, F + 2500] : [9000, 13000]; // from there on only what is over 20 m and over 32 m high
       for (const b of this.blocks) { const d = this.at(b), n = b.upTo[d < F ? 3 : d < near ? 2 : d < far ? 1 : 0]; b.mesh.visible = n > 0; b.mesh.geometry.setDrawRange(0, n); }

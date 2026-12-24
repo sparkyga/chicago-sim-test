@@ -69,9 +69,14 @@ t.ok(R.best('oval') === Math.min(...Object.values(time)) && D.best['race:oval'] 
 { R.on.again(); drive(60, keys); const q = R.on.result; t.ok(near(q.time, q.was, 0.02) && (q.record || q.xp === 0), `the same run again gives ${q.time}, best was ${q.was}, and pays ${q.xp}`); s.run(0.6); }
 t.ok(R.on.rival && document.body.classList.contains('raced'), 'the ghost drives along');
 
+{ // Whoever leaves out more than half of the gates gets round, but has no time and no medal.
+  const n = c.gates.length * (c.laps ?? 1), kept = { best: D.best['race:oval'], m: D.counts['race:oval:m'] }, tape = { pack: () => ({}) }; delete D.best['race:oval']; delete D.counts['race:oval:m'];
+  const go = (misses) => { const q = R.finish(c, c.medals[0] - 1, [], [], misses, tape, 'boat'); return [q.medal, q.record, R.medal('oval')].join(); }, few = go(Math.floor(n / 2) + 1), half = go(Math.floor(n / 2));
+  t.ok(few === '0,false,0' && half === '1,true,1', `${Math.floor(n / 2) + 1} of ${n} gates missed: ${few}; ${Math.floor(n / 2)} missed: ${half}`); D.best['race:oval'] = kept.best; D.counts['race:oval:m'] = kept.m; }
+
 // ---- restart and leave have to be held
 R.on.again(); drive(60, null, (r) => r.t > 3);
-s.tap('KeyR'); s.tap('KeyE'); s.run(0.2); t.ok(R.on.state === 'run', 'a tap on R or E does nothing');
+s.tap('KeyR'); s.tap('KeyE'); s.run(0.2); t.ok(R.on.state === 'run', 'a tap on R or E does nothing'); t.ok(R.on.hint.text === 'Hold E to leave', 'but says that it wants to be held');
 s.hold('KeyR', 0.6); t.ok(R.on.state === 'lights' && R.on.t === 0 && near(R.on.v.x, c.start.x, 0.01), 'R held starts again');
 s.run(5, () => R.on.state === 'run'); s.hold('KeyE', 0.6); t.ok(!R.on && !g.act, 'E held leaves'); await land(); s.run(0.3);
 t.ok(g.garage.riding && Math.hypot(g.player.x - c.start.x, g.player.z - c.start.z) < 30, 'and the boat is still there, since everybody has that one');

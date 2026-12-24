@@ -62,7 +62,7 @@ export const PLACES: Place[] = [
   p('southpond', 'South Pond', 1420, -300, 48, 'The Nature Boardwalk goes all the way around.', { alt: 'Nature Boardwalk' }),
   p('grant', 'Grant Monument', 1591, -273, 26, 'Ulysses S. Grant on a stone arch, 1891.', { alt: 'statue horse' }),
   p('northbeach', 'North Avenue Beach', 2098, -664, 110, 'The beach house is shaped like a lake steamer.', { big: true, alt: 'Castaways beach house boat' }),
-  p('passerelle', 'Lincoln Park Passerelle', 1861, -516, 36, 'The footbridge over the drive, a steel arch from 1940.', { alt: 'North Avenue pedestrian bridge overpass Lake Shore Drive' }),
+  p('passerelle', 'Lincoln Park Passerelle', 1861, -516, 36, 'The footbridge over the Drive, a steel arch from 1940.', { alt: 'North Avenue pedestrian bridge overpass Lake Shore Drive' }),
   p('chess', 'Chess Pavilion', 2073, -964, 28, 'Chess by the lake since 1957.'),
   p('couch', 'Couch Tomb', 1541, -785, 18, 'Left over from when Lincoln Park was a cemetery.', { alt: 'mausoleum grave' }),
   p('lincoln', 'Standing Lincoln', 1638, -819, 20, 'Augustus Saint-Gaudens, 1887.', { alt: 'Abraham statue' }),
@@ -79,6 +79,9 @@ export const PLACES: Place[] = [
   p('pequods', 'Pequod’s Pizza', -1190, 217, 18, 'Deep dish with a ring of burnt cheese.', { alt: 'pizza deep dish' }),
   p('steppenwolf', 'Steppenwolf Theatre', 109, -821, 28, 'The company moved to Halsted in 1991.'),
   // Old Town and Gold Coast
+  p('oldtowngate', 'Old Town gate', 1260, -1006, 20, 'An iron arch over the sidewalk of Wells Street. It has no door.'),
+  p('germania', 'Germania Club', 1487, -1042, 36, 'Built in 1889 for a club that began as a German men\'s choir.', { alt: 'Germania Place' }),
+  p('latin', 'Latin School of Chicago', 1552, -1022, 42, 'A private school, founded in 1888. It fills three buildings around here.'),
   p('stmichael', 'St. Michael in Old Town', 763, -849, 32, 'Its walls stood through the 1871 fire.', { alt: 'church' }),
   p('secondcity', 'The Second City', 1253, -931, 24, 'Comedy since 1959.', { alt: 'improv' }),
   p('zanies', 'Zanies', 1243, -1051, 16, 'Stand-up on Wells Street since 1978.', { alt: 'comedy' }),

@@ -96,18 +96,17 @@ const pairs = (a: number, b: number) => { const f = frames(a, b); return f.slice
 
 /** Ground plan of the plain box in the distant layer. It reaches a little beyond the walls. */
 const PLAN: P2[] = [...Array.from({ length: 27 }, (_, i) => at(i * 2, i > 3 && i < 10 ? 38.5 : 32)), [-362.8, -3066], [-362.8, -3207], [-376, -3226], [-512, -3226], [-552, -3224]];
-/** Take that box out of the distant layer. Returns how many triangles went. */
-export function unbox(w: World): number {
-  let n = 0;
-  for (const o of w.root.children) {
-    if (!(o instanceof THREE.Mesh) || !o.geometry.getAttribute('fst') || Math.hypot(o.position.x - OX, o.position.z - OZ) > 1500) continue;
-    const P = o.geometry.getAttribute('position'), I = o.geometry.index as THREE.BufferAttribute, X = o.position.x, Z = o.position.z, was = n;
+/** Take that box out of the distant layer. `count` hears how many triangles went, once for every tile. */
+export function unbox(w: World, count: (n: number) => void) {
+  const one = (o: THREE.Object3D) => {
+    if (!(o instanceof THREE.Mesh) || !o.geometry.getAttribute('fst') || Math.hypot(o.position.x - OX, o.position.z - OZ) > 1500) return;
+    const P = o.geometry.getAttribute('position'), I = o.geometry.index as THREE.BufferAttribute, X = o.position.x, Z = o.position.z; let n = 0;
     for (let t = 0; t < I.count; t += 3) {
       const v = [I.getX(t), I.getX(t + 1), I.getX(t + 2)];
       if (v[0] === v[1] || Math.abs(P.getX(v[0]) + X - OX) > 110 || Math.abs(P.getZ(v[0]) + Z - OZ) > 110 || !v.every((i) => inside(PLAN, P.getX(i) + X, P.getZ(i) + Z))) continue;
       I.setX(t + 1, v[0]); I.setX(t + 2, v[0]); n++;
     }
-    if (n > was) I.needsUpdate = true;
-  }
-  return n;
+    if (n) { I.needsUpdate = true; count(n); }
+  };
+  w.root.children.forEach(one); w.onFar.push(one); // some tiles come after the start
 }

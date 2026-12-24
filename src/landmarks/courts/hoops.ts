@@ -79,6 +79,8 @@ export interface Round {
   over(s: Shot): void;
   /** The player wants to leave. */
   quit(): void;
+  /** Is there something to lose? Then it asks for a second E, and says so. */
+  asks(): boolean;
   /** It ends here and now, whatever was going on. */
   stop(): void;
   /** Should the view stay beside the shoulder? A number says how many metres to the right. */
@@ -136,7 +138,7 @@ export class Hoops {
   sight = new Sight();
   arms: Arms | null = null;
   /** How far the hands have come up for a ball on its way back, and whether it is to be shot as soon as it is caught. */
-  private reach = 0; eager = false; private fresh = false;
+  private reach = 0; /** How far the hands are up for a rebound, 0 to 1. */ private rise = 0; eager = false; private fresh = false;
   /** A menu is or was open. */
   private menu = false;
   /** Metres since the last footprint, and which foot it was. */
@@ -164,7 +166,7 @@ export class Hoops {
     this.legs = Object.create(input) as Input;
     this.legs.held = (...c: string[]) => input.held(...c.filter((k) => k !== 'Space' || (this.state === 'loose' && !this.planted && !this.coming && !g.garage.riding)));
     this.legs.move = (a?: boolean) => { const m = input.move(a), k = this.planted ? 0 : this.state === 'hands' && input.held('ShiftLeft', 'ShiftRight') ? 0.7 : 1; return [m[0] * k, m[1] * k]; }; // nobody sprints with a ball
-    this.act = { title: 'Shooting hoops', keys: [], easy: true, game: 'hoops', own: 'legs', update: (dt) => this.update(dt), pose: (dt) => this.pose(dt), view: (dt) => this.view(dt), cancel: () => this.end() };
+    this.act = { title: 'Shooting hoops', keys: [], easy: true, asks: () => this.round?.asks() ?? false, game: 'hoops', own: 'legs', update: (dt) => this.update(dt), pose: (dt) => this.pose(dt), view: (dt) => this.view(dt), cancel: () => this.end() };
     this.doll = new Doll(g.avatar);
     g.each.push((dt) => this.each(dt));
     // A run that is still going when the page is closed must not be lost. If the player comes back, it goes on as if nothing had been.
@@ -235,7 +237,7 @@ export class Hoops {
     g.garage.makeRoom((x, z) => this.off(y, x, z) + 1.2); // what stands on the paving, not the bike beside it
     this.dress(y.group.x, y.group.z);
     g.stage.scene.add(this.arms!.mesh);
-    this.reach = 0; this.tally.t = this.word.t = this.mark.t = 9; this.calm = 0; this.eager = false; this.move = null; this.ball = null; this.forget(); this.hand = 1; this.cross = 0;
+    this.reach = this.rise = 0; this.tally.t = this.word.t = this.mark.t = 9; this.calm = 0; this.eager = false; this.move = null; this.ball = null; this.forget(); this.hand = 1; this.cross = 0;
     this.face = this.seen ? P.yaw : g.avatar.root.rotation.y - PI / 2;
     this.run = this.tries = 0;
     this.state = 'none'; this.t = 0; this.going = -1;
@@ -438,7 +440,7 @@ export class Hoops {
     } else if (this.state === 'load' && b && m) {
       this.lift(dt, m);
       const T = m.rise + (m.drive ? 0.3 : 0.62);
-      if (!input.held('Space')) { if (input.slipped('Space') || m.t < FEINT) { const slipped = input.slipped('Space'); this.unhand(); if (!slipped && (!this.tries || this.round)) { this.note = g.hud.how('Hold Space longer, let go in the gold', 'Hold Shoot longer, let go in the gold'); this.hint = 2; } } else this.let(dt); } else if (m.t > T) this.unhand();
+      if (!input.held('Space')) { if (input.slipped('Space') || m.t < FEINT) { const slipped = input.slipped('Space'); this.unhand(); if (!slipped && (!this.tries || this.round)) { this.note = g.hud.how('Hold Space longer, let go in the gold', 'Hold Shoot longer, let go in the gold'); this.hint = 2; } } else this.let(dt); } else if (m.t > T) { this.unhand(); this.note = 'Held too long. Let go in the gold'; this.hint = 2; }
     } else if (b && this.state !== 'none') {
       this.home -= dt;
       if (input.hit('Space') && this.coming) this.eager = true;
@@ -446,6 +448,8 @@ export class Hoops {
       if (this.state === 'back') { this.bring(dt); return; }
       // Walk into the ball to have it again, or catch it out of the air.
       if (this.t > 0.5 && near < 0.95 && b.y - P.y < 2.15 && b.y > P.y - 1.2 && !this.planted) { this.caught(b); this.grab(); return; }
+      // Whoever still stands there after a while does not know that nobody brings it.
+      if (!this.round && this.t > 3 && near > 2 && speed < 0.35) { this.note = 'Walk to the ball, it comes to your hands'; }
       const wild = this.off(y, b.x, b.z);
       this.outside = wild > 0.3 ? this.outside + dt : 0;
       if (wild > OUT || this.outside > 1.6 || (wild > 0.2 && g.world.collision.blocked(b.x, b.z, b.y - 0.1, b.y + 0.1))) this.back();
@@ -698,6 +702,7 @@ export class Hoops {
     } else y.cues.hide(CUE.WORD);
     const R_ = this.round, act = this.act, style = R_?.style ?? this.style;
     this.hint -= dt; act.title = R_?.title ?? 'Shooting hoops'; act.note = R_ && this.hint <= 0 ? R_.note : this.note;
+    act.why = R_ ? this.g.hud.how('Finish the game first, or leave it with E', 'Finish the game first, or tap Stop') : undefined;
     if (R_) act.keys = R_.keys; else if (this.shownStyle !== style || act.keys !== this.keys) { this.shownStyle = style; act.keys = this.keys = [key('Space', 'Space', 'Shoot'), key('KeyC', 'C', HOW[style].name), key('KeyE', 'E', 'Put down'), key('KeyV', 'V', 'View')]; }
   }
   private keys: Key[] = []; private shownStyle: Kind | null = null;
@@ -707,8 +712,9 @@ export class Hoops {
   private pose(dt: number) {
     const { g, doll } = this, P = g.player, b = this.ball, first = this.seen, sp = hypot(P.vx, P.vz), m = this.move, here = this.here, look = { vy: P.vy, look: this.state === 'loose' ? -0.35 : 0.05 };
     this.reach += ((this.coming ? 1 : 0) - this.reach) * (1 - exp(-10 * dt));
+    this.rise += ((!P.grounded && b && b.y - P.y > 1.6 ? 1 : 0) - this.rise) * (1 - exp(-13 * dt)); // up and down again, not from one picture to the next
     doll.eye = first ? P.eyeY : null;
-    const k = this.reach, has = b && this.state === 'hands', local = (s: Spot): V3 => toLocal(s, b!.x, b!.y, b!.z);
+    const k = this.reach, up = this.rise, has = b && this.state === 'hands', local = (s: Spot): V3 => toLocal(s, b!.x, b!.y, b!.z);
     if (!(has && this.waiting) || this.scoops) this.waited = null;
     const own = this.round?.body?.(this.r1);
     if (own) doll.play(dt, here, own, this.r1, b && this.state !== 'loose' ? local(here) : null, 0.16);
@@ -719,10 +725,10 @@ export class Hoops {
         // A hand that is on the ball is where the ball is.
         const on = handed(this.beat.b), q = local(here), top: V3 = on ? [q[0] - 0.01, q[1] + R, q[2]] : easing < 1 ? lerp([q[0], q[1] + R, q[2]], d.palm, easing) : d.palm;
         doll.walk(dt, here, gait, sp, look, (p) => { p.lean += 0.15 + 0.55 * deep; p.hip[1] -= 0.045 + 0.2 * deep; arm(p, i as 0 | 1, top); if (d.other) arm(p, o as 0 | 1, d.other); }, [i ? d.other : top, i ? top : d.other]);
-      } else if (k > 0.03 || (!P.grounded && b)) {
+      } else if (k > 0.03 || up > 0.03 || (!P.grounded && b)) {
         // Hands up for the ball: in front for one that comes, high for a rebound.
-        const high = !P.grounded && b && b.y - P.y > 1.6 ? 1 : 0, w = high || k;
-        doll.walk(dt, here, gait, sp, look, (p) => { for (const i of [0, 1] as const) { const s = i ? -1 : 1, at: V3 = high ? [0.2, 2.02, 0.13 * s] : [0.42, 1.2, 0.13 * s]; p.hands[i] = lerp(p.hands[i], at, w); p.bend![i] = high ? [0.4, -0.5, 0.8 * s] : [-0.7, -0.6, 0.5 * s]; if (w > 0.5) { p.palm![i] = [0.8, 0, -0.55 * s]; p.tips![i] = [0.25, 0.96, 0]; p.grip = [0.12, 0.12]; } } });
+        const w = max(up, k);
+        doll.walk(dt, here, gait, sp, look, (p) => { for (const i of [0, 1] as const) { const s = i ? -1 : 1, at = lerp([0.42, 1.2, 0.13 * s], [0.2, 2.02, 0.13 * s], up); p.hands[i] = lerp(p.hands[i], at, w); p.bend![i] = lerp([-0.7, -0.6, 0.5 * s], [0.4, -0.5, 0.8 * s], up); if (w > 0.5) { p.palm![i] = [0.8, 0, -0.55 * s]; p.tips![i] = [0.25, 0.96, 0]; p.grip = [0.12, 0.12]; } } });
       } else doll.walk(dt, here, gait, sp, look);
     } else {
       const r = this.r1, w = this.waiting;

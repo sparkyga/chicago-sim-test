@@ -11,12 +11,14 @@ import { Figure } from '../../src/anim/figure';
 import { clip, clipNames, ready } from '../../src/anim/clips';
 import { fingers } from '../../src/anim/solve';
 import { doll } from './doll.mjs';
+import { Faults } from './faults.mjs';
 import { Canvas, nearby, seen, SIDES, through, triangles } from './draw.mjs';
+import { People } from '../../src/render/people';
 import { idles, filmed, meets, MODES, working } from './folk.mjs';
 import { PATHS, Walker } from './walker.mjs';
 
 const { B, Body } = rig, { Avatar } = avatar, args = process.argv.slice(2), file = args.shift(), list = [], FPS = 60;
-const opt = { n: '8', size: '130x210', zoom: '1', from: '0', slow: '1', ghost: '0', cols: '1' }, FLAGS = ['--trail', '--go', '--numbers', '--doll', '--far'];
+const opt = { n: '8', size: '130x210', zoom: '1', from: '0', slow: '1', ghost: '0', cols: '1' }, FLAGS = ['--trail', '--go', '--numbers', '--doll', '--far', '--faults', '--crowd'];
 while (args.length) { const a = args.shift(); if (FLAGS.includes(a)) opt[a.slice(2)] = true; else if (a.startsWith('--')) opt[a.slice(2)] = args.shift(); else list.push(a); }
 const [W, H] = opt.size.split('x').map(Number), n = opt.at ? opt.at.split(',').length : Number(opt.n), sides = (opt.sides ?? (opt.sheet ? 'quarter' : 'side,quarter')).split(','), look = { ...FRESH.look, ...(opt.look ? (0, eval)(`(${opt.look})`) : {}) };
 for (const s of sides) if (!SIDES[s] && s !== 'camera') { console.log(`No side called ${s}. There are: ${Object.keys(SIDES).join(', ')}`); process.exit(1); }
@@ -24,6 +26,8 @@ for (const s of sides) if (!SIDES[s] && s !== 'camera') { console.log(`No side c
 // ---- what can be filmed ----
 // Every subject has step(dt), shot() → { T: triangles, J: joints }, both in the frame of the figure, and go: metres walked so far.
 
+/** Figure space in the world, for --faults. */
+const where = (o) => { const e = new THREE.Vector3(1, 0, 0).applyQuaternion(o.quaternion), l = Math.hypot(e.x, e.z) || 1; return { x: o.position.x, y: o.position.y, z: o.position.z, c: e.x / l, s: -e.z / l }; };
 /** Joints of an avatar in its own frame, whichever way it is made. */
 function joints(A) {
   if (A.body?.p) return bones(A.body);
@@ -40,7 +44,7 @@ function bones(b) {
 function solo(name, length, f, speed = 0) {
   const A = new Avatar(look);
   let t = 0;
-  return { name, length, go: 0, step(dt) { if (speed) A.root.position.x += speed * dt; f(A, dt, t); t += dt; this.go += speed * dt; }, shot: () => { A.root.updateMatrixWorld(true); return { T: loose(triangles(A.root, new THREE.Matrix4().copy(A.root.matrixWorld).invert())), J: joints(A) }; } };
+  return { name, length, go: 0, body: () => A.body, place: () => where(A.root), step(dt) { if (speed) A.root.position.x += speed * dt; f(A, dt, t); t += dt; this.go += speed * dt; }, shot: () => { A.root.updateMatrixWorld(true); return { T: loose(triangles(A.root, new THREE.Matrix4().copy(A.root.matrixWorld).invert())), J: joints(A) }; } };
 }
 /** Whatever else a module given with --with wants in the picture right now, such as a ball: `things()` gives objects in the frame of the figure. */
 const loose = (T) => { for (const o of X.things?.() ?? []) triangles(o, undefined, T); return T; };
@@ -87,16 +91,20 @@ const kinds = {
     await ready;
     const [drive, o] = of(Object.keys(PATHS), s, 'path') && PATHS[s], A = new Avatar(look), W = new Walker(drive, o);
     if (o.floor) A.terrain = o.floor;
-    return { name: `path:${s}`, length: o.length ?? 3, get go() { return W.far; }, step(dt) { W.step(dt); A.root.position.set(W.x, W.y, W.z); A.root.rotation.set(0, W.yaw + Math.PI / 2, 0); A.update(dt, W.ground ? 'stand' : 'air', Math.hypot(W.vx, W.vz), { vy: W.vy, style: o.style }); }, shot: () => { A.root.updateMatrixWorld(true); return { T: triangles(A.root, new THREE.Matrix4().copy(A.root.matrixWorld).invert()), J: joints(A) }; } };
+    return { name: `path:${s}`, length: o.length ?? 3, body: () => A.body, place: () => ({ ...where(A.root), floor: o.floor }), get go() { return W.far; }, step(dt) { W.step(dt); A.root.position.set(W.x, W.y, W.z); A.root.rotation.set(0, W.yaw + Math.PI / 2, 0); A.update(dt, W.ground ? 'stand' : 'air', Math.hypot(W.vx, W.vz), { vy: W.vy, style: o.style }); }, shot: () => { A.root.updateMatrixWorld(true); return { T: triangles(A.root, new THREE.Matrix4().copy(A.root.matrixWorld).invert()), J: joints(A) }; } };
   },
   async game(s, name = 'game') {
     const { boot } = await import('./boot.mjs'), start = typeof s === 'function' ? s : null, [setup, each] = start ? [] : s.split(';;'), run = start ?? new Function('s', `return (async () => { ${setup} })()`);
     sim ??= await boot({ save: { xp: 1e5, door: true } });
     globalThis.s = sim;
-    const extra = (await run(sim)) ?? {}, f = each ? code('t, dt, s', each) : extra.each, A = sim.game.avatar, was = new THREE.Vector3().copy(A.root.position), ahead = new THREE.Vector3();
+    const extra = (await run(sim)) ?? {}; if (opt.who) { // the one of the others who is nearest to x,z at the start (or later, with a third number), and whatever is near
+      const [x, z, late = 0] = opt.who.split(',').map(Number); for (let i = 0; i < late * FPS; i++) { (each ? code('t, dt, s', each) : extra.each)?.(i / FPS, 1 / FPS, sim); sim.frame(1 / FPS); } let best = 9, q = null; for (const P of People.crowds) for (const o of P.acts.keys()) { const d = Math.hypot(o.x - x, o.z - z); if (d < best) { best = d; q = o; } }
+      if (!q) throw new Error(`nobody near ${opt.who}`); extra.at = () => q; extra.self = false; const own = [...People.crowds].find((P) => P.acts.has(q)); extra.with = () => [own.root]; opt.near ??= '0.8'; extra.body = () => { for (const P of People.crowds) { const a = P.acts.get(q); if (a) return a.body; } return null; };
+    }
+    const f = each ? code('t, dt, s', each) : extra.each, A = sim.game.avatar, was = new THREE.Vector3().copy(A.root.position), ahead = new THREE.Vector3();
     let t = 0;
     return {
-      name, length: extra.length ?? 2, go: 0,
+      name, length: extra.length ?? 2, go: 0, body: () => extra.body?.() ?? (extra.at && !extra.self ? null : A.body), place: () => (extra.at && !extra.self ? null : { ...where(A.root), floor: (x, z) => sim.world.floor(x, z, A.root.position.y + 0.4).y }),
       step(dt) { f?.(t, dt, sim); sim.frame(dt); t += dt; const d = was.sub(A.root.position).negate(); if (d.length() < 2) this.go += d.dot(ahead.set(1, 0, 0).applyQuaternion(A.root.quaternion)); was.copy(A.root.position); },
       shot() { const M = new THREE.Matrix4(), w = extra.at?.(); if (w) M.makeRotationY(w.yaw + Math.PI / 2).setPosition(w.x, w.y, w.z).invert(); else { A.root.updateMatrixWorld(true); M.copy(A.root.matrixWorld).invert(); } let cam = null;
         if (sides.includes('camera')) { // what the player sees of the figure and of what is near it
@@ -140,6 +148,19 @@ async function main() {
     list.push(...(await all()));
   }
 
+  /** Everybody whom People draws close by, each with a meter of their own. */
+  const CROWD = (globalThis.CR = new Set()), watch = () => { const { update } = People.prototype; People.prototype.update = function (...a) { CROWD.add(this); return update.apply(this, a); }; };
+  if (opt.crowd) watch();
+  if (opt.faults) { // no pictures: what no body does, for each of them
+    for (const what of list) {
+      const i = what.indexOf(':'); let S; try { S = await kinds[what.slice(0, i)](what.slice(i + 1)); } catch (e) { console.log(`${what}: ${e.message}`); continue; }
+      const all = new Map(), others = () => { const cam = sim?.stage.camera.position; for (const P of CROWD) for (const [q, a] of P.acts) { const near = !cam || Math.hypot(q.x - cam.x, q.y - cam.y, q.z - cam.z) < 9; if (near) q.keen = true; /* farther away the game leaves out pictures and what is under the feet */ if (!near || q.scale < 0.75) continue; let F = all.get(q); if (!F || F.gone < step - 1) all.set(q, (F = new Faults(1 / FPS))); F.gone = step; F.q_ = q; F.t = step / FPS; const y = q.yaw + Math.PI / 2; F.look(a.body, q.on ? null : { x: q.x, y: q.y, z: q.z, c: Math.cos(y), s: Math.sin(y), floor: (x, z) => People.ground?.(x, z, q.y + 0.4) ?? q.y, k: q.scale }); } }; let step = 0;
+      const F = new Faults(1 / FPS), to = Number(opt.to ?? S.length); try { for (let t = 0; t < to; t += 1 / FPS) { S.step(1 / FPS); step++; others(); const b = S.body?.(); if (b) F.look(b, S.place?.()); else F.none = true; if (process.env.SAY) { const q = (0, eval)(process.env.SAY); if (q !== globalThis.said_) console.log(t.toFixed(2), globalThis.said_ = q); } } } catch (e) { console.log(`${what}: ${process.env.TRACE ? e.stack : e.message}`); continue; }
+      console.log(`${what} (${to.toFixed(1)} s): ${F.text() || (F.none ? 'nobody' : 'ok')}`);
+      if (opt.crowd) { let n = 0; for (const [q, G] of all) { const w = G.text(); if (!w) { n++; continue; } console.log(`   ${q.mode}${q.pose ? ' pose' : ''}${q.motion ? ' motion' : ''}${q.over ? ' over' : ''}${q.bones ? ' bones' : ''} at ${q.x.toFixed(1)}, ${q.z.toFixed(1)}: ${w}`); } console.log(`   ${n} of ${all.size} others ok`); }
+    }
+    process.exit(0);
+  }
   const films = [];
   for (const what of list) {
     const i = what.indexOf(':'), kind = what.slice(0, i);
