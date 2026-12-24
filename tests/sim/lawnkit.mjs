@@ -8,7 +8,9 @@ export async function field(o = {}) {
     s, g, I, P: s.player, W: s.world, S: () => s.store.data, rnd, gauss: () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(6.28318 * rnd()),
     peek: () => g.act?.peek?.() ?? null, label: () => g.prompts.current?.label ?? '',
     /** Frames of the game alone, without city, figures and pictures: a hundred times faster. */
-    frame(dt = 1 / 60) { g.act?.update(dt); I.endFrame(); },
+    frame(dt = 1 / 60) { k.now += dt * 1000; I.clock(k.now, dt); g.act?.update(dt); I.endFrame(); },
+    /** Milliseconds as events have them. People press between two frames: `I.set(code, on, at)`. */
+    now: 1000,
     press(code, dt = 1 / 60) { I.set(code, true); k.frame(dt); I.set(code, false); k.frame(dt); },
     /** Stand somewhere, also on a boardwalk: `y` is the height of its boards. */
     stand(x, z, yaw = 0, y) { s.player.place(x, z, yaw); if (y !== undefined) { s.player.y = y; s.player.eyeY = y + 1.66; s.player.grounded = true; } },
@@ -37,8 +39,8 @@ export function throwers(k, { at, T }) {
     const [shot, u] = T.plan(q.thrown, true, wise);
     if (shot !== q.shot) press(shot === 'air' ? 'KeyW' : 'KeyS', dt);
     const hold = Math.max(0.3, T.RING.t0 + (u - T.RING.from) / T.RING.v + (gauss() * ms) / 1000), w = (gauss() * cm) / 100;
-    I.set('Space', true); frame(dt); let c = 0; while (c + dt * 1.5 < hold) { frame(dt); c += dt; }
-    P.yaw -= (w - peek().ring.w) / 1.43; I.set('Space', false); frame(dt); return true;
+    const up = k.now + hold * 1000; I.set('Space', true, k.now); while (k.now + dt * 1000 < up) frame(dt);
+    P.yaw -= (w - peek().ring.w) / 1.43; I.set('Space', false, up); frame(dt); return true;
   };
   const again = (dt = 1 / 60) => { for (let c = 0; c < 0.8; c += dt) frame(dt); press('Space', dt); };
   return { begin, toss, again, moving };
@@ -58,8 +60,10 @@ export function skippers(k, { PILES, WHIP, FULL }) {
     const lean = clamp(o.lean ?? l + gauss() * f, 0.06, 0.84), power = clamp(o.power ?? hard + gauss() * e, 0.17, 1), off = o.off === undefined ? gauss() * t : o.off;
     for (let i = 0; i < 400 && Math.abs(peek().lean - lean) > 0.55 * dt; i++) { const c = peek().lean < lean ? 'KeyW' : 'KeyS'; I.set(c, true); frame(dt); I.set(c, false); }
     if (o.lull !== undefined) for (let c = 0; c < 10 && !(o.lull ? peek().calm < 0.6 : peek().calm > 1.4); c += dt) frame(dt);
-    const hold = power >= 1 ? FULL + 0.1 : power * FULL; I.set('Space', true); frame(dt); let c = 0; while (c + dt / 2 < hold) { frame(dt); c += dt; } I.set('Space', false); frame(dt);
-    const at = WHIP + (off ?? 9); let since = 0, tapped = off === null; while (peek().phase === 'swing' || peek().phase === 'fly') { if (!tapped && since + dt * 1.5 > at) { I.set('Space', true); frame(dt); I.set('Space', false); tapped = true; } else frame(dt); since += dt; if (since > 90) return null; }
+    // The button goes down, up and down again between frames, whenever the hand does it.
+    const up = k.now + (power >= 1 ? FULL + 0.1 : power * FULL) * 1000, tap = off === null ? Infinity : up + (WHIP + off) * 1000;
+    I.set('Space', true, k.now); while (k.now + dt * 1000 < up) frame(dt); I.set('Space', false, up); frame(dt);
+    let done = false; for (let n = 0; n < 90 / dt && /swing|fly/.test(peek().phase); n++) { if (!done && k.now + dt * 1000 >= tap) { I.set('Space', true, Math.max(tap, k.now)); frame(dt); I.set('Space', false, k.now); done = true; } else frame(dt); }
     return peek();
   };
   return { begin, ready, skip };

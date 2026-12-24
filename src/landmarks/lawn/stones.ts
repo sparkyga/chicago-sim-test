@@ -10,7 +10,7 @@ import { audio, clamp, cos, D, ease, Hold, hypot, type Kit, lag, Many, max, min,
 import { Marks } from './marks';
 import { onBank } from './moves';
 import { at, buildPile, HAND, heap, PILES, stand, survey, type Bank, type Pile } from './piles';
-import { CLICK, fling, pick, spinOf, STEP, step, strength, tiltOf, touch, WHIP, type Event, type Stone } from './skip';
+import { fling, pick, spinOf, STEP, step, strength, tiltOf, touch, WHIP, type Event, type Stone } from './skip';
 import { Skipper } from './skipper';
 import { Rings, Swell, swell, Trail, type Ducks } from './water';
 
@@ -49,7 +49,7 @@ export function stones(g: Game, kit: Kit) {
   });
 
   function play(p: Pile) {
-    const mid = p.a - PI / 2, Y = stand(g, p), hold = new Hold(kit), him = new Skipper(), marks = new Marks(4), show = card(g), flock = ducks.get(p.id) ?? null, many = (shown ??= new Many(pebble(), 2 + TEN, false)); many.mesh.name = 'lawn-stones';
+    const mid = p.a - PI / 2, Y = stand(g, p), hold = new Hold(kit), me = new Skipper(), marks = new Marks(4), show = card(g), flock = ducks.get(p.id) ?? null, many = (shown ??= new Many(pebble(), 2 + TEN, false)); many.mesh.name = 'lawn-stones';
     const bank = survey(g, p, mid), ice = !!bank.ice, [left, right] = p.room ?? [38, 38];
     const HOW: readonly [string, string] = ice ? ['Hold Space, let go, and listen', 'Hold Throw, let go, and listen'] : ['Hold Space, let go on the gold, tap as the arm comes through', 'Hold Throw, let go on the gold, tap as the arm comes through'];
     let tip = kit.how(ice ? 'icestones' : 'stones', ...HOW), eyes = true;
@@ -63,7 +63,7 @@ export function stones(g: Game, kit: Kit) {
     const foot = () => {
       if (Math.abs(turnTo(footed, P.yaw)) < 0.06) return;
       footed = P.yaw; const c = -sin(P.yaw), s = -cos(P.yaw), h = (x: number, z: number) => W.floor(p.x + c * x - s * z, p.z + s * x + c * z, Y + 0.5).y - Y;
-      if ([[0.6, -0.11], [0.13, -0.11], [-0.02, 0.13]].some(([x, z]) => Math.abs(h(x, z)) > 0.012)) him.moves = onBank(h);
+      if ([[0.6, -0.11], [0.13, -0.11], [-0.02, 0.13]].some(([x, z]) => Math.abs(h(x, z)) > 0.012)) me.moves = onBank(h);
     };
     /** Stones that have come to rest on the ice. */
     const lying: { x: number; y: number; z: number; turn: number; flat: number; color: number }[] = [];
@@ -77,9 +77,9 @@ export function stones(g: Game, kit: Kit) {
     const word = (t: string, x: number, y: number, z: number, s: number) => kit.word(t, x, y, z, s, 'skips');
 
     // ---- the throw ----
-    const release = () => { power = strength(hold.take()); dir = P.yaw; shore = survey(g, p, dir); calm = lull(); shore.rough = clamp(shore.rough * calm); him.go(); st = 'swing'; since = 0; off = null; spun = 0; stone = null; audio.hiss(700, 0.7, 0.05 + 0.1 * power, WHIP + 0.06, 0, WHIP * 0.8, 'bandpass', 1900); };
+    const release = () => { power = strength(hold.take()); dir = P.yaw; shore = survey(g, p, dir); calm = lull(); shore.rough = clamp(shore.rough * calm); me.go(); st = 'swing'; since = g.input.late('Space'); off = null; spun = 0; stone = null; audio.hiss(700, 0.7, 0.05 + 0.1 * power, WHIP + 0.06, 0, WHIP * 0.8, 'bandpass', 1900); };
     const tapped = () => {
-      off = since - WHIP; spun = spinOf(off); if (stone) stone.spin = spun; flash = 1;
+      off = since - g.input.late('Space') - WHIP; spun = spinOf(off); if (stone) stone.spin = spun; flash = 1;
       if (spun > 0.7) { audio.hiss(3400, 1.6, 0.13, 0.035, 0, 0.001); audio.tone(1240, 0.05, 0.06, 'triangle', 0, 0.001, 1700); tip = ''; } else audio.hiss(1300, 0.9, 0.1, 0.05, 0, 0.002);
     };
     const launch = () => {
@@ -132,14 +132,14 @@ export function stones(g: Game, kit: Kit) {
       if (n > best) { best = n; if (n > was && was && !rang) { rang = true; chord(); } }
     };
     /** Back to whoever threw it. */
-    const back = () => { const n = stone?.hops ?? 0, top = !ice && n === best && n > 7; cut = true; him.more = ice || rows.length < TEN; him.rest(ice || quack ? 0 : top ? 1 : n < 2 && Math.random() < 0.5 ? -1 : 0); stone = null; st = him.more ? 'pick' : 'last'; wait = 0; };
+    const back = () => { const n = stone?.hops ?? 0, top = !ice && n === best && n > 7; cut = true; me.more = ice || rows.length < TEN; me.rest(ice || quack ? 0 : top ? 1 : n < 2 && Math.random() < 0.5 ? -1 : 0); stone = null; st = me.more ? 'pick' : 'last'; wait = 0; };
     const finish = () => {
       st = 'over'; wait = 0; done = true; marks.clear();
       const j = judge(g, 'skips', best);
       show.show({ title: 'Ten stones', big: String(best), unit: best === 1 ? 'skip' : 'skips', ...j, dots: rows.map((n) => (n ? Array<number>(n).fill(n === best ? 1 : 0) : [-1])) }, Infinity);
       if (j.good && !rang) chord();
     };
-    const again = () => { show.close(); rows = []; best = 0; swaps = SWAPS; done = rang = false; last = ''; st = 'pick'; him.more = true; him.mode = 'home'; };
+    const again = () => { show.close(); rows = []; best = 0; swaps = SWAPS; done = rang = false; last = ''; st = 'pick'; me.more = true; me.mode = 'home'; };
 
     const title = ice ? 'Stones on the ice' : 'Skipping stones';
     const a: Play = {
@@ -147,41 +147,41 @@ export function stones(g: Game, kit: Kit) {
       peek: () => ({ phase: st === 'aim' && hold.on ? 'hold' : st, n: rows.length, rows: [...rows], best, hops: stone?.hops ?? 0, x: stone?.x ?? 0, lean, power, flat, swaps, since, off, spin: spun, clock, calm: lull(), shore: { ...shore }, bank: { ...bank }, pile: p.id, wall: !!stone?.wall, quack, ducks: flock?.all.map((d) => ({ x: d.x, z: d.z, a: d.a, cross: d.cross })) }),
       update: (dt) => {
         const I = g.input; clock += dt; sea += dt; wait += dt; since += dt; flash = max(0, flash - dt * 3);
-        const picked = him.loaded && (st === 'aim' || him.time > 0.95);
+        const picked = me.loaded && (st === 'aim' || me.time > 0.95);
         a.note = st === 'over' ? '' : tip || (ice ? 'Nobody counts here' : st === 'fly' || st === 'swing' ? '' : st === 'end' || st === 'last' || (st === 'pick' && !picked && last) ? last : `Stone ${min(TEN, rows.length + 1)} of ${TEN}${best ? `, best ${best}` : ''}. ${picked ? LOOKS.find((q) => flat >= q[0])![1] : ''}`);
         a.keys = st === 'over' ? [key('Space', 'Space', 'Again'), key('KeyE', 'E', 'Leave')] : [key('Space', 'Space', 'Throw'), key('KeyE', 'E', 'Leave'), key('KeyV', 'V', 'View'), ...(swaps && !ice ? [key('KeyC', 'C', 'Another stone')] : []), ...(g.hud.touch ? [] : [key('KeyA', 'A D', 'Aim'), key('KeyW', 'W S', 'Lean')])];
         if (kit.viewKey()) { eyes = !eyes; cut = true; }
         if (I.hit('KeyE') && (st !== 'over' || wait > 0.6)) { I.eat('KeyE'); kit.stop(); return; }
         kit.feet(p.x, p.z, Y);
-        if (st === 'over') { him.update(dt); P.yaw = dir; P.pitch = 0; if (I.hit('Space')) { I.eat('Space'); if (wait > 0.6) again(); } return; }
+        if (st === 'over') { me.update(dt); P.yaw = dir; P.pitch = 0; if (I.hit('Space')) { I.eat('Space'); if (wait > 0.6) again(); } return; }
 
         // Aim and lean stay where they were left. While a stone is on its way nothing moves.
-        if (st === 'pick' || st === 'aim') { kit.aim(dt, mid, PI, 0.7); P.yaw = mid + clamp(turnTo(mid, P.yaw), -right * D, left * D); him.stance.turned(turnTo(dir, P.yaw)); dir = P.yaw; lean = clamp(lean + kit.lean() * 0.5 * dt, 0.05, 0.85); } else P.yaw = dir;
+        if (st === 'pick' || st === 'aim') { kit.aim(dt, mid, PI, 0.7); P.yaw = mid + clamp(turnTo(mid, P.yaw), -right * D, left * D); me.stance.turned(turnTo(dir, P.yaw)); dir = P.yaw; lean = clamp(lean + kit.lean() * 0.5 * dt, 0.05, 0.85); } else P.yaw = dir;
         P.pitch = clamp(P.pitch, -0.3, 0.25);
 
         if (st === 'pick') {
-          if (I.hit('Space')) { I.eat('Space'); him.hurry = true; }
-          if (him.ready) { st = 'aim'; if (him.hurry && I.held('Space')) { hold.t = 0; kit.broken = false; } him.hurry = false; }
+          if (I.hit('Space')) { I.eat('Space'); me.hurry = true; }
+          if (me.ready) { st = 'aim'; if (me.hurry && I.held('Space')) { hold.t = 0; kit.broken = false; } me.hurry = false; }
         } else if (st === 'aim') {
           const e = hold.step(dt, 0.15);
-          if (e === 'tap') { tip = g.hud.how(...HOW); him.drop(); }
-          if (e === 'off') him.drop();
+          if (e === 'tap') { tip = g.hud.how(...HOW); me.drop(); }
+          if (e === 'off') me.drop();
           if (e === 'up') { foot(); release(); }
-          else if (hold.on) { power = strength(hold.t); him.back(hold.t, dt); } else {
+          else if (hold.on) { power = strength(hold.t); me.back(hold.t, dt); } else {
             power = 0;
-            if (I.hit('KeyC') && swaps && !ice) { I.eat('KeyC'); swaps--; him.away(); st = 'pick'; last = ''; }
+            if (I.hit('KeyC') && swaps && !ice) { I.eat('KeyC'); swaps--; me.away(); st = 'pick'; last = ''; }
           }
         } else if (st === 'swing' || st === 'fly') {
           if (I.hit('Space')) { I.eat('Space'); if (off === null && since > 0.04 && since < WHIP + LATE) tapped(); else if (since > 1 && stone) { for (let i = 0; i < 90 / STEP && !stone.done; i++) { const w = step(stone, shore); if (w) drop(w); } } }
         } else if (st === 'end') {
           if (I.hit('Space')) { I.eat('Space'); wait = 9; }
           if (wait > (stone && stone.hops > 1 ? 1.25 : 0.8)) back();
-        } else if (st === 'last') { if (I.hit('Space')) { I.eat('Space'); him.hurry = true; } if (him.mode === 'stand' || wait > 2.4) finish(); }
+        } else if (st === 'last') { if (I.hit('Space')) { I.eat('Space'); me.hurry = true; } if (me.mode === 'stand' || wait > 2.4) finish(); }
 
-        him.update(dt);
-        if (him.took) { flat = pick(); color = COLORS[Math.floor(Math.random() * COLORS.length)]; audio.tone(900 + Math.random() * 400, 0.04, 0.03, 'triangle', 0, 0.001, 700); audio.hiss(1700, 1.2, 0.07, 0.05); }
-        if (him.gone) launch();
-        if (him.tossed) { const h = held(), c = -sin(P.yaw), s = -cos(P.yaw); tossed = { p: [h.x, h.y, h.z], v: [-c * 3.4 - s * 0.9, 2.7, -s * 3.4 + c * 0.9], t: 0, lies: false }; }
+        me.update(me.mode === 'go' && off === null && since < dt ? since : dt); // the arm begins to come through when the button is let go
+        if (me.took) { flat = pick(); color = COLORS[Math.floor(Math.random() * COLORS.length)]; audio.tone(900 + Math.random() * 400, 0.04, 0.03, 'triangle', 0, 0.001, 700); audio.hiss(1700, 1.2, 0.07, 0.05); }
+        if (me.gone) launch();
+        if (me.tossed) { const h = held(), c = -sin(P.yaw), s = -cos(P.yaw); tossed = { p: [h.x, h.y, h.z], v: [-c * 3.4 - s * 0.9, 2.7, -s * 3.4 + c * 0.9], t: 0, lies: false }; }
         if (st === 'fly' && stone) {
           acc += dt;
           while (acc >= STEP && !stone.done) { acc -= STEP; const w = step(stone, shore); if (w) drop(w); }
@@ -214,7 +214,7 @@ export function stones(g: Game, kit: Kit) {
         // After the button is let go a wide ring closes around it: when they meet, the arm comes through.
         if (!hold.on && off === null) { const k = clamp(1 - since / WHIP, -0.35, 1); marks.flat(1, Marks.RING, x, y + 0.004, z, r * (1 + 2.6 * k), { gold: Math.abs(since - WHIP) < 0.04 ? 1 : 0, line: 0.09, alpha: k < 0 ? 1 + k * 2.4 : 1 }); } else marks.hide(1);
       } else { marks.hide(0); marks.hide(1); }
-      const a0 = touch(GOLD.from, lean, bank.hand), a1 = touch(GOLD.to, lean, bank.hand), q = wet && (st === 'aim' || st === 'swing' || (st === 'pick' && him.time > 0.9 && him.loaded)) ? max(0.24, good(lean) * clamp(1.62 - 0.72 * lull(), 0.3, 1)) : 0;
+      const a0 = touch(GOLD.from, lean, bank.hand), a1 = touch(GOLD.to, lean, bank.hand), q = wet && (st === 'aim' || st === 'swing' || (st === 'pick' && me.time > 0.9 && me.loaded)) ? max(0.24, good(lean) * clamp(1.62 - 0.72 * lull(), 0.3, 1)) : 0;
       marks.gold(Array.from({ length: 13 }, (_, i): [number, number, number] => { const w = (i / 6 - 1) * 0.62, e = 0.3 * (1 - Math.sqrt(max(0, 1 - (w / 0.66) ** 2))); return [w, a0 + e * (a1 - a0), a1 - e * (a1 - a0)]; }), lie, q * (on ? 0.85 : 0.75), 1);
       const s = st === 'fly' ? stone : null;
       if (s && !s.done) { const [x, , z] = where(s); marks.flat(2, Marks.SHADE, x, shore.y + 0.012, z, 0.12 + 0.05 * s.y, { alpha: (ice ? 1 : 0.7) * clamp(1.1 - s.y / 2) * (1 - 0.6 * night) }); if (night > 0.3) marks.flat(3, Marks.GLOW, x, shore.y + 0.014, z, 0.6, { alpha: 0.34 * night * clamp(1.2 - s.y / 1.4), gold: 0.25 }); else marks.hide(3); } else { marks.hide(2); marks.hide(3); }
@@ -232,10 +232,10 @@ export function stones(g: Game, kit: Kit) {
     const size = (r: number) => ({ s: 0.042 * Math.sqrt(flat) * r, sy: 1 / flat ** 1.2, color });
     const body = (dt: number) => {
       const A = g.avatar; A.root.visible = true; A.root.position.set(p.x, Y, p.z); A.root.rotation.set(0, dir + PI / 2, 0);
-      if (him.jump) { A.change(him.jump); him.jump = 0; }
-      A.update(dt, 'ride', 0, { motion: him.play });
+      if (me.jump) { A.change(me.jump); me.jump = 0; }
+      A.update(dt, 'ride', 0, { motion: me.play });
       const s = st === 'fly' ? stone : null;
-      if (him.loaded) { const h = held(); many.put(0, h.x, h.y, h.z, { ...size(eyes ? 1.3 : 1.05), quat: Q }); } else if (s && !s.done) {
+      if (me.loaded) { const h = held(); many.put(0, h.x, h.y, h.z, { ...size(eyes ? 1.3 : 1.05), quat: Q }); } else if (s && !s.done) {
         // It lies flat in the air with its front edge up, and spins.
         const [x, y, z] = where(s), c = g.stage.camera, far = hypot(x - c.position.x, y - c.position.y, z - c.position.z), px = (far * 2 * Math.tan((c.fov * D) / 2)) / innerHeight, k = max(mix(1.3, 1.6, clamp(s.x / 2)), (px * 4) / 0.042);
         Q.setFromEuler(E.set(0, dir + PI / 2, s.tilt * 0.8, 'YXZ')).multiply(Q2.setFromEuler(E.set(0, s.t * (18 + 50 * s.spin), 0, 'YXZ')));
@@ -256,7 +256,7 @@ export function stones(g: Game, kit: Kit) {
         const A = g.avatar, n = A.joint('neck'); A.root.updateMatrixWorld(true); O.set(n[0] + 0.13, n[1] + 0.17, n[2]).applyMatrix4(A.root.matrixWorld); soft = 26;
         if (away) { const [x, y, z] = stone!.done && sunk ? sunk : where(stone!); T.set(x, y + 0.2, z); want = mix(46, 22, clamp((stone!.x - 4) / 38)); } else {
           // Ahead, and in between down to the heap and at the stone in the hand.
-          const t = him.mode === 'pick' ? him.time : 9, heapward = ease((t - 0.1) / 0.3) * ease((1.0 - t) / 0.25), handward = ease((t - 0.8) / 0.25) * ease((1.75 - t) / 0.3), e = max(heapward, handward);
+          const t = me.mode === 'pick' ? me.time : 9, heapward = ease((t - 0.1) / 0.3) * ease((1.0 - t) / 0.25), handward = ease((t - 0.8) / 0.25) * ease((1.75 - t) / 0.3), e = max(heapward, handward);
           T.set(-sin(P.yaw), Math.tan(P.pitch - 0.14), -cos(P.yaw)).normalize();
           if (e > 0.001) { const [hx, hy, hz] = kit.near(p.x, Y, p.z, P.yaw, [0.12, 0.1, 0.6]), h = held(); V2.set(mix(hx, h.x, handward), mix(hy, h.y, handward), mix(hz, h.z, handward)).sub(O).normalize(); T.lerp(V2, e * 0.86).normalize(); }
           T.multiplyScalar(10).add(O); want = mix(46, 40, handward);
@@ -296,4 +296,4 @@ export function stones(g: Game, kit: Kit) {
   }
 }
 
-export { CLICK, PILES };
+export { PILES };

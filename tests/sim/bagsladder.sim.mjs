@@ -28,7 +28,7 @@ if (only(6)) {
   const long = [], mine = [];
   for (let e = 0; e < 14; e++) { let own = 0, all = 0; const real = g.act.update; g.act.update = (dt) => { real(dt); const q = peek()?.phase; all += dt; if (/aim|hold|swing/.test(q)) own += dt; }; while (toss(PEOPLE.casual, true, 1 / 60, 0.45)); g.act.update = real; long.push(all); mine.push(own / all); again(); }
   s.run(0.1); s.tap('KeyE');
-  t.ok(Math.max(...long) < 160 && pick(long, 0.5) < 150 && pick(mine, 0.5) > 0.3, `somebody who never skips and looks for half a second before every throw: a game takes ${pick(long, 0.5).toFixed(0)} s, ${Math.max(...long).toFixed(0)} at most, ${(pick(mine, 0.5) * 100).toFixed(0)} % of it one's own`);
+  t.ok(Math.max(...long) < 158 && pick(long, 0.5) < 150 && pick(mine, 0.5) > 0.3, `somebody who never skips and looks for half a second before every throw: a game takes ${pick(long, 0.5).toFixed(0)} s, ${Math.max(...long).toFixed(0)} at most, ${(pick(mine, 0.5) * 100).toFixed(0)} % of it one's own`);
 }
 
 // ----------------------------------------------------------- the regulars --
@@ -42,7 +42,7 @@ if (only(7)) {
     if (!g.act.title.includes(l.who.name)) { odd.push(`${l.id}: "${g.act.title}" instead of ${l.who.name}`); s.tap('KeyE'); continue; }
     const x0 = S().xp; s.said.length = 0;
     // The hand of the regular shakes for this one game.
-    const rung = T.LADDER[here], was = [...rung]; rung[0] = 900; rung[1] = 60; for (let i = 0; i < 60 && peek().phase !== 'over'; i++) toss(PERFECT, true); Object.assign(rung, was);
+    const rung = T.LADDER[here], was = [...rung]; rung[0] = 900; rung[1] = 60; for (let i = 0; i < 60 && peek().phase !== 'over'; i++) if (!toss(PERFECT, true) && peek().phase !== 'over') s.run(3); Object.assign(rung, was); // a train overhead has to be let through
     const q = peek(); if (q.phase !== 'over' || q.you <= q.them) odd.push(`${l.id}: ${q.phase}, ${q.you} to ${q.them}`);
     if (!S().counts[`bags:won:${l.id}`] || PATTERNS[S().counts['bags:set']]?.id !== l.id) odd.push(`${l.id}: no new bags`);
     xp.push(S().xp - x0); said.push(...s.said.filter((e) => e.startsWith(l.who.name)));

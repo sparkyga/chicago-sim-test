@@ -44,24 +44,25 @@ if (only(8)) { // A jump from the journal ends beside the pile, or a few steps f
 }
 
 /** The same person in the model alone. */
-const model = ([hard, e, l, f, off], sh, n = 4000) => pick(Array.from({ length: n }, () => K.throwIt(clamp(hard + k.gauss() * e, 0.17), clamp(l + k.gauss() * f, 0.06, 0.84), sh, rnd, K.pick(rnd), K.spinOf(k.gauss() * off)).hops), 0.5);
+const model = ([hard, e, l, f, off], sh, n = 6000) => Array.from({ length: n }, () => K.throwIt(clamp(hard + k.gauss() * e, 0.17), clamp(l + k.gauss() * f, 0.06, 0.84), sh, rnd, K.pick(rnd), K.spinOf(k.gauss() * off)).hops), mean = (r) => r.reduce((a, b) => a + b, 0) / r.length;
 if (only(2)) { // Four kinds of players in the real game, at three frame rates.
   const p = PILES.find((q) => q.id === 'lagoon'), rows = [], bad = [];
   await s.put(p.x, p.z, p.a - Math.PI / 2); s.run(0.3); if (!(await begin('lagoon'))) t.ok(false, `no game at the lagoon: "${label()}"`);
   const sh = { hand: peek().bank.hand, rough: peek().bank.rough, reach: peek().bank.reach };
   for (const [name, h] of Object.entries(HANDS)) {
-    const want = model(h, sh), got = [1 / 30, 1 / 60, 1 / 144].map((dt) => { const r = []; while (r.length < (dt < 0.01 ? 260 : 420)) { const q = skip(h, dt); if (q) r.push(q.hops); else { for (let c = 0; c < 0.8; c += dt) frame(dt); press('Space', dt); } } return pick(r, 0.5); });
-    rows.push(`${name} ${got.join('/')} (${want})`); if (got.some((v) => Math.abs(v - want) > Math.max(1.01, want * 0.1))) bad.push(name);
+    // Skips are whole numbers, so a median can be one off by chance. The mean is the finer measure: at most a tenth, or 0.8 skips for a beginner, whose throws differ most.
+    const want = model(h, sh), got = [1 / 30, 1 / 60, 1 / 144].map((dt) => { const r = []; while (r.length < 700) { const q = skip(h, dt); if (q) r.push(q.hops); else { for (let c = 0; c < 0.8; c += dt) frame(dt); press('Space', dt); } } return r; });
+    rows.push(`${name} ${got.map((r) => pick(r, 0.5)).join('/')} (${pick(want, 0.5)}), on average ${got.map((r) => mean(r).toFixed(1)).join('/')} (${mean(want).toFixed(1)})`); if (got.some((r) => Math.abs(mean(r) - mean(want)) > Math.max(0.8, mean(want) * 0.1) || Math.abs(pick(r, 0.5) - pick(want, 0.5)) > 2)) bad.push(name);
   }
-  leave(); t.ok(!bad.length, `skips in the lagoon at 30, 60 and 144 frames a second, in brackets the model: ${rows.join(', ')}${bad.length ? ` | off: ${bad}` : ''}`);
+  leave(); t.ok(!bad.length, `skips in the lagoon at 30, 60 and 144 frames a second, in brackets the model: ${rows.join('; ')}${bad.length ? ` | off: ${bad}` : ''}`);
 }
 
 if (only(3)) { // Is the gold where the best throws are, and are the medals right?
   const off = [], rows = [];
   for (const [id, sh] of Object.entries({ lagoon: { hand: 2.73, rough: 0.09, reach: 70 }, beach: { hand: 0.75, rough: 0.19, reach: 58 }, rocks: { hand: 3.1, rough: 0.31, reach: 160 }, mile: { hand: 0.8, rough: 0.05, reach: 40, wall: true } })) {
-    const mean = (p, l, n = 220) => { let m = 0; for (let i = 0; i < n; i++) m += K.throwIt(p, l, sh, rnd, 1, 1).hops; return m / n; };
-    let best = 0; for (const p of [0.55, 0.65, 0.75, 0.82, 0.88, 0.94, 1]) for (const l of [0.2, 0.28, 0.34, 0.38, 0.42, 0.5, 0.6]) best = Math.max(best, mean(p, l, 90));
-    const on = [GOLD.from, (GOLD.from + GOLD.to) / 2, GOLD.to].map((p) => mean(p, GOLD.lean)), out = [mean(0.6, GOLD.lean), mean(1, GOLD.lean), mean(0.88, GOLD.lean - 0.2), mean(0.88, GOLD.lean + 0.2)];
+    const avg = (p, l, n = 220) => { let m = 0; for (let i = 0; i < n; i++) m += K.throwIt(p, l, sh, rnd, 1, 1).hops; return m / n; };
+    let best = 0; for (const p of [0.55, 0.65, 0.75, 0.82, 0.88, 0.94, 1]) for (const l of [0.2, 0.28, 0.34, 0.38, 0.42, 0.5, 0.6]) best = Math.max(best, avg(p, l, 90));
+    const on = [GOLD.from, (GOLD.from + GOLD.to) / 2, GOLD.to].map((p) => avg(p, GOLD.lean)), out = [avg(0.6, GOLD.lean), avg(1, GOLD.lean), avg(0.88, GOLD.lean - 0.2), avg(0.88, GOLD.lean + 0.2)];
     if (Math.min(...on) < best * 0.86 || Math.max(...out) > best * 0.86) off.push(id); rows.push(`${id} ${on.map((v) => v.toFixed(0)).join(' ')} of ${best.toFixed(0)}, beside it ${out.map((v) => v.toFixed(0)).join(' ')}`);
   }
   t.ok(!off.length, `the gold is where the best throws are: ${rows.join('; ')}`);
@@ -100,7 +101,7 @@ if (only(6)) { // A round of ten, once and again; exchanging a stone; leaving in
   t.ok(q.phase === 'over' && q.rows.length === 10 && rounds === 1 && swaps === 3 && q.best === Math.max(...q.rows) && S().best.skips === Math.max(q.best, two), `ten stones in ${times[0].toFixed(0)} s: ${q.rows.join(' ')}; ${swaps} stones exchanged; one result, best ${S().best.skips}`);
   t.ok(deaf && on && S().counts['rounds:skips'] === 2 && !traces(), `the card is deaf for a moment, Space begins again, E in the middle keeps what was thrown${traces()}`);
   // Every medal pays once.
-  const xp = S().xp; g.games.result('skips', 29); const a = S().xp - xp; g.games.result('skips', 29); const b = S().xp - xp - a; t.ok(a >= 80 && b < 30, `gold pays once: ${a}, then ${b}`);
+  delete S().counts['medal:skips']; delete S().best.skips; const xp = S().xp; g.games.result('skips', 29); const a = S().xp - xp; g.games.result('skips', 29); const b = S().xp - xp - a; t.ok(a >= 80 && b < 30, `gold pays once: ${a}, then ${b}`);
 }
 
 if (only(7)) { // Moments that must not throw a stone, and what a tap or an open menu does.
