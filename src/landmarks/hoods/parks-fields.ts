@@ -89,12 +89,12 @@ function archery(k: Kit) {
 export function playingFields(g: Game) {
   for (const [i, q] of DIAMONDS.entries()) {
     const a = PI / 2 - q.turn * D2, f = (u: number, v: number): XZ => [q.at[0] + u * cos(a) + v * sin(a), q.at[1] - u * sin(a) + v * cos(a)];
-    g.world.clearing([f(-9, -9), f(6, -14), f(38, -12), f(38, 12), f(6, 14), f(-9, 9)], { cars: false }); if (q.sand) repave(g, q.sand, { [C.SAND]: C.INFIELD }, true);
+    g.world.clearing([f(-9, -9), f(6, -14), f(38, -12), f(38, 12), f(6, 14), f(-9, 9)], { furniture: false, cars: false }); if (q.sand) repave(g, q.sand, { [C.SAND]: C.INFIELD }, true);
     group(g, `diamond${i}`, q.at[0], q.at[1], 200, diamond(i));
   }
   const S: [XZ, XZ][] = [[[1382, -1663], [1337, -1763.2]], [[1689.4, 444.7], [1773, 500.2]]];
-  group(g, 'soccernorth', 1359, -1713, 220, (k) => { for (const [a, b] of [S[0], [S[0][1], S[0][0]]] as [XZ, XZ][]) { const t = toward(a, b); goal(k.at(a[0] + cos(t) * 5, a[1] - sin(t) * 5, t)); } for (const q of [[1327, -1707], [1333.8, -1692.4]] as XZ[]) stand(k.at(q[0] + 0.9, q[1] + 0.4, toward([1314.2, -1752.8], [1359.4, -1652.9]) - PI / 2), 6.5, 3); });
-  group(g, 'soccersouth', 1731, 472, 220, (k) => { for (const [a, b] of [S[1], [S[1][1], S[1][0]]] as [XZ, XZ][]) { const t = toward(a, b); goal(k.at(a[0] + cos(t) * 3, a[1] - sin(t) * 3, t)); } });
+  group(g, 'soccernorth', 1359, -1713, 220, (k) => { for (const [a, b] of [S[0], [S[0][1], S[0][0]]] as [XZ, XZ][]) { const t = toward(a, b); goal(k.at(a[0] + cos(t) * 11.1, a[1] - sin(t) * 11.1, t)); } for (const q of [[1327, -1707], [1333.8, -1692.4]] as XZ[]) stand(k.at(q[0] + 0.9, q[1] + 0.4, toward([1314.2, -1752.8], [1359.4, -1652.9]) - PI / 2), 6.5, 3); });
+  group(g, 'soccersouth', 1731, 472, 220, (k) => { for (const [a, b] of [S[1], [S[1][1], S[1][0]]] as [XZ, XZ][]) { const t = toward(a, b); goal(k.at(a[0] + cos(t) * 11, a[1] - sin(t) * 11, t)); } });
   group(g, 'southstands', 1668, 645, 200, (k) => { stand(k.at(1681, 633, -PI / 2), 9.6, 4); stand(k.at(1653.6, 663, 0.08), 9.6, 4); });
   for (const [[x, z]] of SOUTH) clear(g, x, z, 1.5);
   // The floodlit field shines at night.
