@@ -32,7 +32,7 @@ export const leafOf = (w: Way, h: 1 | -1): Leaf => ({ tip: MID + h * SLIT, crest
 
 /** Leave out the map's deck over the river. Call it when the module registers. */
 export function hollow(g: Game, w: Way) { g.world.clearing([spot(w, FROM, w.edge[0] - 1.5), spot(w, TO, w.edge[0] - 1.5), spot(w, TO, w.edge[1] + 1.5), spot(w, FROM, w.edge[1] + 1.5)], { trees: false, furniture: false, cars: false, decks: true });
-  g.world.clearing([spot(w, -47, 9), spot(w, -12, 9.5), spot(w, -12, 19), spot(w, -47, 19)], { cars: true, furniture: false }); g.world.clearing([spot(w, -52, 1), spot(w, -20, 1), spot(w, -20, 9.6), spot(w, -52, 9.6)], { trees: false, furniture: false }); } // the cab stands there, and one wants to see the bridge from it
+  g.world.clearing([spot(w, -47, 9), spot(w, -12, 9.5), spot(w, -12, 19), spot(w, -47, 19)], { cars: true, furniture: false }); g.world.clearing([spot(w, -52, 1), spot(w, 2, 1), spot(w, 2, 13), spot(w, -52, 13)], { furniture: false }); } // the cab stands there, and one wants to see the bridge from it
 
 const plaque = (q: CanvasRenderingContext2D, W: number, H: number) => { box(q, 0, 0, W, H, '#e9dfc4'); q.strokeStyle = '#9a7a3c'; q.lineWidth = W * 0.06; q.strokeRect(W * 0.05, H * 0.04, W * 0.9, H * 0.92); for (let j = 0; j < 6; j++) box(q, W * 0.18, H * (0.14 + j * 0.13), W * (j % 2 ? 0.5 : 0.64), H * 0.05, '#6a4a28'); };
 
