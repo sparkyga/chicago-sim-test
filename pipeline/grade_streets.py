@@ -298,7 +298,7 @@ for poly in getattr(area, "geoms", [area]):
         # Where tracks cross on a bridge, the wall goes on below it from bank to bank, up to the girders.
         under = np.zeros(len(c), bool)
         under[np.unique(rails.query(shapely.points(c), predicate="dwithin", distance=5.0)[0])] = True
-        gap = ndi.binary_closing(np.r_[need[-20:], need, need[:20]], np.ones(19))[20:-20] & ~need & ndi.binary_dilation(under, np.ones(5)) & ~shapely.contains_xy(area, *(c + n * 1.5).T)
+        gap = ndi.binary_closing(np.pad(need, 20, mode="wrap"), np.ones(19))[20:-20] & ~need & ndi.binary_dilation(under, np.ones(5)) & ~shapely.contains_xy(area, *(c + n * 1.5).T)
         if gap.any() and (~gap & need).any():
             k = np.arange(len(c))
             top[gap] = np.interp(k[gap], k[need], top[need], period=len(c))

@@ -221,7 +221,7 @@ for d in DECKS:
         g = shapely.LineString([a, b])
         for w in link_tree.query(g, predicate="dwithin", distance=14):
             L = links[w]
-            if L["z"] is None or L["steep"] or not L["body"].buffer(-0.4).intersects(g):
+            if not L["cars"] or L["z"] is None or L["steep"] or not L["body"].buffer(-0.4).intersects(g):
                 continue
             u = L["line"].project(g.centroid)
             if abs(float(np.interp(u, np.linspace(0, L["len"], len(L["z"])), L["z"])) - h) < 0.9 and abs(math.sin(math.atan2(*(b - a)[::-1]) - heading(L["c"], L["s"], u))) > 0.35:
