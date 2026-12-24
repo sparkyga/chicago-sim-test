@@ -49,17 +49,20 @@ Faults of my own and of the session before me that strips and tests brought up, 
 ## Numbers
 
 - Slide of a foot while it stands, median per step, version 1 and now at the same speed: pigeon 10.2, gull 14.1, goose 36.1, mallard 19.0, rabbit 11.4, coyote 61.1, kangaroo 8.8, gorilla 9.1, camel 6.1, polar bear 6.1, cow 5.0 cm; now 0.0 cm for all kinds, the worst single step 1.3 mm (a rat). To hold a foot the joints of a leg give by at most 1.3 % of the height of the hips on level ground (`gaits`).
-- Step rates at a trot and a gallop are within 10 % of the figures for real animals of that weight (Heglund and Taylor 1988) for the kinds that run in the game. The goat one rides is not part of that: it is faster than any goat.
-- Cost, processor time a frame on this machine: city 0.25 to 0.35 ms for 35 to 55 animals once it has run for a few seconds (version 1: 0.08 to 0.1), 0.7 to 0.8 ms right after arriving at the beach (limit 1); zoo 0.2 to 0.45 ms for 12 to 39 animals (version 1: 0.24 to 0.5). So the city's animals cost about three times what they did, the zoo's the same.
-- Triangles: zoo at most 104,107 of 120,000, city at most 14,337 of 25,000.
+- Steps a second at a trot and a gallop, counted as the feet land: the city's animals and the dogs are at most 5 % off the curves for real animals of their weight (after Heglund and Taylor 1988). A check in `gaits` allows 10 %. I could confirm the powers of the weight in the abstract of that paper. The factors are from memory, the table is not freely available. The zoo's animals only walk; made to run, giraffe, pig and rhino would be 11 to 26 % off. The goat one rides is faster than any goat and not part of this.
+- Cost, processor time a frame on this machine: city 0.25 to 0.35 ms for 35 to 55 animals once it has run for a few seconds (version 1: 0.08 to 0.1), 0.45 to 0.8 ms right after arriving at the beach (limit 1); zoo 0.2 to 0.45 ms for 12 to 39 animals (version 1: 0.24 to 0.5). So the city's animals cost about three times what they did, the zoo's the same.
+- Triangles, zoo: at most 113,265 of 120,000 in `zoo-budget` (farm). On a grid of 616 places over the whole grounds at most 119,193, on the common branch 118,492 with the old animals. The peaks come from the zoo's guests: 17,000 to 50,000 near the macaques, depending on who is there. The animals add about 2,000 to that. City: at most 13,785 of 25,000.
 
 ## Tests
 
-On the merged state (common branch up to `e63b720`):
+On the merged state (common branch up to `8027a30`):
 
-- `npx tsc --noEmit` clean, `data.test.mjs` 7/7. All 44 headless suites pass, two of them in a second run. `animals` failed once in the full run (a pigeon at 22.2 m/s, limit 22, an old weak spot of the flight paths; fixed, then 28/28 twice). `kit` missed a time limit while a browser ran beside it and passes alone (65/65). `dogs` 9/9, `gaits` 11/11, `zoo` 3/3, `zoo-walls` 17/17.
-- Browser: `animals` 12/12, `zoo` 14/14, `hunt` 19/19, `ride` 21/21, `rides` 10/10, `neighbors` 37/37 on that state; `zoo-budget` 5/5, `zoo-phone` 4/4, `zoo-rides` 18/18 before the last merge.
-- `figures` 5/6 and `street` 19/20 fail on triangles of the people, which this branch does not touch: a person near by has 2,352 (limit 2,300), far away 428 (limit 420), and vehicles and people together 61,968 (limit 60,000; 52,692 and 59,850 in other runs, it depends on the traffic).
+- `npx tsc --noEmit` clean, `data.test.mjs` 7/7, all 49 headless suites in one run. Among them `animals` 28/28, `dogs` 9/9, `zoo` 3/3, `zoo-walls` 17/17, `gaits` 11/11 (12/12 now, the check on steps a second came after that run).
+- Browser: BROWSER
+- `figures` 5/6. It fails the same way on the common branch: a person near by has 2,352 triangles (limit 2,300), far away 428 (limit 420).
+- `street` missed its limit of 60,000 triangles once (61,968) and passed the next time (47,712). That is the luck of the traffic: ten measurements on each branch gave one above the limit here (62,108) and one on the common branch (62,912).
+- `kit` missed a time limit of 50 µs in two full runs (77 and 53) while other suites ran beside it. Alone it takes 19 to 29. This branch does not touch what it measures.
+- `animals` failed once in a full run: a pigeon at 22.2 m/s, limit 22, when it joined its flock from far off. Corrected in `flight.ts`: birds now join no faster than they can fly sideways. Five runs since, all 28/28.
 - `dogs` passes with 18 different seeds, `gaits` with five (`SEED=2 node tests/sim/run.mjs gaits`). The streets differ from run to run, so one seed proves little; the many seeds brought up the curbs, corners and turns below.
 - The check "spotting a goose" that failed once in the first session did not fail again in fourteen runs. I did not find a cause.
 - Two checks in `animals.sim.mjs` changed. "Animals stand on the ground as it is drawn" wants to see more than 15 of them; once there were only 6, so it now visits its three lawns twice. The limit of 2 cm is the same. The squirrel's check also looks at its legs now.
@@ -68,7 +71,7 @@ On the merged state (common branch up to `e63b720`):
 
 - Poses are worked out on the processor and sent as bones. The old shader poses are gone.
 - Feet decide, the body follows. Whoever writes behavior only says where the animal is, what it does and what it looks at.
-- A dog in five walks with somebody in the streets, two in five in the parks, at most 7 (3 on a phone). People with bags or trays have none.
+- One person in five walks a dog in the streets, two in five in the parks, at most 7 dogs at a time (3 on a phone). People with bags or trays have none.
 - Who has a dog holds the leash with a pose of its own (`Person.pose`), so walking and standing come from `modes.ts` as for everybody else.
 - Horses, deer and camels rest a hind foot now and then. Grazers move on by a step or two with the nose down.
 - Large zoo animals get their fine shape from farther off than small ones. That pays for the new bones.
@@ -79,7 +82,7 @@ On the merged state (common branch up to `e63b720`):
 - Haunches of lying cattle and horses are flatter than real ones.
 - No animal sleeps on its side.
 - Down from a curb of 16 cm the leading paw of a small dog hangs in the air for about three frames, until its body has followed. A real one hops.
-- When a dog has to go round something, its leash can be a few centimeters too long for a moment (4 cm at most in the last runs, 13 cm once before; the suite allows 15).
+- When a dog has to go round something, its leash can be too long for a moment: 9 cm in the last full run, 13 cm at most so far. The suite allows 15.
 - At a dead run the joints of a squirrel's legs give by about a centimeter for single frames.
 - A kangaroo leaves the ground with its knees still bent; a real one stretches its legs further.
 - Beyond about 15 m the bones are worked out every second frame. Seen from there a walking foot trembles by about one pixel.
@@ -90,5 +93,5 @@ On the merged state (common branch up to `e63b720`):
 - "street": the leash hangs on `walkers.all` (`p`, `vx`, `vz`, `scale`) and on `people.hand(p, i)`. A dog's person has `Person.pose` set as long as the dog is there.
 - Whoever changes the size of people far away: dogs shrink with their person through `p.scale / who.scale`.
 - `Model.legs` for vehicles is gone; a vehicle that is an animal has `Model.beast`.
-- The two new suites take about 30 s together.
+- The two new suites take about 35 s together.
 - Animals out of the picture are still drawn, as before: the check on the beach counts them.

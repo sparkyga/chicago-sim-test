@@ -72,6 +72,19 @@ t.ok(none() && runs > 70, `${zoo.length + Object.keys(TOWN).length} kinds in ${r
 t.ok(strain < 0.02, `no leg has to stretch to hold its foot (at most ${(strain * 100).toFixed(1)} % of the height of the hips: ${tight})`);
 clear();
 
+// ----------------------------------------------------------- steps a second --
+// As many as real animals of that weight take at the speeds they like to trot and gallop at, for those who run in the game (weight in kilograms).
+// The curves are those of Heglund and Taylor 1988. Their powers of the weight (about 0.2 and -0.15) were looked up, the factors are from memory: this guards what was tuned by them and proves no more.
+{
+  let off = 0, whom = '';
+  for (const [k, kg] of Object.entries({ coyote: 13, labrador: 30, shepherd: 33, beagle: 11, terrier: 7, squirrel: 0.4, rabbit: 1.2, rat: 0.3 })) for (const [gait, v, real] of [['trot', 1.09 * kg ** 0.222, 3.35 * kg ** -0.13], ['gallop', 2.78 * kg ** 0.176, 4.44 * kg ** -0.156]]) {
+    const L = steps(local(k, (_t, c) => { c.pace = v; }, 2.2, { warm: 2 })).lands.filter((e) => e[1] === 3).map((e) => e[0]), rate = (L.length - 1) / (L[L.length - 1] - L[0]), d = rate / real - 1; // counted as the left hind foot lands
+    if (!(Math.abs(d) < 0.1)) note(k, `${gait} at ${v.toFixed(1)} m/s: ${rate.toFixed(2)} strides a second, real ones ${real.toFixed(2)}`); if (Math.abs(d) > Math.abs(off)) { off = d; whom = `${k}, ${gait}`; }
+  }
+  t.ok(none(), `at a trot and a gallop they take as many steps as real animals of their weight (at most ${(off * 100).toFixed(0)} % off: ${whom})${told()}`);
+  clear();
+}
+
 // ---------------------------------------------------- standing, resting, rising --
 {
   let n = 0;
