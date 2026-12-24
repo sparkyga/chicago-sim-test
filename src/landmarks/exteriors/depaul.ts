@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { M } from '../../game/art';
-import { treeMaterial, U } from '../../render/materials';
-import { bareTreeGeometry, carGeometry, treeGeometry } from '../../render/models';
+import { carGeometry } from '../../render/models';
+import { T as TREE, own } from '../../render/species';
 import type { Shape } from '../../world/build/shape';
 import { fill, lantern, opening, path, pave, ring } from './arches';
 import { person } from './figures';
@@ -120,17 +120,13 @@ function parked(k: Kit, type: number, x: number, z: number, a: number, paint: nu
   p.bump(-half, half, -0.94, 0.94, 0, 1.5);
 }
 
-const LEAVES = treeMaterial(), WOOD = treeMaterial();
-/** Trees the map does not have: world x and z, radius of the crown, height. They look like the mapped ones and turn with the season as those do. */
+let groves = -1;
+/** Trees the map does not have: world x and z, radius of the crown, height. They stand among the mapped ones, as maples, and turn with the season as those do. */
 export function trees(k: Kit, spots: [number, number, number, number][]) {
-  const T = new THREE.Matrix4(), make = (g: THREE.BufferGeometry, m: THREE.Material) => {
-    const t = new THREE.InstancedMesh(g, m, spots.length); t.castShadow = t.receiveShadow = true; k.extra.push(t);
-    spots.forEach(([x, z, r, h], i) => { const a = x * 1.3 + z * 0.7, c = Math.cos(a) * r, s = Math.sin(a) * r; t.setMatrixAt(i, T.set(c, 0, s, x - k.x, 0, h, 0, k.ground(x, z) - k.y, -s, 0, c, z - k.z, 0, 0, 0, 1)); }); return t;
-  };
-  const crown = make(treeGeometry(1), LEAVES), bare = make(bareTreeGeometry(1), WOOD);
-  for (const [x, z, , h] of spots) { const p = k.at(x, z); p.post(0, 0, Math.min(0.42, 0.1 + h * 0.018), 0, h * 0.5); }
-  // Holes in the crowns in the weeks between bare and full, as in the world's own trees.
-  k.each.push(() => { const l = U.uLeaf.value, half = l > 0.03 && l < 0.97, D = (LEAVES.defines ??= {}); crown.visible = l > 0.03; bare.visible = l < 0.95; if (half !== 'THIN' in D) { if (half) D.THIN = 1; else delete D.THIN; LEAVES.needsUpdate = true; } });
+  const M = new Float32Array(spots.length * 16), key = groves--;
+  spots.forEach(([x, z, r, h], i) => { const a = x * 1.3 + z * 0.7, c = Math.cos(a) * r, s = Math.sin(a) * r; M.set([c, 0, s, 0, 0, h, 0, 0, -s, 0, c, 0, x - k.x, k.ground(x, z), z - k.z, 1], i * 16); k.at(x, z).post(0, 0, Math.min(0.42, 0.1 + h * 0.018), 0, h * 0.5); });
+  k.g.world.grove.add(key, M, new Uint8Array(spots.length).fill(TREE.MAPLE), Float32Array.from(spots, ([x, z, r, h]) => own(x, z, h, r)[2]), k.x, k.z);
+  k.ends.push(() => k.g.world.grove.remove(key));
 }
 
 /** 2122 North Clark Street, where a garage stood until 1967 and seven men were shot in 1929: a lawn under maples behind a low black fence, bare earth in the corner that never sees the sun, and the parking lot of the apartment block next to it. Everything stands where a photo taken over the southern fence has it; the way in and the sign are ours. */
