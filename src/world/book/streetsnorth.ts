@@ -109,4 +109,5 @@ export const streetsnorth: Page[] = [
   // Diversey west of Southport
   { at: [-1241, -1362], what: '1435 W Diversey, a wooden house with cream boards and green window frames, a shop built on in front', kind: 'frame', wall: 0xd9d2b4, side: 0xd9d2b4, trim: 'green', frame: 'green', win: 'pair', head: 'wood', bay: 'slant', shop: true },
   { at: [-291, -1426], what: 'The Diversey-Sheffield Building, 946 to 958 W Diversey, 1916: two storeys that lost their white glazed brick to plain brown brick', kind: 'store', wall: 0x7a6252, side: 0x7a6252, trim: 'dark', frame: 'black', win: 'pair', head: 'none', top: 'coping', edge: 'band', marks: [], bay: 'none', shop: true },
+  { at: [485.5, -2317.3], what: '3223 to 3233 N Broadway at Melrose, low shops with grey metal windows under a band of dark boards; photo of 2017', kind: 'store', wall: 0x3a3a38, side: 0x6d6a64, trim: 'dark', frame: 'grey', win: 'wide', head: 'none', top: 'coping', edge: 'none', marks: [], set: 0, bay: 'none', shop: true },
 ];
