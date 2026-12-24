@@ -54,7 +54,7 @@ Hammering the button earns 0 in all three ways.
 - `shores.sim.mjs`: 300 places along all shores, offered at all of them, 298 or 299 casts, nobody in the water.
 - `fishing-winter.sim.mjs`: 70 ways to leave (E, teleport, journal, phone call, bike at 14 moments), old and damaged saves, own holes, a derby, the list, the smelt.
 - Sounds drawn into memory (`hear.cjs`), loudest 50 ms: a bite -32 dB, the strike -34, a line that snaps -34, the drag at full run -30, a footstep of the game -40, the bell of the buoy -20 at 12 m and -28 at 120 m. The strike and the snap were as quiet as a footstep before.
-- Drawing: harbor and ice 5 to 10 draw calls and at most 5,638 triangles (limit 12 and 25,000), the smelt 10 and 10,500. 0.39 ms a frame at a hole against 0.22 beside it, in Node.
+- Drawing: harbor and ice 5 to 10 draw calls and at most 5,638 triangles (limit 12 and 25,000), the smelt 10 and 10,500. In the browser a hole costs 0.02 to 0.17 ms a frame more than standing beside it.
 - Looked at from the player's camera: noon, sunset, 6 pm in December, sunrise, night; phone upright and sideways; controller; every move as a strip.
 - Trial merge with `origin/claude/v2-free` (docks, ladders, lake depth) at `a10915e`, from my state just before the races and the seaplane came in: one small conflict (imports in `scenes.mjs`), and `ice`, `fishing`, `fishing-winter` and `shores` pass on the result. The common branch of today and `v2-free` do clash in `boats.ts`, `game.ts` and `garage.ts`; that is not about fishing.
 
@@ -75,7 +75,7 @@ Older checks I changed, because the behaviour changed: `fishing.sim`, `slips.sim
 - Nobody has heard the sounds. They are only measured.
 - Only the slip beside Casimir and North Pond freeze. The rest of the harbor, the river and the other ponds stay open all winter. The ice comes and goes at once, on fixed dates, whatever the weather is.
 - When one looks back over the shoulder in first person, the own body disappears. The shadow stays.
-- At South Pond the boardwalk is too narrow to follow a fish; one stays where one is.
+- On the west side of South Pond (1411, 330) the feet do not follow a fish; there is no room beside the water.
 - At noon the sun makes a white disc on the water when one looks straight down. That is the water shader, not fishing.
 - Smelt have no kind in the log, only a count: tonight and the best night.
 - The film strips draw nothing that carries a picture. Fish appear there in one color.
