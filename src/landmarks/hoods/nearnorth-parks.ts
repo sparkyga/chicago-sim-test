@@ -5,6 +5,7 @@ import { clocks, dial } from '../exteriors/clock';
 import { railing, warm, write, type Kit, type Place } from '../exteriors/kit';
 import { bar, pitched, type XZ } from '../exteriors/roofs';
 import { rnd, words } from '../exteriors/townhouses';
+import * as Y from './parts';
 import { B, board, CUT, parts, sheet, strip, whole } from './nearnorth-kit';
 
 const Q = Math.PI / 2, IRON = 0x1f2224;
@@ -88,7 +89,7 @@ export function stantonGate(k: Kit) { const p = k.at(505.2, 1620, 0); board(p, 0
 export function farm(k: Kit, x0: number, z0: number, turn: number, w: number, d: number) {
   const p = k.at(x0, z0, turn), S = p.draw, T = p.thin, at = (x: number, z: number, h = 0) => [x, p.under(x, z) + h, z], greens = [0x5b8f3c, 0x78a83f, 0x3f7a45, 0x8a4a6a, 0x9fb552, 0x4d8a58];
   const rows = Math.floor(d / 2.1); for (let j = 0; j < rows; j++) { const z = -d / 2 + 2.1 * (j + 0.5), col = greens[(j * 5) % 6], n = Math.round((w * 0.6) / 4), high = j % 5 === 2;
-    for (let i = 0; i < n; i++) { const a = -w / 2 + i * 4, b = a + 3.9; S.quad(at(a, z + 0.6, 0.06), at(b, z + 0.6, 0.06), at(b, z - 0.6, 0.06), at(a, z - 0.6, 0.06), 0x4a3828, M.ROCK); for (let e = 0; e < 4; e++) { const x = a + 0.5 + e * 0.98, y = p.under(x, z); if (high) { S.beam([x, y, z], [x, y + 1.5, z], 0.03, 0x9a7f5b); S.ball(x, y + 0.75, z, 0.34, 0.75, 0.36, 5, 0x4d8a48, M.FOLIAGE); S.ball(x + 0.2, y + 0.8, z + 0.24, 0.07, 0.07, 0.07, 4, 0xc8402e); } else S.ball(x, y + 0.12, z, 0.44, 0.24 + rnd(i + e + j) * 0.12, 0.42, 5, col, M.FOLIAGE); } } }
+    for (let i = 0; i < n; i++) { const a = -w / 2 + i * 4, b = a + 3.9; S.quad(at(a, z + 0.6, 0.06), at(b, z + 0.6, 0.06), at(b, z - 0.6, 0.06), at(a, z - 0.6, 0.06), 0x4a3828, M.ROCK); for (let e = 0; e < 3; e++) { const x = a + 0.65 + e * 1.3, y = p.under(x, z); if (high) { S.beam([x, y, z], [x, y + 1.5, z], 0.03, 0x9a7f5b); S.ball(x, y + 0.75, z, 0.4, 0.75, 0.38, 4, 0x4d8a48, M.FOLIAGE); } else S.ball(x, y + 0.12, z, 0.62, 0.24 + rnd(i + e + j) * 0.12, 0.45, 4, col, M.FOLIAGE); } } }
   for (const s of [-1, 0, 1]) { const z = s * (d / 3.1), a = w * 0.17, b = w * 0.47, R = 2.7, y = p.under((a + b) / 2, z) - 0.05, m = 8, P = (i: number, x: number) => { const t = (Math.PI * i) / m; return [x, y + Math.sin(t) * R, z + Math.cos(t) * R]; };
     for (let i = 0; i < m; i++) T.quad(P(i, a), P(i, b), P(i + 1, b), P(i + 1, a), 0xe9ece6, M.FABRIC); for (let j = 0; j <= 5; j++) for (let i = 0; i < m; i++) S.beam(P(i, a + ((b - a) * j) / 5), P(i + 1, a + ((b - a) * j) / 5), 0.05, 0x9aa0a0); for (const x of [a, b]) for (let i = 0; i < m; i++) { if (i > 2 && i < 5 && x === a) continue; const u = P(i, x), v = P(i + 1, x); T.quad([x, y, u[2]], [x, y, v[2]], v, u, 0xdfe3dc, M.FABRIC); } for (const q of [1, -1]) p.fence(a, z + q * R, b, z + q * R, y, y + 2.2); p.fence(b, z - R, b, z + R, y, y + 2.2); }
   { const x = -w / 2 + 3, z = d / 2 + 1.6, y = p.under(x, z); for (const a of [1, -1]) for (const b of [1, -1]) S.beam([x + a * 1.6, y, z + b * 1.1], [x + a * 1.6, y + 2.3, z + b * 1.1], 0.09, 0xa98a5f); T.quad([x - 1.9, y + 2.3, z + 1.4], [x + 1.9, y + 2.3, z + 1.4], [x + 1.9, y + 2.8, z], [x - 1.9, y + 2.8, z], 0x3f7a45, M.FABRIC); T.quad([x + 1.9, y + 2.3, z - 1.4], [x - 1.9, y + 2.3, z - 1.4], [x - 1.9, y + 2.8, z], [x + 1.9, y + 2.8, z], 0x3f7a45, M.FABRIC); p.box(x, y + 0.45, z, 2.8, 0.9, 0.9, 0xa98a5f, M.BOARDS); for (let i = 0; i < 6; i++) S.ball(x - 1.15 + i * 0.46, y + 0.98, z, 0.2, 0.16, 0.3, 5, [0xc8402e, 0x5b8f3c, 0xe0a33a, 0x8a4a6a, 0x78a83f, 0xd8d4c4][i], M.FOLIAGE); words(p.frame(x, y + 2.05, z + 1.12, -Q), 'CITY FARM', 0.03, 0, 0, 2.6, 0.42, '#f2ead6', '#2c5a3a'); p.frame(); }
@@ -118,3 +119,16 @@ export function sewardFountain(k: Kit) {
 export function sewardFence(k: Kit) {
   const p = k.at(1030, 1862), S = p.draw, line = (z: number) => -0.4 + ((z + 24) / 60) * 6.2; for (const [a, b] of [[-22, -9], [-5, 9], [13, 28]] as const) { railing(p, [[line(a), a], [line(b), b]], 1.2, IRON); for (const z of [a, b]) { const x = line(z), y = p.under(x, z); p.box(x, y + 0.95, z, 0.8, 2.1, 0.8, 0x8a4a3a, B, 'tb'); S.box(x, y + 2.05, z, 1, 0.16, 1, 0xcfc6b0, CUT); S.cyl(x, z, y + 2.1, y + 2.25, 0.18, 0.16, 9, 0xcfc6b0, CUT); S.cyl(x, z, y + 2.25, y + 2.6, 0.22, 0.62, 12, 0xcfc6b0, CUT); S.ball(x, y + 2.62, z, 0.5, 0.3, 0.5, 7, 0x5b8a3f, M.FOLIAGE); } for (let z = a + 1.6; z < b - 1; z += 1.7) S.ball(line(z) - 0.9, p.under(line(z) - 0.9, z) + 0.25, z, 0.75, 0.5, 0.8, 6, 0x4c7a3a, M.FOLIAGE); }
 }
+
+/** What stands on the rubber ground of Stanton Park: two climbing towers with slides and swings, a round spray pool, benches in the shade; and the small one behind the school. */
+export function stantonPlay(k: Kit) {
+  Y.playground(k.at(383, 1588.5), { size: 1, seed: 2, ground: false }); Y.playground(k.at(379, 1558.5, Math.PI / 2), { size: 1, seed: 4, ground: false }); Y.playground(k.at(420, 1610.7), { size: 1, seed: 1, ground: false, w: 15, d: 9 });
+  Y.sprayPool(k.at(393.3, 1558.3), { r: 6.3, seed: 1 }); Y.drinkingFountain(k.at(399.5, 1566, 1.2));
+  for (const [x, z, a] of [[401.5, 1557, Math.PI], [394.5, 1550, -Math.PI / 2], [393, 1588, Math.PI], [368.5, 1558, 0], [369.6, 1586.5, 0]]) Y.bench(k.at(x, z, a));
+}
+/** Backstop, plate, bags and a bench for each side. `x`, `z` is home plate, the field opens along the turn `a`. */
+export const diamond = (x: number, z: number, a: number) => (k: Kit) => {
+  const u = Math.cos(a), v = -Math.sin(a), w = 0xf2efe6; Y.backstop(k.at(x - u * 4.2, z - v * 4.2, a)); const p = k.at(x, z, a), S = p.draw, q = (e: number, f: number, s: number) => { const y = p.under(e, f); S.box(e, y + 0.05, f, s, 0.1, s, w, 0, 'b'); }; q(0, 0, 0.45); const d = 18.3 * Math.SQRT1_2; q(d, d, 0.4); q(d, -d, 0.4); q(2 * d, 0, 0.4); { const y = p.under(12.8, 0); S.box(12.8, y + 0.07, 0, 0.2, 0.08, 0.6, w); }
+  for (const s of [1, -1]) { const e = 3.5, f = s * 8.5; Y.bench(k.at(...at2(p, e, f), a + s * 0.78), { w: 3.4, color: 0x9aa1a3 }); }
+};
+const at2 = (p: Place, e: number, f: number): [number, number] => { const [X, , Z] = p.world(e, 0, f); return [X, Z]; };

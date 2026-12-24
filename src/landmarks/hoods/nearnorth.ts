@@ -1,5 +1,5 @@
 import type { Game } from '../../game/game';
-import { clearWall, group, quarter } from '../exteriors/kit';
+import { clear, clearWall, group, quarter } from '../exteriors/kit';
 import { C as C2 } from '../../world/classes';
 import { repave } from '../ground';
 import * as C from './nearnorth-churches';
@@ -27,6 +27,7 @@ export function nearnorth(g: Game) {
   clearWall(g, 1436.2, 1885.5, 1436.4, 1907.7, 4); g.world.clearing([[1436, 1908.3], [1436, 1920], [1453, 1920], [1453, 1908.3]], { cars: false, doors: true }); repave(g, [[1436.8, 1908], [1436.8, 1919], [1452.8, 1919], [1452.8, 1908]], { [C2.PAVED]: C2.LAWN, [C2.PLAZA]: C2.LAWN, [C2.SIDEWALK]: C2.LAWN, [C2.SERVICE]: C2.LAWN, [C2.GRASS]: C2.LAWN });
   g.world.clearing([[-240, 1196], [-233.5, 1204], [-231, 1202], [-240, 1181], [-262, 1181], [-299, 1207], [-293, 1214], [-256, 1191]], { cars: false });
   clearWall(g, 1331.4, 2061.9, 1346.8, 2061.7, 4); clearWall(g, -171.75, 1260.15, -148.04, 1297.79, 2.5);
+  for (const [x, z, r] of [[383, 1588.5, 7], [379, 1558.5, 7], [393.3, 1558.3, 7]]) clear(g, x, z, r); g.world.clearing([[411, 1604], [411, 1617], [429, 1617], [429, 1604]], { cars: false });
   // The annex stands in the open, on the field and on Hill Street.
   g.world.clearing([[1128, 2030], [1128, 2046], [1192, 2046], [1192, 2030]], { cars: false, furniture: false });
 
@@ -46,8 +47,9 @@ export function nearnorth(g: Game) {
     ['nnclock', 901, 1827.5, 'chunk', P.sewardClock], ['nnfount', 1016, 1829, 240, P.sewardFountain], ['nnorleans', 1032, 1865, 220, P.sewardFence],
   ]);
   quarter(g, 'nnstanton', 470, 1590, [
-    ['nnstanton', 466, 1568, 'chunk', P.natatorium], ['nnstsign', 505, 1620, 160, P.stantonGate],
+    ['nnstanton', 466, 1568, 'chunk', P.natatorium], ['nnstsign', 505, 1620, 160, P.stantonGate], ['nnstplay', 395, 1580, 230, P.stantonPlay],
   ]);
+  for (const [i, x, z, a] of [[1, 906.5, 1953.4, -2.377], [2, 842, 2029.6, 0.764], [3, 344, 1529.5, -2.36], [4, 285.5, 1639.6, 0.764]]) { group(g, `nnball${i}`, x, z, 220, P.diamond(x, z, a)); clear(g, x - Math.cos(a) * 3, z + Math.sin(a) * 3, 5); clear(g, x + Math.cos(a) * 14, z - Math.sin(a) * 14, 15); }
   group(g, 'nnfarm', 601, 1727, 300, (k) => P.farm(k, 611.6, 1731.5, -0.376, 58, 27));
   group(g, 'nnstranger', 492, 1527, 'chunk', C.strangers);
   group(g, 'nnjenner', 760, 1985, 'chunk', S.jenner);
