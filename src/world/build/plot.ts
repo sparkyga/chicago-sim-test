@@ -48,10 +48,10 @@ export class Plot {
   put(x: number, y: number, z: number, n: V3, h: number, k: number, tone: number, shade = 1, flex = 0, high = y) {
     const l = Math.hypot(n[0], n[1], n[2]) || 1;
     const q = this.h;
-    q.pos.push3(this.x0 + this.ox + x * this.c + z * this.s, this.oy + y, this.z0 + this.oz - x * this.s + z * this.c);
-    q.nrm.push4(((n[0] * this.c + n[2] * this.s) / l) * 127, (n[1] / l) * 127, ((-n[0] * this.s + n[2] * this.c) / l) * 127, 0);
-    q.col.push4((h >> 16) & 255, (h >> 8) & 255, h & 255, k);
-    q.ext.push4(Math.min(255, Math.max(0, high * 100)), tone * 255, Math.min(255, shade * 255), flex * 255);
+    q.pos.push(this.x0 + this.ox + x * this.c + z * this.s, this.oy + y, this.z0 + this.oz - x * this.s + z * this.c);
+    q.nrm.push(((n[0] * this.c + n[2] * this.s) / l) * 127, (n[1] / l) * 127, ((-n[0] * this.s + n[2] * this.c) / l) * 127, 0);
+    q.col.push((h >> 16) & 255, (h >> 8) & 255, h & 255, k);
+    q.ext.push(Math.min(255, Math.max(0, high * 100)), tone * 255, Math.min(255, shade * 255), flex * 255);
     return q.n++;
   }
   tri(...i: number[]) { this.h.idx.push(...i); }
@@ -122,7 +122,7 @@ export class Plot {
   hedge(P: [number, number][], w: number, h: number, herb: number, tone: number) {
     const code = plant(herb, MASS), rnd = dice(Math.floor(tone * 9999)), F = [[-0.5, 0.0, 0.45], [-0.5, 0.82, 0.85], [-0.33, 1, 1], [0.33, 1, 1], [0.5, 0.82, 0.85], [0.5, 0.0, 0.45]];
     for (let e = 0; e + 1 < P.length; e++) {
-      const [ax, az] = P[e], [bx, bz] = P[e + 1], l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / 1.1)), ux = (bx - ax) / l, uz = (bz - az) / l;
+      const [ax, az] = P[e], [bx, bz] = P[e + 1], l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / 1.1)), seg = l / n, ux = (bx - ax) / l, uz = (bz - az) / l;
       this.at(ax, az); const home = this.tile, leafy = bareInWinter(herb) ? 1 : 0;
       let was = -1;
       for (let i = 0; i <= n; i++) {
@@ -132,7 +132,8 @@ export class Plot {
         for (const [q, y, s] of F) this.put(-uz * q * w * j, y * h * m - (y ? 0 : 0.05), ux * q * w * j, [-uz * q * 2, y > 0.9 ? 1 : 0.25, ux * q * 2], 0x6f9448, code, tone, s, 0.05 * y);
         for (const end of i === 0 ? [-1] : i === n ? [1] : []) { const q = this.n; for (const [f, y, s] of F) this.put(-uz * f * w * j, y * h * m - (y ? 0 : 0.05), ux * f * w * j, [ux * end, 0.35, uz * end], 0x6f9448, code, tone, s * 0.95, 0.05 * y); for (let k = 1; k + 1 < F.length; k++) this.tri(q, q + k, q + k + 1); }
         if (was >= 0) for (let k = 0; k + 1 < F.length; k++) this.tri(was + k, o + k, o + k + 1, was + k, o + k + 1, was + k + 1);
-        if (herb === HERB.SHRUB && i < n) { this.twigs(ux * 0.3, uz * 0.3, 0.42, h, herb, rnd()); this.twigs(ux * 0.85, uz * 0.85, 0.42, h, herb, rnd()); this.part(leafy); }
+        // Two bare bushes to a stretch, one to a short one, or they would stand out over its end and in the way to a door.
+        if (herb === HERB.SHRUB && i < n) { for (const f of seg > 0.8 ? [0.27, 0.77] : [0.5]) this.twigs(ux * seg * f, uz * seg * f, Math.min(0.42, seg * 0.45), h, herb, rnd()); this.part(leafy); }
         was = o;
       }
     }

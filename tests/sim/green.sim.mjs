@@ -23,7 +23,8 @@ const other = [], out = [], yards = [];
 for (const [X, Z] of [...HOMES, ...GARDENS, ...WILD]) {
   for (const [k, c] of await visit(X, Z)) {
     const lot = W.yards.lots.get(k), geo = lot?.geo, M = c.trees, trunks = []; for (let o = 0; o < M.length; o += 16) if (M[o + 5] > 0) trunks.push([c.x0 + M[o + 12], c.z0 + M[o + 14], o / 16]);
-    const stoops = c.solids.prisms.filter((q) => q.style === 16 && !q.roof && q.rings[0].length === 8).map((q) => { const R = q.rings[0], ax = (R[0] + R[2]) / 2, az = (R[1] + R[3]) / 2, bx = (R[4] + R[6]) / 2, bz = (R[5] + R[7]) / 2, l = Math.hypot(bx - ax, bz - az); return [bx, bz, (bx - ax) / l, (bz - az) / l, q.z1]; });
+    const stoops = c.solids.prisms.filter((q, i, L) => q.style === 16 && !q.roof && q.rings[0].length === 8 && L[i + 1]?.steps).map( // a landing is followed by its steps, the floor of a porch is not
+      (q) => { const R = q.rings[0], ax = (R[0] + R[2]) / 2, az = (R[1] + R[3]) / 2, bx = (R[4] + R[6]) / 2, bz = (R[5] + R[7]) / 2, l = Math.hypot(bx - ax, bz - az); return [bx, bz, (bx - ax) / l, (bz - az) / l, q.z1]; });
     if (geo) {
       const N = geo.pos.length / 3; weights.push([N, k]); for (let v = 0; v < N; v++) if (geo.col[v * 4 + 3] === K.BOARDS) boards++; things += geo.parts.length / 6;
       for (let v = 0; v < N; v++) {

@@ -24,7 +24,12 @@ const gather = (id) => {
     }
   });
 };
-for (const q of [...sites].sort((a, b) => Math.floor(a.x / 500) - Math.floor(b.x / 500) || a.z - b.z)) if (!seen.has(q.id)) { await s.put(...W.clampToPlay(q.x, q.z)); for (const id of game.sites.live.keys()) gather(id); }
+// Some sites, such as those at the edge of the map, are only added while the game goes on, so look again until none is left.
+const been = new Set();
+for (let rest; (rest = sites.filter((q) => !seen.has(q.id) && !been.has(q.id))).length;) for (const q of rest.sort((a, b) => Math.floor(a.x / 500) - Math.floor(b.x / 500) || a.z - b.z)) {
+  been.add(q.id); if (seen.has(q.id)) continue;
+  await s.put(...W.clampToPlay(q.x, q.z)); for (const id of game.sites.live.keys()) gather(id);
+}
 // Then the mapped buildings beside them, chunk by chunk, each with everything around it loaded.
 for (const [key, list] of [...parts].sort((a, b) => a[0].localeCompare(b[0], 'en', { numeric: true }))) {
   const [i, j] = key.split(' ').map(Number), x0 = W.man.x0 + i * W.man.chunk, z0 = W.man.z0 + j * W.man.chunk, X = x0 + W.man.chunk / 2, Z = z0 + W.man.chunk / 2;
@@ -47,7 +52,7 @@ for (const [key, list] of [...parts].sort((a, b) => a[0].localeCompare(b[0], 'en
 const inside = (r) => { let best = [r[0], r[1]], far = -1; const X = [], Z = []; for (let i = 0; i < r.length; i += 2) { X.push(r[i]); Z.push(r[i + 1]); } const x0 = Math.min(...X), x1 = Math.max(...X), z0 = Math.min(...Z), z1 = Math.max(...Z); for (let i = 1; i < 12; i++) for (let j = 1; j < 12; j++) { const x = x0 + ((x1 - x0) * i) / 12, z = z0 + ((z1 - z0) * j) / 12; if (!inRing(r, x, z)) continue; let d = 1e9; for (let a = r.length - 2, c = 0; c < r.length; a = c, c += 2) { const dx = r[c] - r[a], dz = r[c + 1] - r[a + 1], u = Math.max(0, Math.min(1, ((x - r[a]) * dx + (z - r[a + 1]) * dz) / (dx * dx + dz * dz || 1))); d = Math.min(d, Math.hypot(x - r[a] - dx * u, z - r[a + 1] - dz * u)); } if (d > far) { far = d; best = [x, z]; } } return best; };
 // Beside a platform, a stair to the subway or a fence, such as those at the edge of the map, only the wall next to it has to stay flat. Everything else
 // was made for the whole building. Few corners may be chance, such as an animal that leans on a wall: they are written down, but not missed.
-const beside = (id) => /^(station|mouth|courts|line|guard|edge)/.test(id), round = (c) => Math.round(c * 10) / 10, list = [];
+const beside = (id) => /^(station|mouth|courts|line|guard|edge|plate|quay)/.test(id), round = (c) => Math.round(c * 10) / 10, list = [];
 for (const { r, n, ids: I, walls } of found.values()) {
   const ids = [...I];
   if (!ids.every(beside)) { if (n >= 12) list.push({ at: inside(r).map(round), n, ids, r }); }
@@ -77,5 +82,5 @@ if (process.env.HUNG) {
   console.log(`     ${lines.length} spots written`);
 }
 const known = (q) => HUNG.some((h) => (q.at[2] && Math.hypot(h[0] - q.at[0], h[1] - q.at[1]) < 0.4) || !h[2] && inRing(q.r, h[0], h[1])), open = list.filter((q) => q.n >= 30 && !known(q));
-t.ok(process.env.HUNG || !open.length, `buildings with hand-made things on them are known (${list.length} spots at ${seen.size} sites)${open.map((q) => `; ${q.at} ${q.ids}`).join('').slice(0, 1500)}`);
+t.ok(process.env.HUNG || !open.length, `buildings with hand-made things on them are known (${list.length} spots at ${seen.size} of ${sites.length} sites)${open.map((q) => `; ${q.at} ${q.ids}`).join('').slice(0, 1500)}`);
 t.done();
