@@ -52,7 +52,8 @@ The same tool for all three (`tests/tools/sweep.mjs`): every level to stand on i
 
 - `free` (new, 12 checks, one to two minutes): random blocks, cracks between roofs, banks, docks, boats, vehicles, pens, ladders and doors, others every run; `SIM_SEED` repeats one. It has run with more than 50 seeds, and what that found is fixed. The last eight passed.
 - `tests/tools/sweep.mjs`: the full sweep, 17 minutes on four cores. `walk`, `boats` and `drive` are its phases for people and vehicles.
-- All 132 headless suites on the merged state: 126 passed at once. `falls` had found a mistake of mine (fixed, 12/12), `net`, `odds` and `street-player` failed under load and pass alone, `guests` has runs without a child now and then, and `visit` (somebody walks 1 to 2 cm into a local) fails on the common branch as well. After the last changes `falls`, `seams`, `slips`, `ballpark`, `zoo-walls`, `over-gates` and `street-player` again: all passed. Browser: `walk`, `walls`, `exteriors`, `stream`, `phone`, `ui`, `places`, `zoo`, `races` passed; `street` counts 15 draw calls instead of 12 for cars and people, on the common branch too.
+- On the final state (`f485660e` and the merge before it): the full sweep, `free`, `falls`, `seams`, `slips`, `zoo-walls`, `ballpark`, the data test, types, and in the browser `walk`, `walls`, `phone`, `stream`. All passed.
+- One merge earlier, before the last small changes to climbing, landing and ladders: all 132 headless suites once, and the walkers, boats and vehicles above. 126 suites passed at once. `falls` had found a mistake of mine (fixed), `net`, `odds` and `street-player` failed under load and passed alone, `guests` has runs without a child now and then, and `visit` (somebody walks 1 to 2 cm into a local) failed on the common branch as well. Browser suites from then: `exteriors`, `ui`, `places`, `zoo`, `races` passed; `street` counts 15 draw calls instead of 12 for cars and people, on the common branch too. **The full headless set has not run again since the last merge.**
 - Changed checks, each because it asked for the wrong thing: `exteriors` (browser) counted everything repeated in the harbor as boats, now it asks for boats, 0 in winter, and for cleats and ladders, which stay. `soak` called somebody who climbs out at the drawn edge of a bank "under the ground"; it now compares with the lowest ground within 0.6 m while one climbs.
 
 ## Wrong or approximate, for `LOG.md`
@@ -63,6 +64,7 @@ The same tool for all three (`tests/tools/sweep.mjs`): every level to stand on i
 - Cars in traffic are still plain boxes.
 - A boat that lies in a slot between a dock and a moored boat needs up to 7 seconds of throttle to come out.
 - Phones were only emulated.
+- The full sweep ran on a summer day only. On a winter day with ice I tried 60 places on the harbor slip and all of North Pond, some merges ago: everybody got off.
 
 ## For others
 
