@@ -4,7 +4,7 @@ import { climbPose } from '../player/pose';
 import * as THREE from 'three';
 import { audio } from '../core/audio';
 import { key, type Input, type Key } from '../core/input';
-import { atHour, worldTime } from '../core/clock';
+import { atHour, pass, present, worldTime } from '../core/clock';
 import { Lamps } from './lamps';
 import { Patch } from './patch';
 import { Spell } from './spell';
@@ -380,12 +380,14 @@ export class Game {
     if (this.input.padded) this.question.step(1); // so that A takes the first one
     return new Promise((done) => { this.asking = { done, n: options.length, x: this.player.x, z: this.player.z }; });
   }
+  /** Whoever asked does not wait any longer: the question goes, as if the player had walked away. */
+  unask() { this.answer(null); }
   private answer(i: number | null) { const a = this.asking; this.asking = null; this.question.close(); if (a) { if (i !== null) audio.play('click'); a.done(i); } }
 
   /** What keeps a gesture from being used, or null. */
-  private locked(i: number) { const n = EMOTES[i].need; return !n || earned(n, this.store.data) ? null : n.text ?? '???'; }
+  private locked(i: number) { const n = EMOTES[i].need; return !n || earned(n, this.store.data) ? EMOTES[i].wait?.() ?? null : n.text ?? '???'; }
   /** Everything for the wheel: first what one can do, then what is locked. Some keep quiet until they are earned. */
-  private choices(): Choice[] { const l = EMOTES.map((e, i) => ({ i, e, locked: this.locked(i) })).filter((c) => c.locked === null || !c.e.need!.hush); return [...l.filter((c) => c.locked === null), ...l.filter((c) => c.locked !== null)]; }
+  private choices(): Choice[] { const l = EMOTES.map((e, i) => ({ i, e, locked: this.locked(i) })).filter((c) => c.locked === null || !c.e.need?.hush || earned(c.e.need, this.store.data)); return [...l.filter((c) => c.locked === null), ...l.filter((c) => c.locked !== null)]; }
   private unfold() { this.wheel.open(this.choices(), this.hud.touch ? '' : this.input.padded ? 'RB' : 'Tab'); }
 
   /** Make a gesture by its place in the list. */
@@ -509,7 +511,7 @@ export class Game {
     const { player: P, world: W, input, garage: G, settings, hud } = this;
     if (this.held && !this.holds()) this.hold(false);
     const world = this.held ? 0 : dt; // the time of the world, and that of the player
-    U.uTime.value += world;
+    U.uTime.value += world; pass(dt - world, world);
     audio.beat();
     // A fast plane sees the ground coming: load ahead of it.
     const ahead = G.riding && G.current!.flight ? Math.min(2.2, (0.35 * W.radius) / Math.max(1, Math.hypot(P.vx, P.vz))) : 0;
@@ -702,7 +704,7 @@ export class Game {
     if ((this.clock -= dt) > 0) return;
     this.clock = 1;
     const d = this.live.data;
-    const h = this.races.on?.course.hour, now = new Date();
+    const h = this.races.on?.course.hour, now = present();
     this.real = conditions(h === undefined ? worldTime(now, this.settings) : atHour(worldTime(now, this.settings), h), this.live.age < 180 ? d.weather : null, d.waves, this.settings);
   }
 
