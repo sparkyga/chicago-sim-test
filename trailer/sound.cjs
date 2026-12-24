@@ -5,7 +5,7 @@
 // The dev server is URL, or http://localhost:5173/. Only src/core/audio.ts is loaded from it, not the game.
 process.env.PLAYWRIGHT_BROWSERS_PATH ??= '0';
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
-const { SHOTS, MORE, OVER } = require('./foley.cjs');
+const { SHOTS, MORE, SKIP, OVER } = require('./foley.cjs');
 const FPS = 30, CLIPS = path.join(__dirname, 'clips'), OUT = path.join(__dirname, 'out'), SOUND = path.join(OUT, 'sound');
 const RATE = 48000, TAIL = 1; // seconds after the last picture, so that a cheer need not stop dead at a cut
 
@@ -49,7 +49,7 @@ function sounds(shot, start, seconds) {
   const files = [path.join(CLIPS, `${shot}.sound.json`), path.join(OUT, shot, 'sound.json')], f = files.find((e) => fs.existsSync(e)), hand = (l) => (l ?? []).map(([t, ...e]) => [Math.round(t * FPS), ...e]);
   if (!f) return { log: hand(SHOTS[shot]), from: 'by hand' };
   // Backgrounds that already run across the cuts are not needed twice.
-  const under = OVER.some((o) => o.start <= start + 0.1 && o.start + o.seconds >= start + seconds - 0.1), log = JSON.parse(fs.readFileSync(f, 'utf8')).filter((e) => !(under && e[1] === 'loop' && ['city', 'breeze', 'crickets'].includes(e[2][0])));
+  const under = OVER.some((o) => o.start <= start + 0.1 && o.start + o.seconds >= start + seconds - 0.1), log = JSON.parse(fs.readFileSync(f, 'utf8')).filter((e) => !SKIP[shot]?.(e) && !(under && e[1] === 'loop' && ['city', 'breeze', 'crickets'].includes(e[2][0])));
   return { log: [...log, ...hand(MORE[shot])].sort((a, b) => a[0] - b[0]), from: `game${MORE[shot] ? ' and by hand' : ''}` };
 }
 /** Brings the lists of the cameras from their branches: only text, no films. */
