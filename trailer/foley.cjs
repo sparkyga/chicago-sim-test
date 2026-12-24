@@ -160,10 +160,10 @@ const SKIP = {
 
 /** Backgrounds in seconds of the film. `loud` is what they reach in LUFS where they are loudest, `in` and `out` how long they take to come and go. */
 const OVER = [
-  { id: 'lake', start: 0, seconds: 9, loud: -27, in: 1.6, out: 4, list: [...run('surf', [0, 0.9], [9, 0.9]), ...run('breeze', [0, 0.3], [9, 0.3]), ...every(1, 8, 2.9, (t) => wave(t, 0.7, rnd(-0.4, 0.4)))] },
-  { id: 'morning', start: 5, seconds: 10, loud: -34, in: 1.5, out: 2, list: [...run('city', [0, 0.7], [10, 0.7]), ...every(0.4, 9, 1.3, (t, i) => bird(t + rnd(0, 0.5), 0.7, rnd(-0.8, 0.8), 3000 + (i % 4) * 350))] },
+  { id: 'lake', start: 0, seconds: 9, loud: -29.5, in: 1.6, out: 4, list: [...run('surf', [0, 0.9], [9, 0.9]), ...run('breeze', [0, 0.3], [9, 0.3]), ...every(1, 8, 2.9, (t) => wave(t, 0.7, rnd(-0.4, 0.4)))] },
+  { id: 'morning', start: 5, seconds: 10, loud: -36.5, in: 1.5, out: 2, list: [...run('city', [0, 0.7], [10, 0.7]), ...every(0.4, 9, 1.3, (t, i) => bird(t + rnd(0, 0.5), 0.7, rnd(-0.8, 0.8), 3000 + (i % 4) * 350))] },
   { id: 'beach', start: 14, seconds: 12.6, loud: -31, in: 0.6, out: 0.15, list: [...run('surf', [0, 0.9], [12.6, 0.9]), ...run('crowd', [0, 0.12], [12.6, 0.16]), ...gull(4.6, 0.7, -0.6), ...gull(9.2, 0.7, 0.6)] },
-  { id: 'shore', start: 29, seconds: 3.4, loud: -33, in: 0.1, out: 0.6, list: [...run('surf', [0, 0.8], [3.4, 0.7]), ...run('breeze', [0, 0.4], [3.4, 0.4])] },
+  { id: 'shore', start: 29, seconds: 3.4, loud: -35.5, in: 0.1, out: 0.6, list: [...run('surf', [0, 0.8], [3.4, 0.7]), ...run('breeze', [0, 0.4], [3.4, 0.4])] },
   { id: 'streets', start: 32, seconds: 12, loud: -34, in: 0.8, out: 0.4, list: [...run('city', [0, 0.9], [12, 0.9]), ...run('breeze', [0, 0.3], [12, 0.3]), ...bird(1, 0.7, 0.6), ...bird(8.4, 0.7, -0.6, 3700)] },
   { id: 'afternoon', start: 72, seconds: 14, loud: -34, in: 1, out: 1, list: [...run('city', [0, 0.6], [14, 0.6]), ...run('breeze', [0, 0.6], [14, 0.6]), ...every(0.7, 13, 1.7, (t, i) => bird(t, 0.7, rnd(-0.8, 0.8), 3200 + (i % 3) * 400))] },
   { id: 'projector', start: 140.5, seconds: 12, loud: -31, in: 0.02, out: 1, list: [...every(0, 12, 0.0625, (t, i) => clack(t, i % 4 === 0 ? 1.5 : i % 2 ? 0.7 : 1, 0.25)), ...run('hum', [0, 0.16, 0.7], [12, 0.16, 0.7])] },

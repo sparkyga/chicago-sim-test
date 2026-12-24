@@ -26,7 +26,7 @@ from music import SR, band, db, limit, soft, write
 
 HERE = Path(__file__).resolve().parent
 IN, OUT = 0.03, 0.06  # seconds in which a shot fades in after its cut, and out after the next one
-FRONT = {"101": (0.4, 0), "102": (0.7, 0), "103": (0.8, 0), "104": (0.8, 0), **{str(k): (1.5, 2) for k in range(201, 210)}, "302": (1.3, 0), "505": (1.7, 5)}  # by the number of a shot: how much louder the game, and how many dB the music gives way. At dawn all is quiet, on the beach the feet lead
+FRONT = {"101": (0.3, 0), "102": (0.55, 0), "103": (0.6, 0), "104": (0.6, 0), **{str(k): (1.5, 2) for k in range(201, 205)}, "205": (1.1, 0), "206": (1.5, 2), **{str(k): (1.1, 0) for k in range(207, 210)}, "302": (1.3, 0), "505": (1.7, 5)}  # by the number of a shot: how much louder the game, and how many dB the music gives way. At dawn all is quiet, on the beach the feet lead
 LONG = {"505": 0.5}  # the roar goes on for so many seconds over the next picture
 QUIET = [(138.6, 140.5), (173.5, 176.0)]  # nobody may be heard in the dark cinema, and on the phone only the phone, softly
 STEP = 480  # loudness is followed in steps of 10 ms
