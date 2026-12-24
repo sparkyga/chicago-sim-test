@@ -105,7 +105,7 @@ const kept = new Map<string, THREE.Material>();
  *  are let go but for one: three.js would hold on to every single one for ever. */
 export function free(o: THREE.Object3D) {
   o.traverse((c) => {
-    if (!(c instanceof THREE.Mesh)) return;
+    if (!(c instanceof THREE.Mesh || c instanceof THREE.Points || c instanceof THREE.Line)) return;
     if (c instanceof THREE.InstancedMesh) c.dispose();
     if (!c.geometry.userData.shared) c.geometry.dispose();
     const m = c.material as THREE.Material & { map?: THREE.Texture | null };
