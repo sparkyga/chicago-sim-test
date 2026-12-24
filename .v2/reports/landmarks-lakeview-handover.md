@@ -51,9 +51,9 @@ Vic 16, Briar 10.5, Schubas 8.25 (x -1133 to -1118) then 5, Athenaeum 17.25, Bre
 ## Tests
 - Passed: sim `fronts` 7/7, `visit` 11/11, `pins` 5/5, `falls` 12/12, `slips` 5/5, `halls` 36/36; browser `exteriors` 18/18, `neighbors` 37/37.
 - These ran **before** the last commit (new spots for `birds` and `signal`, colours, lawn, trees). Run `fronts`, `visit` and `exteriors` again.
-- `wieners` 17/18: "a teleport in the middle of a bite leaves nothing behind" fails. The comparison with the old code was cut off, so the cause is open.
+- `wieners` 17/18: "a teleport in the middle of a bite leaves nothing behind" fails. It failed in both runs on this branch and passed in the one run on the old code (96b2a0b), so this branch probably broke it. Cause not found; the only changes there are in `wieners/stand.ts` and `signs.ts`.
 - Not run: the full headless set, `data.test.mjs`, `trains*`, `fit`, `halls` in the browser. No new suite written.
 - Cost: each group builds in at most 11 ms in Node, at most 32,000 triangles and 4 meshes.
 
 ## Next
-1. Look at the last commit: birds, signal, aidsgarden, notebaert at night, lathrop lawn. 2. Settle the `wieners` failure. 3. Raise what is below 7.5. 4. Merge the common branch, all suites. 5. Final report with one before/after sheet.
+1. Look at the last commit: birds, signal, aidsgarden, notebaert at night, lathrop lawn. 2. Fix the `wieners` failure. 3. Raise what is below 7.5. 4. Merge the common branch, all suites. 5. Final report with one before/after sheet.
