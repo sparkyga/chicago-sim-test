@@ -2,8 +2,10 @@ import { Line } from '../jobs/run';
 
 /** The paper round without anything to look at: the way, which doors want a paper, and where a paper comes down. The suite plays it with made-up carriers. */
 
-/** From Eugenie and Sedgwick through the Triangle and back, in the order of riding. */
-export const WAY = new Line([[943, 795], [1043, 795], [1045, 581], [1138, 579], [1139, 650], [1107, 653], [1101, 712], [1181, 711], [1181, 792], [1043, 795], [943, 795]]);
+/** From Eugenie and Sedgwick through the Triangle and back, in the order of riding: Eugenie, Orleans, Willow, Sedgwick, Menomonee, North Park, St. Paul, Crilly Court, down the middle of the road. */
+export const WAY = new Line([[943, 795], [1043.6, 794.6], [1042.1, 740], [1041.1, 700], [1040, 646.2], [1000, 646.7], [960, 647.3], [939.2, 648], [937, 582.4], [1000, 582], [1080, 580.6], [1097.1, 580.2], [1098.4, 635], [1099.9, 700], [1100.2, 711.7], [1172, 710.3], [1180.2, 710.2], [1180.9, 780], [1181, 792.9], [1060, 794], [943, 795]]);
+/** Where one has to turn, as metres along the way. */
+export const CORNERS: readonly number[] = WAY.s.filter((s, i) => { if (!i || i === WAY.p.length - 1) return false; const a = WAY.dir(s - 2), b = WAY.dir(s + 2); return a[0] * b[0] + a[1] * b[1] < 0.8; });
 export const PAPERS = 26, HOUSES = 24, COFFEE = 90, FAST = 100, ENOUGH = 12;
 export const MEDALS: [number, number, number] = [300, 450, 600];
 /** What a paper earns, in cents. */
@@ -13,7 +15,7 @@ export const AIR = 0.9;
 /** Half the width of a mat, of an open door, and how far from the mat it still lies on the steps. */
 export const MAT = 0.8, HALL = 0.6, STEP = 2.1;
 /** Held longer than this it goes to the far side of the street. How far each of the two throws can go, in metres to the side. */
-export const HOLD = 0.2, NEAR_MOST = 9.8, FAR_LEAST = 8, FAR_MOST = 19;
+export const HOLD = 0.2, NEAR_MOST = 9.8, FAR_LEAST = 10, FAR_MOST = 19;
 /** Which houses, counted from 0 along the way, stand open with somebody waiting, and which one has the dog. */
 export const OPEN: readonly number[] = [4, 11, 20], DOG = 13;
 
@@ -22,14 +24,12 @@ export interface Door { x: number; z: number; nx: number; nz: number; s: number;
 
 /** The front doors that look at the street one rides on: `doors` as x, z, angle out. As many as there are papers for, spread out as evenly as the houses allow. */
 export function pick(doors: readonly (readonly [number, number, number])[], count = HOUSES): Door[] {
-  const all: Door[] = [], P = WAY.p;
-  for (let i = 1; i < P.length - 1; i++) { // the last piece is the first one again
-    const [ax, az] = P[i - 1], [bx, bz] = P[i], l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l;
-    for (const [x, z, a] of doors) {
-      const along = (x - ax) * ux + (z - az) * uz, w = (x - ax) * -uz + (z - az) * ux, nx = Math.cos(a), nz = -Math.sin(a);
-      if (along < 14 || along > l - 5 || Math.abs(w) < 4.5 || Math.abs(w) > 14.5 || (nx * -uz + nz * ux) * -Math.sign(w) < 0.97) continue;
-      all.push({ x, z, nx, nz, s: WAY.s[i - 1] + along, side: w > 0 ? 1 : -1, w: Math.abs(w) });
-    }
+  const all: Door[] = [];
+  for (const [x, z, a] of doors) {
+    const { s, d } = WAY.near(x, z), [ux, uz] = WAY.dir(s), [px, pz] = WAY.at(s), w = (x - px) * -uz + (z - pz) * ux, nx = Math.cos(a), nz = -Math.sin(a);
+    // Not within the first metres after a corner: whoever rides fast has to throw eleven metres before the door.
+    if (d < 4.5 || d > 14.5 || s < 14 || s > WAY.length - 100 || CORNERS.some((c) => s - c < 14 && c - s < 5) || (nx * -uz + nz * ux) * -Math.sign(w) < 0.97) continue;
+    all.push({ x, z, nx, nz, s, side: w > 0 ? 1 : -1, w: d });
   }
   all.sort((a, b) => a.s - b.s);
   // Two doors of one house, or two houses across from each other: one of them is enough. Whoever has the closest neighbours goes first.

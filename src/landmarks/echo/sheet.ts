@@ -28,6 +28,8 @@ export class Sheet {
     const key = `${innerWidth},${innerHeight}`; if (key === this.size) return; this.size = key;
     const f = Sheet.fit(innerWidth, innerHeight), k = (f.px / f.w) * Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1)), e = draw(p, f.form, f.w, k, f.h);
     e.style.width = `${Math.round(f.px)}px`; e.style.height = 'auto';
+    // The list of keys has the lower right corner: a little to the left there is room for both.
+    const edge = (innerWidth - f.px) / 2; this.paper.style.marginLeft = f.form === 'sheet' ? `${-2 * Math.round(Math.max(0, Math.min(edge - 14, 212 - edge)))}px` : '';
     this.root.classList.toggle('long', f.form === 'column'); this.paper.replaceChildren(e);
   }
   /** `by`: keys that scroll, from -1 to 1. */

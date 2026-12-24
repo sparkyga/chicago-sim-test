@@ -18,27 +18,30 @@ export const BOXES: readonly Box[] = [
 export const ART = { w: 512, h: 512, page: 352 };
 const TIN = 0xd99a1e, DARK = 0x9a6a10, IRON = 0x3a3d40, CHROME = 0xb9bec2;
 
+/** A box that stands on `y`. */
+export const crate = (S: Shape, x: number, y: number, z: number, sx: number, sy: number, sz: number, h: number, m = 0) => S.box(x, y + sy / 2, z, sx, sy, sz, h, m);
+
 /** The tin, window toward +x, feet at y = 0. */
 export function tin(): Shape {
   const s = new Shape(), w = 0.31, d = 0.2, y0 = 0.4, y1 = 1.12;
   // Foot, post, a stone chained to it by nobody knows whom.
-  s.box(0, 0, 0, 0.4, 0.035, 0.46, IRON); s.cyl(0, 0, 0.035, y0, 0.05, 0.05, 10, IRON);
+  crate(s, 0, 0, 0, 0.4, 0.035, 0.46, IRON); s.cyl(0, 0, 0.035, y0, 0.05, 0.05, 10, IRON);
   for (const [x, z] of [[0.16, 0.19], [0.16, -0.19], [-0.16, 0.19], [-0.16, -0.19]]) s.cyl(x, z, 0.035, 0.055, 0.016, 0.016, 6, CHROME, M.GLOSS);
-  s.box(0, y0 - 0.02, 0, d * 1.5, 0.02, w * 1.5, DARK);
-  s.box(-0.012, y0, 0, d * 2 - 0.024, y1 - y0, w * 2, TIN, M.GLOSS);
+  crate(s, 0, y0 - 0.02, 0, d * 1.5, 0.02, w * 1.5, DARK);
+  crate(s, -0.012, y0, 0, d * 2 - 0.024, y1 - y0, w * 2, TIN, M.GLOSS);
   // Roof with a lip, sloping to the front so that rain runs off.
   s.quad([d + 0.03, y1, w + 0.015], [d + 0.03, y1, -w - 0.015], [-d - 0.01, y1 + 0.06, -w - 0.015], [-d - 0.01, y1 + 0.06, w + 0.015], TIN, M.GLOSS);
   s.quad([d + 0.03, y1 - 0.022, -w - 0.015], [d + 0.03, y1, -w - 0.015], [d + 0.03, y1, w + 0.015], [d + 0.03, y1 - 0.022, w + 0.015], DARK, 0, true);
   for (const k of [1, -1]) s.quad([d + 0.03, y1 - 0.022, k * (w + 0.015)], [d + 0.03, y1, k * (w + 0.015)], [-d - 0.01, y1 + 0.06, k * (w + 0.015)], [-d - 0.01, y1 - 0.022, k * (w + 0.015)], TIN, 0, true);
   s.quad([-d - 0.01, y1 - 0.02, w + 0.015], [-d - 0.01, y1 + 0.06, w + 0.015], [-d - 0.01, y1 + 0.06, -w - 0.015], [-d - 0.01, y1 - 0.02, -w - 0.015], TIN, 0, true);
   // The coin works on top.
-  s.box(-0.03, y1 + 0.02, 0.17, 0.16, 0.15, 0.19, DARK, M.GLOSS); s.box(-0.03, y1 + 0.17, 0.17, 0.18, 0.014, 0.21, TIN, M.GLOSS);
-  s.box(0.054, y1 + 0.09, 0.17, 0.008, 0.045, 0.05, CHROME, M.GLOSS); s.box(0.06, y1 + 0.098, 0.17, 0.006, 0.028, 0.006, 0x101214); s.wheel(0.062, y1 + 0.06, 0.12, 0.013, 0.02, 10, CHROME, IRON);
+  crate(s, -0.03, y1 + 0.02, 0.17, 0.16, 0.15, 0.19, DARK, M.GLOSS); crate(s, -0.03, y1 + 0.17, 0.17, 0.18, 0.014, 0.21, TIN, M.GLOSS);
+  crate(s, 0.054, y1 + 0.09, 0.17, 0.008, 0.045, 0.05, CHROME, M.GLOSS); crate(s, 0.06, y1 + 0.098, 0.17, 0.006, 0.028, 0.006, 0x101214); s.wheel(0.062, y1 + 0.06, 0.12, 0.013, 0.02, 10, CHROME, IRON);
   // The door: a frame round the window, the handle, hinges below.
-  const f = d + 0.004, u = 0.275, v0 = 0.672, v1 = 1.055, t = 0.024, bar = (y: number, z: number, h: number, l: number) => s.box(f, y, z, 0.03, h, l, DARK, M.GLOSS);
+  const f = d + 0.004, u = 0.275, v0 = 0.672, v1 = 1.055, t = 0.024, bar = (y: number, z: number, h: number, l: number) => crate(s, f, y, z, 0.03, h, l, DARK, M.GLOSS);
   bar(v0 - t, 0, t, 2 * (u + t)); bar(v1, 0, t, 2 * (u + t)); bar(v0, u + t / 2, v1 - v0, t); bar(v0, -u - t / 2, v1 - v0, t);
   s.tube([[f + 0.01, v1 + 0.008, 0.12], [f + 0.052, v1 + 0.014, 0.1], [f + 0.052, v1 + 0.014, -0.1], [f + 0.01, v1 + 0.008, -0.12]], [0.009, 0.009, 0.009, 0.009], 7, CHROME, M.GLOSS);
-  for (const z of [0.2, -0.2]) { s.box(f, y0 + 0.012, z, 0.022, 0.03, 0.07, IRON); }
+  for (const z of [0.2, -0.2]) { crate(s, f, y0 + 0.012, z, 0.022, 0.03, 0.07, IRON); }
   return s;
 }
 
@@ -67,7 +70,7 @@ export class Window {
     this.material = decalMaterial(this.map, 0.5);
     const c = this.e.getContext('2d')!, h = ART.h - ART.page;
     c.fillStyle = '#ece4d0'; c.fillRect(0, 0, ART.w, ART.page);
-    c.fillStyle = '#d99a1e'; c.fillRect(0, ART.page, ART.w, h); c.fillStyle = '#1d1a17'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 ${h * 0.98}px ${DISPLAY}`; c.fillText('ECHO', ART.w / 2, ART.page + h * 0.55, ART.w * 0.94);
+    c.fillStyle = '#1d1a17'; c.fillRect(0, ART.page, ART.w, h); c.fillStyle = '#f2b53a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 ${h * 0.98}px ${DISPLAY}`; c.fillText('ECHO', ART.w / 2, ART.page + h * 0.55, ART.w * 0.94);
   }
   paint(page: HTMLCanvasElement) { const c = this.e.getContext('2d')!; c.drawImage(page, 0, 0, ART.w, ART.page); this.map.needsUpdate = true; }
 }

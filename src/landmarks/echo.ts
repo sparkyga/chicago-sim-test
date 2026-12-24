@@ -27,7 +27,7 @@ export function echo(g: Game) {
 
   for (const b of BOXES) {
     const nx = cos(b.a), nz = -sin(b.a), fx = b.x + nx * READER, fz = b.z + nz * READER, ring = (r: number): [number, number][] => [[b.x - r, b.z - r], [b.x + r, b.z - r], [b.x + r, b.z + r], [b.x - r, b.z + r]];
-    W.clearing(ring(0.7), { cars: false });
+    W.clearing(ring(0.7), { trees: false, cars: false }); W.clearing(ring(2.3), { furniture: false, cars: false });
     g.sites.add({ id: `echo:${b.name}`, x: b.x, z: b.z, r: 130, build() {
       const root = new THREE.Group(), y = W.surface(b.x, b.z).y, w = (glass ??= new Window());
       if (!shape) { shape = solid(tin()); shape.geometry.userData.shared = true; w.faces.userData.shared = true; w.map.userData.shared = true; }
@@ -50,7 +50,7 @@ export function echo(g: Game) {
     glaze(b); paper.visible = false; g.stage.scene.add(paper);
     const away = () => { s.close(true); paper.removeFromParent(); paper.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); };
     const act: Act = {
-      title: 'The North Side Echo', why: 'You are reading', easy: true, keys: [key('KeyE', 'E', 'Close'), key('KeyK', 'K', 'Keep')],
+      title: g.hud.touch ? undefined : 'The North Side Echo', why: 'You are reading', easy: true, keys: [key('KeyE', 'E', 'Close'), key('KeyK', 'K', 'Keep')],
       update(dt) {
         t += dt; P.vx = P.vy = P.vz = 0;
         const k = ease(t, 0, 0.35), I = g.input;

@@ -17,8 +17,8 @@ import { BIKE, BUNDLE, bundle, load, START, Street } from './street';
 /** The paper round: a bike, twenty-six papers, twenty-four doors with a lamp on, and coffee in ninety seconds. */
 
 const ID = 'papers', QUEST = 'echo', { sin, cos, hypot, abs, max, min, PI } = Math;
-/** Old Town between Sedgwick and Hudson, without cars and people on the road for as long as the round lasts. */
-const BOX: Shut = [946, 1192, 570, 806];
+/** Old Town between Sedgwick and Crilly Court, without cars and people on the road for as long as the round lasts. */
+const BOX: Shut = [928, 1192, 570, 806];
 const PANE: Voice = { hz: 120, rough: 0.5, quick: 1.1 }, HAPPY: Voice = { hz: 210, quick: 1 };
 const HOUR = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: 'numeric', hourCycle: 'h23', timeZone: 'America/Chicago' });
 const hourOf = (t: Date) => { const p = HOUR.formatToParts(t), n = (k: string) => Number(p.find((e) => e.type === k)?.value ?? 0); return n('hour') + n('minute') / 60; };
@@ -44,7 +44,7 @@ export class Round {
   }
   begin() {
     const { g } = this, first = g.games.best(ID) === undefined;
-    if (!runs(g).start({ id: ID, name: 'The paper round', tick: () => this.status(), over: () => { if (!this.ended) this.stop(true); } }, true)) { this.stop(); return; }
+    if (!runs(g).start({ id: ID, name: 'Papers', tick: () => this.status(), over: () => { if (!this.ended) this.stop(true); } }, true)) { this.stop(); return; }
     g.act = this.act; g.rig?.cut?.(); rustling();
     this.say(first ? g.hud.how('Throw before the door, not at it. Left button left, right button right.', 'Throw before the door, not at it.', 'Throw before the door, not at it.') : 'Lamps are doors. 26 papers.', 7);
   }
@@ -53,7 +53,7 @@ export class Round {
   private status(): Status | null {
     if (this.ended) return null;
     const { till } = this, [ax, az] = WAY.at(min(WAY.length, this.s + 16)), P = this.g.player, off = this.lost > 1.5;
-    return { time: this.t, limit: COFFEE, left: `${till.papers} papers, ${money(till.cents)}`, turn: wrap(P.yaw - Math.atan2(P.x - ax, P.z - az)), p: this.s / WAY.length, hint: off ? 'Back to the round' : this.hint.t > 0 ? this.hint.text : undefined, hot: off || this.hint.hot };
+    return { time: this.t, limit: COFFEE, left: `${till.papers} left, ${money(till.cents)}`, turn: wrap(P.yaw - Math.atan2(P.x - ax, P.z - az)), p: this.s / WAY.length, hint: off ? 'Back to the round' : this.hint.t > 0 ? this.hint.text : undefined, hot: off || this.hint.hot };
   }
 
   /** After the bike has moved. */
