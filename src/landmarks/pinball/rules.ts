@@ -1,5 +1,5 @@
 import { ball, Field, STEP, type Ball, type What } from './ball';
-import { LANES } from './table';
+import { LANES, PULL } from './table';
 
 /** One game of NORTH SIDE: three balls, points, lamps, bonus, shoves and the tilt. No graphics here. Everything runs in the steps of the table, so the same presses at
  *  the same moments give the same game, whatever the picture does. */
@@ -18,10 +18,6 @@ const LIT = 20, HELD = 1.1;
 export const FREE = 5;
 /** How long the raid takes the first two times, and later. */
 export const RAID = 9, RERUN = 4;
-/** The plunger. Nearly all of its speed goes into the climb, so the four exits lie within a tenth of a metre a second of each other. An old spring helps: after `from`
- *  seconds the ball just gets over the top, with `over`, and from there on what is left of its speed up there grows evenly, so that every exit has its own stretch of time.
- *  `time` is all the way out. */
-export const PULL = { time: 1.45, from: 0.3, weak: 0.8, over: 1.57, gain: 1.05 };
 /** Metres a second after holding it for `t` seconds. */
 export const launch = (t: number) => { const q = Math.min(t, PULL.time); return q < PULL.from ? PULL.weak + (PULL.over - PULL.weak) * (q / PULL.from) : Math.hypot(PULL.over, PULL.gain * (q - PULL.from)); };
 
@@ -113,6 +109,10 @@ export class Round {
     for (const f of this.field.bats) f.on = false;
     this.tell({ what: 'tilt', pay: 0, i: this.raids });
   }
+  /** The ball lies in the ballpark. */
+  get held() { return this.hold > 0; }
+  /** Stops of the bonus still to be counted. */
+  get left() { return this.rest; }
   get raid() { return this.raids > 2 ? RERUN : RAID; }
 
   /** One step of the table. */
@@ -125,7 +125,7 @@ export class Round {
     f.step();
     if (this.tanks > 0) this.tanks -= STEP;
     if (this.hold > 0 && (this.hold -= STEP) <= 0) { f.eject(); this.tell({ what: 'kick', pay: 0, i: 0 }); }
-    if (this.due > 0 && (this.due -= STEP) <= 0) { f.balls.push(ball()); f.plunge(1.42); this.tell({ what: 'two', pay: 0, i: 0 }); }
+    if (this.due > 0 && (this.due -= STEP) <= 0) { f.balls.push(ball()); f.plunge(launch(1)); this.tell({ what: 'two', pay: 0, i: 0 }); }
     // The stars come back as soon as nothing is in their way.
     if (this.up > 0 && (this.up -= STEP) <= 0) { if ([0, 1, 2, 3].every((i) => f.clear(`star${i}`))) { this.stars.fill(true); for (let i = 0; i < 4; i++) f.set(`star${i}`, true); } else this.up = 0.05; }
     if (this.phase === 'bonus') { if ((this.tick -= STEP) <= 0) this.pour(); return; }

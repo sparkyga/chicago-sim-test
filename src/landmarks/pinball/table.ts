@@ -117,6 +117,22 @@ export const BOWS: Bow[] = [
   { id: 'bend', m: 'cloth', c: [60.5, 866], r: 60.5, from: 0, to: 180 },
 ];
 
+/** Points along a bow. */
+export const arc = (b: { c: P2; r: number; from: number; to: number }, n = 14): P2[] => Array.from({ length: n + 1 }, (_, i) => { const a = ((b.from + ((b.to - b.from) * i) / n) * Math.PI) / 180; return [b.c[0] + Math.cos(a) * b.r, b.c[1] + Math.sin(a) * b.r]; });
+const bow = (id: string) => arc(BOWS.find((b) => b.id === id)!);
+/** The solid blocks behind those walls, for the picture: outlines counter-clockwise, and how high they are. */
+export const BLOCKS: { id: string; at: P2[]; h: number }[] = [
+  { id: 'left', h: 25, at: [[0, 360], [SWELL, CURVE.y - CURVE.r / 2], ...bow('curveL').slice(1, -1).reverse(), [0, CURVE.y]].slice(0) as P2[] },
+  { id: 'right', h: 25, at: [[FIELD, CURVE.y], ...bow('curveR').slice(1, -1).reverse(), [FIELD - SWELL, CURVE.y - CURVE.r / 2], [FIELD, 360]] as P2[] },
+  // The station, with a cut through its lower part where the ramp climbs out.
+  { id: 'station', h: 25, at: [[331, 664], [430, 664], [430, 850], [331, 772]] },
+  { id: 'stepsL', h: 25, at: [J, [343, 566], [352, 592], [357, 622], [358, 664], [331, 664]] },
+  { id: 'stepsR', h: 25, at: [K, [430, 612], [430, 664], [396, 664], [395, 618], [391, 582], [386, 556]] },
+  { id: 'stands', h: 27, at: [[0, 866], ...bow('bend').slice(1, -1).reverse(), [121, 866], [121, 840], [105, 808], [109, 802], [126, 818], [126, 890], [L0, FOOT], [L0, 1060], [0, 1060]] as P2[] },
+  { id: 'corner', h: 27, at: [[380, 1060], ...bow('arch').slice(1, -1).reverse(), [WIDE, 930], [WIDE, 1060]] as P2[] },
+  ...[1, -1].map((m) => ({ id: m > 0 ? 'slingL' : 'slingR', h: 25, at: ([[88, 287.5], [132, 253.5], [88, 346]] as P2[]).map((p): P2 => (m > 0 ? p : flip(p))) })),
+];
+
 // ------------------------------------------------------------ things that notice --
 export const WIRES: Wire[] = [
   ...LANES.map(([l], i): Wire => ({ id: l, a: [laneX(i) - 20, 926], b: [laneX(i) + 20, 926] })),
@@ -127,5 +143,34 @@ export const WIRES: Wire[] = [
 ];
 /** Home plate at the ballpark. */
 export const CUP: Cup = { id: 'park', c: [84, 838], r: 15, bowl: 27, out: [-0.03, -0.45] };
-/** The ball waits here on the plunger. */
-export const REST: P2 = [492, 92];
+/** The ball waits here on the plunger, and the plunger goes back this far. */
+export const REST: P2 = [492, 112], WAY = 80;
+
+// ------------------------------------------------------------------ lamps --
+/** A lamp under the wood: where, what shape, how large, which way it points (degrees to the right of straight up), what is written on it. */
+export interface Lamp { id: string; x: number; y: number; form: 'dot' | 'arrow' | 'star' | 'bar' | 'ring'; r: number; turn?: number; text?: string; ink: 'red' | 'blue' | 'green' | 'yellow' | 'cream' }
+/** The plunger. Nearly all of its speed goes into the climb, so the four exits lie within a tenth of a metre a second of each other. An old spring helps: after `from`
+ *  seconds the ball just gets over the top, with `over`, and from there on what is left of its speed up there grows evenly, so that every exit has its own stretch of time.
+ *  `time` is all the way out. `exits` is how long one has to pull for each of them, from the left; the suite checks that it leads there. */
+export const PULL = { time: 1.45, from: 0.3, weak: 0.8, over: 1.57, gain: 1.05, exits: [1.2, 0.975, 0.78, 0.625] };
+/** Where the tip of the plunger is then: the marks beside it. */
+const pullY = (i: number) => REST[1] - BALL - (WAY * PULL.exits[i]) / PULL.time;
+/** Ten stops of the L, from downtown to the ballpark: the bonus. */
+export const STOPS = ['Chicago', 'Sedgwick', 'Armitage', 'Fullerton', 'Diversey', 'Wellington', 'Belmont', 'Southport', 'Paulina', 'Addison'];
+export const stopY = (i: number) => 212 + i * 22.5;
+export const LAMPS: Lamp[] = [
+  ...LANES.map(([l], i): Lamp => ({ id: `goat${i}`, x: laneX(i), y: 934, form: 'dot', r: 13, text: l, ink: 'green' })),
+  ...LANES.map((_, i): Lamp => ({ id: `exit${i}`, x: laneX(i), y: 893, form: 'bar', r: 11, text: '500', ink: 'red' })),
+  ...STOPS.map((_, i): Lamp => ({ id: `stop${i}`, x: MID, y: stopY(i), form: 'dot', r: 8, text: String(i + 1), ink: 'yellow' })),
+  { id: 'double', x: MID, y: 178, form: 'star', r: 17, text: '×2', ink: 'red' },
+  ...[['500', 296, 398], ['1,000', 313.5, 438], ['1,500', 331, 478]].map(([t, x, y], i): Lamp => ({ id: `ride${i}`, x: x as number, y: y as number, form: 'dot', r: 13, text: t as string, ink: 'red' })),
+  { id: 'orbit', x: 412, y: 543, form: 'arrow', r: 14, turn: 29, ink: 'yellow' },
+  { id: 'park', x: 113, y: 644, form: 'arrow', r: 14, turn: -18, ink: 'yellow' },
+  { id: 'gate', x: 53, y: 622, form: 'arrow', r: 15, turn: -22, ink: 'green' },
+  ...STARS.map((s, i): Lamp => ({ id: `star${i}`, x: s.x, y: s.y - 27, form: 'star', r: 10, ink: 'red' })),
+  ...TANKS.map((p, i): Lamp => ({ id: `tank${i}`, x: p[0], y: p[1], form: 'ring', r: 37, ink: 'yellow' })),
+  // Nine innings, printed where the tin hides the wood; the scoreboard on the stands shows them (`SCORE` in cabinet.ts).
+  ...Array.from({ length: 9 }, (_, i): Lamp => ({ id: `inning${i}`, x: 28 + i * 10.5, y: 35, form: 'dot', r: 4.4, text: String(i + 1), ink: 'yellow' })),
+  ...[1, 2, 3].map((n): Lamp => ({ id: `ball${n}`, x: MID + (n - 2) * 24, y: 36, form: 'dot', r: 8, text: String(n), ink: 'cream' })),
+  ...LANES.map((_, i): Lamp => ({ id: `pull${i}`, x: 459, y: pullY(i), form: 'dot', r: 3.4, ink: 'red' })),
+];

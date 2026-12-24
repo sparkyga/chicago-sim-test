@@ -1,8 +1,8 @@
 // Made-up pinball players. They see the ball, choose what to do with a flipper and press at the right moment, less well or better: `off` is how many milliseconds their thumbs
 // are off (one sigma), `react` how long they need to answer to a bounce, `trap` how often they think of holding the ball, `aim` how often they aim at all, `save` whether they shove.
 import { ball, Field, STEP } from '../../src/landmarks/pinball/ball';
-import { BAT, LANES } from '../../src/landmarks/pinball/table';
-import { PULL, Round } from '../../src/landmarks/pinball/rules';
+import { BAT, LANES, PULL } from '../../src/landmarks/pinball/table';
+import { Round } from '../../src/landmarks/pinball/rules';
 
 export const SKILL = {
   /** Has never stood at a table: hits at the ball when it is near, often with both hands. */
