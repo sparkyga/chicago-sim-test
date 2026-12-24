@@ -213,8 +213,8 @@ export class Postcards {
   private listed = false;
   /** From the first card on there is a quest. */
   enlist() {
-    if (this.listed) return; this.listed = true; const { g } = this;
-    g.quests.add({ id: 'postcards', name: 'The day the numbers changed', xp: 200, what: 'Eight picture postcards were never delivered. The numbers changed overnight.', count: () => `${CARDS.filter((c) => this.given(c)).length} of ${CARDS.length}` });
+    if (this.listed) return; this.listed = true; const { g } = this, self = this;
+    g.quests.add({ id: 'postcards', name: 'The day the numbers changed', xp: 200, get what() { return `Eight picture postcards were never delivered. The numbers changed overnight. ${CARDS.some((c) => self.found(c) && !self.given(c)) ? 'Hold one up where the picture was taken.' : `Others stick out of mailboxes: ${[...new Set(CARDS.filter((c) => !self.found(c)).map((c) => c.hood))].join(', ')}.`}`; }, done: 'Eight picture postcards from 1909 have arrived. The numbers have stayed since.', count: () => `${CARDS.filter((c) => this.given(c)).length} of ${CARDS.length}` });
     g.pages.add({ id: 'postcards', title: 'Undelivered', into: 'quests', count: () => `${CARDS.filter((c) => this.given(c)).length} of ${CARDS.length}`, build: (d) => {
       const box = el('div', 'pcards');
       for (const c of CARDS) {
