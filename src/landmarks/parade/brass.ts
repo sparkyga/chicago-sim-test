@@ -13,11 +13,11 @@ const once = (f: (S: Shape) => void) => { let s: Shape | null = null; return () 
 const bow = (a: P3, b: P3, out: P3, n = 4): P3[] => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, k = sin(PI * t); return [a[0] + (b[0] - a[0]) * t + out[0] * k, a[1] + (b[1] - a[1]) * t + out[1] * k, a[2] + (b[2] - a[2]) * t + out[2] * k] as P3; });
 /** The flare of a bell that looks ahead: open in front, with a dark throat and a bright rim. */
 function bell(S: Shape, x0: number, x1: number, y: number, z: number, r0: number, r1: number, rise: number, n: number) {
-  const pts: P3[] = [], rad: number[] = [], K = 7;
+  const pts: P3[] = [], rad: number[] = [], K = 6;
   for (let i = 0; i <= K; i++) { const t = i / K; pts.push([x0 + (x1 - x0) * (1 - (1 - t) ** 1.25), y + rise * t, z]); rad.push(r0 + (r1 - r0) * t ** 3.1); }
   S.tube(pts, rad, n, BRASS, M.METAL, false);
   // Inside, seen from in front.
-  const N = 4, back = pts.slice(-N).reverse().map((p) => [p[0] - 0.001, p[1], p[2]]), inner = rad.slice(-N).reverse().map((r) => r * 0.985);
+  const N = 3, back = pts.slice(-N).reverse().map((p) => [p[0] - 0.001, p[1], p[2]]), inner = rad.slice(-N).reverse().map((r) => r * 0.985);
   S.tube(back, inner, n, PALE, M.METAL, false);
   S.disc(back[N - 1][0], back[N - 1][1], back[N - 1][2], inner[N - 1], n, 0x4a3312, 0, 1);
   S.tube([[pts[K][0] - 0.003, pts[K][1], z], [pts[K][0] + 0.004, pts[K][1], z]], [r1 * 1.012, r1 * 1.012], n, PALE, M.METAL, false);
@@ -27,9 +27,9 @@ export const trumpet = once((S) => {
   const [x, y] = LIPS;
   S.tube([[x, y, 0], [x + 0.022, y, 0], [x + 0.05, y + 0.001, 0]], [0.0125, 0.0075, 0.0055], 6, SILVER, M.METAL);
   S.tube([[x + 0.05, y, 0], [x + 0.36, y + 0.012, 0], ...bow([x + 0.38, y + 0.012, 0], [x + 0.38, y - 0.066, 0], [0.042, 0, 0]), [x + 0.27, y - 0.068, 0]], [0.0062, 0.0062, 0.0075, 0.0075, 0.0075, 0.0075, 0.0075, 0.0068], 5, BRASS, M.METAL, false);
-  S.tube([[x + 0.2, y - 0.066, -0.014], [x + 0.1, y - 0.066, -0.024], ...bow([x + 0.08, y - 0.066, -0.026], [x + 0.08, y + 0.012, -0.03], [-0.045, 0, 0]), [x + 0.2, y + 0.014, -0.03], [x + 0.33, y + 0.018, -0.03]], [0.007, 0.007, 0.0075, 0.0075, 0.0075, 0.0075, 0.0075, 0.0085, 0.0115], 6, BRASS, M.METAL, false);
-  bell(S, x + 0.33, x + 0.475, y + 0.018, -0.03, 0.0115, 0.062, 0.003, 12);
-  for (let i = 0; i < 3; i++) { const v = x + 0.21 + i * 0.026; S.cyl(v, -0.006, y - 0.1, y + 0.035, 0.0122, 0.0122, 7, i === 1 ? PALE : BRASS, M.METAL); S.cyl(v, -0.006, y + 0.035, y + 0.062, 0.004, 0.004, 4, SILVER, M.METAL, false); S.cyl(v, -0.006, y + 0.06, y + 0.066, 0.0085, 0.0085, 6, WHITE); }
+  S.tube([[x + 0.2, y - 0.066, -0.014], [x + 0.1, y - 0.066, -0.024], ...bow([x + 0.08, y - 0.066, -0.026], [x + 0.08, y + 0.012, -0.03], [-0.045, 0, 0]), [x + 0.2, y + 0.014, -0.03], [x + 0.33, y + 0.018, -0.03]], [0.007, 0.007, 0.0075, 0.0075, 0.0075, 0.0075, 0.0075, 0.0085, 0.0115], 5, BRASS, M.METAL, false);
+  bell(S, x + 0.33, x + 0.475, y + 0.018, -0.03, 0.0115, 0.062, 0.003, 10);
+  for (let i = 0; i < 3; i++) { const v = x + 0.21 + i * 0.026; S.cyl(v, -0.006, y - 0.1, y + 0.035, 0.0122, 0.0122, 6, i === 1 ? PALE : BRASS, M.METAL); S.cyl(v, -0.006, y + 0.035, y + 0.062, 0.004, 0.004, 4, SILVER, M.METAL, false); S.cyl(v, -0.006, y + 0.06, y + 0.066, 0.0085, 0.0085, 6, WHITE); }
 });
 
 /** All of a trombone but the part that slides. */
@@ -43,7 +43,7 @@ export const trombone = once((S) => {
     [0.0075, 0.0078, 0.008, 0.0085, 0.009, 0.0105, 0.0115, 0.012, 0.0125, 0.0135, 0.0155, 0.0185, 0.0235], 7, BRASS, M.METAL, false);
   S.tube([[0.02, y - 0.078, z], [0.02, y + 0.064, z]], [0.005, 0.005], 4, BRASS, M.METAL, false);
   S.tube([[x + 0.055, y - 0.03, 0], [x + 0.03, y + 0.05, z + 0.01]], [0.005, 0.005], 4, BRASS, M.METAL, false);
-  bell(S, 0.34, 0.56, y + 0.07, z, 0.0235, 0.108, 0.004, 14);
+  bell(S, 0.34, 0.56, y + 0.07, z, 0.0235, 0.108, 0.004, 12);
 });
 /** The slide, drawn in. */
 export const slide = once((S) => {
@@ -56,12 +56,12 @@ export const slide = once((S) => {
 /** A point of the ring of the tuba that lies around the body: over the left shoulder and under the right arm. */
 export const ring = (a: number): P3 => { const u = cos(a) * 0.3, v = sin(a) * 0.4; return [0.01 + u, 1.125 + v * 0.795, 0.0 - v * 0.607]; };
 export const tuba = once((S) => {
-  const pts: P3[] = [], r: number[] = [], K = 26, from = 0.55, to = from + PI * 2 + 1.35;
+  const pts: P3[] = [], r: number[] = [], K = 20, from = 0.55, to = from + PI * 2 + 1.35;
   for (let i = 0; i <= K; i++) { const t = i / K, a = from + (to - from) * t, p = ring(a), out = 1 + 0.09 * t; pts.push([0.01 + (p[0] - 0.01) * out, 1.125 + (p[1] - 1.125) * out, p[2] * out - 0.02 * t]); r.push(0.017 + 0.028 * t); }
   // From behind the shoulder up over the head.
   const e = pts[K]; pts.push([e[0] - 0.06, e[1] + 0.13, -0.265], [-0.235, 1.78, -0.235], [-0.18, 1.94, -0.2], [-0.07, 2.04, -0.17], [0.03, 2.07, -0.155]); r.push(0.048, 0.054, 0.061, 0.068, 0.077);
-  S.tube(pts, r, 9, BRASS, M.METAL, false);
-  bell(S, 0.03, 0.25, 2.07, -0.155, 0.077, 0.325, 0.012, 20);
+  S.tube(pts, r, 8, BRASS, M.METAL, false);
+  bell(S, 0.03, 0.25, 2.07, -0.155, 0.077, 0.325, 0.012, 16);
   const m = pts[0]; S.tube([m, [m[0] + 0.012, m[1] + 0.07, m[2] + 0.02], [0.245, 1.49, -0.06], [0.185, 1.545, -0.012], [LIPS[0] + 0.02, 1.55, 0]], [0.016, 0.0125, 0.0095, 0.008, 0.0075], 6, BRASS, M.METAL, false);
   S.tube([[LIPS[0], 1.55, 0], [LIPS[0] + 0.03, 1.55, 0]], [0.017, 0.009], 7, SILVER, M.METAL);
   for (let i = 0; i < 3; i++) { const v = 0.335 + 0.004 * i, z = 0.012 + 0.036 * i; S.tube([[v, 1.05, z], [v, 1.19, z]], [0.0165, 0.0165], 7, i === 1 ? PALE : BRASS, M.METAL); S.tube([[v, 1.19, z], [v, 1.222, z]], [0.005, 0.005], 4, SILVER, M.METAL); S.tube([[v, 1.218, z], [v, 1.225, z]], [0.011, 0.011], 6, WHITE); }
@@ -95,7 +95,7 @@ export const bass = once((S) => {
 export const mallet = once((S) => { S.tube([[-0.05, -0.066, 0], [0.2, -0.07, 0]], [0.009, 0.008], 5, WOOD); S.ball(0.235, -0.07, 0, 0.044, 0.04, 0.04, 8, WHITE, M.FABRIC); });
 /** A cymbal in the frame of the hand that holds its strap: `k` is 1 for the right hand. Its hollow side looks to the other one. */
 const plate = (k: number) => once((S) => {
-  const z = -0.05 * k, n = 20, R = 0.205, y = -0.075, ringAt = (r: number, d: number) => Array.from({ length: n + 1 }, (_, i) => { const a = (i / n) * PI * 2; return [cos(a) * r, y + sin(a) * r, z - d * k]; });
+  const z = -0.05 * k, n = 16, R = 0.205, y = -0.075, ringAt = (r: number, d: number) => Array.from({ length: n + 1 }, (_, i) => { const a = (i / n) * PI * 2; return [cos(a) * r, y + sin(a) * r, z - d * k]; });
   const rows = [ringAt(0.001, -0.028), ringAt(0.034, -0.02), ringAt(0.05, -0.006), ringAt(0.13, 0.0), ringAt(R, 0.012)];
   for (let j = 1; j < rows.length; j++) for (let i = 0; i < n; i++) { const [a, b, c, d] = [rows[j - 1][i], rows[j - 1][i + 1], rows[j][i + 1], rows[j][i]], tone = j === 3 ? PALE : BRASS; S.quad(a, d, c, b, tone, M.METAL, true); }
   S.tube([[0, y, z + 0.022 * k], [0, y, z + 0.05 * k]], [0.012, 0.018], 5, 0x6b2a22);
@@ -105,11 +105,11 @@ export const cymbalR = plate(1), cymbalL = plate(-1);
 /** What everybody wears: a tall hat with a plume, in the frame of the head, and a white strap across the chest, in the frame of the figure. */
 export const shako = once((S) => {
   const lean = -0.012, at = (y: number): P3 => [lean * ((y - 0.13) / 0.2) + 0.008, y, 0];
-  S.tube([at(0.135), at(0.15), at(0.33), at(0.345)], [[0.106, 0.117], [0.107, 0.118], [0.112, 0.112], [0.1, 0.1]], 14, NAVY); S.tube([at(0.137), at(0.163)], [[0.109, 0.12], [0.1095, 0.1195]], 14, WHITE, 0, false); S.tube([at(0.315), at(0.347)], [0.1145, 0.114], 14, WHITE, 0, false);
+  S.tube([at(0.135), at(0.15), at(0.33), at(0.345)], [[0.106, 0.117], [0.107, 0.118], [0.112, 0.112], [0.1, 0.1]], 11, NAVY); S.tube([at(0.137), at(0.163)], [[0.109, 0.12], [0.1095, 0.1195]], 11, WHITE, 0, false); S.tube([at(0.315), at(0.347)], [0.1145, 0.114], 11, WHITE, 0, false);
   S.quad([0.1, 0.142, -0.085], [0.178, 0.112, -0.05], [0.178, 0.112, 0.05], [0.1, 0.142, 0.085], BLACK, M.GLOSS, true); // peak
   for (const k of [1, -1]) S.quad([0.1, 0.142, 0.085 * k], [0.178, 0.112, 0.05 * k], [0.13, 0.13, 0.082 * k], [0.1, 0.142, 0.085 * k], BLACK, M.GLOSS, true);
   S.tube([[0.112, 0.235, 0], [0.122, 0.235, 0]], [0.028, 0.026], 6, BRASS, M.METAL); // badge
-  S.tube([[0.1, 0.3, 0], [0.106, 0.36, 0], [0.112, 0.43, 0], [0.108, 0.5, 0], [0.095, 0.53, 0]], [0.01, 0.024, 0.031, 0.024, 0.006], 7, WHITE, M.FABRIC); // plume
+  S.tube([[0.1, 0.3, 0], [0.106, 0.36, 0], [0.112, 0.43, 0], [0.108, 0.5, 0], [0.095, 0.53, 0]], [0.01, 0.024, 0.031, 0.024, 0.006], 6, WHITE, M.FABRIC); // plume
   S.beam([0.062, 0.14, 0.106], [0.095, 0.0, 0.05], 0.009, BLACK); S.beam([0.062, 0.14, -0.106], [0.095, 0.0, -0.05], 0.009, BLACK); // chin strap
 });
 export const strap = once((S) => {
@@ -122,7 +122,7 @@ export const strap = once((S) => {
 /** Paper lanterns: they hang from their top at 0, 0, 0. Lit by themselves at night. */
 /** Paper shines by itself at night, and white paper would blind one. */
 const dim = (c: number) => [16, 8, 0].reduce((o, k) => o | (Math.round(((c >> k) & 255) * 0.74) << k), 0);
-const paper = (S: Shape, c: number) => (pts: number[][], r: (number | [number, number])[], n = 9) => S.tube(pts, r, n, dim(c), M.SIGN);
+const paper = (S: Shape, c: number) => (pts: number[][], r: (number | [number, number])[], n = 8) => S.tube(pts, r, n, dim(c), M.SIGN);
 export const LANTERNS: (() => Shape)[] = [
   once((S) => { // a fish
     S.beam([0, 0, 0], [0, -0.1, 0], 0.005, BLACK); paper(S, 0xff8a3c)([[-0.2, -0.22, 0], [-0.12, -0.22, 0], [0, -0.22, 0], [0.12, -0.22, 0], [0.2, -0.22, 0]], [[0.02, 0.03], [0.05, 0.085], [0.07, 0.125], [0.055, 0.09], [0.02, 0.03]]);

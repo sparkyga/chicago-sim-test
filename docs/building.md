@@ -130,6 +130,7 @@ Parts that shows, quests and small games share. The program says who builds what
 
 - `show(g, seat)` from `landmarks/shows/cues.ts` sits the player down and runs `cues`, `[second, what]`, as long as they stay. `done(full)` runs once, whatever ends it: E, a teleport, starting over, another act. Put everything away there. The soundtrack is silent. `lean(g, cam, to, w, h, k)`, called from `view`, brings the lens in until a picture fills the screen.
 - `talk(g, who, line, voice, [x, z])` from `core/murmur.ts` shows a line and murmurs it, one soft tone a syllable, never a word. It gives the seconds the line stays. At most two short sentences, two lines at a time, then something to see.
+- The brass band (`landmarks/parade.ts`): `Trail` records a way and says how much room there is beside it, `March` keeps one time for feet, hands and notes, `Sound` takes any sound engine, so a test can listen to it. `Parts` (`parade/parts.ts`) draws any number of stiff things that all move by themselves in one draw call. `player.keeps` holds somebody back who leads others, `rig.back` and `rig.up` pull the view behind the player away. All of these have to be put back at the end.
 - `utter(text, voice, level, pan)` from `core/murmur.ts` is a voice without a caption, from one side, and gives `stop` to break it off in mid-word. The barn at the zoo farm (`landmarks/moo/`) speaks with it in the dark, on eyelids of its own.
 - `g.claims.take(place, who)` in the moment the act begins: one show at a time in the ballpark, on Waveland Avenue, at the Cortland bridge, the zoo farm, on Newport Avenue, in the Music Box. Ask `free` before offering anything there. It is given back when the act ends. `g.claims.calls('beach', id)` says whether something may blink or ring near the start.
 - Whoever cannot call at the moment, such as a lamp by day, says so with `g.claims.passes(id, true)`, and those behind them do not wait. `g.hud.unsay()` takes the lines of whoever was speaking off the screen when a game needs the room.
@@ -352,6 +353,8 @@ M.update(dt);                                                                   
 - The recordings are cut by `pipeline/moves.py`, one line for each in `LOOPS` or `PIECES`; that needs `data/raw/moves`, which is not in git. They may be used freely but not sold as data, and they have to be credited, as in the README and in the settings.
 - What runs for every figure in every frame should make no objects: `hypot` from `src/anim/quat.ts` instead of `Math.hypot`, `r[0]` instead of `const [x] = r`.
 
+- `go.beat` (`Beat`) is music to walk to: `at` counts strides, two beats each, and the right foot lands at whole numbers. Strides get as long as the pace asks for, so whoever sets the beat should move the figure at a speed that fits it: 1.9 m/s at 128 beats a minute, 3.6 at 168. `mark` lifts the feet of somebody who stands. The player takes it from `g.beat`, a `Person` from `beat`.
+
 The suite `steps` measures what one would see: feet that slide, sink in or hang in the air, joints that bend the wrong way, twitches, slow machines. `PATHS_ONLY=stairs,corner node tests/sim/run.mjs steps` measures single paths of `tests/sim/walker.mjs`, and `strip.mjs path:stairs` draws them. The limits have their reasons next to them; if one is passed, look at the strip first. `made` does the same for moves made by hand.
 
 ## The edge of the map
@@ -383,6 +386,7 @@ The suites `border` (what stands there, who gets past), `over-land`, `over-gates
 - Bones are worked out every frame close by, less often farther off, and now and then out of the picture (`src/anim/view.ts`). Keep it that way: a phone cannot pose forty animals sixty times a second.
 - A dog belongs to somebody who walks by (`animals/dogs.ts`). `Dogs.post()` gives one to a local who stands in a place.
 - `CLOSED.box = [x0, x1, z0, z1]` (`src/landmarks/street/closed.ts`) closes a piece of street for a game or a party. Cars and strollers in it are gone at once, so do it behind a cut of the camera; nobody turns into it until the box is `null` again.
+- A crowd of your own that walks about in the streets goes into `street.guests` as a list of `{ x, y, z, vx, vz, r }` that you keep up to date: cars stop for all of them, passers-by go around.
 - Things that move and are solid go into `g.world.collision.moving`. Add and remove only your own.
 
 ## Trees, yards and snow

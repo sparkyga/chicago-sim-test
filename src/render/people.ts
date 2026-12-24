@@ -35,6 +35,8 @@ export interface Person {
   hidden?: boolean;
   /** Goes on with everything but is not drawn: whoever has the camera in the middle of them. */
   unseen?: boolean;
+  /** Their steps make no sound, for most of those who walk in step. */
+  silent?: boolean;
   /** Somebody the camera looks at through a long lens: in full detail and with a pose for every picture, however far away. Few of them. */
   keen?: boolean;
   /** The simple body, a fifth of the triangles, though they have a pose of their own or something in their hands: for somebody who only waits in the distance. */
@@ -245,7 +247,7 @@ class Actor {
   private topped: Motion | null = null;
   private engine(p: Person) {
     const M = new Mover(Math.floor(p.phase * 1e6) + 1);
-    M.onstep = (_, k) => { const q = this.who; if (q && !q.on && People.onstep) People.onstep(q.x, q.z, q.y, k); };
+    M.onstep = (_, k) => { const q = this.who; if (q && !q.on && !q.silent && People.onstep) People.onstep(q.x, q.z, q.y, k); };
     return M;
   }
   private now = 0; private way = 'plain'; private sight = { yaw: 0, pitch: 0 };

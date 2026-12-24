@@ -6,6 +6,8 @@ import { VOICES } from './score';
 interface Way { in: GainNode; air: BiquadFilterNode; pan: StereoPannerNode; k: number }
 /** What the body of an instrument makes louder, whatever note it plays: frequency, sharpness, decibels. */
 const BODY: Partial<Record<Voice, [number, number, number]>> = { trumpet: [1750, 0.8, 8], bone: [720, 0.8, 6], tuba: [290, 0.7, 7], piccolo: [2600, 0.6, 3] };
+/** All of them together: a little louder than the songs of the game. */
+const LOUD = 1.35;
 const hz = (n: number) => 440 * 2 ** ((n - 69) / 12), { min, max } = Math;
 /** How loud each is at its loudest. */
 const LEVEL: Record<Voice, number> = { snare: 0.27, bass: 0.27, cymbal: 0.14, tuba: 0.115, bone: 0.085, trumpet: 0.078, piccolo: 0.055 };
@@ -17,7 +19,7 @@ export class Sound {
   /** The most sounds at once so far. */
   most = 0;
   constructor(private c: BaseAudioContext, out: AudioNode, /** At most this many at once: phones have fewer. */ private room = 40) {
-    this.all = c.createGain(); this.wet = c.createBiquadFilter(); this.wet.type = 'lowpass'; this.wet.frequency.value = 19000; this.wet.Q.value = 0.4;
+    this.all = c.createGain(); this.all.gain.value = LOUD; this.wet = c.createBiquadFilter(); this.wet.type = 'lowpass'; this.wet.frequency.value = 19000; this.wet.Q.value = 0.4;
     this.all.connect(this.wet).connect(out);
     // Under a bridge it comes back from the walls.
     const d = c.createDelay(0.4), back = c.createGain(), dull = c.createBiquadFilter(); this.echo = c.createGain(); this.echo.gain.value = 0; d.delayTime.value = 0.083; back.gain.value = 0.52; dull.type = 'lowpass'; dull.frequency.value = 2300;
@@ -34,7 +36,7 @@ export class Sound {
   place(under: number, water: number) { const t = this.c.currentTime; this.echo.gain.setTargetAtTime(under * 0.34, t, 0.25); this.wet.frequency.setTargetAtTime(19000 * Math.exp(-3.9 * water), t, 0.2); }
   /** Quiet at once, such as before a teleport. */
   hush(t = 0.05) { const g = this.all.gain, n = this.c.currentTime; g.cancelScheduledValues(n); g.setTargetAtTime(0, n, t); }
-  open() { const g = this.all.gain, n = this.c.currentTime; g.cancelScheduledValues(n); g.setTargetAtTime(1, n, 0.03); }
+  open() { const g = this.all.gain, n = this.c.currentTime; g.cancelScheduledValues(n); g.setTargetAtTime(LOUD, n, 0.03); }
   close() { this.hush(0.03); setTimeout(() => { try { this.shake.stop(); } catch { /* it had not begun */ } this.wet.disconnect(); this.echo.disconnect(); this.all.disconnect(); }, 400); }
 
   /** Sounds at a moment. */

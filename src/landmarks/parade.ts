@@ -82,7 +82,7 @@ export class Parade {
 
   update(dt: number) {
     const { g } = this, P = g.player;
-    if (!g.settled) { if (this.state !== 'none') { const lead = this.state === 'follow' || this.state === 'lake'; this.lost ||= lead && !this.done; this.clear(); } this.post = { ...CORNER, sign: -1 }; this.pin(); this.pearl.leave(); return; }
+    if (!g.settled) { if (this.state !== 'none') { const lead = this.state === 'follow' || this.state === 'lake'; this.lost ||= lead && !this.done; this.clear(); } this.post = { ...CORNER, sign: -1 }; this.pin(); this.pearl.leave(); if (this.wide) this.wide = g.rig.back = g.rig.up = 0; return; }
     this.scenery(); this.frameView(dt);
     if (dt <= 0) { if (this.band) this.band.update(0, 0, this.band.march.bpm, g.stage.camera.position); return; }
     this.t += dt; this.speak(dt);
