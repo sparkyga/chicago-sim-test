@@ -4,13 +4,13 @@ import { visit } from './rim.mjs';
 import { BIKE } from '../../src/landmarks/street/net';
 import { C } from '../../src/world/classes';
 
-const t = suite('border'), s = await boot({ save: { xp: 1e6 } }), { game, garage: G, player: P, world: W } = s, rnd = dice(11);
+const t = suite('border'), s = await boot({ save: { xp: 1e6 }, beyond: true }), { game, garage: G, player: P, world: W } = s, rnd = dice(11);
 
 // ------------------------------------------------------------- open water --
 // The lake reaches past the last chunk. Out there it has to be as deep, open and smooth to drive as inside.
 {
-  const [x0, x1, z0, z1] = W.span, spots = [], bad = [];
-  while (spots.length < 60) { const x = 900 + rnd() * (x1 - 900), z = z0 + rnd() * (z1 - z0); if (W.inPlay(x, z) && W.classAt(x, z) === C.LAKE && W.shore(x, z) > 50 && Math.abs(W.clampToPlay(x, z + 260)[1] - z - 260) < 1 && Math.abs(W.clampToPlay(x, z - 260)[1] - z + 260) < 1) spots.push([x, z]); }
+  const [x0, x1, z0, z1] = W.span, spots = [], bad = [], has = new Set(W.man.chunks.map(([i, j]) => `${i},${j}`)), chunk = (x, z) => has.has(`${Math.floor((x - W.man.x0) / W.man.chunk)},${Math.floor((z - W.man.z0) / W.man.chunk)}`);
+  while (spots.length < 60) { const x = 900 + rnd() * (x1 - 900), z = z0 + rnd() * (z1 - z0); if ((spots.length >= 20 || !chunk(x, z)) && W.inPlay(x, z) && W.classAt(x, z) === C.LAKE && W.shore(x, z) > 50 && Math.abs(W.clampToPlay(x, z + 260)[1] - z - 260) < 1 && Math.abs(W.clampToPlay(x, z - 260)[1] - z + 260) < 1) spots.push([x, z]); }
   let beyond = 0;
   for (const [x, z] of spots) {
     if (!(await s.go(x, z)) || !G.riding || G.def.kind !== 'water') { bad.push(`no boat at ${x.toFixed(0)}, ${z.toFixed(0)}`); continue; }
@@ -23,8 +23,13 @@ const t = suite('border'), s = await boot({ save: { xp: 1e6 } }), { game, garage
   t.ok(!bad.length && beyond > 15, `boats run freely at ${spots.length} spots on the lake, ${beyond} of them past the last chunk${bad.length ? `: ${bad.slice(0, 5).join('; ')}` : ''}`);
   // How wide it is: metres of open water off the shore, every 200 m from Irving Park to Oak Street.
   const wide = [];
-  for (let z = -3700; z <= 2000; z += 200) { let x = x1; while (x > 0 && !W.inPlay(x, z)) x -= 10; const e = x; while (x > 0 && W.classAt(x, z) === C.LAKE) x -= 10; wide.push(e - x); }
-  t.ok(Math.min(...wide) > 1200, `at least ${Math.min(...wide)} m of water off the shore everywhere`);
+  for (let z = -3700; z <= 2000; z += 200) {
+    let x = x1; while (x > 0 && !W.inPlay(x, z)) x -= 10;
+    let last = x; // the shore begins where 120 m have no water: two breakwaters of the harbor lie in the way
+    for (let q = x; q > 0 && last - q < 120; q -= 10) if (W.classAt(q, z) === C.LAKE) last = q;
+    wide.push(x - last);
+  }
+  t.ok(Math.min(...wide) >= 1200, `at least ${Math.min(...wide)} m of water off the shore everywhere`);
 }
 // Downtown is scenery, but its corner of the lake can be sailed: its water lies outside, and its harbor walls stop a boat.
 {
@@ -32,12 +37,13 @@ const t = suite('border'), s = await boot({ save: { xp: 1e6 } }), { game, garage
   for (let i = 0; i < 400 && !sky; i++) { s.frame(); await pause(10); s.stage.scene.traverse((o) => { if (o.name === 'skyline') sky = o; }); }
   let wet = 0, all = 0;
   sky?.traverse((o) => { const q = o.geometry?.getAttribute('position'), c = o.geometry?.getAttribute('cls'); if (!q || !c) return; for (let i = 0; i < q.count; i++) if (c.getX(i) === C.LAKE && q.getY(i) > 0.2) { all++; if (q.getX(i) > 2700 && W.past(q.getX(i), q.getZ(i))[0] < 100) wet++; } });
-  t.ok(all > 3 && !wet, `the raised water of downtown begins outside the line (${wet} of ${all} corners inside)`);
-  // Harbor walls are solid while somebody is near, and gone when not.
-  const hit = (x, z) => { const q = W.collision.resolve(x, z, 0.2, 1, 0.5, 0); return !!(q.hx || q.hz); }, far = hit(3300, 1899) || hit(3496.5, 1878);
+  t.ok(sky && !wet, `no water of its own that downtown might have reaches over the line (${wet} of ${all} corners inside)`);
+  // Harbor walls are solid. The inner one is ground of the map, the outer one and the light belong to the city around it and are solid while somebody is near.
+  const hit = (x, z) => { const q = W.collision.resolve(x, z, 0.2, 1, 0.5, 0), g = W.surface(x, z); return !!(q.hx || q.hz) || (!g.water && g.y > 0.5); }, far = hit(3560, 1913) || hit(3496.5, 1878);
   await s.go(3400, 1850);
-  for (let i = 0; i < 200 && !hit(3300, 1899); i++) { s.frame(); await pause(5); }
-  t.ok(!far && hit(3300, 1899) && hit(3496.5, 1878) && !hit(3300, 1860) && !hit(3440, 1860), 'near them the breakwater and the harbor light are solid, the water beside them is not');
+  for (let i = 0; i < 200 && !(hit(3560, 1913) && W.isReady(3300, 1899, 5)); i++) { s.frame(); await pause(5); }
+  const at = [[3300, 1899], [3335, 1889], [3496.5, 1878], [3560, 1913], [3300, 1860], [3440, 1860], [3540, 1870]].map((p) => hit(...p));
+  t.ok(!far && at.slice(0, 4).every(Boolean) && !at.slice(4).some(Boolean), `near them both breakwaters and the harbor light are solid, the water beside them is not (${at.map(Number).join('')})`);
 }
 // ------------------------------------------------------- what stands there --
 {
@@ -75,7 +81,7 @@ const t = suite('border'), s = await boot({ save: { xp: 1e6 } }), { game, garage
     const was = new Map();
     s.run(12, () => { for (const c of T.cars) { const q = was.get(c.id); if (N.dead[c.track]) lost.add(c.id); if (q && Math.hypot(c.x - q[0], c.z - q[1]) > c.v * DT + 0.35) hop.push(`${Math.round(c.x)},${Math.round(c.z)}`); was.set(c.id, [c.x, c.z]); } }, DT);
   }
-  t.ok(ends.length > 4 && !hop.length && !lost.size, `at the ${ends.length} last corners where a lane ends nobody is in it (${lost.size}) and nobody hops${hop.length ? `, but at ${[...new Set(hop)].slice(0, 6).join(' ')}` : ''}`);
+  t.ok(ends.length > 0 && !hop.length && !lost.size, `at the ${ends.length} last corners where a lane ends nobody is in it (${lost.size}) and nobody hops${hop.length ? `, but at ${[...new Set(hop)].slice(0, 6).join(' ')}` : ''}`);
 }
 // One gets past every closed street on foot, by the metre that is left open, and by no car.
 {

@@ -11,13 +11,13 @@ const CTOR: Record<string, new (b: ArrayBuffer, o: number, n: number) => Arr> = 
 export async function loadPack(url: string, tries = 4, got?: (share: number) => void): Promise<Pack> {
   const res = await get(url, tries, got);
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
-  let buf = await res.arrayBuffer();
+  return parsePack(await unzip(await res.arrayBuffer()), url);
+}
+
+export async function unzip(buf: ArrayBuffer): Promise<ArrayBuffer> {
   const h = new Uint8Array(buf, 0, 2);
-  if (h[0] === 0x1f && h[1] === 0x8b) {
-    const s = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
-    buf = await new Response(s).arrayBuffer();
-  }
-  return parsePack(buf, url);
+  if (h[0] !== 0x1f || h[1] !== 0x8b) return buf;
+  return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
 
 export function parsePack(buf: ArrayBuffer, label = 'pack'): Pack {
