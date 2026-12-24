@@ -26,10 +26,13 @@
 .racearrow i { width: 0; height: 0; border: 15px solid transparent; border-top: 0; border-bottom: 30px solid #ffc83a; filter: drop-shadow(0 0 4px #17252fcc); }
 
 .racecard { width: min(440px, 92vw); }
-.racecard > b { font-size: 27px !important; }
+.racecard .racehead b { font-size: 27px; }
+.racehead { display: flex; gap: 14px; align-items: flex-start; }
+.racehead > div { flex: 1; display: grid; gap: 8px; }
+.racehead canvas { width: 120px; height: 90px; flex: none; }
 .racecard .racefacts { font-size: 14px; opacity: .9; }
-.racemedals { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 2px 0; }
-.racemedals span { display: grid; grid-template-columns: auto auto; align-items: center; gap: 0 8px; }
+.racemedals { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 2px 0; }
+.racemedals span { display: grid; grid-template-columns: auto auto; align-items: center; gap: 0 6px; }
 .racemedals .medal { grid-row: 1 / 3; opacity: .38; filter: saturate(.5); }
 .racemedals .on .medal { opacity: 1; filter: none; }
 .racemedals b { font: 700 16px/1.1 var(--body); font-variant-numeric: tabular-nums; align-self: end; }
@@ -56,6 +59,13 @@
 .racebars .bad { background: #ff9aa6; align-self: flex-start; margin-top: calc(17px - var(--h) * 17px); }
 .racebars .good { background: #7dea9f; align-self: flex-start; margin-top: 17px; }
 
+/* In the journal */
+.racefoot { display: flex; gap: 14px; align-items: center; margin-top: 7px; }
+.racefoot > div { display: grid; gap: 1px; }
+.racefoot .dim { font-weight: 400; }
+.racemap { width: 92px; height: 56px; flex: none; border-radius: 5px; background: #d6ebf5; }
+.done .racemap { filter: grayscale(1); }
+
 /* At the end the card moves aside where there is room, for a look at the boat and at what has been driven. */
 @media (min-width: 900px) { body.raced .hud .mid { left: auto; right: clamp(18px, 6vw, 120px); bottom: 50%; transform: translateY(50%); width: 440px; } .raced .notes { position: absolute; bottom: calc(100% + 8px); left: 0; right: 0; } }
 
@@ -80,5 +90,8 @@
 @media (orientation: landscape) and (max-height: 480px) {
   .is-touch .racelights { top: max(34%, 122px); }
   .is-touch .racecard { display: grid; grid-template-columns: 1fr; gap: 5px; }
+  .is-touch .racehead canvas { width: 92px; height: 69px; }
+  .is-touch .racecard .answers { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+  .is-touch .racecard .answers .leave { align-self: center; }
   .is-touch .racetime strong { font-size: 38px; }
 }

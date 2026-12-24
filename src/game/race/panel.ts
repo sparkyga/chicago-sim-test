@@ -6,6 +6,7 @@ import { medal } from '../../ui/kit';
 import type { Game } from '../game';
 import { gap, MEDALS, stamp, wrap, type Course, type Race, type Races, type Result } from '../race';
 import { byId } from '../vehicles';
+import { sketch } from './sketch';
 
 const MILE = 1609.34, FT = 3.28084;
 export const RIVALS: Settings['raceAgainst'][] = ['best', 'gold', 'off'];
@@ -108,12 +109,14 @@ export class Panel {
     const label = { best: 'My best', gold: m >= 3 ? `The maker, ${stamp(R.pace(c.id))}` : `${MEDALS[m + 1]}, ${stamp(R.pace(c.id))}`, off: 'Nobody' };
     const row = el('div', 'racewho', el('span', '', 'Race against'), ...RIVALS.map((id, i) => { const q = this.act(String(i + 1), label[id], () => this.pick(c, id), id === who ? 'on' : ''); q.disabled = !this.can(c, id); q.setAttribute('aria-pressed', String(id === who)); return q; }));
     this.card.classList.remove('done');
+    const map = el('canvas'), other = R.other(c), shut = other && R.locked(other.id);
+    map.width = 240; map.height = 180; map.setAttribute('aria-hidden', 'true'); sketch(map.getContext('2d')!, c, 16, 16, 208, 148, '#8fcbe8', '#ffc83a');
     this.card.replaceChildren(
-      el('b', '', c.name), el('p', '', c.line), el('p', 'racefacts', facts(c)),
+      el('div', 'racehead', el('div', '', el('b', '', c.name), el('p', '', c.line), el('p', 'racefacts', facts(c))), map),
       medals(c, m),
-      el('p', 'racebest', b === null ? 'You have not driven it yet.' : `Your best: ${stamp(b)}${m ? `, ${MEDALS[m].toLowerCase()}` : ''}`),
+      el('p', 'racebest', [b === null ? 'You have not driven it yet.' : `Your best: ${stamp(b)}${m ? `, ${MEDALS[m].toLowerCase()}` : ''}.`, shut ? 'Gold opens it the other way round.' : ''].filter(Boolean).join(' ')),
       this.can(c, 'best') || this.can(c, 'gold') ? row : '',
-      el('div', 'answers', this.act(H.name('KeyE', 'E'), 'Start', () => R.begin(c.id), 'go2'), this.act(H.name('Backspace', 'Backspace'), 'Not now', () => R.close(), 'leave')));
+      el('div', 'answers', this.act(H.name('KeyE', 'E'), 'Start', () => R.begin(c.id), 'go2'), other && !shut ? this.act(H.name('KeyV', 'N'), `${c.after ? 'The first way round' : 'The other way round'}: ${other.name}`, () => R.open(other.id)) : null, this.act(H.name('Backspace', 'Backspace'), 'Not now', () => R.close(), 'leave')));
     this.cardAge = 0;
     show(this.card, true);
   }
@@ -127,7 +130,10 @@ export class Panel {
     for (let i = 0; i < 3; i++) if (hit(`Digit${i + 1}`)) { if (this.can(c, RIVALS[i])) this.pick(c, RIVALS[i]); return; }
     if (I.padded && (I.pressed.has(14) || I.pressed.has(15))) { const l = RIVALS.filter((q) => this.can(c, q)), i = l.indexOf(this.g.settings.raceAgainst); if (l.length > 1) this.pick(c, l[(i + (I.pressed.has(15) ? 1 : l.length - 1) + l.length) % l.length]); return; }
     if (hit('KeyE') || hit('Enter') || (I.padded && hit('Space'))) { this.races.begin(c.id); return; }
+    const other = this.races.other(c);
+    if (other && !this.races.locked(other.id) && (hit('KeyN') || (I.padded && hit('KeyV')))) { this.races.open(other.id); return; }
     if (hit('Backspace') || (I.padded && hit('KeyC'))) this.races.close();
+    for (const k of ['KeyN', 'KeyV']) I.eat(k);
   }
 
   result(r: Race, q: Result) {

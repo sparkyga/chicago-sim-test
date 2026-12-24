@@ -1,4 +1,5 @@
 import type { Course, Gate } from '../../game/race';
+import type { Stand } from '../../game/race/stand';
 import type { Vehicle } from '../../game/vehicles';
 import { birds } from './birds';
 import { CHART, stars } from './stars';
@@ -6,6 +7,23 @@ import { warden } from './warden';
 
 /** Courses on the water, in world metres on the real map. Green cans stay on the left, red cones on the right. */
 const N = 0, S = Math.PI, E = -Math.PI / 2, W = Math.PI / 2;
+
+/** Where one enters, by course: on the shore close to the start, with a jetty down to the boat. In Belmont Harbor there are docks enough. */
+export const STANDS = {
+  oval: { x: 2318, z: 789, a: -W, jetty: 9.5 },
+  hairpins: { x: 1599.4, z: -1414, a: 0, jetty: 9 },
+  harbor: { x: 700.5, z: -3106, a: W / 2 },
+  waves: { x: 1748.4, z: -640, a: 0, jetty: 9 },
+  swans: { x: 1459, z: 275.4, a: -W, jetty: 4.5 },
+  bridges: { x: -1605, z: -303, a: -W, jetty: 11 },
+  dipper: { x: 2156.5, z: 1640, a: 0, jetty: 9.5 },
+  lakefront: { x: 1337.6, z: -2380, a: 0, jetty: 9 },
+} satisfies Record<string, Stand>;
+/** In front of a board, looking at it and past it over the water. */
+const before = (s: Stand): Course['at'] => { const c = Math.cos(s.a), k = Math.sin(s.a), p = (u: number, v: number): [number, number] => [s.x + c * u + k * v, s.z - k * u + c * v], [x, z] = s.jetty ? p(-3, 0.6) : p(2.7, 0.2); return { x, z, look: s.jetty ? p(11, 0.6) : p(-4, 0) }; };
+
+/** `n` buoys in a row from a to b, `off` metres to the left and right of the line by turns, so that one has to swing round every one of them. */
+const weave = ([x0, z0]: [number, number], [x1, z1]: [number, number], n: number, off: number): Gate[] => { const l = Math.hypot(x1 - x0, z1 - z0), rx = -(z1 - z0) / l, rz = (x1 - x0) / l; return Array.from({ length: n }, (_, i) => { const k = i / (n - 1), s = i % 2 ? -off : off; return { x: Math.round(x0 + (x1 - x0) * k + rx * s), z: Math.round(z0 + (z1 - z0) * k + rz * s), mark: i % 2 ? 'right' : 'left', w: 40 }; }); };
 
 const jumped = (v: Vehicle | null) => (v && v.y < 0.9 ? 'Over the ramp, not around it' : null);
 
@@ -21,7 +39,7 @@ function back(c: Course, id: string, name: string, line: string, start: Course['
 const oval: Course = {
   id: 'oval', name: 'First laps', kind: 'water', rides: ['boat'], laps: 2, w: 24, sea: 3,
   line: 'Twice around four green cans. Hold a turn, then straighten up: the boat shoots out of it.',
-  at: { x: 2317.6, z: 786, look: [2318, 800] },
+  at: before(STANDS.oval),
   start: { x: 2288, z: 868, yaw: S },
   gates: [
     { x: 2286, z: 990 },
@@ -33,36 +51,39 @@ const oval: Course = {
   medals: [130, 110, 95, 88],
 };
 
-/** Buoys at the ends of narrow lanes, 28 m apart: by wheel alone the boat needs 60 m to come round. Whoever goes wide still gets there. */
+/** Buoys at the ends of lanes 32 m apart: at full speed and by wheel alone the boat needs 60 m to come round. Whoever slows down gets there, too. */
 const hairpins: Course = {
   id: 'hairpins', name: 'Four hairpins', kind: 'water', rides: ['boat'], laps: 2, w: 20, sea: 4,
   line: 'Off the mouth of Diversey Harbor. Turn the wheel and hold Space: the stern swings round and the boat slides about the buoy.',
-  at: { x: 1597, z: -1452, look: [1640, -1400] },
+  at: before(STANDS.hairpins),
   start: { x: 1704, z: -1328, yaw: E },
   gates: [
     { x: 1802, z: -1342, mark: 'left', yaw: N, w: 80, must: true },
-    { x: 1722, z: -1370, mark: 'right', yaw: N, w: 80, must: true },
-    { x: 1802, z: -1398, mark: 'left', yaw: N, w: 80, must: true },
-    { x: 1684, z: -1396, mark: 'left', yaw: S, w: 60, must: true },
+    { x: 1722, z: -1374, mark: 'right', yaw: N, w: 80, must: true },
+    { x: 1802, z: -1406, mark: 'left', yaw: N, w: 80, must: true },
+    { x: 1684, z: -1404, mark: 'left', yaw: S, w: 60, must: true },
     { x: 1684, z: -1352, mark: 'left', yaw: S + 0.3, w: 40 },
     { x: 1742, z: -1328, yaw: E, w: 24 },
   ],
   medals: [130, 110, 95, 88],
 };
 
+/** Out of the narrow north end, in an S through the star moorings, along the ends of the docks, round the basin and past the spit. */
 const harbor: Course = {
   id: 'harbor', name: 'Harbor sprint', kind: 'water', rides: ['boat'], w: 16, sea: 2,
-  line: 'Through Belmont Harbor from end to end. The sign says no wake. So does the harbormaster.',
-  at: { x: 700, z: -3125, look: [690, -3080] },
+  line: 'Through Belmont Harbor from end to end, between moored boats. The sign says no wake. So does the harbormaster.',
+  at: before(STANDS.harbor),
   start: { x: 693, z: -3072, yaw: S + 0.72 },
   gates: [
-    { x: 735, z: -3020, w: 16 }, { x: 786, z: -2958, w: 16 }, { x: 838, z: -2896, w: 18 },
-    { x: 829, z: -2739, mark: 'left', yaw: S + 0.15, w: 24 },
-    { x: 873, z: -2652, mark: 'left', yaw: S + 0.45, w: 24 },
-    { x: 940, z: -2590, w: 18 },
-    { x: 1006, z: -2505, mark: 'left', yaw: E - 0.6, w: 34 },
-    { x: 1098, z: -2472, mark: 'right', yaw: E, w: 40 },
-    { x: 1229, z: -2457, mark: 'left', yaw: E - 0.1, w: 26 },
+    { x: 735, z: -3020, w: 14 }, { x: 786, z: -2958, w: 14 }, { x: 838, z: -2896, w: 16 },
+    { x: 844, z: -2832, mark: 'right', w: 26 },
+    // An S around two star moorings: left about the first, through the gap, right about the second.
+    { x: 831, z: -2744, mark: 'left', w: 22, yaw: S }, { x: 859.5, z: -2716, w: 14, yaw: E + 0.35 }, { x: 886, z: -2692, mark: 'right', w: 26, yaw: S + 0.2 },
+    { x: 909, z: -2652, mark: 'right', w: 24, yaw: S + 0.4 },
+    { x: 950, z: -2590, w: 16 },
+    { x: 1007, z: -2505, mark: 'left', yaw: E - 0.35, w: 34 },
+    { x: 1120, z: -2496, mark: 'right', yaw: E, w: 40 }, { x: 1168, z: -2512, mark: 'right', yaw: E - 0.7, w: 24 },
+    { x: 1229, z: -2456, mark: 'left', yaw: E - 0.35, w: 26 },
     { x: 1332, z: -2441, w: 26, yaw: E },
   ],
   scene: warden,
@@ -70,17 +91,22 @@ const harbor: Course = {
 };
 
 const bridges: Course = {
-  id: 'bridges', name: 'Under the bridges', kind: 'water', rides: ['boat'], w: 16, sea: 1,
+  id: 'bridges', name: 'Under the bridges', kind: 'water', rides: ['boat'], w: 14, sea: 1,
   line: 'The North Branch from Ashland Avenue to the turning basin, five bridges on the way. The one at Cortland Street was the first of its kind.',
-  at: { x: -1590, z: -320, look: [-1590, -290] },
+  at: before(STANDS.bridges),
   start: { x: -1634, z: -270, yaw: E - 0.35 },
   gates: [
-    { x: -1580, z: -245, w: 16, yaw: E - 0.25 },
+    { x: -1578, z: -256, w: 16 },
     { x: -1533, z: -236, w: 13, yaw: E - 0.25, name: 'Ashland Avenue' }, { x: -1470, z: -178, w: 14, yaw: S + 0.2, name: 'Webster Avenue' },
-    { x: -1448, z: -108, mark: 'left', w: 30 }, { x: -1412, z: -46, mark: 'right', w: 30 }, { x: -1356, z: 22, mark: 'left', w: 18 }, { x: -1317, z: 92, mark: 'right', w: 20 }, { x: -1268, z: 172, mark: 'left', w: 18 },
-    { x: -1187, z: 300, w: 15 }, { x: -1181, z: 365, w: 15, name: 'Cortland Street' },
-    { x: -1088, z: 500, w: 18, name: 'Bloomingdale Line' }, { x: -1010, z: 460, mark: 'left', w: 28 }, { x: -930, z: 428, mark: 'right', w: 28 }, { x: -850, z: 462, mark: 'left', w: 28 }, { x: -776, z: 524, mark: 'right', w: 28 }, { x: -704, z: 602, mark: 'left', w: 28 },
-    { x: -655, z: 690, w: 18 }, { x: -637, z: 780, mark: 'right', w: 24 }, { x: -617, z: 868, mark: 'left', w: 24 }, { x: -590, z: 948, mark: 'right', w: 24 },
+    // Left and right every 46 m: at full throttle that is just possible, for whoever begins every turn early.
+    { x: -1458, z: -107, mark: 'left', w: 30 }, { x: -1426, z: -73, mark: 'right', w: 30 }, { x: -1402, z: -32, mark: 'left', w: 30 }, { x: -1364, z: -5, mark: 'right', w: 30 }, { x: -1348, z: 40, mark: 'left', w: 20 }, { x: -1316, z: 74, mark: 'right', w: 20 }, { x: -1304, z: 120, mark: 'left', w: 20 },
+    { x: -1275, z: 157 }, { x: -1187, z: 300, w: 15 }, { x: -1181, z: 365, w: 15, name: 'Cortland Street' },
+    { x: -1088, z: 500, w: 18, name: 'Bloomingdale Line' },
+    { x: -1035, z: 492, mark: 'left', w: 28 }, { x: -1000, z: 455, mark: 'right', w: 28 }, { x: -954, z: 441, mark: 'left', w: 28 }, { x: -907, z: 430, mark: 'right', w: 28 }, { x: -875, z: 468, mark: 'left', w: 28 },
+    // Wider apart and from bank to bank.
+    { x: -796, z: 507, mark: 'right', w: 28 }, { x: -760, z: 564, mark: 'left', w: 28 }, { x: -700, z: 600, mark: 'right', w: 28 }, { x: -679, z: 665, mark: 'left', w: 28 },
+    { x: -651, z: 719 },
+    { x: -631, z: 768, mark: 'right', w: 28 }, { x: -633, z: 816, mark: 'left', w: 28 }, { x: -607, z: 856, mark: 'right', w: 28 }, { x: -607, z: 904, mark: 'left', w: 28 }, { x: -582, z: 944, mark: 'right', w: 28 },
     { x: -578, z: 1016, w: 15, yaw: S, name: 'North Avenue' },
     { x: -650, z: 1110, mark: 'left', yaw: S, w: 34 }, { x: -600, z: 1172, mark: 'left', yaw: E, w: 34 },
     { x: -520, z: 1120, w: 22, yaw: E + 0.6 },
@@ -88,31 +114,40 @@ const bridges: Course = {
   medals: [200, 170, 150, 140],
 };
 
-/** Seven stars on the water, one degree of sky for every 17 m, and Polaris where the two at the end of the bowl point to. */
+/** The northern sky on the water, one degree for every 17 m: the Big Dipper, the tip of the dragon's tail, and the handle of the Little Dipper up to Polaris. */
 const dipper: Course = {
-  id: 'dipper', name: 'The Big Dipper', kind: 'water', rides: ['boat'], w: 20, sea: 3, hour: 22,
-  line: 'Seven stars on the black lake, and the boat draws the line from one to the next. The last two point to the finish, as they always have.',
-  at: { x: 2145, z: 1640, look: [2300, 1600] },
+  id: 'dipper', name: 'The Big Dipper', kind: 'water', rides: ['boat'], w: 18, sea: 3, hour: 22,
+  line: 'Both dippers and the tail of the dragon between them, laid out on the black lake. The boat draws the lines. Polaris is the finish.',
+  at: before(STANDS.dipper),
   start: { x: 2222, z: 1700, yaw: -0.67 },
   gates: [
     { x: 2252, z: 1662, name: 'Alkaid' }, { x: 2342, z: 1567, name: 'Mizar' }, { x: 2419, z: 1548, name: 'Alioth' }, { x: 2513, z: 1531, name: 'Megrez' },
     { x: 2563, z: 1587, name: 'Phecda' }, { x: 2684, z: 1542, name: 'Merak' }, { x: 2660, z: 1451, name: 'Dubhe' },
-    { x: 2548, z: 983, w: 26, name: 'Polaris' },
+    { x: 2586, z: 1339, name: 'Giausar' }, { x: 2492, z: 1336, name: 'Kappa Draconis' },
+    { x: 2354, z: 1204, name: 'Kochab' }, { x: 2363, z: 1120, name: 'Zeta' }, { x: 2407, z: 1041, name: 'Epsilon' }, { x: 2481, z: 1002, name: 'Yildun' },
+    { x: 2548, z: 983, w: 24, name: 'Polaris' },
   ],
   scene: stars, fly: { ...CHART, s: 5.5 },
   medals: [100, 80, 70, 62],
 };
 
+/** The long one: slaloms along the shore, round a buoy off Oak Street, and home over the rollers of the open lake. */
 const lakefront: Course = {
-  id: 'lakefront', name: 'Oak Street and back', kind: 'water', rides: ['jetski'], w: 26, sea: 5,
-  line: 'Down along the shore, back across the open lake. Longer than it looks from the path.',
-  at: { x: 1345, z: -2405, look: [1420, -2430] },
+  id: 'lakefront', name: 'Oak Street and back', kind: 'water', rides: ['jetski'], w: 20, sea: 5,
+  line: 'Down along the shore, back across the open lake with the rollers. Longer than it looks from the path.',
+  at: before(STANDS.lakefront),
   start: { x: 1410, z: -2392, yaw: E },
+  over: { swell: { x: 2255, z: 75, yaw: 0.518, l: 330, w: 75, h: 1, every: 27 } },
   gates: [
-    { x: 1470, z: -2380 }, { x: 1480, z: -2090 }, { x: 1580, z: -1800 }, { x: 1690, z: -1505, name: 'Diversey Harbor' }, { x: 1640, z: -1220 }, { x: 1685, z: -920 }, { x: 1800, z: -610, name: 'Theater on the Lake' }, { x: 1880, z: -320 }, { x: 1905, z: -20 },
-    { x: 2010, z: 250 }, { x: 2180, z: 440 }, { x: 2505, z: 560, name: 'North Avenue' }, { x: 2475, z: 800 }, { x: 2290, z: 960 }, { x: 2130, z: 1230 }, { x: 2190, z: 1520 },
+    { x: 1470, z: -2380 }, { x: 1484, z: -2150 }, { x: 1548, z: -1880 },
+    ...weave([1580, -1800], [1676, -1540], 6, 7), { x: 1702, z: -1480, name: 'Diversey Harbor' },
+    { x: 1640, z: -1220 }, { x: 1685, z: -920 }, { x: 1800, z: -610, name: 'Theater on the Lake' }, { x: 1880, z: -320 }, { x: 1905, z: -20 },
+    ...weave([1950, 100], [2170, 420], 8, 8), { x: 2270, z: 500 },
+    { x: 2512, z: 560, mark: 'right', yaw: E - 0.7, w: 40, name: 'North Avenue' }, { x: 2492, z: 800 }, { x: 2300, z: 960 }, { x: 2140, z: 1230 },
+    ...weave([2170, 1340], [2250, 1590], 5, 7),
     { x: 2310, z: 1700, mark: 'left', yaw: E, w: 60, must: true, name: 'Oak Street' },
-    { x: 2420, z: 1470 }, { x: 2530, z: 1120 }, { x: 2590, z: 740, name: 'North Avenue' }, { x: 2440, z: 400 }, { x: 2220, z: 110 }, { x: 2070, z: -250 }, { x: 1950, z: -620, name: 'Theater on the Lake' }, { x: 1840, z: -980 }, { x: 1830, z: -1340 }, { x: 1780, z: -1680, name: 'Diversey Harbor' }, { x: 1670, z: -2000 }, { x: 1570, z: -2280 },
+    { x: 2420, z: 1470 }, { x: 2530, z: 1120 }, { x: 2590, z: 740, name: 'North Avenue' }, { x: 2440, z: 400 }, { x: 2300, z: 165 }, { x: 2210, z: -5 }, { x: 2070, z: -250 }, { x: 1950, z: -620, name: 'Theater on the Lake' },
+    ...weave([1880, -860], [1838, -1260], 9, 8), { x: 1830, z: -1360 }, { x: 1780, z: -1680, name: 'Diversey Harbor' }, { x: 1670, z: -2000 }, { x: 1570, z: -2280 },
     { x: 1450, z: -2440, yaw: W, w: 28 },
   ],
   medals: [500, 430, 390, 360],
@@ -121,7 +156,7 @@ const lakefront: Course = {
 const waves: Course = {
   id: 'waves', name: 'Rough water', kind: 'water', rides: ['jetski'], laps: 2, w: 20, sea: 5,
   line: 'Ramps, booms to hop over, and a patch of steep waves off Theater on the Lake. A jet ski is provided. So is the water.',
-  at: { x: 1752, z: -640, look: [1850, -650] },
+  at: before(STANDS.waves),
   start: { x: 1902, z: -545, yaw: N },
   over: {
     ramps: [{ x: 1902, z: -676, yaw: N, l: 13, w: 9, h: 2.3 }, { x: 2076, z: -872, yaw: E, l: 13, w: 9, h: 2.3 }, { x: 2090, z: -512, yaw: W, l: 13, w: 9, h: 2.3 }],
@@ -129,13 +164,13 @@ const waves: Course = {
     booms: [{ x: 1902, z: -632, yaw: N, w: 16 }, { x: 1922, z: -770, yaw: N, w: 16 }],
   },
   gates: [
-    { x: 1902, z: -698, yaw: N, mark: 'ring', w: 11, y: [0, 7], rule: jumped },
+    { x: 1902, z: -688, yaw: N, mark: 'ring', w: 11, y: [0, 7], rule: jumped },
     { x: 1950, z: -830, mark: 'right', yaw: E + 0.75, w: 34 },
-    { x: 2098, z: -872, yaw: E, mark: 'ring', w: 11, y: [0, 7], rule: jumped },
+    { x: 2088, z: -872, yaw: E, mark: 'ring', w: 11, y: [0, 7], rule: jumped },
     { x: 2170, z: -816, mark: 'right', yaw: E - 0.8, w: 34 },
     { x: 2204, z: -735, mark: 'left', yaw: S, w: 30 }, { x: 2178, z: -652, mark: 'right', yaw: S, w: 30 },
     { x: 2166, z: -556, mark: 'right', yaw: S - 0.8, w: 34 },
-    { x: 2068, z: -512, yaw: W, mark: 'ring', w: 11, y: [0, 7], rule: jumped },
+    { x: 2078, z: -512, yaw: W, mark: 'ring', w: 11, y: [0, 7], rule: jumped },
     { x: 1944, z: -548, mark: 'right', yaw: W - 0.8, w: 34 },
     { x: 1902, z: -588, yaw: N, w: 24 },
   ],
@@ -145,7 +180,7 @@ const waves: Course = {
 const swans: Course = {
   id: 'swans', name: 'Swan boat derby', kind: 'water', rides: ['swan'], laps: 2, w: 12, sea: 1,
   line: 'Twice around the island in South Pond at a brisk pedal. The real swans were here first.',
-  at: { x: 1466, z: 264, look: [1470, 290] },
+  at: before(STANDS.swans),
   start: { x: 1452, z: 293, yaw: E },
   gates: [
     { x: 1500, z: 289 },

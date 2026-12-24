@@ -2,9 +2,10 @@
 import { boot, suite } from './boot.mjs';
 import { Replay, Shelf, Tape } from '../../src/game/race/ghost';
 import { crossing, gap, layout, stamp } from '../../src/game/race';
+import { keys as press, Pilot } from './pilot.mjs';
 
 const t = suite('races'), s = await boot({ settings: { life: 0 }, save: { xp: 0 } }), { game: g, input: I, store } = s, R = g.races, D = store.data, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-const near = (a, b, e) => Math.abs(a - b) <= e, KEYS = ['KeyW', 'KeyA', 'KeyD', 'ShiftLeft', 'Space', 'KeyC'], up = () => { for (const k of KEYS) I.set(k, false); };
+const near = (a, b, e) => Math.abs(a - b) <= e, KEYS = ['KeyW', 'KeyS', 'KeyA', 'KeyD', 'ShiftLeft', 'Space', 'KeyC'], up = () => { for (const k of KEYS) I.set(k, false); };
 
 // ---- numbers and words
 t.ok(stamp(83.456) === '1:23.46' && stamp(59.999) === '1:00.00' && gap(-0.5) === '−0.50' && gap(1.234) === '+1.23', `times read ${stamp(83.456)}, ${stamp(59.999)}, ${gap(-0.5)}`);
@@ -17,19 +18,22 @@ t.ok(stamp(83.456) === '1:23.46' && stamp(59.999) === '1:00.00' && gap(-0.5) ===
 
 // ---- a pilot that decides six times a second, so that its keys can be played back at any frame rate
 const TICK = 1 / 6;
+let bot = null;
 function decide(r) {
-  const v = r.v ?? g.player, l = r.plan[r.next % r.plan.length], k = l.mark === 'left' ? 9 : l.mark === 'right' ? -9 : 0, e = wrap(Math.atan2(v.x - l.x - l.rx * k, v.z - l.z - l.rz * k) - v.yaw), c = r.course;
+  const v = r.v ?? g.player, c = r.course;
+  if (v.hull) { if (!bot || bot.r !== r || r.t < bot.t) bot = { r, p: new Pilot(c) }; bot.t = r.t; return press(bot.p.drive(v, TICK, r.next), v); }
+  const l = r.plan[r.next % r.plan.length], k = l.mark === 'left' ? 9 : l.mark === 'right' ? -9 : 0, e = wrap(Math.atan2(v.x - l.x - l.rx * k, v.z - l.z - l.rz * k) - v.yaw);
   if (c.kind === 'air' || c.kind === 'foot') { g.player.yaw += e; const y = (l.lo + Math.min(l.hi, 60)) / 2, o = v.y - g.world.surface(v.x, v.z).y; return c.kind === 'air' ? ['KeyW', ...(o < y - 1 ? ['Space'] : o > y + 1 ? ['KeyC'] : [])] : ['KeyW']; }
-  return [...(Math.abs(e) < 0.9 || r.v.speed < 6 ? ['KeyW'] : []), ...(e > 0.05 ? ['KeyA'] : e < -0.05 ? ['KeyD'] : []), ...(Math.abs(e) < 0.4 ? ['ShiftLeft'] : [])];
+  return [...(Math.abs(e) < 0.9 || r.v.speed < 6 ? ['KeyW'] : []), ...(e > 0.05 ? ['KeyA'] : e < -0.05 ? ['KeyD'] : [])];
 }
 /** Drive until the end, or until `stop`. With `keys` they are played, otherwise the pilot drives and its keys are given back. */
 function drive(fps, keys, stop, most = 300) {
   const log = [], r = R.on;
   let n = -1;
-  const press = () => { const i = Math.floor(r.t / TICK + 1e-6); if (i !== n) { n = i; const k = keys ? keys[i] ?? [] : decide(r); log[i] = k; for (const q of KEYS) I.set(q, k.includes(q)); } };
+  const play = () => { const i = Math.floor(r.t / TICK + 1e-6); if (i !== n) { n = i; const k = keys ? keys[i] ?? [] : decide(r); log[i] = k; for (const q of KEYS) I.set(q, k.includes(q)); } };
   s.run(60, () => r.state === 'run', 1 / fps);
-  press(); // before the first frame that counts
-  s.run(most, () => { if (r.state !== 'run' || R.on !== r) return true; press(); return stop?.(r); }, 1 / fps);
+  play(); // before the first frame that counts
+  s.run(most, () => { if (r.state !== 'run' || R.on !== r) return true; play(); return stop?.(r); }, 1 / fps);
   up();
   return log;
 }
