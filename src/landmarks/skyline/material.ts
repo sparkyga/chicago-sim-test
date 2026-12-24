@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import { SPRAWL } from '../../render/glsl';
-import { lambert, U, WATER } from '../../render/materials';
+import { lambert, U } from '../../render/materials';
 
 /** Wall types. The numbers are written by pipeline/build_skyline.py. */
 export const W = {
@@ -79,44 +78,6 @@ export function towerMaterial() {
       diffuseColor.rgb = weathered(c, n, w, 1.0);`,
     glow: '',
   });
-}
-
-/** Colours of the ground map, by class. Water has the colour of paving, so the shore has no dark fringe when the map is smoothed. */
-const GROUND = [0x000000, 0xb3ada2, 0x66676f, 0x86ab63, 0xb9b4aa, 0x94877b, 0xa09890, 0xb9b4aa, 0xf0ddab, 0xb9b4aa];
-/** What the map's alpha says: open lake, river, street, anything else. */
-const ALPHA = [255, 255, 170, 255, 0, 255, 255, 255, 255, 50];
-
-/** The land under downtown: a small coloured map, with the same water as everywhere else around it. */
-export function groundMaterial(classes: Uint8Array, m: Record<string, number>) {
-  const px = new Uint8Array(classes.length * 4);
-  classes.forEach((k, i) => {
-    const c = GROUND[k], j = k === 6 ? 0.86 + 0.28 * (((i * 7919) >> 5) & 15) / 15 : 1, o = i * 4;
-    px[o] = Math.min(255, ((c >> 16) & 255) * j); px[o + 1] = Math.min(255, ((c >> 8) & 255) * j); px[o + 2] = Math.min(255, (c & 255) * j); px[o + 3] = ALPHA[k];
-  });
-  const t = new THREE.DataTexture(px, m.gw, m.gh, THREE.RGBAFormat);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8;
-  t.needsUpdate = true;
-  return lambert({
-    name: 'skyground',
-    uniforms: { uPlan: { value: t }, uPlanBox: { value: new THREE.Vector4(m.gx, m.gz, m.gw * m.gres, m.gh * m.gres) } },
-    vHead: 'attribute float cls;\nflat varying float vCls;',
-    vBegin: 'vCls = cls;',
-    fHead: `flat varying float vCls;\nuniform sampler2D uPlan;\nuniform vec4 uPlanBox;\nuniform vec3 uGrassTint;\nuniform vec2 uWind;\nuniform float uWaves;\nuniform vec3 uPal[48];\n${SPRAWL}\n${WATER}`,
-    color: `vec4 q = texture(uPlan, (w - uPlanBox.xy) / uPlanBox.zw);
-      int k = int(vCls + 0.5);
-      if (k == 27 || k == 0 && q.a < 0.4) k = q.a > 0.1 ? 28 : 27;
-      if (k == 41) diffuseColor.rgb = weathered(vec3(0.42, 0.40, 0.37) * (0.85 + 0.3 * vnoise(vec2(w.x + w.y, vWP.y) * 0.4)), n, w, 0.8);
-      else if (k > 0) { vec3 c = uPal[k]; water(c, glow, k, w + vec2(9000.0, 0.0), V, length(cameraPosition - vWP)); diffuseColor.rgb = c; } // shifted past the map's edge, where it counts as open lake
-      else {
-        vec3 c = q.rgb;
-        float green = smoothstep(0.02, 0.10, c.g - max(c.r, c.b)), road = 1.0 - smoothstep(0.10, 0.30, abs(q.a - 0.667));
-        c = mix(c, c * uGrassTint, green) * (0.90 + 0.18 * vnoise(w * 0.03) + 0.08 * vnoise(w * 0.21));
-        diffuseColor.rgb = weathered(c, vec3(0.0, 1.0, 0.0), w, 0.9);
-        glow += LAMP * uNight * (0.012 + road * 0.20 * smoothstep(0.42, 0.85, vnoise(w * 0.045)) + 0.045 * road);
-      }`,
-    glow: '',
-  }, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -8 });
 }
 
 /** Red lamps on the tallest roofs and masts, blinking in turn. `lamp` is phase and size; a phase below 0 burns steadily. */

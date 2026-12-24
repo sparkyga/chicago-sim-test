@@ -33,6 +33,8 @@ export const U = {
   /** One texel per chunk: 1 where the full-detail chunk is on screen. */
   uMask: { value: null as THREE.DataTexture | null },
   uGrid: { value: new THREE.Vector4() }, // x0, z0, chunk size, columns
+  /** 1 once the city around the map is drawn: the far ground then ends where the map does. */
+  uAround: { value: 0 },
   /** Width of far trees, wider when fewer are drawn. */
   uThin: { value: 1 },
   /** Headlight or flashlight: position + brightness, direction + cosine of the edge. */
@@ -285,7 +287,7 @@ export function treeMaterial(far = false) {
       : 'attribute float crown;\nattribute vec3 hub;\nuniform float uLeaf;\nvarying vec4 vT;',
     vBegin: far
       ? `float sd = fract(tpos.x * 0.37 + tpos.z * 0.71);
-         float away = distance(cameraPosition.xz, tpos.xz + modelMatrix[3].xz), wide = tdat.y * uThin * (1.0 + 0.5 * smoothstep(900.0, 2300.0, away));
+         float away = distance(cameraPosition.xz, tpos.xz + modelMatrix[3].xz), wide = tdat.y * uThin * (1.0 + mix(0.5 * smoothstep(900.0, 2300.0, away), 0.55 * smoothstep(1800.0, 6000.0, away), tdat.z)); // z is 1 for a clump of trees
          transformed = vec3(tpos.x + position.x * wide, tpos.y + position.y * tdat.x, tpos.z + position.z * wide);
          vT = vec4(1.0, sd, position.y, 0.0);
          { int c = int(tpos.w + 0.5), n = int(uGrid.w); if (texelFetch(uMask, ivec2(c % n, c / n), 0).r > 0.5) transformed = vec3(0.0, -99999.0, 0.0); }`
@@ -347,7 +349,7 @@ export function farGroundMaterial(classes: THREE.DataTexture, res: number, outer
   return lambert({
     name: 'farground',
     uniforms: { uCls: { value: classes }, uOuter: { value: outer }, uRes: { value: new THREE.Vector2(res, half) } },
-    fHead: `uniform sampler2D uCls;\nuniform sampler2D uOuter;\nuniform vec2 uRes;\nuniform vec3 uPal[48];\nuniform vec3 uGrassTint;\nuniform vec2 uWind;\nuniform float uWaves;\nuniform sampler2D uMask;\n${SPRAWL}\n${WATER}\nbool loaded(vec2 g) { return g.x >= 0.0 && g.y >= 0.0 && g.x < uGrid.w && g.y < uGrid.w && texelFetch(uMask, ivec2(g), 0).r > 0.5; }`,
+    fHead: `uniform sampler2D uCls;\nuniform sampler2D uOuter;\nuniform vec2 uRes;\nuniform vec3 uPal[48];\nuniform vec3 uGrassTint;\nuniform vec2 uWind;\nuniform float uWaves, uAround;\nuniform sampler2D uMask;\n${SPRAWL}\n${WATER}\nbool loaded(vec2 g) { return g.x >= 0.0 && g.y >= 0.0 && g.x < uGrid.w && g.y < uGrid.w && texelFetch(uMask, ivec2(g), 0).r > 0.5; }`,
     color: `
       vec2 g = (w - uGrid.xy) / uGrid.z;
       ivec2 q = ivec2(floor((w - uGrid.xy) / uRes.x)), sz = textureSize(uCls, 0);
@@ -357,6 +359,7 @@ export function farGroundMaterial(classes: THREE.DataTexture, res: number, outer
       // It goes on for a step and a half under the edge of what is loaded, or the sky would shine through between the two.
       if (k > 0 && loaded(g + vec2(1.5, 1.5) / uGrid.z) && loaded(g + vec2(1.5, -1.5) / uGrid.z) && loaded(g + vec2(-1.5, 1.5) / uGrid.z) && loaded(g - vec2(1.5, 1.5) / uGrid.z)
         && min(min(texelFetch(uCls, max(q - ivec2(1, 0), 0), 0).r, texelFetch(uCls, min(q + ivec2(1, 0), sz - 1), 0).r), min(texelFetch(uCls, max(q - ivec2(0, 1), 0), 0).r, texelFetch(uCls, min(q + ivec2(0, 1), sz - 1), 0).r)) > 0.0) discard;
+      if (k == 0 && uAround > 0.5) discard;
       if (k == 0) k = int(texture(uOuter, w / (2.0 * uRes.y) + 0.5).r * 255.0 + 0.5);
       vec3 c = uPal[k];
       ${GRASSY}

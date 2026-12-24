@@ -1,0 +1,196 @@
+import * as THREE from 'three';
+import { blockMaterial, lampPoints, landMaterial, setPlan, spanMaterial } from '../render/beyond';
+import { U } from '../render/materials';
+import type { BeyondTile, BlockGeo, PlanGeo } from './build/beyond';
+import type { BoxGeo } from './build/buildings';
+import type { World } from './world';
+
+/** public/data/beyond/index.json, written by pipeline/build_beyond.py. */
+interface Index { tile: number; x0: number; z0: number; nx: number; nz: number; /** Tiles before the map begins, west and north. */ around: number; /** Column, row, offset and length in far.bin. */ far: [number, number, number, number][]; /** Column, row, bytes, houses. */ near: [number, number, number, number][] }
+/** One tile of the map or of the city around it, or four of them where it is far away. */
+interface Patch { x: number; z: number; half: number; solid: THREE.Mesh | null; /** How far the index goes for tall buildings, tall and wide ones, and with all rows. */ tall: number; wide: number; all: number; crowns: THREE.Mesh | null; n: number; lamps: THREE.Points | null; /** Tile of single houses, if there is one. */ url: string; own: Own | null; state: 'none' | 'asked' | 'there'; failed: number; /** The map has houses of its own here. */ mapped: boolean; /** Shows single houses now, not rows. */ single: boolean }
+interface Own { houses: THREE.Mesh; trees: THREE.Mesh | null; n: number }
+
+/** Distances in metres to the nearest side of a tile, for an eye in the street and one high up: single houses and trees to the first, rows
+ *  and clumps to the second, from there on only what is tall. From the street other houses hide what is far away. */
+const FULL = { one: [900, 2200], rows: [2800, 7600], lamps: 9000 }, LITE = { one: [560, 1050], rows: [1500, 3400], lamps: 5200 };
+const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+/** The city around the map, to the horizon. Seen, never reached: nothing here is solid. The map itself uses its rows, clumps and lamps
+ *  for its own far side too, so that near and far look the same on both sides of the line. */
+export class Beyond {
+  readonly root = new THREE.Group();
+  /** Everything that is always there has arrived. */
+  ready = false;
+  /** Ground classes around the map for the map picture: every 4 m, and every 16 m to the horizon. */
+  sheets: { cls: Uint8Array; w: number; h: number; x: number; z: number; res: number }[] = [];
+  /** Tells whoever draws a map that there is more to draw now. */
+  onReady: (() => void)[] = [];
+  private patches: Patch[] = [];
+  private byTile = new Map<number, Patch>();
+  private mat = { land: landMaterial(), block: blockMaterial(), span: spanMaterial(), lamp: lampPoints() };
+  private busy = 0;
+  private index: Index | null = null;
+  private eye = new THREE.Vector3(1e9, 0, 0);
+
+  constructor(private world: World) { this.root.name = 'beyond'; this.root.visible = false; }
+
+  /** Up to how far single houses, or rows of them, are drawn for an eye this high above the ground. */
+  reach(up: number, what: 'one' | 'rows' = 'one') { const [a, b] = (this.world.lite ? LITE : FULL)[what]; return a + (b - a) * smooth(8, 150, up); }
+
+  /** Fetch it all in the background. The ground first, then the tiles, the nearest first. */
+  async load() {
+    const base = `${this.world.base}/beyond`, get = async (n: string) => { const r = await fetch(`${base}/${n}`); if (!r.ok || (r.headers.get('content-type') ?? '').includes('html')) throw new Error(`${n}: HTTP ${r.status}`); return r; };
+    const [index, far] = await Promise.all([get('index.json').then((r) => r.json() as Promise<Index>), get('far.bin').then((r) => r.arrayBuffer())]), T = index.tile;
+    this.index = index;
+    const plan = this.job<PlanGeo>({ type: 'plan', url: new URL(`${base}/plan.bin`, location.href).href, lite: this.world.lite });
+    const near = new Map(index.near.map(([i, j]) => [j * index.nx + i, `${i}_${j}.bin`])), at = new Map(index.far.map((f) => [f[1] * index.nx + f[0], f]));
+    // Tiles of the map and the ones with single houses stay by themselves. Farther out four go into one.
+    const sets: { i: number; j: number; n: number; keys: number[] }[] = [], used = new Set<number>(), A = index.around, inner = (i: number, j: number) => i >= A && j >= A && i < A + this.world.man.nx / this.world.man.far && j < A + this.world.man.nz / this.world.man.far;
+    for (let j = 0; j < index.nz; j += 2) for (let i = 0; i < index.nx; i += 2) {
+      const four = [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]].filter(([u, v]) => u < index.nx && v < index.nz), keys = four.map(([u, v]) => v * index.nx + u);
+      if (keys.some((k) => near.has(k)) || four.some(([u, v]) => inner(u, v))) continue;
+      for (const k of keys) used.add(k);
+      if (keys.some((k) => at.has(k))) sets.push({ i, j, n: 2, keys: keys.filter((k) => at.has(k)) });
+    }
+    for (const k of new Set([...at.keys(), ...near.keys()])) if (!used.has(k)) sets.push({ i: k % index.nx, j: Math.floor(k / index.nx), n: 1, keys: at.has(k) ? [k] : [] });
+    const mid = (s: { i: number; j: number; n: number }): [number, number] => [index.x0 + (s.i + s.n / 2) * T, index.z0 + (s.j + s.n / 2) * T], [px, pz] = [this.world.at.x, this.world.at.z];
+    sets.sort((p, q) => Math.hypot(mid(p)[0] - px, mid(p)[1] - pz) - Math.hypot(mid(q)[0] - px, mid(q)[1] - pz));
+    this.ground(await plan);
+    const one = async () => {
+      for (let s = sets.shift(); s; s = sets.shift()) {
+        const [x, z] = mid(s), parts = s.keys.map((k) => { const f = at.get(k)!; return { data: far.slice(f[2], f[2] + f[3]), x: index.x0 + (f[0] + 0.5) * T - x, z: index.z0 + (f[1] + 0.5) * T - z }; });
+        const r = parts.length ? await this.job<BeyondTile>({ type: 'blocks', parts }) : null;
+        this.patch(x, z, (T * s.n) / 2, r, s.n === 1 ? near.get(s.j * index.nx + s.i) ?? '' : '', s.n === 1 ? s.j * index.nx + s.i : -1, s.n === 1 && inner(s.i, s.j));
+      }
+    };
+    await Promise.all([one(), one()]);
+    this.ready = true;
+    this.eye.x = 1e9;
+    for (const f of this.onReady) f();
+  }
+
+  /** Give a worker something to do, but leave most of them to the ground under the player's feet. */
+  private async job<T>(j: Parameters<World['pool']['run']>[0]): Promise<T> {
+    const P = this.world.pool;
+    while (!P.free || this.busy > 1 || (this.world.pending > 0 && P.free < 2 && P.size > 1)) await new Promise((r) => setTimeout(r, 15));
+    this.busy++;
+    try { return await P.run<T>(j); } finally { this.busy--; }
+  }
+
+  private add<M extends THREE.Object3D>(o: M, x: number, y: number, z: number): M {
+    o.position.set(x, y, z); o.matrixAutoUpdate = false; o.updateMatrix();
+    this.root.add(o);
+    return o;
+  }
+
+  private ground(p: PlanGeo) {
+    setPlan(p.near, p.far);
+    for (const g of p.land) {
+      const q = new THREE.BufferGeometry();
+      q.setAttribute('position', new THREE.BufferAttribute(g.pos, 3)); q.setAttribute('normal', new THREE.BufferAttribute(g.nrm, 4, true)); q.setAttribute('cls', new THREE.BufferAttribute(g.cls, 1));
+      q.setIndex(new THREE.BufferAttribute(g.idx, 1));
+      this.add(new THREE.Mesh(q, this.mat.land), g.x, 0, g.z);
+    }
+    const d = new THREE.BufferGeometry(), P = p.decks.pos;
+    d.setAttribute('position', new THREE.BufferAttribute(P, 3)); d.setAttribute('cls', new THREE.BufferAttribute(p.decks.cls, 1)); d.setIndex(new THREE.BufferAttribute(p.decks.idx, 1));
+    d.computeVertexNormals();
+    for (const g of pieces(d, (v) => (Math.floor(P[v * 3] / 4096) + 8) * 16 + Math.floor(P[v * 3 + 2] / 4096) + 8)) this.add(new THREE.Mesh(g, this.mat.span), 0, 0, 0);
+    const [a, b] = [p.near, p.far];
+    this.sheets = [{ cls: p.cls.far, ...size(p.cls.far, b.box), x: b.box[0], z: b.box[1] }, { cls: p.cls.near, ...size(p.cls.near, a.box), x: a.box[0], z: a.box[1] }];
+    this.root.visible = true;
+    this.world.around(true);
+  }
+
+  private patch(x: number, z: number, half: number, r: BeyondTile | null, url: string, key: number, mapped: boolean) {
+    const p: Patch = { x, z, half, solid: null, tall: 0, wide: 0, all: 0, crowns: null, n: 0, lamps: null, url, own: null, state: 'none', failed: 0, mapped, single: false };
+    if (r?.solid) { p.solid = this.add(new THREE.Mesh(solidGeometry(r.solid), this.mat.block), x, 0, z); p.tall = r.solid.tall; p.wide = r.solid.wide; p.all = r.solid.idx.length; }
+    if (r?.crowns) { p.crowns = this.add(this.world.farTreeMesh(r.crowns.pos, r.crowns.dat, half), x, 0, z); p.n = r.crowns.pos.length / 4; }
+    if (r?.lamps) {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(r.lamps, 3));
+      p.lamps = this.add(new THREE.Points(g, this.mat.lamp), x, 0, z);
+      p.lamps.onBeforeRender = (q, _s, c) => { this.mat.lamp.uniforms.uScale.value = (q.getDrawingBufferSize(SIZE).y / 2) * c.projectionMatrix.elements[5]; };
+      p.lamps.renderOrder = 4;
+    }
+    this.patches.push(p);
+    if (key >= 0) this.byTile.set(key, p);
+    this.eye.x = 1e9; // look at everything again
+  }
+
+  /** Whether the far tile of the map with this column and row is to show its single houses. Undefined while nothing else could stand in for them. */
+  single(I: number, J: number): boolean | undefined {
+    const q = this.index, p = q && this.byTile.get((J + q.around) * q.nx + I + q.around);
+    return p?.solid ? p.single : undefined;
+  }
+
+  private up = 0;
+  private at(p: Patch) { const e = this.eye; return Math.hypot(Math.max(0, Math.abs(e.x - p.x) - p.half), Math.max(0, Math.abs(e.z - p.z) - p.half)); }
+
+  /** Choose what is drawn for an eye at this place. Cheap enough for every frame; it only does something after a few metres. */
+  see(eye: THREE.Vector3, up: number) {
+    const dark = U.uNight.value > 0.1;
+    if (Math.hypot(eye.x - this.eye.x, eye.z - this.eye.z) > 6 || Math.abs(up - this.up) > 3) {
+      this.eye.copy(eye); this.up = up;
+      const D = this.reach(up), F = this.reach(up, 'rows');
+      for (const p of this.patches) {
+        const d = this.at(p), here = d < D + (p.single ? 90 : 0), own = p.own;
+        if (p.url && d < D + 250 && p.state === 'none' && p.failed < 3) void this.fetch(p); else if (own && d > D + 900) this.drop(p);
+        // Until its single houses are there a tile keeps its rows.
+        p.single = here && (p.url ? !!own : p.mapped);
+        if (own) { own.houses.visible = here; if (own.trees) { own.trees.visible = here; this.world.thin(own.trees.geometry as THREE.InstancedBufferGeometry, own.n * this.world.share(d + p.half), d + p.half); } }
+        if (p.solid) { const n = p.single ? p.wide : d < F ? p.wide + (p.all - p.wide) * (1 - 0.55 * smooth(2500, 7000, d)) : p.tall; p.solid.visible = n > 0; p.solid.geometry.setDrawRange(0, Math.ceil(n / 30) * 30); } // the largest rows come first
+        if (p.crowns) { p.crowns.visible = !p.single && d < F; this.world.thin(p.crowns.geometry as THREE.InstancedBufferGeometry, p.n * (this.world.lite ? 0.6 : 1) * (1 - 0.7 * smooth(1800, 6000, d)), 1e9); } // the shader widens the rest
+        if (p.lamps) p.lamps.userData.near = d < (this.world.lite ? LITE : FULL).lamps;
+      }
+    }
+    this.mat.lamp.uniforms.uFrom.value = this.world.lite ? 230 : 480; // up to there the lamps themselves can be seen
+    for (const p of this.patches) if (p.lamps) p.lamps.visible = dark && p.lamps.userData.near;
+  }
+
+  private async fetch(p: Patch) {
+    p.state = 'asked';
+    try {
+      const r = await this.job<{ boxes: BoxGeo; trees: { pos?: Float32Array; dat?: Float32Array } }>({ type: 'far', url: new URL(`${this.world.base}/beyond/${p.url}`, location.href).href });
+      const houses = this.add(this.world.farHouses(r.boxes), p.x, 0, p.z), trees = r.trees.pos ? this.add(this.world.farTreeMesh(r.trees.pos, r.trees.dat!, p.half), p.x, 0, p.z) : null;
+      p.own = { houses, trees, n: (r.trees.pos?.length ?? 0) / 4 };
+      p.state = 'there';
+    } catch (e) { p.state = 'none'; p.failed++; console.error('beyond', p.url, e); }
+    this.eye.x = 1e9;
+  }
+
+  private drop(p: Patch) {
+    for (const m of [p.own!.houses, p.own!.trees]) if (m) { this.root.remove(m); m.geometry.dispose(); }
+    p.own = null; p.state = 'none';
+  }
+
+  /** For tests and pictures: is everything there that an eye at this place wants to see? */
+  settled() { return this.ready && this.patches.every((p) => p.state !== 'asked' && !(p.url && p.failed < 3 && p.state === 'none' && this.at(p) < this.reach(this.up))); }
+}
+
+/** One mesh as several that share its corners, so that those out of sight are not drawn. `of` gives the piece a corner belongs to. */
+export function pieces(g: THREE.BufferGeometry, of: (corner: number) => number) {
+  const I = g.index!, P = g.attributes.position, sets = new Map<number, number[]>(), v = new THREE.Vector3();
+  for (let i = 0; i < I.count; i += 3) { const k = of(I.getX(i)); let s = sets.get(k); if (!s) sets.set(k, (s = [])); s.push(I.getX(i), I.getX(i + 1), I.getX(i + 2)); }
+  return [...sets.values()].map((s) => {
+    const q = new THREE.BufferGeometry(), box = new THREE.Box3();
+    for (const n of Object.keys(g.attributes)) q.setAttribute(n, g.attributes[n]);
+    q.setIndex(new THREE.BufferAttribute(new Uint32Array(s), 1));
+    for (const c of s) box.expandByPoint(v.fromBufferAttribute(P, c));
+    q.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
+    return q;
+  });
+}
+
+const SIZE = new THREE.Vector2();
+const size = (c: Uint8Array, box: number[]) => { const res = Math.sqrt((box[2] * box[3]) / c.length); return { res, w: Math.round(box[2] / res), h: Math.round(box[3] / res) }; };
+
+function solidGeometry(b: BlockGeo) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(b.pos, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(b.nrm, 4, true));
+  g.setAttribute('pcol', new THREE.BufferAttribute(b.pcol, 4, true));
+  g.setAttribute('fst', new THREE.BufferAttribute(b.fst, 2));
+  g.setIndex(new THREE.BufferAttribute(b.idx, 1));
+  return g;
+}

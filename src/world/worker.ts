@@ -1,6 +1,7 @@
 import { inRing } from './collision';
 import { loadPack } from './format';
 import { HeightGrid, buildGround } from './build/ground';
+import { buildBlocks, buildPlan, type BlockJob, type PlanJob } from './build/beyond';
 import { buildFar } from './build/buildings';
 import { buildFacades } from './build/facades';
 import { buildProps, P } from './build/props';
@@ -11,7 +12,7 @@ import { buildDecks } from './decks';
 export interface Clearing { ring: Float32Array; what: number }
 export interface NearJob { id: number; type: 'near'; url: string; size: number; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][]; /** Corrected rails: points in chunk metres with height, 1 where raised, and the way to move them. */ grade?: { path: number[][]; under: number }[] }
 export interface FarJob { id: number; type: 'far'; url: string }
-export type Job = NearJob | FarJob;
+export type Job = NearJob | FarJob | PlanJob | BlockJob;
 
 const buffers = (o: unknown, out: Set<ArrayBuffer>) => {
   if (ArrayBuffer.isView(o)) out.add(o.buffer as ArrayBuffer);
@@ -88,6 +89,11 @@ function regrade(a: Record<string, any>, grades: NonNullable<NearJob['grade']>, 
 self.onmessage = async (e: MessageEvent<Job>) => {
   const j = e.data;
   try {
+    if (j.type === 'blocks' || j.type === 'plan') {
+      const res = j.type === 'blocks' ? await buildBlocks(j) : buildPlan(await loadPack(j.url), j.lite);
+      (self as unknown as Worker).postMessage({ id: j.id, res }, [...buffers(res, new Set())]);
+      return;
+    }
     const p = await loadPack(j.url), a = p.a;
     let res: Record<string, unknown>;
     if (j.type === 'near') {

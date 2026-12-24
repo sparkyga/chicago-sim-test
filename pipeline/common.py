@@ -112,6 +112,7 @@ OUTER_HALF, OUTER_RES = 14000.0, 40.0  # coarse lake / land map around the city
 # The city around the map (build_beyond.py): simple houses and blocks, seen but never reached. Local metres (W, S, E, N).
 BEYOND = (-10240.0, -11264.0, 6144.0, 11264.0)
 BEYOND_NEAR = 2500.0  # this far past the detailed map every house stands by itself; farther out a row is one block
+HORIZON = 16384.0  # the ground goes on this far to all sides
 NEAR_BOX = (-6272.0, -6272.0, 4352.0, 6912.0)  # bounds of that belt and of downtown
 
 

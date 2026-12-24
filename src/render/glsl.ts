@@ -52,7 +52,7 @@ vec3 weathered(vec3 c, vec3 n, vec2 w, float hold) {
 vec3 fogged(vec3 c, vec3 wp) {
   vec3 d = wp - cameraPosition;
   float r = length(d);
-  float f = 1.0 - exp(-pow(max(r - uFog.x, 0.0) * uFog.y, 1.2));
+  float f = 1.0 - exp(-pow(max(r - uFog.x, 0.0) * uFog.y, 1.2)) * (1.0 - smoothstep(9000.0, 16000.0, r)); // nothing is left where the world ends
   d /= max(r, 0.001);
   d.y = max(d.y, 0.0) * 0.6;
   return mix(c, linearToOutputTexel(vec4(skyAt(normalize(d + vec3(0.0, 1e-4, 0.0))), 1.0)).rgb, f);

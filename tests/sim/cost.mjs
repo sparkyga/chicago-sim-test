@@ -3,8 +3,7 @@ import { boot, THREE, pause } from './boot.mjs';
 
 const args = process.argv.slice(2), opt = { near: '560', time: '2026-06-21T15:40:00-05:00', fov: '72' }, views = [];
 while (args.length) { const a = args.shift(); if (a === '--by') opt.by = true; else if (a.startsWith('--')) opt[a.slice(2)] = args.shift(); else views.push(a); }
-const s = await boot({ radius: Number(opt.near), time: opt.time, settings: { life: 0 } }), { game, world } = s, cam = game.stage.camera;
-await (world.whole ?? Promise.resolve());
+const s = await boot({ radius: Number(opt.near), time: opt.time, settings: { life: 0 }, beyond: true }), { game, world } = s, cam = game.stage.camera;
 cam.fov = Number(opt.fov); cam.aspect = 16 / 9; cam.updateProjectionMatrix();
 const F = new THREE.Frustum(), M = new THREE.Matrix4();
 /** As three.js does it: what is visible, not culled, and its share of the index. Shadows come on top. */
@@ -31,6 +30,8 @@ for (const v of views) {
   game.avatar.root.visible = false;
   if (kind === 'cam') cam.position.set(n[0], n[1], n[2]); else cam.position.set(x, world.surface(x, z).y + (n[2] || 1.7), z);
   cam.rotation.set(n[4] ?? 0, n[3] ?? 0, 0);
+  for (let i = 0; i < 4000; i++) { world.see(cam.position); if (world.beyond.settled()) break; await pause(); }
+  world.see(cam.position);
   const c = count(); sum += c.tri;
   console.log(`${v.padEnd(34)} ${(c.tri / 1e3).toFixed(0).padStart(6)} k triangles ${String(c.calls).padStart(4)} calls${opt.by ? `   ${[...c.by].sort((a, b) => b[1][0] - a[1][0]).map(([k, [t, m]]) => `${k} ${(t / 1e3).toFixed(0)}/${m}`).join('  ')}` : ''}`);
 }

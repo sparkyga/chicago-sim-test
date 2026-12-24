@@ -14,6 +14,8 @@ export class Stage {
   /** Extra field of view in degrees, for speed. */
   zoom = 0;
   private reach = 0;
+  /** Called with the place of the eye before each picture. */
+  readonly before: ((eye: THREE.Vector3) => void)[] = [];
 
   constructor(host: HTMLElement, private settings: Settings) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -68,6 +70,7 @@ export class Stage {
     while (r < near + height * 2.6 && r < 1700) r *= 1.35; // steps, so shadows do not crawl
     if (r !== this.reach) { this.reach = r; this.sun.shadow.camera.far = r; this.sun.shadow.normalBias = 0.12 * Math.min(3, r / 340); }
     this.air.apply(this.conditions, this.camera.position, dt);
+    for (const f of this.before) f(this.camera.position);
     this.sun.shadow.autoUpdate = this.sun.intensity > 0.03; // no light, no shadows to draw
     this.renderer.render(this.scene, this.camera);
   }

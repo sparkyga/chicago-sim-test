@@ -44,7 +44,6 @@ export function pier(m: Massing, L: Lamp[]) {
   m.prism(wind([[3560, 2720], [3560, 2905], [3930, 2905], [3930, 2720]]), 0, 9, W.PLAIN, 0xb7a78f, 1, { roof: 0xa9a294 });
   m.prism(rect(3570, 2812, 28, 32), 0, 20, W.PUNCHED, 0xb99a7d, 1).prism(rect(3745, 2812, 12, 90), 9, 16, W.PUNCHED, 0xb99a7d, 1);
   light(m, L, 4934, 3401, 25, 0xf2f1ec); light(m, L, 3935, 3516, 12, 0xb9392f); light(m, L, 3496.5, 1878, 9, 0xf2f1ec); light(m, L, 2714, 2064.5, 7, 0xf2f1ec);
-  cribs(m, L);
 }
 
 /** Small lighthouse on its own footing. */
@@ -54,7 +53,7 @@ function light(m: Massing, L: Lamp[], x: number, z: number, h: number, color: nu
 }
 
 /** The water intake cribs, kilometres out: round stone forts with a house on top. */
-function cribs(m: Massing, L: Lamp[]) {
+export function cribs(m: Massing, L: Lamp[]) {
   const crib = (x: number, z: number, r: number, wall: number, h: number) => { m.pole(x, z, -2, 6.5, r, r, 14, 0xa89f90, W.PLAIN).pole(x, z, 6.5, 6.5 + h, r * 0.82, r * 0.8, 12, wall, W.PUNCHED).peak(circle(x, z, r * 0.9, 12), 6.5 + h, x, 6.5 + h * 1.55, z, 0x7a4a3c).pole(x, z, 6.5 + h * 1.5, 6.5 + h * 2.3, 1, 0.6, 6, 0xe6e2d6); L.push([x, 8 + h * 2.3, z, x, 1.1]); };
   crib(6411, 410, 16, 0xa9583f, 11); crib(6461, 388, 10, 0xd8d0c0, 9); crib(4874, -5113, 10, 0xb9694c, 8);
   m.prism(rect(6436, 399, 14, 1.2, 0.41), 7.5, 8.6, W.PLAIN, 0x6f6a62);

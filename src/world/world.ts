@@ -4,6 +4,7 @@ import { CollisionWorld, inRing, stoop, type Post, type Prism, type Seg, type So
 import { loadPack, type Arr } from './format';
 import type { Manifest } from './manifest';
 import { Pool } from './pool';
+import { Beyond, pieces } from './beyond';
 import { DeckGrid, type DeckPack } from './decks';
 import { Walks } from './walk';
 import { HeightGrid, type GroundGeo } from './build/ground';
@@ -12,7 +13,7 @@ import type { FacadeGeo } from './build/facades';
 import type { Instances } from './build/plants';
 import type { ShapeGeo } from './build/shape';
 import { roofParams } from './build/roofs';
-import { bareTreeGeometry, carGeometry, farTreeGeometry, geometry, treeGeometry } from '../render/models';
+import { FAR_TREE, bareTreeGeometry, carGeometry, farTreeGeometry, geometry, treeGeometry } from '../render/models';
 import { Spread } from '../render/spread';
 import { U, carMaterial, facadeMaterial, farDeckMaterial, farGroundMaterial, farMaterial, groundMaterial, propMaterial, treeMaterial, waterMaterial } from '../render/materials';
 
@@ -63,15 +64,17 @@ export class World {
   readonly span: [number, number, number, number];
   private mat = { ground: groundMaterial(), water: waterMaterial(), facade: facadeMaterial(), prop: propMaterial(), tree: treeMaterial(), trunk: treeMaterial(), car: carMaterial(), far: farMaterial(), farTree: treeMaterial(true), farDeck: farDeckMaterial() };
   private farTree = farTreeGeometry();
+  /** The city around the map. Loads by itself once `beyond.load()` was called. */
+  readonly beyond = new Beyond(this);
+  /** What stands in for it until then: a coarse sheet of land and lake. */
+  private horizon: THREE.Mesh | null = null;
   private trees = new Spread([
     { lod: [treeGeometry(1), treeGeometry(0), treeGeometry(0)], mat: this.mat.tree, show: () => U.uLeaf.value > 0.03 },
     { lod: [bareTreeGeometry(1), bareTreeGeometry(0), bareTreeGeometry(2)], mat: this.mat.trunk, show: () => U.uLeaf.value < 0.95 },
   ], false, [70, 190, 1e6], 3);
   private cars = [0, 1, 2].map((t) => new Spread([{ lod: [carGeometry(t, true), carGeometry(t, false)], mat: this.mat.car }], true, [70, 400], 1));
-  /** Trees of the distant layer, thinned out with distance. */
-  private farTrees: { g: THREE.InstancedBufferGeometry; n: number; x: number; z: number }[] = [];
-  /** Tiles of distant buildings. The tall ones come first in each. */
-  private fars: { g: THREE.BufferGeometry; tall: number; all: number; x: number; z: number }[] = [];
+  /** Tiles of distant buildings, the tall ones first in each, and their trees, thinned out with distance. */
+  private fars: { g: THREE.BufferGeometry; tall: number; all: number; x: number; z: number; I: number; J: number; trees: THREE.InstancedBufferGeometry | null; n: number }[] = [];
   /** Fewer details for phones. */
   lite = false;
   private fx = 0;
@@ -89,8 +92,8 @@ export class World {
     this.play = new Float32Array(man.play.flat());
     { const X = man.play.map((p) => p[0]), Z = man.play.map((p) => p[1]); this.span = [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)]; }
     addEventListener('online', () => this.failed.clear());
-    this.root.add(this.trees.root, ...this.cars.map((c) => c.root));
-    U.uMask.value = byteTexture(new Uint8Array(man.nx * man.nz), man.nx, man.nz);
+    this.root.add(this.trees.root, ...this.cars.map((c) => c.root), this.beyond.root);
+    U.uMask.value = byteTexture(new Uint8Array(man.nx * (man.nz + 1)), man.nx, man.nz + 1); // the last row stays 0, for what no chunk ever hides
     U.uGrid.value.set(man.x0, man.z0, man.chunk, man.nx);
   }
 
@@ -125,23 +128,34 @@ export class World {
       a.push(m.ohalf);
       return a;
     };
-    const X = axis(x0, this.span[1]), Z = axis(z0, 0), nx = X.length, nz = Z.length, pos = new Float32Array(nx * nz * 3), nrm = new Float32Array(nx * nz * 3), idx: number[] = [];
+    const X = axis(x0, this.span[1]), Z = axis(z0, 0), nx = X.length, nz = Z.length, pos = new Float32Array(nx * nz * 3), nrm = new Float32Array(nx * nz * 3), idx: number[] = [], tile = this.man.chunk * 7, tiles = new Map<number, number[]>();
     const lake = (x: number, z: number) => outer[Math.min(m.on - 1, Math.max(0, Math.floor((z + m.ohalf) / m.ores))) * m.on + Math.min(m.on - 1, Math.max(0, Math.floor((x + m.ohalf) / m.ores)))] === C.LAKE;
     Z.forEach((z, j) => X.forEach((x, i) => {
       const o = (j * nx + i) * 3, inside = x >= x0 && x <= x0 + S && z >= z0 && z <= z0 + S;
       pos[o] = x; pos[o + 2] = z; nrm[o + 1] = 1;
       // Where the lake has no chunks, this is the water one floats on.
       pos[o + 1] = lake(x, z) && !this.mapped(x, z) ? 0 : (inside ? this.roughHeight(x, z) : lake(x, z) ? 0 : 5) - 0.12;
-      if (i && j) { const q = j * nx + i; idx.push(q - nx - 1, q - 1, q, q - nx - 1, q, q - nx); }
+      if (!i || !j) return;
+      const q = j * nx + i, u = X[i - 1], v = Z[j - 1], k = u >= x0 && v >= z0 && x <= x0 + S && z <= z0 + S ? Math.floor((v - z0) / tile) * 64 + Math.floor((u - x0) / tile) : -1; // under the map in tiles, so that only those in view are drawn
+      let t = k < 0 ? idx : tiles.get(k);
+      if (!t) tiles.set(k, (t = []));
+      t.push(q - nx - 1, q - 1, q, q - nx - 1, q, q - nx);
     }));
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
-    g.setIndex(idx);
-    const mesh = new THREE.Mesh(g, farGroundMaterial(byteTexture(this.overview, w, h), res, byteTexture(outer, m.on, m.on), m.ohalf));
-    mesh.frustumCulled = false;
-    this.root.add(mesh);
+    const mat = farGroundMaterial(byteTexture(this.overview, w, h), res, byteTexture(outer, m.on, m.on), m.ohalf);
+    for (const t of [idx, ...tiles.values()]) {
+      const of = new Map<number, number>(), g = new THREE.BufferGeometry(), I = t.map((q) => { let n = of.get(q); if (n === undefined) of.set(q, (n = of.size)); return n; }), P = new Float32Array(of.size * 3), N = new Float32Array(of.size * 3);
+      for (const [q, n] of of) { P.set(pos.subarray(q * 3, q * 3 + 3), n * 3); N[n * 3 + 1] = 1; }
+      g.setAttribute('position', new THREE.BufferAttribute(P, 3));
+      g.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+      g.setIndex(I);
+      const mesh = new THREE.Mesh(g, mat);
+      if (t === idx) this.horizon = mesh;
+      this.root.add(mesh);
+    }
   }
+
+  /** The city around the map has arrived: take away what stood in for it. */
+  around(there: boolean) { this.horizon!.visible = !there; U.uAround.value = there ? 1 : 0; }
 
   private async loadFarDecks() {
     const { a, m } = await loadPack(`${this.base}/far/decks.bin`), pos = new Float32Array(a.pos.length), { cx = 0, cz = 0 } = m;
@@ -151,9 +165,8 @@ export class World {
     g.setAttribute('cls', new THREE.BufferAttribute(a.k, 1));
     g.setAttribute('ch', new THREE.BufferAttribute(a.ch, 1));
     g.setIndex(new THREE.BufferAttribute(a.i, 1));
-    const mesh = new THREE.Mesh(g, this.mat.farDeck);
-    mesh.frustumCulled = false;
-    this.root.add(mesh);
+    const n = this.man.nx, F = this.man.far * 2;
+    for (const q of pieces(g, (v) => Math.floor(a.ch[v] / n / F) * 64 + Math.floor((a.ch[v] % n) / F))) this.root.add(new THREE.Mesh(q, this.mat.farDeck));
   }
 
   private async loadFar() {
@@ -161,33 +174,58 @@ export class World {
     const one = async () => {
       for (let f = todo.shift(); f; f = todo.shift()) {
         const r = await this.pool.run<{ boxes: BoxGeo; trees: { pos?: Float32Array; dat?: Float32Array }; m: Record<string, number> }>({ type: 'far', url: this.abs(`far/${f[0]}_${f[1]}.bin`) });
-        const g = new THREE.BufferGeometry(), b = r.boxes;
-        g.setAttribute('position', new THREE.BufferAttribute(b.pos, 3));
-        g.setAttribute('normal', new THREE.BufferAttribute(b.nrm, 4, true));
-        g.setAttribute('color', new THREE.BufferAttribute(b.col, 4, true));
-        g.setAttribute('ch', new THREE.BufferAttribute(b.ch, 1));
-        g.setAttribute('fst', new THREE.BufferAttribute(b.fst, 2));
-        g.setIndex(new THREE.BufferAttribute(b.idx, 1));
-        const mesh = new THREE.Mesh(g, this.mat.far);
+        const mesh = this.farHouses(r.boxes);
         mesh.position.set(r.m.cx, 0, r.m.cz);
         this.root.add(mesh);
-        this.fars.push({ g, tall: b.tall, all: b.idx.length, x: r.m.cx, z: r.m.cz });
-        if (r.trees.pos) {
-          const t = new THREE.InstancedBufferGeometry();
-          for (const k of ['position', 'normal']) t.setAttribute(k, this.farTree.getAttribute(k));
-          t.setIndex(this.farTree.getIndex());
-          t.setAttribute('tpos', new THREE.InstancedBufferAttribute(r.trees.pos, 4));
-          t.setAttribute('tdat', new THREE.InstancedBufferAttribute(r.trees.dat!, 3));
-          t.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 15, 0), 780);
-          const tm = new THREE.Mesh(t, this.mat.farTree);
-          tm.position.copy(mesh.position);
-          this.root.add(tm);
-          this.farTrees.push({ g: t, n: r.trees.pos.length / 4, x: r.m.cx, z: r.m.cz });
-        }
+        const tm = r.trees.pos ? this.farTreeMesh(r.trees.pos, r.trees.dat!, 512) : null;
+        if (tm) { tm.position.copy(mesh.position); this.root.add(tm); }
+        this.fars.push({ g: mesh.geometry, tall: r.boxes.tall, all: r.boxes.idx.length, x: r.m.cx, z: r.m.cz, I: r.m.I, J: r.m.J, trees: (tm?.geometry as THREE.InstancedBufferGeometry) ?? null, n: (r.trees.pos?.length ?? 0) / 4 });
       }
     };
     await Promise.all(Array.from({ length: Math.max(1, this.pool.size - 1) }, one));
   }
+
+  /** Houses seen from afar, as one mesh. */
+  farHouses(b: BoxGeo) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(b.pos, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(b.nrm, 4, true));
+    g.setAttribute('color', new THREE.BufferAttribute(b.col, 4, true));
+    g.setAttribute('ch', new THREE.BufferAttribute(this.shown(b.ch), 1));
+    g.setAttribute('fst', new THREE.BufferAttribute(b.fst, 2));
+    g.setIndex(new THREE.BufferAttribute(b.idx, 1));
+    return new THREE.Mesh(g, this.mat.far);
+  }
+  /** Trees seen from afar, spread over a square: x, y, z and chunk of each, then height, radius and a spare. */
+  farTreeMesh(pos: Float32Array, dat: Float32Array, half: number) {
+    const t = new THREE.InstancedBufferGeometry(), none = this.man.nx * this.man.nz;
+    for (let i = 3; i < pos.length; i += 4) if (pos[i] > none) pos[i] = none;
+    for (const k of ['position', 'normal']) t.setAttribute(k, this.farTree.getAttribute(k));
+    t.setIndex(this.farTree.getIndex());
+    t.setAttribute('tpos', new THREE.InstancedBufferAttribute(pos, 4));
+    t.setAttribute('tdat', new THREE.InstancedBufferAttribute(dat, 3));
+    t.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 15, 0), half * 1.45 + 30);
+    return new THREE.Mesh(t, this.mat.farTree);
+  }
+  /** Chunk numbers that mean "never hidden" point to the spare row of the mask. */
+  private shown(ch: Uint16Array) { const none = this.man.nx * this.man.nz; for (let i = 0; i < ch.length; i++) if (ch[i] > none) ch[i] = none; return ch; }
+  /** Where the world is loaded around. */
+  get at() { return { x: this.fx, z: this.fz }; }
+  /** Share of the far trees that is drawn at a distance. The shader widens them to make up for the missing ones. */
+  share(d: number) { return Math.min(1, Math.max(0.2, (1050 / Math.max(d, 1050)) ** 1.2)) * (this.lite ? 0.6 : 1); }
+
+  /** Choose how much of the distance is drawn for an eye at this place. Called before every picture. */
+  see(eye: THREE.Vector3) {
+    this.beyond.see(eye, Math.max(0, eye.y - this.roughHeight(eye.x, eye.z)));
+    // Farther off rows of blocks stand in for the houses. Until those have loaded, the painted ground does.
+    for (const t of this.fars) {
+      const d = Math.hypot(t.x - eye.x, t.z - eye.z), s = this.beyond.single(t.I, t.J);
+      t.g.setDrawRange(0, s ?? d < (this.lite ? 1500 : 3400) ? t.all : t.tall);
+      if (t.trees) this.thin(t.trees, s === false ? 0 : t.n * this.share(d), d);
+    }
+  }
+  /** Draw so many of the trees of a tile, and far away in their simplest shape. */
+  thin(g: THREE.InstancedBufferGeometry, n: number, d: number) { const [from, count] = d > (this.lite ? 900 : 1500) ? FAR_TREE.simple : FAR_TREE.full; g.instanceCount = Math.ceil(n); g.setDrawRange(from, count); }
 
   private abs(p: string) { return new URL(`${this.base}/${p}`, location.href).href; }
 
@@ -210,10 +248,6 @@ export class World {
     this.trees.set(this.lite ? LITE.trees : FULL.trees, this.lite ? 2 : 3);
     this.trees.update(x, z);
     for (const c of this.cars) { c.set(this.lite ? LITE.cars : FULL.cars, 1); c.update(x, z); }
-    // Houses far away are left out, sooner on phones: from the street other buildings hide them, from the air the painted ground stands in for them.
-    for (const t of this.fars) t.g.setDrawRange(0, Math.hypot(t.x - x, t.z - z) > (this.lite ? 1500 : 3400) ? t.tall : t.all);
-    // The shader widens far trees to make up for the missing ones.
-    for (const t of this.farTrees) { const d = Math.hypot(t.x - x, t.z - z); t.g.instanceCount = Math.ceil(t.n * (d < 1200 ? 1 : d < 2200 ? 0.6 : 0.36) * (this.lite ? 0.6 : 1)); }
     if (this.pool.free > 0 && this.ready.length < 3) {
       const want: [number, number, number][] = [];
       const n = Math.ceil(this.radius / this.man.chunk) + 1;
