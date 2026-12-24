@@ -1,0 +1,19 @@
+// Helpers for pic.cjs and for the console of the browser.
+Object.assign(window, {
+  AT: { 21: [225.6, -168.8], 35: [1651.6, 447.9], 33: [951.4, 1959.2], 7: [-2648.3, -2836.9], 20: [-175.2, 766.1], 22: [-69.2, -3125.4] },
+  P: sim.player,
+  part(id, k) { for (const m of sim.game.sites.live.get(`courts:${id}`)?.root.children ?? []) if (m.userData[k]) return m.userData[k]; return null; },
+  /** Go to a court, by its group. `i` picks one of several. */
+  async go(id, i = 0) { const [x, z] = AT[id]; await sim.teleport(x, z, 0); sim.advance(0.3, 1 / 30); window.ID = id; window.H = part(id, 'hoops'); window.Y = part(id, 'yard'); window.I = i; window.C = Y.courts[i]; window.B = Y.balls[i]; },
+  stand(x, z, yaw = 0, pitch = 0) { P.x = x; P.z = z; P.y = sim.world.floor(x, z, C.y(0, 0) + 1).y; P.eyeY = P.y + 1.66; P.vx = P.vy = P.vz = 0; P.yaw = yaw; P.pitch = pitch; },
+  key(k, s = 1 / 60) { sim.input.set(k, true); sim.advance(s, 1 / 60); sim.input.set(k, false); },
+  run(s) { sim.advance(s, 1 / 60); },
+  /** Pick up the ball of the court. */
+  pick() { stand(B.x - 0.6, B.z + 0.2); run(0.3); key('KeyE'); run(0.5); return sim.game.act?.title; },
+  /** Stand so many metres from a basket and look at it; `turn` in degrees to the side of the straight line. */
+  at(k, d, pitch = 0.14, turn = 0) { const h = C.hoops[k], a = Math.atan2(h.dz, h.dx) + turn * Math.PI / 180, x = h.x + Math.cos(a) * d, z = h.z + Math.sin(a) * d; stand(x, z, Math.atan2(x - h.x, z - h.z), pitch); sim.game.rig.cut(); run(0.4); },
+  third() { sim.store.data.camera.foot = 'third'; }, first() { sim.store.data.camera.foot = 'first'; },
+  /** No messages, no title cards. */
+  clean() { sim.hud.tick(20); sim.hud.tick(20); sim.hud.waiting.length = 0; document.querySelector('.notes').replaceChildren(); document.querySelector('.gains').replaceChildren(); },
+  look(yaw, pitch) { P.yaw = yaw; if (pitch !== undefined) P.pitch = pitch; sim.game.rig.cut(); run(0.1); },
+});
