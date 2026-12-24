@@ -12,13 +12,13 @@ const time = (f) => (fs.existsSync(f) ? fs.statSync(f).mtimeMs : 0);
 async function piece(c) {
   const N = Math.round(c.seconds * FPS), clip = path.join(clips, `${c.shot}.mp4`), have = fs.existsSync(clip), words = path.join(text, c.shot), said = fs.existsSync(path.join(words, '00000.png')), v = c.speed ?? 1;
   if (!have) gone.push(c.shot);
-  const id = crypto.createHash('md5').update(JSON.stringify([c, time(clip), time(path.join(words, 'stamp')), size, 4])).digest('hex').slice(0, 10), file = path.join(seg, `${c.shot}-${id}.mp4`);
+  const id = crypto.createHash('md5').update(JSON.stringify([c, time(clip), time(path.join(words, 'stamp')), size, 5])).digest('hex').slice(0, 10), file = path.join(seg, `${c.shot}-${id}.mp4`);
   if (fs.existsSync(file)) return file;
   for (const f of fs.readdirSync(seg)) if (f.startsWith(`${c.shot}-`)) fs.rmSync(path.join(seg, f));
   const src = have ? ['-ss', String(c.from ?? 0), '-i', clip] : ['-f', 'lavfi', '-i', `color=0x55606a:s=${W}x${H}:r=${FPS}:d=${c.seconds}`];
   const tone = [v !== 1 ? `setpts=PTS/${v}` : '', c.gamma ? `lutyuv=y='16+219*pow(clip((val-16)/219\\,0\\,1)\\,${(1 / c.gamma).toFixed(4)})'` : '', c.sat ? `lutyuv=u='128+(val-128)*${c.sat}':v='128+(val-128)*${c.sat}'` : ''].filter(Boolean).map((s) => `${s},`).join(''), z = c.zoom ?? 1;
   const base = c.phone && have
-    ? `[0:v]${tone}split[p0][p1];[p0]scale=${W}:-2,crop=${W}:${H * 0.83}:0:(ih-${H * 0.83})/2,scale=${W}:${H},gblur=sigma=${W / 60},lutyuv=y='16+(val-16)*0.42'[back];[p1]scale=${Math.round((W * 1624) / 1920)}:${Math.round((W * 750) / 1920)}:flags=lanczos[glass];[back][glass]overlay=(W-w)/2:${(H * 52) / 720}`
+    ? `[0:v]${tone}split[p0][p1];[p0]scale=-2:${H},crop=${W}:${H},gblur=sigma=${W / 60},lutyuv=y='16+(val-16)*0.42'[back];[p1]scale=${Math.round((W * 1624) / 1920)}:${Math.round((W * 750) / 1920)}:flags=lanczos[glass];[back][glass]overlay=(W-w)/2:${(H * 52) / 720}`
     : `[0:v]${tone}scale=${Math.round((W * z) / 2) * 2}:${Math.round((H * z) / 2) * 2}:flags=lanczos,crop=${W}:${H}`;
   const pad = `fps=${FPS},tpad=stop_mode=clone:stop_duration=2`;
   const card = have ? '' : `,drawtext=text='${c.shot}':fontcolor=white@0.6:fontsize=${H / 12}:x=(w-tw)/2:y=h*0.3`;
