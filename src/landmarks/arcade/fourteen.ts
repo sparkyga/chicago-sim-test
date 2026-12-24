@@ -202,13 +202,13 @@ export class Fourteen {
       if (hypot(S[0], S[1]) > 24) { L.turn(abs(S[0]) > abs(S[1]) ? (S[0] > 0 ? 1 : 3) : S[1] > 0 ? 0 : 2); S[0] = S[1] = 0; } else if (!dx && !dy) { S[0] *= 1 - min(1, dt * 6); S[1] *= 1 - min(1, dt * 6); }
     }
     const was = L.cars;
-    L.run(dt, (got) => { this.beat++; const k = this.beat % 2; audio.hiss(k ? 1500 : 1150, 1.4, 0.05, 0.022); audio.tone(k ? 168 : 126, 0.028, 0.035, 'triangle'); if (got) this.chime(L.cars); });
+    L.run(dt, (got) => { this.beat++; const k = this.beat % 2; audio.hiss(k ? 1500 : 1150, 1.4, 0.09, 0.022); audio.tone(k ? 168 : 126, 0.05, 0.035, 'triangle'); if (got) this.chime(L.cars); });
     if (L.cars !== was || !this.act!.note) this.act!.note = `${L.cars} ${L.cars === 1 ? 'car' : 'cars'}`;
     this.show(L);
   }
   private tilt = -1; private beat = 0;
   /** Doors opening: two notes down. Every fifth car a third one. */
-  private chime(n: number) { audio.tone(784, 0.07, 0.42, 'sine'); audio.tone(622, 0.075, 0.6, 'sine', 0.17); if (n % 5 === 0) { audio.tone(932, 0.06, 0.7, 'sine', 0.36); audio.tone(1245, 0.02, 0.5, 'sine', 0.36); } }
+  private chime(n: number) { audio.tone(784, 0.028, 0.42, 'sine'); audio.tone(622, 0.03, 0.6, 'sine', 0.17); if (n % 5 === 0) { audio.tone(932, 0.024, 0.7, 'sine', 0.36); audio.tone(1245, 0.008, 0.5, 'sine', 0.36); } }
 
   /** The train on the wall. */
   private show(L: Loop) {

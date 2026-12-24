@@ -40,6 +40,7 @@ export class Place {
     const [sx, sz] = SIGN, S = new Shape(); S.cyl(sx, sz, 0, 3.02, 0.03, 0.03, 8, 0x8d9296, M.METAL); S.cyl(sx, sz, 0, 0.12, 0.2, 0.24, 12, 0x6d6a63); B.post(sx, sz, 0.22, -0.1, 3);
     this.map = paint(512, 224, () => {}) as THREE.CanvasTexture; const plate = new THREE.Mesh(new THREE.PlaneGeometry(1.72, 0.7525), decalMaterial(this.map, 0.5)), back = new Shape(); back.box(0, 0, -0.014, 1.72, 0.7525, 0.012, 0x2b5c3d);
     const holder = new THREE.Group(); const card = solid(back); plate.position.z = 0.052; card.position.z = 0.052; holder.add(plate, card); holder.position.set(sx, 2.72, sz); holder.rotation.y = 0.9; this.holder = holder;
+    for (const m of [floor, plate]) (m.material as THREE.Material).userData.own = true; // the pictures go when the place goes
     this.extra = [floor, holder, solid(S)];
     const [rx, , rz] = B.world(0, 0, 0); this.room = { x: rx, z: rz, a: PAD.a, hx: 6.2, hz: 5, y0: y - 0.6, y1: y + 5, color: 0xfff0d6, level: 0, keep: 1, soft: 3 };
     this.sign('N Halsted St', '1200 N');

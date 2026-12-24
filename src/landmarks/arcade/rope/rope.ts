@@ -101,7 +101,7 @@ export class Rope {
       const q = this.planned + 1, at = this.when(q); if (at > ahead) break; this.planned = q;
       const wait = max(0, at - this.T), j = q - this.first, near_ = q % 2 === 0; if (near <= 0) continue;
       const v = near * (this.act ? 1 : 0.85), S = this.stage === 'jump' && j >= 0 ? SLAPS[j] : null;
-      audio.hiss(near_ ? 2300 : 1850, 0.8, 0.17 * v, 0.032, wait, 0.001); audio.hiss(620, 0.7, 0.12 * v, 0.055, wait, 0.002); audio.tone(near_ ? 96 : 84, 0.09 * v, 0.05, 'sine', wait, 0.002, 58); audio.hiss(900, 1.1, 0.022 * v, 0.16, max(0, wait - 0.02) + 0.1, 0.08, 'bandpass', 1700);
+      audio.hiss(near_ ? 2300 : 1850, 0.8, 0.23 * v, 0.032, wait, 0.001); audio.hiss(620, 0.7, 0.16 * v, 0.055, wait, 0.002); audio.tone(near_ ? 96 : 84, 0.09 * v, 0.05, 'sine', wait, 0.002, 58); audio.hiss(900, 1.1, 0.022 * v, 0.16, max(0, wait - 0.02) + 0.1, 0.08, 'bandpass', 1700);
       if (S?.extra) audio.tone(this.pair.hz * 2, 0.02 * v, 0.12, 'triangle', wait, 0.004);
       if (this.act && this.stage === 'wait') { const l = q - this.told; if (l >= 0) this.sing(l % 24 >> 3, l % 8, wait, v, BEAT); }
       if (S && !S.extra) { const h = (S.at - HOME) / 50 - 1; this.sing(3 + (h >> 3), h % 8, wait, v, S.gap * (ASLANT[S.at] ? 2 : 1)); }
