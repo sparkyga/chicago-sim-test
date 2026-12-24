@@ -72,6 +72,13 @@ export const TOPPING: readonly (() => Model)[] = [
     }
     return m;
   },
-  // Celery salt: specks on everything.
-  () => { const s = new Shape(), r = dice(17); for (let i = 0; i < 74; i++) { const z = -0.11 + 0.22 * r(), x = -0.024 + r() * 0.046, e = 0.0011 + r() * 0.0009, y = abs(x) < 0.013 ? Y + 0.0052 - (x * x) / 0.05 + r() * 0.004 : 3.98 * cm + r() * 0.002; s.at(x, y, z, r() * 3); s.box(0, 0, 0, e * 1.5, e * 1.2, e * 1.5, r() < 0.55 ? 0xfffbe8 : r() < 0.5 ? 0x8d8a4e : 0xc8c294, 0, 'b'); } s.at(0, 0, 0); return new Model().shape(s); },
+  // Celery salt: a shake over everything, coarse enough to be seen on a phone. It lies on the sausage, on the pickle, on the slices behind and on the far lip of the bun.
+  () => {
+    const s = new Shape(), r = dice(17), tones = [0xfffdf0, 0xfffdf0, 0xf2ecd2, 0xa8a45e];
+    for (let i = 0; i < 96; i++) {
+      const z = -0.112 + 0.224 * ((i + r()) / 96), k = i % 4, x = k === 0 ? 0.013 + r() * 0.012 : k === 1 ? -0.025 + r() * 0.011 : -0.012 + r() * 0.024, e = 0.0019 + r() * 0.0015, y = k === 0 ? 4.5 * cm + r() * 0.012 : k === 1 ? 4.62 * cm + r() * 0.001 : Y + 0.0058 - (x * x) / 0.05 + r() * 0.004;
+      s.at(x, y, z, r() * 3); s.box(0, 0, 0, e * 1.4, e * 1.1, e * 1.4, tones[Math.floor(r() * 4)], S.WET, 'b');
+    }
+    s.at(0, 0, 0); return new Model().shape(s);
+  },
 ];

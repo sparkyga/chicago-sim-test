@@ -1,3 +1,5 @@
+import { Ladders } from '../world/ladders';
+import { climbPose } from '../player/pose';
 import * as THREE from 'three';
 import { audio } from '../core/audio';
 import { key, type Input, type Key } from '../core/input';
@@ -30,7 +32,8 @@ import { Avatar, type Ghost } from './avatar';
 import { Beacon } from './beacon';
 import { Claims } from './claims';
 import { Edge } from './edge';
-import { EMOTES, onTheWay, type Emote } from './emotes';
+import { EMOTES, type Emote } from './emotes';
+import type { Gear } from './gear';
 import { Explore } from './explore';
 import { far, Finder, minutes } from './finder';
 import { Games } from './games';
@@ -38,7 +41,7 @@ import { Garage } from './garage';
 import { Locals } from './locals';
 import { controls } from './pilot';
 import { Paper } from './news';
-import { earned } from './looks';
+import { earned, pick, WALKS } from './looks';
 import { KEYS, Progress } from './progress';
 import { Quests } from './quests';
 import { EYES } from './ride/craft';
@@ -95,9 +98,13 @@ export interface Act {
   game?: string;
 }
 
+/** A gesture on its way: seconds since it began, its movement, and what it has in its hands. With `walk` the player has walked off meanwhile, and trunk and arms finish it: `over` is what they play then. */
+interface Making { e: Emote; t: number; m?: ReturnType<NonNullable<Emote['motion']>>; gear?: Gear; walk?: boolean; over?: { motion: Motion; t: number; fade?: number } }
+
 /** Everything that happens in the world each frame. */
 export class Game {
   readonly player: Player;
+  readonly ladders: Ladders;
   readonly avatar: Avatar;
   readonly garage: Garage;
   /** The figure on a vehicle. */
@@ -143,12 +150,20 @@ export class Game {
   /** What modules draw on both maps: pins, and one line such as a race course. */
   readonly marks: Layer[] = [];
   /** The gesture being made. */
-  emote: { e: Emote; t: number; m?: ReturnType<NonNullable<Emote['motion']>>; /** The same for the upper body only, once the player walks on. */ over?: { motion: Motion; t: number } } | null = null;
+  get emote() { return this.making; }
+  set emote(m: Making | null) { const was = this.making; if (was && was !== m) was.gear?.done(); this.making = m; }
+  private making: Making | null = null;
   private gestured = 0;
+  /** On the way up after sitting or lying on the ground: the movement, and seconds since it began. */
+  private rising: { m: Motion; t: number } | null = null;
+  /** Where the figure turns to while it points at something, or null. */
+  private toward: number | null = null;
   /** Called when the player makes a gesture, so people and animals nearby can react. */
   readonly onEmote: ((id: string) => void)[] = [];
   private wheelT = 0;
   private wheelStays = false;
+  /** A question is on the screen, and somebody waits for the answer. */
+  get asks() { return !!this.asking; }
   private asking: { done: (i: number | null) => void; n: number; x: number; z: number } | null = null;
   private coverT = 0;
   /** False while the ground around the player is still loading. */
@@ -198,6 +213,8 @@ export class Game {
 
   constructor(readonly world: World, readonly atlas: Atlas, readonly live: Live, readonly stage: Stage, readonly input: Input, readonly hud: Hud, readonly settings: Settings, readonly store: Store) {
     this.player = new Player(world);
+    this.ladders = new Ladders(world);
+    this.player.ladders = this.ladders.around;
     this.avatar = new Avatar(store.data.look);
     this.avatar.terrain = (x, z) => { const P = this.player; return Math.abs(x - P.x) + Math.abs(z - P.z) < 5 ? world.footing(x, z, P.y + 0.6, P) : null; };
     People.ground = (x, z, most, from) => world.footing(x, z, most, from);
@@ -254,7 +271,7 @@ export class Game {
 
   /** Walking and riding remember their own view. */
   private get cam(): 'foot' | 'ride' { return this.garage.walking ? 'foot' : 'ride'; }
-  get first() { return (!this.emote || !!this.emote.over) && this.store.data.camera[this.cam] === 'first'; }
+  get first() { return (!this.emote || !!this.emote.walk) && !this.rising && this.store.data.camera[this.cam] === 'first'; }
 
   /** A reason the player cannot teleport now, or null. */
   get stuck(): string | null { return this.act?.why ?? null; }
@@ -314,7 +331,7 @@ export class Game {
   }
 
   /** End whatever a landmark is doing with the player, and questions, wheel and gesture with it. */
-  leaveAct() { const a = this.act; this.act = null; a?.cancel?.(); this.answer(null); this.wheel.close(); this.emote = null; }
+  leaveAct() { const a = this.act; this.act = null; a?.cancel?.(); this.answer(null); this.wheel.close(); this.emote = null; this.rising = null; }
 
   /** Ask the player to pick an answer. Gives its index, or null when they walk away. */
   ask(who: string, line: string, options: string[], leave = 'Never mind'): Promise<number | null> {
@@ -335,7 +352,8 @@ export class Game {
   gesture(i: number) {
     const e = EMOTES[i], l = this.locked(i), no = l !== null ? (l === '???' ? 'Not yet' : `${e.name}: ${l}`) : this.garage.riding && !this.garage.walking ? 'Get off first' : this.player.swimming ? 'Not while swimming' : this.act ? this.act.why ?? 'Not right now' : null;
     if (no) { this.hud.say(no, 2.4); audio.play('nope'); return; }
-    this.emote = { e, t: 0, m: e.motion?.(this.gestured++) };
+    this.rising = null;
+    this.emote = { e, t: 0, m: e.motion?.(this.gestured++), gear: e.gear?.(this.avatar) };
     this.player.autoRun = false;
     for (const f of this.onEmote) f(e.id);
   }
@@ -362,13 +380,16 @@ export class Game {
     }
     const m = this.emote;
     if (!m) return;
-    const t0 = m.t;
+    const t0 = m.t, off = Math.hypot(...input.move()) > 0.15 || P.autoRun;
     m.t += dt;
-    for (const [n, at] of m.e.sound ?? []) if (t0 <= at && m.t > at) audio.play(n);
+    for (const [n, at, level] of m.e.sound ?? []) { const again = m.e.every && t0 > at ? Math.ceil((t0 - at) / m.e.every) * m.e.every : 0; if (t0 <= at + again && m.t > at + again) audio.play(n, level); }
+    m.e.hear?.(t0, m.t);
     // Whoever waves can walk on meanwhile. Other gestures end with the first step.
-    const goes = Math.hypot(...input.move()) > 0.15 || P.autoRun;
-    if (goes && m.e.walks && !m.over) m.over = { motion: m.m?.motion ?? onTheWay(m.e), t: t0 + (m.m?.from ?? 0) };
-    if ((goes && !m.over) || (input.hit('Space') && !m.over) || !this.garage.walking || this.act || P.swimming || (m.e.length && m.t > m.e.length)) this.emote = null;
+    if (off && m.e.walks) { m.walk = true; m.over ??= { motion: m.m!.motion, t: t0 + (m.m!.from ?? 0) }; }
+    if ((off && !m.e.walks) || (input.hit('Space') && !m.walk) || !this.garage.walking || this.act || P.swimming || !!P.climb || (m.e.length && m.t > m.e.length)) {
+      if (m.e.rise && m.t > 0.4 && this.garage.walking && !this.act && !P.swimming) this.rising = { m: m.e.rise, t: 0 };
+      this.emote = null;
+    }
   }
 
   /** Put the player down somewhere. Nothing follows. */
@@ -451,6 +472,7 @@ export class Game {
     // A fast plane sees the ground coming: load ahead of it.
     const ahead = G.riding && G.current!.flight ? Math.min(2.2, (0.35 * W.radius) / Math.max(1, Math.hypot(P.vx, P.vz))) : 0;
     W.update(P.x + P.vx * ahead, P.z + P.vz * ahead);
+    this.ladders.update(P.x, P.z);
     this.outside(dt);
     if (!this.settled && this.landing && W.isReady(P.x, P.z) && this.sites.ready(P.x, P.z)) this.land();
     const [mx0, my0] = input.look(), turn = this.wheel.on && !input.touch ? 0 : 1, mx = mx0 * turn, my = my0 * turn, zoom = input.held('KeyZ'), s = 0.0021 * settings.sensitivity * (zoom ? 0.35 : 1);
@@ -488,10 +510,18 @@ export class Game {
 
     if (this.act && !this.act.drives) { this.act.update(dt); audio.loop('wind', 0, 1); } else {
       G.update(dt, input, this.prompts, this.races.on?.course.sea ?? (this.races.on ? 3 : Math.hypot(...this.stage.conditions.wind)));
-      if (G.walking) P.update(dt, input);
+      const up = this.rising;
+      if (up && ((up.t += dt) > up.m.length - 0.1 || !G.walking)) this.rising = null;
+      if (this.rising) P.vx = P.vz = 0; else if (G.walking) { P.pace = this.gaitNow.pace!; P.update(dt, input); }
       this.edge.update(dt);
       if (P.stuck) { P.stuck = false; hud.say(hud.how('Stuck? R takes you to open ground.', 'Stuck? Menu, then Get unstuck.'), 5); }
       G.steps(dt);
+      this.wayOutOfWater(dt);
+      this.stairs();
+      this.letOut(dt);
+      this.leans = P.ahead && G.walking ? this.leans + dt : 0;
+      if (this.leans > 0.25 && !hud.touch) this.prompts.offer({ label: 'Climb', key: 'Space', keyName: 'Space', dist: 98, act: () => {} }); // on phones the button for jumping says so
+      if (P.cue) { const wet = P.cue === 'out', n = P.cue; P.cue = null; audio.play(wet ? 'splash' : n === 'rung' ? 'step-metal' : 'mount', wet ? 0.35 : n === 'rung' ? 0.8 : 1.6); if (n === 'swing') audio.play('step-soft', 1); }
       this.act?.update(dt);
     }
     audio.listen(P.x, P.z);
@@ -510,6 +540,41 @@ export class Game {
     { const h = this.stage.renderer.domElement.height, v = G.riding ? G.current : null; if (v?.flight) G.pilot.effects(dt, v, this.stage.camera.position); G.pilot.always(dt, h, this.stage.conditions.wind); this.fx.update(dt, h); } this.garage.tread.update(dt);
     this.status();
     this.guide();
+  }
+
+  /** Doors where one is closed in between towers. */
+  private stairs() {
+    const P = this.player, d = this.garage.walking && !P.climb ? this.ladders.door(P.x, P.y, P.z) : null;
+    if (!d) return;
+    const down = d.y - this.world.surface(d.x1, d.z1).y > 2.5;
+    this.prompts.offer({ label: down ? 'Take the stairs to the street' : 'Go through to the street', dist: d.dist, act: () => { audio.play('creak'); this.goTo(d.x1, d.z1, { yaw: Math.atan2(d.x - d.x1, d.z - d.z1) }); } });
+  }
+
+  /** Seconds of pushing against something one could climb. */
+  private leans = 0;
+  private penned = 0;
+  /** Whoever has got in with the animals, by air for instance, is shown the way out after a moment. */
+  private letOut(dt: number) {
+    const P = this.player, out = this.garage.walking && !P.climb ? this.world.enclosed(P.x, P.z) : null;
+    if (!out || !(P.grounded || P.swimming)) { this.penned = 0; return; }
+    if ((this.penned += dt) < 4) return;
+    this.penned = 0;
+    this.hud.line('Keeper', 'You are not on my feeding list. This way out.');
+    this.arrive(...out);
+  }
+
+  private told = 0;
+  /** Someone swims against a wall that is too high: say where the next ladder is. */
+  private wayOutOfWater(dt: number) {
+    const P = this.player;
+    this.told -= dt;
+    if (P.against < 1.3 || this.told > 0) return;
+    this.told = 7;
+    let best: { x: number; z: number } | null = null, d = 75;
+    for (const l of this.ladders.around(P.x, P.z)) { const e = Math.hypot(l.x - P.x, l.z - P.z); if (e < d) { d = e; best = l; } }
+    if (!best) { this.hud.say('Too high to climb here. Follow the wall.', 4); return; }
+    const a = Math.atan2(P.x - best.x, P.z - best.z) - P.yaw, s = Math.sin(a), side = Math.abs(s) < 0.4 ? (Math.cos(a) > 0 ? 'ahead' : 'behind you') : s > 0 ? 'to the left' : 'to the right';
+    this.hud.say(`Too high to climb here. There is a ladder ${side}, ${Math.max(1, Math.round((d * FT) / 10)) * 10} ft.`, 5);
   }
 
   private faults = new Map<(dt: number) => void, number>();
@@ -621,6 +686,7 @@ export class Game {
   /** Place and animate the avatar. */
   private pose(dt: number) {
     const { player: P, garage: G, avatar: A } = this, v = G.riding ? G.current! : null, pack = v?.def.kind === 'pack', R = A.root;
+    if (this.studio !== null && this.pacing > 0 && !v) { this.treadmill(dt); return; }
     A.root.visible = true; R.scale.setScalar(1);
     if (this.studio !== null) A.whole();
     if (this.act && this.studio !== null) { R.position.set(P.x, P.y, P.z); R.rotation.set(0, P.yaw + Math.PI / 2, 0); A.update(dt, 'stand', 0); return; } // to change clothes one stands up
@@ -637,28 +703,21 @@ export class Game {
     this.shift.on = false; { const e = this.peer; e.a = e.b = e.y = e.x = e.z = 0; }
     if (v && !pack && v.model.craft && !(v.def.closed && this.studio !== null)) { this.eyes(v.yaw); this.aboard.ride(dt, v, this.first); this.faceYaw = v.yaw; return; }
     if (this.studio === null && !this.emote && this.aboard.foot(dt, P.x, P.y, P.z, Math.hypot(P.vx, P.vz) > 0.5, this.first)) { this.faceYaw = R.rotation.y - Math.PI / 2; return; }
-    if (v && !pack) {
-      const seat = v.def.closed ? null : v.riderPose();
-      A.root.visible = !!seat && v.age > 0.1;
-      if (!seat) {
-        R.rotation.set(0, v.yaw + Math.PI / 2, 0);
-        if (this.studio !== null) { // nobody to see at the wheel of a bus: stand beside it to change clothes
-          const [x, z] = v.forward(v.def.eye[0], -v.def.r - 1.1);
-          R.position.set(x, this.world.floor(x, z, v.y + 1).y, z); A.root.visible = true;
-          A.update(dt, 'stand', 0);
-        }
-      }
-      if (seat) {
-        R.position.copy(v.model.root.position); R.quaternion.copy(v.model.root.quaternion);
-        A.update(dt, 'ride', 0, { pose: seat });
-      }
-      this.faceYaw = v.yaw;
+    if (v && !pack) { // nobody to see at the wheel of a bus: beside it one can change clothes
+      const [x, z] = v.forward(v.def.eye[0], -v.def.r - 1.1);
+      R.rotation.set(0, v.yaw + Math.PI / 2, 0); R.position.set(x, this.world.floor(x, z, v.y + 1).y, z); A.update(dt, 'stand', 0);
+      this.faceYaw = v.yaw; return;
+    }
+    if (P.climb && !pack) {
+      this.faceYaw = Math.atan2(-P.climb.dir[0], -P.climb.dir[1]);
+      R.position.set(P.x, P.y, P.z); R.rotation.set(0, this.faceYaw + Math.PI / 2, 0);
+      A.update(dt, 'ride', 0, { pose: climbPose(P.climb, P.x, P.y, P.z), exact: true });
       return;
     }
-    const sp = Math.hypot(P.vx, P.vz), aim = this.first || (pack && !v!.grounded) ? P.yaw : sp > 0.4 ? Math.atan2(-P.vx, -P.vz) : this.faceYaw;
+    const sp = Math.hypot(P.vx, P.vz), aim = this.first || (pack && !v!.grounded) ? P.yaw : sp > 0.4 ? Math.atan2(-P.vx, -P.vz) : this.aiming() ?? this.faceYaw;
     let d = (aim - this.faceYaw) % (Math.PI * 2);
     if (d > Math.PI) d -= Math.PI * 2; else if (d < -Math.PI) d += Math.PI * 2;
-    this.faceYaw += d * (1 - Math.exp(-12 * dt));
+    this.faceYaw += d * (1 - Math.exp(-(this.toward === null ? 12 : 5) * dt));
     const gait = pack && !v!.grounded ? 'fly' : P.swimming ? 'swim' : P.grounded ? 'stand' : 'air';
     // Through one's own eyes: the neck stays behind the camera, however the body leans, and the eyes at their height.
     this.own = this.first && this.studio === null && gait !== 'swim';
@@ -669,10 +728,37 @@ export class Game {
     } else { this.back = 0.13; this.lift = 0; R.position.set(P.x, P.y, P.z); }
     this.aboard.late(dt, R.position); // just off a vehicle: a step behind
     R.rotation.set(0, this.faceYaw + Math.PI / 2, 0);
-    if (this.emote && !this.emote.over) { const { e, t, m } = this.emote; A.update(dt, 'ride', 0, m ? { motion: { motion: m.motion, t: t + (m.from ?? 0) } } : { pose: e.pose(t) }); return; }
+    if (this.rising) { A.update(dt, 'ride', 0, { motion: { motion: this.rising.m, t: this.rising.t } }); return; }
+    const m = this.emote;
+    if (m?.e.aim) m.over ??= { motion: m.m!.motion, t: m.t, fade: 0.05 };
+    if (m && !m.over) { A.update(dt, 'ride', 0, m.m ? { motion: { motion: m.m.motion, t: m.t + (m.m.from ?? 0) } } : { pose: m.e.pose!(m.t) }); m.gear?.update(m.t, dt); return; }
     // The head turns to where the player looks, as far as a neck goes. After a while without the mouse the figure looks around by itself.
     const side = Math.atan2(Math.sin(P.yaw - this.faceYaw), Math.cos(P.yaw - this.faceYaw)), eyes = this.first ? { look: Math.max(-0.7, Math.min(0.9, -P.pitch)), face: side } : this.still < 4 && Math.abs(side) < 1.3 ? { look: Math.max(-0.5, Math.min(0.5, -(P.pitch + 0.17) * 0.7)), face: side } : {};
-    A.update(dt, gait, sp, { vy: P.vy, high: gait === 'fly' ? P.y - this.world.floor(P.x, P.z, P.y).y : undefined, over: this.emote?.over ?? null, ...eyes });
+    A.update(dt, gait, sp, { vy: P.vy, high: gait === 'fly' ? P.y - this.world.floor(P.x, P.z, P.y).y : undefined, over: m?.over ?? null, style: this.gaitNow.id, ...eyes });
+    m?.gear?.update(m.t, dt);
+  }
+  /** Walk on the spot in front of the mirror: the ground runs away under the feet. */
+  private pacing = 0; private belt = { x: 0, y: 0, z: 0, a: 0 };
+  /** Show a way to walk in the Look tab. */
+  parade(seconds = 5) { this.pacing = seconds; }
+  private treadmill(dt: number) {
+    const { player: P, avatar: A, belt: B } = this, R = A.root, w = this.gaitNow, v = w.pace! * Math.min(1, this.pacing / 0.35);
+    this.pacing -= dt; A.whole();
+    B.x += Math.sin(this.faceYaw) * v * dt; B.y = P.y; B.z += Math.cos(this.faceYaw) * v * dt;
+    R.position.set(P.x, P.y, P.z); R.scale.setScalar(1); R.rotation.set(0, this.faceYaw + Math.PI / 2, 0); A.root.visible = true;
+    A.update(dt, 'stand', v, { style: w.id, on: this.pacing > 0 ? B : null });
+  }
+  /** How the player walks. */
+  private get gaitNow() { return pick(WALKS, this.store.data.look.walk); }
+
+  /** Somebody who points turns round when they would have to point behind themselves. */
+  private aiming(): number | null {
+    const e = this.emote?.e, P = this.player;
+    if (!e?.aim) { this.toward = null; return null; }
+    const left = Math.atan2(Math.sin(P.yaw - this.faceYaw), Math.cos(P.yaw - this.faceYaw));
+    e.aim(left, P.pitch + 0.17);
+    if (left > 1.05 || left < -1.45) this.toward = P.yaw; else if (this.toward !== null && Math.abs(left) < 0.25) this.toward = null;
+    return (this.toward = this.toward === null ? null : P.yaw);
   }
 
   /** Where a rider looks: to the left of where the vehicle points, down, and how much that counts. After a while without the mouse they look where they go. */
@@ -747,25 +833,15 @@ export class Game {
     if (this.act?.own === 'own') this.hud.dot(false); // nothing to aim at with one's hands in one's lap
     if (first) {
       if (v && !pack) {
-        // Somebody who sits there has their eyes in front of the neck and goes along when it leans or stands up; from side to side only as much as the view sways.
-        const e = this.rider, d = v.def.eye, c = v.model.craft;
-        if (c && this.avatar.root.visible) {
-          const n = this.avatar.joint('neck', this.neck), w = { off: 0.1, gentle: 0.5, full: 1 }[this.settings.sway], k = 1 - Math.exp(-15 * dt), q = 1 - Math.exp(-3.5 * dt);
-          if (this.seat !== v || Math.abs(n[1] - e.h) > 0.5) { e.x = n[0]; e.h = e.y = n[1]; e.m = e.z = n[2]; this.seat = v; }
-          e.h += (n[1] - e.h) * q; e.m += (n[2] - e.m) * q; // where the neck is on average, and what of its moves the view takes along
-          e.x += (n[0] - e.x) * k; e.y += (e.h + (n[1] - e.h) * w - e.y) * k; e.z += (e.m + (n[2] - e.m) * w - e.z) * k;
-          const t = Math.min(1, Math.max(0, (-P.pitch - 0.4) / 0.6)), ahead = c.brow[0] + Math.max(0, 0.13 - c.brow[0]) * t * t * (3 - 2 * t); // looking down one bends the neck
-          this.eye.set(e.x + ahead, e.y + c.brow[1], e.z).applyQuaternion(c.frame.q).add(c.frame.p);
-          rig.first(this.eye.x, this.eye.y, this.eye.z, P.yaw, P.pitch, v.def.kind === 'ground' ? -v.roll * 0.35 : -v.roll * 0.6, dt);
-          return;
-        }
-        if (v.def.seat && this.avatar.root.visible) {
-          const n = this.avatar.joint('neck', this.neck), k = 1 - Math.exp(-11 * dt), w = { off: 0, gentle: 0.4, full: 1 }[this.settings.sway], near = (a: number, b: number) => Math.max(b - 0.3, Math.min(b + 0.3, a));
-          if (this.seat !== v) { e.x = d[0]; e.y = d[1]; e.z = d[2]; e.m = n[2]; this.seat = v; }
-          e.m += (n[2] - e.m) * (1 - Math.exp(-2 * dt));
-          e.x += (near(n[0] + 0.13, d[0]) - e.x) * k; e.y += (near(n[1] + 0.175, d[1]) - e.y) * k; e.z += (d[2] + (n[2] - e.m) * w - e.z) * k;
-        } else { e.x = d[0]; e.y = d[1]; e.z = d[2]; this.seat = null; }
-        this.eye.set(e.x, e.y, e.z).applyQuaternion(v.model.root.quaternion).add(v.model.root.position);
+        // Whoever rides has their eyes in front of the neck and goes along when it leans or comes up, with bumps and sway only as much as the settings let them.
+        const e = this.rider, c = v.model.craft!;
+        const n = this.avatar.joint('neck', this.neck), w = { off: 0.1, gentle: 0.5, full: 1 }[this.settings.sway], k = 1 - Math.exp(-15 * dt), q = 1 - Math.exp(-3.5 * dt);
+        if (this.seat !== v || Math.abs(n[1] - e.h) > 0.5) { e.x = n[0]; e.h = e.y = n[1]; e.m = e.z = n[2]; this.seat = v; }
+        e.h += (n[1] - e.h) * q; e.m += (n[2] - e.m) * q; // where the neck is on average, and what of its moves the view takes along
+        e.x += (n[0] - e.x) * k; e.y += (e.h + (n[1] - e.h) * w - e.y) * k; e.z += (e.m + (n[2] - e.m) * w - e.z) * k;
+        e.x = Math.max(e.x, n[0] - 0.03); e.y = Math.max(e.y, n[1] - 0.04); // however hard it stops, the eyes never end up in the chest
+        const t = Math.min(1, Math.max(0, (-P.pitch - 0.4) / 0.6)), ahead = c.brow[0] + Math.max(0, 0.13 - c.brow[0]) * t * t * (3 - 2 * t); // looking down one bends the neck
+        this.eye.set(e.x + ahead, e.y + c.brow[1], e.z).applyQuaternion(c.frame.q).add(c.frame.p);
         rig.first(this.eye.x, this.eye.y, this.eye.z, P.yaw, P.pitch, v.def.kind === 'ground' ? -v.roll * 0.35 : -v.roll * 0.6, dt);
       } else {
         // Whoever looks down bends the neck: the eyes come forward and a little lower.
@@ -823,7 +899,7 @@ export class Game {
     hud.aloft(G.riding && !!G.current!.flight && !G.current!.grounded);
     if (!!act?.game !== this.playing) { this.playing = !!act?.game; document.body.classList.toggle('playing', this.playing); hud.hold(this.playing); if (!this.playing) this.progress.check(); }
     if (act) { hud.setRide(act.title || act.keys ? { name: act.title ?? '', note: act.note, keys: act.keys ?? [], ...(act.drives ? { speed: Math.hypot(P.vx, P.vz) * MPH } : {}) } : null); this.onKeys(act.keys ?? [], act.run ?? ''); return; }
-    if (!v) { hud.setRide(null); this.onKeys(P.swimming ? [VIEW] : [key('Space', 'Space', 'Jump'), VIEW], P.swimming ? '' : 'Run'); return; }
+    if (!v) { hud.setRide(P.climb?.ladder && !hud.touch ? { name: 'Ladder', keys: [key('KeyW', 'W', 'Up'), key('KeyS', 'S', 'Down'), key('Space', 'Space', 'Let go')] } : null); this.onKeys(P.climb?.ladder ? [key('Space', 'Space', 'Let go'), VIEW] : P.swimming ? [key('Space', 'Space', 'Climb out'), VIEW] : [key('Space', 'Space', P.ahead ? 'Climb' : 'Jump'), VIEW], P.swimming ? 'Faster' : 'Run'); return; }
     const d = v.def, air = d.kind === 'air' || d.kind === 'pack', keys: Key[] = [];
     if (v.flight) {
       // A thumb or a stick climbs and turns by itself, so phones need no keys for that.

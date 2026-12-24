@@ -35,6 +35,8 @@ export interface Plan { name: string; /** On the sign in front. */ text: string[
 /** A piece of the line that is built in one go. */
 export interface Stretch { side: Side; s0: number; s1: number; x: number; z: number; list: Opening[] }
 
+/** Wider than any street that leads out: that one runs along the line. */
+const WIDE = 40;
 const ROAD = new Set<number>([C.STREET, C.PAINT_WHITE, C.PAINT_YELLOW, C.PAINT_GREEN]), RAIL = new Set<number>([C.BALLAST, C.TIES, C.PLATFORM]);
 const wayOf = (c: number): Way | null => (ROAD.has(c) ? 'street' : c === C.HIGHWAY ? 'fast' : c === C.ALLEY ? 'alley' : c === C.RIVER ? 'river' : c === C.TRAIL ? 'trail' : RAIL.has(c) ? 'rail' : null);
 export const point = (S: Side, s: number, d = OUT): [number, number] => [S.x + S.ux * s + S.nx * d, S.z + S.uz * s + S.nz * d];
@@ -74,22 +76,29 @@ export function survey(W: World, A: Atlas): { openings: Opening[]; stretches: St
       if (!w) { s++; continue; }
       let e = s + 1;
       while (e < n && (way[e] === w || way[e + 1] === w || way[e + 2] === w || way[e + 3] === w || (w === 'street' && way[e + 4] === w))) e++;
-      const wide = e - s, [a, b] = w === 'street' && wide < 45 ? level(W, S, s, e) : [s, e], steep = b - a < wide && b - a < 5, [s0, s1] = steep ? [s, e] : [a, b], [x, z] = point(S, (s0 + s1) / 2);
+      const wide = e - s, [a, b] = w === 'street' && wide < WIDE ? level(W, S, s, e) : [s, e], steep = b - a < wide && b - a < 5, [s0, s1] = steep ? [s, e] : [a, b], [x, z] = point(S, (s0 + s1) / 2);
       if (wide >= (w === 'street' ? 5 : w === 'river' ? 8 : 3) || w === 'trail') {
         const o: Opening = { way: w, side: S, s0, s1, x, z, name: '', skew: 0, open: w === 'fast' || w === 'rail' || w === 'river', i: 0, steep };
         name(o, A);
         if (w === 'trail' && !/Trail/.test(o.name)) { s = e; continue; } // a painted lane at the side of a street
         // A piece of the last street itself, where the line touches its kerb, leads nowhere, and neither does a strip of pavement in front of a house.
         const on = [6, 10, 15].filter((e) => [0.25, 0.5, 0.75].some((f) => { const c = wayOf(at(s0 + (s1 - s0) * f + o.skew * e, OUT + e)); return c === 'street' || c === 'alley' || c === 'fast'; })).length;
-        if (w !== 'street' && w !== 'alley' ? true : wide < 45 && on > 1) list.push(o);
+        if (w !== 'street' && w !== 'alley' ? true : wide < WIDE && on > 1 && (w !== 'street' || o.name || wide < 20)) list.push(o); // a wide one without a name is the turning lanes under the expressway
       }
       s = e;
+    }
+    // The roadways of one expressway are one way out, with what the map shows between them: medians, and street in another color below a bridge.
+    for (let k = 0; k < list.length; k++) if (list[k].way === 'fast') for (let q = list.length - 1; q > k; q--) {
+      const o = list[k], r = list[q];
+      if (r.way !== 'fast' || r.s0 - o.s1 > 24 || Math.min(o.s1 - o.s0, r.s1 - r.s0) < 12) continue; // a ramp beside it is a way out of its own
+      o.s1 = r.s1; [o.x, o.z] = point(S, (o.s0 + o.s1) / 2); list.splice(k + 1, q - k); name(o, A);
+      break;
     }
     // A strip of expressway along the side of a street is part of it: the map has merely drawn it in another color. A narrow one by itself is a ramp, and
     // closed like a street.
     for (let k = list.length - 1; k >= 0; k--) {
       const o = list[k], q = [list[k - 1], list[k + 1]].find((q) => q?.way === 'street' && (Math.abs(q.s1 - o.s0) < 2 || Math.abs(q.s0 - o.s1) < 2));
-      if (o.way !== 'fast' || o.s1 - o.s0 > 12) continue;
+      if (o.way !== 'fast' || o.s1 - o.s0 >= 12) continue;
       if (!q) { o.way = 'street'; o.open = false; o.idle = true; continue; }
       q.s0 = Math.min(q.s0, o.s0); q.s1 = Math.max(q.s1, o.s1); [q.x, q.z] = point(S, (q.s0 + q.s1) / 2); name(q, A);
       list.splice(k, 1);

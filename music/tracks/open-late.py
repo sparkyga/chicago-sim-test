@@ -4,11 +4,11 @@ While the signs go on, the bass goes down with the sun, step by step. Late (bar 
 one hears what the word was. Then it is out again, and at closing time the letters go the way they came."""
 from studio import *
 
-t = Track("Open Late", bpm=92, key="E major", seed=92, loud=-18.5, kind="groove", where="busy home:.3", hour="gold night:.7", doing="walk ride", early=True, line="The first letter of the sign has been out for years")
+t = Track("Open Late", bpm=91, key="F# major", seed=92, loud=-18.5, kind="groove", where="busy home:.3", hour="gold night:.7", sky="clear cloud rain:.6 snow:.5 heat:.5", doing="walk ride", early=True, line="The first letter of the sign has been out for years")
 t.tempo((0, 91), (64, 91), (70, 82))
 
-DOWN = "| Amaj9 | G#m7 | F#m9 | . | Dmaj9 | C#m7 | B9sus4 | . |"
-GLOW = "| Dmaj9 | . | C#m7 | . | F#m9 | . | B9sus4 | . |"
+DOWN = "| Bmaj9 | A#m7 | G#m9 | . | Emaj9 | D#m7 | C#9sus4 | . |"
+GLOW = "| Emaj9 | . | D#m7 | . | G#m9 | . | C#9sus4 | . |"
 t.section("N, E N, P E N", 0)
 t.chords(DOWN), t.chords(DOWN)
 t.section("neon", 16)
@@ -20,10 +20,10 @@ t.chords(DOWN), t.chords(DOWN)
 t.section("neon", 56)
 t.chords(GLOW)
 t.section("closing", 64)
-t.chords("| Amaj9 | G#m7 | F#m9 | . | Dmaj9 | . |")
+t.chords("| Bmaj9 | A#m7 | G#m9 | . | Emaj9 | . |")
 
 # One round of the sign: bar, the four letters, and how it flickers in the bar after.
-SIGN = ((0, "e4 g#4 b4 c#5", "-:1 c#5:.5 c#5:1 b4:1.5"), (2, "c#4 e4 g#4 b4", "-:1 b4:.5 b4:1 a4:1.5"), (4, "a4 c#5 e5 f#5", "-:1 f#5:.5 f#5:1 e5:1.5"), (6, "e4 a4 b4 c#5", "-:1 c#5:.5 c#5:2.5"))
+SIGN = ((0, "f#4 a#4 c#5 d#5", "-:1 d#5:.5 d#5:1 c#5:1.5"), (2, "d#4 f#4 a#4 c#5", "-:1 c#5:.5 c#5:1 b4:1.5"), (4, "b4 d#5 f#5 g#5", "-:1 g#5:.5 g#5:1 f#5:1.5"), (6, "f#4 b4 c#5 d#5", "-:1 d#5:.5 d#5:2.5"))
 k = t.part("tune", "tines", level=0, room=-13, hall=-11, echo=-15, late=6, fx=[wander(0.3)])
 o = t.part("O", "vibes", level=-1, hall=-8, room=-14, late=4, hard=1700)
 
@@ -70,13 +70,13 @@ c.hold(0, 3, 4, 54, 67, v=.40)
 early(4, 16, .50), early(16, 24, .44), early(24, 40, .50), after(40, 56, .60), early(57, 64, .42)
 c.chord(56, HANDS[56], 3, .5).hold(64, 70, 4, 54, 67, v=(.44, .3))
 
-WALK = line("a1:1.75 -:.75 e2:.5 c#2 b1 | g#1:1.75 -:.75 d#2:.5 b1 g1 | f#1:1.75 -:.75 c#2:.5 e2 f#2 | f#2:1 -:.5 c#2:1 -:.5 c#2:.5 c#2 | d2:1.75 -:.75 a1:.5 d2 d#2 | c#2:1.75 -:.75 g#1:.5 b1 c2 | b1:1.75 -:.75 f#1:.5 a1 b1 | b1:2 -:1 f#1:.5 g#1")
-OTHER = line("a1:1.5 a1:.5 -:.5 c#2:.5 e2 c#2 | g#1:1.5 g#1:.5 -:.5 b1:.5 d#2 b1 | f#1:1.5 f#1:.5 -:.5 a1:.5 c#2 e2 | f#2:1.5 e2:.5 c#2:1 a1:.5 b1 | d2:1.5 d2:.5 -:.5 f#2:.5 a2 f#2 | c#2:1.5 c#2:.5 -:.5 e2:.5 g#2 e2 | b1:1.5 b1:.5 -:.5 e2:.5 f#2 a2 | b1:1 f#2:.5 e2 c#2:1 b1:.5 g#1")
-PLAIN = line("a1:2.5 -:1.5 | g#1:2.5 -:1.5 | f#1:2.5 -:1.5 | f#1:2 -:1 c#2:1 | d2:2.5 -:1.5 | c#2:2.5 -:1.5 | b1:2.5 -:1.5 | b1:2 -:1 f#1:.5 g#1")
-SLOW = line("d2:1.75 -:.75 a1:1.5 | d2:2.5 a1:.5 b1 d2 | c#2:1.75 -:.75 g#1:1.5 | c#2:2.5 g#1:.5 e1 g1 | f#1:1.75 -:.75 c#2:1.5 | f#1:2.5 a1:.5 c#2 c2 | b1:1.75 -:.75 f#1:1.5 | b1:2 -:1 f#1:.5 g#1")
+WALK = line("b1:1.75 -:.75 f#2:.5 d#2 c#2 | a#1:1.75 -:.75 f2:.5 c#2 a1 | g#1:1.75 -:.75 d#2:.5 f#2 g#2 | g#2:1 -:.5 d#2:1 -:.5 d#2:.5 d#2 | e2:1.75 -:.75 b1:.5 e2 f2 | d#2:1.75 -:.75 a#1:.5 c#2 d2 | c#2:1.75 -:.75 g#1:.5 b1 c#2 | c#2:2 -:1 g#1:.5 a#1")
+OTHER = line("b1:1.5 b1:.5 -:.5 d#2:.5 f#2 d#2 | a#1:1.5 a#1:.5 -:.5 c#2:.5 f2 c#2 | g#1:1.5 g#1:.5 -:.5 b1:.5 d#2 f#2 | g#2:1.5 f#2:.5 d#2:1 b1:.5 c#2 | e2:1.5 e2:.5 -:.5 g#2:.5 b2 g#2 | d#2:1.5 d#2:.5 -:.5 f#2:.5 a#2 f#2 | c#2:1.5 c#2:.5 -:.5 f#2:.5 g#2 b2 | c#2:1 g#2:.5 f#2 d#2:1 c#2:.5 a#1")
+PLAIN = line("b1:2.5 -:1.5 | a#1:2.5 -:1.5 | g#1:2.5 -:1.5 | g#1:2 -:1 d#2:1 | e2:2.5 -:1.5 | d#2:2.5 -:1.5 | c#2:2.5 -:1.5 | c#2:2 -:1 g#1:.5 a#1")
+SLOW = line("e2:1.75 -:.75 b1:1.5 | e2:2.5 b1:.5 c#2 e2 | d#2:1.75 -:.75 a#1:1.5 | d#2:2.5 a#1:.5 f#1 a1 | g#1:1.75 -:.75 d#2:1.5 | g#1:2.5 b1:.5 d#2 d2 | c#2:1.75 -:.75 g#1:1.5 | c#2:2 -:1 g#1:.5 a#1")
 b = t.part("upright", level=-2, room=-13, spread=0, late=6)
 b.play(4, WALK.cut(16, 32), v=.56).play(8, WALK, v=.60).play(16, SLOW, v=.56).play(24, OTHER, v=.62).play(32, PLAIN, v=.56).play(40, WALK, v=.70).play(48, OTHER, v=.70)
-b.play(56, "d2:3 -:1 | -:4 | c#2:3 -:1 | -:3.2 g1:.8 | f#1:3 -:1 | -:3.2 c2:.8 | b1:3 -:1 | -:3 g#1:1", v=.48).play(64, "a1:4 | g#1:4 | f#1:4 | f#1:3 -:1 | d2:4", v=(.54, .4))
+b.play(56, "e2:3 -:1 | -:4 | d#2:3 -:1 | -:3.2 a1:.8 | g#1:3 -:1 | -:3.2 d2:.8 | c#2:3 -:1 | -:3 a#1:1", v=.48).play(64, "b1:4 | a#1:4 | g#1:4 | g#1:3 -:1 | e2:4", v=(.54, .4))
 
 # Brushes: they stir on every beat and tap on two and four.
 st = t.part("stir", "brush", level=-13, long=0.42, room=-14, pan=-0.15, spread=0)
@@ -94,11 +94,11 @@ sh.beat(24, 32, "o.o.o.oxo.o.o.ox", v=.6).beat(40, 56, "o.xoo.xoo.xoo.xo", v=.7)
 
 # The glow around the letters: a long line that slides.
 n = t.part("neon", "lead", level=-2, glide=0.09, hall=-5, echo=-13, pan=-0.12, fx=[chorus(0.35)])
-n.play(16, "-:2 c#5:1 e5:.5 f#5 | c#5:3 b4:1 | g#4:1.5 b4:.5 e5:2 | d#5:1 b4:2 -:1 | -:1 a4:1 g#4:.5 a4 e5:1 | f#5:2.5 e5:.5 c#5:1 | b4:1 e5:1.5 c#5:.5 b4:1 | a4:2.5 -:1.5", v=(.44, .62, .46))
-n.play(57, "-:2 e5:1 b4 | c#5:3 g#4:1 | f#4:2.5 -:1.5 | -:1 a4:1 g#4:.5 a4 c#5:1 | b4:2 a4:1 f#4 | e4:4", v=(.40, .5, .36))
+n.play(16, "-:2 d#5:1 f#5:.5 g#5 | d#5:3 c#5:1 | a#4:1.5 c#5:.5 f#5:2 | f5:1 c#5:2 -:1 | -:1 b4:1 a#4:.5 b4 f#5:1 | g#5:2.5 f#5:.5 d#5:1 | c#5:1 f#5:1.5 d#5:.5 c#5:1 | b4:2.5 -:1.5", v=(.44, .62, .46))
+n.play(57, "-:2 f#5:1 c#5 | d#5:3 a#4:1 | g#4:2.5 -:1.5 | -:1 b4:1 a#4:.5 b4 d#5:1 | c#5:2 b4:1 g#4 | f#4:4", v=(.40, .5, .36))
 p = t.part("pad", level=-9, top=1500, a=0.9, d=1.6, hall=-7, spread=0.4)
-SKY = "a5+c#6:8 g#5+b5:8 g#5+c#6:8 f#5+b5:8"
-p.play(16, SKY, v=.5).play(48, "e5+b5:4 d#5+b5:4 e5+g#5:8 f#5+c#6:4 e5+b5:4 e5+a5:8", v=(.4, .55)).play(56, SKY, v=.40)
+SKY = "b5+d#6:8 a#5+c#6:8 a#5+d#6:8 g#5+c#6:8"
+p.play(16, SKY, v=.5).play(48, "f#5+c#6:4 f5+c#6:4 f#5+a#5:8 g#5+d#6:4 f#5+c#6:4 f#5+b5:8", v=(.4, .55)).play(56, SKY, v=.40)
 t.excuse("line", "letters that light up one after the other climb")
 t.echo.update(beats=0.75, keep=0.36)
 t.tail = 7
