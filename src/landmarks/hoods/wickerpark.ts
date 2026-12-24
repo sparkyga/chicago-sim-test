@@ -1,6 +1,7 @@
 import type { Game } from '../../game/game';
 import { clear, clearWall, group } from '../exteriors/kit';
 import { lutheran, stPaul } from './wickerpark-churches';
+import { burr, clemente, josephinum, pritzker, sabin } from './wickerpark-modern';
 import { deDiego } from './wickerpark-schools';
 
 /** Wicker Park: what is added by hand to schools, churches, parks and houses, see world/book/wickerpark.ts for the walls themselves. */
@@ -9,4 +10,9 @@ export function wickerpark(g: Game) {
   clear(g, -2501.5, 1284.5, 8, whole); clearWall(g, -2490, 1297.4, -2490, 1277.8, 4); clearWall(g, -2519, 1296.3, -2496, 1296.3, 3, { furniture: false }); group(g, 'wplutheran', -2503, 1286, 'chunk', lutheran);
   clear(g, -2740, 1092.6, 6, whole); clearWall(g, -2731.8, 1077.5, -2752.2, 1078, 4, { furniture: false }); group(g, 'stpaulnorth', -2742, 1090, 'chunk', stPaul);
   clear(g, -2954, 1576, 12, whole); clearWall(g, -2968.6, 1487, -2966, 1610, 4.5, { furniture: false }); group(g, 'dediego', -2956, 1560, 'chunk', deDiego);
+  clear(g, -2998, 1930.6, 10, whole); g.world.clearing([[-3036, 1905], [-3036, 1956], [-2959, 1956], [-2959, 1905]], { cars: false }); group(g, 'clemente', -2998, 1928, 'chunk', clemente);
+  clearWall(g, -2866.8, 1231.8, -2866.4, 1245.7, 5); clear(g, -2871, 1258.6, 2.5); group(g, 'josephinum', -2852, 1246, 'chunk', josephinum);
+  clearWall(g, -2316, 1444.2, -2374, 1445.6, 3); clearWall(g, -2374, 1465, -2316, 1463.8, 3); group(g, 'pritzker', -2345, 1455, 'chunk', pritzker);
+  clearWall(g, -1523.4, 849.5, -1538.1, 849.8, 4); group(g, 'burr', -1530, 851, 'chunk', burr);
+  clearWall(g, -2752.7, 1432.2, -2700.6, 1430.8, 9); group(g, 'sabin', -2727, 1434, 'chunk', sabin);
 }
