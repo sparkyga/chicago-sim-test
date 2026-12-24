@@ -8,7 +8,7 @@ import type { Place } from './edition';
 export interface Box extends Place { a: number }
 const N = Math.PI / 2, S = -N, W = Math.PI, E = 0;
 export const BOXES: readonly Box[] = [
-  { name: 'Wells and North', x: 1348.7, z: 994.2, a: S }, { name: 'Clark and Division', x: 1567.4, z: 1796.1, a: S }, { name: 'Halsted and North', x: 134.9, z: 1000, a: N }, { name: 'Polish Triangle', x: -1465.9, z: 1837.7, a: N },
+  { name: 'Wells and North', x: 1348.7, z: 994.2, a: S }, { name: 'Clark and Division', x: 1567.4, z: 1796.1, a: S }, { name: 'Halsted and North', x: 132.2, z: 1000, a: N }, { name: 'Polish Triangle', x: -1465.9, z: 1837.7, a: N },
   { name: 'Damen and North', x: -2287.9, z: 1048.1, a: N }, { name: 'Armitage and Damen', x: -2300.3, z: 241, a: N }, { name: 'Division and Western', x: -3059.7, z: 1875.3, a: N }, { name: 'Fullerton and Halsted', x: 111.3, z: -615.7, a: E },
   { name: 'Armitage and Halsted', x: 113.6, z: 194.9, a: N }, { name: 'Diversey and Broadway', x: 484.5, z: -1416.1, a: S }, { name: 'Belmont and Halsted', x: 74.6, z: -2227.5, a: N }, { name: 'Addison and Sheffield', x: -347.4, z: -3017.3, a: S },
   { name: 'Southport and Roscoe', x: -1144.8, z: -2608.7, a: N }, { name: 'Roscoe and Leavitt', x: -2769.6, z: -2563.1, a: S }, { name: 'Belmont and Western', x: -3169.5, z: -2151.3, a: W }, { name: 'Belmont and Ashland', x: -1536.2, z: -2196.9, a: E },

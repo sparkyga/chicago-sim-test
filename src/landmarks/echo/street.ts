@@ -75,7 +75,7 @@ export class Street {
     this.mats = make(mat, DOORS.length); this.lamps = make(lamp, DOORS.length); this.rolls = make(rolled(), papers); this.lamps.castShadow = false;
     this.m.makeScale(0, 0, 0); for (const k of [this.mats, this.lamps, this.rolls]) for (let i = 0; i < k.count; i++) k.setMatrixAt(i, this.m);
     this.root.add(this.mats, this.lamps, this.rolls, this.people.root);
-    this.settle(); g.stage.scene.add(this.root);
+    this.root.name = 'echo-street'; this.settle(); g.stage.scene.add(this.root);
   }
 
   /** Theo has chalked the way: large arrows before the corners, and at every door a small one that points at it. Drawn again when another block has come in. */
