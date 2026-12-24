@@ -10,7 +10,7 @@ const benches = (k: Kit, at: At[]) => at.forEach(([x, z, a]) => bench(k.at(x, z,
 /** Gill Park: playground at the corner of Sheridan Road and Broadway behind an iron fence, a small ball field with its backstop north of the field house. */
 export function gillPark(k: Kit) {
   playground(k.at(-14.5, -3596.8, N), { size: 1, seed: 2, ground: false }); playground(k.at(-3.5, -3614, E), { size: 2, seed: 4, ground: false }); parkSign(k.at(-33.5, -3627.6, S), { name: 'GILL PARK', lines: ['Chicago Park District', '825 W Sheridan Road'] });
-  ironFence(k, [[-86.5, -3629.4], [16.4, -3631.2], [16.9, -3612], [17.6, -3580], [17.7, -3550]], { h: 1.2, gates: [[-72.4, -3629.6], [-29.2, -3630.4], [17.2, -3598], [17.6, -3556]], gap: 3.4 });
+  ironFence(k, [[-86.5, -3629.4], [16.4, -3631.2], [16.8, -3611.5]], { h: 1.2, gates: [[-72.4, -3629.6], [-29.2, -3630.4], [16.6, -3621]], gap: 3.4 });
   backstop(k.at(-45.8, -3557.6, N), {}); bleachers(k.at(-61.5, -3546, 0.35), { rows: 3 }); { const p = k.at(-45.8, -3553.4, N), D = p.draw, base = (x: number, z: number) => D.box(x, p.under(x, z) + 0.05, z, 0.4, 0.08, 0.4, 0xf2eee2, 0, 'b'); for (const [x, z] of [[0, 0], [11, 11], [22, 0], [11, -11]]) base(x, z); }
   benches(k, [[-29.5, -3597, E], [-29.8, -3588, E], [-73.6, -3600, W], [-60, -3563, N], [-42, -3563, N]]); drinkingFountain(k.at(-27, -3585)); bikeRack(k.at(-37, -3614, N));
 }
@@ -39,7 +39,7 @@ const fishes = (c: CanvasRenderingContext2D, W_: number, H: number) => {
   c.restore();
 };
 /** The three smallest: a playlot each at Kenmore and Fletcher, a garden with benches at Roscoe Street. */
-export function kenmorePark(k: Kit) { playground(k.at(-418.6, -2145), { size: 1, seed: 1, ground: false, w: 12, d: 8 }); playground(k.at(-404, -2145.2), { size: 1, seed: 3, ground: false, w: 12, d: 8 }); parkSign(k.at(-428.6, -2140.4, W), { name: 'KENMORE PARK', lines: ['Chicago Park District'], w: 1.9 }); ironFence(k, [[-393.9, -2138.9], [-429.6, -2138.3], [-430, -2152.9], [-394.2, -2153.5]], { h: 1.2, gates: [[-429.8, -2146]], gap: 2.6 }); benches(k, [[-411.4, -2140, N], [-411.4, -2151.2, S]]); }
+export function kenmorePark(k: Kit) { playground(k.at(-418.6, -2145), { size: 1, seed: 1, ground: false, w: 12, d: 8 }); playground(k.at(-404, -2145.2), { size: 1, seed: 3, ground: false, w: 12, d: 8 }); parkSign(k.at(-428.6, -2140.4, W), { name: 'KENMORE PARK', lines: ['Chicago Park District'], w: 1.9 }); ironFence(k, [[-429.6, -2139.6], [-429.9, -2151.8]], { h: 1.2, gates: [[-429.8, -2146]], gap: 2.6 }); benches(k, [[-411.4, -2140, N], [-411.4, -2151.2, S]]); }
 export function martinPark(k: Kit) { playground(k.at(-221.6, -2130.6, N), { size: 1, seed: 4, ground: false, w: 16, d: 8 }); parkSign(k.at(-217.4, -2118.4, S), { name: 'MARTIN PARK', lines: ['Chicago Park District'], w: 1.9 }); ironFence(k, [[-227.6, -2117.4], [-214.2, -2117.8]], { h: 1.2, gates: [[-221, -2117.6]], gap: 2.6 }); benches(k, [[-221, -2146, S], [-216.2, -2136, W]]); }
 export function spacePark(k: Kit) { parkSign(k.at(-9, -2609.6, S - Math.PI), { name: 'SPACE PARK', lines: ['Chicago Park District', '815 W Roscoe Street'], w: 1.9 }); benches(k, [[-14.6, -2598, E], [-14.6, -2588, E], [-4.2, -2593, W]]); ironFence(k, [[-16, -2612.4], [-3, -2612.6]], { h: 1.2, gates: [[-9.4, -2612.5]], gap: 2.4 }); }
 

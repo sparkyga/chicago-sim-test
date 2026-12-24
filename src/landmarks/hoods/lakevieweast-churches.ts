@@ -5,7 +5,7 @@ import { arc, balusters, lancet, oculus, strip } from '../exteriors/masonry';
 import { own } from '../exteriors/house';
 import { bar, roofed, square, stage, walls, type XZ } from '../exteriors/roofs';
 import { light } from '../exteriors/windows';
-import { buttresses, portal, steeple } from './parts';
+import { buttresses, parapet, portal, steeple } from './parts';
 import { B, CUT, G, carved, ionic, leaves, tip, verge, wall } from './lakevieweast-kit';
 
 /** Outlines of the churches that are drawn here from the ground up. */
@@ -113,4 +113,11 @@ export function trinity(k: Kit) {
   const q = k.wall(-521.23, -2018.02, -500.48, -2018.31), F = q.draw, c = q.local(...p.world(-18.2, 0, 0))[2]; wall(F, 0.12, c - 5.3, c + 5.3, 0, E, RED); tip(F, 0.12, c, 5.3, E, 14.6, RED, B); verge(F, 0, c, 5.5, E + 0.1, 15, 0.5, RED, B); verge(F, 0.02, c, 5.5, E + 0.4, 15.35, 0.22, GR);
   light(F, 0.14, 5, c, 2.8, 6, { pointed: true, trim: TRIM, plain: 0x4c5d68 }); for (const u of [-3.4, 3.4]) light(F, 0.14, 2.4, c + u, 1.3, 3.6, { pointed: true, trim: TRIM, plain: 0x4c5d68 }); F.box(0.2, 1.4, 0, 0.3, 0.3, 20.6, TRIM, CUT, 'k'); for (const u of [c + 7.6, c + 10.6, c - 7.2]) if (Math.abs(u) < 9.4) light(F, 0.03, 2.4, u, 1.6, 4.4, { pointed: true, trim: TRIM, plain: 0x4c5d68 });
   buttresses(q, { at: [c + 5.3, c - 5.3, c + 9.1], h: 7.4, d: 0.8, t: 0.7, wall: RED, trim: TRIM }); const n = k.wall(-500.74, -2036.97, -522.84, -2036.67), N = n.draw; for (let i = 0; i < 4; i++) light(N, 0.03, 2.6, -8 + i * 5.2, 1.7, 4.4, { pointed: true, trim: TRIM, plain: 0x4c5d68 });
+}
+/** The parish hall beside it: an arched window in the middle, a curved parapet over that, balusters on both sides of it. */
+export function baptistHall(k: Kit) {
+  const p = k.wall(-597.86, -1994.29, -609.96, -1993.66), D = p.draw, H = 8.8, BR = 0x80503f; wall(D, 0.06, -6.05, 6.05, 0, H, BR); D.box(0.12, 1.5, 0, 0.2, 0.3, 12.1, STONE, CUT, 'k'); D.box(0.22, H - 0.7, 0, 0.45, 0.34, 12.3, 0x3c5f50, 0, 'k');
+  for (const z of [-4.1, -1.3, 1.5]) { win(D, 0.06, 2, z, 1.9, 2.3, { cols: 1, rows: 1, frame: 0x26302c, trim: STONE, head: 0.24, lit: z > 0 }); strip(D, 0.08, z - 0.8, z + 0.8, 0.3, 1.1, 0x2c353b, G); } for (const z of [4.4, -4.4]) win(D, 0.06, 5.4, z, 1.9, 1.7, { cols: 1, rows: 1, frame: 0x26302c, trim: STONE, head: 0.24 }); lancet(D, 0.06, 5.1, 0, 2.7, 2.9, { trim: STONE, ring: 0.28, sill: STONE, n: 12, lead: 0x2f4a40, glass: 0x5a7484 });
+  parapet(p, { x: -0.1, y: H - 0.1, w: 5.4, h: 1.7, shape: 'curved', wall: BR, trim: STONE, medallion: true }); for (const s of [1, -1]) balusters(D, -0.1, s > 0 ? 2.8 : -6, s > 0 ? 6 : -2.8, H, 0.8, STONE, 0.45);
+  D.box(0.25, 1.4, 4.5, 0.5, 3.6, 2.4, STONE, CUT, 'kb'); leaves(D, 0.5, 0.15, 4.5, 1.3, 2.3, 2, 0x3c5f50, 0.4);
 }
