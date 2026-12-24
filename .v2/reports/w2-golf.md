@@ -47,15 +47,15 @@ Players of the plan on the real code, medians or means (plan in brackets):
 
 - No hole is an ace every time any more. The most frequent ones with practice: "Diner, late" 75 %, "Two people and a fork" 58 %.
 - 84,000 strokes of beginners on Diversey: every ball comes to rest, none gets stuck.
-- From hit to next ball 5.4 to 6.0 s without touching anything; ten balls in a hurry take 26 to 32 s.
+- From hit to next ball 5.4 to 6.0 s without touching anything; ten balls in a hurry take 22 s.
 - Holding and tapping count from the moment of the event: 24, 30, 60, 75 and 144 pictures a second give the same ball within 2 yards, the tap within half a thousandth of a second. A tap within 20 ms is pure; 60 ms off costs 15 of 192 yards with the wood and bends the ball by 9.
 - 253 interruptions (E, teleport, bike, menu, a call; at 5 to 9 stages of every game) and a ride up and down with four kinds of trouble: nothing stays behind, nobody is stuck. Random keys: 60 s and more at every place.
 - An old save with bags 12, mini golf 18, drive 257 and skips 14 keeps all four, also after poorer rounds.
-- To draw, by night in winter: Diversey 6 calls and 25,700 triangles, range 8 and 19,700, ninth 4 and 4,500, beach house 5 and 5,700, Flat Iron 4 and 45,300. By day the shadows come on top, 9 to 15 calls in all.
+- To draw, counted once: Diversey 6 calls and 25,700 triangles, range 7 and 19,600, ninth 4 and 4,500, beach house 5 and 5,700, Flat Iron 4 and 45,300. By day, when shadows draw most of it two more times: Diversey 16 and 76,600, range 13 and 50,100, ballpark 6 and 4,300, ninth 6 and 6,500, beach house 7 and 6,800. Diversey and the range were there before and cost about the same then.
 
-Suites, all green: headless `golf` 20, `swing` 19, `art` 15, `nine` 11, `deck` 10, `golfbreaks` 10, and the 42 others; browser `golf` 13, `range` 11, `lawnbots` 10, `lawnphone` 18, `lawn`, `stones`, `pad`, `ui`, `beachhouse`, `exteriors`. `wrigley` is 22 of 23: "a bike rides in through the service gate onto the field" also fails on the common branch without my work. `kit` measures microseconds and fails when the machine is busy; alone it passes.
+Suites, all green on the merged code: headless `golf` 20, `swing` 19, `art` 15, `nine` 11, `deck` 10, `golfbreaks` 10 (new or anew), and the 50 others; browser `golf` 13, `range` 11, `lawnbots` 10, `lawnphone` 18, `lawn`, `stones`, `pad`, `ui`, `beachhouse`, `exteriors`. `wrigley` is 22 of 23: "a bike rides in through the service gate onto the field" also fails on the common branch without my work. `kit` measures microseconds and fails when the machine is busy; alone it passes.
 
-The old browser suites for golf, range, players and phone tested version 1 (ten balls, dots, a card as a list) and now play the new games; what they checked is still checked. Changed on purpose: a ball that lies on the drawbridge is followed until the bridge has moved, and the triangle limit is 30,000 a place, as in the brief, not 44,000 for two.
+The old browser suites for golf, range, players and phone tested version 1 (ten balls, dots, a card as a list) and now play the new games; what they checked is still checked. Changed on purpose: `both` recognizes the putter as something held in the hand, not carried in the arms; a ball that lies on the drawbridge is followed until the bridge has moved, and the triangle limit is 30,000 a place, as in the brief, not 44,000 for two.
 
 ## Changed in shared files
 

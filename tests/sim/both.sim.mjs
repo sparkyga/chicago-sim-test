@@ -24,7 +24,7 @@ const door = async (id, r) => {
 const FIRST = {
   chair: { begin: () => take(s, 'Pick up the lawn chair', BLOWN.x, BLOWN.z), on: () => !!A.carrying },
   'hot dog': { begin: () => SCENES.wieners(s), on: () => !!A.held },
-  putter: { begin: () => take(s, 'Take a putter', 1246.2, -1537.2, { r: 2 }), on: () => !!A.carrying },
+  putter: { begin: () => take(s, 'Take a putter', 1246.2, -1537.2, { r: 2 }), on: () => !!A.held },
   rings: { begin: async () => { await take(s, 'Put on the jetpack', 1475.5, 270.6); s.hold(['Space'], 1); }, on: () => G.garage.def?.id === 'jetpack' },
   buoys: { begin: async () => { await take(s, 'Take a boat out', 1294, -2402, { r: 4 }); s.hold(['KeyW'], 1); }, on: () => G.garage.def?.kind === 'water' },
   search: { begin: async () => { await take(s, 'Read the note', -1041, -2706, { r: 4 }); s.run(0.3); }, on: () => !!R.current },
