@@ -123,7 +123,10 @@ export class Hawk {
     this.group.visible = true; if (!p.park) g.avatar.hand(1).add(this.mitt); this.live!.glove.visible = false; this.team(true);
     this.eye.begin(p.start[2]); P.autoRun = false;
     this.deal();
-    if (how < 3) { g.store.data.counts['how:hawk'] = how + 1; g.store.touch(); g.hud.say(g.hud.how('Get under the ring before it closes. Space reaches farther.', 'Get under the ring before it closes. Reach stretches farther.'), 6); }
+    if (how < 3) {
+      g.store.data.counts['how:hawk'] = how + 1; g.store.touch();
+      g.hud.say(how === 0 ? g.hud.how('Get under the ring before it closes. Space reaches farther.', 'Get under the ring before it closes. Reach stretches farther.') : how === 1 ? (p.park ? 'You can see the bat. Go when it swings, not when the ring comes.' : 'The people up at the rail see it first. Go where they run.') : p.park ? 'Listen to the bench. It has seen all of them before.' : 'Listen to the radio. It knows who is up, and it is never wrong.', 6);
+    }
     if (p.park && !g.store.data.counts['how:bare']) { g.store.data.counts['how:bare'] = 1; g.store.touch(); g.hud.say('No gloves here. Nobody has ever had one.', 5); }
     g.act = this.act;
   }
@@ -243,7 +246,8 @@ export class Hawk {
   }
   private sounds(dt: number) {
     const R = this.R!, T = R.T; this.hush = max(0, this.hush - dt);
-    this.radio.update(dt, this.hush ? 0 : 0.42, R.phase === 'air' && T > 0.4 && T < 3.4 ? 1 : R.phase === 'throw' ? 0.6 : 0);
+    if (this.place.park) this.radio.update(dt, 0.2 * audio.near(this.place.chair[0], this.place.chair[1], 30)); // another game, somewhere
+    else this.radio.update(dt, this.hush ? 0 : 0.42, R.phase === 'air' && T > 0.4 && T < 3.4 ? 1 : R.phase === 'throw' ? 0.6 : 0);
     // Throw it back: they clap in time and mean it.
     if (R.phase === 'throw' && !R.flung && !this.hush && !this.place.park) { this.beat -= dt; if (this.beat < 0) { this.beat = 0.46; this.bars_ = (this.bars_ + 1) % 4; if (this.bars_ < 3) { audio.hiss(1300, 0.8, 0.20, 0.06, 0, 0.002); audio.hiss(520, 0.6, 0.16, 0.2, 0, 0.02); } } }
     const A = this.alarm; if (A) { A.t -= dt; A.next -= dt; if (A.next < 0) { A.next = 0.42; const n = 0.05 * audio.near(A.car.x, A.car.z, 60); audio.tone(620, n, 0.17, 'square', 0, 0.01, 790); audio.tone(790, n, 0.17, 'square', 0.2, 0.01, 620); } if (A.t < 0) this.alarm = null; }
@@ -262,7 +266,7 @@ export class Hawk {
     this.over = 0; document.body.classList.remove('hawking'); // what is said now belongs below the titles
     const j = judge(g, 'hawk', R.points);
     card(g).show({ title: 'Ballhawk', big: String(R.points), unit: `of ${MOST}`, ...j, art: chart(g.world, this.place, R.marks), facts: [['On the fly', String(n('fly'))], ['After a hop, or picked up', String(n('hop') + n('pick'))], [this.place.park ? 'Out at home' : 'Thrown back', `${back} of 2`]] }, 600);
-    if (n('fly') >= 5 && !g.quests.has('glovework')) g.quests.complete('glovework');
+    if (n('fly') >= 5 && !this.place.park && !g.quests.has('glovework')) g.quests.complete('glovework');
   }
 
   // --------------------------------------------------------------- the figure --

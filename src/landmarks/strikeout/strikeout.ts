@@ -86,7 +86,10 @@ export class Strikeout {
     const { g } = this, how = g.store.data.counts['how:strikeout'] ?? 0;
     g.garage.forget(); this.yard = y; this.on = true; this.foot = g.store.data.camera.foot; this.first = false; this.clock = 0; this.group.visible = true; g.player.autoRun = false;
     this.deal(); document.body.classList.add('pitching');
-    if (how < 3) { g.store.data.counts['how:strikeout'] = how + 1; g.store.touch(); g.hud.say(g.hud.how('W A S D put the spot on the wall. Hold Space, let go when the ring closes.', 'The stick puts the spot on the wall. Hold Pitch, let go when the ring closes.'), 7); }
+    if (how < 3) {
+      g.store.data.counts['how:strikeout'] = how + 1; g.store.touch();
+      g.hud.say(how === 0 ? g.hud.how('W A S D put the spot on the wall. Hold Space, let go when the ring closes.', 'The stick puts the spot on the wall. Hold Pitch, let go when the ring closes.') : how === 1 ? g.hud.how('F changes the pitch. They remember the last one, so give them another.', 'The button beside Pitch changes the pitch. They remember the last one, so give them another.') : 'With two strikes, put it a little off the corner. They chase it.', 7);
+    }
     g.act = this.act;
   }
   private deal() {

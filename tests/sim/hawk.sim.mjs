@@ -4,6 +4,8 @@ import { STEP, step } from '../../src/landmarks/baseball/flight';
 import { PLACES, within } from '../../src/landmarks/hawk/places';
 import { BALLS, HEAVE, MEDALS, MOST, Round } from '../../src/landmarks/hawk/round';
 import { CLOSED, shutIn } from '../../src/landmarks/street/closed';
+import { BOARD, fromHome } from '../../src/landmarks/wrigley/plan';
+import { U } from '../../src/render/materials';
 
 const t = suite('hawk'), rnd = dice(2026), { hypot, max, min, sqrt, log, cos, floor, abs } = Math, gauss = () => sqrt(-2 * log(1 - rnd())) * cos(6.2832 * rnd()), mid = (L, q = 0.5) => [...L].sort((a, b) => a - b)[min(L.length - 1, floor(q * L.length))], f1 = (v) => v.toFixed(1);
 const s = await boot({ settings: { life: 2 }, save: { version: 1, best: { putt: 21, wrigley: 3 }, medals: { wrigley: 1 }, counts: {} } }), { game: g, world: W, player: P, input: I, store } = s;
@@ -116,5 +118,14 @@ for (const p of PLACES) {
   let did = ''; for (let i = 0; i < 9000 && !did; i++) { frame(); if (R.phase === 'air' && !R.hit.dud && R.left < 0.25 && R.left > 0.1 && R.me.free) { R.me.x = R.grab.spot.x + 1.6; R.me.z = R.grab.spot.z; R.me.vx = R.me.vz = 0; hit(0); did = R.me.doing; } }
   for (let i = 0; i < 200 && g.act; i++) { frame(); if (R.phase !== 'throw' && i % 20 === 0) hit(2); } t.ok(on && far > 3 && eyes && ['stretch', 'dive', 'leap'].includes(did) && !g.act, `with a controller: the stick runs ${f1(far)} m, Y is the view, A is a ${did}, X leaves`);
   Object.defineProperty(navigator, 'getGamepads', { value: had, configurable: true, writable: true }); I.poll(0.01); t.ok(store.data.best.putt === 21 && store.data.medals.wrigley === 1, 'a save from before keeps its records');
+}
+// The secret at home plate: only after dark, only for those who know the driving range, and only a clean drive at the right spot hits the board.
+{
+  const [x, z] = fromHome(2.1, 0), at = async (dark, range) => { U.uNight.value = dark ? 1 : 0; if (range) store.data.counts['rounds:drive'] = 1; else delete store.data.counts['rounds:drive']; await s.put(x + 0.3, z + 0.3, 0); s.run(0.2); return g.prompts.current?.label; };
+  const by = [await at(false, true), await at(true, false), await at(true, true)]; t.ok(by[0] !== 'Tee it up' && by[1] !== 'Tee it up' && by[2] === 'Tee it up', `at home plate one can tee up a golf ball, but not by day (${by[0] ?? 'nothing'}) and not without the driving range (${by[1] ?? 'nothing'})`);
+  s.stage.conditions.wind = [0, 0]; s.tap('KeyE'); const Q = () => g.act.peek(), mid = Math.atan2(x - BOARD.x, z - BOARD.z);
+  const had = [], hits = [[0.2, 0], [0, -0.3], [0, 0.0]].map(([off, early]) => { let hit = false; while (Q().phase !== 'aim') s.frame(); P.yaw = mid + off; s.hold('Space', 1.05 + early); for (let i = 0; i < 60 * 14 && (i < 30 || Q().phase !== 'aim'); i++) { s.frame(); hit ||= Q().hit; } had.push(g.quests.has('smallball')); return hit; });
+  t.ok(hits.join() === 'false,false,true' && had.join() === 'false,false,true', `beside it and too early it flies by, a clean drive hits the scoreboard: ${hits.join(', ')}`);
+  s.tap('KeyE'); s.run(0.2); t.ok(!g.act && g.claims.free('wrigley', 'batting') && !g.stage.scene.children.some((o) => o.name === 'tee-club'), 'and E gives the ballpark back'); U.uNight.value = 0;
 }
 t.done();
