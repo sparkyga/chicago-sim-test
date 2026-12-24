@@ -1,7 +1,8 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { volume } from '../exteriors/facade';
-import { blade, write, type Kit } from '../exteriors/kit';
+import { blade, box, write, type Draw, type Kit } from '../exteriors/kit';
+import { rnd } from '../exteriors/townhouses';
 import { scroll } from './lakeviewwest-gable';
 import * as P from './parts';
 import { win } from './lakeviewwest-win';
@@ -57,6 +58,7 @@ export function tower(k: Kit) {
     // The head: a wall whose edge rises in a bow, and a sunk arch in it.
     const N = 12, m = l - 0.25, e = (u: number) => TOP - 1.1 + 1.1 * Math.max(0, 1 - ((u / (m * 0.72)) ** 2)), ar = m * 0.66, ay = T + 2.1; for (let j = 0; j < N; j++) { const u0 = -m + (m * 2 * j) / N, u1 = -m + (m * 2 * (j + 1)) / N; S.quad([-0.2, T, u1], [-0.2, T, u0], [-0.2, e(u0), u0], [-0.2, e(u1), u1], BR, B); S.quad([-0.75, e(u0), u0], [-0.75, e(u1), u1], [0.02, e(u1) + 0.02, u1], [0.02, e(u0) + 0.02, u0], STONE, CUT, true); S.quad([-0.75, T, u0], [-0.75, T, u1], [-0.75, e(u1), u1], [-0.75, e(u0), u0], BR, B); S.quad([0.02, e(u1) - 0.25, u1], [0.02, e(u1), u1], [0.02, e(u0), u0], [0.02, e(u0) - 0.25, u0], STONE, CUT, true);
       const t0 = (Math.PI * j) / N, t1 = (Math.PI * (j + 1)) / N, q = (t: number, r2: number, d: number) => [d, ay + Math.sin(t) * r2, Math.cos(t) * r2], c = [-0.17, ay, 0]; S.quad(c, c, q(t1, ar, -0.17), q(t0, ar, -0.17), 0x7c6047, B); S.quad(q(t0, ar, 0), q(t0, ar + 0.4, 0), q(t1, ar + 0.4, 0), q(t1, ar, 0), 0xb0926c, B); S.quad(q(t0, ar + 0.4, 0), q(t0, ar + 0.4, -0.2), q(t1, ar + 0.4, -0.2), q(t1, ar + 0.4, 0), 0xb0926c, B); }
+    for (const [d, s] of [[-0.24, 1], [-0.7, -1]]) S.quad([d, T, m * s], [d, T, -m * s], [d, TOP - 1.15, -m * s], [d, TOP - 1.15, m * s], BR, B); // one large face behind the narrow strips, which are left out from afar
     face(S, -0.17, -ar, ar, T + 0.3, ay, 0x7c6047, B); for (const s of [1, -1]) S.box(-0.1, T + 1.2, s * (ar + 0.2), 0.2, 1.8, 0.4, 0xb0926c, B, 'k'); }
   p.frame(); S.quad([x0, TOP - 1.6, z + w], [x1, TOP - 1.6, z + w], [x1, TOP - 1.6, z - w], [x0, TOP - 1.6, z - w], 0x6f675b, CUT);
   // Balconies of black iron on the side toward Belmont.
@@ -65,7 +67,7 @@ export function tower(k: Kit) {
 
 /** Whole Foods at Belmont and Ashland, 2017: the corner is glass from the ground to the roof, the doors stand in a dark frame, the name over them. */
 export function wholefoods(k: Kit) {
-  for (const [a, b, c, d, door] of [[-1533.91, -2228.23, -1533.03, -2216.03, 0], [-1533.03, -2216.03, -1524.11, -2198.99, 1], [-1524.11, -2198.99, -1516.71, -2203.11, 0], [-1516.11, -2199.84, -1497, -2200.1, 0]]) {
+  for (const [a, b, c, d, door] of [[-1531.75, -2228.23, -1533.03, -2216.03, 0], [-1533.03, -2216.03, -1524.11, -2198.99, 1], [-1524.11, -2198.99, -1516.71, -2203.11, 0], [-1516.11, -2199.84, -1497, -2200.1, 0]]) {
     const p = k.wall(a, b, c, d), S = p.draw, l = Math.hypot(c - a, d - b), H = 12.7, n = Math.max(2, Math.round(l / 2.1)); p.box(0.1, H / 2, 0, 0.3, H, l + 0.15, 0x6f8787, G); for (let i = 0; i <= n; i++) S.box(0.3, H / 2, -l / 2 + (l * i) / n, 0.12, H, 0.07, 0xb7bfc0, 0, 'ktb'); for (let j = 0; j <= 6; j++) S.box(0.29, (H * j) / 6, 0, 0.1, 0.08, l, 0xb7bfc0, 0, 'k'); S.box(0.2, H + 0.1, 0, 0.6, 0.34, l + 0.3, 0xd5d8d6);
     if (door) { p.box(0.75, 1.9, -2.6, 1.3, 3.8, 7, 0x2f3436, 0, 'b'); win(S, 1.42, 0.1, -2.6, 5.4, 2.9, { cols: 5, rows: 1, frame: 0xa7aeb0, sill: false, lit: true }); p.board(9.6, 4.2, (g, w, h) => { g.clearRect(0, 0, w, h); write(g, 'WHOLE', w / 2, h * 0.36, w * 0.94, h * 0.42, '#eef0ec', { lit: true, weight: 800, outline: '#6f7a78' }); write(g, 'FOODS', w / 2, h * 0.74, w * 0.94, h * 0.42, '#eef0ec', { lit: true, weight: 800, outline: '#6f7a78' }); }, 0.62, 8.2, -1.2, { cut: true, px: 60 }); } }
 }
@@ -84,10 +86,36 @@ export function ymca(k: Kit) {
 export function target(k: Kit) {
   const t = k.wall(-1643.18, -2399.5, -1600.83, -2400.03); t.board(16, 1.5, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'Welcome to Lake View', w / 2, h / 2, w * 0.96, h * 0.8, '#4a4d50', { italic: true, font: 'Georgia, serif', weight: 700 }); }, 0.05, 9.2, 7, { cut: true, px: 50 }); t.board(7, 1.3, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'TARGET', w / 2, h / 2, w * 0.96, h * 0.86, '#b3201f', { lit: true, weight: 900 }); }, 0.05, 6, -10, { cut: true, px: 60 });
 }
-/** The stores of 1936 at the corner of Belmont and Lincoln, Leichenko & Esser: panels of pale green, cream and gold in squares, a dark edge with stripes, gold rosettes. */
+/** 1600 West Belmont Avenue, Leichenko & Esser, 1936: black glazed tiles with white ornament, all of it painted. Drawn by the builder of the main streets; the page of the house is in book/streetsnorth.ts. */
 export function deco(k: Kit) {
-  for (const [a, b, c, d] of [[-1601.31, -2197.38, -1587.14, -2197.57], [-1587.14, -2197.57, -1587.18, -2211.6], [-1587.18, -2211.6, -1574.94, -2218.36], [-1574.94, -2218.36, -1581.54, -2230.6]]) { const p = k.wall(a, b, c, d), S = p.draw, l = Math.hypot(c - a, d - b); p.draw.box(0.12, 4.05, 0, 0.3, 1.9, l + 0.24, 0x9fb79a, CUT); S.box(0.14, 5.08, 0, 0.5, 0.22, l + 0.4, 0x2a2430);
-    p.board(l + 0.2, 1.86, (x, w, h) => { x.fillStyle = '#a9c4a4'; x.fillRect(0, 0, w, h); const u = h * 0.5, n = Math.max(4, Math.round(w / u)), e = w / n; for (let i = 0; i < n; i++) for (let j = 0; j < 2; j++) { x.fillStyle = i > n * 0.62 || i < 2 ? ['#e6dcbf', '#c9ab63', '#f1ecdc'][(i + j * 2) % 3] : (i + j) % 2 ? '#b2cbab' : '#a3bf9f'; x.fillRect(i * e, h * 0.24 + j * h * 0.38, e - 1, h * 0.38 - 1); } x.fillStyle = '#2a2430'; x.fillRect(0, 0, w, h * 0.22); x.fillStyle = '#c9ab63'; for (const v of [0.05, 0.1, 0.15]) x.fillRect(0, h * v, w, 2); for (const f of [0.18, 0.45, 0.74]) { x.fillStyle = '#7d3a2c'; for (let i = 0; i < 4; i++) x.fillRect(w * f + i * h * 0.09, 0, h * 0.045, h * (0.62 - i * 0.12)); x.fillStyle = '#c9a24a'; x.beginPath(); x.arc(w * f + h * 0.62, h * 0.12, h * 0.1, 0, 7); x.fill(); } }, 0.29, 4.05, 0, { px: 56 }); }
+  const BLACK = '#23262e', WHITE = '#e9e8e0', H0 = 4.05, H1 = 9.15;
+  const art = (l: number, seed: number): Draw => (c, W, H) => {
+    const u = W / l, y = (m: number) => (H1 - m) * u; box(c, 0, 0, W, H, BLACK);
+    c.strokeStyle = 'rgba(150,160,180,.22)'; c.lineWidth = 1; for (let m = H0; m < H1; m += 0.42) { c.beginPath(); c.moveTo(0, y(m)); c.lineTo(W, y(m)); c.stroke(); } for (let x = 0; x < l; x += 0.78) { c.beginPath(); c.moveTo(x * u, 0); c.lineTo(x * u, H); c.stroke(); }
+    const flower = (x: number, m: number, r: number) => { c.fillStyle = WHITE; for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2; c.beginPath(); c.ellipse(x + Math.cos(a) * r * 0.5, m + Math.sin(a) * r * 0.5, r * 0.5, r * 0.3, a, 0, 7); c.fill(); } c.fillStyle = BLACK; c.beginPath(); c.arc(x, m, r * 0.16, 0, 7); c.fill(); };
+    // The large band at the top: arrows from both sides toward flowers and pairs of shells.
+    const n = Math.max(2, Math.round(l / 1.5)), s = W / n, t = y(8.95), b = y(8.12), mid = (t + b) / 2, h = b - t;
+    box(c, 0, y(9.08), W, h * 0.07, WHITE); box(c, 0, y(8.06), W, h * 0.07, WHITE);
+    for (let i = 0; i < n; i++) {
+      const x = s * i; c.strokeStyle = WHITE; c.lineWidth = Math.max(2, u * 0.05);
+      for (let e = 0; e < 5; e++) for (const q of [1, -1]) { const v = x + s / 2 + q * s * (0.16 + e * 0.066); c.beginPath(); c.moveTo(v + q * s * 0.035, t + h * 0.06); c.lineTo(v, mid); c.lineTo(v + q * s * 0.035, b - h * 0.06); c.stroke(); }
+      if (i % 2) flower(x + s / 2, mid, h * 0.34); else { c.fillStyle = WHITE; for (const q of [1, -1]) { c.beginPath(); c.ellipse(x + s / 2, mid + q * h * 0.24, s * 0.1, h * 0.23, 0, 0, 7); c.fill(); } }
+    }
+    // Scallops over the windows and small fans under them.
+    for (const [m, r, up] of [[7.02, 0.16, 1], [4.42, 0.19, 1]] as const) { box(c, 0, y(m) + 1, W, u * 0.06, WHITE); const q = Math.round(l / (r * 2.4)), w = W / q; for (let i = 0; i < q; i++) { c.fillStyle = WHITE; c.beginPath(); c.moveTo(w * (i + 0.12), y(m)); c.quadraticCurveTo(w * (i + 0.5), y(m) - r * u * 2.3 * up, w * (i + 0.88), y(m)); c.fill(); c.fillStyle = BLACK; c.beginPath(); c.moveTo(w * (i + 0.36), y(m)); c.quadraticCurveTo(w * (i + 0.5), y(m) - r * u * 1.1, w * (i + 0.64), y(m)); c.fill(); } }
+    const cols = Math.max(1, Math.round(l / 1.75)), w = W / cols;
+    for (let i = 0; i < cols; i++) {
+      const x = w * (i + 0.5), a = w * 0.33; box(c, x - a - u * 0.07, y(6.72), a * 2 + u * 0.14, u * 1.96, '#5b5f66');
+      const on = rnd(seed + i) > 0.55; c.save(); c.globalAlpha = on ? 0.62 : 1; if (on) c.clearRect(x - a, y(6.66), a * 2, u * 1.84); c.fillStyle = on ? '#b3aa92' : '#7f888e'; c.fillRect(x - a, y(6.66), a * 2, u * 1.84); c.restore(); box(c, x - a, y(5.76), a * 2, u * 0.06, '#4a4e55');
+    }
+    for (let i = 0; i <= cols; i++) for (let j = 0; j < 4; j++) { const x = w * i, a = u * 0.23; box(c, x - a, y(6.62 - j * 0.48), a * 2, u * 0.26, WHITE); c.fillStyle = BLACK; c.beginPath(); c.arc(x, y(6.49 - j * 0.48), u * 0.06, 0, 7); c.fill(); }
+  };
+  const F: [number, number, number, number][] = [[-1586.4, -2198.1, -1572.3, -2198.6], [-1572.3, -2198.6, -1572.8, -2214.4], [-1572.8, -2214.4, -1574.6, -2217.6]];
+  F.forEach((q, i) => {
+    const p = k.wall(...q, 6.27), l = Math.hypot(q[2] - q[0], q[3] - q[1]), S = p.draw;
+    p.board(l, H1 - H0, art(l, i * 11), 0.07, (H0 + H1) / 2, 0, { px: 62 });
+    S.box(0.02, H1 + 0.06, 0, 0.3, 0.14, l + 0.1, 0xd9d8d0, CUT, 'k'); S.box(0.1, H0 - 0.08, 0, 0.24, 0.14, l + 0.08, 0xd9d8d0, CUT, 'k'); S.box(0.09, 7.86, 0, 0.12, 0.08, l + 0.06, 0xd9d8d0, 0, 'k');
+  });
 }
 /** The upright sign of Dinkel's bakery, 3329 North Lincoln Avenue, whose front stays in the new house. */
 export function dinkels(k: Kit) { const p = k.wall(-1697.08, -2496.4, -1690.02, -2482.93); blade(p, "DINKEL'S", { z: 1.4, y: 3.9, h: 6.4, d: 1.35, body: 0x2f6e5c, css: '#1f5a48', color: '#ffb35a', edge: 0x9fb8ac }); }
@@ -110,4 +138,12 @@ export function drum(k: Kit) {
   p.block(Array.from({ length: 16 }, (_, i): [number, number] => { const a = (i / 16) * Math.PI * 2; return [Math.cos(a) * R, Math.sin(a) * R]; }), -1, H);
   for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2, b = ((i + 1) / N) * Math.PI * 2; S.quad(q(a, R, 0.8), q(b, R, 0.8), q(b, R, H), q(a, R, H), i % 4 === 1 ? 0x79bab4 : G0, G); S.quad(q(a, R + 0.16, -1), q(b, R + 0.16, -1), q(b, R + 0.16, 0.8), q(a, R + 0.16, 0.8), 0x9a6455, CUT); S.quad(q(a, R + 0.16, 0.8), q(b, R + 0.16, 0.8), q(b, R, 0.8), q(a, R, 0.8), 0xa87565, CUT); S.beam(q(a, R + 0.07, 0.8), q(a, R + 0.07, H), i % 2 ? 0.1 : 0.17, i % 2 ? 0xa9c4c2 : 0x2f6e6c); for (const y of [3.4, 6.2, 9, 11.4]) S.quad(q(a, R + 0.06, y), q(b, R + 0.06, y), q(b, R + 0.06, y + 0.13), q(a, R + 0.06, y + 0.13), 0xa9c4c2); }
   S.cyl(0, 0, H, H + 0.5, R + 0.5, R + 0.5, N, 0xc9c6ba, CUT); const a = 2.4; p.frame(Math.cos(a) * (R - 0.1), 0, -Math.sin(a) * (R - 0.1), a); S.box(0.35, 1.4, 0, 0.9, 2.8, 3.2, 0x7d8c8c, 0, 'b'); win(S, 0.82, 0.08, 0, 2.7, 2.4, { cols: 3, rows: 1, frame: 0xb7c2c2, sill: false, lit: true }); p.frame();
+}
+/** Artis at 3535 North Ashland Avenue, the block at its south corner after a photo: pale panels in a wide frame of blue gray, brown brick below, balconies cut into the side toward the avenue. */
+export function artis(k: Kit) {
+  const H = 17.4, PALE = 0xcfc8b9, BAND = 0x96a2ae, BROWN = 0x67504a; for (const [a, b, c, d, w] of [[-1545.44, -2876.71, -1545.55, -2861.88, 1], [-1545.55, -2861.88, -1534.85, -2862.7, 0]]) {
+    const p = k.wall(a, b, c, d), S = p.draw, l = Math.hypot(c - a, d - b), near = w ? -1 : 1, z0 = near * (l / 2); // z0: the corner of the house
+    S.box(0.1, (H + 4) / 2, 0, 0.24, H - 4, l + 0.2, PALE, 0, 'k'); S.box(0.12, 1.6, 0, 0.28, 5, l + 0.24, BROWN, B, 'k'); S.box(0.1, H + 0.2, 0, 0.4, 0.5, l + 0.3, 0xa6a5a2); for (const y of [4.3, 13.5, H - 1.3]) S.box(0.34, y, 0, 0.4, 0.75, l + 0.6, BAND, 0, 'k'); S.box(0.34, (H + 3) / 2, -z0 + near * 0.4, 0.4, H - 5, 0.8, BAND, 0, 'ktb'); face(S, 0.24, -l / 2, l / 2, H - 0.9, H + 0.1, 0xa6a5a2);
+    for (let f = 0; f < 4; f++) { const y = 5.3 + f * 3.05 + (f === 3 ? 0.4 : 0); for (const u of [2.4, 5.7]) win(S, 0.24, y, z0 - near * u, 1.9, 1.95, { cols: 2, rows: 2, frame: 0x34383b, sill: false, glass: 0x35607c, lit: (f + u) % 2 > 1 }); if (w) { const z = z0 - near * 10.6; face(S, 0.24, z - 2, z + 2, y - 0.5, y + 2.2, 0x77736a); win(S, 0.25, y - 0.45, z, 2.2, 2.4, { cols: 2, rows: 1, frame: 0x34383b, sill: false }); S.box(0.42, y + 0.55, z, 0.06, 0.07, 4, 0xaab2b8); for (let j = 0; j < 12; j++) S.quad([0.42, y - 0.5, z - 1.9 + j * 0.345 + 0.02], [0.42, y - 0.5, z - 1.9 + j * 0.345 - 0.02], [0.42, y + 0.55, z - 1.9 + j * 0.345 - 0.02], [0.42, y + 0.55, z - 1.9 + j * 0.345 + 0.02], 0xaab2b8, 0, true); } }
+    for (let j = 0; j < (w ? 4 : 2); j++) win(S, 0.27, 0.4, z0 - near * (2.4 + j * 3.3), 2.1, 2.6, { cols: 2, rows: 2, frame: 0x34383b, trim: 0xcdbfa6, head: 0.36, sill: false, lit: true }); }
 }

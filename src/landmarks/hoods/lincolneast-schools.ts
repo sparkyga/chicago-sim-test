@@ -45,5 +45,8 @@ export function lincoln(k: Kit) {
 export function belden(k: Kit) {
   const p = k.wall(764.6, -437, 777.2, -437), S = p.draw, SLATE = 0x54504e, H = 9.2;
   for (const s of [1, -1]) { stage(S, -1.5, s * 3.85, H, H + 0.7, 2.6, 2.75, 8, 0xc9a98a, CUT, { turn: Math.PI / 8 }); stage(S, -1.5, s * 3.85, H + 0.65, H + 4.1, 2.85, 0.05, 8, SLATE, M.SHINGLE, { turn: Math.PI / 8 }); S.box(-3.4, H + 2, s * 5.7, 1.5, 4, 0.8, 0xb87050, B, 'b'); S.box(-3.4, H + 4.05, s * 5.7, 1.7, 0.2, 1, 0xc9a98a, CUT); }
+  // The deep arch over the door, and the iron rail on the ledge above it.
+  const N = 12, R = 1.9, y0 = 3.1; for (let i = 0; i < N; i++) { const a = (Math.PI * i) / N, b = (Math.PI * (i + 1)) / N, P = (t: number, r: number, x: number) => [x, y0 + Math.sin(t) * r * 0.75, Math.cos(t) * r]; S.quad(P(a, R, 0.12), P(a, R + 0.42, 0.12), P(b, R + 0.42, 0.12), P(b, R, 0.12), 0xa55f44, B); S.quad(P(a, R + 0.42, 0.12), P(a, R + 0.42, 0), P(b, R + 0.42, 0), P(b, R + 0.42, 0.12), 0xc9a98a, CUT); }
+  S.box(0.2, 5.15, 0, 0.4, 0.18, 4.8, 0xc9a98a, CUT, 'k'); S.beam([0.34, 5.85, 2.3], [0.34, 5.85, -2.3], 0.05, 0x24282a); for (let i = 0; i <= 10; i++) S.beam([0.34, 5.24, -2.3 + i * 0.46], [0.34, 5.85, -2.3 + i * 0.46], 0.035, 0x24282a);
   S.box(-3, H + 0.7, 0, 1.2, 1.5, 1, 0xd8cdb8, 0, 'b'); S.quad([-2.38, H + 0.3, 0.32], [-2.38, H + 0.3, -0.32], [-2.38, H + 1.2, -0.32], [-2.38, H + 1.2, 0.32], 0x2f3a40, M.GLASS); stage(S, -3, 0, H + 1.45, H + 2.2, 0.9, 0.05, 4, SLATE, M.SHINGLE, { turn: Math.PI / 4 });
 }
