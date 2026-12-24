@@ -26,8 +26,10 @@ const TURN: Record<Way, number> = { foot: 72, bike: 144, car: 176, water: 20, ho
 const RING = 256, STRAY = 36;
 /** Squares that hang together must be this many, or they are an island. */
 const ISLE = 700;
+/** Fewer squares than this that one gets to are a fenced yard. What it costs to go over a fence there, and how many squares from the end that is allowed. */
+const PEN = 500, FENCE = 90, HOP = 24;
 
-interface Job { slot: string; run: Generator<void, Line | null>; done: (l: Line | null) => void }
+interface Job { slot: string; way: Way; run: Generator<void, Line | null>; done: (l: Line | null) => void }
 
 /** Finds ways over the ground: along streets, sidewalks and park paths on foot and on wheels, over open water in a boat.
  *  It works on the 2 m map of the ground that is always in memory, with streets and mapped walks laid over it so that bridges and
@@ -60,7 +62,15 @@ export class Router {
   /** Is it still looking for this one? */
   seeks(slot: string) { return this.jobs.some((j) => j.slot === slot); }
   /** Look for a way. Wishes are worked off one after the other, since they share their notes. A new one takes the place of the last one of its name. */
-  ask(way: Way, from: [number, number], to: [number, number], done: (l: Line | null) => void, slot = 'way') { this.load(); const j = { slot, done, run: this.find(way, from, to) }, i = this.jobs.findIndex((q) => q.slot === slot); if (i < 0) this.jobs.push(j); else this.jobs[i] = j; }
+  ask(way: Way, from: [number, number], to: [number, number], done: (l: Line | null) => void, slot = 'way') { this.load(); this.jobs = this.jobs.filter((j) => j.slot !== 'map' || j.way === way); const j = { slot, done, way, run: this.find(way, from, to) }, i = this.jobs.findIndex((q) => q.slot === slot); if (i < 0) this.jobs.push(j); else this.jobs[i] = j; }
+  /** Make the map for a way of travelling ahead of time, while there is nothing else to do: the first line is there at once then, and not after seconds. */
+  ready(way: Way) {
+    if (way === 'air' || this.jobs.length || !this.net() || !this.surveyed || [...this.maps.keys()].some((k) => k.replace(/[+*]/g, '') === way && (k.endsWith('*') || way === 'car' || way === 'water' || way === 'hover'))) return;
+    const map = this.map(way);
+    this.jobs.push({ slot: 'map', way, run: (function* () { yield* map; return null; })(), done() {} });
+  }
+  /** Is there nothing to do but that? */
+  get idle() { return this.jobs.every((j) => j.slot === 'map'); }
   stop(slot = 'way') { this.jobs = this.jobs.filter((j) => j.slot !== slot); }
   /** Work on it for some milliseconds. */
   work(ms: number) {
@@ -225,8 +235,17 @@ export class Router {
 
   private *find(way: Way, from: [number, number], to: [number, number]): Generator<void, Line | null> {
     if (way === 'air') return [from, to];
-    // Whoever stands in a niche, or wants to go into one, gets a way as well, only without a promise for its first and last steps.
-    return (yield* this.look(way, from, to, false)) ?? (way === 'foot' || way === 'bike' || way === 'car' ? yield* this.look(way, from, to, true) : null);
+    const M = yield* this.map(way), a = this.open(M, ...from), b = this.open(M, ...to), land = way === 'foot' || way === 'bike' || way === 'car';
+    if (a < 0 || b < 0) return null;
+    // Whoever stands in a fenced yard, or wants to go into one, gets a way as well: over as few fences as possible, close to that end only.
+    const loose = land && (this.penned(M, a) || this.penned(M, b));
+    return (yield* this.look(way, from, to, loose)) ?? (land && !loose ? yield* this.look(way, from, to, true) : null);
+  }
+  /** Does no way lead out from here? */
+  private penned(M: Uint8Array, k0: number) {
+    const { w } = this, seen = new Set([k0]), l = [k0];
+    while (l.length && seen.size < PEN) { const k = l.pop()!; for (let d = 0; d < 8; d++) { const q = k + DX[d] + DZ[d] * w; if (!M[q] || seen.has(q) || !this.scout.open(k, d) || (d & 1 && (!M[k + DX[d]] || !M[k + DZ[d] * w]))) continue; seen.add(q); l.push(q); } }
+    return seen.size < PEN;
   }
   private *look(way: Way, from: [number, number], to: [number, number], loose: boolean): Generator<void, Line | null> {
     const M = yield* this.map(way), { w } = this, n = w * this.h;
@@ -236,7 +255,7 @@ export class Router {
     // it has been worked off: it is not opened again for a slightly better way, or tiny gains at the corners would go round for seconds.
     const { back, head, mark } = this, g = this.g, a = this.open(M, ...from), b = this.open(M, ...to), seen = ++this.turn * 1, corner = TURN[way], S = way === 'water' || way === 'hover' ? null : this.scout;
     if (a < 0 || b < 0) return null;
-    const bi = b % w, bj = (b / w) | 0, ai = a % w, aj = (a / w) | 0, tight = (i: number, j: number) => loose && (Math.max(Math.abs(i - ai), Math.abs(j - aj)) < 2 || Math.max(Math.abs(i - bi), Math.abs(j - bj)) < 2), guess = (k: number) => { const u = Math.abs((k % w) - bi), v = Math.abs(((k / w) | 0) - bj); return (Math.max(u, v) + 0.4142 * Math.min(u, v)) * 9.6; };
+    const bi = b % w, bj = (b / w) | 0, ai = a % w, aj = (a / w) | 0, tight = (i: number, j: number) => loose && (Math.max(Math.abs(i - ai), Math.abs(j - aj)) < HOP || Math.max(Math.abs(i - bi), Math.abs(j - bj)) < HOP), guess = (k: number) => { const u = Math.abs((k % w) - bi), v = Math.abs(((k / w) | 0) - bj); return (Math.max(u, v) + 0.4142 * Math.min(u, v)) * 9.6; };
     // A heap of squares, the most promising one first.
     const K: number[] = [], F: number[] = [];
     const push = (k: number, f: number) => { let i = K.length; K.push(k); F.push(f); while (i) { const p = (i - 1) >> 1; if (F[p] <= f) break; K[i] = K[p]; F[i] = F[p]; i = p; } K[i] = k; F[i] = f; };
@@ -254,10 +273,11 @@ export class Router {
         const u = i + DX[d], v = j + DZ[d], q = v * w + u;
         if (u < 0 || v < 0 || u >= w || v >= this.h || !M[q]) continue;
         if (d & 1 && (!M[j * w + u] || !M[v * w + i])) continue; // not between two corners
-        if (S && !S.open(k, d) && !tight(i, j)) continue;
+        const hop = S && !S.open(k, d) ? FENCE : 0;
+        if (hop && !tight(i, j)) continue;
         // The way one was going follows the steps with a little delay, so that a slanted street is straight and a corner is not.
         const go = d * 32, off = first ? 0 : ((go - was + 3 * 128) & (RING - 1)) - 128, stray = Math.abs(off);
-        const c = g[p] + ((M[k] + M[q]) / 2) * (d & 1 ? 1.4142 : 1) + (stray > STRAY ? (corner * (stray - STRAY)) / (64 - STRAY) : 0);
+        const c = g[p] + ((M[k] + M[q]) / 2) * (d & 1 ? 1.4142 : 1) + (stray > STRAY ? (corner * (stray - STRAY)) / (64 - STRAY) : 0) + hop;
         const h = first ? go : (was + Math.round(off * 0.22) + RING) & (RING - 1), side = (h + 32) & 64 ? 0 : 1, o = q * 2 + side;
         if (mark[o] === seen && (back[o] & SHUT || c >= g[o])) continue;
         mark[o] = seen; g[o] = c; back[o] = d + ((p & 1) << 3); head[o] = h; push(o, c + guess(q));
@@ -275,7 +295,7 @@ export class Router {
     const way0: number[] = [], cost: number[] = [0];
     for (let p = hit; ; ) { way0.push(p >> 1); const s = back[p]; if (s === START) break; const d = s & 7; p = s & LINK ? via.get(p)! : ((p >> 1) - DX[d] - DZ[d] * w) * 2 + ((s >> 3) & 1); }
     way0.reverse();
-    for (let i = 1; i < way0.length; i++) { const p = way0[i - 1], q = way0[i]; cost.push(cost[i - 1] + ((M[p] + M[q]) / 2) * Math.hypot((q % w) - (p % w), ((q / w) | 0) - ((p / w) | 0))); }
+    for (let i = 1; i < way0.length; i++) { const p = way0[i - 1], q = way0[i]; cost.push(cost[i - 1] + ((M[p] + M[q]) / 2) * Math.hypot((q % w) - (p % w), ((q / w) | 0) - ((p / w) | 0)) + (S && !this.passes(p, q) ? FENCE : 0)); }
     yield;
     // Pull it straight: from each point on to the farthest one that can be reached directly at the same cost. `over` hears of the squares in between.
     const direct = (p: number, q: number, over?: (k: number) => void) => {
@@ -283,7 +303,8 @@ export class Router {
       let c = 0, last = p;
       for (let s = 0; s <= m; s++) {
         const at = s === m ? q : Math.round(v + (dv * (s + 0.5)) / m) * w + Math.round(u + (du * (s + 0.5)) / m), e = M[at];
-        if (!e || (S && at !== last && !this.passes(last, at) && !tight(last % w, (last / w) | 0))) return Infinity;
+        if (!e) return Infinity;
+        if (S && at !== last && !this.passes(last, at)) { if (!tight(last % w, (last / w) | 0)) return Infinity; c += FENCE; }
         if (s < m) c += e * step;
         if (at !== last) over?.(at);
         last = at;
@@ -344,6 +365,10 @@ export class Course {
     const t = Math.max(0, Math.min(1, (m - S[i]) / (S[i + 1] - S[i] || 1)));
     return [L[i][0] + (L[i + 1][0] - L[i][0]) * t, L[i][1] + (L[i + 1][1] - L[i][1]) * t];
   }
+  /** Metres over which it leaves the squares one can stand on, to a goal in the water for example. */
+  tail = 0;
+  /** Is one where the ground ends? */
+  get ended() { return this.tail > 0 && this.off < 9 && this.total - this.tail - this.gone < 9; }
   /** What still lies ahead, for the maps. */
   rest(): [number, number][] { return [this.point(this.gone), ...this.line.slice(this.at + 1).map((p) => [p[0], p[1]] as [number, number])]; }
 }

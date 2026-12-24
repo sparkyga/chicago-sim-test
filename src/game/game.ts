@@ -568,7 +568,8 @@ export class Game {
     if (!w) { hud.setWay(null); return; }
     const d = Math.hypot(w.x - P.x, w.z - P.z);
     const step = doorstep(this.waypoint)!;
-    if (d < 14 || Math.hypot(step.x - P.x, step.z - P.z) < 6) { this.waypoint = null; hud.say(`You are at ${w.label.replace(/^Your /, 'your ')}`); audio.play('found', 0.6); return; }
+    // The middle of a harbor lies in the water: there one has arrived where the ground ends.
+    if (d < 14 || Math.hypot(step.x - P.x, step.z - P.z) < 6 || (!!w.place && E.place?.id === w.place && this.finder.course?.ended)) { this.waypoint = null; hud.say(`You are at ${w.label.replace(/^Your /, 'your ')}`); audio.play('found', 0.6); return; }
     const { left, to } = this.finder.ahead(w.x, w.z); // along the route, if there is one
     hud.setWay(w.label, `${far(left)}${left > 400 ? `, ${minutes(this.finder.eta(left))}` : ''}`, P.yaw - Math.atan2(P.x - to[0], P.z - to[1]));
   }

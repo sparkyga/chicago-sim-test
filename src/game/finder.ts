@@ -69,8 +69,8 @@ export class Finder {
   private update(dt: number) {
     const { g, router: R } = this, P = g.player, w = doorstep(g.waypoint), m = this.mode(), v = Math.hypot(P.vx, P.vz);
     if (v > 1.5 && !g.act) this.pace[m] += (Math.max(PACE[m] * 0.6, v * 0.93) - this.pace[m]) * (1 - Math.exp(-dt / 25));
-    if (g.settled && g.input.active) R.load();
-    R.work(g.input.active ? 2 : 6);
+    if (g.settled && g.input.active) { R.load(); R.ready(this.mode()); }
+    R.work(R.idle ? 1 : g.input.active ? 2 : 6);
     if (!w || g.settings.route === 'off') { if (this.key) { this.key = ''; this.course = null; R.stop(); this.onRoute(); } this.trail.mesh.visible = false; return; }
     // Only once one has settled on a way of travelling: a hop off the bike is not a change of plans.
     if (m !== this.wish) { this.wish = m; this.since = 0; }
@@ -140,8 +140,10 @@ export class Finder {
   private seek(x: number, z: number) {
     const P = this.g.player, from: [number, number] = [P.x, P.z];
     this.knew = this.router.surveyed;
-    this.router.ask(this.way, from, [x, z], (l) => { this.course = l ? new Course(l) : null; if (this.course) { this.course.under = this.router.under(l!); this.was = 0; this.course.follow(this.g.player.x, this.g.player.z); this.lead(this.course, this.way === 'foot' || this.way === 'bike' || this.way === 'car'); } if (!l) this.none = `${from[0]} ${from[1]}`; this.onRoute(); });
+    this.router.ask(this.way, from, [x, z], (l) => { this.course = l ? new Course(l) : null; if (this.course) { this.course.under = this.router.under(l!); this.course.tail = this.tail(this.course, x, z); this.was = 0; this.course.follow(this.g.player.x, this.g.player.z); this.lead(this.course, this.way === 'foot' || this.way === 'bike' || this.way === 'car'); } if (!l) this.none = `${from[0]} ${from[1]}`; this.onRoute(); });
   }
+  /** How much of a line leads on from the last square one can stand on. */
+  private tail(c: Course, x: number, z: number) { const S = this.router.scout, k = c.under[c.under.length - 1], L = c.line, [a, b] = L[L.length - 2]; return k === undefined || Math.hypot(S.x(k) - x, S.z(k) - z) < 9 ? 0 : Math.hypot(a - x, b - z); }
   /** Look for the way to a spot that is only being looked at. Gives null where there is none, as on the lake for somebody on foot. */
   probe(s: Spot, done: (l: Line | null) => void) { const P = this.g.player, t = doorstep(s)!; this.router.ask(this.mode(), [P.x, P.z], [t.x, t.z], done, 'probe'); }
 

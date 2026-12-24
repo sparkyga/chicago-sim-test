@@ -48,9 +48,12 @@ async function walk(a, b, way = 'foot') {
   const ok = !G.waypoint, end = Math.hypot(P.x - goal.x, P.z - goal.z); G.waypoint = null; s.run(0.1); const done = F.course === null; s.run(0.2);
   return { ok, total, k: total / air, time, held, end, done, same: first };
 }
-// The survey of the map comes with the first waypoint. In a game that takes a blink, here twenty seconds of walking would go by.
-G.waypoint = { x: 0, z: 0, label: 'Anywhere' }; for (let i = 0; i < 1000 && !F.router.surveyed; i++) { s.run(1 / 30, null, 1 / 30); await new Promise((r) => setTimeout(r, 5)); } G.waypoint = null; s.run(0.2);
-for (const [a, b, way] of [['grant', 'northbeach'], ['massacre', 'oldtownschool'], ['hamlin', 'alphonsus'], ['musicbox', 'wrigley', 'bike'], ['steppenwolf', 'kostka', 'bike']]) {
+// The survey of the map comes soon after the start. In a game that takes a blink, here twenty seconds of walking would go by.
+await s.go(-459, -3018, {}); if (s.garage.riding) s.garage.forget();
+for (let i = 0; i < 1000 && !F.router.surveyed; i++) { s.run(1 / 30, null, 1 / 30); await new Promise((r) => setTimeout(r, 5)); }
+{ const R = F.router; let n = 0, m = 0; for (; n < 3000 && !(R.maps.size && R.idle && !R.busy); n++) s.run(1 / 60, null, 1 / 60); const early = !G.waypoint; G.waypoint = { x: -900, z: -1900, label: 'Anywhere' }; for (; m < 3000 && !F.course; m++) s.run(1 / 60, null, 1 / 60); const l = F.course?.total ?? 0; G.waypoint = null; s.run(0.2);
+  t.ok(early && n < 3000 && m < 150 && l > 1000, `the map for routes is made while nobody needs it, over ${n} frames, and the first line is there ${m} frames after the waypoint is set`); }
+for (const [a, b, way] of [['grant', 'northbeach'], ['massacre', 'oldtownschool'], ['hamlin', 'alphonsus'], ['musicbox', 'wrigley', 'bike'], ['steppenwolf', 'kostka', 'bike'], ['brewster', 'diverseyharbor']]) {
   const r = await walk(a, b, way), [from, to] = [place(a).n, place(b).n];
   t.ok(r.ok && r.k < 2.2 && r.done, `${way === 'bike' ? 'by bike' : 'on foot'} from ${from} to ${to}, following the arrow: ${r.why ?? `${Math.round(r.total)} m (${r.k.toFixed(2)} times the straight line) in ${r.time.toFixed(0)} s, held up ${r.held} times${r.ok ? '' : `, ends ${r.end.toFixed(0)} m away`}`}`);
 }
@@ -78,6 +81,8 @@ t.ok(existsSync('public/data/ways.bin') && F.router.surveyed && F.router.worst <
   // Two levels: a trail beside the expressway bridge, a path below a street bridge, a trail on a deck over a street.
   const two = [['the trail over the mouth of Diversey Harbor', [1514, -1425], [1514, -1350], 130], ['the path below the Damen Avenue Bridge', [-2353, -943], [-2317, -919], 80], ['the 606 over a street', [-2467, 635], [-2515, 650], 80]].map(([n, a, b, most]) => { const l = R.now('foot', a, b), m = l ? Math.round(span(l)) : 9999; return [`${n} ${m} m`, m <= most]; });
   t.ok(two.every(([, ok]) => ok), `where two levels cross: ${two.map(([n]) => n).join(', ')}`);
+  // Out of a yard with no gate it goes over the nearest fence and not nowhere.
+  const pen = [[-505, -3157], [-1201, -2947]].filter(([x, z]) => R.penned(M, S.at(x, z))), out = pen.map(([x, z]) => R.now('foot', [x, z], [x + 400, z + 300])); t.ok(out.every(Boolean), `out of a closed yard: ${out.map((l) => (l ? `${Math.round(span(l))} m` : 'no way')).join(', ') || 'there is none any more'}`);
   // From one bank of the river to the other, and to the far side of the expressway.
   const door = (id) => { const p = place(id), f = front({ x: p.x, z: p.z, place: id }); return [f.x, f.z]; }, far = PLACES.filter((p) => p.x < -900), here = PLACES.filter((p) => p.x > -300 && p.x < 900), rnd = dice(12), long = []; let most = 0, n = 0;
   for (const way of ['foot', 'bike']) for (let i = 0; i < 10; i++) { const a = far[(rnd() * far.length) | 0], b = here[(rnd() * here.length) | 0], [A, C] = [door(a.id), door(b.id)], l = R.now(way, A, C), k = l ? span(l) / Math.hypot(A[0] - C[0], A[1] - C[1]) : 99; n++; most = Math.max(most, k); if (k > 1.75) long.push(`${way} ${a.id} to ${b.id} ${k.toFixed(2)}`); }
