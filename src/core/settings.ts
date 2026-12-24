@@ -19,6 +19,8 @@ export interface Settings {
   season: 'live' | 'spring' | 'summer' | 'autumn' | 'winter';
   /** People, cars and animals: 0 none, 1 some, 2 more. */
   life: 0 | 1 | 2;
+  /** The way to the waypoint: on the maps, on the ground as well, or not at all. */
+  route: 'maps' | 'ground' | 'off';
   minimap: boolean;
   hints: boolean;
   /** Lower the picture quality by itself when frames get slow. */
@@ -36,13 +38,14 @@ export const DEFAULTS: Settings = {
   renderScale: 1,
   volume: 0.7,
   music: true,
-  musicVolume: 0.6,
+  musicVolume: 0.5,
   musicOften: 'often',
   musicTitle: true,
   time: 'live',
   weather: 'live',
   season: 'live',
   life: 1,
+  route: 'maps',
   minimap: true,
   hints: true,
   auto: true,

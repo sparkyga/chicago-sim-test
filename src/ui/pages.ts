@@ -62,7 +62,9 @@ export class Sections<D extends Desk = Desk> {
   get(id: string) { return this.all.find((s) => s.id === id); }
 
   private rank = (s: Section<D>) => s.order ?? this.usual[s.id] ?? 95;
-  private sorted(l: Section<D>[]) { return l.filter((s) => !s.when || s.when()).sort((a, b) => this.rank(a) - this.rank(b)); }
+  /** Ask a section something. One that fails counts as no, so that the others stay. */
+  asks(s: Section<D>, what: 'when' | 'now', none: boolean) { try { return s[what]?.() ?? none; } catch (e) { console.error(`section ${s.id}`, e); return false; } }
+  private sorted(l: Section<D>[]) { return l.filter((s) => this.asks(s, 'when', true)).sort((a, b) => this.rank(a) - this.rank(b)); }
   /** Those with a name in the list. */
   get list() { return this.sorted(this.all.filter((s) => !s.into || !this.get(s.into))); }
   /** What others have put into a section. */

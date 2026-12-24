@@ -35,7 +35,10 @@ const { open, suite } = require('./lib.cjs');
   const flock = await p.evaluate(async () => {
     const F = sim.game.animals, P = sim.player, C = sim.store.data.counts;
     await sim.teleport(-1430, 1816, 0, 0); sim.advance(1, 1 / 30);
-    const f = F.bands.filter((b) => b.kind === 'pigeon' && !b.perched && !b.flying)[0], n = f.all.length;
+    // Now and then the flock is in the air just then: wait until it is down again.
+    const down = () => F.bands.find((b) => b.kind === 'pigeon' && !b.perched && !b.flying);
+    for (let i = 0; i < 60 && !down(); i++) sim.advance(0.5, 1 / 30);
+    const f = down(), n = f.all.length;
     for (let i = 0; i < 24; i++) { const a = i * 0.26, x = f.x + Math.cos(a) * 10, z = f.z + Math.sin(a) * 10; if (F.land.free(x, z, 0.35) && F.land.clear(x, z, f.x, f.z, 0.2)) { P.x = x; P.z = z; F.last = [x, z]; break; } }
     // As if none had been seen yet.
     for (const k of Object.keys(C)) if (k.startsWith('seen:')) delete C[k];

@@ -16,7 +16,7 @@ const { devices } = require('playwright');
     /** Buttons that can be pressed now must be big enough, on screen and clear of each other. */
     const layout = (what) => run((what) => {
       const seen = (e) => { for (let q = e; q; q = q.parentElement) { const s = getComputedStyle(q); if (s.visibility === 'hidden' || s.display === 'none' || +s.opacity === 0) return false; } return true; };
-      const L = [...document.querySelectorAll('.touch button, .hud .prompt, .answers button, .ring button, .tabs button, .live, .start .go, .spot .go')].filter((e) => e.offsetParent !== null && seen(e)).map((e) => ({ n: e.textContent.trim().slice(0, 16) || e.getAttribute('aria-label'), r: e.getBoundingClientRect(), tab: !!e.closest('.tabrow'), round: !!e.closest('.ring'), live: e.classList.contains('live') })), bad = [];
+      const L = [...document.querySelectorAll('.touch button, .hud .prompt, .answers button, .ring button, .tabs button, .sections button, .live, .start .go, .spot .go')].filter((e) => e.offsetParent !== null && seen(e)).map((e) => ({ n: e.textContent.trim().slice(0, 16) || e.getAttribute('aria-label'), r: e.getBoundingClientRect(), tab: !!e.closest('.tabrow, .sections'), round: !!e.closest('.ring'), live: e.classList.contains('live') })), bad = [];
       for (const a of L) {
         if (!a.live && (a.r.width < 40 || a.r.height < 40)) bad.push(`${a.n} is ${Math.round(a.r.width)}x${Math.round(a.r.height)}`);
         if (!a.tab && (a.r.left < 0 || a.r.top < 0 || a.r.right > innerWidth + 0.5 || a.r.bottom > innerHeight + 0.5)) bad.push(`${a.n} is off screen`);

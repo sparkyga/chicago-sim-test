@@ -22,7 +22,7 @@ const TIN: Favor = {
 export function neighbors(g: Game) {
   const F = favors(g, LILY, TIN);
   const lorna: Local = {
-    id: 'lorna', name: 'Lorna', job: 'birder', x: 853.7, z: -3214.2, yaw: WEST, mode: 'shout', scale: 0.97, hours: [5, 21],
+    id: 'lorna', name: 'Lorna', job: 'birder', x: 853.7, z: -3214.2, yaw: WEST, mode: 'stand', scale: 0.97, hours: [5, 21],
     folk: { skin: 0xe3ad88, hair: 0xa9a7a3, top: 0x6f7a5c, low: 0x5b564a, accent: 0x8a7f63, wear: WEAR.cap | WEAR.vest },
     lines: F.lines(LILY, [
       (q) => `Shh. ${month(q) < 3 || month(q) > 11 ? 'There may be an owl. There may also be a pine cone.' : month(q) > 5 && month(q) < 9 ? 'Green heron, second branch. No, that is a leaf.' : 'Warblers. They came a thousand miles and they are the size of a thumb.'}`,
@@ -34,7 +34,7 @@ export function neighbors(g: Game) {
     then: () => F.offer(LILY),
   };
   const walt: Local = {
-    id: 'walt', name: 'Walt', job: 'chess player', x: 2084.86, z: 959.8, yaw: WEST, mode: 'sit', hours: [7, 23],
+    id: 'walt', name: 'Walt', job: 'chess player', x: 2084.86, z: 959.8, yaw: WEST, mode: 'sit', seat: 0.45, hours: [7, 23],
     folk: { skin: 0x704327, hair: 0xa9a7a3, top: 0x5a6b78, low: 0x3f4247, accent: 0x6d5f4c, wear: WEAR.vest },
     lines: [
       'I play both sides. So far it is even.',

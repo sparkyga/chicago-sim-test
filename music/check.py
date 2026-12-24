@@ -2,6 +2,7 @@
 
     python music/check.py                  reads every score again (seconds; no sound)
     python music/check.py late-train       the score, and the file in public/music
+    python music/check.py late-train --at 89   who makes which tones at that second: for shrill, muddy or crowded moments
 
 A limit that is broken on purpose is excused in the score: t.excuse("silence", "the wait before the last verse is the point"), and
 notes that are meant to rub with t.allow(bar, to, "why").
@@ -89,8 +90,8 @@ def bar_of(t, s):
     return i + (s - g[i]) / (g[i + 1] - g[i])
 
 
-def free(t, bar):
-    return any(a <= bar * t.meter + 1e-6 < b for a, b, _ in t.free)
+def free(t, bar, what=""):
+    return any(a <= bar * t.meter + 1e-6 < b and w in ("", what) for a, b, _, w in t.free)
 
 
 def rubs(t, ns):
@@ -105,7 +106,7 @@ def rubs(t, ns):
             if both < 0.12 or not gap:
                 continue
             x, bar = (min(m, n), max(m, n)), bar_of(t, c)
-            key = (x, round(bar * 2))
+            key, who = (x, round(bar * 2)), (p, q) if m < n else (q, p)
             if key in seen or free(t, bar):
                 continue
             if p == q and t.parts[p].kind == "note" and t.parts[p].voice not in SUSTAIN and c - a > 0.25:
@@ -113,9 +114,9 @@ def rubs(t, ns):
             # A major seventh turned over (b and c side by side) is a colour high up and only if both belong to the chord.
             ch = t.chord_at(bar * t.meter)
             if gap in (1, 13) and both > 0.3 * beat and both > 0.2 and not (gap == 1 and x[0] >= 59 and ch.has(m) and ch.has(n) and both < 1.2):
-                bad.append((bar, p, q, x, both)), seen.add(key)
-            elif theory.muddy(*x) and both > 0.3:
-                low.append((bar, p, q, x, both)), seen.add(key)
+                bad.append((bar, *who, x, both)), seen.add(key)
+            elif theory.muddy(*x) and both > 0.3 and not free(t, bar, "low"):
+                low.append((bar, *who, x, both)), seen.add(key)
     return bad, low
 
 
@@ -134,7 +135,7 @@ def strangers(t):
             long_ += 1
             if ch.has(m):
                 continue
-            if m % 12 not in theory.scale(t.key):
+            if m % 12 not in theory.scale(t.key_at(beat)):
                 # the next chord may explain it
                 if not t.chord_at(beat + 0.75).has(m):
                     out.append((bar, p.name, m, ch.name))
@@ -163,6 +164,20 @@ def melody(t, p):
     longest = max(longest, at[-1] - run)
     leaps = [i for i in range(len(d) - 1) if abs(d[i]) > 7 and np.sign(d[i + 1]) == np.sign(d[i]) and abs(d[i + 1]) > 2]
     return dict(low=ms.min(), high=ms.max(), step=np.mean(np.abs(d) <= 2), leap=np.mean(np.abs(d) > 7), peak=bar_of(t, t.time(at[int(ms.argmax())])), rest=rests / max(1e-9, at[-1] - at[0]), breath=longest, onward=len(leaps), same=np.mean(d == 0))
+
+
+def doubled(t, who, ns):
+    """How much of the time a lead sounds somebody else has the same note, and who. A listener then hears one voice less than was written."""
+    mine, by, both, all_ = [n for n in ns if n[4] == who], {}, 0.0, 0.0
+    for a, b, m, v, p in mine:
+        at = np.zeros(max(1, int((b - a) * 50)), bool)
+        for c, d, n, w, q in ns:
+            if q != who and n == m and min(b, d) > max(a, c) + 0.05:
+                i, j = int((max(a, c) - a) * 50), int((min(b, d) - a) * 50)
+                at[i:j] = True
+                by[q] = by.get(q, 0) + (j - i) / 50
+        both, all_ = both + at.sum() / 50, all_ + len(at) / 50
+    return both / max(all_, 1e-9), sorted(by, key=lambda q: -by[q])
 
 
 def outer(t):
@@ -227,6 +242,8 @@ def score(t, r):
         if p.level >= -3 and p.voice not in SUSTAIN and not p.broken and (q := melody(t, p)):
             r.say("line", q["leap"] < 0.35 and q["onward"] < 4 and q["breath"] < (t.meter * 5 if t.kind == "calm" else 99),
                   f"{p.name}: {theory.name(q['low'])} to {theory.name(q['high'])}, highest in bar {q['peak']:.0f} of {t.bars:g}, {q['step']:.0%} steps, {q['leap']:.0%} wide leaps ({q['onward']} go on the same way), silent {q['rest']:.0%}, longest phrase {q['breath']:.0f} beats", soft=True)
+            same, by = doubled(t, p.name, ns)
+            r.say("doubled", same < 0.3, f"{p.name}: {same:.0%} of the time {' and '.join(by[:2]) or 'nobody'} {'have' if len(by[:2]) > 1 else 'has'} the same note" + ("" if same < 0.3 else ": whoever leads owns the octave, move them out of it"), soft=True)
     a, M = again(t)
     r.within("again", a, L["again"], " of the bars were there before, note for note", "{:.2f}")
     if ns:
@@ -272,19 +289,22 @@ def sound(t, x, r, facts=None):
     m = x.mean(0)[:x.shape[1] // k * k].reshape(-1, k) * np.hanning(k)
     P = np.abs(np.fft.rfft(m, axis=1)) ** 2
     f = np.arange(P.shape[1]) * SR / k
-    P = P[P.sum(1) > P.sum(1).max() * 1e-3]
+    on = np.where(P.sum(1) > P.sum(1).max() * 1e-3)[0]
+    P = P[on]
     tot = P[:, (f > 60) & (f < 12000)].sum(1)
     mud = 10 * np.log10(P[:, (f >= 200) & (f < 400)].sum(1) / tot + 1e-9)
     r.say("mud", np.mean(mud > -1.6) < 0.25, f"200 to 400 Hz: {np.median(mud):.1f} dB of the whole, nearly alone {np.mean(mud > -1.6):.0%} of the time")
     third = np.array([P[:, (f >= c / 2 ** (1 / 6)) & (f < c * 2 ** (1 / 6))].sum(1) for c in (2000, 2520, 3175, 4000, 5040)])
     harsh = 10 * np.log10(third.max(0) / tot + 1e-9)
-    r.say("harsh", np.percentile(harsh, 98) < (-6.5 if t.kind == "groove" else -9), f"loudest third of an octave from 2 to 5 kHz: {np.percentile(harsh, 98):.1f} dB of the whole in the worst moments")
+    r.say("harsh", np.percentile(harsh, 98) < (-6.5 if t.kind == "groove" else -9), f"loudest third of an octave from 2 to 5 kHz: {np.percentile(harsh, 98):.1f} dB of the whole in the worst moments, such as {on[harsh.argmax()] * k / SR:.0f} s (bar {bar_of(t, on[harsh.argmax()] * k / SR):.1f})")
     # A whistle: one narrow line that stands out of the average for the whole track.
     A = 10 * np.log10(P.mean(0) + 1e-12)
     i = np.where((f > 2000) & (f < 9000))[0]
     from scipy.ndimage import median_filter
     lift = A[i] - median_filter(A, 61)[i]
-    r.say("whistle", lift.max() < 22, f"{f[i][lift.argmax()]:.0f} Hz stands {lift.max():.0f} dB out of its surroundings")
+    j = i[lift.argmax()]
+    part_ = 10 * np.log10(P[:, j - 2:j + 3].sum() / tot.sum())
+    r.say("whistle", lift.max() < 22 or part_ < -28, f"{f[j]:.0f} Hz stands {lift.max():.0f} dB out of its surroundings, {part_:.0f} dB of the whole")
     r.say("dc", np.abs(x.mean(1)).max() < 1e-3, f"{np.abs(x.mean(1)).max():.5f}")
     c = float(np.corrcoef(x)[0, 1])
     lo = band(x, None, 140, 4)
@@ -308,6 +328,25 @@ def sound(t, x, r, facts=None):
         r.say("held", facts["held"] < (7 if t.kind == "groove" else 4), f"the limiter presses single peaks down by {facts['held']:.1f} dB at most: more is heard as a gulp")
         r.say("leaned", np.abs(d).max() < 2.95, f"the master moved the balance by {d.min():+.1f} to {d.max():+.1f} dB", soft=True)
     return s, o, oref, b, ref
+
+
+def moment(t, second):
+    """The strongest tones of every part at one moment, and how loud each part is there."""
+    from studio import desk
+    desk._track, t._src = t, desk._source()
+    print(f"{t.title}, {second:g} s, bar {bar_of(t, second):.1f}, {t.chord_at(bar_of(t, second) * t.meter).name}")
+    for p in t.parts.values():
+        f = desk._make(p.name)
+        x = np.load(f[1]).mean(0) * desk.db(-24 + p.level - f[2])
+        Path(f[1]).unlink()
+        m = x[max(0, int((second - 0.09) * SR)):int((second + 0.1) * SR)]
+        S, hz_, got = np.abs(np.fft.rfft(m * np.hanning(len(m)), 1 << 16)), np.arange((1 << 15) + 1) * SR / (1 << 16), []
+        for _ in range(5):
+            i = int(S.argmax())
+            got.append((hz_[i], 20 * np.log10(S[i] + 1e-9)))
+            S[(hz_ > hz_[i] - 25) & (hz_ < hz_[i] + 25)] = 0
+        if got[0][1] > -20:
+            print(f"  {p.name:12s}" + "   ".join(f"{a:5.0f} Hz {d:3.0f} dB" for a, d in sorted(got) if d > got[0][1] - 30))
 
 
 def tuning(x):
@@ -396,8 +435,12 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("names", nargs="*")
     p.add_argument("--picture", action="store_true")
+    p.add_argument("--at", type=float, help="a second of the track")
     o = p.parse_args()
     bad = 0
+    if o.at is not None:
+        moment(load(o.names[0]), o.at)
+        return
     for n in o.names or names():
         f = FILES / f"{n}.mp3"
         x = master.load(f) if o.names and f.exists() else None

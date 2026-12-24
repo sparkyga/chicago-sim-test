@@ -125,7 +125,7 @@ def _voicings(c, n, lo, hi, rub):
         base = 3.0 * (c.root in some and n < 5 and c.bass == c.root) + 1.0 * (fifth in some and len(c.tones) > n)
         for v in product(*(spots[p] for p in some)):
             v = tuple(sorted(v))
-            if any(muddy(a, b) for a, b in combinations(v, 2)) or any(b - a > 12 for a, b in zip(v[1:], v[2:])) or v[-1] - v[0] < 7:
+            if any(muddy(a, b) for a, b in combinations(v, 2)) or any(b - a > 12 for a, b in zip(v[1:], v[2:])) or (n > 2 and v[-1] - v[0] < 7):
                 continue
             pairs = [b - a for a, b in combinations(v, 2)]
             if 13 in pairs or 25 in pairs or (1 in pairs and not rub):
