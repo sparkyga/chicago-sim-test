@@ -28,7 +28,7 @@ The courses, the easy ones first: Pylon laps, Shoreline run (inside the breakwat
 
 - Everybody starts afloat, so everybody has the same takeoff. Low is fast. Weather never decides.
 - The dotted line shows a safe way, not the best one. On the river it leads over the bridges. Under them is faster.
-- Medals are measured: simulated newcomers get bronze, practised ones silver, good ones gold. The fourth lies one to two seconds above the best line known.
+- Medals are measured: simulated newcomers get bronze (with mouse or thumb silver on the slalom and the lamps), practised ones silver, good ones gold. The fourth lies 0.7 to 2.2 seconds above the best line known.
 - A landing is judged by where it stops (60), where it touches down (25) and the middle of the lane (15). Engine after touching down and bounces cost points. How softly one lands is not judged, because the plane flares by itself.
 - After a round only the keys stay on the screen that one still needs.
 - The plane always levels out by itself. No wind, no torque, no engine trouble.
@@ -37,7 +37,7 @@ The courses, the easy ones first: Pylon laps, Shoreline run (inside the breakwat
 
 ## Tested
 
-- All 34 headless suites and the data tests pass on the merged state. `plane` 47 checks, `airraces` 46, `races` 51, `courses` 24. The check for the camera under a bridge fails without the change (2.0 m from the plane instead of 11.7 m).
+- All 36 headless suites (637 checks) and the data tests pass on the merged state. `plane` 47 checks, `airraces` 46, `races` 51, `courses` 24. The check for the camera under a bridge fails without the change (2.0 m from the plane instead of 11.7 m).
 - Browser suites: twelve of thirteen pass, the list is at the end.
 - Simulated people, eight flights each with mouse, keys and thumb, median seconds:
 
@@ -55,7 +55,7 @@ The courses, the easy ones first: Pylon laps, Shoreline run (inside the breakwat
 - 30 and 144 frames a second give the same time to the first gate within 0.02 s.
 - With a controller and nothing else: takeoff, turns, roll, loop, landing, a race with restart and leaving.
 - Cost to draw: plane 14,000 triangles in 45 calls (63 before), a course at most 12,000 in 15, the full beach 100,000 in 34, jetty with the plane 22,000 in 65. The game code of the tricks minute takes 0.2 ms a frame.
-- Loading at top speed (68 m/s): the ground was always there, at least 540 m ahead with desktop settings and 330 m with phone settings.
+- Loading at top speed (68 m/s), measured before the last merges: the ground was always there, at least 540 m ahead with desktop settings and 330 m with phone settings.
 - Pictures looked at: every course from the chase camera, some from the seat, by day and night, on phones both ways round, jetty in snow.
 
 ![Three judges](plane-gulls.jpg)
