@@ -40,8 +40,10 @@ function bones(b) {
 function solo(name, length, f, speed = 0) {
   const A = new Avatar(look);
   let t = 0;
-  return { name, length, go: 0, step(dt) { if (speed) A.root.position.x += speed * dt; f(A, dt, t); t += dt; this.go += speed * dt; }, shot: () => { A.root.updateMatrixWorld(true); return { T: triangles(A.root, new THREE.Matrix4().copy(A.root.matrixWorld).invert()), J: joints(A) }; } };
+  return { name, length, go: 0, step(dt) { if (speed) A.root.position.x += speed * dt; f(A, dt, t); t += dt; this.go += speed * dt; }, shot: () => { A.root.updateMatrixWorld(true); return { T: loose(triangles(A.root, new THREE.Matrix4().copy(A.root.matrixWorld).invert())), J: joints(A) }; } };
 }
+/** Whatever else a module given with --with wants in the picture right now, such as a ball: `things()` gives objects in the frame of the figure. */
+const loose = (T) => { for (const o of X.things?.() ?? []) triangles(o, undefined, T); return T; };
 const code = (args, src) => (0, eval)(`(${args}) => { ${src} }`), of = (list, name, kind) => { const e = list.find((q) => (q.id ?? q) === name); if (!e) { console.log(`No ${kind} called ${name}. There are: ${list.map((q) => q.id ?? q).join(', ')}`); process.exit(1); } return e; };
 Object.assign(globalThis, { THREE, X, stand: avatar.stand, HIP: avatar.HIP, ANKLE: avatar.ANKLE });
 
@@ -50,7 +52,7 @@ const kinds = {
   async emote(s) { await ready; const [id, n = '0'] = s.split('#'), e = of(EMOTES, id, 'gesture'), m = e.motion?.(Number(n)); let q = 0; return solo(`emote:${s}`, (e.length ?? 3) + 0.3, (A, dt, t) => { if (!q++) for (let i = 0; i < 40; i++) A.update(1 / FPS, 'stand', 0); if (e.length && t > e.length) A.update(dt, 'stand', 0); else A.update(dt, 'ride', 0, m ? { motion: { motion: m.motion, t: t + (m.from ?? 0) } } : { pose: e.pose(t) }); }); },
   async gait(s) { await ready; const [g, v = '0', style] = s.split('@'), V = Number(v); const q = solo(`gait:${s}`, g === 'stand' && Math.abs(V) > 0.3 ? 1.2 : 2, (A, dt) => A.update(dt, g, g === 'air' ? 0 : V, { vy: g === 'air' ? V : 0, style }), g === 'air' ? 0 : V); for (let i = 0; i < 90; i++) q.step(1 / FPS); q.go = 0; return q; },
   seat(id) { const d = of(VEHICLES.filter((v) => v.seat), id, 'seat'); const q = solo(`seat:${id}`, 1, (A, dt) => A.update(dt, 'ride', 0, { pose: d.seat })); for (let i = 0; i < 60; i++) q.step(1 / FPS); return q; },
-  pose(s) { const v = (0, eval)(`(${s})`), f = typeof v === 'function' ? v : () => v; return solo('pose', 2, (A, dt, t) => A.snap(f(t))); },
+  pose(s) { const v = (0, eval)(`(${s})`), f = typeof v === 'function' ? v : () => v; return solo(X.title?.(s) ?? 'pose', X.length?.(s) ?? 2, (A, dt, t) => A.snap(f(t))); },
   js(s) { const f = code('A, t, dt, X', s); return solo('js', 2, (A, dt, t) => f(A, t, dt, X)); },
   body(s) {
     const f = code('b, t, dt, B, rig, X, F', s), b = new Body(), F = new Figure(), D = opt.doll ? doll(look) : null;
@@ -136,7 +138,7 @@ async function main() {
     const i = what.indexOf(':'), kind = what.slice(0, i);
     if (!kinds[kind]) { console.log(`What is ${what}? Kinds: ${Object.keys(kinds).join(', ')}`); process.exit(1); }
     let S;
-    try { S = await kinds[kind](what.slice(i + 1)); } catch (e) { console.log(`${what}: ${e.message}`); continue; }
+    try { S = await kinds[kind](what.slice(i + 1)); } catch (e) { console.log(`${what}: ${process.env.TRACE ? e.stack : e.message}`); continue; }
     const from = Number(opt.from), to = Number(opt.to ?? S.length), at = opt.at ? opt.at.split(',').map(Number) : Array.from({ length: n }, (_, k) => from + ((to - from) * k) / Math.max(1, n - 1)), g = Number(opt.ghost), last = Math.max(...at), shots = [], ghosts = [], line = [];
     const t0 = performance.now(), dt = 1 / FPS / Number(opt.slow), want = at.flatMap((t, k) => [{ t, k, main: true }, ...(k < at.length - 1 ? Array.from({ length: g }, (_, j) => ({ t: t + ((at[k + 1] - t) * (j + 1)) / (g + 1), k })) : [])]).sort((a, b) => a.t - b.t);
     S.step(1e-4);
