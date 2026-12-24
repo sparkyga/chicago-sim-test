@@ -13,7 +13,7 @@ import { Shape } from '../../world/build/shape';
 import { C } from '../../world/classes';
 import { inRing } from '../../world/collision';
 import { iceAt, onIce, OVER, SHEETS, sweep } from '../ice';
-import { behead, eyes } from './acting';
+import { eyes, inside } from './acting';
 import { act, AT, row } from './keys';
 import type { Water } from './kinds';
 import { auger } from './moves';
@@ -133,10 +133,10 @@ export class IceField {
     const bit = solid(S), at = 0.4;
     let k = 0, turn = 0, speed = 0, sink = 0, noise = 0, seen = 0 /* 1 through the eyes, 2 from outside */, done = -1;
     const motion: Motion & { grips: [number, number] } = { length: 1, loop: false, grips: [0.95, 0.7], sample(_t, o) { o.hips.set(b.hips); o.q.set(b.q); } };
-    P.vx = P.vz = 0; P.autoRun = false; A.ghost('none');
+    P.vx = P.vz = 0; P.autoRun = false;
     A.root.add(bit);
     const hole = new THREE.Mesh(new THREE.CircleGeometry(0.15, 20).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0x0a151b, transparent: true, opacity: 0 })); hole.position.set(h.x, h.y + 0.012, h.z); g.stage.scene.add(hole);
-    const clean = () => { behead(A, false); bit.removeFromParent(); bit.geometry.dispose(); hole.removeFromParent(); hole.geometry.dispose(); hole.material.dispose(); };
+    const clean = () => { bit.removeFromParent(); bit.geometry.dispose(); hole.removeFromParent(); hole.geometry.dispose(); hole.material.dispose(); };
     const face = h.yaw, eye = new THREE.Vector3(), now = new THREE.Vector3(), cf = cos(face + PI / 2), sf = sin(face + PI / 2);
     auger.at(auger.from, r); act(b, r); eyes(b, eye);
     g.act = {
@@ -153,9 +153,9 @@ export class IceField {
         if (done >= 0 && (done += dt) > 0.75) { g.act = null; clean(); this.open(h); this.sit(h); }
       },
       view: (dt) => { // from the side, low enough to see the bit go in
-        const first = g.store.data.camera.foot === 'first'; behead(A, first, P.yaw - face);
+        const first = g.store.data.camera.foot === 'first';
         if (seen !== (first ? 1 : 2)) { seen = first ? 1 : 2; P.pitch = first ? -1.12 : -0.3; P.yaw = first ? face : face + 0.85; g.rig.cut(); }
-        if (first) { eye.lerp(eyes(b, now), 1 - Math.exp(-6 * dt)); g.rig.first(P.x + eye.x * cf + eye.z * sf, P.y + eye.y, P.z - eye.x * sf + eye.z * cf, P.yaw, P.pitch); return true; }
+        if (first) { eye.lerp(eyes(b, now), 1 - Math.exp(-6 * dt)); g.rig.first(P.x + eye.x * cf + eye.z * sf, P.y + eye.y, P.z - eye.x * sf + eye.z * cf, P.yaw, P.pitch); return inside(P.yaw - face); }
         g.rig.third(dt, P.x, P.y + 0.95, P.z, P.yaw, P.pitch, 2.9, 0); return true;
       },
       pose: (dt) => {

@@ -14,7 +14,7 @@ import { Shape } from '../../world/build/shape';
 import { C } from '../../world/classes';
 import { Radio } from '../baseball/radio';
 import { chair } from '../jobs/dibs';
-import { behead } from './acting';
+import { inside } from './acting';
 import { act, AT, Flow, Keys, row } from './keys';
 import { SIGN, Signs } from './tackle';
 
@@ -114,10 +114,10 @@ export function smelt(g: Game) {
     const take = () => {
       const P = g.player, A = g.avatar, b = new Body(), flow = new Flow(), r = row(), now = row();
       let hold = 0, was = '', bite = -1, mouse = false, seen = first(), told = false;
-      busy = true; g.avatar.ghost('none'); P.x = AT0.x + STAND; P.z = AT0.z; P.y = sea + DECK + 0.014; P.eyeY = P.y + 1.66; P.vx = P.vy = P.vz = 0; P.autoRun = false; P.yaw = -PI / 2 - (first() ? 0 : 0.62); P.pitch = first() ? -0.5 : -0.4; g.rig.cut();
+      busy = true; P.x = AT0.x + STAND; P.z = AT0.z; P.y = sea + DECK + 0.014; P.eyeY = P.y + 1.66; P.vx = P.vy = P.vz = 0; P.autoRun = false; P.yaw = -PI / 2 - (first() ? 0 : 0.62); P.pitch = first() ? -0.5 : -0.4; g.rig.cut();
       const motion: Motion & { grips: [number, number] } = { length: 1, loop: false, grips: [0.95, 0.95], sample(_t, o) { o.hips.set(b.hips); o.q.set(b.q); } };
       const down = (ev: MouseEvent) => { if (ev.button === 0 && g.input.locked) mouse = true; }, up = () => { mouse = false; }; addEventListener('mousedown', down); addEventListener('mouseup', up);
-      const clean = () => { busy = false; pull = null; behead(g.avatar, false); removeEventListener('mousedown', down); removeEventListener('mouseup', up); };
+      const clean = () => { busy = false; pull = null; removeEventListener('mousedown', down); removeEventListener('mouseup', up); };
       pull = (dt) => {
         dip.step(dt, g.input.held('Space') || mouse);
         for (const c of dip.cues) {
@@ -138,7 +138,7 @@ export function smelt(g: Game) {
       g.act = {
         title: 'Smelt', note: 'Wait for the silver, then hold', why: 'Let go of the rope first', easy: true, keys: [key('Space', 'Space', 'Lift'), key('KeyE', 'E', 'Leave'), key('KeyV', 'V', 'View')],
         update: () => { if (g.input.hit('KeyE')) { g.input.eat('KeyE'); g.act = null; clean(); } },
-        view: (dt) => { if (first() !== seen) { seen = first(); P.yaw = -PI / 2 - (seen ? 0 : 0.62); P.pitch = seen ? -0.5 : -0.4; g.rig.cut(); } behead(g.avatar, seen, P.yaw + PI / 2); if (seen) { g.rig.first(P.x, P.eyeY, P.z, P.yaw, P.pitch); return true; } const tall = innerHeight > innerWidth; g.rig.third(dt, P.x + (tall ? 1.1 : 1.35), P.y + 0.55, P.z, P.yaw, P.pitch, tall ? 5.4 : 4.5, 0); return true; }, // from the left, so that one sees over the edge into the light
+        view: (dt) => { if (first() !== seen) { seen = first(); P.yaw = -PI / 2 - (seen ? 0 : 0.62); P.pitch = seen ? -0.5 : -0.4; g.rig.cut(); } if (seen) { g.rig.first(P.x, P.eyeY, P.z, P.yaw, P.pitch); return inside(P.yaw + PI / 2); } const tall = innerHeight > innerWidth; g.rig.third(dt, P.x + (tall ? 1.1 : 1.35), P.y + 0.55, P.z, P.yaw, P.pitch, tall ? 5.4 : 4.5, 0); return true; }, // from the left, so that one sees over the edge into the light
         pose: (dt) => {
           const lifting = dip.up > 0 && dip.hang < 0 && dip.up > wind, id2 = bite >= 0 ? 'bite' : lifting ? 'haul' : 'rest';
           if (lifting) hold += dt; if (bite >= 0 && (bite += dt) > 1.15) bite = -1;

@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import type { Motion } from '../../anim/clips';
 import { B, Body } from '../../anim/rig';
-import { PARTS } from '../../anim/skin';
 import { reach, type Reach } from '../../anim/solve';
 import type { Avatar } from '../../game/avatar';
 import { SHOW, TOSS, type Angler } from './angler';
@@ -17,14 +16,8 @@ const clamp = (v: number, a = 0, b = 1) => min(b, max(a, v)), smooth = (t: numbe
 /** Seconds from the moment the button is let go until the line leaves the rod. */
 export const LEAVES = 0.22;
 
-const GHOST = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
-/** What one sees of oneself: everything but the head. */
-const OWN = PARTS.filter((p) => p !== 'head' && p !== 'eyes' && p !== 'lids');
-/** Seen from inside, the head is in the way. For acts that place the camera at the eyes themselves; the game shows the whole figure again after each of their views. `turned` is the angle between the view and the body: over the shoulder one would look into an empty collar, so there is nothing at all. */
-export function behead(A: Avatar, on: boolean, turned = 0) {
-  A.figure.only(on ? (Math.cos(turned) < 0.2 ? [] : OWN) : null);
-  A.part('head').traverse((o) => { if (o instanceof THREE.Mesh) { o.userData.mat ??= o.material; o.material = on ? GHOST : o.userData.mat; } });
-}
+/** For a view through the eyes: one's own body without the head, or nothing of it when one looks back over the shoulder, into an empty collar. `turned` is the angle between the view and the body. */
+export const inside = (turned: number): 'own' | 'all' => (Math.cos(turned) < 0.2 ? 'all' : 'own');
 
 const HEAD = new THREE.Quaternion();
 /** Where the eyes of a posed body are, in the figure's own frame. */

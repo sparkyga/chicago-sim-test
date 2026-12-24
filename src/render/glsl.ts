@@ -1,7 +1,7 @@
 /** Shader code shared by every material: hashes, sky colour, weather on
  *  surfaces, street-lamp light and fog. */
 export const LIB = /* glsl */ `
-uniform float uTime, uNight, uWet, uSnow, uLitP;
+uniform float uTime, uNight, uWet, uSnow, uIce, uLitP;
 uniform vec3 uSunDir, uSunCol, uSkyTop, uSkyMid, uSkyLow;
 uniform vec2 uFog;
 uniform sampler2D uAux;
@@ -45,7 +45,7 @@ vec3 weathered(vec3 c, vec3 n, vec2 w, float hold) {
   c *= 1.0 - uWet * (0.12 + 0.26 * up);
   if (uSnow > 0.0) {
     float k = vnoise(w * 0.22) * 0.55 + vnoise(w * 1.3) * 0.45;
-    c = mix(c, vec3(0.80, 0.85, 0.92), up * smoothstep(1.02 - uSnow * hold, 1.22 - uSnow * hold, k + 0.18));
+    c = mix(c, vec3(0.94, 0.97, 1.015), up * smoothstep(1.02 - uSnow * hold, 1.22 - uSnow * hold, k + 0.18));
   }
   return c;
 }

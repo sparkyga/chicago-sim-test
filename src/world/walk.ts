@@ -42,6 +42,8 @@ const CELL = 4, K = 11, key = (i: number, j: number) => (i + 8192) * 16384 + j +
 /** All hand-built floors that are present now. */
 export class Walks {
   private cells = new Map<number, { o: number; f: Floors }[]>();
+  /** Goes up whenever a floor comes or goes. */
+  version = 0;
   private steps = new Set<Flight>();
 
   private each2(f: Floors, o: number, go: (k: number) => void) {
@@ -52,9 +54,10 @@ export class Walks {
   /** Height of a step that is drawn over a point where the slope is `y` high, or `y` itself. */
   step(x: number, z: number, y: number) { for (const s of this.steps) { const t = treadAt(s, x, z); if (t !== null && Math.abs(t - y) < Math.abs(s.rise) + 0.03) return t; } return y; }
 
-  add(f: Floors) { for (const s of f.flights) this.steps.add(s); for (let o = 0; o < f.tri.length; o += K) this.each2(f, o, (k) => { const c = this.cells.get(k); if (c) c.push({ o, f }); else this.cells.set(k, [{ o, f }]); }); }
+  add(f: Floors) { this.version++; for (const s of f.flights) this.steps.add(s); for (let o = 0; o < f.tri.length; o += K) this.each2(f, o, (k) => { const c = this.cells.get(k); if (c) c.push({ o, f }); else this.cells.set(k, [{ o, f }]); }); }
 
   remove(f: Floors) {
+    this.version++;
     for (const s of f.flights) this.steps.delete(s);
     const seen = new Set<number>();
     for (let o = 0; o < f.tri.length; o += K) this.each2(f, o, (k) => seen.add(k));
