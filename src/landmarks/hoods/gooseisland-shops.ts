@@ -3,6 +3,7 @@ import type { Shape } from '../../world/build/shape';
 import { each, glaze, mine, volume, win } from '../exteriors/facade';
 import { box, write, type Kit } from '../exteriors/kit';
 import { flat, type XZ } from '../exteriors/roofs';
+import { rnd } from '../exteriors/townhouses';
 import { apron } from './gooseisland-river';
 import { ring4 } from './gooseisland-theatre';
 import { ironFence, parkSign, playground, theatreMarquee } from './parts';
@@ -96,4 +97,26 @@ export function cloverPark(k: Kit) {
   { const p = k.at(-1132, -225.2, 0.015), D = p.draw, W = 18, d = 8.4, n = 6, q = (x: number, z: number, h: number) => [x, p.under(x, z) + h, z]; for (let i = 0; i < n; i++) for (const s of [-1, 0]) { const x0 = -W / 2 + (W * i) / n, x1 = x0 + W / n, z0 = (s * d) / 2, z1 = z0 + d / 2; D.quad(q(x0, z1, 0.05), q(x1, z1, 0.05), q(x1, z0, 0.05), q(x0, z0, 0.05), 0x8d8c88, CUT); }
     for (const [x0, x1, z0, z1] of [[-8.6, 8.6, -4, -3.9], [-8.6, 8.6, 3.9, 4], [-8.6, -8.5, -4, 4], [8.5, 8.6, -4, 4], [-0.05, 0.05, -4, 4], [-4.6, -4.5, -1.8, 1.8], [4.5, 4.6, -1.8, 1.8]]) { const m = x1 - x0 > 4 ? 6 : 1; for (let i = 0; i < m; i++) { const a = x0 + ((x1 - x0) * i) / m, b = x0 + ((x1 - x0) * (i + 1)) / m; D.quad(q(a, z1, 0.065), q(b, z1, 0.065), q(b, z0, 0.065), q(a, z0, 0.065), 0xe6e2d2); } }
     for (const s of [1, -1]) { const y = p.under(s * 8.9, 0); D.cyl(s * 8.9, 0, y - 0.2, y + 3.3, 0.09, 0.08, 8, 0x8d9497, G); p.post(s * 8.9, 0, 0.12, y - 0.2, y + 3); D.beam([s * 8.9, y + 3.2, 0], [s * 8, y + 3.3, 0], 0.09, 0x8d9497, G); D.box(s * 7.95, y + 3.35, 0, 0.05, 1, 1.6, 0xe9e8e2); D.tube(Array.from({ length: 13 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return [s * 7.66 + Math.cos(a) * 0.23, y + 3.05, Math.sin(a) * 0.23]; }), Array(13).fill(0.02), 4, 0xd1552c, G, false); } }
+}
+
+/** The Ludlow, 2032 N Clybourn: works of 1913 where machines for setting type were made, flats and shops since 2024. Red brick, wide windows in fours between piers with
+ *  caps of stone, woven brick under the upper row. All four walls are drawn after the photographs of the one towards the southeast. */
+const LUDLOW: XZ[] = [[-916.2, 140.9], [-912.5, 163.6], [-845.3, 229.2], [-816.3, 199.8], [-896.9, 121.3]];
+export function ludlow(k: Kit) {
+  const RED = 0x8e4a3e, WEAVE = 0x74392f, STONE = 0xcdc2a8, FR = 0x26282a, H = 13.4;
+  LUDLOW.forEach((a, i) => {
+    const b = LUDLOW[(i + 1) % LUDLOW.length], p = k.wall(a[0], a[1], b[0], b[1]), D = p.draw, l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(3, Math.round(l / 5.1)), w = l / n, back = i === 1, door = i === 3 ? [5, 14] : i === 2 ? [6] : [], pane = w - 1.45;
+    D.quad([0.06, -1, l / 2], [0.06, -1, -l / 2], [0.06, H, -l / 2], [0.06, H, l / 2], RED, B); D.box(0.12, 5.05, 0, 0.32, 0.26, l, STONE, CUT, 'k'); D.box(0.1, 0.2, 0, 0.2, 1.2, l, 0x7b4036, B, 'kb'); D.box(-0.08, H + 0.02, 0, 0.5, 0.18, l, STONE, CUT, 'k');
+    for (let j = 0; j <= n; j++) { const z = -l / 2 + j * w; D.box(0.2, H / 2 - 0.2, z, 0.32, H + 0.6, 1.25, RED, B, 'kbt'); D.box(0.12, H + 0.45, z, 0.7, 0.5, 1.4, STONE, CUT, 'b'); if (!back) D.box(0.4, 5.05, z, 0.12, 0.42, 0.42, STONE, 0, 'k'); }
+    for (let j = 0; j < n; j++) {
+      const z = -l / 2 + (j + 0.5) * w; if (!back) D.quad([0.09, 8, z + pane / 2], [0.09, 8, z - pane / 2], [0.09, 9.2, z - pane / 2], [0.09, 9.2, z + pane / 2], WEAVE, B);
+      for (const [y, h] of [[1, 2.6], [5.3, 2.45], [9.45, 2.45]]) {
+        if (y < 2 && door.includes(j)) { D.box(0.1, 1.75, z, 0.1, 3.5, pane, FR, 0, 'kb'); glaze(D, 0.16, 0.05, 3.3, z - pane / 2 + 0.2, z + pane / 2 - 0.2, 4, 2, { glass: 0x59676c, bar: FR, lit: 1, seed: j }); D.box(1, 3.75, z, 2, 0.24, pane, FR, M.STEEL, 'k'); p.block([[0, z - pane / 2], [2, z - pane / 2], [2, z + pane / 2], [0, z + pane / 2]], 3.6, 3.9); continue; }
+        const lit = rnd(j * 7 + y + i) > 0.6; D.quad([0.1, y, z + pane / 2], [0.1, y, z - pane / 2], [0.1, y + h, z - pane / 2], [0.1, y + h, z + pane / 2], lit ? 0x545c5a : 0x2d373d, lit ? M.WINDOW : M.GLASS); for (let q = 0; q <= 4; q++) { const u = z - pane / 2 + (pane * q) / 4; D.quad([0.14, y, u + 0.07], [0.14, y, u - 0.07], [0.14, y + h, u - 0.07], [0.14, y + h, u + 0.07], FR); }
+        for (const v of [0, 0.5, 1]) D.quad([0.145, y + h * v - 0.05, z + pane / 2], [0.145, y + h * v - 0.05, z - pane / 2], [0.145, y + h * v + 0.05, z - pane / 2], [0.145, y + h * v + 0.05, z + pane / 2], FR); if (y !== 5.3) D.box(0.16, y - 0.12, z, 0.2, 0.2, pane + 0.1, STONE, CUT, 'k');
+      }
+    }
+    // A sign down the corner pier, readable from both ways of the street.
+    if (i === 3) { D.box(0.95, 8.6, l / 2 - 0.4, 1.1, 5.2, 0.12, 0x23312b); p.board(1.05, 5.1, (c, W, h) => { box(c, 0, 0, W, h, '#23312b'); 'LUDLOW'.split('').forEach((t, q) => write(c, t, W / 2, h * (0.11 + q * 0.156), W * 0.6, h * 0.12, '#e6d9b0', { font: 'Georgia, serif', weight: 700 })); }, 0.95, 8.6, l / 2 - 0.4 + 0.07, { a: -Math.PI / 2, key: 'lud' }).board(1.05, 5.1, (c, W, h) => { box(c, 0, 0, W, h, '#23312b'); 'LUDLOW'.split('').forEach((t, q) => write(c, t, W / 2, h * (0.11 + q * 0.156), W * 0.6, h * 0.12, '#e6d9b0', { font: 'Georgia, serif', weight: 700 })); }, 0.95, 8.6, l / 2 - 0.4 - 0.07, { a: Math.PI / 2, key: 'lud' }); }
+  });
 }
