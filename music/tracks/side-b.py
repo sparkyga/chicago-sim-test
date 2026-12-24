@@ -65,7 +65,7 @@ vl.play(9, TUNE, v=(.46, .56, .46), up=12)
 cl.play(9, "-:2 g4:2/3 a4:1/3 g4:1 | -:2 g#4:2/3 b4:1/3 g#4:1 | -:2 e4:2/3 g4:1/3 e4:1 | -:2 d4:1 ab4:1 | e4:2 eb4:2 | d4:2 b3:2 | e4:4", v=.36)
 vl.play(17, "eb5:3 c5:1 | g5:3 f5:1 | f5:2 db5:1 c5 | c5:3 -:1 | eb5:3 c5:1 | ab5:3 g5:1 | f5:2 d5:1 c5 | b4:3 -:1", v=(.5, .66, .5))
 cl.play(17, "-:3 ab4:1 | c5:2 ab4:2 | -:3 f4:1 | g4:2 f4:1 eb4 | -:3 ab4:1 | c5:4 | ab4:3 -:1 | f4:3 -:1", v=.4)
-vl.play(25, TUNE.cut(0, 20), v=(.56, .62), up=12)
+vl.play(25, TUNE.cut(0, 19.4), v=(.56, .62), up=12)
 ce.play(25, TUNE.cut(0, 20), v=(.5, .56)).play(30, TUNE.cut(20, 22), v=.5).play(32, "d4:1 g4:4", v=(.44, .34))
 
 # The rhythm: a guitar on every beat, a bass on one and three, a brush that goes round.
@@ -109,4 +109,5 @@ for k in range(5):
     pop.hit(STUCK, .8, beat=k * TURN + .02)
 for k in range(2):
     pop.hit(33.7 + k * .5, .4 - .1 * k)
+t.excuse("doubled", "the same players twice, on the record and in the hall")
 t.tail = 2.5

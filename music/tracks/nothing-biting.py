@@ -74,12 +74,15 @@ c.play(14, line("-:1 e4:1.5 f#4:.5 c#4:2 | b3:4 -:1 | -:1 f#4:1.5 g#4:.5 d#4:2 |
 bw = t.part("bowl", level=-7, hall=-6, sky=-9, pan=0.25)
 bw.note(14, "c#4", 9, .4).note(17, "f#4", 9, .3)
 
-# Water: one slow breath to a bar, and in between a little light on it.
+# Water: one slow breath to a bar, and in between a little light on it. Each cast stops it for a moment.
 w = t.part("water", "pad", level=-9, top=800, a=2.6, d=4.2, moves=0.4, hall=-9, spread=0.3)
-WATER = {0: "db3+ab3+f4", 1: "db3+ab3+eb4", 2: "db3+ab3+f4", 3: "db3+bb3+f4", 4: "db3+ab3+f4", 5: "db3+ab3+c4", 6: "eb3+bb3+gb4", 7: "db3+bb3+f4", 8: "f3+ab3", 9: "f3+ab3", 10: "db3+gb3+bb3", 11: "db3+bb3+f4", 12: "db3+ab3+eb4",
-         14: "e3+a3+b3", 15: "e3+a3+c#4", 16: "e3+a3+b3", 17: "eb3+gb3+db4", 18: "eb3+gb3+db4", 19: "db3+ab3+f4", 20: "db3+ab3+eb4", 21: "db3+ab3+f4", 22: "db3+bb3+f4", 23: "db3+ab3+eb4", 24: "db3+ab3+f4", 25: "db3+bb3+f4", 26: "db3+gb3+f4"}
+WATER = {0: "ab3+f4", 1: "db3+ab3+eb4", 2: "db3+ab3+f4", 3: "db3+bb3+f4", 4: "db3+ab3+f4", 5: "db3+ab3+c4", 6: "eb3+bb3+gb4", 7: "db3+bb3+f4", 8: "f3+ab3+db4", 9: "f3+ab3", 10: "db3+gb3+bb3", 11: "db3+bb3+f4", 12: "db3+ab3+eb4",
+         14: "e3+a3+b3", 15: "e3+a3+c#4", 16: "e3+a3+b3", 17: "eb3+gb3+db4", 18: "eb3+gb3+db4", 19: "ab3+f4", 20: "db3+ab3+eb4", 21: "db3+ab3+f4", 22: "db3+bb3+f4", 23: "db3+ab3+eb4", 24: "db3+ab3+f4", 25: "db3+bb3+f4", 26: "db3+gb3+f4"}
 for a, n in WATER.items():
-    w.play(a, line(n + ":4", meter=5), v=.42)
+    if a in (0, 8, 19):  # while the line flies the water waits for the drop
+        w.play(a + (.8 if a == 8 else .7), line(n + ":2.6", meter=99), v=.42)
+    else:
+        w.play(a, line(n + ":4", meter=5), v=.42)
 li = t.part("light", "strings", level=-15, a=2.4, d=3.2, mute=0.75, hall=-3, sky=-10, spread=0.4, pan=0.1)
 for a, n in ((1.4, "ab5"), (3.5, "f5"), (5.5, "eb5+ab5"), (7.5, "f5"), (9.5, "f5"), (11.5, "bb5"), (12.6, "ab5"), (14.5, "b5"), (16.5, "c#6"), (18.4, "bb5"), (20.5, "ab5"), (22.5, "f5"), (24.5, "eb5+ab5")):
     li.play(a, line(n + ":4", meter=99), v=.4)

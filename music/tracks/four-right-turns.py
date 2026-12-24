@@ -59,9 +59,9 @@ heel.beat(2, STOP - .5, "o..o..o", v=.6, step=1).beat(BOTH, HOME + 3, "o..o..o",
 c = t.part("cello", level=-2, mute=0.55, hall=-6, pan=0.2)
 c.play(TWO + 1, WALK.cut(0, 77), v=(.38, .5, .44), up=-12).play(HOME + 1, SIDES[0], v=(.4, .32, .18), up=-12)
 
-# A fifth that stays at every corner.
-h = t.part("horizon", "strings", level=-13, a=2.6, d=3.2, mute=0.7, hall=-4, sky=-10, spread=0.4)
-STAY = ((2.6, 2.4, "d5+g5"), (4.8, 2.0, "f5+bb5"), (8.4, 2.4, "g#5+c#6"), (10.8, 2.3, "b4+e5"))
+# At every corner a fifth stays: the tune holds one of its notes, and this is the other.
+h = t.part("horizon", "strings", level=-12, a=2.6, d=3.2, mute=0.7, hall=-4, sky=-10, spread=0.4)
+STAY = ((2.6, 2.4, "g5"), (4.8, 2.0, "bb5"), (8.4, 2.4, "c#5+c#6"), (10.8, 2.3, "e5"))
 for lap in (ALONE, TWO, BOTH):
     for a, bars, n in STAY:
         h.play(lap + a, line(f"{n}:{bars * 7}", meter=99), v=.4)
@@ -92,12 +92,12 @@ bw = t.part("back", "rewind", level=0, room=-15, hall=-7, pan=0.08, far=.5)
 bw.play(BACK, WALK.back(), v=(.44, .56, .46))
 ch = t.part("ground", "strings", level=-10, a=1.6, d=2.4, mute=0.6, hall=-5, spread=0.5)
 ch.play(STOP, line("b3+e4+f#4:13", meter=99), v=.4)
-VOICES3 = ["g3+d4+e4", "a3+d4+f#4", "b3+d4+g4", "g3+d4+g4", "g3+d4+f4", "bb3+f4", "a#3+c#4+f4", "c4+d#4+g#4", "a#3+c#4+g#4", "g#3+c#4+g#4", "g#3+c#4+e4", "b3+e4"]
+UNDER = ["c3+g3+d4", "e3+a3+d4", "e3+b3+d4", "d3+g3+d4", "eb3+g3+d4", "f3+bb3+f4", "c#3+a#3+f4", "d#3+g#3+c4", "c#3+a#3+f4", "c#3+g#3+c#4", "e3+g#3+c#4", "e3+b3+e4"]
 
 
 def under(p, bar, v):
-    """The chords in close steps: what can stay stays."""
-    p.play(BACK if bar == BACK else bar, line(" | ".join(f"{n}:7" for n in (VOICES3[::-1] if bar == BACK else VOICES3)), meter=7), v=v)
+    """Three notes of each chord, below the tune: what can stay stays."""
+    p.play(bar, line(" | ".join(f"{n}:7" for n in (UNDER[::-1] if bar == BACK else UNDER)), meter=7), v=v)
 
 
 under(ch, BACK, (.34, .5))
@@ -114,7 +114,7 @@ g = t.part("meeting", "glass", level=-9, rub=0.03, hall=-5, sky=-8, spread=0.6)
 for bar, n in ((2, "d6+g6"), (5, "c6+f6"), (8, "c#6+g#6"), (11, "f#5+b5")):
     g.play(BOTH + bar, line(n + ":7", meter=99), v=.4)
 pa = t.part("pad", level=-10, top=1200, a=1.6, d=2.6, hall=-7, spread=0.5)
-VOICES3[1], VOICES3[7] = "a3+d4+e4", "a#3+d#4+g#4"
+UNDER[3], UNDER[7] = "g3+d4", "d#3+g#3+d#4"
 under(pa, BOTH, (.45, .6))
-pa.play(HOME, line("g3+d4+e4:7 | a3+d4+e4 | g3+d4+e4", meter=7), v=(.45, .3))
+pa.play(HOME, line("c3+g3+d4:7 | e3+a3+d4 | c3+g3+d4", meter=7), v=(.45, .3))
 t.tail = 9

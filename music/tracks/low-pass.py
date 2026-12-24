@@ -3,41 +3,41 @@ runs at several speeds at once: in the plucked line (near), in the bass, in the 
 (bar 20) the figure slows down and the strings go on alone, in a dive (bar 32) it gets faster and faster until the ground is there, and the filter opens."""
 from studio import *
 
-t = Track("Low Pass", bpm=156, key="Gb major", seed=156, loud=-16, kind="groove", where="air water:.3 lake:.3", doing="race", line="Lower than anybody asked for")
+t = Track("Low Pass", bpm=156, key="G major", seed=156, loud=-16, kind="groove", where="air water:.3 lake:.3", doing="race", line="Lower than anybody asked for")
 
-GROUND = "| Bmaj9 | . | Ebm9 | . | Abm11 | . | Gbmaj9/Bb | Db9sus4 |"
+GROUND = "| Cmaj9 | . | Em9 | . | Am11 | . | Gmaj9/B | D9sus4 |"
 LOW1, UP1, HIGH1, DIVE1, LOW2, UP2, HIGH2, DIVE2, LOW3, END = 4, 20, 24, 32, 36, 60, 62, 70, 74, 90
 t.section("off", 0)
-t.chords("| Bmaj9 | . | Db9sus4 | . |")
+t.chords("| Cmaj9 | . | D9sus4 | . |")
 t.section("low", LOW1)
 t.chords(GROUND + " x2")
 t.section("up", UP1)
-t.chords("| Bmaj9 | . | Db9sus4 | . |")
+t.chords("| Cmaj9 | . | D9sus4 | . |")
 t.section("high", HIGH1)
-t.chords("| Gbmaj9 | . | Ab6/Gb | . | Bmaj9/Gb | . | Abm11/Gb | . |")
+t.chords("| Gmaj9 | . | A6/G | . | Cmaj9/G | . | Am11/G | . |")
 t.section("dive", DIVE1)
-t.chords("| Db9sus4 | . | . | . |")
+t.chords("| D9sus4 | . | . | . |")
 t.section("low", LOW2)
 t.chords(GROUND + " x3")
 t.section("up", UP2)
-t.chords("| Bmaj9 | . |")
+t.chords("| Cmaj9 | . |")
 t.section("high", HIGH2)
-t.chords("| Ebm9 | . | Db6/Eb | . | Bmaj9/Eb | . | Db9sus4/Eb | . |")
+t.chords("| Em9 | . | D6/E | . | Cmaj9/E | . | D9sus4/E | . |")
 t.section("dive", DIVE2)
-t.chords("| Db9sus4 | . | . | . |")
+t.chords("| D9sus4 | . | . | . |")
 t.section("low", LOW3)
 t.chords(GROUND + " x2")
 t.section("away", END)
-t.chords("| Bmaj9 | . | Ebm9 | . | Gbmaj9 | . | . | . |")
+t.chords("| Cmaj9 | . | Em9 | . | Gmaj9 | . | . | . |")
 LOW = ((LOW1, UP1), (LOW2, UP2), (LOW3, END))
 OPEN = [sweep((0, 500), (LOW1, 1700), (UP1, 2300), (UP1 + 3, 850), (DIVE1, 700), (LOW2 - .1, 2200), (LOW2, 2600), (UP2, 3000), (UP2 + 1.5, 850), (DIVE2, 700), (LOW3 - .1, 2600), (LOW3, 3000), (END, 3600), (END + 5, 380), (END + 8, 300))]
 
 # The figure, 3 : 1 : 2 : 2, its answer from above, and what they grow into.
-K = "Gb major"
+K = "G major"
 UP, DOWN = line("5:3 1':1 7:2 3':2", K), line("3':3 2':1 1':2 5:2", K)
 REST = line("3':3 2':1 2':4", K)
 HIGHER, BACK = line("7:3 3':1 2':2 5':2", K), line("5':3 3':1 2':2 1':2", K)
-PEAK = line("5':3 6':1 5':2 3':2 | 3':3 5':1 6':2 1'':2 | 1'':3 7':1 5':2 3':2 | 3':3 2':1 2':4", K)
+PEAK = line("3':3 5':1 3':2 2':2 | 2':3 3':1 5':2 3':2 | 6':3 5':1 3':2 2':2 | 3':3 2':1 2':4", K)
 
 kick = t.part("kick", level=3.5, loose=3)
 sn = t.part("clap", level=-2, room=-10, hall=-15, loose=4, pan=0.04)
@@ -81,7 +81,7 @@ for x, y in ((0, LOW1), *LOW):
 for x, y in ((UP1, LOW2), (UP2, LOW3), (END, END + 8)):
     b.roots(x, y, 28, .5, long=.95)
 
-b.notes = [(at, pitch("db3") if m % 12 == 5 and t.chord_at(at).name == "Gbmaj9/Bb" else m, *more) for at, m, *more in b.notes]
+b.notes = [(at, pitch("d3") if m % 12 == 6 and t.chord_at(at).name == "Gmaj9/B" else m, *more) for at, m, *more in b.notes]
 
 # Further: the strings, in quarters. Up high they take twice as long.
 s = t.part("strings", level=0, a=0.10, d=0.5, mute=0.55, hall=-7, sky=-15, spread=0.35, pan=-0.05, fx=[tone(("bell", 2900, -5, 0.8))])
@@ -102,10 +102,11 @@ far.play(END + 2, UP.slow(2) + DOWN.slow(2), v=(.46, .26))
 
 # Air: soft saws under the filter. What can stay stays.
 air = t.part("air", "saws", level=-5, a=0.03, d=0.35, cut=3200, opens=1.2, cents=8, spread=0.5, hall=-10, fx=OPEN + [chorus(0.5), ducks(0.5)])
-CLOSE = {"Bmaj9": "gb3+bb3+db4+eb4", "Ebm9": "gb3+bb3+db4", "Abm11": "gb3+cb4+eb4", "Gbmaj9/Bb": "gb3+ab3+db4", "Db9sus4": "gb3+ab3+cb4+eb4", "Gbmaj9": "gb3+bb3+db4", "Ab6/Gb": "ab3+c4+eb4", "Bmaj9/Gb": "gb3+bb3+eb4",
-         "Abm11/Gb": "ab3+cb4+eb4", "Db6/Eb": "f3+ab3+bb3", "Bmaj9/Eb": "gb3+bb3+db4", "Db9sus4/Eb": "gb3+ab3+cb4"}
+CLOSE = {"Cmaj9": "g3+b3+d4+e4", "Em9": "g3+b3+d4", "Am11": "g3+c4+e4", "Gmaj9/B": "g3+a3+d4", "D9sus4": "g3+a3+c4+e4", "Gmaj9": "g3+b3+d4", "A6/G": "a3+c#4+e4", "Cmaj9/G": "g3+b3+e4",
+         "Am11/G": "a3+c4+e4", "D6/E": "f#3+a3+b3", "Cmaj9/E": "g3+b3+d4", "D9sus4/E": "g3+a3+c4"}
 for x, y, c in t.spans():
     air.play(x / 4, line(f"{CLOSE[c.name]}:{y - x}", meter=999), v=.5)
 air.ride((0, 0), (END, 0), (END + 4, -5), (END + 8, -24)), b.ride((0, 0), (END, 0), (END + 4, -4), (END + 8, -24))
+t.excuse("doubled", "the piano strikes what the strings hold")
 t.echo.update(beats=0.75, keep=0.36)
 t.tail = 5
