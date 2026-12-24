@@ -1,5 +1,15 @@
 import type { Game } from '../../game/game';
+import { clear, group } from '../exteriors/kit';
+import * as C from './lincolnwest-corners';
+import { churches } from './lincolnwest-church';
 
 /** Lincoln Park south of Fullerton Avenue, west of Halsted Street: what is added by hand to schools, churches, parks and houses, see world/book/lincolnwest.ts for the walls themselves. */
-export function lincolnwest(_g: Game) {
+export function lincolnwest(g: Game) {
+  churches(g);
+  // No street tree right in front of the turrets.
+  for (const [x, z] of [[-370, 205], [-673, 210], [-170, 214], [-150, 214], [-591, 208], [28, 211], [-188, 201], [-168, 201], [-62, 199], [108, -8], [-133, 214], [80, 197]]) clear(g, x, z, 6.5, { furniture: false });
+  group(g, 'lw:racine', -666, 206, 320, C.n1170); group(g, 'lw:clifton', -598, 190, 300, C.n2000); group(g, 'lw:belden', -582, -362, 300, C.n1125); group(g, 'lw:seminary', -456, 392, 280, C.n1920);
+  group(g, 'lw:kenmore', -369, 198, 320, C.n1024); group(g, 'lw:sheffield', -262, 220, 260, C.pediments); group(g, 'lw:bissell', -200, 197, 320, C.bissell); group(g, 'lw:lindau', -150, 218, 320, C.lindau); group(g, 'lw:aldine', -112, 217, 300, C.aldine);
+  group(g, 'lw:fremont', -48, 194, 300, C.fremont); group(g, 'lw:dayton', 57, 204, 300, C.dayton); group(g, 'lw:halsted', 108, 158, 300, C.halsted); group(g, 'lw:bank', 105, 220, 300, C.bank); group(g, 'lw:dickens', 104, -12, 300, C.dickens);
+  group(g, 'lw:row', -273, -6, 240, C.rowhouse); group(g, 'lw:flame', -261, -208, 240, C.flame);
 }
