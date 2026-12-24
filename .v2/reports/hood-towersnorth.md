@@ -45,4 +45,4 @@ From beyond the detailed blocks one extra mesh stands in for everything made by 
 
 - 3150 and 3180 N Lake Shore Drive are one outline with two towers. The check `known` in `houses.sim.mjs` compares the point of a page with the ring of each part, so one of the two stays on its list until `HUNG=1` is run.
 - 3470 N Lake Shore Drive has a thin blank slab behind it that the survey put there. A page can only cut a whole building.
-- `free` was not run for the court of 3550. The pool and the posts are the only new solid things on the ground.
+- `free` was not run. A short check of my own sent the player from 11 places in the court of 3550 (pool, posts, hall, corners) to the Drive, and all of them came out.
