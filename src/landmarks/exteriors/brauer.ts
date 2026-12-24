@@ -90,12 +90,12 @@ function crown(p: Place) {
 
 // ------------------------------------------------------------- furniture ----
 /** The white posts of the park with a globe, now and then with a banner. */
-function globe(p: Place, x: number, z: number, banner?: string) {
+export function globe(p: Place, x: number, z: number, banner?: string) {
   const y = p.under(x, z), D = p.draw; D.cyl(x, z, y - 0.2, y + 0.45, 0.25, 0.2, 8, 0xe2dfd4, CUT); D.cyl(x, z, y + 0.45, y + 3.35, 0.13, 0.09, 8, 0xe2dfd4); D.cyl(x, z, y + 3.3, y + 3.5, 0.13, 0.16, 8, 0x5e9d86); D.ball(x, y + 3.76, z, 0.28, 0.28, 0.28, 10, 0xfff3d6, M.LAMP); p.post(x, z, 0.2, y - 0.2, y + 3.9);
   if (banner) { D.beam([x, y + 3.0, z], [x, y + 3.0, z - 0.75], 0.035, DARK); D.beam([x, y + 1.72, z], [x, y + 1.72, z - 0.75], 0.035, DARK); p.board(0.6, 1.2, (q, w, h) => { box(q, 0, 0, w, h, '#7fae3f'); box(q, 0, h * 0.86, w, h * 0.14, '#4f7a2c'); q.save(); q.translate(w / 2, h * 0.43); q.rotate(-Math.PI / 2); write(q, banner, 0, 0, h * 0.72, w * 0.5, '#f7f6ea', { weight: 700 }); q.restore(); }, x, y + 2.36, z - 0.42, { both: true, px: 80, key: `ban${banner}` }); }
 }
 /** Low shrub: two or three heads of leaves. */
-function shrub(p: Place, x: number, z: number, r: number, color = 0x5d8a3e) { const y = p.under(x, z), D = p.draw; for (const [u, v, k] of [[0, 0, 1], [0.75, 0.3, 0.72], [-0.55, 0.62, 0.66]]) D.ball(x + u * r, y + r * 0.55 * k, z + v * r, r * k, r * 0.85 * k, r * k, 8, color, M.FOLIAGE, -0.6, 1); p.post(x, z, r * 0.6, y - 0.2, y + r); }
+export function shrub(p: Place, x: number, z: number, r: number, color = 0x5d8a3e) { const y = p.under(x, z), D = p.draw; for (const [u, v, k] of [[0, 0, 1], [0.75, 0.3, 0.72], [-0.55, 0.62, 0.66]]) D.ball(x + u * r, y + r * 0.55 * k, z + v * r, r * k, r * 0.85 * k, r * k, 8, color, M.FOLIAGE, -0.6, 1); p.post(x, z, r * 0.6, y - 0.2, y + r); }
 
 // -------------------------------------------------------------- fronts ----
 /** Three windows in one frame: a broad one between two narrow ones. */
@@ -178,6 +178,12 @@ function arm(p: Place, all: XZ[], o: Arm, south: boolean) {
   p.frame();
   const [a, b] = o.ridge; hat(p, a, b, 5.45, LOW, LOW + 2.9, 4.7, 1.25);
 }
+/** Paving under a link, laid on the lie of the ground between its two edges: the map draws none under a building. */
+function pave(p: Place, w: XZ[], e: XZ[]) {
+  const D = p.draw, n = 4, mix = (a: XZ, b: XZ, t: number): XZ => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], at = (q: XZ): P3 => [q[0], p.under(q[0], q[1]) + 0.025, q[1]];
+  for (let i = 0; i + 1 < w.length; i++) for (let j = 0; j < n; j++) for (let m = 0; m < n; m++) { const v = (a: number, b: number) => at(mix(mix(w[i], w[i + 1], a / n), mix(e[i], e[i + 1], a / n), b / n)); D.quad(v(j, m), v(j + 1, m), v(j + 1, m + 1), v(j, m + 1), 0xd3c7b0, M.CONCRETE, true); }
+}
+
 /** Low roof along a link, from the wall of the hall in under the eaves of the pavilion: its two edges, and the ridge between them. */
 function lean(p: Place, w: XZ[], e: XZ[], m: XZ[]) {
   const D = p.draw, lo = LOW - 0.35, hi = LOW + 1.0, v = (q: XZ, y: number): P3 => [q[0], y, q[1]];
@@ -231,6 +237,7 @@ export function brauer(k: Kit) {
   arm(p, all, { pav: [16, 17, 18, 19], rails: [[14, 15], [20, 21], [21, 22]], link: [14, 15, 20, 21, 22], gate: [3.65, 10.65], ridge: own2(p, [[1353.6, 81.1], [1346.65, 68.45]]) }, false);
   lean(p, [[-0.1, 15.3], [1.7, 21.5], [4.6, 26.0], [6.6, 27.5]], [[10.1, 15.5], [11.2, 18.0], [12.4, 20.0], [13.2, 22.6]], [[5.0, 15.4], [6.6, 20.0], [8.6, 22.9], [10.2, 24.6]]);
   lean(p, [[-0.2, -15.3], [1.4, -21.9], [4.6, -25.9], [6.6, -27.6]], [[10.1, -15.5], [11.8, -18.4], [12.2, -20.2], [13.2, -22.4]], [[5.0, -15.4], [6.5, -20.2], [8.4, -23.0], [10.2, -24.6]]);
+  pave(p, [all[3], all[4], all[5]], [all[11], [10.2, 17.8], all[10]]); pave(p, [all[22], all[21], all[20]], [all[14], [10, -18], all[15]]);
   // Chimney and ivy on the south pavilion.
   D.box(13.1, 5.4, 32.2, 1.5, 14, 2.1, 0x8a4f43, B, 'b'); D.box(13.1, 12.45, 32.2, 1.8, 0.26, 2.4, LIME, CUT); p.block([[12.35, 31.15], [13.85, 31.15], [13.85, 33.25], [12.35, 33.25]], -1.6, 12.6);
   hatch(k, y); water(k); green(k, p, all);

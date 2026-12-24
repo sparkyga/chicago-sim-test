@@ -45,4 +45,14 @@ const walk = (pts, keys = ['KeyW'], limit = 14) => {
   await s.go(1342.3, -556); await s.put(1342.3, -556, 0); const k = walk([[COUNCIL[0] - 1.6, COUNCIL[1]], [COUNCIL[0] - 0.4, COUNCIL[1] - 2.2]]); t.ok(!k.bad && Math.hypot(P.x - COUNCIL[0], P.z - COUNCIL[1]) < 2.6, `two steps lead into the round bench${k.bad}`);
 }
 
+{ // The Grant Monument: the footpath runs through under the terrace, stairs lead up to it on both sides, and the hall is open.
+  const c = Math.cos(0.308), q = Math.sin(0.308), at = (x, z) => [1593.3 + x * c + z * q, 271.4 - x * q + z * c];
+  await s.go(...at(-22, 0)); await s.put(...at(-22, 0), 0);
+  const r = walk([at(-17, 0.3), at(-8, -0.6), at(0, 0.4), at(6, 0)]), hi = Math.max(...r.way.map((v) => v[1]));
+  t.ok(!r.bad && hi < 4.7, `one walks under the Grant Monument from the pond to the drive, never higher than ${hi.toFixed(1)} m${r.bad}`);
+  await s.put(...at(-8, 1.2), 0); const y0 = P.y; let top = 0; s.tap('Space'); s.run(1, () => { top = Math.max(top, P.y - y0); }); t.ok(y0 < 4.3 && top > 0.8, `the passage is high enough to jump in (${top.toFixed(1)} m)`);
+  for (const e of [1, -1]) { await s.put(...at(1.2, e * 5.9 + e * 0.1), 0); const low = P.y, u = walk([at(1.2, e * 11), at(1.1, e * 17), at(-4, e * 17.2), at(-7.4, e * 10.8)], ['KeyW'], 12); t.ok(!u.bad && low < 5 && Math.abs(P.y - 8.95) < 0.12, `the ${e > 0 ? 'south' : 'north'} stairs go up to the terrace, ${(P.y - low).toFixed(1)} m${u.bad}`); }
+  await s.put(...at(-9, 3.05), 0, 9.3); s.run(0.5); const h = walk([at(-3.4, 3.05), at(-3.2, 0), at(-3.2, -5.6), at(-9.4, -6.1)]); t.ok(!h.bad && Math.abs(P.y - 8.95) < 0.12, `and one strolls through the hall of arches${h.bad}`);
+}
+
 t.done();

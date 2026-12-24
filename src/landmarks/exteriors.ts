@@ -11,7 +11,7 @@ import { lakefront } from './exteriors/lakefront';
 import * as L from './exteriors/lakeview';
 import * as A from './exteriors/lincolnpark';
 import * as I from './exteriors/lincolnmonuments';
-import * as N from './exteriors/monuments';
+import { grant, PASSAGE } from './exteriors/grant';
 import * as O from './exteriors/northside';
 import { oakStreet } from './exteriors/oakbeach';
 import { southPond } from './exteriors/southpond';
@@ -38,7 +38,9 @@ export function exteriors(g: Game) {
   // These the map only knows as boxes, so they are drawn here instead.
   for (const [x, z, r] of [[1586, 273, 6], [2074.5, 964.5, 4], [1541.2, 785.4, 4]]) clear(g, x, z, r, { trees: false, furniture: false, buildings: true });
   for (const [x, z, r] of [[1588, 272, 16], [2074.5, 964.5, 15], [1541.2, 785.4, 7]]) clear(g, x, z, r);
-  group(g, 'grant', 1588, 272, 'chunk', N.grant);
+  // Under the terrace the footpath from the pond runs through to the drive.
+  g.world.regrade(PASSAGE.path, -99); for (const q of PASSAGE.stairs) g.world.regrade(q, -99); for (const q of PASSAGE.flanks) repave(g, q, { [C.STEPS]: C.GRASS }); repave(g, PASSAGE.ring, { [C.GRASS]: C.PATH, [C.LAWN]: C.PATH, [C.MEADOW]: C.PATH });
+  group(g, 'grant', 1588, 272, 'chunk', grant);
   group(g, 'chess', 2074, 964, 'chunk', I.chess);
   group(g, 'couch', 1541, 785, 'chunk', I.couch);
   group(g, 'kwanusila', 627, -3219, 220, S.totem);
