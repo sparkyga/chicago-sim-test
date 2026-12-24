@@ -214,4 +214,27 @@ export const goldcoast: Page[] = [
   { at: [1832, 1555], what: '20 E Goethe, seven storeys of tan brick with two bays', kind: 'brick', floors: 7, high: 23, flat: true, wall: 0xa68a70, side: 0xa68a70, door: 0.5, ...by },
   // Bellevue Place at the lake
   { at: [2068, 2015], what: '120 E Bellevue, the Fortnightly, the Bryan Lathrop house by Charles McKim, 1892', kind: 'brick', floors: 3, high: 12.8, flat: true, wall: 0x674f49, side: 0x674f49, door: 0.4, ...by },
+  // The towers along the Drive, after a panorama from Oak Street Beach and photos from near by
+  { at: [2044, 1809], what: '1150 N Lake Shore Drive, 1958: white bands of concrete in a curve, tan end walls', kind: 'towerConcrete', floors: 24, wall: 0xd9d7ce, side: 0xc9bc9f, win: 'wide', frame: 'black' },
+  { at: [2034, 1756], what: '1200 N Lake Shore Drive, 1917: cream stone, twelve storeys', kind: 'towerOld', floors: 12, wall: 0xcabc9c, side: 0xcabc9c, round: true, trim: 'cream', top: 'stone' },
+  { at: [2035, 1715], what: '1212 N Lake Shore Drive, 1969: dark glass and rails between end walls of cream concrete', kind: 'towerConcrete', floors: 36, wall: 0x55564f, side: 0xd6caa6, win: 'slider', frame: 'black', made: true },
+  { at: [2033, 1657], what: '1240 N Lake Shore Drive, 1969: a grid of tan concrete with dark panes', kind: 'towerConcrete', floors: 32, wall: 0xb8ab95, side: 0xb8ab95, round: true, win: 'wide', frame: 'black' },
+  { at: [2030, 1631], what: '1242 N Lake Shore Drive, 1933: buff stone with high narrow windows', kind: 'towerOld', floors: 28, wall: 0xc0b092, side: 0xb5a486, round: true, trim: 'cream' },
+  { at: [2005, 1536], what: '1300 N Lake Shore Drive, 1965: white concrete and pale green glass', kind: 'towerConcrete', floors: 40, wall: 0xd9dcd8, side: 0xd9dcd8, round: true, win: 'slider', frame: 'white' },
+  { at: [1969, 1536], what: '1313 N Ritchie Court, 1974: off-white concrete with dark windows', kind: 'towerConcrete', floors: 27, wall: 0xcdcbc2, side: 0xcdcbc2, round: true, win: 'wide', frame: 'black' },
+  { at: [1957, 1432], what: '1350 N Lake Shore Drive, 1951: red brown brick, twenty-two storeys', kind: 'towerConcrete', floors: 22, wall: 0xa0766a, side: 0xa0766a, round: true, win: 'pair', frame: 'white' },
+  { at: [1949, 1376], what: '1360 N Lake Shore Drive, the twin of 1350', kind: 'towerConcrete', floors: 22, wall: 0xa0766a, side: 0xa0766a, round: true, win: 'pair', frame: 'white' },
+  { at: [1948, 1322], what: '1400 N Lake Shore Drive, 1927: tan brick with bays and bands of stone', kind: 'towerOld', floors: 22, wall: 0xc0a986, side: 0xc0a986, round: true, trim: 'cream' },
+  { at: [1956, 1292], what: '1418 N Lake Shore Drive, 1984: a narrow tower of pale concrete and greenish glass', kind: 'towerConcrete', floors: 30, wall: 0xd2d8cd, side: 0xd2d8cd, round: true, win: 'slider', frame: 'grey' },
+  { at: [1946, 1254], what: '1430 N Lake Shore Drive, 1928: buff stone', kind: 'towerOld', floors: 23, wall: 0xc3b699, side: 0xb8ab8f, round: true, trim: 'cream' },
+  { at: [1941, 1220], what: '1440 N Lake Shore Drive, 1967: dark grey with pale bands', kind: 'towerConcrete', floors: 36, wall: 0x6a7078, side: 0x6a7078, round: true, win: 'wide', frame: 'white', trim: 'white' },
+  { at: [1927, 1133], what: '1500 N Lake Shore Drive, 1932: pale limestone', kind: 'towerOld', floors: 24, wall: 0xcdc1a9, side: 0xcdc1a9, round: true, trim: 'limestone', top: 'stone' },
+  { at: [2077, 1908], what: '1110 N Lake Shore Drive, 1970: a white grid of concrete, forty storeys', kind: 'towerConcrete', floors: 40, wall: 0xd8d4c8, side: 0xd8d4c8, round: true, win: 'wide', frame: 'black' },
+  { at: [2061, 1880], what: '1120 N Lake Shore Drive, 1925: red brown brick with much limestone', kind: 'towerOld', floors: 18, wall: 0x95675a, side: 0x95675a, round: true, trim: 'limestone', win: 'triple' },
+  { at: [2104, 2105], what: '1000 Lake Shore Plaza, fifty-five storeys: a slender grid of grey concrete', kind: 'towerConcrete', floors: 55, wall: 0xaaaaa2, side: 0xaaaaa2, round: true, win: 'wide', frame: 'black' },
+  { at: [2098, 2069], what: '1010 N Lake Shore Drive, 1953: bands of pale grey green panels', kind: 'towerConcrete', floors: 24, wall: 0xb9c2bd, side: 0xb9c2bd, round: true, win: 'wide', frame: 'grey' },
+  { at: [1681, 1307], what: '1415 N Dearborn: a white slab of concrete', kind: 'towerConcrete', floors: 26, wall: 0xdcdad2, side: 0xdcdad2, round: true, win: 'wide', frame: 'black' },
+  // Beside the synagogue on Elm Street: the map takes these two for churches
+  { at: [1966, 1836], what: '64 E Elm, an ordinary house of brick beside the synagogue', kind: 'brick', floors: 4, flat: true, wall: 0x8c6a5a, side: 0x8c6a5a },
+  { at: [1993, 1835], what: '72 E Elm, flats of brick beside the synagogue', kind: 'brick', floors: 5, flat: true, wall: 0x9a8069, side: 0x8f7766 },
 ];

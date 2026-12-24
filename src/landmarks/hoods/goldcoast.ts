@@ -72,6 +72,7 @@ export function goldcoast(g: Game) {
     ['gc-cedar', 1945, 1940, 230, R.cedar30, R.cedar42],
   ]);
   group(g, 'gc-astor1210', 1904, 1758, 260, astor1210);
+  group(g, 'gc-drive1212', 2034, 1715, 900, Y.drive1212);
   Q.places(g);
   quarter(g, 'gc-places', 1760, 1650, [
     ['gc-chrysostom', 1630, 1285, 240, Q.chrysostom],
