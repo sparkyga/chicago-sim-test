@@ -35,7 +35,6 @@ export const streetsnorth: Page[] = [
   // Halsted
   { at: [17.6, -2853.5], what: '3500 N Halsted, four storeys of red brick with striped piers below, balconies, and white ornament at the edge of the roof', kind: 'store', floors: 4, base: 4.8, high: 16.6, wall: 0x85493b, trim: 'cream', frame: 'black', win: 'triple', head: 'none', top: 'coping', edge: 'none', marks: ['belt'], set: 0, bay: 'none', round: true, shop: true, made: true },
   // Clark south of Diversey
-  { at: [520.5, -1117.9], what: '2616 N Clark, a small castle of grey stone with a pointed tower and gables in a slate roof', kind: 'store', floors: 5, base: 4.2, wall: 0x9b958a, side: 0x7b6353, trim: 'grey', frame: 'black', win: 'tall', head: 'stone', top: 'mansard', edge: 'band', marks: ['belt'], set: 0, bay: 'none', shop: true, made: true },
   { at: [611.9, -975.1], what: '2530 to 2544 N Clark, two storeys of red brick with a cut corner at Deming', kind: 'store', floors: 2, wall: 0x8a4b40, trim: 'limestone', frame: 'black', win: 'wide', head: 'none', top: 'coping', edge: 'corbel', marks: [], set: 0, bay: 'none', shop: true },
   // Belmont between Halsted and Orchard, after the papers of the Lakeview Historic District
   { at: [80, -2206.5], what: '3171 N Halsted, the saloon of 1912: two storeys of red brick with stone bands, a round corner and a flaring stone cornice', kind: 'store', wall: 0x7c473c, trim: 'limestone', frame: 'black', win: 'pair', head: 'none', top: 'stone', edge: 'frieze', marks: ['belt'], set: 0, bay: 'none', shop: true, made: true },
@@ -104,4 +103,7 @@ export const streetsnorth: Page[] = [
   { at: [-224, -2244], what: '928 W Belmont, three storeys of whitish brick over a dark shop front', kind: 'store', floors: 3, wall: 0xc9c2ae, side: 0x9b7b63, trim: 'limestone', frame: 'black', win: 'pair', head: 'none', top: 'coping', edge: 'corbel', marks: ['belt'], set: 0, bay: 'none', shop: true },
   { at: [-1538, -3042], what: '3611 N Ashland, two storeys of tan brick with a white shop front', kind: 'store', floors: 2, wall: 0xa9875a, trim: 'white', frame: 'white', win: 'pair', head: 'none', top: 'coping', edge: 'none', marks: [], bay: 'none', shop: true },
   { at: [-1529, -2443], what: '3301 N Ashland, one storey of white plaster', kind: 'store', wall: 0xe2e0da, trim: 'white', frame: 'grey', top: 'coping', edge: 'none', marks: [], bay: 'none', shop: true },
+  // Clark at Newport
+  { at: [-405.6, -2835.8], what: '3475 N Clark, pale stone front with round windows at the top, after a drawing of 2016', kind: 'store', floors: 4, wall: 0xc9c0ab, side: 0x8f7a63, trim: 'limestone', frame: 'black', win: 'pair', head: 'stone', top: 'stone', edge: 'frieze', marks: ['belt'], bay: 'none', shop: true },
+  { at: [-401.7, -2829.4], what: '3473 N Clark, dark painted brick with large steel windows', kind: 'store', floors: 4, wall: 0x33363c, trim: 'dark', frame: 'grey', win: 'steel', head: 'none', top: 'coping', edge: 'none', marks: [], set: 0, bay: 'none', shop: true },
 ];

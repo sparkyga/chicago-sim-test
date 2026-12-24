@@ -19,7 +19,6 @@ export function streetsnorth(g: Game) {
   group(g, 'lincoln3316', -1700, -2456, 260, terracotta);
   group(g, 'lincolnracine', -702, -1358, 300, corner2780);
   group(g, 'belmontbank', -369, -2200, 280, trust);
-  group(g, 'clark2616', 520, -1112, 240, castle);
   group(g, 'halsted3500', 30, -2855, 240, cornelia);
   quarter(g, 'belmonthalsted', 150, -2207, [
     ['bh:3171', 85, -2204, 220, saloon], ['bh:739', 124, -2208, 240, tudor], ['bh:711', 218, -2208, 240, belmar], ['bh:705', 235, -2204, 240, schoeneman],
@@ -151,25 +150,13 @@ function trust(k: Kit) {
   for (const e of [N, E]) { const [q, m] = face(k, e, y), D = q.draw; D.box(0.2, 15.2, 0, 0.44, 0.4, m + 0.3, LIME, CUT, 'k'); D.box(0.16, 21.3, 0, 0.36, 0.34, m + 0.2, LIME, CUT, 'k'); for (let i = 0, n = Math.round(m / 1.35); i < n; i++) { const z = m / 2 - (m * (i + 0.5)) / n; D.quad([0.1, 21.85, z + 0.42], [0.1, 21.85, z - 0.42], [0.06, 22.5, z - 0.2], [0.06, 22.5, z + 0.2], 0xd9ceb4, CUT, true); } }
 }
 
-/** 2616 North Clark: a slate spire on the round corner, stone gables with urns before the roof. */
-function castle(k: Kit) {
-  const GREY = 0x9b958a, SLATE = 0x33363c, Y = 7.38, t = k.at(526, -1112.8, 0, Y), S = t.draw;
-  stage(S, 0, 0, 14.6, 17.2, 3.1, 3.1, 8, GREY, STONE, { cap: true }); stage(S, 0, 0, 14.4, 14.8, 3.3, 3.45, 8, 0xaaa498, CUT, { cap: true }); stage(S, 0, 0, 17, 17.35, 3.3, 3.45, 8, 0xaaa498, CUT, { cap: true });
-  stage(S, 0, 0, 17.3, 23.4, 3, 0.12, 8, SLATE, M.SHINGLE); stage(S, 0, 0, 23.3, 24.4, 0.1, 0.03, 6, SLATE);
-  for (let i = 0; i < 8; i++) { const a = -2.4 + i * 0.7854 + 0.3927; if (Math.cos(a) < -0.5) continue; t.frame(Math.cos(a) * 2.87, 0, -Math.sin(a) * 2.87, a); win(t.draw, 0.03, 15.1, 0, 1.15, 1.7, { cols: 1, rows: 2, frame: 0x2b2c2c, trim: 0xaaa498, lit: lit(i) }); } t.frame();
-  for (const q of [[525.4, -1107.6, 509.7, -1101.2], [525.4, -1120.2, 528.9, -1114.9], [508.5, -1118.6, 523.5, -1123.7]] as AB[]) {
-    const [p, l] = face(k, q, Y), D = p.draw, n = l > 9 ? 2 : 1; if (q[1] === -1107.6) continue;
-    for (const [z] of bays(l, n)) { const x = 0.25, w = 1.35; D.box(x, 16.1, z, 0.5, 2.8, w * 2, GREY, STONE); D.quad([x + 0.25, 17.5, z + w], [x + 0.25, 17.5, z - w], [x + 0.25, 19.6, z], [x + 0.25, 19.6, z], GREY, STONE); D.quad([x + 0.3, 17.4, z + w + 0.1], [x - 1.8, 17.4, z + w + 0.1], [x - 1.8, 19.8, z], [x + 0.3, 19.8, z], SLATE, 0, true); D.quad([x + 0.3, 17.4, z - w - 0.1], [x - 1.8, 17.4, z - w - 0.1], [x - 1.8, 19.8, z], [x + 0.3, 19.8, z], SLATE, 0, true); for (const e of [0.5, -0.5]) win(D, x + 0.26, 15.6, z + e, 0.75, 1.6, { cols: 1, rows: 2, frame: 0x2b2c2c, trim: 0xaaa498, lit: lit(z + e) }); for (const s of [1, -1]) { D.box(x + 0.1, 17.6, z + s * w, 0.42, 1.5, 0.42, GREY, CUT); D.tube([[x + 0.1, 18.35, z + s * w], [x + 0.1, 18.75, z + s * w], [x + 0.1, 19.3, z + s * w]], [0.16, 0.24, 0.03], 6, GREY); } }
-  }
-}
-
 /** 3500 North Halsted: balconies between the red piers, stripes of stone below, white ornament over every pier. */
 function cornelia(k: Kit) {
   const F: [AB, number][] = [[[-0.8, -2839.1, 36.5, -2839.9], 7], [[36.5, -2839.9, 35.8, -2873.5], 6]], CREAM = 0xdcd2b8, IRON = 0x2a2d30;
   for (const [q, n] of F) {
     const [p, l] = face(k, q, 4.67), S = p.draw, w = l / n;
     for (let i = 0; i <= n; i++) { const z = l / 2 - (l * i) / n + (i === 0 ? -0.5 : i === n ? 0.5 : 0); S.box(0.12, 8.2, z, 0.3, 16.4, 1, 0x85493b, M.BRICK, 'k'); for (let j = 0; j < 6; j++) S.box(0.14, 0.7 + j * 0.62, z, 0.34, 0.3, 1.06, CREAM, CUT, 'k'); S.box(0.16, 15.9, z, 0.42, 1.5, 0.34, CREAM, CUT, 'k'); S.box(0.16, 16.35, z, 0.44, 0.34, 1.15, CREAM, CUT, 'k'); S.box(0.16, 15.2, z, 0.4, 0.3, 0.7, CREAM, CUT, 'k'); }
-    for (let i = 1; i < n; i += 2) for (let f = 0; f < 3; f++) { const z = l / 2 - w * (i + 0.5), y = 5.1 + f * 3.95, b = w - 1.3; p.box(0.75, y, z, 1.4, 0.16, b, 0x3a3c3e); S.box(1.42, y + 1.05, z, 0.05, 0.06, b, IRON); for (const s of [1, -1]) S.box(0.75, y + 1.05, z + (s * b) / 2, 1.4, 0.06, 0.05, IRON); for (let j = 0; j <= 12; j++) S.box(1.42, y + 0.55, z - b / 2 + (b * j) / 12, 0.03, 1, 0.03, IRON); }
+    for (let i = 1; i < n; i += 2) for (let f = 0; f < 3; f++) { const z = l / 2 - w * (i + 0.5), y = 5.1 + f * 3.95, b = w - 1.3; p.box(0.75, y, z, 1.4, 0.16, b, 0x3a3c3e); S.box(1.42, y + 1.05, z, 0.05, 0.06, b, IRON); for (const s of [1, -1]) S.box(0.75, y + 1.05, z + (s * b) / 2, 1.4, 0.06, 0.05, IRON); for (let j = 0; j <= 12; j++) { const u = z - b / 2 + (b * j) / 12; S.quad([1.43, y + 0.06, u + 0.018], [1.43, y + 0.06, u - 0.018], [1.43, y + 1.04, u - 0.018], [1.43, y + 1.04, u + 0.018], IRON, 0, true); } }
   }
 }
 
@@ -277,7 +264,7 @@ function hardware(k: Kit) {
 
 /** 3029 to 3037 North Lincoln: one green awning along the whole row and a round sign over it. */
 function rugs(k: Kit) {
-  const [q, w] = face(k, [-1222.9, -1890, -1209.4, -1877.2], 6.66), S = q.draw;
+  const [q, w] = face(k, [-1224, -1891.1, -1209.4, -1877.2], 6.66), S = q.draw;
   canopy(q, 0.05, 0, w - 0.4, 3.1, 1.1, 1.5, 0x24503f, 0.45); q.board(9, 0.42, (c, W, H) => { box(c, 0, 0, W, H, '#24503f'); write(c, 'IMPORTED RUGS  ·  EST. 1938', W / 2, H / 2, W * 0.95, H * 0.74, '#efe6cd', { font: SERIF, weight: 700 }); }, 1.57, 2.88, 0, { px: 56 });
   sheet(S, -w / 2, w / 2, 4.1, 7.5, 0x744236, M.BRICK); for (const [i, [z, b]] of bays(w, 6, 0.4).entries()) win(S, 0.07, 4.9, z, b - (i % 2 ? 2 : 1.1), 2, { cols: i % 2 ? 2 : 3, rows: 2, trim: 0xd8ccb0, frame: 0x24403a, head: 0.2, lit: lit(i) });
   S.quad([0.5, 7.5, w / 2], [0.5, 7.5, -w / 2], [0.06, 9.25, -w / 2], [0.06, 9.25, w / 2], 0x4b5f54, M.SHINGLE); S.box(0.26, 7.45, 0, 0.54, 0.14, w, 0xcfc4a8, CUT); for (const s of [1, -1]) S.quad([0.5, 7.5, (s * w) / 2], [0.06, 9.25, (s * w) / 2], [0.06, 9.25, (s * w) / 2], [0.04, 7.5, (s * w) / 2], 0x744236, 0, true);
