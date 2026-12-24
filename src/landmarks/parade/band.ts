@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Beat } from '../../anim/mover';
 import { decalMaterial } from '../../render/materials';
-import { People, type Folk, type Person } from '../../render/people';
+import { People, WEAR, type Folk, type Person } from '../../render/people';
 import type { World } from '../../world/world';
 import { DISPLAY, paint } from '../../game/art';
 import { DRUM, LANTERNS, POLE, pole, shako, strap } from './brass';
@@ -22,7 +22,7 @@ export const RANK = 1.2, MANY = 18, LONG = 5 * RANK;
 /** Gil, in the middle of the first rank; the one with the frozen trumpet; the tubas. */
 export const GIL = 1, FROZEN = 3, TUBAS = [15, 17] as const;
 const SKINS = [0xf3cfb3, 0xe3ad88, 0xc78a5f, 0x9a6038, 0x704327, 0x4b2c1c], HAIRS = [0x1f1a19, 0x2c1f18, 0x4e3020, 0x7a5232, 0xa9a7a3, 0xa9a7a3, 0xa5482a], NAVY = 0x22325a, DARK = 0x1c2947;
-const uniform = (i: number): Folk => ({ skin: SKINS[(i * 5 + (i >> 2)) % 6], hair: HAIRS[(i * 3 + (i >> 1)) % 7], top: NAVY, low: DARK, accent: 0xf4f1e6, wear: i % 4 === 2 ? 2 : 0 });
+const uniform = (i: number): Folk => ({ skin: SKINS[(i * 5 + (i >> 2)) % 6], hair: HAIRS[(i * 3 + (i >> 1)) % 7], top: NAVY, low: DARK, accent: 0xf4f1e6, wear: WEAR.coat | (i % 4 === 2 ? WEAR.longHair : 0) });
 
 export interface Man {
   i: number; p: Person; play: Playing; kind: Kind; voice: Voice; desk: number; file: number; rank: number; beat: Beat;

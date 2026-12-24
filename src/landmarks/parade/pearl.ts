@@ -22,11 +22,12 @@ function chair(flat: boolean): THREE.Mesh {
 
 /** Pearl, who was told three o'clock. */
 export class Pearl {
-  who: Person | null = null; private open: THREE.Mesh | null = null; private shut: THREE.Mesh | null = null; private y = 0;
+  who: Person | null = null; private open: THREE.Mesh | null = null; private shut: THREE.Mesh | null = null; y = 0;
   /** What she does: waits, gets up and folds the chair, walks off. */
   private t = -1;
   constructor(private g: Game) {}
   get here() { return !!this.who; }
+  get sits() { return !!this.who && this.t < 0; }
   come() {
     if (this.who) return; const { g } = this; this.y = g.world.surface(SEAT.x, SEAT.z).y;
     this.who = g.locals.extra({ x: SEAT.x - 0.04, y: this.y, z: SEAT.z, yaw: SEAT.yaw, mode: 'sit', seat: H, scale: 0.94, phase: 0.31, folk: { skin: 0xe3ad88, hair: 0xd9d6cf, top: 0x7d4a7a, low: 0x4a5568, accent: 0xb5552f, wear: WEAR.longHair | WEAR.coat } });

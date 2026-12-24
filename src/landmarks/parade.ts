@@ -9,11 +9,13 @@ import { seen } from '../game/seen';
 import { U } from '../render/materials';
 import { majorHat, plate } from './parade/extras';
 import { Band, GIL, LONG } from './parade/band';
+import { Joiners } from './parade/joiners';
 import { tempo } from './parade/march';
 import { Pearl, SEAT } from './parade/pearl';
 import { PLAYED, WALKING } from './parade/score';
 import { spot, straight, under } from './parade/trail';
 import * as W from './parade/words';
+import type { Fauna } from './animals';
 import type { StreetLife } from './street/life';
 import { redLeft } from './street/net';
 
@@ -30,7 +32,7 @@ type State = 'none' | 'stand' | 'follow' | 'lake' | 'home' | 'bow';
 export function parade(g: Game) { const p = new Parade(g); g.each.push((dt) => p.update(dt)); Object.assign(g, { parade: p }); }
 
 export class Parade {
-  band: Band | null = null; state: State = 'none';
+  band: Band | null = null; tail: Joiners | null = null; private from = 0; state: State = 'none';
   /** Where they wait: at the corner, or at some other light. */
   post: Post = { ...CORNER, sign: -1 };
   readonly pearl: Pearl;
@@ -75,7 +77,7 @@ export class Parade {
   private free() { const { g } = this; g.player.keeps = null; g.beat = null; }
   private clear() {
     const b = this.band; this.free(); this.lines.length = 0; if (!b) { this.state = 'none'; return; }
-    const G = this.street?.guests; if (G) { const i = G.indexOf(b.solid); if (i >= 0) G.splice(i, 1); } b.dispose(); this.band = null; this.state = 'none';
+    const G = this.street?.guests; if (G) { const i = G.indexOf(b.solid); if (i >= 0) G.splice(i, 1); } this.tail?.leave(); this.tail = null; b.dispose(); this.band = null; this.state = 'none';
   }
 
   update(dt: number) {
@@ -89,7 +91,7 @@ export class Parade {
     b.lamps = dark(g); b.march.frozen = g.stage.conditions.snowCover > 0.22; b.yields = g.garage.walking && this.state !== 'lake' ? P : null;
     if (this.state === 'stand') { if (from > (this.done ? 90 : 230)) { this.clear(); return; } this.standing(dt); }
     else if (this.state === 'follow') this.following(dt); else if (this.state === 'lake') this.concert(dt); else if (this.state === 'home') this.leaving(dt); else this.bowing(dt);
-    if (this.band) this.listen();
+    const c = this.band; if (c && this.tail) this.tail.follow(dt, this.state === 'follow' ? c.head - this.from : 0, (x, y, z) => !seen(g, x, y, z, 0.8)); if (c) this.listen();
   }
   /** From behind one looks over the hats of the band at oneself. */
   private wide = 0;
@@ -141,6 +143,7 @@ export class Parade {
   private begin() {
     const { g } = this, P = g.player, b = this.band!; const a = b.trail.at(b.head, spot()); b.trail.cut(b.head);
     for (const q of straight(g.world, a.x, a.y, a.z, P.x, P.y, P.z) ?? [[P.x, P.y, P.z] as [number, number, number]]) b.trail.add(...q);
+    if (!this.tail) { this.tail = new Joiners(g.world, b); (g as Game & { animals?: Fauna }).animals?.bands.push(this.tail); this.from = b.head; }
     this.enter('follow'); this.last = [P.x, P.y, P.z]; b.march.bpm = 128; b.look = 0.03; if (!this.done) g.quests.step(ID, 1); this.lines.length = 0; this.heard = 0; this.away = this.homeward = false;
   }
   private following(dt: number) {
@@ -235,7 +238,7 @@ export class Parade {
     // A half circle in two rows, the big ones behind; each goes to the nearest place that is left.
     const row = [[0, 1, 2, 9, 10, 11, 12, 14], [3, 4, 5, 6, 7, 8, 13, 15, 16, 17]];
     row.forEach((who, k) => { const R = k ? 7.1 : 5.7, n = who.length, spots = who.map((_, i) => { const a = ((i / (n - 1)) * 2 - 1) * (k ? 1.12 : 1.02); return { x: SEAT.x + cos(a) * R, z: SEAT.z + sin(a) * R, yaw: PI / 2 - a }; }).sort((p, q) => p.z - q.z), men = who.map((i) => b.men[i]).sort((p, q) => p.p.z - q.p.z); men.forEach((m, i) => { const s = spots[i]; b.send(m, s.x, s.z, atan2(-(SEAT.x - s.x), -(SEAT.z - s.z))); }); });
-    this.lines = []; const n = this.n; this.script([[1.6, 0, 'Is that the lake? They said it was big.'], [5.6, 1, `You are ${W.inWords(n)} years late.`], [9.0, 0, 'There was a light.'], [12.0, 1, 'Sit up straight and play.']]);
+    this.tail?.listen(SEAT.x, SEAT.z, SEAT.yaw); const n = this.n; this.script([[1.6, 0, 'Is that the lake? They said it was big.'], [5.6, 1, `You are ${W.inWords(n)} years late.`], [9.0, 0, 'There was a light.'], [12.0, 1, 'Sit up straight and play.']]);
   }
   private script(l: [number, 0 | 1, string][]) { this.lines = l.map(([at, who, text]) => ({ at, who, text })); this.cue = 0; }
   private concert(dt: number) {
@@ -280,6 +283,9 @@ export class Parade {
     const { g } = this, P = g.player, d = hypot(P.x - SEAT.x, P.z - SEAT.z);
     if (!this.done || this.state === 'home' || this.state === 'lake') { if (d < 160 && !this.pearl.here && !this.done && g.world.isReady(SEAT.x, SEAT.z, 10)) this.pearl.come(); if (d > 200) this.pearl.leave(); } else if (this.pearl.here && d > 60) this.pearl.leave();
     if (this.pearl.here && d < 3 && !this.done && this.state !== 'lake' && g.garage.walking && !g.act) g.prompts.offer({ label: 'Say hello', dist: d * 0.6, act: () => { this.say(1, W.WAITING[this.told++ % W.WAITING.length]); } });
+    if (this.pearl.gone && this.pearl.here && this.pearl.who && !seen(g, this.pearl.who.x, this.pearl.who.y + 1, this.pearl.who.z, 0.8)) this.pearl.leave();
+    // Nobody walks through her and her chair.
+    if (this.pearl.sits && d < 0.68 && abs(P.y - this.pearl.y) < 1.2 && !g.act) { const k = 0.68 / max(0.05, d), u = d < 0.05 ? 1 : (P.x - SEAT.x) * k, w = d < 0.05 ? 0 : (P.z - SEAT.z) * k; P.x = SEAT.x + u; P.z = SEAT.z + w; }
     const c = hypot(P.x - CORNER.x, P.z - CORNER.z); if (this.done && c < 90 && !this.plate) { g.stage.scene.add((this.plate = plate(g.world, CORNER.x + 1.1, CORNER.z + 1.9))); } else if (this.plate && c > 120) { this.plate.removeFromParent(); this.plate.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); this.plate = null; }
   }
 }

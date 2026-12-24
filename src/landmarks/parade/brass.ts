@@ -120,13 +120,15 @@ export const strap = once((S) => {
 
 // ----------------------------------------------------------------- lanterns --
 /** Paper lanterns: they hang from their top at 0, 0, 0. Lit by themselves at night. */
-const paper = (S: Shape, c: number) => (pts: number[][], r: (number | [number, number])[], n = 9) => S.tube(pts, r, n, c, M.SIGN);
+/** Paper shines by itself at night, and white paper would blind one. */
+const dim = (c: number) => [16, 8, 0].reduce((o, k) => o | (Math.round(((c >> k) & 255) * 0.74) << k), 0);
+const paper = (S: Shape, c: number) => (pts: number[][], r: (number | [number, number])[], n = 9) => S.tube(pts, r, n, dim(c), M.SIGN);
 export const LANTERNS: (() => Shape)[] = [
   once((S) => { // a fish
     S.beam([0, 0, 0], [0, -0.1, 0], 0.005, BLACK); paper(S, 0xff8a3c)([[-0.2, -0.22, 0], [-0.12, -0.22, 0], [0, -0.22, 0], [0.12, -0.22, 0], [0.2, -0.22, 0]], [[0.02, 0.03], [0.05, 0.085], [0.07, 0.125], [0.055, 0.09], [0.02, 0.03]]);
-    S.quad([-0.19, -0.22, 0], [-0.33, -0.1, 0], [-0.28, -0.22, 0], [-0.33, -0.34, 0], 0xffd05a, M.SIGN, true); S.quad([-0.05, -0.1, 0], [-0.1, -0.02, 0], [0.04, -0.05, 0], [0.06, -0.1, 0], 0xffd05a, M.SIGN, true);
+    S.quad([-0.19, -0.22, 0], [-0.33, -0.1, 0], [-0.28, -0.22, 0], [-0.33, -0.34, 0], dim(0xffd05a), M.SIGN, true); S.quad([-0.05, -0.1, 0], [-0.1, -0.02, 0], [0.04, -0.05, 0], [0.06, -0.1, 0], dim(0xffd05a), M.SIGN, true);
     for (const k of [1, -1]) S.ball(0.115, -0.2, 0.052 * k, 0.02, 0.02, 0.012, 5, BLACK);
-    for (const x of [-0.07, 0, 0.06]) S.tube([[x, -0.22, 0], [x + 0.006, -0.22, 0]], [[0.074, 0.13], [0.074, 0.13]], 9, 0xffe08a, M.SIGN, false);
+    for (const x of [-0.07, 0, 0.06]) S.tube([[x, -0.22, 0], [x + 0.006, -0.22, 0]], [[0.074, 0.13], [0.074, 0.13]], 9, dim(0xffe08a), M.SIGN, false);
   }),
   once((S) => { // the moon
     S.beam([0, 0, 0], [0.02, -0.06, 0], 0.005, BLACK); const n = 10, p: number[][] = [], r: [number, number][] = [];
@@ -136,19 +138,19 @@ export const LANTERNS: (() => Shape)[] = [
   once((S) => { // a hot dog, with everything but ketchup
     S.beam([0, 0, 0], [0, -0.12, 0], 0.005, BLACK); for (const k of [1, -1]) paper(S, 0xf2c27a)([[-0.19, -0.2, 0.045 * k], [-0.14, -0.21, 0.05 * k], [0.14, -0.21, 0.05 * k], [0.19, -0.2, 0.045 * k]], [0.02, 0.055, 0.055, 0.02], 7);
     paper(S, 0xd8452e)([[-0.24, -0.15, 0], [-0.2, -0.165, 0], [0, -0.175, 0], [0.2, -0.165, 0], [0.24, -0.15, 0]], [0.012, 0.043, 0.045, 0.043, 0.012], 8);
-    for (let i = 0; i < 9; i++) { const x = -0.17 + i * 0.0425, z = (i % 2 ? 1 : -1) * 0.02; if (i) S.beam([x - 0.0425, -0.127, -z], [x, -0.127, z], 0.014, 0xffe23c, M.SIGN); }
+    for (let i = 0; i < 9; i++) { const x = -0.17 + i * 0.0425, z = (i % 2 ? 1 : -1) * 0.02; if (i) S.beam([x - 0.0425, -0.127, -z], [x, -0.127, z], 0.014, dim(0xffe23c), M.SIGN); }
   }),
   once((S) => { // a car of the L
-    S.beam([0, 0, 0], [0, -0.1, 0], 0.005, BLACK); S.box(0, -0.2, 0, 0.44, 0.17, 0.15, 0xe9eef2, M.SIGN); S.box(0, -0.107, 0, 0.42, 0.02, 0.12, 0xc3cbd2, M.SIGN); S.box(0, -0.262, 0, 0.444, 0.022, 0.154, 0x2f7de0, M.SIGN);
-    for (const k of [1, -1]) { for (let i = 0; i < 5; i++) S.box(-0.16 + i * 0.08, -0.175, 0.0765 * k, 0.055, 0.06, 0.004, 0xffc95c, M.SIGN); S.box(0.2215 * k, -0.17, 0, 0.004, 0.075, 0.1, 0xffc95c, M.SIGN); for (const x of [-0.13, 0.13]) S.cylZ(x, -0.295, 0.06 * k, 0.025, 0.02, 7, BLACK); }
+    S.beam([0, 0, 0], [0, -0.1, 0], 0.005, BLACK); S.box(0, -0.2, 0, 0.44, 0.17, 0.15, dim(0xe9eef2), M.SIGN); S.box(0, -0.107, 0, 0.42, 0.02, 0.12, dim(0xc3cbd2), M.SIGN); S.box(0, -0.262, 0, 0.444, 0.022, 0.154, dim(0x2f7de0), M.SIGN);
+    for (const k of [1, -1]) { for (let i = 0; i < 5; i++) S.box(-0.16 + i * 0.08, -0.175, 0.0765 * k, 0.055, 0.06, 0.004, dim(0xffc95c), M.SIGN); S.box(0.2215 * k, -0.17, 0, 0.004, 0.075, 0.1, dim(0xffc95c), M.SIGN); for (const x of [-0.13, 0.13]) S.cylZ(x, -0.295, 0.06 * k, 0.025, 0.02, 7, BLACK); }
   }),
   once((S) => { // a goose
     S.beam([0, 0, 0], [-0.03, -0.14, 0], 0.005, BLACK); paper(S, 0xcdb48c)([[-0.27, -0.2, 0], [-0.17, -0.235, 0], [-0.03, -0.25, 0], [0.09, -0.235, 0], [0.13, -0.2, 0]], [[0.008, 0.02], [0.07, 0.065], [0.095, 0.1], [0.06, 0.07], [0.03, 0.03]], 8);
-    paper(S, 0x3a332e)([[0.1, -0.21, 0], [0.16, -0.14, 0], [0.165, -0.05, 0], [0.18, 0.005, 0]], [0.034, 0.025, 0.022, 0.022], 6); S.ball(0.2, 0.012, 0, 0.042, 0.034, 0.03, 7, 0x3a332e, M.SIGN); S.tube([[0.19, -0.003, 0], [0.178, 0.0, 0]], [[0.034, 0.031], [0.034, 0.031]], 7, 0xfdf6e4, M.SIGN); S.tube([[0.235, 0.008, 0], [0.275, 0.0, 0]], [0.015, 0.006], 5, BLACK);
-    for (const k of [1, -1]) S.quad([0.05, -0.2, 0.075 * k], [-0.24, -0.18, 0.05 * k], [-0.13, -0.27, 0.105 * k], [0.03, -0.27, 0.095 * k], 0xa88a60, M.SIGN, true);
+    paper(S, 0x3a332e)([[0.1, -0.21, 0], [0.16, -0.14, 0], [0.165, -0.05, 0], [0.18, 0.005, 0]], [0.034, 0.025, 0.022, 0.022], 6); S.ball(0.2, 0.012, 0, 0.042, 0.034, 0.03, 7, dim(0x3a332e), M.SIGN); S.tube([[0.19, -0.003, 0], [0.178, 0.0, 0]], [[0.034, 0.031], [0.034, 0.031]], 7, dim(0xfdf6e4), M.SIGN); S.tube([[0.235, 0.008, 0], [0.275, 0.0, 0]], [0.015, 0.006], 5, BLACK);
+    for (const k of [1, -1]) S.quad([0.05, -0.2, 0.075 * k], [-0.24, -0.18, 0.05 * k], [-0.13, -0.27, 0.105 * k], [0.03, -0.27, 0.095 * k], dim(0xa88a60), M.SIGN, true);
   }),
   once((S) => { // a star with six points, as on the flag
-    S.beam([0, 0, 0], [0, -0.05, 0], 0.005, BLACK); const c = [0, -0.22, 0], R = 0.17, q = 0.075; for (let i = 0; i < 12; i++) { const p = (j: number) => { const a = PI / 2 + (j * PI) / 6, r = j % 2 ? q * 1.2 : R; return [cos(a) * r, c[1] + sin(a) * r, 0]; }, a = p(i), b = p(i + 1); for (const k of [1, -1]) { const t = [0, c[1], 0.07 * k]; if (k > 0) S.tri(t, a, b, i % 2 ? 0xff4a4a : 0xe8283a, M.SIGN); else S.tri(t, b, a, i % 2 ? 0xff4a4a : 0xe8283a, M.SIGN); } }
+    S.beam([0, 0, 0], [0, -0.05, 0], 0.005, BLACK); const c = [0, -0.22, 0], R = 0.17, q = 0.075; for (let i = 0; i < 12; i++) { const p = (j: number) => { const a = PI / 2 + (j * PI) / 6, r = j % 2 ? q * 1.2 : R; return [cos(a) * r, c[1] + sin(a) * r, 0]; }, a = p(i), b = p(i + 1); for (const k of [1, -1]) { const t = [0, c[1], 0.07 * k]; if (k > 0) S.tri(t, a, b, dim(i % 2 ? 0xff4a4a : 0xe8283a), M.SIGN); else S.tri(t, b, a, dim(i % 2 ? 0xff4a4a : 0xe8283a), M.SIGN); } }
   }),
 ];
 /** The stick of a lantern: up from the belt behind the back, and over the hat. Its end is where the lantern hangs. */
