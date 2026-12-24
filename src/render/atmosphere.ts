@@ -197,7 +197,7 @@ export class Atmosphere {
   private heavens(q: Conditions, el: number, night: number, s: [number, number, number], md: [number, number, number], m: { lit: number; waxing: boolean }, grey: THREE.Color, k: number, cam: THREE.Vector3, dt: number) {
     const S = this.skyU, C = this.clouds, K = C.u, [, , low, , sunC, litC, shadeC] = this.col, { cloud } = q, d = Math.floor((q.turning?.to ?? q.time).getTime() / 86400000);
     // Summer afternoons pile them up, winter keeps them flat. High streaks on two days of three, when there is a sky to see them in.
-    const summer = smooth(135, 175, this.yearday) * (1 - smooth(245, 275, this.yearday)), late = smooth(28, 45, el) * 0.4 + (s[0] < 0 ? smooth(4, 14, el) * 0.6 + 0.4 * (1 - smooth(45, 60, el)) : 0);
+    const summer = smooth(135, 175, this.yearday) * (1 - smooth(245, 275, this.yearday)), late = smooth(28, 45, el) * 0.4 + smooth(0.1, -0.3, s[0]) * (smooth(4, 14, el) * 0.6 + 0.4 * (1 - smooth(45, 60, el)));
     const lid = smooth(0.62, 0.94, cloud), full = 1 - smooth(0.80, 0.97, cloud), wet = Math.max(q.rain, q.snow * 0.7);
     litC.lerp(grey.clone().multiplyScalar(1.12), k * 0.8); shadeC.lerp(grey.clone().multiplyScalar(0.72), k * 0.8);
     K.uFrom.value.set(s[0], Math.max(s[1], -0.12), s[2]).normalize(); if (el < -8) K.uFrom.value.set(...md).normalize();
@@ -260,7 +260,7 @@ export class Atmosphere {
     const low_ = 1 - smooth(6, 24, el), gold = low_ * smooth(-5, 3, el) * (1 - smooth(0.3, 0.9, cloud)), snowy = smooth(0.25, 0.8, q.snowCover);
     if (dir[1] < 0.26) dir[1] = 0.26;
     this.sun.position.set(...dir).normalize();
-    if (useMoon) { this.sun.color.setRGB(0.62, 0.74, 1); this.sun.intensity = 0.42 * moonUp * pass * (T ? smooth(-2, -5, el) : 1); }
+    if (useMoon) { this.sun.color.setRGB(0.62, 0.74, 1); this.sun.intensity = 0.42 * moonUp * pass * smooth(-2, -5, el); }
     else { this.sun.color.copy(sunC); this.sun.intensity = (2.75 + 0.75 * low_) * sunUp * pass; }
     U.uSunDir.value.copy(this.sun.position);
     U.uSunCol.value.copy(this.sun.color).multiplyScalar(this.sun.intensity * 0.55);
