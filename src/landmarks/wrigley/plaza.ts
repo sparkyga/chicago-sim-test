@@ -1,4 +1,4 @@
-import { bud } from '../exteriors/houses';
+import { bud } from '../exteriors/townhouses';
 import { M } from '../../game/art';
 import { Shape } from '../../world/build/shape';
 import { C } from '../../world/classes';

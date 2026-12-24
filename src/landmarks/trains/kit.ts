@@ -81,11 +81,19 @@ function thin(p: number[][], tol: number): number[][] {
 /** Builder with the parts stations share. Heights are world heights. */
 export class Kit extends Builder {
   readonly glass = new Shape();
+  /** Colours of the steel and of the railings, and whether those are filled with perforated panels. A dressed station has its own. */
+  steel = BEAM; bars = IRON; panels = false;
   /** Places where a stair meets a floor: no railing there. */
   readonly mouths: Box[] = [];
+  /** Places to sit on benches: x, y, z in the world and the way one faces. */
+  readonly seats: [number, number, number, number][] = [];
   private edges: [number[], number[]][] = [];
+  /** Another make of railing for level pieces. Gives false for those that stay as usual. */
+  plates: ((a: number[], b: number[], h: number) => boolean) | null = null;
 
-  constructor(x: number, z: number, a: number, readonly steel = STEEL) { super(x, 0, z, a); }
+  /** The rest of what a station wears: roofs, plates in the railings, planks, strip, bins. */
+  look: Steel = STEEL;
+  constructor(x: number, z: number, a: number) { super(x, 0, z, a); }
 
   /** See-through pane that nobody walks through. */
   pane(ax: number, az: number, bx: number, bz: number, y0: number, y1: number, hard = true) {
@@ -95,8 +103,8 @@ export class Kit extends Builder {
 
   /** Draw something that needs no shadow of its own: thin things, and tops, since only faces turned away from the light throw one. */
   fine(f: () => void) { if (this.inFine) { f(); return; } const a = this.draw.idx.n; this.inFine = true; f(); this.inFine = false; this.soft.push([a, this.draw.idx.n]); }
-  private inFine = false;
-  private soft: [number, number][] = [];
+  protected inFine = false;
+  protected soft: [number, number][] = [];
 
   /** Shadow passes draw only the first part of the triangles, so the fine ones go last. */
   override group(...extra: THREE.Object3D[]) {
@@ -114,6 +122,9 @@ export class Kit extends Builder {
     return g;
   }
 
+  /** After `group`: something that leaves out small parts when seen from `d` metres away, or null. */
+  lod(): ((d: number) => void) | null { return null; }
+
   /** Remember the open side of a floor. It gets a railing in `guard()` unless a stair arrives there. */
   edge(ax: number, ay: number, az: number, bx: number, by: number, bz: number) { if (Math.hypot(bx - ax, bz - az) > 0.12) this.edges.push([[ax, ay, az], [bx, by, bz]]); }
 
@@ -129,7 +140,7 @@ export class Kit extends Builder {
         let on = -1;
         for (let i = 0; i <= n; i++) {
           const ok = i < n && free((i + 0.5) / n);
-          if (ok && on < 0) on = i; else if (!ok && on >= 0) { if ((i - on) * (l / n) > 0.2) { const q = at(on / n), s = at(i / n); this.railing(q[0], q[1], q[2], s[0], s[1], s[2], 1.07, 1.9, i < n || k + 2 >= p.length); } on = -1; }
+          if (ok && on < 0) on = i; else if (!ok && on >= 0) { if ((i - on) * (l / n) > 0.2) { const q = at(on / n), s = at(i / n); if (!this.plates?.(q, s, 1.07)) this.railing(q[0], q[1], q[2], s[0], s[1], s[2], 1.07, 1.9, i < n || k + 2 >= p.length); } on = -1; }
         }
       }
     }
@@ -138,22 +149,29 @@ export class Kit extends Builder {
 
   /** Posts and four rails, or two rails with plates between them. Level or sloped; the barrier follows the slope. `last` is false when another piece follows on. */
   railing(ax: number, ay: number, az: number, bx: number, by: number, bz: number, h = 1.07, step = 1.9, last = true) {
-    const l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / step)), D = this.draw, { iron: IRON, panel } = this.steel, p = (f: number, y: number) => [ax + (bx - ax) * f, ay + (by - ay) * f + y, az + (bz - az) * f];
-    for (let i = 0; i < n + (last ? 1 : 0); i++) D.beam(p(i / n, 0), p(i / n, h), 0.05, IRON);
-    D.beam(p(0, h), p(1, h), 0.06, IRON);
-    this.fine(() => {
-      for (const y of panel ? [0.14] : [0.16, 0.46, 0.76]) D.beam(p(0, y), p(1, y), panel ? 0.045 : 0.028, IRON);
+    const l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / step)), D = this.draw, { panel } = this.look, p = (f: number, y: number) => [ax + (bx - ax) * f, ay + (by - ay) * f + y, az + (bz - az) * f];
+    for (let i = 0; i < n + (last ? 1 : 0); i++) D.beam(p(i / n, 0), p(i / n, h), 0.05, this.bars);
+    D.beam(p(0, h), p(1, h), 0.06, this.bars);
+    if (this.panels && h > 1 && Math.abs(by - ay) < 0.05 && l > 0.6) this.sieve(p, l, h);
+    else this.fine(() => {
+      for (const y of panel ? [0.14] : [0.16, 0.46, 0.76]) D.beam(p(0, y), p(1, y), panel ? 0.045 : 0.028, this.bars);
       if (panel) for (let i = 0; i < n * 2; i++) { const a = (i + (i % 2 ? 0.05 : 0.1)) / (n * 2), b = (i + (i % 2 ? 0.9 : 0.95)) / (n * 2); D.quad(p(a, 0.2), p(b, 0.2), p(b, 0.95), p(a, 0.95), panel, M.TILE, true); } // two pierced plates between posts
     });
     const k = Math.abs(by - ay) < 0.05 ? 1 : Math.max(1, Math.ceil(Math.abs(by - ay) / 0.5));
     for (let i = 0; i < k; i++) { const q = p(i / k, 0), r = p((i + 1) / k, 0); this.fence(q[0], q[2], r[0], r[2], Math.min(q[1], r[1]) - 0.12, Math.max(q[1], r[1]) + h); }
   }
 
+  /** Punched sheets between two rails of a level railing, three to a post. */
+  private sieve(p: (f: number, y: number) => number[], l: number, h: number) {
+    const n = Math.max(1, Math.round(l / 0.62)), D = this.draw;
+    this.fine(() => { for (const y of [0.12, 0.98]) D.beam(p(0, y), p(1, y), 0.035, this.bars); for (let i = 0; i < n; i++) { const a = (i + 0.08) / n, b = (i + 0.92) / n; D.quad(p(a, 0.18), p(b, 0.18), p(b, h - 0.14), p(a, h - 0.14), this.bars, M.PUNCHED, true); } });
+  }
+
   /** One flight with treads, risers, closed sides and a soffit. Heights are floor heights at both ends. */
   flight(ax: number, ay: number, az: number, bx: number, by: number, bz: number, w: number, o: { rails?: boolean; color?: number; cover?: boolean; moving?: boolean } = {}): this {
     if (by < ay) return this.flight(bx, by, bz, ax, ay, az, w, o);
     const { rails = true, color = 0xa9a79f, cover = false, moving = false } = o;
-    const run = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round((by - ay) / 0.175)), ux = (bx - ax) / run, uz = (bz - az) / run, d = run / n, r = (by - ay) / n, hw = w / 2, D = this.draw, BEAM = this.steel.beam;
+    const run = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round((by - ay) / 0.175)), ux = (bx - ax) / run, uz = (bz - az) / run, d = run / n, r = (by - ay) / n, hw = w / 2, D = this.draw;
     const p = (f: number, k: number, y: number) => [ax + ux * f - uz * hw * k, y, az + uz * f + ux * hw * k];
     this.fine(() => { for (let i = 0; i < n; i++) {
       const y = ay + r * (i + 1) - (i === n - 1 ? 0.004 : 0), f0 = d * i, f1 = f0 + d; // the last one just under the floor it meets
@@ -163,7 +181,7 @@ export class Kit extends Builder {
       D.quad(p(f0, -1, y - r), p(f0, 1, y - r), p(f0, 1, y), p(f0, -1, y), moving ? 0x55595b : 0x8d8b84);
     } });
     // Stringers and soffit.
-    const t = moving ? 0.55 : 0.34, up = moving ? 0.95 : 0.1, col = moving ? 0x8d9396 : BEAM, wall = moving ? 0.16 : 0.09;
+    const t = moving ? 0.55 : 0.34, up = moving ? 0.95 : 0.1, col = moving ? 0x8d9396 : this.steel, wall = moving ? 0.16 : 0.09;
     for (const s of [1, -1]) {
       const k = 1 + (wall / hw), a = (f: number, kk: number, y: number) => p(f, s * kk, y), lo0 = ay - t, lo1 = by - t, hi0 = ay + r + up, hi1 = by + r + up - (moving ? 0 : r);
       const q = (m: number[][]) => (s > 0 ? D.quad(m[0], m[1], m[2], m[3], col) : D.quad(m[1], m[0], m[3], m[2], col));
@@ -191,10 +209,10 @@ export class Kit extends Builder {
 
   /** Pitched roof over a flight, on posts outside the rails. */
   cover(ax: number, ay: number, az: number, bx: number, by: number, bz: number, w: number, h = 2.55) {
-    const l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, hw = w / 2 + 0.32, D = this.draw, BEAM = this.steel.beam, p = (f: number, k: number, y: number) => [ax + ux * l * f - uz * k, ay + (by - ay) * f + y, az + uz * l * f + ux * k];
+    const l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, hw = w / 2 + 0.32, D = this.draw, p = (f: number, k: number, y: number) => [ax + ux * l * f - uz * k, ay + (by - ay) * f + y, az + uz * l * f + ux * k];
     const n = Math.max(1, Math.round(l / 3.6));
-    for (let i = 0; i <= n; i++) for (const s of [1, -1]) D.beam(p(i / n, s * (w / 2 + 0.05), 0.1), p(i / n, s * (w / 2 + 0.05), h), 0.08, BEAM);
-    for (let i = 0; i <= n; i++) D.beam(p(i / n, -hw, h - 0.04), p(i / n, hw, h - 0.04), 0.09, BEAM);
+    for (let i = 0; i <= n; i++) for (const s of [1, -1]) D.beam(p(i / n, s * (w / 2 + 0.05), 0.1), p(i / n, s * (w / 2 + 0.05), h), 0.08, this.steel);
+    for (let i = 0; i <= n; i++) D.beam(p(i / n, -hw, h - 0.04), p(i / n, hw, h - 0.04), 0.09, this.steel);
     this.sheet(p(0, -hw, h), p(1, -hw, h), p(1, hw, h), p(0, hw, h));
     const q = [p(0, -hw, h), p(1, -hw, h), p(1, hw, h), p(0, hw, h)].map((v) => this.world(v[0], v[1] + 0.06, v[2]));
     this.floors.quad(q[0], q[1], q[2], q[3], 0.12);
@@ -202,10 +220,11 @@ export class Kit extends Builder {
 
   /** Thin roof panel between four corners in order around it (seen from above, clockwise or not). `rim` says which of its sides,
    *  counted from a to b, are open; the others meet another panel. */
-  sheet(a: number[], b: number[], c: number[], d: number[], rim = [true, true, true, true], { top, under, beam, milk } = this.steel) {
+  sheet(a: number[], b: number[], c: number[], d: number[], rim = [true, true, true, true], top = this.look.top, under = this.look.under) {
+    const { milk } = this.look, beam = this.steel;
     const up = (v: number[]) => [v[0], v[1] + 0.06, v[2]], dn = (v: number[]) => [v[0], v[1] - 0.05, v[2]], D = this.draw, same = (c[2] - a[2]) * (d[0] - b[0]) - (c[0] - a[0]) * (d[2] - b[2]) > 0;
     const [A, B, E, F] = same ? [a, b, c, d] : [d, c, b, a], open = same ? rim : [rim[2], rim[1], rim[0], rim[3]];
-    D.quad(dn(F), dn(E), dn(B), dn(A), under, milk ? M.MILK : 0);
+    D.quad(dn(F), dn(E), dn(B), dn(A), under, milk ? M.MILKY : 0);
     this.fine(() => { D.quad(up(A), up(B), up(E), up(F), top, M.CORRUGATED); [[A, B], [B, E], [E, F], [F, A]].forEach(([m, n], i) => { if (open[i]) D.quad(dn(m), dn(n), up(n), up(m), beam); }); });
   }
 

@@ -8,7 +8,7 @@ import { mouths } from './trains/mouths';
 import { PLANS } from './trains/plans';
 import { Presence } from './trains/presence';
 import { Ride } from './trains/ride';
-import { clearStation, forecourt, Station } from './trains/station';
+import { clearStation, forecourt, OWN, Station } from './trains/station';
 import { makeWay } from './trains/track';
 
 /** The L: trains, stations and riding. */
@@ -24,13 +24,13 @@ export function trains(g: Game) {
   fleet.sideAt = (l, h) => byId.get(l.halts[h].id)!.sideOf(l.index);
   for (const st of stations) {
     const { id, x, z } = st.plan;
-    clearStation(g, st);
+    clearStation(g, st); OWN[id]?.clear(g, st);
     forecourt(g.world, st);
     g.sites.add({ id: `station:${id}`, x, z, r: 'chunk', build: () => st.shell() }, { id: `station:${id}:near`, x, z, r: 130, build: () => st.detail(g, () => fleet.clock) });
   }
   const belmont = byId.get('belmont')!, [ax, az] = belmont.world(9.3, -1.6);
   g.locals.add({
-    id: 'belmont-attendant', name: 'Denise', job: 'station attendant', x: ax, z: az, y: belmont.plan.floor, yaw: belmont.yaw(1, 0.25), mode: 'stand', scale: 0.98,
+    id: 'belmont-attendant', name: 'Denise', job: 'station attendant', x: ax, z: az, y: belmont.plan.floor, yaw: belmont.yaw(1, 0.25), does: 'radio', scale: 0.98,
     folk: { skin: 0x9a6038, hair: 0x1f1a19, top: 0x38465a, low: 0x38465a, accent: 0xc9d455, wear: WEAR.vest | WEAR.longHair },
     lines: [
       'Up the stairs, in through any open door, off wherever you like. That is the whole training.',
@@ -54,7 +54,7 @@ export function trains(g: Game) {
     const t = ride.trip;
     fleet.clock += d;
     crowd.mine = t;
-    crowd.begin();
+    crowd.begin(d);
     fleet.update(d);
     crowd.end(d);
     ride.update(d);

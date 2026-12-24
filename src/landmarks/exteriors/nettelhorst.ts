@@ -1,7 +1,7 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { each, mine, win } from './facade';
-import { LIME, house, plain, rnd, sash, words } from './houses';
+import { LIME, house, plain, rnd, sash, words } from './townhouses';
 import { box, write, type Kit, type Place } from './kit';
 import { flat, type XZ } from './roofs';
 

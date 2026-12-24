@@ -1,5 +1,5 @@
 import type { World } from '../../world/world';
-import { FRAMES, at, type P2 } from './plan';
+import { FIELD, FRAMES, at, type P2 } from './plan';
 
 /** Mapped trees, street furniture and parked cars that would stand in the building, under its eaves or in front of a gate. */
 export function clearings(w: World) {
@@ -8,6 +8,9 @@ export function clearings(w: World) {
   const north: P2[] = [[-368.8, -3066], [-365.4, -3073.5], [-366.4, -3114], [-368.1, -3204.8], [-379.4, -3218.6], [-385.2, -3221.7], [-505.4, -3218.9], [-540.6, -3218.1], [-541, -3209.6], [-546.6, -3209.2]];
   w.clearing([...eave, ...north], { trees: true, furniture: true, cars: true });
   w.clearing([[-548, -3150], [-559.6, -3154], [-560.4, -3127], [-559.4, -3113.6], [-548, -3114]], { trees: true, furniture: true, cars: true });
+  // The turf of the field is ours, with its snow. The blanket that lies on every lawn of the map would come through it here and there.
+  const turn = (a: P2, b: P2, c: P2) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), half = (l: P2[]) => l.reduce<P2[]>((o, p) => { while (o.length > 1 && turn(o[o.length - 2], o[o.length - 1], p) <= 0) o.pop(); o.push(p); return o; }, []).slice(0, -1), sorted = [...FIELD].sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+  w.clearing([...half(sorted), ...half([...sorted].reverse())], { trees: false, furniture: false, cars: false, swept: true });
   // Trees whose crowns would grow through the walkway, on both streets.
   const trees = { furniture: false, cars: false };
   w.clearing([[-546, -3209], [-541, -3224.6], [-505, -3226.8], [-392, -3228.4], [-380, -3225.5], [-368, -3217], [-360.6, -3203], [-359.8, -3110], [-359.8, -3062], [-376, -3064], [-376, -3200], [-500, -3214]], trees);

@@ -26,6 +26,24 @@ const { open, suite } = require('./lib.cjs');
   });
   t.ok(r.ok && Math.abs(r.terrace - 8.6) < 0.05, `walks up both flights of steps from the sidewalk (${r.y0.toFixed(1)} to ${r.terrace.toFixed(1)} m)`);
   t.ok(r.inn && Math.abs(r.m.y - 8.7) < 0.03 && r.live && r.prompt === 'Look up', `walks through the door to the star, which offers "${r.prompt}"`);
+  r = await p.evaluate(() => { // only what can be seen of the hall is drawn: from the steps, in the doorway and inside there is always something of it, and all of it inside
+    const H = G.sites.live.get('elks-hall').root, C = sim.stage.camera, see = (x, z, y, turn = 0, draw = true) => { const [X, Z] = at(x, z); C.position.set(X, y, Z); C.rotation.set(0, Math.PI / 2 + 0.0288 + turn, 0); if (draw) sim.stage.render(0, 2); else { C.updateMatrixWorld(); H.update(C); } return H.children.filter((o) => o.visible).length; }, way = [];
+    const inside = see(0, 0, 10.4); // one picture first: it gives everything its place
+    for (let x = 28; x > -9; x -= 0.75) way.push(see(x, 0.3, x > 19 ? 9.4 : 10.3, 0, false)); return { least: Math.min(...way), inside, high: see(0, 8, 24), away: see(22, 0, 9.8, Math.PI), roof: see(6, 0, 40), behind: see(-34, 0, 8) };
+  });
+  t.ok(r.least >= 5 && r.inside === 10 && r.high === 10 && r.away === 0 && r.roof === 0 && r.behind === 0, `the hall is drawn all the way in (${r.least} parts at least, ${r.inside} inside) and not with one's back to the door, from the roof or from behind (${r.away}, ${r.roof}, ${r.behind})`);
+  r = await p.evaluate(async () => { // the same picture once as it is and once with every part switched on: what is left out must not be missed
+    const R = sim.stage.renderer, gl = R.getContext(), W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, A = new Uint8Array(W * H * 4), B = new Uint8Array(W * H * 4), C = sim.stage.camera, roots = [...G.sites.live].filter(([k]) => /^elks/.test(k)).map(([, v]) => v.root), out = [];
+    const shot = (a) => { sim.stage.render(0, 2); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, a); }, parts = roots.flatMap((q) => q.children).filter((o) => !(o.geometry?.index?.count <= 6)); // not the cloth in the door
+    sim.stage.lens(); sim.game.avatar.root.visible = false;
+    for (const [n, x, z, y, turn, pitch] of [['street', 45, 0, 7.6, 0, 0.2], ['steps', 22, 1, 10.3, 0, 0.1], ['passage', 13, 0.2, 10.4, 0, 0.7], ['way out', 13, 0.2, 10.4, Math.PI, 0.05]]) {
+      const [X, Z] = at(x, z); C.position.set(X, y, Z); C.rotation.set(pitch, Math.PI / 2 + 0.0288 + turn, 0); G.rooms.update(C.position); shot(A);
+      for (const q of roots) q.update = () => { for (const o of parts) o.visible = true; }; shot(B); for (const q of roots) delete q.update;
+      let d = 0; for (let i = 0; i < A.length; i += 4) if (Math.max(Math.abs(A[i] - B[i]), Math.abs(A[i + 1] - B[i + 1]), Math.abs(A[i + 2] - B[i + 2])) > 8) d++; out.push([n, (d / (W * H)) * 1000]); await new Promise((f) => setTimeout(f, 0));
+    }
+    sim.game.avatar.root.visible = true; sim.stage.render(0, 2); return out;
+  });
+  t.ok(r.every(([, d]) => d < 0.6), `nothing one could see is left out, in pixels per thousand: ${r.map(([n, d]) => `${n} ${d.toFixed(2)}`).join(', ')}`);
 
   r = await p.evaluate(() => {
     sim.advance(1); // standing still, the lens at rest
@@ -48,16 +66,16 @@ const { open, suite } = require('./lib.cjs');
   t.ok(r.mid && r.gone && Math.abs(r.fov) < 0.01 && Math.abs(r.pitch) < 0.2, 'teleporting out of it leaves no trace');
 
   r = await p.evaluate(async () => {
-    const [x, z] = at(20, 5); await sim.teleport(x, z, 1.57); stand(20, 5.2, 8.6); sim.advance(1.2);
-    const o = []; for (let i = 0; i < 3; i++) { walk(18.75, 2.0, 0.5, 6); sim.advance(0.1); const pr = prompt(), a = xp(); tap('KeyE'); o.push([pr, xp() - a, said()]); }
+    const [x, z] = at(36, 6); await sim.teleport(x, z, 1.57); stand(34.3, 8, 5.7); sim.advance(1.2);
+    const o = []; for (let i = 0; i < 3; i++) { walk(33.7, 13.3, 0.5, 6); sim.advance(0.1); const pr = prompt(), a = xp(); tap('KeyE'); o.push([pr, xp() - a, said()]); }
     return o;
   });
   t.ok(r[0][0] === 'Pat the elk' && r[0][1] === 5 && r[1][1] === 0 && r[2][1] === 0, `patting the elk: +${r[0][1]} XP once, then ${r[1][1]} ("${r[0][2]}")`);
 
   r = await p.evaluate(() => {
-    walk(17, 0); walk(12, 0); walk(8.0, 4.0, 0.4); sim.advance(1.2);
+    walk(34.3, 7); walk(27, 0.2); walk(17, 0); walk(12, 0); walk(8.0, 4.0, 0.4); sim.advance(1.2);
     const out = [], l = G.locals.list.find((q) => q.id === 'elks-guide');
-    for (let i = 0; i < 7; i++) { const a = xp(), pr = prompt(); tap('KeyE'); out.push([pr, xp() - a, said()]); sim.advance(4); }
+    for (let i = 0; i < 7; i++) { const a = xp(), pr = prompt(); tap('KeyE'); out.push([pr, xp() - a, said()]); sim.advance(1); for (let n = 0; n < 40 && !/^Talk to/.test(prompt()); n++) sim.advance(0.5); /* until he has finished */ }
     return { out, y: P.y, met: G.locals.heard(l), lines: l.lines.length };
   });
   t.ok(r.out[0][0] === 'Talk to Merle, guide' && r.out[0][1] === 20 && r.out[1][1] === 5 && r.out[r.lines][1] === 0, `the guide talks: ${r.out.map((o) => o[1]).join(', ')} XP over ${r.met} visits`);
@@ -97,6 +115,12 @@ const { open, suite } = require('./lib.cjs');
     return { worst, ids: Object.keys(o) };
   });
   t.ok(r.worst[0] < 110000 && r.worst[1] <= 30, `inside the hall, shadows included: ${r.worst[0]} triangles, ${r.worst[1]} draw calls`);
+  r = await p.evaluate(async () => { // the doorway, from where both the hall and the outside are seen
+    const I = sim.stage.renderer.info.render, R = [...G.sites.live].filter(([k]) => /^elks/.test(k)).map(([, v]) => v.root), see = (v) => { for (const q of R) q.visible = v; sim.draw(); return [I.triangles, I.calls]; }; let worst = [0, 0];
+    for (const [x, turn] of [[18, 0.8], [16.5, 0.8], [14, 0]]) { stand(x, 0, x > 16 ? 8.6 : 8.7, Math.PI / 2 + 0.0288 + turn); const a = see(true), n = see(false); see(true); worst = [Math.max(worst[0], a[0] - n[0]), Math.max(worst[1], a[1] - n[1])]; }
+    return worst;
+  });
+  t.ok(r[0] < 150000 && r[1] <= 40, `in the doorway, shadows included: ${r[0]} triangles, ${r[1]} draw calls`);
   r = await p.evaluate(async () => { const t0 = performance.now(); let mx = 0; for (let i = 0; i < 60; i++) { const q = performance.now(); for (const k of ['elks', 'elks-details', 'elks-hall']) G.sites.live.get(k)?.update?.(1 / 60, 5); mx = Math.max(mx, performance.now() - q); } return (performance.now() - t0) / 60; });
   t.ok(r < 1, `updates take ${r.toFixed(3)} ms per frame`);
   t.end(errs);

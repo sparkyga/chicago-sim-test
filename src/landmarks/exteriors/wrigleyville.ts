@@ -5,7 +5,7 @@ import { Shape } from '../../world/build/shape';
 import type { World } from '../../world/world';
 import { curtain, each, glaze, mine, volume } from './facade';
 import { box, glow, lamplight, warm, write, type Kit, type Place } from './kit';
-import { rim, shrub } from './houses';
+import { rim, shrub } from './townhouses';
 import { flat, walls, type XZ } from './roofs';
 
 /** What stands around the ballpark: the hotel across Clark Street, the offices at the head of Gallagher Way with their shops and the big screen, the

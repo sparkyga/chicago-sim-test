@@ -98,7 +98,7 @@ No graphics card here, so I have no frame rates, and none from a phone.
 ## For other builders
 
 - `quarter(g, id, x, z, groups)` in `exteriors/kit.ts` lets neighbouring groups share one sheet of signs, which saves draw calls.
-- `exteriors/houses.ts` has whole houses (`house`, `stoop`, `sash`, `iron`, `pave`, `shrub`, `bud`). `landmarks/reclass.ts` gives ground another class, drawn and underfoot.
+- `exteriors/townhouses.ts` has whole houses (`house`, `stoop`, `sash`, `iron`, `pave`, `shrub`, `bud`). `landmarks/reclass.ts` gives ground another class, drawn and underfoot.
 - Whoever paves over grass has to clear it too, or the small plants come up through the paving (`wrigley/clear.ts` shows how).
 - One line in `trains/style.ts` gives a station a look of its own.
 - `shot.cjs` has a view `eye:x,z,up,tx,tz,tup` with heights above the ground.

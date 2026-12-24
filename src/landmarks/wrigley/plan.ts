@@ -145,6 +145,8 @@ export const TIERS: Tier[] = [
   { id: 'D', s0: -0.8, y0: 20.6, rows: 4, tread: 0.85, rise: 0.43, no: 300 }, // front of the upper deck
   { id: 'E', s0: 3.9, y0: 22.68, rows: 17, tread: 0.806, rise: 0.43, no: 400 }, // rest of the upper deck
 ];
+/** A floor of boards over the front rows of the upper deck, right behind the plate, for golf: frame of its middle, half its width, from s0 to s1 at y. */
+export const PLATFORM = { k: 26.5, half: 2.6, s0: -0.9, s1: 2.6, y: 22.3 };
 export const tier = (id: Tier['id']) => TIERS.find((t) => t.id === id)!;
 /** Level walkways between the tiers: from s0 to s1 at y. */
 export const WALKS = { lower: { s0: -10.2, s1: -9, y: 7.35 }, middle: { s0: 1.92, s1: 3.1, y: 9.85 }, upper: { s0: 2.6, s1: 3.9, y: 22.25 } };

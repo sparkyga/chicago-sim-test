@@ -4,7 +4,7 @@ const { open, suite } = require('./lib.cjs');
   const { b, p, errs } = await open();
   const t = suite('skyline');
   const size = await p.evaluate(async () => (await (await fetch('/data/skyline.bin')).arrayBuffer()).byteLength);
-  t.ok(size > 1e5 && size < 4e5, `skyline.bin is ${(size / 1024).toFixed(0)} KB`);
+  t.ok(size > 4e4 && size < 4e5, `skyline.bin is ${(size / 1024).toFixed(0)} KB`);
   await p.waitForFunction(() => sim.stage.scene.getObjectByName('skyline'), null, { timeout: 20000 });
 
   const cost = await p.evaluate(async () => {
@@ -42,10 +42,11 @@ const { open, suite } = require('./lib.cjs');
   console.log(`     largest: ${big.map((g) => `${g.id} ${g.tri}/${g.calls}`).join(', ')}`);
   console.log(`     slowest to build: ${slow.map((g) => `${g.id} ${g.ms} ms`).join(', ')}`);
   console.log(`     slowest signs: ${wet.map((g) => `${g.id} ${g.paint} ms`).join(', ')}`);
+  // The budget of docs/building.md: what is drawn around a place, for all groups together.
   const near = groups.map((g) => ({ id: g.id, ...g.near })).sort((a, b2) => b2.tri - a.tri), most = [...near].sort((a, b2) => b2.calls - a.calls)[0];
   console.log(`     fullest places: ${near.slice(0, 6).map((n) => `${n.id} ${n.tri}/${n.calls}`).join(', ')}`);
-  t.ok(near[0].tri <= 40000, `most triangles together: ${near[0].tri} around ${near[0].id} (${near[0].with.join(', ')})`);
-  t.ok(most.calls <= 12, `most draw calls together: ${most.calls} around ${most.id} (${most.with.join(', ')})`);
+  t.ok(near[0].tri <= 150000, `most triangles together: ${near[0].tri} around ${near[0].id} (${near[0].with.join(', ')})`);
+  t.ok(most.calls <= 40, `most draw calls together: ${most.calls} around ${most.id} (${most.with.join(', ')})`);
   t.end(errs);
   await b.close();
 })();

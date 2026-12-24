@@ -19,26 +19,33 @@ export function icon(c: C, x: number, y: number, w: number) {
   c.restore();
 }
 
-export function band(c: C, w: number, h: number) {
-  c.fillStyle = YEL; c.fillRect(-4, -4, w + 8, h + 8);
-  c.fillStyle = RED; c.fillRect(-4, -4, w + 8, h * 0.07 + 4); c.fillRect(-4, h * 0.93, w + 8, h * 0.07 + 4);
-  words(c, 'THE WIENERS CIRCLE', w / 2, h * 0.5, w * 0.72, h * 0.74, RED, 900, DISPLAY, '#7c140c', h * 0.035);
-  icon(c, w * 0.066, h * 0.52, w * 0.1); icon(c, w * 0.934, h * 0.52, w * 0.1);
+/** The name set round a white ring, `r` to its outer edge. */
+function ring(c: C, x: number, y: number, r: number) {
+  c.fillStyle = '#fdfaf0'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.strokeStyle = RED; c.lineWidth = r * 0.03; c.stroke();
+  c.fillStyle = YEL; c.beginPath(); c.arc(x, y, r * 0.66, 0, 7); c.fill();
+  c.fillStyle = RED; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 ${r * 0.29}px ${DISPLAY}`;
+  const run = (t: string, mid: number, step: number, up: boolean) => [...t].forEach((l, i) => { const a = mid + (i - (t.length - 1) / 2) * step * (up ? 1 : -1); c.save(); c.translate(x + Math.sin(a) * r * 0.83, y - Math.cos(a) * r * 0.83); c.rotate(up ? a : a + Math.PI); c.fillText(l, 0, 0); c.restore(); });
+  run('THE WIENERS', 0, 0.27, true); run('CIRCLE', Math.PI, 0.29, false);
+}
+/** A dog with everything, the ends hanging out of the bun. */
+function loaded(c: C, x: number, y: number, w: number) {
+  const h = w * 0.34; c.save(); c.translate(x, y); c.lineCap = c.lineJoin = 'round';
+  c.strokeStyle = '#7d1e10'; c.lineWidth = h * 0.5; c.beginPath(); c.moveTo(-w * 0.4, -h * 0.25); c.quadraticCurveTo(0, h * 0.35, w * 0.4, -h * 0.25); c.stroke(); c.strokeStyle = '#c8331d'; c.lineWidth = h * 0.42; c.stroke();
+  c.fillStyle = '#6b3a14'; c.beginPath(); c.ellipse(0, h * 0.22, w * 0.385, h * 0.42, 0, 0, Math.PI); c.lineTo(w * 0.385, h * 0.05); c.lineTo(-w * 0.385, h * 0.05); c.fill(); c.fillStyle = '#efc066'; c.beginPath(); c.ellipse(0, h * 0.2, w * 0.37, h * 0.38, 0, 0, Math.PI); c.lineTo(w * 0.36, 0); c.lineTo(-w * 0.36, 0); c.fill();
+  for (const [u, v, q, k] of [[-0.24, -0.1, 0.075, '#3f9a3c'], [-0.12, -0.24, 0.08, '#d23a26'], [0.13, -0.24, 0.08, '#d23a26'], [0.25, -0.1, 0.07, '#7fb53c'], [0, -0.2, 0.085, '#f7f4ea'], [-0.17, -0.02, 0.06, '#f7f4ea'], [0.17, -0.02, 0.06, '#3f9a3c'], [0.02, -0.02, 0.07, '#7fb53c']] as [number, number, number, string][]) { c.fillStyle = '#33220f'; c.beginPath(); c.arc(u * w, v * h * 1.6, q * w * 1.12, 0, 7); c.fill(); c.fillStyle = k; c.beginPath(); c.arc(u * w, v * h * 1.6, q * w, 0, 7); c.fill(); }
+  c.strokeStyle = '#ffd21f'; c.lineWidth = h * 0.09; c.beginPath(); for (let i = 0; i <= 10; i++) c.lineTo((-0.3 + 0.06 * i) * w, h * (0.02 + (i % 2 ? 0.09 : -0.05))); c.stroke();
+  c.fillStyle = '#5a3a1a'; for (let i = 0; i < 18; i++) c.fillRect((-0.3 + 0.035 * i) * w, h * (0.2 + 0.24 * ((i * 7) % 5) / 5), w * 0.01, w * 0.008); c.restore();
 }
 
+/** Lit sign over the door. */
+export function band(c: C, w: number, h: number) { c.fillStyle = '#f4dc2e'; c.fillRect(-4, -4, w + 8, h + 8); ring(c, h * 0.52, h * 0.5, h * 0.44); loaded(c, w * 0.655, h * 0.52, w * 0.56); }
+
+/** Pole sign: the ring round a loaded dog, and a board with letters that slide in rails. */
 export function pole(c: C, w: number, h: number) {
-  c.fillStyle = YEL; c.fillRect(-4, -4, w + 8, h + 8);
-  c.strokeStyle = RED; c.lineWidth = w * 0.02; c.strokeRect(w * 0.022, w * 0.022, w * 0.956, h - w * 0.044);
-  const y = h * 0.42, r = h * 0.335;
-  c.fillStyle = RED; c.beginPath(); c.arc(w / 2, y, r, 0, 7); c.fill();
-  c.fillStyle = CREAM; c.beginPath(); c.arc(w / 2, y, r * 0.9, 0, 7); c.fill();
-  c.fillStyle = RED; c.beginPath(); c.arc(w / 2, y, r * 0.84, 0, 7); c.fill();
-  words(c, 'THE', w / 2, y - r * 0.56, r, r * 0.28, YEL, 800);
-  c.fillStyle = CREAM; c.fillRect(w * 0.05, y - r * 0.33, w * 0.9, r * 0.66);
-  c.strokeStyle = INK; c.lineWidth = 3; c.strokeRect(w * 0.05, y - r * 0.33, w * 0.9, r * 0.66);
-  words(c, 'WIENERS', w / 2, y, w * 0.84, r * 0.62, RED, 900);
-  words(c, 'CIRCLE', w / 2, y + r * 0.56, r * 1.2, r * 0.36, YEL, 800);
-  words(c, 'CHAR DOGS   FRIES   OPEN LATE', w / 2, h * 0.885, w * 0.88, h * 0.115, INK, 800);
+  c.fillStyle = '#f4dc2e'; c.fillRect(-4, -4, w + 8, h + 8);
+  ring(c, w / 2, w * 0.49, w * 0.44); loaded(c, w / 2, w * 0.5, w * 0.82);
+  const y = h * 0.655; c.fillStyle = '#9c3a2a'; c.fillRect(-4, y - h * 0.014, w + 8, h * 0.014); c.fillStyle = '#f6f1e0'; c.fillRect(-4, y, w + 8, h - y + 4);
+  ['HOME OF THE', 'CHAR DOG', 'AND NO KETCHUP'].forEach((t, i) => { const v = y + (h - y) * (0.2 + i * 0.3); c.fillStyle = '#c9c2ac'; c.fillRect(0, v + (h - y) * 0.13, w, 2); words(c, t, w / 2, v, w * 0.9, (h - y) * 0.2, i === 1 ? '#c4261a' : '#241812', 800); });
 }
 
 export function menu(c: C, w: number, h: number) {

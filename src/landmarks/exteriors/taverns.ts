@@ -2,7 +2,7 @@ import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { bars } from './clarkstreet';
 import { canopy, curtain, each, glaze, globe, mine, win } from './facade';
-import { DARK, IRON, LIME, doors, edgeOf, house, iron, pierced, rnd, sash, words, type Hole } from './houses';
+import { DARK, IRON, LIME, doors, edgeOf, house, iron, pierced, rnd, sash, words, type Hole } from './townhouses';
 import { box, column, glow, write, type Draw, type Kit, type Place } from './kit';
 import { flat, walls, type XZ } from './roofs';
 

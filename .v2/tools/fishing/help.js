@@ -21,3 +21,9 @@ Object.assign(window, {
   look(x, y, z, a, b, c) { window.EYE = [x, y, z, a, b, c]; for (const e of document.querySelectorAll('body > *:not(#app)')) e.style.visibility = 'hidden'; sim.game.avatar.root.visible = true; },
   async ready() { window.K = await import('/src/landmarks/fishing/kinds.ts'); F.shoal.who = () => null; },
 });
+Object.assign(window, {
+  /** On the ice: sit down at hole number i (the open ones are 0, 1, 2). */
+  async hole(i = 0) { const h = F.ice.holes[i] ?? [[1296.5, -1070.5, 0.35], [1308.5, -1074.5, 0.1], [1321, -1081.5, 0.6]].map(([x, z, yaw]) => ({ x, z, yaw }))[i]; await sim.teleport(h.x + Math.sin(h.yaw) * 1.3, h.z + Math.cos(h.yaw) * 1.3, h.yaw); run(1.2); const l = sim.game.prompts.current?.label ?? ''; if (l === 'Sit down and fish') { key('KeyE'); run(3); } clean(); return l; },
+  /** Somebody comes by the jig, and bites if `bites`. */
+  mark(id = 'perch', d = 3, m = 0.4, bites = false) { const q = K.kind(id), H = A().hole, k = { d, m, t: 30, v: 0, what: { kind: q, junk: null, len: q.len[1], lb: q.lb } }; H.marks = [k]; H.next = 60; if (bites) { H.y = d; k.m = 1; } return k; },
+});

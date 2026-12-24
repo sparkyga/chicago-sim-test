@@ -1,96 +1,75 @@
 import { M } from '../../game/art';
-import type { Shape } from '../../world/build/shape';
-import { curtain, each, mine, win, type Win } from './facade';
-import { box, write, type Draw, type Kit, type Place } from './kit';
+import { Shape } from '../../world/build/shape';
+import { arch, pane } from './facades';
+import { box, lamplight, type Kit, type Place } from './kit';
 import { flat, type XZ } from './roofs';
+import { cut } from './statues';
 
-/** Parts for whole houses: a body from the mapped outline, fronts with openings in them, rails, steps, lettering, bunting. In the frame of a wall +x points out of
- *  it and z runs to the reader's left. The shell of a group is seen from both sides, so no face needs to be drawn twice. */
-const B = M.BRICK, CUT = M.CONCRETE, G = M.GLASS;
-export const LIME = 0xd2c7ae, IRON = 0x23262a, DARK = 0x2a2624, COMMON = 0x9b8676;
-export const rnd = (n: number) => { const v = Math.sin(n * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); };
+// Houses and halls drawn from their measured outlines. Outlines are in world coordinates and run so that `Kit.wall` faces out of every edge.
+const G = M.GLOSS, CUT = M.CONCRETE, B = M.BRICK, DARK = 0x1c1f22, GLASS = 0x2b343b;
 
-export interface House { ring: XZ[]; y: number; h: number; wall: number; side?: number; code?: number; parapet?: number; roof?: number; /** Which way the streets are. */ to: XZ | XZ[]; coping?: number; /** Outlines that stop people, where that is not the whole house: recesses one can step into. */ solid?: XZ[][] }
-/** A house from its outline: plain brick with a few windows at the sides and the back, `front` for every wall that looks at the street. The roof is a floor, the parapet a fence. */
-export function house(k: Kit, o: House, front: (S: Shape, l: number, i: number, p: Place) => void) {
-  const { ring, h, wall, side = COMMON, code = B, parapet = 0.9, roof = 0x9d978b, coping = LIME } = o, to = (typeof o.to[0] === 'number' ? [o.to] : o.to) as XZ[], n = ring.length;
-  const p = k.at(ring.reduce((s, q) => s + q[0], 0) / n, ring.reduce((s, q) => s + q[1], 0) / n, 0, o.y), r = mine(p, ring), T = h - parapet;
-  each(p, r, (S, l, i) => {
-    const a = ring[i], b = ring[(i + 1) % n], street = to.some((t) => (-(b[1] - a[1]) * t[0] + (b[0] - a[0]) * t[1]) / l > 0.6), q = (x: number, lo: number, hi: number, c: number, m: number, s = 1) => S.quad([x, lo, (l / 2) * s], [x, lo, (-l / 2) * s], [x, hi, (-l / 2) * s], [x, hi, (l / 2) * s], c, m);
-    if (street) front(S, l, i, p); else { q(0, -1, h, side, B); const m = Math.floor(l / 5.5); for (let j = 0; j < 3; j++) for (let e = 0; e < m; e++) if (3.6 + j * 3.4 < h && rnd(i * 31 + j * 7 + e) > 0.25) plain(S, 1.3 + j * 3.4, -l / 2 + (l * (e + 0.5)) / m, 0.95, 1.6, rnd(i + j + e * 3) > 0.55); }
-    q(-0.24, T, h, street ? wall : side, code, -1); S.box(-0.12, h + 0.04, 0, 0.36, 0.1, l, coping, CUT);
-    p.fence(...edge(r, i), T - 0.2, h + 0.05);
+/** Every wall of an outline in turn, as a place facing out of it: `f` gets the place, its length and its number. */
+export function edges(k: Kit, ring: XZ[], y: number, f: (p: Place, l: number, i: number) => void) { ring.forEach((a, i) => { const b = ring[(i + 1) % ring.length]; f(k.wall(a[0], a[1], b[0], b[1], y), Math.hypot(b[0] - a[0], b[1] - a[1]), i); }); }
+/** A place at the middle of an outline, turned like the world, and the outline in its frame. */
+function on(k: Kit, ring: XZ[], y: number): [Place, XZ[]] { const x = ring.reduce((s, q) => s + q[0], 0) / ring.length, z = ring.reduce((s, q) => s + q[1], 0) / ring.length; return [k.at(x, z, 0, y), ring.map(([a, b]): XZ => [a - x, b - z])]; }
+/** Closed block on an outline, with its roof. `foot` is how far the walls go into the ground. */
+export function mass(k: Kit, ring: XZ[], y: number, y0: number, y1: number, roof: number, code = 0) { const [p, R] = on(k, ring, y); flat(p.draw, R, y1, roof, code); p.block(R, y0, y1); }
+export const spread = (l: number, step: number, edge = 0) => { const n = Math.max(0, Math.round((l - edge) / step)); return Array.from({ length: n }, (_, i) => -(l - edge) / 2 + ((l - edge) * (i + 0.5)) / n); };
+
+/** A paved walk along a line of world points, laid over the ground. */
+export function walk(k: Kit, pts: XZ[], w = 1.7, color = 0xd3ccbf) {
+  const q = k.at(pts[0][0], pts[0][1], 0, k.y);
+  for (let i = 0; i + 1 < pts.length; i++) { const [a, b] = [pts[i], pts[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(l / 2.5), ux = ((b[0] - a[0]) / l) * w / 2, uz = ((b[1] - a[1]) / l) * w / 2; for (let j = 0; j < n; j++) { const e = (t: number, m: number) => { const x = a[0] + ((b[0] - a[0]) * t) / n - uz * m, z = a[1] + ((b[1] - a[1]) * t) / n + ux * m; return [x - pts[0][0], k.ground(x, z) - k.y + 0.11, z - pts[0][1]]; }; const c = [e(j, 1), e(j + 1, 1), e(j + 1, -1), e(j, -1)]; q.draw.quad(c[0], c[1], c[2], c[3], color, CUT); } }
+}
+
+// -------------------------------------------------------------- Brewster ----
+/** The Brewster: eight floors of rough brown granite, round turrets on the corners towards Pine Grove, and a black top floor set back from the edge. */
+export function brewster(k: Kit) {
+  const y = k.ground(697, -1436.5), st = 0x80706a, light = 0x8d7c75, trim = 0x98867d, F = 4.7, S = 3.72, TOP = F + 7 * S, H = 32.6, U = M.ROCK;
+  const R: XZ[] = [[688.88, -1485.46], [689.27, -1476.32], [690.63, -1476.31], [690.89, -1470.06], [689.22, -1470.07], [689.45, -1461.54], [690.66, -1460.46], [689.58, -1459.4], [689.71, -1455.9], [691.08, -1455.89], [691.2, -1452.08], [689.53, -1451.93], [689.65, -1447.97], [690.85, -1446.74], [689.48, -1445.53], [689.88, -1438.51], [706.9, -1439.0], [706.7, -1485.9]];
+  const win = (D: Shape, x: number, yy: number, z: number, w: number, h: number, on2: boolean) => { D.box(x + 0.005, yy + h / 2, z, 0.05, h + 0.1, w + 0.12, 0xcfc6ba, 0, 'ktb'); D.box(x + 0.02, yy + h / 2, z, 0.05, h, w, GLASS, on2 ? M.WINDOW : M.GLASS, 'ktb'); D.box(x + 0.05, yy + h * 0.5, z, 0.04, 0.09, w, 0x241f1d, 0, 'k'); D.box(x + 0.06, yy - 0.12, z, 0.16, 0.24, w + 0.3, light, CUT, 'k'); D.box(x + 0.05, yy + h + 0.17, z, 0.12, 0.34, w + 0.4, light, U, 'k'); };
+  const some = (a: number, b: number) => (a * 7 + b * 13) % 9 < 3;
+  edges(k, R, y, (p, l, i) => {
+    const D = p.draw; D.box(0, F / 2 - 0.3, 0, 0.1, F + 0.6, l + 0.04, light, U, 'kbt'); D.box(-0.02, (F + H) / 2, 0, 0.1, H - F, l + 0.04, st, U, 'kbt');
+    for (const [h, t, o] of [[F, 0.34, 0.2], [TOP - S + 0.1, 0.3, 0.16]]) D.box(o / 2, h, 0, o + 0.06, t, l + 0.1, trim, CUT, 'k');
+    if (l > 3) for (let e = -l / 2 + 0.3; e < l / 2; e += 0.62) D.box(0.12, TOP - S - 0.2, e, 0.2, 0.3, 0.3, light, 0, 'k');
+    // Carved frieze and the cornice.
+    D.box(0.06, TOP + 0.95, 0, 0.16, 1.5, l + 0.08, trim, CUT, 'k'); if (l > 3) for (const e of spread(l, 0.95)) { D.disc(0.16, TOP + 0.95, e, 0.33, 8, 0x8a7365); D.disc(0.18, TOP + 0.95, e, 0.14, 6, trim); }
+    D.box(0.24, H - 0.62, 0, 0.56, 0.24, l + 0.5, trim, CUT, 'k'); D.box(0.4, H - 0.34, 0, 0.9, 0.36, l + 0.9, light, CUT, 'k'); D.box(0.1, H - 0.05, 0, 0.3, 0.3, l + 0.1, 0x5d5049);
+    if (i === 16) return; // Pine Grove Avenue has its bays below
+    if (l > 1.4) for (let f = 1; f < 8; f++) for (const z of l > 2.6 ? spread(l, 2.05, 0.7) : [0]) win(D, 0.03, F + (f - 1) * S + 1.0, z, l > 2.6 ? 1.05 : 0.8, 2.05, some(f + i, Math.round(z)));
   });
-  flat(p.draw, r, T, roof, CUT); for (const q of o.solid ?? [ring]) p.block(mine(p, q), -1, T);
-  return { p, r, T };
-}
-/** A window for walls nobody comes close to: flat, ten triangles. */
-export function plain(S: Shape, y: number, z: number, w: number, h: number, lit: boolean) { const q = (x: number, a: number, b: number, lo: number, hi: number, c: number, m = 0) => S.quad([x, lo, z + b], [x, lo, z + a], [x, hi, z + a], [x, hi, z + b], c, m), r = w / 2; q(0.02, -r - 0.07, r + 0.07, y - 0.05, y + h + 0.05, DARK); q(0.035, -r, r, y, y + h, 0x2c353b, lit ? M.WINDOW : G); q(0.05, -r, r, y + h * 0.5, y + h * 0.5 + 0.06, DARK); q(0.03, -r - 0.15, r + 0.15, y - 0.25, y - 0.05, LIME, CUT); q(0.03, -r - 0.15, r + 0.15, y + h + 0.05, y + h + 0.28, LIME, CUT); }
-export const edge = (r: XZ[], i: number): [number, number, number, number] => { const a = r[i], b = r[(i + 1) % r.length]; return [a[0], a[1], b[0], b[1]]; };
-
-/** Coping on a wall round an outline, mitred at the corners: `out` metres over the wall outside, `inn` inside. */
-export function rim(S: Shape, r: XZ[], y0: number, y1: number, out: number, inn: number, color: number, code = CUT) {
-  const n = r.length, side = (i: number): XZ => { const [ax, az, bx, bz] = edge(r, (i + n) % n), l = Math.hypot(bx - ax, bz - az); return [-(bz - az) / l, (bx - ax) / l]; };
-  const at = (i: number, d: number, y: number) => { const [a, b] = side(i - 1), [c, e] = side(i), k = d / Math.max(0.35, 1 + a * c + b * e), v = r[i % n]; return [v[0] + (a + c) * k, y, v[1] + (b + e) * k]; };
-  for (let i = 0; i < n; i++) { const j = i + 1; S.quad(at(i, out, y1), at(j, out, y1), at(j, -inn, y1), at(i, -inn, y1), color, code); S.quad(at(i, out, y0), at(j, out, y0), at(j, out, y1), at(i, out, y1), color, code); S.quad(at(j, -inn, y0), at(i, -inn, y0), at(i, -inn, y1), at(j, -inn, y1), color, code); }
-}
-/** The smallest thing that still looks like a flower from above: two leaves of a roof. */
-export function bud(S: Shape, x: number, y: number, z: number, r: number, color: number) { const a = y - r * 0.4, b = y + r * 0.8; S.quad([x - r, a, z + r], [x + r, a, z + r], [x + r * 0.7, b, z], [x - r * 0.7, b, z], color); S.quad([x + r, a, z - r], [x - r, a, z - r], [x - r * 0.7, b, z], [x + r * 0.7, b, z], color); }
-/** A shrub `h` high on the ground at `y`, with `n` small blossoms on its upper half. */
-export function shrub(S: Shape, x: number, y: number, z: number, r: number, h: number, green: number, n = 0, color = 0xe9e4da, turn = 0) {
-  S.ball(x, y, z, r, h, r, 5, green, M.FOLIAGE, -0.1);
-  for (let i = 0; i < n; i++) { const a = turn + i * 2.4, e = 0.25 + (0.62 * i) / n, k = Math.cos(e * Math.PI / 2); bud(S, x + Math.cos(a) * r * k, y + Math.sin(e * Math.PI / 2) * h, z + Math.sin(a) * r * k, 0.05, color); }
-}
-
-/** An opening in a front: from z0 to z1 and from y0 to y1, `d` deep. `back` draws what is at its end, in the plane x = -d. */
-export interface Hole { z: [number, number]; y: [number, number]; d: number; floor?: number; inner?: number; back?: (x: number) => void }
-/** Front wall with openings one can look into. */
-export function pierced(S: Shape, l: number, y0: number, y1: number, color: number, code: number, holes: Hole[], x = 0) {
-  const ys = [...new Set([y0, y1, ...holes.flatMap((h) => h.y)])].filter((v) => v >= y0 && v <= y1).sort((a, b) => a - b), face = (a: number, b: number, lo: number, hi: number) => { if (b - a > 0.005) S.quad([x, lo, b], [x, lo, a], [x, hi, a], [x, hi, b], color, code); };
-  for (let i = 0; i + 1 < ys.length; i++) { const m = (ys[i] + ys[i + 1]) / 2; let at = -l / 2; for (const h of holes.filter((e) => e.y[0] < m && e.y[1] > m).sort((a, b) => a.z[0] - b.z[0])) { face(at, h.z[0], ys[i], ys[i + 1]); at = h.z[1]; } face(at, l / 2, ys[i], ys[i + 1]); }
-  for (const { z: [a, b], y: [lo, hi], d, floor = 0x8d867a, inner = color, back } of holes) {
-    const e = x - d; S.quad([e, lo, b], [x, lo, b], [x, lo, a], [e, lo, a], floor, CUT); S.quad([e, hi, a], [x, hi, a], [x, hi, b], [e, hi, b], 0xbdb5a4);
-    S.quad([x, lo, a], [e, lo, a], [e, hi, a], [x, hi, a], inner, code); S.quad([e, lo, b], [x, lo, b], [x, hi, b], [e, hi, b], inner, code); S.quad([e, lo, b], [e, lo, a], [e, hi, a], [e, hi, b], inner, code);
-    back?.(e);
+  const [p, L] = on(k, R, y), D = p.draw; flat(D, L, H - 0.1, 0x6b6660); p.block(L, -1, H);
+  // Pine Grove Avenue: three shallow bays from the second floor to the seventh, windows in pairs between them.
+  const e = k.wall(706.9, -1439.0, 706.7, -1485.9, y), E = e.draw, bays = [11.6, 0, -11.6];
+  for (const z of bays) {
+    const w = 2.0, o = 1.15, a = 1.2, y0 = F + 0.1, y1 = TOP - 0.4, pts: XZ[] = [[0, z + w + a], [o, z + w], [o, z - w], [0, z - w - a]];
+    for (let i = 0; i < 3; i++) { const [q, r] = [pts[i], pts[i + 1]]; E.quad([q[0], y0, q[1]], [r[0], y0, r[1]], [r[0], y1, r[1]], [q[0], y1, q[1]], st, U); E.quad([0, y0 - 1.1, z], [0, y0 - 1.1, z], [r[0], y0, r[1]], [q[0], y0, q[1]], light, CUT); E.quad([0, y1 + 1.0, z], [0, y1 + 1.0, z], [q[0], y1, q[1]], [r[0], y1, r[1]], 0x9a6a52, M.SHINGLE); }
+    e.block([[0, z + w + a], [o, z + w], [o, z - w], [0, z - w - a]], y0, y1);
+    const an = Math.atan2(o, a) ? Math.PI / 2 - Math.atan2(a, o) : 0;
+    for (let f = 1; f < 8; f++) { const h = F + (f - 1) * S + 1.0; if (h + 2 > y1) continue; for (const s of [1, -1]) win(E, o, h, z + s * 0.95, 1.05, 2.05, some(f, Math.round(z) + s)); for (const s of [1, -1]) { e.frame(o / 2, 0, z + s * (w + a / 2), -s * an); win(E, 0.03, h, 0, 0.8, 2.05, some(f + 3, Math.round(z) - s)); e.frame(); } }
   }
-}
-/** Iron rail along z, standing on y: two rails and flat bars. */
-export function iron(S: Shape, x: number, a: number, b: number, y: number, h = 1, color = IRON, step = 0.19) {
-  const l = b - a, m = (a + b) / 2, n = Math.max(1, Math.round(l / step)); for (const e of [h, 0.12]) S.box(x, y + e, m, 0.05, e === h ? 0.06 : 0.04, l, color);
-  for (let i = 0; i <= n; i++) { const z = a + (l * i) / n; S.quad([x, y + 0.1, z + 0.014], [x, y + 0.1, z - 0.014], [x, y + h, z - 0.014], [x, y + h, z + 0.014], color, 0); }
-  for (let i = 0, m2 = Math.max(1, Math.round(l / 1.9)); i <= m2; i++) S.box(x, y + h / 2 + 0.05, a + (l * i) / m2, 0.05, h - 0.1, 0.05, color, 0, 'tb'); // posts, which still show when the bars between them are too thin
-}
-/** Glass doors in a row, for the back of a loggia. */
-export const doors = (S: Shape, z: number, w: number, y: number, h: number, n: number, frame = DARK, lit = true) => (x: number) => win(S, x, y + 0.04, z, w, h, { cols: n, rows: 3, frame, sill: false, lit });
-export const sash = (S: Shape, y: number, z: number, w: number, h: number, seed: number, o: Win = {}) => win(S, 0, y, z, w, h, { cols: 1, rows: 2, trim: LIME, frame: DARK, head: 0.24, lit: rnd(seed) > 0.45, ...o });
-/** Raised letters or a board in the frame of a front. */
-export const words = (p: Place, t: string, x: number, y: number, z: number, w: number, h: number, fg: string, bg: string, o: { font?: string; weight?: number; lit?: boolean; size?: number } = {}) => p.board(w, h, (c, W, H) => { box(c, 0, 0, W, H, bg); write(c, t, W / 2, H / 2, W * 0.94, H * (o.size ?? 0.7), fg, { lit: true, ...o }); }, x, y, z, { on: true, px: Math.min(120, 760 / w) });
-/** Half a rosette in red, white and blue, as they hang on opening day. */
-const FAN: Draw = (c, W, H) => { c.clearRect(0, 0, W, H); const R = Math.min(W / 2, H) - 1; for (const [r, col] of [[1, '#b3262e'], [0.7, '#f3efe4'], [0.42, '#274a86']] as const) { c.fillStyle = col; c.beginPath(); c.arc(W / 2, 0, R * r, 0, Math.PI); c.fill(); } c.strokeStyle = 'rgba(30,20,20,.22)'; c.lineWidth = 1; for (let i = 1; i < 9; i++) { const a = (Math.PI * i) / 9; c.beginPath(); c.moveTo(W / 2, 0); c.lineTo(W / 2 + Math.cos(a) * R, Math.sin(a) * R); c.stroke(); } };
-export function fans(p: Place, x: number, y: number, a: number, b: number, n: number) { const w = (b - a) / n; for (let i = 0; i < n; i++) p.board(w * 0.94, w * 0.47, FAN, x, y - w * 0.235, a + w * (i + 0.5), { on: true, key: 'fan', cut: true, px: 64 }); }
-
-/** Go to the front edge of a stand or any edge of an outline: +x points away from it. */
-export function edgeOf(p: Place, q: XZ[], i = 0) { const r = mine(p, q), a = r[i], b = r[(i + 1) % r.length]; p.frame((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, Math.atan2(-(b[0] - a[0]), -(b[1] - a[1]))); return Math.hypot(b[0] - a[0], b[1] - a[1]); }
-
-/** Stone steps up to a door, from the street wall outwards. */
-export function stoop(p: Place, S: Shape, z: number, w: number, y: number, color = LIME, x = 0) { const n = Math.round(y / 0.18); for (let i = 0; i < n; i++) { const h = y - (i * y) / n; S.box(x + 0.3 + i * 0.28 + (i ? 0.16 : 0), h / 2 - 0.2, z, i ? 0.28 : 0.6, h + 0.4, w, color, CUT, 'kb'); } p.bump(x, x + 0.6, z - w / 2, z + w / 2, -0.5, y); }
-/** A shop between z0 and z1 of a front, up to `top`: panel, glass in slim bars, a door, a name board, an awning if it has a cloth. */
-export interface Shop { z: [number, number]; name?: string; fg?: string; bg?: string; frame?: number; cloth?: number | [number, number]; door?: number; top?: number; font?: string; seed?: number }
-export function shop(p: Place, S: Shape, o: Shop) {
-  const { z: [a, b], name, fg = '#f4ecd8', bg = '#24282a', frame = DARK, cloth, top = 3.9, seed = 1 } = o, w = b - a, m = (a + b) / 2, door = o.door ?? a + 0.85, L = 0.55, H = top - 0.95;
-  S.quad([0.02, -0.6, b], [0.02, -0.6, a], [0.02, top, a], [0.02, top, b], frame);
-  const pane = (u: number, v: number) => { if (v - u < 0.5) return; const n = Math.max(1, Math.round((v - u) / 1.35)); curtain(S, 0.05, L, H, u, v, n, 1, { glass: 0x20272a, bar: frame, lit: 0.95, seed }); for (let i = 0; i < n * 2; i++) { const e = u + ((v - u) * (i + 0.5)) / (n * 2), h = 0.22 + rnd(seed * 7 + i) * 0.5; S.quad([0.075, L + 0.06, e + 0.2], [0.075, L + 0.06, e - 0.2], [0.075, L + h, e - 0.2], [0.075, L + h, e + 0.2], [0xb9674a, 0xd8c39a, 0x4f7d86, 0x8a9a5b, 0xc79a3e][Math.floor(rnd(seed * 3 + i * 5) * 5)]); } };
-  pane(a + 0.18, door - 0.62); pane(door + 0.62, b - 0.18); win(S, 0.03, 0.04, door, 0.98, H - 0.1, { cols: 1, rows: 1, frame, sill: false, lit: true });
-  if (name) { S.box(0.12, top - 0.42, m, 0.26, 0.74, w, parseInt(bg.slice(1), 16), 0, 'k'); words(p, name, 0.265, top - 0.42, m, Math.min(w - 0.4, name.length * 0.42 + 0.9), 0.56, fg, bg, { font: o.font }); }
-  if (cloth !== undefined) { const [c, e] = Array.isArray(cloth) ? cloth : [cloth, cloth], n = c === e ? 1 : Math.max(4, Math.round(w / 0.5)), T = p.thin, y = top - 0.85; for (let i = 0; i < n; i++) { const u = a + (w * i) / n, v = a + (w * (i + 1)) / n, k = i % 2 ? e : c; T.quad([0.1, y + 0.05, v], [1.25, y - 0.62, v], [1.25, y - 0.62, u], [0.1, y + 0.05, u], k, M.FABRIC); T.quad([1.25, y - 0.86, v], [1.25, y - 0.86, u], [1.25, y - 0.62, u], [1.25, y - 0.62, v], k, M.FABRIC); } for (const e2 of [a, b]) { T.quad([0.1, y + 0.05, e2], [0.1, y - 0.62, e2], [1.25, y - 0.62, e2], [1.25, y - 0.62, e2], c, M.FABRIC); T.quad([0.1, y - 0.62, e2], [0.1, y - 0.86, e2], [1.25, y - 0.86, e2], [1.25, y - 0.62, e2], c, M.FABRIC); } }
-}
-/** A bay window on the wall from a to b (map corners): from t0 to t1 along it, `d` deep, y0 to y1. `each` side gets its own windows. */
-export function bay(p: Place, a: XZ, b: XZ, t0: number, t1: number, d: number, y0: number, y1: number, wall: number, front: (S: Shape, l: number, i: number) => void, o: { code?: number; cap?: number } = {}) {
-  const { code = B, cap = LIME } = o, l = Math.hypot(b[0] - a[0], b[1] - a[1]), n: XZ = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l], s = d / l, at = (t: number, e: number): XZ => [a[0] + (b[0] - a[0]) * t + n[0] * e, a[1] + (b[1] - a[1]) * t + n[1] * e], r = mine(p, [at(t0, 0), at(t0 + s * 0.8, d), at(t1 - s * 0.8, d), at(t1, 0)]);
-  each(p, r, (S, w, i) => { if (i > 2) return; S.quad([0, y0, w / 2], [0, y0, -w / 2], [0, y1, -w / 2], [0, y1, w / 2], wall, code); front(S, w, i); S.box(0.08, y1, 0, 0.3, 0.2, w + 0.1, cap, CUT, 'k'); }); flat(p.frame().draw, r, y1 + 0.08, cap); flat(p.draw, r, y0, cap); p.block(r, y0, y1);
-}
-/** Paving in front of a wall from a to b (map corners), where the map has a strip of grass: from `from` to `to` metres out, following the ground. */
-export function pave(k: Kit, p: Place, a: XZ, b: XZ, from = -0.05, to = 1.7, color = 0xcfc8ba, code: number = CUT, lift = 0.035) {
-  const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n: XZ = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l], m = Math.max(1, Math.round(l / 3)), S = p.frame().draw, q = (t: number, e: number) => { const x = a[0] + (b[0] - a[0]) * t + n[0] * e, z = a[1] + (b[1] - a[1]) * t + n[1] * e, [u, , v] = p.local(x, 0, z); return [u, k.ground(x, z) - p.y + lift, v]; };
-  for (let i = 0; i < m; i++) S.quad(q(i / m, to), q((i + 1) / m, to), q((i + 1) / m, from), q(i / m, from), color, code);
+  for (const z of [19.4, 17.1, 7.0, 4.7, -4.7, -7.0, -17.1, -19.4]) for (let f = 1; f < 8; f++) win(E, 0.03, F + (f - 1) * S + 1.0, z, 1.05, 2.05, some(f, Math.round(z)));
+  // Street floor: shops behind black awnings at the corner, windows along the rest and the old way in under an arch.
+  for (const z of [18.6, 14.4]) { E.box(0.08, 1.9, z, 0.08, 2.9, 2.9, DARK); E.box(0.12, 1.9, z, 0.04, 2.6, 2.6, GLASS, M.WINDOW, 'k'); e.thin.quad([0.06, 4.1, z + 1.6], [1.1, 3.05, z + 1.6], [1.1, 3.05, z - 1.6], [0.06, 4.1, z - 1.6], 0x17181a, M.FABRIC); e.thin.quad([1.1, 3.05, z + 1.6], [1.1, 2.75, z + 1.6], [1.1, 2.75, z - 1.6], [1.1, 3.05, z - 1.6], 0x17181a, M.FABRIC); }
+  for (const z of [9.6, 7.2, 4.8, -4.8, -7.2, -9.6, -12, -14.4, -16.8, -19.2]) win(E, 0.07, 1.35, z, 1.15, 2.2, z > 6);
+  arch(E, 0.05, 0.5, 2.5, 0, 1.35, 0.7, light, 2.9, U); pane(E, 0.1, 2.5, 0, 1.35, 2.8, 0x33231c); E.box(0.14, 1.2, 0, 0.06, 2.6, 2.3, 0x4a3126, M.BOARDS, 'k'); for (const s of [1, -1]) E.box(0.18, 1.45, s * 0.58, 0.04, 1.5, 0.8, GLASS, M.WINDOW, 'k');
+  // Round turrets on both corners.
+  for (const [x, z, n] of [[706.2, -1440.1, 0], [705.9, -1484.9, 1]] as [number, number, number][]) {
+    const q = k.at(x, z, 0, y), T = q.draw, r = 2.15, a0 = n ? Math.PI * 0.25 : -Math.PI * 0.25;
+    T.cyl(0, 0, F - 0.9, F + 0.15, 0.7, r + 0.05, 16, light, CUT, false); T.cyl(0, 0, F, H, r, r, 16, st, U, false); for (const [h, t, o] of [[F, 0.34, 0.12], [TOP - S + 0.1, 0.3, 0.1], [TOP + 0.95, 1.5, 0.1], [H - 0.6, 0.24, 0.4], [H - 0.3, 0.4, 0.62]]) T.cyl(0, 0, h - t / 2, h + t / 2, r + o, r + o, 16, trim, CUT); T.cyl(0, 0, H - 0.1, H + 0.7, r + 0.1, r - 0.5, 16, 0x5d5049);
+    q.post(0, 0, r, F - 0.5, H + 0.6);
+    for (let f = 1; f < 9; f++) for (const t of [-0.95, -0.32, 0.32, 0.95]) { const a = a0 + t; q.frame(Math.cos(a) * (r - 0.02), 0, -Math.sin(a) * (r - 0.02), a); if (f < 8) win(q.draw, 0.02, F + (f - 1) * S + 1.0, 0, 0.86, 2.05, some(f, Math.round(t * 4))); q.frame(); }
+  }
+  // The top floor under black metal, all windows.
+  const t: XZ[] = [[691.6, -1484.6], [692.4, -1440.4], [705.9, -1440.8], [705.6, -1484.6]];
+  edges(k, t, y, (q, w) => { q.draw.box(0, H + 1.45, 0, 0.1, 3.1, w, 0x2b2d2f, M.LOUVER, 'kb'); for (const z of spread(w, 2.6, 1)) { q.draw.box(0.08, H + 1.6, z, 0.06, 1.5, 2.0, GLASS, some(Math.round(w), Math.round(z)) ? M.WINDOW : M.GLASS, 'k'); q.draw.box(0.12, H + 1.6, z, 0.04, 1.5, 0.08, DARK, 0, 'k'); } q.draw.box(0.12, H + 3.08, 0, 0.4, 0.2, w + 0.4, 0x1f2123, 0); }); mass(k, t, y, H - 0.5, H + 3.05, 0x54514d);
+  for (const z of [-1452, -1466, -1476]) k.at(700, z, 0, y).draw.box(0, H + 3.7, 0, 1.3, 1.5, 0.8, 0x9a5b47, B, 'b');
+  // The way in on Diversey Parkway, between polished columns.
+  const v = k.wall(689.9, -1438.51, 704.4, -1438.95, y), V = v.draw, pol = 0x7a453c;
+  v.box(0.35, 2.55, 0, 0.7, 5.5, 7, light, U, 'kb'); V.box(0.45, 5.45, 0, 1, 0.36, 7.5, trim, CUT, 'k');
+  v.board(2.6, 3.5, (c, W, h) => { box(c, 0, 0, W, h, '#2b1d18'); c.fillStyle = '#4a3126'; c.fillRect(W * 0.08, h * 0.3, W * 0.4, h * 0.7); c.fillRect(W * 0.52, h * 0.3, W * 0.4, h * 0.7); for (const x of [0.13, 0.57]) lamplight(c, W * x, h * 0.36, W * 0.3, h * 0.38); lamplight(c, W * 0.08, h * 0.05, W * 0.84, h * 0.2); }, 0.715, 1.7, 0, { px: 90 });
+  for (const s of [1, -1]) { v.column(1.05, s * 1.85, 0.5, 3.5, 0.24, pol, G, 16); V.box(1.05, 0.2, s * 1.85, 0.7, 0.8, 0.7, light, U, 'b'); V.box(1.05, 3.62, s * 1.85, 0.66, 0.28, 0.66, trim, CUT); v.block([[0.7, s * 1.85 - 0.35], [1.4, s * 1.85 - 0.35], [1.4, s * 1.85 + 0.35], [0.7, s * 1.85 + 0.35]], -0.2, 0.6); V.box(0.76, 2.6, s * 2.9, 0.2, 0.5, 0.2, 0xffe2a6, M.LAMP); }
+  V.box(0.98, 4.05, 0, 0.9, 0.62, 5, trim, CUT); cut(v, 'THE BREWSTER', 4.6, 0.46, 1.445, 4.05, 0, '#b09c8f', '#33241f');
+  for (const z of [5.4, -5.4]) { V.box(0.1, 1.9, z, 0.08, 2.9, 2.7, DARK); V.box(0.14, 1.9, z, 0.04, 2.6, 2.4, GLASS, M.WINDOW, 'k'); v.thin.quad([0.06, 4.1, z + 1.45], [1.1, 3.05, z + 1.45], [1.1, 3.05, z - 1.45], [0.06, 4.1, z - 1.45], 0x17181a, M.FABRIC); }
 }

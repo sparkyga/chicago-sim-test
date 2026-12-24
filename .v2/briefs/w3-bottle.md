@@ -1,6 +1,5 @@
 # Builder "bottle": Bottle post
 
-**Owner's wish, in our words:** more fun things to do, spread across the map.
 
 A child on the other side of the lake writes. The live wind is the mail. It takes about a week of real days, two minutes at a time, and ends with a light on the horizon. Start after `.v2/briefs/w3-kit.md`; the water of `free` should be merged.
 Read `.v2/README.md`, `docs/building.md`, `.v2/briefs/w3-kit.md`, `w3-bottle/letters.md` beside this file (all texts), `src/core/live.ts` (wind), `src/landmarks/lawn/stones.ts` (the throw), `src/game/quests.ts`, `src/core/prompts.ts`, `src/ui/hud.ts`.

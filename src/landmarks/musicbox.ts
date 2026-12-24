@@ -12,6 +12,7 @@ import { Film } from './musicbox/film';
 import { lobby } from './musicbox/lobby';
 import { BOOTH, builder, CONSOLE, floorAt, FRONT_Y, HOUSE, IN, MID, PER_ROW, ROWS, seatAt, STAGE } from './musicbox/plan';
 import { Show, TAKEN } from './musicbox/show';
+import { Audience, organist } from './musicbox/audience';
 import { beam, nightSky, skyGeometry } from './musicbox/sky';
 import { dice, door, GLAZE, Prints, roomy, Slow } from './shows/kit';
 
@@ -76,9 +77,11 @@ export function musicbox(g: Game) {
     show.furnish(show.hands);
     // The organist, and a few people who came for the goat.
     const crowd = new People(TAKEN.length + 1, 60, 45), r = dice(19), yaw = B.yaw(0, 1);
-    const player = crowd.add({ ...at(CONSOLE.x, FRONT_Y, CONSOLE.z + 0.02), yaw, mode: 'sit', folk: { skin: 0xe3ad88, hair: 0xa9a7a3, top: 0x26262c, low: 0x26262c, accent: 0x7a1a20, wear: 0 }, phase: 0.3 });
-    for (const [row, k] of TAKEN) { const s = seatAt(row, k), f = folk(r); f.wear &= WEAR.longHair | WEAR.skirt; crowd.add({ ...at(s.x, floorAt(s.z), s.z - 0.04), yaw: yaw + (r() - 0.5) * 0.12, mode: 'sit', scale: 0.95 + r() * 0.08, folk: f, phase: r() }); }
-    g.stage.scene.add(crowd.root);
+    const player = crowd.add({ ...at(CONSOLE.x, FRONT_Y, CONSOLE.z + 0.14), yaw, mode: 'sit', seat: 0.45, motion: organist(0.45, () => show.organ), folk: { skin: 0xe3ad88, hair: 0xa9a7a3, top: 0x26262c, low: 0x26262c, accent: 0x7a1a20, wear: 0 }, phase: 0.3 });
+    const came = [];
+    for (const [row, k] of TAKEN) { const s = seatAt(row, k), f = folk(r); f.wear &= WEAR.longHair | WEAR.skirt; came.push(crowd.add({ ...at(s.x, floorAt(s.z), s.z - 0.04), yaw: yaw + (r() - 0.5) * 0.12, mode: 'sit', scale: 0.95 + r() * 0.08, folk: f, phase: r() })); }
+    const audience = new Audience(g, came);
+    crowd.root.name = 'musicbox-crowd'; g.stage.scene.add(crowd.root);
     const home = { x: player.x, z: player.z };
     let sway = 0;
     const out = B.built({
@@ -90,6 +93,7 @@ export function musicbox(g: Game) {
         sway += dt;
         const k = show.organ ? 1 : 0, s = Math.sin(sway * 6.9) * 0.035 * k; // rocks along the bench in time
         player.x = home.x + s * Math.cos(yaw); player.z = home.z - s * Math.sin(yaw); player.yaw = yaw + s * 1.6;
+        audience.update(dt, show.film, show.playing, show.claps);
         crowd.update(g.stage.camera.position);
       },
       dispose: () => { show.hands = null; crowd.root.removeFromParent(); crowd.dispose(); film.map.dispose(); },
@@ -101,7 +105,7 @@ export function musicbox(g: Game) {
   const clerk = at(1.05, 0.02, BOOTH.z);
   let ticket = false;
   g.locals.add({
-    id: 'dot', name: 'Dot', job: 'ticket clerk', x: clerk.x, y: clerk.y, z: clerk.z, yaw: B0.yaw(-1, 0), when: () => g.sites.live.has('musicbox-lobby'), // not before there is a floor
+    id: 'dot', name: 'Dot', job: 'ticket clerk', x: clerk.x, y: clerk.y, z: clerk.z, yaw: B0.yaw(-1, 0), does: 'tickets', when: () => g.sites.live.has('musicbox-lobby'), // not before there is a floor
     folk: { skin: 0xd9a27c, hair: 0x6b6a72, top: 0x7a2a34, low: 0x2c2c34, accent: 0xd6a441, wear: WEAR.vest | WEAR.longHair },
     lines: [
       'The clouds on the ceiling move. Nobody has ever been rained on.',

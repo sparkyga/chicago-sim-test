@@ -1,7 +1,13 @@
 import { inRing } from '../../world/collision';
-import { apply, Body, ease, KEYS, rest, type Gait, type Pose } from './motion';
+import { Fowl, type Bearing } from '../../anim/fowl';
+import { bearing } from '../../anim/poise';
+import { Quad, type Stance } from '../../anim/quad';
+import { Seal } from '../../anim/seal';
+import type { Skeleton } from '../../anim/skeleton';
+import type { View } from '../../anim/view';
+import type { Body } from './body';
 import type { Beast } from './rig';
-import { stance, type Act, type Way } from './stances';
+import { birdAct, going, perch, stance, type Act, type Way } from './stances';
 import { VOICES, type Voice } from './voices';
 
 export type P2 = [number, number];
@@ -80,51 +86,59 @@ export interface Habits {
 export type Hello = 'roar' | 'bow' | 'toss' | 'bark' | 'beat' | 'hoot' | 'flap' | 'hop' | 'rear' | 'howl' | 'call' | 'slap' | 'nod' | 'spread' | 'look';
 
 /** What the animals can know about the player and the hour. */
-export interface Env { x: number; y: number; z: number; /** Seconds the player has been standing about. */ still: number; night: boolean; near: (x: number, z: number, range: number) => number }
+export interface Env { x: number; y: number; z: number; /** Seconds the player has been standing about. */ still: number; night: boolean; near: (x: number, z: number, range: number) => number; /** What the camera sees, and whether to go easy on a phone. */ view: View; few: boolean }
 
-/** Pose of a greeting, k running from 0 to 1. */
-function greet(h: Hello, k: number, t: number, q: Body): Partial<Pose> {
+/** Posture of a greeting, k running from 0 to 1. Angles of neck and head are against the ground, not against each other. */
+export function greet(h: Hello, k: number, t: number): Partial<Stance> {
   const on = Math.min(1, k * 7) * Math.min(1, (1 - k) * 5), w = Math.sin(t * 9);
   switch (h) {
-    case 'roar': { const o = k < 0.62 ? (k % 0.31 < 0.24 ? 1 : 0.35) : 0.45 + 0.4 * Math.max(0, Math.sin((k - 0.62) * 48)); return { neck: 0.12 * on, head: 0.26 * on * o, jaw: 0.62 * on * o }; }
-    case 'bow': return { neck: -0.75 * on, head: 0.55 * on, jaw: 0.05 * on * (1 + w) };
-    case 'toss': return { neck: 0.16 * on + 0.16 * Math.sin(t * 7) * on, head: 0.2 * on + 0.22 * Math.sin(t * 7 + 0.8) * on, jaw: 0.18 * on * Math.max(0, w) };
-    case 'bark': return { neck: 0.4 * on, head: 0.18 * on + 0.12 * w * on, jaw: 0.3 * on * Math.max(0, w) };
-    case 'beat': return { pitch: 0.82 * on, drop: q.low(0.72) * 0.45 * on, hx: 0.3 * on, neck: -0.25 * on, head: -0.1 * on, arms: on, ax: 0.42, ay: -0.14, beat: k > 0.12 && k < 0.72 ? 1 : 0 };
-    case 'hoot': return { pitch: 0.25 * on, neck: 0.15 * on, head: 0.2 * on, jaw: 0.4 * on * (0.5 + 0.5 * Math.sin(t * 12)), rise: 0.05 * on * Math.abs(Math.sin(t * 8)) };
-    case 'flap': return { wing: on * (0.7 + 0.6 * Math.sin(t * 16)), neck: 0.2 * on, head: 0.2 * on, pitch: 0.12 * on, jaw: 0.2 * on };
-    case 'spread': return { wing: on * (0.75 + 0.12 * Math.sin(t * 5)), neck: 0.1 * on, head: -0.05 * on, jaw: 0.1 * on };
-    case 'hop': return { neck: 0.1 * on, head: 0.1 * on, rise: 0.34 * Math.max(0, Math.sin(k * TAU * 2)) * on, arms: 0.3 * on };
-    case 'rear': return { pitch: 1.12 * on, rise: 0.56 * q.breed.frame.tall * on, hx: 0.16 * on, neck: -0.55 * on, head: -0.35 * on, arms: on, ax: 0.3, ay: -0.55 + 0.06 * w, jaw: 0.2 * on * Math.max(0, w) };
-    case 'howl': return { neck: 0.55 * on, head: 0.45 * on, jaw: 0.24 * on };
-    case 'call': return { neck: 0.18 * on, head: 0.16 * on, jaw: 0.34 * on };
-    case 'slap': return { tail: (k < 0.22 ? 0.9 : -0.35) * on, neck: 0.1 * on, head: 0.1 * on };
-    case 'nod': return { neck: -0.12 * on + 0.12 * w * on, head: 0.1 * on, jaw: 0.12 * on * Math.max(0, w) };
-    case 'look': return { neck: 0.1 * on, head: 0.08 * on, jaw: 0.1 * on * Math.max(0, w) };
+    case 'roar': { const o = k < 0.62 ? (k % 0.31 < 0.24 ? 1 : 0.35) : 0.45 + 0.4 * Math.max(0, Math.sin((k - 0.62) * 48)); return { neck: (0.02 - 0.12 * o) * on, head: 0.42 * on * o, jaw: 0.62 * on * o }; }
+    case 'bow': return { ff: 0.10 * on, wide: 0.8 * on, neck: -0.95 * on, head: -0.25 * on, jaw: 0.05 * on * (1 + w) };
+    case 'toss': return { neck: (0.16 + 0.16 * Math.sin(t * 7)) * on, head: (0.3 + 0.36 * Math.sin(t * 7 + 0.5)) * on, jaw: 0.18 * on * Math.max(0, w), ears: -0.3 * on };
+    case 'beat': return { pitch: 0.80 * on, hip: 0.08 * on, bx: -0.05 * on, neck: -0.2 * on, head: 0.12 * on, hr: on, hl: on, hx: 0.60, hy: -0.34, hz: 0.14, beat: k > 0.12 && k < 0.76 ? 0.17 * Math.sin(t * 34) : 0 };
+    case 'hoot': return { pitch: 0.16 * on, neck: 0.2 * on, head: 0.45 * on, jaw: 0.4 * on * (0.5 + 0.5 * Math.sin(t * 12)), rise: 0.04 * on * Math.abs(Math.sin(t * 8)) };
+    case 'hop': return { neck: 0.15 * on, head: 0.1 * on, rise: 0.42 * Math.max(0, Math.sin(k * TAU * 2)) * on, hr: 1, hl: 1, hx: 0.34, hy: -0.2 };
+    case 'rear': return { pitch: 1.30 * on, bx: -0.05 * on, rise: 0.10 * on, neck: -0.55 * on, head: 0.1 * on, hr: on, hl: on, hx: 0.34 + 0.03 * w, hy: -0.52, beat: 0.05 * w, jaw: 0.2 * on * Math.max(0, w) };
+    case 'howl': return { neck: 0.55 * on, head: 1.05 * on, jaw: 0.24 * on, ears: -0.4 * on };
+    case 'call': return { neck: 0.12 * on, head: 0.38 * on, jaw: 0.34 * on };
+    case 'slap': return { tail: (k < 0.2 ? 0.9 : k < 0.3 ? -0.5 : 0) * on, curl: (k < 0.2 ? 0.25 : 0) * on, neck: 0.15 * on, head: 0.15 * on };
+    case 'nod': return { neck: (-0.10 + 0.14 * w) * on, head: 0.10 * w * on, jaw: 0.12 * on * Math.max(0, w), ears: 0.2 * on };
+    default: return { neck: 0.12 * on, head: 0.14 * on, jaw: 0.12 * on * Math.max(0, w) };
   }
 }
-const LONG: Partial<Record<Hello, number>> = { roar: 5.4, howl: 3.8, beat: 3.2, bow: 3.6, rear: 3.4, spread: 3.4, hop: 1.7 };
+/** The same for birds. */
+export function salute(h: Hello, k: number, t: number, kind: string): Partial<Bearing> {
+  const on = Math.min(1, k * 7) * Math.min(1, (1 - k) * 5), w = Math.sin(t * 9);
+  if (h === 'spread') return { ...bearing('stand', t, NOBONES, 1, false), wing: on * (0.35 + 0.28 * Math.sin(t * 5)), open: on, hy: 0.04 * on, lean: -0.05 * on, yaw: 0.35 * Math.sin(t * 2.2) * on, jaw: 0.1 * on };
+  if (kind === 'penguin') return { wing: on * (0.6 + 0.3 * Math.sin(t * 14)), hy: 0.10 * on, pitch: 0.75 * on, jaw: 0.2 * on };
+  return { wing: on * (0.25 + 0.85 * Math.sin(t * 15)), open: on, lean: 0.28 * on, hy: 0.06 * on, pitch: 0.12 * on, jaw: 0.2 * on * Math.max(0, w), tail: 0.2 * on };
+}
+const NOBONES = null as never;
+export const LONG: Partial<Record<Hello, number>> = { roar: 5.4, howl: 3.8, beat: 3.2, bow: 3.6, rear: 3.4, spread: 3.4, hop: 1.7 };
 
 /** One animal going about its day. */
 export class Animal {
-  readonly pose = rest();
-  readonly gait: Gait = { phase: Math.random(), amp: 0, t: Math.random() * 40 };
+  /** The body, moved by its own rules: see src/anim. */
+  readonly rig: Quad | Fowl | Seal;
+  private t = Math.random() * 40;
   act: Act = 'stand';
   goal: P2 | null = null;
   /** Not out today, or gone in for the night. */
   away = false;
+  /** Has something else to do tonight, somewhere else. */
+  called = false;
   /** Greeting under way: seconds since it began, or -1. */
   hello = -1;
   private left = Math.random() * 6;
   private v = 0;
-  private want: Partial<Pose>;
-  /** The pose it is easing towards, filled anew each frame. */
-  private aim = rest();
+  private want: Partial<Stance> = {}; private mix: Partial<Stance> = {};
+  /** How fast it turns, and whether it is in a hop or a hurry. */ private spin = 0; private fast = false;
+  private side = Math.random() < 0.5 ? 1 : -1;
   private mind = Math.random() * 6;
   private keen = Math.random() < 0.5;
-  private slope = 0;
   private lap = Math.random();
   private fright = 0;
+  /** Seconds until it moves on while it grazes, and below zero how long it has been doing so. */ private crop = 2 + Math.random() * 6;
   private down = 0;
   readonly size: number;
 
@@ -134,12 +148,12 @@ export class Animal {
     [beast.x, beast.z] = at;
     beast.a = a;
     beast.y = this.foot(at[0], at[1]);
-    this.gait.hop = h.way === 'hopper'; this.gait.waddle = h.way === 'waddler';
-    this.want = {};
+    this.rig = body.move(size); beast.puppet = this.rig.P;
     yard.folk.push(this);
     // Begin in the middle of something, not all standing to attention.
     this.pick(h.acts[Math.floor(Math.random() * h.acts.length)][0], 2 + Math.random() * 14);
-    Object.assign(this.pose, this.want);
+    if (this.rig instanceof Quad) this.rig.want = this.want;
+    if (!(this.rig instanceof Seal)) { this.wade(); this.rig.place(...this.mid(), beast.a, this.floor); }
     if (h.laps) this.swim(0);
   }
 
@@ -149,7 +163,16 @@ export class Animal {
   /** Height of its feet: on the ground, or hanging in the water where that is deeper. */
   private foot(x: number, z: number) { const g = this.yard.ground(x, z), w = this.h.float === undefined ? null : this.yard.water(x, z); return (w === null ? g : Math.max(g, w - this.h.float! * this.size)) + (this.h.lift ?? 0) * this.size; }
 
-  private pick(act: Act, seconds: number) { this.act = act; this.left = seconds; this.want = stance(this.h.way, act, this.body); }
+  private pick(act: Act, seconds: number) { this.act = act; this.left = seconds; this.pose(); }
+  /** What its body does for that at the moment. */
+  private pose() { if (this.rig instanceof Quad) this.want = stance(this.h.way, this.act, this.body.bones as Skeleton, this.t, this.rig.m.sits); }
+  private odd = false;
+  /** Where the middle between hips and shoulders is. */
+  private mid(): [number, number, number] { const b = this.beast, m = this.body.mid * this.size; return [b.x + Math.cos(b.a) * m, b.y, b.z - Math.sin(b.a) * m]; }
+  /** Ground under a foot. */
+  private floor = (x: number, z: number) => this.foot(x, z);
+  /** Swimming, or only walking through water that reaches its belly. */
+  private wade() { const b = this.beast, w = this.h.float === undefined ? null : this.yard.water(b.x, b.z), wet = w !== null && w - this.yard.ground(b.x, b.z) > this.h.float! * this.size * 0.92; if (!(this.rig instanceof Seal)) this.rig.afloat = this.h.way === 'swan' || wet; return wet; }
 
   /** Decide what to do next. */
   private next(e: Env) {
@@ -182,48 +205,60 @@ export class Animal {
   }
 
   /** Answer someone who says hello. A sleeper only lifts its head. */
-  greet(e: Env) {
+  greet(e: Env, mute = false) {
     if (this.hello >= 0) return;
     this.hello = 0;
     this.goal = null;
     if (!this.asleep) this.left = Math.max(this.left, 5);
-    VOICES[this.h.voice](Math.min(1, e.near(this.x, this.z, this.h.range) * 1.25 + 0.12) * (this.asleep ? 0.3 : 1));
+    if (!mute) VOICES[this.h.voice](Math.min(1, e.near(this.x, this.z, this.h.range) * 1.25 + 0.12) * (this.asleep ? 0.3 : 1));
   }
 
+  /** Time that has gone by since it last moved, and whose turn it is. */
+  private due = 0; private turn = Math.floor(Math.random() * 8);
+
   update(dt: number, e: Env) {
-    const { h, beast: b, gait: g, aim: A } = this;
+    const { h, beast: b, rig: R } = this;
     if (this.away) return;
-    g.t += dt;
-    const d = Math.hypot(e.x - this.x, e.z - this.z);
-    for (const k of KEYS) A[k] = this.want[k] ?? 0;
+    this.due += dt; if (++this.turn % e.view.every(b.x, b.y, b.z, this.body.half * this.size, this.fast || this.fright > 0, e.few)) return;
+    dt = Math.min(0.15, this.due); this.due = 0; this.t += dt;
+    const d = Math.hypot(e.x - this.x, e.z - this.z), t = this.t;
     if (h.laps) this.swim(dt); else this.walk(dt, e);
-    // A greeting goes on top of whatever it was doing.
-    let rate = 2.2;
-    if (this.hello >= 0) {
-      const k = (this.hello += dt) / (LONG[h.hello] ?? 2.4), resting = A.drop > 0.2;
-      if (k >= 1) this.hello = -1; else if (this.asleep) { A.neck += 0.45 * Math.min(1, k * 5) * Math.min(1, (1 - k) * 4); A.head = 0.1; A.nyaw = 0; rate = 5; } else {
-        const q = greet(h.hello, k, g.t, this.body);
-        for (const n of KEYS) { const v = q[n]; if (v === undefined || (resting && (n === 'pitch' || n === 'drop' || n === 'hx' || n === 'arms' || n === 'rise'))) continue; A[n] = n === 'neck' || n === 'head' ? clamp(A[n], -0.4, 1) * 0.4 + v : v; }
-        rate = 6;
-      }
-    }
+    R.rests = this.asleep && this.hello < 0;
+    let k = -1;
+    if (this.hello >= 0) { k = (this.hello += dt) / (LONG[h.hello] ?? 2.4); if (k >= 1) k = this.hello = -1; }
     // Look at someone who stays, now and then.
     if ((this.mind -= dt) <= 0) { this.keen = !this.keen || Math.random() < 0.3; this.mind = this.keen ? 4 + Math.random() * 6 : 5 + Math.random() * 9; }
+    let eye: number | null = null, up = 0;
     if (!this.asleep && (this.hello >= 0 || (this.keen && d < 17 && (e.still > 1.5 || d < 5) && this.act !== 'graze' && this.act !== 'preen'))) {
-      const rel = wrap(Math.atan2(-(e.z - this.z), e.x - this.x) - b.a), side = clamp(rel, -1.25, 1.25);
-      A.nyaw = side * 0.62; A.hyaw = side * 0.42;
-      A.head += clamp(Math.atan2(e.y + 1.5 - this.y - this.body.breed.frame.tall * 1.4 * this.size, Math.max(1.5, d)), -0.55, 0.5) * 0.75;
-      // Someone behind it: turn round, but only when up and idle.
-      if (Math.abs(rel) > 1.15 && !h.tied && !this.goal && A.drop < 0.05 && !h.laps && this.pose.drop < 0.06) { const s = Math.sign(rel) * Math.min(Math.abs(rel) - 1, 0.8) * dt; b.a += s; g.phase += Math.abs(s) * 0.6; g.amp += (0.5 - g.amp) * Math.min(1, dt * 5); }
+      const rel = wrap(Math.atan2(-(e.z - this.z), e.x - this.x) - b.a);
+      eye = clamp(rel, -1.3, 1.3); up = clamp(Math.atan2(e.y + 1.5 - this.y - this.body.eyes * this.size, Math.max(1.5, d)), -0.55, 0.5) * 0.75;
+      // Someone behind it: turn round, a step at a time, but only when up and idle.
+      if (Math.abs(rel) > 1.15 && !h.tied && !this.goal && !h.laps && this.standing) { this.spin += (Math.sign(rel) * Math.min(Math.abs(rel) - 0.9, h.r > 0.9 ? 0.55 : 1) - this.spin) * Math.min(1, dt * 3); this.turned = true; }
     }
-    ease(this.pose, A, dt, rate * (h.r < 0.4 ? 1.7 : 1));
-    apply(b, this.body, this.pose, g);
+    if (!this.goal) { if (!this.turned) this.spin -= this.spin * Math.min(1, dt * 5); b.a += this.spin * dt; } this.turned = false;
+    if (R instanceof Quad) {
+      if ((this.odd = !this.odd) || dt > 0.03) this.pose(); const w = this.mix; for (const n in w) delete w[n as keyof Stance]; Object.assign(w, this.v > 0.05 ? going(h.way, this.fast) : null, this.want);
+      if (this.v > 0.05 && h.way === 'hopper') Object.assign(w, going('hopper', this.fast));
+      if (R.afloat) { w.neck = (w.neck ?? 0) + 0.25; w.head = 0.12; w.dip = 0; }
+      if (k >= 0) { // a greeting goes on top of whatever it was doing
+        const resting = R.down > 0.3 || (w.up ?? 0) > 0; if (this.asleep) { w.neck = (w.neck ?? 0) * 0.2 + 0.2; w.head = 0.1; w.nyaw = 0; w.dip = 0; } else { const q = greet(h.hello, k, t); w.dip = 0; if (w.neck && w.neck < 0) w.neck *= 0.5; for (const n in q) { const e = n as keyof Stance; if (resting && (e === 'pitch' || e === 'hip' || e === 'hr' || e === 'hl' || e === 'bx' || e === 'rise' || e === 'ff')) continue; w[e] = e === 'neck' || e === 'head' ? (w[e] ?? 0) + q[e]! : q[e]!; } }
+      }
+      R.want = w; R.rate = k >= 0 ? 9 : 4; R.eye = eye; R.eyeUp = up; R.update(dt, ...this.mid(), b.a, this.floor);
+    } else if (R instanceof Fowl) {
+      const act = this.v > 0.04 && !R.afloat ? 'stand' : birdAct(h.way, this.act, this.kind), w = perch(act, this.kind, t, R.k, this.side, R.afloat);
+      if (k >= 0) { const q = salute(h.hello, k, t, this.kind); if (!this.asleep) { w.dip = 0; Object.assign(w, q); } }
+      R.want = w; R.rate = k >= 0 ? 14 : act === 'dabble' ? 3 : 5; R.quick = act === 'peck' ? (this.kind === 'chicken' ? 24 : 5) : act === 'sleep' ? 2 : act === 'preen' ? 5 : act === 'filter' ? 5 : 8;
+      R.eye = act === 'preen' || act === 'peck' || act === 'sleep' || act === 'filter' || act === 'dabble' ? null : eye; R.update(dt, ...this.mid(), b.a, this.floor);
+    } else { R.dry = !h.laps; R.eye = eye; R.eyeUp = up * 0.6; R.update(dt, this.v, b.a, b.pitch, b.roll); }
   }
+  private turned = false;
+  /** Up on its feet and free to go. */
+  private get standing() { const R = this.rig; return R instanceof Quad ? (R.down < 0.05 && R.q.pitch < 0.15) || this.h.way === 'hopper' && R.q.hip < 0.1 : R instanceof Fowl ? R.q.sit < 0.12 && R.q.one < 0.2 : true; }
 
   /** Where someone of radius r has to go so as not to stand inside it: a shift in x and z, or null. */
   shove(x: number, y: number, z: number, r: number): [number, number] | null {
     const b = this.beast, dx = x - b.x, dz = z - b.z, l = this.body.half * this.size * 0.85, w = this.h.r * this.size * 0.42 + r;
-    if (this.away || this.h.laps || Math.abs(dx) > l + w || Math.abs(dz) > l + w || y > b.y + this.body.breed.frame.tall * this.size * 1.35 || y < b.y - 1.6) return null;
+    if (this.away || this.h.laps || Math.abs(dx) > l + w || Math.abs(dz) > l + w || y > b.y + this.body.tall * this.size * 1.35 || y < b.y - 1.6) return null;
     const c = Math.cos(b.a), s = -Math.sin(b.a), t = clamp(dx * c + dz * s, -l, l), ex = dx - c * t, ez = dz - s * t, d = Math.hypot(ex, ez);
     if (d >= w) return null;
     return d > 1e-3 ? [(ex / d) * (w - d), (ez / d) * (w - d)] : [-s * w, c * w];
@@ -234,7 +269,7 @@ export class Animal {
   private crowded(room: number) { for (const o of this.yard.folk) if (o !== this && !o.away && this.ahead(o.x, o.z, room + o.h.r * o.size + 0.3)) return true; return false; }
 
   private walk(dt: number, e: Env) {
-    const { h, beast: b, gait: g, yard: Y } = this, room = h.r * this.size;
+    const { h, beast: b, yard: Y } = this, room = h.r * this.size;
     if (e.night && !h.owl && this.act !== 'sleep' && this.hello < 0 && !this.goal && this.left > 6) this.left = Math.random() * 6;
     if (!this.goal && (this.left -= dt) <= 0) { if (this.act === 'sleep' && !e.night) this.pick('stand', 1.5); else this.next(e); }
     if (h.shy && (this.fright -= dt) < 0.2 && !e.night) {
@@ -246,18 +281,22 @@ export class Animal {
     }
     const haste = this.fright > 0 ? 3 : 1;
     let push = 0;
-    if (this.goal && this.pose.drop < 0.07 && Math.abs(this.pose.pitch) < 0.12) {
+    if (this.goal && this.standing) {
       const [gx, gz] = this.goal, left = Math.hypot(gx - b.x, gz - b.z), turn = wrap(Math.atan2(-(gz - b.z), gx - b.x) - b.a), most = (h.r > 0.9 ? 0.9 : 1.7) * haste * 1.4 ** (haste - 1) * dt;
-      b.a += clamp(turn, -most, most);
-      push = h.speed * haste * this.size * (Math.abs(turn) > 1 ? 0.12 : Math.cos(turn)) * Math.min(1, 0.25 + left / (1 + room));
+      this.spin += (clamp(turn * 2.4, -most / dt, most / dt) - this.spin) * Math.min(1, dt * 6); b.a += this.spin * dt;
+      // A kangaroo with some way to go hops; for a few steps it uses its hands and its tail.
+      this.fast = h.way === 'hopper' && (this.fast ? left > 1.4 : left > 4);
+      push = (this.fast ? 2.9 : h.speed) * haste * this.size * (Math.abs(turn) > 1 ? 0.12 : Math.cos(turn)) * Math.min(1, 0.25 + left / (1 + room));
       if (left < 0.25 + room * 0.2) this.stop(0.5); else if (haste === 1 && ((Math.abs(e.y - b.y) < 2 && this.ahead(e.x, e.z, room + 0.75)) || this.crowded(room))) { push = 0; this.stop(1 + Math.random() * 2.5); }
-      g.amp += (1 - g.amp) * Math.min(1, dt * 4);
-    } else g.amp += (0 - g.amp) * Math.min(1, dt * 4);
+    }
+    else if (!this.goal && this.act === 'graze' && this.rig instanceof Quad && h.roam > 0 && this.hello < 0) { // nose down, it moves on by a step or two when the grass in front of it is gone
+      if ((this.crop -= dt) < -1.1) this.crop = 4 + Math.random() * 7;
+      if (this.crop < 0 && !this.ahead(e.x, e.z, room + 0.75) && !this.crowded(room)) push = 0.32 * Math.sqrt(this.body.tall * this.size);
+    }
     this.v += (push - this.v) * Math.min(1, dt * 2.6);
     if (this.v > 0.01) {
       const x = b.x + Math.cos(b.a) * this.v * dt, z = b.z - Math.sin(b.a) * this.v * dt;
       if (Y.free(x, z, room * 0.55)) { b.x = x; b.z = z; } else { this.v = 0; this.stop(0.4); }
-      g.phase = (g.phase + (this.v * dt) / (this.body.step * this.size)) % 1;
     }
     // Too close together: the ones who can give way do so.
     if (h.roam > 0) for (const o of Y.folk) {
@@ -267,12 +306,9 @@ export class Animal {
       const m = Math.min(w - q, 0.45 * dt) / q, x = b.x + ex * m, z = b.z + ez * m;
       if (Y.free(x, z, room * 0.55)) { b.x = x; b.z = z; }
     }
-    // Feet on the ground, body along the slope.
-    const wet = h.float !== undefined && Y.water(b.x, b.z) !== null, y = this.foot(b.x, b.z), k = 1 - Math.exp(-9 * dt);
+    // Its place follows the ground; hips and shoulders find their own height from the feet.
+    this.wade(); const y = this.foot(b.x, b.z), k = 1 - Math.exp(-9 * dt);
     b.y += Math.abs(y - b.y) > 1.6 ? y - b.y : (y - b.y) * k;
-    if (h.way !== 'waddler' && h.way !== 'swan' && !wet) { const l = this.body.half * 0.7 * this.size, cx = Math.cos(b.a) * l, cz = -Math.sin(b.a) * l, s = Math.atan2(clamp(this.foot(b.x + cx, b.z + cz) - this.foot(b.x - cx, b.z - cz), -l, l), l * 2); this.slope += (clamp(s, -0.38, 0.38) - this.slope) * (1 - Math.exp(-5 * dt)); } else this.slope -= this.slope * k;
-    b.pitch = this.slope;
-    if (h.way === 'swan') { b.roll = Math.sin(g.t * 1.1) * 0.02; b.pitch = Math.sin(g.t * 0.9) * 0.012; }
   }
 
   private stop(seconds: number) { this.goal = null; this.pick('stand', seconds); }
@@ -292,21 +328,18 @@ export class Animal {
 
   /** Round and round the pool, up for air and down again. */
   private swim(dt: number) {
-    const { h, beast: b, gait: g, aim: A } = this, L = h.laps!, T = (this.track ??= this.lay(L.line)), N = T.length / 2;
+    const { h, beast: b } = this, L = h.laps!, T = (this.track ??= this.lay(L.line)), N = T.length / 2;
     // Greeted, it comes up and hangs in the water.
-    const up = this.hello >= 0, want = up ? 0.12 : h.speed * (0.75 + 0.35 * Math.sin(g.t * 0.37 + this.size * 9));
+    const up = this.hello >= 0, want = up ? 0.12 : h.speed * (0.75 + 0.35 * Math.sin(this.t * 0.37 + this.size * 9));
     this.v += (want - this.v) * Math.min(1, dt * 1.6);
     this.lap = (this.lap + (this.v * dt) / this.long) % 1;
     const f = this.lap * N, i = Math.floor(f) % N, j = (i + 1) % N, m = (i + 5) % N, t = f - Math.floor(f), x = T[i * 2] + (T[j * 2] - T[i * 2]) * t, z = T[i * 2 + 1] + (T[j * 2 + 1] - T[i * 2 + 1]) * t;
-    const a = Math.atan2(-(T[m * 2 + 1] - z), T[m * 2] - x), bend = wrap(a - b.a), deep = up ? 0 : clamp((Math.sin(g.t * 0.31 + this.size * 40) - 0.1) * 1.8, 0, 1) * L.deep;
+    const a = Math.atan2(-(T[m * 2 + 1] - z), T[m * 2] - x), bend = wrap(a - b.a), deep = up ? 0 : clamp((Math.sin(this.t * 0.31 + this.size * 40) - 0.1) * 1.8, 0, 1) * L.deep;
     this.down += (deep - this.down) * Math.min(1, dt * 0.9);
     const y = L.y - 0.13 * this.size - this.down, vy = dt > 0 ? (y - b.y) / dt : 0;
     b.a += bend * (dt === 0 ? 1 : Math.min(1, dt * 5));
     b.roll += (clamp(bend * 2.4, -0.7, 0.7) - b.roll) * Math.min(1, dt * 3);
     b.pitch += (clamp(vy / Math.max(0.6, this.v), -0.6, 0.6) - b.pitch) * Math.min(1, dt * 3);
     b.x = x; b.z = z; b.y = y;
-    g.amp += (clamp(this.v / h.speed, 0.15, 1) - g.amp) * Math.min(1, dt * 3);
-    A.tyaw = clamp(-bend * 1.6, -0.5, 0.5);
-    if (up) A.neck = 0.35;
   }
 }

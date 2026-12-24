@@ -32,6 +32,8 @@ export class Touch {
 
   private gestures(s: HTMLElement) {
     let move = -1, look = -1, lx = 0, ly = 0;
+    /** Fingers on the halves of the picture, and the key each of them holds down. */
+    const on = new Map<number, string>(), free = (id: number, e?: PointerEvent) => { const c = on.get(id); if (!c) return; on.delete(id); if ([...on.values()].includes(c)) return; if (e?.type === 'pointerup') this.input.set(c, false, e.timeStamp); else this.input.cancel(c); };
     const R = 56, put = (x: number, y: number) => { this.ring.style.left = `${x}px`; this.ring.style.top = `${y}px`; this.ring.classList.add('held'); }, reset = () => { this.ring.style.left = this.ring.style.top = ''; this.ring.classList.remove('held'); this.knob.style.transform = ''; this.input.stick = [0, 0]; };
     const tilt = (x: number, y: number) => {
       let dx = x - this.home[0], dy = y - this.home[1];
@@ -45,15 +47,16 @@ export class Touch {
     s.addEventListener('pointerdown', (e) => {
       if (e.pointerType !== 'touch' || !this.input.active) return;
       e.preventDefault();
+      const h = this.input.halves; if (h) { const c = h[e.clientX < innerWidth / 2 ? 0 : 1]; on.set(e.pointerId, c); this.input.set(c, true, e.timeStamp); return; }
       if (e.clientX < innerWidth * 0.46 && e.clientY > innerHeight * 0.3 && move < 0) { move = e.pointerId; this.home = [e.clientX, e.clientY]; put(...this.home); tilt(e.clientX, e.clientY); } else if (look < 0) { look = e.pointerId; lx = e.clientX; ly = e.clientY; }
     });
     addEventListener('pointermove', (e) => {
       if (e.pointerId === move) tilt(e.clientX, e.clientY);
       else if (e.pointerId === look) { const k = 2.5; this.input.turn((e.clientX - lx) * k, (e.clientY - ly) * k); lx = e.clientX; ly = e.clientY; }
     });
-    const up = (e: PointerEvent) => { if (e.pointerId === move) { move = -1; reset(); } else if (e.pointerId === look) look = -1; };
+    const up = (e: PointerEvent) => { free(e.pointerId, e); if (e.pointerId === move) { move = -1; reset(); } else if (e.pointerId === look) look = -1; };
     addEventListener('pointerup', up); addEventListener('pointercancel', up);
-    addEventListener('blur', () => { move = look = -1; reset(); });
+    addEventListener('blur', () => { for (const id of [...on.keys()]) free(id); move = look = -1; reset(); });
   }
 
   private made = new Map<string, HTMLButtonElement>();
@@ -63,6 +66,7 @@ export class Touch {
   keys(list: Key[], run: string) {
     // A menu or a locked phone lets go of all keys. Run stays on until it is tapped again.
     if (this.run && !this.input.held('ShiftLeft')) this.input.set('ShiftLeft', true);
+    const half = this.input.halves; if (half) list = list.filter((k) => !half.includes(k.code));
     const id = list.map((k) => k.code + k.label).join() + run;
     if (id === this.line) return;
     this.line = id;
@@ -76,7 +80,7 @@ export class Touch {
     want.forEach(([code, label], i) => {
       let b = this.made.get(code);
       if (!b) { b = this.make(code); this.made.set(code, b); }
-      if (b.textContent !== label) { b.textContent = label; b.classList.toggle('long', /\S{9}/.test(label)); }
+      if (b.textContent !== label) { b.textContent = label; b.classList.toggle('many', /\S{9}/.test(label)); } // not `long`: that is hidden on phones
       b.classList.toggle('big', i === 0);
       if (this.pads.children[i] !== b) this.pads.insertBefore(b, this.pads.children[i] ?? null);
     });

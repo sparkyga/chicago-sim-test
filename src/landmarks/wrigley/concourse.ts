@@ -112,6 +112,7 @@ function shops(K: Kit, signs: Signs, cream: number, green: number) {
       const h = 2.25, y = Y(b, S);
       wall(b, k(m - h), null, null); wall(k(m + h), b + 1, null, null); wall(k(m - h), k(m + h), 3, null);
       solid(0, m - h); solid(m + h, w); K.mass(k(m - h), k(m + h), S, S + 0.3, y + 3, top);
+      K.mass(k(m - h) - 0.03, k(m + h) + 0.03, S, 18.6, y + 3, y + 3.2); // its ceiling, or one could pull oneself up through it and drop into the hollow beside the passage
       // Short passage to the foot of the ramp.
       K.sheet(k(m - h), k(m + h), S + 0.37, 18.6, y, shade(PAINT.floor, 0.86), M.CONCRETE).sheet(k(m - h), k(m + h), S, 18.62, y + 2.985, shade(PAINT.cream, 0.6), M.CONCRETE, true); // a little below the wall it ends at
       for (const [u, r] of [[m - h, true], [m + h, false]] as const) { K.end(k(u), S, 18.6, y - 0.1, y + 3, cream, M.BRICK, r); K.mass(k(u) - (r ? 0.03 : 0), k(u) + (r ? 0 : 0.03), S, 18.6, 4.5, y + 3); }

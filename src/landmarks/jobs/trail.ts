@@ -1,32 +1,27 @@
 import { DISPLAY, paint, panel } from '../../game/art';
 import { Builder } from '../../game/builder';
 import type { Game } from '../../game/game';
+import { midZ, pathY } from '../exteriors/bloomingdale/line';
 import { best, clock, finish, Line, runs, wrap, type Status } from './run';
 
-/** Middle of the trail from the bridge over Western Avenue to the loop in Walsh Park: x, z and height of the surface. */
-export const TRAIL = new Line([[-3108, 675, 10.9], [-3049, 676, 10.1], [-3012, 674, 9.4], [-2863, 670, 10.7], [-2786, 668, 10], [-2774, 667, 11], [-2664, 657, 10.1], [-2603, 651, 9.5], [-2487, 638, 10.5], [-2412, 634, 8.9], [-2346, 636, 7.8], [-2322, 638, 8.7], [-2304, 641, 9.5], [-2276, 650, 9.8], [-2259, 654, 9.1], [-2243, 655, 8.5], [-2171, 653, 9.7], [-1992, 648, 10], [-1801, 644, 8.4], [-1765, 643, 8.8], [-1687, 641, 8.4], [-1586, 639, 8.5], [-1523, 633, 7.9], [-1511, 629, 7.5], [-1504, 620, 7], [-1505, 606, 6.3], [-1512, 598, 5.8], [-1531, 591, 4.9]]);
+/** Middle of the trail from the bridge over Western Avenue to the loop in Walsh Park: x, z and height of the surface. Where the path
+ *  divides round a girder it takes the northern half. */
+export const TRAIL = new Line([...[-3108, -3085, -3072, -3043, -3022, -2965, -2934, -2894, -2886, -2855, -2841, -2768, -2760, -2730, -2708, -2700, -2653, -2608, -2525, -2480, -2418, -2354, -2334, -2310, -2286, -2264, -2249, -2194, -2093, -2000, -1890, -1790, -1687, -1586, -1523.3].map((x) => [x, midZ(x), pathY(x)]), [-1511, 629, 7.5], [-1504, 620, 7], [-1505, 606, 6.3], [-1512, 598, 5.8], [-1531, 591, 4.9]]);
 const ID = 'trail606', NAME = 'End to end', MILE = 1609.34, L = TRAIL.length;
 /** What counts as being at either end: the top of the ramp from Western Avenue, and the loop in the park. */
 const WEST = 95, EAST = L - 30, LONG = EAST - WEST;
 const HEADS = [
-  { id: 'west', x: -3080.4, z: 673.5, a: 2.3, to: 'WALSH PARK', name: 'Walsh Park' },
+  { id: 'west', x: -3081.05, z: 671.9, a: 2.75, to: 'WALSH PARK', name: 'Walsh Park' },
   { id: 'east', x: -1534.4, z: 588.2, a: -1.2, to: 'WESTERN AVE', name: 'Western Avenue' },
 ];
 
-/** Where the trail runs over a street, in metres from the west. */
-const BRIDGES = [[0, 72], [220, 258], [264, 384], [404, 432], [610, 636], [814, 846], [916, 942], [1018, 1042], [1118, 1146], [1218, 1246], [1320, 1348], [1378, 1392], [1422, 1448], [1524, 1592]];
-/** Trees a little further off whose crowns still reach past the middle of the path. */
-const WIDE = [[-3077.5, 672.5], [-2783.5, 671.5], [-2772.5, 663.5], [-2730.5, 659.5], [-2473.5, 641.5], [-2463.5, 640.5], [-2294.5, 640.5], [-2160.5, 649.5], [-1925.5, 643.5], [-1750.5, 639.5]];
-
 export function trail(g: Game) {
   const W = g.world, R = runs(g);
-  // Some mapped trees stand on the pavement, some below a bridge with the trunk coming up through it, and some hang so far
-  // over that a rider would go through leaves for half the way.
+  // Some mapped trees stand on the pavement.
   for (let s = 0; s < L; s += 12) {
-    const [x, z] = TRAIL.at(s), [X, Z] = TRAIL.at(Math.min(L, s + 12.5)), l = Math.hypot(X - x, Z - z) || 1, w = BRIDGES.some(([a, b]) => s + 12 > a && s < b) ? 3.6 : 3, u = (-(Z - z) / l) * w, v = ((X - x) / l) * w;
+    const [x, z] = TRAIL.at(s), [X, Z] = TRAIL.at(Math.min(L, s + 12.5)), l = Math.hypot(X - x, Z - z) || 1, u = (-(Z - z) / l) * 3, v = ((X - x) / l) * 3;
     W.clearing([[x + u, z + v], [X + u, Z + v], [X - u, Z - v], [x - u, z - v]], { furniture: false, cars: false });
   }
-  for (const [x, z] of WIDE) W.clearing([[x - 0.7, z - 0.7], [x + 0.7, z - 0.7], [x + 0.7, z + 0.7], [x - 0.7, z + 0.7]], { furniture: false, cars: false });
   /** Asked for at the sign. Before the quest is done it starts by itself; after that only on request. */
   let wanted = false;
 

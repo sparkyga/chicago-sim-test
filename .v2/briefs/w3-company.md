@@ -1,6 +1,5 @@
 # Builder "company": two secrets that come along
 
-**Owner's wish, in our words:** a few secret quests that show ??? and are found by just playing.
 
 Somebody who plays tic-tac-toe on a fogged window, and a snowman who would like to see the beach. Both go with the player wherever they go, and neither is ever seen moving. Start after `.v2/briefs/w3-kit.md` (`seen`, `days`), the new bodies and `riding`.
 Read `.v2/README.md`, `docs/building.md`, `.v2/briefs/w3-kit.md`, `src/landmarks/trains/{ride,car,crowd}.ts`, `src/game/garage.ts` and the seats of the vehicles, `src/world/build/drift.ts` (snow), `src/game/looks.ts`.
