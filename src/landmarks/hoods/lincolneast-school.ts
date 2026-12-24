@@ -70,7 +70,9 @@ function portico(S: Shape, l: number, p: Place) {
 }
 export function waller(k: Kit) {
   const { p } = house(k, { ring: WALLER, y: 6.12, h: H, wall: RED, side: RED, to: [[-1, 0], [1, 0], [0, 1], [0, -1]], parapet: 0.9, coping: LIME, roof: 0x8d8a80 }, (S, l, i, q) => {
-    if (i === 4) portico(S, l, q); else if (i === 0 || i === 8) pavilion(S, l, i); else plainWall(S, l, i, i < 12 || i > 23);
+    if (i === 4) portico(S, l, q); else if (i === 0 || i === 8) pavilion(S, l, i); else if (i === 23) { // its western half stands against the wing from the next century: plain there
+      skin(S, l, -1, H, RED, B); const [u, , v] = q.local((365.87 + 353.7) / 2, 0, 97.83); q.frame(u, 0, v, Math.PI / 2); plainWall(S, 12.1, i, false);
+    } else plainWall(S, l, i, i < 12 || i > 23);
   });
   // Iron fence round the two lawns, open toward the entrance and at the ends.
   const at = ([x, z]: XZ): XZ => { const [u, , v] = p.local(x, 0, z); return [u, v]; };

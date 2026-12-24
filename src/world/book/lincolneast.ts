@@ -12,7 +12,6 @@ export const lincolneast: Page[] = [
   { at: [147, 236.5], what: '1967 N Halsted: a front of white stone and metal, pairs of tall windows, round ones on top; photo on Commons', kind: 'store', floors: 4, high: 14.7, flat: true, wall: 0xeae3d2, side: 0x86705c, trim: 'white', frame: 'black', win: 'pair', head: 'round', top: 'curve', metal: 'cream', edge: 'corbel', marks: ['belt'], bay: 'square', shop: true },
   // Neighbors of the two that are drawn by hand: they touch them, so nothing may stick out of their walls.
   { at: [337, 20], what: 'Lincoln Park High School, the wing at Dickens and Orchard, three floors; no photo found, only kept flat', kind: 'civic', is: 'school', floors: 3, round: true, win: 'class', made: true },
-  { at: [359.3, 75.8], what: 'Lincoln Park High School, the southern part of the same wing, which touches the main building', kind: 'civic', is: 'school', floors: 3, round: true, win: 'class', made: true },
   { at: [335, -590], what: "Parish house of St. Paul's, 2335 N Orchard, 1952, behind the church in the engineers' drawing", kind: 'church', made: true },
   // Lincoln, Fullerton and Halsted, after an aerial photo of the architects of Lincoln Common.
   { at: [160, -583], what: 'Lincoln Common, 2375 N Lincoln: the corner with the restored front of white terra cotta', kind: 'store', floors: 2, high: 8.4, flat: true, wall: 0xe4e1d6, roof: 0x8f9466, trim: 'white', frame: 'black', win: 'triple', head: 'stone', top: 'coping', edge: 'band', marks: ['belt'], shop: true, bay: 'none', round: true },
