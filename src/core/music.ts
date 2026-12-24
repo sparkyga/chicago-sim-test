@@ -191,7 +191,7 @@ export class Deck implements Player {
   get state() { const s = this.slots[this.i]; return { ready: !!this.c, src: s?.src ?? '', playing: !!s && !s.el.paused, time: s?.el.currentTime ?? 0, fade: s?.g.gain.value ?? 0, duck: this.low?.gain.value ?? 1, wall: this.wall?.frequency.value ?? 0, out: this.out?.gain.value ?? 0 }; }
 
   /** `wanted`: is there going to be music? Without it the page touches no player, and whatever else the phone is playing goes on. */
-  constructor(private base: string, private wanted: () => boolean) {
+  constructor(private base: string, private wanted: () => boolean, /** What the sound goes through on its way out: the loudspeaker of a shop. */ private through?: (c: AudioContext) => { into: AudioNode; from: AudioNode }) {
     if (typeof AudioContext === 'undefined' || typeof HTMLAudioElement === 'undefined') return;
     audio.onStart.push((c) => this.open(c)); // inside the click on Start, which phones insist on
     document.addEventListener('visibilitychange', () => { if (document.hidden) for (const q of this.slots) q.el.pause(); else { const s = this.slots[this.i]; if (s?.src && !s.off) this.go(s); } });
@@ -205,7 +205,7 @@ export class Deck implements Player {
     this.wall = c.createBiquadFilter(); this.wall.type = 'lowpass'; this.wall.frequency.value = 20000; this.wall.Q.value = 0.5;
     this.low = c.createGain(); this.out = c.createGain();
     this.out.gain.value = this.loud;
-    this.wall.connect(this.low).connect(this.out).connect(c.destination);
+    const box = this.through?.(c); this.wall.connect(this.low).connect(this.out).connect(box?.into ?? c.destination); box?.from.connect(c.destination);
     for (let i = 0; i < 2; i++) {
       const el = new Audio(), g = c.createGain(), s: Slot = { el, g, off: 0, src: '', free: false, busy: false };
       el.preload = 'none';

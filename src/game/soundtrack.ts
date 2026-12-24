@@ -94,11 +94,11 @@ export class Soundtrack {
   /** Heard once, or its record was found: it can be played on purpose. */
   found(id: string) { return !!this.g.store.data.counts[`song:${id}`]; }
   private keep(id: string) { this.g.store.data.counts[`song:${id}`] = 1; this.g.store.touch(); }
-  /** A record was found. Gives false if it was known already. Plays it, unless music is off. */
-  unlock(id: string) {
+  /** A record was found. Gives false if it was known already. Plays it, unless music is off or it is heard somewhere else already (`play` false). */
+  unlock(id: string, play = true) {
     if (this.found(id) || !SONGS.some((s) => s.id === id)) return false;
     this.keep(id);
-    if (this.g.settings.music) this.box.play(id);
+    if (play && this.g.settings.music) this.box.play(id);
     this.g.pages.refresh('music');
     return true;
   }
