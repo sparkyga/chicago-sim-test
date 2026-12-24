@@ -9,6 +9,7 @@ import { Marks } from './race/marks';
 import { pages } from './race/page';
 import { build, swell, type Bumps } from './race/bumps';
 import { DONE, Panel } from './race/panel';
+import { controls } from './pilot';
 import { byId, type Vehicle } from './vehicles';
 import type { Mark as MapPin } from '../ui/map';
 import './race.css';
@@ -290,7 +291,7 @@ export class Race {
     this.rival = races.rival(course.id);
     this.marks = new Marks(g.world, this.plan, course.name, course.kind === 'water', course.laps, course.kind === 'air' ? course.start : undefined);
     const hop = course.rides.map(byId).find((d) => d.jump), keys: Key[] = [];
-    if (course.rides[0] === 'plane') { if (g.hud.touch) keys.push(key('KeyQ', 'Q', 'Trick'), key('KeyS', 'S', 'Slower')); else keys.push(key('Space', 'Space', 'Up'), key('KeyC', 'C', 'Down'), key('KeyQ', 'Q', 'On edge')); } else if (course.kind === 'air') keys.push(key('Space', 'Space', 'Up'), key('KeyC', 'C', 'Down')); else if (course.kind !== 'foot') keys.push(key('Space', 'Space', hop ? 'Hop' : course.kind === 'water' ? 'Slide' : 'Brake'));
+    if (course.rides[0] === 'plane') keys.push(...controls(g.hud.touch, g.input.padded, 'On edge')); else if (course.kind === 'air') keys.push(key('Space', 'Space', 'Up'), key('KeyC', 'C', 'Down')); else if (course.kind !== 'foot') keys.push(key('Space', 'Space', hop ? 'Hop' : course.kind === 'water' ? 'Slide' : 'Brake'));
     keys.push(key('KeyR', 'R', 'Restart'), key('KeyE', 'E', 'Leave'), key('KeyV', 'V', 'View'));
     this.act = { title: course.name, keys, drives: true, run: course.kind === 'air' ? 'Faster' : course.kind === 'foot' ? 'Run' : '', update: (dt) => this.step(dt), view: (dt, cam) => this.view(dt, cam), cancel: () => this.stop() };
     this.bar = { title: course.name, keys };

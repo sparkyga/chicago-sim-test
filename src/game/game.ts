@@ -31,6 +31,7 @@ import { far, Finder, minutes } from './finder';
 import { Games } from './games';
 import { Garage } from './garage';
 import { Locals } from './locals';
+import { controls } from './pilot';
 import { KEYS, Progress } from './progress';
 import { Quests } from './quests';
 import { Races } from './race';
@@ -171,7 +172,7 @@ export class Game {
       unlocked: (d) => this.unlocked(d),
       busy: () => { if (this.act?.easy) this.leaveAct(); return this.act ? this.act.why ?? 'Not right now' : null; },
       indoors: () => !!this.inside && this.inside.keep < 0.5,
-      steering: () => ({ mouse: settings.flyByMouse, invert: settings.invertY, calm: false }),
+      steering: () => ({ mouse: settings.flyByMouse, invert: settings.invertY, calm: STILL }),
     });
     this.tutorial = new Tutorial(this);
     this.ambience = new Ambience(this);
@@ -627,7 +628,7 @@ export class Game {
     if (v.flight) {
       // A thumb or a stick climbs and turns by itself, so phones need no keys for that.
       const f = v.flight, up = !v.grounded, off = key(hud.touch ? 'Leave' : 'KeyE', 'E', 'Get off'), smoke = key('KeyH', 'H', f.smoke ? 'Smoke off' : 'Smoke');
-      if (up) { keys.push(key('KeyQ', 'Q', 'Trick')); if (hud.touch) keys.push(key('KeyS', 'S', 'Slower')); else keys.push(key('Space', 'Space', 'Up'), key('KeyC', 'C', 'Down, land')); keys.push(smoke, VIEW); } else { keys.push(key('KeyW', 'W', 'Take off'), smoke, off, VIEW); }
+      keys.push(...controls(hud.touch, this.input.padded, 'Trick', !up), smoke, ...(up ? [] : [off]), VIEW);
       hud.setRide({ name: d.name, speed: Math.abs(f.v) * MPH, altitude: up ? Math.max(0, f.over) * FT : null, capped: v.capped, keys, note: f.sag > 0.35 ? 'Too slow' : undefined });
       this.onKeys(keys, up ? 'Faster' : '');
       return;

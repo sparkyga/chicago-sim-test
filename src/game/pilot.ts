@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { audio } from '../core/audio';
-import type { Input } from '../core/input';
+import { key, type Input, type Key } from '../core/input';
 import type { Rig } from '../player/camera';
 import type { Player } from '../player/player';
 import type { Fx } from '../render/fx';
@@ -19,6 +19,14 @@ const TILT = -0.07;
 /** The mark for where it goes is this many metres ahead: right for the next gate, not for the horizon. */
 const FAR = 170;
 const OUCH = ['That building was here first.', 'The wall did not move.', 'Planes go around those.', 'Bent nothing. Somebody waved from a window.'];
+
+/** What flies the plane, for the list of keys on the screen: on a phone what needs a button, because the thumb turns and climbs; with a controller the names of its buttons. */
+export function controls(touch: boolean, pad: boolean, trick = 'Trick', wet = false): Key[] {
+  if (wet) return [pad ? key('Stick', 'Left stick up', 'Take off') : key('KeyW', 'W', 'Take off')];
+  if (touch) return [key('KeyQ', 'Q', 'Trick'), key('KeyS', 'S', 'Slower')];
+  if (pad) return [key('Space', 'A', trick), key('KeyC', 'B', 'Down, land'), key('Fast', 'RT', 'Faster'), key('Slow', 'LT', 'Slower')];
+  return [key('Space', 'Space', 'Up'), key('KeyC', 'C', 'Down, land'), key('KeyQ', 'Q', trick)];
+}
 
 export interface Steering { /** The mouse steers. */ mouse: boolean; invert: boolean }
 

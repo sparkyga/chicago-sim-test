@@ -3,6 +3,7 @@ import type { Key } from '../../core/input';
 import { key } from '../../core/input';
 import type { News } from '../../game/flight';
 import type { Act, Game } from '../../game/game';
+import { controls } from '../../game/pilot';
 import type { Vehicle } from '../../game/vehicles';
 import { card } from '../../ui/card';
 import { Board } from './board';
@@ -39,7 +40,7 @@ export class Sortie {
     const G = g.garage, W = g.world, y = W.surface(at.x, at.z).y;
     this.v = G.board('plane', at.x, at.z, at.yaw);
     this.put(at, y);
-    const keys: Key[] = g.hud.touch ? [key('KeyQ', 'Q', 'Trick'), key('KeyS', 'S', 'Slower')] : [key('Space', 'Space', 'Up'), key('KeyC', 'C', 'Down, land'), key('KeyQ', 'Q', 'Trick')];
+    const keys = controls(g.hud.touch, g.input.padded);
     if (o.again) keys.push(key('KeyR', 'R', 'Again'));
     if (!o.game) keys.push(key('KeyH', 'H', 'Smoke'));
     keys.push(key('KeyE', 'E', 'Leave'), key('KeyV', 'V', 'View'));

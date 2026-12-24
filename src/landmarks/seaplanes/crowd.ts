@@ -44,7 +44,8 @@ class Flashes {
 export class Crowd {
   readonly people = new People(150, 640, 30);
   private mood = 0; private calm: Person['mode'][] = []; private flashes = new Flashes(); private due = 0;
-  private from = { x: 0, z: 0 }; private things = new THREE.Group(); private walls: Prism[] = [];
+  /** What they look at: the heads follow it all the way, the bodies turn after it. */
+  private eye = { x: SHOW.x, y: 30, z: SHOW.z }; private things = new THREE.Group(); private walls: Prism[] = [];
   constructor(private g: Game) {
     let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, W = g.world, S = new Shape(), T = new Shape(), y = (x: number, z: number) => W.surface(x, z).y;
     /** A place on the sand: along the water's edge from the middle, and back from it. */
@@ -90,9 +91,9 @@ export class Crowd {
   cheer(k: number) { this.mood = Math.min(1, this.mood + k); const n = audio.near(BEACH.x, BEACH.z, 520); if (k > 0.25) audio.play('cheer', (0.35 + 0.65 * k) * n); else audio.play('clap', 0.6 * n); }
   aww() { audio.play('aww', 0.8 * audio.near(BEACH.x, BEACH.z, 420)); this.mood *= 0.4; }
   /** `at` is what they look at. */
-  update(dt: number, at: { x: number; z: number } | null) {
+  update(dt: number, at: { x: number; y: number; z: number } | null) {
     this.mood = Math.max(0, this.mood - dt * 0.2);
-    if (at) this.from = at;
+    if (at) { this.eye.x = at.x; this.eye.y = at.y + 1.5; this.eye.z = at.z; }
     const c = this.g.stage.camera.position, all = this.people.all;
     this.people.root.visible = Math.hypot(c.x - BEACH.x, c.z - BEACH.z) < 760;
     this.flashes.update(dt);
@@ -100,7 +101,7 @@ export class Crowd {
     // Somebody always takes a picture, and everybody does when something happens.
     if ((this.due -= dt * (0.7 + 22 * this.mood)) < 0) { this.due = 0.4 + Math.random(); const p = all[Math.floor(Math.random() * all.length)]; this.flashes.pop(p.x, p.y + (p.mode === 'crouch' ? 1.05 : 1.6), p.z); }
     all.forEach((p, i) => {
-      if (at) { let d = Math.atan2(p.x - this.from.x, p.z - this.from.z) - p.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); p.yaw += d * Math.min(1, dt * 2.4); }
+      if (at) { p.look = this.eye; let d = Math.atan2(p.x - this.eye.x, p.z - this.eye.z) - p.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); p.yaw += d * Math.min(1, dt * 2.4); }
       const k = (i * 0.618) % 1; p.mode = this.mood > 0.12 + k * 0.7 ? (['cheer', 'clap', 'cheer', 'wave', 'clap'] as const)[i % 5] : this.calm[i];
     });
     this.people.update(c);
