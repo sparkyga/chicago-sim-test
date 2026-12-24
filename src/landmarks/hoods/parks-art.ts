@@ -49,5 +49,5 @@ function kennison(k: Kit) { const p = k.at(1283, 369, 2.4); p.post(0, 0, 0.95, 0
 
 export function art(g: Game) {
   const all: [string, number, number, number, number, (k: Kit) => void][] = [['curve', 1378.7, -685.6, 3, 380, curve], ['chevron', 1607.6, -1487.4, 6, 420, chevron], ['lostbird', 1313.1, -714.4, 2.5, 140, lostBird], ['lemontree', 1643.9, 539.4, 3, 220, lemonTree], ['starlight', 1187.7, -1449.6, 5, 280, starlight], ['parklions', 1148.8, -92.8, 2, 120, lions], ['firerelic', 1466, 784, 3, 120, relic], ['finial', 1152, 126, 2, 120, finial], ['kennison', 1283, 369, 3, 120, kennison]];
-  for (const [id, x, z, r, far, f] of all) { clear(g, x, z, r); group(g, id, x, z, far, f); }
+  for (const [id, x, z, r, far, f] of all) { clear(g, x, z, r); group(g, `lp-${id}`, x, z, far, f); }
 }
