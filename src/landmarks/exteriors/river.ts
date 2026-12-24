@@ -286,10 +286,10 @@ function plain(k: Kit, w: Way, piers: number[], paint: number, lamps: number[], 
 // ------------------------------------- two swing bridges of the railroad ----
 /** Railroad bridge Z-2 of 1902: a span that turned on a drum at its north end, held level by a block of concrete on an arm over the track.
  *  Every panel point is taken from the measured drawing, in metres from the south end and above the rail. */
-const T = { low: 0, base: [0.4, 7.35, 14.0, 20.8, 27.6, 34.5, 41.6, 46.3, 52.4], up: [[7.3, 7.5], [14.0, 8.1], [20.8, 8.75], [27.6, 9.3], [34.5, 9.8], [44, 10.45], [51.7, 11.9], [57.8, 13.05], [62.1, 11.6], [66.3, 10.55]] as XZ[] };
+const TOPS: XZ[] = [[7.3, 7.5], [14.0, 8.1], [20.8, 8.75], [27.6, 9.3], [34.5, 9.8], [44, 10.45], [51.7, 11.9], [57.8, 13.05], [62.1, 11.6], [66.3, 10.55]];
 function swingTruss(S: Shape) {
-  const w = WAY.swing; S.at(-457.65, 4.5, 1103, Math.atan2(53, -0.95)); // from the south end towards North Avenue
-  const c = CORTEN, U = T.up, at = (q: XZ, z: number) => [q[0], q[1], z]; void w;
+  S.at(-457.65, 4.5, 1103, Math.atan2(53, -0.95)); // from the south end towards North Avenue
+  const c = CORTEN, U = TOPS, at = (q: XZ, z: number) => [q[0], q[1], z];
   for (const z of [-2.75, 2.75]) {
     const L = (a: number[], b: number[], wz = 0.42, wn = 0.34) => strut(S, a, b, wz, wn, c, G, true), V = (x: number, h = 0.1) => [x, h, z];
     L(V(0.4, 0.3), at(U[0], z), 0.55, 0.5); for (let i = 0; i < 9; i++) L(at(U[i], z), at(U[i + 1], z), 0.5, 0.42); L(at(U[9], z), [70.5, 7.1, z], 0.4, 0.34);

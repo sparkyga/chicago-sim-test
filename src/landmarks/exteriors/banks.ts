@@ -63,6 +63,8 @@ export const span = (L: number[]) => { let l = 0; for (let i = 0; i + 3 < L.leng
 export const dice = (seed: number) => { let q = (seed * 7919 + 13) % 2147483647; return () => (q = (q * 16807) % 2147483647) / 2147483647; };
 export const pick = <T>(v: T[], r: number) => v[Math.min(v.length - 1, Math.floor(r * v.length))];
 
+/** Whether a low deck of the map lies at a point: a dock, or the way down to one, which has to stay open. */
+const gangway = (W: Game['world'], x: number, z: number) => { let low = false; W.chunkAt(x, z)?.decks?.each(x, z, (y) => { if (y < 4.4) low = true; }); return low; };
 /** How high a swimmer can climb out, a little less than the game allows. */
 const REACH = 1.22;
 const RUST = [0x86573c, 0x7a4c35, 0x91623f, 0x6d4633, 0x9a6a48], WOOD = [0x7d7264, 0x6a5f52, 0x8c8272, 0x73685a, 0x5f564b], WET = 0x43382d;
@@ -75,6 +77,7 @@ function quay(k: Kit, L: number[], from: number, to: number, kinds: string, seed
     // The water lies on one side. The waterline is where the drawn land ends, up to 3 m off the mapped line.
     let n: [number, number] | null = null; for (const r of [2.5, 4, 1.5]) for (const t of [1, -1]) if (!n && land(q.x - q.uz * t * r, q.z + q.ux * t * r) === null && land(q.x + q.uz * t * r, q.z - q.ux * t * r) !== null) n = [-q.uz * t, q.ux * t]; if (!n) return null;
     let e = NaN; for (let d = 3.4; d > -3.4; d -= 0.2) if (land(q.x + n[0] * d, q.z + n[1] * d) !== null) { e = d + 0.1; break; } // of a raster of half metres if (e !== e || e > 3.2) return null;
+    for (const d of [-1.4, -0.4, 0.6, 1.6]) if (gangway(W, q.x + n[0] * (e + d), q.z + n[1] * (e + d))) return null;
     const at = (d: number) => land(q.x + n![0] * (e - d), q.z + n![1] * (e - d)) ?? 0, cls = W.surface(q.x + n[0] * (e - 2.6), q.z + n[1] * (e - 2.6)).cls;
     return { ...q, nx: n[0], nz: n[1], e, edge: Math.max(at(0.3), at(0.6)), far: [0.8, 1.4, 2, 2.8, 3.6, 4.6].map(at), cls, t: 0, d: 0, g: 0, kind: kinds[Math.min(kinds.length - 1, Math.floor((q.s / total) * kinds.length))] };
   });
@@ -134,7 +137,7 @@ function shore(k: Kit, L: number[], from: number, to: number, seed: number) {
   const wait = [0, 6, 0], was: (number[] | null)[] = [null, null, null]; // steps until the next way up on this bank, and the last high spot of it
   for (const q of along(L, 1.15, from, to)) for (const t of [1, -1]) {
     const nx = -q.uz * t, nz = q.ux * t; let d = 4; while (d < 74 && !dry(q.x + nx * d, q.z + nz * d)) d += 2.5; if (d >= 74 || d <= 4) { was[t + 1] = null; continue; } while (d > 1 && dry(q.x + nx * (d - 0.3), q.z + nz * (d - 0.3))) d -= 0.3;
-    const x = q.x + nx * d, z = q.z + nz * d; k.look(x, z); if (Math.hypot(x - k.x, z - k.z) > 240 || held(x, z)) continue;
+    const x = q.x + nx * d, z = q.z + nz * d; k.look(x, z); if (Math.hypot(x - k.x, z - k.z) > 240 || held(x, z) || gangway(W, x, z) || gangway(W, x + nx, z + nz)) { was[t + 1] = null; continue; }
     const g = (o: number) => { const f = W.surface(x + nx * o, z + nz * o); return f.water ? 0 : f.y; }, cls = W.surface(x + nx * 0.8, z + nz * 0.8).cls, soft = cls === C.GRASS || cls === C.WOODS || cls === C.LAWN || cls === C.MEADOW || cls === C.DIRT; if (!soft && cls !== C.PAVED && cls !== C.ROCK && cls !== C.BALLAST) continue; if (W.floor(x, z, 1e4).kind === 'deck' && rnd() < 0.5) continue;
     // A heap of boulders to climb where the bank is too high, low at both ends.
     const up = Math.max(g(0.4), g(0.9)), here = up > 1.2 ? [x - nx * 0.34 - k.x, z - nz * 0.34 - k.z, up] : null, before = was[t + 1]; was[t + 1] = here;
