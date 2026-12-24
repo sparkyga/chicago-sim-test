@@ -65,6 +65,6 @@ The old houses on Seminary, Kenmore, Bissell, Fremont, Belden and Webster are le
 
 ## Checks
 
-- Sweep over the whole map with the state of 18:36: 0 places without a way out outside the enclosures. Added after that and not swept: the Apollo Theater, Sanctuary Townhomes, the entrance of the welcome center, the door of University Hall and the walk before St. Vincent. All but the walk are solid blocks on mapped outlines or on walls.
+- Sweep of the whole map at 20:14 (`scan`, `flood`, `try`): no place without a way out in this part. The phase `gaps`, for cracks between houses, ran only on the state of 18:36, with 0 finds. 2400 N Lincoln came after the sweep; it is a solid block on its mapped outline.
 - Drawn around the fullest place of the campus, all groups together: 54,000 triangles in a picture 720 pixels high (budget 150,000).
-- Over 6,000 triangles by themselves: St. Vincent 10,500, Sanctuary Hall 7,700, the library 7,400, Arts and Letters 6,400.
+- Over 6,000 triangles by themselves: St. Vincent 9,900, Sanctuary Hall 7,700, the library 7,400, Arts and Letters 6,400.
