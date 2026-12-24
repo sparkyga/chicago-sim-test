@@ -282,7 +282,7 @@ export class Traffic {
       const o = this.cars[q], dr = o.r - c.r;
       if (o === c || dr < 0 || (dr === 0 && o.id < c.id) || dr > look + 9 || o.parked) continue;
       const l = (c.len + o.len) / 2, w = c.hw + o.hw + 0.22;
-      if (Math.abs(N.offset(c.track, o.r) - o.d) < w || Math.abs(N.offset(c.track, o.r - l) - o.d) < w || (!quick && o.track !== c.track && !o.errand && dr < 25 && (N.base[o.track] !== N.base[c.track] || c.kind === CYCLE || o.kind === CYCLE) && this.meet(c.track, o.track, o.r, w))) { this.behind(dr - l, o.v); if (!o.leave) first = false; if (dr - l < close) { close = dr - l; their = o.v; } }
+      if ((o.slide && o.track === c.track) || (c.slide && Math.abs(c.d - o.d) < w - 0.1) || Math.abs(N.offset(c.track, o.r) - o.d) < w || Math.abs(N.offset(c.track, o.r - l) - o.d) < w || (!quick && o.track !== c.track && !o.errand && dr < 25 && (N.base[o.track] !== N.base[c.track] || c.kind === CYCLE || o.kind === CYCLE) && this.meet(c.track, o.track, o.r, w))) { this.behind(dr - l, o.v); if (!o.leave) first = false; if (dr - l < close) { close = dr - l; their = o.v; } }
       else if (o.kind === CYCLE && c.kind !== CYCLE && dr > l && Math.abs(N.offset(c.track, o.r) - o.d) < w + 0.45) this.least = Math.min(this.least, Math.max(-2, follow(v, this.v0, dr - l, o.v))); // too close to pass a bicycle
     }
     if (quick && !c.crossing && (c.settled += dt) > 5 && their < this.v0 - 1.2 && close < 14 + v * 1.7 && this.change(c, close, their)) c.settled = -4 * this.rnd();
@@ -308,6 +308,7 @@ export class Traffic {
         if (o === c || k < 0) continue;
         const same = N.way[N.start[k]] === from, there = inside ? o.pastS : -this.ahead(o);
         if (same && inside && near + there > 0 && (k === m || there - o.len / 2 < this.together(m, k))) this.behind(near + there - (c.len + o.len) / 2, o.v);
+        else if (k !== m && merge && same && N.way[N.out[k]] !== N.way[out]) this.abreast(c, m, -near, o, k, there);
         else if (k !== m && (merge || (same && (inside || o.leave) && N.way[N.out[k]] === N.way[out]))) this.zip(c, m, -near, o, k, !!inside, there, line.len);
       }
       if (near + line.len < look + 9) {
@@ -457,7 +458,7 @@ export class Traffic {
     }
     if (best < 0) return false;
     const P = N.path(best), s = this.station(P, c.r), L = Math.max(26, c.v * 3), d = this.side(c.path, c.s + c.rear);
-    if (close < 1.5 + (0.46 * L * (c.v - their)) / Math.max(1, c.v) || c.v < 1) return false; // no room to swing out
+    if (close < 2 + (0.56 * L * (c.v - their)) / Math.max(1, c.v) || c.v < 1) return false; // no room to swing out
     this.plan(c, best);
     if (c.path !== P) return false;
     c.s = s; c.i = piece(P, s); c.slide = this.side(P, s + c.rear) - d; c.over[0] = s + c.front; c.over[1] = s + c.front + L; c.tail += c.slide;
@@ -477,6 +478,15 @@ export class Traffic {
     this.least = Math.min(this.least, Math.max(mine < 30 ? -6 : -3, follow(v, this.v0, gap, they || d > 0 ? o.v : 0)));
   }
 
+  /** Someone from the lane next door goes elsewhere, and the two paths squeeze together before they part: whoever is ahead goes first, the
+   *  other one follows. */
+  private abreast(c: Car, m: number, at: number, o: Car, k: number, s: number) {
+    const z = this.clash(m, k, c.kind === BUS || o.kind === BUS);
+    if (!z || s - o.len / 2 > z.b1 || (z.a0 < 1.5 && (c.kind === CYCLE) === (o.kind === CYCLE))) return;
+    const d = s - z.b0 - (at - z.a0);
+    if (d > 0 || (d === 0 && o.id < c.id)) this.behind(d - (c.len + o.len) / 2, o.v, 1);
+  }
+
   /** Stop short of the paths of everyone who got leave earlier and has not passed yet. */
   private wait(c: Car, m: number, at: number, rank: number, J: number) {
     const N = this.net, way = N.way[N.start[m]];
@@ -484,13 +494,19 @@ export class Traffic {
       const o = this.cars[e >> 1], inside = e & 1;
       if (o === c || !(inside || o.leave)) continue;
       const k = inside ? o.past : o.move, their = inside ? o.pastRank : o.rank;
-      if (k < 0 || k === m || their > rank) continue;
+      if (k < 0 || k === m) continue;
       const z = this.clash(m, k, c.kind === BUS || o.kind === BUS);
-      if (!z || (N.way[N.start[k]] === way && ((z.a0 < 1.5 && (c.kind === CYCLE) === (o.kind === CYCLE)) || N.way[N.out[k]] === N.way[N.out[m]]))) continue;
+      if (!z) continue;
       const s = inside ? o.pastS : -this.ahead(o);
       if (s - o.len / 2 > z.b1) continue;
+      if (N.way[N.start[k]] === way) { if (N.way[N.out[k]] !== N.way[N.out[m]]) this.abreast(c, m, at, o, k, s); continue; }
+      if (their > rank) continue;
       const gap = z.a0 - at - c.len / 2 - 0.3;
-      if (gap < -0.6) continue; // already in it
+      if (gap < -0.6) { // already in it: behind them, if they go the same way
+        const g = s - z.b0 - (at - z.a0) - (c.len + o.len) / 2;
+        if (g > -2 && c.hx * o.hx + c.hz * o.hz > 0.7) this.behind(g, o.v);
+        continue;
+      }
       // No need to slow down if they will be gone by then.
       if ((z.b1 + o.len / 2 - s) / Math.max(2.5, o.v) + 0.35 < gap / Math.max(3, c.v)) continue;
       this.behind(gap, 0, 0.4);
@@ -739,7 +755,7 @@ export class Traffic {
     const x = P.x[i] + (P.x[i + 1] - P.x[i]) * f, z = P.z[i] + (P.z[i + 1] - P.z[i]) * f;
     for (const o of this.cars) {
       if (!o.crossing && N.way[o.track] === w) {
-        if (Math.min(Math.abs(o.d - d), Math.abs(o.d - N.offset(c.track, o.r))) > hw + o.hw + 0.3) continue;
+        if (Math.min(Math.abs(o.d - d), Math.abs(o.d - N.offset(c.track, o.r)), Math.abs(N.offset(o.track, o.r) - d)) > hw + o.hw + 0.3) continue;
         const g = Math.abs(o.r - r) - (len + o.len) / 2, back = o.r > r ? v : o.v;
         if (g < 5 + back * 0.9) return no();
         if (o.r > r) v = Math.min(v, Math.sqrt(o.v * o.v + 3 * (g - 3)));

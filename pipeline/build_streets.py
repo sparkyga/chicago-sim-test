@@ -551,9 +551,29 @@ def aim(q):
         q[name], q["u" + name[1]] = c[0], v / np.hypot(*v)
 
 
-moves, drop, back = [], Counter(), 0
+moves, drop, back = [], Counter(), []
 for q in tracks:
     aim(q)
+# An exit begins where it lies beside the last lane, not in front of the one that goes on: cars that leave would sweep across that.
+later = []
+for f, arms in G.items():
+    come = [q for L, e in arms if L["k"] == FAST for q in of[L["i"], 1 - e] if q["kind"] == "T"]
+    on = [q for L, e in arms if L["k"] == FAST for q in of[L["i"], e] if q["kind"] == "T"]
+    for L, e in arms if come and on else ():
+        for q in of[L["i"], e] if L["k"] == RAMP else ():
+            last = min(come, key=lambda w: np.hypot(*(w["p1"] - q["p0"])))  # the lane it leaves from
+            u, (lo, hi) = last["u1"], q["s"]
+            left = np.array([-u[1], u[0]])
+            if u @ q["u0"] < 0.7 or (q["u0"] @ left) > 0:  # exits on the right only
+                continue
+            t = np.arange(0, min(90.0, (hi - lo) * 0.6), 1.0)
+            side = (place(q, lo + t if q["d"] == 0 else hi - t) - last["p1"]) @ left
+            if side[0] > 0.8 and (side <= 0.8).any():
+                extra = float(t[np.argmax(side <= 0.8)])
+                q["s"] = (lo + extra, hi) if q["d"] == 0 else (lo, hi - extra)
+                aim(q)
+                later.append(round(extra))
+log("exits begin later", len(later), "by metres", later)
 for f, arms in G.items():
     for turn in range(4):
         got, moved_back = connect(f, arms, drop if turn == 0 else Counter()), False
@@ -568,8 +588,9 @@ for f, arms in G.items():
                 if not lines:
                     continue
                 here = shapely.Point(q["p1"])
-                by = [m for c, _w, m in lines if m["i"]["kind"] != "B" and here.distance(shapely.LineString(c)) < 14]  # as big as a delivery van
-                swept = shapely.polygons(np.concatenate([footprint(m["c"], 2.95, 1.02, 1.7)[:, [0, 1, 3, 2]] for m in by])) if by else np.zeros(0, object)
+                by = [m for c, _w, m in lines if m["i"]["kind"] != "B" and here.distance(shapely.LineString(c)) < 14]  # those who turn may be delivery vans
+                size = lambda m: (2.4, 0.95, 1.4) if m["k"] == STRAIGHT else (2.95, 1.02, 1.7)  # noqa: E731
+                swept = shapely.polygons(np.concatenate([footprint(m["c"], *size(m))[:, [0, 1, 3, 2]] for m in by])) if by else np.zeros(0, object)
                 lo, hi = q["s"]
                 far = min(16.0, (hi - lo) * 0.5)
                 for extra in np.arange(0, far, 1.0):
@@ -583,11 +604,11 @@ for f, arms in G.items():
                     q["s"] = (lo, hi - extra) if q["d"] == 0 else (lo + extra, hi)
                     aim(q)
                     moved_back = True
-                    back += 1
+                    back.append(extra)
         if not moved_back:
             break
     moves += got
-log("stop lines moved back", back)
+log("stop lines moved back", len(back), "by metres", dict(sorted(Counter(int(v) for v in back).items())))
 
 # A turn that runs over a lane of a third street would meet cars that do not expect it.
 body, over = {}, []
