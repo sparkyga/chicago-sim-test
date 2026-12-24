@@ -105,6 +105,8 @@ export interface Act {
   easy?: boolean;
   /** Keys that it wants although nobody is told: digits, which would call a vehicle. */
   takes?: (code: string) => boolean;
+  /** The floor goes along, as in a train: a question is not taken back because of the way it makes. */
+  moves?: boolean;
   /** On phones: the left and the right half of the picture are these two keys, for whatever needs two fingers at once. They get no buttons then. */
   halves?: readonly [string, string];
   /** Walking and driving go on as usual, and `update` runs after them: a race. */
@@ -530,7 +532,7 @@ export class Game {
       const a = this.asking;
       for (let i = 0; i < a.n; i++) if (input.hit(`Digit${i + 1}`)) { input.eat(`Digit${i + 1}`); this.answer(i); break; }
       for (let i = 0; i < 10; i++) input.eat(`Digit${i}`); // a number that is not among the answers does not call a vehicle
-      if (this.asking === a && (input.hit('Backspace') || Math.hypot(P.x - a.x, P.z - a.z) > 3)) { input.eat('Backspace'); this.answer(null); }
+      if (this.asking === a && (input.hit('Backspace') || (!this.act?.moves && Math.hypot(P.x - a.x, P.z - a.z) > 3))) { input.eat('Backspace'); this.answer(null); }
     }
     this.races.keys(dt);
     this.emoting(dt, mx0, my0);
