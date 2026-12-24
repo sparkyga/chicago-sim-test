@@ -11,6 +11,8 @@ const beside = (c, side = 1) => { stand(...c.world(1.1 * side, c.side * (c.w + 0
 /** E, and the answer that says so. */
 let asked = [];
 { const ask = g.ask.bind(g); g.ask = (who, line, options, leave) => { asked = options; return ask(who, line, options, leave); }; }
+/** Stop, with a second E where one is asked for. */
+const quit = () => { s.tap('KeyE'); s.run(0.05); if (/again ends/.test(g.act?.title ?? '')) s.tap('KeyE'); };
 const begin = async (what) => { asked = []; s.tap('KeyE'); await pause(2); s.run(0.05); if (asked.length) { const i = asked.findIndex((o) => o.includes(what)); s.tap(i < 0 ? 'Backspace' : `Digit${i + 1}`); await pause(2); s.run(0.05); if (i < 0) return false; } return !!g.act; };
 const PLACES = [['Irene', 'courts:29', 'tennis'], ['Dana', 'courts:5', 'tennis'], ['Oskar', 'courts:36', 'tennis'], ['Dev', 'courts:hall', 'tennis'], ['Etta', 'courts:34', 'tennis'], ['roof by the ballpark', 'courts:19', 'pickle'], ['Throop Street', 'courts:12', 'pickle'], ['Oz Park', 'courts:27', 'pickle']];
 
@@ -27,7 +29,7 @@ for (const [name, id, kind] of PLACES) {
   if (!Y) { wrong.push(`${name}: no court`); continue; }
   beside(Y.mate.spot);
   if (!(await begin('Points'))) { wrong.push(`${name}: ${g.prompts.current?.label ?? 'no prompt'}, and no game begins`); continue; }
-  if (T.rally.mode !== 'points') { wrong.push(`${name}: nobody to play points with`); s.tap('KeyE'); continue; }
+  if (T.rally.mode !== 'points') { wrong.push(`${name}: nobody to play points with`); quit(); continue; }
   if (h && T.yard.mate.host?.name !== name) wrong.push(`${name} does not play`);
   const r = T.rally, key = new Keys(s, 'good', rnd), was = C[`row:${kind}`] ?? 0;
   r.pts = [6, 6]; // straight to the end of a close one
@@ -40,7 +42,7 @@ for (const [name, id, kind] of PLACES) {
   shown = g.act?.keys.map((k) => k.label).join(); if (!/Again/.test(shown ?? '')) wrong.push(`${name}: ${shown} at the end`);
   cards.push(`${name} ${a} : ${b}`);
   s.tap('Space'); s.run(0.3); if (r.done || r.pts[0] + r.pts[1]) wrong.push(`${name}: Space does not begin again`);
-  s.tap('KeyE'); ends.push(...left(Y, view).map((o) => `${name}: ${o}`));
+  quit(); ends.push(...left(Y, view).map((o) => `${name}: ${o}`));
   s.run(14); if (h && Y.mate.lent) { s.run(12); if (Y.mate.lent) wrong.push(`${name} does not go back`); }
 }
 t.ok(!wrong.length && cards.length >= 7, `a tie-break to the end at every place: ${cards.join(', ')}${wrong.length ? ` | ${wrong.join('; ')}` : ''}`);
@@ -50,7 +52,8 @@ t.ok(store.data.best.tennis === 31 && Object.keys(C).some((k) => k.startsWith('b
 { // Stopping: by E, by teleport, by calling the bike, by the menu, at every stage of a game.
   const id = 'courts:29', q = g.sites.list.find((o) => o.id === id), bad = [], seen = {};
   const stages = { 'jogging over': (r) => r.t > 0.6, 'before a serve': (r) => r.phase === 'ready' && r.t - r.since > 0.8 && r.t > 4, 'the ball in the air': (r) => r.phase === 'toss' && r.t - r.since > 0.5, 'racket back': (r) => !!r.near.load, 'in the swing': (r) => r.near.stroke?.hit && r.near.stroke.kind !== 'serve', 'their turn': (r) => r.phase === 'live' && r.turn === -1 && r.n > 1, 'after a point': (r) => r.phase === 'over' && r.t - r.since > 0.6 };
-  const ways = { E: () => s.tap('KeyE'), teleport: () => { g.goTo(P.x + 60, P.z + 30); }, bike: () => s.tap('Digit1'), menu: () => { input.active = false; s.run(0.5); input.clear(); input.active = true; s.run(0.3); if (g.act?.title !== 'Tennis') bad.push('a menu ends the game'); s.tap('KeyE'); } };
+  let bikes = 0; const begun = () => { const r = part(id, 'tennis', 'tennis').rally; return r.mode === 'points' && !r.done && r.pts[0] + r.pts[1] + r.n > 0; }; // a match with something to lose
+  const ways = { E: () => { const on = begun(); s.tap('KeyE'); s.run(0.05); if (on) { if (!g.act || !/again ends the match/.test(g.act.title)) bad.push(`one E in a match: ${g.act?.title}`); s.tap('KeyE'); } }, teleport: () => { g.goTo(P.x + 60, P.z + 30); }, bike: () => { const on = begun(); for (let i = 0; i < 3; i++) { s.tap('Digit1'); s.run(0.1); } if (on) { bikes++; if (!g.act || !/again ends the match/.test(g.act.title) || s.garage.riding) bad.push(`the bike in a match: ${g.act?.title}`); s.tap('KeyE'); } }, menu: () => { input.active = false; s.run(0.5); input.clear(); input.active = true; s.run(0.3); if (g.act?.title !== 'Tennis') bad.push('a menu ends the game'); quit(); } };
   let k = 0;
   for (const mode of ['Points', 'Just hitting']) for (const [stage, when] of Object.entries(stages)) {
     if (mode === 'Just hitting' && stage === 'before a serve') continue;
@@ -62,14 +65,14 @@ t.ok(store.data.best.tennis === 31 && Object.keys(C).some((k) => k.startsWith('b
     if (!(await begin(mode))) { bad.push(`${mode}, ${stage}: nothing begins, ${g.prompts.current?.label}`); continue; }
     const key = new Keys(s, 'good', rnd); let time = 0;
     for (; time < 90 && !when(T.rally); time += 1 / 60) { if (T.rally.t > 0.5 || stage !== 'jogging over') key.frame(T); s.frame(); }
-    if (time >= 90) { bad.push(`${mode}: never ${stage}`); key.clear(); s.tap('KeyE'); continue; }
+    if (time >= 90) { bad.push(`${mode}: never ${stage}`); key.clear(); quit(); continue; }
     key.clear(); stop(); for (let i = 0; i < 400 && !g.settled; i++) { s.frame(); await pause(); }
     seen[way] = (seen[way] ?? 0) + 1;
-    if (way === 'bike') { s.run(0.4); if (g.act) bad.push(`${stage}: the bike does not end it`); s.garage.forget(); }
+    if (way === 'bike') { s.run(0.4); if (g.act) bad.push(`${mode}, ${stage}: still there after the bike`); s.garage.forget(); }
     if (g.sites.live.get(id)) bad.push(...left(Y, view).map((o) => `${mode}, ${stage}, ${way}: ${o}`));
   }
   void q;
-  t.ok(!bad.length && Object.values(seen).every((n) => n >= 3), `stopping at ${k} moments, ${Object.entries(seen).map(([w, n]) => `${w} ${n}`).join(', ')}${bad.length ? `: ${bad.join('; ')}` : ''}`);
+  t.ok(!bad.length && Object.values(seen).every((n) => n >= 3) && bikes > 0, `stopping at ${k} moments, ${Object.entries(seen).map(([w, n]) => `${w} ${n}`).join(', ')}${bad.length ? `: ${bad.join('; ')}` : ''}`);
 }
 
 { // Oskar lobs. The ball goes higher than the net camera sees, so the picture has to give way: on a wide screen, and on a phone held either way.
@@ -87,7 +90,7 @@ t.ok(store.data.best.tennis === 31 && Object.keys(C).some((k) => k.startsWith('b
       if (r.path !== path) { path = r.path; lobs++; }
       const q = r.ball({}), [x, z] = T.frame.world(q.x, q.z); cam.updateMatrixWorld(); v.set(x, T.frame.y(q.x, q.z) + q.y, z).project(cam); high = Math.max(high, v.y);
     }
-    s.store.data.counts['row:tennis'] = 0; /* or whoever is behind is asked first */ key.clear(); s.run(0.9); s.tap('KeyE'); s.run(0.5); if (high > 0.9) out.push(`${name}: up to ${high.toFixed(2)} of the way to the edge`);
+    s.store.data.counts['row:tennis'] = 0; /* or whoever is behind is asked first */ key.clear(); s.run(0.9); quit(); s.run(0.5); if (high > 0.9) out.push(`${name}: up to ${high.toFixed(2)} of the way to the edge`);
   }
   g.stage.lens = lens; cam.aspect = was;
   t.ok(!out.length && lobs > 12, `${lobs} lobs stay in the picture${out.length ? `: ${out.join('; ')}` : ''}`);
@@ -106,7 +109,7 @@ t.ok(store.data.best.tennis === 31 && Object.keys(C).some((k) => k.startsWith('b
   key.clear(); void S; void card;
   if (![...hints][0]?.startsWith('Hold')) bad.push(`the first note is "${[...hints][0]}"`); if (![...hints].some((n) => /^Rally/.test(n))) bad.push('the hint stays for ever');
   if (!C['tennis:stands'] || soles < seen * 0.5) bad.push(`soles in ${soles} of ${seen} pictures, ${C['tennis:hits']} hits`);
-  s.tap('KeyE'); s.run(1);
+  quit(); s.run(1);
   for (let i = 0; i < 30 && Y.mate.lent; i++) s.run(1);
   beside(Y.mate.spot); C['row:tennis'] = 0; if (!(await begin('Points'))) bad.push('no points');
   // The own serve: thrown up and not hit, it says what to do.
@@ -118,6 +121,8 @@ t.ok(store.data.best.tennis === 31 && Object.keys(C).some((k) => k.startsWith('b
   s.hold('KeyS', 2.2); if (!g.act) bad.push('walking back stops the game');
   r().pts = [1, 4]; s.run(1); asked = []; s.tap('KeyE'); await pause(2); s.run(0.05); if (!g.act || asked[0] !== 'Play on') bad.push(`with 3 wins at stake: ${asked.join()}`);
   s.tap('Digit1'); await pause(2); s.run(0.3); if (!g.act || C['row:tennis'] !== 3) bad.push('Play on does not go on');
+  r().pts = [1, 4]; asked = []; s.tap('Digit2'); await pause(2); s.run(0.05); if (!g.act || asked[0] !== 'Play on') bad.push(`a vehicle key with 3 wins at stake: ${asked.join()}`); s.tap('Digit2'); s.tap('Digit1'); await pause(2); s.run(0.3); if (!g.act || C['row:tennis'] !== 3 || s.garage.riding) bad.push('a vehicle key costs the run');
+  r().pts = [1, 4];
   s.tap('KeyE'); await pause(2); s.run(0.05); s.tap('Backspace'); await pause(2); s.run(0.3); if (g.act || C['row:tennis']) bad.push(`leaving: ${g.act ? 'still there' : ''} ${C['row:tennis']}`);
   Object.assign(C, kept); store.data.best = best;
   t.ok(!bad.length, `a beginner at Irene's court: hints ${[...hints].slice(0, 2).join(' > ')}, soles until five in a row${bad.length ? ` | ${bad.join('; ')}` : ''}`);
@@ -130,7 +135,7 @@ t.ok(store.data.best.tennis === 31 && Object.keys(C).some((k) => k.startsWith('b
   for (; time < 90 && T.lesson; time += 1 / 60) { key.frame(T); s.frame(); }
   key.clear(); const lines = s.said.slice(from).filter((l) => l.startsWith('Dana:')); s.run(0.5);
   t.ok(on && !T.lesson && C['tennis:lesson'] === 1 && lines.length >= 3 && g.act?.title === 'Tennis', `Dana throws three balls, ${time.toFixed(0)} s: ${lines.map((l) => l.slice(6, 40)).join(' / ')}`);
-  s.tap('KeyE'); s.run(1);
+  quit(); s.run(1);
   const at = ['tennis', 'tennis-points', 'pickle'].map((id) => g.games.list.find((p) => p.id === id).spots?.length ?? 0);
   t.ok(at[0] >= 4 && at[1] >= 4 && at[2] >= 5 && typeof h.then === 'function', `pins: ${at.join(', ')} places, and Dana asks after a talk`);
 }

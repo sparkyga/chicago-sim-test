@@ -29,6 +29,8 @@ const COLOR = (() => {
 /** Class 0, nothing mapped, stays see-through. */
 const RGBA = new Uint32Array(COLOR.map((h, i) => !i ? 0 : ((255 << 24) | ((h & 255) << 16) | (h & 0xff00) | (h >> 16)) >>> 0));
 const TILE = 256;
+/** Tiles that are kept, a quarter of a megabyte each, or as many as the last picture had. */
+const KEPT = 40;
 
 /** A raster of ground classes as pictures: one coarse sheet, and sharp tiles made when needed. */
 class Sheet {
@@ -52,7 +54,7 @@ class Sheet {
 
   private tile(i: number, j: number) {
     const k = j * 64 + i, t = this.tiles.get(k);
-    if (t) return t;
+    if (t) { this.tiles.delete(k); this.tiles.set(k, t); return t; } // to the end of the list: the ones not looked at for longest go first
     const { w, cls: o } = this, e = document.createElement('canvas');
     e.width = e.height = TILE;
     const c = e.getContext('2d')!, im = c.createImageData(TILE, TILE), d = new Uint32Array(im.data.buffer);
@@ -72,6 +74,8 @@ class Sheet {
       const ax = Math.round(X(x0 + i * m)), az = Math.round(Z(z0 + j * m)), bx = Math.round(X(x0 + (i + 1) * m)), bz = Math.round(Z(z0 + (j + 1) * m));
       c.drawImage(this.tile(i, j), ax, az, bx - ax + (turned ? 1 : 0), bz - az + (turned ? 1 : 0));
     }
+    const most = Math.max(KEPT, (i1 - i0 + 1) * (j1 - j0 + 1));
+    for (const [k, e] of this.tiles) { if (this.tiles.size <= most) break; e.width = 0; this.tiles.delete(k); }
   }
 }
 
@@ -97,7 +101,7 @@ export class MapBase {
     return (this.far = e);
   }
 
-  /** Draw the map centred on (cx, cz) with s pixels per metre, `k` pixels to a point of the screen. What lies past the road works is faded. `turned`: the canvas is, so
+  /** Draw the map centred on (cx, cz) with s pixels per metre, `k` pixels to a point of the screen. What lies past the road work is faded. `turned`: the canvas is, so
    *  tiles have to overlap or their edges would show. */
   draw(c: CanvasRenderingContext2D, W: number, H: number, cx: number, cz: number, s: number, k = 1, turned = false) {
     this.ground(c, W, H, cx, cz, s, turned);

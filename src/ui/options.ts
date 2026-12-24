@@ -47,7 +47,7 @@ export function options(g: Game) {
     k.pick('viewRadius', 'Detail distance', [[320, 'Near'], [440, 'Medium'], [560, 'Far'], [760, 'Very far']]),
     k.pick('renderScale', 'Sharpness', [[0.6, 'Low'], [0.8, 'Medium'], [1, 'Full']]),
     k.toggle('shadows', 'Shadows'),
-    k.toggle('auto', 'Adjust by itself', 'Lowers the picture settings when it runs slowly'),
+    k.toggle('auto', 'Adjust automatically', 'Lowers the picture settings when it runs slowly'),
     k.toggle('calm', 'Save battery', 'At most 30 frames a second')) });
 
   // The screen: ready-made sets, a switch for every part, and a small picture of it all that follows at once.

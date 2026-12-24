@@ -15,7 +15,7 @@ import { Worn } from './worn';
 const HOLE = [0, 0, 0.4] as const, NORB = { x: -1.02, z: 0.06 }, BUCKET = { x: 1.02, z: 0 }, ICE = 0.035, WOODS = [0x8a8378, 0x7d766b, 0x968e80, 0x857a6a];
 /** What comes up. The last one is for Armitage. */
 type Thing = 'hat' | 'ticket' | 'bagel' | 'trout';
-const SAYS: Record<Thing, string> = { hat: 'Size seven and a half. Hang it by the stove.', ticket: 'Throw it back. Throw it back now.', bagel: 'Everything. You do not see many of those this far east.', trout: 'Fresh. Somebody was carrying that home.' };
+const SAYS: Record<Thing, string> = { hat: 'Size seven and a half. Hang it by the stove.', ticket: 'Throw it back. Throw it back now.', bagel: 'Everything. You don’t see many of those this far east.', trout: 'Fresh. Somebody was carrying that home.' };
 
 /** The ice around the hole, with snow swept to its edge. */
 function ice(S: Shape) {
@@ -153,7 +153,7 @@ export function january(g: Game): Month {
       if (dt > 0) {
         if (due && !bite && !haul && !caught.includes('trout')) { if (mine) { bite = { k: 'trout', t: 0 }; } else start(s, 'trout', 'norb'); }
         if (mine && !bite && !haul && !s.halt && (next -= dt) <= 0 && s.until > 14 && s.out === 0) { const k = ORDER.find((q) => !caught.includes(q)); if (k) bite = { k, t: 0 }; next = 7 + rnd() * 5; }
-        if (bite) { if (bite.t === 0) { audio.tone(520, 0.05, 0.12); audio.tone(660, 0.05, 0.12, 'sine', 0.1); } bite.t += dt; if (bite.t > (bite.k === 'trout' ? 3 : 1.7)) { if (bite.k === 'trout') start(s, 'trout', 'me'); else { bite = null; next = 3 + rnd() * 3; if (!once(s, 'late')) g.hud.line('Norb', 'That was a bus transfer. They are quick.', 3.4); } } }
+        if (bite) { if (bite.t === 0) { audio.tone(520, 0.05, 0.12); audio.tone(660, 0.05, 0.12, 'sine', 0.1); } bite.t += dt; if (bite.t > (bite.k === 'trout' ? 3 : 1.7)) { if (bite.k === 'trout') start(s, 'trout', 'me'); else { bite = null; next = 3 + rnd() * 3; if (!once(s, 'late')) g.hud.line('Norb', 'That was a bus transfer. They’re quick.', 3.4); } } }
         if (haul) { haul.t += dt; if (haul.t > (haul.k ? 2.5 : 0.9)) { const k = haul.k; if (k) { caught.push(k); audio.play('pop', 0.4); if (s.trip) say(s, k, SAYS[k]); } else if (!once(s, 'empty')) say(s, 'patience', 'Patience. The street comes to you.'); haul = null; next = max(next, 5); } }
       }
       const wantPull = haul ? 0.35 + 0.65 * span(haul.t, 0, haul.k ? 2.4 : 0.85, 0.25) : 0; pull += (wantPull - pull) * (1 - Math.exp(-9 * dt)); const tug = bite ? 0.6 + 0.4 * sin(bite.t * 23) : 0; dip += (tug - dip) * (1 - Math.exp(-20 * dt));
@@ -177,7 +177,7 @@ export function january(g: Game): Month {
         const rise = ease(n / 1.4), over = ease((n - 1.5) / 0.9), down = ease((n - 2.5) / 0.5), up = ease((n - 3.4) / 0.7), away = ease((n - 4.3) / 1.7), z = clamp(LIE.trout[2] + slide, -0.98, 0.98), side = z > 0 ? 1 : -1;
         scoop.position.set(HOLE[0] + LIE.trout[0] * over * (1 - away), FLOOR + mix(-1.3, 0.5, rise) - 0.36 * down * (1 - up) - away * 2.4, side * 0.3 * over * (1 - ease((n - 3.9) / 0.5))); hoop.rotation.x = side * (1.62 * over * (1 - up) + 0.12 * sin(n * 5) * (1 - over));
         if (n > 3.3 && !taken) { taken = true; audio.play('pop', 0.35); } if (taken) { const m = things.trout; m.visible = n < 5.9; V.set(0, 0.32, -0.12).applyEuler(hoop.rotation).add(scoop.position); m.position.copy(V).y += mix(0, 0.12, up); m.rotation.set(0, 0.5, mix(-PI / 2, -0.7, up), 'YXZ'); }
-        if (n > 4.6 && s.trip) say(s, 'net', 'That is only fair.'); if (n > 0.6 && n < 0.8) audio.tone(140, 0.03, 0.15);
+        if (n > 4.6 && s.trip) say(s, 'net', 'That’s only fair.'); if (n > 0.6 && n < 0.8) audio.tone(140, 0.03, 0.15);
       } else if (n > 6.4) taken = true;
       // Smoke, and the stove.
       if (dt > 0 && !far && (puff -= dt) < 0 && s.out < 1) { puff = 0.14 + rnd() * 0.12; V.set(-6.4, FLOOR + 2.6, -0.66).applyMatrix4(s.m); g.fx.add(V.x, V.y, V.z, cos(s.q.a) * s.tr.v * 0.5, 0.6 + rnd() * 0.4, -sin(s.q.a) * s.tr.v * 0.5, 1.9, 0.14, 0xcfd3d6, 0.24, 0.5, -0.05); }

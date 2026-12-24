@@ -10,22 +10,22 @@ The same tool for all three (`tests/tools/sweep.mjs`): every level to stand on i
 |---|---|---|---|
 | V1 | 1,497 | 46,034 m² | 31 |
 | the state I took over | 1,322 | 41,001 m² | 21 |
-| now | **0** | 0 | @PENS@, a keeper lets one out after 4 s |
+| now | **0** | 0 | 18, a keeper lets one out after 4 s |
 
-@TRIED@
+142,712,099 places are in play. All but 456,209 lead home for certain; the rest hangs together in 8,842 pieces, and the real player got out of every one of them: 8,999 times on foot, 1,323 by a ladder, 1,173 pulling up, 494 over a wall, 484 out of the water, 105 by a step, 62 by a vault, 62 by a door.
 
-**The cells miss something, and that is found now too.** A gap between two houses that is hardly wider than a person can lie between two rows of cells. A run with the cells moved by a quarter of a metre found 35 more places. So the sweep has a further part (`gaps`): wherever the middle of a cell has no room for the body, it is pushed out of the walls as the game does it, and the real player starts from there. @GAPS@ The run with moved cells afterwards found none that this part had not found. The numbers for V1 and for the state I took over are without `gaps`; with it they would be higher.
+**The cells miss something, and that is found now too.** A gap between two houses that is hardly wider than a person can lie between two rows of cells. A run with the cells moved by a quarter of a metre found 35 more places. So the sweep has a further part (`gaps`): wherever the middle of a cell has no room for the body, it is pushed out of the walls as the game does it, and the real player starts from there. On the final map that were 78,509 spots and 48,098 searches. 95 gaps had no way out when I first looked, now none. The run with moved cells afterwards found none that this part had not found. The numbers for V1 and for the state I took over are without `gaps`; with it they would be higher.
 
 | | V1 | now |
 |---|---|---|
-| swimmers who climb out right where they are, some 2,600 points of all banks | 84 % | 93 %, before the river got its high quays 97.7 %; for the others steps or a ladder are near |
+| swimmers who climb out right where they are, some 2,500 points of all banks | 84 % | 92 %, before the river got its high quays 97.7 %; for the others steps or a ladder are near |
 | boats that leave Diversey Harbor | none, the channel was 12 cm deep | all |
 | from a dock ashore on foot | 0 of 3 | 22 of 22 docks |
 
-- **Walkers**: @WALK@
-- **Boats**: @BOATS@
-- **Land vehicles and aircraft**: @DRIVE@
-- **Zoo**: every fence pushed at from outside, 1,534 places, six ways each: nobody gets in. Nobody climbs out of the scoreboard room, and there is no room behind the treasure door.
+- **Walkers**: 6,000 sent home from anywhere, all get there, 10 seconds each on the way. 262 had to look around for the way for a moment.
+- **Boats**: 1,595 called along every shore on the merged map, rammed into the nearest wall, left, boarded, driven off: 14 times none came because there was no room to get away, 1,578 trips. One jet ski was still on its way when the time was up, all others got away; six stood still for 4 to 8 seconds on the way.
+- **Land vehicles and aircraft**: 1,080 random places in three runs, driven into whatever is there. All can be moved and left. About one trip in fifteen is not finished by the simple driver of the test in a narrow yard; put back at the spot, each of the worst ones drives off.
+- **Zoo**: every fence pushed at from outside, 1,517 places, six ways each: nobody gets in. Nobody climbs out of the scoreboard room, and there is no room behind the treasure door.
 
 ## What is there now
 
@@ -33,7 +33,7 @@ The same tool for all three (`tests/tools/sweep.mjs`): every level to stand on i
 - **Cracks and holes**: nobody falls into a crack between two houses or through a hole in a floor that is narrower than they are, on foot or with a vehicle. The edges carry them, and one walks across. Before, 8 of 771 cracks between roofs held people for good.
 - **Trunks**: a tree or post that closes a gap or the corner of a yard is not solid, one squeezes past (`closes` in `collision.ts`). It is found out when somebody touches it for the first time, some 1.5 % of all posts.
 - **Poses** (`src/player/pose.ts`) for the new figure: hands close around edges and rungs where they are drawn, feet stand on the wall and on top.
-- **Ladders and doors** (`src/world/ladders.ts`, `public/data/ladders.bin`, 18 KB): by rule on banks, 155 where no quay stands in front, @LADDERS@ in courts and light wells, @DOORS@ doors to the stairs where a wall is higher than 16 m. A player has climbed each of them.
+- **Ladders and doors** (`src/world/ladders.ts`, `public/data/ladders.bin`, 18 KB): by rule on banks, 164 where no quay brings its own steps, 1,433 in courts and light wells, 67 doors to the stairs where a wall is higher than 16 m. A player has climbed each of them.
 - **Quays** (`exteriors/banks.ts`): one could step off into a strip of 10 cm between the pavement and the wall, or through holes at its back, and end under the pavement. Closed.
 - **Docks** (`exteriors/harbors.ts`): level right up to the wall, bridges that meet the path, cleats, swim ladders, moored boats, lamps that light planks and water.
 - **Boats** (`glide`, `wedged`, `wayOff` in `vehicles.ts`): slide along docks and free themselves after two seconds, out of a tight slot in the direction one steers, through a wall only if there is nothing else. Called only where they get away from.
@@ -50,9 +50,9 @@ The same tool for all three (`tests/tools/sweep.mjs`): every level to stand on i
 
 ## Tests
 
-- `free` (new, 12 checks, over a minute): random blocks, cracks between roofs, banks, docks, boats, vehicles, pens, ladders and doors, others every run; `SIM_SEED` repeats one. It has run with some 50 seeds, and what that found is fixed.
+- `free` (new, 12 checks, one to two minutes): random blocks, cracks between roofs, banks, docks, boats, vehicles, pens, ladders and doors, others every run; `SIM_SEED` repeats one. It has run with more than 50 seeds, and what that found is fixed. The last eight passed.
 - `tests/tools/sweep.mjs`: the full sweep, 17 minutes on four cores. `walk`, `boats` and `drive` are its phases for people and vehicles.
-- @SUITES@
+- All 132 headless suites on the merged state: 126 passed at once. `falls` had found a mistake of mine (fixed, 12/12), `net`, `odds` and `street-player` failed under load and pass alone, `guests` has runs without a child now and then, and `visit` (somebody walks 1 to 2 cm into a local) fails on the common branch as well. After the last changes `falls`, `seams`, `slips`, `ballpark`, `zoo-walls`, `over-gates` and `street-player` again: all passed. Browser: `walk`, `walls`, `exteriors`, `stream`, `phone`, `ui`, `places`, `zoo`, `races` passed; `street` counts 15 draw calls instead of 12 for cars and people, on the common branch too.
 - Changed checks, each because it asked for the wrong thing: `exteriors` (browser) counted everything repeated in the harbor as boats, now it asks for boats, 0 in winter, and for cleats and ladders, which stay. `soak` called somebody who climbs out at the drawn edge of a bank "under the ground"; it now compares with the lowest ground within 0.6 m while one climbs.
 
 ## Wrong or approximate, for `LOG.md`

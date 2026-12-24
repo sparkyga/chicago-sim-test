@@ -8,7 +8,7 @@ How to add a hand-built place, a person, a quest or a game. Read `src/landmarks/
 - No downloaded models, textures, sounds or fonts. Geometry and sound are made in code. Artwork is drawn on a canvas.
 - No logos. A name in plain lettering is fine. Do not copy lyrics, scripts or long quotes.
 - Real positions, sizes and heights wherever the map data has them. Write down whatever is guessed, for `LOG.md`.
-- Interface text is short and plain. Sentence case. No exclamation marks in a row, no sales talk.
+- Interface text is short and plain. Sentence case. No exclamation marks in a row, no sales talk. American English: `you`, never `one`. People of the city talk with contractions, the interface does without. The L, the Drive, around and not round.
 - A module may add to a shared file, but only small additions that leave existing behaviour alone.
 
 ## Coordinates
@@ -512,7 +512,7 @@ It has to run on a phone. For one landmark, with the player inside:
 For the outsides in `src/landmarks/exteriors`, everything around one place taken together: at most 150,000 triangles and 40 draw calls in the picture (suite `skyline`, which counts what is drawn in a picture 720 pixels high).
 
 - The kit helps: the pieces of a group are sorted by width when it is built, and what would be narrower than one and a half pixels is not drawn. Free bars (`beam`, thin `cyl` and `tube`) stay three times as far, because a railing without its posts looks broken. Signs go below four pixels. Nothing has to be done for that. Faces without area, and what lies inside a closed `volume`, are left out for good.
-- So detail is cheap from afar and costs only near by. What helps there: flat strips instead of boxes for bars in front of glass, and no `ball` or `cyl` for the smallest things (the smallest `ball` has 24 triangles, `bud` in `townhouses.ts` has 4).
+- So detail is cheap from afar and costs only near by. What helps there: flat strips instead of boxes for bars in front of glass, and no `ball` or `cyl` for the smallest things (the smallest `ball` has 16 triangles, `bud` in `townhouses.ts` has 4).
 - The solid parts of all groups are drawn in one call, shadows included (`exteriors/bulk.ts`), so many small groups cost no more than a large one. A mesh of your own that never moves joins in with `mesh.userData.still = true` before it goes into `k.extra`. Plants do so with `k.patch(mesh, from, to)`, which also says from where to where one sees them: a fine patch close by, a plain one from there on. Material and attributes have to be the same as those of the others with that material.
 - Groups that stand close together go into one `quarter`: their signs share one sheet and one draw call. A group should not be longer than about 100 m, because its nearest part decides how much of all of it is drawn.
 

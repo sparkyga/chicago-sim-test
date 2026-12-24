@@ -68,7 +68,7 @@ class Track {
         const [x, z] = st.local(q.x + u * c + w * n, q.z - u * n + w * c), i = Math.round(x) + R, o = z - this.mid(x), k = o > 0 ? 1 : 0, a = k ? this.right : this.left;
         if (i < 0 || i > 2 * R) continue;
         const d = Math.abs(o) / Math.hypot(1, this.mid(x + 0.5) - this.mid(x - 0.5));
-        if (!door) a[i] = Math.max(a[i], d + 0.05); else doors[k].set(i, Math.min(doors[k].get(i) ?? 9, d + 0.17));
+        if (!door) a[i] = Math.max(a[i], d + 0.06); else doors[k].set(i, Math.min(doors[k].get(i) ?? 9, d + 0.17));
       }
     };
     for (let s = s0 - 84; s <= s0 + 84; s += 0.8) run(s, false);
@@ -150,6 +150,8 @@ export class Station {
     }
   }
   private stuck = false;
+  /** Let go of a shell that was made ahead and never put up, with its sheet of signs: the player went another way. */
+  forget() { this.job = this.made = null; }
 
   /** The shell, piece by piece. Gives true when the next piece needs the ground. */
   private *steps(): Generator<boolean, Built> {

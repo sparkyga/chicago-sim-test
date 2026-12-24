@@ -1,4 +1,4 @@
-// Bottle post: can the letters be read on every screen, do fingers find their way through them, and does the light on the horizon end up in a photo?
+// Message in a bottle: can the letters be read on every screen, do fingers find their way through them, and does the light on the horizon end up in a photo?
 //   URL=http://localhost:5173/ node tests/browser/bottle.cjs
 const { open, suite } = require('./lib.cjs');
 const t = suite('bottle'), PHONE = (width, height) => ({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
@@ -45,7 +45,7 @@ const t = suite('bottle'), PHONE = (width, height) => ({ viewport: { width, heig
       await js(() => { tap('KeyE'); sim.advance(4.6); }); const dark = await spot(); let lit = null; for (let i = 0; i < 8 && !lit; i++) { await js(() => sim.advance(0.15)); lit = await spot(); }
       t.ok(!dark && lit && Math.abs(lit[0] - 640) < 60 && Math.abs(lit[1] - 355) < 30, `nothing while the surf is alone (${dark}), then one yellow point at ${lit}`);
       const shy = await js(() => ['.tl', '.tr', '.bl', '.mid'].every((q) => Number(getComputedStyle(document.querySelector(q)).opacity) < 0.99)); await p.waitForTimeout(1000); t.ok(shy || (await js(() => Number(getComputedStyle(document.querySelector('.tl')).opacity) < 0.05)), 'the interface steps back meanwhile');
-      await js(() => sim.advance(24)); t.ok(await js(() => /Bottle post/.test(document.querySelector('.arrive').textContent) && /54 miles/.test(document.querySelector('.arrive').textContent) && !document.body.classList.contains('hushed')), 'and at the end: Bottle post, 54 miles');
+      await js(() => sim.advance(24)); t.ok(await js(() => /Message in a bottle/.test(document.querySelector('.arrive').textContent) && /54 miles/.test(document.querySelector('.arrive').textContent) && !document.body.classList.contains('hushed')), 'and at the end: Message in a bottle, 54 miles');
     } finally { errs.push(...e); await b.close(); }
   };
   await Promise.all([(async () => { await one(SCREENS[0], 0); await one(SCREENS[2], 2); })(), (async () => { await one(SCREENS[1], 1); await one(SCREENS[3], 3); await photo(); })()]);

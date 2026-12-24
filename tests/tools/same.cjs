@@ -1,5 +1,6 @@
 // Are pictures the same, pixel for pixel, as those of another version? For changes to shaders that must not show.
 //   node tests/tools/same.cjs http://localhost:5199/ http://localhost:5173/ [out folder] [part of a name]
+// AT='[["name","noon","summer","clear",x,up,z,yaw,pitch], …]' compares other places instead of these.
 // The two servers run the two versions. Twelve places, by day and night, in all seasons; what moves is held at the same moment.
 const { writeFileSync, mkdirSync } = require('fs');
 const [A, B, out = '', only = ''] = process.argv.slice(2);
@@ -8,7 +9,7 @@ const PLACES = [ // name, time, season, weather, camera x, height over the groun
   ['old town summer', 'noon', 'summer', 'clear', 1130, 1.7, -560, 0.4, 0], ['old town autumn', 'noon', 'autumn', 'clear', 1130, 1.7, -560, 0.4, 0], ['old town rain', 'night', 'spring', 'rain', 1130, 1.7, -560, 0.4, 0],
   ['park spring', 'noon', 'spring', 'clear', 1300, 1.7, -1300, 0, 0], ['park winter', 'sunset', 'winter', 'snow', 1300, 1.7, -1300, 2, 0], ['beach', 'morning', 'summer', 'clear', 2067, 1.7, 655, -1, 0],
   ['wrigley night', 'night', 'summer', 'clear', -1115, 1.7, -3309, 0, 0.05], ['city air', 'sunset', 'autumn', 'clear', 0, 300, -1500, 0.5, -0.5], ['firehouse night', 'night', 'summer', 'clear', -541, 1.7, -3225, 0.3, 0.05],
-].filter((p) => p[0].includes(only));
+].concat(process.env.AT ? JSON.parse(process.env.AT) : []).filter((p) => (process.env.AT ? JSON.parse(process.env.AT).some((q) => q[0] === p[0]) : true) && p[0].includes(only));
 const shoot = async (url) => {
   process.env.URL = url;
   const { open } = require('../browser/lib.cjs'), { b, p, errs } = await open({ w: 640, h: 360, before: (_c, q) => q.addInitScript(() => { let s = 7; Math.random = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }) }), L = [];

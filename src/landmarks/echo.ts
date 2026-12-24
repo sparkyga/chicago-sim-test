@@ -77,7 +77,7 @@ export function echo(g: Game) {
         const hold = ease(t, 0.3, 0.5) * (out < 0 ? 1 : 1 - ease(out, 0.25, SHUT)), mix = (a: number[], q: number[], v: number) => a.map((e, i) => e + (q[i] - e) * v) as [number, number, number];
         const right = mix(p.hands[0], [0.42, y - 0.06, w], hold), left = mix(p.hands[1], [0.42, y - 0.06, -w], hold);
         p.hands = [mix(right, [0.6, 0.98, 0.1], reach), left]; p.lean = 0.12 * reach; p.look = 0.14 * k; p.grip = [0.25 + 0.6 * hold, 0.25 + 0.6 * hold]; p.palm = [hold > 0.5 ? [0, 0, -1] : null, hold > 0.5 ? [0, 0, 1] : null];
-        A.update(dt, 'ride', 0, { pose: p });
+        A.arrive(dt, p);
         paper.visible = hold > 0.4;
         const s0 = max(0.25, k); paper.position.set(P.x - sin(P.yaw) * 0.46, P.y + y + 0.05, P.z - cos(P.yaw) * 0.46); paper.rotation.set(0, P.yaw + PI / 2, 0, 'YXZ'); paper.rotateZ(-0.12); paper.scale.set(1 + (1 - k) * 2.2, min(1, 0.55 + 0.45 * k), s0);
       },

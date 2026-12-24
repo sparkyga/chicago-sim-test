@@ -5,7 +5,7 @@ note against note, the image high above the shore, and there are voices, or it i
 too: two, three, two."""
 from studio import *
 
-t = Track("Some Nights, Michigan", bpm=72, key="D dorian", meter=7, seed=62, where="lake water:.6 park:.3", hour="night late:.7", sky="clear", line="Sixty miles of water, and some nights one sees across. It is upside down")
+t = Track("Some Nights, Michigan", bpm=72, key="D dorian", meter=7, seed=62, where="lake water:.6 park:.3", hour="night late:.7", sky="clear", line="Sixty miles of water, and some nights you can see across. It is upside down")
 t.tempo((0, 71), (17, 70), (21, 76), (29, 72), (35, 62))
 t.breathe(2, 0.03)
 

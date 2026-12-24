@@ -207,7 +207,7 @@ export function upperDeck(): Kit {
   const g = shade(PAINT.steel, 0.92), ns = [1.6, 4.3, 7.3, S_COL, 13, 15.4, S_BACK - 0.1];
   for (let k = 0; k <= FRAMES; k++) {
     const lo = 20.35, hi = (s: number) => soffit(k, s) - 0.12;
-    K.bar(K.p(k, ns[1], lo), K.p(k, ns[6], lo), 0.16, g, 0, 3).bar(K.p(k, -0.7, hi(-0.7)), K.p(k, ns[6], hi(ns[6])), 0.18, g, 0, 1);
+    K.bar(K.p(k, ns[1], lo), K.p(k, ns[6], lo), 0.16, g, 0, 3).bar(K.p(k, -0.7, hi(-0.7)), K.p(k, ns[6], hi(ns[6])), 0.18, g, 0, 1, 2);
     for (let i = 1; i < ns.length; i++) { if (i !== 3) K.rod(K.p(k, ns[i], lo), K.p(k, ns[i], hi(ns[i])), 0.1, g); if (i > 1) K.rod(K.p(k, ns[i], lo), K.p(k, ns[i - 1], hi(ns[i - 1])), 0.09, g); }
   }
   for (const s of [ns[2], S_COL, ns[5]]) for (const [a, b] of spans(0, FRAMES, [])) K.bar(K.p(a, s, soffit(a, s) - 0.2), K.p(b, s, soffit(a, s) - 0.2), 0.16, g, 0, 3);

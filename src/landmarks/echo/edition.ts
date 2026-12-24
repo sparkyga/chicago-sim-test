@@ -36,7 +36,7 @@ export function forecast(w: Weather | null, day: number): string {
   const t = Math.round(w.temp), d = `${t}`;
   if (w.kind === 'storm') return `${d} and thunder. It is not about you.`;
   if (w.kind === 'snow') return one([`${d} and snow. Move your chair out.`, `${d} and snowing. The lake started it.`]);
-  if (w.kind === 'rain') return one([`${d} and rain. Page 2 keeps the head dry.`, `${d} and wet. This paper is not.`]);
+  if (w.kind === 'rain') return one([`${d} and rain. Page 2 will keep your head dry.`, `${d} and wet. This paper is not.`]);
   if (w.kind === 'fog') return `${d} and fog. The skyline is there, we asked.`;
   if (w.wind >= 18) return one([`${d} and windy. You noticed.`, `${d} and windy. Hold on to this page.`]);
   if (t <= 5) return one([`${d}. That is the whole number.`, `${d}. It is a dry cold, says nobody.`]);

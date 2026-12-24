@@ -168,9 +168,10 @@ export class Crates implements Round {
 
   /** The crates go back behind a moment of black as well. While the clock runs, E has to be pressed twice. */
   quit() {
-    if ((this.phase === 'hands' || this.phase === 'fetch' || this.phase === 'go') && this.sure <= 0) { this.sure = 2.6; audio.play('click'); return; }
+    if (this.sure <= 0 && this.asks()) return;
     this.ready = false; this.shut ??= blink(this.H.g, () => { this.shut = null; this.H.leave(); });
   }
+  asks() { if (this.phase !== 'hands' && this.phase !== 'fetch' && this.phase !== 'go') return false; this.sure = 2.6; audio.play('click'); return true; }
   stop() {
     this.off?.(); this.off = null; this.shut?.(); this.shut = null;
     card(this.H.g).close();

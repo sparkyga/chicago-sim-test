@@ -115,7 +115,8 @@ export class Avatar {
 
   /** Move toward the pose for what the player is doing. Put `root` where it belongs before: walking takes its speed from there. */
   update(dt: number, gait: Gait, _speed: number, extra: Extra = {}) {
-    this.clock += dt; this.step = dt;
+    this.clock += dt; this.step = dt; this.told = this.telling; this.telling = false;
+    this.wasX = this.root.position.x; this.wasZ = this.root.position.z;
     const m = extra.motion, b = this.body, p = this.now;
     if (gait === 'ride' && m) {
       this.turnTo(m.motion);
@@ -132,7 +133,10 @@ export class Avatar {
       this.track(dt, extra);
       const kind = gait === 'air' ? 'stand' : gait, landed = kind === 'stand' && this.doing === 'fly';
       // The engine takes over the body in whatever pose it is; into the water and into the air it is faded.
-      if (kind !== this.doing) { if (kind === 'stand') { if (this.doing && this.doing !== 'swim') { this.mover.adopt(b); this.fade = 1; } else { this.mover.reset(); if (this.doing) this.change(0.4); } this.doing = kind; } else { this.turnTo(kind); if (kind === 'swim') this.over = 0.35; this.float.reset(); } }
+      if (kind !== this.doing) { if (kind === 'stand') {
+        // What hands were told on an earlier walk is long over: without this they were back there for a picture.
+        this.kept = 0; if (!this.told) this.grown = 0;
+        if (this.doing && this.doing !== 'swim') { this.mover.adopt(b); this.fade = 1; } else { this.mover.reset(); if (this.doing) this.change(0.4); } this.doing = kind; } else { this.turnTo(kind); if (kind === 'swim') this.over = 0.35; this.float.reset(); } }
       this.free();
       if (kind === 'stand') this.walk(dt, gait === 'air', extra, landed);
       else {
@@ -143,6 +147,15 @@ export class Avatar {
     }
     this.blended(dt); this.display(dt);
   }
+  /** A pose at a place that the figure has yet to get to. As long as whoever calls moves `root` along there are real steps below, already on the way down into the pose: nobody glides there with still feet. */
+  arrive(dt: number, pose: Pose) {
+    const R = this.root.position, way = hypot(R.x - this.wasX, R.z - this.wasZ), low = HIP - pose.hip[1];
+    if (dt <= 0 || way > 1 || way / dt < 0.4) { this.update(dt, 'ride', 0, { pose }); return; }
+    this.update(dt, 'stand', way / dt);
+    if (low > 0.02 || abs(pose.lean) > 0.05) this.adjust((p) => { p.hip[1] -= 0.6 * low; p.lean += 0.6 * pose.lean; });
+  }
+  /** Where `root` was in the picture before. */
+  private wasX = 0; private wasZ = 0;
   private both: [number, number] = [0.35, 0.35]; private step = 0;
   private ends: [number, number] = [0, 0];
   private aimed(p: readonly [number, number]) { this.ends[0] = p[0]; this.ends[1] = p[1]; return this.ends; }
@@ -272,7 +285,7 @@ export class Avatar {
 
   /** Change the pose for this frame, on top of whatever the body is doing: hands, elbows, how it leans and turns, how low it is. Only what `f` changes counts. */
   adjust(f: (p: Pose) => void) {
-    const b = this.body, p = this.now, o = this.asked;
+    const b = this.body, p = this.now, o = this.asked; this.telling = true;
     if (this.mixed) { b.copy(this.mover.body); if (this.fade < 1) between(this.was, b, b, this.fade * this.fade * (3 - 2 * this.fade)); this.mixed = false; } // the way back is only for hands that nobody guides any more
     p.hands = [[0, 0, 0], [0, 0, 0]]; p.feet = [[0, 0, 0], [0, 0, 0]]; p.hip = [0, 0, 0]; this.free();
     read(b, p);
@@ -297,6 +310,8 @@ export class Avatar {
   private readonly asked = { hip: [0, 0, 0] as V3, hands: [[0, 0, 0], [0, 0, 0]] as [V3, V3], feet: [[0, 0, 0], [0, 0, 0]] as [V3, V3], lean: 0, twist: 0, look: 0, face: 0 };
   /** How the body was after the last change from outside, how much of that is left, and how much of a change counts so far. */
   private last = new Body(); private kept = 0; private grown = 0; private mixed = false;
+  /** Somebody changed the pose in this picture, and in the one before. */
+  private telling = false; private told = false;
 
   /** A joint in the frame of the figure. */
   joint(name: Bone, out: V3 = [0, 0, 0]): V3 { const i = B[name] * 3, p = this.body.p; out[0] = p[i]; out[1] = p[i + 1]; out[2] = p[i + 2]; return out; }

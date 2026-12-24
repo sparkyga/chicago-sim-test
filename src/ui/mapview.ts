@@ -65,7 +65,7 @@ export class MapView {
     this.card.append(this.title, this.name, this.sub, this.blurb, this.due, el('p', 'tell', this.dir, this.time), this.addr, this.tints, el('div', 'row', this.goBtn, this.wayBtn, this.ownBtn), el('div', 'row more', this.keepBtn, this.copyBtn), cross(() => this.pick(null)));
 
     // The ruler has the same corner.
-    this.rule.append(this.ruleT, this.ruleS, el('div', 'row', button('Take back', () => { this.ruler?.pop(); this.gauge(); this.paint(); }, 'plain'), button('Start over', () => { if (this.ruler) this.ruler = []; this.gauge(); this.paint(); }, 'plain')), cross(() => this.measure(false)));
+    this.rule.append(this.ruleT, this.ruleS, el('div', 'row', button('Undo', () => { this.ruler?.pop(); this.gauge(); this.paint(); }, 'plain'), button('Start over', () => { if (this.ruler) this.ruler = []; this.gauge(); this.paint(); }, 'plain')), cross(() => this.measure(false)));
 
     // Search, and the list of what one may want to go back to.
     this.find.type = 'search'; this.find.placeholder = 'Search a place or an address'; this.find.spellcheck = false; this.find.autocomplete = 'off';
@@ -94,6 +94,7 @@ export class MapView {
   opened() {
     if (!this.fitted) { this.fitted = true; this.s = 0.3; }
     const p = this.m.at();
+    this.W = this.el.clientWidth; this.H = this.el.clientHeight; // or a finger that is quicker than the first picture points somewhere else
     this.sel = null; this.way = null; this.ruler = null; this.cx = p.x; this.cz = p.z; // where am I?
     this.panel.hidden = true; this.hidehits(); this.find.value = '';
     this.gauge(); this.refresh();
@@ -253,7 +254,7 @@ export class MapView {
     if (q) { this.pick({ x: q.x, z: q.z, label: q.saved?.label ?? q.quest?.name ?? q.name, place: q.place?.id ?? q.saved?.place, quest: q.quest, mark: q.mark, station: q.station }); return; }
     // A pin beyond the edge falls on the nearest spot on this side, and the card says so.
     const W = this.base.world, [u, w] = this.world(px, py), [x, z] = W.clampToPlay(u, w), wet = W.classAt(x, z) === C.LAKE;
-    const note = Math.hypot(u - x, w - z) < 15 ? undefined : wet ? 'That is past the buoys, where the map ends. This is as far as it goes.' : 'That is past the road works, where the map ends. This is the nearest spot on this side.';
+    const note = Math.hypot(u - x, w - z) < 15 ? undefined : wet ? 'That is past the buoys, where the map ends. This is as far as it goes.' : 'That is past the road work, where the map ends. This is the nearest spot on this side.';
     this.pick({ x, z, label: this.atlas.describe(x, z).split(',')[0] || (wet ? 'Lake Michigan' : 'Dropped pin'), note });
   }
 
@@ -311,7 +312,7 @@ export class MapView {
     this.list.querySelector('.on')?.scrollIntoView({ block: 'nearest' });
   }
   /** Why a search found nothing. */
-  private outside(t: string) { const h = this.atlas.search(t, PLACES, () => true)[0]; return h ? `${h.label} is past the road works, where the map ends` : 'Nothing by that name on the map'; }
+  private outside(t: string) { const h = this.atlas.search(t, PLACES, () => true)[0]; return h ? `${h.label} is past the road work, where the map ends` : 'Nothing by that name on the map'; }
   private take(h: Hit) { this.hidehits(); this.find.value = h.kind ? '' : h.label; this.select({ x: h.x, z: h.z, label: h.label, place: h.id }, 0.9); (this.sel?.mark?.act ? this.ownBtn : this.goBtn).focus({ preventScroll: true }); }
 
   // --------------------------------------------------------------- drawing --

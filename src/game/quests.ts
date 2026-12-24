@@ -34,7 +34,7 @@ export const QUESTS: Quest[] = [
   { id: 'trail606', name: 'End to end', what: 'Walk or ride The 606 from Western Avenue to Walsh Park, or back. It counts by itself.', xp: 300, x: -3081.4, z: 669.4, look: [-3081, 671.9] },
   { id: 'movie', name: 'Night at the movies', what: 'Take a seat at the Music Box Theatre and stay until the curtain opens.', xp: 150, x: -1135, z: -3309 },
   { id: 'dibs', name: 'Dibs', what: 'A lawn chair blew away from a parking spot on Newport Avenue. Put it back.', xp: 150, x: -1044.5, z: -2705.9, look: [-1042.7, -2709.7] },
-  { id: 'buoys', name: 'Harbor slalom', what: 'Take a boat round the ten buoys off Belmont Harbor: red on your right, green on your left. Two misses at most.', xp: 250, x: 1294, z: -2402, look: [1293.6, -2404.6] },
+  { id: 'buoys', name: 'Harbor slalom', what: 'Take a boat around the ten buoys off Belmont Harbor: red on your right, green on your left. Two misses at most.', xp: 250, x: 1294, z: -2402, look: [1293.6, -2404.6] },
   { id: 'rings', name: 'Ring run', what: 'Fly the jetpack through eleven rings over South Pond in under 1:15.', xp: 250, x: 1475.5, z: 270.6, look: [1476.6, 272.2] },
   { id: 'sprint', name: 'Lakefront sprint', what: 'Bike the lakefront from Oak Street Beach to the North Avenue beach house in under two minutes.', xp: 250, x: 2190, z: 1888, look: [2191.6, 1886.7] },
   { id: 'talk', name: 'Small talk', what: 'Talk to ten locals. They have a small speech mark over their heads.', xp: 200 },
