@@ -79,8 +79,7 @@ export { hover } from './ride/hover';
 export { heli } from './ride/heli';
 export { lcar } from './ride/lcar';
 
-/** On living bones: see landmarks/hunt/billy.ts. */
-export function goat(): Model { const m = blank(), b = new Billy(), g = new THREE.Group(); g.add(b.herd.mesh); m.root.add(g); m.beast = { billy: b, mount: g }; return m; }
+export { goat } from './ride/goat';
 
 /** Worn on the back: origin at the shoulder blades, +x forward. */
 export function jetpack(): Model {
