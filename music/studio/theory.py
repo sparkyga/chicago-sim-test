@@ -105,9 +105,13 @@ def chord(s):
     return Chord(s, root, bass, tuple((root + i) % 12 for i in kind), tuple(sorted({(root + i) % 12 for i in guides})))
 
 
-def gap(m):
-    """The smallest step that still sounds clean above a low note. Close intervals down there turn to mud."""
-    return 12 if m < 40 else 7 if m < 48 else 5 if m < 53 else 3 if m < 58 else 2
+# The lowest note each interval may stand on before it turns to mud, by the half steps in it: the table arrangers use. An open fifth goes down to B flat 1, a third only to B flat 2.
+LOWEST = {1: 52, 2: 51, 3: 48, 4: 46, 5: 45, 6: 45, 7: 34, 8: 43, 9: 41, 10: 40, 11: 41, 13: 40, 14: 39}
+
+
+def muddy(a, b):
+    """Two notes too close together for how low they are."""
+    return min(a, b) < LOWEST.get(abs(b - a), 0)
 
 
 @lru_cache(20000)
@@ -121,7 +125,7 @@ def _voicings(c, n, lo, hi, rub):
         base = 3.0 * (c.root in some and n < 5 and c.bass == c.root) + 1.0 * (fifth in some and len(c.tones) > n)
         for v in product(*(spots[p] for p in some)):
             v = tuple(sorted(v))
-            if any(b - a < gap(a) for a, b in zip(v, v[1:])) or any(b - a > 12 for a, b in zip(v[1:], v[2:])) or v[-1] - v[0] < 7:
+            if any(muddy(a, b) for a, b in combinations(v, 2)) or any(b - a > 12 for a, b in zip(v[1:], v[2:])) or v[-1] - v[0] < 7:
                 continue
             pairs = [b - a for a, b in combinations(v, 2)]
             if 13 in pairs or 25 in pairs or (1 in pairs and not rub):

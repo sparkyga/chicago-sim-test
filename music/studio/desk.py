@@ -5,7 +5,9 @@ Positions are bars, counted from 0, and may have fractions (2.5 is the middle of
 same for a thin glass and a thick pad. Everything that is chance has a name and a seed.
 """
 import hashlib
+import json
 import multiprocessing as mp
+import os
 import time as _time
 from functools import lru_cache
 from pathlib import Path
@@ -17,7 +19,7 @@ from .dsp import F, SR, band, curve, db, dice, drift, eq, pan, soft, through
 from .theory import Chord, Line, chord, line, pitch, voicing
 from .voices import VOICES, halo
 
-LOW = {"kick": 28, "tom": 30, "sub": 26, "bass": 32, "upright": 34, "felt": 55, "piano": 60, "rhodes": 60, "wurli": 80, "organ": 60, "cello": 50, "joint": 40, "train": 32,
+LOW = {"kick": 28, "tom": 30, "sub": 26, "bass": 32, "upright": 34, "felt": 55, "piano": 60, "rhodes": 60, "wurli": 80, "organ": 60, "cello": 50, "horn": 60, "violin": 180, "tines": 60, "joint": 40, "train": 32,
        "pad": 110, "saws": 110, "strings": 120, "choir": 150, "guitar": 80, "nylon": 75, "clap": 420, "hat": 3500, "shaker": 2500, "conga": 130, "brush": 250, "ride": 400, "crash": 450}
 WHERE = "lake park home busy river rail air water".split()
 HOURS = "dawn day gold night late".split()
@@ -104,18 +106,23 @@ def _hit(who, v, take, how):
     return np.atleast_2d(VOICES[who]["f"](v / 25, dice(who, take), **dict(how))).astype(F)
 
 
-@lru_cache(None)
-def even(who, how):
-    """Evens out an instrument over its range, as a piano technician does: dB to add, for every sixth note."""
-    e = VOICES[who]
-    at = np.arange(max(24, e["lo"] - 3), e["hi"] + 6, 6)
-    got = []
-    for m in at:
+def even(who, how, ms):
+    """Evens out an instrument, as a piano technician does: dB to add to each of these notes so that all are equally loud. A box of wood favours single
+    notes by up to ten dB. A tenth of that is left. What was measured once is kept on disk."""
+    h = hashlib.sha1(repr((how, [(Path(__file__).parent / f"{f}.py").read_bytes() for f in ("dsp", "voices", "drums")])).encode()).hexdigest()[:16]
+    f, e = KEPT / f"even-{who}-{h}.json", VOICES[who]
+    known = json.loads(f.read_text()) if f.exists() else {}
+    new = sorted({int(m) for m in ms} - {int(m) for m in known})
+    for m in new:
         r = dice("even", who, m)
         x = e["f"]([(0.0, m, 0.6, 1.2)], r, **dict(how)) if e["kind"] == "line" else e["f"](m, 0.6, 1.2, r, **dict(how))
-        got.append(max(master.blocks(np.atleast_2d(x), 0.4, 0.1)[:14]))
-    got = np.convolve(np.pad(got, 1, "edge"), (0.25, 0.5, 0.25), "valid")
-    return at, np.clip(-24 - np.array(got), -30, 30)
+        known[str(m)] = round(-24 - max(master.blocks(np.atleast_2d(x), 0.4, 0.1)[:14]), 2)
+    if new:
+        KEPT.mkdir(parents=True, exist_ok=True)
+        t = f.with_suffix(f".{os.getpid()}.tmp")
+        t.write_text(json.dumps(known))
+        t.rename(f)
+    return {int(m): float(np.clip(0.9 * v, -30, 30)) for m, v in known.items()}
 
 
 class Part:
@@ -127,7 +134,7 @@ class Part:
         self.track, self.name, self.voice, self.level, self.pan = track, name, voice, level, pan
         self.low, self.high, self.loose, self.late, self.pedal, self.spread, self.takes = LOW.get(voice, 140) if low is None else low, high, loose, late, pedal, spread, takes
         self.fx, self.sends, self.how, self.kind, self.why = list(fx), sends or {}, how, VOICES[voice]["kind"], why
-        self.notes, self.rides, self.beds, self._last, self.broken = [], [], [], {}, False
+        self.notes, self.rides, self.beds, self._last, self.broken = [], [], [], {}, False  # broken: made of chords, not a melody
 
     # -------------------------------------------------------------- writing --
     def note(self, bar, m, long=1.0, v=0.5, beat=0.0, **how):
@@ -189,6 +196,7 @@ class Part:
 
     def comp(self, a, b, rhythm, n=4, lo=52, hi=76, v=0.5, roll=0.006, every=1, **how):
         """Chords in a rhythm: (beat, length, how hard) three by three, repeated every `every` bars. How hard is multiplied with `v`."""
+        self.broken = True
         m, k = self.track.meter, {q: how.pop(q) for q in ("rub", "top") if q in how}
         spans = self._inside(a, b, n=n, lo=lo, hi=hi, **k)
         for bar in np.arange(a, b, every):
@@ -217,6 +225,7 @@ class Part:
 
     def roots(self, a, b, lo=28, v=0.5, long=0.95, rhythm=None, every=1, **how):
         """The bass: the lowest note of each chord, above `lo`. With a rhythm of (beat, length, how hard[, half steps up]) it repeats every `every` bars, else each is held."""
+        self.broken = True
         t, m = self.track, self.track.meter
         low = lambda c: lo + (c.bass - lo) % 12
         for x, y, c in t.spans():
@@ -300,23 +309,23 @@ class Part:
         """The part by itself, before level and room."""
         n, x = self.track.samples, np.zeros((2, self.track.samples), F)
         ev = self.events()
+        gain = even(self.voice, tuple(sorted(self.how.items())), [e[1] for e in ev]) if self.kind in ("note", "line") else {}
         if self.kind == "note":
-            at_, gain = even(self.voice, tuple(sorted(self.how.items())))
             for i, (t, m, v, s, how) in enumerate(ev):
                 h = tuple(sorted({**self.how, **how}.items()))
                 y = _note(self.voice, m, max(1, round(v * 25)), round(s / 0.04) * 0.04, i % self.takes, h)
                 y = pan(y, np.clip(self.spread * (m - 64) / 24, -0.6, 0.6)) if self.spread else y
-                self._put(x, y, t, db(0.85 * np.interp(m, at_, gain)))
+                self._put(x, y, t, db(gain[m]))
         elif self.kind == "line":
-            at_, gain = even(self.voice, tuple(sorted(self.how.items())))
             k = 0
             while k < len(ev):  # one breath: until a pause of a third of a second, or a note with other wishes
                 j = k + 1
                 while j < len(ev) and ev[j][0] - (ev[j - 1][0] + ev[j - 1][3]) < 0.33 and ev[j][4] == ev[k][4]:
                     j += 1
                 t0 = ev[k][0]
-                y = VOICES[self.voice]["f"]([(t - t0, m, v, s) for t, m, v, s, _ in ev[k:j]], dice(self.track.seed, self.name, k), **{**self.how, **ev[k][4]})
-                self._put(x, np.atleast_2d(y), t0, db(0.85 * np.interp(np.mean([e[1] for e in ev[k:j]]), at_, gain)))
+                all_ = float(np.average([gain[e[1]] for e in ev[k:j]], weights=[e[3] for e in ev[k:j]]))
+                y = VOICES[self.voice]["f"]([(t - t0, m, v * db(np.clip(gain[m] - all_, -9, 9)), s) for t, m, v, s, _ in ev[k:j]], dice(self.track.seed, self.name, k), **{**self.how, **ev[k][4]})
+                self._put(x, np.atleast_2d(y), t0, db(all_))
                 k = j
         elif self.kind == "hit":
             for i, (t, m, v, s, how) in enumerate(ev):

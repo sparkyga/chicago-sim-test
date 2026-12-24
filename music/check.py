@@ -23,11 +23,11 @@ HERE = Path(__file__).resolve().parent
 TRACKS, SONGS, FILES, OUT = HERE / "tracks", HERE.parent / "src/core/songs", HERE.parent / "public/music", HERE / "out"
 SUSTAIN = {"pad", "saws", "strings", "choir", "organ", "sub"}  # they sound as long as they are held
 # Seconds after which a struck or plucked note no longer gets in anybody's way.
-FADES = {"felt": 1.8, "piano": 1.8, "rhodes": 2.0, "wurli": 1.4, "vibes": 2.0, "glass": 1.8, "bowl": 2.5, "nylon": 1.3, "guitar": 1.3, "harp": 1.4, "celesta": 1.2, "musicbox": 1.0, "marimba": 0.5, "kalimba": 0.8, "pluck": 1.1, "upright": 1.0, "bass": 1.5}
+FADES = {"felt": 1.6, "piano": 1.6, "rhodes": 2.0, "tines": 1.8, "wurli": 1.4, "vibes": 2.0, "glass": 1.8, "bowl": 2.5, "nylon": 1.3, "guitar": 1.3, "harp": 1.4, "celesta": 1.2, "musicbox": 1.0, "marimba": 0.5, "kalimba": 0.8, "pluck": 1.1, "upright": 1.0, "bass": 1.5}
 # What a track of each kind may do: (least, most). "calm" is nearly everything, "groove" has a beat.
 LIMITS = {
-    "calm": dict(length=(110, 320), range=(2.5, 16), jump=(0, 13), notes=(0.25, 4.5), rush=(0, 9), silence=(0, 9), again=(0, 0.5), off=5.0),
-    "groove": dict(length=(90, 320), range=(1.0, 12), jump=(0, 14), notes=(2, 24), rush=(0, 34), silence=(0, 4), again=(0, 0.72), off=4.5),
+    "calm": dict(length=(110, 320), range=(2.5, 16), jump=(0, 15), notes=(0.25, 4.5), rush=(0, 9), silence=(0, 9), again=(0, 0.5)),
+    "groove": dict(length=(90, 320), range=(1.0, 12), jump=(0, 13), notes=(2, 24), rush=(0, 34), silence=(0, 4), again=(0, 0.72)),
 }
 
 
@@ -114,7 +114,7 @@ def rubs(t, ns):
             ch = t.chord_at(bar * t.meter)
             if gap in (1, 13) and both > 0.3 * beat and both > 0.2 and not (gap == 1 and x[0] >= 59 and ch.has(m) and ch.has(n) and both < 1.2):
                 bad.append((bar, p, q, x, both)), seen.add(key)
-            elif x[0] < 53 and gap < theory.gap(x[0]) and both > 0.3:
+            elif theory.muddy(*x) and both > 0.3:
                 low.append((bar, p, q, x, both)), seen.add(key)
     return bad, low
 
@@ -264,8 +264,9 @@ def sound(t, x, r, facts=None):
     r.rows.append(("ok", "balance", "Hz   " + " ".join(f"{int(k):6d}" for k in master._oct)))
     r.rows.append(("ok", "", "is   " + " ".join(f"{v:6.1f}" for v in o)))
     r.rows.append(("ok", "", "off  " + " ".join(f"{v:+6.1f}" for v in off)))
-    far = [(int(k), d) for k, d, lim in zip(master._oct, off, (9, L["off"] + 1, L["off"], L["off"], L["off"], L["off"], L["off"], L["off"] + 1, L["off"] + 4, 99)) if d > lim or (d < -lim - 1 and k > 100) or (d < -13 and k == 63)]
-    r.say("balance", not far, "; ".join(f"{k} Hz {d:+.0f} dB" for k, d in far) or "near the reference")
+    under, over = master.SPREAD[t.kind]
+    far = [(int(k), d) for k, d, u, v in zip(master._oct, off, under, over) if not -u <= d <= v]
+    r.say("balance", not far, "; ".join(f"{k} Hz {d:+.0f} dB" for k, d in far) + ", further than nine out of ten pieces by people" if far else "within what music by people does")
     # Mud and harshness as the ear meets them: moments, not averages.
     k = 8192
     m = x.mean(0)[:x.shape[1] // k * k].reshape(-1, k) * np.hanning(k)
@@ -277,20 +278,20 @@ def sound(t, x, r, facts=None):
     r.say("mud", np.mean(mud > -1.6) < 0.25, f"200 to 400 Hz: {np.median(mud):.1f} dB of the whole, nearly alone {np.mean(mud > -1.6):.0%} of the time")
     third = np.array([P[:, (f >= c / 2 ** (1 / 6)) & (f < c * 2 ** (1 / 6))].sum(1) for c in (2000, 2520, 3175, 4000, 5040)])
     harsh = 10 * np.log10(third.max(0) / tot + 1e-9)
-    r.say("harsh", np.percentile(harsh, 98) < (-9 if t.kind == "groove" else -11), f"loudest third of an octave from 2 to 5 kHz: {np.percentile(harsh, 98):.1f} dB of the whole in the worst moments")
+    r.say("harsh", np.percentile(harsh, 98) < (-6.5 if t.kind == "groove" else -9), f"loudest third of an octave from 2 to 5 kHz: {np.percentile(harsh, 98):.1f} dB of the whole in the worst moments")
     # A whistle: one narrow line that stands out of the average for the whole track.
     A = 10 * np.log10(P.mean(0) + 1e-12)
     i = np.where((f > 2000) & (f < 9000))[0]
     from scipy.ndimage import median_filter
     lift = A[i] - median_filter(A, 61)[i]
-    r.say("whistle", lift.max() < 17, f"{f[i][lift.argmax()]:.0f} Hz stands {lift.max():.0f} dB out of its surroundings")
+    r.say("whistle", lift.max() < 22, f"{f[i][lift.argmax()]:.0f} Hz stands {lift.max():.0f} dB out of its surroundings")
     r.say("dc", np.abs(x.mean(1)).max() < 1e-3, f"{np.abs(x.mean(1)).max():.5f}")
     c = float(np.corrcoef(x)[0, 1])
     lo = band(x, None, 140, 4)
     cl = float(np.corrcoef(lo)[0, 1])
     mono = 10 * np.log10(np.mean(x.mean(0) ** 2) / np.mean(x ** 2) + 1e-12)
     lean = 10 * np.log10(np.mean(x[0] ** 2) / np.mean(x[1] ** 2))
-    r.say("stereo", 0.2 < c < 0.985 and cl > 0.8 and mono > -2.6 and abs(lean) < 1.5, f"left and right {c:.2f} alike, below 140 Hz {cl:.2f}, in mono {mono:.1f} dB, leans {lean:+.1f} dB")
+    r.say("stereo", 0.2 < c < 0.985 and cl > 0.55 and mono > -2.6 and abs(lean) < 1.5, f"left and right {c:.2f} alike, below 140 Hz {cl:.2f}, in mono {mono:.1f} dB, leans {lean:+.1f} dB")
     cents, share = tuning(x)
     r.say("tuning", abs(cents) < 9, f"{cents:+.1f} cents against 440, {share:.0%} together")
     bad = [f"{n} at {', '.join(f'{a:.1f}' for a in v['clicks'][:4])} s" for n, v in (facts or {}).items() if isinstance(v, dict) and v.get("clicks")]

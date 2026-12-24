@@ -6,8 +6,10 @@ Three kinds:
     hit     f(v, r, **how)            a drum.
 Loudness is not a worry here: `desk.py` measures every instrument over its range and evens it out.
 """
+from functools import lru_cache
+
 import numpy as np
-from scipy.signal import sosfilt
+from scipy.signal import fftconvolve, sosfilt
 
 from .dsp import F, SR, TAU, band, clock, curve, db, dice, drift, eq, hz, modes, noise, pan, saw, soft, through, warp, wave
 
@@ -45,16 +47,17 @@ def struck(m, v, s, r, felt=1.0, old=1.0, near=1.0):
     # The softer the hammer and the touch, the longer it lies against the string and the fewer overtones survive.
     cut = ((250 + 560 * v ** 1.5) * felt + (620 + 2300 * v ** 1.5) * (1 - felt)) * 2 ** ((m - 60) / (24 + 10 * felt)) * np.exp(q.normal(0, 0.06) + r.normal(0, 0.04))
     a = np.abs(np.sin(np.pi * k * 0.122)) / (k ** 0.9 * np.sin(np.pi * 0.122)) * (1 + (f / cut) ** 2) ** -(1.05 + 0.15 * felt)
-    a = a * bumps("upright", f) / np.sqrt(1 + (64 / f) ** 4)
-    # Two ways a string swings: straight up, which the board soon drinks up, and sideways, which stays.
-    slow = 1.15 * 2 ** ((60 - m) / 17)
+    a = a * bumps("upright", f, 3.2) / np.sqrt(1 + (64 / f) ** 4)
+    # Two ways a string swings: straight up, which the board soon drinks up, and sideways, which stays. On a real piano (the recordings of the University of
+    # Iowa) overtones lose 12 to 30 dB in their first second, each at a pace of its own, and then a quarter of that. Evenly falling ones sound electric.
     loss = 1.07 * np.clip(2 ** ((m - 60) / 13), 0.28, 2.6) * (f / 1000) ** 1.7
-    t1, t2 = (1 / (1 / (slow * c) + loss * d) * np.exp(q.normal(0, 0.1, len(k))) for c, d in ((1, 1), (3.3, 0.42)))
+    t1 = 1 / (1 / (0.52 * 2 ** ((60 - m) / 30)) + loss) * np.exp(q.normal(0, 0.38, len(k)))
+    t2 = 1 / (1 / (3.6 * 2 ** ((60 - m) / 17)) + 0.42 * loss) * np.exp(q.normal(0, 0.19, len(k)))
     n = int((s + 0.55) * SR)
     ff, tt, aa, ph, side = [], [], [], [], []
-    for share, t, off, turn in ((0.52, t1, -0.30, 0.0), (0.26, t1 * 0.9, 0.42, 0.25), (0.22, t2, 0.08, 0.5)):
-        ff.append(f * 2 ** ((off * old + q.normal(0, 0.16, len(k))) / 1200))
-        tt.append(t), aa.append(share * a), ph.append(turn * q.normal(0, 1, len(k))), side.append(q.normal(0, 0.16, len(k)))
+    for share, t, off, turn in ((0.46, t1, -0.32, 0.0), (0.30, t1 * 0.85, 0.45, 0.25), (0.24, t2, 0.08, 0.5)):
+        ff.append(f * 2 ** ((off * old + q.normal(0, 0.22, len(k))) / 1200))
+        tt.append(t), aa.append(share * a * np.exp(q.normal(0, 0.25, len(k)))), ph.append(turn * q.normal(0, 1, len(k))), side.append(q.normal(0, 0.16, len(k)))
     p = np.clip((m - 60) / 60 * 0.55 * near + np.concatenate(side) * near, -0.8, 0.8)
     al = 0.25 * np.pi * (1 + p)
     x = modes(np.concatenate(ff), np.concatenate(tt), np.concatenate(aa) * np.array([np.cos(al), np.sin(al)]) * 1.41, n, np.concatenate(ph))
@@ -383,50 +386,74 @@ def saws(m, v, s, r, a=0.5, d=1.2, cut=900, opens=1.6, cents=7, sweep=1.5):
     return (dull + (open_ - dull) * e.astype(F)) * soft(n, a, d) * v
 
 
+WOOD = {  # what a wooden box makes of a string's overtones, in dB by Hz, as measured
+    "cello": ((60, -26), (79, -13), (99, -4), (125, -4), (157, -3.5), (198, 2), (250, -1.5), (315, 0), (400, -1), (500, -3), (630, -2.5), (794, 3), (1000, 0.6), (1260, 0), (1590, 0.5), (2000, 3), (2520, -4.5), (3175, -11), (4000, -16), (5040, -21), (6350, -21), (8000, -24), (10000, -32), (16000, -45)),
+    "violin": ((150, -30), (198, -16), (270, 0), (315, 0), (400, 2), (500, 0.8), (630, 0.3), (794, 0), (1590, 0), (2000, 4.6), (2520, 3.5), (3175, 0), (4000, -5), (5040, -11), (6350, -17), (8000, -19), (10000, -20), (16000, -30)),
+}
+
+
+@lru_cache(64)
+def wood(who, take=0, fine=6.5):
+    """The answer of a cello or violin to a click: its coarse curve, and dozens of narrow hills and valleys of its own. A vibrato that swings overtones over them is what makes a string alive."""
+    r, L = dice("wood", who, take), 8192
+    lf = np.log2(np.maximum(np.arange(L // 2 + 1) * SR / L, 30))
+    g = np.arange(5, 14.5, 0.035)
+    y = np.interp(lf, np.log2([p[0] for p in WOOD[who]]), [p[1] for p in WOOD[who]])
+    y = y + fine * np.interp(lf, g, 1.63 * np.convolve(r.normal(0, 1, len(g) + 2), (0.25, 0.5, 0.25), "valid")) * np.clip((lf - 6.3) / 1.2, 0, 1)
+    c = np.fft.irfft(y * np.log(10) / 20, L)  # the shortest answer that has this curve
+    c[1:L // 2] *= 2
+    c[L // 2 + 1:] = 0
+    h = np.fft.irfft(np.exp(np.fft.rfft(c)), L)[:4096]
+    return (h * soft(4096, 0.00005, 0.03)).astype(F)
+
+
 @voice("note", 40, 91, 62)
-def strings(m, v, s, r, a=0.28, d=0.7, players=5, mute=0.6, noise_=1.0):
-    """A small string section as an old tape keyboard keeps it: each player with a vibrato of their own, bow and wood. `mute` 1 is dark."""
+def strings(m, v, s, r, a=0.28, d=0.7, players=7, mute=0.45, noise_=0.5):
+    """A small string section as an old tape keyboard keeps it: each player with a vibrato, a bow and a box of their own. `mute` 1 is dark."""
     n, f0 = int((s + d) * SR), float(hz(m))
     out, t = np.zeros((2, n), F), np.arange(n) / SR
-    amps = saw(f0, 9000, 1.05 + 0.15 * mute)
+    amps = saw(f0, 10000, 1.12 + 0.45 * mute)
     for i in range(players):
-        come = np.clip((t - r.uniform(0.05, 0.5)) / 0.9, 0, 1)
-        cents = r.normal(0, 5) + 3 * drift(n, 0.4, r) + come * r.uniform(9, 17) * np.sin(TAU * np.cumsum(r.uniform(4.7, 5.9) * (1 + 0.05 * drift(n, 0.5, r))) / SR + r.uniform(0, 6))
-        x = wave(np.cumsum(f0 * 2 ** (cents / 1200)) / SR + r.random(), amps) * (1 + 0.10 * drift(n, 1.4, r)).astype(F)
-        late = int(r.uniform(0, 0.05) * SR)
-        out += pan(np.r_[np.zeros(late, F), x[:n - late]], r.uniform(-0.7, 0.7) if players > 1 else 0)
-    out /= np.sqrt(players)
-    bow = noise(n, r, 1500, 5500, 1, 2) * (0.020 * noise_ * (1 + 0.5 * drift(n, 3, r))).astype(F)
-    out = eq(out + bow, ("bell", 285, 3.5, 1.4), ("bell", 460, 2.5, 1.6), ("bell", 1250, -3.0, 1.0), ("bell", 2700, 2.5 - 5 * mute, 1.2), ("high", 4200, -4 - 9 * mute, 0.6))
-    return out * soft(n, a, d) * v
+        come = np.clip((t - r.uniform(0.05, 0.6)) / 0.9, 0, 1)
+        cents = r.normal(0, 4.5) + 3 * drift(n, 0.4, r) + 1.5 * drift(n, 10, r) + come * r.uniform(9, 19) * np.sin(TAU * np.cumsum(r.uniform(4.8, 6.1) * (1 + 0.07 * drift(n, 0.6, r))) / SR + r.uniform(0, 6))
+        x = wave(np.cumsum(f0 * 2 ** (cents / 1200)) / SR + r.random(), amps) * (1 + 0.12 * drift(n, 2.2, r)).astype(F)
+        x = x + 0.022 * noise_ * noise(n, r, 700, 8000, 1) * (1 + 0.3 * drift(n, 4, r)).astype(F)
+        late = int(r.uniform(0, 0.07) * SR)
+        x = np.r_[np.zeros(late, F), x[:n - late]] * soft(n, 0.02 + a * r.uniform(0.5, 1.2), 0.05)
+        out += pan(fftconvolve(x, wood("cello" if m < 58 else "violin", 1 + i % 4))[:n].astype(F), -0.7 + 1.4 * i / (players - 1) if players > 1 else 0)
+    return eq(out / np.sqrt(players), ("high", 3000, -7 * mute, 0.6)) * soft(n, a, d) * v
 
 
-VOWEL = {  # where the throat and the mouth ring: Hz and width of the first four tones
-    "oo": ((330, 70), (760, 90), (2300, 170), (3100, 250)),
-    "oh": ((450, 75), (850, 90), (2450, 170), (3150, 250)),
-    "ah": ((690, 90), (1120, 110), (2550, 180), (3200, 250)),
-    "eh": ((520, 80), (1650, 120), (2500, 180), (3250, 250)),
-    "mm": ((250, 60), (900, 260), (2100, 300), (2900, 350)),
+VOWEL = {  # where the throat and the mouth ring: Hz and width of the first five tones
+    "oo": ((330, 85), (780, 120), (2250, 190), (3100, 260), (3900, 400)),
+    "oh": ((450, 85), (880, 110), (2450, 180), (3150, 260), (3900, 400)),
+    "ah": ((680, 95), (1110, 120), (2550, 190), (3200, 260), (3900, 400)),
+    "eh": ((520, 90), (1650, 130), (2500, 190), (3250, 260), (3900, 400)),
+    "mm": ((250, 70), (1000, 260), (2100, 300), (2900, 350), (3700, 450)),
 }
 
 
 @voice("note", 43, 84, 62)
-def choir(m, v, s, r, a=0.5, d=1.1, vowel="oo", singers=5, air=1.0):
-    """A few people singing one vowel, some distance away: "oo", "oh", "ah", "eh" or "mm"."""
+def choir(m, v, s, r, a=0.5, d=1.1, vowel="ah", singers=9, air=1.5, bright=0.0):
+    """A few people singing one vowel, some distance away: "ah", "oh", "eh", and "oo" or "mm", which are nearly a pad. No two throats are the same."""
     n, f0 = int((s + d) * SR), float(hz(m))
-    t, src = np.arange(n) / SR, np.zeros((2, n), F)
-    amps = saw(f0, 7000, 1.45)
+    t, out = np.arange(n) / SR, np.zeros((2, n), F)
+    amps = saw(f0, 9000, 1.25 - 0.25 * bright)
     for i in range(singers):
-        come = np.clip((t - r.uniform(0.2, 0.7)) / 1.0, 0, 1)
-        cents = r.normal(0, 7) + 5 * drift(n, 0.6, r) + 1.6 * drift(n, 9, r) + come * r.uniform(14, 26) * np.sin(TAU * np.cumsum(r.uniform(4.9, 5.9) * (1 + 0.04 * drift(n, 0.6, r))) / SR + r.uniform(0, 6)) - 35 * np.exp(-t / 0.09)
-        src += pan(wave(np.cumsum(f0 * 2 ** (cents / 1200)) / SR + r.random(), amps) * (1 + 0.12 * drift(n, 1.1, r)).astype(F), r.uniform(-0.75, 0.75) if singers > 1 else 0)
-    src = src / np.sqrt(singers) + 0.012 * air * noise(n, r, 500, 7000, 1, 2)
-    size, sos = 1.0 if m >= 57 else 0.88, []  # deeper voices have longer throats
-    for f, w in VOWEL[vowel]:
-        q = np.exp(-np.pi * w / SR)
-        c = -2 * q * np.cos(TAU * f * size / SR)
-        sos.append([1 + c + q * q, 0, 0, 1, c, q * q])
-    return sosfilt(np.array(sos), src).astype(F) * soft(n, a, d) * v
+        come = np.clip((t - r.uniform(0.15, 0.8)) / 1.0, 0, 1)
+        cents = r.normal(0, 8) + 6 * drift(n, 0.6, r) + 2.5 * drift(n, 11, r) - r.uniform(15, 60) * np.exp(-t / r.uniform(0.05, 0.13))
+        cents = cents + come * r.uniform(12, 28) * np.sin(TAU * np.cumsum(r.uniform(4.9, 6.1) * (1 + 0.06 * drift(n, 0.6, r))) / SR + r.uniform(0, 6))
+        x = wave(np.cumsum(f0 * 2 ** (cents / 1200)) / SR + r.random(), amps) * (1 + 0.14 * drift(n, 1.6, r)).astype(F)
+        x = x + 0.05 * air * noise(n, r, 400, 9000, 1) * (1 + 0.4 * drift(n, 5, r)).astype(F)
+        size, sos = (1.0 if m >= 57 else 0.87) * r.uniform(0.94, 1.07), []  # deeper voices have longer throats
+        for f, w in VOWEL[vowel]:
+            q = np.exp(-np.pi * w * r.uniform(0.9, 1.4) / SR)
+            c = -2 * q * np.cos(TAU * f * r.uniform(0.97, 1.03) * size / SR)
+            sos.append([1 + c + q * q, 0, 0, 1, c, q * q])
+        late = int(r.uniform(0, 0.12) * SR)
+        x = sosfilt(np.array(sos), np.r_[np.zeros(late), x[:n - late]]) * soft(n, 0.05 + a * r.uniform(0.6, 1.3), 0.05)
+        out += pan(x.astype(F), -0.75 + 1.5 * i / (singers - 1) if singers > 1 else 0)
+    return out / np.sqrt(singers) * soft(n, 0.5 * a, d) * v
 
 
 # ----------------------------------------------- players who breathe or bow --
@@ -458,7 +485,6 @@ def phrase(notes, r, a=0.07, d=0.12, glide=0.035, dip=0.3, vib=(5.0, 12, 0.35), 
 
 
 def _smooth(y, w):
-    from scipy.signal import fftconvolve
     return fftconvolve(np.pad(y, len(w) // 2, "edge"), w / w.sum(), "valid")
 
 
@@ -514,14 +540,20 @@ def clarinet(notes, r, air=1.0):
     return _blown(notes, r, shape, (0.007 * air, 700, 5000), 0.012 * air, (0.010 * air, 120), 19, a=0.06, d=0.10, vib=(4.6, 3, 0.8), glide=0.022, wander=2.0, swell=0.3)
 
 
-@voice("line", 48, 82, 60)
+HORN = np.log2([80, 110, 165, 220, 262, 330, 440, 550, 700, 860, 1050, 1310, 1570, 1830, 2100, 2600, 3300, 5000, 9000])
+LOUD = np.array([-19, -15, -10, -6, -3, -1.5, 0, 0, -5, -10, -15, -23, -29, -35, -42, -52, -62, -80, -100.0])  # overtones of a horn, played out
+MILD = np.array([-19, -15, -10, -6, -3, -1.5, 0, -6, -11, -17, -23, -33, -38, -42, -46, -54, -66, -84, -100.0])  # and very softly
+
+
+@voice("line", 41, 82, 60)
 def horn(notes, r, far=0.5):
-    """Flugelhorn or soft horn. The louder it is, the brighter; `far` 1 is across a park."""
+    """Soft horn, nearly without vibrato and without any breath, which would turn it into a flute. The louder, the brighter; `far` 1 is across a park."""
     def shape(k, f, g):
-        cut = 420 + 1500 * g ** 1.4 * (1 - 0.45 * far)
-        return g ** 1.2 * k ** -0.35 / (1 + (f / cut) ** 2.9)
-    x = _blown(notes, r, shape, (0.006, 800, 4000), 0.0, (0.012, 140), 22, a=0.085, d=0.14, vib=(5.1, 9, 0.45), glide=0.04, swell=0.28)
-    return eq(x, ("bell", 520, 2.0, 1.0), ("high", 3000, -6 * far))
+        lf, w = np.log2(np.maximum(f, 60)), np.clip(g / 0.4, 0, 1.35) * (1 - 0.35 * far)
+        a, b = np.interp(lf, HORN, MILD), np.interp(lf, HORN, LOUD)
+        return g ** 1.15 * 10 ** ((a + (b - a) * w) / 20)
+    p, g, v = phrase(notes, r, a=0.075, d=0.18, vib=(5.0, 5, 0.5), glide=0.03, swell=0.35, dip=0.25)
+    return band(overtones(p, g * (1 + 0.06 * v), shape, r, 18), 60, None, 1)
 
 
 @voice("line", 54, 88, 67)
@@ -533,16 +565,27 @@ def trumpet(notes, r, far=0.6):
     return eq(x, ("bell", 1500, 5.0, 1.6), ("bell", 550, -4.0, 1.0), ("high", 3400, -9 * far))
 
 
-@voice("line", 36, 84, 57)
-def cello(notes, r, mute=0.5):
-    """One bowed string, cello or viola by its height, played without hurry."""
-    p, g, v = phrase(notes, r, a=0.13, d=0.22, vib=(5.2, 15, 0.25), glide=0.05, dip=0.18, swell=0.3, wander=4.0)
+def bowed(notes, r, who, take=0, mute=0.35, press=0.4, vib=(5.3, 17, 0.35)):
+    """One bowed string: the harder the bow the more of the edge, a grip that is never even, some hair on the string, and the box it all goes through."""
+    p, g, v = phrase(notes, r, a=0.11, d=0.20, vib=vib, glide=0.032, dip=0.22, swell=0.42, wander=4.0)
     n, f0 = len(p), float(hz(np.mean([m for _, m, _, _ in notes])))
-    x = wave(np.cumsum(hz(p)) / SR, saw(f0, 8000, 1.05)) * (g * (1 + 0.05 * v)).astype(F)
-    rough = 1 + 0.06 * band(r.standard_normal(n), None, 60, 1) * np.sqrt(SR / 180)
-    x = x * rough.astype(F) + noise(n, r, 900, 5000, 1) * (0.022 * g).astype(F)
-    x = eq(x, ("bell", 105, 3, 1.4), ("bell", 220, 4, 1.8), ("bell", 420, 2.5, 1.8), ("bell", 900, -3, 1.2), ("bell", 2100, 2.5, 1.4), ("high", 3200, -5 - 8 * mute))
-    return band(x, 45, 7000, 1)
+    t = np.cumsum(hz(p) * 2 ** (1.6 * drift(n, 11, r) / 1200)) / SR
+    edge = (np.clip(g / max(g.max(), 1e-6), 0, 1) ** 1.5 * (1 - 0.55 * mute)).astype(F)
+    x = wave(t, saw(f0, 11000, 1.0)) * edge + wave(t, saw(f0, 11000, 1.55)) * (1 - edge)
+    grip = 1 + 0.10 * drift(n, 7, r) + 0.05 * band(r.standard_normal(n), None, 45, 1) * np.sqrt(SR / 140)
+    hair = noise(n, r, 500, 9000, 1) * (0.10 + 0.05 * drift(n, 5, r))
+    x = x * (g * grip * (1 + 0.06 * v)).astype(F) + (0.3 * press * hair * g ** 0.8).astype(F)
+    for t0, m, vv, s in notes:  # the bow bites
+        i, e = int(t0 * SR), np.arange(5000) / 500
+        k = noise(5000, r, 250, 4500, 1) * np.exp(-e / 2.6) * np.minimum(1, e) * 0.10 * vv
+        x[i:i + 5000] += k[:max(0, n - i)][:len(x[i:i + 5000])]
+    return fftconvolve(x, wood(who, take))[:n].astype(F)
+
+
+@voice("line", 36, 81, 57)
+def cello(notes, r, mute=0.35, press=0.4):
+    """Cello, or a viola by its height, played without hurry. `press` is how much of the bow one hears."""
+    return bowed(notes, r, "cello", 0, mute, press)
 
 
 @voice("line", 48, 96, 72)
@@ -552,3 +595,24 @@ def lead(notes, r, glide=0.07, bright=0.35, warble=6):
         return g * ((1.0 if k == 1 else 0) + bright * (k % 2) * k ** -1.9 * (k > 1) + bright * 0.25 * (k == 2)) / (1 + (f / 3500) ** 2)
     p, g, v = phrase(notes, r, a=0.05, d=0.25, vib=(4.6, warble, 0.35), glide=glide, dip=0.05, swell=0.12, wander=1.5)
     return overtones(p, g, shape, r, 9)
+
+
+# ------------------------------------------------------------ later arrivals --
+@voice("line", 55, 100, 74)
+def violin(notes, r, mute=0.45, press=0.4):
+    """One violin, somebody practising two floors up."""
+    return bowed(notes, r, "violin", 0, mute, press, (5.6, 16, 0.3))
+
+
+@voice("note", 33, 96, 60)
+def tines(m, v, s, r):
+    """The electric piano of the trailer: a struck bar that sings, with a short bright start. Brighter and more glassy than the rhodes."""
+    f, t = float(hz(m)), clock(s + 0.45)
+    tau, w = 1.7 * 2 ** ((60 - m) / 26), TAU * f * t
+    ring = 0.34 * np.exp(-t / (0.16 * tau)) + 0.66 * np.exp(-t / tau)
+    bright = v * (0.9 * np.exp(-t / 0.08) + np.exp(-t / (0.4 * tau))) + 0.3
+    one = lambda c: np.sin(w * 2 ** (c / 1200) + bright * np.sin(w * 2 ** (c / 1200) + 0.4)) * ring
+    x = one(0) + 0.24 * v * np.sin(7.03 * w) * np.exp(-t / 0.06) + 0.08 * v * np.sin(4.02 * w) * np.exp(-t / 0.15)
+    x = x + 0.22 * v * np.sin(w + 1.3 * np.exp(-t / 0.2) * np.sin(9 * w)) * np.exp(-t / 0.45)
+    x = x + 0.06 * v * noise(len(t), r, 250, 1800) * np.exp(-t / 0.007)
+    return (np.array([x + 0.3 * one(-3.5), x + 0.3 * one(3.5)]) * gone(s, 0.45, 0.07) * soft(len(t), 0.0022, 0.08)).astype(F) * (0.35 + 0.65 * v)

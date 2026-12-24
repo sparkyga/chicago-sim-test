@@ -18,7 +18,8 @@ OUT = Path(__file__).resolve().parent / "out"
 def numbers(x, m):
     """Attack, brightness, decay and the first overtones of one note."""
     y = np.atleast_2d(x).mean(0)
-    e = np.sqrt(np.convolve(y ** 2, np.hanning(441) / np.hanning(441).sum(), "same"))
+    w = np.hanning(max(441, int(3 * SR / hz(m))))  # three turns of a low note, or its own swing looks like a fall
+    e = np.sqrt(np.convolve(y ** 2, w / w.sum(), "same"))
     top = int(e.argmax())
     rise = (np.argmax(e > 0.9 * e.max()) - np.argmax(e > 0.1 * e.max())) / SR * 1000
     fall = [next((i / SR for i in range(0, len(e) - top, 441) if e[top + i] < e.max() * 10 ** (-d / 20)), float("nan")) for d in (10, 20, 40)]
