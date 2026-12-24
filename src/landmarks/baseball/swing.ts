@@ -109,7 +109,12 @@ export function lobbed(top: number, y: number, r: number, from: [number, number,
 export function along(p: Pitch, t: number, out: [number, number, number]) {
   const q = styleOf(p), [F, Y, R] = p.from, u = t / p.time, up = (p.y - Y + 0.5 * q.fall * p.time * p.time) / p.time, c = u > 1 ? 4 * (1 - u) : 4 * u * (1 - u);
   out[0] = F + (MEET - F) * u;
-  out[1] = Y + up * t - 0.5 * q.fall * t * t; if (out[1] < 0.05) out[1] = 0.05 + (0.05 - out[1]) * 0.5; // behind the plate it may bounce
+  out[1] = Y + up * t - 0.5 * q.fall * t * t;
+  if (out[1] < 0.05 && u > 1) { // behind the plate it hops, lower each time
+    const d = (up + Math.sqrt(up * up + 2 * q.fall * (Y - 0.05))) / q.fall; let v = 0.38 * (q.fall * d - up), s = t - d;
+    while (v > 0.3 && s > v / 4.905) { s -= v / 4.905; v *= 0.38; }
+    out[1] = 0.05 + (v > 0.3 ? max(0, v * s - 4.905 * s * s) : 0);
+  }
   out[2] = R + (p.r - R) * u + q.bend * c;
   if (p.kind === 'knuckler') { const s = p.seed ?? 0, w = 0.08 * min(1, c * 1.6); out[1] += w * (Math.sin(t * 9.1 + s) * 0.7 + Math.sin(t * 15.7 + s * 2.3) * 0.4); out[2] += w * (Math.sin(t * 7.3 + s * 1.7) * 0.8 + Math.sin(t * 13.1 + s * 0.6) * 0.4); }
   return out;

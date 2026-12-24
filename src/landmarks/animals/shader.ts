@@ -1,87 +1,25 @@
-/** Shapes and postures. A vertex looks itself up in the table of its kind (see skin.ts), then bends at every joint between
- *  it and the body. The number of the joint it hangs on runs on from one joint to the next, so skins bend smoothly. */
-const JOINTS = /* glsl */ `
-uniform highp sampler2D uSkin;
-attribute vec4 g0, g1, g2, g3, g4, g5, g6;
-vec3 pv, nv, ov, cv; vec2 mv; float kv, jv; int row;
-vec3 joint(int i) { return texelFetch(uSkin, ivec2(i, row + 4), 0).xyz; }
-/** Turns about a joint: nose up, to the left, right side down. */
-void up(vec3 o, float a) { float c = cos(a), s = sin(a); vec3 d = pv - o; pv = o + vec3(d.x * c - d.y * s, d.x * s + d.y * c, d.z); nv = vec3(nv.x * c - nv.y * s, nv.x * s + nv.y * c, nv.z); }
-void left(vec3 o, float a) { float c = cos(a), s = sin(a); vec3 d = pv - o; pv = o + vec3(d.x * c + d.z * s, d.y, d.z * c - d.x * s); nv = vec3(nv.x * c + nv.z * s, nv.y, nv.z * c - nv.x * s); }
-void bank(vec3 o, float a) { float c = cos(a), s = sin(a); vec3 d = pv - o; pv = o + vec3(d.x, d.y * c - d.z * s, d.z * c + d.y * s); nv = vec3(nv.x, nv.y * c - nv.z * s, nv.z * c + nv.y * s); }
-float part(float from) { return clamp(jv - from, 0.0, 1.0); }
-/** Read the vertex, somewhere between the two shapes of its kind. */
-void read(float open, float fan) {
-  int v = int(position.x + 0.5);
-  row = int(g1.w + 0.5) * 5;
+/** Skins on bones. A vertex looks itself up in the table of its kind (see skin.ts): its place in rest, folded and with spread wings, and the two bones it hangs
+ *  on. The bones were worked out by the processor (src/anim) and lie in a second table, a row for every animal, seen from the animal's own place. */
+export const SKINNED = /* glsl */ `
+uniform highp sampler2D uSkin, uBones; uniform float uTail;
+attribute vec4 g0, g1, g2; // place and size; look, row of its bones, who, spread; tail fanned out
+vec3 pv, nv, ov, cv; vec2 mv; float kv;
+void pose() {
+  int v = int(position.x + 0.5), row = int(g1.x + 0.5) * 4, r = int(g1.y + 0.5);
   vec4 a = texelFetch(uSkin, ivec2(v, row), 0), b = texelFetch(uSkin, ivec2(v, row + 1), 0), m = texelFetch(uSkin, ivec2(v, row + 2), 0), n = texelFetch(uSkin, ivec2(v, row + 3), 0);
-  jv = a.w;
-  float k = jv > 10.5 && jv < 11.5 ? fan : open;
-  ov = a.xyz; pv = mix(a.xyz, b.xyz, k); nv = mix(m.xyz, n.xyz, k);
+  float ja = floor(a.w / 65536.0), jb = floor(mod(a.w, 65536.0) / 1024.0), w = mod(a.w, 1024.0) / 1023.0, k = ja == uTail ? g2.x : g1.w;
+  ov = a.xyz; vec3 p = mix(a.xyz, b.xyz, k), q = mix(m.xyz, n.xyz, k);
   vec3 c = floor(vec3(b.w / 65536.0, mod(b.w / 256.0, 256.0), mod(b.w, 256.0)));
   cv = pow(c / 255.0, vec3(2.2));
   kv = floor(m.w / 65536.0);
-  float q = k > 0.5 ? m.w : n.w; // folded feathers lie the other way round
-  mv = floor(vec2(mod(q / 256.0, 256.0), mod(q, 256.0))) / 255.0;
-}
-void place() {
-  up(joint(0), g1.x); bank(joint(0), g1.y);
-  float a = g0.w + 1.5707963, c = cos(a), s = sin(a);
-  pv *= g1.z;
-  pv = vec3(pv.x * c + pv.z * s, pv.y, pv.z * c - pv.x * s) + g0.xyz; nv = normalize(vec3(nv.x * c + nv.z * s, nv.y, nv.z * c - nv.x * s));
-}
-`;
-
-/** Joints: 0 body, 1 and 2 neck, 3 head, 4 lower bill, 5 to 7 right wing, 8 to 10 left wing, 11 tail, 12 to 14 right leg, 15 to 17 left leg. */
-export const FOWL = /* glsl */ `${JOINTS}
-void pose() {
-  read(g3.x, g5.w);
-  bool leg = jv > 11.5;
-  if (jv < 4.5) {
-    if (jv > 3.5) up(joint(4), -g5.z);
-    pv.x += g5.y * smoothstep(0.0, 2.0, jv);
-    float w = part(2.0);
-    left(joint(3), g2.w * 0.62 * w); up(joint(3), g2.z * w);
-    w = part(1.0); left(joint(2), g2.w * 0.38 * w); up(joint(2), g2.y * w);
-    up(joint(1), g2.x * part(0.0));
-  } else if (jv < 10.5) {
-    bool r = jv < 7.5; float d = r ? 1.0 : -1.0; int o = r ? 5 : 8;
-    float w = part(r ? 6.0 : 9.0) * g3.x;
-    left(joint(o + 1), -g3.w * d * w); bank(joint(o + 1), -g3.z * d * w);
-    bank(joint(o), -g3.y * d * g3.x);
-  } else if (!leg) { up(joint(11), g6.x); }
-  else {
-    bool r = jv < 14.5; int o = r ? 12 : 15; float h = r ? g4.x : g4.z, k = r ? g4.y : g4.w;
-    up(joint(o + 2), -(h + k) * part(float(o + 1)) * (1.0 - 0.7 * g3.x)); // the foot stays level
-    up(joint(o + 1), k * part(float(o))); up(joint(o), h);
-    pv.y = mix(pv.y, joint(0).y * 0.8, g6.y * 0.9);
-  }
-  if (!leg) { up(joint(0), g5.x); bank(joint(0), g6.z); }
-  place();
-}
-`;
-
-/** Joints: 0 hips, 1 chest, 2 neck, 3 head, 4 and 5 ears, 6 to 8 right foreleg, 9 to 11 left, 12 to 14 right hind leg, 15 to 17 left, 18 to 20 tail. */
-export const BEAST = /* glsl */ `${JOINTS}
-void pose() {
-  read(0.0, 0.0);
-  bool hind = jv > 11.5 && jv < 17.5;
-  float chest = jv < 5.5 ? part(0.0) : jv < 11.5 ? 1.0 : 0.0;
-  if (jv < 5.5) {
-    if (jv > 3.5) up(joint(jv < 4.5 ? 4 : 5), g2.w);
-    float w = part(2.0); left(joint(3), g2.z * 0.6 * w); up(joint(3), g2.y * w);
-    w = part(1.0); left(joint(2), g2.z * 0.4 * w); up(joint(2), g2.x * w);
-  } else if (jv < 17.5) {
-    int o = jv < 8.5 ? 6 : jv < 11.5 ? 9 : jv < 14.5 ? 12 : 15; float h = o == 6 ? g3.x : o == 9 ? g3.z : o == 12 ? g4.x : g4.z, k = o == 6 ? g3.y : o == 9 ? g3.w : o == 12 ? g4.y : g4.w;
-    up(joint(o + 2), -0.6 * (h + k) * part(float(o + 1)));
-    up(joint(o + 1), k * part(float(o))); up(joint(o), h);
-  } else {
-    up(joint(19), -g5.w * part(18.0)); left(joint(18), g6.x); up(joint(18), -g5.z);
-  }
-  up(joint(1), g5.y * chest);
-  if (!hind) up(joint(0), g5.x);
-  bank(joint(0), g6.z);
-  place();
+  float u = k > 0.5 ? m.w : n.w; // folded feathers lie the other way round
+  mv = floor(vec2(mod(u / 256.0, 256.0), mod(u, 256.0))) / 255.0;
+  int A = int(ja) * 3, B = int(jb) * 3;
+  vec4 r0 = texelFetch(uBones, ivec2(A, r), 0), r1 = texelFetch(uBones, ivec2(A + 1, r), 0), r2 = texelFetch(uBones, ivec2(A + 2, r), 0);
+  if (w > 0.0) { r0 = mix(r0, texelFetch(uBones, ivec2(B, r), 0), w); r1 = mix(r1, texelFetch(uBones, ivec2(B + 1, r), 0), w); r2 = mix(r2, texelFetch(uBones, ivec2(B + 2, r), 0), w); }
+  vec4 h = vec4(p, 1.0);
+  pv = vec3(dot(r0, h), dot(r1, h), dot(r2, h)) * g0.w + g0.xyz;
+  nv = normalize(vec3(dot(r0.xyz, q), dot(r1.xyz, q), dot(r2.xyz, q)));
 }
 `;
 
@@ -124,14 +62,15 @@ void coat(inout vec3 c, inout vec3 glow, int k, vec3 n, vec3 V) {
     c *= 0.90 + 0.13 * vnoise3(q * 14.0);
     c = mix(c, c * 1.55 + 0.008, on * smoothstep(0.60, 0.85, r + a * 0.4) * 0.85);
     c *= 1.0 - 0.18 * on * smoothstep(0.0, 0.25, 0.25 - r);
-  } else if (k == 8) { // Canada goose: black, with a white strap under the chin
-    float s = length((vOP.xy - vec2(0.262, 0.796)) / vec2(0.027, 0.029)), e = (0.02 + px * 30.0);
+  } else if (k == 8) { // Canada goose: a black neck that ends in a clean line over the pale breast, and a white strap under the chin
+    float s = length((vOP.xy - vec2(0.262, 0.731)) / vec2(0.027, 0.029)), e = (0.02 + px * 30.0);
+    c = mix(vec3(0.60, 0.53, 0.43), vec3(0.011, 0.010, 0.012), smoothstep(0.17 - w.y, 0.17 + w.y, m.y));
     c = mix(c, vec3(0.78, 0.77, 0.73), 1.0 - smoothstep(1.0 - e, 1.0 + e, s));
     c *= 0.9 + 0.2 * vnoise3(q * 40.0);
     glow += skyAt(reflect(-V, n)) * 0.05 * graze;
   } else if (k == 9) { // drake: bottle green over a white collar and a chestnut breast
     float g = smoothstep(0.40 - w.y, 0.40 + w.y, m.y);
-    c = mix(mix(vec3(0.145, 0.045, 0.022), vec3(0.75), smoothstep(0.32 - w.y, 0.32 + w.y, m.y)), mix(c, vec3(0.012, 0.10, 0.10), smoothstep(0.3, 0.9, graze)), g);
+    c = mix(mix(vec3(0.145, 0.045, 0.022), vec3(0.75), smoothstep(0.32 - w.y, 0.32 + w.y, m.y)), mix(vec3(0.002, 0.066, 0.034), vec3(0.012, 0.10, 0.10), smoothstep(0.3, 0.9, graze)), g);
     glow += skyAt(reflect(-V, n)) * vec3(0.05, 0.20, 0.12) * (0.35 + 1.2 * graze * graze) * g;
   } else if (k == 10) { // duck wing: a blue patch between two white lines
     float b = stripe(m.y, 0.20, 0.46, 0.01) * smoothstep(0.60, 0.64, m.x);

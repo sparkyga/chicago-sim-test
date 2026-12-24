@@ -1,6 +1,5 @@
 # Builder "rush": The two o'clock rush
 
-**Owner's wish, in our words:** more fun things to do, spread across the map.
 
 A night shift behind the counter of The Wieners Circle: hot dogs slide past seven tubs on the beat, and "everything" is a tune of seven notes. Start after `.v2/briefs/w3-kit.md`; hands and faces after `acting`.
 Read `.v2/README.md`, `docs/building.md`, `.v2/briefs/w3-kit.md`, all of `src/landmarks/wieners/` (`food.ts`: the hot dog in its parts, `signs.ts`: chart and pole sign, Ro and Vern), `src/ui/card.ts` (the result card), `src/core/audio.ts`, `.v2/briefs/w2-hoops.md` for how a game of V2 is judged and ends.

@@ -185,7 +185,7 @@ export function hamlin(g: Game) {
 
   const [lx, , lz] = new Builder(AT.x, 0, AT.z, AT.a).world(0.5, 0, 4.4);
   g.locals.add({
-    id: 'dana', name: 'Dana', job: 'tennis coach', x: lx, z: lz, yaw: 1.9, hours: [7, 23], folk: { skin: 0x704327, hair: 0x1f1a19, top: 0x4f6f86, low: 0x2f3338, accent: 0xb9bcb4, wear: WEAR.cap | WEAR.longHair },
+    id: 'dana', name: 'Dana', job: 'tennis coach', x: lx, z: lz, yaw: 1.9, does: 'juggle', hours: [7, 23], folk: { skin: 0x704327, hair: 0x1f1a19, top: 0x4f6f86, low: 0x2f3338, accent: 0xb9bcb4, wear: WEAR.cap | WEAR.longHair },
     lines: [
       (q) => (found(q, 'hamlin') ? 'You are going to pick those up, right?' : 'That basket has been here all week. It goes clink when I move it. Tennis balls do not clink.'),
       'There is a boxing gym in the field house. My students go there when I bring up their backhand.',

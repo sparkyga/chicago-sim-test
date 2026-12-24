@@ -2,23 +2,17 @@ import * as THREE from 'three';
 import { lambert, U } from '../../render/materials';
 import type { Model } from '../zoo/rig';
 import type { Lie } from './moves';
-import { BEAST, COATS, FOWL, SHADE } from './shader';
+import type { Puppet } from '../../anim/puppet';
+import { COATS, SHADE, SKINNED } from './shader';
 
-/** What one animal sends to the graphics card: place, posture, every joint. The names are places in the list. */
-export const NUMS = 28;
-/** Shared by both body plans. */
-export const X = 0, Y = 1, Z = 2, /** 0 faces north, positive turns left. */ YAW = 3, PITCH = 4, ROLL = 5, SIZE = 6, LOOK = 7, WHO = 27;
-/** Birds. N1, N2: bend of the neck at its foot and halfway; OPEN: wings folded 0, spread 1; FLAP, TIP: inner and outer wing up;
- *  SWEEP: outer wing back; H, K: hips and knees; LEAN: body forward and back over the legs; BOB: head forward in metres; SIT: legs folded. */
-export const B = { N1: 8, N2: 9, HEAD: 10, TURN: 11, OPEN: 12, FLAP: 13, TIP: 14, SWEEP: 15, HR: 16, KR: 17, HL: 18, KL: 19, LEAN: 20, BOB: 21, JAW: 22, FAN: 23, TAIL: 24, SIT: 25, TILT: 26 } as const;
-/** Four-legged ones. FR, FL, HR, HL: upper legs, and the lower ones with a K; REAR: body up over the hind legs; SPINE: chest against
- *  hips; T1, T2: tail up at its root and halfway; WAG: tail sideways. */
-export const Q = { NECK: 8, HEAD: 9, TURN: 10, EARS: 11, FR: 12, FRK: 13, FL: 14, FLK: 15, HR: 16, HRK: 17, HL: 18, HLK: 19, REAR: 20, SPINE: 21, T1: 22, T2: 23, WAG: 24, TILT: 26 } as const;
+/** What an animal says of itself besides its bones. The names are places in the list. */
+export const NUMS = 11;
+export const X = 0, Y = 1, Z = 2, /** 0 faces north, positive turns left. */ YAW = 3, /** For whoever clings to a trunk: the whole body turned. */ PITCH = 4, ROLL = 5, SIZE = 6, LOOK = 7, WHO = 8, /** Wings folded 0, spread 1, and the tail. */ OPEN = 9, FAN = 10;
 
 /** One look: the body at rest and with its wings spread, close up and from afar. All looks of a plan have the same structure. */
 export interface Look { near: [Model, Model]; far: [Model, Model] }
 
-const ROWS = 5;
+const ROWS = 4, /** Numbers per animal on the graphics card. */ EACH = 12;
 /** All looks of one body plan in a table on the graphics card. A vertex knows its number, an animal its look, so that every
  *  kind of bird can be drawn in one go. */
 class Skins {
@@ -28,11 +22,12 @@ class Skins {
 
   constructor(looks: Look[]) {
     const [vn, vf] = (this.count = [looks[0].near[0].v, looks[0].far[0].v]), w = vn + vf, T = new Float32Array(w * looks.length * ROWS * 4);
-    const id = (m: Model, i: number) => { const a = m.rig[i * 3], b = m.rig[i * 3 + 1]; return a + (b - a) * m.rig[i * 3 + 2]; }, pack = (a: number, b: number, c: number) => a * 65536 + b * 256 + c;
+    const id = (m: Model, i: number) => m.rig[i * 3] * 65536 + m.rig[i * 3 + 1] * 1024 + Math.round(m.rig[i * 3 + 2] * 1023), pack = (a: number, b: number, c: number) => a * 65536 + b * 256 + c;
     looks.forEach((l, k) => {
       for (const [set, from] of [[l.near, 0], [l.far, vn]] as const) {
         const [a, b] = set;
-        if (a.v !== (from ? vf : vn) || b.v !== a.v) throw new Error(`look ${k} differs in structure: ${a.v}, ${b.v}`);
+        const same = (m: Model) => { const I = looks[0][from ? 'far' : 'near'][0].idx; return m.idx.length === I.length && m.idx.every((v, i) => v === I[i]); };
+        if (a.v !== (from ? vf : vn) || b.v !== a.v || !same(a) || !same(b)) throw new Error(`look ${k} differs in structure: ${a.v}, ${b.v}`);
         for (let i = 0; i < a.v; i++) {
           const at = (r: number) => ((k * ROWS + r) * w + from + i) * 4, m = b.mark, u = (v: number) => Math.round(Math.min(1, Math.max(0, v)) * 255);
           T.set([a.pos[i * 3], a.pos[i * 3 + 1], a.pos[i * 3 + 2], id(a, i)], at(0));
@@ -41,7 +36,6 @@ class Skins {
           T.set([b.nrm[i * 3], b.nrm[i * 3 + 1], b.nrm[i * 3 + 2], pack(0, u(a.mark[i * 2]), u(a.mark[i * 2 + 1]))], at(3));
         }
       }
-      l.near[0].joints.forEach((j, i) => T.set([j.x, j.y, j.z, 0], ((k * ROWS + 4) * w + i) * 4));
     });
     this.tex = new THREE.DataTexture(T, w, looks.length * ROWS, THREE.RGBAFormat, THREE.FloatType);
     this.tex.minFilter = this.tex.magFilter = THREE.NearestFilter;
@@ -54,10 +48,10 @@ class Skins {
   }
 }
 
-function material(name: string, body: string, tex: THREE.DataTexture) {
+function material(name: string, tex: THREE.DataTexture, bones: THREE.DataTexture, tail: number) {
   return lambert({
-    name, uniforms: { uSkin: { value: tex } }, vHead: `varying vec3 vCol, vOP; varying vec2 vMk; flat varying float vCoat, vWho;\n${body}`,
-    vNormal: 'pose();\nvec3 objectNormal = nv;', vBegin: 'transformed = pv; vCol = cv; vOP = ov; vMk = mv; vCoat = kv; vWho = g6.w;',
+    name, uniforms: { uSkin: { value: tex }, uBones: { value: bones }, uTail: { value: tail } }, vHead: `varying vec3 vCol, vOP; varying vec2 vMk; flat varying float vCoat, vWho;\n${SKINNED}`,
+    vNormal: 'pose();\nvec3 objectNormal = nv;', vBegin: 'transformed = pv; vCol = cv; vOP = ov; vMk = mv; vCoat = kv; vWho = g1.z;',
     fHead: COATS, color: 'vec3 c = vCol;\ncoat(c, glow, int(vCoat + 0.5), n, V);\ndiffuseColor.rgb = weathered(c, n, w, 0.1);',
   });
 }
@@ -75,10 +69,10 @@ class Sheet {
     g.setAttribute('position', new THREE.BufferAttribute(p, 3));
     g.setAttribute('normal', g.getAttribute('position')); // never read, but without one everything is drawn with flat faces
     g.setIndex(new THREE.BufferAttribute(skins.index[far], 1));
-    this.data = new Float32Array(max * NUMS);
-    this.buf = new THREE.InstancedInterleavedBuffer(this.data, NUMS);
+    this.data = new Float32Array(max * EACH);
+    this.buf = new THREE.InstancedInterleavedBuffer(this.data, EACH);
     this.buf.setUsage(THREE.DynamicDrawUsage);
-    for (let i = 0; i * 4 < NUMS; i++) g.setAttribute(`g${i}`, new THREE.InterleavedBufferAttribute(this.buf, 4, i * 4));
+    for (let i = 0; i * 4 < EACH; i++) g.setAttribute(`g${i}`, new THREE.InterleavedBufferAttribute(this.buf, 4, i * 4));
     g.instanceCount = 0;
     this.mesh = new THREE.Mesh(g, mat);
     this.mesh.frustumCulled = false;
@@ -86,12 +80,12 @@ class Sheet {
     this.mesh.visible = false;
   }
 
-  put(p: Float32Array) { if (this.n < this.max) this.data.set(p, this.n++ * NUMS); }
+  put(p: Float32Array, row: number, size: number) { if (this.n >= this.max) return; const o = this.n++ * EACH, D = this.data; D[o] = p[X]; D[o + 1] = p[Y]; D[o + 2] = p[Z]; D[o + 3] = size; D[o + 4] = p[LOOK]; D[o + 5] = row; D[o + 6] = p[WHO]; D[o + 7] = p[OPEN]; D[o + 8] = p[FAN]; }
 
   end() {
     (this.mesh.geometry as THREE.InstancedBufferGeometry).instanceCount = this.n;
     this.mesh.visible = this.n > 0;
-    if (this.n) { this.buf.clearUpdateRanges(); this.buf.addUpdateRange(0, this.n * NUMS); this.buf.needsUpdate = true; }
+    if (this.n) { this.buf.clearUpdateRanges(); this.buf.addUpdateRange(0, this.n * EACH); this.buf.needsUpdate = true; }
   }
 }
 
@@ -104,8 +98,15 @@ export class Troupe {
   /** Shapes, colours and joints of every look. */
   readonly table: THREE.DataTexture;
 
+  /** Bones of everyone in sight, a row each, as long as the one with the most joints needs it. */
+  private readonly per: number; private bones: THREE.DataTexture; private data: Float32Array; private n = 0;
+
   constructor(name: 'fowl' | 'beast', looks: Look[], near: number, max: number) {
-    const s = new Skins(looks), mat = material(name, name === 'fowl' ? FOWL : BEAST, s.tex);
+    const s = new Skins(looks), J = (this.per = Math.max(...looks.map((l) => l.near[0].joints.length))), tail = name === 'fowl' ? looks[0].near[0].id.tail : -1;
+    this.data = new Float32Array(J * 12 * (near + max));
+    this.bones = new THREE.DataTexture(this.data, J * 3, near + max, THREE.RGBAFormat, THREE.FloatType);
+    this.bones.minFilter = this.bones.magFilter = THREE.NearestFilter; this.bones.generateMipmaps = false; this.bones.needsUpdate = true;
+    const mat = material(name, s.tex, this.bones, tail);
     this.table = s.tex;
     this.near = new Sheet(near, s, 0, mat);
     this.far = new Sheet(max, s, 1, mat);
@@ -113,9 +114,12 @@ export class Troupe {
     this.root.add(this.near.mesh, this.far.mesh);
   }
 
-  begin() { this.near.n = this.far.n = 0; }
-  put(p: Float32Array, fine: boolean) { (fine && this.near.n < this.near.max ? this.near : this.far).put(p); }
-  end() { this.near.end(); this.far.end(); }
+  begin() { this.near.n = this.far.n = this.n = 0; }
+  put(p: Float32Array, P: Puppet, fine: boolean, size: number) {
+    const s = fine && this.near.n < this.near.max ? this.near : this.far; if (s.n >= s.max) return;
+    P.write(this.data, this.n * this.per, 0, 0, 0); s.put(p, this.n++, size);
+  }
+  end() { this.near.end(); this.far.end(); if (this.n) this.bones.needsUpdate = true; }
 }
 
 /** Soft shadows on the ground. The shadow map is far too coarse for something the size of a pigeon, and leaves out the last

@@ -1,6 +1,5 @@
 # Builder "echo": The North Side Echo
 
-**Owner's wish, in our words:** more fun things to do, spread across the map; a few secret quests that show ??? and are found by just playing.
 
 A newspaper whose news is what the player did, in coin boxes all over the city, and a paper round by bike through Old Town. The paper is the one place besides the journal that gives hints. Start late, when most `w3-*` jobs are merged: they have put their lines into `g.news`.
 Read `.v2/README.md`, `docs/building.md`, `.v2/briefs/w3-kit.md`, `src/game/{news,quests,games,progress}.ts`, `src/core/{live,save,days}.ts`, `src/game/garage.ts` (the bike), `src/ui/card.ts`, `src/landmarks/jobs/run.ts`.

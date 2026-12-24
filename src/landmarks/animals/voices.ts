@@ -43,5 +43,11 @@ export class Voices {
   }
   peep(x: number, z: number) { const L = this.from('peep', x, z, 24, 1.6); if (!L) return; for (let i = 0; i < 3; i++) audio.tone(3100 + Math.random() * 500, 0.02 * L, 0.06, 'sine', i * 0.16 + Math.random() * 0.05, 0.01, 2500); this.end(); }
   squeak(x: number, z: number) { const L = this.from('squeak', x, z, 20, 2.5); if (!L) return; for (let i = 0; i < 2 + Math.floor(Math.random() * 2); i++) audio.tone(3300 + Math.random() * 600, 0.03 * L, 0.05, 'triangle', i * 0.11, 0.006, 4600); this.end(); }
+  /** A bark or two: deep from a big dog, sharp from a small one. */
+  bark(x: number, z: number, tall: number) {
+    const L = this.from('bark', x, z, 70, 1.2); if (!L) return;
+    const f = 330 - 330 * Math.min(0.62, tall); for (let i = 0, n = 1 + Math.floor(Math.random() * 3), t = 0; i < n; i++, t += 0.26 + Math.random() * 0.14) { audio.tone(f * 1.5, 0.07 * L, 0.11, 'sawtooth', t, 0.008, f * 0.75); audio.tone(f * 3.1, 0.03 * L, 0.08, 'square', t, 0.006, f * 1.6); audio.hiss(1100 + f, 0.8, 0.10 * L, 0.09, t, 0.005); }
+    this.end();
+  }
   splash(x: number, z: number) { const L = this.from('splash', x, z, 40, 0.15); if (!L) return; audio.hiss(1500, 0.5, 0.10 * L, 0.35, 0, 0.01, 'bandpass', 500); this.end(); }
 }

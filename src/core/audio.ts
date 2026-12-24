@@ -123,6 +123,7 @@ class Audio {
       case 'splash': this.hiss(1400, 0.4, 0.4 * L, 0.55, 0, 0.01, 'bandpass', 400); break;
       case 'bump': this.hiss(140, 0.7, 0.5 * L, 0.2); this.tone(90, 0.2 * L, 0.15, 'sine', 0, 0.003, 50); break;
       case 'mount': this.hiss(700, 1.4, 0.10 * L, 0.08); break;
+      case 'door': this.tone(96, 0.3 * L, 0.11, 'sine', 0, 0.002, 58); this.hiss(420, 0.9, 0.4 * L, 0.05, 0, 0.002, 'lowpass'); this.hiss(1900, 2, 0.05 * L, 0.03, 0.018); break; // of a car, falling shut
       case 'pop': this.tone(340, 0.13 * L, 0.10, 'sine', 0, 0.004, 760); break;
       case 'poof': this.hiss(700, 0.5, 0.12 * L, 0.25, 0, 0.01, 'lowpass', 200); break;
       case 'nope': this.tone(196, 0.09 * L, 0.12, 'square'); this.tone(165, 0.09 * L, 0.18, 'square', 0.11); break;
@@ -146,7 +147,7 @@ class Audio {
   }
 
   /** Continuous sound, adjusted every frame. Level 0 fades it out. */
-  loop(name: 'engine' | 'motor' | 'jet' | 'rotor' | 'hover' | 'water' | 'wind' | 'rain' | 'train' | 'crowd' | 'surf' | 'hum' | 'city' | 'breeze' | 'crickets' | 'cicadas' | 'prop', level: number, pitch = 1) {
+  loop(name: 'engine' | 'motor' | 'jet' | 'rotor' | 'hover' | 'water' | 'wind' | 'rain' | 'train' | 'crowd' | 'surf' | 'hum' | 'drag' | 'line' | 'city' | 'breeze' | 'crickets' | 'cicadas' | 'prop' | 'skid', level: number, pitch = 1) {
     const l = this.loops.get(name);
     if (!this.ctx) return;
     if (l) { l.idle = 0; l.set(level, (l.pitch = pitch)); } else if (level > 0.001) { const n = this.make(name); this.loops.set(name, n); n.set(level, pitch); }
@@ -180,6 +181,8 @@ class Audio {
       o.connect(a).connect(b).connect(g); o.start(); srcs.push(o);
     };
     switch (name) {
+      case 'drag': osc(610, 'triangle', 0.10); osc(1220, 'sawtooth', 0.035, 2600); air(2400, 5, 0.5, 'bandpass', 46); break; // line that a fish pulls off a reel
+      case 'line': osc(196, 'triangle', 0.10); osc(293.5, 'sine', 0.05); air(900, 9, 0.22); break; // and one that is about to have enough
       case 'engine': osc(46, 'sawtooth', 0.32, 380); osc(69, 'square', 0.12, 300); break;
       case 'motor': osc(120, 'triangle', 0.16); osc(241, 'sine', 0.06); break;
       case 'jet': air(420, 0.5, 0.75); air(1500, 0.7, 0.28); break;
@@ -187,6 +190,7 @@ class Audio {
       case 'prop': osc(74, 'sawtooth', 0.3, 520); osc(37, 'square', 0.16, 260); osc(111.6, 'triangle', 0.12); air(240, 0.8, 0.42, 'bandpass', 37); break;
       case 'hover': air(260, 0.7, 0.6, 'bandpass', 23); osc(92, 'sawtooth', 0.12, 260); break;
       case 'water': air(900, 0.5, 0.4); break;
+      case 'skid': osc(705, 'sawtooth', 0.10, 1500); osc(738, 'sawtooth', 0.08, 1500); air(1650, 2.4, 0.9); break; // rubber on the street
       case 'wind': air(380, 0.8, 0.6); break;
       case 'rain': air(2600, 0.4, 0.3, 'highpass'); air(800, 0.5, 0.16); break;
       case 'train': air(210, 0.6, 0.7, 'bandpass', 4.6); osc(58, 'sawtooth', 0.12, 200); break;
