@@ -48,20 +48,47 @@ export function wickerHouse(k: Kit) {
   const s = k.wall(-2223.22, 1353.54, -2213.02, 1353.32, y); s.frame(); entry(s, 2.4, 2.7, 'WICKER PARK', st, '#d8ccb2'); for (const z of [-3.6, 3.6]) sash(s.draw, 0, 1.4, z, 1.5, 2.1, st, true);
 }
 
-/** Stairs down to the Blue Line: a stone curb with a railing round a dark flight of steps, and the sign over the way in. They
- *  come down from the end with the sign, which is the north end for `n` = 1. The trains below are not on this map. */
+/** Way down to the Blue Line at Division: a flight of steps between low walls, under a canopy of dark steel with a glass roof that was put over it in
+ *  the 2020s. It opens to the north for `n` = 1. The trains below are not on this map, so a board sends people on. */
 export const subway = (x: number, z: number, n: 1 | -1) => (k: Kit) => {
-  const p = k.at(x, z, n > 0 ? Q : -Q), D = p.draw, W = 2.2, L = 6.2, st = 0xb4aea1, steel = 0xc8ccca, h = 0.95; // +x looks out of the way in
-  for (const s of [1, -1]) D.box(0, h / 2 - 0.1, s * (W / 2 - 0.12), L, h + 0.2, 0.24, st, CUT, 'b'); D.box(-L / 2 + 0.12, h / 2 - 0.1, 0, 0.24, h + 0.2, W, st, CUT, 'b');
-  // The ground cannot be opened here, so the flight is drawn as treads that get darker, on a slope of shade.
-  for (let i = 0; i < 12; i++) { const t = 1 - i / 11, c = Math.round(26 + 120 * t * t); D.box(L / 2 - 0.25 - i * 0.48, 0.035 + 0.02 * (i % 2), 0, 0.46, 0.03, W - 0.5, (c << 16) | (c << 8) | Math.round(c * 0.94)); D.box(L / 2 - 0.04 - i * 0.48, 0.075, 0, 0.05, 0.02, W - 0.5, i < 6 ? 0xd9b23c : 0x4a3f20); }
-  D.quad([-L / 2 + 0.26, 0.05, W / 2 - 0.25], [-L / 2 + 0.26, 0.05, -W / 2 + 0.25], [-L / 2 + 0.26, h, -W / 2 + 0.25], [-L / 2 + 0.26, h, W / 2 - 0.25], 0x15181a);
-  p.block([[-L / 2, -W / 2], [L / 2 - 0.3, -W / 2], [L / 2 - 0.3, W / 2], [-L / 2, W / 2]], -0.3, h);
-  // Railing on the curb, with a handrail down each side.
-  const post = (a: number, b: number) => D.beam([a, h, b], [a, h + 0.62, b], 0.06, steel, G); for (const s of [1, -1]) { for (let i = 0; i <= 4; i++) post(-L / 2 + 0.12 + (i * (L - 0.24)) / 4, s * (W / 2 - 0.12)); for (const y of [h + 0.3, h + 0.62]) D.beam([-L / 2 + 0.12, y, s * (W / 2 - 0.12)], [L / 2 - 0.12, y, s * (W / 2 - 0.12)], 0.05, steel, G); bar(D, [L / 2 - 0.1, 0.9, s * (W / 2 - 0.32)], [-0.6, 0.35, s * (W / 2 - 0.32)], 0.05, steel, G); }
-  for (const y of [h + 0.3, h + 0.62]) D.beam([-L / 2 + 0.12, y, -W / 2 + 0.12], [-L / 2 + 0.12, y, W / 2 - 0.12], 0.05, steel, G);
-  // Sign on two posts over the first step.
-  for (const s of [1, -1]) { D.box(L / 2 - 0.12, 1.45, s * (W / 2 - 0.12), 0.12, 3.1, 0.12, steel, G); p.post(L / 2 - 0.12, s * (W / 2 - 0.12), 0.1, 0, 3); }
-  D.box(L / 2 - 0.12, 2.72, 0, 0.16, 0.6, W + 0.3, 0x26292b); for (const f of [0, Math.PI]) p.board(W + 0.2, 0.54, (c, a, b) => { box(c, 0, 0, a, b, '#26292b'); box(c, 0, b * 0.76, a, b * 0.24, '#00a1de'); write(c, 'Division', a * 0.36, b * 0.4, a * 0.56, b * 0.5, '#ffffff', { font: SANS, weight: 700, lit: true }); write(c, 'Blue Line', a * 0.82, b * 0.4, a * 0.28, b * 0.26, '#7fd3f2', { font: SANS, weight: 600, lit: true }); }, L / 2 - 0.12 + (f ? -0.09 : 0.09), 2.72, 0, { a: f, px: 130, key: 'division' });
-  D.ball(L / 2 - 0.12, 3.22, W / 2 - 0.12, 0.17, 0.17, 0.17, 10, 0xffe9c0, M.LAMP); D.ball(L / 2 - 0.12, 3.22, -W / 2 + 0.12, 0.17, 0.17, 0.17, 10, 0xffe9c0, M.LAMP);
+  const p = k.at(x, z, n > 0 ? Q : -Q), D = p.draw, W = 2.3, L = 6.4, H = 3.02, steel = 0x55636b, wall = 0xb4aea1, rail = 0xc8ccca, pane = 0xbcdedb; // +x looks out of the way in
+  for (const s of [1, -1]) { D.box(-0.1, 0.18, s * (W / 2 - 0.1), L - 0.2, 0.56, 0.2, wall, CUT, 'b'); D.box(-0.1, 0.49, s * (W / 2 - 0.1), L - 0.2, 0.06, 0.26, 0xc8c2b5, CUT, 'b'); } D.box(-L / 2 + 0.1, 1.2, 0, 0.16, 2.6, W, 0x2c3b45, 0, 'b');
+  // The ground cannot be opened here, so the flight is drawn as treads that get darker.
+  for (let i = 0; i < 12; i++) { const t = 1 - i / 11, c = Math.round(22 + 125 * t * t); D.box(L / 2 - 0.25 - i * 0.49, 0.03, 0, 0.47, 0.03, W - 0.42, (c << 16) | (c << 8) | Math.round(c * 0.94)); D.box(L / 2 - 0.04 - i * 0.49, 0.055, 0, 0.05, 0.02, W - 0.42, i < 6 ? 0xd9b23c : 0x4a3f20); }
+  // Four frames, a beam along each side that sticks out in front, and the roof held a hand above them.
+  for (let i = 0; i < 4; i++) { const X = L / 2 - 0.7 - i * 1.82; for (const s of [1, -1]) D.box(X, H / 2, s * (W / 2 - 0.1), 0.2, H, 0.17, steel, G, 'b'); D.box(X, H - 0.16, 0, 0.2, 0.32, W - 0.3, steel, G); D.box(X - 0.16, H - 0.36, 0, 0.07, 0.05, W - 0.6, 0xfff3d8, M.LAMP); for (const s of [0.86, -0.86]) D.cyl(X, s, H, H + 0.2, 0.045, 0.045, 7, 0x2f373b, G); }
+  for (const s of [1, -1]) { D.box(0.15, H + 0.02, s * (W / 2 - 0.02), L + 0.9, 0.34, 0.14, steel, G); D.box(L / 2 + 0.56, H - 0.02, s * (W / 2 - 0.02), 0.12, 0.44, 0.2, steel, G); for (const y of [0.92, 1.9]) D.beam([-L / 2 + 0.1, y, s * (W / 2 - 0.1)], [L / 2 - 0.7, y, s * (W / 2 - 0.1)], 0.035, 0x7f8b91, G); for (let i = 0; i < 6; i++) if (i % 2) D.beam([L / 2 - 1.6 - i * 0.91, 0.5, s * (W / 2 - 0.1)], [L / 2 - 1.6 - i * 0.91, H, s * (W / 2 - 0.1)], 0.03, 0x7f8b91, G); bar(D, [L / 2 - 0.2, 0.95, s * (W / 2 - 0.3)], [-1.4, 0.3, s * (W / 2 - 0.3)], 0.05, rail, G); }
+  for (let i = 0; i < 4; i++) D.box(L / 2 - 0.24 - i * 1.82, H + 0.27 + (i ? 0 : 0.02), 0, 1.78, 0.05, W + 0.5, pane, G);
+  // The blue fin that marks it from far away.
+  D.box(L / 2 - 0.36, 1.62, W / 2 + 0.1, 0.42, 3.34, 0.12, 0x1f74c6, G, 'b'); p.post(L / 2 - 0.36, W / 2 + 0.08, 0.12, -0.2, 3.2);
+  D.box(L / 2 + 0.55, H + 0.03, 0, 0.12, 0.34, W - 0.28, 0xb9bec0, G); for (const f of [0, Math.PI]) p.board(W - 0.36, 0.27, (c, a, b) => { box(c, 0, 0, a, b, '#23272a'); write(c, n > 0 ? 'N Ashland Ave' : '1200 N Milwaukee Ave', a / 2, b * 0.52, a * 0.86, b * 0.6, '#f1eedd', { font: SANS, weight: 600, lit: true }); }, L / 2 + 0.55 + (f ? -0.066 : 0.066), H + 0.03, 0, { a: f, px: 130, key: `div${n}` });
+  p.board(W - 0.62, 0.36, (c, a, b) => { box(c, 0, 0, a, b, '#1f74c6'); box(c, 0, b * 0.6, a, b * 0.4, '#d9e6ee'); write(c, 'Division', a * 0.3, b * 0.31, a * 0.5, b * 0.42, '#ffffff', { font: SANS, weight: 700, lit: true }); write(c, 'Blue Line', a * 0.8, b * 0.8, a * 0.34, b * 0.26, '#16191b', { font: SANS, weight: 700 }); }, L / 2 - 2.36, 2.36, 0, { px: 130, key: 'division' });
+  // Screen at the foot of the stairs, and the board that says where the trains are.
+  p.board(1.2, 0.8, (c, a, b) => { box(c, 0, 0, a, b, '#101418'); write(c, 'BLUE LINE', a / 2, b * 0.18, a * 0.7, b * 0.14, '#7fd3f2', { font: SANS, weight: 700, lit: true }); [['O’Hare', '4 min'], ['Forest Park', '7 min'], ['O’Hare', '12 min']].forEach(([t, m], i) => { write(c, t, a * 0.32, b * (0.42 + i * 0.2), a * 0.48, b * 0.12, '#ffffff', { font: SANS, weight: 600, lit: true }); write(c, m, a * 0.82, b * (0.42 + i * 0.2), a * 0.26, b * 0.12, '#f2b632', { font: SANS, weight: 600, lit: true }); }); }, -L / 2 + 0.2, 1.55, 0, { px: 90, key: 'divscreen' });
+  p.block([[-L / 2, -W / 2], [L / 2 - 0.5, -W / 2], [L / 2 - 0.5, W / 2], [-L / 2, W / 2]], -0.3, H + 0.3);
+  { const X = L / 2 + 0.02, t: [string, number][] = [['STAIRS CLOSED', 0.3], ['BLUE LINE TRAINS', 0.56], ['AT DAMEN', 0.76]]; for (const s of [0.36, -0.36]) D.beam([X - 0.02, 0, s], [X - 0.02, 1.02, s], 0.04, 0x3a4347); D.box(X, 0.72, 0, 0.03, 0.62, 0.8, 0x2b3032); p.board(0.78, 0.6, (c, a, b) => { box(c, 0, 0, a, b, '#f2b632'); c.strokeStyle = '#1d1d1b'; c.lineWidth = b * 0.03; c.strokeRect(b * 0.05, b * 0.05, a - b * 0.1, b * 0.9); for (const [w, y] of t) write(c, w, a / 2, b * y, a * 0.82, b * 0.17, '#1d1d1b', { font: SANS, weight: 800 }); }, X + 0.017, 0.72, 0, { px: 200, key: 'divclosed' }); }
 };
+
+/** Street lamp of the shopping streets: a black fluted post with a white globe. */
+export function globe(p: Place, h = 3.5) {
+  const D = p.draw, c = 0x23282a; D.cyl(0, 0, -0.1, 0.18, 0.24, 0.22, 8, c, G); D.tube([[0, 0.18, 0], [0, 0.5, 0], [0, 0.72, 0], [0, 0.8, 0]], [0.17, 0.13, 0.12, 0.085], 8, c, G); D.cyl(0, 0, 0.8, h, 0.078, 0.06, 8, c, G); D.tube([[0, h, 0], [0, h + 0.1, 0], [0, h + 0.2, 0]], [0.07, 0.13, 0.12], 8, c, G);
+  D.tube([[0, h + 0.18, 0], [0, h + 0.3, 0], [0, h + 0.46, 0], [0, h + 0.6, 0], [0, h + 0.7, 0], [0, h + 0.76, 0]], [0.13, 0.21, 0.22, 0.15, 0.06, 0.05], 10, 0xfff1d2, M.LAMP); D.ball(0, h + 0.8, 0, 0.045, 0.06, 0.045, 6, 0xe9e2cf); p.post(0, 0, 0.17, -0.1, h);
+}
+/** The square at the Polish Triangle: brick underfoot, trees in low iron fences, lamps. */
+const TRIANGLE: XZ[] = [[-1434.9, 1805.6], [-1434.9, 1834.95], [-1401.2, 1834.95], [-1401.6, 1833.9]];
+const PITS: XZ[] = [[-1432.4, 1832.1], [-1425.6, 1832.2], [-1418.2, 1832.1], [-1411.6, 1832.2], [-1404.7, 1832.1], [-1411.6, 1825], [-1418.8, 1819.4], [-1425.3, 1814.1], [-1433.1, 1808.3], [-1432.8, 1815.7], [-1432.7, 1824.2]];
+export function triangle(k: Kit) {
+  const p = k.at(k.x, k.z, 0, k.y), D = p.draw, [A, , B, E] = TRIANGLE, v = (x: number, z: number, up = 0.03) => [x - k.x, k.ground(x, z) + up - k.y, z - k.z], east = (z: number) => (z > E[1] ? B[0] : A[0] + ((E[0] - A[0]) * (z - A[1])) / (E[1] - A[1]));
+  // In rows that follow the grid of the ground, so that the bricks lie flat on it.
+  const Z = [A[1]]; for (let z = Math.ceil(A[1] / 2) * 2; z < B[1]; z += 2) Z.push(z); Z.push(B[1]);
+  for (let j = 0; j + 1 < Z.length; j++) { const [z0, z1] = [Z[j], Z[j + 1]], a = east(z0), b = east(z1), X = [A[0]]; for (let x = Math.ceil(A[0] / 2) * 2; x < a - 0.2; x += 2) X.push(x); for (let i = 0; i + 1 < X.length; i++) D.quad(v(X[i], z1), v(X[i + 1], z1), v(X[i + 1], z0), v(X[i], z0), BRICKS, M.BRICK); const x = X[X.length - 1]; D.quad(v(x, z1), v(Math.max(a, Math.min(b, x + 2)), z1), v(a, z0), v(x, z0), BRICKS, M.BRICK); for (let u = Math.max(a, Math.min(b, x + 2)); u < b - 0.05; u += 2) D.quad(v(u, z1), v(Math.min(b, u + 2), z1), v(a, z0), v(a, z0), BRICKS, M.BRICK); }
+  // Pavement in front of the stairs, where the map has a strip of gravel.
+  for (let i = 0; i < 3; i++) D.quad(v(-1440, 1826 + i * 2), v(-1434.9, 1826 + i * 2), v(-1434.9, 1824 + i * 2), v(-1440, 1824 + i * 2), 0xd8d1c4, CUT);
+  for (const [x, z] of PITS) {
+    const y = k.ground(x, z), r = 0.8; p.frame(x - k.x, y - k.y, z - k.z); D.box(0, 0.02, 0, r * 2, 0.06, r * 2, 0x54463a, M.ROCK, 'b');
+    for (let s = 0; s < 4; s++) { p.frame(x - k.x, y - k.y, z - k.z, s * Q); for (const h of [0.08, 0.3]) D.beam([r, h, -r], [r, h, r], 0.022, 0x1f2325, G); for (let i = 0; i < 8; i++) D.beam([r, 0.02, -r + (i * r * 2) / 8], [r, 0.34, -r + (i * r * 2) / 8], i ? 0.014 : 0.04, 0x1f2325, G); } p.frame();
+    p.fence(x - r - k.x, z - r - k.z, x + r - k.x, z - r - k.z, y - 0.1 - k.y, y + 0.32 - k.y); p.fence(x + r - k.x, z - r - k.z, x + r - k.x, z + r - k.z, y - 0.1 - k.y, y + 0.32 - k.y); p.fence(x + r - k.x, z + r - k.z, x - r - k.x, z + r - k.z, y - 0.1 - k.y, y + 0.32 - k.y); p.fence(x - r - k.x, z + r - k.z, x - r - k.x, z - r - k.z, y - 0.1 - k.y, y + 0.32 - k.y);
+  }
+  for (const [x, z] of [[-1438.6, 1804.2], [-1438.4, 1832.6], [-1429.2, 1826.9], [-1420.9, 1821.4], [-1399.4, 1835.6]]) globe(k.at(x, z), 3.3);
+}
+const BRICKS = 0xbfa59c;

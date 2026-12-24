@@ -60,13 +60,13 @@ const { open, suite } = require('./lib.cjs');
   t.ok(floors.up[1] > 8.5 && floors.grant[1] > 8.5 && floors.grant[0] < 1597.5, `up from the lawn to Grant's terrace, and its parapet holds (y ${floors.up[1].toFixed(1)}, then ${floors.grant[1].toFixed(1)} at x ${floors.grant[0].toFixed(1)})`);
   t.ok(floors.pavilion > 0.05 && floors.pavilion < 1.2, `the Chess Pavilion has a floor (${floors.pavilion.toFixed(2)} m up)`);
 
-  // The bridges of The 606 rest on walls, with headroom up to them, and the road between them stays open.
+  // The bridges of The 606 end at walls that hold, columns stand no nearer than the curbs, there is headroom, and the road between them stays open.
   const trail = await p.evaluate(async () => {
-    const bad = [], W = sim.world;
-    for (const [x, z, west, east] of [[-3096, 675, 9, 15], [-2488, 637.5, 5, 5], [-2285, 652, 5, 0], [-2184.5, 652, 5, 6], [-1881, 646, 5, 6], [-1577, 637.5, 4, 5]]) {
+    const bad = [], W = sim.world, { CROSSINGS } = await import('/src/landmarks/exteriors/bloomingdale/line.ts');
+    for (const [x, z] of [[-3096, 675], [-2488, 637.5], [-2285, 652], [-2184.5, 652], [-1881, 646], [-1577, 637.5]]) {
       await go(x, z + 24, x, z); hold(['KeyW', 'ShiftLeft'], 5.5); if (at()[2] > z - 12) bad.push(`${x}: no way through (z ${at()[2].toFixed(0)})`);
-      const y = W.surface(x, z).y;
-      for (const [d, least] of [[-1, west], [1, east]]) if (least) { let u = 0, room = 99; for (; u < 25 && !W.collision.blocked(x + d * u, z, y + 1, y + 1.6); u += 0.2) room = Math.min(room, W.ceiling(x + d * u, z, y + 1.2) - W.surface(x + d * u, z).y); if (u < least || u > least + 6 || room < 2.5) bad.push(`${x} ${d < 0 ? 'west' : 'east'}: wall at ${u.toFixed(1)} m, ${room.toFixed(1)} m of headroom`); }
+      const y = W.surface(x, z).y, c = CROSSINGS.find((q) => x > q.a[0] && x < q.b[0]);
+      for (const [d, curb, wall] of [[-1, x - c.curb[0], x - c.a[0]], [1, c.curb[1] - x, c.b[0] - x]]) { let u = 0, room = 99; for (; u < 25 && !W.collision.resolve(x + d * u, z, y + 1, y + 1.6, 0.1, 0).hx; u += 0.1) room = Math.min(room, W.ceiling(x + d * u, z, y + 1.2) - W.surface(x + d * u, z).y); if (u < curb - 0.8 || u > wall + 0.3 || room < 2.5) bad.push(`${x} ${d < 0 ? 'west' : 'east'}: wall at ${u.toFixed(1)} m instead of ${wall.toFixed(1)}, ${room.toFixed(1)} m of headroom`); }
     }
     return bad;
   });

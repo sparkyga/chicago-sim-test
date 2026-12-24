@@ -26,7 +26,7 @@ export const QUESTS: Quest[] = [
   { id: 'lride', name: 'Catch the L', what: 'Ride a train from one station to another.', xp: 200, x: -307, z: -3057 },
   { id: 'zoo', name: 'Roll call', what: 'Say hello to ten kinds of animals at Lincoln Park Zoo.', xp: 300, x: 1347, z: -200, look: [1354, -184] },
   { id: 'hotdog', name: 'Order like a local', what: 'Get a hot dog at The Wieners Circle. Mind the toppings.', xp: 150, x: 509, z: -1128 },
-  { id: 'trail606', name: 'End to end', what: 'Walk or ride The 606 from Western Avenue to Walsh Park, or back. It counts by itself.', xp: 300, x: -3081, z: 669.5, look: [-3080.4, 673.5] },
+  { id: 'trail606', name: 'End to end', what: 'Walk or ride The 606 from Western Avenue to Walsh Park, or back. It counts by itself.', xp: 300, x: -3081.4, z: 669.4, look: [-3081, 671.9] },
   { id: 'movie', name: 'Night at the movies', what: 'Take a seat at the Music Box Theatre and stay until the curtain opens.', xp: 150, x: -1135, z: -3309 },
   { id: 'dibs', name: 'Dibs', what: 'A lawn chair blew away from a parking spot on Newport Avenue. Put it back.', xp: 150, x: -1041, z: -2706, look: [-1039.2, -2709.8] },
   { id: 'buoys', name: 'Harbor slalom', what: 'Take a boat round the ten buoys off Belmont Harbor: red on your right, green on your left. Two misses at most.', xp: 250, x: 1294, z: -2402, look: [1293.6, -2404.6] },
