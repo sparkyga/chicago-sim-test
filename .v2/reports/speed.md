@@ -113,7 +113,7 @@ Start on a production build, no real network, `tests/tools/start.cjs`. It imitat
 | start button after | 11.8 and 12.9 s | 23.7 and 25.2 s | 12.9 and 16.8 s |
 | the page stood still for programs | 10.2 and 10.7 s | 15.8 and 17.2 s | 0 and 2.8 s |
 
-Two runs each. With software drawing and without the imitation this machine shows no gain at the button (32 to 39 s, now and before), because it paints the first picture for 15 s. The map data before the start fell from 11.3 to about 9.5 MB as unpacked files.
+Two runs each. With software drawing and without the imitation this machine shows no gain at the button (32 to 39 s, now and before), because it paints the first picture for 15 s. Everything fetched before the start, program included and not packed: 19.0 MB before, 17.0 to 17.3 MB with software drawing now.
 
 ## Budget suites
 
