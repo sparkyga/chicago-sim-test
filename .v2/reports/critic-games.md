@@ -42,3 +42,8 @@ Three rounds in the real game in a browser, in software drawing, with the clock 
 ## Good
 
 The hot dog shift, pinball, the gap, mini golf, goat and bags explain themselves in ten seconds and make one want another round. The night courses are the best looking ones. Layouts on phones: no text over other text in 12 games at four sizes, apart from the one clock above (a script compared all boxes).
+
+## Tests at the end
+
+All headless suites but `visit`, which had not ended when time was up, on the merge a38a007a, which differs from the common branch only in one line of `hoops.ts` and one text. Failed there: `falls`, `flatcar-months`, `guests`, `lakeview`, `light`, `memorials`, `net`, `parade`, `stations`. `falls` and `flatcar-months` also failed on a clean checkout of the common branch; the others were not repeated there, and four suites ran at a time on four cores, so anything that measures time may be the machine. All suites of games and races pass. The checks `hoops` ("the regular gives way") and `animals` failed once and passed when run again.
+In the browser: shaders, hawk, races, arcade, hoops, batting-phone pass, `batting` does not (see above). They ran before the last merge.

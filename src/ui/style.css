@@ -248,7 +248,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .osm:hover { text-decoration: underline; }
 /* Too narrow for the legend and the source side by side: the source moves up a line. */
 .legend { white-space: nowrap; }
-@media (max-width: 640px) { .osm { bottom: 52px; } .here { bottom: 84px; } .spot:not([hidden]) ~ .legend { display: none; } .spot:not([hidden]) ~ .osm { bottom: 16px; } } /* a card takes the place of the legend */
+@media (max-width: 640px) { .osm { bottom: 52px; } .here { bottom: 84px; } .spot:not([hidden]) ~ .legend { display: none; } .spot:not([hidden]) ~ .osm { bottom: 16px; } .spot:not([hidden]) ~ .here { bottom: 48px; } }
 .sw { display: inline-block; width: 14px; height: 14px; flex: none; }
 .sw.star { background: var(--ink); clip-path: polygon(50% 0, 63% 27%, 93% 25%, 76% 50%, 93% 75%, 63% 73%, 50% 100%, 37% 73%, 7% 75%, 24% 50%, 7% 25%, 37% 27%); position: relative; }
 .sw.star.on { background: var(--flag-red); }
