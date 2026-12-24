@@ -50,7 +50,7 @@ export class Band {
   /** Where the first rank is on the path, and how fast it goes. */
   head = 0; v = 0;
   private parts: Parts; private slots: { main: number; slide: number; hands: [number, number]; hat: number; strap: number; pole: number; lamp: number }[] = [];
-  private drum: THREE.Mesh;
+  private day = 0; private drum: THREE.Mesh;
   /** Everybody looks this way: turned to the left, radians. */
   face = 0; look = 0.03;
   /** A bow, 0 to 1. */
@@ -79,8 +79,10 @@ export class Band {
       const p = this.people.add({ x: 0, y: 0, z: 0, folk: uniform(i), scale: 0.97 + 0.07 * ((i * 0.618) % 1), phase: (i * 0.381) % 1, mode: 'stand', style: 'parade' }); p.over = play; p.lives = true; p.silent = i % 6 !== 0; p.beat = beat;
       this.men.push({ i, p, play, kind, voice, desk, file: f - 1, rank, beat, s: 0, o: (f - 1) * WIDE, pinch: 0, at: spot(), vx: 0, vz: 0, goal: null, there: true, sway: [0, 0, 0, 0], far: 0 });
       this.solid.push({ x: 0, y: 0, z: 0, vx: 0, vz: 0, r: kind === 'bass' ? 0.5 : 0.36 });
-      this.slots.push({ main: q.body ? put(q.body()) : -1, slide: q.slides ? put(q.slides()) : -1, hands: q.hands ? [put(q.hands[0]()), put(q.hands[1]())] : [-1, -1], hat: put(shako()), strap: put(strap()), pole: put(pole()), lamp: put(LANTERNS[(i * 5 + rank) % 6]()) });
+      this.slots.push({ main: q.body ? put(q.body()) : -1, slide: q.slides ? put(q.slides()) : -1, hands: q.hands ? [put(q.hands[0]()), put(q.hands[1]())] : [-1, -1], hat: put(shako()), strap: put(strap()), pole: -1, lamp: -1 });
     }));
+    // The lanterns last: by day the graphics card does not hear of them.
+    this.day = list.length; this.men.forEach((m) => { const s = this.slots[m.i]; s.pole = put(pole()); s.lamp = put(LANTERNS[(m.i * 5 + m.rank) % 6]()); });
     this.parts = new Parts(list); this.drum = head(); this.root.add(this.people.root, this.parts.mesh, this.drum); scene.add(this.root);
   }
   private crossing?: (x: number, z: number, tx: number, tz: number) => number;
@@ -135,7 +137,7 @@ export class Band {
       const late = 0.018 * sin(m.i * 2.4); m.beat.at = (b + 1) / 2 + late * rate; m.beat.rate = rate; m.beat.mark = this.mark * (0.85 + 0.3 * ((m.i * 0.37) % 1)); p.beat = this.step && (!m.goal || m.there && this.mark > 0) ? m.beat : null;
       const q = this.solid[m.i]; q.x = p.x; q.y = p.y; q.z = p.z; q.vx = m.vx; q.vz = m.vz; if (p.hidden) q.y = -99;
       wet = max(wet, max(0, min(1, (this.W.surface(p.x, p.z).water ? this.W.surface(p.x, p.z).y - p.y - 0.5 : 0) / 0.6)));
-      m.far = hypot(p.x - cam.x, p.y - cam.y, p.z - cam.z); p.simple = m.far > 17; p.unseen = hypot(p.x - cam.x, p.z - cam.z) < 0.75 && abs(cam.y - p.y - 1) < 1.5;
+      m.far = hypot(p.x - cam.x, p.y - cam.y, p.z - cam.z); p.simple = m.far > (this.lamps ? 8 : 17); p.unseen = hypot(p.x - cam.x, p.z - cam.z) < 0.75 && abs(cam.y - p.y - 1) < 1.5;
       if (dt > 0) this.act(m, P, dt, b, frozen);
     }
     this.wet += (wet - this.wet) * (1 - exp(-3 * dt));
@@ -163,7 +165,7 @@ export class Band {
 
   /** Put everything where hands and chests are. */
   private hang(dt: number, cam: { x: number; y: number; z: number }) {
-    const { parts: D, people: C } = this;
+    const { parts: D, people: C } = this; D.only(this.lamps ? D.n : this.day);
     for (const m of this.men) {
       const p = m.p, s = this.slots[m.i], gone = p.hidden || p.unseen || m.far > 185;
       if (gone) { for (const k of [s.main, s.slide, ...s.hands, s.hat, s.strap, s.pole, s.lamp]) if (k >= 0) D.hide(k); if (m.kind === 'bass') this.drum.visible = false; continue; }

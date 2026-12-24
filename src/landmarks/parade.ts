@@ -97,7 +97,7 @@ export class Parade {
   }
   /** From behind one looks over the hats of the band at oneself. */
   private wide = 0;
-  private frameView(dt: number) { const { g } = this, on = !!g.player.keeps && g.garage.walking && !g.act && !this.band?.ring; if (!on && !this.wide) return; this.wide = max(0, min(1, this.wide + (on ? 0.5 : -0.9) * dt)); const k = this.wide * this.wide * (3 - 2 * this.wide); g.rig.back = 7.6 * k; g.rig.up = 1.75 * k; }
+  private frameView(dt: number) { const { g } = this, on = !!g.player.keeps && g.garage.walking && !g.act && !this.band?.ring; if (!on && !this.wide) return; this.wide = max(0, min(1, this.wide + (on ? 0.5 : -0.9) * dt)); const k = this.wide * this.wide * (3 - 2 * this.wide); g.rig.back = 7.6 * k; g.rig.up = (this.band?.lamps ? 3.1 : 1.75) * k; /* the lanterns would hide the player */ }
   /** The band exists while somebody is near enough to see it. */
   private look(dt: number) {
     const { g } = this, P = g.player; if (!this.street?.net) return;
@@ -214,7 +214,7 @@ export class Parade {
   /** Has the player come round to the last rank? And stepped out? */
   private meet(x: number, z: number, near: number) {
     void near; const b = this.band!, T = b.trail, tail = b.head - LONG, r = T.nearest(x, z, max(T.start, tail - 16), tail + 0.5), on = r.d < 1.15 && T.end - r.s > 14 && this.going;
-    if (on) { const a = T.at(r.s, spot()), P = this.g.player, v = hypot(P.vx, P.vz) || 1; if ((P.vx * a.tx + P.vz * a.tz) / v > 0.55) { this.closing = min(3, this.closing + 1 / 60); this.ringS = r.s; this.ringEnd = T.end; } } else if (this.closing > 0.45 && r.d > 1.9 && r.d < 6 && T.end - this.ringEnd < 6) this.shut(); else if (r.d > 6 || T.end - this.ringEnd >= 6) this.closing = 0;
+    if (on) { const a = T.at(r.s, spot()), P = this.g.player, v = hypot(P.vx, P.vz) || 1; if ((P.vx * a.tx + P.vz * a.tz) / v > 0.55) { this.closing = min(3, this.closing + 1 / 60); this.ringS = r.s; this.ringEnd = T.end; if (this.closing > 0.45) this.g.quests.hint('perpetual'); } } else if (this.closing > 0.45 && r.d > 1.9 && r.d < 6 && T.end - this.ringEnd < 6) this.shut(); else if (r.d > 6 || T.end - this.ringEnd >= 6) this.closing = 0;
   }
   private ringEnd = 0;
   private shut() {
