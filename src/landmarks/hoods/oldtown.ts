@@ -5,6 +5,7 @@ import { alehouse, threecrosses, willow, yondorf } from './oldtown-corners';
 import { grounds } from './oldtown-grounds';
 import { crilly } from './oldtown-crilly';
 import { corner172, gables, goldgarden, stjames, studio309, wacker } from './oldtown-triangle';
+import { carling, haas, marshall, parish, plaza, sliver, steelbox } from './oldtown-lasalle';
 import { temple } from './oldtown-temple';
 import { burton, emmel, glunz, hotel, sandburg, stpaul } from './oldtown-south';
 
@@ -36,5 +37,12 @@ export function oldtown(g: Game) {
   group(g, 'sandburgrows', 1494, 1400, 220, sandburg);
   clearWall(g, 1427.87, 1548.13, 1428.33, 1566.58, 5);
   group(g, 'firststpaul', 1440, 1560, 260, stpaul);
+  group(g, 'carling', 1385, 1146, 190, carling);
+  group(g, 'marshallhotel', 1397, 1683, 190, marshall);
+  group(g, 'lasalletowers', 1439, 1732, 700, haas);
+  group(g, 'steelbox', 124, 1043, 260, steelbox);
+  group(g, 'larrabeeplaza', 500, 264, 160, plaza);
+  group(g, 'eugenietriangle', 1402, 755, 150, sliver);
+  group(g, 'icparish', 1137, 1290, 150, parish);
   grounds(g);
 }
