@@ -71,7 +71,7 @@ void panes(inout vec3 c, inout vec3 glow, vec3 n, vec3 V, vec2 w, float y, float
   // Too small to draw one by one, they turn into fewer, brighter points.
   float sc = max(1.0, exp2(ceil(log2(max(px, 0.02) * 1.4)))), lit = step(1.0 - uLitP, h21(floor(vec2(u, v)) + sd));
   float far = step(1.0 - uLitP * 0.42, h21(floor(vec2(u, v) / sc) + sd * 1.7)) * smoothstep(0.60, 0.15, length(fract(vec2(u, v) / sc) - 0.5)) * 1.7;
-  glow += vec3(1.0, 0.74, 0.44) * uNight * on * mix(b * lit, mix(0.16 * uLitP, 0.62 * far, 0.8), k) * 0.8 + c * LAMP * uNight * 0.22; // the last: light of the street on the walls
+  glow += vec3(1.0, 0.74, 0.44) * uNight * on * mix(b * lit, mix(0.16 * uLitP, 0.62 * far, 0.8), k) * 0.8 + c * AMBER * uNight * 0.22; // the last: light of the street on the walls
 }
 `;
 

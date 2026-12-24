@@ -1,7 +1,8 @@
 // The switches a show can turn (src/game/spell.ts and its neighbors): what they do, and that nothing of them stays behind.
 import { boot, pause, suite } from './boot.mjs';
 import { always } from '../../src/game/game';
-import { U } from '../../src/render/materials';
+import { tryout } from '../../src/game/tryout';
+import { snowAt, U } from '../../src/render/materials';
 import { POINTS } from '../../src/game/lamps';
 import { LIGHTS, PATCH, seasoned } from '../../src/render/patch';
 import { chicagoHour } from '../../src/core/clock';
@@ -63,7 +64,7 @@ for (const [how, f] of [
   ok(p.on === 'summer' && at(0) === 1 && at(18) === 1 && at(22) === 0, 'inside it is July, two meters past the edge it is not');
   { let lo = 99, hi = 0; for (let a = 0; a < 6.28; a += 0.02) { let r = 15; while (p.at(X + r * Math.cos(a), Z + r * Math.sin(a)) > 0.5) r += 0.02; lo = Math.min(lo, r); hi = Math.max(hi, r); } ok(hi - lo > 0.4 && lo > 19 && hi < 21, `the edge is wavy, between ${lo.toFixed(1)} and ${hi.toFixed(1)} m`); s.world.lite = lite; }
   const I = PATCH.uIn.value; ok(I[0].y === 0 && I[0].w > 0.98 && I[1].w > 0.98 && !I[2].x, 'no snow, leaves, green grass');
-  U.uSnow.value = 0.9; U.uDeep.value = 0.1; { let lawn = null; for (let a = 0; a < 400 && !lawn; a++) { const x = X + (a % 20) - 10, z = Z + Math.floor(a / 20) - 10; p.clear(); if (s.world.surface(x, z).y === s.world.surface(x, z).y && s.world.green.depth(x, z, 11) > 0.05) lawn = [x, z]; } p.set({ x: X, z: Z, r: 20, to: 'summer' }); ok(lawn && s.world.green.depth(...lawn, 11) === 0, 'one does not walk on snow that is not there'); } U.uSnow.value = 0; U.uDeep.value = 0;
+  U.uSnow.value = 0.9; U.uDeep.value = 0.1; { let lawn = null; for (let a = 0; a < 400 && !lawn; a++) { const x = X + (a % 20) - 10, z = Z + Math.floor(a / 20) - 10; p.clear(); if (s.world.surface(x, z).y === s.world.surface(x, z).y && s.world.green.depth(x, z, 11) > 0.05) lawn = [x, z]; } p.set({ x: X, z: Z, r: 20, to: 'summer' }); ok(lawn && s.world.green.depth(...lawn, 11) === 0, 'one does not walk on snow that is not there'); } ok(snowAt(X, Z) === 0 && snowAt(X + 40, Z) === 0.9, 'steps and tires go by the place'); U.uSnow.value = 0; U.uDeep.value = 0;
   p.set({ x: X, z: Z, r: 20, to: 'winter' }); ok(p.on === 'winter' && I[0].y > 0.8 && I[0].w === 0 && I[2].x > 0.05 && s.world.green.depth(X, Z, 11) > 0.05, 'a winter patch has snow with a thickness, and bare trees');
   for (let i = 0; i < 120; i++) { p.set({ x: X + i * 0.1, z: Z, r: 3 + i * 0.05, to: 'summer' }); s.frame(); } ok(Math.abs(p.r - 8.95) < 1e-6 && p.at(X + 11.9, Z) === 1, 'it can grow and move every frame');
   p.clear(4); let was = p.r, only = true; s.run(3.5, () => { only &&= p.r <= was; was = p.r; }); ok(only && p.on && p.r < 1, 'it closes from the edge to the middle'); s.run(0.6); ok(!p.on, 'and is gone after four seconds');
@@ -112,6 +113,12 @@ for (const [where, x, z] of [['a crossing', -1115, -3309], ['the beach', 2067, 6
   l.dark(0, 0, 300, 0.8); ok(L.uTouched.value === 1 && L.uDark.value.w === 0.8, 'a dark place'); l.dark(0, 0, 300, 0); ok(!L.uTouched.value, 'and light again');
   l.paint(tex); l.wake(0, 0); l.dark(0, 0, 9); await s.go(-1041, -2700); ok(!L.uTouched.value && !l.ring && !L.uPaintE.value.x, 'a teleport takes all of it away');
   const q = seasoned('uniform float uTime, uNight, uLitP;\nconst vec3 LAMP = vec3(1.0);\nvoid main() { x = LAMP * uNight * uLitP; }', () => false); ok(/[^t] vec3 LAMP|^vec3 LAMP|\nvec3 LAMP/.test(q.code) && q.names.join() === 'uNight,uLitP' && /uTouched > 0\.0/.test(q.code), 'shaders ask for the lamps of the place');
+}
+
+{ // the keys of the debug view: each on and off again
+  const on = () => [!!g.patch.on, !!g.spell.on, g.holding, U.uTouched?.value ?? 0, g.lamps.ring > 0].join();
+  s.input.set('BracketLeft', true); tryout(g); s.input.set('BracketLeft', false); s.frame(); ok(g.patch.on, 'the debug keys turn them on'); g.patch.clear();
+  for (const k of ['BracketRight', 'Backslash', 'Semicolon', 'Slash']) for (let i = 0; i < 2; i++) { s.input.set(k, true); tryout(g); s.input.set(k, false); s.frame(); } s.run(4.2); ok(on() === 'false,false,false,0,false', `and off again (${on()})`);
 }
 ok(JSON.stringify(s.store.data).indexOf('july') < 0, 'nothing of it is in the save');
 T.done();

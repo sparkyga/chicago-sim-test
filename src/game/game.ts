@@ -7,6 +7,7 @@ import { atHour, worldTime } from '../core/clock';
 import { Lamps } from './lamps';
 import { Patch } from './patch';
 import { Spell } from './spell';
+import { tryout } from './tryout';
 import type { Conditions } from '../render/atmosphere';
 import { conditions, type Live } from '../core/live';
 import { Prompts } from '../core/prompts';
@@ -504,6 +505,7 @@ export class Game {
     this.still = mx || my ? 0 : this.still + dt;
     if (input.active) this.looked += (Math.abs(mx) + Math.abs(my)) * s + (G.walking && input.held('ArrowLeft') !== input.held('ArrowRight') ? 1.9 * dt : 0);
     if (input.hit('F3') || input.hit('Backquote')) hud.toggleDebug();
+    if (hud.debugOpen === true && this.settled) tryout(this);
     if (!this.settled && this.tabs()) return;
     if (!this.settled || !input.active) { this.wheel.close(); if (this.settled && this.studio !== null) this.pose(dt); this.view(dt, zoom); this.shelter(dt); this.sites.update(world, P.x, P.z, dt); this.others(world, dt); return; }
 

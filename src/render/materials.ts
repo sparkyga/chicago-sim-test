@@ -5,7 +5,7 @@ import { G, YEAR } from './leaves';
 import { DRIFT_LIFT, DRIFT_V, FAR_SNOW, TURF, TURF_GLSL } from './turf';
 import { BEAM, GROUND, LIB, SPRAWL, SURFACE, UNDER } from './glsl';
 import { FACADE } from './walls';
-import { LIGHTS, PATCH, seasoned } from './patch';
+import { LIGHTS, PATCH, seasoned, within } from './patch';
 
 const color = (h: number) => new THREE.Color().setHex(h, THREE.SRGBColorSpace);
 const v3 = (c: THREE.Color) => new THREE.Vector3(c.r, c.g, c.b);
@@ -78,6 +78,10 @@ export const U = {
   /** What a show does to lamps and windows, see patch.ts. */
   ...LIGHTS,
 };
+
+/** How much snow covers the ground here, and how wet it is: for steps, tires and whatever else is no picture. Not `U.uSnow`, which knows nothing of a patch of another season. */
+export const snowAt = (x: number, z: number) => { const k = within(x, z); return U.uSnow.value * (1 - k) + PATCH.uIn.value[0].y * k; };
+export const wetAt = (x: number, z: number) => { const k = within(x, z); return U.uWet.value * (1 - k) + PATCH.uIn.value[0].x * k; };
 
 interface Patch {
   name: string;
