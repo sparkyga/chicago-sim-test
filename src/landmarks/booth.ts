@@ -20,7 +20,7 @@ import { E, ease } from './shows/kit';
 const { min, max, exp, tan, atan, floor, PI } = Math;
 const A = key('KeyA', 'A', 'Other way'), D = key('KeyD', 'D', 'Next'), SPACE = (l: string) => key('Space', 'Space', l), K = key('KeyK', 'K', 'Save');
 /** Seconds from one flash to the next; longer when there is something to read. */
-const WAIT = 4.1, READ = 6.4;
+const WAIT = 3.7, READ = 6;
 type Phase = 'in' | 'shot' | 'after' | 'work' | 'drop' | 'strip' | 'frame';
 /** For the suites. */
 export const booths: Booth[] = [];
@@ -64,7 +64,7 @@ export class Booth {
     this.parts = p; this.wall = wall; wall.mesh.position.set(BOX.deep + 0.018, FRAME.y, FRAME.z); this.shown = null;
     return B.built({
       extra: [p.curtain, p.inside, p.strip, wall.mesh, ...p.signs], rooms: [{ x: cx, z: cz, a: SPOT.a, hx: BOX.deep / 2 + 0.03, hz: (BOX.half - BOX.wall) / 2 + 0.03, y0: y - 0.1, y1: y + BOX.high, color: 0xffe9c4, level: 0.95, keep: 0.1 }],
-      update: (_dt: number, dist: number) => { if (dist < 55) this.hang(); },
+      update: (_dt: number, dist: number) => { if (dist < 20 && this.g.garage.walking) this.hang(); },
       dispose: () => { this.parts = null; this.wall = null; wall.map.dispose(); },
     });
   }
@@ -113,7 +113,7 @@ export class Booth {
   private enter() { const P = this.g.player; if (this.act) return; this.from = [P.x, P.y, P.z]; }
   private begin(title: string, keys: Key[]) {
     const { g } = this, P = g.player; P.autoRun = false;
-    const act: Act = { title, keys, game: 'booth', music: 'none', update: (dt) => this.update(dt), view: (_dt, cam) => this.view(cam), pose: (dt) => this.pose(dt), cancel: () => this.done() };
+    const act: Act = { title, keys, game: 'booth', music: 'none', why: 'There is no room for that in here.', update: (dt) => this.update(dt), view: (_dt, cam) => this.view(cam), pose: (dt) => this.pose(dt), cancel: () => this.done() };
     this.act = null; if (g.act && g.act !== act) g.act.cancel?.(); this.act = act; g.act = act; // what lies on the stool in the meantime is nobody's business
   }
   private keys(): Key[] {

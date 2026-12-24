@@ -150,7 +150,7 @@ export class Double {
   // ----------------------------------------------------------- the middle --
   meet() {
     const { g } = this, P = g.player, dx = this.x - P.x, dz = this.z - P.z, yaw = Math.atan2(-dx, -dz), has = (g.store.data.fish.junk.boot ?? 0) > 0, kind: Kind = g.quests.has('double') ? 'only' : has ? 'full' : 'short', s = sin(yaw), c = cos(yaw);
-    const act: Act = { title: '', keys: [E('Step back'), VIEW], music: 'none', update: (dt) => this.step(dt), pose: (dt) => { const R = g.avatar.root, m = this.meeting; if (!m) return; R.visible = true; R.position.set(P.x, P.y, P.z); R.rotation.set(0, m.yaw + PI / 2, 0); g.avatar.update(dt, 'ride', 0, { pose: mine(m.t, m.kind, sin(this.T * 0.9)) }); this.gear(); }, view: (dt, cam) => this.view(dt, cam), cancel: () => this.part() };
+    const act: Act = { title: '', keys: [E('Step back'), VIEW], music: 'none', easy: true, update: (dt) => this.step(dt), pose: (dt) => { const R = g.avatar.root, m = this.meeting; if (!m) return; R.visible = true; R.position.set(P.x, P.y, P.z); R.rotation.set(0, m.yaw + PI / 2, 0); g.avatar.update(dt, 'ride', 0, { pose: mine(m.t, m.kind, sin(this.T * 0.9)) }); this.gear(); }, view: (dt, cam) => this.view(dt, cam), cancel: () => this.part() };
     // The palm of the right hand is ahead and a little to the right, and between two such hands lies the middle of the street.
     this.meeting = { kind, t: 0, act, own: null, other: null, x: MIDDLE.x + s * PALM[0] - c * PALM[2], z: MIDDLE.z + c * PALM[0] + s * PALM[2], from: [P.x, P.z], yaw, done: 0 }; this.go('met'); this.him!.change(0.25); P.autoRun = false; this.block(false); g.act = act;
   }
