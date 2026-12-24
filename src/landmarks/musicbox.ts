@@ -124,7 +124,7 @@ export function musicbox(g: Game) {
     }
     if (x > IN.x0 && x < IN.x1 && z > 4.6 && z < 29.6 && y > -0.4 && y < 1.6 && show.hands) {
       const s = show.seat(x, z, 1.05);
-      if (s) g.prompts.offer({ label: 'Take a seat', dist: s.d + 0.2, act: () => { if (ticket) show.start(s.row, s.k); else { audio.play('nope', 0.5); g.hud.say('You need a ticket. Dot sells them at the street doors.'); } } });
+      if (s && g.claims.free('musicbox', 'film')) g.prompts.offer({ label: 'Take a seat', dist: s.d + 0.2, act: () => { if (ticket) show.start(s.row, s.k); else { audio.play('nope', 0.5); g.hud.say('You need a ticket. Dot sells them at the street doors.'); } } });
     }
   });
 }

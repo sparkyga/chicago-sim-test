@@ -98,8 +98,8 @@ export class Land {
       return;
     }
   }
-  /** Height of the bare ground, or of the water. */
-  private bare(x: number, z: number) { const W = this.g.world, s = W.surface(x, z), c = s.water ? undefined : W.chunkAt(x, z), t = c && this.turf.get(c); return t?.done ? t.y(x - c!.x0, z - c!.z0, s.y) : s.y; }
+  /** Height of the bare ground, or of the water. Snow counts: what is small stands on it. */
+  private bare(x: number, z: number) { const W = this.g.world, s = W.surface(x, z), c = s.water ? undefined : W.chunkAt(x, z), t = c && this.turf.get(c); return (t?.done ? t.y(x - c!.x0, z - c!.z0, s.y) : s.y) + (s.water ? 0 : W.snow(x, z)); }
   /** Height to stand at near `y`: a deck or a floor counts if it is no more than a hop away. */
   ground(x: number, z: number, y?: number) {
     const h = this.bare(x, z), f = y === undefined ? null : this.g.world.floor(x, z, y + 0.3);

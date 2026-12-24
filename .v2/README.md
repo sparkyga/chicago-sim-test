@@ -1,7 +1,7 @@
 # V2: what a builder on a machine of its own needs to know
 
-You are one of several builders who work at the same time on version 2 of a walkable, stylized 3D Chicago that runs in a browser (Three.js, TypeScript, no server). V1 is finished and online for its owner. The lead (another Claude session,
-`session_011MEMNhpJS1pEydhmCRR6pW`) gave you your job, reads your report, reviews your branch and merges it. The owner has agreed to these extra machines and work branches. You cannot ask the owner anything. Decide sensibly, write down what you decided, and go on.
+You are one of several builders who work at the same time on version 2 of a walkable, stylized 3D Chicago that runs in a browser (Three.js, TypeScript, no server). V1 is finished and online for its owner. The lead is the Claude session that started you
+(its id is in your first message); it gave you your job, reads your report, reviews your branch and merges it. The owner has agreed to these extra machines and work branches. You cannot ask the owner anything. Decide sensibly, write down what you decided, and go on.
 This folder `.v2` holds work notes and tools; it is taken out again before V2 is finished. Never put game code into it.
 
 ## What V2 is for
@@ -31,7 +31,8 @@ game-up                # starts the game server on $URL (no reload when files ch
 - Commit messages in the style of `git log`: plain sentences about what changed. No mention of a model except the co-author line that your own instructions ask for.
 - Scratch files, pictures and films go to `$OUT` (`/tmp/v2out`), not into the repository.
 - The machine is yours alone: 4 cores, 16 GB, no graphics card (browsers draw in software and take a core or more each). Two heavy things at a time: put `slot web` in front of browser work and `slot cpu` in front of simulations if you run several things or helpers at once. A bash call may run 10 minutes at most.
-- You may use up to three helpers (subagents) at a time for separate parts of your job or as independent critics; give them the same rules, let them work in different files or in git worktrees, and check what they bring.
+- **Be economical, not less careful.** The owner's usage has a limit. Read the parts of files you need, not everything. Do not read a big output twice. No helpers (subagents) unless your job falls into two large parts that do not touch; one independent critic at the end is fine. Pictures of several moments on one sheet
+  instead of one by one. While something runs for minutes, wait for it in one command, do not look every few seconds. Suites near your change as often as you like, the full headless set once, at the end.
 
 ## How to build
 
@@ -45,6 +46,7 @@ game-up                # starts the game server on $URL (no reload when files ch
 7. New progress goes through `g.store.data` with defaults, so old saves load (`src/core/save.ts`: only fields that exist in `FRESH` with the same type are read; `counts`, `best`, `quests` are open dictionaries). New settings go into `DEFAULTS` in `src/core/settings.ts`.
 8. New in V2: `src/anim/rig.ts` is the common skeleton of all people; `g.quests.add({ … steps, secret, count })`, `g.quests.step(id)`, `g.games.add({ … spots, medals })`. More is coming to the common branch while you work: merge it now and then, and always before you hand in; solve conflicts so that both sides keep working.
 
+- `src/landmarks/shows/` (cues, a lens that leans in, speech without voices), `g.claims`, `g.news`, clothes from modules, pages in the gesture wheel, seats on every bench: `.v2/reports/kit.md`. The new body, the walking engine and the library of recorded movements: `.v2/reports/figure-2.md`, `.v2/reports/moves.md`.
 - Several builders depend on each other (race → plane; HUD pages → race and music; body and walking engine → games). When a part that others wait for is usable, push it, write `.v2/reports/<job>-1.md` with the exact interface, and tell the lead in two lines; the lead merges it into the common branch. You find other builders' unfinished work on `origin/claude/v2-<job>`.
 
 ## Tests
@@ -62,5 +64,5 @@ game-up                # starts the game server on $URL (no reload when files ch
 ## Handing in
 
 1. Write `.v2/reports/<your job>.md`: what you built and where, decisions, how you tested with real numbers, what is wrong or approximate (for `LOG.md`), what others must know to use it. Put the two to four best pictures (jpg, under 400 KB each) beside it. Commit, merge the common branch, test, push.
-2. Send the lead one message with `mcp__claude-code-remote__send_message` (session_id `session_011MEMNhpJS1pEydhmCRR6pW`, load the tool with ToolSearch if needed): job, branch, last commit, at most 20 lines of report, what the lead must decide or do. Honest about weak spots; the lead will look.
-3. Then stop. Remarks from the lead may come back as a message; go on with them in the same branch.
+2. Send the lead (the session named in your first message) one message with `mcp__claude-code-remote__send_message` (load the tool with ToolSearch if needed): job, branch, last commit, at most 20 lines of report, what the lead must decide or do. Honest about weak spots; the lead will look.
+3. Stop your servers and test runs, then end your turn. Remarks from the lead may come back as a message; go on with them in the same branch.

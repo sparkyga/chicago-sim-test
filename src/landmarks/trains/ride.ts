@@ -1,9 +1,9 @@
-import type * as THREE from 'three';
+import * as THREE from 'three';
 import { audio } from '../../core/audio';
 import { key } from '../../core/input';
 import type { Pose as Figure } from '../../game/avatar';
 import type { Act, Game } from '../../game/game';
-import { EYE } from '../../player/player';
+import { EYE, OWN } from '../../player/player';
 import { U } from '../../render/materials';
 import type { Room } from '../../render/rooms';
 import { DOOR, GAPE, INNER, SEATS, SIDE } from './car';
@@ -233,7 +233,7 @@ export class Ride {
       cam.position.set(Q.x + t.x * c + z * s, P.eyeY + roll * t.z, Q.z - t.x * s + z * c);
       const along = P.yaw - (Q.a - Math.PI / 2);
       cam.rotation.set(P.pitch + Q.p * Math.cos(along) + roll * Math.sin(along), P.yaw, -roll * Math.cos(along) + Q.p * Math.sin(along));
-      return true;
+      return g.under(dt, cam.position, t.seat < 0);
     }
     // Outside: look for a height from which nothing stands in the way.
     P.pitch = Math.max(-1.35, Math.min(0.12, P.pitch));
@@ -249,15 +249,20 @@ export class Ride {
     return true;
   }
 
-  /** The avatar is only seen from outside. */
+  /** Sitting or standing in the car. Inside the player sees their own body, which leans with the car. */
   private pose(dt: number) {
-    const { g } = this, t = this.trip!, A = g.avatar, P = g.player;
-    A.root.visible = t.outside;
-    if (!t.outside) return;
-    A.root.position.set(P.x, P.y, P.z);
-    if (t.seat >= 0) { A.root.rotation.set(0, t.a + SEATS[t.seat][2], 0); A.update(dt, 'ride', 0, { pose: SIT }); } else { A.root.rotation.set(0, t.inYaw + Math.PI / 2, 0); A.update(dt, 'stand', 0, { on: Q }); }
+    const { g } = this, t = this.trip!, A = g.avatar, P = g.player, R = A.root, sits = t.seat >= 0, yaw = sits ? t.a + SEATS[t.seat][2] : (t.outside ? t.inYaw : P.yaw) + Math.PI / 2;
+    t.tr.line.car(Fleet.carAt(t.tr, t.car), Q);
+    R.position.set(P.x, P.y, P.z); R.rotation.set(0, yaw, 0);
+    if (!t.outside && !sits) R.scale.setScalar(OWN);
+    if (sits) A.update(dt, 'ride', 0, { pose: SIT }); else A.update(dt, 'stand', 0, { on: Q });
+    if (t.outside) return;
+    const roll = sway(t.tr, t.car, this.fleet.clock);
+    R.position.y += roll * t.z;
+    R.quaternion.setFromEuler(TILT.set(-roll, Q.a, Q.p, 'YZX')).multiply(TURN.setFromAxisAngle(UP, yaw - Q.a));
   }
 }
 
+const TILT = new THREE.Euler(), TURN = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
 const Q: Pose = { x: 0, y: 0, z: 0, a: 0, p: 0 }, F: Pose = { x: 0, y: 0, z: 0, a: 0, p: 0 }, L = { x: 0, y: 0, z: 0 };
 const SIT: Figure = { hip: [-0.04, 0.52, 0], lean: -0.06, hands: [[0.27, 0.575, 0.12], [0.27, 0.575, -0.12]], palm: [[0, -1, 0], [0, -1, 0]], tips: [[1, -0.12, -0.12], [1, -0.12, 0.12]], seat: true, feet: [[0.42, 0.08, 0.1], [0.42, 0.08, -0.1]], toe: [0, 0] };

@@ -145,7 +145,7 @@ class Milking {
   }
 
   private update(dt: number) {
-    const { g } = this, F = MILKING.floor, r = g.input.move(false)[1], sides = [g.input.hit('KeyA') || r < -0.5 ? -1 : 0, g.input.hit('KeyD') || r > 0.5 ? 1 : 0];
+    const { g } = this, F = MILKING.floor, r = g.input.move(false)[1], I = g.input, sides = [I.hit('KeyA') || I.hit('ArrowLeft') || r < -0.5 ? -1 : 0, I.hit('KeyD') || I.hit('ArrowRight') || r > 0.5 ? 1 : 0];
     this.pull = [this.pull[0] * Math.exp(-7 * dt), this.pull[1] * Math.exp(-7 * dt)];
     if ((this.jet -= dt) <= 0) this.spurt.visible = false;
     if (g.input.hit('KeyE')) { g.input.eat('KeyE'); this.stand(); return; }
