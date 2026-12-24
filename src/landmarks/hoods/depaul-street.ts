@@ -1,7 +1,8 @@
 import { M } from '../../game/art';
+import type { Shape } from '../../world/build/shape';
 import { arc, steps } from '../exteriors/masonry';
-import { SERIF, write, type Kit } from '../exteriors/kit';
-import { type XZ } from '../exteriors/roofs';
+import { SERIF, write, type Draw, type Kit } from '../exteriors/kit';
+import { roofed, square, type XZ } from '../exteriors/roofs';
 import { bays, brick } from './depaul-halls';
 import { B, body, course, CUT, face, light, spots } from './depaul-parts';
 import { rnd } from '../exteriors/townhouses';
@@ -56,3 +57,34 @@ export function racine(k: Kit) {
   porch(k, -536.2, 1.7, 0x8fa9bb, 0x8a6660); porch(k, -532.7, 1.65, 0x8fa9bb, 0x8a6660); porch(k, -496.5, 1.2, 0x8fa9bb, 0xb5aea0); { const q = k.at(-684.75, -517.75, Math.PI, k.ground(-687.5, -517.8)); q.floor(0, -1.4, 1.2, 1.4, 1.65, 0x6a3a34, CUT, 1.9); steps(q, 1.2, 3.0, 1.65, 0, 2.6, 0x6a3a34, [1.2, -1.2], false); }
 }
 
+
+/** People in warm colours who lift their arms, a sun behind them: a wall painting of our own in the place of the real one. */
+const dance = (n: number): Draw => (c, w, h) => {
+  const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, ['#f0b93c', '#d8672f', '#3f6fa8'][n % 3]); g.addColorStop(1, ['#b8452c', '#f0c04a', '#e39a3c'][n % 3]); c.fillStyle = g; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(255,236,180,.55)'; c.beginPath(); c.arc(w * 0.5, h * 0.3, h * 0.24, 0, 7); c.fill();
+  c.lineCap = 'round'; c.lineJoin = 'round'; for (let i = 0; i < 3; i++) { const x = w * (0.22 + i * 0.28), s = h * (0.9 + ((i + n) % 2) * 0.12), y = h, skin = ['#6b3d28', '#a5673f', '#3d2419', '#c88a5c'][(i + n) % 4], cloth = ['#2f5fa0', '#c23a2e', '#efe3c4', '#3d8a5a', '#e8a22e'][(i * 2 + n) % 5];
+    c.strokeStyle = skin; c.lineWidth = s * 0.055; const a = ((i + n) % 3) * 0.05; c.beginPath(); c.moveTo(x, y - s * 0.52); c.quadraticCurveTo(x - w * 0.1, y - s * 0.62, x - w * (0.08 + a), y - s * 0.86); c.moveTo(x, y - s * 0.52); c.quadraticCurveTo(x + w * 0.1, y - s * 0.6, x + w * (0.1 - a), y - s * 0.82); c.stroke(); c.fillStyle = cloth; c.beginPath(); c.moveTo(x - w * 0.04, y - s * 0.55); c.lineTo(x + w * 0.04, y - s * 0.55); c.lineTo(x + w * 0.13, y); c.lineTo(x - w * 0.13, y); c.fill(); c.fillStyle = skin; c.beginPath(); c.ellipse(x + w * 0.01, y - s * 0.66, s * 0.055, s * 0.07, 0.1, 0, 7); c.fill(); }
+};
+/** Pointed window in the frame of a wall: glass, a stone frame, two bars. */
+function pointed(S: Shape, x: number, y: number, z: number, w: number, h: number, trim: number, frame = 0.16) {
+  const r = w / 2, s = y + h - r * 1.6, t = (e: number, d: number, c: number, m = 0) => { S.quad([d, y, z + r + e], [d, y, z - r - e], [d, s, z - r - e], [d, s, z + r + e], c, m); S.quad([d, s, z + r + e], [d, s, z - r - e], [d, s + r * 1.05 + e * 0.6, z - r * 0.62 - e * 0.7], [d, s + r * 1.05 + e * 0.6, z + r * 0.62 + e * 0.7], c, m); S.quad([d, s + r * 1.05 + e * 0.6, z + r * 0.62 + e * 0.7], [d, s + r * 1.05 + e * 0.6, z - r * 0.62 - e * 0.7], [d, y + h + e, z], [d, y + h + e, z], c, m); };
+  t(frame, x + 0.03, trim, CUT); t(0, x + 0.05, 0x4a4a62, M.WINDOW); face(S, x + 0.07, z - 0.04, z + 0.04, y, y + h - 0.1, trim); for (let v = y + 1.1; v < s; v += 1.1) face(S, x + 0.065, z - r, z + r, v - 0.025, v + 0.025, 0x3a3f42);
+}
+/** Holy Covenant on Diversey at Wilton, after pictures on the pages of the parish: red brick with a foot of pale stone, a tower on the corner with the door under it, a roof of shingles that comes down
+ *  low, with small pointed dormers, and a painted wall along Wilton. */
+export function covenant(k: Kit) {
+  const br = 0x87493c, st = 0xbab19c, sh = 0x786d62, y = k.ground(-205, -1400), E = 4.7, RT = 13.4, X = -202.6, p = k.at(X, -1380, 0, y), D = p.draw, W0 = -6.5, W1 = 6.7, N = -15.6, S0 = 16.3;
+  const ringN: XZ[] = [[W0, N], [W0, S0], [W1, S0], [W1, N]]; p.block(ringN, -1, E);
+  ringN.forEach((a, i) => { const b = ringN[(i + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]); p.frame((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, Math.atan2(-(b[0] - a[0]), -(b[1] - a[1]))); face(D, 0, -l / 2, l / 2, -1, E, br, B); if (i !== 2) { face(D, 0.05, -l / 2, l / 2, -1, 0.9, st, M.STONE); course(D, 0.95, l, 0.16, st, 0.12); } if (i === 1 || i === 3) for (const z of [-3.6, 0, 3.6]) { pointed(D, 0, i === 3 ? 2.2 : 1.6, z, 1.25, i === 3 ? 3.4 : 2.6, st); } if (i === 2) for (const z of [-10, -5, 0, 5, 10]) pointed(D, 0, 1.6, z, 1.2, 2.6, st); });
+  // Wilton: pointed windows with paintings between them.
+  p.frame(W0, 0, 0, Math.PI); for (let j = 0; j < 5; j++) { const z = 7.6 - j * 4.4; if (j) pointed(D, 0, 1.3, z + 2.2, 1.3, 2.9, st); p.board(2.5, 3.5, dance(j), 0.06, 2.75, z, { on: true, px: 60 }); } p.frame();
+  roofed(p, [0.1, N], [0.1, S0], 6.7, E, RT, sh, M.SHINGLE, { wall: br, wallCode: B, over: 0.3 });
+  const at = (h: number) => 6.7 * (1 - (h - E) / (RT - E)); for (const s of [1, -1]) for (const z of [-6.5, -1.5, 3.5]) { const h = 7.4, x = 0.1 + s * (at(h) + 0.05), t = 1.5, b = 0.1 + s * at(h + t); D.quad([x, h, z + 1], [x, h, z - 1], [x, h + t, z], [x, h + t, z], 0x4a5a52, M.WINDOW, true); for (const e of [1, -1]) { D.quad([x + s * 0.15, h - 0.1, z + e * 1.15], [x + s * 0.15, h + t + 0.1, z], [b, h + t + 0.1, z], [0.1 + s * at(h), h - 0.1, z + e * 1.15], sh, M.SHINGLE, true); D.beam([x + s * 0.1, h - 0.05, z + e * 1.08], [x + s * 0.1, h + t + 0.05, z], 0.12, 0x4f463e); } } // dormers
+  // A cross gable toward Wilton near the south end, and the gable on Diversey with three lancets.
+  { const z = 11.8; D.quad([W0 - 0.35, E - 0.6, z - 3.4], [W0 - 0.35, E - 0.6, z + 3.4], [W0 - 0.35, 10.6, z], [W0 - 0.35, 10.6, z], br, B, true); D.box(W0 - 0.17, (E - 1.6) / 2, z, 0.34, E + 0.4, 6.8, br, B, 'b'); for (const e of [1, -1]) { D.quad([W0 - 0.5, E - 0.7, z + e * 3.6], [W0 - 0.5, 10.75, z], [-1.4, 10.75, z], [-6, E - 0.2, z + e * 3.6], sh, M.SHINGLE, true); D.beam([W0 - 0.5, E - 0.7, z + e * 3.6], [W0 - 0.5, 10.8, z], 0.3, st, CUT); } p.frame(W0 - 0.35, 0, z, Math.PI); pointed(D, 0, 5, 0, 1.6, 3.4, st); p.frame(); }
+  p.frame(0, 0, N, Math.PI / 2); for (const [z, h] of [[-3.0, 4.0], [-1.2, 5.2], [0.6, 4.0]]) pointed(D, 0.02, 5.9, z, 1.0, h, st); for (const e of [1, -1]) D.beam([0.05, E, e * 6.8 - 0.1], [0.05, RT + 0.15, -0.1], 0.36, st, CUT); p.frame();
+  // The little turret at the far corner, the tower on the near one.
+  { const x = W1 - 0.4, z = N - 0.3; D.cyl(x, z, -1, 7.8, 1.25, 1.25, 8, br, B, false); D.cyl(x, z, 7.7, 8, 1.4, 1.4, 8, st, CUT); D.cyl(x, z, 8, 11.2, 1.45, 0.05, 8, 0x5d6a70, M.SHINGLE); p.post(x, z, 1.25, -1, 8); }
+  const tx = -3.9, tz = -14.4, h = 2.75; p.block([[tx - h, tz - h], [tx - h, tz + h], [tx + h, tz + h], [tx + h, tz - h]], -1, 16.4); square(D, tx, tz, -1, 6, h + 0.12, h + 0.12, st, M.STONE); square(D, tx, tz, 6, 13.4, h, h, br, B); square(D, tx, tz, 13.4, 16.2, h - 0.5, h - 0.5, 0x2f2a28); for (const a of [1, -1]) for (const b of [1, -1]) D.box(tx + a * (h - 0.35), 14.8, tz + b * (h - 0.35), 0.7, 2.9, 0.7, br, B, 'bt'); square(D, tx, tz, 16.1, 16.5, h + 0.55, h + 0.55, 0x5b4238, 0, 0, true); square(D, tx, tz, 16.5, 20.6, h + 0.5, 0.05, 0x6d463a, M.SHINGLE); D.ball(tx, 20.7, tz, 0.16, 0.3, 0.16, 6, 0x5b4238);
+  for (let i = 0; i < 4; i++) { p.frame(tx + Math.cos((i * Math.PI) / 2) * h, 0, tz - Math.sin((i * Math.PI) / 2) * h, (i * Math.PI) / 2); course(D, 6, h * 2, 0.3, st, 0.2); course(D, 13.3, h * 2, 0.36, st, 0.2); for (const z of [-0.6, 0.6]) D.box(-0.25, 14.8, z, 0.4, 2.8, 0.3, br, B, 'bt'); if (i === 1 || i === 2) { for (const z of [-0.75, 0.75]) pointed(D, 0, 7, z, 0.9, 5.4, st, 0.12); if (i === 2) pointed(D, 0.12, 1.6, 0, 1.1, 2.9, 0xd2c9b4); } }
+  { p.frame(tx, 0, tz - h, Math.PI / 2); pointed(D, 0.12, 0.3, 0, 2.2, 4.2, 0xd2c9b4, 0.34); D.box(0.22, 1.5, 0, 0.12, 2.6, 2.1, 0x9c2c22, M.BOARDS, 'kb'); face(D, 0.29, -0.03, 0.03, 0.2, 2.8, 0x4a1712); p.thin.quad([0.2, 4.8, 0], [1.6, 3.2, 1.35], [1.6, 3.2, -1.35], [0.2, 4.8, 0], 0x23264f, M.FABRIC); for (const s of [1, -1]) p.thin.quad([0.2, 4.8, 0], [0.2, 2.9, s * 1.4], [1.6, 2.9, s * 1.35], [1.6, 3.2, s * 1.35], 0x23264f, M.FABRIC); p.thin.quad([1.6, 2.9, 1.35], [1.6, 2.9, -1.35], [1.6, 3.25, -1.35], [1.6, 3.25, 1.35], 0x23264f, M.FABRIC); p.board(2.5, 0.3, (c, w, v) => { c.fillStyle = '#23264f'; c.fillRect(0, 0, w, v); write(c, 'HOLY COVENANT', w / 2, v / 2, w * 0.9, v * 0.66, '#f1efe8', { font: SERIF, weight: 700 }); }, 1.63, 3.07, 0, { on: true, px: 100 }); D.box(0.6, 0.1, 0, 1.2, 0.4, 3, st, CUT, 'kb'); p.frame(); }
+}

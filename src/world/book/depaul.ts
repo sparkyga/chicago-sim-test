@@ -60,4 +60,5 @@ export const depaul: Page[] = [
   // Lincoln Avenue around Elevate, seen in the pictures of its architects.
   { at: [-153, -827], what: '2506 to 2516 N Lincoln: three storeys of yellow brown brick, shops under black awnings', kind: 'store', floors: 3, wall: 0x86684a, trim: 'limestone', frame: 'white', win: 'pair', head: 'none', top: 'coping', set: 1, bay: 'none', shop: true },
   { at: [-144, -868], what: '2519 N Lincoln: tan plaster in steps with terraces over a floor of brick', kind: 'modern', floors: 4, wall: 0xbba98a, round: true, trim: 'brown', frame: 'brown', win: 'wide', head: 'none', top: 'coping', shop: true },
+  { at: [-203, -1386], what: 'Holy Covenant Church, 925 W Diversey: red brick, a corner tower, a low steep roof, a painted wall on Wilton', kind: 'church', arch: 'pointed', high: 11, wall: 0x87493c, round: true, made: true },
 ];
