@@ -133,7 +133,7 @@ export class Game {
   readonly breakers = new Breakers();
   private breath = new Breath();
   /** The soft dark under the feet of the player. */
-  private sole = new THREE.Mesh(quad(), contactMaterial('feet', 'p = (modelMatrix * vec4(q.x * 0.46, 0.03, q.y * 0.46, 1.0)).xyz;'));
+  private sole = new THREE.Mesh(quad(), contactMaterial('feet', 'dark = 0.7; p = (modelMatrix * vec4(q.x * 0.46, 0.03, q.y * 0.46, 1.0)).xyz;'));
   readonly explore: Explore;
   readonly progress: Progress;
   readonly quests: Quests;
