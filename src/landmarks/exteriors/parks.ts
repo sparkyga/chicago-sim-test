@@ -126,9 +126,9 @@ export function rat(k: Kit) {
     c.clearRect(0, 0, W, H);
     const draw = (col: string, s: number, d = 0) => {
       c.save(); c.translate(W * 0.44 + d, H / 2 + d); c.scale(s, s); c.fillStyle = c.strokeStyle = col; c.lineCap = 'round';
-      c.beginPath(); c.ellipse(0, 0, W * 0.2, H * 0.16, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(W * 0.22, 0, W * 0.1, H * 0.11, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(W * 0.27, -H * 0.08); c.lineTo(W * 0.37, 0); c.lineTo(W * 0.27, H * 0.08); c.fill();
-      for (const e of [1, -1]) { c.beginPath(); c.arc(W * 0.2, e * H * 0.12, W * 0.035, 0, 7); c.fill(); c.lineWidth = W * 0.035; c.beginPath(); c.moveTo(W * 0.1, e * H * 0.1); c.lineTo(W * 0.16, e * H * 0.31); c.moveTo(-W * 0.12, e * H * 0.1); c.lineTo(-W * 0.2, e * H * 0.32); c.stroke(); c.lineWidth = W * 0.014; for (const f of [-1, 0, 1]) { c.beginPath(); c.moveTo(W * 0.16, e * H * 0.31); c.lineTo(W * (0.17 + f * 0.025), e * H * 0.38); c.moveTo(-W * 0.2, e * H * 0.32); c.lineTo(-W * (0.2 + f * 0.025), e * H * 0.39); c.stroke(); } }
-      c.lineWidth = W * 0.022; c.beginPath(); c.moveTo(-W * 0.18, 0); c.bezierCurveTo(-W * 0.3, -H * 0.12, -W * 0.34, H * 0.16, -W * 0.42, 0); c.stroke(); c.restore();
+      c.beginPath(); c.ellipse(-W * 0.02, 0, W * 0.21, H * 0.215, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(W * 0.2, 0, W * 0.12, H * 0.145, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(W * 0.25, -H * 0.12); c.quadraticCurveTo(W * 0.36, -H * 0.06, W * 0.375, 0); c.quadraticCurveTo(W * 0.36, H * 0.06, W * 0.25, H * 0.12); c.fill();
+      for (const e of [1, -1]) { c.beginPath(); c.arc(W * 0.2, e * H * 0.12, W * 0.035, 0, 7); c.fill(); c.lineWidth = W * 0.06; c.beginPath(); c.moveTo(W * 0.1, e * H * 0.12); c.lineTo(W * 0.15, e * H * 0.3); c.moveTo(-W * 0.12, e * H * 0.12); c.lineTo(-W * 0.18, e * H * 0.31); c.stroke(); c.lineWidth = W * 0.02; for (const f of [-1, 0, 1]) { c.beginPath(); c.moveTo(W * 0.16, e * H * 0.31); c.lineTo(W * (0.17 + f * 0.025), e * H * 0.38); c.moveTo(-W * 0.2, e * H * 0.32); c.lineTo(-W * (0.2 + f * 0.025), e * H * 0.39); c.stroke(); } }
+      c.lineWidth = W * 0.034; c.beginPath(); c.moveTo(-W * 0.18, 0); c.bezierCurveTo(-W * 0.3, -H * 0.12, -W * 0.34, H * 0.16, -W * 0.42, 0); c.stroke(); c.restore();
     };
     draw('#efe7d5', 1.05, W * 0.01); draw('#3f392f', 1.01, 0); draw('#847b6c', 0.9, W * 0.016); // the far rim in the light, the wall toward the sun in shadow, a floor darker than the pavement
   }, 0, y + 0.02, 0, { lean: Math.PI / 2, px: 420, cut: true });

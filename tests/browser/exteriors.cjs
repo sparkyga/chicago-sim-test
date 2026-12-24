@@ -101,6 +101,13 @@ const { open, suite } = require('./lib.cjs');
   });
   t.ok(signs.far === 0 && signs.gone === -1 && signs.landed && signs.near === 0, `signs are painted on the way (${signs.far} missing) and before a landing (${signs.near} missing)`);
 
+  // Several places share one sheet of signs. Who suddenly stands at one of them must not see black boards because the middle of the sheet is far.
+  const quarter = await p.evaluate(async () => {
+    const r = []; for (const [n, x, z] of [['clark', -712, -3325], ['waveland', -361, -3226], ['addison', -364, -3022]]) { await sim.teleport(-1300, -2300, 0); sim.advance(0.5); await sim.teleport(x, z, 0); sim.advance(0.15, 0.05); let ok = false; sim.game.sites.live.get(`ext:${n}signs`)?.root.traverse((o) => { if (o.isMesh && o.visible) ok = true; }); r.push([n, ok]); }
+    return r;
+  });
+  t.ok(quarter.every((q) => q[1]), `a shared sheet of signs is there at once at each of its places (${quarter.map((q) => q.join(' ')).join(', ')})`);
+
   // In winter the harbors are empty and the fountains are off.
   const winter = await p.evaluate(async () => {
     const n = async () => { await go(1000, -2560, 1000, -2700); sim.advance(2); const s = sim.game.sites.live.get('ext:belmontharbor'); let c = 0; s?.root.traverse((o) => { if (o.isInstancedMesh) c += o.count; }); return [!!s, c]; };

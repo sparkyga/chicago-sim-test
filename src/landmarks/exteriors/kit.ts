@@ -28,6 +28,8 @@ class Boards {
     if (i === undefined) { i = this.list.push({ w: Math.max(4, Math.round(w)), h: Math.max(4, Math.round(h)), draw, x: 0, y: 0 }) - 1; if (key) this.byKey.set(key, i); }
     this.faces.push({ i, c, r, u, cut });
   }
+  /** Is one of them within r metres of a point, seen from above? */
+  near(x: number, z: number, r: number) { return this.faces.some(({ c }) => Math.hypot(c[0] - x, c[2] - z) < r); }
 
   /** The mesh stays hidden until `paint` has run through all pictures. It stops after `ms` milliseconds and says whether it is done.
    *  The largest signs come first in it, `from` says how much of it is at least `w` metres wide. */
@@ -178,8 +180,9 @@ export class Kit {
     let body: Layered | null = null, signs: Layered | null = null;
     if (this.T.v) fold(this.S, this.T);
     if (this.S.v) { const g = this.S.done(), sizes = sortBySize(g, this.S.whole, this.closed), m = hull(g); root.add(m); body = new Layered(m, sizes.from); }
-    // Signs are painted a little at a time while the player is still on the way, and at once when he is near or on a jump.
-    if (b) { let done = false; root.add(b.mesh); signs = new Layered(b.mesh, b.from, SIGN_PX); this.each.unshift((dt, d) => { if (!done) done = b.paint(d < 110 || !this.g.settled ? Infinity : Math.max(3, dt * 250)); if (done) b.mesh.visible = signs!.see(eye, focal()); }); }
+    // Signs are painted a little at a time while the player is still on the way, and at once when he is near one of them or on a jump.
+    const P = this.g.player, close = () => this.boards.near(P.x - this.x, P.z - this.z, 90);
+    if (b) { let done = false; root.add(b.mesh); signs = new Layered(b.mesh, b.from, SIGN_PX); this.each.unshift((dt) => { if (!done) done = b.paint(!this.g.settled || close() ? Infinity : Math.max(3, dt * 250)); if (done) b.mesh.visible = signs!.see(eye, focal()); }); }
     // Only what is large enough on the screen is drawn.
     this.each.unshift(() => { eye.copy(camera.position).sub(root.position); if (body) body.mesh.visible = body.see(eye, focal()); for (const o of this.extra) if (o.userData.reach) o.visible = near(o, eye); });
     if (this.extra.length) root.add(...this.extra);

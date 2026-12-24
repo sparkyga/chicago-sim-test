@@ -15,6 +15,7 @@ export function centerOnHalsted(k: Kit) {
   // Corner: four storeys of glass. Behind it on Halsted two storeys of glass over a stone wall, and a set-back top.
   const corner = R(2, -3222.4, -3207), long = R(-13.4, -3207, -3176), west = R(-18.2, -3221.4, -3176, 2), top = R(-10, -3207, -3178, 19), gym = R(-16, -3176, -3152, 9);
   volume(p, corner, 4.2, 18.9, metal, 0); volume(p, R(2.2, -3222.2, -3207, 25.35), -0.6, 4.2, slab, 0, { parapet: 0 });
+  D.box(-1.15, 4.24, -41.7, 1.2, 0.18, 15.6, slab); D.box(-12.7, 4.24, -49.25, 24, 0.18, 0.7, slab); // the underside where the glass above stands out
   volume(p, long, -0.6, 11.6, stone, CUT); volume(p, west, -0.6, 11.6, 0xb98f73, B); volume(p, top, 11.2, 14.8, metal, 0); volume(p, gym, -0.6, 15.6, 0xe9ebe8, 0);
   each(p, corner, (S, l, i) => { curtain(S, 0.03, 4.3, 18.7, -l / 2, l / 2, Math.round(l / 1.9), 7, { seed: i + 3, lit: 0.5 }); S.box(0.08, 18.85, 0, 0.3, 0.2, l + 0.3, metal, 0, 'k'); });
   each(p, top, (S, l) => { curtain(S, 0.03, 12, 14, -l / 2, l / 2, Math.round(l / 2.2), 1, { seed: 9, lit: 0.25 }); });

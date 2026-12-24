@@ -260,7 +260,7 @@ export function theatre(B: Builder, board: Board): THREE.Object3D[] {
   B.block(C.map(([x, z]): [number, number] => [x, z]), s0, s1 + 0.1);
   for (const s of [1, -1]) {
     const w = Math.hypot(bx1 - bx0, t1 - t0), ux = (bx1 - bx0) / w, uz = (t1 - t0) / w, f = s > 0 ? new Face(S, bx0, 0, bz + t0, ux, uz) : new Face(S, bx1, 0, bz - t1, -ux, uz), lh = 1.42, lw = 1.02;
-    [...'MUSIC'].forEach((ch, i) => { const v = s1 - 0.3 - lh - i * 1.92; neon(f, ch, w / 2 - lw / 2, v, lw, lh, 0.16, 0.135); for (const e of [v + 0.3, v + lh - 0.3]) f.bar(0, e, w, e + 0.05, 0, 0.13, IRON, 0, 'tb'); });
+    [...'MUSIC'].forEach((ch, i) => { const v = s1 - 0.3 - lh - i * 1.92; f.bar(w / 2 - lw / 2 - 0.05, v - 0.08, w / 2 + lw / 2 + 0.05, v + lh + 0.08, 0.02, 0.05, 0x1b1c1c); neon(f, ch, w / 2 - lw / 2, v, lw, lh, 0.16, 0.135); for (const e of [v + 0.3, v + lh - 0.3]) f.bar(0, e, w, e + 0.05, 0, 0.13, IRON, 0, 'tb'); });
     f.bar(-0.75, 7.0, w + 0.75, 7.08, 0, 0.13, IRON); f.bar(-0.75, 8.0, w + 0.75, 8.08, 0, 0.13, IRON); [...'BOX'].forEach((ch, i) => neon(f, ch, w / 2 - 1.25 + i * 0.87, 7.0, 0.74, 1.12, 0.16, 0.135));
   }
   return [bulbs.mesh(), new THREE.Mesh(g, mat)];
