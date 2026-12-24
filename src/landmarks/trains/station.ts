@@ -66,7 +66,7 @@ class Track {
     };
     for (let s = s0 - 84; s <= s0 + 84; s += 0.8) run(s, false);
     for (let i = 0; i < cars; i++) run(s0 + ((cars - 1) / 2 - i) * PITCH, true);
-    for (const k of [0, 1]) for (const [i, d] of doors[k]) { const a = k ? this.right : this.left; for (const e of [i - 1, i, i + 1]) if (a[e] > d) a[e] = d; }
+    for (const k of [0, 1]) for (const [i, d] of doors[k]) { const a = k ? this.right : this.left; for (const e of [i - 1, i, i + 1]) if (a[e] > d) a[e] = Math.max(d, a[e] - 0.03); } // the doors stay close, and no car that rolls through touches it
   }
 }
 
