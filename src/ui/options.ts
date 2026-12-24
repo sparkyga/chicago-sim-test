@@ -2,7 +2,11 @@ import { packSave, unpackSave } from '../core/save';
 import { saveSettings, type Settings } from '../core/settings';
 import type { Game } from '../game/game';
 import { button, el, text } from './dom';
+import { part } from './kit';
+import { parts, reveal, shown } from './map';
 import type { Desk, Kit } from './pages';
+import { Preview } from './preview';
+import { COLORS, preset, PRESETS, SHOWN } from './screen';
 
 /** Fill the screen, where the browser allows it. */
 export const fullscreen = (on: boolean) => (on ? document.documentElement.requestFullscreen({ navigationUI: 'hide' }) : document.exitFullscreen()).catch(() => {});
@@ -45,10 +49,42 @@ export function options(g: Game) {
     k.toggle('shadows', 'Shadows'),
     k.toggle('auto', 'Adjust by itself', 'Lowers the picture settings when it runs slowly'),
     k.toggle('calm', 'Save battery', 'At most 30 frames a second')) });
-  O.add({ id: 'screen', title: 'On screen', build: (k) => block(
-    document.fullscreenEnabled ? k.line('Full screen', button(document.fullscreenElement ? 'Leave' : 'Turn on', () => { void fullscreen(!document.fullscreenElement).then(k.again); }, 'plain')) : null,
-    k.toggle('minimap', 'Small map'),
-    g.hud.touch ? null : k.toggle('hints', 'Key hints')) });
+
+  // The screen: ready-made sets, a switch for every part, and a small picture of it all that follows at once.
+  const s = g.settings, percent = (v: number) => `${Math.round(v * 100)}%`, save = () => { saveSettings(s); g.applySettings(); };
+  Preview.parts(Object.fromEntries(SHOWN.map((p) => [p.key, p.el])));
+  let view: Preview | null = null;
+  const picture = () => (view ??= g.mirror && new Preview(g.mirror, s)), look = () => { if (view?.el.isConnected) view.draw(); };
+  g.onSettings.push(look);
+  /** Buttons that are on or off, side by side. */
+  const switches = (l: { name: string; note?: string; on: boolean; act: () => void }[]) => el('div', 'switches', ...l.map((q) => { const b = button('', q.act, q.on ? 'on' : ''); b.append(el('span', '', q.name, q.note ? el('small', '', q.note) : null), el('b', '', q.on ? 'On' : 'Off')); b.setAttribute('aria-pressed', String(q.on)); return b; }));
+  O.add({ id: 'screen', title: 'On screen', build: (k) => {
+    const now = preset(s), v = picture();
+    const sets = el('div', 'sets', ...PRESETS.map((p) => { const b = button('', () => { Object.assign(s, p.set); save(); view?.touch(''); k.again(); }, p === now ? 'on' : ''); b.append(el('b', '', p.name), el('span', '', p.note)); b.setAttribute('aria-pressed', String(p === now)); return b; }));
+    if (v) v.draw();
+    return el('div', 'screens', el('div', 'fix', sets, v ? el('div', 'view', v.el, el('p', '', now ? now.name : 'Your own')) : null), el('div', 'rest',
+      k.slide('uiScale', 'Size', 0.8, 1.4, 0.05, percent, 'As far as there is room'),
+      k.slide('uiBack', 'Background', 0.3, 1, 0.05, percent, 'How solid the dark boxes are'),
+      k.line('Color', el('div', 'tints', ...COLORS.map(([c, name]) => { const b = button('', () => { s.uiColor = c; save(); k.again(); }); b.style.setProperty('--c', c); b.setAttribute('aria-label', name); b.title = name; b.setAttribute('aria-pressed', String(s.uiColor === c)); return b; })), 'Bars, marks and what is chosen'),
+      document.fullscreenEnabled ? k.line('Full screen', button(document.fullscreenElement ? 'Leave' : 'Turn on', () => { void fullscreen(!document.fullscreenElement).then(k.again); }, 'plain')) : null,
+      part('Parts', switches(SHOWN.filter((p) => !(p.keys && g.hud.touch)).map((p) => ({ name: p.name, note: p.note, on: s[p.key], act: () => { s[p.key] = !s[p.key]; save(); view?.touch(p.key); k.again(); } }))))));
+  } });
+
+  // Both maps, with the small one at its real size beside it.
+  let demo: ReturnType<NonNullable<typeof g.mirror>['map']> | null = null;
+  g.onSettings.push(() => { if (demo?.el.isConnected) demo.draw(); });
+  O.add({ id: 'maps', title: 'Maps', build: (k) => {
+    demo ??= g.mirror?.map() ?? null;
+    if (demo) requestAnimationFrame(() => demo!.draw());
+    return el('div', 'screens maps', demo ? el('div', 'view hud', demo.el) : null, el('div', 'rest',
+      k.toggle('minimap', 'Small map'),
+      k.slide('mapSize', 'Size', 0.7, 1.6, 0.05, percent, 'Larger shows more'),
+      k.slide('mapZoom', 'Zoom', 0.5, 2, 0.05, percent),
+      k.pick('mapTurn', 'Up is', [[false, 'North'], [true, 'Where I look']]),
+      k.pick('mapRound', 'Shape', [[false, 'Square'], [true, 'Round']]),
+      k.pick('route', 'Way to the waypoint', [['off', 'Off'], ['maps', 'On the maps'], ['ground', 'On the ground too']], 'Along streets and paths, by water in a boat'),
+      part('On both maps', switches(parts({ marks: () => g.marks }).filter(([id]) => id !== 'route').map(([id, name]) => ({ name, on: shown(s, id), act: () => { reveal(s, id, !shown(s, id)); save(); k.again(); } }))))));
+  } });
 
   // Erasing takes two presses, and a double-click is only one.
   let wipe = 0, wipeAt = 0, moving = false;

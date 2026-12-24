@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { PALETTE } from '../world/classes';
 import { G, YEAR } from './leaves';
 import { DRIFT_LIFT, DRIFT_V, FAR_SNOW, TURF, TURF_GLSL } from './turf';
-import { BEAM, FACADE, GROUND, LIB, SPRAWL, SURFACE } from './glsl';
+import { BEAM, FACADE, GROUND, LIB, SPRAWL, SURFACE, UNDER } from './glsl';
 
 const color = (h: number) => new THREE.Color().setHex(h, THREE.SRGBColorSpace);
 const v3 = (c: THREE.Color) => new THREE.Vector3(c.r, c.g, c.b);
@@ -65,6 +65,9 @@ export const U = {
   /** The open boat somebody is driving: from the world into its hull, and 1 while there is one. The lake is left out inside of it, or it would stand in the cockpit whenever the stern goes down. */
   uHull: { value: new THREE.Matrix4() },
   uAfloat: { value: 0 },
+  /** Something as large as a block that hangs over the city, a hand (landmarks/table): its middle, x, height and z, and how dark its shadow is; which way it points, cosine and sine. */
+  uOver: { value: new THREE.Vector4(0, 0, 0, 0) },
+  uOverD: { value: new THREE.Vector2(1, 0) },
 };
 
 interface Patch {
@@ -82,6 +85,14 @@ interface Patch {
   normal?: string;
   uniforms?: Record<string, { value: unknown }>;
 }
+
+/** The place where a shadow is looked up moves off the surface along its normal. On the far side of a double-sided sheet that has to be the other way, or a sheet
+ *  that is drawn once for each side shades itself in stripes. */
+const SHADOWS = THREE.ShaderChunk.shadowmap_pars_fragment.replace('vSunShadowWorldNormal * sunLightShadow', `
+#ifdef DOUBLE_SIDED
+  (gl_FrontFacing ? 1.0 : -1.0) *
+#endif
+vSunShadowWorldNormal * sunLightShadow`);
 
 /** Lambert material with world position, weather, lamp light and sky fog. */
 export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = {}) {
@@ -105,7 +116,8 @@ export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = 
     if (p.vNormal) v = v.replace('#include <beginnormal_vertex>', p.vNormal);
     s.vertexShader = v;
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vWP;\nvarying vec3 vWN;\n${LIB}${BEAM}\n${p.fHead ?? ''}`)
+      .replace('#include <shadowmap_pars_fragment>', SHADOWS)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vWP;\nvarying vec3 vWN;\n${LIB}${BEAM}${UNDER}\n${p.fHead ?? ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 n = normalize(vWN), V = normalize(cameraPosition - vWP), glow = vec3(0.0);
         #ifdef DOUBLE_SIDED
@@ -118,6 +130,7 @@ export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = 
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${p.normal ?? ''}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         reflectedLight.directDiffuse *= rm.a;
+        if (uOver.w > 0.0) { float o = overhead(vWP); reflectedLight.directDiffuse *= 1.0 - o; reflectedLight.indirectDiffuse *= 1.0 - 0.22 * o; }
         reflectedLight.indirectDiffuse = reflectedLight.indirectDiffuse * rm.a + diffuseColor.rgb * rm.rgb * (0.76 + 0.20 * n.y + 0.07 * n.x);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance += glow + beam(diffuseColor.rgb, n);\n${p.glow ?? 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, max(vWP.y - 9.0, 0.0));'}`)
       .replace('#include <fog_fragment>', 'gl_FragColor.rgb = fogged(gl_FragColor.rgb, vWP);');
@@ -295,6 +308,33 @@ export function facadeMaterial() {
       diffuseColor.rgb = weathered(c, n, w, 1.0);`,
     glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w + n.xz * 1.5, abs(n.y) > 0.5 ? max(vWP.y - 5.0, 0.0) : max(vF.y, 0.0));',
   }, { vertexColors: true });
+}
+
+/** A wall of windows that somebody switches one by one, laid over the real one: the same wall to the last brick, but what is lit comes from `cells`, a column for every half
+ *  window and a row for every floor; alpha 0 leaves the wall behind it as it is. For towers with double windows, such as landmarks/arcade/wall.ts. `part`: 0 has windows of its own, 1 goes by the
+ *  floor, 2 is the top. `out` is how many metres it stands in front, so that the two do not flicker. */
+export function switchboardMaterial(cells: { value: THREE.DataTexture }, out: { value: number }, columns: number, floors: number, high: number) {
+  return lambert({
+    name: 'switchboard', uniforms: { uCells: cells, uOut: out },
+    vHead: 'attribute vec4 wuv;\nattribute vec4 inf;\nattribute float part;\nuniform float uOut;\nvarying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;\nflat varying float vPart;',
+    vBegin: 'vF = wuv.xy;\nvLH = wuv.zw;\nvInf = inf;\nvPart = part;\ntransformed += normalize(normal) * uOut;',
+    fHead: `uniform sampler2D uCells;\nvarying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;\nflat varying float vPart;\n${FACADE}`,
+    color: `vec3 c = diffuseColor.rgb;
+      float pu = max(fwidth(vF.x), 1e-4), pv = max(fwidth(vF.y), 1e-4), cw = vLH.x / ${columns.toFixed(1)}, fh = ${high.toFixed(5)}, iv = clamp(floor(vF.y / fh), 0.0, ${(floors - 1).toFixed(1)}), fv = vF.y - iv * fh;
+      float iu = clamp(floor(vF.x / cw), 0.0, ${(columns - 1).toFixed(1)}), fu = vF.x - (iu + 0.5) * cw;
+      ivec2 at = vPart < 0.5 ? ivec2(int(iu) * 2 + (fu > 0.0 ? 1 : 0), int(iv)) : ivec2(${columns * 2}, vPart < 1.5 ? int(iv) : ${floors});
+      vec4 cell = texelFetch(uCells, at, 0);
+      if (cell.a < 0.5) discard;
+      facade(c, glow, n, V, vInf, vec4(vF, vLH), vWP, pu, pv);
+      glow = vec3(0.0);
+      if (vPart < 0.5) {
+        vec2 half_ = vec2(0.64, ${((high - 0.95) / 2).toFixed(4)}), q = vec2(abs(fu) - 0.695, fv - 0.6 - half_.y), e = vec2(pu, pv);
+        float box = band(q.x, -half_.x, half_.x, e.x) * band(q.y, -half_.y, half_.y, e.y), d = length(max(abs(q) - half_, 0.0));
+        glow = cell.rgb * 2.0 * (box * (0.92 + 0.16 * (q.y / half_.y)) + (1.0 - box) * 0.2 * pow(max(0.0, 1.0 - d / 0.42), 2.0));
+      }
+      diffuseColor.rgb = weathered(c, n, w, 1.0);`,
+    glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w + n.xz * 1.5, max(vF.y, 0.0));',
+  }, { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
 }
 
 /** Buildings in the distance: a plain window rhythm, lit at night. */

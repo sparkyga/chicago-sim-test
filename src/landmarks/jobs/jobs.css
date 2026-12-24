@@ -1,5 +1,5 @@
 /* One line above the prompt while something is being timed or counted. */
-.job { position: relative; overflow: hidden; display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 3px 16px; min-width: min(330px, 100%); background: #17252fe6; border-radius: 6px; padding: 10px 14px 12px; }
+.job { position: relative; overflow: hidden; display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 3px 16px; min-width: min(330px, 100%); background: rgb(23 37 47 / calc(.9 * var(--back))); border-radius: 6px; padding: 10px 14px 12px; }
 .job b { font: 700 20px/1.1 var(--display); letter-spacing: .01em; }
 .job .clock2 { font-weight: 700; font-size: 19px; line-height: 1.1; font-variant-numeric: tabular-nums; min-width: 3.4em; }
 .job .left { font-weight: 600; font-size: 15px; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }

@@ -4,6 +4,7 @@ import { fill, opening, pave } from './arches';
 import { floods } from './floods';
 import { box, railing, SERIF, write, type Kit } from './kit';
 import { flat, inset, walls, type XZ } from './roofs';
+import { potted } from './trees';
 
 const G = M.GLOSS, B = M.BRICK, CUT = M.CONCRETE, brick = 0xcb9a5e, st = 0xddd0b2, hi = 0xe8dec6, dark = 0x33241d, wood = 0x6d4a34, pale = 0xb28f72, copper = 0x2f4a42, patina = 0x7fa694;
 /** Under the eaves; the top of the stone foot; the floor of the loggia. */
@@ -50,7 +51,7 @@ export function charnley(k: Kit) {
   p.frame(...((e: XZ): [number, number, number] => [e[0], 0, e[1]])(q(back, m)), t); D.box(0.02, 6.6, 0, 0.04, 1.75, w - 0.4, 0x5a3d2c, B, 'k'); for (const z of [-2.3, 0, 2.3]) opening(D, 0.04, 5.0, z, 1.3, 2.3, { frame: dark, ny: 1, nx: 2, on: z === 0 }); p.frame();
   p.block([q(0, S0 - 0.25), q(X + 0.1, S0 - 0.25), q(X + 0.1, N + 0.25), q(0, N + 0.25)], 4.35, 8.4); p.block([q(0, S0), q(0.36, S0), q(0.36, N), q(0, N)], -0.5, LOGE); for (const s of [1, -1]) p.block([q(0.48, m + s * 1.55 - 0.48), q(1.43, m + s * 1.55 - 0.48), q(1.43, m + s * 1.55 + 0.48), q(0.48, m + s * 1.55 + 0.48)], -0.4, 0.8);
   // A patch of leaves behind a low iron fence, where the street tree stands.
-  const g = ([[2.35, 9.0], [4.1, 9.0], [4.1, 4.3], [2.35, 4.3]] as XZ[]).map(([u, v]) => q(u, v)); railing(p, g, 0.72, 0x1d1f20, true); for (let i = 0; i < 26; i++) { const [x, z] = q(2.6 + ((i * 7) % 10) * 0.135, 4.6 + i * 0.165); D.ball(x, p.under(x, z) + 0.08, z, 0.22, 0.12, 0.22, 6, i % 4 ? 0x6f8f45 : 0xc9a93a, M.FOLIAGE); }
+  const g = ([[2.35, 9.0], [4.1, 9.0], [4.1, 4.3], [2.35, 4.3]] as XZ[]).map(([u, v]) => q(u, v)); railing(p, g, 0.72, 0x1d1f20, true); for (let i = 0; i < 26; i++) { const [x, z] = q(2.6 + ((i * 7) % 10) * 0.135, 4.6 + i * 0.165); D.ball(x, p.under(x, z) + 0.08, z, 0.22, 0.12, 0.22, 6, potted([0xc9a93a, 0x6f8f45, 0x6f8f45])[i % 3], M.FOLIAGE); }
   floods(k, p, [{ x: q(0.75, m)[0], z: q(0.75, m)[1], y: 1.9, w: 3.4, h: 4.2, a: t, round: true, c: 0x6a5030 }, { x: q(1.05, m)[0], z: q(1.05, m)[1], y: 6.6, w: 9, h: 3, a: t, round: true, c: 0x4a3520 }]);
   pave(k, ([[2.3, L], [0.05, L], [0.05, -L], [2.3, -L]] as XZ[]).map(([u, v]): XZ => { const [x, z] = q(u, v), [X, , Z] = p.world(x, 0, z); return [X, Z]; }), 0xcfc7b6);
 }
