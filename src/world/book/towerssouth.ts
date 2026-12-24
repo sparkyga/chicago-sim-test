@@ -45,6 +45,6 @@ export const towerssouth: Page[] = [
   { at: [1324, 1984], what: '150 W Maple, 1995: pale stone panels with strips of green glass', kind: 'towerConcrete', floors: 20, wall: 0xe4e0d4, roof: 0xb9b6ac, round: true, marks: [] },
   { at: [1322, 2117], what: 'Morningside North, 170 W Oak, 1981: white concrete piers, dark windows, blank ends', kind: 'towerConcrete', floors: 18, wall: 0xe4e1d8, roof: 0xbab6ac, round: true, marks: [] },
   { at: [1361, 2186], what: 'Jenkins Hall, 171 W Oak, 1977: white concrete piers, dark windows', kind: 'towerConcrete', floors: 13, wall: 0xe2dfd6, roof: 0xbab6ac, round: true, marks: [] },
-  { at: [490, 1888], what: 'Xavier, 625 W Division, 2016: blue glass and dark metal on a low grey base', kind: 'towerGlass', wall: 0x4d646e, roof: 0x7f8a8c, round: true, marks: [] },
+  { at: [490, 1888], what: 'Xavier, 625 W Division, 2016: blue glass and dark metal on a low grey base', kind: 'towerGlass', wall: 0x6a8794, roof: 0x8f9a9c, round: true, marks: [] },
   { at: [462, 2399], what: 'The Montgomery Ward catalog house, 600 W Chicago, 1908: a very long house of white painted concrete, wide windows, brown panels under them', kind: 'industrial', floors: 9, wall: 0xe0dbcd, roof: 0xa8a498, round: true },
 ];
