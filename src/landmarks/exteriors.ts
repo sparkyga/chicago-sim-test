@@ -113,7 +113,7 @@ export function exteriors(g: Game) {
   group(g, 'northclybourn', 86, 1028, 'chunk', U.northClybourn);
   for (const [x, z] of U.HOLES) clear(g, x, z, 4);
   group(g, 'clarkdivision', 1539, 1787, 180, U.clarkDivision);
-  group(g, 'massacre', 1010, -107, 150, E.massacre);
+  group(g, 'massacre', 1005, -100, 'chunk', E.massacre);
   group(g, 'terracotta', -500, -1726, 'chunk', A.terracotta);
   group(g, 'notebaert', 1235, -697, 200, A.notebaert);
   group(g, 'theateronthelake', 1605, -788, 'chunk', A.onTheLake);
