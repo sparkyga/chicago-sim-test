@@ -7,7 +7,7 @@ Pictures: `bugs-bridges.jpg` (before and after), `bugs-start.jpg`.
 
 - `wrigley`: a real bug. Right after a jump out of a hall the game thought the player was still indoors ("Not in here. Step outside for the bike."). Fixed.
 - `walk`: the check was out of date, the lake reaches further than it did. The builder of the edge has rewritten it since; theirs is the one that stays.
-- `lawnphone`: chance. One all-out throw in ten sinks by design (20,000 throws). The check allows three stones now.
+- `lawnphone`: chance. One all-out throw in ten sank by design (20,000 throws). The stones have been rebuilt since, with a check of their own.
 
 ## Found and fixed
 
@@ -43,7 +43,7 @@ Saves and long sessions:
 - Full or forbidden storage is said once, and written as soon as there is room. A code from another device is not taken over when it cannot be kept. `saves`
 - "Continue" in a hall, on a platform or a roof came back on the street or under the floor. `continue`
 - Two tabs, one of them put to sleep by the browser (back/forward cache, frozen tab): when it woke it wrote its old state over what the other had played. It reads again now. `saves`
-- Every visit to a ball court, the Music Box or the Elks hall left a material behind that three.js never lets go. `freed`
+- Every visit to a ball court, the Music Box, the Elks hall or the seaplanes left something behind that three.js never lets go. `freed`
 
 ## Looked at and fine
 
@@ -71,31 +71,27 @@ Climbing and getting stuck:
 Interface:
 
 - 568x320: the question box runs off the right edge, answers 2 and 4 are out of sight; the street sign lies 15x26 px under Map. The buttons of the gesture wheel overlap at 568x320 and 653x280 and leave the screen at 280x653.
-- 653x280: the batting panel lies on View (66x24 px), "Never mind" is 32 px high. 280x653: the area name lies on the clock.
+- 653x280: the batting panel lies on View (66x24 px; seen before batting was rebuilt), "Never mind" is 32 px high. 280x653: the area name lies on the clock.
 - After M the arrow keys do not move the map until it has been clicked.
 - Only nine messages wait in line, the tenth is dropped, even a warning.
 
-On the common branch itself (seen at `b4811f4`, the same without my work):
+On the common branch itself (at `8027a30`, the same without my work):
 
 - Basketball in first person shows two right arms, the game's and the body's. `v2-hoops` has the cure (`own: 'legs'`); until it is merged `courts` fails one check.
-- `fishing` stops at `avatar.parts.head`, which is gone; `v2-fishing` has it right. `figures`: 2,352 triangles near by, its limit is 2,300.
+- Fishing in first person: the figure's own head is not hidden; `fishing` fails one check. `figures`: 2,352 triangles near by, its limit is 2,300.
 - Looking straight down in first person one sees into the open collar, down to the shoes.
-
-Landmarks:
-
-- South Pond bridge (1402, 198): the boards of the boardwalk are painted across the bridge and missing below it. Two decks lie on top of each other at (1550, 314). In the zebra yard a mapped path with a railing runs into the fence at (1475, 31) and (1453, 22 to 51).
 
 ## Tests
 
-On the state merged with `b4811f4`:
+On the state merged with `8027a30`:
 
-- `tsc` clean, data test 7 of 7, all 43 headless suites: 595 checks, all passed.
-- Browser, run one after the other: `start`, `load`, `keys`, `pad`, `phone`, `continue`, `after`, `walk`, `halls`, `ui`, `sound`, `courts-phone`, `terrain`, `ride`, `hunt`, `orders`: WEB2
-- All 64 browser suites on the merge before that one (`3baba82`): 58 passed at once. `hunt` and `orders` failed because their helper writes a save behind the back of a running game; put right in `tests/tools/bot.cjs`, both pass. `courts-phone` had a check from before one could see one's own body. The other three are listed above.
+- `tsc` clean, data test 7 of 7, all 54 headless suites, 847 checks. In that run `freed` failed: the seaplanes, merged an hour before, left points and a material behind. Put right in `Sites`, the suite passes.
+- Browser: `start`, `load`, `keys`, `pad`, `phone`, `continue`, `after`, `walk`, `halls`, `ui`, `courts-phone`, `hunt`: 200 checks, all passed. `wrigley`, `orders`, `sound`, `terrain`, `ride` passed on earlier merges of the day.
+- All 64 browser suites on `3baba82`: 58 passed at once. `hunt` and `orders` failed because their helper writes a save behind the back of a running game; put right in `tests/tools/bot.cjs`, both pass. `courts-phone` had a check from before one could see one's own body. The other three are listed above.
 
 New suites: headless `bugs`, `net`, `curbs`, `landings`, `freed`; in the browser `load`, `keys`, `after`. `pad`, `saves`, `continue` and `tinker` have new checks.
-I ran the new checks against the common branch without my work, to see that they catch the old faults: they fail there, one by one (`bugs` 6, `saves` 6, `landings` 4, `freed` 1, `after` 10, `keys` 7, `pad` 5, `load` 3). `net` and `curbs` cannot run there, since they call functions that did not exist; `continue` stops at once for the same reason, its check for halls failed on the state before that fix.
-Changed: `lawnphone` (three stones), `tinker` (waits for the carousel to run out), `courts-phone` (hands after the ball).
+To see that the new checks catch the old faults I ran them against the common branch without my work, or with the repair taken out. They fail there: `bugs` 6, `saves` 7, `landings` 4, `freed` 1, `after` 10, `keys` 7, `pad` 5, `load` 3. `net` and `curbs` cannot run there, since they call functions that did not exist; `continue` stops at once for the same reason, its check for halls failed on the state before that fix.
+Changed: `lawnphone` (since replaced by the builder of the stones), `tinker` (waits for the carousel to run out, finds the stones where the game has them), `courts-phone` (hands after the ball).
 
 ## Decisions
 
@@ -114,7 +110,7 @@ Changed: `lawnphone` (three stones), `tinker` (waits for the carousel to run out
 
 ## For other builders
 
-- `g.hud.how(keys, fingers, pad?)` for every sentence that names a key; `audio.loop` in every frame; own shader materials need `userData.own`; a new setting needs its limits in `settings.ts`, or it does not compile. All in `docs/building.md` but the last.
+- `g.hud.how(keys, fingers, pad?)` for every sentence that names a key; `audio.loop` in every frame; own shader materials need `userData.own`; a new setting needs its limits in `settings.ts`, or it does not compile (that caught `raceAgainst`). All in `docs/building.md` but the last.
 - `src/world/landings.ts`: one line puts the end of a trail bridge right.
 - `.v2/tools/bugs/`: `hour.cjs` (an hour of play in 20 minutes, counts what piles up), `clickall.cjs` (every control of the menu), `ends.py` and `ends.mjs` (every end of every bridge), `run.mjs` (any script against the game without a browser). The top of each says how.
 - `tests/sim/freed.sim.mjs` builds every place three times and names what is never freed.
