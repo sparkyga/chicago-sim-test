@@ -7,6 +7,7 @@
 .echo.long { place-items: start center; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 .echo.long > div { max-height: none; filter: none; padding: calc(10px + env(safe-area-inset-top)) 0 calc(170px + env(safe-area-inset-bottom)); }
 .echo.long.on > div { transform: none; }
+.hud.reading > :is(.dot, .arrive) { visibility: hidden; }
 .hud.reading :is(.tl, .tr, .bl) { opacity: 0; pointer-events: none; transition: opacity .2s; }
 .is-touch:has(.hud.reading) .topkeys, .is-touch:has(.hud.reading) .stick { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .echo, .echo > div { transition: none; } }

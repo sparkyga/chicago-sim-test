@@ -577,6 +577,7 @@ body:not(.is-touch) .w1360.aloft:not(:has(.ask:not([hidden]))) .mid { bottom: au
 .is-touch .ride { padding: 6px 11px 4px; gap: 2px; }
 .is-touch .ride .row { gap: 10px; }
 .is-touch .ride b { font-size: 16px; }
+.is-touch .ride:has(> .row > b:empty):not(:has(> .ridenote:not([hidden]))) { visibility: hidden; } /* no title, no note, and the keys are buttons: nothing to show */
 .is-touch .num { font-size: 16px; min-width: 3.6em; }
 .is-touch .num.alt { min-width: 4.2em; }
 .is-touch .ridenote { font-size: 13.5px; }
