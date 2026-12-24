@@ -128,7 +128,7 @@ module.exports = [
       await this.till(() => this.peek()?.phase === 'aim'); this.y = sim.player.y; this.note(this.peek().aim, sim.player.x, sim.player.z, L.into(l, sim.player.x, sim.player.z));
       sim.player.yaw -= (0.0 - this.peek().aim) / 1.43; await this.run(1 / 30); await this.throwIt(); await this.run(this.PRE);
     },
-    HOLD: 55, PRE: 0.4, // sixtieths of a second that the button is down, so that the bag slides into the hole; and how long it is on its way before the shot begins
+    HOLD: 54, PRE: 0.4, // sixtieths of a second that the button is down, so that the bag slides into the hole; and how long it is on its way before the shot begins
     async throwIt() { this.hold('Space'); for (let i = 0; i < this.HOLD; i++) sim.advance(1 / 60, 1 / 60); this.hold('Space', false); },
     frame(t) { const b = this.peek().thrown.at(-1); if (b && b.at !== this.was) { this.was = b.at; this.note(t, b); } },
     camera(t) { const { L, l } = this, h = L.HALF, p = (u, w, y) => { const [x, z] = L.at(l, u, w); return [x, this.y + y, z]; }, [u, w, y] = this.way([[0, h + 2.35, 0.7, 0.95], [1.9, h + 2.05, 0.45, 0.85]], t); this.see(p(u, w, y), p(h - 1.2, 0.02, 0.24), 54); } },
