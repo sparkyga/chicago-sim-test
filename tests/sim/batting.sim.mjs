@@ -2,7 +2,7 @@
 // The rounds themselves are in atbat.sim.mjs.
 import { boot, dice, suite, THREE } from './boot.mjs';
 import { ballgame, rest, step as stepUp, swing, until } from './bat.mjs';
-import { FEET, MPH, STEP, carry, launch, step, tamed } from '../../src/landmarks/baseball/flight';
+import { FEET, MPH, STEP, carry, halved, launch, step, tamed } from '../../src/landmarks/baseball/flight';
 import { LENGTH, MOVES, play as pose, span } from '../../src/landmarks/baseball/moves';
 import { Body, B as BONE } from '../../src/anim/rig';
 import { pose as solve } from '../../src/anim/solve';
@@ -64,12 +64,17 @@ const over = (h, p = { y: 0.84, r: 0 }, wind = [0, 0]) => { if (!h || Math.abs(h
   t.ok(mean(1, -0.03, 0) < mean(1, 0, 0) - 10 && Math.abs(mean(1, -0.03, 0.1) + mean(-1, -0.03, -0.1)) < 2.5, `early pulls: ${mean(1, -0.03, 0).toFixed(0)}° against ${mean(1, 0, 0).toFixed(0)}° right-handed, ${mean(-1, -0.03, 0).toFixed(0)}° left-handed`); }
 
 // Odds: made-up players with the timing (s), the habit of aiming (share) and the hand (m) they have, in the game's own rounds.
-{ const WHO = { new: [0.060, 0, 0], okay: [0.037, 0.7, 0.08], good: [0.025, 0.88, 0.055], ace: [0.017, 0.97, 0.04] }, stub = { games: { best: () => 0 } }, field = new Park(null), HAND = [17.2, 1.62, -0.45];
-  const gone = (h, p) => { const [x, z] = fromHome(0.75, p.r), b = off(h, x, fieldY(x, z) + p.y, z, AIM); if (Math.abs(h.side) > 45) return [false, 0]; const d = carry(b, 5.95, [0, 0]).d * FEET; if (d < 320) return [false, d]; field.reset(); field.wind = [0, 0]; for (let i = 0; i < 9 / STEP && b.state !== 'rest' && !field.gone; i++) step(b, field); return [field.homer, d]; };
+{ const WHO = { new: [0.060, 0, 0], okay: [0.037, 0.7, 0.08], good: [0.025, 0.88, 0.055], ace: [0.017, 0.97, 0.04] }, stub = { games: { best: () => 0 } }, field = new Park(null), HAND = [17.2, 1.62, -0.45]; let air = [0, 0];
+  const gone = (h, p) => { const [x, z] = fromHome(0.75, p.r), b = off(h, x, fieldY(x, z) + p.y, z, AIM); if (Math.abs(h.side) > 45) return [false, 0]; const d = carry(b, 5.95, air).d * FEET; if (d < 320) return [false, d]; field.reset(); field.wind = air; for (let i = 0; i < 9 / STEP && b.state !== 'rest' && !field.gone; i++) step(b, field); return [field.homer, d]; };
   const play = ([ms, aims, hand], make) => { const d = make(); for (let k = 0; !d.over && k < 200; k++) { if (d.mode === 'derby') d.golden = d.outs >= 9; const p = d.next(HAND), on = rnd() < aims, A = d.assist, tough = d.mode === 'derby' ? 1 + 0.5 * Math.min(1, d.t.homers / 25) : 1, x = on ? p.r + hand * gauss() : MARK.x, y = on ? p.y - 0.05 + hand * gauss() : MARK.y, h = contact(ms * tough * gauss(), (p.r - x) * (1 - A), (p.y - y) * (1 - A), p.r, SPEED, rnd); if (!h) { d.idle({ kind: 'miss', pitch: p }, true); continue; } const [ok, ft] = gone(h, p); d.landed({ mark: ok ? 'homer' : 'hit', bases: ok ? 4 : 1, feet: ft, mph: h.v, up: h.up, caught: false, f: 0, r: 0, gold: !!p.gold }); } return d; };
   const mid = (L) => L.sort((x, y) => x - y)[Math.floor(L.length / 2)], R = Object.fromEntries(Object.entries(WHO).map(([n, w]) => [n, { derby: mid(Array.from({ length: 71 }, () => play(w, () => new Derby(stub, rnd)).score)), long: mid(Array.from({ length: 41 }, () => play(w, () => new Practice(stub, rnd, false, true)).score)) }]));
   t.ok(R.new.derby <= 2 && R.okay.derby >= 2 && R.okay.derby <= 4 && R.good.derby >= 6 && R.good.derby <= 10 && R.ace.derby >= 13 && R.ace.derby <= 23, `home runs in a derby: ${Object.entries(R).map(([n, v]) => `${n} ${v.derby}`).join(', ')}`);
-  t.ok(R.new.long > 370 && R.new.long < R.good.long && R.ace.long > 425 && R.ace.long < 460, `longest of ten in practice: ${Object.entries(R).map(([n, v]) => `${n} ${Math.round(v.long)} ft`).join(', ')}`); }
+  t.ok(R.new.long > 370 && R.new.long < R.good.long && R.ace.long > 425 && R.ace.long < 460, `longest of ten in practice: ${Object.entries(R).map(([n, v]) => `${n} ${Math.round(v.long)} ft`).join(', ')}`);
+  // Somebody new gets the quest soon, and the wind matters without deciding everything: against the batter only half of it counts.
+  { const fresh = () => new Practice(stub, rnd, true, false), N = 160; let one = 0, miss = 0, n = 0; for (let i = 0; i < N; i++) { const a = play(WHO.new, fresh), b = play(WHO.new, fresh); if (a.t.homers + b.t.homers) one++; for (const q of [a, b]) for (const m of q.marks) { n++; if (m === 'miss') miss++; } }
+    const share15 = (mph) => { air = halved(out(mph), AIM); let q = 0; for (let i = 0; i < 60; i++) q += play(WHO.good, () => new Practice(stub, rnd, false, true)).t.homers; air = [0, 0]; return q / 600; }, still = share15(0), face = share15(-15), back = share15(15);
+    t.ok(one / N > 0.8 && miss / n < 0.12, `somebody new hits one within two rounds ${share(one, N)} of the time and misses ${share(miss, n)} of the pitches`);
+    t.ok(face > still * 0.4 && face < still && back > still && back < 0.8, `a good player hits ${share(still, 1)} of the pitches out in still air, ${share(face, 1)} at 15 mph against the wind, ${share(back, 1)} with it`); } }
 
 // The words about a swing fit it.
 { const w = (late, dx, dy) => say(verdict(late, dx, dy, contact(late, dx, dy, 0, SPEED, rnd))), L = [w(0, 0, 0.02), w(-0.02, 0, 0.08), w(0.05, 0, -0.04), w(0.2, 0, 0), w(0, 0.3, 0), w(0.008, 0, 0.03)];
