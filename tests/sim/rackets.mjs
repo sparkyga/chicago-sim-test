@@ -65,7 +65,11 @@ export class Hand {
     if (c && !this.done) {
       const go = -c.left + dt / 2;
       // Run first, then set the feet: with the racket back one is slow.
-      if (!this.down && go >= p.err - p.hold && go < 0.3 && (d < 0.45 || go >= p.err - 0.09)) { this.down = true; press(p.soft); }
+      if (!this.down && go >= p.err - p.hold && go < 0.3 && (d < 0.45 || go >= p.err - 0.09)) {
+        this.down = true; press(p.soft);
+        // Of a quick tap the nearer end counts, so people put its middle on the right moment.
+        if (go > p.err - 0.13) p.err += 0.04;
+      }
       if (this.down && go >= p.err) { this.down = false; this.done = true; const aim = p.tap ? [0, 0] : [p.back ? -1 : 0, p.side]; r.step(1e-6, ...aim); release(); return aim; }
       if (this.down && !p.tap) return [p.back ? -1 : 0, p.side || (d > 0.2 ? dz / d : 0)];
     }

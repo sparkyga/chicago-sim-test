@@ -491,7 +491,7 @@ export class Rally {
     this.sent = hypot(best.px - p.x, best.pz - p.z);
     if (this.mode === 'points' && !best.over) {
       // Over somebody who has come to the net, or short to somebody who stands far back.
-      const o = p === this.far ? this.near : this.far, hurry = best.need / k.v, up = abs(o.x) < K.L * 0.62, r = this.rnd(), lob = up ? 0.3 + 2 * k.lob : k.lob * (hurry > 0.7 ? 2.5 : 1), drop = !up && abs(o.x) > K.L - 0.3 && hurry < 0.55 ? k.drop : 0;
+      const o = p === this.far ? this.near : this.far, hurry = best.need / k.v, up = abs(o.x) < K.L * 0.62, r = this.rnd(), lob = up ? 0.2 + 1.5 * k.lob : k.lob * (hurry > 0.7 ? 2.5 : 1), drop = !up && abs(o.x) > K.L - 0.3 && hurry < 0.55 ? k.drop : 0;
       best.soft = r < lob ? 'lob' : r < lob + drop ? 'drop' : '';
     }
     return best;
