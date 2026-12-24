@@ -42,9 +42,11 @@ module.exports = [
     async setup() { await this.derby(); await this.run(this.WAIT / 30); },
     frame(t) { if (!this.hit && this.swing(0.07, -0.02)) this.hit = t; const f = this.hitBall(); if (f && !this.on) { this.on = t; this.note('ball flies at', t, 'swing', this.hit); } },
     camera(t) {
-      const b = this.hitBall()?.ball, k = R.ease((t - 2.05) / 1.6), [f, r, h, tf, tr, th] = this.way([[0, -4.4, 2.7, 0.7, 8, -1.0, 1.7], [2, -3.3, 2.35, 0.75, 8, -0.95, 1.9], [4.4, -2.7, 2.3, 0.8, 8, -0.9, 2.1]], t), a = this.spot(tf, tr, th);
-      const q = b ? this.soft([b.x, b.y, b.z], 0.4) : a, c = this.spot(f, r, h), l = Math.hypot(q[0] - c[0], q[1] - c[1], q[2] - c[2]) / 12, e = [0, 1, 2].map((i) => a[i] + (c[i] + (q[i] - c[i]) / Math.max(1, l) - a[i]) * k * 0.8);
-      this.see(c, e, 48);
+      // Low behind the plate, and with the crack after the ball, until the camera flies behind it as in the next shot.
+      const b = this.hitBall()?.ball, k = b ? R.ease((t - 2.05) / 2.1) : 0, [f, r, h, tf, tr, th] = this.way([[0, -3.9, 2.35, 0.62, 8, -1.15, 1.75], [2, -3.0, 2.1, 0.66, 8, -1.1, 1.85], [4.4, -2.4, 2.0, 0.7, 8, -1.1, 2.0]], t), a = this.spot(tf, tr, th), c = this.spot(f, r, h);
+      if (!b) { this.see(c, a, 48); return; }
+      const m = (p, q, e) => p.map((v, i) => v + (q[i] - v) * e), q = [b.x, b.y, b.z], up = R.ease((t - 2.0) / 0.7), l = Math.hypot(q[0] - c[0], q[1] - c[1], q[2] - c[2]), near = m(c, q, Math.min(1, 12 / l));
+      this.see(m(c, [q[0] - 2.5, q[1] + 1.2, q[2] + 9], k ** 1.3), m(m(a, near, up * 0.75), [q[0] + 2.5, q[1] - 3, q[2] - 12], k ** 1.6), 48 + 8 * k);
     } },
 
   { ...play, ...plate, id: '602-out', date: '2026-06-20T18:30:00-05:00', weather: OUT, 
@@ -65,8 +67,8 @@ module.exports = [
     },
     async setup() {
       await R.go(-457.6, -3232.4, 0.2); await this.luck(63); await this.run(0.4); R.tap('KeyE'); await this.run(0.4); const H = sim.game.hawk, r = () => H.peek().round;
-      // A ball that comes down in the middle of Kenmore Avenue, where no tree is over it.
-      await this.till(() => { const q = r(), g = q.grab?.spot; return q.phase === 'air' && g && Math.abs(g.x + 464) < 5 && g.z < -3238 && q.left <= 1.0 + 1 / 60; }, () => this.chase(true), 80);
+      // A ball that comes down in the middle of the street, where no tree is over it.
+      await this.till(() => { const q = r(), g = q.grab?.spot; if (g && this.seen !== q.n) { this.seen = q.n; this.note(q.n, g.x, g.z); } if (q.phase === 'over') throw new Error('round over'); return q.phase === 'air' && g && ((Math.abs(g.x + 464) < 6 && g.z < -3238) || g.z > -3229.5) && q.left <= 1.0 + 1 / 60; }, () => this.chase(true), 140);
       this.spot = { ...r().grab.spot }; this.note(r().n, r().left, this.spot, r().me.x, r().me.z);
     },
     frame(t) { this.chase(true); const r = sim.game.hawk.peek().round; if (r.phase !== 'air' && !this.got) { this.got = t; this.note('in the glove', t, r.phase); } },
@@ -101,7 +103,7 @@ module.exports = [
       const { Keys } = await import('/tests/sim/rackets.mjs');
       await R.go(568, -3370.7, 0); await this.luck(67); let T, Y; for (const m of sim.game.sites.live.get('courts:29').root.children) if (m.userData.tennis) { T = m.userData.tennis; Y = m.userData.court; }
       this.T = T; T.start(Y, Y.courts[0], 'hit'); await this.run(0.4); this.key = new Keys({ input: sim.input }, 'very good', this.dice(4));
-      await this.till(() => T.rally.phase === 'live' && T.rally.n >= 1, () => this.key.frame(T, 1 / 30)); this.F = T.frame; this.note(T.rally.phase, T.rally.n);
+      await this.till(() => T.rally.phase === 'live' && T.rally.n >= 2, () => this.key.frame(T, 1 / 30)); await this.run(0.75, () => this.key.frame(T, 1 / 30)); // their ball is on its way back this.F = T.frame; this.note(T.rally.phase, T.rally.n);
     },
     frame(t) { this.key.frame(this.T, 1 / 30); const n = this.T.rally.n; if (n !== this.n) { this.n = n; this.note('stroke', n, t); } },
     camera(t) { const F = this.F, y = sim.player.y, w = (u, v, h) => { const [x, z] = F.world(u, v); return [x, y + h, z]; }, [u, v, h] = this.way([[0, -15.6, 3.3, 0.8], [1.9, -14.6, 2.7, 0.9]], t); this.see(w(u, v, h), w(-6, -1.2, 1.25), 46); } },
@@ -159,13 +161,17 @@ module.exports = [
     lens() { const b = this.ball.position, v = this.v; if (this.old) { const dx = b.x - this.old[0], dz = b.z - this.old[1], l = Math.hypot(dx, dz); if (l > 0.004) { v[0] += (dx / l - v[0]) * 0.2; v[1] += (dz / l - v[1]) * 0.2; } } this.old = [b.x, b.z]; return this.soft([b.x, b.y, b.z], 0.5); },
     camera(t) { const p = this.lens(), l = Math.hypot(...this.v) || 1, f = [this.v[0] / l, this.v[1] / l], d = 0.75 - 0.12 * t; this.see([p[0] - f[0] * d - f[1] * 0.16, p[1] + 0.13 + 0.05 * t, p[2] - f[1] * d + f[0] * 0.16], [p[0] + f[0] * 0.8, p[1] + 0.03, p[2] + f[1] * 0.8], 46); } },
 
-  { ...play, id: '505-dogs', date: '2026-06-20T17:50:00-05:00',
-    async setup() { await R.go(798.7 + 3, -2809.3, 0); await this.luck(55); await this.run(4); const A = sim.game.animals, P = sim.player, l = A.dogs.all.map((d) => [d.kind ?? d.breed, +(d.x ?? d.p?.x)?.toFixed?.(1), +(d.z ?? d.p?.z)?.toFixed?.(1), d.mind, !!d.post]); this.note(l, Object.keys(A.dogs.all[0] ?? {}).join(' ')); this.y = P.y; },
-    empty: true, camera(t) { const y = this.y; this.see([796 + t * 0.6, y + 0.55, -2805.5], [799.5, y + 0.5, -2811], 48); } },
+  // At the height of a dog: one on its leash trots along the lake toward the lens and past.
+  { ...play, id: '505-dogs', date: '2026-06-20T17:50:00-05:00', empty: true,
+    async setup() {
+      await R.go(2046, 1250, 0); await this.luck(55); const A = sim.game.animals, P = sim.player, ok = (d) => { const v = Math.hypot(d.vx, d.vz), x = d.c.p[0] - P.x, z = d.c.p[2] - P.z; return !d.post && v > 0.9 && d.mind !== 'sniff' && Math.hypot(x, z) < 45; };
+      await this.till(() => { this.d = A.dogs.all.find(ok); return this.d; }, null, 70); const d = this.d, l = Math.hypot(d.vx, d.vz), f = (this.f = [d.vx / l, d.vz / l]); this.p = [...d.c.p.slice(0, 3)]; this.v = l; this.note(d.kind, this.p, f, l, A.dogs.all.length);
+    },
+    camera(t) { const [x, y, z] = this.p, f = this.f, r = [-f[1], f[0]], d = this.d.c.p, a = this.v * 1.5 + 0.75, p = (u, v, h) => [x + f[0] * u + r[0] * v, sim.world.surface(x + f[0] * u, z + f[1] * u).y + h, z + f[1] * u + r[1] * v], q = this.soft([d[0], d[1], d[2]], 0.3); this.see(p(a, 0.62 - 0.12 * t, 0.34), [q[0], q[1] + 0.42, q[2]], 50); } },
 
   { ...play, id: '506-pigeons', date: '2026-06-20T18:00:00-05:00',
     async setup() {
-      await R.go(-2217, 1350, 0); await this.luck(56); await this.run(3); const A = sim.game.animals, q = (this.q = { ...A.find('pigeon', -2217, 1350) }); this.note(q, sim.player.x, sim.player.z);
+      await R.go(-2217, 1350, 0); await this.luck(56); await this.run(3); const A = sim.game.animals, w = A.find('pigeon', -2217, 1350), q = (this.q = { x: w.p[0], z: w.p[2] }); this.note(q, A.bands.filter((b) => b.kind === 'pigeon').map((b) => b.seen().length), sim.player.x, sim.player.z);
       const a = (this.a = 0.9), x = q.x + 9 * Math.sin(a), z = q.z + 9 * Math.cos(a); this.stand(x, z, a); await this.run(1.2, () => this.stand(x, z, a)); this.y = sim.world.surface(q.x, q.z).y;
     },
     frame(t) { R.keys('KeyW', 'ShiftLeft'); this.aim(this.a, 0); },
@@ -174,14 +180,14 @@ module.exports = [
   { ...play, id: '507-lions', date: '2026-06-20T18:10:00-05:00',
     async setup() {
       await R.go(1382, -198, 0); await this.luck(57); await this.run(1.5); const Z = sim.game.zoo, L = Z.zones.get('lions').animals; this.note(L.map(({ kind, a }) => [kind, +a.x.toFixed(1), +a.z.toFixed(1), +(a.yaw ?? a.a ?? 0).toFixed(2), a.act, a.asleep]));
-      const l = (this.l = L.find((q) => q.kind === 'lion' && !q.a.away && !q.a.asleep && q.a.body.model.triangles > 2000)?.a ?? L[0].a); this.Z = Z; this.note(Object.keys(l).join(' '), l.y); l.greet(Z.env); await this.run(0.1);
+      const l = (this.l = L.find((q) => q.kind === 'lion' && !q.a.away && !q.a.asleep && q.a.body.model.triangles > 2000)?.a ?? L[0].a); this.Z = Z; this.note(l.x, l.y, l.z, l.beast.a); l.greet(Z.env); await this.run(0.1);
     },
-    empty: true, camera(t) { const l = this.l, w = l.yaw ?? l.a, f = [-Math.sin(w), -Math.cos(w)], r = [-f[1], f[0]], p = (u, v, h) => [l.x + f[0] * u + r[0] * v, (l.y ?? 0) + h, l.z + f[1] * u + r[1] * v]; this.see(p(2.6 - 0.2 * t, 1.5 - 0.5 * t, 1.05), p(0.6, -0.2, 0.95), 42); } },
+    empty: true, camera(t) { const l = this.l, w = l.beast.a, f = [Math.cos(w), -Math.sin(w)], r = [-f[1], f[0]], p = (u, v, h) => [l.x + f[0] * u + r[0] * v, (l.y ?? 0) + h, l.z + f[1] * u + r[1] * v]; this.see(p(2.6 - 0.2 * t, 1.5 - 0.5 * t, 1.05), p(0.6, -0.2, 0.95), 42); } },
 
   { ...play, id: '508-pond', date: '2026-06-20T18:15:00-05:00',
     async setup() { await R.go(1350, -45, 0); await this.luck(58); await this.run(1.5); const Z = sim.game.zoo; this.L = Z.zones.get('water').animals.filter((q) => q.kind === 'flamingo').map((q) => q.a); this.Z = Z; this.note(this.L.map((a) => [+a.x.toFixed(1), +a.z.toFixed(1), a.act])); const n = this.L.length; this.c = [this.L.reduce((q, a) => q + a.x, 0) / n, this.L[0].y ?? 0, this.L.reduce((q, a) => q + a.z, 0) / n]; },
     frame(t) { if (t > 0.3 && !this.up) { this.up = true; for (const a of this.L) { a.greet(this.Z.env, true); } } },
-    empty: true, camera(t) { const [x, y, z] = this.c; this.see([x - 9 + t, y + 0.5, z - 5 + 0.5 * t], [x, y + 0.9, z], 44); } },
+    empty: true, camera(t) { const [x, y, z] = this.c; this.see([x - 8.2 + 1.1 * t, y + 0.42, z - 4.4 + 0.5 * t], [x, y + 0.95, z], 42); } },
 
   { ...play, id: '605-softball', date: '2026-06-20T17:30:00-05:00',
     async setup() {
@@ -190,21 +196,23 @@ module.exports = [
       await this.till(() => { const q = S.plate.pitch; return q && !S.plate.gone && !S.plate.asked && q.time - S.plate.t < 0.45; }); this.note(S.phase, S.base ?? d.base);
     },
     frame(t) { const S = this.S(), P = S.plate, q = P.pitch; if (q && !P.gone && !P.asked && !this.hit) { P.free = true; P.want.x = q.r; P.want.y = q.y + 0.04; const late = P.t + 1 / 30 - (q.time - this.SW + 0.03); if (late >= 0) { S.button.fake = late; R.tap('Space'); this.hit = true; this.note('swing', t); } } },
-    camera(t) { const p = (f, r, h) => { const [x, z] = this.ahead(f, r); return [x, sim.world.surface(x, z).y + h, z]; }, b = this.S().ball, a = p(6, 0, 1.1), k = R.ease((t - 0.5) / 0.8), q = b && this.hit ? this.soft([b.x, b.y, b.z], 0.3) : a, c = p(9 + t, -13, 0.8); this.see(c, [0, 1, 2].map((i) => a[i] + (q[i] - a[i]) * 0.6 * k), 46); } },
+    camera(t) { const p = (f, r, h) => { const [x, z] = this.ahead(f, r); return [x, sim.world.surface(x, z).y + h, z]; }, b = this.S().ball, a = p(6, -1.4, 1.5 + 0.2 * t), k = R.ease((t - 0.55) / 0.9), c = p(-2.7 + 0.35 * t, 2.0 - 0.25 * t, 0.5 + 0.1 * t), q = b && this.hit ? [b.x, b.y, b.z] : a, l = Math.max(1, Math.hypot(q[0] - c[0], q[1] - c[1], q[2] - c[2]) / 9); this.see(c, a.map((v, i) => v + (c[i] + (q[i] - c[i]) / l - v) * 0.45 * k), 54); } },
 
   { ...play, id: '611-fish', date: '2026-06-20T19:15:00-05:00',
     async setup() {
-      const F = (this.Fi = sim.game.fishing), d = sim.store.data, P = sim.player, K = await import('/src/landmarks/fishing/kinds.ts'), set = (k, on) => sim.input.set(k, on), x = 2429.06, z = 586.26, yaw = 2.9;
+      const F = (this.Fi = sim.game.fishing), d = sim.store.data, P = sim.player, K = await import('/src/landmarks/fishing/kinds.ts'), set = (k, on) => sim.input.set(k, on), x = 2441, z = 578, yaw = -1.3; // over the lake, with the city on the right hand
       Object.assign(d.fish, { view: 'third', rod: 'spin', casts: 40, landed: 12 }); d.fish.got.five = Date.now(); await R.go(x, z, yaw); await this.luck(71); P.place(x, z, yaw); await this.run(2.8); this.note(sim.game.prompts.current?.label, P.x, P.y, P.z);
-      F.shoal.who = () => null; F.begin(); await this.run(1.7); const A = () => F.angler; set('Space', true); await this.till(() => A().phase === 'load' && A().power >= 0.5, null, 4); set('Space', false); await this.till(() => A().phase === 'wait', null, 6); await this.run(0.5);
+      F.shoal.who = () => null; F.begin(); await this.run(1.7); const A = () => F.angler; this.note(A()?.phase); set('Space', true); await this.till(() => A().phase === 'load' && A().power >= 0.5, null, 4); set('Space', false); await this.till(() => A().phase === 'wait', null, 6); await this.run(0.5);
       const q = K.kind('largemouth'), a = A(); a.plan = { what: { kind: q, junk: null, len: 21, lb: q.lb * (21 / q.len[1]) ** 3 }, at: a.t + 0.5, nibbles: [], window: q.window, again: false };
       await this.till(() => a.biting, null, 4); await this.run(0.2); set('Space', true); await this.run(0.1); if (a.fish) a.fish.slips = 1e9;
       await this.till(() => a.phase !== 'fight' || (a.dist < F.near + 0.64 && (a.fish.energy <= 0.42 || a.fish.scares > 3)), () => { const f = a.fish; set('Space', a.tension < a.limit * 0.84 && f.move.name !== 'jump'); set('KeyA', f.dir > 0); set('KeyD', f.dir < 0); }, 90); for (const k of ['Space', 'KeyA', 'KeyD']) set(k, false); this.note(a.phase); this.yaw = P.yaw;
     },
     frame(t) { const a = this.Fi.angler; if (a.phase !== this.was) { this.was = a.phase; this.note(a.phase, t); } this.hold('Space', a.phase === 'fight'); },
-    camera(t) { const P = sim.player, f = [-Math.sin(this.yaw), -Math.cos(this.yaw)], r = [-f[1], f[0]], p = (u, v, h) => [P.x + f[0] * u + r[0] * v, P.y + h, P.z + f[1] * u + r[1] * v], [u, v, h] = this.way([[0, 3.0, -1.3, 0.55], [2.4, 2.4, -0.9, 1.15]], t); this.see(p(u, v, h), p(0.1, 0.05, 1.3), 46); } },
+    camera(t) { const P = sim.player, f = [-Math.sin(this.yaw), -Math.cos(this.yaw)], r = [-f[1], f[0]], p = (u, v, h) => [P.x + f[0] * u + r[0] * v, P.y + h, P.z + f[1] * u + r[1] * v], [u, v, h] = this.way([[0, 1.7, -2.5, 0.7], [2.4, 1.15, -2.2, 1.2]], t); this.see(p(u, v, h), p(0.35, 0.2, 1.28), 50); } },
 
   { ...play, id: '612-ice', date: '2026-01-20T08:35:00-06:00', weather: { temp: 14, feels: 4, depth: 7, cloud: 0.1, wind: 5, gust: 8 },
+    // Nobody sits on the ice in a T-shirt.
+    save: { xp: 1310, camera: { foot: 'third', ride: 'third' }, look: { skin: 'tan', hair: 'short', hairColor: 'brown', top: 'parka', bottom: 'jeans', hat: 'beanie', glasses: 'none', walk: 'plain' } },
     async setup() {
       const F = (this.Fi = sim.game.fishing), K = await import('/src/landmarks/fishing/kinds.ts'), i = 1, [x, z, a] = [[1296.5, -1070.5, 0.35], [1308.5, -1074.5, 0.1], [1321, -1081.5, 0.6]][i], d = sim.store.data.fish; Object.assign(d, { casts: 9, landed: 6, rod: 'spin' }); d.got.five = 1; this.hole = [x, z];
       await R.go(x + Math.sin(a) * 1.2, z + Math.cos(a) * 1.2, a); await this.luck(72); await this.run(2.7); this.note(sim.game.prompts.current?.label); R.tap('KeyE'); await this.till(() => F.down > 1, null, 8); await this.run(1);
@@ -220,7 +228,7 @@ module.exports = [
       const r = (this.r = m.parlor.play.round), pl = new Player(r, SKILL.good, 6, (k, d) => r.press(k, d)), step = r.step.bind(r); r.step = () => { pl.press(); step(); }; this.T = m.parlor.den.machine.table;
       await this.till(() => r.phase === 'play' && r.field.balls.some((b) => b.at === 'play'), null, 20); await this.run(4); await this.till(() => { const b = r.field.balls[0]; return b?.at === 'play' && b.y < 0.35 && b.vy < -0.3; }, null, 60); const b = r.field.balls[0]; this.note(b.x, b.y, b.vx, b.vy, r.score);
     },
-    camera(t) { const V = sim.stage.camera.position.constructor, T = this.T; T.updateWorldMatrix(true, true); const w = (x, y, z) => { const v = T.localToWorld(new V(x, y, z)); return [v.x, v.y, v.z]; }, b = this.r.field.balls[0], [bx, by] = b ? this.soft([b.x, b.y, 0], 0.2) : this.at_, k = Math.min(0.85, Math.max(0.25, by)); this.see(w(k - 0.42, 0.42, (bx - 0.255) * 0.6 + 0.05 - 0.05 * t), w(k + 0.1, 0, (bx - 0.255) * 0.6), 50); } },
+    camera(t) { const V = sim.stage.camera.position.constructor, T = this.T; T.updateWorldMatrix(true, true); const w = (x, y, z) => { const v = T.localToWorld(new V(x, y, z)); return [v.x, v.y, v.z]; }, b = this.r.field.balls[0], [bx, by] = b ? this.soft([b.x, b.y, 0], 0.09) : this.at_, k = Math.min(0.62, Math.max(0.3, by)), z = (bx - 0.255) * 0.35; this.see(w(k - 0.33, 0.40, z + 0.05 - 0.06 * t), w(k + 0.02, 0, z), 47); } },
 
   { ...play, id: '615-rope', date: '2026-06-20T18:30:00-05:00',
     async setup() {
@@ -228,7 +236,7 @@ module.exports = [
       await this.till(() => O.stage === 'wait'); await this.run(1); await this.till(() => O.stage === 'jump' && O.skip?.i >= 4, () => this.hop(), 25); this.note(O.stage, O.skip?.address); this.y = sim.player.y;
     },
     /** Goes in with the pink rope, then hops once for every slap. */
-    hop() { const O = this.O, Z = O.skip; if (O.stage === 'wait') { if (!this.asked) { this.asked = true; O.button.fake = 0; R.tap('Space'); } return; } if (O.stage === 'jump' && Z && !Z.over && Z.i !== this.did && O.t + 1 / 30 >= this.S[Z.i].t + 0.03) { this.did = Z.i; O.button.fake = 0; R.tap('Space'); } },
+    hop() { const O = this.O, Z = O.skip; if (O.stage === 'wait') { const q = (O.turn() / 2) % 1; if (!this.asked && O.s > 1 && (q < 0.05 || q > 0.97)) { this.asked = true; O.button.fake = 0; R.tap('Space'); } return; } if (O.stage === 'jump' && Z && !Z.over && Z.i !== this.did && O.t + 1 / 30 >= this.S[Z.i].t + 0.03) { this.did = Z.i; O.button.fake = 0; R.tap('Space'); } },
     frame(t) { this.hop(); if (this.O.skip?.i !== this.k) { this.k = this.O.skip?.i; this.note('hop', this.k, t, this.O.stage); } },
     camera(t) { const y = this.y; this.see([400 + 3.6 - 0.5 * t, y + 0.35, 1583 + 1.5 + 0.7 * t], [400, y + 1.15, 1583], 58); } },
 
@@ -245,11 +253,16 @@ module.exports = [
     async setup() {
       const bot = await import('/tests/sim/paperboy.mjs'), { BUNDLE } = await import('/src/landmarks/echo/street.ts'), S = sim, tap = R.tap; S.store.data.counts['echo:note'] = 1; await R.go(BUNDLE.x - 0.5, BUNDLE.z + 1.1, 0); await this.luck(77); await this.run(0.5); this.note(sim.game.prompts.current?.label); tap('KeyE'); await this.run(0.3);
       const Q = (this.Q = bot.playing()); this.note(!!Q, sim.game.act?.title); bot.ride({ player: S.player, input: S.input, game: S.game, garage: S.garage, run: (_s, f) => { this.go = f; } }, { speed: 9 }); this.clock = 0;
-      await this.till(() => Q.throws.length >= 3, () => this.pedal(), 60); const n = Q.throws.length; await this.till(() => Q.throws.length > n || this.down, () => this.pedal(), 30); this.note(Q.throws.length, Q.s);
+      await this.till(() => Q.throws.length >= 3, () => this.pedal(), 60); const X = await import('/src/landmarks/echo/rules.ts'), n = Q.throws.length;
+      // Half a second before the hand opens, at the next door that looks at this street.
+      await this.till(() => {
+        const v = S.garage.current, sp = Math.hypot(v.vx, v.vz), hx = -Math.sin(v.yaw), hz = -Math.cos(v.yaw); if (sp < 7) return false;
+        return Q.street.doors.some((d) => { if (Math.abs(d.nx * hx + d.nz * hz) > 0.35 || Q.s < d.s - 26) return false; const [mx, mz] = X.matOf(d), e = (mx - v.x) * hx + (mz - v.z) * hz, w = (mx - v.x) * -hz + (mz - v.z) * hx, t = e / sp - X.AIR - (Math.abs(w) > X.NEAR_MOST + 0.3 ? 0.24 : 0.05); if (t < 0.4 || t > 0.5) return false; this.side = Math.sign(w) || 1; this.note(e, w, t); return true; });
+      }, () => this.pedal(), 40); this.note(n, Q.throws.length, Q.s, this.side);
     },
     pedal() { this.go((this.clock += 1 / 30)); this.down = sim.input.held('Mouse0'); },
     frame(t) { this.pedal(); const n = this.Q.throws.length; if (n !== this.n) { this.n = n; this.note('throws', n, t); } },
-    camera(t) { const v = sim.garage.current, a = (this.a_ = (this.a_ ?? v.yaw) + Math.atan2(Math.sin(v.yaw - (this.a_ ?? v.yaw)), Math.cos(v.yaw - (this.a_ ?? v.yaw))) * 0.15), f = [-Math.sin(a), -Math.cos(a)], r = [-f[1], f[0]], y = sim.player.y, p = (u, w, h) => [v.x + f[0] * u + r[0] * w, y + h, v.z + f[1] * u + r[1] * w]; this.see(p(4.6 - 0.4 * t, 1.5 - 0.5 * t, 0.85), p(-1, -0.6, 1.15), 52); } },
+    camera(t) { const v = sim.garage.current, a = (this.a_ = (this.a_ ?? v.yaw) + Math.atan2(Math.sin(v.yaw - (this.a_ ?? v.yaw)), Math.cos(v.yaw - (this.a_ ?? v.yaw))) * 0.15), f = [-Math.sin(a), -Math.cos(a)], r = [-f[1], f[0]], y = sim.player.y, p = (u, w, h) => [v.x + f[0] * u + r[0] * w, y + h, v.z + f[1] * u + r[1] * w]; const s = this.side; this.see(p(3.6 + 0.3 * t, -s * (1.7 - 0.3 * t), 0.8), p(-0.4, s * 1.5, 1.2), 58); } },
 
   { ...play, ...plate, id: '618-best', date: '2026-06-20T19:35:00-05:00', weather: OUT, save: { xp: 1310, camera: { foot: 'third', ride: 'third' }, best: { homer: 398 }, counts: { 'rounds:homer': 7, 'medal:homer': 1 } }, hud: true,
     async setup() {
