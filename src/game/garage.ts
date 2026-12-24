@@ -56,6 +56,7 @@ export class Garage {
   /** Bring a vehicle to the player and get on. Pressing the same key again puts it away. */
   summon(id: string): boolean {
     const d = byId(id), P = this.player, v = this.current, no = (t: string) => { this.hooks.say(t); audio.play('nope'); return false; };
+    if (!d) return false; // a save can name a vehicle that this version does not have
     if (!this.hooks.unlocked(d)) return no(d.hunt ? 'Not yet. A small door at the ballpark has three locks.' : `${d.name} unlocks at ${d.xp.toLocaleString('en-US')} XP`);
     const busy = this.hooks.busy();
     if (busy) return no(busy);
@@ -216,6 +217,10 @@ export class Garage {
     this.world.collision.add({ prisms: [this.solid], segs: [], posts: [] });
   }
   private unsolid() { if (this.solid) this.world.collision.remove({ prisms: [this.solid], segs: [], posts: [] }); this.solid = null; }
+
+  /** For the beginning of a game: a vehicle parked where people will stand, run or throw is put away, and so is what the player still sits in or wears.
+   *  `gap` gives the metres from a point to that ground, 0 or less inside it. */
+  makeRoom(gap: (x: number, z: number, y: number) => number) { const v = this.current; if (v && (this.riding || gap(v.x, v.z, v.y) < Math.max(...v.def.off) + v.def.r + 0.3)) this.retire(); }
 
   /** Remove the current vehicle with a small puff. */
   retire(instant = false) {

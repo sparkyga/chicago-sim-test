@@ -167,7 +167,7 @@ export function terracotta(k: Kit) {
       for (const v of door ? [-w * 0.27] : [-w * 0.24, w * 0.24]) window(D, 1, v, 1.5, 2); for (const v of w > 8 ? [-w * 0.3, 0, w * 0.3] : [-w * 0.24, w * 0.24]) window(D, 4.7, v, 1.1, 1.75);
       if (door) { D.box(0.05, 1.7, w * 0.2, 0.12, 2.5, 1.5, clay, 0, 'k'); D.box(0.12, 1.55, w * 0.2, 0.08, 2.1, 1.05, 0x3b2418, M.BOARDS, 'k'); D.box(0.15, 2.1, w * 0.2, 0.06, 0.7, 0.6, 0x2b343b, M.GLASS, 'k'); pitched(D, [0.5, w * 0.2], [-0.05, w * 0.2], 1, 2.95, 3.5, clay, 0, { over: 0.1 }); for (const [e, h] of [[0.45, 0.51], [0.8, 0.34], [1.15, 0.17]]) { D.box(e / 2, h / 2 - 0.2, w * 0.2, e, h + 0.4, 1.6, 0xb0a48e, M.CONCRETE, 'kb'); } }
       p.frame();
-      if (door) { const [ax, az] = q(1.15, w * 0.2), [bx, bz] = q(0.02, w * 0.2), A = p.world(ax, 0, az), C = p.world(bx, 0.52, bz); p.floors.ramp(A[0], A[1], A[2], C[0], C[1], C[2], 1.6, 0.4); }
+      if (door) { const [ax, az] = q(1.15, w * 0.2), [bx, bz] = q(0.02, w * 0.2), A = p.world(ax, 0, az), C = p.world(bx, 0.52, bz); p.floors.ramp(A[0], A[1], A[2], C[0], C[1], C[2], 1.6, 0.4, undefined, 3); }
     }
     return p;
   };

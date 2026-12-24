@@ -120,7 +120,7 @@ export function minigolf(g: Game, kit: Kit) {
     };
 
     const a: Play = {
-      title: '', keys: [], why: g.hud.how('Finish the hole first, or leave it with E', 'Finish the hole first, or tap Leave'),
+      title: '', music: 'game', keys: [], why: g.hud.how('Finish the hole first, or leave it with E', 'Finish the hole first, or tap Leave'),
       peek: () => ({ hole: h.id, phase, strokes: n, x: b.x, y: b.y, z: b.z, state: b.state, card }),
       update: (dt) => {
         const I = g.input, T = course.clock[h.id], rate = h.id === 3 ? 0.72 + min(1, hypot(...g.stage.conditions.wind) / 14) * 0.65 : 1;
