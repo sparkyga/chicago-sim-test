@@ -1,10 +1,7 @@
-// Bags, mini golf, the driving range and skipping stones without a browser: whole games from start to end, everybody on foot
-// around whatever stands there, then somebody who presses everything.
+// Bags and skipping stones without a browser: whole games from start to end, everybody on foot around whatever stands there, then
+// somebody who presses everything. Mini golf and golf have a suite of their own, golf.sim.mjs.
 import { boot, dice, suite } from './boot.mjs';
 import { LANES } from '../../src/landmarks/lawn/bags';
-import { ahead, HOLES, toWorld } from '../../src/landmarks/lawn/course';
-import { ball, hit, play } from '../../src/landmarks/lawn/putt';
-import { RANGE } from '../../src/landmarks/lawn/range';
 import { PILES } from '../../src/landmarks/lawn/stones';
 
 const t = suite('lawn'), s = await boot({ radius: 220, save: { xp: 5000 }, settings: { life: 0 } }), { game: g, player: P, world: W, input: I, store, stage } = s, S = store.data, rnd = dice(Number(process.env.SIM_SEED ?? 11));
@@ -60,81 +57,6 @@ const begin = async (L, u, w, answer) => { P.place(...L.at(u, w), 0); s.run(0.3)
   t.ok(left.join() === 'false,true', `a bike between the boards is put away before a game, one beside the lane stays${left.join() === 'false,true' ? '' : `: ${left}`}`);
 }
 
-// ------------------------------------------------------------------ golf --
-const built = () => g.sites.live.get('minigolf').root.userData.course;
-/** Try strokes in the head and take the best one, as somebody who knows the hole. */
-const think = () => {
-  const q = peek(), h = HOLES[q.hole - 1], { to } = ahead(h, q.x, q.z), d0 = Math.atan2(to[1] - q.z, to[0] - q.x), rate = h.id === 3 ? 0.72 + Math.min(1, Math.hypot(...s.conditions.wind) / 14) * 0.65 : 1, now = built().clock[h.id];
-  let best = null;
-  for (let f = 4; f <= 81; f += 7) for (let i = 0; i < 9; i++) { const dir = d0 + (i / 4 - 1) * 0.16, c = { ...ball(q.x, q.z), y: q.y }; hit(c, dir, f / 81); play(h, c, now + (f / 60 + 0.13) * rate); const v = c.state === 'in' ? f * 0.001 : c.state === 'lost' ? 9 : 1 + ahead(h, c.x, c.z).left; if (!best || v < best[0]) best = [v, dir, f]; }
-  return { yaw: h.a - best[1] - Math.PI / 2, frames: best[2] };
-};
-const still = () => { const q = peek(); return !q || (q.phase === 'aim' && q.state === 'rest'); };
-const stroke = (yaw, frames) => { P.yaw = yaw; press((frames - 0.5) / 60); s.run(0.3); until(still, 25); };
-const toTee = (h) => { const near = new RegExp(`hole ${h.id}$`); walk(...toWorld(h, -2.4, 0.2), 0.5, near); return walk(...toWorld(h, -0.75, 0), 0.3, near); };
-{
-  await s.put(1243.6, -1523, 0); s.run(0.5); s.said.length = 0;
-  walk(1245.6, -1530.5); walk(1246.2, -1537.2, 0.3, /putter/); const hut = label(); s.tap('KeyE'); s.run(0.2);
-  const inHand = !!g.avatar.root.getObjectByName('lawn-putter');
-  t.ok(hut === 'Take a putter' && inHand && /Nine holes, par 24/.test(s.said.join()), `from the path to the hut on foot: "${hut}", the putter is in the hand`);
-  const lost = [], card = [];
-  let far = 0, late = 0;
-  for (const h of HOLES) {
-    if (h.id > 1 || label() !== 'Play hole 1') toTee(h);
-    if (label() !== `Play hole ${h.id}`) { lost.push(`no way to tee ${h.id}, "${label()}" at ${P.x.toFixed(1)}, ${P.z.toFixed(1)}`); P.place(...toWorld(h, -0.75, 0)); s.run(0.3); }
-    s.tap('KeyE');
-    for (let n = 0; n < 8 && g.act; n++) {
-      const before = until(() => { const q = peek(), [x, z] = toWorld(h, q.x, q.z); return Math.hypot(P.x - x, P.z - z) < 0.85; }, 5), q = peek(), y = W.floor(P.x, P.z, P.y + 0.3).y;
-      late = Math.max(late, before); far = Math.max(far, Math.abs(P.y - y));
-      if (W.collision.blocked(P.x, P.z, P.y + 0.7, P.y + 1.6)) lost.push(`the golfer stands in something on hole ${h.id}`);
-      card[h.id] = q.strokes + 1;
-      const k = think(); stroke(k.yaw, k.frames);
-    }
-    if (g.act) { lost.push(`hole ${h.id} does not end`); s.tap('KeyE'); }
-  }
-  s.run(0.4);
-  t.ok(!lost.length && late < 1.6 && far < 0.05, `nine holes on foot from tee to tee, the golfer is beside the ball ${late.toFixed(1)} s after it stops at the latest${lost.length ? `: ${lost.slice(0, 4).join('; ')}` : ''}`);
-  t.ok(S.best.minigolf === card.reduce((a, b) => a + b, 0) && new RegExp(`Nine holes in ${S.best.minigolf}`).test(s.said.join()) && !traces() && !g.avatar.root.getObjectByName('lawn-putter'), `the total is kept: ${S.best.minigolf} strokes (${card.slice(1).join(' ')}), and the putter is back at the hut ${traces()}`);
-  // Somewhere inside the mill or the marquee nobody could see the ball.
-  { let hidden = 0; for (const [id, a, b] of [[3, 5.02, 5.98], [5, 4.02, 4.33]]) for (let i = 0; i < 700; i++) { const c = ball(0, 0); hit(c, (rnd() - 0.5) * 0.05, 0.3 + rnd() * 0.45); play(HOLES[id - 1], c, rnd() * 20); if (c.state === 'rest' && c.x > a && c.x < b) hidden++; } t.ok(!hidden, `of 1400 balls at the mill and the marquee ${hidden || 'none'} stay inside`); }
-  // Leaving a hole keeps the strokes and the ball.
-  const h = HOLES[0]; P.place(...toWorld(h, -0.75, 0)); s.run(0.3); s.tap('KeyE'); s.run(0.6); P.yaw = h.a - Math.PI / 2 + 0.3; press(0.5); s.run(0.5); const rolling = peek()?.state; s.tap('KeyE'); s.run(0.3);
-  const said = s.said.at(-1), left = traces(); walk(...toWorld(h, -2.6, 0.4)); toTee(h); const again = label(); s.tap('KeyE'); s.run(0.5); const q = peek();
-  t.ok(rolling === 'roll' && /waits with 1 stroke/.test(said) && !left && again === 'Go on with hole 1' && q?.strokes === 1 && Math.hypot(q.x, q.z) > 0.3 && h.h(q.x, q.z, 0) !== null, `a hole left in the middle waits: "${said}", "${again}", the ball lies ${Math.hypot(q?.x ?? 0, q?.z ?? 0).toFixed(1)} m from the tee`);
-  s.tap('KeyE'); s.run(0.2);
-  { // The ball behind the mill and the player back at the tee.
-    const m = HOLES[2]; P.place(...toWorld(m, -0.75, 0)); s.run(0.3); s.tap('KeyE'); s.run(0.4);
-    for (let i = 0; i < 5 && peek() && peek().x < 6.1; i++) { const k = think(); stroke(k.yaw, k.frames); }
-    const past = peek()?.x ?? 0; s.tap('KeyE'); s.run(0.3); P.place(...toWorld(m, -0.75, 0)); s.run(0.3); const on = label(); s.tap('KeyE');
-    const [x, z] = toWorld(m, peek()?.x ?? 0, peek()?.z ?? 0), late = until(() => Math.hypot(P.x - x, P.z - z) < 0.85, 6);
-    t.ok(past > 6 && on === 'Go on with hole 3' && late < 1.6, `with the ball behind the mill (${past.toFixed(1)} m) "${on}" from the tee has the golfer beside it after ${late.toFixed(1)} s`);
-    s.tap('KeyE'); s.run(0.2);
-  }
-  // Runs across the course.
-  const bad = []; let runs = 0, way = 0;
-  const fence = [[1247.6, -1527.7], [1261.3, -1516.5], [1309.2, -1545.7], [1315.8, -1555.2], [1302.9, -1576.9], [1268.1, -1556.7], [1243.6, -1550.2]], inside = (x, z) => fence.reduce((on, [ax, az], i) => { const [bx, bz] = fence[(i + 1) % fence.length]; return (az > z) !== (bz > z) && x < ((bx - ax) * (z - az)) / (bz - az) + ax ? !on : on; }, false);
-  for (let k = 0; k < 120; k++) {
-    const x = 1244 + rnd() * 71, z = -1576 + rnd() * 59, y = W.surface(x, z).y;
-    if (!inside(x, z) || W.collision.blocked(x, z, y + 0.2, y + 1.6)) continue;
-    P.place(x, z, rnd() * 7); runs++;
-    for (let i = 0; i < 3; i++) { P.yaw += rnd() * 2 - 1; const x0 = P.x, z0 = P.z; s.hold(['KeyW', 'ShiftLeft'], 0.7); way += Math.hypot(P.x - x0, P.z - z0); const e = W.surface(P.x, P.z).y; if (W.collision.blocked(P.x, P.z, P.y + 0.6, P.y + 1.6)) bad.push(`in a wall at ${P.x.toFixed(1)}, ${P.z.toFixed(1)}`); if (!(P.y > e - 0.25 && P.y < e + 3.2)) bad.push(`at height ${(P.y - e).toFixed(1)} at ${P.x.toFixed(1)}, ${P.z.toFixed(1)}`); }
-  }
-  t.ok(runs > 40 && way > 300 && !bad.length, `${runs} runs across the course, ${way.toFixed(0)} m: nobody ends up in a wall or under the ground ${bad.slice(0, 3).join('; ')}`);
-}
-
-// ----------------------------------------------------------------- range --
-{
-  const reach = [], miss = [];
-  for (const [i, y] of [[2, RANGE.floor], [10, RANGE.floor], [20, RANGE.deck], [30, RANGE.floor]]) {
-    const b = RANGE.bays[i]; await s.put(...RANGE.out(b, -2.6, -0.3), 0, y + 0.3); s.run(0.3);
-    walk(...RANGE.out(b, -1.5, -0.3), 0.3, /ten balls/); if (label() !== 'Hit ten balls') { miss.push(`bay ${i}: "${label()}"`); continue; }
-    s.tap('KeyE'); s.run(0.3);
-    for (let k = 0; k < 10 && g.act; k++) { until(() => !peek() || peek().phase === 'aim', 20); press(1.05 + (rnd() - 0.5) * 0.08); s.run(0.4); }
-    until(() => !g.act, 25); reach.push(S.best.drive); if (g.act || traces()) miss.push(`bay ${i} does not end`);
-  }
-  t.ok(!miss.length && Math.max(...reach) > 220 && Math.max(...reach) < 260, `a basket from four bays on both decks, longest ${Math.max(...reach)} yards${miss.join('; ')}`);
-}
-
 // ---------------------------------------------------------------- stones --
 {
   const mean = {}, odd = [], wide = [];
@@ -176,8 +98,6 @@ const toTee = (h) => { const near = new RegExp(`hole ${h.id}$`); walk(...toWorld
     if (traces()) bad.push(`${name}: leaves ${traces()}`);
   };
   { const l = LANES[1], L = lane(l); await s.put(...L.at(0, 7), 0); s.run(0.5); await begin(L, 4.6, 1.2, 'Digit1'); mash('bags', 70); await begin(L, -4.6, 1.2, 'Digit2'); mash('bags alone', 40); }
-  await s.put(1278, -1546, 0); s.run(0.5); for (const h of HOLES) { P.place(...toWorld(h, -0.6, 0)); s.run(0.3); s.tap('KeyE'); mash(`hole ${h.id}`, 25); }
-  { const b = RANGE.bays[14]; await s.put(...RANGE.out(b, -1.6, -0.3), 0, RANGE.floor + 0.3); s.run(0.3); s.tap('KeyE'); mash('range', 60); }
   { const p = PILES[2]; await s.put(p.x, p.z, 0); s.run(0.4); s.tap('KeyE'); mash('stones', 50); }
   t.ok(!bad.length, `${games} games with random hands on the keys, ${secs.toFixed(0)} s: nothing hangs, nothing is left over${bad.length ? `: ${[...new Set(bad)].slice(0, 5).join('; ')}` : ''}`);
 }

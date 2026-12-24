@@ -134,13 +134,15 @@ export class Golfer {
     [this.ball[0], this.ball[2]] = this.reach(kind !== 'putter'); this.ball[1] = 0.022;
   }
   private club: THREE.Object3D | null = null;
+  /** What is in the hand. */
+  get holding() { return this.club; }
 
   /** Where the ball should lie for somebody who stands on level ground: ahead of the feet and to the right. */
-  reach(full = this.kind !== 'putter'): [number, number] { const r = SWING[HIT], y = full ? r[9] + 0.05 * this.big : PUTT.grip[1], x = full ? r[8] + 0.015 * this.big : PUTT.grip[0], d = y - 0.022, z = full ? r[13] * this.long : 0; return [x + Math.sqrt(max(0.01, this.long ** 2 - d * d - z * z)), full ? r[10] + z - 0.035 : -0.035]; }
+  reach(full = this.kind !== 'putter'): [number, number] { const r = SWING[HIT], y = full ? r[9] + 0.05 * this.big : PUTT.grip[1], x = full ? r[8] + 0.015 * this.big : PUTT.grip[0], d = y - 0.022, z = full ? r[13] * this.long : 0; return [x + SPOT + Math.sqrt(max(0.01, this.long ** 2 - d * d - z * z)), full ? r[10] + z - 0.035 : -0.035]; }
 
   /** Middle of the hands and shaft for a club that touches the ball: from hands at x, y, z along the line to the ball, a club's length away from it. */
   private meet(x: number, y: number, z: number) {
-    const [bx, by, bz] = this.ball, dx = x - bx, dy = y - by, dz = z - bz - 0.035, l = this.long / (hypot(dx, dy, dz) || 1);
+    const by = this.ball[1], bz = this.ball[2], bx = this.ball[0] - SPOT, dx = x - bx, dy = y - by, dz = z - bz - 0.035, l = this.long / (hypot(dx, dy, dz) || 1);
     TO[0] = bx + dx * l; TO[1] = by + dy * l; TO[2] = bz + 0.035 + dz * l;
     LINE[0] = -dx; LINE[1] = -dy; LINE[2] = -dz; const u = hypot(dx, dy, dz) || 1; for (let i = 0; i < 3; i++) LINE[i] /= u;
   }
@@ -243,6 +245,11 @@ export class Golfer {
     if (what !== this.was) { this.was = what; this.since = 0; } else this.since += dt;
     A.root.position.set(x, y, z); A.root.rotation.set(0, yaw + PI / 2, 0);
     if (what === 'walk') A.update(dt, 'stand', speed); else A.update(dt, 'ride', 0, { motion: { motion: what === 'putt' ? this.putting : what === 'swing' ? this.swinging : this.standing, t: 0, grip: what === 'putt' || what === 'swing' ? 1 : 0.95 } });
+    this.hang(dt, what);
+  }
+  /** Only the club: somebody else walks the figure. */
+  carry(dt: number) { if (this.was !== 'walk') { this.was = 'walk'; this.since = 0; } this.hang(dt, 'walk'); }
+  private hang(dt: number, what: Doing) {
     const c = this.club;
     if (!c) return;
     if (what === 'walk') { // by the middle of the shaft, its head in front
@@ -257,5 +264,7 @@ export class Golfer {
   /** Seconds since it began to do what it does. */
   get time() { return this.since; }
 }
+/** The middle of the face is this much farther out than the end of the shaft. */
+const SPOT = 0.032;
 const LINE = [0, 0, 0], V = new THREE.Vector3(), Q = new THREE.Quaternion();
 const set = (o: V3, x: number, y: number, z: number) => { o[0] = x; o[1] = y; o[2] = z; };

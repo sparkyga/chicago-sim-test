@@ -15,6 +15,8 @@ export interface Result {
   note?: string; good?: boolean; next?: string;
   /** Rows of dots, such as five crates of five balls: 0 missed, 1 in, 2 in and worth two, -1 not played. */
   dots?: number[][];
+  /** A card with boxes, as for nine holes of golf: what stands over each, the number in it (null: still empty), and whether it is good (1), usual (0) or not (-1). `on` marks the one that was just played. */
+  boxes?: { over: string; n: number | null; how?: number; on?: boolean }[];
   /** Names and values: ["Longest point", "14 strokes"]. */
   facts?: [string, string][];
   /** Somebody has something to say about it. */
@@ -25,7 +27,7 @@ export interface Result {
  *
  *    card(g).show({ title: 'Five crates', big: '17', unit: 'of 30', ...judge(g, 'crates', 17), dots, who: 'Noor', says: 'Again?' });
  *
- *  It goes away by itself after 8 seconds, or with `card(g).close()`: call that when the next round begins and in the `cancel` of the act. It takes no keys. Put
+ *  It goes away by itself after 8 seconds (`show(…, Infinity)` stays), or with `card(g).close()`: call that when the next round begins and in the `cancel` of the act. It takes no keys. Put
  *  Space "Again" and E "Leave" into the `keys` of the act, then phones have buttons for them. */
 export class Card {
   readonly root = el('div', 'result');
@@ -46,6 +48,7 @@ export class Card {
     this.root.replaceChildren(
       el('div', 'resulthead', r.medal ? medal(r.medal, 58) : null, el('div', '', el('small', '', r.title), el('strong', r.big.length > 4 ? 'wide' : '', r.big, r.unit ? el('span', '', r.unit) : null))),
       r.dots ? el('div', 'dots', ...r.dots.map((row) => el('div', '', ...row.map((v) => { const i = el('i', v < 0 ? 'none' : v > 1 ? 'two' : v ? 'one' : ''); i.style.setProperty('--n', String(n++)); return i; })))) : '',
+      r.boxes ? el('div', 'boxes', ...r.boxes.map((b) => el('div', `${b.on ? 'on ' : ''}${b.n === null ? 'open' : (b.how ?? 0) > 0 ? 'under' : (b.how ?? 0) < 0 ? 'over' : ''}`, el('small', '', b.over), el('b', '', b.n === null ? '' : String(b.n))))) : '',
       r.note ? el('p', r.good ? 'good' : '', r.note) : '',
       r.next ? el('p', 'resultnext', r.next) : '',
       r.facts?.length ? el('dl', '', ...r.facts.flatMap(([a, b]) => [el('dt', '', a), el('dd', '', b)])) : '',

@@ -239,11 +239,11 @@ export function swingPose(f: number, o: { rise?: number; reach?: readonly [numbe
 }
 
 /** A club: grip at the origin, shaft along -y, face toward +x. */
-export function clubShape(kind: 'putter' | 'iron' | 'wood', length: number) {
-  const S = new Shape(), STEEL = 0xb9bec2, GRIP = 0x2a2c2f;
+export function clubShape(kind: 'putter' | 'iron' | 'wood', length: number, brass = false) {
+  const S = new Shape(), STEEL = brass ? 0xc9a04a : 0xb9bec2, GRIP = brass ? 0x5a2f1c : 0x2a2c2f;
   S.tube([[0, 0.12, 0], [0, -0.16, 0]], [0.014, 0.012], 7, GRIP);
   S.tube([[0, -0.16, 0], [0, -length + 0.02, 0]], [0.0075, 0.0055], 6, STEEL, 10);
-  if (kind === 'putter') { S.box(0, -length + 0.012, 0.035, 0.028, 0.026, 0.12, 0x8a9094, 10); S.box(0.0145, -length + 0.012, 0.035, 0.002, 0.018, 0.05, 0xe4002b); } else if (kind === 'iron') { S.quad([0.012, -length - 0.012, -0.012], [0.012, -length - 0.012, 0.085], [-0.012, -length + 0.05, 0.085], [-0.004, -length + 0.03, -0.012], STEEL, 10, true); } else { S.ball(-0.02, -length + 0.02, 0.045, 0.05, 0.032, 0.06, 10, 0x1d2733, 10); S.box(0.028, -length + 0.018, 0.045, 0.006, 0.045, 0.085, STEEL, 10); }
+  if (kind === 'putter') { S.box(0, -length + 0.012, 0.035, 0.028, 0.026, 0.12, brass ? 0xd9ad4c : 0x8a9094, 10); S.box(0.0145, -length + 0.012, 0.035, 0.002, 0.018, 0.05, 0xe4002b); } else if (kind === 'iron') { S.quad([0.012, -length - 0.012, -0.012], [0.012, -length - 0.012, 0.085], [-0.012, -length + 0.05, 0.085], [-0.004, -length + 0.03, -0.012], STEEL, 10, true); } else { S.ball(-0.02, -length + 0.02, 0.045, 0.05, 0.032, 0.06, 10, 0x1d2733, 10); S.box(0.028, -length + 0.018, 0.045, 0.006, 0.045, 0.085, STEEL, 10); }
   return S;
 }
 
@@ -275,10 +275,12 @@ export class Boards {
     const s = this.size;
     return { w, h, u: [(x + 0.5) / s, 1 - (y + H - 0.5) / s, (x + W - 0.5) / s, 1 - (y + 0.5) / s] as [number, number, number, number] };
   }
-  /** Corners counter-clockwise from the front, starting at the bottom left. */
-  quad(s: { u: [number, number, number, number] }, a: V3, b: V3, c: V3, d: V3) {
+  /** Number of the next corner, for whoever wants to move one later. */
+  get next() { return this.pos.length / 3; }
+  /** Corners counter-clockwise from the front, starting at the bottom left. `face` for one that has no size yet. */
+  quad(s: { u: [number, number, number, number] }, a: V3, b: V3, c: V3, d: V3, face?: V3) {
     const ux = c[0] - a[0], uy = c[1] - a[1], uz = c[2] - a[2], wx = d[0] - b[0], wy = d[1] - b[1], wz = d[2] - b[2], n = [uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx], l = hypot(n[0], n[1], n[2]) || 1, k = this.pos.length / 3, [u0, v0, u1, v1] = s.u;
-    this.pos.push(...a, ...b, ...c, ...d); for (let i = 0; i < 4; i++) this.nrm.push(n[0] / l, n[1] / l, n[2] / l);
+    this.pos.push(...a, ...b, ...c, ...d); for (let i = 0; i < 4; i++) this.nrm.push(...(face ?? [n[0] / l, n[1] / l, n[2] / l]));
     this.uv.push(u0, v0, u1, v0, u1, v1, u0, v1); this.idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
   }
   /** Stand it up with its centre at a point, facing the turn `a`. */
