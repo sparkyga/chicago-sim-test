@@ -380,6 +380,8 @@ export class Game {
     if (this.input.padded) this.question.step(1); // so that A takes the first one
     return new Promise((done) => { this.asking = { done, n: options.length, x: this.player.x, z: this.player.z }; });
   }
+  /** Whoever asked does not wait any longer: the question goes, as if the player had walked away. */
+  unask() { this.answer(null); }
   private answer(i: number | null) { const a = this.asking; this.asking = null; this.question.close(); if (a) { if (i !== null) audio.play('click'); a.done(i); } }
 
   /** What keeps a gesture from being used, or null. */
