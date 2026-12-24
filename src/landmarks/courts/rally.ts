@@ -14,9 +14,11 @@ export const LOAD = 0.45;
 /** The first throw of a serve: the ball leaves the hand after LIFT, the rings meet TOSS later, the strings meet it after another SWING. */
 export const LIFT = 0.32, TOSS = 0.65;
 /** How far a player steps for a ball by himself, and how much farther he can stretch, which costs quality. */
-const STEP = 0.5, STRETCH = 0.55;
-/** Share of the running speed that is left with the racket back. */
-const SET = 0.35;
+const STEP = 0.6, STRETCH = 0.55;
+/** Share of the running speed that is left with the racket back, and how many seconds before the ball the feet are set for it. Whoever holds the button earlier than that can still run. */
+const SET = 0.35, FEET = 0.6, EARLY = 0.85;
+/** How hard feet can push off and brake, m/s². */
+const START = 17, BRAKE = 22;
 /** Just hitting: the share of the time window that is left after n strokes, and the share of the flight. After stroke 28 both go on shrinking, so it ends for everybody. */
 export const left = (n: number) => (n <= 28 ? 1 - n / 56 : max(0.3, 0.5 - (n - 28) * 0.00625));
 const quick = (n: number) => max(0.5, 1 - 0.01 * max(0, n - 28));
@@ -34,10 +36,14 @@ export interface Odds {
   press: number;
   /** By strength: how often they come forward themselves. */
   net0: number; net1: number;
+  /** How far they stand to the side that the last three shots went to, metres for each, and how much sooner they are off to there, seconds. */
+  leans: number; know: number;
+  /** What a slow ball that comes right to them is worth: played that much faster, and away from you that much more often. */
+  easy: number; prey: number;
   /** How far from the right place they still get by, and how long it takes them to be at full speed. */
   reach: number; start: number;
 }
-const ODDS: Odds = { calm: 4.6, nerve: 0.038, low: 0.47, tired: 0.05, wild: 1.39, v0: 2.65, v1: 1.7, pace: 0.88, aim0: 0.3, aim1: 0.7, err0: 0.29, err1: 0.27, floor: 0.14, deep: 8.4, wide: 2.2, hurry: 2.7, press: 1.6, net0: 0, net1: 0.2, reach: 0.23, start: 0.05 };
+const ODDS: Odds = { calm: 4.6, nerve: 0.038, low: 0.47, tired: 0.05, wild: 1.39, v0: 2.65, v1: 1.7, pace: 0.81, aim0: 0.3, aim1: 0.6, err0: 0.29, err1: 0.27, floor: 0.14, deep: 8.4, wide: 2.2, hurry: 2.7, press: 1.6, net0: 0, net1: 0.2, leans: 0.35, know: 0.08, easy: 0.08, prey: 0.15, reach: 0.23, start: 0.05 };
 
 /** What differs between the two games, and between the grounds they are played on. */
 export interface Kind {
@@ -263,6 +269,14 @@ export class Rally {
   private eager = false;
   /** The key that threw the ball up is still down. */
   private keeps = false;
+  /** A button that is down, whatever it has done so far: the racket goes back with it as soon as a ball comes. */
+  private holds: { soft: boolean } | null = null;
+  /** To which sides the last three shots of the near player went, -1 to 1 each: the other one remembers. */
+  private habit: number[] = [];
+  /** Seconds the far player has been standing still. */
+  private still = 0;
+  /** Show the near player where to stand for the ball that comes, and that place. */
+  hints = false; tip: { x: number; z: number; back: boolean } | null = null;
   /** Seconds that whoever serves takes before he does. */
   private pause = 1.4;
   private seen = 0;
@@ -277,20 +291,21 @@ export class Rally {
 
   /** Start over, ready to serve. In a game this is the next point. */
   reset() {
-    this.n = 0; this.eager = this.keeps = false; this.lost = ''; this.path = null; this.plan = this.own = null; this.fate = ''; this.sent = 0; this.fore = null;
+    this.tip = null; this.n = 0; this.eager = this.keeps = false; this.lost = ''; this.path = null; this.plan = this.own = null; this.fate = ''; this.sent = 0; this.fore = null;
     for (const p of [this.near, this.far]) { p.stroke = null; p.meet = null; }
     this.turn = this.mode === 'points' ? (this.server === 1 ? -1 : 1) : -1;
     this.pause = 1 + 0.6 * this.rnd();
     this.go('ready');
   }
   /** A new game. */
-  begin(first: 1 | -1 = 1) { this.pts = [0, 0]; this.first = this.server = first; this.second = this.done = false; this.won = 0; this.longest = this.strokes = this.drops = 0; this.reset(); }
+  begin(first: 1 | -1 = 1) { this.pts = [0, 0]; this.first = this.server = first; this.second = this.done = false; this.won = 0; this.longest = this.strokes = this.drops = 0; this.habit.length = 0; this.reset(); }
 
   // ----------------------------------------------------------------- the button --
   /** The button goes down. `lag` is how long that took from the finger to here. */
   press(soft = false, lag = 0) {
+    this.holds = { soft };
     if (this.phase === 'live') { if (!this.near.load) this.near.load = { from: this.t - lag, soft }; return; }
-    if (this.phase === 'toss') { if (this.server === 1 && this.mode === 'points' && !soft) this.strike(lag); return; }
+    if (this.phase === 'toss') { if (this.server === 1 && this.mode === 'points') this.strike(lag); return; }
     if (this.mode === 'points') {
       if (this.done) return;
       if (this.phase === 'over') { if (this.t - this.since > 0.7) this.next(); return; }
@@ -299,9 +314,12 @@ export class Rally {
     }
     if (this.phase === 'ready' || this.t - this.since > 0.45) { this.reset(); if (this.set) this.feedOff(); else this.eager = true; }
   }
+  /** The button goes down at a moment when it starts nothing: it counts for the next ball. */
+  hold(soft = false) { this.holds = { soft }; }
   /** The button comes up: that is the stroke. */
   release(lag = 0) {
     const p = this.near, l = p.load;
+    this.holds = null;
     // Whoever holds the button from the throw on may let go when the rings meet, as with every other stroke.
     if (this.phase === 'toss' && this.keeps && this.mode === 'points' && this.t - this.since > LIFT + 0.25) this.strike(lag);
     this.keeps = false;
@@ -310,7 +328,7 @@ export class Rally {
     if (this.phase === 'live') this.swing(l, lag);
   }
   /** The button was taken away: nothing was meant by it. */
-  drop() { this.near.load = null; this.keeps = false; }
+  drop() { this.near.load = this.holds = null; this.keeps = false; }
 
   /** Seconds until the rings meet around the ball, and how much one may be off; null when there is nothing to hit. */
   get cue(): { left: number; win: number } | null {
@@ -451,6 +469,7 @@ export class Rally {
     const K = this.K, q = s.q, me = this.near, hitting = this.mode !== 'points', fast = hitting ? quick(this.n) : 1, load = s.soft ? 0 : s.load;
     // From inside the court it is not as far, so it does not take as long.
     const near = clamp((K.L + me.x) / K.L, 0, 1);
+    if (s.kind !== 'feed' && this.habit.push(s.aim ? clamp(s.aim[1] / K.side, -1, 1) : 0) > 3) this.habit.shift();
     let [x, z] = s.aim ?? [K.deep, hitting ? this.far.z * 0.55 : this.gauss() * 0.23 * K.side];
     z += this.gauss() * (0.16 + 0.75 * (1 - q) + 0.28 * load + K.odds.wild * load * (1 - q)) * (K.side / 3); x += (this.gauss() * (0.25 + 0.95 * (1 - q) + 0.3 * load + 0.7 * K.odds.wild * load * (1 - q)) - 1.6 * (1 - q)) * (K.L / L);
     if (s.kind === 'feed') { this.fly(1, s, this.to(s, K.deep, this.far.z * 0.55 + this.gauss() * 0.3, K.slow)); return; }
@@ -476,13 +495,19 @@ export class Rally {
     this.fate = P.net !== null ? 'net' : !points ? '' : (serve ? sign(q.z) !== this.box || abs(q.z) > K.W + K.r || (K.id === 'pickle' ? abs(q.x) > K.L + K.r || abs(q.x) < K.S : abs(q.x) > K.S + K.r) : abs(q.z) > K.W + K.r || abs(q.x) > K.L + K.r) || sign(q.x) !== by ? 'out' : '';
     this.tell('hit', by, a.x, a.y, a.z, p.stroke?.q ?? 1, p.stroke ?? undefined);
     this.longest = max(this.longest, this.n); this.strokes++;
-    if (by === 1) this.plan = this.think(this.far, this.skill); else if (this.mode === 'both') this.own = this.think(this.near, this.skill);
+    if (by === 1) { this.plan = this.think(this.far, this.skill); this.tip = null; } else if (this.mode === 'both') this.own = this.think(this.near, this.skill); else {
+      if (this.holds && !this.near.load) this.near.load = { from: this.t, soft: this.holds.soft };
+      if (this.hints) { const was = this.sent, t = this.think(this.near, HINT); this.sent = was; this.tip = t.can && this.fate === '' ? { x: t.px, z: t.pz, back: t.back } : null; }
+    }
   }
 
   // --------------------------------------------------------------- computer players --
+  /** How much the last three shots went to one side, -3 to 3: whoever waits for the next one stands a step over there, and is off sooner. */
+  private get leans() { return this.mode === 'points' ? this.habit.reduce((a, b) => a + b, 0) : 0; }
+
   /** Where to run so that the ball comes to a good height beside the body, with the least hurry. */
   private think(p: Player, k: Skill): Plan {
-    const P = this.path!, K = this.K, f = p.face, t1 = P.bounce(1), t2 = P.bounce(2), q = LOOK, wary = min(1, this.drops / 3) * (this.mode === 'points' ? 1 : 0), from = this.t + k.react * (0.85 + 0.3 * this.rnd()) * (1 - 0.3 * wary);
+    const P = this.path!, K = this.K, f = p.face, t1 = P.bounce(1), t2 = P.bounce(2), q = LOOK, wary = min(1, this.drops / 3) * (this.mode === 'points' ? 1 : 0), know = p === this.far && P.net === null ? this.leans * sign(P.at(t1).z) : 0, from = this.t + max(0.06, k.react * (0.85 + 0.3 * this.rnd()) * (1 - 0.3 * wary) - this.K.odds.know * clamp(know / 3, -0.5, 1));
     let best: Plan = { t: t2, x: p.x, y: 1, z: p.z, px: p.x, pz: p.z, back: false, volley: false, over: false, sx: 0, need: 9, can: false, from, soft: '' }, score = Infinity;
     if (P.net !== null) return best;
     const look = (t: number, volley: boolean) => {
@@ -514,9 +539,16 @@ export class Rally {
     return true;
   }
 
+  /** Toward another speed, no faster than feet can push off or brake. */
+  private push(p: Player, vx: number, vz: number, k: number, dt: number) {
+    let x = (vx - p.vx) * k, z = (vz - p.vz) * k; const a = hypot(x, z), most = (x * p.vx + z * p.vz < 0 ? BRAKE : START) * min(1, this.grip / 11) * dt;
+    if (a > most) { x *= most / a; z *= most / a; }
+    p.vx += x; p.vz += z;
+  }
   private step1(p: Player, x: number, z: number, v: number, dt: number) {
-    const dx = x - p.x, dz = z - p.z, d = hypot(dx, dz), w = min(v, d * 6), k = 1 - exp(-min(11, this.grip) * dt);
-    p.vx += ((d ? (dx / d) * w : 0) - p.vx) * k; p.vz += ((d ? (dz / d) * w : 0) - p.vz) * k;
+    // So fast that he can still stop there.
+    const dx = x - p.x, dz = z - p.z, d = hypot(dx, dz), w = min(v, d * 6, sqrt(2 * BRAKE * 0.8 * d)), k = 1 - exp(-min(11, this.grip) * dt);
+    this.push(p, d ? (dx / d) * w : 0, d ? (dz / d) * w : 0, k, dt);
     p.x += p.vx * dt; p.z += p.vz * dt;
   }
 
@@ -524,7 +556,7 @@ export class Rally {
   private play(p: Player, plan: Plan | null, k: Skill, dt: number) {
     const mine = this.phase === 'live' && this.turn === p.face && plan, K = this.K, out = this.fate !== '' && this.turn === p.face;
     p.meet = mine && plan.can && this.path?.net === null ? plan : null;
-    let [tx, tz] = this.phase === 'live' && this.fore && p === this.far ? [-p.face * this.fore[0], this.fore[1]] : this.phase === 'live' ? [-p.face * (K.L + 0.5 - (this.mode === 'points' && p === this.far ? min(2.4, 0.8 * this.drops) : 0)), 0] : this.place(p), v = (this.fore && p === this.far ? 0.95 : 0.72) * k.v;
+    let [tx, tz] = this.phase === 'live' && this.fore && p === this.far ? [-p.face * this.fore[0], this.fore[1]] : this.phase === 'live' ? [-p.face * (K.L + 0.5 - (this.mode === 'points' && p === this.far ? min(2.4, 0.8 * this.drops) : 0)), p === this.far ? this.leans * this.K.odds.leans * (K.side / 3) : 0] : this.place(p), v = (this.fore && p === this.far ? 0.95 : 0.72) * k.v;
     if (mine) { [tx, tz] = this.t < plan.from ? [p.x, p.z] : [plan.px, plan.pz]; v = k.v * (plan.can ? min(1, 0.5 + (plan.need / k.v) * 0.7) : 1); }
     if (this.phase !== 'live') { // a stroll, or a jog when it is far
       const d = hypot(tx - p.x, tz - p.z); v = this.phase === 'over' && this.t - this.since < 1.1 ? 0 : (d > 3.5 || abs(p.x) < K.L * 0.8 ? 3.6 : 1.5) * this.rush;
@@ -552,11 +584,11 @@ export class Rally {
   /** In a game: away from the other one, into the net or out now and then. */
   private answer(p: Player, s: Stroke, plan: Plan, k: Skill) {
     const K = this.K, o = this.near, f = p.face, up = abs(o.x) < K.L * 0.62, hurry = min(1, plan.need / k.v), g = K.L / L, incoming = hypot(this.path!.legs[0].vx, this.path!.legs[0].vz) / (26 * (0.4 + 0.6 * g));
-    const bad = this.rnd() < k.err * (1 + K.odds.tired * max(0, this.n - K.odds.calm)) * (0.35 + K.odds.hurry * hurry ** 2 + max(0, incoming - 0.62) + (s.y < 0.45 ? 0.5 : 0) - (s.kind === 'over' ? 0.2 : 0) + (up ? K.odds.press : 0)), open = -sign(o.z || this.rnd() - 0.5), away = this.rnd() < k.aim * (up ? 1 - 0.5 * hurry : 1) ? open : 0;
+    const bad = this.rnd() < k.err * (1 + K.odds.tired * max(0, this.n - K.odds.calm)) * (0.35 + K.odds.hurry * hurry ** 2 + max(0, incoming - 0.62) + (s.y < 0.45 ? 0.5 : 0) - (s.kind === 'over' ? 0.2 : 0) + (up ? K.odds.press : 0)), open = -sign(o.z || this.rnd() - 0.5), gift = clamp((0.74 - incoming) / 0.14, 0, 1) * (1 - hurry), away = this.rnd() < k.aim * (up ? 1 - 0.5 * hurry : 1) + K.odds.prey * gift ? open : 0;
     const close = clamp((K.L - abs(p.x)) / K.L, 0, 1);
     // A volley from chest height goes where he likes. Taken lower it comes back softer, and not far from the middle: a low ball at his feet is an answer to somebody at the net.
     const lift = s.volley ? clamp((s.y - K.net - 0.1) / 0.45, 0, 1) : 1;
-    let z = (away * (K.odds.wide + min(1, k.aim)) * (0.5 + 0.5 * lift) + (away ? 0 : this.gauss() * 0.9) + this.gauss() * (0.35 + 0.5 * hurry)) * (K.side / 3), x = f * (K.odds.deep + 1.4 * this.rnd()) * g, T = (K.slow + 0.08 - (K.fast + 0.03) * k.pace * (1 - 0.6 * hurry)) * (1 - 0.4 * close) * (s.volley ? K.punch[1] + (K.punch[0] - K.punch[1]) * lift : 1);
+    let z = (away * (K.odds.wide + min(1, k.aim)) * (0.5 + 0.5 * lift) + (away ? 0 : this.gauss() * 0.9) + this.gauss() * (0.35 + 0.5 * hurry)) * (K.side / 3), x = f * (K.odds.deep + 1.4 * this.rnd()) * g, T = (K.slow + 0.08 - (K.fast + 0.03) * k.pace * (1 - 0.6 * hurry)) * (1 - 0.4 * close) * (1 - K.odds.easy * gift) * (s.volley ? K.punch[1] + (K.punch[0] - K.punch[1]) * lift : 1);
     s.q = 1 - 0.45 * hurry ** 2; s.aim = [abs(x), z];
     if (bad && this.rnd() < 0.45) { s.q = 0.2; this.fly(f, s, this.low(s, f * 9 * g, z, T)); return; }
     if (bad) { s.q = 0.3; if (this.rnd() < 0.7) x = f * (K.L + 0.35 + this.rnd()); else z = sign(z || 1) * (K.W + 0.3 + 0.7 * this.rnd()); this.fly(f, s, this.to(s, x, z, T, 1)); return; }
@@ -607,7 +639,7 @@ export class Rally {
     this.t += dt;
     for (const o of [p, q]) if (o.stroke && this.t > o.stroke.at + (o.stroke.kind === 'serve' ? 0.6 : 0.62)) o.stroke = null;
     if (this.mode === 'both') this.play(p, this.own, this.skill, dt); else this.walk(p, mx, mz, dt);
-    this.play(q, this.plan, this.skill, dt);
+    this.play(q, this.plan, this.skill, dt); this.still = hypot(q.vx, q.vz) < 0.3 ? this.still + dt : 0;
     if (this.mode !== 'both') p.meet = this.look();
     this.serving();
     const s = p.stroke, o = q.stroke;
@@ -624,16 +656,18 @@ export class Rally {
     if (p.load && !busy) {
       // Feet set. The stick aims now, so it only moves them where that helps to reach the ball.
       const m = p.meet, goal = m ? m.z - (m.back ? -1 : 1) * (m.over ? 0.3 : K.beside) * p.face - p.z : 0;
-      v *= SET; if (m && dz * goal < 0) dz *= 0.3; if (m) dx *= 0.5;
+      const set = !m || m.t - this.t < FEET;
+      v *= set ? SET : EARLY; if (m && set) { if (dz * goal < 0) dz *= 0.3; dx *= 0.5; }
     }
     if (serves) v = 0;
     if (this.landing(p, dt)) { this.keep(p); return; }
     // Between points he goes to his place by himself, and so he does when a rally is to begin from somewhere else.
-    if ((this.eager && this.phase === 'ready') || (idle && this.mode === 'points' && !this.done && (this.phase === 'ready' || (this.phase === 'over' && this.t - this.since > 1.3)))) {
-      const [x, z] = this.phase === 'over' ? this.spot(p) : this.place(p); this.step1(p, x, z, 3.4 * this.rush, dt); this.keep(p); return;
+    if ((this.eager && this.phase === 'ready') || (idle && this.mode === 'points' && !this.done && (this.phase === 'ready' || (this.phase === 'over' && this.t - this.since > 0.9)))) {
+      // At a walk, as far as the time allows: the other one waits until he is there, but not for ever.
+      const [x, z] = this.phase === 'over' ? this.spot(p) : this.place(p), d = hypot(x - p.x, z - p.z), time = this.phase === 'over' ? 2.1 - (this.t - this.since) + 1.2 : max(0.5, 1.2 - (this.t - this.since));
+      this.step1(p, x, z, (this.rush > 1 || this.eager ? 3.4 : clamp(d / time, 1.4, 3.4)) * this.rush, dt); this.keep(p); return;
     }
-    const k = 1 - exp(-this.grip * dt);
-    p.vx += (dx * v - p.vx) * k; p.vz += (dz * v - p.vz) * k;
+    this.push(p, dx * v, dz * v, 1 - exp(-this.grip * dt), dt);
     p.x += p.vx * dt; p.z += p.vz * dt;
     if (s && !serves && (s.sx || s.sz) && s.at > s.from) { // the last step to the ball
       const w = clamp((this.t - s.from) / (s.at - s.from), 0, 1), d = w - s.done;
@@ -654,7 +688,7 @@ export class Rally {
     const p = this.near;
     if (this.eager && this.phase === 'ready' && this.set) { this.eager = false; if (this.mode === 'points') this.lift(); else this.feedOff(); }
     if (this.mode !== 'points' || this.done) return;
-    if (this.phase === 'ready' && this.server === -1 && !this.wait) { const long = this.t - this.since; if ((long > this.pause && this.set) || long > 7) this.lift(this.far); }
+    if (this.phase === 'ready' && this.server === -1 && !this.wait) { const long = this.t - this.since; if ((long > this.pause && this.set && this.still > 0.45) || long > 7) this.lift(this.far); }
     if (this.phase === 'toss' && this.server === -1) { const s = this.far.stroke!; if (this.t >= s.at) { s.gone = true; this.serve(this.far, s); } }
     // Nobody hit it: it is caught and thrown again.
     if (this.phase === 'toss' && this.server === 1 && p.stroke?.kind === 'serve' && !p.stroke.done && this.t > this.since + LIFT + TOSS + 0.42) { p.stroke = null; this.tell('catch', 1, p.x, 1, p.z); this.go('ready'); }
@@ -724,3 +758,5 @@ export class Rally {
   private next() { if (this.done || this.phase !== 'over') return; this.reset(); }
 }
 const LOOK: Point = { x: 0, y: 0, z: 0 };
+/** For somebody who is shown where to stand: at a jog, with time to see it. */
+const HINT: Skill = { v: 4, react: 0.3, pace: 0, aim: 0, err: 0, steady: 1, lob: 0, drop: 0, net: 0 };
