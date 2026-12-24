@@ -38,7 +38,7 @@ export function border(g: Game) {
     men.root.visible = men.all.length > 0;
   });
   life.onNet.push((net) => {
-    close(net, openings);
+    close(net, openings, (x, z) => W.past(x, z)[0]);
     plan(openings);
     lit(g, openings);
     // Nobody strolls in behind the barricades.
@@ -56,6 +56,8 @@ function lit(g: Game, openings: Opening[]) { for (const o of openings) if (o.pla
 function room(g: Game, openings: Opening[], stretches: Stretch[]) {
   const W = g.world, ring = (S: Side, s0: number, s1: number, d0: number, d1: number, skew = 0) => [point(S, s0 + skew * (d0 - OUT), d0), point(S, s1 + skew * (d0 - OUT), d0), point(S, s1 + skew * (d1 - OUT), d1), point(S, s0 + skew * (d1 - OUT), d1)];
   for (const o of openings) if (o.way === 'street' || o.way === 'alley') W.clearing(ring(o.side, o.s0 - 0.5, o.s1 + 0.5, OUT - 2.5, OUT + 34, o.skew), { trees: false }); else if (o.way === 'trail') W.clearing(ring(o.side, o.s0 - 2, o.s1 + 2, OUT - 2, OUT + 9, o.skew));
+  // A street that leaves at a slant bends, too: no parked cars beside its works either.
+  for (const o of openings) if (o.way === 'street' && !o.open && Math.abs(o.skew) > 0.4) W.clearing(ring(o.side, o.s0 - 5, o.s1 + 5, OUT, OUT + 28, o.skew), { trees: false, furniture: false });
   for (const s of stretches) { W.clearing(ring(s.side, s.s0, s.s1, OUT - 1.3, OUT + 1.3), { cars: false }); W.clearing(ring(s.side, s.s0, s.s1, OUT - 4.4, OUT + 3.4), { trees: false, furniture: false }); }
 }
 

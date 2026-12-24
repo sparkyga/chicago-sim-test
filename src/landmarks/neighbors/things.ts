@@ -4,6 +4,7 @@ import { M, sign, solid } from '../../game/art';
 import { Builder } from '../../game/builder';
 import type { Game } from '../../game/game';
 import type { Local } from '../../game/locals';
+import { DOING, drift, Sketch } from '../../anim/modes';
 import { Shape } from '../../world/build/shape';
 
 /** What the neighbors hold or have beside them. */
@@ -16,6 +17,8 @@ function follow(g: Game, l: Local, o: THREE.Object3D) {
   if (q) { o.position.set(q.x, q.y, q.z); o.rotation.y = q.yaw + Math.PI / 2; o.scale.setScalar(q.scale); }
   return q;
 }
+/** A pose that is filled again for whoever needs one. */
+const K = new Sketch();
 const far = (g: Game, l: Local) => Math.hypot(g.player.x - l.x, g.player.z - l.z);
 
 /** Binoculars: up for a while, down for a while, and down when someone comes close. */
@@ -25,17 +28,22 @@ export function glasses(g: Game, l: Local) {
     for (const s of [1, -1]) { S.tube([[-0.045, 0, s * 0.036], [0.02, 0, s * 0.038], [0.095, 0, s * 0.043]], [0.021, 0.024, 0.034], 9, C); S.disc(0.098, 0, s * 0.043, 0.027, 9, 0x5a6f8a, M.GLASS); }
     S.box(0.012, 0.006, 0, 0.055, 0.024, 0.045, C);
     const band = new Shape(), m = solid(S);
-    for (const s of [1, -1]) band.tube([[0.158, 1.3, s * 0.04], [0.118, 1.4, s * 0.075], [0.03, 1.475, s * 0.075]], [0.007, 0.007, 0.007], 5, 0x3a3128);
+    for (const s of [1, -1]) band.tube([[0.15, 1.24, s * 0.04], [0.135, 1.33, s * 0.07], [0.04, 1.435, s * 0.085]], [0.007, 0.007, 0.007], 5, 0x3a3128);
     const strap = solid(band);
     root.add(m, strap);
-    let t = 6, k = 1;
+    let t = 6, k = 1, up = true;
+    // Both hands around the tubes, elbows out, and quite still.
+    const watching = (time: number) => { K.rest(); DOING.stand(K, time, 0.021, 0); const p = K.p; p.face = 0; p.look = -0.05; p.tilt = 0; p.lean = -0.01; p.hip[2] *= 0.4; for (const i of [0, 1] as const) { const s = i ? -1 : 1; K.hand(i, 0.205, 1.525, s * 0.085).bend(i, 0.05, -1, s * 0.75).palm(i, -0.35, 0.35, -s).tips(i, 0.3, 1, -s * 0.35); p.grip[i] = 0.6; } return p; };
+    // Down on the strap, one hand still on them.
+    const resting = (time: number) => { K.rest(); DOING.stand(K, time, 0.021, 0); const p = K.p; p.look = 0.02; p.face = 0.5 * drift(time * 0.6, 0.3); K.hand(0, 0.19, 1.14, 0.075).bend(0, -0.35, -1, 0.5).palm(0, -0.6, 0, -1).tips(0, 0.35, 0.75, -0.75); p.grip[0] = 0.55; return p; };
     return { root, update(dt) {
       const q = follow(g, l, root);
       if (!q || !dt) return;
-      if ((t -= dt) < 0) { const up = l.mode === 'shout'; l.mode = up ? 'stand' : 'shout'; t = up ? 3 + 3 * Math.random() : 8 + 6 * Math.random(); }
-      if (far(g, l) < 5.5) { l.mode = 'stand'; t = Math.max(t, 2.5); }
-      k += ((q.mode === 'shout' ? 1 : 0) - k) * (1 - Math.exp(-9 * dt));
-      m.position.set(0.17 + 0.05 * k, 1.27 + 0.37 * k, 0);
+      if ((t -= dt) < 0) { up = !up; t = up ? 8 + 6 * Math.random() : 3 + 3 * Math.random(); }
+      if (far(g, l) < 5.5) { up = false; t = Math.max(t, 2.5); }
+      l.mode = 'stand'; l.pose = up ? watching : resting;
+      k += ((up && q.pose === watching ? 1 : 0) - k) * (1 - Math.exp(-9 * dt));
+      m.position.set(0.165 + 0.012 * k, 1.21 + 0.38 * k, 0);
       m.rotation.z = -1.35 * (1 - k);
       strap.visible = k < 0.25;
     } };
@@ -94,6 +102,15 @@ export function accordion(g: Game, l: Local) {
     const root = B.group(box);
     B.post(cx, cz, 0.24, 0, 0.3);
     let bar = 0, wait = 1, open = 0.13, to = 0.13;
+    // The hands go along with the bellows, the right one over the keys. He rocks a little with the tune.
+    l.pose = (time) => {
+      K.rest(); DOING.stand(K, time, 0.021, 0);
+      const p = K.p, w = Math.sin((time * Math.PI) / (3 * BEAT)), keys = 0.012 * Math.sin(time * 9.3) * Math.sin(time * 2.1);
+      p.hip[2] = 0.028 * w; p.hips[2] = -0.055 * w; p.chest[2] = 0.05 * w; p.tilt = 0.07 * w; p.face = 0.12 * w; p.look = 0.22 + 0.06 * Math.sin(time * 0.7); p.lean = -0.03;
+      K.hand(0, 0.285, 1.13 + keys * 2, open / 2 + 0.185).bend(0, -0.35, -1, 0.85).palm(0, -0.25, 0, -1).tips(0, 0.55, 0.45 + keys * 8, -0.7); p.grip[0] = 0.4;
+      K.hand(1, 0.235, 1.16, -open / 2 - 0.105).bend(1, -0.4, -1, -0.8).palm(1, 0, 0, 1).tips(1, 1, 0.12, 0.25); p.grip[1] = 0.3;
+      return p;
+    };
     root.remove(box);
     const both = new THREE.Group();
     both.add(root, box);
@@ -123,6 +140,7 @@ export function accordion(g: Game, l: Local) {
 
 /** A small dog who was white once, on a leash. */
 export function biscuit(g: Game, l: Local) {
+  l.pose = (time) => { K.rest(); DOING.stand(K, time, 0.021, 0); K.hand(1, 0.13, 0.93 + 0.008 * Math.sin(time * 1.3), -0.25); K.p.grip[1] = 0.95; return K.p; }; // the leash
   g.sites.add({ id: l.id, x: l.x, z: l.z, r: R, build() {
     const x = l.x - 0.45, z = l.z + 1.15, y = g.world.surface(x, z).y, a = Math.PI - 0.35, B = new Builder(x, y, z, a), D = B.draw, fur = 0xcdb48c, dark = 0xa98f68;
     // Body, legs and collar, 0.36 m at the shoulder.
@@ -151,8 +169,7 @@ export function biscuit(g: Game, l: Local) {
       turn += (Math.max(-1.1, Math.min(1.1, k)) - turn) * f; nod += ((near ? 0.32 : 0.02) - nod) * f;
       H.rotation.set(0, turn, nod, 'YXZ');
       if (!q) return;
-      const c = Math.cos(q.yaw), s = Math.sin(q.yaw); // her left hand
-      from.set(q.x - 0.22 * c * q.scale, q.y + 0.86 * q.scale, q.z + 0.22 * s * q.scale);
+      g.locals.hand(l, 1, from);
       leash.position.addVectors(from, to).multiplyScalar(0.5);
       leash.scale.set(1, from.distanceTo(to), 1);
       leash.quaternion.setFromUnitVectors(up, from.sub(to).normalize());

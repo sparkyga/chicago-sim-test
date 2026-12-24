@@ -28,7 +28,7 @@ export async function trip(s, keys, seconds) {
     if (!game.settled) return (r.veil = true);
     if (was) r.jump = Math.max(r.jump, Math.hypot(P.x - was[0], P.z - was[1]));
     was = [P.x, P.z];
-    return r.most > 12 && d < -2 && (r.home = true);
+    return r.most > 12 && d < (game.garage.riding && game.garage.def.off.length > 4 ? 5 : -2) && (r.home = true); // one that backs up stops in the gap of the works
   });
   for (let i = 0; i < 4000 && !game.settled; i++) { s.frame(); await pause(); }
   r.d = W.past(P.x, P.z)[0];

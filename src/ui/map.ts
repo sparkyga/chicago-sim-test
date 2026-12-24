@@ -101,6 +101,35 @@ export class MapBase {
 }
 
 export interface Pin { x: number; z: number; label: string; place?: string }
+/** Something a module puts on both maps, see `g.marks`. */
+export interface Mark {
+  x: number; z: number; name: string;
+  /** Small line under the name on the card, such as "Boats, three laps", and a sentence or two below it. */
+  sub?: string; what?: string;
+  icon?: 'flag' | 'dot';
+  /** Colour of a dot. */
+  color?: string;
+  /** Shown as a small disc: 0 or none, 1 bronze, 2 silver, 3 gold, 4 the maker's. */
+  medal?: 0 | 1 | 2 | 3 | 4;
+  /** One more button on the card. The menu has closed when it runs. */
+  act?: [string, () => void];
+  /** What to look at after a teleport to it. */
+  look?: [number, number];
+}
+/** A line on both maps, such as the course of a race that is on. */
+export interface Trace {
+  p: readonly (readonly [number, number])[]; color: string; closed?: boolean;
+  /** Gates and the like: x, z, colour. The first one is the next one, and bigger. */
+  dots?: readonly (readonly [number, number, string])[];
+}
+/** What one module draws. Both are asked while a map redraws, up to 20 times a second: hand out lists that are kept. */
+export interface Layer {
+  id: string;
+  /** Its name in the list of what the map shows. */
+  title: string;
+  pins?: () => readonly Mark[];
+  line?: () => Trace | null;
+}
 /** What the maps need to know about the game. */
 export interface MapModel {
   at(): { x: number; z: number; yaw: number };
@@ -110,9 +139,13 @@ export interface MapModel {
   visited(id: string): boolean;
   hoodVisited(name: string): boolean;
   quests(): Quest[];
+  /** What modules have put on the maps. */
+  marks(): readonly Layer[];
   /** A reason teleporting is not possible, or null. */
   stuck(): string | null;
   go(p: Pin): void;
+  /** Back to the street. */
+  close(): void;
 }
 
 export function star(c: CanvasRenderingContext2D, x: number, y: number, r: number, fill: string, line: string, w: number) {
@@ -136,6 +169,28 @@ function pin(c: CanvasRenderingContext2D, x: number, y: number, r: number) {
   c.lineWidth = r * 0.35; c.strokeStyle = '#fff'; c.lineJoin = 'round'; c.stroke();
   c.fillStyle = RED; c.fill();
   c.beginPath(); c.arc(x, y - r * 1.9, r * 0.36, 0, 7); c.fillStyle = '#fff'; c.fill();
+}
+
+/** A small chequered flag on its pole. (x, y) is the foot, r its height. */
+function flag(c: CanvasRenderingContext2D, x: number, y: number, r: number, medal = 0) {
+  const u = r * 0.27, top = y - r;
+  c.lineJoin = 'round'; c.lineCap = 'round';
+  c.strokeStyle = '#fff'; c.lineWidth = r * 0.42; c.strokeRect(x, top, u * 3, u * 2); c.beginPath(); c.moveTo(x, y); c.lineTo(x, top); c.stroke();
+  c.fillStyle = '#fff'; c.fillRect(x, top, u * 3, u * 2);
+  c.fillStyle = INK; for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2 === 0) c.fillRect(x + i * u, top + j * u, u, u);
+  c.strokeStyle = INK; c.lineWidth = r * 0.13; c.beginPath(); c.moveTo(x, y); c.lineTo(x, top); c.stroke();
+  c.lineCap = 'butt';
+  if (medal) { c.beginPath(); c.arc(x + u * 2.6, y - r * 0.12, r * 0.24, 0, 7); c.fillStyle = ['', '#b8794a', '#a9b5bd', '#e0a92f', INK][medal]; c.strokeStyle = '#fff'; c.lineWidth = r * 0.12; c.stroke(); c.fill(); }
+}
+function mark(c: CanvasRenderingContext2D, m: Mark, x: number, y: number, r: number, medals = true) {
+  if (m.icon === 'flag') { flag(c, x, y + r * 0.4, r * 1.7, medals ? m.medal : 0); return; }
+  c.beginPath(); c.arc(x, y, r * 0.62, 0, 7); c.fillStyle = m.color ?? INK; c.strokeStyle = '#fff'; c.lineWidth = r * 0.36; c.stroke(); c.fill();
+}
+function trace(c: CanvasRenderingContext2D, t: Trace, X: (x: number) => number, Z: (z: number) => number, w: number) {
+  c.beginPath(); for (const [x, z] of t.p) c.lineTo(X(x), Z(z)); if (t.closed) c.closePath();
+  c.lineJoin = c.lineCap = 'round'; c.strokeStyle = '#ffffffd0'; c.lineWidth = w * 2; c.stroke(); c.strokeStyle = t.color; c.lineWidth = w; c.stroke(); c.lineCap = 'butt';
+  const d = t.dots ?? []; // the next gate last, or a later one could lie over it
+  for (let i = d.length - 1; i >= 0; i--) { c.beginPath(); c.arc(X(d[i][0]), Z(d[i][1]), w * (i ? 1.5 : 2.5), 0, 7); c.fillStyle = d[i][2]; c.strokeStyle = '#fff'; c.lineWidth = w * 0.8; c.stroke(); c.fill(); }
 }
 
 /** Small square map in the corner. North is up. */
@@ -162,6 +217,7 @@ export class MiniMap {
     this.lines(c, X, Z, k * 2.2);
     for (const q of PLACES) if (near(q.x, q.z)) { const v = this.m.visited(q.id); star(c, X(q.x), Z(q.z), 5.5 * k, v ? RED : PAPER, v ? PAPER : INK, 1.8 * k); }
     for (const q of this.m.quests()) if (q.x !== undefined && near(q.x, q.z!)) quest(c, X(q.x), Z(q.z!), 6 * k);
+    for (const l of this.m.marks()) { const t = l.line?.(); if (t) trace(c, t, X, Z, 2 * k); for (const q of l.pins?.() ?? []) if (near(q.x, q.z)) mark(c, q, X(q.x), Z(q.z), 6.5 * k, false); }
     const v = this.m.vehicle();
     if (v && near(v.x, v.z)) { c.fillStyle = INK; c.strokeStyle = PAPER; c.lineWidth = 1.6 * k; c.beginPath(); c.arc(X(v.x), Z(v.z), 4 * k, 0, 7); c.stroke(); c.fill(); }
     const w = this.m.waypoint();
@@ -194,7 +250,7 @@ function quest(c: CanvasRenderingContext2D, x: number, y: number, r: number) {
   c.fillStyle = '#fff'; c.font = `800 ${r * 1.65}px ${DISPLAY}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('!', x, y + r * 0.08);
 }
 
-interface Spot { x: number; z: number; r: number; name: string; place?: Place; quest?: Quest; station?: string }
+interface Spot { x: number; z: number; r: number; name: string; place?: Place; quest?: Quest; mark?: Mark; station?: string }
 
 /** Full map: pan, zoom, search, drop a pin, teleport. */
 export class MapView {
@@ -202,12 +258,12 @@ export class MapView {
   private cv = document.createElement('canvas');
   private c = this.cv.getContext('2d')!;
   private cx = 0; private cz = 0; private s = 0.2;
-  private sel: Pin | null = null;
+  private sel: (Pin & { quest?: Quest; mark?: Mark; note?: string }) | null = null;
   private hover: Spot | null = null;
   private spots: Spot[] = [];
   private card = el('div', 'spot');
   private title = el('h3'); private sub = el('p', 'sub'); private blurb = el('p');
-  private goBtn: HTMLButtonElement; private wayBtn: HTMLButtonElement;
+  private goBtn: HTMLButtonElement; private wayBtn: HTMLButtonElement; private ownBtn: HTMLButtonElement;
   private find = el('input'); private list = el('ul', 'hits'); private hits: Hit[] = []; private hi = -1;
   private order: number[];
   private dirty = false;
@@ -218,9 +274,10 @@ export class MapView {
     this.cv.setAttribute('aria-label', 'Map. Arrow keys move it, plus and minus zoom, Enter drops a pin in the middle.');
     this.goBtn = button('Teleport here', () => this.sel && this.m.go(this.sel), 'go small');
     this.wayBtn = button('Set waypoint', () => this.way(), 'plain');
+    this.ownBtn = button('', () => { const a = this.sel?.mark?.act; if (a) { this.m.close(); a[1](); } }, 'plain');
     const x = button('×', () => { this.sel = null; this.refresh(); this.paint(); }, 'x');
     x.setAttribute('aria-label', 'Close');
-    this.card.append(this.title, this.sub, this.blurb, el('div', 'row', this.goBtn, this.wayBtn), x);
+    this.card.append(this.title, this.sub, this.blurb, el('div', 'row', this.goBtn, this.wayBtn, this.ownBtn), x);
     this.find.type = 'search'; this.find.placeholder = 'Search a place or an address'; this.find.spellcheck = false; this.find.autocomplete = 'off';
     this.find.setAttribute('aria-label', 'Search the map');
     this.list.hidden = true;
@@ -248,7 +305,9 @@ export class MapView {
   }
 
   /** Look at a point and select it. */
-  select(p: Pin, scale = 0.7) { this.sel = p; this.cx = p.x; this.cz = p.z; this.s = Math.max(this.s, scale); this.fitted = true; this.refresh(); this.paint(); }
+  select(p: Pin, scale = 0.7) { this.sel = { ...p, ...this.known(p) }; this.cx = p.x; this.cz = p.z; this.s = Math.max(this.s, scale); this.fitted = true; this.refresh(); this.paint(); }
+  /** What stands at this very spot, so that its card says the same as after a click on it. */
+  private known(p: Pin): { mark?: Mark; quest?: Quest } { const at = (q: { x?: number; z?: number }) => q.x === p.x && q.z === p.z, mark = this.m.marks().flatMap((l) => l.pins?.() ?? []).find((q) => at(q) && q.name === p.label), quest = this.m.quests().find((q) => at(q) && q.name === p.label); return mark ? { mark } : quest ? { quest } : {}; }
   center() { const p = this.m.at(); this.cx = p.x; this.cz = p.z; this.s = Math.max(this.s, 0.5); this.paint(); }
   private way() { if (!this.sel) return; const w = this.m.waypoint(), same = w && Math.hypot(w.x - this.sel.x, w.z - this.sel.z) < 2; this.m.mark(same ? null : this.sel); this.refresh(); this.paint(); }
 
@@ -256,11 +315,12 @@ export class MapView {
     const s = this.sel, p = s?.place ? PLACES.find((q) => q.id === s.place) : undefined, w = this.m.waypoint(), no = this.m.stuck();
     show(this.card, !!s);
     if (!s) return;
-    const at = this.atlas.describe(s.x, s.z);
+    const at = this.atlas.describe(s.x, s.z), more = s.quest ? s.quest.what : s.mark ? s.mark.what : p?.b ?? s.note;
     text(this.title, s.label);
-    text(this.sub, p ? `${this.m.visited(p.id) ? 'Visited' : 'Not visited yet'}${this.atlas.hoodAt(s.x, s.z) ? `, ${this.atlas.hoodAt(s.x, s.z)!.name}` : ''}` : at === s.label ? '' : at);
-    text(this.blurb, p?.b ?? '');
-    show(this.blurb, !!p);
+    text(this.sub, s.quest ? 'Quest' : s.mark?.sub ? s.mark.sub : p ? `${this.m.visited(p.id) ? 'Visited' : 'Not visited yet'}${this.atlas.hoodAt(s.x, s.z) ? `, ${this.atlas.hoodAt(s.x, s.z)!.name}` : ''}` : at === s.label ? '' : at);
+    text(this.blurb, more ?? '');
+    show(this.blurb, !!more);
+    show(this.ownBtn, !!s.mark?.act); text(this.ownBtn, s.mark?.act?.[0] ?? '');
     this.goBtn.disabled = !!no;
     text(this.goBtn, no ?? 'Teleport here');
     text(this.wayBtn, w && Math.hypot(w.x - s.x, w.z - s.z) < 2 ? 'Clear waypoint' : 'Set waypoint');
@@ -300,13 +360,11 @@ export class MapView {
   private drop(px: number, py: number, reach = 0) {
     const q = this.pickAt(px, py, reach);
     // A quest's marker is drawn above its spot.
-    if (q) { this.sel = { x: q.x, z: q.quest ? q.quest.z! : q.z, label: q.quest ? q.quest.name : q.name, place: q.place?.id }; if (q.quest) { this.refresh(); text(this.sub, 'Quest'); text(this.blurb, q.quest.what); show(this.blurb, true); this.paint(); return; } } else {
-      const W = this.base.world, [u, w] = this.world(px, py), [x, z] = W.clampToPlay(u, w), far = Math.hypot(u - x, w - z), wet = W.classAt(x, z) === C.LAKE;
-      this.sel = { x, z, label: this.atlas.describe(x, z).split(',')[0] || (wet ? 'Lake Michigan' : 'Dropped pin') };
-      this.refresh();
-      if (far > 15) { text(this.blurb, wet ? 'That is past the buoys, where the map ends. This is as far as it goes.' : 'That is past the road works, where the map ends. This is the nearest spot on this side.'); show(this.blurb, true); }
-      this.uncover(); this.paint();
-      return;
+    if (q) this.sel = { x: q.x, z: q.quest ? q.quest.z! : q.z, label: q.quest ? q.quest.name : q.name, place: q.place?.id, quest: q.quest, mark: q.mark }; else {
+      // A pin beyond the edge falls on the nearest spot on this side, and the card says so.
+      const W = this.base.world, [u, w] = this.world(px, py), [x, z] = W.clampToPlay(u, w), wet = W.classAt(x, z) === C.LAKE;
+      const note = Math.hypot(u - x, w - z) < 15 ? undefined : wet ? 'That is past the buoys, where the map ends. This is as far as it goes.' : 'That is past the road works, where the map ends. This is the nearest spot on this side.';
+      this.sel = { x, z, label: this.atlas.describe(x, z).split(',')[0] || (wet ? 'Lake Michigan' : 'Dropped pin'), note };
     }
     this.refresh();
     this.uncover();
@@ -410,6 +468,7 @@ export class MapView {
       if (s > 0.55 || (p.big && s > 0.25)) { c.font = `${p.big ? 700 : 600} 13px ${BODY}`; const w = c.measureText(p.n).width; if (free(x + R + 3, y - 8, w, 16)) halo(c, p.n, x + R + 4, y + 1, 'left'); }
     }
     for (const q of this.m.quests()) if (q.x !== undefined) { const x = X(q.x), y = Z(q.z!); quest(c, x, y - 13, 9); this.spots.push({ x: q.x, z: q.z! - 13 / s, r: 12, name: `Quest: ${q.name}`, quest: q }); }
+    for (const l of this.m.marks()) { const t = l.line?.(); if (t) trace(c, t, X, Z, 3); for (const q of l.pins?.() ?? []) { const x = X(q.x), y = Z(q.z); if (x < -30 || y < -30 || x > W + 30 || y > H + 30) continue; mark(c, q, x, y, 10); this.spots.push({ x: q.x, z: q.z, r: 13, name: q.name, mark: q }); } }
     const v = this.m.vehicle(), at = this.m.at(), w = this.m.waypoint();
     if (v) { c.beginPath(); c.arc(X(v.x), Z(v.z), 6, 0, 7); c.lineWidth = 2.4; c.strokeStyle = '#fff'; c.stroke(); c.fillStyle = INK; c.fill(); this.spots.push({ x: v.x, z: v.z, r: 11, name: `Your ${v.name.toLowerCase()}` }); }
     if (w) { c.setLineDash([3, 6]); c.lineCap = 'round'; c.beginPath(); c.moveTo(X(at.x), Z(at.z)); c.lineTo(X(w.x), Z(w.z)); c.strokeStyle = RED; c.lineWidth = 2.5; c.stroke(); c.setLineDash([]); c.lineCap = 'butt'; }

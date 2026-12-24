@@ -152,19 +152,31 @@ const STREETS: Side[] = [
 export function plan(openings: Opening[]) {
   const ends = new Map<string, number>(), used = new Map<string, number>();
   let n = 0, g = 0, c = 0, prev = '';
-  const all = openings.filter((o) => o.way === 'street' && !o.open && !o.steep), side = (o: Opening) => (o.side.nx < -0.9 ? 'w' : o.side.nz < 0 ? 'n' : 's'), gate = (o?: Opening) => (o ? GATES[`${o.name} ${side(o)}`] : undefined);
+  const shut = openings.filter((o) => o.way === 'street' && !o.open && !o.steep), all = shut.filter((o) => !o.idle), side = (o: Opening) => (o.side.nx < -0.9 ? 'w' : o.side.nz < 0 ? 'n' : 's'), gate = (o?: Opening) => (o ? GATES[`${o.name} ${side(o)}`] : undefined);
   /** The first of these rows that is neither the last one nor that of the gate that comes next. */
-  const other = (l: readonly Front[], k: number, next?: Front) => { for (let t = 0; t < l.length; t++) { const f = l[(k + t) % l.length]; if (f !== prev && f !== next) return f; } return l[k % l.length]; };
+  const other = (l: readonly Front[], k: number, next?: string) => { for (let t = 0; t < l.length; t++) { const f = l[(k + t) % l.length]; if (f !== prev && f !== next) return f; } return l[k % l.length]; };
+  const words = (o: Opening) => { const end = ends.get(o.name) ?? 0, text = A.closed(o.name, end, c); ends.set(o.name, end + 1); if (!text[0].startsWith(o.name.toUpperCase()) || !o.name) c++; return text; };
+  const own = (o: Opening, text: string[]) => { const q = gate(o); if (q) o.plan = { name: `gate:${o.name}`, text, front: q.front, sign: q.sign, build: q.build }; return !!q; };
+  const wide = (o: Opening, text: string[], next?: string) => { const v = g++; o.plan = { name: `grand${v % 3}`, text, front: other(['mixed', 'cage', 'plastic', 'jersey', 'bow'], v, next), build: (Z, w, m) => grand(Z, o, w, m, v) }; };
+  const plain = (o: Opening, text: string[], D: Side, f: Front) => { o.plan = { name: D.name, text, front: f, build: (Z, w, m) => { D.build(Z, w, m, o.i); if (o.i % 3 === 0) rear(Z, w); } }; };
   all.forEach((o, i) => {
-    const next = gate(all[i + 1])?.front, h = (o.s1 - o.s0) / 2, end = ends.get(o.name) ?? 0, text = A.closed(o.name, end, c);
-    ends.set(o.name, end + 1); if (!text[0].startsWith(o.name.toUpperCase()) || !o.name) c++;
-    const own = gate(o);
-    if (own) { o.plan = { name: `gate:${o.name}`, text, front: own.front, sign: own.sign, build: own.build }; prev = own.front; return; }
+    const next = gate(all[i + 1])?.front, h = (o.s1 - o.s0) / 2, text = words(o);
+    if (own(o, text)) { prev = o.plan!.front ?? ''; return; }
     if (o.name === 'Rush St') { o.plan = { name: 'velvet', text, front: null, build: velvet }; prev = ''; return; }
-    if (h >= 7.5) { const F: Front[] = ['mixed', 'cage', 'plastic', 'jersey', 'bow'], v = g++; o.plan = { name: `grand${v % 3}`, text, front: other(F, v, next), build: (Z, w, m) => grand(Z, o, w, m, v) }; prev = o.plan.front!; return; }
+    if (h >= 7.5) { wide(o, text, next); prev = o.plan!.front!; return; }
     let k = n++ % STREETS.length; for (let t = 0; t < STREETS.length && STREETS[k].h > h; t++) k = (k + 4) % STREETS.length;
     const D = STREETS[k], u = used.get(D.name) ?? 0; used.set(D.name, u + 1);
-    const f = other(D.fronts, u, next); prev = f; o.plan = { name: D.name, text, front: f, build: (Z, w, m) => { D.build(Z, w, m, o.i); if (o.i % 3 === 0) rear(Z, w); } };
+    const f = other(D.fronts, u, next); prev = f; plain(o, text, D, f);
+  });
+  // The big ones without traffic come last and take what is far away from its like.
+  shut.forEach((o, i) => {
+    if (!o.idle) return;
+    const text = words(o), h = (o.s1 - o.s0) / 2, next = shut[i + 1]?.plan?.front ?? gate(shut[i + 1])?.front;
+    prev = shut[i - 1]?.plan?.front ?? '';
+    if (own(o, text)) return;
+    if (h >= 7.5) { wide(o, text, next); return; }
+    const away = (D: Side) => Math.min(1e9, ...shut.filter((q) => q.plan?.name === D.name).map((q) => Math.hypot(q.x - o.x, q.z - o.z))), D = STREETS.filter((q) => q.h <= h && q.name !== shut[i - 1]?.plan?.name && q.name !== shut[i + 1]?.plan?.name).sort((p, q) => away(q) - away(p))[0];
+    plain(o, text, D, other(D.fronts, 0, next));
   });
   // In an alley all of it stands to one side: a metre and a bit stays open on the other, as in the streets.
   const kinds = Object.keys(ALLEYS);

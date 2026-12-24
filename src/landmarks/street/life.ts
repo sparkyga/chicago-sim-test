@@ -120,7 +120,7 @@ export class StreetLife {
       if (!inside) continue;
       for (let t = a; t < a + N.count(w); t++) {
         const bike = N.sort[t] === BIKE;
-        if (!bike && N.sort[t] !== THROUGH) continue;
+        if ((!bike && N.sort[t] !== THROUGH) || N.dead[t]) continue;
         const k = bike ? 2 : kind <= RAMP ? 1 : 0, q = bike ? (N.painted[t] ? inside : inside * 0.02) : inside * Traffic.load(kind) * (k === 0 && N.base[t] ? 0.6 : 1), o = L[k];
         this.size[k] += q;
         if (k === 1 && this.traffic!.gate(w)) { at(Q, 0, spot); if (Math.hypot(spot[0] - P.x, spot[1] - P.z) < R) this.gates.push(t); }

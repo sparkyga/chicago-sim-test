@@ -229,7 +229,41 @@ export const velvet: Gate = (Z, h, m) => {
 };
 
 /** By the name of the street. A street that is closed at both ends has its own thing at one of them, `n` or `s` or `w`. */
+/** Addison: the ballpark is at the other end of the street. The crew makes do, and has borrowed the tarp. */
+const tarp: Gate = (Z, h, m) => {
+  const p = Z.p.frame(), G = Z.k.S, at = (u: number, w: number) => [u, p.under(u, Z.z(u, w)) + 0.035, Z.z(u, w)], X = -3.7, F = -8.8;
+  const line = (u: number, w: number, a: number, b: number, k = 0.05) => { const l = Math.hypot(a - u, b - w) || 1, i = (-(b - w) / l) * k, j = ((a - u) / l) * k; G.quad(at(u + i, w + j), at(a + i, b + j), at(a - i, b - j), at(u - i, w - j), 0xf2efe6, 0, true); };
+  // Foul lines and the boxes for the batter in chalk, the plate, two bases and a mound.
+  const t = Math.min(7.4, h - 0.7); for (const s of [1, -1]) { line(X, 0, X - t, s * t); const a = s * 0.36, b = s * 1.4; line(X + 1, a, X - 0.9, a); line(X + 1, b, X - 0.9, b); line(X + 1, a, X + 1, b); line(X - 0.9, a, X - 0.9, b); const u = t * 0.8; Z.put(X - u, s * u, 0.78).S.box(0, 0.05, 0, 0.42, 0.1, 0.42, WHITE); }
+  G.quad(at(X + 0.12, 0.22), at(X + 0.12, -0.22), at(X - 0.12, -0.22), at(X - 0.12, 0.22), WHITE); G.quad(at(X + 0.12, -0.22), at(X + 0.12, 0.22), at(X + 0.34, 0), at(X + 0.34, 0), WHITE, 0, true);
+  Z.put(F, 0).S.cyl(0, 0, -0.05, 0.2, 1.5, 0.7, 14, DIRT); Z.put(F, 0).S.box(0, 0.21, 0, 0.13, 0.05, 0.5, WHITE);
+  // Whoever happens to be on shift plays.
+  looks(Z, F, 0, X, 0, 'pitch', { lift: 0.2 }); Z.man(X - 0.1, m * 0.92, Math.PI + 1.35 * m, 'bat'); Z.man(X + 1.7, 0, Math.PI, 'crouch', { folk: folk(Z, 0x26282b, 0x5d6166, 1) }); looks(Z, X - t * 0.8 + 0.5, m * (t * 0.8 - 0.7), X, 0, 'lean'); looks(Z, X - t * 0.8 + 0.4, -m * (t * 0.8 - 0.6), X, 0, 'phone');
+  // The tarp on its pipe, with the end that has come loose, and two who lean on it.
+  const R = 0.82, l = h * 2 - 3, x = -14.2, S = Z.put(x, -m * 0.7, 0.03 * m).S; S.cylZ(0, R, 0, R, l, 20, 0xeef0ea, M.FABRIC); S.cylZ(0, R, 0, 0.4, l + 0.5, 14, 0x2b2d30); S.cylZ(0, R, 0, 0.3, l + 0.52, 12, 0x0f0f10);
+  S.quad([0.1, 0.05, l / 2 - 0.1], [1.7, 0.04, l / 2 - 0.3], [1.5, 0.04, -l / 2 + 0.4], [0.1, 0.05, -l / 2 + 0.1], 0xe4e7e0, M.FABRIC, true); Z.face(Math.min(6, l * 0.55), 0.5, A.banner('INFIELD TARP, DO NOT UNROLL', '#eef0ea', '#2f5f8c'), R + 0.015, R + 0.12, 0); Z.bump(-R, R, -l / 2, l / 2, 0, R * 1.9);
+  looks(Z, x + 1.4, m * 1.8, F, 0, 'cheer'); looks(Z, x + 1.35, -m * 2.6, F, 0, 'clap');
+  Z.easel(-2.6, -m * (h - 1.9), A.card(['CREW 0', 'INSPECTORS 0', 'inning 214'], '#efe6cf'), { a: 0.2 * m, w: 0.95, h: 1.15 }); Z.board(-6.4, m * (h - 1.5), 0.12 * m, A.message(A.lights('Addison St', 0)), -m); Z.tower(-18, -m * (h - 1), 0.1, 7); Z.tower(-18, m * (h - 1), -0.1, 7); Z.cooler(-5.6, -m * (h - 1.1), 0.3);
+};
+
+/** Logan: the square at the end of it is a circle with a column. Here comes another one, for now with a model of the column. */
+const circle: Gate = (Z, h, m) => {
+  const x = -13, R = Math.min(6.6, h - 1.1), n = 28, S = Z.put(x, 0).S, P = 0xe4dcca, E = 0x8a7a5c, q = (i: number, r: number) => [Math.cos((i / n) * Math.PI * 2) * r, Math.sin((i / n) * Math.PI * 2) * r];
+  for (let i = 0; i < n; i++) { const [a, b] = q(i, R), [u, w] = q(i + 1, R); S.quad([0, 0.035, 0], [u, 0.035, w], [a, 0.035, b], [0, 0.035, 0], TAR); if (i % 2) { const [e, f] = q(i, 4.55), [g, j] = q(i + 0.9, 4.55), [k, l] = q(i + 0.9, 4.42), [o, t] = q(i, 4.42); S.quad([o, 0.045, t], [k, 0.045, l], [g, 0.045, j], [e, 0.045, f], WHITE, 0, true); } }
+  S.cyl(0, 0, 0, 0.17, 2.75, 2.7, n, CONC); S.cyl(0, 0, 0.17, 0.21, 2.5, 2.45, n, 0x6f9a4a);
+  // Steps, shaft, capital, and an eagle that looks into the city.
+  S.box(0, 0.42, 0, 2.1, 0.44, 2.1, P, M.STONE); S.box(0, 0.98, 0, 1.4, 0.7, 1.4, P, M.STONE); S.cyl(0, 0, 1.33, 1.5, 0.56, 0.5, 16, P); S.cyl(0, 0, 1.5, 6.4, 0.43, 0.35, 16, P); S.cyl(0, 0, 6.4, 6.62, 0.36, 0.56, 16, P); S.box(0, 6.7, 0, 1.2, 0.16, 1.2, P); S.cyl(0, 0, 6.78, 6.98, 0.3, 0.26, 12, P);
+  S.ball(0, 7.36, 0, 0.23, 0.42, 0.21, 10, E); S.ball(0.07, 7.8, 0, 0.14, 0.15, 0.12, 9, 0xe9e4d6); S.ball(0.22, 7.77, 0, 0.1, 0.045, 0.045, 6, 0xd9a02c); for (const s of [1, -1]) { S.quad([0.02, 7.6, s * 0.16], [-0.06, 8.25, s * 0.72], [-0.12, 7.55, s * 1], [0, 7.02, s * 0.17], E, 0, true); S.quad([-0.06, 8.25, s * 0.72], [-0.1, 8.05, s * 1.12], [-0.13, 7.5, s * 1.12], [-0.12, 7.55, s * 1], 0x6f6048, 0, true); }
+  Z.bump(-1.05, 1.05, -1.05, 1.05, 0, 1.33).bump(-0.4, 0.4, -0.4, 0.4, 0, 6.9);
+  for (const [a, k] of [[0.55, YELLOW], [0.55 + Math.PI, 0xe8702a]]) Z.roller(x + Math.cos(a) * 4.6, Math.sin(a) * 4.6, Math.atan2(-Math.cos(a) * m, -Math.sin(a) * m), k);
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 + 0.2, z = Math.sin(a) * (R + 0.55); if (Math.abs(z) < h - 0.4) Z.drum(x + Math.cos(a) * (R + 0.55), z); }
+  for (const [a, w] of [[0, 1.5], [Math.PI / 2, 1.2], [-Math.PI / 2, 1.2]]) Z.sign(x + Math.cos(a) * 2.2, Math.sin(a) * 2.2, A.detour(m > 0 ? 1 : -1, 'KEEP TURNING'), { a: -a, w, h: 0.62, y: 0.95 });
+  looks(Z, -5.4, m * 1.5, x, 0, 'point'); looks(Z, -5.7, m * 2.7, x, 0, 'phone', { folk: folk(Z, 0x3f5f86, 0x55606a) }); looks(Z, x - 1.2, -m * (R - 0.6), x, 0, 'lean'); Z.shovel(x - 1, -m * (R - 0.1));
+  Z.easel(-4.4, -m * 2.6, A.plate(['COLUMN', 'model, scale 1 : 3', 'as is the budget'], '#f3f1ea'), { a: 0.1 * m, w: 1, h: 1.15 }); Z.board(-3, m * (h - 1.9), 0.1 * m, A.message(A.lights('Logan Blvd', 0)), -m); Z.tower(-22, -m * (h - 1), 0.1, 7); Z.heap(-21, m * (h - 2), 1.4, 0x8c8f92);
+};
+
 export const GATES: Record<string, Own> = {
+  'Addison St w': { front: 'horses', build: tarp, sign: 0.2 }, 'Logan Blvd w': { front: 'bow', build: circle, sign: 0.3 },
   'Irving Park Rd w': { front: 'bow', build: bus, sign: 0.3 }, 'Clark St n': { front: 'frames', build: streetcar, sign: 0.2 }, 'Western Ave n': { front: 'plastic', build: tubeman, sign: 0.45 }, 'Clarendon Ave n': { front: 'boards', build: duck, sign: 0.3 }, 'Marine Dr n': { front: 'stakes', build: marina, sign: 0.2 }, 'Belmont Ave w': { front: 'jersey', build: drill, sign: 0.2 },
   'Ashland Ave n': { front: 'mixed', build: second }, 'Wells St s': { front: 'boards', build: well, sign: 0.8 }, 'LaSalle Dr s': { front: 'plastic', build: money, sign: 0.24 }, 'Milwaukee Ave w': { front: 'stakes', build: straight, sign: 0.25 }, 'Fullerton Ave w': { front: 'cage', build: full }, 'North Branch St s': { front: 'bow', build: cones },
 };

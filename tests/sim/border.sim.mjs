@@ -1,6 +1,7 @@
 // The edge of the map: how much room there is on the lake, and what closes the streets. Trips over the line are in over-land and over-wet.
 import { boot, dice, pause, suite } from './boot.mjs';
 import { visit } from './rim.mjs';
+import { BIKE } from '../../src/landmarks/street/net';
 import { C } from '../../src/world/classes';
 
 const t = suite('border'), s = await boot({ save: { xp: 1e6 } }), { game, garage: G, player: P, world: W } = s, rnd = dice(11);
@@ -42,17 +43,39 @@ const t = suite('border'), s = await boot({ save: { xp: 1e6 } }), { game, garage
 {
   for (let i = 0; i < 400 && !game.border?.openings.some((o) => o.plan); i++) { s.frame(); await pause(10); }
   const { openings, stretches } = game.border, N = game.street.net, streets = openings.filter((o) => o.way === 'street'), shut = streets.filter((o) => o.plan), near = [], text = [];
-  t.ok(streets.length > 85 && openings.filter((o) => o.way === 'alley').length > 25 && stretches.length > 120, `${openings.length} ways out of the map: ${streets.length} streets, ${streets.length - shut.length} of them open, in ${stretches.length} pieces`);
+  t.ok(streets.length > 85 && openings.filter((o) => o.way === 'alley').length > 25 && stretches.length > 120, `${openings.length} ways out of the map: ${streets.length} streets, ${streets.filter((o) => o.open).length} of them open, in ${stretches.length} pieces`);
   t.ok(streets.every((o) => o.open || o.steep || o.plan), 'every street that is closed to cars is closed for the eye as well');
   shut.forEach((o, i) => { const q = shut[i + 1]; if (q && (q.plan.name === o.plan.name || (q.plan.front === o.plan.front && q.plan.front))) near.push(`${o.name} and ${q.name}`); for (const r of shut.slice(i + 1)) if (r.plan.name === o.plan.name && Math.hypot(r.x - o.x, r.z - o.z) < 800) text.push(`${o.plan.name} at ${o.name} and ${r.name}`); });
   t.ok(!near.length, `no two neighbours look alike${near.length ? `, but ${near.join('; ')}` : ''}`);
   t.ok(!text.length, `nothing comes back within 800 m${text.length ? `, but ${text.join('; ')}` : ''}`);
   const nooks = openings.filter((o) => o.way === 'alley' && !o.steep), says = [...shut, ...nooks].map((o) => o.plan.text.join(' ')), twice = says.filter((q, i) => says.indexOf(q) !== i);
   t.ok(!twice.length && says.every((q) => !/!|undefined/.test(q)), `${says.length} signs, each with words of its own${twice.length ? `, but twice ${twice.join('; ')}` : ''}`);
-  // Nobody drives into the works: every lane that leads out through a closed street is shut, and some still lead out.
-  let open = 0, wrong = 0;
-  for (const o of streets) { const l = []; N.near(o.x + o.side.nx * 18, o.z + o.side.nz * 18, 40, l); for (const q of l) for (const w of [q * 2, q * 2 + 1]) { const a = N.first(w); if (a < 0) continue; const Q = N.path(a); let hit = false; for (let i = 1; i < Q.n; i++) { const d = (k) => (Q.x[k] - o.x) * o.side.nx + (Q.z[k] - o.z) * o.side.nz, u = (k) => (Q.x[k] - o.x) * o.side.ux + (Q.z[k] - o.z) * o.side.uz, a = d(i - 1) - 18, b = d(i) - 18; if (a * b > 0 || a === b) continue; if (Math.abs(u(i - 1) + ((u(i) - u(i - 1)) * a) / (a - b) - 18 * o.skew) < (o.s1 - o.s0) / 2 - 1) hit = true; } if (!hit) continue; if (o.open) open++; else if (!N.shut[w]) wrong++; } }
-  t.ok(!wrong && open > 14, `traffic keeps out of the works (${wrong} lanes lead in) and has ${open} lanes left through the open streets`);
+  // Nobody drives into the works: every lane that crosses the line in a closed street is shut. Streets that stay open have cars of their own.
+  const cars = (w) => { for (let q = N.first(w); q < N.first(w) + N.count(w); q++) if (N.sort[q] !== BIKE && !N.dead[q]) return true; return false; }, idle = [];
+  let wrong = 0, lanes = 0;
+  for (const o of streets) {
+    const S = o.side, l = [], half = (o.s1 - o.s0) / 2 - 1, y0 = W.surface(o.x + S.nx * 14, o.z + S.nz * 14).y, cross = []; N.near(o.x + S.nx * 18, o.z + S.nz * 18, 40, l);
+    for (const q of l) for (const w of [q * 2, q * 2 + 1]) {
+      const a = N.first(w); if (a < 0) continue;
+      const Q = N.path(a), d = (k) => (Q.x[k] - o.x) * S.nx + (Q.z[k] - o.z) * S.nz - 18, u = (k) => (Q.x[k] - o.x) * S.ux + (Q.z[k] - o.z) * S.uz;
+      for (let i = 1; i < Q.n; i++) {
+        const a = d(i - 1), b = d(i);
+        if (a * b > 0 || a === b || Math.abs(u(i - 1) + ((u(i) - u(i - 1)) * a) / (a - b) - 18 * o.skew) > half) continue;
+        if (Math.abs((N.deck(w, Q.r[i]) ?? W.surface(Q.x[i], Q.z[i]).y) - y0) < 2.5) { cross.push(w); break; } // or else it is the expressway, above or below
+      }
+    }
+    if (!o.open) wrong += cross.filter((w) => !N.shut[w]).length; else { const n = cross.filter((w) => !N.shut[w] && cars(w)).length; lanes += n; if (!n) idle.push(o.name); }
+  }
+  t.ok(!wrong && !idle.length && streets.filter((o) => o.open).length >= 10, `traffic keeps out of the works (${wrong} lanes lead in) and runs through every open street, on ${lanes} roadways${idle.length ? `, but not through ${idle.join(', ')}` : ''}`);
+  // A lane that led only into closed streets is out of use, so that nobody has to hop out of it at the last corner.
+  const T = game.street.traffic, ends = [], hop = [], lost = new Set(), DT = 1 / 30;
+  for (let q = 0; q < N.tracks; q++) if (N.dead[q] && N.sort[q] !== BIKE && !N.shut[N.way[q]]) { const Q = N.path(q), x = Q.x[Q.n - 1], z = Q.z[Q.n - 1]; if (ends.every((e) => Math.hypot(e[0] - x, e[1] - z) > 120)) ends.push([x, z]); }
+  for (const [x, z] of ends) {
+    await s.go(x, z);
+    const was = new Map();
+    s.run(12, () => { for (const c of T.cars) { const q = was.get(c.id); if (N.dead[c.track]) lost.add(c.id); if (q && Math.hypot(c.x - q[0], c.z - q[1]) > c.v * DT + 0.35) hop.push(`${Math.round(c.x)},${Math.round(c.z)}`); was.set(c.id, [c.x, c.z]); } }, DT);
+  }
+  t.ok(ends.length > 4 && !hop.length && !lost.size, `at the ${ends.length} last corners where a lane ends nobody is in it (${lost.size}) and nobody hops${hop.length ? `, but at ${[...new Set(hop)].slice(0, 6).join(' ')}` : ''}`);
 }
 // One gets past every closed street on foot, by the metre that is left open, and by no car.
 {

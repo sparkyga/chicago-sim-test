@@ -1,7 +1,7 @@
 import type { Atlas } from '../../game/atlas';
 import { C } from '../../world/classes';
 import type { World } from '../../world/world';
-import { MAIN, type Net } from '../street/net';
+import { BIKE, MAIN, RAMP, THROUGH, type Net } from '../street/net';
 import type { Front } from './fronts';
 import type { Zone } from './parts';
 
@@ -22,6 +22,8 @@ export interface Opening {
   skew: number;
   /** Cars go on driving through. */
   open: boolean;
+  /** Big enough for that, or a ramp, but no lane of the traffic leads through it. */
+  idle?: boolean;
   /** Counts openings of the same way, all around the map. */
   i: number;
   /** Climbs the bank of a railroad, which closes it well enough: nothing is built in it, but cars keep out. */
@@ -47,9 +49,13 @@ export function sides(W: World): Side[] {
   return out;
 }
 
-/** The part of a street that does not climb the bank of the railroad beside it, from the coarse heights that are always there. */
+/** The part of a street that neither climbs the bank of the railroad beside it nor drops into the cut of the expressway, from the coarse heights that are
+ *  always there. */
 function level(W: World, S: Side, s0: number, s1: number): [number, number] {
-  const h = Array.from({ length: s1 - s0 }, (_, i) => W.roughHeight(...point(S, s0 + i + 0.5))), top = Math.min(...h) + 0.9;
+  const h = Array.from({ length: s1 - s0 }, (_, i) => W.roughHeight(...point(S, s0 + i + 0.5)));
+  // Most of it is level: then that part is the street. Otherwise what lies lowest.
+  for (let l = h.length; l >= h.length * 0.75; l--) for (let i = 0; i + l <= h.length; i++) { const q = h.slice(i, i + l); if (Math.max(...q) - Math.min(...q) < 0.9) return [s0 + i, s0 + i + l]; }
+  const top = Math.min(...h) + 0.9;
   let a = 0, b = h.length;
   while (a < b && h[a] > top) a++;
   while (b > a && h[b - 1] > top) b--;
@@ -79,6 +85,15 @@ export function survey(W: World, A: Atlas): { openings: Opening[]; stretches: St
       }
       s = e;
     }
+    // A strip of expressway along the side of a street is part of it: the map has merely drawn it in another color. A narrow one by itself is a ramp, and
+    // closed like a street.
+    for (let k = list.length - 1; k >= 0; k--) {
+      const o = list[k], q = [list[k - 1], list[k + 1]].find((q) => q?.way === 'street' && (Math.abs(q.s1 - o.s0) < 2 || Math.abs(q.s0 - o.s1) < 2));
+      if (o.way !== 'fast' || o.s1 - o.s0 > 12) continue;
+      if (!q) { o.way = 'street'; o.open = false; o.idle = true; continue; }
+      q.s0 = Math.min(q.s0, o.s0); q.s1 = Math.max(q.s1, o.s1); [q.x, q.z] = point(S, (q.s0 + q.s1) / 2); name(q, A);
+      list.splice(k, 1);
+    }
     lists.push(list); ground.push(cls);
   }
   // A street that the outline meets at one of its faint corners is still one street.
@@ -91,7 +106,7 @@ export function survey(W: World, A: Atlas): { openings: Opening[]; stretches: St
   });
   all.forEach((S, k) => {
     const list = lists[k], cls = ground[k], n = cls.length;
-    for (const o of list) { o.i = count.get(o.way) ?? 0; count.set(o.way, o.i + 1); }
+    for (const o of list) if (!o.idle) { o.i = count.get(o.way) ?? 0; count.set(o.way, o.i + 1); }
     openings.push(...list);
     // Pieces of about 110 m, never cut through an opening, and none out on the lake.
     for (let a = from[k]; a < n;) {
@@ -104,6 +119,7 @@ export function survey(W: World, A: Atlas): { openings: Opening[]; stretches: St
       a = b;
     }
   });
+  for (const o of openings) if (o.idle) { o.i = count.get(o.way) ?? 0; count.set(o.way, o.i + 1); }
   return { openings, stretches };
 }
 
@@ -122,7 +138,7 @@ function name(o: Opening, A: Atlas) {
 }
 
 /** Find out which streets stay open to cars, and take the others out of the traffic: cars turn at the last corner. */
-export function close(N: Net, openings: Opening[]) {
+export function close(N: Net, openings: Opening[], past: (x: number, z: number) => number) {
   const near: number[] = [], shut = N.shut;
   for (const o of openings) {
     if (o.way !== 'street' && o.way !== 'alley') continue;
@@ -141,18 +157,39 @@ export function close(N: Net, openings: Opening[]) {
       }
       if (hit) ways.push(w);
     }
-    o.open = ways.some((w) => N.kind[w >> 1] <= MAIN);
-    if (!o.open) for (const w of ways) shut[w] = 1;
+    // The expressway passes over or beside some of them. Those lanes are not theirs, and a bicycle lane alone does not keep a street open.
+    const own = ways.filter((w) => N.kind[w >> 1] > RAMP), cars = (w: number) => { for (let t = N.first(w); t < N.first(w) + N.count(w); t++) if (N.sort[t] !== BIKE) return true; return false; };
+    o.open = own.some((w) => N.kind[w >> 1] === MAIN && cars(w));
+    o.idle = !o.open && (o.idle || ways.some((w) => N.kind[w >> 1] <= MAIN));
+    if (!o.open) for (const w of own) shut[w] = 1;
   }
-  // A way that only leads into closed ones is of no use either.
-  for (let again = true, turn = 0; again && turn < 6; turn++) {
-    again = false;
-    for (let w = 0; w < shut.length; w++) {
-      const a = N.first(w);
-      if (shut[w] || a < 0 || N.joint(w) === 65535) continue;
-      let some = false, moves = 0;
-      for (let t = a; t < a + N.count(w) && !some; t++) for (let m = N.m0[t]; m < N.m0[t + 1]; m++) { moves++; if (!shut[N.way[N.out[m]]]) { some = true; break; } }
-      if (moves && !some) { shut[w] = 1; again = true; }
+  // A way from which every move leads into closed ones is of no use either. Nor is a single lane like that, with the turn lanes that branch off it:
+  // nobody takes it, and turns into it go into the lane beside it, so that nobody has to change lanes at the last corner. Well outside the line cars
+  // may come to an end.
+  const { dead, out, m0 } = N, works = shut.slice(), bike = (t: number) => N.sort[t] === BIKE, far = (t: number) => { const P = N.path(t); return past(P.x[P.n - 1], P.z[P.n - 1]) > 20; };
+  const good = (m: number) => !shut[N.way[out[m]]] && !dead[out[m]];
+  for (let more = true; more;) {
+    more = false; shut.set(works); dead.fill(0);
+    for (let again = true; again;) {
+      again = false;
+      for (let w = 0; w < shut.length; w++) {
+        const a = N.first(w), b = a + N.count(w);
+        if (shut[w] || a < 0 || N.joint(w) === 65535) continue;
+        let left = false;
+        for (let t = a; t < b; t++) {
+          if (dead[t]) continue;
+          let n = 0, k = 0;
+          for (let u = a; u < b; u++) if (N.base[u] === N.base[t] && bike(u) === bike(t)) for (let m = m0[u]; m < m0[u + 1]; m++) { n++; if (good(m)) k++; }
+          if (n && !k && !far(t)) { dead[t] = 1; again = true; } else left = true;
+        }
+        if (!left) { shut[w] = 1; again = true; }
+      }
+    }
+    for (let m = 0; m < N.moves; m++) {
+      const w = N.way[out[m]], from = N.way[N.start[m]], a = N.first(w), c = N.first(from);
+      if (!dead[out[m]] || shut[w] || shut[from] || bike(out[m])) continue;
+      const taken = (t: number) => { for (let k = m0[c]; k < m0[c + N.count(from)]; k++) if (N.way[out[k]] === w && !bike(out[k]) && N.base[out[k]] === N.base[t]) return true; return false; };
+      for (let t = a; t < a + N.count(w); t++) if (!dead[t] && N.sort[t] === THROUGH && !taken(t)) { out[m] = t; more = true; break; }
     }
   }
 }

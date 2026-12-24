@@ -159,6 +159,8 @@ export class Net {
   private wayAt: Int32Array; private wayN: Uint8Array;
   /** 1 for each way (link * 2 + direction) that road works have closed: nobody drives into it. */
   readonly shut: Uint8Array;
+  /** 1 for each track from which every move leads into a closed way, together with the turn lanes that branch off it: nobody takes it. */
+  readonly dead: Uint8Array;
   private pathOf: (Path | null)[]; private moveOf: (Path | null)[];
   private grid = new Map<number, number[]>();
   /** Holes in the ground to pave: rings of left and right kerbs. */
@@ -202,7 +204,7 @@ export class Net {
     this.start = new Uint16Array(this.moves);
     this.wayAt = new Int32Array(L * 2).fill(-1); this.wayN = new Uint8Array(L * 2);
     for (let t = 0; t < T; t++) { const w = this.way[t]; if (this.wayAt[w] < 0) this.wayAt[w] = t; this.wayN[w]++; for (let k = this.m0[t]; k < this.m0[t + 1]; k++) this.start[k] = t; }
-    this.shut = new Uint8Array(L * 2);
+    this.shut = new Uint8Array(L * 2); this.dead = new Uint8Array(T);
     this.pathOf = new Array(T).fill(null); this.moveOf = new Array(this.moves).fill(null);
     for (let i = 0; i < L; i++) {
       if (this.wayAt[i * 2] < 0 && this.wayAt[i * 2 + 1] < 0) continue;
@@ -354,6 +356,14 @@ export class Net {
   }
   bridged(way: number) { const l = way >> 1; return this.lh[l + 1] > this.lh[l]; }
   get heightStep() { return this.dstep; }
+
+  /** The points of a walk as x, z pairs, without the work of making a path of it. */
+  trace(w: number, out: number[]) {
+    out.length = 0;
+    out.push(this.fx[this.wa[w]], this.fz[this.wa[w]]);
+    for (let v = this.wv[w]; v < this.wv[w + 1]; v++) out.push(this.wx[v], this.wz[v]);
+    out.push(this.fx[this.wb[w]], this.fz[this.wb[w]]);
+  }
 
   /** The line of a walk from its first corner to its second. */
   line(w: number): Path {

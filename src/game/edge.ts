@@ -119,6 +119,7 @@ export class Edge {
       if (d < 7) this.turned = false;
       if (this.lost > 9 && this.turned && !this.free) { this.fetch(); return; } // on the way home, and wedged
       if (this.lost > 9 && !this.told) { this.told = true; g.hud.say(g.hud.how('R takes you back to this side of the works', 'Menu, then Get unstuck, takes you back to this side')); }
+      if (this.lost > 18) { this.fetch(); return; } // held up by something else, such as a car that waits for this one
       if (this.turned && !this.free && !long && sp > 0.3) this.homeward(dx, dz, nx, nz, (v ? 1.1 : 0.9) * dt);
       this.yaw = P.yaw;
       return;
