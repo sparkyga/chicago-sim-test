@@ -135,7 +135,7 @@ export class Band {
       const late = 0.018 * sin(m.i * 2.4); m.beat.at = (b + 1) / 2 + late * rate; m.beat.rate = rate; m.beat.mark = this.mark * (0.85 + 0.3 * ((m.i * 0.37) % 1)); p.beat = this.step && (!m.goal || m.there && this.mark > 0) ? m.beat : null;
       const q = this.solid[m.i]; q.x = p.x; q.y = p.y; q.z = p.z; q.vx = m.vx; q.vz = m.vz; if (p.hidden) q.y = -99;
       wet = max(wet, max(0, min(1, (this.W.surface(p.x, p.z).water ? this.W.surface(p.x, p.z).y - p.y - 0.5 : 0) / 0.6)));
-      m.far = hypot(p.x - cam.x, p.y - cam.y, p.z - cam.z); p.simple = m.far > 17;
+      m.far = hypot(p.x - cam.x, p.y - cam.y, p.z - cam.z); p.simple = m.far > 17; p.unseen = hypot(p.x - cam.x, p.z - cam.z) < 0.75 && abs(cam.y - p.y - 1) < 1.5;
       if (dt > 0) this.act(m, P, dt, b, frozen);
     }
     this.wet += (wet - this.wet) * (1 - exp(-3 * dt));
@@ -165,7 +165,7 @@ export class Band {
   private hang(dt: number, cam: { x: number; y: number; z: number }) {
     const { parts: D, people: C } = this;
     for (const m of this.men) {
-      const p = m.p, s = this.slots[m.i], gone = p.hidden || m.far > 185;
+      const p = m.p, s = this.slots[m.i], gone = p.hidden || p.unseen || m.far > 185;
       if (gone) { for (const k of [s.main, s.slide, ...s.hands, s.hat, s.strap, s.pole, s.lamp]) if (k >= 0) D.hide(k); if (m.kind === 'bass') this.drum.visible = false; continue; }
       const own = T.compose(V.set(p.x, p.y, p.z), Q.setFromAxisAngle(UP, p.yaw + PI / 2), ONE).scale(V.setScalar(p.scale)), near = C.bone(p, 'chest', M);
       const chest = near ? M : M.copy(own).multiply(N.makeTranslation(0, 1.175, 0)); if (!near) m.play.sample(0, IDLE);

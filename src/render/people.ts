@@ -33,6 +33,8 @@ export interface Person {
   /** Steps taken so far, as a part of a full stride. People counts it while they walk. */
   stride: number;
   hidden?: boolean;
+  /** Goes on with everything but is not drawn: whoever has the camera in the middle of them. */
+  unseen?: boolean;
   /** Somebody the camera looks at through a long lens: in full detail and with a pose for every picture, however far away. Few of them. */
   keen?: boolean;
   /** The simple body, a fifth of the triangles, though they have a pose of their own or something in their hands: for somebody who only waits in the distance. */
@@ -448,6 +450,7 @@ export class People {
         if (p.holds) for (const i of [0, 1] as const) { const o = p.holds[i]; if (!o) continue; if (o.parent !== this.root) this.root.add(o); o.visible = true; a.hold(p, i ? B.handL : B.handR, o); }
       }
       else if (p.mode === 'walk') { const l = walking(gaitOf(styleOf(p), p.speed)).long; p.stride = (p.stride + (dt * p.speed) / (l || 1)) % 1; }
+      if (p.unseen) continue;
       const slot = a ? a.slot : this.seen(p);
       if (!p.simple && (p.keen || d < this.split * this.split) && near.n < 60 && near.n < this.max) near.put(p, slot); else if (plain.n < this.max) plain.put(p, slot);
     }

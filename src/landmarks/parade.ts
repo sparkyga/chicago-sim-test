@@ -81,7 +81,7 @@ export class Parade {
   update(dt: number) {
     const { g } = this, P = g.player;
     if (!g.settled) { if (this.state !== 'none') { const lead = this.state === 'follow' || this.state === 'lake'; this.lost ||= lead && !this.done; this.clear(); } this.post = { ...CORNER, sign: -1 }; this.pin(); this.pearl.leave(); return; }
-    this.scenery();
+    this.scenery(); this.frameView(dt);
     if (dt <= 0) { if (this.band) this.band.update(0, 0, this.band.march.bpm, g.stage.camera.position); return; }
     this.t += dt; this.speak(dt);
     if (this.state === 'none') { this.look(dt); return; }
@@ -91,6 +91,9 @@ export class Parade {
     else if (this.state === 'follow') this.following(dt); else if (this.state === 'lake') this.concert(dt); else if (this.state === 'home') this.leaving(dt); else this.bowing(dt);
     if (this.band) this.listen();
   }
+  /** From behind one looks over the hats of the band at oneself. */
+  private wide = 0;
+  private frameView(dt: number) { const { g } = this, on = !!g.player.keeps && g.garage.walking && !g.act && !this.band?.ring; if (!on && !this.wide) return; this.wide = max(0, min(1, this.wide + (on ? 0.5 : -0.9) * dt)); const k = this.wide * this.wide * (3 - 2 * this.wide); g.rig.back = 7.6 * k; g.rig.up = 1.75 * k; }
   /** The band exists while somebody is near enough to see it. */
   private look(dt: number) {
     const { g } = this, P = g.player; if (!this.street?.net) return;
