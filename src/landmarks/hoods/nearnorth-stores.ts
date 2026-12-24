@@ -1,0 +1,101 @@
+import { M } from '../../game/art';
+import type { Shape } from '../../world/build/shape';
+import { glaze } from '../exteriors/facade';
+import { warm, write, type Kit } from '../exteriors/kit';
+import type { XZ } from '../exteriors/roofs';
+import { rnd } from '../exteriors/townhouses';
+import { B, block, CUT, parts, sheet, strip, whole } from './nearnorth-kit';
+
+/** Panels of pale concrete in long strips of four tones, course over course. */
+function panels(S: Shape, a: number, b: number, y0: number, y1: number, seed: number, tones = [0xd9d6cd, 0xcac7be, 0xbfbcb3, 0xe2dfd7], step = 1.25) {
+  const n = Math.max(1, Math.round((y1 - y0) / step)), h = (y1 - y0) / n;
+  for (let j = 0; j < n; j++) { let z = a; for (let i = 0; z < b - 0.01; i++) { const e = Math.min(b, z + 4 + rnd(seed + j * 17 + i * 5) * 8), f = b - e < 2 ? b : e; sheet(S, z, f, y0 + h * j, y0 + h * (j + 1), tones[Math.floor(rnd(seed * 3 + j * 7 + i * 11) * 4)], CUT); z = f; } }
+}
+const shopfront = (S: Shape, a: number, b: number, y0: number, y1: number, seed: number) => glaze(S, 0.04, y0, y1, a, b, Math.max(1, Math.round((b - a) / 1.6)), 2, { glass: 0x33424a, bar: 0x2b2f32, lit: 0.75, seed, wide: 0.1 });
+
+// ------------------------------------------------------------------ Target ----
+/** 1200 North Larrabee, 2013, after the elevations in its zoning file: brick to the second floor with tall slots of glass, pale panels in bands above, a corner of glass under a
+ *  steel canopy at Division and Larrabee and a red fin over it. The parking on the ground floor sits behind metal screens. */
+export function target(k: Kit) {
+  const ring: XZ[] = [[407.7, 1698.5], [410.3, 1797.4], [548.9, 1796.3], [545.3, 1695.5]], H = 15, T = 10.7, F = 5.6, RED = 0x8a5a48, DARK = 0x5f463e, PALE = 0xd8d2c2;
+  const { p } = whole(k, { ring, y: 5.05, h: H, wall: PALE, coping: 0xbdb7a8, roof: 0xd0cdc4, parapet: 0.9 }, (S, l, i) => {
+    const L = l / 2, at = (u: number) => L - u, brick = (u: number, v: number) => { sheet(S, at(v), at(u), 2.4, T, RED, B, 0.04); sheet(S, at(v), at(u), -1, 2.4, DARK, B, 0.04); S.box(0.05, T, at((u + v) / 2), 0.16, 0.24, v - u, 0xcfc8b6, CUT, 'k'); }, slot = (u: number) => { sheet(S, at(u + 1.9), at(u), 2.4, T - 1, 0xb9bcba, 0, 0.07); strip(S, at(u + 0.95), 2.8, 1.5, T - 4.2, 1, { frame: 0x3a4044, lit: 0.6, x: 0.08 }); }, screen = (u: number, v: number) => { sheet(S, at(v), at(u), 0, F - 0.6, 0x3a3e40, 0, 0.07); sheet(S, at(v), at(u), 0.9, F - 1, 0x8f9696, M.LOUVER, 0.1); };
+    sheet(S, -L, L, -1, T, PALE, CUT); for (let y = T, j = 0; y < H - 0.05; y += (H - T) / 6, j++) sheet(S, -L, L, y, y + (H - T) / 6, j % 2 ? 0xcbc4b2 : 0xe0dacb, CUT, 0.01); for (let j = 1; j < 5; j++) sheet(S, -L, L, F + j - 0.03, F + j + 0.03, 0xb8b19f, 0, 0.012); S.box(0.04, H - 0.1, 0, 0.16, 0.26, l + 0.1, 0xb3ad9d, 0, 'k');
+    if (i === 1) { screen(3, 20); brick(20, 101); for (const u of [23, 27.5, 40.5, 76, 80.5, 85]) slot(u); sheet(S, at(63), at(48), F, T - 0.6, 0x8d9494, M.GLOSS, 0.07); glaze(S, 0.1, F + 1.1, T - 1.6, at(62.4), at(48.6), 9, 1, { glass: 0x3b4a52, bar: 0xc8cccb, lit: 0.5, wide: 0.1 }); for (const u of [33, 46, 66, 91]) screen(u, u + 8.5); lobby(S, at(l), at(101)); }
+    else if (i === 2) { lobby(S, at(30), at(0)); brick(30, 57); for (const u of [33, 38.5, 50]) slot(u); screen(57, 83); sheet(S, at(83), at(57), F, T, 0x8d9494, M.GLOSS, 0.02); for (const u of [85, 92]) { sheet(S, at(u + 5), at(u), 0, 4.6, 0x55595b, M.CORRUGATED, 0.03); S.box(0.5, 4.9, at(u + 2.5), 1, 0.2, 5.6, 0x55595b); } }
+    else { screen(6, l * 0.45); screen(l * 0.5, l - 8); for (const u of parts(0, l, 5)) sheet(S, at(u) - 0.06, at(u) + 0.06, F, T, 0xa9a290, 0, 0.02); }
+  });
+  function lobby(S: Shape, a: number, b: number) { sheet(S, a, b, -1, T + 1.2, 0x9aa1a1, M.GLOSS, 0.06); glaze(S, 0.1, 0.1, T, a + 0.4, b - 0.4, Math.round((b - a) / 2.2), 5, { glass: 0x4a606b, bar: 0xd2d6d5, lit: 0.7, seed: a, wide: 0.13 }); }
+  // Canopy round the corner on slim posts, the red fin above it.
+  { const [u, , v] = p.local(548.9, 0, 1796.3), S = p.draw; for (const [x, z, w, d] of [[u - 16, v + 1.5, 38, 3.4], [u + 1.4, v - 13, 3.4, 30]] as const) { S.box(x, 4.7, z, w, 0.35, d, 0xc3c8c8, M.GLOSS); } p.block([[u - 35, v], [u - 35, v + 3.2], [u + 3.1, v + 3.2], [u + 3.1, v - 28], [u, v - 28], [u, v]], 4.5, 4.9); for (const [x, z] of [[u - 30, v + 2.6], [u - 20, v + 2.6], [u - 10, v + 2.6], [u + 2.5, v + 2.6], [u + 2.5, v - 9], [u + 2.5, v - 19]]) { const y = p.under(x, z); S.cyl(x, z, y - 0.1, 4.6, 0.13, 0.13, 8, 0xc3c8c8, M.GLOSS); p.post(x, z, 0.16, y, 4.5); }
+    S.box(u - 5.2, 15.5, v - 4.5, 7.4, 11.4, 0.9, 0xc8342e, M.GLOSS); S.box(u - 5.2, 14.4, v - 4.5, 7.8, 0.4, 1.3, 0xd8d2c2, CUT); for (const s of [1, -1]) p.board(6.4, 1.7, (c, W, h) => { c.fillStyle = '#c8342e'; c.fillRect(0, 0, W, h); write(c, 'TARGET', W / 2, h / 2, W * 0.92, h * 0.74, '#ffffff', { lit: true, weight: 800 }); }, u - 5.2, 19.4, v - 4.5 + s * 0.48, { a: -s * Math.PI / 2, key: 'tg', px: 48 }); p.bump(u - 9, u - 1.4, v - 5, v - 4, 14, 21.2); }
+}
+
+// ----------------------------------------------------------------- NewCity ----
+/** The shops and the cinema at Halsted and Clybourn, 2015, after the architects' photographs: two floors of shops in a curve round a plaza, behind them a tall box of striped panels with a
+ *  curved front, a corner of glass, a stair tower and the garage; boulders with jets of water in the middle of the plaza. */
+export function newcity(k: Kit) {
+  const ring: XZ[] = [[200.55, 1323.8], [201.4, 1378.9], [302.8, 1376.7], [346.3, 1332.4], [351.7, 1332.4], [354.1, 1327.9], [258.8, 1236.1], [238.4, 1255.5], [240.5, 1259], [240.5, 1267], [237.1, 1284.8], [232.5, 1291.6], [226.1, 1297.1], [226.5, 1323.4]], H = 11.6, BR = 0x9c6a52, GR = 0xc6c8c6;
+  const { p } = whole(k, { ring, y: 5.05, h: H, wall: GR, coping: 0xd9dad6, roof: 0xc9c7be, parapet: 0.8 }, (S, l, i) => {
+    const L = l / 2;
+    if (i === 5) { // Clybourn Avenue: brick bays between panels, shops below, long windows above
+      const n = 13, w = l / n; for (let j = 0; j < n; j++) { const a = -L + w * j, b = a + w, brick = j % 4 !== 3; sheet(S, a, b, -1, H, brick ? BR : GR, brick ? B : CUT); shopfront(S, a + 0.7, b - 0.7, 0.4, 4.3, j); S.box(0.7, 4.55, (a + b) / 2, 1.4, 0.18, w - 1, 0x34383a, M.GLOSS); glaze(S, 0.04, 6.4, 9.6, a + 1.2, b - 1.2, 5, 2, { glass: 0x4a5c66, bar: 0x34383a, lit: 0.5, seed: j + 20, wide: 0.09 }); S.box(0.08, H - 0.2, (a + b) / 2, 0.24, brick ? 0.5 : 0.9, w, 0xd9dad6, CUT, 'k'); }
+    } else if (i >= 6 && i <= 10) { // the curve on the plaza
+      sheet(S, -L, L, -1, H, GR, M.GLOSS); const n = Math.max(1, Math.round(l / 5)), w = l / n; for (let j = 0; j < n; j++) { const a = -L + w * j, b = a + w; if (l < 3) continue; shopfront(S, a + 0.6, b - 0.6, 0.2, 4.4, j + i); glaze(S, 0.04, 6.2, 9.8, a + 0.35, b - 0.35, 4, 3, { glass: 0x4f6572, bar: 0x9aa0a1, lit: 0.6, seed: i * 5 + j, wide: 0.08 }); S.box(0.2, 2.7, a, 0.5, 5.6, 0.9, BR, B, 'k'); } S.box(0.6, 5.3, 0, 1.2, 0.5, l + 0.6, 0xd3d5d2, M.GLOSS); S.box(0.1, H - 0.4, 0, 0.3, 1, l + 0.15, 0xd3d5d2, M.GLOSS, 'k');
+    } else if (i >= 11) { sheet(S, -L, L, -1, H, GR, CUT); if (i === 12) glaze(S, 0.05, 0.2, H, -L + 0.3, L - 0.3, 14, 6, { glass: 0x5b7480, bar: 0xb9c0c0, lit: 0.65, seed: 4, wide: 0.12 }); else for (const z of parts(-L, L, Math.max(1, Math.round(l / 7)))) shopfront(S, z - 2.8, z + 2.8, 0.3, 4, z); }
+    else { panels(S, -L, L, 5, H, i + 1); sheet(S, -L, L, -1, 5, 0xb5b2a9, CUT); if (l > 20) { const n = Math.round(l / 8); parts(-L, L, n).forEach((z, j) => (i === 2 || j % 3 ? shopfront(S, z - 3.3, z + 3.3, 0.3, 4.2, z) : sheet(S, z - 3, z + 3, 0, 4.2, 0x5a5e60, M.CORRUGATED, 0.03))); } }
+  });
+  // The cinema: striped panels, its curved front with a band of glass.
+  block(p, [[247, 1256], [243.5, 1268], [240, 1286], [234, 1296], [231, 1312], [231, 1335.5], [318, 1335.5], [341, 1324], [259, 1245]], H - 0.8, 24.6, 0xc9c7be, (S, l, i) => { const L = l / 2; panels(S, -L, L, H - 0.8, 24.6, i * 7 + 2); S.box(0.04, 24.5, 0, 0.2, 0.3, l + 0.1, 0xe2e3df, 0, 'k'); if (i < 4) { sheet(S, -L, L, H, 24.6, GR, M.GLOSS, 0.03); glaze(S, 0.06, 13, 18.8, -L, L, Math.round(l / 1.7), 3, { glass: 0x4f6572, bar: 0xb9c0c0, lit: 0.7, seed: i, wide: 0.12 }); }
+    if (i === 1) p.board(11, 1.9, (c, W, h) => { c.clearRect(0, 0, W, h); write(c, 'CINEMAS', W / 2, h / 2, W * 0.95, h * 0.9, '#2b3a63', { weight: 800 }); }, 0.14, 21.6, 0, { on: true, cut: true, px: 48 }); });
+  // The garage behind it: open decks between bands.
+  block(p, [[201.5, 1325], [202.4, 1377.8], [302.4, 1375.6], [318, 1359.6], [318, 1335.6], [231, 1335.6], [226, 1325]], H - 0.8, 21.8, 0xb9b6ac, (S, l, i) => { const L = l / 2; sheet(S, -L, L, H - 0.8, 21.8, 0xcfccc2, CUT); if (l > 9 && i !== 4) for (const y of [12, 15.2, 18.4]) { sheet(S, -L + 1, L - 1, y, y + 1.6, 0x2f3233, 0, 0.02); for (const z of parts(-L + 1, L - 1, Math.round(l / 8))) S.box(0.05, y + 0.8, z + 4, 0.14, 1.6, 0.5, 0xcfccc2, CUT, 'k'); } });
+  // Stair tower, and the corner of glass over the doors to the cinema.
+  block(p, [[222.5, 1313.5], [222.5, 1324], [231, 1324], [231, 1313.5]], -0.5, 28.2, 0xc9c7be, (S, l, i) => { const L = l / 2; panels(S, -L, L, -0.5, 28.2, 40 + i); if (i === 0 || i === 3) glaze(S, 0.05, 6, 26.6, -1.3, 1.3, 2, 8, { glass: 0x6a8692, bar: 0xb9c0c0, lit: 0.8, wide: 0.14 }); });
+  block(p, [[227.4, 1286.1], [221.8, 1291.6], [226.1, 1297.1], [232.5, 1291.6]], -0.5, 18.4, 0xd3d5d2, (S, l) => { const L = l / 2; sheet(S, -L, L, -0.5, 18.4, 0xaab2b3, M.GLOSS); glaze(S, 0.04, 0.2, 17.2, -L + 0.15, L - 0.15, Math.max(3, Math.round(l / 1.4)), 9, { glass: 0x5f7b88, bar: 0xc6cccc, lit: 0.75, seed: l, wide: 0.13 }); S.box(0.35, 18, 0, 0.9, 0.7, l + 1, 0xd3d5d2, M.GLOSS); });
+}
+/** Boulders in a long basin with jets between them, as they stand in the middle of the plaza. */
+export function boulders(k: Kit) {
+  const p = k.at(217, 1270, Math.PI / 2 - 0.15), S = p.draw, run = warm(), L = 9.5, W = 2.4; for (const [x, z, a, b] of [[0, W, 2 * L + 0.8, 0.4], [0, -W, 2 * L + 0.8, 0.4], [L, 0, 0.4, 2 * W], [-L, 0, 0.4, 2 * W]]) S.box(x, p.under(x, z) + 0.18, z, a, 0.56, b, 0xb09a88, CUT, 'b'); const y = p.under(0, 0); S.box(0, y + 0.1, 0, 2 * L, 0.3, 2 * W, run ? 0x6d8f96 : 0x8f8a80, run ? M.POOL : CUT, 'b'); p.block([[-L, -W], [L, -W], [L, W], [-L, W]], y - 0.3, y + 0.45);
+  // Split stones with flat sides, leaning against each other.
+  for (let i = 0; i < 13; i++) { const x = -8 + i * 1.33 + (rnd(i) - 0.5) * 0.7, z = (rnd(i + 20) - 0.5) * 2.4, r = 0.75 + rnd(i + 7) * 0.7, h = 0.7 + rnd(i + 31) * 1.6 * (1 - Math.abs(i - 6) / 11), t = rnd(i + 50) * 6, c = [0x7d857b, 0x8f9288, 0x6c746d, 0x9b9a8e][i % 4], q = (j: number, y0: number, e: number, dx = 0) => [x + Math.cos(t + j * 1.257) * r * e * (0.8 + rnd(i * 5 + (j % 5)) * 0.4) + dx, y + y0, z + Math.sin(t + j * 1.257) * r * e * 0.85], lean = (rnd(i + 70) - 0.5) * 0.6; for (let j = 0; j < 5; j++) { S.quad(q(j + 1, 0, 1), q(j, 0, 1), q(j, h * (0.7 + rnd(i + (j % 5) * 3) * 0.3), 0.72, lean), q(j + 1, h * (0.7 + rnd(i + ((j + 1) % 5) * 3) * 0.3), 0.72, lean), j % 2 ? c : c - 0x0c0c0a, M.ROCK, true); S.tri([x + lean, y + h * 1.02, z], q(j + 1, h * (0.7 + rnd(i + ((j + 1) % 5) * 3) * 0.3), 0.72, lean), q(j, h * (0.7 + rnd(i + (j % 5) * 3) * 0.3), 0.72, lean), c + 0x0a0a08, M.ROCK); } p.post(x, z, r * 0.7, y, y + h); }
+  if (run) for (let i = 0; i < 14; i++) { const x = -8.6 + i * 1.32, z = (i % 2 ? 1 : -1) * (1.5 + rnd(i) * 0.4), h = 0.8 + rnd(i + 3) * 0.9; p.thin.tube([[x, y + 0.2, z], [x, y + h, z], [x + 0.05, y + h * 0.55, z + 0.14]], [0.07, 0.11, 0.04], 5, 0xe6f1f4, M.GLOSS); }
+}
+
+// -------------------------------------------------------- Mark Twain Hotel ----
+/** 111 West Division, Harry Glube, 1930, after photos and its file at the National Register: buff brick, bays of white terra cotta at the ends, carved panels between the windows, a band under
+ *  the top floor, a round corner over the largest shop. */
+export function twain(k: Kit) {
+  const cx = 1522.4, cz = 1803.9, R = 5.1, arc: XZ[] = Array.from({ length: 7 }, (_, i) => { const a = (i / 6) * (Math.PI / 2); return [cx + Math.cos(a) * R, cz - Math.sin(a) * R]; }), ring: XZ[] = [[1481.7, 1799.2], [1482.1, 1830.6], [1490.9, 1830.5], [1490.9, 1828.3], [1497.2, 1828.2], [1497.1, 1823.1], [1527.6, 1822.8], ...arc];
+  const BUFF = 0xdac9a0, TC = 0xe9e3d3, CARVE = 0xb5aa92, COMMON = 0xa3745c, H = 18.9, F0 = 4.7, fh = 3.4;
+  const win = (S: Shape, z: number, f: number, s: number) => { const y = F0 + 0.75 + fh * f; strip(S, z, y, 1.15, 1.85, 1, { frame: 0xf0ece0, glass: 0x33414a, seed: s + f * 7 + z, rail: 0.5 }); if (rnd(s + f * 3 + z) > 0.72) S.box(0.2, y + 0.3, z, 0.4, 0.42, 0.66, 0xcfcfc6); };
+  const top = (S: Shape, l: number) => { for (const [y, h] of [[F0 - 0.25, 1], [F0 + fh * 3 + 0.05, 0.62], [H - 1.15, 0.8]]) { sheet(S, -l / 2, l / 2, y, y + h, TC, CUT, 0.04); const n = Math.max(1, Math.round(l / 0.7)); for (let j = 0; j < n; j++) { const z = -l / 2 + (l * (j + 0.5)) / n; S.quad([0.06, y + h * 0.5, z + 0.24], [0.06, y + h * 0.15, z], [0.06, y + h * 0.5, z - 0.24], [0.06, y + h * 0.85, z], CARVE); } } S.box(0.12, H - 0.2, 0, 0.34, 0.3, l + 0.2, TC, CUT, 'k'); };
+  whole(k, { ring, y: 5.4, h: H, wall: BUFF, coping: 0x9a5a44, parapet: 0.6 }, (S, l, i, p) => {
+    const L = l / 2, front = i >= 6;
+    if (!front) { sheet(S, -L, L, -1, H, COMMON, B); if (l > 5) for (let f = -1; f < 4; f++) for (const z of parts(-L + 0.6, L - 0.6, Math.round(l / 3.1))) strip(S, z, F0 + 0.75 + fh * f, 1, 1.7, 1, { frame: 0xe9e6dc, seed: z + f, rail: 0.5 }); return; }
+    sheet(S, -L, L, F0, H, BUFF, B); sheet(S, -L, L, -1, F0, TC, CUT); top(S, l);
+    if (l < 4 && i < 13) { shopfront(S, -L + 0.05, L - 0.05, 0.4, 3.5, i); if (i % 2 === 0) for (let f = 0; f < 4; f++) win(S, 0, f, i); if (i % 2) sheet(S, -L, L, F0 + 0.8, H - 1.2, TC, CUT, 0.02); return; }
+    // The long walls: bays of white at both ends, pairs of windows joined by carved panels between them.
+    const bay = 3.4, ends = [L - bay / 2, -L + bay / 2 + (i === 13 ? 0 : 0)]; for (const z of ends) { sheet(S, z - bay / 2, z + bay / 2, F0 + 0.75, H, TC, CUT, 0.03); for (let f = 0; f < 4; f++) { strip(S, z, F0 + 0.75 + fh * f, 1.2, 1.85, 1, { frame: 0x8d877a, seed: z + f, rail: 0.5, x: 0.04 }); if (f < 2) sheet(S, z - 0.6, z + 0.6, F0 + 2.75 + fh * f, F0 + 3.95 + fh * f, CARVE, CUT, 0.06); } S.box(0.3, F0 + fh * 2 + 0.45, z, 0.6, 0.55, 1.9, TC, CUT, 'k'); }
+    const a = -L + bay + 0.4, b = L - bay - 0.4, n = Math.round((b - a) / 2.7); parts(a, b, n).forEach((z, j) => { for (let f = 0; f < 4; f++) win(S, z, f, j); if (j % 2 === 0) for (const f of [0, 1]) { sheet(S, z - 0.62, z + 0.62, F0 + 2.75 + fh * f, F0 + 3.98 + fh * f, CARVE, CUT, 0.04); S.quad([0.06, F0 + 3.9 + fh * f, z + 0.35], [0.06, F0 + 3 + fh * f, z], [0.06, F0 + 3 + fh * f, z], [0.06, F0 + 3.9 + fh * f, z - 0.35], TC); } });
+    const m = Math.round((l - 5) / 4.6), w = (l - (i === 13 ? 5 : 0.6)) / m; for (let j = 0; j < m; j++) { const z = L - 0.3 - w * (j + 0.5), c = [0xb3343a, 0x2f5f4a, 0x2f4a6a, 0x8a5a2a][j % 4]; if (i === 13 && j === m - 1) break; shopfront(S, z - w / 2 + 0.25, z + w / 2 - 0.25, 0.4, 3.4, j + i); if (j % 2 === 0) { const T = p.thin; T.quad([0.1, 3.75, z + w / 2 - 0.3], [1.2, 3, z + w / 2 - 0.3], [1.2, 3, z - w / 2 + 0.3], [0.1, 3.75, z - w / 2 + 0.3], c, M.FABRIC); T.quad([1.2, 2.75, z + w / 2 - 0.3], [1.2, 2.75, z - w / 2 + 0.3], [1.2, 3, z - w / 2 + 0.3], [1.2, 3, z + w / 2 - 0.3], c, M.FABRIC); } else sheet(S, z - w / 2 + 0.2, z + w / 2 - 0.2, 3.5, 4.2, c, M.GLOSS, 0.08); }
+    if (i === 13) { const z = -L + 2.6; for (const s of [-1.5, -1.1, 1.1, 1.5]) S.box(0.14, 3.5, z + s, 0.3, 7.6, 0.28, TC, CUT, 'k'); strip(S, z, 0.05, 1.7, 2.6, 2, { frame: 0x9aa0a0, lit: 1, x: 0.05 }); S.box(0.9, 3, z, 1.8, 0.22, 3.4, 0x2f3335, M.GLOSS); p.board(3, 0.5, (c, W, h) => { c.fillStyle = '#25282a'; c.fillRect(0, 0, W, h); write(c, 'THE MARK TWAIN', W / 2, h / 2, W * 0.92, h * 0.66, '#f0e6c8', { lit: true, weight: 700 }); }, 1.84, 3.05, z, { on: true }); }
+  });
+}
+
+// --------------------------------------------------------- Engine Company 4 ----
+/** 548 West Division, 1959, after a photo: four wide doors between columns of pale concrete, a deep red band over them, a strip of white windows under the edge of the roof. */
+export function engine4(k: Kit) {
+  const ring: XZ[] = [[572.8, 1765.4], [573.7, 1795], [598.4, 1794.3], [597.5, 1764.7]], RED = 0xc02f2a, BR = 0x9a5a45, CON = 0xd5cfc0, H = 8.3;
+  whole(k, { ring, y: 5.15, h: H, wall: BR, coping: 0xe6e3da, parapet: 0.4 }, (S, l, i, p) => {
+    const L = l / 2; sheet(S, -L, L, -1, H, BR, B); S.box(0.1, H - 0.15, 0, 0.3, 0.34, l + 0.2, 0xe6e3da, CUT, 'k');
+    if (i !== 1) { for (const y of [1.4, 5]) for (const z of parts(-L + 1, L - 1, Math.round(l / 4))) strip(S, z, y, 1.9, 1.3, 2, { frame: 0xe6e3da, seed: y + z }); return; }
+    const n = 4, a = L - 0.5, w = 5.1; sheet(S, a - w * n, a, -0.3, 4.3, CON, CUT, 0.02);
+    for (let j = 0; j < n; j++) { const z = a - w * (j + 0.5); sheet(S, z - 2.1, z + 2.1, 0, 4, RED, M.GLOSS, 0.06); for (let r = 1; r < 5; r++) sheet(S, z - 2.1, z + 2.1, r * 0.8 - 0.02, r * 0.8 + 0.02, 0x8d201d, 0, 0.08); for (const u of [-1.4, -0.47, 0.47, 1.4]) sheet(S, z + u - 0.36, z + u + 0.36, 1.78, 2.3, 0x2f3b42, M.WINDOW, 0.085); }
+    for (let j = 0; j <= n; j++) S.box(0.22, 2, a - w * j, 0.5, 4.6, 0.75, CON, CUT, 'kb');
+    S.box(0.3, 5.15, a - (w * n) / 2, 0.7, 2, w * n + 0.9, RED, M.GLOSS, 'k'); for (const z of parts(a - w * n, a, 8)) strip(S, z, 6.5, 2.2, 1.1, 2, { frame: 0xeceae3, seed: z });
+    p.board(9, 0.8, (c, W, h) => { c.clearRect(0, 0, W, h); write(c, 'ENGINE CO. 4   TRUCK 10', W / 2, h / 2, W * 0.96, h * 0.72, '#f6f2e8', { weight: 800 }); }, 0.68, 5.2, a - (w * n) / 2, { on: true, cut: true, px: 56 });
+    strip(S, -L + 1.6, 0.05, 1.1, 2.3, 1, { frame: 0xc02f2a, lit: 1 });
+    for (const j of [0, 1, 3, 4]) { const x = 0.95, z = a - w * j; S.cyl(x, z, -0.1, 0.75, 0.22, 0.34, 8, 0x2a2c2e, M.GLOSS); S.ball(x, 0.95, z, 0.4, 0.32, 0.4, 6, 0x5b8a3f, M.FOLIAGE); S.ball(x, 1.12, z, 0.28, 0.2, 0.28, 5, 0xd2455a, M.FOLIAGE); p.bump(x - 0.3, x + 0.3, z - 0.3, z + 0.3, -0.3, 1); }
+  });
+}
