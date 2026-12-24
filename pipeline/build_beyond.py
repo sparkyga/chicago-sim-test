@@ -22,7 +22,7 @@ import cv2
 import numpy as np
 import shapely
 from binfmt import pack
-from common import BEYOND, BEYOND_NEAR, CHUNK, CX0, CY1, HORIZON, LAKE_Z, NCX, NCY, NEAR_BOX, OUT, PLAN_BOX, PLAN_RES, WORK, Grid, content_polygon, ll_to_local, log
+from common import BEYOND, BEYOND_NEAR, CHUNK, CX0, CY1, HAND, HORIZON, LAKE_Z, NCX, NCY, NEAR_BOX, OUT, PLAN_BOX, PLAN_RES, WORK, Grid, content_polygon, ll_to_local, log
 from scipy import ndimage as ndi
 from shapely.ops import linemerge
 
@@ -597,7 +597,9 @@ def tiles():
     many = crowns(c2, BEYOND[0], BEYOND[3], 2.0, 2.8, 26, 1.5, 13)
     del c2
     BAD = (K.HIGHWAY, K.LAKE, K.RIVER, K.POND, K.BALLAST, K.DIRT, K.ROCK, K.PIER)  # no trees there: gantries, masts, and what stood on a building site before it was cleared
-    one, many = (A[~np.isin(where(A[:, 0], A[:, 1]), BAD)] for A in (one, many))
+    hand = shapely.union_all([g for i, g, _t in osm["areas"] if i in HAND]).buffer(10)  # the laser took the domes and railings of the pier for bushes
+    shapely.prepare(hand)
+    one, many = (A[~np.isin(where(A[:, 0], A[:, 1]), BAD) & ~shapely.contains_xy(hand, A[:, 0], A[:, 1])] for A in (one, many))
     many = many[many[:, 3] > 3.4]
     inn = shapely.contains_xy(region, one[:, 0], one[:, 1])
     log("trees", len(one), "on the map", int(inn.sum()), "(it has", len(load("props.pkl")["trees"]), "itself), height pct", np.percentile(one[:, 2], [5, 50, 95]).round(1), "radius", np.percentile(one[:, 3], [5, 50, 95]).round(1), "clumps", len(many), "height", np.percentile(many[:, 2], [5, 50, 95]).round(1), "radius", np.percentile(many[:, 3], [5, 50, 95]).round(1), f"{time.time() - T0:.0f}s")

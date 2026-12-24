@@ -326,8 +326,8 @@ export function treeMaterial(far = false) {
         c = leaf * (0.50 + 0.85 * g);
         ${far ? `// Bare trees far away are a see-through haze of twigs (alpha to coverage).
         float full = smoothstep(0.1, 0.8, uLeaf);
-        diffuseColor.a = mix(mix(0.42, 0.20, vT.w), 1.0, full); // a clump of trees has more air in it than one crown
-        c = mix(mix(vec3(0.105, 0.088, 0.075), vec3(0.19, 0.165, 0.145), vT.w), c, full);` : ''}
+        diffuseColor.a = mix(mix(0.28, 0.20, vT.w), 1.0, full); // a clump of trees has more air in it than one crown
+        c = mix(mix(mix(vec3(0.125, 0.105, 0.090), vec3(0.19, 0.165, 0.145), vT.w), vec3(0.58, 0.62, 0.68), 0.32 * uSnow), c, full);` : ''}
         c *= ${far ? '0.57 + 0.47' : '0.62 + 0.5'} * smoothstep(0.25, 1.0, vT.z);
       }
       diffuseColor.rgb = weathered(c, n, w, ${far ? '0.8 * uLeaf' : '0.8'});`,

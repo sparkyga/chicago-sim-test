@@ -21,7 +21,12 @@ const t = suite('border'), s = await boot({ save: { xp: 1e6 } }), { game, garage
   t.ok(!bad.length && beyond > 15, `boats run freely at ${spots.length} spots on the lake, ${beyond} of them past the last chunk${bad.length ? `: ${bad.slice(0, 5).join('; ')}` : ''}`);
   // How wide it is: metres of open water off the shore, every 200 m from Irving Park to Oak Street.
   const wide = [];
-  for (let z = -3700; z <= 2000; z += 200) { let x = x1; while (x > 0 && !W.inPlay(x, z)) x -= 10; const e = x; while (e - x < 60 && W.classAt(x, z) !== C.LAKE) x -= 10; /* the end of the harbor breakwater lies on the line */ while (x > 0 && W.classAt(x, z) === C.LAKE) x -= 10; wide.push(e - x); }
+  for (let z = -3700; z <= 2000; z += 200) {
+    let x = x1; while (x > 0 && !W.inPlay(x, z)) x -= 10;
+    let last = x; // the shore begins where 120 m have no water: two breakwaters of the harbor lie in the way
+    for (let q = x; q > 0 && last - q < 120; q -= 10) if (W.classAt(q, z) === C.LAKE) last = q;
+    wide.push(x - last);
+  }
   t.ok(Math.min(...wide) > 1200, `at least ${Math.min(...wide)} m of water off the shore everywhere`);
 }
 t.done();
