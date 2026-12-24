@@ -5,7 +5,7 @@ import type { Act, Game } from './game';
 import type { Pastime } from './games';
 import { Replay, Shade, Shelf, spot, Tape, type Run, type Spot } from './race/ghost';
 import { Marks } from './race/marks';
-import { build, type Bumps } from './race/bumps';
+import { build, swell, type Bumps } from './race/bumps';
 import { DONE, Panel } from './race/panel';
 import { byId, type Vehicle } from './vehicles';
 import './race.css';
@@ -34,12 +34,18 @@ export interface Gate {
   tint?: number;
   /** In the air: where a good run goes through, in metres right of the middle and metres of height. The dotted line follows it. */
   line?: [number, number];
+  /** What stands here, in a word or two. Shown with the split time. */
+  name?: string;
   /** Looked at on the way through. A text is a mistake and costs as much as a miss: 'Wings level'. */
   rule?: (v: Vehicle | null) => string | null;
 }
 
 /** Whatever else is on a course while it is raced: ramps, swans, a lamp boat. */
-export interface Scene { root?: THREE.Object3D; update?: (dt: number, r: Race) => void; dispose?: () => void }
+export interface Scene {
+  root?: THREE.Object3D; update?: (dt: number, r: Race) => void; dispose?: () => void;
+  /** Places the camera, for a look at the course from somewhere else. False leaves it to the race. */
+  view?: (cam: THREE.PerspectiveCamera, r: Race) => boolean;
+}
 
 export interface Course {
   id: string; name: string;
@@ -50,6 +56,8 @@ export interface Course {
   rides: string[];
   /** Where one waits for the green light, a few metres before the first line. `y` metres above the surface, `v` the speed one is let go with, both for the air. */
   start: { x: number; z: number; yaw: number; y?: number; v?: number };
+  /** The flight over the start: where it begins and what one looks at from there, and how many seconds it takes. Left out, it comes down from above the first gates in three. */
+  fly?: { x: number; y: number; z: number; look: [number, number]; s?: number };
   /** In order. The last one is the finish, and with several laps the start line as well. */
   gates: Gate[];
   laps?: number;
@@ -118,7 +126,7 @@ export function crossing(l: Line, p: Spot, q: Spot, base = 0): { s: number; off:
 
 const FIRST = 40, MEDAL_XP = [0, 30, 50, 80, 100], RECORD = 10, PER_DAY = 3;
 /** Seconds: the flight over the start, between two lights, to hold a key, and how close to green the throttle has to come for a clean start. */
-const FLY = 3, LIGHT = 0.8, HOLD = 0.45, CLEAN = [0.32, 0.16];
+const FLY = 3, LIGHT = 0.6, HOLD = 0.45, CLEAN = [0.3, 0.16];
 
 /** All courses, their records, and the one that is being raced. */
 export class Races {
@@ -150,14 +158,16 @@ export class Races {
   runs(id: string) { return this.g.store.data.counts[`race:${id}:n`] ?? 0; }
   /** What has to be done before a course opens, or null. */
   locked(id: string): string | null { const c = this.find(id); return c.after && this.medal(c.after) < 3 ? `Opens with gold on ${this.find(c.after).name}` : null; }
-  /** The run to race against under the present setting, and the seconds it is played in. */
+  /** Seconds the pace boat takes: the medal one does not have yet, and after gold the shipped run as it was driven. */
+  pace(id: string) { const m = this.medal(id), c = this.find(id); return m < 3 ? c.medals[m] : this.gold[id]?.t ?? c.medals[3]; }
+  /** The run to race against under the present setting: one's own, or the shipped one at the pace of the next medal. */
   rival(id: string): Replay | null {
-    const c = this.find(id), who = this.g.settings.raceAgainst, own = this.shelf.get(id), b = this.best(id), gold = this.gold[id];
+    const who = this.g.settings.raceAgainst, own = this.shelf.get(id), b = this.best(id), gold = this.gold[id];
     if (who === 'off') return null;
     try {
       // A ghost without its record belongs to progress that was erased since.
       if (who === 'best') return own && b !== null && Math.abs(own.t - b) < 0.006 ? new Replay(own) : null;
-      return gold ? new Replay(gold, this.medal(id) >= 3 ? gold.t : c.medals[2]) : null;
+      return gold ? new Replay(gold, this.pace(id)) : null;
     } catch { return null; }
   }
 
@@ -262,7 +272,7 @@ export class Race {
   private record: Run | null = null;
   private marks: Marks; private scenes: Scene[] = []; private shade: Shade | null = null;
   private tape = new Tape(); private now = spot(); private was = spot();
-  private act: Act;
+  private act: Act; private bar: Pick<Act, 'title' | 'keys'>;
   private held = 0; private holding = ''; private gas = 0; private clean = false; private bad = 0; private hint = { t: 0, text: '', hot: false }; private touched = 0; private rise = 0;
   private from = new THREE.Vector3(); private look = new THREE.Vector3(); private a = new THREE.Vector3(); private b = new THREE.Vector3();
 
@@ -272,9 +282,10 @@ export class Race {
     this.rival = races.rival(course.id);
     this.marks = new Marks(g.world, this.plan, course.name, course.kind === 'water', course.laps, course.kind === 'air' ? course.start : undefined);
     const hop = course.rides.map(byId).find((d) => d.jump), keys: Key[] = [];
-    if (course.rides[0] === 'plane') { if (g.hud.touch) keys.push(key('KeyQ', 'Q', 'Trick'), key('KeyS', 'S', 'Slower')); else keys.push(key('Space', 'Space', 'Up'), key('KeyC', 'C', 'Down'), key('KeyQ', 'Q', 'On edge')); } else if (course.kind === 'air') keys.push(key('Space', 'Space', 'Up'), key('KeyC', 'C', 'Down')); else if (course.kind !== 'foot') keys.push(key('Space', 'Space', hop ? 'Hop' : 'Brake'));
+    if (course.rides[0] === 'plane') { if (g.hud.touch) keys.push(key('KeyQ', 'Q', 'Trick'), key('KeyS', 'S', 'Slower')); else keys.push(key('Space', 'Space', 'Up'), key('KeyC', 'C', 'Down'), key('KeyQ', 'Q', 'On edge')); } else if (course.kind === 'air') keys.push(key('Space', 'Space', 'Up'), key('KeyC', 'C', 'Down')); else if (course.kind !== 'foot') keys.push(key('Space', 'Space', hop ? 'Hop' : course.kind === 'water' ? 'Slide' : 'Brake'));
     keys.push(key('KeyR', 'R', 'Restart'), key('KeyE', 'E', 'Leave'), key('KeyV', 'V', 'View'));
-    this.act = { title: course.name, keys, drives: true, run: course.rides[0] === 'plane' ? 'Faster' : '', update: (dt) => this.step(dt), view: (dt, cam) => this.view(dt, cam), cancel: () => this.stop() };
+    this.act = { title: course.name, keys, drives: true, run: course.kind === 'air' ? 'Faster' : course.kind === 'foot' ? 'Run' : '', update: (dt) => this.step(dt), view: (dt, cam) => this.view(dt, cam), cancel: () => this.stop() };
+    this.bar = { title: course.name, keys };
   }
 
   /** Still the race this game is about: same vehicle, not taken over by anything else. */
@@ -286,11 +297,17 @@ export class Race {
       const id = G.riding && c.rides.includes(G.def!.id) ? G.def!.id : c.rides[0];
       this.v = G.riding && G.current?.def.id === id ? G.current : G.board(id, s.x, s.z, s.yaw);
     } else if (G.riding) G.retire();
+    if (this.v) this.v.flat = c.kind === 'water' || c.kind === 'ground';
     g.act = this.act;
     g.stage.scene.add(this.marks.root);
     this.ghost();
     if (c.scene) this.scenes.push(c.scene(g, this));
-    if (c.over) { this.scenes.push(build(c.over, g.world.surface(c.over.ramps?.[0]?.x ?? s.x, c.over.ramps?.[0]?.z ?? s.z).y, () => this.v?.hull?.t ?? this.clock)); if (this.v?.hull) this.v.hull.over = c.over; }
+    if (c.over) {
+      const O = c.over, clock = () => this.v?.hull?.t ?? this.clock, at = O.ramps?.[0] ?? O.swell ?? s;
+      this.scenes.push(build(O, g.world.surface(at.x, at.z).y, clock));
+      this.marks.lift = (x, z) => swell(O, x, z, clock());
+      if (this.v?.hull) this.v.hull.over = O;
+    }
     for (const q of this.scenes) if (q.root) g.stage.scene.add(q.root);
     document.body.classList.add('racing');
     if (c.hour !== undefined) g.relight();
@@ -302,10 +319,11 @@ export class Race {
   /** Onto the starting place, with nothing driven yet. */
   private grid() {
     const { g, course: c, v } = this, s = c.start, P = g.player, W = g.world, up = W.surface(s.x, s.z), y = (c.kind === 'water' || (c.kind === 'air' && up.water) ? up.y : W.floor(s.x, s.z, up.y + 2).y) + (s.y ?? 0);
-    if (v) { v.place(s.x, y, s.z, s.yaw); v.hold = true; v.auto = null; v.grounded = !s.y; if (v.hull) v.hull.t = 0; }
+    if (v) { v.place(s.x, y, s.z, s.yaw); v.hold = true; v.auto = null; v.grounded = !s.y; }
     [P.x, P.y, P.z] = [s.x, y, s.z]; P.vx = P.vy = P.vz = 0; P.yaw = s.yaw; P.pitch = -0.12; P.eyeY = y + 1.66; P.autoRun = false;
     this.t = this.extra = this.next = this.misses = 0; this.splits.length = this.laps.length = 0;
     { const b = this.races.best(c.id), r = this.races.shelf.get(c.id); this.record = r && b !== null && Math.abs(r.t - b) < 0.006 ? r : null; }
+    Object.assign(this.act, this.bar);
     this.tape = new Tape(); this.result = null; this.clean = false; this.gas = 0; this.bad = 0; this.hint.t = 0; this.held = 0; this.holding = '';
     g.rig.cut();
     this.here(this.now); Object.assign(this.was, this.now);
@@ -336,7 +354,7 @@ export class Race {
     this.clock += dt;
     this.rise = Math.min(1, this.rise + dt / 1.1);
     this.here(this.now);
-    if (this.state === 'fly' && this.clock > FLY) this.lights();
+    if (this.state === 'fly' && this.clock > (c.fly?.s ?? FLY)) this.lights();
     else if (this.state === 'lights') this.wait();
     else if (this.state === 'run') this.run(dt);
     for (const q of this.scenes) q.update?.(dt, this);
@@ -352,17 +370,21 @@ export class Race {
   private wait() {
     // Where the map has not arrived yet there is a wall: no light before the first stretch is there. Not longer than ten seconds, in case it never comes.
     if (this.clock < 0.3 && this.patience < 10) { const s = this.course.start; if (!this.g.world.isReady(s.x, s.z, 150)) { this.patience += this.clock; this.clock = 0; return; } }
-    const { v } = this, lead = this.short ? 0.35 : 0.7, k = Math.floor((this.clock - lead) / LIGHT) + 1, n = Math.max(0, Math.min(4, this.clock < lead ? 0 : k)), gas = this.throttle();
+    const { v } = this, lead = this.short ? 0.25 : 0.7, k = Math.floor((this.clock - lead) / LIGHT) + 1, n = Math.max(0, Math.min(4, this.clock < lead ? 0 : k)), gas = this.throttle();
     if (gas && !this.gas) this.gas = this.clock; else if (!gas) this.gas = 0;
     if (n > this.lit) { this.lit = n; if (n < 4) audio.tone(440, 0.14, 0.22, 'triangle'); }
+    this.left = lead + 3 * LIGHT - this.clock;
+    if (v?.hull) v.hull.t = -this.left; // the water is the same for everybody at green
     if (n < 4) return;
     this.lit = 0;
     this.state = 'run';
-    if (v) { v.hold = false; v.sync(); if (v.hull) v.hull.t = 0; if (this.course.start.v) v.push(this.course.start.v); }
+    if (v) { v.hold = false; v.sync(); v.hull?.ready(); if (this.course.start.v) v.push(this.course.start.v); }
     audio.tone(880, 0.17, 0.55, 'triangle'); audio.tone(1320, 0.07, 0.5, 'sine');
     if (this.gas && this.clock - this.gas <= CLEAN[0]) this.launch();
     this.clock = 0;
   }
+  /** Seconds until green. */
+  left = 0;
   private lit = 0; private patience = 0;
   /** Lights that are on: 0 to 3, and 4 for green. */
   get lamps() { return this.state === 'lights' ? this.lit : this.state === 'run' && this.clock < 0.9 ? 4 : -1; }
@@ -373,7 +395,6 @@ export class Race {
   private run(dt: number) {
     const { g, now, was, course: c, v } = this, n = this.plan.length;
     this.t += dt;
-    if (!this.clean && this.t < CLEAN[1] && !this.gas && this.throttle()) this.launch();
     for (let k = 0; k < 4 && this.next < this.total; k++) {
       const l = this.plan[this.next % n], r = crossing(l, was, now, c.kind === 'air' ? g.world.surface(l.x, l.z).y : 0);
       if (!r) break;
@@ -387,6 +408,7 @@ export class Race {
         this.say(`${wrong ?? (r.high > 0 ? 'Too high' : r.high < 0 ? 'Too low' : l.mark === 'left' || l.mark === 'right' ? 'Wrong side' : 'Missed it')}. ${s.toFixed(1)} s added.`, 2.8, true);
         audio.play('nope');
       } else this.ping();
+      this.marks.pass(l, !(r.off > 0 || wrong));
       const at = this.t - dt * (1 - r.s) + this.extra;
       this.splits.push(at);
       this.next++;
@@ -409,7 +431,7 @@ export class Race {
     const s = Math.sin(v.yaw), c = Math.cos(v.yaw);
     for (const o of v.def.off) {
       const p = M.hit(v.x - s * o, v.z - c * o, v.def.r);
-      if (!p || (this.course.kind === 'air' && v.y - p.y > 26)) continue;
+      if (!p || (this.course.kind === 'air' && v.y - p.y > p.h + 1)) continue;
       const w = Math.hypot(v.vx, v.vz);
       M.knock(p, v.vx, v.vz); v.slow(0.84); this.touched = 0.5;
       audio.play('bump', Math.min(0.8, 0.2 + w / 26));
@@ -428,6 +450,7 @@ export class Race {
     const { g, v } = this, time = Math.round(at * 100) / 100;
     this.tape.add(this.time, this.now);
     this.state = 'over'; this.clock = 0; this.hint.t = 0;
+    this.act.title = this.act.keys = undefined; // the keys are on the card now
     this.result = this.races.finish(this.course, time, [...this.splits], [...this.laps], this.misses, this.tape, v?.def.id ?? '');
     if (v) v.auto = { fwd: 0, side: 0.35, up: 0, boost: false, jump: false, brake: false, yaw: v.yaw };
     const r = this.result;
@@ -460,6 +483,8 @@ export class Race {
   keys(dt: number) {
     const I = this.g.input;
     if (this.state === 'over') { this.races.panel.overKeys(this); return; }
+    // Before anything moves in this frame, so that the push falls on the same step at any frame rate.
+    if (this.state === 'run' && !this.clean && this.t < CLEAN[1] && !this.gas && this.throttle()) this.launch();
     if (this.state === 'fly') { if (this.clock > 0.25 && ['Space', 'Enter', 'KeyW', 'KeyE', 'KeyR', 'Mouse0'].some((k) => I.hit(k) && (I.eat(k), true))) this.lights(); return; }
     const k = I.held('KeyR') ? 'KeyR' : I.held('KeyE') ? 'KeyE' : I.held('Backspace') ? 'Backspace' : '';
     for (const q of ['KeyR', 'KeyE', 'Backspace']) { if (I.hit(q)) this.fresh = q; I.eat(q); }
@@ -476,19 +501,22 @@ export class Race {
   /** Down from above the first gates to behind the grid, and round the winner at the end. */
   private view(_dt: number, cam: THREE.PerspectiveCamera): boolean {
     const { g, course: c, v } = this, s = c.start, P = this.now;
+    for (const q of this.scenes) if (q.view?.(cam, this)) return true;
     if (this.state === 'over' && v) {
       const a = v.yaw + 2.5 + this.clock * 0.14, r = v.def.cam[0] * 1.15 + 1.5, y = Math.max(P.y + v.def.cam[1] * 1.6, g.world.surface(P.x + Math.sin(a) * r, P.z + Math.cos(a) * r).y + 1);
       cam.position.set(P.x + Math.sin(a) * r, y, P.z + Math.cos(a) * r);
       cam.lookAt(P.x, P.y + 0.9, P.z);
       // Beside the card, or above it on a phone held upright.
-      if (cam.aspect > 1) cam.rotateY(-0.78); else cam.rotateX(-0.3);
+      if (cam.aspect > 1) cam.rotateY(-0.42); else cam.rotateX(-0.3);
       return true;
     }
     if (this.state !== 'fly') return false;
-    const k = Math.min(1, this.clock / FLY), e = k * k * (3 - 2 * k), sx = -Math.sin(s.yaw), sz = -Math.cos(s.yaw), d = v?.def.cam ?? [3.4, 1.55], p = this.plan, m = Math.min(2, p.length - 1), far = Math.min(80, Math.hypot(p[m].x - s.x, p[m].z - s.z));
+    const k = Math.min(1, this.clock / (c.fly?.s ?? FLY)), e = k * k * (3 - 2 * k), sx = -Math.sin(s.yaw), sz = -Math.cos(s.yaw), d = v?.def.cam ?? [3.4, 1.55], p = this.plan, m = Math.min(2, p.length - 1), far = Math.min(80, Math.hypot(p[m].x - s.x, p[m].z - s.z));
     this.a.set(s.x - sx * (d[0] + 16) - sz * 14, P.y + 13 + far * 0.24, s.z - sz * (d[0] + 16) + sx * 14); this.b.set(s.x - sx * d[0], P.y + d[1] + Math.sin(0.12) * d[0], s.z - sz * d[0]);
+    if (c.fly) this.a.set(c.fly.x, c.fly.y, c.fly.z);
     this.from.lerpVectors(this.a, this.b, e);
-    this.a.set((p[0].x + p[m].x) / 2, P.y, (p[0].z + p[m].z) / 2); this.b.set(s.x + sx * 40, P.y + d[1] - 5, s.z + sz * 40);
+    if (c.fly) this.a.set(c.fly.look[0], P.y, c.fly.look[1]); else this.a.set((p[0].x + p[m].x) / 2, P.y, (p[0].z + p[m].z) / 2);
+    this.b.set(s.x + sx * 40, P.y + d[1] - 5, s.z + sz * 40);
     this.look.lerpVectors(this.a, this.b, e);
     cam.position.copy(this.from); cam.lookAt(this.look);
     return true;
@@ -500,7 +528,7 @@ export class Race {
     if (R.on !== this) return;
     R.on = null;
     if (g.act === this.act) g.act = null;
-    if (v) { v.hold = false; v.auto = null; if (v.hull) v.hull.over = null; }
+    if (v) { v.hold = v.flat = false; v.auto = null; if (v.hull) v.hull.over = null; }
     this.marks.dispose(); this.shade?.dispose();
     for (const q of this.scenes) { q.dispose?.(); q.root?.removeFromParent(); }
     document.body.classList.remove('racing', 'raced');

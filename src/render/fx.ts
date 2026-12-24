@@ -28,9 +28,9 @@ export class Fx {
     g.setAttribute('size', new THREE.BufferAttribute(this.size, 1));
     this.points = new THREE.Points(g, new THREE.ShaderMaterial({
       transparent: true, depthWrite: false,
-      uniforms: { uNight: U.uNight, uH: { value: 800 } },
+      uniforms: { uNight: U.uNight, uH: { value: 800 } }, // below: thin ones are mist and have no edge
       vertexShader: 'attribute vec4 tint; attribute float size; uniform float uH; varying vec4 c; void main() { c = tint; vec4 p = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * p; gl_PointSize = min(180.0, size * uH * projectionMatrix[1][1] * 0.5 / max(0.1, -p.z)); if (c.a <= 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }',
-      fragmentShader: `uniform float uNight; varying vec4 c; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; float a = c.a * smoothstep(1.0, mix(0.0, 0.55, smoothstep(0.12, 0.45, c.a)), d); // thin ones are mist and have no edge if (a < 0.01) discard; gl_FragColor = vec4(c.rgb * (1.0 - 0.72 * uNight), a);
+      fragmentShader: `uniform float uNight; varying vec4 c; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; float a = c.a * smoothstep(1.0, mix(0.0, 0.55, smoothstep(0.12, 0.45, c.a)), d); if (a < 0.01) discard; gl_FragColor = vec4(c.rgb * (1.0 - 0.72 * uNight), a);
         #include <colorspace_fragment>
       }`,
     }));

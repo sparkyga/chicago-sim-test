@@ -16,7 +16,7 @@ const v = new Vehicle(byId(c.rides[0]), s0.world), plan = layout(c), total = pla
 v.pose = () => {}; v.wind = c.sea ?? 3; v.hull.over = c.over ?? null;
 export const dt = 1 / 60;
 function run(line, most) {
-  const pilot = new Pilot(c, line), h = v.hull; v.place(c.start.x, s0.world.surface(c.start.x, c.start.z).y, c.start.z, c.start.yaw); h.t = 0; v.grounded = true; v.kick(1);
+  const pilot = new Pilot(c, line), h = v.hull; v.place(c.start.x, s0.world.surface(c.start.x, c.start.z).y, c.start.z, c.start.yaw); h.ready(); v.kick(1);
   let t = 0, pay = 0, n = 0, was = { x: v.x, y: 0, z: v.z }, miss = 0;
   while (t < most) {
     v.update(dt, pilot.drive(v, dt, n)); t += dt;
@@ -35,12 +35,13 @@ function run(line, most) {
   }
   return { t: most + 40 + (total - n) * 20, miss, n };
 }
-let line = from && existsSync(from) ? JSON.parse(readFileSync(from)) : plain(c), best = run(line, 900), tries = 0, step = 1; const t0 = Date.now(), first = best.t;
+let line = { ...plain(c), ...(from && existsSync(from) ? JSON.parse(readFileSync(from)) : {}) }; if (process.env.NOSLIDE) line.big = 9;
+let best = run(line, 900), tries = 0, step = 1; const t0 = Date.now(), first = best.t;
 while (Date.now() - t0 < Number(sec) * 1000) {
   const q = structuredClone(line), many = rnd() < 0.3; tries++;
   const i = Math.floor(rnd() * q.at.length); for (let k = 0; k < q.at.length; k++) if (many ? rnd() < 0.4 : k === i || (k === (i + 1) % q.at.length && rnd() < 0.4)) { const l = plan[k]; q.at[k] = Math.max(l.a + 1.2, Math.min(l.b - 1.2, q.at[k] + gauss() * step * (l.b - l.a) * 0.14)); }
-  if (rnd() < 0.3) { q.ahead = Math.max(0.25, Math.min(1.3, q.ahead + gauss() * 0.08)); q.sharp = Math.max(1, Math.min(8, q.sharp + gauss() * 0.4)); q.corner = Math.max(0.7, Math.min(2.2, q.corner + gauss() * 0.1)); q.slew = Math.max(5, Math.min(22, q.slew + gauss() * 1.5)); }
+  if (rnd() < 0.3) { q.ahead = Math.max(0.25, Math.min(1.3, q.ahead + gauss() * 0.08)); q.sharp = Math.max(1, Math.min(8, q.sharp + gauss() * 0.4)); q.corner = Math.max(0.7, Math.min(2.2, q.corner + gauss() * 0.1)); q.slew = Math.max(5, Math.min(22, q.slew + gauss() * 1.5)); q.big = process.env.NOSLIDE ? 9 : Math.max(0.35, Math.min(2.6, (q.big ?? 1.1) + gauss() * 0.15)); }
   const r = run(q, Math.min(900, best.t + 5)); if (r.t < best.t) { best = r; line = q; step = Math.min(1.2, step * 1.15); } else step = Math.max(0.12, step * 0.995);
 }
-line.at = line.at.map((a) => Math.round(a * 100) / 100); for (const k of ['ahead', 'sharp', 'corner', 'slew']) line[k] = Math.round(line[k] * 1000) / 1000;
+line.at = line.at.map((a) => Math.round(a * 100) / 100); for (const k of ['ahead', 'sharp', 'corner', 'slew', 'big']) line[k] = Math.round(line[k] * 1000) / 1000;
 best = run(line, 900); writeFileSync(out, JSON.stringify(line)); console.log(`${id}: ${first.toFixed(1)} -> ${best.t.toFixed(2)} s (${best.clean?.toFixed(2)} on the clock, ${best.miss} missed) after ${tries} runs`); process.exit(0);

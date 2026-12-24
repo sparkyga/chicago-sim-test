@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { U } from './materials';
+import { ROLLERS, U } from './materials';
 
 const N = 132, STEP = 1.25;
 /** What a boat leaves behind: churned water in the middle and two low waves that run apart. One strip that lies on the lake, made wider with age by
@@ -10,7 +10,7 @@ export class Wake {
   private a = new Float32Array(N * 8); private b = new Float32Array(N * 8);
   private A: THREE.BufferAttribute; private B: THREE.BufferAttribute;
   private t = 0; private live = 0; private last = [NaN, 0, 0];
-  private u = { uNow: { value: 0 }, uNight: U.uNight };
+  private u = { uNow: { value: 0 }, uNight: U.uNight, uSwA: U.uSwA, uSwB: U.uSwB, uSwT: U.uSwT };
 
   constructor() {
     const g = new THREE.BufferGeometry(), side = new Float32Array(N * 2), idx: number[] = [];
@@ -18,9 +18,9 @@ export class Wake {
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 6), 3)); g.setAttribute('at', (this.A = new THREE.BufferAttribute(this.a, 4))); g.setAttribute('b', (this.B = new THREE.BufferAttribute(this.b, 4))); g.setAttribute('side', new THREE.BufferAttribute(side, 1)); g.setIndex(idx);
     this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6, uniforms: this.u,
-      vertexShader: `attribute vec4 at, b; attribute float side; uniform float uNow; varying vec4 q; varying vec2 w; varying float k;
+      vertexShader: `attribute vec4 at, b; attribute float side; uniform float uNow; varying vec4 q; varying vec2 w; varying float k;${ROLLERS}
         void main() { float age = uNow - at.w, half_ = b.z + (1.1 + 1.5 * b.w) * age / (1.0 + age * 0.05) + 0.3; vec3 p = at.xyz + vec3(b.x, 0.0, b.y) * side * half_;
-          q = vec4(side, half_, age, b.z); w = p.xz; k = b.w; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`,
+          p.y += rollers(p.xz).x; q = vec4(side, half_, age, b.z); w = p.xz; k = b.w; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`,
       fragmentShader: `uniform float uNight; varying vec4 q; varying vec2 w; varying float k;
         float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
         float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }

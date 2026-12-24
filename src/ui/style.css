@@ -220,6 +220,65 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .places button.seen span { font-weight: 600; }
 .places small { font-size: 12.5px; color: #4b5a64; white-space: nowrap; }
 
+/* ---- journal and settings: the names of the sections at the side, one section open ---- */
+.pane.binder { padding: 0; overflow: hidden; display: grid; grid-template: minmax(0, 1fr) / 236px minmax(0, 1fr); }
+.sections { overflow-y: auto; padding: 20px 12px 24px clamp(10px, 2vw, 32px); display: grid; align-content: start; gap: 2px; border-right: 1px solid var(--line); scrollbar-width: none; user-select: none; -webkit-user-select: none; }
+.sections::-webkit-scrollbar { display: none; }
+.sections { mask-image: linear-gradient(transparent, #000 10px calc(100% - 24px), transparent); }
+.sections button { appearance: none; border: 0; border-radius: 5px; background: none; padding: 9px 12px 7px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; text-align: left; font: 700 20px/1.15 var(--display); cursor: pointer; }
+.sections button:hover { background: #17252f12; }
+.sections .on, .sections .on:hover { background: var(--flag-blue); }
+.sections small { font: 600 13px/1 var(--body); font-variant-numeric: tabular-nums; white-space: nowrap; color: #42515b; }
+.leaf { overflow: auto; padding: 22px clamp(18px, 3vw, 44px) 40px; outline: none; container: leaf / inline-size; }
+.leaf > * { max-width: 1120px; }
+.leaf > h3, .leaf > :first-child > h3:first-child { font-size: 34px; margin-bottom: 12px; }
+.leaf h4 { margin: 0 0 6px; }
+.part { margin-top: 26px; }
+.leaf > div > .part:first-child { margin-top: 0; }
+.extra { margin-top: 34px; }
+.leaf .places h4 { margin: 14px 0 4px; }
+.leaf .seg + .places { margin-top: 18px; }
+.chips + .empty { margin-top: 14px; }
+.empty { margin: 0 0 14px; max-width: 58ch; color: #42515b; }
+.gauge { display: block; height: 5px; border-radius: 3px; background: linear-gradient(#4aa5d8 0 0) 0 0 / calc(var(--p, 0) * 100%) 100% no-repeat #17252f1f; }
+.over { display: flex; flex-direction: column; }
+.over > p { margin: 0; }
+.over > .gauge { width: min(340px, 100%); margin-top: 9px; flex: none; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 20px; }
+.tile { appearance: none; border: 1.5px solid #17252f33; border-radius: 6px; background: #fff; padding: 10px 12px 11px; display: grid; gap: 2px; text-align: left; cursor: pointer; }
+.tile:hover { border-color: var(--ink); }
+.tile b { font: 700 20px/1.1 var(--display); }
+.tile span { font-size: 14px; color: #42515b; }
+.tile .gauge { margin-top: 6px; }
+.quests .lead { flex: none; width: 30px; display: grid; place-items: center; }
+.quests small .gauge { max-width: 160px; margin-top: 5px; }
+.medal { display: block; }
+.haul { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 0 0 14px; }
+.haul span { display: flex; align-items: center; gap: 9px; font-weight: 600; }
+.spots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.spots .chip { display: inline-flex; flex-wrap: wrap; align-content: center; align-items: baseline; gap: 0 8px; font-size: 14px; background: #fff; }
+.spots small { font-weight: 400; }
+.secrets { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 8px; }
+.secrets li { border: 1.5px dashed #17252f59; border-radius: 6px; padding: 9px 13px 7px; }
+.secrets b { font: 700 22px/1 var(--display); letter-spacing: .08em; color: #5a6870; }
+.secrets span { display: block; font-size: 14.5px; line-height: 1.35; }
+.secrets .warm { border-style: solid; background: #fff; }
+.secrets .warm b { color: var(--ink); }
+.settings .leaf > div > .set:first-child { border-top: 0; }
+.settings .leaf > * { max-width: 760px; }
+@container leaf (min-width: 980px) { .quests { display: grid; grid-template-columns: 1fr 1fr; column-gap: 52px; } .quests li > div { align-self: start; } }
+/* On a phone the text gets the room, and what stood at the right goes below it. What is to be done comes before the tiles, which repeat the row above. */
+@container leaf (max-width: 560px) {
+  .quests li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 3px 0; }
+  .quests li > .lead { grid-area: 1 / 1 / 3; margin-right: 12px; }
+  .quests li > div { grid-area: 1 / 2; }
+  .quests li > em { grid-area: 2 / 2; justify-self: start; font-size: 13.5px; color: #42515b; }
+  .quests li:has(.gauge, .spots) > em { margin-top: 5px; }
+  .quests li > button { grid-column: 3; grid-row: 1 / 3; margin-left: 12px; }
+  .over > .tiles { order: 1; }
+  .over > .part:last-child { order: 2; }
+}
+
 .menu.studio { background: none; pointer-events: none; }
 .pad .menu :focus, .pad .start :focus { outline: 3px solid var(--flag-red); outline-offset: 2px; }
 .pad .menu canvas:focus { outline-offset: -3px; }
@@ -247,8 +306,6 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .set { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 20px; padding: 10px 0; border-top: 1px solid var(--line); }
 .set > div:first-child { display: grid; }
 .set span { font-size: 14px; color: #4b5a64; }
-.settings h3 { margin-top: 26px; }
-.settings .cols > div > h3:first-child { margin-top: 0; }
 .seg { display: flex; flex-wrap: wrap; gap: 4px; }
 .seg button { appearance: none; border: 1.5px solid #17252f4d; background: #fff; border-radius: 4px; padding: 7px 11px 5px; font-weight: 600; font-size: 14.5px; cursor: pointer; }
 .seg button.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
@@ -264,7 +321,17 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 
 .veil { position: fixed; inset: 0; background: #cfe3ea; opacity: 0; pointer-events: none; transition: opacity .25s; }
 .veil.on { opacity: 1; transition-duration: .08s; }
-@media (max-width: 760px) { .tabs button:not(.back) { font-size: 19px; padding: 9px 9px; } .tabs kbd { display: none; } .hintline { display: none; } }
+@media (max-width: 760px) { .tabs button:not(.back) { font-size: 19px; padding: 9px 9px; } .tabs kbd { display: none; } .hintline { display: none; } .tabrow { padding-right: 16px; mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent); } }
+/* On a narrow screen the names stand in a row above. */
+@media (max-width: 760px) {
+  .pane.binder { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+  .sections { display: flex; gap: 3px; overflow: auto hidden; padding: 7px calc(20px + env(safe-area-inset-right)) 7px calc(12px + env(safe-area-inset-left)); border-right: 0; border-bottom: 1px solid var(--line); }
+  .sections { mask-image: linear-gradient(90deg, transparent, #000 10px calc(100% - 20px), transparent); }
+  .sections button { font-size: 18px; white-space: nowrap; padding: 8px 11px 6px; gap: 7px; }
+  .sections button:not(.on) small { display: none; }
+  .leaf > h3, .leaf > :first-child > h3:first-child { font-size: 28px; }
+}
+@media (min-width: 761px) and (max-height: 480px) { .pane.binder { grid-template-columns: calc(168px + env(safe-area-inset-left)) minmax(0, 1fr); } .sections { padding-top: 10px; padding-right: 8px; } .sections button { font-size: 18px; } .leaf { padding-top: 14px; } }
 @media (max-height: 560px) { .mini, .mini canvas { width: 132px; height: 132px; } .xp { width: 132px; } .xprow { flex-wrap: wrap; } .slots { gap: 3px; } .slot svg { width: 17px; } }
 @media (max-width: 760px) { body:not(.is-touch) .arrive { top: 176px; } }
 @media (max-height: 420px) { .ask { max-height: calc(100vh - 84px); overflow: auto; } }
@@ -369,7 +436,10 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .is-touch .tabs { gap: 8px; }
 .is-touch .tabs .back { margin-bottom: 5px; padding: 12px 15px 10px; }
 .is-touch .pane { padding: 18px calc(16px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-.is-touch .pane.mapview, .is-touch .pane.look { padding: 0; }
+.is-touch .pane.mapview, .is-touch .pane.look, .is-touch .pane.binder { padding: 0; }
+.is-touch .sections { padding-left: calc(10px + env(safe-area-inset-left)); touch-action: pan-x pan-y; overscroll-behavior: contain; }
+.is-touch .sections button { min-height: 44px; align-items: center; }
+.is-touch .leaf { padding: 16px calc(16px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) 16px; touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .is-touch .plain, .is-touch .go.small, .is-touch .seg button, .is-touch .opts button { min-height: 44px; }
 .is-touch .chip { min-height: 40px; }
 .is-touch .places button { min-height: 44px; }

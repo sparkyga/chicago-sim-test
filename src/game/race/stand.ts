@@ -19,7 +19,7 @@ export interface Stand {
   board?: { x: number; z: number; a: number };
 }
 
-const MEDAL = ['', '#c98452', '#c3ccd2', '#ffc83a', '#e4002b'];
+const MEDAL = ['', '#c98452', '#c3ccd2', '#ffc83a', '#22303a'];
 /** The course as a line on a board: smooth from gate to gate, fitted into a box. */
 export function sketch(c: CanvasRenderingContext2D, course: Course, x: number, y: number, w: number, h: number, ink: string, dots: string) {
   const L = layout(course), loop = (course.laps ?? 1) > 1, mid = (l: (typeof L)[number]) => { const k = l.mark === 'left' ? 9 : l.mark === 'right' ? -9 : 0; return [l.x + l.rx * k, l.z + l.rz * k]; }, p = [...(loop ? [] : [[course.start.x, course.start.z]]), ...L.map(mid)], X = p.map((q) => q[0]), Z = p.map((q) => q[1]);
@@ -43,7 +43,7 @@ function drawBoard(c: CanvasRenderingContext2D, W: number, H: number, g: Game, c
   sketch(c, course, 54, 160, W - 108, H - 300, '#1f5f8f', '#e4002b');
   c.fillStyle = '#17252f'; c.fillRect(0, H - 104, W, 104);
   c.fillStyle = '#f7f5ee'; c.font = `750 56px ${DISPLAY}`; c.fillText(b === null ? 'No time yet' : `Best ${stamp(b)}`, W / 2 - (m ? 34 : 0), H - 48);
-  if (m) { c.fillStyle = MEDAL[m]; c.beginPath(); c.arc(W - 78, H - 52, 32, 0, 7); c.fill(); c.strokeStyle = '#f7f5ee'; c.lineWidth = 5; c.stroke(); }
+  if (m) { c.fillStyle = MEDAL[m]; c.beginPath(); c.arc(W - 78, H - 52, 32, 0, 7); c.fill(); c.strokeStyle = m === 4 ? '#8fcbe8' : '#f7f5ee'; c.lineWidth = 5; c.stroke(); star(c, W - 78, H - 52, 17); }
 }
 
 /** A pennant that follows the wind. */

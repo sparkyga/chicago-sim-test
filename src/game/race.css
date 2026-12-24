@@ -8,7 +8,9 @@
 .racebar i { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .racebar i::before { content: ''; position: absolute; left: -5px; top: -3px; width: 11px; height: 11px; border-radius: 50%; background: var(--flag-red); box-shadow: 0 0 0 2px var(--paper); }
 .racebar .other::before { background: #7fd0f5; box-shadow: 0 0 0 1.5px #17252fcc; }
-.racesplit { background: #17252fe6; border-radius: 5px; padding: 5px 13px 3px; font: 800 27px/1 var(--display); font-variant-numeric: tabular-nums; }
+.racesplit { display: flex; align-items: baseline; gap: 10px; background: #17252fe6; border-radius: 5px; padding: 5px 13px 3px; }
+.racesplit b { font: 800 27px/1 var(--display); font-variant-numeric: tabular-nums; }
+.racesplit small { font-weight: 600; font-size: 15px; color: var(--paper); white-space: nowrap; }
 .racesplit.in { animation: rise .16s ease-out; }
 .race .good, .racecard .good { color: #7dea9f; }
 .race .bad, .racecard .bad { color: #ff9aa6; }
@@ -27,13 +29,12 @@
 .racecard > b { font-size: 27px !important; }
 .racecard .racefacts { font-size: 14px; opacity: .9; }
 .racemedals { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 2px 0; }
-.racemedals span { display: grid; grid-template-columns: auto auto; align-items: center; gap: 0 7px; opacity: .72; }
-.racemedals .on { opacity: 1; }
-.racemedals i, .racetime > i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--m, #f7f5ee66); grid-row: 1 / 3; }
-.racemedals .on i, .racetime > i { background: var(--m); }
-.racemedals b { font: 700 16px/1.1 var(--body); font-variant-numeric: tabular-nums; }
-.racemedals small { font-size: 12px; line-height: 1.1; opacity: .85; }
-.m0 { --m: transparent; } .m1 { --m: #c98452; } .m2 { --m: #c3ccd2; } .m3 { --m: #ffc83a; } .m4 { --m: #e4002b; }
+.racemedals span { display: grid; grid-template-columns: auto auto; align-items: center; gap: 0 8px; }
+.racemedals .medal { grid-row: 1 / 3; opacity: .38; filter: saturate(.5); }
+.racemedals .on .medal { opacity: 1; filter: none; }
+.racemedals b { font: 700 16px/1.1 var(--body); font-variant-numeric: tabular-nums; align-self: end; }
+.racemedals small { font-size: 12px; line-height: 1.1; opacity: .85; align-self: start; }
+.racecard .medal[aria-label='Skyline'] circle:first-of-type { stroke: #b3ddf2; stroke-width: 1.3; }
 .racebest { font-weight: 600; font-variant-numeric: tabular-nums; }
 .racewho { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; }
 .racewho > span { margin-right: 4px; }
@@ -43,8 +44,7 @@
 .racecard .go2 { background: var(--flag-red); }
 .racecard .go2:hover { background: #ff1f45; }
 .racetime { display: flex; align-items: center; gap: 12px; }
-.racetime > i { width: 40px; height: 40px; flex: none; }
-.racetime > i.m0 { display: none; }
+.racetime .medal { flex: none; margin: -2px 0; }
 .racetime > div { display: grid; }
 .racetime small { font: 700 17px/1.1 var(--display); opacity: .9; }
 .racetime strong { font: 800 52px/0.95 var(--display); font-variant-numeric: tabular-nums; }
@@ -56,6 +56,9 @@
 .racebars .bad { background: #ff9aa6; align-self: flex-start; margin-top: calc(17px - var(--h) * 17px); }
 .racebars .good { background: #7dea9f; align-self: flex-start; margin-top: 17px; }
 
+/* At the end the card moves aside where there is room, for a look at the boat and at what has been driven. */
+@media (min-width: 900px) { body.raced .hud .mid { left: auto; right: clamp(18px, 6vw, 120px); bottom: 50%; transform: translateY(50%); width: 440px; } .raced .notes { position: absolute; bottom: calc(100% + 8px); left: 0; right: 0; } }
+
 /* Only what one needs at speed. */
 .racing :is(.tl, .tr, .xp, .arrive, .gains, .hintline) { display: none !important; }
 .racing:not(.raced) .notes { visibility: hidden; }
@@ -65,15 +68,17 @@
 .is-touch .race { top: calc(10px + env(safe-area-inset-top)); width: 236px; }
 .is-touch .racerow { padding: 5px 11px 4px; font-size: 12.5px; gap: 8px; }
 .is-touch .racerow strong { font-size: 29px; }
-.is-touch .racesplit { font-size: 23px; }
+.is-touch .racesplit b { font-size: 23px; }
+.is-touch .racesplit small { font-size: 13px; }
 .is-touch .race p { font-size: 13.5px; }
+.is-touch .racelights { top: max(24%, 122px); }
 .is-touch .racelights i { width: 30px; height: 30px; }
 .is-touch .racecard kbd { display: none; }
 .is-touch .racewho button { min-height: 40px; align-items: center; padding: 5px 12px 3px; }
 .is-touch .racearrow { padding: 0 8px; top: 36%; }
 @media (orientation: portrait) { .is-touch.racing .topkeys { margin-top: 52px; } .is-touch.racing .race { left: auto; right: calc(10px + env(safe-area-inset-right)); transform: none; } .is-touch .racearrow { top: 40%; } }
 @media (orientation: landscape) and (max-height: 480px) {
-  .is-touch .racelights { top: 34%; }
+  .is-touch .racelights { top: max(34%, 122px); }
   .is-touch .racecard { display: grid; grid-template-columns: 1fr; gap: 5px; }
   .is-touch .racetime strong { font-size: 38px; }
 }
