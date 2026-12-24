@@ -1,5 +1,6 @@
 import { act, cos, type Fabric, floor, folds, hypot, INK, type Key, leap, lerp, max, type Pen, PI, type Q, rnd, seg, sin, snap, soft, sway, THREAD } from './cloth';
 import { type Kind, look, PAIR, type Sock, sock, SOCK_AT_REST } from './cast';
+import { FACE } from './face';
 
 /** Turns 12 to 14: inside. Forty who have lost somebody too, a fire of silk scarves, a game of cards, and the way out. */
 
@@ -78,9 +79,10 @@ export function match(p: Pen, b: number) {
   if (b < 3) {
     c.fillStyle = '#150b1f'; c.fillRect(0, 0, 512, 512);
     // The two buttons of the flap are still there. They are his own now.
-    const k = soft(b, 0.35, 1.1), blink = (b > 0.75 && b < 0.9) || (b > 1.15 && b < 1.25) ? 1 : 0, side = act(b, { v: 0 }, [[1.35, { v: -9 }, 0.15], [1.75, { v: 10 }, 0.2]]).v;
-    if (b > 1.6) for (const [i, g] of GUESTS.entries()) { const on = 1.65 + (i < 1 ? 0 : 0.35 + rnd(i * 3) * 0.6); if (b > on && !(b > 2.62 && b < 2.78)) eyes(p, g.x + g.dir * 13 * g.s, g.y - 100 * g.s, 15 * g.s, 11 * g.s * snap(b, on, on + 0.12), 0, -2); }
-    eyes(p, lerp(300, HX + 26, k), lerp(147, HY - 122, k), lerp(74, 20, k), lerp(28, 14.5, k), b > 2.62 && b < 2.78 ? 1 : blink, side * k);
+    // On the way down to him they stop for a moment where one's own face is reflected in the glass.
+    const m = soft(b, 0.3, 0.62), k = soft(b, 1.42, 1.72), blink = (b > 0.8 && b < 0.95) || (b > 1.12 && b < 1.24) ? 1 : 0, side = act(b, { v: 0 }, [[1.78, { v: -9 }, 0.12], [2.08, { v: 10 }, 0.16]]).v;
+    if (b > 1.9) for (const [i, g] of GUESTS.entries()) { const on = 1.95 + (i < 1 ? 0 : 0.22 + rnd(i * 3) * 0.36); if (b > on && !(b > 2.62 && b < 2.78)) eyes(p, g.x + g.dir * 13 * g.s, g.y - 100 * g.s, 15 * g.s, 11 * g.s * snap(b, on, on + 0.12), 0, -2); }
+    eyes(p, lerp(lerp(300, FACE.x, m), HX + 26, k), lerp(lerp(147, FACE.y, m), HY - 122, k), lerp(lerp(74, 20, m), 20, k), lerp(lerp(28, 12.5, m), 14.5, k), b > 2.62 && b < 2.78 ? 1 : blink, side * k);
     return;
   }
   const big = snap(b, 4.72, 5.2), flare = b < 4.7 ? snap(b, 3.0, 3.2) : 0, drop = seg(b, 4.35, 4.72), mx = lerp(258, FIRE.x, drop), my = lerp(316, FIRE.y - 8, drop * drop);

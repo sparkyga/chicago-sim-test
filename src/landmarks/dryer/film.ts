@@ -42,11 +42,16 @@ function rim(p: Pen, turns: number) {
   c.fillStyle = '#2b2743'; c.beginPath(); for (let i = 0; i < 30; i++) { const q = a + (i / 30) * PI * 2, r = i % 10 ? 5.2 : 7.4, x = MID + cos(q) * 249, y = MID + sin(q) * 249; c.moveTo(x + r, y); c.arc(x, y, r, 0, 7); } c.fill();
 }
 
+/** How well one sees oneself in the glass: the darker the picture, the better. */
+function shade(turns: number) { const n = floor(turns), b = (turns - n) * BEATS; return [0.3, 0, 0, 0, 0, 0, 0.42, 0.36, 0.1, 0.06, 0, b < 0.35 ? 1.5 * b : b < 1.5 ? 1 : b < 3 ? 1 - 0.5 * min(1, (b - 1.5) * 2) : b < 4.7 ? 0.4 : 0.2, 0.16, b < 4 ? 0.14 : 0, 0, 0, 0.3][n] ?? 0; }
+
 /** Draws the film at any place of it. */
 export class Film {
   readonly pen: Pen;
   readonly canvas: HTMLCanvasElement;
   readonly map: THREE.CanvasTexture;
+  /** The outline of whoever looks in, for the dark glass. See mirror.ts. */
+  outline: HTMLCanvasElement | null = null;
   private last = -1;
 
   constructor(px = 512) { this.pen = new Pen(px); this.canvas = this.pen.canvas; this.map = new THREE.CanvasTexture(this.canvas); this.map.colorSpace = THREE.SRGBColorSpace; this.map.generateMipmaps = false; this.map.minFilter = THREE.LinearFilter; }
@@ -55,7 +60,7 @@ export class Film {
   show(turns: number) { const f = floor(turns * PER + 1e-6); if (f !== this.last) this.picture(f); }
 
   /** Before and after the film: what tumbles, with the drum at an angle, 12 pictures a second. See tumble.ts. */
-  idle(turns: number, calm: number, pair: boolean) { const f = -1 - floor(turns * 1.3334 * FPS); if (f === this.last && !calm) return; this.last = f; const { pen: p } = this; p.begin(floor(turns * 1.3334 * FPS)); p.c.save(); tumble(p, turns, calm, pair); p.c.restore(); rim(p, turns); this.map.needsUpdate = true; }
+  idle(turns: number, calm: number, pair: boolean) { const f = -1 - floor(turns * 1.3334 * FPS); if (f === this.last && !calm) return; this.last = f; const { pen: p } = this; p.begin(floor(turns * 1.3334 * FPS)); p.c.save(); tumble(p, turns, calm, pair); p.c.restore(); this.glass(0.4 * calm); rim(p, turns); this.map.needsUpdate = true; }
   /** Nothing: dark glass with a window in it. */
   off() { const { pen: p } = this, { c } = p; this.last = -1e9; p.begin(0); const g = c.createRadialGradient(MID, MID + 60, 20, MID, MID, 262); g.addColorStop(0, '#39434c'); g.addColorStop(1, '#12171c'); c.fillStyle = g; c.fillRect(0, 0, 512, 512); c.strokeStyle = 'rgba(230,242,250,0.42)'; c.lineWidth = 16; c.beginPath(); c.arc(MID, MID, 200, 3.5, 4.3); c.stroke(); c.lineWidth = 10; c.beginPath(); c.arc(MID, MID, 200, 4.45, 4.6); c.stroke(); this.map.needsUpdate = true; }
   private ghost: Pen | null = null; private warmed = 0;
@@ -76,8 +81,10 @@ export class Film {
       side(-1); this.scene(near, (off / PER) * BEATS); c.restore();
       blade(p, a);
     }
+    this.glass(this.outline ? shade(turns) : 0);
     rim(p, turns);
     this.map.needsUpdate = true;
   }
+  private glass(k: number) { const { c } = this.pen; if (k <= 0.01 || !this.outline) return; c.globalAlpha = k; c.drawImage(this.outline, 0, 0, 512, 512); c.globalAlpha = 1; }
   private scene(n: number, b: number) { const { c } = this.pen; c.save(); SCENES[n](this.pen, b); c.restore(); }
 }

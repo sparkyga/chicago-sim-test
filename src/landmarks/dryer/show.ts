@@ -8,6 +8,7 @@ import { ease, seated } from '../shows/kit';
 import { BPM, type Film, TURN, TURNS } from './film';
 import { builder, CHAIR, CHAIRS, ROOM, SEVEN } from './plan';
 import { REACH, SEEN } from './room';
+import { mirror } from './mirror';
 import { Hum, noise, Score, swish, thump } from './score';
 
 /** What the room has to offer for the show, handed over when it is built. */
@@ -79,6 +80,8 @@ export class Show {
       done: () => { this.sat = null; this.from = null; this.fallen = Math.floor(this.beat * 2 + 0.24); this.loud = 0; },
     });
     this.loud = 1; P.pitch = up;
+    // One's own outline for the dark glass, taken once the figure has sat down.
+    const H = this.hands; if (H) { H.film.outline = null; setTimeout(() => { if (this.sat !== null && this.hands === H) void mirror(g, B.world(ROOM.x1 - 0.1, SEVEN.y - 0.1, SEVEN.z)).then((o) => { H.film.outline = o; }); }, 700); }
   }
   /** Straight at the glass. */
   private get straight() { return this.B.yaw(1, 0); }

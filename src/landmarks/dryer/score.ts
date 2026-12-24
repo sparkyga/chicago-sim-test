@@ -92,7 +92,7 @@ const BELLS: Notes = [
   // 9: everybody who swims here swims in pairs.
   line('C5+E5:1 B4+D5:1 A4+C5:1 B4+D5:1 | E5+G5:1 .:0 ', T(9, 0.5), 0.75), line('C6+E6:0.5 B5+D6:0.5 C6+E6:0.5', T(9, 4.6), 0.5),
   // 12: eyes, one after the other, then all.
-  line('E6:0.3', T(12, 1.65), 0.7), line('G6:0.1 B5:0.09 D6:0.08 A6:0.08 E6:0.08 B6:0.08 G6:0.1', T(12, 2.0), 0.45),
+  line('E6:0.3', T(12, 1.95), 0.7), line('G6:0.08 B5:0.07 D6:0.06 A6:0.06 E6:0.06 B6:0.06 G6:0.1', T(12, 2.18), 0.45),
   // 14: quiet.
   line('D6:2', T(14, 5.6), 0.5), line('B5:2', T(14, 7.0), 0.4),
   // 15: from far away, the same three notes.

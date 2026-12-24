@@ -10,13 +10,17 @@ import { cardsOf, CARDS, THANKS } from './dryer/cards';
 import { Film } from './dryer/film';
 import { BOARD, builder, CHAIR, CHAIRS, DOOR, ROOM, ROW, SEVEN, VENT, Z0, Z1 } from './dryer/plan';
 import { room, SEEN } from './dryer/room';
+import { puppet } from './dryer/puppet';
 import { note, row } from './dryer/row';
 import { Show } from './dryer/show';
 import { dice, Face, GLAZE, Prints, words } from './shows/kit';
 
+/** For the suites. */
+export const shows: Show[] = [];
 /** The laundry on Broadway, and the row of shops it is in. */
 export function dryer(g: Game) {
   const B0 = builder(), at = (x: number, y: number, z: number) => { const [X, Y, Z] = B0.world(x, y, z); return { x: X, y: Y, z: Z }; }, ring = (o: [number, number][]) => o.map(([x, z]) => { const p = at(x, 0, z); return [p.x, p.z] as [number, number]; }), show = new Show(g);
+  shows.push(show); puppet(g);
   g.world.clearing(ring([[-0.4, -0.4], [ROW.deep + 0.5, -0.4], [ROW.deep + 0.5, ROW.long + 0.4], [-0.4, ROW.long + 0.4]]), { trees: true, furniture: true, cars: false, buildings: true, doors: true });
   g.world.clearing(ring([[-4, 25], [-0.4, 25], [-0.4, 46], [-4, 46]]), { trees: true, furniture: true, cars: false }); // three trees in front of the doors: their crowns would come in through the glass
   g.world.clearing(ring([[-7, 30], [-0.4, 30], [-0.4, 43], [-7, 43]]), { trees: false, furniture: false, cars: true }); // and the car in front of the only lit window
