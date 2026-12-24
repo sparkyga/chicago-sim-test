@@ -34,10 +34,30 @@ const { open, suite } = require('./lib.cjs');
   r = await run(() => { tap('Digit7'); sim.advance(0.5); const id = sim.garage.def?.id; sim.garage.forget(); return id; });
   t.ok(r === 'cab', 'an unlocked vehicle can be called');
 
-  // Journal.
+  // Journal: its sections are listed at the side, one is open at a time, and the overview leads to each.
   await run(() => tap('KeyJ'));
-  r = await run(() => { const e = document.querySelector('.pane.journal'); return { t: e.textContent, on: e.querySelectorAll('.places .seen').length, q: e.querySelectorAll('.quests li').length }; });
-  t.ok(/Places, 1 of \d\d/.test(r.t) && r.on === 1 && r.q >= 12 && /Neighborhoods, \d+ of \d+/.test(r.t), `journal lists ${r.q} quests and games, one visited place`);
+  r = await run(() => {
+    const P = document.querySelector('.pane.journal'), leaf = P.querySelector('.leaf'), names = [...P.querySelectorAll('.sections button span')].map((e) => e.textContent), out = { names, over: leaf.textContent }, go = (n) => { [...P.querySelectorAll('.sections button')].find((e) => e.textContent.startsWith(n)).click(); return leaf.textContent; };
+    out.places = go('Places'); out.on = leaf.querySelectorAll('.places .seen').length; go('Quests'); out.q = leaf.querySelectorAll('.quests li').length; go('Games'); out.g = leaf.querySelectorAll('.quests li').length;
+    go('Overview'); [...leaf.querySelectorAll('.tile')].find((e) => /Wildlife/.test(e.textContent)).click(); out.tile = sim.menu.journal.at; return out;
+  });
+  t.ok(['Overview', 'Quests', 'Games', 'Places', 'Wildlife', 'Locals', 'Fishing'].every((n) => r.names.includes(n)) && /XP/.test(r.over) && r.tile === 'wildlife', `the journal has sections: ${r.names.join(', ')}`);
+  t.ok(/Places, 1 of \d\d/.test(r.places) && r.on === 1 && r.q >= 12 && r.g >= 5 && /Neighborhoods, \d+ of \d+/.test(r.places), `it lists ${r.q} quests, ${r.g} games and one visited place`);
+  // What a module adds: a section, a part of another section, a block of settings, a pin on the maps. One that fails says so and leaves the rest alone.
+  r = await run(() => {
+    const G = sim.game, box = (t) => () => { const e = document.createElement('p'); e.textContent = t; return e; }, leaf = document.querySelector('.pane.journal .leaf'), log = console.error; let left = 0, n = 0, done = 0;
+    G.pages.add({ id: 'races', title: 'Races', count: () => '1 of 8', build: (d) => { const e = document.createElement('div'), b = document.createElement('button'); b.textContent = `built ${++n}`; b.onclick = d.again; e.append(b); return e; }, leave: () => { left++; } }, { id: 'cards', title: 'Postcards', into: 'finds', build: box('Three cards') }, { id: 'bad', title: 'Bad', build: () => { throw new Error('test'); } });
+    G.pages.open('races'); const head = leaf.querySelector('h3').textContent; leaf.querySelector('button').focus(); leaf.querySelector('button').click(); const kept = document.activeElement.textContent;
+    G.pages.open('cards'); const finds = [sim.menu.journal.at, leaf.textContent];
+    console.error = () => {}; G.pages.open('bad'); console.error = log; const bad = leaf.textContent; G.pages.open('quests');
+    G.options.add({ id: 'test', title: 'Test block', build: (k) => k.toggle('calm', 'Something new') }); G.options.open('test'); const block = document.querySelector('.pane.settings .leaf').textContent;
+    G.marks.push({ id: 'races', title: 'Races', pins: () => [{ x: 1294, z: -2402, name: 'Harbor sprint', sub: 'Boats', what: 'One lap.', icon: 'flag', medal: 2, act: ['Start here', () => { done = 1; }] }] });
+    sim.menu.open('map'); const m = sim.menu.map; m.s = 1; m.cx = 1294; m.cz = -2402; m.draw(); m.drop(m.W / 2, m.H / 2); const card = document.querySelector('.spot').textContent; [...document.querySelectorAll('.spot button')].find((e) => e.textContent === 'Start here').click(); const shut = !sim.menu.isOpen;
+    G.marks.length = 0; for (const id of ['races', 'cards', 'bad']) G.pages.add({ id, title: id, build: box(''), when: () => false }); G.options.add({ id: 'test', title: 'x', build: box(''), when: () => false });
+    sim.menu.open('journal', 'overview'); return { head, kept, left, finds, bad, block, card, shut, done };
+  });
+  t.ok(r.head === 'Races, 1 of 8' && r.kept === 'built 2' && r.left >= 1 && r.finds[0] === 'finds' && /Postcards.*Three cards/.test(r.finds[1]) && /did not come out right/.test(r.bad) && /Something new/.test(r.block), `modules add sections and blocks of settings (${r.head}; ${r.finds[1]}; ${r.bad.slice(0, 40)})`);
+  t.ok(/Harbor sprint.*Boats.*One lap/.test(r.card) && r.shut && r.done === 1, `and pins with a button of their own (${r.card})`);
   await run(() => tap('KeyJ')); await p.keyboard.press('Escape');
 
   // Look, settings, saving.
@@ -50,7 +70,7 @@ const { open, suite } = require('./lib.cjs');
   await run(() => { [...document.querySelectorAll('.opts button')].find((e) => /Navy tee/.test(e.textContent)).click(); [...document.querySelectorAll('.opts button')].find((e) => /Ball cap/.test(e.textContent)).click(); });
   const locked = await run(() => [...document.querySelectorAll('.opts button:disabled')].map((e) => e.textContent));
   t.ok(locked.length >= 4 && (await run(() => sim.store.data.look.top === 'navy' && sim.store.data.look.hat === 'cap')), `clothes change; ${locked.length} are locked with a hint`);
-  await run(() => { sim.menu.open('settings'); [...document.querySelectorAll('.seg button')].find((e) => e.textContent === 'Sunset').click(); });
+  await run(() => { sim.menu.open('settings', 'outside'); [...document.querySelectorAll('.seg button')].find((e) => e.textContent === 'Sunset').click(); });
   t.ok(await run(() => sim.settings.time === 'sunset' && JSON.parse(localStorage.getItem('chicago-sim.settings')).time === 'sunset'), 'settings apply and are kept');
   await run(() => { sim.menu.close(); sim.store.touch(); sim.store.flush(); });
   const keep = await run(() => JSON.stringify([sim.store.data.xp, sim.store.data.look, sim.store.data.places]));
@@ -61,14 +81,14 @@ const { open, suite } = require('./lib.cjs');
   r = await run(() => { sim.paused = true; sim.play(); sim.menu.open('map'); const m = sim.menu.map; m.s = 0.3; m.cx = 509; m.cz = -1128; m.draw(); const q = m.spots.find((e) => e.quest?.id === 'hotdog'), px = m.W / 2, py = m.H / 2 - 13; m.drop(px, py); return { q: !!q, x: m.sel.x, z: m.sel.z, at: [q?.quest.x, q?.quest.z] }; });
   t.ok(r.q && r.x === r.at[0] && r.z === r.at[1], 'a quest marker leads to the quest itself');
   // Two presses to erase, and a double-click is one.
-  r = await run(() => { sim.menu.open('settings'); const find = (re) => [...document.querySelectorAll('.pane.settings button')].find((e) => re.test(e.textContent)); const xp = sim.store.data.xp; find(/^Erase progress/).click(); find(/^Really erase/).click(); return sim.store.data.xp === xp && !!find(/^Really erase/); });
+  r = await run(() => { sim.menu.open('settings', 'progress'); const find = (re) => [...document.querySelectorAll('.pane.settings button')].find((e) => re.test(e.textContent)); const xp = sim.store.data.xp; find(/^Erase progress/).click(); find(/^Really erase/).click(); return sim.store.data.xp === xp && !!find(/^Really erase/); });
   t.ok(r, 'a double-click does not erase progress');
   // Holding the key of a page does not close it again.
   r = await run(() => { sim.menu.close(); tap('KeyM'); dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyM', key: 'm', repeat: true })); const o = sim.menu.isOpen; sim.menu.close(); return o; });
   t.ok(r, 'holding M keeps the map open');
 
   // Moving progress to another device, through a text code.
-  await run(() => { sim.paused = true; sim.play(); sim.menu.open('settings'); [...document.querySelectorAll('.pane.settings button')].find((e) => /another device/.test(e.textContent)).click(); });
+  await run(() => { sim.paused = true; sim.play(); sim.menu.open('settings', 'progress'); [...document.querySelectorAll('.pane.settings button')].find((e) => /another device/.test(e.textContent)).click(); });
   await p.waitForFunction(() => /^CHI-/.test(document.querySelector('.code').value));
   const code = await p.inputValue('.code');
   await run(() => { sim.store.data.xp = 7; sim.store.data.places = []; });

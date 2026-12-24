@@ -22,10 +22,11 @@ Older wishes that still hold: people in the city are few, clearly not player cha
 
 ```
 cd <the clone>; git fetch -q origin claude/happy-hawking-wbnfga && git merge -q --no-edit FETCH_HEAD   # the common branch, if your clone is older
-. .v2/setup            # in EVERY new shell command (the first time it installs packages and map data, about a minute): PORT, URL, OUT, SIM_OUT, PATH
-serve                  # starts the game server on $URL (no reload when files change; reload the page). `unserve` stops it.
+. .v2/setup            # in EVERY new shell command (the first time it installs packages and map data, about a minute): PORT, URL, OUT, SIM_OUT, PATH. Not behind a pipe: `. .v2/setup | tail` sets nothing
+game-up                # starts the game server on $URL (no reload when files change; reload the page). `game-down` stops it.
 ```
 
+- Older notes say `serve` and `unserve`; these are called `game-up` and `game-down` now, because a program named `serve` is already on these machines.
 - Work on the branch you were given (`claude/v2-…`), commit often, **push it often** (`git push -u origin <branch>`): this machine disappears some time after you stop, and only what is pushed is kept. Push to no other branch. Never touch `main` or the common branch. No pull requests.
 - Commit messages in the style of `git log`: plain sentences about what changed. No mention of a model except the co-author line that your own instructions ask for.
 - Scratch files, pictures and films go to `$OUT` (`/tmp/v2out`), not into the repository.
@@ -43,6 +44,8 @@ serve                  # starts the game server on $URL (no reload when files ch
 6. Interface text: short, plain, sentence case, no sales talk, no exclamation marks in a row, dry humour is welcome. No logos, no real living persons, no lyrics or quotes. Someone's pronouns are they/them unless the text states them.
 7. New progress goes through `g.store.data` with defaults, so old saves load (`src/core/save.ts`: only fields that exist in `FRESH` with the same type are read; `counts`, `best`, `quests` are open dictionaries). New settings go into `DEFAULTS` in `src/core/settings.ts`.
 8. New in V2: `src/anim/rig.ts` is the common skeleton of all people; `g.quests.add({ … steps, secret, count })`, `g.quests.step(id)`, `g.games.add({ … spots, medals })`. More is coming to the common branch while you work: merge it now and then, and always before you hand in; solve conflicts so that both sides keep working.
+
+- Several builders depend on each other (race → plane; HUD pages → race and music; body and walking engine → games). When a part that others wait for is usable, push it, write `.v2/reports/<job>-1.md` with the exact interface, and tell the lead in two lines; the lead merges it into the common branch. You find other builders' unfinished work on `origin/claude/v2-<job>`.
 
 ## Tests
 
