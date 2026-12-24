@@ -113,6 +113,14 @@ t.ok(!M.unlock(SONGS[0].id) && !M.unlock('nothing') && M.unlock(SONGS[1].id) && 
   const sign = M.sign; M.box.play(SONGS[2].id); f.at = 0; M.update(0.1); const early = sign.childElementCount ?? sign.children.length; f.at = 1; M.update(0.1); const shown = sign.children.length; t.ok(!early && shown === 1, 'the title waits for the first sound');
   G.settings.music = false; G.applySettings(); M.update(0.1); const off = !M.box.now; G.settings.music = true; G.applySettings(); t.ok(off, 'switching music off also ends a song that was picked by hand');
 }
+{ // A real race: its song comes with the flight over the start, goes on through a restart and the card at the end, and leaves with the race.
+  const R = G.races, id = 'oval', calm = SONGS.find((q) => !q.doing?.race).id, land = async () => { for (let i = 0; i < 4000 && (!G.settled || !R.on); i++) { s.frame(); await new Promise((r) => setImmediate(r)); } };
+  M.box.play(calm); M.box.chosen = false; s.run(0.2); f.log.length = 0; R.begin(id); await land(); s.run(6, () => M.box.now?.doing?.race);
+  const r = R.on, first = M.box.now, fly = r.state; s.run(30, () => r.state === 'run'); s.run(3); r.again(); s.run(8); const again = r.state, same = M.box.now === first && f.log.filter((q) => q === first?.id).length === 1;
+  s.run(8, () => r.state === 'run'); r.finish(70); s.run(6); const card = r.state === 'over' && M.box.now === first; R.leave(); s.run(2); const gone = !M.box.now && f.log.at(-1) === 'stop 4';
+  t.ok(first?.doing?.race && fly === 'fly' && same && card && gone, `a real race: ${first?.title} comes with the ${fly === 'fly' ? 'flight over the start' : fly}, goes on through a restart (${again}) and the card, and leaves with the race (${f.log.join(', ')})`);
+  for (let i = 0; i < 4000 && !G.settled; i++) { s.frame(); await new Promise((q) => setImmediate(q)); }
+}
 const desk = { again() {}, show() {}, close() {}, toggle: () => null, slide: () => null, pick: () => null, line: () => null }; G.pages.get('music').build(desk); G.options.get('music').build(desk);
 G.settings.music = false; G.applySettings(); M.box.stop(M.scene()); s.run(200, null, 0.5); t.ok(!M.box.now, 'no music when it is switched off'); G.settings.music = true; G.applySettings();
 // A real walk with the songs there are now, none heard yet: nothing breaks and something plays.
