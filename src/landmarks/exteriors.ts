@@ -10,6 +10,7 @@ import * as N from './exteriors/monuments';
 import * as O from './exteriors/northside';
 import * as T from './exteriors/oldtown';
 import * as P from './exteriors/parks';
+import * as G from './exteriors/stages';
 import * as S from './exteriors/statues';
 import { endWalls, UNDER } from './exteriors/trail';
 import * as W from './exteriors/west';
@@ -73,14 +74,14 @@ export function exteriors(g: Game) {
   group(g, 'diverseyharbor', 1340, -1120, 340, boats(DIVERSEY, 0.5));
 
   // Lincoln Park: theatres, taverns, mansions and the buildings in the park.
-  for (const w of [[-2, -719, 10, -707.5], [29.3, -661.1, 18.9, -671.1], [83.1, -956.7, 82.8, -971.2], [128.1, 834, 127.4, 806], [-111.1, 216.7, -126, 217.1], [-1206.2, -204.9, -1200.9, -200], [-1175.7, -226.5, -1180.7, -231.4], [701, -1164.2, 691.2, -1160], [689.9, -1438.5, 704.4, -1439], [1639.6, -766.6, 1595.1, -827.9], [1319.9, 83.5, 1314.7, 104.2], [1211.3, -694.2, 1258.8, -700.6]]) clearWall(g, w[0], w[1], w[2], w[3], 6);
+  for (const w of [[-12.6, -729.1, 20.9, -697], [29.3, -661.1, 18.9, -671.1], [83.1, -956.7, 82.8, -971.2], [128.1, 834, 127.4, 806], [-111.1, 216.7, -126, 217.1], [-1206.2, -204.9, -1200.9, -200], [-1175.7, -226.5, -1180.7, -231.4], [701, -1164.2, 691.2, -1160], [689.9, -1438.5, 704.4, -1439], [1639.6, -766.6, 1595.1, -827.9], [1319.9, 83.5, 1314.7, 104.2], [1211.3, -694.2, 1258.8, -700.6]]) clearWall(g, w[0], w[1], w[2], w[3], 6);
   clear(g, 1337, 98, 8, { trees: false, furniture: false, buildings: true });
-  clear(g, -83.5, -500, 4); clear(g, 1385.7, -471.5, 7); clear(g, 1009.6, -107, 4);
-  group(g, 'lincolnave', 12, -690, 190, A.biograph, A.lincolnHall);
-  group(g, 'kingston', 83, -964, 170, A.kingston);
-  group(g, 'steppenwolf', 128, 820, 200, A.steppenwolf);
-  group(g, 'armitage', -118, 217, 170, A.oldTownSchool);
-  group(g, 'pequods', -1200, -205, 170, A.pequods);
+  clear(g, 104.4, 832.7, 7, { trees: false, furniture: false, buildings: true }); clear(g, -83.5, -500, 4); clear(g, 1385.7, -471.5, 7); clear(g, 1009.6, -107, 4);
+  group(g, 'lincolnave', 12, -690, 190, G.biograph, G.lincolnHall);
+  group(g, 'kingston', 83, -964, 170, G.kingston);
+  group(g, 'steppenwolf', 128, 820, 'chunk', G.steppenwolf);
+  group(g, 'armitage', -118, 217, 170, G.oldTownSchool);
+  group(g, 'pequods', -1200, -205, 170, G.pequods);
   group(g, 'dewes', 698, -1160, 200, A.dewes);
   group(g, 'brewster', 700, -1445, 190, A.brewster);
   group(g, 'depaul', -83, -500, 150, A.depaul);
