@@ -1,4 +1,5 @@
 import { tee } from '../anim/wardrobe';
+import { audio } from '../core/audio';
 import type { Game } from '../game/game';
 import { dark } from '../game/news';
 import { U } from '../render/materials';
@@ -31,5 +32,6 @@ export function walk(g: Game) {
     lamp.set(done ? 2 : 1, AT.light[0], AT.light[1], done ? 0 : 26);
     if (!done && d < 14 && !dark(g)) { if ((near += dt) > 5) g.quests.hint(ID); }
     S.frame(dt); T.frame(dt);
+    if (T.on && T.M.show && T.now !== 'sign' && T.far() < 30) audio.own(); // no songs: one is to hear his feet
   });
 }

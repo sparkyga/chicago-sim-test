@@ -51,13 +51,17 @@ export function figure(ink: Ink, b: Body, turn: number, x = 0, y = 0, k = 1, loo
     P[o] = x + (wx * c + wz * s) * k; P[o + 1] = y + wy * k; P[o + 2] = (wx * s - wz * c) * side;
   };
   const G = C.gap * k, L = (ax: number, ay: number, bx: number, by: number, r0: number, r1: number, g0 = 0, g1 = g0) => ink.line(ax, ay, bx, by, r0 * k, r1 * k, g0, g1);
+  // Where the loose head is, and the finger that is held before it.
+  off(B.head, 0.02, 0.1 + C.up, 0, 9); const headX = P[9] + (look.head?.[0] ?? 0) * k, headY = P[10] + (look.head?.[1] ?? 0) * k;
+  const tip = [0, 0, 0];
   const arm = (R: boolean) => {
     const u = R ? B.upperR : B.upperL, f = R ? B.foreR : B.foreL, h = R ? B.handR : B.handL, more = look.reach?.[R ? 0 : 1] ?? 0;
     let ex = H(f), ey = V(f), hx = H(h), hy = V(h);
     if (more) { const dx = hx - H(u), dy = hy - V(u), l = Math.hypot(dx, dy) || 1; ex += (dx / l) * more * 0.5; ey += (dy / l) * more * 0.5; hx += (dx / l) * more; hy += (dy / l) * more; }
     off(h, 0, -0.075, 0, 0); const px = P[0] - H(h) + hx, py = P[1] - V(h) + hy;
     ink.limb(); L(H(u), V(u), ex, ey, C.arm, C.arm * 0.95, 0, G); L(ex, ey, hx, hy, C.arm * 0.95, C.fore, G); L(hx, hy, px, py, C.fore, C.hand, G);
-    if (look.finger === (R ? 1 : 2)) { off(h, 0.0, -0.245, 0, 3); L(px, py, P[3] - H(h) + hx, P[4] - V(h) + hy, 0.028, 0.024, G * 0.8); }
+    if (look.finger === (R ? 1 : 2) && Math.hypot(px - headX, py - headY) < 0.42 * k) { tip[0] = px; tip[1] = py; tip[2] = 1; }
+    else if (look.finger === (R ? 1 : 2)) { off(h, 0.0, -0.245, 0, 3); L(px, py, P[3] - H(h) + hx, P[4] - V(h) + hy, 0.028, 0.024, G * 0.8); }
     if (R && look.flower) { const q = look.flower, d = Math.cos(turn) * (look.bow ?? 0.12), fx = px + d * k, fy = py + (0.3 - Math.abs(d) * 0.4) * k * Math.min(1, q * 1.5), r = 0.055 * q * k; ink.limb(); L(px, py, fx, fy, 0.013, 0.013, G * 0.6); for (let i = 0; i < 5; i++) { const a = i * 1.2566 + 0.3; ink.dot(fx + Math.cos(a) * r, fy + Math.sin(a) * r, 0.036 * q * k, G * 0.6); } }
   };
   const leg = (R: boolean) => {
@@ -66,7 +70,7 @@ export function figure(ink: Ink, b: Body, turn: number, x = 0, y = 0, k = 1, loo
     ink.limb(); L(H(t), V(t), H(n), V(n), C.thigh, C.knee, 0, G); L(H(n), V(n), H(f), V(f), C.knee, C.ankle, G); L(P[0], P[1], P[3], P[4], C.foot, C.foot * 0.92, G);
   };
   const hx = H(B.hips), hy = V(B.hips), sx = (H(B.upperR) + H(B.upperL)) / 2, sy = (V(B.upperR) + V(B.upperL)) / 2;
-  off(B.head, 0.02, 0.1 + C.up, 0, 9); const headX = P[9] + (look.head?.[0] ?? 0) * k, headY = P[10] + (look.head?.[1] ?? 0) * k;
+
   const front = (R: boolean) => { const i = R ? B.handR : B.handL, e = R ? B.foreR : B.foreL; return Math.max(near(i) - near(B.chest), 0.6 * (near(e) - near(B.chest))); }, R = front(true), Lf = front(false), farR = near(B.thighR) < near(B.thighL);
   if (!look.plain) { if (R <= 0) arm(true); if (Lf <= 0) arm(false); }
   leg(farR); leg(!farR);
@@ -82,6 +86,7 @@ export function figure(ink: Ink, b: Body, turn: number, x = 0, y = 0, k = 1, loo
   const over = (i: number) => Math.hypot(H(i) - headX, V(i) - headY) < 0.26 * k;
   ink.limb().dot(headX, headY, C.head * k, 0.03 * k);
   if (R > 0 && over(B.handR)) arm(true); if (Lf > 0 && over(B.handL)) arm(false);
+  if (tip[2]) { ink.limb(); L(tip[0] + (headX - tip[0]) * 0.2, tip[1] + 0.02 * k, headX, headY - 0.01 * k, 0.04, 0.034, 0, C.gap * k * 1.3); }
   return ink;
 }
 

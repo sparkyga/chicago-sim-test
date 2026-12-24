@@ -125,7 +125,8 @@ export class Tale {
   private where(a: Actor, s: number): [number, number] { const o = [0, 0, 0]; a.at.put(s, 0, 0.8, o); return [o[0], o[2]]; }
   /** A relay, like in the box at the corner. */
   private click(a: Actor, s: number, k: number) { const [x, z] = this.where(a, s), n = audio.near(x, z, 32) * a.fade; if (n > 0.004) { audio.tone(2100 * k, 0.035 * n, 0.012, 'square', 0, 0.001); audio.tone(620 * k, 0.05 * n, 0.03, 'triangle', 0.004, 0.001); } }
-  private far() { const [x, z] = this.where(this.M, this.man.S); return hypot(this.g.player.x - x, this.g.player.z - z); }
+  /** Metres from the player to him. */
+  far() { const [x, z] = this.where(this.M, this.man.S); return hypot(this.g.player.x - x, this.g.player.z - z); }
   /** How far along the player is. */
   private get mine() { return this.M.at.mode === 'room' ? B0.local(this.g.player.x, this.g.player.y, this.g.player.z)[0] : -this.g.player.z; }
   private get S() { return this.man.S + this.M.at.off; }
