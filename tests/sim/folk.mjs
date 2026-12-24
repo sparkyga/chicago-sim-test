@@ -55,3 +55,19 @@ export async function meets(s, opt) {
     P.update({ x: 3, y: 1, z: 0 }); T.live?.({ fx: { burst() {} } }, me, P, M.at ? P.clock(me) : -1, dt); if (T.pole) stand(me);
   }, shot: () => ({ T: triangles(P.root, new THREE.Matrix4()), J: P.acts.size ? joints([...P.acts.values()][0].body) : joints({ p: new Float32Array(63) }) }) };
 }
+
+/** Somebody who is only there (src/anim/company.ts): `idle:doze`, a way to sit; `idle:peerRight`, a way to stand; `idle:chat` and `idle:chat1`, two who talk; `idle:sitchat`, `idle:popcorn`, `idle:applause`, `idle:chuckle`. `#0.4` is who. */
+export async function idles(s, opt) {
+  await ready;
+  const [name, ph = '0.13'] = s.split('#'), C = await import('../../src/anim/company.ts'), h = 0.45, seed = Number(ph), n = Number(name.match(/\d$/)?.[0] ?? 0), one = {
+    popcorn: () => [C.popcorn(h, seed), 'corn'], applause: () => [C.applause(h, seed)], chuckle: () => [C.chuckle(h, seed, 1)],
+  }[name], sits = C.SITS.includes(name) || one || name.startsWith('sitchat'), P = new People(2, 1e4, 1e4);
+  const folk = (k) => ({ skin: k ? 0xe3ad88 : 0xc78a5f, hair: k ? 0x7a5232 : 0x2c1f18, top: k ? 0x7b5a50 : 0x4b6f63, low: k ? 0x2b2d31 : 0x3d5a80, accent: 0xb5653f, wear: k && !sits ? WEAR.longHair : 0 }), who = (k, z, yaw, o) => P.add({ x: 0, y: 0, z, yaw: -Math.PI / 2 + yaw, phase: seed, folk: folk(k), ...o });
+  let long = 24;
+  if (name.startsWith('chat')) { const a = who(0, 0, -1.1, { lives: true, over: C.chatting(n, 0) }), b = who(1, 1.0, 1.1, { lives: true, over: C.chatting(n, 1), x: 0.1 }); long = C.chatting(n, 0).length; void a; void b; }
+  else if (name.startsWith('sitchat')) { who(0, 0, 0, { mode: 'sit', seat: h, motion: C.chatting(n, 0, { seat: h, left: -1.1 }) }); who(1, 0.5, 0, { mode: 'sit', seat: h, motion: C.chatting(n, 1, { seat: h, left: 1.1 }) }); long = C.chatting(n, 0).length; }
+  else if (sits) { const [m, prop] = one ? one() : [C.sitting(name, h, seed), { phone: 'phone', book: 'book' }[name]]; who(0, 0, 0, { mode: 'sit', seat: h, motion: m, prop }); long = m.length; }
+  else { const m = C.STANDS[name]?.(); if (!m) { console.log(`Nobody does ${name}. There are: ${[...C.SITS, ...Object.keys(C.STANDS), 'popcorn', 'applause', 'chuckle', 'chat', 'sitchat'].join(', ')}`); process.exit(1); } who(0, 0, 0, { lives: true, over: m, prop: { paper: 'paper', picture: 'phone' }[name] }); long = Math.min(26, Math.max(4, m.length)); }
+  for (const p of P.all) p.phase = 0;
+  return { name: `idle:${s}`, length: long, go: 0, step(dt) { U.uTime.value += dt; P.update({ x: 3, y: 1, z: 0 }); }, shot: () => ({ T: triangles(P.root, new THREE.Matrix4()), J: P.acts.size ? joints([...P.acts.values()][0].body) : joints({ p: new Float32Array(63) }) }) };
+}
