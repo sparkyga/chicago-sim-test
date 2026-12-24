@@ -19,8 +19,8 @@ export function trains(g: Game) {
   makeWay(g, lines, stations);
   mouths(g, lines);
   for (const l of lines) l.schedule(stations.filter((s) => s.tracks.has(l.index)).map((s) => ({ id: s.plan.id, name: s.plan.name, s: s.stopOf(l.index) })).sort((a, b) => a.s - b.s), [21, 21, 24, 24, 22, 22][l.index]);
-  // The Brown Line to Kimball crosses both Red tracks north of Belmont on the level. These offsets keep trains from meeting there and spread their arrivals.
-  [0, 10, 100, 125, 0, 0].forEach((p, i) => { lines[i].phase = p; });
+  // The Brown Line to Kimball crosses both Red tracks north of Belmont on the level. These offsets keep trains from meeting there, with at least six seconds to spare, and spread their arrivals. The suite `crossing` says which ones do, should the tracks change.
+  [0, 10, 104, 137, 0, 0].forEach((p, i) => { lines[i].phase = p; });
   const fleet = new Fleet(g, lines), ride = new Ride(g, fleet, (id) => byId.get(id)!), guard = new Guard(g, fleet, stations), crowd = new Crowd(g, fleet, stations), presence = new Presence(g, fleet), seat = new WindowSeat(g, fleet, ride, crowd, (id) => byId.get(id)!), flat = new Flatcar(g, fleet, stations, ride, crowd);
   ride.taken = (tr, car, seat) => crowd.seated(tr, car, seat);
   fleet.sideAt = (l, h) => byId.get(l.halts[h].id)!.sideOf(l.index);
