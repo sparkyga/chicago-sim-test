@@ -85,11 +85,11 @@ function tower(k: Kit, p: Place, cx: number, cz: number, w: number, H: number, b
 
 /** Saint James School: a doorway of stone in the corner, the name in bronze letters, floor of limestone, arched windows. */
 function school(k: Kit) {
-  const wall = (a: XZ, b: XZ, f: (S: Shape, l: number, p: Place) => void) => { const p = k.wall(...a, ...b, 5.7); f(p.draw, long(a, b), p); }, lime = 0xe2dccd, y1 = 4.35, bronze = '#6b5236';
+  const wall = (a: XZ, b: XZ, f: (S: Shape, l: number, p: Place) => void) => { const p = k.wall(...a, ...b, 5.7); f(p.draw, long(a, b), p); }, lime = 0xe2dccd, y1 = 5.3, bronze = '#6b5236';
   const base = (S: Shape, l: number, p: Place, name: number | null, door: number | null) => {
     S.box(0.06, y1 / 2 - 0.3, 0, 0.12, y1 + 0.6, l + 0.14, lime, CUT, 'kb'); S.box(0.14, y1, 0, 0.3, 0.26, l + 0.3, 0xb7a98c, CUT); S.box(0.1, 0.35, 0, 0.22, 0.9, l + 0.24, 0xcfc7b4, CUT, 'kb');
-    const n = Math.floor(l / 3.1); for (let i = 0; i < n; i++) { const z = -l / 2 + (l * (i + 0.5)) / n; if ((name !== null && Math.abs(z - name) < 2.6) || (door !== null && Math.abs(z - door) < 2.6)) continue; win(S, 0.12, 1.25, z, i % 3 === 1 ? 0.95 : 1.7, 2.5, { arch: true, cols: i % 3 === 1 ? 1 : 2, rows: 2, frame: 0x7b6d5a, trim: 0xb7a98c, lit: i % 2 === 0, surround: 0.08 }); }
-    if (name !== null) p.board(4.2, 2, (c, w, h) => { c.clearRect(0, 0, w, h); ['SAINT JAMES', 'LUTHERAN', 'SCHOOL'].forEach((t, i) => { c.save(); c.font = `600 ${h * 0.27}px ${SERIF}`; c.fillStyle = bronze; c.textBaseline = 'middle'; c.fillText(t, w * 0.04, h * (0.2 + i * 0.3)); c.restore(); }); }, 0.15, 2.75, name, { on: true, cut: true, px: 64 });
+    const n = Math.floor(l / 3.1); for (let i = 0; i < n; i++) { const z = -l / 2 + (l * (i + 0.5)) / n; if ((name !== null && Math.abs(z - name) < 2.6) || (door !== null && Math.abs(z - door) < 2.6)) continue; win(S, 0.12, 1.4, z, i % 3 === 1 ? 0.95 : 1.7, 2.9, { arch: true, cols: i % 3 === 1 ? 1 : 2, rows: 2, frame: 0x7b6d5a, trim: 0xb7a98c, lit: i % 2 === 0, surround: 0.08 }); }
+    if (name !== null) p.board(4.2, 2, (c, w, h) => { c.clearRect(0, 0, w, h); ['SAINT JAMES', 'LUTHERAN', 'SCHOOL'].forEach((t, i) => { c.save(); c.font = `600 ${h * 0.27}px ${SERIF}`; c.fillStyle = bronze; c.textBaseline = 'middle'; c.fillText(t, w * 0.04, h * (0.2 + i * 0.3)); c.restore(); }); }, 0.15, 3.2, name, { on: true, cut: true, px: 64 });
     if (door !== null) { doorway(S, 0.12, door, 2.5, 2.7, { trim: 0xd5cbb4, wood: 0x5a4633, round: true, rings: 3, deep: 0.5, leaves: 2 }); S.box(0.9, 0.03, door, 1.7, 0.2, 4, 0xcfc7b4, CUT, 'kb'); }
   };
   wall([-72.5, -5.8], [-43.7, -6.2], (S, l, p) => base(S, l, p, l / 2 - 5.2, null)); wall([-73.6, -23.4], [-72.5, -5.8], (S, l, p) => base(S, l, p, null, 2.4)); wall([-73.2, -32.5], [-72.8, -23.4], (S, l, p) => base(S, l, p, null, null));

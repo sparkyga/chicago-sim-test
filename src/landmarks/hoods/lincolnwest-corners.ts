@@ -75,7 +75,7 @@ export function aldine(k: Kit) {
 }
 /** Fremont Street: a brown turret and two stone fronts side by side. */
 export function fremont(k: Kit) {
-  turret(k, -60, 194.9, 5.52, { r: 2.05, y0: 4.7, y1: 12.1, sills: [5.4, 8.8], h: 2, body: 0x6b5344, trim: 0x7f6655, panel: 0x5f4a3d, frame: 0x3c322c, to: Q * 1.5, bowl: 0.6, roof: 0x55443a });
+  turret(k, -69.3, 194.9, 5.48, { r: 2.15, y0: 4.7, y1: 12.1, sills: [5.4, 8.8], h: 2, body: 0x6b5344, trim: 0x7f6655, panel: 0x5f4a3d, frame: 0x3c322c, to: Q * 1.5, bowl: 0.6, roof: 0x55443a });
   bays(k, [-52, 195], [-44.3, 194.9], 5.55, { w: 3.5, y0: 4.7, y1: 11.6, sills: [5.4, 8.7], h: 1.95, body: 0xc4c6c1, trim: 0xd6d7d1, panel: 0xb4b7b2, frame: 0xe6e5df, hat: 'gable', roof: 0x8d8f8c }, [2.4]);
   const p = bays(k, [-42.2, 195.4], [-34.9, 195.3], 5.56, { w: 3.5, y0: 4.7, y1: 11.6, sills: [5.4, 8.7], h: 1.95, body: 0xcdd0cf, trim: 0xdedfdc, panel: 0xbfc3c3, frame: 0x4d4a45 }, [2.6]), D = p.frame().draw, z = 3.65 - 2.6;
   // Scrolls and a shell over the bay.
@@ -97,6 +97,11 @@ export function halsted(k: Kit) {
 }
 export function dickens(k: Kit) {
   turret(k, 105.8, -11.2, 6.04, { r: 2.45, y0: 4.8, y1: 16.6, sills: [5.5, 9, 12.7], h: 2.1, body: 0x34363b, trim: 0x474a50, panel: 0x2d2f34, frame: 0x5c5f66, to: Q / 2, bowl: 0.6, roof: 0x2d2f33 });
+}
+/** Webster and Bissell: a black turret with its foot like a saucer, an ornate bay farther along. */
+export function n922(k: Kit) {
+  const y = 5.93, o = { body: 0x36383c, trim: 0x4a4d52, panel: 0x2c2e32, frame: 0xc9c7bf }; turret(k, -177.2, -207.5, y, { ...o, r: 2.25, y0: 4.7, y1: 13, sills: [5.5, 9], h: 2, to: Q * 1.5, bowl: 0.5 });
+  bays(k, [-177.1, -205.7], [-164.3, -206.4], y, { ...o, body: 0x57493f, trim: 0x6b5b4f, panel: 0x4b3e35, w: 2.8, y0: 4.7, y1: 11.6, sills: [5.5, 8.8] }, [10.6]);
 }
 /** Dickens Avenue: the row house with the witch hat. */
 export function rowhouse(k: Kit) { turret(k, -274.3, -4.7, 5.64, { r: 1.65, n: 8, y0: 4.6, y1: 8.7, sills: [5.4], h: 2.1, body: 0x55635a, trim: 0x74827a, panel: 0x4a574f, frame: 0xc9ccc2, to: Q * 1.5, bowl: 0.8, crown: 'cone', top: 2.9, roof: 0x575a5c }); }
