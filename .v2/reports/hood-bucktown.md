@@ -64,6 +64,13 @@ New houses of 2024 and later at 2115 N Damen, 1950 W Dickens and 2127 N Damen ar
 
 ## Checks
 
-- `tsc` clean, `book` 4/4, `fronts` 8/8 at 18:25.
-- `houses` 3/4 after merging the common branch at 19:14: it names 17 spots, all of other parts, none of Bucktown.
-- The full sweep of 18:50 found one trap on the whole map, the closed roof yard of Triangle Square in its first form. The house was rebuilt since, with the yard open toward the pool.
+On the last code, common branch of 20:15 merged:
+
+- `tsc` clean, `book` 4/4, `fronts` 9/9, `playgrounds` 2/2.
+- `houses` 3/4. It names 22 spots at buildings with hand-made things on them, all in other parts, none in Bucktown: walk-street, edge:124, edge:79, tn2960, tn3150, clark, jamesschool, astor1240 with goethe.
+
+On earlier code of the evening:
+
+- `visit` 12/12, at about 19:30.
+- The first full sweep found one trap on the whole map, the closed roof yard of Triangle Square in its first form. The house was rebuilt with the yard open toward the pool.
+- The second full sweep, on the code of 19:22, finds no trap in Bucktown. Four small places without a way out are left elsewhere: (1855, 1619), (1803, 1281), (-1533, -2226), (1697, 1187). It does not cover the pages added after 19:22, nor the rooster and Delgado's.
