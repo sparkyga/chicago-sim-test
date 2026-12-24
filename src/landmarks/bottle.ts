@@ -8,7 +8,7 @@ import { LAT, LON } from '../render/atmosphere';
 import { U } from '../render/materials';
 import { button, el } from '../ui/dom';
 import { clink, pickUp } from './bottle/act';
-import { Flask, Glint, REST, spark } from './bottle/glass';
+import { Flask, Glint, REST, shade, spark } from './bottle/glass';
 import { dog } from './bottle/dog';
 import { GIVEN, lakeHat } from './bottle/hat';
 import { rim } from './bottle/rim';
@@ -86,12 +86,16 @@ export function bottle(g: Game) {
   // ----------------------------------------------------------- the bottle --
   /** How it is about: on the sand, held, on its way out or in, stuck upright in the sand once the plan is known, or nowhere. */
   let state: 'none' | 'lie' | 'hand' | 'out' | 'in' | 'stand' = 'none', flask: Flask | null = null, second: Flask | null = null, glint: Glint | null = null, light: Lamp | null = null;
+  /** The dark spot under each of the two bottles. */
+  let dark: THREE.Mesh[] = [];
+  const under = (i: number, x: number, y: number, z: number, wide: number, long: number, yaw = 0) => { const m = dark[i]; m.visible = true; m.position.set(x, y + 0.008, z); m.scale.set(wide, 1, long); m.rotation.y = yaw; };
   let swash: Swash | null = null, along = 0.35, speed = 0, roll = 0, tick = 3.9, sight = -1, drift = { x: 0, z: 0, t: 0, a: 0, from: [0, 0] as [number, number] };
   const build = () => {
     flask = new Flask(); glint = new Glint(); light = new Lamp(); glint.mesh.name = 'bottle-glint';
-    home.name = 'bottle'; home.add(flask.root, light.root); g.stage.scene.add(home, glint.mesh);
+    dark = [shade(0.62), shade(0.62)]; for (const m of dark) m.visible = false;
+    home.name = 'bottle'; home.add(flask.root, light.root, ...dark); g.stage.scene.add(home, glint.mesh);
     state = 'none'; checked = 0;
-    return { root: new THREE.Group(), update: (dt: number) => update(dt), dispose: () => { stopShow(); for (const o of [flask, second, glint, light, swash]) o?.dispose(); home.removeFromParent(); flask = second = null; swash = null; glint = null; light = null; state = 'none'; } };
+    return { root: new THREE.Group(), update: (dt: number) => update(dt), dispose: () => { stopShow(); for (const o of [flask, second, glint, light, swash]) o?.dispose(); for (const m of dark) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } home.clear(); dark = []; home.removeFromParent(); flask = second = null; swash = null; glint = null; light = null; state = 'none'; } };
   };
   /** Bring the bottle to where the mail says it is. */
   const settle = () => {
@@ -102,12 +106,12 @@ export function bottle(g: Game) {
     const want = n ? 'lie' : mail.planned ? 'stand' : 'none';
     if (second && !counts()['bottle:card']) { second.dispose(); second = null; }
     if (want === 'stand' && counts()['bottle:card'] && !second && done) { second = new Flask(true); home.add(second.root); second.free = 1; second.page.visible = false; second.body.rotation.y = 2.5; }
-    if (second) { const p = post!, f = second, x = p.x - p.out[0] * 1.35 - p.out[1] * 0.17, z = p.z - p.out[1] * 1.35 + p.out[0] * 0.17; f.root.position.set(x, W.floor(x, z, 5).y + 0.045, z); f.root.rotation.set(0.05, 1, -0.06); }
+    if (second) { const p = post!, f = second, x = p.x - p.out[0] * 1.35 - p.out[1] * 0.17, z = p.z - p.out[1] * 1.35 + p.out[0] * 0.17; const y = W.floor(x, z, 5).y; f.root.position.set(x, y + 0.045, z); f.root.rotation.set(0.05, 1, -0.06); under(1, x, y, z, 0.15, 0.15); }
     if (want === state) return;
     state = want;
     flask.root.visible = want !== 'none';
     flask.uncork(0); flask.page.visible = want === 'lie';
-    if (want === 'stand') { const p = post!, x = p.x - p.out[0] * 1.35, z = p.z - p.out[1] * 1.35; flask.root.position.set(x, W.floor(x, z, 5).y + 0.05, z); flask.root.rotation.set(-0.07, 0, 0.05); flask.free = 1; along = 0; }
+    if (want === 'stand') { const p = post!, x = p.x - p.out[0] * 1.35, z = p.z - p.out[1] * 1.35; const y = W.floor(x, z, 5).y; flask.root.position.set(x, y + 0.05, z); flask.root.rotation.set(-0.07, 0, 0.05); flask.free = 1; along = 0; under(0, x, y, z, 0.15, 0.15); }
     if (want === 'lie') { along = 0.3; speed = 0; flask.free = 0; }
   };
   /** How high the waves are, 0 to 1, as the water is drawn. */
@@ -123,7 +127,9 @@ export function bottle(g: Game) {
     } else along = 0.25;
     const X = p.x - p.out[0] * along, Z = p.z - p.out[1] * along, y = W.floor(X, Z, 5).y, float = s ? max(0, min(0.035, (s.at - along) * 0.09)) : 0;
     f.root.position.set(X, y + 0.030 + float, Z);
-    f.root.rotation.set(0, 0, 0); f.root.rotateY(-dir + PI / 2 + 0.28 + 0.35 * sin(roll * 0.21)); f.root.rotateX(PI / 2 + REST - float * 3);
+    const a = -dir + PI / 2 + 0.28 + 0.35 * sin(roll * 0.21);
+    f.root.rotation.set(0, 0, 0); f.root.rotateY(a); f.root.rotateX(PI / 2 + REST - float * 3);
+    under(0, X + sin(a) * 0.05, y, Z + cos(a) * 0.05, 0.13, 0.46, a); dark[0].visible = !!s && float < 0.012; // in snow and ice it lies in a hollow of its own
     f.body.rotation.y = roll + 0.6; f.floor = y; f.free = 0;
   };
   let clinked = 0;
@@ -203,6 +209,7 @@ export function bottle(g: Game) {
     if (!post) return;
     swash?.update(dt, waves());
     if (state === 'lie') lie(dt); else if (state === 'out' || state === 'in') swim(dt);
+    if (state !== 'lie' && state !== 'stand') dark[0].visible = false; if (!second) dark[1].visible = false;
     if (state !== 'hand' && flask.root.visible) flask.update(dt); if (second) second.update(dt);
     const p = flask.root.position, c = g.stage.camera.position, was = tick, calls = state === 'lie' && !g.act && g.claims.calls('beach', 'bottle');
     // Seen from the path, the crest of the sand hides the bottle by half a metre: from that far the flash stands above it. `sight` is by how much, below 0 one sees nothing.

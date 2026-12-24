@@ -128,6 +128,15 @@ export class Flask {
 }
 const QA = new THREE.Quaternion(), QB = new THREE.Quaternion(), A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), MAT = new THREE.Matrix4();
 
+/** Dark sand under something that lies there, one metre across: scale it. The shadows of the game begin a foot above the ground, and without this it would hover. */
+export function shade(k = 1) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6, uniforms: { uNight: U.uNight, uK: { value: k } },
+    vertexShader: 'varying vec2 q; void main() { q = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform float uNight, uK; varying vec2 q; void main() { float r = 1.0 - dot(q, q); if (r <= 0.0) discard; gl_FragColor = vec4(0.10, 0.07, 0.03, uK * min(0.62, r * r * 1.05) * (1.0 - 0.45 * uNight)); }' }));
+  m.name = 'shade';
+  return m;
+}
+
 /** Light that flashes up in the glass: a small star with four rays, never less than a few pixels wide, or nobody would see it from the path. */
 export class Glint {
   readonly mesh: THREE.Mesh;

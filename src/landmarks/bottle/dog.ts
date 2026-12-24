@@ -5,6 +5,7 @@ import type { Game } from '../../game/game';
 import { seen } from '../../game/seen';
 import type { Built } from '../../game/sites';
 import { Shape } from '../../world/build/shape';
+import { shade } from './glass';
 import { DOG } from './letters';
 import { lie } from './shore';
 
@@ -27,15 +28,15 @@ export class Finder {
   private t = 0; private up = 0; private turn = 0; private tug = 0; private wag = 0;
   constructor() {
     const B = new Shape(), H = new Shape(), J = new Shape(), T = new Shape(), E = new Shape(), K = new Shape(), Q = new Shape();
-    B.tube([[-0.44, 0.150, 0.010], [-0.38, 0.165, 0.010], [-0.22, 0.185, 0.008], [0.0, 0.200, 0], [0.16, 0.215, 0], [0.27, 0.225, 0], [0.33, 0.215, 0]], [[0.055, 0.060], [0.110, 0.118], [0.118, 0.140], [0.122, 0.152], [0.118, 0.158], [0.095, 0.130], [0.04, 0.06]], 13, FUR);
-    B.ball(0.25, 0.155, 0, 0.09, 0.105, 0.088, 10, PALE); B.ball(0.225, 0.232, 0, 0.098, 0.094, 0.088, 11, FUR);
+    B.tube([[-0.44, 0.132, 0.010], [-0.38, 0.142, 0.010], [-0.22, 0.152, 0.008], [0.0, 0.161, 0], [0.16, 0.181, 0], [0.26, 0.198, 0], [0.32, 0.207, 0]], [[0.056, 0.056], [0.126, 0.106], [0.147, 0.122], [0.158, 0.134], [0.150, 0.132], [0.116, 0.108], [0.05, 0.05]], 12, FUR); // its belly on the ground
+    B.ball(0.262, 0.146, 0, 0.092, 0.108, 0.090, 10, PALE); B.ball(0.225, 0.234, 0, 0.104, 0.098, 0.094, 11, FUR);
     for (const s of [1, -1]) {
-      B.ball(-0.29, 0.135, s * 0.105, 0.145, 0.118, 0.062, 10, FUR); B.tube([[-0.24, 0.055, s * 0.135], [-0.14, 0.036, s * 0.165], [-0.03, 0.030, s * 0.172], [0.015, 0.028, s * 0.172]], [0.040, 0.030, 0.029, 0.020], 7, s > 0 ? FUR : DARK); B.ball(0.012, 0.030, s * 0.172, 0.034, 0.026, 0.030, 7, PALE);
-      B.ball(0.19, 0.150, s * 0.090, 0.075, 0.110, 0.045, 8, FUR); B.tube([[0.15, 0.075, s * 0.105], [0.19, 0.046, s * 0.105], [0.33, 0.036, s * 0.090], [0.45, 0.032, s * 0.080]], [0.040, 0.037, 0.031, 0.027], 7, FUR); B.ball(0.475, 0.031, s * 0.079, 0.042, 0.029, 0.033, 8, PALE); for (const z of [-0.012, 0.004, 0.019]) B.ball(0.508, 0.026, s * 0.079 + z, 0.011, 0.012, 0.009, 5, PALE);
+      B.ball(-0.29, 0.128, s * 0.108, 0.142, 0.124, 0.060, 9, FUR); B.tube([[-0.24, 0.055, s * 0.135], [-0.14, 0.036, s * 0.165], [-0.03, 0.030, s * 0.172], [0.015, 0.028, s * 0.172]], [0.040, 0.030, 0.029, 0.020], 7, s > 0 ? FUR : DARK); B.ball(0.012, 0.030, s * 0.172, 0.034, 0.026, 0.030, 7, PALE);
+      B.ball(0.19, 0.142, s * 0.112, 0.074, 0.112, 0.042, 8, FUR); B.tube([[0.15, 0.075, s * 0.105], [0.19, 0.046, s * 0.105], [0.33, 0.036, s * 0.090], [0.45, 0.032, s * 0.080]], [0.040, 0.037, 0.031, 0.027], 7, FUR); B.ball(0.475, 0.031, s * 0.079, 0.042, 0.029, 0.033, 8, PALE); for (const z of [-0.012, 0.004, 0.019]) B.ball(0.508, 0.026, s * 0.079 + z, 0.011, 0.012, 0.009, 5, PALE);
     }
     this.trunk = solid(B);
     // Neck and head turn about the shoulders.
-    H.tube([[-0.05, -0.035, 0], [0.02, 0.012, 0], [0.072, 0.052, 0], [0.110, 0.084, 0]], [[0.086, 0.094], [0.080, 0.086], [0.070, 0.074], [0.062, 0.066]], 12, FUR);
+    H.tube([[-0.045, -0.030, 0], [0.015, 0.010, 0], [0.072, 0.052, 0], [0.110, 0.084, 0]], [[0.040, 0.046], [0.076, 0.082], [0.070, 0.074], [0.062, 0.066]], 12, FUR);
     H.tube([[0.070, 0.0515, 0], [0.096, 0.0715, 0]], [[0.0745, 0.0790], [0.0700, 0.0745]], 14, 0x2f6fa8); H.ball(0.137, -0.006, 0, 0.005, 0.013, 0.012, 6, 0xd9a93c, M.GLOSS); // its collar, and a tag
     H.ball(0.145, 0.112, 0, 0.092, 0.078, 0.078, 12, FUR); H.tube([[0.180, 0.100, 0], [0.230, 0.090, 0], [0.284, 0.083, 0], [0.312, 0.083, 0]], [[0.054, 0.050], [0.045, 0.038], [0.040, 0.032], [0.024, 0.021]], 11, PALE); H.ball(0.317, 0.097, 0, 0.016, 0.014, 0.020, 8, NOSE, M.GLOSS);
     for (const s of [1, -1]) { H.ball(0.208, 0.136, s * 0.038, 0.0115, 0.0125, 0.0105, 7, NOSE, M.GLOSS); H.ball(0.200, 0.1545, s * 0.037, 0.017, 0.0085, 0.012, 6, DARK); }
@@ -47,7 +48,7 @@ export class Finder {
     for (const s of [1, -1]) { const e = new THREE.Group(), m = solid(s > 0 ? E : this.mirror()); e.position.set(0.120, 0.158, s * 0.063); e.add(m); this.ears.push(e); this.head.add(e); }
     const shoe = solid(Q); shoe.name = 'shoe'; shoe.position.set(0.268, 0.026, 0.030); shoe.rotation.set(0.25, PI / 2 + 0.22, -0.42); this.head.add(shoe); // held by the heel
     this.tail.position.set(-0.43, 0.150, 0.01); this.tail.add(solid(T)); this.tip.position.set(-0.165, -0.058, 0); this.tip.add(solid(K)); this.tail.add(this.tip);
-    this.root.add(this.trunk, this.head, this.tail);
+    const dark = shade(); dark.scale.set(1.34, 1, 0.66); dark.position.set(0.0, 0.016, 0); this.root.add(this.trunk, this.head, this.tail, dark);
     this.root.name = 'bottle-dog';
   }
   private mirror() { const E = new Shape(); E.tube([[0, 0, 0], [-0.006, -0.040, -0.013], [0.004, -0.092, -0.014], [0.014, -0.116, -0.008]], [[0.030, 0.011], [0.038, 0.010], [0.029, 0.009], [0.008, 0.004]], 9, DARK); return E; }
@@ -68,7 +69,7 @@ export class Finder {
     const w = 0.22 + 0.55 * max(near * this.up, g); this.tail.rotation.set(0, w * sin(this.wag), 0.06 + 0.05 * this.up); this.tip.rotation.set(0, w * 0.9 * sin(this.wag - 0.7), 0);
     this.trunk.scale.set(1, 1 + 0.014 * sin(t * 2.4), 1 + 0.010 * sin(t * 2.4));
   }
-  dispose() { this.root.removeFromParent(); this.root.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); }
+  dispose() { this.root.removeFromParent(); this.root.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); if (o.name === 'shade') (o.material as THREE.Material).dispose(); } }); }
 }
 
 /** Where it lies: on the way from the path to the water. */
