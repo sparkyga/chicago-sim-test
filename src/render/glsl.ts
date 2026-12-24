@@ -31,6 +31,8 @@ vec3 skyAt(vec3 d) {
   float s = max(dot(d, uSunDir), 0.0);
   return c + uSunCol * (0.05 * pow(s, 6.0) + 0.10 * pow(s, 48.0));
 }
+/** Share of the sky in a pane that mirrors along R at height y: low down it shows the houses across the street, not the bright horizon. */
+float open_(vec3 R, float y) { return mix(0.3, 1.0, smoothstep(0.0, 0.25, R.y + (y - 13.0) * 0.035)); }
 /** x: street-lamp light, y: distance from shore in metres (0..60), z: open water. */
 vec3 auxAt(vec2 w) { return texture(uAux, (w - uGrid.xy) / (uGrid.z * uGrid.w)).rgb * vec3(1.0, 63.75, 1.0); }
 float band(float x, float a, float b, float w) { return clamp((x - a) / w + 0.5, 0.0, 1.0) * clamp((b - x) / w + 0.5, 0.0, 1.0); }
@@ -323,6 +325,22 @@ void groundDetail(inout vec3 c, int k, vec2 w, float px, inout float hold) {
   else if (k == 30 || k == 31 || k == 38) { c *= 0.92 + 0.10 * n2 - 0.12 * mid * step(0.8, vnoise(w * 5.0)); hold = 0.72; }
   else if (k == 21) { c *= 0.95 + 0.06 * n2; }
   else if (k == 45) { vec2 f = fract(w / 0.07) - 0.5; c *= 0.9 + 0.1 * n2 + (1.0 - smoothstep(0.01, 0.03, px)) * 0.3 * (0.4 - smoothstep(0.02, 0.09, dot(f, f))); } // ribbed plate at a crosswalk
+  else if (k == 46 || k == 47) { // bricks in herringbone, 12 by 24 cm: cells of four kinds, two lie across and two along
+    vec2 q = w / 0.12, i = floor(q), f = fract(q); float m = mod(i.x - i.y, 4.0), u, v; vec2 id = i;
+    if (m < 0.5) { u = f.x; v = f.y; } else if (m < 1.5) { u = 1.0 + f.x; v = f.y; id.x -= 1.0; } else if (m < 2.5) { u = 1.0 + f.y; v = f.x; id.y -= 1.0; } else { u = f.y; v = f.x; }
+    float near = 1.0 - smoothstep(0.03, 0.11, px), r = h21(id);
+    c *= 0.90 + 0.10 * n1 + 0.08 * n2 + near * (k == 46 ? 0.42 : 0.24) * (r - 0.5);
+    if (k == 46) c = mix(c, c * vec3(0.72, 0.70, 0.86), near * step(0.82, r));
+    c *= 1.0 - 0.38 * near * (1.0 - smoothstep(0.05, 0.05 + 0.04 + px * 4.0, min(min(u, 2.0 - u), min(v, 1.0 - v))));
+    hold = 0.86;
+  }
+  else if (k == 48) { // brick pavers, with a pale band every few metres
+    float r = floor(w.y / 0.115), u = w.x / 0.23 + r * 0.5, t = h21(vec2(floor(u), r));
+    c *= 0.93 + 0.08 * n1 + 0.06 * n2; c = mix(c, c * mix(vec3(0.74, 0.76, 0.80), vec3(1.16, 1.04, 0.98), t), 0.25 + 0.75 * fine);
+    c *= 1.0 - 0.20 * fine * max(1.0 - band(fract(w.y / 0.115), 0.07, 1.2, px / 0.115), 1.0 - band(fract(u), 0.035, 1.2, px / 0.23));
+    vec2 b = abs(fract((w + 1.3) / 5.6) - 0.5) * 5.6; c = mix(c, vec3(0.60, 0.44, 0.31), 0.75 * (1.0 - smoothstep(0.25, 0.9, px)) * (1.0 - clamp((min(b.x, b.y) - 0.12) / px + 0.5, 0.0, 1.0)));
+    hold = 0.86;
+  }
 }
 `;
 

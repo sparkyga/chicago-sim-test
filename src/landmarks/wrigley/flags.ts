@@ -62,3 +62,12 @@ export const number = (n: string): Draw => (c, w, h) => {
   c.fillStyle = '#f4f2ea'; c.fillRect(w * 0.26, h * 0.1, w * 0.48, h * 0.8);
   c.fillStyle = '#24478f'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 ${h * 0.82}px ${DISPLAY}`; c.fillText(n, w / 2, h * 0.54);
 };
+/** Blue flag with a year on it. */
+export const year = (n: string): Draw => (c, w, h) => { c.fillStyle = '#2a55b5'; c.fillRect(0, 0, w, h); c.strokeStyle = '#f4f2ea'; c.lineWidth = 5; c.strokeRect(9, 9, w - 18, h - 18); c.fillStyle = '#f4f2ea'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 ${h * 0.6}px ${DISPLAY}`; c.fillText(n, w / 2, h * 0.54); };
+/** Flag with a word on it. */
+export const word = (t: string, ground: string, ink: string): Draw => (c, w, h) => { c.fillStyle = ground; c.fillRect(0, 0, w, h); c.fillStyle = ink; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 ${h * 0.56}px ${DISPLAY}`; c.fillText(t, w / 2, h * 0.54, w * 0.86); };
+/** The flag of the city: two blue bands and four red stars with six points. */
+export const city: Draw = (c, w, h) => {
+  c.fillStyle = '#f4f2ea'; c.fillRect(0, 0, w, h); c.fillStyle = '#8fc3e0'; for (const y of [1 / 6, 4 / 6]) c.fillRect(0, h * y, w, h / 6);
+  c.fillStyle = '#c8303a'; for (let i = 0; i < 4; i++) { const x = w * (0.17 + i * 0.22); c.beginPath(); for (let j = 0; j < 12; j++) { const a = (j * Math.PI) / 6, r = h * (j % 2 ? 0.055 : 0.15); c.lineTo(x + Math.sin(a) * r, h / 2 - Math.cos(a) * r); } c.fill(); }
+};

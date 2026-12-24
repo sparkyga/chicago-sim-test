@@ -10,10 +10,17 @@ export class Bay {
   private frame: [number, number, number] | null = null;
   /** Bay of the stands between frames k0 and k1 at offset s, seen from the street. Anything that stands out from the wall is mitred at the frames. */
   static of(K: Kit, k0: number, k1: number, s: number) { const p = at(k0, s), q = at(k1, s), b = new Bay(K, [p[0] - K.x, p[1] - K.z], [q[0] - K.x, q[1] - K.z]); b.frame = [k0, k1, s]; return b; }
+  private cut: [number, number] | null = null;
+  /** Piece `i` of a chain of local corners, straight, with whatever stands out from it mitred against its neighbours. */
+  static chain(K: Kit, line: [number, number][], i: number) {
+    const b = new Bay(K, line[i], line[i + 1]), turn = (p: [number, number], q: [number, number], r: [number, number]) => { const ax = q[0] - p[0], az = q[1] - p[1], bx = r[0] - q[0], bz = r[1] - q[1]; return -Math.tan(Math.atan2(ax * bz - az * bx, ax * bx + az * bz) / 2); };
+    b.cut = [i ? turn(line[i - 1], line[i], line[i + 1]) : 0, i + 2 < line.length ? turn(line[i], line[i + 1], line[i + 2]) : 0];
+    return b;
+  }
   /** Between two world points, outside on the right when walking from a to b. */
   static world(K: Kit, a: [number, number], b: [number, number]) { return new Bay(K, [a[0] - K.x, a[1] - K.z], [b[0] - K.x, b[1] - K.z]); }
 
-  p(u: number, y: number, d = 0) { if (this.frame) { const [k0, k1, s] = this.frame; return this.K.p(k0 + ((k1 - k0) * u) / this.w, s + d, y); } return [this.a[0] + this.ux * u - this.uz * d, y, this.a[1] + this.uz * u + this.ux * d]; }
+  p(u: number, y: number, d = 0) { if (this.cut) { const f = u / this.w; u += d * (this.cut[1] * f - this.cut[0] * (1 - f)); } if (this.frame) { const [k0, k1, s] = this.frame; return this.K.p(k0 + ((k1 - k0) * u) / this.w, s + d, y); } return [this.a[0] + this.ux * u - this.uz * d, y, this.a[1] + this.uz * u + this.ux * d]; }
   get right() { return [this.ux, 0, this.uz]; }
   get outward() { return [-this.uz, 0, this.ux]; }
   /** Flat piece facing out. */

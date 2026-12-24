@@ -26,8 +26,9 @@ const ID = 'rush';
 const NEVER = Infinity;
 /** Seconds from the last dog to the card. Another 0.6 later the button begins a new shift: whoever still presses in time with the music wants to read it. */
 const CARD = 1.7;
-/** Light that falls out of the open window onto those who wait. */
-const GLOW: Room = (() => { const [x, , z] = HUT.world(2.0, 0, MID); return { x, z, a: HUT.a, hx: 2.6, hz: 3.4, y0: HUT.y - 1, y1: HUT.y + 3.4, color: 0xffe3b8, level: 0.82, keep: 1, soft: 1.7 }; })();
+/** Light that falls out of the open window onto those who wait, on top of the lamp over the ground in front of the hut. */
+const SHINE = 0.34;
+const GLOW: Room = (() => { const [x, , z] = HUT.world(2.0, 0, MID); return { x, z, a: HUT.a, hx: 2.6, hz: 3.4, y0: HUT.y - 1, y1: HUT.y + 3.4, color: 0xffe3b8, level: SHINE, keep: 1, soft: 1.7 }; })();
 
 export class Rush {
   /** Somebody stands behind the counter. */
@@ -128,7 +129,7 @@ export class Rush {
     const c = S.crowd, now = s.now, k = (T - now.at) / now.beat; c.mood.beat = k; c.mood.bob = Math.min(1, 0.35 + s.served / 14) * (s.over || this.silent > 0 ? 0 : 1); c.mood.clap += ((s.served >= 20 && !s.over && !this.silent ? 1 : 0) - c.mood.clap) * Math.min(1, dt * 5); c.mood.gasp += ((this.silent > 0 ? 1 : 0) - c.mood.gasp) * Math.min(1, dt * 9);
     this.silent = Math.max(0, this.silent - dt);
     // From thirty on the lights blink with the beat, never more than three times a second.
-    { const q = ((k % 1) + 1) % 1, on = B.layers >= 3 && !s.over && !this.silent && (now.beat > 0.34 || Math.floor(k) % 2 === 0); GLOW.level = 0.82 + (on ? 0.40 * Math.exp(-q * 5) : 0); S.blink(on && q > 0.5); }
+    { const q = ((k % 1) + 1) % 1, on = B.layers >= 3 && !s.over && !this.silent && (now.beat > 0.34 || Math.floor(k) % 2 === 0); GLOW.level = SHINE + (on ? 0.44 * Math.exp(-q * 5) : 0); S.blink(on && q > 0.5); }
     S.update(dt, T, this.bars); c.update(dt, T);
     this.sheRo(T); this.hint(T); this.words.update(dt);
     if (this.act) this.act.note = `${s.served} served${s.back ? `, ${Math.min(BACK, s.back)} sent back` : ''}`;

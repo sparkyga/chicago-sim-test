@@ -50,6 +50,8 @@ export class Parade {
     g.onEmote.push((id) => { if (id === 'clap') this.clapped(); });
   }
   private get street(): StreetLife | null { return (this.g as Game & { street?: StreetLife }).street ?? null; }
+  private get guests() { return (this.g as Game & { animals?: Fauna }).animals?.guests; }
+  private untail() { const G = this.guests, i = G && this.tail ? G.indexOf(this.tail) : -1; if (i >= 0) G!.splice(i, 1); this.tail?.leave(); this.tail = null; }
   get done() { return this.g.quests.has(ID); }
   /** Can the light that they wait at be crossed now? */
   private walk(cross: number, need = 2) { const N = this.street?.net; if (!N || cross < 0) return true; return redLeft(U.uTime.value, N.over[cross]) > need; }
@@ -77,7 +79,7 @@ export class Parade {
   private free() { const { g } = this; g.player.keeps = null; g.beat = null; }
   private clear() {
     const b = this.band; this.free(); this.lines.length = 0; if (!b) { this.state = 'none'; return; }
-    const G = this.street?.guests; if (G) { const i = G.indexOf(b.solid); if (i >= 0) G.splice(i, 1); } this.tail?.leave(); this.tail = null; b.dispose(); this.band = null; this.state = 'none';
+    const G = this.street?.guests; if (G) { const i = G.indexOf(b.solid); if (i >= 0) G.splice(i, 1); } this.untail(); b.dispose(); this.band = null; this.state = 'none';
   }
 
   update(dt: number) {
@@ -143,7 +145,7 @@ export class Parade {
   private begin() {
     const { g } = this, P = g.player, b = this.band!; const a = b.trail.at(b.head, spot()); b.trail.cut(b.head);
     for (const q of straight(g.world, a.x, a.y, a.z, P.x, P.y, P.z) ?? [[P.x, P.y, P.z] as [number, number, number]]) b.trail.add(...q);
-    if (!this.tail) { this.tail = new Joiners(g.world, b); (g as Game & { animals?: Fauna }).animals?.bands.push(this.tail); this.from = b.head; }
+    if (!this.tail) { this.tail = new Joiners(g.world, b); this.guests?.push(this.tail); this.from = b.head; }
     this.enter('follow'); this.last = [P.x, P.y, P.z]; b.march.bpm = 128; b.look = 0.03; if (!this.done) g.quests.step(ID, 1); this.lines.length = 0; this.heard = 0; this.away = this.homeward = false;
   }
   private following(dt: number) {

@@ -11,7 +11,7 @@ import { BIKE, FAST, Net, THROUGH, WALK, at, type BusStop } from './net';
 import { pave } from './plates';
 import { gantries, NameSigns } from './signs';
 import { BUS, CYCLE, SEDAN, SUV, TAXI, Traffic, VAN, type Car, type Obstacle } from './traffic';
-import { FAR, Walkers, type You } from './walkers';
+import { FAR, IN_THE_WAY, Walkers, type You } from './walkers';
 
 /** Cars live within REACH metres of the player, on fast roads within WIDE metres, and are gone EDGE metres farther out. */
 const REACH = 330, WIDE = 470, EDGE = 48;
@@ -234,7 +234,7 @@ export class StreetLife {
       calls.push({ b, hx: (spot[0] - ax) / d, hz: (spot[1] - az) / d });
     }
     F2.wait(P.x, P.z, U.uTime.value, calls, (x, z) => this.jumped || this.hidden(x, g.world.surface(x, z).y, z));
-    this.walkers!.posts = g.locals.list.filter((l) => Math.abs(l.x - P.x) < FAR && Math.abs(l.z - P.z) < FAR && g.locals.figure(l));
+    this.walkers!.posts = [...g.locals.list.filter((l) => Math.abs(l.x - P.x) < FAR && Math.abs(l.z - P.z) < FAR && g.locals.figure(l)), ...IN_THE_WAY];
   }
 
   /** Streets, bicycles, or 2 for fast roads. */

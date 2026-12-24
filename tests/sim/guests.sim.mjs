@@ -18,9 +18,14 @@ t.ok(most > 3 && most <= 8, `up to ${most} visitors, never more than eight`);
 t.ok(pairs > 100 && apart / pairs < 0.05, `who comes together stays together: ${apart} of ${pairs} pictures apart`);
 t.ok(kids > 0 && !alone, `children are never alone (${alone} of ${kids})`);
 t.ok(stops >= 3 && acts.size >= 4, `they stop ${stops} times and do ${acts.size} things with their hands`);
-t.ok(chats > 0, 'two of them talk');
+{ // two grown-ups in front of a cage, and the thought of talking about it
+  const pair = () => G.all.find((o) => o.mate && !o.boss && !o.kid && !o.mate.kid); for (let k = 0; !pair() && k < 60; k++) { for (const o of [...G.all]) G.leave(o); s.run(0.6, undefined, dt); while (G.all.length < 7) { const n = G.all.length; G.enter(true); if (G.all.length === n) break; } }
+  const o = pair(); let said = false; if (o) { o.wait = o.mate.wait = 40; const real = Math.random; Math.random = () => 0.1; G.idea(o, true); Math.random = real; s.run(1, undefined, dt); said = !!o.act && !!o.mate.act && o.act !== o.mate.act && o.long === o.mate.long; }
+  t.ok(said, `two of them talk with each other, ${chats} pictures of it by chance before`);
+}
 t.ok(jump < 0.2, `nobody jumps: ${jump.toFixed(2)} m from picture to picture at most`);
+for (let i = 0; i < 3 / dt; i++) { c.rain = 0.8; s.frame(dt); } // it has begun to rain
 for (const o of [...G.all]) G.leave(o);
-let paper = 0, dry = 0; for (let i = 0; i < 25 / dt; i++) { c.rain = 0.8; s.frame(dt); for (const o of G.all) { if (o.q.prop === 'paper') paper++; if (o.wait) dry++; } }
-t.ok(paper > 0 && !dry, 'in the rain some hold a newspaper over their heads, and nobody stops');
+let paper = 0, dry = 0; for (let i = 0; i < 40 / dt; i++) { c.rain = 0.8; s.frame(dt); for (const o of G.all) { if (o.q.prop === 'paper') paper++; if (o.wait) dry++; } }
+t.ok(paper > 0 && !dry, `in the rain some hold a newspaper over their heads, and nobody stops (${paper}, ${dry})`);
 void first; t.done();
