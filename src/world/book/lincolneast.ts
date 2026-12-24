@@ -56,6 +56,7 @@ export const lincolneast: Page[] = [
   // Neighbors of the two that are drawn by hand: they touch them, so nothing may stick out of their walls.
   { at: [347.5, 94.5], what: 'Lincoln Park High School, the wing north of the main building, three floors; no photo found, only kept flat', kind: 'civic', is: 'school', floors: 3, round: true, win: 'class', made: true },
   { at: [335, -590], what: "Parish house of St. Paul's, 2335 N Orchard, 1952, behind the church in the engineers' drawing", kind: 'church', made: true },
+  { at: [1069, -404.7], what: '311 W Belden, wall to wall with the Shakespeare, whose eaves reach over to it; no photo found, only kept flat', made: true },
   // Lincoln, Fullerton and Halsted, after an aerial photo of the architects of Lincoln Common.
   { at: [160, -583], what: 'Lincoln Common, 2375 N Lincoln: the corner with the restored front of white terra cotta', kind: 'store', floors: 2, high: 8.4, flat: true, wall: 0xe4e1d6, roof: 0x8f9466, trim: 'white', frame: 'black', win: 'triple', head: 'stone', top: 'coping', edge: 'band', marks: ['belt'], shop: true, bay: 'none', round: true },
   { at: [178, -555], what: 'Lincoln Common, 2355 N Lincoln, 2019: dark brown brick with wide openings', kind: 'modern', floors: 3, high: 14.8, flat: true, wall: 0x6d4f47, side: 0x6d4f47, trim: 'dark', frame: 'black', win: 'wide', head: 'none', top: 'coping', edge: 'none', round: true },

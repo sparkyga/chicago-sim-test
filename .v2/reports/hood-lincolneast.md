@@ -44,3 +44,9 @@ Scores are my own, 0 to 10, for the likeness with the photo from the street. "Be
 - The townhouses between Larrabee Street and Lincoln Avenue all look like the two of which there are photos.
 - Lincoln Elementary: the place and form of the portal are a guess after a small drawing.
 - The playgrounds of Lincoln School, Lincoln Common and Park No. 535 are of ready-made pieces, not after photos.
+
+## Checks
+
+- `book` 4/4 and `fronts` 8/8. `houses` 3/4: the check for walls beside hand-made pieces still names four places in other parts (482.6,1608.5; 890.5,-2999.1; 1077.2,1950.5; 1558,1092.2), none in this one after the last fix.
+- `tests/tools/sweep.mjs` over the whole map, phases scan, flood, try and sum, before the last small pieces (eaves of the Shakespeare, gate of the Brighton): 17 places without a way out, all of them in enclosures. The phase `gaps` was not run.
+- Triangles close by, in a picture 720 pixels high: palace 5,900, St. Paul's 5,400, playground 7,000, Reebie 4,800; the high school is over the budget of 6,000 and was brought down from 13,500 to about 9,000 to 11,000. The Cobden and the College of Education were not counted.
