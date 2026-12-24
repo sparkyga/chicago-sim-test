@@ -42,7 +42,7 @@ export async function meet(title, all, radius = 200) {
     },
   };
   /** What hangs in the scene and belongs to no place around: those come and go as one walks. */
-  const things = () => { const own = new Set([...G.sites.live.values()].map((b) => b.root)); return scene.children.filter((o) => !own.has(o)); };
+  const things = () => { const own = new Set([...G.sites.live.values()].map((b) => b.root)); return scene.children.filter((o) => !own.has(o) && !o.name.startsWith('ext:')); };
   /** What is left over when nothing should be. */
   const left = (kids) => {
     const l = [], f = W.floor(P.x, P.z, P.y + 0.6), q = [P.x, P.z, P.y];

@@ -178,7 +178,7 @@ export class Edge {
       go -= l;
       if (t === 1) T.pop();
     }
-    v.speed = -5; v.vx = v.vz = 0;
+    v.speed = -5; v.vx = v.vz = 0; v.led();
     this.to(x, z);
     if (!T.length || this.d < 4) { this.backing = false; v.speed = 0; }
   }
