@@ -36,6 +36,7 @@ export function options(g: Game) {
   O.add({ id: 'controls', title: 'Controls', build: (k) => block(
     k.slide('sensitivity', 'Look speed', 0.2, 3, 0.05, (v) => `${v.toFixed(2)}×`),
     k.toggle('invertY', 'Flip up and down'),
+    g.hud.touch ? null : k.toggle('flyByMouse', 'Mouse steers the seaplane', 'Off: keys fly, the mouse looks around'),
     k.pick('sway', 'Camera sway', [['off', 'Off'], ['gentle', 'Gentle'], ['full', 'Full']], 'With your steps, seen through your own eyes')) });
   O.add({ id: 'picture', title: 'Picture', build: (k) => block(
     k.slide('fov', 'Field of view', 55, 100, 1, (v) => `${v}°`),
@@ -69,6 +70,6 @@ function move(g: Game) {
   void packSave(g.store.data).then((t) => { out.value = t; });
   const copy = button('Copy', () => { out.select(); const ok = () => text(copy, 'Copied'); if (navigator.clipboard) void navigator.clipboard.writeText(out.value).then(ok, () => { if (document.execCommand('copy')) ok(); }); else if (document.execCommand('copy')) ok(); }, 'plain');
   let warned = 0;
-  const load = button('Use this code', () => { if (performance.now() - warned < 700) return; void unpackSave(inp.value).then((s) => { if (!s) { text(note, 'That is not a complete code. Copy all of it, from CHI- to the end.'); return; } if (s.xp < g.store.data.xp && load.textContent === 'Use this code') { text(note, `This code has ${s.xp.toLocaleString('en-US')} XP. You have ${g.store.data.xp.toLocaleString('en-US')} here, and it would be replaced.`); text(load, 'Replace it'); warned = performance.now(); return; } g.store.replace(s); location.reload(); }); }, 'plain');
+  const load = button('Use this code', () => { if (performance.now() - warned < 700) return; void unpackSave(inp.value).then((s) => { if (!s) { text(note, 'That is not a complete code. Copy all of it, from CHI- to the end.'); return; } if (s.xp < g.store.data.xp && load.textContent === 'Use this code') { text(note, `This code has ${s.xp.toLocaleString('en-US')} XP. You have ${g.store.data.xp.toLocaleString('en-US')} here, and it would be replaced.`); text(load, 'Replace it'); warned = performance.now(); return; } if (!g.store.replace(s)) { text(note, 'This browser has no room to keep progress, so nothing was changed.'); return; } location.reload(); }); }, 'plain');
   return el('div', 'move', el('p', '', 'Copy this on one device, send it to yourself, and paste it on the other.'), out, copy, inp, load, note);
 }

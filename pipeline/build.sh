@@ -46,5 +46,6 @@ if [ "$step" = all ] || [ "$step" = process ] || [ "$step" = geometry ]; then
   wait $a; wait $b; wait $c
 fi
 run write_chunks
+run build_green
 # Movement of people, from recordings that are not downloaded by this script (pipeline/moves.py says where they come from).
 if [ -f data/raw/moves/cmu_2020_dfe3e9e0.h5 ]; then run moves; fi

@@ -84,24 +84,23 @@ export class Show {
     const act = sit(g, {
       x, y, z, yaw, h: 0.45, title: 'Music Box Theatre', leave: 'Leave',
       update: (dt) => { this.run(dt); act.note = this.t! < ORGAN ? 'The lights go down' : this.t! < CURTAIN ? 'At the organ' : this.t! < END ? 'The goat at the gate' : 'The end'; },
-      view: (_dt, cam) => {
+      view: (dt, cam) => {
         if (!g.first) return false;
         g.rig.first(P.x, P.eyeY, P.z, P.yaw, P.pitch);
         // Lean in a little for the picture, so that it fills the view on any screen.
         const t = this.t;
         if (t !== null) lean(g, cam, screen, (STAGE.high * 4) / 3, STAGE.high, ease(t, CURTAIN + 0.8, CURTAIN + 3.4) * (1 - ease(t, END + 0.4, END + 1.8)));
-        return true;
+        return g.under(dt, cam.position);
       },
       done: () => { this.t = null; this.fold(i, false); g.claims.give('musicbox', 'film'); },
     });
-    const pose = act.pose!;
-    act.pose = (dt) => { pose(dt); g.avatar.root.visible = !g.first; };
     P.pitch = g.first ? Math.min(0.32, up) : -0.28; // looking up would swing the camera behind a seat back
   }
 
   /** Next step of the performance. Only runs while the player sits there. */
   private run(dt: number) {
     const a = this.t!, t = (this.t = a + dt), { g } = this, was = (s: number) => a < s && t >= s;
+    audio.own();
     if (t > ORGAN && t < CURTAIN) this.music.play(t - ORGAN);
     if (was(CURTAIN - 0.9) || was(END + 0.2)) this.clap = 2.6;
     if (was(CURTAIN)) audio.hiss(900, 0.6, 0.05, 2.2, 0, 0.6);

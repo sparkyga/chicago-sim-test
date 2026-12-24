@@ -16,6 +16,8 @@ export interface Built {
   /** Runs every frame while it exists. `dist` is the player's distance from the centre. */
   update?: (dt: number, dist: number) => void;
   dispose?: () => void;
+  /** Only a stand-in until more of the ground is there: a teleport close by waits for the real thing as long as this says so. */
+  waits?: () => boolean;
 }
 export interface Site {
   id: string; x: number; z: number;
@@ -24,6 +26,9 @@ export interface Site {
   r: number | 'chunk';
   build: () => Built;
 }
+
+/** Stand-ins farther away than this keep nobody waiting: what is missing there is hardly seen. */
+const NEAR = 160;
 
 export class Sites {
   private list: Site[] = [];
@@ -39,7 +44,12 @@ export class Sites {
   constructor(private world: World, private scene: THREE.Object3D, private rooms: Rooms) {}
 
   /** Everything near the point has been built, or cannot be built yet because its ground is out of reach. */
-  ready(x: number, z: number) { return !this.warming.size && this.list.every((s) => this.live.has(s.id) || this.broken.has(s.id) || (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : Math.hypot(s.x - x, s.z - z) >= s.r || !this.world.isReady(s.x, s.z, 30))); }
+  ready(x: number, z: number) {
+    return !this.warming.size && this.list.every((s) => {
+      const b = this.live.get(s.id), d = Math.hypot(s.x - x, s.z - z);
+      return b ? d > NEAR || !b.waits?.() : this.broken.has(s.id) || (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : d >= s.r || !this.world.isReady(s.x, s.z, 30));
+    });
+  }
 
   add(...s: Site[]) { this.list.push(...s); }
 
@@ -88,14 +98,18 @@ export class Sites {
 
 const full = (s: Partial<Solids>): Solids => ({ prisms: s.prisms ?? [], segs: s.segs ?? [], posts: s.posts ?? [] });
 
+/** Materials with a shader of their own, by that shader: one of each is kept. */
+const kept = new Map<string, THREE.Material>();
 /** Release geometry and textures made for one object. Materials are left alone: with the last one of its kind the
- *  compiled shader would go too, and the next sign or cab would have to wait for it. */
+ *  compiled shader would go too, and the next sign or cab would have to wait for it. Only those with a shader of their own
+ *  are let go but for one: three.js would hold on to every single one for ever. */
 export function free(o: THREE.Object3D) {
   o.traverse((c) => {
-    if (!(c instanceof THREE.Mesh)) return;
+    if (!(c instanceof THREE.Mesh || c instanceof THREE.Points || c instanceof THREE.Line)) return;
     if (c instanceof THREE.InstancedMesh) c.dispose();
     if (!c.geometry.userData.shared) c.geometry.dispose();
     const m = c.material as THREE.Material & { map?: THREE.Texture | null };
     if (m.userData.own && m.map && !m.map.userData.shared) m.map.dispose();
+    if (m.userData.own && m instanceof THREE.ShaderMaterial) { const k = m.vertexShader + m.fragmentShader; if (!kept.has(k)) kept.set(k, m); else if (kept.get(k) !== m) m.dispose(); }
   });
 }

@@ -198,8 +198,6 @@ export class Athlete {
   }
   private walker() {
     const M = new Mover(Math.floor(this.ph * 1e6) + 1);
-    // One frame ahead first: the engine knows no gait yet if it has to begin backwards with a foot in the air, and stumbles over that.
-    M.go.vz = -1; M.update(1 / 60); M.go.vz = 0; M.reset();
     M.onstep = (f, k, x, z) => { if (this.calm > 0.5) this.onstep?.(x, z, k, f); };
     return M;
   }

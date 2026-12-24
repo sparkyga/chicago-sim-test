@@ -55,7 +55,7 @@ const { open, suite } = require('./lib.cjs');
     }
     t.ok(made > 0, `${side}: holding Shoot and letting go at the top scores ${made} of 2`);
     await tap('.pads button', 'Put down'); await adv(0.6);
-    t.ok(await run(() => !sim.game.act && sim.game.avatar.hidden === 'all'), `${side}: Put down gives the hands back`);
+    t.ok(await run(() => !sim.game.act && !H.arms.mesh.parent && sim.game.avatar.hidden === 'own'), `${side}: Put down gives the hands back`);
 
     // Tennis: the stick, a big button that is held and let go, and a second one for soft strokes.
     await run(async () => { window.HM = await import('/tests/sim/rackets.mjs'); window.court = (id) => { for (const [k, s] of sim.game.sites.live) if (k.startsWith(id)) for (const m of s.root.children) if (m.userData.tennis && m.userData.court.kind === 'tennis') return m.userData; }; await sim.teleport(466, -28, 0); sim.advance(0.4); window.T = court('courts').tennis; window.Y = court('courts').court; const c = Y.mate.spot, [x, z] = c.world(-1.4, c.side * 5.6); stand(x, z, 0.3); sim.advance(0.4); });
