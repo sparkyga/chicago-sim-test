@@ -1,5 +1,6 @@
 import { ARM, B, type Body, LEG, N, PARENT, REST, type V3 } from './rig';
 import { type Bend, J } from './skin';
+import { hypot } from './quat';
 
 /** From a few wishes to a whole body: where the hips, hands and feet are, how the trunk leans and turns. Whatever is left out is filled in the way a person
  *  would do it: the trunk bends along the spine, collar bones follow raised arms, elbows hang, knees go with the feet, the head stays level. */
@@ -49,7 +50,7 @@ export interface Pose {
 export const HIP = 0.9, ANKLE = LEG.ankle;
 export function stand(): Pose { return { hip: [0, HIP, 0], lean: 0, twist: 0, look: 0, hands: [[0.05, 0.86, 0.26], [0.05, 0.86, -0.26]], feet: [[0.02, ANKLE, 0.1], [-0.02, ANKLE, -0.1]], toe: [0, 0] }; }
 
-const { sin, cos, min, max, abs, sqrt, acos, asin, atan2, hypot } = Math, PI = Math.PI;
+const { sin, cos, min, max, abs, sqrt, acos, asin, atan2 } = Math, PI = Math.PI;
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v), ramp = (a: number, b: number, v: number) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
 // ------------------------------------------------- turns, without making objects --

@@ -6,12 +6,13 @@ import { fishArt, trim } from '../landmarks/fishing/clothes';
 import { Shape } from '../world/build/shape';
 import type { V3 } from './rig';
 import { around, BIND, chain, type Field, HIPS, J, melt, onto, put, Skin, soft, SPREAD, stiff, type Weigh, type Weight } from './skin';
+import { hypot } from './quat';
 
 /* The shapes below can be made with fewer corners (`plain`) for the people of anim/folk.ts. */
 
 /** The player's body in its clothes, as one skin. Figure space with the arms held out, see skin.ts. Heights of the trunk are measured from the hips. */
 
-const GLOSS = 10, LIT = 12, { sin, cos, abs, min, max, hypot, PI } = Math, TAU = PI * 2;
+const GLOSS = 10, LIT = 12, { sin, cos, abs, min, max, PI } = Math, TAU = PI * 2;
 
 /** Smooth curve through rows of numbers; the first of each is where it is. */
 export function curve(R: number[][]) {

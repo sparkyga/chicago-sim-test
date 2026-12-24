@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Sketch } from '../../anim/modes';
+import { U } from '../../render/materials';
 import { geometry } from '../../render/models';
 import { Shape } from '../../world/build/shape';
 import { PANE, solid } from '../art';
@@ -27,6 +28,21 @@ export function twin(S: Shape, G: P[][], h: number, m = 0, both = false) { sheet
 export function glass(f: (S: Shape) => void) { const S = new Shape(); f(S); const m = new THREE.Mesh(geometry(S.done()), PANE); m.castShadow = false; m.receiveShadow = false; m.renderOrder = 3; return m; }
 /** A lamp that can be switched on: a bright skin over the dull one. */
 export function lamp(parent: THREE.Object3D, f: (S: Shape) => void) { const S = new Shape(); f(S); const m = solid(S); m.castShadow = false; m.visible = false; parent.add(m); return m; }
+
+/** What one sees of blades that turn too fast to be seen: a thin veil with a bright edge and streaks. */
+const VEIL = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uNight: U.uNight, uSkyMid: U.uSkyMid }, vertexShader: 'varying vec2 q; void main() { q = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform float uNight; uniform vec3 uSkyMid; varying vec2 q;
+    void main() {
+      float d = length(q), s = pow(0.5 + 0.5 * cos(atan(q.y, q.x) * 2.0), 6.0), k = (0.05 + 0.13 * s) * smoothstep(1.0, 0.985, d) + 0.13 * smoothstep(0.93, 0.955, d) * smoothstep(1.0, 0.985, d);
+      gl_FragColor = vec4(mix(vec3(0.10, 0.11, 0.12), uSkyMid * 0.5, 0.25) * (1.0 - 0.7 * uNight), k * 1.5);
+      #include <colorspace_fragment>
+    }`,
+});
+/** A round veil of radius `r` that lies across x, or with `flat` across y. */
+export function veil(r: number, inner = 0.12, flat = false) {
+  const o = new THREE.Mesh(new THREE.RingGeometry(inner, 1, 48, 2), VEIL), g = new THREE.Group(); o.scale.setScalar(r); if (flat) o.rotation.x = -PI / 2; else o.rotation.y = PI / 2; o.renderOrder = 4; g.add(o); g.visible = false; return g;
+}
 
 /** A wheel to steer with: where its middle is, how large it is, and how far its upper edge leans away from whoever holds it. Angles on it run from the right over the top. */
 export interface Rim { x: number; y: number; z: number; r: number; rake: number }
