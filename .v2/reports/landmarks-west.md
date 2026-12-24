@@ -80,7 +80,7 @@ Checks I changed:
 - `skyline`: its limits for all groups in one place, 40,000 triangles and 12 draw calls, date from version 1. It now holds the budget of `docs/building.md`, 150,000 and 40.
 - `benches`: counts the benches that modules bring, and eight of the map that are left out.
 - `river`: told roads from rails by a field that nine bridges no longer have. It drives 5.6 km of lanes now, 1.2 km before.
-- `bloomingdale`: a new check that nothing lies over the paths and stairs where they reach the trail; 155 of 611 places had soil on them. And the bike has to stay up on the path. Before, it also passed when it rode on the ground below. The map is loaded before the bike gets there, which under load it was not.
+- `bloomingdale`: a new check that nothing lies over the paths and stairs where they reach the trail; with the old beds 99 of 617 places had soil on them. And the bike has to stay up on the path. Before, it also passed when it rode on the ground below. The map is loaded before the bike gets there, which under load it was not.
 
 Costs:
 
