@@ -188,3 +188,22 @@ export class Score {
     }
   }
 }
+
+/** The motor and the warm air: G and D, and a wide soft noise. Goes on until nobody is near. */
+export class Hum {
+  private on: { g: GainNode; stop: () => void } | null = null; private last = 0;
+  set(v: number) {
+    const d = audio.desk; if (!d) return;
+    if (!this.on) {
+      if (v < 0.004) return;
+      const { c, out } = d, g = c.createGain(), all: AudioScheduledSourceNode[] = []; g.gain.value = 0; g.connect(out);
+      for (const [f, l] of [[98, 0.05], [146.8, 0.022], [196.4, 0.010]]) { const o = c.createOscillator(), q = c.createGain(); o.frequency.value = f; q.gain.value = l; o.connect(q).connect(g); o.start(); all.push(o); }
+      const n = c.createBuffer(1, c.sampleRate * 3, c.sampleRate), w = n.getChannelData(0); let b = 0; for (let i = 0; i < w.length; i++) { b = 0.97 * b + 0.03 * (Math.random() * 2 - 1); w[i] = b * 3; }
+      const s = c.createBufferSource(), q = c.createGain(); s.buffer = n; s.loop = true; q.gain.value = 0.06; s.connect(q).connect(g); s.start(); all.push(s);
+      this.on = { g, stop: () => { for (const o of all) o.stop(); g.disconnect(); } };
+    }
+    if (Math.abs(v - this.last) > 0.004 || v === 0) this.on.g.gain.setTargetAtTime(v, d.c.currentTime, 0.12);
+    this.last = v;
+    if (v < 0.004) { const o = this.on; this.on = null; this.last = 0; setTimeout(o.stop, 900); }
+  }
+}

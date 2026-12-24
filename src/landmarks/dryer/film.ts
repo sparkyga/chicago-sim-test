@@ -1,10 +1,11 @@
 import * as THREE from 'three';
-import { cos, floor, INK, lerp, max, MID, min, Pen, PI, rnd, sin } from './cloth';
+import { cos, floor, INK, max, MID, min, Pen, PI, sin } from './cloth';
 import { mittens, passing, swallowed } from './deep';
 import { cards, match, trap } from './fire';
 import { below, gone, pair, title } from './line';
 import { manners, rain, umbrellas, waves } from './sea';
 import { apart, finish, together } from './snow';
+import { tumble } from './tumble';
 
 /** THE OTHER SOCK: an animated film of 17 turns of the drum. Every turn is 8 beats of a sneaker, 90 to the minute, and ends when the fin of the drum sweeps past.
  *  Its time is the angle of the drum, in turns. */
@@ -53,6 +54,12 @@ export class Film {
   /** Show the film at so many turns of the drum. Does nothing until the next picture is due. */
   show(turns: number) { const f = floor(turns * PER + 1e-6); if (f !== this.last) this.picture(f); }
 
+  /** Before and after the film: what tumbles, with the drum at an angle, 12 pictures a second. See tumble.ts. */
+  idle(turns: number, calm: number, pair: boolean) { const f = -1 - floor(turns * 1.3334 * FPS); if (f === this.last && !calm) return; this.last = f; const { pen: p } = this; p.begin(floor(turns * 1.3334 * FPS)); p.c.save(); tumble(p, turns, calm, pair); p.c.restore(); rim(p, turns); this.map.needsUpdate = true; }
+  private ghost: Pen | null = null; private warmed = 0;
+  /** Cut and sew what later pictures need, a little per call, so that none of them has to wait for it. True when all is ready. */
+  warm(): boolean { const n = SCENES.length * 4; if (this.warmed >= n) return true; const i = this.warmed++, p = (this.ghost ??= this.pen.shadow()); p.begin(0); SCENES[i >> 2](p, [0.6, 3.3, 5.4, 7.4][i % 4]); return false; }
+
   /** Picture number f. */
   picture(f: number) {
     const { pen: p } = this, { c } = p, turns = f / PER, n = min(TURNS - 1, max(0, floor(turns))), b = (turns - n) * BEATS;
@@ -72,4 +79,3 @@ export class Film {
   }
   private scene(n: number, b: number) { const { c } = this.pen; c.save(); SCENES[n](this.pen, b); c.restore(); }
 }
-export { lerp, rnd };

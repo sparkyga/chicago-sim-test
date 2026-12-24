@@ -107,13 +107,15 @@ export class Pen {
   still(w: number, h: number, draw: (p: Pen) => void): HTMLCanvasElement {
     const k = this.px / SIZE, q = Object.create(Pen.prototype) as Pen, e = document.createElement('canvas');
     e.width = round(w * k); e.height = round(h * k);
-    Object.assign(q, { px: this.px, canvas: e, c: e.getContext('2d')!, two: 0, n: 0, cut: this.cut });
+    Object.assign(q, { px: this.px, canvas: e, c: e.getContext('2d')!, two: 0, n: 0, cut: this.cut, had: this.had });
     q.begin(0); draw(q);
     return e;
   }
   private had = new Map<string, HTMLCanvasElement>();
   /** The same, kept by name. It covers the whole picture unless it says otherwise. */
   kept(name: string, draw: (p: Pen) => void, w = SIZE, h = SIZE) { let e = this.had.get(name); if (!e) this.had.set(name, (e = this.still(w, h, draw))); return e; }
+  /** The same pen over a canvas of one dot: whatever is drawn with it is cut and sewn in advance, and nobody sees it. */
+  shadow(): Pen { const q = Object.create(Pen.prototype) as Pen, e = document.createElement('canvas'); e.width = e.height = 1; Object.assign(q, { px: this.px, canvas: e, c: e.getContext('2d')!, two: 0, n: 0, cut: this.cut, had: this.had }); return q; }
   /** Lay a finished drawing down with its corner at x, y. */
   put(e: HTMLCanvasElement, x = 0, y = 0) { const k = SIZE / this.px; this.c.drawImage(e, x, y, e.width * k, e.height * k); }
 
