@@ -182,8 +182,9 @@ export function group(g: Game, id: string, x: number, z: number, r: number | 'ch
     asked = false;
     for (const f of parts) f(k);
     if (asked) { const w = warm(); k.each.push(() => { if (warm() !== w) g.sites.drop(name); }); }
-    let t = 0;
-    if (k.early.size) k.each.push((dt) => { if ((t += dt) < 0.5) return; t = 0; const here = [...k.early.values()].filter(([a, b]) => g.world.chunkAt(a, b)).length; if (here === k.early.size || (here && !g.world.pending)) g.sites.drop(name); });
+    let t = 0, wait = 0;
+    // As soon as all of it is there, or nothing more is on its way. On a slow line some of it now is better than all of it later: the bridges to the docks are part of this.
+    if (k.early.size) k.each.push((dt) => { if ((t += dt) < 0.5) return; wait += t; t = 0; const here = [...k.early.values()].filter(([a, b]) => g.world.chunkAt(a, b)).length; if (here === k.early.size || (here && (!g.world.pending || wait > 4))) g.sites.drop(name); });
     return k.built();
   } });
 }

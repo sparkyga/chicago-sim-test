@@ -284,6 +284,8 @@ export class Vehicle {
     this.yaw += Math.sign(da) * Math.min(Math.abs(da), 0.8 * h);
     if ((D.t += h) > 14 || (l < 0.05 && Math.abs(da) < 0.05)) { this.drift = null; this.sound = [this.x, this.z, this.yaw]; this.spot = [this.x, this.z, this.yaw]; this.vx = this.vz = this.speed = 0; }
   }
+  /** On something, or hanging a hand above it with any part. */
+  get down() { return this.grounded || (Math.abs(this.vy) < 1 && this.y - Math.max(...this.def.off.map((o) => this.world.floor(...this.forward(o), this.y + 0.5).y)) < 0.5); }
   /** Easing off the shore, or out of a gap, by itself. */
   get adrift() { return !!this.drift; }
 

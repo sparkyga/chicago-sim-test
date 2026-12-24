@@ -60,7 +60,7 @@ const w = new Walker(s), T = 220, [a0, a1, b0, b1] = W.span;
   for (const [ax, az, bx, bz] of [pick(BELMONT), pick(DIVERSEY), pick(D)]) {
     // From the dock ashore, on foot over the bridge.
     const at = (k) => [ax + (bx - ax) * k, az + (bz - az) * k], [x, z] = at(0.3), L = Math.hypot(bx - ax, bz - az);
-    await s.put(x, z, Math.atan2(bx - ax, bz - az)); s.run(0.3);
+    await load(s, x, z, 180); await s.put(x, z, Math.atan2(bx - ax, bz - az)); s.run(0.8);
     if (Math.abs(P.y - DOCK) > 0.1) bad.push(`the dock at ${f(ax)}, ${f(az)} lies at ${P.y.toFixed(2)}`);
     input.set('KeyW', true); s.run(3 + (0.3 * L + 22) / 3.4, () => { const u = ((P.x - ax) * (bx - ax) + (P.z - az) * (bz - az)) / L; P.yaw = u > 1 ? Math.atan2(P.x - ax, P.z - az) : Math.atan2(bx - ax, bz - az); return P.y > 1.9 && !W.surface(P.x, P.z).water && u < -10; }); input.set('KeyW', false);
     if (P.y < 1.9) bad.push(`from the dock at ${f(ax)}, ${f(az)} one gets to ${f(P.x)}, ${f(P.z)}, ${f(P.y)}`);
@@ -108,7 +108,7 @@ const w = new Walker(s), T = 220, [a0, a1, b0, b1] = W.span;
     if (air) { keys(s, 'Space'); s.run(1.5); rush(s, rnd, 2); for (let q = 0; q < 40 && G.flying; q += 0.5) { keys(s, 'KeyC'); s.run(0.5); } keys(s); } else rush(s, rnd, 3.5);
     { let calm = 0; s.run(8, () => !G.riding || (calm = G.current.grounded && Math.abs(G.current.speed) < 1 ? calm + 1 : 0) > 40); }
     if (!G.riding) continue; // it sank, and its driver is ashore
-    const what = (e) => bad.push(`${id} at ${f(G.current.x)}, ${f(G.current.z)}, ${f(G.current.y)} ${e}`);
+    const what = (e) => { const v = G.current; bad.push(`${id} at ${[v.x, v.y, v.z, v.yaw].map((q) => q.toFixed(2)).join(', ')} ${e}`); };
     if (!air && budge(s) === null) what('does not move');
     if (!G.riding) continue;
     { let calm = 0; s.run(8, () => !G.riding || (calm = G.current.grounded && Math.abs(G.current.speed) < 1 ? calm + 1 : 0) > 40); }
@@ -121,12 +121,13 @@ const w = new Walker(s), T = 220, [a0, a1, b0, b1] = W.span;
 {
   const got = [], ring = (id) => new Float32Array(PENS[id].ring.flat()), ids = Object.keys(LET_OUT); let n = 0;
   for (const id of [pick(ids), pick(ids), pick(ids), pick(ids)]) {
-    const R = PENS[id].ring, r = ring(id), [cx, cz] = R.reduce(([a, b], [x, z]) => [a + x / R.length, b + z / R.length], [0, 0]); await load(s, cx, cz, 90);
+    const R = PENS[id].ring, r = ring(id), [cx, cz] = R.reduce(([a, b], [x, z]) => [a + x / R.length, b + z / R.length], [0, 0]); await load(s, cx, cz, 130);
+    const F = new Field(Math.floor(cx - 90), Math.floor(cz - 90), 180 / CELL, 180 / CELL); F.tile(W, F.x0, F.z0, 180); F.done(); { const [x, z] = LET_OUT[id], p = F.find(x, W.surface(x, z).y, z, 1.5); F.mark(p, 1); F.spread([p]); }
     for (let k = 0; k < 9; k++) {
-      // From where visitors stand: a step before the fence.
+      // From where visitors stand: a step before the fence, on ground that hangs together with the paths.
       const l = pick(PENS[id].fence), i = Math.floor(rnd() * (l.length - 1)), [p, q] = [l[i], l[i + 1]], m = Math.hypot(q[0] - p[0], q[1] - p[1]), e = rnd(), ax = p[0] + (q[0] - p[0]) * e, az = p[1] + (q[1] - p[1]) * e; if (m < 1) continue;
       let nx = -(q[1] - p[1]) / m, nz = (q[0] - p[0]) / m; if (inRing(r, ax + nx * 1.5, az + nz * 1.5)) { nx = -nx; nz = -nz; }
-      const x = ax + nx * 1.1, z = az + nz * 1.1, y = W.floor(x, z, W.surface(x, z).y + 1).y; if (inRing(r, x, z) || W.enclosed(x, z) || W.collision.blocked(x, z, y + 0.2, y + 1.7) || W.surface(x, z).water) continue;
+      const x = ax + nx * 1.1, z = az + nz * 1.1, y = W.floor(x, z, W.surface(x, z).y + 1).y; if (inRing(r, x, z) || W.enclosed(x, z) || W.collision.blocked(x, z, y + 0.2, y + 1.7) || W.surface(x, z).water || F.state(F.find(x, y, z)) !== 1) continue;
       n++; w.put(x, y, z); w.slow = 0; let how = ''; for (let q = 0; q < 3; q += 1 / 30) { w.step(Math.atan2(nx, nz) + (k % 3 - 1) * 0.5, k % 2 > 0); if (w.P.climb) how = w.P.climb.kind; if (inRing(r, w.P.x, w.P.z) && w.P.grounded) { got.push(`${id} from ${f(x)}, ${f(z)} ${how ? `by ${how}` : 'on foot'}`); break; } }
     }
   }
@@ -149,7 +150,8 @@ const w = new Walker(s), T = 220, [a0, a1, b0, b1] = W.span;
     let q = 0; for (; q < 16; q += 1 / 30) { w.step(l.yaw, true); if (w.firm && w.P.y > l.y1 - 0.8) break; } if (w.P.y > l.y1 - 0.8) up++; else bad.push(`ladder at ${f(l.x)}, ${f(l.z)}: ends at ${f(w.P.y)} of ${f(l.y1)}`);
   }
   t.ok(L.length > 1000 && !bad.length, `${up} of ${L.length} ladders in courts lead up${list(bad)}`);
-  const d = pick(D); await s.put(d.x + Math.sin(d.yaw) * 0.9, d.z + Math.cos(d.yaw) * 0.9, d.yaw, d.y + 0.3); s.run(0.3); const label = game.prompts.current?.label; s.tap('KeyE'); for (let i = 0; i < 600 && !game.settled; i++) { s.frame(); await new Promise((q) => setImmediate(q)); } s.run(0.3);
+  // As far from the door as the ledge before it is wide.
+  const d = pick(D); await load(s, d.x, d.z, 90); let e = 0.9; while (e > 0.45 && Math.abs(W.floor(d.x + Math.sin(d.yaw) * e, d.z + Math.cos(d.yaw) * e, d.y + 0.3).y - d.y) > 0.3) e -= 0.15; await s.put(d.x + Math.sin(d.yaw) * e, d.z + Math.cos(d.yaw) * e, d.yaw, d.y + 0.3); s.run(0.3); const label = game.prompts.current?.label; s.tap('KeyE'); for (let i = 0; i < 600 && !game.settled; i++) { s.frame(); await new Promise((q) => setImmediate(q)); } s.run(0.3);
   t.ok(/street/.test(label ?? '') && Math.hypot(P.x - d.x1, P.z - d.z1) < 12, `a door in a closed court leads to the street (${label}; ${f(P.x)}, ${f(P.z)})`);
 }
 t.done();

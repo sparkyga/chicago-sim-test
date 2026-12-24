@@ -210,7 +210,7 @@ export class Garage {
   leave(away = false): boolean {
     const v = this.current, P = this.player, W = this.world;
     if (!v || !this.riding) return false;
-    const pack = v.def.kind === 'pack', down = v.grounded || (Math.abs(v.vy) < 1 && v.y - W.floor(v.x, v.z, v.y + 0.5).y < 0.5);
+    const pack = v.def.kind === 'pack', down = v.down;
     if ((v.def.kind === 'air' || pack) && !down && !(pack && W.surface(v.x, v.z).water && v.y < W.surface(v.x, v.z).y + 0.4 && this.isWet(v))) { this.hooks.say('Land first'); audio.play('nope'); return false; }
     const at = pack ? [v.x, v.y, v.z] : this.exit(v);
     if (!at) { this.hooks.say('No room to get off here'); audio.play('nope'); return false; }
@@ -229,24 +229,32 @@ export class Garage {
 
   /** A free spot beside the vehicle. Boats prefer dry land or a dock. */
   private exit(v: Vehicle): [number, number, number] | null {
-    const W = this.world, d = v.def, wet = d.kind === 'water', free = (x: number, z: number): [number, number, number] | null => {
+    const W = this.world, d = v.def, wet = d.kind === 'water', nose = Math.max(...d.off), tail = Math.min(...d.off), free = (f: number, s: number, deep = 1.3, r = RADIUS + 0.03): [number, number, number] | null => {
+      const [x, z] = v.forward(f, s);
       if (!W.inPlay(x, z) || this.intoPen(v.x, v.z, x, z)) return null;
-      const f = W.floor(x, z, v.y + 2.7), s = W.surface(x, z), y = f.kind === 'water' ? s.y - 1.2 : f.y;
-      if (f.kind !== 'water' && Math.abs(f.y - v.y) > (wet ? 2.7 : 1.3)) return null;
-      const p = W.collision.resolve(x, z, y, y + HEIGHT, RADIUS + 0.03, 0.5);
+      const g = W.floor(x, z, v.y + 2.7), y = g.kind === 'water' ? W.surface(x, z).y - 1.2 : g.y;
+      if (g.kind !== 'water' && (g.y > v.y + (wet ? 2.7 : 1.3) || g.y < v.y - (wet ? 2.7 : deep))) return null;
+      const p = W.collision.resolve(x, z, y, y + HEIGHT, r, 0.5);
       return p.hx || p.hz || W.ceiling(x, z, y + 0.5) < y + HEIGHT ? null : [x, y, z];
     };
-    let water: [number, number, number] | null = null;
-    const seat = d.seat?.hip[0] ?? d.eye[0], side = d.r + RADIUS + 0.25, end = Math.max(...d.off) + d.r + 0.6;
-    const spots: [number, number][] = [[seat, -side], [seat, side], [0, -side], [0, side], [-end, 0], [end, 0], [-end, -side], [-end, side], [end, -side], [end, side]];
+    /** No fence or wall between the vehicle and that spot. */
+    const open = (f: number, s: number, y: number) => { const m = Math.max(tail, Math.min(nose, f)), n = Math.ceil(Math.hypot(f - m, s) / 0.2), h = Math.max(v.y, y) + 0.9; for (let i = 1; i < n; i++) { const [x, z] = v.forward(m + ((f - m) * i) / n, (s * i) / n), p = W.collision.resolve(x, z, h, h + 0.6, 0.06, 0); if (p.hx || p.hz) return false; } return true; };
+    const seat = d.seat?.hip[0] ?? d.eye[0], side = d.r + RADIUS + 0.25, end = nose + d.r + 0.6, spots: [number, number][] = [[seat, -side], [seat, side], [0, -side], [0, side], [-end, 0], [end, 0], [-end, -side], [-end, side], [end, -side], [end, side]];
     if (!wet) for (let r = 1; r < 5; r++) spots.push([-end - r, 0], [end + r, 0]); // in a slit too narrow for a person: at its ends
     if (wet) for (let r = 1; r < 4; r++) for (let i = 0; i < 16; i++) spots.push([Math.cos(i * 0.3927) * (end + r), Math.sin(i * 0.3927) * (side + r)]);
-    for (const [f, s] of spots) {
-      const [x, z] = v.forward(f, s), q = free(x, z);
-      if (!q) continue;
-      if (W.floor(x, z, v.y + 2.7).kind === 'water') water ??= q; else return q;
+    // Level with it, or a jump down, for aircraft come to rest on parked cars and walls. On the far side of a fence only if there is nothing else.
+    let water: [number, number, number] | null = null;
+    for (const fair of [true, false]) {
+      for (const deep of wet ? [2.7] : [1.3, 3.4]) for (const [f, s] of spots) {
+        const q = free(f, s, deep);
+        if (!q || (fair && !open(f, s, q[1]))) continue;
+        if (W.floor(q[0], q[2], v.y + 2.7).kind === 'water') water ??= q; else return q;
+      }
+      if (water) return water;
+      // Where a bike gets through so does its rider, if need be some steps back.
+      for (let r = 0; r < 7; r += 0.5) for (const k of [-r, r]) { const q = free(k, 0, 1.3, RADIUS); if (q && (!fair || open(k, 0, q[1]))) return q; }
     }
-    return water ?? free(v.x, v.z);
+    return null;
   }
 
   private makeSolid(v: Vehicle) {
