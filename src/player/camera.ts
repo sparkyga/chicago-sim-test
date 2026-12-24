@@ -11,6 +11,8 @@ export class Rig {
   private fy = 0;
   private side = 0;
   private fresh = true;
+  /** Somebody moves the third-person view to the right and up for a while, in metres, and back to 0 afterwards. */
+  right = 0; up = 0;
 
   constructor(private cam: PerspectiveCamera, private world: World) {}
 
@@ -48,6 +50,7 @@ export class Rig {
 
   third(dt: number, x: number, y: number, z: number, yaw: number, pitch: number, dist: number, side = 0, roll = 0) {
     [x, y, z, yaw] = this.ease(dt, x, y, z, yaw);
+    y += this.up;
     const c = Math.cos(yaw), s = Math.sin(yaw), cut = this.fresh;
     if (this.fresh) { this.fy = y; this.dist = dist; this.fresh = false; }
     this.fy += (y - this.fy) * (1 - Math.exp(-14 * dt));
@@ -56,7 +59,10 @@ export class Rig {
     let over = side;
     while (over > 0 && !this.clear(x + c * over, this.fy, z - s * over)) over = Math.max(0, over - 0.05);
     this.side = cut ? over : this.side + (over - this.side) * (1 - Math.exp(-(over < this.side ? 40 : 4) * dt));
-    const cp = Math.cos(pitch), bx = s * cp, by = -Math.sin(pitch), bz = c * cp, fx = x + c * this.side, fz = z - s * this.side;
+    // And farther aside where a game wants it, as far as there is room.
+    let aside = this.right;
+    while (aside && !this.clear(x + c * (this.side + aside), this.fy, z - s * (this.side + aside))) aside = Math.abs(aside) < 0.05 ? 0 : aside - Math.sign(aside) * 0.05;
+    const off = this.side + aside, cp = Math.cos(pitch), bx = s * cp, by = -Math.sin(pitch), bz = c * cp, fx = x + c * off, fz = z - s * off;
     let far = dist;
     for (let d = 0.3; d <= dist + 0.3; d += 0.12) if (!this.clear(fx + bx * d, this.fy + by * d, fz + bz * d)) { far = Math.max(0.12, d - 0.45); break; }
     this.dist += (far - this.dist) * (1 - Math.exp(-(far < this.dist ? 40 : 3.5) * dt));

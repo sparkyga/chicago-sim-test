@@ -159,11 +159,11 @@ const tunnel = make({
 });
 
 // --------------------------------------------------------- 9 deep dish --
-/** The usual last hole is a volcano. This one is a pan. */
-export const PAN = { x: 6.45, r: 1.75, rim: 0.21, deep: 0.25, gap: 0.27 };
+/** The usual last hole is a volcano. This one is a pan, flat enough that a ball can lie still in it, and the cup is not in its middle: as a funnel it was an ace every time. */
+export const PAN = { x: 6.45, r: 1.75, rim: 0.21, deep: 0.09, gap: 0.27, cup: [6.75, 0.25] as P2 };
 const GAPA = Math.asin(PAN.gap / PAN.r);
 const pan = make({
-  id: 9, name: 'Deep dish', par: 2, x: 1254.4, z: -1546.6, a: Math.PI, hw: 0.75, tee: [0, 0], cup: [PAN.x, 0],
+  id: 9, name: 'Deep dish', par: 2, x: 1254.4, z: -1546.6, a: Math.PI, hw: 0.75, tee: [0, 0], cup: PAN.cup,
   h: (x, z) => {
     const r = Math.hypot(x - PAN.x, z);
     if (r <= PAN.r + 0.001) return PAN.rim - PAN.deep * (1 - Math.max(r, 0.05) / PAN.r);
@@ -171,7 +171,7 @@ const pan = make({
   },
   patches: [rect(-0.6, 4.72, -0.75, 0.75, 20, 3), sector(PAN.x, 0, 0.02, PAN.r, 0, Math.PI * 2, 32, 6)],
   kerbs: [{ p: [[4.76, 0.75], [-0.6, 0.75], [-0.6, -0.75], [4.76, -0.75]] }, { p: arc(PAN.x, 0, PAN.r, Math.PI + GAPA, 3 * Math.PI - GAPA, 36), kind: 'crust', top: 0.2, e: 0.4 }],
-  path: [[0, 0], [4.8, 0], [PAN.x, 0]],
+  path: [[0, 0], [4.8, 0], PAN.cup],
   more: [1, -1].map((s) => line(PAN.x - PAN.r * Math.cos(GAPA), s * 0.75, PAN.x - PAN.r * Math.cos(GAPA), s * PAN.gap, 0.5, 9)),
 });
 
@@ -184,6 +184,12 @@ export const MOST = 7;
 export const toWorld = (h: { x: number; z: number; a: number }, x: number, z: number): P2 => { const c = Math.cos(h.a), s = Math.sin(h.a); return [h.x + x * c + z * s, h.z - x * s + z * c]; };
 export const toLocal = (h: { x: number; z: number; a: number }, X: number, Z: number): P2 => { const c = Math.cos(h.a), s = Math.sin(h.a), dx = X - h.x, dz = Z - h.z; return [dx * c - dz * s, dx * s + dz * c]; };
 
+/** Where a lost ball is put back: where it was hit from, or, if the floor there has gone, such as on a bridge that has opened, just before that. */
+export function again(h: Hole, [x, z]: P2, t: number): P2 {
+  if (h.h(x, z, t) !== null) return [x, z];
+  for (let k = x - 0.05; k > h.tee[0]; k -= 0.05) if (!h.wet?.(k + 0.1, z) && h.h(k, z, t) !== null) return [k, z];
+  return [...h.tee];
+}
 /** How far along the path a spot is: what is left to the cup, the next point to play toward, and which way the lane goes there. */
 export function ahead(h: Hole, x: number, z: number): { left: number; to: P2; way: number } {
   const p = h.path;

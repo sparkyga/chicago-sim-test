@@ -11,12 +11,12 @@ export class Button {
   private at = -1e9; private tapped = false;
   /** For tests: how long before the picture the next press happened. */
   fake: number | null = null;
-  /** `on` says whether the game is listening. On a phone a tap on the picture, right of the stick, counts as well as the button. */
-  constructor(private g: Game, private on: () => boolean) {
+  /** `on` says whether the game is listening. On a phone a tap on the picture, right of the stick, counts as well as the button; anywhere, for a game without a stick (`all`). */
+  constructor(private g: Game, private on: () => boolean, all = false) {
     const note = (e: Event) => { this.at = e.timeStamp || performance.now(); };
     addEventListener('keydown', (e) => { if (!e.repeat && (e.code === 'Space' || e.code === 'Enter')) note(e); }, true);
     addEventListener('pointerdown', note, true);
-    g.stage.renderer.domElement.addEventListener('pointerdown', (e) => { if (this.on() && e.pointerType === 'touch' && e.clientX > innerWidth * 0.46) this.tapped = true; });
+    g.stage.renderer.domElement.addEventListener('pointerdown', (e) => { if (this.on() && e.pointerType === 'touch' && (all || e.clientX > innerWidth * 0.46)) this.tapped = true; });
   }
   /** Seconds since the button went down, if it did in this picture of `dt` seconds; else null. Uses the press up. */
   read(dt: number): number | null {

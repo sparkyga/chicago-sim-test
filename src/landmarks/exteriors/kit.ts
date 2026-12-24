@@ -5,9 +5,10 @@ import type { Game } from '../../game/game';
 import type { Built } from '../../game/sites';
 import { lambert, propMaterial, U } from '../../render/materials';
 import { geometry } from '../../render/models';
-import { Shape } from '../../world/build/shape';
+import { Shape, type ShapeGeo } from '../../world/build/shape';
 import type { Solids } from '../../world/collision';
 import { Floors } from '../../world/walk';
+import { SEAT, seat } from '../benches/seats';
 
 export type Draw = (c: CanvasRenderingContext2D, w: number, h: number) => void;
 type V = [number, number, number];
@@ -103,6 +104,12 @@ export class Place extends Builder {
     const [x, y, z, a] = this.turned, c = Math.cos(a), s = Math.sin(a), q = (u: number, v: number): [number, number] => [x + c * u + s * v, z - s * u + c * v];
     return this.block([q(x0, z0), q(x1, z0), q(x1, z1), q(x0, z1)], y + y0, y + y1);
   }
+  /** What is drawn in the drawing frame is a bench `w` metres long with its seat `h` over the ground: people can sit down there and look along +x. `places`:
+   *  metres along z from its middle, the best first, where arms divide it or it is short. */
+  seat(w: number, h = SEAT, places?: number[]) {
+    const [x, y, z, a] = this.turned, [X, Y, Z] = this.world(x, y, z);
+    this.kit.gone.push(seat({ x: X, y: Y + h - SEAT, z: Z, yaw: this.a + a - Math.PI / 2, half: w / 2, places })); return this;
+  }
   /** Something to land on: the volume under a pitched roof with its ridge from a to b, `half` metres from ridge to eaves. `hip`
    *  is the length of the slope at the ends, 0 for gables. */
   slopes(a: [number, number], b: [number, number], half: number, y0: number, y1: number, hip = 0) {
@@ -133,6 +140,9 @@ function fold(S: Shape, T: Shape) {
   S.v += n * 2;
 }
 
+/** Models that took their time, finished once and kept for the next visit. */
+const kept = new Map<string, ShapeGeo>();
+
 /** A group of outdoor details, 150 to 250 m across: signs, statues, small structures. Two draw calls, more only for what moves. */
 export class Kit {
   readonly S = new Shape(); readonly T = new Shape();
@@ -142,8 +152,10 @@ export class Kit {
   private boards = new Boards();
   readonly each: ((dt: number, dist: number) => void)[] = [];
   readonly extra: THREE.Object3D[] = [];
-  /** Runs when the group goes: for what it put outside its own root. */
-  readonly ends: (() => void)[] = [];
+  /** What has to be put away when the group goes, apart from its meshes. */
+  readonly gone: (() => void)[] = [];
+  /** Has a parent as soon as it is in the picture. */
+  readonly root = new THREE.Group();
 
   constructor(readonly g: Game, readonly x: number, readonly z: number) { this.y = g.world.surface(x, z).y; }
 
@@ -160,15 +172,26 @@ export class Kit {
     return this.at(x, z, Math.atan2(-nz, nx), y ?? this.ground(x + nx * 1.5, z + nz * 1.5));
   }
 
+  private jobs: { key: string; S: Shape; work: Generator<unknown> }[] = [];
+  /** Modelling that takes longer than a frame may. `f` draws at the same place as `p`, into a mesh of its own, and gives way now and then. It runs
+   *  a little at a time while the player is still on the way, at once when he is near or on a jump, and only once: the result is kept under `key`. */
+  slow(key: string, p: Place, f: (q: Place) => Generator<unknown>) {
+    const S = new Shape(), q = Place.in(this, this.boards, p.x, p.y, p.z, p.a); Object.assign(q, { draw: S, thin: S }); q.frame(); p.frame(); this.jobs.push({ key, S, work: f(q) });
+  }
+
   built(): Built {
-    const root = new THREE.Group(), b = this.boards.mesh();
+    const { root } = this, b = this.boards.mesh();
     if (this.T.v) fold(this.S, this.T);
     if (this.S.v) root.add(shell(this.S));
     // Signs are painted a little at a time while the player is still on the way, and at once when he is near or on a jump.
     if (b) { root.add(b.mesh); this.each.unshift((dt, d) => { if (!b.mesh.visible) b.paint(d < 110 || !this.g.settled ? Infinity : Math.max(3, dt * 250)); }); }
     if (this.extra.length) root.add(...this.extra);
+    for (const j of this.jobs) {
+      const show = () => { const m = new THREE.Mesh(geometry(kept.get(j.key)!), BOTH); m.castShadow = m.receiveShadow = true; root.add(m); }; let busy = !kept.has(j.key); if (!busy) { show(); continue; }
+      this.each.push((_dt, d) => { if (!busy) return; const end = d < 60 || !this.g.settled ? Infinity : performance.now() + 3; if (kept.has(j.key)) { busy = false; show(); return; } do if (j.work.next().done) { kept.set(j.key, j.S.done()); if (end === Infinity) { busy = false; show(); } return; } while (performance.now() < end); });
+    }
     root.position.set(this.x, this.y, this.z);
-    return { root, solids: this.solids, floors: this.floors, update: this.each.length ? (dt, d) => { for (const f of this.each) f(dt, d); } : undefined, dispose: this.ends.length ? () => { for (const f of this.ends) f(); } : undefined };
+    return { root, solids: this.solids, floors: this.floors, update: this.each.length ? (dt, d) => { for (const f of this.each) f(dt, d); } : undefined, dispose: this.gone.length ? () => { for (const f of this.gone) f(); } : undefined };
   }
 }
 
@@ -184,9 +207,12 @@ export function group(g: Game, id: string, x: number, z: number, r: number | 'ch
     asked = false;
     for (const f of parts) f(k);
     if (asked) { const w = warm(); k.each.push(() => { if (warm() !== w) g.sites.renew(name); }); }
-    let t = 0;
-    if (k.early.size) k.each.push((dt) => { if ((t += dt) < 0.5) return; t = 0; const here = [...k.early.values()].filter(([a, b]) => g.world.chunkAt(a, b)).length; if (here === k.early.size || (here && !g.world.pending)) g.sites.renew(name); });
-    const b = k.built(); b.root!.name = name; return b;
+    // Built before all of its ground had arrived: it is built again as soon as the rest is there, or as much of it as can be loaded from here. A landing waits for
+    // that, or the place would vanish for a moment in front of the player. No clock while landing: time stands still then.
+    const ground = [...k.early.values()], here = () => ground.some(([a, c]) => g.world.chunkAt(a, c)), coming = () => ground.some(([a, c]) => g.world.awaits(a, c, 1)); let t = 0;
+    if (ground.length) k.each.push((dt) => { if (dt && g.settled && (t += dt) < 0.5) return; t = 0; if (here() && !coming()) g.sites.renew(name); });
+    const b = k.built(); b.root!.name = name; if (ground.length) b.waits = () => here() || coming();
+    return b;
   } });
 }
 
