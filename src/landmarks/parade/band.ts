@@ -107,6 +107,11 @@ export class Band {
     const room = m.file ? t.narrow(s, m.file, a.i) : WIDE, want = m.file * min(WIDE, room), k = jump ? 1 : 1 - exp(-(abs(want) < abs(m.o) ? 3.6 : 1.6) * dt); m.pinch += (1 - min(1, room / WIDE) - m.pinch) * (jump ? 1 : 1 - exp(-1.1 * dt)); m.o += (want - m.o) * k;
     let o = m.o; const you = this.yields;
     if (you) { const dx = you.x - p.x, dz = you.z - p.z; if (hypot(dx, dz) < 1.1) { const side = dx * -a.tz + dz * a.tx, r = m.file > 0 || (!m.file && side < 0) ? a.r : -a.l; o += (r - o) * ease((1.1 - hypot(dx, dz)) / 0.6) * 0.7; } }
+    // Round a post, in a curve that begins a pace before it.
+    if (m.file) for (const q of this.W.collision.columns(a.x, a.z, 1.5)) {
+      const dx = q.x - a.x, dz = q.z - a.z, side = (dx * -a.tz + dz * a.tx) * m.file, along = (dx * a.tx + dz * a.tz) / 1.3; if (side <= 0 || abs(along) >= 1 || q.y1 < a.y + 0.4 || q.y0 > a.y + 1.8) continue;
+      const most = max(0, side - (q.r + 0.34)), b = 1 - along * along, bulge = b * b * (3 - 2 * b); if (o * m.file > most) o += (most * m.file - o) * min(1, bulge * 1.25);
+    }
     const x = a.x - a.tz * o, z = a.z + a.tx * o, yaw = atan2(-a.tx, -a.tz), h = under(this.W, x, z, a.y), y = abs(h - a.y) < 0.5 ? h : a.y;
     m.vx = dt > 0 && !jump ? (x - p.x) / dt : 0; m.vz = dt > 0 && !jump ? (z - p.z) / dt : 0; const v = hypot(m.vx, m.vz);
     p.x = x; p.y = y; p.z = z; p.speed = v;

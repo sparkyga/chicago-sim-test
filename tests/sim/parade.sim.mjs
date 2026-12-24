@@ -89,8 +89,10 @@ await part('wall', async () => {
 
 const b_ = (R) => R.band.men;
 await part('ramp', async () => {
-  await s.go(-3088, 662); s.run(0.3); const way = [[-3088, 662], [-3083, 662.5], ...(await route(s, [-3081, 662], [-2700, 662])).slice(2)]; S.ok(!!way, 'a way up to The 606'); const p = way[0]; await s.put(p[0], p[1]); const q = way.find((v) => hypot(v[0] - p[0], v[1] - p[1]) > 4) ?? way[1]; delete D.quests.parade; R.make({ x: P.x, z: P.z, yaw: [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6, 2.2, -2.2, 3].map((a) => Math.atan2(-(q[0] - P.x), -(q[1] - P.z)) + a).find((a) => straight(s.world, P.x, P.y, P.z, P.x + Math.sin(a) * 9.6, P.y, P.z + Math.cos(a) * 9.6)) ?? 0, sign: -1 }); await front(s);
-  const w = watch(s), y0 = P.y, o = { watch: w, most: 260 }; let hi = 0; o.until = () => { hi = Math.max(hi, P.y); return false; }; const got = await lead(s, way.slice(1), o); fine(w, `up a ramp (${got}, ${(hi - y0).toFixed(1)} m higher)`); s.run(4); S.ok(R.state === 'follow' && b_(R).every((m) => abs(m.p.y - P.y) < 2.5) && hypot(b_(R)[1].p.x - P.x, b_(R)[1].p.z - P.z) < 5, 'all of them are up there');
+  // From the street at California Avenue up the ramp to the trail: always along where it rises.
+  await s.go(-3088, 668); s.run(0.3); const W = s.world, way = [[-3083, 669.8]]; let y = W.floor(-3083, 669.8, 6).y; for (let i = 0; i < 110; i++) { const [x, z] = way.at(-1), l = [0, 0.25, -0.25, 0.5, -0.5].map((a) => [x + 1.5, z + a, W.floor(x + 1.5, z + a, y + 0.4).y]).filter((q) => q[2] > y - 0.3 && straight(W, x, y, z, ...[q[0], q[2], q[1]])); const best = l.sort((a, b) => b[2] - a[2] || abs(a[1] - z) - abs(b[1] - z))[0]; if (!best) break; way.push([best[0], best[1]]); y = best[2]; }
+  S.ok(way.length > 30 && y > 9, `a ramp up to The 606 (${way.length} paces, ${y.toFixed(1)} m)`); delete D.quests.parade; await s.put(-3088, 669); R.make({ x: -3088, z: 669, yaw: -PI / 2, sign: -1 }); await front(s);
+  const w = watch(s), y0 = P.y, o = { watch: w, most: 260 }; let hi = 0; o.until = () => { hi = Math.max(hi, P.y); return false; }; const got = await lead(s, way.filter((p) => p[0] > P.x + 1), o); fine(w, 'up a ramp'); S.ok(got && hi - y0 > 4, `and it leads up (${got}, ${(hi - y0).toFixed(1)} m higher, ${P.x.toFixed(0)}, ${P.z.toFixed(0)}, ${o.t.toFixed(0)} s)`); s.run(4); S.ok(R.state === 'follow' && b_(R).every((m) => abs(m.p.y - P.y) < 2.5) && hypot(b_(R)[1].p.x - P.x, b_(R)[1].p.z - P.z) < 5, 'all of them are up there');
 });
 
 await part('hat', async () => {
