@@ -343,10 +343,10 @@ void surface(inout vec3 c, inout vec3 glow, int k, vec3 p, vec3 m, vec3 n, vec3 
     vec3 bare = vec3(0.24, 0.13, 0.09) * (0.8 + 0.3 * n2) * (1.0 - 0.45 * step(0.62, vnoise(q * vec2(5.0, 2.0))));
     c = mix(bare, g, smoothstep(0.25, 0.6, l + (a - 0.5) * 0.8));
   } else if (k == 26) { c *= 0.92 + 0.08 * n2 + near * 0.16 * (h21(floor(q * 90.0)) - 0.5); } // fabric
-  else if (k == 27) { // chain link
-    vec2 f = abs(fract(vec2(q.x + q.y, q.x - q.y) / 0.075) - 0.5);
+  else if (k == 27 || k == 46) { // chain link, welded wire
+    vec2 f = abs(fract(k == 27 ? vec2(q.x + q.y, q.x - q.y) / 0.075 : q / 0.075) - 0.5);
     float wire = max(f.x, f.y), fine = 1.0 - smoothstep(0.012, 0.035, px);
-    if (fine > 0.02 ? wire < 0.5 - 0.035 - px * 5.0 : h21(gl_FragCoord.xy + 0.5) > 0.22) discard;
+    if (fine > 0.02 ? wire < 0.5 - 0.035 - px * 5.0 : k == 46 ? mod(floor(gl_FragCoord.x) + 2.0 * floor(gl_FragCoord.y), 5.0) > 0.5 : h21(gl_FragCoord.xy + 0.5) > 0.22) discard;
   } else if (k == 29) { c *= 0.86 + 0.14 * n1 + 0.14 * (1.0 - smoothstep(0.026, 0.068, px)) * sin(q.x * 6.2832 / 0.16); } // corrugated sheet; like the bricks gone before it makes rings
   else if (k == 30) { c *= 1.0 - 0.45 * mid * mix(0.28, 1.0 - band(fract(q.y / 0.12), 0.28, 1.2, px / 0.12), 1.0 - smoothstep(0.02, 0.051, px)); } // louvers, an even tone from afar
   else if (k == 32) { // pool water
