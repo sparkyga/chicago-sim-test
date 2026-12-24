@@ -1,0 +1,1823 @@
+{
+ "bpm": 120,
+ "fps": 30,
+ "beat": 0.5,
+ "bar": 2.0,
+ "seconds": 185.0,
+ "chapters": [
+  {
+   "name": "Dawn",
+   "start": 0,
+   "end": 14,
+   "bars": [
+    0.0,
+    7.0
+   ],
+   "feel": "almost nothing, then slow and wide; felt as 60 a minute",
+   "cut_every": 4
+  },
+  {
+   "name": "First steps",
+   "start": 14,
+   "end": 32,
+   "bars": [
+    7.0,
+    16.0
+   ],
+   "feel": "light, plucked, no drums until one walks",
+   "cut_every": 2
+  },
+  {
+   "name": "The way",
+   "start": 32,
+   "end": 48,
+   "bars": [
+    16.0,
+    24.0
+   ],
+   "feel": "ticking and curious, then the first full bar on arrival",
+   "cut_every": 2
+  },
+  {
+   "name": "Wheels, wings, water",
+   "start": 48,
+   "end": 72,
+   "bars": [
+    24.0,
+    36.0
+   ],
+   "feel": "the groove; from 64 no drums, only air",
+   "cut_every": 1
+  },
+  {
+   "name": "People",
+   "start": 72,
+   "end": 86,
+   "bars": [
+    36.0,
+    43.0
+   ],
+   "feel": "small and warm, call and answer",
+   "cut_every": 2
+  },
+  {
+   "name": "Games",
+   "start": 86,
+   "end": 118,
+   "bars": [
+    43.0,
+    59.0
+   ],
+   "feel": "the groove, playful, the fullest so far",
+   "cut_every": 1
+  },
+  {
+   "name": "Races",
+   "start": 118,
+   "end": 134,
+   "bars": [
+    59.0,
+    67.0
+   ],
+   "feel": "driving, darker, sixteenths",
+   "cut_every": 1
+  },
+  {
+   "name": "Quests",
+   "start": 134,
+   "end": 154,
+   "bars": [
+    67.0,
+    77.0
+   ],
+   "feel": "almost nothing; from 140 in threes: a cut every 1.5 s",
+   "cut_every": 1.5
+  },
+  {
+   "name": "It is Chicago out there",
+   "start": 154,
+   "end": 166,
+   "bars": [
+    77.0,
+    83.0
+   ],
+   "feel": "one layer more with every weather",
+   "cut_every": 2
+  },
+  {
+   "name": "Yours",
+   "start": 166,
+   "end": 174,
+   "bars": [
+    83.0,
+    87.0
+   ],
+   "feel": "the whole band, higher than before",
+   "cut_every": 0.5
+  },
+  {
+   "name": "Night",
+   "start": 174,
+   "end": 182,
+   "bars": [
+    87.0,
+    91.0
+   ],
+   "feel": "the biggest place, then one long chord",
+   "cut_every": 4
+  },
+  {
+   "name": "After the end",
+   "start": 182,
+   "end": 185.0,
+   "bars": [
+    91.0,
+    92.5
+   ],
+   "feel": "the music is silent and waits for the joke",
+   "cut_every": 3
+  }
+ ],
+ "waltz": [
+  140.0,
+  141.5,
+  143.0,
+  144.5,
+  146.0,
+  147.5,
+  149.0
+ ],
+ "bars": [
+  {
+   "bar": 0,
+   "at": 0.0,
+   "frame": 0,
+   "beats": [
+    0.0,
+    0.5,
+    1.0,
+    1.5
+   ]
+  },
+  {
+   "bar": 1,
+   "at": 2.0,
+   "frame": 60,
+   "beats": [
+    2.0,
+    2.5,
+    3.0,
+    3.5
+   ]
+  },
+  {
+   "bar": 2,
+   "at": 4.0,
+   "frame": 120,
+   "beats": [
+    4.0,
+    4.5,
+    5.0,
+    5.5
+   ]
+  },
+  {
+   "bar": 3,
+   "at": 6.0,
+   "frame": 180,
+   "beats": [
+    6.0,
+    6.5,
+    7.0,
+    7.5
+   ]
+  },
+  {
+   "bar": 4,
+   "at": 8.0,
+   "frame": 240,
+   "beats": [
+    8.0,
+    8.5,
+    9.0,
+    9.5
+   ]
+  },
+  {
+   "bar": 5,
+   "at": 10.0,
+   "frame": 300,
+   "beats": [
+    10.0,
+    10.5,
+    11.0,
+    11.5
+   ]
+  },
+  {
+   "bar": 6,
+   "at": 12.0,
+   "frame": 360,
+   "beats": [
+    12.0,
+    12.5,
+    13.0,
+    13.5
+   ]
+  },
+  {
+   "bar": 7,
+   "at": 14.0,
+   "frame": 420,
+   "beats": [
+    14.0,
+    14.5,
+    15.0,
+    15.5
+   ]
+  },
+  {
+   "bar": 8,
+   "at": 16.0,
+   "frame": 480,
+   "beats": [
+    16.0,
+    16.5,
+    17.0,
+    17.5
+   ]
+  },
+  {
+   "bar": 9,
+   "at": 18.0,
+   "frame": 540,
+   "beats": [
+    18.0,
+    18.5,
+    19.0,
+    19.5
+   ]
+  },
+  {
+   "bar": 10,
+   "at": 20.0,
+   "frame": 600,
+   "beats": [
+    20.0,
+    20.5,
+    21.0,
+    21.5
+   ]
+  },
+  {
+   "bar": 11,
+   "at": 22.0,
+   "frame": 660,
+   "beats": [
+    22.0,
+    22.5,
+    23.0,
+    23.5
+   ]
+  },
+  {
+   "bar": 12,
+   "at": 24.0,
+   "frame": 720,
+   "beats": [
+    24.0,
+    24.5,
+    25.0,
+    25.5
+   ]
+  },
+  {
+   "bar": 13,
+   "at": 26.0,
+   "frame": 780,
+   "beats": [
+    26.0,
+    26.5,
+    27.0,
+    27.5
+   ]
+  },
+  {
+   "bar": 14,
+   "at": 28.0,
+   "frame": 840,
+   "beats": [
+    28.0,
+    28.5,
+    29.0,
+    29.5
+   ]
+  },
+  {
+   "bar": 15,
+   "at": 30.0,
+   "frame": 900,
+   "beats": [
+    30.0,
+    30.5,
+    31.0,
+    31.5
+   ]
+  },
+  {
+   "bar": 16,
+   "at": 32.0,
+   "frame": 960,
+   "beats": [
+    32.0,
+    32.5,
+    33.0,
+    33.5
+   ]
+  },
+  {
+   "bar": 17,
+   "at": 34.0,
+   "frame": 1020,
+   "beats": [
+    34.0,
+    34.5,
+    35.0,
+    35.5
+   ]
+  },
+  {
+   "bar": 18,
+   "at": 36.0,
+   "frame": 1080,
+   "beats": [
+    36.0,
+    36.5,
+    37.0,
+    37.5
+   ]
+  },
+  {
+   "bar": 19,
+   "at": 38.0,
+   "frame": 1140,
+   "beats": [
+    38.0,
+    38.5,
+    39.0,
+    39.5
+   ]
+  },
+  {
+   "bar": 20,
+   "at": 40.0,
+   "frame": 1200,
+   "beats": [
+    40.0,
+    40.5,
+    41.0,
+    41.5
+   ]
+  },
+  {
+   "bar": 21,
+   "at": 42.0,
+   "frame": 1260,
+   "beats": [
+    42.0,
+    42.5,
+    43.0,
+    43.5
+   ]
+  },
+  {
+   "bar": 22,
+   "at": 44.0,
+   "frame": 1320,
+   "beats": [
+    44.0,
+    44.5,
+    45.0,
+    45.5
+   ]
+  },
+  {
+   "bar": 23,
+   "at": 46.0,
+   "frame": 1380,
+   "beats": [
+    46.0,
+    46.5,
+    47.0,
+    47.5
+   ]
+  },
+  {
+   "bar": 24,
+   "at": 48.0,
+   "frame": 1440,
+   "beats": [
+    48.0,
+    48.5,
+    49.0,
+    49.5
+   ]
+  },
+  {
+   "bar": 25,
+   "at": 50.0,
+   "frame": 1500,
+   "beats": [
+    50.0,
+    50.5,
+    51.0,
+    51.5
+   ]
+  },
+  {
+   "bar": 26,
+   "at": 52.0,
+   "frame": 1560,
+   "beats": [
+    52.0,
+    52.5,
+    53.0,
+    53.5
+   ]
+  },
+  {
+   "bar": 27,
+   "at": 54.0,
+   "frame": 1620,
+   "beats": [
+    54.0,
+    54.5,
+    55.0,
+    55.5
+   ]
+  },
+  {
+   "bar": 28,
+   "at": 56.0,
+   "frame": 1680,
+   "beats": [
+    56.0,
+    56.5,
+    57.0,
+    57.5
+   ]
+  },
+  {
+   "bar": 29,
+   "at": 58.0,
+   "frame": 1740,
+   "beats": [
+    58.0,
+    58.5,
+    59.0,
+    59.5
+   ]
+  },
+  {
+   "bar": 30,
+   "at": 60.0,
+   "frame": 1800,
+   "beats": [
+    60.0,
+    60.5,
+    61.0,
+    61.5
+   ]
+  },
+  {
+   "bar": 31,
+   "at": 62.0,
+   "frame": 1860,
+   "beats": [
+    62.0,
+    62.5,
+    63.0,
+    63.5
+   ]
+  },
+  {
+   "bar": 32,
+   "at": 64.0,
+   "frame": 1920,
+   "beats": [
+    64.0,
+    64.5,
+    65.0,
+    65.5
+   ]
+  },
+  {
+   "bar": 33,
+   "at": 66.0,
+   "frame": 1980,
+   "beats": [
+    66.0,
+    66.5,
+    67.0,
+    67.5
+   ]
+  },
+  {
+   "bar": 34,
+   "at": 68.0,
+   "frame": 2040,
+   "beats": [
+    68.0,
+    68.5,
+    69.0,
+    69.5
+   ]
+  },
+  {
+   "bar": 35,
+   "at": 70.0,
+   "frame": 2100,
+   "beats": [
+    70.0,
+    70.5,
+    71.0,
+    71.5
+   ]
+  },
+  {
+   "bar": 36,
+   "at": 72.0,
+   "frame": 2160,
+   "beats": [
+    72.0,
+    72.5,
+    73.0,
+    73.5
+   ]
+  },
+  {
+   "bar": 37,
+   "at": 74.0,
+   "frame": 2220,
+   "beats": [
+    74.0,
+    74.5,
+    75.0,
+    75.5
+   ]
+  },
+  {
+   "bar": 38,
+   "at": 76.0,
+   "frame": 2280,
+   "beats": [
+    76.0,
+    76.5,
+    77.0,
+    77.5
+   ]
+  },
+  {
+   "bar": 39,
+   "at": 78.0,
+   "frame": 2340,
+   "beats": [
+    78.0,
+    78.5,
+    79.0,
+    79.5
+   ]
+  },
+  {
+   "bar": 40,
+   "at": 80.0,
+   "frame": 2400,
+   "beats": [
+    80.0,
+    80.5,
+    81.0,
+    81.5
+   ]
+  },
+  {
+   "bar": 41,
+   "at": 82.0,
+   "frame": 2460,
+   "beats": [
+    82.0,
+    82.5,
+    83.0,
+    83.5
+   ]
+  },
+  {
+   "bar": 42,
+   "at": 84.0,
+   "frame": 2520,
+   "beats": [
+    84.0,
+    84.5,
+    85.0,
+    85.5
+   ]
+  },
+  {
+   "bar": 43,
+   "at": 86.0,
+   "frame": 2580,
+   "beats": [
+    86.0,
+    86.5,
+    87.0,
+    87.5
+   ]
+  },
+  {
+   "bar": 44,
+   "at": 88.0,
+   "frame": 2640,
+   "beats": [
+    88.0,
+    88.5,
+    89.0,
+    89.5
+   ]
+  },
+  {
+   "bar": 45,
+   "at": 90.0,
+   "frame": 2700,
+   "beats": [
+    90.0,
+    90.5,
+    91.0,
+    91.5
+   ]
+  },
+  {
+   "bar": 46,
+   "at": 92.0,
+   "frame": 2760,
+   "beats": [
+    92.0,
+    92.5,
+    93.0,
+    93.5
+   ]
+  },
+  {
+   "bar": 47,
+   "at": 94.0,
+   "frame": 2820,
+   "beats": [
+    94.0,
+    94.5,
+    95.0,
+    95.5
+   ]
+  },
+  {
+   "bar": 48,
+   "at": 96.0,
+   "frame": 2880,
+   "beats": [
+    96.0,
+    96.5,
+    97.0,
+    97.5
+   ]
+  },
+  {
+   "bar": 49,
+   "at": 98.0,
+   "frame": 2940,
+   "beats": [
+    98.0,
+    98.5,
+    99.0,
+    99.5
+   ]
+  },
+  {
+   "bar": 50,
+   "at": 100.0,
+   "frame": 3000,
+   "beats": [
+    100.0,
+    100.5,
+    101.0,
+    101.5
+   ]
+  },
+  {
+   "bar": 51,
+   "at": 102.0,
+   "frame": 3060,
+   "beats": [
+    102.0,
+    102.5,
+    103.0,
+    103.5
+   ]
+  },
+  {
+   "bar": 52,
+   "at": 104.0,
+   "frame": 3120,
+   "beats": [
+    104.0,
+    104.5,
+    105.0,
+    105.5
+   ]
+  },
+  {
+   "bar": 53,
+   "at": 106.0,
+   "frame": 3180,
+   "beats": [
+    106.0,
+    106.5,
+    107.0,
+    107.5
+   ]
+  },
+  {
+   "bar": 54,
+   "at": 108.0,
+   "frame": 3240,
+   "beats": [
+    108.0,
+    108.5,
+    109.0,
+    109.5
+   ]
+  },
+  {
+   "bar": 55,
+   "at": 110.0,
+   "frame": 3300,
+   "beats": [
+    110.0,
+    110.5,
+    111.0,
+    111.5
+   ]
+  },
+  {
+   "bar": 56,
+   "at": 112.0,
+   "frame": 3360,
+   "beats": [
+    112.0,
+    112.5,
+    113.0,
+    113.5
+   ]
+  },
+  {
+   "bar": 57,
+   "at": 114.0,
+   "frame": 3420,
+   "beats": [
+    114.0,
+    114.5,
+    115.0,
+    115.5
+   ]
+  },
+  {
+   "bar": 58,
+   "at": 116.0,
+   "frame": 3480,
+   "beats": [
+    116.0,
+    116.5,
+    117.0,
+    117.5
+   ]
+  },
+  {
+   "bar": 59,
+   "at": 118.0,
+   "frame": 3540,
+   "beats": [
+    118.0,
+    118.5,
+    119.0,
+    119.5
+   ]
+  },
+  {
+   "bar": 60,
+   "at": 120.0,
+   "frame": 3600,
+   "beats": [
+    120.0,
+    120.5,
+    121.0,
+    121.5
+   ]
+  },
+  {
+   "bar": 61,
+   "at": 122.0,
+   "frame": 3660,
+   "beats": [
+    122.0,
+    122.5,
+    123.0,
+    123.5
+   ]
+  },
+  {
+   "bar": 62,
+   "at": 124.0,
+   "frame": 3720,
+   "beats": [
+    124.0,
+    124.5,
+    125.0,
+    125.5
+   ]
+  },
+  {
+   "bar": 63,
+   "at": 126.0,
+   "frame": 3780,
+   "beats": [
+    126.0,
+    126.5,
+    127.0,
+    127.5
+   ]
+  },
+  {
+   "bar": 64,
+   "at": 128.0,
+   "frame": 3840,
+   "beats": [
+    128.0,
+    128.5,
+    129.0,
+    129.5
+   ]
+  },
+  {
+   "bar": 65,
+   "at": 130.0,
+   "frame": 3900,
+   "beats": [
+    130.0,
+    130.5,
+    131.0,
+    131.5
+   ]
+  },
+  {
+   "bar": 66,
+   "at": 132.0,
+   "frame": 3960,
+   "beats": [
+    132.0,
+    132.5,
+    133.0,
+    133.5
+   ]
+  },
+  {
+   "bar": 67,
+   "at": 134.0,
+   "frame": 4020,
+   "beats": [
+    134.0,
+    134.5,
+    135.0,
+    135.5
+   ]
+  },
+  {
+   "bar": 68,
+   "at": 136.0,
+   "frame": 4080,
+   "beats": [
+    136.0,
+    136.5,
+    137.0,
+    137.5
+   ]
+  },
+  {
+   "bar": 69,
+   "at": 138.0,
+   "frame": 4140,
+   "beats": [
+    138.0,
+    138.5,
+    139.0,
+    139.5
+   ]
+  },
+  {
+   "bar": 70,
+   "at": 140.0,
+   "frame": 4200,
+   "beats": [
+    140.0,
+    140.5,
+    141.0,
+    141.5
+   ]
+  },
+  {
+   "bar": 71,
+   "at": 142.0,
+   "frame": 4260,
+   "beats": [
+    142.0,
+    142.5,
+    143.0,
+    143.5
+   ]
+  },
+  {
+   "bar": 72,
+   "at": 144.0,
+   "frame": 4320,
+   "beats": [
+    144.0,
+    144.5,
+    145.0,
+    145.5
+   ]
+  },
+  {
+   "bar": 73,
+   "at": 146.0,
+   "frame": 4380,
+   "beats": [
+    146.0,
+    146.5,
+    147.0,
+    147.5
+   ]
+  },
+  {
+   "bar": 74,
+   "at": 148.0,
+   "frame": 4440,
+   "beats": [
+    148.0,
+    148.5,
+    149.0,
+    149.5
+   ]
+  },
+  {
+   "bar": 75,
+   "at": 150.0,
+   "frame": 4500,
+   "beats": [
+    150.0,
+    150.5,
+    151.0,
+    151.5
+   ]
+  },
+  {
+   "bar": 76,
+   "at": 152.0,
+   "frame": 4560,
+   "beats": [
+    152.0,
+    152.5,
+    153.0,
+    153.5
+   ]
+  },
+  {
+   "bar": 77,
+   "at": 154.0,
+   "frame": 4620,
+   "beats": [
+    154.0,
+    154.5,
+    155.0,
+    155.5
+   ]
+  },
+  {
+   "bar": 78,
+   "at": 156.0,
+   "frame": 4680,
+   "beats": [
+    156.0,
+    156.5,
+    157.0,
+    157.5
+   ]
+  },
+  {
+   "bar": 79,
+   "at": 158.0,
+   "frame": 4740,
+   "beats": [
+    158.0,
+    158.5,
+    159.0,
+    159.5
+   ]
+  },
+  {
+   "bar": 80,
+   "at": 160.0,
+   "frame": 4800,
+   "beats": [
+    160.0,
+    160.5,
+    161.0,
+    161.5
+   ]
+  },
+  {
+   "bar": 81,
+   "at": 162.0,
+   "frame": 4860,
+   "beats": [
+    162.0,
+    162.5,
+    163.0,
+    163.5
+   ]
+  },
+  {
+   "bar": 82,
+   "at": 164.0,
+   "frame": 4920,
+   "beats": [
+    164.0,
+    164.5,
+    165.0,
+    165.5
+   ]
+  },
+  {
+   "bar": 83,
+   "at": 166.0,
+   "frame": 4980,
+   "beats": [
+    166.0,
+    166.5,
+    167.0,
+    167.5
+   ]
+  },
+  {
+   "bar": 84,
+   "at": 168.0,
+   "frame": 5040,
+   "beats": [
+    168.0,
+    168.5,
+    169.0,
+    169.5
+   ]
+  },
+  {
+   "bar": 85,
+   "at": 170.0,
+   "frame": 5100,
+   "beats": [
+    170.0,
+    170.5,
+    171.0,
+    171.5
+   ]
+  },
+  {
+   "bar": 86,
+   "at": 172.0,
+   "frame": 5160,
+   "beats": [
+    172.0,
+    172.5,
+    173.0,
+    173.5
+   ]
+  },
+  {
+   "bar": 87,
+   "at": 174.0,
+   "frame": 5220,
+   "beats": [
+    174.0,
+    174.5,
+    175.0,
+    175.5
+   ]
+  },
+  {
+   "bar": 88,
+   "at": 176.0,
+   "frame": 5280,
+   "beats": [
+    176.0,
+    176.5,
+    177.0,
+    177.5
+   ]
+  },
+  {
+   "bar": 89,
+   "at": 178.0,
+   "frame": 5340,
+   "beats": [
+    178.0,
+    178.5,
+    179.0,
+    179.5
+   ]
+  },
+  {
+   "bar": 90,
+   "at": 180.0,
+   "frame": 5400,
+   "beats": [
+    180.0,
+    180.5,
+    181.0,
+    181.5
+   ]
+  },
+  {
+   "bar": 91,
+   "at": 182.0,
+   "frame": 5460,
+   "beats": [
+    182.0,
+    182.5,
+    183.0,
+    183.5
+   ]
+  },
+  {
+   "bar": 92,
+   "at": 184.0,
+   "frame": 5520,
+   "beats": [
+    184.0,
+    184.5
+   ]
+  }
+ ],
+ "hits": [
+  {
+   "at": 0.0,
+   "frame": 0,
+   "bar": 0,
+   "beat": 1.0,
+   "strength": 0,
+   "what": "only the lake"
+  },
+  {
+   "at": 2.0,
+   "frame": 60,
+   "bar": 1,
+   "beat": 1.0,
+   "strength": 1,
+   "what": "first note of the piano, far away"
+  },
+  {
+   "at": 4.0,
+   "frame": 120,
+   "bar": 2,
+   "beat": 1.0,
+   "strength": 1,
+   "what": "second chord: the skyline comes out of the haze"
+  },
+  {
+   "at": 8.0,
+   "frame": 240,
+   "bar": 4,
+   "beat": 1.0,
+   "strength": 2,
+   "what": "strings open: up, all the roofs in the sun"
+  },
+  {
+   "at": 12.0,
+   "frame": 360,
+   "bar": 6,
+   "beat": 1.0,
+   "strength": 2,
+   "what": "horn: the number of houses stands"
+  },
+  {
+   "at": 14.0,
+   "frame": 420,
+   "bar": 7,
+   "beat": 1.0,
+   "strength": 1,
+   "what": "plucked line alone: feet in the sand"
+  },
+  {
+   "at": 16.0,
+   "frame": 480,
+   "bar": 8,
+   "beat": 1.0,
+   "strength": 1,
+   "what": "one looks around"
+  },
+  {
+   "at": 18.0,
+   "frame": 540,
+   "bar": 9,
+   "beat": 1.0,
+   "strength": 2,
+   "what": "a pulse begins: walking"
+  },
+  {
+   "at": 20.0,
+   "frame": 600,
+   "bar": 10,
+   "beat": 1.0,
+   "strength": 2,
+   "what": "twice as fast: running, the view goes over the shoulder"
+  },
+  {
+   "at": 22.0,
+   "frame": 660,
+   "bar": 11,
+   "beat": 1.0,
+   "strength": 1,
+   "what": "off the ground (jump)"
+  },
+  {
+   "at": 22.5,
+   "frame": 675,
+   "bar": 11,
+   "beat": 2.0,
+   "strength": 2,
+   "what": "and down again"
+  },
+  {
+   "at": 24.0,
+   "frame": 720,
+   "bar": 12,
+   "beat": 1.0,
+   "strength": 1,
+   "what": "a note higher on every beat until 26.0: up the ladder of the chair"
+  },
+  {
+   "at": 26.0,
+   "frame": 780,
+   "bar": 13,
+   "beat": 1.0,
+   "strength": 0,
+   "what": "held breath: the leap"
+  },
+  {
+   "at": 27.0,
+   "frame": 810,
+   "bar": 13,
+   "beat": 3.0,
+   "strength": 2,
+   "what": "under water: the music goes dull"
+  },
+  {
+   "at": 29.0,
+   "frame": 870,
+   "bar": 14,
+   "beat": 3.0,
+   "strength": 2,
+   "what": "head above water: it is clear again"
+  },
+  {
+   "at": 32.0,
+   "frame": 960,
+   "bar": 16,
+   "beat": 1.0,
+   "strength": 2,
+   "what": "the small map fills the picture"
+  },
+  {
+   "at": 34.0,
+   "frame": 1020,
+   "bar": 17,
+   "beat": 1.0,
+   "strength": 2,
+   "what": "the pin drops: one bell, nothing beside it"
+  },
+  {
+   "at": 35.0,
+   "frame": 1050,
+   "bar": 17,
+   "beat": 3.0,
+   "strength": 1,
+   "what": "the blue line runs: sixteenths until 38.0, a turn on every beat"
+  },
+  {
+   "at": 38.0,
+   "frame": 1140,
+   "bar": 19,
+   "beat": 1.0,
+   "strength": 1,
+   "what": "drums come nearer"
+  },
+  {
+   "at": 40.0,
+   "frame": 1200,
+   "bar": 20,
+   "beat": 1.0,
+   "strength": 3,
+   "what": "Wrigley Field: the whole band for the first time, and the tune"
+  },
+  {
+   "at": 42.0,
+   "frame": 1260,
+   "bar": 21,
+   "beat": 1.0,
+   "strength": 1,
+   "what": "its name"
+  },
+  {
+   "at": 43.0,
+   "frame": 1290,
+   "bar": 21,
+   "beat": 3.0,
+   "strength": 2,
+   "what": "a place is counted"
+  },
+  {
+   "at": 44.0,
+   "frame": 1320,
+   "bar": 22,
+   "beat": 1.0,
+   "strength": 2,
+   "what": "the sign with street and address"
+  },
+  {
+   "at": 47.5,
+   "frame": 1425,
+   "bar": 23,
+   "beat": 4.0,
+   "strength": 0,
+   "what": "half a second without drums"
+  },
+  {
+   "at": 48.0,
+   "frame": 1440,
+   "bar": 24,
+   "beat": 1.0,
+   "strength": 3,
+   "what": "the garage opens"
+  },
+  {
+   "at": 50.0,
+   "frame": 1500,
+   "bar": 25,
+   "beat": 1.0,
+   "strength": 2,
+   "what": "a vehicle on every beat until 54.0: 50, 50.5, 51, 51.5, 52, 52.5, 53, 53.5"
+  },
+  {
+   "at": 54.0,
+   "frame": 1620,
+   "bar": 27,
+   "beat": 1.0,
+   "strength": 2,
+   "what": "riding: cut every second (54 to 60), the picture is handed on"
+  },
+  {
+   "at": 60.0,
+   "frame": 1800,
+   "bar": 30,
+   "beat": 1.0,
+   "strength": 1,
+   "what": "points: a run that climbs for two seconds while the bar fills"
+  },
+  {
+   "at": 62.0,
+   "frame": 1860,
+   "bar": 31,
+   "beat": 1.0,
+   "strength": 3,
+   "what": "the lock opens"
+  },
+  {
+   "at": 64.0,
+   "frame": 1920,
+   "bar": 32,
+   "beat": 1.0,
+   "strength": 3,
+   "what": "straight up: drums stop, everything lifts off"
+  },
+  {
+   "at": 70.0,
+   "frame": 2100,
+   "bar": 35,
+   "beat": 1.0,
+   "strength": 0,
+   "what": "highest point: one long note over a city that is a map"
+  },
+  {
+   "at": 72.0,
+   "frame": 2160,
+   "bar": 36,
+   "beat": 1.0,
+   "strength": 1,
+   "what": "somebody to talk to: the question"
+  },
+  {
+   "at": 74.0,
+   "frame": 2220,
+   "bar": 37,
+   "beat": 1.0,
+   "strength": 1,
+   "what": "the answer, from the other side"
+  },
+  {
+   "at": 76.0,
+   "frame": 2280,
+   "bar": 38,
+   "beat": 1.0,
+   "strength": 2,
+   "what": "wave"
+  },
+  {
+   "at": 77.0,
+   "frame": 2310,
+   "bar": 38,
+   "beat": 3.0,
+   "strength": 2,
+   "what": "wave back"
+  },
+  {
+   "at": 78.0,
+   "frame": 2340,
+   "bar": 39,
+   "beat": 1.0,
+   "strength": 1,
+   "what": "the dog"
+  },
+  {
+   "at": 80.0,
+   "frame": 2400,
+   "bar": 40,
+   "beat": 1.0,
+   "strength": 2,
+   "what": "pigeons: a run upwards until 81.0"
+  },
+  {
+   "at": 82.0,
+   "frame": 2460,
+   "bar": 41,
+   "beat": 1.0,
+   "strength": 1,
+   "what": "the zoo"
+  },
+  {
+   "at": 85.0,
+   "frame": 2550,
+   "bar": 42,
+   "beat": 3.0,
+   "strength": 0,
+   "what": "the pitcher winds up: nothing but a heartbeat"
+  },
+  {
+   "at": 86.0,
+   "frame": 2580,
+   "bar": 43,
+   "beat": 1.0,
+   "strength": 3,
+   "what": "THE BAT, on the first beat"
+  },
+  {
+   "at": 90.0,
+   "frame": 2700,
+   "bar": 45,
+   "beat": 1.0,
+   "strength": 3,
+   "what": "into the glove on Waveland Avenue"
+  },
+  {
+   "at": 92.0,
+   "frame": 2760,
+   "bar": 46,
+   "beat": 1.0,
+   "strength": 2,
+   "what": "from here a game a second until 104.0; accents on every second beat"
+  },
+  {
+   "at": 104.0,
+   "frame": 3120,
+   "bar": 52,
+   "beat": 1.0,
+   "strength": 2,
+   "what": "second half, a step higher; the wieners stand at rush hour may take 104 to 108"
+  },
+  {
+   "at": 112.0,
+   "frame": 3360,
+   "bar": 56,
+   "beat": 1.0,
+   "strength": 2,
+   "what": "a record: three notes that climb, 112.0, 112.5, 113.0"
+  },
+  {
+   "at": 114.0,
+   "frame": 3420,
+   "bar": 57,
+   "beat": 1.0,
+   "strength": 1,
+   "what": "a run-up of two bars, a cut on every beat from 116.0"
+  },
+  {
+   "at": 118.0,
+   "frame": 3540,
+   "bar": 59,
+   "beat": 1.0,
+   "strength": 0,
+   "what": "only a low note: the start"
+  },
+  {
+   "at": 118.5,
+   "frame": 3555,
+   "bar": 59,
+   "beat": 2.0,
+   "strength": 2,
+   "what": "first light"
+  },
+  {
+   "at": 119.0,
+   "frame": 3570,
+   "bar": 59,
+   "beat": 3.0,
+   "strength": 2,
+   "what": "second light"
+  },
+  {
+   "at": 119.5,
+   "frame": 3585,
+   "bar": 59,
+   "beat": 4.0,
+   "strength": 2,
+   "what": "third light"
+  },
+  {
+   "at": 120.0,
+   "frame": 3600,
+   "bar": 60,
+   "beat": 1.0,
+   "strength": 3,
+   "what": "GO"
+  },
+  {
+   "at": 124.0,
+   "frame": 3720,
+   "bar": 62,
+   "beat": 1.0,
+   "strength": 2,
+   "what": "under the bridge: the drums drop out for a bar"
+  },
+  {
+   "at": 126.0,
+   "frame": 3780,
+   "bar": 63,
+   "beat": 1.0,
+   "strength": 3,
+   "what": "out into the air: the seaplane"
+  },
+  {
+   "at": 127.0,
+   "frame": 3810,
+   "bar": 63,
+   "beat": 3.0,
+   "strength": 1,
+   "what": "a ring: 127, 128, 129, 130, each a note higher"
+  },
+  {
+   "at": 132.0,
+   "frame": 3960,
+   "bar": 66,
+   "beat": 1.0,
+   "strength": 3,
+   "what": "the medal lands on the page; the band stops and rings out"
+  },
+  {
+   "at": 134.0,
+   "frame": 4020,
+   "bar": 67,
+   "beat": 1.0,
+   "strength": 0,
+   "what": "night. One held note"
+  },
+  {
+   "at": 138.0,
+   "frame": 4140,
+   "bar": 69,
+   "beat": 1.0,
+   "strength": 0,
+   "what": "the lights go out: true silence for one second"
+  },
+  {
+   "at": 139.0,
+   "frame": 4170,
+   "bar": 69,
+   "beat": 3.0,
+   "strength": 1,
+   "what": "the projector starts and is the only drum"
+  },
+  {
+   "at": 140.0,
+   "frame": 4200,
+   "bar": 70,
+   "beat": 1.0,
+   "strength": 1,
+   "what": "a small waltz: bars at 140, 141.5, 143, 144.5, 146, 147.5"
+  },
+  {
+   "at": 144.5,
+   "frame": 4335,
+   "bar": 72,
+   "beat": 2.0,
+   "strength": 2,
+   "what": "glimpse one"
+  },
+  {
+   "at": 146.0,
+   "frame": 4380,
+   "bar": 73,
+   "beat": 1.0,
+   "strength": 2,
+   "what": "glimpse two"
+  },
+  {
+   "at": 147.5,
+   "frame": 4425,
+   "bar": 73,
+   "beat": 4.0,
+   "strength": 2,
+   "what": "glimpse three"
+  },
+  {
+   "at": 149.0,
+   "frame": 4470,
+   "bar": 74,
+   "beat": 3.0,
+   "strength": 1,
+   "what": "the journal opens"
+  },
+  {
+   "at": 151.0,
+   "frame": 4530,
+   "bar": 75,
+   "beat": 3.0,
+   "strength": 1,
+   "what": "???"
+  },
+  {
+   "at": 151.5,
+   "frame": 4545,
+   "bar": 75,
+   "beat": 4.0,
+   "strength": 1,
+   "what": "???"
+  },
+  {
+   "at": 152.0,
+   "frame": 4560,
+   "bar": 76,
+   "beat": 1.0,
+   "strength": 1,
+   "what": "??? (the tune begins and stops before its fall)"
+  },
+  {
+   "at": 153.0,
+   "frame": 4590,
+   "bar": 76,
+   "beat": 3.0,
+   "strength": 0,
+   "what": "nothing for one second"
+  },
+  {
+   "at": 154.0,
+   "frame": 4620,
+   "bar": 77,
+   "beat": 1.0,
+   "strength": 1,
+   "what": "rain: piano alone"
+  },
+  {
+   "at": 156.0,
+   "frame": 4680,
+   "bar": 78,
+   "beat": 1.0,
+   "strength": 1,
+   "what": "autumn: and a bass"
+  },
+  {
+   "at": 158.0,
+   "frame": 4740,
+   "bar": 79,
+   "beat": 1.0,
+   "strength": 1,
+   "what": "snow: and strings, bells"
+  },
+  {
+   "at": 160.0,
+   "frame": 4800,
+   "bar": 80,
+   "beat": 1.0,
+   "strength": 2,
+   "what": "night: and a drum"
+  },
+  {
+   "at": 162.0,
+   "frame": 4860,
+   "bar": 81,
+   "beat": 1.0,
+   "strength": 2,
+   "what": "the clock with the real time; everything climbs until 166.0"
+  },
+  {
+   "at": 166.0,
+   "frame": 4980,
+   "bar": 83,
+   "beat": 1.0,
+   "strength": 3,
+   "what": "the whole band, the tune in its highest key. Clothes on every beat until 168.0"
+  },
+  {
+   "at": 168.0,
+   "frame": 5040,
+   "bar": 84,
+   "beat": 1.0,
+   "strength": 2,
+   "what": "photo mode"
+  },
+  {
+   "at": 169.5,
+   "frame": 5085,
+   "bar": 84,
+   "beat": 4.0,
+   "strength": 0,
+   "what": "half a beat of nothing: the shutter"
+  },
+  {
+   "at": 170.0,
+   "frame": 5100,
+   "bar": 85,
+   "beat": 1.0,
+   "strength": 2,
+   "what": "a song starts and its name comes up"
+  },
+  {
+   "at": 171.0,
+   "frame": 5130,
+   "bar": 85,
+   "beat": 3.0,
+   "strength": 1,
+   "what": "switches: on every beat until 172.0"
+  },
+  {
+   "at": 172.0,
+   "frame": 5160,
+   "bar": 86,
+   "beat": 1.0,
+   "strength": 2,
+   "what": "the phone: the music comes out of a very small loudspeaker"
+  },
+  {
+   "at": 174.0,
+   "frame": 5220,
+   "bar": 87,
+   "beat": 1.0,
+   "strength": 3,
+   "what": "and is as wide as it ever gets: the train, the lit windows"
+  },
+  {
+   "at": 178.0,
+   "frame": 5340,
+   "bar": 89,
+   "beat": 1.0,
+   "strength": 3,
+   "what": "last chord: the title. It rings until 181.5"
+  },
+  {
+   "at": 182.0,
+   "frame": 5460,
+   "bar": 91,
+   "beat": 1.0,
+   "strength": 0,
+   "what": "silence: the joke, up to three seconds"
+  },
+  {
+   "at": 184.0,
+   "frame": 5520,
+   "bar": 92,
+   "beat": 1.0,
+   "strength": 1,
+   "what": "one dry note after it (can wait until 184.5)"
+  }
+ ]
+}
