@@ -19,6 +19,7 @@ export const M = {
   /** Red tail light. */ TAIL: 11,
   /** A window with somebody home: glass by day, lit at night. */ WINDOW: 13,
   /** Bright at any hour. */ LIT: 12,
+  /** Milky sheet over one's head that daylight comes through. */ MILK: 14,
   BRICK: 20, STONE: 21, BOARDS: 22, CONCRETE: 23, TILE: 24,
   /** Follows the season. */ IVY: 25,
   FABRIC: 26,

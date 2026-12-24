@@ -8,9 +8,9 @@ import { Shape } from '../../world/build/shape';
 /** x0, x1, z0, z1 in the station's frame. */
 export type Box = [number, number, number, number];
 export const IRON = 0x4d5956, BEAM = 0x6d7a76, CONCRETE = 0xb8b3a7, PLANK = 0x9b866b, BLUE = 0x2f64ae;
-/** Colours of a station's steel: frames, rails, roof from above and below, and the plates between the posts of a railing (0 for bars). */
-export interface Steel { beam: number; iron: number; top: number; under: number; panel: number }
-export const STEEL: Steel = { beam: BEAM, iron: IRON, top: 0xc9cec9, under: 0xdfe1da, panel: 0 };
+/** Colours of a station: steel frames, rails, roof from above and below, the plates between the posts of a railing (0 for bars), planks, the strip along the edge, bins. */
+export interface Steel { beam: number; iron: number; top: number; under: number; panel: number; plank: number; strip: number; bin: number; /** Daylight comes through the roof. */ milk?: boolean }
+export const STEEL: Steel = { beam: BEAM, iron: IRON, top: 0xc9cec9, under: 0xdfe1da, panel: 0, plank: PLANK, strip: BLUE, bin: 0x3f6b57 };
 
 /** Artwork for one station on one canvas, so all its signs are one draw call. */
 export class Sheet {
@@ -143,7 +143,7 @@ export class Kit extends Builder {
     D.beam(p(0, h), p(1, h), 0.06, IRON);
     this.fine(() => {
       for (const y of panel ? [0.14] : [0.16, 0.46, 0.76]) D.beam(p(0, y), p(1, y), panel ? 0.045 : 0.028, IRON);
-      if (panel) for (let i = 0, m = Math.max(1, Math.round(l / 0.44)); i < m; i++) { const a = (i + 0.17) / m, b = (i + 0.83) / m; D.quad(p(a, 0.2), p(b, 0.2), p(b, 0.95), p(a, 0.95), panel, 0, true); }
+      if (panel) for (let i = 0; i < n * 2; i++) { const a = (i + (i % 2 ? 0.05 : 0.1)) / (n * 2), b = (i + (i % 2 ? 0.9 : 0.95)) / (n * 2); D.quad(p(a, 0.2), p(b, 0.2), p(b, 0.95), p(a, 0.95), panel, M.TILE, true); } // two pierced plates between posts
     });
     const k = Math.abs(by - ay) < 0.05 ? 1 : Math.max(1, Math.ceil(Math.abs(by - ay) / 0.5));
     for (let i = 0; i < k; i++) { const q = p(i / k, 0), r = p((i + 1) / k, 0); this.fence(q[0], q[2], r[0], r[2], Math.min(q[1], r[1]) - 0.12, Math.max(q[1], r[1]) + h); }
@@ -202,10 +202,10 @@ export class Kit extends Builder {
 
   /** Thin roof panel between four corners in order around it (seen from above, clockwise or not). `rim` says which of its sides,
    *  counted from a to b, are open; the others meet another panel. */
-  sheet(a: number[], b: number[], c: number[], d: number[], rim = [true, true, true, true], { top, under, beam } = this.steel) {
+  sheet(a: number[], b: number[], c: number[], d: number[], rim = [true, true, true, true], { top, under, beam, milk } = this.steel) {
     const up = (v: number[]) => [v[0], v[1] + 0.06, v[2]], dn = (v: number[]) => [v[0], v[1] - 0.05, v[2]], D = this.draw, same = (c[2] - a[2]) * (d[0] - b[0]) - (c[0] - a[0]) * (d[2] - b[2]) > 0;
     const [A, B, E, F] = same ? [a, b, c, d] : [d, c, b, a], open = same ? rim : [rim[2], rim[1], rim[0], rim[3]];
-    D.quad(dn(F), dn(E), dn(B), dn(A), under);
+    D.quad(dn(F), dn(E), dn(B), dn(A), under, milk ? M.MILK : 0);
     this.fine(() => { D.quad(up(A), up(B), up(E), up(F), top, M.CORRUGATED); [[A, B], [B, E], [E, F], [F, A]].forEach(([m, n], i) => { if (open[i]) D.quad(dn(m), dn(n), up(n), up(m), beam); }); });
   }
 

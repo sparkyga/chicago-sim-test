@@ -5,7 +5,7 @@ export const C = {
   COURT: 20, TRACK: 21, PLAYGROUND: 22, BALLAST: 23, DIRT: 24, PAVED: 25, POOL: 26, LAKE: 27, RIVER: 28, POND: 29,
   PAINT_WHITE: 30, PAINT_YELLOW: 31, PAINT_GREEN: 32, DECK: 33, INFIELD: 34, BUILDING: 35, CITY: 36, BOARDWALK: 37,
   LOT_PAINT: 38, COURT_PAINT: 39, CURB: 40, WALL: 41, TIES: 42, PLATFORM: 43,
-  /** Brick pavers. Not in the map data: landmarks turn paving around them into it. */ BRICKS: 44,
+  /** Brick pavers. Not in the map data: landmarks turn paving around them into it. */ BRICKS: 45,
 } as const;
 
 /** Surface colours (sRGB hex), indexed by class id. */

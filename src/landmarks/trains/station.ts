@@ -6,9 +6,12 @@ import type { Game } from '../../game/game';
 import type { Built } from '../../game/sites';
 import { U } from '../../render/materials';
 import type { Room } from '../../render/rooms';
-import { Boards, booth, fareGates, fareMachine, furnish, heatMesh, mapSpot, shelterAt, Warm } from './furnish';
-import { BLUE, CONCRETE, fit, Kit, PLANK, Sheet, type Box } from './kit';
+import { Boards, booth, fareGates, fareMachine, furnish, heatMesh, mapSpot, shelterAt, Warm, saltBox } from './furnish';
+import { CONCRETE, fit, Kit, Sheet, type Box } from './kit';
 import { EDGE, FLOOR, PITCH, type Line } from './line';
+import { C } from '../../world/classes';
+import type { World } from '../../world/world';
+import { reclass } from '../reclass';
 import { dress } from './fronts';
 import { LINES, TO, type Plan, type Plat } from './plans';
 import { styleOf, type Style } from './style';
@@ -208,7 +211,7 @@ export class Station {
   }
 
   private platform(B: Kit, p: Plat) {
-    const plank = this.plan.deck === 'plank', col = plank ? PLANK : CONCRETE, code = plank ? M.BOARDS : M.CONCRETE, TH = 0.4, h = (x: number, z: number) => this.height(p, x, z), holes = p.holes ?? [];
+    const plank = this.plan.deck === 'plank', col = plank ? this.style.plank : CONCRETE, code = plank ? M.BOARDS : M.CONCRETE, TH = 0.4, h = (x: number, z: number) => this.height(p, x, z), holes = p.holes ?? [];
     const cuts = new Set<number>([p.from, p.to]);
     for (let x = Math.ceil(p.from / 2) * 2; x < p.to; x += 2) if (x % 6 === 0 || [p.lo, p.hi].some((r) => r !== undefined && this.tracks.get(r)!.bent(x))) cuts.add(x);
     for (const q of holes) { cuts.add(q[0]); cuts.add(q[1]); }
@@ -226,8 +229,8 @@ export class Station {
       A.forEach(([a0, a1], j) => {
         const [b0, b1] = E[j], first = j === 0, last = j === A.length - 1, lo = first && p.lo !== undefined, hi = last && p.hi !== undefined, S = 0.6;
         // Blue strip along the tracks, then the floor.
-        if (lo) B.slab(xa, xb, a0, a0 + S, b0, b0 + S, h, TH, BLUE, M.FABRIC, false);
-        if (hi) B.slab(xa, xb, a1 - S, a1, b1 - S, b1, h, TH, BLUE, M.FABRIC, false);
+        if (lo) B.slab(xa, xb, a0, a0 + S, b0, b0 + S, h, TH, this.style.strip, M.FABRIC, false);
+        if (hi) B.slab(xa, xb, a1 - S, a1, b1 - S, b1, h, TH, this.style.strip, M.FABRIC, false);
         B.slab(xa, xb, a0 + (lo ? S : 0), a1 - (hi ? S : 0), b0 + (lo ? S : 0), b1 - (hi ? S : 0), h, TH, col, code, false);
         this.under(B, xa, xb, a0, a1, b0, b1, h, TH);
         B.skirt(xb, h(xb, b0), b0, xa, h(xa, a0), a0, TH, lo ? 0xd6d2c6 : 0x8f8b80); B.skirt(xa, h(xa, a1), a1, xb, h(xb, b1), b1, TH, hi ? 0xd6d2c6 : 0x8f8b80);
@@ -301,7 +304,7 @@ export class Station {
           if (!free(x, z)) { const alt = [1.2, -1.2, 2, -2].find((d) => free(x + d, z)); if (alt === undefined) continue; D.beam([x, y0 + hc - 0.02, z], [x + alt, y0 + hc - 0.02, z], 0.14, beam); x += alt; }
           const y = this.height(p, x, z);
           if (tube) D.cyl(x, z, y, y + hc, 0.15, 0.13, 9, beam, 0, false); else D.box(x, y + hc / 2, z, 0.17, hc, 0.05, beam, 0, 'tb');
-          B.fine(() => { if (!tube) D.box(x, y + hc / 2, z, 0.05, hc, 0.17, beam, 0, 'tb'); D.box(x, y + 0.09, z, tube ? 0.4 : 0.3, 0.18, tube ? 0.4 : 0.3, 0x59635f, 0, 'b'); if (arms) for (const e of [1.15, -1.15]) if (z + e > L[0][2] + 0.1 && z + e < L[L.length - 1][2] - 0.1) D.beam([x, y + hc - 0.95, z], [x, this.over(L, z + e) - 0.14, z + e], 0.09, beam); });
+          B.fine(() => { if (!tube) D.box(x, y + hc / 2, z, 0.05, hc, 0.17, beam, 0, 'tb'); D.box(x, y + 0.09, z, tube ? 0.4 : 0.3, 0.18, tube ? 0.4 : 0.3, beam > 0x800000 ? 0xa3a8a5 : 0x59635f, 0, 'b'); if (arms) for (const e of [1.15, -1.15]) if (z + e > L[0][2] + 0.1 && z + e < L[L.length - 1][2] - 0.1) D.beam([x, y + hc - 0.95, z], [x, this.over(L, z + e) - 0.14, z + e], 0.09, beam); });
           B.post(x, z, 0.12, y, y + 3);
         }
       }
@@ -319,7 +322,7 @@ export class Station {
 
   /** Name boards facing the trains, and boards over the platform that say which way is which. */
   private names(B: Kit, S: Sheet, p: Plat, i: number) {
-    const { beam, iron, lamps } = this.style, name = this.cells(S).name, D = B.draw, island = p.lo !== undefined && p.hi !== undefined;
+    const { beam, iron, lamps } = this.style, post = lamps === 'mast' ? iron : beam, name = this.cells(S).name, D = B.draw, island = p.lo !== undefined && p.hi !== undefined;
     const under = (x: number) => p.roofs.some(([a, b]) => x > a + 1 && x < b - 1);
     const box = shelterAt(p), names = () => { for (let at = p.from + 9; at < p.to - 6; at += 15) {
       // Near the end of a canopy it hangs from that instead of standing beside the last column.
@@ -327,7 +330,7 @@ export class Station {
       if (Math.abs(x - box) < 3.4) continue;
       const c = this.columns(p, x), y = this.height(p, x, c[0]), roof = under(x), L = this.section(p, x), up = (z: number) => (this.style.rise ? this.over(L, z) - y - 0.1 : 3.05);
       if (B.mouths.some((m) => x > m[0] - 1.6 && x < m[1] + 1.6 && c.some((z) => z > m[2] - 0.4 && z < m[3] + 0.4))) continue;
-      const put = (z: number, dz: number) => { S.hang(name, x, y + 2.44, z, 0, dz, 2.1, 0.44, !island); if (!roof || island) for (const e of [-0.85, 0.85]) D.beam([x + e, y, z - dz * 0.036], [x + e, y + (roof ? up(z) : 2.69), z - dz * 0.036], 0.06, beam); else D.beam([x, y + 2.64, z - dz * 0.036], [x, y + up(z) - 0.05, z - dz * 0.036], 0.06, beam); };
+      const put = (z: number, dz: number) => { S.hang(name, x, y + 2.44, z, 0, dz, 2.1, 0.44, !island); if (!roof || island) for (const e of [-0.85, 0.85]) D.beam([x + e, y, z - dz * 0.036], [x + e, y + (roof ? up(z) : 2.69), z - dz * 0.036], 0.06, roof ? beam : post); else D.beam([x, y + 2.64, z - dz * 0.036], [x, y + up(z) - 0.05, z - dz * 0.036], 0.06, beam); };
       if (island) { put(c[0] - 0.12, -1); put(c[1] + 0.12, 1); } else put(c[0] + (p.lo !== undefined ? -0.14 : 0.14), p.lo !== undefined ? -1 : 1);
     } };
     B.fine(names);
@@ -336,12 +339,14 @@ export class Station {
     const [bx, by, bz] = new Warm(this, p).button;
     S.hang(this.cells(S).heat!, bx - 0.05, by + 0.28, bz, -1, 0, 0.42, 0.1);
     // Lamp posts where there is no canopy.
+    let nth = 0;
     for (let at = p.from + 4; at < p.to - 2; at += 11) {
       const off = ((at - p.from + 13.5) % 15) - 7.5, x = Math.abs(off) < 1.6 ? at - off + (off < 0 ? -1.6 : 1.6) : at; // not right behind a name board
       if (under(x) || p.roofs.some(([a, b]) => x > a - 2 && x < b + 2) || Math.abs(x - box) < 2.6) continue;
       const [a, b] = this.span(p, x), z = island ? (a + b) / 2 : p.lo !== undefined ? Math.min(b - 0.3, a + 4) : Math.max(a + 0.3, b - 4), y = this.height(p, x, z);
       if (p.holes?.some((h) => x > h[0] - 0.5 && x < h[1] + 0.5 && z > h[2] - 0.4 && z < h[3] + 0.4) || B.mouths.some((m) => x > m[0] - 0.4 && x < m[1] + 0.4 && z > m[2] - 0.4 && z < m[3] + 0.4)) continue;
       B.post(x, z, 0.08, y, y + 3.7);
+      if (this.style.salt && nth++ % 2 === 0) saltBox(B, x + 0.72, y, z + (island ? 0 : p.lo !== undefined ? -0.06 : 0.06), p.lo !== undefined ? -1 : 1);
       if (lamps === 'mast') { D.cyl(x, z, y, y + 4.7, 0.08, 0.065, 6, iron, 0, false); for (const e of island ? [1, -1] : [p.lo !== undefined ? -1 : 1]) { D.beam([x, y + 4.5, z], [x, y + 4.62, z + e * 0.7], 0.06, iron); D.box(x, y + 4.66, z + e * 1.0, 0.34, 0.12, 0.74, 0x7d868a, 0, 'b'); D.box(x, y + 4.59, z + e * 1.0, 0.26, 0.03, 0.62, 0xf6efdd, M.LAMP, 't'); } D.box(x + 0.12, y + 3.7, z, 0.16, 0.2, 0.2, 0x2b3236); continue; }
       if (lamps === 'twin') { D.box(x, y + 2.05, z, 0.13, 4.1, 0.13, beam, 0, 'b'); D.box(x, y + 4.02, z, 0.09, 0.09, 1.1, beam); for (const e of [1, -1]) { D.box(x, y + 4.02, z + e * 0.86, 0.34, 0.2, 0.66, 0xb9bec0, 0, 'b'); D.box(x, y + 3.91, z + e * 0.86, 0.26, 0.03, 0.56, 0xffe2b4, M.LAMP, 't'); } continue; }
       D.cyl(x, z, y, y + 3.7, 0.07, 0.05, 6, iron, 0, false);
@@ -394,7 +399,7 @@ export class Station {
     const front = S.cell(760, 112, (c, w, h) => {
       if (!at) { c.fillStyle = '#f4f2ea'; c.fillRect(0, 0, w, h); bars(c, h - 22, w, 22); fit(c, plan.name, w / 2, (h - 22) / 2 + 4, w - 60, 82, '#17252f', 800); return; }
       if (plan.id === 'sheridan') { c.fillStyle = '#1d1b19'; c.fillRect(0, 0, w, h); c.strokeStyle = '#c9a24a'; c.lineWidth = 5; c.strokeRect(6, 6, w - 12, h - 12); fit(c, 'SHERIDAN “L”', w / 2, h / 2 + 4, w - 90, 78, '#ffe9b8', 750); return; }
-      if (plan.id === 'belmont') { const g = c.createLinearGradient(0, 0, w, h); ['#aab0b2', '#d9dddd', '#b4babb', '#cfd4d4', '#a6adaf'].forEach((q, i) => g.addColorStop(i / 4, q)); c.fillStyle = g; c.fillRect(0, 0, w, h); fit(c, 'Belmont   Red and Brown Lines', w / 2 + 2, h / 2 + 5, w - 40, 62, 'rgba(30,34,36,.55)', 700); fit(c, 'Belmont   Red and Brown Lines', w / 2, h / 2 + 3, w - 40, 62, '#ffffff', 700); return; }
+      if (plan.id === 'belmont') { const g = c.createLinearGradient(0, 0, w, h); ['#aab0b2', '#d9dddd', '#b4babb', '#cfd4d4', '#a6adaf'].forEach((q, i) => g.addColorStop(i / 4, q)); c.fillStyle = g; c.fillRect(0, 0, w, h); const t = 'Belmont   Red and Brown Lines', q = 0.503; c.scale(q, 1); fit(c, t, w / 2 / q + 4, h / 2 + 8, (w - 30) / q, 78, 'rgba(30,34,36,.6)', 700); fit(c, t, w / 2 / q, h / 2 + 4, (w - 30) / q, 78, '#ffffff', 700); return; }
       c.fillStyle = '#3d4245'; c.fillRect(0, 0, w, h); ends(c, w, h, 46); fit(c, plan.name, w / 2, h / 2 + 4, w - 160, 84, '#fff', 750);
     });
     const blade = S.cell(170, 170, (c, w, h) => { c.fillStyle = '#17252f'; c.fillRect(0, 0, w, h); bars(c, h - 34, w, 34); c.fillStyle = '#fff'; c.beginPath(); c.roundRect(w / 2 - 34, 14, 68, 56, 14); c.fill(); c.fillStyle = '#17252f'; c.fillRect(w / 2 - 25, 24, 50, 22); c.fillStyle = '#17252f'; for (const e of [-1, 1]) { c.beginPath(); c.arc(w / 2 + e * 18, 58, 5.5, 0, 7); c.fill(); } fit(c, plan.name, w / 2, 103, w - 16, 36, '#fff', 800); });
@@ -437,7 +442,7 @@ export class Station {
 
   private house(B: Kit, S: Sheet, G: number) {
     const { plan } = this, H = plan.house, [x0, x1, z0, z1] = H.box, D = B.draw, f = H.face, fx = f > 0 ? x1 : x0, bx = f > 0 ? x0 : x1, W = z1 - z0, zc = (z0 + z1) / 2, h = 3.45, T = 0.24, art = this.cells(S);
-    const look = { brick: [0x9a5c49, M.BRICK, 0xcfc6b4], old: [0x8d4637, M.BRICK, 0xe4dcc8], cream: [0xd8cbb0, M.STONE, 0xf0e7d2], glass: [0x8b9694, M.CONCRETE, 0x5d6b68], modern: [0x98503f, M.BRICK, 0xe9eae6], white: [0xd6d9d5, M.TILE, 0xeceeea] }[H.look] as [number, number, number];
+    const look = { brick: [0x9a5c49, M.BRICK, 0xcfc6b4], old: [0x8d4637, M.BRICK, 0xe4dcc8], cream: [0xd8cbb0, M.STONE, 0xf0e7d2], glass: [0x8b9694, M.CONCRETE, 0x5d6b68], modern: [0x935a4e, M.BRICK, 0xe9eae6], white: [0xd6d9d5, M.TILE, 0xeceeea] }[H.look] as [number, number, number];
     const [wall, code, trim] = look, new_ = H.look === 'glass' || H.look === 'modern' || H.look === 'white', sill = new_ ? 0.35 : 0.95;
     // Floor and paving.
     for (const [a, b, c, d] of [H.box, ...plan.yard]) { B.floor(a - 0.02, c - 0.02, b + 0.02, d + 0.02, G, 0xb6b1a6, M.TILE, 0.55); }
@@ -448,6 +453,8 @@ export class Station {
     B.wall(fx, z0, fx, z1, G, G + h, T, wall, code, gaps);
     const glaze = (ax: number, az: number, ux: number, uz: number, list: Gap[], drop: Gap[] = []) => { for (const g of list) { if (drop.includes(g)) { B.pane(ax + ux * g[0], az + uz * g[0], ax + ux * g[1], az + uz * g[1], G + 2.12, G + g[3]!, false); D.beam([ax + ux * g[0], G + 2.1, az + uz * g[0]], [ax + ux * g[1], G + 2.1, az + uz * g[1]], 0.07, trim); continue; } B.pane(ax + ux * g[0], az + uz * g[0], ax + ux * g[1], az + uz * g[1], G + g[2]!, G + g[3]!); const m = (g[0] + g[1]) / 2; if (g[1] - g[0] > 1.3) D.beam([ax + ux * m, G + g[2]!, az + uz * m], [ax + ux * m, G + g[3]!, az + uz * m], 0.06, trim); } };
     glaze(fx, z0, 0, 1, gaps, doors);
+    // White frames round the doors of the new stations, with the glass leaves standing open inside.
+    if (H.look === 'modern' || H.look === 'white') B.fine(() => { const e = dw + gap / 2; D.box(fx, G + 1.24, zc, T + 0.08, 2.48, gap + 0.04, trim, 0, 'tb'); D.box(fx, G + 2.5, zc, T + 0.08, 0.13, e * 2 + 0.2, trim); for (const s of [1, -1]) { D.box(fx, G + 1.24, zc + s * (e + 0.03), T + 0.08, 2.48, 0.14, trim, 0, 'tb'); for (const z of [zc + s * (e - 0.1), zc + s * (gap / 2 + 0.05)]) { const a = fx - f * 0.16, b = fx - f * 0.98; B.pane(a, z, b, z, G + 0.25, G + 2.0, false); for (const y of [0.13, 1.02, 2.06]) D.beam([a, G + y, z], [b, G + y, z], y < 0.5 ? 0.13 : 0.06, trim); for (const x of [a, b]) D.beam([x, G + 0.05, z], [x, G + 2.1, z], 0.06, trim); } } });
     // Other walls, with openings where people walk through and windows where there is room.
     const side = (ax: number, az: number, bx2: number, bz: number, open: [number, number][], base: number) => {
       const L = Math.hypot(bx2 - ax, bz - az), g: Gap[] = open.map(([p, q]) => [Math.max(0.15, Math.min(p, q) - base), Math.min(L - 0.15, Math.max(p, q) - base), 0, 2.5]), win: Gap[] = [];
@@ -495,6 +502,14 @@ export class Station {
 const lerp = (a: [number, number], b: [number, number], x: number) => (Math.abs(b[0] - a[0]) < 1e-6 ? b[1] : a[1] + (b[1] - a[1]) * Math.min(1, Math.max(0, (x - a[0]) / (b[0] - a[0]))));
 
 /** Ring around everything a station owns, in world corners. */
+/** The map leaves strips of grass and gravel in the sidewalk before some of the entrances. */
+export function forecourt(w: World, st: Station) {
+  if (!st.style.at) return;
+  const [x0, x1] = st.plan.house.box, f = st.plan.house.face, a = f > 0 ? x1 - 2 : x0 + 2, all = [st.plan.house.box, ...st.plan.yard], z0 = Math.min(...all.map((b) => b[2])) - 3, z1 = Math.max(...all.map((b) => b[3])) + 3;
+  const q = [[a, z0], [a + f * 10, z0], [a + f * 10, z1], [a, z1]].map(([x, z]) => st.world(x, z)), X = q.map((p) => p[0]), Z = q.map((p) => p[1]), box = [Math.min(...X), Math.min(...Z), Math.max(...X), Math.max(...Z)];
+  const soft = new Set<number>([C.LAWN, C.GRASS, C.MEADOW, C.FLOWERS, C.PATH, C.BALLAST]);
+  w.onChunk.push((c, on) => { if (on) reclass(c, box, (k) => (soft.has(k) ? C.SIDEWALK : k), 9); });
+}
 export function ground(st: Station, b: Box): [number, number][] { return [[b[0], b[2]], [b[1], b[2]], [b[1], b[3]], [b[0], b[3]]].map(([x, z]) => st.world(x, z)); }
 
 /** Clear mapped decks, trees and cars where the station stands, and street furniture where people walk. */

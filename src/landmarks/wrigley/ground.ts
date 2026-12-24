@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { HeightGrid } from '../../world/build/ground';
 import { C, RAISE } from '../../world/classes';
 import type { Chunk, World } from '../../world/world';
+import { reclass } from '../reclass';
 import { CONCOURSE_Y, DIAMOND, DUGOUTS, FIELD, FT, SHEFFIELD_X, S_SHOPS, at, diamondY, fieldY, inside, locate, street, toHome, type Dugout, type P2 } from './plan';
 
 /** The mapped terrain runs straight through the building: a hill where the seats are, and nothing below street level.
@@ -163,15 +164,7 @@ const BLOCK: P2[] = [[-543.5, -3026.3], [-358.6, -3021.7], [-361.5, -3227], [-66
 /** The one lawn that stays. */
 const LAWN: P2[] = [[-601.6, -3152], [-589.6, -3132.6], [-581.5, -3131.4], [-571, -3134.4], [-567.8, -3138.6], [-564.6, -3139.6], [-564.6, -3157.2], [-568.6, -3162.6], [-577.4, -3162.8], [-595.8, -3158.9], [-601.4, -3156.6]];
 function repave(c: Chunk) {
-  if (c.x0 > BX1 || c.x0 + 256 < BX0 || c.z0 > BZ1 || c.z0 + 256 < BZ0) return;
-  const here = (x: number, z: number) => x > BX0 && x < BX1 && z > BZ0 && z < BZ1 && inside(BLOCK, x, z), turns = (k: number, x: number, z: number) => PAVING.has(k) || (SOFT.has(k) && !inside(LAWN, x, z));
-  for (const o of c.group.children) if (o instanceof THREE.Mesh && !(o instanceof THREE.InstancedMesh) && o.geometry.getAttribute('cls') && o.geometry.getAttribute('normal')) {
-    const P = o.geometry.getAttribute('position'), K = o.geometry.getAttribute('cls') as THREE.BufferAttribute, I = o.geometry.index!;
-    // By triangle: a corner may be shared with a piece that stays as it is.
-    for (let t = 0; t < I.count; t += 3) { const v = [I.getX(t), I.getX(t + 1), I.getX(t + 2)]; const x = (P.getX(v[0]) + P.getX(v[1]) + P.getX(v[2])) / 3 + c.x0, z = (P.getZ(v[0]) + P.getZ(v[1]) + P.getZ(v[2])) / 3 + c.z0; if (here(x, z)) for (const i of v) if (turns(K.getX(i), x, z)) K.setX(i, C.BRICKS); }
-    K.needsUpdate = true;
-  }
-  if (c.cls) for (let i = 0; i < c.cls.length; i++) { const x = c.x0 + ((i % 512) + 0.5) / 2, z = c.z0 + (Math.floor(i / 512) + 0.5) / 2; if (here(x, z) && turns(c.cls[i], x, z)) c.cls[i] = C.BRICKS; }
+  reclass(c, [BX0, BZ0, BX1, BZ1], (k, x, z) => (inside(BLOCK, x, z) && (PAVING.has(k) || (SOFT.has(k) && !inside(LAWN, x, z))) ? C.BRICKS : k));
 }
 
 function regrade(c: Chunk) {

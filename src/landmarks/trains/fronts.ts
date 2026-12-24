@@ -4,9 +4,17 @@ import type { Station } from './station';
 
 /** Street fronts of single stations, set before the plain wall of the station house, after photos. */
 interface Front { /** Floor, face of the wall, the way it looks, its middle, width and height, half the width of the doors. */ G: number; fx: number; f: number; zc: number; W: number; h: number; half: number; trim: number }
+/** An eye laid in small tiles round a tapered column: lid, white, and rings of the iris, each a little before the last. */
+function eye(B: Kit, x: number, G: number, z: number, y: number, s: number, f: number) {
+  const r = (h: number) => 0.34 + h * 0.0387, at = (u: number, h: number, e: number) => { const R = r(h) + e, a = u / r(y); return [x + f * Math.cos(a) * R, G + h, z + Math.sin(a) * R]; };
+  const lens = (w: number, tall: (t: number) => number, c: number, e: number, n: number) => { for (let i = 0; i < n; i++) { const a = -1 + (2 * i) / n, b = -1 + (2 * (i + 1)) / n, p = [at(b * w, y - tall(b), e), at(a * w, y - tall(a), e), at(a * w, y + tall(a), e), at(b * w, y + tall(b), e)]; if (f < 0) p.reverse(); B.draw.quad(p[0], p[1], p[2], p[3], c, M.GLOSS); } };
+  const lid = (h: number) => (t: number) => h * Math.cos((t * Math.PI) / 2), round = (R: number) => (t: number) => R * Math.sqrt(Math.max(0, 1 - t * t));
+  lens(0.42 * s, lid(0.25 * s), 0x4d3b2c, 0.006, 8); lens(0.36 * s, lid(0.2 * s), 0xb9cbd6, 0.012, 8);
+  for (const [R, c, e] of [[0.2, 0x3f5f45, 0.018], [0.155, 0x8a4a2e, 0.024], [0.11, 0x2f6f8a, 0.03], [0.066, 0xc98a3a, 0.036]]) lens(R * s, round(R * s), c, e, 6);
+}
 /** Draws what belongs before the wall. Says how far out the name hangs and, if it is not the usual one, its width, its height as a share of that, and how high. */
 export function dress(st: Station, B: Kit, { G, fx, f, zc, W, h, half, trim }: Front): { out: number; wide?: number; tall?: number; y?: number } {
-  const D = B.draw, X = (d: number) => fx + f * d, brick = 0x8f4437;
+  const D = B.draw, X = (d: number) => fx + f * d, brick = 0x8a5348;
   /** Flat roof over the doors on two rods. */
   const porch = (w: number, c: number) => { D.box(X(0.95), G + 2.86, zc, 1.9, 0.14, w, c); D.box(X(0.95), G + 2.77, zc, 1.5, 0.04, w - 0.6, 0xf6efdd, M.LAMP, 't'); for (const e of [1, -1]) D.beam([X(0.1), G + 3.8, zc + e * (w / 2 - 0.15)], [X(1.7), G + 2.93, zc + e * (w / 2 - 0.15)], 0.05, st.style.beam); };
   switch (st.plan.id) {
@@ -24,9 +32,9 @@ export function dress(st: Station, B: Kit, { G, fx, f, zc, W, h, half, trim }: F
     case 'irving-park': D.box(X(0.1), G + 3.62, zc, 0.36, 0.5, W + 0.3, trim); porch(6.5, 0xe9eae6); return { out: 0.2, wide: 5.4, y: 3.62 };
     case 'addison-red': porch(6.1, 0xf0f0ec); D.box(X(0.1), G + 3.66, zc, 0.4, 0.62, W + 0.3, 0xc3c8c6); D.box(X(0.32), G + 3.3, zc, 0.06, 0.12, W + 0.3, 0xc60c30); return { out: 0.22, wide: 5, y: 3.68 };
     case 'belmont': {
-      // A band of brushed steel over the whole front, light beams behind it, white tapered columns with bands of small tiles.
+      // A band of brushed steel over the whole front, light beams behind it, white tapered columns that watch the street with eyes of small tiles.
       D.box(X(0.3), G + 3.62, zc, 0.6, 1.02, W + 0.7, 0xc6cbcc, M.GLOSS); D.box(X(0.32), G + 3.08, zc, 0.7, 0.07, W + 0.8, 0x8d9699); for (let i = 0; i < 9; i++) D.box(X(-1.6), G + 4.35, zc - W / 2 + 1.2 + (i * (W - 2.4)) / 8, 5.6, 0.36, 0.2, 0xb9c0c2);
-      for (const e of [1, -1]) { const z = zc + e * (half + 3.4), x = X(1.15), q = (y: number, r: number, c: number, y2: number, r2: number) => D.cyl(x, z, G + y, G + y2, r, r2, 14, c, 0, false); q(0, 0.34, 0xecebe4, 3.1, 0.46); for (const [y, c] of [[0.8, 0x2f6f8a], [1.5, 0xc9822e], [2.2, 0x7a3a62]] as const) { q(y, 0.38 + y * 0.036, c, y + 0.28, 0.39 + y * 0.036); q(y + 0.09, 0.392 + y * 0.036, 0xf3e6b8, y + 0.19, 0.4 + y * 0.036); } B.post(x, z, 0.45, G, G + 3.1); }
+      for (const e of [1, -1]) { const z = zc + e * (half + 3.4), x = X(1.15); D.cyl(x, z, G, G + 3.1, 0.34, 0.46, 16, 0xecebe4, 0, false); D.cyl(x, z, G, G + 0.12, 0.4, 0.38, 16, 0x8d9699, 0, false); B.post(x, z, 0.45, G, G + 3.1); for (const [y, s] of [[0.86, 0.8], [1.58, 0.92], [2.36, 1.05]]) eye(B, x, G, z, y, s, f); }
       return { out: 0.52, wide: 11.6, tall: 0.074, y: 3.64 };
     }
     case 'sheridan': {
