@@ -1,6 +1,6 @@
 # plane: the seaplane, seven courses in the air, and what one does with it off the jetty
 
-Branch `claude/v2-plane`, with `claude/v2-race` (2fd95e6) and the common branch (e556a0c) merged. Replaces `plane-handover.md`.
+Branch `claude/v2-plane`, with `claude/v2-race` (8b5c99a) and the common branch (aba3ecb) merged. Replaces `plane-handover.md`.
 
 ![Ghost ahead on the Gold Coast slalom](plane-towers.jpg)
 
@@ -38,7 +38,7 @@ The courses, the easy ones first: Pylon laps, Shoreline run (inside the breakwat
 ## Tested
 
 - All 34 headless suites and the data tests pass on the merged state. `plane` 47 checks, `airraces` 46, `races` 51, `courses` 24. The check for the camera under a bridge fails without the change (2.0 m from the plane instead of 11.7 m).
-- Browser suites: see the end of this file.
+- Browser suites: twelve of thirteen pass, the list is at the end.
 - Simulated people, eight flights each with mouse, keys and thumb, median seconds:
 
 | Course | New | Some practice | Good | Medals |
@@ -82,3 +82,5 @@ The courses, the easy ones first: Pylon laps, Shoreline run (inside the breakwat
 ![Takeoff](plane-takeoff.jpg)
 
 ## Browser suites
+
+ui 25, phone 47, pad 9, ride 21, rides 10, races 26, start 15, sound 8, hands 9, exteriors 18, neighbors 37, places 5: all pass. `figures` fails in one check: a person near by has 2,352 triangles. That comes from the common branch, which fails the same check without this work.

@@ -1,5 +1,7 @@
 # Plane: handover
 
+Out of date. What is built now is in `plane.md` beside this file.
+
 State: the flight model flies in a headless bench; nothing of it can be seen or called up in the game yet. Branch `wt/plane`, commit 4ebd1e5, brief `plane.md`. Not merged with anything since 91ce124.
 
 ## Built
