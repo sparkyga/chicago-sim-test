@@ -6,7 +6,7 @@ import { FEET, MPH, STEP, carry, launch, step, tamed } from '../../src/landmarks
 import { LENGTH } from '../../src/landmarks/baseball/moves';
 import { MARK, SPEED, contact, off, say, verdict } from '../../src/landmarks/baseball/swing';
 import { Park } from '../../src/landmarks/wrigley/game/park';
-import { Derby, Practice } from '../../src/landmarks/wrigley/game/rounds';
+import { Derby, Practice } from '../../src/landmarks/baseball/rounds';
 import { AIM, HOME, YAW_OUT, diamondY, fence, fieldY, fromHome } from '../../src/landmarks/wrigley/plan';
 
 const t = suite('batting'), D = Math.PI / 180, rnd = dice(20261), gauss = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
