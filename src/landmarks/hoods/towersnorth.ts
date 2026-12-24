@@ -115,6 +115,7 @@ function n3150(H: High) {
   }
   const R: P2[] = [[901.3, -2114.4], [901.3, -2094.9], [960.4, -2095.8], [960.2, -2112.6], [951.6, -2115.5]], E = H.edges(R), W = 0xdfe1e1, y0 = 12.8, y1 = 107.8;
   H.hat(R, y0, y1, 0, 0x1d262f, M.GLOSS, 0x9c9d99); H.solid(R, y0, y1);
+  for (const e of E) H.home(e, 3.6, y0, 32, 2.88, 0.05);
   for (const [i, e] of E.entries()) { const long = i === 1 || i === 4; for (let f = 1; f < 33; f++) H.panel(e, 0, e.l, y0 + f * 2.88 - (long ? 0.12 : 0.55), y0 + f * 2.88 + (long ? 0.12 : 0.4), 0.06, long ? 0x3a4652 : 0x77828a); }
   for (const i of [1, 4]) { const e = E[i], m = Math.round(e.l / 3.6); for (let j = 0; j <= m; j++) { const s = Math.min(e.l - 0.4, Math.max(0.4, (j * e.l) / m)); H.bar(e, s - 0.4, s + 0.4, y0, y1, 0.35, W, M.CONCRETE, 0, 'tb'); } }
   // The roof hangs over a white house in four waves.
@@ -154,6 +155,7 @@ function plaza(H: High, R: P2[], y0: number, y1: number, n: number, whole: boole
   const  h = (y1 - y0) / n, O = H.inset(R, -0.12);
   H.hat(O, y0, y1, 0, G, M.GLASS, 0x8d8f8e);
   for (const e of H.edges(O)) {
+    H.home(e, 5.4, y0, n, h, 0.05);
     for (let f = 0; f <= n; f++) H.bar(e, 0, e.l, y0 + f * h - 0.3, y0 + f * h + 0.3, 0.1, A, M.CONCRETE, 0, 'lrtb');
     const c = Math.round(e.l / 5.4); for (let i = 0; i <= c * 3; i++) { const s = Math.min(e.l - 0.14, Math.max(0.14, (i * e.l) / (c * 3))), w = i % 3 ? 0.09 : 0.27; H.bar(e, s - w, s + w, y0, y1, 0.2, A, M.CONCRETE, 0, 'tb'); }
     if (whole) for (let i = 0; i <= c; i++) { const q = H.on(e, Math.min(e.l - 0.4, Math.max(0.4, (i * e.l) / c)), -0.4, 0); H.S.box(q[0], 7.3, q[2], 0.7, 4.6, 0.7, A, M.CONCRETE, 'tb'); }
@@ -276,7 +278,7 @@ function hampden(H: High) {
 /** 2500 N Lakeview: cream concrete between strips of black glass from bottom to top. The survey lost the south end, so the tower gets a skin of its own. */
 function n2500(H: High) {
   const C = 0xeee6d0, y0 = 8, y1 = 103.6, R: P2[] = [[867.2, -898.3], [885.6, -906.4], [882.8, -912.6], [883.2, -915.6], [880.4, -921.3], [882.3, -922.2], [878.4, -930.3], [879.9, -931.1], [873.7, -944], [857, -936.2], [863.9, -911.9]], E = H.edges(R);
-  H.hat(R, y0, y1 - 1.6, 0, 0x262a2f, M.GLASS, 0xc2bba8); H.band(R, y1 - 2.6, y1, 0.42, C, M.CONCRETE); H.solid(R, y0, y1);
+  H.hat(R, y0, y1 - 1.6, 0, 0x262a2f, M.GLASS, 0xc2bba8); H.band(R, y1 - 2.6, y1, 0.42, C, M.CONCRETE); H.solid(R, y0, y1); for (const e of E) H.home(e, 3.2, y0, 34, 2.76, 0.09);
   // The ends are broad, narrow, broad. The sides step out four times, each step with piers and red-brown balconies between them.
   for (const [i, F] of [[0, [[0, 5.2], [8.2, 11.6], [14.6, 20.1]]], [8, [[0, 4.8], [7.6, 10.8], [13.6, 18.4]]]] as [number, P2[]][]) for (const [s, t] of F) H.bar(E[i], s, Math.min(t, E[i].l), y0, y1 - 2, 0.4, C, M.CONCRETE, 0, 'tb');
   for (const i of [1, 3, 5, 7, 9, 10]) {
