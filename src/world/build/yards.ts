@@ -28,6 +28,7 @@ export interface YardGeo {
 /** A set of classes that can be asked a million times. -1, beyond the border, is in none. */
 class Kinds { private t = new Uint8Array(257); constructor(list: number[]) { for (const c of list) this.t[c + 1] = 1; } has(c: number) { return this.t[c + 1] === 1; } }
 const SOFT = new Kinds([C.LAWN, C.GRASS, C.MEADOW, C.FLOWERS, C.DIRT]), WALK = new Kinds([C.SIDEWALK, C.PLAZA, C.PAVED, C.PATH, C.CURB]);
+const PATHS = new Kinds([C.PATH, C.TRAIL, C.STEPS]);
 const KERB = new Kinds([C.STREET, C.PAINT_WHITE, C.PAINT_YELLOW, C.PAINT_GREEN, C.CURB, C.ALLEY]);
 const HOMES = new Set<number>([STYLE.FRAME, STYLE.BRICK, STYLE.GREYSTONE, STYLE.COURTYARD, STYLE.MODERN]), LARGE = new Set<number>([STYLE.CIVIC, STYLE.CHURCH, STYLE.TOWER_OLD, STYLE.TOWER_CONCRETE, STYLE.TOWER_GLASS]);
 /** Sixteen directions. */
@@ -125,10 +126,10 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
     for (let k = 0; k < near.length; k++) { const n = near[k], X = n[0], Z = n[1], c = n[2], s = n[3], foot = n[4], dx = x - X, dz = z - Z; if (dx > 8 || dx < -8 || dz > 8 || dz < -8) continue; const d = dx * c - dz * s, w = Math.abs(dx * s + dz * c); if (d > -0.4 - r && (d < 7 && w < 0.72 + r || d < foot + 0.25 + r * 0.6 && w < STOOP.width / 2 + 0.05 + r * 0.8)) return true; }
     return false;
   }
-  /** The parts of a line across the front, u to v, that lead past no door. `d`: how far out the line runs. */
+  /** The parts of a line across the front, u to v, that lead past no door and over no path of the map. `d`: how far out the line runs. */
   function between(l: Lot, u: number, v: number, d: (t: number) => number, r: number) {
     const out: [number, number][] = []; let from = NaN;
-    for (let t = u; ; t = Math.min(v, t + 0.2)) { const shut_ = doorway(...spot(l, d(t), t), r); if (!shut_ && from !== from) from = t; if ((shut_ || t >= v) && from === from) { if (t - from > 0.5) out.push([from, shut_ ? t - 0.2 : t]); from = NaN; } if (t >= v) return out; }
+    for (let t = u; ; t = Math.min(v, t + 0.2)) { const shut_ = doorway(...spot(l, d(t), t), r) || [-0.3, 0, 0.3].some((o) => PATHS.has(on(l, d(t) + o, t))); if (!shut_ && from !== from) from = t; if ((shut_ || t >= v) && from === from) { if (t - from > 0.5) out.push([from, shut_ ? t - 0.2 : t]); from = NaN; } if (t >= v) return out; }
   }
   function solid(A: [number, number], B: [number, number], h: number) { const y = Math.min(L.y(...A), L.y(...B)); segs.push(A[0], A[1], B[0], B[1], y - 0.2, Math.max(L.y(...A), L.y(...B)) + h); }
 

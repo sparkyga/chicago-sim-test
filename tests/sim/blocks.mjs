@@ -32,7 +32,7 @@ for (let r = 0; r < rounds; r++) for (const [url, j] of some) {
   await call({ data: m });
   const ms = performance.now() - t, row = rows.get(url) ?? { ms: Infinity };
   if (res.error) throw new Error(`${url}: ${res.error}`);
-  if (!r) { first.push(ms); row.hash = sum(res.res).digest('hex').slice(0, 12); if (opt.parts) row.parts = Object.fromEntries(Object.entries(res.res).map(([k, v]) => [k, sum(v).digest('hex').slice(0, 12)])); }
+  if (!r) { first.push(ms); row.hash = sum(res.res).digest('hex').slice(0, 12); if (opt.parts) row.parts = Object.fromEntries(Object.entries(res.res).filter(([k]) => k !== 'ms').map(([k, v]) => [k, sum(v).digest('hex').slice(0, 12)])); }
   row.ms = Math.min(row.ms, ms); rows.set(url, row);
 }
 const by = [...rows].map(([u, r]) => [u.split('/').pop(), r]).sort((a, b) => a[1].ms - b[1].ms), at = (q) => by[Math.min(by.length - 1, Math.floor(q * by.length))][1].ms.toFixed(1);
@@ -40,8 +40,8 @@ console.log(`${by.length} blocks: middle ${at(0.5)} ms, nine in ten under ${at(0
 if (opt.each) for (const [u, r] of by.slice(-15)) console.log(u, r.ms.toFixed(1));
 if (opt.save) writeFileSync(opt.save, JSON.stringify(Object.fromEntries(by)));
 if (opt.check) {
-  const old = JSON.parse(readFileSync(opt.check)), other = by.filter(([u, r]) => old[u] && old[u].hash !== r.hash), parts = {};
-  for (const [u, r] of other) for (const k in r.parts ?? {}) if (r.parts[k] !== old[u].parts?.[k]) (parts[k] ??= []).push(u);
+  const old = JSON.parse(readFileSync(opt.check)), other = by.filter(([u, r]) => old[u] && (r.parts && old[u].parts ? Object.keys(old[u].parts).some((k) => k !== 'ms' && old[u].parts[k] !== r.parts[k]) : old[u].hash !== r.hash)), parts = {}; // with parts, what one version alone has does not count
+  for (const [u, r] of other) for (const k in r.parts ?? {}) if (old[u].parts?.[k] && r.parts[k] !== old[u].parts[k]) (parts[k] ??= []).push(u);
   console.log(`${by.filter(([u]) => old[u]).length - other.length} blocks as before, ${other.length} different${Object.entries(parts).map(([k, v]) => `\n  ${k}: ${v.length}, ${v.slice(0, 5).join(' ')}`).join('')}`);
 }
 process.exit(0);

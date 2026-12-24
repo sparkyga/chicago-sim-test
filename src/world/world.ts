@@ -1,4 +1,6 @@
 import { parkedShade, quad } from '../render/contact';
+import { Halos } from '../render/halos';
+import { LAMPS, P as THING } from './build/props';
 import * as THREE from 'three';
 import { C, RAISE, isWater } from './classes';
 import { CollisionWorld, inRing, slab, stoop, type Post, type Prism, type Seg, type Solids } from './collision';
@@ -11,7 +13,7 @@ import { HUNG } from './hung';
 import { LANDINGS } from './landings';
 import { treadAt, Walks } from './walk';
 import { Green } from './green';
-import { PEN, WANT, type Grown } from './build/grow';
+import { BANKS, PEN, WANT, type Grown } from './build/grow';
 import { HeightGrid, docked, type GroundGeo, type Level } from './build/ground';
 import type { BoxGeo } from './build/buildings';
 import type { FacadeGeo } from './build/facades';
@@ -107,6 +109,8 @@ export class World {
   get grove() { return this.green.grove; }
   get yards() { return this.green.yards; }
   get sprigs() { return this.green.sprigs; }
+  /** The glow around street lamps. */
+  readonly halos = new Halos();
   private cars = new Spread([{ lod: [0, 1, 2].map((l) => bodies(new THREE.BufferGeometry(), l as 0)), mat: this.mat.car, depth: parkedDepth() }, { lod: [quad(), quad(), quad()], mat: parkedShade(), flat: 2 }], true, [46, 140, 400], 1);
   /** Tiles of distant buildings, the tall ones first in each, and their trees, thinned out with distance. */
   private fars: { g: THREE.BufferGeometry; tall: number; /** Those over 20 m. */ high: number; all: number; x: number; z: number; I: number; J: number; trees: THREE.InstancedBufferGeometry | null; n: number }[] = [];
@@ -127,7 +131,7 @@ export class World {
     this.play = new Float32Array(man.play.flat());
     { const X = man.play.map((p) => p[0]), Z = man.play.map((p) => p[1]); this.span = [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)]; }
     addEventListener('online', () => { for (const k of this.failed.keys()) this.again.add(k); });
-    this.root.add(this.cars.root, this.beyond.root);
+    this.root.add(this.cars.root, this.beyond.root, this.halos.points);
     this.green = new Green(man, this.walks, (x, z) => this.mapped(x, z));
     this.root.add(this.green.root);
     U.uMask.value = byteTexture(new Uint8Array(man.nx * (man.nz + 1)), man.nx, man.nz + 1); // the last row stays 0, for what no chunk ever hides
@@ -285,6 +289,7 @@ export class World {
     // Walls: less behind the windows for phones, and wreaths and lights only in their weeks.
     const deco = U.uDeco.value > 0;
     for (const F of [this.mat.facade, this.mat.big]) if (this.lite !== !!F.defines?.LITE || deco !== !!F.defines?.DECO && F === this.mat.facade) { F.defines = { ...(F === this.mat.big ? { BIG: 1 } : deco ? { DECO: 1 } : {}), ...(this.lite ? { LITE: 1 } : {}) }; F.needsUpdate = true; }
+    for (const F of [this.mat.water, this.mat.ground]) if (this.lite !== !!F.defines?.LITE) { F.defines = this.lite ? { LITE: 1 } : {}; F.needsUpdate = true; }
     if (!this.walled && (!this.warm || U.uDeco.value >= 0)) this.prepare();
     for (const [k, c] of this.chunks) {
       const d = this.dist(c.i, c.j);
@@ -353,10 +358,11 @@ export class World {
    *  railings of bridges, which still hold people: the module draws others. `raised` takes painted lines and slivers of sidewalk and
    *  lawn out of a road the module paves, above that many metres; with `beside` only what is drawn of slivers, where the module has a sidewalk.
    *  `earth` turns bare earth into lawn, where the map still has a building site.
-   *  `posts` leaves out the posts under a canopy and the girders under a raised railroad. `swept` keeps the blanket of snow off a convex ring, `plants` yards and small plants off any. */
-  clearing(ring: [number, number][], o: { trees?: boolean; furniture?: boolean; cars?: boolean; buildings?: boolean; decks?: boolean; doors?: boolean; bare?: boolean; rails?: boolean; raised?: number; beside?: boolean; earth?: boolean; posts?: boolean; swept?: boolean; plants?: boolean } = {}) {
-    const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), { trees = true, furniture = true, cars = true, buildings = false, decks = false, doors = false, bare = false, rails = false, raised, beside = false, earth = false, posts = false, swept = false, plants = false } = o;
-    this.clearings.push({ ring, box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], what: (trees ? 1 : 0) | (furniture ? 2 : 0) | (cars ? 4 : 0) | (buildings ? 8 : 0) | (decks ? 16 : 0) | (doors ? 32 : 0) | (bare ? 64 : 0) | (rails ? 128 : 0) | (raised === undefined ? 0 : beside ? 512 : 256) | (earth ? 1024 : 0) | (posts ? 2048 : 0) | (swept ? 8192 : 0) | (plants ? PEN : 0), y: raised });
+   *  `posts` leaves out the posts under a canopy and the girders under a raised railroad. `swept` keeps the blanket of snow off a convex ring, `plants` yards and small plants off any. `banks` leaves out the walls that the map has put into
+   *  banks beside streets, with the ground on top of them: for somebody who cuts a bank back farther. */
+  clearing(ring: [number, number][], o: { trees?: boolean; furniture?: boolean; cars?: boolean; buildings?: boolean; decks?: boolean; doors?: boolean; bare?: boolean; rails?: boolean; raised?: number; beside?: boolean; earth?: boolean; posts?: boolean; swept?: boolean; plants?: boolean; banks?: boolean } = {}) {
+    const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), { trees = true, furniture = true, cars = true, buildings = false, decks = false, doors = false, bare = false, rails = false, raised, beside = false, earth = false, posts = false, swept = false, plants = false, banks = false } = o;
+    this.clearings.push({ ring, box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], what: (trees ? 1 : 0) | (furniture ? 2 : 0) | (cars ? 4 : 0) | (buildings ? 8 : 0) | (decks ? 16 : 0) | (doors ? 32 : 0) | (bare ? 64 : 0) | (rails ? 128 : 0) | (raised === undefined ? 0 : beside ? 512 : 256) | (earth ? 1024 : 0) | (posts ? 2048 : 0) | (swept ? 8192 : 0) | (plants ? PEN : 0) | (banks ? BANKS : 0), y: raised });
   }
   /** Whether a module paves the road at a point itself, on a ring of `raised` clearing. */
   paved(x: number, z: number) { return this.clearings.some((c) => c.what & 256 && inRing(new Float32Array(c.ring.flat()), x, z)); }
@@ -529,6 +535,7 @@ export class World {
       cls: (r.keep.cls as Uint8Array) ?? null, pl: (r.keep.pl as Int16Array) ?? null,
       doors: r.doors, H: new HeightGrid(r.keep.hgt as Int16Array), level: float.length ? docked(float) : null, decks: r.decks && new DeckGrid(r.decks, x0, z0),
     };
+    this.halos.add(k, headsOf(c, s));
     this.chunks.set(k, c);
     this.setMask(k, 255);
     this.stats.buildMs += r.ms;
@@ -542,7 +549,7 @@ export class World {
     this.root.remove(c.group); if (c.walls) this.split.delete(c.walls.mesh);
     c.group.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
     this.green.remove(k);
-    this.cars.remove(k);
+    this.cars.remove(k); this.halos.remove(k);
     this.collision.remove(c.solids);
     this.chunks.delete(k);
     this.setMask(k, 0);
@@ -846,6 +853,16 @@ function makePrisms(a: Record<string, Arr>, cx: number, cz: number): Prism[] {
       const z1 = pz1[q] * 0.01, canopy = bstyle[b] === 15, foot = pz0[q] <= bgmed[b] + (q === bp0[b] ? 200 : 40) ? Math.min(bbase[b], bgmed[b]) * 0.01 - 0.5 : pz0[q] * 0.01;
       out.push({ minX, minZ, maxX, maxZ, z0: canopy ? z1 - 0.5 : foot, z1, rings, roof: roofParams(a as never, q, cx, cz), style: bstyle[b] });
     }
+  }
+  return out;
+}
+
+/** Where the light of the street lamps of a chunk comes from: see furniture() in build/props.ts. */
+function headsOf(c: Chunk, size: number): number[] {
+  const { px, py, pt, pa, pv } = c.raw, out: number[] = [], q = size / 65535;
+  if (pt) for (let i = 0; i < pt.length; i++) if (pt[i] === THING.LAMP) {
+    const x = px[i] * q, z = py[i] * q, a = (pa[i] / 256) * Math.PI * 2, [, h, r] = LAMPS[pv[i]] ?? LAMPS[0], y = c.H.at(x, z) + h;
+    for (const d of pv[i] === 3 ? [1, -1] : [1]) out.push(c.x0 + x + Math.cos(a) * d * (r + 0.25), y, c.z0 + z - Math.sin(a) * d * (r + 0.25));
   }
   return out;
 }
