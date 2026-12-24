@@ -166,6 +166,20 @@ def melody(t, p):
     return dict(low=ms.min(), high=ms.max(), step=np.mean(np.abs(d) <= 2), leap=np.mean(np.abs(d) > 7), peak=bar_of(t, t.time(at[int(ms.argmax())])), rest=rests / max(1e-9, at[-1] - at[0]), breath=longest, onward=len(leaps), same=np.mean(d == 0))
 
 
+def doubled(t, who, ns):
+    """How much of the time a lead sounds somebody else has the same note, and who. A listener then hears one voice less than was written."""
+    mine, by, both, all_ = [n for n in ns if n[4] == who], {}, 0.0, 0.0
+    for a, b, m, v, p in mine:
+        at = np.zeros(max(1, int((b - a) * 50)), bool)
+        for c, d, n, w, q in ns:
+            if q != who and n == m and min(b, d) > max(a, c) + 0.05:
+                i, j = int((max(a, c) - a) * 50), int((min(b, d) - a) * 50)
+                at[i:j] = True
+                by[q] = by.get(q, 0) + (j - i) / 50
+        both, all_ = both + at.sum() / 50, all_ + len(at) / 50
+    return both / max(all_, 1e-9), sorted(by, key=lambda q: -by[q])
+
+
 def outer(t):
     """Fifths and octaves in a row between the bass and the highest held voice, from chord to chord."""
     bass = next((p for p in t.parts.values() if p.voice in ("sub", "upright", "bass", "cello")), None)
@@ -228,6 +242,8 @@ def score(t, r):
         if p.level >= -3 and p.voice not in SUSTAIN and not p.broken and (q := melody(t, p)):
             r.say("line", q["leap"] < 0.35 and q["onward"] < 4 and q["breath"] < (t.meter * 5 if t.kind == "calm" else 99),
                   f"{p.name}: {theory.name(q['low'])} to {theory.name(q['high'])}, highest in bar {q['peak']:.0f} of {t.bars:g}, {q['step']:.0%} steps, {q['leap']:.0%} wide leaps ({q['onward']} go on the same way), silent {q['rest']:.0%}, longest phrase {q['breath']:.0f} beats", soft=True)
+            same, by = doubled(t, p.name, ns)
+            r.say("doubled", same < 0.3, f"{p.name}: {same:.0%} of the time {' and '.join(by[:2]) or 'nobody'} {'have' if len(by[:2]) > 1 else 'has'} the same note" + ("" if same < 0.3 else ": whoever leads owns the octave, move them out of it"), soft=True)
     a, M = again(t)
     r.within("again", a, L["again"], " of the bars were there before, note for note", "{:.2f}")
     if ns:

@@ -73,6 +73,7 @@ Name two or three things at most. A track that wants dawn, fog, the lake and a f
 - Look for the line that is hidden in the chords (sevenths and thirds that fall by steps) and give it to somebody low and quiet: `late-train.py`, the cello.
 - Warm and dark on top. Major sevenths, ninths, sus chords, modes. Few dominant sevenths that want to go home.
 - A lead lives between C4 and C6. Above that violin, celesta, music box and glass are all glare: let a warm instrument have the tune and gild it an octave higher.
+- **Whoever leads owns the octave.** Held chords and broken chords go above it or below it. This was the commonest fault in the first versions here: a horn whose every second note was already in the pad.
 - Every register has one owner. Two or three layers at a time, that come and go. Two parts in the same octave are one part too many: move one, or take it out. If a part can go, it goes.
 - The game makes the sounds of the city itself: lake, rain, wind, crickets, trains. A track does not repeat them. Hiss, crackle and waves cost more than they give; use one for a few bars at most.
 - The game rings on top of it: the gates of a race are C D E G A, a find is C E G, a fanfare C major. Races therefore live in A minor, D dorian, C, F or G; elsewhere the music only steps back for a second.
@@ -92,6 +93,7 @@ Name two or three things at most. A track that wants dawn, fog, the lake and a f
 | strangers, hanging | Long notes outside chord and key, or a half step above a chord note |
 | parallels | Bass and top of the pad move in fifths or octaves. Let one of them stay |
 | line | For parts at level -3 or louder: range, steps against leaps, where the highest note is (once, after the middle), how much is silent, the longest phrase in beats |
+| doubled | How much of the time another part holds the lead's own note. Then one hears one voice less than is written. Move held and broken chords out of the lead's octave |
 | again | Share of bars that are exact copies |
 | balance | Ten octaves against the reference: the middle between the trailer and 77 pieces by people. The limits are where nine out of ten of those stay: dark is fine, too much between 200 and 700 Hz is not. Mend it in the score: too many instruments between C3 and C4 |
 | mud, harsh, whistle | Moments when 200 to 400 Hz stands alone, when a third between 2 and 5 kHz jumps out, or one overtone does. `check.py <id> --at 89` lists the strongest tones of every part at that second. Often the part simply plays too high; else a bell cut helps: `fx=[tone(("bell", 2900, -5, 0.8))]` |
