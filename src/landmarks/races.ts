@@ -3,14 +3,15 @@ import type { Game } from '../game/game';
 import { stamp } from '../game/race';
 import type { Run } from '../game/race/ghost';
 import { stand } from '../game/race/stand';
+import { AIR } from './races/air';
 import { STANDS, WATER } from './races/water';
 
-/** Races on the water, each with the place where it is entered, and three people who have to do with them. */
+/** Races on the water and in the air, each with the place where it is entered, and three people who have to do with those on the water. The boards for the air are in seaplanes.ts. */
 export function races(g: Game) {
   const R = g.races, best = (id: string) => R.best(id), winter = (q: Game) => q.stage.conditions.snowCover > 0.25;
-  R.add(...WATER);
+  R.add(...WATER, ...AIR);
   // Fast runs to race against. They come a moment later, so that nobody waits for them at the start.
-  void import('./races/ghosts.json').then((m) => { Object.assign(R.gold, m.default as Record<string, Run>); }, () => { /* offline: then without */ });
+  for (const file of [import('./races/ghosts.json'), import('./races/airghosts.json')]) void file.then((m) => { Object.assign(R.gold, m.default as Record<string, Run>); }, () => { /* offline: then without */ });
   for (const [id, at] of Object.entries(STANDS)) stand(g, id, at);
   g.locals.add(
     {

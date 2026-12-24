@@ -70,7 +70,7 @@ export function kiosk(g: Game) {
 
 ### Surfaces
 
-`M` in `src/game/art.ts` is the last argument of drawing calls: BRICK, STONE, BOARDS, CONCRETE, TILE, IVY (follows the season), FABRIC, CHAINLINK (use `solid(S, true)`), CORRUGATED, LOUVER, CHECKER, POOL, FOLIAGE, SHINGLE, ROCK, MOWN; LAMP and SIGN glow at night, LIT is bright at any hour, GLASS is dark reflecting glass, GLOSS is shiny. `PANE` is the shared see-through glass material. `sign()`, `paint()` and `panel()` make lettering and artwork.
+`M` in `src/game/art.ts` is the last argument of drawing calls: BRICK, STONE, BOARDS, CONCRETE, TILE, IVY (follows the season), FABRIC, CHAINLINK (use `solid(S, true)`), CORRUGATED, LOUVER, CHECKER, POOL, FOLIAGE, SHINGLE, ROCK, MOWN; LAMP and SIGN glow at night, LIT is bright at any hour, GLASS is dark reflecting glass, GLOSS is shiny, SHOW is shiny too and stays readable at night, for what has to be seen from far away. `PANE` is the shared see-through glass material. `sign()`, `paint()` and `panel()` make lettering and artwork.
 
 ### Light indoors
 
@@ -85,11 +85,7 @@ A closed interior needs a `Room`: `{ x, z, a, hx, hz, y0, y1, color, level, keep
 - On a phone the button for getting off a vehicle has its own code, `Leave`, so that it never triggers what a prompt offers. A key that was taken away (a locked phone, a call, a menu) is not a key that was let go: ask `g.input.slipped(code)` before acting on a release.
 - Input: `g.input.hit('Space')`, `held`, `eat`, `move()` for the direction keys or thumb stick, `key(code, name, label)` for the list. A press is seen in the next frame. Whatever goes by time subtracts `g.input.late(code)`, the seconds between the press or the release and that frame: at 30 frames a second it is up to 33 ms.
 - `g.quests.complete(id)`, `has(id)`; `g.progress.gain(n, 'why')`; `g.store.data.counts[k]` and `best[k]` for anything to remember, then `g.store.touch()`.
-<<<<<<< HEAD
-- An act with `easy: true` ends by itself when the player calls a vehicle. In first person the figure is hidden; `landmarks/courts/hands.ts` draws a pair of arms for something held in the hands.
-=======
-- An act with `easy: true` ends by itself when the player calls a vehicle. In first person the figure is hidden; `landmarks/courts/hands.ts` draws a pair of arms for something held in the hands. An act that poses the figure itself and puts the camera where its eyes are returns `'own'` from `view`: then the whole body is drawn but the head.
->>>>>>> origin/claude/happy-hawking-wbnfga
+- An act with `easy: true` ends by itself when the player calls a vehicle. In first person the figure is hidden, or `own: 'own'` draws it without its head and `own: 'legs'` without head and arms; its neck then belongs 13 cm behind the camera and 17 cm below. `landmarks/courts/hands.ts` draws a pair of arms for something held in the hands. An act that poses the figure itself and puts the camera where its eyes are returns `'own'` from `view`: then the whole body is drawn but the head.
 - An act with `game: '<id>'` is a small game: unlock messages wait until it is over, and on a phone the small map, the street sign and the buttons at the top make room for it.
 - A small game with a best result: `g.games.add({ id, name, say, low?, x, z, look?, spots?, medals?, top? })` when the module registers, `g.games.result(id, value)` at the end of a round. It handles records, XP (20 for the first round, 10 for a new best, three times a day at most; 30, 50 and 80 for each medal, once) and the journal. `top` is a fourth medal, 100 XP, that nobody hears of before reaching it.
 - At the end of a round every small game shows the same card: `card(g).show({ title, big: '17', unit: 'of 30', ...judge(g, id, 17), dots, facts, who, says })` from `src/ui/card.ts`. `judge` hands the result to `g.games` and gives the medal, the difference to the best and what the next medal asks for. The card goes away after 8 seconds or with `close()`; its keys (Space "Again", E "Leave") belong into the `keys` of the act. `art` draws a little picture of the round. A number in the `keys` of an act belongs to the act, not to the vehicles.
@@ -194,6 +190,14 @@ stand(g, 'oval', { x: 2318, z: 789, a: -Math.PI / 2, jetty: 9.5 }); // src/game/
 - Boats: `src/game/boats.ts`. The table `FEEL` says how each one answers. `node tests/tools/race.mjs feel` puts that into numbers.
 - After a change to a boat or a course the recorded runs and the medals are wrong. In this order: `node tests/tools/race.mjs tune 60 <ids>` searches fast lines for the bot, `people 6 <ids>` sends a beginner, someone with practice and a good driver round, the medals go into the course, `ghosts <ids>` records the runs that ship with the game, and the suites `races` and `courses` check all of it. Medals: the fourth just above the bot's best line, gold for a good run without mistakes, silver for some practice, bronze for whoever gets round.
 - `g.races.gold[id]` takes a fast run that ships with the game. It drives at the pace of the next medal, and as it was recorded once gold is won. A ghost has a colour of its own and draws its line behind it, 1.6 seconds long (`race/ghost.ts`, `race/ribbon.ts`). `tests/browser/races.cjs` checks that one can see it, and races by touch and by controller.
+- In the air (`src/landmarks/races/air.ts`): `y: [lowest, highest]` above the water or ground under a gate; `pylons`, `left`, `right` and the finish are as tall as the highest one may fly. `line: [right of the middle, height]` is where the dotted line goes through: near the inner pylon, over a bridge. It must be clear of everything, the suite `airraces` flies along it. A `rule` with its own `tint` asks for something on the way through, such as flying on edge.
+- After a change to an air course or to `src/game/flight.ts`: `.v2/tools/plane/bot.mjs` searches the best line, `ghosts.mjs` records the fast run from it, `people.mjs` lets simulated people with mouse, keys and thumb fly the course and says who misses which gate. Then set the medals.
+
+## Flights
+
+`new Sortie(g, title, from, { update, board, again, news, view, end, game })` in `src/landmarks/seaplanes/sortie.ts` puts the player into a lent seaplane, on the water or in the air, and brings them back to the jetty. `board` is a clock or a score at the top, `news` hears what happens to the plane (`loop`, `roll`, `down`, `splash` and so on), `over = true` ends a round and leaves only the keys that are still needed. `controls()` in `src/game/pilot.ts` gives the keys of the plane for keyboard, phone and controller.
+
+Spray, wakes and smoke can be used by anything: `Spray` (whole sheets of water, up to as many as asked for), `Wake` (a ribbon behind something that floats), `Smoke` (a trail that hangs in the air), all in `src/render/`.
 
 ## People
 

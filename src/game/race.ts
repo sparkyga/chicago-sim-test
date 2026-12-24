@@ -8,8 +8,9 @@ import { Replay, Shade, Shelf, spot, Tape, TINT, type Run, type Spot } from './r
 import { Marks } from './race/marks';
 import { pages } from './race/page';
 import { build, swell, type Bumps } from './race/bumps';
-import { Panel } from './race/panel';
+import { DONE, Panel } from './race/panel';
 import { Ribbon } from './race/ribbon';
+import { controls } from './pilot';
 import { byId, type Vehicle } from './vehicles';
 import type { Mark as MapPin } from '../ui/map';
 import './race.css';
@@ -36,6 +37,8 @@ export interface Gate {
   must?: boolean;
   /** One colour for both pylons, for gates with a rule of their own. */
   tint?: number;
+  /** In the air: where a good run goes through, in metres right of the middle and metres of height. The dotted line follows it. */
+  line?: [number, number];
   /** What stands here, in a word or two. Shown with the split time. */
   name?: string;
   /** Looked at on the way through. A text is a mistake and costs as much as a miss: 'Wings level'. */
@@ -252,7 +255,7 @@ export class Races {
     const now = this.list.map((c) => `${c.id}${this.best(c.id) ?? ''}`).join();
     if (this.kept && now === this.keptFor) return this.kept;
     this.keptFor = now;
-    return (this.kept = this.list.filter((c) => !c.after).map((c) => { const b = this.best(c.id), m = this.medal(c.id) as 0 | 1 | 2 | 3 | 4; return { x: c.at.x, z: c.at.z, name: c.name, sub: b === null ? 'Race, not driven yet' : `Race, best ${stamp(b)}${m ? `, ${MEDALS[m].toLowerCase()}` : ''}`, what: c.line, icon: 'flag' as const, medal: m, ...(c.at.look ? { look: c.at.look } : {}), act: ['Race', () => this.begin(c.id)] as [string, () => void] }; }));
+    return (this.kept = this.list.filter((c) => !c.after).map((c) => { const b = this.best(c.id), m = this.medal(c.id) as 0 | 1 | 2 | 3 | 4; return { x: c.at.x, z: c.at.z, name: c.name, sub: b === null ? `Race, not ${DONE[c.kind]} yet` : `Race, best ${stamp(b)}${m ? `, ${MEDALS[m].toLowerCase()}` : ''}`, what: c.line, icon: 'flag' as const, medal: m, ...(c.at.look ? { look: c.at.look } : {}), act: ['Race', () => this.begin(c.id)] as [string, () => void] }; }));
   }
   /** The same marks the other way round, or the way one began with: another course at the same place, if there is one. */
   other(c: Course): Course | null { return c.after ? this.list.find((q) => q.id === c.after && !q.after) ?? null : this.list.find((q) => q.after === c.id) ?? null; }
@@ -287,9 +290,9 @@ export class Race {
     this.plan = layout(course);
     this.total = this.plan.length * (course.laps ?? 1);
     this.rival = races.rival(course.id);
-    this.marks = new Marks(g.world, this.plan, course.name, course.kind === 'water', course.laps);
+    this.marks = new Marks(g.world, this.plan, course.name, course.kind === 'water', course.laps, course.kind === 'air' ? course.start : undefined);
     const hop = course.rides.map(byId).find((d) => d.jump), keys: Key[] = [];
-    if (course.rides[0] === 'plane') { if (g.hud.touch) keys.push(key('KeyQ', 'Q', 'Trick'), key('KeyS', 'S', 'Slower')); else keys.push(key('Space', 'Space', 'Up'), key('KeyC', 'C', 'Down'), key('KeyQ', 'Q', 'On edge')); } else if (course.kind === 'air') keys.push(key('Space', 'Space', 'Up'), key('KeyC', 'C', 'Down')); else if (course.kind !== 'foot') keys.push(key('Space', 'Space', hop ? 'Hop' : course.kind === 'water' ? 'Slide' : 'Brake'));
+    if (course.rides[0] === 'plane') keys.push(...controls(g.hud.touch, g.input.padded, 'On edge')); else if (course.kind === 'air') keys.push(key('Space', 'Space', 'Up'), key('KeyC', 'C', 'Down')); else if (course.kind !== 'foot') keys.push(key('Space', 'Space', hop ? 'Hop' : course.kind === 'water' ? 'Slide' : 'Brake'));
     keys.push(key('KeyR', 'R', 'Restart'), key('KeyE', 'E', 'Leave'), key('KeyV', 'V', 'View'));
     this.act = { title: course.name, keys, drives: true, music: 'race', run: course.kind === 'air' ? 'Faster' : course.kind === 'foot' ? 'Run' : '', update: (dt) => this.step(dt), view: (dt, cam) => this.view(dt, cam), cancel: () => this.stop() };
     this.bar = { title: course.name, keys };
@@ -325,7 +328,7 @@ export class Race {
 
   /** Onto the starting place, with nothing driven yet. */
   private grid() {
-    const { g, course: c, v } = this, s = c.start, P = g.player, W = g.world, y = c.kind === 'water' ? W.surface(s.x, s.z).y : W.floor(s.x, s.z, W.surface(s.x, s.z).y + 2).y + (s.y ?? 0);
+    const { g, course: c, v } = this, s = c.start, P = g.player, W = g.world, up = W.surface(s.x, s.z), y = (c.kind === 'water' || (c.kind === 'air' && up.water) ? up.y : W.floor(s.x, s.z, up.y + 2).y) + (s.y ?? 0);
     if (v) { v.place(s.x, y, s.z, s.yaw); v.hold = true; v.auto = null; v.grounded = !s.y; }
     [P.x, P.y, P.z] = [s.x, y, s.z]; P.vx = P.vy = P.vz = 0; P.yaw = s.yaw; P.pitch = -0.12; P.eyeY = y + 1.66; P.autoRun = false;
     this.t = this.extra = this.next = this.misses = 0; this.splits.length = this.laps.length = 0;
@@ -367,7 +370,7 @@ export class Race {
     else if (this.state === 'run') this.run(dt);
     for (const q of this.scenes) q.update?.(dt, this);
     const n = this.plan.length, go = this.state !== 'over', i = go && this.next < this.total ? this.next % n : -1, j = go && this.next + 1 < this.total ? (this.next + 1) % n : -1;
-    this.marks.update(dt, i, j, this.rise, wind, g.stage.renderer.domElement.height, g.stage.camera.position);
+    this.marks.update(dt, i, j, this.rise, wind, g.stage.renderer.domElement.height, g.stage.camera.position, this.now, g.settings.hints && this.state !== 'fly');
     this.follow();
     this.hint.t -= dt;
     this.races.panel.run(this, this.hint.t > 0 ? this.hint : null, this.held / HOLD, this.holding);
@@ -440,7 +443,7 @@ export class Race {
     const s = Math.sin(v.yaw), c = Math.cos(v.yaw);
     for (const o of v.def.off) {
       const p = M.hit(v.x - s * o, v.z - c * o, v.def.r);
-      if (!p || (this.course.kind === 'air' && v.y - p.y > 26)) continue;
+      if (!p || (this.course.kind === 'air' && v.y - p.y > p.h + 1)) continue;
       const w = Math.hypot(v.vx, v.vz);
       M.knock(p, v.vx, v.vz); v.slow(0.84); this.touched = 0.5;
       audio.play('bump', Math.min(0.8, 0.2 + w / 26));
