@@ -1,5 +1,6 @@
 import { M } from '../../game/art';
-import type { Kit } from '../exteriors/kit';
+import { win } from '../exteriors/facade';
+import { box, write, type Kit } from '../exteriors/kit';
 import * as P from './parts';
 
 const CUT = M.CONCRETE;
@@ -22,4 +23,35 @@ export function yondorf(k: Kit) {
 export function willow(k: Kit) {
   k.cast = 90; const p = k.at(1248.2, 643.2, -Math.PI / 4), G = 0x77716c; P.cornerTurret(p, { r: 1.85, y0: 4, y1: 11.9, floors: 2, top: 'flat', rise: 0.5, wall: G, code: M.GLOSS, trim: 0x8b857f, finial: 'none' });
   const D = p.draw; D.cyl(1.35, 0, 0, 0.5, 0.26, 0.22, 10, 0x4b3a30); D.cyl(1.35, 0, 0.5, 3.3, 0.13, 0.12, 10, 0x5a463a); D.cyl(1.35, 0, 3.05, 3.4, 0.14, 0.27, 10, 0x4b3a30); p.post(1.35, 0, 0.2, 0, 3.3);
+}
+/** Church of the Three Crosses, after a photo of 1974: a brick fin that slopes down to the roof, a band of high windows under metal, and a slim steel frame with crosses in it that holds a bell. */
+export function threecrosses(k: Kit) {
+  k.cast = 120; const BR = 0x9a7663, STEEL = 0x4a3a32, METAL = 0x6b6660, y = 5.6, p = k.wall(1014.1, 400, 1006.93, 400.23, 6.62), S = p.draw;
+  S.quad([0.06, -0.5, 3.6], [0.06, -0.5, -3.6], [0.06, y + 0.1, -3.6], [0.06, y + 0.1, 3.6], BR, M.BRICK); // no windows behind the letters
+  p.board(6.3, 0.62, (c, W, H) => { c.clearRect(0, 0, W, H); write(c, 'CHURCH OF THE THREE CROSSES', W / 2, H / 2, W * 0.98, H * 0.86, '#2e2622'); }, 0.12, 3.4, 0, { cut: true, key: 'three', px: 64 });
+  // The fin at the end of that wall: high toward the street, down to the roof behind.
+  const z = -3.75, w = 0.55, F = [[0.5, -0.4], [0.5, 8.6], [-1.2, 8.6], [-7.5, y + 0.2], [-7.5, -0.4]]; for (const s of [1, -1]) for (let i = 1; i < 4; i++) { const a = [F[0][0], F[0][1], z + s * w], b = [F[i][0], F[i][1], z + s * w], c = [F[i + 1][0], F[i + 1][1], z + s * w]; if (s > 0) S.tri(a, b, c, BR, M.BRICK); else S.tri(a, c, b, BR, M.BRICK); }
+  for (let i = 0; i < 3; i++) { const [a, b] = [F[i], F[i + 1]]; S.quad([a[0], a[1], z + w], [a[0], a[1], z - w], [b[0], b[1], z - w], [b[0], b[1], z + w], BR, M.BRICK, true); } p.block([[-7.5, z - w], [0.5, z - w], [0.5, z + w], [-7.5, z + w]], -0.4, y + 0.6);
+  // High windows over the hall, a metal roof on them.
+  const h = k.at(999, 413, 0.02, 6.62), D = h.draw; D.box(0, y + 0.95, 0, 21, 1, 8, 0x3a464b, M.WINDOW, 'tb'); for (let i = 0; i <= 14; i++) for (const s of [1, -1]) D.box(-10.5 + i * 1.5, y + 0.95, s * 4, 0.12, 1, 0.12, METAL); D.box(0, y + 0.3, 0, 21.2, 0.5, 8.2, BR, M.BRICK, 'b'); D.box(0, y + 1.65, 0, 22, 0.45, 9, METAL, M.CORRUGATED); h.block([[-11, -4.5], [11, -4.5], [11, 4.5], [-11, 4.5]], y - 0.2, y + 1.88);
+  // The bell frame.
+  const t = k.at(1003.4, 398.6, 0.1), T = t.draw, H = 10.5, r = 0.75, g = t.under(0, 0); for (const a of [1, -1]) for (const b of [1, -1]) { T.box(a * r, g + H / 2, b * r, 0.13, H, 0.13, STEEL); t.post(a * r, b * r, 0.1, g, g + H); } for (const v of [H, H - 1.6, H - 3.2]) for (const s of [1, -1]) { T.box(0, g + v, s * r, r * 2, 0.13, 0.13, STEEL); T.box(s * r, g + v, 0, 0.13, 0.13, r * 2, STEEL); }
+  for (const s of [1, -1]) { T.box(s * r, g + H - 1.6, 0, 0.1, 3.2, 0.1, STEEL); T.box(0, g + H - 1.6, s * r, 0.1, 3.2, 0.1, STEEL); } T.cyl(0, 0, g + 5.4, g + 6.2, 0.46, 0.24, 12, 0x7a6a45, M.METAL); T.ball(0, g + 6.2, 0, 0.24, 0.18, 0.24, 8, 0x7a6a45, M.METAL); T.box(0, g + 6.45, 0, r * 2, 0.12, 0.14, STEEL); T.box(0, g + 0.2, 0, 2.3, 0.7, 2.3, BR, M.BRICK, 'b'); t.block([[-1.15, -1.15], [1.15, -1.15], [1.15, 1.15], [-1.15, 1.15]], g - 0.2, g + 0.55);
+}
+/** The Old Town Ale House, 219 West North Avenue, after photos: a front of dark green wood with small white-framed windows, a green awning, a sign on chains, above it two bays of pale green metal. */
+export function alehouse(k: Kit) {
+  k.cast = 60; const W = 7.6, p = k.wall(1201.9, 996.88, 1194.1, 996.98), S = p.draw, G = 0x2b3a33, PALE = 0x9db8a4, GOLD = 0xb9964e, H = 4.1;
+  S.box(0.1, H / 2 - 0.1, 0, 0.2, H + 0.2, W, G, 0, 'k'); S.box(0.16, H + 0.1, 0, 0.42, 0.2, W + 0.1, 0x22302a, 0, 'k');
+  const sash = (z: number, y: number, w: number, h: number) => win(S, 0.21, y, z, w, h, { cols: 1, rows: 1, frame: 0xe8e6dc, trim: G, sill: false, lit: true, bar: 0.055 });
+  for (const s of [1, -1]) for (let i = 0; i < 3; i++) { const z = s * (1.15 + i * 0.86); sash(z, 1.75, 0.66, 0.62); sash(z, 1.02, 0.66, 0.62); S.box(0.24, 0.5, z, 0.08, 0.62, 0.66, 0x34463d, 0, 'k'); }
+  S.box(0.2, 1.2, 0, 0.06, 2.4, 1.05, 0x141a17, 0, 'k'); for (const z of [-3.65, -0.65, 0.65, 3.65]) S.box(0.26, H / 2, z, 0.16, H, 0.2, 0x34463d, 0, 'k');
+  const T = p.thin, AW = 0x1f5a42; T.quad([0.2, 3.6, 3.6], [1.15, 2.8, 3.6], [1.15, 2.8, -3.6], [0.2, 3.6, -3.6], AW, M.FABRIC); T.quad([1.15, 2.42, 3.6], [1.15, 2.42, -3.6], [1.15, 2.75, -3.6], [1.15, 2.75, 3.6], AW, M.FABRIC); for (const z of [3.6, -3.6]) T.quad([0.2, 3.5, z], [0.2, 2.42, z], [1.15, 2.42, z], [1.15, 2.75, z], AW, M.FABRIC);
+  p.board(6.6, 0.56, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'OLD TOWN ALE HOUSE', w * 0.54, h / 2, w * 0.84, h * 0.82, '#f2efe4'); write(c, '219', w * 0.05, h / 2, w * 0.08, h * 0.5, '#f2efe4'); }, 0.72, 3.24, 0, { lean: 0.87, cut: true, key: 'ale' });
+  S.beam([0.1, 4.2, 2.9], [1.9, 4.2, 2.9], 0.06, 0x23282a); S.box(1.2, 3.62, 2.9, 1.15, 0.95, 0.1, G); for (const s of [1, -1]) { p.board(1.05, 0.85, (c, w, h) => { box(c, 0, 0, w, h, '#26332d'); write(c, 'ALE', w / 2, h * 0.32, w * 0.6, h * 0.32, '#e9efe6'); write(c, 'HOUSE', w / 2, h * 0.7, w * 0.78, h * 0.32, '#e9efe6'); }, 1.2, 3.62, 2.9 + s * 0.06, { a: s > 0 ? -Math.PI / 2 : Math.PI / 2, key: 'hang' }); S.beam([1.2 + s * 0.45, 4.1, 2.9], [1.2 + s * 0.45, 4.2, 2.9], 0.03, 0x23282a); }
+  for (const z of [2.05, -2.05]) { // the bays
+    const w = 2.5, d = 0.8, R: [number, number][] = [[0, z + w / 2], [d, z + w / 2 - 0.6], [d, z - w / 2 + 0.6], [0, z - w / 2]], y0 = 4.7, y1 = 13.9; p.block(R, y0, y1);
+    for (let i = 0; i < 3; i++) { const [a, b] = [R[i], R[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]); p.frame((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, Math.atan2(-(b[0] - a[0]), -(b[1] - a[1]))); S.quad([0, y0, l / 2], [0, y0, -l / 2], [0, y1, -l / 2], [0, y1, l / 2], PALE); S.quad([0.02, y1, l / 2], [0.02, y1, -l / 2], [-0.4, y1 + 0.5, -l / 4], [-0.4, y1 + 0.5, l / 4], PALE); S.quad([-0.45, y0 - 0.75, l / 5], [-0.45, y0 - 0.75, -l / 5], [0, y0, -l / 2], [0, y0, l / 2], 0x86a18f);
+      for (let f = 0; f < 3; f++) { const y = y0 + 0.75 + f * 3.1; win(S, 0.01, y, 0, l * 0.62, 1.85, { cols: 1, rows: 2, frame: 0x2c3a35, trim: PALE, head: 0.14, lit: (f + i) % 3 === 0 }); S.box(0.04, y + 2.28, 0, 0.1, 0.16, l + 0.04, 0x86a18f, 0, 'k'); S.box(0.03, y - 0.42, 0, 0.06, 0.2, l * 0.5, GOLD, M.GLOSS, 'k'); } } p.frame();
+    for (const s of [-0.45, 0.45]) S.box(0.42, y0 - 0.35, z + s, 0.3, 0.5, 0.16, GOLD, M.GLOSS);
+  }
 }

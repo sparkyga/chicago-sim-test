@@ -40,7 +40,7 @@ function church(k: Kit) {
   } p.frame(); flat(S, [[-7, -r], [-7, r], [X, r], [X, -r]], 14.4, 0x77706a, CUT); face(S, -7, -r, r, 9, 14.4, BR, B); S.quad([-7, 9, -r], [-7, 9, r], [-7, 14.4, r], [-7, 14.4, -r], BR, B);
   // Steps down to Paulina Street, the saints at their corners.
   for (let i = 0; i < 4; i++) S.box(X + 1.1 + i * 0.36, 0.38 - i * 0.12, 0, 2.3, 0.14, 9.3, 0xb3a995, CUT, 'b'); p.bump(X, 1.2, -4.6, 4.6, -0.7, 0.42); saint(p, 0.6, 0, 0xcfc6b2); saint(p, 0.7, 5.2, 0xc7bda8); saint(p, 0.7, -5.2, 0xc7bda8);
-  for (let i = 0; i < 4; i++) for (const z of [-3.2, 0, 3.2]) { const q = (x: number, v: number) => [x, p.under(x, v) + 0.035, v], a = 1.1 + i * 1.6; S.quad(q(a, z + 1.6), q(a + 1.6, z + 1.6), q(a + 1.6, z - 1.6), q(a, z - 1.6), 0xb7b0a2, CUT, true); }
+  for (let i = 0; i < 5; i++) for (const z of [-3.2, 0, 3.2]) { const q = (x: number, v: number) => [x, p.under(x, v) + 0.035, v], a = 1.1 + i * 1.6; S.quad(q(a, z + 1.6), q(a + 1.6, z + 1.6), q(a + 1.6, z - 1.6), q(a, z - 1.6), 0xb7b0a2, CUT, true); }
   // The long house: seen from Addison Street, -z.
   const x0 = -L, x1 = -5.5, half = W - 0.75; p.block([[x0, -half], [x1, -half], [x1, half], [x0, half]], -1, EAVES); roofed(p, [x0, 0], [x1, 0], half, EAVES, EAVES + 4.2, ROOF, M.SHINGLE, { wall: BR, wallCode: B, over: 0.45 }); S.quad([x0, -1, -half], [x0, -1, half], [x0, EAVES, half], [x0, EAVES, -half], BR, B);
   for (const s of [1, -1] as const) { const l = x1 - x0, c = (x0 + x1) / 2; p.frame(c, 0, s * half, -s * Q); const e = l / 2; // `t`: metres from the tower

@@ -1,6 +1,6 @@
 # North Center
 
-25 pages in `src/world/book/northcenter.ts`, hand-made pieces in `src/landmarks/hoods/northcenter-*.ts`. Pictures: `hood-northcenter-schools-churches.jpg`, `hood-northcenter-parks-corners.jpg`. Scores are my own, from comparing with the photos.
+26 pages in `src/world/book/northcenter.ts`, hand-made pieces in `src/landmarks/hoods/northcenter-*.ts`. Pictures: `hood-northcenter-schools-churches.jpg`, `hood-northcenter-parks-corners.jpg`. Scores are my own, from comparing with the photos.
 
 | Building | Source | What was done | Before | After |
 |---|---|---|---|---|
@@ -13,7 +13,7 @@
 | St. Benedict library and day care | brick colour from a detail | page only | 3 | 5 |
 | St. Benedict Church, Irving Park and Leavitt | nine photos | drawn whole: clock tower, gable, porch, side chapel, steps | 2 | 9 |
 | St. Benedict Rectory | one photo | page only | 3 | 5 |
-| Concordia Lutheran, 3855 N Seeley | four photos | drawn whole: tower with battlements, two gables, porches, sign | 2 | 8 |
+| Concordia Lutheran, 3855 N Seeley | four photos | drawn whole: tower with battlements, two gables, porches, sign, windows and piers on the lawn side too (that side is guessed) | 2 | 8 |
 | Addison Street Community Church | three photos | drawn whole: white boards, flared gable, door with its roof | 2 | 8 |
 | Epiphany UCC, Damen and Bradley | four photos, roof hidden by trees | drawn whole | 1 | 6 |
 | Hamlin Park | Park District text and photos, map | deck, fence, chairs and ladders of the pool, playground, dog park, benches, bushes, flag, sign on Hoyne; field house, courts and diamond were there | 6 | 8 |
@@ -24,9 +24,11 @@
 | Bank at Lincoln and Irving Park | one photo | page, piers and higher corners on the roof, flagpole | 3 | 7 |
 | Corner of Damen and Grace | one photo | page, round corner bay | 3 | 6 |
 | Belmont and Damen, two houses | two photos | pages | 3 | 6 |
-| Brownstone, post office, Constellation, Cornelia Arts | one photo each | pages; letters and flag at the post office | 3 | 5 |
+| Timber Lanes, 1851 W Irving Park | one photo at night | page, grey wall, poster, name in blue | 2 | 7 |
+| Post office, 3635 N Lincoln | one photo | page, name and flag toward the parking lot | 3 | 6 |
+| Brownstone, Constellation, Cornelia Arts | one photo each | pages | 3 | 5 |
 
-Not touched for lack of a photo that surely shows the building: Galilee Baptist Church, Church of the Good News, Lock Up, Ace Hardware, Timber Lanes, Boys & Girls Club, Mary Crane Center, 3932 and 3936 N Leavitt (their pages only say that something stands at their walls).
+Not touched for lack of a photo that surely shows the building: Galilee Baptist Church, Church of the Good News, Lock Up, Ace Hardware, Boys & Girls Club, Mary Crane Center, 3932 and 3936 N Leavitt (their pages only say that something stands at their walls).
 
 ## For LOG.md: what is guessed
 

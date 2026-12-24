@@ -1,9 +1,10 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { win } from '../exteriors/facade';
-import { railing, type Kit, type Place } from '../exteriors/kit';
+import type { Kit, Place } from '../exteriors/kit';
 import { pitched, type XZ } from '../exteriors/roofs';
 import { house, plain, rnd, sash, words } from '../exteriors/townhouses';
+import { flagpole, ironFence } from './parts';
 
 /** Lincoln Park High School on Orchard Street, opened in 1900 as Robert A. Waller High School, after photos: a stone foot, two floors of red brick between tall
  *  pilasters, a stone entablature, an attic with pairs of windows, small stone crests along the roof; four fluted columns before the middle, gables on the ends. */
@@ -20,24 +21,25 @@ function pilaster(S: Shape, z: number, w = 0.78) {
 }
 /** One bay: two windows on each floor and a pair in the attic between panels of brick. */
 function bay(S: Shape, z: number, w: number, near: boolean, seed: number) {
+  if (!near) { for (const [y, h] of [[F1, 2.6], [F2, 2.6], [ATTIC + 0.5, 2.2]]) plain(S, y, z, w * 0.55, h, rnd(seed + y) > 0.5); return; }
   const u = Math.min(0.98, w * 0.21), v = Math.min(1.3, w * 0.29);
   for (const s of [1, -1]) {
     for (const [y, h] of [[F1, 2.6], [F2, 2.6]]) near ? sash(S, y, z + s * u, v, h, seed + y + s, { trim: LIME, frame: SASH, head: 0 }) : plain(S, y, z + s * u, v, h, rnd(seed + y + s) > 0.5);
-    near ? sash(S, ATTIC + 0.65, z + s * u * 0.86, v * 0.88, 2.1, seed + s * 3, { trim: LIME, frame: SASH, head: 0, sill: false }) : plain(S, ATTIC + 0.65, z + s * u * 0.86, v * 0.88, 2.1, rnd(seed + s) > 0.5);
+    plain(S, ATTIC + 0.65, z + s * u * 0.86, v * 0.88, 2.1, rnd(seed + s) > 0.5);
     if (near) S.box(0.11, F2 + 2.92, z + s * u, 0.22, 0.52, 0.3, LIME, CUT, 'k');
     S.quad([0.04, ATTIC + 0.5, z + s * w / 2 + 0.42], [0.04, ATTIC + 0.5, z + s * w / 2 - 0.42], [0.04, ATTIC + 2.95, z + s * w / 2 - 0.42], [0.04, ATTIC + 2.95, z + s * w / 2 + 0.42], RED, B);
   }
   if (near) { S.quad([0.02, 0.9, z + 0.55], [0.02, 0.9, z - 0.55], [0.02, 2.3, z - 0.55], [0.02, 2.3, z + 0.55], 0x2f3a40, M.GLASS); S.box(0.06, 2.4, z, 0.12, 0.2, 1.5, 0xe0d5b8, CUT, 'k'); }
 }
 /** Stone foot, brick, entablature, attic and cornice of one wall. */
-function layers(S: Shape, l: number, crest: boolean) {
+function layers(S: Shape, l: number, crest: boolean, near = true) {
   skin(S, l, -1, FOOT, LIME, ST, 0.02); skin(S, l, FOOT, ENT, RED, B); skin(S, l, ENT, H, LIME, CUT);
-  strip(S, l, FOOT - 0.28, 0.32, 0.2); for (const y of [F1 - 0.24, F2 - 0.24]) strip(S, l, y, 0.2, 0.09);
+  strip(S, l, FOOT - 0.28, 0.32, 0.2); if (!near) { strip(S, l, ENT + 0.6, 0.6, 0.3); strip(S, l, TOP, 0.5, 0.5); return; } for (const y of [F1 - 0.24, F2 - 0.24]) strip(S, l, y, 0.2, 0.09);
   strip(S, l, ENT, 0.75, 0.14); strip(S, l, ENT + 0.75, 0.3, 0.24, 0x9c9076); strip(S, l, ENT + 1.05, 0.34, 0.62); strip(S, l, ATTIC + 2.95, 0.3, 0.12); strip(S, l, TOP - 0.3, 0.3, 0.3, 0x9c9076); strip(S, l, TOP, 0.5, 0.6);
-  if (crest) { const n = Math.max(1, Math.round(l / 1.6)); for (let i = 0; i < n; i++) { const z = -l / 2 + (l * (i + 0.5)) / n; S.box(0.28, H + 0.14, z, 0.3, 0.5, i % 2 ? 0.34 : 0.62, LIME, CUT, 'b'); if (!(i % 2)) S.box(0.28, H + 0.48, z, 0.24, 0.22, 0.3, LIME, CUT, 'b'); } }
+  if (crest) { const n = Math.max(1, Math.round(l / 2.2)); for (let i = 0; i < n; i++) { const z = -l / 2 + (l * (i + 0.5)) / n; S.box(0.28, H + 0.2, z, 0.28, 0.62, 0.52, LIME, CUT, 'b'); } }
 }
 function plainWall(S: Shape, l: number, i: number, near: boolean) {
-  layers(S, l, near); if (l < 2.6) return;
+  layers(S, l, near, near); if (l < 2.6) return;
   const n = Math.max(1, Math.round(l / 4.8)), w = l / n;
   for (let j = 0; j < n; j++) { const z = -l / 2 + w * (j + 0.5); bay(S, z, w, near, i * 11 + j * 3); if (near && j) pilaster(S, z - w / 2); }
 }
@@ -75,9 +77,8 @@ export function waller(k: Kit) {
     } else plainWall(S, l, i, i < 12 || i > 23);
   });
   // Iron fence round the two lawns, open toward the entrance and at the ends.
-  const at = ([x, z]: XZ): XZ => { const [u, , v] = p.local(x, 0, z); return [u, v]; };
-  for (const f of [[[324.1, 106.5], [324.1, 135.2], [328.6, 135.2]], [[328.6, 150.8], [324.3, 150.8], [324.5, 177]]] as XZ[][]) railing(p, f.map(at), 1.25);
+  for (const f of [[[324.1, 106.5], [324.1, 135.2], [328.6, 135.2]], [[328.6, 150.8], [324.3, 150.8], [324.5, 177]]] as XZ[][]) ironFence(k, f, { h: 1.25, gates: false });
+  p.frame();
   // Flagpole on the lawn beside the entrance.
-  const [u, v] = at([327, 131.6]), y = p.under(u, v); p.draw.cyl(u, v, y, y + 13, 0.09, 0.05, 8, 0xd8dad8); p.draw.ball(u, y + 13.1, v, 0.13, 0.13, 0.13, 8, 0xc9a24a, M.METAL); p.post(u, v, 0.12, y, y + 13);
-  p.board(2.7, 1.5, (c, W, h) => { for (let i = 0; i < 13; i++) { c.fillStyle = i % 2 ? '#f2efe8' : '#b0343c'; c.fillRect(0, (h * i) / 13, W, h / 13 + 1); } c.fillStyle = '#2f3f73'; c.fillRect(0, 0, W * 0.4, h * 0.54); }, u, y + 11.9, v - 1.42, { both: true, px: 48, key: 'usa' });
+  const [u, , v] = p.local(327, 0, 131.6); flagpole(p, { x: u, z: v, h: 13 });
 }
