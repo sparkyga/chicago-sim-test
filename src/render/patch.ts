@@ -18,9 +18,11 @@ export const LIGHTS = {
   uTouched: { value: 0 },
   /** Share of white, light blue and red lamps, 8 m to a point, over the grid of `uAux`. */
   uPaint: { value: null as THREE.DataTexture | null },
-  /** How much of it shows, within how many metres of one of how many points; and those. */
+  /** How much of it shows, within how many metres of one of how many points, how much darker all other lamps are; and those points. */
   uPaintE: { value: new THREE.Vector4(0, 1e6, 0, 0) },
   uPaintP: { value: Array.from({ length: 5 }, () => new THREE.Vector2()) },
+  /** How much brighter painted lamps are: white, light blue, red; and how much wider their points are from afar. All 0 as always. */
+  uShow: { value: new THREE.Vector4() },
   /** A ring that wakes the houses: middle, x and z, radius, and the share of windows lit behind it, more than 1 for all of them (0: none, all as always). */
   uWake: { value: new THREE.Vector4() },
   /** A place without lamps and windows: middle, radius, and how dark it is. */
@@ -29,7 +31,7 @@ export const LIGHTS = {
 export const LIGHTS_AT = /* glsl */ `
 uniform float uTouched;
 uniform sampler2D uPaint;
-uniform vec4 uPaintE, uWake, uDark;
+uniform vec4 uPaintE, uWake, uDark, uShow;
 uniform vec2 uPaintP[5];
 /** Share of the lamps here that are white, light blue and red. */
 vec3 paintAt(vec2 w) {
@@ -39,7 +41,7 @@ vec3 paintAt(vec2 w) {
   vec2 g = (w - uGrid.xy) / (uGrid.z * uGrid.w);
   return near <= 0.0 || g.x < 0.0 || g.y < 0.0 || g.x > 1.0 || g.y > 1.0 ? vec3(0.0) : texture(uPaint, g).rgb * (uPaintE.x * near);
 }
-vec3 lampAt(vec3 old, vec3 k) { return old * max(0.0, 1.0 - k.x - k.y - k.z) + vec3(1.0, 0.97, 0.92) * k.x + vec3(0.30, 0.62, 1.0) * 1.15 * k.y + vec3(1.0, 0.045, 0.03) * 1.35 * k.z; }
+vec3 lampAt(vec3 old, vec3 k) { return old * (max(0.0, 1.0 - k.x - k.y - k.z) * (1.0 - uPaintE.w)) + vec3(1.0, 0.97, 0.92) * (k.x * (1.0 + uShow.x)) + vec3(0.30, 0.62, 1.0) * (1.15 * k.y * (1.0 + uShow.y)) + vec3(1.0, 0.045, 0.03) * (1.35 * k.z * (1.0 + uShow.z)); }
 float darkAt(vec2 w) { return uDark.w * (1.0 - smoothstep(uDark.z * 0.7, uDark.z, distance(w, uDark.xy))); }
 `;
 
@@ -88,7 +90,7 @@ export function seasoned(code: string, own: (name: string) => boolean): { code: 
     });
     touch = `
   if (uTouched > 0.0) {
-    vec3 k = paintAt(p.xz); LAMP = lampAt(LAMP, k); blue_ = k.y;
+    vec3 k = paintAt(p.xz); LAMP = lampAt(LAMP, k); blue_ = k.y * (1.0 + 4.0 * uShow.y);
     ${panes ? 'if (uWake.w > 0.0 && distance(p.xz, uWake.xy) + 26.0 * h21(floor(p.xz / 13.0)) < uWake.z) uLitP = max(uLitP, uWake.w);' : ''}
     ${night ? 'uNight *= 1.0 - darkAt(p.xz);' : ''}
   }`;
