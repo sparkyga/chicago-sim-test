@@ -31,7 +31,7 @@ export interface Pile {
 }
 export const PILES: Pile[] = [
   { id: 'beach', name: 'North Avenue Beach', x: 1855.4, z: 158.7, a: 38 * D, cairn: [-0.45, 2.05, 1], lamp: [-0.1, 1.72], log: true },
-  { id: 'hook', name: 'North Avenue pier, lake side', x: 2440, z: 569, a: 16 * D, room: [14, 20], cairn: [-1, 1.7, 1], lamp: [-0.72, 1.45] },
+  { id: 'hook', name: 'North Avenue pier, lake side', x: 2440, z: 569, a: 16 * D, top: 2.9, room: [14, 20], cairn: [-1, 1.7, 1], lamp: [-0.72, 1.45] },
   { id: 'inside', name: 'North Avenue pier, harbor side', x: 2429.06, z: 586.26, a: -104 * D, room: [38, 17], cairn: [1.7, 2.3, 1], lamp: [1.35, 1.85], calm: 0.12 },
   { id: 'rocks', name: 'Belmont Rocks', x: 1361.2, z: -2153.9, a: 16 * D, cairn: [-0.7, 1.75, 1], lamp: [-0.45, 1.45] },
   { id: 'lagoon', name: 'South Lagoon', x: 1588.7, z: -100.1, a: 8 * D, cairn: [-1.75, 1.25, 1], lamp: [-1.4, 1.2] },

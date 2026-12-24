@@ -205,7 +205,7 @@ export function chess(k: Kit) {
     const w = q.map(([x, z]) => p.world(x, under(x, z) + thick(x, z), z)); p.floors.tri3(w[0], w[2], w[1], 0.25, CLASS.PAVED); p.floors.tri3(w[0], w[3], w[2], 0.25, CLASS.PAVED);
   }
   // Marks of the boards it was cast on, and tubes of light in short holders.
-  for (let i = 0; i < 11; i++) { const z = -10 + i * 2, w = 5.2 * Math.sqrt(Math.max(0, 1 - (z / 13) ** 2)); D.beam([-w * 0.95, under(-w * 0.95, z) - 0.004, z], [3.6, under(3.6, z) - 0.004, z], 0.03, 0x8c8578); }
+  for (let i = 0; i < 11; i++) { const z = -10 + i * 2, X = LEAF.flatMap(([x0, z0], j) => { const [x1, z1] = LEAF[(j + 1) % n]; return (z0 - z) * (z1 - z) > 0 ? [] : [x0 + ((x1 - x0) * (z - z0)) / (z1 - z0 || 1)]; }), w = Math.min(...X) + 0.12, e = Math.max(...X) - 0.12; D.beam([w, under(w, z) - 0.004, z], [e, under(e, z) - 0.004, z], 0.03, 0x8c8578); }
   for (const [x, z] of [[0.6, -8.4], [2.2, -6], [0.6, -3.4], [2.2, -1], [0.6, 1.4], [2.2, 4], [0.6, 6.6], [1.8, 9]]) { D.box(x, under(x, z) - 0.05, z, 0.16, 0.09, 1.5, 0xc9c4b8); D.box(x, under(x, z) - 0.11, z, 0.09, 0.05, 1.4, 0xf4f1e6, M.LAMP); }
   // Two piers that spread like tree trunks into the slab.
   for (const s of [1, -1]) {
