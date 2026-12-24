@@ -536,7 +536,7 @@ export class Game {
   private view(dt: number, zoom: boolean) {
     if (this.studio !== null) { this.portrait(); return; }
     if (this.act?.view?.(dt, this.stage.camera)) { this.hud.dot(false); this.avatar.ghost('none'); return; }
-    const { player: P, garage: G, rig, stage } = this, v = G.riding ? G.current! : null, pack = v?.def.kind === 'pack', first = this.first;
+    const { player: P, garage: G, rig, stage, world: W } = this, v = G.riding ? G.current! : null, pack = v?.def.kind === 'pack', first = this.first;
     if (v && !pack && v.def.kind !== 'air' && !v.flight && this.still > 1.3 && Math.abs(v.speed) > 2) {
       // Ease the view back behind the vehicle once the mouse has rested.
       let d = (v.yaw + (v.speed < 0 ? Math.PI : 0) - P.yaw) % (Math.PI * 2);
@@ -544,7 +544,7 @@ export class Game {
       const k = 1 - Math.exp(-2.2 * dt);
       P.yaw += d * k; P.pitch += ((first ? -0.05 : -0.17) - P.pitch) * k * 0.6;
     }
-    const fast = v?.flight ? Math.max(0, Math.min(1, (Math.abs(v.flight.v) - 22) / 46)) * 16 : Math.min(1, Math.hypot(P.vx, P.vz) / 45) * (v ? 14 : 4), want = zoom ? 24 - this.settings.fov : fast;
+    const fast = v?.flight ? Math.max(0, Math.min(1, (Math.abs(v.flight.v) - 22) / 46)) * 16 : Math.min(1, Math.hypot(P.vx, P.vz) / 45) * (v ? 14 : 4) + (v?.hull ? v.hull.whip * 5 : 0), want = zoom ? 24 - this.settings.fov : fast;
     if (Math.abs(stage.zoom - want) > 0.05) { stage.zoom += (want - stage.zoom) * (1 - Math.exp(-9 * dt)); stage.lens(); }
     this.avatar.ghost(first ? (v && !pack ? 'limbs' : 'all') : rig.dist && rig.dist < 0.9 ? 'all' : 'none');
     this.hud.dot((first && !v?.flight) || (pack && !v!.grounded) || zoom || (!!v?.flight && G.pilot.aiming(v)));
@@ -554,7 +554,8 @@ export class Game {
         this.eye.set(...v.def.eye).applyQuaternion(v.model.root.quaternion).add(v.model.root.position);
         rig.first(this.eye.x, this.eye.y, this.eye.z, P.yaw, P.pitch, v.def.kind === 'ground' ? -v.roll * 0.35 : -v.roll * 0.6);
       } else rig.first(P.x, P.eyeY, P.z, P.yaw, P.pitch);
-    } else if (v && !pack) rig.third(dt, v.x, v.y + v.def.cam[1], v.z, P.yaw, P.pitch, v.def.cam[0]);
+    } else if (v?.hull) rig.third(dt, v.x, v.y * 0.4 + W.surface(v.x, v.z).y * 0.6 + v.def.cam[1], v.z, P.yaw, P.pitch, v.def.cam[0] * (0.92 + 0.3 * Math.min(1.1, Math.abs(v.speed) / v.def.fast))); // steadier than the hull, and farther back with speed
+    else if (v && !pack) rig.third(dt, v.x, v.y + v.def.cam[1], v.z, P.yaw, P.pitch, v.def.cam[0]);
     else rig.third(dt, P.x, P.eyeY - EYE + 1.55, P.z, P.yaw, P.pitch, pack ? 4.8 : 3.4, 0.32);
   }
 
@@ -598,7 +599,7 @@ export class Game {
       this.onKeys(keys, up ? 'Faster' : '');
       return;
     }
-    if (air) keys.push(key('Space', 'Space', 'Up'), key('KeyC', 'C', 'Down')); else if (d.jump) keys.push(key('Space', 'Space', 'Hop')); else if (d.kind === 'ground') keys.push(key('Space', 'Space', 'Brake'));
+    if (air) keys.push(key('Space', 'Space', 'Up'), key('KeyC', 'C', 'Down')); else if (d.jump) keys.push(key('Space', 'Space', 'Hop')); else if (d.kind === 'ground' || d.kind === 'water') keys.push(key('Space', 'Space', 'Brake'));
     keys.push(key(hud.touch ? 'Leave' : 'KeyE', 'E', d.kind === 'pack' ? 'Put away' : 'Get off'), VIEW, key('KeyH', 'H', d.horn === 'bell' ? 'Bell' : d.horn === 'bleat' ? 'Bleat' : 'Horn'));
     hud.setRide({ name: d.name, speed: Math.hypot(P.vx, P.vz) * MPH, altitude: air ? Math.max(0, v.y - this.world.surface(v.x, v.z).y) * FT : null, capped: v.capped, keys });
     this.onKeys(keys, 'Faster');
