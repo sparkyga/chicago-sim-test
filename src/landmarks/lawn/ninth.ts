@@ -161,7 +161,7 @@ export function ninth(g: Game, kit: Kit) {
       const I = g.input;
       if (phase === 'putt') {
         kit.aim(dt, 0, 9, 0.8); P.pitch = clamp(P.pitch + kit.lean() * 0.5 * dt, -1.1, -0.05); const e = hold.step(dt, left < 1.2 ? 0 : 0.1); s = hold.on ? strength(hold.t) : 0;
-        if (e === 'up') { s = strength(hold.take()); phase = 'stroke'; swing = 0; fall = Golfer.fall(s); tip = ''; }
+        if (e === 'up') { s = strength(hold.take()); phase = 'stroke'; swing = I.late('Space'); fall = Golfer.fall(s); tip = ''; }
       } else if (phase === 'stroke') { if ((swing += dt) >= fall) { hit(b, -P.yaw - PI / 2, s); b.y = top(W, b.x, b.z); count++; putts++; phase = 'roll'; acc = swing - fall; swing = fall; sound.putt(s, 1); pen.hide(); } }
       else if (phase === 'roll') {
         const slow = beside && beside.t < 0.5 ? 0.35 : 1; swing += dt; acc += dt * slow; for (; acc >= STEP; acc -= STEP) step(G, b, 0, heard);

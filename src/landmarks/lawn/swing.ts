@@ -124,20 +124,22 @@ export class Swing {
     this.me.hard = this.p; this.lie = lie;
     if (this.phase === 'ready') {
       this.left = max(0, this.left - dt);
-      if (I.hit('Space')) { I.eat('Space'); this.phase = 'back'; this.hold = 0; this.kit.broken = false; audio.hiss(760, 0.6, 0.05, 0.16, 0, 0.05, 'bandpass', 420); }
+      if (I.hit('Space')) { I.eat('Space'); this.phase = 'back'; this.hold = I.late('Space'); this.kit.broken = false; audio.hiss(760, 0.6, 0.05, 0.16, 0, 0.05, 'bandpass', 420); }
       return '';
     }
     if (this.phase === 'back') {
       this.hold += dt; this.p = power(this.hold);
       if (this.kit.broken || I.slipped('Space')) { this.ready(); return 'off'; }
       if (I.held('Space')) return '';
+      // The hand let go a little before this frame. What it does counts from the moment it does it, at any frame rate.
+      const late = I.late('Space'); this.hold = max(0, this.hold - late); this.p = power(this.hold);
       if (this.hold < 0.12) { this.ready(); return 'off'; } // only touched
-      this.phase = 'down'; this.t = -FALL; this.p0 = this.p; this.told = false; sound.swish(this.p, 1); this.seed = 1 + Math.floor(Math.random() * 2e9);
+      this.phase = 'down'; this.t = late - FALL; this.p0 = this.p; this.told = false; sound.swish(this.p, 1); this.seed = 1 + Math.floor(Math.random() * 2e9);
       return '';
     }
     if (this.phase === 'down') {
       this.t += dt;
-      if (this.e === null && I.hit('Space')) { I.eat('Space'); this.e = this.t; }
+      if (this.e === null && I.hit('Space')) { I.eat('Space'); this.e = this.t - I.late('Space'); }
       if (this.t < 0) return '';
       this.phase = 'gone'; this.open = this.e === null; this.gone = 0; this.from = [...at]; this.yaw = yaw; this.acc = this.t;
       this.make(this.e ?? 0);
@@ -150,7 +152,7 @@ export class Swing {
       const tap = I.hit('Space');
       if (tap) I.eat('Space');
       if (tap || this.t > LATE) { // now one knows what kind of hit it was: the ball starts again and is as far as it was
-        this.e = tap ? this.t : null; this.open = false; const t = this.shot!.t; this.make(this.e); while (this.shot!.t < t) step(this.shot!, field); this.crack();
+        this.e = tap ? this.t - I.late('Space') : null; this.open = false; const t = this.shot!.t; this.make(this.e); while (this.shot!.t < t) step(this.shot!, field); this.crack();
       } else if (this.t > pure(lie.hard, this.p) && !this.told) { this.told = true; sound.strike('fat', this.club / 4); }
     }
     this.fly(dt, field);

@@ -110,6 +110,17 @@ const bay = async (i, up) => { const b = RANGE.bays[i], y = up ? RANGE.deck : RA
   t.ok(Math.max(...a) - Math.min(...a) <= 5 && Math.max(...b) - Math.min(...b) <= 14, `the same swing with 30, 60 and 144 pictures a second: ${a.join(', ')} yards, with a late tap ${b.join(', ')}`);
 }
 
+{ // Hands do not wait for a frame: they press, let go and tap whenever they want, and the swing takes them at their word.
+  const end = async (fps, hold, off) => {
+    await bay(12, false); s.tap('KeyE'); s.run(0.4); const dt = 1 / fps; let now = 1000; const frame = () => { now += dt * 1000; I.clock(now, dt); g.act.update(dt); I.endFrame(); };
+    const down = now + 3.7, up = down + hold * 1000, tap = up + (0.34 + off) * 1000, when = [[down, true], [up, false], [tap, true], [tap + 60, false]], r = Math.random; Math.random = () => 0.5;
+    for (let n = 0; n < 9 * fps && peek().phase !== 'told'; n++) { while (when.length && when[0][0] <= now + dt * 1000) { const [at, on] = when.shift(); I.set('Space', on, at); } frame(); }
+    Math.random = r; const q = peek(), sw = [q.yards, q.e]; I.clear(); g.act.cancel?.(); g.act = null; s.run(0.1); return sw;
+  };
+  const say = [], bad = []; for (const [h, off] of [[0.95, 0], [0.6, 0], [0.95, -0.05], [0.95, 0.06]]) { const got = []; for (const f of [24, 30, 60, 75, 144]) got.push(await end(f, h, off)); const y = got.map((q) => q[0]), e = got.map((q) => Math.abs(q[1] - off) * 1000); if (Math.max(...y) - Math.min(...y) > 2 || Math.max(...e) > 0.6) bad.push(`${h} s, ${off}: ${y}, ${e.map((v) => v.toFixed(1))} ms`); say.push(Math.round(y[2])); }
+  t.ok(!bad.length, `the same hands at 24, 30, 60, 75 and 144 pictures a second hit the same ball: ${say.join(', ')} yards, within 2, the tap exact to half a thousandth${bad.length ? `; not ${bad.join('; ')}` : ''}`);
+}
+
 // --------------------------------------------------------------------- made-up players --
 {
   const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(6.28318 * rnd()), PINS = [60, 90, 110, 160, 190], at = (r, q) => r[Math.min(r.length - 1, Math.floor(r.length * q))];

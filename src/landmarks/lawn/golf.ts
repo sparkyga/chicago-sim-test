@@ -231,7 +231,7 @@ export class Rounds {
           const e = hold.step(real, hypot(h.cup[0] - b.x, h.cup[1] - b.z) < 1.4 ? 0 : 0.1);
           s = hold.on ? strength(hold.t) : 0;
           if (e === 'tap') tip = g.hud.how(...HOW);
-          if (e === 'up') { s = strength(hold.take()); phase = 'swing'; swing = 0; fall = Golfer.fall(s); tip = ''; from = [b.x, b.z]; close = null; lipped = false; }
+          if (e === 'up') { s = strength(hold.take()); phase = 'swing'; swing = I.late('Space'); fall = Golfer.fall(s); tip = ''; from = [b.x, b.z]; close = null; lipped = false; }
         } else if (phase === 'swing') {
           if ((swing += real) >= fall) { hit(b, h.a - P.yaw - PI / 2, s); count++; phase = 'roll'; acc = swing - fall; swing = fall; sound.putt(s, near()); line.hide(); }
         } else if (phase === 'roll') {
