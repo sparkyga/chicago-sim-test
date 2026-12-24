@@ -40,7 +40,7 @@ export function lutheran(k: Kit) {
   p.frame(0.02, 0, -12.4); for (const z of [-2.2, -0.75, 0.75, 2.2]) { light(D, 0, 3.6, z, 0.95, 2.3, { trim: LIME, tone: z + 4 }); sash(D, 0, 0.8, z, 0.8, 1.3, LIME); } D.box(0.06, 3.05, 0, 0.16, 0.26, 6.8, LIME, CUT, 'k'); p.frame();
   p.frame(X, 0, -15.8, Q); for (let i = 0; i < 6; i++) for (const y of [1, 4.2]) sash(D, 0, y, -10.5 + i * 4.2, 1, 1.9, LIME, (i + y) % 3 < 1); p.frame();
   // Iron fence along Le Moyne and the board with the name by the steps. Both ends of the strip behind the fence are open.
-  railing(p, [[-26, 12], [-14, 12], [-3, 12]], 1.05);
+  railing(p, [[-24, 12], [-14, 12], [-6, 12]], 1.05);
   p.frame(5.4, p.under(5.4, 11.2), 11.2, -0.75); D.box(0, 0.35, 0, 0.5, 0.8, 1.9, RUBBLE, ST, 'b'); D.box(0, 1.55, 0, 0.18, 1.7, 1.7, 0x1d2022); D.cyl(0, 0, 2.35, 2.5, 0.16, 0.1, 6, 0x1d2022); p.bump(-0.25, 0.25, -0.95, 0.95, -0.3, 2.4);
   p.board(1.5, 1.5, (c, W, H) => { box(c, 0, 0, W, H, '#17191b'); c.strokeStyle = '#d9d2bf'; c.lineWidth = W * 0.02; c.strokeRect(W * 0.04, H * 0.04, W * 0.92, H * 0.92); ['WICKER PARK', 'LUTHERAN', 'CHURCH'].forEach((t, i) => write(c, t, W / 2, H * (0.2 + i * 0.17), W * 0.8, H * 0.12, '#f1ead8')); write(c, 'ALL ARE WELCOME', W / 2, H * 0.8, W * 0.7, H * 0.08, '#d9d2bf', { weight: 600 }); }, 0.1, 1.55, 0, { on: true, px: 64, key: 'wplc' }); p.frame();
 }
@@ -52,8 +52,8 @@ function tower(p: Place) {
   around(p, x, z, h, (S, i) => {
     const front = i === 0 || i === 3;
     for (const s of [1, -1]) { S.box(0.04, T / 2, s * (h - 0.4), 0.22, T + 0.5, 0.8, LIME, CUT, 'kb'); S.box(-0.35, 14.3, s * (h - 0.4), 0.9, 4.2, 0.9, LIME, CUT, 'tb'); S.cyl(0.14, s * (h - 0.42), T + 0.3, 16.3, 0.15, 0.15, 7, LIME, CUT, false); }
-    teeth(S, 0, T - 0.32, 0, h * 2 - 1.7, 0.62, LIME); S.box(0.06, 5.85, 0, 0.18, 0.26, h * 2 - 1.6, LIME, CUT, 'k');
-    arcade(S, 0.02, -(h - 0.8), h - 0.8, T + 0.3, 16.1, 0.5, [[-1.42, 0.56], [0, 0.56], [1.42, 0.56]], 14.4, LIME, CUT, LIME); for (const c of [-0.71, 0.71]) { S.cyl(0.08, c, T + 0.3, 14.1, 0.17, 0.15, 8, LIME, CUT, false); S.box(0.02, 14.25, c, 0.62, 0.3, 0.46, LIME, CUT); }
+    teeth(S, 0, T - 0.32, 0, h * 2 - 1.7, 0.9, LIME); S.box(0.06, 5.85, 0, 0.18, 0.26, h * 2 - 1.6, LIME, CUT, 'k');
+    arcade(S, 0.02, -(h - 0.8), h - 0.8, T + 0.3, 16.1, 0.5, [[-1.42, 0.56], [0, 0.56], [1.42, 0.56]], 14.4, LIME, CUT, LIME); for (const c of [-0.71, 0.71]) { S.cyl(0.08, c, T + 0.3, 14.1, 0.17, 0.15, 6, LIME, CUT, false); S.box(0.02, 14.25, c, 0.62, 0.3, 0.46, LIME, CUT); }
     // A corbel table of small blind arches under the parapet.
     for (let j = 0; j < 6; j++) { const c = (j - 2.5) * 0.82; S.disc(0.12, 16.25, c, 0.25, 8, 0x6f6a61); }
     for (const c of [-0.52, 0.52]) sash(S, 0, 6.6, c, 0.72, 1.9, LIME, false); if (!front) return;

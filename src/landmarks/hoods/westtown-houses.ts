@@ -2,7 +2,7 @@ import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { cornice, win, type Win } from '../exteriors/facade';
 import { SERIF, write, type Kit, type Place } from '../exteriors/kit';
-import type { XZ } from '../exteriors/roofs';
+import { roofed, type XZ } from '../exteriors/roofs';
 import { house, rnd } from '../exteriors/townhouses';
 
 /** Other houses of West Town that stand in photographs, drawn whole on their mapped outlines. +x points out of a wall, z runs to the reader's left. */
@@ -98,4 +98,25 @@ export function engine30(k: Kit) {
     win(S, 0.02, 1.2, 2.45, 0.8, 2.1, { cols: 1, rows: 2, frame: 0x1f2123, trim: STONE, lit: true }); S.box(0.05, 1.05, -2.45, 0.08, 2.4, 0.95, GATE, 0, 'k'); S.box(0.05, 2.75, -2.45, 0.08, 0.9, 0.95, 0xc23a36, 0, 'k'); for (const [z, c] of [[1.95, 0x57c06a], [-1.85, 0xe0453a]]) S.ball(0.14, 2.5, z, 0.1, 0.12, 0.1, 6, c, M.LAMP);
     S.box(0.45, 0.42, 2.5, 0.45, 0.07, 1.5, 0x6a5a48, M.BOARDS); for (const z of [1.9, 3.1]) S.box(0.45, 0.2, z, 0.4, 0.4, 0.07, DARK, 0, 'b'); p.bump(0.2, 0.7, 1.75, 3.25, 0, 0.45);
   });
+}
+
+/* ---- The priory of St. Stanislaus Kostka, behind the church ---- */
+export const PRIORY: XZ[] = [[-978.72, 1550.65], [-978.3, 1565.92], [-956.19, 1565.31], [-956.09, 1568.54], [-949.32, 1568.36], [-949.89, 1547.63], [-956.09, 1547.8], [-956.03, 1550.02]];
+/** Brown brick with corners of cut stone under steep roofs: a gable with a saint in a niche toward the expressway, a second gable, a dormer, and a stone porch with battlements. */
+export function priory(k: Kit) {
+  const BROWN = 0x8b5a49, STONE = 0xd3c8b2, SLATE = 0x5f5b58, E = 8.8, T = 13.6, p = k.at(-964, 1558, 0.0276, 4.2), D = p.draw;
+  const main: XZ[] = [[-14.5, -7.6], [-14.5, 7.6], [7.9, 7.6], [7.9, -7.6]], wing: XZ[] = [[7.9, -10], [7.9, 10.4], [14.4, 10.4], [14.4, -10]]; for (const r of [main, wing]) p.block(r, -1, E);
+  const side = (x: number, z: number, a: number, l: number, f: (S: Shape) => void) => { p.frame(x, 0, z, a); wall(D, l, -1, E, BROWN); wall(D, l, -1, 0.6, STONE, CUT, 0.08); band(D, l, 4.05, 0.16, 0.08, STONE); f(D); }, Q = Math.PI / 2;
+  const light = (S: Shape, z: number, y: number, n: number, h = 1.8) => { for (let i = 0; i < n; i++) pane(S, 0.02, y, z + (i - (n - 1) / 2) * 0.95, 0.82, h, z + y + i, { trim: STONE, sill: false }); for (const v of [y - 0.1, y + h + 0.1]) S.box(0.05, v, z, 0.12, 0.2, n * 0.95 + 0.5, STONE, CUT, 'k'); for (const s of [1, -1]) for (let j = 0; j < 3; j++) S.box(0.03, y + 0.3 + j * 0.62, z + s * (n * 0.475 + 0.12), 0.08, 0.3, j % 2 ? 0.24 : 0.44, STONE, CUT, 'k'); };
+  const gable = (S: Shape, z: number, w: number, y0: number, y1: number, d = 0) => { S.quad([d, y0, z + w], [d, y0, z - w], [d, y1, z], [d, y1, z], BROWN, B); for (const s of [1, -1]) S.beam([d + 0.05, y0 - 0.1, z + s * (w + 0.15)], [d + 0.05, y1 + 0.15, z], 0.34, STONE, CUT); S.box(d + 0.05, y1 + 0.5, z, 0.3, 0.7, 0.3, STONE, CUT); };
+  for (const s of [-1, 1] as const) { // toward Evergreen Avenue, and the same toward the yard
+    const a = s < 0 ? Q : -Q, u = (x: number) => (s < 0 ? x : -x); side(-3.3, s * 7.6, a, 22.4, (S) => {
+      const z = (x: number) => u(x + 3.3); for (const [x, n] of [[-12.4, 2], [-8.2, 3], [-3.4, 2], [0.2, 2]]) { light(S, z(x), 1.1, n); light(S, z(x), 4.9, n); } gable(S, z(-9.6), 3.1, E, E + 4.1, 0.03); light(S, z(-9.6), E + 0.7, 2, 1.5); S.box(0.1, E + 2.95, z(-9.6), 0.2, 0.8, 0.4, STONE, CUT, 'k');
+      for (const x of [-3.2]) { S.box(-0.7, E + 0.9, z(x), 1.6, 1.8, 1.7, BROWN, B, 'kb'); gable(S, z(x), 1, E + 1.8, E + 2.9, 0.1); pane(S, 0.11, E + 0.35, z(x), 0.85, 1.3, 3, { trim: STONE }); }
+      // The porch in the corner: a pointed door in stone, battlements, a small gable with a cross.
+      if (s < 0) { const c = z(5.4); S.box(0.75, 1.6, c, 1.5, 5.2, 3.6, STONE, CUT, 'kb'); for (const e of [-1.5, -0.5, 0.5, 1.5]) S.box(1.35, 4.45, c + e, 0.3, 0.5, 0.55, STONE, CUT, 'b'); S.quad([1.53, 0.1, c + 0.85], [1.53, 0.1, c - 0.85], [1.53, 2.1, c - 0.85], [1.53, 2.1, c + 0.85], 0x4a3021, M.BOARDS); S.quad([1.53, 2.1, c + 0.85], [1.53, 2.1, c - 0.85], [1.53, 2.9, c - 0.3], [1.53, 2.9, c + 0.3], 0x4a3021, M.BOARDS); hoop(S, 1.5, 2.1, c, 0.95, 0.85, 0.25, 0.08, 0xb9ad95, CUT, 8); S.box(1.4, 5.1, c, 0.16, 0.9, 0.16, STONE, CUT); S.box(1.4, 5.3, c, 0.16, 0.16, 0.55, STONE, CUT); p.bump(0, 1.5, c - 1.8, c + 1.8, -1, 4.4); S.box(1.8, -0.1, c, 0.7, 0.3, 2.4, STONE, CUT, 'kb'); light(S, c, 5.4, 1, 1.5); } });
+    side(11.15, s < 0 ? -10 : 10.4, a, 6.5, (S) => { gable(S, 0, 3.25, E, T, 0); light(S, 0, 1.1, 2, 2); light(S, 0, 4.9, 2, 1.9); S.box(0.03, E + 1.6, 0, 0.1, 2.3, 1.2, 0x5d4038, 0, 'k'); hoop(S, 0, E + 2.5, 0, 0.6, 0.75, 0.2, 0.14, STONE, CUT, 8); S.box(0.2, E + 0.4, 0, 0.45, 0.2, 1.3, STONE, CUT); S.cyl(0.24, 0, E + 0.5, E + 1.9, 0.27, 0.16, 8, 0xeae5d8, CUT); S.ball(0.24, E + 2.08, 0, 0.16, 0.19, 0.16, 7, 0xeae5d8, CUT); for (const e of [1, -1]) S.beam([0.26, E + 1.75, e * 0.14], [0.36, E + 1.2, e * 0.42], 0.13, 0xeae5d8, CUT); });
+  }
+  side(14.4, 0.2, 0, 20.4, (S) => { for (const z of [-7.4, -2.6, 2.6, 7.4]) { light(S, z, 1.1, 2); light(S, z, 4.9, 2); } }); side(-14.5, 0, Math.PI, 15.2, (S) => { gable(S, 0, 7.6, E, T - 0.3, 0); for (const z of [-4, 4]) { light(S, z, 1.1, 2); light(S, z, 4.9, 2); } }); p.frame(7.9, 0, -8.8, Math.PI); wall(D, 2.4, -1, E, BROWN); p.frame(7.9, 0, 9, Math.PI); wall(D, 2.8, -1, E, BROWN); p.frame();
+  roofed(p, [-14.4, 0], [11.1, 0], 7.6, E, T - 0.3, SLATE, M.SHINGLE, { wall: BROWN, wallCode: B, over: 0.3 }); roofed(p, [11.15, -9.95], [11.15, 10.35], 3.25, E, T, SLATE, M.SHINGLE, { wall: BROWN, wallCode: B, over: 0.2 }); D.box(-2, T, 2.6, 1.2, 2.6, 0.9, BROWN, B, 'b'); D.box(-2, T + 1.35, 2.6, 1.4, 0.16, 1.1, STONE, CUT);
 }

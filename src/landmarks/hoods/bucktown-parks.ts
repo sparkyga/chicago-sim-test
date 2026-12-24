@@ -51,7 +51,7 @@ export function seniors(k: Kit) {
       for (let i = 0; i < n; i++) {
         const a = at(i), b = at(i + 1); p.block([[Math.cos(a) * R, -Math.sin(a) * R], [Math.cos(b) * R, -Math.sin(b) * R], [Math.cos(b) * (R + T), -Math.sin(b) * (R + T)], [Math.cos(a) * (R + T), -Math.sin(a) * (R + T)]], -0.3, H);
         D.quad(V(b, R, -0.2), V(a, R, -0.2), V(a, R, H), V(b, R, H), RIB, CUT, true); D.quad(V(a, R + T, -0.2), V(b, R + T, -0.2), V(b, R + T, H), V(a, R + T, H), RIB, CUT, true); D.quad(V(a, R, H), V(a, R + T, H), V(b, R + T, H), V(b, R, H), 0xc3bbaa, CUT, true);
-        for (const u of [0.17, 0.5, 0.83]) { const c = a + (b - a) * u; for (const r of [R - 0.04, R + T + 0.04]) D.beam(V(c, r, -0.1), V(c, r, H - 0.05), 0.09, 0x9b9282, CUT); }
+        for (const u of [0.17, 0.5, 0.83]) { const c = a + (b - a) * u; for (const r of [R - 0.03, R + T + 0.03]) D.quad(V(c + 0.008, r, -0.1), V(c - 0.008, r, -0.1), V(c - 0.008, r, H - 0.02), V(c + 0.008, r, H - 0.02), 0x857c6d, CUT, true); }
       }
       // The ends carry tiles painted by the neighbors.
       for (const [a, s] of [[from, 1], [to, -1]]) { const X = Math.cos(a) * (R + T / 2), Z = -Math.sin(a) * (R + T / 2); p.frame(X, 0, Z, a - (s * Math.PI) / 2); D.box(0.02, H / 2 - 0.05, 0, 0.1, H + 0.12, 0.62, 0xd8d4c8, CUT, 'b'); p.board(0.56, H - 0.1, tiles, 0.085, H / 2, 0, { on: true, key: 'tiles', px: 64 }); p.frame(); }
