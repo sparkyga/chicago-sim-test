@@ -41,7 +41,7 @@ const SLATS = 0xb8703f;
 function shaft(B: LakeKit, b: Box, outer: 'l' | 'r') {
   const D = B.draw, [x0, x1, z0, z1] = b, S = sides(b), wx = x1 - x0, wz = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
   D.box(cx, (G0 - 0.4 + TOP) / 2, cz, wx, TOP - G0 + 0.4, wz, BRICK, M.BRICK, 'tb'); B.block([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], G0 - 0.4, TOP);
-  for (const k of ['f', 'k', 'l', 'r'] as const) {
+  B.fine(() => { for (const k of ['f', 'k', 'l', 'r'] as const) {
     const Q = S[k], w = k === 'f' || k === 'k' ? wz : wx;
     plate(D, Q, -0.04, w + 0.04, P + 3.6, TOP - 0.36, 0.04, LIME, M.CONCRETE); for (const u of [0, w - 0.62]) plate(D, Q, u ? u : -0.04, u ? w + 0.04 : 0.62, P + 2.4, P + 3.6, 0.04, LIME, M.CONCRETE);
     B.tiny(() => { for (const u of [0.62, w - 0.62]) line(D, Q, u - 0.012, u + 0.012, P + 3.6, TOP - 0.36, 0.045, 0x8f8775); line(D, Q, w / 2 - 0.012, w / 2 + 0.012, P + 3.75, TOP - 0.36, 0.045, 0x8f8775); });
@@ -51,7 +51,7 @@ function shaft(B: LakeKit, b: Box, outer: 'l' | 'r') {
     if (k === outer) { plate(D, Q, -0.04, w + 0.04, G0 + 2.55, G0 + 3.05, 0.04, LIME, M.CONCRETE); plate(D, Q, -0.04, w + 0.04, G0 - 0.3, G0 + 0.2, 0.04, 0xbdb4a1); }
     for (const u of [0, w - 0.62]) plate(D, Q, u ? u : -0.04, u ? w + 0.04 : 0.62, G0 + 2.1, G0 + 2.55, 0.04, LIME, M.CONCRETE);
     B.tiny(() => { line(D, Q, 0, w, G0 + 2.88, G0 + 2.9, 0.045, 0x8f8775); for (const u of [0.62, w / 2, w - 0.62]) line(D, Q, u - 0.012, u + 0.012, G0 + 2.55, G0 + 3.05, 0.045, 0x8f8775); });
-  }
+  } });
   D.box(cx, TOP - 0.22, cz, wx + 0.16, 0.28, wz + 0.16, 0xd9d4c6, 0, 'b'); D.box(cx, TOP - 0.03, cz, wx + 0.24, 0.12, wz + 0.24, 0xe3dfd3);
 }
 
@@ -59,8 +59,16 @@ function shaft(B: LakeKit, b: Box, outer: 'l' | 'r') {
 function leaf(B: LakeKit, x0: number, x1: number, z: number, y: number) { const D = B.draw, c = 0x3a3e42; for (const x of [x0 + 0.05, x1 - 0.05]) D.box(x, y + 1.06, z, 0.1, 2.12, 0.05, c); for (const [h, t] of [[0.13, 0.26], [2.05, 0.14], [1.02, 0.07]]) D.box((x0 + x1) / 2, y + h, z, x1 - x0, t, 0.05, h > 1 && h < 1.1 ? 0xaab1b3 : c); B.pane(x0, z, x1, z, y + 0.26, y + 2, false); }
 
 function front(B: LakeKit, S: Sheet, st: Station, G: number) {
-  const D = B.draw, Q = sides([-1.7, 7.5, -12.9, 12.3]).f, U = (z: number) => 12.3 - z, from = -9.55, foot = G0 - 0.32, dark = 0x3a3e42;
+  const from = -9.55, foot = G0 - 0.32;
   B.wall(7.38, from, 7.38, 9.25, foot, 10.46, 0.24, BRICK, M.BRICK, [...WINDOWS.map(([a, b]): [number, number, number, number] => [a - from, b - from, 0.52, G0 + 2.55 - foot]), ...DOORS.map(([a, b]): [number, number, number, number] => [a - from, b - from, G - foot - 0.02, G0 + 2.55 - foot])]);
+  // The rest without shadows of its own.
+  // White soffit over the way in, part of the shade it lies in.
+  B.draw.box(9.35, 10.5, -0.35, 3.7, 0.12, 19.7, WHITE, 0, 'b'); B.draw.quad([7.5, 10.44, -10.2], [11.2, 10.44, -10.2], [11.2, 10.44, 9.5], [7.5, 10.44, 9.5], 0xdededa);
+  const w = [[7.5, -10.2], [11.2, -10.2], [11.2, 9.5], [7.5, 9.5]].map(([x, z]) => B.world(x, 10.56, z)); B.floors.quad(w[0], w[1], w[2], w[3], 0.12);
+  B.tiny(() => trim(B, S, st, G));
+}
+function trim(B: LakeKit, S: Sheet, st: Station, G: number) {
+  const D = B.draw, Q = sides([-1.7, 7.5, -12.9, 12.3]).f, U = (z: number) => 12.3 - z, from = -9.55, dark = 0x3a3e42;
   // Limestone: one band over the openings, coming down at every pier, and a base course.
   plate(D, Q, -0.04, 25.24, G0 + 2.55, G0 + 3.05, 0.04, LIME, M.CONCRETE);
   for (const [a, b] of PIERS) plate(D, Q, U(b), U(a), G0 + 2.1, G0 + 2.55, 0.04, LIME);
@@ -86,9 +94,7 @@ function front(B: LakeKit, S: Sheet, st: Station, G: number) {
     D.box(x, G + 2.18, m, 0.1, 0.1, b - a, dark); B.pane(x, a, x, b, G + 2.23, y1, false);
     for (const [z, s] of [[a, 1], [b, -1]]) { D.box(x, (G + y1) / 2, z + s * 0.04, 0.1, y1 - G, 0.08, dark, 0, 'tb'); leaf(B, x + 0.04, x + 0.92, z + s * 0.13, G); }
   }
-  // White ribbed soffit over the way in, with lamps in it and the name on a board below.
-  D.box(9.35, 10.5, -0.35, 3.7, 0.12, 19.7, WHITE, 0, 'b'); D.quad([7.5, 10.44, -10.2], [11.2, 10.44, -10.2], [11.2, 10.44, 9.5], [7.5, 10.44, 9.5], 0xd9dad4, M.CORRUGATED);
-  const w = [[7.5, -10.2], [11.2, -10.2], [11.2, 9.5], [7.5, 9.5]].map(([x, z]) => B.world(x, 10.56, z)); B.floors.quad(w[0], w[1], w[2], w[3], 0.12);
+  // The ribs of the white soffit over the way in, lamps in it, and the name on a board below.
   B.tiny(() => { for (let x = 7.7; x < 11.1; x += 0.24) D.quad([x - 0.016, 10.434, -10.2], [x + 0.016, 10.434, -10.2], [x + 0.016, 10.434, 9.5], [x - 0.016, 10.434, 9.5], 0x8d918f); });
   B.tiny(() => { for (let i = 0; i < 6; i++) { const z = -8.6 + i * 3.3; D.box(9.0, 10.41, z, 0.24, 0.06, 0.9, 0xb9bdbb, 0, 't'); D.box(9.0, 10.37, z, 0.18, 0.03, 0.8, 0xfff2d8, M.LAMP, 't'); } });
   const c = signs(S, st); S.hang(c.front, 9.24, G0 + 3.22, -0.49, 1, 0, 1.86, 0.72, true); for (const e of [-0.6, 0.6]) D.beam([9.2, G0 + 3.58, -0.49 + e], [9.2, 10.44, -0.49 + e], 0.035, GALV); D.box(9.2, G0 + 3.22, -0.49, 0.04, 0.76, 1.9, 0x2b2422);
@@ -126,6 +132,7 @@ function pavement(B: LakeKit) {
   const D = B.draw, y = G0 + 0.035;
   B.floor(7.45, -13.1, 11.35, 12.5, y, 0xbfb0a2, M.STONE, 0.4); D.box(11.42, y - 0.18, -0.3, 0.16, 0.38, 25.6, 0xc9c5ba, M.CONCRETE, 'b');
   B.tiny(() => { for (const z of [-10.7, -4.9, 0.9, 6.7]) D.box(9.4, y + 0.002, z, 3.8, 0.01, 0.26, 0x6b6460, 0, 'b'); });
+  B.tiny(() => {
   for (const [z0, z1] of [[8.5, 10.4], [5.7, 7.9], [-7.6, -5.4], [-10.5, -8.6]]) planter(B, [9.95, 11.15, z0, z1], y, 0.52, 3);
   // A low bed along the brick between the doors.
   D.box(7.85, y + 0.09, -0.3, 0.72, 0.22, 3.6, 0xc4beb0, M.CONCRETE, 'b'); D.box(7.85, y + 0.205, -0.3, 0.56, 0.02, 3.44, 0x40342b, 0, 'b'); B.tiny(() => { for (let i = 0; i < 9; i++) D.ball(7.8 + 0.08 * Math.sin(i * 3), y + 0.2, -1.85 + i * 0.39, 0.16, 0.2 + 0.06 * Math.sin(i * 2), 0.17, 5, i % 2 ? 0x58793f : 0x6d8c48, M.FOLIAGE, -0.1, 1); });
@@ -134,6 +141,7 @@ function pavement(B: LakeKit) {
   // Concrete drive beside the east shaft.
   B.floor(-6.8, 12.62, 10.0, 17.4, 6.77, 0xc9c4b8, M.CONCRETE, 0.3);
   for (const [x, z] of [[2.2, 12.95], [3.0, 12.95], [2.2, -13.55], [3.0, -13.55]]) { D.cyl(x, z, G0 - 0.2, G0 + 0.95, 0.09, 0.09, 8, 0xd9b22a); B.post(x, z, 0.1, G0 - 0.2, G0 + 0.95); }
+  });
 }
 
 /** Bus stop west of the front: a dark shelter with a vaulted roof and a lit poster, and the sign at the kerb. */
@@ -144,7 +152,7 @@ function busStop(B: LakeKit) {
   const arc = [[-0.14, 2.32], [0.18, 2.58], [0.62, 2.66], [1.06, 2.58], [1.38, 2.32]].map(([d, h]) => [x0 + d - 0.05, y + h]);
   for (let i = 0; i < 4; i++) roof(B, [[arc[i][0], arc[i][1], z0 - 0.2], [arc[i + 1][0], arc[i + 1][1], z0 - 0.2], [arc[i + 1][0], arc[i + 1][1], z1 + 0.2], [arc[i][0], arc[i][1], z1 + 0.2]], 0x3a4145, M.GLOSS, 0x596064, 0.06);
   for (const z of [z0 - 0.19, z1 + 0.19]) D.quad([arc[0][0], y + 2.28, z], [arc[4][0], y + 2.28, z], [arc[3][0], y + 2.58, z], [arc[1][0], y + 2.58, z], c, 0, true);
-  D.box((x0 + x1) / 2, y + 1.2, z0, 1.05, 1.9, 0.16, c); for (const e of [0.09, -0.09]) D.box((x0 + x1) / 2, y + 1.2, z0 + e, 0.88, 1.66, 0.01, e > 0 ? 0xdfe6df : 0xe8d9a8, M.SIGN); D.box((x0 + x1) / 2, y + 1.36, z0 + 0.1, 0.6, 0.7, 0.01, 0x3f7f6a, M.SIGN); B.block([[x0, z0 - 0.1], [x1, z0 - 0.1], [x1, z0 + 0.1], [x0, z0 + 0.1]], y - 0.2, y + 2.2);
+  D.box((x0 + x1) / 2, y + 1.2, z0, 1.05, 1.9, 0.16, c); B.tiny(() => { for (const e of [0.09, -0.09]) D.box((x0 + x1) / 2, y + 1.2, z0 + e, 0.88, 1.66, 0.01, e > 0 ? 0xdfe6df : 0xe8d9a8, M.SIGN); }); B.tiny(() => { const m = (x0 + x1) / 2; for (const [k, h, t, c2] of [[1, 1.36, 0.7, 0x3f7f6a], [1, 0.72, 0.1, 0x2b3236], [-1, 1.5, 0.62, 0xb4523a], [-1, 1.0, 0.24, 0x2f5f7c], [-1, 0.66, 0.08, 0x2b3236]]) D.box(m, y + h, z0 + k * 0.1, 0.64, t, 0.012, c2, M.SIGN); }); B.block([[x0, z0 - 0.1], [x1, z0 - 0.1], [x1, z0 + 0.1], [x0, z0 + 0.1]], y - 0.2, y + 2.2);
   D.box(x0 + 0.24, y + 0.48, (z0 + z1) / 2 + 0.3, 0.32, 0.05, 2.2, 0x7d8588); for (const e of [-0.8, 0.8]) D.box(x0 + 0.22, y + 0.24, (z0 + z1) / 2 + 0.3 + e, 0.05, 0.46, 0.05, c); B.block([[x0 + 0.05, z0 + 1.0], [x0 + 0.4, z0 + 1.0], [x0 + 0.4, z1 - 0.4], [x0 + 0.05, z1 - 0.4]], y, y + 0.5);
   // The sign stands between two planters.
   const sx = 10.75, sz = -8.1; D.cyl(sx, sz, y - 0.2, y + 2.95, 0.035, 0.035, 6, 0x9aa2a5); D.box(sx + 0.05, y + 2.6, sz, 0.04, 0.66, 0.42, 0x2f6fb0); D.box(sx + 0.05, y + 2.12, sz, 0.04, 0.26, 0.42, 0xf1f1ec); B.post(sx, sz, 0.06, y - 0.2, y + 2.9);
@@ -154,6 +162,7 @@ function busStop(B: LakeKit) {
 function old(B: LakeKit) {
   const b: Box = [28.05, 37.42, -6.9, 0.4], D = B.draw, [x0, x1, z0, z1] = b, g = 6.7, top = 10.52, brick = 0x66392f, terra = 0x5a3a30, light = 0xb9ab93, green = 0x24493a, Q = sides(b);
   D.box((x0 + x1) / 2, (g - 0.4 + top) / 2, (z0 + z1) / 2, x1 - x0, top - g + 0.4, z1 - z0, brick, M.BRICK, 'tb'); B.block([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], g - 0.4, top); D.quad([x0, top, z1], [x1, top, z1], [x1, top, z0], [x0, top, z0], 0x7d776c, M.CONCRETE);
+  B.tiny(() => {
   // The front on the street: pilasters, two arched windows and a door between them, a heavy cornice.
   const F = Q.k, w = z1 - z0;
   plate(D, F, 0, w, g - 0.3, g + 0.42, 0.12, 0x8b8172, M.STONE); plate(D, F, 0, w, g + 2.78, g + 3.06, 0.1, terra); plate(D, F, 0, w, g + 3.06, g + 3.4, 0.05, brick, M.BRICK); plate(D, F, -0.1, w + 0.1, g + 3.4, g + 3.52, 0.22, terra); plate(D, F, -0.22, w + 0.22, g + 3.52, g + 3.66, 0.38, 0x6d4a3d);
@@ -169,6 +178,7 @@ function old(B: LakeKit) {
   arch(3.65, 0.62, 0.1, 1.98, 0x8f958c, M.WINDOW); line(D, F, 3.03, 4.27, g + 0.1, g + 1.98, 0.03, 0x1f3d31); for (const u of [3.34, 3.96]) { line(D, F, u - 0.21, u + 0.21, g + 1.05, g + 1.85, 0.036, 0x2b343b, M.GLASS); line(D, F, u - 0.21, u + 0.21, g + 0.3, g + 0.9, 0.036, 0x2b5442); } line(D, F, 3.62, 3.68, g + 0.1, g + 1.98, 0.036, 0x14251e); plate(D, F, 2.9, 4.4, g - 0.2, g + 0.1, 0.5, 0xa79f90, M.CONCRETE);
   // The sides: windows with flat arches, green sashes and pale sills.
   for (const [R, us] of [[Q.r, [1.7, 5.1, 6.7]], [Q.l, [2.4, 4.8, 7.2]]] as const) { plate(D, R, 0, x1 - x0, g - 0.3, g + 0.3, 0.06, 0x8b8172, M.STONE); for (const u of us) { const v = u === 1.7 ? 0.62 : 0.42; plate(D, R, u - v - 0.1, u + v + 0.1, g + 2.52, g + 2.76, 0.03, 0x7a463a); line(D, R, u - v, u + v, g + 0.98, g + 2.52, 0.012, green); for (const [a, b2] of [[1.06, 1.7], [1.78, 2.42]]) line(D, R, u - v + 0.08, u + v - 0.08, g + a, g + b2, 0.02, 0x2b343b, M.GLASS); plate(D, R, u - v - 0.14, u + v + 0.14, g + 0.85, g + 0.98, 0.09, light); } }
+  });
 }
 
 /** The sculpture beside it: an open ring, mirror glass in changing colours on both faces and black steel around it, on a concrete slab. */
@@ -231,7 +241,7 @@ export const diversey: Own = {
   warm: (st, p) => new Shelter(st, p),
   house(B, S, st, G) {
     B.floor(-1.72, -12.9, 7.5, 12.3, G, 0xb3b2a5, M.FABRIC, 0.55); for (const [a, b, c, d] of st.plan.yard) B.floor(a, c, b, d, G, 0xb0aca2, M.CONCRETE, 0.55);
-    front(B, S, st, G); body(B, S, st, G); shaft(B, EAST, 'r'); shaft(B, WEST, 'l'); pavement(B); busStop(B); old(B); ring(B);
+    front(B, S, st, G); body(B, S, st, G); shaft(B, EAST, 'r'); shaft(B, WEST, 'l'); busStop(B); old(B); B.fine(() => pavement(B)); B.tiny(() => ring(B));
   },
   rooms(st, G): Room[] { const { a } = st.plan, [x, z] = st.world(2.9, -0.3); return [lamplit(st, 2.37 /* down to the pale strip round the shafts */), { x, z, a, hx: 4.4, hz: 12.4, y0: G - 0.3, y1: G + 3.5, color: 0xfff0d6, level: 0.3, keep: 0.42 }]; },
   clear(g, st) {

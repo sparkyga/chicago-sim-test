@@ -86,7 +86,7 @@ export class LakeKit extends Kit {
     m.onAfterShadow = () => { G.setDrawRange(0, was); };
     return g;
   }
-  override lod() { const G = this.mesh!.geometry, few = this.many[1]; return (d: number) => { G.setDrawRange(0, d > 230 ? few : Infinity); }; }
+  override lod() { const m = this.mesh!, G = m.geometry, few = this.many[1]; return (d: number) => { G.setDrawRange(0, d > 230 ? few : Infinity); m.castShadow = d < 400; }; } // shadows end 340 m from the eye
 
   /** The common flight in this station's steel. */
   override flight(...q: Parameters<Kit['flight']>) { const v = this.draw.v; super.flight(...q); tint(this.draw, v, BEAM, GALV); tint(this.draw, v, 0x767f7b, 0xb9c0c1, M.CORRUGATED); return this; }
@@ -99,12 +99,13 @@ export class LakeKit extends Kit {
       this.fine(() => { for (let i = 1; i < k; i++) D.beam(p(i / k, 0.12), p(i / k, t), 0.022, c); });
       this.fence(ax, az, bx, bz, ay - 0.12, ay + t); return;
     }
-    for (let i = 0; i < n + (last ? 1 : 0); i++) { const q = p(i / n, 0); this.stamp(`post ${h}`, (S) => { if (dia) S.beam([0, 0, 0], [0, h, 0], 0.07, GALV); else S.cyl(0, 0, 0, h + 0.05, 0.045, 0.045, 6, GALV); }, q[0], q[1], q[2]); }
-    D.tube([p(0, h), p(1, h)], dia ? [0.05, 0.05] : [0.038, 0.038], 6, GALV);
+    for (let i = 0; i < n + (last ? 1 : 0); i++) { const q = p(i / n, 0); this.stamp(`post ${h}`, (S) => { if (dia) S.beam([0, 0, 0], [0, h, 0], 0.07, GALV); else S.cyl(0, 0, 0, h + 0.05, 0.045, 0.045, 5, GALV, 0, false); }, q[0], q[1], q[2]); }
+    D.tube([p(0, h), p(1, h)], dia ? [0.05, 0.05] : [0.038, 0.038], 6, GALV, 0, last);
     this.fine(() => D.quad(p(0, 0.15), p(1, 0.15), p(1, h - 0.06), p(0, h - 0.06), PALE, dia ? M.CHAINLINK : M.MESH, true));
     this.tiny(() => {
       D.tube([p(0, 0.13), p(1, 0.13)], [0.034, 0.034], 5, GALV, 0, false);
       if (dia) { D.beam(p(0, h - 0.13), p(1, h - 0.13), 0.03, GALV); return; }
+      for (let i = 0; i < n + (last ? 1 : 0); i++) { const q = p(i / n, 0); this.stamp(`cap ${h}`, (S) => S.quad([-0.046, h + 0.05, 0.046], [0.046, h + 0.05, 0.046], [0.046, h + 0.05, -0.046], [-0.046, h + 0.05, -0.046], GALV), q[0], q[1], q[2]); }
       // Uprights. On a long level stretch the little it turns with the track does not show.
       const k = n * 4, w = 0.05 / l, flat = Math.abs(by - ay) < 0.1 && Math.abs(bz - az) < 0.05 * l;
       for (let i = 0; i < k; i++) { const f = (i + 0.5) / k; if (flat) { const q = p(f, 0); this.stamp(`flat ${h}`, (S) => S.quad([-0.05, 0.15, 0], [0.05, 0.15, 0], [0.05, h - 0.05, 0], [-0.05, h - 0.05, 0], GALV, 0, true), q[0], q[1], q[2]); } else D.quad(p(f - w, 0.15), p(f + w, 0.15), p(f + w, h - 0.05), p(f - w, h - 0.05), GALV, 0, true); }
@@ -200,40 +201,38 @@ export function board(B: LakeKit, S: Sheet, inner: Box, outer: Box, x: number, y
 
 // ------------------------------------------------------------- furniture ----
 /** Loudspeaker on a lamp post, turned down to the platform. */
-const speaker = (D: Shape, y: number) => D.tube([[0, y + 0.03, 0.1], [0, y - 0.05, 0.36]], [0.085, 0.125], 6, IRONY);
+const speaker = (D: Shape, y: number) => D.tube([[0, y + 0.03, 0.1], [0, y - 0.05, 0.36]], [0.085, 0.125], 5, IRONY);
 
 /** Diversey's lamp: a bell on a gooseneck at the top of a galvanised post. `s` points to the tracks. */
 export function gooseneck(B: LakeKit, x: number, y: number, z: number, s: number) {
   const c = 0.64;
-  B.stamp('post', (D) => D.cyl(0, 0, 0, 2.78, 0.055, 0.055, 6, GALV, 0, false), x, y, z, s);
-  B.fine(() => B.stamp('bell', (D) => { D.cyl(0, 0, 2.76, 3.66, 0.074, 0.074, 6, IRONY); D.cyl(0, c, 3.2, 3.4, 0.115, 0.05, 8, IRONY, 0, false); D.cyl(0, c, 2.95, 3.2, 0.3, 0.125, 8, IRONY, 0, false); disc(D, 0, 2.945, c, 0.3, 8, 0x595e62); disc(D, 0, 2.925, c, 0.2, 8, 0xfaf3e2, M.LAMP); disc(D, 0, 2.76, 0, 0.074, 6, IRONY); }, x, y, z, s));
-  B.tiny(() => B.stamp('neck', (D) => {
+  B.stamp('post', (D) => D.cyl(0, 0, 0, 2.78, 0.055, 0.055, 5, GALV, 0, false), x, y, z, s);
+  B.fine(() => B.stamp('dot', (D) => { D.cyl(0, c, 2.98, 3.36, 0.24, 0.04, 4, IRONY, 0, false); D.cyl(0, 0, 2.76, 3.66, 0.066, 0.066, 4, IRONY, 0, false); }, x, y, z, s)); // all there is of it from afar, hidden inside the rest
+  B.tiny(() => B.stamp('bell', (D) => {
     const q = (d: number, h: number) => [0, h, d];
-    for (const h of [2.72, 3.66]) { D.cyl(0, 0, h, h + 0.06, 0.1, 0.1, 6, IRONY); disc(D, 0, h, 0, 0.1, 6, IRONY); } D.cyl(0, 0, 3.72, 3.9, 0.075, 0.01, 6, IRONY, 0, false);
-    D.tube([q(0.05, 2.86), q(0.18, 2.9), q(0.21, 3.0), q(0.21, 3.5), q(0.28, 3.68), q(0.43, 3.76), q(0.58, 3.68), q(0.64, 3.5), q(0.64, 3.38)], Array(9).fill(0.027), 4, IRONY, 0, false);
+    D.cyl(0, 0, 2.76, 3.68, 0.074, 0.074, 6, IRONY, 0, false); D.cyl(0, 0, 3.66, 3.9, 0.1, 0.01, 6, IRONY, 0, false); D.cyl(0, 0, 2.72, 2.78, 0.1, 0.1, 6, IRONY, 0, false); disc(D, 0, 2.72, 0, 0.1, 6, IRONY);
+    D.cyl(0, c, 3.2, 3.4, 0.115, 0.05, 6, IRONY, 0, false); D.cyl(0, c, 2.95, 3.2, 0.3, 0.125, 8, IRONY, 0, false); disc(D, 0, 2.945, c, 0.3, 8, 0x595e62); disc(D, 0, 2.925, c, 0.2, 6, 0xfaf3e2, M.LAMP);
+    D.tube([q(0.05, 2.87), q(0.2, 2.94), q(0.21, 3.48), q(0.28, 3.67), q(0.43, 3.76), q(0.58, 3.67), q(0.64, 3.36)], Array(7).fill(0.03), 3, IRONY, 0, false);
     speaker(D, 2.42);
   }, x, y, z, s));
   B.post(x, z, 0.07, y, y + 3.7);
 }
 /** Wellington's lamp: a flat hood on a tall square post. */
 export function hooded(B: LakeKit, x: number, y: number, z: number, s: number) {
-  B.stamp('post', (D) => D.beam([0, 0, 0], [0, 3.85, 0], 0.11, GALV), x, y, z, s);
-  B.fine(() => B.stamp('hood', (D) => {
-    D.tube([[0, 3.5, 0.02], [0, 3.53, 0.16], [0, 3.52, 0.42], [0, 3.44, 0.74]], [[0.05, 0.05], [0.12, 0.075], [0.16, 0.07], [0.11, 0.025]], 8, 0x555c61);
-    D.quad([-0.1, 3.432, 0.24], [0.1, 3.432, 0.24], [0.08, 3.405, 0.7], [-0.08, 3.405, 0.7], 0xfaf3e2, M.LAMP, true);
-  }, x, y, z, s));
-  B.tiny(() => B.stamp('speaker', (D) => { D.box(0, 3.87, 0, 0.15, 0.05, 0.15, GALV); speaker(D, 2.9); }, x, y, z, s));
+  B.stamp('post', (D) => D.beam([0, 0, 0], [0, 3.86, 0], 0.11, GALV), x, y, z, s);
+  B.fine(() => B.stamp('hood', (D) => D.tube([[0, 3.5, 0.02], [0, 3.53, 0.16], [0, 3.52, 0.42], [0, 3.44, 0.74]], [[0.05, 0.05], [0.12, 0.075], [0.16, 0.07], [0.11, 0.025]], 6, 0x555c61), x, y, z, s));
+  B.tiny(() => B.stamp('light', (D) => { D.quad([-0.1, 3.432, 0.24], [0.1, 3.432, 0.24], [0.08, 3.405, 0.7], [-0.08, 3.405, 0.7], 0xfaf3e2, M.LAMP); speaker(D, 2.9); D.box(0, 3.87, 0, 0.15, 0.05, 0.15, GALV); }, x, y, z, s));
   B.post(x, z, 0.08, y, y + 3.8);
 }
 
 /** White litter bin of upright slats with a dished rim and a domed lid. */
 export function litter(B: LakeKit, x: number, y: number, z: number) {
-  const W = 0xeceeea, n = 20;
+  const W = 0xeceeea, n = 18;
   B.stamp('bin', (D) => D.cyl(0, 0, 0.04, 0.82, 0.2, 0.21, 8, 0x454b4f, 0, false), x, y, z);
   B.fine(() => B.stamp('slats', (D) => {
     const q = (a: number, r: number, h: number) => [Math.cos(a) * r, h, Math.sin(a) * r];
-    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, d = 0.108; D.quad(q(a + d, 0.25, 0.05), q(a - d, 0.25, 0.05), q(a - d, 0.265, 0.82), q(a + d, 0.265, 0.82), W); }
-    D.cyl(0, 0, 0, 0.08, 0.265, 0.265, 10, W, 0, false); D.cyl(0, 0, 0.78, 0.93, 0.265, 0.34, 10, W); D.cyl(0, 0, 0.93, 1.0, 0.24, 0.15, 10, W, 0, false); D.cyl(0, 0, 1.0, 1.03, 0.15, 0.04, 10, W);
+    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, d = 0.12; D.quad(q(a + d, 0.25, 0.05), q(a - d, 0.25, 0.05), q(a - d, 0.265, 0.82), q(a + d, 0.265, 0.82), W); }
+    D.cyl(0, 0, 0, 0.08, 0.265, 0.265, 9, W, 0, false); D.cyl(0, 0, 0.78, 0.93, 0.265, 0.34, 9, W); D.cyl(0, 0, 0.93, 1.03, 0.24, 0.09, 9, W);
   }, x, y, z));
   B.post(x, z, 0.28, y, y + 1);
 }
@@ -358,7 +357,7 @@ export function planter(B: LakeKit, [x0, x1, z0, z1]: Box, y: number, h: number,
   D.box((x0 + x1) / 2, y + h - 0.13, (z0 + z1) / 2, x1 - x0 - 0.36, 0.04, z1 - z0 - 0.36, SOIL, 0, 'b');
   // Leaves in low tufts, the same ones every time.
   const n = Math.round((x1 - x0 - 0.5) * (z1 - z0 - 0.5) * green), long = z1 - z0 > x1 - x0;
-  B.fine(() => { for (let i = 0; i < n; i++) { const f = (i + 0.5) / n, g = 0.5 + 0.34 * Math.sin(i * 2.4), x = long ? x0 + 0.3 + (x1 - x0 - 0.6) * g : x0 + 0.35 + (x1 - x0 - 0.7) * f, z = long ? z0 + 0.35 + (z1 - z0 - 0.7) * f : z0 + 0.3 + (z1 - z0 - 0.6) * g, r = 0.17 + 0.05 * Math.sin(i * 5.1); D.ball(x, y + h - 0.06, z, r, r * 0.95, r, 5, i % 3 ? 0x4f7a3a : 0x64913f, M.FOLIAGE, -0.2, 1); } });
+  B.tiny(() => { for (let i = 0; i < n; i++) { const f = (i + 0.5) / n, g = 0.5 + 0.34 * Math.sin(i * 2.4), x = long ? x0 + 0.3 + (x1 - x0 - 0.6) * g : x0 + 0.35 + (x1 - x0 - 0.7) * f, z = long ? z0 + 0.35 + (z1 - z0 - 0.7) * f : z0 + 0.3 + (z1 - z0 - 0.6) * g, r = 0.17 + 0.05 * Math.sin(i * 5.1); D.ball(x, y + h - 0.06, z, r, r * 0.95, r, 5, i % 3 ? 0x4f7a3a : 0x64913f, M.FOLIAGE, -0.2, 1); } });
   B.block(R, y - 0.4, y + h);
 }
 

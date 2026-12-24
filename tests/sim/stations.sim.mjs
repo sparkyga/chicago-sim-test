@@ -1,4 +1,4 @@
-// The stations of the L: what they draw stays out of the trains, off the strip along the edge of a platform and off the way in; people walk up and back
+// The stations of the L: what they draw stays out of the trains, off the half metre along the edge of a platform and off the way in; people walk up and back
 // down again; pedestrians get past the fronts at Diversey and Wellington; the legs of the elevated track still stand there; and a station is
 // built within a frame.
 import { boot, suite } from './boot.mjs';
@@ -48,13 +48,13 @@ for (const st of T.stations) {
   const cars = new Map(), key = (i, j) => (i + 4096) * 8192 + j + 4096, cell = (v) => Math.floor(v / 4);
   for (const l of T.lines) { const n = l.nearest(plan.x, plan.z); if (n.d > 30) continue; for (let u = Math.max(8, n.s - 95); u < Math.min(l.length - 8, n.s + 95); u += 0.8) { l.car(u, q); const o = { x: q.x, y: q.y, z: q.z, c: Math.cos(q.a), s: Math.sin(q.a) }; for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) { const k = key(cell(q.x) + i, cell(q.z) + j), c = cars.get(k); if (c) c.push(o); else cars.set(k, [o]); } } }
   const inCar = (x, y, z) => (cars.get(key(cell(x), cell(z))) ?? []).some((o) => { const dx = x - o.x, dz = z - o.z; return Math.abs(dx * o.c - dz * o.s) < 0.55 && Math.abs(dx * o.s + dz * o.c) < 1.4 && y > o.y + 0.45 && y < o.y + 3.55; }); // as in trains-clear
-  const lane = (u, v, y) => plan.plats.some((p) => { if (u < p.from + 0.2 || u > p.to - 0.2) return false; const [a, b] = st.span(p, u), h = st.height(p, u, v); return y > h + 0.14 && y < h + 2 && ((p.lo !== undefined && v > a + 0.05 && v < a + 0.6) || (p.hi !== undefined && v < b - 0.05 && v > b - 0.6)); }); // the coloured strip
+  const lane = (u, v, y) => plan.plats.some((p) => { if (u < p.from + 0.2 || u > p.to - 0.2) return false; const [a, b] = st.span(p, u), h = st.height(p, u, v); return y > h + 0.14 && y < h + 2 && ((p.lo !== undefined && v > a + 0.05 && v < a + 0.5) || (p.hi !== undefined && v < b - 0.05 && v > b - 0.5)); });
   const legs = plan.walk.flatMap((w) => w.slice(1).map((b, i) => [w[i], b])), way = (u, v, y) => y > G + 0.15 && y < G + 1.9 && legs.some(([a, b]) => { const dx = b[0] - a[0], dz = b[1] - a[1], k = Math.max(0, Math.min(1, ((u - a[0]) * dx + (v - a[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(u - a[0] - dx * k, v - a[1] - dz * k) < 0.36; });
   const ms = [], found = new Set();
   for (let i = 0; i < 9; i++) { const t0 = performance.now(); st.shell(); ms.push(performance.now() - t0); }
   slow.push([Math.min(...ms), plan.id]); // the least of them: other programs disturb the rest
   const near = st.detail(g, () => 0);
-  for (const root of [st.shell().root, near.root]) each(root, (x, y, z) => { const [u, v] = st.local(x, z), what = inCar(x, y, z) ? 'a car' : lane(u, v, y) ? 'the strip' : way(u, v, y) ? 'the way in' : null; if (what && !found.has(`${what} ${Math.round(u / 2)}`)) { found.add(`${what} ${Math.round(u / 2)}`); drawn.push(`${plan.id}: ${what} at ${f(u)}, ${f(v)}, ${f(y - G)} up`); } });
+  for (const root of [st.shell().root, near.root]) each(root, (x, y, z) => { const [u, v] = st.local(x, z), what = inCar(x, y, z) ? 'a car' : lane(u, v, y) ? 'the edge' : way(u, v, y) ? 'the way in' : null; if (what && !found.has(`${what} ${Math.round(u / 2)}`)) { found.add(`${what} ${Math.round(u / 2)}`); drawn.push(`${plan.id}: ${what} at ${f(u)}, ${f(v)}, ${f(y - G)} up`); } });
   near.dispose?.();
   // Up to each platform and back to the pavement, with no train about.
   for (const i of plan.plats.keys()) {
@@ -63,7 +63,7 @@ for (const st of T.stations) {
     for (const pts of [up.slice(1), up.slice(0, -1).reverse()]) { ways++; T.fleet.clock = 1e6 + 20; const bad = bot(pts); if (bad) { stuck.push(`${plan.id} platform ${i} ${pts === up.slice(1) ? 'up' : ''} at ${st.local(bad[0], bad[2]).map(f)}, ${f(bad[1] - G)} up`); break; } const [u, v] = st.local(P.x, P.z), on = st.on(u, v); if (pts[0] === up[1] ? !on || plan.plats.indexOf(on) !== i : Math.abs(P.y - W.surface(P.x, P.z).y) > 0.6) stuck.push(`${plan.id} platform ${i} ends at ${f(u)}, ${f(v)}, ${f(P.y - G)} up`); }
   }
 }
-t.ok(tris > 100000 && !drawn.length, `${tris} drawn triangles of ${T.stations.length} stations stay out of the cars, off the strip along the edge and off the way in${drawn.length ? `; not ${drawn.slice(0, 8).join('; ')}` : ''}`);
+t.ok(tris > 100000 && !drawn.length, `${tris} drawn triangles of ${T.stations.length} stations stay out of the cars, off the half metre along the edge and off the way in${drawn.length ? `; not ${drawn.slice(0, 8).join('; ')}` : ''}`);
 t.ok(ways >= 54 && !stuck.length, `${ways} walks from the pavement up to a platform and back down${stuck.length ? `; not ${stuck.slice(0, 6).join('; ')}` : ''}`);
 slow.sort((a, b) => b[0] - a[0]);
 t.ok(slow[0][0] < 25, `the slowest station is built in ${slow[0][0].toFixed(1)} ms (${slow[0][1]})`);

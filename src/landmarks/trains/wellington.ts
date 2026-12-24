@@ -45,7 +45,7 @@ function shaft(B: LakeKit, b: Box, rise: 1 | -1) {
 /** Art glass behind the panes in the middle: veils of red and orange that hang side by side, on fire at the top, wine-red to black further
  *  down and to the west. The colour runs on smoothly inside a veil and jumps from one to the next. */
 function glass(B: LakeKit) {
-  const D = B.draw, x = FRONT - 0.6, y = G0 + 0.22, n = 23, m = 8, wide = 5.96, high = 3.04, from = 2.78, hot = [0x1f0910, 0x3b0d17, 0x6b1118, 0x9d1719, 0xc4261a, 0xdf441b, 0xec6b1f, 0xf49a2c, 0xf9c961];
+  const D = B.draw, x = FRONT - 0.6, y = G0 + 0.22, n = 23, m = 6, wide = 5.96, high = 3.04, from = 2.78, hot = [0x1f0910, 0x3b0d17, 0x6b1118, 0x9d1719, 0xc4261a, 0xdf441b, 0xec6b1f, 0xf49a2c, 0xf9c961];
   /** Edge i of the veils at height v (0 to 1): they sway, and wander a little into each other. */
   const edge = (i: number, v: number) => (i === 0 || i === n ? i : i + 0.46 * Math.sin(v * 4.4 + i * 1.7) + 0.3 * Math.sin(v * 2.6 - i * 0.8)) * (wide / n);
   const ramp = (k: number) => { const q = Math.min(7.999, Math.max(0, k)), a = hot[q | 0], b = hot[(q | 0) + 1], f = q % 1, c = (s: number) => Math.round(((a >> s) & 255) * (1 - f) + ((b >> s) & 255) * f); return [c(16), c(8), c(0)]; };
@@ -120,13 +120,15 @@ function porch(B: LakeKit, S: Sheet, st: Station) {
   D.box((u0 + u1) / 2, y + 0.05, (v0 + v1) / 2, u1 - u0, 0.1, v1 - v0, 0xe9e9e2, 0, 'b'); D.quad([u0, y, v0], [u1, y, v0], [u1, y, v1], [u0, y, v1], 0xdededa); D.box(u1 + 0.02, y + 0.09, (v0 + v1) / 2, 0.26, 0.26, v1 - v0 + 0.1, 0xefefe9);
   const w = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([a, b]) => B.world(a, y + 0.1, b)); B.floors.quad(w[0], w[1], w[2], w[3], 0.12);
   B.tiny(() => { for (let z = v0 + 0.16; z < v1; z += 0.3) D.quad([u0, y - 0.006, z - 0.025], [u1, y - 0.006, z - 0.025], [u1, y - 0.006, z + 0.025], [u0, y - 0.006, z + 0.025], 0x8f9290); });
-  D.box(-26.05, y - 0.17, (v0 + v1) / 2, 0.24, 0.32, v1 - v0 - 0.2, beam); D.box(-29.4, y - 0.12, (v0 + v1) / 2, 0.2, 0.22, v1 - v0 - 0.2, beam);
-  for (const z of [8.9, 5.7, 1.9, -1.9, -5.7, -8.9]) {
-    B.column(-26.05, z, G0 + 0.4, y - 0.3, 0.135, 0xf0f0ea, 0, 12); D.cyl(-26.05, z, G0 - 0.2, G0 + 0.42, 0.29, 0.27, 12, 0xb7b6ad, M.CONCRETE); B.post(-26.05, z, 0.28, G0 - 0.2, G0 + 0.42); D.box(-27.7, y - 0.1, z, 3.2, 0.2, 0.14, beam, 0, 't');
-    B.tiny(() => { for (const h of [2.55, 2.75]) D.cyl(-26.05, z, G0 + h, G0 + h + 0.05, 0.155, 0.155, 12, 0xc9c9c2); D.box(-26.05, y - 0.38, z, 0.36, 0.05, 0.36, beam); });
-  }
-  B.tiny(() => { for (const z of [7.3, 3.8, 0, -3.8, -7.3]) { D.box(-27.6, y - 0.05, z, 0.24, 0.08, 1.2, 0xc6c9c7, 0, 't'); D.box(-27.6, y - 0.1, z, 0.18, 0.03, 1.1, 0xfff2d8, M.LAMP, 't'); } });
-  S.hang(c.front, -24.86, G0 + 3.0, -1.3, 1, 0, 1.55, 0.6, true); D.box(-24.9, G0 + 3.0, -1.3, 0.04, 0.64, 1.59, 0x2b2422); for (const e of [-0.5, 0.5]) D.beam([-24.9, G0 + 3.3, -1.3 + e], [-24.9, y, -1.3 + e], 0.035, GALV);
+  B.fine(() => {
+    D.box(-26.05, y - 0.17, (v0 + v1) / 2, 0.24, 0.32, v1 - v0 - 0.2, beam); D.box(-29.4, y - 0.12, (v0 + v1) / 2, 0.2, 0.22, v1 - v0 - 0.2, beam);
+    for (const z of [8.9, 5.7, 1.9, -1.9, -5.7, -8.9]) {
+      B.column(-26.05, z, G0 + 0.4, y - 0.3, 0.135, 0xf0f0ea, 0, 12); D.cyl(-26.05, z, G0 - 0.2, G0 + 0.42, 0.29, 0.27, 12, 0xb7b6ad, M.CONCRETE); B.post(-26.05, z, 0.28, G0 - 0.2, G0 + 0.42); D.box(-27.7, y - 0.1, z, 3.2, 0.2, 0.14, beam, 0, 't');
+      B.tiny(() => { for (const h of [2.55, 2.75]) D.cyl(-26.05, z, G0 + h, G0 + h + 0.05, 0.155, 0.155, 12, 0xc9c9c2); D.box(-26.05, y - 0.38, z, 0.36, 0.05, 0.36, beam); });
+    }
+    B.tiny(() => { for (const z of [7.3, 3.8, 0, -3.8, -7.3]) { D.box(-27.6, y - 0.05, z, 0.24, 0.08, 1.2, 0xc6c9c7, 0, 't'); D.box(-27.6, y - 0.1, z, 0.18, 0.03, 1.1, 0xfff2d8, M.LAMP, 't'); } });
+    S.hang(c.front, -24.86, G0 + 3.0, -1.3, 1, 0, 1.55, 0.6, true); D.box(-24.9, G0 + 3.0, -1.3, 0.04, 0.64, 1.59, 0x2b2422); for (const e of [-0.5, 0.5]) D.beam([-24.9, G0 + 3.3, -1.3 + e], [-24.9, y, -1.3 + e], 0.035, GALV);
+  });
 }
 
 /** Pavers out to the kerb, the planter in the middle, bins and bicycle stands. */
@@ -134,11 +136,13 @@ function pavement(B: LakeKit) {
   const D = B.draw, y = G0;
   B.floor(-29.6, -11.4, -22.9, 13.1, y, 0xc6a799, M.STONE, 0.45); D.box(-22.83, y - 0.2, 0.85, 0.16, 0.42, 24.5, 0xc9c5ba, M.CONCRETE, 'b');
   B.tiny(() => { for (const z of [-9.8, -6.2, 6.2, 9.8]) D.box(-26.2, y + 0.002, z, 6.6, 0.01, 0.24, 0x7c6a62, 0, 'b'); });
+  B.tiny(() => {
   planter(B, [-23.72, -22.95, -1.2, 1.8], y, 0.56, 7);
   // The same across the street, with hostas in it.
   planter(B, [-9.55, -8.3, -2.9, 1.9], 7.03, 0.42, 6);
   litter(B, -23.3, y, 7.7); litter(B, -23.3, y, -7.8);
   for (const z of [10.0, 11.2, 12.4]) { const q = (d: number, h: number) => [-27.9 + d, y + h, z]; D.tube([q(-0.36, 0), q(-0.36, 0.62), q(-0.25, 0.8), q(0, 0.88), q(0.25, 0.8), q(0.36, 0.62), q(0.36, 0)], Array(7).fill(0.03), 6, 0x24282a, 0, false); B.block([[-28.28, z - 0.04], [-27.52, z - 0.04], [-27.52, z + 0.04], [-28.28, z + 0.04]], y, y + 0.88); }
+  });
 }
 
 export const wellington: Own = {
@@ -179,7 +183,9 @@ export const wellington: Own = {
   warm: (st, p) => new Windbreak(st, p),
   house(B, S, st, G) {
     const [a, b, c, d] = st.plan.house.box; B.floor(a, c, b, d, G, 0x8f9a99, M.FABRIC, 0.55); B.floor(-29.6, UP[UP.length - 1], FRONT + 0.1, UP[0], G, 0x8f9a99, M.FABRIC, 0.55);
-    pavement(B); hall(B, G); body(B, S, st, G); porch(B, S, st); shaft(B, EAST, 1); shaft(B, WEST, -1);
+    // Little of this throws a shadow of its own: it lies under the tracks and under its canopy.
+    B.fine(() => pavement(B)); B.tiny(() => hall(B, G)); porch(B, S, st);
+    body(B, S, st, G); shaft(B, EAST, 1); shaft(B, WEST, -1);
   },
   rooms(st, G): Room[] {
     const { a } = st.plan, box = (x0: number, x1: number, z0: number, z1: number, keep: number, level: number): Room => { const [x, z] = st.world((x0 + x1) / 2, (z0 + z1) / 2); return { x, z, a, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2, y0: G - 0.3, y1: G + 3.2, color: 0xfff0d8, level, keep }; };
