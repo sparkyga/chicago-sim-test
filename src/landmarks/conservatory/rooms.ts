@@ -198,7 +198,7 @@ export function* solids(B: Builder): Generator<void> {
   // ---- walls ----
   const O = oct(25.9, 11.62, 19.4, 4.6), I = oct(24.3, 10.25, 18.7, 4.0);
   wall([[X.fernE, Z0 - 11.62], O[7], O[0], O[1], O[2], [10.3, Z0 + 11.62], [10.3, 17.4]], 4.3, 8.4); wall([[X.orchidW, Z0 - 11.62], O[6], O[5], O[4], O[3], [-10.3, Z0 + 11.62], [-10.3, 17.4]], 4.3, 8.4);
-  for (let i = 0; i < 8; i++) { const a = I[i], b = I[(i + 1) % 8]; if (i === 2) { B.fence(a[0], a[1], 7.6, a[1], 9.6, 11.7); B.fence(-7.6, a[1], b[0], b[1], 9.6, 11.7); } else B.fence(a[0], a[1], b[0], b[1], 9.6, 11.7); }
+  for (let i = 0; i < 8; i++) { const a = I[i], b = I[(i + 1) % 8]; if (i === 2) { B.fence(a[0], a[1], 7.6, a[1], 9.6, 11.7, true); B.fence(-7.6, a[1], b[0], b[1], 9.6, 11.7, true); } else B.fence(a[0], a[1], b[0], b[1], 9.6, 11.7, true); }
   const doors = (z: number, gaps: [number, number][], x0: number, x1: number, top: number) => { let a = x0; for (const [p, q] of gaps) { wall([[a, z], [p, z]], 4.6, top, 0.2); B.block([[p, z - 0.1], [q, z - 0.1], [q, z + 0.1], [p, z + 0.1]], F + 2.5, top); a = q; } wall([[a, z], [x1, z]], 4.6, top, 0.2); };
   doors(X.back, [[-12.25, -10.15], [-5.3, -3.7], [4.95, 7.05]], X.orchidW, X.fernE, 11.6); quad([-5.3, X.back, F + 0.196], [-3.7, X.back, F + 0.196], [-3.7, X.back + 0.32, F + 0.196], [-5.3, X.back + 0.32, F + 0.196], 0.1); doors(X.north, [[-12.85, -10.7], [4.6, 6.7]], X.orchidW, 15.6, 10);
   wall([[X.orchidW, Z0 - 11.62], [X.orchidW, X.north]], 4.3, 10); B.block([[-5.9, X.north], [-5.3, X.north], [-5.3, X.back], [-5.9, X.back]], 4.3, 10); wall([[-2, X.back], [-2, X.north]], 4.3, 8.4, 0.2); wall([[X.fernE, Z0 - 11.62], [X.fernE, X.north]], 4.3, 8.4);
@@ -264,8 +264,8 @@ function roofs(B: Builder, quad: (a: P3, b: P3, c: P3, d: P3, th?: number) => un
   }
   // Front vault, its skirts, and the lobby.
   for (const s of [1, -1]) {
-quad([s * 10.3, 11.84, 8.4], [s * 10.3, 17.4, 8.4], [s * 7.75, 17.4, 9.75], [s * 7.75, 10.5, 9.75]); B.fence(s * 7.6, 10.4, s * 7.6, 17.2, 9.6, 11.0);
-    B.fence(s * 3.9, 17.2, s * 7.6, 17.2, 9.5, 11.0); B.fence(0, 17.2, s * 3.9, 17.2, 10.35, 11.0);
+quad([s * 10.3, 11.84, 8.4], [s * 10.3, 17.4, 8.4], [s * 7.75, 17.4, 9.75], [s * 7.75, 10.5, 9.75]); B.fence(s * 7.6, 10.4, s * 7.6, 17.2, 9.6, 11.0, true);
+    B.fence(s * 3.9, 17.2, s * 7.6, 17.2, 9.5, 11.0, true); B.fence(0, 17.2, s * 3.9, 17.2, 10.35, 11.0, true);
   }
   for (const [i, j] of [[1, 3], [3, 5], [5, 7]]) { const p = (k: number, x: number, end: boolean): P3 => { const [y, w, a, b] = VAULT[k]; return [x * (w + 0.03), end ? b + 0.03 : a, y + 0.05]; }; for (const s of [1, -1]) quad(p(i, s, false), p(i, s, true), p(j, s, true), p(j, s, false)); quad(p(i, -1, true), p(i, 1, true), p(j, 1, true), p(j, -1, true)); }
   // The tent over the entrance, and the green skirt below its eaves.

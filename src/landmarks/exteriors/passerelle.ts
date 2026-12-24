@@ -27,7 +27,7 @@ export function pipes(p: Place, pts: P3[], heights = [1.08, 0.82, 0.55, 0.28], c
     const a = pts[i], b = pts[i + 1], l = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.max(1, Math.round(l / posts)), at = (t: number, h: number): P3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + h, a[2] + (b[2] - a[2]) * t];
     for (const [k, h] of heights.entries()) D.beam(at(0, h), at(1, h), k ? 0.034 : 0.055, color);
     for (let j = 0; j < n + (i + 2 === pts.length ? 1 : 0); j++) D.beam(at(j / n, -0.04), at(j / n, heights[0]), 0.05, color);
-    p.fence(a[0], a[2], b[0], b[2], Math.min(a[1], b[1]) - 0.25, Math.max(a[1], b[1]) + over);
+    p.fence(a[0], a[2], b[0], b[2], Math.min(a[1], b[1]) - 0.25, Math.max(a[1], b[1]) + over, over > heights[0] + 0.1);
   }
 }
 

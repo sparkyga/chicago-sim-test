@@ -14,7 +14,7 @@ function bars(p: Place, ax: number, az: number, bx: number, bz: number, h = 2.1,
   const D = p.draw, l = Math.hypot(bx - ax, bz - az), y0 = p.under(ax, az), y1 = p.under(bx, bz), at = (t: number, v: number): P3 => [ax + (bx - ax) * t, y0 + (y1 - y0) * t + v, az + (bz - az) * t], n = Math.round(l / every), ux = ((bx - ax) / l) * 0.011, uz = ((bz - az) / l) * 0.011;
   for (const v of [0.18, h - 0.22]) D.beam(at(0, v), at(1, v), 0.045, IRON); for (const t of [0, 1]) D.beam(at(t, -0.2), at(t, h + 0.1), 0.09, IRON);
   for (let i = 1; i < n; i++) { const a = at(i / n, 0.05), b = at(i / n, h); D.quad([a[0] - ux, a[1], a[2] - uz], [a[0] + ux, a[1], a[2] + uz], [b[0] + ux, b[1], b[2] + uz], [b[0] - ux, b[1], b[2] - uz], IRON, 0, true); }
-  p.fence(ax, az, bx, bz, Math.min(y0, y1) - 0.3, Math.max(y0, y1) + h + 0.6);
+  p.fence(ax, az, bx, bz, Math.min(y0, y1) - 0.3, Math.max(y0, y1) + h);
 }
 const letters = (p: Place, text: string[], w: number, h: number, x: number, y: number, z: number, a: number) => p.board(w, h, (c, W, H) => { const n = text.length; text.forEach((t, i) => write(c, t, W / 2, (H * (i + 0.5)) / n, W * 0.96, (H / n) * 0.72, LETTER, { font: SERIF, weight: 700 })); }, x, y, z, { a, px: 110, cut: true });
 
@@ -34,7 +34,8 @@ export function westGate(k: Kit) {
   { const [a, b] = [R[0], R[1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), t = Math.atan2(-(b[0] - a[0]) / l, -(b[1] - a[1]) / l); letters(p, ['LINCOLN PARK', 'ZOO'], 3.5, 1.35, (a[0] + b[0]) / 2 + 0.012 * Math.cos(t), g + 1.72, (a[1] + b[1]) / 2 - 0.012 * Math.sin(t), t); }
   { const [a, b] = [R[3], R[0]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), t = Math.atan2(-(b[0] - a[0]) / l, -(b[1] - a[1]) / l); letters(p, ['LINCOLN PARK', 'ZOO'], 2.5, 0.96, (a[0] + b[0]) / 2 + 0.012 * Math.cos(t), g + 1.72, (a[1] + b[1]) / 2 - 0.012 * Math.sin(t), t); }
   const big = Z.bear({ k: 0.98, hex: 0x4a4e4a, low: 0x3f4340, snout: 0x555a55 }, 1), h1 = bronze(p, 'bear', big, -0.7, top, -half - 2.6, { a: -1.25, v: 0.9, color: 0x59605f, pose: { neck: -0.12, head: -0.3 } });
-  D.tube([[h1[0] + 0.32, h1[1] - 0.34, h1[2] + 0.16], [h1[0] + 0.36, h1[1] - 0.42, h1[2] + 0.38], [h1[0] + 0.33, h1[1] - 0.62, h1[2] + 0.5]], [0.03, 0.075, 0.03], 7, 0x6b7371, M.GLOSS); // the fish
+  { const f: P3 = [Math.cos(-1.25), 0, -Math.sin(-1.25)], at = (u: number, v: number, w: number): P3 => [h1[0] + f[0] * u - f[2] * w, h1[1] + v, h1[2] + f[2] * u + f[0] * w]; // the fish, across its mouth
+    D.tube([at(0.36, -0.36, -0.36), at(0.38, -0.29, -0.2), at(0.39, -0.25, 0), at(0.38, -0.27, 0.2), at(0.36, -0.33, 0.33)], [[0.012, 0.03], [0.035, 0.075], [0.04, 0.085], [0.03, 0.06], [0.012, 0.018]], 7, 0x8a9290, M.GLOSS); D.quad(at(0.36, -0.3, 0.32), at(0.35, -0.44, 0.45), at(0.35, -0.36, 0.42), at(0.35, -0.27, 0.47), 0x8a9290, M.GLOSS); D.quad(at(0.35, -0.27, 0.47), at(0.35, -0.36, 0.42), at(0.35, -0.44, 0.45), at(0.36, -0.3, 0.32), 0x8a9290, M.GLOSS); }
   bronze(p, 'bear', Z.bear({ k: 0.72, hex: 0x4a4e4a, low: 0x3f4340, snout: 0x555a55 }, 1), -0.5, top, -half - 4.5, { a: -0.5, act: 'sit', color: 0x59605f });
   bronze(p, 'bear', Z.bear({ k: 0.78, hex: 0x4a4e4a, low: 0x3f4340, snout: 0x555a55 }, 1), -0.2, top, -half - 5.9, { a: 1.9, v: 0.8, at: 0.6, color: 0x59605f, pose: { neck: -0.35, head: -0.2 } });
   p.block([[-1.6, -half - 6.3], [0.4, -half - 6.3], [0.2, -half - 1.4], [-1.5, -half - 1.4]], top, top + 0.95);

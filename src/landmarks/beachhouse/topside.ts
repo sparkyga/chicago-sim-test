@@ -121,7 +121,7 @@ export function topside(B: Builder, art: Prints) {
   const cowl = (x: number, y: number, z0: number, k: number, turn: number) => { const c = Math.cos(turn), s = Math.sin(turn), p = (a: number, h: number): P3 => [x + a * c * k, y + h * k, z0 - a * s * k]; D.tube([p(0, 0), p(0, 1.0), p(0.04, 1.3), p(0.18, 1.5), p(0.4, 1.54)], [0.33 * k, 0.33 * k, 0.35 * k, 0.4 * k, 0.45 * k], 14, 0x9aa3a8, M.GLOSS, false); B.thin.tube([p(0.06, 1.34), p(0.2, 1.5), p(0.395, 1.54)], [0.3 * k, 0.37 * k, 0.43 * k], 14, 0x555e64, 0, false); B.thin.tube([p(0.0, 1.1), p(0.07, 1.36)], [0.3 * k, 0.31 * k], 12, 0x2b3034, 0, true); for (const h of [0.45, 0.95]) D.cyl(x, z0, y + h * k, y + (h + 0.05) * k, 0.35 * k, 0.35 * k, 14, 0x858e93); D.cyl(x, z0, y, y + 0.12 * k, 0.48 * k, 0.44 * k, 14, 0xb8b4a8); B.post(x, z0, 0.42 * k, y - 0.2, y + 2 * k); };
   cowl(-40.7, Y, 2.0, 1.05, Math.PI * 0.94); cowl(-42.4, Y, -1.5, 1.05, Math.PI * 1.05); cowl(36.4, Y, 3.4, 1, Math.PI);
   // Life rings on the railing.
-  for (const s of [1, -1]) for (const x of [-33, -17.6, 3, 24]) { const k = inner(x + 0.5) - inner(x - 0.5), l = Math.hypot(1, k), F = new Face(D, x, 0, s * (inner(x) + 0.03), s / l, k / l); for (let i = 0; i < 8; i++) F.ring(0, Y + 0.62, 0.2, 0.36, 0.03, 0.12, i % 2 ? RED : 0xf7f5ee, 0, i / 8, (i + 1) / 8, 2); }
+  for (const s of [1, -1]) for (const x of [s > 0 ? -33 : -29.4, -17.6, 3, 24]) { const k = inner(x + 0.5) - inner(x - 0.5), l = Math.hypot(1, k), F = new Face(D, x, 0, s * (inner(x) + 0.03), s / l, k / l); for (let i = 0; i < 8; i++) F.ring(0, Y + 0.62, 0.2, 0.36, 0.03, 0.12, i % 2 ? RED : 0xf7f5ee, 0, i / 8, (i + 1) / 8, 2); }
 }
 
 /** Wheelhouse without walls: a striped tent across the ship, a raised floor, instruments. The wheel itself moves, see helm.ts. */

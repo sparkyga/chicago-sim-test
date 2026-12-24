@@ -130,7 +130,7 @@ function council(k: Kit) {
     const a = (i / N) * Math.PI * 2, l = (Math.PI * 2 * R) / N + 0.12; if (Math.abs(a - Math.PI) < 0.3) continue;
     c.frame(Math.cos(a) * R, 0, Math.sin(a) * R, -a);
     for (let j = 0; j < 5; j++) E.box((r() - 0.5) * 0.09, 0.09 + j * 0.092, (r() - 0.5) * 0.08, 0.56 + r() * 0.05, 0.088, l + 0.06, STONE[Math.floor(r() * 5)], M.ROCK, 'b');
-    prism(E, broken(0, 0, 0.84, l * 1.12, r), 0.5, 0.59 + r() * 0.02, [0xd3cbba, 0xc7beab, 0xcdc5b3][i % 3]); E.box(0, deep / 2 - 0.2, 0, 0.66, -deep + 0.5, l, STONE[1], M.ROCK, 'tb'); c.bump(-0.36, 0.36, -l / 2, l / 2, deep - 0.3, 0.58); c.frame();
+    prism(E, broken(0, 0, 0.84, l * 1.12, r), 0.5, 0.59 + r() * 0.02, [0xd3cbba, 0xc7beab, 0xcdc5b3][i % 3]); E.box(0, deep / 2 - 0.2, 0, 0.66, -deep + 0.5, l, STONE[1], M.ROCK, 'tb'); c.bump(-0.36, 0.36, -l / 2, l / 2, deep - 0.3, 0.58); if (i % 3 === 1) c.frame(Math.cos(a) * R, 0, Math.sin(a) * R, Math.PI - a).seat(l, 0.6, [0]); c.frame();
   }
   c.floors.poly(Array.from({ length: 12 }, (_, i): XZ => [COUNCIL[0] + Math.cos(i * 0.5236) * R, COUNCIL[1] + Math.sin(i * 0.5236) * R]), c.y + 0.05, 0.3);
   // Way in: two broad steps between low stones. In the middle a short curved seat.

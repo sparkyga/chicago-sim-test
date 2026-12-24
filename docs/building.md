@@ -86,7 +86,7 @@ export function kiosk(g: Game) {
 
 - `repave(g, ring, { [C.LAWN]: C.PAVED }, looks)` in `src/landmarks/ground.ts` gives the ground inside an outline another class, cut along the outline. With `looks` only the picture changes, while steps and routes go on as before. `C.REDBRICK` and `C.YELLOWBRICK` (herringbone) exist only for that. `flood(…)` turns low ground into open water, for piers and breakwaters that the map fills in. Both are called while the module registers.
 - `g.world.lamps([[x, z], …], k)` makes lamps that a module puts up light the ground at night, as the mapped ones do.
-- `src/landmarks/exteriors/meadow.ts`: `new Meadow(x, y, z, seed, coarse)` collects reeds, grass, flowers, bedding plants (`mound`) and evergreens in one mesh. They sway, follow the seasons, and `coarse` is the version for further away. `Orchard` in `laflin.ts` makes small trees whose leaves come and go.
+- `src/landmarks/exteriors/meadow.ts`: `new Meadow(x, y, z, seed, coarse)` collects reeds, grass, flowers, bedding plants (`mound`) and evergreens in one mesh. They sway, follow the seasons, and `coarse` is the version for further away. `g.world.plant(x, z, height, radius)` adds a tree where the map has none; its species follows from place and measures as for all others (`speciesAt` in `src/render/species.ts`).
 - `Kit.cast` says how near the player has to be for a group in `exteriors/` to throw shadows. Each caster is drawn twice more, so lamps, curbs and signs set it to 0.
 - `bronze(place, breed, x, y, z, { act, a, pose })` in `src/landmarks/zoo/bronze.ts` casts an animal of the zoo as a statue.
 

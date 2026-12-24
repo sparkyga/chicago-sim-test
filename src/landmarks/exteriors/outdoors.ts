@@ -75,8 +75,8 @@ export function bicycle(p: Place, x: number, y: number, z: number, a: number, co
 }
 
 /** Bench of planks without a back, `l` metres long along the turn `a`. */
-export function plankBench(p: Place, x: number, z: number, a: number, l: number, color = 0x9a7f5b, legs = 0x4a6f6a) {
-  const y = p.under(x, z), D = p.draw; p.frame(x, y, z, a); for (const s of [0.11, -0.11]) D.box(0, 0.45, s, l, 0.05, 0.19, color, M.BOARDS); for (const u of [-l * 0.38, l * 0.38]) D.box(u, 0.2, 0, 0.1, 0.46, 0.34, legs); p.bump(-l / 2, l / 2, -0.21, 0.21, -0.2, 0.47); p.frame();
+export function plankBench(p: Place, x: number, z: number, a: number, l: number, color = 0x9a7f5b, legs = 0x4a6f6a, face = 1) {
+  const y = p.under(x, z), D = p.draw; p.frame(x, y, z, a); for (const s of [0.11, -0.11]) D.box(0, 0.45, s, l, 0.05, 0.19, color, M.BOARDS); for (const u of [-l * 0.38, l * 0.38]) D.box(u, 0.2, 0, 0.1, 0.46, 0.34, legs); p.bump(-l / 2, l / 2, -0.21, 0.21, -0.2, 0.47); p.frame(x, y, z, a + (face * Math.PI) / 2).seat(l, 0.475); p.frame();
 }
 
 /** Slanted board on a post, read by somebody who stands on the side `a` points to: a title, and a sentence in one or two lines. */

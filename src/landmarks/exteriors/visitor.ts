@@ -4,7 +4,6 @@ import { C } from '../../world/classes';
 import { repave } from '../ground';
 import { vacate } from './house';
 import { group, write, type Kit, type Place } from './kit';
-import { Orchard } from './laflin';
 import { Meadow } from './meadow';
 import type { XZ } from './roofs';
 import { edge, fill, type Palette } from './zoogrounds';
@@ -56,8 +55,9 @@ export function visitorCourt(g: Game) {
   repave(g, PLAZA, { [C.GRASS]: C.PLAZA, [C.LAWN]: C.PLAZA });
   const brick = { [C.PLAZA]: C.REDBRICK, [C.PATH]: C.REDBRICK, [C.GRASS]: C.REDBRICK, [C.SIDEWALK]: C.REDBRICK }; repave(g, PLAZA, brick, true); repave(g, COURT, brick, true); repave(g, BED, { [C.LAWN]: C.TIES, [C.GRASS]: C.TIES, [C.REDBRICK]: C.TIES, [C.PLAZA]: C.TIES }, true);
   group(g, 'visitorcourt', O[0], O[1], 190, passage);
+  for (const [x, z, h, r] of [[1440, -231.4, 4.4, 2.05], [1442.6, -233.2, 4.6, 2.15], [1439.8, -234.2, 4.2, 2]]) g.world.plant(x, z, h, r); // crab apples
   group(g, 'visitorbed', 1441, -232, 110, (k) => {
-    k.cast = 60; const p = k.at(k.x, k.z, 0, 0), near = g.world.lite ? 30 : 50; edge(k, p, BED); const trees = new Orchard(k); trees.crab(1440, -231.4, 4089, 1.02).crab(1442.6, -233.2, 4095, 0.9).crab(1439.8, -234.2, 4085, 0.84).done();
+    k.cast = 60; const p = k.at(k.x, k.z, 0, 0), near = g.world.lite ? 30 : 50; edge(k, p, BED);
     for (const fine of [true, false]) { const P = new Meadow(k.x, k.y, k.z, 31, !fine); fill(k, BED, P, 4, SHADE); const m = P.mesh(); k.extra.push(m); k.each.push((_, d) => { m.visible = d < near === fine; }); }
   });
 }

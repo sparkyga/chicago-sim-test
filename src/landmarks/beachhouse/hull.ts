@@ -4,7 +4,7 @@ import { lambert } from '../../render/materials';
 import type { Shape } from '../../world/build/shape';
 import { C } from '../../world/classes';
 import { Face, facing, type P3, type Prints, words } from '../shows/kit';
-import { AFT, BACK, CEIL, CHANGE, type Edge, FORE, FUNNELS, GATES, gate, half, HALL, HEAD, inner, loop, low, MAIN, R0, R1, rim, SHOP, STAIR, stations, STEM, STERN, TOP, under, wall } from './plan';
+import { AFT, BACK, CEIL, CHANGE, type Edge, FORE, FUNNELS, GATES, gate, half, HALL, HEAD, inner, LANES, loop, low, MAIN, R0, R1, rim, SHOP, STAIR, stations, STEM, STERN, TOP, under, wall } from './plan';
 
 export const BLUE = 0x3a7fc0, WHITE = 0xfbf9f1, RED = 0xc42e2b, DEEP = 0x234f85, TEAK = 0xb08a5c, PALE = 0xd1cbbd;
 const WALK = 0xc4beb1, BLACK = 0x26282b, TAU = 6.283185, LAMPS = 2.7;
@@ -99,7 +99,7 @@ export function pipes(B: Builder, pts: P3[], h = 1.08) {
 
 /** The roof that reaches out over the walk, and on it the raised deck behind a white parapet with blue edges and a railing. */
 export function decks(B: Builder) {
-  const D = B.draw, cut = [STAIR.x0 + 0.9, STAIR.x1], gap = [STAIR.deck - STAIR.gap, STAIR.deck + STAIR.gap], X = stations(-51.25, 51.3, [AFT, FORE, ...FUNNELS.flatMap((f) => [f - R0, f + R0]), SHOP[0] - 5, CHANGE[1], HALL[0], ...cut, ...gap]), f = B.floors, W = (p: P3) => B.world(p[0], p[1], p[2]);
+  const D = B.draw, cut = [STAIR.x0 + 0.9, STAIR.x1], gap = [STAIR.deck - STAIR.gap, STAIR.deck + STAIR.gap], port = [LANES.x - STAIR.gap, LANES.x + STAIR.gap], X = stations(-51.25, 51.3, [AFT, FORE, ...FUNNELS.flatMap((f) => [f - R0, f + R0]), SHOP[0] - 5, CHANGE[1], HALL[0], ...cut, ...gap, ...port]), f = B.floors, W = (p: P3) => B.world(p[0], p[1], p[2]);
   const up: P3 = [0, 1, 0], down: P3 = [0, -1, 0];
   /** Level or sloped strip, drawn from above and below, to walk on. */
   const plank = (x0: number, y0: number, a0: number, b0: number, x1: number, y1: number, a1: number, b1: number, th: number, color: number, code: number, ceil: [number, number, number, number] | null, cls: number = C.PAVED) => {
@@ -116,9 +116,8 @@ export function decks(B: Builder) {
     const th = rooms ? MAIN - CEIL : 0.3, y0 = MAIN; const floor = (a0: number, b0: number, a1: number, b1: number) => plank(x0, y0, a0, b0, x1, y0, a1, b1, th, 0xdad5c9, M.CONCRETE, rooms ? [a0, b0, a1, b1] : null);
     if (hole) for (const s of [1, -1]) floor(s * R0, s * i0, s * R0, s * i1); else floor(-i0, i0, -i1, i1);
     // The parapet: a white band, blue at its foot and along its top, and on it a pipe railing as far as guests get.
-    const way = mid > gap[0] && mid < gap[1];
     for (const s of [1, -1]) {
-      const p = (x: number, y: number, d: number): P3 => [x, y, s * ((x === x0 ? i0 : i1) + d)], strip = (lo: (x: number) => number, hi: (x: number) => number, d: number, n: number, h: number) => facing(D, p(x0, lo(x0), d), p(x1, lo(x1), d), p(x1, hi(x1), d), p(x0, hi(x0), d), [0, 0, s * n], h);
+      const way = (mid > gap[0] && mid < gap[1]) || (s < 0 && mid > port[0] && mid < port[1]), p = (x: number, y: number, d: number): P3 => [x, y, s * ((x === x0 ? i0 : i1) + d)], strip = (lo: (x: number) => number, hi: (x: number) => number, d: number, n: number, h: number) => facing(D, p(x0, lo(x0), d), p(x1, lo(x1), d), p(x1, hi(x1), d), p(x0, hi(x0), d), [0, 0, s * n], h);
       if (way) { strip((x) => low(x) - 0.02, () => MAIN, 0, 1, WHITE); continue; }
       strip((x) => low(x) - 0.02, rim, 0, 1, WHITE); strip((x) => low(x), (x) => low(x) + 0.13, 0.05, 1, BLUE); strip(() => MAIN, rim, -0.17, -1, WHITE);
       strip((x) => rim(x) - 0.2, (x) => rim(x) + 0.05, 0.06, 1, BLUE); strip((x) => Math.max(MAIN, rim(x) - 0.1), (x) => rim(x) + 0.05, -0.22, -1, BLUE); facing(D, p(x0, rim(x0) + 0.05, -0.22), p(x1, rim(x1) + 0.05, -0.22), p(x1, rim(x1) + 0.05, 0.06), p(x0, rim(x0) + 0.05, 0.06), up, BLUE);
@@ -126,7 +125,7 @@ export function decks(B: Builder) {
       if (mid > BACK) { const free = (h: number) => MAIN + h > rim(mid) + 0.1, h = 1.1; for (const k of RAILS) if (free(h * k)) D.beam(p(x0, MAIN + h * k, -0.08), p(x1, MAIN + h * k, -0.08), 0.055, BLUE); for (const k of WIRES) if (free(h * k)) D.beam(p(x0, MAIN + h * k, -0.08), p(x1, MAIN + h * k, -0.08), 0.014, 0x8f989e); if (free(h)) D.beam(p(x0, rim(x0), -0.08), p(x0, MAIN + h, -0.08), 0.06, BLUE); }
     }
   }
-  for (const s of [1, -1]) for (const x of gap) { const i = inner(x), e = (y: number, d: number): P3 => [x, y, s * (i + d)]; facing(D, e(MAIN - 0.7, -0.17), e(MAIN - 0.7, 0), e(rim(x), 0), e(rim(x), -0.17), [STAIR.deck - x, 0, 0], WHITE); }
+  for (const [s, m] of [[1, STAIR.deck], [-1, STAIR.deck], [-1, LANES.x]]) for (const x of [m - STAIR.gap, m + STAIR.gap]) { const i = inner(x), e = (y: number, d: number): P3 => [x, y, s * (i + d)]; facing(D, e(MAIN - 0.7, -0.17), e(MAIN - 0.7, 0), e(rim(x), 0), e(rim(x), -0.17), [m - x, 0, 0], WHITE); }
   for (const [x, d] of [[AFT, -1], [FORE, 1]]) {
     const v = inner(x), r = rim(x), q = (y: number, z: number, e = 0): P3 => [x + d * e, y, z], strip = (y0: number, y1: number, e: number, n: number, h: number) => facing(D, q(y0, -v, e), q(y0, v, e), q(y1, v, e), q(y1, -v, e), [d * n, 0, 0], h);
     strip(low(x) - 0.02, r, 0, 1, WHITE); strip(low(x), low(x) + 0.13, 0.05, 1, BLUE); strip(MAIN, r, -0.17, -1, WHITE); strip(r - 0.2, r + 0.05, 0.06, 1, BLUE); strip(r - 0.1, r + 0.05, -0.22, -1, BLUE); facing(D, q(r + 0.05, -v, -0.22), q(r + 0.05, v, -0.22), q(r + 0.05, v, 0.06), q(r + 0.05, -v, 0.06), up, BLUE); B.fence(x - d * 0.05, -v, x - d * 0.05, v, MAIN - 0.6, MAIN + 1.12);
@@ -137,13 +136,16 @@ export function decks(B: Builder) {
   const G = stations(SHOP[0] - 5, CHANGE[1] + 0.3, FUNNELS), wide = (x: number) => wall(x) + 0.02;
   for (let i = 0; i + 1 < G.length; i++) { const [x0, x1] = [G[i], G[i + 1]]; facing(D, [x0, 0, -wide(x0)], [x1, 0, -wide(x1)], [x1, 0, wide(x1)], [x0, 0, wide(x0)], up, 0xb9b6ad, M.TILE); f.quad(W([x0, 0, -wide(x0)]), W([x1, 0, -wide(x1)]), W([x1, 0, wide(x1)]), W([x0, 0, wide(x0)]), 0.3, C.PAVED); }
 
-  // From the top of the outer stairs a few steps lead on up through the parapet, between railings.
-  const xs = STAIR.deck, g = STAIR.gap, y = low(xs);
+  // A few steps lead up through the parapet: from the top of the outer stairs on both sides, and from the lanes on the park side.
+  const g = STAIR.gap, steps = (xs: number, s: number, rails: number[]) => { const y = low(xs), e = inner(xs); B.stairs(xs, y, s * (e + 1.1), xs, MAIN - 0.006, s * e, g * 2, PALE, M.CONCRETE, C.PAVED); for (const t of rails) pipes(B, [[xs + t * (g + 0.02), y, s * (e + 1.1)], [xs + t * (g + 0.02), MAIN, s * (e + 0.05)]]); };
+  const xs = STAIR.deck, y = low(xs), e = inner(xs), o = STAIR.z + STAIR.w / 2 + 0.05, u = STAIR.z - STAIR.w / 2 - 0.05, l = xs + g + 0.02, r = STAIR.x1 + 0.06, h = STAIR.x0 + 0.95, top = (x: number, z: number): P3 => [x, low(x), z];
   for (const s of [1, -1]) {
-    const e = inner(xs), o = STAIR.z + STAIR.w / 2 + 0.05, u = STAIR.z - STAIR.w / 2 - 0.05, l = xs + g + 0.02, r = STAIR.x1 + 0.06, top = (x: number): P3 => [x, low(x), 0];
-    B.stairs(xs, y, s * (e + 1.1), xs, MAIN - 0.006, s * e, g * 2, PALE, M.CONCRETE, C.PAVED);
-    pipes(B, [[STAIR.x0 + 0.95, low(14), s * o], [r, top(r)[1], s * o], [l, y, s * o], [l, y, s * (e + 1.1)], [l, MAIN, s * (e + 0.05)]]); pipes(B, [[STAIR.x0 + 0.95, low(14), s * o], [STAIR.x0 + 0.95, low(14), s * u], [r, top(r)[1], s * u], [xs - g - 0.02, y, s * (e + 1.1)], [xs - g - 0.02, MAIN, s * (e + 0.05)]]);
+    steps(xs, s, s > 0 ? [] : [-1]);
+    pipes(B, [top(h, s * o), top(r, s * o), [l, y, s * o], [l, y, s * (e + 1.1)], [l, MAIN, s * (e + 0.05)]]);
+    pipes(B, [top(h, s * o), top(h, s * u), top(r, s * u), ...(s > 0 ? [[xs - g - 0.02, y, s * (e + 1.1)], [xs - g - 0.02, MAIN, s * (e + 0.05)]] as P3[] : [])]);
   }
+  steps(LANES.x, -1, [1, -1]);
+  const rail = (x: number) => -(half(x) - 0.26); pipes(B, [top(LANES.x0, -inner(LANES.x0) - 0.06), top(LANES.x0, rail(LANES.x0)), ...X.filter((x) => x > LANES.x0 + 0.5 && x < h - 0.5).map((x) => top(x, rail(x))), top(h, rail(h)), top(h, -o)]);
   // Behind this railing the stern is only roof.
   const zb = inner(BACK) - 0.2; pipes(B, [[BACK, MAIN, -zb], [BACK, MAIN, zb]]);
 }

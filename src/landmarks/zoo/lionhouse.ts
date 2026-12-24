@@ -8,6 +8,7 @@ import { geometry } from '../../render/models';
 import { Shape } from '../../world/build/shape';
 import { ART, ART_LIT, OPEN, Prints, shapeOf, zooMesh } from './art';
 import { NearShadow } from './cast';
+import { seat } from '../benches/seats';
 import { mend } from './kit';
 import { lionFront } from './lionfront';
 import type { P2 } from './life';
@@ -237,13 +238,14 @@ export function greathall(g: Game): Built {
     S.beam([x, y + 0.2, -0.12], [x, vaultY(-0.12), -0.12], 0.04, BRONZE); for (let i = 0; i < 14; i++) { const p = (k: number, h: number) => [x + Math.cos((k / 14) * 6.2832) * 0.95, y + h, -0.12 + Math.sin((k / 14) * 6.2832) * 0.95]; S.quad(p(i, 0), p(i, 0.1), p(i + 1, 0.1), p(i + 1, 0), BRONZE, 0, true); }
     for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.2832; S.beam([x, y + 0.7, -0.12], [x + Math.cos(a) * 0.93, y + 0.1, -0.12 + Math.sin(a) * 0.93], 0.025, BRONZE); S.ball(x + Math.cos(a) * 0.93, y - 0.1, -0.12 + Math.sin(a) * 0.93, 0.13, 0.16, 0.13, 7, 0xffe9bd, M.LIT); }
   }
+  const seats = [-24, -13, 13, 24].flatMap((x) => [1, -1].map((s) => { const [X, Z] = hall(x, -0.12 + s * 0.26); return seat({ x: X, y: F, z: Z, yaw: AT.a + (s > 0 ? Math.PI : 0), half: 1.25 }); }));
   for (const x of [-24, -13, 13, 24]) { S.box(x, F + 0.43, -0.12, 2.6, 0.07, 1.0, 0x8a6038, M.BOARDS); S.box(x, F + 0.72, -0.12, 2.6, 0.5, 0.07, 0x8a6038, M.BOARDS); for (const u of [-1.05, 1.05]) S.box(x + u, F + 0.2, -0.12, 0.08, 0.4, 0.9, BRONZE, 0, 'tb'); B.block([[x - 1.3, -0.62], [x + 1.3, -0.62], [x + 1.3, 0.38], [x - 1.3, 0.38]], F - 0.1, F + 0.46); B.fence(x - 1.3, -0.12, x + 1.3, -0.12, F + 0.4, F + 0.97); }
 
   // A light box ends inside the thickness of the walls, never in the plane of one, or that wall flickers between light and dark.
   // The glass pavilion has two, one for each height of its roof: their floors keep the light off the lawn, which is lower.
   // Its share of daylight stays under 0.8, because from there on the shader lets rain and snow in.
   const box = (x0: number, z0: number, x1: number, z1: number) => { const [x, z] = hall((x0 + x1) / 2, (z0 + z1) / 2); return { x, z, a: AT.a, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2 }; }, day = { color: 0xffe6c4, level: 0.2, keep: 0.78 };
-  return { root: H.root(g.input.touch, false), solids: B.solids, floors: B.floors, rooms: [
+  return { root: H.root(g.input.touch, false), solids: B.solids, floors: B.floors, dispose: () => { for (const f of seats) f(); }, rooms: [
     { ...box(X0 + DEEP + 0.07, -7.7, X1 - DEEP - 0.07, 7.53), y0: F - 0.4, y1: 17.6, color: 0xffdfb4, level: 0.52, keep: 0.24 },
     { ...box(-12.7, -27.1, 11.3, -7.65), y0: 5.85, y1: 10.8, ...day }, { ...box(-19.5, -37.2, 12.2, -27.1), y0: 5.21, y1: 9.5, ...day },
   ] };

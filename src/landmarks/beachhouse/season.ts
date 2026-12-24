@@ -24,7 +24,7 @@ export function summer(B: Builder): Spot[] {
     if (i % 3 === 0) { D.cyl(x + 0.12, z + 0.1, MAIN + 0.74, MAIN + 0.9, 0.035, 0.04, 8, 0xf6d63c, M.GLOSS); D.cyl(x - 0.15, z - 0.08, MAIN + 0.74, MAIN + 0.86, 0.032, 0.036, 8, 0xe05a3a, M.GLOSS); }
   });
   // Steamer chairs along both railings.
-  for (const [x, s] of [[-31.4, 1], [-28.8, 1], [-26.2, 1], [-23.6, 1], [0.4, 1], [6.6, 1], [-31.4, -1], [-28.8, -1], [-0.6, -1], [6.2, -1]] as const) {
+  for (const [x, s] of [[-31.4, 1], [-28.8, 1], [-26.2, 1], [-23.6, 1], [0.4, 1], [6.6, 1], [-24.6, -1], [-22, -1], [-0.6, -1], [6.2, -1]] as const) {
     const z = s * (inner(x) - 1.2), y = MAIN;
     turned(D, x, y, z, s > 0 ? -Math.PI / 2 : Math.PI / 2, () => {
       const cloth = (x * 10) % 4 ? 0x8fcbe8 : 0xf2b84b;

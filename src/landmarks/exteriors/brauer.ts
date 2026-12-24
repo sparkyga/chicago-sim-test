@@ -262,7 +262,7 @@ function water(k: Kit) {
   // The railing stops where the boats lie.
   const from = 47, to = 60.5, run = (a: number, b: number) => { const q = pts.map((e, i) => ({ e, i })).filter(({ e }) => e.s >= a && e.s <= b).map(({ e, i }): P3 => at(i, -0.15, e.y)); if (q.length > 1) pipes(p, q, [1.02, 0.7, 0.38], 0x34393a, 1.9, 1.02); }; run(0, from); run(to, 1e9);
   for (const [x, z, b] of [[1351.6, 118.9, 'PATIO'], [1352.9, 100.6, ''], [1356.6, 88.9, 'PATIO'], [1349.6, 131.2, '']] as const) globe(p, x - 1360, z - 100, b || undefined);
-  for (const [x, z, a] of [[1351.9, 112.4, 1.49], [1352.4, 122.6, 1.76], [1366.6, 77.4, 0.87]]) plankBench(p, x - 1360, z - 100, a, 1.9, 0x8d7452, 0x3d4a45);
+  for (const [x, z, a] of [[1351.9, 112.4, 1.49], [1352.4, 122.6, 1.76], [1366.6, 77.4, 0.87]]) plankBench(p, x - 1360, z - 100, a, 1.9, 0x8d7452, 0x3d4a45, -1);
   lectern(p, 1350.4 - 1360, p.under(1350.4 - 1360, 17.6), 17.6, 0, 'CAFÉ BRAUER, 1908', ['Closed in 1941, and used for storage.', 'Open again since 1990.']);
   if (!warm()) return;
   const lie = (d: number, o: number): [number, number, number] => { let i = 0; while (i + 2 < pts.length && pts[i + 1].s < d) i++; const a = pts[i], b = pts[i + 1], f = (d - a.s) / (b.s - a.s), l = Math.hypot(b.x - a.x, b.z - a.z), nx = -(b.z - a.z) / l, nz = (b.x - a.x) / l; return [a.x + (b.x - a.x) * f + nx * o + 1360, a.z + (b.z - a.z) * f + nz * o + 100, Math.atan2(-nz, nx)]; };

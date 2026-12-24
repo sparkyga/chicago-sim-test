@@ -97,7 +97,7 @@ function boardwalk(k: Kit, s0: number, s1: number) {
 function bench(p: Place, [x, y, z]: P3, a: number) {
   const D = p.draw; p.frame(x, y, z, a);
   for (const q of [-0.18, 0, 0.18]) D.box(q, 0.45, 0, 0.15, 0.05, 1.9, 0xa08c74, M.BOARDS); for (const h of [0.66, 0.84]) D.box(-0.3 - (h - 0.66) * 0.35, h, 0, 0.045, 0.14, 1.9, 0xa08c74, M.BOARDS);
-  for (const e of [0.72, -0.72]) { D.box(-0.02, 0.41, e, 0.46, 0.05, 0.06, IRON); D.beam([0.18, 0, e], [0.16, 0.42, e], 0.05, IRON); D.beam([-0.2, 0, e], [-0.38, 0.92, e], 0.05, IRON); } p.bump(-0.36, 0.28, -0.95, 0.95, -0.2, 0.47); p.bump(-0.42, -0.24, -0.95, 0.95, 0.4, 0.9); p.frame();
+  for (const e of [0.72, -0.72]) { D.box(-0.02, 0.41, e, 0.46, 0.05, 0.06, IRON); D.beam([0.18, 0, e], [0.16, 0.42, e], 0.05, IRON); D.beam([-0.2, 0, e], [-0.38, 0.92, e], 0.05, IRON); } p.bump(-0.36, 0.28, -0.95, 0.95, -0.2, 0.47); p.bump(-0.42, -0.24, -0.95, 0.95, 0.4, 0.9); p.seat(1.9, 0.475); p.frame();
 }
 const RUNS = RAILS.map(([a, b, side]): [number, number, number] => { const s = near(a), t = near(b); return [Math.min(s, t), Math.max(s, t), side]; });
 
@@ -210,6 +210,7 @@ export function southPond(g: Game) {
   // The map has a slab for the bridge, stray rails, and strips of deck that hang over the paths.
   g.world.clearing([[1345, 60], [1432, 60], [1432, 172], [1580, 255], [1580, 398], [1452, 421], [1398, 415], [1372, 300], [1365, 200], [1345, 150]], { trees: false, furniture: false, cars: false, decks: true });
   g.world.clearing([[1374, 200], [1381, 216], [1428, 194], [1421, 178.5]], { cars: false });
+  g.world.clearing([[1469, 385.8], [1471.8, 385.8], [1471.8, 388.6], [1469, 388.6]], { trees: false, cars: false }); // a bench that the map has in the water
   // What the map has under the boards: prairie on land, water where the piles stand. Routes still know it as a boardwalk.
   const strip = (s0: number, s1: number, w: number): XZ[] => { const m = Math.ceil((s1 - s0) / 4), S = Array.from({ length: m + 1 }, (_, i) => s0 + ((s1 - s0) * i) / m); return [...S.map((s) => LOOP.off(s, w)), ...S.reverse().map((s) => LOOP.off(s, -w))]; };
   for (let s = 0; s < LOOP.length; s += 60) { const r = strip(s, Math.min(LOOP.length, s + 60), 4.5); repave(g, r, { [C.BOARDWALK]: C.MEADOW, [C.STEPS]: C.MEADOW, [C.GRASS]: C.MEADOW, [C.LAWN]: C.MEADOW }, true); flood(g, r, [C.PIER], C.POND, WATER); }

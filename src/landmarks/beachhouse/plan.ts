@@ -39,6 +39,10 @@ export const FUNNELS = [-1.75, -22.3], R1 = 2.65, R0 = 1.9, TOP = 11.3;
 /** The blue stairs outside, on both sides: foot, top, middle line and width, and where they reach the raised deck. */
 export const STAIR = { x0: 12.7, x1: 17.9, z: 10.95, w: 1.5, deck: 19.3, gap: 1.3 };
 
+/** On the park side the lower deck is open to guests: three lanes of mini golf (lawn/deckgolf.ts). `x0` is the end of it toward the stern, `x` the middle of the
+ *  steps that lead down to it from the raised deck. Forward it goes on to the outer stairs. */
+export const LANES = { x0: -35.4, x: -33 };
+
 /** Where the walls are open: from, to, and which side (1 is starboard). */
 export const GATES: [number, number, number][] = [[3.6, 11.2, 1], [3.6, 11.2, -1], [-17.6, -11.2, 1]];
 /** Ground floor rooms, as x ranges. The rest is closed. */

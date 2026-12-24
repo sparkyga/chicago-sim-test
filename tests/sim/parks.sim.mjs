@@ -1,10 +1,12 @@
 // Lincoln Park and the beaches: what one can walk on, through and over there, step by step with the keys.
-import { boot, suite } from './boot.mjs';
+import { boot, pause, suite } from './boot.mjs';
 import { edgeAt, LIGHT, pierAt, PIER_LENGTH } from '../../src/landmarks/exteriors/hook';
 import { trailAt } from '../../src/landmarks/exteriors/lakefront';
 import { oakAt } from '../../src/landmarks/exteriors/oakbeach';
 import { PASSERELLE as B, deck } from '../../src/landmarks/exteriors/passerelle';
 import { BRIDGE, crown, shore, WALK_LENGTH, walkAt, walkHeight } from '../../src/landmarks/exteriors/southpond';
+import { sitting } from '../../src/landmarks/benches';
+import { brought } from '../../src/landmarks/benches/seats';
 import { C } from '../../src/world/classes';
 
 const s = await boot({ radius: 260, settings: { life: 0 } }), { player: P, world: W } = s, t = suite('parks');
@@ -107,4 +109,18 @@ const jolt = (way) => way.reduce((m, q, i) => (i ? Math.max(m, Math.abs(q[1] - w
   const weigh = (re) => { let tris = 0, calls = 0; for (const [id, b] of s.game.sites.live) if (re.test(id)) b.root?.traverse((o) => { if (!o.isMesh || !o.visible) return; calls++; const g = o.geometry; tris += ((g.index ? g.index.count : g.attributes.position.count) / 3) * (o.isInstancedMesh ? o.count : 1); }); return [tris, calls]; };
   for (const [name, x, z, re] of [['Oak Street Beach', 2330, 2005, /^ext:oak/], ['the passerelle', 1861, 516, /^ext:passerelle/], ['the promenade', 2052, 1290, /^ext:(promenade|slabs|seawall|share|trail|quay)/], ['the pier', 2440, 690, /^ext:(pier|piles|jetty)/], ['the South Pond', 1448, 262, /^ext:(reeds|boards|pond|honeycomb)/]]) { await s.put(x, z, 0, 12); const [n, c] = weigh(re), big = name === 'the South Pond'; t.ok(n > 500 && n < (big ? 1.25e5 : 9e4) && c <= (big ? 36 : 24), `${name}: ${Math.round(n / 100) / 10} thousand triangles in ${c} draw calls`); }
 }
+{ // The benches that these places draw themselves: on each one somebody can sit down and get up again.
+  const G = s.game, seen = new Set(), bad = [];
+  for (const [name, x, z, least] of [['South Pond', 1430, 372, 3], ['Oak Street Beach', 2330, 2010, 6], ['Café Brauer', 1352, 116, 3], ['Grant', 1580, 272, 4], ['the lily pool', 1345, -560, 5], ['Lincoln', 1638, 826, 5], ['the Lion House', 1382, -150, 8]]) {
+    await s.put(x, z); for (let i = 0; i < 90; i++) { s.frame(1 / 30); if (i % 6 === 0) await pause(); }
+    const l = brought.filter((b) => Math.hypot(b.x - x, b.z - z) < 75 && !seen.has(b)); if (l.length < least) bad.push(`${name} has ${l.length}`);
+    for (const b of l) {
+      seen.add(b); const f = [-Math.sin(b.yaw), -Math.cos(b.yaw)], w = b.places?.[0] ?? 0.4, X = b.x + f[0] * 0.8 + Math.cos(b.yaw) * w, Z = b.z + f[1] * 0.8 - Math.sin(b.yaw) * w, at = `${name} ${b.x.toFixed(1)}, ${b.z.toFixed(1)}`;
+      await s.put(X, Z, b.yaw, b.y + 0.2); s.run(0.8); if (G.prompts.current?.label !== 'Sit down') { bad.push(`${at}: "${G.prompts.current?.label ?? 'nothing'}"`); continue; }
+      s.tap('KeyE'); s.run(3.5); const r = sitting(G); if (!r || Math.hypot(r.x - b.x, r.z - b.z) > 0.1) bad.push(`${at}: not down`); s.tap('KeyE'); s.run(2.5); if (G.act || Math.hypot(P.x - X, P.z - Z) > 1.2) bad.push(`${at}: not up`);
+    }
+  }
+  t.ok(!bad.length && seen.size >= 34, `${seen.size} benches of these places are seats${bad.length ? `: ${bad.slice(0, 9).join('; ')}` : ''}`);
+}
+
 t.done();

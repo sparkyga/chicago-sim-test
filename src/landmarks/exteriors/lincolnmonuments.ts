@@ -28,7 +28,7 @@ function ironwork(p: Place, ring: P2[], h: number, iron: number, curb: number) {
       for (const u of [0.25, 0.5, 0.75]) D.cyl(x + s * u, 0, h + (u === 0.5 ? 0.1 : 0), h + (u === 0.5 ? 0.3 : 0.18), 0.032, 0.004, 5, iron);
     }
     p.frame();
-    p.fence(ax, az, bx, bz, -0.6, h + 0.3);
+    p.fence(ax, az, bx, bz, -0.6, h + 0.16);
   });
 }
 
@@ -133,6 +133,7 @@ export function lincoln(k: Kit) {
     D.box(0.36, 0.74, 0, 0.3, 1.2, l, i % 3 === 1 ? 0xbcad9f : st, 0, 'b'); if (i % 3 === 0) D.box(0.36, 0.74, l / 2, 0.32, 1.22, 0.02, 0x8d7f74, 0, 'tb');
     p.frame();
     p.block([q(-0.45, -l / 2), q(-0.45, l / 2), q(0.5, l / 2), q(0.5, -l / 2)], -0.3, 0.8); p.block([q(0.2, -l / 2), q(0.2, l / 2), q(0.5, l / 2), q(0.5, -l / 2)], 0.8, 1.62);
+    if (i % 3 === 1) { p.frame(x - c * 0.24, 0.16, z - s * 0.24, PI - a).seat(l, 0.63, [0]); p.frame(); }
   }
   D.tube(Array.from({ length: N + 1 }, (_, i) => on(i, 0.36, 1.5)), Array(N + 1).fill([0.21, 0.12]), 10, pale);
   for (const s of [1, -1]) {
