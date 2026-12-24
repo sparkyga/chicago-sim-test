@@ -2,7 +2,6 @@ import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { box, SANS, SERIF, write, type Draw, type Kit } from '../exteriors/kit';
 import { arc, lancet, saint, steps } from '../exteriors/masonry';
-import { cornice } from '../exteriors/facade';
 import { flat, inset, pitched, skirt, type XZ } from '../exteriors/roofs';
 import { rnd } from '../exteriors/townhouses';
 import { flag, fronts, pole, railing } from './bucktown-walls';
@@ -61,18 +60,19 @@ export function board(k: Kit, x: number, z: number, a: number, name: string[], c
 export function annex(k: Kit) {
   const y = 5.76, top = 7.2, SHEET = 0xb9bdba, DARK = 0x8d9498;
   fronts(k, ANNEX, y, { walls: ['....', 'ttttt', '....', '.', 'tttttt', 'ttt', 'tttttt', '..'], sill: 1.15, storey: 3.2, floors: 2, win: 1.5, brick: SHEET, trim: DARK, frame: 0x4a5257, top, sash: 1.25, gap: 0.08, bars: [1, 1], not: [[1, 0, 0, 5]] }, (S, l, i) => {
-    const n = Math.max(1, Math.round(l / 1.2)); for (let j = 1; j < n; j++) S.box(0.015, 3.95, -l / 2 + (l * j) / n, 0.03, 6.3, 0.05, DARK, 0, 'kb'); S.box(0.05, 0.35, 0, 0.1, 1.1, l + 0.1, 0xcfc9bb, CUT, 'kb');
+    const n = Math.max(1, Math.round(l / 2.4)); for (let j = 1; j < n; j++) { const z = -l / 2 + (l * j) / n; S.quad([0.02, 0.9, z + 0.035], [0.02, 0.9, z - 0.035], [0.02, 7.1, z - 0.035], [0.02, 7.1, z + 0.035], DARK); }; S.box(0.05, 0.35, 0, 0.1, 1.1, l + 0.1, 0xcfc9bb, CUT, 'kb');
     if (i === 1) { S.box(0.7, 3.05, 0, 1.6, 0.22, 5, 0x2f5f8f); S.box(0.06, 5.2, 0, 0.12, 4, 4.4, 0x2f5f8f, 0, 'k'); leaves(S, 0.06, 0.1, 0, 2.2, 2.8, 0x39444a, 0.5); for (const s of [1, -1]) S.beam([1.4, -0.2, s * 2.3], [1.4, 3, s * 2.3], 0.12, 0x5a6266); }
   });
 }
 
-/** Drummond School. No free photograph shows it whole; the survey of the school board tells of brick on a stone foot, brick arches, stone sills, a cornice of cast stone on
- *  the street side, steps at every door, a pole and letters on the wall. */
+/** Drummond School, after a photograph from the yard: dark red brick, single windows in groups of four with cream frames, lintels and sills that run through, a basement painted red with
+ *  round windows on a low foot of rough stone, and under the edge of the roof a band of stone and one of rose terra cotta. Every side is made after the one in the picture. */
 export function drummond(k: Kit) {
-  const BR = 0x8f5a48, STONE = 0xc9bfa9, top = 16.6, y = 5.26;
-  fronts(k, DRUMMOND, y, { walls: ['ddtddd', 's.', 'dd', 'dd..t..dd', 'ddd', 'd.', 'ddd', undefined, 'ddd', 'dtd.s.dtd'], sill: 3.1, storey: 4.5, floors: 3, win: 2.65, brick: BR, trim: STONE, frame: 0xe8e4d8, top, base: 2.1, low: true, stone: STONE, head: 'brick', bands: [11.55, 7.05], sash: 1.12, gap: 0.22, pier: [0.55, 0.14, -0.9], not: [[9, 0, 0, 4], [9, -1, 0, 4.4]] }, (S, l, i) => {
-    for (let j = 0, n = Math.round(l / 0.62); j < n; j++) S.box(0.1, top - 0.75, -l / 2 + (l * (j + 0.5)) / n, 0.2, 0.42, 0.26, BR, B, 'k'); S.box(0.11, top - 0.42, 0, 0.22, 0.26, l + 0.2, BR, B, 'k');
-    if (i === 9) cornice(S, 0, top - 0.35, 0, l, 0.95, 1.05, STONE, { step: 1.1, code: CUT });
+  const BR = 0x84473a, STONE = 0xc9bfa9, ROSE = 0xb5695a, top = 17, y = 5.26;
+  fronts(k, DRUMMOND, y, { walls: ['q.d.qs', 's', 'q', 'q.q.q', 'q.s', 'q', 'qq', undefined, 'q.s', 'qq.d.qq'], sill: 3.5, storey: 4.3, floors: 3, win: 2.55, brick: BR, trim: STONE, frame: 0xe9dfc0, top, base: 1.25, low: true, vaults: true, stone: 0xbdb39c, bands: [3.15, 15.1], sash: 1.08, gap: 0.62, ears: true, not: [[9, 0, 0, 4], [9, -1, 0, 6]] }, (S, l, i) => {
+    S.quad([0.015, 1.3, l / 2 + 0.015], [0.015, 1.3, -l / 2 - 0.015], [0.015, 3.05, -l / 2 - 0.015], [0.015, 3.05, l / 2 + 0.015], 0xa04334, B); S.box(0.04, 15.55, 0, 0.08, 0.5, l + 0.08, ROSE, CUT, 'k');
+    // Over the pair of windows in the stair a flat arch filled with terra cotta.
+    if (i === 9 || i === 0) { const z = i ? 0 : l / 2 - (l * 10.4) / 21; arc(S, 0, 14.8, z, 0, 1.45, 0.06, ROSE, CUT, 0, Math.PI, 8); S.box(0.05, 14.7, z, 0.1, 0.24, 3.4, STONE, CUT, 'k'); }
   });
   {
     const p = at(k, DRUMMOND, 9, y), S = p.draw;
@@ -82,7 +82,7 @@ export function drummond(k: Kit) {
     p.board(3.8, 0.5, cut(['DRUMMOND SCHOOL'], '#c9bfa9', '#5f5644'), 0.63, F + 4.72, 0, { on: true, px: 64 });
   }
   // The chimney of the boiler house, the ladder of the fire stairs on the south side.
-  { const p = k.at(-2024, 485, 0, y); p.box(0, 17.6, 0, 1.7, 5.6, 1.7, BR, B, 'b'); p.draw.box(0, 20.45, 0, 1.95, 0.26, 1.95, STONE, CUT); }
+  { const p = k.at(-2024, 485, 0, y); p.box(0, 18, 0, 1.7, 5.6, 1.7, BR, B, 'b'); p.draw.box(0, 20.45, 0, 1.95, 0.26, 1.95, STONE, CUT); }
   { const p = k.wall(-2046.28, 492.65, -2018.08, 491.96, y), S = p.draw, iron = 0x33383a; for (const h of [6.4, 10.9]) { p.box(0.75, h, 3, 1.3, 0.08, 4.6, iron, M.MESH); for (const u of [0.55, 1.05]) S.beam([1.38, h + u, 0.7], [1.38, h + u, 5.3], 0.05, iron); for (const z of [0.7, 1.85, 3, 4.15, 5.3]) S.beam([1.38, h, z], [1.38, h + 1.05, z], 0.05, iron); for (const z of [0.9, 5.1]) S.beam([0.02, h - 1.1, z], [1.3, h, z], 0.07, iron); } for (const u of [0.45, 1.2]) { S.beam([u, 6.4, 0.9], [u, 10.9, 5.1], 0.09, iron); S.beam([u, 2.4, 5.1], [u, 6.4, 0.9], 0.09, iron); } }
   pole(k, -2074.5, 456.9, 9); board(k, -2046.5, 450.6, Math.PI / 2, ['DRUMMOND', 'MONTESSORI SCHOOL'], '#2f5a48');
   railing(k, [[-2075, 454.2], [-2055, 453.7]], [[8, 11]]); railing(k, [[-2010.5, 452.8], [-1996.5, 452.5], [-1995.6, 512]], [[4, 7], [50, 54]]);
@@ -105,7 +105,7 @@ export function hedwigSchool(k: Kit) {
 export function cics(k: Kit) {
   const y = 5.15, BR = 0x86503f, top = 10.4;
   fronts(k, CICS, y, { walls: ['ds.d.sd', 'sdsddtddsds', undefined, 'sdsddtddsds'], sill: 1.9, storey: 4.35, floors: 2, win: 2.5, brick: BR, trim: 0xddd5c4, frame: 0xe9e6dc, top, pier: [0.5, 0.16, -0.75], head: 'last', bands: [1.1, 5.35], sash: 1.1, gap: 0.12, not: [[0, 0, 0, 4]] }, (S, l, i, p) => {
-    if (i === 2) return; for (let j = 0, n = Math.round(l / 0.7); j < n; j++) S.box(0.1, top - 0.62, -l / 2 + (l * (j + 0.5)) / n, 0.2, 0.5, 0.28, BR, B, 'k'); S.box(0.12, top - 0.3, 0, 0.24, 0.24, l, BR, B, 'k');
+    if (i === 2) return; for (let j = 0, n = Math.round(l / 1.3); j < n; j++) S.box(0.1, top - 0.62, -l / 2 + (l * (j + 0.5)) / n, 0.2, 0.5, 0.5, BR, B, 'kt'); S.box(0.12, top - 0.3, 0, 0.24, 0.24, l, BR, B, 'k');
     if (i) return; S.box(0.16, 2.3, 0, 0.32, 5, 3.6, 0xddd5c4, CUT, 'kb'); leaves(S, 0.32, 0.12, 0, 2, 2.55, 0x7a2f2a, 0); lancet(S, 0.32, 2.8, 0, 2, 1.2, { trim: 0xe6dfcf, ring: 0.26, d: 0.12, sill: 0, n: 8 }); S.box(0.62, 0.02, 0, 1.2, 0.2, 2.8, 0xb9b2a2, CUT, 'b'); S.box(0.24, 4.9, 0, 0.5, 0.2, 3.9, 0xddd5c4, CUT, 'k');
     p.board(3.2, 0.5, cut(['CICS BUCKTOWN'], '#1f3f6e', '#ffffff', SANS), 0.35, 4.45, 0, { on: true, px: 64 });
   });
@@ -113,7 +113,7 @@ export function cics(k: Kit) {
 /** The rectory: tan brick on a high foot of rough stone, a steep roof of slate with round-headed dormers, a stoop with an iron balcony over it. */
 export function rectory(k: Kit) {
   const y = 5.24, BR = 0xa1865f, top = 10, p0 = fronts(k, RECTORY, y, { walls: ['ddd', 'dsdsd', 's', 's', 's', 'dd', 'd', 's', '.s', 'dsdssdsd'], sill: 3, storey: 3.7, floors: 2, win: 2.15, brick: BR, trim: LIME, frame: 0x2e2c2a, top, base: 2.1, low: true, stone: 0xc3b9a4, bands: [6.35, 9.5], sash: 1.05, gap: 0.2, not: [[8, 0, 1.1, 2]] }, (S, l) => {
-    S.box(0.2, top + 0.12, 0, 0.6, 0.24, l + 0.5, 0x6d5a48, 0, 'k'); if (l > 4 && l < 60) for (let j = 0, n = l < 9.4 ? 1 : Math.round(l / 4.2); j < n; j++) { const z = l / 2 - (l * (j + 0.5)) / n; S.box(-0.55, top + 1.2, z, 1.5, 1.8, 1.3, 0x5f5049, 0, 'b'); lancet(S, 0.2, top + 0.7, z, 0.85, 1.55, { trim: 0x8a7a68, ring: 0.14, d: 0.1, lead: 0 }); S.tube([[0.35, top + 1.95, z], [-1, top + 1.95, z]], [0.7, 0.7], 10, 0x5f5049, 0, true, [0, Math.PI]); }
+    S.box(0.2, top + 0.12, 0, 0.6, 0.24, l + 0.5, 0x6d5a48, 0, 'k'); if (l > 4 && l < 60) for (let j = 0, n = l < 9.4 ? 1 : Math.round(l / 4.2); j < n; j++) { const z = l / 2 - (l * (j + 0.5)) / n; S.box(-0.55, top + 1.2, z, 1.5, 1.8, 1.3, 0x5f5049, 0, 'b'); lancet(S, 0.2, top + 0.7, z, 0.85, 1.55, { trim: 0x8a7a68, ring: 0.14, d: 0.1, lead: 0 }); S.tube([[0.35, top + 1.95, z], [-1, top + 1.95, z]], [0.7, 0.7], 7, 0x5f5049, 0, true, [0, Math.PI]); }
     });
   {
     const p = at(k, RECTORY, 8, y), S = p.draw, z = 1.1, F = 2.1;
@@ -131,8 +131,8 @@ export function rectory(k: Kit) {
 /** Between rectory and school stands a grotto of rough stones with a figure in a high niche and another below. */
 function grotto(k: Kit) {
   const p = k.at(-2532, -262.4, 0.02), D = p.draw, tone = [0x8b867b, 0x79756c, 0x9a9488, 0x6b6861];
-  const stone = (x: number, y: number, z: number, r: number, i: number) => D.ball(x, y, z, r * (0.9 + rnd(i) * 0.3), r * (0.7 + rnd(i + 9) * 0.4), r, 6, tone[i % 4], M.ROCK);
-  let n = 0; for (let j = 0; j < 9; j++) { const y = 0.2 + j * 0.52, w = 2.5 - j * 0.24; for (let i = 0; i <= 8; i++) { const z = -w + (w * 2 * i) / 8; n++; if (Math.abs(z) < 0.75 && y < 2 || Math.abs(z) < 0.52 && y > 2.5 && y < 4) continue; stone(rnd(n) * 0.3 - 0.1, y, z, 0.42, n); } }
+  const stone = (x: number, y: number, z: number, r: number, i: number) => D.ball(x, y, z, r * (0.9 + rnd(i) * 0.3), r * (0.7 + rnd(i + 9) * 0.4), r, 5, tone[i % 4], M.ROCK);
+  let n = 0; for (let j = 0; j < 6; j++) { const y = 0.3 + j * 0.78, w = 2.5 - j * 0.36; for (let i = 0; i <= 5; i++) { const z = -w + (w * 2 * i) / 5; n++; if (Math.abs(z) < 0.75 && y < 2 || Math.abs(z) < 0.52 && y > 2.5 && y < 4) continue; stone(rnd(n) * 0.3 - 0.1, y, z, 0.6, n); } }
   D.box(-0.75, 1.9, 0, 0.7, 4.2, 3.4, 0x4c4a45, M.ROCK, 'b'); D.box(-0.1, 2.2, 0, 0.9, 0.3, 1.9, tone[1], M.ROCK); for (let i = 0; i < 4; i++) stone(0, 4.9 + i * 0.3, 0, 0.42 - i * 0.07, 40 + i); saint(D, -0.05, 2.42, 0, 1.35, 0xe9e6dc); D.box(0.2, 0.3, 0, 0.6, 0.6, 1.1, 0xc9c2b2, CUT, 'b'); saint(D, 0.1, 0.6, 0, 0.95, 0xdfe3e6); p.block([[-1.1, -2.6], [0.5, -2.6], [0.5, 2.6], [-1.1, 2.6]], -0.3, 4.6);
 }
 
