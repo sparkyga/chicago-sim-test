@@ -34,7 +34,8 @@ export class Rig {
     this.cam.rotation.set(pitch, yaw, 0);
   }
 
-  private clear(x: number, y: number, z: number) {
+  /** Nothing solid there. */
+  clear(x: number, y: number, z: number) {
     const W = this.world, s = W.surface(x, z);
     return y > s.y + 0.22 && !W.collision.blocked(x, z, y - 0.16, y + 0.16) && !W.slab(x, z, y - 0.16, y + 0.16);
   }

@@ -39,18 +39,40 @@ export const preset = (s: Settings) => PRESETS.find((p) => SHOWN.every((q) => p.
 /** Colors for bars, marks and what is chosen. */
 export const COLORS: [string, string][] = [['#b3ddf2', 'Sky'], ['#ffd98a', 'Sun'], ['#a9e0b0', 'Prairie'], ['#ffb9c2', 'Rose'], ['#f7f5ee', 'Paper']];
 
-/** Puts the choices of the player on the screen: what shows, how big it is, and how solid its boxes are. */
+/** Who gives way when a window is too small for everything, the most important first: what one has to press or answer, what is being said, then the rest. */
+const ORDER = ['.ring, .ask, .task, .job, .fishing, .result, .race, .racelights', '.prompt', '.pads button, .topkeys button', '.note', '.live, .ride', '.arrive', '.mini', '.sign', '.way', '.area', '.xp', '.placeline', '.song, .gains > *', '.coord', '.hintline', '.strip'];
+/** The groups whose height others have to know, and what it is called in the style sheet. */
+const GROUPS = { tl: '.tl', tr: '.tr', bl: '.bl', br: '.br', mid: '.mid', title: '.arrive' };
+
+/** Puts the choices of the player on the screen: what shows, how big it is, how solid its boxes are, and that nothing lies on anything else. */
 export class Screen {
-  constructor(private hud: Hud, private s: Settings) { addEventListener('resize', () => this.apply()); this.apply(); }
+  /** The compass strip. It stands in the middle at the top, or below the names where that is too narrow. */
+  strip: HTMLElement | null = null;
+  /** The strip is below the names. */
+  side = false;
+  private sizes = new ResizeObserver(() => this.room());
+
+  constructor(private hud: Hud, private s: Settings) {
+    addEventListener('resize', () => this.apply());
+    // A line that rises into its place has only arrived when it is there.
+    hud.root.addEventListener('animationend', () => this.clear());
+    this.apply();
+  }
+
+  /** From here on, follow everything that can grow. Call it again when something new has been put on the screen. */
+  watch() { this.sizes.disconnect(); this.hud.root.querySelectorAll('.corner, .corner > *, .mid, .arrive, .strip, .pads, .topkeys, .ring, .result, .race').forEach((e) => this.sizes.observe(e)); }
 
   /** How big it can be in this window before things run into each other. */
   scale() {
-    const w = innerWidth, h = innerHeight, most = this.hud.touch ? (h > w ? w / 325 : Math.min(h / 325, w / 660)) : Math.min(w / 860, h / 500);
+    const w = innerWidth, h = innerHeight, most = this.hud.touch ? (h > w ? Math.min(w / 325, h / 580) : Math.min(h / 325, w / 660)) : Math.min(w / 860, h / 500);
     return Math.max(0.8, Math.min(this.s.uiScale, Math.max(1, most)));
   }
 
-  /** Size of the small map as a share of the usual. On a phone the names beside it need their room. */
-  map() { return Math.max(0.7, Math.min(this.s.mapSize, this.hud.touch ? 1.3 : 1.6)); }
+  /** Size of the small map as a share of the usual. The names beside it, or the messages, need their room. */
+  map() {
+    const k = this.scale(), w = innerWidth / k, h = innerHeight / k, most = this.hud.touch ? Math.min(1.3, h > w ? (w - 250) / 86 : 1.3) : Math.min(1.6, (w / 2 - 186) / (h > 560 ? 172 : 132), (h - (this.s.showCompass && w <= 900 ? 362 : 320)) / (h > 560 ? 172 : 132));
+    return Math.max(0.7, Math.min(this.s.mapSize, Math.max(1, most)));
+  }
 
   apply(root = this.hud.root) {
     const { s } = this, k = this.scale(), w = innerWidth / k, h = innerHeight / k, S = root.style, L = root.classList;
@@ -60,7 +82,37 @@ export class Screen {
     // On a phone the box in the middle is a button, so it stays.
     for (const p of SHOWN) L.toggle(`no-${p.key}`, !s[p.key] && !(p.keys && this.hud.touch));
     // How much room there is, measured in the size things have now.
-    for (const n of [1360, 760]) L.toggle(`w${n}`, w <= n);
+    for (const n of [1360, 820]) L.toggle(`w${n}`, w <= n);
     for (const n of [640, 560, 480]) L.toggle(`h${n}`, h <= n);
+    if (root === this.hud.root) {
+      this.side = this.hud.touch || w <= 900;
+      const to = this.side ? this.hud.left : root;
+      if (this.strip && this.strip.parentElement !== to) to.append(this.strip);
+    }
+    L.toggle('side', this.side);
+    if (root.isConnected) this.room(root);
+  }
+
+  /** Tell the style sheet how far the corners reach, for what stands below or between them. */
+  room(root = this.hud.root) {
+    for (const [n, q] of Object.entries(GROUPS)) { const t = `${root.querySelector<HTMLElement>(q)?.offsetHeight ?? 0}px`; if (root.style.getPropertyValue(`--${n}`) !== t) root.style.setProperty(`--${n}`, t); }
+    this.clear(root);
+  }
+
+  /** Whatever still lies on something more important steps back. It keeps its place while it is away, so nothing jumps and nothing flickers. */
+  clear(root = this.hud.root) {
+    root.querySelectorAll('.stepped').forEach((e) => e.classList.remove('stepped'));
+    const taken: DOMRect[] = [];
+    for (const q of ORDER) {
+      const here: DOMRect[] = [];
+      for (const e of root.querySelectorAll<HTMLElement>(q)) {
+        if (!e.offsetWidth || getComputedStyle(e).visibility === 'hidden') continue;
+        const l = q === '.arrive' ? words(e) : [e.getBoundingClientRect()];
+        if (l.some((a) => taken.some((b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1))) e.classList.add('stepped'); else here.push(...l);
+      }
+      taken.push(...here);
+    }
   }
 }
+/** A title is as wide as its words, not as the line they could fill. */
+function words(e: HTMLElement) { return [...e.children].flatMap((c) => { const r = document.createRange(); r.selectNodeContents(c); return [...r.getClientRects()]; }); }

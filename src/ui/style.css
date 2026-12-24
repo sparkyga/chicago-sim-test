@@ -11,7 +11,7 @@
   --flag-red: #e4002b;
   --sign: #00693e;
   /* Behind words that stand on the picture itself: snow and sand are bright. */
-  --glow: 0 0 2px #17252fd9, 0 1px 3px #17252fdd, 0 0 14px #17252fa6;
+  --glow: 0 0 2px #17252fe6, 0 0 3px #17252fd9, 0 1px 4px #17252fcc, 0 0 14px #17252fa6;
   --display: 'Big Shoulders Variable', 'Big Shoulders', Impact, sans-serif;
   --body: 'Overpass', system-ui, sans-serif;
 }
@@ -38,14 +38,23 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .hud { position: fixed; inset: 0; pointer-events: none; color: var(--paper); }
 .hud[hidden], .hud [hidden] { display: none !important; }
 .corner { position: absolute; display: grid; gap: 8px; }
-/* Size of the interface: every group grows from its own corner or edge, so that all stay in place. The numbers come from ui/screen.ts. */
-.hud { --ui: 1; --back: 1; --k: 1; }
+/* Size of the interface: every group grows from its own corner or edge, so that all stay in place. The numbers come from ui/screen.ts, and so do the heights of the
+   groups (--tl for the top left and so on) for what stands below them. Whatever still meets something more important there steps back. */
+.hud { --ui: 1; --back: 1; --k: 1; --tl: 0px; --tr: 0px; --bl: 0px; --br: 0px; --mid: 0px; --title: 0px; }
+.hud .stepped { visibility: hidden !important; }
+/* The weaker the boxes, the more the letters have to stand out by themselves. */
+.hud { --lift: 0 0 2px rgb(23 37 47 / calc(1.05 - var(--back))), 0 0 3px rgb(23 37 47 / calc(1 - var(--back))), 0 1px 4px rgb(23 37 47 / calc(.95 - var(--back))); }
+.hud :is(.note, .prompt, .ride, .way, .xp, .live, .hintline, .task, .job, .pads button, .topkeys button) { text-shadow: var(--lift); }
+.hud kbd { text-shadow: none; }
 .corner, .mid, .arrive, .strip, .race, .racelights, .pads, .topkeys { scale: var(--ui); }
-.tl { left: 18px; top: 18px; justify-items: start; transform-origin: 0 0; }
+.tl { left: 18px; top: 18px; justify-items: start; grid-template-columns: minmax(0, auto); transform-origin: 0 0; }
+/* Names stay beside a title in the middle. Only a wide window has room for long lines. */
+.tl { --names: max(232px, calc((100vw / var(--ui) - 1010px) / 2)); }
+.tl > * { max-width: min(100%, var(--names)); }
 .tr { right: 18px; top: 18px; justify-items: end; transform-origin: 100% 0; }
 .bl { left: 18px; bottom: 18px; justify-items: start; transform-origin: 0 100%; }
 .dot { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #17252f80; }
-.mid { position: absolute; left: 50%; bottom: calc(26px * var(--ui)); transform: translateX(-50%); transform-origin: 0 100%; display: grid; justify-items: center; gap: 8px; width: min(560px, max(300px, calc(100vw / var(--ui) - 420px))); }
+.mid { position: absolute; left: 50%; bottom: calc(26px * var(--ui)); transform: translateX(-50%); transform-origin: 0 100%; display: grid; justify-items: center; gap: 8px; width: min(560px, max(300px, calc(100vw / var(--ui) - 2 * (172px * var(--k) + 36px)))); }
 .notes { display: grid; justify-items: center; gap: 6px; }
 .note { background: rgb(23 37 47 / calc(.9 * var(--back))); color: var(--paper); border-radius: 4px; padding: 8px 14px 6px; font-weight: 600; text-align: center; text-wrap: balance; animation: rise .22s ease-out; transition: opacity .28s; }
 .note.out { opacity: 0; }
@@ -60,9 +69,10 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .num.hot { color: #ffb4bf; }
 .keysline { display: flex; gap: 12px; font-size: 13px; opacity: .92; }
 .keysline span { display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; }
-.arrive { position: absolute; left: 50%; top: 13%; max-width: max(280px, calc(100vw / var(--ui) - 530px)); transform: translateX(-50%); transform-origin: 0 0; display: grid; justify-items: center; gap: 2px; text-align: center; text-shadow: 0 1px 3px #17252fcc, 0 0 26px #17252f99; animation: arrive .5s cubic-bezier(.2,.8,.2,1); transition: opacity .35s; }
+.arrive { position: absolute; left: 50%; top: 13%; max-width: max(280px, calc(100vw / var(--ui) - 66px - 2 * max(232px, (100vw / var(--ui) - 1010px) / 2))); transform: translateX(-50%); transform-origin: 0 0; display: grid; justify-items: center; gap: 2px; text-align: center; text-shadow: 0 1px 3px #17252fcc, 0 0 26px #17252f99; /* large letters */ animation: arrive .5s cubic-bezier(.2,.8,.2,1); transition: opacity .35s; }
 .arrive.out { opacity: 0; }
-.arrive strong { font: 800 clamp(40px, 6vw, 76px)/0.95 var(--display); }
+.arrive strong { font: 800 clamp(40px, calc(6vw / var(--ui)), 76px)/0.95 var(--display); }
+.arrive span, .arrive em { text-shadow: var(--glow); }
 .arrive span { font-weight: 600; font-size: 17px; }
 .arrive em { font: 700 17px/1.4 var(--body); color: var(--flag-blue); }
 @keyframes arrive { from { opacity: 0; transform: translate(-50%, 16px); } }
@@ -75,18 +85,23 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .br { right: 18px; bottom: 18px; justify-items: end; transform-origin: 100% 100%; }
 .race, .racelights, .strip { transform-origin: 0 0; }
 .br .ride { position: static; }
-.sign { display: flex; align-items: baseline; gap: 12px; background: var(--sign); color: #fff; border-radius: 5px; padding: 7px 13px 4px; box-shadow: inset 0 0 0 2px var(--sign), inset 0 0 0 3.5px #ffffffd0; font-weight: 700; font-size: 20px; line-height: 1.25; }
-.sign span { font-size: 13px; font-weight: 600; }
+.sign { max-width: calc((100vw - 36px) / var(--ui) - 246px); text-wrap: balance; display: flex; align-items: baseline; gap: 12px; background: var(--sign); color: #fff; border-radius: 5px; padding: 7px 13px 4px; box-shadow: inset 0 0 0 2px var(--sign), inset 0 0 0 3.5px #ffffffd0; font-weight: 700; font-size: 20px; line-height: 1.25; }
+.sign span { font-size: 13px; font-weight: 600; white-space: nowrap; }
+/* The compass in the middle leaves half of the rest. */
+.hud:not(.side, .no-showCompass) .sign { max-width: calc((50vw - 28px) / var(--ui) - 150px); }
 .coord { font-weight: 600; font-size: 15px; line-height: 1.2; font-variant-numeric: tabular-nums; text-shadow: var(--glow); }
 .strip { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); padding: 4px 0 0; background: linear-gradient(90deg, transparent, rgb(23 37 47 / calc(.72 * var(--back))) 20% 80%, transparent); }
-.strip canvas { display: block; width: 300px; height: 38px; }
+.strip canvas { display: block; width: 300px; height: 38px; object-fit: cover; }
 .tl .strip { position: static; transform: none; scale: none; margin-left: -8px; }
-.tl .strip canvas { width: 176px; }
+.tl .strip canvas { width: 176px; max-width: 100%; }
 .racing .strip { display: none; }
 .area { font: 700 25px/1 var(--display); text-shadow: var(--glow); margin-top: 2px; }
 .placeline { font-weight: 600; text-shadow: var(--glow); margin-top: -4px; }
 .way { display: flex; align-items: center; gap: 9px; background: rgb(23 37 47 / calc(.85 * var(--back))); border-radius: 4px; padding: 6px 12px 5px 9px; font-weight: 600; font-size: 15px; }
-.way .dir { width: 0; height: 0; border: 6px solid transparent; border-top: 0; border-bottom: 13px solid #ff5a72; }
+.way div { min-width: 0; overflow-wrap: break-word; line-height: 1.3; }
+.way b { font-weight: inherit; }
+.way div i { font-style: normal; }
+.way .dir { flex: none; width: 0; height: 0; border: 6px solid transparent; border-top: 0; border-bottom: 13px solid #ff5a72; }
 .mini { width: calc(172px * var(--k) + 4px); height: calc(172px * var(--k) + 4px); border: 2px solid var(--paper); border-radius: 6px; overflow: hidden; box-shadow: 0 2px 12px #17252f55; background: #e4dccb; }
 .mini.dim { filter: brightness(.72) saturate(.85); }
 .mini.round { border-radius: 50%; }
@@ -101,7 +116,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .bar { height: 5px; border-radius: 3px; background: #f7f5ee33; overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--flag-blue); transform-origin: left; transition: transform .5s ease-out; }
 .next { font-size: 12.5px; line-height: 1.3; opacity: .92; }
-.gains { display: grid; gap: 3px; font-weight: 600; font-size: 14px; text-shadow: 0 1px 3px #17252fee, 0 0 10px #17252fb0; }
+.gains { display: grid; gap: 3px; font-weight: 600; font-size: 14px; text-shadow: var(--glow); }
 .gains div { animation: rise .25s ease-out; transition: opacity .35s; }
 .gains .out { opacity: 0; }
 .gains b { color: #ffd98a; margin-right: 7px; }
@@ -115,7 +130,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .pips { grid-column: 1 / -1; display: flex; gap: 5px; align-items: center; }
 .pips i { flex: 1; max-width: 46px; height: 5px; border-radius: 3px; background: linear-gradient(var(--flag-blue) 0 0) 0 0 / calc(var(--p, 0) * 100%) 100% no-repeat #f7f5ee33; }
 .pips small { margin-left: auto; padding-left: 14px; font-size: 12.5px; opacity: .85; }
-.arrive.soft strong { font-size: clamp(28px, 3.6vw, 46px); }
+.arrive.soft strong { font-size: clamp(28px, calc(3.6vw / var(--ui)), 46px); }
 .bare .corner, .bare .mid, .bare .dot, .bare .touch, .bare .arrive { visibility: hidden; }
 .bare .always { visibility: visible; }
 .no-showSign .sign, .no-showGrid .coord, .no-showArea :is(.area, .placeline), .no-showWay .way, .no-showCompass .strip, .no-showClock .live, .no-minimap .mini, .no-showXp :is(.xp, .gains), .no-showTitles .arrive, .no-showNotes .note:not(.speech, .always), .no-showTalk .speech, .no-showPrompt .prompt, .no-showRide .ride, .no-hints .hintline, .no-showDot .dot { display: none !important; }
@@ -317,6 +332,14 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .secrets span { display: block; font-size: 14.5px; line-height: 1.35; }
 .secrets .warm { border-style: solid; background: #fff; }
 .secrets .warm b { color: var(--ink); }
+.told { list-style: none; margin: 0; padding: 0; }
+.leaf > .told { max-width: 680px; }
+.told li { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 0 12px; padding: 9px 0 7px; border-top: 1px solid var(--line); }
+.told li:first-child, .told li:has(time:empty) { border-top: 0; }
+.told li:has(time:empty) { padding-top: 0; }
+.told time { font-size: 14px; color: #42515b; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.told p { margin: 0; line-height: 1.35; }
+.told b { margin-right: 8px; }
 .settings .leaf > div > .set:first-child { border-top: 0; }
 .settings .leaf > * { max-width: 760px; }
 @container leaf (min-width: 980px) { .quests { display: grid; grid-template-columns: 1fr 1fr; column-gap: 52px; } .quests li > div { align-self: start; } }
@@ -430,8 +453,10 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .h560 .xprow { flex-wrap: wrap; }
 .h560 .slots { gap: 3px; }
 .h560 .slot svg { width: 17px; }
-.w760 .hintline { display: none; }
-body:not(.is-touch) .w760 .arrive { top: calc(176px * var(--ui)); }
+.w820 .hintline { display: none; }
+/* No room between the corners: a title stands below them. */
+body:not(.is-touch) .w820 .arrive { top: calc(18px + (max(var(--tl), var(--tr)) + 12px) * var(--ui)); }
+.h560 .note:nth-last-child(n+3), .h480 .note:nth-last-child(n+2) { display: none; }
 .w1360 .mid { bottom: calc(74px * var(--ui)); }
 /* The panel of a vehicle or a game needs the corner, so messages move above it. */
 body:not(.is-touch) .w1360:has(.ride:not([hidden])) .mid { bottom: calc(142px * var(--ui)); }
@@ -474,20 +499,23 @@ body:not(.is-touch) .w1360:has(.ride:not([hidden])) .mid { bottom: calc(142px * 
 .pads .on { background: var(--flag-blue); border-color: var(--flag-blue); color: var(--ink); }
 .topkeys { position: absolute; display: flex; gap: 6px; transform-origin: 100% 0; }
 .topkeys button { appearance: none; border: 0; border-radius: 6px; background: rgb(23 37 47 / calc(.75 * var(--back))); color: var(--paper); min-width: 54px; height: 50px; padding: 4px 4px 1px; display: grid; justify-items: center; align-content: center; gap: 0; font-weight: 600; font-size: 11.5px; line-height: 1.2; pointer-events: auto; }
-.topkeys .glyph { width: 23px; height: 23px; }
+.topkeys .glyph { width: 23px; height: 23px; filter: drop-shadow(0 0 1.5px rgb(23 37 47 / calc(1.05 - var(--back)))); }
 .topkeys button:active { background: var(--flag-blue); color: var(--ink); }
 
 .is-touch { --edge: 10px; }
 .is-touch .hintline, .is-touch .keysline, .is-touch .prompt kbd, .is-touch .answers kbd, .is-touch .tabs kbd, .is-touch .veh kbd { display: none; }
-.is-touch .tl { left: calc(var(--edge) + (86px * max(1, var(--k)) + 8px) * var(--ui) + env(safe-area-inset-left)); top: calc(var(--edge) + env(safe-area-inset-top)); gap: 4px; max-width: 190px; }
+.is-touch .tl { left: calc(var(--edge) + (86px * max(1, var(--k)) + 8px) * var(--ui) + env(safe-area-inset-left)); top: calc(var(--edge) + env(safe-area-inset-top)); gap: 4px; max-width: 190px; --names: 100%; }
 .is-touch .no-minimap.no-showXp .tl { left: calc(var(--edge) + env(safe-area-inset-left)); }
 .is-touch .coord { font-size: 13px; }
-.is-touch .sign { font-size: 15px; padding: 5px 9px 2px; gap: 7px; max-width: min(190px, 100%); }
+.is-touch .hud .sign { font-size: 15px; padding: 5px 9px 2px; gap: 7px; max-width: 100%; }
 .is-touch .sign b { text-wrap: balance; }
 .is-touch .sign span { font-size: 11.5px; white-space: nowrap; }
 .is-touch .area { font-size: 20px; }
 .is-touch .placeline { font-size: 14px; line-height: 1.2; margin: 0; }
 .is-touch .way { font-size: 13.5px; padding: 5px 9px 4px 8px; }
+/* The column is narrow: the name in two lines at most, and what is left below it. */
+.is-touch .way b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.is-touch .way div i { display: none; }
 .is-touch .bl { left: calc(var(--edge) + env(safe-area-inset-left)); top: calc(var(--edge) + env(safe-area-inset-top)); bottom: auto; gap: 6px; transform-origin: 0 0; }
 .is-touch .mini { width: calc(86px * var(--k)); height: calc(86px * var(--k)); }
 .is-touch .xp { width: 86px; padding: 5px 7px 6px; gap: 4px; }
@@ -495,7 +523,9 @@ body:not(.is-touch) .w1360:has(.ride:not([hidden])) .mid { bottom: calc(142px * 
 .is-touch .xprow b { font-size: 15px; }
 .is-touch .slot svg { width: 20px; height: 9px; }
 .is-touch .next { display: none; }
-.is-touch .gains { order: 9; font-size: 13px; width: max-content; max-width: 60vw; }
+/* Below the map and the names, whichever reaches further down. */
+.is-touch .hud { --head: max(var(--tl), var(--bl)); }
+.is-touch .gains { position: absolute; left: 0; top: calc(var(--head) + 7px); font-size: 13px; width: max-content; max-width: 60vw; }
 .is-touch .tr { right: calc(var(--edge) + env(safe-area-inset-right)); top: calc(var(--edge) + env(safe-area-inset-top)); }
 .is-touch .live { width: auto; padding: 6px 11px 4px; pointer-events: auto; }
 .is-touch .live:not(.open) { display: flex; flex-direction: column; align-items: flex-end; } /* the temperature under the time leaves room for the sign and the keys */
@@ -505,7 +535,7 @@ body:not(.is-touch) .w1360:has(.ride:not([hidden])) .mid { bottom: calc(142px * 
 .is-touch .live:not(.open) .temp { font-size: 21px; }
 .is-touch .live.open { width: 224px; }
 .is-touch .more { flex-wrap: wrap; gap: 3px 12px; }
-.is-touch .br { right: calc(var(--edge) + env(safe-area-inset-right)); top: calc(var(--edge) + 98px * var(--ui) + env(safe-area-inset-top)); bottom: auto; transform-origin: 100% 0; }
+.is-touch .br { right: calc(var(--edge) + env(safe-area-inset-right)); top: calc(var(--edge) + 122px * var(--ui) + env(safe-area-inset-top)); bottom: auto; transform-origin: 100% 0; }
 .is-touch .ride { padding: 6px 11px 4px; gap: 2px; }
 .is-touch .ride .row { gap: 10px; }
 .is-touch .ride b { font-size: 16px; }
@@ -525,8 +555,8 @@ body:not(.is-touch) .w1360:has(.ride:not([hidden])) .mid { bottom: calc(142px * 
 .is-touch .ask { padding: 12px 13px 11px; gap: 6px; }
 .is-touch .answers button { min-height: 46px; align-items: center; }
 .is-touch .answers .leave { min-height: 40px; }
-.is-touch .arrive { top: 26%; width: calc(92vw / var(--ui)); max-width: none; }
-.is-touch .arrive strong { font-size: clamp(32px, 9vmin, 60px); }
+.is-touch .arrive { top: max(26%, calc(var(--edge) + (var(--head) + 12px) * var(--ui))); width: calc(92vw / var(--ui)); max-width: none; }
+.is-touch .arrive strong { font-size: clamp(32px, calc(9vmin / var(--ui)), 60px); }
 .is-touch .hud:has(.arrive:not([hidden])) .note:not(:last-child) { display: none; } /* there is room for one message below a title */
 .is-touch .tabs { padding: calc(6px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 0 calc(8px + env(safe-area-inset-left)); }
 .is-touch .tabs button:not(.back) { font-size: 20px; padding: 13px 11px 11px; }
@@ -573,20 +603,19 @@ body:not(.is-touch) .w1360:has(.ride:not([hidden])) .mid { bottom: calc(142px * 
 @media (orientation: portrait) {
   .is-touch .note { max-width: calc(100vw / var(--ui) - 152px); } /* clear of the keys on the right, however many lines there are */
   /* Held upright it stands above the round buttons, which take two rows, or three from the fifth button on. */
-  .is-touch .mid { --l: 14px; --r: 14px; width: calc(var(--room) / var(--ui)); bottom: calc(188px * var(--ui) + env(safe-area-inset-bottom)); }
-  .is-touch .hud:has(.pads > :nth-child(5)) .mid { bottom: calc(266px * var(--ui) + env(safe-area-inset-bottom)); }
+  .is-touch .hud { --floor: 188px; }
+  .is-touch .hud:has(.pads > :nth-child(5)) { --floor: 266px; }
+  .is-touch .mid { --l: 14px; --r: 14px; width: calc(var(--room) / var(--ui)); bottom: calc(var(--floor) * var(--ui) + env(safe-area-inset-bottom)); }
   .is-touch .hud:has(.ask:not([hidden])) .mid { bottom: calc(160px + env(safe-area-inset-bottom)); }
   .is-touch .tl { max-width: calc(100vw / var(--ui) - 128px - 86px * max(1, var(--k))); }
-  .is-touch .sign { max-width: 100%; font-size: 14.5px; }
+  .is-touch .hud .sign { font-size: 14.5px; }
   .is-touch .sign span { display: none; }
-  .is-touch .hud:has(.ride:not([hidden])) .gains { margin-top: 62px; } /* XP lines go below the panel of a game or a vehicle */
+  .is-touch .gains { top: calc(var(--head) + var(--br) + 13px); } /* below the panel of a game or a vehicle */
   .is-touch .topkeys { flex-direction: column; }
-  .is-touch .br { right: auto; left: calc(var(--edge) + env(safe-area-inset-left)); top: calc(var(--edge) + (64px + 86px * var(--k)) * var(--ui) + env(safe-area-inset-top)); justify-items: start; transform-origin: 0 0; }
-  /* Between the XP card and the buttons, and growing upward, away from the messages below it. */
-  .is-touch .arrive { top: auto; bottom: calc(388px * var(--ui) + env(safe-area-inset-bottom)); left: 54%; width: calc(100vw / var(--ui) - 172px); transform-origin: 0 100%; }
-  .is-touch .hud:has(.ride:not([hidden])) .arrive { bottom: calc(342px * var(--ui) + env(safe-area-inset-bottom)); } /* below the panel of a game or a vehicle */
-  .is-touch .arrive strong { font-size: clamp(28px, 7.8vw, 44px); }
-  .is-touch .hud:has(.pads > :nth-child(5)) .arrive { bottom: calc(388px * var(--ui) + env(safe-area-inset-bottom)); }
+  .is-touch .br { right: auto; left: calc(var(--edge) + env(safe-area-inset-left)); top: calc(var(--edge) + (var(--head) + 7px) * var(--ui) + env(safe-area-inset-top)); justify-items: start; transform-origin: 0 0; }
+  /* Between the names, or the panel of a vehicle, and the messages, a little above the middle where there is room. */
+  .is-touch .arrive { top: auto; bottom: calc(max(var(--floor) + var(--mid) + 12px, min(388px, (100% - env(safe-area-inset-top) - env(safe-area-inset-bottom) - var(--edge)) / var(--ui) - var(--head) - var(--br) - var(--title) - 20px)) * var(--ui) + env(safe-area-inset-bottom)); left: 54%; width: calc(100vw / var(--ui) - 172px); transform-origin: 0 100%; }
+  .is-touch .arrive strong { font-size: clamp(25px, calc(7.8vw / var(--ui)), 44px); }
   .is-touch .tabs button:not(.back) { font-size: 18px; padding: 13px 8px 11px; }
   .is-touch .panel { top: auto; left: 0; width: 100%; height: 54%; border-top: 2px solid var(--ink); }
   .is-touch .drag { bottom: calc(54% + 10px); left: 16px; }
@@ -596,6 +625,8 @@ body:not(.is-touch) .w1360:has(.ride:not([hidden])) .mid { bottom: calc(142px * 
 /* A short phone, or one whose browser keeps its bars. */
 @media (orientation: portrait) {
   .is-touch .h640:has(.arrive:not([hidden])) .tl { visibility: hidden; }
+  .is-touch .h640:has(.arrive:not([hidden])) .arrive { bottom: calc(max(var(--floor) + var(--mid) + 12px, (100% - env(safe-area-inset-top) - env(safe-area-inset-bottom) - var(--edge)) / var(--ui) - var(--title) - 62px) * var(--ui) + env(safe-area-inset-bottom)); }
+  .is-touch .h640:has(.ride:not([hidden])) .strip { display: none !important; }
   .is-touch .h640:has(.ask:not([hidden])) :is(.bl, .tl) { visibility: hidden; }
   .is-touch .h640:not(:has(.ask:not([hidden]))) .mid { --r: calc(74px * var(--ui)); }
   /* With an errand or the tutorial in the middle there is room for one line above it, in place of the speed. */
@@ -652,6 +683,61 @@ body:not(.is-touch) .w1360:has(.ride:not([hidden])) .mid { bottom: calc(142px * 
   .is-touch .spot .row:not(.more) { bottom: -13px; margin: 4px -15px 0; padding: 6px 15px 8px; }
 }
 @media (max-height: 400px) { .zoom { grid-template-rows: repeat(3, auto); grid-auto-flow: column; } .shows { right: 132px; } .is-touch .shows { right: calc(124px + env(safe-area-inset-right)); } }
+
+/* ---- photo mode ---- */
+.hud.shooting > :not(.touch), .hud.shooting .topkeys { visibility: hidden !important; }
+.photo { position: fixed; inset: 0; pointer-events: none; color: var(--paper); }
+.photo[hidden] { display: none; }
+.booth { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 36px); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 18px; background: #17252feb; border-radius: 8px; padding: 11px 14px 10px 17px; pointer-events: auto; user-select: none; -webkit-user-select: none; }
+.dial { display: grid; gap: 5px; font-weight: 600; font-size: 13.5px; line-height: 1.2; }
+.dial span { display: flex; justify-content: space-between; gap: 14px; }
+.dial b { font-variant-numeric: tabular-nums; }
+.dial input { appearance: none; width: 146px; height: 10px; margin: 0 0 3px; border-radius: 5px; background: #f7f5ee47; cursor: pointer; }
+.dial input::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--paper); border: 0; box-shadow: 0 0 0 1.5px var(--ink), 0 1px 4px #0008; }
+.dial input::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--paper); border: 0; box-shadow: 0 0 0 1.5px var(--ink), 0 1px 4px #0008; }
+/* Night, dawn, day, dusk of this very day. */
+.hour input { width: 232px; background: linear-gradient(90deg, #22345c calc(var(--rise) - 5%), #f3a15c var(--rise), #9fd6f2 calc(var(--rise) + 7%) calc(var(--set) - 7%), #f3a15c var(--set), #22345c calc(var(--set) + 5%)); }
+.skies, .yes { display: flex; gap: 4px; }
+.booth button:not(.go) { appearance: none; min-width: 40px; height: 40px; border: 0; border-radius: 5px; background: #f7f5ee1f; color: var(--paper); font-weight: 600; font-size: 14.5px; padding: 2px 11px 0; display: grid; place-items: center; cursor: pointer; }
+.booth .skies button { padding: 0; }
+.booth .skies button span { font-size: 13px; padding: 2px 4px 0; }
+.booth button:not(.go):hover { background: #f7f5ee38; }
+.booth button.on { background: var(--flag-blue) !important; color: var(--ink) !important; }
+.booth .go { font-size: 16px; padding: 10px 15px 8px; display: flex; gap: 9px; align-items: baseline; }
+.booth .quit { display: flex !important; gap: 8px; align-items: baseline; padding-top: 9px !important; }
+.pad .booth :focus { outline: 3px solid var(--paper); outline-offset: 2px; }
+.boothkeys { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); display: flex; gap: 6px 16px; background: #17252fcc; border-radius: 6px; padding: 7px 13px 6px; font-size: 13px; white-space: nowrap; }
+.boothkeys span { display: inline-flex; gap: 5px; align-items: baseline; }
+.shot { position: absolute; left: 18px; top: 16px; display: grid; justify-items: start; gap: 8px; }
+.shot p { margin: 0; background: #17252feb; border-radius: 4px; padding: 7px 12px 5px; font-weight: 600; font-size: 14.5px; }
+.shot p:empty { display: none; }
+.proof { width: auto; max-width: min(250px, 30vw); max-height: 34vh; border-radius: 3px; box-shadow: 0 8px 28px #000a; animation: proof .5s cubic-bezier(.2,.8,.2,1); transition: opacity .45s; }
+.proof.out { opacity: 0; }
+@keyframes proof { from { opacity: 0; transform: translateY(26px) rotate(-3deg); } }
+@media (max-width: 760px) { .boothkeys { display: none; } }
+/* With fingers it stands at the top: the thumbs are busy below, and the shutter is the big round button. */
+.is-touch .boothkeys, .is-touch .booth .go, .is-touch .booth kbd { display: none; }
+.is-touch .booth { bottom: auto; top: calc(10px + env(safe-area-inset-top)); width: calc(100vw - 20px - env(safe-area-inset-left) - env(safe-area-inset-right)); max-width: 560px; gap: 9px 14px; padding: 10px 12px; }
+.is-touch .booth button:not(.go) { height: 44px; min-width: 42px; }
+.is-touch .dial { flex: 1 1 130px; font-size: 14px; }
+.is-touch .dial input { width: 100%; height: 14px; border-radius: 7px; margin: 3px 0 4px; }
+.is-touch .dial input::-webkit-slider-thumb { width: 28px; height: 28px; }
+.is-touch .hour { flex-basis: 200px; }
+.is-touch .quit { order: 1; }
+.is-touch .skies { order: 2; flex: 1 1 100%; justify-content: space-between; }
+.is-touch .skies ~ .dial { order: 3; }
+.is-touch .yes { order: 4; }
+.is-touch .shot { top: auto; left: calc(14px + env(safe-area-inset-left)); bottom: calc(210px + env(safe-area-inset-bottom)); }
+@media (orientation: landscape) and (max-height: 480px) {
+  .is-touch .booth { max-width: 700px; padding: 7px 12px; gap: 6px 14px; }
+  .is-touch .booth button:not(.go) { height: 40px; }
+  .is-touch .skies { flex: 1 1 300px; order: 1; }
+  .is-touch .quit { order: 2; }
+  .is-touch .dial { flex-basis: 120px; }
+  .is-touch .hour { flex-basis: 190px; }
+  .is-touch .shot { left: calc(200px + env(safe-area-inset-left)); bottom: calc(12px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) { .proof { animation: none; } }
 
 /* ---- pictures, moving progress ---- */
 .flash { position: fixed; inset: 0; background: #fff; pointer-events: none; animation: flash .4s ease-out forwards; }

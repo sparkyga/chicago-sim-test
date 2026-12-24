@@ -52,7 +52,7 @@ export class Preview {
     // Samples for what is not there right now.
     put('.sign', ''); if (!one('.sign b')?.textContent) { one('.sign b')!.textContent = 'N Clark St'; one('.sign span')!.textContent = '3500 N'; }
     put('.placeline', 'Wrigley Field'); if (!one('.area')?.textContent) one('.area')!.textContent = 'Wrigleyville';
-    if (one('.way')?.hidden) { one('.way')!.hidden = false; one('.way span')!.textContent = 'Music Box Theatre, 0.5 mi, 2 min'; }
+    if (one('.way')?.hidden) { one('.way')!.hidden = false; one('.way b')!.textContent = 'Music Box Theatre'; one('.way span')!.textContent = '0.5 mi, 2 min'; }
     one('.notes')?.append(el('div', 'note speech', el('b', '', 'Rosa'), 'The ivy turns red in October.'), el('div', 'note', 'New in Look: Navy tee'));
     if (one('.prompt')?.hidden) { one('.prompt')!.hidden = false; one('.prompt kbd')!.textContent = m.hud.name('KeyE', 'E'); one('.prompt span')!.textContent = 'Ride the bike'; }
     one('.dot')!.hidden = false;
@@ -70,6 +70,7 @@ export class Preview {
     if (lit && now - this.touchT < 1500) H.querySelectorAll(lit).forEach((e) => e.classList.add('lit'));
     this.el.querySelector('.hud')?.remove();
     this.el.append(H);
+    m.screen.room(H);
   }
   /** Which element belongs to which switch, set by the settings page. */
   static parts(p: Record<string, string>) { Object.assign(PARTS, p); }

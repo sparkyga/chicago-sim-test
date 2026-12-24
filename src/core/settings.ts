@@ -16,6 +16,8 @@ export interface Settings {
   life: 0 | 1 | 2;
   /** The way to the waypoint: on the maps, on the ground as well, or not at all. */
   route: 'maps' | 'ground' | 'off';
+  /** Pictures get a white edge with the address and the date. */
+  photoFrame: boolean;
   minimap: boolean;
   /** The small map: size and zoom as a share of the usual, turning along with the player, round. */
   mapSize: number; mapZoom: number; mapTurn: boolean; mapRound: boolean;
@@ -45,6 +47,7 @@ export const DEFAULTS: Settings = {
   weather: 'live',
   season: 'live',
   life: 1,
+  photoFrame: true,
   route: 'maps',
   minimap: true,
   mapSize: 1, mapZoom: 1, mapTurn: false, mapRound: false,

@@ -2,7 +2,7 @@
 // out. Then the switches, the ready-made sets and the small copy of the screen in the settings.
 const { devices } = require('playwright');
 const { open, suite } = require('./lib.cjs');
-const DESK = [[2560, 1080], [1920, 1080], [1366, 640], [1280, 720], [1024, 768], [1024, 600], [900, 560], [800, 600], [700, 500]], PHONE = [[390, 844, 0], [360, 640, 0], [430, 932, 0], [844, 390, 59], [740, 360, 0], [932, 430, 59], [768, 1024, 0], [1024, 768, 0]];
+const DESK = [[2560, 1080], [1920, 1080], [1366, 640], [1280, 720], [1024, 768], [1024, 600], [900, 560], [800, 600], [700, 500]], PHONE = [[390, 844, 59], [360, 640, 0], [393, 660, 0], [430, 932, 59], [844, 390, 59], [740, 360, 0], [932, 430, 59], [768, 1024, 0], [1024, 768, 0]];
 const touch = process.argv.includes('phone'), only = process.argv.includes('desk') || touch;
 
 async function part(t, phone) {
@@ -11,6 +11,7 @@ async function part(t, phone) {
   await run(() => {
     Object.assign(sim.live.data, { at: Date.now(), weather: { text: 'Light freezing drizzle', kind: 'rain', temp: -12, feels: -25, cloud: 1, rain: 0.2, snow: 0, depth: 3, visibility: 9000, wind: 24, gust: 42, from: 300, source: 'Open-Meteo' }, aqi: 104, waves: 10.2, cubs: { text: 'Cubs lost to Cardinals 3–5, Sep 27', flag: 'L' }, seen: [Date.now(), Date.now(), Date.now()] });
     window.calm = () => { for (let i = 0; i < 12; i++) sim.hud.tick(2); sim.hud.waiting.length = 0; document.querySelector('.notes').replaceChildren(); document.querySelector('.gains').replaceChildren(); };
+    window.two = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     window.clash = () => {
       const seen = (e) => { for (let q = e; q && q !== document.body; q = q.parentElement) { const s = getComputedStyle(q); if (s.visibility === 'hidden' || s.display === 'none') return false; } const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2; };
       const L = [...document.querySelectorAll('.hud :is(.sign, .coord, .area, .placeline, .way, .strip, .live, .mini, .xp, .hintline, .ride, .note, .prompt, .task, .job, .ask, .gains > div, .pads button, .topkeys button)')].filter(seen).map((e) => [e.className.split(' ')[0] || e.textContent.slice(0, 16), e.getBoundingClientRect()]);
@@ -26,11 +27,12 @@ async function part(t, phone) {
     const bad = [];
     let n = 0;
     for (const [w, h, notch = 0] of phone ? PHONE : DESK) {
-      if (phone) await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: w > h ? { top: 0, bottom: notch ? 21 : 0, left: notch, right: notch } : { top: 47, bottom: 34, left: 0, right: 0 } });
+      if (phone) await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: w > h ? { top: 0, bottom: notch ? 21 : 0, left: notch, right: notch } : notch ? { top: notch, bottom: 34, left: 0, right: 0 } : { top: 0, bottom: 0, left: 0, right: 0 } });
       await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(30);
       for (const uiScale of [1, 0.8, 1.4]) {
-        const r = await run((s) => { Object.assign(sim.settings, s); sim.game.applySettings(); sim.advance(1 / 30); return [clash(), document.querySelector('.hud').style.getPropertyValue('--ui')]; }, { uiScale, showCompass: true, mapSize: 1, ...set });
+        const r = await run(async (s) => { Object.assign(sim.settings, s); sim.game.applySettings(); sim.advance(1 / 15); await two(); return [clash(), document.querySelector('.hud').style.getPropertyValue('--ui'), [...document.querySelectorAll('.stepped')].filter((e) => e.offsetWidth).map((e) => e.className.replace(/ ?stepped/, '').split(' ')[0] || e.textContent.slice(0, 12))]; }, { uiScale, showCompass: true, mapSize: 1, ...set });
         n++; if (r[0].length) bad.push(`${w}x${h} at ${Math.round(r[1] * 100)}%: ${r[0].join(', ')}`);
+        if (process.env.SAY && r[2].length) console.log(`     ${say}, ${what}, ${w}x${h} at ${Math.round(r[1] * 100)}%: ${r[2].join(', ')} stepped back`);
       }
     }
     t.ok(!bad.length, `${say}: ${what}, ${n} times${bad.length ? `, ${bad.length} not right:\n     ${bad.join('\n     ')}` : ''}`);
@@ -51,12 +53,15 @@ async function part(t, phone) {
   const r = await run(async () => {
     const { SHOWN, PRESETS, preset } = await import('/src/ui/screen.ts'), out = [];
     Object.assign(sim.settings, { uiScale: 1, mapSize: 1, mapRound: false }, PRESETS[1].set); await sim.teleport(-459, -3018, 0.3); sim.advance(1, 1 / 20); calm(); window.offer = true; sim.game.waypoint = { x: 0, z: 0, label: 'Test' };
-    const fill = () => { sim.game.applySettings(); document.querySelector('.notes').replaceChildren(); sim.hud.waiting.length = 0; sim.hud.say('A message', 99); sim.hud.line('Rosa', 'A word', 99); sim.advance(0.1); sim.hud.gain(1, 'x'); sim.hud.announce('Big', 'small'); sim.hud.tick(0.1); }, shows = (q) => [...document.querySelectorAll(q.split(',').map((e) => `.hud ${e.trim()}`).join())].some((e) => e.getClientRects().length > 0);
-    for (const q of SHOWN) {
-      if (q.keys && sim.hud.touch) continue;
+    // Every part at once, as far as a rule about small screens lets them: then each switch may only change its own.
+    const fill = () => { sim.game.applySettings(); document.querySelector('.notes').replaceChildren(); sim.hud.waiting.length = 0; sim.hud.say('A message', 99); sim.hud.line('Rosa', 'A word', 99); sim.advance(0.1); sim.hud.gain(1, 'x'); }, there = (q) => [...document.querySelectorAll(q.el.split(',').map((e) => `.hud ${e.trim()}`).join())].some((e) => e.getClientRects().length > 0), P = SHOWN.filter((q) => !(q.keys && sim.hud.touch));
+    for (const q of P) {
       if (q.key === 'showRide') { sim.garage.summon('bike'); sim.advance(0.5); } else if (sim.garage.riding) sim.garage.forget();
       if (q.key === 'showDot') sim.store.data.camera.foot = 'first';
-      sim.settings[q.key] = true; fill(); const a = shows(q.el); sim.settings[q.key] = false; fill(); const b = shows(q.el), rest = SHOWN.filter((o) => o !== q && !(o.keys && sim.hud.touch) && !['showRide', 'hints', 'showDot'].includes(o.key)).every((o) => shows(o.el)); sim.settings[q.key] = true; if (!a || b || !rest) out.push(`${q.key} ${a} ${b} ${rest}`);
+      if (q.key === 'showTitles') sim.hud.announce('Big', 'small');
+      const at = (on) => { sim.settings[q.key] = on; fill(); if (q.key === 'showTitles') sim.hud.tick(0.1); return P.map(there); }, i = P.indexOf(q), a = at(true), b = at(false); sim.settings[q.key] = true;
+      if (!a[i] || b[i] || a.some((v, j) => j !== i && v !== b[j]) || a.filter(Boolean).length < 9) out.push(`${q.key}: ${P.filter((_, j) => a[j]).map((o) => o.key)} / ${P.filter((_, j) => b[j]).map((o) => o.key)}`);
+      if (q.key === 'showTitles') for (let j = 0; j < 9; j++) sim.hud.tick(2);
     }
     window.offer = false; sim.garage.forget();
     const sets = PRESETS.map((q) => { Object.assign(sim.settings, q.set); return preset(sim.settings)?.id === q.id; }), was = sim.settings.showXp; sim.settings.showXp = !was; const own = preset(sim.settings) === null; Object.assign(sim.settings, PRESETS[0].set); fill();

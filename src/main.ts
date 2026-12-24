@@ -23,7 +23,7 @@ import { LiveWidget } from './ui/live';
 import { MapBase, MiniMap, type MapModel } from './ui/map';
 import { Menu } from './ui/menu';
 import { PadMenu } from './ui/pad';
-import { photo } from './ui/photo';
+import { Booth } from './ui/photo';
 import { Screen } from './ui/screen';
 import { Touch } from './ui/touch';
 import { loadManifest } from './world/manifest';
@@ -82,8 +82,8 @@ async function boot() {
     const compass = new Compass();
     game.onSettings.push(() => screen.apply());
     game.mirror = {
-      hud, screen, mini, compass, map: () => new MiniMap(base, atlas, model),
-      aim: () => compass.update(stage.camera.rotation.y, bearings(9), world.classAt(player.x, player.z) !== C.LAKE, screen.scale()),
+      hud, screen, mini, compass, map: () => new MiniMap(base, atlas, model, true),
+      aim: () => aim(9),
       still: (w) => {
         const c = document.createElement('canvas'), o = stage.renderer.domElement;
         c.width = w; c.height = Math.round((w * innerHeight) / innerWidth);
@@ -92,8 +92,6 @@ async function boot() {
         return c;
       },
     };
-    /** On a phone the compass is a line below the names, else a strip in the middle. */
-    const dock = () => { if (hud.touch) hud.left.append(compass.el); else hud.root.append(compass.el); screen.apply(); };
     let sky: Bearing[] = [], skyT = 0;
     /** Everything the compass points at. */
     const bearings = (dt: number): Bearing[] => {
@@ -101,6 +99,7 @@ async function boot() {
       if ((skyT -= dt) < 0) { skyT = 5; const t = stage.conditions.time, s = sunAt(t, LAT, LON), m = moonAt(t, LAT, LON); sky = s.elevation > -0.01 ? [{ a: s.azimuth, color: '', kind: 'sun' }] : m.elevation > 0 ? [{ a: m.azimuth, color: '', kind: 'moon' }] : []; }
       return [...sky, ...game.finder.saved().filter((p) => Math.hypot(p.x - player.x, p.z - player.z) < 1600).slice(0, 6).map((p): Bearing => ({ a: to(p.x, p.z), color: p.color, kind: 'dot' })), ...(w ? [{ a: to(w.x, w.z), color: '#e4002b', kind: 'pin' } as Bearing] : [])];
     };
+    const aim = (dt: number) => compass.update(stage.camera.rotation.y, bearings(dt), world.classAt(player.x, player.z) !== C.LAKE, screen.scale(), screen.side ? 176 : 300);
     game.studioBox = () => menu.free();
     hud.right.append(widget.el);
     hud.low.insertBefore(mini.el, hud.low.lastElementChild);
@@ -111,9 +110,10 @@ async function boot() {
     hud.tappable(input);
     hud.touch = input.touch;
     game.onKeys = (k, run) => touch.keys(k, run);
-    input.onTouch = (on) => { hud.touch = on; touch.mode(on); dock(); };
-    dock();
+    input.onTouch = (on) => { hud.touch = on; touch.mode(on); screen.apply(); };
+    screen.strip = compass.el;
     landmarks(game);
+    screen.apply(); screen.watch();
 
     // Where to begin: the beach the first time, the last position after that.
     // Whoever left the tutorial open but has been around since does not have to start over.
@@ -125,10 +125,12 @@ async function boot() {
     [player.x, player.z] = [first.x, first.z];
     player.yaw = first.yaw;
 
+    const booth = new Booth(game);
+    document.body.append(booth.root);
     let unseen = 0, started = false, seen = performance.now(), fps = 0, frames = 0, fpsAt = seen, slow = 0, linkT = 0;
     const play = () => { started = true; input.active = true; hud.showStart(false); input.lock(); audio.start(); audio.hush(false); };
     /** Controller buttons that belong to the interface: closing menus, answering questions. */
-    const pads = new PadMenu(menu, hud, input), pad = (dt: number) => {
+    const pads = new PadMenu(menu, hud, input, booth), pad = (dt: number) => {
       const down = input.pressed, Q = game.question, any = (...b: number[]) => b.some((i) => down.has(i));
       if (pads.update(dt, started)) { if (down.size) input.clear(); return; }
       if (!down.size) return;
@@ -141,8 +143,10 @@ async function boot() {
     };
     const frame = (dt: number, render: boolean) => {
       input.poll(dt);
+      if (booth.on) { pads.shoot(dt); booth.frame(dt); if (render) stage.render(0, stage.camera.position.y - world.surface(player.x, player.z).y); input.endFrame(); return; }
       pad(dt);
       game.frame(dt);
+      if (booth.asked) booth.open();
       if (link && !game.settled && !started && !linkT && world.isReady(player.x, player.z) && game.sites.ready(player.x, player.z)) {
         // Arrive as after a teleport. Whoever only looks at the link and goes away again has not moved.
         linkT = 1; const keep = store.data.at;
@@ -162,7 +166,7 @@ async function boot() {
       menu.tick(dt);
       if (started && settings.minimap) mini.update(dt, Math.hypot(player.vx, player.vz));
       mini.el.hidden = !settings.minimap;
-      if (started && settings.showCompass && !menu.isOpen) compass.update(stage.camera.rotation.y, bearings(dt), world.classAt(player.x, player.z) !== C.LAKE, screen.scale());
+      if (started && settings.showCompass && !menu.isOpen) aim(dt);
       mini.dim(U.uNight.value > 0.55);
       widget.update(new Date(), stage.conditions.time, live, settings);
       // Behind the veil, or before the start, a picture now and then is enough. The time goes into loading.
@@ -211,16 +215,18 @@ async function boot() {
       if (!store.data.tutorial) game.tutorial.begin();
     };
     game.menu = (t, section) => { menu.open(t, section); };
-    game.photo = () => { void photo(stage, (t) => hud.say(t, 2.4)); };
+    game.photo = () => { booth.asked = true; };
+    booth.onOpen = () => audio.hush(true);
+    booth.onClose = () => { if (started) play(); };
     // A link opened in the same tab while the game runs.
-    addEventListener('hashchange', () => { const p = linked(); if (!p || !started || game.stuck) return; menu.close(); game.goTo(p[0], p[1]); hud.say(`This is ${gridAt(...p).text}`, 5); });
+    addEventListener('hashchange', () => { const p = linked(); if (!p || !started || game.stuck) return; booth.close(); menu.close(); game.goTo(p[0], p[1]); hud.say(`This is ${gridAt(...p).text}`, 5); });
     menu.onOpen = () => { input.active = false; input.clear(); input.unlock(); audio.hush(true); show(true); };
     menu.onClose = () => { game.studio = null; stage.lens(); show(false); input.clear(); if (started) play(); }; // the key that closed it must not open it again
     const show = (on: boolean) => { hud.root.classList.toggle('under', on); if (on && menu.tab === 'map') game.mapOpened = true; };
     input.onRefused = () => hud.say('Click to look around', 5);
     // Losing the mouse, as with Escape, opens the menu. Notices can come late, so look again a moment later.
-    input.onLockChange = (on) => { if (!on) setTimeout(() => { if (!input.locked && started && input.active && !menu.isOpen) menu.open('help'); }, 90); };
-    addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.repeat && started && input.active && !menu.isOpen) { e.stopImmediatePropagation(); menu.open('help'); } }, true);
+    input.onLockChange = (on) => { if (!on) setTimeout(() => { if (!input.locked && started && input.active && !menu.isOpen && !booth.on) menu.open('help'); }, 90); };
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.repeat && started && input.active && !menu.isOpen) { e.stopImmediatePropagation(); if (booth.on) booth.close(); else menu.open('help'); } }, true);
     // Turn the avatar in the Look tab.
     let turning = -1, turnX = 0;
     menu.root.addEventListener('pointerdown', () => { turning = -1; });
@@ -231,7 +237,7 @@ async function boot() {
     // Android: a swipe from the edge means Back, which would leave the game. Open or close the menu instead.
     if (/Android/i.test(navigator.userAgent)) {
       const guard = () => history.pushState({ sim: 1 }, '');
-      addEventListener('popstate', () => { if (!started) return; guard(); if (menu.isOpen) menu.close(); else menu.open('help'); });
+      addEventListener('popstate', () => { if (!started) return; guard(); if (booth.on) booth.close(); else if (menu.isOpen) menu.close(); else menu.open('help'); });
       hud.onStart = ((start) => (fresh: boolean) => { if (!started) guard(); start(fresh); })(hud.onStart);
     }
     // Phones: no page zoom, no long-press menus over the picture.
@@ -242,7 +248,7 @@ async function boot() {
 
     /** Hooks for tests and the browser console. */
     const sim = {
-      paused: false, play, world, game, player, stage, input, settings, store, hud, menu, live, atlas, audio, garage: game.garage,
+      paused: false, play, world, game, player, stage, input, settings, store, hud, menu, booth, live, atlas, audio, garage: game.garage,
       /** Advance the simulation without drawing. */
       advance(seconds: number, dt = 1 / 60) { for (let t = 0; t < seconds - 1e-9; t += dt) frame(dt, false); },
       draw() { frame(0, true); },

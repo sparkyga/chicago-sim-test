@@ -45,6 +45,8 @@ export class Input {
   wheel = 0;
   /** When false (menus open) movement keys are ignored. */
   active = false;
+  /** Photo mode: the mouse stays free and looks around only while a button is held, and Tab, arrows and Space work on what has the focus. */
+  loose = false;
   /** The last input was a finger rather than a mouse or a keyboard. */
   touch = handheld();
   onLockChange: (locked: boolean) => void = () => {};
@@ -68,7 +70,7 @@ export class Input {
     addEventListener('keydown', (e) => {
       if (typing(e.target)) return;
       if (e.metaKey || e.altKey || (e.ctrlKey && e.code !== 'ControlLeft')) return;
-      if (this.active && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
+      if (this.active && !this.loose && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
       const code = plain(e.code);
       this.padded = false;
       if (!e.repeat) this.edge.add(code);
@@ -88,13 +90,13 @@ export class Input {
     });
     el.addEventListener('mousedown', (e) => {
       if (!this.active || this.touch) return;
-      if (!this.locked) { this.dragging = true; this.lock(); } else if (e.button === 0) this.edge.add('Mouse0');
+      if (!this.locked) { this.dragging = true; if (!this.loose) this.lock(); } else if (e.button === 0) this.edge.add('Mouse0');
     });
     addEventListener('mouseup', () => { this.dragging = false; });
     el.addEventListener('wheel', (e) => { if (this.active) this.wheel += e.deltaY; }, { passive: true });
     document.addEventListener('pointerlockchange', () => {
       // The browser can grant the mouse late, when a menu is already open again.
-      if (this.locked && !this.active) { this.unlock(); return; }
+      if (this.locked && (!this.active || this.loose)) { this.unlock(); return; }
       const own = this.freed && !this.locked;
       this.freed = false;
       if (!own) this.onLockChange(this.locked);

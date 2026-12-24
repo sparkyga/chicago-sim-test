@@ -241,7 +241,8 @@ export class MapView {
   /** The nearest thing at a point. `reach` is how far off a finger may be. */
   private pickAt(px: number, py: number, reach = 0): Spot | null {
     let best: Spot | null = null, bd = Infinity;
-    for (const q of this.spots) { const d = Math.hypot((q.x - this.cx) * this.s + this.W / 2 + (q.dx ?? 0) - px, (q.z - this.cz) * this.s + this.H / 2 + (q.dy ?? 0) - py); if (d < Math.max(q.r, reach) && d < bd) { bd = d; best = q; } }
+    // One may point at the sign or at the spot it stands on.
+    for (const q of this.spots) { const x = (q.x - this.cx) * this.s + this.W / 2 - px, y = (q.z - this.cz) * this.s + this.H / 2 - py, a = Math.hypot(x + (q.dx ?? 0), y + (q.dy ?? 0)), b = Math.hypot(x, y); if (Math.min(a, b) < Math.max(q.r, reach) && a + b < bd) { bd = a + b; best = q; } }
     return best;
   }
   private drop(px: number, py: number, reach = 0) {

@@ -442,6 +442,14 @@ export class Game {
     }
   }
 
+  /** Photo mode: nothing moves on. Only what depends on the camera follows, and with `fresh` lamps and windows too, after the hour or the weather has changed. */
+  hold(dt: number, fresh: boolean) {
+    const P = this.player;
+    this.world.update(P.x, P.z);
+    this.shelter(dt);
+    if (fresh) { this.sites.update(0, P.x, P.z); this.others(0); }
+  }
+
   /** Is there a roof over the camera? */
   private shelter(dt: number) {
     const c = this.stage.camera.position;
@@ -500,7 +508,7 @@ export class Game {
     const step = doorstep(this.waypoint)!;
     if (d < 14 || Math.hypot(step.x - P.x, step.z - P.z) < 6) { this.waypoint = null; hud.say(`You are at ${w.label.replace(/^Your /, 'your ')}`); audio.play('found', 0.6); return; }
     const { left, to } = this.finder.ahead(w.x, w.z); // along the route, if there is one
-    hud.setWay(`${w.label}, ${far(left)}${left > 400 ? `, ${minutes(this.finder.eta(left))}` : ''}`, P.yaw - Math.atan2(P.x - to[0], P.z - to[1]));
+    hud.setWay(w.label, `${far(left)}${left > 400 ? `, ${minutes(this.finder.eta(left))}` : ''}`, P.yaw - Math.atan2(P.x - to[0], P.z - to[1]));
   }
 
   /** Place and animate the avatar. */

@@ -4,7 +4,7 @@ import { DISPLAY, PAPER } from './map';
 /** Something to look out for: its direction (0 is north, positive to the right), and how it is drawn. */
 export interface Bearing { a: number; color: string; kind: 'pin' | 'dot' | 'sun' | 'moon' }
 
-const NAMES: [string, number][] = [['N', 0], ['NE', 45], ['E', 90], ['SE', 135], ['S', 180], ['SW', 225], ['W', 270], ['NW', 315]], WIDE = 300, HIGH = 38, SPAN = 150;
+const NAMES: [string, number][] = [['N', 0], ['NE', 45], ['E', 90], ['SE', 135], ['S', 180], ['SW', 225], ['W', 270], ['NW', 315]], HIGH = 38;
 const turn = (d: number) => ((((d + 180) % 360) + 360) % 360) - 180;
 
 /** A strip that shows which way one looks, with the lake, the sun or the moon, the waypoint and saved pins on it. */
@@ -15,9 +15,10 @@ export class Compass {
   private last = '';
   constructor() { this.cv.setAttribute('aria-hidden', 'true'); this.el.append(this.cv); this.el.setAttribute('role', 'img'); }
 
-  /** `yaw` as the player has it: 0 looks north, positive turns left. `lake`: the water lies in the east; on the lake it is the city in the west. */
-  update(yaw: number, marks: readonly Bearing[], lake: boolean, scale = 1) {
-    const head = turn((-yaw * 180) / Math.PI), k = Math.min(3, (devicePixelRatio || 1) * scale), key = `${head.toFixed(1)} ${lake} ${k} ${marks.map((m) => m.kind + m.color + ((m.a * 180) / Math.PI).toFixed(0)).join()}`;
+  /** `yaw` as the player has it: 0 looks north, positive turns left. `lake`: the water lies in the east; on the lake it is the city in the west.
+   *  `WIDE`: how wide it is on the screen. A narrow one shows less of the round. */
+  update(yaw: number, marks: readonly Bearing[], lake: boolean, scale = 1, WIDE = 300) {
+    const SPAN = 90 + WIDE / 5, head = turn((-yaw * 180) / Math.PI), k = Math.min(3, (devicePixelRatio || 1) * scale), key = `${head.toFixed(1)} ${lake} ${k} ${WIDE} ${marks.map((m) => m.kind + m.color + ((m.a * 180) / Math.PI).toFixed(0)).join()}`;
     if (key === this.last) return;
     this.last = key;
     this.el.setAttribute('aria-label', `Looking ${NAMES[Math.round(((head + 360) % 360) / 45) % 8][0]}`);
@@ -26,6 +27,7 @@ export class Compass {
     c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, WIDE, HIGH);
     const X = (deg: number) => WIDE / 2 + (turn(deg - head) / SPAN) * WIDE, fade = (x: number) => Math.max(0, Math.min(1, (WIDE / 2 - 8 - Math.abs(x - WIDE / 2)) / 26));
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineCap = 'round';
+    c.shadowColor = '#17252fd0'; c.shadowBlur = 3 * k; // it may stand on snow, with hardly a box behind it
     for (let d = 0; d < 360; d += 15) {
       const x = X(d), a = fade(x), n = NAMES.find(([, e]) => e === d);
       if (a <= 0) continue;
@@ -36,6 +38,7 @@ export class Compass {
         if ((d === 90 && lake) || (d === 270 && !lake)) { c.font = `700 9.5px Overpass, sans-serif`; c.fillText(lake ? 'LAKE' : 'SHORE', x, 28.5); }
       } else { c.globalAlpha = a * 0.55; c.strokeStyle = PAPER; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, 10); c.lineTo(x, 16); c.stroke(); }
     }
+    c.shadowBlur = 0;
     for (const m of marks) {
       // What lies behind waits at the edge on the shorter side.
       const off = Math.max(-SPAN / 2 + 4, Math.min(SPAN / 2 - 4, turn((m.a * 180) / Math.PI - head))), x = WIDE / 2 + (off / SPAN) * WIDE, edge = Math.abs(off) >= SPAN / 2 - 4;

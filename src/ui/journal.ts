@@ -6,6 +6,7 @@ import { spotted, WILDLIFE } from '../landmarks/animals/kinds';
 import { ALL as FISH } from '../landmarks/fishing/kinds';
 import { fishingPage } from '../landmarks/fishing/page';
 import { clue } from '../landmarks/hunt/keys';
+import { clockText } from '../core/clock';
 import { button, el } from './dom';
 import { empty, far, medal, MEDALS, meter, part, row, rows, share, stats, type Row } from './kit';
 import type { Desk } from './pages';
@@ -105,4 +106,11 @@ export function journal(g: Game) {
       rest.length ? part('Not met yet', el('div', 'chips', ...[...where].sort((a, b) => a[0].localeCompare(b[0])).map(([h, n]) => chip(`${n} in ${h.replace(/^The /, 'the ')}`.replace('in the lakefront', 'on the lakefront'), false, 'Not met yet', null)))) : null);
   } });
   P.add({ id: 'fishing', title: 'Fishing', now: () => g.act?.title === 'Fishing', count: () => `${Object.keys(d().fish.kinds).length} of ${FISH.length} kinds`, build: (desk) => fishingPage(g, desk.again) });
+
+  // ------------------------------------------------------------- messages --
+  P.add({ id: 'messages', title: 'Messages', build() {
+    let last = '';
+    return g.hud.told.length ? el('ul', 'told', ...[...g.hud.told].reverse().map((m) => { const t = clockText(new Date(m.at)), same = t === last; last = t; return el('li', '', el('time', '', same ? '' : t), el('p', '', m.who ? el('b', '', m.who) : null, m.text)); }))
+      : empty('Nothing yet. What people say and what shows up on the screen is kept here until you close the game.');
+  } });
 }

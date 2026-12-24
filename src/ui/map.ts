@@ -223,7 +223,8 @@ export class MiniMap {
   private cv = document.createElement('canvas');
   private c = this.cv.getContext('2d')!;
   private wait = 0; private last = ''; private age = 0; private zoom = 0;
-  constructor(private base: MapBase, private atlas: Atlas, private m: MapModel) { this.cv.setAttribute('aria-hidden', 'true'); this.el.append(this.cv); }
+  /** `free`: not part of the screen, so it has to know its size itself. */
+  constructor(private base: MapBase, private atlas: Atlas, private m: MapModel, private free = false) { this.cv.setAttribute('aria-hidden', 'true'); this.el.append(this.cv); }
   /** Softer at night. */
   dim(on: boolean) { this.el.classList.toggle('dim', on); }
 
@@ -243,7 +244,7 @@ export class MiniMap {
   draw(rails: readonly Rolling[] = []) {
     const { m, c } = this, o = m.settings, p = m.at(), on = (id: string) => shown(o, id), big = m.size(), k = Math.min(2, devicePixelRatio || 1), S = Math.round(172 * big * k), s = (this.zoom || 0.42) * k, h = S / 2;
     this.el.classList.toggle('round', o.mapRound);
-    this.el.style.setProperty('--k', String(big));
+    if (this.free) this.el.style.setProperty('--k', String(big));
     if (this.cv.width !== S) this.cv.width = this.cv.height = S;
     const a = o.mapTurn ? p.yaw : 0, cos = Math.cos(a), sin = Math.sin(a), R = o.mapTurn ? Math.ceil(S * 1.415) : S, X = (x: number) => (x - p.x) * s + R / 2, Z = (z: number) => (z - p.z) * s + R / 2;
     // Ground and lines turn with the canvas. What stands on it stays upright.

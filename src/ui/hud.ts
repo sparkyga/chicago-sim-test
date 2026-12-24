@@ -45,7 +45,7 @@ export class Hud {
   private keyLine = '';
   private sign = el('div', 'sign'); private street = el('b'); private block = el('span');
   private coord = el('div', 'coord'); private area = el('div', 'area'); private place = el('div', 'placeline');
-  private way = el('div', 'way'); private wayI = el('i', 'dir'); private wayT = el('span');
+  private way = el('div', 'way'); private wayI = el('i', 'dir'); private wayT = el('b'); private wayN = el('span');
   private xp = el('div', 'xp'); private xpN = el('b'); private xpBar = el('i'); private xpNext = el('span', 'next'); private slots = el('span', 'slots'); private gains = el('div', 'gains');
   private task = el('div', 'task'); private taskKeys = el('span', 'tkeys'); private taskText = el('span', 'ttext'); private taskPips = el('span', 'pips'); private taskKey = '';
   private again: HTMLButtonElement;
@@ -69,7 +69,7 @@ export class Hud {
     this.prompt.append(this.promptKey, this.promptText, this.promptBar);
     this.ride.append(el('div', 'row', this.rideName, this.rideSpeed, this.rideAlt), this.rideNote, this.rideKeys);
     this.sign.append(this.street, this.block);
-    this.way.append(this.wayI, this.wayT);
+    this.way.append(this.wayI, el('div', '', this.wayT, el('i', '', ', '), this.wayN));
     this.left.append(this.sign, this.coord, this.area, this.place, this.way);
     for (let i = 0; i < 3; i++) { const k = el('i', 'slot'); k.innerHTML = KEY; this.slots.append(k); }
     this.xp.append(el('div', 'xprow', this.xpN, this.slots), el('div', 'bar', this.xpBar), this.xpNext);
@@ -179,11 +179,11 @@ export class Hud {
     show(this.place, !!w.place); text(this.place, w.place);
   }
 
-  /** Distance and direction to the waypoint; angle 0 is straight ahead, positive to the right. */
-  setWay(label: string | null, angle = 0) {
+  /** Name of the waypoint, what is left to it, such as "0.5 mi, 2 min", and its direction; angle 0 is straight ahead, positive to the right. */
+  setWay(label: string | null, left = '', angle = 0) {
     show(this.way, label !== null);
     if (label === null) return;
-    text(this.wayT, label);
+    text(this.wayT, label); text(this.wayN, left.replace(/ (?=[a-z])/g, '\u00a0')); // a number stays with its unit
     this.wayI.style.transform = `rotate(${angle.toFixed(2)}rad)`;
   }
 
