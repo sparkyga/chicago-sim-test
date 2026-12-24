@@ -1,5 +1,7 @@
 // Dogs on a leash: with their person, never farther than the leash is long, out of walls, on feet that hold still, and with a mind of their own.
 import { boot, dice, pause, suite } from './boot.mjs'; // first: it brings the pretend browser
+import { Quaternion, Vector3 } from 'three';
+import { B } from '../../src/anim/rig';
 import { WEAR } from '../../src/render/people';
 
 Math.random = dice(+(process.env.SEED ?? 5));
@@ -12,12 +14,15 @@ const away = (q, x = P.x, z = P.z) => Math.hypot(q.x - x, q.z - z), walked = () 
 const walk = (x, z, each = () => {}) => { const n = Math.ceil(Math.hypot(x - P.x, z - P.z) / 1.5), x0 = P.x, z0 = P.z; for (let i = 1; i <= n; i++) { step(x0 + ((x - x0) * i) / n, z0 + ((z - z0) * i) / n); s.run(1 / 30, each); } };
 /** Somebody who walks by gets a dog: who has one is a matter of luck otherwise. */
 const lend = (ok = () => true) => { const f = game.street.walkers.all.filter((f) => f.p.mode === 'walk' && !(f.p.folk.wear & (WEAR.bag | WEAR.tray)) && away(f.p) < 140 && !all.some((d) => d.who === f) && ok(f)).sort((a, b) => away(a.p) - away(b.p))[0]; if (!f) return null; const d = F.dogs.join(f); all.push(d); return d; };
+/** Where the shoes of somebody touch the ground: heel, ball and tip of the right and the left one, in the world. */
+const V = new Vector3(), U = new Vector3(), Q = new Quaternion(), UP = new Vector3(0, 1, 0);
+const soles = (b, p) => ['R', 'L'].map((e) => [['foot', -0.062, -0.075], ['foot', 0.115, -0.075], ['toe', 0.07, -0.03]].map(([j, x, y]) => { V.set(x, y, 0).applyQuaternion(Q.fromArray(b.w, B[j + e] * 4)).add(U.fromArray(b.p, B[j + e] * 3)).multiplyScalar(p.scale).applyAxisAngle(UP, p.yaw + Math.PI / 2); return [p.x + V.x, p.y + V.y, p.z + V.z]; }));
 /** How long a leg is now, as a share of its bones. */
 const stretch = (B, l) => { const d = (i, j) => Math.hypot(...[0, 1, 2].map((e) => l.p[i][e] - l.p[j][e])), A = B.at(l.j[1], ...l.p[1]), a = [A.x, A.y, A.z], C = B.at(l.j[4], ...l.p[4]); return Math.hypot(C.x - a[0], C.y - a[1], C.z - a[2]) / (B.size * (d(1, 2) + d(2, 3) + d(3, 4))); };
 
 // ------------------------------------------------------------------ on a walk --
 // The player walks along at eight meters and watches one of them.
-const bad = {}, note = (k, w) => { (bad[k] ??= []).push(w); }, told = () => Object.entries(bad).map(([k, l]) => `\n     ${k} ${l.length}x, ${l[0]}`).join(''), minds = new Set(); let looks = 0, most = 0, over = -9, close = 9, slide = 0, short = 0, turn = 0, long = 0, hangs = 0, paws = 0;
+const bad = {}, note = (k, w) => { (bad[k] ??= []).push(w); }, told = () => Object.entries(bad).map(([k, l]) => `\n     ${k} ${l.length}x, ${l[0]}`).join(''), minds = new Set(); let looks = 0, most = 0, folk = 0, held = 0, shoe = 0, over = -9, close = 9, slide = 0, short = 0, turn = 0, long = 0, hangs = 0, paws = 0;
 for (const [x, z] of [[-307, -2215], [1480, 480], [-1430, 1816], [-307, -2215], [860, -3210], [1480, 480]]) {
   if (paws > 4000 && ['heel', 'ahead', 'sniff'].every((m) => minds.has(m))) break;
   await go(x, z); const last = new Map(); let f = 0, it = null;
@@ -37,11 +42,19 @@ for (const [x, z] of [[-307, -2215], [1480, 480], [-1430, 1816], [-307, -2215], 
         for (let i = 0; i < 4; i++) if (S.down[i] && o.down[i]) slide = Math.max(slide, Math.hypot(S.x[i] - o.fx[i], S.z[i] - o.fz[i]));
         if (near > 30) { paws++; for (const l of c.body.k.legs) long = Math.max(long, stretch(c.body.P, l)); short = Math.max(short, c.body.strain); if (c.body.strain > 0.05 * c.body.tall) hangs++; }
       }
-      last.set(d, { times, near, n: (o?.n ?? 0) + 1, x: c.x, z: c.z, yaw: c.yaw, down: [...S.down], fx: [...S.x], fz: [...S.z] });
+      // Its person walks like everybody else, on feet that stay where they are, and has the leash in a closed hand.
+      const A = d.post ? null : game.street.walkers.people.acts.get(p), T = A?.walks && A.mover ? { sole: soles(A.body, p), nail: A.mover.feet.map((F) => (F.down ? F.X + 7 * F.Z : null)), went: [[0, 0], [0, 0]] } : null;
+      if (A && (o?.seen ?? 0) > 60) {
+        folk++; if (Math.hypot(d.who.vx, d.who.vz) > 0.5 && !T) note('its person floats along', at);
+        F.dogs.palm(p, d.hand, V); if (A.pull > 0.95 && A.grips[d.hand] > 0.8 && V.y - p.y > 0.7 * p.scale && V.y - p.y < 1.15 * p.scale) held++;
+        if (T && o.T) for (const i of [0, 1]) if (T.nail[i] !== null && T.nail[i] === o.T.nail[i]) { const q = o.T.sole[i], k = q.reduce((a, e, n) => (e[1] < q[a][1] ? n : a), 0), w = (T.went[i] = [o.T.went[i][0] + T.sole[i][k][0] - q[k][0], o.T.went[i][1] + T.sole[i][k][2] - q[k][2]]); shoe = Math.max(shoe, Math.hypot(...w)); } // whichever point is the lowest carries the weight
+      }
+      last.set(d, { seen: A ? (o?.seen ?? 0) + 1 : 0, T, times, near, n: (o?.n ?? 0) + 1, x: c.x, z: c.z, yaw: c.yaw, down: [...S.down], fx: [...S.x], fz: [...S.z] });
     }
   });
 }
 t.ok(looks > 3000 && !Object.keys(bad).length && ['heel', 'ahead', 'sniff'].every((m) => minds.has(m)), `${looks} looks at up to ${most} dogs at a time: they heel, pull and sniff (${[...minds].join(', ')}), and none is in a wall, on the water or in the air${told()}`);
+t.ok(folk > 500 && held > 0.97 * folk && shoe < 0.03, `whoever walks a dog walks like everybody else and holds the leash (${((100 * held) / folk).toFixed(1)} % of ${folk} looks; a shoe slides ${(shoe * 100).toFixed(1)} cm in one step at most)`);
 // It may pull out the arm of its person by a hand's breadth when it has to go round something.
 t.ok(over < 0.15 && close > 0.2, `no leash is longer than it is (over by ${(Math.max(0, over) * 100).toFixed(1)} cm), nobody walks through their dog (${close.toFixed(2)} m)`);
 t.ok(slide < 0.005 && turn < 6, `feet that carry weight hold still (${(slide * 100).toFixed(2)} cm), nobody turns faster than ${turn.toFixed(1)} rad/s`);

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { amble, DOING, Sketch } from '../../anim/modes';
+import type { V3 } from '../../anim/rig';
 import { WEAR, type Person } from '../../render/people';
 import { C } from '../../world/classes';
 import type { Draw, Scene } from './band';
@@ -17,6 +17,7 @@ export interface Dog {
   who: Owner; c: Critter; kind: Breed;
   /** The hand that holds the leash: 0 right, 1 left, and the side the dog walks on: 1 right, -1 left. */ hand: 0 | 1; side: 1 | -1;
   /** Length of the leash, and how much of it is out. */ long: number; out: number; taut: number;
+  /** Where it draws the hand of its person, as they see it: ahead and to the right. */ px: number; pz: number;
   mind: Mind; left: number; v: number; vx: number; vz: number;
   /** Its person's speed, smoothed, and seconds they have been standing. */ pace: number; stood: number;
   /** Something worth going to. */ at: { x: number; z: number } | null;
@@ -35,7 +36,7 @@ export class Dogs {
   constructor(private land: Land) {}
 
   clear() { for (const d of this.all) if (!d.post) this.free(d); this.all.splice(0, this.all.length, ...this.all.filter((d) => d.post)); this.known = new WeakSet(); }
-  private free(d: Dog) { d.who.p.look = null; if (!d.post) d.who.p.pose = null; }
+  private free(d: Dog) { d.who.p.look = null; if (!d.post) d.who.p.led = null; }
   private now = 0;
   /** The dog of somebody who stands in one place and has a pose of their own. Call it as long as they are there. */
   post(id: string, p: Person, kind: Breed, look: number, side: 1 | -1, palm: (out: THREE.Vector3) => void) {
@@ -54,25 +55,18 @@ export class Dogs {
 
   private join(who: Owner, is?: Breed, as?: number, at?: 1 | -1): Dog {
     const rnd = dice(Math.floor(who.p.phase * 1e9)), kinds = Object.keys(BREEDS) as Breed[], kind = is ?? kinds[Math.floor(rnd() * kinds.length)], look = LOOKS[kind] + (as ?? Math.floor(rnd() * BREEDS[kind].length)), c = new Critter(FRAMES[kind], look, 0.93 + 0.14 * rnd()), side = at ?? (rnd() < 0.7 ? -1 : 1), p = who.p;
-    const d: Dog = { who, c, kind, hand: side < 0 ? 1 : 0, side, long: 1.55 + 0.5 * rnd(), out: 1, taut: 0, mind: 'heel', left: 2 + 6 * rnd(), v: 0, vx: 0, vz: 0, pace: Math.hypot(who.vx, who.vz), stood: 0, at: null, back: 0, next: 3 + 6 * rnd(), way: rnd() * 9, sun: 1, shine: 0, barked: 6, prey: rnd() };
+    const d: Dog = { who, c, kind, hand: side < 0 ? 1 : 0, side, long: 1.55 + 0.5 * rnd(), out: 1, taut: 0, px: 0, pz: 0, mind: 'heel', left: 2 + 6 * rnd(), v: 0, vx: 0, vz: 0, pace: Math.hypot(who.vx, who.vz), stood: 0, at: null, back: 0, next: 3 + 6 * rnd(), way: rnd() * 9, sun: 1, shine: 0, barked: 6, prey: rnd() };
     const [x, z] = this.beside(d, 0.3, 0.5); c.put(x, this.land.ground(x, z, p.y), z, p.yaw);
-    if (!is) p.pose = this.holding(d);
+    if (!is) p.led = this.holding(d);
     return d;
   }
   /** A place ahead of a dog's person and to its side of them. */
   private beside(d: Dog, ahead: number, aside: number): [number, number] { const p = d.who.p, c = Math.cos(p.yaw), n = Math.sin(p.yaw), r = d.side * aside; return [p.x - n * ahead + c * r, p.z - c * ahead - n * r]; }
 
-  /** Whoever has a dog walks and stands like anybody else, but one hand holds the leash and is drawn after the dog when that pulls. */
+  /** Whoever has a dog walks and stands like anybody else, but one hand holds the leash and is drawn after the dog when that pulls. Somebody who waves with that hand waves. */
   private holding(d: Dog) {
-    const S = new Sketch(), p = d.who.p, i = d.hand, z = i ? -1 : 1; let f = 0, r = 0;
-    return (t: number) => {
-      S.rest();
-      if (p.mode === 'walk') amble(S, p.phase + p.stride, p.speed); else (DOING[p.mode] ?? DOING.stand)(S, t + p.phase * 60, p.phase, p.speed);
-      if (p.mode === 'wave' && i === 0) return S.p;
-      const dx = d.c.x - p.x, dz = d.c.z - p.z, c = Math.cos(p.yaw), n = Math.sin(p.yaw), l = Math.hypot(dx, dz) || 1, pull = d.taut; f += ((-(dx * n + dz * c) / l) * pull - f) * 0.2; r += (((dx * c - dz * n) / l) * pull - r) * 0.2;
-      const was = S.p.hands[i][0]; S.hand(i, 0.15 + 0.2 * f + 0.25 * (was - 0.05), 0.95 - 0.05 * pull, z * 0.24 + 0.12 * r); S.p.grip[i] = 0.95; S.p.point[i] = 0;
-      return S.p;
-    };
+    const p = d.who.p, i = d.hand, z = i ? -0.24 : 0.24, o: V3 = [0, 0, 0];
+    return { hand: i, at: (own: V3) => { if (p.mode === 'wave' && i === 0) return null; o[0] = 0.15 + 0.2 * d.px + 0.25 * (own[0] - 0.05); o[1] = 0.95 - 0.05 * d.taut; o[2] = z + 0.12 * d.pz; return o; } };
   }
 
   private step(d: Dog, s: Scene, prey: (x: number, z: number, r: number) => { x: number; z: number } | null) {
@@ -113,6 +107,7 @@ export class Dogs {
     const y = this.land.ground(x, z, c.y), mx = (x - c.x) / dt, mz = (z - c.z) / dt; d.vx += (mx - d.vx) * gain(8, dt); d.vz += (mz - d.vz) * gain(8, dt);
     c.put(x, Math.abs(y - c.y) > 1 ? y : c.y + (y - c.y) * gain(18, dt), z); c.pace = Math.hypot(d.vx, d.vz) > 0.08 ? Math.hypot(d.vx, d.vz) : 0;
     d.taut += (smooth(0.86, 1, Math.hypot(x - p.x, z - p.z) / d.long) - d.taut) * gain(9, dt);
+    { const ex = x - p.x, ez = z - p.z, e = Math.hypot(ex, ez) || 1, n = Math.sin(p.yaw), q = Math.cos(p.yaw), k = gain(12, dt); d.px += ((-(ex * n + ez * q) / e) * d.taut - d.px) * k; d.pz += (((ex * q - ez * n) / e) * d.taut - d.pz) * k; }
     c.shown = who.scale ? clamp(p.scale / who.scale, 0, 1) : 1; // out of sight together
     // ---- what the rest of it does
     if ((d.next -= dt) < 0) { d.next = 5 + Math.random() * 9; d.back = 0.9 + Math.random() * 1.1; } d.back -= dt;
