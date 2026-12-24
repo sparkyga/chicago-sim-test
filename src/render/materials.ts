@@ -46,6 +46,13 @@ export const U = {
   uRoomS: { value: [0, 1, 2].map(() => new THREE.Vector4()) },
   uRoomL: { value: [0, 1, 2].map(() => new THREE.Vector4()) },
   uPal: { value: PALETTE.map((h) => v3(color(h))) },
+  /** Steep waves on the course that is being raced: middle, sine and cosine of the way they roll; half length, half width, height (0 for none) and crests; the time they are at. See game/race/bumps.ts. */
+  uSwA: { value: new THREE.Vector4(0, 0, 0, 1) },
+  uSwB: { value: new THREE.Vector4(1, 1, 0, 1) },
+  uSwT: { value: 0 },
+  /** The open boat somebody is driving: from the world into its hull, and 1 while there is one. The lake is left out inside of it, or it would stand in the cockpit whenever the stern goes down. */
+  uHull: { value: new THREE.Matrix4() },
+  uAfloat: { value: 0 },
 };
 
 interface Patch {
@@ -120,19 +127,49 @@ export function groundMaterial() {
   });
 }
 
+/** Metres a second the steep waves roll. */
+export const PACE = 2.4;
+/** The steep waves at a point: height, slope along the way they roll, how near a crest it is, and how much of a wave there is at all. `swell` in game/race/bumps.ts is the same for the hull. */
+export const ROLLERS = /* glsl */ `
+uniform vec4 uSwA, uSwB; uniform float uSwT;
+vec4 rollers(vec2 p) {
+  if (uSwB.z <= 0.0) return vec4(0.0);
+  vec2 d = p - uSwA.xy; float u = -uSwA.z * d.x - uSwA.w * d.y, v = uSwA.w * d.x - uSwA.z * d.y, f = smoothstep(0.0, 1.0, clamp((1.0 - abs(u) / uSwB.x) / 0.35, 0.0, 1.0)) * smoothstep(0.0, 1.0, clamp((1.0 - abs(v) / uSwB.y) / 0.35, 0.0, 1.0));
+  float a = (u - uSwT * ${PACE.toFixed(1)}) * uSwB.w + 0.5 * sin(v * 0.13), b = 0.5 + 0.5 * sin(a), h = pow(b, 1.4);
+  return vec4(uSwB.z * f * h, uSwB.z * f * 0.7 * pow(max(b, 0.001), 0.4) * cos(a) * uSwB.w, h * f, f);
+}
+`;
+/** The lake itself, heaped up. Where there is no height left it looks like the water around it. */
+export function rollerMaterial() {
+  return lambert({
+    name: 'rollers',
+    vHead: ROLLERS,
+    vNormal: 'vec4 rr = rollers((modelMatrix * vec4(position, 1.0)).xz); vec3 objectNormal = normalize(vec3(0.0, 1.0, rr.y));',
+    vBegin: 'transformed.y += rr.x + 0.015;',
+    fHead: `uniform vec3 uPal[48];\nuniform vec2 uWind;\nuniform float uWaves;\n${WATER}\n${ROLLERS}`,
+    color: `vec4 r = rollers(w); gSlope = -uSwA.zw * r.y; vec2 q = vec2(dot(w, vec2(uSwA.w, -uSwA.z)), dot(w, uSwA.zw)); // along a crest, and across it
+      float lace = vnoise(q * vec2(1.5, 2.6)) * 0.42 + vnoise(q * vec2(4.6, 7.0) + 5.0) * 0.36 + vnoise(q * vec2(13.0, 17.0)) * 0.22, over = smoothstep(0.66, 1.0, r.z), back = smoothstep(0.15, 0.8, r.z) * step(0.0, -r.y);
+      gCrest = 0.88 * smoothstep(0.74, 0.86, lace + 0.25 * over + 0.08 * back) * smoothstep(0.1, 0.4, r.z);
+      vec3 c = uPal[27]; water(c, glow, 27, w, V, length(cameraPosition - vWP)); diffuseColor.rgb = c * (1.0 + r.w * (0.30 * r.z - 0.16));`,
+    glow: '',
+  });
+}
+
 export function waterMaterial() {
   return lambert({
     name: 'water',
     vHead: 'attribute float cls;\nflat varying float vCls;',
     vNormal: 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);',
     vBegin: 'vCls = cls;',
-    fHead: `flat varying float vCls;\nuniform vec3 uPal[48];\nuniform vec2 uWind;\nuniform float uWaves;\n${WATER}`,
-    color: 'int k = int(vCls + 0.5);\nvec3 c = uPal[k];\nwater(c, glow, k, w, V, length(cameraPosition - vWP));\ndiffuseColor.rgb = c;',
+    fHead: `flat varying float vCls;\nuniform vec3 uPal[48];\nuniform vec2 uWind;\nuniform float uWaves;\nuniform mat4 uHull;\nuniform float uAfloat;\n${WATER}`,
+    // The inside of the motorboat in game/models.ts, seen from above; a little wider toward the rail.
+    color: 'if (uAfloat > 0.5) { vec3 h = (uHull * vec4(vWP, 1.0)).xyz; float u = h.x + 0.6; if (h.x > -2.69 && abs(h.z) < min(min(0.98 + u * 0.048, 0.98 - u * 0.065), min(1.22 - h.x * 0.318, 1.895 - h.x * 0.625)) + 0.2 * (h.y - 0.14)) discard; }\nint k = int(vCls + 0.5);\nvec3 c = uPal[k];\nwater(c, glow, k, w, V, length(cameraPosition - vWP));\ndiffuseColor.rgb = c;',
     glow: '',
   });
 }
 
 export const WATER = /* glsl */ `
+vec2 gSlope = vec2(0.0); float gCrest = 0.0; // more slope and foam than the wind makes: rollers
 void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
   vec3 ax = k == 27 ? auxAt(w) : vec3(0.0);
   vec2 gu = (w - uGrid.xy) / (uGrid.z * uGrid.w);
@@ -147,7 +184,7 @@ void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
   g += vec2(1.0, 0.18) * cos(a1) * 0.10 * see.x / (1.0 + dist * dist * 2e-6);
   g += vec2(0.9, 0.4) * cos(a2) * 0.085 * see.y / (1.0 + dist * dist * 6e-5);
   g += vec2(0.8, -0.6) * cos(a3) * 0.07 * see.z / (1.0 + dist * dist * 6e-4);
-  g = (g.x * wd + g.y * sd) * amp;
+  g = (g.x * wd + g.y * sd) * amp + gSlope;
   vec3 N = normalize(vec3(-g.x, 1.0, -g.y));
   float fr = 0.03 + 0.97 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
   fr = min(fr, 0.72);
@@ -164,6 +201,7 @@ void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
     float foam = ((1.0 - smoothstep(0.5, 1.8, sh)) * 0.7 + smoothstep(0.90, 1.0, run) * (1.0 - smoothstep(8.0, 30.0, sh)) * amp) * smoothstep(0.2, 0.8, open);
     foam = clamp(foam * smoothstep(0.25, 0.7, lace + 0.15), 0.0, 1.0);
     foam += open * smoothstep(6.5, 13.0, sp) * smoothstep(0.80, 0.93, vnoise(q * vec2(0.35, 0.1) - vec2(t * 0.5, 0.0))) * smoothstep(0.45, 0.8, lace) * 0.8 / (1.0 + dist * 0.002);
+    foam = max(foam, clamp(gCrest, 0.0, 1.0));
     c = mix(c, vec3(0.86, 0.90, 0.90), foam);
     fr *= 1.0 - foam;
   } else c *= 0.9 + 0.2 * vnoise(w * 0.05);
@@ -238,9 +276,9 @@ export function propMaterial(double = false, bend?: Bending) {
         glow = c * o * 2.2;
         c *= 0.25 + 0.75 * o;
       } else if (k == 8) glow = c * (0.25 + 1.2 * uNight);
-      else if (k == 9 || k == 10) { // glass, gloss paint
+      else if (k == 9 || k == 10 || k == 15) { // glass, gloss paint, gloss paint with lamps on it at night
         float f = pow(1.0 - abs(dot(n, V)), 4.0);
-        glow = skyAt(reflect(-V, n)) * (k == 9 ? 0.10 + 0.75 * f : 0.035 + 0.45 * f);
+        glow = skyAt(reflect(-V, n)) * (k == 9 ? 0.10 + 0.75 * f : 0.035 + 0.45 * f) + (k == 15 ? c * uNight * 0.3 : vec3(0.0));
       } else if (k == 11) glow = c * (0.06 + 1.3 * uNight); // tail light
       else if (k == 12) glow = c * 1.5; // always lit
       else if (k == 14) { float f = step(fract(uTime * 0.85 + dot(floor(w * 0.7), vec2(0.37, 0.61))), 0.42) * (1.0 - uStill); glow = c * f * (1.2 + 1.6 * uNight); c *= 0.45 + 0.55 * f; } // amber lamp that blinks
