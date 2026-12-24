@@ -146,3 +146,10 @@ test('the files that belong to the whole map are there and make sense', () => {
   for (const l of n.streets.lines) assert.ok(l[0] < n.streets.names.length && l.length >= 5);
   for (const t of n.trains) assert.ok(t.stops.length >= 2 && t.p.length % 3 === 0);
 });
+
+test('no file has the marks of an unfinished merge', () => {
+  const R = new URL('../', import.meta.url), bad = [], text = /\.(ts|[mc]?js|css|html|json|md|py|sh)$/;
+  const look = (d) => { for (const e of readdirSync(new URL(d, R), { withFileTypes: true })) { const f = d + e.name; if (e.isDirectory()) { if (d && e.name !== 'out') look(`${f}/`); } else if (text.test(f) && /^(<{7} |>{7} )/m.test(readFileSync(new URL(f, R), 'utf8'))) bad.push(f); } };
+  for (const d of ['', 'src/', 'tests/', 'docs/', 'pipeline/', 'tools/', 'trailer/']) look(d);
+  assert.deepEqual(bad, []);
+});
