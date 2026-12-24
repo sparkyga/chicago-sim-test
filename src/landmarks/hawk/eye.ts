@@ -25,6 +25,7 @@ export class Eye {
   constructor(private base: number) { this.yaw = base; }
   /** Begin the next picture without a glide. */
   cut() { this.fresh = true; }
+/** How far behind the figure it is, with everything that stands in between. */ private close = 4;
   begin(base: number) { this.base = this.yaw = base; this.t = 0; this.off = this.tip = 0; this.cut(); }
 
   /** Turned by hand: it goes along, and comes back when nobody turns it any more. */
@@ -92,6 +93,8 @@ export class Eye {
       // Never inside one of our own houses, and over a car; a wall right behind lets it rise over the head instead.
       const hx = me.x + cos(yaw) * 0.25, hz = me.z - sin(yaw) * 0.25, hy = this.lift + 1.5; let d = this.dist;
       for (let q = 0.6; q <= this.dist + 0.25; q += 0.15) { const k = q / this.dist; if (this.block.shuts(hx - fx * q, hy + (this.lift + this.up - hy) * k, hz - fz * q, false)) { d = max(0.9, q - 0.45); break; } }
+      // In front of a porch or a trunk that comes between it draws near within a tenth of a second or two, and lets go again as quickly: never from one picture to the next.
+      d = this.close = this.fresh ? d : clamp(d, this.close - 17 * dt, this.close + 13 * dt); d = min(d, this.dist);
       const near = 1 - d / this.dist, X = hx - fx * d, Z = hz - fz * d, Y = mix(hy, this.lift + this.up, d / this.dist) + near * 0.9;
       // Out of the gap between two houses: a step to the side, a small one on an upright screen, or the figure would be gone.
       let side = 0; if (this.block.narrow(X, Y, Z)) for (const s of tall ? [0.5, -0.5] : [0.6, -0.6, 1.2, -1.2, 1.8, -1.8, 2.4, -2.4]) if (!this.block.narrow(X + cos(yaw) * s, Y, Z - sin(yaw) * s)) { side = s; break; }

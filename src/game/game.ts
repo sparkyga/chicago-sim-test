@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { audio } from '../core/audio';
 import { key, type Input, type Key } from '../core/input';
 import { atHour, worldTime } from '../core/clock';
+import { Spell } from './spell';
+import type { Conditions } from '../render/atmosphere';
 import { conditions, type Live } from '../core/live';
 import { Prompts } from '../core/prompts';
 import type { Store } from '../core/save';
@@ -290,6 +292,7 @@ export class Game {
   /** Teleport. The world freezes behind a veil until the ground there has loaded. */
   goTo(x: number, z: number, o: { yaw?: number; face?: [number, number]; /** Land on the sidewalk of a street that runs this way. */ along?: [number, number]; /** Bring this vehicle along. */ ride?: string; /** Runs on arrival, instead of getting onto anything. */ then?: () => void } = {}) {
     this.leaveAct();
+    this.spell.drop();
     if (!this.garage.parkedBy(x, z)) this.garage.forget();
     const P = this.player, W = this.world;
     [P.x, P.z] = W.clampToPlay(x, z);
@@ -626,11 +629,33 @@ export class Game {
   /** Time, weather and season. */
   private outside(dt: number) {
     this.live.tick();
+    if (this.chosen !== this.asSet) this.clock = 0;
+    this.look(dt);
+    this.stage.conditions = this.charm(dt);
+  }
+  private real: Conditions | null = null;
+  /** Time, weather and season without any spell: what has to do with the real day goes by it, such as shop hours, bells and whatever is written into the save. */
+  get truth(): Conditions { return this.real ?? this.stage.conditions; }
+
+  /** Another hour, weather or season for a while: `g.spell.cast({ id, hour, weather, season }, { seconds, fade })`. */
+  readonly spell = new Spell(() => (this.live.age < 180 ? this.live.data : { weather: null, waves: null }));
+  /** Settings a spell was cast under. Whoever turns them, with N or in the menu, wants to see what they have chosen. */
+  private asSet = '';
+  private get chosen() { const s = this.settings; return s.time + s.weather + s.season; }
+  /** The truth with the spell over it. */
+  private charm(dt: number): Conditions {
+    if (this.chosen !== this.asSet || this.races.on) { this.asSet = this.chosen; this.spell.drop(); } // a course has its own hour
+    this.spell.update(dt);
+    return this.spell.over(this.truth);
+  }
+
+  /** Ask the clock and the forecast, once a second. */
+  private look(dt: number) {
     if ((this.clock -= dt) > 0) return;
     this.clock = 1;
     const d = this.live.data;
     const h = this.races.on?.course.hour, now = new Date();
-    this.stage.conditions = conditions(h === undefined ? worldTime(now, this.settings) : atHour(worldTime(now, this.settings), h), this.live.age < 180 ? d.weather : null, d.waves, this.settings);
+    this.real = conditions(h === undefined ? worldTime(now, this.settings) : atHour(worldTime(now, this.settings), h), this.live.age < 180 ? d.weather : null, d.waves, this.settings);
   }
 
   /** Look at the time and the weather now, not within the next second. */

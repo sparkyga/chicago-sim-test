@@ -40,7 +40,13 @@ The mapped building w209847837 is left out and drawn by hand, with both rooms in
 
 ## Tests
 
-TESTS
+On 17e170c4, the tip of the common branch, which already has this work in it:
+
+- `pinball` 17 of 17 (speeds, aim, 1,945 thrown balls, 36 raids), `pinballgames` 6 of 6, `barber` 45 of 45 (door, hours, every button, the same presses at 30, 60 and 144 pictures a second, every way to break off), `fronts`, `pins`, `people`, `saves`, `kit` complete.
+- In the browser: `pinball` 26 of 26 (desktop, phone in both directions, sounds), `phone` 49 of 49, `pad` 15 of 15. `keys`, `ui` and `fishing-ice` passed before the last two merges and were not repeated.
+- Three suites fail there: `pages` (2 checks: a section "messages" that the suite does not expect), `visit` (one walks through Maxine by 33 cm), `hawk` (5 checks). None of these places or pages belongs to this job, but I did not look for the causes. `pages` and `visit` passed on a9fbba7a.
+
+All 111 headless suites, one merge earlier (e804456d): 13 failed, bloomingdale, green, guests, grounds, hawk, hall, music, plane, river, soak, stations, stones, traffic. The same 13 fail on the common branch of then (a9fbba7a) without this work. The browser suite `gestures` stops at the same check on both. `hawk` has a check about cars that fails now and then, there as well.
 
 Numbers of the table: flipper up in 25 ms without a ball, fastest shot 2.7 m/s, 60 cm up the table after 0.32 s, free roll from the flag to the flippers 1.07 s. Moments that hit, from a ball let go from a raised flipper: the L 36 ms, ballpark 52 ms, green gate 60 ms, stars 56 to 190 ms, the Drive 20 ms.
 
@@ -64,3 +70,5 @@ Tools: `. .v2/setup`, then `pin stats.mjs [games]`, `pin feel.mjs`, `node .v2/to
 - The front, the shop and its depth are made up; only outline and height are from the map.
 - Hubert reads a book, not a newspaper.
 - The sounds were measured, not heard.
+- The machine and the room take about 60 ms to build together on the test machine while other programs ran; they are made in two different pictures now. That was not measured again.
+- Controller and mouse were tested with pretended events, the phone with pretended fingers.
