@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { audio } from '../core/audio';
 import { murmur, talk } from '../core/murmur';
 import { M, solid } from '../game/art';
-import type { Game } from '../game/game';
+import { key } from '../core/input';
+import type { Act, Game } from '../game/game';
 import { byId } from '../game/vehicles';
 import { folk, type Person } from '../render/people';
 import type { Prism } from '../world/collision';
@@ -59,6 +60,15 @@ export function gap(g: Game) {
     act = { t: 0, part: 'come', first: !known(), said: 0, asked: -9, v: 0 };
   });
   g.races.closed = (id) => (UNDER.has(id) && (act || drive?.act || S.a > 0) ? 'The bridge at Cortland Street is open. It came first.' : null);
+  /** From the bell the leaf itself stands before the river. So the first time one sees from the water what all of this is for: a hundred tons on either side, and somebody comes. */
+  const watch = () => {
+    if (g.act || !g.garage.walking || P.swimming) return; const eye = new THREE.Vector3(), aim = new THREE.Vector3(), feet = [P.x, P.y, P.z], A = g.avatar; let t = 0;
+    const end = () => { if (g.act !== mine) return; g.act = null; off(); }, off = () => { document.body.classList.remove('gapping'); g.stage.lens(); g.rig.cut(); };
+    const mine = (g.act = { title: '', keys: [key('KeyE', 'E', 'Look away')], music: 'none', why: 'Something is coming', update: (dt) => { t += dt; if (g.input.hit('KeyE') || g.input.hit('Space') || !ducks.on || ducks.time > 14.6) { g.input.eat('KeyE'); g.input.eat('Space'); end(); } }, cancel: off,
+      pose: (dt) => { A.root.position.set(feet[0], feet[1], feet[2]); A.update(dt, 'stand', 0); },
+      view: (_dt, cam) => { const d = ducks.lead; if (!d) return false; const tall = cam.aspect < 1, k = min(1, t / 13), [x, z] = at(MID + 1.5 - 2 * k, 13 - 3 * k); cam.position.copy(eye.set(x, 1.15 - 0.45 * k, z)); const f = min(1, 0.2 + 2 * k); aim.set(d.x, 0.35 + (1 - f) * (tall ? 9 : 8), d.z); cam.up.set(0, 1, 0); cam.lookAt(aim); const q = min(1, k * 1.5), fov = (tall ? 66 : 52) - (tall ? 44 : 38) * q * q * (3 - 2 * q); if (abs(cam.fov - fov) > 0.01) { cam.fov = fov; cam.updateProjectionMatrix(); } return true; } } as Act);
+    document.body.classList.add('gapping');
+  };
   /** Down at once, or as fast as it goes. */
   const settle = () => { act = null; ducks.stop(); S.alarm = false; };
   const play = (dt: number) => {
@@ -75,7 +85,7 @@ export function gap(g: Game) {
       case 'up': case 'down': {
         const up = a.part === 'up', goal = up ? FULL : 0, left = abs(goal - S.a), top = up ? 7.5 : 8.5, want = min(top, 0.5 + (left / DEG) * 0.9); a.v += max(-9 * dt, min(3.2 * dt, want - a.v)); S.set(up ? min(FULL, S.a + a.v * DEG * dt) : max(0, S.a - a.v * DEG * dt));
         if (up && S.aboard() === 'you') { a.part = 'down'; a.t = 0; a.v = 0; say(W.OFF[0]); break; } // whoever comes down on it from above is let down gently
-        if (left < 0.003) { S.set(goal); a.t = 0; if (up) { a.part = 'open'; const n = min(6, (C()['gap:ducks'] ?? 0) + 1); C()['gap:ducks'] = n; g.store.touch(); ducks.start(n); audio.hiss(180, 0.8, 0.3 * audio.near(px, pz, 200), 0.4); } else { a.part = 'word'; audio.play('bump', 0.8 * audio.near(px, pz, 200)); audio.tone(58, 0.3 * audio.near(px, pz, 200), 1.6, 'sine', 0, 0.004, 40); S.alarm = false; } } break;
+        if (left < 0.003) { S.set(goal); a.t = 0; if (up) { a.part = 'open'; const n = min(6, (C()['gap:ducks'] ?? 0) + 1); C()['gap:ducks'] = n; g.store.touch(); ducks.start(n); if (a.first) watch(); audio.hiss(180, 0.8, 0.3 * audio.near(px, pz, 200), 0.4); } else { a.part = 'word'; audio.play('bump', 0.8 * audio.near(px, pz, 200)); audio.tone(58, 0.3 * audio.near(px, pz, 200), 1.6, 'sine', 0, 0.004, 40); S.alarm = false; } } break;
       }
       case 'open': if (!ducks.on && on(2)) { a.part = 'down'; a.t = 0; a.v = 0; } break;
       case 'word': {
