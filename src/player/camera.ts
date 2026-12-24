@@ -40,7 +40,7 @@ export class Rig {
     this.cam.rotation.set(pitch, yaw, roll);
   }
 
-  third(dt: number, x: number, y: number, z: number, yaw: number, pitch: number, dist: number, side = 0) {
+  third(dt: number, x: number, y: number, z: number, yaw: number, pitch: number, dist: number, side = 0, roll = 0) {
     x += Math.cos(yaw) * side; z -= Math.sin(yaw) * side;
     [x, y, z, yaw] = this.ease(dt, x, y, z, yaw);
     if (this.fresh) { this.fy = y; this.dist = dist; this.fresh = false; }
@@ -52,7 +52,7 @@ export class Rig {
     this.dist += (far - this.dist) * (1 - Math.exp(-(far < this.dist ? 40 : 3.5) * dt));
     if (this.dist > far + 0.2) this.dist = far + 0.2;
     this.cam.position.set(fx + bx * this.dist, this.fy + by * this.dist, fz + bz * this.dist);
-    this.cam.rotation.set(pitch, yaw, 0);
+    this.cam.rotation.set(pitch, yaw, roll);
   }
 
   private clear(x: number, y: number, z: number) {
