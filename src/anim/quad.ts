@@ -81,7 +81,7 @@ export class Quad {
   /** The line from the hips to the shoulders at rest. */ private readonly lean: [number, number];
   readonly rope: Rope; private readonly into: [number, number]; /** How far below its joint a skull can reach. */ private readonly chin: number; /** Neck at rest: angle and length of the straight way from its foot to the skull. */ private readonly slant: number; private readonly chord: number;
   /** Where everything is seen from: the middle of the body on the ground. */ X = 0; Y = 0; Z = 0; a = 0;
-  /** Farthest a leg had to give between its joints to hold its foot, in metres, for the tests. */ strain = 0;
+  /** By how much a leg was too short for its foot, in metres, for the tests. */ strain = 0;
 
   constructor(readonly k: Skeleton, readonly m: Manner, readonly size = 1) {
     const P = (this.P = new Puppet(k.joints)); P.size = size; const T = (this.tall = k.hip[1] * size);
@@ -133,7 +133,7 @@ export class Quad {
   /** One moment on: the middle of the body is at (X, Z) and looks along `a` (0 faces +x, a quarter turn -z). Y is the ground there. */
   update(dt: number, X: number, Y: number, Z: number, a: number, ground: Ground = FLAT) {
     if (!(dt > 0)) return;
-    if (dt > 0.1) dt = 0.1;
+    if (dt > 0.15) dt = 0.15; // as long as it takes to come round again out of the picture
     const { P, S, k, m, q, tall: T, size: s } = this, ux = X - this.X, uz = Z - this.Z;
     if (!(hyp(ux, uz) < 1.5 + 40 * dt) || Math.abs(Y - this.Y) > 1.2 + 20 * dt) this.jump(X, Y, Z, a, ground);
     this.t += dt; this.X = X; this.Y = Y; this.Z = Z; this.a = a; this.strain = 0;
@@ -322,7 +322,8 @@ export class Quad {
       fy = yw + turnBy(yw, this.a) * w;
       { const L = [l1, l2, sole ? 0 : l3]; let X = R.hx, Z = R.hz; L.forEach((v, e) => { X += D[e * 3] * v; Z += D[e * 3 + 2] * v; }); this.folded[i * 2] = c * X - n * Z + (sole || paws ? (so[0] - o[0]) * s : 0); this.folded[i * 2 + 1] = n * X + c * Z; }
     }
-    lay(P, l, R, down ? (1 - tuck) * (1 - wet) * (1 - hand) * (1 - kick) * (1 - this.fly) : 0);
+    // The joints give a little to hold a foot. Down from a high curb that is not enough: there the foot hangs in the air until the body has followed.
+    const below = smooth(0.06, 0.16, (this.Y - S.y[i]) / T), give = (k: number) => Math.min(1, (k * T) / Math.max(short, 1e-6)); lay(P, l, R, down ? (1 - tuck) * (1 - wet) * (1 - hand) * (1 - kick) * (1 - this.fly) * mix(S.leap > 0.3 || m.crawl ? 1 : give(0.06), give(0.04), below) : 0);
     if (hand > 0.001) { const D = R.d, e = l.j[3] < 0 ? 3 : 6, p = Math.atan2(D[e + 1], hyp(D[e], D[e + 2])); fp = mix(fp, p - k.palm - 0.25, hand); fy = this.a; }
     P.set(l.j[4], R.x, R.y, R.z, fp, fy, 0);
   }

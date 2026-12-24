@@ -121,7 +121,7 @@ export class Fowl {
   /** On foot or afloat. The middle of the body is at (X, Z) looking along `a`; Y is the ground, or where the feet would be when it swims. */
   update(dt: number, X: number, Y: number, Z: number, a: number, ground: Ground = FLAT) {
     if (!(dt > 0)) return;
-    if (dt > 0.1) dt = 0.1;
+    if (dt > 0.15) dt = 0.15;
     const { P, S, k, m, q, tall: T, size: s } = this, ca = Math.cos(a), sa = Math.sin(a);
     this.t += dt; this.X = X; this.Y = Y; this.Z = Z; this.a = a; this.ease(dt);
     // Down from the air: the legs give, and the wings are folded a moment later.
@@ -222,7 +222,7 @@ export class Fowl {
 
   /** In the air. `climb` is the vertical speed, `bank` lies into a turn, `effort` runs from gliding, 0, to beating hard, 1; `brake` is landing; `speed` over the ground. */
   fly(dt: number, X: number, Y: number, Z: number, a: number, climb: number, bank: number, effort: number, brake: number, reach = 1, slope = 0) {
-    const { P, S, k, m, q, tall: T, size: s } = this; if (!(dt > 0)) return; if (dt > 0.1) dt = 0.1;
+    const { P, S, k, m, q, tall: T, size: s } = this; if (!(dt > 0)) return; if (dt > 0.15) dt = 0.15;
     this.X = X; this.Y = Y; this.Z = Z; this.a = a; this.t += dt; this.ease(dt); this.wet -= this.wet * gain(8, dt); this.rel -= this.rel * gain(10, dt);
     // It leaves the ground with its wings up, and the first beat goes with the jump.
     if (!this.air) { for (let i = 0; i < 2; i++) S.down[i] = this.afloat ? 0 : 1; this.wingAt = -0.75; this.off = 0; }

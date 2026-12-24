@@ -26,7 +26,7 @@ export class Seal {
   constructor(readonly k: SealBones, readonly size = 1) { this.P = new Puppet(k.joints); this.P.size = size; }
   /** `v` is the speed through the water, `a` the heading, `lie` pitch and roll. */
   update(dt: number, v: number, a: number, pitch: number, roll: number) {
-    if (!(dt > 0)) return; if (dt > 0.1) dt = 0.1;
+    if (!(dt > 0)) return; if (dt > 0.15) dt = 0.15;
     const { P, k } = this; this.t += dt; if (Number.isNaN(this.a)) this.a = a;
     const turn = clamp((((a - this.a + Math.PI) % TAU) + TAU) % TAU - Math.PI, -0.5, 0.5) / dt; this.a = a;
     // It beats in bouts and glides in between.

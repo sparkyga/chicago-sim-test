@@ -1,4 +1,8 @@
 // How animals move: a foot that carries weight stays where it is, feet land in the order of their kind, joints bend the right way, and nothing goes through the ground.
+import { dice, suite } from './boot.mjs'; // first: it brings the pretend browser
+import { manner, Quad } from '../../src/anim/quad';
+import { FRAMES, LOOKS } from '../../src/landmarks/animals/kinds';
+import { lookOf } from '../../src/landmarks/animals/looks';
 import { Billy } from '../../src/landmarks/hunt/billy';
 import { stride, isBird } from '../../src/landmarks/zoo/body';
 import * as Z from '../../src/landmarks/zoo/beasts';
@@ -6,7 +10,6 @@ import { KINDS } from '../../src/landmarks/zoo/kinds';
 import { MANNERS } from '../../src/landmarks/zoo/manners';
 import { freeze, Herd } from '../../src/landmarks/zoo/rig';
 import { going } from '../../src/landmarks/zoo/stances';
-import { dice, suite } from './boot.mjs';
 import { animal, local, posture, quad } from './creatures.mjs';
 import { steps } from './strips.mjs';
 
@@ -38,6 +41,8 @@ function bends(P, k, T, who) {
     if (l.fore ? low < -0.05 : low > 0.03) note(who, `${l.fore ? 'wrist' : 'hock'} bent the wrong way (${low.toFixed(2)})`);
   }
 }
+/** How long a leg is now, as a share of its bones. */
+const stretch = (P, l) => { const d = (i, j) => Math.hypot(...[0, 1, 2].map((e) => l.p[i][e] - l.p[j][e])), A = P.at(l.j[1], ...l.p[1]), a = [A.x, A.y, A.z], B = P.at(l.j[4], ...l.p[4]); return Math.hypot(B.x - a[0], B.y - a[1], B.z - a[2]) / (P.size * (d(1, 2) + d(2, 3) + d(3, 4))); };
 /** Lowest point of the skin, or of the head alone. The beard of a goat gives way to the ground. */
 const lowest = (f, A, head) => { const { pos } = f.skin(); let y = 1e9; const m = A?.model, b = A?.bones; for (let i = 0; i * 3 < pos.length; i++) { const j = m?.rig[i * 3]; if (m && j === b.jaw && m.col[i * 4 + 3] === 7) continue; if (head && j !== b.head && j !== b.jaw) continue; y = Math.min(y, pos[i * 3 + 1]); } return y; };
 
@@ -98,6 +103,20 @@ clear();
     let v = 0, was = null; const F = local(k, (s, c) => { const S = c.body.S, to = s < 0 ? 0 : s < 1.2 ? 1.2 : s < 2.4 ? top : s < 3.2 ? 1.5 : 0; v += Math.max(-9 / 120, Math.min(6 / 120, to - v)); c.pace = v; for (let i = 0; i < 4; i++) { const b = -S.ahead[i] / c.body.tall; if (s > 0 && b > far) { far = b; at = `${k} at ${v.toFixed(1)} m/s`; } if (s > -1 && was && was.d[i] && S.down[i]) slip = Math.max(slip, Math.hypot(S.x[i] - was.x[i], S.z[i] - was.z[i])); } was = { x: [...S.x], z: [...S.z], d: [...S.down] }; }, 4.5); if (F.at(-1).feet.some((f) => !f[3])) note(k, 'has a foot in the air a second after it stopped');
   }
   t.ok(far < 0.95 && slip < 1e-6 && none(), `walk, sprint and stop: no foot stays farther behind than ${far.toFixed(2)} of the height of the hips (${at}), and none slips${told()}`); clear();
+}
+
+// ------------------------------------------------------------ up a curb and down --
+{
+  let far = 0, at = '', off = 0, short = 0, all = 0; const H = 1 / 60, high = 0.16, ground = (x) => (x > 1.5 && x < 3.5 ? high : 0);
+  for (const [k, v] of [['terrier', 1.2], ['beagle', 1.3], ['labrador', 1.3], ['labrador', 2.6], ['coyote', 2.6]]) for (let r = 0; r < 4; r++) {
+    const q = new Quad(lookOf(LOOKS[k]).bones, manner(FRAMES[k].how)); let x = 0, y = 0; q.place(0, 0, 0, 0, ground);
+    for (let i = 0; x < 5.5; i++) {
+      x += v * H; y += (ground(x) - y) * (1 - Math.exp(-18 * H)); q.update(H, x, y, 0, 0, ground); if (i < 20) continue; all++; if (q.strain > 0.05 * q.tall) short++;
+      for (const l of q.k.legs) { const e = stretch(q.P, l); if (e > far) { far = e; at = k; } }
+      for (let i = 0; i < 4; i++) if (q.S.down[i]) off = Math.max(off, Math.abs(q.S.y[i] - ground(q.S.x[i])));
+    }
+  }
+  t.ok(far < 1.08 && off < 1e-6 && short < 0.02 * all, `up a curb of 16 cm and down again: feet land on the stone or on the street, no leg is longer than ${(far * 100).toFixed(0)} % of itself (${at}), one hangs in the air for ${((100 * short) / all).toFixed(1)} % of the time`);
 }
 
 // ------------------------------------------------------------------ the pigeon --

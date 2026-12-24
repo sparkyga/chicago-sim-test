@@ -77,7 +77,7 @@ export class Bird {
   /** Work out the bones for what has happened since the last time. */
   pose(foot: Foothold | null) {
     if (this.wings) { this.body.butterfly(this.yaw + Math.PI / 2, ...this.wings); this.p[OPEN] = 1; return; }
-    const { body: b, up: u, p } = this, dt = Math.min(0.1, this.due), a = this.yaw + Math.PI / 2;
+    const { body: b, up: u, p } = this, dt = Math.min(0.15, this.due), a = this.yaw + Math.PI / 2;
     if (!dt) return;
     this.due = 0;
     if (u) { b.rests = false; b.want = {}; b.q.jaw = this.cry > 0 ? 0.4 : 0; b.fly(dt, this.x, this.y, this.z, a, u.climb, u.bank, u.effort, u.brake, 1, u.slope); } else {
@@ -130,7 +130,7 @@ export class Critter {
     if (!this.steep) { const p = this.p; p[PITCH] -= p[PITCH] * gain(12, dt); p[ROLL] -= turnBy(0, p[ROLL]) * gain(12, dt); }
   }
   pose(foot: Foothold | null) {
-    const { body: b, p, t, k } = this, dt = Math.min(0.1, this.due), T = b.tall / this.size, squirrel = this.tail > 0;
+    const { body: b, p, t, k } = this, dt = Math.min(0.15, this.due), T = b.tall / this.size, squirrel = this.tail > 0;
     if (!dt) return;
     this.due = 0;
     const jerk = this.flick > 0 ? Math.sin(this.flick * 26) * this.flick : 0, w: Partial<Stance> = { tail: 1.0 * this.tail + 0.25 * jerk * this.tail, curl: this.tail * (-0.12 + 0.25 * jerk), ess: 0.38 * this.tail }, m = this.pace > 0.05 ? 'stand' : this.mood, run = clamp(this.pace / k.run, 0, 1);

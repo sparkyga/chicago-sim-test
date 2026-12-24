@@ -104,7 +104,12 @@ export class Dogs {
     // The leash is as long as it is.
     const lx = x - p.x, lz = z - p.z, l = Math.hypot(lx, lz) || 1e-3; if (l > d.long) { x = p.x + (lx / l) * d.long; z = p.z + (lz / l) * d.long; }
     if (l < 0.36 && level0(c.y, p.y)) { const k = ((0.36 - l) * gain(16, dt)) / l, ax = lx + Math.cos(p.yaw) * d.side * 0.1, az = lz - Math.sin(p.yaw) * d.side * 0.1; x += ax * k; z += az * k; } // out of the way of somebody who turns round
-    const y0 = this.land.ground(x, z, c.y), q = this.land.g.world.collision.resolve(x, z, y0 + 0.05, y0 + T, 0.15, 0.12); x = q.x; z = q.z; if ((q.hx || q.hz) && d.mind === 'heel' && l > 0.9) { d.side = d.side < 0 ? 1 : -1; }
+    const y0 = this.land.ground(x, z, c.y), hit = this.land.g.world.collision;
+    for (let i = 0; i < 4; i++) { // a wall pushes it out and the leash pulls it back: together that leads along the wall
+      const q = hit.resolve(x, z, y0 + 0.05, y0 + T, 0.15, 0.12); x = q.x; z = q.z; if (!q.hx && !q.hz) break; if (!i && d.mind === 'heel' && l > 0.9) d.side = d.side < 0 ? 1 : -1;
+      const ex = x - p.x, ez = z - p.z, e = Math.hypot(ex, ez) || 1e-3; if (e <= d.long || i === 3) break; x = p.x + (ex / e) * d.long; z = p.z + (ez / e) * d.long;
+    }
+    const far = Math.hypot(x - c.x, z - c.z), most = 5 * dt; if (far > most) { x = c.x + ((x - c.x) * most) / far; z = c.z + ((z - c.z) * most) / far; } // pulled round a corner, it does not fly
     const y = this.land.ground(x, z, c.y), mx = (x - c.x) / dt, mz = (z - c.z) / dt; d.vx += (mx - d.vx) * gain(8, dt); d.vz += (mz - d.vz) * gain(8, dt);
     c.put(x, Math.abs(y - c.y) > 1 ? y : c.y + (y - c.y) * gain(18, dt), z); c.pace = Math.hypot(d.vx, d.vz) > 0.08 ? Math.hypot(d.vx, d.vz) : 0;
     d.taut += (smooth(0.86, 1, Math.hypot(x - p.x, z - p.z) / d.long) - d.taut) * gain(9, dt);
