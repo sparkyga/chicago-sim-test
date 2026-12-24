@@ -64,6 +64,8 @@ export class StreetLife {
   /** People there should be on foot right now. */
   private get few() { return Math.floor(this.crowd * this.mood + this.luck); }
   private you: You = { x: 0, y: 0, z: 0, r: 0.34 };
+  /** People of other modules who walk about: whoever drives stops for them, whoever is on foot goes around them. Add a list of your own once and keep it up to date. */
+  readonly guests: { x: number; y: number; z: number; vx: number; vz: number; r: number }[][] = [];
   /** Milliseconds spent in the last update. */
   ms = 0;
 
@@ -109,6 +111,7 @@ export class StreetLife {
     if (changed) { this.trim(true); while (F.strolling > this.few) F.remove(F.all[F.all.length - 1]); this.fill(); }
     const v = g.garage.riding ? g.garage.def! : null, you = this.you;
     you.x = P.x; you.y = P.y; you.z = P.z; you.r = v && v.kind !== 'pack' ? v.r + 0.3 : 0.34;
+    F.guests = this.guests;
     if (dt > 0) {
       this.soften(this.bodies); // nobody bumps into himself
       this.gather();
@@ -369,6 +372,7 @@ export class StreetLife {
     }
     if (G.walking || v?.def.kind === 'pack') put(P.x, P.y, P.z, 0.36, P.vx, P.vz, true);
     for (const [x, y, z, r] of BARS) put(x, y, z, r, 0, 0, false);
+    for (const l of this.guests) for (const q of l) put(q.x, q.y, q.z, q.r, q.vx, q.vz, false);
     for (const w of this.walkers!.all) if (this.walkers!.crossing(w)) put(w.p.x, w.p.y, w.p.z, 0.3, w.vx, w.vz, false);
   }
 

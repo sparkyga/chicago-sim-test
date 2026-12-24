@@ -1,3 +1,4 @@
+import type { Beat } from '../anim/mover';
 import { Ladders } from '../world/ladders';
 import { climbPose } from '../player/pose';
 import * as THREE from 'three';
@@ -153,6 +154,8 @@ export class Game {
   readonly options = settingSections();
   /** Runs after every change of a setting. When a module registers it reads `g.settings` itself. */
   readonly onSettings: ((s: Settings) => void)[] = [];
+  /** Music the player walks to, while there is any: see `Beat` in anim/mover.ts. */
+  beat: Beat | null = null;
   /** What modules draw on both maps: pins, and one line such as a race course. */
   readonly marks: Layer[] = [];
   /** The gesture being made. */
@@ -753,7 +756,7 @@ export class Game {
     if (m && !m.over) { A.update(dt, 'ride', 0, m.m ? { motion: { motion: m.m.motion, t: m.t + (m.m.from ?? 0) } } : { pose: m.e.pose!(m.t) }); m.gear?.update(m.t, dt); return; }
     // The head turns to where the player looks, as far as a neck goes. After a while without the mouse the figure looks around by itself.
     const side = Math.atan2(Math.sin(P.yaw - this.faceYaw), Math.cos(P.yaw - this.faceYaw)), eyes = this.first ? { look: Math.max(-0.7, Math.min(0.9, -P.pitch)), face: side } : this.still < 4 && Math.abs(side) < 1.3 ? { look: Math.max(-0.5, Math.min(0.5, -(P.pitch + 0.17) * 0.7)), face: side } : {};
-    A.update(dt, gait, sp, { vy: P.vy, high: gait === 'fly' ? P.y - this.world.floor(P.x, P.z, P.y).y : undefined, over: m?.over ?? null, style: this.gaitNow.id, ...eyes });
+    A.update(dt, gait, sp, { vy: P.vy, high: gait === 'fly' ? P.y - this.world.floor(P.x, P.z, P.y).y : undefined, over: m?.over ?? null, style: this.gaitNow.id, beat: this.beat, ...eyes });
     m?.gear?.update(m.t, dt);
   }
   /** Walk on the spot in front of the mirror: the ground runs away under the feet. */

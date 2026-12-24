@@ -666,7 +666,7 @@ export class Mover {
   private tune = 0; private tuned = 0;
   /** On the spot to music: each foot goes up in time to come down on its beat. */
   private marking(b: Beat) {
-    const u = b.at - down(b.at), T = min(0.4, 0.37 / b.rate);
+    const u = b.at - down(b.at), T = min(2.2, 0.37 / b.rate);
     for (let i = 0; i < 2; i++) {
       const F = this.feet[i], left = ((i ? 0.5 : 0) - u + 1) % 1 / b.rate;
       if (F.down && !F.T && this.feet[1 - i].down && left <= T && left > T - 0.09) { this.stepTo(F, left); F.mark = b.mark; F.kick = 0.3; }

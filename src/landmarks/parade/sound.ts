@@ -4,9 +4,11 @@ import { VOICES } from './score';
 /** The sound of the band. It takes any sound engine, so that the tests can listen to it without loudspeakers. Every voice of the piece has a way of its own to the ear: how loud, from which side, and how
  *  much the air in between takes away. */
 interface Way { in: GainNode; air: BiquadFilterNode; pan: StereoPannerNode; k: number }
+/** What the body of an instrument makes louder, whatever note it plays: frequency, sharpness, decibels. */
+const BODY: Partial<Record<Voice, [number, number, number]>> = { trumpet: [1750, 0.8, 8], bone: [720, 0.8, 6], tuba: [290, 0.7, 7], piccolo: [2600, 0.6, 3] };
 const hz = (n: number) => 440 * 2 ** ((n - 69) / 12), { min, max } = Math;
 /** How loud each is at its loudest. */
-const LEVEL: Record<Voice, number> = { snare: 0.15, bass: 0.42, cymbal: 0.085, tuba: 0.2, bone: 0.088, trumpet: 0.085, piccolo: 0.038 };
+const LEVEL: Record<Voice, number> = { snare: 0.27, bass: 0.27, cymbal: 0.14, tuba: 0.115, bone: 0.085, trumpet: 0.078, piccolo: 0.055 };
 
 export class Sound {
   private ways: Record<Voice, Way>; private noise: AudioBuffer; private shake: OscillatorNode; private wet: BiquadFilterNode; private echo: GainNode; private all: GainNode;
@@ -21,7 +23,7 @@ export class Sound {
     const d = c.createDelay(0.4), back = c.createGain(), dull = c.createBiquadFilter(); this.echo = c.createGain(); this.echo.gain.value = 0; d.delayTime.value = 0.083; back.gain.value = 0.52; dull.type = 'lowpass'; dull.frequency.value = 2300;
     this.wet.connect(this.echo).connect(d).connect(dull).connect(back).connect(d); dull.connect(out);
     this.shake = c.createOscillator(); this.shake.frequency.value = 5.1; this.shake.start();
-    this.ways = Object.fromEntries(VOICES.map((v) => { const g = c.createGain(), air = c.createBiquadFilter(), pan = c.createStereoPanner(); g.gain.value = 0; air.type = 'lowpass'; air.frequency.value = 18000; air.Q.value = 0.3; g.connect(air).connect(pan).connect(this.all); return [v, { in: g, air, pan, k: 0 }]; })) as Record<Voice, Way>;
+    this.ways = Object.fromEntries(VOICES.map((v) => { const g = c.createGain(), air = c.createBiquadFilter(), pan = c.createStereoPanner(); g.gain.value = 0; air.type = 'lowpass'; air.frequency.value = 18000; air.Q.value = 0.3; const q = BODY[v]; if (q) { const b = c.createBiquadFilter(); b.type = 'peaking'; [b.frequency.value, b.Q.value, b.gain.value] = q; g.connect(b).connect(air); } else g.connect(air); air.connect(pan).connect(this.all); return [v, { in: g, air, pan, k: 0 }]; })) as Record<Voice, Way>;
     this.noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const n = this.noise.getChannelData(0); for (let i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1;
   }
   /** Where a voice comes from: how much of it arrives, 0 to 1, the side, -1 left to 1 right, and how far away it is. Every frame. */
@@ -54,9 +56,9 @@ export class Sound {
   private horn(v: 'tuba' | 'bone' | 'trumpet', out: AudioNode, n: Note, at: number, long: number) {
     const { c } = this, f = hz(n.n), len = n.d * long, two = n.desk === 0, low = v === 'tuba', late = (low ? 0.012 : 0.006) + Math.random() * (n.desk ? 0.018 : 0.009), t = at + late;
     const stay = max(0.06, len * (n.d < 0.75 ? 0.72 : 0.9)), end = t + stay + (low ? 0.16 : 0.11); if (!this.take(t, end, two ? 2 : 1)) return;
-    const g = c.createGain(), b = c.createBiquadFilter(), top = LEVEL[v] * n.v, bright = (low ? 7 : v === 'bone' ? 7.5 : 6.5) * (0.55 + 0.6 * n.v), rise = low ? 0.042 : n.d < 0.4 ? 0.02 : 0.03;
+    const g = c.createGain(), b = c.createBiquadFilter(), top = LEVEL[v] * n.v, bright = (low ? 12 : v === 'bone' ? 11 : 10.5) * (0.55 + 0.6 * n.v), rise = low ? 0.042 : n.d < 0.4 ? 0.02 : 0.03;
     g.gain.setValueAtTime(0, c.currentTime); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(top, t + rise); g.gain.setTargetAtTime(top * (n.d > 1 ? 0.78 : 0.7), t + rise, 0.09); g.gain.setTargetAtTime(0, t + stay, low ? 0.034 : 0.022);
-    b.type = 'lowpass'; b.Q.value = 0.9; const F = b.frequency, cap = low ? 1500 : 6200; F.setValueAtTime(min(cap, f * 1.3), t); F.linearRampToValueAtTime(min(cap, f * bright), t + rise * 1.6); F.setTargetAtTime(min(cap, f * bright * 0.62), t + rise * 1.6, 0.11); F.setTargetAtTime(f * 1.4, t + stay, 0.04);
+    b.type = 'lowpass'; b.Q.value = 0.9; const F = b.frequency, cap = low ? 1900 : 9500; F.setValueAtTime(min(cap, f * 1.3), t); F.linearRampToValueAtTime(min(cap, f * bright), t + rise * 1.6); F.setTargetAtTime(min(cap, f * bright * 0.7), t + rise * 1.6, 0.11); F.setTargetAtTime(f * 1.4, t + stay, 0.04);
     let vib: GainNode | null = null;
     if (n.d * long > 0.62 && !low) { vib = c.createGain(); vib.gain.setValueAtTime(0, t); vib.gain.setValueAtTime(0, t + 0.24); vib.gain.linearRampToValueAtTime(v === 'bone' ? 11 : 15, t + 0.5); this.shake.connect(vib); }
     const last: OscillatorNode[] = [];
