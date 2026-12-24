@@ -506,7 +506,7 @@ export class Game {
     if (input.hit('KeyN')) this.daylight();
     if (input.hit('KeyK')) this.photo();
     if (input.hit('KeyP')) { document.body.classList.toggle('bare'); if (document.body.classList.contains('bare')) setTimeout(() => hud.say(hud.how('P shows it again', 'P shows it again'), 2, true), 0); }
-    if (input.hit('KeyV')) { const k = this.cam, c = this.store.data.camera; c[k] = c[k] === 'first' ? 'third' : 'first'; this.store.touch(); }
+    if (input.hit('KeyV') && !this.act?.keys?.some((q) => q.code === 'KeyV' && q.label !== 'View')) { const k = this.cam, c = this.store.data.camera; c[k] = c[k] === 'first' ? 'third' : 'first'; this.store.touch(); }
     if (input.hit('KeyR')) this.unstick();
     if (!this.act && input.hit('KeyX')) { P.autoRun = !P.autoRun; hud.say(P.autoRun ? hud.how('Auto-walk on. X or S to stop.', 'Auto-walk on') : 'Auto-walk off', 2); }
     // With the jetpack on, E also does what the prompt says, but nothing that is only on offer because the jetpack is off.

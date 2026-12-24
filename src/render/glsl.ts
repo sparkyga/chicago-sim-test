@@ -61,6 +61,16 @@ vec3 fogged(vec3 c, vec3 wp) {
 }
 `;
 
+/** Shadow of a hand over the city: a palm with its fingers, and the arm behind it. */
+export const UNDER = /* glsl */ `
+uniform vec4 uOver; uniform vec2 uOverD;
+float overhead(vec3 p) {
+  float h = max(uOver.y - p.y, 0.0); vec2 q = p.xz - uOver.xz + uSunDir.xz * min(h / max(uSunDir.y, 0.28), 900.0); q = vec2(dot(q, uOverD), dot(q, vec2(-uOverD.y, uOverD.x)));
+  float palm = length(q / vec2(250.0, 125.0)), arm = abs(q.y) / 105.0 + smoothstep(-60.0, 120.0, q.x) * 9.0 + smoothstep(-500.0, -1100.0, q.x) * 2.0;
+  return uOver.w * step(0.0, h - 1.0) * (1.0 - smoothstep(0.55, 1.15, min(palm, arm)));
+}
+`;
+
 /** Needs the vWP varying, so only surface materials include it. */
 export const BEAM = /* glsl */ `
 uniform vec4 uBeamP, uBeamD;
