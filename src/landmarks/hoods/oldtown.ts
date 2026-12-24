@@ -1,9 +1,10 @@
 import type { Game } from '../../game/game';
-import { group } from '../exteriors/kit';
+import { clearWall, group } from '../exteriors/kit';
+import { grounds } from './oldtown-grounds';
 import { crilly } from './oldtown-crilly';
 import { corner172, goldgarden, studio309 } from './oldtown-triangle';
 import { temple } from './oldtown-temple';
-import { burton, glunz } from './oldtown-south';
+import { burton, emmel, glunz, hotel, sandburg, stpaul } from './oldtown-south';
 
 /** Old Town: what is added by hand to schools, churches, parks and houses, see world/book/oldtown.ts for the walls themselves. */
 export function oldtown(g: Game) {
@@ -14,4 +15,10 @@ export function oldtown(g: Game) {
   group(g, 'mbtemple', 837, 612, 260, temple);
   group(g, 'burton', 1352, 1214, 180, burton);
   group(g, 'glunz', 1275, 1768, 170, glunz);
+  group(g, 'emmel', 1290, 1401, 170, emmel);
+  group(g, 'hotellincoln', 1285, 520, 900, hotel);
+  group(g, 'sandburgrows', 1494, 1400, 220, sandburg);
+  clearWall(g, 1427.87, 1548.13, 1428.33, 1566.58, 5);
+  group(g, 'firststpaul', 1440, 1560, 260, stpaul);
+  grounds(g);
 }

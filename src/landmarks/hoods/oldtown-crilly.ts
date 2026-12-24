@@ -27,7 +27,7 @@ function gable(S: Shape, z: number, half: number, y: number, h: number) {
 export function crilly(k: Kit) {
   k.cast = 90;
   for (let i = 0; i < 12; i++) {
-    const zs = Z[i], zn = Z[i + 1], x = 1170.3 - (i * 1) / 12, p = k.wall(x, zs, x - 0.09, zn), S = p.draw, L = zs - zn, d = L / 2 - Math.min(Math.max(L * DOOR[i % 6], 1.15), L - 1.15), t = TOPS[i], sheet = (a: number, b: number, y0: number, y1: number, c = WALL) => S.quad([0.05, y0, b], [0.05, y0, a], [0.05, y1, a], [0.05, y1, b], c, CUT);
+    const zs = Z[i], zn = Z[i + 1], X = (z: number) => 1169.31 + (z - 719.14) * 0.0172, p = k.wall(X(zs), zs, X(zn), zn), S = p.draw, L = zs - zn, d = L / 2 - Math.min(Math.max(L * DOOR[i % 6], 1.15), L - 1.15), t = TOPS[i], sheet = (a: number, b: number, y0: number, y1: number, c = WALL) => S.quad([0.05, y0, b], [0.05, y0, a], [0.05, y1, a], [0.05, y1, b], c, CUT);
     // The door stays the one of the house. Beside it the wide window of the parlor.
     const [a, b] = d > 0.4 ? [-L / 2, d - 0.78] : d < -0.4 ? [d + 0.78, L / 2] : [-L / 2, d - 0.78];
     sheet(a, b, 1.25, FLOOR); if (Math.abs(d) <= 0.4) { sheet(d + 0.78, L / 2, 1.25, FLOOR); win(S, 0.05, 1.9, (d + 0.78 + L / 2) / 2, 1, 2.1, { cols: 1, rows: 2, frame: BLACK, trim: TRIM }); } else if (L / 2 - Math.abs(d) > 0.8) d > 0 ? sheet(d + 0.78, L / 2, 1.25, FLOOR) : sheet(-L / 2, d - 0.78, 1.25, FLOOR);
