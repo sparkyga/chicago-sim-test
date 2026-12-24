@@ -137,7 +137,7 @@ module.exports = [
   // The same corner, the interface on: the clock comes close.
   corner('906-now', 5, '2026-01-20T19:00:00-06:00', { kind: 'snow', text: 'Snow', cloud: 1, snow: 0.6, depth: 4, visibility: 6000, wind: 6, temp: 21, feels: 13 }, {
     hud: true, settings: { life: 2, minimap: true },
-    ready() { this.tidy(); this.style('.hud .corner:not(.tr), .hud .topkeys { visibility: hidden !important; } .tr { transform-origin: 100% 0; }'); },
+    ready() { const T = sim.game.street.traffic; for (const c of [...T.cars]) if (c.hx < -0.5 && c.x > -305 && c.x < -222 && Math.abs(c.z - 206) < 8) T.remove(c); /* one of them would drive through the words */ this.tidy(); this.style('.hud .corner:not(.tr), .hud .topkeys { visibility: hidden !important; } .tr { transform-origin: 100% 0; }'); },
     each(t) { const k = R.ease(t / 0.9), q = 0.03 * t; document.querySelector('.hud .tr').style.transform = `translate(${-300 * k}px, ${52 * k}px) scale(${1 + 1.5 * k + q})`; },
   }),
 
