@@ -132,3 +132,56 @@ export function flame(k: Kit) {
   for (let i = 0; i < N * 2; i++) { const s = 1 - i / N, t = 1 - (i + 1) / N, za = (s * l) / 2, zb = (t * l) / 2; D.quad([0.12, E, za], [0.12, E, zb], [0.12, E + H(t), zb], [0.12, E + H(s), za], st, M.STONE); D.quad([-0.3, E, zb], [-0.3, E, za], [-0.3, E + H(s), za], [-0.3, E + H(t), zb], st, M.STONE); bar(D, [-0.09, E + H(s), za], [-0.09, E + H(t), zb], 0.46, 0xc8b492, M.CONCRETE); }
   for (const s of [1, -1]) { D.box(0.08, E - 0.2, s * (l / 2 - 0.3), 0.55, 1.9, 0.6, st, M.STONE, 'b'); D.box(0.08, E + 0.85, s * (l / 2 - 0.3), 0.68, 0.2, 0.74, 0xc8b492); } D.box(0.16, E - 0.05, 0, 0.18, 0.2, l, 0xc8b492, 0, 'k');
 }
+
+/** Bissell Street, 1883: over the middle pair of the row stands a steep slate tower with a dormer, between two small rounded caps. */
+export function mansards(k: Kit) {
+  const a: XZ = [-169.6, -80.2], b: XZ = [-167.7, -66], p = k.wall(...a, ...b, 6.1), D = p.draw, E = 9.7, sl = 0x4c5157, iron = 0x2c2d30, br = 0x9a5540, cr = 0xd9cba6;
+  const roof = (z: number, w: number, d: number, x: number, h: number, f: number) => { const A = [[x, E, z + w], [x, E, z - w], [x - d, E, z - w], [x - d, E, z + w]], B2 = [[x - f, E + h, z + w - f], [x - f, E + h, z - w + f], [x - d + f, E + h, z - w + f], [x - d + f, E + h, z + w - f]]; for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; D.quad(A[i], A[j], B2[j], B2[i], sl, M.SHINGLE); D.beam(B2[i], B2[j], 0.16, iron); } D.quad(B2[0], B2[1], B2[2], B2[3], 0x5a5d60); };
+  // A shallow projection of brick, the tower on it, a dormer with a pointed gable.
+  D.box(0.25, E / 2, 0, 0.7, E, 4.6, br, M.BRICK, 'kb'); p.bump(0, 0.6, -2.3, 2.3, 0, E); for (const y of [2.6, 6.4]) { for (const z of [0.75, -0.75]) win(D, 0.6, y, z, 1.05, 2.3, { cols: 1, rows: 2, frame: DARK, trim: cr }); D.box(0.68, y + 2.5, 0, 0.2, 0.34, 3.2, cr); D.box(0.7, y + 2.8, 0, 0.18, 0.3, 1.1, cr); for (const s of [1, -1]) D.box(0.68, y + 1.9, s * 1.6, 0.18, 1, 0.28, cr, 0, 'k'); }
+  cornice(D, 0.6, E - 0.35, 0, 4.6, 0.55, 0.6, iron, { step: 0.5, ends: 0.3 }); roof(0, 2.3, 4, 0.6, 2.7, 0.6);
+  D.box(0.35, E + 1.05, 0, 1, 1.7, 1.5, iron); win(D, 0.86, E + 0.5, 0, 0.9, 1.3, { cols: 1, rows: 2, frame: 0x55585c, trim: iron }); for (const s of [1, -1]) D.quad([1, E + 1.8, s * 1.05], [1, E + 2.9, 0], [-0.6, E + 2.9, 0], [-0.6, E + 1.8, s * 1.05], sl, M.SHINGLE, true); D.quad([0.9, E + 1.8, 0.95], [0.9, E + 1.8, -0.95], [0.9, E + 2.85, 0], [0.9, E + 2.85, 0], iron);
+  for (const s of [1, -1]) { D.box(0.1, E + 0.15, s * 3.7, 0.7, 0.4, 1.7, iron); D.ball(-0.1, E + 0.3, s * 3.7, 0.55, 0.85, 0.85, 10, sl, M.SHINGLE, 0, 1);
+    for (let i = 0; i < 9; i++) D.box(0.95 + i * 0.28, (1.7 - i * 0.19) / 2 - 0.1, s * 3.7, 0.3, 1.7 - i * 0.19 + 0.2, 1.3, 0x6c6a66, M.CONCRETE, 'kb'); win(D, 0.04, 1.75, s * 3.7, 1.1, 2.5, { cols: 2, rows: 3, frame: 0x24282a, trim: cr, surround: 0.12, sill: false, lit: true }); D.box(0.1, 4.75, s * 3.7, 0.2, 0.34, 1.9, cr); for (const e of [0.62, -0.62]) D.beam([0.4, 2.65, s * 3.7 + e], [3.2, 0.95, s * 3.7 + e], 0.05, DARK); }
+}
+/** The tower from which the trains are sent to the Brown Line or on to Howard. */
+export function signal(k: Kit) {
+  const p = k.at(-230.6, 164.2, 0, 5.51), D = p.draw, w = 0xd2cab6, r = 0x6b5d4f; const x0 = -3.9, x1 = 4.7, z0 = -5.5, z1 = 5; p.block([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], 9.2, 13.4);
+  D.box((x0 + x1) / 2, 9.75, (z0 + z1) / 2, x1 - x0, 1.1, z1 - z0, w, M.CONCRETE); D.box(x0 + 1.4, 11.5, (z0 + z1) / 2, 2.8, 2.5, z1 - z0, w, M.CONCRETE);
+  const glass = (z: number, l: number, n: number) => { D.quad([0, 10.3, z + l / 2], [0, 10.3, z - l / 2], [0, 12.7, z - l / 2], [0, 12.7, z + l / 2], 0x5d6f78, M.WINDOW); for (let i = 0; i <= n; i++) D.box(0.04, 11.5, z - l / 2 + (l * i) / n, 0.1, 2.4, 0.1, 0xbdb6a4, 0, 'ktb'); D.box(0.04, 11.9, z, 0.09, 0.08, l, 0xbdb6a4, 0, 'k'); };
+  p.frame(x1 - 0.1, 0, (z0 + z1) / 2, 0); glass(0, z1 - z0 - 0.2, 8); const X = (x0 + 2.8 + x1) / 2, L = x1 - x0 - 2.9; p.frame(X, 0, z1 - 0.1, -Q); glass(0, L, 5); p.frame(X, 0, z0 + 0.1, Q); glass(0, L, 5); p.frame();
+  D.box((x0 + x1) / 2 + 0.2, 13, (z0 + z1) / 2, x1 - x0 + 2.2, 0.34, z1 - z0 + 3, r); D.box((x0 + x1) / 2 + 0.2, 13.2, (z0 + z1) / 2, x1 - x0 + 2, 0.1, z1 - z0 + 2.8, 0xb9b6ac);
+}
+/** 1134 at Clifton and 935 at Bissell. */
+export function n1134(k: Kit) {
+  const y = 5.18, o = { body: 0xc4bb98, trim: 0xa8583a, panel: 0xcfc6a4, frame: 0x57483a, h: 2.05, y0: 4.7, y1: 14.9, sills: [5.4, 8.6, 11.9] }; turret(k, -571.2, 205.3, y, { ...o, r: 2.3, n: 8, to: Q * 1.5, bowl: 0.4 });
+  const p = bays(k, [-570, 205.9], [-557.2, 205.6], y, { ...o, w: 3.2, y1: 14.2, hat: 'hip', roof: 0x8a4034 }, [10.4]), D = p.frame().draw; D.box(0.2, 2.2, 1.6, 0.4, 5, 3.4, 0xc3ad8a, M.HEWN, 'kb'); D.box(0.25, 4.75, 1.6, 0.6, 0.3, 3.7, 0xd3c09c); p.bump(0, 0.4, -0.1, 3.3, 0, 4.8); doorway(D, 0.4, 1.6, 1.5, 2.6, { trim: 0xd3c09c, wood: 0x2e2621, round: true, rings: 2, deep: 0.2 });
+}
+export function n935(k: Kit) {
+  const y = 5.44, o = { body: 0xa9bcc4, trim: 0xc6d3d7, panel: 0x98adb6, frame: 0xe6e8e4, h: 1.95, y0: 4.7, y1: 12.7, sills: [5.4, 8.8] }; turret(k, -188.4, 218.3, y, { ...o, r: 2.35, n: 8, to: -Q / 2, bowl: 0.4 });
+  bays(k, [-188, 219.4], [-203.7, 218.1], y, { ...o, w: 3.2 }, [11.4]); const p = k.at(-195.7, 227, 0, y), R = mine(p, [[-203.7, 218.1], [-203.2, 235.5], [-187.8, 235.4], [-188, 218.1]]), T = skirt(p.draw, R, 12.4, 15, 0.9, 0x5b6066, M.SHINGLE); flat(p.draw, T, 15, 0x6b6c6a); p.block(R, 12.4, 14.9); for (const [x, z, a] of [[-192.4, 218.4, Q], [-197, 218.4, Q], [-188.1, 224, 0], [-188.1, 229.5, 0]]) { const [u, , v] = p.local(x, 0, z); p.frame(u, 0, v, a); const D = p.draw; D.box(-0.35, 13.5, 0, 0.7, 1.8, 1.3, 0xa9bcc4); win(D, 0.01, 12.85, 0, 0.8, 1.2, { cols: 1, rows: 2, trim: 0xc6d3d7, frame: 0xe6e8e4 }); D.ball(-0.3, 14.35, 0, 0.35, 0.45, 0.72, 8, 0x5b6066, 0, 0, 1); } p.frame();
+}
+
+/** Sheffield and Armitage: the white corner, and the stone house with the slim turret two doors on. */
+export function sheffield(k: Kit) {
+  const y = 5.33, o = { body: 0xd9d4c5, trim: 0xe9e5d8, panel: 0xcfc9b9, frame: 0x3a3a38 }; turret(k, -291.4, 198.9, y, { ...o, r: 2.5, n: 8, y0: 4.5, y1: 15.4, sills: [5.4, 8.7, 12], h: 2.05, to: Q / 2, bowl: 0.3, roof: 0x55524c });
+  turret(k, -304.3, 199.3, y, { ...o, r: 1.9, n: 8, y0: 4.6, y1: 15.2, sills: [5.4, 8.7, 12], h: 2.05, to: Q, span: 1.5, bowl: 0.3, roof: 0x55524c });
+  turret(k, -317.3, 200.8, 5.21, { body: 0xbab2a1, trim: 0xcdc5b3, panel: 0xaea694, frame: 0x44403a, r: 1.85, y0: 4.6, y1: 12.9, sills: [5.4, 8.9], h: 2, to: Q, span: 1.6, bowl: 0.7, crown: 'cone', top: 4, roof: 0x4b5055 });
+}
+/** The white store at North and Clybourn: a long plaster box under a bent roof, raised on round columns, one glass bay in its side; two floors of glass that curve
+ *  along Clybourn, and a stone wall like a wedge at their end. */
+export function store(k: Kit) {
+  const y = 5.2, p = k.at(-35.4, 994.5, 0, y), D = p.draw, w = 0xe0ddd4, E = 14.2, T = 2.6, x0 = -18.1, x1 = 18.2, z0 = -8.6, z1 = 8.2, G = 4.1, N = 10, arch = (t: number): [number, number] => [z0 + (z1 - z0) * t, E + Math.sin(Math.PI * (0.12 + t * 0.76)) * T * 1.35 - T * 0.5];
+  const side = (a: number[], b: number[], c: number, y0: number, y1: number, code = M.CONCRETE) => D.quad([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], c, code);
+  // The box, open below, and its roof.
+  const e0 = arch(0)[1], e1 = arch(1)[1]; side([x0, z1], [x1, z1], w, G, e1); side([x1, z0], [x0, z0], w, G, e0); for (let i = 0; i < N; i++) { const [a, ya] = arch(i / N), [b, yb] = arch((i + 1) / N); for (const [x, s] of [[x1, 1], [x0, -1]]) { const q = [[x, G, b], [x, G, a], [x, ya, a], [x, yb, b]]; if (s < 0) q.reverse(); D.quad(q[0], q[1], q[2], q[3], w, M.CONCRETE); } D.quad([x0 - 0.7, ya + 0.12, a], [x0 - 0.7, yb + 0.12, b], [x1 + 0.7, yb + 0.12, b], [x1 + 0.7, ya + 0.12, a], 0x9aa0a1, M.CORRUGATED, true); for (const x of [x0 - 0.7, x1 + 0.7]) D.beam([x, ya, a], [x, yb, b], 0.3, 0x8d9394); }
+  D.quad([x0, G, z0], [x1, G, z0], [x1, G, z1], [x0, G, z1], 0xc9c6bd); D.quad([x0, G, z1], [x1, G, z1], [x1, G, z0], [x0, G, z0], 0xc9c6bd); p.block([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], G, E + 0.6);
+  const glass = (a: XZ, b: XZ, y0: number, y1: number, floors: number, step = 2.2) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / step)); p.frame((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, Math.atan2(-(b[0] - a[0]), -(b[1] - a[1]))); D.quad([0, y0, l / 2], [0, y0, -l / 2], [0, y1, -l / 2], [0, y1, l / 2], 0x55676e, M.WINDOW); for (let i = 0; i <= n; i++) D.box(0.05, (y0 + y1) / 2, -l / 2 + (l * i) / n, 0.12, y1 - y0, 0.1, 0xe9e7df, 0, 'ktb'); for (let i = 0; i <= floors * 2; i++) D.box(0.06, y0 + ((y1 - y0) * i) / (floors * 2), 0, 0.12, i % 2 ? 0.08 : 0.34, l, 0xe9e7df, 0, 'k'); p.frame(); };
+  const I: XZ[] = [[x0 + 3, z0], [x0 + 3, z1 - 3], [x1, z1 - 3], [x1, z0]]; p.block(I, -0.4, G); glass(I[0], I[1], 0, G, 1); glass(I[1], I[2], 0, G, 1); for (const x of [x0 + 0.5, x0 + 7.8, x0 + 15, x0 + 22.3, x0 + 29.5, x1 - 0.5]) { D.cyl(x, z1 - 0.5, -0.2, G, 0.32, 0.32, 14, 0xebe8df); p.post(x, z1 - 0.5, 0.34, -0.2, G); } for (const z of [z0 + 1, 0]) { D.cyl(x0 + 0.5, z, -0.2, G, 0.32, 0.32, 14, 0xebe8df); p.post(x0 + 0.5, z, 0.34, -0.2, G); }
+  // One bay of glass on North Avenue, slits and squares, as few as in the pictures.
+  p.frame(0, 0, z1, -Q); D.box(0.7, 10.2, 8.5, 1.5, 3.4, 5.6, 0xe9e7df); D.box(1.47, 10.2, 8.5, 0.06, 2.7, 4.9, 0x6a8088, M.WINDOW, 'k'); for (const [z, yy] of [[-3, 9], [-5, 9], [-11.5, 9.6]]) win(D, 0.02, yy, z, 1.3, 1.6, { cols: 2, rows: 2, frame: 0xc9c6bd, sill: false });
+  p.frame(x0, 0, 0, Math.PI); win(D, 0.02, 11, -3.4, 4.6, 1.1, { cols: 3, rows: 1, frame: 0x55585a, sill: false }); D.box(0.03, 10.2, 2.6, 0.05, 4.2, 0.5, 0x55676e, M.GLASS, 'k'); win(D, 0.02, 5.4, 4.8, 1.8, 1.8, { cols: 2, rows: 2, frame: 0x55585a, sill: false }); p.frame();
+  // The glass hall.
+  const R = mine(p, [[-17.2, 1002], [-17.1, 998.4], [0.8, 997.9], [-2.6, 988.5], [-4.8, 984.4], [-10.4, 977], [-18.2, 969.5], [-23.7, 965.8], [-30.5, 962], [-36.5, 961.6], [-39.5, 975.5], [-39.5, 986]]), H = 9.6; for (let i = 1; i < R.length - 2; i++) glass(R[i], R[i + 1], 0.1, H, 2, 1.6); side(R[10], R[11], w, 0, H); const top: XZ[] = [...R.slice(1), [x1, z0]]; flat(D, top, H + 0.35, 0xb7b5ad, M.CONCRETE); p.block(top, -0.4, H + 0.35); for (let i = 1; i < R.length - 1; i++) { const a = R[i], b = R[i + 1]; bar(D, [a[0], H + 0.15, a[1]], [b[0], H + 0.15, b[1]], 0.55, 0xebe8df); }
+  { const C = mine(p, [[-36.5, 961.6], [-39.4, 962.4], [-42.9, 965], [-44.5, 968.9], [-44.6, 970.9], [-43.8, 974.3], [-42.1, 975.6], [-39.5, 975.5]]), h = [12.6, 12.2, 11.4, 10.6, 10, 9.6, 9.6, 9.6]; for (let i = 0; i < C.length; i++) { const j = (i + 1) % C.length; D.quad([C[i][0], -0.4, C[i][1]], [C[j][0], -0.4, C[j][1]], [C[j][0], h[j], C[j][1]], [C[i][0], h[i], C[i][1]], 0xa5977f, M.STONE, true); } for (let i = 1; i + 1 < C.length; i++) D.quad([C[0][0], h[0], C[0][1]], [C[0][0], h[0], C[0][1]], [C[i + 1][0], h[i + 1], C[i + 1][1]], [C[i][0], h[i], C[i][1]], 0x8d816d, M.CONCRETE, true); p.block(C, -0.4, 10); }
+}
