@@ -84,7 +84,7 @@ export class Ladders {
   /** The door somebody at this place could take, and how far it is. */
   door(x: number, y: number, z: number): (Door & { dist: number }) | null {
     const c = this.W.chunkAt(x, z), list = c && this.exits.get(`${c.i},${c.j}`);
-    for (const d of list ?? []) { const dist = Math.hypot(d.x - x, d.z - z); if (dist < 1.9 && Math.abs(d.y - y) < 1.2) return { ...d, dist }; }
+    for (const d of list ?? []) { const dist = Math.hypot(d.x - x, d.z - z); if (dist < 1.9 && Math.abs(d.y - y) < 1.2 && (d.x - x) * -Math.sin(d.yaw) + (d.z - z) * -Math.cos(d.yaw) > -0.15) return { ...d, dist }; } // not from behind, through the wall
     return null;
   }
 
