@@ -610,6 +610,7 @@ export class Tennis {
       y.cast.put(at + 2, x, h, z, spin.setFromAxisAngle(UP, r.t * 9), seen(x, h, z, g.stage.camera));
     });
     y.cast.mesh.visible = near || shown > 0;
+    y.cast.mesh.castShadow = playing || !this.yard; // rackets that lean on posts elsewhere can do without while a game is on
     // The regular stands there himself, and nobody else waits then.
     const regular = this.regular(y), own = !regular && !m.lent;
     m.own.hidden = !near || !own;
