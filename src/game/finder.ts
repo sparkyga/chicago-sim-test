@@ -164,7 +164,7 @@ export class Finder {
     return [blocks(P.x, P.z, x, z) || far(d), this.times(m || d * (this.mode() === 'air' ? 1 : 1.25))];
   }
   /** "4 min by bike, 9 min on foot", the way one travels now first. */
-  times(m: number) { const now = this.mode(), t = (k: Way) => `${minutes(m / this.pace[k])} ${ON[k]}`; return now === 'foot' ? `${t('foot')}, ${t('bike')}` : now === 'bike' || now === 'car' ? `${t(now)}, ${t('foot')}` : t(now); }
+  times(m: number) { const now = this.mode(), p = this.pace, least: Partial<Record<Way, number>> = { bike: p.foot * 1.3, car: p.foot * 1.7 } /* whoever always runs still rides faster */, t = (k: Way) => `${minutes(m / Math.max(p[k], least[k] ?? 0))} ${ON[k]}`; return now === 'foot' ? `${t('foot')}, ${t('bike')}` : now === 'bike' || now === 'car' ? `${t(now)}, ${t('foot')}` : t(now); }
 
   // ----------------------------------------------------- saved, last, parked --
   private get data() { return this.g.store.data; }
@@ -189,7 +189,7 @@ export class Finder {
   went(s: Spot) {
     const D = this.data.last, near = Object.keys(D).find((k) => Math.hypot(D[k].x - s.x, D[k].z - s.z) < 20);
     if (near) delete D[near];
-    let at = Date.now(); while (D[at]) at++;
+    const at = Math.max(Date.now(), ...Object.keys(D).map((k) => +k + 1));
     D[at] = { x: s.x, z: s.z, label: s.label, ...(s.place ? { place: s.place } : {}) };
     for (const k of Object.keys(D).sort((a, b) => +b - +a).slice(MAX_LAST)) delete D[k];
     this.g.store.touch();
@@ -228,11 +228,11 @@ export class Finder {
     return k.map(({ l, from }) => { const gone = (((T.fleet.clock - l.phase - from) % T.HEADWAY) + T.HEADWAY) % T.HEADWAY; return { to: l.route.to, line: l.route.line, color: l.route.color, wait: gone < 12 ? 0 : T.HEADWAY - gone }; }).sort((a, b) => a.wait - b.wait);
   }
 
-  private beside: { s: Station | null; t: number } = { s: null, t: 0 };
+  private beside: { s: Station | null; t: number; x: number; z: number } = { s: null, t: -1e9, x: 0, z: 0 };
   /** Beside a station: its name and the next train, for the line below the neighborhood. */
   here(): string {
     const P = this.g.player, b = this.beside, now = performance.now();
-    if (now - b.t > 700) { const s = this.station(P.x, P.z); this.beside = { s: s && Math.hypot(s.x - P.x, s.z - P.z) < 70 ? s : null, t: now }; }
+    if (now - b.t > 700 || Math.hypot(P.x - b.x, P.z - b.z) > 9) { const s = this.station(P.x, P.z); this.beside = { s: s && Math.hypot(s.x - P.x, s.z - P.z) < 70 ? s : null, t: now, x: P.x, z: P.z }; }
     const s = this.beside.s, d = s && this.due(s)[0];
     return !s ? '' : d ? `${s.n} station, ${d.line.replace(' Line', '')} to ${d.to} ${wait(d.wait)}` : `${s.n} station`;
   }
