@@ -1,422 +1,62 @@
 [
-{
-"id": "rv1",
-"x": -2922.3,
-"z": -2579.3,
-"yaw": -2.147,
-"what": "Roscoe at Oakley"
-},
-{
-"id": "rv2",
-"x": -2671.2,
-"z": -2634.6,
-"yaw": -0.613,
-"what": "Hamilton at Roscoe"
-},
-{
-"id": "rv3",
-"x": -2618.8,
-"z": -2970.6,
-"yaw": 0.933,
-"what": "Addison at Hoyne"
-},
-{
-"id": "rv4",
-"x": -2401.0,
-"z": -2182.1,
-"yaw": 2.126,
-"what": "Belmont at Damen"
-},
-{
-"id": "nc1",
-"x": -2522.0,
-"z": -3598.5,
-"yaw": -2.196,
-"what": "Byron at Hoyne"
-},
-{
-"id": "nc2",
-"x": -1983.9,
-"z": -3050.4,
-"yaw": 1.221,
-"what": "Lincoln at Addison"
-},
-{
-"id": "sp1",
-"x": -1164.5,
-"z": -2661.0,
-"yaw": -0.64,
-"what": "Southport at Roscoe"
-},
-{
-"id": "sp2",
-"x": -1350.9,
-"z": -2860.8,
-"yaw": 0.674,
-"what": "Greenview at Cornelia"
-},
-{
-"id": "wv1",
-"x": -373.3,
-"z": -2763.6,
-"yaw": 1.135,
-"what": "Clark at Newport"
-},
-{
-"id": "wv2",
-"x": -301.8,
-"z": -2726.1,
-"yaw": 2.214,
-"what": "Newport at Wilton"
-},
-{
-"id": "wv3",
-"x": -476.9,
-"z": -3394.5,
-"yaw": -2.434,
-"what": "Kenmore at Grace"
-},
-{
-"id": "le1",
-"x": 388.6,
-"z": -2663.2,
-"yaw": -0.134,
-"what": "Broadway at Roscoe"
-},
-{
-"id": "le2",
-"x": 432.7,
-"z": -2939.1,
-"yaw": -0.168,
-"what": "Pine Grove at Roscoe"
-},
-{
-"id": "le3",
-"x": 857.5,
-"z": -2295.0,
-"yaw": -0.566,
-"what": "Sheridan at Cornelia"
-},
-{
-"id": "le4",
-"x": 475.0,
-"z": -2708.0,
-"yaw": -1.886,
-"what": "Hawthorne at Broadway"
-},
-{
-"id": "le5",
-"x": 814.2,
-"z": -1960.3,
-"yaw": 0.992,
-"what": "Barry at Sheridan"
-},
-{
-"id": "lv1",
-"x": -390.7,
-"z": -2219.2,
-"yaw": 2.204,
-"what": "Belmont at Sheffield"
-},
-{
-"id": "lv2",
-"x": -745.2,
-"z": -1951.9,
-"yaw": -2.57,
-"what": "Racine at Barry"
-},
-{
-"id": "lv3",
-"x": -479.4,
-"z": -1712.4,
-"yaw": -2.245,
-"what": "Oakdale at Seminary"
-},
-{
-"id": "lv4",
-"x": -1530.4,
-"z": -2046.3,
-"yaw": 0.604,
-"what": "Ashland at Barry"
-},
-{
-"id": "lv5",
-"x": -1086.3,
-"z": -1755.3,
-"yaw": -2.941,
-"what": "Lincoln at Wellington"
-},
-{
-"id": "dp1",
-"x": -752.2,
-"z": -596.2,
-"yaw": 2.224,
-"what": "Fullerton at Racine"
-},
-{
-"id": "dp2",
-"x": -384.7,
-"z": -334.7,
-"yaw": 2.514,
-"what": "Kenmore at Belden"
-},
-{
-"id": "dp3",
-"x": -188.7,
-"z": 148.7,
-"yaw": -0.638,
-"what": "Bissell at Armitage"
-},
-{
-"id": "dp4",
-"x": -27.7,
-"z": 197.4,
-"yaw": 2.167,
-"what": "Armitage at Dayton"
-},
-{
-"id": "dp5",
-"x": -1155.0,
-"z": -188.0,
-"yaw": 2.195,
-"what": "Webster at Southport"
-},
-{
-"id": "lp1",
-"x": 225.5,
-"z": 623.5,
-"yaw": -0.619,
-"what": "Burling at Willow"
-},
-{
-"id": "lp2",
-"x": 710.5,
-"z": -71.8,
-"yaw": -0.63,
-"what": "Cleveland at Dickens"
-},
-{
-"id": "lp3",
-"x": 586.3,
-"z": -934.5,
-"yaw": 2.543,
-"what": "Deming at Clark"
-},
-{
-"id": "lp4",
-"x": 1128.6,
-"z": -363.5,
-"yaw": 2.564,
-"what": "Lincoln Park West at Belden"
-},
-{
-"id": "lp5",
-"x": 662.3,
-"z": -765.2,
-"yaw": 2.55,
-"what": "Arlington at Clark"
-},
-{
-"id": "lp6",
-"x": 749.2,
-"z": -688.6,
-"yaw": -0.217,
-"what": "Clark at Fullerton"
-},
-{
-"id": "ot1",
-"x": 1285.7,
-"z": 1309.5,
-"yaw": 0.622,
-"what": "Wells at Schiller"
-},
-{
-"id": "ot2",
-"x": 1171.9,
-"z": 752.2,
-"yaw": -0.589,
-"what": "Crilly at Eugenie"
-},
-{
-"id": "ot3",
-"x": 1028.7,
-"z": 541.5,
-"yaw": -2.488,
-"what": "Orleans at Menomonee"
-},
-{
-"id": "ot4",
-"x": 987.5,
-"z": 574.3,
-"yaw": -2.16,
-"what": "Menomonee at Sedgwick"
-},
-{
-"id": "ot5",
-"x": 1447.2,
-"z": 999.2,
-"yaw": -2.75,
-"what": "Sandburg at Burton"
-},
-{
-"id": "gc1",
-"x": 1851.9,
-"z": 1292.8,
-"yaw": -0.591,
-"what": "Astor at Schiller"
-},
-{
-"id": "gc2",
-"x": 1643.7,
-"z": 1527.4,
-"yaw": -0.672,
-"what": "Dearborn at Goethe"
-},
-{
-"id": "gc3",
-"x": 2050.6,
-"z": 1627.7,
-"yaw": 0.287,
-"what": "Lake Shore at Scott"
-},
-{
-"id": "gc4",
-"x": 1718.0,
-"z": 1776.1,
-"yaw": 2.201,
-"what": "Division at State"
-},
-{
-"id": "nn1",
-"x": 553.0,
-"z": 1729.0,
-"yaw": -0.539,
-"what": "Larrabee at Division"
-},
-{
-"id": "nn2",
-"x": 85.9,
-"z": 1040.5,
-"yaw": 1.417,
-"what": "Clybourn at Halsted"
-},
-{
-"id": "nn3",
-"x": -192.7,
-"z": 1267.5,
-"yaw": -0.0,
-"what": "Kingsbury at Blackhawk"
-},
-{
-"id": "nn4",
-"x": -394.8,
-"z": 1754.1,
-"yaw": -0.005,
-"what": "Cherry at Division"
-},
-{
-"id": "bt1",
-"x": -2291.4,
-"z": 804.5,
-"yaw": -0.528,
-"what": "Damen at Wabansia"
-},
-{
-"id": "bt2",
-"x": -2633.0,
-"z": 503.2,
-"yaw": 2.12,
-"what": "Moffat at Leavitt"
-},
-{
-"id": "bt3",
-"x": -2553.9,
-"z": 416.4,
-"yaw": 2.197,
-"what": "Cortland at Hoyne"
-},
-{
-"id": "bt4",
-"x": -3091.8,
-"z": 197.1,
-"yaw": 0.808,
-"what": "Western at Armitage"
-},
-{
-"id": "bt5",
-"x": -2841.1,
-"z": 253.8,
-"yaw": -2.088,
-"what": "Armitage at Oakley"
-},
-{
-"id": "wp1",
-"x": -2110.7,
-"z": 1200.9,
-"yaw": 1.463,
-"what": "Milwaukee at Honore"
-},
-{
-"id": "wp2",
-"x": -2621.7,
-"z": 1178.2,
-"yaw": -2.23,
-"what": "Pierce at Leavitt"
-},
-{
-"id": "wp3",
-"x": -1809.8,
-"z": 1207.3,
-"yaw": -2.106,
-"what": "Le Moyne at Wood"
-},
-{
-"id": "uv1",
-"x": -2805.5,
-"z": 2072.0,
-"yaw": -2.16,
-"what": "Thomas at Oakley"
-},
-{
-"id": "uv2",
-"x": -1908.0,
-"z": 1849.7,
-"yaw": 2.231,
-"what": "Division at Wood"
-},
-{
-"id": "uv3",
-"x": -1899.3,
-"z": 2255.7,
-"yaw": 2.204,
-"what": "Augusta at Wood"
-},
-{
-"id": "uv4",
-"x": -2518.1,
-"z": 2166.4,
-"yaw": 2.255,
-"what": "Cortez at Hoyne"
-},
-{
-"id": "wt1",
-"x": -1047.2,
-"z": 1486.2,
-"yaw": 2.552,
-"what": "Noble at Blackhawk"
-},
-{
-"id": "cc1",
-"x": -1244.7,
-"z": -241.0,
-"yaw": 1.475,
-"what": "Clybourn at Webster"
-},
-{
-"id": "cc2",
-"x": -1397.3,
-"z": 310.5,
-"yaw": 1.118,
-"what": "Elston at Cortland"
-}
+  {"id": "rv1", "x": -2922.3, "z": -2579.3, "yaw": -2.147, "what": "Roscoe at Oakley"},
+  {"id": "rv2", "x": -2671.2, "z": -2634.6, "yaw": -0.613, "what": "Hamilton at Roscoe"},
+  {"id": "rv3", "x": -2618.8, "z": -2970.6, "yaw": 0.933, "what": "Addison at Hoyne"},
+  {"id": "rv4", "x": -2401.0, "z": -2182.1, "yaw": 2.126, "what": "Belmont at Damen"},
+  {"id": "nc1", "x": -2522.0, "z": -3598.5, "yaw": -2.196, "what": "Byron at Hoyne"},
+  {"id": "nc2", "x": -1983.9, "z": -3050.4, "yaw": 1.221, "what": "Lincoln at Addison"},
+  {"id": "sp1", "x": -1164.5, "z": -2661.0, "yaw": -0.64, "what": "Southport at Roscoe"},
+  {"id": "sp2", "x": -1350.9, "z": -2860.8, "yaw": 0.674, "what": "Greenview at Cornelia"},
+  {"id": "wv1", "x": -373.3, "z": -2763.6, "yaw": 1.135, "what": "Clark at Newport"},
+  {"id": "wv2", "look": [-359, 1.7, -2640.8, -344.8, 3.4, -2614.3], "what": "Sheffield Ave"},
+  {"id": "wv3", "x": -476.9, "z": -3394.5, "yaw": -2.434, "what": "Kenmore at Grace"},
+  {"id": "le1", "x": 388.6, "z": -2663.2, "yaw": -0.134, "what": "Broadway at Roscoe"},
+  {"id": "le2", "x": 432.7, "z": -2939.1, "yaw": -0.168, "what": "Pine Grove at Roscoe"},
+  {"id": "le3", "x": 857.5, "z": -2295.0, "yaw": -0.566, "what": "Sheridan at Cornelia"},
+  {"id": "le4", "x": 475.0, "z": -2708.0, "yaw": -1.886, "what": "Hawthorne at Broadway"},
+  {"id": "le5", "x": 814.2, "z": -1960.3, "yaw": 0.992, "what": "Barry at Sheridan"},
+  {"id": "lv1", "look": [-346.5, 1.7, -2128.5, -332.8, 3.4, -2101.9], "what": "Sheffield Ave"},
+  {"id": "lv2", "x": -745.2, "z": -1951.9, "yaw": -2.57, "what": "Racine at Barry"},
+  {"id": "lv3", "x": -479.4, "z": -1712.4, "yaw": -2.245, "what": "Oakdale at Seminary"},
+  {"id": "lv4", "x": -1530.4, "z": -2046.3, "yaw": 0.604, "what": "Ashland at Barry"},
+  {"id": "lv5", "x": -1086.3, "z": -1755.3, "yaw": -2.941, "what": "Lincoln at Wellington"},
+  {"id": "dp1", "x": -752.2, "z": -596.2, "yaw": 2.224, "what": "Fullerton at Racine"},
+  {"id": "dp2", "x": -384.7, "z": -334.7, "yaw": 2.514, "what": "Kenmore at Belden"},
+  {"id": "dp3", "x": -188.7, "z": 148.7, "yaw": -0.638, "what": "Bissell at Armitage"},
+  {"id": "dp4", "x": -27.7, "z": 197.4, "yaw": 2.167, "what": "Armitage at Dayton"},
+  {"id": "dp5", "look": [-1223, 1.7, -189.8, -1194.4, 3.4, -180.7], "what": "Clybourn Ave"},
+  {"id": "lp1", "x": 225.5, "z": 623.5, "yaw": -0.619, "what": "Burling at Willow"},
+  {"id": "lp2", "x": 710.5, "z": -71.8, "yaw": -0.63, "what": "Cleveland at Dickens"},
+  {"id": "lp3", "look": [622.5, 1.7, -1018.4, 621.5, 3.4, -988.4], "what": "Clark St"},
+  {"id": "lp4", "x": 1128.6, "z": -363.5, "yaw": 2.564, "what": "Lincoln Park West at Belden"},
+  {"id": "lp5", "x": 662.3, "z": -765.2, "yaw": 2.55, "what": "Arlington at Clark"},
+  {"id": "lp6", "x": 749.2, "z": -688.6, "yaw": -0.217, "what": "Clark at Fullerton"},
+  {"id": "ot1", "x": 1285.7, "z": 1309.5, "yaw": 0.622, "what": "Wells at Schiller"},
+  {"id": "ot2", "look": [1275.9, 1.7, 860.7, 1263.5, 3.4, 888], "what": "Wells St"},
+  {"id": "ot3", "x": 1028.7, "z": 541.5, "yaw": -2.488, "what": "Orleans at Menomonee"},
+  {"id": "ot4", "look": [1037.1, 1.7, 586.5, 1063.9, 3.4, 572.9], "what": "Menomonee St"},
+  {"id": "ot5", "x": 1447.2, "z": 999.2, "yaw": -2.75, "what": "Sandburg at Burton"},
+  {"id": "gc1", "x": 1851.9, "z": 1292.8, "yaw": -0.591, "what": "Astor at Schiller"},
+  {"id": "gc2", "x": 1643.7, "z": 1527.4, "yaw": -0.672, "what": "Dearborn at Goethe"},
+  {"id": "gc3", "x": 2050.6, "z": 1627.7, "yaw": 0.287, "what": "Lake Shore at Scott"},
+  {"id": "gc4", "look": [1647.1, 1.7, 1776.4, 1674.4, 3.4, 1788.9], "what": "Division St"},
+  {"id": "nn1", "x": 553.0, "z": 1729.0, "yaw": -0.539, "what": "Larrabee at Division"},
+  {"id": "nn2", "x": 85.9, "z": 1040.5, "yaw": 1.417, "what": "Clybourn at Halsted"},
+  {"id": "nn3", "x": -192.7, "z": 1267.5, "yaw": -0.0, "what": "Kingsbury at Blackhawk"},
+  {"id": "nn4", "x": -394.8, "z": 1754.1, "yaw": -0.005, "what": "Cherry at Division"},
+  {"id": "bt1", "x": -2291.4, "z": 804.5, "yaw": -0.528, "what": "Damen at Wabansia"},
+  {"id": "bt2", "x": -2633.0, "z": 503.2, "yaw": 2.12, "what": "Moffat at Leavitt"},
+  {"id": "bt3", "x": -2553.9, "z": 416.4, "yaw": 2.197, "what": "Cortland at Hoyne"},
+  {"id": "bt4", "x": -3091.8, "z": 197.1, "yaw": 0.808, "what": "Western at Armitage"},
+  {"id": "bt5", "x": -2841.1, "z": 253.8, "yaw": -2.088, "what": "Armitage at Oakley"},
+  {"id": "wp1", "x": -2110.7, "z": 1200.9, "yaw": 1.463, "what": "Milwaukee at Honore"},
+  {"id": "wp2", "x": -2621.7, "z": 1178.2, "yaw": -2.23, "what": "Pierce at Leavitt"},
+  {"id": "wp3", "x": -1809.8, "z": 1207.3, "yaw": -2.106, "what": "Le Moyne at Wood"},
+  {"id": "uv1", "x": -2805.5, "z": 2072.0, "yaw": -2.16, "what": "Thomas at Oakley"},
+  {"id": "uv2", "x": -1908.0, "z": 1849.7, "yaw": 2.231, "what": "Division at Wood"},
+  {"id": "uv3", "look": [-1757.1, 1.7, 2209.6, -1744.7, 3.4, 2182.3], "what": "Hermitage Ave"},
+  {"id": "uv4", "x": -2518.1, "z": 2166.4, "yaw": 2.255, "what": "Cortez at Hoyne"},
+  {"id": "wt1", "look": [-1046.5, 1.7, 1469, -1060.2, 3.4, 1442.3], "what": "Noble St"},
+  {"id": "cc1", "x": -1244.7, "z": -241.0, "yaw": 1.475, "what": "Clybourn at Webster"},
+  {"id": "cc2", "x": -1397.3, "z": 310.5, "yaw": 1.118, "what": "Elston at Cortland"}
 ]
