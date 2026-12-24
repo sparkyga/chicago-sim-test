@@ -3,7 +3,7 @@ import { dice, pause, suite } from './boot.mjs';
 import { setup } from './postcardkit.mjs';
 import { CARDS, NEAR } from '../../src/landmarks/postcards/cards';
 import { advice, LASTS, off } from '../../src/landmarks/postcards';
-import { doorsOf, Past, young } from '../../src/landmarks/postcards/past';
+import { Past, young } from '../../src/landmarks/postcards/past';
 import { inPrism } from '../../src/world/collision';
 
 const t = suite('postcards'), R = dice(1909), { sin, cos, hypot, PI } = Math;
@@ -59,8 +59,9 @@ t.ok(!g.quests.count('postcards'), 'no word of it in the journal before the firs
   t.ok(!walled.length, `nobody ends up inside a house that comes back${walled.length ? `: ${walled.length}, ${walled.slice(0, 4).join('; ')}` : ''}`);
   t.ok(!left.length, `nothing stays behind${left.length ? `: ${left.join('; ')}` : ''}`);
   t.ok(g.quests.has('postcards') && g.quests.count('postcards') === '8 of 8', 'with the eighth the quest is done');
-  const bare = []; for (const c of CARDS.filter((q) => !q.plate)) { await s.put(c.x, c.z, 0); s.run(0.3); const d = doorsOf(g, c)[0], r = g.sites.live.get(`postcard-plate-${c.id}`)?.root; if (!d || !r?.visible) bare.push(c.id); }
-  t.ok(!bare.length, `the old numbers hang on their walls${bare.length ? `, but not at ${bare.join(', ')}` : ''}`);
+  // The numbers stay, on walls that are drawn by hand and not on ordinary houses, whose doors move when their clothes change.
+  const bare = []; for (const c of CARDS) { await s.put(c.plate[0] + 1.5 * cos(c.plate[3]), c.plate[2] - 1.5 * sin(c.plate[3]), 0); s.run(0.3); const r = g.sites.live.get(`postcard-plate-${c.id}`)?.root, up = r ? r.position.y - W.floor(c.plate[0] + 0.4 * cos(c.plate[3]), c.plate[2] - 0.4 * sin(c.plate[3]), r.position.y - 0.8).y : 0; /* from the floor in front of it, which may be a landing; the foot of a statue beside it is none */ if (!r?.visible || up < 0.7 || up > 2.4) bare.push(`${c.id} ${up.toFixed(1)}`); }
+  t.ok(!bare.length, `the old numbers hang at eye level on their walls${bare.length ? `, but not ${bare.join(', ')}` : ''}`);
 }
 
 // The preparations take their time, so that no picture has to wait.

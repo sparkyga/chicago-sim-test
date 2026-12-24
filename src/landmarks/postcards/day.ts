@@ -54,8 +54,8 @@ export class Afternoon {
       ([[1352.0, 103, 'lady', 5], [1351.2, 103.9, 'gent', 3], [1350.6, 110.5, 'lady', 2], [1350.4, 111.6, 'child', 1], [1351.0, 119.0, 'gent', 6], [1351.6, 120.1, 'gent', 9], [1352.6, 126.4, 'lady', 8], [1353.6, 127.5, 'gent', 11]] as const).forEach(([x, z, k, n], i) => { C.add(k, n, x, y(x, z), z, -PI / 2 + (i % 2 ? 0.7 : -0.8)); });
       yield;
     }
-    if (card.id !== 'cafe') { // the second old door in the picture, the first is that of the number that stays
-      const c = cos(card.yaw), s = sin(card.yaw), seen = doorsOf(g, card, 48).filter((q) => { const f = -(q.x - card.x) * s - (q.z - card.z) * c, r = (q.x - card.x) * c - (q.z - card.z) * s; return f > 7 && Math.abs(r) < f * 0.9 && Math.abs((card.x - q.x) * cos(q.a) - (card.z - q.z) * sin(q.a)) > 2; }), at = seen[1] ?? seen[0];
+    if (card.id !== 'cafe') { // at the second old door in the picture; where there is none, at the nearest one besides, to be heard and found
+      const c = cos(card.yaw), s = sin(card.yaw), all = doorsOf(g, card, 48), open = (q: { x: number; z: number; a: number }) => { const X = q.x + 1.3 * cos(q.a) + 0.95 * sin(q.a), Z = q.z - 1.3 * sin(q.a) + 0.95 * cos(q.a); return !g.world.collision.blocked(X, Z, g.world.surface(X, Z).y + 0.5, g.world.surface(X, Z).y + 1.7); }, seen = all.filter((q) => { const f = -(q.x - card.x) * s - (q.z - card.z) * c, r = (q.x - card.x) * c - (q.z - card.z) * s; return f > 7 && Math.abs(r) < f * 0.9 && Math.abs((card.x - q.x) * cos(q.a) - (card.z - q.z) * sin(q.a)) > 2; }), at = seen[1] ?? seen[0] ?? all.find((q) => q.d > 8 && open(q));
       if (at) { const l = ladder(g, C, at, card.id.length); put(l); this.caller = l; } yield;
     }
     if (card.car) { const [ax, az, bx, bz] = card.car, L = hypot(bx - ax, bz - az), stop = ((card.x - ax) * (bx - ax) + (card.z - az) * (bz - az)) / L; put(carline(g, C, card.car, card.stop ?? stop, card.begins ?? max(6, stop - 38), card.poles ?? 8)); yield; }
@@ -142,9 +142,10 @@ export class Afternoon {
 }
 
 /** The old number beside the door, blue enamel, chipped where somebody was in a hurry. */
-export function enamel(text: string) {
+export function enamel(text: string, post: number | undefined = undefined) {
   const w = 0.13 + 0.085 * text.length, h = 0.17, S = new Shape(), G = new THREE.Group(); S.box(0, 0, 0, 0.014, h, w, 0x22407c); S.box(-0.004, 0, 0, 0.012, h + 0.012, w + 0.012, 0x4a3a30);
   G.add(solid(S)); const p = sign(text, w - 0.03, h - 0.035, '#f3efe2', '#22407c', 0, 800); p.position.x = 0.009; G.add(p);
   const Q = new Shape(); for (const [y, z, r] of [[h / 2 - 0.006, w / 2 - 0.02, 0.016], [-h / 2 + 0.008, -w / 2 + 0.03, 0.011], [0.01, w / 2 - 0.004, 0.009]]) Q.ball(0.006, y, z, 0.0085, r, r * 1.3, 7, 0x3a2a22); for (const z of [w / 2 - 0.016, -w / 2 + 0.016]) Q.ball(0.009, h / 2 - 0.014, z, 0.006, 0.007, 0.007, 6, 0xb9a882); G.add(solid(Q));
+  if (post) { const I = new Shape(), c = 0x2a2f2e; I.cyl(-0.06, 0, -post, -post + 0.12, 0.085, 0.07, 8, c); I.cyl(-0.06, 0, -post + 0.12, 0.10, 0.045, 0.038, 8, c); I.cyl(-0.06, 0, 0.10, 0.14, 0.065, 0.05, 8, c); I.ball(-0.06, 0.20, 0, 0.06, 0.07, 0.06, 8, c); for (let k = 0; k < 10; k++) { const e = (j: number) => [-0.115, 0.045 + 0.05 * sin((j / 10) * 2 * PI), 0.05 * cos((j / 10) * 2 * PI)]; I.beam(e(k), e(k + 1), 0.012, c); } G.add(solid(I)); } // for the reins of a horse
   return G;
 }

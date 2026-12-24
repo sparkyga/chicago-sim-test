@@ -7,12 +7,11 @@ import { U } from '../render/materials';
 import { button, el } from '../ui/dom';
 import { drawMailbox } from '../world/build/props';
 import { Shape } from '../world/build/shape';
-import { inPrism } from '../world/collision';
 import { Glint, spark } from './bottle/glass';
 import { AFTERNOON, CARDS, EYES, FIELD, NEAR, type Card } from './postcards/cards';
 import { Afternoon, enamel } from './postcards/day';
 import { carrier } from './postcards/hat';
-import { doorsOf, THEN } from './postcards/past';
+import { THEN } from './postcards/past';
 import { CardView, pictureOf, Still } from './postcards/view';
 
 const { sin, cos, abs, hypot, min, max, atan2, PI } = Math;
@@ -78,11 +77,11 @@ export class Postcards {
   /** The numbers that stay. */
   private plates() {
     const { g } = this;
-    for (const c of CARDS) { const [px, pz] = c.plate ? [c.plate[0], c.plate[2]] : [c.x, c.z]; g.sites.add({ id: `postcard-plate-${c.id}`, x: px, z: pz, r: 90, build: () => {
-      const root = enamel(c.number), d = c.plate ? null : doorsOf(g, c)[0], wall = (e: number) => !!d && g.world.collision.near(d.x, d.z, 3).some((p) => p.b !== undefined && inPrism(p, d.x + e * sin(d.a) - 0.3 * cos(d.a), d.z + e * cos(d.a) + 0.3 * sin(d.a))), e = wall(-1.25) || !wall(1.25) ? -0.93 : 0.93, [x, h, z, a] = c.plate ?? (d ? [d.x + e * sin(d.a) + 0.03 * cos(d.a), 1.95, d.z + e * cos(d.a) - 0.03 * sin(d.a), d.a] : [c.x, -9, c.z, 0]);
-      root.position.set(x, g.world.floor(x + 0.5 * cos(a), z - 0.5 * sin(a), g.world.surface(x + 0.5 * cos(a), z - 0.5 * sin(a)).y + 2.2).y + h, z); root.rotation.set(0.05, a, 0); root.visible = this.given(c);
-      return { root, update: () => { root.visible = this.given(c); } };
-    } }); }
+    for (const c of CARDS) g.sites.add({ id: `postcard-plate-${c.id}`, x: c.plate[0], z: c.plate[2], r: 90, build: () => {
+      const [x, h, z, a] = c.plate, root = enamel(c.number, c.post && h), X = x + 0.5 * cos(a), Z = z - 0.5 * sin(a), y = g.world.floor(X, Z, g.world.surface(X, Z).y + 2.6).y;
+      root.position.set(x, y + h, z); root.rotation.set(0.04, a, 0); root.visible = this.given(c);
+      return { root, update: () => { root.visible = this.given(c); }, solids: c.post && this.given(c) ? { posts: [{ x: x - 0.06 * cos(a), z: z + 0.06 * sin(a), r: 0.09, y0: y, y1: y + 1.2 }] } : undefined };
+    } });
   }
 
   // ------------------------------------------------------------ in the hand --
