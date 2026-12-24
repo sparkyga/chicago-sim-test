@@ -5,7 +5,7 @@ import { ID, MIDDLE, R } from './plan';
 
 export type Side = 'summer' | 'winter';
 /** Hour and sky of the other season. The evening begins while the sun still reaches the upper windows, is at ten past eight when the food comes, and ends with the lamps on. */
-const SKY = { summer: { hour: 19.8, late: 20.62, weather: 'clear' }, winter: { hour: 16.55, late: 17.15, weather: 'cloudy' } } as const;
+const SKY = { summer: { hour: 19.8, late: 20.62, weather: 'clear' }, winter: { hour: 16.55, late: 17.15, weather: 'snow' } } as const;
 
 /** The circle in which it is the other season: small below the chair as long as somebody is around, and out to the ends of the block during the show. */
 export class Ring {

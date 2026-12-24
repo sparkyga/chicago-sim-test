@@ -112,7 +112,7 @@ export function smalls(S: Stage): Record<string, () => Small> {
 /** The first time these, in this order. After that any six, and never two in a row that are only heard. */
 export const FIRST = ['bike', 'organ', 'dog', 'mosquito', 'truck', 'sparkler'], HEARD = new Set(['organ', 'truck', 'radio']);
 export function choose(n: number, rnd: () => number): string[] {
-  if (!n) return FIRST;
+  if (!n) return [...FIRST];
   const all = ['dog', 'bike', 'organ', 'truck', 'radio', 'cards', 'baby', 'sparkler', 'mosquito'].sort((a, b) => a.localeCompare(b)); for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
   const seen = all.filter((k) => !HEARD.has(k)).slice(0, 4), heard = all.filter((k) => HEARD.has(k)).slice(0, 2); return [seen[0], heard[0], seen[1], seen[2], heard[1], seen[3]];
 }

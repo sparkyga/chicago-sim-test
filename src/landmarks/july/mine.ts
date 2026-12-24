@@ -61,7 +61,7 @@ export class Mine {
   }
   /** Back in the webbing, arms on the armrests, legs out; and whatever there is to eat on its way to the mouth now and then. */
   pose(t: number): Pose {
-    const h = SEAT.h, s = this.shown, u = this.out, m = (a: number, b: number, k: number) => a + (b - a) * k, x = m(m(0.2, 0.3, s), 0.185, u), y = m(m(0.665, 0.70, s), h + 0.665, u), z = m(m(0.27, 0.19, s), 0.035, u), bar = s > 0.5;
+    const h = SEAT.h, s = this.shown, u = this.out * (this.g.first ? 0.4 : 1) /* or there is nothing to be seen but a burger */, m = (a: number, b: number, k: number) => a + (b - a) * k, x = m(m(0.2, 0.3, s), 0.185, u), y = m(m(0.665, 0.70, s), h + 0.665, u), z = m(m(0.27, 0.19, s), 0.035, u), bar = s > 0.5;
     return { hip: [-0.02, h + 0.085, 0], lean: -0.24 + 0.16 * u, look: 0.1 + 0.05 * u + 0.012 * sin(t * 0.9), twist: 0, seat: true, hands: [[x, y, z], [0.17 + 0.004 * sin(t * 0.7), 0.665, -0.275]], palm: [bar ? null : [0, -1, 0], [0, -1, 0]], tips: [bar ? null : [1, -0.12, -0.05], [1, -0.12, 0.05]], bar: bar ? [[0.25 - 0.95 * u, 1 - 0.3 * u, -0.1], null] : undefined, bend: [[-0.3, -0.7, 0.9], [-0.4, -0.6, -0.9]], grip: [bar ? 0.75 : 0.35, 0.35], feet: [[0.47, ANKLE, 0.13], [0.39, ANKLE, -0.12]], toe: [0, 0], out: [0.2, 0.15] };
   }
 }

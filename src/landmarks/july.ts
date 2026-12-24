@@ -2,7 +2,9 @@ import { M } from '../game/art';
 import type { Game } from '../game/game';
 import { type Quest, QUESTS } from '../game/quests';
 import { bottom } from '../anim/wardrobe';
+import { U } from '../render/materials';
 import { geometry } from '../render/models';
+import { C } from '../world/classes';
 import type { Post } from '../world/collision';
 import { Shape } from '../world/build/shape';
 import * as THREE from 'three';
@@ -15,6 +17,8 @@ import { chirp } from './july/sounds';
 import { type Item, Things } from './july/things';
 import { SWEPT } from './lawn/kit';
 
+/** Where nobody shovels: a print lies on top of the snow there. */
+const SOFT = new Set<number>([C.LAWN, C.GRASS, C.MEADOW, C.FLOWERS]);
 const QUEST: Quest = { id: ID, name: 'One car length of July', xp: 300, x: SPOT.x, z: -2706, look: [SPOT.x, -2709], what: 'Something is green under that chair on Newport Avenue. Sit down.' };
 const { cos, sin, hypot, PI } = Math;
 
@@ -55,7 +59,7 @@ export function july(g: Game) {
     if (posts[i]) W.collision.remove({ prisms: [], segs: [], posts: [posts[i]!] }); posts[i] = { x, z, r: 0.3, y0: y - 0.3, y1: y + 0.8 }; W.collision.add({ prisms: [], segs: [], posts: [posts[i]!] });
   };
   g.sites.add({ id: 'july-spaces', x: SPOT.x, z: SPOT.z, r: 150, build() {
-    const y = W.surface(SPOT.x, SPOT.z).y; things = new Things({ x: SPOT.x, y, z: SPOT.z }, SPACES.map((s) => s.id)); const w = wintry(); SPACES.forEach((_, i) => spot(i, w)); things.flush(); let look = 0;
+    const y = W.surface(SPOT.x, SPOT.z).y; things = new Things({ x: SPOT.x, y, z: SPOT.z }, SPACES.map((s) => s.id)); things.mesh.name = 'july-spaces'; const w = wintry(); SPACES.forEach((_, i) => spot(i, w)); things.flush(); let look = 0;
     return { root: things.mesh, update(dt) {
       if (!things) return;
       if (evening) SPACES.forEach((s, i) => { const out = hypot(s.x - MIDDLE.x, s.z - MIDDLE.z) < ring.r - 0.3 || wintry(); if (out !== curb[i]) spot(i, out); });
@@ -73,7 +77,7 @@ export function july(g: Game) {
     evening = live.evening = new Evening(g, ring, visits, (full) => { if (!full) return; c[ID] = visits + 1; g.store.touch(); g.quests.complete(ID); steps.start(120, winter); });
   };
   const listed = () => QUESTS.includes(QUEST);
-  const was = g.avatar.onstep; g.avatar.onstep = (f, k, x, z) => { was?.(f, k, x, z); if (steps.on && !g.act) steps.step(f, x, W.floor(x, z, g.player.y + 0.6).y, z, g.avatar.root.rotation.y); };
+  const was = g.avatar.onstep; g.avatar.onstep = (f, k, x, z) => { was?.(f, k, x, z); if (!steps.on || g.act) return; const y = W.floor(x, z, g.player.y + 0.6); steps.step(f, x, y.y + (y.kind === 'ground' ? 0.02 + U.uDeep.value * (SOFT.has(W.surface(x, z).cls) ? 1 : 0.65) : 0), z, g.avatar.root.rotation.y); };
   g.each.push((dt) => {
     // It is in the journal as soon as the chair is back.
     if (g.quests.has('dibs') !== listed()) { if (listed()) QUESTS.splice(QUESTS.indexOf(QUEST), 1); else QUESTS.splice(QUESTS.findIndex((q) => q.id === 'dibs') + 1, 0, QUEST); }

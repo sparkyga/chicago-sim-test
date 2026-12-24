@@ -20,16 +20,16 @@ export const going = (k: number) => R.still + (R.wide - R.still) * Math.pow(Math
 
 /** The seven other spaces that are kept free, and what keeps them. North curb and south curb. `a` turns the thing: +x of it is where somebody on it looks. */
 export type ThingId = 'kitchen' | 'piano' | 'bar' | 'plank' | 'recliner' | 'ironing' | 'stroller';
-export interface Space { id: ThingId; x: number; z: number; a: number; /** On the porch, in the months without snow. */ porch: readonly [x: number, z: number, a: number] }
+export interface Space { id: ThingId; x: number; z: number; a: number; /** Where it stands in the months without snow: on the lawn beside the steps of a house. */ porch: readonly [x: number, z: number, a: number] }
 const S = -Math.PI / 2, N = Math.PI / 2;
 export const SPACES: readonly Space[] = [
-  { id: 'kitchen', x: -1067 + DX, z: -2708.3, a: S + 0.35, porch: [-1062.2, -2717.6, S + 0.2] },
-  { id: 'piano', x: -1054 + DX, z: -2708.2, a: S + 0.2, porch: [-1053.4, -2717.7, S] },
-  { id: 'bar', x: -1028 + DX, z: -2708.2, a: S - 0.35, porch: [-1029.6, -2718.4, S - 0.2] },
-  { id: 'plank', x: -1071 + DX, z: -2701.1, a: N, porch: [-1070.2, -2691.4, N] },
-  { id: 'recliner', x: -1058 + DX, z: -2701.2, a: N - 0.5, porch: [-1058.6, -2691.8, N - 0.3] },
-  { id: 'ironing', x: -1040.6 + DX, z: -2701, a: 0.05, porch: [-1040.6, -2691.6, 0.05] },
-  { id: 'stroller', x: -1028 + DX, z: -2701.1, a: N + 0.5, porch: [-1027.2, -2692.2, N + 0.2] },
+  { id: 'kitchen', x: -1067 + DX, z: -2708.3, a: S + 0.35, porch: [-1060.2, -2718.9, S + 0.2] },
+  { id: 'piano', x: -1054 + DX, z: -2708.2, a: S + 0.2, porch: [-1051.4, -2718.9, S] },
+  { id: 'bar', x: -1028 + DX, z: -2708.2, a: S - 0.35, porch: [-1029.6, -2718.9, S - 0.2] },
+  { id: 'plank', x: -1071 + DX, z: -2701.1, a: N, porch: [-1070, -2690.4, N] },
+  { id: 'recliner', x: -1058 + DX, z: -2701.2, a: N - 0.5, porch: [-1058.6, -2690.9, N - 0.3] },
+  { id: 'ironing', x: -1040.6 + DX, z: -2701, a: 0.05, porch: [-1038.9, -2690.4, 0.05] },
+  { id: 'stroller', x: -1028 + DX, z: -2701.1, a: N + 0.5, porch: [-1028.7, -2690.4, N + 0.2] },
 ];
 export const space = (id: ThingId) => SPACES.find((s) => s.id === id)!;
 /** A point beside a thing, in its own frame: ahead of it and to its right. */
