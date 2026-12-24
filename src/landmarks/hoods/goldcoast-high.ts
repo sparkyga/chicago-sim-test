@@ -26,3 +26,7 @@ function tower(k: Kit, r: XZ[], y0: number, y1: number, floors: number, color: n
  *  half of its foot of shops. */
 export const NEWBERRY: XZ[] = [[1730.2, 2026.6], [1767.8, 2025.7], [1768.6, 2057.6], [1731.0, 2058.5]];
 export function newberry(k: Kit) { tower(k, NEWBERRY, 19.2, 160.5, 49, 0xe4e0d6, 63, [[1738, 2033], [1759, 2032.6], [1759.5, 2051], [1738.5, 2051.4]], 174); }
+/** 1100 North Lake Shore Drive, by the office of Harry Weese, 1979, forty storeys, 125 m with the house on its roof, on the arm of its low foot towards the lake. Outline and roof were
+ *  worked out from the same photos. */
+export const DRIVE1100: XZ[] = [[2050.4, 1923.6], [2078.4, 1923.0], [2078.7, 1938.6], [2050.7, 1939.0]];
+export function drive1100(k: Kit) { tower(k, DRIVE1100, 12.7, 120.7, 37, 0xe2dfd5, 41, [[2057, 1926.6], [2072, 1926.3], [2072.2, 1935.6], [2057.2, 1935.9]], 129); }

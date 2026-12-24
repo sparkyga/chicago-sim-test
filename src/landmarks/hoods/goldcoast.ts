@@ -11,7 +11,7 @@ import { astor1210 } from './goldcoast-astor1210';
 import * as Q from './goldcoast-places';
 import * as X from './goldcoast-astor3';
 import * as Y from './goldcoast-dearborn3';
-import { newberry } from './goldcoast-high';
+import { drive1100, newberry } from './goldcoast-high';
 
 /** Gold Coast: what is added by hand to schools, churches, parks and houses, see world/book/goldcoast.ts for the walls themselves. */
 export function goldcoast(g: Game) {
@@ -75,6 +75,7 @@ export function goldcoast(g: Game) {
   group(g, 'gc-astor1210', 1904, 1758, 260, astor1210);
   group(g, 'gc-drive1212', 2034, 1715, 900, Y.drive1212);
   group(g, 'gc-newberry', 1749, 2042, 2400, newberry);
+  group(g, 'gc-drive1100', 2065, 1931, 2400, drive1100);
   Q.places(g);
   quarter(g, 'gc-places', 1760, 1650, [
     ['gc-chrysostom', 1630, 1285, 240, Q.chrysostom],
