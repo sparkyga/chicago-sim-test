@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { Shape, type ShapeGeo } from '../../world/build/shape';
 
-/** What is narrower on the screen than this many pixels is not drawn: it would only flicker. Signs go a little earlier, when nobody can read them. */
-const PX = 1.5, SIGN_PX = 4;
+/** What is narrower on the screen than this many pixels is not drawn: it would only flicker. Bars, posts and wires stand free against the sky and show
+ *  up to three times as far. Signs go a little earlier, when nobody can read them. */
+const PX = 1.5, FREE = 3, SIGN_PX = 4;
 /** Sizes in steps of 15 %, from one centimetre up. */
 const STEPS = 56, step = (w: number) => Math.max(0, Math.min(STEPS - 1, Math.floor(Math.log(Math.max(w, 1e-6) / 0.01) / Math.log(1.15))));
 
@@ -11,11 +12,12 @@ export class Sized extends Shape {
   /** Index from, index to, width. */
   readonly whole: number[] = [];
   private one<R>(w: number, f: () => R): R { const a = this.idx.n, r = f(); this.whole.push(a, this.idx.n, w); return r; }
-  override cyl(...a: Parameters<Shape['cyl']>) { return this.one(2 * Math.max(a[4], a[5]), () => super.cyl(...a)); }
+  override beam(...a: Parameters<Shape['beam']>) { return this.one(FREE * a[2], () => super.beam(...a)); }
+  override cyl(...a: Parameters<Shape['cyl']>) { const r = Math.max(a[4], a[5]); return this.one(2 * r * (r < 0.15 ? FREE : 1), () => super.cyl(...a)); }
   override disc(...a: Parameters<Shape['disc']>) { return this.one(2 * a[3], () => super.disc(...a)); }
   override wheel(...a: Parameters<Shape['wheel']>) { return this.one(2 * a[3], () => super.wheel(...a)); }
   override ball(...a: Parameters<Shape['ball']>) { return this.one(2 * [a[3], a[4], a[5]].sort((p, q) => q - p)[1], () => super.ball(...a)); }
-  override tube(...a: Parameters<Shape['tube']>) { return this.one(2 * Math.max(...a[1].map((r) => (typeof r === 'number' ? r : Math.max(...r)))), () => super.tube(...a)); }
+  override tube(...a: Parameters<Shape['tube']>) { const r = Math.max(...a[1].map((q) => (typeof q === 'number' ? q : Math.max(...q)))); return this.one(2 * r * (r < 0.15 ? FREE : 1), () => super.tube(...a)); }
 }
 
 /** How much of a sorted index to draw so that everything from a certain size on is there. */

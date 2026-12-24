@@ -27,12 +27,16 @@ export interface Win { trim?: number; frame?: number; cols?: number; rows?: numb
 /** A window with its sill at y: panes behind bars in a dark frame, a sill, a head, or a surround all round. */
 export function win(D: Shape, x: number, y: number, z: number, w: number, h: number, o: Win = {}) {
   const { trim = 0xd9cdb0, frame = 0x2c2a27, cols = 2, rows = 2, lit = false, sill = true, head = 0, surround = 0, arch = false, glass = 0x2c353b, bar = 0.055 } = o, m = lit ? M.WINDOW : G, r = w / 2, foot = arch ? h - r : h;
-  D.quad([x + 0.02, y, z + r], [x + 0.02, y, z - r], [x + 0.02, y + foot, z - r], [x + 0.02, y + foot, z + r], glass, m);
+  const sheet = (a: number, b: number, c: number, d: number, e: number, color: number, code: number) => D.quad([x + e, c, b], [x + e, c, a], [x + e, d, a], [x + e, d, b], color, code);
+  sheet(z - r, z + r, y, y + foot, 0.02, glass, m);
+  // Upstairs nobody sees how deep a frame is: flat strips. The pane stays when they are too thin to be drawn.
+  const high = y > 3.5 && !arch, t2 = bar * 0.8;
+  if (high) { for (let i = 0; i <= cols; i++) { const u = z - r + (w * i) / cols, e = i % cols ? bar / 2 : t2; sheet(u - e, u + e, y, y + h, 0.045, frame, 0); } for (let i = 0; i <= rows; i++) { const v = y + (h * i) / rows, e = i % rows ? bar / 2 : t2; sheet(z - r - t2, z + r + t2, v - e, v + e, 0.05, frame, 0); } }
   const N = 8, P = (a: number, e: number, d: number) => [x + d, y + foot + Math.sin(a) * e, z + Math.cos(a) * e];
   if (arch) for (let i = 0; i < N; i++) { const a = (Math.PI * i) / N, b = (Math.PI * (i + 1)) / N, c = [x + 0.02, y + foot, z]; D.quad(c, c, P(b, r, 0.02), P(a, r, 0.02), glass, m); }
   // The frame stands out, the bars between the panes are flat strips close to the glass.
-  for (let i = 0; i <= cols; i++) { const u = z - r + (w * i) / cols, t = arch ? Math.sqrt(Math.max(0, r * r - (u - z) ** 2)) : 0; if (i % cols) D.quad([x + 0.045, y, u + bar / 2], [x + 0.045, y, u - bar / 2], [x + 0.045, y + foot + t, u - bar / 2], [x + 0.045, y + foot + t, u + bar / 2], frame); else D.box(x + 0.05, y + (foot + t) / 2, u, 0.06, foot + t, bar * 1.6, frame, 0, i ? 'ktbr' : 'ktbl'); }
-  for (let i = 0; i <= rows; i++) { const v = y + (foot * i) / rows; if (i % rows) D.quad([x + 0.05, v - bar / 2, z + r], [x + 0.05, v - bar / 2, z - r], [x + 0.05, v + bar / 2, z - r], [x + 0.05, v + bar / 2, z + r], frame); else D.box(x + 0.055, v, z, 0.05, bar * 1.6, w, frame, 0, i ? 'klrt' : 'klrb'); }
+  if (!high) for (let i = 0; i <= cols; i++) { const u = z - r + (w * i) / cols, t = arch ? Math.sqrt(Math.max(0, r * r - (u - z) ** 2)) : 0; if (i % cols) D.quad([x + 0.045, y, u + bar / 2], [x + 0.045, y, u - bar / 2], [x + 0.045, y + foot + t, u - bar / 2], [x + 0.045, y + foot + t, u + bar / 2], frame); else D.box(x + 0.05, y + (foot + t) / 2, u, 0.06, foot + t, bar * 1.6, frame, 0, i ? 'ktbr' : 'ktbl'); }
+  if (!high) for (let i = 0; i <= rows; i++) { const v = y + (foot * i) / rows; if (i % rows) D.quad([x + 0.05, v - bar / 2, z + r], [x + 0.05, v - bar / 2, z - r], [x + 0.05, v + bar / 2, z - r], [x + 0.05, v + bar / 2, z + r], frame); else D.box(x + 0.055, v, z, 0.05, bar * 1.6, w, frame, 0, i ? 'klrt' : 'klrb'); }
   if (surround) {
     const s = surround;
     for (const e of [1, -1]) D.box(x + 0.06, y + foot / 2, z + e * (r + s / 2), 0.12, foot, s, trim, M.CONCRETE, 'ktb');
@@ -93,12 +97,12 @@ export function curtain(D: Shape, x: number, y0: number, y1: number, z0: number,
 }
 
 /** The same for places nobody gets close to: panes with flat bars, a third of the triangles. */
-export function glaze(D: Shape, x: number, y0: number, y1: number, z0: number, z1: number, cols: number, rows: number, o: { glass?: number; bar?: number; lit?: number; seed?: number; wide?: number } = {}) {
-  const { glass = 0x6c8893, bar = 0xc9cfd0, lit = 0.4, seed = 1, wide = 0.09 } = o, w = (z1 - z0) / cols, h = (y1 - y0) / rows, r = (n: number) => { const v = Math.sin(n * 12.9898 + seed * 78.233) * 43758.5453; return v - Math.floor(v); }, flat = (a: number, b: number, c: number, d: number, e: number, color: number, m = 0) => D.quad([e, c, b], [e, c, a], [e, d, a], [e, d, b], color, m);
+export function glaze(D: Shape, x: number, y0: number, y1: number, z0: number, z1: number, cols: number, rows: number, o: { glass?: number; bar?: number; lit?: number; seed?: number; wide?: number; /** No bars along the edge. */ bare?: boolean } = {}) {
+  const { glass = 0x6c8893, bar = 0xc9cfd0, lit = 0.4, seed = 1, wide = 0.09, bare = false } = o, w = (z1 - z0) / cols, h = (y1 - y0) / rows, r = (n: number) => { const v = Math.sin(n * 12.9898 + seed * 78.233) * 43758.5453; return v - Math.floor(v); }, flat = (a: number, b: number, c: number, d: number, e: number, color: number, m = 0) => D.quad([e, c, b], [e, c, a], [e, d, a], [e, d, b], color, m);
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols;) { const q = r(i * 31 + j), on = q < lit; let k = i + 1; while (k < cols && k - i < 3 && r(k * 31 + j) < lit === on) k++; flat(z0 + w * i, z0 + w * k, y0 + h * j, y0 + h * (j + 1), x, q > 0.6 ? glass : glass - 0x0a0a08, on ? M.WINDOW : G); i = k; }
-  for (let i = 0; i <= cols; i++) flat(z0 + w * i - wide / 2, z0 + w * i + wide / 2, y0, y1, x + 0.05, bar); for (let j = 0; j <= rows; j++) flat(z0, z1, y0 + h * j - wide / 2, y0 + h * j + wide / 2, x + 0.055, bar);
+  const k0 = bare ? 1 : 0; for (let i = k0; i <= cols - k0; i++) flat(z0 + w * i - wide / 2, z0 + w * i + wide / 2, y0, y1, x + 0.05, bar); for (let j = k0; j <= rows - k0; j++) flat(z0, z1, y0 + h * j - wide / 2, y0 + h * j + wide / 2, x + 0.055, bar);
 }
 
 /** Lamp with a round globe on a wall or a parapet. */
-export function globe(D: Shape, x: number, y: number, z: number, h: number, r = 0.2, post = 0xd9d2c0) { D.cyl(x, z, y, y + h, 0.1, 0.055, 8, post); D.ball(x, y + h + r * 0.85, z, r, r, r, 10, 0xfff3d6, M.LAMP); }
+export function globe(D: Shape, x: number, y: number, z: number, h: number, r = 0.2, post = 0xd9d2c0) { D.cyl(x, z, y, y + h, 0.1, 0.055, 8, post); D.ball(x, y + h + r * 0.85, z, r, r, r, 8, 0xfff3d6, M.LAMP); }
 export { Q };
