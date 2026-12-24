@@ -228,6 +228,16 @@ export function lantern(g: Game) {
 }
 ```
 
+### The postcards of 1909
+
+`src/landmarks/postcards.ts` and `postcards/` hold up a picture until it fits, and turn a circle of 130 m around it back to September 1, 1909. What others can use, and have to know:
+
+- **The pictures are photographs of the game.** After a change to anything on them (streets, houses, trees, the eight landmarks) run `node tests/tools/cards.cjs`, or `… cards.cjs tavern` for one of them. It writes `public/cards/<id>.jpg`. `node tests/browser/postcards.cjs all` measures whether card and street still lie on each other.
+- `Past` (`past.ts`) takes a chunk apart: houses younger than the card, the street furniture of today, and the rest. `prepare()` does that in small steps, `open()` changes over within a frame, `fall()` and `rise()` move the young houses. Which corners of the walls and props of a chunk belong to which house is in `chunk.own`. `ageless` says which houses are old; a card can name exceptions in `old` and `young`.
+- `U.uPast` (x, z, radius, size of the trees) lays brick, dirt and grass where the map has asphalt, and lowers every tower outside of the circle. `U.uAged` at 1 is the brown photograph over everything that ends its shader with `fogged`; a material of its own calls `aged(colour, uAged)` from `LIB`.
+- `g.world.cars.without([x, z, r])` leaves out parked cars, `People.away` hides people of today. Whoever sets them sets them back.
+- `Crowd` (`crowd.ts`) has the wardrobe of 1909, `things.ts` a streetcar on its rails, an ice wagon with a horse, rowboats, gas lamps and a photographer.
+
 ### The lantern of The Robey
 
 `src/landmarks/table.ts` and `table/` are a room in a lantern of 1.2 m, and the city on a table in it. What others can use:

@@ -55,11 +55,11 @@ export const CARDS: Card[] = [
     mid: [750, 790], r: 135, trees: 0.45, wagon: [741.2, 802, 744, 930], walks: [[749, 794, 800, 790.5], [752, 799.6, 826, 800], [739, 752, 740, 786], [732.4, 806, 734.6, 868]], young: [[760, 765]], number: '383' },
   { id: 'tavern', x: -1156.5, z: -2203.6, yaw: -2.5, up: 0.2, mail: [-1107, -2204.4, -PI / 2], hood: 'Lakeview', title: 'The tavern with the globe',
     print: 'Belmont and Southport Avenues', text: ['Will be late. The globe is larger than ours.'], to: ['Mr. Karl Ott', '1066 Belmont Ave.', 'Chicago'],
-    who: { name: 'Tavern keeper', voice: LOW, wears: 'worker', at: [-1152.7, -2200.4, 0.9], says: 'He owes me for the first one, too.' },
+    who: { name: 'Tavern keeper', voice: LOW, wears: 'worker', at: [-1151.8, -2199.3, 0.85], says: 'He owes me for the first one, too.' },
     mid: [-1140, -2184], r: 130, trees: 0.4, car: [-1290, -2193.8, -1020, -2196.6], begins: 78, stop: 124, poles: 14, wagon: [-1149.2, -2290, -1147.4, -2110], walks: [[-1134, -2187.6, -1030, -2190], [-1112, -2206.6, -1030, -2208], [-1158, -2187.4, -1210, -2186], [-1134.6, -2184, -1133, -2114]], number: '1066' },
   { id: 'roscoe', x: -2352, z: -2570, yaw: 1.52, up: 0.05, mail: [-2351, -2556, PI], hood: 'Roscoe Village', title: 'Roscoe Street from Robey Street',
     print: 'Roscoe Street from Robey Street', text: ['The streetcar stops at the door. It does not stop at night either.'], to: ['Mr. L. Hahn, Druggist', '1702 Roscoe St.', 'Chicago'],
-    who: { name: 'Druggist', voice: MAN, wears: 'gent', at: [-2357.4, -2567.4, -PI / 2], says: 'She could have walked over and told me.' },
+    who: { name: 'Druggist', voice: MAN, wears: 'gent', at: [-2358.2, -2568.6, -PI / 2], says: 'She could have walked over and told me.' },
     mid: [-2385, -2577], r: 135, trees: 0.4, car: [-2510, -2577.6, -2255, -2580.6], begins: 129, stop: 151, wagon: [-2355.6, -2470, -2357.2, -2660], walks: [[-2370, -2568.8, -2444, -2567.8], [-2371, -2589.6, -2444, -2588.8], [-2351, -2574, -2262, -2573], [-2350.4, -2560, -2349.6, -2490]], number: '1702' },
   { id: 'orthodox', x: -2590, z: 2024, yaw: 1.05, up: 0.2, mail: [-2604, 1986, PI / 2], hood: 'Ukrainian Village', title: 'The cathedral on Leavitt Street',
     print: 'Holy Trinity, Leavitt Street', text: ['They sing without an organ. You would have liked it. Nobody clapped.'], to: ['Miss Olga Danko', '1121 N. Leavitt St.', 'Chicago'],
@@ -76,7 +76,7 @@ export const CARDS: Card[] = [
     mid: [708, -1174], r: 130, trees: 0.45, wagon: [806, -1229.4, 640, -1155.8], walks: [[720, -1181.6, 800, -1216], [700, -1175.4, 646, -1150], [695, -1190, 640, -1163], [713.4, -1200, 678, -1276]], number: '35' },
   { id: 'chimneys', x: 1743, z: 1020, yaw: -1.45, up: 0.225, mail: [1761, 983, PI / 2], hood: 'Gold Coast', title: 'Nineteen chimneys',
     print: 'Residence of the Archbishop', text: ['I counted the chimneys. Nineteen. Nobody believes me.'], to: ['Mr. Aloysius Reed', '623 N. State St.', 'Chicago'],
-    who: { name: 'Gardener', voice: OLD, wears: 'worker', at: [1748.6, 1018.4, 1.4], says: 'Nineteen.', then: 'I have been counting since June.' },
+    who: { name: 'Gardener', voice: OLD, wears: 'worker', at: [1750.2, 1018.2, 1.3], says: 'Nineteen.', then: 'I have been counting since June.' },
     mid: [1782, 1014], r: 135, trees: 0.6, wagon: [1754.6, 1092, 1753.4, 984], walks: [[1766, 982.6, 1842, 982.2], [1764.4, 1030, 1765, 1090], [1742, 984, 1743, 1090], [1845, 986, 1846, 1040]], plate: [1777.745, 1.75, 1016.9, PI], number: '623' },
 ];
 export const CARD = (id: string) => CARDS.find((c) => c.id === id)!;

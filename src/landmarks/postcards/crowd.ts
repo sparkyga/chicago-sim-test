@@ -65,7 +65,7 @@ export interface Soul { p: Person; kind: Kind; hat: THREE.Object3D | null; skirt
 
 /** Everybody who is in the street that afternoon. */
 export class Crowd {
-  readonly people = new People(28, 150, 64);
+  readonly people = new People(30, 150, 30);
   readonly all: Soul[] = [];
   readonly root = new THREE.Group();
   private m = new THREE.Matrix4(); private q = new THREE.Quaternion();
@@ -74,7 +74,7 @@ export class Crowd {
   add(kind: Kind, n: number, x: number, y: number, z: number, yaw: number, o: Partial<Person> = {}): Soul {
     const w = suit(kind, n), p = this.people.add({ x, y, z, yaw, folk: w.folk, scale: w.tall, phase: ((n * 0.37) % 1 + 1) % 1, lives: !o.pose && !o.motion && !o.mode, ...o });
     const s: Soul = { p, kind, hat: null, skirt: null };
-    if (w.hat || kind === 'lady') { const S = new Shape(); if (w.hat) HATS[w.hat[0]](S, w.hat[1]); if (w.skirt && kind !== 'priest') bun(S, w.folk.hair); s.hat = solid(S); this.root.add(s.hat); }
+    if (w.hat || kind === 'lady') { const S = new Shape(); if (w.hat) HATS[w.hat[0]](S, w.hat[1]); if (w.skirt && kind !== 'priest') bun(S, w.folk.hair); s.hat = solid(S); s.hat.castShadow = false; this.root.add(s.hat); }
     if (w.skirt && !o.pose) { const S = new Shape(); if (o.mode === 'sit') lap(S, w.skirt); else skirt(S, w.skirt, 0.86, w.apron); s.skirt = solid(S, true); this.root.add(s.skirt); }
     this.all.push(s);
     return s;

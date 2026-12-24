@@ -67,9 +67,9 @@ export class Postcards {
         glint = new Glint(); g.stage.scene.add(glint.mesh);
         return { root, solids: { posts: [{ x, z, r: 0.33, y0: y, y1: y + 1.3 }], prisms: [], segs: [] }, update: (dt) => {
           const P = g.player, d = hypot(P.x - x, P.z - z), here = !this.found(c); corner!.visible = here || this.now?.card !== c; t += dt;
-          root.visible = !this.day?.shown || hypot(x - this.day.card.mid[0], z - this.day.card.mid[1]) > this.day.card.r;
+          root.visible = !this.day?.shown;
           const free = !g.act && g.garage.walking && !P.swimming;
-          glint!.show(x + 0.36 * cos(a), y + 1.02, z - 0.36 * sin(a), here && free && d < 30 ? spark(t) * min(1, (30 - d) / 5) * (d < 3 ? 0.4 : 1) : 0, g.stage.renderer.domElement?.height || 720);
+          glint!.show(x + 0.36 * cos(a), y + 1.02, z - 0.36 * sin(a), here && free && root.visible && d < 30 ? spark(t) * min(1, (30 - d) / 5) * (d < 3 ? 0.4 : 1) : 0, g.stage.renderer.domElement?.height || 720);
           if (free && d < 1.9 && !this.rising) g.prompts.offer({ label: here ? 'Pull it out' : 'Take out the card', dist: d, act: () => this.take(c) });
         }, dispose: () => { glint?.dispose(); glint = null; } };
       } });
@@ -143,7 +143,8 @@ export class Postcards {
   }
   /** Behind the picture it is 1909. */
   private then(d: Afternoon) {
-    const { g } = this; d.open(); U.uAged.value = 1; g.spell.cast({ id: 'postcard', hour: AFTERNOON, weather: 'clear', season: 'summer' }, { fade: 0 }); U.uWet.value = 0;
+    const { g } = this; d.open(); for (const c of CARDS) { const r = g.sites.live.get(`postcard-box-${c.id}`)?.root; if (r) r.visible = false; }
+    U.uAged.value = 1; g.spell.cast({ id: 'postcard', hour: AFTERNOON, weather: 'clear', season: 'summer' }, { fade: 0 }); U.uWet.value = 0;
   }
 
   private spill(dt: number) {

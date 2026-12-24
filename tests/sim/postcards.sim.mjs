@@ -1,12 +1,9 @@
 // The postcards of 1909: when a picture fits, the afternoon in the street, whoever gets the card, and that nothing of it stays behind.
-import { boot, dice, pause, suite } from './boot.mjs';
+import { dice, pause, suite } from './boot.mjs';
+import { setup } from './postcardkit.mjs';
 import { CARDS, NEAR } from '../../src/landmarks/postcards/cards';
 import { advice, LASTS, off } from '../../src/landmarks/postcards';
 import { doorsOf, Past, young } from '../../src/landmarks/postcards/past';
-import { CLOSED } from '../../src/landmarks/street/closed';
-import { People } from '../../src/render/people';
-import { U } from '../../src/render/materials';
-import { FRESH } from '../../src/core/save';
 import { inPrism } from '../../src/world/collision';
 
 const t = suite('postcards'), R = dice(1909), { sin, cos, hypot, PI } = Math;
@@ -26,14 +23,7 @@ const t = suite('postcards'), R = dice(1909), { sin, cos, hypot, PI } = Math;
   t.ok(CARDS.length === 8 && new Set(CARDS.map((q) => q.id)).size === 8 && said.every((l) => !/[!]|\s\s/.test(l)), 'eight cards, none of them shouts');
 }
 
-const s = await boot({ radius: 330 }), { game: g, world: W, player: P } = s, B = g.postcards;
-for (const k in FRESH) if (!(k in s.store.data)) t.ok(false, `save lost ${k}`);
-const solid = () => { let n = 0; for (const c of W.chunks.values()) for (const p of c.solids.prisms) if (!W.collision.near((p.minX + p.maxX) / 2, (p.minZ + p.maxZ) / 2, 0.01, []).includes(p) && p.minX < p.maxX) n++; return n; };
-const clean = () => { const l = []; if (B.now) l.push('a card'); if (B.day) l.push('the afternoon'); if (U.uAged.value || U.uPast.value.z) l.push('brown'); if (U.uPast.value.w !== 1) l.push('small trees'); if (g.spell.on === 'postcard') l.push('the spell'); if (CLOSED.box) l.push('a closed street'); if (People.away) l.push('hidden people'); if (g.ambience.hush) l.push('silence'); if (solid()) l.push('open walls'); for (const c of W.chunks.values()) for (const m of [c.walls?.mesh, c.props]) if (m && !m.layers.mask) l.push('hidden houses'); if (g.stage.scene.children.some((o) => /^postcard-(past|crowd|boat)/.test(o.name))) l.push('things'); return [...new Set(l)]; };
-const settle = () => s.run(12, () => !B.day && !B.last && !B.rising, 1 / 30);
-/** Stand where the picture was taken, a little beside it, with the card up. */
-const lift = async (c, dx = 0.6, turn = 0.02) => { await s.put(c.x + dx, c.z, c.yaw + turn); s.run(0.2); B.take(c); s.run(0.6); P.pitch = c.up; P.yaw = c.yaw + turn; s.tap('Space'); };
-const until = (phase, sec = 14) => s.run(sec, () => B.now?.phase === phase || !B.now, 1 / 30) && B.now?.phase === phase;
+const { s, g, W, P, B, clean, settle, lift, until } = await setup();
 
 // --------------------------------------------------------------- all of them --
 t.ok(!g.quests.count('postcards'), 'no word of it in the journal before the first card');
@@ -73,17 +63,6 @@ t.ok(!g.quests.count('postcards'), 'no word of it in the journal before the firs
   t.ok(!bare.length, `the old numbers hang on their walls${bare.length ? `, but not at ${bare.join(', ')}` : ''}`);
 }
 
-// ------------------------------------------------------------- broken off --
-{
-  const c = CARDS[0], left = [], ways = { teleport: async () => { await s.go(c.x + 900, c.z); }, near: async () => { await s.go(c.x + 20, c.z - 4); }, bike: () => { s.tap('Digit1'); }, card: () => g.leaveAct(), storm: () => { Object.assign(s.conditions, { rain: 0.9, cloud: 1, wet: 1, thunder: true }); }, winter: () => { s.conditions.time = new Date('2026-01-20T23:00:00-06:00'); s.conditions.snowCover = 1; } }, was = { ...s.conditions };
-  for (const [name, f] of Object.entries(ways)) for (const at of [0.3, 1.2, 2.5, 4, 6, 9, 14, 21]) {
-    await lift(c); s.run(at, null, 1 / 30); await f(); s.run(0.3); if (B.now && (name === 'storm' || name === 'winter')) { until('free'); if (B.now?.phase !== 'free' || g.stage.conditions.snowCover || g.stage.conditions.rain) left.push(`${name} at ${at} s: no summer`); g.leaveAct(); }
-    if (B.now && at > 1) { s.run(40, () => !B.now, 1 / 30); } else if (B.now) g.leaveAct();
-    s.garage.leave?.(); s.garage.forget(); settle(); Object.assign(s.conditions, was); const l = clean(); if (l.length) left.push(`${name} at ${at} s: ${l.join(', ')}`);
-    await pause();
-  }
-  t.ok(!left.length, `a teleport, a bike, a storm or winter in the middle of it: nothing stays behind${left.length ? `: ${left.slice(0, 5).join('; ')}` : ''}`);
-}
 // The preparations take their time, so that no picture has to wait.
 {
   const c = CARDS[3]; await s.put(c.x, c.z, 0); let most = 0, n = 0; const p = new Past(g, c, c), all = []; while (!p.ready && n < 900) { const a = process.cpuUsage(); p.prepare(3); const b = process.cpuUsage(a); all.push((b.user + b.system) / 1000); n++; } all.sort((a, b) => b - a); most = all[2]; p.dispose();

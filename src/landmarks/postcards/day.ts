@@ -60,7 +60,7 @@ export class Afternoon {
     }
     if (card.car) { const [ax, az, bx, bz] = card.car, L = hypot(bx - ax, bz - az), stop = ((card.x - ax) * (bx - ax) + (card.z - az) * (bz - az)) / L; put(carline(g, C, card.car, card.stop ?? stop, card.begins ?? max(6, stop - 38), card.poles ?? 8)); yield; }
     if (card.wagon) { put(wagon(g, C, card.wagon, card.drives ?? 9)); yield; }
-    card.walks.forEach((w, i) => { const l = hypot(w[2] - w[0], w[3] - w[1]), n = max(2, min(6, Math.round(l / 13))); for (let k = 0; k < n; k++) { const j = i * 5 + k, kind = (['lady', 'gent', 'worker', 'lady', 'gent', 'boy'] as const)[j % 6]; C.stroll(kind, j * 3 + card.id.length, w, ((k + 0.35 + 0.3 * ((j * 0.37) % 1)) / n) % 1, kind === 'boy' ? 1.45 : 0.95 + 0.12 * (j % 3), { side: k % 2 ? 0.42 : -0.42, back: k % 2 === 1 }); } });
+    card.walks.forEach((w, i) => { const l = hypot(w[2] - w[0], w[3] - w[1]), n = max(1, min(g.world.lite ? 1 : 3, Math.round(l / 24))); for (let k = 0; k < n; k++) { const j = i * 5 + k, kind = (['lady', 'gent', 'worker', 'lady', 'gent', 'boy'] as const)[j % 6]; C.stroll(kind, j * 3 + card.id.length, w, ((k + 0.35 + 0.3 * ((j * 0.37) % 1)) / n) % 1, kind === 'boy' ? 1.45 : 0.95 + 0.12 * (j % 3), { side: k % 2 ? 0.42 : -0.42, back: k % 2 === 1 }); } });
     yield;
     if (!this.she) { const [x, z, yaw] = who.at; this.she = C.add(who.wears, who.wears === 'agent' ? 5 : card.id.length + card.id.charCodeAt(0), x, g.world.floor(x, z, 60).y, z, yaw); }
     this.still();
@@ -116,10 +116,16 @@ export class Afternoon {
       return;
     }
     C.position.copy(own); C.position.y += 0.035; C.rotation.set(0, p.yaw + PI / 2 + PI, 0.55 - 0.3 * read);
-    if (this.stage === 'read' && this.at > 2.9) { go('said'); this.wait = talk(g, who.name, who.says, who.voice, [p.x, p.z]); this.done = true; }
+    if (this.stage === 'read' && this.at > 2.9) { go('said'); this.wait = card.id === 'orthodox' ? this.sing(p) : talk(g, who.name, who.says, who.voice, [p.x, p.z]); this.done = true; }
     if (this.stage === 'said' && this.at > this.wait * 0.8 + 0.5) { if (who.then && !this.more) { this.more = true; this.at = 0; this.wait = talk(g, who.name, who.then, who.voice, [p.x, p.z]); } else if (this.at > this.wait * 0.8 + 0.9) go('over'); }
   }
   private more = false;
+  /** One low note, without an organ. */
+  private sing(p: Soul['p']) {
+    const l = audio.near(p.x, p.z, 40); this.g.hud.line(this.card.who.name, this.card.who.says, 4);
+    for (const [k, v] of [[1, 0.16], [2, 0.13], [3, 0.07], [4, 0.045], [5, 0.02]]) for (const d of [0.996, 1.004]) audio.tone(87.3 * k * d, v * l * 0.6, 3.6, k < 3 ? 'sine' : 'triangle', 0, 0.5);
+    return 4;
+  }
   /** Turn of the head to the left at which somebody sees a point. */
   private side(p: Soul['p'], x: number, z: number) { const a = atan2(-(x - p.x), -(z - p.z)) - p.yaw; return max(-1.1, min(1.1, atan2(sin(a), cos(a)))); }
   /** The card has reached whoever it was for. */

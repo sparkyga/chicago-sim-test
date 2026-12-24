@@ -126,7 +126,9 @@ export class Past {
       for (const p of c.solids.prisms) if (p.b !== undefined) {
         const x = (p.minX + p.maxX) / 2, z = (p.minZ + p.maxZ) / 2; let h = of.get(p.b);
         if (!h) {
-          if (hypot(x - mx, z - mz) > card.r || !this.isYoung(c, p.b, p.rings[0])) continue;
+          // A tall one counts when a corner of it reaches in: outside of the circle the shader lowers the towers, and half of one would look odd.
+          const near = p.z1 > 21 ? hypot(max(p.minX - mx, 0, mx - p.maxX), max(p.minZ - mz, 0, mz - p.maxZ)) : hypot(x - mx, z - mz);
+          if (near > card.r + (p.z1 > 21 ? 2 : 0) || !this.isYoung(c, p.b, p.rings[0])) continue;
           const root = new THREE.Group(), d = hypot(x - this.from.x, z - this.from.z); h = { root, h: 0, x, z, wait: 0.1 + (d / 130) * 2.6 + 0.35 * dice(p.b, 3), long: 0, dust: 0, base: W.surface(x, z).y }; root.visible = false; of.set(p.b, h);
           this.lot(c, p, lots, yard, dice(floor(x * 3 + z * 7), 5));
         }
