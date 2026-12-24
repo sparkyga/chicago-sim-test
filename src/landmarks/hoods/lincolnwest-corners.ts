@@ -214,3 +214,12 @@ export function cottage(k: Kit) {
   const d = h / 2 + 0.1; D.quad([0.1, 5.1, d + 1.75], [1.35, 3.9, d + 1.75], [1.35, 3.9, d - 1.5], [0.1, 5.1, d - 1.5], 0x545a58, M.SHINGLE, true); for (const s of [1, -1]) bar(D, [1.4, 3.85, d + s * 1.15], [1.4, 4.95, d], 0.16, red); D.quad([1.38, 3.85, d + 1.1], [1.38, 3.85, d - 1.1], [1.38, 4.9, d], [1.38, 4.9, d], tc); p.board(0.8, 0.34, (c, W, H) => write(c, '1925', W / 2, H / 2, W * 0.9, H * 0.8, '#efd9b8'), 1.4, 4.15, d, { on: true, cut: true, px: 64 });
   D.box(0.7, 0.55, d, 1.4, 1.5, 2.6, red, 0, 'b'); D.box(0.12, 2.6, d, 0.1, 2.6, 1.8, 0x2f211d); for (const s of [1, -1]) { D.box(0.18, 2.4, d + s * 0.45, 0.06, 2.1, 0.8, 0x41291f, M.BOARDS, 'k'); D.beam([1.35, 1.3, d + s * 1.2], [1.35, 3.95, d + s * 1.2], 0.12, red); } for (let i = 0; i < 6; i++) D.box(1.55 + i * 0.3, (1.12 - i * 0.2) / 2 - 0.1, d, 0.32, 1.12 - i * 0.2 + 0.2, 1.7, red, 0, 'kb'); p.bump(0, 1.4, d - 1.3, d + 1.3, -0.3, 1.3);
 }
+
+/** 1130 W Armitage: a carved gable with a shell, two balls and a crown over the bay. */
+export function crown(k: Kit) {
+  const a: XZ = [-549.1, 204.8], b: XZ = [-542.3, 203.8], p = k.wall(...a, ...b, 5.22), D = p.draw, l = long(a, b), st = 0xbba78c, z = l / 2 - 2.1, w = 3.5, x = 0.45, y = 11.9;
+  D.box(x, 6, z, 0.9, 12.2, w, st, M.CONCRETE, 'kb'); p.bump(0, 0.9, z - w / 2, z + w / 2, 0, 12); for (const f of [5.3, 8.8]) { win(D, 0.9, f, z, 2, 2.2, { cols: 1, rows: 1, frame: 0x8d8674, trim: 0xcbb99f, surround: 0.1 }); D.box(0.96, f + 2.6, z, 0.24, 0.24, w + 0.2, 0xcbb99f); shellTop(D, 0.92, f + 2.7, z, 0.5, 0.18, st, 0xa8957b, 0xcbb99f, 6); }
+  win(D, 0.9, 1.5, z, 1.9, 2.3, { arch: true, cols: 2, rows: 2, frame: DARK, trim: 0xcbb99f, surround: 0.16 }); D.box(1, 4.45, z, 0.4, 0.3, w + 0.2, 0xcbb99f);
+  D.box(x, y + 0.4, z, 0.95, 0.9, w, st, M.CONCRETE, 'b'); D.box(x + 0.05, y + 0.9, z, 1.15, 0.2, w + 0.25, 0xcbb99f); shellTop(D, x - 0.2, y + 1, z, 1.35, 0.6, 0xc0ac90, 0xa8957b, 0xcbb99f, 10);
+  for (const s of [1, -1]) { D.box(x, y + 1.25, z + s * 1.5, 0.55, 0.5, 0.45, st, M.CONCRETE, 'b'); D.ball(x, y + 1.75, z + s * 1.5, 0.28, 0.3, 0.28, 8, 0xcbb99f); } D.cyl(x + 0.1, z, y + 2.3, y + 2.75, 0.24, 0.16, 8, 0xcbb99f); D.ball(x + 0.1, y + 2.95, z, 0.24, 0.26, 0.24, 8, 0xcbb99f);
+}
