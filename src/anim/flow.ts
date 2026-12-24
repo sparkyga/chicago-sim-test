@@ -27,7 +27,7 @@ export class Flow implements Motion {
   private keys: Still[] | null = null; private pins: Pin[][] = [];
   private readonly times: { t: number; rest: boolean; of: number }[] = [];
 
-  constructor(private stages: readonly Stage[], private o: { back?: number; top?: (t: number, b: Body) => void } = {}) {
+  constructor(private stages: readonly Stage[], private o: { back?: number; top?: (t: number, b: Body) => void; /** `top` may move hands that the keys hold still. */ loose?: boolean } = {}) {
     this.loop = o.back !== undefined;
     let more = 0;
     stages.forEach((s, i) => { this.times.push({ t: s.t + more, rest: !!s.hold, of: i }); if (s.hold) { more += s.hold; this.times.push({ t: s.t + more, rest: true, of: i }); } });
@@ -68,8 +68,9 @@ export class Flow implements Motion {
     b.solve();
     const P = this.pins[i];
     if (P[2].on) plant(b, 0, P[2].at, P[2].q); if (P[3].on) plant(b, 1, P[3].at, P[3].q);
-    this.o.top?.(t, b);
+    if (!this.o.loose) this.o.top?.(t, b);
     if (P[0].on) hand(b, 0, { at: P[0].at }); if (P[1].on) hand(b, 1, { at: P[1].at });
+    if (this.o.loose) this.o.top?.(t, b);
     for (const e of [0, 1] as const) { this.grips[e] = a.grip[e] + (c.grip[e] - a.grip[e]) * c2; this.points[e] = a.point[e] + (c.point[e] - a.point[e]) * c2; }
     out.hips[0] = b.hips[0]; out.hips[1] = b.hips[1]; out.hips[2] = b.hips[2]; out.q.set(b.q);
   }

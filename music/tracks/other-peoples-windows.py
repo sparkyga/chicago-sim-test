@@ -4,7 +4,7 @@ swings. A music box beside a bed plays it half as fast. From the corner (bar 38)
 knows. When one looks back the child has begun once more, and this time the third bar is right."""
 from studio import *
 
-t = Track("Other People's Windows", bpm=72, key="G major", seed=54, where="home park:.4", hour="night gold:.5", line="Everybody is practicing something")
+t = Track("Other People's Windows", bpm=72, key="G major", seed=54, where="home park:.4", hour="night gold:.5", sky="clear cloud rain:.6 snow:.5 heat:.5", line="Everybody is practicing something")
 t.breathe(4, 0.03)
 t.tempo((0, 71), (22, 73), (30, 70), (38, 74), (46, 70), (51, 62))
 
@@ -63,7 +63,7 @@ br = t.part("record brush", "brush", level=-11, room=-12, high=5000)
 br.beat(22, 30, "o..x.oo..x.o", v=.7, step=1 / 3)
 
 # Beside a bed.
-m = t.part("music box", "musicbox", level=-3, hall=-7, room=-14, pan=0.22)
+m = t.part("music box", "cylinder", level=-3, hall=-7, room=-14, pan=0.22)
 m.play(30, half.slow(2).up(12), v=(.5, .4))
 
 # The corner: a round.

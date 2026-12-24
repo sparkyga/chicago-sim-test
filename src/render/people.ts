@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { clip, clipsReady, type Motion } from '../anim/clips';
 import { CODE, closeUp, distant } from '../anim/folk';
-import { tip } from '../anim/cut';
+import { sway, tip } from '../anim/cut';
 import { DOING, Sketch } from '../anim/modes';
 import { Mover } from '../anim/mover';
-import { B, Body, type V3 } from '../anim/rig';
+import { B, Body, type Bone, type V3 } from '../anim/rig';
 import { Bend, bends, bent, PLAIN, SKIN } from '../anim/skin';
-import { between, cloth, fingers, head, pose, reach, type Pose, type Reach } from '../anim/solve';
+import { between, cloth, fingers, head, nudge, pose, reach, type Pose, type Reach } from '../anim/solve';
+import { Held, handOf, type Prop } from './held';
 import { bentDepth, lambert, U, type Bending } from './materials';
 import { hypot } from '../anim/quat';
 
@@ -54,21 +55,23 @@ export interface Person {
   bones?: { body: Body; grip?: [number, number] } | null;
   /** How they walk: a name from STYLES in anim/gait.ts. Left out, everybody gets a way of their own. */
   style?: string;
-  /** What they stand on, if that moves as a whole, such as a train: its place and turn. */
-  on?: { x: number; y: number; z: number; a: number } | null;
+  /** What they stand on, if that moves as a whole, such as a train: its place and turn. `fore` and `side` are how far it tips people over at the moment, in radians, seen along its own way: ahead and to its right. */
+  on?: { x: number; y: number; z: number; a: number; fore?: number; side?: number } | null;
   /** A point in the world they look at, as far as a neck turns. */
   look?: { x: number; y: number; z: number } | null;
   /** A hand that something outside has hold of, such as a leash, while the rest of them goes on as ever. `at` says where its palm is, in their own frame as if they were of average height; it is
    *  told where that hand would be by itself. Null lets go. Seen only close up. */
-  led?: { hand: 0 | 1; at: (own: V3) => V3 | null } | null;
+  led?: { hand: 0 | 1; at: (own: V3) => V3 | null; /** What it holds on to runs this way, from the little finger to the thumb: a pole. */ bar?: V3 } | null;
   /** Something in the right and the left hand. It gets the frame of the hand, which hangs along -y with the thumb toward +x, and is only seen close up. */
   holds?: [THREE.Object3D | null, THREE.Object3D | null];
+  /** Or a small thing of which many people have one, such as a phone; seen only close up. Whoever is in the mode `phone` has one by themselves. */
+  prop?: Prop | null;
 }
 
 // ------------------------------------------------------------------- bends --
 /** All bends of all people are in one texture, WIDE of them side by side. At its beginning are reels: loops of a mode, worked out once, for everybody who is
  *  too far away for a pose of their own. After them comes room for those who are near. */
-const WIDE = 17, REELS = WIDE * 26, OWN = WIDE * 20, SIZE = PLAIN * 8;
+const WIDE = 17, REELS = WIDE * 29, OWN = WIDE * 20, SIZE = PLAIN * 8;
 const POOL = {
   tex: bends(REELS + OWN, PLAIN, WIDE), next: 0, free: Array.from({ length: OWN }, (_, i) => REELS + OWN - 1 - i), dirty: new Set<number>(),
   /** This one has changed and has to go to the graphics card. */
@@ -99,14 +102,14 @@ function sketch(mode: string, t: number, ph: number, v: number, seat?: number) {
 }
 /** One picture of a reel. */
 function develop(slot: number, b: Bend, body: Body) { cloth(b, body, SOFT, 0); b.at(slot * SIZE).set(body); POOL.touch(slot); }
-function reel(mode: string, way: number): Reel {
-  const [n, seconds, ways] = FILM[mode], k = `${mode}${way % ways}`;
+function reel(mode: string, way: number, high = false): Reel {
+  const [n, seconds, ways] = FILM[mode], k = `${mode}${way % ways}${high ? 'h' : ''}`;
   let r = reels.get(k);
   if (r) return r;
   if (POOL.next + n > REELS) return reels.values().next().value!; // never happens, but nobody should vanish for it
   r = { base: POOL.next, n, long: seconds }; POOL.next += n; reels.set(k, r);
   const ph = 0.021 + (way % ways) * 0.1371, b = new Bend(PLAIN, DATA), once = ONCE.has(mode);
-  const shot = (o: Body, t: number) => { if (once) sketch(mode, 0, ph, t); else sketch(mode, t * seconds, ph, 0); pose(o, S.p); };
+  const shot = (o: Body, t: number) => { if (once) sketch(mode, 0, ph, t); else sketch(mode, t * seconds, ph, 0, high ? 0.45 : undefined); pose(o, S.p); };
   for (let i = 0; i < n; i++) {
     const t = once ? i / (n - 1) : i / n;
     shot(W1, t);
@@ -193,9 +196,9 @@ class Actor {
     if (does !== this.does) {
       if (!first) {
         this.was.copy(b); this.fade = roams ? 1 : 0; this.over = does === 'sit' || this.does === 'sit' ? 0.6 : 0.42;
-        if (this.does === 'pitch') { this.was.hips[0] -= (dx * -Math.sin(yaw) - dz * Math.cos(yaw)) / p.scale; this.was.hips[2] -= (dx * Math.cos(yaw) - dz * Math.sin(yaw)) / p.scale; this.was.solve(); } // the last step is kept
+        if (this.does === 'pitch' || far > 0.2 + 4 * dt) { this.was.hips[0] -= (dx * -Math.sin(yaw) - dz * Math.cos(yaw)) / p.scale; this.was.hips[2] -= (dx * Math.cos(yaw) - dz * Math.sin(yaw)) / p.scale; this.was.solve(); } // the last step is kept, and so is the place of somebody who gets up from a seat behind them
       }
-      this.does = does; this.time = 0;
+      this.does = does; this.time = first && m?.loop ? (p.phase * 47) % 47 : 0; // whoever comes into sight has been at it for a while
       // The engine takes them over in whatever pose they are; whoever comes near walking goes on at the same part of the stride.
       if (roams) { const M = (this.mover ??= this.engine(p)); if (first) { M.reset(); M.phase = (p.phase + p.stride) % 1; } else M.adopt(this.was); this.acts = ''; this.topped = null; M.stop(0.2); this.way = styleOf(p); // chosen once, or it would change with every change of speed
         if (!first && Math.max(this.was.p[B.footR * 3 + 1], this.was.p[B.footL * 3 + 1]) > 0.13) { this.fade = 0; this.over = 0.32; } // legs that were crossed come down before they walk
@@ -208,6 +211,7 @@ class Actor {
     else if (p.bones) { b.copy(p.bones.body); for (const i of [0, 1] as const) this.grasp(i, p.bones.grip?.[i] ?? 0.27, 0, dt); }
     else if (m) { m.sample(p.move ? p.move.t : this.time, b); b.solve(); for (const i of [0, 1] as const) this.grasp(i, m.grips?.[i] ?? 0.35, m.points?.[i] ?? 0, dt); if (!p.move && !m.loop && this.time >= m.length) p.motion = null; }
     else if (p.pose) { const q = typeof p.pose === 'function' ? p.pose(t) : p.pose; pose(b, q); this.close(q, dt); } else { sketch(p.mode, t + p.phase * 60, p.phase, p.speed, p.seat); pose(b, S.p); this.close(S.p, dt); }
+    if (o?.fore !== undefined && Math.abs(o.fore) + Math.abs(o.side!) > 0.002) this.rock(p, o.fore, o.side!, yaw, does === 'sit' || !!m);
     if (p.led || this.pull > 0.01) this.lead(p, first ? 1 : dt, !p.bones && !m && !p.pose);
     this.x = x; this.y = y; this.z = z; this.yaw = yaw; this.on = !!o;
     if ((!roams || this.topped) && (p.look || Math.abs(this.left) + Math.abs(this.down) > 0.01)) this.watch(p, dt);
@@ -247,10 +251,15 @@ class Actor {
   private gesture: Motion = { length: 1, loop: true, sample: (_, o) => { const p = this.who!; sketch(this.last, this.now, p.phase, p.speed); pose(W2, S.p); o.hips.set(W2.hips); o.q.set(W2.q); } };
 
   private close(q: Pose, dt: number) { for (const i of [0, 1] as const) this.grasp(i, q.grip?.[i] ?? (q.bar?.[i] ? 0.92 : q.palm?.[i] ? 0.1 : 0.27), q.point?.[i] ?? 0, dt); }
+  /** The floor moves under them: whoever stands goes from the ankles, whoever sits from the hips, and the head stays behind a little. `yaw` is seen from the floor. */
+  private rock(p: Person, fore: number, side: number, yaw: number, sits: boolean) {
+    const b = this.body, f = yaw + Math.PI / 2, c = Math.cos(f), s = Math.sin(f), k = 0.75 + 0.5 * p.phase, a = (fore * c - side * s) * k, r = (fore * s + side * c) * k; // ahead and to the right of their own
+    if (sits) { nudge(b, B.spine, -a * 0.5, 0, r * 0.5); nudge(b, B.chest, -a * 0.35, 0, r * 0.35); nudge(b, B.head, a * 0.35, 0, -r * 0.45); b.solve(); } else { nudge(b, B.hips, -a * 0.6, 0, r * 0.6); nudge(b, B.spine, -a * 0.35, 0, r * 0.35); nudge(b, B.head, a * 0.4, 0, -r * 0.4); sway(b, 0.8 * a, 0, 0.8 * r); }
+  }
   /** The hand that is held from outside, on top of everything else. */
   private pull = 0; private side: 0 | 1 = 0; private goal: Reach = { at: [0, 0, 0], grip: 0.95, k: 0 }; private own: V3 = [0, 0, 0];
   private lead(p: Person, dt: number, free: boolean) {
-    const b = this.body, g = this.goal, w = this.own; if (p.led) this.side = p.led.hand;
+    const b = this.body, g = this.goal, w = this.own; if (p.led) { this.side = p.led.hand; g.bar = p.led.bar ?? null; }
     const i = this.side, j = (i ? B.handL : B.handR) * 3; w[0] = b.p[j]; w[1] = b.p[j + 1]; w[2] = b.p[j + 2];
     const at = p.led && free ? p.led.at(w) : null; if (at) { g.at[0] = at[0]; g.at[1] = at[1]; g.at[2] = at[2]; }
     this.pull += ((at ? 1 : 0) - this.pull) * (1 - Math.exp(-9 * dt)); g.k = this.pull; if (g.k > 0.01) reach(b, i, g);
@@ -277,14 +286,22 @@ class Actor {
     head(b, face * (1 - on) + this.left, this.down + 0.05, 0);
   }
 
+  /** The matrix for something small in a hand. */
+  grip(p: Person, i: 0 | 1, o: THREE.Matrix4) { this.hold(p, i ? B.handL : B.handR, SPARE); return o.compose(SPARE.position, SPARE.quaternion, SPARE.scale); }
   /** Put something into the frame of a bone, such as a hand: a matrix in the frame of the group. */
   hold(p: Person, j: number, o: THREE.Object3D) {
     const b = this.body;
     M.compose(V.set(p.x, p.y, p.z), Q.setFromAxisAngle(UP, p.yaw + Math.PI / 2), V2.setScalar(p.scale));
     o.position.fromArray(b.p, j * 3).applyMatrix4(M); o.quaternion.copy(Q.multiply(Q2.fromArray(b.w, j * 4))); o.scale.setScalar(p.scale);
   }
+  /** The frame of a bone, in the frame of the group. */
+  bone(p: Person, j: number, m: THREE.Matrix4) {
+    const b = this.body;
+    M.compose(V.set(p.x, p.y, p.z), Q.setFromAxisAngle(UP, p.yaw + Math.PI / 2), V2.setScalar(p.scale));
+    m.compose(V.fromArray(b.p, j * 3).applyMatrix4(M), Q.multiply(Q2.fromArray(b.w, j * 4)), V2);
+  }
 }
-const M = new THREE.Matrix4(), V = new THREE.Vector3(), V2 = new THREE.Vector3(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
+const SPARE = new THREE.Object3D(), M = new THREE.Matrix4(), V = new THREE.Vector3(), V2 = new THREE.Vector3(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
 
 // ----------------------------------------------------------------- drawing --
 const HEAD = /* glsl */ `${SKIN}
@@ -364,7 +381,7 @@ export class People {
   readonly root = new THREE.Group();
   readonly all: Person[] = [];
   private near: Batch; private plain: Batch;
-  private then = 0; private frame = 0;
+  private then = 0; private frame = 0; private held = new Held(this.root);
   private acts = new Map<Person, Actor>(); private idle: Actor[] = [];
 
   /** Height of the ground under a foot at a place of the world: see `World.footing`. The game sets it. */
@@ -403,7 +420,7 @@ export class People {
   /** Someone far away: a picture out of a reel. */
   private seen(p: Person) {
     if (p.mode === 'walk') { const r = walking(gaitOf(styleOf(p), p.speed)); return r.base + Math.floor(((p.phase + p.stride) % 1) * r.n); }
-    const r = reel(p.mode, Math.floor(p.phase * 97)), t = ONCE.has(p.mode) ? Math.min(0.999, p.speed) : U.uTime.value / r.long + p.phase * 7;
+    const r = reel(p.mode, Math.floor(p.phase * 97), p.mode === 'sit' && (p.seat ?? 0) > 0.4), t = ONCE.has(p.mode) ? Math.min(0.999, p.speed) : U.uTime.value / r.long + p.phase * 7;
     return r.base + Math.floor((((t % 1) + 1) % 1) * r.n);
   }
 
@@ -411,7 +428,7 @@ export class People {
   update(cam: { x: number; y: number; z: number }) {
     const { near, plain, all, acts } = this, T = U.uTime.value, dt = Math.min(0.2, Math.max(0, T - this.then));
     this.then = T; this.frame++;
-    near.n = plain.n = 0;
+    near.n = plain.n = 0; this.held.begin();
     for (let k = 0; k < all.length; k++) {
       const p = all[k];
       const d = (p.x - cam.x) ** 2 + (p.y - cam.y) ** 2 + (p.z - cam.z) ** 2;
@@ -425,15 +442,19 @@ export class People {
         const every = p.keen || p.bones || p.move || a.walks ? 1 : a.quiet && CALM.has(p.mode) && !p.motion && !p.pose && !p.over && !p.lives ? (d < 9 ? 1 : d < 49 ? 2 : 4) : d < 64 ? 1 : d < 169 ? 2 : 3;
         a.wait += dt;
         if (every === 1 || (this.frame + k) % every === 0 || a.wait >= 1) { a.update(p, Math.min(a.wait, 0.2), T, d < 81); a.wait = 0; }
+        const small = p.prop ?? (p.mode === 'phone' && !p.holds && !p.pose && !p.motion ? 'phone' : null); if (small) this.held.put(small, a.grip(p, handOf(small), M));
         if (p.holds) for (const i of [0, 1] as const) { const o = p.holds[i]; if (!o) continue; if (o.parent !== this.root) this.root.add(o); o.visible = true; a.hold(p, i ? B.handL : B.handR, o); }
       }
       else if (p.mode === 'walk') { const l = walking(gaitOf(styleOf(p), p.speed)).long; p.stride = (p.stride + (dt * p.speed) / (l || 1)) % 1; }
       const slot = a ? a.slot : this.seen(p);
       if (!p.simple && (p.keen || d < this.split * this.split) && near.n < 60 && near.n < this.max) near.put(p, slot); else if (plain.n < this.max) plain.put(p, slot);
     }
-    near.end(); plain.end();
+    near.end(); plain.end(); this.held.end();
     POOL.send();
   }
+
+  /** For something somebody wears on a bone, such as a scarf on the chest: the frame of that bone after `update`. False if they are too far away to have a pose of their own. */
+  bone(p: Person, bone: Bone, m: THREE.Matrix4) { const a = this.acts.get(p); a?.bone(p, B[bone], m); return !!a; }
 
   /** Where somebody's palm is, in the world. */
   hand(p: Person, i: 0 | 1, out = new THREE.Vector3()) {
@@ -447,7 +468,7 @@ export class People {
   /** Put something into the frame of a bone (`B` in anim/rig.ts), for what hangs on somebody or is strapped to them. False while they are too far away to have bones of their own. */
   onBone(p: Person, bone: number, o: THREE.Object3D) { const a = this.acts.get(p); a?.hold(p, bone, o); return !!a; }
 
-  dispose() { People.crowds.delete(this); for (const p of [...this.acts.keys()]) this.leave(p); for (const b of [this.near, this.plain]) b.mesh.geometry.dispose(); }
+  dispose() { People.crowds.delete(this); this.held.dispose(); for (const p of [...this.acts.keys()]) this.leave(p); for (const b of [this.near, this.plain]) b.mesh.geometry.dispose(); }
 }
 
 const SKINS = [0xf3cfb3, 0xe3ad88, 0xc78a5f, 0x9a6038, 0x704327, 0x4b2c1c], HAIRS = [0x1f1a19, 0x2c1f18, 0x4e3020, 0x7a5232, 0xd8b36a, 0xa5482a, 0xa9a7a3];
