@@ -44,6 +44,7 @@ function damenArches(S: Shape) {
 }
 function damen(k: Kit) {
   const w = WAY.damen, p = over(k, w), D = p.draw, y = (s: number) => top(w, s), rod = 0x7d8488;
+  patch(k, w, -2.5, 3, -9.9, -7.1, C.SIDEWALK);
   for (const o of ARCH.o) {
     for (let i = 0; i < 10; i++) { const s = ARCH.mid - ARCH.half + (ARCH.half * 2 * (i + 1)) / 11, h = y(ARCH.mid) + hoop(s) - ARCH.r; D.box(s, h - 0.12, o, 0.34, 0.42, 0.2, RED, SHINE); D.cylZ(s, h - 0.32, o, 0.15, 0.3, 8, 0xb9bfc1, G); D.beam([s, h - 0.35, o], [s, y(s) + 0.3, o], 0.075, rod, G); D.cyl(s, o, y(s), y(s) + 0.75, 0.11, 0.06, 8, 0xb9bfc1, G); }
     // Feet: the tube goes down into a block of concrete, which stands on the bank.
@@ -84,6 +85,7 @@ function northCables(S: Shape, near = false) {
 }
 function north(k: Kit) {
   const w = WAY.north, p = over(k, w), D = p.draw, y = (s: number) => top(w, s), gray = 0xc9cecd; northCables(D, true);
+  patch(k, w, -3, 2.5, -12.4, -7.8, C.SIDEWALK);
   for (const o of PO) for (const s of PYLON) {
     const t = s < 70 ? -1 : 1, g = p.under(s, o); p.block([[s - 1, o - 0.7], [s + 1, o - 0.7], [s + 1, o + 0.7], [s - 1, o + 0.7]], y(s) - 1, y(s) + PH); D.box(s, y(s) + 0.12, o, 2.6, 0.3, 1.6, 0xb8b4aa, CUT, 'b');
     p.box(s, (g + 1.5) / 2 - 0.5, o, 3.4, g + 2.5, 3, 0xb8b1a2, CUT, 'b'); const e = s + t * 24; D.box(e, y(e) + 0.25, o, 4.2, 0.7, 1.3, 0xb8b4aa, CUT, 'b'); p.block([[e - 2.1, o - 0.65], [e + 2.1, o - 0.65], [e + 2.1, o + 0.65], [e - 2.1, o + 0.65]], y(e) - 0.4, y(e) + 0.6);
@@ -125,7 +127,7 @@ function halsted(k: Kit) {
   joists(D, w, 12, 53, 3.4, 0x47719c, 0.6); barrier(p, w, w.road[0] - 0.05, 3, 60, GALV, [[6.5, 10], [55, 58.5]]); barrier(p, w, w.road[1] + 0.05, 3, 60, GALV, [[6.5, 10], [55, 58.5]]);
   seams(k, w, [[-1.6, 1.4, [[-6.49, -6.46, 0], [-4.99, -5.04, 0], [-0.67, -0.66, 1], [-0.39, -0.39, 1], [3.92, 3.9, 0], [5.4, 5.38, 0]]], [55.6, 58, [[-5.15, -5.05, 0], [-3.65, -3.5, 0], [-0.11, -0.08, 1], [0.17, 0.2, 1], [3.72, 3.67, 0], [5.23, 5.15, 0]]]]);
   // North of the bridge the walk runs along the water, south of it the bank is steep.
-  guard(k, w, 1, [[-28, 11.2], [-7, 11.15], [0.4, 11.45]]); guard(k, w, -1, [[62.4, -11.25], [70, -11.2], [76.5, -10.7]], -8.2);
+  guard(k, w, 1, [[-28, 11.2], [-7, 11.15], [0.4, 11.45]]); guard(k, w, -1, [[62.4, -11.25], [70, -11.2], [76.5, -10.7]], -8.2); patch(k, w, -4, 3, -11.4, -8.7, C.SIDEWALK);
   D.box(20, y(20) - 0.55, w.edge[0] - 0.22, 1.1, 1.1, 0.06, 0xd22f35, 0); D.box(20, y(20) - 0.55, w.edge[1] + 0.22, 1.1, 1.1, 0.06, 0xd22f35, 0); // red boards that mark the channel
 }
 
@@ -184,7 +186,7 @@ function webster(k: Kit) {
   // Abutments of rough blocks, and a ledge of concrete before them.
   for (const [s, t] of [[4.4, 1], [61, -1]]) { p.box(s, 2.6, 0.2, 6, 8, 19.4, 0x9f9684, M.STONE, 'b'); p.box(s + t * 3.9, 0.7, 0.2, 2, 3.4, 18, 0xa79d88, CUT, 'b'); D.box(s, 6.62, 0.2, 6.3, 0.34, 19.8, 0xb9b09a, CUT); }
   for (const [x, z, r] of [[-1501, -164.4, 1.7], [-1454.2, -160.3, 1.7], [-1503, -185.4, 0.85], [-1461.5, -187.2, 0.85]]) piles(k, x, z, r, 1.9, Math.round(-x)); p.frame();
-  seams(k, w, [[3.2, 5.2, [[-0.13, -0.14, 1], [0.15, 0.14, 1]]]]); guard(k, w, 1, [[65.3, 9.2], [70, 8.9]], 6.2); hut(k, -1516.3, -186, turn(w), 2, 12.4, 7.7); hut(k, -1451.9, -165.8, turn(w), 0, 12.4, 7.65);
+  seams(k, w, [[3.2, 5.2, [[-0.13, -0.14, 1], [0.15, 0.14, 1]]]]); for (const [t, l, c] of [[1, [[65.3, 9.2], [70, 8.9]], 6.2], [1, [[-4, 9.6], [4.8, 9.45]], 5.9], [-1, [[65.3, -9.2], [73, -9.2]], -5.7]] as [1 | -1, XZ[], number][]) guard(k, w, t, l, c); hut(k, -1516.3, -186, turn(w), 2, 12.4, 7.7); hut(k, -1451.9, -165.8, turn(w), 0, 12.4, 7.65);
 }
 /** Tender's house of weathered cast concrete from 1916: pilasters, a heavy cornice, blind windows. The north-west one has been shut for years. */
 function hut(k: Kit, x: number, z: number, a: number, y0: number, y1: number, deck: number) {
@@ -261,16 +263,24 @@ function divisionEast(k: Kit) {
   // Steel plates on the roadway, worn blue and grey.
   for (let i = 0; i < 9; i++) { const s = 12 + i * 8.1, o = i % 2 ? -3.4 : 2.6; D.box(s, y(s) + 0.012, o, 2.6, 0.02, 1.5, 0x5f6f86, G, 'b'); }
   const [L, R] = edges(k, p, w), bars = barRail(GALV, 1.15, 0.22, 0); trace(D, w, L, -1, 2.4, bars); trace(D, w, R, 1, 2.4, bars); for (const side of [0, 1] as const) fascia(D, w, 3, 85, side, 0.05, -0.9, GALV, { code: 0, ribs: 3 });
-  joists(D, w, 6, 82, 3, dk, 0.6); seams(k, w, [[0.4, 2, [[-0.13, -0.14, 1], [0.15, 0.15, 1]]], [80.4, 82.8, [[-0.08, 0.07, 1], [0.08, 0.27, 1]]]]);
+  for (const t of [1, -1] as const) { guard(k, w, t, [[-6.8, t * 9.25], [0.7, t * 9.05]], t * 7.3); guard(k, w, t, [[80.9, t * 9.05], [87, t * 9.2]], t * 7.15); }
+  needles(k, 'east'); joists(D, w, 6, 82, 3, dk, 0.6); seams(k, w, [[0.4, 2, [[-0.13, -0.14, 1], [0.15, 0.15, 1]]], [80.4, 82.8, [[-0.08, 0.07, 1], [0.08, 0.27, 1]]]]);
   for (const s of [14, 73]) { bent(p, s, -8.8, 8.8, y(s) - 1.6, 6, (o) => Math.max(-1, p.under(s, o)), GALV); D.box(s, 0.4, 0, 2.4, 1.2, 19.2, 0x8d8779, CUT, 'b'); }
   for (const [x, z] of [[62.4, 1835.8], [23.4, 1835.2], [57, 1824.2], [27, 1814.5], [22.4, 1805.2], [58.6, 1804.8]]) piles(k, x, z, 0.9, 2.1, Math.round(x + z)); p.frame();
 }
+/** Needles of sidewalk that the map leaves in the road where three walks begin: bridge, along, across, and where the curb runs. They go, and road and curb close the gap. */
+const NEEDLES: [string, number, number, number, number, number][] = [['east', -6.35, -5.7, 5.2, 7.18, 7.15], ['east', 87.6, 88.3, -7.2, -6.5, -7.12], ['fullerton', -0.02, 0.62, 8.1, 8.83, 8.8]];
+function needles(k: Kit, name: string) {
+  const w = WAY[name], p = over(k, w); for (const [n, s0, s1, o0, o1, c] of NEEDLES) if (n === name) { const t = Math.sign(c), m = (s0 + s1) / 2, [x, z] = spot(w, m, c - t * 0.8); patch(k, w, s0 - 0.4, s1 + 0.4, t > 0 ? o0 - 0.1 : c + 0.05, t > 0 ? c - 0.05 : o1 + 0.1); p.draw.box(m, k.g.world.surface(x, z).y - 0.03, c + t * 0.1, s1 - s0 + 0.1, 0.24, 0.24, 0xdcd4c4, CUT); }
+}
+/** The parapet of the plain girder bridges, with a pipe on it. */
+const STONEWARE = parapet(0xcabd9f, 0.8, 0x8a9396, 1.05);
 
 // ------------------------------------------- Fullerton and Diversey ----
 /** Plain girder bridges of the last decades: painted steel, a tan parapet with a pipe on it, wall piers with round ends. */
 function plain(k: Kit, w: Way, piers: number[], paint: number, lamps: number[], drums: number[][], skew = 0) {
-  const p = over(k, w), D = p.draw, y = (s: number) => top(w, s), l = long(w), m = (w.edge[0] + w.edge[1]) / 2, half = (w.edge[1] - w.edge[0]) / 2, [L, R] = edges(k, p, w), wall = parapet(0xcabd9f, 0.8, 0x8a9396, 1.05);
-  trace(D, w, L, -1, 3.2, wall); trace(D, w, R, 1, 3.2, wall);
+  const p = over(k, w), D = p.draw, y = (s: number) => top(w, s), l = long(w), m = (w.edge[0] + w.edge[1]) / 2, half = (w.edge[1] - w.edge[0]) / 2, [L, R] = edges(k, p, w);
+  trace(D, w, L, -1, 3.2, STONEWARE); trace(D, w, R, 1, 3.2, STONEWARE);
   for (let o = -half + 0.35; o <= half - 0.3; o += (half * 2 - 0.7) / 7) for (let i = 0; i < 8; i++) { const a = 3 + ((l - 6) * i) / 8, b = 3 + ((l - 6) * (i + 1)) / 8; strut(D, [a, y(a) - 1.55, m + o], [b, y(b) - 1.55, m + o], 0.12, 1.1, paint); strut(D, [a, y(a) - 2.08, m + o], [b, y(b) - 2.08, m + o], 0.5, 0.07, paint); }
   for (const s of piers) wallPier(p, s, w.edge[0] + 0.8, w.edge[1] - 0.8, y(s) - 2.05, 1.7, 0xc2b698, -1.4, skew);
   for (const s of [1.8, l - 1.8]) p.box(s, y(s) / 2 - 1.2, m, 2, y(s) + 0.4, half * 2 - 0.2, 0xc2b698, CUT, 'b');
@@ -361,6 +371,7 @@ export function crossings(g: Game) {
   for (const n of Object.keys(WAY)) claim(g, WAY[n], n === 'diversey' ? { to: 78 } : { join: n === 'halsted' || n === 'swing' }); // a footbridge joins Diversey at its east end; two slabs lie off the street at their ends
   // A scrap of curb in the crosswalk on Division, and the median a hand wide between its two directions, where the middle truss does not stand.
   g.world.clearing([[-668, 1838], [-662, 1838], [-662, 1841.5], [-668, 1841.5]], { trees: false, furniture: false, cars: false, raised: -1, beside: true });
+  for (const [n, s0, s1, o0, o1] of NEEDLES) g.world.clearing([[s0, o0], [s1, o0], [s1, o1], [s0, o1]].map(([s, o]) => spot(WAY[n], s, o)), { trees: false, furniture: false, cars: false, raised: -99 });
   for (const beside of [false, true]) g.world.clearing([[-0.3, 0], [31.6, 0], [31.6, 0.9], [-0.3, 0.9]].map(([s, o]) => spot(WAY.west, s, o)), { trees: false, furniture: false, cars: false, raised: -99, beside });
   group(g, 'cortlandroad', ...spot(WAY.cortland, long(WAY.cortland) / 2, 0), 'chunk', (k) => pave(k, WAY.cortland)); // a site of its own, so that no frame has to build it all
   for (const [n, S, O] of LIGHT) for (const s of S) for (const o of O) g.world.lamp(...spot(WAY[n], s, o), 22, n === 'east' ? 120 : 200);
@@ -372,7 +383,7 @@ export function crossings(g: Game) {
   group(g, 'damenbridge', -2333.5, -895, 'chunk', damen); group(g, 'northbridge', -565, 1023, 'chunk', north); group(g, 'halstedbridge', 166, 2000, 'chunk', halsted);
   group(g, 'ashlandbridge', -1534, -245, 'chunk', ashland); group(g, 'websterbridge', -1482, -175, 'chunk', webster);
   group(g, 'divisionwest', -615, 1832, 'chunk', divisionWest); group(g, 'divisioneast', 44, 1820, 'chunk', divisionEast);
-  group(g, 'fullertonbridge', -2024, -563, 'chunk', (k) => { plain(k, WAY.fullerton, [36.6, 67.5], 0x6f7a74, [16, 38, 60, 82], [[-2005.6, -547.6, 2.7], [-2040.2, -580.7, 2.2], [-2038.7, -545.2, 1.3]]); seams(k, WAY.fullerton, [[6.4, 8.6, [[-1.51, -1.51, 0], [1.4, 1.4, 1], [1.68, 1.68, 1]]], [90.6, 93.8, [[-0.15, -0.14, 1], [0.13, 0.14, 1]]]]); });
-  group(g, 'diverseybridge', -2712, -1359, 'chunk', (k) => { plain(k, WAY.diversey, [32.7, 67.2], MAROON, [14, 34, 54, 72], [[-2687.2, -1345, 1.7], [-2723.1, -1345.4, 1.75], [-2735.5, -1374.7, 1.7], [-2699.9, -1373.9, 1.7]], 0.35); guard(k, WAY.diversey, -1, [[0.5, -10.35], [5.2, -10.3]]); seams(k, WAY.diversey, [[92.8, 96.2, [[-0.16, -0.13, 1], [0.12, 0.15, 1]]]]); });
+  group(g, 'fullertonbridge', -2024, -563, 'chunk', (k) => { plain(k, WAY.fullerton, [36.6, 67.5], 0x6f7a74, [16, 38, 60, 82], [[-2005.6, -547.6, 2.7], [-2040.2, -580.7, 2.2], [-2038.7, -545.2, 1.3]]); seams(k, WAY.fullerton, [[6.4, 8.6, [[-1.51, -1.51, 0], [1.4, 1.4, 1], [1.68, 1.68, 1]]], [90.6, 93.8, [[-0.15, -0.14, 1], [0.13, 0.14, 1]]]]); guard(k, WAY.fullerton, 1, [[2.2, 11.1], [7.9, 11.05]], 8.85, STONEWARE); patch(k, WAY.fullerton, 4, 10, -12.2, -9, C.SIDEWALK); patch(k, WAY.fullerton, 89, 94.5, -12, -9, C.SIDEWALK); needles(k, 'fullerton'); });
+  group(g, 'diverseybridge', -2712, -1359, 'chunk', (k) => { plain(k, WAY.diversey, [32.7, 67.2], MAROON, [14, 34, 54, 72], [[-2687.2, -1345, 1.7], [-2723.1, -1345.4, 1.75], [-2735.5, -1374.7, 1.7], [-2699.9, -1373.9, 1.7]], 0.35); seams(k, WAY.diversey, [[92.8, 96.2, [[-0.16, -0.13, 1], [0.12, 0.15, 1]]]]); guard(k, WAY.diversey, -1, [[-3.5, -10.3], [5.3, -10.15]], -6.85, STONEWARE); guard(k, WAY.diversey, -1, [[93.2, -10.45], [99, -10.5]], -6.85, STONEWARE); });
   group(g, 'swingbridge', -458, 1077, 'chunk', swing); group(g, 'bloomingdalebridge', -1108, 476, 'chunk', bloomingdale); group(g, 'cortland', -1185, 337, 'chunk', cortland);
 }
