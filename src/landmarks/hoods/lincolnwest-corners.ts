@@ -3,6 +3,7 @@ import { cornice, shellTop, win } from '../exteriors/facade';
 import { blade, box, write, type Kit } from '../exteriors/kit';
 import { bar, flat, roofed, skirt, type XZ } from '../exteriors/roofs';
 import { mine } from '../exteriors/facade';
+import { walk } from '../exteriors/houses';
 import { doorway } from './lincolnwest-church';
 import { flight } from './parts/schools';
 import { DARK, long, oriel, Q, turret, type Oriel } from './lincolnwest-parts';
@@ -165,6 +166,7 @@ function pair(k: Kit, a: XZ, b: XZ, y: number, kind: 'twin' | 'tower' | 'gable')
     else { D.box(0.18, E / 2 - 0.3, 0, 0.16, E - 0.9, 5.4, br, M.BRICK, 'k'); for (const s of [1, -1]) D.box(0.2, E / 2 - 0.3, s * 2.75, 0.2, E - 0.9, 0.3, cr, M.CONCRETE, 'k'); const t = E + 0.25; D.quad([0.95, t, 3.6], [0.95, t, -3.6], [0.95, t + 1.35, 0], [0.95, t + 1.35, 0], iron); for (const s of [1, -1]) { D.beam([1, t, s * 3.75], [1, t + 1.45, 0], 0.26, 0x35373a); D.quad([1, t + 0.04, s * 3.7], [-1.6, t + 0.04, s * 3.7], [-1.6, t + 1.45, 0], [1, t + 1.45, 0], sl, M.SHINGLE, true); } D.box(1, t + 1.5, 0, 0.3, 0.5, 0.5, iron); }
     if (kind === 'twin') dormer(0.25, E + 0.2, 1.5, 1.9);
   }
+  for (const z of kind === 'tower' ? [2.75, -2.75] : [0]) { const [x0, , z0] = p.world(4, 0, z), [x1, , z1] = p.world(7.5, 0, z); walk(k, [[x0, z0], [x1, z1]], kind === 'tower' ? 1.2 : 2.2); }
 }
 export function bissellRow(k: Kit) {
   pair(k, [-201.2, -3.6], [-201.2, -17.4], 5.81, 'gable'); pair(k, [-201.6, -19.5], [-201.6, -32.9], 5.9, 'gable'); pair(k, [-202, -35.1], [-202.2, -48.4], 5.89, 'tower'); pair(k, [-202.3, -50.3], [-202.6, -63.9], 5.89, 'twin');
