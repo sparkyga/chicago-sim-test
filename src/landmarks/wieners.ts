@@ -7,7 +7,7 @@ import { Counter } from './wieners/counter';
 import { Carry, NAMES } from './wieners/food';
 import { Rush } from './wieners/rush';
 import { leaves } from './wieners/rush/leaves';
-import { Scene } from './wieners/rush/scene';
+import { type Scene, scene } from './wieners/rush/scene';
 import { AT, builder, seats, stand } from './wieners/stand';
 
 const HOUR = new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: 'America/Chicago' });
@@ -34,8 +34,10 @@ export function wieners(g: Game) {
   leaves(g);
   rush.home = () => { ro.y = AT.y; [ro.x, , ro.z] = post[late() ? 1 : 0]; };
   g.sites.add({ id: 'wieners:night', x: AT.x, z: AT.z - 8, r: 45, build: () => {
-    const S = new Scene(g), root = new THREE.Group(); rush.scene = S; S.crowd.show(late()); root.position.set(AT.x, AT.y, AT.z); root.rotation.y = AT.a; root.add(S.root);
-    return { root, dispose: () => { if (rush.on) g.leaveAct(); rush.scene = null; S.dispose(); } };
+    // Made a little with every picture, and shown when the graphics chip is ready for it.
+    const root = new THREE.Group(); let work: ReturnType<typeof scene> | null = scene(g), S: Scene | null = null, gone = false; root.position.set(AT.x, AT.y, AT.z); root.rotation.y = AT.a;
+    const show = () => { if (gone || !S) return; root.add(S.root); S.crowd.show(late()); rush.scene = S; };
+    return { root, update: () => { const r = work?.next(); if (!r?.done) return; work = null; S = r.value; const w = g.sites.warm?.(S.root); if (w) w.then(show, show); else show(); }, dispose: () => { gone = true; if (rush.on) g.leaveAct(); rush.scene = null; S?.dispose(); } };
   } });
   const [cx, , cz] = at(-6.45, 0, -4.9);
   g.locals.add({
@@ -104,8 +106,8 @@ export function wieners(g: Game) {
     const window = Math.hypot(lx - 0.45, lz + 7.95), inside = lx < -0.2 && lx > -4.9 && lz > -6.2 && lz < -2.1 ? Math.hypot(lx + 1.7, lz + 6.0) : 99, q = lx > 0 ? window : inside;
     // With food in hand a table comes first.
     if (q < (carry.dish ? 1.5 : 2.3)) g.prompts.offer({ label: carry.dish ? 'Say something' : 'Order', dist: carry.dish ? q + 0.6 : Math.max(0.2, q * 0.6), act: () => void counter.order() });
-    // The hat lies on the shelf at the other end of the window.
-    if (can && lx > 0) { const q = Math.hypot(lx - 0.45, lz + 8.95); if (q < 1.9) g.prompts.offer({ label: 'Put on the paper hat', dist: Math.max(0.15, q * 0.6), act: () => rush.begin() }); }
+    // The hat lies on the shelf at the other end of the window. Nobody works with their mouth full.
+    if (can && lx > 0 && !carry.dish) { const q = Math.hypot(lx - 0.45, lz + 8.95); if (q < 1.9) g.prompts.offer({ label: 'Put on the paper hat', dist: Math.max(0.15, q * 0.6), act: () => rush.begin() }); }
     let best: (typeof spots)[number] | null = null, bd = 1.7;
     for (const s of spots) { const k = Math.hypot(s.x - P.x, s.z - P.z); if (k < bd) { bd = k; best = s; } }
     if (best) { const s = best, f = carry.dish; g.prompts.offer({ label: f ? `Sit down with your ${NAMES[f]}` : 'Sit down', dist: bd + 0.3, act: () => eat(s) }); }

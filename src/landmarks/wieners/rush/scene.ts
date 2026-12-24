@@ -13,7 +13,7 @@ import { Board, lying, paperHat } from './leaves';
 import { food, LIGHT, pill, S } from './light';
 import { Model, type P3 } from './model';
 import { N } from './orders';
-import { along, GAP, HUT, MID, SILL, TOP, TRACK, TUB } from './place';
+import { along, GAP, MID, SILL, TOP, TRACK, TUB } from './place';
 import { BEATS, BOTTLE, type Bar } from './shift';
 
 /** Everything one sees behind the counter, worked out from the bars of the shift and the time: nothing here decides anything. */
@@ -45,30 +45,44 @@ export const leaves = (b: Bar) => b.at - b.beat * (1 - REST);
 interface Served { bar: Bar | null; dog: Dog; drop: number[]; red: number; red_: THREE.Mesh }
 interface Flight { mesh: THREE.Mesh; from: P3; to: P3; t0: number; t1: number; high: number; turn: number; then?: () => void }
 
+/** Everything that takes a while to model. */
+interface Made { kitchen: Kitchen; plain: THREE.BufferGeometry; tops: THREE.BufferGeometry[]; red: THREE.BufferGeometry; arms: Arms }
+/** Makes a scene, a few milliseconds at a time: call it once a picture until it is done. */
+export function* scene(g: Game): Generator<void, Scene> {
+  const kitchen = new Kitchen(); yield* kitchen.make(); yield;
+  const plain = bun().geometry(), tops: THREE.BufferGeometry[] = []; yield;
+  for (const f of TOPPING) { tops.push(f().geometry()); if (tops.length % 3 === 0) yield; }
+  const red = TOPPING[0]().geometry(); yield;
+  const arms = new Arms(g.store.data.look); yield;
+  return new Scene(g, { kitchen, plain, tops, red, arms });
+}
+
 export class Scene {
   readonly root = new THREE.Group();
-  readonly kitchen = new Kitchen();
+  readonly kitchen: Kitchen;
   readonly crowd: Crowd;
-  private arms: Arms | null = null;
+  private arms: Arms;
   private paper = food('paper', { both: true }); private skin = food('dog', { skip: 0b00001 });
   private served: Served[] = []; private held: THREE.Mesh[] = []; private squeeze: THREE.Mesh; private shake: THREE.Mesh; private stand: THREE.Mesh; private salt: THREE.Mesh;
   private red = new THREE.Group(); private chain: THREE.Mesh;
+  /** How often somebody has reached into a tub. What is in it gets less, and is full again for the next shift. */
+  private used: number[] = Array(N).fill(0);
   private spill: THREE.Mesh[] = []; private spilt: number[] = Array(N).fill(-9);
   private packet: THREE.BufferGeometry; private flying: Flight[] = []; readonly sill: THREE.Mesh[] = []; private pack: THREE.Mesh[] = [];
   private face: number[] = Array(N).fill(0); private want: number[] = Array(N).fill(0); private pulse: number[] = Array(N).fill(-9);
   private flakes: THREE.Points; private steam: ReturnType<typeof steam>; private hat: THREE.Mesh; readonly best = new Board();
-  private led: { mesh: THREE.Mesh; map: THREE.CanvasTexture; n: number };
+  private led: { mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial>; map: THREE.CanvasTexture; n: number };
   /** The picture is higher than wide: then the tubs go by behind the dog, instead of the dog along the tubs. */
   tall = false;
   private playing = false;
   private pressed = -9; private body = MID; private slide = 0; private flash = -9; private grab = -9;
   private r: P3 = [0, 0, 0]; private l: P3 = [0, 0, 0]; private jump = true;
 
-  constructor(private g: Game) {
-    const { root, kitchen: K, paper, skin } = this;
-    root.add(K.root);
-    const first = new Dog(skin, paper), red = TOPPING[0]();
-    { const q = red.geometry(), c = q.getAttribute('pcol') as THREE.BufferAttribute; for (let i = 0; i < c.count; i++) c.setXYZ(i, 0.93, 0.08, 0.05); for (const [i, d] of [first, new Dog(skin, paper, first)].entries()) { const m = new THREE.Mesh(q, skin); m.position.set(0.001, 0.0035, 0.004); m.scale.set(1.25, 1.06, 1.03); m.visible = false; d.group.add(m); d.group.scale.setScalar(BIG); d.group.visible = false; root.add(d.group); this.served.push({ bar: null, dog: d, drop: Array(N).fill(-9), red: -9, red_: m }); void i; } }
+  constructor(private g: Game, made: Made) {
+    const { root, paper, skin } = this, K = (this.kitchen = made.kitchen);
+    this.arms = made.arms; root.add(K.root, this.arms.root);
+    const first = new Dog(skin, paper, made);
+    { const q = made.red, c = q.getAttribute('pcol') as THREE.BufferAttribute; for (let i = 0; i < c.count; i++) c.setXYZ(i, 0.93, 0.08, 0.05); for (const [i, d] of [first, new Dog(skin, paper, made)].entries()) { const m = new THREE.Mesh(q, skin); m.position.set(0.001, 0.0035, 0.004); m.scale.set(1.25, 1.06, 1.03); m.visible = false; d.group.add(m); d.group.scale.setScalar(BIG); d.group.visible = false; root.add(d.group); this.served.push({ bar: null, dog: d, drop: Array(N).fill(-9), red: -9, red_: m }); void i; } }
     for (let i = 0; i < N; i++) {
       const h = new THREE.Mesh(first.tops[i].geometry, skin); h.visible = false; root.add(h); this.held.push(h);
       const s = new Shape(), k = [0xf6bd10, 0x1fd052, 0xfffdf4, 0xe2452e, 0x86a03c, 0xbdd243, 0xf3eed6][i]; for (const [x, z, a] of [[0, 0, 0.021], [0.016, 0.018, 0.012], [-0.014, 0.02, 0.010], [0.012, -0.022, 0.011], [-0.02, -0.012, 0.008]]) s.ball(x, 0.001, z, a, 0.0045, a * 0.9, 9, k, i === 1 ? S.NEON : S.WET, 0);
@@ -122,19 +136,19 @@ export class Scene {
     for (const m of [...this.sill, ...this.pack, ...this.held, ...this.spill, this.squeeze, this.shake, this.flakes, this.led.mesh]) m.visible = false;
     this.stand.visible = this.salt.visible = true; this.flying = []; this.spilt.fill(-9);
     this.kitchen.home(this.tall); this.kitchen.tubs.forEach((t) => { t.fill.position.y = 0; t.card.scale.setScalar(1); });
-    if (this.arms) this.arms.root.visible = false;
+    this.arms.root.visible = false;
     this.red.position.set(TRACK, HIGH(this.tall), along(BOTTLE)); this.red.rotation.set(0, 0, 0); this.red.visible = true;
     LIGHT.uGlow.value.set(1, 1, 0); for (let i = 0; i < 5; i++) pill(i, 0, 0, 0, 0, 0, 0, 0);
   }
   begin(look: Look) {
     this.rest(); this.playing = true; this.given = -1; this.jump = true; this.want.fill(1); this.face.fill(1); this.pressed = this.flash = this.grab = -9; this.pulse.fill(-9); this.body = MID;
-    if (!this.arms) { this.arms = new Arms(look); this.root.add(this.arms.root); } else this.arms.wear(look);
+    this.arms.wear(look); this.used.fill(0);
     this.arms.root.visible = true; this.hat.visible = false; this.count(0);
   }
 
   // ---------------------------------------------------------------- it happens --
   private of(b: Bar): Served { const s = this.served[((b.n % 2) + 2) % 2]; if (s.bar !== b) { s.bar = b; s.drop.fill(-9); s.red = -9; } return s; }
-  put(b: Bar, i: number, T: number) { this.of(b).drop[i] = T; this.pressed = T; this.pulse[i] = T; }
+  put(b: Bar, i: number, T: number) { this.kitchen.tubs[i].fill.position.y = -0.034 * min(1, ++this.used[i] / 34); this.of(b).drop[i] = T; this.pressed = T; this.pulse[i] = T; }
   wrong(T: number) { this.flash = T; }
   touched(b: Bar, T: number) { this.of(b).red = T; this.pressed = this.grab = T; }
   /** Something falls beside a tub: `u` in beats of the bar. */
@@ -236,7 +250,7 @@ export class Scene {
   }
 
   private hands(dt: number, T: number, bars: (Bar | null)[], main: Bar | null, tall: boolean) {
-    const A = this.arms; if (!A) return;
+    const A = this.arms;
     const R: Hand = RIGHT, L: Hand = LEFT, mid = tall ? MID : along(1.6); let rx: number, ry: number, rz: number, lx: number, ly: number, lz: number, grip = 0.62, lift = 0, have = -1;
     // The next dog, if its time has come, or this one.
     let b = main && (main.stop === undefined || T - main.stop < 0.42) ? main : null, u = b ? (T - b.at) / b.beat : -9;
@@ -291,13 +305,14 @@ export class Scene {
     const wide = aspect > 1.95, fov = clamp((2 * atan(0.775 / aspect) * 180) / PI, 33, 62) + (wide ? 2.6 : 0), low = wide ? 46.6 : 49.2;
     return { x: -2.15, y: 2.02, z: MID + 0.10 + 0.05 * (this.body - 0.215 - MID), pitch: -(low - fov / 2) * (PI / 180), fov };
   }
+  /** Once somebody has served thirty, the sign blinks with the beat. */
+  blink(on: boolean) { if (this.led.mesh.visible || !on) this.led.mesh.material.color.setScalar(on ? 0.42 : 1); }
   /** The sign with the number, if there is room for it: a phone has the panel in that corner. */
   sign(room: boolean) { const m = this.led.mesh; m.visible = room; if (room) { m.position.set(-0.3, 1.74, along(-0.15)); m.scale.setScalar(0.82); m.rotation.set(0, -PI / 2 + 0.49, 0); } }
 
-  dispose() { this.arms?.dispose(); this.crowd.dispose(); this.kitchen.dispose(); this.flakes.geometry.dispose(); }
+  dispose() { this.arms.dispose(); this.crowd.dispose(); this.kitchen.dispose(); this.flakes.geometry.dispose(); }
 }
 const HOLD: P3 = [0, 0, 0], RIGHT: Hand = { at: [0, 0, 0], palm: [0.15, -1, -0.1], tips: [0.75, -0.65, -0.15], grip: 0.5 }, LEFT: Hand = { at: [0, 0, 0], palm: [0.3, -0.5, 1], tips: [0.75, -0.35, 0.4], grip: 0.25 };
-void bun; void HUT;
 
 /** Steam that curls into the light: over the bun warmer in the corner, over the dog on the counter, and out of the window while nobody works. */
 function steam() {

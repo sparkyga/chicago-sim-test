@@ -4,7 +4,6 @@ import { Shape } from '../../../world/build/shape';
 import { M } from '../../../game/art';
 import { dice } from '../../shows/kit';
 import { cardAt, cards } from './art';
-import { bun, TOPPING } from './fare';
 import { food, S } from './light';
 import { mixed, Model, type P3 } from './model';
 import { N } from './orders';
@@ -88,17 +87,19 @@ export class Kitchen {
   readonly root = new THREE.Group();
   readonly tubs: Tub[] = [];
   /** The seven tubs and the cover after them, for a rail that runs in a circle; and the cover at the other end of a counter that stands still. */
-  readonly rail: THREE.Object3D[] = []; private spare: THREE.Mesh;
+  rail: THREE.Object3D[] = []; private spare!: THREE.Mesh;
   readonly wet = food('food'); readonly steel = food('steel');
   private sheet = cards();
   readonly faces = decalMaterial(this.sheet, 0.42);
 
-  constructor() {
+  /** Made in steps, a tub at a time: whoever walks up to the hut should not notice. */
+  *make(): Generator<void> {
     const { root, wet } = this;
     this.faces.userData.own = true;
     root.add(new THREE.Mesh(steel().geometry(), this.steel));
     const P = pan().geometry();
     for (let i = 0; i < N; i++) {
+      yield;
       const g = new THREE.Group(), fill = new THREE.Mesh(FILL[i]().geometry(), wet), card = new THREE.Mesh(prism(i), this.faces);
       g.position.set(TUB, TOP, along(i)); card.position.set(0.215, 0.085, 0);
       g.add(new THREE.Mesh(P, this.steel), fill, card); root.add(g);
@@ -168,11 +169,11 @@ export class Dog {
   readonly paper: Paper;
   readonly tops: THREE.Mesh[] = [];
   readonly plain: THREE.Mesh;
-  constructor(wet: THREE.Material, sheet: THREE.Material, share?: Dog) {
+  constructor(wet: THREE.Material, sheet: THREE.Material, made: { plain: THREE.BufferGeometry; tops: THREE.BufferGeometry[] }) {
     this.paper = new Paper(sheet);
-    this.plain = new THREE.Mesh(share ? share.plain.geometry : bun().geometry(), wet); this.plain.position.y = 0.002;
+    this.plain = new THREE.Mesh(made.plain, wet); this.plain.position.y = 0.002;
     this.group.add(this.paper.mesh, this.plain);
-    for (let i = 0; i < N; i++) { const t = new THREE.Mesh(share ? share.tops[i].geometry : TOPPING[i]().geometry(), wet); t.position.y = 0.002; t.visible = false; this.tops.push(t); this.group.add(t); }
+    for (let i = 0; i < N; i++) { const t = new THREE.Mesh(made.tops[i], wet); t.position.y = 0.002; t.visible = false; this.tops.push(t); this.group.add(t); }
     this.group.position.set(TRACK, TOP, along(-1));
   }
 }

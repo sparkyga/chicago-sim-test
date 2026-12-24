@@ -1,5 +1,5 @@
 import { audio } from '../../../core/audio';
-import { CHORUS, N } from './orders';
+import { CHORUS } from './orders';
 import type { Bar } from './shift';
 
 /** The music of a night shift, made of the kitchen: an upright bass, brushes that are a lid and a dish towel, and everybody who joins in. A blues of twelve bars in F with straight
@@ -141,4 +141,3 @@ export class Band {
   /** The last note. */
   close() { if (!this.c) return; const t = this.now + 0.02; this.tone(t, hz('F2'), 0.13, 1.1, { dry: true }); this.tone(t, hz('F3'), 0.055, 0.7, { type: 'triangle', dry: true }); this.tone(t, hz('C4'), 0.035, 0.7, { type: 'triangle', dry: true }); this.hiss(t, 6000, 0.7, 0.06, 0.5, { type: 'highpass', dry: true }); }
 }
-void N;
