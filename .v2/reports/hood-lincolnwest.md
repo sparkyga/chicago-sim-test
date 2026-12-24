@@ -1,6 +1,6 @@
 # Lincoln Park south of Fullerton, west of Halsted
 
-253 pages in `src/world/book/lincolnwest.ts`; made by hand in `src/landmarks/hoods/lincolnwest-church.ts`, `-park.ts`, `-corners.ts` (turrets and bays of pressed metal in `-parts.ts`).
+255 pages in `src/world/book/lincolnwest.ts`; made by hand in `src/landmarks/hoods/lincolnwest-church.ts`, `-park.ts`, `-corners.ts` (turrets and bays of pressed metal in `-parts.ts`).
 Pictures: `hood-lincolnwest-1.jpg`, `hood-lincolnwest-2.jpg`. Scores are mine, 0 to 10, against photographs.
 
 | Building | Seen in | What was done | Before | After |
@@ -17,8 +17,9 @@ Pictures: `hood-lincolnwest-1.jpg`, `hood-lincolnwest-2.jpg`. Scores are mine, 0
 | 1024 W Armitage | 5 photos | turret with dome, bays, pediments | 4 | 8 |
 | 1170, 1134, 1130, 1112, 1101 W Armitage | 2 to 5 photos each | turrets, bays, gable, stone door | 4 | 8 |
 | 2000-2010 N Clifton | 5 photos | two turrets, bays, arches, white corner | 3 | 8 |
-| 907 to 939 W Armitage and 1967 N Bissell | 6 photos | green, red, blue and mint fronts, mansard, stone tower beside the L | 4 | 8 |
+| 907 to 939 W Armitage and 1967 N Bissell | 6 photos | green, blue, grey and mint fronts, mansard, stone tower beside the L | 4 | 8 |
 | 901, 924, 934, 948 W Armitage | 1 to 3 photos | turrets and oriels; colours of 948 guessed (one picture from the 1960s) | 4 | 7 |
+| 814-816 W Armitage | 4 photos | both houses, the veranda, the canopy, planters | 4 | 8 |
 | 808, 850, 852, 856, 825 W Armitage, 2006 N Sheffield, 1008 | 1 to 2 photos | bays, turrets, scrolls | 4 | 7 |
 | 1125 W Belden, 1920 N Seminary, 922 W Webster, 962 W Dickens, Willow and Bissell | 1 to 3 photos | turrets, bays | 4 | 8 |
 | Armitage Tower of the CTA | one photo | glass cabin under a flat roof | 2 | 7 |
@@ -42,5 +43,5 @@ SWEEP
 - Lincoln Park west of Halsted: the tower of Saint James is 26 m high, 33 m with its spirelet, by estimate from a photograph, the survey only gives the roof. The map draws the church with a block before its front that no photograph shows; it is left out.
 - The upper floors of Saint James School are guessed: the only photograph shows its corner on the ground.
 - 1967 N Bissell keeps the old front of the Lindau building; the name itself is not on it.
-- The turrets of Armitage Avenue have the colours of photographs from 2006 to 2022, whichever was the newest; some have been repainted since.
+- The turrets of Armitage Avenue have the colours of photographs from 2006 to 2022, whichever was the newest; some have been repainted since (921 was red until about 2010).
 - Street trees right in front of the turrets are left out.

@@ -63,13 +63,13 @@ export function bissell(k: Kit) {
   bays(k, [-168.4, 198.5], [-164.4, 198.4], 5.47, { w: 4.3, d: 0.6, square: true, y0: 4.7, y1: 12.9, sills: [5.4, 8.9], h: 2, body: 0x37383a, trim: 0x4b4d50, panel: 0x2f3032, frame: 0x6c6e70, pair: true, hat: 'tall', roof: 0x4a4b4e }, [2]);
   turret(k, -231.6, 198, 5.41, { r: 2.35, n: 8, y0: 4.7, y1: 12.9, sills: [5.4, 8.9], h: 2, body: 0x4a4b4a, trim: 0x5d5e5c, panel: 0x414241, frame: 0x8d8c86, to: Q / 2, span: 1.8, bowl: 0.6, crown: 'cone', top: 3.6, roof: 0x47494c });
 }
-/** The row south-east of Bissell: green, red, blue, mint. Nothing else in the city is as colourful. */
+/** The row south-east of Bissell: green, blue with gold, grey-blue, mint. Nothing else in the city is as colourful. */
 export function lindau(k: Kit) {
   const g = 0x2f5144;
   turret(k, -169.1, 218.2, 5.41, { r: 2.5, y0: 4.7, y1: 15.3, sills: [5.4, 8.7, 12.1], h: 2.1, body: g, trim: 0x3b6152, panel: 0x29493d, frame: 0xd9d6c8, lines: 0xddd3b2, to: -Q * 1.5, bowl: 0.8, roof: 0x2b453b });
   pediment(k, [-161.1, 217], [-168.1, 217.1], 5.41 + 14.7, 2.9, 5, 1.9, g, 0x3b6152); pediment(k, [-161.1, 217], [-168.1, 217.1], 5.41 + 13, 2.9, 3.4, 1.4, 0x29493d, 0xb9b08f, true);
   const N = { w: 3.5, y0: 4.7, y1: 11.7, sills: [5.4, 8.7], h: 2, pair: true };
-  bays(k, [-150.8, 217.3], [-161.1, 217.7], 5.61, { ...N, body: 0x9a3d36, trim: 0x84322d, panel: 0xe3d7bd, frame: 0x6f2a26, hat: 'hip', roof: 0xb0503f }, [2.4, 7.7]);
+  bays(k, [-150.8, 217.3], [-161.1, 217.7], 5.61, { ...N, body: 0x3c5078, trim: 0x4d628c, panel: 0xc9a85c, frame: 0xd8d6cc, hat: 'hip', roof: 0x5a6680 }, [2.4, 7.7]);
   const p = bays(k, [-141.6, 217.1], [-150.8, 217.3], 5.58, { ...N, w: 3.3, body: 0x8593a3, trim: 0x9ba7b4, panel: 0x74828f, frame: 0xc6ccd0 }, [2.3, 6.9]), D = p.frame().draw;
   for (const z of [2.3, -2.3]) { D.box(0.5, 12.05, z, 0.24, 0.6, 1.3, 0x8593a3); D.ball(0.5, 12.7, z, 0.12, 0.5, 0.42, 8, 0x9ba7b4); D.cyl(0.5, z, 13.1, 13.6, 0.09, 0.02, 6, 0x9ba7b4); for (const s of [1, -1]) D.ball(0.5, 12.35, z + s * 0.62, 0.1, 0.26, 0.26, 8, 0x9ba7b4); }
   turret(k, -133, 218, 5.54, { r: 2.15, y0: 4.7, y1: 11.9, sills: [5.4, 8.8], h: 2, body: 0xb5cfc4, trim: 0xc9ddd3, panel: 0xa7c3b7, frame: 0x4a5a55, to: -Q / 2, bowl: 0.7, crown: 'dome', roof: 0x9fc2b4 });
@@ -255,4 +255,15 @@ export function clybourn(k: Kit) {
     }
     p.frame(); flat(D, [[0.3, w / 2], [0.3, -w / 2], [0.3 - d, -w / 2], [0.3 - d, w / 2]], H + 0.1, 0x77736a);
   }
+}
+
+/** 814 and 816 W Armitage: two brick houses behind one glass veranda with a dark red roof, where a famous restaurant was; the canopy, white planters with yew. */
+export function veranda(k: Kit) {
+  const p = k.wall(55.5, 190.6, 70.1, 190.5, 5.75), D = p.draw, wh = 0xe9e7e0, red = 0x7c2230, l = 14.4, x = 2.3;
+  for (const s of [1, -1]) { const z = s * (l / 4 + 0.6), w = l / 2 - 1.2; D.quad([x, 0.9, z + w / 2], [x, 0.9, z - w / 2], [x, 3.4, z - w / 2], [x, 3.4, z + w / 2], 0x4a5559, M.WINDOW, true); D.box(x, 0.4, z, 0.2, 1.1, w, wh, M.CONCRETE, 'b'); for (let i = 0; i <= 5; i++) D.box(x, 2.1, z - w / 2 + (w * i) / 5, 0.09, 2.6, 0.09, wh, 0, 'tb'); for (const y of [0.95, 2.15, 3.4]) D.box(x, y, z, 0.1, 0.09, w, wh); D.quad([0.05, 0.9, z + s * w / 2], [x, 0.9, z + s * w / 2], [x, 3.4, z + s * w / 2], [0.05, 4.1, z + s * w / 2], 0x4a5559, M.WINDOW, true); p.bump(0, x + 0.1, z - w / 2, z + w / 2, -0.3, 3.5);
+    D.box(3.5, 0.3, z, 0.7, 1, w, wh, M.CONCRETE, 'b'); p.bump(3.15, 3.85, z - w / 2, z + w / 2, -0.3, 0.8); for (let i = 0; i < 7; i++) D.box(3.5, 1, z - w / 2 + (w * (i + 0.5)) / 7, 0.5, 0.55, w / 7 - 0.05, i % 2 ? 0x3f5c36 : 0x45633a, M.FOLIAGE, 'b'); D.beam([1.9, 1.02, s * 1.15], [1.9, 3.3, s * 1.15], 0.09, wh); }
+  D.quad([0.04, 4.15, l / 2], [x + 0.35, 3.4, l / 2], [x + 0.35, 3.4, -l / 2], [0.04, 4.15, -l / 2], red, M.FABRIC, true); D.box(x + 0.35, 3.28, 0, 0.06, 0.26, l, red, M.FABRIC);
+  // The canopy over the walk, and the door at its end.
+  for (const s of [1, -1]) for (const u of [x + 0.4, 5]) { D.beam([u, -0.1, s * 1.05], [u, 2.75, s * 1.05], 0.1, wh); p.post(u, s * 1.05, 0.08, -0.2, 2.7); } for (const s of [1, -1]) { D.beam([x, 2.75, s * 1.05], [5, 2.75, s * 1.05], 0.1, wh); D.quad([x, 2.78, s * 1.15], [5.1, 2.78, s * 1.15], [5.1, 4.2, 0], [x, 4.2, 0], red, M.FABRIC, true); } D.beam([5, 2.75, 1.05], [5, 2.75, -1.05], 0.1, wh); D.quad([5.09, 2.8, 1.1], [5.09, 2.8, -1.1], [5.09, 4.15, 0], [5.09, 4.15, 0], red, M.FABRIC, true);
+  D.box(0.06, 1.3, 0, 0.1, 2.6, 1.6, 0x2c2320, M.BOARDS, 'k');
 }
