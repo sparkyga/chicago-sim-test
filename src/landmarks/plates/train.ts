@@ -60,7 +60,7 @@ export function train(s: Stage): Play {
       const p = U.uBeamP.value, q = U.uBeamD.value; p.set(x, y + 2.6, z, (1.6 + 2.2 * U.uNight.value) * lit); V.set(u, -0.09, v).normalize(); q.set(V.x, V.y, V.z, 0.93);
     }
     // One hears twenty cars. One sees where the sun does not get through.
-    const run = t < PASS ? d : HERE + (t - PASS) * 17, end = t > TAIL - 2.2 ? HERE + (t - TAIL) * 17 : 0; shadow.visible = t > 7 && t < TAIL + 3; RM.uniforms.uRun.value = run; RM.uniforms.uTail.value = end; RM.uniforms.uK.value = (0.12 + 0.38 * (1 - U.uNight.value)) * ease(t, 7, 9);
+    const run = t < PASS ? d : HERE + (t - PASS) * 17, end = t > TAIL - 2.2 ? HERE + (t - TAIL) * 17 : 0; shadow.visible = t > 7 && t < TAIL + 3; RM.uniforms.uRun.value = run; RM.uniforms.uTail.value = end; RM.uniforms.uK.value = (0.24 + 0.26 * (1 - U.uNight.value)) * ease(t, 7, 9);
     if (t > 5.6 && t < PASS + 0.6) s.glance(...on(Math.max(d, 26)).slice(0, 3) as [number, number, number], dt, 0.7);
     // Sparks where the rails were.
     if (by > 0.4) for (spark += dt * 48; spark > 1; spark--) { const [a, b, c, e, g] = on(HERE - 24 + s.rnd() * 46, s.rnd() < 0.5 ? 0.75 : -0.75), k = 5 + s.rnd() * 7; s.g.fx.add(a, b + 0.06, c, e * k + (s.rnd() - 0.5) * 2, 0.6 + s.rnd() * 2.2, g * k + (s.rnd() - 0.5) * 2, 0.25 + s.rnd() * 0.4, 0.06 + 0.05 * s.rnd(), [0xffd27a, 0xffa133, 0xfff3c4][Math.floor(s.rnd() * 3)], 1, 0, 9); if (s.rnd() < 0.3) s.g.fx.add(a, b + 0.3 + 2 * s.rnd(), c, e * 16, 0, g * 16, 0.5, 0.5, 0xcfc6b4, 0.13, 0.7, 0); }
@@ -87,7 +87,7 @@ export function train(s: Stage): Play {
     // ------------------------------------------------------------ and the end --
     const [a, b, c] = on(D[7], 0.3), T = t - 29.6, up = ease(T, 0, 0.5) * (1 - ease(T, 4.05, 4.16)), swing = 0.62 * sin(sat((T - 1.1) / 2.4) * 2 * PI) * (1 - 0.25 * sat((T - 1.1) / 2.4)); red.visible = up > 0.01;
     if (T > -1.5 && T < 4.5) s.glance(a, b + 1.1, c, dt, 0.8);
-    if (red.visible) { const o = [-v, u]; void o; const [wx, wz] = [cos(s.yaw), -sin(s.yaw)]; red.position.set(a + wx * sin(swing) * 0.62, b + 1.5 - cos(swing) * 0.62, c + wz * sin(swing) * 0.62); red.scale.setScalar(1.15); (red.material as THREE.SpriteMaterial).opacity = up; }
+    if (red.visible) { const o = [-v, u]; void o; const [wx, wz] = [cos(s.yaw), -sin(s.yaw)]; red.position.set(a + wx * sin(swing) * 0.62, b + 1.5 - cos(swing) * 0.62, c + wz * sin(swing) * 0.62); red.scale.setScalar(1.55); (red.material as THREE.SpriteMaterial).opacity = up; }
     once.at(t, 29.7, () => audio.tone(320, 0.02, 0.05, 'triangle')); once.at(t, 31.0, () => audio.tone(1500, 0.012, 0.12, 'triangle', 0, 0.02, 1250)); once.at(t, 32.2, () => audio.tone(1420, 0.012, 0.12, 'triangle', 0, 0.02, 1200)); once.at(t, 33.68, () => audio.play('click', 0.7));
   }, dispose() { for (const h of heaps) h.dispose(); } };
 

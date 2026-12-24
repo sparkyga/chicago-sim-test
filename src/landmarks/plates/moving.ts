@@ -38,7 +38,7 @@ export function moving(s: Stage): Play {
   const m = s.side(OUT, FROM * 0.94, 1, -1), once = new Once(), P = s.g.player, turn = m > 0 ? PI : 0; // +x of a model points downstream
   const make = (draw: (S: Shape) => void) => { const S = new Shape(); draw(S); const o = new THREE.Group(); o.add(solid(S)); s.root.add(o); return o; };
   const lampLight = bowlOf(0xffd98c, 1.6);
-  const things = [{ o: make(chair), at: 0, f: 0, tilt: -0.1, yaw: 0.7, low: -0.16 }, { o: make(floorlamp), at: 6.4, f: 1.2, tilt: 0.16, yaw: 0, low: -0.1 }, { o: make(rug), at: 13, f: -0.6, tilt: 0, yaw: 0.25, low: 0 }, { o: make(tub), at: 21, f: -1.3, tilt: 0, yaw: 0, low: -0.17 }, { o: make(frontdoor), at: 38.5, f: -0.2, tilt: -0.07, yaw: PI / 2 + 0.25, low: 0 }];
+  const things = [{ o: make(chair), at: 0, f: 0, tilt: -0.1, yaw: 0.7, low: -0.16 }, { o: make(floorlamp), at: 6.4, f: 1.2, tilt: 0.16, yaw: 0, low: -0.1 }, { o: make(rug), at: 13, f: 0.7, tilt: 0, yaw: 0.25, low: 0 }, { o: make(tub), at: 21, f: 0.9, tilt: 0, yaw: 0, low: -0.17 }, { o: make(frontdoor), at: 38.5, f: 0.4, tilt: -0.07, yaw: PI / 2 + 0.25, low: 0 }];
   things[1].o.add(lampLight); lampLight.position.y = 1.42;
   const cat = new Shape(), head = new Shape(); loaf(cat); catHead(head); const C = solid(cat), H = solid(head), F = new THREE.Group(); C.position.set(0.1, 0.06, 0); H.position.set(0.31, 0.24, 0); F.add(C, H); F.scale.setScalar(1.25); things[2].o.add(F);
   const B = new Shape(); broom(B); const stick = solid(B); s.root.add(stick); stick.visible = false;
