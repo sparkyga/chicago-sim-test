@@ -40,4 +40,10 @@ export const northcenter: Page[] = [
   { at: [-2383, -2955], what: 'South-west corner of Damen and Addison, four floors of black brick', kind: 'modern', floors: 4, flat: true, wall: 0x45413f, side: 0x45413f, round: true, frame: 'black', win: 'pair', head: 'none', bay: 'none', top: 'coping', edge: 'none', shop: false },
   { at: [-2353, -3001], what: 'North-east corner of Damen and Addison, orange brick over a shop', kind: 'store', floors: 3, flat: true, wall: 0xad764e, side: 0xad764e, trim: 'limestone', frame: 'white', win: 'pair', head: 'none', bay: 'none', top: 'coping', edge: 'none', shop: true, made: true },
   { at: [-2334, -3002], what: 'Courtyard flats on Addison east of Damen', kind: 'brick', floors: 3, flat: true, wall: 0x7d5646, trim: 'limestone', frame: 'white', top: 'coping', edge: 'none' },
+  // No photographs of these: use, floors and year are from the map, the rest is what is usual for them.
+  { at: [-2075, -3230], what: 'The Lock Up, storage in a works building of 1913, 3705 N Lincoln', kind: 'industrial', floors: 2, flat: true, wall: 0x8a5a48, round: true, win: 'steel', head: 'brick', top: 'coping', edge: 'none' },
+  { at: [-2303, -2156], what: 'American Indian Chapel, 1945 W Belmont', kind: 'church', wall: 0x9a7a5c, arch: 'round' },
+  { at: [-2708, -1630], what: 'Boys & Girls Club, 2915 N Leavitt', kind: 'civic', is: 'other', floors: 2, flat: true, wall: 0x8c5a48, round: true, win: 'wide', head: 'none', top: 'coping', edge: 'none', shop: false },
+  { at: [-2718, -1592], what: 'Mary Crane Center, day care, 2905 N Leavitt', kind: 'modern', floors: 1, flat: true, wall: 0x9a6a52, round: true, win: 'wide', head: 'none', top: 'coping', edge: 'none', shop: false },
+  { at: [-2707, -1504.5], what: 'Lathrop Boathouse, a hut at the river', kind: 'modern', floors: 1, high: 3.6, flat: true, wall: 0x8a6b4c, round: true, win: 'small', head: 'none', top: 'coping', edge: 'none', shop: false },
 ];
