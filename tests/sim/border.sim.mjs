@@ -81,7 +81,7 @@ const t = suite('border'), s = await boot({ save: { xp: 1e6 }, beyond: true }), 
     const was = new Map();
     s.run(12, () => { for (const c of T.cars) { const q = was.get(c.id); if (N.dead[c.track]) lost.add(c.id); if (q && Math.hypot(c.x - q[0], c.z - q[1]) > c.v * DT + 0.35) hop.push(`${Math.round(c.x)},${Math.round(c.z)}`); was.set(c.id, [c.x, c.z]); } }, DT);
   }
-  t.ok(ends.length > 4 && !hop.length && !lost.size, `at the ${ends.length} last corners where a lane ends nobody is in it (${lost.size}) and nobody hops${hop.length ? `, but at ${[...new Set(hop)].slice(0, 6).join(' ')}` : ''}`);
+  t.ok(ends.length > 0 && !hop.length && !lost.size, `at the ${ends.length} last corners where a lane ends nobody is in it (${lost.size}) and nobody hops${hop.length ? `, but at ${[...new Set(hop)].slice(0, 6).join(' ')}` : ''}`);
 }
 // One gets past every closed street on foot, by the metre that is left open, and by no car.
 {

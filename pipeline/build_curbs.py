@@ -704,6 +704,9 @@ for _i, _side, line in load("paint.pkl")["walls"]:
         h, g = deck_at(q), float(dem.bilinear(*q))
         z.append(h if h is not None and h > g + 0.1 else g)
     walls_.append(np.column_stack([line, z]))
+# A tree that a bus shelter has come to stand against goes: the shelter and its roof reach 2.9 m from its pole.
+shelters = shapely.STRtree([shapely.Point(p[0], p[1]) for p in props if p[2] == BUS and p[4]])
+P["trees"] = trees = trees[~np.isin(np.arange(len(trees)), shelters.query(shapely.points(trees[:, :2]), predicate="dwithin", distance=2.9)[0])]
 P.update(walls=walls_, props=np.array(props, float), high=np.array(high, float), cars=np.array(cars, float), stops=stops)
 (WORK / "props.pkl").write_bytes(pickle.dumps(P, protocol=5))
 log("bus stops", len(stops), "cars", len(cars), "things", len(props), f"{time.time()-T0:.0f}s")
