@@ -57,26 +57,44 @@ export function cuff(p: Pen, x: number, y: number, up: number, wave: number, s =
   });
 }
 
+/** A sleeve of pyjamas, striped like somebody he knows: shoulder, elbow and wrist. While its elbow is all that one sees, it might be a heel. */
+export function sleeve(p: Pen, sh: Q, el: Q, wr: Q, w = 46) {
+  const { c } = p, o: [number, number, number][] = [], n = 26; // round at the elbow, along two lines
+  for (let i = 0; i <= n; i++) { const u = i / n, k = 1 - u, bend = 2 * u * k, x = k * k * sh[0] + bend * (2 * el[0] - (sh[0] + wr[0]) / 2) + u * u * wr[0], y = k * k * sh[1] + bend * (2 * el[1] - (sh[1] + wr[1]) / 2) + u * u * wr[1]; o.push([x, y, o.length ? o[o.length - 1][2] + hypot(x - o[o.length - 1][0], y - o[o.length - 1][1]) : 0]); }
+  const run = (a: number, b: number) => { c.beginPath(); let on = false; for (const [x, y, d] of o) { if (d < a || d > b) continue; if (on) c.lineTo(x, y); else c.moveTo(x, y); on = true; } c.stroke(); }, L = o[n][2];
+  c.lineCap = 'butt'; c.strokeStyle = INK; c.lineWidth = w + 13; run(-1, L + 1); c.strokeStyle = p.of('sock'); c.lineWidth = w; run(-1, L + 1);
+  // Rings, each between two edges of ink.
+  const at = (d: number): [number, number] => { let i = 1; while (i < n && o[i][2] < d) i++; const f = (d - o[i - 1][2]) / (o[i][2] - o[i - 1][2] || 1); return [lerp(o[i - 1][0], o[i][0], f), lerp(o[i - 1][1], o[i][1], f)]; }, ring = (a: number, b: number) => { const q = at(max(0, a)), r = at(min(L, b)); c.beginPath(); c.moveTo(...q); if (b - a > 6) c.lineTo(...at((a + b) / 2)); c.lineTo(...r); c.stroke(); };
+  for (let d = L - 34; d > 4; d -= 44) { c.strokeStyle = INK; c.lineWidth = w; ring(d - 11.5, d + 11.5); c.strokeStyle = p.of('red'); ring(d - 9, d + 9); }
+  c.lineCap = 'round';
+  const [x0, y0] = at(L - 20), a = Math.atan2(o[n][0] - x0, y0 - o[n][1]);
+  p.at(o[n][0], o[n][1], a, 1, 1, () => {
+    const h = w / 2 + 4; p.piece([[-h + 3, 10, 1], [-h, -24, 1], [0, -28], [h, -24, 1], [h - 3, 10, 1], [0, 14]], p.of('red'), 6, 'rgba(255,235,220,0.8)');
+    p.oval(0, -25, h - 2, 8); c.fillStyle = '#6b1420'; c.fill(); c.strokeStyle = INK; c.lineWidth = 4.5; c.stroke(); p.oval(h * 0.5, -3, 5.4, 5.4); c.fillStyle = '#fffaf0'; c.fill(); c.lineWidth = 2.2; c.stroke();
+  });
+}
+
 /** The flat cap, upside down, afloat. Its rim is at x, y. `inside` draws whoever sits in it. */
 export function cap(p: Pen, x: number, y: number, turn: number, s: number, inside?: () => void) {
   p.at(x, y, turn, s, s, () => {
     // Far side with the lining.
     p.stamp('cap in', -124, -28, 252, 48, (q) => { q.piece([[-116, 2], [-100, -13], [0, -21], [96, -15], [118, 0], [60, 12], [-60, 12]], q.of('lining'), 5.5); });
     inside?.();
-    p.stamp('cap out', -126, -20, 318, 106, hull);
+    p.stamp('cap out', -126, -34, 326, 120, hull);
   });
 }
 function hull(p: Pen) {
     const { c } = p;
-    // Peak: stiff, a little below the rim.
-    p.piece([[96, -2], [130, -12], [172, -10], [184, 0], [168, 13], [126, 22], [92, 26]], p.of('tweed'), 6.5, 'rgba(255,230,180,0.75)');
+    // Peak: as wide as the head it was made for, stiff, with rows of stitches along its edge.
+    p.piece([[72, -20, 1], [112, -27], [160, -25], [190, -10], [191, 8], [168, 24], [128, 32], [88, 32, 1]], p.of('tweed'), 6.5);
+    c.strokeStyle = 'rgba(255,230,180,0.75)'; c.lineWidth = 2.6; c.setLineDash([7, 5]); for (const k of [0, 1, 2]) { c.beginPath(); c.moveTo(118 - k * 4, -18 + k * 5); c.bezierCurveTo(186 - k * 22, -20 + k * 5, 186 - k * 22, 18 - k * 5, 124 - k * 4, 23 - k * 4); c.stroke(); } c.setLineDash([]);
     p.piece([[-118, 0, 1], [-60, 13], [0, 16], [60, 14], [116, 0, 1], [118, 22], [100, 52], [52, 74], [-10, 78], [-74, 66], [-112, 36]], p.of('tweed'), 6.5);
     c.strokeStyle = 'rgba(255,230,180,0.75)'; c.lineWidth = 3; c.setLineDash([8, 6]); c.beginPath(); c.moveTo(-110, 12); c.quadraticCurveTo(0, 34, 110, 12); c.stroke(); c.setLineDash([]);
     c.strokeStyle = 'rgba(29,23,51,0.45)'; c.lineWidth = 3; c.beginPath(); c.moveTo(-6, 18); c.quadraticCurveTo(-22, 48, -12, 77); c.moveTo(-72, 14); c.quadraticCurveTo(-78, 40, -62, 66); c.moveTo(60, 15); c.quadraticCurveTo(62, 46, 44, 74); c.stroke();
 }
 
 /** Stick, hanger and handkerchief: the rig of the cap. The foot of the mast is at x, y. `wind` 0 hangs, 1 is full. */
-export function sail(p: Pen, x: number, y: number, h: number, wind: number, flap: number, s = 1, bare = false) {
+export function sail(p: Pen, x: number, y: number, h: number, wind: number, flap: number, s = 1, bare = false, gone = 0) {
   const { c } = p, top = -h, w = 86, b = 40 * wind;
   p.at(x, y, 0, s, s, () => {
     p.cord([[0, 0], [1, top * 0.5], [0, top + 2]], 6.5, '#d8a25a', 3.6, 0.4);
@@ -84,10 +102,12 @@ export function sail(p: Pen, x: number, y: number, h: number, wind: number, flap
     const wire = () => { c.beginPath(); c.arc(1, top - 17, 9, PI * 0.9, PI * 2.35); c.moveTo(4, top - 9); c.lineTo(0, top + 1); c.lineTo(-w, top + 25); c.lineTo(w, top + 25); c.lineTo(0, top + 1); c.stroke(); };
     c.strokeStyle = INK; c.lineWidth = 9; wire(); c.strokeStyle = '#c4cde0'; c.lineWidth = 3.6; wire();
     if (bare) return;
+    // With `gone` the storm takes it: up, around, and away.
+    if (gone > 0) { c.translate(gone * gone * 330, -30 * gone - 240 * gone * gone); c.translate(0, top + 60); c.rotate(gone * 1.5); c.scale(1 - 0.35 * gone, 1 - 0.2 * gone); c.translate(0, -top - 60); }
     const f = flap * 5, o: Q[] = [[-w + 4, top + 25, 1], [-w * 0.4, top + 28], [w * 0.4, top + 28], [w - 4, top + 25, 1], [w + b * 1.05, top + 72 + f], [w - 2 + b * 0.5, top + 118 - f, 1], [w * 0.35 + b * 0.35, top + 128 + f], [-w * 0.3 + b * 0.2, top + 123 - f], [-w + 6 + b * 0.35, top + 114 + f, 1], [-w + b * 0.75, top + 70 - f]];
     p.piece(o, p.of('hanky'), 6, 'rgba(20,110,90,0.75)');
     folds(p, [[-w + 16, top + 34, -w * 0.4 + b * 0.5, top + 116, -10, 14], [w * 0.2, top + 30, w * 0.45 + b * 0.5, top + 120, -18, 16]]);
-    for (const q of [-1, 1]) p.at(q * (w - 14), top + 27, 0, 0.62, 0.62, () => { p.piece([[-7, 24, 1], [7, 24, 1], [8, -30, 1], [-8, -30, 1]], '#f2c57c', 5, '', INK, 0.4); });
+    if (!gone) for (const q of [-1, 1]) p.at(q * (w - 14), top + 27, 0, 0.62, 0.62, () => { p.piece([[-7, 24, 1], [7, 24, 1], [8, -30, 1], [-8, -30, 1]], '#f2c57c', 5, '', INK, 0.4); });
   });
 }
 

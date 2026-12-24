@@ -74,6 +74,9 @@ function whale(p: Pen, x: number, y: number, s: number, t: number) {
     c.strokeStyle = 'rgba(120,70,20,0.55)'; c.lineWidth = 5; c.beginPath(); c.moveTo(-256, 24); c.bezierCurveTo(-150, 88, -40, 96, 76, 88); c.stroke();
     for (const [a, v] of [[-214, 44], [-150, 66], [-78, 79], [0, 84], [66, 84]]) button(p, a, v, 13, '#fff7e2', 0.4, { ink: 4, thread: '#c0622a' });
     folds(p, [[-180, -84, 30, -96, 30, 40], [90, -84, 210, -20, 24, 40]], 'rgba(150,80,10,0.14)', 'rgba(150,80,10,0.3)');
+    // Mended: a patch on the hip, and the side of the flap with its button.
+    p.at(70, 16, 0.14, 1, 1, () => p.piece([[-29, -25, 1], [28, -27, 1], [30, 24, 1], [-27, 27, 1]], p.of('plaid'), 5, 'rgba(255,250,235,0.95)'));
+    c.strokeStyle = INK; c.lineWidth = 4; c.beginPath(); c.moveTo(160, -56); c.quadraticCurveTo(150, 0, 166, 62); c.lineTo(214, 40); c.moveTo(160, -56); c.lineTo(218, -48); c.stroke(); c.strokeStyle = 'rgba(120,70,20,0.75)'; c.lineWidth = 3; c.setLineDash([9, 7]); c.beginPath(); c.moveTo(170, -46); c.quadraticCurveTo(160, 0, 175, 50); c.stroke(); c.setLineDash([]); button(p, 172, -58, 13, '#fff7e2', 0.4, { ink: 4, thread: '#c0622a' });
   });
 }
 /** The other end of it: a seat with a flap, held by two buttons. `l` and `r` undo them, `fall` drops the flap. */
@@ -103,12 +106,12 @@ function seat(p: Pen, o: Flap) {
 /** It takes a while until it has passed. */
 export function passing(p: Pen, b: number) {
   p.put(abyss(p)); pearls(p, b, 40);
-  // From far away and all of it, to so near that there are only buttons, buttons, buttons and the seat.
-  const near = soft(b, 2.5, 5.4), s = lerp(lerp(0.4, 0.5, soft(b, -0.4, 2.6)), 2.05, near * near * (1.6 - 0.6 * near)), front = lerp(lerp(330, 128, soft(b, -0.4, 2.7)), -838, soft(b, 2.6, 6.2)) + 96 * soft(b, 6.3, 7.2);
+  // From far away and all of it, to so near that there are only buttons, buttons, buttons and the seat. It is past him. It stops. It backs up.
+  const near = soft(b, 2.5, 5.4), s = lerp(lerp(0.4, 0.5, soft(b, -0.4, 2.6)), 2.05, near * near * (1.6 - 0.6 * near)), front = lerp(lerp(330, 128, soft(b, -0.4, 2.7)), -950, soft(b, 2.6, 5.7)) + 74 * [6.0, 6.55, 7.1].reduce((o, t) => o + snap(b, t, t + 0.36), 0);
   whale(p, front + 286 * s, lerp(178, 206, near), s, b * 1.5);
   const base: Sock = { ...SOCK_AT_REST, s: 0.92, x: 196, y: 446 + 5 * sin(b * 1.3), ...drift(b), dir: 1, nod: -0.95, bow: 0.34, curl: -0.4, shut: 0.45 };
-  const o = act<Sock>(b, base, [[0.75, { nod: 0.45, shut: 0, bow: 0, curl: 0.2 }, 0.25], [1.5, { leg: 1.22, nod: 0.6 }, 0.2, 'snap'], [1.85, { leg: 0.94, nod: 0.7 }, 0.3], [2.9, { dir: -1, nod: 0.6 }, 0.16, 'even'], [3.7, { dir: 1, nod: 1.05, leg: 0.85, curl: 0.3 }, 0.3, 'even'], [5.2, { nod: 0.75, leg: 0.94 }, 0.5, 'soft'], [6.5, { face: 1, nod: 0, curl: 0 }, 0.2, 'even'], [7.35, { face: 0, nod: 0.5 }, 0.2, 'even']]);
-  faced(o); o.shut = b > 6.85 && b < 7.0 ? 1 : o.shut; o.ex = sway(b, 1.5, 7, 1.3, 1); sock(p, o, undefined, 7.2);
+  const o = act<Sock>(b, base, [[0.75, { nod: 0.45, shut: 0, bow: 0, curl: 0.2 }, 0.25], [1.5, { leg: 1.22, nod: 0.6 }, 0.2, 'snap'], [1.85, { leg: 0.94, nod: 0.7 }, 0.3], [2.9, { dir: -1, nod: 0.6 }, 0.16, 'even'], [3.5, { dir: 1, nod: 1.05, leg: 0.85, curl: 0.3 }, 0.3, 'even'], [4.95, { dir: -1, nod: 0.62, leg: 0.9 }, 0.2, 'even'], [5.45, { nod: 0.12, leg: 1.0, curl: 0.1 }, 0.35, 'soft'], [6.04, { leg: 0.86, nod: 0.3, wide: 0.7 }, 0.12, 'snap'], [6.5, { face: 1, nod: 0, curl: 0, wide: 0 }, 0.14, 'even'], [7.12, { face: 0, dir: 1, nod: 0.62, leg: 0.8, curl: 0.2 }, 0.14, 'even']]);
+  faced(o); o.shut = b > 6.8 && b < 6.93 ? 1 : o.shut; o.ex = sway(b, 1.5, 7, 1.3, 1); sock(p, o, undefined, 7.2);
 }
 
 /** Two buttons look at him. Then they come undone. */

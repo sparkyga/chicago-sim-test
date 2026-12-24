@@ -57,7 +57,7 @@ export class Film {
   constructor(px = 512) { this.pen = new Pen(px); this.canvas = this.pen.canvas; this.map = new THREE.CanvasTexture(this.canvas); this.map.colorSpace = THREE.SRGBColorSpace; this.map.generateMipmaps = false; this.map.minFilter = THREE.LinearFilter; }
 
   /** Show the film at so many turns of the drum. Does nothing until the next picture is due. */
-  show(turns: number) { const f = floor(turns * PER + 1e-6); if (f !== this.last) this.picture(f); }
+  show(turns: number) { const f = min(TURNS * PER - 1, floor(turns * PER + 1e-6)); if (f !== this.last) this.picture(f); }
 
   /** Before and after the film: what tumbles, with the drum at an angle, 12 pictures a second. See tumble.ts. */
   idle(turns: number, calm: number, pair: boolean) { const f = -1 - floor(turns * 1.3334 * FPS); if (f === this.last && !calm) return; this.last = f; const { pen: p } = this; p.begin(floor(turns * 1.3334 * FPS)); p.c.save(); tumble(p, turns, calm, pair); p.c.restore(); this.glass(0.4 * calm); rim(p, turns); this.map.needsUpdate = true; }

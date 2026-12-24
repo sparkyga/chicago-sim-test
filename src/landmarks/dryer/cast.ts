@@ -36,6 +36,8 @@ export interface Sock {
   shut: number;
   /** Where the loose eye swings to. */
   ex: number; ey: number;
+  /** Buttons cannot open any wider, but they can grow. 1 is a fright. */
+  wide: number;
   /** How far the cuff gapes. */
   gape: number;
   /** 1 when it hangs from its cuff: then the eyes sit on the instep, or it would look at the world upside down. */
@@ -43,7 +45,7 @@ export interface Sock {
 }
 /** Whoever turns from one side to the other looks at us on the way, for one picture. Without it a head flips like a page. */
 export function faced(o: Sock): Sock { const d = o.dir; o.dir = d < 0 ? -1 : 1; if (abs(d) < 0.9) o.face = 1; return o; }
-export const SOCK_AT_REST: Sock = { x: 0, y: 0, s: 1, dir: 1, turn: 0, leg: 1, foot: 1, lean: 0, bow: 0.04, nod: 0, curl: 0.1, fat: 1, face: 0, shut: 0, ex: 0, ey: 0, gape: 0, hung: 0 };
+export const SOCK_AT_REST: Sock = { x: 0, y: 0, s: 1, dir: 1, turn: 0, leg: 1, foot: 1, lean: 0, bow: 0.04, nod: 0, curl: 0.1, fat: 1, face: 0, shut: 0, ex: 0, ey: 0, wide: 0, gape: 0, hung: 0 };
 
 const LEG = 88, HEEL = 31, FOOT = 64, A = 9, H = 6, F = 8;
 /** One place along the sock: where, which way, how wide to the back and to the front. */
@@ -135,7 +137,7 @@ export function sock(p: Pen, o: Sock, kind: Kind = PAIR, line = 7): { x: number;
   const steep = hung ? max(0, min(1, (o.nod - 0.3) / 0.4)) : 0; // a foot bent up to the leg has its face farther out
   let [ax, ay] = hung ? side(at(A + H + F * lerp(0.16, -0.14, steep)), -1, lerp(0.66, -0.12, steep)) : side(at(A + H * 0.72), 1, 0.62), [bx, by] = hung ? side(at(A + H + F * lerp(0.56, 0.24, steep)), -1, lerp(0.74, 0.12, steep)) : side(at(A + H + F * 0.3), 1, 0.74);
   if (us) { ax = nose[0] - 15 * f; bx = nose[0] + 15 * f; ay = by = nose[1] + (hung ? 35 : -35) * f; }
-  const R = 13.6, hang: [number, number] = [bx + 1 + o.ex, by + (hung ? -2.5 : 2.5) + o.ey], ink = kind.eye ?? '#2b2350';
+  const R = 13.6 * (1 + 0.3 * o.wide), hang: [number, number] = [bx + 1 + o.ex, by + (hung ? -2.5 : 2.5) + o.ey], ink = kind.eye ?? '#2b2350';
   if (hypot(hang[0] - bx, hang[1] - by) > 7) { c.strokeStyle = kind.thread ?? RED; c.lineWidth = 2.6; c.beginPath(); c.moveTo(bx, by); c.lineTo(hang[0], hang[1]); c.stroke(); }
   // Light comes from the upper left, however the sock is turned. A thread lets the button hang down, whatever is down.
   const glint: [number, number] = [(o.dir < 0 ? -1 : 1) * (-0.42 * cos1 - 0.45 * sin1), 0.42 * sin1 - 0.45 * cos1], lid = hung ? -o.shut : o.shut;
@@ -145,6 +147,8 @@ export function sock(p: Pen, o: Sock, kind: Kind = PAIR, line = 7): { x: number;
   return { x: g[0], y: g[1], toe: out(e.x + e.dx * e.i, e.y + e.dy * e.i) };
 }
 
+/** The sign of the two: toes that cross like this are a heart. One alone makes half of it, and whoever has seen the other half understands. */
+export const HEART = { nod: 0.86, curl: 0.12, foot: 1.2, bow: 0.02 };
 /** Two who are glad. Their feet cross in the middle, `x`, on a line that leans as they do, and what is red beyond it is half a heart each. */
 export function heart(p: Pen, left: Sock, right: Sock, x: number, lean = 0, kind: Kind = PAIR, line = 7) {
   const { c } = p; sock(p, right, kind, line); sock(p, left, kind, line);
@@ -155,4 +159,16 @@ export function heart(p: Pen, left: Sock, right: Sock, x: number, lean = 0, kind
     const path = p.path(outline(spine(o, false).slice(A + H - 1)).all, true, 0.5); c.strokeStyle = INK; c.lineWidth = line * 2 - 2; c.stroke(path); c.fillStyle = p.of(kind.tip ?? 'red'); c.fill(path);
     c.restore();
   }
+}
+/** The half that is missing, in stitches: where the toe of the other one would be, with the middle between the two at `x`. `k` 0 to 1 is how much of the seam there is. */
+export function missing(p: Pen, o: Sock, x: number, k = 1) {
+  if (k <= 0.02) return;
+  const { c } = p, X = 2 * x - o.x, dir = -o.dir, cs = cos(o.turn), sn = -sin(o.turn), side = o.x < x ? -1 : 1, all = outline(spine({ ...o, face: 0 }, false).slice(A + H - 1)).all.map(([a, b]): [number, number] => [X + a * dir * o.s * cs - b * o.s * sn, o.y + a * dir * o.s * sn + b * o.s * cs]);
+  // Along its edge from one crossing of the middle to the other, in stitches as long as those of the title.
+  const seam: [number, number][] = [];
+  for (let i = 0; i < all.length; i++) { const a = all[i], b = all[(i + 1) % all.length], u = (a[0] - x) * side > 0, v = (b[0] - x) * side > 0; if (u && !seam.length) continue; if (u !== v) { const f = (x - a[0]) / (b[0] - a[0]); seam.push([x, a[1] + (b[1] - a[1]) * f]); if (u) break; } if (v) seam.push(b); }
+  const long = [0]; for (let i = 1; i < seam.length; i++) long.push(long[i - 1] + hypot(seam[i][0] - seam[i - 1][0], seam[i][1] - seam[i - 1][1]));
+  const L = long[long.length - 1] ?? 0, at = (d: number): [number, number] => { let i = 1; while (i < seam.length - 1 && long[i] < d) i++; const f = (d - long[i - 1]) / (long[i] - long[i - 1] || 1); return [lerp(seam[i - 1][0], seam[i][0], f), lerp(seam[i - 1][1], seam[i][1], f)]; };
+  if (seam.length < 2) return;
+  for (const [w, color] of [[9.5, INK], [5.2, '#ffffff']] as const) { c.strokeStyle = color; c.lineWidth = w; c.beginPath(); for (let d = 5; d < L * k - 3; d += 19) { c.moveTo(...at(d)); c.lineTo(...at(min(L * k, d + 9.5))); } c.stroke(); }
 }

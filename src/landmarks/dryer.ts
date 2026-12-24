@@ -46,7 +46,7 @@ export function dryer(g: Game) {
   const cards = () => { const n = cardsOf().map((i) => CARDS[i]), thanks = g.quests.has('dryer') && !fresh; return { key: `${day()}${thanks}`, list: thanks ? [THANKS, ...n] : n }; };
   const pinned = (c: CanvasRenderingContext2D, w: number, h: number) => {
     const r = dice(day() % 1000 + 3); c.fillStyle = '#c69a63'; c.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { c.fillStyle = i % 2 ? 'rgba(90,55,25,0.28)' : 'rgba(255,225,170,0.30)'; c.fillRect(r() * w, r() * h, 2.4, 1.8); }
-    const spots: [number, number, number, number][] = [[0.27, 0.27, -0.05, 0], [0.74, 0.3, 0.04, 1], [0.32, 0.75, 0.03, 2], [0.76, 0.76, -0.04, 3]], tint = ['#fdf8e6', '#e9f3fb', '#fdeedd', '#f3e9f8'], { list } = cards();
+    const spots: [number, number, number, number][] = [[0.27, 0.27, -0.05, 0], [0.74, 0.3, 0.04, 1], [0.32, 0.75, 0.03, 2], [0.76, 0.76, -0.04, 3]], tint = ['#fdf8e6', '#e9f3fb', '#fdeedd', '#f3e9f8'], { list } = cards(); show.board = list;
     list.forEach((l, i) => { const [u, v, a, k] = spots[i], s = list.length > 3 ? 0.94 : 1, W = 222 * s, H = 130 * s, sweet = l === THANKS; c.save(); c.translate(u * w, v * h); c.rotate(a); c.fillStyle = 'rgba(50,25,5,0.35)'; c.fillRect(-W / 2 + 4, -H / 2 + 5, W, H); c.translate(-W / 2, -H / 2); c.beginPath(); c.rect(0, 0, W, H); c.clip(); note([...l], sweet ? '#fff3f0' : tint[k], sweet ? '#c9283a' : ['#23304f', '#7a1f1a', '#1f4a3a', '#3b2a5a'][(k + day()) % 4])(c, W, H); c.restore(); c.save(); c.translate(u * w, v * h - H / 2 + 11); c.fillStyle = ['#d83a2a', '#2f78cf', '#f2b63a', '#3aa469'][(k + 1) % 4]; c.beginPath(); c.arc(0, 0, 7, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,0.7)'; c.beginPath(); c.arc(-2, -2, 2.2, 0, 7); c.fill(); c.restore(); });
   };
 

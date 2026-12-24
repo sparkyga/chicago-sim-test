@@ -1,6 +1,6 @@
-import { act, button, cos, floor, folds, type Key, leap, lerp, max, min, type Pen, PI, rnd, sin, snap, soft, sway } from './cloth';
-import { faced, type Sock, sock, SOCK_AT_REST } from './cast';
-import { cap, cloud, cuff, sail, shirts, sky, swell, type Swell, umbrella, zipper } from './props';
+import { act, button, cos, floor, folds, type Key, leap, lerp, max, min, type Pen, PI, rnd, seg, sin, snap, soft, sway } from './cloth';
+import { faced, HEART, missing, type Sock, sock, SOCK_AT_REST } from './cast';
+import { cap, cloud, cuff, sail, shirts, sky, sleeve, swell, type Swell, umbrella, zipper } from './props';
 
 /** Turns 5 to 8: a flat cap goes to sea, the waves wave, an umbrella opens over the sky and it rains buttons. */
 const dawn = (p: Pen) => p.kept('dawn', (q) => { q.c.fillStyle = q.of('sheet'); q.c.fillRect(0, 0, 512, 512); folds(q, [[-20, 60, 540, 130, 40, 40], [80, -20, 60, 300, 20, 30], [420, -20, 460, 300, -20, 30]], 'rgba(190,110,20,0.12)', 'rgba(190,110,20,0.25)'); });
@@ -16,9 +16,9 @@ function arms(p: Pen, b: number, list: readonly Arm[], y = 0) {
   for (const a of list) { const up = snap(b, a.from, a.from + 0.45) * (1 - soft(b, a.to, a.to + 0.28)); if (up > 0.01) cuff(p, a.x, (a.y ?? 414) + y + 6 * sin(b * 2 + a.x), up, sin((b - a.from) * PI * 2) * 0.52 * min(1, up), a.s ?? 1.25, 'pin', a.flip ?? 1); }
 }
 /** Boat and crew: he stands in the middle of the cap, the mast behind him. */
-interface Crew { me: Sock; x: number; y: number; tilt: number; wind: number; flap: number; s?: number; more?: () => void; under?: () => void; bare?: boolean }
+interface Crew { me: Sock; x: number; y: number; tilt: number; wind: number; flap: number; s?: number; more?: () => void; under?: () => void; bare?: boolean; gone?: number }
 function boat(p: Pen, o: Crew) {
-  cap(p, o.x, o.y, o.tilt, o.s ?? 0.9, () => { sail(p, -34, 4, 268, o.wind, o.flap, 0.96, o.bare); o.under?.(); sock(p, o.me, undefined, 7); o.more?.(); });
+  cap(p, o.x, o.y, o.tilt, o.s ?? 0.9, () => { sail(p, -34, 4, 268, o.wind, o.flap, 0.96, o.bare, o.gone); o.under?.(); sock(p, o.me, undefined, 7); o.more?.(); });
 }
 const ME: Sock = { ...SOCK_AT_REST, x: 26, y: 6, s: 1.06, leg: 0.96 };
 /** Toe up and down: he has nothing else to wave with. */
@@ -39,26 +39,29 @@ export function waves(p: Pen, b: number) {
 }
 const K5: Key<Sock>[] = [[2.3, { dir: -1, leg: 1.14, lean: -0.06 }, 0.22, 'even'], [2.55, { leg: 0.96, curl: 0.3 }, 0.25], [4.05, { dir: 1, leg: 1.12 }, 0.2, 'even'], [4.3, { leg: 0.96 }, 0.25], [5.6, { dir: -1, leg: 1.1 }, 0.16, 'even'], [5.8, { leg: 0.96 }, 0.2], [6.8, { dir: 1, leg: 1.1 }, 0.16, 'even'], [7.0, { leg: 0.96 }, 0.2]];
 
-/** Every single one of them. */
+/** Every single one of them. And among all the blue ones something with red stripes. */
 export function manners(p: Pen, b: number) {
   const { c } = p, z = 1.3;
   p.put(dawn(p));
   c.save(); c.translate(256, 330); c.scale(z, z); c.translate(-256, -318);
   button(p, 420, 168, 34, '#ffb52e', 0.4 + b * 0.05, { thread: '#e0661e', ink: 5.5 });
-  const S = rows(b + 8, 1), x = 246, dip = sway(b, 6.0, 8, 0.8, 1), y = S[1].y + 22 + swell(S[1], x) * 0.9 + dip, spin = b > 4.25 && b < 5.75, stop = soft(b, 6.55, 6.62);
+  const S = rows(b + 8, 1), x = 246, y = S[1].y + 22 + swell(S[1], x) * 0.9, stop = max(soft(b, 6.55, 6.62), soft(b, 2.9, 3.1) * (1 - soft(b, 5.0, 5.3))), pats = [5.98, 6.42], pat = pats.reduce((o, t) => o + (b >= t ? Math.exp(-(b - t) * 6) : 0), 0);
   shirts(p, S[0]); shirts(p, S[1]);
-  // They have seen something, and duck one after the other.
-  const L = (x0: number, on: number, s = 1, y0 = 0): void => { const gone = 6.78 + ((x0 * 7) % 5) * 0.045, u = snap(b, on, on + 0.4) * (1 + 0.12 * soft(b, gone - 0.14, gone) - 1.12 * soft(b, gone, gone + 0.34)); if (u > 0.01) cuff(p, x0, 408 + y0 + 5 * sin(b * 2 + x0), u, sin(b * PI * 2 + (x0 > 256 ? PI : 0)) * 0.55 * (1 - stop), s, 'pin', x0 > 256 ? -1 : 1); };
-  L(96, -1); L(406, -1); L(62, 3.9, 0.9, -14); L(442, 4.1, 0.9, -14); L(150, 4.3, 0.95, -4); L(352, 4.5, 0.95, -4);
-  // Left, right, left, right, both, all.
-  const turns: Key<Sock>[] = [0.45, 1.45, 2.45, 3.2, 3.75].map((t, i) => [t, { dir: i % 2 ? 1 : -1, leg: 1.08 }, 0.12, 'even']);
-  const o = act<Sock>(b, { ...ME, curl: 0.3 }, [...turns, [5.8, { face: 1, nod: 0, leg: 0.9, curl: 0, dir: 1 }, 0.1, 'even'], [7.35, { face: 0, nod: 0.95, leg: 1.1, curl: 0.3 }, 0.25]]);
-  if (b < 4.25) { const at = [-0.5, 0.45, 1.45, 2.45, 3.2, 3.75].filter((t) => t <= b).pop()!; o.nod += 0.36 - 0.42 * cos((b - at) * PI * 2 * 1.5); }
-  faced(o);
-  if (spin) { const q = floor(b * 8 + 1e-6) % 4; o.dir = q < 2 ? 1 : -1; o.face = q % 2; o.leg = 1.12; o.fat = 0.92; o.nod = 0.2; }
-  if (b >= 5.75 && b < 7.35) { const k = max(0, 1 - (b - 5.75) / 1.5); o.turn = 0.24 * k * sin((b - 5.75) * PI * 1.7); o.ex = 9 * k * cos(b * 13); o.ey = 9 * k * sin(b * 13); }
-  boat(p, { me: o, x, y, tilt: 0.05 * sin(b * 1.3 + 2) + sway(b, 6.0, 0.05, 0.8, 1), wind: 1 - 0.75 * soft(b, 6.9, 7.5), flap: sin(b * 5), more: () => { if (spin) for (const [r, q] of [[46, 0], [58, 2]]) { c.save(); c.translate(26, -72 + q * 12); c.scale(1, 0.3); c.strokeStyle = '#ffffff'; c.lineWidth = 7; c.setLineDash([16, 12]); c.lineDashOffset = -b * 220; c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke(); c.restore(); } } });
-  L(112, 2.9, 1.1, 26); L(400, 3.4, 1.1, 26);
+  // They wave until they see something. Then they duck, one after the other.
+  const duck = (x0: number) => 6.8 + ((x0 * 7) % 5) * 0.045, L = (x0: number, on: number, s = 1, y0 = 0): void => { const gone = duck(x0), u = snap(b, on, on + 0.4) * (1 + 0.12 * soft(b, gone - 0.14, gone) - 1.12 * soft(b, gone, gone + 0.34)); if (u > 0.01) cuff(p, x0, 408 + y0 + 5 * sin(b * 2 + x0), u, sin(b * PI * 2 + (x0 > 256 ? PI : 0)) * 0.55 * (1 - stop), s, 'pin', x0 > 256 ? -1 : 1); };
+  L(96, -1); L(446, -1, 0.95, -8); L(62, 1.4, 0.9, -14);
+  // He greets left and right. Something red and white: he makes the sign that only one can answer. It is a sleeve. It is a kind one.
+  const o = act<Sock>(b, { ...ME, curl: 0.3 }, [[0.45, { dir: -1, leg: 1.08 }, 0.12, 'even'], [1.45, { dir: 1, leg: 1.08 }, 0.12, 'even'], [2.05, { dir: -1 }, 0.12, 'even'], [2.72, { dir: 1, leg: 0.86, nod: 0.02, curl: 0.05 }, 0.2, 'rise'], [2.95, { leg: 1.34, fat: 0.9, nod: 0.14, foot: 1.04 }, 0.18, 'snap'], [3.5, { ...HEART, shut: -1, leg: 1.12, fat: 1, lean: 0.3 }, 0.28, 'snap'], [4.86, { shut: 0, leg: 1.18, lean: 0.12 }, 0.12], [5.2, { nod: -0.72, curl: -0.3, foot: 1, leg: 0.84, lean: -0.05, bow: 0.18 }, 0.42, 'soft'], [5.8, { face: 1, nod: 0, curl: 0, bow: 0.04, leg: 0.84 }, 0.1, 'even'], [7.35, { face: 0, nod: 0.95, leg: 1.1, curl: 0.3 }, 0.25]]);
+  if (b < 2.7) { const at = [-0.5, 0.45, 1.45, 2.05].filter((t) => t <= b).pop()!; o.nod += 0.36 - 0.42 * cos((b - at) * PI * 2 * 1.5); }
+  faced(o); o.ex = sway(b, 2.95, 8, 1.4, 1) + sway(b, 5.2, 8, 1.1, 1.1); if (b > 5.8 && b < 7.2) { o.leg -= 0.13 * min(1, pat); o.fat += 0.08 * min(1, pat); if (pats.some((t) => b >= t && b < t + 0.16)) o.shut = 1; }
+  const gust = b > 7.42 ? seg(b, 7.42, 8.2) : 0;
+  boat(p, { me: o, x, y: y + 5 * pat, tilt: 0.05 * sin(b * 1.3 + 2) + 0.05 * soft(b, 3.4, 3.8) * (1 - soft(b, 5.1, 5.5)), wind: 1 - 0.8 * soft(b, 6.9, 7.3), flap: sin(b * 5), gone: gust, more: () => missing(p, o, o.x + 46, soft(b, 3.72, 4.1) * (1 - soft(b, 4.66, 4.86))) });
+  L(112, 0.9, 1.1, 26);
+  if (b > 2.35) {
+    // First only its elbow, which bobs on the water as the other one did. Then the rest of it.
+    const bob = 7 * sin(b * PI * 1.5), q = act(b, { sx: 350, sy: 470, ex: 384, ey: 490, wx: 436, wy: 500 }, [[2.38, { ey: 292, wx: 442, wy: 430 }, 0.36, 'snap'], [4.5, { ey: 322 }, 0.12, 'rise'], [4.62, { sx: 384, ex: 390, ey: 316, wx: 392, wy: 226 }, 0.36, 'snap'], [5.62, { sx: 396, ex: 386, ey: 256, wx: 308, wy: 206 }, 0.36, 'soft'], [6.86, { ey: 520, wy: 520, wx: 400 }, 0.36, 'soft']]), wave = soft(b, 4.8, 5.0) * (1 - soft(b, 5.45, 5.65)) * sin(b * PI * 3.4) * 30, k = 26 * pats.reduce((o, t) => max(o, b < t ? soft(b, t - 0.13, t) : 1 - soft(b, t, t + 0.2)), 0);
+    sleeve(p, [q.sx, q.sy], [q.ex + wave * 0.2, q.ey + (b < 4.5 ? bob : 0)], [q.wx + wave, q.wy + Math.abs(wave) * 0.25 + k], 45);
+  }
   shirts(p, S[2]);
   c.restore();
   if (b > 7.0) p.veil(`rgba(52,40,120,${0.42 * soft(b, 7.0, 7.7)})`, 'multiply');
@@ -87,7 +90,7 @@ const COLORS = ['#ff5a4e', '#ffd23f', '#4fd1a5', '#ff8fb1', '#fff4d6', '#ff9f3a'
 const HEAP = Array.from({ length: 34 }, (_, i) => ({ x: -92 + rnd(i * 3 + 5) * 184, y: rnd(i * 3 + 6), r: 11 + rnd(i * 3 + 7) * 5, c: COLORS[i % COLORS.length], a: rnd(i) * 6 })).sort((a, b) => b.y - a.y);
 export function rain(p: Pen, b: number) {
   p.put(dusk(p));
-  const S = rows(b + 24, 1.3, true), x = 246, sink = 15 * max(0, b) + 62 * soft(b, 4.4, 7.2) + 150 * soft(b, 6.4, 8.6), y = S[1].y + 22 + swell(S[1], x) * 0.7 + sink, light = flash(b, 3.4);
+  const S = rows(b + 24, 1.3, true), x = 246, sink = 15 * max(0, b) + 62 * soft(b, 4.2, 6.4) + 190 * soft(b, 5.9, 7.8), y = S[1].y + 22 + swell(S[1], x) * 0.7 + sink, light = flash(b, 3.4);
   p.cord([[256, 40], [256, 330]], 7, '#8d88b8', 4, 0.3); sky(p, b * 1.7);
   zipper(p, BOLT1, 1, 15, light); zipper(p, BOLT2, 1, 15, light);
   shirts(p, S[0]);
@@ -95,14 +98,14 @@ export function rain(p: Pen, b: number) {
   drops(16, 11, 7.5, 330, 300);
   shirts(p, S[1]);
   // He shovels them out as fast as he can, and they come in a little faster.
-  const o = act<Sock>(b, { ...ME, y: 30, nod: 0.6, curl: 0.2, leg: 0.9 }, [...SHOVEL, [4.3, { face: 1, nod: 0, leg: 0.96, dir: 1, y: 16, curl: 0 }, 0.2, 'even'], [5.15, { face: 0, leg: 0.6, fat: 1.2, nod: -0.4 }, 0.25], [5.42, { leg: 1.45, fat: 0.85, nod: 0.7, gape: 0.8, y: -150, x: -16 }, 0.35, 'rise'], [5.8, { leg: 0.66, fat: 1.15, gape: 0, y: -262, x: -30, nod: -0.3 }, 0.3, 'fall'], [6.1, { leg: 0.96, fat: 1, nod: -0.7 }, 0.3], [7.0, { face: 1, nod: 0 }, 0.2, 'even']]);
-  faced(o); o.shut = b > 7.35 && b < 7.5 ? 1 : 0; o.ex = sway(b, 5.9, 8, 1.4, 1);
+  const o = act<Sock>(b, { ...ME, y: 30, nod: 0.6, curl: 0.2, leg: 0.9 }, [...SHOVEL, [4.3, { face: 1, nod: 0, leg: 0.96, dir: 1, y: 16, curl: 0 }, 0.2, 'even'], [5.15, { face: 0, leg: 0.6, fat: 1.2, nod: -0.4 }, 0.25], [5.42, { leg: 1.45, fat: 0.85, nod: 0.7, gape: 0.8, y: -150, x: -16 }, 0.35, 'rise'], [5.8, { leg: 0.66, fat: 1.15, gape: 0, y: -262, x: -30, nod: -0.3 }, 0.3, 'fall'], [6.08, { leg: 0.96, fat: 1, nod: -0.7 }, 0.25], [6.55, { face: 1, nod: 0 }, 0.16, 'even']]);
+  faced(o); o.shut = b > 6.95 && b < 7.08 ? 1 : 0; o.ex = sway(b, 5.9, 8, 1.4, 1);
   const full = min(1, 0.12 + b / 5);
   boat(p, { me: o, x, y, tilt: 0.05 * sin(b * 2.3) - 0.02 * b, wind: 0, flap: 0, bare: true, more: () => { for (const [i, q] of HEAP.entries()) if (i / HEAP.length < full) button(p, q.x * (0.86 + 0.14 * full), 12 - (1 - q.y) * 46 * full, q.r, q.c, q.a, { ink: 2.8 }); } });
   for (const [i, at] of [0.95, 1.6, 2.25, 2.75, 3.2, 3.6].entries()) for (const j of [0, 1]) { const k = b - at - j * 0.05; if (k < 0 || k > 1) continue; const d = i % 2 ? -1 : 1; button(p, x + d * (30 + k * (190 + j * 60)), y - 60 - 250 * k + 330 * k * k, 12, COLORS[(i * 3 + j) % COLORS.length], k * 12, { ink: 3 }); }
   shirts(p, { ...S[2], y: S[2].y });
   drops(15, 40, 13, 520, 540);
-  if (b > 7.3) for (let i = 0; i < 5; i++) { const k = (b - 7.35 - i * 0.12) * 1.4; if (k > 0 && k < 1) { const { c } = p; p.oval(236 + i * 13, 384 - k * 26, 5 + i % 3 * 3, 5 + i % 3 * 3); c.fillStyle = 'rgba(220,240,255,0.55)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 2.5; c.stroke(); } }
+  if (b > 7.1) for (let i = 0; i < 5; i++) { const k = (b - 7.15 - i * 0.12) * 1.4; if (k > 0 && k < 1) { const { c } = p; p.oval(236 + i * 13, 384 - k * 26, 5 + i % 3 * 3, 5 + i % 3 * 3); c.fillStyle = 'rgba(220,240,255,0.55)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 2.5; c.stroke(); } }
   if (light > 0) p.veil(`rgba(255,250,214,${0.6 * light * light})`);
 }
 const SHOVEL: Key<Sock>[] = [0.7, 1.35, 2.0, 2.55, 3.0, 3.4].flatMap((t, i): Key<Sock>[] => [[t, { nod: -0.85, lean: 0.3, bow: 0.5, dir: i % 2 ? -1 : 1, leg: 0.84 }, 0.16, 'rise'], [t + 0.2, { nod: 0.9, lean: -0.16, bow: -0.15, leg: 1.12 }, 0.14, 'snap']]);

@@ -21,7 +21,7 @@ const a = new THREE.Color(), c = new THREE.Color();
 /** Steps of a lamp that does not want to: from second to second, how bright. */
 const steps = (t: number, l: readonly (readonly [number, number])[]) => { let v = l[0][1]; for (const [s, k] of l) if (t >= s) v = k; return v; };
 /** The tubes before the film: twice they flicker, then they are out. After it they flutter back on. */
-const OUT = [[0, 1], [2.9, 0.1], [2.98, 1], [3.75, 0.08], [3.85, 0.7], [3.93, 0.05], [4.02, 0.85], [4.6, 0.12], [4.68, 0.3], [4.74, 0]] as const, BACK = [[0, 0], [0.42, 0.7], [0.52, 0.05], [0.8, 0.9], [0.86, 0.15], [1.02, 0.25], [1.2, 1]] as const;
+const OUT = [[0, 1], [2.9, 0.1], [2.98, 1], [3.75, 0.08], [3.85, 0.7], [3.93, 0.05], [4.02, 0.85], [4.6, 0.12], [4.9, 0.3], [4.97, 0]] as const, BACK = [[0, 0], [0.42, 0.7], [0.52, 0.05], [0.8, 0.9], [0.86, 0.15], [1.02, 0.25], [1.2, 1]] as const;
 
 /** Number 7. It turns day and night; whoever sits down in front of it is shown something. All of it runs on the beat of a shoe. */
 export class Show {
@@ -32,8 +32,10 @@ export class Show {
   private from: number | null = null;
   /** Seconds since somebody sat down, and since a film was over; null when not. */
   sat: number | null = null; after: number | null = null;
-  /** Is there a pair in the drum to be taken? */
-  waiting = false;
+  /** Is there a pair in the drum to be taken? From the end of the first film until somebody has it, also after the game was closed. */
+  get waiting() { return !this.g.quests.has('dryer') && (this.g.store.data.counts['dryer:film'] ?? 0) > 0 && (this.from === null || this.after !== null); }
+  /** The cards on the board, as they hang there now. For the suites. */
+  board: readonly (readonly string[])[] = [];
   /** How far the door of the dryer stands open. */
   open = 0; private wide = 0;
   private fallen = 0; private lamp = 1; private down = -1; private warmth = 0; private clicks = 1;
@@ -58,7 +60,7 @@ export class Show {
     const { g, B } = this, [x, y, z] = B.world(CHAIR.x - 0.02, 0, CHAIRS[i]), P = g.player, yaw = B.yaw(ROOM.x1 - CHAIR.x, SEVEN.z - CHAIRS[i]), d = Math.hypot(ROOM.x1 - CHAIR.x, SEVEN.z - CHAIRS[i]), up = Math.atan2(SEVEN.y - 1.19, d);
     // Whoever gets up again does so in front of the chair.
     { const [fx, , fz] = B.world(CHAIR.x + 0.72, 0, CHAIRS[i]); P.x = fx; P.z = fz; P.y = g.world.floor(fx, fz, y + 0.2).y; }
-    this.close(); this.after = null; this.waiting = false; this.sat = 0;
+    this.close(); this.after = null; this.sat = 0;
     this.from = Math.ceil((this.beat + BEFORE) / 2) * 2;
     this.score.rewind(-2);
     const T0 = (this.from - this.beat) / PER, eye = new THREE.Vector3(), k = (t: number) => ease(t, 0.6, 3.2) * (1 - ease(t, T0 + LENGTH + 0.7, T0 + LENGTH + 2.2));
@@ -77,7 +79,7 @@ export class Show {
         lean(g, cam, this.at, SEEN * 2.06, SEEN * 2.06, ease(t, 1.2, 4.2) * (1 - ease(t, T0 + LENGTH + 0.4, T0 + LENGTH + 1.6)));
         return true;
       },
-      done: () => { this.sat = null; this.from = null; this.fallen = Math.floor(this.beat * 2 + 0.24); this.loud = 0; },
+      done: () => { this.sat = null; this.from = null; this.fallen = Math.floor(this.beat * 2 + 0.24); this.loud = 0; if (this.waiting && this.after === null) this.after = 0; }, // left in the middle of a second time: the pair is still in there
     });
     this.loud = 1; P.pitch = up;
     // One's own outline for the dark glass, taken once the figure has sat down.
@@ -88,22 +90,22 @@ export class Show {
 
   /** The shoe has fallen for the last time. */
   private end() {
-    this.after = 0; this.waiting = !this.g.quests.has('dryer');
-    const C = this.g.store.data.counts; C['dryer:film'] = (C['dryer:film'] ?? 0) + 1; this.g.store.touch();
+    const C = this.g.store.data.counts; C['dryer:film'] = (C['dryer:film'] ?? 0) + 1; this.g.store.touch(); this.after = 0;
   }
   /** Shut the door of number 7 and let it turn again. */
   private close() { this.wide = 0; }
   quiet() { this.hum.set(0); }
   /** Two hands full of warm wool. */
-  take() { if (!this.waiting) return; this.waiting = false; noise('squeeze', 0.8, 0.1); this.g.quests.complete('dryer'); this.after = 20; }
+  take() { if (!this.waiting) return; noise('squeeze', 0.8, 0.1); this.g.quests.complete('dryer'); this.after = 20; }
 
   /** Every frame while the room exists. `dist` is how far away the player is. */
   update(dt: number, dist: number) {
-    const H = this.hands, { g } = this, near = audio.near(this.at[0], this.at[2], 26);
+    const H = this.hands, { g } = this, near = audio.near(this.at[0], this.at[2], 56); // it stands 13 m behind the glass, and one hears it from across the street
     if (!H) return;
     const inside = g.inside === H.room, t = this.turns;
     if (this.sat === null) this.beat += dt * PER;
     if (this.after !== null) { this.after += dt; if (this.after > 1.9 && this.wide === 0 && this.after < 19) { this.wide = 1; H.film.off(); noise('peg', 0.5); audio.tone(210, 0.05, 0.7, 'triangle', 0.05, 0.1, 340); this.warmth = 7; } if (!this.waiting && this.after > 24) { this.after = null; this.close(); } }
+    else if (this.sat === null && this.waiting !== !!this.wide) { if (this.waiting) this.after = 1.6; else this.close(); } // somebody began a new game, or came with another save
     // Lamps, by the second.
     const want = this.sat !== null && this.after === null ? steps(this.sat, OUT) : this.after !== null && this.after < 1.6 ? steps(this.after, BACK) : 1;
     this.lamp += (want - this.lamp) * (1 - Math.exp(-(want < this.lamp ? 60 : this.sat === null ? 6 : 45) * dt)); H.on.value = this.lamp;
@@ -126,7 +128,7 @@ export class Show {
   }
   private walkX = 0; private out: [number, number, number] = [0, 0, 0];
   /** Things that are only known when the room is built. */
-  meet(H: Hands) { this.hands = H; this.walkX = H.walk.x; const [x0, , z0] = this.B.world(0, 0, 0), [x1, , z1] = this.B.world(-1, 0, 0); this.out = [x1 - x0, 0, z1 - z0]; this.down = -1; this.swing(H); }
+  meet(H: Hands) { this.hands = H; this.walkX = H.walk.x; const [x0, , z0] = this.B.world(0, 0, 0), [x1, , z1] = this.B.world(-1, 0, 0); this.out = [x1 - x0, 0, z1 - z0]; this.down = -1; if (this.waiting && this.sat === null && this.after === null) this.wide = this.open = 1; if (this.open > 0.01) H.film.off(); this.swing(H); }
 
   /** The door hangs on its left side. Glass and picture go with it. */
   private swing(H: Hands) { const e = ease(this.open, 0, 1), { m, q } = this; m.makeTranslation(ROOM.x1, SEVEN.y, SEVEN.z - REACH); m.multiply(q.makeRotationY(-2.05 * e)); H.doors.setMatrixAt(6, m); H.doors.instanceMatrix.needsUpdate = true; H.glass.matrixAutoUpdate = false; H.glass.matrix.copy(m).multiply(q.makeTranslation(-0.03, 0, REACH)); }

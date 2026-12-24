@@ -1,5 +1,5 @@
 import { act, cos, type Fabric, floor, folds, hypot, INK, type Key, leap, lerp, max, type Pen, PI, type Q, rnd, seg, sin, snap, soft, sway, THREAD } from './cloth';
-import { faced, type Kind, look, PAIR, type Sock, sock, SOCK_AT_REST } from './cast';
+import { faced, HEART, type Kind, look, missing, PAIR, type Sock, sock, SOCK_AT_REST } from './cast';
 import { FACE } from './face';
 
 /** Turns 12 to 14: inside. Forty who have lost somebody too, a fire of silk scarves, a game of cards, and the way out. */
@@ -118,25 +118,33 @@ function care(p: Pen, x: number, y: number, turn: number, s: number, sign: numbe
   });
 }
 
-/** They deal him in. He has only one card to show. */
+/** A bit of yarn, red and white. There is only one pair of socks it can be from. */
+export function yarn(p: Pen, x: number, y: number, turn: number, s = 1) {
+  const { c } = p; p.at(x, y, turn, s, s, () => { const o = p.path([[-34, 5], [-24, -9], [-9, -5], [0, 8], [12, 9], [21, -5], [36, -7]], false, 0.6); c.strokeStyle = INK; c.lineWidth = 14; c.stroke(o); c.strokeStyle = '#fffaf0'; c.lineWidth = 8.4; c.stroke(o); c.strokeStyle = '#dc2f2b'; c.lineCap = 'butt'; c.setLineDash([7, 8]); c.stroke(o); c.setLineDash([]); c.lineCap = 'round'; });
+}
+
+/** They deal him in. He makes the sign that somebody has to answer, and nobody here can. Then something comes down from above. */
 export function cards(p: Pen, b: number) {
-  const { c } = p, lift = soft(b, 6.55, 8.3), up = lift * 250;
-  c.save(); c.translate(0, up); p.put(hall(p)); if (up > 0) { c.fillStyle = p.of('cave'); c.fillRect(0, -300, 512, 302); }
-  p.at(125, 36, -0.02 + sway(b, 4.9, 0.05, 1, 1), 1, 1, () => p.put(sampler(p)));
-  const no = b > 4.55 && b < 5.75 ? soft(b, 4.55, 4.75) * (1 - soft(b, 5.5, 5.75)) : 0;
-  company(p, b, { stare: b > 3.3 && b < 5.9, shake: no, hop: b < 2.2 ? 0.8 : 0 }); p.veil('rgba(46,10,52,0.42)');
+  const { c } = p, lift = soft(b, 6.75, 8.35), up = lift * 250, near = 1 + 0.2 * soft(b, 1.7, 3.1) - 0.2 * soft(b, 6.7, 7.8), in1 = 16 * soft(b, 1.7, 3.1);
+  c.save(); c.translate(256, 420); c.scale(near, near); c.translate(-256, -420 + up); p.put(hall(p)); if (up > 0) { c.fillStyle = p.of('cave'); c.fillRect(0, -300, 512, 302); }
+  p.at(125, 36, -0.02 + sway(b, 4.1, 0.05, 1, 1), 1, 1, () => p.put(sampler(p)));
+  const no = b > 3.9 && b < 4.95 ? soft(b, 3.9, 4.05) * (1 - soft(b, 4.8, 4.95)) : 0;
+  company(p, b, { stare: b > 2.7 && b < 5.5, shake: no, hop: b < 1.8 ? 0.8 : 0 }); p.veil(`rgba(46,10,52,${0.42 + 0.16 * soft(b, 1.7, 3.0) - 0.16 * soft(b, 6.6, 7.4)})`);
   fire(p, FIRE.x, FIRE.y, 1, b);
-  const old = act<Sock>(b, { ...SOCK_AT_REST, x: RIGHT, y: BASE + 6, s: 1.06, dir: -1, nod: 0.05, leg: 0.86, bow: 0.3, lean: 0.05, shut: 0.22 }, [[0.3, { nod: -0.4 }, 0.15, 'even'], [0.5, { nod: 0.3 }, 0.12, 'snap'], [0.8, { nod: -0.4 }, 0.12, 'even'], [0.95, { nod: 0.3 }, 0.12, 'snap'], [1.3, { nod: -0.4 }, 0.12, 'even'], [1.45, { nod: 0.3 }, 0.12, 'snap'], [2.0, { nod: 0.05 }, 0.3], [4.6, { nod: -0.3, shut: 0.5 }, 0.4, 'soft'], [5.7, { nod: 0, bow: 0.1, leg: 1.0, shut: 0.1 }, 0.5], [6.3, { nod: 1.15, curl: 0.35, leg: 1.12, bow: -0.1 }, 0.35, 'snap'], [6.95, { nod: 0.95 }, 0.12], [7.1, { nod: 1.2 }, 0.14, 'snap'], [7.4, { nod: 0.95 }, 0.12], [7.55, { nod: 1.2 }, 0.14, 'snap']]);
+  // The old one deals, looks, and has to shake his head: a sock shakes the whole foot. Then he knows where that came from.
+  const old = act<Sock>(b, { ...SOCK_AT_REST, x: RIGHT, y: BASE + 6, s: 1.06, dir: -1, nod: 0.05, leg: 0.86, bow: 0.3, lean: 0.05, shut: 0.22 }, [[0.2, { nod: -0.4 }, 0.12, 'even'], [0.34, { nod: 0.3 }, 0.12, 'snap'], [0.6, { nod: -0.4 }, 0.12, 'even'], [0.74, { nod: 0.3 }, 0.12, 'snap'], [1.0, { nod: -0.4 }, 0.12, 'even'], [1.14, { nod: 0.3 }, 0.12, 'snap'], [1.6, { nod: 0.05 }, 0.3], [3.15, { nod: 0.2, leg: 0.95, bow: 0.15, shut: 0 }, 0.35], [3.8, { nod: 0, shut: 0.3 }, 0.15], [4.95, { nod: -0.15, leg: 0.86 }, 0.4, 'soft'], [5.5, { nod: 0.7, shut: 0, bow: 0 }, 0.25, 'snap'], [6.38, { nod: 1.15, curl: 0.35, leg: 1.12, bow: -0.1 }, 0.3, 'snap'], [6.95, { nod: 0.95 }, 0.12], [7.1, { nod: 1.2 }, 0.14, 'snap'], [7.4, { nod: 0.95 }, 0.12], [7.55, { nod: 1.2 }, 0.14, 'snap']]);
+  old.x -= in1; if (b > 3.93 && b < 4.94) old.face = [0, 0.5, 1, 0.5][floor((b - 3.9) * 8) % 4];
   sock(p, old, OLD, 7);
-  const me = act<Sock>(b, { ...SOCK_AT_REST, x: LEFT, y: BASE, s: 1.0, leg: 0.95, nod: -0.1 }, [[1.75, { nod: -0.62, bow: 0.2 }, 0.3], [2.65, { nod: 0, bow: 0 }, 0.25], [2.95, { leg: 0.78, fat: 1.12, nod: -0.15 }, 0.2, 'rise'], [3.2, { leg: 1.5, fat: 1.06, nod: 0.12, lean: 0.04, bow: -0.08, curl: 0.3 }, 0.3, 'snap'], [4.95, { leg: 0.9, fat: 1, nod: -0.7, curl: -0.3, bow: 0.25, shut: 0.35 }, 0.6, 'soft'], [6.0, { nod: 0.1, shut: 0, bow: 0 }, 0.25], [6.7, { nod: 1.15, curl: 0.3, leg: 1.08 }, 0.35]]);
-  // The stripe, and how he feels about it.
-  sock(p, me, PAIR, 7);
-  const shine = soft(b, 3.4, 3.6) * (1 - soft(b, 4.6, 4.9)); if (shine > 0) for (let i = 0; i < 9; i++) { const a = i < 5 ? -0.7 + i * 0.35 : PI - 0.5 + (i - 5) * 0.35, r0 = 46 + 6 * sin(b * 7 + i), r1 = r0 + 30; p.rush([[LEFT + 4 + cos(a) * r0, 384 + sin(a) * r0], [LEFT + 4 + cos(a) * r1, 384 + sin(a) * r1]], 5, `rgba(255,244,190,${shine})`, 9, 7); }
-  // Three cards for him. He puts them down again.
-  for (const [i, at] of [0.52, 0.97, 1.47].entries()) { const k = seg(b, at, at + 0.42), away = soft(b, 2.6, 2.85); if (k <= 0) continue; const x1 = 166 + i * 31, y1 = 430 + Math.abs(i - 1) * 5; care(p, lerp(lerp(340, x1, k), 158 + i * 40, away), lerp(lerp(350, y1, k) - sin(k * PI) * 70, 462 - i * 4, away), lerp((1 - k) * 9 + (i - 1) * 0.24, 1.25 + i * 0.5, away), 1.08, [2, 1, 3][i]); }
+  const me = act<Sock>(b, { ...SOCK_AT_REST, x: LEFT, y: BASE, s: 1.0, leg: 0.95, nod: -0.1 }, [[1.3, { nod: -0.62, bow: 0.2 }, 0.3], [2.05, { nod: 0.05, bow: 0 }, 0.25], [2.45, { leg: 0.78, fat: 1.12, nod: -0.15 }, 0.2, 'rise'], [2.72, { ...HEART, leg: 1.2, fat: 1, shut: -1, lean: 0.06 }, 0.3, 'snap'], [4.7, { shut: 0, nod: 0.68 }, 0.16], [4.98, { leg: 0.86, nod: -0.7, curl: -0.3, foot: 1, lean: 0, bow: 0.25, shut: 0.35 }, 0.42, 'soft'], [6.18, { leg: 0.78 }, 0.1, 'even'], [6.32, { nod: 0.16, shut: 0, bow: 0, leg: 0.95 }, 0.25, 'snap'], [6.72, { nod: 1.15, curl: 0.3, leg: 1.08 }, 0.3]]);
+  me.x += in1; me.ex = sway(b, 4.7, 7, 1.2, 1) + sway(b, 6.18, 7, 1.5, 1.2);
+  const nose = sock(p, me, PAIR, 7); missing(p, me, me.x + 44, soft(b, 2.95, 3.3) * (1 - soft(b, 4.68, 4.95)));
+  // Three cards for him. He has no use for them.
+  for (const [i, at] of [0.36, 0.76, 1.16].entries()) { const k = seg(b, at, at + 0.4), away = soft(b, 2.0, 2.25); if (k <= 0) continue; const x1 = 166 + i * 31, y1 = 430 + Math.abs(i - 1) * 5; care(p, lerp(lerp(340, x1, k), 158 + i * 40, away), lerp(lerp(350, y1, k) - sin(k * PI) * 70, 462 - i * 4, away), lerp((1 - k) * 9 + (i - 1) * 0.24, 1.25 + i * 0.5, away), 1.08, [2, 1, 3][i]); }
   // The hands of the others.
-  for (const [x, y, s, n] of [[336, 440, 0.98, 3], [204, 296, 0.5, 3], [308, 296, 0.5, 2]] as const) for (let i = 0; i < n; i++) care(p, x + (i - (n - 1) / 2) * 25 * s, y + Math.abs(i - (n - 1) / 2) * 6 * s, (i - (n - 1) / 2) * 0.26, s, (i + n) % 4, 1);
-  glow(p, FIRE.x, FIRE.y - 50, 420, b, 0.72, up === 0);
+  for (const [x, y, s, n] of [[336 - in1, 440, 0.98, 3], [204, 296, 0.5, 3], [308, 296, 0.5, 2]] as const) for (let i = 0; i < n; i++) care(p, x + (i - (n - 1) / 2) * 25 * s, y + Math.abs(i - (n - 1) / 2) * 6 * s, (i - (n - 1) / 2) * 0.26, s, (i + n) % 4, 1);
+  glow(p, FIRE.x, FIRE.y - 50, 420, b, 0.72, up === 0 && near < 1.001);
+  // It sails down as a leaf does, left and right, and comes to rest on his nose.
+  if (b > 4.92) { const k = seg(b, 4.92, 6.18), rest = b >= 6.18, w = sin(k * PI * 3) * (1 - k * 0.55); if (!rest) yarn(p, lerp(236, nose.toe[0] - 10, k) + w * 52, lerp(96, nose.toe[1] - 22, k) + 12 * cos(k * PI * 6), w * 0.5, 1.12); else yarn(p, nose.toe[0] - 14, nose.toe[1] - 20 + 3 * sway(b, 6.18, 1, 2, 2), -me.nod! * 0.6 + 0.1, 1.12); }
   // Up there: light in squares.
   if (lift > 0.02) { grid(p, 256, -118, 1, 0.2 + 0.8 * lift); }
   c.restore();
@@ -194,11 +202,11 @@ export function trap(p: Pen, b: number) {
   }
   // White.
   p.put(white(p)); lint(p, b, 34, 1);
-  const pop = snap(b, 4.75, 5.05), o = act<Sock>(b, { ...SOCK_AT_REST, x: 256, y: 418 + 120 * (1 - pop), s: 0.7, nod: 0.5, leg: 1.1 }, [[5.05, { leg: 0.9, nod: 0.12 }, 0.35], [5.75, { dir: -1, nod: 0.16 }, 0.25, 'even'], [6.35, { dir: 1, nod: 0.3 }, 0.25, 'even'], [6.9, { nod: 0.85, curl: 0.25 }, 0.5, 'soft']]);
+  const pop = snap(b, 4.75, 5.05), o = act<Sock>(b, { ...SOCK_AT_REST, x: 206, y: 418 + 120 * (1 - pop), s: 0.7, nod: 0.5, leg: 1.1 }, [[5.05, { leg: 0.9, nod: 0.12 }, 0.35], [5.75, { dir: -1, nod: 0.16 }, 0.25, 'even'], [6.35, { dir: 1, nod: 0.3 }, 0.25, 'even'], [6.9, { nod: 0.85, curl: 0.25 }, 0.5, 'soft']]);
   faced(o); o.shut = b > 7.45 && b < 7.6 ? 1 : 0;
-  if (pop > 0) { c.save(); c.beginPath(); c.rect(-20, -20, 560, 434); c.clip(); sock(p, o, PAIR, 8); c.restore(); p.piece([[196, 420], [214, 402], [242, 406], [262, 398], [288, 406], [310, 402], [322, 420], [300, 432], [220, 432]], p.of('white'), 0, ''); p.line([[196, 420], [214, 402], [242, 406], [262, 398], [288, 406], [310, 402], [322, 420]], 3.4, 'rgba(90,110,170,0.75)'); }
-  if (b > 4.75 && b < 5.5) for (let i = 0; i < 7; i++) { const k = (b - 4.75) / 0.75, a = -2.7 + i * 0.38; p.oval(256 + cos(a) * 110 * k, 408 + sin(a) * 90 * k + 90 * k * k, 9 - 4 * k, 8 - 4 * k); c.fillStyle = '#ffffff'; c.fill(); c.strokeStyle = 'rgba(90,110,170,0.6)'; c.lineWidth = 2; c.stroke(); }
-  lint(p, b, 9, 2.1, 500, [[256, 350]]);
+  if (pop > 0) { c.save(); c.beginPath(); c.rect(-20, -20, 560, 434); c.clip(); sock(p, o, PAIR, 8); c.restore(); const m: Q[] = [[146, 420], [164, 402], [192, 406], [212, 398], [238, 406], [260, 402], [272, 420]]; p.piece([...m, [250, 432], [170, 432]], p.of('white'), 0, ''); p.line(m, 3.4, 'rgba(90,110,170,0.75)'); }
+  if (b > 4.75 && b < 5.5) for (let i = 0; i < 7; i++) { const k = (b - 4.75) / 0.75, a = -2.7 + i * 0.38; p.oval(206 + cos(a) * 110 * k, 408 + sin(a) * 90 * k + 90 * k * k, 9 - 4 * k, 8 - 4 * k); c.fillStyle = '#ffffff'; c.fill(); c.strokeStyle = 'rgba(90,110,170,0.6)'; c.lineWidth = 2; c.stroke(); }
+  lint(p, b, 9, 2.1, 500, [[206, 350], [396, 290]]);
   if (b < 4.75) p.veil(`rgba(255,255,255,${1 - soft(b, 4.36, 4.75)})`);
 }
 export { look, THREAD };
