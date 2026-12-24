@@ -362,12 +362,12 @@ export function farTreeMaterial() {
     name: 'fartree',
     uniforms: G,
     vHead: `attribute vec4 tpos;\nattribute vec3 tdat;\nuniform float uThin;\nvarying vec4 vT;\nflat varying vec4 vWear;\n${YEAR}`,
-    vBegin: `float sd = fract(abs(floor((tpos.x + modelMatrix[3].x) * 2.0 + 0.5) * 0.3713 + floor((tpos.z + modelMatrix[3].z) * 2.0 + 0.5) * 0.7177));
+    vBegin: `float sort = floor(tdat.z), sd = fract(tdat.z) / 0.9;
          float away = distance(cameraPosition.xz, tpos.xz + modelMatrix[3].xz), wide = tdat.y * uThin * (1.0 + 0.5 * smoothstep(900.0, 2300.0, away));
-         float fir = step(9.5, tdat.z), hi = step(0.5, position.y);
-         wide *= mix(tdat.z < 0.5 ? mix(0.72, 1.18, hi) : tdat.z > 3.5 && tdat.z < 5.5 ? mix(1.0, 0.7, hi) : 1.0, mix(1.0, tdat.z > 10.5 ? 0.6 : 0.12, hi), fir);
-         transformed = vec3(tpos.x + position.x * wide, tpos.y + (position.y - (tdat.z > 9.5 && tdat.z < 10.5 ? 0.24 * (1.0 - hi) : 0.0)) * tdat.x, tpos.z + position.z * wide);
-         vWear = wear(tdat.z, sd, 0); { vec4 b = wear(tdat.z, sd, 1); vWear.rgb = mix(mix(vec3(0.105, 0.088, 0.075), b.rgb, b.a * 0.5), vWear.rgb, vWear.a); }
+         float fir = step(9.5, sort), hi = step(0.5, position.y);
+         wide *= mix(sort < 0.5 ? mix(0.72, 1.18, hi) : sort > 3.5 && sort < 5.5 ? mix(1.0, 0.7, hi) : 1.0, mix(1.0, sort > 10.5 ? 0.6 : 0.12, hi), fir);
+         transformed = vec3(tpos.x + position.x * wide, tpos.y + (position.y - (sort > 9.5 && sort < 10.5 ? 0.24 * (1.0 - hi) : 0.0)) * tdat.x, tpos.z + position.z * wide);
+         vWear = wear(sort, sd, 0); { vec4 b = wear(sort, sd, 1); vWear.rgb = mix(mix(vec3(0.105, 0.088, 0.075), b.rgb, b.a * 0.5), vWear.rgb, vWear.a); }
          vT = vec4(fir, sd, position.y, 0.0);
          { int c = int(tpos.w + 0.5), n = int(uGrid.w); if (texelFetch(uMask, ivec2(c % n, c / n), 0).r > 0.5) transformed = vec3(0.0, -99999.0, 0.0); }`,
     fHead: 'varying vec4 vT;\nflat varying vec4 vWear;',

@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import type { Game } from '../../game/game';
-import { tint } from '../../render/grove';
 import { U } from '../../render/materials';
 import { BROAD, boughs } from '../../render/species';
 import type { Chunk } from '../../world/world';
@@ -26,7 +25,7 @@ export class Lights {
 
   /** A string wound up the trunk, then lights along the limbs of the tree that really stands there. */
   private build(c: Chunk) {
-    const T = c.trees, W = this.g.world, kinds = W.grove.kinds(W.key(c.i, c.j)), pos: number[] = [], col: number[] = [], k = new THREE.Color();
+    const T = c.trees, W = this.g.world, at = W.key(c.i, c.j), kinds = W.grove.kinds(at), tones = W.grove.tones(at)!, pos: number[] = [], col: number[] = [], k = new THREE.Color();
     if (!kinds) return null;
     for (let i = 0; i < T.length; i += 16) {
       const x = T[i + 12] + c.x0, z = T[i + 14] + c.z0, r = Math.hypot(T[i], T[i + 2]), h = T[i + 5], kind = kinds[i / 16];
@@ -36,7 +35,7 @@ export class Lights {
       const put = (px: number, y: number, pz: number, j: number) => { const v = 1.4 + 0.9 * hash(i + j * 3); pos.push(px, y, pz); col.push(k.r * v, k.g * v, k.b * v); }, trunk = Math.min(0.42, 0.1 + h * 0.018);
       for (let j = 0; j < COIL; j++) { const f = j / COIL, a = j * 0.5, d = trunk * (1.42 - 0.35 * f) + 0.03; put(T[i + 12] + Math.cos(a) * d, T[i + 13] + 0.25 + f * Math.max(1.6, h * 0.20), T[i + 14] + Math.sin(a) * d, j); }
       // As many as the size of the tree asks for.
-      boughs(kind, tint(x, z), Math.min(CROWN, Math.max(30, Math.round(h * r * 1.7)))).forEach(([a, b, d], j) => put(T[i] * a + T[i + 8] * d + T[i + 12], h * b + T[i + 13], T[i + 2] * a + T[i + 10] * d + T[i + 14], j + 7));
+      boughs(kind, tones[i / 16], Math.min(CROWN, Math.max(30, Math.round(h * r * 1.7)))).forEach(([a, b, d], j) => put(T[i] * a + T[i + 8] * d + T[i + 12], h * b + T[i + 13], T[i + 2] * a + T[i + 10] * d + T[i + 14], j + 7));
     }
     if (!pos.length) return null;
     const g = new THREE.BufferGeometry();

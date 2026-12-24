@@ -4,7 +4,7 @@ import { STOOP } from '../collision';
 import type { HeightGrid } from './ground';
 import type { Posts } from './props';
 
-export interface Instances { m: Float32Array; c?: Float32Array; n: number }
+export interface Instances { m: Float32Array; c?: Float32Array; n: number; /** Trees: where the map has them, x and z. Some step aside for a flight of steps. */ home?: Float32Array }
 
 /** Column-major matrices that place, turn and scale one tree each. `steps` as in buildProps: no trunk stands on the way to a door. */
 export function buildTrees(p: Pack, size: number, H: HeightGrid, posts: Posts, steps: number[]): Instances {
@@ -18,7 +18,7 @@ export function buildTrees(p: Pack, size: number, H: HeightGrid, posts: Posts, s
     }
     return null;
   };
-  const { tx, ty, th, tr } = p.a, n = tx ? tx.length : 0, m = new Float32Array(n * 16), q = size / 65535;
+  const { tx, ty, th, tr } = p.a, n = tx ? tx.length : 0, m = new Float32Array(n * 16), home = new Float32Array(n * 2), q = size / 65535;
   let k = 0;
   for (let i = 0; i < n; i++) {
     let x = tx[i] * q, z = ty[i] * q;
@@ -29,10 +29,10 @@ export function buildTrees(p: Pack, size: number, H: HeightGrid, posts: Posts, s
       [x, z] = free;
     }
     const y = H.at(x, z);
-    m.set([c, 0, -s, 0, 0, h, 0, 0, s, 0, c, 0, x, y, z, 1], k++ * 16);
+    home.set([tx[i] * q, ty[i] * q], k * 2); m.set([c, 0, -s, 0, 0, h, 0, 0, s, 0, c, 0, x, y, z, 1], k++ * 16);
     posts.push(x, z, trunk, y, y + h * 0.5);
   }
-  return { m: k < n ? m.slice(0, k * 16) : m, n: k };
+  return { m: k < n ? m.slice(0, k * 16) : m, n: k, home };
 }
 
 export const srgb = (v: number) => { const c = v / 255; return c < 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };

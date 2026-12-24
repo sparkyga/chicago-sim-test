@@ -161,7 +161,7 @@ function depth(uniforms: Record<string, { value: unknown }>) {
   return m;
 }
 
-interface Lot { m: Float32Array; kind: Uint8Array; n: number; x: number; z: number }
+interface Lot { m: Float32Array; kind: Uint8Array; tone: Float32Array; n: number; x: number; z: number }
 type Cut = Omit<ReturnType<typeof broadIndex>, 'idx' | 'n'> & { all: number };
 /** A ring of trees around the eye, sorted by direction. `start` has the first tree of every direction; `firs` counts the evergreens. */
 interface Band { mesh: THREE.Mesh<THREE.InstancedBufferGeometry, THREE.Material>; mat: THREE.Material; ring: THREE.Vector4; near: THREE.Vector2; cut: Cut; level: number; start: Uint32Array; n: number; firs: number }
@@ -233,7 +233,7 @@ class Stand {
     const D = this.data;
     for (const l of L) for (let k = 0; k < l.n; k++, i++) {
       if (where[i] < 0) continue;
-      const o = k * 16, m = l.m, x = m[o + 12] + l.x, z = m[o + 14] + l.z, tone = tint(x, z), turn = Math.atan2(-m[o + 2], m[o]), r = Math.hypot(m[o], m[o + 2]), sort = l.kind[k] * VARIANTS + (Math.floor(tone * 977) % VARIANTS);
+      const o = k * 16, m = l.m, x = m[o + 12] + l.x, z = m[o + 14] + l.z, tone = l.tone[k], turn = Math.atan2(-m[o + 2], m[o]), r = Math.hypot(m[o], m[o + 2]), sort = l.kind[k] * VARIANTS + (Math.floor(tone * 977) % VARIANTS);
       for (const s of [where[i], shade[i]]) { if (s < 0) continue; const q = next[s]++ * 8; D[q] = x; D[q + 1] = m[o + 13]; D[q + 2] = z; D[q + 3] = turn; D[q + 4] = r; D[q + 5] = m[o + 5]; D[q + 6] = sort; D[q + 7] = tone; }
     }
     this.trees.value.needsUpdate = true;
@@ -274,9 +274,6 @@ class Stand {
 /** Give a set more room. The renderer remembers how many instances the first attribute had room for, and would never draw more. */
 export function renumber(g: THREE.InstancedBufferGeometry, a: THREE.InstancedBufferAttribute) { g.setAttribute('ii', a); delete (g as { _maxInstanceCount?: number })._maxInstanceCount; }
 
-/** From 0 to 1, a tree's own shade and how early it is in the year. */
-export const tint = (x: number, z: number) => { const v = Math.abs(Math.round(x * 2) * 0.3713 + Math.round(z * 2) * 0.7177); return v - Math.floor(v); };
-
 /** The trees near the player, and what the camera and the season make of them. */
 export class Grove {
   readonly stand = new Stand();
@@ -291,11 +288,13 @@ export class Grove {
   az = 0; half = 9;
   constructor() { this.root.matrixAutoUpdate = false; }
 
-  /** `m` has one matrix per tree, column-major, and may still change until the next frame. `kind` is the species of each. */
-  add(key: number, m: Float32Array, kind: Uint8Array, x: number, z: number) { if (kind.length) { this.lots.set(key, { m, kind, n: kind.length, x, z }); this.dirty = true; } }
+  /** `m` has one matrix per tree, column-major, and may still change until the next frame. `kind` is the species of each, `tone` its own shade
+   *  from 0 to 1, which also says how early it is in the year. */
+  add(key: number, m: Float32Array, kind: Uint8Array, tone: Float32Array, x: number, z: number) { if (kind.length) { this.lots.set(key, { m, kind, tone, n: kind.length, x, z }); this.dirty = true; } }
   remove(key: number) { if (this.lots.delete(key)) this.dirty = true; }
   /** The species of the trees of a chunk, in the order of its matrices. */
   kinds(key: number) { return this.lots.get(key)?.kind; }
+  tones(key: number) { return this.lots.get(key)?.tone; }
 
   /** Once a frame, with the camera as it will be used. `reach`: how far shadows are drawn. */
   update(cam: THREE.PerspectiveCamera, day: number, lite: boolean, reach: number, height: number) {

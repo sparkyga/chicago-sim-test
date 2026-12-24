@@ -21,7 +21,7 @@ import { carGeometry, farTreeGeometry, geometry } from '../render/models';
 import { Spread } from '../render/spread';
 import { Grove } from '../render/grove';
 import { Covers } from '../render/turf';
-import { speciesAt } from '../render/species';
+import { own as numbers, speciesAt } from '../render/species';
 import { U, carMaterial, driftMaterial, facadeMaterial, farDeckMaterial, farGroundMaterial, farMaterial, farTreeMaterial, groundMaterial, propMaterial, waterMaterial } from '../render/materials';
 
 export interface Chunk {
@@ -202,7 +202,7 @@ export class World {
         this.fars.push({ g, tall: b.tall, all: b.idx.length, x: r.m.cx, z: r.m.cz });
         if (r.trees.pos) {
           const t = new THREE.InstancedBufferGeometry(), P = r.trees.pos, D = r.trees.dat!, look = (x: number, z: number) => this.mapped(x, z);
-          for (let i = 0; i * 4 < P.length; i++) D[i * 3 + 2] = speciesAt(P[i * 4] + r.m.cx, P[i * 4 + 2] + r.m.cz, D[i * 3], D[i * 3 + 1], look);
+          for (let i = 0; i * 4 < P.length; i++) { const x = P[i * 4] + r.m.cx, z = P[i * 4 + 2] + r.m.cz; D[i * 3 + 2] = speciesAt(x, z, D[i * 3], D[i * 3 + 1], look) + 0.9 * numbers(x, z, D[i * 3], D[i * 3 + 1])[2]; } // the species, and behind the point its shade
           for (const k of ['position', 'normal']) t.setAttribute(k, this.farTree.getAttribute(k));
           t.setIndex(this.farTree.getIndex());
           t.setAttribute('tpos', new THREE.InstancedBufferAttribute(r.trees.pos, 4));
@@ -371,10 +371,10 @@ export class World {
     }
     if (r.yards.geo) this.yards.add(k, r.yards.geo, x0, z0);
     if (r.sprigs) this.sprigs.add(k, r.sprigs, x0, z0);
-    const M = r.trees.m, look = (x: number, z: number) => this.mapped(x, z), kinds = new Uint8Array(r.trees.n);
-    for (let q = 0; q < r.trees.n; q++) kinds[q] = speciesAt(x0 + M[q * 16 + 12], z0 + M[q * 16 + 14], M[q * 16 + 5], Math.hypot(M[q * 16], M[q * 16 + 2]), look);
+    const M = r.trees.m, home = r.trees.home!, look = (x: number, z: number) => this.mapped(x, z), kinds = new Uint8Array(r.trees.n), tones = new Float32Array(r.trees.n);
+    for (let q = 0; q < r.trees.n; q++) { const x = x0 + home[q * 2], z = z0 + home[q * 2 + 1], h = M[q * 16 + 5], R = Math.hypot(M[q * 16], M[q * 16 + 2]); kinds[q] = speciesAt(x, z, h, R, look); tones[q] = numbers(x, z, h, R)[2]; }
     if (r.cover) this.covers.add(k, r.cover);
-    this.grove.add(k, M, kinds, x0, z0);
+    this.grove.add(k, M, kinds, tones, x0, z0);
     r.cars.sets.forEach((t, q) => this.cars[q].add(k, t, x0, z0));
     this.root.add(group);
 

@@ -303,11 +303,18 @@ const YARD: [number, number][] = [[T.MAPLE, 30], [T.LOCUST, 14], [T.ELM, 14], [T
 const WATER = new Set<number>([C.LAKE, C.POND, C.RIVER]), ROAD = new Set<number>([C.STREET, C.PAINT_WHITE, C.PAINT_YELLOW, C.PAINT_GREEN]), PARKLAND = new Set<number>([C.GRASS, C.MEADOW, C.WOODS, C.TRAIL, C.PATH, C.SAND, C.PITCH]);
 const RING = Array.from({ length: 8 }, (_, i) => [Math.cos(i * 0.785), Math.sin(i * 0.785)]);
 
+/** Three numbers of its own for every tree, from 0 to 1. The distant list keeps places to 2 cm and the detailed one to 4 mm, so only the square
+ *  of 4 m counts, together with the measures of the tree, which both know exactly. Few trees stand on whole metres, so the lines run there. */
+export function own(x: number, z: number, h: number, r: number): [number, number, number] {
+  const a = Math.round(h * 5) * 331 + Math.floor(x / 4), b = Math.round(r * 20) * 197 + Math.floor(z / 4);
+  return [hash(a, b), hash(b + 77, a), hash(a + 5003, b - 911)];
+}
+
 /** The species of the tree at a spot. The map knows sizes but no species, so this follows from place and shape. The same answer comes for the
  *  detailed tree and for its distant stand-in, because both ask the 2 m map that is always there. */
 export function speciesAt(x: number, z: number, h: number, r: number, cls: (x: number, z: number) => number): number {
-  // Rounded to half a metre: the distant list keeps places a little less exactly.
-  const a = Math.round(x * 2), b = Math.round(z * 2), p = hash(a, b), q = hash(b + 77, a), slim = h / (2 * r), here = cls(x, z);
+  h = Math.round(h * 5) / 5; r = Math.round(r * 20) / 20;
+  const [p, q] = own(x, z, h, r), slim = h / (2 * r); x = Math.floor(x) + 0.5; z = Math.floor(z) + 0.5; const here = cls(x, z);
   const around = (d: number, S: Set<number>) => { let n = 0; for (const [c, s] of RING) if (S.has(cls(x + c * d, z + s * d))) n++; return n; };
   const road = around(3, ROAD) + around(6, ROAD), wet = around(9, WATER) + around(16, WATER), park = (PARKLAND.has(here) ? 4 : 0) + around(10, PARKLAND);
   if (wet > 2 && !road) { if (h < 16 && slim < 1.35 && p < 0.55) return T.WILLOW; if (p > 0.55) return T.COTTONWOOD; }
