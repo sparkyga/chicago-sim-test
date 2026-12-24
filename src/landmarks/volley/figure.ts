@@ -48,10 +48,10 @@ export class Athlete {
   private readonly seen: [[number, number], [number, number]] = [[0, 0], [0, 0]];
   private tw = 0; private fl = 0; private fd = 0; private crouch = 0.4; private bob = 0; private hug = 0;
   /** What keeps standing feet where they are: the difference between where a foot is and where the pose would have it, and time left of a small step that takes it away. */
-  private keep = [0, 1].map(() => ({ x: 0, z: 0, X: 0, Z: 0, down: false, step: 0 }));
+  private keep = [0, 1].map(() => ({ x: 0, z: 0, X: 0, Z: 0, down: false, step: 0, high: 0 }));
   act: Act | null = null;
-  /** Called at every footfall, for sand and sound: place, and how hard. */
-  onstep: ((x: number, z: number, hard: number) => void) | null = null;
+  /** Called at every footfall, for sand and sound: place, how hard, and which foot, 0 for the right one. */
+  onstep: ((x: number, z: number, hard: number, foot: 0 | 1) => void) | null = null;
   left = false;
   constructor(readonly ph = Math.random()) {}
 
@@ -70,7 +70,7 @@ export class Athlete {
     this.stroll(dt, q, w);
     this.carry(dt, q);
     if (this.act) this.gesture(dt);
-    if (!d || !m || w <= 0) { this.copy(S, this.L); if (this.calm > 0.98) this.adopt(q); this.hold(dt, q); this.watch(dt, q, S, 0); return S; }
+    if (!d || !m || w <= 0) { this.copy(S, this.L); if (this.calm > 0.98) this.adopt(q); this.hold(dt, q, 0); this.watch(dt, q, S, 0); return S; }
     const b = d.ball, h = d.face, z = b.z - q.z, x = b.x - q.x, ahead = cos(h) * x - sin(h) * z, right = sin(h) * x + cos(h) * z, v = hypot(q.vx, q.vz);
     play(this.M, { move: d.move, t: m.t, ball: [ahead, b.y, right] as V, lift: d.lift, left: this.left });
     this.turnBy(this.M, wrap(h - q.face));
@@ -78,7 +78,7 @@ export class Athlete {
     const on = d.move === 'bump' || d.move === 'push' || d.move === 'set' || d.move === 'highfive' ? 1 - ease(0.5, 1.6, v) : 1;
     this.copy(S, this.L); mixIn(S, this.M, w, 0.05, on);
     if (w * on > 0.98 || this.calm > 0.98) this.adopt(q);
-    this.hold(dt, q);
+    this.hold(dt, q, w);
     this.watch(dt, q, S, w);
     return S;
   }
@@ -113,7 +113,7 @@ export class Athlete {
       const e = f.k * f.k * (3 - 2 * f.k), [x1, z1] = this.land(q, f, (1 - f.k) * f.long, beat);
       f.x1 += (x1 - f.x1) * min(1, (1 - f.k) * 8 * dt + 0.02); f.z1 += (z1 - f.z1) * min(1, (1 - f.k) * 8 * dt + 0.02);
       f.x = mix(f.x0, f.x1, e); f.z = mix(f.z0, f.z1, e); f.turn = f.turn0 + wrap(f.turn1 - f.turn0) * e;
-      if (f.k >= 1) { f.since = 0; if (busy < 0.5) this.onstep?.(f.x, f.z, clamp(0.25 + v / 5)); }
+      if (f.k >= 1) { f.since = 0; if (busy < 0.5) this.onstep?.(f.x, f.z, clamp(0.25 + v / 5), f === a ? 0 : 1); }
     } else f.since += dt;
     if (busy > 0.5) return;
     // Whoever starts or turns at once leaves a foot far behind: it comes along right away.
@@ -198,7 +198,7 @@ export class Athlete {
     const M = new Mover(Math.floor(this.ph * 1e6) + 1);
     // One frame ahead first: the engine knows no gait yet if it has to begin backwards with a foot in the air, and stumbles over that.
     M.go.vz = -1; M.update(1 / 60); M.go.vz = 0; M.reset();
-    M.onstep = (_f, k, x, z) => { if (this.calm > 0.5) this.onstep?.(x, z, 0.5 * k); };
+    M.onstep = (f, k, x, z) => { if (this.calm > 0.5) this.onstep?.(x, z, k, f); };
     return M;
   }
 
@@ -247,16 +247,16 @@ export class Athlete {
   }
 
   /** A foot that carries does not slide: its ball stays where it came down until the pose lifts it, or until it is too far away; then it takes a small step. */
-  private hold(dt: number, q: Stage) {
+  private hold(dt: number, q: Stage, busy: number) {
     const p = this.S.p;
     for (const i of [0, 1] as const) {
       const f = p.feet[i], K = this.keep[i], e = -p.toe[i], ball = f[1] - 0.115 * sin(e) - 0.045 * cos(e), l = 0.115 * cos(e) - 0.045 * sin(e), turn = (i ? 1 : -1) * (p.out[i] + 0.1), [wx, wz] = fwd(q.face, f[0] + l * cos(turn), f[2] - l * sin(turn)), X = q.x + wx, Z = q.z + wz, lies = p.hip[1] < 0.5;
       if (K.step > 0) { K.step = max(0, K.step - dt); const u = 1 - K.step / 0.17, k = 1 - ease(0, 1, u); K.x = (K.X - X) * k; K.z = (K.Z - Z) * k; f[1] += 0.055 * sin(u * PI); K.down = false; }
       else if (ball < 0.036 && !lies) {
-        if (!K.down) { K.down = true; K.X = X + K.x; K.Z = Z + K.z; }
+        if (!K.down) { K.down = true; K.X = X + K.x; K.Z = Z + K.z; if (busy > 0.5 && K.high > 0.1) this.onstep?.(K.X, K.Z, clamp(0.4 + 1.6 * K.high, 0, 1.3), i); K.high = 0; } // down from a jump
         K.x = K.X - X; K.z = K.Z - Z;
         if (hypot(K.x, K.z) > 0.17) K.step = 0.17;
-      } else { K.down = false; const k = exp(-dt * 12); K.x *= k; K.z *= k; }
+      } else { K.down = false; K.high = lies ? 0 : max(K.high, ball); const k = exp(-dt * 12); K.x *= k; K.z *= k; }
       const c = cos(q.face), n = sin(q.face); f[0] += c * K.x - n * K.z; f[2] += n * K.x + c * K.z;
     }
   }

@@ -1,4 +1,6 @@
 import type { Sketch } from '../../anim/modes';
+import { Body as Figure } from '../../anim/rig';
+import { pose } from '../../anim/solve';
 import { WEAR, type Folk, type Mode, type People, type Person } from '../../render/people';
 import type { Frame } from './court';
 import { Athlete, type Act } from './figure';
@@ -55,6 +57,8 @@ export const fist = (s: Sketch, t: number) => { const p = s.p, k = Math.max(0, M
 /** Somebody at a court, whatever he does: plays, walks, stands or sits. */
 export class Body {
   readonly A: Athlete;
+  /** The body as it is drawn. */
+  private readonly now = new Figure(); private readonly bones = { body: this.now, grip: [0.27, 0.27] as [number, number] };
   person: Person | null;
   x = 0; z = 0; vx = 0; vz = 0; face = 0;
   /** Plays as this man. */
@@ -75,7 +79,7 @@ export class Body {
   idle = 0;
   constructor(private people: People | null, folk: Folk | null, readonly ph = Math.random()) {
     this.A = new Athlete(ph); this.lounge = onSand(ph);
-    this.person = people && folk ? people.add({ x: 0, y: 0, z: 0, folk, phase: ph, quick: true, pose: () => this.A.S.p }) : null;
+    this.person = people && folk ? people.add({ x: 0, y: 0, z: 0, folk, phase: ph, bones: this.bones }) : null;
   }
   /** In the cold they hug themselves while they stand; in the summer some have their hands on the hips. */
   cool(cold: boolean) { this.style = cold ? 'cold' : 'plain'; this.stands = cold ? 'cold' : this.ph < 0.4 ? 'tired' : 'plain'; return this; }
@@ -100,14 +104,13 @@ export class Body {
     if (!p) return;
     const [X, Z] = f.world(this.x, this.z); p.x = X; p.z = Z; p.scale = this.size; p.hidden = this.rests === 'gone' && !m;
     p.y = f.y(this.x, this.z) - 0.02 * (sits ? 0 : 1); p.yaw = f.yaw(this.face);
-    p.mode = 'stand' as Mode; p.pose = this.pose; p.seat = undefined;
+    p.mode = 'stand' as Mode; p.pose = null; p.bones = this.bones; p.seat = undefined;
     if (sits) {
-      if (this.rests === 'bench') { p.mode = 'sit'; p.pose = null; p.seat = 0.45 / this.size; } else p.pose = this.sand;
+      p.bones = null; if (this.rests === 'bench') { p.mode = 'sit'; p.seat = 0.45 / this.size; } else p.pose = this.sand;
       if (look) { const [u, v] = f.world(look.x, look.z); this.eye.x = u; this.eye.z = v; this.eye.y = f.y0 + look.y; p.look = this.eye; } else p.look = null;
-    } else p.look = null;
+    } else { p.look = null; if (!this.far) { pose(this.now, this.A.S.p); const g = this.A.S.p.grip!; this.bones.grip[0] = g[0]; this.bones.grip[1] = g[1]; } }
   }
   private eye = { x: 0, y: 0, z: 0 };
-  private pose = () => this.A.S.p;
   private lounge: (s: Sketch, t: number) => void;
   private sand = (t: number) => { const s = this.A.S.rest(); this.lounge(s, t); return s.p; };
   private turn(to: number, dt: number) { const d = atan2(sin(to - this.face), cos(to - this.face)); this.face += d * (1 - exp(-7 * dt)); }

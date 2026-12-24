@@ -167,7 +167,7 @@ export class Volley {
     if (l.idle === 'break' && g.locals.figure(this.local)) l.joss.put(...JOSS_AT(l.p), faceOf(l.p));
     const [x, z] = l.f.local(P.x, P.z), q = m.men;
     l.friend.man = null; this.aside(l, 1.7);
-    this.me.put(clamp(x, -l.p.half - 3, -0.6), clamp(z, -WIDE - 3, WIDE + 3), P.yaw + PI / 2 - l.p.a); this.me.A.onstep = (u, v, k) => this.step(l, u, v, k);
+    this.me.put(clamp(x, -l.p.half - 3, -0.6), clamp(z, -WIDE - 3, WIDE + 3), P.yaw + PI / 2 - l.p.a); this.me.A.onstep = (u, v, k, i) => this.tread(l, u, v, k, i);
     [this.me, l.joss, ...l.them].forEach((b, i) => { b.man = q[i]; b.goal = null; q[i].x = b.x; q[i].z = b.z; q[i].face = b.face; });
     for (const b of l.them) if (b.x < 0.5) { b.man!.x = 1; }
     this.strong(l);
@@ -391,6 +391,8 @@ export class Volley {
 
   /** A little sand, or snow, where a foot comes down hard. */
   private dust(l: Live, x: number, z: number, n: number, up: number) { const [X, Z] = l.f.world(x, z), P = this.g.player; if (hypot(X - P.x, Z - P.z) > 40) return; const snow = U.uSnow.value > 0.35; this.g.fx.burst(X, l.f.y(x, z) + 0.05, Z, n, 0.9, { color: snow ? 0xf2f6fb : [0xe3c88f, 0xd8bb80, 0xeed7a4], size: snow ? 0.12 : 0.09, life: 0.5, up, fall: 8, alpha: 0.6 }); }
+  /** The player's own steps sound and leave prints as they do everywhere. */
+  private tread(l: Live, x: number, z: number, k: number, i: 0 | 1) { const { g } = this, [X, Z] = l.f.world(x, z); g.garage.tread.on = true; g.avatar.onstep?.(i, k, X, Z); if (k > 0.9) this.dust(l, x, z, 3, 0.8); }
   private step(l: Live, x: number, z: number, k: number) { const [X, Z] = l.f.world(x, z), n = audio.near(X, Z, 34); if (n > 0.01) sound.step(k, n, U.uSnow.value > 0.35); if (k > 0.6 && Math.random() < 0.6) this.dust(l, x, z, 2, 0.7); }
   private spinUp(m: Match, kind: string) { const a = m.heading, f = this.on?.f ?? this.near?.f; if (!f) return; const [u, v] = f.world(a[0], a[1]), [o, p] = f.world(0, 0), dx = u - o, dz = v - p, l = hypot(dx, dz) || 1; this.roll.set(dz / l, kind === 'serve' ? 0.02 : 0.2, -dx / l).normalize().multiplyScalar(kind === 'hit' ? 26 : kind === 'serve' ? 0.6 : 5); }
 
@@ -438,9 +440,9 @@ export class Volley {
     const m = playing ? this.match : l.m, b = m.where(B), t = m.t, ready = waits(m) ? 1 : 0.35, look = (q: Body) => (playing || l.idle === 'play' ? b : null) && q.rests !== 'gone' ? b : null;
     for (const q of playing ? [this.me, l.joss, ...l.them] : [l.friend, l.joss, ...l.them]) if (q.man) { q.holds = m.holds(q.man); q.calm = eases(m, q.man); } else q.holds = false;
     if (playing) this.me.update(dt, l.f, t, b, ready);
-    // Those who play are worked out for every picture, the others now and then, and from afar nobody.
+    // From afar nobody has to be worked out.
     const eye = this.g.stage.camera.position, away = (x: number, z: number) => { const [X, Z] = l.f.world(x, z); return hypot(X - eye.x, Z - eye.z); }, far = away(0, 0) > 66;
-    for (const q of [l.friend, l.joss, ...l.them, ...(l.next ?? []), ...l.rest, ...l.watch]) { q.far = far; if (q.person) q.person.quick = !!q.man; q.update(dt, l.f, t, look(q), ready); }
+    for (const q of [l.friend, l.joss, ...l.them, ...(l.next ?? []), ...l.rest, ...l.watch]) { q.far = far; q.update(dt, l.f, t, look(q), ready); }
     // Joss himself is there while he can be talked to.
     const real = this.g.locals.figure(this.local), here = hypot(this.local.x - l.f.world(...JOSS_AT(l.p))[0], this.local.z - l.f.world(...JOSS_AT(l.p))[1]) < 1;
     if (this.near === l && !here) { [this.local.x, this.local.z] = l.f.world(...JOSS_AT(l.p)); this.local.yaw = l.f.yaw(faceOf(l.p)); this.local.folk = joss(l.cold); }
@@ -449,7 +451,7 @@ export class Volley {
     this.frame++;
     for (const [k, c] of l.busy.entries()) {
       const e = c.m.where(E), d = away(...c.at), due = d < 14 || (this.frame + k) % 2 === 0; c.wait += dt;
-      if (due) c.b.forEach((q, i) => { const n = c.m.men[i]; Q.x = n.x; Q.z = n.z; q.man = n; q.holds = c.m.holds(n); q.calm = eases(c.m, n); q.far = d > 66; q.person!.quick = d < 14; q.update(c.wait, off(l.f, c.at), c.m.t, e, waits(c.m) ? 1 : 0.35); });
+      if (due) c.b.forEach((q, i) => { const n = c.m.men[i]; Q.x = n.x; Q.z = n.z; q.man = n; q.holds = c.m.holds(n); q.calm = eases(c.m, n); q.far = d > 66; q.update(c.wait, off(l.f, c.at), c.m.t, e, waits(c.m) ? 1 : 0.35); });
       if (due) c.wait = 0;
       this.inHands(c.m, c.b, e); this.place(c.ball, off(l.f, c.at), this.follow(c.seen, e, c.m, dt), 1.3, null, dt);
     }
