@@ -68,8 +68,8 @@ function damen(k: Kit) {
   // White posts of rubber keep cars out of the bicycle lanes.
   for (let i = 0; i < 11; i++) for (const o of [-6.6, 7.1]) { const s = 7 + i * 9, h = y(s) + 0.02; D.cyl(s, o, h, h + 0.86, 0.05, 0.045, 7, 0xe9e8e2); D.cyl(s, o, h, h + 0.05, 0.1, 0.09, 8, 0x2b2e30); D.cyl(s, o, h + 0.6, h + 0.72, 0.054, 0.054, 7, 0xb9c0c2, SHINE, false); }
   for (let i = 0; i < 5; i++) { const s = 6 + i * 23, t = i % 2 ? 1 : -1; davit(p, s, y(s) + 0.12, t < 0 ? -9.15 : 9.62, t < 0 ? 1 : -1); }
-  pave(k, w);
-  p.frame(); k.at(-2352.6, -961.5, 0, 4.2).post(0, 0, 3.2, -1, 50); // the stack
+  pave(k, w, parapet(0xc6bda9, 0.85, RED));
+  for (const [x, z, r] of [[-2346.1, -888.4, 1.4], [-2354.3, -883.4, 1.5], [-2314.4, -878.7, 1.5]]) piles(k, x, z, r, 2.3, Math.round(-x)); k.at(-2352.6, -961.5, 0, 4.2).post(0, 0, 3.2, -1, 50); // the stack
 }
 
 // --------------------------------------------------------- North Avenue ----
@@ -87,7 +87,7 @@ function northCables(S: Shape) {
     for (let i = 0; i < 3; i++) S.tube([[s, b + PH - 0.95, o + (i - 1) * 0.05], [s + t * (25.2 - i * 1.3), y(s + t * 25) + 0.35, o + (i - 1) * 0.2]], [0.13, 0.13], 8, 0xb4bbbd, SHINE, false);
     [[12.1, 18.5], [9.4, 12.6], [6.6, 7.2]].forEach(([h, d]) => { S.tube([[s + t * 0.4, b + h, o], [s + t * d, y(s + t * d) + 0.3, o]], [0.085, 0.085], 7, 0xc3c8c9, SHINE, false); S.tube([[s - t * 0.4, b + h, o], [s - t * (d + 2.5), y(s - t * (d + 2.5)) + 0.3, o]], [0.07, 0.07], 6, 0x4a5256, SHINE, false); });
     // The main cable, half of it from each pylon.
-    const N = 9, C = (i: number) => { const f = i / N, q = s - t * half * f; return [q, y(m) + 0.9 + (PH - 1.9) * (1 - f) ** 1.75, o]; }; for (let i = 0; i < N; i++) for (const e of [-0.14, 0, 0.14]) { const a = C(i), c = C(i + 1); S.beam([a[0], a[1], a[2] + e], [c[0], c[1], c[2] + e], 0.1, 0x3d4549, G); }
+    const N = 9, C = (i: number) => { const f = i / N, q = s - t * half * f; return [q, y(m) + 0.9 + (PH - 1.9) * (1 - f) ** 1.75, o]; }; for (let i = 0; i < N; i++) for (const e of [-0.14, 0, 0.14]) { const a = C(i), c = C(i + 1); S.beam([a[0], a[1], a[2] + e], [c[0], c[1], c[2] + e], 0.075, 0x5a666c, 0); }
     for (const i of [3, 4, 5, 6, 7]) { const a = C(i); S.box(a[0], a[1], o, 0.42, 0.3, 0.5, 0x2f3639, G); for (const e of [-0.12, 0.12]) S.beam([a[0] + e, a[1], o], [a[0] + e, y(a[0]) + 0.3, o], 0.05, 0x596266, G); }
   }
 }
@@ -146,7 +146,7 @@ function ashland(k: Kit) {
   joists(D, w, 38, 90, 4.3, 0x55303a, 0.8);
   // Piers in the river, with round fenders in front of them.
   for (const s of [33.5, 93.5]) { wallPier(p, s, -14.6, 14.2, y(s) - 1, 5.4, 0xb3a890); D.box(s, 3.4, -0.2, 5.8, 0.5, 29.4, 0xa1977f, CUT); }
-  for (const [s, o] of [[40, -15.5], [40, 15], [87, -15.5], [87, 15]]) { const [x, , z] = p.world(s, 0, o); drum(k, x, z, 1.05, 1.9); } p.frame();
+  for (const [x, z] of [[-1555.7, -277.2], [-1536.4, -205.2], [-1524, -199.5], [-1514.6, -194.3], [-1518.6, -254.5], [-1549, -249.6]]) drum(k, x, z, 1.55, 1.9); p.frame();
   for (const s of [-26, -7, 13]) bent(p, s, -13, 12.6, y(s) - 1, 5, (o) => Math.min(p.under(s, o), y(s) - 2.4)); // the slab goes on over the bank
   for (const s of [24.4, 99.4]) for (const o of [-11.9, 11.9]) mast(p, s, y(s) + 0.1, o, s < 60 ? 1 : -1);
   pave(k, w);
@@ -190,7 +190,7 @@ function webster(k: Kit) {
   joists(D, w, 9, 57, 4.1, 0x5c4040, 0.75);
   // Abutments of rough blocks, and a ledge of concrete before them.
   for (const [s, t] of [[4.4, 1], [61, -1]]) { p.box(s, 2.6, -0.5, 6, 8, 19.6, 0x9f9684, M.STONE, 'b'); p.box(s + t * 3.9, 0.7, -0.5, 2, 3.4, 18, 0xa79d88, CUT, 'b'); D.box(s, 6.62, -0.5, 6.3, 0.34, 20, 0xb9b09a, CUT); }
-  for (const [s, o] of [[12.5, -11], [12.5, 10], [53, -11], [53, 10]]) { const [x, , z] = p.world(s, 0, o); piles(k, x, z, 0.85, 1.7, Math.round(s + o)); } p.frame();
+  for (const [x, z, r] of [[-1501, -164.4, 1.7], [-1454.2, -160.3, 1.7], [-1503, -185.4, 0.85], [-1461.5, -187.2, 0.85]]) piles(k, x, z, r, 1.9, Math.round(-x)); p.frame();
   pave(k, w);
   hut(k, -1516.3, -186, turn(w), 2, 12.4, 7.7); hut(k, -1451.9, -165.8, turn(w), 0, 12.4, 7.65);
 }
@@ -280,14 +280,14 @@ function divisionEast(k: Kit) {
 
 // ------------------------------------------- Fullerton and Diversey ----
 /** Plain girder bridges of the last decades: painted steel, a tan parapet with a pipe on it, wall piers with round ends. */
-function plain(k: Kit, w: Way, piers: number[], paint: number, lamps: number[], skew = 0) {
+function plain(k: Kit, w: Way, piers: number[], paint: number, lamps: number[], drums: number[][], skew = 0) {
   const p = over(k, w), D = p.draw, y = (s: number) => top(w, s), l = long(w), m = (w.edge[0] + w.edge[1]) / 2, half = (w.edge[1] - w.edge[0]) / 2, [L, R] = edges(k, p, w), wall = parapet(0xcabd9f, 0.8, 0x8a9396, 1.05);
   trace(D, w, L, -1, 3.2, wall); trace(D, w, R, 1, 3.2, wall);
   for (let o = -half + 0.35; o <= half - 0.3; o += (half * 2 - 0.7) / 7) for (let i = 0; i < 8; i++) { const a = 3 + ((l - 6) * i) / 8, b = 3 + ((l - 6) * (i + 1)) / 8; strut(D, [a, y(a) - 1.55, m + o], [b, y(b) - 1.55, m + o], 0.12, 1.1, paint); strut(D, [a, y(a) - 2.08, m + o], [b, y(b) - 2.08, m + o], 0.5, 0.07, paint); }
   for (const s of piers) wallPier(p, s, w.edge[0] + 0.8, w.edge[1] - 0.8, y(s) - 2.05, 1.7, 0xc2b698, -1.4, skew);
   for (const s of [1.8, l - 1.8]) p.box(s, y(s) / 2 - 1.2, m, 2, y(s) + 0.4, half * 2 - 0.2, 0xc2b698, CUT, 'b');
   lamps.forEach((s, i) => { const t = i % 2 ? 1 : -1; davit(p, s, y(s) + 0.12, t < 0 ? w.road[0] - 0.45 : w.road[1] + 0.45, t < 0 ? 1 : -1, 8.8, 2.4, 0x8a9396); });
-  pave(k, w);
+  pave(k, w, wall); for (const [x, z, r] of drums) drum(k, x, z, r, 1.8);
 }
 
 // ------------------------------------- two swing bridges of the railroad ----
@@ -316,9 +316,11 @@ function swingTruss(S: Shape) {
 function swing(k: Kit) {
   const w = WAY.swing, p = over(k, w), D = p.draw, y = (s: number) => top(w, s), rust = 0x8a5a3e; // here s runs south, from North Avenue
   // Track in a strip of rubber matting, from the avenue over the bridge to the island; steel grating and planks beside it.
-  const h0 = (s: number, o: number) => at2(k, p, s, o, y(s) + 0.12), q = (s: number, u: number, o: number) => [s, h0(s, o) + u, o], strip = (a: number, b: number, o0: number, o1: number, u: number, c: number, code: number) => { const n = Math.max(1, Math.round((b - a) / 1.5)); for (let i = 0; i < n; i++) { const s = a + ((b - a) * i) / n, t = a + ((b - a) * (i + 1)) / n; D.quad(q(s, u, o1), q(t, u, o1), q(t, u, o0), q(s, u, o0), c, code); } };
-  strip(-15.2, -1, -4.6, 4.6, 0.02, 0xcfc7b6, CUT); for (const o of [-1, 1]) strip(-10.5, -4, o > 0 ? 1.4 : -4.4, o > 0 ? 4.4 : -1.4, 0.035, 0xd9d6cb, M.ROCK); strip(53.6, 70, -1.35, 1.35, 0.03, 0x2a2c2d, M.FABRIC);
-  strip(-15.2, 53.6, -1.35, 1.35, 0.05, 0x2a2c2d, M.FABRIC); for (const o of [-0.72, 0.72]) { strip(-15.2, 53.6, o - 0.05, o + 0.05, 0.075, 0x9c8a78, SHINE); strip(53.6, 70, o - 0.05, o + 0.05, 0.05, 0x9c8a78, SHINE); }
+  const h0 = (s: number, o: number) => at2(k, p, s, o, y(s) + 0.12), hi = (s: number, o0: number, o1: number) => Math.max(...[-0.3, 0, 0.3].flatMap((d) => [o0, (o0 + o1) / 2, o1].map((o) => h0(s + d, o)))), q = (s: number, h: number, o: number) => [s, h, o];
+  const strip = (a: number, b: number, o0: number, o1: number, u: number, c: number, code: number, w0 = o0, w1 = o1) => { const n = Math.max(1, Math.round((b - a) / 0.8)); for (let i = 0; i < n; i++) { const s = a + ((b - a) * i) / n, t = a + ((b - a) * (i + 1)) / n, [l, r] = [hi(s, w0, w1) + u, hi(t, w0, w1) + u]; D.quad(q(s, l, o1), q(t, r, o1), q(t, r, o0), q(s, l, o0), c, code); } };
+  strip(-18.6, -0.6, -4.4, -1.35, 0.02, 0xcfc7b6, CUT); strip(-18.6, -0.6, 1.35, 4.4, 0.02, 0xcfc7b6, CUT); for (const o of [-1, 1]) strip(-10.5, -4, o > 0 ? 1.5 : -4.2, o > 0 ? 4.2 : -1.5, 0.035, 0xd9d6cb, M.ROCK);
+  // Two black mats and the rails lie flush in the avenue, too.
+  for (const [a, b] of [[-37.5, -20.4], [-20.4, 70]]) { strip(a, b, -1.35, 1.35, 0.03, 0x2a2c2d, M.FABRIC); for (const o of [-0.72, 0.72]) strip(a, b, o - 0.045, o + 0.045, 0.05, 0x9c8a78, SHINE, -1.35, 1.35); }
   for (const o of [-2.6, -1.42, 2.48, 1.42]) strip(0.4, 52.8, Math.min(o, Math.sign(o) * 1.42), Math.max(o, Math.sign(o) * 1.42), 0.012, 0x9aa09f, M.LOUVER);
   const [L, R] = edges(k, p, w), mesh: Parameters<typeof trace>[5] = (E, a, b, s, first) => { const u = (q: number[], h: number) => [q[0], q[1] + h, q[2]]; for (const q of first ? [a, b] : [b]) E.beam(u(q, -0.9), u(q, 1.12), 0.12, CORTEN, G); E.beam(u(a, 1.12), u(b, 1.12), 0.11, CORTEN, G); for (const h of [0.12, 1]) E.beam(u(a, h), u(b, h), 0.06, CORTEN, G); E.quad(u(a, 0.14), u(b, 0.14), u(b, 0.98), u(a, 0.98), 0x8f555d, M.CHAINLINK, true); void s; };
   trace(D, w, L, -1, 2, mesh); trace(D, w, R, 1, 2, mesh);
@@ -330,7 +332,7 @@ function swing(k: Kit) {
   p.box(54.8, 1.4, 0, 3, 5.2, 9.4, 0x9a9282, CUT, 'b'); p.box(-0.6, 1.9, 0, 1.6, 4, 8.6, 0xa79d88, CUT, 'b');
   for (const o of [-2.75, 2.75]) { for (const s of [0.6, 6.7, 11.5, 18.8, 25.5, 32.4, 39.2, 46, 52.7]) p.post(s, o, 0.3, 3.5, 11); p.block([[-17.8, -3.7], [-11, -3.7], [-11, 3.7], [-17.8, 3.7]], 11.4, 15.1); }
   // A lamp of the parks at the south end, a life ring, signs for whoever comes from the avenue.
-  const S0 = 56.6, h = p.under(S0, 3.4) + 0.05; D.cyl(S0, 3.6, h, h + 0.6, 0.24, 0.18, 10, 0xd6cfbd, CUT); D.cyl(S0, 3.6, h + 0.6, h + 4, 0.13, 0.1, 10, 0xd6cfbd, CUT); D.ball(S0, h + 4.4, 3.6, 0.26, 0.34, 0.26, 12, 0xffe9c0, M.LAMP); D.cyl(S0, 3.6, h + 4.7, h + 4.95, 0.22, 0.05, 10, 0x22282b); p.post(S0, 3.6, 0.22, h, h + 4);
+  const S0 = 56.6, h = p.under(S0, 3.4) + 0.05; D.cyl(S0, 3.6, h, h + 0.6, 0.24, 0.18, 10, 0xd6cfbd, CUT); D.cyl(S0, 3.6, h + 0.6, h + 4, 0.13, 0.1, 10, 0xd6cfbd, CUT); D.ball(S0, h + 4.4, 3.6, 0.26, 0.34, 0.26, 12, 0xfff6e8, M.LAMP); D.cyl(S0, 3.6, h + 4.7, h + 4.95, 0.22, 0.05, 10, 0x22282b); p.post(S0, 3.6, 0.22, h, h + 4);
   for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2, b = ((i + 1) / 14) * Math.PI * 2; D.beam([54.9, y(55) + 0.85 + Math.sin(a) * 0.32, 3.72 + Math.cos(a) * 0.32], [54.9, y(55) + 0.85 + Math.sin(b) * 0.32, 3.72 + Math.cos(b) * 0.32], 0.12, i % 4 ? 0xe2672c : 0xf1ede2); }
   for (const [o, t, bg, fg] of [[-4.4, 'NO MOTOR VEHICLES', '#f4f2ea', '#23262a'], [4.4, 'UNEVEN SURFACE AHEAD', '#eda52c', '#23262a']] as [number, string, string, string][]) { const s = -12.4, u = h0(s, o); D.beam([s, u, o], [s, u + 2.5, o], 0.06, 0x3a4044, G); D.box(s, u + 2.1, o, 0.04, 0.82, 0.72, 0x9aa09f, G); p.board(0.7, 0.8, (q, W, H) => { box(q, 0, 0, W, H, bg); q.strokeStyle = fg; q.lineWidth = W * 0.03; q.strokeRect(W * 0.05, H * 0.05, W * 0.9, H * 0.9); const P = t.split(' '), n = Math.ceil(P.length / 2) || 1, rows = [P.slice(0, 1).join(' '), P.slice(1, n + 1).join(' '), P.slice(n + 1).join(' ')].filter(Boolean); rows.forEach((r, i) => write(q, r, W / 2, H * (0.24 + (i * 0.56) / Math.max(1, rows.length - 1)), W * 0.8, H * 0.2, fg, { weight: 700 })); }, s - 0.035, u + 2.1, o, { a: Math.PI, px: 130, key: `z2${t}` }); p.post(s, o, 0.08, u, u + 2.4); }
   // The date in rivets.
@@ -373,7 +375,7 @@ export function crossings(g: Game) {
   group(g, 'damenbridge', -2333.5, -895, 'chunk', damen); group(g, 'northbridge', -565, 1023, 'chunk', north); group(g, 'halstedbridge', 166, 2000, 'chunk', halsted);
   group(g, 'ashlandbridge', -1534, -245, 'chunk', ashland); group(g, 'websterbridge', -1482, -175, 'chunk', webster);
   group(g, 'divisionwest', -615, 1832, 'chunk', divisionWest); group(g, 'divisioneast', 44, 1820, 'chunk', divisionEast);
-  group(g, 'fullertonbridge', -2024, -563, 'chunk', (k) => plain(k, WAY.fullerton, [36.6, 67.5], 0x6f7a74, [16, 38, 60, 82]));
-  group(g, 'diverseybridge', -2712, -1359, 'chunk', (k) => plain(k, WAY.diversey, [32.7, 67.2], MAROON, [14, 34, 54, 72], 0.35));
+  group(g, 'fullertonbridge', -2024, -563, 'chunk', (k) => plain(k, WAY.fullerton, [36.6, 67.5], 0x6f7a74, [16, 38, 60, 82], [[-2005.6, -547.6, 2.7], [-2040.2, -580.7, 2.2]]));
+  group(g, 'diverseybridge', -2712, -1359, 'chunk', (k) => plain(k, WAY.diversey, [32.7, 67.2], MAROON, [14, 34, 54, 72], [[-2687.2, -1345, 1.7], [-2723.1, -1345.4, 1.75], [-2735.5, -1374.7, 1.7], [-2699.9, -1373.9, 1.7]], 0.35));
   group(g, 'swingbridge', -458, 1077, 'chunk', swing); group(g, 'bloomingdalebridge', -1108, 476, 'chunk', bloomingdale); group(g, 'cortland', -1185, 337, 'chunk', cortland);
 }

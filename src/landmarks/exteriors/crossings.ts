@@ -269,9 +269,10 @@ const at = (P: number[][], s: number, j: number) => { let i = 0; const up = P[P.
 
 /** The road and its painted lines, from street to street. Beside the slabs the survey has gaps, loose curbs and strips of lawn: at each end lies one even
  *  piece that starts at the slab and widens or narrows until it meets the street's own curbs. Walls close it towards the river. */
-export function pave(k: Kit, w: Way) {
+export function pave(k: Kit, w: Way, guard: Rail = parapet(0xc6bda9, 0.85)) {
   const W = k.g.world, P = paving(k), L = paving(k), [d0, d1] = w.deck ?? [0, long(w)], ground = (s: number, o: number) => { const [x, z] = spot(w, s, o); k.look(x, z); const f = W.surface(x, z); return f.water ? -1 : f.y; }, bare = (s: number, o: number) => { const [x, z] = spot(w, s, o), f = W.surface(x, z); return f.water ? -1 : f.y - RAISE[f.cls]; };
   const COL = [0, 0.16, 0.33, 0.5, 0.67, 0.84, 1], top3 = (s: number, o: number, y: number) => { const [x, z] = spot(w, s, o); return [x, y, z]; };
+  const seen = edges(k, over(k, w), w), fenced = (s: number, o: number) => seen.some((L) => L.some(([a, b]) => Math.abs(a - s) < 0.8 && Math.abs(b - o) < 2.2));
   const heights = (w.ends ?? []).map((E, i) => {
     const t = i ? 1 : -1, s0 = i ? d1 : d0, S = [[s0 - t * LAP, w.edge[0], ...w.road, w.edge[1]], [s0, w.edge[0], ...w.road, w.edge[1]], ...E], end = S[S.length - 1][0], reach = Math.abs(end - S[0][0]), n = Math.max(3, Math.ceil(reach / 1.5)), sec = (s: number) => [1, 2, 3, 4].map((j) => at(S, s, j));
     const [, lc, rc] = sec(end), road = COL.map((c) => bare(end, lc + (rc - lc) * c)).sort((a, b) => a - b), y1 = road[3], line = (s: number) => top(w, s) + (y1 - top(w, end)) * Math.max(0, (s - s0) / (end - s0));
@@ -288,6 +289,8 @@ export function pave(k: Kit, w: Way) {
         const dn = (v: number[], s: number, o: number) => [v[0], Math.min(v[1] - 0.2, Math.max(-1.4, ground(s, o) - 0.7)), v[2]], u = q(A), v = q(B), oo = (r: typeof A) => (walk ? r[o] : r.O[j]) + e * 0.6; P.quad(dn(u, A.s, oo(A)), dn(v, B.s, oo(B)), v, u, C.WALL, true);
       }
     }
+    // Where the ground falls away beside the walk, and no railing of the slab stands there, a parapet keeps people up.
+    for (const [o, y, e] of [['lo', 'l', -1], ['ro', 'r', 1]] as const) for (let i = 0, first = true; i < n; i++) { const A = rows[i], B = rows[i + 1], a = [A.s, A[y], A[o] - e * 0.14], b = [B.s, B[y], B[o] - e * 0.14], low = (r: typeof A) => ground(r.s, r[o] + e * 1.5) < r[y] - 1.3 && !fenced(r.s, r[o] + e * 0.2); if (!low(A) || !low(B) || (A.s - s0) * t < 0) { first = true; continue; } if (t > 0) guard(over(k, w).draw, a, b, e, first); else guard(over(k, w).draw, b, a, e, first); over(k, w).fence(a[0], a[2], b[0], b[2], Math.min(a[1], b[1]) - 0.6, Math.max(a[1], b[1]) + 0.95); first = false; }
     { const r = rows[0], q = (o: number, y: number) => top3(r.s, o, y), m = Array.from({ length: 5 }, (_, j) => r.lo + ((r.ro - r.lo) * j) / 4); for (let j = 0; j < 4; j++) { const g = (o: number) => Math.max(-1.4, Math.min(ground(r.s, o), ground(r.s - t, o)) - 0.7), h = r.H[0] - 0.3; P.quad(q(m[j], Math.min(h, g(m[j]))), q(m[j + 1], Math.min(h, g(m[j + 1]))), q(m[j + 1], h), q(m[j], h), C.WALL, true); } } // the wall under the end of the slab
     return { t, s0: S[0][0], end, reach, n, rows };
   });
