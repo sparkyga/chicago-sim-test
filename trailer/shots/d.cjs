@@ -107,7 +107,7 @@ module.exports = [
     /** As much of the line as this. */
     cut(k) { const S = this.sum, m = S[S.length - 1] * k; let i = 1; while (i < S.length - 1 && S[i] < m) i++; const u = (m - S[i - 1]) / (S[i] - S[i - 1] || 1), a = this.all[i - 1], b = this.all[i]; this.head = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; this.shown = [...this.all.slice(0, i), this.head]; },
     frame(t) {
-      const k = R.ease(t / 1.15); this.cut(Math.max(0.002, k)); const [hx, hz] = this.head, h = this.look ??= [this.start[0], this.start[1]]; h[0] += (hx - h[0]) * 0.2; h[1] += (hz - h[1]) * 0.2;
+      const k = R.ease(t / 1.15); sim.menu.map.way = null; this.cut(Math.max(0.002, k)); const [hx, hz] = this.head, h = this.look ??= [this.start[0], this.start[1]]; h[0] += (hx - h[0]) * 0.2; h[1] += (hz - h[1]) * 0.2;
       const [s] = R.at([[0, 0.42], [0.55, 0.34], [1.3, 0.52]], t); this.chart(h[0] - 150 / s * 0.6, h[1], s);
       const e = document.querySelector('.tell'); if (e) e.style.opacity = R.ease((t - 0.75) / 0.25);
     } },
@@ -182,7 +182,7 @@ module.exports = [
   // The other side: whoever is meant waves back and walks on.
   { ...mine, id: '504-back', date: '2026-06-20T17:40:00-05:00', save: { xp: 2240, camera: third }, weather: { temp: 78, feels: 78, wind: 7 },
     ...meet,
-    async setup() { await R.go(...this.spot, 2.9); await this.luck(53); await this.guest(6.4); await this.run(1, () => this.come(1 / 30)); this.tidy(); this.y = sim.player.y; },
+    async setup() { await R.go(...this.spot, 2.9); await this.luck(53); await this.guest(6.4); sim.game.gesture(0); /* still waving */ await this.run(1, () => this.come(1 / 30)); this.tidy(); this.y = sim.player.y; },
     frame(t, dt) { this.first(t); this.come(dt); this.at(t, 0.05, () => { this.q.over = this.wave; }); },
     camera(t) { const q = this.q, { f, r } = this, [x, z] = this.spot, b = -1.5 + 0.1 * t, c = 0.4 - 0.1 * t; R.look([x + f[0] * b + r[0] * c, this.y + 1.55, z + f[1] * b + r[1] * c], [q.x - r[0] * 0.62, this.y + 1.36, q.z - r[1] * 0.62], 31); } },
 
@@ -273,7 +273,7 @@ module.exports = [
       const n = Math.floor((t - 0.5) / 0.5 + 0.02) + 1; if (n > this.n && t >= 0.5 && this.pages[n - 1]) { this.n = n; sim.game.pages.open(this.pages[n - 1]); for (const i of document.querySelectorAll('.pcards img')) { i.loading = 'eager'; i.decoding = 'sync'; } }
       // The pictures of the postcards, and in the end what is done.
       const page = this.pages[this.n - 1], e = page === 'postcards' ? document.querySelector('.pcards') : page === 'quests' ? [...document.querySelectorAll('.menu .pane h3, .menu .pane h4')].find((h) => /^Done/.test(h.textContent)) : null;
-      if (e) e.scrollIntoView({ block: page === 'quests' ? 'center' : 'start' }); else this.roll(t < 0.5 ? 0 : ((t - 0.5) % 0.5) * 60);
+      if (e) e.scrollIntoView({ block: page === 'quests' ? 'center' : 'start' }); else this.roll(t < 0.5 ? 0 : (page === 'places' ? 330 : 0) + ((t - 0.5) % 0.5) * 60);
     } },
 
   // Three that nobody has been introduced to.
@@ -282,9 +282,9 @@ module.exports = [
       await R.go(2110, 640, -0.4); await this.luck(88); this.learn(); await this.run(0.5); this.tidy(); R.tap('KeyJ'); await this.run(0.2); sim.game.pages.open('quests'); await this.run(0.2);
       const l = document.querySelector('ul.secrets'); l.scrollIntoView({ block: 'center' }); const li = [...l.children]; if (li.some((e) => e.textContent.trim() !== '???')) throw new Error('a hint can be read'); this.li = li; this.covered();
       // The first three of them and nothing else of the page.
-      li.slice(0, 3).forEach((e) => e.classList.add('mine')); this.style('.menu * { visibility: hidden; } .menu li.mine, .menu li.mine * { visibility: visible; }'); const p = li[0].getBoundingClientRect(), q = li[2].getBoundingClientRect(); this.box = { x: (p.left + q.right) / 2, y: (p.top + p.bottom) / 2, w: q.right - p.left };
+      li.slice(0, 3).forEach((e) => e.classList.add('film-q')); this.style('.menu { box-shadow: 0 0 0 3000px var(--paper); } .menu ul.secrets { width: 250px; grid-template-columns: 1fr; } .menu * { visibility: hidden; } .menu li.film-q, .menu li.film-q * { visibility: visible; }'); const p = li[0].getBoundingClientRect(), q = li[2].getBoundingClientRect(); this.box = { x: (p.left + q.right) / 2, y: (p.top + q.bottom) / 2, h: q.bottom - p.top };
     },
-    frame(t) { this.li.forEach((e, i) => { e.style.opacity = i < 3 ? R.ease((t - 0.5 * i + 0.04) / 0.1) : 0; }); const e = sim.menu.root, m = this.box; if (!m) return; const k = (0.7 * innerWidth) / m.w * (1 + 0.02 * t); e.style.transformOrigin = `${m.x}px ${m.y}px`; e.style.transform = `translate(${innerWidth / 2 - m.x}px, ${innerHeight * 0.52 - m.y}px) scale(${k})`; } },
+    frame(t) { this.li.forEach((e, i) => { e.style.opacity = i < 3 ? R.ease((t - 0.5 * i + 0.04) / 0.1) : 0; }); const e = sim.menu.root, m = this.box; if (!m) return; const k = (0.5 * innerHeight) / m.h * (1 + 0.02 * t); e.style.transformOrigin = `${m.x}px ${m.y}px`; e.style.transform = `translate(${innerWidth / 2 - m.x}px, ${innerHeight * 0.52 - m.y}px) scale(${k})`; } },
 
   // ---- one's own ----
   // Something else to wear on every beat. The one with the lock opens.
@@ -317,7 +317,7 @@ module.exports = [
   // On the way back along the hook of the pier, low sun: a song begins, and where they all are.
   { ...mine, id: '1003-song', date: '2026-06-20T19:50:00-05:00', save: { xp: 2720, camera: third }, weather: { temp: 76, feels: 76, wind: 6 }, settings: { fov: 62 },
     async setup() {
-      await R.go(2316, 783, 2.1); await this.luck(93); const M = sim.game.music; M.box.songs.forEach((s, i) => { if (i % 3) sim.store.data.counts[`song:${s.id}`] = 1; }); this.song = M.box.songs.find((s) => sim.store.data.counts[`song:${s.id}`] && /lake|light|walk/i.test(s.title)) ?? M.box.songs[1];
+      await R.go(2316, 783, 2.1); await this.luck(93); this.style('.song span { font-size: 23px; width: max-content; background: #17252fd9; border-radius: 6px; padding: 6px 13px 5px; }'); const M = sim.game.music; M.box.songs.forEach((s, i) => { if (i % 3) sim.store.data.counts[`song:${s.id}`] = 1; }); this.song = M.box.songs.find((s) => sim.store.data.counts[`song:${s.id}`] && /lake|light|walk/i.test(s.title)) ?? M.box.songs[1];
       await this.run(1.6, () => this.go(0)); this.tidy(); this.covered();
     },
     go(t) { this.along(1.7); this.aim(2.1 + 0.16 * t, -0.03); },
