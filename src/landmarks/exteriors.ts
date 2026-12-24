@@ -11,6 +11,7 @@ import * as A from './exteriors/lincolnpark';
 import * as I from './exteriors/lincolnmonuments';
 import * as N from './exteriors/monuments';
 import * as O from './exteriors/northside';
+import { oakStreet } from './exteriors/oakbeach';
 import * as T from './exteriors/oldtown';
 import { COUNCIL, lilyPool, PAVILION } from './exteriors/lilypool';
 import * as Y from './exteriors/parkhouses';
@@ -119,7 +120,7 @@ export function exteriors(g: Game) {
   group(g, 'charnley', 1864, 1370, 'chunk', T.charnley);
   group(g, 'ambassador', 1780, 1549, 180, T.ambassador);
   group(g, 'esquire', 1993, 2121, 210, T.esquire);
-  group(g, 'oakbeach', 2250, 1885, 220, T.oakBeach);
+  oakStreet(g);
   group(g, 'moody', 1440, 896, 'chunk', H.moody);
 
   // Wicker Park, Bucktown and the river.

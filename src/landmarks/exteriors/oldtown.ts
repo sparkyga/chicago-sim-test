@@ -2,7 +2,7 @@ import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { portal } from './churches';
 import { person } from './figures';
-import { blade, box, front, label, lamplight, marquee, plinth, railing, SERIF, warm, windows, write, type Draw, type Kit, type Place } from './kit';
+import { blade, box, front, label, lamplight, marquee, plinth, railing, SERIF, windows, write, type Draw, type Kit, type Place } from './kit';
 import { fascia, ground } from './lakeview';
 import { bar, flat, inset, pitched, skirt, stage, walls, type XZ } from './roofs';
 import { cut } from './statues';
@@ -138,17 +138,3 @@ export function esquire(k: Kit) {
   for (const s of [1, -1]) p.board(2.7, 19, art, 1.45, 17, s * 0.585, { a: -s * Q, key: 'esq', px: 56 });
 }
 
-/** Parasols and a lifeguard's chair, in the warm half of the year. */
-export function oakBeach(k: Kit) {
-  if (!warm()) return;
-  const C = [0xd8443a, 0x2f86c5, 0xf2c93a, 0xf4f1e8, 0x3f9d6b]; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, W = k.g.world, sand = W.classAt(2250, 1891);
-  let n = 0;
-  for (let i = 0; i < 400 && n < 16; i++) {
-    const x = 2190 + rnd() * 120, z = 1815 + rnd() * 120; k.look(x, z); if ([[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4]].some(([a, b]) => W.classAt(x + a, z + b) !== sand)) continue;
-    n++; const p = k.at(x, z, rnd() * 6), D = p.draw, T = p.thin, c = C[n % 5], tilt = 0.25;
-    D.beam([0, -0.2, 0], [tilt, 2.55, 0], 0.045, 0xe9e4d6); for (let e = 0; e < 8; e++) { const a = (e / 8) * Math.PI * 2, b = ((e + 1) / 8) * Math.PI * 2, r = 1.15, v = (t: number) => [tilt * 0.86 + Math.cos(t) * r, 2.2 - Math.cos(t) * 0.12, Math.sin(t) * r]; T.quad([tilt, 2.57, 0], [tilt, 2.57, 0], v(b), v(a), e % 2 ? 0xf4f1e8 : c, M.FABRIC); } p.post(0.05, 0, 0.08, 0, 2);
-    for (const s of [1, -1]) if (rnd() < 0.8) { p.draw.box(0.9, 0.03, s * 0.75, 1.9, 0.05, 0.8, C[Math.floor(rnd() * 5)], M.FABRIC, 'b'); }
-  }
-  const q = k.at(2268, 1868, 0.6), D = q.draw; if (W.classAt(2268, 1868) !== sand) return;
-  for (const [x, z] of [[0.6, 0.6], [0.6, -0.6], [-0.6, 0.6], [-0.6, -0.6]]) D.beam([x, -0.3, z], [x * 0.7, 2.1, z * 0.8], 0.11, 0xf4f1e8, M.BOARDS); for (const y of [0.5, 1, 1.5]) D.box(0.55, y, 0, 0.08, 0.1, 1.1, 0xf4f1e8, M.BOARDS); D.box(0, 2.15, 0, 1.05, 0.1, 1.1, 0xf4f1e8, M.BOARDS); D.box(-0.45, 2.65, 0, 0.1, 0.95, 1.1, 0xd8443a, M.BOARDS); for (const s of [1, -1]) D.box(0, 2.55, s * 0.55, 0.95, 0.08, 0.1, 0xf4f1e8, M.BOARDS); q.block([[-0.7, -0.7], [0.7, -0.7], [0.7, 0.7], [-0.7, 0.7]], 0, 2.6);
-}

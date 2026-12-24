@@ -1,6 +1,7 @@
 // Lincoln Park and the beaches: what one can walk on, through and over there, step by step with the keys.
 import { boot, suite } from './boot.mjs';
 import { trailAt } from '../../src/landmarks/exteriors/lakefront';
+import { oakAt } from '../../src/landmarks/exteriors/oakbeach';
 import { PASSERELLE as B, deck } from '../../src/landmarks/exteriors/passerelle';
 import { C } from '../../src/world/classes';
 
@@ -56,5 +57,18 @@ const jolt = (way) => way.reduce((m, q, i) => (i ? Math.max(m, Math.abs(q[1] - w
   const wet = [];
   for (const z of [1120, 1300, 1500, 1700]) { let o = 12; while (W.classAt(...trailAt(z, o)) !== C.LAKE) o++; await s.put(...trailAt(z, o + 6), 0); const r = walk([trailAt(z, 12)], ['KeyW'], 25); if (r.bad) wet.push(r.bad); }
   t.ok(!wet.length, `and out of the lake again${wet.join(';')}`);
+}
+{ // The café at Oak Street: in by the gate from the sand, up on the octagon, along the bar, and out by the trail.
+  await s.put(...oakAt(11, -24), 0);
+  const a = walk([oakAt(11, -19), oakAt(8.2, -12.6), oakAt(3.4, -10.2), oakAt(0.3, -10.2)]), up = P.y - W.surface(P.x, P.z).y;
+  t.ok(!a.bad && up > 0.7, `through the gate and up on the octagon, ${up.toFixed(2)} m over the ground${a.bad}`);
+  const b = walk([oakAt(3.4, -10.2), oakAt(8.2, -12.2), oakAt(21.9, -11.6), oakAt(27.5, -8), oakAt(33, -1.6), oakAt(33, 3)]);
+  t.ok(!b.bad, `past the bar and out toward the trail${b.bad}`);
+  const [x, z] = [2301, 1905]; await s.put(x - 1.2, z + 0.8, 0); s.run(0.2); const l = s.game.prompts.current?.label; s.tap('KeyE'); s.run(0.4); const high = P.eyeY - W.surface(x, z).y; s.tap('KeyE'); s.run(0.4);
+  t.ok(l === 'Climb the lifeguard chair' && high > 2.3 && !s.game.act, `a lifeguard chair to climb, eyes ${high.toFixed(1)} m up`);
+}
+{ // What the new places weigh.
+  const weigh = (re) => { let tris = 0, calls = 0; for (const [id, b] of s.game.sites.live) if (re.test(id)) b.root?.traverse((o) => { if (!o.isMesh) return; calls++; const g = o.geometry; tris += ((g.index ? g.index.count : g.attributes.position.count) / 3) * (o.isInstancedMesh ? o.count : 1); }); return [tris, calls]; };
+  for (const [name, x, z, re] of [['Oak Street Beach', 2330, 2005, /^ext:oak/], ['the passerelle', 1861, 516, /^ext:passerelle/], ['the promenade', 2052, 1290, /^ext:(promenade|slabs|seawall|share|trail)/]]) { await s.put(x, z, 0, 12); const [n, c] = weigh(re); t.ok(n > 500 && n < 9e4 && c <= 24, `${name}: ${Math.round(n / 100) / 10} thousand triangles in ${c} draw calls`); }
 }
 t.done();
