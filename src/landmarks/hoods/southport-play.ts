@@ -8,7 +8,7 @@ const IRON = 0x1d2022, TAU = Math.PI * 2;
 export const to = (p: Place, [x, z]: XZ): XZ => { const [u, , v] = p.local(x, 0, z); return [u, v]; };
 
 /** Iron fence along world points: square posts, two rails, flat bars. Solid. Leave gates by ending one run and starting the next. */
-export function pickets(p: Place, world: XZ[], h = 1.2, step = 0.24) {
+export function pickets(p: Place, world: XZ[], h = 1.2, step = 0.3) {
   const D = p.draw, pts = world.map((q) => to(p, q));
   for (let i = 0; i + 1 < pts.length; i++) {
     const [ax, az] = pts[i], [bx, bz] = pts[i + 1], l = Math.hypot(bx - ax, bz - az), m = Math.max(1, Math.round(l / 2.4)), q = Math.max(2, Math.round(l / m / step)), ux = ((bx - ax) / l) * 0.014, uz = ((bz - az) / l) * 0.014;

@@ -13,10 +13,10 @@ const sheet = (S: Shape, x: number, a: number, b: number, y0: number, y1: number
 function bays(k: Kit, a: XZ, b: XZ, y: number, ends = true) {
   const p = k.wall(...a, ...b, y), S = p.draw, l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 6.4)), u = l / n, F = (H - 1.2 - Y0) / 5;
   sheet(S, 0.1, -l / 2, l / 2, -0.6, H, BRICK, B); S.box(0.05, H + 0.06, 0, 0.5, 0.14, l + 0.1, PIER, CUT); S.box(0.14, 0.3, 0, 0.2, 1.3, l, 0x9a5442, B, 'kb');
-  for (let i = 0; i <= n; i++) { if (!ends && (i === 0 || i === n)) continue; const z = -l / 2 + u * i, e = i === 0 ? 0.35 : i === n ? -0.35 : 0; S.box(0.22, H / 2 + 0.2, z + e, 0.5, H + 1.4, 0.9, PIER, CUT, 'kb'); S.box(0.24, H + 0.95, z + e, 0.62, 0.2, 1.05, PIER, CUT); for (const [v, h, w] of [[H - 0.5, 1, 0.3], [H - 1.35, 0.4, 0.5]]) S.box(0.48, v, z + e, 0.05, h, w, BRICK, B, 'k'); }
+  for (let i = 0; i <= n; i++) { if (!ends && (i === 0 || i === n)) continue; const z = -l / 2 + u * i, e = i === 0 ? 0.35 : i === n ? -0.35 : 0; S.box(0.22, H / 2 + 0.2, z + e, 0.5, H + 1.4, 0.9, PIER, CUT, 'kb'); S.box(0.24, H + 0.95, z + e, 0.62, 0.2, 1.05, PIER, CUT); for (const [v, h, w] of [[H - 0.5, 1, 0.3], [H - 1.35, 0.4, 0.5]]) sheet(S, 0.485, z + e - w / 2, z + e + w / 2, v - h / 2, v + h / 2, BRICK, B); }
   for (let i = 0; i < n; i++) for (let f = 0; f < 5; f++) {
     const z = -l / 2 + u * (i + 0.5), w = u - 1.35, y0 = Y0 + F * f + 0.55, y1 = Y0 + F * (f + 1) - 0.4, on = Math.sin(i * 12.9 + f * 78.2 + l) * 43758.5; sheet(S, 0.12, z - w / 2, z + w / 2, y0, y1, 0x33424a, on - Math.floor(on) > 0.6 ? M.WINDOW : M.GLASS); S.box(0.17, y0 - 0.08, z, 0.16, 0.16, w + 0.1, PIER, CUT, 'k');
-    for (let j = 0; j <= 6; j++) { const t = j % 3 ? 0.035 : 0.075, v = z - w / 2 + (w * j) / 6; sheet(S, 0.145, v - t, v + t, y0, y1, FRAME); } for (const g of [0, 0.34, 0.67, 1]) { const v = y0 + (y1 - y0) * g; sheet(S, 0.15, z - w / 2, z + w / 2, v - 0.05, v + 0.05, FRAME); }
+    const m = 4; for (let j = 0; j <= m; j++) { const t = j % m ? 0.045 : 0.075, v = z - w / 2 + (w * j) / m; sheet(S, 0.145, v - t, v + t, y0, y1, FRAME); } for (const g of [0, 0.5, 1]) { const v = y0 + (y1 - y0) * g; sheet(S, 0.15, z - w / 2, z + w / 2, v - 0.05, v + 0.05, FRAME); }
   }
 }
 export function factory(k: Kit) {

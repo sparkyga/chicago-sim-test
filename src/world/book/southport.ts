@@ -52,4 +52,16 @@ export const southport: Page[] = [
   { at: [-2826, -2544], what: '2217 W Roscoe, three floors of black brown brick, after a photo with its number', kind: 'brick', floors: 3, flat: true, wall: 0x4f4540, trim: 'limestone', frame: 'black', win: 'wide', head: 'none', top: 'coping', edge: 'none', marks: [], set: 0, bay: 'none' },
   { at: [-2819, -2550], what: '2215 W Roscoe, a house in dark grey siding with white edges, a small oriel, a white porch with steps', kind: 'frame', floors: 2, wall: 0x54575c, trim: 'white', frame: 'white', win: 'tall', head: 'none', bay: 'square', porch: 'posts' },
   { at: [-2811, -2550], what: '2213 W Roscoe, dark brown brick with bands of pale stone', kind: 'brick', floors: 3, flat: true, wall: 0x5f4c43, trim: 'limestone', frame: 'black', win: 'wide', head: 'stone', top: 'stone', edge: 'band', marks: ['belt'], bay: 'none' },
+  { at: [-1193, -3116], what: 'The grocery of 2010 at 3630 N Southport, red brick piers, tan stone and tall windows, after the drawing of its architects', kind: 'bigbox', high: 9.2, flat: true, wall: 0x96513f, trim: 'cream', frame: 'white', top: 'coping', made: true },
+  { at: [-3138, -2500], what: 'Liberty Lounge, 3341 N Western, a tavern standing alone, after a description', kind: 'store', floors: 2, wall: 0x6f5444, trim: 'brown', frame: 'brown', shop: true, made: true },
+  // Houses on Roscoe Street with a shop at this number, after news and listings. Everything else about them follows the rules.
+  { at: [-2389, -2601], what: '2004 W Roscoe, a coffee shop with a tin ceiling, news of 2015', kind: 'store', shop: true },
+  { at: [-2395, -2600], what: '2008 W Roscoe, a wine bar', kind: 'store', shop: true },
+  { at: [-2403, -2602], what: '2010 W Roscoe, a record shop behind black window frames, photo of 2015', kind: 'store', frame: 'black', shop: true },
+  { at: [-2402, -2548], what: '2011 W Roscoe, a breakfast place', kind: 'store', shop: true },
+  { at: [-2417, -2557], what: '2015 W Roscoe, a sandwich shop, news of 2016', kind: 'store', shop: true },
+  { at: [-2439, -2600], what: '2022 W Roscoe, a restaurant', kind: 'store', shop: true },
+  { at: [-2487, -2554], what: '2039 W Roscoe, a shop to let', kind: 'store', shop: true },
+  { at: [-2540, -2599], what: '2054 W Roscoe, a restaurant, news of 2014 and 2026', kind: 'store', shop: true },
+  { at: [-2548, -2607], what: '2058 W Roscoe, a grocer and wine shop, news of 2025', kind: 'store', shop: true },
 ];
