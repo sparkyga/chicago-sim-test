@@ -1,7 +1,7 @@
 /** Animals on four legs. The feet decide: they are set down and stay (steps.ts), and hips, shoulders, back and head follow from where they are and how much each
  *  of them carries. On top of that lie posture (standing, grazing, sitting, lying), the rhythm of the gait, and what an animal does all the time without
  *  noticing: breathing, looking round, flicking an ear, shifting its weight. */
-import { lay, len, limb, longest, Puppet, Reach } from './puppet';
+import { lay, len, Lids, limb, longest, Puppet, Reach } from './puppet';
 import { Rope } from './rope';
 import { LOIN, type Skeleton } from './skeleton';
 import { clamp, gain, mix, sat, smooth, Steps, TAU, turnBy, type Ground, type Style } from './steps';
@@ -41,7 +41,7 @@ export interface Stance {
   /** Feet ahead of their usual places, forefeet and hind feet, forefeet wide apart. */ ff: number; fh: number; wide: number;
   /** One hind foot rests on its tip: the right one (1) or the left one (-1). */ cock: number;
   /** Body forward, in hip heights. */ bx: number;
-  ears: number; rise: number;
+  /** Ears forward, or laid back below zero. */ ears: number; rise: number;
 }
 export const KEYS = ['hip', 'sho', 'pitch', 'roll', 'arch', 'neck', 'head', 'nyaw', 'hyaw', 'jaw', 'mouth', 'dip', 'tail', 'curl', 'ess', 'tyaw', 'tf', 'th', 'up', 'seat', 'hr', 'hl', 'hx', 'hy', 'hz', 'beat', 'lx', 'ly', 'lz', 'mr', 'ml', 'ff', 'fh', 'wide', 'cock', 'bx', 'ears', 'rise'] as const;
 const SLOW = new Set<string>(['hip', 'sho', 'tf', 'th', 'up', 'seat', 'bx', 'pitch']);
@@ -59,10 +59,12 @@ export class Quad {
   /** How quickly postures change; lying down takes its own time. */ rate = 4;
   /** Where to look: turn from straight ahead (left is positive) and up. Null for whatever takes its fancy. */ eye: number | null = null; eyeUp = 0;
   /** Ahead of anything else: seconds of wagging, and of shaking itself dry. */ wag = 0; shake = 0;
+  /** Fast asleep, eyes shut. */ rests = false; private readonly lids = new Lids();
   /** Afloat: the legs paddle and carry nothing. */ afloat = false; private wet = 0; private paddle = Math.random();
   readonly tall: number;
   private readonly R = new Reach();
   private readonly far: [number, number];
+  /** Where folded feet lie, forward and to the right of the middle: the steps put them there, so that they find the ground under them. */ private readonly folded = new Float64Array(8);
   private gh = 0; private gc = 0; private fresh = true;
   private t = Math.random() * 60; private look = Math.random() * 2; private ny = 0; private hd = 0; private nyTo = 0; private hdTo = 0;
   private flickAt = [1 + Math.random() * 4, 1 + Math.random() * 6]; private flick = [0, 0];
@@ -119,6 +121,7 @@ export class Quad {
     // Where the feet belong follows from where hips and shoulders are in this posture.
     const run = S.run, leap = S.leap, th = this.pitchOf(), hipF = -D0 / 2 + q.bx * T, shoF = hipF + (D0 * Math.cos(th)) / Math.max(0.2, Math.cos(tilt0));
     for (let i = 0; i < 4; i++) { const b = k.soles[i], g = i < 2; S.home[i * 2] = g ? shoF + (b[0] - k.sho[0]) * s + q.ff * T : -D0 / 2 + (b[0] - k.hip[0]) * s + q.fh * T; S.home[i * 2 + 1] = b[2] * s * (1 + (g ? q.wide : m.leap === 'bound' ? 0.35 * leap : 0)); }
+    for (let i = 0; i < 4; i++) { const w = smooth(0.5, 0.95, i < 2 ? q.tf : Math.max(q.th, q.up)); if (w > 0) for (const e of [i * 2, i * 2 + 1]) S.home[e] = mix(S.home[e], this.folded[e], w); }
     S.update(dt, X, Z, a, ground, Math.min(0.9, Math.max(q.hip, q.sho)));
     const e = this.fresh ? 1 : gain(9, dt), up = (f: number) => ground(X + ca * f, Z - sa * f);
     this.gh += (up(-D0 / 2) - this.gh) * e; this.gc += (up(D0 / 2) - this.gc) * e; this.fresh = false;
@@ -218,6 +221,7 @@ export class Quad {
     r.solve((M[o] * dx + M[o + 4] * dy + M[o + 8] * dz) * e, (M[o + 1] * dx + M[o + 5] * dy + M[o + 9] * dz) * e, (M[o + 2] * dx + M[o + 6] * dy + M[o + 10] * dz) * e, (M[o] * ux + M[o + 4] * uy + M[o + 8] * uz) * i, (M[o + 1] * ux + M[o + 5] * uy + M[o + 9] * uz) * i, (M[o + 2] * ux + M[o + 6] * uy + M[o + 10] * uz) * i, 1.06, 5);
     P.at(k.chest, r.p[n], r.p[n + 1], r.p[n + 2]); P.set(k.head, P.x, P.y, P.z, pitch, yaw, roll); r.lay(P, k.chest, k.neck, k.head);
     if (k.jaw >= 0) P.turn(k.jaw, -q.jaw);
+    if (k.eyes >= 0) P.lid(k.eyes, k.head, this.lids.go(dt, this.rests));
   }
 
   private leg(i: number, tuck: number) {
@@ -251,6 +255,7 @@ export class Quad {
     }
     const short = limb(s, l, R);
     if (down && tuck < 0.01 && !hand && !wet) this.strain = Math.max(this.strain, short);
+    if (fore && tuck > 0.001 && !hand) this.brace(len(l.p[1], l.p[2]) * s);
     if (!fore && !down && tuck < 0.5) this.flank(l.j, len(l.p[1], l.p[2]) * s, len(l.p[2], l.p[3]) * s, l.j[3] < 0 ? 0 : len(l.p[3], l.p[4]) * s);
     let fp = f, fy = yw;
     if (tuck > 0.001) {
@@ -269,10 +274,18 @@ export class Quad {
       // On its way down and up again nothing goes through the ground: every joint stays above it by half its thickness.
       let y = h; [l1, l2, l3].forEach((L, e) => { if (e === 2 && sole) return; const r = e * 3, v = Math.min(0.97, ([thick, sole ? foot : thin, foot][e] - y) / L); if (D[r + 1] < v) { const c = Math.sqrt(1 - v * v) / (Math.hypot(D[r], D[r + 2]) || 1e-6); D[r] *= c; D[r + 2] *= c; D[r + 1] = v; } y += D[r + 1] * L; });
       fp = mix(f, a4, w); fy = yw + turnBy(yw, this.a) * w;
+      { const L = [l1, l2, sole ? 0 : l3]; let X = R.hx, Z = R.hz; L.forEach((v, e) => { X += D[e * 3] * v; Z += D[e * 3 + 2] * v; }); this.folded[i * 2] = c * X - n * Z + (sole || paws ? (so[0] - o[0]) * s : 0); this.folded[i * 2 + 1] = n * X + c * Z; }
     }
     lay(P, l, R, down ? (1 - tuck) * (1 - wet) * (1 - hand) : 0);
     if (hand > 0.001) { const D = R.d, e = l.j[3] < 0 ? 3 : 6, p = Math.atan2(D[e + 1], Math.hypot(D[e], D[e + 2])); fp = mix(fp, p - k.palm - 0.25, hand); fy = this.a; }
     P.set(l.j[4], R.x, R.y, R.z, fp, fy, 0);
+  }
+
+  /** An elbow goes back along the ribs and no higher, however near the ground is. The foot comes to lie farther ahead then, as when a horse gets up. */
+  private brace(l1: number) {
+    const { P, R, k } = this, D = R.d; P.way(k.chest, -this.lean[1], this.lean[0], 0); const ux = P.x, uy = P.y, uz = P.z, h = D[0] * ux + D[1] * uy + D[2] * uz; if (h <= 0) return;
+    P.way(k.chest, -this.lean[0], -this.lean[1], 0); let x = D[0] - h * ux, y = D[1] - h * uy, z = D[2] - h * uz; const c = Math.min(0, x * P.x + y * P.y + z * P.z - 0.3); x -= c * P.x; y -= c * P.y; z -= c * P.z; const l = 1 / (Math.hypot(x, y, z) || 1); D[0] = x * l; D[1] = y * l; D[2] = z * l;
+    const ex = R.fx - R.hx - D[0] * l1, ey = R.fy - R.hy - D[1] * l1, ez = R.fz - R.hz - D[2] * l1, d = 1 / (Math.hypot(ex, ey, ez) || 1); D[3] = D[6] = ex * d; D[4] = D[7] = ey * d; D[5] = D[8] = ez * d;
   }
 
   /** A thigh swings forward along the flank and no higher; what hangs on it folds up under the belly. */
@@ -303,6 +316,6 @@ export class Quad {
   }
   private flicks(dt: number, leap: number) {
     const { k, P, q } = this, back = this.ear.go(q.ears - 0.45 * leap - this.vy * 0.12, 22, 0.5, dt);
-    k.ears.forEach((j, i) => { if ((this.flickAt[i] -= dt) < 0) { this.flickAt[i] = 1.5 + Math.random() * 7; this.flick[i] = 0.45; } const f = (this.flick[i] = Math.max(0, this.flick[i] - dt)), w = f > 0 ? Math.sin(f * 30) * f * 0.9 : 0, eye = this.eye !== null ? 0.15 : 0; P.turn(j, eye - back * -1, (i ? 1 : -1) * w); });
+    k.ears.forEach((j, i) => { if ((this.flickAt[i] -= dt) < 0) { this.flickAt[i] = 1.5 + Math.random() * 7; this.flick[i] = 0.45; } const f = (this.flick[i] = Math.max(0, this.flick[i] - dt)), w = f > 0 ? Math.sin(f * 30) * f * 0.9 : 0, eye = this.eye !== null ? 0.15 : 0; P.turn(j, -eye - back, (i ? 1 : -1) * w); });
   }
 }

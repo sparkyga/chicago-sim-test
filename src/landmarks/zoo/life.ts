@@ -214,6 +214,7 @@ export class Animal {
     this.t += dt;
     const d = Math.hypot(e.x - this.x, e.z - this.z), t = this.t;
     if (h.laps) this.swim(dt); else this.walk(dt, e);
+    R.rests = this.asleep && this.hello < 0;
     let k = -1;
     if (this.hello >= 0) { k = (this.hello += dt) / (LONG[h.hello] ?? 2.4); if (k >= 1) k = this.hello = -1; }
     // Look at someone who stays, now and then.
@@ -239,7 +240,7 @@ export class Animal {
       if (k >= 0) { const q = salute(h.hello, k, t, this.kind); if (!this.asleep) { w.dip = 0; Object.assign(w, q); } }
       R.want = w; R.rate = k >= 0 ? 14 : act === 'dabble' ? 3 : 5; R.quick = act === 'peck' ? (this.kind === 'chicken' ? 24 : 5) : act === 'sleep' ? 2 : act === 'preen' ? 5 : act === 'filter' ? 5 : 8;
       R.eye = act === 'preen' || act === 'peck' || act === 'sleep' || act === 'filter' || act === 'dabble' ? null : eye; R.update(dt, ...this.mid(), b.a, this.floor);
-    } else { R.dry = !h.laps; R.rests = this.asleep; R.eye = eye; R.eyeUp = up * 0.6; R.update(dt, this.v, b.a, b.pitch, b.roll); }
+    } else { R.dry = !h.laps; R.eye = eye; R.eyeUp = up * 0.6; R.update(dt, this.v, b.a, b.pitch, b.roll); }
   }
   private turned = false;
   /** Up on its feet and free to go. */

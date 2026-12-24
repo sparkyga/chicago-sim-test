@@ -9,7 +9,7 @@ type V3 = [number, number, number];
 export interface LegPlan { side: 'r' | 'l'; fore: boolean; p: V3[]; sole: V3; tip: number; heel: number; knee: 1 | -1; cannon: boolean; /** Half the thickness of elbow or knee and of wrist or hock. */ fat?: [number, number] }
 export interface Skeleton {
   joints: Joint[];
-  /** Hips, small of the back, shoulders. */ body: number; loin: number; chest: number; neck: number[]; head: number; jaw: number; ears: number[]; tail: number[];
+  /** Hips, small of the back, shoulders. */ body: number; loin: number; chest: number; neck: number[]; head: number; jaw: number; /** Both eyes, or -1. */ eyes: number; ears: number[]; tail: number[];
   /** Right fore, left fore, right hind, left hind. */ legs: Leg[]; soles: V3[]; /** From the sole to the tip of the toes and to the heel, fore and hind. */ tips: [number, number]; heels: [number, number];
   /** Middle between the hips and between the shoulders. */ hip: V3; sho: V3;
   /** How high hips and shoulders lie when the belly is on the ground. */ lie: [number, number];
@@ -60,7 +60,7 @@ export function skeleton(m: Model, legs: LegPlan[], o: { tail?: number; trunk?: 
   const F = legs.filter((l) => l.fore), H = legs.filter((l) => !l.fore), hip: V3 = [H[0].p[1][0], H[0].p[1][1], 0], sho: V3 = [F[0].p[1][0], F[0].p[1][1], 0], wide = sho[0] - hip[0];
   const body = add('body', -1, ...hip), loin = add('loin', body, hip[0] + wide * LOIN, hip[1] + (sho[1] - hip[1]) * LOIN), chest = add('chest', loin, ...sho), neck: number[] = [];
   for (let i = 0; id[`n${i}`] !== undefined; i++) { const q = old[id[`n${i}`]]; neck.push(add(`n${i}`, i ? J.length - 1 : chest, q.x, q.y)); map.set(id[`n${i}`], neck[i]); }
-  const head = add('head', neck[neck.length - 1] ?? chest, ...P2(m, 'head')), jaw = id.jaw === undefined ? -1 : add('jaw', head, ...P2(m, 'jaw')), ears: number[] = [];
+  const head = add('head', neck[neck.length - 1] ?? chest, ...P2(m, 'head')), jaw = id.jaw === undefined ? -1 : add('jaw', head, ...P2(m, 'jaw')), ears: number[] = [], eyes = id.eyes === undefined ? -1 : add('eyes', head, ...P2(m, 'eyes')); if (eyes >= 0) map.set(id.eyes, eyes);
   for (const s of ['r', 'l']) if (id[`e${s}`] !== undefined) { const q = old[id[`e${s}`]]; ears.push(add(`e${s}`, head, q.x, q.y, q.z)); map.set(id[`e${s}`], ears[ears.length - 1]); }
   // Tail: as far as its skin goes.
   const tail: number[] = [], t1 = id.tail1, t2 = id.tail2;
@@ -112,5 +112,5 @@ export function skeleton(m: Model, legs: LegPlan[], o: { tail?: number; trunk?: 
   // Lying down, the belly rests on the ground with its lowest edge under the middle of the back.
   const lies = rests(belly, (hip[0] + sho[0]) / 2), low0 = lies(hip[0]), low1 = Math.min(lies(sho[0]), low0 + 0.3);
   const line = [...neck, head].map((j): V3 => [J[j].x, J[j].y, 0]);
-  return { joints: J, body, loin, chest, neck, head, jaw, ears, tail, legs: L, soles, under: lowest(face, -2.4, 1.2), rump: lowest(belly.filter((q) => q[0] < hip[0] + 0.6 * wide).map(([x, y]) => [x - hip[0], y - hip[1]]), -0.5, 2), palm: along(hand), tube, tips: [F[0].tip, H[0].tip], heels: [F[0].heel, H[0].heel], hip, sho, lie: [hip[1] - low0, sho[1] - low1], mouth, line, long: line.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - line[i][0], q[1] - line[i][1]), 0), trunk: o.trunk, thick: o.thick, ties };
+  return { joints: J, body, loin, chest, neck, head, jaw, eyes, ears, tail, legs: L, soles, under: lowest(face, -2.4, 1.2), rump: lowest(belly.filter((q) => q[0] < hip[0] + 0.6 * wide).map(([x, y]) => [x - hip[0], y - hip[1]]), -0.5, 2), palm: along(hand), tube, tips: [F[0].tip, H[0].tip], heels: [F[0].heel, H[0].heel], hip, sho, lie: [hip[1] - low0, sho[1] - low1], mouth, line, long: line.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - line[i][0], q[1] - line[i][1]), 0), trunk: o.trunk, thick: o.thick, ties };
 }

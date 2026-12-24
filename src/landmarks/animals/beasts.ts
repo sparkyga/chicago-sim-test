@@ -34,7 +34,7 @@ function model(f: Beast, far: boolean): { m: Model; F: Frame } {
   const m = new Model(), F: Frame = { legs: plans(f), tall: f.hind.p[0][1], mid: f.hips }, sides: [number, string][] = [[1, 'r'], [-1, 'l']], some = (l: R[], pick: number[]) => (far ? pick.map((i) => l[i]) : l), { ear } = f;
   // Rump, back, neck and face are one skin.
   const T = weld(f.torso, f.head.slice(0, 4), { keep: 4, from: 1, n: NECK, head: f.skull, ...f.weld }), rings = [...T.rings, ...mid(f.head.slice(f.face ?? 3))], first = T.first, N = T.rings.length - 1, of = (i: number) => (i < first ? 'body' : i < N ? `n${i - first}` : 'head');
-  m.joint('body', 'root', ...f.hips); for (let i = 0; i < NECK; i++) m.joint(`n${i}`, i ? `n${i - 1}` : 'body', ...T.joints[i]); m.joint('head', `n${NECK - 1}`, ...f.skull);
+  m.joint('body', 'root', ...f.hips); for (let i = 0; i < NECK; i++) m.joint(`n${i}`, i ? `n${i - 1}` : 'body', ...T.joints[i]); m.joint('head', `n${NECK - 1}`, ...f.skull).joint('eyes', 'head', f.eye[0], f.eye[1]);
   for (const [s, n] of sides) m.joint(`e${n}`, 'head', ear.base[0], ear.base[1], ear.base[2] * s);
   for (const [k, l] of [['f', f.fore], ['h', f.hind]] as const) for (const [s, n] of sides) { for (const j of [1, 2, 3, 4]) m.joint(`${k}${n}${j}`, 'body', l.p[j][0], l.p[j][1], l.p[j][2] * s); for (const j of [5, 6]) m.joint(`${k}${n}${j}`, 'body', 0, 0, 0); }
   m.joint('tail1', 'body', ...f.t1).joint('tail2', 'tail1', ...f.t2);

@@ -79,8 +79,8 @@ export class Bird {
     const { body: b, up: u, p } = this, dt = Math.min(0.1, this.due), a = this.yaw + Math.PI / 2;
     if (!dt) return;
     this.due = 0;
-    if (u) { b.want = {}; b.q.jaw = this.cry > 0 ? 0.4 : 0; b.fly(dt, this.x, this.y, this.z, a, u.climb, u.bank, u.effort, u.brake, 1, u.slope); } else {
-      b.afloat = this.afloat; b.ready = this.ready; this.ready = false;
+    if (u) { b.rests = false; b.want = {}; b.q.jaw = this.cry > 0 ? 0.4 : 0; b.fly(dt, this.x, this.y, this.z, a, u.climb, u.bank, u.effort, u.brake, 1, u.slope); } else {
+      b.afloat = this.afloat; b.rests = this.act === 'sleep' && this.cry <= 0; b.ready = this.ready; this.ready = false;
       const act = this.cry > 0 ? 'call' : this.act; b.want = bearing(act, this.t + this.side, b.k, this.side, !!this.k.grazes, this.afloat);
       b.rate = act === 'dabble' ? 3.4 : act === 'sleep' ? 2 : 6; b.quick = act === 'peck' ? (this.k.grazes ? 8 : 26) : act === 'preen' ? 7 : act === 'sleep' ? 2.5 : act === 'dabble' ? 4 : 10;
       b.eye = this.mind === null || act === 'preen' || act === 'peck' || act === 'sleep' ? null : turnBy(this.yaw, this.mind);
@@ -138,7 +138,7 @@ export class Critter {
       }
     } else if (m === 'dig') { const n = Math.sin(t * 17) * (Math.sin(t * 1.7) > -0.5 ? 1 : 0); Object.assign(w, { dip: 1, mouth: 0.04, head: -0.75, sho: 0.3, hr: 0.7, hl: 0.7, hx: 0.42 + 0.16 * n, hy: -0.62, hz: 0.1 }); w.hx = 0.42 + 0.16 * n; } else if (m === 'low') Object.assign(w, { dip: 1, mouth: 0.05 + 0.03 * Math.sin(t * 9), head: -0.5 + 0.06 * Math.sin(t * 9), hyaw: 0.3 * Math.sin(t * 0.8), sho: 0.08, hip: T < 0.2 ? 0.12 : 0, ears: 0.1, jaw: 0.05 + 0.05 * Math.sin(t * 16) }); else if (m === 'look') Object.assign(w, { neck: 0.22, head: 0.03, sho: -0.05 }); else if (m === 'freeze') Object.assign(w, { neck: 0.08, sho: squirrel ? -0.12 : 0, hip: squirrel ? 0 : 0.22, tail: squirrel ? 1.0 + 0.5 * jerk : 0 }); else if (m === 'lie') Object.assign(w, { hip: 1, sho: 0.85, tf: 1, th: 1 }); else if (m === 'sleep') Object.assign(w, T < 0.2 ? { hip: 1, sho: 0.9, tf: 1, th: 1, neck: -0.35, head: -0.15, ears: -0.9 } : { hip: 1, sho: 1, tf: 1, th: 1, roll: 0.15, neck: -0.6, nyaw: 1.4, hyaw: 0.5 });
     else if (m === 'stand' && T < 0.2 && !squirrel) Object.assign(w, { hip: 0.16, sho: 0.05 }); // a loaf rather than a table
-    b.want = w; b.rate = 7; b.eye = this.mind === null || m === 'eat' || m === 'dig' || m === 'low' ? null : turnBy(this.yaw, this.mind);
+    b.want = w; b.rate = 7; b.rests = m === 'sleep'; b.eye = this.mind === null || m === 'eat' || m === 'dig' || m === 'low' ? null : turnBy(this.yaw, this.mind);
     const lean = Math.abs(p[PITCH]) + Math.abs(turnBy(0, p[ROLL]));
     if (this.steep) { b.update(dt, this.way, 0, 0, 0); this.hang(0); } else { const a = this.yaw + Math.PI / 2; b.update(dt, this.x, this.y, this.z, a, under(this, this.y, foot)); if (lean > 0.004) this.hang(a); }
   }

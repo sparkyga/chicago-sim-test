@@ -35,7 +35,7 @@ function model(f: Fowl, far: boolean, spread: boolean): Model {
   const m = new Model(), [bx, by] = f.body, { leg } = f, wing = spread ? f.open : f.fold, sides: [number, string][] = [[1, 'r'], [-1, 'l']], T = f.trunk ??= weld(f.torso, f.neck, { keep: 4, from: 2, n: NECK, head: f.head, ...f.weld }), { rings: R } = T, first = T.first, N = R.length - 1;
   m.joints[0].x = bx; m.joints[0].y = by;
   for (let i = 0; i < NECK; i++) m.joint(`n${i}`, i ? `n${i - 1}` : 'root', ...T.joints[i]);
-  m.joint('head', `n${NECK - 1}`, ...f.head).joint('jaw', 'head', ...f.chin);
+  m.joint('head', `n${NECK - 1}`, ...f.head).joint('jaw', 'head', ...f.chin).joint('eyes', 'head', f.eye[0], f.eye[1]);
   for (const [s, n] of sides) { const [a, b, c] = [f.open[0], f.open[1], f.open[3]]; m.joint(`s${n}`, 'root', a[0], a[1], a[2] * s).joint(`w${n}`, `s${n}`, b[0], b[1], b[2] * s).joint(`t${n}`, `w${n}`, c[0], c[1], c[2] * s); }
   m.joint('tail', 'root', f.tail[0][0], f.tail[0][1]);
   for (const [s, n] of sides) m.joint(`h${n}`, 'root', leg.hip[0], leg.hip[1], leg.hip[2] * s).joint(`k${n}`, `h${n}`, leg.knee[0], leg.knee[1], leg.knee[2] * s).joint(`f${n}`, `k${n}`, leg.foot[0], leg.foot[1], leg.foot[2] * s);

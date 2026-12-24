@@ -155,7 +155,8 @@ export class Model {
     return this;
   }
 
-  eyes(joint: string, x: number, y: number, z: number, r: number, hex = 0x17110d) { return this.pair((s) => this.ball(joint, x, y, z * s, r, r, r * 0.8, 6, hex, COAT.EYE)); }
+  /** Both eyes, on a joint of their own, so that they can shut. */
+  eyes(joint: string, x: number, y: number, z: number, r: number, hex = 0x17110d) { return this.joint('eyes', joint, x, y).pair((s) => this.ball('eyes', x, y, z * s, r, r, r * 0.8, 6, hex, COAT.EYE)); }
 }
 
 const PER = 64; // joints per row of the texture

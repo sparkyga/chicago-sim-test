@@ -70,6 +70,9 @@ export class Puppet {
   /** Make what hangs on a bone smaller, about its joint: the flesh of a knee that is folded up is squeezed flat. */
   shrink(j: number, k: number) { const q = this.joints[j], M = this.m, o = j * 12; for (let r = o; r < o + 12; r += 4) { const x = M[r] * q.x + M[r + 1] * q.y + M[r + 2] * q.z + M[r + 3]; M[r] *= k; M[r + 1] *= k; M[r + 2] *= k; M[r + 3] = x - M[r] * q.x - M[r + 1] * q.y - M[r + 2] * q.z; } }
 
+  /** Eyes that ride on the skull `to`: open 1, a slit 0.1. */
+  lid(j: number, to: number, open: number) { this.tie(j, to); const y = this.joints[j].y, M = this.m, o = j * 12; for (let r = o; r < o + 12; r += 4) { M[r + 3] += M[r + 1] * y * (1 - open); M[r + 1] *= open; } }
+
   /** The bone moves with another one as if they were one piece. */
   tie(j: number, to: number) { this.m.copyWithin(j * 12, to * 12, to * 12 + 12); }
 
@@ -101,6 +104,13 @@ export class Puppet {
       M[o + 3] += X; M[o + 7] += Y; M[o + 11] += Z;
     }
   }
+}
+
+/** Eyelids: a blink every few seconds, and shut in sleep. */
+export class Lids {
+  private at = 1 + Math.random() * 5; private shut = 0;
+  /** How far the eyes are open. */
+  go(dt: number, asleep: boolean) { if ((this.at -= dt) < -0.16) this.at = Math.random() < 0.2 ? 0.25 : 2 + Math.random() * 6; const to = asleep ? 1 : 0; this.shut += (to - this.shut) * (1 - Math.exp(-(asleep ? 2 : 8) * dt)); return Math.max(0.09, 1 - this.shut - (this.at < 0 ? Math.sin((-this.at / 0.16) * Math.PI) : 0)); }
 }
 
 /** One leg in rest: points from the top down, and how it folds. */

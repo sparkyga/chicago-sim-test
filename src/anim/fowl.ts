@@ -1,13 +1,13 @@
 /** Birds: on foot, afloat and in the air. The head has a place of its own in space and the neck is a chain that leads there (rope.ts), so a pigeon can keep its eyes
  *  still while the body walks on under them, and a goose can reach every feather. Feet are set down and stay, as in quad.ts; they roll off over the tips of their toes. */
 import type { Model } from '../landmarks/zoo/rig';
-import { lay, limb, longest, Puppet, Reach, type Joint, type Leg } from './puppet';
+import { lay, Lids, limb, longest, Puppet, Reach, type Joint, type Leg } from './puppet';
 import { Rope, type Trunk } from './rope';
 import { clamp, gain, mix, sat, smooth, Steps, TAU, turnBy, type Ground, type Style } from './steps';
 
 type V3 = [number, number, number];
 export interface FowlBones {
-  joints: Joint[]; body: number; neck: number[]; head: number; jaw: number; tail: number;
+  joints: Joint[]; body: number; neck: number[]; head: number; jaw: number; /** Both eyes, or -1. */ eyes: number; tail: number;
   /** Shoulder, elbow and wrist of the right wing and of the left one, or only a shoulder. */ wings: [number[], number[]];
   /** Right and left. */ legs: [Leg, Leg]; soles: [V3, V3]; hip: V3;
   /** From the sole to the tip of the toes, and back to the end of the hind toe. */ toe: number; heel: number;
@@ -24,6 +24,7 @@ export function plumage(m: Model, legs: { p: V3[]; sole: V3; toe?: number; heel?
   map.set(B0, body); map.set(id.root, body);
   const neck: number[] = []; for (let i = 0; id[`n${i}`] !== undefined; i++) { const q = old[id[`n${i}`]]; neck.push(add(`n${i}`, i ? J.length - 1 : body, q.x, q.y)); map.set(id[`n${i}`], neck[i]); }
   const head = add('head', neck[neck.length - 1], old[id.head].x, old[id.head].y), jaw = id.jaw === undefined ? -1 : add('jaw', head, old[id.jaw].x, old[id.jaw].y); map.set(id.head, head); if (jaw >= 0) map.set(id.jaw, jaw);
+  const eyes = id.eyes === undefined ? -1 : add('eyes', head, old[id.eyes].x, old[id.eyes].y); if (eyes >= 0) map.set(id.eyes, eyes);
   const wingOf = (l: string[]) => l.map((n, i) => { const q = old[id[n]], j = add(n, i ? J.length - 1 : body, q.x, q.y, q.z); map.set(id[n], j); return j; }), W: [number[], number[]] = [wingOf(wings.map((w) => w[0]).filter((n) => id[n] !== undefined)), wingOf(wings.map((w) => w[1]).filter((n) => id[n] !== undefined))];
   const tn = id.tail1 ?? id.tail, tail = tn === undefined ? -1 : add('tail', body, old[tn].x, old[tn].y);
   if (tn !== undefined) map.set(tn, tail);
@@ -41,7 +42,7 @@ export function plumage(m: Model, legs: { p: V3[]; sole: V3; toe?: number; heel?
   }
   m.joints.length = 0; m.joints.push(...J); for (const k of Object.keys(m.id)) delete m.id[k]; Object.assign(m.id, names);
   const line = [...neck, head].map((j): V3 => [J[j].x, J[j].y, 0]);
-  return { joints: J, body, neck, head, jaw, tail, wings: W, legs: LG, soles: [sole, [sole[0], sole[1], -sole[2]]], hip, toe: legs?.toe ?? 0.3 * hip[1], heel: legs?.heel ?? 0.2 * hip[1], line, long: line.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - line[i][0], q[1] - line[i][1]), 0), trunk: o.trunk, thick: o.thick, mouth, belly: hip[1] - low, ties: [] };
+  return { joints: J, body, neck, head, jaw, eyes, tail, wings: W, legs: LG, soles: [sole, [sole[0], sole[1], -sole[2]]], hip, toe: legs?.toe ?? 0.3 * hip[1], heel: legs?.heel ?? 0.2 * hip[1], line, long: line.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - line[i][0], q[1] - line[i][1]), 0), trunk: o.trunk, thick: o.thick, mouth, belly: hip[1] - low, ties: [] };
 }
 
 export interface FowlManner extends Style {
@@ -81,6 +82,7 @@ export class Fowl {
   readonly q = calm(); want: Partial<Bearing> = {};
   /** How fast postures change, and the head. */ rate = 5; quick = 14;
   /** Where to look, to the left of straight ahead, or null. */ eye: number | null = null;
+  /** Fast asleep, eyes shut. */ rests = false; private readonly lids = new Lids();
   /** Seconds of ruffling its feathers. */ shake = 0;
   /** Folded wings 0, spread 1, for the shape; the tail likewise. */ open = 0; fan = 0;
   afloat = false; private paddle = Math.random(); private wet = 0;
@@ -160,7 +162,7 @@ export class Fowl {
     let gx = ca * fx + sa * fz, gy = this.gy - Y + fy, gz = -sa * fx + ca * fz;
     if (q.pick > 0.001) { P.at(k.body, q.bx, q.by, q.bz); const X1 = P.x, Y1 = P.y, Z1 = P.z; P.set(k.head, 0, 0, 0, ph, a + yh, th); P.way(k.head, k.mouth[0] - H[0], k.mouth[1] - H[1], 0); gx = mix(gx, X1 - P.x * s, q.pick); gy = mix(gy, Y1 - P.y * s, q.pick); gz = mix(gz, Z1 - P.z * s, q.pick); }
     this.reach(gx, gy, gz, ph, a + yh, th, 1.12 + 0.14 * q.pick);
-    if (k.jaw >= 0) P.turn(k.jaw, -q.jaw);
+    if (k.jaw >= 0) P.turn(k.jaw, -q.jaw); if (k.eyes >= 0) P.lid(k.eyes, k.head, this.lids.go(dt, this.rests));
     if ((this.wagAt -= dt) < 0) { this.wagAt = 4 + Math.random() * 14; this.wag = 0.6; } this.wag = Math.max(0, this.wag - dt);
     if (k.tail >= 0) P.turn(k.tail, q.tail + (hop ? 0.25 * sat(Math.sin(this.t * 2.3) * 4 - 3) : 0) - 0.4 * rise / T, Math.sin(this.t * 34) * 0.35 * sat(this.wag * 4) - side * m.waddle * 1.2);
     this.flap(mix(q.wing, this.up, sat(this.open - q.open)), q.wing * 0.3, 0, 0, (1 - this.open) * 0.5 * sat(this.open * 4), 0);
@@ -252,7 +254,7 @@ export class Fowl {
     const L = k.long * s, st = m.stretch * (1 - 0.6 * brake) * (1 - 0.5 * start), r = L * mix(0.90, 1.0, st), an = mix(0.30, 0.08, st) + (0.35 + m.level) * Math.max(brake, start) + q.lean * 0.4, A0 = k.line[0]; P.at(k.body, A0[0], A0[1], 0);
     const ox = P.x, oy = P.y, oz = P.z, ca = Math.cos(a), sa = Math.sin(a), yw = clamp(-bank * 0.35, -0.4, 0.4) + this.yaw * 0.3; this.glance(dt);
     this.reach(ox + ca * Math.cos(an) * r, oy + Math.sin(an) * r - heave * 0.8, oz - sa * Math.cos(an) * r, clamp(slope, -0.4, 0.4) * 0.5 - 0.3 * brake, a + yw, clamp(bank, -1, 1) * 0.35, 1.05);
-    if (k.jaw >= 0) P.turn(k.jaw, -q.jaw);
+    if (k.jaw >= 0) P.turn(k.jaw, -q.jaw); if (k.eyes >= 0) P.lid(k.eyes, k.head, this.lids.go(dt, this.rests));
     this.fan += (clamp(0.12 + 0.4 * Math.abs(bank) + 0.95 * hard, 0, 1) - this.fan) * gain(10, dt);
     if (k.tail >= 0) P.turn(k.tail, -0.55 * brake + 0.1 * start - 0.06 * c * beats, 0, clamp(bank, -0.6, 0.6) * -0.3);
     this.flap(flapUp, 0, sweep, twist, bend, hand);
@@ -262,7 +264,7 @@ export class Fowl {
   /** All that a butterfly does: a stiff body and two wings. */
   butterfly(a: number, up: number, pitch: number, roll: number) {
     const { P, k, size: s } = this; P.set(k.body, 0, k.hip[1] * s, 0, pitch, a, roll);
-    for (const j of [...k.neck, k.head, k.jaw, k.tail]) if (j >= 0) P.tie(j, k.body);
+    for (const j of [...k.neck, k.head, k.jaw, k.eyes, k.tail]) if (j >= 0) P.tie(j, k.body);
     for (const l of k.legs) for (const j of [l.j[1], l.j[2], l.j[4]]) P.tie(j, k.body);
     this.open = 1; this.flap(up, 0, 0, 0, 0);
   }
