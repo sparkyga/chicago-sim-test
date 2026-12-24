@@ -1,6 +1,6 @@
 # wrigley: Nothing to nothing, and a lever
 
-Branch `claude/v2-wrigley`. A love story between two numbers, told after dark by the hand-turned scoreboard to one folding chair in center field; and a lever at the firehouse behind left field that wakes the North Side.
+Branch `claude/v2-wrigley`. A love story between two numbers, told after dark by the hand-turned scoreboard to one folding chair in center field; and a lever at the firehouse behind left field that wakes the North Side. Pictures: `wrigley-story.jpg`, `wrigley-chair.jpg`, `wrigley-phone.jpg`, `wrigley-siren.jpg`.
 
 ## A. Nothing to nothing
 
@@ -38,7 +38,14 @@ Branch `claude/v2-wrigley`. A love story between two numbers, told after dark by
 
 ## Tests
 
-TESTS
+- `tests/sim/zero.sim.mjs` (new, 24 checks): every sixtieth of a second of the story as numbers (nobody leaves the board, nobody jumps, 107 zeros, one goat), once through to the end, up again at 38 different seconds, a teleport, a menu, sunrise, by day, while others have the park, V, the siren next door.
+- `tests/sim/siren.sim.mjs` (new, 15): by day, at 21:59, at night, twice, while somebody plays on the street; seven people without a jump or a step too high; left by the map at nine seconds; menu and daylight.
+- `tests/browser/zero.cjs` (new, 4): the board afterwards is the board before, pixel for pixel, after six moments; a picture takes 0.07 ms on average and never more than 3 (worst 2.1). `zero-phone.cjs` (new, 3): board and buttons, upright and sideways. `zero-sound.cjs` (new, 6): loudness of every scene.
+- `meet-shows`: four moments of the chair broken off (`zero`, `zeroyears`, `zerorain`, `zeroflag`).
+- A helper who saw only pictures, one every two seconds, retold all of it from the lonely zero to the ten. What they did not get was corrected: sleeves under the board, the goat, the pole of the umbrella, the out lamps. The one at the end needs no baseball; the seventh-inning stretch and the W do.
+- Browser suites near it: `wrigley` 23 of 23, `batting-phone` 19 of 19, `exteriors` 23 of 23, `shows` 12 of 12, `sound` 8 of 8, `shaders` 3 of 3. `batting` 12 of 15: three triangle counts are over their limit, and they are on the common branch without my work too (225,516 of 220,000 at bat there, 225,964 with it, before I took shadows off my small things).
+- `sound` and `murmur` broke off on the common branch, because the hold switch gave `audio` a node (`stood`) that they did not put aside. They do now; no check was changed.
+- HEADLESS
 
 ## Limits
 
