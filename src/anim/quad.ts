@@ -195,7 +195,7 @@ export class Quad {
     }
 
     // ---- legs
-    this.head(dt, go, leap, run, wave, wob, yc, tr);
+    this.head(dt, go, leap, run, wave, wob, yc);
     for (let i = 0; i < 4; i++) this.leg(i, i < 2 ? q.tf : Math.max(q.th, q.up));
     this.flicks(dt, leap * go);
     // ---- tail: the farther out, the later
@@ -225,7 +225,7 @@ export class Quad {
   private swing(i: number) { return clamp((this.S.ahead[i] / this.tall) * this.m.blade, -0.5, 0.5) * this.go; }
 
   /** Neck and head. The skull has a place of its own: up and ahead of the withers by an angle against the world, or wherever the mouth finds the ground. */
-  private head(dt: number, go: number, leap: number, run: number, wave: (at: number, n: number) => number, wob: number, yc: number, tr: number) {
+  private head(dt: number, go: number, leap: number, run: number, wave: (at: number, n: number) => number, wob: number, yc: number) {
     const { P, S, k, m, q, tall: T, size: s, rope: r } = this, A = k.line[0], H = k.line[k.line.length - 1], L = k.long * s;
     this.glance(dt);
     const eyes = this.eye !== null, busy = 1 - Math.min(1, q.dip * 1.2), look = q.nyaw + this.ny * busy, nodW = -m.nod[0] * wave(S.lands[0] + S.duty[0] * 0.35, 2) * Math.min(1, S.speed / (0.8 * Math.sqrt(T))), nodR = m.nod[1] * wave(S.lands[0] + S.duty[0] + 0.12, 1);
@@ -241,7 +241,7 @@ export class Quad {
     }
     const cp = Math.cos(pitch), sp = Math.sin(pitch), g = this.gc - this.Y + 0.004; let y = ay + Math.sin(phi) * far, sink = 0; if (y < g + this.chin) for (const u of k.under) sink = Math.max(sink, g - y - (u[0] * sp + u[1] * cp) * s); y += sink; // a chin rests on the ground, not in it
     const c = Math.cos(phi) * far, x = ax + c * Math.cos(psi), z = az - c * Math.sin(psi), roll = wob * 2.2 + this.tiltH + (q.roll * 0.5) * (1 - q.dip), M = P.m, o = k.chest * 12, e = 1 / s / s, dx = x - M[o + 3], dy = y - M[o + 7], dz = z - M[o + 11];
-    P.set(k.head, x, y, z, pitch, yaw, roll); P.way(k.head, this.into[0], this.into[1], 0); const ux = P.x, uy = P.y, uz = P.z, i = 1 / s, n = r.n * 3; void tr;
+    P.set(k.head, x, y, z, pitch, yaw, roll); P.way(k.head, this.into[0], this.into[1], 0); const ux = P.x, uy = P.y, uz = P.z, i = 1 / s, n = r.n * 3;
     r.floor = q.hip > 0.5 || q.sho > 0.5 || q.dip > 0.3 ? [M[o + 4] * i, M[o + 5] * i, M[o + 6] * i, (g - M[o + 7]) * i] : null;
     r.solve((M[o] * dx + M[o + 4] * dy + M[o + 8] * dz) * e, (M[o + 1] * dx + M[o + 5] * dy + M[o + 9] * dz) * e, (M[o + 2] * dx + M[o + 6] * dy + M[o + 10] * dz) * e, (M[o] * ux + M[o + 4] * uy + M[o + 8] * uz) * i, (M[o + 1] * ux + M[o + 5] * uy + M[o + 9] * uz) * i, (M[o + 2] * ux + M[o + 6] * uy + M[o + 10] * uz) * i, 1.06, 5);
     P.at(k.chest, r.p[n], r.p[n + 1], r.p[n + 2]); P.set(k.head, P.x, P.y, P.z, pitch, yaw, roll); r.lay(P, k.chest, k.neck, k.head);

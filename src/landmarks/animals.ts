@@ -232,7 +232,7 @@ export class Fauna implements Draw {
   private draw() {
     const { fowl, beasts, shades } = this;
     this.view.look(this.g.stage.camera); this.zoom = this.view.zoom;
-    fowl.begin(); beasts.begin(); shades.begin(); this.turn = 0;
+    fowl.begin(); beasts.begin(); shades.begin(); this.posed = 0;
     for (const b of this.bands) { this.swell = Math.min(1, b.age / 1.5); b.draw(this, this.land); }
     this.swell = 1; this.dogs.draw(this, this.g.stage.camera.position);
     fowl.end(); beasts.end(); shades.end();
@@ -244,9 +244,13 @@ export class Fauna implements Draw {
     const c = this.g.stage.camera.position, d = Math.hypot(x - c.x, y - c.y, z - c.z), P = this.g.player, r = REACH[kind]! * (this.few ? 0.66 : 1), k = clamp((r * 1.12 - Math.hypot(x - P.x, y - P.y, z - P.z)) / (r * 0.14), 0, 1) * this.swell;
     return [k, d < fine * this.zoom, d];
   }
-  /** Is it time to work out its bones again? */
-  private due(q: { x: number; y: number; z: number }, tall: number, quick: boolean) { return (this.tick + this.turn++) % this.view.every(q.x, q.y, q.z, tall, quick, this.few) === 0; }
-  private turn = 0;
+  /** Is it time to work out its bones again? Only so many in one frame: whoever is not close by waits for the next one. */
+  private due(q: Bird | Critter, tall: number, quick: boolean) {
+    const n = this.view.every(q.x, q.y, q.z, tall, quick, this.few), first = q.stale > 90;
+    if (++q.stale < n || (n > 1 && !first && this.posed >= (this.few ? 8 : 16))) return false;
+    q.stale = first ? -(this.turn++ % 4) : 0; this.posed++; return true; // those who came together do not stay together
+  }
+  private turn = 0; private posed = 0;
   private readonly view = new View();
   private foothold: Foothold = (_q, x, z, y) => this.land.ground(x, z, y);
   /** The place below somebody in the air. */

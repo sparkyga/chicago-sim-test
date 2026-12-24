@@ -49,6 +49,7 @@ export class Bird {
   /** Seconds it goes on calling, bill open. */ cry = 0;
   /** About to jump off. */ ready = false;
   /** Way swum since the last ripple. */ trail = 0;
+  /** Frames since its bones were worked out. */ stale = 99;
   readonly lie = lie();
   private t = Math.random() * 50; private due = 0; private mind: number | null = null;
   private up: { climb: number; bank: number; effort: number; brake: number; slope: number } | null = null;
@@ -110,6 +111,7 @@ export class Critter {
   /** Which hind foot it scratches with: right 1, left -1. */ paw: 1 | -1 = 1;
   /** Clinging to something steep: all of the body follows the pitch. */ steep = false;
   /** How much of it there is, while it slips into a hole or out of one. */ shown = 1;
+  /** Frames since its bones were worked out. */ stale = 99;
   readonly lie = lie();
   private t = Math.random() * 50; private due = 0; private tail = 0; private way = 0; private held = false;
   private flickAt = Math.random() * 3; private flick = 0;

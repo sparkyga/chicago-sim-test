@@ -8,7 +8,7 @@ Pictures: `animals-city.jpg` and `animals-zoo.jpg` (one stride of every kind, ve
 
 - `src/anim/steps.ts`: feet. A foot that carries weight does not move. It is lifted, swings to where the body will need it, and lands on its beat. Gait, stride and step rate follow from the real speed.
 - `src/anim/quad.ts` four legs, `fowl.ts` birds, `seal.ts` seals; `skeleton.ts` hangs a drawn model on its bones, `puppet.ts` solves legs, `rope.ts` is a neck of fixed length that bends and does not fold.
-- `src/anim/view.ts`: how often an animal is posed. All the time close by, less often farther off, every eighth frame out of the picture.
+- `src/anim/view.ts`: how often an animal is posed. All the time close by, less often farther off, every eighth frame out of the picture, and in the city at most 16 a frame beyond the closest ones (8 on a phone).
 - Postures: `zoo/stances.ts`, `anim/poise.ts`. How a kind moves: `zoo/manners.ts`, `animals/kinds.ts`.
 - Dogs: `animals/breeds.ts` (labrador in three colors, shepherd, beagle, terrier in two), `animals/dogs.ts` (`Dogs`, and `Leads` for leash and collar). `Dogs.post()` gives one to a local; Biscuit is one of them.
 - Goat: `hunt/billy.ts`. Saddle, stirrups and reins ride on its back, the rider follows the saddle (`Going.saddle` in `game/riders.ts`).
@@ -50,12 +50,19 @@ Faults of my own and of the session before me that strips and tests brought up, 
 
 - Slide of a foot while it stands, median per step, version 1 and now at the same speed: pigeon 10.2, gull 14.1, goose 36.1, mallard 19.0, rabbit 11.4, coyote 61.1, kangaroo 8.8, gorilla 9.1, camel 6.1, polar bear 6.1, cow 5.0 cm; now 0.0 cm for all kinds. To hold a foot the joints of a leg give by at most 1.1 % of the height of the hips (`gaits`).
 - Step rates at a trot and a gallop are within 10 % of the figures for real animals of that weight (Heglund and Taylor 1988) for the kinds that run in the game. The goat one rides is not part of that: it is faster than any goat.
-- Cost, processor time a frame on this machine: city 0.25 to 0.35 ms for 35 to 45 animals (version 1: 0.08 to 0.1), zoo 0.2 to 0.45 ms for 12 to 39 animals (version 1: 0.24 to 0.5).
+- Cost, processor time a frame on this machine: city 0.25 to 0.35 ms for 35 to 55 animals once it has run for a few seconds (version 1: 0.08 to 0.1), 0.7 to 0.8 ms right after arriving at the beach (limit 1); zoo 0.2 to 0.45 ms for 12 to 39 animals (version 1: 0.24 to 0.5). So the city's animals cost about three times what they did, the zoo's the same.
 - Triangles: zoo at most 104,107 of 120,000, city at most 14,337 of 25,000.
 
 ## Tests
 
-TESTS
+On the merged state (common branch up to `aba3ecb`):
+
+- `npx tsc --noEmit` clean, `data.test.mjs` 7/7, all 32 headless suites pass: `animals` 28/28, `dogs` 8/8, `gaits` 10/10, `zoo` 3/3, `zoo-walls` 17/17 among them. After that I only capped the number of poses a frame (`animals.ts`); `animals`, `dogs`, `gaits` and `zoo` were run again and pass.
+- Browser: `animals` 12/12, `zoo` 14/14, `zoo-budget` 5/5, `zoo-phone` 4/4, `zoo-rides` 18/18, `hunt` 19/19, `ride` 21/21, `rides` 10/10, `neighbors` 37/37, `street` 20/20 (one merge earlier).
+- `figures` 5/6: a person near by has 2,352 triangles (limit 2,300), far away 428 (limit 420). That is the body of the people; this branch does not touch those files.
+- `gaits` and `dogs` pass with five different seeds each (`SEED=2 node tests/sim/run.mjs gaits`).
+- The check "spotting a goose" that failed once in the first session did not fail again in nine runs. I did not find a cause.
+- Two checks in `animals.sim.mjs` were changed, neither made easier: lawns are visited twice, because the number of animals standing on them is luck, and the squirrel's check also looks at its legs.
 
 ## Decisions
 
@@ -82,3 +89,4 @@ TESTS
 - Whoever changes the size of people far away: dogs shrink with their person through `p.scale / who.scale`.
 - `Model.legs` for vehicles is gone; a vehicle that is an animal has `Model.beast`.
 - The two new suites take about 25 s together.
+- Animals out of the picture are still drawn, as before: the check on the beach counts them.
