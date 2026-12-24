@@ -111,6 +111,9 @@ export class CollisionWorld {
     return out;
   }
 
+  /** Poles and trunks within r metres of a point. */
+  columns(x: number, z: number, r: number): Post[] { return this.posts.near(x, z, r, []); }
+
   /** Highest building surface at (x, z) that is not above `maxY`. */
   floor(x: number, z: number, maxY: number): { y: number; prism: Prism | null } {
     let y = -Infinity, best: Prism | null = null;
