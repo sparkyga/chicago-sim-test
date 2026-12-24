@@ -3,7 +3,7 @@ import type { Game } from '../../game/game';
 import type { Room } from '../../render/rooms';
 import type { Shape } from '../../world/build/shape';
 import type { Warm } from './furnish';
-import { Kit, type Box, type Sheet } from './kit';
+import { BEAM, Kit, type Box, type Sheet } from './kit';
 import type { Plan, Plat } from './plans';
 import type { Station } from './station';
 
@@ -28,14 +28,20 @@ export interface Own {
   clear(g: Game, st: Station): void;
 }
 
-export const GALV = 0x9da6a9, PALE = 0xb7bec0, IRONY = 0x3a4045, BROWN = 0x3d2e2a, SILVER = 0xc6cccd, BRICK = 0x86504b, LIME = 0xd0c6b1, COPING = 0x6f2c2e, WHITE = 0xe2e2da, GLASS = 0x2b343b, SOIL = 0x40342b;
+export const GALV = 0xadb5b7, PALE = 0xc3c9ca, IRONY = 0x565d62, BROWN = 0x42352f, SILVER = 0xc6cccd, BRICK = 0x8c5a54, LIME = 0xd0c6b1, COPING = 0x6f2c2e, WHITE = 0xe2e2da, GLASS = 0x2b343b, SOIL = 0x40342b;
 
 /** Back edge of a side platform at x, the edge by the track, the way out at the back (1 is +z), and the floor. */
 export function rear(st: Station, p: Plat, x: number) { const s = p.lo !== undefined ? 1 : -1, [a, b] = st.span(p, x); return { s, z: s > 0 ? b : a, e: s > 0 ? a : b, y: st.height(p, x, (a + b) / 2) }; }
 
+/** Give what was drawn since vertex `from` in one colour another one. */
+function tint(D: Shape, from: number, was: number, now: number, code = 0) { const c = D.col.a; for (let i = from * 4; i < D.v * 4; i += 4) if (((c[i] << 16) | (c[i + 1] << 8) | c[i + 2]) === was) { c[i] = now >> 16; c[i + 1] = (now >> 8) & 255; c[i + 2] = now & 255; c[i + 3] = code; } }
+
 /** Railings of galvanised pipe. Diversey fills them with diamond mesh, Wellington with upright flats and square mesh. */
 export class LakeKit extends Kit {
   constructor(p: Plan, readonly net: 'diamond' | 'square') { super(p.x, p.z, p.a); }
+
+  /** The common flight in this station's steel. */
+  override flight(...q: Parameters<Kit['flight']>) { const v = this.draw.v; super.flight(...q); tint(this.draw, v, BEAM, GALV); tint(this.draw, v, 0x767f7b, 0xb9c0c1, M.CORRUGATED); return this; }
 
   override railing(ax: number, ay: number, az: number, bx: number, by: number, bz: number, h = 1.07, _step = 0, last = true) {
     const { draw: D, net } = this, l = Math.hypot(bx - ax, bz - az), dia = net === 'diamond', n = Math.max(1, Math.round(l / (dia ? 1.78 : 2.2))), p = (f: number, y: number) => [ax + (bx - ax) * f, ay + (by - ay) * f + y, az + (bz - az) * f];
@@ -66,14 +72,17 @@ export function plate(D: Shape, P: Side, u0: number, u1: number, y0: number, y1:
 /** Thin line on it: a joint or a glazing bar. */
 export const line = (D: Shape, P: Side, u0: number, u1: number, y0: number, y1: number, o: number, color: number, code = 0) => D.quad(P(u0, y0, o), P(u1, y0, o), P(u1, y1, o), P(u0, y1, o), color, code);
 
+/** Ceiling of narrow white strips that run along z, seen from below. */
+export function ceiling(B: Kit, [x0, x1, z0, z1]: Box, y: number, step = 0.42) { const D = B.draw; D.quad([x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], 0xeeede6); B.fine(() => { for (let x = x0 + step / 2; x < x1; x += step) D.quad([x - 0.011, y - 0.008, z0], [x + 0.011, y - 0.008, z0], [x + 0.011, y - 0.008, z1], [x - 0.011, y - 0.008, z1], 0xa9a89f); }); }
+
 /** Level disc seen from below, or from above with `up`. */
 export function disc(D: Shape, x: number, y: number, z: number, r: number, n: number, color: number, code = 0, up = false) { const q = (i: number) => { const a = ((up ? -i : i) / n) * Math.PI * 2; return [x + Math.cos(a) * r, y, z + Math.sin(a) * r]; }; for (let i = 0; i < n; i += 2) D.quad([x, y, z], q(i), q(i + 1), q(i + 2), color, code); }
 
 /** Roof panel between four corners in order: a coloured top one can stand on, a pale underside. */
-export function roof(B: Kit, q: number[][], top = SILVER, code: number = M.CORRUGATED, under = 0xd3dadc, th = 0.07) {
+export function roof(B: Kit, q: number[][], top = SILVER, code: number = M.CORRUGATED, under = 0xeef2f3, th = 0.07) {
   const [a, b, c, d] = q, D = B.draw, up = (c[2] - a[2]) * (d[0] - b[0]) - (c[0] - a[0]) * (d[2] - b[2]) > 0 ? q : [d, c, b, a], dn = up.map((v) => [v[0], v[1] - th, v[2]]);
   B.fine(() => D.quad(up[0], up[1], up[2], up[3], top, code));
-  D.quad(dn[3], dn[2], dn[1], dn[0], under, code);
+  D.quad(dn[3], dn[2], dn[1], dn[0], under, code || M.GLOSS);
   const w = up.map((v) => B.world(v[0], v[1], v[2]));
   B.floors.quad(w[0], w[1], w[2], w[3], 0.12);
 }
@@ -99,14 +108,17 @@ export function signs(S: Sheet, st: Station): Cells {
   if (have) return have;
   const { name, grid = '', plats } = st.plan, nums = grid.split('  ').map((t) => t.replace(' ', ''));
   const board = (way: number) => S.cell(Math.round(3.3 * PX), Math.round(0.56 * PX), (c, w, h) => {
-    c.fillStyle = SLATE; c.fillRect(0, 0, w, h); bands(c, 0, w * 0.1, h);
-    if (!way) bands(c, w * 0.9, w * 0.1, h);
-    const x = w * (way ? 0.125 : 0.135), n = w * (way ? 0.36 : 0.47);
+    // The panel with the way to the lift is at the end it points to, the bands at the other one.
+    c.fillStyle = SLATE; c.fillRect(0, 0, w, h);
+    if (way >= 0) bands(c, 0, w * 0.1, h);
+    if (way <= 0) bands(c, w * 0.9, w * 0.1, h);
+    const x = w * (way > 0 ? 0.125 : way ? 0.32 : 0.135), n = w * (way ? 0.36 : 0.47);
     type(c, name, x, h * 0.55, n, h * 0.62, '#fff');
     nums.forEach((t, i) => type(c, t, x + n + w * 0.025, h * (0.3 + 0.42 * i), w * 0.14, h * 0.34, '#fff'));
     if (!way) return;
-    c.fillStyle = '#1c2023'; c.fillRect(w * 0.7, 0, 2, h);
-    dart(c, w * 0.85, h * 0.34, h * 0.23, way > 0 ? 0 : Math.PI, SLATE); type(c, 'Elevator', w * 0.85, h * 0.8, w * 0.26, h * 0.27, '#fff', 'center');
+    const m = way > 0 ? 0.85 : 0.15;
+    c.fillStyle = '#1c2023'; c.fillRect(w * (way > 0 ? 0.7 : 0.3), 0, 2, h);
+    dart(c, w * m, h * 0.34, h * 0.23, way > 0 ? 0 : Math.PI, SLATE); type(c, 'Elevator', w * m, h * 0.8, w * 0.26, h * 0.27, '#fff', 'center');
   });
   const post = plats.map((p) => S.cell(80, 146, (c, w, h) => {
     c.fillStyle = SLATE; c.fillRect(0, 0, w, h); type(c, name[0], w / 2, h * 0.3, w, h * 0.46, '#fff', 'center'); type(c, name, w / 2, h * 0.6, w - 8, h * 0.13, '#fff', 'center');
@@ -161,10 +173,10 @@ export function hooded(B: Kit, x: number, y: number, z: number, s: number) {
 
 /** White litter bin of upright slats with a dished rim and a domed lid. */
 export function litter(B: Kit, x: number, y: number, z: number) {
-  const D = B.draw, W = 0xeceeea, n = 14, q = (a: number, r: number, h: number) => [x + Math.cos(a) * r, y + h, z + Math.sin(a) * r];
+  const D = B.draw, W = 0xeceeea, n = 20, q = (a: number, r: number, h: number) => [x + Math.cos(a) * r, y + h, z + Math.sin(a) * r];
   D.cyl(x, z, y + 0.04, y + 0.82, 0.2, 0.21, 8, 0x454b4f, 0, false);
   B.fine(() => {
-    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, d = 0.14; D.quad(q(a + d, 0.25, 0.05), q(a - d, 0.25, 0.05), q(a - d, 0.265, 0.82), q(a + d, 0.265, 0.82), W); }
+    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, d = 0.108; D.quad(q(a + d, 0.25, 0.05), q(a - d, 0.25, 0.05), q(a - d, 0.265, 0.82), q(a + d, 0.265, 0.82), W); }
     D.cyl(x, z, y, y + 0.08, 0.265, 0.265, 10, W, 0, false); D.cyl(x, z, y + 0.78, y + 0.93, 0.265, 0.34, 10, W); D.cyl(x, z, y + 0.93, y + 1.0, 0.24, 0.15, 10, W, 0, false); D.cyl(x, z, y + 1.0, y + 1.03, 0.15, 0.04, 10, W);
   });
   B.post(x, z, 0.28, y, y + 1);
@@ -226,20 +238,20 @@ export function gable(B: Kit, st: Station, p: Plat, [x0, x1]: [number, number], 
     for (const x of [x0, x1]) { const c = cut(x), e = x === x0 ? -0.03 : 0.03, [u, v] = (x === x0) === (s > 0) ? [c.a, c.b] : [c.b, c.a], g = (q: number[], y: number) => [q[0] + e, q[1] + y, q[2]]; D.quad(g(u, -0.2), g(v, -0.2), g(v, 0.03), g(u, 0.03), gutter); }
   });
   // Columns with curved brackets, a truss across at each of them and one along the ridge.
-  const at: { x: number; z: number; y: number }[] = [];
+  const at: { x: number; z: number; y: number; h: number }[] = [];
   X.forEach((v, i) => {
-    const x = i === 0 ? v + hip * 0.75 : i === n ? v - hip * 0.75 : v, c = cut(x), z = c.m[2] + s * shift, y = c.y, tie = y + eave - 0.13, m = top(x), rim = (q: number[], k: number) => [x, tie, q[2] + (z - q[2]) * k];
-    at.push({ x, z, y });
+    const x = i === 0 ? v + hip : i === n ? v - hip : v, c = cut(x), z = c.m[2] + s * shift, y = c.y, tie = y + eave - 0.13, f = Math.min(1, (x - x0) / hip, (x1 - x) / hip), up = rise * f - 0.05, half = Math.abs(c.b[2] - c.m[2]), at0 = (q: number[], k: number, h: number) => [x, tie + h, q[2] + (c.m[2] - q[2]) * k];
+    at.push({ x, z, y, h: up * (1 - Math.abs(shift) / half) });
     if (o.free && !o.free(x)) return;
     D.box(x, y + (eave + 0.1) / 2, z, 0.2, eave + 0.1, 0.2, BROWN, 0, 'tb'); B.post(x, z, 0.14, y, y + eave);
     B.fine(() => {
       D.box(x, y + 0.03, z, 0.34, 0.06, 0.34, 0x2f2522, 0, 'b');
-      D.beam(rim(c.a, 0.02), rim(c.b, 0.02), 0.1, BROWN); for (const q of [c.a, c.b]) { D.beam([x, tie + 0.03, q[2] + (z - q[2]) * 0.03], [x, m[1] - 0.14, z], 0.08, BROWN); const k = q[2] + (z - q[2]) * 0.5; D.beam([x, tie, k], [x, tie + rise * 0.5 - 0.02, k], 0.05, BROWN); D.beam([x, tie, k], [x, m[1] - 0.16, z], 0.05, BROWN); }
+      D.beam(at0(c.a, 0.02, 0), at0(c.b, 0.02, 0), 0.1, BROWN); for (const q of [c.a, c.b]) { D.beam(at0(q, 0.03, 0.02), at0(q, 1, up), 0.08, BROWN); D.beam(at0(q, 0.5, 0), at0(q, 0.5, up * 0.5), 0.05, BROWN); D.beam(at0(q, 0.5, 0), at0(q, 1, up - 0.03), 0.05, BROWN); } D.beam([x, tie, z], [x, tie + up * (1 - Math.abs(shift) / half), z], 0.1, BROWN);
       for (const e of [1, -1]) { const R = Math.min(0.9, Math.abs((e * s > 0 ? c.b[2] : c.a[2]) - z) - 0.1), arc = [0, 1, 2, 3].map((j) => { const t = (j / 3) * (Math.PI / 2); return [x, tie - R + Math.sin(t) * R, z + e * (R - Math.cos(t) * R + 0.08)]; }); for (let j = 0; j < 3; j++) D.beam(arc[j], arc[j + 1], 0.075, BROWN); }
     });
   });
   for (let i = 0; i < n; i++) {
-    const a = at[i], b = at[i + 1], y = a.y + eave - 0.13, h = rise - 0.06, f = (t: number, u: number) => [a.x + (b.x - a.x) * t, y + u, a.z + (b.z - a.z) * t], k = 4;
+    const a = at[i], b = at[i + 1], y = a.y + eave - 0.13, h = Math.min(a.h, b.h) - 0.04, f = (t: number, u: number) => [a.x + (b.x - a.x) * t, y + u, a.z + (b.z - a.z) * t], k = 4;
     B.fine(() => {
       D.beam(f(0, 0), f(1, 0), 0.09, BROWN); D.beam(f(0, h), f(1, h), 0.07, BROWN);
       for (let j = 0; j < k; j++) D.beam(f(j / k, j % 2 ? h : 0), f((j + 1) / k, j % 2 ? 0 : h), 0.045, BROWN);
@@ -263,6 +275,15 @@ export function girder(B: Kit, st: Station, p: Plat, xa: number, xb: number, dee
 export function apron(B: Kit, st: Station, p: Plat) {
   const D = B.draw, w = 2.15;
   B.fine(() => { for (let x = p.from + 0.3; x + w < p.to; x += w) { const a = rear(st, p, x + 0.05), b = rear(st, p, x + w - 0.05), q = (r: typeof a, X: number, y: number) => [X, r.y - y, r.e + r.s * 0.28], [u, v] = a.s > 0 ? [q(b, x + w - 0.05, 1), q(a, x + 0.05, 1)] : [q(a, x + 0.05, 1), q(b, x + w - 0.05, 1)]; D.quad(u, v, [v[0], v[1] + 0.58, v[2]], [u[0], u[1] + 0.58, u[2]], 0xd9d9d1); } });
+}
+
+/** Edge of the boards over a white channel along the back of a platform, where the common part shows a concrete face. */
+export function rim(B: Kit, st: Station, p: Plat) {
+  const D = B.draw, X = [p.from, ...(p.back ?? []).map((q) => q[0]), ...Array.from({ length: 21 }, (_, i) => -60 + i * 6), p.to].filter((x) => x >= p.from && x <= p.to).sort((a, b) => a - b).filter((x, i, l) => !i || x - l[i - 1] > 0.02);
+  B.fine(() => { for (let i = 0; i + 1 < X.length; i++) {
+    const s = p.lo !== undefined ? 1 : -1, k = s > 0 ? 1 : 0, za = st.span(p, X[i], 1)[k] + s * 0.03, zb = st.span(p, X[i + 1], -1)[k] + s * 0.03, y = st.height(p, X[i], za), h = st.height(p, X[i + 1], zb), q = (t: number, u: number) => { const a = [X[i], y - t, za], b = [X[i + 1], h - t, zb], c = [X[i + 1], h - u, zb], d = [X[i], y - u, za]; return s > 0 ? [a, b, c, d] : [b, a, d, c]; };
+    for (const [t, u, c] of [[0.13, -0.004, 0x9a6b48], [0.46, 0.13, WHITE]] as const) { const v = q(t, u); D.quad(v[0], v[1], v[2], v[3], c); }
+  } });
 }
 
 /** Brick box around a bed, corners cut off, with a stone rim. Low enough to sit on, too wide to step over. */

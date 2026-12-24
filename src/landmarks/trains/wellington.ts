@@ -2,7 +2,7 @@ import { M } from '../../game/art';
 import type { Room } from '../../render/rooms';
 import { Warm } from './furnish';
 import type { Box, Kit, Sheet } from './kit';
-import { apron, board, BRICK, cage, COPING, gable, GALV, girder, hooded, info, IRONY, LakeKit, liftDoor, LIME, line, litter, planter, rear, screen, seat, sides, signs, WHITE, type Own } from './lakeview';
+import { apron, board, BRICK, cage, ceiling, COPING, gable, GALV, girder, hooded, info, IRONY, LakeKit, liftDoor, LIME, line, litter, planter, rear, rim, screen, seat, sides, signs, WHITE, type Own } from './lakeview';
 import type { Station } from './station';
 
 // The station house under the tracks on the south side of Wellington Avenue: a glazed hall between two brick wings, with art glass
@@ -40,24 +40,19 @@ function shaft(B: Kit, b: Box, rise: 1 | -1) {
   D.box(x1 + 0.04, G0 + 0.05, cz, 0.06, 0.24, w, LIME, 0, 'k');
 }
 
-/** Big leaning shapes of red and orange glass, seen through the panes in the middle. Points are z and height. */
+/** Art glass behind the panes in the middle: veils of red and orange that hang side by side, on fire at the top, wine-red to black further
+ *  down and to the west. */
 function glass(B: Kit) {
-  const D = B.draw, x = FRONT - 0.62, y = G0, ink = M.SIGN;
-  D.box(x - 0.05, y + 1.75, -0.2, 0.06, 3.1, 6.0, 0x2a0d0f);
-  const shape = (o: number, c: number, code: number, ...p: [number, number][]) => { for (let i = 1; i + 1 < p.length; i += 2) { const v = (q: [number, number]) => [x + o, y + q[1], q[0]], a = p[0], b = p[i], d = p[i + 1], e = p[i + 2] ?? p[i + 1]; D.quad(v(a), v(b), v(d), v(e), c, code, true); } };
-  // The veils on the east side catch the light, those in the middle stay dark.
-  for (let i = 0; i < 6; i++) { const a = 2.75 - i, c = [0xb3201a, 0xd23a1c, 0x7a1417, 0x3d0f14, 0x2b0c12, 0x5a1216][i]; shape(0.005, c, i < 2 ? ink : 0, [a, 0.3], [a - 0.97, 0.3], [a - 0.97, 3.25], [a, 3.25]); }
-  shape(0.02, 0xe2481c, ink, [2.72, 0.3], [2.1, 0.3], [2.35, 1.5], [2.05, 2.5], [2.3, 3.25], [2.72, 3.25]);
-  shape(0.03, 0x9c1518, ink, [2.2, 0.3], [1.35, 0.3], [1.55, 1.2], [1.2, 2.2], [1.62, 3.1], [2.02, 2.5], [1.9, 1.3]);
-  shape(0.02, 0xf08a2a, ink, [1.72, 1.9], [1.05, 2.45], [0.55, 3.25], [1.5, 3.25]);
-  shape(0.035, 0xf7b845, ink, [1.25, 2.75], [0.78, 2.95], [0.55, 3.25], [1.1, 3.25]);
-  shape(0.02, 0x5e1014, 0, [1.0, 0.3], [-0.75, 0.3], [-0.62, 1.7], [-0.1, 2.5], [0.55, 2.35], [0.98, 1.4]);
-  shape(0.03, 0xd8321b, ink, [0.6, 2.85], [-0.6, 2.75], [-1.2, 3.25], [0.4, 3.25]);
-  shape(0.025, 0x7d1519, ink, [-0.85, 0.3], [-1.75, 0.3], [-1.95, 1.5], [-1.4, 2.6], [-0.95, 1.8]);
-  shape(0.035, 0xe9661f, ink, [-1.0, 2.7], [-1.75, 2.45], [-2.15, 3.25], [-1.1, 3.25]);
-  shape(0.02, 0xb8221b, ink, [-1.95, 0.3], [-3.12, 0.3], [-3.12, 2.3], [-2.55, 2.9], [-2.1, 2.0]);
-  shape(0.03, 0xf0a035, ink, [-2.45, 2.75], [-3.12, 2.35], [-3.12, 3.25], [-2.3, 3.25]);
-  B.fine(() => { for (let i = 0; i < 22; i++) { const z = 2.6 - i * 0.262, h = 0.9 + 0.35 * Math.sin(i * 1.9); D.box(x + 0.05, y + 0.95 + 0.12 * Math.sin(i * 2.7), z, 0.012, h * 0.4, 0.05, i % 3 ? 0xf2742a : 0xf9c65a, ink, 'k'); } });
+  const D = B.draw, x = FRONT - 0.6, y = G0 + 0.22, n = 21, m = 6, wide = 5.96, high = 3.04, from = 2.78, lit = M.SIGN;
+  /** Edge i of a veil at step j up, and how bright the glass is there. */
+  const edge = (i: number, j: number) => (i === 0 || i === n ? i : i + 0.42 * Math.sin(j * 0.95 + i * 1.7) + 0.3 * Math.sin(j * 0.6 - i * 0.8)) * (wide / n), hot = [0x43101a, 0x6d1218, 0xa3171a, 0xc9281b, 0xe2471c, 0xee6d20, 0xf49a2c, 0xf8c354];
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
+    const u = (i + 0.5) / n, v = (j + 0.5) / m, dark = Math.max(0, 1 - Math.hypot((u - 0.68) / 0.36, (v - 0.12) / 0.62)), k = Math.round(3.4 + 1.5 * Math.sin(i * 2.1 + j * 0.35) + 1.9 * (v - 0.5) - 6.2 * dark - (i % 5 === 3 ? 2 : 0)), c = hot[Math.max(0, Math.min(7, k))], o = 0.02 * Math.sin(i * 1.3);
+    const a = [x + o, y + (high * j) / m, from - edge(i, j)], b = [x + o, a[1], from - edge(i + 1, j)], e = [x + o, y + (high * (j + 1)) / m, from - edge(i + 1, j + 1)], f = [x + o, e[1], from - edge(i, j + 1)];
+    D.quad(a, b, e, f, c, k > 1 ? lit : M.GLOSS, true);
+  }
+  // A row of small flames at the height of the hand.
+  B.fine(() => { for (let i = 0; i < 30; i++) { const z = 2.68 - i * 0.196, h = 0.2 + 0.11 * Math.sin(i * 1.9) + 0.07 * Math.sin(i * 4.1); D.box(x + 0.05, y + 0.66, z, 0.012, h, 0.05, i % 3 ? 0xe8581f : 0xf7b850, lit, 'k'); } });
 }
 
 function hall(B: Kit, S: Sheet, st: Station, G: number) {
@@ -66,9 +61,14 @@ function hall(B: Kit, S: Sheet, st: Station, G: number) {
     const b = UP[i], a = UP[i + 1], m = (a + b) / 2, w = b - a;
     B.pane(x, a, x, b, bar, y1, false);
     if (!door(i)) { B.pane(x, a, x, b, y0, bar); D.box(x, (G0 - 0.3 + y0) / 2, m, 0.24, y0 - G0 + 0.3, w, 0xbdb5a4, M.CONCRETE, 'b'); B.block([[x - 0.12, a], [x + 0.12, a], [x + 0.12, b], [x - 0.12, b]], G0 - 0.3, y0); D.box(x, y0 + 0.03, m, 0.1, 0.06, w, ALU); continue; }
-    // Two leaves in a frame, folded open to the inside.
-    for (const [z, s] of [[a, 1], [b, -1]]) { D.box(x, (G + bar) / 2, z + s * 0.05, 0.14, bar - G, 0.1, ALU, 0, 'tb'); const lz = z + s * 0.14; for (const u of [x - 0.08, x - 0.92]) D.box(u, G + 1.12, lz, 0.1, 2.24, 0.06, ALU); for (const [h, t] of [[0.14, 0.28], [2.17, 0.14]]) D.box(x - 0.5, G + h, lz, 0.94, t, 0.06, ALU); D.box(x - 0.5, G + 1.02, lz + s * 0.05, 0.5, 0.05, 0.04, 0x8c9295); B.pane(x - 0.1, lz, x - 0.9, lz, G + 0.28, G + 2.1, false); }
-    D.box(x, G + 2.32, m, 0.14, 0.12, w, ALU);
+    // Two leaves in a white frame, hooked back against the panes beside the door, so that the way in stays wide.
+    for (const [z, s] of [[a, 1], [b, -1]]) {
+      D.box(x, (G + bar) / 2, z + s * 0.06, 0.16, bar - G, 0.12, ALU, 0, 'tb');
+      const q = (d: number, h: number) => [x + 0.1 + d * 0.62, G + h, z - s * d * 0.78], n = (d: number) => q(d, 0);
+      for (const d of [0.05, 0.93]) D.beam(q(d, -0.02), q(d, 2.24), 0.1, ALU); for (const [h, t] of [[0.14, 0.24], [2.16, 0.14]]) for (const e of [-0.025, 0.025]) { const u = q(0.05, h - t / 2), v = q(0.93, h - t / 2); D.quad([u[0] + e, u[1], u[2]], [v[0] + e, v[1], v[2]], [v[0] + e, v[1] + t, v[2]], [u[0] + e, u[1] + t, u[2]], ALU, 0, true); }
+      D.beam(q(0.12, 1.02), q(0.86, 1.02), 0.05, 0x8c9295); B.pane(n(0.08)[0], n(0.08)[2], n(0.9)[0], n(0.9)[2], G + 0.26, G + 2.1, false); B.fence(n(0)[0], n(0)[2], n(0.95)[0], n(0.95)[2], G - 0.2, G + 2.2);
+    }
+    D.box(x, G + 2.33, m, 0.16, 0.14, w, ALU);
   }
   for (const [i, z] of UP.entries()) D.box(x, (y0 + y1) / 2, z, i % 10 ? 0.1 : 0.16, y1 - y0, i % 10 ? 0.06 : 0.16, ALU, 0, 'tb');
   for (const h of [bar, y1 - 0.03]) D.box(x, h, (a0 + a1) / 2, 0.11, 0.07, a0 - a1, ALU);
@@ -80,7 +80,7 @@ function hall(B: Kit, S: Sheet, st: Station, G: number) {
 
 /** Brick wings, side and back walls, roof and ceiling. Over the stairs the roof stays open up to the platform. */
 function body(B: Kit, S: Sheet, st: Station, G: number) {
-  const D = B.draw, y0 = G0 - 0.4, y1 = G0 + 3.42, art = st.cells(S), tile = 0xe5e2d8, a0 = UP[0], a1 = UP[UP.length - 1];
+  const D = B.draw, y0 = G0 - 0.4, y1 = G0 + 3.42, art = st.cells(S), tile = 0xe9e6dc, a0 = UP[0], a1 = UP[UP.length - 1];
   // The front of each wing: brick, a bed of ground cover behind a low kerb, and above it the end of the white canopy.
   for (const [z0, z1] of [[a0, 13.1], [-11.65, a1]]) {
     B.wall(-29.72, z0, -29.72, z1, y0, y1, 0.24, BRICK, M.BRICK); D.box(-29.7, y1 + 0.08, (z0 + z1) / 2, 0.34, 0.18, z1 - z0, 0xd9d9d1);
@@ -91,12 +91,11 @@ function body(B: Kit, S: Sheet, st: Station, G: number) {
   for (const [z, s] of [[12.98, 1], [-11.53, -1]]) { B.wall(-42.28, z, -29.72, z, y0, y1, 0.24, BRICK, M.BRICK); D.box(-36, y1 + 0.05, z, 12.9, 0.1, 0.34, COPING); void s; }
   B.wall(-42.28, -11.65, -42.28, 13.1, y0, y1, 0.24, BRICK, M.BRICK); D.box(-42.28, y1 + 0.05, 0.72, 0.34, 0.1, 24.9, COPING);
   // White glazed brick inside: the hall keeps its corners by the street, further in it is open to the wings.
-  for (const z of [a0 - 0.05, a1 + 0.05]) { B.wall(-34.9, z, -29.6, z, G - 0.1, y1, 0.2, tile, M.TILE); D.box(-32.2, G + 0.12, z, 5.4, 0.24, 0.24, 0x7f8482); }
-  const inner = sides([-42.16, -29.84, -11.41, 12.86]); for (const [q, u] of [[inner.k, 24.27], [inner.r, 12.32], [inner.l, 12.32]] as const) { void q; void u; }
-  B.fine(() => { D.quad([-42.14, G, -11.4], [-42.14, G, 12.85], [-42.14, y1, 12.85], [-42.14, y1, -11.4], tile, M.TILE, true); });
+  for (const z of [a0 - 0.05, a1 + 0.05]) { B.wall(-34.9, z, -29.6, z, G - 0.1, y1, 0.2, tile, M.BRICK); D.box(-32.2, G + 0.12, z, 5.4, 0.24, 0.24, 0x7f8482); }
+  B.fine(() => { const top = y1 - 0.16, skin = (p: number[], q: number[]) => D.quad([p[0], G, p[1]], [q[0], G, q[1]], [q[0], top, q[1]], [p[0], top, p[1]], tile, M.BRICK, true); skin([-42.14, -11.4], [-42.14, 12.85]); for (const [z, a, b] of [[12.84, a0, 12.85], [-11.39, -11.4, a1]]) { skin([-42.14, z], [-29.86, z]); skin([-29.86, a], [-29.86, b]); } });
   // Roof in pieces around the two stair wells, white ribbed steel below it.
   for (const [u0, u1, v0, v1] of [[-42.4, FRONT, a1 - 0.05, a0 + 0.05], [-42.4, -29.6, a0, 9.2], [-42.4, -36.2, 9.2, 13.1], [-36.2, -29.6, 11.65, 13.1], [-42.4, -29.6, -9.2, a1], [-42.4, -36.2, -11.65, -9.2]] as const) {
-    B.fine(() => D.quad([u0, y1 + 0.02, v1], [u1, y1 + 0.02, v1], [u1, y1 + 0.02, v0], [u0, y1 + 0.02, v0], 0x9b978e, M.CONCRETE)); D.quad([u0, y1 - 0.16, v0], [u1, y1 - 0.16, v0], [u1, y1 - 0.16, v1], [u0, y1 - 0.16, v1], 0xe7e7e0, M.CORRUGATED);
+    B.fine(() => D.quad([u0, y1 + 0.02, v1], [u1, y1 + 0.02, v1], [u1, y1 + 0.02, v0], [u0, y1 + 0.02, v0], 0x9b978e, M.CONCRETE)); ceiling(B, [u0, u1, v0, v1], y1 - 0.16, 0.3);
     const w = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([a, b]) => B.world(a, y1 + 0.02, b)); B.floors.quad(w[0], w[1], w[2], w[3], 0.2);
   }
   for (const [z, s] of [[9.2, 1], [-9.2, -1]]) { for (const e of [z, z + s * 2.44]) D.box(-32.9, y1 - 0.07, e, 6.6, 0.2, 0.1, 0xd9d9d1); D.box(-36.2, y1 - 0.07, z + s * 1.22, 0.1, 0.2, 2.44, 0xd9d9d1); for (const e of [z + s * 0.02, z + s * 2.42]) screen(B, [-36.2, y1 + 0.1, e], [-30.1, y1 + 0.1, e], 0, P - 0.5 - y1, { posts: 4 }); screen(B, [-36.2, y1 + 0.1, z], [-36.2, y1 + 0.1, z + s * 2.44], 0, P - 0.5 - y1, { posts: 2 }); }
@@ -147,7 +146,7 @@ export const wellington: Own = {
   },
   canopy(B, st, p) {
     const s = p.lo !== undefined ? 1 : -1;
-    apron(B, st, p); girder(B, st, p, -22.6, -7.2);
+    apron(B, st, p); rim(B, st, p); girder(B, st, p, -22.6, -7.2);
     for (const r of p.roofs) gable(B, st, p, r, { near: 0.02, far: () => (s > 0 ? 12.05 : -11.95), eave: 2.8, rise: 0.92, bay: 4.55, shift: s > 0 ? -0.52 : -0.4, gutter: 0xd6d9d8 });
   },
   names(B, S, st, p) {
@@ -181,6 +180,6 @@ export const wellington: Own = {
   clear(g, st) {
     const q = (b: Box): [number, number][] => [[b[0], b[2]], [b[1], b[2]], [b[1], b[3]], [b[0], b[3]]].map(([x, z]) => st.world(x, z));
     g.world.clearing(q([-31, -21.6, -24, 24]), { furniture: false, cars: false });
-    g.world.clearing(q([-29, -22.6, -6.9, 13.4]), { trees: false, furniture: false }); // the legs of the elevated track stay
+    g.world.clearing(q([-29, -18.6, -12, 13.4]), { trees: false, furniture: false }); // no parking; the legs of the elevated track stay
   },
 };

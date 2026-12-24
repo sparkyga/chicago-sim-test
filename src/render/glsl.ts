@@ -351,7 +351,7 @@ void surface(inout vec3 c, inout vec3 glow, int k, vec3 p, vec3 m, vec3 n, vec3 
   } else if (k == 38) { // square mesh
     vec2 f = abs(fract(q / 0.055) - 0.5);
     float fine = 1.0 - smoothstep(0.012, 0.035, px);
-    if (fine > 0.02 ? max(f.x, f.y) < 0.5 - 0.07 - px * 5.0 : h21(gl_FragCoord.xy + 0.5) > 0.28) discard;
+    if (fine > 0.02 ? max(f.x, f.y) < 0.5 - 0.055 - px * 2.5 : h21(gl_FragCoord.xy + 0.5) > 0.3) discard;
   } else if (k == 29) { c *= 0.86 + 0.14 * n1 + 0.14 * (1.0 - smoothstep(0.026, 0.068, px)) * sin(q.x * 6.2832 / 0.16); } // corrugated sheet; like the bricks gone before it makes rings
   else if (k == 30) { c *= 1.0 - 0.45 * mid * mix(0.28, 1.0 - band(fract(q.y / 0.12), 0.28, 1.2, px / 0.12), 1.0 - smoothstep(0.02, 0.051, px)); } // louvers, an even tone from afar
   else if (k == 32) { // pool water

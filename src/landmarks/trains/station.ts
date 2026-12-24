@@ -9,7 +9,7 @@ import type { Room } from '../../render/rooms';
 import { Boards, booth, fareGates, fareMachine, furnish, heatMesh, mapSpot, shelterAt, Warm } from './furnish';
 import { diversey } from './diversey';
 import { BEAM, BLUE, CONCRETE, fit, IRON, Kit, PLANK, Sheet, type Box } from './kit';
-import type { Own } from './lakeview';
+import { GALV, type Own } from './lakeview';
 import { EDGE, FLOOR, PITCH, type Line } from './line';
 import { LINES, TO, type Plan, type Plat } from './plans';
 import { wellington } from './wellington';
@@ -78,6 +78,7 @@ export class Station {
   }
 
   private get own() { return OWN[this.plan.id]; }
+  private get steel() { return this.own ? GALV : BEAM; }
   /** Builder for this station's shapes. */
   private kit() { const { plan } = this; return this.own?.kit(plan) ?? new Kit(plan.x, plan.z, plan.a); }
 
@@ -150,7 +151,7 @@ export class Station {
         B.skirt(x0, y, z1, x1, y, z1, 0.3); B.skirt(x1, y, z0, x0, y, z0, 0.3); B.skirt(x1, y, z1, x1, y, z0, 0.3); B.skirt(x0, y, z0, x0, y, z1, 0.3);
         B.edge(x0, y, z1 - 0.03, x1, y, z1 - 0.03); B.edge(x1, y, z0 + 0.03, x0, y, z0 + 0.03); B.edge(x1 - 0.03, y, z1, x1 - 0.03, y, z0); B.edge(x0 + 0.03, y, z0, x0 + 0.03, y, z1);
         // Legs under the outer corners.
-        if (y - G > 1) for (const x of [x0 + 0.12, x1 - 0.12]) for (const z of [z0 + 0.12, z1 - 0.12]) { B.draw.box(x, (G + y) / 2 - 0.15, z, 0.14, y - G - 0.3, 0.14, BEAM, 0, 'tb'); B.post(x, z, 0.09, G, y - 0.3); }
+        if (y - G > 1) for (const x of [x0 + 0.12, x1 - 0.12]) for (const z of [z0 + 0.12, z1 - 0.12]) { B.draw.box(x, (G + y) / 2 - 0.15, z, 0.14, y - G - 0.3, 0.14, this.steel, 0, 'tb'); B.post(x, z, 0.09, G, y - 0.3); }
       }
     });
     own?.stairs(B, this);
@@ -351,11 +352,11 @@ export class Station {
       seen.push(x);
       const [a, b] = this.span(p, x), room = b - a - 0.3, w = island ? 2.3 : Math.min(2.3, room - 0.4), inset = Math.min(1.75, room - w / 2), z = island ? (a + b) / 2 : s > 0 ? a + inset : b - inset, y = this.height(p, x, z), D = B.draw;
       put(x, y + 2.62, z, w);
-      for (const e of [0.2 - w / 2, w / 2 - 0.2]) D.beam([x, y + 2.8, z + e], [x, y + (roof ? 3.2 : 2.85), z + e], 0.05, BEAM);
+      for (const e of [0.2 - w / 2, w / 2 - 0.2]) D.beam([x, y + 2.8, z + e], [x, y + (roof ? 3.2 : 2.85), z + e], 0.05, this.steel);
       if (roof) continue;
       const posts = island ? [z - w / 2 - 0.05, z + w / 2 + 0.05] : [s > 0 ? b - 0.18 : a + 0.18];
-      D.beam([x, y + 2.88, posts[0]], [x, y + 2.88, island ? posts[1] : z - (s * w) / 2], 0.08, BEAM);
-      for (const e of posts) { D.beam([x, y, e], [x, y + 2.92, e], 0.09, BEAM); B.post(x, e, 0.06, y, y + 2.8); }
+      D.beam([x, y + 2.88, posts[0]], [x, y + 2.88, island ? posts[1] : z - (s * w) / 2], 0.08, this.steel);
+      for (const e of posts) { D.beam([x, y, e], [x, y + 2.92, e], 0.09, this.steel); B.post(x, e, 0.06, y, y + 2.8); }
     }
   }
 
