@@ -22,8 +22,8 @@ export function ball(c: C2, x: number, y: number, r: number, line = '#fbfaf0', f
 /** Paint that has been out in the weather: small chips of the wall come through. */
 function worn(c: C2, w: number, h: number, wall: string, n: number, seed: number) {
   let q = seed; const r = () => (q = (q * 16807) % 2147483647) / 2147483647;
-  c.fillStyle = wall; c.globalAlpha = 0.5;
-  for (let i = 0; i < n; i++) { const s = 0.6 + r() * r() * 5; c.fillRect(r() * w, Math.floor(r() * h / 5) * 5, s * 2.2, Math.min(4, s)); }
+  c.fillStyle = wall; c.globalAlpha = 0.42;
+  for (let i = 0; i < n; i++) { const s = 0.6 + r() * r() * 3.4; c.fillRect(r() * w, Math.floor(r() * h / 5) * 5, s * 2.2, Math.min(4, s)); }
   c.globalAlpha = 1;
 }
 

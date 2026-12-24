@@ -1,7 +1,7 @@
 // The indoor courts on Elston: in from Damen Avenue to every court and out again, a game on each of them from both sides of the net,
 // nothing in the way of the camera, nobody stuck, no snow inside, and what it all costs.
 import { boot, dice, suite, THREE } from './boot.mjs';
-import { BAY, builder, EAST, FENCE, gate, group, HALL, IN, LOBBY, OUT, WEST } from '../../src/landmarks/courts/hall/plan';
+import { BAY, builder, EAST, FENCE, gate, group, HALL, IN, LOBBY, OUT, roof, WEST } from '../../src/landmarks/courts/hall/plan';
 import { BENCHES, FOUNTAIN } from '../../src/landmarks/courts/hall/inside';
 import { BELL, MACHINE, SEAT, SHEET } from '../../src/landmarks/courts/hall/lobby';
 
@@ -92,6 +92,16 @@ t.ok(!lost.length && !left.length, `player and ball stay in the hall, and afterw
   // At the corner that is cut off the box of light sticks out. Nobody who stands there may notice.
   const odd = lit.filter((p) => { const [x, z] = p.split(', ').map(Number); return !(x < -13.5 && z < -21.5); }); stand(-20, -30, 0, -1.4); s.run(0.4); const away = !live().root.visible && !room(-15.6, -23.8) && !stage.air.sheltered; t.ok(!odd.length && away, `the street stays outside${list(odd)}`);
   Object.assign(s.conditions, { snow: 0, snowCover: 0 }); s.run(0.2); }
+{ // On the roof one is outdoors: it slopes down to four metres, which is lower than the lamps inside.
+  const odd = [], was = store.data.camera.foot;
+  for (const foot of ['first', 'third']) for (const [x, z] of [[1, 5], [9, -10], [12, -8], [17.4, 12], [18.2, -27], [-12, 3], [-17.2, 10]]) {
+    store.data.camera.foot = foot; stand(x, z, 0.4, roof(x) + 0.3); s.run(0.3);
+    const y = me().y - roof(me().x), why = Math.abs(y) > 0.4 ? `${f1(y)} m off the roof` : !g.sites.live.get('hall').root.visible ? 'the roof is not drawn' : stage.air.sheltered || g.rooms.at(P.x, P.y + 1, P.z) ? 'indoor light' : '';
+    if (why) odd.push(`${x}, ${z} (${foot}): ${why}`);
+  }
+  store.data.camera.foot = was;
+  t.ok(!odd.length, `whoever stands on the roof is outdoors and sees the roof${list(odd)}`);
+}
 
 // ----------------------------------------------------------------- nobody gets stuck --
 { const starts = [[14, -28, 0], [12.2, -27.5, 0], [17.4, -24, 0], [-10, -23.8, 0], [lane, 5, 0], [lane, 22, 0], ...[-BAY, 0, BAY].flatMap((z) => [[0.9, z + 7.2, 0], [14, z, 0], [-15, z + 6, 0], [6.6, z + 7.2, 0], [-14, z - 7, 0]])], bad = [], gone = [];

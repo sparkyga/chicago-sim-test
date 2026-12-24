@@ -15,7 +15,7 @@ import { BENCHES, CLOCK, FOUNTAIN, HEATERS, inside } from './hall/inside';
 import { Shades, SHELL, spots, VEIL } from './hall/light';
 import { BELL, MACHINE, SEAT, SHEET, SMALL } from './hall/lobby';
 import { outside } from './hall/outside';
-import { builder, deck, DOOR, EAST, FENCE, group, HALL, IN, LOBBY, OUT, WEST } from './hall/plan';
+import { builder, deck, DOOR, EAST, FENCE, group, HALL, IN, LOBBY, OUT, roof, WEST } from './hall/plan';
 import { furnish } from './look';
 import type { Place } from './tennis';
 
@@ -42,7 +42,7 @@ export function hall(g: Game, open: (q: Group, p: Place) => { meshes: THREE.Mesh
   });
 
   const eyes: Eyes = { in: false, play: 0, cut: 0, shell: true, rooms: false };
-  const covers = (x: number, y: number, z: number) => y > -0.6 && y < 10.3 && ((x > IN.x0 - 0.1 && x < IN.x1 + 0.2 && z > LOBBY.z1 && z < IN.z1 + 0.1) || (x > LOBBY.x0 - 0.1 && x < LOBBY.x1 + 0.2 && z > LOBBY.z0 - 0.1 && z <= LOBBY.z1));
+  const covers = (x: number, y: number, z: number) => y > -0.6 && y < roof(x) - 0.1 && ((x > IN.x0 - 0.1 && x < IN.x1 + 0.2 && z > LOBBY.z1 && z < IN.z1 + 0.1) || (x > LOBBY.x0 - 0.1 && x < LOBBY.x1 + 0.2 && z > LOBBY.z0 - 0.1 && z <= LOBBY.z1));
   const look = () => {
     const px = (P.x - HALL.x) * c - (P.z - HALL.z) * s, pz = (P.x - HALL.x) * s + (P.z - HALL.z) * c, e = cam.position, cx = (e.x - HALL.x) * c - (e.z - HALL.z) * s, cz = (e.x - HALL.x) * s + (e.z - HALL.z) * c, eye = covers(cx, e.y - HALL.y, cz);
     eyes.in = covers(px, P.y - HALL.y, pz);
@@ -50,7 +50,8 @@ export function hall(g: Game, open: (q: Group, p: Place) => { meshes: THREE.Mesh
     eyes.cut = cx < WEST + 0.5 || cx > EAST - 0.5 || e.y - y > deck(cx) - 0.5 ? eyes.play : 0;
     // From the courts nothing of the street can be seen, and from the street only what is behind the door on Damen Avenue.
     eyes.shell = !eyes.play && !(eyes.in && eye && pz > -16 && cz > -16);
-    eyes.rooms = eyes.in || eye || (cx > 17.4 && Math.hypot(cx - 18.8, cz - DOOR.z) < 75);
+    // Somebody on the roof stands in the box of light of the courts, so it stays away for them too.
+    eyes.rooms = eyes.in || eye || (cx > 18.7 && !(px < 19.4 && P.y - HALL.y > roof(px) - 0.2) && Math.hypot(cx - 18.8, cz - DOOR.z) < 75);
   };
 
   // Light: the hall, the lobby, and what the lamps under the canopy throw on the sidewalk.
@@ -87,6 +88,7 @@ export function hall(g: Game, open: (q: Group, p: Place) => { meshes: THREE.Mesh
     B.solids.prisms.push(...l.solids.prisms); B.solids.segs.push(...l.solids.segs); B.solids.posts.push(...l.solids.posts); B.floors.tri.push(...l.floors.tri);
     const mate = rally?.meshes.find((m) => m.userData.court)?.userData.court.mate as { x: number; z: number } | undefined, m4 = new THREE.Matrix4();
     const range = (m: THREE.Mesh, k: { lo: number; west: number; east: number; hi: number; all: number }) => { const tall = cam.aspect < 1, a = eyes.cut > 0 ? k.west : eyes.cut < 0 && tall ? 0 : k.lo, b = eyes.cut < 0 ? k.east : eyes.cut > 0 && tall ? k.all : k.hi; m.geometry.setDrawRange(a, b - a); };
+    const put = (i: number, x: number, z: number, on: boolean) => { const u = (x - HALL.x) * c - (z - HALL.z) * s, v = (x - HALL.x) * s + (z - HALL.z) * c; feet.setMatrixAt(i, m4.makeScale(on ? 0.5 : 0, 1, on ? 0.5 : 0).setPosition(u, 0.016 + i * 0.001, v)); };
     inner = true;
     return {
       root, solids: B.solids, floors: B.floors, rooms: [big, small],
@@ -98,7 +100,6 @@ export function hall(g: Game, open: (q: Group, p: Place) => { meshes: THREE.Mesh
         range(main, cut.S); range(veil, cut.V); range(shade, cut.dark); prints.geometry.setDrawRange(0, eyes.cut < 0 ? 6 : Infinity); // the clock was painted first
         doors.update(dt, g, eyes); hands.update(g);
         // A soft shadow under whoever stands there.
-        const put = (i: number, x: number, z: number, on: boolean) => { const u = (x - HALL.x) * c - (z - HALL.z) * s, v = (x - HALL.x) * s + (z - HALL.z) * c; feet.setMatrixAt(i, m4.makeScale(on ? 0.5 : 0, 1, on ? 0.5 : 0).setPosition(u, 0.016 + i * 0.001, v)); };
         put(0, P.x, P.z, eyes.in && Math.abs(P.y - y) < 0.7); put(1, mate?.x ?? 0, mate?.z ?? 0, !!mate);
         feet.instanceMatrix.needsUpdate = true;
         hum(dt, g, at);
