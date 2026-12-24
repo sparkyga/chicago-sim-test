@@ -17,7 +17,7 @@ import { gallery } from './wrigley/ring';
 import { FLOOD_ROOMS, concourseRooms, daylight, floodlights, lampsBehind, lightByTowers, lightInside } from './wrigley/light';
 import { ballgame } from './wrigley/game';
 import { flags, roofs } from './wrigley/roof';
-import { ROOF_GROUPS, announcer, market, plaza, rooftops } from './wrigley/plaza';
+import { announcer, market, plaza } from './wrigley/plaza';
 import { seatDetail, seatMesh } from './wrigley/seats';
 import { sight } from './wrigley/sight';
 import { facade } from './wrigley/street';
@@ -66,7 +66,6 @@ export function wrigley(g: Game) {
   site('yards', () => { const S = new Signs(), K = yards(S); return lightByTowers(K.built({ extra: S.meshes() })); });
   site('boards', () => { const S = new Signs(), K = boards(S), F = faceMeshes(K), flag = pennant(SHELL.map(([x, z]): [number, number] => [x - K.x, z - K.z])); let minute = -1; return lightByTowers(K.built({ extra: [...F.list, flag, ...S.meshes()], dispose: F.dispose, update: () => { const t = g.stage.conditions.time, m = Math.floor(t.getTime() / 60000); if (m !== minute) { minute = m; F.setClock(chicagoHour(t)); } } })); });
   site('roof', () => { return lightByTowers(roofs().built({ extra: [flags()] })); });
-  ROOF_GROUPS.forEach((r, i) => g.sites.add({ id: `wrigley:roofs${i}`, x: r.x, z: r.z, r: 'chunk', build: () => rooftops(g.world, r.list).built() }));
   g.sites.add({ id: 'wrigley:plaza', x: -575, z: -3134, r: 230, build() { const S = new Signs(), K = plaza(g.world, S); return outside(K.built({ extra: S.meshes() })); } });
   g.sites.add({ id: 'wrigley:announcer', x: -371.8, z: -3217.8, r: 170, build: () => outside(announcer(g.world).built()) });
   // The market comes and goes with the calendar.

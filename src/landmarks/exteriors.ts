@@ -17,6 +17,7 @@ import * as P from './exteriors/parks';
 import * as S from './exteriors/statues';
 import { endWalls, UNDER } from './exteriors/trail';
 import * as W from './exteriors/west';
+import { corner, sheffield, waveland } from './exteriors/rooftops';
 import { lowerFar, offices, plazaSigns, sportsbook, zachary } from './exteriors/wrigleyville';
 
 /** Signs, statues and small structures that make the places on the map recognisable from the street.
@@ -60,6 +61,13 @@ export function exteriors(g: Game) {
   group(g, 'sportsbook', -400, -3045, 'chunk', sportsbook);
   group(g, 'gallagherway', -580, -3125, 200, plazaSigns);
   group(g, 'murphys', -340, -3211, 'chunk', R.murphys);
+  // The houses with stands on their roofs, the firehouse and the caretaker's house. Trees stay out of the empty lot and from under the stands.
+  for (const [x, z] of [[-549, -3197], [-541, -3250], [-531, -3253], [-524, -3253], [-516.5, -3254], [-505, -3248], [-493.5, -3255], [-485.5, -3243], [-478.5, -3243], [-395, -3243], [-339, -3066], [-332, -3085], [-332, -3095], [-335, -3109], [-330, -3150], [-330, -3160], [-333, -3172], [-333, -3186]]) g.world.cut(x, z);
+  g.world.clearing([[-347.5, -3117.4], [-347.5, -3145.4], [-313, -3145.8], [-313, -3117.2]], { trees: true, furniture: true, cars: true });
+  for (const r of [[-548, -3238, -537, -3226], [-522, -3236, -487, -3224], [-357, -3180, -347, -3143], [-357, -3098, -347, -3062]]) g.world.clearing([[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]], { furniture: false, cars: false });
+  group(g, 'waveland', -510, -3245, 'chunk', waveland);
+  group(g, 'waveland-east', -395, -3245, 'chunk', corner);
+  group(g, 'sheffield', -336, -3125, 'chunk', sheffield);
   group(g, 'sluggers', -513, -2956, 200, R.sluggers);
   group(g, 'southport', -1157, -3360, 180, L.mercury);
   group(g, 'vic', -330, -2168, 180, L.vic);
