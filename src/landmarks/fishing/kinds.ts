@@ -92,6 +92,7 @@ export const JUNK: Junk[] = [
   { id: 'token', name: 'A transit token', lb: 0.05, line: 'Not valid since 1999.', in: [2, 2, 2, 1, 3] },
   { id: 'ticket', name: 'A parking ticket', lb: 0.05, line: 'Still unpaid.', in: [1, 2, 2, 2, 3] },
   { id: 'shades', name: 'Sunglasses', lb: 0.1, line: 'They have seen things.', in: [4, 2, 1, 1, 1] },
+  { id: 'duck', name: 'A duck', lb: 2.4, line: 'You apologize. It is not interested.', in: [0, 0, 1.2, 3, 0] },
   { id: 'chair', name: 'A lawn chair', lb: 3.2, line: 'Somebody lost their dibs.', in: [1, 1, 1, 1, 2] },
 ];
 

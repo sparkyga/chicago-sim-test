@@ -21,8 +21,8 @@ export function summer(B: Builder): Spot[] {
     for (let k = 0; k < 3; k++) { const a = i * 0.7 + (k / 3) * 6.28319, cx = x + Math.cos(a) * 0.86, cz = z + Math.sin(a) * 0.86; chair(D, cx, MAIN, cz, Math.atan2(Math.sin(a), -Math.cos(a)), i % 2 ? BLUE : 0xf4efe2); B.post(cx, cz, 0.2, MAIN - 0.2, MAIN + 0.8); out.push({ x: cx, y: MAIN, z: cz, dx: -Math.cos(a), dz: -Math.sin(a), h: 0.45, kind: 'chair' }); }
     if (i % 3 === 0) { D.cyl(x + 0.12, z + 0.1, MAIN + 0.74, MAIN + 0.9, 0.035, 0.04, 8, 0xf6d63c, M.GLOSS); D.cyl(x - 0.15, z - 0.08, MAIN + 0.74, MAIN + 0.86, 0.032, 0.036, 8, 0xe05a3a, M.GLOSS); }
   });
-  // Steamer chairs along both railings.
-  for (const [x, s] of [[-34, 1], [-31.2, 1], [-28.4, 1], [-25.6, 1], [-22.8, 1], [18.4, 1], [21.2, 1], [-34, -1], [-31.2, -1], [22.4, -1], [25.2, -1]] as const) {
+  // Steamer chairs along both railings. On the port side, amidships, there are three lanes of mini golf (lawn/deckgolf.ts).
+  for (const [x, s] of [[-34, 1], [-31.2, 1], [-28.4, 1], [-25.6, 1], [-22.8, 1], [18.4, 1], [21.2, 1], [24, 1], [26.8, 1], [22.4, -1], [25.2, -1]] as const) {
     const z = s * (half(x) - 2.0), y = low(x);
     turned(D, x, y, z, s > 0 ? -Math.PI / 2 : Math.PI / 2, () => {
       const cloth = (x * 10) % 4 ? 0x8fcbe8 : 0xf2b84b;

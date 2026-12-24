@@ -1,13 +1,13 @@
-import * as THREE from 'three';
 import { M } from '../../game/art';
-import { carGeometry } from '../../render/models';
-import { T as TREE, own } from '../../render/species';
+import { bodyMesh, CODE } from '../../render/bodies';
 import type { Shape } from '../../world/build/shape';
+import { CARS } from '../../world/palette';
 import { fill, lantern, opening, path, pave, ring } from './arches';
 import { person } from './figures';
 import { box, label, SERIF, write, type Kit, type Place } from './kit';
 import { bar, flat, inset, roofed, square, walls, type XZ } from './roofs';
 import { skin } from './stages';
+import { trees } from './trees';
 
 const B = M.BRICK, ST = M.STONE, CUT = M.CONCRETE, brick = 0x8a4a3c, st = 0xd8cdb6, hi = 0xe6ddc9;
 
@@ -111,22 +111,12 @@ export function studentCenter(k: Kit) {
   const F1 = 18, arc = 2.9 / F1, fw = 2 * 1.235 * Math.tan(arc / 2); for (let i = 0; i < F1; i++) { const a = ((F1 - 1) / 2 - i) * arc; m.board(fw, 0.4, (h, w, v) => { box(h, 0, 0, w, v, '#d6c8b0'); h.save(); h.translate(-i * w, 0); write(h, 'MONSIGNOR JOHN EGAN', (F1 * w) / 2, v * 0.33, F1 * w * 0.8, v * 0.36, '#6b5b45', { font: SERIF, weight: 700 }); write(h, 'A TWENTIETH CENTURY PRIEST', (F1 * w) / 2, v * 0.74, F1 * w * 0.8, v * 0.24, '#6b5b45', { font: SERIF, weight: 700 }); h.restore(); }, Math.cos(a) * 1.237, 0.56, Math.sin(a) * 1.237, { a: -a, px: 170 }); }
 }
 
-const CARS: THREE.BufferGeometry[] = [];
 /** A car parked on ground of its own, world x and z. It goes into the shell of the group, so it costs no draw call. */
 function parked(k: Kit, type: number, x: number, z: number, a: number, paint: number) {
-  const g = (CARS[type] ??= carGeometry(type, true)), P = g.getAttribute('position').array, N = g.getAttribute('normal').array, C = g.getAttribute('pcol').array, p = k.at(x, z, a), S = p.draw, v = S.v, half = type === 2 ? 2.5 : 2.32;
-  for (let i = 0; i < P.length / 3; i++) { const c = (C[i * 4] << 16) | (C[i * 4 + 1] << 8) | C[i * 4 + 2], body = C[i * 4 + 3] > 127, glass = c === 0x1c2429; S.put(P[i * 3], P[i * 3 + 1], P[i * 3 + 2], N[i * 4] / 127, N[i * 4 + 1] / 127, N[i * 4 + 2] / 127, body ? paint : c, body ? M.GLOSS : glass ? M.GLASS : 0); }
-  for (const i of g.index!.array) S.idx.push(v + i);
+  const g = bodyMesh(type), P = g.pos, N = g.nrm, C = g.col, p = k.at(x, z, a), S = p.draw, v = S.v, half = CARS[type][0] / 2;
+  for (let i = 0; i < P.length / 3; i++) { const c = (C[i * 4] << 16) | (C[i * 4 + 1] << 8) | C[i * 4 + 2], code = C[i * 4 + 3], roof = code === CODE.SIGN; S.put(P[i * 3], roof ? 1 : P[i * 3 + 1], P[i * 3 + 2], N[i * 4] / 127, N[i * 4 + 1] / 127, N[i * 4 + 2] / 127, code === CODE.PAINT ? paint : c, code === CODE.PAINT ? M.GLOSS : code === CODE.GLASS ? M.GLASS : 0); }
+  for (const i of g.idx) S.idx.push(v + i);
   p.bump(-half, half, -0.94, 0.94, 0, 1.5);
-}
-
-let groves = -1;
-/** Trees the map does not have: world x and z, radius of the crown, height. They stand among the mapped ones, as maples, and turn with the season as those do. */
-export function trees(k: Kit, spots: [number, number, number, number][]) {
-  const M = new Float32Array(spots.length * 16), key = groves--;
-  spots.forEach(([x, z, r, h], i) => { const a = x * 1.3 + z * 0.7, c = Math.cos(a) * r, s = Math.sin(a) * r; M.set([c, 0, s, 0, 0, h, 0, 0, -s, 0, c, 0, x - k.x, k.ground(x, z), z - k.z, 1], i * 16); k.at(x, z).post(0, 0, Math.min(0.42, 0.1 + h * 0.018), 0, h * 0.5); });
-  k.g.world.grove.add(key, M, new Uint8Array(spots.length).fill(TREE.MAPLE), Float32Array.from(spots, ([x, z, r, h]) => own(x, z, h, r)[2]), k.x, k.z);
-  k.ends.push(() => k.g.world.grove.remove(key));
 }
 
 /** 2122 North Clark Street, where a garage stood until 1967 and seven men were shot in 1929: a lawn under maples behind a low black fence, bare earth in the corner that never sees the sun, and the parking lot of the apartment block next to it. Everything stands where a photo taken over the southern fence has it; the way in and the sign are ours. */
@@ -141,7 +131,7 @@ export function massacre(k: Kit) {
   const EARTH = [0x6f6252, 0x6f6250, 0x70654d, 0x71694a, 0x727047, 0x747a47, 0x768649, 0x78934c], worn = (cx: number, cz: number, edge: number[][]) => { const n = edge.length, N = EARTH.length, P = (i: number, j: number) => { const [x, z] = edge[i % n], q = j ? (0.5 + (0.58 * j) / N) * (1 + 0.07 * Math.sin((i % n) * 2.7 + j)) : 0, X = cx + (x - cx) * q, Z = cz + (z - cz) * q; return [X, p.under(X, Z) + 0.075 - 0.004 * j, Z]; }; EARTH.forEach((c, j) => { for (let i = 0; i < n; i++) D.quad(P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1), c, M.ROCK); }); };
   worn(-3.4, 14, [[-0.5, 8.6], [-1.6, 8.2], [-3.4, 8.9], [-4.7, 9.7], [-5.6, 10.9], [-6.2, 12.2], [-6.7, 13.6], [-7.2, 15.1], [-7.9, 16.6], [-7.6, 18.1], [-5.6, 18.4], [-3.6, 18.3], [-1.8, 18.4], [-0.4, 18.2], [-0.35, 16.4], [-0.4, 13.8], [-0.35, 11.2]]);
   for (const [x, z, r] of [[-1.6, -8.5, 1.5], [-1.9, -14.4, 1.7], [-1.5, 5.2, 1.0]]) worn(x, z, Array.from({ length: 9 }, (_, i) => [x + Math.cos(i * -0.698) * r * 0.75, z + Math.sin(i * -0.698) * r]));
-  const maples = [[-11.3, 9.2, 4.6, 11.5], [-16, 13.7, 4.1, 10.5]]; for (const [x, z] of [...maples, [-14, -3.3]]) { const y = p.under(x, z); D.cyl(x, z, y - 0.1, y + 0.08, 1.3, 0.9, 12, 0x5a3b26, M.ROCK); }
+  const two = [[-11.3, 9.2, 4.6, 11.5], [-16, 13.7, 4.1, 10.5]]; for (const [x, z] of [...two, [-14, -3.3]]) { const y = p.under(x, z); D.cyl(x, z, y - 0.1, y + 0.08, 1.3, 0.9, 12, 0x5a3b26, M.ROCK); }
   // The lot between the lawn and the alley, and the walk along the house. `pave` and `parked` leave a frame of their own behind.
   pave(k, [W(-14.2, -2.2), W(-14.2, 10.2), W(-33.2, 10.2), W(-33.2, -2.2)], 0x66686a, 0); pave(k, [W(-19.6, 10.2), W(-19.6, 18.6), W(-33.2, 18.6), W(-33.2, 10.2)], 0x66686a, 0); pave(k, [W(-7.2, -6.7), W(-7.2, -4.7), W(-14.1, -4.7), W(-14.1, -6.7)]); p.frame();
   const curb = (ax: number, az: number, bx: number, bz: number) => { const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 2); for (let i = 0; i < n; i++) { const x0 = ax + ((bx - ax) * i) / n, z0 = az + ((bz - az) * i) / n, x1 = ax + ((bx - ax) * (i + 1)) / n, z1 = az + ((bz - az) * (i + 1)) / n; D.beam([x0, p.under(x0, z0) + 0.06, z0], [x1, p.under(x1, z1) + 0.06, z1], 0.18, 0xb9b1a1, CUT); } };
@@ -154,7 +144,7 @@ export function massacre(k: Kit) {
     edge(-18.6, -13.9, -4.62, -4.27); edge(-23.3, -18.5, -6.82, -6.42); edge(-13.95, -7.2, -6.72, -5.9); edge(-23.4, -23, -16.4, -6.42); D.box(-23.17, y + h / 2, -6.65, 0.34, h, 0.34, white, CUT, 'b'); for (const x of [-7.5, -10.8, -13.7]) D.box(x, y + h / 2, -6.1, 0.3, h, 0.3, white, CUT, 'b'); }
   // Cars as in the photo: a green van with its nose at the lawn, one across the end of the row, white ones by the alley. A skip across the alley.
   { const y = p.under(-40, 5); D.box(-40.2, y + 0.65, 5, 1.1, 1.3, 1.9, 0x9c2f2a, 0, 'b'); D.box(-40.2, y + 1.34, 5, 1.2, 0.08, 2, 0x26282a); p.bump(-40.8, -39.6, 4, 6, y, y + 1.35); }
-  const T = 0, V = 2, H = 1, S = -Math.PI / 2, out = Math.PI, car = (type: number, x: number, z: number, a: number, c: number) => parked(k, type, ...W(x, z), t + a, c);
-  car(V, -15.6, 8.6, 0, 0x4a635c); car(T, -18.8, 3.4, 0.02, 0x27332f); car(V, -15.2, 0.6, S, 0x34383d); car(V, -28.1, 7, 0, 0xc9ccca); car(T, -28.2, 4.2, 0.02, 0xd9dad6); car(H, -28.3, 1.5, out, 0x2a333c); car(T, -28.2, 12.5, out, 0x33433a);
-  trees(k, maples.map(([x, z, r, h]) => [...W(x, z), r, h]));
+  const A = 0, V = 4, H = 1, S = -Math.PI / 2, out = Math.PI, car = (type: number, x: number, z: number, a: number, c: number) => parked(k, type, ...W(x, z), t + a, c);
+  car(V, -15.6, 8.6, 0, 0x4a635c); car(A, -18.8, 3.4, 0.02, 0x27332f); car(V, -15.2, 0.6, S, 0x34383d); car(V, -28.1, 7, 0, 0xc9ccca); car(A, -28.2, 4.2, 0.02, 0xd9dad6); car(H, -28.3, 1.5, out, 0x2a333c); car(A, -28.2, 12.5, out, 0x33433a);
+  trees(k, two.map(([x, z, r, h]) => [...W(x, z), r, h]));
 }

@@ -1,20 +1,21 @@
 import * as THREE from 'three';
+import { View } from '../anim/view';
 import { sunAt } from '../core/sun';
 import type { Game } from '../game/game';
 import { RADIUS } from '../player/player';
 import { LAT, LON } from '../render/atmosphere';
 import { U } from '../render/materials';
 import { C } from '../world/classes';
-import { BEASTS } from './animals/beasts';
-import { FOWLS } from './animals/birds';
 import type { Band, Draw, Scene } from './animals/band';
 import { coyote, HAUNTS, roams, RULES, type Weather } from './animals/census';
 import { Gulls } from './animals/flock';
-import { WILDLIFE, type KindId } from './animals/kinds';
+import { Dogs, type Owner } from './animals/dogs';
+import { BEAST, WILDLIFE, type KindId } from './animals/kinds';
 import { Land } from './animals/land';
-import { clamp, dice, lie, type Bird, type Critter } from './animals/moves';
+import { allBeasts, allBirds } from './animals/looks';
+import { clamp, dice, lie, type Bird, type Critter, type Foothold } from './animals/moves';
 import { Geese } from './animals/pond';
-import { B, SIZE, Shades, Troupe } from './animals/skin';
+import { OPEN, Shades, Troupe } from './animals/skin';
 import { Voices } from './animals/voices';
 import { cold } from './street/cold';
 
@@ -30,6 +31,7 @@ export class Fauna implements Draw {
   readonly bands: Band[] = [];
   readonly land: Land;
   readonly voices: Voices;
+  /** Dogs on a leash, with the people on the sidewalks. */ readonly dogs: Dogs; private folk: Scene['folk'] = [];
   readonly fowl: Troupe; readonly beasts: Troupe; readonly shades = new Shades(170);
   readonly root = new THREE.Group();
   weather: Weather = { sun: 45, month: 6, rain: 0, snow: 0, wind: 2, night: false, winter: false };
@@ -50,12 +52,11 @@ export class Fauna implements Draw {
 
   constructor(readonly g: Game) {
     this.land = new Land(g);
-    this.voices = new Voices(g);
-    const looks = (set: Record<string, (() => ReturnType<(typeof FOWLS)['pigeon'][number]>)[]>) => Object.values(set).flat().map((f) => f());
-    this.fowl = new Troupe('fowl', looks(FOWLS), 24, 150);
-    this.beasts = new Troupe('beast', looks(BEASTS), 7, 40);
+    this.voices = new Voices(g); this.dogs = new Dogs(this.land); this.dogs.palm = (p, i, o) => { const W = this.land.g.street?.walkers; if (W) W.people.hand(p, i, o); };
+    this.fowl = new Troupe('fowl', allBirds(), 24, 150);
+    this.beasts = new Troupe('beast', allBeasts(), 10, 44);
     this.root.name = 'animals';
-    this.root.add(this.fowl.root, this.beasts.root, this.shades.mesh);
+    this.root.add(this.fowl.root, this.beasts.root, this.shades.mesh, this.dogs.leads.mesh);
     g.stage.scene.add(this.root, this.land.carts.mesh);
     this.scene = { land: this.land, voices: this.voices, dt: 0, now: 0, x: 0, y: 0, z: 0, vx: 0, vz: 0, v: 0, still: 0, rides: false, r: 0, cars: [], folk: [], sun: 45, rain: 0, snow: 0, wind: [0, 0], night: false, splash: (x, y, z, k) => { g.fx.foam.add(x, y + 0.03, z, k * 0.6, 1.6, k * 0.9, 0.5); g.fx.burst(x, y + 0.05, z, Math.round(5 + k * 8), 1.2, { life: 0.5, size: 0.07, color: 0xe8f4f6, up: 1.8, alpha: 0.7 }); } };
     g.each.push((dt) => this.update(dt));
@@ -72,15 +73,19 @@ export class Fauna implements Draw {
   /** The nearest member of a kind, wherever it is. */
   find(kind: string, x = this.g.player.x, z = this.g.player.z) { let best: { x: number; y: number; z: number } | null = null, bd = 1e9; for (const b of this.bands) if (b.kind === kind) for (const q of b.seen()) { const d = Math.hypot(q.x - x, q.z - z); if (d < bd) { bd = d; best = q; } } return best; }
 
-  clear() { this.bands.length = 0; this.plots.clear(); this.todo.length = 0; }
+  clear() { this.dogs.clear(); this.bands.length = 0; this.plots.clear(); this.todo.length = 0; }
 
   update(dt: number) {
     const { g, scene: s } = this, P = g.player, t0 = performance.now(), life = g.settings.life;
-    this.root.visible = life > 0;
+    this.root.visible = life > 0 || this.dogs.all.length > 0;
     // The carts in the alleys belong to the city, not to the animals.
     if (g.settled) this.land.survey(P.x, P.z, this.fresh || this.arriving ? 1e5 : 700);
     if (g.settled && g.sites.ready(P.x, P.z)) this.land.carts.update(P.x, P.z, this.few ? 90 : 150, this.fresh || this.arriving ? 4 : 0.4);
-    if (!life) { if (this.level) this.clear(); this.level = 0; this.ms = performance.now() - t0; return; }
+    if (!life) { // nobody is about but a dog that belongs to somebody
+      if (this.level) this.clear(); this.level = 0;
+      if (this.dogs.all.length) { this.see(dt); this.dogs.update(s, none, 0, () => null); this.tick++; this.draw(); }
+      this.ms = performance.now() - t0; return;
+    }
     if (!g.settled) { this.fresh = true; return; }
     if (life !== this.level || Math.hypot(P.x - this.last[0], P.z - this.last[1]) > 70) { if (life !== this.level || this.last[0] < 1e8) this.fresh = true; this.level = life; }
     this.last = [P.x, P.z];
@@ -89,14 +94,7 @@ export class Fauna implements Draw {
     this.fresh = false;
     this.settle();
 
-    // What everybody can see.
-    const v = g.garage.riding ? g.garage.def! : null, w = this.weather, S = this.land.g.street, car = g.garage.current;
-    s.dt = dt; s.now += dt;
-    s.x = P.x; s.y = P.y; s.z = P.z; s.vx = P.vx; s.vz = P.vz; s.v = Math.hypot(P.vx, P.vz);
-    s.still = s.v < 0.5 ? s.still + dt : Math.max(0, s.still - dt * 4);
-    s.rides = !!v && (v.kind !== 'pack' || s.v > 6); s.r = v && v.kind !== 'pack' ? v.r : 0; if (v && car && v.kind !== 'pack') s.y = car.y;
-    s.cars = S?.traffic?.cars ?? none; s.folk = S?.walkers?.all ?? none;
-    s.sun = w.sun; s.rain = w.rain; s.snow = w.snow; s.wind = g.stage.conditions.wind; s.night = w.night;
+    this.see(dt); const S = this.land.g.street;
     this.voices.tick(dt);
     if (dt > 0) {
       this.tick++;
@@ -109,11 +107,24 @@ export class Fauna implements Draw {
         if (b.gone) this.bands.splice(i, 1);
       }
       s.dt = dt;
+      this.dogs.update(s, S?.walkers?.all ?? none, this.few ? 3 : 7, (x, z, r) => this.quarry(x, z, r));
       this.crowd(dt);
       if ((this.gaze -= dt) < 0) { this.gaze = 0.2; this.spot(0.2); }
     }
     this.draw();
     this.ms = performance.now() - t0;
+  }
+
+  /** What everybody can see: the player, cars, people. */
+  private see(dt: number) {
+    const { g, scene: s } = this, P = g.player;
+    const v = g.garage.riding ? g.garage.def! : null, w = this.weather, S = this.land.g.street, car = g.garage.current;
+    s.dt = dt; s.now += dt;
+    s.x = P.x; s.y = P.y; s.z = P.z; s.vx = P.vx; s.vz = P.vz; s.v = Math.hypot(P.vx, P.vz);
+    s.still = s.v < 0.5 ? s.still + dt : Math.max(0, s.still - dt * 4);
+    s.rides = !!v && (v.kind !== 'pack' || s.v > 6); s.r = v && v.kind !== 'pack' ? v.r : 0; if (v && car && v.kind !== 'pack') s.y = car.y;
+    s.cars = S?.traffic?.cars ?? none; s.folk = this.crew(S?.walkers?.all ?? none);
+    s.sun = w.sun; s.rain = w.rain; s.snow = w.snow; s.wind = g.stage.conditions.wind; s.night = w.night;
   }
 
   /** The hour and the weather, once a second. A jump of the clock means a new cast. */
@@ -167,6 +178,11 @@ export class Fauna implements Draw {
     }
   }
 
+  /** Everybody on foot, dogs included, for those who keep out of their way. */
+  private crew(all: readonly Owner[]) { const D = this.dogs.all, o = this.folk; o.length = 0; for (const w of all) o.push(w); for (const d of D) o.push({ p: d.c, vx: d.vx, vz: d.vz }); return o; }
+  /** The nearest squirrel, rabbit or bird on the ground that a dog would like to look into. */
+  private quarry(x: number, z: number, r: number) { let best: { x: number; z: number } | null = null; for (const b of this.bands) { if (b.flying || Math.abs(b.x - x) > r + 9 || Math.abs(b.z - z) > r + 9) continue; for (const q of b.seen()) { const d = Math.hypot(q.x - x, q.z - z); if (d < r && Math.abs(q.y - this.g.player.y) < 1.5) { r = d; best = q; } } } return best; }
+
   private startle() { const P = this.g.player; this.scene.v = 0; for (const b of this.bands) b.startle(this.scene, P.x, P.z); }
 
   /** Geese do not step aside for anybody on foot. */
@@ -215,9 +231,10 @@ export class Fauna implements Draw {
   // ----------------------------------------------------------------- drawing --
   private draw() {
     const { fowl, beasts, shades } = this;
-    this.zoom = 0.727 / Math.tan((this.g.stage.camera.fov * Math.PI) / 360);
-    fowl.begin(); beasts.begin(); shades.begin();
+    this.view.look(this.g.stage.camera); this.zoom = this.view.zoom;
+    fowl.begin(); beasts.begin(); shades.begin(); this.posed = 0;
     for (const b of this.bands) { this.swell = Math.min(1, b.age / 1.5); b.draw(this, this.land); }
+    this.swell = 1; this.dogs.draw(this, this.g.stage.camera.position);
     fowl.end(); beasts.end(); shades.end();
   }
   /** Newcomers do not pop up at full size. */
@@ -227,15 +244,27 @@ export class Fauna implements Draw {
     const c = this.g.stage.camera.position, d = Math.hypot(x - c.x, y - c.y, z - c.z), P = this.g.player, r = REACH[kind]! * (this.few ? 0.66 : 1), k = clamp((r * 1.12 - Math.hypot(x - P.x, y - P.y, z - P.z)) / (r * 0.14), 0, 1) * this.swell;
     return [k, d < fine * this.zoom, d];
   }
+  /** Is it time to work out its bones again? Only so many in one frame: whoever is not close by waits for the next one. */
+  private due(q: Bird | Critter, tall: number, quick: boolean) {
+    const n = this.view.every(q.x, q.y, q.z, tall, quick, this.few), first = q.stale > 90;
+    if (++q.stale < n || (n > 1 && !first && this.posed >= (this.few ? 8 : 16))) return false;
+    q.stale = first ? -(this.turn++ % 4) : 0; this.posed++; return true; // those who came together do not stay together
+  }
+  private turn = 0; private posed = 0;
+  private readonly view = new View();
+  private foothold: Foothold = (_q, x, z, y) => this.land.ground(x, z, y);
   /** The place below somebody in the air. */
   private under = { x: 0, z: 0, lie: lie() };
   bird(b: Bird, kind: KindId, ground: number, sun: number) {
     const k = b.k, [grow, fine, d] = this.size(kind, b.x, b.y, b.z, clamp(k.tall * b.size * 52, 5.5, 30));
     if (grow < 0.03) return;
-    const p = b.p, was = p[SIZE];
-    p[SIZE] = b.size * grow; this.fowl.put(p, fine); p[SIZE] = was;
+    const p = b.p;
+    if (this.due(b, k.tall, b.air > 0)) b.pose(fine && d < 14 * this.zoom ? this.foothold : null);
+    this.fowl.put(p, b.body.P, fine, grow);
+    // Whoever swims leaves a wedge of ripples behind.
+    if (b.afloat && b.pace > 0.12 && d < 34 * this.zoom && (b.trail += b.pace * this.scene.dt) > 0.10 + k.long * 0.5) { b.trail = 0; const s = Math.sin(b.yaw), c = Math.cos(b.yaw), o = k.long * b.size, y = b.y + b.low + 0.012; for (const q of [-1, 1]) this.g.fx.foam.add(b.x + s * o * 0.5 + c * q * k.wide * 1.1, y, b.z + c * o * 0.5 - s * q * k.wide * 1.1, 0.05 + o * 0.16, 1.5 + o * 2, 0.10 + 0.22 * b.pace, 0.16 + 0.16 * Math.min(1, b.pace)); }
     if (ground < -90 || d > 70) return;
-    const high = b.y + b.low - ground, open = p[B.OPEN], w = SPAN[kind]! * b.size;
+    const high = b.y + b.low - ground, open = p[OPEN], w = SPAN[kind]! * b.size;
     if (high < 0.4) { this.land.foot(b, ground); this.shades.put(b.x, ground, b.z, b.yaw, b.lie, k.long * b.size, k.wide * b.size * (1 - open) + w * 0.7 * open, k.tall * b.size + high, sun, grow); return; }
     if (!sun || high > 16) return;
     // From higher up it falls a little way off, and paler.
@@ -247,11 +276,12 @@ export class Fauna implements Draw {
   beast(c: Critter, kind: KindId, ground: number, sun: number) {
     const k = c.k, [grow, fine, d] = this.size(kind, c.x, c.y, c.z, kind === 'coyote' ? 75 : Math.max(0.16, k.tall) * c.size * 80); // its eyes are all one sees of a coyote
     if (grow < 0.03) return;
-    const p = c.p, was = p[SIZE];
-    p[SIZE] = was * grow; this.beasts.put(p, fine); p[SIZE] = was;
+    const p = c.p, was = c.size * c.shown;
+    if (this.due(c, k.tall, c.pace > 2)) c.pose(fine && d < 40 * this.zoom ? this.foothold : null);
+    p[7] -= BEAST; this.beasts.put(p, c.body.P, fine, grow * c.shown); p[7] += BEAST;
     if (ground > -90 && d < 70) this.shades.put(c.x, ground, c.z, c.yaw, c.lie, k.long * was, k.wide * was, k.tall * was, sun, grow);
   }
 }
-const REACH = Object.fromEntries([...RULES.map((r) => [r.kind, r.reach]), ['coyote', 150]]) as Partial<Record<KindId, number>>;
+const REACH = Object.fromEntries([...RULES.map((r) => [r.kind, r.reach]), ...['coyote', 'labrador', 'shepherd', 'beagle', 'terrier'].map((k) => [k, 150])]) as Partial<Record<KindId, number>>;
 const none: never[] = [];
 const far = ([n, i, j]: [number, number, number], P: { x: number; z: number }) => { const c = RULES[n].cell; return Math.hypot((i + 0.5) * c - P.x, (j + 0.5) * c - P.z); };

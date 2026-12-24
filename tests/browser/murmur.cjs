@@ -13,9 +13,9 @@ const { open, suite } = require('./lib.cjs');
     const meter = (d) => { const a = rise(rise(rise(rise(d, 20.6), 20.6), 107.7), 737.9); let e = 0, m = 0; const k = Math.exp(-1 / (44100 * 0.125)); for (const v of a) { e = e * k + v * v * 1.585 * (1 - k); m = Math.max(m, e); } return 10 * Math.log10(m + 1e-12); };
     /** What `f` sounds like: loudest sample, loudness, meter, and the largest jolt above 6 kHz. */
     const hear = async (name, sec, f) => {
-      let off; const real = window.AudioContext, was = { ctx: audio.ctx, out: audio.out, noise: audio.noise, loops: audio.loops }, R = 44100;
+      let off; const real = window.AudioContext, was = { ctx: audio.ctx, out: audio.out, noise: audio.noise, loops: audio.loops, onStart: audio.onStart }, R = 44100;
       window.AudioContext = function () { return (off = new OfflineAudioContext(1, R * sec, R)); };
-      audio.ctx = null; audio.loops = new Map(); audio.start(); audio.out.gain.value = 1; window.AudioContext = real;
+      audio.ctx = null; audio.loops = new Map(); audio.onStart = []; /* the music has players of its own, which cannot be recorded this way */ audio.start(); audio.out.gain.value = 1; window.AudioContext = real;
       const said = f(off); const d = (await off.startRendering()).getChannelData(0); Object.assign(audio, was);
       const band = async (make) => { const c = new OfflineAudioContext(1, d.length, R), s = c.createBufferSource(), q = c.createBuffer(1, d.length, R); q.copyToChannel(d, 0); s.buffer = q; let n = s; for (const k of make) { const g = c.createBiquadFilter(); g.type = k[0]; g.frequency.value = k[1]; g.Q.value = 0.707; n.connect(g); n = g; } n.connect(c.destination); s.start(); return (await c.startRendering()).getChannelData(0); };
       const most = (x) => x.reduce((m, v) => Math.max(m, Math.abs(v)), 0), db = (v) => 20 * Math.log10(v + 1e-9);
