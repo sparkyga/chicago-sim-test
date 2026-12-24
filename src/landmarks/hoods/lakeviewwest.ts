@@ -1,12 +1,13 @@
 import type { Game } from '../../game/game';
 import { clear, clearWall, group } from '../exteriors/kit';
+import { academy } from './lakeviewwest-alphonsus';
 import { andrew } from './lakeviewwest-andrew';
 import { burley } from './lakeviewwest-burley';
 import { hamilton } from './lakeviewwest-hamilton';
 import { bank, bindery, diner, library, market } from './lakeviewwest-lincoln';
 import { luke } from './lakeviewwest-luke';
 import { klein, merryman, wang, wieboldt } from './lakeviewwest-parks';
-import { belmont, lincoln, tower, wholefoods, yandstore } from './lakeviewwest-stages';
+import { belmont, deco, dinkels, lincoln, target, tower, wholefoods, ymca } from './lakeviewwest-stages';
 import * as P from './parts';
 
 /** Lake View west of Southport Avenue: what is added by hand to schools, churches, parks and houses, see world/book/lakeviewwest.ts for the walls themselves. */
@@ -27,9 +28,11 @@ export function lakeviewwest(g: Game) {
   for (const [x, z, r] of [[-1949.3, -2912, 9], [-1954.5, -2941.5, 3.5], [-1710.6, -3331.6, 6], [-1690.9, -3331.4, 4], [-1899.6, -1839.3, 8], [-1899, -1467.2, 9], [-1890.5, -1470.5, 2.5], [-1904, -1462.5, 2]]) clear(g, x, z, r);
   for (const [x, z] of [[-1950.4, -2949], [-1683, -3329.8], [-1902, -1865.6], [-1869.4, -1479.5]]) clear(g, x, z, 3);
   group(g, 'kleinpark', -1949, -2920, 200, klein); group(g, 'merrymanpark', -1701, -3331, 200, merryman); group(g, 'wieboldtpark', -1901, -1846, 200, wieboldt); group(g, 'wangpark', -1892, -1470, 220, wang);
-  hamilton(g); andrew(g);
+  hamilton(g); andrew(g); academy(g);
   // Theaters, the tower and the corner of glass around Lincoln, Ashland and Belmont.
   clearWall(g, -1644, -2176, -1686.6, -2175.1, 6); group(g, 'belmonttheatre', -1665, -2176, 'chunk', belmont); clearWall(g, -1531.9, -2147, -1530.2, -2086, 5); group(g, 'lincolntheatre', -1526, -2125, 'chunk', lincoln);
-  g.world.lowerFar([[-1639, -2383], [-1639, -2347], [-1565, -2347], [-1565, -2383]], 37.4); clearWall(g, -1621.6, -2349.2, -1566.7, -2350, 4, { doors: false }); group(g, 'lofttower', -1590, -2354, 1500, tower); clearWall(g, -1534, -2228, -1524.1, -2199, 5); group(g, 'wholefoods', -1524, -2210, 'chunk', wholefoods); clearWall(g, -1645.4, -2505, -1644.6, -2489, 5); group(g, 'lakeviewy', -1640, -2450, 260, yandstore);
+  g.world.lowerFar([[-1639, -2383], [-1639, -2347], [-1565, -2347], [-1565, -2383]], 37.4); clearWall(g, -1621.6, -2349.2, -1566.7, -2350, 4, { doors: false }); group(g, 'lofttower', -1590, -2354, 1500, tower); clearWall(g, -1534, -2228, -1524.1, -2199, 5); group(g, 'wholefoods', -1524, -2210, 'chunk', wholefoods); clearWall(g, -1645.4, -2527, -1644.1, -2464, 4); group(g, 'lakeviewy', -1640, -2495, 260, ymca); group(g, 'targetsign', -1622, -2402, 220, target);
+  clearWall(g, -1601.3, -2197.4, -1587.1, -2197.6, 4, { doors: false }); group(g, 'belmontdeco', -1589, -2212, 260, deco); group(g, 'dinkels', -1688, -2482, 220, dinkels);
   group(g, 'zentemple', -1804, -2802, 180, (k) => { const p = k.wall(-1810.32, -2801.65, -1798.28, -2801.86); P.portal(p, { trim: P.CREAM, arch: 'flat', steps: 0.4, name: 'ZEN BUDDHIST TEMPLE' }); });
+  clear(g, -1769.6, -2783.6, 2); group(g, 'corneliabaptist', -1770, -2784, 160, (k) => P.parishSign(k.at(-1769.8, -2783.6, 0.8), { name: 'CORNELIA AVENUE', lines: ['BAPTIST CHURCH', '1709 W CORNELIA'] }));
 }

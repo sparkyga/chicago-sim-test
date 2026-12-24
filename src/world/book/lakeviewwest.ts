@@ -1,6 +1,6 @@
 import type { Page } from './index';
 
-/** Lake View west of Southport Avenue. Burley School, Hamilton School, St. Andrew, the Church of St. Luke, the flatiron bank, the bindery, the diner, the market and the library are drawn whole in landmarks/hoods. */
+/** Lake View west of Southport Avenue. Burley School, Hamilton School, St. Andrew, St. Alphonsus School, the Church of St. Luke, the flatiron bank, the bindery, the diner, the market and the library are drawn whole in landmarks/hoods. */
 export const lakeviewwest: Page[] = [
   { at: [-1812, -3015], what: 'Saint Andrew School, 1710 W Addison: a heavy house of brick', kind: 'civic', is: 'school', floors: 3, base: 1.2, high: 13.8, wall: 0x8a5646, round: true, trim: 'limestone', frame: 'white', win: 'class', head: 'stone', top: 'stone', edge: 'band', marks: ['belt'], made: true },
   { at: [-1738, -3026], what: 'Saint Andrew gymnasium, 1658 W Addison', kind: 'civic', is: 'other', floors: 2, high: 11.6, wall: 0x8a5646, round: true, trim: 'limestone', win: 'triple', top: 'coping', edge: 'band' },
@@ -11,9 +11,10 @@ export const lakeviewwest: Page[] = [
   { at: [-1664, -2130], what: 'Belmont Theatre, 1635 W Belmont: the house of 1996 behind the front of 1925', kind: 'modern', floors: 5, high: 16.9, wall: 0xb8a98c, side: 0xb8a98c, round: true, frame: 'black', win: 'slider', made: true },
   { at: [-1600, -2365], what: 'Loft building with a brick tower between Lincoln and Ashland', kind: 'industrial', floors: 7, high: 31, wall: 0xa68a66, side: 0xa68a66, round: true, flat: true, trim: 'cream', frame: 'grey', win: 'pair', head: 'stone', top: 'stone', edge: 'band', bay: 'none', marks: ['belt'], made: true },
   { at: [-1495, -2245], what: 'Whole Foods, 3201 N Ashland, 2017: pale panels, the corner of glass', kind: 'modern', floors: 2, high: 12.6, wall: 0xc3c4be, side: 0xc3c4be, round: true, trim: 'grey', frame: 'grey', win: 'wide', head: 'none', top: 'coping', edge: 'none', shop: false, made: true },
-  { at: [-1622, -2430], what: 'Target, 3300 N Ashland, a high box of painted block', kind: 'bigbox', floors: 1, high: 11.6, shop: false, wall: 0xc9c5ba, side: 0xc9c5ba, round: true, made: true },
+  { at: [-1622, -2430], what: 'Target, 3300 N Ashland, a high box of painted block', kind: 'bigbox', floors: 2, high: 11.6, shop: false, wall: 0xc9c5ba, side: 0xc9c5ba, round: true, made: true },
   { at: [-1626, -2495], what: 'Lincoln-Belmont YMCA, 3333 N Marshfield, 1927: six storeys of red brick', kind: 'brick', floors: 6, high: 20.4, wall: 0x8d4d3d, side: 0x8d4d3d, round: true, trim: 'limestone', frame: 'white', win: 'tall', head: 'stone', top: 'stone', edge: 'band', bay: 'none', porch: 'none', shop: false, marks: ['belt'], flat: true, made: true },
   { at: [-1538, -2908], what: 'Artis Senior Living, 3535 N Ashland, 2018: orange brick and pale panels on a brown ground floor', kind: 'modern', floors: 5, high: 16.8, wall: 0xb08158, side: 0xc9c3b4, round: true, trim: 'grey', frame: 'black', win: 'wide', top: 'coping', edge: 'band', bay: 'none', shop: false },
+  { at: [-1592, -2205], what: 'Stores at 1600 W Belmont, Leichenko & Esser, 1936: one storey, panels of green, cream and gold', kind: 'store', floors: 1, high: 5.1, wall: 0x9fb79a, side: 0x9b8f7c, shop: true, bay: 'none', top: 'coping', edge: 'none', made: true },
   { at: [-1677, -2483], what: 'House beside the flatiron bank, 3327 N Lincoln: the bank leans on its wall', made: true },
   { at: [-1590, -2330], what: 'Stores before the brick tower, between Lincoln and Ashland', made: true },
 ];
