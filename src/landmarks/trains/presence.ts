@@ -22,6 +22,7 @@ export class Presence {
   private ear: number[]; private look = 0;
   private open = new Map<number, number>();
   private lamp = false;
+  private air = 0;
 
   constructor(private g: Game, private fleet: Fleet) {
     this.ear = fleet.lines.map(() => 0);
@@ -32,9 +33,9 @@ export class Presence {
     g.stage.scene.add(this.arc);
   }
 
-  /** `open`: the player rides in the open air, where wheels and track are heard as from the street. */
-  update(dt: number, on: { tr: Train; car: number } | null, open = false) {
-    const { g, fleet } = this, P = g.player, night = U.uNight.value;
+  /** `open`: the player rides in the open air, where wheels and track are heard as from the street. 1 is all of the noise, less where something else is to be heard; 0 a closed car. */
+  update(dt: number, on: { tr: Train; car: number } | null, open = 0) {
+    const { g, fleet } = this, P = g.player, night = U.uNight.value; this.air = open;
     if ((this.look -= dt) <= 0) { this.look = 1; fleet.lines.forEach((l, i) => { this.ear[i] = l.nearest(P.x, P.z).s; }); }
     let sum = 0, fast = 0, best: Train | null = null, bd = 95, head: Train | null = null, hd = 170;
     this.squeal -= dt;
@@ -55,14 +56,14 @@ export class Presence {
     }
     if (this.squeal <= 0) this.squeal = 0.3;
     if (this.open.size > 40) this.open.clear();
-    if (on && open) { const k = Math.min(1, on.tr.v / 18); audio.loop('train', 0.03 + 0.21 * k, 0.6 + on.tr.v / 24); audio.loop('wind', 0.02 + 0.13 * k * k, 0.8 + 0.5 * k); audio.loop('hum', 0.012, 1.6); } else if (on) { audio.loop('train', 0.05 + 0.13 * Math.min(1, on.tr.v / 18), 0.55 + on.tr.v / 24); audio.loop('motor', 0.05 * Math.min(1, on.tr.v / 7), 0.6 + on.tr.v / 8); } else audio.loop('train', Math.min(0.36, 0.34 * Math.sqrt(sum)), 0.5 + fast / 26);
+    if (on && open) { const k = Math.min(1, on.tr.v / 18); audio.loop('train', (0.03 + 0.15 * k) * open, 0.6 + on.tr.v / 24); audio.loop('wind', (0.02 + 0.09 * k * k) * open, 0.8 + 0.5 * k); audio.loop('hum', 0.012 * open, 1.6); } else if (on) { audio.loop('train', 0.05 + 0.13 * Math.min(1, on.tr.v / 18), 0.55 + on.tr.v / 24); audio.loop('motor', 0.05 * Math.min(1, on.tr.v / 7), 0.6 + on.tr.v / 8); } else audio.loop('train', Math.min(0.36, 0.34 * Math.sqrt(sum)), 0.5 + fast / 26);
     this.light(dt, on ? null : best, on ? null : head, night, bd);
   }
 
   /** Wheels over the joints: heard from the street as each bogie passes, and in the car as a steady double beat. */
   private clatter(tr: Train, on: { tr: Train; car: number } | null, ear: number, step: number, loud: number) {
     const beat = (level: number) => { const gap = 2 / Math.max(3, tr.v); for (const [k, at] of [[1, 0], [0.8, gap]]) { audio.hiss(230, 1.1, 0.34 * level * k, 0.07, at, 0.002); audio.hiss(1500, 1.6, 0.05 * level * k, 0.03, at, 0.001); } };
-    if (on?.tr === tr) { const s = Fleet.carAt(tr, on.car); for (const b of [BOGIE, -BOGIE]) if (Math.floor((s + b) / RAIL) !== Math.floor((s + b - step) / RAIL)) beat(0.32 * Math.min(1, tr.v / 9)); return; }
+    if (on?.tr === tr) { const s = Fleet.carAt(tr, on.car); for (const b of [BOGIE, -BOGIE]) if (Math.floor((s + b) / RAIL) !== Math.floor((s + b - step) / RAIL)) beat(0.32 * Math.min(1, tr.v / 9) * (this.air || 1)); return; }
     if (on || loud < 0.12) return;
     for (let i = 0; i < tr.cars; i++) for (const b of [BOGIE, -BOGIE]) { const s = Fleet.carAt(tr, i) + b; if (s >= ear && s - step < ear) beat(loud * 0.75); }
   }

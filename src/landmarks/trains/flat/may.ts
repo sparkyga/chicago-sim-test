@@ -94,9 +94,9 @@ export function may(g: Game): Month {
     },
     step: (_dt, s) => {
       if (s.halt) { if (s.halt === 'armitage' && s.stood > 6) say(s, 'done', 'Done.'); return; } const first = s.trip!.from === s.last, T = s.since;
-      if (first && T > 4.5) say(s, 'hello', 'Mind the edges. I just did those.');
-      if (first && T > 12 && !once(s, 'smell')) g.hud.say('It smells like Saturday.', 4);
-      if (s.last === 'armitage' && T > 7) say(s, 'grown', 'It has grown.');
+      if (first && T > 8.6) say(s, 'hello', 'Mind the edges. I just did those.');
+      if (first && T > 14.5 && !once(s, 'smell')) g.hud.say('It smells like Saturday.', 4);
+      if (s.last === 'armitage' && T > 9) say(s, 'grown', 'It has grown.');
       if (s.last === 'armitage' && T > 58) say(s, 'why', 'Some people ride it to get somewhere. I ride it to get it done.');
       if (s.last === 'fullerton' && T > 20) say(s, 'neighbor', 'The next car over never did a thing with theirs.');
     },

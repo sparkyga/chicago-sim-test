@@ -61,7 +61,7 @@ export function trains(g: Game) {
     crowd.end(d);
     ride.update(d);
     guard.update(d, t?.tr ?? null);
-    presence.update(d, ride.trip, !!t?.deck);
+    presence.update(d, ride.trip, t?.deck ? flat.noise : 0);
   });
   // The map puts visitors on the pavement in front of a station, not under the track.
   const go = g.goTo.bind(g);

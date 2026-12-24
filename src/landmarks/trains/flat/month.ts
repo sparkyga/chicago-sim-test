@@ -34,7 +34,7 @@ export interface Month {
   /** Everything it draws in the frame of the car, and what is placed in the world: people, and what they wear. */
   root: THREE.Object3D; world: THREE.Object3D;
   /** More lamps, and the five colours of the strings. */
-  bulbs?: Bulb[]; tones: readonly number[]; wave?: number;
+  bulbs?: Bulb[]; /** How loud wheels and wind are, 1 if left out. */ noise?: number; tones: readonly number[]; wave?: number;
   /** An opening in the planks. */
   hole?: readonly [number, number, number];
   /** The colour of the light on the planks and on the houses. */
@@ -42,6 +42,8 @@ export interface Month {
   free(x: number, z: number): boolean;
   seats: readonly (readonly [number, number, number, number])[];
   sits?: string;
+  /** The direction keys belong to something else on a seat: only Space gets up. */
+  holds?: boolean;
   does(s: Scene): { label: string; act: () => void } | null;
   update(dt: number, s: Scene): void;
   /** The player: a pose of their own, or things to do after their steps. */

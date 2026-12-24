@@ -9,11 +9,12 @@ import { geometry } from '../../render/models';
 import type { Room } from '../../render/rooms';
 import { Shape } from '../../world/build/shape';
 import type { Crowd } from './crowd';
-import { Bulbs, deck, EDGE_X, EDGE_Z, Gates, rides, RIDES, strings, type Bulb } from './flat/deck';
+import { Bulbs, deck, EDGE_X, EDGE_Z, Gates, RAIL, rides, RIDES, strings, type Bulb } from './flat/deck';
 import { december, listen } from './flat/december';
 import { january } from './flat/january';
 import { july } from './flat/july';
 import { may } from './flat/may';
+import { november } from './flat/november';
 import { october } from './flat/october';
 import type { Month, Scene } from './flat/month';
 import { Panes } from './flat/panes';
@@ -26,9 +27,10 @@ import type { Station } from './station';
 const ROUTE = 1, EVERY = 4, CAR = 2, FROM = 17, TILL = 23, DIVERSEY = { x: -259.4, z: -1388 };
 /** Metres from the camera within which the car is built, up to which it is drawn whole, and seconds the lamps need to go out at the last stop. */
 const BUILT = 420, NEAR = 330, DARK = 10;
-export const MONTHS: Record<number, (g: Game) => Month> = { 12: december, 1: january, 7: july, 10: october, 5: may };
+export const MONTHS: Record<number, (g: Game) => Month> = { 12: december, 1: january, 7: july, 10: october, 5: may, 11: november };
+const MONTH = new Intl.DateTimeFormat('en-US', { month: 'numeric', timeZone: 'America/Chicago' });
 /** The month whose scene is shown: this one, or the nearest before it that has one. */
-export function monthOf(time: Date) { let m = Number(new Intl.DateTimeFormat('en-US', { month: 'numeric', timeZone: 'America/Chicago' }).format(time)); while (!MONTHS[m]) m = ((m + 10) % 12) + 1; return m; }
+export function monthOf(time: Date) { let m = Number(MONTH.format(time)); while (!MONTHS[m]) m = ((m + 10) % 12) + 1; return m; }
 const HEADS: Record<number, string> = { 12: 'SIX REINDEER FAIL INSPECTION. PLYWOOD.', 1: 'TROUT LANDED AT ARMITAGE.', 7: 'LIFEGUARD ON DUTY OVER SHEFFIELD AVENUE.', 10: 'ELEVEN CHAIRS FOUND ON TRAIN. STILL WARM.', 5: 'MAN MOWS TRAIN.', 11: 'POTATOES PASSED AT ARMITAGE.', 6: 'WEDDING NOT IN SERVICE. BOTH SAY YES.' };
 
 /** Everything the one car near the camera is made of. */
@@ -56,20 +58,34 @@ export class Flatcar {
     const D: Deck = {
       title: 'Not in service',
       free: (x, z) => Math.abs(x) < EDGE_X && Math.abs(z) < EDGE_Z && (!this.rig || M().free(x, z)),
-      get seats() { return self.rig?.month.seats ?? []; }, get sits() { return self.rig?.month.sits; },
-      does: () => (this.rig ? M().does(on()) : null), step: (dt) => { if (this.rig) M().step?.(dt, on()); }, pose: (dt) => (this.rig && M().pose?.(dt, on())) || false,
+      get seats() { return self.rig?.month.seats ?? []; }, get sits() { return self.rig?.month.sits; }, get holds() { return self.rig?.month.holds; },
+      does: () => (this.rig ? M().does(on()) : null), step: (dt) => { if (this.rig) M().step?.(dt, on()); }, pose: (dt) => (this.rig && M().pose?.(dt, on())) || this.lean(dt),
       seated: (n) => { if (this.rig) M().seated?.(n, on()); },
       left: (id, last) => { if (last) this.done(); if (this.rig) M().left?.(on(), id, last); },
     };
     ride.deck = D; listen((on, dt) => { this.rung = on; this.hail(on, dt); });
     g.rooms.add(this.room);
+    const home = stations.find((q) => q.plan.id === 'diversey')!;
     g.quests.add({
-      id: 'flatcar', name: 'Not in service', xp: 100, x: DIVERSEY.x, z: DIVERSEY.z, look: [-259, -1384],
+      id: 'flatcar', name: 'Not in service', xp: 100, x: DIVERSEY.x, z: DIVERSEY.z, look: home.world(...home.plan.look),
       what: 'Some evenings the board at the Brown Line says NOT IN SERVICE. It stops anyway.', steps: ['Ride it to Sedgwick.'],
       count: () => { const n = this.seen(); return n ? `${n} of ${Object.keys(MONTHS).length} months` : ''; },
     });
     g.news.add({ id: 'flatcar', ad: 'RIDERS WANTED for train that is not in service.', head: () => HEADS[this.month] });
     hat({ id: 'conductor', name: 'Conductor cap', color: 0x7a1f2b, need: { count: 'flatcar:cap', text: 'Ride what is not in service in two different months' } }, cap);
+  }
+
+  private still = 0;
+  /** Whoever stands at the railing and looks out puts both hands on it. */
+  private lean(dt: number) {
+    const t = this.ride.trip!, { q } = this.s, { avatar: A } = this.g, [f, r] = this.g.input.move(), side = Math.sign(t.z) || 1;
+    if (t.seat >= 0 || t.tr.halt >= 0 || Math.hypot(f, r) > 0.1 || Math.abs(t.z) < 0.9 || Math.abs(Math.abs(t.x) - 3.55) < 0.7) { this.still = 0; return false; }
+    // The railing in the frame of the figure, which has been put in its place already. More than a third of a turn away from it nobody leans.
+    const a = (t.outside ? t.inYaw : this.g.player.yaw) + Math.PI / 2 - q.a, c = Math.cos(a), n = Math.sin(a), out = 1.31 * side - t.z; if (-n * side < 0.72) { this.still = 0; return false; }
+    if ((this.still += dt) < 0.7) return false;
+    const hand = (k: number): [number, number, number] => { const x = k * side * 0.25, z = out; return [x * c - z * n, RAIL + 0.065, x * n + z * c]; }, b = 0.012 * Math.sin(this.fleet.clock * 1.3), bar: [number, number, number] = [-c * side, 0, -n * side];
+    A.update(dt, 'ride', 0, { pose: { hip: [-0.05, 0.885, b], lean: 0.2, hands: [hand(-1), hand(1)], bar: [bar, bar], grip: [0.7, 0.7], feet: [[-0.02, 0.075, 0.12], [-0.12, 0.075, -0.12]], look: 0.02 } });
+    return true;
   }
 
   private seen() { const c = this.g.store.data.counts; return Object.keys(MONTHS).filter((m) => c[`flatcar:${m}`]).length; }
@@ -155,7 +171,7 @@ export class Flatcar {
       if (d > 2.4) continue;
       const wait = this.wait(h);
       if (!open) g.prompts.offer({ label: 'Read the board', dist: d + 0.5, act: () => { void this.evening(h); } });
-      else if (wait > 75) g.prompts.offer({ label: 'Wait for the train that is not in service', dist: d + 0.5, act: () => { this.skip(h, 40); g.hud.say(`${Math.round((wait - 40) / 60) || 1} ${Math.round((wait - 40) / 60) > 1 ? 'minutes' : 'minute'} later`); } });
+      else if (wait > 75) g.prompts.offer({ label: `Wait ${Math.round((wait - 40) / 60) || 1} min for the one not in service`, dist: d + 0.5, act: () => { this.skip(h, 40); g.hud.say(`${Math.round((wait - 40) / 60) || 1} ${Math.round((wait - 40) / 60) > 1 ? 'minutes' : 'minute'} later`); } });
       return;
     }
   }
@@ -196,6 +212,8 @@ export class Flatcar {
     for (; i < this.far.length; i++) this.far[i].root.visible = false;
   }
 
+  /** How loud wheels and wind are for somebody aboard. */
+  get noise() { return this.rig?.month.noise ?? 1; }
   /** For the suites. */
   get now() { return { rig: this.rig, scene: this.s, month: this.month, room: this.room }; }
   /** The bell is rung: whoever waits at the next platform, or at this one, hears it. */

@@ -227,10 +227,10 @@ export function december(g: Game): Month {
       // At every stop one for the collar. The first when one gets on.
       if (s.halt && s.stood > 1.1 && toss < 0 && !told.stops.has(s.halt) && told.canes < 6) { told.stops.add(s.halt); toss = 0; }
       if (s.halt || s.next === '' || g.asks) return;
-      const day = g.stage.conditions.time.getUTCMonth() === 11 && Number(new Intl.DateTimeFormat('en-US', { day: 'numeric', timeZone: 'America/Chicago' }).format(g.stage.conditions.time)), first = on.from === k;
-      if (first && T > 4.5) say(s, 'hello', day && day > 24 ? 'The roofs are done. The platforms take until New Year.' : 'I do the roofs later. Tonight I do the platforms.');
-      if (first && T > 10.5 && !told.bell) { told.bell = true; talk(g, 'Santa', 'Here. Ring it when you see a platform.', NICK); g.avatar.hold(mine); audio.tone(1396, 0.06, 0.6); g.hud.say(g.hud.how('E rings the bell', 'Ring the bell with its button', 'X rings the bell'), 4); }
-      if (!first && T > 7 && !asked && s.until > 14 && k !== 'armitage') { asked = true; said.add(key); void good(s); }
+      const first = on.from === k;
+      if (first && T > 8.6) { const d = DAY.format(g.stage.conditions.time), n = d.startsWith('12/') ? Number(d.slice(3)) : 1; say(s, 'hello', n > 24 ? 'The roofs are done. The platforms take until New Year.' : n === 24 ? 'Tonight I do the roofs. The platforms come first.' : 'I do the roofs later. Tonight I do the platforms.'); }
+      if (first && T > 14.5 && !told.bell) { told.bell = true; talk(g, 'Santa', 'Here. Ring it when you see a platform.', NICK); g.avatar.hold(mine); audio.tone(1396, 0.06, 0.6); g.hud.say(g.hud.how('E rings the bell', 'Ring the bell with its button', 'X rings the bell'), 4); }
+      if (!first && T > 9 && !asked && s.until > 14 && k !== 'armitage') { asked = true; said.add(key); void good(s); }
       if (k === 'fullerton') { if (T > 10.5) say(s, 'hat', 'Every night, right here. It has cost me two hats.'); }
       if (s.next === 'armitage' && s.until < 9) say(s, 'armitage', told.good === 'mostly' ? 'There they are. Look at them. Mostly.' : 'Armitage. Ring it twice, they pretend not to see me.');
       if (k === 'armitage') { if (T > 14) say(s, 'wood', 'Plywood. The real ones get carsick.'); if (T > 44) say(s, 'nose', 'The nose is a brake light. Regulations.'); if (s.until < 26) say(s, 'end', 'At Sedgwick I turn the lights off. Do not watch the train. Watch the roofs.'); }
@@ -275,7 +275,7 @@ export function december(g: Game): Month {
       }
       // Sleigh bells: they follow the wheels and the curves.
       jingle -= dt * (0.6 + go + abs(s.curve) * 0.8);
-      const loud = flying ? 0.35 + flight.near : (s.trip ? 0.55 : audio.near(s.q.x, s.q.z, 70)) * (0.25 + 0.75 * go) * (1 - s.out); if (jingle <= 0) { jingle = flying ? 0.36 : 0.62; if (loud > 0.02) for (let i = 0; i < 5; i++) { const f = 3300 + Math.random() * 2600; audio.tone(f, 0.0085 * loud, 0.12 + Math.random() * 0.1, 'sine', i * 0.022 + Math.random() * 0.02, 0.001); } }
+      const loud = flying ? 0.35 + flight.near : (s.trip ? 0.55 : audio.near(s.q.x, s.q.z, 70)) * (0.25 + 0.75 * go) * (1 - s.out); if (jingle <= 0) { jingle = flying ? 0.36 : 0.62; if (loud > 0.02) for (let i = 0; i < 5; i++) { const f = 3300 + Math.random() * 2600; audio.tone(f, 0.016 * loud, 0.12 + Math.random() * 0.1, 'sine', i * 0.022 + Math.random() * 0.02, 0.001); } }
       people.update(g.stage.camera.position); worn.update(people);
     },
     peek: () => ({ bell: told.bell, canes: told.canes, flying: sled.visible && !man.hidden, y: man.y }),
@@ -283,6 +283,7 @@ export function december(g: Game): Month {
     dispose: () => { hail?.(false, 0); people.dispose(); worn.dispose(); lamps.dispose(); if (told.bell && mine.parent) g.avatar.hold(null); mine.geometry.dispose(); deer.geometry.dispose(); (deer.material as THREE.MeshLambertMaterial).map?.dispose(); (deer.material as THREE.Material).dispose(); deer.dispose(); cart.geometry.dispose(); void at; void EDGE_X; },
   };
 }
+const DAY = new Intl.DateTimeFormat('en-US', { month: 'numeric', day: 'numeric', timeZone: 'America/Chicago' });
 /** Seconds after the train has left the last stop at which the sleigh does, and for how long one sees it. */
 const LIFT = 2.6, FLIGHT = 30;
 const TONES = [0xffc060, 0xff3a26, 0x35d060, 0x3f8cff, 0xffa52e];

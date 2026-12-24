@@ -134,8 +134,8 @@ export function january(g: Game): Month {
     seated: (n, s) => { const now = n === 0 && s.out === 0; if (now && !mine) { next = min(next, 3.5); say(s, 'rod', 'Here, hold this. When it pulls, you pull.'); if (!s.trip?.outside) g.player.pitch = -0.46; } if (!now && mine) { bite = null; if (haul?.who === 'me') { if (haul.k) caught.push(haul.k); haul = null; } } mine = now; },
     step: (_dt, s) => {
       if (s.halt) return; const on = s.trip!, first = on.from === s.last, H = s.tr.line.halts, i = H.findIndex((h) => h.id === s.last);
-      if (first && s.since > 4) say(s, 'since', i > 0 ? `Nothing since ${H[i - 1].name}.` : 'Nothing yet. We just put it in.');
-      if (first && s.since > 13 && s.trip!.seat < 0) say(s, 'saw', 'Sawed it myself. Drilling is for lakes.');
+      if (first && s.since > 8.6) say(s, 'since', i > 0 ? `Nothing since ${H[i - 1].name}.` : 'Nothing yet. We just put it in.');
+      if (first && s.since > 15 && s.trip!.seat < 0) say(s, 'saw', 'Sawed it myself. Drilling is for lakes.');
       if (s.last === 'armitage' && s.since > 40) say(s, 'street', 'People ask what is down there. Mostly Sheffield Avenue.');
     },
     pose: (dt, s) => {

@@ -25,6 +25,8 @@ export interface Deck {
   does(): { label: string; act: () => void } | null;
   /** What Space says while one stands, such as "Sit". */
   sits?: string;
+  /** The direction keys belong to something else on a seat: only Space gets up. */
+  holds?: boolean;
   /** Every frame, after the steps of the player. */
   step?(dt: number, t: Trip): void;
   /** Has the figure done something of its own? */
@@ -188,7 +190,7 @@ export class Ride {
     if (!t.outside) {
       const [f, r] = I.move(), m = Math.hypot(f, r);
       if (m > 0.15) {
-        if (t.seat >= 0) { if (m > 0.5) this.sit(); } else {
+        if (t.seat >= 0) { if (m > 0.5 && !t.deck?.holds) this.sit(); } else {
           const v = WALK * (I.held('ShiftLeft', 'ShiftRight') ? 1.5 : 1), s = Math.sin(P.yaw), c = Math.cos(P.yaw), wx = (-s * f + c * r) * v * dt, wz = (-c * f - s * r) * v * dt, ca = Math.cos(t.a), sa = Math.sin(t.a), dx = wx * ca - wz * sa, dz = wx * sa + wz * ca, n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.05));
           for (let i = 0; i < n; i++) { if (this.free(t.x + dx / n, t.z, open)) t.x += dx / n; if (this.free(t.x, t.z + dz / n, open)) t.z += dz / n; }
           this.step -= dt * m * 1.7;

@@ -28,6 +28,10 @@ const sitDown = async (m, h, seat) => { time(at(m, DAY[m], 19)); await meet(h); 
 { // he is done at Armitage, and turns round
   await sitDown(5, 7, -1); R.trip.x = -5.6; R.trip.z = 0; for (let k = 0; k < 1200 && R.trip.tr.t < H[8].from + 8; k++) { ride(0.1); if (k % 8 === 0) await pause(); } const p = peek(); t.ok(R.trip && p.x > 4.2, `the lawn is done at Armitage: he stands at ${p.x.toFixed(1)}`); R.end();
 }
+{ // the table: dishes stay on it, go to both ends and both sides, and a hand at the cloth brings them to the free chair
+  const seen = [9, -9, 9, -9]; let off = 0, best = 0, idle = 0; for (const how of ['idle', 'pull']) { await sitDown(11, 7, 0); for (let k = 0; k < 2600 && R.trip; k++) { const p = peek(); if (how === 'pull') { s.input.set('KeyS', p.near < 0 && k % 40 < 24); if (p.near >= 0 && k % 16 === 0 && R.trip.tr.halt < 0) press('KeyE'); } ride(0.1); if (k % 8 === 0) await pause(); if (!R.trip) break; const q = peek(); if (q.x.some((v) => !(Math.abs(v) < 2.3)) || q.z.some((v) => !(Math.abs(v) < 0.4))) off++; seen[0] = Math.min(seen[0], ...q.x); seen[1] = Math.max(seen[1], ...q.x); seen[2] = Math.min(seen[2], ...q.z); seen[3] = Math.max(seen[3], ...q.z); if (how === 'pull') best = Math.max(best, q.tasted); else idle = Math.max(idle, q.near >= 0 ? 1 : 0); } s.input.set('KeyS', false); if (R.trip) R.end(); }
+  t.ok(!off && seen[0] < -1.8 && seen[1] > 1.8 && seen[2] < -0.22 && seen[3] > 0.22 && best >= 5, `dinner: the dishes go from ${seen.map((v) => v.toFixed(2)).join(' ')} and stay on the table; ${best} of 8 tasted with a hand at the cloth, ${idle ? 'some' : 'none'} come by themselves`);
+}
 { // the sleigh: it goes up when the train has left the last stop
   time(at(12, 10, 19)); await meet(9, 12); ride(12); const y0 = peek().y, e = []; for (let k = 0; k < 6; k++) { ride(2); e.push(Math.round(peek().y - y0)); } ride(24); t.ok(e[5] > 14 && !peek().flying, `after Sedgwick the sleigh leaves the train: ${e.join(' ')} m up, and is gone in the end`);
 }

@@ -110,7 +110,7 @@ export function july(g: Game): Month {
       const on = s.trip!, fast = g.input.held('ShiftLeft', 'ShiftRight') && on.seat < 0 && hypot(...g.input.move()) > 0.5; ran = fast ? ran + dt : 0;
       if (ran > 0.35 && whistle <= 0) { ran = -6; whistle = 1.2; for (const [t, l] of [[0, 0.16], [0.24, 0.4]]) { audio.tone(2350, 0.06, l + 0.12, 'square', t, 0.01, 2400); audio.tone(2790, 0.05, l + 0.12, 'sine', t, 0.01); } g.hud.line('Lifeguard', 'No running.', 2.6); }
       if (s.halt) return; const first = on.from === s.last;
-      if (first && s.since > 5) say(s, 'hello', 'Deep end in front, shallow end behind. In the curve it is the other way round.');
+      if (first && s.since > 8.6) say(s, 'hello', 'Deep end in front, shallow end behind. In the curve it is the other way round.');
       if (s.last === 'fullerton' && s.since > 16) say(s, 'rule', 'No diving. No ball games. No getting off in the pool.');
       if (s.last === 'armitage' && s.since > 24 && s.since < 32) say(s, 'curve', 'Curve. Everybody hold on to something that floats.');
       if (s.last === 'armitage' && s.since > 92) say(s, 'back', 'Same water every year. Hardly any left.');

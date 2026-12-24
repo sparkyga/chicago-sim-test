@@ -91,8 +91,8 @@ export function october(g: Game): Month {
   const bulbs: Bulb[] = BAND.map(([x, z, a, what], i) => { const d = what === 'bass' ? 0.93 : (what === 'cello' ? 0.98 : 0.72) - 0.02; return { at: [x + cos(a) * d, FLOOR + (what === 'bass' ? 1.38 : 1.165), z - sin(a) * d + (what === 'bass' ? 0.22 : 0)], tone: 6, size: 0.85, turn: gone(i) }; }); bulbs.push({ at: [CHAIR.x - 0.66, FLOOR + 1.18, CHAIR.z + 0.4], tone: 6, size: 0.85, turn: 0.99 });
 
   let mt = (Date.now() / 1000) % LONG, held = 0, struck = -1, ting = -9, near = 0, gaze = 0, nod = 0, sits = false, lap = -1, out = 0; const left = () => BAND.filter((_, i) => out < gone(i)).length;
-  const lev = (n: number) => () => near * n * (left() / 11) ** 0.5, melody = new Tune([line(TUNE, 0, 1)], BPM, bowed(lev(0.038), 2.6)), reed = new Tune([line(SONG, 0, 1)], BPM, (f, s, v, t) => { const L = v * near * 0.02 * (out > 0.35 ? 0 : 1); audio.tone(f, L, s + 0.1, 'sine', t, 0.07); audio.tone(f * 3, L * 0.35, s * 0.9, 'sine', t, 0.08); audio.tone(f * 5, L * 0.12, s * 0.7, 'sine', t, 0.08); });
-  const oom = new Tune([line(CHORDS.map((c, i) => (c === '-' ? '.:3' : i === 31 ? `${UPPER[c]}:3` : `.:1 ${UPPER[c]}:1 ${UPPER[c]}:1`)).join(' '), 0, 1)], BPM, bowed(lev(0.0125), 3.2, 0.6)), low = new Tune([line(CHORDS.map((c, i) => (c === '-' ? '.:3' : `${ROOT[c][i % 2]}:${i === 31 ? 3 : 2} ${i === 31 ? '' : '.:1'}`)).join(' '), 0, 1)], BPM, (f, s, v, t) => { const L = v * near * 0.055; audio.tone(f * 2, L * 0.45, s * 0.8, 'triangle', t, 0.03); audio.tone(f, L, s, 'triangle', t, 0.03); });
+  const lev = (n: number) => () => near * n * (left() / 11) ** 0.5, melody = new Tune([line(TUNE, 0, 1)], BPM, bowed(lev(0.095), 2.6)), reed = new Tune([line(SONG, 0, 1)], BPM, (f, s, v, t) => { const L = v * near * 0.045 * (out > 0.35 ? 0 : 1); audio.tone(f, L, s + 0.1, 'sine', t, 0.07); audio.tone(f * 3, L * 0.35, s * 0.9, 'sine', t, 0.08); audio.tone(f * 5, L * 0.12, s * 0.7, 'sine', t, 0.08); });
+  const oom = new Tune([line(CHORDS.map((c, i) => (c === '-' ? '.:3' : i === 31 ? `${UPPER[c]}:3` : `.:1 ${UPPER[c]}:1 ${UPPER[c]}:1`)).join(' '), 0, 1)], BPM, bowed(lev(0.034), 3.2, 0.6)), low = new Tune([line(CHORDS.map((c, i) => (c === '-' ? '.:3' : `${ROOT[c][i % 2]}:${i === 31 ? 3 : 2} ${i === 31 ? '' : '.:1'}`)).join(' '), 0, 1)], BPM, (f, s, v, t) => { const L = v * near * 0.12; audio.tone(f * 2, L * 0.45, s * 0.8, 'triangle', t, 0.03); audio.tone(f, L, s, 'triangle', t, 0.03); });
   const R4 = new THREE.Matrix4(), Q4s = new THREE.Quaternion(), all = [melody, reed, oom, low];
   const hit = (s: Scene) => {
     ting = 0; for (const [f, l, d] of [[4186, 0.045, 1.8], [5587, 0.026, 1.3], [8372, 0.012, 0.8], [2793, 0.012, 0.6]]) audio.tone(f, l, d, 'sine', 0, 0.001);
@@ -114,7 +114,7 @@ export function october(g: Game): Month {
   }; });
 
   return {
-    id: 10, root, world, bulbs, tones: [0xffb45a, 0xffa94a, 0xffb45a, 0xffc070, 0xffa94a], light: 0xffb870, wave: 0.1, sits: 'Sit',
+    id: 10, root, world, bulbs, tones: [0xffb45a, 0xffa94a, 0xffb45a, 0xffc070, 0xffa94a], light: 0xffb870, wave: 0.1, noise: 0.3, sits: 'Sit',
     free: (x, z) => { if (hypot(x - CHAIR.x, z - CHAIR.z) < 0.36 || hypot(x - CHAIR.x + 0.66, z - CHAIR.z - 0.4) < 0.26) return false; if (abs(x) < 2.9) return abs(z) < 0.26; if (x < -4.25) return z < -0.45 && x > -5.3 && z > -1.0 ? x > -5.2 : abs(z) > 0.62 && x > -4.7; if (x > 4.4) return x < 6.05 || abs(z) < 0.3; return !lane(x) || abs(z) < 1.1; },
     seats: [[CHAIR.x, CHAIR.z, PI, 0]],
     does: (s) => { if ((s.halt && s.stood > 0.5) || s.out > 0) return null; if (s.trip!.seat === 0) return { label: 'Strike the triangle', act: () => { if (ting > 0.25 || ting < 0) hit(s); } }; return hypot(s.me.x - CHAIR.x, s.me.z - CHAIR.z) < 1.9 ? { label: 'Take the twelfth chair', act: () => s.sit(0) } : null; },
