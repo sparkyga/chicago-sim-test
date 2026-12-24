@@ -1,6 +1,7 @@
 import { M } from '../../game/art';
 import { C } from '../../world/classes';
 import { Bay } from './bay';
+import { PALE, apron } from './corner';
 import { Kit, PAINT, Signs, UP, shade } from './kit';
 import { BOARD, DECK_Y, FENCE, MAST, SCREENS, SHEFFIELD_X, TERRACE_Y, along, fieldY, lengthOf, type P2 } from './plan';
 import { yardY } from './ground';
@@ -341,20 +342,21 @@ function patio(K: Kit) {
 
 // ---------------------------------------------------------------- boards
 /** Outline of the scoreboard behind its face, from the end by the left field line round the back. */
-const SHELL: P2[] = [[-392.55, -3212.1], [-391.4, -3213.26], [-387.07, -3212.3], [-383.18, -3209.97], [-378.71, -3205.44], [-375.92, -3200.24], [-375.29, -3198.05], [-376.58, -3197.16]];
+export const SHELL: P2[] = [[-392.55, -3212.1], [-391.4, -3213.26], [-387.07, -3212.3], [-383.18, -3209.97], [-378.71, -3205.44], [-375.92, -3200.24], [-375.29, -3198.05], [-376.58, -3197.16]];
 /** Frames of the scoreboard, its clock and mast, and of both video boards. The faces themselves are in faces.ts. The scoreboard is hollow. */
 export function boards(): Kit {
   const K = new Kit(), D = K.draw, { y0, y1, half } = BOARD, green = 0x1f4d38, back = shade(green, 1.1), P = (e: number, p: number, y: number) => { const q = boardAt(e, p); return K.w(q[0], y, q[1]); };
   // Face: a thin wall. The painted sheet hangs 5 cm in front of it.
   for (const [a, b, lo, hi] of PANES) { D.quad(P(a, 0, lo), P(b, 0, lo), P(b, 0, hi), P(a, 0, hi), green, M.BOARDS); D.quad(P(b, -0.12, lo), P(a, -0.12, lo), P(a, -0.12, hi), P(b, -0.12, hi), shade(green, 0.7), M.BOARDS); } // around two small openings to look out of
   K.block([xz(P(-half, 0, 0)), xz(P(half, 0, 0)), xz(P(half, -0.12, 0)), xz(P(-half, -0.12, 0))], y0, y1);
-  for (let i = 0; i + 1 < SHELL.length; i++) { const B = Bay.world(K, SHELL[i + 1], SHELL[i]); B.rect(0, B.w, y0, y1 + 0.12, 0, back, M.CORRUGATED).back(0, B.w, y0, y1, -0.1, shade(green, 0.6), M.BOARDS); B.solid(0, B.w, y0, y1, -0.1, 0); }
+  for (let i = 0; i + 1 < SHELL.length; i++) { const B = Bay.world(K, SHELL[i + 1], SHELL[i]); B.rect(0, B.w, y0, y1 + 0.12, 0, PALE).box(0, B.w, y0 - 0.02, y0 + 0.16, 0, 0.07, shade(PALE, 0.86)).box(0, B.w, y1 - 0.06, y1 + 0.14, 0, 0.07, shade(PALE, 0.86)); for (let u = 0.45; u < B.w; u += 0.9) B.box(u - 0.02, u + 0.02, y0, y1 + 0.1, 0, 0.03, shade(PALE, 0.93), 0, 'ktb'); B.back(0, B.w, y0, y1, -0.1, shade(green, 0.6), M.BOARDS); B.solid(0, B.w, y0, y1, -0.1, 0); }
   const top = SHELL.map((p) => K.w(p[0], y1 + 0.12, p[1])), low = SHELL.map((p) => K.w(p[0], y0, p[1]));
   for (let i = 1; i + 1 < SHELL.length; i++) { D.quad(top[0], top[i + 1], top[i], top[i], shade(green, 1.2)); D.quad(low[0], low[i], low[i + 1], low[i + 1], shade(green, 0.8), M.BOARDS); D.quad(K.w(SHELL[0][0], y0 + 0.1, SHELL[0][1]), K.w(SHELL[i + 1][0], y0 + 0.1, SHELL[i + 1][1]), K.w(SHELL[i][0], y0 + 0.1, SHELL[i][1]), K.w(SHELL[i][0], y0 + 0.1, SHELL[i][1]), PAINT.wood, M.BOARDS); D.quad(K.w(SHELL[0][0], y1, SHELL[0][1]), K.w(SHELL[i][0], y1, SHELL[i][1]), K.w(SHELL[i + 1][0], y1, SHELL[i + 1][1]), K.w(SHELL[i + 1][0], y1, SHELL[i + 1][1]), shade(green, 0.6), M.BOARDS); K.floors.tri3([SHELL[0][0], y1 + 0.12, SHELL[0][1]], [SHELL[i][0], y1 + 0.12, SHELL[i][1]], [SHELL[i + 1][0], y1 + 0.12, SHELL[i + 1][1]], 0.12, C.DECK).tri3([SHELL[0][0], y0 + 0.1, SHELL[0][1]], [SHELL[i][0], y0 + 0.1, SHELL[i][1]], [SHELL[i + 1][0], y0 + 0.1, SHELL[i + 1][1]], 0.1, C.DECK); }
   for (const y of [y0, y1]) { K.bar(P(-half - 0.1, 0.06, y), P(half + 0.1, 0.06, y), 0.22, shade(green, 1.25), 0, 3); } for (const e of [-half, half]) K.bar(P(e, 0.06, y0), P(e, 0.06, y1), 0.22, shade(green, 1.25));
   // Legs, braces and a walkway in front for whoever changes the plates.
-  for (const e of [-9.8, -5, 0, 5, 9.8]) for (const p of [-0.6, -4]) { if (p < -1 && Math.abs(e) > 6) continue; const a = P(e, p, 0); D.box(a[0], (DECK_Y + y0) / 2, a[2], 0.34, y0 - DECK_Y, 0.34, GREEN, 0, 'tb'); K.post(a[0], a[2], 0.24, DECK_Y - 0.5, y0); }
+  for (const e of [-9.8, -5, 0, 5, 9.8]) for (const p of [-0.6, -4]) { if (p < -1 && Math.abs(e) > 6) continue; const a = P(e, p, 0); D.box(a[0], (DECK_Y + y0) / 2, a[2], 0.34, y0 - DECK_Y, 0.34, p < -1 ? 0xd6d2c4 : GREEN, 0, 'tb'); K.post(a[0], a[2], 0.24, DECK_Y - 0.5, y0); }
   for (const e of [-9.8, -5, 0, 5]) { K.bar(P(e, -0.6, 20.8), P(e + 4.9, -0.6, y0), 0.12, GREEN).bar(P(e + 4.9, -0.6, 20.8), P(e, -0.6, y0), 0.12, GREEN); }
+  apron(K, SHELL); for (const [a, b] of [[-5, 0], [0, 5]]) { K.bar(P(a, -4, 19.4), P(b, -4, 19.4), 0.3, 0xd6d2c4); K.bar(P(a, -4, 17.6), P((a + b) / 2, -4, 19.4), 0.16, 0xd6d2c4).bar(P(b, -4, 17.6), P((a + b) / 2, -4, 19.4), 0.16, 0xd6d2c4); }
   // Clock: a drum on the top edge. Its face and hands are in faces.ts.
   { const c = BOARD.clock, n = 28, R = c.r + 0.2; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, b = ((i + 1) / n) * Math.PI * 2, q = (t: number, p: number) => P(Math.cos(t) * R, p, c.y + Math.sin(t) * R); D.quad(q(a, 0.1), q(a, -0.55), q(b, -0.55), q(b, 0.1), green); D.quad(P(0, 0.1, c.y), q(a, 0.1), q(b, 0.1), q(b, 0.1), green); D.quad(P(0, -0.55, c.y), q(b, -0.55), q(a, -0.55), q(a, -0.55), back); } D.box(P(0, -0.2, 0)[0], y1 + 0.2, P(0, -0.2, 0)[2], 1.2, 0.5, 1.2, green, 0, 'b'); const g = P(0, -0.2, 0); K.post(g[0], g[2], 1.3, y1, c.y + R); }
   { const x = MAST.x - K.x, z = MAST.z - K.z; D.cyl(x, z, MAST.y0, MAST.y1, 0.11, 0.06, 8, 0xe9e8e2); D.ball(x, MAST.y1 + 0.1, z, 0.14, 0.14, 0.14, 8, PAINT.brass); K.bar([x - 0.73 * MAST.half, MAST.yard, z - 0.683 * MAST.half], [x + 0.73 * MAST.half, MAST.yard, z + 0.683 * MAST.half], 0.09, 0xe9e8e2); for (const s of [-1, 1]) K.strip([x, MAST.y1 - 1.6, z], [x + 0.73 * MAST.half * s, MAST.yard, z + 0.683 * MAST.half * s], 0.02, [BOARD.nx, 0, BOARD.nz], 0xb9b7ae); K.post(x, z, 0.14, MAST.y0 - 0.5, MAST.y1); }

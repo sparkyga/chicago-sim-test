@@ -21,14 +21,14 @@ export function centerOnHalsted(k: Kit) {
   // The long side: ribbon window at the sidewalk, plain stone, glass above.
   wall(-3191.5); { const L = 30.6; curtain(D, 0.05, 0.75, 2.9, -L / 2 + 1, L / 2 - 1, 15, 1, { seed: 4, lit: 0.8, glass: 0x3f4f55 }); curtain(D, 0.05, 5.6, 11.3, -L / 2 + 0.3, L / 2 - 0.2, 17, 3, { seed: 5, lit: 0.45 }); D.box(0.12, 5.5, 0, 0.28, 0.2, L, metal, 0, 'k'); D.box(0.12, 11.5, 0, 0.36, 0.26, L, metal, 0, 'k'); for (let i = 1; i < 12; i++) D.box(0.02, 4.2, -L / 2 + (L * i) / 12, 0.05, 2.4, 0.03, 0xb7b0a0, 0, 'k');
     // The banner by the old front.
-    p.board(3.6, 6.2, (c, w, h) => { box(c, 0, 0, w, h, '#16181b'); RAINBOW.forEach((q, i) => box(c, w * 0.06, h * (0.06 + i * 0.095), w * 0.88, h * 0.088, `#${q.toString(16).padStart(6, '0')}`)); ['LIFE', 'HEALING', 'SUNLIGHT', 'NATURE', 'SERENITY', 'SPIRIT'].forEach((t, i) => write(c, t, w / 2, h * (0.104 + i * 0.095), w * 0.74, h * 0.055, '#ffffff', { weight: 700 })); write(c, 'COME ON IN', w / 2, h * 0.76, w * 0.8, h * 0.1, '#ffffff'); write(c, 'THERE IS A ROOF GARDEN', w / 2, h * 0.88, w * 0.8, h * 0.05, '#ffffff', { weight: 600 }); }, 0.22, 7.2, 12.6, { px: 90 }); D.box(0.16, 7.2, 12.6, 0.08, 6.3, 3.7, 0x16181b, 0, 'k'); }
+    p.board(3.6, 6.2, (c, w, h) => { box(c, 0, 0, w, h, '#16181b'); RAINBOW.forEach((q, i) => box(c, w * 0.06, h * (0.06 + i * 0.095), w * 0.88, h * 0.088, `#${q.toString(16).padStart(6, '0')}`)); ['LIFE', 'HEALING', 'SUNLIGHT', 'NATURE', 'SERENITY', 'SPIRIT'].forEach((t, i) => write(c, t, w / 2, h * (0.104 + i * 0.095), w * 0.74, h * 0.055, '#ffffff', { weight: 700 })); write(c, 'COME ON IN', w / 2, h * 0.76, w * 0.8, h * 0.1, '#ffffff'); write(c, 'THERE IS A ROOF GARDEN', w / 2, h * 0.88, w * 0.8, h * 0.05, '#ffffff', { weight: 600 }); }, 0.22, 7.2, 12.6, { px: 90, on: true }); D.box(0.16, 7.2, 12.6, 0.08, 6.3, 3.7, 0x16181b, 0, 'k'); }
   // The entrance: a grey block on the corner with the name in thin letters, doors on both streets.
   wall(-3214.9); {
     const L = 15; D.box(0.45, 2.15, -4.6, 0.9, 4.5, 6, slab, 0, 'kb'); D.box(0.45, 4.35, -4.6, 1.1, 0.22, 6.2, 0x5d6367, 0); p.block([[0, -7.6], [0.9, -7.6], [0.9, -1.6], [0, -1.6]], -0.4, 4.5);
-    p.board(4.4, 2.7, (c, w, h) => { box(c, 0, 0, w, h, '#50565a'); for (let i = 0; i < 4; i++) { lamplight(c, w * (0.02 + i * 0.245), h * 0.03, w * 0.225, h * 0.95, '#4c5a60'); box(c, w * (i % 2 ? 0.035 + i * 0.245 : 0.215 + i * 0.245), h * 0.35, w * 0.012, h * 0.35, '#e6e9ea'); } }, 0.92, 1.4, -4.6, { px: 80 });
-    p.board(5.6, 0.62, (c, w, h) => { box(c, 0, 0, w, h, '#767c80'); write(c, 'CENTER ON HALSTED', w / 2, h / 2, w * 0.94, h * 0.74, '#eef1f1', { weight: 600, lit: true }); }, 0.92, 3.55, -4.6, { px: 120 });
+    p.board(4.4, 2.7, (c, w, h) => { box(c, 0, 0, w, h, '#50565a'); for (let i = 0; i < 4; i++) { lamplight(c, w * (0.02 + i * 0.245), h * 0.03, w * 0.225, h * 0.95, '#4c5a60'); box(c, w * (i % 2 ? 0.035 + i * 0.245 : 0.215 + i * 0.245), h * 0.35, w * 0.012, h * 0.35, '#e6e9ea'); } }, 0.92, 1.4, -4.6, { px: 80, on: true });
+    p.board(5.6, 0.62, (c, w, h) => { box(c, 0, 0, w, h, '#767c80'); write(c, 'CENTER ON HALSTED', w / 2, h / 2, w * 0.94, h * 0.74, '#eef1f1', { weight: 600, lit: true }); }, 0.92, 3.55, -4.6, { px: 120, on: true });
     curtain(D, 0.06, 0.4, 3.9, -1.4, L / 2 - 0.2, 5, 1, { seed: 8, lit: 0.9, glass: 0x55666d });
-    p.board(1.7, 8.4, (c, w, h) => { box(c, 0, 0, w, h, '#c0508f'); c.fillStyle = '#f2b53c'; c.beginPath(); c.arc(w * 0.5, h * 0.3, w * 0.4, 0, 7); c.fill(); c.fillStyle = '#d8382f'; c.beginPath(); c.arc(w * 0.62, h * 0.52, w * 0.3, 0, 7); c.fill(); c.save(); c.translate(w / 2, h * 0.8); c.rotate(-Math.PI / 2); write(c, 'WELCOME', 0, 0, h * 0.34, w * 0.5, '#ffffff'); c.restore(); }, 0.14, 11.4, -3.7, { px: 60 });
+    p.board(1.7, 8.4, (c, w, h) => { box(c, 0, 0, w, h, '#c0508f'); c.fillStyle = '#f2b53c'; c.beginPath(); c.arc(w * 0.5, h * 0.3, w * 0.4, 0, 7); c.fill(); c.fillStyle = '#d8382f'; c.beginPath(); c.arc(w * 0.62, h * 0.52, w * 0.3, 0, 7); c.fill(); c.save(); c.translate(w / 2, h * 0.8); c.rotate(-Math.PI / 2); write(c, 'WELCOME', 0, 0, h * 0.34, w * 0.5, '#ffffff'); c.restore(); }, 0.14, 11.4, -3.7, { px: 60, on: true });
   }
   { const [u, , v] = p.local(14, 0, -3222.4); p.frame(u, 0, v, Math.PI / 2); curtain(D, 0.06, 0.3, 3.9, -11, 6, 9, 1, { seed: 2, lit: 0.85, glass: 0x55666d }); D.box(0.25, 4.3, -2.6, 0.7, 0.3, 17.6, slab, 0, 'k'); p.frame(); }
   // The old front: golden terra cotta, green arched windows upstairs, a shaped parapet, green awnings over the shops.
@@ -45,7 +45,7 @@ export function centerOnHalsted(k: Kit) {
   // South end: the grocery, in plain panels.
   const shop = R(1.2, -3150.4, -3124.2); volume(p, shop, -0.6, 8.2, 0xcfcabd, CUT); volume(p, R(-17, -3150.4, -3133, 1.2), -0.6, 8.2, 0xb98f73, B);
   wall(-3137.4); { const L = 25.6; curtain(D, 0.05, 0.6, 3.9, -L / 2 + 0.6, L / 2 - 0.6, 12, 1, { seed: 31, lit: 0.95, glass: 0x4a5a55, bar: 0x5a6a5f }); D.box(0.7, 4.25, 0, 1.5, 0.16, L - 0.6, 0x5a6a5f); for (let i = 0; i < 6; i++) { D.box(0.05, 6.3, -10.4 + i * 4.16, 0.1, 2, 3.3, 0x5b7076, i % 2 ? M.WINDOW : M.GLASS, 'k'); D.box(0.09, 6.3, -10.4 + i * 4.16, 0.06, 2, 0.07, 0x5a6a5f, 0, 'k'); } D.box(0.1, 8.1, 0, 0.3, 0.3, L, 0x5a6a5f, 0, 'k');
-    p.board(8, 0.8, (c, w, h) => { box(c, 0, 0, w, h, '#2d5a44'); write(c, 'GROCERIES', w / 2, h / 2, w * 0.8, h * 0.7, '#f4efe0', { lit: true }); }, 0.3, 4.85, 0, { px: 80 }); D.box(0.16, 4.85, 0, 0.26, 0.9, 8.1, 0x2d5a44, 0, 'k'); }
+    p.board(8, 0.8, (c, w, h) => { box(c, 0, 0, w, h, '#2d5a44'); write(c, 'GROCERIES', w / 2, h / 2, w * 0.8, h * 0.7, '#f4efe0', { lit: true }); }, 0.3, 4.85, 0, { px: 80, on: true }); D.box(0.16, 4.85, 0, 0.26, 0.9, 8.1, 0x2d5a44, 0, 'k'); }
   each(p, shop, (S, l, i) => { if (i === 1) { S.box(0.05, 0.2, 0, 0.12, 0.9, l, 0x8d8577, 0, 'kb'); for (let j = 0; j < 5; j++) win(S, 0, 5.3, -l / 2 + (l * (j + 0.5)) / 5, 2.4, 1.9, { trim: 0xb7b1a3, cols: 3, rows: 1, lit: j === 2 }); } });
   p.frame();
   // Three flags in front.
@@ -57,7 +57,7 @@ export function centerOnHalsted(k: Kit) {
 
 /** Town Hall Station, 1907: dark red brick on a stone foot, green awnings, a copper cornice, and over the door an oval window with scrolls. */
 export function townHall(k: Kit) {
-  const y = k.ground(28.4, -3055.6), p = k.at(26.9, -3055.6, 0, y), D = p.draw, brick = 0x7f4334, dark = 0x6f3a2d, st = 0xc9c1ae, pale = 0xd8d1bf, copper = 0x5f8f7d, cloth = 0x4d9c90, E = 8.5;
+  const y = k.ground(28.4, -3055.6), p = k.at(26.9, -3055.6, 0, y), D = p.draw, brick = 0x7e5143, dark = 0x6d4538, st = 0xc9c1ae, pale = 0xd8d1bf, copper = 0x5f8f7d, cloth = 0x4d9c90, E = 8.5;
   const ring = mine(p, [[-4.4, -3046.4], [27, -3047.78], [26.81, -3063.35], [-4.22, -3062.72]]);
   volume(p, ring, -0.6, 10.3, brick, B, { roof: 0x9b968c, parapet: 1.3 });
   each(p, ring, (S, l, i) => {
@@ -72,7 +72,7 @@ export function townHall(k: Kit) {
       if (door) continue;
       win(S, 0.02, 3.15, z, w, 1.65, { cols: 2, rows: 1, trim: pale, lit: (j + i) % 3 === 1 }); canopy(p, 0.02, z, w + 0.35, 4, 0.95, 0.85, cloth, 0.12, 0x458c81);
       for (const e of [0.55, -0.55]) S.box(0.34, 0.75, z + e, 0.04, 0.75, 0.95, 0x2b3236, M.GLASS, 'k');
-      if (i === 0 && j === 1) { S.box(0.42, 1.35, z, 0.3, 3.5, 3.5, 0x231f1c, 0, 'kb'); for (const e of [1.6, -1.6]) { S.box(0.55, 1.4, z + e, 0.5, 3.6, 0.36, pale, CUT, 'kb'); } S.box(0.6, 3.35, z, 0.7, 0.62, 3.9, pale, CUT, 'k'); p.board(2.6, 0.42, (c, W, H) => { box(c, 0, 0, W, H, '#d8d1bf'); write(c, 'PATROL', W / 2, H / 2, W * 0.8, H * 0.82, '#5b5548', { font: SERIF, weight: 700 }); }, 0.965, 3.35, z, { px: 110 }); for (let q = 0; q < 5; q++) S.box(0.59, 1.3, z - 1.2 + q * 0.6, 0.04, 2.9, 0.5, 0x3a4a44, M.BOARDS, 'k'); }
+      if (i === 0 && j === 1) { S.box(0.42, 1.35, z, 0.3, 3.5, 3.5, 0x231f1c, 0, 'kb'); for (const e of [1.6, -1.6]) { S.box(0.55, 1.4, z + e, 0.5, 3.6, 0.36, pale, CUT, 'kb'); } S.box(0.6, 3.35, z, 0.7, 0.62, 3.9, pale, CUT, 'k'); p.board(2.6, 0.42, (c, W, H) => { box(c, 0, 0, W, H, '#d8d1bf'); write(c, 'PATROL', W / 2, H / 2, W * 0.8, H * 0.82, '#5b5548', { font: SERIF, weight: 700 }); }, 0.965, 3.35, z, { px: 110, on: true }); for (let q = 0; q < 5; q++) S.box(0.59, 1.3, z - 1.2 + q * 0.6, 0.04, 2.9, 0.5, 0x3a4a44, M.BOARDS, 'k'); }
     }
     // Copper cornice on brackets; the brick goes on above it, with blocks at the corners.
     cornice(S, 0.04, E - 0.15, 0, l, 1.05, 0.95, copper, { step: 0.62 }); S.box(0.06, 10.35, 0, 0.36, 0.2, l + 0.3, st, CUT); for (const e of [1, -1]) { S.box(-0.55, 10.55, e * (l / 2 - 0.85), 1.4, 1, 1.8, brick, B, 'b'); S.box(-0.55, 11.1, e * (l / 2 - 0.85), 1.6, 0.18, 2, st, CUT); }

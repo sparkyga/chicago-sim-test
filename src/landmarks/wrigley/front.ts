@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { DISPLAY, M } from '../../game/art';
+import { M } from '../../game/art';
 import { decalMaterial } from '../../render/materials';
 import { C } from '../../world/classes';
 import { Bay } from './bay';
@@ -12,8 +12,8 @@ import { bayWidth } from './seats';
 /** The red marquee over the main gate and the building at the Gallagher Way gate. */
 
 /** Outline of the marquee, metres from the middle of its foot, right half from the bottom up. */
-const HALF: P2[] = (() => { const r: P2[] = [[4.85, 0], [4.85, 3.2]]; for (let i = 1; i <= 5; i++) { const a = (i / 5) * Math.PI / 2; r.push([4.85 - 0.75 * Math.sin(a), 3.2 + 0.75 * (1 - Math.cos(a))]); } r.push([4.1, 5]); for (let i = 1; i <= 6; i++) { const a = (i / 6) * Math.PI / 2; r.push([4.1 - 0.95 * (1 - Math.cos(a)), 5 + 0.95 * Math.sin(a)]); } return r; })();
-const OUTLINE: P2[] = [...HALF, ...[...HALF].reverse().map(([x, y]): P2 => [-x, y])];
+const HALF: P2[] = [[4.85, 0], [4.85, 2.95], [4.62, 3.05], [4.5, 3.3], [4.62, 3.6], [4.5, 3.8], [4.4, 4.45], ...Array.from({ length: 9 }, (_, i): P2 => { const x = 4.1 * (1 - i / 8); return [x, 4.72 + 1.2 * Math.cos((x / 4.1) * Math.PI / 2) ** 0.9]; })];
+const OUTLINE: P2[] = [...HALF, ...HALF.slice(0, -1).reverse().map(([x, y]): P2 => [-x, y])];
 const FOOT = 11.95, OUT0 = S_WALL + 0.25, OUT1 = S_WALL + 1.55;
 
 export function marquee(): { K: Kit; extra: THREE.Object3D[] } {
@@ -29,8 +29,13 @@ export function marquee(): { K: Kit; extra: THREE.Object3D[] } {
   const c = e.getContext('2d')!, X = (x: number) => w / 2 + x * 100, Y = (y: number) => h - y * 100, path = (in_: number) => { c.beginPath(); OUTLINE.forEach(([x, y], i) => { const q: P2 = [X(x - Math.sign(x) * in_), Y(Math.min(5.95 - in_, Math.max(in_, y)))]; if (i) c.lineTo(...q); else c.moveTo(...q); }); c.closePath(); };
   c.fillStyle = '#bb252c'; c.fillRect(0, 0, w, h);
   c.lineJoin = 'round'; c.strokeStyle = '#f7f1e4'; c.lineWidth = 8; path(0.14); c.stroke(); c.lineWidth = 3; path(0.27); c.stroke();
-  const line = (s: string, y: number, px: number, max: number, weight = 800) => { c.fillStyle = '#fbf6ea'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `${weight} ${px}px ${DISPLAY}`; const l = c.measureText(s).width; c.save(); c.translate(w / 2, Y(y)); c.scale(Math.min(1.35, max / l), 1); c.fillText(s, 0, px * 0.04); c.restore(); };
-  line('WRIGLEY FIELD', 4.82, 150, 690); line('HOME OF', 3.72, 66, 260, 700); line('CHICAGO CUBS', 2.5, 178, 880);
+  // Letters stand one by one on an arch: `bend` is how much lower its ends are than its middle.
+  const line = (t: string, y: number, px: number, width: number, bend = 0, weight = 800) => {
+    c.font = `${weight} ${px}px Overpass, Arial, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    const l = [...t].map((q) => c.measureText(q).width + px * 0.05), k = width / l.reduce((a, b) => a + b, 0); let x = -width / 2;
+    [...t].forEach((q, i) => { const m = x + (l[i] * k) / 2, f = m / (width / 2); x += l[i] * k; c.save(); c.translate(w / 2 + m, Y(y) + bend * f * f); c.rotate(Math.atan((2 * bend * f) / (width / 2))); c.scale(k, 1); c.strokeStyle = '#7d1218'; c.lineWidth = px * 0.1; c.strokeText(q, 0, px * 0.05); c.fillStyle = '#fbf6ea'; c.fillText(q, 0, px * 0.05); c.restore(); });
+  };
+  line('WRIGLEY FIELD', 4.85, 116, 790, 62); line('HOME OF', 3.62, 60, 270, 0, 700); line('CHICAGO CUBS', 2.52, 122, 850);
   c.fillStyle = '#16120e'; c.fillRect(X(-4.45), Y(1.42), 890, 104);
   const map = new THREE.CanvasTexture(e); map.anisotropy = 4;
   const shape = new THREE.Shape(OUTLINE.map(([x, y]) => new THREE.Vector2(x, y))), g = new THREE.ShapeGeometry(shape), uv = g.getAttribute('uv') as THREE.BufferAttribute, p = g.getAttribute('position');

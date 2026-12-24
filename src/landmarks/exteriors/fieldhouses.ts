@@ -10,7 +10,7 @@ const B = M.BRICK, ST = M.STONE, CUT = M.CONCRETE, ROOF = M.SHINGLE, Q = Math.PI
 
 /** Waveland, 1931: brick and limestone under slate roofs, an arcade toward the park, and the tower with the chimes in the corner. */
 export function clockTower(k: Kit) {
-  const y = k.ground(724, -3552), p = k.at(730, -3547.4, 0.261, y), D = p.draw, st = LIME, pale = 0xded5c0, brick = 0x7d4437, slate = 0x7c8684, ivy = 0x6d5a3a, wood = 0x9a7452, E = 4.5;
+  const y = k.ground(724, -3552), p = k.at(730, -3547.4, 0.261, y), D = p.draw, st = LIME, pale = 0xded5c0, brick = 0x855a4b, slate = 0x7c8684, ivy = 0x6d5a3a, wood = 0x9a7452, E = 4.5;
   const ring: XZ[] = [[-7.9, -10.2], [-8.1, -2.6], [-3, -2.6], [-3, 3.4], [-2.2, 3.4], [-2.1, 21.6], [-2.9, 21.6], [-3, 27.6], [4.8, 27.6], [4.7, 35.4], [8.8, 35.5], [8.8, 33.2], [10.5, 33.3], [10.1, 25.7], [16.6, 25.7], [16.6, 19.2], [14.2, 19.2], [14.3, 4.5], [16.4, 4.4], [16.3, -2.6], [11.6, -2.4], [11.8, -16.9], [3.9, -16.8], [3.6, -10]], ARC = 4;
   const n = ring.length, core: XZ[] = [...ring.slice(0, 4), [0.6, 3.4], [0.6, 21.6], ...ring.slice(6)]; // the arcade is a porch, 2.7 m deep
   walls(D, core, -0.6, E, brick, B); p.block(core, -0.6, E + 0.2); flat(D, ring, E - 0.02, 0x6a5a48, M.BOARDS);
@@ -62,7 +62,7 @@ function tower(k: Kit, p: Place, brick: number, st: number, pale: number, wood: 
       D.quad([0.03, y, m + r], [0.03, y, m - r], [0.03, y + f, m - r], [0.03, y + f, m + r], 0x35584a, M.LOUVER);
       for (const e of [1, -1]) for (let i = 0; i < N; i++) { const [za, ya] = q(i / N, e), [zb, yb] = q((i + 1) / N, e), a = [0.03, ya, za], b = [0.03, yb, zb], c = [0.03, ya, m], g = [0.03, yb, m]; D.quad(c, a, b, g, 0x35584a, M.LOUVER, true); bar(D, [0.07, ya, za], [0.07, yb, zb], 0.15, pale, CUT); }
       for (const e of [1, -1]) D.box(0.07, y + f / 2, m + e * (r + 0.05), 0.16, f, 0.14, pale, CUT, 'k'); }
-    p.board(1.9, 1.9, dial(), 0.12, T - 1.75, 0, { key: 'dial', px: 130 }); D.tube([[0, T - 1.75, 0], [0.1, T - 1.75, 0]], [1.08, 1.06], 24, pale);
+    p.board(1.9, 1.9, dial(), 0.12, T - 1.75, 0, { key: 'dial', px: 130, on: true }); D.tube([[0, T - 1.75, 0], [0.1, T - 1.75, 0]], [1.08, 1.06], 24, pale);
     // Battlements between the corners.
     D.box(-0.1, T + 0.15, 0, 0.5, 0.9, free + 0.4, pale, CUT, 'b'); for (let i = 0; i < 3; i++) D.box(-0.1, T + 0.85, -free / 2 + 0.25 + (i * (free - 0.5)) / 2, 0.5, 0.6, 0.55, pale, CUT, 'b');
     const c = Math.cos(a), s = Math.sin(a), [wx, wy, wz] = p.world(x + c * 0.13, T - 1.75, z - s * 0.13);
@@ -73,7 +73,7 @@ function tower(k: Kit, p: Place, brick: number, st: number, pale: number, wood: 
     D.quad([0.42, 0, r], [0.42, 0, -r], [0.42, h, -r], [0.42, h, r], wood, M.BOARDS); for (let i = 0; i < N; i++) { const a = (Math.PI * i) / N, b = (Math.PI * (i + 1)) / N, v = (t: number, e: number, dx: number) => [dx, h + Math.sin(t) * e, Math.cos(t) * e]; D.quad([0.42, h, 0], [0.42, h, 0], v(b, r, 0.42), v(a, r, 0.42), 0x3a4146, M.WINDOW); D.quad(v(a, r, 0.52), v(a, r + 0.26, 0.52), v(b, r + 0.26, 0.52), v(b, r, 0.52), pale, CUT, true); }
     for (const s of [1, -1]) D.box(0.47, h / 2, s * (r + 0.13), 0.12, h, 0.26, pale, CUT, 'kb'); D.box(0.45, h, 0, 0.08, 0.12, r * 2, 0x5a3420, 0, 'k'); D.box(0.45, h / 2, 0, 0.05, h, 0.06, 0x5a3420, 0, 'k'); for (const y of [0.5, 1.3]) D.box(0.45, y, 0, 0.04, 0.08, r * 1.8, 0x24282a, 0, 'k'); for (const z of [-0.45, 0, 0.45]) D.box(0.46, h + 0.42, z, 0.05, 0.84, 0.05, 0x24282a, 0, 'k'); D.box(0.9, -0.12, 0, 1, 0.34, 2.9, st, CUT, 'kb');
     for (const s of [1, -1]) { D.box(0.5, 2.5, s * 1.45, 0.16, 0.4, 0.2, 0x24282a); D.ball(0.58, 2.5, s * 1.45, 0.1, 0.16, 0.1, 7, 0xffe9c0, M.LAMP); }
-    p.board(2.2, 0.36, label('WOLFORD MEMORIAL TOWER 1931', '#5b5548', '#d8d0bb', { font: SERIF, weight: 700, pad: 0.1 }), 0.42, 3.22, 0, { px: 130 }); }
+    p.board(2.2, 0.36, label('WOLFORD MEMORIAL TOWER 1931', '#5b5548', '#d8d0bb', { font: SERIF, weight: 700, pad: 0.1 }), 0.42, 3.22, 0, { px: 130, on: true }); }
   p.frame();
   flat(D, [[x0 + 0.3, z0 + 0.3], [x0 + 0.3, Z - 0.3], [X - 0.3, Z - 0.3], [X - 0.3, z0 + 0.3]], T + 0.05, 0x8f8a80, CUT); D.beam([cx, T, cz], [cx, T + 5, cz], 0.07, 0x2b2f31);
   clocks(k, FACES);
@@ -81,7 +81,7 @@ function tower(k: Kit, p: Place, brick: number, st: number, pale: number, wood: 
 
 /** Hamlin Park's field house, by Dwight Perkins: long low brick rooms with grouped windows and globe lamps on the parapet, broad brown hipped roofs over the halls behind. */
 export function hamlinHouse(k: Kit) {
-  const p = k.at(-2487, -1913, Math.PI / 4, k.ground(-2487, -1885)), D = p.draw, brick = 0x96533f, trim = 0xd9d0b8, roof = 0x75675a, frame = 0x5a5140, H = 4.9;
+  const p = k.at(-2487, -1913, Math.PI / 4, k.ground(-2487, -1885)), D = p.draw, brick = 0x966251, trim = 0xd9d0b8, roof = 0x75675a, frame = 0x5a5140, H = 4.9;
   const ring: XZ[] = [[-36.5, -28.1], [-47.2, -16.7], [-30.2, -0.3], [-32.4, 2], [-20.6, 13.5], [-15.6, 9.3], [10.8, 9.2], [11.7, 8.3], [16.4, 12.7], [18.3, 10.9], [23.3, 11], [26, 8.1], [25.9, 2.8], [27.7, 0.9], [25.8, -1.1], [26.5, -2], [38.4, 9.2], [53.9, -7], [30.7, -29.3], [14.3, -12.2], [12.7, -13.7], [-17.9, -13.3], [-19.4, -11.8]];
   volume(p, ring, -0.6, H, brick, B, { roof: 0xa49d90, parapet: 0.6 });
   each(p, ring, (S, l, i) => {
@@ -91,7 +91,7 @@ export function hamlinHouse(k: Kit) {
     const n = Math.max(1, Math.round(l / 4.6)), c = l / n;
     for (let j = 0; j < n; j++) {
       const z = -l / 2 + c * (j + 0.5), w = Math.min(3.6, c - 0.9), door = i === 5 && j === Math.floor(n / 2);
-      if (door) { S.box(0.3, 2.1, z, 0.6, 5, 4.2, brick, B, 'kb'); S.box(0.34, 4.66, z, 0.8, 0.24, 4.5, trim, CUT); p.board(2.6, 2.5, (q, W, h) => { box(q, 0, 0, W, h, '#4a3a28'); for (const e of [0, 1]) { lamplight(q, W * (0.05 + e * 0.48), h * 0.08, W * 0.42, h * 0.62); box(q, W * (e ? 0.55 : 0.43), h * 0.55, W * 0.02, h * 0.12, '#c9b27a'); } }, 0.62, 1.3, z, { px: 80 }); p.board(3.6, 0.5, label('HAMLIN PARK FIELD HOUSE', '#5a5040', '#d9d0b8', { font: SERIF, weight: 700 }), 0.62, 3.25, z, { px: 120 }); for (const e of [1, -1]) globe(S, 0.45, 4.78, z + e * 1.9, 0.5, 0.24); p.bump(0, 0.62, z - 2.1, z + 2.1, -0.5, H); S.box(1.1, -0.1, z, 1.1, 0.3, 3.4, 0xb7ad99, CUT, 'kb'); continue; }
+      if (door) { S.box(0.3, 2.1, z, 0.6, 5, 4.2, brick, B, 'kb'); S.box(0.34, 4.66, z, 0.8, 0.24, 4.5, trim, CUT); p.board(2.6, 2.5, (q, W, h) => { box(q, 0, 0, W, h, '#4a3a28'); for (const e of [0, 1]) { lamplight(q, W * (0.05 + e * 0.48), h * 0.08, W * 0.42, h * 0.62); box(q, W * (e ? 0.55 : 0.43), h * 0.55, W * 0.02, h * 0.12, '#c9b27a'); } }, 0.62, 1.3, z, { px: 80, on: true }); p.board(3.6, 0.5, label('HAMLIN PARK FIELD HOUSE', '#5a5040', '#d9d0b8', { font: SERIF, weight: 700 }), 0.62, 3.25, z, { px: 120, on: true }); for (const e of [1, -1]) globe(S, 0.45, 4.78, z + e * 1.9, 0.5, 0.24); p.bump(0, 0.62, z - 2.1, z + 2.1, -0.5, H); S.box(1.1, -0.1, z, 1.1, 0.3, 3.4, 0xb7ad99, CUT, 'kb'); continue; }
       win(S, 0, 1.25, z, w, 2.2, { cols: 4, rows: 1, trim, frame, lit: (i * 3 + j) % 3 === 0 }); S.box(0.06, 2.95, z, 0.07, 0.09, w, trim, 0, 'k'); for (let e = 1; e < 12; e++) if (e % 3) S.box(0.06, 3.2, z - w / 2 + (w * e) / 12, 0.05, 0.46, 0.04, trim, 0, 'ktb');
       if (j) { S.box(0.1, 2, z - c / 2, 0.2, 4.8, 0.62, brick, B, 'kb'); S.box(0.22, 3.55, z - c / 2, 0.06, 0.3, 0.3, trim, CUT, 'k'); if (i === 5 || i === 20) globe(S, -0.05, H + 0.1, z - c / 2, 0.55, 0.23); }
     }

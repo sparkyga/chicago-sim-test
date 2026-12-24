@@ -72,7 +72,7 @@ function outfield(K: Kit) {
 function boards(K: Kit) {
   const D = K.draw, B = BOARD, back = shade(PAINT.steel, 0.7);
   D.at(B.x - OX - (B.nx * B.depth) / 2, 0, B.z - OZ - (B.nz * B.depth) / 2, Math.atan2(B.nx, B.nz));
-  D.box(0, (B.y0 + B.y1) / 2, 0, B.half * 2, B.y1 - B.y0, B.depth, back); D.box(0, 19, 0, B.half * 1.7, 9, 0.6, shade(back, 0.6), 0, 'tb'); D.quad([-1.5, 32, 0.4], [1.5, 32, 0.4], [1.5, 35, 0.4], [-1.5, 35, 0.4], 0xe8e6da, M.SIGN);
+  D.box(0, (B.y0 + B.y1) / 2, 0, B.half * 2, B.y1 - B.y0, B.depth, back); D.quad([B.half * 0.98, B.y0, -B.depth / 2 - 0.1], [-B.half * 0.98, B.y0, -B.depth / 2 - 0.1], [-B.half * 0.98, B.y1, -B.depth / 2 - 0.1], [B.half * 0.98, B.y1, -B.depth / 2 - 0.1], 0xdcdeda); D.quad([5, 25.2, -B.depth / 2 - 0.2], [-6, 25.2, -B.depth / 2 - 0.2], [-6, 30, -B.depth / 2 - 0.2], [5, 30, -B.depth / 2 - 0.2], 0x1c2c55); D.box(0, 19, 0, B.half * 1.7, 9, 0.6, shade(back, 0.6), 0, 'tb'); D.quad([-1.5, 32, 0.4], [1.5, 32, 0.4], [1.5, 35, 0.4], [-1.5, 35, 0.4], 0xe8e6da, M.SIGN);
   D.at(0, 0, 0, 0);
   K.bar(K.w(MAST.x, MAST.y0, MAST.z), K.w(MAST.x, MAST.y1, MAST.z), 0.35, 0xe9e8e2);
   for (const s of SCREENS) {

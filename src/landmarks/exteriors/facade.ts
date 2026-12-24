@@ -85,7 +85,7 @@ export function canopy(p: Place, x: number, z: number, w: number, y: number, h: 
 /** Glass wall with a grid: `cols` by `rows` panes in slim bars. Some panes are lit at night, a few always frosted. */
 export function curtain(D: Shape, x: number, y0: number, y1: number, z0: number, z1: number, cols: number, rows: number, o: { glass?: number; bar?: number; lit?: number; seed?: number; frost?: number } = {}) {
   const { glass = 0x6c8893, bar = 0xc9cfd0, lit = 0.4, seed = 1, frost = 0x9fb2b7 } = o, w = (z1 - z0) / cols, h = (y1 - y0) / rows, r = (n: number) => { const v = Math.sin(n * 12.9898 + seed * 78.233) * 43758.5453; return v - Math.floor(v); };
-  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) { const a = z0 + w * i, b = a + w, y = y0 + h * j, q = r(i * 31 + j); D.quad([x, y, b], [x, y, a], [x, y + h, a], [x, y + h, b], q > 0.86 ? frost : q > 0.5 ? glass : ((glass >> 1) & 0x7f7f7f) + 0x202428, q < lit ? M.WINDOW : G); }
+  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) { const a = z0 + w * i, b = a + w, y = y0 + h * j, q = r(i * 31 + j); D.quad([x, y, b], [x, y, a], [x, y + h, a], [x, y + h, b], q > 0.93 ? frost : q > 0.55 ? glass : glass - 0x0a0a08, q < lit ? M.WINDOW : G); }
   for (let i = 0; i <= cols; i++) D.box(x + 0.05, (y0 + y1) / 2, z0 + w * i, 0.12, y1 - y0, 0.07, bar, 0, 'ktb');
   for (let j = 0; j <= rows; j++) D.box(x + 0.055, y0 + h * j, (z0 + z1) / 2, 0.13, j % rows ? 0.07 : 0.16, z1 - z0, bar, 0, 'k');
 }

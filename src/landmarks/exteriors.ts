@@ -61,7 +61,8 @@ export function exteriors(g: Game) {
   for (const [x, z] of O.PYLONS) clear(g, x, z, 2.2, { cars: true });
   clearWall(g, 25.8, -3212, 25.6, -3222.4); clearWall(g, 27, -3047.8, 26.8, -3063.4, 5); clear(g, 446.5, -2365, 3); clear(g, 845, -3221, 6); clear(g, 789.4, -2803.5, 4); clear(g, -966, -3757, 8);
   group(g, 'halsted1', 38, -3270, 210, O.pylons(-3420, -3150));
-  clear(g, 5, -3174, 8, { trees: false, furniture: false, buildings: true }); clear(g, 12, -3055, 7, { trees: false, furniture: false, buildings: true });
+  clear(g, 3.4, -3160, 9, { trees: false, furniture: false, buildings: true }); clear(g, 4.5, -3053, 6, { trees: false, furniture: false, buildings: true });
+  clearWall(g, 27.1, -3150.4, 26.6, -3176, 7); clearWall(g, 26, -3207, 25.7, -3222, 8); clearWall(g, 27, -3049, 26.8, -3062, 7);
   group(g, 'center', 5, -3174, 'chunk', centerOnHalsted);
   group(g, 'townhall', 12, -3055, 'chunk', townHall);
   group(g, 'halsted2', 42, -3000, 210, O.pylons(-3150, -2850));

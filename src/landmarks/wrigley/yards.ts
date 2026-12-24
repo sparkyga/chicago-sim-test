@@ -3,6 +3,7 @@ import { C } from '../../world/classes';
 import { Bay } from './bay';
 import { WAY_LEFT, WAY_RIGHT } from './bowl';
 import { SILLS, creases, split, yardY } from './ground';
+import { gateway, steelwork } from './corner';
 import { Kit, PAINT, Signs, UP, shade } from './kit';
 import { LOBBY, SERVICE, lobbyAt } from './outfield';
 import { DECK_Y, FRAMES, SHEFFIELD_X, at, type P2 } from './plan';
@@ -37,6 +38,11 @@ function stretch(K: Kit, signs: Signs, a: P2, b: P2, ground: number, top: number
   if (kind === 'gate') B.solid(0, m - half, ground - 2, top, -0.35, 0.1).solid(m + half, w, ground - 2, top, -0.35, 0.1).solid(m - half, m + half, y1, top, -0.35, 0); else B.solid(0, w, ground - 2, top, -0.35, 0.1);
   return B;
 }
+/** A stretch below the walkway: brick up to the height of a storey, open steel from there to the deck. */
+function low(K: Kit, signs: Signs, a: P2, b: P2, ground: number, kind: Kind, label: string) {
+  const top = Math.min(UNDER - 0.7, ground + 5.1), B = stretch(K, signs, a, b, ground, top, kind, label);
+  B.box(-0.008, B.w + 0.008, top - 0.02, top + 0.12, -0.42, 0.14, PAINT.stone, M.CONCRETE, 'kb'); steelwork(B, top + 0.12, UNDER, { step: B.w, pipes: 1 }); B.solid(0, B.w, top, UNDER, -0.35, 0.1);
+}
 /** Plain brick wall with a stone cap, seen from both sides. */
 function free(K: Kit, a: P2, b: P2, lo: number, top: number, th = 0.35, hole: [number, number, number, number][] = []) {
   const B = Bay.world(K, a, b);
@@ -61,19 +67,15 @@ export function yards(signs: Signs): Kit {
 function waveland(K: Kit, signs: Signs) {
   // From the corner of the bleachers back to the left field yard, so that the street is on the right.
   const a: P2 = [-385.3, -3221.05], b: P2 = [-505.4, -3218.25], n = 21, kinds: Kind[] = ['brick', 'ticket', 'poster', 'window', 'door', 'door', 'window', 'poster', 'window', 'brick', 'door', 'window', 'poster', 'window', 'brick', 'door', 'window', 'poster', 'window', 'door', 'brick'], posters = ['BLEACHERS UPSTAIRS', 'WRIGLEY FIELD', 'IVY SINCE 1937', 'HOME RUNS LAND HERE'];
-  for (let i = 0, p = 0; i < n; i++) { const q = (f: number): P2 => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], g = 5.46 + (7.34 - 5.46) * ((i + 0.5) / n); stretch(K, signs, q(i / n), q((i + 1) / n), g, UNDER, kinds[i], kinds[i] === 'poster' ? posters[p++ % 4] : ''); }
+  for (let i = 0, p = 0; i < n; i++) { const q = (f: number): P2 => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], g = 5.46 + (7.34 - 5.46) * ((i + 0.5) / n); low(K, signs, q(i / n), q((i + 1) / n), g, kinds[i], kinds[i] === 'poster' ? posters[p++ % 4] : ''); }
 }
 
 function sheffield(K: Kit, signs: Signs) {
   // North part, below the walkway.
   const a: P2 = [-367.05, SERVICE.z0], b: P2 = [-368.38, -3204.66], n = 14, kinds: Kind[] = ['poster', 'window', 'brick', 'window', 'poster', 'window', 'brick', 'door', 'door', 'window', 'poster', 'window', 'door', 'brick'], posters = ['BALL HAWKS WELCOME', 'DAY BASEBALL', 'RIGHT FIELD RULES'];
-  for (let i = 0, p = 0; i < n; i++) { const q = (f: number): P2 => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], g = 5.8 - 0.55 * ((i + 0.5) / n); stretch(K, signs, q(i / n), q((i + 1) / n), g, UNDER, kinds[i], kinds[i] === 'poster' ? posters[p++ % 3] : ''); }
+  for (let i = 0, p = 0; i < n; i++) { const q = (f: number): P2 => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], g = 5.8 - 0.55 * ((i + 0.5) / n); low(K, signs, q(i / n), q((i + 1) / n), g, kinds[i], kinds[i] === 'poster' ? posters[p++ % 3] : ''); }
   // Round the corner of Waveland, left and right of the bleacher gate.
-  for (const [p, q, kind] of [[[-368.38, -3204.66], [-372.2, -3210.65], 'window'], [[-372.2, -3210.65], [-374.78, -3213.8], 'brick'], [[-374.78, -3213.8], [-379.64, -3218.06], 'gate'], [[-379.64, -3218.06], [-385.3, -3221.05], 'poster']] as [P2, P2, Kind][]) {
-    stretch(K, signs, p, q, 5.38, UNDER, kind, kind === 'gate' ? 'BLEACHERS' : 'BLEACHERS UPSTAIRS');
-    // The walkway ends a hand's breadth inside the wall here; the top of the wall reaches under it.
-    const B = Bay.world(K, p, q); if (kind !== 'gate') B.level(0, B.w, -0.32, 0, UNDER, PAINT.brick, M.BRICK); B.level(-0.1, B.w + 0.1, -0.8, -0.3, UNDER - 0.01, PAINT.stone, M.CONCRETE).level(-0.1, B.w + 0.1, -0.8, -0.3, UNDER - 0.3, shade(PAINT.cream, 0.7), M.CONCRETE, true).back(-0.1, B.w + 0.1, UNDER - 0.3, UNDER - 0.01, -0.8, shade(PAINT.cream, 0.7), M.CONCRETE).solid(-0.1, B.w + 0.1, UNDER - 0.3, UNDER - 0.01, -0.8, -0.3);
-  }
+  for (const [p, q, kind, no] of [[[-368.38, -3204.66], [-372.2, -3210.65], 'bars', ''], [[-372.2, -3210.65], [-374.78, -3213.8], 'bars', '10'], [[-374.78, -3213.8], [-379.64, -3218.06], 'gate', ''], [[-379.64, -3218.06], [-385.3, -3221.05], 'bars', '']] as [P2, P2, 'bars' | 'gate', string][]) gateway(K, signs, p, q, kind, no);
   // The drive onto the field.
   const S = SERVICE, x0 = -376.3, x1 = -367.05, top = UNDER, D = K.draw, head = S.head;
   { const B = Bay.world(K, [x1, S.z1], [x1, S.z0]); B.rect(0, B.w, head, top, 0, PAINT.brick, M.BRICK).back(0, B.w, head, top, -0.35, PAINT.brick, M.BRICK).level(0, B.w, -0.35, 0, head, CREAM, M.CONCRETE, true).box(-0.3, B.w + 0.3, head, head + 0.3, 0, 0.12, CREAM, M.CONCRETE).solid(0, B.w, head, top, -0.35, 0); signs.put(signs.text('SERVICE GATE', 8, '#f4efe0', '#234a39', 64), B.p(B.w / 2, head + 0.85, 0.05), B.right, UP, 3.6, 0.45, true); }

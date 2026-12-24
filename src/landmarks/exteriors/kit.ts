@@ -113,8 +113,9 @@ export class Place extends Builder {
     return this;
   }
   /** Artwork `w` by `h` metres with its middle at (x, y, z), facing local +x turned by `a`. `lean` tips it back, `cut` is
-   *  for shapes on an empty ground, which must not glow at their edges. */
-  board(w: number, h: number, draw: Draw, x: number, y: number, z: number, o: { a?: number; lean?: number; px?: number; key?: string; both?: boolean; cut?: boolean } = {}) {
+   *  for shapes on an empty ground, which must not glow at their edges. `on` takes the position in the drawing frame of `frame`. */
+  board(w: number, h: number, draw: Draw, x: number, y: number, z: number, o: { a?: number; lean?: number; px?: number; key?: string; both?: boolean; cut?: boolean; on?: boolean } = {}): this {
+    if (o.on) { const [fx, fy, fz, fa] = this.turned, c = Math.cos(fa), s = Math.sin(fa); return this.board(w, h, draw, fx + c * x + s * z, fy + y, fz - s * x + c * z, { ...o, on: false, a: (o.a ?? 0) + fa }); }
     const { a = 0, lean = 0, px = 72, key, cut } = o, one = (t: number) => {
       const s = Math.sin(this.a + t), c = Math.cos(this.a + t), [X, Y, Z] = this.world(x, y, z), k = Math.cos(lean), e = Math.sin(lean);
       this.boards.add(w * px, h * px, draw, [X - this.home[0], Y - this.home[1], Z - this.home[2]], [-s * w / 2, 0, -c * w / 2], [-c * e * h / 2, k * h / 2, s * e * h / 2], key, cut);
