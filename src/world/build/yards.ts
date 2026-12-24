@@ -31,6 +31,8 @@ const SOFT = new Kinds([C.LAWN, C.GRASS, C.MEADOW, C.FLOWERS, C.DIRT]), WALK = n
 const PATHS = new Kinds([C.PATH, C.TRAIL, C.STEPS]);
 const KERB = new Kinds([C.STREET, C.PAINT_WHITE, C.PAINT_YELLOW, C.PAINT_GREEN, C.CURB, C.ALLEY]);
 const HOMES = new Set<number>([STYLE.FRAME, STYLE.BRICK, STYLE.GREYSTONE, STYLE.COURTYARD, STYLE.MODERN]), LARGE = new Set<number>([STYLE.CIVIC, STYLE.CHURCH, STYLE.TOWER_OLD, STYLE.TOWER_CONCRETE, STYLE.TOWER_GLASS]);
+/** Paper to work on for the fences, the same for every block, see cover.ts. */
+const SCRATCH = { fence: new Int16Array(512 * 512), todo: new Int32Array(512 * 512), state: new Uint8Array(512 * 512), wall: new Uint8Array(512 * 512) };
 /** Sixteen directions. */
 const ROSE = Float64Array.from({ length: 32 }, (_, i) => (i % 2 ? -Math.sin((i >> 1) * 0.3927) : Math.cos((i >> 1) * 0.3927)));
 const IRON = 0x26282a, clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -327,10 +329,10 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
    *  alley over the block, and where they come to a fence with a yard behind it that nobody has reached, that fence is left out. */
   function raise() {
     if (!tall.length) return;
-    const N = 512, fence = new Int16Array(N * N).fill(-1), todo = new Int32Array(N * N);
+    const N = 512, { fence, todo, state, wall } = SCRATCH; fence.fill(-1); state.fill(0); wall.set(cls);
     const lines = tall.map(({ A, B }, f) => { const n = Math.ceil(Math.hypot(A[0] - B[0], A[1] - B[1]) * 5), out: number[] = []; for (let k = 0; k <= n; k++) { const i = Math.floor((A[0] + ((B[0] - A[0]) * k) / n) * 2), j = Math.floor((A[1] + ((B[1] - A[1]) * k) / n) * 2), o = j * N + i; if (i > 2 && j > 2 && i < N - 3 && j < N - 3 && out[out.length - 1] !== o) { out.push(o); fence[o] = f; } } return out; });
     /** Room for a person on the four cells from o on, half a metre each: 0 none, 1 room, 2 room that somebody has reached. */
-    const state = new Uint8Array(N * N), wall = cls.slice(), look = (o: number) => { state[o] = wall[o] === C.BUILDING || wall[o + 1] === C.BUILDING || wall[o + N] === C.BUILDING || wall[o + N + 1] === C.BUILDING ? 0 : state[o] || 1; };
+    const look = (o: number) => { state[o] = wall[o] === C.BUILDING || wall[o + 1] === C.BUILDING || wall[o + N] === C.BUILDING || wall[o + N + 1] === C.BUILDING ? 0 : state[o] || 1; };
     const room = (o: number) => state[o] === 1;
     for (const l of lines) for (const o of l) wall[o] = C.BUILDING;
     // Everybody starts from hard ground. What lies beyond the border of the chunk nobody knows here, so a yard has to have its way out on this side.
