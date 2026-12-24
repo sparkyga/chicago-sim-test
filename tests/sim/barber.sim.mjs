@@ -23,7 +23,7 @@ const calm = () => { const l = [], [, y] = L(); s.run(1.2); if (G.act) l.push('s
   s.tap('KeyE'); t.ok(await answer(0), 'Sal asks what one wants'); t.ok(parlor.ajar() === 0 && heard('look at something else'), 'the light is not an answer'); t.ok(await answer(1), 'he asks again'); await rest(11);
   t.ok(heard('It is eleven at night.') && heard('Nobody gets a haircut at eleven at night.'), 'a haircut is, though nobody gets one now'); t.ok(parlor.ajar() > 0.9, 'and the door opens');
   P.yaw = B.yaw(1, 0); s.hold('KeyW', 1.2); await rest(1); t.ok(L()[0] > 0.8, `in one goes, ${L()[0].toFixed(1)} m`); await stand(3.2, 2.4); await rest(2); t.ok(parlor.ajar() === 0, 'and it is shut behind one');
-  await stand(6.9, CURTAIN.z); await rest(1.2); t.ok(parlor.drape() > 0.9, 'the curtain gives way'); s.hold('KeyW', 1.4); await rest(5); t.ok(L()[0] > IN.back && heard('you are here for a haircut'), `behind it Sal explains, ${L()[0].toFixed(1)} m in`);
+  await stand(6.9, CURTAIN.z); await rest(1.2); t.ok(parlor.drape() > 0.9, 'the curtain gives way'); s.hold('KeyW', 1.4); await rest(5); t.ok(L()[0] > IN.back && heard('you’re here for a haircut'), `behind it Sal explains, ${L()[0].toFixed(1)} m in`);
   await rest(8); const q = parlor.crew(), [sx, , sz] = B.local(q.sal.x, 0, q.sal.z); t.ok(sx > 11 && sz < 2 && q.men.every((m) => !m.p.hidden), 'and goes to his post; four men sit there');
 }
 // ---------------------------------------------------------------- a game, with every kind of button
