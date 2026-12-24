@@ -208,7 +208,7 @@ export class Fowl {
     const { P, k } = this, o = this.open;
     for (let i = 0; i < 2; i++) {
       const W = k.wings[i], z = i ? -1 : 1; if (!W.length) continue;
-      if (W.length === 1) { P.turn(W[0], 0, 0, -z * (up + out * 0)); continue; }
+      if (W.length === 1) { P.turn(W[0], 0, z * 1.25 * this.q.open, -z * up); continue; } // a wing in one piece swings out from the flank
       P.turn(W[0], twist * o, z * sweep * o, -z * (up * o + out * (1 - o)));
       P.turn(W[1], twist * 0.3 * o, -z * bend * 0.55 * o, -z * (hand * 0.35) * o);
       P.turn(W[2], twist * 0.6 * o, -z * bend * o, -z * hand * o);

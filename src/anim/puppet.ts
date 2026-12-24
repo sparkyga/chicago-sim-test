@@ -114,6 +114,7 @@ export interface Leg {
   p: [number, number, number][];
   /** The middle joint points forward, as a knee does, or back, as an elbow and a bird's ankle do. */
   knee: 1 | -1;
+  /** Half the thickness of its elbow or knee and of its wrist or hock, for lying on them. */ fat?: [number, number];
 }
 
 /** What a leg is asked to do. Lengths in metres of the finished size, seen from the animal's place. */

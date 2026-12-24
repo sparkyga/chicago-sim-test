@@ -88,16 +88,16 @@ export type Hello = 'roar' | 'bow' | 'toss' | 'bark' | 'beat' | 'hoot' | 'flap' 
 export interface Env { x: number; y: number; z: number; /** Seconds the player has been standing about. */ still: number; night: boolean; near: (x: number, z: number, range: number) => number }
 
 /** Posture of a greeting, k running from 0 to 1. Angles of neck and head are against the ground, not against each other. */
-function greet(h: Hello, k: number, t: number): Partial<Stance> {
+export function greet(h: Hello, k: number, t: number): Partial<Stance> {
   const on = Math.min(1, k * 7) * Math.min(1, (1 - k) * 5), w = Math.sin(t * 9);
   switch (h) {
     case 'roar': { const o = k < 0.62 ? (k % 0.31 < 0.24 ? 1 : 0.35) : 0.45 + 0.4 * Math.max(0, Math.sin((k - 0.62) * 48)); return { neck: (0.02 - 0.12 * o) * on, head: 0.42 * on * o, jaw: 0.62 * on * o }; }
     case 'bow': return { ff: 0.10 * on, wide: 0.8 * on, neck: -0.95 * on, head: -0.25 * on, jaw: 0.05 * on * (1 + w) };
     case 'toss': return { neck: (0.16 + 0.16 * Math.sin(t * 7)) * on, head: (0.3 + 0.36 * Math.sin(t * 7 + 0.5)) * on, jaw: 0.18 * on * Math.max(0, w), ears: -0.3 * on };
-    case 'beat': return { pitch: 0.72 * on, hip: 0.12 * on, bx: -0.05 * on, neck: -0.2 * on, head: 0.08 * on, hr: on, hl: on, hx: 0.26, hy: -0.24, hz: 0.34, beat: k > 0.12 && k < 0.72 ? 0.16 * Math.sin(t * 34) : 0 };
+    case 'beat': return { pitch: 0.80 * on, hip: 0.08 * on, bx: -0.05 * on, neck: -0.2 * on, head: 0.12 * on, hr: on, hl: on, hx: 0.60, hy: -0.34, hz: 0.14, beat: k > 0.12 && k < 0.76 ? 0.17 * Math.sin(t * 34) : 0 };
     case 'hoot': return { pitch: 0.16 * on, neck: 0.2 * on, head: 0.45 * on, jaw: 0.4 * on * (0.5 + 0.5 * Math.sin(t * 12)), rise: 0.04 * on * Math.abs(Math.sin(t * 8)) };
     case 'hop': return { neck: 0.15 * on, head: 0.1 * on, rise: 0.42 * Math.max(0, Math.sin(k * TAU * 2)) * on, hr: 1, hl: 1, hx: 0.34, hy: -0.2 };
-    case 'rear': return { pitch: 1.05 * on, bx: -0.05 * on, neck: -0.35 * on, head: 0.1 * on, hr: on, hl: on, hx: 0.34 + 0.03 * w, hy: -0.52, beat: 0.05 * w, jaw: 0.2 * on * Math.max(0, w) };
+    case 'rear': return { pitch: 1.30 * on, bx: -0.05 * on, rise: 0.10 * on, neck: -0.55 * on, head: 0.1 * on, hr: on, hl: on, hx: 0.34 + 0.03 * w, hy: -0.52, beat: 0.05 * w, jaw: 0.2 * on * Math.max(0, w) };
     case 'howl': return { neck: 0.55 * on, head: 1.05 * on, jaw: 0.24 * on, ears: -0.4 * on };
     case 'call': return { neck: 0.12 * on, head: 0.38 * on, jaw: 0.34 * on };
     case 'slap': return { tail: (k < 0.2 ? 0.9 : k < 0.3 ? -0.5 : 0) * on, curl: (k < 0.2 ? 0.25 : 0) * on, neck: 0.15 * on, head: 0.15 * on };
@@ -106,14 +106,14 @@ function greet(h: Hello, k: number, t: number): Partial<Stance> {
   }
 }
 /** The same for birds. */
-function salute(h: Hello, k: number, t: number, kind: string): Partial<Bearing> {
+export function salute(h: Hello, k: number, t: number, kind: string): Partial<Bearing> {
   const on = Math.min(1, k * 7) * Math.min(1, (1 - k) * 5), w = Math.sin(t * 9);
-  if (h === 'spread') return { ...bearing('stand', t, NOBONES, 1, false), wing: on * (0.85 + 0.14 * Math.sin(t * 5)), open: 0, hy: 0.04 * on, lean: -0.05 * on, yaw: 0.35 * Math.sin(t * 2.2) * on, jaw: 0.1 * on };
+  if (h === 'spread') return { ...bearing('stand', t, NOBONES, 1, false), wing: on * (0.35 + 0.28 * Math.sin(t * 5)), open: on, hy: 0.04 * on, lean: -0.05 * on, yaw: 0.35 * Math.sin(t * 2.2) * on, jaw: 0.1 * on };
   if (kind === 'penguin') return { wing: on * (0.6 + 0.3 * Math.sin(t * 14)), hy: 0.10 * on, pitch: 0.75 * on, jaw: 0.2 * on };
-  return { wing: on * (0.7 + 0.65 * Math.sin(t * 14)), lean: 0.28 * on, hy: 0.06 * on, pitch: 0.12 * on, jaw: 0.2 * on * Math.max(0, w), tail: 0.2 * on };
+  return { wing: on * (0.25 + 0.85 * Math.sin(t * 15)), open: on, lean: 0.28 * on, hy: 0.06 * on, pitch: 0.12 * on, jaw: 0.2 * on * Math.max(0, w), tail: 0.2 * on };
 }
 const NOBONES = null as never;
-const LONG: Partial<Record<Hello, number>> = { roar: 5.4, howl: 3.8, beat: 3.2, bow: 3.6, rear: 3.4, spread: 3.4, hop: 1.7 };
+export const LONG: Partial<Record<Hello, number>> = { roar: 5.4, howl: 3.8, beat: 3.2, bow: 3.6, rear: 3.4, spread: 3.4, hop: 1.7 };
 
 /** One animal going about its day. */
 export class Animal {
@@ -159,7 +159,10 @@ export class Animal {
   /** Height of its feet: on the ground, or hanging in the water where that is deeper. */
   private foot(x: number, z: number) { const g = this.yard.ground(x, z), w = this.h.float === undefined ? null : this.yard.water(x, z); return (w === null ? g : Math.max(g, w - this.h.float! * this.size)) + (this.h.lift ?? 0) * this.size; }
 
-  private pick(act: Act, seconds: number) { this.act = act; this.left = seconds; if (this.rig instanceof Quad) this.want = stance(this.h.way, act, this.body.bones as Skeleton); }
+  private pick(act: Act, seconds: number) { this.act = act; this.left = seconds; this.pose(); }
+  /** What its body does for that at the moment. */
+  private pose() { if (this.rig instanceof Quad) this.want = stance(this.h.way, this.act, this.body.bones as Skeleton, this.t, this.rig.m.sits); }
+  private odd = false;
   /** Where the middle between hips and shoulders is. */
   private mid(): [number, number, number] { const b = this.beast, m = this.body.mid * this.size; return [b.x + Math.cos(b.a) * m, b.y, b.z - Math.sin(b.a) * m]; }
   /** Ground under a foot. */
@@ -224,7 +227,7 @@ export class Animal {
     }
     if (!this.goal) { if (!this.turned) this.spin -= this.spin * Math.min(1, dt * 5); b.a += this.spin * dt; } this.turned = false;
     if (R instanceof Quad) {
-      const w = this.mix; for (const n in w) delete w[n as keyof Stance]; Object.assign(w, this.v > 0.05 ? going(h.way, this.fast) : null, this.want);
+      if ((this.odd = !this.odd)) this.pose(); const w = this.mix; for (const n in w) delete w[n as keyof Stance]; Object.assign(w, this.v > 0.05 ? going(h.way, this.fast) : null, this.want);
       if (this.v > 0.05 && h.way === 'hopper') Object.assign(w, going('hopper', this.fast));
       if (R.afloat) { w.neck = (w.neck ?? 0) + 0.25; w.head = 0.12; w.dip = 0; }
       if (k >= 0) { // a greeting goes on top of whatever it was doing

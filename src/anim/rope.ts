@@ -17,6 +17,7 @@ export class Rope {
   readonly n: number; readonly long: number;
   /** Joints from the root to the skull, on the resting body. */
   readonly p: Float64Array;
+  /** The ground, on the resting body: every point has to lie on the side the normal (first three) shows to, at this distance or more, and half its own thickness. */ floor: [number, number, number, number] | null = null;
   private readonly links: number[]; private readonly rest: Float64Array; private readonly bend: Float64Array; private readonly gap: Float64Array; private readonly from: [number, number, number];
   private readonly d: Float64Array; private readonly s: Float64Array; private fresh = true;
   private readonly held: number[]; private readonly still: number[]; private readonly root: number; private readonly skull: number; private readonly stiff: number; /** Share of its length that shows. */ private k = 1;
@@ -55,6 +56,7 @@ export class Rope {
       if (n > 1) { const l = L[n - 1] * K; p[m - 3] += (p[m] - ux * l - p[m - 3]) * b; p[m - 2] += (p[m + 1] - uy * l - p[m - 2]) * b; p[m - 1] += (p[m + 2] - uz * l - p[m - 1]) * b; }
       for (let i = 1; i < n && i <= this.still.length; i++) { const w = this.still[i - 1]; for (let c = i * 3; c < i * 3 + 3; c++) p[c] += (R[c] - p[c]) * w; }
       if (this.o.trunk) for (let i = 1; i < n; i++) { const o = i * 3, [q, , ax, ay] = this.near(p[o], p[o + 1], p[o + 2]), g = gap[i]; if (q < g) { const e = q > 1e-6 ? g / q : 1; p[o] = ax + (p[o] - ax) * e; p[o + 1] = q > 1e-6 ? ay + (p[o + 1] - ay) * e : ay + g; p[o + 2] *= e; } }
+      const f = this.floor; if (f) for (let i = 1; i < n; i++) { const o = i * 3, e = f[3] + (this.o.thick?.[i] ?? 0) * 0.92 - (f[0] * p[o] + f[1] * p[o + 1] + f[2] * p[o + 2]); if (e > 0) { p[o] += f[0] * e; p[o + 1] += f[1] * e; p[o + 2] += f[2] * e; } }
       this.pull(1); this.pull(-1);
     }
     for (let i = 0; i < 3; i++) { this.pull(1); this.pull(-1); }

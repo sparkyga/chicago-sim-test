@@ -3,6 +3,8 @@ import { KINDS } from '../../src/landmarks/zoo/kinds';
 import { bonesOf, Body, isBird } from '../../src/landmarks/zoo/body';
 import { bearing } from '../../src/anim/poise';
 import { birdAct, going, stance } from '../../src/landmarks/zoo/stances';
+import { MANNERS } from '../../src/landmarks/zoo/manners';
+import { greet, LONG, salute } from '../../src/landmarks/zoo/life';
 import { Bird, Critter } from '../../src/landmarks/animals/moves';
 import { BUILDS, FRAMES, LOOKS } from '../../src/landmarks/animals/kinds';
 import { lookOf } from '../../src/landmarks/animals/looks';
@@ -12,7 +14,7 @@ import { sheet, steps } from './strips.mjs';
 const made = {};
 export function animal(kind, look = 0) {
   const b = (made[`${kind}${look}`] ??= new Body(kind, KINDS[kind].look[look]()));
-  return { model: b.model, bones: b.bones, way: KINDS[kind].way, name: kind, body: b };
+  return { model: b.model, bones: b.bones, way: KINDS[kind].way, name: kind, body: b, sits: MANNERS[kind]?.sits };
 }
 const mix = (a, b, k) => a + (b - a) * k;
 /** The skin as it is now. */
@@ -36,7 +38,7 @@ export function quad(A, plan, seconds, { dt = 1 / 120, warm = 2, ground = () => 
     if (seal) { q.dry = !!o.dry; q.rests = !!o.rests; q.update(dt, v, a, o.pitch ?? 0, o.roll ?? 0); } else q.update(dt, x, ground(x, z), z, a, ground);
     if (i < 0) continue;
     if (seal) { const h = q.P.at(k.front[3], 0.86, 0.036, 0), e = q.P.at(k.back[3], -1.05, 0, 0); F.push({ t, x, y: 0, z, a, feet: [], marks: [[h.x + x, h.y, h.z + z]], skin: skin(A.model, q.P, x, 0, z), rate: 1, say: o.say }); continue; }
-    const P = q.P, S = q.S, y = ground(x, z), s = k.soles, at = (i) => { const l = k.legs[i], c = P.at(l.j[4], s[i][0] + (k.toe ?? k.tips[i < 2 ? 0 : 1]), s[i][1], s[i][2]); return [c.x + x, c.y + y, c.z + z, !!S.down[i]]; }, h = P.at(k.head, ...k.mouth), head = [h.x + x, h.y + y, h.z + z], b = P.at(k.body, ...k.hip), hip = [b.x + x, b.y + y, b.z + z], c = k.sho ? P.at(k.chest, ...k.sho) : P, sho = [c.x + x, c.y + y, c.z + z];
+    const P = q.P, S = q.S, y = ground(x, z), s = k.soles, at = (i) => { const l = k.legs[i], c = P.at(l.j[4], s[i][0] + (k.toe ?? k.tips[i < 2 ? 0 : 1]), s[i][1], s[i][2]); return [c.x + x, c.y + y, c.z + z, !!S.down[i] && !(k.sho && i < 2 && (i ? q.q.hl : q.q.hr) > 0.3)]; }, h = P.at(k.head, ...k.mouth), head = [h.x + x, h.y + y, h.z + z], b = P.at(k.body, ...k.hip), hip = [b.x + x, b.y + y, b.z + z], c = k.sho ? P.at(k.chest, ...k.sho) : P, sho = [c.x + x, c.y + y, c.z + z];
     F.push({ t, x, y, z, a, feet: k.legs.map((_, i) => at(i)), marks: k.sho ? [head, hip, sho] : [head, hip], skin: skin(A.model, P, x, y, z), rate: S.rate, say: o.say });
   }
   return F;
@@ -81,13 +83,18 @@ function town(kind, what, n) {
 }
 const REACH = { giraffe: 5.2, camel: 3.4, rhino: 3.9, ostrich: 2.9, grevy: 3.5, zebra: 3.1, deer: 3.2, lion: 3.4, polar: 2.9, cow: 3.3, bear: 2.3, kangaroo: 2.6, gorilla: 2, pony: 2.5, chimp: 1.4, wolf: 2, dog: 2, goat: 1.7, flamingo: 1.6, pig: 1.7, macaque: 0.95, otter: 1.8, beaver: 1.3, penguin: 0.85, chicken: 0.7, swan: 1.8, seal: 2.4 };
 const HIGH = { giraffe: 0.95, camel: 0.72, ostrich: 0.88, flamingo: 0.9, penguin: 0.86, chicken: 0.72, grevy: 0.76, zebra: 0.78, deer: 0.9, pony: 0.8, gorilla: 0.9, chimp: 0.85, macaque: 0.85, rhino: 0.5, lion: 0.55, kangaroo: 0.68 };
-const posture = (A, a) => { const [act, at = 0] = a.split('+'); return (t) => ({ want: isBird(A.name) ? bearing(birdAct(A.way, act, A.name), 40 + +at + t, A.bones, 1, A.name !== 'chicken', A.name === 'swan', A.name === 'flamingo') : stance(A.way, act, A.bones) }); };
+const posture = (A, a) => { const [act, at = 0] = a.split('+'); return (t) => ({ want: isBird(A.name) ? bearing(birdAct(A.way, act, A.name), 40 + +at + t, A.bones, 1, A.name !== 'chicken', A.name === 'swan', A.name === 'flamingo') : stance(A.way, act, A.bones, 40 + +at + t, A.sits) }); };
 export function rows(spec, n) {
   const [kind, what] = spec.split(':'); if (kind in CITY) return town(kind, what, n);
   const A = animal(kind), reach = REACH[kind], high = reach * (HIGH[kind] ?? 0.62), low = reach * 0.06, cell = { n, reach, high, low, names: isBird(kind) ? ['R', 'L'] : undefined };
   const [name, num] = what.split('@'), v = +num;
   if (kind === 'seal') { const dry = name === 'dry' || name === 'rests', still = { trail: false, bars: false, dots: false }; return { ...cell, ...still, title: `seal ${name} ${num ?? ''}`, high: reach * 0.3, low: reach * 0.3, air: !dry, frames: quad(A, (t) => ({ v: dry ? 0 : v || 1.7, dry, rests: name === 'rests', spin: name === 'turn' ? 1 : 0 }), dry ? 3 : 1.1) }; }
   if (what[0] === '=') { const acts = what.slice(1).split(','), F = acts.map((a, i) => ({ ...quad(A, posture(A, a), 0.02, { warm: 6 })[0], t: i, say: a })); return { ...cell, title: `${kind} postures`, frames: F, n: Math.max(4, F.length), trail: false, bars: false, dots: false }; }
+  if (what[0] === '!') { // how it answers someone who says hello, from the front as well
+    const h = what.slice(1) || KINDS[kind].hello, T = LONG[h] ?? 2.4, base = posture(A, 'stand'), F = quad(A, (t, q) => { const k = t / T, o = base(t); if (isBird(A.name)) return { want: k > 0 && k < 1 ? { ...o.want, dip: 0, ...salute(h, k, t, kind) } : o.want }; q.rate = k > 0 && k < 1 ? 9 : 4; if (k <= 0 || k >= 1) return { want: o.want }; const g = greet(h, k, t), w = { ...o.want, dip: 0 }; for (const n in g) w[n] = n === 'neck' || n === 'head' ? (w[n] ?? 0) + g[n] : g[n]; return { want: w }; }, T + 0.4, { warm: 4 });
+    return { ...cell, title: `${kind}: ${h}, ${T} s`, frames: F, trail: false, bars: false, dots: false };
+  }
+  if (what[0] === '~') { const act = what.slice(1).split('@')[0], T = +(what.split('@')[1] ?? 2), F = quad(A, posture(A, act), T, { warm: 5 }); return { ...cell, title: `${kind} ${act}, ${T} s`, frames: F, trail: false, bars: false, dots: false }; }
   if (what[0] === '>') { const back = what.endsWith('<'), act = what.slice(1).replace('<', ''), T = 3.2, W = posture(A, act), F = quad(A, (t, q) => ((back ? t < 0 : t > 0) ? W(t, q) : { want: {} }), T, { warm: 5 }); return { ...cell, title: `${kind} ${back ? 'gets up from' : 'goes to'} ${act}`, frames: F, trail: false, bars: false, dots: false }; }
   if (name === 'turn') { const F = quad(A, () => ({ spin: v }), 3 / Math.max(1, v)); return { ...cell, title: `${kind} turns ${v} rad/s`, note: report(F), frames: F, trail: false }; }
   const F = quad(A, () => ({ v, want: isBird(A.name) ? {} : going(A.way, v > 2) }), 3), T = 1 / F[0].rate;

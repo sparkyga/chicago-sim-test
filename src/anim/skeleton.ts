@@ -6,13 +6,15 @@ import type { Trunk } from './rope';
 
 type V3 = [number, number, number];
 /** One leg as drawn: see Leg in puppet.ts. `sole` is the point that stays put; the foot rolls over its tip when the heel comes up, `tip` ahead of the sole, and over its heel when the toes do. */
-export interface LegPlan { side: 'r' | 'l'; fore: boolean; p: V3[]; sole: V3; tip: number; heel: number; knee: 1 | -1; cannon: boolean }
+export interface LegPlan { side: 'r' | 'l'; fore: boolean; p: V3[]; sole: V3; tip: number; heel: number; knee: 1 | -1; cannon: boolean; /** Half the thickness of elbow or knee and of wrist or hock. */ fat?: [number, number] }
 export interface Skeleton {
   joints: Joint[];
   /** Hips, small of the back, shoulders. */ body: number; loin: number; chest: number; neck: number[]; head: number; jaw: number; ears: number[]; tail: number[];
   /** Right fore, left fore, right hind, left hind. */ legs: Leg[]; soles: V3[]; /** From the sole to the tip of the toes and to the heel, fore and hind. */ tips: [number, number]; heels: [number, number];
   /** Middle between the hips and between the shoulders. */ hip: V3; sho: V3;
   /** How high hips and shoulders lie when the belly is on the ground. */ lie: [number, number];
+  /** Outline of the hindquarters, seen from the hips: what an animal sits on. */ rump: [number, number][]; /** Which way a hand points, as it is drawn: the angle upward from straight ahead. */ palm: number; /** Half the thickness of the tail at its joints. */ tube: number[];
+  /** Lower outline of skull and jaw, seen from the joint of the skull: what must not go into the ground. */ under: [number, number][];
   /** Tip of the nose or bill, joints of the neck with the skull's last, and how long it is. */ mouth: V3; line: V3[]; long: number; trunk?: Trunk; thick?: number[];
   /** Everything else that only follows something: [joint, what it hangs on]. */ ties: [number, number][];
 }
@@ -38,6 +40,19 @@ function track(line: [number, number][], n: number) {
   return { L, points: Array.from({ length: n }, (_, i) => at((L * i) / n)), where };
 }
 
+/** The long axis of a shape seen from the side, forward or down. */
+function along(p: [number, number][]) {
+  const n = p.length || 1, x = p.reduce((s, q) => s + q[0], 0) / n, y = p.reduce((s, q) => s + q[1], 0) / n; let a = 0, b = 0, c = 0; for (const q of p) { a += (q[0] - x) ** 2; b += (q[0] - x) * (q[1] - y); c += (q[1] - y) ** 2; }
+  const w = 0.5 * Math.atan2(2 * b, a - c); return w > 0.6 ? w - Math.PI : w;
+}
+/** The ground under a shape that is lowered on it: the edge of its lower outline under x = `mid`, as a height for every x. */
+function rests(pts: [number, number][], mid: number) {
+  const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), H: [number, number][] = [];
+  for (const q of p) { while (H.length > 1) { const a = H[H.length - 2], b = H[H.length - 1]; if ((b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]) <= 0) H.pop(); else break; } H.push(q); }
+  let i = 1; while (i < H.length - 1 && H[i][0] < mid) i++;
+  const a = H[i - 1], b = H[i], k = (b[1] - a[1]) / (b[0] - a[0] || 1); return (x: number) => a[1] + k * (x - a[0]);
+}
+
 /** Give a model its bones. Its named joints are replaced; whatever is not known by name keeps its place and follows the part it hung on. */
 export function skeleton(m: Model, legs: LegPlan[], o: { tail?: number; trunk?: Trunk; thick?: number[] } = {}): Skeleton {
   const id = { ...m.id }, old = m.joints.slice(), J: Joint[] = [], names: Record<string, number> = {}, map = new Map<number, number>();
@@ -61,7 +76,7 @@ export function skeleton(m: Model, legs: LegPlan[], o: { tail?: number; trunk?: 
   const L: Leg[] = [], soles: V3[] = [];
   for (const fore of [true, false]) for (const side of ['r', 'l'] as const) {
     const l = legs.find((q) => q.fore === fore && q.side === side)!, k = `${fore ? 'f' : 'h'}${side}`, [B, S, E, W, D] = l.p, j0 = fore ? add(`${k}0`, chest, ...B) : -1, j1 = add(`${k}1`, fore ? j0 : body, ...S), j2 = add(`${k}2`, j1, ...E), j3 = l.cannon ? add(`${k}3`, j2, ...W) : -1, j4 = add(`${k}4`, l.cannon ? j3 : j2, ...D), half: [number, number] = [add(`${k}5`, j1, ...E), l.cannon ? add(`${k}6`, j2, ...W) : -1];
-    L.push({ fore, right: side === 'r', j: [j0, j1, j2, j3, j4], half, p: l.p, knee: l.knee }); soles.push(l.sole);
+    L.push({ fore, right: side === 'r', j: [j0, j1, j2, j3, j4], half, p: l.p, knee: l.knee, fat: l.fat }); soles.push(l.sole);
     for (const [i, j] of half.entries()) { const q = id[`${k}${i + 5}`]; if (q !== undefined) map.set(q, j < 0 ? j2 : j); }
     for (const [i, j] of [j0, j1, j2, j3, j4].entries()) { const q = id[`${k}${i}`]; if (q !== undefined) map.set(q, j < 0 ? (i ? j2 : body) : j); }
   }
@@ -79,17 +94,23 @@ export function skeleton(m: Model, legs: LegPlan[], o: { tail?: number; trunk?: 
     const k = Math.min(1, (u - i + soft / 2) / soft), up = i ? c[i - 1] : first;
     return k >= 1 ? [c[i], c[i], 0] : [up, c[i], k];
   };
-  let mouth: V3 = [-1e9, 0, 0], low0 = 1e9, low1 = 1e9;
+  let mouth: V3 = [-1e9, 0, 0]; const belly: [number, number][] = [];
   for (let i = 0; i < m.v; i++) {
     const w = m.rig[i * 3 + 2], a = m.rig[i * 3 + (w > 0.999 ? 1 : 0)], b = m.rig[i * 3 + (w < 0.001 ? 0 : 1)], x = m.pos[i * 3], y = m.pos[i * 3 + 1];
     let r: [number, number, number];
-    if (a === B0 && b === B0) { r = back(x); if (x < hip[0] + 0.3 * wide) low0 = Math.min(low0, y); else low1 = Math.min(low1, y); } else if (tt && (a === t1 || a === t2 || b === t1 || b === t2)) r = chain(tail, body, tt.where(x, y), tt.L, 0.9); else r = [a === B0 ? chest : map.get(a)!, b === B0 ? chest : map.get(b)!, w];
+    if (a === B0 && b === B0) { r = back(x); belly.push([x, y]); } else if (tt && (a === t1 || a === t2 || b === t1 || b === t2)) r = chain(tail, body, tt.where(x, y), tt.L, 0.9); else r = [a === B0 ? chest : map.get(a)!, b === B0 ? chest : map.get(b)!, w];
     m.rig[i * 3] = r[0]; m.rig[i * 3 + 1] = r[1]; m.rig[i * 3 + 2] = r[2];
     if (a === HD && b === HD && x > mouth[0]) mouth = [x, y, 0];
   }
+  /** Points that can be the lowest when a shape is tilted by anything from a to b. */
+  const lowest = (pts: [number, number][], a: number, b: number) => { const out: [number, number][] = []; for (let w = a; w <= b + 1e-6; w += 0.25) { let best = pts[0] ?? [0, 0], l = 1e9; for (const q of pts) { const h = q[0] * Math.sin(w) + q[1] * Math.cos(w); if (h < l) { l = h; best = q; } } if (!out.includes(best)) out.push(best); } return out; };
+  const face: [number, number][] = [], hand: [number, number][] = [], F4 = names.fr4, tube = tail.map(() => 0); for (let i = 0; i < m.v; i++) { const j = m.rig[i * 3], x = m.pos[i * 3], y = m.pos[i * 3 + 1]; if ((j === head || j === jaw) && m.rig[i * 3 + 2] < 0.5) face.push([x - J[head].x, y - J[head].y]); if (j === F4) hand.push([x, y]);
+    const w = m.rig[i * 3 + 2], t = tail.indexOf(w > 0.5 ? m.rig[i * 3 + 1] : j); if (t >= 0) tube[t] = Math.max(tube[t], Math.abs(m.pos[i * 3 + 2])); }
   m.joints.length = 0; m.joints.push(...J);
   for (const k of Object.keys(m.id)) delete m.id[k];
   Object.assign(m.id, names);
+  // Lying down, the belly rests on the ground with its lowest edge under the middle of the back.
+  const lies = rests(belly, (hip[0] + sho[0]) / 2), low0 = lies(hip[0]), low1 = Math.min(lies(sho[0]), low0 + 0.3);
   const line = [...neck, head].map((j): V3 => [J[j].x, J[j].y, 0]);
-  return { joints: J, body, loin, chest, neck, head, jaw, ears, tail, legs: L, soles, tips: [F[0].tip, H[0].tip], heels: [F[0].heel, H[0].heel], hip, sho, lie: [hip[1] - low0, sho[1] - Math.min(low1, low0 + 0.3)], mouth, line, long: line.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - line[i][0], q[1] - line[i][1]), 0), trunk: o.trunk, thick: o.thick, ties };
+  return { joints: J, body, loin, chest, neck, head, jaw, ears, tail, legs: L, soles, under: lowest(face, -2.4, 1.2), rump: lowest(belly.filter((q) => q[0] < hip[0] + 0.6 * wide).map(([x, y]) => [x - hip[0], y - hip[1]]), -0.5, 2), palm: along(hand), tube, tips: [F[0].tip, H[0].tip], heels: [F[0].heel, H[0].heel], hip, sho, lie: [hip[1] - low0, sho[1] - low1], mouth, line, long: line.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - line[i][0], q[1] - line[i][1]), 0), trunk: o.trunk, thick: o.thick, ties };
 }

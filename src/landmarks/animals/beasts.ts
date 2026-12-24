@@ -67,7 +67,7 @@ function model(f: Beast, far: boolean): { m: Model; F: Frame } {
 /** Its legs for the walking code. */
 const plans = (f: Beast): LegPlan[] => ([['f', f.fore], ['h', f.hind]] as const).flatMap(([k, l]) => ([[1, 'r'], [-1, 'l']] as const).map(([s, side]): LegPlan => {
   const p = l.p.map(([x, y, z]): V3 => [x, y, z * s]), T = f.hind.p[0][1], fore = k === 'f', top: V3 = [p[0][0] - 0.1 * T, p[0][1] + 0.2 * T, p[0][2] * 0.7], a = p[4], [len] = l.foot;
-  return { side, fore, p: f.tread === 'soles' ? [fore ? top : p[0], p[0], p[2], a, a] : fore ? [top, p[0], p[2], p[3], a] : [p[0], p[0], p[1], p[2], a], sole: [a[0] + len * 0.72, 0, a[2]], tip: len * 0.28, heel: len * 0.72 + l.w[4][0], knee: fore ? -1 : 1, cannon: f.tread === 'toes' };
+  return { side, fore, p: f.tread === 'soles' ? [fore ? top : p[0], p[0], p[2], a, a] : fore ? [top, p[0], p[2], p[3], a] : [p[0], p[0], p[1], p[2], a], sole: [a[0] + len * 0.72, 0, a[2]], tip: len * 0.28, heel: len * 0.72 + l.w[4][0], knee: fore ? -1 : 1, cannon: f.tread === 'toes', fat: [l.w[f.tread === 'toes' && !fore ? 1 : 2][0] * 0.9, l.w[3][0]] };
 }));
 const look = (f: Beast): Look & { bones: Skeleton } => { const [n, l] = [false, true].map((far) => { const { m, F } = model(f, far); return { m, k: boned({ model: m, frame: F }) }; }); return { near: [n.m, n.m], far: [l.m, l.m], bones: n.k }; };
 

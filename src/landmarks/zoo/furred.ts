@@ -19,19 +19,20 @@ export function lion(mane: boolean, fine = 1): Breed {
   m.loft([['tail1', 0], ['tail1', 1.4], ['tail2', 2.6]], row([[-0.84, 1.02, 0.034, 0.036], [-1.0, 0.88, 0.026, 0.026], [-1.12, 0.74, 0.022, 0.022], [-1.2, 0.52, 0.02, 0.02], [-1.27, 0.34, 0.018, 0.018]]), 6, tan);
   m.loft('tail2', row([[-1.255, 0.37, 0.02, 0.02], [-1.29, 0.28, 0.042, 0.042], [-1.33, 0.18, 0.028, 0.028], [-1.35, 0.13, 0, 0]]), 6, 0x4a2f1b, COAT.SHAG);
   if (mane) {
-    // Three collars of locks: short around the face, long over the chest.
-    const locks = (joint: string, cx: number, cy: number, n: number, r: number, len: number, back: number, w: number, a: number, b: number, k0: number) => {
+    // Collars of locks: short around the face, long over the chest. Each lock grows on one bone of the neck and trails over the one behind, so it stays down when the neck bends.
+    const locks = (joint: string, behind: string, cx: number, cy: number, n: number, r: number, len: number, back: number, w: number, a: number, b: number, k0: number) => {
       for (let i = 0; i < n; i++) {
-        const t = ((i + k0) / n) * Math.PI * 2, c = Math.cos(t), q = Math.sin(t), l = len * (q < 0 ? 1.2 : 0.92) * (0.88 + 0.24 * (((i * 7) % 5) / 5)), h: V3 = [cx, cy + q * r * 1.08, c * r * 0.9], e: V3 = [cx - back, cy + q * (r + l) * 1.08 - 0.03, c * (r + l) * 0.86];
-        m.loft(joint, [[h[0] + 0.03, h[1], h[2], w * 0.6, w * 0.45], [lerp(h[0], e[0], 0.45), lerp(h[1], e[1], 0.45), lerp(h[2], e[2], 0.45), w, w * 0.6], [e[0], e[1], e[2], 0, 0]], 5, shade(a, b, i % 3 === 0 ? 0.55 : 0.1), COAT.SHAG, { side: [0, c, -q] });
+        const t = ((i + k0) / n) * Math.PI * 2, c = Math.cos(t), q = Math.sin(t), up = Math.max(0, q), l = len * (q < 0 ? 1.2 : 0.92 - 0.55 * up) * (0.88 + 0.24 * (((i * 7) % 5) / 5)), h: V3 = [cx, cy + q * r * 1.08, c * r * 0.9], e: V3 = [cx - back - 0.8 * len * up, cy + q * (r + l) * 1.08 - 0.03 - back * 0.25 * up, c * (r + l) * 0.86];
+        m.loft([[joint, 0], [behind, 2]], [[h[0] + 0.03, h[1], h[2], w * 0.6, w * 0.45], [lerp(h[0], e[0], 0.45), lerp(h[1], e[1], 0.45), lerp(h[2], e[2], 0.45), w, w * 0.6], [e[0], e[1], e[2], 0, 0]], 5, shade(a, b, i % 3 === 0 ? 0.55 : 0.1), COAT.SHAG, { side: [0, c, -q] });
       }
     };
     const under = [[0.33, 1.0, 0, 0], [0.44, 1.02, 0.2, 0.25], [0.62, 1.06, 0.25, 0.32], [0.8, 1.14, 0.26, 0.32], [0.95, 1.23, 0.21, 0.23], [1.02, 1.26, 0.13, 0.12]];
     m.loft(N.on(under), row(under), 12, dark, COAT.SHAG, { paint: (_x, _y, _z, _nx, ny) => shade(dark, 0x8a5a30, 0.35 + ny * 0.5) });
-    locks('n0', 0.58, 1.05, 14, 0.24, 0.17, 0.12, 0.09, dark, 0x3d2616, 0.5);
-    locks('n2', 0.72, 1.1, 14, 0.24, 0.16, 0.1, 0.088, 0x6f4524, 0x452a18, 0);
-    locks('n4', 0.86, 1.18, 14, 0.2, 0.15, 0.09, 0.076, 0x84552d, 0x57361d, 0.5);
-    locks('head', 1.0, 1.25, 14, 0.14, 0.13, 0.05, 0.062, 0xa56f3c, 0x6e4526, 0.5);
+    F.thick = F.thick!.map((t) => t * 1.5);
+    locks('n0', 'body', 0.58, 1.05, 14, 0.24, 0.17, 0.12, 0.09, dark, 0x3d2616, 0.5);
+    locks('n2', 'n1', 0.72, 1.1, 14, 0.24, 0.16, 0.1, 0.088, 0x6f4524, 0x452a18, 0);
+    locks('n4', 'n3', 0.86, 1.18, 14, 0.2, 0.15, 0.09, 0.076, 0x84552d, 0x57361d, 0.5);
+    locks('head', 'n4', 1.0, 1.25, 14, 0.14, 0.13, 0.05, 0.062, 0xa56f3c, 0x6e4526, 0.5);
   }
   return { model: m, frame: F };
 }
