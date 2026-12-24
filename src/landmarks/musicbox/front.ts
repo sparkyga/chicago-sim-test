@@ -63,6 +63,10 @@ export class Board {
   private c: CanvasRenderingContext2D;
   /** Time of the next show as written on the boards. */
   next = '';
+  /** What is on instead of the goat: the title, and the two halves of it for the side boards. */
+  private other: readonly [string, string, string] | null = null;
+  /** Letters for another film, or null for the goat again. */
+  say(lines: readonly [string, string, string] | null) { if (lines?.join() === this.other?.join()) return; this.other = lines; this.next = ''; this.tick(new Date()); }
   constructor() { this.map = paint(1024, 512, () => {}); this.c = (this.map.image as HTMLCanvasElement).getContext('2d')!; this.tick(new Date()); }
   /** Shows start every quarter of an hour, Chicago time. */
   tick(now: Date) {
@@ -74,7 +78,7 @@ export class Board {
       c.fillStyle = '#f7eed6'; c.fillRect(x, y, 504, 248); c.fillStyle = '#cfc2a0'; for (const v of [80, 164]) c.fillRect(x, y + v, 504, 5);
       rows.forEach(([t, col = '#17130f'], i) => { c.save(); c.translate(x + 252, y + 42 + i * 83); words(c, t, 0, 0, 450, 70, col, 700, "'Big Shoulders Variable', Impact, sans-serif"); c.restore(); });
     };
-    const [one, two] = TITLE.split(/ (?=AT )/);
+    const [one, two] = this.other ? this.other.slice(1) : TITLE.split(/ (?=AT )/);
     panel(0, 0, [['NOW SHOWING', '#b3231c'], [one], [two ?? '']]); panel(520, 0, [['NEXT SHOW', '#b3231c'], [next], ['ORGAN PLAYS FIRST']]); panel(0, 264, [[one], [two ?? ''], [next, '#b3231c']]);
     this.map.needsUpdate = true;
   }

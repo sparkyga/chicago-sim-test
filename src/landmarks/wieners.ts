@@ -28,7 +28,7 @@ export function wieners(g: Game) {
   const ro = staff.add({ x: hx, y: AT.y, z: hz, yaw: B.yaw(1, 0), mode: 'work', scale: 0.98, phase: 0.2, folk: { skin: 0xc78a5f, hair: 0x2c1f18, top: 0x9c3a30, low: 0x3a3f48, accent: 0xe7dfcc, wear: WEAR.apron | WEAR.longHair } });
   g.stage.scene.add(staff.root);
   // From ten at night until four nobody is behind the window, and there is a line. The counter is always there.
-  const rush = (night.on = new Rush(g, ro)), late = () => { const h = Number(HOUR.format(g.stage.conditions.time)); return h >= 22 || h < 4; }, open = () => late() || g.quests.has('hotdog');
+  const rush = (night.on = new Rush(g, ro)), late = () => { const h = Number(HOUR.format(g.truth.time)); return h >= 22 || h < 4; }, open = () => late() || g.quests.has('hotdog');
   /** Ro's places: at the window, and late at night at the fryer with her back to it. She comes when somebody orders. */
   const post = [at(-1.5, 0, -7.4), at(-5.75, 0, -7.75)]; let away = 0, clock = 0;
   leaves(g);

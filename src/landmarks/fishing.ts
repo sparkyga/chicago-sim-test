@@ -257,7 +257,7 @@ class Fishing {
     if (this.owed || (this.brisk && !this.derby!.over)) this.news.push(t); else g.hud.say(t, 7); // not while a catch is held up
   }
   /** Hour of the day in Chicago, and whether the sun is still to rise. */
-  private late(): Pick<Deed, 'hour' | 'dark'> { const t = this.g.stage.conditions.time, { rise } = sunDay(t), h = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', hourCycle: 'h23' }).format(t)); return { hour: h, dark: t.getTime() < rise || h < 4 }; }
+  private late(): Pick<Deed, 'hour' | 'dark'> { const t = this.g.truth.time, { rise } = sunDay(t), h = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', hourCycle: 'h23' }).format(t)); return { hour: h, dark: t.getTime() < rise || h < 4 }; }
 
   private get near() { return this.span?.[0] ?? 2; }
   /** A lure is on the line. */

@@ -163,8 +163,9 @@ export class Beyond {
       for (const p of this.patches) {
         const d = this.at(p), here = d < D + (p.single ? 90 : 0), own = p.own;
         if (p.url && d < D + 250 && p.state === 'none' && p.failed < 3) void this.fetch(p); else if (own && d > D + 900) this.drop(p);
-        // Until its single houses are there a tile keeps its rows.
-        p.single = here && (p.url ? !!own : p.mapped);
+        // Until its single houses are there a tile keeps its rows. But not where blocks of the map are loaded: the rows would stand in front of
+        // their houses, and a clump of trees seen from inside looks like a pyramid.
+        p.single = here && (p.url ? !!own || (p.mapped && d < this.world.radius) : p.mapped);
         if (own) { own.houses.visible = here; if (own.trees) { own.trees.visible = here; this.world.thin(own.trees.geometry as THREE.InstancedBufferGeometry, own.n * this.world.share(d + p.half), d + p.half); } }
         if (p.rows) { p.rows.visible = !p.single && d < F; (p.rows.geometry as THREE.InstancedBufferGeometry).instanceCount = Math.ceil(p.nr * (1 - 0.55 * smooth(2500, 7000, d))); } // the largest come first
         if (p.crowns) { p.crowns.visible = !p.single && d < F; this.world.thin(p.crowns.geometry as THREE.InstancedBufferGeometry, p.nc * (this.world.lite ? 0.6 : 1) * (1 - 0.7 * smooth(1800, 6000, d)), 1e9); } // the shader widens the rest

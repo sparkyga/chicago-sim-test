@@ -157,8 +157,8 @@ export class Lantern {
   private shine(dt: number) {
     this.dim += ((1 - 0.34 * this.dark) * (1 - 0.86 * this.tipped) - this.dim) * (1 - Math.exp(-5 * dt)); if (this.tip) { this.tip.visible = this.tipped > 0.01; (this.tip.material as THREE.ShaderMaterial).uniforms.uClose.value = this.tipped; }
     const n = U.uNight.value, day = 1 - n, c = this.g.stage.conditions.cloud ?? 0;
-    L.uSky.value.copy(U.uSkyMid.value).multiplyScalar(0.55 * day + 0.10); L.uSky.value.r += 0.014 * n; L.uSky.value.g += 0.017 * n; L.uSky.value.b += 0.03 * n; L.uSky.value.multiplyScalar(0.5 + 0.5 * this.dim);
-    L.uSunC.value.copy(U.uSunCol.value).multiplyScalar(1.15 * day * (1 - 0.85 * c) * max(0, min(1, U.uSunDir.value.y * 6)) * this.dim); L.uLamp.value.w = (0.62 + 0.30 * n) * (1 - this.dark * (0.12 + 0.50 * n)) * (1 - 0.8 * this.tipped);
+    L.uSky.value.copy(U.uSkyMid.value).multiplyScalar(0.55 * day + 0.10); L.uSky.value.r += 0.014 * n; L.uSky.value.g += 0.017 * n; L.uSky.value.b += 0.03 * n; L.uSky.value.multiplyScalar((0.5 + 0.5 * this.dim) * (1 - 0.45 * n * this.dark));
+    L.uSunC.value.copy(U.uSunCol.value).multiplyScalar(1.15 * day * (1 - 0.85 * c) * max(0, min(1, U.uSunDir.value.y * 6)) * this.dim); L.uLamp.value.w = (0.62 + 0.30 * n) * (1 - this.dark * (0.12 + 0.82 * n)) * (1 - 0.8 * this.tipped);
     this.light.level = 0.2 + 0.28 * n;
   }
 

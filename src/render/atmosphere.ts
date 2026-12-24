@@ -25,6 +25,10 @@ export interface Conditions {
   thunder: boolean;
   /** Wave height on the open lake in feet. Follows the wind when missing. */
   waves?: number;
+  /** The day that snow-free land, leaves and flowers go by, if it is not that of `time`. */
+  plants?: Date;
+  /** On the way from one moment to another (game/spell.ts). The moon glides from where it was to where it will be: at half a year in four seconds it would flicker. */
+  turning?: { from: Date; to: Date; k: number };
 }
 
 export const LAT = 41.93, LON = -87.65;
@@ -40,6 +44,12 @@ const KEYS: [number, THREE.Color, THREE.Color, THREE.Color, THREE.Color][] = [
   [60, c(0x4a9bdc), c(0x9fd1ee), c(0xe4eeea), c(0xfff4e2)],
 ];
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+/** The moon between two places in the sky. */
+function glide(a: ReturnType<typeof moonAt>, b: ReturnType<typeof moonAt>, k: number): ReturnType<typeof moonAt> {
+  const d = Math.atan2(Math.sin(b.azimuth - a.azimuth), Math.cos(b.azimuth - a.azimuth));
+  return { azimuth: a.azimuth + d * k, elevation: a.elevation + (b.elevation - a.elevation) * k, lit: a.lit + (b.lit - a.lit) * k, waxing: k < 0.5 ? a.waxing : b.waxing };
+}
 
 /** Leaf cover and colours for a day of the year at Chicago's latitude. */
 export function season(day: number) {
@@ -152,7 +162,7 @@ export class Atmosphere {
   /** Bring lights, sky, fog and surfaces in line with the conditions. */
   apply(q: Conditions, cam: THREE.Vector3, dt: number) {
     // Whole minutes: light that turns a little every second makes the edges of shadows twitch.
-    const at = new Date(Math.floor(q.time.getTime() / 60000) * 60000), s = sunAt(at, LAT, LON), m = moonAt(at, LAT, LON), el = (s.elevation * 180) / Math.PI;
+    const T = q.turning, at = T ? q.time : new Date(Math.floor(q.time.getTime() / 60000) * 60000), s = sunAt(at, LAT, LON), m = T ? glide(moonAt(T.from, LAT, LON), moonAt(T.to, LAT, LON), T.k) : moonAt(at, LAT, LON), el = (s.elevation * 180) / Math.PI;
     this.sunElevation = el;
     let i = 0;
     while (i < KEYS.length - 2 && el > KEYS[i + 1][0]) i++;
@@ -172,7 +182,7 @@ export class Atmosphere {
     const useMoon = el < -2, dir = direction(useMoon && m.elevation > 0.05 ? m : s);
     if (dir[1] < 0.06) dir[1] = 0.06;
     this.sun.position.set(...dir).normalize();
-    if (useMoon) { this.sun.color.setRGB(0.62, 0.74, 1); this.sun.intensity = 0.42 * moonUp * pass; }
+    if (useMoon) { this.sun.color.setRGB(0.62, 0.74, 1); this.sun.intensity = 0.42 * moonUp * pass * (T ? smooth(-2, -5, el) : 1); }
     else { this.sun.color.copy(sunC); this.sun.intensity = 2.75 * sunUp * pass; }
     U.uSunDir.value.copy(this.sun.position);
     U.uSunCol.value.copy(this.sun.color).multiplyScalar(this.sun.intensity * 0.55);
@@ -200,10 +210,12 @@ export class Atmosphere {
     S.uDisc.value.copy(sunC).multiplyScalar(sunUp * (1 - smooth(0.2, 0.8, cloud)) * 2);
     S.uDrift.value.x += q.wind[0] * dt * 0.0016; S.uDrift.value.y += q.wind[1] * dt * 0.0016;
 
-    const y = q.time.getUTCFullYear(), se = season((this.yearday = this.day ?? (q.time.getTime() - Date.UTC(y, 0, 1)) / 86400000));
+    const p = q.plants ?? q.time, y = p.getUTCFullYear(), se = season((this.yearday = this.day ?? (p.getTime() - Date.UTC(y, 0, 1)) / 86400000));
     U.uLeaf.value = se.leaf;
     U.uLeafTint.value.setRGB(se.tint[0], se.tint[1], se.tint[2]);
     { const d = this.yearday; U.uFallen.value = Math.max(smooth(272, 312, d) * (1 - 0.8 * smooth(322, 350, d)), 0.2 * (1 - smooth(60, 100, d))); U.uBloom.value = smooth(108, 124, d) * (1 - 0.75 * smooth(148, 175, d)) * (1 - smooth(250, 280, d)); }
+    // On the houses: pumpkins are gone from the walls, they stand on the steps now (yards.ts). Wreaths and lights hang as long as those in the gardens.
+    U.uDeco.value = this.yearday > 324 || this.yearday < 5.5 ? 1 : 0;
     // Strings of lights from the end of November until the first days of January, switched on at dusk.
     G.uFest.value = this.yearday > 324 || this.yearday < 5.5 ? 0.10 + 0.90 * smooth(0.15, 0.6, U.uNight.value) : 0;
     U.uGreen.value = se.green;

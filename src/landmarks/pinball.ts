@@ -142,7 +142,7 @@ export function pinball(g: Game) {
   } });
 
   /** The hour decides, but nobody is thrown out: whoever is inside at three may stay. */
-  const hold = () => { hour = chicagoHour(g.stage.conditions.time); const [x, z] = here(); inside = x > 0.2 && x < IN.x1 + 0.2 && z > 0 && z < SHOP.wide && Math.abs(g.player.y - SHOP.y) < 2; const want: Mode = hour >= 20 || hour < 3 ? 'late' : hour >= 8 ? 'day' : 'shut'; if (want === mode || (inside && (mode === 'late' || busy)) || play.on) return; mode = want; wide = 0; };
+  const hold = () => { hour = chicagoHour(g.truth.time); const [x, z] = here(); inside = x > 0.2 && x < IN.x1 + 0.2 && z > 0 && z < SHOP.wide && Math.abs(g.player.y - SHOP.y) < 2; const want: Mode = hour >= 20 || hour < 3 ? 'late' : hour >= 8 ? 'day' : 'shut'; if (want === mode || (inside && (mode === 'late' || busy)) || play.on) return; mode = want; wide = 0; };
   /** The front of the shop, every frame while the street is there. */
   const street = (dt: number) => {
     const f = F; if (!f || !(dt > 0)) return;

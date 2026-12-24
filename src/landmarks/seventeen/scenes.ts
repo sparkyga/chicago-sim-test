@@ -157,7 +157,7 @@ export const SCENES: Record<number, Scene> = {
   // ------------------------------------------------------------ 9: among the angels of Bucktown
   9: {
     call: 'The church with the angels, on Hermitage. Please count them.',
-    posture: 'fold', asleep: 'fold', line: 'Twenty-six stone angels up there, and one with whiskers.',
+    posture: 'fold', asleep: 'fold', line: 'A whole row of stone angels up there, and one with whiskers.',
     y: () => 30.62,
     reach: (o) => o.near < 48 && lookingAt(o),
     idle: (o) => { const b = o.L.body, k = o.age % 14; if (o.asleep) return; if (o.near < 45 && k > 9) { o.L.watchPlayer(); b.eyeUp = max(-0.5, b.eyeUp); } else { b.eye = 0; b.eyeUp = k > 7 && k < 7.6 ? 0.25 : 0; } return true; },
