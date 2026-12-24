@@ -17,13 +17,23 @@ const hash = (i: number, j: number) => { const v = Math.sin(i * 127.1 + j * 311.
 export function noise(x: number, z: number) { const i = Math.floor(x), j = Math.floor(z), f = x - i, e = z - j, u = f * f * (3 - 2 * f), v = e * e * (3 - 2 * e); return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v; }
 const inside = (L: number[], x: number, z: number) => { let c = false; for (let i = 0, j = L.length - 2; i < L.length; j = i, i += 2) if (L[i + 1] > z !== L[j + 1] > z && x < ((L[j] - L[i]) * (z - L[i + 1])) / (L[j + 1] - L[i + 1]) + L[i]) c = !c; return c; };
 type Lay = (a: number[], b: number[], c: number[], d: number[], kind: number) => void;
-/** Patches of another ground where f > 0, with smooth outlines, `up` metres above the soil. */
-function patch(k: Kit, lay: Lay, box4: number[], step: number, f: (x: number, z: number) => number, kind: number, up: number) {
-  const [x0, z0, x1, z1] = box4, nx = Math.ceil((x1 - x0) / step), nz = Math.ceil((z1 - z0) / step), V: number[] = [], H: number[] = [];
-  for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = x0 + i * step, z = z0 + j * step, s = k.g.world.surface(x, z); k.look(x, z); V.push(s.water || s.cls === C.STREET ? -1 : f(x, z)); H.push(s.y + up); }
-  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
-    const c = [[i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]].map(([a, b]) => ({ x: x0 + a * step, z: z0 + b * step, v: V[b * (nx + 1) + a], y: H[b * (nx + 1) + a] })), P: number[][] = [];
-    for (let n = 0; n < 4; n++) { const a = c[n], b = c[(n + 1) % 4]; if (a.v > 0) P.push([a.x, a.y, a.z]); if (a.v > 0 !== b.v > 0) { const t = a.v / (a.v - b.v); P.push([a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t]); } }
+/** The ground of a lot, looked at once every STEP metres: its height, and 1 where another ground may lie, with a step of room to the outline, the water and the streets. */
+const STEP = 4;
+interface Field { x: number; z: number; w: number; h: number; y: Float32Array; free: Uint8Array }
+function field(k: Kit, L: number[], [x0, z0, x1, z1]: number[]): Field {
+  const w = Math.ceil((x1 - x0) / STEP) + 1, h = Math.ceil((z1 - z0) / STEP) + 1, y = new Float32Array(w * h), on = new Uint8Array(w * h), free = new Uint8Array(w * h), W = k.g.world;
+  for (let j = 0, o = 0; j < h; j++) for (let i = 0; i < w; i++, o++) { const x = x0 + i * STEP, z = z0 + j * STEP, s = W.surface(x, z); k.look(x, z); y[o] = s.y; on[o] = s.water || s.cls === C.STREET || !inside(L, x, z) ? 0 : 1; }
+  // Where the clip ends the lot goes on in the next group, so an outer row asks the outline itself.
+  const at = (i: number, j: number) => (i >= 0 && j >= 0 && i < w && j < h ? on[j * w + i] : +inside(L, x0 + i * STEP, z0 + j * STEP));
+  for (let j = 0, o = 0; j < h; j++) for (let i = 0; i < w; i++, o++) free[o] = on[o] & at(i - 1, j) & at(i + 1, j) & at(i, j - 1) & at(i, j + 1);
+  return { x: x0, z: z0, w, h, y, free };
+}
+/** Patches of another ground where V > 0, with smooth outlines, `up` metres above the soil. */
+function patch(F: Field, lay: Lay, V: Float32Array, kind: number, up: number, less = 0) {
+  const { w, h, y } = F, ring = [0, w, w + 1, 1], dx = [0, 0, STEP, STEP], dz = [0, STEP, STEP, 0];
+  for (let j = 0; j + 1 < h; j++) for (let i = 0; i + 1 < w; i++) {
+    const o = j * w + i; if (V[o] <= less && V[o + 1] <= less && V[o + w] <= less && V[o + w + 1] <= less) continue; const x = F.x + i * STEP, z = F.z + j * STEP, P: number[][] = [];
+    for (let n = 0; n < 4; n++) { const m = (n + 1) % 4, a = o + ring[n], b = o + ring[m], u = V[a] - less, v = V[b] - less; if (u > 0) P.push([x + dx[n], y[a] + up, z + dz[n]]); if (u > 0 !== v > 0) { const t = u / (u - v); P.push([x + dx[n] + (dx[m] - dx[n]) * t, y[a] + (y[b] - y[a]) * t + up, z + dz[n] + (dz[m] - dz[n]) * t]); } }
     for (let n = 1; n + 1 < P.length; n += 2) lay(P[0], P[n], P[n + 1], P[Math.min(n + 2, P.length - 1)], kind);
   }
 }
@@ -31,9 +41,9 @@ function patch(k: Kit, lay: Lay, box4: number[], step: number, f: (x: number, z:
 function waste(k: Kit, L: number[], seed: number, o: { slabs?: number[][]; clip?: number[]; meadow?: number } = {}) {
   const X = L.filter((_, i) => !(i % 2)), Z = L.filter((_, i) => i % 2), cl = o.clip ?? [-1e9, -1e9, 1e9, 1e9], B = [Math.max(cl[0], Math.min(...X)), Math.max(cl[1], Math.min(...Z)), Math.min(cl[2], Math.max(...X)), Math.min(cl[3], Math.max(...Z))], P = paving(k), p = k.at(k.x, k.z, 0, 0), D = p.draw, rnd = dice(seed), W = k.g.world, y = (x: number, z: number) => W.surface(x, z).y, m = o.meadow ?? 0.5;
   const l = (q: number[]) => [q[0] - k.x, q[1], q[2] - k.z], tuft: Lay = (a, b, c, d, kind) => D.quad(l(a), l(b), l(c), l(d), kind, M.ROCK); // dry grass, greener in the middle; the classes of the ground only know lawns
-  const inn = (x: number, z: number) => (inside(L, x, z) ? 1 : -1), rim = (x: number, z: number, v: number) => (inn(x, z) > 0 && inn(x + 3, z) > 0 && inn(x - 3, z) > 0 && inn(x, z + 3) > 0 && inn(x, z - 3) > 0 ? v : -0.5);
-  const grass = (x: number, z: number) => rim(x, z, noise(x / 27 + seed, z / 27) * 0.7 + noise(x / 8, z / 8 + seed) * 0.3 - (1 - m)), stones = (x: number, z: number) => rim(x, z, noise(x / 34 - seed, z / 34 + 7) * 0.75 + noise(x / 9 + 3, z / 9) * 0.25 - 0.6);
-  patch(k, P.quad, B, 4, stones, C.TRAIL, 0.035); patch(k, tuft, B, 4, grass, 0x938c5e, 0.06); patch(k, tuft, B, 4, (x, z) => grass(x, z) - 0.16, 0x747b4b, 0.085);
+  const F = field(k, L, B), grass = (x: number, z: number) => noise(x / 27 + seed, z / 27) * 0.7 + noise(x / 8, z / 8 + seed) * 0.3 - (1 - m), stones = (x: number, z: number) => noise(x / 34 - seed, z / 34 + 7) * 0.75 + noise(x / 9 + 3, z / 9) * 0.25 - 0.6;
+  const over = (f: (x: number, z: number) => number) => F.free.reduce((V, on, o) => { V[o] = on ? f(F.x + (o % F.w) * STEP, F.z + Math.floor(o / F.w) * STEP) : -0.5; return V; }, new Float32Array(F.free.length)), room = (x: number, z: number) => F.free[Math.round((z - F.z) / STEP) * F.w + Math.round((x - F.x) / STEP)] > 0, V = over(grass);
+  patch(F, P.quad, over(stones), C.TRAIL, 0.035); patch(F, tuft, V, 0x938c5e, 0.06); patch(F, tuft, V, 0x747b4b, 0.085, 0.16);
   // Floors of the halls: level concrete, broken at the edges, bolts of the columns still in it.
   for (const [cx, cz, l, w, a] of o.slabs ?? []) {
     const c = Math.cos(a), s = Math.sin(a), q = (u: number, v: number): XZ => [cx + c * u + s * v, cz - s * u + c * v], n = Math.round(l / 6), r = Math.round(w / 6);
@@ -42,8 +52,8 @@ function waste(k: Kit, L: number[], seed: number, o: { slabs?: number[][]; clip?
   }
   P.done();
   // Weeds thickest along the edge of the meadow, which they hide, and some rubble in between.
-  const area = (B[2] - B[0]) * (B[3] - B[1]), n = Math.min(900, Math.round(area / 18)); for (let i = 0; i < n; i++) { const x = B[0] + rnd() * (B[2] - B[0]), z = B[1] + rnd() * (B[3] - B[1]), v = grass(x, z); if (inn(x, z) < 0 || (Math.abs(v) > 0.045 && rnd() < (v < 0 ? 0.88 : 0.4))) continue; const t = W.surface(x, z); if (t.water || t.cls === C.STREET) continue; weeds(D, x - k.x - 0.7, x - k.x + 0.7, z - k.z - 0.7, z - k.z + 0.7, t.y, v > 0 ? 4 : 2, i * 7 + seed, v > 0.12 ? 0.95 : 0.6); }
-  for (let i = 0; i < 46; i++) { const x = B[0] + rnd() * (B[2] - B[0]), z = B[1] + rnd() * (B[3] - B[1]); if (rim(x, z, 1) < 0) continue; for (let j = 0; j < 3; j++) stone(D, x + rnd() * 1.6 - k.x, y(x, z) - 0.12, z + rnd() * 1.6 - k.z, 0.16 + rnd() * 0.34, 0.24 + rnd() * 0.24, rnd() * 6, pick([0xb3ab9a, 0x9d968a, 0x8d6a55, 0xa39b8a], rnd())); }
+  const area = (B[2] - B[0]) * (B[3] - B[1]), n = Math.min(900, Math.round(area / 18)); for (let i = 0; i < n; i++) { const x = B[0] + rnd() * (B[2] - B[0]), z = B[1] + rnd() * (B[3] - B[1]), v = room(x, z) ? grass(x, z) : -0.5; if ((v < 0 && !inside(L, x, z)) || (Math.abs(v) > 0.045 && rnd() < (v < 0 ? 0.88 : 0.4))) continue; const t = W.surface(x, z); if (t.water || t.cls === C.STREET) continue; weeds(D, x - k.x - 0.7, x - k.x + 0.7, z - k.z - 0.7, z - k.z + 0.7, t.y, v > 0 ? 4 : 2, i * 7 + seed, v > 0.12 ? 0.95 : 0.6); }
+  for (let i = 0; i < 46; i++) { const x = B[0] + rnd() * (B[2] - B[0]), z = B[1] + rnd() * (B[3] - B[1]); if (!room(x, z)) continue; for (let j = 0; j < 3; j++) stone(D, x + rnd() * 1.6 - k.x, y(x, z) - 0.12, z + rnd() * 1.6 - k.z, 0.16 + rnd() * 0.34, 0.24 + rnd() * 0.24, rnd() * 6, pick([0xb3ab9a, 0x9d968a, 0x8d6a55, 0xa39b8a], rnd())); }
 }
 /** Old track: ties and rails, or only rails in pale concrete where it crosses a street. */
 function track(k: Kit, L: number[], street = false) {
