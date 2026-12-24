@@ -54,7 +54,7 @@ export function stones(g: Game, kit: Kit) {
     const HOW: readonly [string, string] = ice ? ['Hold Space, let go, and listen', 'Hold Throw, let go, and listen'] : ['Hold Space, let go on the gold, tap as the arm comes through', 'Hold Throw, let go on the gold, tap as the arm comes through'];
     let tip = kit.how(ice ? 'icestones' : 'stones', ...HOW), eyes = true;
     /** pick: until the next stone is ready to be thrown. aim: and while the arm goes back. swing: let go, the stone is not gone yet. */
-    let st: 'pick' | 'aim' | 'swing' | 'fly' | 'end' | 'last' | 'over' = 'pick', lean = 0.52, power = 0, dir = mid, flat = 1, color = COLORS[0], swaps = SWAPS, rows: number[] = [], best = 0, done = false, rang = false, last = '';
+    let st: 'pick' | 'aim' | 'swing' | 'fly' | 'end' | 'last' | 'over' = 'pick', lean = 0.46, power = 0, dir = mid, flat = 1, color = COLORS[0], swaps = SWAPS, rows: number[] = [], best = 0, done = false, rang = false, last = '';
     let stone: Stone | null = null, shore: Bank = bank, calm = 1, off: number | null = null, spun = 0, since = 9, wait = 0, acc = 0, clock = 0, sea = Math.random() * 9, quack = false, flash = 0, sunk: V3 | null = null, gap: V3 = [0, 0, 0], cut = true, lens = 45, drawn = 0;
     let tossed: { p: V3; v: V3; t: number; lies: boolean } | null = null;
 
@@ -214,7 +214,7 @@ export function stones(g: Game, kit: Kit) {
         // After the button is let go a wide ring closes around it: when they meet, the arm comes through.
         if (!hold.on && off === null) { const k = clamp(1 - since / WHIP, -0.35, 1); marks.flat(1, Marks.RING, x, y + 0.004, z, r * (1 + 2.6 * k), { gold: Math.abs(since - WHIP) < 0.04 ? 1 : 0, line: 0.09, alpha: k < 0 ? 1 + k * 2.4 : 1 }); } else marks.hide(1);
       } else { marks.hide(0); marks.hide(1); }
-      const a0 = touch(GOLD.from, lean, bank.hand), a1 = touch(GOLD.to, lean, bank.hand), q = wet && (st === 'aim' || st === 'swing' || (st === 'pick' && him.time > 0.9 && him.loaded)) ? good(lean) * clamp(1.62 - 0.72 * lull(), 0.25, 1) : 0;
+      const a0 = touch(GOLD.from, lean, bank.hand), a1 = touch(GOLD.to, lean, bank.hand), q = wet && (st === 'aim' || st === 'swing' || (st === 'pick' && him.time > 0.9 && him.loaded)) ? max(0.24, good(lean) * clamp(1.62 - 0.72 * lull(), 0.3, 1)) : 0;
       marks.gold(Array.from({ length: 13 }, (_, i): [number, number, number] => { const w = (i / 6 - 1) * 0.62, e = 0.3 * (1 - Math.sqrt(max(0, 1 - (w / 0.66) ** 2))); return [w, a0 + e * (a1 - a0), a1 - e * (a1 - a0)]; }), lie, q * (on ? 0.85 : 0.75), 1);
       const s = st === 'fly' ? stone : null;
       if (s && !s.done) { const [x, , z] = where(s); marks.flat(2, Marks.SHADE, x, shore.y + 0.012, z, 0.12 + 0.05 * s.y, { alpha: (ice ? 1 : 0.7) * clamp(1.1 - s.y / 2) * (1 - 0.6 * night) }); if (night > 0.3) marks.flat(3, Marks.GLOW, x, shore.y + 0.014, z, 0.6, { alpha: 0.34 * night * clamp(1.2 - s.y / 1.4), gold: 0.25 }); else marks.hide(3); } else { marks.hide(2); marks.hide(3); }
