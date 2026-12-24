@@ -161,7 +161,7 @@ export function terracotta(k: Kit) {
 export function notebaert(k: Kit) {
   const y = k.ground(1240, -692), wall = 0xd9d2c0, H = 10.3, LOW = 6.0, white = 0xf1efe8, stone = 0xb0a48f;
   const A: XZ[] = [[1240.15, -722.26], [1229.1, -715.33], [1219.12, -705.29], [1211.28, -694.2], [1258.78, -700.64], [1261.27, -697.75], [1270.94, -698.44], [1269.52, -702.09], [1274.34, -702.73], [1261, -723.67], [1251.3, -744.95], [1247.26, -742.76], [1232.86, -733.2]], N: XZ[] = [[1181.78, -806.47], [1214.9, -721.46], [1232.86, -733.2], [1247.26, -742.76], [1198.72, -813.61]];
-  const glass = (D: Shape, z: number, w: number, y0: number, h: number, nx: number, ny: number, x = 0.06) => { D.box(x, y0 + h / 2, z, 0.05, h, w, 0x46606c, M.GLASS, 'k'); for (let i = 0; i <= nx; i++) D.box(x + 0.05, y0 + h / 2, z - w / 2 + (w * i) / nx, 0.08, h, 0.09, white, 0, 'k'); for (let i = 0; i <= ny; i++) D.box(x + 0.05, y0 + (h * i) / ny, z, 0.08, 0.09, w, white, 0, 'k'); };
+  const glass = (D: Shape, z: number, w: number, y0: number, h: number, nx: number, ny: number, x = 0.06, code: number = M.GLASS) => { D.box(x, y0 + h / 2, z, 0.05, h, w, 0x46606c, code, 'k'); for (let i = 0; i <= nx; i++) D.box(x + 0.05, y0 + h / 2, z - w / 2 + (w * i) / nx, 0.08, h, 0.09, white, 0, 'k'); for (let i = 0; i <= ny; i++) D.box(x + 0.05, y0 + (h * i) / ny, z, 0.08, 0.09, w, white, 0, 'k'); };
   const skin = (R: XZ[], h: number, f: (p: Place, l: number, i: number) => void) => { edges(k, R, y, (p, l, i) => { p.draw.box(0, h / 2 - 0.6, 0, 0.1, h + 1.2, l + 0.04, wall, 0, 'kbt'); for (const e of spread(l, 4.6)) if (Math.abs(e) > 1) p.draw.box(0.055, h / 2, e + 2.3, 0.02, h, 0.035, 0xb9b2a1, 0, 'ktb'); p.draw.box(0.1, h + 0.1, 0, 0.44, 0.44, l + 0.3, white, 0); f(p, l, i); }); const [q, L] = on(k, R, y); q.block(L, -2, h); flat(q.draw, L, h + 0.12, 0x8fae63, M.MOWN); };
   skin(A, H, (p, l, i) => {
     const D = p.draw;
@@ -173,9 +173,9 @@ export function notebaert(k: Kit) {
   skin(N, LOW, (p, l, i) => { if (i === 0 || i === 4) return; glass(p.draw, 0, l - 8, 1.6, 2.2, Math.round(l / 2.4), 1); });
   // Fullerton Parkway: the hall of glass between a smooth wall and a pier of limestone, with a roof reaching over it.
   const p = k.wall(1211.28, -694.2, 1258.78, -700.64, y), D = p.draw, z = -3, W = 9;
-  D.box(0.12, H / 2 + 0.1, z, 0.16, H, W, 0x33424a, 0, 'k'); glass(D, z, W, 3.7, H - 3.9, 4, 4, 0.22); p.box(0.8, 3.45, z, 1.6, 0.34, W + 0.4, white); D.box(0.24, 1.6, z, 0.1, 3.3, W, 0x23282b, 0, 'kb');
+  D.box(0.12, H / 2 + 0.1, z, 0.16, H, W, 0x33424a, 0, 'k'); glass(D, z, W, 3.7, H - 3.9, 4, 4, 0.22, M.WINDOW); p.box(0.8, 3.45, z, 1.6, 0.34, W + 0.4, white); D.box(0.24, 1.6, z, 0.1, 3.3, W, 0x23282b, 0, 'kb');
   p.board(W - 0.6, 2.9, front('wdddw', { wall: '#23282b', frame: '#cfcabd', glass: '#5a666b', base: '#23282b' }), 0.31, 1.45, z, { px: 70 });
-  for (const [t, h, yy] of [['THE PEGGY NOTEBAERT', 0.62, 4.75], ['NATURE MUSEUM', 0.86, 4.02]] as [string, number, number][]) p.board(7.4, h, (c, w, q) => { c.clearRect(0, 0, w, q); write(c, t, w / 2, q / 2, w * 0.98, q * 0.92, '#2b57a8', { font: SERIF, weight: 700 }); }, 1.62, yy, z, { cut: true, px: 110 });
+  for (const [t, h, yy] of [['THE PEGGY NOTEBAERT', 0.62, 4.75], ['NATURE MUSEUM', 0.86, 4.02]] as [string, number, number][]) p.board(7.4, h, (c, w, q) => { c.clearRect(0, 0, w, q); write(c, t, w / 2, q / 2, w * 0.98, q * 0.92, '#2b57a8', { font: SERIF, weight: 700, outline: '#eef1ec' }); }, 1.62, yy, z, { cut: true, px: 110 });
   D.box(1.55, 3.68, z, 0.06, 0.1, 7.4, 0x55606a); D.box(0.2, H / 2, z + W / 2 + 0.7, 0.1, H - 0.4, 0.5, 0x3f6f9c, M.GLASS, 'k');
   const pier = (q: Place, x0: number, x1: number, a: number, b: number, h: number) => { const n = Math.round(h / 0.34); for (let i = 0; i < n; i++) { const o = (((i * 7) % 5) - 2) * 0.07, u = (((i * 5) % 4) - 1.5) * 0.09; q.draw.box((x0 + x1) / 2 + o / 2, (h * (i + 0.5)) / n - 0.3, (a + b) / 2, x1 - x0 + o + 0.1, h / n - 0.03, b - a + u, [stone, 0xc0b49d, 0x9c917e, 0xb8a98c][(i * 3) % 4], M.ROCK, i === n - 1 ? '' : 'b'); } q.block([[x0, a], [x1, a], [x1, b], [x0, b]], -0.5, h); };
   pier(p, 0, 2.2, z - W / 2 - 1.7, z - W / 2 - 0.1, H - 1.9);
@@ -263,7 +263,7 @@ export function lathrop(k: Kit) {
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
     const at = (a: number, b: number) => h[(j + b) * (nx + 1) + i + a], a = at(0, 1), b = at(1, 1), c = at(1, 0), d = at(0, 0); if (a === null || b === null || c === null || d === null) continue;
     const X = x0 + i * s + 2430, Z = z0 + j * s + 1164; if (W.classAt(x0 + (i + 0.5) * s, z0 + (j + 0.5) * s) !== C.DIRT) continue;
-    D.quad([X, a, Z + s], [X + s, b, Z + s], [X + s, c, Z], [X, d, Z], 0x90b56b, M.MOWN);
+    D.quad([X, a, Z + s], [X + s, b, Z + s], [X + s, c, Z], [X, d, Z], 0x90b56b, M.MOWN); for (let e = D.nrm.n - 16; e < D.nrm.n; e += 4) { D.nrm.a[e] = D.nrm.a[e + 2] = 0; D.nrm.a[e + 1] = 127; } // lit as one lawn
   }
   const walk = (pts: XZ[], w = 1.7) => { for (let i = 0; i + 1 < pts.length; i++) { const [a, b] = [pts[i], pts[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(l / 2.5), ux = ((b[0] - a[0]) / l) * w / 2, uz = ((b[1] - a[1]) / l) * w / 2; for (let j = 0; j < n; j++) { const e = (t: number, m: number) => { const x = a[0] + ((b[0] - a[0]) * t) / n - uz * m, z = a[1] + ((b[1] - a[1]) * t) / n + ux * m; return [x + 2430, k.ground(x, z) - q.y + 0.11, z + 1164]; }; const c = [e(j, 1), e(j + 1, 1), e(j + 1, -1), e(j, -1)]; D.quad(c[0], c[1], c[2], c[3], 0xd3ccbf, CUT); } } };
   walk([[-2400.8, -1180.6], [-2436, -1180.6]]); walk([[-2400.8, -1147.4], [-2434.5, -1147.4]]); walk([[-2403, -1189.8], [-2440, -1189.8]], 1.4); walk([[-2403, -1137], [-2434.5, -1137]], 1.4); walk([[-2415, -1112], [-2450, -1112]]); walk([[-2417, -1212], [-2450, -1212]]);

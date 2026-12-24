@@ -72,8 +72,8 @@ export function exteriors(g: Game) {
   clear(g, 949.5, -963.5, 3);
   group(g, 'northpond', 949, -980, 170, Q.northPond, Q.shelter);
   group(g, 'lathrop', -2405, -1164, 230, D.lathrop);
-  g.world.cut(950.8, -1006.3); clear(g, 950.8, -1006.3, 6);
-  group(g, 'warminghouse', 1042, -1095, 170, Q.warmingHouse);
+  g.world.cut(950.8, -1006.3); g.world.cut(1042, -1095); clear(g, 950.8, -1006.3, 6);
+  group(g, 'warminghouse', 1042, -1095, 'chunk', Q.warmingHouse);
   group(g, 'harborhouses', 1080, -2782, 260, Q.belmontClub);
   group(g, 'comfort', 876, -2599, 180, Q.comfort);
   group(g, 'diverseyclub', 1310, -917, 220, Q.diverseyClub);
@@ -86,7 +86,7 @@ export function exteriors(g: Game) {
   clear(g, -83.5, -500, 4); clear(g, 1385.7, -471.5, 7); clear(g, 1009.6, -107, 4);
   for (const [x, z, r] of [[697, -1462, 7], [702, -1153, 6]]) clear(g, x, z, r, { trees: false, furniture: false, buildings: true, doors: true }); // drawn in houses.ts
   for (const [x, z] of [[1235, -710], [1220, -760], [1262, -710], [1225, -704], [1200, -795], [1250, -730]]) g.world.cut(x, z);
-  clear(g, 1241, -688, 9, { furniture: false }); clear(g, -486, -1715, 5, { furniture: false }); clear(g, -508, -1713, 4, { furniture: false });
+  clear(g, 704, -1172, 5, { furniture: false }); clear(g, 1241, -688, 9, { furniture: false }); clear(g, -486, -1715, 5, { furniture: false }); clear(g, -508, -1713, 4, { furniture: false });
   // What the laser survey took for tall trees along these walls were their edges.
   for (const w of [[706.9, -1439, 706.7, -1486], [689.9, -1438.5, 704.4, -1439], [688.9, -1485.5, 689.5, -1445.5], [1181.8, -806.5, 1214.9, -721.5], [1211.3, -694.2, 1258.8, -700.6]]) clearWall(g, w[0], w[1], w[2], w[3], 5, { furniture: false });
   group(g, 'lincolnave', 12, -690, 190, A.biograph, A.lincolnHall);

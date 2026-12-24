@@ -45,7 +45,7 @@ export function vic(k: Kit) {
   };
   const end: Draw = (c, W, h) => { box(c, 0, 0, W, h, '#e4dabf'); for (let i = 0; i < 11; i++) box(c, 0, (h * i) / 11, W, h * 0.011, '#a99c80'); box(c, 0, h * 0.86, W, h * 0.14, '#23211f'); box(c, W * 0.16, h * 0.24, W * 0.68, h * 0.52, '#17181a'); lamplight(c, W * 0.21, h * 0.27, W * 0.58, h * 0.46, '#40464a'); };
   for (let i = 0; i < 5; i++) { const z = (2 - i) * P; p.board(P, 4.9, bay, X + 0.02, 2.45, z, { key: 'vicbay', px: 64 }); arch(D, X, X + 0.16, 4.9 * 0.54, z, P * 0.27, 0.34, DARK, 2.7, G); D.box(X + 0.12, 4.9 * 0.54 + P * 0.27 + 0.22, z, 0.24, 0.62, 0.36, cream, CUT, 'k'); }
-  for (const s of [1, -1]) p.board(3.3, 4.9, end, X + 0.02, 2.45, s * 11.6, { key: 'vicend', px: 64 });
+  for (const s of [1, -1]) p.board(3.42, 4.9, end, X + 0.02, 2.45, s * 11.6, { key: 'vicend', px: 64 });
   D.box(X + 1.05 / 2, 3.95, 11.6, 1.05, 0.8, 2.3, 0x565c60); p.board(2.2, 0.6, (c, W, h) => { box(c, 0, 0, W, h, '#565c60'); write(c, 'BOX OFFICE', W / 2, h / 2, W * 0.8, h * 0.5, '#f4efe2', { font: SANS, weight: 700 }); }, X + 1.07, 3.95, 11.6);
   D.box(X + 0.14, 5.1, 0, 0.36, 0.42, L + 0.2, cream, CUT, 'k'); D.box(X + 0.2, 5.36, 0, 0.5, 0.14, L + 0.3, pale, 0, 'k');
   for (let i = -4; i <= 4; i += 2) D.box(X + 0.02, 5.75, i * 2.8, 0.05, 0.2, 0.2, pale, 0, 'k');
@@ -75,7 +75,7 @@ export function vic(k: Kit) {
   const led: Draw = (c, W, h2) => { box(c, 0, 0, W, h2, '#3a0d0c'); glow(c, W * 0.03, h2 * 0.08, W * 0.94, h2 * 0.84, '#c22a22'); write(c, 'TONIGHT', W / 2, h2 * 0.32, W * 0.8, h2 * 0.3, '#ffe9d8', { weight: 700 }); write(c, 'DOORS 7  SHOW 8', W / 2, h2 * 0.7, W * 0.84, h2 * 0.24, '#ffe9d8', { weight: 700 }); };
   D.box(X + d - 0.08, y + h / 2 + 0.1, cz + w / 2 - 1.65, 0.24, h + 0.3, 3.3, 0x3a0d0c); p.board(3.2, h + 0.2, led, X + d + 0.055, y + h / 2 + 0.1, cz + w / 2 - 1.65, { px: 100, key: 'vicled' }); p.board(2.7, h, led, X + d / 2, y + h / 2, cz + w / 2 + 0.03, { a: -Math.PI / 2, key: 'vicled' });
   D.tube([[X + d - 0.06, y + 1.15, cz - 3.4], [X + d + 0.22, y + 1.15, cz - 3.4]], [1.05, 1.05], 24, 0xd8d2c4);
-  p.board(2, 2, (c, W, h2) => { box(c, 0, 0, W, h2, '#f7f3e8'); c.translate(W / 2, h2 / 2); c.strokeStyle = '#b3271f'; c.lineWidth = W * 0.035; c.beginPath(); c.arc(0, 0, W * 0.44, 0, 7); c.stroke(); c.fillStyle = '#b3271f'; for (let i = 0; i < 16; i++) { c.save(); c.rotate((i / 16) * Math.PI * 2); c.beginPath(); c.moveTo(-W * 0.035, -W * 0.4); c.lineTo(W * 0.035, -W * 0.4); c.lineTo(0, -W * 0.27); c.fill(); c.restore(); } c.fillStyle = '#f7f3e8'; write(c, 'VIC', 0, 0, W * 0.5, h2 * 0.28, '#17181a', { weight: 900 }); }, X + d + 0.235, y + 1.15, cz - 3.4, { px: 110, key: 'vicstar' });
+  p.board(2, 2, (c, W, h2) => { c.clearRect(0, 0, W, h2); c.translate(W / 2, h2 / 2); c.fillStyle = '#f7f3e8'; c.beginPath(); c.arc(0, 0, W * 0.5, 0, 7); c.fill(); c.strokeStyle = '#b3271f'; c.lineWidth = W * 0.035; c.beginPath(); c.arc(0, 0, W * 0.44, 0, 7); c.stroke(); c.fillStyle = '#b3271f'; for (let i = 0; i < 16; i++) { c.save(); c.rotate((i / 16) * Math.PI * 2); c.beginPath(); c.moveTo(-W * 0.035, -W * 0.4); c.lineTo(W * 0.035, -W * 0.4); c.lineTo(0, -W * 0.27); c.fill(); c.restore(); } c.fillStyle = '#f7f3e8'; write(c, 'VIC', 0, 0, W * 0.5, h2 * 0.28, '#17181a', { weight: 900 }); }, X + d + 0.235, y + 1.15, cz - 3.4, { px: 110, key: 'vicstar', cut: true });
   for (const z of [5.3, 1.5, -2.5, -6.5, -10.5, -12.5]) D.beam([X + 0.1, 12.2, z], [X + d - 0.3, y + h, z], 0.07, 0x8a3a30);
   // The square sign over the north end, read from both sides.
   const sz = 11.5; D.box(X + 1.95, 9.5, sz, 2.7, 2.7, 0.66, 0x151618); for (const e of [8.4, 11.1]) D.beam([0.1, e, sz], [X + 0.7, e, sz], 0.1, 0x2a2d30); D.beam([X + 0.1, 12.6, sz], [X + 3.1, 10.9, sz], 0.05, 0x2a2d30);
@@ -140,8 +140,6 @@ export function briar(k: Kit) {
   const D = p.frame().draw; D.box(X + 0.05, 7.25, 0, 0.12, 2.7, 1.9, lime, CUT, 'k'); D.box(X + 0.12, 7.25, 0, 0.06, 2.4, 1.6, 0x24405e, M.BOARDS, 'k'); bar(D, [0, 9.05, 0], [1.4, 9.05, 0], 0.18, 0x4a3524, M.BOARDS); D.beam([1.25, 9, 0], [1.25, 8.4, 0], 0.04, 0x2a2d30); D.box(1.25, 8.35, 0, 0.12, 0.16, 0.08, 0x2a2d30);
   marquee(p, { w: 12.6, d: 2.2, y: 4.05, h: 0.95, name: 'BRIAR STREET THEATRE', lines: [], body: 0x173a6b, css: '#173a6b', face: '#eaf4ff', gold: 0x9fb4c8 });
   fascia(n.frame(), 'BRIAR STREET THEATRE', -10.4, 5.25, 9, 0.8, '#eaf4ff', '#173a6b', { lit: true, out: X + 0.22, border: '#9fb4c8' });
-  // Pipes to drum on ran along the front for years.
-  p.frame(); for (let i = 0; i < 9; i++) { const h = 1.0 + 0.32 * i, z = -10.95 + i * 0.16; D.cyl(X + 0.16, z, 5.5, 5.5 + h * 0.9, 0.07, 0.07, 8, i % 2 ? 0x2c6fb5 : 0xe9eef2, G); }
 }
 
 /** The Athenaeum: parish hall and theatre in one tall brick block, with a stone porch on Southport Avenue. */

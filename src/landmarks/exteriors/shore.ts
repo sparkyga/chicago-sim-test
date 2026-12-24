@@ -1,7 +1,7 @@
 import { M } from '../../game/art';
 import { C } from '../../world/classes';
 import { bird } from './figures';
-import { edges, spread } from './houses';
+import { edges, mass, spread } from './houses';
 import { box, SERIF, warm, write, type Kit, type Place } from './kit';
 import { fascia } from './lakeview';
 import { parkSign } from './northside';
@@ -34,7 +34,7 @@ function reeds(k: Kit, x0: number, x1: number, z0: number, z1: number, most: num
 /** Tall grass and flowers on a patch of land, clear of paths. */
 function prairie(k: Kit, x: number, z: number, r: number, n: number) {
   const w = k.g.world, p = k.at(x, z, 0), D = p.draw, green = warm();
-  for (let i = 0; i < n; i++) { const a = i * 2.39996, q = r * Math.sqrt((i + 0.5) / n), u = Math.cos(a) * q, v = Math.sin(a) * q * 0.7, c = w.classAt(x + u, z + v); if (c !== C.LAWN && c !== C.GRASS && c !== C.MEADOW && c !== C.WOODS) continue; const y = p.under(u, v), h = 0.45 + ((i * 7) % 5) * 0.12; for (const e of [0, 1.05, 2.1]) { const X = Math.cos(a + e) * 0.16, Z = Math.sin(a + e) * 0.16; D.quad([u - X, y, v - Z], [u + X, y, v + Z], [u + X * 1.5, y + h, v + Z * 1.5], [u - X * 0.5, y + h * 0.8, v - Z * 0.5], green ? (i % 3 ? 0x8aa257 : 0xa3ad62) : 0xb8a271, 0, true); } if (green && i % 2) D.ball(u, y + h + 0.1, v, 0.09, 0.08, 0.09, 5, [0xe3bd3c, 0x9f7fb4, 0xf1ece0, 0xd9803c][i % 4]); }
+  for (let i = 0; i < n; i++) { const a = i * 2.39996, q = r * Math.sqrt((i + 0.5) / n), u = Math.cos(a) * q, v = Math.sin(a) * q * 0.7, c = w.classAt(x + u, z + v); if (c !== C.LAWN && c !== C.GRASS && c !== C.MEADOW && c !== C.WOODS) continue; const y = p.under(u, v), h = 0.45 + ((i * 7) % 5) * 0.12; for (let e = 0; e < 5; e++) { const t = a + e * 1.26, X = Math.cos(t), Z = Math.sin(t), q2 = h * (0.7 + ((i + e) % 3) * 0.17); D.quad([u - Z * 0.028, y, v + X * 0.028], [u + Z * 0.028, y, v - X * 0.028], [u + X * 0.2 + Z * 0.004, y + q2, v + Z * 0.2 - X * 0.004], [u + X * 0.2 - Z * 0.004, y + q2, v + Z * 0.2 + X * 0.004], green ? (i % 3 ? 0x8aa257 : 0xa3ad62) : 0xb8a271, 0, true); } if (green && i % 2) D.beam([u, y, v], [u, y + h + 0.1, v], 0.02, 0x7d9150); if (green && i % 2) D.ball(u, y + h + 0.1, v, 0.09, 0.08, 0.09, 5, [0xe3bd3c, 0x9f7fb4, 0xf1ece0, 0xd9803c][i % 4]); }
 }
 
 /** Dog beach: a fence with two gates one behind the other, a bench, a board with the rules and balls that nobody took home. */
@@ -107,7 +107,7 @@ export function belmontClub(k: Kit) {
   edges(k, O, y, (p, l) => { siding(p, l, H, 0xeeeae0, 0x2f5f86); const D = p.draw; for (const z of spread(l, 2.3, 0.6)) { sash(D, 0.1, 0.9, z, 1.3, 1.5, 0xffffff, true); sash(D, 0.1, 3.5, z, 1.3, 1.3, 0xffffff, Math.round(z) % 2 === 0); } D.box(0.55, 2.85, 0, 1.0, 0.14, l + 0.6, 0xb08a5f, W); for (const h of [3.35, 3.8]) D.box(1.02, h, 0, 0.05, 0.05, l + 0.6, 0xf3efe5); for (const z of spread(l + 0.6, 1.4)) D.box(1.02, 3.35, z, 0.05, 0.95, 0.05, 0xf3efe5); });
   const x = 1080, z = -2782.6, p = k.at(x, z, 0, y), L = O.map(([a, b]): XZ => [a - x, b - z]); skirt(p.draw, L, H + 0.02, H + 1.8, 2.6, 0x3f6d92, M.SHINGLE, 0x55606a); const D = p.draw; D.cyl(0, 0, H + 1.7, H + 7.2, 0.07, 0.04, 7, 0xf3efe5, 0); D.beam([0, H + 5.2, -1.1], [0, H + 5.2, 1.1], 0.05, 0xf3efe5);
   const f = k.wall(O[0][0], O[0][1], O[1][0], O[1][1], y), l = Math.hypot(O[1][0] - O[0][0], O[1][1] - O[0][1]); fascia(f, 'BELMONT STATION', 0, 2.62, Math.min(6, l - 1), 0.42, '#ffffff', '#2f5f86', { font: SERIF, weight: 700, out: 0.2 });
-  if (warm()) for (const [i, c] of ([0xd8432f, 0xf4d13d, 0x3568c4, 0xf3efe5] as const).entries()) p.thin.quad([0, H + 5.0 - i * 0.42, 1.0], [0.5, H + 4.95 - i * 0.42, 1.1], [0.5, H + 4.7 - i * 0.42, 1.1], [0, H + 4.68 - i * 0.42, 1.0], c, M.FABRIC);
+  p.frame(); if (warm()) for (const [i, c] of ([0xd8432f, 0xf4d13d, 0x3568c4, 0xf3efe5] as const).entries()) p.thin.quad([0, H + 5.0 - i * 0.42, 1.0], [0.5, H + 4.95 - i * 0.42, 1.1], [0.5, H + 4.7 - i * 0.42, 1.1], [0, H + 4.68 - i * 0.42, 1.0], c, M.FABRIC);
 }
 /** Yacht club at Diversey Harbor: a long low boathouse with a porch towards the boats. */
 export function diverseyClub(k: Kit) {
@@ -126,5 +126,5 @@ export function comfort(k: Kit) {
 export function warmingHouse(k: Kit) {
   const R: XZ[] = [[1030.88, -1096.3], [1032.95, -1099.34], [1027.66, -1102.88], [1031.89, -1109.13], [1037.04, -1105.66], [1038.35, -1107.6], [1042.56, -1104.77], [1044.09, -1107.04], [1053.65, -1100.63], [1050.77, -1096.38], [1056.38, -1092.61], [1053.46, -1088.3], [1049.52, -1090.95], [1046.31, -1086.2], [1044.66, -1087.31], [1040.21, -1080.74], [1028.4, -1088.67], [1032.72, -1095.05]].reverse() as XZ[], y = k.ground(1042, -1079), H = 3.2;
   edges(k, R, y, (p, l, i) => { const D = p.draw; D.box(0.03, H / 2 - 0.3, 0, 0.14, H + 0.6, l + 0.12, 0xa67d68, M.BRICK, 'kb'); D.box(0.1, H - 0.1, 0, 0.3, 0.24, l + 0.3, 0x5d4a35, W, 'k'); if (l < 2.6) return; for (const z of spread(l, 1.7, 0.5)) { D.box(0.12, 1.75, z, 0.08, 1.8, 1.45, 0x5d4a35, W, 'k'); D.box(0.18, 1.75, z, 0.04, 1.55, 1.2, 0x2b343b, M.WINDOW, 'k'); D.box(0.21, 2.2, z, 0.04, 0.07, 1.2, 0x5d4a35, 0, 'k'); } if (i % 3 === 0) D.box(0.24, 2.75, 0, 0.2, 0.3, 0.2, 0xffe2a6, M.LAMP); });
-  const x = 1042, z = -1095, p = k.at(x, z, 0, y), D = p.draw; pitched(D, [-8.2, 5.5], [6.6, -4.6], 6.2, H + 0.02, H + 2.4, 0x6a5b48, M.SHINGLE, { hipA: 4, hipB: 4, over: 0.5 }); D.box(1.5, H + 2.4, -2.2, 0.9, 2.2, 0.9, 0xa67d68, M.BRICK, 'b');
+  mass(k, R, y, -1, H, 0x7a7468); const x = 1042, z = -1095, p = k.at(x, z, 0, y), D = p.draw; pitched(D, [-8.2, 5.5], [6.6, -4.6], 6.2, H + 0.02, H + 2.4, 0x6a5b48, M.SHINGLE, { hipA: 4, hipB: 4, over: 0.5 }); D.box(1.5, H + 2.4, -2.2, 0.9, 2.2, 0.9, 0xa67d68, M.BRICK, 'b');
 }
