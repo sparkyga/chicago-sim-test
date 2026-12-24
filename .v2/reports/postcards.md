@@ -1,0 +1,47 @@
+# The day the numbers changed: eight postcards from 1909
+
+Branch `claude/v2-postcards`. New: `src/landmarks/postcards.ts` and `src/landmarks/postcards/`, `public/cards/*.jpg`, `tests/sim/postcards.sim.mjs` and `postcardsoff.sim.mjs`, `tests/browser/postcards.cjs`, `tests/tools/cards.cjs`, scenes `postcard`, `postcardspill`, `postcardday`. The handbook has a section "The postcards of 1909".
+
+![The eight cards, photographs of the game](postcards-cards.jpg)
+![Moments](postcards-moments.jpg)
+![On a phone](postcards-phone.jpg)
+
+## What there is
+
+- **Mailbox, card, street.** A corner of a card sticks out of eight mailboxes and glints from 30 m. In the hand: the picture on the front, a line in ink and a crossed-out address on the back, "Return to sender" five times. Space holds it up. It is always exactly as large as the piece of street it shows, on every screen. It turns half transparent and loses its rim as it comes to fit. After 14 seconds the rim gives advice in pencil: "a few steps back", "turn a little to the left".
+- **It fits** within 1.5 m, 3° across and 4° up, and pulls itself in for the last bit. The brown runs out of the card over the street like tea. The young houses sink from near to far, with dust and a rumble. Then the card melts into the picture, and it moves.
+- **Twenty seconds** (or until the last word): brick, gas lamps, wires, saplings, fences and laundry where nothing was yet, no towers on the horizon. A streetcar that rings and stops for whoever stands on the rails, an ice wagon whose driver reads the paper, a man on a ladder and one beside him who says the numbers out loud, a barrel organ. On South Pond rowboats instead, a photographer under his cloth and Clara, who is rowed to the boardwalk.
+- **The one the card was for** comes, takes it, reads, looks up and says their line.
+- **Back:** the last moment shrinks to a card and falls out of the picture, around it is today, and the houses rise. The old enamel number stays for good.
+- **Journal** "Undelivered": fronts of the found ones, neighborhoods of the others; a click takes a card out again. 30 XP each, 200 for all, a mail carrier's cap, and "1909" in photo mode: brown, soft edges, a pale rim with the place in italics.
+
+## Decisions
+
+- **`g.spell`, not `g.patch`.** The change happens behind a picture of the screen, so the whole world may be in September 1909. It works in any season, hour and weather.
+- **Other standpoints for six cards** (tavern, church, cathedral, mansion, Archbishop, café): from those in the brief the picture cut off the gables, domes or chimneys. The tables in `cards.ts` hold what is used now. Mailboxes are where the brief has them.
+- **The card's own picture has a fixed field** of 48° by 33°, so that it fits a phone held upright.
+- **One stays in first person** as long as a card is in the hand and in 1909.
+- **Houses without a year** (about half): frame, greystone and churches count as old, brick and shops in 72 of 100 cases, everything else as young. Always the same ones.
+- **Numbers hang on landmarks' own walls.** On ordinary houses the suite `houses` asks for an entry in `hung.ts`; that takes the house its door, and the number then hung beside nothing. Roscoe Street has only ordinary houses, so the number there is on an iron hitching post at the curb.
+- **E turns the card, held for a second it puts it away.** Q does too.
+
+## Others can use
+
+`Past` for any circle and any year, `Crowd` and `things.ts` for 1909, `U.uAged` for a brown picture, `world.cars.without`, `People.away`, `chunk.own` (which corners belong to which house). Changed shared files: a few lines each in `glsl.ts`, `materials.ts`, `grove.ts`, `clouds.ts`, `atmosphere.ts`, `spread.ts`, `people.ts`, `worker.ts`, `facades.ts`, `houseTrim.ts`, `props.ts`, `world.ts`, `photo.ts`, and `speed: false` for acts. Without a card all of it costs a comparison.
+
+**The cards are photographs.** After the last merge that changes streets, houses, trees, water or light, somebody has to run `node tests/tools/cards.cjs` (about 5 minutes) and then `node tests/browser/postcards.cjs all`. Nothing breaks without it, but card and street would no longer be the same.
+
+## Tests
+
+TESTS
+
+## Weak spots, and for `LOG.md`
+
+- COST
+- Two of the shops say what they sell today, and the tavern keeps its modern sign and "Open" lamps. The flat building beside it is part of the landmark and stays.
+- Streets have the width of today, and the brick is a herringbone, not the granite blocks of a car track.
+- Which house is older than 1909 is half the city's records and half a rule. The streets with a streetcar follow the brief and what is plausible; I have not looked the lines up.
+- The swan boats lie at the café in 1909 as well.
+- Outside of the circle everything higher than 21 m over the lake is squeezed flat, old towers too. In the haze one does not see it.
+- Nobody of 1909 walks round the player in a wide arc: strollers stop in front of one and wait.
+- All eight receivers walk up to the player. Whoever runs away from them for 20 seconds has to hold the card up again.

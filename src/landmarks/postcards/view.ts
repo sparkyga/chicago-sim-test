@@ -77,21 +77,24 @@ export class CardView {
 
 /** The picture on the screen as it is at this moment, laid over the game: so that the world can change behind it. */
 export class Still {
-  readonly e: HTMLCanvasElement; private c: CanvasRenderingContext2D | null; private spots: { a: number; d: number; r: number }[] = [];
+  readonly e: HTMLCanvasElement; private c: CanvasRenderingContext2D | null;
+  /** How the edge of the hole wanders: waves round it, how high and where each begins. */
+  private waves: [n: number, high: number, at: number][] = [];
   constructor(g: Game) {
     const R = g.stage.renderer, o = R?.domElement; this.e = el('canvas', 'pstill');
     const k = o?.width ? min(1, 1600 / max(o.width, o.height)) : 1; this.e.width = max(2, round((o?.width || innerWidth) * k)); this.e.height = max(2, round((o?.height || innerHeight) * k)); this.c = this.e.getContext('2d');
     try { g.stage.render(0, 2); this.c?.drawImage(o, 0, 0, this.e.width, this.e.height); } catch { /* no picture: then the change is a cut */ }
-    const r = dice(77); for (let i = 0; i < 44; i++) this.spots.push({ a: (i / 44) * 2 * PI + r() * 0.12, d: 0.93 + 0.07 * r(), r: 0.05 + 0.11 * r() * r() });
+    const r = dice(77); this.waves = [[2, 0.050], [3, 0.055], [5, 0.040], [8, 0.030], [13, 0.020], [21, 0.012], [34, 0.007], [55, 0.004]].map(([n, h]) => [n, h * (0.7 + 0.6 * r()), r() * 2 * PI]);
     (document.querySelector('#app') ?? document.body).append(this.e);
   }
   /** A hole with an edge like spilled tea, around a point of the screen in shares of its size. `r` in shares of its height. */
   hole(x: number, y: number, r: number) {
     const { c, e } = this; if (!c || r <= 0) return; const X = x * e.width, Y = y * e.height, R = r * e.height;
-    c.globalCompositeOperation = 'destination-out'; const q = c.createRadialGradient(X, Y, R * 0.93, X, Y, R); q.addColorStop(0, '#000'); q.addColorStop(1, 'transparent'); c.fillStyle = q; c.beginPath(); c.arc(X, Y, R, 0, 7); c.fill();
-    for (const s of this.spots) { const a = X + cos(s.a) * R * s.d, b = Y + sin(s.a) * R * s.d, w = R * s.r, p = c.createRadialGradient(a, b, w * 0.7, a, b, w); p.addColorStop(0, '#000'); p.addColorStop(1, 'transparent'); c.fillStyle = p; c.beginPath(); c.arc(a, b, w, 0, 7); c.fill(); }
+    // It runs on unevenly, a little faster here and there, and always outward.
+    const edge = (k: number) => { c.beginPath(); for (let i = 0; i <= 240; i++) { const a = (i / 240) * 2 * PI; let q = 1; for (const [n, h, at] of this.waves) q += h * sin(n * a + at + 0.5 * r * (n % 3 - 1)); c.lineTo(X + cos(a) * R * q * k, Y + sin(a) * R * q * k); } c.closePath(); };
     // Tea is darkest where it stopped.
-    c.globalCompositeOperation = 'source-atop'; const m = c.createRadialGradient(X, Y, R * 0.94, X, Y, R * 1.16); m.addColorStop(0, 'rgba(104,66,34,.30)'); m.addColorStop(1, 'rgba(104,66,34,0)'); c.fillStyle = m; c.beginPath(); c.arc(X, Y, R * 1.16, 0, 7); c.fill();
+    c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(112,72,38,.10)'; for (const k of [1.05, 1.028, 1.012]) { edge(k); c.fill(); }
+    c.globalCompositeOperation = 'destination-out'; c.fillStyle = 'rgba(0,0,0,.45)'; for (const k of [1, 0.988, 0.976, 0.964]) { edge(k); c.fill(); } c.fillStyle = '#000'; edge(0.95); c.fill();
     c.globalCompositeOperation = 'source-over';
   }
   /** It shrinks to a card and sinks out of sight. `k` 0 to 1. */
