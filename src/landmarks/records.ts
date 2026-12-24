@@ -1,6 +1,9 @@
+import { tee } from '../anim/wardrobe';
 import { audio } from '../core/audio';
 import { talk } from '../core/murmur';
 import type { Game } from '../game/game';
+import { el } from '../ui/dom';
+import { rows } from '../ui/kit';
 import { sparrows } from './records/birds';
 import { Book } from './records/book';
 import { title } from './records/disc';
@@ -40,6 +43,16 @@ export function records(g: Game) {
   });
   g.news.add({ id: 'records', ad: 'WANTED: my old records. All is forgiven. 614 W Belmont.', head: () => 'CHIMNEY TAKES UP SMOKE RINGS' });
 
+  tee({ id: 'blank', name: 'Blank label tee', color: 0x23282c, need: { quest: 'records', text: 'Day jobs' } }, (c, w, h) => {
+    const x = w / 2, y = h / 2, r = w * 0.34, disc = (q: number, f: string) => { c.fillStyle = f; c.beginPath(); c.arc(x, y, q, 0, 7); c.fill(); };
+    disc(r, '#0b0c0d'); c.strokeStyle = '#3a4147'; c.lineWidth = 1.5; for (let q = r * 0.48; q < r * 0.96; q += r * 0.075) { c.beginPath(); c.arc(x, y, q, 0, 7); c.stroke(); } disc(r * 0.4, '#f3ead2'); disc(r * 0.035, '#0b0c0d');
+    c.fillStyle = '#8a7f6a'; for (const [v, k] of [[-0.2, 0.44], [0.13, 0.5], [0.22, 0.34]]) c.fillRect(x - r * k * 0.5, y + r * v, r * k, 2.5);
+  });
+  g.pages.add({
+    id: 'records', title: 'Day jobs', into: 'finds', when: () => book.many > 0 || !!book.get('met'), count: () => `${book.many} of 8`,
+    build: () => el('div', '', rows(...JOBS.map((j) => (book.has(j.n) ? { name: title(j.n), text: j.now, done: true, acts: [['Play', () => { g.music.deck.unlock?.(); g.music.box.play(j.song); g.pages.refresh('records'); }]] as [string, () => void][] } : { name: '???', text: j.n === 8 && book.many < 7 ? 'One has not been missed yet.' : `${j.job}${j.n === 7 && book.get('hubcap') ? ' You have a hubcap.' : ''}` })))),
+  });
+
   const say = (line: string) => talk(g, 'Maxine', line, VOICE, [S.x, S.z + 1]);
   const lines = [() => { book.set('met'); const n = book.many; return n ? `${COUNT[n]} I lent them out for one evening. In 1986.` : 'I lent them out for one evening. In 1986.'; }, () => {
     const fresh = book.list.find((j) => j.n < 8 && !book.get(`told:${j.n}`));
@@ -64,6 +77,10 @@ export function records(g: Game) {
   g.sites.add({ id: 'records-shop', x: S.x, z: S.z + 1, r: 'chunk', build: () => shop.build() });
 
   pothole(g, book, glint); drummer(g, book, glint); chimney(g, book, glint); sparrows(g, book, glint); juno(g, book, glint); pool(g, book, glint); table(g, book, glint);
+
+  // Lorna watches that stump every morning.
+  const lorna = g.locals.list.find((l) => l.id === 'lorna');
+  if (lorna) lorna.lines = lorna.lines.map((l) => (q) => { if (book.has(1) && !book.get('lorna')) { book.set('lorna'); return 'You took their plate? They ate off it for years. They like the B side.'; } return typeof l === 'function' ? l(q) : l; });
 
   let beat = 0;
   g.each.push((dt) => {

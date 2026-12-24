@@ -99,7 +99,8 @@ export function chimney(g: Game, book: Book, glint: Glint) {
     if (P.y > Q.roof - 0.5 && P.y < Q.roof + 1) {
       const d = hypot(P.x - head.x, P.z - head.z); if (d < 1.5) g.prompts.offer({ label: 'Climb down', dist: d, act: () => climb(false) });
       const c = hypot(P.x - Q.x, P.z - Q.z); if (rec && !book.has(4) && c < 1.75) g.prompts.offer({ label: 'Catch the lid', dist: c * 0.5, act: grab });
-    } else { const d = hypot(P.x - foot.x + L.nx * 0.3, P.z - foot.z + L.nz * 0.3); if (d < 1.6 && P.y < low() + 1.2) g.prompts.offer({ label: 'Climb up', dist: d, act: () => climb(true) }); }
+    } else { // a big house is loaded with its middle, which is a hundred meters from here: no ladder before there is a roof
+      const d = hypot(P.x - foot.x + L.nx * 0.3, P.z - foot.z + L.nz * 0.3); if (d < 1.6 && P.y < low() + 1.2 && Math.abs(W.floor(head.x, head.z, Q.roof + 0.6).y - Q.roof) < 0.3) g.prompts.offer({ label: 'Climb up', dist: d, act: () => climb(true) }); }
   });
   /** It only comes off while it is up. Whoever misses it three times finds it a little easier. */
   const grab = () => {

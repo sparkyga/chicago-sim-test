@@ -15,6 +15,9 @@ export const chicagoHour = (t: Date) => { const p = parts(t); return p.hour + p.
 /** Day of the week in Chicago, 0 for Sunday. */
 export const chicagoDay = (t: Date) => { const p = parts(t); return new Date(Date.UTC(p.year, p.month - 1, p.day)).getUTCDay(); };
 
+/** Seconds until midnight in Chicago. */
+export const toMidnight = (t: Date) => { const p = parts(t); return 86400 - p.hour * 3600 - p.minute * 60 - p.second - (((t.getTime() % 1000) + 1000) % 1000) / 1000; };
+
 /** Wall-clock parts in Chicago. */
 function parts(t: Date) {
   const o: Record<string, number> = {};

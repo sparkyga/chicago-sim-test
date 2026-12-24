@@ -149,9 +149,35 @@ Known weak spots: a horn alone still sounds a little like an organ, the choir on
 | Porch Light | houses at night | E flat major, 4, 66 light swing | electric piano and guitar by turns, a whistle |
 | High Rise | lake and park at night | C lydian and three more, 4, 54 | harp, reed piano, strings |
 | Full Ahead | a race, on water first of all | A dorian, 4, 126 | plucked line, the trailer's band |
+| Where the Lake Was | fog, the lake first of all | D flat major, 6, 64 to 71 | horn, harp |
+| How Far Off | thunderstorm, anywhere | F minor, 5, 60 | piano, cello, violin |
+| Window Fan | heat, houses and busy streets first | B major, 3, 52 | slide guitar |
+| Don't Walk | after midnight, streets, after 40 minutes | F major and D dorian, 4, 88 | walking bass, a person who whistles |
+| Open Late | busy street, gold and night | F sharp major, 4, 91 | electric piano |
+| Some Nights, Michigan | lake, clear night | D dorian, 7, 71 to 76 | piano and its mirror image |
+| Other People's Windows | houses, night and gold | G major, 4, 72 | piano, violin, guitar, music box |
+| Once a Year | winter holidays, any hour | E flat major, 6, dotted quarter 43 | music box, then felt piano |
+| Nearly Midnight | winter holidays, night and late; at 23:58:43 on December 24 and 31 | D flat major, 7, 60 | five church bells, the trailer's electric piano |
+| One Sailboat | river, a little on the water, any hour | F sharp minor, 5, 98 | two marimbas, cello |
+| Holding Pattern | in the air, any hour | C, E and A flat by turns, 4, 66 | violin and horn over pad and piano |
+| Home Opener | opening day | A major, B major after the stretch, 4, 104 | guitar asks, organ answers |
+| Leaf by Leaf | autumn park | B minor, 3, 92 | clarinet, nylon guitar |
+| Above Freezing | spring and the end of winter, clear, by day | E major, 4, 100 | harp, marimba, flute |
+| Best of Three | small games, by day | F major, 4 swung in phrases of three bars, 96 | kalimba against marimba |
+| Whose Turn Is It | small games, evenings | G dorian, 3, 138 | vibraphone and guitar |
+| Green to Ashland | riding fast | E major, 4, 110 | electric guitar, flute |
+| Bucket Brigade | a race on land | C major, 12/8, 132 | piano against plastic buckets |
+| Low Pass | a race in the air | G major, 4, 156 | strings over a muted guitar |
+| Nothing Biting | fishing | D flat major, 5, 50 | steel guitar and harp |
+| Four Right Turns | long and strange, after an hour | C lydian, a minor third up at every corner, 7, 88 | felt piano, forwards and backwards |
+| Side B | the record that has to be found | C major, 4 slow, 66 | cello as the singer, violin |
 
 ## What is missing most
 
 The game runs on Chicago's own clock, and people play in the evening. Between four in the afternoon and midnight it is night for 61 % of the time over the year, 86 % in December. So **every third song should fit a clear night**, on foot, among houses, in busy streets, in the park.
 Then: fishing, high in the air, river and industry, storm, fog, heat, small games, a second race on land, something for after an hour. Of a place or an hour that has only two songs one gets tired in one evening.
-Songs that name no place or no hour help everywhere. Free keys: C major, B major, G flat, and every minor one.
+Songs that name no place or no hour help everywhere.
+
+Free keys: D major and most minor ones.
+
+Eight of them lie about in the city as records (`src/landmarks/records`, the table `JOBS` in `spots.ts`): Above Freezing, Whose Turn Is It, Four Right Turns, One Sailboat, Home Opener, Nothing Biting, Bucket Brigade and Side B. Whoever finds one can play it from then on. Seven also come by themselves in their season or their moment; only Side B is kept back (`disc=True`).

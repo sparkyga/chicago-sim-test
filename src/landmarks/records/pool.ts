@@ -51,7 +51,7 @@ class Turtle {
 }
 
 export function pool(g: Game & { animals?: Fauna }, book: Book, glint: Glint) {
-  const P = g.player, W = g.world; let on: { rec: THREE.Mesh; turtle: Turtle | null; duck: Bird | null; y: number } | null = null, t = 0, sat = -1, gone = 0, dive = -1, turn = 0;
+  const P = g.player, W = g.world; let on: { rec: THREE.Mesh; turtle: Turtle | null; duck: Bird | null; y: number } | null = null, t = 0, sat = -1, gone = 0, dive = -1, turn = 0, hand = false;
   const pos = new THREE.Vector3(S.rx, 0, S.rz), ice = () => U.uIce.value > 0.4, done = () => book.has(6), ashore = () => gone >= 1;
   g.world.clearing([[S.rx - 1.3, S.z - 2.6], [S.x + 0.4, S.z - 2.1], [S.x + 0.4, S.z + 1.7], [S.rx - 1.3, S.z + 1.9]], { trees: false, furniture: false, cars: false, plants: true }); // reeds would stand between the two
   glint.add(6, () => (on && !done() ? [pos.x, on.y + 0.04, pos.z] : null));
@@ -87,6 +87,7 @@ export function pool(g: Game & { animals?: Fauna }, book: Book, glint: Glint) {
       }
     }
     if (!free(g)) return;
+    if (hand) { hand = false; if (!done() && ashore() && hypot(P.x - S.x, P.z - S.z) < 3) { take(); return; } }
     const d = hypot(P.x - S.x, P.z - S.z);
     if (!done() && ashore()) { const q = hypot(P.x - SHORE.x, P.z - SHORE.z); if (q < 2) g.prompts.offer({ label: 'Take the record', dist: q * 0.4, act: take }); } else if (d < 2 && dive < 0) g.prompts.offer({ label: 'Sit down', dist: d, act: sit });
   };
@@ -113,7 +114,7 @@ export function pool(g: Game & { animals?: Fauna }, book: Book, glint: Glint) {
         const back = waits ? ease(q, T.drift - 0.4, T.drift + 1.2) : 0; if (back) { A.set(sx - fx * (0.35 + 0.5 * up) - fz * 0.55, y + 1.0 + 0.3 * up, sz - fz * (0.35 + 0.5 * up) + fx * 0.55); eye.lerp(A, back); }
         to.set(sx + (w.x - sx) * (0.72 + 0.28 * k), s.y + 0.12 * (1 - k) + 0.05, sz + (w.z - sz) * (0.72 + 0.28 * k)); cam.position.copy(eye); cam.lookAt(to); return true;
       },
-      done: (full) => { sat = -1; if (full && waits && ashore() && !done()) queueMicrotask(() => { if (!g.act) take(); }); },
+      done: (full) => { sat = -1; if (full && waits && ashore() && !done()) hand = true; },
     });
   };
 }

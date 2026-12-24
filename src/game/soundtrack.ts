@@ -1,5 +1,5 @@
 import { audio } from '../core/audio';
-import { chicagoHour, sunDay } from '../core/clock';
+import { chicagoHour, sunDay, toMidnight, worldTime } from '../core/clock';
 import { Deck, Jukebox, SONGS, type Doing, type Player, type Scene, type Song, type Tags } from '../core/music';
 import { el } from '../ui/dom';
 import { empty, part, rows, type Row } from '../ui/kit';
@@ -12,6 +12,7 @@ const PLAYING = /hoops|tennis|batting|bags|stones|golf|milking|swing|locks|targe
 const LOUD: Record<string, number> = { fanfare: 2.4, level: 1.6, found: 1.2, organ: 1.8, cheer: 2.6, thunder: 2.5 };
 /** Vehicles one can hardly hear a song beside: a boat at full speed is at -29 LUFS. */
 const LOUDLY = new Set(['engine', 'jet', 'rotor', 'hover', 'hum']);
+const BELLS = 'nearly-midnight', EVE = new Intl.DateTimeFormat('en-US', { month: 'numeric', day: 'numeric', timeZone: 'America/Chicago' });
 const HOUR = 3600000, one = (v: number) => Math.max(0, Math.min(1, v));
 
 /** Hours as the light has them. Neighbours overlap. */
@@ -137,9 +138,21 @@ export class Soundtrack {
     return g.garage.riding && !g.garage.walking && Math.hypot(g.player.vx, g.player.vz) > 3 ? 'ride' : 'walk';
   }
 
+  /** Nearly Midnight has five church clocks that strike together once, 77 seconds in. On two nights of the year it begins so that this is midnight. */
+  private rung = ''; private eveT = 0;
+  private eve(dt: number) {
+    if ((this.eveT -= dt) > 0) return; // the calendar is asked once a second, and in every frame only when it is nearly time
+    const now = worldTime(new Date(), this.g.settings); this.eveT = 1; const B = this.box, left = toMidnight(now), day = /12\/(24|31)/.exec(EVE.format(now))?.[0];
+    if (!day || left > 380 || left < 74 || this.rung === day || !B.on || B.mute || this.g.settings.time !== 'live' || !SONGS.some((s) => s.id === BELLS)) return;
+    if (left < 79) this.eveT = 0;
+    if (left > 77) { if (!B.now) B.wait = Math.max(B.wait, left - 76); return; } // nothing new begins that would still be playing then
+    this.rung = day; if (!B.now && !audio.owned && this.g.act?.music !== 'none' && this.doing() !== 'race') B.play(BELLS);
+  }
+
   private update(dt: number) {
     if (this.signT > 0 && (this.signT -= dt) <= 0.4) { this.sign.firstElementChild?.classList.add('out'); if (this.signT <= 0) this.sign.replaceChildren(); }
     if (!(dt > 0) || !(this.deck instanceof Deck ? audio.ready : true) || document.hidden) return;
+    this.eve(dt);
     this.box.update(dt, () => this.scene(), audio.owned || this.g.act?.music === 'none');
     const G = this.g.garage;
     this.deck.update?.(this.indoors && !this.from && !this.box.chosen, G.riding && LOUDLY.has(G.def?.sound ?? ''));
