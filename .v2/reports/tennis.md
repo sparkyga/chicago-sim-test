@@ -21,3 +21,14 @@ Branch `claude/v2-tennis`. Two pictures beside this file: `tennis-strokes.jpg` (
 | Throop Street, `courts:12`, `courts:13` | anybody | pairs that play |
 
 ## Decisions
+
+- **The opponents are tuned anew.** In the model of the brief the serve lands in the wrong half now and then (a sign), which gave a fifth of the points away as aces. Without that everybody won far too often. The numbers in `rally.ts` (`ODDS`, and `PICKLE.odds`) come from searches with the model players of `tests/sim/rackets.mjs`; the results are below. What is new against the brief: long points cost nerves (after about five strokes the window closes a little with each one), a badly timed full swing scatters more, somebody at the net makes the other one err more.
+- **Short presses.** Under 0.2 s nobody can say whether pressing or letting go was meant, above all at the net, where there is time for 0.1 s. What was nearer to the right moment counts, in a window of 78 %.
+- **Drop shots** have backspin and are noticed: after some of them the other one stands closer. An overhead whose ball is behind the back already is a miss.
+- **No points against strangers**, as asked, only hitting. On pickleball courts there is somebody else every day for both.
+- **After a word with a regular** comes the question whether one wants to play (`then`), Dana included. The first time she offers three balls.
+- **Balls stay where they roll**, up to three. Pins end where a game can begin; for the roofs at the foot of the stair, for the hall at its door.
+- **Nobody runs through a bench**: at the start the game measures how much room there is beside the court and around the net post.
+
+## How it was tested
+

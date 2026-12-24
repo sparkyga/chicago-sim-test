@@ -205,10 +205,12 @@ for (const [id, [x, z, look]] of Object.entries(ARRIVE)) {
   s.run(1.2);
   const d = Math.hypot(P.x - x, P.z - z), y = P.y, l = label();
   if (d > 0.6) lands.push(`${id}: ${d.toFixed(1)} m off`);
+  // The hall has its pin at the door: straight ahead goes in.
+  if (id === 'dev') { s.hold('KeyW', 2.4); if (P.x > x - 2.2) lands.push(`dev: straight ahead leads to (${P.x.toFixed(1)}, ${P.z.toFixed(1)}), not through the door`); continue; }
   if (!roof && !/^(Play with|Look through)/.test(l)) lands.push(`${id}: "${l}" on arrival`);
   if (!roof) continue;
   // Straight ahead goes up.
   s.hold('KeyW', 3.2); if (P.y < y + 1) lands.push(`${id}: straight ahead leads to (${P.x.toFixed(1)}, ${P.y.toFixed(1)}, ${P.z.toFixed(1)})`);
 }
-t.ok(!lands.length, `a jump ends face to face with a regular, or where straight ahead leads up the stair${list(lands)}`);
+t.ok(!lands.length, `a jump ends face to face with a regular, or where straight ahead leads through the door or up the stair${list(lands)}`);
 t.done();
