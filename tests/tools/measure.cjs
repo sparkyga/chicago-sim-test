@@ -41,10 +41,10 @@ const { chromium } = require('playwright');
       res[part] = await p.evaluate(async (views) => {
         const R = sim.stage.renderer, info = R.info, rows = [], wait = (ms) => new Promise((r) => setTimeout(r, ms)), mid = (a) => a.sort((x, y) => x - y)[a.length >> 1];
         for (const [n, x, z, yaw] of views) {
-          await sim.teleport(x, z, yaw); for (let i = 0; i < 100 && (sim.world.pending || (sim.game.street && !sim.game.street.ready)); i++) { sim.advance(1 / 60); await wait(50); }
-          sim.advance(1, 1 / 30); for (let i = 0; i < 45; i++) { sim.advance(1 / 60); sim.draw(); await wait(8); } // signs are painted and ways looked up a little at a time after a jump
+          await sim.teleport(x, z, yaw); for (let i = 0; i < 60 && (sim.world.pending || (sim.game.street && !sim.game.street.ready)); i++) { sim.advance(1 / 60); await wait(50); }
+          sim.advance(1, 1 / 30); for (let i = 0; i < 45; i++) { sim.advance(1 / 60); sim.draw(); if (i % 15 === 0) await wait(8); } // signs are painted and ways looked up a little at a time after a jump
           info.autoReset = false; const C = [], T = [], M = [];
-          for (let i = 0; i < 15; i++) { const t = performance.now(); sim.advance(1 / 60); info.reset(); sim.draw(); M.push(performance.now() - t); C.push(info.render.calls); T.push(info.render.triangles / 1000); await wait(0); }
+          for (let i = 0; i < 15; i++) { const t = performance.now(); sim.advance(1 / 60); info.reset(); sim.draw(); M.push(performance.now() - t); C.push(info.render.calls); T.push(info.render.triangles / 1000); }
           info.autoReset = true; rows.push({ n, calls: mid(C), tris: +mid(T).toFixed(1), ms: +mid(M).toFixed(1) });
         }
         gc(); return { rows, geometries: info.memory.geometries, textures: info.memory.textures, programs: info.programs.length, heap: Math.round(performance.memory.usedJSHeapSize / 1e6) };
@@ -55,7 +55,7 @@ const { chromium } = require('playwright');
       const r = await p.evaluate(async () => {
         const post = Worker.prototype.postMessage, sent = new Map(), took = [], wait = (ms) => new Promise((r) => setTimeout(r, ms)), jumps = [];
         for (let i = 0; i < 200 && sim.world.pending; i++) { sim.advance(1 / 60); await wait(20); }
-        const all = sim.world.pool.all; Worker.prototype.postMessage = function (m, ...q) { if (m.type === 'near') sent.set(m.id, performance.now()); return post.call(this, m, ...q); };
+        const s0 = { ...sim.world.stats }, all = sim.world.pool.all; Worker.prototype.postMessage = function (m, ...q) { if (m.type === 'near') sent.set(m.id, performance.now()); return post.call(this, m, ...q); };
         for (const w of all) { const f = w.onmessage; w.onmessage = (e) => { const t = sent.get(e.data.id); if (t) { took.push(performance.now() - t); sent.delete(e.data.id); } f(e); }; }
         for (const [x, z] of [[-1296, -2287], [1190, 900], [-2230, 1065], [300, -900], [-51, -2226], [1190, 60], [-1500, -1500], [-700, -2600]]) {
           const t = performance.now(); sim.player.x = x; sim.player.z = z; let near = 0;
@@ -63,7 +63,7 @@ const { chromium } = require('playwright');
           jumps.push([near, performance.now() - t]); await wait(300);
         }
         took.sort((a, b) => a - b); const mid = (k) => jumps.map((j) => j[k]).sort((a, b) => a - b);
-        return { 'block, middle, ms': Math.round(took[took.length >> 1]), 'block, worst, ms': Math.round(took.at(-1)), 'new place stands within 60 m, middle, s': +(mid(0)[4] / 1000).toFixed(2), 'worst, s': +(mid(0).at(-1) / 1000).toFixed(2), 'new place stands within 400 m, middle, s': +(mid(1)[4] / 1000).toFixed(2), 'worst of those, s': +(mid(1).at(-1) / 1000).toFixed(2) };
+        return { 'work for a block, mean, ms': Math.round((sim.world.stats.buildMs - s0.buildMs) / (sim.world.stats.built - s0.built)), 'from asking to having it, middle, ms': Math.round(took[took.length >> 1]), 'the same, worst, ms': Math.round(took.at(-1)), 'new place stands within 60 m, middle, s': +(mid(0)[4] / 1000).toFixed(2), 'worst, s': +(mid(0).at(-1) / 1000).toFixed(2), 'new place stands within 400 m, middle, s': +(mid(1)[4] / 1000).toFixed(2), 'worst of those, s': +(mid(1).at(-1) / 1000).toFixed(2) };
       });
       const s2 = await start(COND.noon), b0 = s2.got.bytes, walk = await s2.p.evaluate(async () => { // ten minutes at a walk, along a line through the city
         const wait = (ms) => new Promise((r) => setTimeout(r, ms)); let x = 1190, z = 900; for (let t = 0; t < 600; t += 5) { x -= 5.5; z -= 5; sim.player.x = x; sim.player.z = z; sim.world.update(x, z); await wait(30); for (let i = 0; i < 100 && sim.world.pending; i++) { sim.world.update(x, z); await wait(10); } } return [x, z]; }); void walk;
