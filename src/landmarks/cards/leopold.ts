@@ -110,7 +110,7 @@ export class Leopold {
     this.front = front(); this.apron = apron();
     for (const o of [this.front, this.apron, this.head]) o.matrixAutoUpdate = false;
     this.root.add(this.head, this.front, this.apron, this.arms[0].hand.mesh, this.arms[1].hand.mesh, this.napkin.mesh);
-    const [skullL, nose, neck, sr, sl] = this.lumps; skullL.r.set(0.133, 0.152, 0.121); nose.r.set(0.05, 0.03, 0.03); neck.r.set(0.12, 0.1, 0.11); sr.r.set(0.1, 0.09, 0.12); sl.r.copy(sr.r); this.napkin.lumps = this.lumps;
+    const [skullL, nose, neck, sr, sl] = this.lumps; skullL.r.set(0.133, 0.152, 0.121); nose.r.set(0.062, 0.042, 0.044); neck.r.set(0.12, 0.1, 0.11); sr.r.set(0.1, 0.09, 0.12); sl.r.copy(sr.r); this.napkin.lumps = this.lumps;
   }
 
   // -------------------------------------------------------------- doing --
@@ -166,7 +166,7 @@ export class Leopold {
     this.browR.position.set(0.076, 0.127 + 0.013 * this.browNow, 0.037); this.browL.position.set(0.076, 0.127 + 0.013 * this.browNow, -0.037); this.browR.rotation.x = 0.36 + 0.1 * this.browNow; this.browL.rotation.x = -this.browR.rotation.x;
     this.joint(B.spine, this.front.matrix); this.joint(B.hips, this.apron.matrix); this.head.matrixWorldNeedsUpdate = this.front.matrixWorldNeedsUpdate = this.apron.matrixWorldNeedsUpdate = true;
     if (this.napkin.mesh.visible) {
-      this.joint(B.head, MA); MA.decompose(V, Q, V2); const [k, n, c, r, l] = this.lumps; k.q.copy(Q); n.q.copy(Q); k.at.set(0.006, 0.082, 0).applyMatrix4(MA); n.at.set(0.112, 0.062, 0).applyMatrix4(MA); c.at.set(-0.02, -0.06, 0).applyMatrix4(MA);
+      this.joint(B.head, MA); MA.decompose(V, Q, V2); const [k, n, c, r, l] = this.lumps; k.q.copy(Q); n.q.copy(Q); k.at.set(0.006, 0.082, 0).applyMatrix4(MA); n.at.set(0.106, 0.064, 0).applyMatrix4(MA); c.at.set(-0.02, -0.06, 0).applyMatrix4(MA);
       r.at.set(0, -0.01, 0).applyMatrix4(this.joint(B.upperR, MB)); l.at.set(0, -0.01, 0).applyMatrix4(this.joint(B.upperL, MB)); this.napkin.update(dt);
     }
   }

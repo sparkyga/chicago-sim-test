@@ -2,7 +2,7 @@ import { Builder } from '../../game/builder';
 
 /** The corner house at Halsted and Willow (`w210315814`), 28 by 9.2 m and 14 m high as mapped. Its north-west corner is the origin: local +x runs along Willow Street
  *  to Halsted, +z to the sidewalk of Willow, y is the floor of the room, a step above the sidewalk. */
-export const HOUSE = { x: 97.44, y: 5.36, z: 666.75, a: 0.0096, long: 28.01, deep: 9.18, top: 13.86 };
+export const HOUSE = { x: 97.44, y: 5.47, z: 666.75, a: 0.0096, long: 28.01, deep: 9.18, top: 13.75 };
 export const builder = () => new Builder(HOUSE.x, HOUSE.y, HOUSE.z, HOUSE.a);
 /** The room, inside of its walls. `x0` is the wall that cards are thrown at. */
 export const ROOM = { x0: 15.4, x1: 27.66, z0: 0.36, z1: 8.84, top: 3.12 };

@@ -1,0 +1,10 @@
+/* At Leopold's table the picture belongs to the cards: nothing lies over them. What he says stands at the side, on a phone held upright below them, and only the last line of it. */
+body.attable .hud :is(.tl, .tr, .mini, .xp, .gains, .hintline, .dot) { display: none !important; }
+body.attable:not(.atwall) .hud .stick { display: none; }
+body.attable .notes .note:nth-last-child(n+2) { display: none; }
+body.attable:not(.is-touch) .hud:not(:has(.ask:not([hidden]))) .mid { left: 18px; bottom: 18px; transform: none; justify-items: start; width: min(330px, 25vw); }
+body.attable:not(.is-touch) .hud:has(.ask:not([hidden])) .mid { bottom: 22px; }
+body.attable .hud:has(.ask:not([hidden])) .ride { visibility: hidden; }
+body.attable .note { text-align: left; }
+@media (orientation: landscape) { body.attable.is-touch .hud:not(:has(.ask:not([hidden]))) .mid { left: calc(12px + env(safe-area-inset-left)); right: auto; bottom: calc(12px + env(safe-area-inset-bottom)); width: min(210px, 25vw); margin: 0; justify-items: start; } }
+@media (orientation: portrait) { body.attable .note { text-align: center; } body.attable.is-touch .hud:not(:has(.ask:not([hidden]))) .mid { right: 14px; bottom: calc(196px + env(safe-area-inset-bottom)); } }

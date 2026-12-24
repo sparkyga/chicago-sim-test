@@ -17,7 +17,7 @@ const { sin, cos, PI, min, max, random, hypot, floor } = Math, TAU = PI * 2, T =
 export const SPOT = new THREE.Vector3(SPOT_.x, SPOT_.y, SPOT_.z);
 
 /** Where the camera is wanted: his face, the table from above, the player's palm, the wall, the card on it, the card in his hand, the ceiling. */
-export type Shot = 'face' | 'table' | 'palm' | 'wall' | 'stuck' | 'held' | 'ceiling';
+export type Shot = 'face' | 'table' | 'palm' | 'wall' | 'stuck' | 'held' | 'ceiling' | 'mine';
 export type Noise = 'card' | 'riffle' | 'slide' | 'square' | 'slap' | 'burst' | 'leaf' | 'tap' | 'cloth' | 'peel' | 'ceiling' | 'hum' | 'step';
 export interface Env {
   /** Says a line and gives the seconds it takes. */
@@ -46,6 +46,22 @@ const near = (x: number, z: number) => TABLES.find((t) => Math.abs(x - t.x) < t.
 /** What a falling card would land on. */
 export const under = (x: number, z: number, y: number) => (near(x, z) && y > TOP - 0.02 ? TOP : 0);
 
+/** Down through the air: it slides to one side, tips over, slides to the other. */
+export function* flutter(l: Leaf, v: THREE.Vector3, land: () => void): Task {
+  const dir = random() * TAU, w = 4.2 + random() * 2.4, wide = 0.45 + random() * 0.5, sink = 0.5 + random() * 0.32, spin = gauss() * 1.6, up = facing([cos(dir * 3.1), 0, sin(dir * 3.1)], random() < 0.5 ? DOWN : UP), tilt = new THREE.Vector3(-sin(dir), 0, cos(dir)); let ph = random() * TAU, turn = 0, q0 = l.q.clone(), t = 0;
+  for (;;) {
+    const dt = yield; t += dt; ph += w * dt; turn += spin * dt; const k = min(1, t / 0.45), s = sin(ph), c = cos(ph);
+    v.x *= Math.exp(-dt * 2.4); v.z *= Math.exp(-dt * 2.4); v.y += (-(sink + 0.55 * Math.abs(s)) - v.y) * (1 - Math.exp(-dt * 4));
+    l.p.x = max(ROOM.x0 + 0.05, l.p.x + (v.x + cos(dir) * wide * c * k) * dt); l.p.z += (v.z + sin(dir) * wide * c * k) * dt; l.p.y += v.y * dt;
+    Q.setFromAxisAngle(tilt, 0.95 * s).multiply(Q2.setFromAxisAngle(AY, turn)).multiply(up); l.q.copy(q0).slerp(Q, smooth(k)); l.curl = 1.6 * c; const g = under(l.p.x, l.p.z, l.p.y); l.under = g;
+    if (l.p.y < g + 0.03) { // it lands on an edge, falls flat and slides a little
+      const e = l.q.clone(), flat = Q2.setFromAxisAngle(AY, turn).multiply(up).clone(), y0 = l.p.y, sx = cos(dir) * wide * c * 0.6, sz = sin(dir) * wide * c * 0.6, y1 = g + 0.002 + random() * 0.003; land();
+      for (let s1 = 0; s1 < 0.3;) { const d = yield; s1 += d; const q = min(1, s1 / 0.3), f = 1 - (1 - q) ** 2; l.q.copy(e).slerp(flat, f); l.p.y = max(y1, y0 + (y1 - y0) * f); const nx = l.p.x + sx * (1 - q) * d, nz = l.p.z + sz * (1 - q) * d; if (under(nx, nz, g + 0.03) === g) { l.p.x = max(ROOM.x0 + 0.05, nx); l.p.z = nz; } l.curl = 1.6 * c * (1 - f); }
+      return;
+    }
+  }
+}
+
 export class Trick {
   readonly root = new THREE.Group();
   readonly leo: Leopold; readonly cards: Cards; readonly guest: Hand;
@@ -54,7 +70,7 @@ export class Trick {
   shot: Shot = 'face'; /** Counts up when the camera has to jump and not to travel. */ cut = 0;
   /** Which of the nine orders lies on the table. */
   order = 0;
-  private script = new Script(); private held = new Map<Leaf, { side: 0 | 1; m: THREE.Matrix4 }>(); private hung = new Map<Leaf, { m: THREE.Matrix4 }>();
+  readonly script = new Script(); private held = new Map<Leaf, { side: 0 | 1; m: THREE.Matrix4 }>(); private hung = new Map<Leaf, { m: THREE.Matrix4 }>();
   private t = 0; private calm = 0; private guestAt = 0; private go = false;
   private corners = [new THREE.Vector3(), new THREE.Vector3()]; private crown = new THREE.Vector3(); /** The point of the napkin on top of his head. */ private top0 = 112;
   /** Seconds he has waited. */
@@ -72,8 +88,16 @@ export class Trick {
     this.script.clear(); this.held.clear(); this.hung.clear(); for (const l of this.cards.all) l.on = false; this.star = null; this.go = false; this.guest.mesh.visible = false;
     const L = this.leo; L.put(POST.x, POST.z, -PI / 2); L.look = null; L.napkin.hide(); L.shut = L.brows = L.tip = 0; this.state = 'idle'; this.shot = 'face'; this.script.run(this.wipe());
   }
+  /** He goes back behind his table and wipes his hands. `keep`: what lies on the floor stays there. */
+  home(keep: boolean) {
+    const L = this.leo; this.script.clear(); for (const [l] of this.held) l.on = false; for (const [l] of this.hung) l.on = false; this.held.clear(); this.hung.clear(); L.napkin.hide(); L.shut = L.brows = L.tip = L.lean = L.twist = 0; this.guest.mesh.visible = false; this.star = null; this.go = false; this.state = 'idle'; this.shot = 'face';
+    if (!keep) for (const l of this.cards.all) l.on = false; L.free(0); L.free(1); this.script.run(this.back());
+  }
+  private *back(): Task { const L = this.leo; L.look = this.at; if (hypot(L.x - POST.x, L.z - POST.z) > 0.05) { yield* wait(0.6); L.go(POST.x, POST.z, -PI / 2); yield* until(() => L.arrived); } yield* this.wipe(); }
+  /** Says something without stopping what he does. */
+  remark(l: string) { this.leo.talks = this.env.say(l) * 0.72; }
   /** Begin: the first time with everything, later without the long way. */
-  begin(order: number, how: 'first' | 'again') { this.stop(); this.order = order; this.state = 'talk'; this.shot = 'face'; this.cut++; this.script.run(this.play(how)); }
+  begin(order: number, how: 'first' | 'again' | 'known') { this.stop(); this.order = order; this.state = 'talk'; this.shot = 'face'; this.cut++; this.script.run(this.play(how)); }
   /** The player has counted. */
   got() { if (this.state === 'count') this.go = true; }
   private stop() { this.script.clear(); this.held.clear(); this.hung.clear(); for (const l of this.cards.all) l.on = false; this.leo.napkin.hide(); this.star = null; this.go = false; }
@@ -113,13 +137,13 @@ export class Trick {
   /** An open hand toward somebody, and back. */
   private *offer(side: 0 | 1, s = 1.6): Task { const { leo: L } = this, k = side ? -1 : 1; yield* L.to(side, { at: [T.x - 0.3, TOP + 0.24, T.z + 0.24 * k], tips: [0.92, 0.16, 0.3 * k], palm: [0.1, 0.9, -0.42 * k] }, 0.55, { grip: 'bowl', lift: 0.04 }); yield* wait(s - 1.1); yield* L.to(side, { at: [T.x - 0.4, TOP + 0.016, T.z + 0.33 * k], tips: [0.86, 0, -0.5 * k], palm: DOWN }, 0.55, { grip: 'flat' }); }
 
-  private *play(how: 'first' | 'again'): Task {
+  private *play(how: 'first' | 'again' | 'known'): Task {
     const { leo: L } = this; L.look = this.at; L.lean = 0.1; L.brows = 0.3; L.napkin.hide(); this.env.sound('cloth', 0.5);
     this.script.run(this.settle());
     if (how === 'first') {
       yield* wait(0.5); yield* this.say('Sit. You look like somebody who thinks of the seven of hearts.'); L.brows = 1; L.tip = 0.12; yield* wait(0.5); this.script.run(this.offer(1, 2.2)); L.brows = 0.2; L.tip = 0; yield* this.say('Everybody does. Think of another one.', 0.6);
       yield* this.read();
-    } else yield* wait(0.5);
+    } else if (how === 'known') { yield* wait(0.4); yield* this.say('Again? You know how it is done. You read about it.', 0); L.brows = 0.9; yield* wait(2); L.brows = 0.2; yield* this.say('It still works.', 0.2); } else { yield* wait(0.4); yield* this.say('Where were we. Ah.', 0.2); }
     yield* this.round(how === 'first');
   }
 
@@ -149,7 +173,7 @@ export class Trick {
   }
 
   // ---------------------------------------------------------------- deal --
-  private home(i: number, p: THREE.Vector3, q: THREE.Quaternion) { const [x, z] = slot(i); p.set(x + this.jit(i) * 0.0012, TOP + LOW, z + this.jit(i + 40) * 0.0012); q.copy(FLAT).premultiply(Q2.setFromAxisAngle(AY, this.jit(i + 80) * 0.022)); }
+  private lies(i: number, p: THREE.Vector3, q: THREE.Quaternion) { const [x, z] = slot(i); p.set(x + this.jit(i) * 0.0012, TOP + LOW, z + this.jit(i + 40) * 0.0012); q.copy(FLAT).premultiply(Q2.setFromAxisAngle(AY, this.jit(i + 80) * 0.022)); }
   private jit(i: number) { const v = sin((i + 1) * 91.7 + this.order * 17.3) * 43758.5; return (v - floor(v)) * 2 - 1; }
 
   private *round(first: boolean): Task {
@@ -170,7 +194,7 @@ export class Trick {
     let t = 0, took = 0, gone = 0;
     while (gone < N) {
       t += yield; const i = min(N - 1, floor(t / beat)), u = t / beat - i;
-      while (took < N && t >= (took + 0.14) * beat) { const l = C[took++]; this.held.delete(l); this.take(l, 0, [PINCH[0] - 0.006, PINCH[1] - 0.022, PINCH[2] - 0.004], [0.25, -0.2, -0.9], [0.1, -0.95, 0.2]); }
+      while (took < N && t >= (took + 0.14) * beat) this.draw(C[took++]);
       const [sx, sz] = slot(i); goal.set(sx - 0.02, TOP + 0.1, sz); to.copy(goal).sub(V.set(T.x - 0.372, TOP + 0.182, T.z - 0.108)); const far = min(0.24, to.length() * 0.52); to.setLength(far);
       const k = u < 0.12 ? 0 : u < 0.56 ? quick((u - 0.12) / 0.44) : u < 0.64 ? 1 : 1 - quick(min(1, (u - 0.64) / 0.36)), way = V.copy(to).setY(0).normalize(); turned(0, [way.x * 0.75 + 0.2, -0.45, way.z * 0.75 - 0.35], [-0.15 - 0.2 * k, -0.55, 0.5 * k - 0.5], eq);
       a.want = 1; a.p.copy(take).addScaledVector(to, k); a.p.y += 0.018 * sin(PI * k); a.q.copy(tq).slerp(eq, k * 0.85); a.hand.mix('let', 'pinch', u < 0.52 || u > 0.9 ? 1 : 0, 55);
@@ -178,9 +202,15 @@ export class Trick {
     }
     yield* wait(0.1);
   }
+  /** The right hand takes the top card by the corner that is nearest to it. */
+  private draw(l: Leaf) {
+    const w = this.leo.arms[0].hand.wrist, p = new THREE.Vector3(...PINCH).applyMatrix4(w), c = new THREE.Vector3(), best = new THREE.Vector3(), at = new THREE.Vector3().setFromMatrixPosition(w); let far = -1;
+    for (const a of [-1, 1]) for (const b of [-1, 1]) { c.set(a * W * 0.34, b * H * 0.38, 0).applyQuaternion(l.q).add(p); const d = c.distanceTo(at); if (d > far) { far = d; best.copy(c); } }
+    l.p.copy(best); this.grab(l, 0);
+  }
   /** Through the air to its place, over on its way. */
   private *toss(l: Leaf, i: number): Task {
-    const p0 = l.p.clone(), q0 = l.q.clone(), p1 = new THREE.Vector3(), q1 = new THREE.Quaternion(); this.home(i, p1, q1); const far = p0.distanceTo(p1), long = 0.2 + far * 0.32, y0 = p0.y;
+    const p0 = l.p.clone(), q0 = l.q.clone(), p1 = new THREE.Vector3(), q1 = new THREE.Quaternion(); this.lies(i, p1, q1); const far = p0.distanceTo(p1), long = 0.2 + far * 0.32, y0 = p0.y;
     for (let t = 0; t < long;) {
       t += yield; const k = min(1, t / long), e = 1 - (1 - k) ** 2.1, up = (y0 - p1.y) * (1 - k) ** 1.4 + 0.075 * sin(PI * k ** 0.85);
       l.p.lerpVectors(p0, p1, e); l.p.y = p1.y + max(up, 0); Q.copy(q1).multiply(Q2.setFromAxisAngle(AY, PI * (1 - min(1, k / 0.82)))); l.q.copy(q0).slerp(Q, min(1, k * 2.6)); l.under = TOP; l.curl = 0.4 - 1.6 * sin(PI * k);
@@ -282,27 +312,13 @@ export class Trick {
   /** To the wall. One stays there, one comes down on his head, all others come down like leaves. */
   private *fly(l: Leaf, stays: boolean, crowns: boolean, hit: () => void): Task {
     const p0 = l.p.clone(), q0 = l.q.clone(), to = stays ? SPOT.clone() : new THREE.Vector3(ROOM.x0 + 0.03, SPOT.y + gauss() * 0.42, SPOT.z - 0.1 + gauss() * 0.62), long = stays ? 0.4 : 0.36 + random() * 0.22, axis = new THREE.Vector3(random() - 0.5, random() - 0.5, random() - 0.5).normalize(), speed = 8 + random() * 16, q1 = facing([0, 1, 0.07], [1, 0, 0]), rise = 0.1 + random() * 0.12;
-    for (let t = 0; t < long;) { t += yield; const k = min(1, t / long); l.p.lerpVectors(p0, to, k); l.p.y += rise * 4 * k * (1 - k); l.q.copy(q0).premultiply(Q.setFromAxisAngle(axis, speed * t)); if (stays) l.q.slerp(q1, smooth(k * 1.05)); l.curl = 3 * sin(t * 40); l.under = under(l.p.x, l.p.z, l.p.y); }
+    for (let t = 0; t < long;) { t += yield; const k = min(1, t / long); l.p.lerpVectors(p0, to, k); l.p.y += rise * 4 * k * (1 - k); l.q.copy(q0).premultiply(Q.setFromAxisAngle(axis, speed * t)); if (stays) l.q.slerp(q1, smooth(k * 1.05)); l.curl = 3 * sin(t * 40); l.size = 1 + 0.5 * k; l.under = under(l.p.x, l.p.z, l.p.y); }
     hit();
     if (stays) { l.p.copy(SPOT); l.q.copy(q1); l.under = -99; for (let t = 0; t < 0.5;) { t += yield; const e = Math.exp(-t * 9) * sin(t * 70); l.curl = 5 * e; l.q.copy(q1).multiply(Q.setFromAxisAngle(AZ, 0.05 * e)); } l.curl = 0.6; l.q.copy(q1); return; }
     if (crowns) { yield* this.crowned(l); return; }
     yield* this.flutter(l, new THREE.Vector3(0.5 + random() * 1.5, random() * 0.7, gauss() * 0.7));
   }
-  /** Down through the air: it slides to one side, tips over, slides to the other. */
-  private *flutter(l: Leaf, v: THREE.Vector3): Task {
-    const dir = random() * TAU, w = 4.2 + random() * 2.4, wide = 0.45 + random() * 0.5, sink = 0.5 + random() * 0.32, spin = gauss() * 1.6, up = facing([cos(dir * 3.1), 0, sin(dir * 3.1)], random() < 0.5 ? DOWN : UP), tilt = new THREE.Vector3(-sin(dir), 0, cos(dir)); let ph = random() * TAU, turn = 0, q0 = l.q.clone(), t = 0;
-    for (;;) {
-      const dt = yield; t += dt; ph += w * dt; turn += spin * dt; const k = min(1, t / 0.45), s = sin(ph), c = cos(ph);
-      v.x *= Math.exp(-dt * 2.4); v.z *= Math.exp(-dt * 2.4); v.y += (-(sink + 0.55 * Math.abs(s)) - v.y) * (1 - Math.exp(-dt * 4));
-      l.p.x = max(ROOM.x0 + 0.05, l.p.x + (v.x + cos(dir) * wide * c * k) * dt); l.p.z += (v.z + sin(dir) * wide * c * k) * dt; l.p.y += v.y * dt;
-      Q.setFromAxisAngle(tilt, 0.95 * s).multiply(Q2.setFromAxisAngle(AY, turn)).multiply(up); l.q.copy(q0).slerp(Q, smooth(k)); l.curl = 1.6 * c; const g = under(l.p.x, l.p.z, l.p.y); l.under = g;
-      if (l.p.y < g + 0.03) { // it lands on an edge, falls flat and slides a little
-        const e = l.q.clone(), flat = Q2.setFromAxisAngle(AY, turn).multiply(up).clone(), y0 = l.p.y, sx = cos(dir) * wide * c * 0.6, sz = sin(dir) * wide * c * 0.6, y1 = g + 0.002 + random() * 0.003; this.env.sound('leaf', 0.5);
-        for (let s1 = 0; s1 < 0.3;) { const d = yield; s1 += d; const q = min(1, s1 / 0.3), f = 1 - (1 - q) ** 2; l.q.copy(e).slerp(flat, f); l.p.y = max(y1, y0 + (y1 - y0) * f); const nx = l.p.x + sx * (1 - q) * d, nz = l.p.z + sz * (1 - q) * d; if (under(nx, nz, g + 0.03) === g) { l.p.x = max(ROOM.x0 + 0.05, nx); l.p.z = nz; } l.curl = 1.6 * c * (1 - f); }
-        return;
-      }
-    }
-  }
+  private flutter(l: Leaf, v: THREE.Vector3): Task { return flutter(l, v, () => this.env.sound('leaf', 0.5)); }
   /** Very slowly onto the napkin. */
   private *crowned(l: Leaf): Task {
     const p0 = l.p.clone(), q0 = l.q.clone(), top = this.top0, end = new THREE.Vector3(), q1 = facing([0.9, 0, 0.35], UP);
@@ -316,7 +332,7 @@ export class Trick {
     this.shot = 'wall'; yield* this.show();
     if (a === 0) {
       L.brows = 0.9; yield* this.say('Of course it is.', 0.5); L.brows = 0.2; yield* this.say('It stays here. They all do.', 0.1); yield* this.peel(l); this.shot = 'ceiling';
-      yield* this.up(l); this.env.over(true, c); return;
+      yield* this.up(l); this.env.over(true, c); this.shot = 'mine'; return;
     }
     // Not a word.
     yield* wait(0.5); yield* this.peel(l); L.look = this.at; const hx = T.x - 0.02, hz = T.z + 0.1; L.go(POST.x, POST.z, -PI / 2, 1.0); yield* until(() => L.arrived); L.lean = 0.2; this.shot = 'held';
@@ -330,12 +346,12 @@ export class Trick {
   /** The next order, all at once. */
   private relay(l: Leaf) {
     this.order = (this.order + 1) % ORDERS.length; const C = this.cards.all, i = C.indexOf(l), spare = C[N + 1], O = ORDERS[this.order]; [C[i], C[N + 1]] = [spare, l];
-    for (let k = 0; k < N; k++) { const c = C[k]; this.hung.delete(c); this.held.delete(c); c.on = true; c.face = O[k]; c.back = BACK; c.curl = c.roll = 0; c.under = TOP; c.size = 1; this.home(k, c.p, c.q); }
+    for (let k = 0; k < N; k++) { const c = C[k]; this.hung.delete(c); this.held.delete(c); c.on = true; c.face = O[k]; c.back = BACK; c.curl = c.roll = 0; c.under = TOP; c.size = 1; this.lies(k, c.p, c.q); }
   }
   private *pocket(l: Leaf): Task { const L = this.leo; yield* L.to(0, { at: [POST.x + 0.24, TOP - 0.05, T.z + 0.3], of: PINCH, tips: [0.4, -0.8, -0.2], palm: [-0.6, -0.2, -0.7] }, 0.6); this.held.delete(l); l.on = false; yield* this.settle(0.5); }
   /** To the wall and the card off it. */
   private *peel(l: Leaf): Task {
-    const L = this.leo; L.free(0); L.free(1); L.lean = 0; L.look = SPOT; L.go(SPOT.x + 0.52, SPOT.z - 0.12, PI / 2, 1.05); yield* until(() => L.arrived); yield* wait(0.1);
+    const L = this.leo; L.free(0); L.free(1); L.lean = 0; L.look = SPOT; L.go(SPOT.x + 0.52, SPOT.z - 0.12, PI / 2, 1.05); yield* until(() => L.arrived); l.size = 1; yield* wait(0.1);
     yield* L.to(0, { at: [SPOT.x + 0.03, SPOT.y - 0.02, SPOT.z - 0.026], of: PINCH, tips: [-0.72, 0.5, 0.45], palm: [-0.5, -0.1, 0.85] }, 0.7, { grip: 'let' }); L.arms[0].hand.grip('pinch', 14); yield* wait(0.22);
     // A corner first, then all of it.
     this.env.sound('peel'); const p0 = l.p.clone(), q0 = l.q.clone(); for (let t = 0; t < 0.3;) { t += yield; const k = smooth(t / 0.3); l.curl = 0.6 + 5 * k; l.roll = 3 * k; l.p.copy(p0); l.p.x += 0.012 * k; l.q.copy(q0).multiply(Q.setFromAxisAngle(AY, 0.25 * k)); }
@@ -350,5 +366,5 @@ export class Trick {
   }
   private *settleFar(): Task { const L = this.leo; yield* wait(0.5); L.free(0); L.look = this.at; }
   /** Its place on the ceiling, among all others. */
-  readonly top = new THREE.Vector3(SPOT.x + 1.25, ROOM.top - 0.012, SPOT.z - 0.15);
+  readonly top = new THREE.Vector3(SPOT.x + 1.25, ROOM.top - 0.014, SPOT.z - 0.15);
 }
