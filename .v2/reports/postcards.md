@@ -37,7 +37,7 @@ TESTS
 
 ## Weak spots, and for `LOG.md`
 
-- COST
+- Cost on Roscoe Street, with 118 houses and all cars gone: people, streetcar, wagon, lamps and wires are 36,000 triangles (94,000 with the shadows), yet the picture has fewer than today: 1.96 million instead of 2.04, in 243 draw calls instead of 213. Getting a street ready takes about 3 ms in each of a few pictures. How long the one picture takes in which it changes over, on a real graphics chip, I could not measure here.
 - Two of the shops say what they sell today, and the tavern keeps its modern sign and "Open" lamps. The flat building beside it is part of the landmark and stays.
 - Streets have the width of today, and the brick is a herringbone, not the granite blocks of a car track.
 - Which house is older than 1909 is half the city's records and half a rule. The streets with a streetcar follow the brief and what is plausible; I have not looked the lines up.
