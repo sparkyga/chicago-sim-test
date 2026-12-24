@@ -254,7 +254,7 @@ class Fishing {
     if (!l.length) return;
     g.store.touch();
     const t = `One for Casimir's list: "${l.map((q) => q.say).join(' ')}"`;
-    if (this.brisk && !this.derby!.over) this.news.push(t); else g.hud.say(t, 6);
+    if (this.owed || (this.brisk && !this.derby!.over)) this.news.push(t); else g.hud.say(t, 7); // not while a catch is held up
   }
   /** Hour of the day in Chicago, and whether the sun is still to rise. */
   private late(): Pick<Deed, 'hour' | 'dark'> { const t = this.g.stage.conditions.time, { rise } = sunDay(t), h = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', hourCycle: 'h23' }).format(t)); return { hour: h, dark: t.getTime() < rise || h < 4 }; }
@@ -656,6 +656,7 @@ class Fishing {
     if (this.joy) { this.joy = false; this.actor.say('yes'); }
     if (o.fish) g.quests.complete('fish1');
     if (known(this.log) >= 5) g.quests.complete('fish5');
+    if (!this.derby || this.derby.over) this.tell();
   }
 
   // ---------------------------------------------------------------- picture --
