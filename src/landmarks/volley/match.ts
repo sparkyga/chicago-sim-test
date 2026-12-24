@@ -611,7 +611,7 @@ export class Match {
     const T = this.t, g = m.doing, x0 = m.x, z0 = m.z;
     if (g) {
       const S = SPAN[g.move], t = T - g.at;
-      if (g.move === 'pick' && t > 0 && this.wants !== m) { const s = this.wants; g.face += wrap(toward(m.x, m.z, s.x, s.z) - g.face) * (1 - exp(-9 * d)); } // comes up and turns to whoever serves
+      if (g.move === 'pick' && t > 0 && this.wants !== m) { const s = this.wants; g.face += clamp(wrap(toward(m.x, m.z, s.x, s.z) - g.face) * 9, -7, 7) * d; } // comes up and turns to whoever serves
       if (t > S.to) m.doing = null;
       else if (t > S.from && !(g.held && t > S.wait)) { // the body goes along with its move
         const [x, z] = fwd(g.face, GO[g.move](t)), v = m.human ? this.run : m.skill.run;
@@ -664,7 +664,7 @@ export class Match {
     const v = hypot(m.vx, m.vz), run = v > 1.8 && p?.kind !== 'hit', ahead = m.side ? PI : 0, g = this.given, k = this.keeper === m, b = this.where(P), at = toward(m.x, m.z, b.x, b.z);
     // Who gets a ball thrown looks at it; who has one looks at whoever gets it, or over the net.
     const want = g?.to === m && g.t1 - this.t < 1 ? at : p && !run ? p.face : run ? toward(0, 0, m.vx, m.vz) : k ? (m !== this.wants ? toward(m.x, m.z, this.wants.x, this.wants.z) : this.lesson ? toward(m.x, m.z, this.men[0].x, this.men[0].z) : ahead) : m === this.getter ? at : clamp2(at - ahead) * 0.6 + ahead;
-    m.face += wrap(want - m.face) * (1 - exp(-10 * d));
+    m.face += clamp(wrap(want - m.face) * 10, -11, 11) * d; // half a turn takes a third of a second
   }
 
   /** The player: the stick runs. With the button held the last step to the ball comes by itself, and the run-up to a hit. */

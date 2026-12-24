@@ -248,7 +248,7 @@ export class Athlete {
     const p = this.S.p;
     for (const i of [0, 1] as const) {
       const f = p.feet[i], K = this.keep[i], e = -p.toe[i], ball = f[1] - 0.115 * sin(e) - 0.045 * cos(e), l = 0.115 * cos(e) - 0.045 * sin(e), turn = (i ? 1 : -1) * (p.out[i] + 0.1), [wx, wz] = fwd(q.face, f[0] + l * cos(turn), f[2] - l * sin(turn)), X = q.x + wx, Z = q.z + wz, lies = p.hip[1] < 0.5;
-      if (K.step > 0) { const u = 1 - K.step / 0.17; K.step = max(0, K.step - dt); const k = exp(-dt * 16); K.x *= k; K.z *= k; f[1] += 0.05 * sin(clamp(u) * PI); K.down = false; }
+      if (K.step > 0) { K.step = max(0, K.step - dt); const u = 1 - K.step / 0.17, k = 1 - ease(0, 1, u); K.x = (K.X - X) * k; K.z = (K.Z - Z) * k; f[1] += 0.055 * sin(u * PI); K.down = false; }
       else if (ball < 0.036 && !lies) {
         if (!K.down) { K.down = true; K.X = X + K.x; K.Z = Z + K.z; }
         K.x = K.X - X; K.z = K.Z - Z;

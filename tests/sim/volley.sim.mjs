@@ -5,10 +5,11 @@ import { ready } from '../../src/anim/clips';
 import { U } from '../../src/render/materials';
 import { FIRST, MORE, strength } from '../../src/landmarks/volley';
 import { PLACES } from '../../src/landmarks/volley/court';
-import { Match, NET, WIDE } from '../../src/landmarks/volley/match';
+import { Athlete } from '../../src/landmarks/volley/figure';
+import { fwd, Match, WIDE } from '../../src/landmarks/volley/match';
 import { Bot, Hand, PLAYERS, random, row } from './volleybot.mjs';
 
-const t = suite('volley'), { hypot, abs, max, min, PI } = Math, list = (a) => (a.length ? `: ${a.slice(0, 8).join('; ')}${a.length > 8 ? ` and ${a.length - 8} more` : ''}` : '');
+const t = suite('volley'), { hypot, abs, max, min, cos, sin } = Math, list = (a) => (a.length ? `: ${a.slice(0, 8).join('; ')}${a.length > 8 ? ` and ${a.length - 8} more` : ''}` : '');
 Math.random = dice(Number(process.env.SIM_SEED ?? 7)); // the game itself throws dice too; another number tries other games
 const med = (a, k = 0.5) => [...a].sort((x, y) => x - y)[Math.floor(a.length * k)];
 
@@ -64,8 +65,30 @@ const med = (a, k = 0.5) => [...a].sort((x, y) => x - y)[Math.floor(a.length * k
   t.ok(med(gaps) < 5.5 && max(...gaps) < 12, `${med(gaps).toFixed(1)} s from a point to the next serve, ${max(...gaps).toFixed(1)} s at most`);
 }
 
-// ------------------------------------------------------------------------------ the game --
+// Bodies: a foot that carries stays where it is, whatever happens above it, and nothing in a pose is not a number.
 await ready;
+{
+  let slide = 0, time = 0, pops = 0, far = 0, odd = 0;
+  for (let seed = 1; seed <= 5; seed++) {
+    const r = random(seed), dt = seed % 2 ? 1 / 60 : 1 / 40, m = new Match(r, true, 8, [0.5, 0.5, 0.15 * seed, 0.15 * seed]), bot = new Bot(m, PLAYERS.good, r), A = m.men.map((_, i) => new Athlete(0.13 + i * 0.27)), was = m.men.map(() => []);
+    for (m.start(0); m.t < 110 && m.phase !== 'over';) {
+      bot.step(); m.step(dt); m.news.length = 0;
+      const ball = m.where(), live = m.phase === 'rally' || m.phase === 'toss' || (m.phase === 'ready' && m.holds(m.serving));
+      m.men.forEach((q, i) => {
+        const holds = m.holds(q), p = A[i].update(dt, { x: q.x, z: q.z, vx: q.vx, vz: q.vz, face: q.face, doing: q.doing, t: m.t, look: ball, ready: live ? 1 : 0.35, holds, calm: !live || (m.phase === 'ready' && q === m.serving) }).p;
+        if (![...p.hip, ...p.feet.flat(), ...p.hands.flat(), p.lean, p.twist, p.face, p.look].every(Number.isFinite)) odd++;
+        for (const k of [0, 1]) { // the ball of the foot in the court, and its height
+          const f = p.feet[k], e = -p.toe[k], u = (k ? 1 : -1) * (p.out[k] + 0.1), l = 0.115 * cos(e) - 0.045 * sin(e), [x, z] = fwd(q.face, f[0] + l * cos(u), f[2] - l * sin(u)), now = [q.x + x, q.z + z, f[1] - 0.115 * sin(e) - 0.045 * cos(e)], w = was[i][k];
+          if (w && w[2] < 0.034 && now[2] < 0.034 && p.hip[1] > 0.5) { const d = hypot(now[0] - w[0], now[1] - w[1]); slide += d; time += dt; far = max(far, d); if (d > 0.12) pops++; }
+          was[i][k] = now;
+        }
+      });
+    }
+  }
+  t.ok(!odd && time > 300 && slide / time < 0.012 && pops < 4, `feet that carry slide ${((100 * slide) / time).toFixed(1)} cm a second, ${(100 * far).toFixed(0)} cm at once at most`);
+}
+
+// ------------------------------------------------------------------------------ the game --
 const s = await boot({ radius: 230 }), { game: g, player: P, world: W, input, store } = s, S = store.data, home = { near: g.stage.camera.near };
 const V = () => g.sites.live.get('volley:north')?.root.userData.volley ?? [...g.sites.live.values()].map((l) => l.root?.userData.volley).find(Boolean);
 const free = (x, z, y = W.floor(x, z, 1e4).y) => { const r = W.collision.resolve(x, z, y, y + 1.8, 0.3, 0.5); return !r.hx && !r.hz && !W.surface(x, z).water; };
@@ -187,6 +210,5 @@ t.ok(weight.every(([, n, c]) => n <= 40000 && c <= 12), `triangles and draw call
   }
   input.clear(); if (g.act) g.leaveAct(); s.run(0.4); const bad = []; clean('wild', bad);
   t.ok(joined > 2 && !wild.size && !bad.length, `pressing everything breaks nothing, ${joined} times joined${list([...wild, ...bad])}`);
-  void NET; void PI;
 }
 t.done();

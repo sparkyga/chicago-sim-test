@@ -4,10 +4,11 @@ import { Canvas, triangles } from '../../../tests/sim/draw.mjs';
 import { Bot, PLAYERS, random } from '../../../tests/sim/volleybot.mjs';
 import { FRESH } from '../../../src/core/save';
 import { Avatar } from '../../../src/game/avatar';
-import { ANKLE } from '../../../src/anim/solve';
+import { ready } from '../../../src/anim/clips';
 import { Athlete } from '../../../src/landmarks/volley/figure';
 import { fwd, Match, NET, WIDE } from '../../../src/landmarks/volley/match';
 
+await ready;
 const a = process.argv.slice(2), file = a.shift(), o = { from: '3', step: '0.12', n: '24', cols: '4', seed: '5', who: 'good', foe: '0.4', size: '480x230', eye: 'side' };
 for (let i = 0; i < a.length; i += 2) o[a[i].slice(2)] = a[i + 1];
 const [W, H] = o.size.split('x').map(Number), n = Number(o.n), cols = Number(o.cols), rnd = random(Number(o.seed)), foe = Number(o.foe);
@@ -23,9 +24,11 @@ function tick(k = true) {
   for (const e of m.news.splice(0)) if (e.what === 'touch') touched = `${e.man.id} ${e.kind} ${e.q.toFixed(2)}`;
   const b = m.where();
   m.men.forEach((q, i) => {
-    const S = men[i].update(step, { x: q.x, z: q.z, vx: q.vx, vz: q.vz, face: q.face, doing: q.doing, t: m.t, look: b, ready: m.phase === 'rally' || m.phase === 'toss' ? 1 : 0.35 });
+    // As volley.ts does it: ready while the ball is in play or about to be, else at ease.
+    const live = m.phase === 'rally' || m.phase === 'toss' || (m.phase === 'ready' && m.holds(m.serving)), holds = m.holds(q);
+    const S = men[i].update(step, { x: q.x, z: q.z, vx: q.vx, vz: q.vz, face: q.face, doing: q.doing, t: m.t, look: holds && !q.doing ? null : b, ready: (live ? 1 : 0.35) * (holds ? 0.3 : 1), holds, calm: !live || (m.phase === 'ready' && q === m.serving) });
     // Feet that stand on the sand before and after must not have moved.
-    for (const f of [0, 1]) { const p = S.p.feet[f], [x, z] = fwd(q.face, p[0], p[2]), now = [q.x + x, q.z + z, p[1], S.p.toe[f]], w = was[i][f]; if (k && w && w[2] < ANKLE + 0.012 && p[1] < ANKLE + 0.012 && Math.abs(w[3]) < 0.08 && Math.abs(now[3]) < 0.08) slip.push([Math.hypot(now[0] - w[0], now[1] - w[1]) / step, i, m.t, q.doing?.move ?? 'run']); was[i][f] = now; }
+    for (const f of [0, 1]) { const p = S.p.feet[f], e = -S.p.toe[f], u = (f ? 1 : -1) * (S.p.out[f] + 0.1), l = 0.115 * Math.cos(e) - 0.045 * Math.sin(e), [x, z] = fwd(q.face, p[0] + l * Math.cos(u), p[2] - l * Math.sin(u)), now = [q.x + x, q.z + z, p[1] - 0.115 * Math.sin(e) - 0.045 * Math.cos(e)], w = was[i][f]; if (k && w && w[2] < 0.034 && now[2] < 0.034 && S.p.hip[1] > 0.5) slip.push([Math.hypot(now[0] - w[0], now[1] - w[1]) / step, i, m.t, q.doing?.move ?? 'run']); was[i][f] = now; }
   });
   return b;
 }
