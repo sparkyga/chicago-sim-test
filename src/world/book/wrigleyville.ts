@@ -9,4 +9,5 @@ export const wrigleyville: Page[] = [
   { at: [166, -3058], what: 'Church house of Lake View Presbyterian, W Addison: in the red of the church', kind: 'frame', floors: 2, high: 8.4, flat: true, wall: 0xa04b3e, side: 0xa04b3e, trim: 'cream', win: 'pair', frame: 'green', head: 'wood', top: 'coping', edge: 'none', bay: 'none', marks: [], made: true },
   // The others.
   { at: [340, -2680], what: 'Hawthorne Terrace, 3434 N Broadway, 1933: three storeys of tan brick under ivy, a paved court with awnings (photo of the hotel)', kind: 'brick', floors: 3, wall: 0xa08565, side: 0x9a8064, round: true, trim: 'limestone', win: 'pair', frame: 'white', head: 'brick', top: 'coping', edge: 'band', bay: 'none', made: true },
+  { at: [145, -3007], what: 'Dormitory of the officers college, W Addison: eight storeys of dark brown brick, plain white windows in pairs (drawings for the house beside it)', kind: 'brick', floors: 8, high: 27.6, wall: 0x74503f, side: 0x74503f, round: true, trim: 'grey', win: 'pair', frame: 'white', head: 'none', top: 'coping', edge: 'none', bay: 'none', marks: [], porch: 'canopy' },
 ];
