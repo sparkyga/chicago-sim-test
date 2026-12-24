@@ -126,11 +126,11 @@ module.exports = [
       const L = await import('/src/landmarks/lawn/lanes.ts'), l = (this.l = L.LANES.find((q) => q.id === 'oak')); this.L = L; this.peek = () => sim.game.act?.peek?.();
       const [x, z] = L.at(l, -5.6, 1.4); await R.go(x, z, 0); await this.luck(69); await this.run(0.4); this.note(sim.game.prompts.current?.label); R.tap('KeyE'); await this.run(0.2); await new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); }); R.tap('Digit1'); await this.run(0.4);
       await this.till(() => this.peek()?.phase === 'aim'); this.y = sim.player.y; this.note(this.peek().aim, sim.player.x, sim.player.z, L.into(l, sim.player.x, sim.player.z));
-      sim.player.yaw -= (0.0 - this.peek().aim) / 1.43; await this.run(1 / 30); this.h0 = 0; await this.run(this.PRE, () => this.throwIt());
+      sim.player.yaw -= (0.0 - this.peek().aim) / 1.43; await this.run(1 / 30); await this.throwIt(); await this.run(this.PRE);
     },
-    U: 0.62, PRE: 1.13, // the arm goes back before the shot begins
-    throwIt() { this.hold('Space', this.h0 < 0.3 + (this.U + 1.2) / 3); this.h0 += 1 / 30; },
-    frame(t) { this.throwIt(); const b = this.peek().thrown.at(-1); if (b && b.at !== this.was) { this.was = b.at; this.note(t, b); } },
+    HOLD: 55, PRE: 0.7, // sixtieths of a second that the button is down, so that the bag slides into the hole; and how long it is on its way before the shot begins
+    async throwIt() { this.hold('Space'); for (let i = 0; i < this.HOLD; i++) sim.advance(1 / 60, 1 / 60); this.hold('Space', false); },
+    frame(t) { const b = this.peek().thrown.at(-1); if (b && b.at !== this.was) { this.was = b.at; this.note(t, b); } },
     camera(t) { const { L, l } = this, h = L.HALF, p = (u, w, y) => { const [x, z] = L.at(l, u, w); return [x, this.y + y, z]; }, [u, w, y] = this.way([[0, h + 2.35, 0.7, 0.95], [1.9, h + 2.05, 0.45, 0.85]], t); this.see(p(u, w, y), p(h - 1.2, 0.02, 0.24), 54); } },
 
   { ...play, id: '610-stones', date: '2026-06-20T19:25:00-05:00',
@@ -156,8 +156,8 @@ module.exports = [
       for (let f = 30; f <= 80; f += 2) for (let i = 0; i < 41; i++) { const s = f / 81, dir = d0 + (i / 20 - 1) * 0.12, c = { ...putt.ball(q.x, q.z), y: q.y }; putt.hit(c, dir, s); putt.play(h, c, now + f / 60 + golfer.Golfer.fall(s)); tries.push([f, i, dir, c.state === 'in']); }
       const hits = (f, i) => tries.filter((k) => k[3] && Math.abs(k[0] - f) <= 2 && Math.abs(k[1] - i) <= 2).length; for (const [f, i, dir, ok] of tries) if (ok) { const v = -hits(f, i); if (!best || v < best[0]) best = [v, dir, f]; }
       this.note(best, h.name); P.yaw = h.a - best[1] - Math.PI / 2; this.hold('Space'); await this.run((best[2] - 0.5) / 60 - 1e-3); this.hold('Space', false);
-      await this.till(() => this.peek().state === 'roll' || Math.hypot(this.peek().x - q.x, this.peek().z - q.z) > 0.02, null, 3); this.ball = sim.stage.scene.children.find((o) => o.name === 'lawn-ball'); const g = course.ahead(h, q.x, q.z).to, b = this.ball.position, l = Math.hypot(g[0] - b.x, g[1] - b.z); this.v = [(g[0] - b.x) / l, (g[1] - b.z) / l];
-      let tick = 0; await this.till(() => { if (tick++ % 12 === 0) this.note(course.ahead(h, b.x, b.z).left, this.peek().state); return course.ahead(h, b.x, b.z).left < this.LEFT; }, () => this.lens(), 9); this.note(course.ahead(h, b.x, b.z).left);
+      await this.till(() => this.peek().state === 'roll' || Math.hypot(this.peek().x - q.x, this.peek().z - q.z) > 0.02, null, 3); this.ball = sim.stage.scene.children.find((o) => o.name === 'lawn-ball'); const b = this.ball.position; this.v = [-Math.sin(P.yaw - Math.PI / 2), -Math.cos(P.yaw - Math.PI / 2)]; /* the way it rolls takes over from here at once */
+      const left = () => course.ahead(h, this.peek().x, this.peek().z).left; let tick = 0; await this.till(() => { if (tick++ % 12 === 0) this.note(left(), this.peek().state); return left() < this.LEFT; }, () => this.lens(), 9); this.note(left());
     },
     LEFT: 2.6, // metres to the cup when the shot begins: the ball drops at 1.4 s
     frame(t) { const s = this.peek().state; if (s !== this.was) { this.was = s; this.note(s, t); } },
@@ -270,8 +270,8 @@ module.exports = [
     },
     pedal() { this.go((this.clock += 1 / 30)); this.down = sim.input.held('Mouse0'); },
     frame(t) { this.pedal(); const n = this.Q.throws.length; if (n !== this.n) { this.n = n; this.note('throws', n, t); } },
-    // On the porch, beside the mat: the bike comes up the street, the paper flies toward the door and slaps down in front.
-    camera(t) { const [x, y, z] = this.mat, h = this.h, n = this.out, p = (u, v, q) => [x + h[0] * u + n[0] * v, y + q, z + h[1] * u + n[1] * v]; this.see(p(1.55 - 0.15 * t, 0.15, 0.95 - 0.1 * t), p(-1.4, 1.25, 0.8), 62); } },
+    // Riding along on the side to which the hand throws: the paper leaves the hand and flies past the lens.
+    camera(t) { const v = sim.garage.current, e = (a) => Math.atan2(Math.sin(a), Math.cos(a)), a = (this.a_ = (this.a_ ?? v.yaw) + e(v.yaw - (this.a_ ?? v.yaw)) * 0.15), f = [-Math.sin(a), -Math.cos(a)], r = [-f[1], f[0]], y = sim.player.y, s = this.side, p = (u, w, h) => [v.x + f[0] * u + r[0] * w * s, y + h, v.z + f[1] * u + r[1] * w * s]; this.see(p(2.1 - 0.5 * t, 2.1 - 0.15 * t, 1.0 + 0.1 * t), p(-0.1, 0.15, 1.3), 58); } },
 
   { ...play, ...plate, id: '618-best', date: '2026-06-20T19:35:00-05:00', weather: OUT, save: { xp: 1310, camera: { foot: 'third', ride: 'third' }, best: { homer: 398, derby: 11 }, counts: { 'rounds:homer': 7, 'medal:homer': 1, 'rounds:derby': 5, 'medal:derby': 2 } }, hud: true,
     // A whole derby in front of full seats: eighteen over the wall, then ten swings at nothing.
