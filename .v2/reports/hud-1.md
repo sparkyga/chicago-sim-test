@@ -46,5 +46,7 @@ New field `hint` and `g.quests.hint(id)`: call it when the player has come close
 
 ## Tested
 
-`npx tsc --noEmit` clean, `tests/sim/run.mjs pages` 11 of 11. In the browser: `ui` 25/25, `start` 15/15, `phone` 47/47 (now also the size of the section buttons), `pad` 9/9, `animals` 12/12, `fishing-gear` 14/14.
-Looked at with pretend modules at 1920x1080, 1280x720, 390x844 and 844x390 with a notch. `desk.show(x, z, label)` with the place and the name of a mark or a quest now opens the full card of it, with its own button.
+Every page and block looked at with pretend modules at 1920x1080, 1280x720, 390x844 and 844x390 with a notch, twice, by two sessions. `npx tsc --noEmit` clean, `tests/sim/run.mjs pages` 12 of 12.
+In the browser, on the merged state: `ui` 25/25, `start` 15/15, `phone` 47/47, `pad` 9/9, `fit` 23/23, `animals` 12/12, `fishing-gear` 14/14, `tennis` 20/20, `lawn` 12/12.
+`desk.show(x, z, label)` with the place and the name of a mark or a quest opens the full card of it, with its own button.
+A section whose `build`, `count`, `when` or `now` throws is logged and leaves the others alone. On narrow pages `side` moves below the text by itself.

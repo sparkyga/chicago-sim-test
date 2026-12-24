@@ -29,6 +29,10 @@ G.games.result('pageTest', 21); D.hoods.push('Lake View'); D.places.push('wrigle
 bad = all();
 t.ok(!bad.length && G.games.medal('pageTest') === 2, `and later on, with a silver medal${bad.length ? `: ${bad.join('; ')}` : ''}`);
 
+// A module whose questions fail loses its own section, not the journal. The errors go to the console, which is what this check wants.
+{ const log = console.error; let n = 0; console.error = () => { n++; }; const was = G.pages.list.length; G.pages.add({ id: 'broken', title: 'Broken', build: el('g'), when: () => { throw new Error('when'); } }); const l = G.pages.list.length; G.pages.add({ id: 'broken', title: 'Broken', build: el('g'), now: () => { throw new Error('now'); } }); const busy = G.pages.asks(G.pages.get('broken'), 'now', false); G.pages.add({ id: 'broken', title: 'Broken', build: el('g'), when: () => false }); console.error = log;
+  t.ok(l === was && busy === false && n >= 2, 'a section that fails when it is asked is left out, the others stay'); }
+
 // A setting that a module changes: saved, told to the game and to whoever listens.
 let heard = null; G.onSettings.push((q) => { heard = q.volume; });
 const row = kit(G, desk).pick('volume', 'Volume', [[0.2, 'Low'], [0.9, 'High']]), b = row.children[1].children[1]; b.onclick();
