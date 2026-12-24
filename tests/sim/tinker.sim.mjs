@@ -3,6 +3,7 @@
 //   SIM_ONLY=bags node tests/sim/run.mjs tinker      for the ones whose name has this in it
 import { boot, dice, suite, pause } from './boot.mjs';
 import { NINTH } from '../../src/landmarks/lawn/ninth';
+import { BOARDS } from '../../src/landmarks/fishing/derby';
 import { PILES } from '../../src/landmarks/lawn/piles';
 import { RANGE } from '../../src/landmarks/lawn/range';
 import { PLACES as COURTS } from '../../src/landmarks/volley/court';
@@ -15,7 +16,8 @@ const THINGS = [
   ['Play bags', -2499.8, -1837.2, 5.1],
   ['Play with Dana', -2528.3, -1808.8, 4.93],
   ['Take a paddle', -802.39, 1291.11, 4.46],
-  ['Fish here', -2809.3, -1536.5, 3.07],
+  ['Fish here', -2809.3, -1533, 2.26], // within 2.2 m of the water
+  ['Fish the derby', ...BOARDS.find((q) => q.id === 'wall').stand.slice(0, 2)],
   ['Skip a stone', ...(({ x, z }) => [x, z])(PILES.find((q) => q.id === 'river'))],
   ['Join in', ...(({ x, z }) => [x, z])(COURTS.find((q) => q.id === 'quiet'))],
   ['Sit on the swing', -1552.2, 661.8, 4.51],
