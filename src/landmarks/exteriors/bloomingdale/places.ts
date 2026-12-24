@@ -61,7 +61,7 @@ const mesh = (k: Kit, T: Shape) => { if (T.v) k.extra.push(solid(T, true)); };
 function stairs(k: Kit, a: P2, b: P2, w: number, y0 = k.ground(a[0], a[1]), y1 = k.ground(b[0], b[1])) {
   const p = flatPlace(k), D = p.draw, l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(2, Math.round((y1 - y0) / 0.16)), t = l / n, h = (y1 - y0) / n, g = toward(a[0], a[1], b[0], b[1]), m = (i: number) => (i + 0.5) / n;
   for (let i = 0; i < n; i++) { p.frame(a[0] + (b[0] - a[0]) * m(i) - k.x, y0 + h * (i + 1) - k.y, a[1] + (b[1] - a[1]) * m(i) - k.z, g); D.box(0, -0.35, 0, t + 0.02, 0.7, w, i % 2 ? PALE : 0xcfc9c0, CUT, 'b'); } p.frame();
-  const nx = (-(b[1] - a[1]) / l) * (w / 2), nz = ((b[0] - a[0]) / l) * (w / 2); p.floors.quad([a[0] - nx, y0, a[1] - nz], [b[0] - nx, y1, b[1] - nz], [b[0] + nx, y1, b[1] + nz], [a[0] + nx, y0, a[1] + nz], 0.4, C.STEPS);
+  const nx = (-(b[1] - a[1]) / l) * (w / 2), nz = ((b[0] - a[0]) / l) * (w / 2); p.floors.ramp(a[0], y0, a[1], b[0], y1, b[1], w, 0.4, C.STEPS, n);
   for (const e of w > 3 ? [1, 0, -1] : [1, -1]) { const q = (u: P2, y: number) => [u[0] + nx * e * 0.94 - k.x, y - k.y, u[1] + nz * e * 0.94 - k.z], A = q(a, y0 + 0.1), B = q(b, y1), K = Math.max(1, Math.round(l / 2.2)); D.beam([A[0], A[1] + 0.9, A[2]], [B[0], B[1] + 0.9, B[2]], 0.05, ZINC, G); for (let j = 0; j <= K; j++) { const u = A.map((v, x) => v + (B[x] - v) * (j / K)); D.beam([u[0], u[1] - 0.2, u[2]], [u[0], u[1] + 0.9, u[2]], 0.05, ZINC, G); } }
 }
 const facing = (k: Kit, x: number, z: number, up = 0) => spot(k, x, z, pathY(x) + 0.06 + up, x, midZ(x));
