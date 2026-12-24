@@ -1,7 +1,9 @@
 import { M } from '../../game/art';
 import type { Game } from '../../game/game';
+import { clearWall, quarter } from '../exteriors/kit';
 import { Shape } from '../../world/build/shape';
 import { Standins } from '../exteriors/standins';
+import { awning, court3550 } from './towersnorth-doors';
 import { High, type P2 } from './towersnorth-kit';
 
 const LIME = 0xd9d0bd, CREAM = 0xe9e2d2, COPPER = 0x6fa896, SLATE = 0x5c656b, DARK = 0x2c3338;
@@ -31,8 +33,8 @@ function n3900(H: High) {
 /** 3800 N Lake Shore Drive: a slate mansard around the bent slab. */
 function n3800(H: High) {
   const R: P2[] = [[335.8, -3645.3], [336.3, -3631.1], [355.6, -3633], [363.9, -3628.9], [380.3, -3606.4], [381.7, -3602.3], [373.3, -3599.4], [375.7, -3592], [394.4, -3598.4], [391.8, -3612.6], [372.4, -3641.5], [358.3, -3647.7]];
-  H.band(R, 57.6, 58.5, 0.55, LIME); H.hat(R, 59.2, 65.2, 2.2, SLATE, M.SHINGLE, 0x77787a);
-  H.edges(R).forEach((e) => { if (e.l < 8.5) return; const n = Math.max(1, Math.round(e.l / 5.4)); for (let i = 0; i < n; i++) H.dormer(e, ((i + 0.5) * e.l) / n, 1.9, 59.2, 62, -0.15, 2.2, { stone: LIME, roof: SLATE }); });
+  H.band(R, 57.6, 58.5, 0.55, LIME); H.hat(H.inset(R, 1.2), 59, 65.2, 2, SLATE, M.SHINGLE, 0x77787a); H.band(R, 17.6, 18.2, 0.35, LIME); H.band(R, 47, 47.5, 0.3, LIME);
+  H.edges(R).forEach((e) => { if (e.l < 8.5) return; const n = Math.max(1, Math.round(e.l / 5.4)); for (let i = 0; i < n; i++) H.dormer(e, ((i + 0.5) * e.l) / n, 1.9, 59, 61.8, -1.3, 2.2, { stone: LIME, roof: SLATE }); });
 }
 
 /** 3750 N Lake Shore Drive: limestone piers and bands on the two sides that face the Drive. */
@@ -55,14 +57,14 @@ function n3530(H: High) {
   for (const i of [11, 18]) { const e = E[i]; for (const t of [0.2, 0.5, 0.8]) { const s = e.l * t, r = 2.1, y = 44.3; for (let j = 0; j < 8; j++) { const a = Math.PI * (1 - j / 8), b = Math.PI * (1 - (j + 1) / 8), P = (g: number, q: number) => H.on(e, s + Math.cos(g) * q, 0.12, y + Math.sin(g) * q); H.S.quad(P(b, r - 0.4), P(b, r), P(a, r), P(a, r - 0.4), LIME, M.STONE); } H.balcony(e, s - 1.6, s + 1.6, 31.2, 0.8, LIME, 0x2f3234, 0.9); } }
 }
 
-/** The Cornelia: a green copper mansard with dormers over the corner on the Drive, a tall chimney behind it, three floors in stone. */
+/** The Cornelia: a tall mansard with dormers over the corner on the Drive, a chimney at both ends of it, three floors in stone. */
 function n3500(H: High) {
   const R: P2[] = [[587.5, -3001.3], [595.5, -2983.3], [598.7, -2970.1], [616.3, -2978], [603.5, -3008.3]], B: P2[] = [[568.7, -2981.3], [572.8, -2972.2], [569.3, -2970.6], [574.4, -2959.1], [616.3, -2978], [603.5, -3008.3], [587.5, -3001.3], [595.5, -2983.3], [583.9, -2978.1], [580.2, -2986.4]];
   H.band(B, 53.4, 54.3, 0.55, LIME); H.band(B, 37.8, 38.4, 0.3, LIME); H.band(B, 48, 48.5, 0.25, LIME);
-  H.hat(R, 58, 67.4, 3, COPPER, M.STEEL, 0x7f9f94);
+  H.hat(R, 58, 67.4, 3, 0x7a6a60, M.SHINGLE, 0x8a7d74);
   const E = H.edges(R);
-  for (const [i, n] of [[4, 2], [0, 2], [2, 2], [3, 4]] as const) { const e = E[i]; for (let j = 0; j < n; j++) H.dormer(e, ((j + 0.5) * e.l) / n, 2, 58.2, 61.4, -0.2, 2, { stone: LIME, roof: COPPER }); }
-  H.house(E[4], 4, 7.2, 7, 9.6, 58, 72.4, 0x7c5442, M.BRICK);
+  for (const [i, n] of [[4, 2], [0, 2], [2, 2], [3, 4]] as const) { const e = E[i]; for (let j = 0; j < n; j++) H.dormer(e, ((j + 0.5) * e.l) / n, 2, 58.2, 61.4, -0.2, 2, { stone: LIME, roof: 0x7a6a60 }); }
+  for (const t of [1.2, E[3].l - 3.6]) H.house(E[3], t, t + 2.4, 3, 6.4, 58, 71.6, 0xa67c60, M.BRICK);
   // Stone between the windows from the 12th to the 14th floor.
   for (const [i, e] of H.edges(B).entries()) { if (i !== 3 && i !== 4) continue; const { n, w } = High.cells(e.l, 2.5); for (let j = 0; j <= n; j++) { const s = Math.min(e.l - 0.35, Math.max(0.35, j * w)); H.bar(e, s - 0.32, s + 0.32, 38.4, 48, 0.16, LIME, M.STONE, 0, 'tb'); } }
 }
@@ -71,6 +73,10 @@ function n3500(H: High) {
 function n3470(H: High) {
   const A: P2[] = [[674.5, -2840.1], [671.8, -2849.1], [666.8, -2858.3]], c: P2 = [668.6, -2848], n = 20, h = (73.8 - 12.6) / n, { S } = H;
   const P: P2[] = Array.from({ length: 9 }, (_, i) => { const t = i / 8, x = A[0][0] + (A[2][0] - A[0][0]) * t, z = A[0][1] + (A[2][1] - A[0][1]) * t, d = 1.2 + 2.6 * Math.sin(t * Math.PI), l = Math.hypot(18.2, 7.7); return [x + (18.2 / l) * d, z - (7.7 / l) * d]; });
+  // The roof slab stands out over them, and straight balconies run along the north side.
+  H.hat([[640.6, -2847.6], [648.2, -2826.8], [677, -2839.4], [668.2, -2861]], 75.4, 76.4, 0, CREAM, M.CONCRETE);
+  const side = H.edge([666.8, -2858.3], [642.6, -2847.4]); for (let f = 0; f < n; f++) H.balcony(side, 0.4, 8.5, 12.8 + f * h, 1.4, CREAM, 0x5a5f60);
+  if (H.far) return;
   for (let f = 0; f < n; f++) {
     const y = 12.8 + f * h, o = (i: number, e: number) => H.p(P[i][0], y + e, P[i][1]), m = (e: number) => H.p(c[0], y + e, c[1]);
     for (let i = 0; i < 8; i++) { S.quad(o(i + 1, -0.15), o(i, -0.15), o(i, 0.12), o(i + 1, 0.12), CREAM, M.CONCRETE); S.quad(o(i + 1, 0.12), o(i, 0.12), o(i, 1.1), o(i + 1, 1.1), 0x5a5f60, 0, true); S.tri(m(0.12), o(i + 1, 0.12), o(i, 0.12), CREAM, M.CONCRETE); S.tri(m(-0.15), o(i, -0.15), o(i + 1, -0.15), CREAM, M.CONCRETE); }
@@ -101,15 +107,21 @@ function n3200(H: High) {
   for (const [a, b] of [[0, -6], [e.l, e.l + 6]]) { const s = b < a; const F = [q(b, 0, y0), q(a, 0, y0), q(a, 0, y1)], K = [q(a, 13.4, y0), q(b, 13.4, y0), q(a, 13.4, y1)], r = [q(b, 0, y0), q(b, 13.4, y0), q(a, 13.4, y1), q(a, 0, y1)]; if (s) { S.tri(F[0], F[1], F[2], W, M.CONCRETE); S.tri(K[0], K[1], K[2], W, M.CONCRETE); S.quad(r[1], r[0], r[3], r[2], W, M.CONCRETE); } else { S.tri(F[1], F[0], F[2], W, M.CONCRETE); S.tri(K[1], K[0], K[2], W, M.CONCRETE); S.quad(r[0], r[1], r[2], r[3], W, M.CONCRETE); } }
 }
 
-/** 3150 N Lake Shore Drive: strips of turquoise panels and glass between the brick. */
+/** 3180 N Lake Shore Drive has strips of turquoise panels and glass between the brick, 3150 behind it is blue-black glass between white piers, under a white roof that floats. */
 function n3150(H: High) {
-  const T = 0x6fc4b6;
-  const strips = (a: P2, b: P2, at: number[], w: number, y0: number, y1: number, n: number) => { const e = H.edge(a, b), h = (y1 - y0) / n; for (const s of at) { H.panel(e, s - w / 2, s + w / 2, y0, y1, 0.14, T, M.GLOSS); for (let i = 0; i < n; i++) H.panel(e, s - w / 2 + 0.12, s + w / 2 - 0.12, y0 + i * h + 1.15, y0 + i * h + 2.7, 0.2, 0x33434a, M.GLASS); } };
-  // The lower slab on the Drive, both ends of it, then the tall one across.
-  strips([920.6, -2141], [918.7, -2215.9], [3, 15, 27, 48, 60, 72], 5, 14, 75, 20);
-  strips([899.9, -2215.7], [918.2, -2215.9], [9], 4, 14, 75, 20); strips([920.4, -2140.9], [901.9, -2140.7], [9], 4, 14, 75, 20);
-  strips([960, -2096.1], [951.6, -2115.1], [5, 15], 4.4, 14, 107, 31);
-  strips([951.3, -2115.1], [902.8, -2113.9], [4, 15, 33, 45], 5, 14, 107, 31); strips([904.3, -2095.3], [960.1, -2096.1], [5, 17, 28, 39, 51], 5, 14, 107, 31);
+  const T = 0x9ad8d0, n = 20, h = (75 - 14) / n;
+  for (const [a, b, at] of [[[920.6, -2141], [918.7, -2215.9], [5, 20, 38, 56, 70]], [[901.6, -2215.7], [901.9, -2140.7], [5, 20, 38, 56, 70]], [[901, -2215.7], [918.2, -2215.9], [4.2, 13]], [[920.4, -2140.9], [901.9, -2140.7], [4.2, 14]]] as [P2, P2, number[]][]) {
+    const e = H.edge(a, b); for (const s of at) { H.panel(e, s - 3, s + 3, 14, 75, 0.14, T, M.GLOSS); for (let i = 0; i < n; i++) H.panel(e, s - 2.85, s + 2.85, 14 + i * h + 1.05, 14 + i * h + 2.6, 0.2, 0x5a7076, M.WINDOW); }
+  }
+  const R: P2[] = [[901.3, -2114.4], [901.3, -2094.9], [960.4, -2095.8], [960.2, -2112.6], [951.6, -2115.5]], E = H.edges(R), W = 0xdfe1e1, y0 = 12.8, y1 = 107.8;
+  H.hat(R, y0, y1, 0, 0x1d262f, M.GLOSS, 0x9c9d99); H.solid(R, y0, y1);
+  for (const e of E) H.home(e, 3.6, y0, 32, 2.88, 0.05);
+  for (const [i, e] of E.entries()) { const long = i === 1 || i === 4; for (let f = 1; f < 33; f++) H.panel(e, 0, e.l, y0 + f * 2.88 - (long ? 0.12 : 0.55), y0 + f * 2.88 + (long ? 0.12 : 0.4), 0.06, long ? 0x3a4652 : 0x77828a); }
+  for (const i of [1, 4]) { const e = E[i], m = Math.round(e.l / 3.6); for (let j = 0; j <= m; j++) { const s = Math.min(e.l - 0.4, Math.max(0.4, (j * e.l) / m)); H.bar(e, s - 0.4, s + 0.4, y0, y1, 0.35, W, M.CONCRETE, 0, 'tb'); } }
+  // The roof hangs over a white house in four waves.
+  H.hat(H.inset(R, 2.4), y1, 115.4, 0, 0xd3d6d6, M.CORRUGATED); const { S } = H, N = 24, wave = (i: number) => 114.6 + 1.1 * Math.cos((i / N) * Math.PI * 8), p = (i: number, z: number, d: number) => H.p(899.6 + (62.4 * i) / N, wave(i) + d, z), C = 0xf1efe8, z0 = -2116.6, z1 = -2093.6;
+  for (let i = 0; i < N; i++) { S.quad(p(i, z1, 0.35), p(i + 1, z1, 0.35), p(i + 1, z0, 0.35), p(i, z0, 0.35), C, M.CONCRETE); S.quad(p(i, z0, -0.35), p(i + 1, z0, -0.35), p(i + 1, z1, -0.35), p(i, z1, -0.35), 0xd9d6cc, M.CONCRETE); S.quad(p(i, z1, -0.35), p(i + 1, z1, -0.35), p(i + 1, z1, 0.35), p(i, z1, 0.35), C); S.quad(p(i + 1, z0, -0.35), p(i, z0, -0.35), p(i, z0, 0.35), p(i + 1, z0, 0.35), C); }
+  S.quad(p(0, z0, -0.35), p(0, z1, -0.35), p(0, z1, 0.35), p(0, z0, 0.35), C); S.quad(p(N, z1, -0.35), p(N, z0, -0.35), p(N, z0, 0.35), p(N, z1, 0.35), C);
 }
 
 /** Saint Joseph Hospital: the edge of the roof is folded like paper. */
@@ -123,14 +135,14 @@ function joseph(H: High) {
 
 /** 2650 N Lakeview: thin tan piers from the podium to a tan crown. */
 function n2650(H: High) {
-  const T = 0xc0aa82, R: P2[] = [[829.5, -1223.8], [821.6, -1216.4], [827.5, -1200.2], [871.1, -1219.5], [862.6, -1238.6]];
+  const T = 0xd5c5ab, R: P2[] = [[829.5, -1223.8], [821.6, -1216.4], [827.5, -1200.2], [871.1, -1219.5], [862.6, -1238.6]];
   for (const e of H.edges(R)) { const n = Math.max(1, Math.round(e.l / 3)); for (let i = 0; i <= n; i++) { const s = Math.min(e.l - 0.5, Math.max(0.5, (i * e.l) / n)); H.bar(e, s - 0.5, s + 0.5, 10.4, 121, 0.35, T, M.CONCRETE, 0, 'tb'); } }
   H.band(R, 120.6, 127.6, 0.4, T, M.CONCRETE); H.band(R, 64, 65.2, 0.3, T, M.CONCRETE);
 }
 
 /** Lincoln Park 2550: the tower over the wings, and its slate mansard with two rows of round dormers. */
 function n2550(H: High) {
-  const G = 0xecd6ac, L = 0x6b7378, R: P2[] = [[857.9, -1008.8], [859.1, -988], [868.3, -985.5], [879.9, -988.2], [878.6, -1031.4], [864.8, -1033]], N: P2[] = [[856, -1008.6], [880, -1009], [878.4, -1041.3], [872.1, -1055.2], [840.7, -1041.3], [845.6, -1029.9], [855.8, -1030.3]], o = { wall: G, m: M.STONE, step: 3.3, w: 2.1, sill: 0.7, head: 0.45, open: 3, lid: 0xb9a888 };
+  const G = 0xe0c698, L = 0x6b7378, R: P2[] = [[857.9, -1008.8], [859.1, -988], [868.3, -985.5], [879.9, -988.2], [878.6, -1031.4], [864.8, -1033]], N: P2[] = [[856, -1008.6], [880, -1009], [878.4, -1041.3], [872.1, -1055.2], [840.7, -1041.3], [845.6, -1029.9], [855.8, -1030.3]], o = { wall: G, m: M.STONE, step: 3.3, w: 2.1, sill: 0.7, head: 0.45, open: 3, lid: 0xb9a888 };
   H.tower(N, 60.4, 81.4, 6, o); H.tower(R, 60.4, 132.8, 21, o);
   H.solid(N, 58, 81.4).solid(R, 58, 146);
   H.band(N, 80.6, 82.4, 0.5, G); H.band(R, 132.6, 134.2, 0.7, G); H.band(R, 121.6, 122.6, 0.45, G);
@@ -139,10 +151,11 @@ function n2550(H: High) {
 }
 
 /** Commonwealth Plaza: glass boxes behind a silver grid, a mullion at every pane and a line at every floor. The western one of the two is wholly made here, the survey has only a corner of it. */
-function plaza(H: High, R: P2[], y0: number, y1: number, n: number, whole: boolean) {
-  const A = 0xd2d6d6, h = (y1 - y0) / n, O = H.inset(R, -0.12);
-  H.hat(O, y0, y1, 0, 0x59636a, M.GLASS, 0x8d8f8e);
+function plaza(H: High, R: P2[], y0: number, y1: number, n: number, whole: boolean, A = 0xd2d6d6, G = 0x59636a) {
+  const  h = (y1 - y0) / n, O = H.inset(R, -0.12);
+  H.hat(O, y0, y1, 0, G, M.GLASS, 0x8d8f8e);
   for (const e of H.edges(O)) {
+    H.home(e, 5.4, y0, n, h, 0.05);
     for (let f = 0; f <= n; f++) H.bar(e, 0, e.l, y0 + f * h - 0.3, y0 + f * h + 0.3, 0.1, A, M.CONCRETE, 0, 'lrtb');
     const c = Math.round(e.l / 5.4); for (let i = 0; i <= c * 3; i++) { const s = Math.min(e.l - 0.14, Math.max(0.14, (i * e.l) / (c * 3))), w = i % 3 ? 0.09 : 0.27; H.bar(e, s - w, s + w, y0, y1, 0.2, A, M.CONCRETE, 0, 'tb'); }
     if (whole) for (let i = 0; i <= c; i++) { const q = H.on(e, Math.min(e.l - 0.4, Math.max(0.4, (i * e.l) / c)), -0.4, 0); H.S.box(q[0], 7.3, q[2], 0.7, 4.6, 0.7, A, M.CONCRETE, 'tb'); }
@@ -182,16 +195,93 @@ function n3170(H: High) {
   for (const e of H.edges(R)) { if (e.l < 9) continue; const n = Math.round(e.l / 5); for (let i = 0; i <= n; i++) { const s = Math.min(e.l - 0.4, Math.max(0.4, (i * e.l) / n)); H.bar(e, s - 0.4, s + 0.4, 38.6, 45.4, 0.18, LIME, M.STONE, 0, 'tb'); } }
 }
 
-/** 3639 N Pine Grove: a darker band at every floor, balconies that turn around the corner. */
-function pinegrove(H: High) {
-  const R: P2[] = [[323.6, -3233.6], [327.5, -3225.1], [329.6, -3226.1], [332, -3220.6], [355.6, -3231.5], [347.2, -3248.7], [324.4, -3237.3]], h = (61.8 - 4.3 - 0.8) / 21;
-  for (let f = 1; f < 21; f++) for (const e of H.edges(R)) if (e.l > 5) H.bar(e, 0, e.l, 4.3 + f * h - 0.32, 4.3 + f * h + 0.18, 0.07, 0x8d6f58, M.BRICK, 0, 'lrtb');
+/** The New York: a brown stripe under the windows of every floor. */
+function newyork(H: High) {
+  const R: P2[] = [[354.8, -3308.2], [356.8, -3312.3], [355.8, -3314.3], [352.1, -3315.8], [353.5, -3319], [352.6, -3321.6], [344.9, -3324.4], [294.7, -3301.4], [292.4, -3294.7], [297.5, -3284.5], [305, -3281.4], [310, -3283.7], [310.5, -3287.2], [313.3, -3288.5], [317.2, -3287], [319.5, -3288.1], [320.3, -3291.2], [322.5, -3292.2], [324.7, -3291], [328.4, -3292.7], [329.3, -3295.4], [331.6, -3296.4], [333.8, -3295.2], [337.4, -3296.9], [337.7, -3298.7], [340.4, -3300], [342.4, -3299.2], [346.1, -3300.9], [346.6, -3303.3], [348.9, -3304.4], [352.6, -3303.4], [354.9, -3304.4]];
+  for (const e of H.edges(R)) if (e.l > 2) for (let f = 0; f < 42; f++) H.panel(e, 0, e.l, 20.2 + f * 2.735 - 0.28, 20.2 + f * 2.735 + 0.34, 0.08, 0x8b5f4c, M.BRICK);
+  H.band(R, 134.6, 136.4, 0.3, 0x8b5f4c, M.BRICK);
+}
+
+/** 3950 N Lake Shore Drive: the thin dark slab of the roof stands out over the wall. */
+function n3950(H: High) {
+  for (const R of [[[367.8, -3818.8], [367.8, -3837.2], [290.8, -3835.4], [291.2, -3819.2]], [[303.5, -3811.9], [291.5, -3811.7], [292.5, -3777.9], [300.9, -3778.2], [301.1, -3768.1], [302.5, -3768.2], [302.6, -3756.4], [381.4, -3758.3], [381, -3775.7], [311, -3774.5]]] as P2[][]) { const O = H.inset(R, -1.3); H.hat(O, 70.7, 71.4, 0, 0x5a5049, M.STEEL, 0xb9b3a4); H.cap([...O].reverse(), 70.7, 0xcfc6b4); }
+}
+
+/** 3150 N Sheridan: slabs of balconies around the four corners, a strip of pale glass up the middle of the front and the back. */
+function s3150(H: High) {
+  const R: P2[] = [[826, -2139.9], [826.1, -2130.6], [832, -2130.6], [832.1, -2123.1], [852.2, -2124.2], [852.3, -2130.6], [853.4, -2130.6], [853.1, -2141.1], [851.9, -2141.1], [851.8, -2147.2], [831.9, -2147.7], [831.8, -2139.9]], E = H.edges(R), h = (83.7 - 4.3 - 0.8) / 28;
+  for (const i of [3, 9]) { const e = E[i]; H.panel(e, e.l / 2 - 1.6, e.l / 2 + 1.6, 9, 83, 0.1, 0xb9c6c8, M.GLOSS); for (let f = 2; f < 28; f++) for (const [a, b] of [[-1.4, e.l / 2 - 1.8], [e.l / 2 + 1.8, e.l + 1.4]]) H.balcony(e, a, b, 4.3 + f * h, 1.5, 0xd5cab4, 0x55504a, 0.95); }
+}
+
+/** 4100 N Marine: white brick on the narrow ends of the blue slab, balconies one over the other on the end to the lake. */
+function marine(H: High) {
+  const W = 0xe9e7e0, h = (59.9 - 4.3 - 0.8) / 19;
+  for (const [a, b] of [[[338.8, -3993.4], [319.1, -3993]], [[302.2, -3994.3], [302, -4007.4]], [[284.6, -4007.1], [285.6, -3975.4]]] as [P2, P2][]) { const e = H.edge(a, b); H.bar(e, 0, 1.1, 11.3, 60, 0.2, W, M.BRICK, 0, 'b'); H.bar(e, e.l - 1.1, e.l, 11.3, 60, 0.2, W, M.BRICK, 0, 'b'); }
+  const e = H.edge([340.8, -3976.4], [340.5, -3990]); H.bar(e, 0, 3.4, 11.3, 60, 0.2, W, M.BRICK, 0, 'b'); H.bar(e, e.l - 3.4, e.l, 11.3, 60, 0.2, W, M.BRICK, 0, 'b'); for (let f = 3; f < 19; f++) H.balcony(e, 3.5, e.l - 3.5, 4.3 + f * h, 1.7, 0xd8d8d2, 0x59605f);
+}
+
+/** 441 W Oakdale: open balconies at both corners of the front, olive panels under the windows between them. */
+function oakdale441(H: High) {
+  const e = H.edge([727.6, -1689.4], [742.7, -1689.4]), h = (45.8 - 5.2 - 0.8) / 14;
+  for (let f = 1; f < 14; f++) {
+    const y = 5.2 + f * h; H.panel(e, 4.1, e.l - 4.1, y - 0.25, y + 0.6, 0.08, 0x8c8a58, M.GLOSS); if (f < 2) continue;
+    for (const [a, b] of [[0.5, 3.9], [e.l - 3.9, e.l - 0.5]]) { H.panel(e, a, b, y + 0.1, y + h - 0.3, 0.05, 0x2e2f30); H.balcony(e, a, b, y, 0.9, 0xcfc6b4, 0x3a3d3e); }
+  }
+}
+
+/** 3130 N Lake Shore Drive: brown panels under the windows of its long sides. */
+function n3130(H: High) {
+  const R: P2[] = [[924.3, -2073.6], [924.4, -2056.3], [975.2, -2056.8], [974.6, -2073.7]];
+  for (const e of H.edges(R)) if (e.l > 30) { const h = (64 - 4.4 - 0.8) / 21; for (let f = 1; f < 21; f++) H.panel(e, 2.4, e.l - 2.4, 4.4 + f * h - 0.34, 4.4 + f * h + 0.55, 0.09, 0x9a6650, M.BRICK); }
+}
+
+/** 451 W Wrightwood: slender piers and the pyramid over the front. */
+function wrightwood(H: High) {
+  const C = 0xd9bd96, R: P2[] = [[720.5, -1179.4], [725.3, -1168.6], [737, -1142.6], [760.1, -1152.6], [757.4, -1159.1], [752.5, -1156.9], [739, -1187.5]], P: P2[] = [[724.2, -1180.8], [729.6, -1169.4], [741, -1174.4], [736.6, -1185.9]];
+  H.band(R, 43.2, 44.3, 0.4, C); H.band(R, 36.6, 37, 0.25, C); H.hat(P, 44, 50.6, 0, 0xc9a883, M.BRICK); H.band(P, 50, 50.8, 0.4, C); H.hat(P, 50.8, 57.6, 6, 0xb08563, M.SHINGLE);
+  for (const i of [0, 1, 6]) { const e = H.edges(R)[i], { n, w } = High.cells(e.l, 2.5); for (let j = 0; j <= n; j++) { const s = Math.min(e.l - 0.2, Math.max(0.2, j * w)); H.bar(e, s - 0.2, s + 0.2, 13, 43.2, 0.3, C, M.BRICK, 0, 'tb'); } }
+}
+
+/** The Hallmark: the half that the survey tore open, bands of white and dark blue in the rose brick, grey top floors. */
+function n2960(H: High) {
+  const R: P2[] = [[1023.8, -1768.7], [1024.2, -1750.2], [1025, -1748.5], [1031.5, -1747.4], [1039.3, -1747.5], [1047.1, -1747.7], [1054.7, -1747.8], [1062, -1747.9], [1067.7, -1749.1], [1069.4, -1750.9], [1068.8, -1802.8], [1067.1, -1804.4], [1029.9, -1803.7], [1030.1, -1791.6], [1038.6, -1791.6], [1038.8, -1768.9]];
+  // The survey has holes in the northern half.
+  const N: P2[] = [[1039, -1768.4], [1069.4, -1768.4], [1068.8, -1802.8], [1067.1, -1804.4], [1029.9, -1803.7], [1030.1, -1791.6], [1038.6, -1791.6]];
+  H.tower(N, 17.4, 108.4, 33, { wall: 0xa8705e, m: M.BRICK, step: 3.4, w: 2.6, sill: 0.6, head: 0.4, lid: 0x9c8478 }); H.solid(N, 17.4, 108.4);
+  for (const y of [20.4, 40.1, 62.6, 85.2]) { H.band(R, y, y + 0.9, 0.3, 0xe6e0d4); H.band(R, y + 5.6, y + 6.3, 0.2, 0x3d4c80, M.TILE); }
+  H.band(R, 100.4, 109, 0.12, 0x8d918c, M.CONCRETE); H.band(R, 108, 109.4, 0.5, 0x7d827e, M.CONCRETE);
+}
+
+/** 320 W Oakdale: twenty white slabs that reach out all around, with thin rails, over black columns. */
+function oakdale(H: High) {
+  const R: P2[] = [[980.4, -1773.4], [980.6, -1746.2], [1007.2, -1746.4], [1007, -1773.6]], O = H.inset(R, -2), W = 0xf0efe9, y0 = 9.4, n = 20, h = (64 - y0) / n;
+  for (let f = 0; f <= n; f++) {
+    const y = y0 + f * h, last = f === n; if (H.far && f % 2) continue;
+    if (H.far) { H.hat(O, y - 0.5, y + 0.5, 0, W, M.CONCRETE); continue; }
+    H.hat(O, y - 0.16, y + 0.16, 0, W, M.CONCRETE); H.cap([...O].reverse(), y - 0.16, 0xd8d6ce);
+    if (!last) for (const e of H.edges(O)) { H.bar(e, 0, e.l, y + 0.98, y + 1.05, 0, 0x33363a, 0, -0.06, 'lr'); const m = Math.round(e.l / 2.4); for (let i = 0; i <= m; i++) H.panel(e, Math.max(0, (i * e.l) / m - 0.04), Math.min(e.l, (i * e.l) / m + 0.04), y + 0.16, y + 1, -0.03, 0x33363a); }
+  }
+  for (const e of H.edges(R)) for (const t of [0.12, 0.5, 0.88]) { const q = H.on(e, e.l * t, 0.9, 0); H.S.box(q[0], 6.9, q[2], 0.9, 4.8, 0.9, 0x2a2b2d, M.GLOSS, 'tb'); }
+}
+
+/** 2800 N Lake Shore Drive: white fins, a heavy one at every step of the long sides and thin ones between the windows. */
+function n2800(H: High) {
+  const W = 0xf6f7f4, y0 = 9.6, y1 = 119;
+  const row = (a: P2, b: P2, big: number, small: number) => { const e = H.edge(a, b), n = Math.max(1, Math.round(e.l / big)), w = e.l / n; for (let i = 0; i <= n; i++) { const s = Math.min(e.l - 0.45, Math.max(0.45, i * w)); H.bar(e, s - 0.45, s + 0.45, y0, y1, 1.1, W, M.CONCRETE, -1.8, 'b'); if (i < n) for (let j = 1; j < small; j++) H.bar(e, i * w + (j * w) / small - 0.13, i * w + (j * w) / small + 0.13, y0, y1 - 1, 0.45, W, M.CONCRETE, -1.8, 'b'); } };
+  row([1034.4, -1449.4], [1034.4, -1469], 6.6, 2); row([1034.6, -1469.6], [1121.2, -1471.4], 10.8, 3); row([1121.4, -1469.9], [1121.6, -1451.4], 6.2, 2); row([1121.6, -1449.8], [1034.8, -1448], 10.8, 3);
+}
+
+/** 2700 N Hampden: tan piers on a black slab, pale panels on the garage below. */
+function hampden(H: High) {
+  const R: P2[] = [[647.7, -1209.9], [661.5, -1179.3], [684, -1189.5], [670.2, -1220.1]], T: P2[] = [[654.5, -1194.8], [661.5, -1179.3], [684, -1189.5], [670.2, -1220.1], [666.9, -1218.6], [671.7, -1211.4], [656, -1203.7]], C = 0xc9b283;
+  for (const i of [1, 2]) { const e = H.edges(R)[i], n = Math.round(e.l / 8); for (let j = 0; j <= n; j++) { const s = Math.min(e.l - 0.5, Math.max(0.5, (j * e.l) / n)); H.bar(e, s - 0.5, s + 0.5, 5.5, 70, 0.6, C, M.CONCRETE, -0.6, 'b'); } for (let j = 0; j < n * 2; j++) H.panel(e, (j * e.l) / n / 2 + (j % 2 ? 1.2 : 0.7), ((j + 1) * e.l) / n / 2 - (j % 2 ? 0.7 : 1.2), 8, 15, 0.1, 0xb9bbb8, M.CONCRETE); }
+  H.bar(H.edges(T)[0], 0, H.edges(T)[0].l, 68, 70, 0.4, C, M.CONCRETE);
 }
 
 /** 2500 N Lakeview: cream concrete between strips of black glass from bottom to top. The survey lost the south end, so the tower gets a skin of its own. */
 function n2500(H: High) {
   const C = 0xeee6d0, y0 = 8, y1 = 103.6, R: P2[] = [[867.2, -898.3], [885.6, -906.4], [882.8, -912.6], [883.2, -915.6], [880.4, -921.3], [882.3, -922.2], [878.4, -930.3], [879.9, -931.1], [873.7, -944], [857, -936.2], [863.9, -911.9]], E = H.edges(R);
-  H.hat(R, y0, y1 - 1.6, 0, 0x262a2f, M.GLASS, 0xc2bba8); H.band(R, y1 - 2.6, y1, 0.42, C, M.CONCRETE); H.solid(R, y0, y1);
+  H.hat(R, y0, y1 - 1.6, 0, 0x262a2f, M.GLASS, 0xc2bba8); H.band(R, y1 - 2.6, y1, 0.42, C, M.CONCRETE); H.solid(R, y0, y1); for (const e of E) H.home(e, 3.2, y0, 34, 2.76, 0.09);
   // The ends are broad, narrow, broad. The sides step out four times, each step with piers and red-brown balconies between them.
   for (const [i, F] of [[0, [[0, 5.2], [8.2, 11.6], [14.6, 20.1]]], [8, [[0, 4.8], [7.6, 10.8], [13.6, 18.4]]]] as [number, P2[]][]) for (const [s, t] of F) H.bar(E[i], s, Math.min(t, E[i].l), y0, y1 - 2, 0.4, C, M.CONCRETE, 0, 'tb');
   for (const i of [1, 3, 5, 7, 9, 10]) {
@@ -230,7 +320,24 @@ export function towersnorth(g: Game) {
   put('tn3314', 798, -2525, n3314);
   put('tn3450', 656, -2786, n3450);
   put('tn3170', 830, -2190, n3170);
-  put('tn3639', 340, -3235, pinegrove);
+  put('tn3660', 325, -3303, newyork);
+  put('tn3950', 340, -3796, n3950);
+  put('tn3150s', 840, -2135, s3150);
+  put('tn4100', 310, -3990, marine);
+  put('tn441', 735, -1701, oakdale441);
+  put('tn3130', 950, -2065, n3130);
+  put('tn451', 739, -1164, wrightwood);
+  put('tn2960', 1046, -1768, n2960);
+  put('tn320', 994, -1760, oakdale);
+  put('tn2800', 1078, -1460, n2800);
+  put('tn2700', 666, -1200, hampden);
+  put('tn2400', 877, -651, (H) => plaza(H, [[862.2, -667], [862.9, -634.4], [892, -635.1], [891.3, -667.7]], 11.4, 86.9, 27, false, 0x9a9fa1, 0x343b40));
   put('tn2440', 850, -745, n2440);
+  // What stands at the front doors is only there close by.
+  clearWall(g, 552.2, -3100.2, 534, -3140.2, 9.5, { furniture: false });
+  quarter(g, 'tndoors', 560, -3080, [['tn3550', 550, -3120, 190, court3550], ['tn3500door', 610, -2993, 150, awning(610, -2993, '3500', 0x5b2430)], ['tn3530door', 560, -3054, 150, awning(560, -3054, '3530', 0x24513c)]]);
+  quarter(g, 'tndoors2', 820, -2440, [['tn3300door', 807, -2502, 150, awning(807, -2502, '3300', 0x1d1f22)], ['tn3270door', 829, -2452, 150, awning(829, -2452, '3270', 0x24406a)]]);
+  quarter(g, 'tndoors3', 392, -3580, [['tn3750door', 400.4, -3548, 150, awning(400.4, -3548, '3750', 0x23409a, 5)], ['tn3800door', 384, -3595, 150, awning(384, -3595, '3800', 0x24513c)]]);
+  quarter(g, 'tndoors4', 887, -730, [['tn2440door', 886, -742, 150, awning(886, -742, '2440', 0x24513c)], ['tn2430door', 887, -714, 150, awning(887, -714, '2430', 0x3a2430)]]);
   const m = far.mesh(); m.name = 'towers north, from afar'; g.stage.scene.add(m);
 }

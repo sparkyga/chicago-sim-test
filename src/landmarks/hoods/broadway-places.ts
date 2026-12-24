@@ -1,7 +1,8 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { awning, box, label, railing, write, type Kit, type Place } from '../exteriors/kit';
-import { win } from '../exteriors/facade';
+import { path } from '../exteriors/arches';
+import { win } from './broadway-win';
 import { plainArch } from './broadway-worship';
 import * as P from './parts';
 import { pitched, stage, type XZ } from '../exteriors/roofs';
@@ -18,12 +19,13 @@ export function cityday(k: Kit) {
   { // East part: name, a ribbon of small windows, tall ones below.
     const p = k.wall(601.98, -2690.88, 582.55, -2686.41, Y), D = p.draw, l = 20.5; skin(p, l); p.board(11.5, 0.62, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'CHICAGO CITY DAY SCHOOL', w / 2, h / 2, w * 0.98, h * 0.82, '#4d4a40', { weight: 600 }); }, 0.31, 9.3, 0.4, { px: 60, cut: true });
     for (const z of [8.2, 6.2]) pane(D, 5.9, z, 1.5, 1.7); for (let i = 0; i < 5; i++) pane(D, 6.6, 1.2 - i * 1.5, 1.05, 1.05); for (const z of [3.4, 0.9, -1.6, -4.1, -6.6]) pane(D, 1.3, z, 1.9, 2.3, 2);
+    path(p, 0.3, 25.5, 4.9, 9.5, 0xb9ab95); for (const x of [8, 13, 18, 23]) for (const z of [4.6, 9.8]) { const y = p.under(x, z); D.cyl(x, z, y - 0.1, y + 0.9, 0.09, 0.09, 8, 0x202225); D.cyl(x, z, y + 0.72, y + 0.86, 0.1, 0.1, 8, 0xffe6ac, M.LAMP, false); }
     // Pavilion with a zinc hat in two steps, over glass doors.
     const z0 = 7.2, x1 = 4.4; for (const s of [1, -1]) for (const x of [0.8, x1 - 0.35]) { D.box(x, 1.5, z0 + s * 2.3, 0.55, 3.6, 0.55, st, CUT, 'b'); p.post(x, z0 + s * 2.3, 0.35, -0.3, 3); } D.box(x1 / 2 + 0.2, 3.35, z0, x1 + 0.5, 0.5, 5.7, zinc, G); D.box(0.36, 1.45, z0, 0.06, 2.9, 3.9, 0x2a3640, M.WINDOW, 'kb'); for (const z of [-1.95, -0.65, 0.65, 1.95]) D.box(0.4, 1.45, z0 + z, 0.1, 2.9, 0.1, fr, 0, 'kb'); D.box(0.4, 2.3, z0, 0.1, 0.1, 3.9, fr);
     const q = (y: number, r: number): number[][] => { const cx = x1 / 2 + 0.2, a = r * 0.48, b = r * 0.56; return [[cx - a, y, z0 + b], [cx + a, y, z0 + b], [cx + a, y, z0 - b], [cx - a, y, z0 - b]]; }, hat = (y0: number, r0: number, y1: number, r1: number) => { const a = q(y0, r0), b = q(y1, r1); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; D.quad(a[i], a[j], b[j], b[i], i % 2 ? zinc : 0x8a949e, G); } }; hat(3.6, 5.1, 4.5, 3); hat(4.5, 3, 4.75, 2.9); hat(4.75, 2.9, 5.6, 0.2); p.block([[0, z0 - 2.8], [x1 + 0.4, z0 - 2.8], [x1 + 0.4, z0 + 2.8], [0, z0 + 2.8]], 3.1, 4.6);
     for (const [x, z] of [[6.4, 3.2], [6.8, -1], [6.4, -5.2]]) { const y = p.under(x, z); D.cyl(x, z, y, y + 0.14, 0.28, 0.3, 12, 0x202225); D.cyl(x, z, y + 0.14, y + 0.75, 0.32, 0.66, 14, 0x202225, G); D.ball(x, y + 0.95, z, 0.72, 0.42, 0.72, 9, 0x6f9a3c, M.FOLIAGE); for (let i = 0; i < 6; i++) { const a = i * 1.05; D.ball(x + Math.cos(a) * 0.42, y + 1.22, z + Math.sin(a) * 0.42, 0.14, 0.14, 0.14, 4, i % 2 ? 0xc8322c : 0xe9b43a); } p.post(x, z, 0.62, y, y + 1.1); }
   }
-  { const c = k.at(582.35, -2686.3, 0.23, Y); c.draw.box(0, H / 2 - 0.4, 0, 0.8, H + 0.9, 0.8, st, CUT, 'b'); }
+  { const c = k.at(582.2, -2685.75, 0.23, Y); c.draw.box(0, H / 2 - 0.4, 0, 1.15, H + 0.9, 1.9, st, CUT, 'b'); }
   { // The tower: stone below, folded zinc above, cut off at a slant, a clock on two sides.
     skin(k.wall(582.55, -2686.41, 582.23, -2683.82, Y), 3.3); skin(k.wall(572.61, -2681.77, 573.2, -2679.17, Y), 3.3); const p = k.wall(582.23, -2683.82, 572.61, -2681.77, Y), D = p.draw; skin(p, 9.85); const z = 3.1, w = 3, d = 2.7, a = -0.3; D.box(a + d / 2, 5.2, z, d, 11.2, w, st, CUT, 'b'); p.block([[a, z - w / 2], [a + d, z - w / 2], [a + d, z + w / 2], [a, z + w / 2]], -0.5, 13);
     for (const y of [1.4, 6.6]) win(D, a + d, y, z, 1.2, 1.2, { cols: 1, rows: 1, frame: fr, trim: lt, sill: false }); const y0 = 9.4, F = [[a + d + 0.05, z + w / 2 + 0.05], [a + d + 0.05, z - w / 2 - 0.05], [a, z - w / 2 - 0.05], [a, z + w / 2 + 0.05]], top = [18.4, 15.4, 15.4, 18.4], P = (i: number, y: number, e = 1) => { const [x, v] = F[i % 4], cx = a + d / 2; return [cx + (x - cx) * e, y, z + (v - z) * e]; };
@@ -53,7 +55,9 @@ export function pinegrove(k: Kit) {
   const cx = 4.4, R = 4.1, t = Math.PI / 8, N = 8; stage(D, cx, 0, -0.4, 4.7, R, R, N, 0xd2c8b0, CUT, { turn: t }); stage(D, cx, 0, 4.7, 5.05, R + 0.35, R + 0.35, N, 0xe6dec8, CUT, { turn: t, cap: true }); stage(D, cx, 0, 5.05, 5.7, R + 0.05, R + 0.05, N, 0xd2c8b0, CUT, { turn: t, cap: true }); for (const [r0, r1, y0, y1] of [[3.7, 3.1, 5.7, 6.3], [3.1, 1.9, 6.3, 6.8], [1.9, 0.1, 6.8, 7.05]]) stage(D, cx, 0, y0, y1, r0, r1, 16, 0xb9b3a4, CUT); p.block(Array.from({ length: 8 }, (_, i): XZ => [cx + Math.cos(t + i * Math.PI / 4) * R, Math.sin(t + i * Math.PI / 4) * R]), -0.4, 5.7);
   for (let i = 0; i < 8; i++) { const a = t + (i * Math.PI) / 4, x = cx + Math.cos(a) * R, z = Math.sin(a) * R; D.cyl(x, z, -0.3, 4.6, 0.26, 0.24, 8, 0xe6dec8, CUT, false); D.box(x, 5.75, z, 0.5, 0.3, 0.5, 0xe6dec8, CUT); D.ball(x, 6.35, z, 0.32, 0.5, 0.32, 8, 0xe6dec8, CUT); D.ball(x, 6.95, z, 0.12, 0.2, 0.12, 5, 0xe6dec8, CUT); }
   const ap = R * Math.cos(t); for (const a of [-Math.PI / 4, 0, Math.PI / 4]) { p.frame(cx + Math.cos(a) * ap, 0, -Math.sin(a) * ap, a); win(D, 0.02, 0.1, 0, 2, 3.7, { arch: true, cols: 2, rows: 3, frame: gr, trim: 0xe6dec8, sill: false, surround: 0.3, lit: true, bar: 0.1 }); D.ball(0.2, 4.35, 0, 0.2, 0.3, 0.5, 7, 0xe6dec8, CUT); if (!a) { D.box(0.1, 1.2, 0, 0.08, 2.4, 1.3, gr, 0, 'kb'); D.box(0.15, 1.3, 0, 0.04, 1.9, 0.9, 0x33443f, M.WINDOW, 'k'); D.box(0.12, 2.75, 0, 0.14, 0.4, 1.9, gr, 0, 'k'); p.board(0.9, 0.3, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, '2828', w / 2, h / 2, w * 0.9, h * 0.9, '#e8c66a', { weight: 700 }); }, 0.21, 2.75, 0, { on: true, px: 90, cut: true }); } for (const s of [1, -1]) if (!a) { D.box(0.25, 2.5, s * 1.35, 0.2, 0.5, 0.2, IRON); D.box(0.25, 2.5, s * 1.35, 0.22, 0.34, 0.12, 0xffdf9a, M.LAMP); } } p.frame();
-  for (const s of [1, -1]) { const x = 11.2, z = s * 4.2; for (let i = 0; i < 5; i++) D.ball(x - 1.6 + i * 0.8, 0.45, z, 0.6, 0.55, 0.7, 7, i % 2 ? 0x3f6a3a : 0x4b7741, M.FOLIAGE); D.box(x, 0.08, z, 4.3, 0.3, 1.7, 0x4a3f33, 0, 'b'); }
+  // The court is paved, with an island of box in it behind a low rail.
+  path(p, 0.4, 19, -6.3, 6.3, 0xbdb5a6); { const x = 11.6, y = p.under(x, 0), n = 18; for (let i = 0; i < 9; i++) D.ball(x + Math.cos(i * 0.7) * 1.1, y + 0.5, Math.sin(i * 0.7) * 1.7, 0.75, 0.6, 0.85, 7, i % 2 ? 0x3f6a3a : 0x4b7741, M.FOLIAGE); for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, b = ((i + 1) / n) * Math.PI * 2, P = (t: number, h: number) => [x + Math.cos(t) * 2.1, y + h, Math.sin(t) * 2.8]; D.beam(P(a, 0), P(a, 0.75), 0.04, IRON); D.beam(P(a, 0.72), P(b, 0.72), 0.04, IRON); D.beam(P(a, 0.2), P(b, 0.2), 0.03, IRON); } p.block(Array.from({ length: 10 }, (_, i): XZ => [x + Math.cos(i * 0.628) * 2.1, Math.sin(i * 0.628) * 2.8]), -0.3, y + 0.75); }
+  for (const s of [1, -1]) { const x = 5.6, z = s * 5.6; p.box(x, 0.3, z, 0.6, 0.7, 1.5, 0xd2c8b0, CUT); D.ball(x, 0.95, z, 0.6, 0.6, 0.6, 7, 0x4b7741, M.FOLIAGE); }
 }
 
 /** The Willows: white terra cotta, arches on twisted columns at the street, a loggia under a roof of tiles, a round black awning at the door. */
@@ -72,6 +76,7 @@ export function willows(k: Kit) {
 
 /** Fences of the two old houses at Broadway and Surf Street, with the stone posts of their gates; the way in stays open. */
 export function surfgates(k: Kit) {
+  path(k.wall(514.44, -1636.29, 523.89, -1636.52), 1.4, 44.5, -1.5, 1.5, 0xc4bdae); path(k.wall(511.94, -1552.03, 496.85, -1551.38), 1.4, 22.5, -1.5, 1.5, 0xc4bdae);
   for (const [ax, az, bx, bz] of [[512.4, -1594.6, 526.4, -1595], [496.8, -1571.4, 511.2, -1571.6]] as const) {
     const m = (ax + bx) / 2, z = (az + bz) / 2, y = k.ground(m, z), g = 1.7, p = k.at(m, z, 0, y); railing(p, [[ax - m, az - z], [-g - 0.4, 0]], 1.9, IRON); railing(p, [[g + 0.4, 0], [bx - m, bz - z]], 1.9, IRON);
     for (const s of [1, -1]) { const x = s * (g + 0.4), D = p.draw, u = p.under(x, 0); p.box(x, u + 1.2, 0, 0.8, 2.9, 0.8, 0x857866, ST, 'b'); D.box(x, u + 0.2, 0, 1, 0.7, 1, 0x776b5a, ST, 'b'); D.box(x, u + 2.72, 0, 1.05, 0.24, 1.05, 0xa3967f, CUT); D.cyl(x, 0, u + 2.8, u + 3.1, 0.12, 0.07, 8, IRON); D.cyl(x, 0, u + 3.1, u + 3.6, 0.13, 0.22, 6, 0xffe6ac, M.LAMP, false); D.cyl(x, 0, u + 3.6, u + 3.85, 0.27, 0.03, 6, IRON); }

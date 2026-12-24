@@ -1,7 +1,7 @@
 import type { Pack } from '../format';
 import { C } from '../classes';
 import { STOOP, inRing, roofY } from '../collision';
-import { BAY, CREST, EDGE, ENTRY, FRAME, IS, KIND, MARKS, METAL, OVER, PAGES, TRIM, WINDOW, type Page } from '../book';
+import { BAY, CREST, EDGE, ENTRY, FRAME, IS, KIND, MARKS, METAL, OVER, NO_CROSS, PAGES, TRIM, WINDOW, type Page } from '../book';
 import { STYLE, buildingColor, roofColor, sideColor } from '../palette';
 
 /** How a building is dressed. Decided here once, from its style, year, storeys and row; walls, steps, roof and shader all follow it. */
@@ -81,9 +81,17 @@ export function dress(a: Pack['a'], h: Pack['a'] | null, chunk: number, at?: [nu
     else { next.set(c, from); row[b] = mix(a.bseed[b]) & 0xffff; tone[b] = a.bseed[b] % 251; }
   }
   a.brow = row; a.btone = tone; a.btrade = trade; a.bnum = num;
-  if (at) read(a, at[0], at[1]);
+  if (at) { read(a, at[0], at[1]); bare(a, at[0], at[1]); }
   flatten(a);
 }
+
+/** Find the houses of worship of a chunk that carry no cross. */
+function bare(a: Pack['a'], cx: number, cz: number) {
+  const { bp0, pr0, rv0, vxy, bstyle } = a, k = a.bch ? 0.02 : 0.01, half = (a.bch ? 32767 * 0.02 : 128) + 60, near = NO_CROSS.filter(([x, z]) => Math.abs(x - cx) < half && Math.abs(z - cz) < half), out = new Set<number>();
+  for (const [x, z] of near) for (let b = 0; b < bstyle.length; b++) { const s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1]; if (inRing(Float32Array.from(vxy.subarray(s * 2, e * 2)), (x - cx) / k, (z - cz) / k)) out.add(b); }
+  if (out.size) (a as Record<string, unknown>).nocross = out;
+}
+export const crossOn = (a: Pack['a'], b: number) => !((a as Record<string, unknown>).nocross as Set<number> | undefined)?.has(b);
 
 /** Find the buildings of the book in a chunk, and change what the walls are built from: style, height, roof, shops. The rest is done in lookOf. */
 function read(a: Pack['a'], cx: number, cz: number) {

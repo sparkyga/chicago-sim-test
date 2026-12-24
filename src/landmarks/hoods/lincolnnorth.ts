@@ -5,6 +5,7 @@ import { clement } from './lincolnnorth-clement';
 import { burwood, deming, galway, hotel, rectory } from './lincolnnorth-houses';
 import { alcottPark, hartland, oval, parkWest, schaefer, supera, wrightwood, wrightwoodPark } from './lincolnnorth-parks';
 import { alcott, bonaventureSchool, clementSchool, prescott, theurer } from './lincolnnorth-schools';
+import { covent, demingSouth, postOffice } from './lincolnnorth-street';
 import { andoHouse, gallery, terraCotta } from './lincolnnorth-works';
 
 /** Lincoln Park north of Fullerton Avenue: what is added by hand to schools, churches, parks and houses, see world/book/lincolnnorth.ts for the walls themselves. */
@@ -39,4 +40,8 @@ export function lincolnnorth(g: Game) {
   clear(g, -1793.8, -852.1, 5, whole); group(g, 'ln:terracotta', -1798, -856, 'chunk', terraCotta);
   clear(g, 411.8, -982.7, 6, whole); g.world.clearing([[402, -1006], [418, -1006], [418, -1012], [402, -1012]], { cars: false, trees: false, doors: true }); group(g, 'wrightwood659', 411, -985, 'chunk', gallery);
   clear(g, 396.5, -980, 5, whole); g.world.clearing([[381, -998], [401, -998], [401, -1005], [381, -1005]], { cars: false, trees: false, doors: true }); group(g, 'andohouse', 394, -982, 'chunk', andoHouse);
+  // Clark Street: the Covent Hotel and the post office. Deming Place: three houses across from the church.
+  clear(g, 506.6, -1245.4, 5, whole); g.world.clearing([[485, -1257], [503, -1220], [499.5, -1218.5], [481.5, -1255.5]], { cars: false, trees: false, furniture: false, doors: true }); group(g, 'covent', 500, -1242, 'chunk', covent);
+  clear(g, 528.2, -1221.7, 6, whole); g.world.clearing([[505, -1225], [519, -1194], [515, -1192.5], [501, -1223]], { cars: false, trees: false, furniture: false, doors: true }); group(g, 'clarkpost', 520, -1213, 'chunk', postOffice);
+  for (const [x, z] of [[377.2, -843], [361.3, -842.5], [344.9, -841.3]]) clear(g, x, z, 5, whole); g.world.clearing([[337, -852], [383, -855], [383, -864], [337, -861]], { cars: false, doors: true }); group(g, 'demingsouth', 361, -850, 'chunk', demingSouth);
 }

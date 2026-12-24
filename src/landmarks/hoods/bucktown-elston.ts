@@ -1,8 +1,8 @@
 import { M } from '../../game/art';
 import { box, DISP, SANS, write, type Kit } from '../exteriors/kit';
-import { awning } from '../exteriors/kit';
+import { awning, warm } from '../exteriors/kit';
 import { curtain, glaze, mine, volume } from '../exteriors/facade';
-import { roofed, type XZ } from '../exteriors/roofs';
+import { flat, roofed, type XZ } from '../exteriors/roofs';
 import * as P from './parts';
 
 /** Houses that people in Bucktown give directions by: the athletic club with its row of gabled halls, the yellow loft with red letters on its roof,
@@ -16,7 +16,7 @@ export function midtown(k: Kit) {
   // Black block with a long window, and three floors of glass over it, moved a little to the side.
   const dark: XZ[] = [[-2481.5, -657.5], [-2481.5, -618], [-2436, -618], [-2436, -632], [-2407, -632], [-2407, -651.5], [-2436, -651.5], [-2436, -658.7]], glass: XZ[] = [[-2480, -653], [-2480, -629.5], [-2402.5, -629.5], [-2402.5, -653]];
   volume(p, mine(p, dark), 0, 13.4, 0x33363a, M.CORRUGATED, { roof: 0x8d8b85 }); const R = mine(p, glass); volume(p, R, 13.6, 23.6, 0x9fb4bd, 0, { roof: 0xb8b5ac });
-  R.forEach((a, i) => { const b = R[(i + 1) % R.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); p.frame((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, Math.atan2(-(b[0] - a[0]), -(b[1] - a[1]))); glaze(p.draw, 0.06, 13.7, 23.3, -l / 2, l / 2, Math.round(l / 2.2), 3, { glass: 0x6f8d9c, bar: 0xe6e9e8, lit: 0.35, seed: i + 2, wide: 0.2 }); if (i === 2 || i === 3) p.board(5.6, 1.5, (c, W, H) => { c.clearRect(0, 0, W, H); write(c, 'HOTEL', W / 2, H / 2, W, H * 0.9, '#ffffff', { font: SANS, weight: 800 }); }, 0.3, 21.6, l / 2 - 4.2, { on: true, cut: true, px: 40 }); }); p.frame();
+  R.forEach((a, i) => { const b = R[(i + 1) % R.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); p.frame((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, Math.atan2(-(b[0] - a[0]), -(b[1] - a[1]))); glaze(p.draw, 0.06, 13.7, 23.3, -l / 2, l / 2, Math.round(l / 2.2), 3, { glass: 0x6f8d9c, bar: 0xe6e9e8, lit: 0.35, seed: i + 2, wide: 0.34 }); if (i === 2 || i === 3) p.board(5.6, 1.5, (c, W, H) => { c.clearRect(0, 0, W, H); write(c, 'HOTEL', W / 2, H / 2, W, H * 0.9, '#ffffff', { font: SANS, weight: 800 }); }, 0.3, 21.6, l / 2 - 4.2, { on: true, cut: true, px: 40 }); }); p.frame();
   // Doors on Elston Avenue in the slanted wall.
   const q = k.wall(-2373.75, -634.68, -2400.44, -660.3, 4.8), D = q.draw; D.box(0.08, 3.4, 0, 0.16, 6.6, 20, 0x33363a, M.CORRUGATED, 'kb'); curtain(D, 0.2, 0.15, 5.2, -7.5, 7.5, 6, 2, { glass: 0x6f8a96, bar: 0x22262a, lit: 0.7, seed: 5 }); q.box(1.7, 5.45, 0, 3.4, 0.28, 16, 0x22262a);
   q.board(9, 0.95, (c, W, H) => { box(c, 0, 0, W, H, '#33363a'); write(c, 'MIDTOWN', W / 2, H * 0.36, W * 0.86, H * 0.5, '#f2f2ee', { font: SANS, weight: 700, lit: true }); write(c, 'ATHLETIC CLUB', W / 2, H * 0.8, W * 0.5, H * 0.2, '#f2f2ee', { font: SANS, weight: 600 }); }, 0.2, 6.2, 0, { px: 48 });
@@ -69,4 +69,14 @@ export function covenant(k: Kit) {
   const p = k.wall(-2357.58, 7.05, -2361.39, 7.17, 5.3); P.portal(p, { doors: 1, w: 1.9, h: 3.1, arch: 'pointed', trim: 0xcfc4ab, door: 0x5a3420, steps: 0.7, gable: 1.6, x: 0.02 }); P.copperCross(p, { x: 0.1, y: 19, h: 2.2, turn: Math.PI / 2 });
   { const q = k.at(-2355.9, 8.6, 0, 5.3), D = q.draw, n = 8; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, b = ((i + 1) / n) * Math.PI * 2, V = (t: number, r: number, y: number) => [Math.cos(t) * r, y, Math.sin(t) * r]; D.quad(V(b, 2.9, 18.6), V(a, 2.9, 18.6), V(a, 2.9, 19.5), V(b, 2.9, 19.5), 0xcfc4ab, CUT); D.quad(V(b, 2.75, 19.5), V(a, 2.75, 19.5), V(a, 0.06, 24.2), V(b, 0.06, 24.2), 0x6f9c88, M.GLOSS); } P.copperCross(q, { y: 24, h: 1.3, turn: 0 }); }
   P.parishSign(k.at(-2350.4, 2.6, Math.PI / 2), { name: 'COVENANT', lines: ['PRESBYTERIAN CHURCH', 'SUNDAY 10 AM'] });
+}
+
+/** The pool behind the club, open to the sky: a deck of grey slabs, loungers in rows, and round it a wall of brown planks with a light roof on posts. In cold months it lies covered. */
+export function pool(k: Kit) {
+  const on = warm(), p = k.at(-2456.1, -680, 0.812), D = p.draw, X = 15.2, Z = 5.4, Q = Math.PI / 2, WOOD = 0x6b4c36;
+  const R: XZ[] = [[-2487, -667.5], [-2404, -663.2], [-2452.5, -707.5]], q = mine(p, R), y = Math.max(...q.map(([x, z]) => p.under(x, z)), p.under(0, 0)); flat(D, q, y + 0.06, 0x8d8f8e, CUT);
+  D.quad([-X, y + 0.14, Z], [X, y + 0.14, Z], [X, y + 0.14, -Z], [-X, y + 0.14, -Z], on ? 0x5fc4d8 : 0x47565c, on ? M.POOL : M.FABRIC); for (const s of [1, -1]) { D.box(0, y + 0.08, s * (Z + 0.2), X * 2 + 0.8, 0.22, 0.42, 0xd9d6cc, CUT, 'b'); D.box(s * (X + 0.2), y + 0.08, 0, 0.42, 0.22, Z * 2, 0xd9d6cc, CUT, 'b'); } if (on) for (let i = -2; i <= 2; i++) D.box(0, y + 0.15, i * 1.9, X * 2 - 2, 0.012, 0.16, 0x24506b);
+  for (const s of [1, -1]) for (let i = 0; i < 9; i++) { p.frame(-11 + i * 2.6, y + 0.06, s * (Z + 2.4), s * -Q); D.box(0, 0.3, 0, 1.3, 0.08, 0.62, 0x2f3234); D.quad([-0.65, 0.34, 0.31], [-0.65, 0.34, -0.31], [-1.15, 0.85, -0.31], [-1.15, 0.85, 0.31], 0x2f3234, 0, true); D.box(0, 0.13, 0, 1.1, 0.26, 0.5, 0x3d4144, 0, 'b'); p.bump(-0.7, 0.65, -0.3, 0.3, 0, 0.34); } p.frame();
+  // The planks: two sides of the triangle, a gate in the middle of each.
+  for (const [a, b] of [[R[1], R[2]], [R[2], R[0]]]) { const w = k.wall(a[0], a[1], b[0], b[1]), l = Math.hypot(b[0] - a[0], b[1] - a[1]), S = w.draw, h = 2.3; for (const s of [1, -1]) { const u = 1.5, v = l / 2, m = (s * (u + v)) / 2, L = v - u; w.box(0, h / 2, m, 0.16, h + 0.3, L, WOOD, M.BOARDS, 'b'); S.box(0, h + 0.2, m, 0.3, 0.1, L, 0x2f2a26); const n = Math.round(L / 4); for (let i = 0; i <= n; i++) { const z = s * (u + (L * i) / n); S.box(-0.2, 1.7, z, 0.14, 3.5, 0.14, 0x2b2e30, 0, 'b'); } S.box(-1.3, 3.5, m, 2.6, 0.16, L, 0x3a3d3f); } }
 }
