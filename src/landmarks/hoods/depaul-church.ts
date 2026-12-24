@@ -1,7 +1,6 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
-import { fill, Q, ring } from '../exteriors/arches';
-import { arcade } from '../exteriors/facade';
+import { arcade, fill, path, Q, ring } from '../exteriors/arches';
 import { write, type Kit, type Place, SERIF, box } from '../exteriors/kit';
 import { arc, steps, teeth } from '../exteriors/masonry';
 import { bar, cross, flat, pitched, roofed, square, walls, type XZ } from '../exteriors/roofs';
@@ -34,9 +33,9 @@ function tower(p: Place, x: number, z: number, out: number) {
   // Small blind openings between brackets, a band of copper, three arches a side for the bells, the eaves and the roof.
   four(p, x, z, h, (S) => {
     course(S, top, h * 2, 0.3, pale, 0.24); face(S, 0.02, -h, h, top, 28.4, stone, ST); for (let j = 0; j < 6; j++) { const e = -2.25 + j * 0.9; face(S, 0.05, e - 0.24, e + 0.24, top + 0.5, top + 1.6, 0x4b4740); } for (let j = 0; j < 7; j++) S.box(0.14, top + 1.15, -2.7 + j * 0.9, 0.26, 1.6, 0.26, pale, CUT, 'kb');
-    course(S, 28.25, h * 2, 0.34, pale, 0.34); teeth(S, 0, [[-h, 28.9], [h, 28.9]], 0.02, 0.24, 0.42, 0.22, 0.55, pale); course(S, 29.25, h * 2, 0.72, copper, 0.55); course(S, 29.68, h * 2, 0.16, pale, 0.62);
-    arcade(S, -0.05, -h + 0.05, h - 0.05, 29.6, 33.2, 0.6, [[-1.75, 0.66], [0, 0.66], [1.75, 0.66]], 31.5, stone, ST, pale); for (const e of [-2.62, -0.875, 0.875, 2.62]) { S.cyl(0.1, e, 29.8, 31.4, 0.15, 0.13, 7, pale, CUT, false); S.box(0.08, 31.5, e, 0.42, 0.24, 0.42, pale, CUT); }
-    course(S, 33.05, h * 2, 0.34, pale, 0.3); teeth(S, 0, [[-h, 33.6], [h, 33.6]], 0.02, 0.26, 0.5, 0.24, 0.6, pale); course(S, 33.75, h * 2, 0.34, copper, 0.72);
+    course(S, 28.25, h * 2, 0.34, pale, 0.34); teeth(S, 0, [[-h, 28.9], [h, 28.9]], 0.02, 0.24, 0.42, 0.34, 0.92, pale); course(S, 29.25, h * 2, 0.72, copper, 0.55); course(S, 29.68, h * 2, 0.16, pale, 0.62);
+    arcade(S, -0.05, 0.6, -h + 0.05, h - 0.05, 29.6, 33.2, [-1.75, 0, 1.75], 0.66, 31.5, stone, ST, 6); for (const e of [-1.75, 0, 1.75]) arc(S, -0.05, 31.5, e, 0.66, 0.9, 0.1, pale, 0, 0, Math.PI, 6); for (const e of [-2.62, -0.875, 0.875, 2.62]) { S.cyl(0.1, e, 29.8, 31.4, 0.15, 0.13, 7, pale, CUT, false); S.box(0.08, 31.5, e, 0.42, 0.24, 0.42, pale, CUT); }
+    course(S, 33.05, h * 2, 0.34, pale, 0.3); teeth(S, 0, [[-h, 33.6], [h, 33.6]], 0.02, 0.26, 0.5, 0.36, 1.0, pale); course(S, 33.75, h * 2, 0.34, copper, 0.72);
   });
   flat(D, [[x - h, z - h], [x + h, z - h], [x + h, z + h], [x - h, z + h]], 29.7, dim, CUT); D.ball(x, 31.6, z, 0.75, 0.7, 0.75, 8, 0x4a4334, G);
   square(D, x, z, 33.9, 37.6, h + 0.78, h * 0.56, copper, M.TILE); square(D, x, z, 37.55, 37.8, h * 0.62, h * 0.62, copper, G); square(D, x, z, 37.8, 40.2, h * 0.52, 0.16, copper, M.TILE); D.ball(x, 40.35, z, 0.28, 0.28, 0.28, 8, copper, G); cross(D, x, z, 40.5, 2.1, copper, G);
@@ -52,7 +51,7 @@ function wheelGable(p: Place, half: number, eave: number, top: number, r: number
   for (const e of [-0.62, 0.62]) face(D, 0.08, e * r - 0.05, e * r + 0.05, foot, y - r * 0.75, pale); for (let v = foot + 1.1; v < y - r * 0.7; v += 1.1) for (const s of [1, -1]) face(D, 0.08, s > 0 ? r * 0.62 : -r, s > 0 ? r : -r * 0.62, v - 0.04, v + 0.04, pale);
   // Three rings of moulding, each further out.
   for (const [e, w, d] of [[r, 0.3, 0.16], [r + 0.3, 0.42, 0.3], [r + 0.72, 0.34, 0.5]]) { arc(D, 0, y, 0, e, e + w, d, d > 0.4 ? pale : stone, CUT, 0, Math.PI, 16); if (d < 0.4) for (const s of [1, -1]) D.box(d / 2, (y + foot) / 2, s * (e + w / 2), d, y - foot, w, stone, CUT, 'ktb'); }
-  for (const s of [1, -1]) { const l = half - r - 0.7; if (l > 0.3) { D.box(0.24, y, s * (half - l / 2), 0.48, 0.36, l, pale, CUT, 'k'); teeth(D, 0, [[s * (half - l), y - 0.15], [s * half, y - 0.15]].sort((a, b) => a[0] - b[0]) as [number, number][], 0, 0.22, 0.34, 0.18, 0.42, pale); } bar(D, [-0.1, eave + 0.1, s * (half + 0.1)], [-0.1, top + 0.25, 0], 0.62, pale, CUT); }
+  for (const s of [1, -1]) { const l = half - r - 0.7; if (l > 0.3) { D.box(0.24, y, s * (half - l / 2), 0.48, 0.36, l, pale, CUT, 'k'); teeth(D, 0, [[s * (half - l), y - 0.15], [s * half, y - 0.15]].sort((a, b) => a[0] - b[0]) as [number, number][], 0, 0.22, 0.34, 0.24, 0.7, pale); } bar(D, [-0.1, eave + 0.1, s * (half + 0.1)], [-0.1, top + 0.25, 0], 0.62, pale, CUT); }
   if (orb) { D.box(-0.1, top + 0.4, 0, 0.6, 0.7, 0.6, pale, CUT); arc(D, -0.18, top + 1.35, 0, 0.3, 0.55, 0.2, pale, 0, 0, Math.PI * 2, 12); D.box(-0.08, top + 1.35, 0, 0.18, 1.2, 0.16, pale); D.box(-0.08, top + 1.35, 0, 0.18, 0.16, 1.2, pale); }
 }
 
@@ -93,6 +92,7 @@ export function church(k: Kit) {
   const n = 9; for (let i = 0; i < n; i++) { const e = (n - 1 - i) * 0.36, h = ((i + 1) * FLOOR) / n; D.box(0, h / 2 - 0.3, front + 1.2 + e / 2, 9.4 + e * 1.6, h + 0.6, 2.9 + e, pale, CUT, 'b'); }
   { p.floor(-4.7, front - 0.2, 4.7, front + 2.65, FLOOR, pale, CUT, 0.1); p.stairs(0, 0, front + 5.55, 0, FLOOR, front + 2.65, 9.4, pale, CUT); }
   { const q = k.at(X + 16.25, Z + tz, 0, p.y); q.floor(0.4, -1.8, 1.9, 1.8, 1, pale, CUT, 1.4); steps(q, 1.9, 3.5, 1, 0, 3.6, pale, [1.7, -1.7]); }
+  { const q = k.at(X, Z + S0, -Q, p.y); path(q, 5.4, 13, -4.6, 4.6, 0xc9c1b0); }
   // A lantern of copper on the choir, and the stone with the cross on the lawn at the corner.
   D.cyl(-0.8, -24.6, low, low + 1.4, 3.6, 0.5, 8, copper, M.TILE); p.block([[-14, -23], [12, -23], [12, -13], [-14, -13]], low, low + 0.1);
   { const m = k.at(-307.6, -219.4, -0.6), S = m.draw; S.cyl(0, 0, -0.1, 0.06, 2, 2, 18, 0xb09a6a, M.ROCK); m.box(0, 0.35, 0, 1.0, 0.7, 1.9, 0xc4ab93, CUT, 'b'); S.box(0, 0.78, 0, 1.15, 0.18, 2.05, pale, CUT); m.box(0, 1.6, 0, 0.62, 1.7, 1.3, dim, CUT, 'b'); S.box(0, 2.5, 0, 0.8, 0.2, 1.5, pale, CUT); for (const a of [1, -1]) { S.box(a * 0.33, 1.62, 0, 0.05, 1.15, 0.9, 0x3f5560, G); S.box(a * 0.37, 1.62, 0, 0.04, 0.8, 0.13, 0x9fb0b4, G); S.box(a * 0.37, 1.72, 0, 0.04, 0.13, 0.5, 0x9fb0b4, G); } }
@@ -112,7 +112,7 @@ export function hall(k: Kit) {
   const y = k.ground(-383.5, -240), EAVE = 21.2, F = [0.35, 3.2, 7.35, 11.5, 15.9];
   const row = (S: Shape, e: number, single = false) => { light(S, F[0], e, 1.25, 1.35, { frame: 0xd8d8cf, trim: pale, rows: 1, cols: 2, sill: false }); for (const [i, h] of [[1, 2.6], [2, 2.6], [3, 2.6]]) light(S, F[i], e, single ? 1.1 : 1.3, h, { frame: 0xe2e0d8, trim: pale, head: 0.3 }); light(S, F[4], e, 1.2, 2.5, { arch: true, frame: 0xe2e0d8, trim: pale, ring: 0.2 }); };
   const { p } = body(k, { ring: BYRNE, y, h: EAVE, wall: stone, code: ST, parapet: 0.3, coping: copper, roof: 0x6a6f70 }, (S, l, i, q) => {
-    face(S, 0, -l / 2, l / 2, -1, EAVE, stone, ST); course(S, 1.1, l, 3.2, dim, 0.12); course(S, 2.75, l, 0.26, pale, 0.3); course(S, 6.9, l, 0.24, pale, 0.18); course(S, 15.2, l, 0.4, pale, 0.3); if (l > 3) teeth(S, 0, [[-l / 2, EAVE - 0.3], [l / 2, EAVE - 0.3]], 0, 0.3, 0.55, 0.26, 1.1, pale); course(S, EAVE - 0.1, l, 0.34, copper, 0.95);
+    face(S, 0, -l / 2, l / 2, -1, EAVE, stone, ST); course(S, 1.1, l, 3.2, dim, 0.12); course(S, 2.75, l, 0.26, pale, 0.3); course(S, 6.9, l, 0.24, pale, 0.18); course(S, 15.2, l, 0.4, pale, 0.3); if (l > 3) teeth(S, 0, [[-l / 2, EAVE - 0.3], [l / 2, EAVE - 0.3]], 0, 0.3, 0.55, 0.36, 1.6, pale); course(S, EAVE - 0.1, l, 0.34, copper, 0.95);
     if (l < 3) return; const street = i === 0 || i === 1;
     if (i === 0) { // Kenmore: a pavilion with a gable, two doors under small gables beside it
       for (const e of [-24.2, -21.2, -17.2, -14.2, -11.2, 5.4, 8.4, 11.4, 15.4, 18.6, 21.8, 25]) row(S, e); S.box(0.25, EAVE / 2 - 0.5, -3, 0.5, EAVE + 1, 11.4, stone, ST, 'kb'); for (const v of [2.75, 6.9, 15.2]) S.box(0.3, v, -3, 0.62, 0.3, 11.5, pale, CUT, 'k');

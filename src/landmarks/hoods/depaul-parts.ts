@@ -10,15 +10,16 @@ export const face = (S: Shape, x: number, z0: number, z1: number, y0: number, y1
 export interface Pane { cols?: number; rows?: number; frame?: number; glass?: number; arch?: boolean; trim?: number; sill?: boolean; head?: number; ring?: number; seed?: number; lit?: number; x?: number }
 /** A window, its sill at y: panes, flat bars, a sill and what is over it. 10 to 30 triangles. */
 export function light(S: Shape, y: number, z: number, w: number, h: number, o: Pane = {}) {
-  const { cols = 1, rows = 2, frame = 0x2c2a28, glass = 0x36444c, arch = false, trim = 0xd6cfbf, sill = true, head = 0, ring = 0, seed = 0, lit = 0.4, x = 0 } = o, r = w / 2, foot = arch ? h - r : h, m = rnd(y * 3.1 + z * 1.7 + seed) < lit ? M.WINDOW : M.GLASS, t = 0.05, N = 6;
+  const { cols = 1, rows = 2, frame = 0x2c2a28, glass = 0x36444c, arch = false, trim = 0xd6cfbf, sill = true, head = 0, ring = 0, seed = 0, lit = 0.4, x = 0 } = o, r = w / 2, foot = arch ? h - r : h, m = rnd(y * 3.1 + z * 1.7 + seed) < lit ? M.WINDOW : M.GLASS, t = w > 2 ? 0.1 : 0.065, N = 6;
   const P = (i: number, e: number, d: number) => { const a = (Math.PI * i) / N; return [x + d, y + foot + Math.sin(a) * e, z + Math.cos(a) * e]; };
-  face(S, x + 0.03, z - r - t * 1.5, z + r + t * 1.5, y - t, y + (arch ? foot : h + t), frame); face(S, x + 0.045, z - r, z + r, y, y + foot, glass, m);
+  face(S, x + 0.03, z - r - 0.07, z + r + 0.07, y - 0.05, y + (arch ? foot : h + 0.06), frame); face(S, x + 0.045, z - r, z + r, y, y + foot, glass, m);
   if (arch) for (let i = 0; i < N; i++) { const c = [x + 0.045, y + foot, z]; S.quad(c, c, P(i + 1, r, 0.045), P(i, r, 0.045), glass, m); if (!ring) S.quad(P(i, r, 0.04), P(i, r + 0.09, 0.04), P(i + 1, r + 0.09, 0.04), P(i + 1, r, 0.04), frame); }
   for (let i = 1; i < cols; i++) { const u = z - r + (w * i) / cols; face(S, x + 0.06, u - t / 2, u + t / 2, y, y + foot + (arch ? Math.sqrt(Math.max(0, r * r - (u - z) ** 2)) : 0), frame); }
   for (let i = 1; i < rows + (arch ? 1 : 0); i++) { const v = y + (foot * i) / rows; face(S, x + 0.065, z - r, z + r, v - t / 2, v + t / 2, frame); }
-  if (ring) { if (arch) for (let i = 0; i < N; i++) { S.quad(P(i, r, 0.12), P(i, r + ring, 0.12), P(i + 1, r + ring, 0.12), P(i + 1, r, 0.12), trim, CUT); S.quad(P(i, r + ring, 0.12), P(i, r + ring, 0), P(i + 1, r + ring, 0), P(i + 1, r + ring, 0.12), trim, CUT); } for (const e of [1, -1]) S.box(x + 0.06, y + foot / 2, z + e * (r + ring / 2), 0.12, foot, ring, trim, CUT, 'ktb'); }
-  if (head) S.box(x + 0.05, y + h + head / 2 + 0.04, z, 0.1, head, w + 0.4, trim, CUT, 'k');
-  if (sill) S.box(x + 0.08, y - 0.1, z, 0.18, 0.18, w + 0.3 + ring * 2, trim, CUT, 'k');
+  if (ring) { if (arch) for (let i = 0; i < N; i++) { S.quad(P(i, r, 0.12), P(i, r + ring, 0.12), P(i + 1, r + ring, 0.12), P(i + 1, r, 0.12), trim, CUT); if (w > 2.4) S.quad(P(i, r + ring, 0.12), P(i, r + ring, 0), P(i + 1, r + ring, 0), P(i + 1, r + ring, 0.12), trim, CUT); } for (const e of [1, -1]) S.box(x + 0.06, y + foot / 2, z + e * (r + ring / 2), 0.12, foot, ring, trim, CUT, w > 2.4 ? 'ktb' : 'ktblr'); }
+  // From the street one sees the front of a sill and one of its flat sides.
+  if (head) S.box(x + 0.05, y + h + head / 2 + 0.04, z, 0.1, head, w + 0.4, trim, CUT, 'klrt');
+  if (sill) S.box(x + 0.08, y - 0.1, z, 0.18, 0.18, w + 0.3 + ring * 2, trim, CUT, y > 2.5 ? 'klrt' : 'klrb');
 }
 /** Band along the whole wall. */
 export const course = (S: Shape, y: number, l: number, h: number, c: number, d = 0.12, x = 0) => S.box(x + d / 2, y, 0, d, h, l + d * 2, c, CUT, 'k');

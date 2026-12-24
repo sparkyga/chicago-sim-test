@@ -1,13 +1,27 @@
 import type { Game } from '../../game/game';
-import { clear, group } from '../exteriors/kit';
+import { clear, group, quarter, type Kit } from '../exteriors/kit';
 import * as C from './depaul-campus';
 import * as H from './depaul-church';
+import * as G from './depaul-grounds';
+import * as L from './depaul-halls';
+import * as O from './depaul-more';
+
+/** Houses that are drawn whole: id, the average of the corners of the mapped house, by which `clear` finds it, and what draws it. Their pages in the book colour them in the distance. */
+const WHOLE: [string, number, number, (k: Kit) => void][] = [
+  ['stvincent', -323.6, -246.3, H.church], ['byrne', -356.6, -253.4, H.hall], ['schmitt', -454.9, -450.8, C.sac], ['richardson', -444.4, -535.5, C.library], ['jarvis', 73.7, -439.3, C.opera],
+  ['arts', -374.9, -433.5, L.arts], ['mcgowans', -547, -425, L.mcgowanSouth], ['mcgowann', -529.9, -469.5, L.mcgowanNorth], ['centennial', -272.9, -572.2, L.centennial], ['w990', -262, -625.5, L.loft], ['seton', -270.7, -678, L.seton],
+  ['artmuseum', -204.9, -572.7, L.museum], ['mccabe', -132.8, -434.6, L.mccabe], ['w1150', -666.7, -615.3, L.branch], ['sanctuary', -332.3, -549.4, O.sanctuary], ['raymeyer', -263.8, -295.6, O.gym], ['sullivan', -261.5, -442.2, O.sullivan],
+  ['munroe', -622.2, -431.3, O.munroe], ['corcoran', -164.8, -536.6, O.corcoran], ['vincentians', -363.5, -291.8, O.residence],
+];
 
 /** Sheffield and DePaul: what is added by hand to schools, churches, parks and houses, see world/book/depaul.ts for the walls themselves. */
 export function depaul(g: Game) {
   const gone = { trees: false, furniture: false, buildings: true, doors: true };
-  // Church and Byrne Hall are drawn whole. The mapped houses go: `clear` finds a house by the average of its corners.
-  for (const [x, z] of [[-323.6, -246.3], [-356.6, -253.4], [-454.9, -450.8], [-444.4, -535.5], [-418.7, -460.8], [-417.2, -419.2], [73.7, -439.3]]) clear(g, x, z, 5, gone);
-  group(g, 'stvincent', -323.65, -245, 'chunk', H.church); group(g, 'byrne', -366, -245, 'chunk', H.hall);
-  group(g, 'schmitt', -454, -455, 'chunk', C.sac); group(g, 'richardson', -452, -545, 'chunk', C.library); group(g, 'levan', -417, -445, 'chunk', C.levan); group(g, 'jarvis', 74, -439, 'chunk', C.opera);
+  for (const [id, x, z, f] of WHOLE) { clear(g, x, z, 4, gone); group(g, id, x, z, 'chunk', f); }
+  for (const [x, z] of [[-418.7, -460.8], [-417.2, -419.2]]) clear(g, x, z, 4, gone); group(g, 'levan', -417, -445, 'chunk', C.levan);
+  group(g, 'holtschneider', 70, -500, 'chunk', O.music); group(g, 'welcome', -407, -606, 300, O.welcome); group(g, 'ozanam', -615, -575, 'chunk', O.ozanam); group(g, 'cliftondeck', -610, -546, 'chunk', O.deck);
+  // Signs, parks and the church on Sheffield.
+  G.groundwork(g); group(g, 'stgeorge', -285.7, -1229, 'chunk', G.george); quarter(g, 'depaulsigns', -500, -450, [['campussigns', -500, -450, 420, G.signs], ['depaulquad', -531, -508, 200, G.quad], ['depaulgate', -533, -572, 'chunk', G.gate]]);
+  quarter(g, 'jonquils', -380, -950, [['jonquil', -390, -945, 260, G.jonquil], ['eagles', -326, -984, 'chunk', G.eagles]]);
+  quarter(g, 'trebess', -640, -230, [['trebes', -607.6, -203.5, 240, G.trebes], ['trebesfence', -650, -215, 260, G.trebesFence], ['trebesplay', -662.5, -276, 220, G.trebesPlay], ['wiggly', -285, -1169.5, 220, G.wiggly]]);
 }
