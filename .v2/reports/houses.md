@@ -1,0 +1,12 @@
+# Houses: the ordinary buildings
+
+All 52,000 ordinary buildings are dressed anew, by rule and in the same flat, low-poly style. Branch `claude/v2-houses`, common branch merged.
+
+## What there is now, and where
+
+- **Decided once, used everywhere.** `pipeline/build_houses.py` gives every building a style, colours, neighbours that match, a trade and a house number, from year, height, storeys, outline, part of the city and the map. It writes `public/data/houses.bin` (336 KB) in 6 seconds and leaves the chunks alone. `src/world/build/look.ts` turns that into floors, windows, doors, bays, the edge of the roof and the porch. Walls, steps, porches and shader read their measures from there.
+- **Walls** (`facades.ts`): bays with slanted, square or pointed ends, several entrances on long fronts, cornices that go round corners, stepped, curved and gabled crests, mansards, corner taverns whose door stands in a corner that is cut off, some with a turret, entrance blocks for stores and schools, church gables, buttresses and pointed towers, awnings, signs that hang over the sidewalk, year stones, flags.
+- **What stands before, behind and on top** (`houseTrim.ts`, new): stoops with railings that end before the sidewalk, seven kinds of porches, front walks, balconies, the wooden back porches with their stairs, fire escapes, canopies, gas pumps, dormers, chimneys, coolers, dishes, tanks.
+- **The surface** (`src/render/walls.ts`, new, out of `glsl.ts`): windows set back behind the wall, with sills, lintels, curtains, shades, plants and cats, glass that mirrors the fronts across the street, coloured glass; shops one can look into, with the goods of their trade; rooms behind lit windows; loading docks, fire stations, parking decks, lobbies; pictures painted on 122 side walls beside parking lots, old advertisements, the outlines of vanished neighbors, glass blocks, meters and steel doors on plain sides; garages with the number of their house; snow on sills, pumpkins before Halloween, lights around Christmas.
+- **Names** (`signs.ts`): 64 names of shops, 8 of factories, short words and digits, drawn on one canvas. All made up.
+- Tools in `.v2/tools/houses/`: `tour2` (all spots, two browsers), `types.mjs` (some of every kind), `walks.mjs` (random streets), `cost.mjs` (triangles), `walls.cjs` (cost of the shader), `sheet.py`. `tests/tools/shaders.cjs` says in four seconds whether all wall programs compile.

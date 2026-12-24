@@ -393,6 +393,19 @@ export function buildFacades(p: Pack): FacadeGeo {
           if (cr < 0) idx.push(k + m, k + o2, k + n); else idx.push(k + m, k + n, k + o2);
         }
       };
+      // The towers of churches are measured up to where their pointed roof begins.
+      if (st === STYLE.CHURCH && !ground && !roof && hi - g > 12 && !(bflag[b] & 16)) {
+        const n = holes.length ? holes[0] : flat.length / 2; let ux = 1, uz = 0, best = 0;
+        for (let i = 0; i < n; i++) { const j = (i + 1) % n, dx = flat[j * 2] - flat[i * 2], dz = flat[j * 2 + 1] - flat[i * 2 + 1], l = Math.hypot(dx, dz); if (l > best) { best = l; ux = dx / l; uz = dz / l; } }
+        let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (let i = 0; i < n; i++) { const m = flat[i * 2] * ux + flat[i * 2 + 1] * uz, q = -flat[i * 2] * uz + flat[i * 2 + 1] * ux; a0 = Math.min(a0, m); a1 = Math.max(a1, m); b0 = Math.min(b0, q); b1 = Math.max(b1, q); }
+        const w = a1 - a0, d = b1 - b0, thin = Math.min(w, d), mx = (a0 + a1) / 2, mz = (b0 + b1) / 2, at = (m: number, q: number, y: number) => [m * ux - q * uz, y, m * uz + q * ux], C = at(mx, mz, 0);
+        const over = bp0[b + 1] - 1 > q && Array.from({ length: bp0[b + 1] - q - 1 }, (_, k) => q + 1 + k).some((p) => { if (pz1[p] < pz1[q] + 30) return false; const s = rv0[pr0[p]], e = rv0[pr0[p] + 1]; let x = 0, z = 0; for (let i = s; i < e; i++) { x += (vxy[i * 2] * 0.01) / (e - s); z += (vxy[i * 2 + 1] * 0.01) / (e - s); } return Math.hypot(x - C[0], z - C[2]) < thin; });
+        if (!over && thin > 2.6 && w * d < 120 && Math.max(w, d) < 1.7 * thin) {
+          const y = hi + para + 0.02, o = 0.3, h = Math.min(11, thin * (1.1 + 0.6 * dice(sd, 88))), sl = dice(sd, 89) < 0.4 ? [88, 122, 108] : SLATE[K.row % 4], R = [at(a0 - o, b0 - o, y), at(a0 - o, b1 + o, y), at(a1 + o, b1 + o, y), at(a1 + o, b0 - o, y)], T = [C[0], y + h, C[2]]; l2 = 0;
+          for (let k = 0; k < 4; k++) { const A = R[k], B = R[(k + 1) % 4], low = (V: number[]) => [V[0], V[1] - 0.24, V[2]]; piece(A, B, T, T, sl, STUFF.SLATE, 0, Math.hypot(A[0] - B[0], A[2] - B[2]), h); piece(low(A), low(B), B, A, trim); }
+          for (const [cw, c0, c1] of [[0.07, -0.2, 1.5], [0.4, 0.85, 1.0]]) for (const k of [1, -1]) piece([T[0] - ux * cw * k, T[1] + c0, T[2] - uz * cw * k], [T[0] + ux * cw * k, T[1] + c0, T[2] + uz * cw * k], [T[0] + ux * cw * k, T[1] + c1, T[2] + uz * cw * k], [T[0] - ux * cw * k, T[1] + c1, T[2] - uz * cw * k], metal);
+        }
+      }
       if (!roof) {
         cap(flat, hi, 1, top, ROOF, holes);
         if (canopy) cap(flat, y0, -1, top.map((q) => q * 0.6), TRIM, holes, 0);
