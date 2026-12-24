@@ -7,7 +7,7 @@ import { hamilton } from './lakeviewwest-hamilton';
 import { bank, bindery, diner, library, market } from './lakeviewwest-lincoln';
 import { luke } from './lakeviewwest-luke';
 import { klein, merryman, wang, wieboldt } from './lakeviewwest-parks';
-import { arches, belmont, deco, dinkels, drum, lincoln, target, tower, wholefoods, ymca } from './lakeviewwest-stages';
+import { arches, artis, belmont, deco, dinkels, drum, lincoln, target, tower, wholefoods, ymca } from './lakeviewwest-stages';
 import * as P from './parts';
 
 /** Lake View west of Southport Avenue: what is added by hand to schools, churches, parks and houses, see world/book/lakeviewwest.ts for the walls themselves. */
@@ -35,6 +35,7 @@ export function lakeviewwest(g: Game) {
   clearWall(g, -1601.3, -2197.4, -1587.1, -2197.6, 4, { doors: false }); group(g, 'belmontdeco', -1589, -2212, 260, deco); group(g, 'dinkels', -1694, -2490, 220, dinkels);
   clearWall(g, -1177.4, -1816.1, -1215.5, -1852.6, 5, { doors: false }); group(g, 'lincolnarches', -1198, -1832, 300, arches);
   clear(g, -1536, -2507, 10, { doors: true }); group(g, 'ashlanddrum', -1534.6, -2508, 300, drum);
+  clearWall(g, -1545.4, -2876.7, -1545.6, -2861.9, 4, { doors: false }); group(g, 'artis', -1542, -2868, 260, artis);
   group(g, 'zentemple', -1804, -2802, 180, (k) => { const p = k.wall(-1810.32, -2801.65, -1798.28, -2801.86); P.portal(p, { trim: P.CREAM, arch: 'flat', steps: 0.4, name: 'ZEN BUDDHIST TEMPLE' }); });
   clear(g, -1769.6, -2783.6, 2); group(g, 'corneliabaptist', -1770, -2784, 160, (k) => P.parishSign(k.at(-1769.8, -2783.6, 0.8), { name: 'CORNELIA AVENUE', lines: ['BAPTIST CHURCH', '1709 W CORNELIA'] }));
 }
