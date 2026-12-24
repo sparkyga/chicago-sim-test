@@ -8,7 +8,7 @@ import { LEAF, LEAF_SHADE, L } from './leaf';
 import { F, FERN, FIG, POOL, STUMPS, TRUNKS, VINE, X } from './plan';
 import { glass, press, together } from './envelope';
 import { fernEdges, fernGround, fernPath, orchidPath } from './rooms';
-import { hill, wet } from './scenery';
+import { ARCH, hill, POTS, wet } from './scenery';
 import { G, GROTTO } from './glass';
 import type { Season } from './season';
 import { Shape } from '../../world/build/shape';
@@ -169,7 +169,12 @@ const FLOWERS: Record<Season, { kind: keyof typeof KINDS; step: number; size: nu
 export const BACKDROP = new Ahead(function* () {
   const r = dice(29), tall: Spot[] = [], low: Spot[] = [];
   for (const b of BEDS.show) { for (const [x, z, d, p] of grid(b, 1.2, 0.55, r)) if (p > 2.55 && d > 0.3 && !wet(x, z)) (r() < 0.3 ? tall : low).push([x, F + 0.1 + hill(x, z), z, r() * 6.283, 0.95 + r() * 0.5]); yield; }
-  return { tall: fitted('cane', tall), low: fitted('aroid', low) };
+  // Crotons in the blue pots, ivy down the wall and up over the arch.
+  const more: Mixed = POTS.flatMap(([x, z, s]) => [0, 1, 2].map((i): Mixed[number] => ['croton', [x + Math.cos(i * 2.1) * 0.12, F + 0.5 * s, z + sin(i * 2.1) * 0.12, x + i * 2, (1.5 - i * 0.15) * s]]));
+  for (const x of [-15.5, -15.0, -14.5, -14.0, -13.5, -13.1, -10.4, -9.9, -9.4, -8.9, -8.4, -7.9, -7.4, -6.9, -6.4, -5.9]) more.push(['vine', [x, 9.75 - r() * 0.25, X.north - 0.13, Math.PI, 1.15 + r() * 0.12]]);
+  { const [x, z0, z1, h] = ARCH, m = (z0 + z1) / 2, hw = (z1 - z0) / 2; for (let i = 0; i < 7; i++) { const t = Math.PI * (0.08 + (i / 6) * 0.84), y = F + h - 0.8 + sin(t) * 0.8 + 0.06, z = m - Math.cos(t) * hw; for (const e of [1, -1]) more.push(['vine', [x + e * 0.06, y, z, (e * Math.PI) / 2, i === 0 || i === 6 ? 0.9 : 0.16 + r() * 0.2]]); } for (let i = 0; i < 16; i++) { const t = Math.PI * (i / 15); more.push(['bush', [x, F + h - 0.85 + sin(t) * 0.8, m - Math.cos(t) * hw, i, 0.34, 0x4f8a3a]]); } }
+  yield;
+  return bake([...fitted('cane', tall).map((q): Mixed[number] => ['cane', q]), ...fitted('aroid', low).map((q): Mixed[number] => ['aroid', q]), ...more]);
 });
 const show = (season: Season) => new Ahead(function* () {
   const o = FLOWERS[season], r = dice(7), spots: Spot[] = [];

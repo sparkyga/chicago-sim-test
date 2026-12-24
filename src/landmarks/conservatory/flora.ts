@@ -4,7 +4,7 @@ import { Shape } from '../../world/build/shape';
 import { blend, dice, face3, lathe, mix, TAU, vert, type V3 } from '../halls/form';
 import { L } from './leaf';
 
-const { sin, cos, PI, max, min, pow, hypot } = Math;
+const { sin, cos, PI, max, min, pow, hypot, round } = Math;
 
 /** Plant parts written into one buffer: like a Shape, with two leaf coordinates per vertex. */
 export class Plant {
@@ -109,7 +109,9 @@ export function treeFern(p: Plant, x: number, y: number, z: number, H: number, s
 /** Old cycad: a shaggy golden trunk as tall as a person, stiff arching leaves, and a cone among them. */
 export function oldCycad(p: Plant, x: number, y: number, z: number, H: number, seed: number) {
   const r = dice(seed), l = (r() - 0.5) * 0.4, top: V3 = [x + l, y + H, z];
-  p.trunk([[x, y - 0.3, z], [x + l * 0.3, y + H * 0.5, z], top], [0.23, 0.19, 0.21], 9, 0x9a7440, 17);
+  p.trunk([[x, y - 0.3, z], [x + l * 0.3, y + H * 0.5, z], top], [0.2, 0.165, 0.18], 8, 0x6a4c2c, 17);
+  // Stubs of old leaves all around it.
+  const N = round(H * 34); for (let i = 0; i < N; i++) { const u = i / N, a = i * 2.4, q: V3 = [x + l * (u < 0.5 ? u * 0.6 : 0.3 + (u - 0.5) * 1.4) + cos(a) * 0.15, y + u * H - 0.04, z + sin(a) * 0.15]; p.frond(q, a, 1.05, 0.15 + r() * 0.05, 0.1, 0.06, 1, [0xa87f45, 0x8a6535, 0xb98f52, 0x74552f][i % 4], L.PLAIN, { cuts: 0, fold: -0.2, base: 1, tip: 0.35 }); }
   for (let i = 0; i < 24; i++) p.frond([top[0], top[1] + 0.04, top[2]], i * 2.4 + r() * 0.2, mix(1.28, 0.02, i / 24), 1.55 + r() * 0.3, 0.46, 0.21, 3, [0x3f7a42, 0x4d8a48, 0x356b3a][i % 3], L.FEATHER, { cuts: 34, fold: -0.3, base: 0.3, round: 0.45, tip: 0.25 });
   p.solid((S) => lathe(S, [[0.09, top[1]], [0.12, top[1] + 0.16], [0.08, top[1] + 0.36], [0.01, top[1] + 0.46]], 0xb9742e, L.PLAIN, { n: 7, cx: top[0] + 0.08, cz: top[2] }));
 }
@@ -170,7 +172,7 @@ export const vine = (p: Plant) => { const r = dice(131); for (let i = 0; i < 34;
 /** Bird's nest fern: broad, bright leaves in a funnel. */
 export const nest = (p: Plant) => { const r = dice(149); for (let i = 0; i < 11; i++) p.frond([cos(i * 2.4) * 0.05, 0.02, sin(i * 2.4) * 0.05], i * 2.4 + r() * 0.3, mix(0.75, 1.32, i / 11), 0.82 + r() * 0.25, 0.28, 0.088, 2, [0x86b84e, 0x75a946, 0x97c45c][i % 3], L.BLADE, { cuts: 12, fold: -0.2, base: 0.25, round: 0.5, tip: 0.15 }); };
 /** Croton: a bush of stiff leaves in yellow, red and green. */
-export const croton = (p: Plant) => { const r = dice(167); for (let k = 0; k < 5; k++) { const a = k * 1.26, d = k ? 0.16 : 0, x = cos(a) * d, z = sin(a) * d, h = 0.42 + r() * 0.28; p.strip([x * 0.3, 0, z * 0.3], [x, h, z], 0.01, 0x7a6248); for (let i = 0; i < 6; i++) p.frond([x, h * (0.5 + 0.09 * i), z], i * 2.4 + k, mix(0.1, 1.2, i / 6), 0.26 + r() * 0.07, 0.3, 0.054, 1, [0xe0c23e, 0x6f9a3a, 0xc4552e, 0x8c2f36, 0xb9b83c][Math.floor(r() * 5)], L.BLADE, { cuts: 5, fold: -0.15, base: 0.3 }); } };
+export const croton = (p: Plant) => { const r = dice(167); for (let k = 0; k < 5; k++) { const a = k * 1.26, d = k ? 0.16 : 0, x = cos(a) * d, z = sin(a) * d, h = 0.42 + r() * 0.28; p.strip([x * 0.3, 0, z * 0.3], [x, h, z], 0.01, 0x7a6248); for (let i = 0; i < 7; i++) p.frond([x * (0.45 + 0.09 * i), h * (0.3 + 0.1 * i), z * (0.45 + 0.09 * i)], i * 2.4 + k, mix(0.1, 1.2, i / 7), 0.29 + r() * 0.07, 0.35, 0.078, 1, [0xe0c23e, 0x6f9a3a, 0xc4552e, 0x8c2f36, 0xb9b83c][Math.floor(r() * 5)], L.BLADE, { cuts: 5, fold: -0.15, base: 0.3 }); } };
 /** Tuft of long, dark, grass-like leaves. */
 export const strap = (p: Plant) => { const r = dice(181); for (let i = 0; i < 13; i++) p.frond([cos(i * 2.4) * 0.05, 0, sin(i * 2.4) * 0.05], i * 2.4 + r() * 0.4, mix(0.75, 1.35, i / 13), 0.7 + r() * 0.3, 0.75, 0.022, 2, [0x3f6b3a, 0x4f7f43, 0x5f8f4c][i % 3], L.PLAIN, { cuts: 0, fold: 0.2, base: 0.9, tip: 0.1 }); };
 
@@ -184,7 +186,7 @@ export const boulder = (S: Shape, seed = 4, code = 0) => {
 export const tulips = (p: Plant) => { const r = dice(61); for (let i = 0; i < 4; i++) { const a = i * 2.4, d = i ? 0.11 + 0.07 * r() : 0, x = cos(a) * d, z = sin(a) * d, h = 0.32 + r() * 0.1; p.blade([x, 0, z], [x, h, z], 0.007, 0x6f9a4e); if (i < 3) p.frond([x, 0, z], a + 0.8, 1.1, 0.3, 0.3, 0.036, 1, 0x5d8f5a, L.BLADE, { cuts: 0, fold: -0.5, base: 0.7 }); cup(p, x, h, z, 0.044, 0.088, a); } };
 function cup(p: Plant, x: number, y: number, z: number, R: number, H: number, t: number) { for (let j = 0; j < 3; j++) { const a = t + (j / 3) * TAU, b = a + TAU / 3, m = (a + b) / 2, A = p.v([x, y, z], [cos(m), -0.4, sin(m)], 0xffffff, L.PETAL, 0, 0), B = p.v([x + cos(a) * R, y + H * 0.4, z + sin(a) * R], [cos(a), 0.1, sin(a)], 0xffffff, L.PETAL, 0.3, 0.4), C = p.v([x + cos(b) * R, y + H * 0.4, z + sin(b) * R], [cos(b), 0.1, sin(b)], 0xffffff, L.PETAL, 0.7, 0.4), D = p.v([x + cos(m) * R * 0.75, y + H, z + sin(m) * R * 0.75], [cos(m), 0.4, sin(m)], 0xffffff, L.PETAL, 0.5, 1); p.tri(A, B, C); p.tri(B, D, C); } }
 /** Rounded cushion of leaves and flowers, 1 m across at scale 1. */
-export const cushion = (p: Plant, h = 0.30, leaf = 0x3f7038, N = 8) => { const R = 2, ring: number[][] = []; for (let i = 0; i <= R; i++) { const f = (i / R) * (PI / 2) * 0.96, r = cos(f) * 0.5, y = sin(f) * h; ring.push(Array.from({ length: N }, (_, j) => { const a = (j / N) * TAU + i * 0.3, k = 1 + 0.07 * sin(j * 2.1 + i); return p.v([cos(a) * r * k, y - 0.03, sin(a) * r * k], [cos(a) * r * 2, y * 1.6 + 0.15, sin(a) * r * 2], leaf, L.CUSHION, cos(a) * (0.62 - y * 0.3 - i * 0.18), sin(a) * (0.62 - y * 0.3 - i * 0.18)); })); } for (let i = 1; i <= R; i++) for (let j = 0; j < N; j++) { const k = (j + 1) % N; p.tri(ring[i - 1][j], ring[i][j], ring[i][k]); p.tri(ring[i - 1][j], ring[i][k], ring[i - 1][k]); } };
+export const cushion = (p: Plant, h = 0.30, leaf = 0x3f7038, N = 7) => { const R = 2, ring: number[][] = []; for (let i = 0; i <= R; i++) { const f = (i / R) * (PI / 2) * 0.96, r = cos(f) * 0.5, y = sin(f) * h; ring.push(Array.from({ length: N }, (_, j) => { const a = (j / N) * TAU + i * 0.3, k = 1 + 0.07 * sin(j * 2.1 + i); return p.v([cos(a) * r * k, y - 0.03, sin(a) * r * k], [cos(a) * r * 2, y * 1.6 + 0.15, sin(a) * r * 2], leaf, L.CUSHION, cos(a) * (0.62 - y * 0.3 - i * 0.18), sin(a) * (0.62 - y * 0.3 - i * 0.18)); })); } for (let i = 1; i <= R; i++) for (let j = 0; j < N; j++) { const k = (j + 1) % N; p.tri(ring[i - 1][j], ring[i][j], ring[i][k]); p.tri(ring[i - 1][j], ring[i][k], ring[i - 1][k]); } };
 /** The same with fewer sides, for the beds in the park. */
 export const mound = (p: Plant) => cushion(p, 0.30, 0x3f7038, 6);
 /** A clump of tulips in the park: three upright cards, the flowers cut out by the shader. */

@@ -1,4 +1,5 @@
 import { M } from '../../game/art';
+import { person } from '../exteriors/figures';
 import { Shape } from '../../world/build/shape';
 import { dice, face3, mix, smooth, TAU, type V3 } from '../halls/form';
 import { G } from './glass';
@@ -10,6 +11,10 @@ const { sin, cos, max, min, hypot, floor, PI, abs, round } = Math;
 type Ring = [number, number][];
 const TUFA = 0xa89a80, ROSE = 0xa38f86, GREY = 0x9a948a, CLIFF = 0xa9775a, LEDGE = 0xb2a37c, BARK = 0x4d3b2f, INK = 0x2e2723, RED = 0x7d2230, WET = 0x3b362f;
 
+/** Where the statue stands; the big pots of the show house as x, z and size; and the arch over its path: x, from z to z, height. */
+const STATUE = [-14.7, -37.25];
+export const POTS: [number, number, number][] = [[-9.75, -39.55, 1.05], [6.95, -39.25, 1.1], [-13.35, -39.25, 0.9], [4.0, -39.3, 0.95]];
+export const ARCH: [number, number, number, number] = [2.3, -45.0, -42.68, 2.75];
 /** Height of the planted ground over the floor in the show house: it climbs beside the cascade. */
 export function hill(x: number, z: number) {
   if (x > -18.3) return 0;
@@ -26,7 +31,7 @@ export const koi = (k = 1, n = 24): Ring => Array.from({ length: n }, (_, i) => 
 const inside = (R: Ring, x: number, z: number) => { let on = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) { const [a, b] = R[i], [c, d] = R[j]; if (b > z !== d > z && x < ((c - a) * (z - b)) / (d - b) + a) on = !on; } return on; };
 const LILY_OUT = lily(1.32), KOI_OUT = koi(1.3);
 /** Water, stone or steps where nothing is planted. */
-export const wet = (x: number, z: number) => inside(LILY_OUT, x, z) || inside(KOI_OUT, x, z) || (x < -18.2 && x > -22.2 && abs(z - FALLS.z) < FALLS.w + 0.42) || hypot(x - PAGODA.x, z - PAGODA.z) < 0.95;
+export const wet = (x: number, z: number) => inside(LILY_OUT, x, z) || inside(KOI_OUT, x, z) || (x < -18.2 && x > -22.2 && abs(z - FALLS.z) < FALLS.w + 0.42) || hypot(x - PAGODA.x, z - PAGODA.z) < 0.95 || hypot(x - STATUE[0], z - STATUE[1]) < 0.6 || POTS.some((q) => hypot(x - q[0], z - q[1]) < 0.55 * q[2]);
 
 /** A run of rocks along an edge: a lumpy ridge with a face towards the path. `side` is +1 if the bed lies to the left of a to b as seen from above. */
 export function ridge(D: Shape, pts: [number, number][], side: number, o: { h?: number; w?: number; color?: number; code?: number; seed?: number; y?: number; closed?: boolean } = {}) {
@@ -74,6 +79,8 @@ export function* orchidRoom(D: Shape): Generator<void> {
   // Pond: dark water behind a rim of the same porous rock.
   const P = ORCHID_POND, rim = koi(1.08); patch(D, koi(1.12), P.x, P.z, P.y, 0x18211e, G.WATER); ridge(D, rim.slice().reverse(), 1, { h: 0.26, w: 0.3, seed: 31, closed: true, y: F + 0.05 });
   yield;
+  // A white figure stands behind the water, one arm over her head.
+  { const [x, z] = STATUE, st = 0xe6e2d8; D.box(x, F + 0.2, z, 0.62, 0.36, 0.62, 0xb9b2a4, M.STONE, 'b'); D.box(x, F + 0.42, z, 0.5, 0.1, 0.5, st, G.PAINT, 'b'); D.at(x, F + 0.47, z, -0.95); person(D, { k: 0.86, hips: [0, 0.95, 0.03], chest: [0.02, 1.44, -0.02], look: [0.3, 0.2], rh: [0.02, 1.86, -0.04], re: [-0.2, 0.6, 1], lh: [0.16, 0.92, -0.2], le: [-0.6, 0, -1], rf: [0.08, 0, 0.12], lf: [-0.04, 0, -0.08] }, { skin: st, cloth: st, code: G.PAINT, hem: 0.12, flare: 0.92, long: true, bare: true, sleeve: 0, sides: 8 }); D.at(0, 0, 0); }
   // End wall: grey plaster with a pipe along its top. The other face of it, towards the show house, is under ivy.
   const z = X.north, wall = (a: number, b: number, lo: number, hi: number) => { D.quad([a, lo, z + 0.09], [b, lo, z + 0.09], [b, hi, z + 0.09], [a, hi, z + 0.09], GREY, G.PAINT); D.quad([b, lo, z - 0.09], [a, lo, z - 0.09], [a, hi, z - 0.09], [b, hi, z - 0.09], 0x7ba35a, M.IVY); };
   wall(-15.86, -12.9, F - 0.1, 10); wall(-10.65, -5.42, F - 0.1, 10); wall(-12.9, -10.65, F + 2.46, 10); for (const x of [-12.9, -10.65]) D.box(x, F + 1.22, z, 0.1, 2.5, 0.26, 0x4c6a58, G.PAINT); D.box(-11.775, F + 2.5, z, 2.3, 0.1, 0.26, 0x4c6a58, G.PAINT);
@@ -114,6 +121,9 @@ export function* showRoom(D: Shape): Generator<void> {
   pool.forEach(([x, q], i) => { if (i % 2 === 0 && x < -21.5) stone(x - 0.12, q, 0.2 + r() * 0.08, 0.5); });
   yield;
   pagoda(D);
+  // Cobalt pots for the crotons, and an arch over the path for the ivy.
+  for (const [x, z, s] of POTS) { const y = F + 0.1; for (const [a, b, ra, rb] of [[0, 0.1, 0.24, 0.31], [0.1, 0.3, 0.31, 0.335], [0.3, 0.42, 0.335, 0.285], [0.42, 0.47, 0.31, 0.32]]) D.cyl(x, z, y + a * s, y + b * s, ra * s, rb * s, 12, 0x2348a8, M.GLOSS, false); D.cyl(x, z, y + 0.42 * s, y + 0.44 * s, 0.29 * s, 0.29 * s, 10, 0x4a3627); }
+  { const [x, z0, z1, h] = ARCH, m = (z0 + z1) / 2, hw = (z1 - z0) / 2, pts = Array.from({ length: 9 }, (_, i): V3 => { const t = PI * (i / 8); return [x, F + h - 0.8 + sin(t) * 0.8, m - cos(t) * hw]; }); D.tube([[x, F, z0], ...pts, [x, F, z1]], Array(11).fill(0.03), 5, INK, G.PAINT); }
   // Low laths along the glass, behind the flowers.
   const lath = (p: [number, number], q: [number, number], h = 1.05) => { D.quad([p[0], F + 0.08, p[1]], [q[0], F + 0.08, q[1]], [q[0], F + h, q[1]], [p[0], F + h, p[1]], 0xb59c7d, G.LATTICE, true); D.beam([p[0], F + h, p[1]], [q[0], F + h, q[1]], 0.05, 0xa68c6c, G.PAINT); };
   const arc = Array.from({ length: 10 }, (_, i): [number, number] => { const t = PI * 0.52 + (i / 9) * PI * 0.96; return [-17.6 + cos(t) * 5.12, -43.9 + sin(t) * 5.12]; }); for (let i = 0; i < 9; i++) lath(arc[i], arc[i + 1]);

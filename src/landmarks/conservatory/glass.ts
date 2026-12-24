@@ -90,8 +90,8 @@ const house = (name: string, light: { value: THREE.Vector4 }) => lambert({
     else if (k == ${G.SOIL}) { float b = vnoise(vOP.xz * vec2(23.0, 31.0)) * 0.6 + vnoise(vOP.zx * 47.0) * 0.4, a = vnoise(vOP.xz * 1.7); c *= 0.62 + 0.5 * a + near * 0.75 * (b - 0.45); c = mix(c, vec3(0.045, 0.10, 0.025) * (0.7 + 0.8 * vnoise(vOP.xz * 5.0)), smoothstep(0.52, 0.72, vnoise(vOP.xz * 0.9 + 3.0)) * 0.8); }
     else if (k == ${G.BANK}) {
       float a = vnoise3(vOP * 0.8), b = vnoise3(vOP * 3.1), cr = abs(vnoise3(vOP * 1.5 + 5.0) - 0.5), up = normalize(vON).y;
-      vec3 rock = c * (0.50 + 0.45 * a + 0.50 * b) * (1.0 - 0.45 * (1.0 - smoothstep(0.0, 0.05, cr))) + near * 0.02 * vnoise3(vOP * 19.0);
-      vec3 moss = vec3(0.075, 0.150, 0.030) * (0.55 + 0.9 * vnoise(vOP.xz * 7.0)), soil = vec3(0.105, 0.072, 0.045) * (0.55 + 0.9 * vnoise(vOP.xz * 11.0));
+      vec3 rock = c * (0.50 + 0.45 * a + 0.50 * b) * (1.0 - 0.45 * (1.0 - smoothstep(0.0, 0.05, cr))) * (1.0 + near * (0.7 * vnoise3(vOP * 13.0) + 0.5 * vnoise3(vOP * 37.0) - 0.6));
+      vec3 moss = vec3(0.080, 0.165, 0.032) * (0.55 + 0.9 * vnoise(vOP.xz * 7.0)) * (1.0 + near * (1.5 * smoothstep(0.35, 0.75, vnoise(vOP.xz * 29.0)) + 0.8 * vnoise(vOP.zx * 61.0) - 1.05)), soil = vec3(0.105, 0.072, 0.045) * (0.55 + 0.9 * vnoise(vOP.xz * 11.0));
       c = mix(rock, mix(soil, moss, smoothstep(0.30, 0.52, vnoise(vOP.xz * 0.9 + 2.0))), smoothstep(0.66, 0.86, up + (b - 0.5) * 0.35));
     }
     else if (k == ${G.GLOBE}) glow = c * (0.10 + 2.2 * uNight);

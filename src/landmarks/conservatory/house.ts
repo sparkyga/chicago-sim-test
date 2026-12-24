@@ -50,6 +50,8 @@ function both(a: THREE.BufferGeometry, b: THREE.BufferGeometry) {
 
 /** Low walls and front blocks. Deep inside, their shadow is not missed. */
 let walls: THREE.Mesh | null = null;
+/** Tree ferns and old cycads of the fern room. */
+let shaded: THREE.Mesh | null = null;
 /** All of it as seen from the park, with the big trees. */
 export function house(g: Game): Built {
   const K = SHELL.get(), T = TREES.get(), root = framed(new THREE.Group()), panes = put(K.panes, GLASS);
@@ -60,7 +62,7 @@ export function house(g: Game): Built {
   // The name along the hem of the green skirt.
   const name = hem(), way = doors();
   walls = put(K.stone, FRONT, true);
-  root.add(name, way.root, steel, walls, put(K.inside, HOUSE), put(K.fern, GROTTO), put(both(K.cast, T.shade), SHADOW, true), put(T.palms, LEAF), put(T.ferns, LEAF_SHADE), panes);
+  root.add(name, way.root, steel, walls, put(K.inside, HOUSE), put(K.fern, GROTTO), put(both(K.cast, T.shade), SHADOW, true), put(T.palms, LEAF), (shaded = put(T.ferns, LEAF_SHADE)), panes);
   const C = Math.cos(SITE.a), Q = Math.sin(SITE.a);
   return { root, solids: K.solids, floors: K.floors, update: (dt) => { lightGlass(); const P = g.player, x = P.x - SITE.x, z = P.z - SITE.z; way.step(dt, x * C - z * Q, x * Q + z * C, P.y); const c = g.stage.camera.position, u = c.x - SITE.x, v = c.z - SITE.z; name.visible = u * Q + v * C > 23; } };
 }
@@ -95,11 +97,11 @@ export function roomAt(x: number, z: number): string | null {
   return x < 15.6 && (z > X.showN ? x > -23.1 : z > -49.3 && x < -12.5 && Math.hypot(x + 17.6, z + 43.9) < (x < -17.6 ? 5.4 : 99)) && !(x < -17.6 && Math.hypot(x + 17.6, z + 43.9) > 5.4) ? 'show' : null;
 }
 
-/** Which of a room's plants are too low to be missed from the far end of the house, by their place in the list of `greenery`. */
-const SMALL: Record<string, number[]> = { palmN: [0, 2], palmS: [0, 2] };
+/** Which of a room's plants are too low to be missed from further away than this, by their place in the list of `greenery`. */
+const SMALL: Record<string, [number, number[]]> = { palmN: [7, [0, 2]], palmS: [7, [0, 2]], orchidN: [5, [2]], orchidS: [5, [2]], fernN: [5, [2]], fernS: [5, [2]] };
 /** Small plants, set out only while someone is near, and drawn room by room. */
 export function planting(g: Game, now: () => Season): Built {
-  const root = framed(new THREE.Group()), G = greenery(), R: Record<string, THREE.Object3D[]> = { ...G, showE: [], showW: [], showBack: [plant('cane', BACKDROP.get().tall, LEAF), plant('aroid', BACKDROP.get().low, LEAF)] }, C = Math.cos(SITE.a), S = Math.sin(SITE.a), cam = g.stage.camera.position;
+  const root = framed(new THREE.Group()), G = greenery(), R: Record<string, THREE.Object3D[]> = { ...G, showE: [], showW: [], showBack: [put(BACKDROP.get(), LEAF)] }, C = Math.cos(SITE.a), S = Math.sin(SITE.a), cam = g.stage.camera.position;
   for (const l of Object.values(R)) if (l.length) root.add(...l);
   const K = SHELL.get(), beds = { orchid: put(K.orchid, HOUSE), show: put(K.show, HOUSE) };
   root.add(beds.orchid, beds.show);
@@ -130,7 +132,8 @@ export function planting(g: Game, now: () => Season): Built {
     update: () => {
       flowers();
       const dx = cam.x - SITE.x, dz = cam.z - SITE.z, x = dx * C - dz * S, z = dx * S + dz * C, high = Math.max(0, cam.y - 22), at = high ? null : roomAt(x, z) ?? (x > -5.6 && x < -1.8 && z < X.back && z > X.north ? 'yard' : null);
-      for (const [k, x0, x1, z0, z1] of BOX) { const on = at ? seen(at, x, z, k) : Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1), high) < (k[0] === 'p' ? 60 : 16); const near = Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1), high) < 7; R[k].forEach((o, i) => { o.visible = on && (near || !SMALL[k]?.includes(i)); }); }
+      for (const [k, x0, x1, z0, z1] of BOX) { const on = at ? seen(at, x, z, k) : Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1), high) < (k[0] === 'p' ? 60 : 16); const far = Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1), high); R[k].forEach((o, i) => { o.visible = on && !(SMALL[k]?.[1].includes(i) && far > SMALL[k][0]); }); }
+      if (shaded) shaded.visible = !at || R.fernN[0].visible || R.fernS[0].visible;
       beds.orchid.visible = R.orchidN[0].visible || R.orchidS[0].visible; beds.show.visible = R.showE[0].visible || R.showW[0].visible || R.showBack[0].visible;
       if (walls) walls.castShadow = !at || at === 'lobby' || z > 1;
       const n = U.uNight.value;

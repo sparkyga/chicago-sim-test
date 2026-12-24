@@ -8,7 +8,7 @@ import { BEDS } from './beds';
 import { G } from './glass';
 import { BENCH, BENCH2, BRIDGE, F, FERN, FIG, LABELS, LOW, MID, ORCHID, PAGODA, PATH, POOL, PORCH, porch, STUMPS, TRUNKS, VAULT, VINE, WING, X, YARD, Z0, type P3 } from './plan';
 import { DOOR } from './porch';
-import { cobbles, columns, lamps, mound, orchidRoom, ridge, showRoom } from './scenery';
+import { ARCH, cobbles, columns, lamps, mound, orchidRoom, POTS, ridge, showRoom } from './scenery';
 import { POSTS } from './shell';
 import { RIB } from './skin';
 
@@ -212,6 +212,7 @@ export function solids(B: Builder) {
   for (const [x, z] of TRUNKS.citrus) B.post(x, z, 0.12, F, F + 1.9);
   for (const [x, z, H] of [...TRUNKS.ferns, ...TRUNKS.cycads]) { const y = fernGround(x, z); B.post(x, z, 0.12, y - 0.3, y + H); }
   for (const [x, z, h, r] of STUMPS) B.post(x, z, r, F, F + h);
+  for (const [x, z, s] of POTS) B.post(x, z, 0.33 * s, F, F + 0.5 * s); for (const z of [ARCH[1], ARCH[2]]) B.post(ARCH[0], z, 0.05, F, F + 2);
   // Show house: the boards of the bridge, the ground beside the cascade, and the pagoda.
   flat(BRIDGE.x0, BRIDGE.z0, BRIDGE.x1, BRIDGE.z1, BRIDGE.y); for (const [a, b, c, d] of mound) quad(a, b, c, d, 0.2); B.block([[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]].map(([u, v]): [number, number] => [PAGODA.x + u, PAGODA.z + v]), F, PAGODA.y + 2.4);
   // ---- furniture ----
