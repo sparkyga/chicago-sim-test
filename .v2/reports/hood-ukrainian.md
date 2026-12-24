@@ -1,6 +1,6 @@
 # Ukrainian Village and East Village
 
-239 pages in `src/world/book/ukrainian.ts`: 18 for buildings with parts made by hand (`src/landmarks/hoods/ukrainian-*.ts`), 221 by page alone. Saint Nicholas has no page, because it stands past the edge of the map. Pictures: `hood-ukrainian-schools-churches.jpg`, `hood-ukrainian-houses-corners.jpg`.
+240 pages in `src/world/book/ukrainian.ts`: 18 for buildings with parts made by hand (`src/landmarks/hoods/ukrainian-*.ts`), 222 by page alone. Saint Nicholas has no page, because it stands past the edge of the map. Pictures: `hood-ukrainian-schools-churches.jpg`, `hood-ukrainian-houses-corners.jpg`.
 
 Scores from 0 to 10 are my own, from comparing with the photos. A dash means that I kept no picture from before, so there is nothing to score.
 
