@@ -104,7 +104,7 @@ export class Avatar {
   carrying: Load | null = null;
 
   /** Move toward the pose for what the player is doing. Put `root` where it belongs before: walking takes its speed from there. */
-  update(dt: number, gait: Gait, speed: number, extra: Extra = {}) {
+  update(dt: number, gait: Gait, _speed: number, extra: Extra = {}) {
     this.clock += dt; this.step = dt;
     const m = extra.motion, b = this.body, p = this.now;
     if (gait === 'ride' && m) {
@@ -121,7 +121,7 @@ export class Avatar {
       const kind = gait === 'air' ? 'stand' : gait, landed = kind === 'stand' && this.doing === 'fly';
       // The engine takes over the body in whatever pose it is; into the water and into the air it is faded.
       if (kind !== this.doing) { if (kind === 'stand') { if (this.doing && this.doing !== 'swim') { this.mover.adopt(b); this.fade = 1; } else { this.mover.reset(); if (this.doing) this.change(0.4); } this.doing = kind; } else { this.turnTo(kind); if (kind === 'swim') this.over = 0.35; this.float.reset(); } }
-      this.free(); void speed;
+      this.free();
       if (kind === 'stand') this.walk(dt, gait === 'air', extra, landed);
       else {
         if (gait === 'swim') this.float.swim(b, dt, this.f, this.r); else this.float.fly(b, dt, this.f, this.r, extra.vy ?? 0, this.af, this.ar, this.turning, extra.high);

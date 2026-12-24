@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { Shape } from '../world/build/shape';
 import { arm, shirt, shoes, surface, trousers, trunkWeight, type Cloth } from './body';
 import type { V3 } from './rig';
@@ -35,7 +34,7 @@ export function closeUp() {
 
 /** The lower half of the trouser leg is drawn again in its own colour code, a hair outside. */
 function shins(S: Skin) {
-  const { pos, rig, idx, col } = S;
+  const { pos, idx, col } = S;
   // Corners below the thigh change their code. Those on the border are doubled, so the colour ends in a line.
   const low = (i: number) => col[i * 4 + 3] === LOW && pos[i * 3 + 1] < HIPS - 0.24, twin = new Map<number, number>();
   for (let t = 0; t < idx.length; t += 3) {
@@ -51,7 +50,6 @@ function shins(S: Skin) {
   }
   const top = new Set(twin.values());
   for (let i = 0; i < S.n; i++) if (col[i * 4 + 3] === LOW && (top.has(i) || pos[i * 3 + 1] < HIPS - 0.26)) col[i * 4 + 3] = SHIN;
-  void rig;
 }
 
 function hands(S: Skin) {
@@ -136,4 +134,3 @@ export function distant() {
   options(S, flat, T, false);
   return S.geometry();
 }
-void THREE;

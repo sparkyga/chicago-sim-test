@@ -57,7 +57,7 @@ export function kiosk(g: Game) {
 - `Sites` builds a site when the player comes within `r` metres and removes it 90 m beyond. `build()` runs in one frame: keep it under 25 ms on a desktop, and split big places into several sites (outside, inside, seats).
 - `r: 'chunk'` keeps the site for as long as the detailed ground under it is loaded.
 - `Builder` works in its own turned frame and keeps drawing, collision and walkable floors together: `box`, `wall` (with gaps for doors and windows), `floor`, `stairs`, `rail`, `column`, `block` (solid, not drawn), `fence` and `post` (invisible barriers), `draw` and `thin` for things nobody bumps into (`thin` is drawn from both sides). `world()` and `local()` convert, `yaw()` turns a local direction into a yaw. Pass extra meshes, such as signs and glass, through `extra`; they are in the local frame.
-- `Floors` (`src/world/walk.ts`) has `flat`, `quad`, `poly` and `ramp` in world coordinates for free shapes such as a seating bowl. Stairs are walked as a slope: steps up to 0.55 m are climbed, so a seating bowl can be one sloped floor per section.
+- `Floors` (`src/world/walk.ts`) has `flat`, `quad`, `poly` and `ramp` in world coordinates for free shapes such as a seating bowl. Stairs are walked as a slope: give `ramp` the number of steps as its last argument and feet are put on them. Steps up to 0.55 m are climbed, so a seating bowl can be one sloped floor per section.
 - `Shape` (`src/world/build/shape.ts`): `box`, `quad`, `cyl`, `tube`, `ball`, `beam`, `disc`, `wheel`, and so on. Quad corners run counter-clockwise seen from outside. The last two arguments are colour and surface code.
 - Draw everything still in as few meshes as possible. For repeated objects (seats, trees, lamps) use one merged `Shape` or an `InstancedMesh`.
 - Free what you make: meshes under `root` are disposed by `Sites`. Give materials of your own `userData.own = true`; never dispose a shared one. Remove anything added to the scene directly in `dispose`.
@@ -85,7 +85,7 @@ A closed interior needs a `Room`: `{ x, z, a, hx, hz, y0, y1, color, level, keep
 - On a phone the button for getting off a vehicle has its own code, `Leave`, so that it never triggers what a prompt offers. A key that was taken away (a locked phone, a call, a menu) is not a key that was let go: ask `g.input.slipped(code)` before acting on a release.
 - Input: `g.input.hit('Space')`, `held`, `eat`, `move()` for the direction keys or thumb stick, `key(code, name, label)` for the list.
 - `g.quests.complete(id)`, `has(id)`; `g.progress.gain(n, 'why')`; `g.store.data.counts[k]` and `best[k]` for anything to remember, then `g.store.touch()`.
-- An act with `easy: true` ends by itself when the player calls a vehicle. In first person the figure is hidden; `landmarks/courts/hands.ts` draws a pair of arms for something held in the hands.
+- An act with `easy: true` ends by itself when the player calls a vehicle. In first person the player sees their own body without its head; an act whose `view` stands at the eyes calls `g.avatar.ghost('own')` for that.
 - An act with `game: '<id>'` is a small game: unlock messages wait until it is over, and on a phone the small map, the street sign and the buttons at the top make room for it.
 - A small game with a best result: `g.games.add({ id, name, say, low?, x, z, look?, spots?, medals?, top? })` when the module registers, `g.games.result(id, value)` at the end of a round. It handles records, XP (20 for the first round, 10 for a new best, three times a day at most; 30, 50 and 80 for each medal, once) and the journal. `top` is a fourth medal, 100 XP, that nobody hears of before reaching it.
 - At the end of a round every small game shows the same card: `card(g).show({ title, big: '17', unit: 'of 30', ...judge(g, id, 17), dots, facts, who, says })` from `src/ui/card.ts`. `judge` hands the result to `g.games` and gives the medal, the difference to the best and what the next medal asks for. The card goes away after 8 seconds or with `close()`; its keys (Space "Again", E "Leave") belong into the `keys` of the act.
@@ -117,7 +117,20 @@ There are two kinds, and neither may be mistaken for a player's avatar. The game
 - `People` (`src/render/people.ts`) draws many plain figures in two draw calls: fans, passengers, visitors, staff. Moving them is up to the caller. `folk(rnd)` makes up someone in dull, single-colour clothes. No prints, no names.
 - `Locals` (`src/game/locals.ts`) are people the player can talk to: `g.locals.add({ id, name, job, x, z, yaw, mode, folk, lines })`. They stand still, carry a small speech mark, say one line per visit and give 20 XP the first time, 5 for each new line and 5 for waving back. They never call out, follow or block the way. Nobody can walk through them; that comes by itself.
 
+- Close up everybody walks, turns and stops with the same engine as the player. A `Person` can also get a `seat` height, a `pose` of its own (one, or one for the time), a `move` with the time in it or a `motion` that plays by itself, `bones` worked out by a game, a `style` of walking, a point to `look` at, things it `holds`, and `on` for a floor that moves. `people.hand(p, 0)` is the palm of the right hand in the world.
+
 Keep both few. One or two locals per landmark, about fifteen in the whole city. Lines are one or two short sentences: something true about the place, a hint, a bit of dry humour. First names only, never a real person.
+
+## Bodies and movement
+
+Every human figure has the skeleton of `src/anim/rig.ts`: +x ahead, +y up, +z to its right, 21 bones. One skin lies over it (`body.ts` for the player, `folk.ts` for everybody else), bent on the graphics card with two bones a corner, so a skeleton only has to be put into a pose.
+
+- **Walking, running, jumping, stairs** come by themselves from `mover.ts`: put `g.avatar.root` in its place, then call `g.avatar.update(dt, 'stand', 0)`. The steps follow from how `root` moves. Feet stay where they stand, on steps as they are drawn (`world.footing`).
+- **A pose** (`Pose` in `solve.ts`) says where hips, hands and feet are; everything else is filled in. `bar` closes a fist around something and turns the wrist to it, `palm` and `tips` turn an open hand, `seat` keeps the hips where they are. Give it with `g.avatar.update(dt, 'ride', 0, { pose })`, and with `exact: true` when it is worked out for every frame together with a bat or a club.
+- **A movement** is a recording (`clip('cheer')` in `clips.ts`) or made by hand from key poses (`move([...])` in `moves.ts`, `Keyed` in `keys.ts`): `{ motion: { motion, t } }`.
+- **On top of walking**: `g.avatar.carrying` for things in one or both hands, `g.avatar.adjust((p) => …)` after `update` for hands that follow a ball, `extra.look` and `extra.face` for the eyes. All of it fades in and out by itself.
+- `g.avatar.hand(0)` is the frame of the right hand: things hang along -y, the thumb is toward +x, the palm lies at (0, -0.064, -0.017).
+- Look at everything as a film strip before the browser (`tests/tools/strip.mjs`, below). The suites `figure` (joints, feet, jumps between any two things, slow frames, own eyes) and `steps` (the engine) run in half a minute.
 
 ## Animals and traffic
 
