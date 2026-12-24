@@ -45,4 +45,5 @@ St. Mary's Home, Thomas School, Fullerton Court Apartments, the shops on Clybour
 ## Checks
 
 - Triangles from close by: Saint Josaphat about 10,000, 1515 W Webster about 7,300, the stone yard with its boats 6,700, Southport Lofts 6,300, the Ludlow 6,000, everything else under 5,500.
-- Nobody gets stuck: walkers sent from doubtful spots around thirteen of these places got back to the street, except one spot south of Webster Place (the same with these buildings switched off) and one in the garden of St. Mary's Home, which is untouched. Swimmers at the new steel wall were not tested.
+- Nobody gets stuck: walkers sent from doubtful spots around thirteen of these places got back to the street, except one spot south of Webster Place (the same with these buildings switched off) and one in the garden of St. Mary's Home, which is untouched. The suites `river` (free lane for boats, everybody gets out of the water) and `shores` pass with the steel wall, the barges and the tug in place.
+- `book` and `parts` pass. `houses` and `fronts` fail after the last merge of the common branch, on places of other parts only (for `fronts`: mercury, musicbox, terracotta).
