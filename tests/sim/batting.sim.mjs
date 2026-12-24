@@ -3,7 +3,10 @@
 import { boot, dice, suite, THREE } from './boot.mjs';
 import { ballgame, rest, step as stepUp, swing, until } from './bat.mjs';
 import { FEET, MPH, STEP, carry, launch, step, tamed } from '../../src/landmarks/baseball/flight';
-import { LENGTH } from '../../src/landmarks/baseball/moves';
+import { LENGTH, MOVES, play as pose, span } from '../../src/landmarks/baseball/moves';
+import { Body, B as BONE } from '../../src/anim/rig';
+import { pose as solve } from '../../src/anim/solve';
+import { Sketch } from '../../src/anim/modes';
 import { MARK, SPEED, contact, off, say, verdict } from '../../src/landmarks/baseball/swing';
 import { Park } from '../../src/landmarks/wrigley/game/park';
 import { Derby, Practice } from '../../src/landmarks/baseball/rounds';
@@ -95,4 +98,13 @@ s.store.data.counts['bat:left'] = 0;
   }
   s.tap('KeyE');
   t.ok(at.length >= 4 && Math.max(...at) < 0.25, `${at.length} balls end in a glove, at most ${(100 * Math.max(...at)).toFixed(0)} cm from the hand; ${Object.entries(ends).map(([k, v]) => `${v} ${k}`).join(', ')}`); }
+
+// Every movement, picture by picture: nothing snaps round, nothing goes through the ground, a foot that carries weight stays where it is.
+{ const S = new Sketch(), b = new Body(), was = new Body(), bones = Object.keys(BONE).filter((n) => /^(upper|fore|hand|thigh|shin|foot|chest|head)/.test(n)), snap = [0, ''], slip = [0, ''], low = [0, ''], most = (q, v, n) => { if (v > q[0]) { q[0] = v; q[1] = n; } }, names = Object.keys(MOVES);
+  for (const n of names) for (const left of [false, true]) { const [a, z] = span(n), feet = []; let first = true;
+    for (let k = 0; a + k / 60 <= z; k++) { pose(S, n, a + k / 60, { left }); solve(b, S.p);
+      for (const q of bones) { let d = 0; const i = BONE[q] * 4; for (let e = 0; e < 4; e++) d += b.q[i + e] * was.q[i + e]; if (!first) most(snap, 2 * Math.acos(Math.min(1, Math.abs(d))) / D, `${n} ${q} at ${(a + k / 60).toFixed(2)}`); }
+      for (const j of [BONE.toeR, BONE.toeL]) { const p = [...b.p.slice(j * 3, j * 3 + 3)], q = feet[j]; most(low, -p[1], n); if (q && p[1] < 0.042 && q[1] < 0.042) most(slip, Math.hypot(p[0] - q[0], p[2] - q[2]), n); feet[j] = p; }
+      was.copy(b); first = false; } }
+  t.ok(snap[0] < 60 && slip[0] < 0.07 && low[0] < 0.02, `${names.length} movements on both sides: no bone turns by more than ${snap[0].toFixed(0)}° in a picture (${snap[1]}), feet slip ${(100 * slip[0]).toFixed(1)} cm at most (${slip[1]}), toes ${(100 * low[0]).toFixed(1)} cm under the ground`); }
 t.done();

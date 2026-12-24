@@ -14,12 +14,12 @@ const CORNERS: readonly (readonly [number, number, number, number, number, numbe
 export function corner(W: World, X: number, Z: number): Shot | null {
   let best: Shot | null = null, cost = 55;
   const ground = W.surface(X, Z).y;
-  for (const [x, z, tx, ty, tz, fov] of CORNERS) {
+  for (const [i, [x, z, tx, ty, tz, fov]] of CORNERS.entries()) {
     const dx = X - x, dz = Z - z, d = hypot(dx, dz), y = W.surface(x, z).y + 2.6;
-    if (d < 7 || d > 55) continue;
+    if (d < 6 || d > 55) continue;
     let clear = true;
     for (let k = 0.15; k < 0.95 && clear; k += 0.1) clear = !W.collision.blocked(x + dx * k, z + dz * k, y - 0.6, y + 0.4);
-    const c = abs(d - 20) + (clear ? 0 : 60);
+    const c = abs(d - 17) + (clear ? 0 : 60) + (i < 2 ? 0 : 7); // the others have trees in the way more often
     if (c < cost) { cost = c; best = { eye: { x, y, z }, at: between({ x: tx, y: ty, z: tz }, { x: X, y: ground + 5, z: Z }, 0.5), fov, rate: 1, turn: 5, lens: 3 }; }
   }
   return best;

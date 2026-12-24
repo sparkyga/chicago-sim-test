@@ -395,7 +395,7 @@ export class Batting {
     const f = this.latest;
     if (!f?.on) { this.after(0.3, true); return; }
     // A second press skips the rest.
-    if (ago === null || this.t < 0.7 || f.end >= 0) return;
+    if (ago === null || this.t < 1.1 || f.end >= 0) return;
     for (let i = 0; i < 260 && f.on && !f.result; i++) { this.crew.update(0.05, f.ball); this.move(f, 0.05); }
     f.end = min(f.end, 0.15);
   }
@@ -430,15 +430,24 @@ export class Batting {
     if (q.record) audio.play('found', 0.6);
     const colour = (d: { mark: Mark; gold: boolean }) => (d.mark === 'homer' ? (d.gold ? DOTS.gold : DOTS.homer) : d.mark === 'hit' ? DOTS.hit : d.mark === 'foul' ? DOTS.foul : DOTS.out);
     card(g).show({ title: r.title, big: c.big, unit: c.unit, ...q, facts: c.facts, art: (k, w, h) => overhead(k, w, h, this.V.outline(), this.V.base, r.t.dots.map((d) => ({ f: d.f, r: d.r, big: d.mark === 'homer', color: colour(d) }))), ...(c.line ? { who: 'Radio', says: c.line } : {}) }, 1e9);
-    this.choices = [AGAIN, ...this.modes.flatMap((m, i) => (m.id === r.mode ? [] : [key(NUMBERS[i], String(i + 1), m.short)])), LEAVE];
+    this.others = []; this.offers();
   }
-  private choices: Key[] = [];
-  /** After a round: the same again, or another one. The first moment counts for nothing, because one is still swinging. */
+  /** What one can do after a round: the same again, or another one by its number. A controller has no numbers, but two buttons that are free here. */
+  private choices: Key[] = []; private others: { key: Key; mode: Mode }[] = []; private pads = false;
+  private offers() {
+    const pad = this.g.input.padded;
+    if (this.others.length && pad === this.pads) return;
+    this.pads = pad; let n = 0;
+    this.others = this.modes.flatMap((m, i) => (m.id === this.round!.mode ? [] : [{ mode: m.id, key: pad ? key(['KeyH', 'KeyC'][n++], '', m.short) : key(NUMBERS[i], String(i + 1), m.short) }]));
+    this.choices = [AGAIN, ...this.others.map((o) => o.key), LEAVE];
+  }
+  /** The first moment counts for nothing, because one is still swinging. */
   private next() {
-    const I = this.g.input, hit = (c: string) => I.hit(c) && (I.eat(c), true), again = [...CODES].map(hit).some(Boolean), L = this.modes, i = NUMBERS.slice(0, L.length).findIndex(hit);
-    if (this.t < 0.7) return;
-    if (again) this.start(this.round!.mode); else if (i >= 0) this.start(L[i].id); else return;
-    card(this.g).close();
+    const I = this.g.input, hit = (c: string) => I.hit(c) && (I.eat(c), true);
+    this.offers();
+    const again = [...CODES].map(hit).some(Boolean), other = this.others.find((o) => hit(o.key.code));
+    if (this.t < 0.7 || !(again || other)) return;
+    this.start(again ? this.round!.mode : other!.mode); card(this.g).close();
   }
 
   /** One line about the wind, once in a visit. */
