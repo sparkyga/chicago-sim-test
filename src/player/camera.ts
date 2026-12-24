@@ -20,6 +20,8 @@ export class Rig {
   /** What is looked at has just jumped, onto a vehicle or off it: get there within so many seconds. Farther than a few steps it is a cut. */
   glide(seconds = 0.45) { this.due = seconds; }
   private due = 0; private left = 0; private span = 0;
+  /** Metres the view still has to go. */
+  get away() { const t = this.span ? this.left / this.span : 0, k = t * t * (3 - 2 * t), o = this.off; return this.due ? 9 : Math.hypot(o[0], o[1], o[2]) * k; }
   /** What was looked at last, and how far that was from what should have been: place and turn. */
   private readonly last = [0, 0, 0, 0]; private readonly off = [0, 0, 0, 0];
   private ease(dt: number, x: number, y: number, z: number, yaw: number) {

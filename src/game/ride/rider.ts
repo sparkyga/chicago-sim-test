@@ -38,8 +38,8 @@ export class Rider {
   /** One frame on a vehicle that has a craft. `first`: seen through their own eyes. */
   ride(dt: number, v: Vehicle, first = false) {
     const c = v.model.craft!, A = this.A, R = A.root, F = c.frame;
-    if (this.on !== v || this.phase === 'foot' || this.phase === 'down') this.begin(v, c);
-    c.sit(v.feel, this.s, dt);
+    if (this.on !== v || this.phase === 'foot' || this.phase === 'down') { this.begin(v, c); if (first && this.climbing) this.settle(c); }
+    c.inside = first; c.sit(v.feel, this.s, dt);
     if (this.phase === 'run') { if (this.running(dt, c)) return; }
     if (this.phase === 'up') {
       this.u = min(1, this.u + dt / this.time);
@@ -50,7 +50,6 @@ export class Rider {
     R.visible = true; R.scale.setScalar(c.hop === null && v.age < 0.5 ? v.model.root.scale.x : 1); R.position.copy(F.p); R.quaternion.copy(F.q);
     A.floor = this.phase === 'up' && this.u < 0.6 ? null : c.floor;
     A.update(dt, 'ride', 0, { pose: this.s.p, exact: true, steady: this.blend });
-    void first;
   }
 
   private floors(c: Craft) { return (x: number, z: number) => { const o = c.frame.from(x, 0, z, this.b), y = c.ground(o[0], o[2], c.frame.p.y + 0.5); return abs(y - c.frame.p.y) > 0.5 ? (c.wet ? -9 : 0) : c.frame.into(o[0], y, o[2], this.b)[1]; }; }
@@ -76,6 +75,12 @@ export class Rider {
     if (this.long > 5.5) { this.phase = 'ride'; this.blend = 0.001; return; } // too far around: they are simply in
     if (this.long < 1) { this.time = P.time + 0.12 * this.long; this.start(c); return; }
     this.phase = 'run'; this.u = 0; this.time = min(LONG, 0.08 + this.long / RUN);
+  }
+
+  /** Through one's own eyes the view goes to the seat on the shortest way. What one sees of it are the hands, which come up and take hold. */
+  private settle(c: Craft) {
+    if (this.phase === 'run') { this.from.at(c.frame, this.plan.beside[0], this.plan.beside[1] * this.side, -this.side * -this.plan.beside[2], 0); this.A.rebase(c.frame.p, c.frame.q); c.mounted(this.side); }
+    this.phase = 'up'; this.u = 0.6; this.time = max(this.plan.time, 0.9); this.blend = 0.001;
   }
 
   /** From standing or running beside it: the body goes over from where it is now. */

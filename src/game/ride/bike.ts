@@ -70,7 +70,7 @@ const ON: Plan = {
 
 /** A city bike and whoever pedals it. */
 export class Bike extends Cycle {
-  plan = ON;
+  plan = ON; gaze = -0.31; brow = [0.02, 0.21] as const;
   /** Angle of the right pedal, from ahead over the top, and how fast it turns. */
   private q = 0.75; private spin = 0; private gear = 0; private dev = GEARS[0];
   /** Out of the saddle, 0 to 1; how long it has been worth it; the bike rocks under them. */
@@ -157,7 +157,7 @@ export class Bike extends Cycle {
     const X = mix(mix(SADDLE.x + 0.035 * crouch, -0.05, up), 0.055, rest), Y = mix(mix(SADDLE.y, 1.118 + 0.014 * abs(drive), up), 0.925, rest), Z = mix(0.011 * -beat, -this.rock * 1.12 + 0.028 * drive, up) * (1 - rest) + ds * 0.035 * rest;
     s.hip(X + fore + (air ? -0.03 : 0), Y + min(0, sag) * (up + rest) + off, Z);
     p.seat = true;
-    p.lean = mix(mix(0.37 + 0.17 * crouch, 0.53, up), 0.1, rest) + (fore > 0 ? fore : -1.5 * fore) * (1 - rest) - min(0, sag) * 2.2 - min(0, bob) * 1.4 + 0.12 * air + 0.02 * abs(beat);
+    p.lean = mix(mix(0.37 + 0.17 * crouch - (this.inside ? 0.17 : 0) /* sitting up one sees one's hands */, 0.53, up), 0.1, rest) + (fore > 0 ? fore : -1.5 * fore) * (1 - rest) - min(0, sag) * 2.2 - min(0, bob) * 1.4 + 0.12 * air + 0.02 * abs(beat);
     // The pelvis drops on the side of the leg that is stretched, the shoulders answer. In a turn the shoulders go with the bars.
     p.hips[2] = (-0.055 * beat * (1 - up) - this.rock * 0.75 * up) * (1 - rest) - lean * 0.12 + ds * 0.07 * rest; p.hips[0] = 0.05 * drive * (1 - rest); p.hips[1] = 0.1 * (1 - up);
     p.chest[2] = 0.03 * beat * (1 - up) - this.rock * 0.95 * up - lean * 0.22 * (1 - rest) - this.tilt * 0.7 * rest; p.spine[2] = p.chest[2] * 0.4;

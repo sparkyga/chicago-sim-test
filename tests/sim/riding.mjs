@@ -27,6 +27,7 @@ const MOMENTS = {
   coast: (id) => ({ pre: [[2.5, GO(id)]], length: 1.6, keys: () => [] }),
   left: (id) => ({ pre: [[2.2, GO(id)]], length: 1.8, keys: (t) => (t < 0.2 ? GO(id) : [...GO(id), 'KeyA']) }),
   right: (id) => ({ pre: [[2.2, GO(id)]], length: 1.8, keys: (t) => (t < 0.2 ? GO(id) : [...GO(id), 'KeyD']) }),
+  hard: (id) => ({ pre: [[2.4, [...GO(id), 'ShiftLeft']]], length: 2, keys: (t) => [...GO(id), 'ShiftLeft', t < 1 ? 'KeyA' : 'KeyD'] }),
   brake: (id) => ({ pre: [[2.6, GO(id)]], length: 1.8, keys: () => ['KeyS'].filter(() => true), until: (s) => s.garage.current.speed < 0.3 }),
   stop: (id) => ({ pre: [[1.1, GO(id)], [0.4, ['KeyS']]], length: 2.4, keys: () => [] }),
   roll: (id) => ({ pre: [[0.55, GO(id)]], length: 3.2, keys: () => [] }),
@@ -59,4 +60,16 @@ export async function moment(s, id, what, at) {
   const v = s.garage.current, flat = !up.has(id) && !WET.has(id);
   // Seen from a level place under the vehicle, so that one sees it lean and jump.
   return { length: m.length, with: () => (v.model.root.parent ? [v.model.root] : []), at: () => ({ x: v.x, y: flat ? s.world.floor(v.x, v.z, v.y + 0.3).y : v.y, z: v.z, yaw: v.yaw }), self: true, each: (t, dt = 1 / 60) => { over ||= !!m.until?.(s); if (m.turn) s.player.yaw += m.turn * dt; only(s, over ? [] : m.keys(t)); } };
+}
+
+/** How near the camera comes to what is drawn of the player's own body, and to the vehicle, within the picture: metres ahead of the lens. `three` is the module. */
+export function near(s, THREE, triangles) {
+  const cam = s.stage.camera, up = Math.tan((cam.fov / 2) * Math.PI / 180), wide = up * 1.78, S = [[1, 0, 0], [0, 1, 0], [0, 0, 1], [0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5], [0.33, 0.33, 0.34]], q = new THREE.Vector3(), I = new THREE.Matrix4(), c = cam.position, out = [];
+  cam.updateMatrixWorld(true);
+  for (const o of [s.game.avatar.root, s.garage.current?.model.root]) {
+    let d = 9, at = null;
+    if (o) { o.updateMatrixWorld(true); const V = triangles(o, I).V; for (let k = 0; k < V.length; k += 9) { if (Math.abs(V[k] - c.x) + Math.abs(V[k + 1] - c.y) + Math.abs(V[k + 2] - c.z) > 1.4) continue; for (const [a, b, e] of S) { q.set(V[k] * a + V[k + 3] * b + V[k + 6] * e, V[k + 1] * a + V[k + 4] * b + V[k + 7] * e, V[k + 2] * a + V[k + 5] * b + V[k + 8] * e).applyMatrix4(cam.matrixWorldInverse); const z = -q.z; if (z > 0.005 && z < d && Math.abs(q.y) < up * z && Math.abs(q.x) < wide * z) { d = z; at = q.toArray().map((n) => +n.toFixed(2)); } } } }
+    out.push([d, at]);
+  }
+  return out;
 }

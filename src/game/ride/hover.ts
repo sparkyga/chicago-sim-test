@@ -42,7 +42,7 @@ const IN: Plan = {
 
 /** It floats on its own wind and slides through every bend, so whoever drives leans against it all the time. */
 export class Hover extends Craft {
-  plan = IN; hop = null; half: [number, number] = [2.3, 1.35];
+  plan = IN; gaze = -0.17; hop = null; half: [number, number] = [2.3, 1.35];
   private readonly hands = new Hands(WHEEL_AT, [0.35, PI - 0.5], 1.2); private air = 0; private spun = 0; private throw = 0; private readonly lay = new Spring(); private readonly fore = new Spring(); private readonly side = new Spring(); private readonly rock = new Spring();
   constructor(m: Model, private o: { body: THREE.Object3D; skirt: THREE.Object3D; fins: THREE.Object3D[]; fan: THREE.Object3D; blur: THREE.Object3D; helm: THREE.Object3D; lever: THREE.Object3D }) { super(m); this.hands.off[0] = 1; }
   reset(f: Feel) { this.hands.reset(); for (const s of [this.lay, this.fore, this.side, this.rock]) s.set(0); this.air = f.live ? 1 : 0; }

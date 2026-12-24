@@ -37,7 +37,7 @@ const IN: Plan = {
 
 /** Down behind the bars when it goes fast, up on both legs when the water gets rough, and into the bend with the whole body. */
 export class JetSki extends Craft {
-  plan = IN; wet = true;
+  plan = IN; gaze = -0.17; wet = true;
   private readonly knees = new Spring(); private readonly fore = new Spring(); private readonly lean = new Spring(); private up = 0; private rough = 0; private bend = 0; private shake = 0;
   constructor(m: Model, private bars2: THREE.Object3D) { super(m); }
   reset(_f: Feel) { for (const s of [this.knees, this.fore, this.lean]) s.set(0); this.up = this.rough = this.bend = 0; }
@@ -48,17 +48,17 @@ export class JetSki extends Craft {
     // Up on the legs in chop and in the air; flat out on smooth water one stays down.
     const want = f.live && a > 5 ? max(soft(0.1, 0.45, this.rough), f.air > 0.08 ? 1 : 0) : 0; this.up += (want - this.up) * lag(dt, want > this.up ? 0.12 : 0.3);
     this.shake = 0.012 * sin(f.t * 31) * soft(8, 22, a);
-    this.bend += (f.steer * 0.8 + this.shake - this.bend) * lag(dt, 0.03); this.bars2.rotation.y = this.bend;
+    this.bend += (clamp(f.steer * 0.8, -0.36, 0.36) + this.shake - this.bend) * lag(dt, 0.03); this.bars2.rotation.y = this.bend;
     this.frame.take(this.model.root);
   }
 
   sit(f: Feel, s: Sketch, dt: number) {
     const p = s.rest().p, a = abs(f.v), fast = soft(9, 25, a), { up } = this, air = f.air > 0.08 ? 1 : 0, low = fast * (1 - up);
     this.knees.v += f.kick * mix(0.2, 0.7, up);
-    const give = clamp(this.knees.to(air ? 0.05 : 0, mix(2.3, 1.7, up), 0.45, dt), -mix(0.02, 0.17, up), 0.09), fore = this.fore.to(clamp(-f.a * 0.01, -0.1, 0.12), 1.8, 0.55, dt), into = this.lean.to(clamp(-f.w * 0.16 - f.hand * 0.12, -0.3, 0.3) * soft(3, 11, a), 2, 0.7, dt);
+    const give = clamp(this.knees.to(air ? 0.05 : 0, mix(2.3, 1.7, up), 0.45, dt), -mix(0.02, 0.17, up), 0.09), fore = this.fore.to(clamp(-f.a * 0.01, -0.1, 0.12), 1.8, 0.55, dt), into = this.lean.to(clamp(-f.w * 0.16 - f.hand * 0.12, -0.3, 0.3) * soft(3, 11, a) * (1 - 0.8 * soft(0.12, 0.5, abs(f.roll))) /* where the hull lies over by itself, one stays in line with it */, 2, 0.7, dt);
     s.hip(mix(-0.4 - 0.05 * low, -0.4, up) - fore * 0.5, mix(0.925, 1.075, up) + give, into * 0.55); p.seat = true;
     p.lean = mix(0.2 + 0.4 * low, 0.5, up) + fore * 1.1 - give * 0.9 + (f.flat ? 0.1 * low : 0);
-    p.hips[2] = into * 0.4 - f.roll * 0.12; p.spine[2] = into * 0.45 - f.roll * 0.12; p.chest[2] = into * 0.95 - f.roll * 0.3; p.twist = clamp(this.bend * 0.35, -0.25, 0.25) - into * 0.3; p.chest[1] = 0.1 + 0.08 * low;
+    p.hips[2] = into * 0.4 - f.roll * 0.12; p.spine[2] = into * 0.45 - f.roll * 0.16; p.chest[2] = into * 0.95 - f.roll * 0.36; p.twist = clamp(this.bend * 0.85, -0.42, 0.42) - into * 0.2; /* the outer shoulder follows its grip */ p.chest[1] = 0.1 + 0.08 * low;
     p.shrug[0][0] = p.shrug[1][0] = 0.03 + 0.05 * low; p.elbow[0] = p.elbow[1] = 0.25 * low + 0.15;
     this.bars(s, this.bend, PIVOT.x, PIVOT.y, -0.1155, 0.173, 0.308, 0.33, -0.039, -0.943);
     p.point[0] = 0.7 * soft(0.1, 0.6, f.gas); if (f.horn < 0.35) p.thumb[1] = 1;

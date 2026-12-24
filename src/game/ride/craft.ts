@@ -111,6 +111,12 @@ export abstract class Craft {
   plan?: Plan; hop?: Plan | null; half?: [number, number];
   /** Wheels that slide, 0 to 1. Where the exhaust comes out: ahead, up, right. */
   slip = 0; pipe?: readonly [number, number, number];
+  /** Where the eyes rest while one rides, up from the horizon: far enough down that one sees what one holds. */
+  gaze = -0.1;
+  /** The player looks through the eyes of whoever rides. */
+  inside = false;
+  /** Where the eyes are, ahead of the joint of the neck and above it. */
+  brow: readonly [number, number] = [0.13, 0.18];
   /** It floats: one jumps in from a dock or climbs in out of the water, and there is no ground beside it. */
   wet = false;
   protected readonly nod = new Spring(); protected readonly turn = new Spring(); private wander = 0;
@@ -156,15 +162,15 @@ export abstract class Craft {
     p.hip[1] -= low;
     return low;
   }
-  /** Lean the trunk forward until both arms reach what they hold. `most` is how far a hand is from its shoulder with the elbow nearly straight. */
-  protected holds(s: Sketch, most = 0.545) {
+  /** Lean the trunk forward until both arms reach what they hold. `most` is how far a hand is from its shoulder with the elbow nearly straight. Nobody leans farther than `top` for it: then the hips slide forward. */
+  protected holds(s: Sketch, most = 0.545, top = 1) {
     const p = s.p, b = BODY;
-    for (let n = 0; n < 5; n++) {
+    for (let n = 0; n < 7; n++) {
       trunk(b, p); b.solve();
       let far = 0;
       for (const i of [0, 1] as const) { const o = (i ? B.upperL : B.upperR) * 3, h = p.hands[i]; if (p.hold[i] > 0.5) far = max(far, hypot(h[0] - b.p[o], h[1] - b.p[o + 1], h[2] - b.p[o + 2]) - most); }
       if (far < 0.002) return;
-      p.lean += min(0.25, far * 2.3);
+      const room = max(0, top - p.lean), more = min(0.25, far * 2.3); p.lean += min(room, more); if (more > room) p.hip[0] += min(0.05, (more - room) * 0.5);
     }
   }
 }

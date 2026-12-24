@@ -44,7 +44,7 @@ const ON: Plan = {
 
 /** An electric scooter. One foot pushes off, then both stand on the deck, one behind the other, and the knees do the rest. */
 export class Scooter extends Cycle {
-  plan = ON;
+  plan = ON; gaze = -0.18; brow = [0.04, 0.2] as const;
   private readonly bob = new Spring(); private readonly fore = new Spring(); private readonly nose = new Spring(); private readonly side = new Spring(); private readonly crouch = new Spring();
   private bend = 0; private kick = 0;
 
