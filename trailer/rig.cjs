@@ -12,7 +12,7 @@ const FPS = 30, HERE = __dirname, TAIL = 10; // pictures more than the cut needs
 /** A phone held sideways: its screen in pixels, and pixels a point. */
 const PHONE = { size: [1624, 750], k: 2 };
 /** What the plan (cut.json) says about a shot comes before what its own file says: length, caption, keys, chapter, fades. */
-const planned = (S) => { const c = JSON.parse(fs.readFileSync(path.join(HERE, 'cut.json'), 'utf8')).find((e) => e.shot === S.id); if (!c) return S; const { seconds, caption, keys, chapter, hud, phone, fadeIn, fadeOut, from = 0 } = c; return { ...S, seconds: from + seconds, tail: TAIL / FPS, caption, keys, chapter, hud: S.hud ?? hud, phone, fadeIn, fadeOut }; };
+const planned = (S) => { const c = JSON.parse(fs.readFileSync(path.join(HERE, 'cut.json'), 'utf8')).find((e) => e.shot === S.id); if (!c) return S; const { seconds, caption, keys, chapter, hud, phone, fadeIn, fadeOut, chapterPlate, from = 0 } = c; return { ...S, seconds: from + seconds, tail: TAIL / FPS, caption, keys, chapter, hud: S.hud ?? hud, phone, fadeIn, fadeOut, chapterPlate }; };
 
 /** Runs in the page before anything else: a clock that only moves with the pictures. */
 const CLOCK = (base) => {
@@ -67,7 +67,7 @@ const KIT = () => {
   I.turn = (x, y) => { turned += Math.abs(x) + Math.abs(y); return turn0(x, y); };
   /** The thumb stick stands for W A S D, the hands of the shot for the mouse. */
   R.hands = () => { const [x, y] = I.stick; if (R.stick || x || y) { note('KeyW', y > 0.2); note('KeyS', y < -0.2); note('KeyA', x < -0.25); note('KeyD', x > 0.25); R.stick = !!(x || y); } note('Mouse', turned > 1.5); turned = 0; };
-  R.write = (t, S) => { FILM.film.style.visibility = R.text ? '' : 'hidden'; if (R.text) FILM.write(t, S, R.press); else FILM.film.replaceChildren(); if (S.thumb) { FILM.film.style.visibility = ''; for (const [x, y] of S.thumb(t) ?? []) FILM.thumb(x, y); } };
+  R.write = (t, S) => { FILM.film.style.visibility = R.text ? '' : 'hidden'; if (R.text) FILM.write(t, S, R.press); else FILM.film.replaceChildren(); if (S.fingers) { FILM.film.style.visibility = ''; for (const [x, y] of S.fingers(t) ?? []) FILM.thumb(x, y); } };
   /** One picture. */
   R.step = async (t, dt, S) => {
     V.tick(dt);
