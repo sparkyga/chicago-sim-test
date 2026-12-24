@@ -1,6 +1,6 @@
 # Ready-made pieces for schools, churches, parks and streets
 
-`src/landmarks/hoods/parts.ts`. One call each, every option has a default that looks right, all colours come from you. The suite `parts` builds each of them (`node tests/sim/run.mjs parts`).
+`src/landmarks/hoods/parts.ts`. One call each, every option has a default that looks right, all colours come from you. The suite `parts` builds each of them (`node tests/sim/run.mjs parts`). All of them in one picture: [parts.jpg](parts.jpg).
 
 ```ts
 import { clearWall, group } from '../exteriors/kit';
@@ -53,6 +53,25 @@ A steeple has to be seen from far: give its group a radius of 500 or more, and s
 | `parkSign(p, o)` | name board at the entrance, both sides | `name`, `lines` |
 | `ironFence(k, line, o)`, `chainFence(k, line, o)` | along world points, follow the ground; return the middles of their gates | `h` (iron 1.4, chain 1.8, courts 3 to 3.6), `closed`, `gates` (world points near the line, or metres along it; one in the middle of the longest side by itself), `gap`, `leaves: false` |
 | `playground(p, o)` | rubber ground, tower, slide, swings, spring animals; steps, deck and slide can be walked | `size` 1 (12 by 9 m), 2 (18 by 13), 3 (25 by 17, with net and bars), `seed` for the colours, `w` `d` for the ground; x is the long side. Look first that no tree stands on it, `clear(g, x, z, r)` |
+| `fieldhouse(p, o)` | whole building with tiled hip roof; the place is the middle of its front, it reaches `d` back. Replaces the mapped one: `clear(g, x, z, r, { buildings: true })` | `w`, `d`, `h` (eaves), `rise`, `wall`, `roof`, `arch`, `front` `'portico'` `'portal'` `'none'`, `name`, `door` |
+| `backstop(p, o)` | behind home plate, which lies about 4 m along +x | `w`, `h`, `wing` |
+| `bleachers(p, o)`, `bench(p, o)` | one looks along +x and can sit down | `w`, `rows` |
+| `sprayPool(p, o)` | hoops, mushroom, nozzles; water from spring to autumn | `r`, `seed` |
+| `drinkingFountain(p)`, `bikeRack(p, { n })` | small things | |
+
+## Streets
+
+| Call | What | Options worth knowing |
+|---|---|---|
+| `cornerTurret(p, o)` | eight sides, windows; the place is the corner, +x points out into the crossing | `r`, `y0` (0 stands on the ground), `y1`, `floors`, `top` `'cone'` `'dome'` `'flat'`, `copper` |
+| `canopy(p, o)` | roof over an entrance | `kind` `'steel'` `'cloth'`, `w`, `d`, `y`, `name` |
+| `theatreMarquee(p, o)` | letter boards on three sides, upright sign | `name`, `lines`, `up` (letters of the upright sign) |
+| `waterTank(p, o)` | on a roof | `y` (height of the roof), `legs`, `h`, `r` |
+| `paintedWall(p, o)` | worn advertisement for something invented | `seed`, `text`, `w`, `h`, `y` (middle) |
+
+## What it costs
+
+Triangles with defaults: portal 260 (three doors with columns, name and high steps 730), pavilion 530, steeple 370 to 610, church front 850, playground 450, 800 or 1,270, field house 1,450, turret 680, spray pool 860, signs under 80, fences 5 to 7 a metre.
 
 ## What to look out for
 

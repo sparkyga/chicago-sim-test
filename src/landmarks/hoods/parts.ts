@@ -3,3 +3,5 @@ export * from './parts/stone';
 export * from './parts/schools';
 export * from './parts/churches';
 export * from './parts/parks';
+export * from './parts/grounds';
+export * from './parts/streets';
