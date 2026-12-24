@@ -77,9 +77,9 @@ export function stones(g: Game, kit: Kit) {
     const word = (t: string, x: number, y: number, z: number, s: number) => kit.word(t, x, y, z, s, 'skips');
 
     // ---- the throw ----
-    const release = () => { power = strength(hold.take()); dir = P.yaw; shore = survey(g, p, dir); calm = lull(); shore.rough = clamp(shore.rough * calm); me.go(); st = 'swing'; since = 0; off = null; spun = 0; stone = null; audio.hiss(700, 0.7, 0.05 + 0.1 * power, WHIP + 0.06, 0, WHIP * 0.8, 'bandpass', 1900); };
+    const release = () => { power = strength(hold.take()); dir = P.yaw; shore = survey(g, p, dir); calm = lull(); shore.rough = clamp(shore.rough * calm); me.go(); st = 'swing'; since = g.input.late('Space'); off = null; spun = 0; stone = null; audio.hiss(700, 0.7, 0.05 + 0.1 * power, WHIP + 0.06, 0, WHIP * 0.8, 'bandpass', 1900); };
     const tapped = () => {
-      off = since - WHIP; spun = spinOf(off); if (stone) stone.spin = spun; flash = 1;
+      off = since - g.input.late('Space') - WHIP; spun = spinOf(off); if (stone) stone.spin = spun; flash = 1;
       if (spun > 0.7) { audio.hiss(3400, 1.6, 0.13, 0.035, 0, 0.001); audio.tone(1240, 0.05, 0.06, 'triangle', 0, 0.001, 1700); tip = ''; } else audio.hiss(1300, 0.9, 0.1, 0.05, 0, 0.002);
     };
     const launch = () => {
@@ -178,7 +178,7 @@ export function stones(g: Game, kit: Kit) {
           if (wait > (stone && stone.hops > 1 ? 1.25 : 0.8)) back();
         } else if (st === 'last') { if (I.hit('Space')) { I.eat('Space'); me.hurry = true; } if (me.mode === 'stand' || wait > 2.4) finish(); }
 
-        me.update(dt);
+        me.update(me.mode === 'go' && off === null && since < dt ? since : dt); // the arm begins to come through when the button is let go
         if (me.took) { flat = pick(); color = COLORS[Math.floor(Math.random() * COLORS.length)]; audio.tone(900 + Math.random() * 400, 0.04, 0.03, 'triangle', 0, 0.001, 700); audio.hiss(1700, 1.2, 0.07, 0.05); }
         if (me.gone) launch();
         if (me.tossed) { const h = held(), c = -sin(P.yaw), s = -cos(P.yaw); tossed = { p: [h.x, h.y, h.z], v: [-c * 3.4 - s * 0.9, 2.7, -s * 3.4 + c * 0.9], t: 0, lies: false }; }

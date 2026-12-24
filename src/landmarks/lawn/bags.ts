@@ -121,7 +121,7 @@ export function bags(g: Game, kit: Kit) {
     const place = (b: { u: number; w: number; y: number }): V3 => { const [x, z] = spot(b.u, b.w); return [x, base() + b.y, z]; }, onDeck = (u: number, w: number) => u > 0 && u < BOARD.len && Math.abs(w) < BOARD.half;
     /** A point of the board or the ground beside it, a hair above it. */
     const lie = (u: number, w: number): V3 => { const [x, z] = spot(u, w); return [x, onDeck(u, w) ? base() + deck(u) + 0.008 : W.surface(x, z).y + 0.012, z]; };
-    /** Four bags each, and when it is a tie after the last turn one each, until somebody is ahead. */
+    /** Four bags each, and when it is a tie after the last turn one each: whoever is ahead then has won, or whoever is closer to the hole. */
     const each = () => (turn > TURNS ? 1 : 4), mineLeft = () => each() - thrown.filter((b) => b.mine).length, theirLeft = () => (versus ? each() - thrown.filter((b) => !b.mine).length : 0);
     /** Whose bag it is: one after the other, whoever won the last turn begins. */
     const next = (): 'me' | 'them' | '' => (!mineLeft() && !theirLeft() ? '' : !versus ? 'me' : (thrown.length % 2 === 0) === first ? 'me' : 'them');
@@ -177,10 +177,12 @@ export function bags(g: Game, kit: Kit) {
     };
     /** What the regular tries, and how it comes out. */
     const think = () => { const [e, u] = plan(thrown, false, Math.random() < rung[2]), f = HAND(false), w = l.wind ? wind() : ([0, 0] as [number, number]), [U, V] = l.wind ? against(u, 0, e, f, [w[0] * 0.85, w[1] * 0.85]) : [u, 0]; return { shot: e, u: U + ((gauss() * rung[0]) / 1000) * RING.v, w: V + (gauss() * rung[1]) / 100 }; };
+    /** How far from the hole somebody's only bag lies: that settles a tie. */
+    const gap = (mine: boolean) => { const b = thrown.find((q) => q.mine === mine); return !b ? 9 : b.at === 'in' ? 0 : hypot(b.u - BOARD.hole, b.w); };
     const tally = () => {
-      const a = points(thrown, true), b = points(thrown, false), d = a - b, p = place({ u: 0.62, w: -0.1, y: 0.42 });
+      const a = points(thrown, true), b = points(thrown, false), close = versus && turn > TURNS && a === b ? Math.sign(gap(false) - gap(true)) : 0, d = a - b + close, p = place({ u: 0.62, w: -0.1, y: 0.42 });
       if (turn <= TURNS) turns.push(a); stage = 'count'; wait = 0; cut = true;
-      if (versus) { if (d > 0) you += d; else them -= d; if (d) first = d > 0; note = d > 0 ? `+${d} for you` : d < 0 ? `+${-d} for ${who.name}` : a ? `${a} each, no points` : 'No points'; } else note = `${a} ${a === 1 ? 'point' : 'points'}`;
+      if (versus) { if (d > 0) you += d; else them -= d; if (d) first = d > 0; note = close ? `${close > 0 ? 'You are' : `${who.name} is`} closer to the hole` : d > 0 ? `+${d} for you` : d < 0 ? `+${-d} for ${who.name}` : a ? `${a} each, no points` : 'No points'; } else note = `${a} ${a === 1 ? 'point' : 'points'}`;
       kit.word(note, ...p, 1.6, 'bags');
       const best = S().best;
       if (a > (best.bags ?? 0)) { best.bags = a; g.store.touch(); g.progress.check(); }
@@ -218,7 +220,7 @@ export function bags(g: Game, kit: Kit) {
       update: (dt) => {
         const I = g.input; clock += dt; wait += dt; flown += dt;
         const n = points(thrown, true), k = thrown.filter((b) => b.mine).length, own = mineNow(), sets = LANES.filter(won).length, sum = turns.reduce((p, q) => p + q, 0) + (stage === 'play' ? n : 0);
-        a.note = tip ? tip : stage === 'over' ? '' : versus ? `You ${you}, ${who.name} ${them}. ${turn > TURNS ? 'Tied, one bag each' : `Turn ${turn} of ${TURNS}`}` : `${sum === 1 ? '1 point' : `${sum} points`}. Turn ${turn} of 5${k < 4 ? `, ${4 - k} ${k === 3 ? 'bag' : 'bags'} left` : ''}`;
+        a.note = tip ? tip : stage === 'over' ? '' : versus ? `You ${you}, ${who.name} ${them}. ${turn > TURNS ? 'Tied, one bag each, closest wins' : `Turn ${turn} of ${TURNS}`}` : `${sum === 1 ? '1 point' : `${sum} points`}. Turn ${turn} of 5${k < 4 ? `, ${4 - k} ${k === 3 ? 'bag' : 'bags'} left` : ''}`;
         a.keys = stage === 'over' ? [key('Space', 'Space', 'Again'), key('KeyE', 'E', 'Leave')] : [key('Space', 'Space', 'Throw'), key('KeyE', 'E', 'Leave'), key('KeyV', 'V', 'View'), ...(sets ? [key('KeyC', 'C', PATTERNS[own].name)] : []), ...(g.hud.touch ? [] : [key('KeyA', 'A D', 'Aim'), key('KeyW', 'W S', 'Shot')])];
         if (kit.viewKey()) eyes = !eyes;
         if (I.hit('KeyE') && (stage !== 'over' || wait > 0.6)) { I.eat('KeyE'); kit.stop(); return; }

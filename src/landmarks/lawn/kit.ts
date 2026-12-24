@@ -73,10 +73,11 @@ export class Hold {
   step(dt: number, least = 0.1): '' | 'down' | 'up' | 'tap' | 'off' {
     const I = this.kit.g.input;
     if (this.on && this.kit.broken) { this.t = -1; return 'off'; }
-    if (!this.on) { if (!I.hit(this.code)) return ''; I.eat(this.code); this.t = 0; this.kit.broken = false; audio.hiss(760, 0.6, 0.05, 0.16, 0, 0.05, 'bandpass', 420); return 'down'; }
+    if (!this.on) { if (!I.hit(this.code)) return ''; I.eat(this.code); this.t = I.late(this.code); this.kit.broken = false; audio.hiss(760, 0.6, 0.05, 0.16, 0, 0.05, 'bandpass', 420); return 'down'; }
     this.t += dt;
     if (I.held(this.code)) return '';
     if (I.slipped(this.code)) { this.t = -1; return 'off'; }
+    this.t = max(0, this.t - I.late(this.code)); // it was let go a little before this frame
     if (this.t < least) { this.t = -1; return 'tap'; }
     return 'up';
   }

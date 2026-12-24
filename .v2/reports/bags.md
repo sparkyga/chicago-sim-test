@@ -24,7 +24,8 @@ Code: `skip.ts` (the stone, no drawing), `stones.ts`, `piles.ts`, `skipper.ts` (
 - Camera of bags: 3.1 m behind and between the two people instead of 0.5 m to the right of one. Otherwise either the other person or the far board is hidden.
 - Gold is worked out from the physics for the weather of the moment, also sideways: slides go in best 4.5 cm right of the middle, because the player stands on the left. Whoever aims at it does better than the players of `bots.mts`, who aim at the middle.
 - Bags leave the hand at the same height above the board at every lane. With the real height uneven ground moved the gold, and every lane played differently.
-- A tie after eight turns is settled with one bag each. The regular's arm goes back while the player's bag is still sliding. Both keep a game under 150 s.
+- A tie after eight turns is settled with one bag each; when that is a tie too, the bag closer to the hole wins. The regular's arm goes back while the player's bag is still sliding. Both keep a game under 150 s.
+- New in `src/core/input.ts`: `late(code)`, how long before this frame a key or button really went down or up. Without it a good player at 30 frames a second won 47 % against Hector instead of 60 %, because a frame is 10 cm of ring. `Hold` in `lawn/kit.ts` uses it, so mini golf and golf get it too.
 - Two old piles moved to level ground (rocks 4 m, river 40 m); on the old slopes the front foot of the new throw had no ground.
 - North Pond is also there without ice. A heap of stones with nothing to do in summer looked broken.
 - The stones begin with a lean that is nearly right, so that a newcomer sees gold at once.
@@ -35,12 +36,13 @@ Players of `bots.mts` on the real game, in brackets the model alone:
 
 | | beginner | casual | good | expert |
 |---|---|---|---|---|
-| bags, five turns, at 30 / 60 / 144 frames | 28 / 29 / 28 (27) | 39 / 38 / 37 (37) | 47 / 45 / 45 (45) | 52 / 52 / 52 (52) |
-| stones in the lagoon, median of one throw | 3 / 3 / 3 (3) | 11 / 10 / 11 (10) | 18 / 19 / 19 (20) | 23 / 24 / 24 (23) |
+| bags, five turns, at 30 / 60 / 144 frames | 27 / 29 / 28 (27) | 37 / 38 / 37 (37) | 46 / 45 / 45 (45) | 52 / 52 / 52 (52) |
+| stones in the lagoon, one throw, median | 3 / 3 / 3 (3) | 10 / 10 / 10 (10) | 20 / 20 / 18 (19) | 24 / 23 / 23 (24) |
+| the same on average | 4.7 / 4.0 / 4.7 (4.5) | 11.7 / 11.3 / 11.5 (11.2) | 19.2 / 18.7 / 18.1 (18.7) | 23.3 / 23.3 / 23.3 (23.2) |
 | best of ten stones, typical (model) | 15 | 23 | 28 | 30 |
 
-- Wins: beginner against Ray 69 % (plan 62), casual against Pilar 70 % (67), good against Hector 48 % (59).
-- A game of bags takes 142 s, 147 at most, 36 % of it one's own. Ten stones take about 80 s.
+- Wins, in brackets the same players in the model: beginner against Ray 64 % (64), casual against Pilar 58 % (63), good against Hector 56 % (58).
+- A game of bags takes 142 s, 145 at most, 36 % of it one's own. Ten stones take about 80 s.
 - Waiting for the lull at the beach: 18 skips instead of 14.
 - Medals of stones at the lagoon: a typical beginner gets bronze in the first round, a good player gold in every second one.
 - Drawing at most: a lane 10,600 triangles in 9 calls, a pile with a stone in flight 11,800 in 7 (beach) and 10,200 in 8 (ducks). Rules and marks take under 0.05 ms a frame.
@@ -63,6 +65,7 @@ Suites: headless `bags`, `bagsladder`, `stones`, `lawn`, `moves`; browser `lawn`
 
 ## For others
 
+- **Everybody with something to time:** subtract `g.input.late('Space')` (see `docs/building.md`). Batting, the tennis serve and the golf swing would gain from it on slow phones; I did not touch them.
 - **Golf:** `tests/sim/lawn.sim.mjs` is now only about bags and stones. In a conflict take the version of this branch; your parts are in `golf.sim`. `lawnbots.cjs` and `lawnphone.cjs` still have the first version of mini golf and range in them.
 - `Keyed.feet` keeps feet on the ground while a figure turns; `Stance` in `skipper.ts` is a small engine for it.
 - `Rings`, `Trail` and `Ducks` in `water.ts` know nothing about the game and can be used elsewhere.
