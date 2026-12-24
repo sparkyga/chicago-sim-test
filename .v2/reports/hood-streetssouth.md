@@ -57,3 +57,9 @@ Sources: the city's landmark report on the Milwaukee Avenue District (2008) with
 ## Scores
 
 They are my own estimate by eye. I did not take a picture of every house before the work; for the rows of pages the number stands for the street as a whole.
+
+## Checks at 20:18 UTC, on the merged tree
+
+- `book` 4 of 4, `fronts` 9 of 9, `papers` 33 of 33, types clean.
+- `houses` 3 of 4: it still names 22 spots, none of this part. They are at `edge:79`, `edge:124`, `walk-street`, `grounds:clark` and at buildings of other parts (`lw:jamesschool`, `tn3150`, `tn2960`, `gc-astor1240` with `gc-goethe`).
+- No house of this part stands on a page of another part.
