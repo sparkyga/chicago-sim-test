@@ -18,7 +18,7 @@ const APART = 36, LOW = 1.9;
  *  made (tests/tools/sweep.mjs): every place on it had no other way out, and a player has climbed each of them. */
 export class Ladders {
   private byChunk = new Map<string, Ladder[]>();
-  /** Those of the banks alone: looked for once. */
+  /** Those of the banks alone. */
   private banks = new Map<string, Ladder[]>();
   private todo: Chunk[] = [];
   private near: Ladder[] = [];
@@ -61,8 +61,7 @@ export class Ladders {
     const c = this.known && this.todo.shift();
     if (!c) return;
     // A block that comes back is looked at anew: what stood in the next one may be missing now.
-    const k = `${c.i},${c.j}`, banks = this.banks.get(k) ?? this.pick(c), rest: Ladder[] = [], list = banks.filter((l) => this.stands(l));
-    this.banks.set(k, banks);
+    const k = `${c.i},${c.j}`, rest: Ladder[] = [], list = [...this.settle(c)];
     for (const l of this.courts.get(k) ?? []) (this.holds(l) ? list : rest).push(l);
     this.byChunk.set(k, list);
     if (rest.length) this.waits.set(c, rest);
@@ -70,14 +69,20 @@ export class Ladders {
   }
 
   private look(c: Chunk) {
-    const k = `${c.i},${c.j}`, banks = this.banks.get(k) ?? [], old = this.byChunk.get(k) ?? [], list = [...banks.filter((l) => this.stands(l)), ...old.filter((l) => !banks.includes(l))];
+    const k = `${c.i},${c.j}`, was = this.banks.get(k) ?? [], old = this.byChunk.get(k) ?? [], list = [...this.settle(c), ...old.filter((l) => !was.includes(l))];
     if (!this.drawn.has(c) || (list.length === old.length && list.every((l) => old.includes(l)))) return;
     this.byChunk.set(k, list);
     for (const m of this.drawn.get(c) ?? []) { c.group.remove(m); m.geometry.dispose(); }
     this.drawn.delete(c);
     this.show(c, list, this.exits.get(k) ?? []);
   }
-  private stands(l: Ladder) { return !!this.fits(l.x, l.z, Math.sin(l.yaw), Math.cos(l.yaw)); }
+  /** The ladders on the banks of a block that stand now. Where one has lost its place there may be room for another close by. */
+  private settle(c: Chunk): Ladder[] {
+    const k = `${c.i},${c.j}`, had = this.banks.get(k), still = had?.filter((l) => !!this.fits(l.x, l.z, Math.sin(l.yaw), Math.cos(l.yaw))) ?? [];
+    this.banks.set(k, still);
+    if (!had || still.length < had.length) this.banks.set(k, this.pick(c, [...still]));
+    return this.banks.get(k)!;
+  }
 
   private show(c: Chunk, list: Ladder[], doors: Door[]) {
     this.at = [NaN, NaN];
@@ -116,8 +121,8 @@ export class Ladders {
     return true;
   }
 
-  private pick(c: Chunk): Ladder[] {
-    const out: Ladder[] = [], b = c.raw.banks, all = [...this.banks.values()].flat();
+  private pick(c: Chunk, out: Ladder[]): Ladder[] {
+    const b = c.raw.banks, all = [...this.banks.values()].flat();
     if (!b) return out;
     for (let o = 0; o < b.length; o += 4) {
       const l = Math.hypot(b[o + 2] - b[o], b[o + 3] - b[o + 1]);
@@ -139,7 +144,7 @@ export class Ladders {
     // On the line that is drawn, where the wall is seen. The raster one walks on may begin half a metre before or behind it.
     const at = (d: number): [number, number] => [x - nx * d, z - nz * d], top = W.surface(...at(0.5)), y1 = Math.max(W.surface(...at(0.4)).y, top.y);
     if (top.water || y1 - sea.y < LOW || y1 - sea.y > 9 || Math.abs(W.surface(...at(1)).y - y1) > 0.5) return null;
-    for (const d of [-0.42, 0.5]) { const [u, v] = at(d); if (W.ceiling(u, v, sea.y + 0.2) < y1 + 2.4 || W.slab(u, v, sea.y - 1, y1 + 2.2)) return null; const p = W.collision.resolve(u, v, d < 0 ? sea.y + 0.3 : y1, y1 + 1.8, 0.36, 0.5); if (p.hx || p.hz) return null; }
+    for (const d of [-1.05, -0.42, 0.5]) { const [u, v] = at(d); if (W.ceiling(u, v, sea.y + 0.2) < y1 + 2.4 || W.slab(u, v, sea.y - 1, y1 + 2.2)) return null; const p = W.collision.resolve(u, v, d < 0 ? sea.y + 0.3 : y1, y1 + 1.8, 0.36, 0.5); if (p.hx || p.hz) return null; }
     // Wall on both sides of it, and water to swim in before it.
     for (const s of [0.4, -0.4]) if (W.surface(x + nz * s - nx * 0.45, z - nx * s - nz * 0.45).water || !W.surface(x + nz * s + nx * 0.6, z - nx * s + nz * 0.6).water) return null;
     return { x, z, y0: sea.y - 0.9, y1, yaw: Math.atan2(nx, nz) };
