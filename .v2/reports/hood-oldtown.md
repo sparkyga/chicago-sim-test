@@ -1,10 +1,10 @@
 # Old Town
 
-339 pages in `src/world/book/oldtown.ts`, hand-made pieces in `src/landmarks/hoods/oldtown-*.ts`. Pictures: `hood-oldtown-triangle.jpg`, `hood-oldtown-rest.jpg`, `hood-oldtown-late.jpg` (Carling, Marshall, LaSalle Towers, steel store, firehouse, library, garden wall). Scores are my own. "Before" is a guess from the first pictures.
+358 pages in `src/world/book/oldtown.ts`, hand-made pieces in `src/landmarks/hoods/oldtown-*.ts`. Pictures: `hood-oldtown-triangle.jpg`, `hood-oldtown-rest.jpg`, `hood-oldtown-late.jpg` (Carling, Marshall, LaSalle Towers, steel store, firehouse, library, garden wall). Scores are my own. "Before" is a guess from the first pictures.
 
 What the pages rest on:
 
-- About 160 pages describe houses, or rows of like houses, that I saw in a photo. About 75 of these pages I put beside the photo in a picture; the rest were written from the photo and only seen in passing on the street.
+- About 170 pages describe houses, or rows of like houses, that I saw in a photo. About 75 of these pages I put beside the photo in a picture, 32 of the survey's once more or for the first time after 20:45 UTC; the rest were written from the photo and only seen in passing on the street.
 - About 170 pages (most of the houses marked "National Register" and nearly all 65 pages of the late round, Burton Place, Clark and Menomonee Street, the Crilly building on Wells, three schools) rest on a written description, without a photo: storeys, brick or frame, bays, porches and year are from the text, colours are left to the rules or guessed.
 
 Sources: National Register nominations of the Old Town Triangle (1984), Burton Place and the Marshall Field Garden Apartments; the survey of buildings after 1930 (2018) and the report on Wells Street (2018) of the neighborhood association, both with photos; Wikimedia; Open House Chicago; Docomomo; facility reports of the public schools (year, storeys, materials, no photos); the Park District.
@@ -44,13 +44,17 @@ Sources: National Register nominations of the Old Town Triangle (1984), Burton P
 | Garden walls at Fern Court and on Lincoln Park West | one photo each | drawn, open where people walk | 3 | 7 |
 | Hudson Chess Park, Bauler Park | map | tables with boards, signs, playground, benches | 4 | 6 |
 
+After 20:45 UTC, pages only: nineteen more (Orchard Street 1618-1626 and seven houses on Willow Street after two photos of 2017; the rest from the nomination and the survey). 32 pages were put beside the photo of the survey; on seven of them storeys, colour or roof were corrected. Two things the pages cannot say: the round top of 624 W Willow, and the slate gables of 1622 and 1626 N Orchard. The rest of the streets west of the Triangle has pages in `lincolneast.ts`; none is described twice.
+
+The city's catalog of the Triangle (2024) lists every house, but only with year and first owner. That is not enough to dress a house, so the ones without a description stay with the rules.
+
 Not touched for lack of a photo or a description: Hermon Baptist, Kingdom Hall, the Triangle Art Center, most of the named shops and banks of the list, the towers along Clark and LaSalle north of North Avenue. St. Michael's, Moody Church, Second City and the Germania Club were built before and are as they were.
 
 The paper round looks up 24 front doors in these streets. My first hand-in (172a6670) had moved some of them and broke `papers`; the pages now set `door` so that all lie within 30 cm of where they were. Whoever changes a page near Eugenie, Orleans, Willow, Sedgwick, Menomonee, North Park, St. Paul or Crilly Court should run `papers`.
 
 ## Tests
 
-On the last state, with the common branch of 20:14 UTC merged: `tsc` clean, `book` 4/4, `papers` 33/33. `fronts` 9/9. `houses` 3/4: unknown hand-made things are listed at places of other parts, none of Old Town. `skyline` 8/8 was run before the late round only. The full `free` was not run. Its check on foot was run around the hand-made places (18 blocks of 200 m, then 17 more in the late round, the firehouse and the library among them): everybody gets back to the street. Vehicles were not tried.
+On the last state, with the common branch of 21:10 UTC merged: `tsc` clean, `book` 4/4, `papers` 33/33, `fronts` 9/9. `papers` failed once with five metres of Orleans Street blocked and passed on the same code right after; most likely a passing car stood in the way. `houses` 4/4. `skyline` 8/8 was run before the late round only. The full `free` was not run. Its check on foot was run around the hand-made places (18 blocks of 200 m, then 17 more in the late round, the firehouse and the library among them): everybody gets back to the street. Vehicles were not tried.
 
 ## Lines for LOG.md
 
