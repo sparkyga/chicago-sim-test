@@ -1,6 +1,6 @@
 # Mini golf and golf: report on part B of `w2-lawn.md`
 
-Branch `claude/v2-golf`, merged with the common branch, `claude/v2-bags` and `claude/v2-landmarks-west` (both on December 24). All eight steps of part B are built; nothing was left out from the end.
+Branch `claude/v2-golf`, merged with the common branch (8027a30) and, because the third floor stands in their new Flat Iron, with `claude/v2-landmarks-west` up to c1b51a0. Whoever merges this branch gets that part of the west side with it. All eight steps of part B are built; nothing was left out from the end.
 
 Pictures: `w2-golf-1.jpg` every place on a December evening with snow, `w2-golf-2.jpg` summer, `w2-golf-3.jpg` the putt and the drive with version 1 above them, `w2-golf-4.jpg` on a phone.
 
@@ -54,7 +54,9 @@ Players of the plan on the real code, medians or means (plan in brackets):
 - An old save with bags 12, mini golf 18, drive 257 and skips 14 keeps all four, also after poorer rounds.
 - To draw, counted once: Diversey 6 calls and 25,700 triangles, range 7 and 19,600, ninth 4 and 4,500, beach house 5 and 5,700, Flat Iron 4 and 45,300. By day, when shadows draw most of it two more times: Diversey 16 and 76,600, range 13 and 50,100, ballpark 6 and 4,300, ninth 6 and 6,500, beach house 7 and 6,800. Diversey and the range were there before and cost about the same then.
 
-Suites, all green on the merged code: headless `golf` 20, `swing` 20, `art` 15, `nine` 11, `deck` 10, `golfbreaks` 10 (new or anew), and the 50 others; browser `golf` 13, `range` 11, `lawnbots` 10, `lawnphone` 18, `lawn`, `stones`, `pad`, `ui`, `beachhouse`, `exteriors`. `wrigley` is 22 of 23: "a bike rides in through the service gate onto the field" also fails on the common branch without my work. `kit` measures microseconds and fails when the machine is busy; alone it passes.
+Suites on the merged code: headless `golf` 20, `swing` 20, `art` 15, `nine` 11, `deck` 10, `golfbreaks` 10 (new or anew), all green, and 47 of the 50 others; browser `golf` 13, `range` 11, `lawnbots` 10, `lawnphone` 18, `lawn`, `stones`, `pad`, `phone`, `ui`, `wrigley`, `beachhouse`, `exteriors`, all green (`lawnbots`, `lawn`, `stones`, `pad`, `ui`, `beachhouse` and `exteriors` ran before the last merge of the common branch).
+
+The three that fail do so without this work as well, with the same numbers: I tried the common branch plus the west side alone. The west side's new bridges over the North Branch meet the courses of boats and plane: `courses` ("Under the bridges" takes the bot 1.3 s longer than its shipped run), `airraces` ("River run", a wall at -531, 1007 beside the dotted line, and its ghost), `plane` (one bump under Cortland Street). `kit` measures microseconds and can fail when the machine is busy; alone it passes.
 
 The old browser suites for golf, range, players and phone tested version 1 (ten balls, dots, a card as a list) and now play the new games; what they checked is still checked. Changed on purpose: `both` recognizes the putter as something held in the hand, not carried in the arms; a ball that lies on the drawbridge is followed until the bridge has moved, and the triangle limit is 30,000 a place, as in the brief, not 44,000 for two.
 
