@@ -54,13 +54,13 @@ export class Beyond {
     this.index = index;
     const plan = this.job<PlanGeo>({ type: 'plan', url: new URL(`${base}/plan.bin`, location.href).href, lite: this.world.lite });
     const near = new Map(index.near.map(([i, j]) => [j * index.nx + i, `${i}_${j}.bin`])), at = new Map(index.far.map((f) => [f[1] * index.nx + f[0], f]));
-    // Tiles of the map and the ones with single houses stay by themselves. Farther out four go into one.
+    // Tiles of the map and the ones with single houses stay by themselves. Farther out four go into one, or sixteen: every piece is a draw call.
     const sets: { i: number; j: number; n: number; keys: number[] }[] = [], used = new Set<number>(), A = index.around, inner = (i: number, j: number) => i >= A && j >= A && i < A + this.world.man.nx / this.world.man.far && j < A + this.world.man.nz / this.world.man.far;
-    for (let j = 0; j < index.nz; j += 2) for (let i = 0; i < index.nx; i += 2) {
-      const four = [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]].filter(([u, v]) => u < index.nx && v < index.nz), keys = four.map(([u, v]) => v * index.nx + u);
-      if (keys.some((k) => near.has(k)) || four.some(([u, v]) => inner(u, v))) continue;
+    for (const n of [4, 2]) for (let j = 0; j < index.nz; j += n) for (let i = 0; i < index.nx; i += n) {
+      const all = Array.from({ length: n * n }, (_, q) => [i + (q % n), j + Math.floor(q / n)]).filter(([u, v]) => u < index.nx && v < index.nz), keys = all.map(([u, v]) => v * index.nx + u);
+      if (keys.some((k) => near.has(k) || used.has(k)) || all.some(([u, v]) => inner(u, v))) continue;
       for (const k of keys) used.add(k);
-      if (keys.some((k) => at.has(k))) sets.push({ i, j, n: 2, keys: keys.filter((k) => at.has(k)) });
+      if (keys.some((k) => at.has(k))) sets.push({ i, j, n, keys: keys.filter((k) => at.has(k)) });
     }
     for (const k of new Set([...at.keys(), ...near.keys()])) if (!used.has(k)) sets.push({ i: k % index.nx, j: Math.floor(k / index.nx), n: 1, keys: at.has(k) ? [k] : [] });
     const mid = (s: { i: number; j: number; n: number }): [number, number] => [index.x0 + (s.i + s.n / 2) * T, index.z0 + (s.j + s.n / 2) * T], [px, pz] = [this.world.at.x, this.world.at.z];
@@ -107,7 +107,7 @@ export class Beyond {
     const d = new THREE.BufferGeometry(), P = p.decks.pos;
     d.setAttribute('position', new THREE.BufferAttribute(P, 3)); d.setAttribute('cls', new THREE.BufferAttribute(p.decks.cls, 1)); d.setIndex(new THREE.BufferAttribute(p.decks.idx, 1));
     d.computeVertexNormals();
-    for (const g of pieces(d, (v) => (Math.floor(P[v * 3] / 4096) + 8) * 16 + Math.floor(P[v * 3 + 2] / 4096) + 8)) this.add(new THREE.Mesh(g, this.mat.span), 0, 0, 0);
+    for (const g of pieces(d, (v) => (Math.floor(P[v * 3] / 8192) + 8) * 16 + Math.floor(P[v * 3 + 2] / 8192) + 8)) this.add(new THREE.Mesh(g, this.mat.span), 0, 0, 0);
     this.walls = p.walls;
     const [a, b] = [p.near, p.far];
     this.sheets = [{ cls: p.cls.far, ...size(p.cls.far, b.box), x: b.box[0], z: b.box[1] }, { cls: p.cls.near, ...size(p.cls.near, a.box), x: a.box[0], z: a.box[1] }];
@@ -163,8 +163,9 @@ export class Beyond {
       for (const p of this.patches) {
         const d = this.at(p), here = d < D + (p.single ? 90 : 0), own = p.own;
         if (p.url && d < D + 250 && p.state === 'none' && p.failed < 3) void this.fetch(p); else if (own && d > D + 900) this.drop(p);
-        // Until its single houses are there a tile keeps its rows.
-        p.single = here && (p.url ? !!own : p.mapped);
+        // Until its single houses are there a tile keeps its rows. But not where blocks of the map are loaded: the rows would stand in front of
+        // their houses, and a clump of trees seen from inside looks like a pyramid.
+        p.single = here && (p.url ? !!own || (p.mapped && d < this.world.radius) : p.mapped);
         if (own) { own.houses.visible = here; if (own.trees) { own.trees.visible = here; this.world.thin(own.trees.geometry as THREE.InstancedBufferGeometry, own.n * this.world.share(d + p.half), d + p.half); } }
         if (p.rows) { p.rows.visible = !p.single && d < F; (p.rows.geometry as THREE.InstancedBufferGeometry).instanceCount = Math.ceil(p.nr * (1 - 0.55 * smooth(2500, 7000, d))); } // the largest come first
         if (p.crowns) { p.crowns.visible = !p.single && d < F; this.world.thin(p.crowns.geometry as THREE.InstancedBufferGeometry, p.nc * (this.world.lite ? 0.6 : 1) * (1 - 0.7 * smooth(1800, 6000, d)), 1e9); } // the shader widens the rest

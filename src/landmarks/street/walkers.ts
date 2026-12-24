@@ -45,8 +45,9 @@ export interface You { x: number; y: number; z: number; r: number }
 const p: [number, number] = [0, 0], q: [number, number] = [0, 0];
 const turnBy = (from: number, to: number) => { let d = (to - from) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; else if (d < -Math.PI) d += Math.PI * 2; return d; };
 
-/** Others whom walkers go round: animals and things that stand on a walk for a while. Whoever puts something in takes it out again. */
-export const IN_THE_WAY: { x: number; z: number }[] = [];
+/** Others whom walkers go round: animals and things that stand on a walk for a while. Whoever puts something in takes it out again.
+ *  Cars stop for those that move: `v` metres a second along `a`, as in Shape.at. */
+export const IN_THE_WAY: { x: number; z: number; y?: number; v?: number; a?: number }[] = [];
 
 /** People who walk the sidewalks, wait for the light, cross at corners and step around whoever is in the way; who go home and into shops,
  *  come out again, sit down on benches, wait for the bus and get on. */
@@ -59,13 +60,15 @@ export class Walkers {
   mild = true; open = true; riders = 1;
   /** People who stand about: locals to walk around. */
   posts: { x: number; z: number }[] = [];
+  /** Others who walk about: see `StreetLife.guests`. */
+  guests: readonly { x: number; y: number; z: number }[][] = [];
   private seats: Seat[] = []; private doors: Door[] = [];
   /** Bus stops around the player that have their people already, and when the next ones come there. */
   private served = new Map<number, number>();
   /** Nobody strolls through here for now. */
   shut: Shut | null = null;
-  /** Does a walk lead through the closed piece? */
-  barred(walk: number) { const b = this.shut; if (!b) return false; const L = this.net.line(walk); for (let s = 0; s < L.len + 2; s += 2) if (shutIn(b, ...at(L, Math.min(s, L.len), q))) return true; return false; }
+  /** Does a walk lead through the closed piece, or right along its edge? */
+  barred(walk: number) { if (!this.shut) return false; const [x0, x1, z0, z1] = this.shut, b: Shut = [x0 - 1, x1 + 1, z0 - 1, z1 + 1]; const L = this.net.line(walk); for (let s = 0; s < L.len + 2; s += 2) if (shutIn(b, ...at(L, Math.min(s, L.len), q))) return true; return false; }
 
   constructor(private net: Net, private world: World, private rnd: () => number) {}
 
@@ -225,7 +228,7 @@ export class Walkers {
     for (const { b, hx, hz } of list) {
       if ((this.served.get(b.id) ?? -1) > time) continue;
       this.served.set(b.id, 1e9);
-      const n = Math.floor(this.rnd() * 3.4 * this.riders * (b.shelter ? 1.3 : 1)), rx = -hz, rz = hx;
+      const n = Math.floor(this.rnd() * 2.6 * this.riders * (b.shelter ? 1.3 : 1)), rx = -hz, rz = hx;
       for (let i = 0; i < n && this.all.length < 60; i++) {
         const side = b.shelter === 2 ? 1 : -1, u = b.shelter ? side * (1.6 + 2 * this.rnd()) : -0.7 - 1.1 * i - 0.5 * this.rnd(), v = b.shelter ? 0.1 + 0.3 * this.rnd() : 0.1 + 0.7 * this.rnd(), px = b.x + hx * u + rx * v, pz = b.z + hz * u + rz * v;
         if (this.all.some((o) => Math.hypot(o.p.x - px, o.p.z - pz) < 0.7) || (!far(px, pz) && Math.hypot(px - x, pz - z) < 60)) continue;
@@ -307,7 +310,7 @@ export class Walkers {
           w.wait += dt;
           const M = N.line(w.next), e = w.nextForth ? M.n - 1 : 0;
           P.yaw += turnBy(P.yaw, Math.atan2(P.x - M.x[e], P.z - M.z[e])) * (1 - Math.exp(-5 * dt));
-          if (w.wait > 60) { w.next = -1; this.choose(w); w.wait = 0; }
+          if (w.wait > 58) { w.next = -1; w.wait = 0; w.forth = !w.forth; } // a whole round of the lights and no chance to cross: another way, then
         } else w.wait = 0;
       }
       // Around the player and the others, by stepping sideways early enough.
@@ -326,6 +329,7 @@ export class Walkers {
       if (Math.abs(you.y - P.y) < 2) mind(you.x, you.z, you.r, 2.8 + you.r);
       for (const o of this.all) if (o !== w && Math.abs(o.p.x - P.x) < 2.8 && Math.abs(o.p.z - P.z) < 2.8) { mind(o.p.x, o.p.z, BODY, 2); if (o.mate) mind(o.mate.x, o.mate.z, BODY, 2); }
       for (const o of this.posts) if (Math.abs(o.x - P.x) < 2.8 && Math.abs(o.z - P.z) < 2.8) mind(o.x, o.z, BODY + 0.1, 2.4);
+      for (const l of this.guests) for (const o of l) if (Math.abs(o.x - P.x) < 4 && Math.abs(o.z - P.z) < 4 && Math.abs(o.y - P.y) < 2) mind(o.x, o.z, BODY + 0.15, 3);
       if (go && this.crossing(w)) for (const c of T.cars) { // a car that stands on the crossing
         const dx = c.x - P.x, dz = c.z - P.z;
         if (dx * dx + dz * dz > 80 || Math.abs(c.y - P.y) > 3) continue;

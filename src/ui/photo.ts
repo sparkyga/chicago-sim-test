@@ -1,6 +1,7 @@
 import { audio } from '../core/audio';
 import { chicago, chicagoHour, clockText, sunDay } from '../core/clock';
 import { key } from '../core/input';
+import { cap, onLayout } from '../core/keys';
 import { conditions, type Weather } from '../core/live';
 import { handheld, saveSettings, type Settings } from '../core/settings';
 import type { Conditions } from '../render/atmosphere';
@@ -65,7 +66,7 @@ export class Booth {
     this.rim = button('Frame', () => { g.settings.photoFrame = !g.settings.photoFrame; saveSettings(g.settings); this.marks(); });
     this.you.title = 'Show or hide your figure'; this.rim.title = 'A white edge with the address and the date';
     this.shutter = button('', () => { void this.take(); }, 'go');
-    this.shutter.append('Take the picture', el('kbd', '', 'K'));
+    const k = el('kbd', '', cap('K')); this.shutter.append('Take the picture', k); onLayout(() => { text(k, cap('K')); this.padded = null; });
     const done = button('', () => this.close(), 'quit'); done.append('Done', el('kbd', '', 'Esc'));
     this.panel.append(hour, skies, lens, el('div', 'yes', this.you, this.rim), this.shutter, done);
     this.panel.setAttribute('role', 'dialog'); this.panel.setAttribute('aria-label', 'Photo mode');
@@ -118,7 +119,7 @@ export class Booth {
     show(this.root, false);
     hud.root.classList.remove('shooting');
     input.loose = false; input.clear();
-    stage.air.apply(w.q, stage.camera.position, 0); this.g.hold(0, true); // or streets would stay wet for a while, and lamps lit
+    stage.air.apply(w.q, stage.camera.position, 0); this.g.frozen(0, true); // or streets would stay wet for a while, and lamps lit
     this.g.rig.cut();
     this.onClose();
   }
@@ -129,7 +130,7 @@ export class Booth {
     if (pad === this.padded) return;
     this.padded = pad;
     const l: [string[], string][] = pad ? [[['Right stick'], 'Look'], [['Left stick'], 'Move'], [['RT', 'LT'], 'Up, down'], [['LB', 'RB'], 'Closer, wider'], [['Cross'], 'Choose, change'], [['A'], 'Press'], [['B'], 'Done']] : [[['Mouse'], 'Hold and look'], [['W', 'A', 'S', 'D'], 'Move'], [['E', 'Q'], 'Up, down'], [['Wheel'], 'Closer, wider']];
-    this.help.replaceChildren(...l.map(([k, t]) => el('span', '', ...k.map((q) => el('kbd', '', q)), t)));
+    this.help.replaceChildren(...l.map(([k, t]) => el('span', '', ...k.map((q) => el('kbd', '', pad ? q : cap(q))), t)));
   }
 
   private marks() {
@@ -161,7 +162,7 @@ export class Booth {
     const { g } = this, { input: I, stage } = g, cam = stage.camera, p = cam.position, R = g.avatar.root.position, C = g.player, own = this.panel.contains(document.activeElement);
     if (I.hit('Backspace') || I.pressed.has(1)) { this.close(); return; }
     if (I.hit('KeyK') || (!own && I.hit('Enter'))) void this.take();
-    g.hold(dt, this.stale); this.stale = false;
+    g.frozen(dt, this.stale); this.stale = false;
     g.onKeys(ROUND, ''); // with fingers the thumbs keep their places
     this.keys(I.padded && !I.touch);
     // Look. A long lens turns slower.
