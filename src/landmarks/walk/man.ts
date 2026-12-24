@@ -18,7 +18,7 @@ export class Man {
   /** Which way he is turned: 0 along the wall, a quarter turn to us, half a turn back. */
   turn = 0; to: number | null = null;
   style = 'plain';
-  /** 1 the way he walks when all is well. */
+  /** 1 the way he walks when all is well, less when he is not sure of himself, more when he is pleased with himself. */
   proud = 1; private k = 0;
   private readonly head = new Float64Array(4); /** Where the head would like to be, besides where it belongs: along the wall, up. */ readonly peek: [number, number] = [0, 0];
   private hx = 0; private hy = 0; private vy = 0; private vx = 0; private old = true;
@@ -60,7 +60,7 @@ export class Man {
       g.x = 0; g.z = -this.S / z; g.y = this.y / z; g.yaw = this.turn; g.vx = 0; g.vz = -this.v / z; g.ground = true; g.style = this.style;
       g.floor = F ? (_x, q) => F(-q * z) / z : null;
       M.update(dt); this.shown.copy(M.body);
-      const free = this.M.playing ? 0 : min(1, abs(this.v) / 0.9) * this.proud; this.k += (free - this.k) * (1 - exp(-7 * dt)); arms(this.shown, this.k, 1.9, 1.35);
+      const free = this.M.playing ? 0 : min(1, abs(this.v) / 0.9) * min(1, this.proud); this.k += (free - this.k) * (1 - exp(-7 * dt)); arms(this.shown, this.k, 1.9 + 0.9 * max(0, this.proud - 1), 1.35 + 0.35 * max(0, this.proud - 1));
     } else { const m = this.sitting!; this.sat += dt; const b = this.shown; b.rest(); m.sample(m.loop ? this.sat % m.length : min(this.sat, m.length), b); b.solve(); if (this.sat < 0.36) { const k = this.sat / 0.36; between(this.was, b, this.mixed, k * k * (3 - 2 * k)); b.copy(this.mixed).solve(); } }
     this.nod(dt); this.point();
   }

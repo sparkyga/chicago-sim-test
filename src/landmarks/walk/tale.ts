@@ -68,7 +68,7 @@ export class Tale {
   private reach(n: number) { if (n > this.stage) { this.g.store.data.counts[STAGE] = n; this.g.store.touch(); } this.g.quests.step(ID, n >= 5 ? 3 : n >= 2 ? 2 : 1); }
   get done() { return this.g.quests.has(ID); }
 
-  reset() { this.tale = null; this.also.length = 0; this.M.show = this.H.show = this.N.show = this.ROW.show = false; this.edge = this.back = 0; this.A = 0; this.up = false; SET.bar = 0; this.count = 0; this.man.look.flower = 0; this.man.look.plain = false; this.man.look.reach = undefined; this.man.held = this.she.held = null; this.M.tint(WHITE); this.ride = { d: 0, on: false, busy: false, lean: 0, wave: 0, t: 0, S: 0 }; this.now = 'nothing'; this.g.claims.give('musicbox', ID); if (!this.done) this.rest(); }
+  reset() { this.tale = null; this.also.length = 0; this.M.show = this.H.show = this.N.show = this.ROW.show = false; this.edge = this.back = 0; this.A = 0; this.up = false; SET.bar = 0; this.count = 0; this.man.proud = 1; this.man.look.flower = 0; this.man.look.plain = false; this.man.look.reach = undefined; this.man.held = this.she.held = null; this.M.tint(WHITE); this.ride = { d: 0, on: false, busy: false, lean: 0, wave: 0, t: 0, S: 0 }; this.now = 'nothing'; this.g.claims.give('musicbox', ID); if (!this.done) this.rest(); }
 
   frame(dt: number) {
     const { g } = this, P = g.player;
@@ -218,7 +218,7 @@ export class Tale {
     }
     if (n < 2) { yield* this.dark(AT.edge, 3044.86, () => hypot(M.at.x - AT.blue[0], M.at.z - AT.blue[1]) < 6 || M.at.z < -3069); yield* this.lap(); this.reach(2); }
     if (n < 3) { yield* this.chase(); this.reach(3); }
-    if (n < 4) { yield* this.along(AT.corner); let been = false; yield* this.dark(AT.corner, 3196.95, () => M.at.z < -3219.4, () => (been || M.at.z > -AT.curb ? null : ((been = true), this.curb()))); yield* this.climbOn(AT.over); this.reach(4); }
+    if (n < 4) { man.proud = 1.8; yield* this.along(AT.corner, 1.55, 'jaunty'); man.proud = 1; /* nobody has ever been so pleased with himself */ let been = false; yield* this.dark(AT.corner, 3196.95, () => M.at.z < -3219.4, () => (been || M.at.z > -AT.curb ? null : ((been = true), this.curb()))); yield* this.climbOn(AT.over); this.reach(4); }
     if (n < 5) { yield* this.flower(); }
     man.look.flower = 1; man.play(X.CARRY(), { upper: true, hold: true }); this.reach(5);
     yield* this.along(AT.turn - 1.3, 1.45); man.M.stop(0.2); yield* this.turn(this.us()); yield* this.play(X.COME()); this.edge = AT.turn; man.play(X.CARRY(), { upper: true, hold: true }); man.go(1.3); while (this.S < AT.turn + 0.7) yield; M.show = false; man.stop(); this.edge = 0;
@@ -230,7 +230,9 @@ export class Tale {
     const { man } = this; this.set('wall', AT.sign, 0.3); man.sit(0.95, X.RUB(), 0.3); yield* this.appear(); this.now = 'sign';
     while (this.far() > 8.5) yield;
     this.now = 'seen'; man.sit(0.95, X.SHH(), this.us()); audio.tone(880, 0.03, 0.2, 'sine', 0, 0.01, 1320); yield* this.wait(X.SHH().length); this.reach(1);
-    yield* this.hop(0.95); yield* this.wait(0.15); yield* this.turn(this.us()); yield* this.play(X.COME()); yield* this.along(AT.edge);
+    yield* this.hop(0.95); yield* this.wait(0.15); yield* this.turn(this.us()); yield* this.play(X.COME());
+    // One foot hurts for the first steps. Then it remembers what it is for.
+    man.proud = 0.1; yield* this.along(AT.sign + 3.4, 0.85, 'tired'); man.proud = 1; yield* this.along(AT.edge);
   }
 
   /** On a lap over the rest of the lot: thirty metres in three seconds. */
