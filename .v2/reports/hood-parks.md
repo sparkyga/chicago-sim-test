@@ -19,7 +19,7 @@ Branch `claude/v2-hood-parks`. Code: `src/landmarks/hoods/parks*.ts`, `src/world
 | Archery range | outline on the map | targets, line, ropes, benches, club house | 1 | 6 (layout guessed) |
 | Six playgrounds, three training spots | map, one list, one article | towers with slides, swings, nets, fences with gates, wood chips | 1 | 7 (shape of the towers is ours) |
 | Trail north of Fullerton | map, photos of the trail | paint, lane signs, 18 mileposts | 4 | 8 |
-| Paths | map | 476 lamps and 257 benches where there were none, 16 fountains, 9 picnic groves, 7 map boards, 8 name boards | 4 | 7 (spacing guessed) |
+| Paths | map | 444 lamps and 243 benches where there were none, none around the south pond (triangles), 16 fountains, 9 picnic groves, 7 map boards, 8 name boards | 4 | 7 (spacing guessed) |
 | Small houses | map | names, doors, hatches at eight houses; eight pages | 3 | 6 (no photos) |
 | Small sculptures | map, short texts | Curve XXII, Chevron, passenger pigeon, lemon tree, Starlight, mountain lions, relic of the fire, finial, Kennison's boulder | 0 | 6 (only hinted at; most without a photo) |
 | Golf course, bird sanctuary, harbor | map | pins and tees, hides, two cranes, four plates on the old shoreline | 3 | 6 |
@@ -46,5 +46,7 @@ Passed on this branch: `pins`, `visit`, `parks`, `memorials`, `free`, `finder`, 
 `houses` on the first hand-in: "1558,1092.2 grounds:clark", the tennis courts on the roof at Clark Street, are not in `src/world/hung.ts`. It passes without the park's places. The same courts with the same geometry stand there without them, so I take it that the order in which the suite visits places changed and shows an old gap; that is likely, not proven. The line for `hung.ts` would be `[1558, 1092.2], // grounds:clark`.
 
 Cost: 4,000 to about 40,000 triangles of the park's own things loaded at once at eight busy places. A statue has 6,000 to 16,000 (Franklin with the beds 20,000), more than the 6,000 the brief allows for a place people come to see; the older bronzes have 29,000 to 63,000.
+
+Suite `skyline` 8/8. The most triangles together are around the south pond, where 150,000 are allowed; it counts 147,058 there, 146,808 before the park was worked on.
 
 Pictures: `hood-parks-1.jpg` (monuments), `hood-parks-2.jpg` (fields, playgrounds, trail).
