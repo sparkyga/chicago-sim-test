@@ -473,7 +473,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .w820 .hintline { display: none; }
 /* No room between the corners: a title stands below them. */
 body:not(.is-touch) .w820 .arrive { top: calc(18px + (max(var(--tl), var(--tr)) + 12px) * var(--ui)); }
-.h560 .note:nth-last-child(n+3), .h480 .note:nth-last-child(n+2) { display: none; }
+.h560 .notes .note:nth-last-child(n+3), .h480 .notes .note:nth-last-child(n+2), .h480 .mid:has(> .note:not([hidden])) .notes { display: none; } /* the message that stays, such as "Loading this block", is no child of .notes and goes before them */
 .w1360 .mid { bottom: calc(74px * var(--ui)); }
 /* The panel of a vehicle or a game needs the corner, so messages move above it. */
 /* The box with the keys ends where the messages begin. In a narrower window they stand above it. */
@@ -678,7 +678,7 @@ body:not(.is-touch) .w1360.aloft:not(:has(.ask:not([hidden]))) .mid { bottom: au
   .is-touch .h640:has(.ask:not([hidden])) :is(.bl, .tl) { visibility: hidden; }
   .is-touch .h640:not(:has(.ask:not([hidden]))) .mid { --r: calc(74px * var(--ui)); }
   /* With an errand or the tutorial in the middle there is room for one line above it, in place of the speed. */
-  .is-touch .h640 .mid:has(:is(.job, .task):not([hidden])) .note:nth-last-child(n+2) { display: none; }
+  .is-touch .h640 .mid:has(:is(.job, .task):not([hidden])) .notes .note:nth-last-child(n+2) { display: none; }
   .is-touch .h640:has(.mid .note):has(:is(.job, .task):not([hidden])) .br { visibility: hidden; }
 }
 /* Who rides or flies is right where words would stand above three rows of buttons. They go up into the sky then, left of the keys. What can be tapped stays below. */
@@ -686,7 +686,7 @@ body:not(.is-touch) .w1360.aloft:not(:has(.ask:not([hidden]))) .mid { bottom: au
   .is-touch:not(.playing) .hud:has(.pads > :nth-child(5)):not(:has(:is(.prompt, .ask):not([hidden]))) .mid { --r: calc(84px * var(--ui)); bottom: auto; top: calc(var(--edge) + (var(--head) + var(--br) + 15px) * var(--ui) + env(safe-area-inset-top)); transform-origin: 0 0; }
   .is-touch:not(.playing) .hud:has(.pads > :nth-child(5)):has(.mid :is(.note, .job:not([hidden]), .task:not([hidden]))) .arrive { bottom: calc((var(--floor) + 12px) * var(--ui) + env(safe-area-inset-bottom)); }
 }
-@media (orientation: portrait) { .is-touch .mid:has(.task:not([hidden])) .note:nth-last-child(n+2) { display: none; } }
+@media (orientation: portrait) { .is-touch .mid:has(.task:not([hidden])) .notes .note:nth-last-child(n+2) { display: none; } }
 /* A small game has the screen of a phone to itself: only the clock, its own panel and its buttons stay. */
 .is-touch.playing .hud :is(.mini, .xp, .topkeys, .tl) { display: none; }
 .is-touch.playing .br { top: calc(var(--edge) + env(safe-area-inset-top)); right: auto; left: calc(var(--edge) + env(safe-area-inset-left)); justify-items: start; transform-origin: 0 0; }
