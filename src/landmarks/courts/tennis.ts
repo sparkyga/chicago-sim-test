@@ -322,7 +322,7 @@ export class Tennis {
   private update(dt: number) {
     const { g } = this, input = g.input, r = this.rally, f = this.frame!, y = this.yard!, P = g.player;
     this.t += dt;
-    // Pressed right after a rally it counts a moment later: a tap that does nothing looks broken.
+    // Pressed right after a rally it counts a moment later (see quit): a tap that does nothing looks broken.
     if (input.hit('KeyE')) { input.eat('KeyE'); this.leaving = true; }
     if (this.leaving && this.quit(y)) return;
     let [mx, mz] = input.move();
@@ -390,7 +390,8 @@ export class Tennis {
   private leaving = false;
   private quit(y: Yard) {
     const { g } = this, r = this.rally, n = this.row(y);
-    if (r.phase === 'over' && r.t - r.since < (r.done ? 0.8 : 0.6)) return false;
+    // Between two points of a match a hasty press is forgotten: nobody throws it away by accident. Otherwise it counts as soon as the moment has passed.
+    if (r.phase === 'over' && r.t - r.since < (r.done ? 0.8 : 0.6)) { if (r.mode === 'points' && !r.done) this.leaving = false; return false; }
     this.leaving = false;
     if (r.mode === 'points' && !r.done && n && r.pts[0] < r.pts[1]) { void this.sure(y, n); return false; }
     g.act = null; this.end(); return true;
