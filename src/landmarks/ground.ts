@@ -8,19 +8,21 @@ import { split } from './wrigley/ground';
 type XZ = [number, number];
 
 /** Changes what the ground is made of inside an outline, where the map has it wrong: `to` says which class becomes which other one, and
- *  everything else stays. The edge is cut along the outline. Call it while the module registers, before any chunk loads. */
-export function repave(g: Game, ring: XZ[], to: Record<number, number>) {
+ *  everything else stays. The edge is cut along the outline. With `looks` only the picture changes, while routes and steps go on as before.
+ *  Call it while the module registers, before any chunk loads. */
+export function repave(g: Game, ring: XZ[], to: Record<number, number>, looks = false) {
   const R = new Float32Array(ring.flat()), X = ring.map((q) => q[0]), Z = ring.map((q) => q[1]), box = [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)];
   g.world.onChunk.push((c, on) => {
     if (!on || c.x0 > box[1] || c.x0 + 256 < box[0] || c.z0 > box[3] || c.z0 + 256 < box[2]) return;
     for (const o of c.group.children) if (o instanceof THREE.Mesh && !(o instanceof THREE.InstancedMesh) && o.geometry.getAttribute('cls') && o.geometry.getAttribute('normal')) cut(o.geometry, c, ring, R, box, to);
-    raster(c, ring, box, to);
+    if (!looks) raster(c, ring, box, to);
   });
 }
 
-/** Low ground inside an outline becomes open lake: breakwaters which the map fills in, although only their piles stand in the water. */
-export function flood(g: Game, ring: XZ[], from: number[]) {
-  const R = new Float32Array(ring.flat()), X = ring.map((q) => q[0]), Z = ring.map((q) => q[1]), box = [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], to = Object.fromEntries(from.map((k) => [k, C.LAKE]));
+/** Low ground inside an outline becomes open water: breakwaters and piers which the map fills in, although only their piles stand in it. The
+ *  lake is at 0, a pond has its own class and level. */
+export function flood(g: Game, ring: XZ[], from: number[], water: number = C.LAKE, level = 0, looks = false) {
+  const R = new Float32Array(ring.flat()), X = ring.map((q) => q[0]), Z = ring.map((q) => q[1]), box = [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], to = Object.fromEntries(from.map((k) => [k, water]));
   g.world.onChunk.push((c, on) => {
     if (!on || c.x0 > box[1] || c.x0 + 256 < box[0] || c.z0 > box[3] || c.z0 + 256 < box[2]) return;
     const M = c.group.children.filter((o): o is THREE.Mesh => o instanceof THREE.Mesh && !(o instanceof THREE.InstancedMesh) && !!o.geometry.getAttribute('cls')), land = M.find((o) => o.geometry.getAttribute('normal')), lake = M.find((o) => !o.geometry.getAttribute('normal'));
@@ -29,13 +31,41 @@ export function flood(g: Game, ring: XZ[], from: number[]) {
     cut(land.geometry, c, ring, R, box, to, wet);
     if (wet.length) {
       const W = lake.geometry, P = W.getAttribute('position').array as Float32Array, K = W.getAttribute('cls').array as Uint8Array, I = W.index!.array, pos: number[] = [], idx: number[] = [], n = K.length;
-      for (const e of wet) { const o = n + pos.length / 3; for (const p of e) pos.push(p[0] - c.x0, 0, p[2] - c.z0); for (let j = 1; j + 1 < e.length; j++) idx.push(o, o + j, o + j + 1); }
-      const q = new Float32Array(P.length + pos.length), k = new Uint8Array(n + pos.length / 3).fill(C.LAKE), i = new Uint32Array(I.length + idx.length);
+      for (const e of wet) { const o = n + pos.length / 3; for (const p of e) pos.push(p[0] - c.x0, level, p[2] - c.z0); for (let j = 1; j + 1 < e.length; j++) idx.push(o, o + j, o + j + 1); }
+      const q = new Float32Array(P.length + pos.length), k = new Uint8Array(n + pos.length / 3).fill(water), i = new Uint32Array(I.length + idx.length);
       q.set(P); q.set(pos, P.length); k.set(K); i.set(I); i.set(idx, I.length);
       W.setAttribute('position', new THREE.BufferAttribute(q, 3)); W.setAttribute('cls', new THREE.BufferAttribute(k, 1)); W.setIndex(new THREE.BufferAttribute(i, 1));
     }
-    raster(c, ring, box, to);
+    if (wet.length) banks(land.geometry, c, R, wet, to, level);
+    if (!looks) raster(c, ring, box, to);
   });
+}
+
+/** Class of the ground in a chunk, as it is now. */
+const ground = (c: Chunk, x: number, z: number) => { const u = Math.floor((x - c.x0) * 2), v = Math.floor((z - c.z0) * 2); return c.cls && u >= 0 && v >= 0 && u < 512 && v < 512 ? c.cls[v * 512 + u] : C.LAKE; };
+/** Earth along the edges where new water meets ground that stays. */
+function banks(G: THREE.BufferGeometry, c: Chunk, R: Float32Array, wet: V[][], to: Record<number, number>, level: number) {
+  const seen = new Map<string, [V, V] | null>(), at = (p: V) => `${Math.round(p[0] * 25)},${Math.round(p[2] * 25)}`, pos: number[] = [], nrm: number[] = [], idx: number[] = [];
+  for (const e of wet) e.forEach((p, i) => { const q = e[(i + 1) % e.length], a = at(p), b = at(q); if (a === b) return; const k = a < b ? `${a}|${b}` : `${b}|${a}`; seen.set(k, seen.has(k) ? null : [p, q]); });
+  const n0 = G.getAttribute('position').count;
+  for (const v of seen.values()) {
+    if (!v) continue;
+    const [p, q] = v, l = Math.hypot(q[0] - p[0], q[2] - p[2]), nx = (q[2] - p[2]) / l, nz = -(q[0] - p[0]) / l, mx = (p[0] + q[0]) / 2, mz = (p[2] + q[2]) / 2;
+    // Which side of the edge is outside is told by the ground class there.
+    for (const s of [1, -1]) {
+      const k = [0.3, 0.6, 0.9, 1.2].map((e) => { const x = mx + nx * e * s, z = mz + nz * e * s, k = ground(c, x, z); return to[k] !== undefined && inRing(R, x, z) ? -1 : k; }).find((k) => k >= 0);
+      if (k === undefined || isWater(k)) continue;
+      const o = n0 + pos.length / 3, [a, b] = s > 0 ? [p, q] : [q, p];
+      for (const [t, y] of [[a, level - 1], [b, level - 1], [b, b[1]], [a, a[1]]] as [V, number][]) { pos.push(t[0] - c.x0, y, t[2] - c.z0); nrm.push(-nx * s * 127, 0, -nz * s * 127, 0); }
+      idx.push(o, o + 1, o + 2, o, o + 2, o + 3);
+      break;
+    }
+  }
+  if (!pos.length) return;
+  const P = G.getAttribute('position').array as Float32Array, N = G.getAttribute('normal').array as Int8Array, K = G.getAttribute('cls').array as Uint8Array, I = G.index!.array, m = pos.length / 3;
+  const p = new Float32Array(P.length + pos.length), n = new Int8Array(N.length + nrm.length), k = new Uint8Array(K.length + m).fill(C.DIRT), i = new Uint32Array(I.length + idx.length);
+  p.set(P); p.set(pos, P.length); n.set(N); n.set(nrm, N.length); k.set(K); i.set(I); i.set(idx, I.length);
+  G.setAttribute('position', new THREE.BufferAttribute(p, 3)); G.setAttribute('normal', new THREE.BufferAttribute(n, 4, true)); G.setAttribute('cls', new THREE.BufferAttribute(k, 1)); G.setIndex(new THREE.BufferAttribute(i, 1));
 }
 
 type V = number[]; // x, y, z, nx, ny, nz
@@ -46,7 +76,10 @@ function cut(G: THREE.BufferGeometry, c: Chunk, ring: XZ[], R: Float32Array, box
   let gone = 0;
   for (let t = 0; t < I.length; t += 3) {
     const a = I[t], b = I[t + 1], d = I[t + 2], k = to[K[d]];
-    if (wet && N[a * 4 + 1] < 60 && inRing(R, (P[a * 3] + P[b * 3] + P[d * 3]) / 3 + c.x0, (P[a * 3 + 2] + P[b * 3 + 2] + P[d * 3 + 2]) / 3 + c.z0)) { gone++; continue; }
+    if (wet && K[a] === C.WALL && N[a * 4 + 1] < 60) { // a face of the shore goes if the ground behind it does
+      const x = (P[a * 3] + P[b * 3] + P[d * 3]) / 3 + c.x0, z = (P[a * 3 + 2] + P[b * 3 + 2] + P[d * 3 + 2]) / 3 + c.z0;
+      if (inRing(R, x, z) && [0.3, 0.6].some((e) => to[ground(c, x - (N[a * 4] / 127) * e, z - (N[a * 4 + 2] / 127) * e)] !== undefined)) { gone++; continue; }
+    }
     if (k === undefined || N[a * 4 + 1] < 60) { idx.push(a, b, d); continue; } // kerbs and banks stay
     const v = [a, b, d], x = v.map((i) => P[i * 3] + c.x0), z = v.map((i) => P[i * 3 + 2] + c.z0), x0 = Math.min(...x), x1 = Math.max(...x), z0 = Math.min(...z), z1 = Math.max(...z);
     if (x1 < box[0] || x0 > box[1] || z1 < box[2] || z0 > box[3]) { idx.push(a, b, d); continue; }

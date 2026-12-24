@@ -4,6 +4,7 @@ import { edgeAt, LIGHT, pierAt, PIER_LENGTH } from '../../src/landmarks/exterior
 import { trailAt } from '../../src/landmarks/exteriors/lakefront';
 import { oakAt } from '../../src/landmarks/exteriors/oakbeach';
 import { PASSERELLE as B, deck } from '../../src/landmarks/exteriors/passerelle';
+import { BRIDGE, crown, shore, WALK_LENGTH, walkAt, walkHeight } from '../../src/landmarks/exteriors/southpond';
 import { C } from '../../src/world/classes';
 
 const s = await boot({ radius: 260, settings: { life: 0 } }), { player: P, world: W } = s, t = suite('parks');
@@ -74,6 +75,25 @@ const jolt = (way) => way.reduce((m, q, i) => (i ? Math.max(m, Math.abs(q[1] - w
   t.ok(!wet && hit > 1 && hit < 9 && !swim.bad, `the breakwater is a row of piles in open water, and one can swim between them${wet ? `, ${wet} points dry` : ''}, ${hit} hits${swim.bad}`);
   await s.put(1800, 275, 0); const j = walk([[1838, 252], [1880, 225], [1918, 194.5]]); t.ok(!j.bad && Math.abs(P.y - 2.34) < 0.1, `a jetty leads from the sand out to it${j.bad}`);
 }
+{ // The boardwalk around the South Pond: all the way around at a run, on boards, never deeper than the boards say.
+  const stuck = [], off = [], jump = [];
+  for (let q = 1; q < WALK_LENGTH - 2; q += 54) {
+    await s.go(...walkAt(q)); await s.put(...walkAt(q), 0, 6);
+    const leg = walk(Array.from({ length: 18 }, (_, i) => walkAt(Math.min(WALK_LENGTH - 1.5, q + (i + 1) * 3))), ['KeyW', 'ShiftLeft']); if (leg.bad) stuck.push(leg.bad); jump.push(jolt(leg.way));
+    for (let i = 0; i < 54; i += 6) if (q + i < WALK_LENGTH && Math.abs(W.floor(...walkAt(q + i), 6.6).y - walkHeight(q + i)) > 0.05) off.push((q + i).toFixed(0));
+  }
+  t.ok(!stuck.length && !off.length && Math.max(...jump) < 0.12, `the boardwalk goes all the way around the pond, ${WALK_LENGTH.toFixed(0)} m, no bump over ${Math.max(...jump).toFixed(2)} m${stuck.join(';')}${off.length ? ` other ground at ${off.join(', ')} m` : ''}`);
+  // Over the bridge from the farm to the zoo side, and under it on the boards.
+  const c = Math.cos(BRIDGE.a), q = Math.sin(BRIDGE.a), at = (x, z) => [BRIDGE.x + x * c + z * q, BRIDGE.z - x * q + z * c];
+  await s.go(...at(0, 0)); await s.put(...at(-30, 0), 0, 9); const over = walk([at(-24, 0), at(0, 0), at(24, 0), at(30, 0)]);
+  t.ok(!over.bad && Math.abs(Math.max(...over.way.map((v) => v[1])) - crown(0)) < 0.05 && jolt(over.way) < 0.25, `over the bridge, ${crown(0).toFixed(1)} m up${over.bad}`);
+  const under = [at(-9, 0), at(11, 0)].map(([x, z]) => W.floor(x, z, 6).y); t.ok(under.every((y) => y < 5), 'and the boards pass under it');
+  // Whoever falls into the pond gets out again: over the bank, or at a deck.
+  const wet = []; for (const [x, z] of [[1385, 110], [1404, 190], [1430, 330], [1480, 300], [1530, 370]]) { await s.go(x, z); await s.put(x, z, 0); if (shore(x, z) > 0) wet.push(`${x},${z} is dry`); let best = null; for (let a = 0; a < 6.28; a += 0.2) for (let d = 2; d < 60; d += 1) { const X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d; if (shore(X, Z) > 1.6 && (!best || d < best[2])) best = [X, Z, d]; } const r = walk([[best[0], best[1]]], ['KeyW'], 40); if (r.bad) wet.push(r.bad); }
+  t.ok(!wet.length, `and out of the pond${wet.join(';')}`);
+  // Through the Honeycomb.
+  await s.go(1463, 240); await s.put(1466.3, 249.5, 0, 6); const h = walk([[1462.85, 240.3], [1459.6, 230]]); t.ok(!h.bad && jolt(h.way) < 0.3, `through the Honeycomb from end to end${h.bad}`);
+}
 { // The café at Oak Street: in by the gate from the sand, up on the octagon, along the bar, and out by the trail.
   await s.put(...oakAt(11, -24), 0);
   const a = walk([oakAt(11, -19), oakAt(8.2, -12.6), oakAt(3.4, -10.2), oakAt(0.3, -10.2)]), up = P.y - W.surface(P.x, P.z).y;
@@ -84,7 +104,7 @@ const jolt = (way) => way.reduce((m, q, i) => (i ? Math.max(m, Math.abs(q[1] - w
   t.ok(l === 'Climb the lifeguard chair' && high > 2.3 && !s.game.act, `a lifeguard chair to climb, eyes ${high.toFixed(1)} m up`);
 }
 { // What the new places weigh.
-  const weigh = (re) => { let tris = 0, calls = 0; for (const [id, b] of s.game.sites.live) if (re.test(id)) b.root?.traverse((o) => { if (!o.isMesh) return; calls++; const g = o.geometry; tris += ((g.index ? g.index.count : g.attributes.position.count) / 3) * (o.isInstancedMesh ? o.count : 1); }); return [tris, calls]; };
-  for (const [name, x, z, re] of [['Oak Street Beach', 2330, 2005, /^ext:oak/], ['the passerelle', 1861, 516, /^ext:passerelle/], ['the promenade', 2052, 1290, /^ext:(promenade|slabs|seawall|share|trail|quay)/], ['the pier', 2440, 690, /^ext:(pier|piles|jetty)/]]) { await s.put(x, z, 0, 12); const [n, c] = weigh(re); t.ok(n > 500 && n < 9e4 && c <= 24, `${name}: ${Math.round(n / 100) / 10} thousand triangles in ${c} draw calls`); }
+  const weigh = (re) => { let tris = 0, calls = 0; for (const [id, b] of s.game.sites.live) if (re.test(id)) b.root?.traverse((o) => { if (!o.isMesh || !o.visible) return; calls++; const g = o.geometry; tris += ((g.index ? g.index.count : g.attributes.position.count) / 3) * (o.isInstancedMesh ? o.count : 1); }); return [tris, calls]; };
+  for (const [name, x, z, re] of [['Oak Street Beach', 2330, 2005, /^ext:oak/], ['the passerelle', 1861, 516, /^ext:passerelle/], ['the promenade', 2052, 1290, /^ext:(promenade|slabs|seawall|share|trail|quay)/], ['the pier', 2440, 690, /^ext:(pier|piles|jetty)/], ['the South Pond', 1448, 262, /^ext:(reeds|boards|pond|honeycomb)/]]) { await s.put(x, z, 0, 12); const [n, c] = weigh(re), big = name === 'the South Pond'; t.ok(n > 500 && n < (big ? 1.25e5 : 9e4) && c <= (big ? 36 : 24), `${name}: ${Math.round(n / 100) / 10} thousand triangles in ${c} draw calls`); }
 }
 t.done();
