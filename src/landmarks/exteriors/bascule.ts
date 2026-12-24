@@ -11,7 +11,9 @@ import type { XZ } from './roofs';
  *  the bridge was built standing open while trains ran beneath. Drawn after photographs; the sizes are those of the leaf and what the photographs make of
  *  them. In its frame x runs along the tracks from the heel to the north, z to the east, and y is the height above the lake. */
 export const HEEL = { x: -1688.23, z: -244.17, a: 1.8986 };
-const G = M.STEEL, CUT = M.CONCRETE, Q = Math.PI / 2, LOW = 7, HIGH = 16.6, P = 9.45, Z = 6.8, RAIL = 8.3, STEEL = 0x453b3d, RUST = 0x74503f, BROWN = 0x5e4a46, CEMENT = 0xcbc8bf;
+/** Length of a field of the leaf, and the height of the rails. */
+export const P = 9.45, RAIL = 8.3;
+const G = M.STEEL, CUT = M.CONCRETE, Q = Math.PI / 2, LOW = 7, HIGH = 16.6, Z = 6.8, STEEL = 0x453b3d, RUST = 0x74503f, BROWN = 0x5e4a46, CEMENT = 0xcbc8bf;
 /** The axle on the tower, and round it the frame that carries the slabs. Axle, apex, first upper joint and heel make a parallelogram, so that leaf and frame turn as one. */
 const AXLE: XZ = [-18, 23], APEX: XZ = [AXLE[0] + P, AXLE[1] + HIGH - LOW], KNEE: XZ = [-25, 32.4], TAIL: XZ = [-42.4, 26.9], INNER: XZ = [-29.6, 23.7];
 const low = (i: number): XZ => [i * P, LOW], high = (i: number): XZ => [i * P, HIGH];
@@ -95,7 +97,8 @@ function bascule(k: Kit) {
     }
   }
   F.done();
-  // Solid: both sides of the leaf, the frame, the slabs.
+  // Solid: both sides of the leaf, the frame, the slabs, and what hangs over the rails: the cross frames and the machine room.
+  for (let i = 1; i < 6; i++) p.block([[i * P - 0.25, -Z], [i * P + 0.25, -Z], [i * P + 0.25, Z], [i * P - 0.25, Z]], HIGH - 2.45, HIGH + 0.3); p.block([[-28.2, -Z], [-18.2, -Z], [-18.2, Z], [-28.2, Z]], 16.2, 19.9);
   for (const z of [-Z, Z]) { p.fence(0, z, 56.7, z, 6.4, 9.6); p.fence(P, z, P * 5, z, 9.6, 17); p.fence(0.6, z, P, z, 9.6, 12); p.fence(P * 5, z, 56, z, 9.6, 12); p.fence(-17.5, z, -7, z, 21, 33); p.fence(-29, z, -17, z, 15.6, 33); p.fence(-3, z, 8.6, z, 17, 24); p.fence(-8, z, -3, z, 24, 32); p.block([[-44.4, z - 0.95], [-30.2, z - 0.95], [-30.2, z + 0.95], [-44.4, z + 0.95]], 14.5, 27); }
   for (const [x, z, r, h] of [[4.4, -9.6, 1, 2.3], [4.2, 9.9, 1.1, 2.4], [6.4, -9.2, 0.7, 1.7], [51.4, -9.7, 1, 2.1], [51, 9.8, 0.9, 2]]) { const [X, , Y] = p.world(x, 0, z); piles(k, X, Y, r, h, Math.round(x * 7 + z)); }
   p.frame(); weeds(D, -35, -6, -8.4, 8.4, (x, z) => p.under(x, z), 90, 16, 0.6);
