@@ -9,7 +9,7 @@ import { group, type Kit } from './kit';
  *  mapped ones; where exactly the water starts and how high the land is comes from the ground as the game draws it. */
 
 /** Quays as flat lists of x and z, and their kinds in even parts: s steel sheet piling, t timber piles, c concrete. */
-export const QUAYS: [string, number[]][] = [
+const QUAYS: [string, number[]][] = [
   ['c', [-2761.6, -1381.8, -2799.3, -1464.9, -2801.4, -1466.4, -2807.3, -1468.5, -2826.8, -1473.9, -2829.8, -1474.3, -2831.3, -1473.9, -2832, -1473]],
   ['s', [-2545.9, -1311.1, -2517.8, -1168.8, -2454.9, -972.5, -2443.5, -959.1, -2357.8, -932.4]],
   ['s', [-2357.8, -932.4, -2235, -892.8, -2130.2, -820.4, -2058, -765.8, -2048.3, -757.7, -2042.4, -750.9, -2030.2, -731.2, -2016.9, -704.9]],
@@ -74,9 +74,9 @@ function quay(k: Kit, L: number[], from: number, to: number, kinds: string, seed
   const W = k.g.world, p = k.at(k.x, k.z, 0, 0), D = p.draw, F = paving(k), rnd = dice(seed), total = span(L), land = (x: number, z: number) => { k.look(x, z); const f = W.surface(x, z); return f.water ? null : f.y; };
   type Post = Stop & { nx: number; nz: number; e: number; edge: number; far: number[]; cls: number; t: number; d: number; g: number; kind: string };
   const all: (Post | null)[] = along(L, 1, from, to).map((q) => {
-    // The water lies on one side. The waterline is where the drawn land ends, up to 3 m off the mapped line.
-    let n: [number, number] | null = null; for (const r of [2.5, 4, 1.5]) for (const t of [1, -1]) if (!n && land(q.x - q.uz * t * r, q.z + q.ux * t * r) === null && land(q.x + q.uz * t * r, q.z - q.ux * t * r) !== null) n = [-q.uz * t, q.ux * t]; if (!n) return null;
-    let e = NaN; for (let d = 3.4; d > -3.4; d -= 0.2) if (land(q.x + n[0] * d, q.z + n[1] * d) !== null) { e = d + 0.1; break; } // of a raster of half metres if (e !== e || e > 3.2) return null;
+    // The water lies on one side. The waterline is where the drawn land ends, mostly within 3 m of the mapped line, of a raster of half metres.
+    let n: [number, number] | null = null, e = NaN; for (const r of [2.5, 4, 1.5, 5.5, 7]) for (const t of [1, -1]) if (!n && land(q.x - q.uz * t * r, q.z + q.ux * t * r) === null && land(q.x + q.uz * t * r, q.z - q.ux * t * r) !== null) { n = [-q.uz * t, q.ux * t]; for (let d = Math.max(3.4, r); d > -3.4; d -= 0.2) if (land(q.x + n[0] * d, q.z + n[1] * d) !== null) { e = d + 0.1; break; } }
+    if (!n || e !== e) return null;
     for (const d of [-1.4, -0.4, 0.6, 1.6]) if (gangway(W, q.x + n[0] * (e + d), q.z + n[1] * (e + d))) return null;
     const at = (d: number) => land(q.x + n![0] * (e - d), q.z + n![1] * (e - d)) ?? 0, cls = W.surface(q.x + n[0] * (e - 2.6), q.z + n[1] * (e - 2.6)).cls;
     return { ...q, nx: n[0], nz: n[1], e, edge: Math.max(at(0.3), at(0.6)), far: [0.8, 1.4, 2, 2.8, 3.6, 4.6].map(at), cls, t: 0, d: 0, g: 0, kind: kinds[Math.min(kinds.length - 1, Math.floor((q.s / total) * kinds.length))] };
@@ -86,26 +86,31 @@ function quay(k: Kit, L: number[], from: number, to: number, kinds: string, seed
   // Tops go in level lengths of 12 m. A wall that can be climbed today stays one that can be climbed.
   for (let b = 0; b < line.length; b += 12) { const v = line.slice(b, b + 12).filter((q): q is Post => !!q); if (!v.length) continue; const s = (f: (q: Post) => number) => v.map(f).sort((a, c) => a - c), edge = s((q) => q.edge), back = s((q) => q.far[2]), hi = edge[Math.floor(edge.length * 0.85)]; const t = hi > REACH ? Math.min(3, hi + 0.12) : Math.min(REACH, Math.max(0.85, hi + 0.08, Math.min(back[v.length >> 1], REACH))); for (const q of v) q.t = Math.round(t * 20) / 20; }
   for (const q of line) if (q) { q.d = 4.6; q.g = q.far[5]; for (let i = 0; i < 6; i++) if (q.far[i] >= q.t - 0.03) { q.d = [0.8, 1.4, 2, 2.8, 3.6, 4.6][i]; q.g = q.far[i]; break; } if (q.g < q.t - 0.5) { q.d = 1.4; q.g = q.far[1]; } }
+  // What lies behind the wall is one kind of ground for a stretch, and joins the slope in an even line.
+  const even = line.map((q, i) => { if (!q) return null; const L3 = Array.from({ length: 7 }, (_, j) => line[i - 3 + j]).filter((o): o is Post => !!o && o.t === q.t), S = Array.from({ length: 13 }, (_, j) => line[i - 6 + j]).filter((o): o is Post => !!o), kinds = S.map((o) => (isWater(o.cls) || o.cls === C.WOODS || o.cls === C.NONE ? C.DIRT : o.cls)), count = (c: number) => kinds.filter((o) => o === c).length; return { d: L3.reduce((a, o) => a + o.d, 0) / L3.length, g: L3.reduce((a, o) => a + o.g, 0) / L3.length, cls: kinds.reduce((m, c) => (count(c) > count(m) ? c : m)) }; });
+  line.forEach((q, i) => { if (q && even[i]) Object.assign(q, even[i]); });
   const P = (q: Post, d: number, y: number, a = 0) => [q.x + q.nx * (q.e + 0.34 + d) + q.ux * a - k.x, y, q.z + q.nz * (q.e + 0.34 + d) + q.uz * a - k.z], world = (v: number[]) => [v[0] + k.x, v[1], v[2] + k.z];
   let last = '';
   for (let i = 0; i + 1 < line.length; i++) {
     const A = line[i], B = line[i + 1]; if (!A || !B || Math.hypot(P(A, 0, 0)[0] - P(B, 0, 0)[0], P(A, 0, 0)[2] - P(B, 0, 0)[2]) > 2.4) { last = ''; continue; }
-    const t = A.t, right = A.nx * -A.uz + A.nz * A.ux > 0, face = (a: number[], b: number[], y0: number, y1: number, c: number, code: number) => { const [u, v] = right ? [a, b] : [b, a]; D.quad([u[0], y0, u[2]], [v[0], y0, v[2]], [v[0], y1, v[2]], [u[0], y1, u[2]], c, code); }, mix = (f: number, d: number) => { const a = P(A, d, 0), b = P(B, d, 0); return [a[0] + (b[0] - a[0]) * f, 0, a[2] + (b[2] - a[2]) * f]; };
+    const t = A.t, right = A.nx * -A.uz + A.nz * A.ux > 0, face = (a: number[], b: number[], y0: number, y1: number, c: number, code: number) => { const [u, v] = right ? [a, b] : [b, a]; D.quad([u[0], y0, u[2]], [v[0], y0, v[2]], [v[0], y1, v[2]], [u[0], y1, u[2]], c, code); }, mix = (f: number, d: number) => { const a = P(A, d, 0), b = P(B, d, 0); return [a[0] + (b[0] - a[0]) * f, 0, a[2] + (b[2] - a[2]) * f]; }, lid = (...o: [number[], number[], number[], number[], number, number]) => { const [a, b, c, d] = o.slice(0, 4).map((q) => [(q as number[])[0], t + 0.03, (q as number[])[2]]); if (right) D.quad(a, b, c, d, o[4], o[5]); else D.quad(d, c, b, a, o[4], o[5]); };
     if (A.kind === 's') {
-      const c = pick(RUST, rnd()), v = [mix(0, 0), mix(0.2, 0), mix(0.34, 0.27), mix(0.72, 0.27), mix(0.86, 0), mix(1, 0)]; for (let j = 0; j < 5; j++) { if (j === 4 || j === 0) { face(v[j], v[j + 1], -1.4, t, j ? c : 0x5d3f30, M.STEEL); continue; } face(v[j], v[j + 1], -1.4, 0.32, WET, M.STEEL); face(v[j], v[j + 1], 0.32, t, c, M.STEEL); }
-      const a = P(A, 0.34, 0), b = P(B, 0.34, 0), e = P(A, -0.12, 0), f = P(B, -0.12, 0); face(a, b, t - 0.2, t + 0.03, 0x5a4235, M.STEEL); D.quad([a[0], t + 0.03, a[2]], [b[0], t + 0.03, b[2]], [f[0], t + 0.03, f[2]], [e[0], t + 0.03, e[2]], 0x7a5a45, M.STEEL, true);
+      const c = pick(RUST, rnd()), v = [mix(0, 0), mix(0.2, 0), mix(0.34, 0.27), mix(0.72, 0.27), mix(0.86, 0), mix(1, 0)]; for (let j = 0; j < 5; j++) { if (j === 4 || j === 0) { face(v[j], v[j + 1], -1.4, t, j ? c : 0x5d3f30, M.STEEL); continue; } face(v[j], v[j + 1], 0.3, t, c, M.STEEL); }
+      face(mix(0.2, 0.28), mix(0.86, 0.28), -1.4, 0.32, WET, M.STEEL); // under the waterline nobody sees the folds
+      const a = P(A, 0.34, 0), b = P(B, 0.34, 0), e = P(A, -0.12, 0), f = P(B, -0.12, 0); face(a, b, t - 0.2, t + 0.03, 0x5a4235, M.STEEL); lid(a, b, f, e, 0x7a5a45, M.STEEL);
     } else if (A.kind === 't') {
-      for (let j = 0; j < 3; j++) { const m = mix((j + 0.5) / 3, 0.12), h = t + 0.04 + rnd() * 0.3, r = 0.16 + rnd() * 0.03, c = pick(WOOD, rnd()); D.cyl(m[0], m[2], 0.25, h, r, r * 0.94, 6, c, M.BOARDS); D.cyl(m[0], m[2], -1.4, 0.25, r + 0.01, r + 0.01, 6, WET, 0, false); }
-      for (const [y, w] of [[t * 0.66, 0.07], [t * 0.66 + 0.09, 0.07], [t * 0.66 + 0.18, 0.07]]) { const a = mix(0, 0.31), b = mix(1, 0.31); D.beam([a[0], y - 0.02 * (i % 2), a[2]], [b[0], y - 0.02 * ((i + 1) % 2), b[2]], w, 0x4a3529, M.STEEL); }
+      for (let j = 0; j < 3; j++) { const m = mix((j + 0.5) / 3, 0.12), h = t + 0.04 + rnd() * 0.3, r = 0.16 + rnd() * 0.03, c = pick(WOOD, rnd()); D.cyl(m[0], m[2], 0.12, h, r, r * 0.94, 5, c, M.BOARDS); }
+      face(mix(0, 0.27), mix(1, 0.27), -1.4, 0.25, WET, 0); // wet and dark, so one sheet is enough
+      for (const y of [t * 0.66, t * 0.66 + 0.09, t * 0.66 + 0.18]) face(mix(0, 0.32), mix(1, 0.32), y - 0.035, y + 0.035, 0x4a3529, M.STEEL); // chain
     } else {
-      const a = P(A, 0.1, 0), b = P(B, 0.1, 0), c = i % 6 < 3 ? 0xb3ab9a : 0xaca391; face(a, b, 0.3, t - 0.22, c, M.CONCRETE); face(a, b, -1.4, 0.3, 0x6b6557, M.CONCRETE); const u = P(A, 0.22, 0), v = P(B, 0.22, 0), e = P(A, -0.3, 0), f = P(B, -0.3, 0); face(u, v, t - 0.24, t + 0.03, 0xc2baa8, M.CONCRETE); D.quad([u[0], t + 0.03, u[2]], [v[0], t + 0.03, v[2]], [f[0], t + 0.03, f[2]], [e[0], t + 0.03, e[2]], 0xc2baa8, M.CONCRETE, true);
+      const a = P(A, 0.1, 0), b = P(B, 0.1, 0), c = i % 6 < 3 ? 0xb3ab9a : 0xaca391; face(a, b, 0.3, t - 0.22, c, M.CONCRETE); face(a, b, -1.4, 0.3, 0x6b6557, M.CONCRETE); const u = P(A, 0.22, 0), v = P(B, 0.22, 0), e = P(A, -0.3, 0), f = P(B, -0.3, 0); face(u, v, t - 0.24, t + 0.03, 0xc2baa8, M.CONCRETE); lid(u, v, f, e, 0xc2baa8, M.CONCRETE);
       if (i % 4 === 1) { const m = mix(0.5, 0.24); D.box(m[0], (t + 0.05) / 2 - 0.1, m[2], 0.24, t + 0.1, 0.24, pick(WOOD, rnd()), M.BOARDS); } if (i % 9 === 4) { const m = P(A, 0.115, t - 0.24), n = P(A, 0.115, 0.35, 0.22 + rnd() * 0.3); face([m[0], 0, m[2]], [n[0], 0, n[2]], 0.4, t - 0.26, 0x8a6a4c, M.CONCRETE); }
     }
     if (last && last !== `${A.kind}${t}`) { const y0 = Math.min(+last.slice(1), t); for (const s of [1, -1]) { const a = P(A, 0.3, 0), b = P(A, -0.1, 0), [u, v] = s > 0 ? [a, b] : [b, a]; D.quad([u[0], y0 - 0.3, u[2]], [v[0], y0 - 0.3, v[2]], [v[0], Math.max(+last.slice(1), t), v[2]], [u[0], Math.max(+last.slice(1), t), u[2]], 0x6d4a38, A.kind === 'c' ? M.CONCRETE : M.STEEL); } } last = `${A.kind}${t}`;
     // Smooth to swimmers and hulls, which would catch on the teeth of the raster behind it. A low wall can still be climbed.
     { const a = P(A, 0.12, 0), b = P(B, 0.12, 0); p.fence(a[0], a[2], b[0], b[2], -1.6, t); }
     // Fill between the wall and the slope behind it, to stand on.
-    const kind = isWater(A.cls) || A.cls === C.WOODS || A.cls === C.NONE ? C.DIRT : A.cls, q = [P(A, 0.02, t), P(B, 0.02, t), P(B, -B.d - 0.34, B.g + 0.015), P(A, -A.d - 0.34, A.g + 0.015)].map(world), o = right ? q : [q[1], q[0], q[3], q[2]]; F.quad(o[0], o[1], o[2], o[3], kind); k.floors.quad(o[0], o[1], o[2], o[3], 0.3, kind);
+    const kind = A.cls, q = [P(A, 0.02, t), P(B, 0.02, t), P(B, -B.d - 0.34, B.g + 0.015), P(A, -A.d - 0.34, A.g + 0.015)].map(world), o = right ? q : [q[1], q[0], q[3], q[2]]; F.quad(o[0], o[1], o[2], o[3], kind); k.floors.quad(o[0], o[1], o[2], o[3], 0.3, kind);
   }
   F.done();
   // Bollards to tie up to, and ladders. A wall too high to climb gets a stair of steel from a landing at the water up to its top, never
@@ -124,27 +129,28 @@ function quay(k: Kit, L: number[], from: number, to: number, kinds: string, seed
   }
 }
 
-/** Boulder: an uneven ring of six corners, a smaller one above it, a flat top. */
-export function stone(D: Shape, x: number, y: number, z: number, r: number, h: number, a: number, c: number) {
-  const R = (k: number, u: number, s: number) => Array.from({ length: 6 }, (_, i) => { const b = a + (i * Math.PI) / 3 + 0.22 * Math.sin(i * 2.7 + a * 5 + s), q = r * k * (0.88 + 0.2 * Math.sin(i * 1.9 + a * 9 + s)); return [x + Math.cos(b) * q * 1.18, y + u * h + u * Math.min(h, 0.7) * 0.12 * Math.sin(i * 2.3 + a * 7), z - Math.sin(b) * q]; }), A = R(1, 0, 0), B = R(0.93, 0.55, 1), T = R(0.52, 0.95, 2);
-  for (let i = 0; i < 6; i++) { const j = (i + 1) % 6; D.quad(A[i], A[j], B[j], B[i], c, M.ROCK); D.quad(B[i], B[j], T[j], T[i], c, M.ROCK); } D.quad(T[0], T[1], T[2], T[3], c, M.ROCK); D.quad(T[0], T[3], T[4], T[5], c, M.ROCK);
+/** Boulder: an uneven ring of six corners, a smaller one above it, a flat top. Small ones get along with five and without the ring between. */
+export function stone(D: Shape, x: number, y: number, z: number, r: number, h: number, a: number, c: number, plain = r < 0.42) {
+  const n = plain ? 5 : 6, R = (k: number, u: number, s: number) => Array.from({ length: n }, (_, i) => { const b = a + (i * Math.PI * 2) / n + 0.22 * Math.sin(i * 2.7 + a * 5 + s), q = r * k * (0.88 + 0.2 * Math.sin(i * 1.9 + a * 9 + s)); return [x + Math.cos(b) * q * 1.18, y + u * h + u * Math.min(h, 0.7) * 0.12 * Math.sin(i * 2.3 + a * 7), z - Math.sin(b) * q]; }), T = R(n < 6 ? 0.6 : 0.52, 0.95, 2), up = (A: number[][], B: number[][]) => { for (let i = 0; i < n; i++) { const j = (i + 1) % n; D.quad(A[i], A[j], B[j], B[i], c, M.ROCK); } }, A = R(1, 0, 0);
+  if (n < 6) up(A, T); else { const B = R(0.93, 0.55, 1); up(A, B); up(B, T); }
+  for (let i = 1; i + 1 < n; i++) D.tri(T[0], T[i], T[i + 1], c, M.ROCK);
 }
 /** Boulders piled up from y0, the last one flat enough to stand on at y1. */
-function stack(D: Shape, x: number, z: number, y0: number, y1: number, a: number, c: number) { const n = Math.max(1, Math.round((y1 - y0) / 0.75)), h = (y1 - y0) / n; for (let i = 0; i < n; i++) { const top = i === n - 1; stone(D, x + (top ? 0 : 0.14 * Math.sin(a * 7 + i * 2.1)), y0 + i * h - 0.12, z + (top ? 0 : 0.14 * Math.cos(a * 5 + i * 1.7)), 0.78 - i * 0.03, (h + 0.12) / 0.97, a + i * 1.3, c); } }
+function stack(D: Shape, x: number, z: number, y0: number, y1: number, a: number, c: number) { const n = Math.max(1, Math.round((y1 - y0) / 0.75)), h = (y1 - y0) / n; for (let i = 0; i < n; i++) { const top = i === n - 1; stone(D, x + (top ? 0 : 0.14 * Math.sin(a * 7 + i * 2.1)), y0 + i * h - 0.12, z + (top ? 0 : 0.14 * Math.cos(a * 5 + i * 1.7)), 0.78 - i * 0.03, (h + 0.12) / 0.97, a + i * 1.3, c, !top); } }
 /** Banks that nobody built: broken stone at the waterline, reeds and brush above it. */
 function shore(k: Kit, L: number[], from: number, to: number, seed: number) {
   const W = k.g.world, p = k.at(k.x, k.z, 0, 0), D = p.draw, rnd = dice(seed), dry = (x: number, z: number) => !W.surface(x, z).water, held = (x: number, z: number) => HELD(x, z);
-  const wait = [0, 6, 0], was: (number[] | null)[] = [null, null, null]; // steps until the next way up on this bank, and the last high spot of it
-  for (const q of along(L, 1.15, from, to)) for (const t of [1, -1]) {
+  const wait = [0, 5, 0], was: (number[] | null)[] = [null, null, null]; // steps until the next way up on this bank, and the last high spot of it
+  for (const q of along(L, 1.4, from, to)) for (const t of [1, -1]) {
     const nx = -q.uz * t, nz = q.ux * t; let d = 4; while (d < 74 && !dry(q.x + nx * d, q.z + nz * d)) d += 2.5; if (d >= 74 || d <= 4) { was[t + 1] = null; continue; } while (d > 1 && dry(q.x + nx * (d - 0.3), q.z + nz * (d - 0.3))) d -= 0.3;
     const x = q.x + nx * d, z = q.z + nz * d; k.look(x, z); if (Math.hypot(x - k.x, z - k.z) > 240 || held(x, z) || gangway(W, x, z) || gangway(W, x + nx, z + nz)) { was[t + 1] = null; continue; }
     const g = (o: number) => { const f = W.surface(x + nx * o, z + nz * o); return f.water ? 0 : f.y; }, cls = W.surface(x + nx * 0.8, z + nz * 0.8).cls, soft = cls === C.GRASS || cls === C.WOODS || cls === C.LAWN || cls === C.MEADOW || cls === C.DIRT; if (!soft && cls !== C.PAVED && cls !== C.ROCK && cls !== C.BALLAST) continue; if (W.floor(x, z, 1e4).kind === 'deck' && rnd() < 0.5) continue;
     // A heap of boulders to climb where the bank is too high, low at both ends.
     const up = Math.max(g(0.4), g(0.9)), here = up > 1.2 ? [x - nx * 0.34 - k.x, z - nz * 0.34 - k.z, up] : null, before = was[t + 1]; was[t + 1] = here;
     if (here && before && Math.hypot(here[0] - before[0], here[1] - before[1]) < 4) p.fence(before[0], before[1], here[0], here[1], -1.6, Math.min(before[2], up) - 0.1); // smooth to swimmers, down to the next steps
-if (up > 1.2 && wait[t + 1]-- <= 0) { wait[t + 1] = 17 + Math.floor(rnd() * 4); const n = Math.max(1, Math.ceil((up - 1.05) / 0.45)); for (let i = -n; i <= n; i++) { const y = up + 0.05 - ((up - 1) * Math.abs(i)) / n, v = (o: number, b: number) => [x + nx * o - nz * (i * 0.86 + b), y, z + nz * o + nx * (i * 0.86 + b)]; for (const o of [-0.95, -0.1]) { const [X, , Z] = v(o, 0.1 * Math.sin(i * 5)); stack(D, X - k.x, Z - k.z, -0.9, y, rnd() * 6, pick([0xa39b8a, 0xb3ab9a, 0x99907c, 0x8f8878], rnd())); } k.floors.quad(v(-1.5, -0.5), v(0.45, -0.5), v(0.45, 0.5), v(-1.5, 0.5), 0.3, C.ROCK); } }
-    for (let i = rnd() < 0.6 ? 2 : 1; i > 0; i--) { const o = -0.62 + rnd() * 1.1, a = (rnd() - 0.5) * 1.2, r = 0.24 + rnd() ** 2 * 0.52; stone(D, x + nx * o - nz * a - k.x, Math.max(-0.3, o > 0.3 ? g(o) - 0.25 : -0.3), z + nz * o + nx * a - k.z, r, r * (0.7 + rnd() * 0.4) + 0.32, rnd() * 6.28, pick([0xa39b8a, 0x8f8878, 0xb3ab9a, 0x7d776a, 0x99907c], rnd())); }
-    if (soft && rnd() < 0.62) { const o = 0.15 + rnd() * 1.6, X = x + nx * o - k.x, Z = z + nz * o - k.z; weeds(D, X - 0.5, X + 0.5, Z - 0.5, Z + 0.5, g(o), rnd() < 0.35 ? 9 : 4, Math.floor(rnd() * 1e6) + 1, o < 0.7 ? 1.1 : 0.55); }
+if (up > 1.2 && wait[t + 1]-- <= 0) { wait[t + 1] = 14 + Math.floor(rnd() * 3); const n = Math.max(1, Math.ceil((up - 1.05) / 0.45)); for (let i = -n; i <= n; i++) { const y = up + 0.05 - ((up - 1) * Math.abs(i)) / n, v = (o: number, b: number) => [x + nx * o - nz * (i * 0.86 + b), y, z + nz * o + nx * (i * 0.86 + b)]; for (const o of [-0.95, -0.1]) { const [X, , Z] = v(o, 0.1 * Math.sin(i * 5)); stack(D, X - k.x, Z - k.z, o < -0.5 ? -0.9 : Math.max(-0.9, y - 0.9), y, rnd() * 6, pick([0xa39b8a, 0xb3ab9a, 0x99907c, 0x8f8878], rnd())); } k.floors.quad(v(-1.5, -0.5), v(0.45, -0.5), v(0.45, 0.5), v(-1.5, 0.5), 0.3, C.ROCK); } }
+    for (let i = rnd() < 0.35 ? 2 : 1; i > 0; i--) { const o = -0.62 + rnd() * 1.1, a = (rnd() - 0.5) * 1.2, r = 0.24 + rnd() ** 2 * 0.52; stone(D, x + nx * o - nz * a - k.x, Math.max(-0.3, o > 0.3 ? g(o) - 0.25 : -0.3), z + nz * o + nx * a - k.z, r, r * (0.7 + rnd() * 0.4) + 0.32, rnd() * 6.28, pick([0xa39b8a, 0x8f8878, 0xb3ab9a, 0x7d776a, 0x99907c], rnd())); }
+    if (soft && rnd() < 0.62) { const o = 0.15 + rnd() * 1.6, X = x + nx * o - k.x, Z = z + nz * o - k.z; weeds(D, X - 0.5, X + 0.5, Z - 0.5, Z + 0.5, g(o), rnd() < 0.35 ? 6 : 3, Math.floor(rnd() * 1e6) + 1, o < 0.7 ? 1.1 : 0.55); }
   }
 }
 /** Whether a quay or a bridge stands at a point of the bank. */
@@ -158,6 +164,6 @@ export function berth(g: Game, quay: number, s: number, half: number): [number, 
 /** Register the banks, in pieces that come and go one by one. */
 export function banks(g: Game) {
   const cut = (L: number[], n: number, f: (from: number, to: number, x: number, z: number, i: number) => void) => { const l = span(L), m = Math.max(1, Math.round(l / n)); for (let i = 0; i < m; i++) { const from = (l * i) / m, to = (l * (i + 1)) / m, [q] = along(L, 1e6, (from + to) / 2); f(from, i === m - 1 ? to : to + 1, q.x, q.z, i); } };
-  QUAYS.forEach(([kinds, L], j) => cut(L, 190, (from, to, x, z, i) => group(g, `quay${j}-${i}`, x, z, 330, (k) => quay(k, L, from, to, kinds, j * 17 + i + 1))));
-  RIVER.forEach((L, j) => cut(L, 170, (from, to, x, z, i) => group(g, `shore${j}-${i}`, x, z, 260, (k) => shore(k, L, from, to, j * 100 + i + 1))));
+  QUAYS.forEach(([kinds, L], j) => cut(L, 190, (from, to, x, z, i) => group(g, `quay${j}-${i}`, x, z, 250, (k) => quay(k, L, from, to, kinds, j * 17 + i + 1))));
+  RIVER.forEach((L, j) => cut(L, 170, (from, to, x, z, i) => group(g, `shore${j}-${i}`, x, z, 190, (k) => shore(k, L, from, to, j * 100 + i + 1))));
 }
