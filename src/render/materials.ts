@@ -295,6 +295,33 @@ export function facadeMaterial() {
   }, { vertexColors: true });
 }
 
+/** A wall of windows that somebody switches one by one, laid over the real one: the same wall to the last brick, but what is lit comes from `cells`, a column for every half
+ *  window and a row for every floor; alpha 0 leaves the wall behind it as it is. For towers with double windows, such as landmarks/arcade/wall.ts. `part`: 0 has windows of its own, 1 goes by the
+ *  floor, 2 is the top. `out` is how many metres it stands in front, so that the two do not flicker. */
+export function switchboardMaterial(cells: { value: THREE.DataTexture }, out: { value: number }, columns: number, floors: number, high: number) {
+  return lambert({
+    name: 'switchboard', uniforms: { uCells: cells, uOut: out },
+    vHead: 'attribute vec4 wuv;\nattribute vec4 inf;\nattribute float part;\nuniform float uOut;\nvarying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;\nflat varying float vPart;',
+    vBegin: 'vF = wuv.xy;\nvLH = wuv.zw;\nvInf = inf;\nvPart = part;\ntransformed += normalize(normal) * uOut;',
+    fHead: `uniform sampler2D uCells;\nvarying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;\nflat varying float vPart;\n${FACADE}`,
+    color: `vec3 c = diffuseColor.rgb;
+      float pu = max(fwidth(vF.x), 1e-4), pv = max(fwidth(vF.y), 1e-4), cw = vLH.x / ${columns.toFixed(1)}, fh = ${high.toFixed(5)}, iv = clamp(floor(vF.y / fh), 0.0, ${(floors - 1).toFixed(1)}), fv = vF.y - iv * fh;
+      float iu = clamp(floor(vF.x / cw), 0.0, ${(columns - 1).toFixed(1)}), fu = vF.x - (iu + 0.5) * cw;
+      ivec2 at = vPart < 0.5 ? ivec2(int(iu) * 2 + (fu > 0.0 ? 1 : 0), int(iv)) : ivec2(${columns * 2}, vPart < 1.5 ? int(iv) : ${floors});
+      vec4 cell = texelFetch(uCells, at, 0);
+      if (cell.a < 0.5) discard;
+      facade(c, glow, n, V, vInf, vec4(vF, vLH), vWP, pu, pv);
+      glow = vec3(0.0);
+      if (vPart < 0.5) {
+        vec2 half_ = vec2(0.64, ${((high - 0.95) / 2).toFixed(4)}), q = vec2(abs(fu) - 0.695, fv - 0.6 - half_.y), e = vec2(pu, pv);
+        float box = band(q.x, -half_.x, half_.x, e.x) * band(q.y, -half_.y, half_.y, e.y), d = length(max(abs(q) - half_, 0.0));
+        glow = cell.rgb * 2.0 * (box * (0.92 + 0.16 * (q.y / half_.y)) + (1.0 - box) * 0.2 * pow(max(0.0, 1.0 - d / 0.42), 2.0));
+      }
+      diffuseColor.rgb = weathered(c, n, w, 1.0);`,
+    glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w + n.xz * 1.5, max(vF.y, 0.0));',
+  }, { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+}
+
 /** Buildings in the distance: a plain window rhythm, lit at night. */
 export function farMaterial() {
   return lambert({
