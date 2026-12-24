@@ -78,10 +78,9 @@ function n3470(k: Kit) {
 
 /** 3300 N Lake Shore Drive: a round bay up the corner, bands and a balustrade. */
 function n3300(k: Kit) {
-  const H = new High(k), { S } = H, R: P2[] = [[767.1, -2484.8], [807.7, -2484.6], [812.1, -2489.3], [802.2, -2514.5], [784.8, -2514.2], [784.9, -2503.8], [791.8, -2505.1], [794.7, -2496.8], [778.2, -2496.8], [778.3, -2506.4], [767.2, -2504]], c: P2 = [808.6, -2488.2], T = 0xe6d3ab, h = 3.52;
+  const H = new High(k), R: P2[] = [[767.1, -2484.8], [807.7, -2484.6], [812.1, -2489.3], [802.2, -2514.5], [784.8, -2514.2], [784.9, -2503.8], [791.8, -2505.1], [794.7, -2496.8], [778.2, -2496.8], [778.3, -2506.4], [767.2, -2504]], T = 0xf0e2c2;
   H.band(R, 55, 55.9, 0.8, T); H.band(R, 61.9, 62.6, 0.5, T); H.band(R, 47.6, 48, 0.3, T);
-  const [x, , z] = H.p(c[0], 0, c[1]); S.cyl(x, z, 11.5, 55, 3.1, 3.1, 16, 0xdcc598, M.STONE, false); S.cyl(x, z, 55, 56, 3.7, 3.7, 16, T, M.STONE); S.cyl(x, z, 10.6, 11.5, 1.6, 3.1, 16, T, M.STONE, false);
-  for (let y = 12.4; y < 54; y += h) for (let i = 0; i < 7; i++) { const a = ((i - 3) * 0.42) + 0.62, r = 3.17, q = (t: number, e: number) => [x + Math.cos(t) * r, y + e, z + Math.sin(t) * r]; S.quad(q(a + 0.15, 0), q(a - 0.15, 0), q(a - 0.15, 2), q(a + 0.15, 2), DARK, M.GLASS); }
+  bay(H, [808.6, -2488.2], 3, 11.5, 55, 12, 0.6, 0xe6c98d, T); bay(H, [800.6, -2511.8], 3, 11.5, 55, 12, -0.5, 0xe6c98d, T);
   for (const e of [H.edge(R[0], R[1]), H.edge(R[2], R[3])]) { const n = Math.round(e.l / 5); for (let i = 0; i <= n; i++) H.bar(e, Math.max(0, (i * e.l) / n - 0.5), Math.min(e.l, (i * e.l) / n + 0.5), 62.6, 64.6, 0.2, T, M.STONE, -0.8); }
 }
 
@@ -95,6 +94,8 @@ function n3240(k: Kit) {
 /** Harbor House: the blank white house that runs along the whole roof, its ends cut at a slant. */
 function n3200(k: Kit) {
   const H = new High(k), e = H.edge([845.4, -2263], [845, -2334]), { S } = H, W = 0xf1ede1, y0 = 85, y1 = 92.4, q = (s: number, d: number, y: number) => H.on(e, s, -d, y);
+  // White fins between the balconies, on the side of the harbor and on both ends.
+  for (const [a, b] of [[[847.8, -2256.7], [846.4, -2340.3]], [[846, -2340.3], [822, -2339.2]], [[824.1, -2256.1], [847.1, -2256.7]]] as [P2, P2][]) { const f = H.edge(a, b), n = Math.round(f.l / 3.6); for (let i = 0; i <= n; i++) { const t = Math.min(f.l - 0.16, Math.max(0.16, (i * f.l) / n)); H.bar(f, t - 0.16, t + 0.16, 10.7, 85.4, 0.9, W, M.CONCRETE, -1.6, 'b'); } }
   H.house(e, 0, e.l, 0, 13.4, y0, y1, W, M.CONCRETE);
   for (const [a, b] of [[0, -6], [e.l, e.l + 6]]) { const s = b < a; const F = [q(b, 0, y0), q(a, 0, y0), q(a, 0, y1)], K = [q(a, 13.4, y0), q(b, 13.4, y0), q(a, 13.4, y1)], r = [q(b, 0, y0), q(b, 13.4, y0), q(a, 13.4, y1), q(a, 0, y1)]; if (s) { S.tri(F[0], F[1], F[2], W, M.CONCRETE); S.tri(K[0], K[1], K[2], W, M.CONCRETE); S.quad(r[1], r[0], r[3], r[2], W, M.CONCRETE); } else { S.tri(F[1], F[0], F[2], W, M.CONCRETE); S.tri(K[1], K[0], K[2], W, M.CONCRETE); S.quad(r[0], r[1], r[2], r[3], W, M.CONCRETE); } }
 }
@@ -136,17 +137,48 @@ function n2550(k: Kit) {
   for (const e of H.edges(R)) { if (e.l < 8) continue; const n = Math.max(2, Math.round(e.l / 4.3)); for (let i = 0; i < n; i++) { const s = ((i + 0.5) * e.l) / n; H.dormer(e, s, 2.5, 134.2, 138.4, -0.25, 2.2, { stone: L, roof: L, round: true }); if (s > 4.4 && s < e.l - 4.4) H.dormer(e, s, 2.1, 139.8, 143.2, -2, 2, { stone: L, roof: L, round: true }); } }
 }
 
-/** Commonwealth Plaza, the western one: a glass box with a mullion at every pane, a line at every floor and open ground under it. */
-function plaza(k: Kit) {
-  const H = new High(k), A = 0xa9aeb0, R: P2[] = [[904.2, -1498.8], [904.7, -1478.4], [938, -1479.1], [937.5, -1499.5]], y0 = 9.4, y1 = 88.6, n = 27, h = (y1 - y0) / n, I = H.inset(R, 3);
-  H.hat(R, y0, y1, 0, 0x343c42, M.GLASS, 0x7d8082); H.cap([...R].reverse(), y0, 0x8a8c8b); H.hat(I, 5.2, y0, 0, 0x343c42, M.GLASS);
-  for (const e of H.edges(R)) {
-    for (let f = 0; f <= n; f++) H.bar(e, 0, e.l, y0 + f * h - 0.3, y0 + f * h + 0.3, 0.12, A, M.STEEL, 0, 'lrtb');
-    const c = Math.round(e.l / 5.4); for (let i = 0; i <= c * 3; i++) { const s = Math.min(e.l - 0.12, Math.max(0.12, (i * e.l) / (c * 3))), w = i % 3 ? 0.07 : 0.24; H.bar(e, s - w, s + w, y0, y1, 0.22, A, M.STEEL, 0, 'tb'); }
-    for (let i = 0; i <= c; i++) { const q = H.on(e, Math.min(e.l - 0.4, Math.max(0.4, (i * e.l) / c)), -0.4, 0); H.S.box(q[0], 7.3, q[2], 0.7, 4.6, 0.7, A, M.STEEL, 'tb'); }
+/** Commonwealth Plaza: glass boxes behind a silver grid, a mullion at every pane and a line at every floor. The western one of the two is wholly made here, the survey has only a corner of it. */
+function plaza(k: Kit, R: P2[], y0: number, y1: number, n: number, whole: boolean) {
+  const H = new High(k), A = 0xd2d6d6, h = (y1 - y0) / n, O = H.inset(R, -0.12);
+  H.hat(O, y0, y1, 0, 0x59636a, M.GLASS, 0x8d8f8e);
+  for (const e of H.edges(O)) {
+    for (let f = 0; f <= n; f++) H.bar(e, 0, e.l, y0 + f * h - 0.3, y0 + f * h + 0.3, 0.1, A, M.CONCRETE, 0, 'lrtb');
+    const c = Math.round(e.l / 5.4); for (let i = 0; i <= c * 3; i++) { const s = Math.min(e.l - 0.14, Math.max(0.14, (i * e.l) / (c * 3))), w = i % 3 ? 0.09 : 0.27; H.bar(e, s - w, s + w, y0, y1, 0.2, A, M.CONCRETE, 0, 'tb'); }
+    if (whole) for (let i = 0; i <= c; i++) { const q = H.on(e, Math.min(e.l - 0.4, Math.max(0.4, (i * e.l) / c)), -0.4, 0); H.S.box(q[0], 7.3, q[2], 0.7, 4.6, 0.7, A, M.CONCRETE, 'tb'); }
   }
-  H.house(H.edge(R[0], R[1]), 5, 15, 8, 25, y1, y1 + 5, 0x8d9296, M.STEEL);
-  k.at(k.x, k.z, 0, 0).block(R.map(([x, z]) => [x - k.x, z - k.z] as P2), y0, y1).block(I.map(([x, z]) => [x - k.x, z - k.z] as P2), 4, y0);
+  H.house(H.edge(R[0], R[1]), 4, 15.5, R[2][0] - R[0][0] > 40 ? 14 : 8, R[2][0] - R[0][0] > 40 ? 38 : 25, y1, y1 + 5.5, 0xa9aeb0);
+  if (!whole) return;
+  const I = H.inset(R, 3), at = (r: P2[]) => r.map(([x, z]) => [x - k.x, z - k.z] as P2);
+  H.cap([...R].reverse(), y0, 0x8a8c8b); H.hat(I, 5.2, y0, 0, 0x343c42, M.GLASS); k.at(k.x, k.z, 0, 0).block(at(R), y0, y1).block(at(I), 4, y0);
+}
+
+/** Round bays of a front, one storey over the other: from y0 to y1, `n` rows of windows, `mid` where they look. */
+function bay(H: High, c: P2, r: number, y0: number, y1: number, n: number, mid: number, wall: number, trim: number) {
+  const { S } = H, [x, , z] = H.p(c[0], 0, c[1]), h = (y1 - y0) / n;
+  S.cyl(x, z, y0, y1, r, r, 16, wall, M.STONE, false); S.cyl(x, z, y1, y1 + 0.9, r + 0.5, r + 0.5, 16, trim, M.STONE); S.cyl(x, z, y0 - 0.9, y0, r * 0.6, r, 16, trim, M.STONE, false);
+  for (let f = 0; f < n; f++) for (const d of [-1.05, -0.35, 0.35, 1.05]) { const a = mid + d, R = r + 0.06, q = (t: number, e: number) => [x + Math.cos(t) * R, y0 + f * h + e, z + Math.sin(t) * R], w = 0.26; for (const [p, o] of [[0, w], [-w, 0]]) S.quad(q(a + o, 0.75), q(a + p, 0.75), q(a + p, h - 0.55), q(a + o, h - 0.55), DARK, M.GLASS); }
+}
+
+/** 3314 N Lake Shore Drive: pale stone, a round bay at both ends of the front, a cornice with a row of brackets. */
+function n3314(k: Kit) {
+  const H = new High(k), W = 0xe3ddd0, R: P2[] = [[760.2, -2527.9], [760.3, -2522.8], [769.7, -2519], [789.6, -2519.1], [790.1, -2514.3], [803.6, -2514.8], [797, -2535.5], [787.7, -2535.4], [787.5, -2531.3], [763.9, -2533.9]];
+  bay(H, [802.6, -2517.2], 2.7, 8, 41.5, 10, 0.1, W, W); bay(H, [796.6, -2533], 2.7, 8, 41.5, 10, 0.1, W, W);
+  const e = H.edge([803.6, -2514.8], [797, -2535.5]); H.bar(e, 2.6, e.l - 2.6, 36, 36.9, 1.1, W, M.STONE); H.bar(e, 0, e.l, 43.6, 44.4, 0.5, W, M.STONE, -1);
+  for (let i = 0; i < 9; i++) H.bar(e, 3.6 + i * 1.75, 4.1 + i * 1.75, 35.1, 36, 0.8, W, M.STONE); H.band(R, 43.4, 44, 0.3, W);
+  for (const t of [0.34, 0.5, 0.66]) { const s = e.l * t, y = 40; for (let j = 0; j < 8; j++) { const a = Math.PI * (1 - j / 8), b = Math.PI * (1 - (j + 1) / 8), P = (g: number, q: number) => H.on(e, s + Math.cos(g) * q, 0.12, y + Math.sin(g) * q); H.S.quad(P(b, 1.1), P(b, 1.5), P(a, 1.5), P(a, 1.1), W, M.STONE); } }
+}
+
+/** Hawthorne House: piers from bottom to top, an open row under the roof, a pale house on it. */
+function n3450(k: Kit) {
+  const H = new High(k), C = 0xece3d3, R: P2[] = [[624.6, -2790.9], [628.5, -2772.6], [656.4, -2777.6], [657.6, -2773.3], [688.8, -2779.6], [684.8, -2797.5], [663.1, -2792.6], [661.6, -2799]];
+  for (const e of H.edges(R)) { if (e.l < 9) continue; const { n, w } = High.cells(e.l, 3.4); for (let j = 0; j <= n; j++) { const s = Math.min(e.l - 0.4, Math.max(0.4, j * w)); H.bar(e, s - 0.4, s + 0.4, 9.4, 109.4, 0.5, C, M.CONCRETE, -0.6, 'b'); } H.panel(e, 0.4, e.l - 0.4, 105.4, 107.7, 0.2, 0x34322f); H.bar(e, 0, e.l, 107.8, 109.6, 0.55, C, M.CONCRETE, -0.6); }
+}
+
+/** The Belmont: stone frames around the two top floors, a cornice, a band over the base. */
+function n3170(k: Kit) {
+  const H = new High(k), R: P2[] = [[801.5, -2222.3], [802, -2205.7], [805.7, -2205.8], [806.5, -2175.1], [802.7, -2175], [803.1, -2158.3], [856.3, -2159.7], [855.9, -2176.9], [827.2, -2175.5], [824.1, -2197], [826.3, -2205.4], [855, -2206.2], [854.6, -2223.7]];
+  H.band(R, 45.4, 46.4, 0.6, LIME); H.band(R, 38, 38.6, 0.35, LIME); H.band(R, 41.6, 41.9, 0.2, LIME); H.band(R, 11.4, 12.1, 0.35, LIME);
+  for (const e of H.edges(R)) { if (e.l < 9) continue; const n = Math.round(e.l / 5); for (let i = 0; i <= n; i++) { const s = Math.min(e.l - 0.4, Math.max(0.4, (i * e.l) / n)); H.bar(e, s - 0.4, s + 0.4, 38.6, 45.4, 0.18, LIME, M.STONE, 0, 'tb'); } }
 }
 
 /** 3639 N Pine Grove: a darker band at every floor, balconies that turn around the corner. */
@@ -193,7 +225,10 @@ export function towersnorth(g: Game) {
   put('tn2900', 1070, -1540, joseph);
   put('tn2600', 846, -1215, n2650);
   put('tn2500', 868, -960, n2550, n2500);
-  put('tn340', 921, -1489, plaza);
+  put('tn340', 940, -1475, (k) => plaza(k, [[904.2, -1498.8], [904.7, -1478.4], [938, -1479.1], [937.5, -1499.5]], 9.4, 88.6, 27, true), (k) => plaza(k, [[930.5, -1467.2], [931.1, -1447.2], [983.6, -1448.7], [983.2, -1468.7]], 9.4, 100.2, 28, false));
+  put('tn3314', 798, -2525, n3314);
+  put('tn3450', 656, -2786, n3450);
+  put('tn3170', 830, -2190, n3170);
   put('tn3639', 340, -3235, pinegrove);
   put('tn2440', 850, -745, n2440);
 }
