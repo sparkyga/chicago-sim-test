@@ -1,5 +1,5 @@
 /** Progress, kept in localStorage on this machine only. */
-export interface Look { skin: string; hair: string; hairColor: string; top: string; bottom: string; hat: string; glasses: string }
+export interface Look { skin: string; hair: string; hairColor: string; top: string; bottom: string; hat: string; glasses: string; /** How one walks: a name from STYLES in anim/gait.ts. */ walk: string }
 
 /** Fishing: lifetime numbers, the best of each kind, and what it has unlocked. */
 export interface FishLog {
@@ -57,7 +57,7 @@ export interface Save {
 
 export const FRESH: Save = {
   v: 1, xp: 0, hoods: [], places: [], quests: {}, best: {},
-  look: { skin: 'tan', hair: 'short', hairColor: 'brown', top: 'red', bottom: 'jeans', hat: 'none', glasses: 'none' },
+  look: { skin: 'tan', hair: 'short', hairColor: 'brown', top: 'red', bottom: 'jeans', hat: 'none', glasses: 'none', walk: 'plain' },
   known: [], keys: [], door: false, tutorial: false, at: null, pin: null, pins: {}, last: {}, ride: '', camera: { foot: 'first', ride: 'third' }, far: {}, counts: {},
   fish: { casts: 0, landed: 0, lost: 0, days: 0, day: '', kinds: {}, junk: {}, got: {}, rod: 'cane', tackle: 'bobber', holes: [], dares: {}, struck: [], smelt: { night: '', n: 0, best: 0 }, view: 'third' },
 };
