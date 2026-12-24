@@ -111,4 +111,10 @@ export const streetsnorth: Page[] = [
   { at: [596, -1094], what: '2577 N Clark, one storey of white painted brick', kind: 'store', wall: 0xe3e0d6, trim: 'white', frame: 'black', top: 'coping', edge: 'none', marks: [], set: 0, bay: 'none', shop: true },
   { at: [-843.9, -1551.1], what: '2847 to 2871 N Lincoln, a long house of yellow brick that ends in a point at George Street', kind: 'store', floors: 3, wall: 0xa58d5e, trim: 'limestone', frame: 'white', win: 'pair', head: 'stone', top: 'coping', edge: 'band', marks: ['belt'], set: 0, shop: true },
   { at: [-912, -1557], what: '2878 N Lincoln, a hamburger stand of white tiles', kind: 'store', wall: 0xe8e8e4, trim: 'red', frame: 'white', top: 'coping', edge: 'none', marks: [], set: 0, bay: 'none', shop: true },
+  // Single shops with photos in the local news
+  { at: [446.2, -2006.6], what: '3108 N Broadway at Barry, a low corner shop of white painted brick with a gable over the cut corner and a band of green copper', kind: 'store', wall: 0xdcdcd6, trim: 'grey', frame: 'black', top: 'coping', edge: 'none', marks: [], set: 0, bay: 'none', shop: true, made: true },
+  { at: [144, -1929], what: '3033 to 3037 N Clark, three storeys of new red brick', kind: 'store', floors: 3, wall: 0x8a4c3f, trim: 'limestone', frame: 'white', win: 'pair', head: 'stone', top: 'coping', edge: 'band', marks: [], set: 0, bay: 'square', shop: true },
+  { at: [134.3, -729.4], what: '2435 N Halsted, a former garage: white brick with brown zigzag bands, yard in front', kind: 'store', wall: 0xdad3c3, side: 0x8a5a44, trim: 'brown', frame: 'white', top: 'coping', edge: 'none', marks: [], set: 0, bay: 'none', shop: true },
+  { at: [-946, -1630], what: '2901 to 2911 N Lincoln, a plain block of tan concrete stone with flat fields', kind: 'store', wall: 0xc2aa7d, trim: 'cream', frame: 'black', top: 'coping', edge: 'none', marks: [], set: 0, bay: 'none', shop: true },
+  { at: [-976, -3032], what: 'The corner tavern at 1300 W Addison: painted cream brick, a red door, ivy', kind: 'brick', wall: 0xd8d0ba, trim: 'white', frame: 'black', win: 'pair', head: 'none', top: 'coping', edge: 'none', marks: [], bay: 'none' },
 ];

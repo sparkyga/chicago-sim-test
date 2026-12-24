@@ -45,6 +45,7 @@ export function streetsnorth(g: Game) {
   group(g, 'clark3301', -168, -2430, 240, greenbay);
   group(g, 'halsted3441', 58, -2764, 220, olive);
   group(g, 'clark2754', 405, -1394, 240, blocks);
+  group(g, 'broadway3108', 458, -2000, 200, gable3108);
   group(g, 'broadway3418', 389, -2655, 240, balls);
 }
 
@@ -531,4 +532,15 @@ function olive(k: Kit) {
 /** 2742 to 2754 North Clark: grey blocks standing up along the edge of the roof, higher at the corner. */
 function blocks(k: Kit) {
   const GREY = 0xa8a295; for (const q of [[414.7, -1402.2, 413.9, -1411.7], [417.8, -1382.8, 414.7, -1402.2], [413.9, -1411.7, 374.4, -1410.5]] as AB[]) { const [p, l] = face(k, q, 7.28), S = p.draw; S.box(0.12, 7.2, 0, 0.3, 0.24, l + 0.1, 0xb8b2a4, CUT, 'k'); S.box(0.1, 4.25, 0, 0.26, 0.3, l + 0.1, 0xb8b2a4, CUT, 'k'); for (let i = 0, n = Math.max(1, Math.round(l / 6)); i <= n; i++) { const z = l / 2 - 0.5 - ((l - 1) * i) / n; S.box(0, 8.5, z, 0.5, 0.9, 0.95, GREY, CUT); S.box(0, 8.98, z, 0.6, 0.14, 1.1, 0xb8b2a4, CUT); S.box(0.1, 7.75, z, 0.24, 0.7, 0.5, 0xb8b2a4, CUT, 'k'); } }
+}
+
+/** 3108 North Broadway: the cut corner under a gable with a cross of tiles, a band of green copper round it. */
+function gable3108(k: Kit) {
+  const Y = 4.79, GREY = 0x8d959b, WHITE = 0xdcdcd6;
+  for (const q of [[446, -1997.9, 459.9, -1998.1], [459.9, -1998.1, 459.6, -2016.2]] as AB[]) { const [p, l] = face(k, q, Y), S = p.draw; sheet(S, -l / 2, l / 2, 3.6, 5.6, WHITE, M.BRICK); S.box(-0.1, 5.65, 0, 0.44, 0.24, l, GREY, 0); S.box(0.1, 5.35, 0, 0.16, 0.14, l, GREY, 0, 'k'); S.box(0.1, 3.75, 0, 0.18, 0.66, l, 0x7f9f8d, M.METAL, 'k'); for (let i = 0; i < 6; i++) S.box(0.2, 3.72, l / 2 - (l * (i + 0.5)) / 6, 0.02, 0.4, l / 8, 0x9a6a48, M.METAL, 'k'); for (let i = 0, n = Math.round(l / 4); i <= n; i++) S.box(0.12, 5.05, l / 2 - 0.4 - ((l - 0.8) * i) / n, 0.2, 0.9, 0.62, GREY, 0, 'k'); }
+  const p = k.at(458.9, -1999.1, -Math.PI / 4, Y), S = p.draw, w = 1.75, x = 1.05;
+  p.block([[0.2, -w], [x, -w], [x, w], [0.2, w]], 3.4, 7); S.quad([x, 3.45, w], [x, 3.45, -w], [x, 5.7, -w], [x, 5.7, w], WHITE, M.BRICK); S.quad([x, 5.7, w], [x, 5.7, -w], [x, 7.2, 0], [x, 7.2, 0], WHITE, M.BRICK); S.quad([-1.4, 5.7, -w], [-1.4, 5.7, w], [-1.4, 7.2, 0], [-1.4, 7.2, 0], WHITE, M.BRICK);
+  for (const s of [1, -1]) { S.quad([x + 0.16, 5.62, s * (w + 0.12)], [-1.4, 5.62, s * (w + 0.12)], [-1.4, 7.34, 0], [x + 0.16, 7.34, 0], GREY, 0, true); S.quad([x + 0.16, 5.62, s * (w + 0.12)], [x + 0.16, 5.36, s * (w + 0.12)], [x + 0.16, 7.08, 0], [x + 0.16, 7.34, 0], GREY, 0, true); S.box(x + 0.06, 5.1, s * (w - 0.3), 0.16, 0.9, 0.56, GREY, 0, 'k'); S.quad([0.1, 3.45, s * w], [x, 3.45, s * w], [x, 5.7, s * w], [0.1, 5.7, s * w], WHITE, M.BRICK, true); }
+  S.box(x + 0.05, 3.75, 0, 0.16, 0.66, w * 2, 0x7f9f8d, M.METAL, 'k');
+  p.board(1.25, 1.25, (c, W, H) => { c.clearRect(0, 0, W, H); c.fillStyle = '#7f888e'; c.fillRect(W * 0.32, 0, W * 0.36, H); c.fillRect(0, H * 0.32, W, H * 0.36); c.fillRect(W * 0.16, H * 0.16, W * 0.68, H * 0.68); c.strokeStyle = '#c9cfd2'; c.lineWidth = 3; for (const r of [0.3, 0.2]) { c.beginPath(); c.arc(W / 2, H / 2, W * r, 0, 7); c.stroke(); } for (let i = 0; i < 4; i++) { c.save(); c.translate(W / 2, H / 2); c.rotate((i * Math.PI) / 2); for (const e of [-0.08, 0, 0.08]) c.fillRect(W * e - 1, -H * 0.48, 2, H * 0.14); c.restore(); } }, x + 0.03, 5.75, 0, { px: 64, cut: true });
 }
