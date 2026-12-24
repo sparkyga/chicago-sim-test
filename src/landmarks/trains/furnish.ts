@@ -110,7 +110,7 @@ export class Warm {
     this.k = k; this.back = back; this.deep = deep;
     this.button = [x + 1.64, this.y + 1.2, back - k * Math.min(1, deep - 0.25)];
   }
-  private k: number; private back: number; private deep: number;
+  protected k: number; protected back: number; protected deep: number;
   /** Panels that glow, lit by `Heat`. */
   glow(S: Shape) { const [x0, x1, z0, z1] = this.box, z = (z0 + z1) / 2, y = this.y + 2.262; for (const e of [-0.85, 0.85]) S.box((x0 + x1) / 2 + e, y, z, 1.2, 0.05, 0.16, 0xffffff, 0, 't'); }
   build(B: Kit) {
