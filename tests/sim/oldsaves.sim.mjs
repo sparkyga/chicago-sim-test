@@ -31,8 +31,8 @@ for (const [name, old] of all.filter(([n]) => !only || only.includes(n))) {
     ...Object.keys(d.counts).filter((k) => k.startsWith('met:') && !G.locals.list.some((l) => `met:${l.id}` === k))];
   t.ok(!stray.length, `${name}: everything it names still exists${some(stray)}`);
   // One greeting, not a message for each thing the XP pays for by now.
-  s.said.length = 0; G.progress.welcome(); const first = [...s.said]; s.said.length = 0; G.progress.welcome(); G.progress.gain(1);
-  t.ok(/^The city has grown/.test(first[0]) && first.length <= 2 && !s.said.length, `${name}: one hears once that there is more now (${first.slice(1).join(' ')})${some(s.said)}`);
+  s.said.length = 0; const more = G.progress.welcome(), first = [...s.said]; s.said.length = 0; const again = G.progress.welcome(); G.progress.gain(1);
+  t.ok(/^The city has grown/.test(first[0]) && first.length === 1 && !again && !s.said.length, `${name}: one hears once that there is more now (${more || 'nothing to hand over'})${some(s.said)}`);
   // The old place.
   const at = old.save.at; await s.put(at.x, at.z, at.yaw); const wet = W.surface(at.x, at.z).water;
   if (old.save.ride) G.garage.summon(old.save.ride);
@@ -51,6 +51,10 @@ for (const [name, old] of all.filter(([n]) => !only || only.includes(n))) {
     if (/^Talk to/.test(G.prompts.current?.label ?? '')) s.tap('KeyE');
     t.ok(G.quests.has('talk'), `quest: the tenth local finishes "Small talk" (${l.name})`);
     await s.put(BLOWN.x - 1.2, BLOWN.z); s.run(1); const chair = G.prompts.current?.label ?? ''; t.ok(!G.quests.has('dibs') && chair === 'Pick up the lawn chair', `quest: the lawn chair that was in hand is back where the wind left it (${chair})`);
+    const o = QUESTS.find((e) => e.id === 'dibs'); await s.go(o.x, o.z, { face: o.look }); s.hold('KeyW', 1); s.run(0.2);
+    t.ok(G.prompts.current?.label === 'Read the note', `quest: the map leads to the parking spot where it belongs (${G.prompts.current?.label})`);
+    d.keys = ['beach']; const c = G.games.list.find((e) => e.id === 'tennis').spots.find((e) => /Hamlin/.test(e.name)); await s.go(c.x, c.z, { face: c.look }); s.run(1);
+    t.ok(/Dana|racket/.test(G.prompts.current?.label ?? ''), `quest: who comes to Hamlin Park for tennis is not handed the old key (${G.prompts.current?.label})`);
   }
 }
 t.done();

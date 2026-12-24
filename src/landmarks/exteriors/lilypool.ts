@@ -180,6 +180,6 @@ export function lilyPool(k: Kit) {
   // Still and dark: under the trees the pool shows the sky and little else.
   { const S = k.at(1326, -548, 0, water).draw; flat(S, POND.map(([x, z]): XZ => [x - 1326, z + 548]), 0.025, 0x2b3a30, M.GLASS); } // the map lets the level vary by three centimetres
   banks(k, water, P); terrace(k, water); council(k); fall(k, water); turtles(k, water); thicket(k);
-  if (P.size) { const m = P.mesh(); k.extra.push(m); k.each.push((_, d) => { m.visible = d < 135; }); }
-  for (const near of [true, false]) { const L = lilies(k, water, near); if (!L.size) continue; const m = L.mesh(); k.extra.push(m); k.each.push((_, d) => { m.visible = d < 95 === near; }); }
+  if (P.size) k.patch(P.mesh(), 0, 135);
+  for (const near of [true, false]) { const L = lilies(k, water, near); if (!L.size) continue; k.patch(L.mesh(), near ? 0 : 95, near ? 95 : Infinity); }
 }
