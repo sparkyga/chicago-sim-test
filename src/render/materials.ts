@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { PALETTE } from '../world/classes';
+import { signs } from './signs';
 import { G, YEAR } from './leaves';
 import { DRIFT_LIFT, DRIFT_V, FAR_SNOW, TURF, TURF_GLSL } from './turf';
-import { BEAM, FACADE, GROUND, LIB, SPRAWL, SURFACE, UNDER } from './glsl';
+import { BEAM, GROUND, LIB, SPRAWL, SURFACE, UNDER } from './glsl';
+import { FACADE } from './walls';
 
 const color = (h: number) => new THREE.Color().setHex(h, THREE.SRGBColorSpace);
 const v3 = (c: THREE.Color) => new THREE.Vector3(c.r, c.g, c.b);
@@ -16,6 +18,8 @@ export const U = {
   uLitP: { value: 0.4 },
   uWet: { value: 0 },
   uSnow: { value: 0 },
+  /** Whether people have hung up wreaths and lights on their houses. -1 as long as nobody knows what day it is. The lights in the gardens have `uFest`, see leaves.ts. */
+  uDeco: { value: -1 },
   /** Ice along the banks and the shore, 0 to 1. */
   uIce: { value: 0 },
   /** 1 full summer leaf, 0 bare. */
@@ -299,36 +303,50 @@ void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
 }
 `;
 
-/** Buildings close up. */
-export function facadeMaterial() {
-  return lambert({
-    name: 'facade',
-    vHead: 'attribute vec4 wuv;\nattribute vec4 inf;\nvarying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;',
-    vBegin: 'vF = wuv.xy * 0.01;\nvLH = wuv.zw * 0.01;\nvInf = inf;',
-    fHead: `varying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;\n${FACADE}`,
-    color: `vec3 c = diffuseColor.rgb;
-      facade(c, glow, n, V, vInf, vec4(vF, vLH), vWP, max(fwidth(vF.x), 1e-4), max(fwidth(vF.y), 1e-4));
+let dots: THREE.DataTexture | null = null;
+/** Random numbers, 256 by 256, for soft noise. */
+function noise() {
+  if (dots) return dots;
+  const n = 256, a = new Uint8Array(n * n); let s = 20011;
+  for (let i = 0; i < a.length; i++) a[i] = (s = (s * 48271) % 2147483647) >> 11;
+  dots = new THREE.DataTexture(a, n, n, THREE.RedFormat);
+  dots.wrapS = dots.wrapT = THREE.RepeatWrapping; dots.minFilter = dots.magFilter = THREE.LinearFilter; dots.unpackAlignment = 1; dots.needsUpdate = true;
+  return dots;
+}
+
+/** Buildings close up: homes, roofs and trim, or, when `big`, shops and big buildings. */
+export function facadeMaterial(big = false) {
+  const m = lambert({
+    name: big ? 'facade-big' : 'facade',
+    uniforms: { uSigns: { value: signs() }, uNoise: { value: noise() } },
+    vHead: 'attribute vec4 wuv;\nattribute vec4 inf;\nattribute vec4 lk;\nvarying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;\nflat varying vec4 vLk;',
+    vBegin: 'vF = wuv.xy * 0.01;\nvLH = wuv.zw * 0.01;\nvInf = inf;\nvLk = lk;',
+    fHead: `varying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;\nflat varying vec4 vLk;\n${FACADE}`,
+    color: `vec3 c = pow(diffuseColor.rgb, vec3(2.2));
+      facade(c, glow, n, V, vInf, vLk, vec4(vF, vLH), vWP, max(fwidth(vF.x), 1e-4), max(fwidth(vF.y), 1e-4));
       diffuseColor.rgb = weathered(c, n, w, 1.0);`,
     glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w + n.xz * 1.5, abs(n.y) > 0.5 ? max(vWP.y - 5.0, 0.0) : max(vF.y, 0.0));',
   }, { vertexColors: true });
+  if (big) m.defines = { ...m.defines, BIG: 1 };
+  return m;
 }
 
 /** A wall of windows that somebody switches one by one, laid over the real one: the same wall to the last brick, but what is lit comes from `cells`, a column for every half
  *  window and a row for every floor; alpha 0 leaves the wall behind it as it is. For towers with double windows, such as landmarks/arcade/wall.ts. `part`: 0 has windows of its own, 1 goes by the
  *  floor, 2 is the top. `out` is how many metres it stands in front, so that the two do not flicker. */
 export function switchboardMaterial(cells: { value: THREE.DataTexture }, out: { value: number }, columns: number, floors: number, high: number) {
-  return lambert({
+  const m = lambert({
     name: 'switchboard', uniforms: { uCells: cells, uOut: out },
-    vHead: 'attribute vec4 wuv;\nattribute vec4 inf;\nattribute float part;\nuniform float uOut;\nvarying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;\nflat varying float vPart;',
-    vBegin: 'vF = wuv.xy;\nvLH = wuv.zw;\nvInf = inf;\nvPart = part;\ntransformed += normalize(normal) * uOut;',
-    fHead: `uniform sampler2D uCells;\nvarying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;\nflat varying float vPart;\n${FACADE}`,
-    color: `vec3 c = diffuseColor.rgb;
-      float pu = max(fwidth(vF.x), 1e-4), pv = max(fwidth(vF.y), 1e-4), cw = vLH.x / ${columns.toFixed(1)}, fh = ${high.toFixed(5)}, iv = clamp(floor(vF.y / fh), 0.0, ${(floors - 1).toFixed(1)}), fv = vF.y - iv * fh;
+    vHead: 'attribute vec4 wuv;\nattribute vec4 inf;\nattribute vec4 lk;\nattribute float part;\nuniform float uOut;\nvarying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;\nflat varying vec4 vLk;\nflat varying float vPart;',
+    vBegin: 'vF = wuv.xy;\nvLH = wuv.zw;\nvInf = inf;\nvLk = lk;\nvPart = part;\ntransformed += normalize(normal) * uOut;',
+    fHead: `uniform sampler2D uCells;\nvarying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;\nflat varying vec4 vLk;\nflat varying float vPart;\n${FACADE}`,
+    color: `vec3 c = pow(diffuseColor.rgb, vec3(2.2));
+      float pu = max(fwidth(vF.x), 1e-4), pv = max(fwidth(vF.y), 1e-4), cw = vLH.x / ${columns.toFixed(1)}, fh = ${high.toFixed(5)}, up = vF.y - 0.3, iv = clamp(floor(up / fh), 0.0, ${(floors - 1).toFixed(1)}), fv = up - iv * fh;
       float iu = clamp(floor(vF.x / cw), 0.0, ${(columns - 1).toFixed(1)}), fu = vF.x - (iu + 0.5) * cw;
       ivec2 at = vPart < 0.5 ? ivec2(int(iu) * 2 + (fu > 0.0 ? 1 : 0), int(iv)) : ivec2(${columns * 2}, vPart < 1.5 ? int(iv) : ${floors});
       vec4 cell = texelFetch(uCells, at, 0);
       if (cell.a < 0.5) discard;
-      facade(c, glow, n, V, vInf, vec4(vF, vLH), vWP, pu, pv);
+      facade(c, glow, n, V, vInf, vLk, vec4(vF, vLH), vWP, pu, pv);
       glow = vec3(0.0);
       if (vPart < 0.5) {
         vec2 half_ = vec2(0.64, ${((high - 0.95) / 2).toFixed(4)}), q = vec2(abs(fu) - 0.695, fv - 0.6 - half_.y), e = vec2(pu, pv);
@@ -338,6 +356,8 @@ export function switchboardMaterial(cells: { value: THREE.DataTexture }, out: { 
       diffuseColor.rgb = weathered(c, n, w, 1.0);`,
     glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w + n.xz * 1.5, max(vF.y, 0.0));',
   }, { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+  m.defines = { ...m.defines, BIG: 1 };
+  return m;
 }
 
 /** Buildings in the distance: a plain window rhythm, lit at night. */
@@ -347,14 +367,14 @@ export function farMaterial() {
     vHead: 'attribute float ch;\nattribute vec2 fst;\nflat varying vec2 vSt;',
     vBegin: `vSt = fst;\n${HIDE}`,
     fHead: 'flat varying vec2 vSt;',
-    color: `vec3 c = diffuseColor.rgb;
+    color: `vec3 c = pow(diffuseColor.rgb, vec3(2.2));
       if (n.y < 0.5) {
         float st = vSt.x, cw = st > 11.5 && st < 12.5 ? 1.6 : 3.1, u = dot(w, vec2(-n.z, n.x)) / cw, v = vWP.y / 3.25;
         float px = max(fwidth(u), fwidth(v)), on = st < 0.5 || st > 13.5 ? 0.0 : 1.0;
         vec2 id = floor(vec2(u, v));
         float b = band(fract(u), 0.24, 0.76, fwidth(u)) * band(fract(v), 0.25, 0.8, fwidth(v)), k = smoothstep(0.35, 1.0, px);
         float fr = 0.12 + 0.6 * pow(1.0 - max(dot(n, V), 0.0), 3.0);
-        vec3 gl = mix(vec3(0.07, 0.085, 0.10), skyAt(reflect(-V, n)), st > 11.5 && st < 12.5 ? 0.55 : fr);
+        vec3 gl = mix(vec3(0.045, 0.055, 0.065), skyAt(reflect(-V, n)), st > 11.5 && st < 12.5 ? 0.55 : fr);
         c = mix(c, gl, mix(b, 0.29, k) * on * 0.9);
         float lit = step(1.0 - uLitP, h21(id + vSt.y));
         float sc = exp2(ceil(log2(max(px, 0.02) * 1.4))), lit2 = step(1.0 - uLitP * 0.42, h21(floor(vec2(u, v) / max(sc, 1.0)) + vSt.y * 1.7)); // coarser sparkle far away
@@ -413,7 +433,7 @@ export function thinDepth() {
   m.customProgramCacheKey = () => 'thin-depth';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 pcol;\nvarying float vCode;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCode = pcol.a * 255.0;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCode;').replace('#include <clipping_planes_fragment>', 'if (abs(vCode - 27.0) < 0.5 || abs(vCode - 41.0) < 0.5 || abs(vCode - 46.0) < 0.5) discard;\n#include <clipping_planes_fragment>');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCode;').replace('#include <clipping_planes_fragment>', 'if (abs(vCode - 27.0) < 0.5 || abs(vCode - 40.0) < 0.5 || abs(vCode - 41.0) < 0.5 || abs(vCode - 46.0) < 0.5 || abs(vCode - 60.0) < 0.5) discard;\n#include <clipping_planes_fragment>');
   };
   return m;
 }

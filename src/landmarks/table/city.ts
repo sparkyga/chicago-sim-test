@@ -26,12 +26,12 @@ const NORTH: [number, string][] = [[1070, 'NORTH AV'], [263, 'ARMITAGE'], [-545,
 
 /** The board: streets inlaid in light wood, parks in felt, the lake in resin, and a soft shadow around every block. Works a little at a time. */
 export function* ground(g: Game, lite: boolean): Generator<void, THREE.Texture> {
-  const W = g.world, { w, h, res } = W.man.overview, o = W.overview, { x0, z0 } = W.man, mm = lite ? 1.6 : 0.8, HX = BX + RIM, HZ = BZ + RIM, nx = round((HX * 2000) / mm), nz = round((HZ * 2000) / mm), e = document.createElement('canvas');
+  const W = g.world, { w, h, res } = W.man.overview, o = W.overview, { x0, z0 } = W.man, mm = lite ? 2 : 1.15, HX = BX + RIM, HZ = BZ + RIM, nx = round((HX * 2000) / mm), nz = round((HZ * 2000) / mm), e = document.createElement('canvas');
   e.width = nx; e.height = nz;
   const c = e.getContext('2d')!, im = c.createImageData(nx, nz), d = new Uint32Array(im.data.buffer), at = (i: number, j: number) => { const x = ((i + 0.5) * mm) / 1000 - HX, z = ((j + 0.5) * mm) / 1000 - HZ; return [x * SCALE + CX, z * SCALE + CZ]; };
   const X = Int32Array.from({ length: nx }, (_, i) => { const p = Math.floor((at(i, 0)[0] - x0) / res); return p >= 0 && p < w ? p : -1; }), E = W.outer, k3 = lite ? 1 : 2; // how far to the north-west the shadow looks
   for (let j = 0; j < nz; j++) {
-    if (j % 60 === 59) yield;
+    if (j % 40 === 39) yield;
     const z = at(0, j)[1], q = Math.floor((z - z0) / res), row = q >= 0 && q < h ? q * w : -1;
     for (let i = 0; i < nx; i++) {
       const p = X[i]; let k: number = row >= 0 && p >= 0 ? o[row + p] : 0;
@@ -73,7 +73,7 @@ export class Blocks {
     if (this.done) return;
     while (this.todo.length && W.pool.free > (W.pool.size > 1 ? 1 : 0) && this.asked < 2) {
       const [i, j] = this.todo.pop()!; this.asked++;
-      W.pool.run<ModelGeo & { m: Record<string, number> }>({ type: 'model', url: new URL(`${W.base}/far/${i}_${j}.bin`, location.href).href, coarse: this.lite }).then((r) => { this.parts.push({ m: r.m, g: r }); }, (e) => console.warn('a tile of the model is missing:', e)).finally(() => { this.asked--; });
+      W.pool.run<ModelGeo & { m: Record<string, number> }>({ type: 'model', url: new URL(`${W.base}/far/${i}_${j}.bin`, location.href).href, looks: new URL(`${W.base}/houses.bin`, location.href).href, coarse: this.lite }).then((r) => { this.parts.push({ m: r.m, g: r }); }, (e) => console.warn('a tile of the model is missing:', e)).finally(() => { this.asked--; });
     }
     if (!this.todo.length && !this.asked) { this.done = true; this.join(); }
   }

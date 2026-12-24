@@ -13,8 +13,8 @@ import { VOICES } from './zoo/voices';
 
 const { hypot, PI } = Math, ALL = STRAYS.length, XP = 25;
 
-/** Party of seventeen. In 1889 the zoo's first sea lions left before their house was finished, and most of them were found in a restaurant on Clark Street.
- *  Here they are out again: one in every neighborhood but its own, each with a single note. Whoever is greeted goes home, and at home they sing. */
+/** Party of seventeen. A story they tell about the zoo has sea lions that walked out long ago and were found in a restaurant on Clark Street, all but one. How many
+ *  and when is not certain, so nobody here says it as a fact. In the game they are out again: one in every neighborhood but its own, each with a single note. Whoever is greeted goes home, and at home they sing. */
 export function seventeen(g: Game) {
   const c = () => g.store.data.counts, isHome = (n: number) => !!c()[`lion:${n}`], home = () => STRAYS.filter((s) => isHome(s.n)).map((s) => s.n), out = () => STRAYS.filter((s) => !isHome(s.n)).map((s) => s.hood);
   if (!EMOTES.some((e: Emote) => e.id === ORK.id)) EMOTES.push(ORK);
@@ -22,8 +22,8 @@ export function seventeen(g: Game) {
   g.quests.add({
     id: 'seventeen', name: 'Party of seventeen', xp: 300, x: RAIL[0], z: RAIL[1], look: [1294, -167], count: () => `${home().length} of ${ALL}`,
     get what() { const n = home().length; return !n ? 'Seventeen sea lions got out of the zoo. One latch. There is one in every other neighborhood, and it can be heard before it is seen. Who has seen one calls the zoo: see Finds.' : n < ALL ? `Seventeen sea lions got out of the zoo. Say hello, and they go home. ${missing()}` : 'All seventeen are home, on the rocks of the seal pool. Go and listen.'; },
-  }, { id: 'eighteen', name: 'The eighteenth', secret: true, xp: 200, x: LAST.at[0], z: LAST.at[1], hint: 'Somebody barks out on the lake at night.', what: 'Never heard from again, the zoo said. Heard from once.' });
-  g.news.add({ id: 'seventeen', ad: 'LOST: 17. Reward: 17 barks. Ask at the seal pool, not about the latch.', head: 'SEA LIONS HOME. SONG ENDS EARLY.' }, { id: 'eighteen', ad: 'HEARD: one bark, far out, after dark. It was not ours. The zoo.', head: 'AFTER 1889: A REPLY', when: (d) => !!d.quests.seventeen });
+  }, { id: 'eighteen', name: 'The eighteenth', secret: true, xp: 200, x: LAST.at[0], z: LAST.at[1], hint: 'Somebody barks out on the lake at night.', what: 'Never heard from again, as the story goes. Heard from once.' });
+  g.news.add({ id: 'seventeen', ad: 'LOST: 17. Reward: 17 barks. Ask at the seal pool, not about the latch.', head: 'SEA LIONS HOME. SONG ENDS EARLY.' }, { id: 'eighteen', ad: 'HEARD: one bark, far out, after dark. It was not ours. The zoo.', head: 'LATE REPLY FROM THE LAKE', when: (d) => !!d.quests.seventeen });
 /** Somebody has called about it: from a neighborhood where the player has been, or Inez has passed it on. */
   const called = (n: number) => g.store.data.hoods.includes(STRAYS[n - 1].hood) || !!c()[`lioncall:${n}`];
   g.pages.add({ id: 'seventeen', title: 'Party of seventeen', into: 'finds', count: () => `${home().length} of ${ALL}`, build: () => rows(...STRAYS.map((s) => ({ name: s.hood, text: isHome(s.n) ? SCENES[s.n].line : called(s.n) ? SCENES[s.n].call : 'Out. Nobody has called from there yet. Go and have a look.', done: isHome(s.n), side: isHome(s.n) ? 'Home' : 'Out' })), ...(g.quests.has('eighteen') ? [{ name: 'Lake Michigan', text: 'It has a buoy. Nobody asks it to come home.', done: true, side: 'Heard from' }] : [])) });
@@ -44,6 +44,7 @@ export function seventeen(g: Game) {
     const { x, z, yaw, hours } = inez; let by = false;
     const news = () => { const n = home().length; return !n ? 'Seventeen. One latch. I do not want to talk about the latch.' : n < 9 ? `${n} back. They come in by themselves and act as if nothing had happened.` : n < ALL ? `${n} back. Listen to them go through it, with a rest for everybody who is out. It is almost something.` : g.quests.has('seventeen') ? 'They stop at the same place every time. I count one, two, three and there is nobody.' : 'All seventeen. They will not look at me. I think they want an audience.'; };
     inez.lines.unshift(news); inez.lines.splice(2, 0, news); // the first line is said only once
+    inez.lines.splice(4, 0, () => (g.quests.has('seventeen') ? 'In the old story there was one more. It went on to the lake. People like to add that part.' : 'They tell a story here: sea lions that walked out, long ago, and sat down in a restaurant on Clark Street. I used to laugh.'));
     // She has the telephone. The nearest one that is still out, and that nobody knows of.
     const then = inez.then;
     inez.then = () => {

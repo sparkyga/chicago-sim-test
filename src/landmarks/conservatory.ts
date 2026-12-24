@@ -5,7 +5,7 @@ import { house, planting, prepare, roomAt } from './conservatory/house';
 import { garden } from './conservatory/garden';
 import { about, type PlantId } from './conservatory/labels';
 import { BENCH, BENCH2, F, FERN, LABELS, POOL, SITE } from './conservatory/plan';
-import { FOUNTAIN } from './conservatory/parterre';
+import { FOUNTAIN, PARTERRE } from './conservatory/parterre';
 import { seasonOf } from './conservatory/season';
 import { sit } from './halls/sit';
 import { group } from './exteriors/kit';
@@ -23,6 +23,7 @@ export function conservatory(g: Game) {
   const P = g.player, season = () => seasonOf(g.stage.conditions.time);
   // The laser took glass for leaves, so the map has trees where the houses stand.
   g.world.clearing([at(-28, -13), at(-28, 13), at(-22, 14), at(-22, 27), at(-19, 34), at(-15, 58), at(15, 58), at(19, 34), at(22, 27), at(22, 14), at(28, 7), at(28, 0), at(33, 0), at(41, 17), at(64, 12), at(68, -20), at(56, -65), at(48, -103), at(10, -97), at(8, -82), at(-19, -82), at(-19, -52), at(-27, -44), at(-18.5, -36), at(-18.5, -13)]);
+  for (const [bed] of PARTERRE) g.world.clearing(bed, { trees: false, furniture: false, cars: false, plants: true }); // planted by hand in garden.ts
   const [px, pz] = at(-2, -14);
   g.sites.add(
     { id: 'conservatory', x: SITE.x, z: SITE.z, r: 'chunk', build: () => house(g) }, { id: 'conservatory-plants', x: px, z: pz, r: 105, build: () => planting(g, season) },

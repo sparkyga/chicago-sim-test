@@ -4,6 +4,8 @@ import { boot, pause, suite } from './boot.mjs';
 import { heard } from '../../src/landmarks/seventeen/lion';
 import { OUT } from '../../src/landmarks/seventeen/outing';
 import { STRAYS } from '../../src/landmarks/seventeen/plan';
+import { POSTURES, Sealion } from '../../src/anim/sealion';
+import { sealion } from '../../src/landmarks/seventeen/body';
 import { U } from '../../src/render/materials';
 import { HELD, TAKEN } from '../../src/landmarks/musicbox/show';
 
@@ -17,12 +19,21 @@ const { hypot, atan2, PI, cos, sin } = Math, some = (l) => (l.length ? `: ${l.sl
   t.ok(!wrong.length, `each in the neighborhood that the journal names${some(wrong)}`);
   t.ok(STRAYS.map((q) => q.midi).join() === '60,72,69,67,64,67,62,60,72,69,67,64,67,69,68,69,64' && STRAYS.every((q, i) => q.on === STRAYS.slice(0, i).reduce((a, b) => a + b.beats, 0)), 'their notes are the first seventeen of the song, one after the other');
 }
+// ---------------------------------------------------------------- the animal
+{
+  const dt = 1 / 60, bad = [], { bones } = sealion({ size: 1, hex: 0 }); let slide = 0, deep = 0, steps = 0;
+  for (const [name, v, spin] of [['gallop', 1.6, 0], ['stroll', 0.7, 0], ['curve', 1.6, 0.7], ['turn', 0, 1.4]]) {
+    const S = new Sealion(bones, 0.85); let x = 0, z = 0, a = 0, was = null; S.eye = 0; for (let i = 0; i < 600; i++) { a += spin * dt; x += cos(a) * v * dt; z -= sin(a) * v * dt; S.update(dt, x, z, a, v); if (i > 60) { S.spots.forEach((p, k) => { if (was && S.down[k] && was[k][3]) slide = Math.max(slide, hypot(p[0] - was[k][0], p[2] - was[k][2])); if (was && S.down[k] && !was[k][3]) steps++; deep = Math.min(deep, p[1]); }); if (!S.P.m.every(Number.isFinite)) bad.push(name); } was = S.spots.map((p, k) => [p[0], p[1], p[2], S.down[k]]); }
+  }
+  for (const [id, P] of Object.entries(POSTURES)) { const S = new Sealion(bones, 1); S.want = P; S.free = P.roll > 0 || id === 'swim' || id === 'bob'; S.eye = 0; for (let i = 0; i < 200; i++) S.update(dt, 0, 0, 0, 0); if (!S.P.m.every(Number.isFinite)) bad.push(id); if (!S.free) for (const [b, bx] of [['head', 1.0], ['belly', 0], ['hip', -0.5], ['tail', -0.7]]) { S.P.at(bones.id[b], bx, 0, 0); if (S.P.y < 0.03) bad.push(`${id}: ${b} at ${S.P.y.toFixed(2)}`); } }
+  t.ok(slide < 0.002 && deep > -0.001 && steps > 60 && !bad.length, `flippers stay where they land, also on curves and turning on the spot (${(slide * 1000).toFixed(1)} mm, ${steps} steps), and no posture sinks into the ground${some(bad)}`);
+}
 /** Stand beside it on side k of three, as far as the ground allows, or below it for those that are high up. */
 const beside = async (q, o, k) => {
   const L = o.L;
   if (q.n === 9 || q.n === 15) { const [x, z] = q.stand, d = [-5, 0, 5][k]; await s.put(x + (q.n === 9 ? d : 0), z + (q.n === 15 ? d * 0.6 : 0)); P.yaw = atan2(-(L.x - P.x), -(L.z - P.z)); P.pitch = atan2(L.y + 0.8 - P.eyeY, hypot(L.x - P.x, L.z - P.z)); store.data.camera.foot = 'first'; s.run(0.5); P.pitch = atan2(L.y + 0.8 - P.eyeY, hypot(L.x - P.x, L.z - P.z)); s.run(0.3); return true; }
   const a0 = atan2(-(q.stand[1] - q.at[1]), q.stand[0] - q.at[0]), y = q.n === 4 || q.n === 2 ? o.y : undefined;
-  for (const r of q.n === 7 ? [7] : q.n === 6 ? [12, 9] : [2.4, 1.9, 3.2]) for (const f of [0, 0.35, -0.35, 0.8, -0.8]) { const a = a0 + (k - 1) * (q.n === 7 ? 2.09 : 1) + f, x = (q.n === 6 ? q.stand[0] : L.x) + (q.n === 6 ? cos(a) : cos(a) * r), z = (q.n === 6 ? q.stand[1] : L.z) - (q.n === 6 ? sin(a) : sin(a) * r), fl = W.floor(x, z, (y ?? W.surface(x, z).y) + 0.7); if (W.collision.tight(x, z, fl.y + 0.6, fl.y + 1.7, 0.3) || fl.kind === 'water' || Math.abs(fl.y - (y ?? fl.y)) > 0.9) continue; await s.put(x, z, atan2(-(L.x - x), -(L.z - z)), fl.y + 0.02); s.run(0.35); return true; }
+  for (const r of q.n === 7 ? [6.2] : q.n === 6 ? [12, 9] : [2.4, 1.9, 3.2]) for (const f of [0, 0.35, -0.35, 0.8, -0.8]) { const a = a0 + (k - 1) * (q.n === 7 ? 2.09 : 1) + f, x = (q.n === 6 ? q.stand[0] : L.x) + (q.n === 6 ? cos(a) : cos(a) * r), z = (q.n === 6 ? q.stand[1] : L.z) - (q.n === 6 ? sin(a) : sin(a) * r), fl = W.floor(x, z, (y ?? W.surface(x, z).y) + 0.7); if (W.collision.tight(x, z, fl.y + 0.6, fl.y + 1.7, 0.3) || fl.kind === 'water' || Math.abs(fl.y - (y ?? fl.y)) > 0.9) continue; await s.put(x, z, atan2(-(L.x - x), -(L.z - z)), fl.y + 0.02); s.run(0.35); return true; }
   return false;
 };
 const come = async (q) => { store.data.camera.foot = 'third'; const [x, z] = q.stand; await s.go(x, z); if (q.n === 2) await s.put(x, z, 0, 8.2); s.run(1.2); return OUT.get(q.n); };

@@ -3,8 +3,8 @@ import { turnBy } from '../../anim/steps';
 import { audio } from '../../core/audio';
 import type { Game } from '../../game/game';
 import { RADIUS } from '../../player/player';
-import { coarse, DARK, FINE, GONE, Herd, PLAIN, type Beast, type Model } from '../zoo/rig';
-import { sealion, type Look } from './body';
+import { DARK, FINE, GONE, Herd, PLAIN, type Beast } from '../zoo/rig';
+import { skins, type Look } from './body';
 import { ork, snore, type Bark } from './voice';
 
 const { cos, sin, hypot, min, max, atan2 } = Math;
@@ -16,8 +16,8 @@ export class Pack {
   readonly herd: Herd; readonly all: Lion[];
   private frame = 0;
   constructor(readonly g: Game, looks: { look: Look; midi: number }[], x: number, y: number, z: number, reach = 60) {
-    const near = looks.map((l) => sealion(l.look)), far = looks.map((l) => coarse(0.55, () => sealion(l.look, 0.75)).model);
-    this.herd = new Herd(near.map((m) => m.model), [x, y, z], reach, far as Model[]);
+    const all = looks.map((l) => skins(l.look)), near = all.map((s) => s.near), far = all.map((s) => s.far);
+    this.herd = new Herd(near.map((m) => m.model), [x, y, z], reach, far);
     this.all = looks.map((l, i) => new Lion(g, l.midi, l.look, this.herd.beasts[i], new Sealion(near[i].bones, l.look.size)));
     for (const l of this.all) { l.x = x; l.y = y; l.z = z; }
   }
