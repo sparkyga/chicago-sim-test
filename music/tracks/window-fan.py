@@ -3,7 +3,6 @@ A reed piano has a figure of three notes, up a step and down a fourth, and mostl
 stay where they are. Some streets away an ice cream truck goes by (bar 16), in a key and at a pace of its own, with a tune that has no idea how hot it is. When it is
 gone the piano has that tune in its fingers, six times as slow, and it turns out to be a sad one. The second time somebody switches off the fan before the last note."""
 from studio import *
-from studio.dsp import curve, pan
 
 t = Track("Window Fan", bpm=52, key="Eb major", meter=3, seed=96, where="home busy park:.5 lake:.4", sky="heat", line="It moves the heat from one side of the room to the other")
 t.tempo((0, 52), (28, 52), (44, 51), (52, 50), (61, 44))
@@ -55,8 +54,7 @@ w.play(8, "-:5/3 bb4:1/3 c5:1 | g4:2/3 bb4:1/3 d5:2 | -:5/3 bb4:1/3 cb5:1 | gb4:
 # The truck, four times round. It comes nearer, turns, and is gone. The guitar gives up while it is near.
 song = line("f5:.25 bb5 d6:.5 | g5:.25 bb5 c6:.5 | a5:.25 f5 g5 eb5 | f5:1 | f5:.25 bb5 d6:.5 | g5:.25 bb5 eb6:.5 | d6:.25 c6 a5 c6 | bb5:1", meter=1).slow(.94)
 low = line("bb4:.5 f4 | eb4 g4 | f4 c5 | bb4 f4 | bb4 f4 | eb4 g4 | f4 c5 | bb4:1", meter=1).slow(.94)
-street = lambda x, p: pan(x, curve(x.shape[1], [(p.track.time(3 * b), v) for b, v in ((17, -.8), (26, .8))]))
-m = t.part("truck", "musicbox", level=-6, low=420, high=6000, hall=-5, room=-10, loose=3, fx=[tape(wow=0.9, flutter=0.6, drive=0.3, age=0.4), BLADES, street])
+m = t.part("truck", "musicbox", level=-6, low=420, high=6000, hall=-5, room=-10, loose=3, fx=[tape(wow=0.9, flutter=0.6, drive=0.3, age=0.4), BLADES, walks(17, 26)])
 for i in range(4):
     m.play(16.4 + i * song.long / 3, song, v=.6).play(16.4 + i * song.long / 3, low, v=.4)
 m.ride((16, -26), (19, -12), (22, 0), (23.5, -1), (26.6, -20))
@@ -66,8 +64,8 @@ pick(16, "E", GO, .38), pick(17, "E", BACK, .36), pick(18, "E", SLOW, .32), pick
 w.play(20, "-:5/3 bb4:1/3 c5:1 | g4:3", v=.38)
 
 # The same tune in the key of the porch: a quarter note of the truck is now a whole bar.
-w.play(28, "bb4:1.5 eb5 | g5:3 | c5:1.5 eb5 | f5:3 | d5:1.5 bb4 | c5:1.5 ab4 | bb4:3 | -:3", v=(.48, .56, .44))
-w.play(36, "bb4:1.5 eb5 | g5:3 | c5:1.5 eb5 | ab5:3 | g5:1.5 f5 | d5:1.5 f5 | eb5:4 -:2", v=(.50, .62, .44))
+w.play(28, "bb4:1.5 eb5 | g5:2 -:1 | c5:1.5 eb5 | f5:2 -:1 | d5:1.5 bb4 | c5:1.5 ab4 | bb4:3 | -:3", v=(.48, .56, .44))
+w.play(36, "bb4:1.5 eb5 | g5:2 -:1 | c5:1.5 eb5 | ab5:2 -:1 | g5:1.5 f5 | d5:1.5 f5 | eb5:4 -:2", v=(.50, .62, .44))
 for bar, what, bars, how in ((28, "E", 2, None), (30, "A", 1, None), (31, "a", 1, None), (32, "G", 1, SLOW), (33, "f", 1, ONE), (34, "C", 1, SLOW), (35, "b", 1, GO), (36, "e", 2, GO), (38, "A", 2, GO), (40, "c", 1, SLOW), (41, "G", 1, SLOW), (42, "C", 1, SLOW), (43, "b", 1, BACK)):
     l.chord(bar, HANDS[what][0], 3 * bars, .42, .05)
     if how:
@@ -76,7 +74,7 @@ for i, what in enumerate("EacC"):
     sway(44 + 2 * i, what, .42)
     pick(44 + 2 * i, what, GO if i != 2 else SLOW, .40), pick(45 + 2 * i, what, BACK, .38)
 w.play(44, "-:5/3 bb4:1/3 c5:1 | g4:2 -:1 | -:3 | -:3 | -:5/3 bb4:1/3 c5:1 | g4:2/3 c5:1/3 d5:2 | -:5/3 db5:1/3 cb5:1 | gb4:2 -:1", v=(.46, .5, .44))
-w.play(52, "bb4:1.5 eb5 | g5:3 | c5:1.5 eb5 | ab5:3 | g5:1.5 f5 | d5:1.5 f5:4.5", v=(.46, .5, .36))
+w.play(52, "bb4:1.5 eb5 | g5:2 -:1 | c5:1.5 eb5 | ab5:3 | g5:1.5 f5 | d5:1.5 f5:4.5", v=(.46, .5, .36))
 for bar, what, long, v in ((52, "e", 6, .40), (54, "A", 3, .40), (55, "a", 3, .40), (56, "c", 3, .38), (57, "G", 3.4, .36), (58, "G", 3.4, .32), (59, "G", 6, .28)):
     l.chord(bar, HANDS[what][0], long, v, .05)
 pick(52, "e", GO, .36), pick(53, "e", ONE, .34), pick(54, "A", SLOW, .34)

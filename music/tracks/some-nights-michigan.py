@@ -44,10 +44,11 @@ for bar in list(range(16)) + list(range(17, 34)):
             d.note(bar, n, long, v if j == 0 else v * .78, beat)
 d.chord(16, "d2 a2", 6.5, .40, .12)
 
-# The water: the D in the middle, a fifth below it and a fifth above. Even this chord is its own mirror image, and it is there from the first to the last bar.
+# The water: a D with a fifth below it and a fifth above, a chord that is its own mirror image. It lies an octave over the shore, so that the tune has the middle to
+# itself, and when the image comes up there (bar 21) the upper fifth makes room.
 o = t.part("water", "pad", level=-10, top=800, a=3.5, d=3.5, hall=-6, spread=0.3)
 for bar, bars, v in ((0, 4, .40), (4, 4, .44), (8, 4, .46), (12, 5, .48), (17, 4, .36), (21, 4, .50), (25, 4, .54), (29, 6, .42)):
-    o.play(bar, f"g3+d4+a4:{7 * bars}", v=v)
+    o.play(bar, f"{'g4+d5+a5' if bar < 21 else 'g4+d5'}:{7 * bars}", v=v)
 
 # Voices across the water.
 v = t.part("voices", "choir", level=-7, singers=9, air=3.5, a=1.6, d=2.6, spread=0.3, hall=-3, sky=-6)
@@ -58,6 +59,5 @@ v.play(29, "a4:14 g4:14", v=(.40, .30))
 g = t.part("glints", "pluck", level=-9, hall=-6, echo=-9, spread=0.8, fx=[tone(("bell", 2349, -8, 2.0))])
 g.drops(0, 8, 3.4, 84, 95, .34, .5, 2).drops(8, 17, 2.6, 84, 95, .38, .5, 2).drops(17, 21, 5, 84, 95, .30, .5, 2).drops(21, 29, 2.0, 84, 95, .40, .5, 2).drops(29, 35, 3.4, 84, 95, .34, .5, 2)
 g.notes = [e for e in g.notes if e[1] % 12 in (2, 7, 9)]
-t.excuse("balance", "a piano, voices and soft plucks: nothing here reaches above ten kilohertz")
 t.echo.update(beats=1.5, keep=0.4)
 t.tail = 10

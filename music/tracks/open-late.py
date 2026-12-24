@@ -4,7 +4,7 @@ While the signs go on, the bass goes down with the sun, step by step. Late (bar 
 one hears what the word was. Then it is out again, and at closing time the letters go the way they came."""
 from studio import *
 
-t = Track("Open Late", bpm=92, key="E major", seed=92, loud=-18.5, kind="groove", where="busy home:.3", hour="gold night:.7", doing="walk ride", line="The first letter of the sign has been out for years")
+t = Track("Open Late", bpm=92, key="E major", seed=92, loud=-18.5, kind="groove", where="busy home:.3", hour="gold night:.7", doing="walk ride", early=True, line="The first letter of the sign has been out for years")
 t.tempo((0, 91), (64, 91), (70, 82))
 
 DOWN = "| Amaj9 | G#m7 | F#m9 | . | Dmaj9 | C#m7 | B9sus4 | . |"
@@ -99,5 +99,6 @@ n.play(57, "-:2 e5:1 b4 | c#5:3 g#4:1 | f#4:2.5 -:1.5 | -:1 a4:1 g#4:.5 a4 c#5:1
 p = t.part("pad", level=-9, top=1500, a=0.9, d=1.6, hall=-7, spread=0.4)
 SKY = "a5+c#6:8 g#5+b5:8 g#5+c#6:8 f#5+b5:8"
 p.play(16, SKY, v=.5).play(48, "e5+b5:4 d#5+b5:4 e5+g#5:8 f#5+c#6:4 e5+b5:4 e5+a5:8", v=(.4, .55)).play(56, SKY, v=.40)
+t.excuse("line", "letters that light up one after the other climb")
 t.echo.update(beats=0.75, keep=0.36)
 t.tail = 7

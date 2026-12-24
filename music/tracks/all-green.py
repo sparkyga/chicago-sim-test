@@ -49,7 +49,7 @@ for bar, bars, n in ((0, 4, "a3"), (4, 1, "c4"), (5, 2, "e4"), (7, 5, "a3"), (12
     o.note(bar, n, 4 * bars - .06, .5)
 o.ride((0, 0), (32, 0), (37, -14), (59, -4), (72, -6), (76, -12))
 q = t.part("far lights", "organ", level=-13, bars="008000000", a=0.05, click=0.2, spread=0, hall=-3, sky=-5, pan=-0.3)
-for bar, beats, n in ((13.5, 14, "e5"), (19, 10, "c5"), (26.5, 6, "a4"), (28, 4, "c5"), (29, 11, "e5"), (62, 14, "a4"), (65.5, 4, "c5"), (66.5, 20, "e5")):
+for bar, beats, n in ((13.5, 14, "e5"), (19, 10, "c5"), (26.5, 6, "a4"), (28, 4, "c5"), (29, 11, "e5")):
     q.note(bar, n, beats, .5)
 
 # All of them, and only this once: from light to light a fifth.
@@ -61,7 +61,7 @@ for i in range(3):
     c.note(33 + i, "d4", 5, .5 - .05 * i, 1.0)
 
 p = t.part("night", "strings", level=-11, a=2.2, d=2.8, hall=-5, spread=0.4, mute=0.8)
-p.play(0, "a4+c5:27 -:1 a4+d5:31 -:1 a4+d5:23 -:1 g4+c5:40 -:4", v=(.4, .5))
+p.play(0, "a4+c5:27 -:1 a4+d5:31 -:1 a4+d5:23 -:1 g4+d5:40 -:4", v=(.4, .5))
 p.play(37, "a4+d5:4 a4+c5:8 bb4+d5:8 g4+c5:8 a4+d5:8 bb4+d5:8 g4+c5:8 bb4+d5:8 g4+c5:8 a4+c5:24", v=(.4, .55, .4))
 p.play(60, "a4+d5:32 a4+c5:24", v=(.4, .3))
 
@@ -70,5 +70,6 @@ w.play(36, "-:2 f5:1 c5:2/3 d5:1/3 | g5:3 a5:2/3 e5:1/3 | f5:1 d5:3", v=(.44, .5
 w.play(40, "-:2 e5:1 bb4:2/3 c5:1/3 | f5:3 g5:2/3 d5:1/3 | e5:1 c5:3", v=(.44, .54, .44))
 w.play(48, "-:2 a5:1 f5:2/3 g5:1/3 | c6:3 d6:2/3 a5:1/3 | bb5:1 g5:3", v=(.52, .64, .54))
 w.play(52, "-:2 d5:1 a4:2/3 c5:1/3 | e5:3 f5:2/3 c5:1/3 | d5:5", v=(.44, .5, .36))
+t.excuse("line", "a bass that walks rests at red lights and nowhere else"), t.excuse("far lights", "they are so far off that most of them is echo")
 t.echo.update(beats=0.667, keep=0.3)
 t.tail = 6
