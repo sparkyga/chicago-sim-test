@@ -158,7 +158,7 @@ export class Batting {
   private clean() {
     if (!this.on) return;
     const { g, crew } = this, P = g.player, r = this.round;
-    if (r?.mode === 'practice' && this.phase !== 'over' && r.score > (g.games.best('homer') ?? 0)) g.games.result('homer', r.score);
+    if (r && this.phase !== 'over') g.games.keep(r.id, r.score);
     this.on = false; this.round = null;
     this.plate.leave(); this.group.visible = false; this.drop(); this.words.clear();
     crew.rest(); crew.home(); crew.gold = false; crew.stand(this.V.mound, BESIDE); crew.change(null); for (const f of crew.field) f.p.hidden = false; this.V.screen(false);
@@ -252,7 +252,7 @@ export class Batting {
     const { g, round: r } = this;
     if (!(r instanceof Practice)) return;
     const n = r.marks.length;
-    if (n === 1) this.wind();
+    if (n === (this.hinted ? 6 : 1)) this.wind(); // who is still being told how to swing does not need a second line in front of the pitcher
     if (n === 2 && this.hinted === 1) { this.hinted = 2; g.hud.say(r.marks.every((q) => q === 'take') ? g.hud.how('Space swings the bat', 'Swing is the big button') : g.hud.how('Put the bat where the ring is, with W A S D or the mouse', 'Put the bat where the ring is, with the stick'), 4.5); }
     if (n === 4 && this.hinted === 2) { this.hinted = 3; g.hud.say('A little under it flies farther', 4); }
   }

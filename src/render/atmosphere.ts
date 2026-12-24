@@ -55,6 +55,7 @@ const BANKS = [0x4a4238, 0x4f7a3c, 0xb8c2cc].map(c);
 const TOWN = [2300, 4300];
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
+const amt_ = (q: Conditions) => Math.max(q.rain, q.snow);
 /** The moon between two places in the sky. */
 function glide(a: ReturnType<typeof moonAt>, b: ReturnType<typeof moonAt>, k: number): ReturnType<typeof moonAt> {
   const d = Math.atan2(Math.sin(b.azimuth - a.azimuth), Math.cos(b.azimuth - a.azimuth));
@@ -172,25 +173,33 @@ export class Atmosphere {
       transparent: true, depthWrite: false, side: THREE.DoubleSide,
       uniforms: { uTime: U.uTime, uWind: U.uWind, uAux: U.uAux, uGrid: U.uGrid, uNight: U.uNight, ...PATCH, ...this.dropU } as never,
       vertexShader: `${PATCH_AT}
-        attribute vec3 seed; uniform float uTime, uKind, uAmt, uCover; uniform vec2 uWind, uBlown; uniform vec3 uCam; uniform sampler2D uAux; uniform vec4 uGrid; uniform float uNight; varying vec2 q; varying float fade, lit;
+        attribute vec3 seed; uniform float uTime, uKind, uAmt, uCover; uniform vec2 uWind, uBlown; uniform vec3 uCam; uniform sampler2D uAux; uniform vec4 uGrid; uniform float uNight; varying vec2 q; varying float fade, lit, own;
         void main() {
-          float snow = uKind, sp = mix(15.0, 1.5, snow) * (0.8 + 0.4 * seed.x), size = mix(26.0, 18.0, snow);
+          float leaf = step(1.5, uKind) * step(uKind, 2.5), fluff = step(2.5, uKind), snow = min(uKind, 1.0), sp = mix(15.0, 1.5, snow) * (0.8 + 0.4 * seed.x), size = mix(26.0, 18.0, snow);
+          if (uKind > 1.5) sp = mix(1.1, 0.16, fluff) * (0.6 + 0.8 * seed.x); own = seed.y; // leaves off the trees, seeds of the cottonwoods in June
           vec3 vel = vec3(uWind.x * 0.8, -sp, uWind.y * 0.8);
           vec3 p = seed * size + vec3(uBlown.x, -sp * uTime, uBlown.y);
           if (snow > 0.5) p.xz += vec2(sin(uTime * 0.9 + seed.z * 40.0), cos(uTime * 0.7 + seed.x * 40.0)) * 0.35;
           p = mod(p - uCam, size) - size * 0.5 + uCam;
-          bool away = seed.y > uAmt || uPatch.z > 0.0 && !(snow > 0.5 && uPatch.w > 1.5) && inPatch(vec3(p.x, uPatchE.x, p.z)) > 0.0; // nothing falls in there, but snow does in January; for all four corners together, or a flake on the edge of a patch is torn into a long line
+          if (uKind > 1.5) p += vec3(sin(uTime * 1.3 + seed.x * 60.0), 0.5 * sin(uTime * 1.9 + seed.y * 50.0), cos(uTime * 1.1 + seed.z * 70.0)) * mix(0.8, 0.5, fluff);
+          bool away = seed.y > uAmt || uPatch.z > 0.0 && !(uKind > 0.5 && uKind < 1.5 && uPatch.w > 1.5) && inPatch(vec3(p.x, uPatchE.x, p.z)) > 0.0; // nothing falls in there, but snow does in January; for all four corners together, or a flake on the edge of a patch is torn into a long line
           vec3 view = normalize(cameraPosition - p), dir = snow > 0.5 ? vec3(0.0, 1.0, 0.0) : normalize(-vel), side = normalize(cross(dir, view));
           float len = mix(0.55, 0.055, snow), w = mix(0.006, 0.026, snow), dist = distance(cameraPosition, p);
           if (snow > 0.5) dir = cross(view, side);
+          if (leaf > 0.5) { float a = uTime * (2.0 + 3.0 * seed.x) + seed.z * 60.0, b = uTime * 1.7 + seed.x * 40.0; side = vec3(cos(a), 0.35 * sin(b), sin(a)); dir = normalize(vec3(-sin(a) * cos(b), sin(b), cos(a) * cos(b))); w = 0.045; len = 0.12; }
+          if (fluff > 0.5) { w *= 0.7; len *= 0.7; }
           p += side * position.x * w * (1.0 + dist * 0.05) + dir * position.y * len * (1.0 + snow * dist * 0.05);
           if (away) p = vec3(0.0, -1e5, 0.0);
+          if (uKind > 1.5 && texture2D(uAux, (p.xz - uGrid.xy) / (uGrid.z * uGrid.w)).g > 0.12) p = vec3(0.0, -1e5, 0.0); // not out on the lake
           lit = uNight > 0.0 ? uNight * texture2D(uAux, (p.xz - uGrid.xy) / (uGrid.z * uGrid.w)).r * smoothstep(9.5, 2.0, p.y - cameraPosition.y + 1.7) : 0.0; // it glitters under the lamps
           q = position.xy; fade = smoothstep(size * 0.5, size * 0.3, dist) * smoothstep(uCover + 0.4, uCover + 1.4, dist);
           gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
         }`,
-      fragmentShader: `uniform vec3 uTint; uniform float uKind; varying vec2 q; varying float fade, lit;
-        void main() { float a = uKind > 0.5 ? smoothstep(1.0, 0.3, length(vec2(q.x, q.y * 2.0 - 1.0))) * 0.9 : (1.0 - abs(q.x)) * 0.34; gl_FragColor = vec4(uTint * (1.0 - 0.35 * lit) + vec3(1.0, 0.74, 0.44) * lit * 0.75, min(1.0, a * fade * (1.0 + 0.7 * lit)));
+      fragmentShader: `uniform vec3 uTint; uniform float uKind; varying vec2 q; varying float fade, lit, own;
+        void main() { if (uKind > 1.5 && uKind < 2.5) { if (abs(q.x) > 1.0 - pow(abs(q.y * 2.0 - 1.0), 1.6)) discard; vec3 k = own < 0.45 ? vec3(0.62, 0.36, 0.05) : own < 0.7 ? vec3(0.55, 0.18, 0.04) : own < 0.85 ? vec3(0.42, 0.08, 0.03) : vec3(0.28, 0.16, 0.07); gl_FragColor = vec4(k * uTint * 1.5, fade);
+          #include <colorspace_fragment>
+          return; }
+          float a = uKind > 0.5 ? smoothstep(1.0, 0.3, length(vec2(q.x, q.y * 2.0 - 1.0))) * 0.9 : (1.0 - abs(q.x)) * 0.34; gl_FragColor = vec4(uTint * (1.0 - 0.35 * lit) + vec3(1.0, 0.74, 0.44) * lit * 0.75, min(1.0, a * fade * (1.0 + 0.7 * lit)));
           #include <colorspace_fragment>
         }`,
     }));
@@ -255,6 +264,9 @@ export class Atmosphere {
     const [top, mid, low, warm, sunC] = this.col;
     top.lerp(grey.clone().multiplyScalar(0.72), k); mid.lerp(grey.clone().multiplyScalar(0.92), k); low.lerp(grey.clone().multiplyScalar(1.12), k); warm.lerp(grey.clone().multiplyScalar(1.16), k * 0.94);
     low.lerp(new THREE.Color(0.10, 0.075, 0.07), night * 0.35);
+    // A hot day is not blue: pale and a little yellow far up the sky.
+    const hot = smooth(150, 180, this.yearday) * (1 - smooth(240, 262, this.yearday)) * smooth(12000, 6500, q.visibility) * (1 - smooth(0.5, 0.9, cloud)) * (amt_(q) > 0.02 ? 0 : 1) * day;
+    if (hot > 0) { const H = new THREE.Color(0.80, 0.80, 0.71).multiplyScalar(0.25 + 0.75 * day); low.lerp(H, 0.6 * hot); warm.lerp(H, 0.4 * hot); mid.lerp(H, 0.42 * hot); top.lerp(mid, 0.38 * hot); }
     if (this.flash > 0) for (const x of [top, mid, low, warm]) x.addScalar(this.flash * 0.5);
     warm.lerp(low, night * 0.35 * smooth(-6, -12, el));
     { const [x, , z] = direction(s), l = Math.hypot(x, z) || 1; U.uDawn.value.set(x / l, z / l); U.uSkyWarm.value.copy(warm); }
@@ -270,12 +282,12 @@ export class Atmosphere {
     else { this.sun.color.copy(sunC); this.sun.intensity = (2.75 + 0.75 * low_) * sunUp * pass; }
     U.uSunDir.value.copy(this.sun.position);
     U.uSunCol.value.copy(this.sun.color).multiplyScalar(this.sun.intensity * 0.55);
-    this.hemi.color.lerpColors(mid, top, 0.4).lerp(new THREE.Color(1, 1, 1).multiplyScalar(0.3 + 0.6 * day), 0.45 * day * (1 - 0.5 * gold)).lerp(warm, 0.16 * gold + 0.22 * smooth(-13, -5, el) * (1 - smooth(-3, 4, el)));
+    this.hemi.color.lerpColors(mid, top, 0.4).lerp(new THREE.Color(1, 1, 1).multiplyScalar(0.3 + 0.6 * day), 0.45 * day * (1 - 0.5 * gold)).lerp(warm, 0.16 * gold + 0.22 * smooth(-13, -5, el) * (1 - smooth(-1, 8, el)));
     this.hemi.color.lerp(new THREE.Color(0.072, 0.086, 0.135), night * 0.8); // brighter than a real night, so parks can be walked in
     // What the ground throws back: brick and pavement, greener in summer, bright over snow, warm in the evening.
     const green = smooth(105, 140, this.yearday) * (1 - smooth(285, 315, this.yearday));
     this.hemi.groundColor.setRGB(0.42 - 0.03 * green + 0.10 * gold, 0.37 + 0.03 * green, 0.31 - 0.03 * green).lerp(new THREE.Color(0.66, 0.72, 0.82), 0.75 * snowy).multiplyScalar(0.25 + 0.9 * day).lerp(new THREE.Color(0.09, 0.09, 0.13), night * 0.8);
-    this.hemi.intensity = ((1.38 + 0.34 * gold) + 1.05 * cloud * day) * (0.35 + 0.65 * day) + night * 3.1 + 0.85 * smooth(-13, -5, el) * (1 - smooth(-3, 4, el)) + this.flash * 4;
+    this.hemi.intensity = ((1.38 + 0.34 * gold) + 1.05 * cloud * day) * (0.35 + 0.65 * day) + night * 3.1 + 0.85 * smooth(-13, -5, el) * (1 - smooth(-1, 8, el)) + this.flash * 4;
     // The last touch: gold in the evening, a cool cast under a lid and on snow, a little blue at night.
     const lid = smooth(0.5, 1, cloud) * day, tone = U.uTone.value, dusk = smooth(-12, -4, el) * (1 - smooth(-4, 1, el)) * (1 - 0.7 * lid);
     tone.set(0.15, 0.05, -0.08).multiplyScalar(gold);
@@ -307,15 +319,18 @@ export class Atmosphere {
     this.waters(q, el, cloud, day, night);
     U.uGrassTint.value.setRGB(se.grass[0], se.grass[1], se.grass[2]);
 
-    const D = this.dropU, amt = Math.max(q.rain, q.snow);
-    this.drops.visible = amt > 0.02 && !this.sheltered;
-    D.uKind.value = q.snow > q.rain ? 1 : 0;
-    D.uAmt.value = 0.12 + 0.88 * amt;
+    const D = this.dropU, amt = Math.max(q.rain, q.snow), breeze = Math.hypot(...q.wind), falls = amt <= 0.02;
+    // In dry weather the same quads are leaves on windy fall days, or the fluff of the cottonwoods in June: a few hundred at most.
+    const leaves = falls ? smooth(278, 296, this.yearday) * (1 - smooth(322, 334, this.yearday)) * smooth(2.5, 9, breeze) * (1 - q.snowCover) : 0, fluff = falls ? smooth(148, 156, this.yearday) * (1 - smooth(168, 178, this.yearday)) * day * (1 - smooth(0.6, 0.9, cloud)) : 0;
+    this.drops.visible = (amt > 0.02 || leaves > 0.02 || fluff > 0.02) && !this.sheltered && (!falls || !q.turning);
+    D.uKind.value = falls ? (leaves > 0 ? 2 : 3) : q.snow > q.rain ? 1 : 0;
+    (this.drops.geometry as THREE.InstancedBufferGeometry).instanceCount = falls ? Math.round((leaves > 0 ? 260 * leaves : 120 * fluff) * (this.lite ? 0.6 : 1)) : 5000;
+    D.uAmt.value = falls ? 1 : 0.12 + 0.88 * amt;
     D.uCam.value.copy(cam);
     // Where the wind has carried them. Wind times time would send all of them flying whenever it turns.
     { const t = U.uTime.value, s = t - this.blown; this.blown = t; if (s > 0 && s < 1) { D.uBlown.value.x += q.wind[0] * 0.8 * s; D.uBlown.value.y += q.wind[1] * 0.8 * s; } }
     D.uCover.value = this.cover;
-    D.uTint.value.copy(low).multiplyScalar(q.snow > q.rain ? 1.1 : 0.9).addScalar(q.snow > q.rain ? 0.45 - 0.11 * day : 0.10); // snow at night is lit by the lamps, or it would fall in gray specks
+    D.uTint.value.copy(low).multiplyScalar(q.snow > q.rain ? 1.1 : 0.9).addScalar(q.snow > q.rain ? 0.45 - 0.11 * day : falls ? 0.06 * day : 0.10); // snow at night is lit by the lamps, or it would fall in gray specks
 
     this.flash = Math.max(0, this.flash - dt * 5);
     if (q.thunder) { this.nextFlash -= dt; if (this.nextFlash < 0) { this.flash = (0.7 + Math.random() * 0.5) * this.bolt; { const a = 0.2 + Math.random() * 1.6; this.skyU.uBolt.value.set(Math.sin(a), -Math.cos(a), Math.random() * 90, 1.3 * this.bolt); } this.nextFlash = Math.random() < 0.3 ? 0.25 : 6 + Math.random() * 14; } }

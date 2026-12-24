@@ -1,7 +1,7 @@
 // Surveys the whole map on foot and writes public/data/ways.bin: where one can stand, and between which squares of the router a fence, a bank or
 // a wall is in the way (src/game/scout.ts). A square has one level: streets come first, then trails, then whoever is first. What that cuts off
 // below a bridge or on top of one is kept as links between two squares. Routes use it. Run it again after a change to ground, buildings, bridges, fences or hand-built places.
-// It takes about twelve minutes on four cores. Without it routes still work, but they learn about a fence only when the player comes near.
+// It takes about fifteen minutes on four cores. Without it routes still work, but they learn about a fence only when the player comes near.
 // After a change to a single place, --near does only the tiles around it, in a minute, and puts them into the file that is there.
 //   node tests/tools/ways.mjs [--near x z [metres]] [--parts 4] [--look out.pgm]
 import { spawn } from 'node:child_process';
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { build } from 'vite';
 
-const root = fileURLToPath(new URL('../..', import.meta.url)).replace(/[\\/]$/, ''), out = `${process.env.SIM_OUT ?? `${root}/node_modules/.cache/sim`}/ways`, args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args[i + 1]; };
+const root = fileURLToPath(new URL('../..', import.meta.url)).replace(/[\\/]$/, ''), out = `${process.env.SIM_OUT ?? `${root}/node_modules/.cache/sim`}-ways`, /* beside the folder of run.mjs, which empties its own */ args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args[i + 1]; };
 let parts = Number(opt('--parts', Math.max(1, Math.min(4, availableParallelism())))); const t0 = Date.now(), file0 = `${root}/public/data/ways.bin`;
 let some = null;
 if (args.includes('--near')) {

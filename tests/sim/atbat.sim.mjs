@@ -57,4 +57,7 @@ store.data.counts['rounds:homer'] = 9; // the same mix of pitches every time
   }
   const same = R.filter((q) => q[1] !== R[1][1] || Math.abs(q[2] - R[1][2]) > 1);
   t.ok(!same.length, `the same round at 30, 60 and 144 pictures a second, with mouse, controller and touch: ${R[1][1]}, ${R[1][2]} ft${same.length ? `; but ${same.map((q) => q.join(', ')).join('; ')}` : ''}`); }
+{ // Somebody who taps the button all the time still gets pitches: only the first swing at the air counts.
+  const pitches = (gap) => { s.run(1); B.start('practice'); s.run(2); for (let q = 0; q < 24; q += gap) { s.tap('Space'); s.run(gap); } const n = B.round.marks.length; B.leave(); return n; }, n = [0.5, 1.6].map(pitches);
+  t.ok(n.every((q) => q >= 3), `24 seconds of tapping every 0.5 and every 1.6 s: ${n.join(' and ')} pitches`); }
 t.done();
