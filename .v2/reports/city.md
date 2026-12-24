@@ -4,10 +4,30 @@ Pages: lines in `src/world/book`. By hand: buildings and places with something b
 
 | Part | Hand-ins (UTC) | Pages | By hand | Open remarks |
 | --- | --- | --- | --- | --- |
-| parts | 17:58 | | 28 pieces | |
-| broadway, bucktown, depaul, goldcoast, gooseisland, lakevieweast, lakeviewwest, lincolneast, lincolnnorth, lincolnwest, nearnorth, northcenter, oldtown, parks, southport, ukrainian, westtown, wickerpark, wrigleyville | | | | at work |
-| towersnorth, towerssouth | | | | not started yet |
-| streetsnorth, streetssouth | | | | builders never ran |
+| parts | 17:58, 17:59 | | 28 pieces | |
+| parks | 18:06 | 0 | about 115 places | which way seven statues face is guessed; pages to come |
+| broadway | | | | |
+| bucktown | | | | |
+| depaul | | | | |
+| goldcoast | | | | |
+| gooseisland | | | | |
+| lakevieweast | | | | |
+| lakeviewwest | | | | |
+| lincolneast | | | | |
+| lincolnnorth | | | | |
+| lincolnwest | | | | |
+| nearnorth | | | | |
+| northcenter | | | | |
+| oldtown | | | | |
+| southport | | | | |
+| streetsnorth | | | | |
+| streetssouth | | | | |
+| towersnorth | | | | |
+| towerssouth | | | | |
+| ukrainian | | | | |
+| westtown | | | | |
+| wickerpark | | | | |
+| wrigleyville | | | | |
 
 ## Baseline, 17:55 UTC, before the first neighborhood
 
