@@ -34,7 +34,7 @@ def install():
         subprocess.run([sys.executable, "-m", "venv", str(HOME / "venv")], check=True)
     pip = [str(PY), "-m", "pip", "install", "-q"]
     subprocess.run([*pip, "torch", "torchaudio", "--index-url", "https://download.pytorch.org/whl/cpu"], check=True)
-    subprocess.run([*pip, "audiobox_aesthetics", "transformers", "numpy", "scipy"], check=True)
+    subprocess.run([*pip, "audiobox_aesthetics", "transformers", "requests", "numpy", "scipy"], check=True)
 
 
 def read(path, sr, mono=True):

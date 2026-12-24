@@ -142,6 +142,9 @@ export class Hud {
     this.put(el('div', 'note speech', el('b', '', who), t), seconds);
   }
 
+  /** Whoever was speaking is not any more: their lines go at once, to make room for what comes now. */
+  unsay() { this.waiting = this.waiting.filter((w) => !w.n.classList.contains('speech')); for (const e of [...this.notes.querySelectorAll('.speech')]) e.remove(); }
+
   /** What Backspace does: skip, stop, never mind. */
   skip = () => {};
   /** On phones the prompt itself is the button. */

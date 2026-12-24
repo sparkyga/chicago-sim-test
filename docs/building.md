@@ -129,14 +129,18 @@ Parts that shows, quests and small games share. The program says who builds what
 
 - `show(g, seat)` from `landmarks/shows/cues.ts` sits the player down and runs `cues`, `[second, what]`, as long as they stay. `done(full)` runs once, whatever ends it: E, a teleport, starting over, another act. Put everything away there. The soundtrack is silent. `lean(g, cam, to, w, h, k)`, called from `view`, brings the lens in until a picture fills the screen.
 - `talk(g, who, line, voice, [x, z])` from `core/murmur.ts` shows a line and murmurs it, one soft tone a syllable, never a word. It gives the seconds the line stays. At most two short sentences, two lines at a time, then something to see.
+- `utter(text, voice, level, pan)` from `core/murmur.ts` is a voice without a caption, from one side, and gives `stop` to break it off in mid-word. The barn at the zoo farm (`landmarks/moo/`) speaks with it in the dark, on eyelids of its own.
 - `g.claims.take(place, who)` in the moment the act begins: one show at a time in the ballpark, on Waveland Avenue, at the Cortland bridge, the zoo farm, on Newport Avenue, in the Music Box. Ask `free` before offering anything there. It is given back when the act ends. `g.claims.calls('beach', id)` says whether something may blink or ring near the start.
+- Whoever cannot call at the moment, such as a lamp by day, says so with `g.claims.passes(id, true)`, and those behind them do not wait. `g.hud.unsay()` takes the lines of whoever was speaking off the screen when a game needs the room.
 - `later(g, who, line, { night: true })` from `game/news.ts` for what is open but needs the dark, snow or a clear sky: it asks and changes the settings. Secrets never use it. `g.news.add({ id, ad, head })` gives the paper a small ad and a headline. Hints are there and in the journal, nowhere else.
 - `day()`, `stamp` and `since` from `core/days.ts` count real days and hours by the clock of the device. The clock of the world can stand at noon for good.
 - `seen(g, x, y, z, r)` from `game/seen.ts`: does any part of that ball show on the screen right now? Things move, come and go while it says no.
 - Clothes come with their quest: `hat`, `hair`, `tee` and `bottom` from `anim/wardrobe.ts`. Gestures: push one into `EMOTES`. Both take `need: { quest, text }`, or clothes `{ count, text }` for something that is handed over before a quest is done: `count` is a key in `counts` of the save. `text: '???'` hides the name, `hush: true` keeps a gesture off the wheel until it is earned. `g.quests.complete` announces them.
 - For a moment that needs quiet and dark: `g.ambience.hush` at 1 leaves nothing but the surf, and `U.uStill` from `render/materials.ts` at 1 puts out the amber lamps that blink along the edge of the map and on the buoys. Whoever sets them sets them back, also when the act is cut short. `g.garage.lamp(true)` turns the flashlight on, as F does.
+- Somebody at the fuse box: `Wall` in `landmarks/arcade/wall.ts` switches every half window of the tower at North Avenue Beach, over a copy of the real wall (`switchboardMaterial`), and `write(lines, …)` in `letters.ts` puts words on it, 24 half windows wide. Another tower with double windows needs its walls in a table like `WALLS`.
 - Every bench is a seat. `sitting(g)` from `landmarks/benches.ts` tells which one and for how long, `g.world.face(x, z, yaw)` turns one of the map, `bench(g, id, [[x, z, yaw]])` puts up another. A place where somebody already is, is not offered: `People.at(x, y, z, r)` finds whoever stands or sits at a spot.
 - A secret has `secret: true`, no pin, and a `hint` that the journal shows after `g.quests.hint(id)`, once somebody has come close.
+- A film on a canvas: every scene is a function of the beat that draws one picture and remembers nothing. So a slow phone leaves out pictures and not sound, and a tool can draw any of them. `landmarks/dryer/film.ts` has 17 of them and a pen for cloth, thread and buttons (`cloth.ts`); what stays the same is drawn once (`kept`) or three times (`stamp`) and then laid down. Set `act.game` for as long as it runs: a phone then has its screen for the picture, and news waits.
 
 A whole one, with a goose. `tests/sim/kit.sim.mjs` plays it:
 
@@ -203,10 +207,10 @@ g.marks.push({ id: 'races', title: 'Races', pins: () => list, line: () => course
 
 `g.music` (`src/game/soundtrack.ts`) plays songs from `public/music` by itself, chosen by place, hour, weather and what the player does. How songs are written: `music/README.md`. What a module can tell it:
 
-- An act says what kind of moment it is with `music: 'fish' | 'game' | 'race' | 'ride' | 'walk'`, or `'none'` for silence. Without it the title of the act decides. A race of `g.races` is noticed by itself: it cuts in with a song that has a beat.
+- An act says what kind of moment it is with `music: 'fish' | 'game' | 'race' | 'ride' | 'walk'`, or `'none'` for silence. Without it `game` or the title of the act decides. A race of `g.races` is noticed by itself: it cuts in with a song that has a beat. Whoever runs something that is not an act pushes a question to `g.music.ask`, which gives one of these words or nothing.
 - A place with music of its own calls `audio.own()` every frame while that music can be heard. The song that plays fades out, and the next one waits.
 - A record lying around: `g.music.discs` lists the songs that have to be found, `g.music.unlock(id)` puts one into the journal and plays it. It gives false if it was known already.
-- `g.hud.line` and the sounds `fanfare`, `level`, `found`, `organ`, `cheer` and `thunder` make the music step back by themselves.
+- `g.hud.line` and the sounds `fanfare`, `level`, `found`, `organ`, `cheer` and `thunder` make the music step back by themselves. Anybody else calls `g.music.deck.duck?.(seconds)`: 5 dB lower for that long.
 - In the tests `sim.game.music.box` is the chooser (`now`, `wait`, `play(id)`, `next`, `stop`) and `deck.state` says what is heard. Without a browser nothing is played: `new Soundtrack(game, deck, random)` takes a stand-in.
 
 ## Races
@@ -417,6 +421,13 @@ node tests/tools/strip.mjs /tmp/out.png --trail --curves knee,elbow gait:stand@1
 
 ```bash
 node tests/tools/creatures.mjs /tmp/out.png zebra:walk@1.05 "lion:>lie" "goose:=stand,peck,sleep" squirrel:climb@2.3
+```
+
+`tests/tools/reel.cjs` draws contact sheets of a film on a canvas, without the game around it: every picture of a scene, both sides of every cut, or whatever `--js` puts on the sheet. It needs the dev server. Errors of movement hide between samples, so look at all pictures of a scene once.
+
+```bash
+node tests/tools/reel.cjs /tmp/out.png --turns 13 --per 64 --cols 11 --size 180
+node tests/tools/reel.cjs /tmp/out.png --cuts 1-16
 ```
 
 ```bash

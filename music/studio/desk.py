@@ -50,8 +50,9 @@ def _make(who):
     else:
         x = p.sound()
         KEPT.mkdir(parents=True, exist_ok=True)
-        np.save(KEPT / f"{key}.{who}.tmp.npy", x)
-        (KEPT / f"{key}.{who}.tmp.npy").rename(f)
+        tmp = KEPT / f"{key}.{who}.{os.getpid()}.tmp.npy"
+        np.save(tmp, x)
+        tmp.rename(f)
     if p.pedal and p.voice in ("felt", "piano"):
         x = x + through(x, halo()) * F(db(-19))
     x = band(x, p.low, p.high) if p.high else band(x, p.low)
@@ -62,7 +63,7 @@ def _make(who):
     if p.rides:
         x = x * db(curve(t.samples, [(t.time(b * t.meter), d) for b, d in p.rides])).astype(F)
     now = master.loudness(x)
-    out = KEPT / f"{key}.{who}.mix.npy"
+    out = KEPT / f"{key}.{who}.{os.getpid()}.mix.npy"  # two people may be playing the same score
     np.save(out, x)
     return who, str(out), now, clicks(x, [e[0] for e in p.events()]) if p.voice not in ("rain", "crackle", "radiator", "joint", "train") else [], _time.time() - t0
 
@@ -499,7 +500,7 @@ class Track:
         dry *= soft(n, 0.02, min(self.tail * 0.8, 5.0))
         x, leaned, held = master.finish(dry, self.loud, self.kind, say=say)
         x = master.trim(x)
-        facts["heard"], facts["leaned"], facts["held"] = _heard(facts), leaned, held
+        facts["*heard"], facts["*leaned"], facts["*held"] = _heard(facts), leaned, held  # no part is called that
         old = sorted(KEPT.glob("*.npy"), key=lambda f: -f.stat().st_mtime)
         for f in old[90:]:  # about 5 GB at most
             f.unlink(missing_ok=True)
