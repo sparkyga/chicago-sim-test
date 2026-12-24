@@ -4,7 +4,7 @@ import type { Shape } from '../../world/build/shape';
 import { fill, planks, ring } from '../exteriors/arches';
 import { group, SERIF, box, write, type Draw, type Kit, type Place } from '../exteriors/kit';
 import { flat, skirt, type XZ } from '../exteriors/roofs';
-import { course, CUT, mass, pole, Q, sashes, sheet } from './northcenter-parts';
+import { arc, course, CUT, ledge, mass, pole, Q, sashes, sheet } from './northcenter-parts';
 
 const B = M.BRICK;
 /** Letters cut into stone. */
@@ -20,7 +20,7 @@ const crest: Draw = (c, w, h) => {
 };
 /** Stripes, piers and steps on the edge of the roof from `y` up. */
 function battlement(S: Shape, p: Place, l: number, y: number, arms = true) {
-  course(S, y, l, 0.32, 0.26, STONE); const H = 1.75, n = Math.max(1, Math.round(l / 3.2)), c = l / n, big = arms && l > 6;
+  course(S, y, l, 0.32, 0.26, STONE); const H = 1.75, n = Math.max(1, Math.round(l / 3.7)), c = l / n, big = arms && l > 6;
   sheet(S, 0.05, y, y + H, -l / 2, l / 2, RED, B); for (const e of [0.42, 0.84, 1.26]) sheet(S, 0.07, y + e, y + e + 0.21, -l / 2, l / 2, CREAM, B); S.box(-0.12, y + H + 0.08, 0, 0.52, 0.17, l + 0.1, STONE, CUT, 'k');
   for (let i = 0; i <= n; i++) { const z = -l / 2 + c * i, end = i === 0 || i === n; S.box(0.06, y + 1.2, z, 0.42, 2.7, end ? 0.62 : 0.5, STONE, CUT, 'b'); }
   for (let i = 0; i < n; i++) { const z = -l / 2 + c * (i + 0.5); if (big && (i === 0 || i === n - 1)) { S.box(-0.02, y + 1.45, z, 0.36, 2.6, 1.9, STONE, CUT, 'b'); S.box(-0.02, y + 2.85, z, 0.36, 0.3, 1.2, STONE, CUT, 'b'); p.board(1.6, 1.9, crest, 0.18, y + 1.6, z, { on: true, key: 'crest', px: 50 }); } else { S.box(-0.12, y + H + 0.36, z, 0.4, 0.42, c * 0.5, STONE, CUT, 'kb'); } }
@@ -29,8 +29,8 @@ function battlement(S: Shape, p: Place, l: number, y: number, arms = true) {
 function rooms(S: Shape, l: number, i: number, o: { n?: number; w?: number; top?: number } = {}) {
   const n = o.n ?? Math.max(1, Math.round(l / 5.7)), c = l / n, w = o.w ?? Math.min(3.5, c - 1.3);
   S.box(0.06, 0.1, 0, 0.14, 2.0, l + 0.12, STONE, CUT, 'kb'); course(S, 5.35, l, 0.26, 0.14, STONE);
-  for (let j = 0; j < n; j++) { const z = -l / 2 + c * (j + 0.5); if (w > 0.8) FLOOR.forEach((y, f) => { if (y > (o.top ?? 99)) return; sashes(S, y, z, w, 2.55, w > 2.4 ? 3 : w > 1.4 ? 2 : 1, TEAL, i * 7 + j * 3 + f); for (const e of [-0.13, 2.7]) S.box(0.06, y + e, z, 0.12, e > 0 ? 0.32 : 0.2, w + 0.3, STONE, CUT, 'k'); }); if (j) S.box(0.09, 7.2, z - c / 2, 0.18, 12.4, 0.75, RED, B, 'kb'); }
-  if (l > 3) for (const s of [1, -1]) S.box(0.09, 7.2, s * (l / 2 - 0.5), 0.18, 12.4, 1, RED, B, 'kb');
+  for (let j = 0; j < n; j++) { const z = -l / 2 + c * (j + 0.5); if (w > 0.8) FLOOR.forEach((y, f) => { if (y > (o.top ?? 99)) return; sashes(S, y, z, w, 2.55, w > 2.4 ? 3 : w > 1.4 ? 2 : 1, TEAL, i * 7 + j * 3 + f); for (const e of [-0.13, 2.7]) ledge(S, y + e, z, w + 0.3, e > 0 ? 0.32 : 0.2, 0.12, STONE); }); if (j) S.box(0.09, 7.2, z - c / 2, 0.18, 12.4, 0.75, RED, B, 'ktb'); }
+  if (l > 3) for (const s of [1, -1]) S.box(0.09, 7.2, s * (l / 2 - 0.5), 0.18, 12.4, 1, RED, B, 'ktb');
 }
 const BELL: XZ[] = [[-3063.09, -3292.46], [-3062.56, -3259.63], [-3051.01, -3259.82], [-3050.33, -3217.92], [-3029.12, -3219.05], [-3029.2, -3260.61], [-3023.08, -3260.7], [-3023.16, -3266.93], [-3007.21, -3267.15], [-3007.4, -3286.2], [-3023.79, -3285.96], [-3023.89, -3292.37], [-3030.44, -3292.28], [-3031.02, -3329.35], [-3052.95, -3329.01], [-3052.36, -3292.63]];
 /** The wing of 2014 at its south end, after pictures of the building commission: glass along the yard, two floors behind grey ribbed metal, a strip of windows under the roof, dark brick toward Waveland Avenue. */
@@ -85,11 +85,11 @@ function jahn(k: Kit) {
     S.box(0.06, 0.4, 0, 0.14, 2.2, l + 0.12, trim, CUT, 'kb'); course(S, 2.75, l, 0.24, 0.14, trim); course(S, 10.25, l, 0.26, 0.18, trim); if (l < 4) return;
     const n = Math.max(1, Math.round(l / 4.65)), c = l / n, w = Math.min(3.0, c - 1.3), door = i === 2 ? 3 : -1;
     for (let j = 0; j < n; j++) {
-      const z = -l / 2 + c * (j + 0.5), a = w / 2, foot = 5.0; if (j) S.box(0.12, 6.4, z - c / 2, 0.24, 7.6, 0.7, wall, B, 'kb');
+      const z = -l / 2 + c * (j + 0.5), a = w / 2, foot = 5.0; if (j) S.box(0.12, 6.4, z - c / 2, 0.24, 7.6, 0.7, wall, B, 'ktb');
       sashes(S, 0.75, z, w * 0.8, 1.25, 3, frame, i + j, 0.15);
-      fill(S, 0.03, 3, z, a, foot, trim, CUT, 10); ring(S, 0, 3, z, a, 0.34, foot, 0.16, wall, B, { n: 10 }); sashes(S, 3.15, z, w - 0.2, 2.2, 3, frame, i * 5 + j); S.box(0.06, 5.55, z, 0.1, 0.55, w - 0.1, trim, CUT, 'k'); sashes(S, 5.95, z, w - 0.2, 2.0, 3, frame, i * 9 + j); fill(S, 0.06, 8.05, z, a - 0.18, 0, 0x3d4c55, M.GLASS, 8); for (const e of [-w / 6, w / 6]) S.box(0.08, 8.5, z + e, 0.05, 1, 0.09, frame, 0, 'k');
-      S.box(0.12, 9.75, z, 0.24, 0.55, 0.4, trim, CUT, 'k');
-      sashes(S, 10.75, z, c - 1.1, 2.1, 4, frame, i * 3 + j); S.box(0.1, 11.7, z - c / 2, 0.2, 2.8, 0.55, wall, B, 'kb'); S.box(0.16, 12.9, z - c / 2, 0.14, 0.4, 0.4, trim, CUT, 'k');
+      fill(S, 0.02, 3, z, a, foot, trim, CUT, 8); arc(S, 0.05, 3 + foot, z, a, 0.34, 0xb5946f, B, 8); sashes(S, 3.15, z, w - 0.2, 2.2, 3, frame, i * 5 + j); sheet(S, 0.06, 5.28, 5.83, z - w / 2 + 0.05, z + w / 2 - 0.05, trim, CUT); sashes(S, 5.95, z, w - 0.2, 2.0, 3, frame, i * 9 + j); fill(S, 0.06, 8.05, z, a - 0.18, 0, 0x3d4c55, M.GLASS, 8); for (const e of [-w / 6, w / 6]) sheet(S, 0.08, 8, 9, z + e - 0.045, z + e + 0.045, frame);
+      ledge(S, 9.75, z, 0.4, 0.55, 0.24, trim);
+      sashes(S, 10.75, z, c - 1.1, 2.1, 4, frame, i * 3 + j); S.box(0.1, 11.7, z - c / 2, 0.2, 2.8, 0.55, wall, B, 'ktb'); ledge(S, 12.9, z - c / 2, 0.4, 0.4, 0.14, trim, 0.12);
       if (j === door) { S.box(0.9, 1.6, z, 1.8, 4.4, 4.4, wall, B, 'kb'); S.box(0.95, 3.95, z, 2.1, 0.35, 4.8, trim, CUT); S.box(0.95, 4.35, z, 1.5, 0.5, 3, trim, CUT, 'b'); q.bump(0, 1.8, z - 2.2, z + 2.2, -0.6, 4); S.box(1.83, 1.55, z, 0.08, 2.7, 2.9, 0x4a3426, 0, 'k'); for (const e of [-0.68, 0.68]) { S.box(1.88, 1.5, z + e, 0.06, 2.4, 1.2, 0x6d4a31, M.BOARDS, 'k'); S.box(1.92, 1.9, z + e, 0.04, 1, 0.8, 0x33424a, M.GLASS, 'k'); } q.board(4, 0.48, carved('FRIEDRICH LUDWIG JAHN SCHOOL', '#cfc0a0', '#4b4030'), 1.86, 3.35, z, { on: true, px: 64 }); S.box(2.5, 0.05, z, 1.4, 0.4, 4, trim, CUT, 'b'); }
     }
     S.box(0.1, H - 0.2, 0, 0.3, 0.4, l + 0.2, trim, CUT, 'k');
@@ -112,8 +112,8 @@ function alcott(k: Kit) {
     S.box(0.2, 16.75, 0, 0.4, 0.3, l + 0.7, white, 0, 'k'); S.box(0.45, 17.15, 0, 0.9, 0.42, l + 1.5, white, 0, 'k'); S.box(0.55, 17.45, 0, 1.1, 0.2, l + 1.9, white, 0, 'k'); S.box(0.02, 18.45, 0, 0.4, 0.16, l + 0.1, 0x86483a, CUT, 'k');
     if (l < 1.5) return; const n = Math.max(1, Math.round(l / 3)), c = l / n, main = i === 18, w = main ? 1.15 : Math.min(1.35, c - 0.7);
     for (let j = 0; j < n; j++) {
-      const z = -l / 2 + c * (j + 0.5); y.forEach((v, f) => { sashes(S, v, z, w, 2.5, 1, white, i * 7 + j + f * 3); S.box(0.06, v + 2.68, z, 0.14, 0.34, w + 0.36, stone, CUT, 'k'); });
-      if (main) continue; fill(S, 0.22, 1.35, z, 0.55, 1.25, 0x35434b, M.GLASS, 8); ring(S, 0.02, 2.6, z, 0.55, 0.5, 0, 0.24, red, B, { n: 8, jambs: false }); ring(S, 0.02, 2.6, z, 1.05, 0.12, 0, 0.3, 0x8a3b29, B, { n: 8, jambs: false }); S.box(0.24, 1.95, z, 0.05, 1.3, 0.07, white, 0, 'k');
+      const z = -l / 2 + c * (j + 0.5); y.forEach((v, f) => { sashes(S, v, z, w, 2.5, 1, white, i * 7 + j + f * 3); ledge(S, v + 2.68, z, w + 0.36, 0.34, 0.14, stone); });
+      if (main) continue; fill(S, 0.22, 1.35, z, 0.55, 1.25, 0x35434b, M.GLASS, 6); arc(S, 0.06, 2.6, z, 0.55, 0.5, 0xa5604f, B); arc(S, 0.08, 2.6, z, 1.05, 0.12, 0x7c4336, B); sheet(S, 0.24, 1.35, 3.1, z - 0.035, z + 0.035, white);
     }
     for (const v of [y[1] - 0.2, y[2] - 0.2]) course(S, v, l, 0.2, 0.12, stone);
   }, { low: 0.9, roof: 0x9a9488 });
