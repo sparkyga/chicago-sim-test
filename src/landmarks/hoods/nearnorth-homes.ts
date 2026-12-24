@@ -109,3 +109,30 @@ export function schiff(k: Kit) {
   // The canopy of steel at the door on Clybourn Avenue.
   p.frame(-6.5, 0, -W, Math.PI / 2); D.box(1.1, 3.1, 0, 2.2, 0.14, 3.4, 0xb9bebf, M.GLOSS); for (const z of [-1.5, 1.5]) D.cyl(2, z, -0.3, 3.05, 0.05, 0.05, 6, 0xb9bebf, M.GLOSS); p.frame();
 }
+
+/** Clybourn 1200, Pappageorge Haymes, 2017, after a photo: six floors of pale panels in frames two windows wide over shops in dark brick; where the two wings meet at Clybourn and
+ *  Division balconies with orange undersides hang one over another. */
+export function clybourn(k: Kit) {
+  const ring: XZ[] = [[745.9, 1774.2], [746.2, 1792.4], [815.3, 1791], [821.2, 1774.9], [776.5, 1732.3], [763.75, 1745.7], [785.9, 1766.7], [783.3, 1773.2]], F0 = 4.9, fh = 2.95, H = F0 + fh * 6 + 0.5, P1 = 0xd9d2c4, P2 = 0xc3b9a8, DK = 0x4a484a, OR = 0xd8602c;
+  whole(k, { ring, y: 5.3, h: H, wall: P1, coping: 0x6a6762, parapet: 0.5, roof: 0xd0cdc4 }, (S, l, i) => {
+    const L = l / 2, street = i === 1 || i === 3; sheet(S, -L, L, -1, F0, street || i === 2 ? DK : P2, street || i === 2 ? B : CUT); sheet(S, -L, L, F0, H, street || i === 2 ? P1 : 0x5b5d60, CUT);
+    if (i === 2) { // the point
+      sheet(S, -L, L, F0, H, 0xe4e0d6, CUT, 0.02); glaze(S, 0.04, 0.3, F0 - 0.7, -L + 1.2, L - 1.2, 8, 2, { glass: 0x3a4a52, bar: 0x2b2f32, lit: 0.85, wide: 0.12 });
+      for (let f = 0; f < 6; f++) { const y = F0 + fh * f; glaze(S, 0.05, y + 0.5, y + fh - 0.35, -L + 0.5, -2.9, 3, 1, { glass: 0x4d6672, bar: 0x3a3d40, seed: f, wide: 0.1 }); glaze(S, 0.05, y + 0.5, y + fh - 0.35, 2.9, L - 0.5, 3, 1, { glass: 0x4d6672, bar: 0x3a3d40, seed: f + 9, wide: 0.1 }); strip(S, 0, y + 0.15, 4.6, 2.3, 3, { frame: 0x3a3d40, seed: f, x: 0.03 }); if (f) { S.box(0.95, y + 0.02, 0, 1.9, 0.2, 5.4, OR, 0, 'k'); S.box(0.95, y + 0.14, 0, 1.9, 0.06, 5.4, 0xbdb7a8, CUT, 'kb'); sheet(S, -2.7, 2.7, y + 0.2, y + 1.1, 0x9aa0a2, M.PUNCHED, 1.88); sheet(S, -2.7, 2.7, y + 1.08, y + 1.16, 0x3a3d40, 0, 1.9); } }
+      for (let j = 0; j < 7; j++) S.box(0.9, H + 0.6, -3 + j, 2.2, 0.14, 0.12, 0x3a3d40); for (const z of [-3, 3]) S.box(0.1, H + 0.3, z, 0.12, 0.7, 0.12, 0x3a3d40); return;
+    }
+    if (street) { const n = Math.round(l / 5.6), w = l / n; for (let j = 0; j < n; j++) { const z = -L + w * (j + 0.5); glaze(S, 0.04, 0.4, 3.5, z - w / 2 + 0.5, z + w / 2 - 0.5, 4, 2, { glass: 0x3a4a52, bar: 0x2b2f32, lit: 0.8, seed: j + i, wide: 0.1 }); S.box(0.45, 3.75, z, 0.9, 0.14, w - 0.8, 0x2b2f32); } S.box(0.12, F0, 0, 0.3, 0.3, l + 0.1, 0xe4e0d6, CUT, 'k'); }
+    const m = Math.max(1, Math.round(l / 4.4)), v = l / m; for (let f = 0; f < 6; f++) for (let j = 0; j < m; j++) { const z = -L + v * (j + 0.5), y = F0 + fh * f; if (street) { if ((j + Math.floor(f / 2)) % 2) sheet(S, z - v / 2 + 0.1, z + v / 2 - 0.1, y + 0.1, y + fh - 0.1, P2, CUT, 0.02); S.box(0.06, y, z, 0.18, 0.12, v, 0xe4e0d6, 0, 'k'); } strip(S, z + (j % 2 ? 0.5 : -0.5), y + 0.75, 1.9, 1.55, 2, { frame: 0x4a4d50, seed: f * 9 + j, x: 0.025 }); if (!street && l > 10 && j % 3 === 1 && f) { S.box(0.7, y + 0.05, z, 1.4, 0.18, 3, OR, 0, 'k'); sheet(S, z - 1.5, z + 1.5, y + 0.2, y + 1.15, 0x9aa0a2, M.PUNCHED, 1.38); } }
+    S.box(0.1, H - 0.15, 0, 0.3, 0.4, l + 0.1, 0x6a6762, 0, 'k');
+  });
+}
+/** Post Chicago on Blackhawk Street, 2023, after photos: nine floors in white with dark windows in tall pairs, a deep orange fold beside the corner, an open ground floor. The survey saw it half
+ *  built. */
+export function post(k: Kit) {
+  const ring: XZ[] = [[3.3, 1281.6], [4.4, 1350.3], [37.8, 1350.1], [36.7, 1281.7]], F0 = 4.4, fh = 3.05, H = F0 + fh * 8 + 0.8, W = 0xeae9e5, DK = 0x4c5056, OR = 0xe07b22;
+  whole(k, { ring, y: 4.75, h: H, wall: W, coping: 0xcfcec9, parapet: 0.8, roof: 0xd0cdc4 }, (S, l, i) => {
+    const L = l / 2, n = Math.max(1, Math.round(l / 3.3)), w = l / n; sheet(S, -L, L, F0, H, W, CUT); sheet(S, -L, L, -1, F0, 0x5a5d61, CUT); if (l > 5) glaze(S, 0.04, 0.3, F0 - 0.6, -L + 0.8, L - 0.8, Math.round(l / 1.7), 2, { glass: 0x3a4a52, bar: 0x2b2f32, lit: 0.75, seed: i, wide: 0.1 });
+    for (let j = 0; j < n; j++) { const z = -L + w * (j + 0.5), dark = l > 24 && (j % 7 === 6); if (dark) sheet(S, z - w / 2, z + w / 2, F0, H, DK, CUT, 0.015); for (let f = 0; f < 8; f++) { const y = F0 + 0.35 + fh * f; if (l < 3) continue; if (f % 2 === 0) sheet(S, z - 1.05, z + 1.05, y, y + fh * 2 - 0.7, DK, 0, 0.018); strip(S, z + (j % 2 ? 0.2 : -0.2), y + 0.35, 1.65, 1.95, 2, { frame: 0x2f3338, glass: 0x3f5059, seed: f * 11 + j, x: 0.02 }); } }
+    if (i === 3) { S.box(0.55, (H + 3) / 2, L - 5.4, 1.1, H - 3, 0.7, OR, M.GLOSS, 'k'); sheet(S, L - 7.2, L - 5.7, 3, H, OR, M.GLOSS, 0.05); } S.box(0.15, F0, 0, 0.4, 0.34, l + 0.2, W, CUT, 'k');
+  });
+}

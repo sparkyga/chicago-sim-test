@@ -13,7 +13,7 @@ export function nearnorth(g: Game) {
   // These are drawn whole: the mapped house goes. A point well inside each of them.
   const gone = (...at: [number, number][]) => { for (const [x, z] of at) g.world.cut(x, z); };
   gone([1240, 2020], [1155, 2017], [380, 1635], [100, 1370], [534, 1866], [1388, 1893], [1460, 2091], [1085, 1969], [982, 1925], [466, 1568], [492, 1527], [762, 1990], [772, 1837], [732.5, 1705.7],
-    [850, 1840], [880, 1870], [690, 1836], [585, 1860], [588, 1970], [595, 2120], [478, 1750], [283, 1285], [1505, 1811], [1457, 1897], [586, 1780], [-239, 1252], [1338, 2048]);
+    [850, 1840], [880, 1870], [690, 1836], [585, 1860], [588, 1970], [595, 2120], [478, 1750], [283, 1285], [1505, 1811], [1457, 1897], [586, 1780], [-239, 1252], [1338, 2048], [760, 1785], [20, 1315]);
   for (const o of H.ROWS) { const [a, b, c] = o.ring; g.world.cut(b[0] + (a[0] - b[0]) * 0.4 + (c[0] - b[0]) * 0.1, b[1] + (a[1] - b[1]) * 0.4 + (c[1] - b[1]) * 0.1); }
   // Trees and lamps that the map has inside walls, canopies and doorways.
   clearWall(g, 392, 1644.7, 403, 1644.5, 9); clearWall(g, 548.6, 1905, 548.5, 1830, 4.5); clearWall(g, 1276.2, 2052.4, 1274.6, 2029, 4);
@@ -28,6 +28,7 @@ export function nearnorth(g: Game) {
   g.world.clearing([[-240, 1196], [-233.5, 1204], [-231, 1202], [-240, 1181], [-262, 1181], [-299, 1207], [-293, 1214], [-256, 1191]], { cars: false });
   clearWall(g, 1331.4, 2061.9, 1346.8, 2061.7, 4); clearWall(g, -171.75, 1260.15, -148.04, 1297.79, 2.5);
   for (const [x, z, r] of [[383, 1588.5, 7], [379, 1558.5, 7], [393.3, 1558.3, 7]]) clear(g, x, z, r); g.world.clearing([[411, 1604], [411, 1617], [429, 1617], [429, 1604]], { cars: false });
+  clearWall(g, 815.3, 1791, 821.2, 1774.9, 14);
   // The annex stands in the open, on the field and on Hill Street.
   g.world.clearing([[1128, 2030], [1128, 2046], [1192, 2046], [1192, 2030]], { cars: false, furniture: false });
 
@@ -53,7 +54,7 @@ export function nearnorth(g: Game) {
   group(g, 'nnfarm', 601, 1727, 300, (k) => P.farm(k, 611.6, 1731.5, -0.376, 58, 27));
   group(g, 'nnstranger', 492, 1527, 'chunk', C.strangers);
   group(g, 'nnjenner', 760, 1985, 'chunk', S.jenner);
-  group(g, 'nnterrace', 772, 1837, 'chunk', H.terrace); group(g, 'nnschiff', 732, 1706, 'chunk', H.schiff);
+  group(g, 'nnterrace', 772, 1837, 'chunk', H.terrace); group(g, 'nnclybourn', 790, 1770, 'chunk', H.clybourn); group(g, 'nnpost', 20, 1316, 'chunk', H.post); group(g, 'nnschiff', 732, 1706, 'chunk', H.schiff);
   for (const [n, x, z] of [['hudson', 860, 1856], ['cambridge', 686, 1837], ['larrabee', 605, 1850], ['elm551', 588, 1970], ['oak', 612, 2130]] as const) group(g, `nn${n}`, x, z, 'chunk', (k) => H.midrise(k, n));
   H.ROWS.forEach((o, i) => { const n = o.ring.length, x = o.ring.reduce((s, q) => s + q[0], 0) / n, z = o.ring.reduce((s, q) => s + q[1], 0) / n; group(g, `nnrow${i}`, x, z, 'chunk', (k) => H.row(k, o)); });
   group(g, 'nnwhole', -240, 1235, 'chunk', T.wholefoods); group(g, 'nntarget', 478, 1747, 'chunk', T.target); group(g, 'nntwain', 1505, 1811, 'chunk', T.twain);
