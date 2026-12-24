@@ -35,10 +35,16 @@ Branch `claude/v2-hood-parks`. Code: `src/landmarks/hoods/parks*.ts`, `src/world
 
 ## Tests
 
-On the final code: `bigpark` 17/17 (new: ways out of the playgrounds, steps and slides walked with the keys, nothing in water or on streets, triangles), `book`, `fronts`, `pins`, `visit`, `parks`, `benches`, `memorials`, `free`, `finder`, `races`, `courses`, `softball`, `hawk`, `volley`, `lawn`, `golf`, `street`, `people` have passed on this branch, some of them before the last small changes. `finder` missed its time limit twice on a busy machine and passed alone.
+Passed on this branch: `pins`, `visit`, `parks`, `memorials`, `free`, `finder`, `races`, `courses`, `softball`, `hawk`, `volley`, `lawn`, `golf`, `street`, `people`, all before the last merge of the common branch. `finder` missed its time limit twice on a busy machine and passed alone. After the merge of 18:58 UTC only `bigpark`, `book`, `fronts`, `houses` and `benches` were run again:
 
-`houses` ends 3/4: "1558,1092.2 grounds:clark", the tennis courts on the roof at Clark Street, are not in `src/world/hung.ts`. It passes without the park's places. The same courts with the same geometry stand there without them, so I take it that the order in which the suite visits places changed and shows an old gap; that is likely, not proven. The line for `hung.ts` would be `[1558, 1092.2], // grounds:clark`.
+- `bigpark` (new) 16/17. It walks out of the playgrounds, up the steps and down the slides, looks for things in water or on streets, and counts triangles. Red: two place ids are used twice, `ext:terracotta` (hoods/lincolnnorth.ts and exteriors.ts) and `ext:gables` (hoods/southport-rows.ts and hoods/oldtown.ts). None is from the park.
+- `book` 4/4.
+- `fronts` 7/8: jumps to mercury, musicbox and terracotta do not end where they should. The same with the park switched off.
+- `benches` 13/14: 13 benches of the map are left out, 8 are expected. None of the new ones is in the park (the three at 1437.8,224.6, 1523.3,262.7 and 1470.4,387.2 were among those left out before).
+- `houses` 3/4: names buildings of many parts that miss `made: true` or a line in `hung.ts`; the clash named in the next lines is the only one the park has to do with.
 
-Cost: 4,000 to 36,000 triangles of the park's own things loaded at once at eight busy places. A statue has 6,000 to 16,000, more than the 6,000 the brief allows for a place people come to see; the older bronzes have 29,000 to 63,000.
+`houses` on the first hand-in: "1558,1092.2 grounds:clark", the tennis courts on the roof at Clark Street, are not in `src/world/hung.ts`. It passes without the park's places. The same courts with the same geometry stand there without them, so I take it that the order in which the suite visits places changed and shows an old gap; that is likely, not proven. The line for `hung.ts` would be `[1558, 1092.2], // grounds:clark`.
+
+Cost: 4,000 to about 40,000 triangles of the park's own things loaded at once at eight busy places. A statue has 6,000 to 16,000 (Franklin with the beds 20,000), more than the 6,000 the brief allows for a place people come to see; the older bronzes have 29,000 to 63,000.
 
 Pictures: `hood-parks-1.jpg` (monuments), `hood-parks-2.jpg` (fields, playgrounds, trail).
