@@ -23,7 +23,7 @@ export interface Walker {
   /** How far they keep to the right, and how much more to get around someone. */
   keep: number; dodge: number;
   /** Seconds spent waiting at a kerb, seconds left of a wave, and seconds without getting anywhere. */
-  wait: number; wave: number; stuck: number;
+  wait: number; wave: number; stuck: number; /** Seconds before a car that stands on the crossing. */ barred: number;
   vx: number; vz: number;
   /** Someone who walks beside them, on their left. */
   mate: Person | null; mateScale: number; apart: number;
@@ -106,7 +106,7 @@ export class Walkers {
 
   private make(x: number, y: number, z: number, walk: number, forth: boolean, line: Path, s: number): Walker {
     const scale = 0.94 + 0.12 * this.rnd(), pace = 1.15 + 0.4 * this.rnd();
-    const w: Walker = { p: this.people.add({ x, y, z, mode: 'walk', speed: pace, scale, folk: folk(this.rnd, { cold: this.cold }) }), scale, walk, forth, line, s, pace, next: -1, nextForth: true, keep: 0.12 + 0.3 * this.rnd(), dodge: 0, wait: 0, wave: 0, stuck: 0, vx: 0, vz: 0,
+    const w: Walker = { p: this.people.add({ x, y, z, mode: 'walk', speed: pace, scale, folk: folk(this.rnd, { cold: this.cold }) }), scale, walk, forth, line, s, pace, next: -1, nextForth: true, keep: 0.12 + 0.3 * this.rnd(), dodge: 0, wait: 0, wave: 0, barred: 0, stuck: 0, vx: 0, vz: 0,
       mate: null, mateScale: 1, apart: 0, way: null, doing: 'join', rest: 0, ghost: false, spot: null, stop: null, idle: 'stand', since: 20 * this.rnd() };
     this.all.push(w);
     return w;
@@ -331,8 +331,10 @@ export class Walkers {
         const dx = c.x - P.x, dz = c.z - P.z;
         if (dx * dx + dz * dz > 80 || Math.abs(c.y - P.y) > 3) continue;
         const fx = P.x + hx * 0.7 - c.x, fz = P.z + hz * 0.7 - c.z;
-        if (Math.abs(fx * c.hx + fz * c.hz) < c.len / 2 + 0.25 && Math.abs(fz * c.hx - fx * c.hz) < c.hw + 0.25) go = 0;
+        if (Math.abs(fx * c.hx + fz * c.hz) < c.len / 2 + 0.25 && Math.abs(fz * c.hx - fx * c.hz) < c.hw + 0.25) { go = 0; w.barred += dt; }
       }
+      // The car may be waiting for them just as well. Somebody has to give in, and it is easier on foot.
+      if (go) w.barred = Math.max(0, w.barred - dt); else if (w.barred > 5) { w.barred = 0; w.forth = !w.forth; w.next = -1; }
       w.dodge += (Math.max(-0.95, Math.min(0.95, side * 1.25)) - w.dodge) * (1 - Math.exp(-(side ? 5 : 1.6) * dt));
       // Follow the line with the eyes a step ahead, so corners come out round.
       const off = w.keep + w.dodge + wide * 0.4, tx = q[0] - hz * off - P.x, tz = q[1] + hx * off - P.z, tl = Math.hypot(tx, tz) || 1;
