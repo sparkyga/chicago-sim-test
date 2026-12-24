@@ -325,7 +325,7 @@ Wrong or approximate:
 
 After version 2, 23 parts of the city were gone through with photographs, landmark reports and public records, building by building: schools first, then parks, houses of worship, landmarks and the rows on the main streets.
 
-- 4,123 buildings have a page of their own in `src/world/book`. Several hundred carry something built by hand (`src/landmarks/hoods`): portals, towers, signs, fences, playgrounds, or stand there drawn whole. All other buildings follow the rules.
+- 6,184 buildings have a page of their own in `src/world/book`. Several hundred carry something built by hand (`src/landmarks/hoods`): portals, towers, signs, fences, playgrounds, or stand there drawn whole. All other buildings follow the rules.
 - A page can rest on a photo, on a written description, or only on a year and a number of storeys. What it is says `what`; pages without a photo mostly have guessed colours.
 - Wood or brick: for 17,507 homes the records of the Cook County Assessor (2025) say it, `pipeline/homes.py`. Before, lots were drawn, and about one in three was wrong. Homes without a number on the map and condominiums are still by lot. Siding over wood is not known.
 - The draw of colours, porches and bays stays with the rules wherever no page says otherwise.
