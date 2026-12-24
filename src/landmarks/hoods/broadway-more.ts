@@ -1,6 +1,6 @@
 import { M } from '../../game/art';
 import { label, write, box, railing, type Kit, type Place } from '../exteriors/kit';
-import { win } from '../exteriors/facade';
+import { win } from './broadway-win';
 import { pitched, type XZ } from '../exteriors/roofs';
 
 /** More of Lakeview East after photos: a mansion on Wellington Avenue, a preschool and a corner block on Diversey Parkway, the grocery on Broadway, the Sheridan Surf. */
@@ -72,4 +72,12 @@ export function pinegables(k: Kit) {
     for (let i = 0; i + 1 < pts.length; i++) { const [a, h] = pts[i], [b, g] = pts[i + 1], q = (z: number, y: number, x: number) => [x, y0 + y, z]; D.quad(q(b, -0.2, 0.08), q(a, -0.2, 0.08), q(a, h, 0.08), q(b, g, 0.08), br, B); D.quad(q(a, -0.2, -0.35), q(b, -0.2, -0.35), q(b, g, -0.35), q(a, h, -0.35), br, B); D.beam(q(a, h + 0.05, -0.12), q(b, g + 0.05, -0.12), 0.5, cr, CUT); }
     for (const z of [-3.1, 0, 3.1]) { D.ball(0.2, y0 + (z ? 0.9 : 1.7), z, 0.24, 0.6, 0.55, 7, cr, CUT); D.ball(0.24, y0 - 0.4, z, 0.2, 0.7, 0.3, 6, cr, CUT); } for (const z of [-1.55, 1.55]) for (let j = 0; j < 5; j++) D.ball(0.2, y0 - 0.2 - Math.sin((Math.PI * j) / 4) * 0.45, z - 1 + j * 0.5, 0.18, 0.2, 0.26, 5, cr, CUT); D.box(0.12, 17.6, 0, 0.6, 0.2, 7.9, cr, CUT); for (let j = 0; j <= 20; j++) D.box(0.42, 18.1, -3.9 + j * 0.39, 0.04, 0.9, 0.04, IRON); D.box(0.42, 18.55, 0, 0.06, 0.06, 7.8, IRON);
   }
+}
+
+/** The Bel Air, 420-428 W Diversey, 1925: red brick between two floors of cream stone and a cream top floor, a rail of stone with urns, a small pavilion in the middle of the roof. */
+export function belair(k: Kit) {
+  const p = k.wall(784.13, -1441.59, 815.11, -1442.17, 5.3), D = p.draw, w = 30.9, H = 23.8, st = 0xcfc5ac, sh = 0xb8ad93, ba = (z0: number, z1: number, y: number, x = 0) => { const l = z1 - z0, n = Math.round(l / 0.5); D.box(x, y + 0.08, (z0 + z1) / 2, 0.36, 0.16, l, st, CUT); D.box(x, y + 0.95, (z0 + z1) / 2, 0.4, 0.16, l, st, CUT); for (let i = 0; i < n; i++) D.box(x, y + 0.5, z0 + (l * (i + 0.5)) / n, 0.16, 0.75, 0.2, sh, CUT, 'tb'); };
+  for (const [y, h, d] of [[20.1, 0.4, 0.5], [H - 0.1, 0.4, 0.8], [7.4, 0.4, 0.44]]) D.box(d * 0.4, y, 0, d, h, w + 0.2, st, CUT, 'k'); D.box(0.07, 21.9, 0, 0.16, 3.4, w, st, CUT, 'k'); for (let i = 0; i < 11; i++) win(D, 0.15, 20.9, -w / 2 + (w * (i + 0.5)) / 11, 1.5, 1.9, { cols: 2, rows: 2, frame: IRON, trim: sh });
+  ba(-w / 2 + 0.3, -4, H + 0.1); ba(4, w / 2 - 0.3, H + 0.1); for (const z of [-w / 2 + 0.3, -9.6, -4, 4, 9.6, w / 2 - 0.3]) { D.box(0, H + 0.6, z, 0.6, 1.2, 0.6, st, CUT); D.cyl(0, z, H + 1.2, H + 1.9, 0.14, 0.3, 8, st, CUT); D.ball(0, H + 2.05, z, 0.3, 0.26, 0.3, 7, st, CUT); }
+  p.box(-1.7, H + 1.9, 0, 4, 4, 7.8, 0xa2705c, B, 'b'); D.box(-1.7, H + 3.95, 0, 4.4, 0.3, 8.2, st, CUT); for (const z of [-2.4, 0, 2.4]) win(D, 0.31, H + 0.8, z, 1.4, 2.6, { arch: true, cols: 2, rows: 3, frame: IRON, trim: st, surround: 0.24 }); ba(-3.9, 3.9, H + 4.1, 0.1); pitched(D, [0.3, 0], [-0.1, 0], 1.6, H + 5.1, H + 6, st, CUT, { wall: st });
 }
