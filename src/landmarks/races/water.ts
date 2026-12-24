@@ -5,7 +5,9 @@ import { birds } from './birds';
 import { CHART, stars } from './stars';
 import { warden } from './warden';
 
-/** Courses on the water, in world metres on the real map. Green cans stay on the left, red cones on the right. */
+/** Courses on the water, in world metres on the real map. Green cans stay on the left, red cones on the right.
+ *  Medals: the fourth is just above what the best known line takes, gold is a good run without mistakes, silver needs some practice, and bronze is for
+ *  everybody who gets round. They were measured with three kinds of simulated people: node tests/tools/race.mjs people 6 */
 const N = 0, S = Math.PI, E = -Math.PI / 2, W = Math.PI / 2;
 
 /** Where one enters, by course: on the shore close to the start, with a jetty down to the boat. In Belmont Harbor there are docks enough. */
@@ -48,7 +50,7 @@ const oval: Course = {
     { x: 2376, z: 872, mark: 'left', yaw: 0.55 }, { x: 2322, z: 872, mark: 'left', yaw: S - 0.75 },
     { x: 2286, z: 890, yaw: S, w: 26 },
   ],
-  medals: [130, 110, 95, 88],
+  medals: [82, 67, 61, 57.5],
 };
 
 /** Buoys at the ends of lanes 32 m apart: at full speed and by wheel alone the boat needs 60 m to come round. Whoever slows down gets there, too. */
@@ -65,7 +67,7 @@ const hairpins: Course = {
     { x: 1684, z: -1352, mark: 'left', yaw: S + 0.3, w: 40 },
     { x: 1742, z: -1328, yaw: E, w: 24 },
   ],
-  medals: [130, 110, 95, 88],
+  medals: [112, 88, 78, 70],
 };
 
 /** Out of the narrow north end, in an S through the star moorings, along the ends of the docks, round the basin and past the spit. */
@@ -87,7 +89,7 @@ const harbor: Course = {
     { x: 1332, z: -2441, w: 26, yaw: E },
   ],
   scene: warden,
-  medals: [130, 110, 95, 88],
+  medals: [75, 61, 55, 52.5],
 };
 
 const bridges: Course = {
@@ -98,20 +100,20 @@ const bridges: Course = {
   gates: [
     { x: -1578, z: -256, w: 16 },
     { x: -1533, z: -236, w: 13, yaw: E - 0.25, name: 'Ashland Avenue' }, { x: -1470, z: -178, w: 14, yaw: S + 0.2, name: 'Webster Avenue' },
-    // Left and right every 46 m: at full throttle that is just possible, for whoever begins every turn early.
-    { x: -1458, z: -107, mark: 'left', w: 30 }, { x: -1426, z: -73, mark: 'right', w: 30 }, { x: -1402, z: -32, mark: 'left', w: 30 }, { x: -1364, z: -5, mark: 'right', w: 30 }, { x: -1348, z: 40, mark: 'left', w: 20 }, { x: -1316, z: 74, mark: 'right', w: 20 }, { x: -1304, z: 120, mark: 'left', w: 20 },
+    // Left and right every 54 m: that can be done at full throttle, for whoever finds the rhythm and begins every turn early.
+    { x: -1457, z: -107, mark: 'left', w: 24 }, { x: -1422, z: -67, mark: 'right', w: 24 }, { x: -1391, z: -22, mark: 'left', w: 24 }, { x: -1350, z: 15, mark: 'right', w: 24 }, { x: -1333, z: 68, mark: 'left', w: 24 }, { x: -1298, z: 110, mark: 'right', w: 24 },
     { x: -1275, z: 157 }, { x: -1187, z: 300, w: 15 }, { x: -1181, z: 365, w: 15, name: 'Cortland Street' },
     { x: -1088, z: 500, w: 18, name: 'Bloomingdale Line' },
-    { x: -1035, z: 492, mark: 'left', w: 28 }, { x: -1000, z: 455, mark: 'right', w: 28 }, { x: -954, z: 441, mark: 'left', w: 28 }, { x: -907, z: 430, mark: 'right', w: 28 }, { x: -875, z: 468, mark: 'left', w: 28 },
+    { x: -1039, z: 493, mark: 'left', w: 28 }, { x: -998, z: 455, mark: 'right', w: 28 }, { x: -947, z: 438, mark: 'left', w: 28 }, { x: -896, z: 439, mark: 'right', w: 28 }, { x: -858, z: 479, mark: 'left', w: 28 },
     // Wider apart and from bank to bank.
-    { x: -796, z: 507, mark: 'right', w: 28 }, { x: -760, z: 564, mark: 'left', w: 28 }, { x: -700, z: 600, mark: 'right', w: 28 }, { x: -679, z: 665, mark: 'left', w: 28 },
-    { x: -651, z: 719 },
-    { x: -631, z: 768, mark: 'right', w: 28 }, { x: -633, z: 816, mark: 'left', w: 28 }, { x: -607, z: 856, mark: 'right', w: 28 }, { x: -607, z: 904, mark: 'left', w: 28 }, { x: -582, z: 944, mark: 'right', w: 28 },
+    { x: -792, z: 511, mark: 'right', w: 28 }, { x: -758, z: 565, mark: 'left', w: 28 }, { x: -702, z: 598, mark: 'right', w: 28 }, { x: -682, z: 660, mark: 'left', w: 28 },
+    { x: -652, z: 713 },
+    { x: -632, z: 766, mark: 'right', w: 28 }, { x: -630, z: 819, mark: 'left', w: 28 }, { x: -605, z: 866, mark: 'right', w: 28 }, { x: -603, z: 919, mark: 'left', w: 28 }, { x: -577, z: 966, mark: 'right', w: 28 },
     { x: -578, z: 1016, w: 15, yaw: S, name: 'North Avenue' },
     { x: -650, z: 1110, mark: 'left', yaw: S, w: 34 }, { x: -600, z: 1172, mark: 'left', yaw: E, w: 34 },
     { x: -520, z: 1120, w: 22, yaw: E + 0.6 },
   ],
-  medals: [200, 170, 150, 140],
+  medals: [180, 146, 128, 112],
 };
 
 /** The northern sky on the water, one degree for every 17 m: the Big Dipper, the tip of the dragon's tail, and the handle of the Little Dipper up to Polaris. */
@@ -128,7 +130,7 @@ const dipper: Course = {
     { x: 2548, z: 983, w: 24, name: 'Polaris' },
   ],
   scene: stars, fly: { ...CHART, s: 5.5 },
-  medals: [100, 80, 70, 62],
+  medals: [98, 80, 73.5, 70],
 };
 
 /** The long one: slaloms along the shore, round a buoy off Oak Street, and home over the rollers of the open lake. */
@@ -150,7 +152,7 @@ const lakefront: Course = {
     ...weave([1880, -860], [1838, -1260], 9, 8), { x: 1830, z: -1360 }, { x: 1780, z: -1680, name: 'Diversey Harbor' }, { x: 1670, z: -2000 }, { x: 1570, z: -2280 },
     { x: 1450, z: -2440, yaw: W, w: 28 },
   ],
-  medals: [500, 430, 390, 360],
+  medals: [480, 395, 358, 344],
 };
 
 const waves: Course = {
@@ -174,7 +176,7 @@ const waves: Course = {
     { x: 1944, z: -548, mark: 'right', yaw: W - 0.8, w: 34 },
     { x: 1902, z: -588, yaw: N, w: 24 },
   ],
-  medals: [130, 110, 95, 88],
+  medals: [120, 98, 88.5, 84.5],
 };
 
 const swans: Course = {
@@ -192,12 +194,12 @@ const swans: Course = {
     { x: 1484, z: 291, yaw: E, w: 12 },
   ],
   scene: birds,
-  medals: [130, 110, 95, 88],
+  medals: [155, 126, 114, 107.5],
 };
 
 export const WATER: Course[] = [
   oval, hairpins, harbor, waves, swans, bridges, dipper, lakefront,
-  back(oval, 'oval-back', 'Last laps', 'The first course the other way round. Everything you know is on the wrong side.', { x: 2286, z: 915, yaw: N }, [130, 110, 95, 88]),
-  back(hairpins, 'hairpins-back', 'Four hairpins, reversed', 'The same buoys from the other side. The tight end now comes first.', { x: 1758, z: -1330, yaw: W }, [130, 110, 95, 88]),
-  back(harbor, 'harbor-back', 'Late for supper', 'From the lake into the harbor, and still at full speed at the last dock.', { x: 1375, z: -2441, yaw: W }, [130, 110, 95, 88], { x: 690, z: -3076, w: 18, yaw: 0.72, mark: 'arch' }),
+  back(oval, 'oval-back', 'Last laps', 'The first course the other way round. Everything you know is on the wrong side.', { x: 2286, z: 915, yaw: N }, [82, 67.5, 61.5, 58]),
+  back(hairpins, 'hairpins-back', 'Four hairpins, reversed', 'The same buoys from the other side. The tight end now comes first.', { x: 1758, z: -1330, yaw: W }, [114, 90, 81, 75.8]),
+  back(harbor, 'harbor-back', 'Late for supper', 'From the lake into the harbor, and still at full speed at the last dock.', { x: 1375, z: -2441, yaw: W }, [78, 63, 57.5, 54.8], { x: 690, z: -3076, w: 18, yaw: 0.72, mark: 'arch' }),
 ];

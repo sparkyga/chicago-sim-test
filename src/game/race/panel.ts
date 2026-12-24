@@ -144,7 +144,7 @@ export class Panel {
     this.card.classList.add('done');
     this.card.replaceChildren(
       el('div', 'racetime', q.medal ? medal(q.medal, 58) : null, el('div', '', el('small', '', c.name), el('strong', '', stamp(q.time))), d === null ? null : el('em', d <= 0 ? 'good' : 'bad', gap(d))),
-      el('p', '', [up ? `${MEDALS[q.medal]}.` : '', q.was === null ? 'First time round.' : q.record ? 'New best.' : `Your best is ${stamp(q.was)}.`, q.misses ? `${q.misses} missed.` : '', lap ? `Best lap ${stamp(lap)}.` : '', goal && q.medal < 3 ? `${MEDALS[q.medal + 1]} is ${stamp(goal)}.` : q.medal === 3 ? `There is one more: ${stamp(c.medals[3])}.` : ''].filter(Boolean).join(' ')),
+      el('p', '', [up ? `${MEDALS[q.medal]}.` : '', q.was === null ? 'First time round.' : q.record ? 'New best.' : `Your best is ${stamp(q.was)}.`, q.misses ? `${q.misses} missed.` : '', lap ? `Best lap ${stamp(lap)}.` : '', goal && q.medal < 3 ? `${MEDALS[q.medal + 1]} is ${(q.time - goal).toFixed(2)} s away.` : q.medal === 3 ? `There is one more, ${(q.time - c.medals[3]).toFixed(2)} s away.` : ''].filter(Boolean).join(' ')),
       bars.some((v) => v !== null) ? el('div', 'racebars', ...bars.map((v) => { const e = el('i', (v ?? 0) <= 0 ? 'good' : 'bad'); e.style.setProperty('--h', String(Math.min(1, Math.abs(v ?? 0) / most))); return e; })) : '',
       q.xp ? el('p', 'racexp', `+${q.xp} XP`) : '',
       el('div', 'answers', this.act(H.name('KeyR', 'R'), 'Again', () => r.again(), 'go2'), next ? this.act(H.name('KeyV', 'N'), `Next: ${next.name}`, () => { this.races.leave(); this.races.visit(next.id); }) : '', this.act(H.name('KeyE', 'E'), 'Leave', () => this.races.leave(), 'leave')));

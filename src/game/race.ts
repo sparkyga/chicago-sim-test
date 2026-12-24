@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { audio } from '../core/audio';
 import { key, type Key } from '../core/input';
 import type { Act, Game } from './game';
+import { helm } from './helm';
 import type { Pastime } from './games';
 import { Replay, Shade, Shelf, spot, Tape, type Run, type Spot } from './race/ghost';
 import { Marks } from './race/marks';
@@ -393,7 +394,7 @@ export class Race {
   private lit = 0; private patience = 0;
   /** Lights that are on: 0 to 3, and 4 for green. */
   get lamps() { return this.state === 'lights' ? this.lit : this.state === 'run' && this.clock < 0.9 ? 4 : -1; }
-  private throttle() { const { input: I, player: P } = this.g; return I.move()[0] > 0.4 || (this.course.kind === 'air' && I.held('Space')) || P.autoRun; }
+  private throttle() { const { input: I, player: P } = this.g; return (this.v?.hull ? helm(I)[0] : I.move()[0]) > 0.4 || (this.course.kind === 'air' && I.held('Space')) || P.autoRun; }
   /** The throttle came with the green light. */
   private launch() { if (this.clean) return; this.clean = true; if (this.v) this.v.kick(1); this.say('Clean start', 1.4); audio.hiss(900, 0.7, 0.16, 0.5, 0, 0.02, 'bandpass', 2600); }
 
@@ -491,7 +492,7 @@ export class Race {
     if (this.state === 'over') { this.races.panel.overKeys(this); return; }
     // Before anything moves in this frame, so that the push falls on the same step at any frame rate.
     if (this.state === 'run' && !this.clean && this.t < CLEAN[1] && !this.gas && this.throttle()) this.launch();
-    if (this.state === 'fly') { if (this.clock > 0.25 && ['Space', 'Enter', 'KeyW', 'KeyE', 'KeyR', 'Mouse0'].some((k) => I.hit(k) && (I.eat(k), true))) this.lights(); return; }
+    if (this.state === 'fly') { if (this.clock > 0.25 && (Math.hypot(...I.stick) > 0.3 || ['Space', 'Enter', 'KeyW', 'KeyE', 'KeyR', 'Mouse0'].some((k) => I.hit(k) && (I.eat(k), true)))) this.lights(); return; }
     const k = I.held('KeyR') ? 'KeyR' : I.held('KeyE') ? 'KeyE' : I.held('Backspace') ? 'Backspace' : '';
     for (const q of ['KeyR', 'KeyE', 'Backspace']) { if (I.hit(q)) this.fresh = q; I.eat(q); }
     if (!k || k !== this.fresh) { this.held = Math.max(0, this.held - dt * 3); if (!k) this.fresh = ''; return; }

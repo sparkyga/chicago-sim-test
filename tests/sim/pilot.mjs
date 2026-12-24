@@ -50,6 +50,8 @@ export class Pilot {
     this.sliding = slide; this.e = e;
     const o = { ...IDLE, fwd: 1, boost: true, side: slide ? Math.sign(e) : clamp(e * L.sharp, -1, 1), brake: slide, jump: false, yaw: v.yaw };
     if (sp > most * 1.15 && !slide) o.fwd = sp > most * 1.6 && sp > 7 ? -1 : sp > most * 1.3 && sp > 5.5 ? 0 : 0.5;
+    // Pointing well past where one has to go: anybody lifts.
+    if (h && Math.abs(e) > h.lift && sp > 11 && !slide) o.fwd = 0;
     // A boom ahead: hop over it.
     if (hop) for (const b of this.c.over?.booms ?? []) { const s = Math.sin(b.yaw), c = Math.cos(b.yaw), u = s * (v.x - b.x) + c * (v.z - b.z), w = Math.abs(c * (v.x - b.x) - s * (v.z - b.z)); if (u > 1 && u < sp * 0.42 && w < b.w / 2 + 2 && Math.cos(v.yaw - b.yaw) > 0.5) o.jump = true; }
     if (h) { if (h.keys) { o.side = Math.abs(o.side) < 0.3 ? 0 : Math.sign(o.side); if (o.fwd > 0) o.fwd = 1; } this.late.push([this.t, o]); while (this.late.length > 1 && this.late[1][0] <= this.t - h.late) this.late.shift(); return this.late[0][0] <= this.t - h.late ? this.late[0][1] : { ...IDLE, fwd: 1, boost: true, yaw: v.yaw }; }
@@ -61,9 +63,9 @@ export const keys = (o, v) => [...(o.fwd > 0.45 ? ['KeyW'] : o.fwd < -0.3 ? ['Ke
 /** Three kinds of people, all of them on a keyboard. The first drives it for the first time: slow into corners, wide of the buoys, and has not heard that Space
  *  swings the stern round. The second has found that out. The third knows the course and what the boat can do, but has human hands. */
 export const PEOPLE = {
-  careful: { late: 0.34, wobble: 0.11, care: 0.74, keys: true, foresight: 0.75, habits: { ahead: 1.05, sharp: 2.6, corner: 1.05, big: 9 } },
-  decent: { late: 0.26, wobble: 0.07, care: 0.9, keys: true, foresight: 0.9, habits: { ahead: 0.95, sharp: 3, corner: 1.2, big: 1.35 } },
-  good: { late: 0.19, wobble: 0.035, care: 1, keys: true, foresight: 1, habits: { ahead: 0.85, sharp: 3.6 } },
+  careful: { late: 0.34, wobble: 0.11, care: 0.74, lift: 0.42, keys: true, foresight: 0.75, habits: { ahead: 1.05, sharp: 2.6, corner: 1.05, big: 9 } },
+  decent: { late: 0.26, wobble: 0.07, care: 0.9, lift: 0.5, keys: true, foresight: 0.9, habits: { ahead: 0.95, sharp: 3, corner: 1.2, big: 1.35 } },
+  good: { late: 0.19, wobble: 0.035, care: 1, lift: 0.55, keys: true, foresight: 1, habits: { ahead: 0.85, sharp: 3.6 } },
 };
 
 /** Run a course in the game with somebody at the wheel. Gives the result, or null when it did not end. */

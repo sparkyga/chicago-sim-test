@@ -1,6 +1,7 @@
 import { WEAR } from '../render/people';
 import type { Game } from '../game/game';
 import { stamp } from '../game/race';
+import type { Run } from '../game/race/ghost';
 import { stand } from '../game/race/stand';
 import { STANDS, WATER } from './races/water';
 
@@ -8,6 +9,8 @@ import { STANDS, WATER } from './races/water';
 export function races(g: Game) {
   const R = g.races, best = (id: string) => R.best(id), winter = (q: Game) => q.stage.conditions.snowCover > 0.25;
   R.add(...WATER);
+  // Fast runs to race against. They come a moment later, so that nobody waits for them at the start.
+  void import('./races/ghosts.json').then((m) => { Object.assign(R.gold, m.default as Record<string, Run>); }, () => { /* offline: then without */ });
   for (const [id, at] of Object.entries(STANDS)) stand(g, id, at);
   g.locals.add(
     {

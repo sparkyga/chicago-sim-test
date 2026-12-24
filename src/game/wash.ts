@@ -14,7 +14,9 @@ export class Wash {
   private wake = new Wake(); private spray = new Spray();
   /** How much water the right and the left side throw, how much is stirred behind, and what a landing adds for a moment. */
   private side = [0, 0]; private stir = 0; private flare = 0;
-  private had = 0; private drop = 0; private hush = 0;
+  private had = 0; private drop = 0; private hush = 0; private peek = 0; private lid = 0;
+  /** Under a bridge, 0 to 1: the engine comes back from the deck. */
+  roof = 0;
 
   constructor(scene: Object3D, private world: World, private fx: Fx) { scene.add(this.wake.mesh, this.spray.mesh); }
 
@@ -22,7 +24,9 @@ export class Wash {
   update(dt: number, v: Vehicle | null) {
     const H = v?.hull;
     this.hush -= dt;
-    if (!v || !H) { this.wake.update(dt); this.spray.update(dt); this.had = this.flare = 0; this.side.fill(0); return; }
+    if (!v || !H) { this.wake.update(dt); this.spray.update(dt); this.had = this.flare = this.roof = 0; this.side.fill(0); return; }
+    if ((this.peek -= dt) < 0) { this.peek = 0.1; this.lid = this.world.ceiling(v.x, v.z, v.y + 1.5) < v.y + 14 ? 1 : 0; }
+    this.roof += (this.lid - this.roof) * ease(9, dt);
     const d = v.def, F = H.feel, s = Math.abs(v.speed), go = Math.hypot(v.vx, v.vz), y = this.world.surface(v.x, v.z).y + 0.045, over = swell(H.over, v.x, v.z, H.t), bow = Math.max(...d.off), stern = Math.min(...d.off), small = d.id === 'swan' ? 0.6 : 1;
     // ---- behind it
     const k = (this.stir += ((v.grounded ? clamp((go - 1) / 13, 0, 1) * small : 0.15) - this.stir) * ease(7, dt)), [bx, bz] = v.forward((stern - d.r * 0.6) * (s > 0 && v.speed < 0 ? -1 : 1));

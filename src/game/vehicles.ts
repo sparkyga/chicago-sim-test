@@ -402,6 +402,8 @@ export class Vehicle {
   riderPose(): Pose | null {
     const p = this.def.seat;
     if (!p) return null;
+    // On the water one sits with the hull: into the turn, and off the seat where it jumps. In a boat with a wheel and chairs, less so.
+    if (this.hull && this.def.id !== 'swan') { const { shift, rise } = this.hull, k = this.def.id === 'jetski' ? 1 : 0.4; return { ...p, hip: [p.hip[0], p.hip[1] + rise * k, p.hip[2] + shift * k], lean: p.lean + rise * k * 0.7, twist: -shift * k }; }
     if (this.def.id !== 'bike' && this.def.id !== 'swan') return p;
     const [cx, cy, r, z] = this.def.id === 'bike' ? [-0.08, 0.31, 0.17, 0] : [0.42, 0.62, 0.15, -0.27], a = -this.crank;
     return { ...p, feet: [[cx + Math.cos(a) * r, cy + Math.sin(a) * r + 0.1, z + 0.14], [cx - Math.cos(a) * r, cy - Math.sin(a) * r + 0.1, z - 0.14]] };
