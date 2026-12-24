@@ -4,12 +4,13 @@ import { key, type Key } from '../../../core/input';
 import type { Act, Game } from '../../../game/game';
 import { EYE } from '../../../player/player';
 import { U } from '../../../render/materials';
-import { cardOf, goal, playing } from '../../../ui/card';
-import { Button, rumble } from '../../baseball/button';
+import { card, judge } from '../../../ui/card';
+import { Button, CODES, rumble } from '../../baseball/button';
 import { follow, type Met, type Way } from '../../baseball/catch';
 import type { Crew, Fielder } from '../../baseball/crew';
 import { ball as ballShape, dye, GOLD, snowy, Trail, Words } from '../../baseball/cues';
 import { Eye, type Shot } from '../../baseball/eye';
+import { frame } from '../../baseball/frame';
 import { carry, FEET, halved, MPH, STEP, step, tamed, type Ball } from '../../baseball/flight';
 import { DOTS, overhead } from '../../baseball/picture';
 import { BIGGER, Plate, type Outcome } from '../../baseball/plate';
@@ -33,8 +34,8 @@ const D = Math.PI / 180, { min, max, abs, hypot, sin, cos } = Math;
 const clamp = (v: number, a = 0, b = 1) => min(b, max(a, v)), soft = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a: number, b: number, k: number) => a + (b - a) * k;
 /** The diamond of the ballpark. */
 export const PARK = { x: HOME.x, z: HOME.z, aim: AIM, y: diamondY };
-const SWINGS: Key = key('Space', 'Space', 'Swing'), LEAVE: Key = key('KeyE', 'E', 'Leave'), VIEW: Key = key('KeyV', 'V', 'View'), SIDE: Key = key('KeyF', 'F', 'Side'), PLACE: Key = key('KeyW', 'W A S D', 'Bat'), AGAIN: Key = key('Space', 'Space', 'Again');
-export const MODES: { id: Mode; label: string }[] = [{ id: 'practice', label: 'Practice, ten pitches' }, { id: 'derby', label: 'Home run derby' }, { id: 'nine', label: 'Nine at-bats' }];
+const SWINGS: Key = key('Space', 'Space', 'Swing'), LEAVE: Key = key('KeyE', 'E', 'Leave'), VIEW: Key = key('KeyV', 'V', 'View'), SIDE: Key = key('KeyF', 'F', 'Side'), PLACE: Key = key('KeyW', 'W A S D', 'Bat'), AGAIN: Key = key('Space', 'Space', 'Again'), NUMBERS = ['Digit1', 'Digit2', 'Digit3'];
+export const MODES: { id: Mode; label: string; short: string }[] = [{ id: 'practice', label: 'Practice, ten pitches', short: 'Practice' }, { id: 'derby', label: 'Home run derby', short: 'Derby' }, { id: 'nine', label: 'Nine at-bats', short: 'Nine' }];
 /** Seconds between two pitches of a derby, and how long before one the coach begins to throw. */
 const BEAT = 3.4, COACH = 0.9;
 /** Where the pitcher of a game stands, and the coach of a derby. */
@@ -81,9 +82,8 @@ export class Batting {
 
   constructor(private g: Game, private crew: Crew, private crowd: Crowd, private boards: Scores, private stands: Stands, private hawks: Hawks) {
     this.plate = new Plate(g, PARK, { signs: ['shade', 'shade', 'shade', 'spot', 'spot', 'spot'] });
-    this.flies = [0, 1, 2].map(() => new Fly(this, g.world)); this.real = new Park(g.world);
+    this.flies = []; this.real = new Park(g.world); this.balls(1);
     this.words = new Words(g, 5); this.eye = new Eye(g); this.radio = new Radio(g); this.button = new Button(g, () => this.on);
-    for (const f of this.flies) this.group.add(f.white, f.trail.mesh);
     this.group.name = 'batting'; this.group.visible = false;
     g.stage.scene.add(this.group);
     this.act = { title: '', keys: [], game: 'homer', why: 'Finish the round first, or leave it with E', update: (dt) => this.update(dt), view: (dt, cam) => this.view(dt, cam), pose: (dt) => this.pose(dt), cancel: () => this.clean(), peek: () => this.peek() };
@@ -91,6 +91,9 @@ export class Batting {
     addEventListener('pagehide', () => { const { best } = g.store.data, r = this.round; if (this.on && r?.mode === 'practice' && r.score > (best.homer ?? 0)) { best.homer = r.score; g.store.touch(); g.store.flush(); } });
     g.each.push((dt) => { if (this.on && !g.input.active) this.broken = true; if (this.on) this.words.update(dt); });
   }
+
+  /** So many can be in the air at once. */
+  private balls(n: number) { while (this.flies.length < n) { const f = new Fly(this, this.g.world); this.flies.push(f); this.group.add(f.white, f.trail.mesh); } }
 
   /** For tests. */
   peek() { const f = this.latest, b = f?.on ? f.ball : null; return { phase: this.phase, t: this.t, mode: this.round?.mode, round: this.round, pitch: this.plate.pitch ?? this.pitch, plate: this.plate.peek(), ball: b && { x: b.x, y: b.y, z: b.z, state: b.state, t: b.t }, fly: f, flies: this.flies.filter((q) => q.on).length, first: this.first, crew: this.crew, cut: this.cutTo }; }
@@ -119,19 +122,20 @@ export class Batting {
       this.on = true; this.broken = false; this.foot = g.store.data.camera.foot; this.first = this.told = false; this.hinted = 0;
       this.eye.take(); this.group.visible = true;
       P.autoRun = false; P.vx = P.vy = P.vz = 0;
-      playing(g, true);
+      frame(true);
       this.plate.enter();
       g.act = this.act;
     } else this.plate.again(true);
     this.button.clear(); this.clock = 0; this.gold = false;
     const games = g.games.rounds('homer');
     this.round = mode === 'practice' ? new Practice(g, this.rnd, !games && !this.rounds, games > 1) : mode === 'derby' ? new Derby(g, this.rnd) : new Nine(g, this.rnd);
-    const r = this.round;
+    const r = this.round; if (mode === 'derby') this.balls(3);
     this.act.title = r.title; this.act.game = r.id;
     this.drop(); this.boards.show(r.view()); this.field(mode); this.crew.reset(); this.words.clear();
     if (mode === 'practice') this.stands.close(); else this.stands.open(small || g.settings.viewRadius < 400, this.crowd.fans);
     this.plate.assist = r.assist; this.plate.blind = 0; this.plate.even = r.even;
     if (mode === 'practice') { this.go('ready'); this.wait = fresh ? 1.2 : 0.7; if (!fresh) this.eye.cut(); } else { this.go('title'); this.eye.cut(); this.headline(1, r.title, r.under, 0.12, 3); }
+    if (this.white) g.quests.hint('snowball');
     // Once through the numbers now, so that the first hit does not have to wait for them.
     const f = this.flies[0]; f.ball = { x: HOME.x, y: 7, z: HOME.z, vx: 18, vy: 20, vz: -30, spin: 200, tilt: 0, state: 'fly', t: 0, hits: 0 }; this.forecast(f);
     const C = g.store.data.counts, n = C['how:bat'] ?? 0;
@@ -145,6 +149,8 @@ export class Batting {
     if (r instanceof Nine) crew.change(r.arm.folk, r.arm.scale); else crew.change(null);
     this.screen(derby);
   }
+  /** Is there snow, on the ground or in the air? */
+  private get white() { return U.uSnow.value > 0.3 || this.g.stage.conditions.snow > 0.05; }
   private go(p: Phase) { this.phase = p; this.t = 0; }
   /** No ball anywhere. */
   private drop() { for (const f of this.flies) this.gone(f); this.latest = null; this.still = this.slow = 0; this.cutTo = null; this.hawks.go(); this.stands.toward(0, 0, 0); this.pitch = null; }
@@ -154,24 +160,22 @@ export class Batting {
   private clean() {
     if (!this.on) return;
     const { g, crew } = this, P = g.player, r = this.round;
-    if (r?.mode === 'practice' && this.phase !== 'over' && r.score > (g.games.best('homer') ?? 0)) this.book();
+    if (r?.mode === 'practice' && this.phase !== 'over' && r.score > (g.games.best('homer') ?? 0)) g.games.result('homer', r.score);
     this.on = false; this.round = null;
     this.plate.leave(); this.group.visible = false; this.drop(); this.words.clear();
     crew.rest(); crew.home(); crew.gold = false; crew.stand(MOUND.f, MOUND.r); crew.change(null); for (const f of crew.field) f.p.hidden = false; this.screen(false);
     this.boards.idle(); this.stands.close(); this.crowd.heat = 0;
-    g.avatar.figure.only(null); g.avatar.figure.masks();
-    cardOf(g).close(); playing(g, false);
+    card(g).close(); frame(false);
     this.eye.release(); g.store.data.camera.foot = this.foot;
+    for (const f of this.flies.splice(1)) { f.white.removeFromParent(); f.white.geometry.dispose(); f.trail.dispose(); }
     P.vx = P.vy = P.vz = 0; P.yaw = YAW_OUT; P.pitch = 0; P.eyeY = P.y + EYE; P.autoRun = false;
   }
   private leave() { this.g.act = null; this.clean(); }
-  /** Put a round into the books. Gives whether it is a new best, and the XP for it. */
-  private book() { const r = this.round!, { g } = this, xp = g.store.data.xp, best = r.score > 0 && g.games.result(r.id, r.score); return { best, xp: g.store.data.xp - xp }; }
 
   // ------------------------------------------------------------------- step --
   private update(raw: number) {
     const { g, round: r } = this, I = g.input;
-    if (I.hit('KeyE') && !cardOf(g).on) { I.eat('KeyE'); this.leave(); return; }
+    if (I.hit('KeyE')) { I.eat('KeyE'); this.leave(); return; }
     if (I.hit('KeyV')) { I.eat('KeyV'); this.first = !this.first; g.store.data.camera.foot = this.foot; if (this.phase !== 'play') this.eye.cut(); }
     if (raw <= 0 || !r) return;
     if (I.hit('KeyF')) { I.eat('KeyF'); if (this.phase !== 'over' && !this.plate.flip()) g.hud.say('Between two pitches', 1.6); }
@@ -189,13 +193,13 @@ export class Batting {
     if (ago !== null && swings) this.plate.press(ago);
     if (this.phase === 'title') this.titles(ago); else if (this.phase === 'ready') this.readying(); else if (this.phase === 'windup') { const q = this.crew.arm; if (q !== null && q >= 0) this.release(q); }
     else if (this.phase === 'pitch') { if (o?.kind === 'hit') this.meet(o); else if (o) { this.missed(o); this.after(o.kind === 'miss' ? 1.5 : 0.35, false); } }
-    else if (this.phase === 'run') this.running(dt, o); else if (this.phase === 'play') this.watching(ago); else if (this.phase === 'hero') this.praise(ago); else cardOf(g).update(raw);
+    else if (this.phase === 'run') this.running(dt, o); else if (this.phase === 'play') this.watching(ago); else if (this.phase === 'hero') this.praise(ago); else this.next();
     if (!this.on) return;
     this.plate.stay();
     this.crew.update(dt, this.live);
     this.sounds(raw);
     this.draw();
-    this.act.keys = this.phase === 'over' ? [AGAIN, LEAVE] : g.hud.touch ? [SWINGS, LEAVE, VIEW, SIDE] : [SWINGS, PLACE, SIDE, VIEW, LEAVE];
+    this.act.keys = this.phase === 'over' ? this.choices : g.hud.touch ? [SWINGS, LEAVE, VIEW, SIDE] : [SWINGS, PLACE, SIDE, VIEW, LEAVE];
     this.act.note = this.round?.note(g.hud.touch) ?? '';
   }
   private mend() {
@@ -295,7 +299,7 @@ export class Batting {
     g.fx.burst(b.x, b.y, b.z, q > 0.8 ? 9 : 4, 2.2, { size: 0.03, life: 0.35, color: 0xf3ead6, alpha: 0.8, fall: 5 });
   }
   /** Words about the swing stand in the lower third beside the plate, on the side where nobody stands: clear of ball, batter, buttons and messages. */
-  private below(text: string, seconds: number, size: number) { const t = this.g.hud.touch, tall = innerWidth < innerHeight; this.words.on(0, text, this.first || tall ? 0.5 : 0.5 + 0.13 * this.plate.side, t ? (tall ? 0.60 : 0.66) : 0.785, seconds, t ? size * 0.8 : size); }
+  private below(text: string, seconds: number, size: number) { const t = this.g.hud.touch, tall = innerWidth < innerHeight; this.words.on(0, text, this.first || tall ? 0.5 : 0.5 + 0.13 * this.plate.side, t ? (tall ? 0.60 : 0.66) : min(0.785, 1 - 135 / innerHeight), seconds, t ? size * 0.8 : size); }
   /** Two lines, a large one and what goes with it. */
   private headline(i: number, a: string, b: string, y: number, seconds: number) { const t = this.g.hud.touch, big = t ? 38 : 64, less = t ? (b.length > 30 ? 15 : 18) : 24; this.words.on(i, a, 0.5, y + (t ? 0.02 : 0), seconds, big); this.words.on(i + 1, b, 0.5, y + (t ? 0.02 : 0) + (big * 0.62 + less * 0.95) / innerHeight, seconds, less); }
   private verdict(o: Outcome, more = '') { this.below(o.word + more, o.kind === 'miss' ? 1.3 : 1.15, 32); }
@@ -381,7 +385,7 @@ export class Batting {
     if (r.mode === 'derby') { r.landed(f.result); this.boards.show(r.view()); }
   }
   private homer(f: Fly) {
-    const { g, radio } = this, b = f.ball, P = f.park, S = g.store.data, r = this.round!, h = f.out.hit!, k = P.street ? (b.x > -372 ? 'onto Sheffield Avenue' : 'onto Waveland Avenue') : f.where || 'into the bleachers', snow = U.uSnow.value > 0.3;
+    const { g, radio } = this, b = f.ball, P = f.park, S = g.store.data, r = this.round!, h = f.out.hit!, k = P.street ? (b.x > -372 ? 'onto Sheffield Avenue' : 'onto Waveland Avenue') : f.where || 'into the bleachers', snow = this.white;
     this.settle(f, f.feet); f.end = r.mode === 'derby' ? 0.5 : 0.25;
     this.boards.homer(f.feet, k, h.v, h.up);
     const n = r.t.homers;
@@ -429,19 +433,24 @@ export class Batting {
 
   /** The end of a round: the books, and the card. */
   private finish() {
-    const { g } = this, r = this.round!, p = g.games.list.find((q) => q.id === r.id)!, was = g.games.best(r.id) ?? 0;
+    const { g } = this, r = this.round!, p = g.games.list.find((q) => q.id === r.id)!;
     this.drop(); this.plate.again(true); this.crew.rest(); this.crew.home(); this.boards.count(null); this.boards.show(r.view());
     this.words.clear(); this.go('over'); this.eye.cut(); this.rounds++;
-    const { best, xp } = this.book(), c = r.big();
-    if (r.mode !== 'practice') { this.stands.rise(best ? 1 : 0.5, 3); if (best) audio.play('cheer', 0.7 * this.crowd.loud); }
-    if (best) audio.play('found', 0.6);
-    const colour = (d: { mark: Mark; gold: boolean }) => (d.mark === 'homer' ? (d.gold ? DOTS.gold : DOTS.homer) : d.mark === 'hit' ? DOTS.hit : d.mark === 'foul' ? DOTS.foul : DOTS.out), i = (m: Mode) => MODES.findIndex((q) => q.id === m);
-    cardOf(g).open({
-      title: r.title, big: c.big, unit: c.unit, medal: g.games.medal(r.id, r.score), tag: best ? 'New best' : undefined, facts: c.facts, xp: xp || undefined,
-      line: [c.line, best && was ? `Up from ${p.say(was)}.` : was && !best ? `Your best is ${p.say(was)}.` : '', goal(g, r.id, p.say)].filter(Boolean).join(' '),
-      picture: (q, w, h) => overhead(q, w, h, FENCE.map(([x, z]) => toHome(x, z)), 27.43, r.t.dots.map((d) => ({ f: d.f, r: d.r, big: d.mark === 'homer', color: colour(d) }))),
-      acts: [{ code: 'Space', name: 'Space', label: 'Again', main: true, act: () => this.start(r.mode) }, ...MODES.filter((m) => m.id !== r.mode).map((m) => ({ code: `Digit${i(m.id) + 1}`, name: String(i(m.id) + 1), label: m.label.replace(/,.*/, ''), act: () => this.start(m.id) })), { code: 'KeyE', name: 'E', label: 'Leave', act: () => this.leave() }],
-    });
+    // Nothing is not a result.
+    const c = r.big(), q = r.score > 0 ? judge(g, r.id, r.score) : { record: false, next: p.medals ? `Bronze at ${p.say(p.medals[0])}` : '' };
+    if (r.mode !== 'practice') { this.stands.rise(q.record ? 1 : 0.5, 3); if (q.record) audio.play('cheer', 0.7 * this.crowd.loud); }
+    if (q.record) audio.play('found', 0.6);
+    const colour = (d: { mark: Mark; gold: boolean }) => (d.mark === 'homer' ? (d.gold ? DOTS.gold : DOTS.homer) : d.mark === 'hit' ? DOTS.hit : d.mark === 'foul' ? DOTS.foul : DOTS.out);
+    card(g).show({ title: r.title, big: c.big, unit: c.unit, ...q, facts: c.facts, art: (k, w, h) => overhead(k, w, h, FENCE.map(([x, z]) => toHome(x, z)), 27.43, r.t.dots.map((d) => ({ f: d.f, r: d.r, big: d.mark === 'homer', color: colour(d) }))), ...(c.line ? { who: 'Radio', says: c.line } : {}) }, 1e9);
+    this.choices = [AGAIN, ...MODES.flatMap((m, i) => (m.id === r.mode ? [] : [key(NUMBERS[i], String(i + 1), m.short)])), LEAVE];
+  }
+  private choices: Key[] = [];
+  /** After a round: the same again, or another one. The first moment counts for nothing, because one is still swinging. */
+  private next() {
+    const I = this.g.input, hit = (c: string) => I.hit(c) && (I.eat(c), true), again = [...CODES].map(hit).some(Boolean), i = NUMBERS.findIndex(hit);
+    if (this.t < 0.7) return;
+    if (again) this.start(this.round!.mode); else if (i >= 0) this.start(MODES[i].id); else return;
+    card(this.g).close();
   }
 
   /** One line about the wind, once in a visit. */
@@ -467,7 +476,6 @@ export class Batting {
   /** Balls, trails and their shadows for this moment. */
   private draw() {
     const { g, flies, plate, phase } = this, cam = g.stage.camera, C = cam.position, px = (2 * Math.tan((cam.fov * D) / 2)) / innerHeight, S = plate.signs;
-    plate.first = this.first;
     plate.draw(cam, phase === 'play' || phase === 'hero' || phase === 'title' || phase === 'over');
     flies.forEach((f, i) => {
       S.hide(i); S.hide(3 + i);
@@ -481,17 +489,10 @@ export class Batting {
       if (f.long && !f.homer && !f.touched && f.t > 0.6) S.put(3 + i, f.x, fieldY(f.x, f.z) + 0.05, f.z, 1.3, 0.55 * soft(0.6, 1.1, f.t));
     });
   }
-  private pose(dt: number) {
-    const F = this.g.avatar.figure;
-    this.plate.pose(this.still > 0 ? 0 : this.slow > 0 ? dt * 0.3 : dt);
-    // Seen through one's own eyes there is no inside of a head.
-    F.only(this.first && this.phase !== 'over' ? MINE : null); F.masks();
-  }
+  private pose(dt: number) { this.plate.first = this.first && this.phase !== 'over'; this.plate.pose(this.still > 0 ? 0 : this.slow > 0 ? dt * 0.3 : dt); }
   private view(dt: number, cam: THREE.PerspectiveCamera) {
     const { plate, phase, latest } = this, s: Scene = { phase, t: this.t, side: plate.side, first: this.first && phase !== 'over', eyes: plate.eyes(), gaze: this.first ? plate.gaze() : null, fly: latest?.on ? latest : null, cut: this.cutTo, small: this.g.hud.touch || innerHeight < 500 };
     this.eye.go(shot(s, cam.aspect), dt * (this.still > 0 ? 0.25 : this.slow > 0 ? 0.5 : 1), cam, this.cutTo ? undefined : fieldY);
-    return true;
+    return s.first ? 'own' : true;
   }
 }
-/** What one sees of oneself: all but the head. */
-const MINE = ['torso', 'upperR', 'foreR', 'handR', 'upperL', 'foreL', 'handL', 'thighR', 'shinR', 'footR', 'thighL', 'shinL', 'footL'] as const;

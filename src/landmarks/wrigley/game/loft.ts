@@ -63,10 +63,12 @@ function climb(g: Game, up: boolean) {
     pose: (dt) => { const R = g.avatar.root; R.visible = true; R.position.set(P.x, P.y, P.z); R.rotation.set(0, YAW + Math.PI / 2, 0); g.avatar.update(dt, 'ride', 0, { pose: climber(h) }); },
   };
 }
-/** Hands and feet on every second rung in turn. */
+/** Hands and feet on the rungs, which are 30 cm apart: right hand and left foot, then the other two, each to the one after the next. */
 function climber(h: number): Pose {
-  const a = (h / 0.6) * Math.PI * 2, s = Math.sin(a), up = (k: number) => 0.13 * k;
-  return { hip: [0.02, HIP, 0.02 * s], lean: 0.08, twist: 0.08 * s, look: 0.35, hands: [[0.33, 1.5 + up(s), 0.17], [0.33, 1.5 - up(s), -0.17]], feet: [[0.26, 0.24 - up(s), 0.12], [0.26, 0.24 + up(s), -0.12]], toe: [0.1, 0.1], bend: [[-0.6, -0.8, 0.6], [-0.6, -0.8, -0.6]] };
+  /** Where a limb is that takes its turn at `phase`: it holds on, then reaches higher. */
+  const on = (phase: number, from: number): [number, number] => { const c = h / 0.6 + phase, n = Math.floor(c), u = Math.max(0, (c - n) * 2 - 1); return [-0.09 * Math.sin(u * Math.PI), 0.6 * (n + u * u * (3 - 2 * u)) + from - h]; };
+  const far = LADDER.p - LADDER.stand, [rx, ry] = on(0, 1.5), [lx, ly] = on(0.5, 1.2), [ax, ay] = on(0.5, 0), [bx, by] = on(0, 0.3), s = Math.sin((h / 0.6) * Math.PI * 2);
+  return { hip: [0.01, HIP, 0.02 * s], lean: 0.05, twist: 0.1 * s, look: -0.25, chest: [0, 0, 0.06 * s], hands: [[far + rx, ry, 0.13], [far + lx, ly, -0.13]], bar: [[0, 0, -1], [0, 0, 1]], feet: [[far - 0.1 + ax, ay + 0.09, 0.11], [far - 0.1 + bx, by + 0.09, -0.11]], toe: [0.08, 0.08], out: [0.1, 0.1] };
 }
 
 /** The ladder and the room. */

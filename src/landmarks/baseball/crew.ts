@@ -68,7 +68,7 @@ export class Fielder {
     if (hypot(m.sx - m.x, m.sz - m.z) > 0.05) { x = m.sx; z = m.sz; }
     const ex = m.x - x, ez = m.z - z, fx = (ex * c - ez * s) / k, fz = (ex * s + ez * c) / k;
     this.job = { at: m, move, grab: [clamp(fx, -0.2, 0.95), y, clamp(fz, -0.95, 0.75)], x, z, yaw, drops, to, got: false, let: false };
-    this.goal = [x, z]; this.wait = this.post.notice; this.doing = this.doing === 'ready' ? 'ready' : 'stand'; this.t = 0;
+    this.goal = [x, z]; this.wait = this.post.notice; this.doing = this.doing === 'ready' ? 'ready' : 'stand'; this.t = 0; p.keen = true;
   }
   /** Run along a few steps, to be there if something happens. */
   follow(x: number, z: number, wait: number) { this.job = null; this.goal = [x, z]; this.wait = wait; }

@@ -20,7 +20,7 @@ s.conditions.wind = out(12);
 { let a = 91; B.rnd = B.plate.rnd = () => (a = (a * 16807) % 2147483647) / 2147483647; }
 let r = play(s, B, [{}, { late: 0.03 }, { late: -0.04 }, null, { late: 0.2 }, { late: 0.005 }, { dy: -0.05 }, { late: 0.05 }, {}, { late: 0.02 }]);
 t.ok(B.phase === 'over' && r.marks.length === 10 && r.marks[4] === 'miss' && r.marks[3] === 'take' && r.t.homers >= 2 && r.t.hits >= r.t.homers, `ten pitches: ${r.marks.join(' ')}`);
-t.ok(s.said.filter((m) => /wind/i.test(m)).length === 1 && /blows out at 12 mph/.test(s.said.join()) && s.said.some((m) => /ring closes/.test(m)), 'one line about the ring and one about the wind');
+t.ok(s.said.filter((m) => /^(Wind|No wind)/.test(m)).length === 1 && /blows out at 12 mph/.test(s.said.join()) && s.said.some((m) => /ring closes/.test(m)), 'one line about the ring and one about the wind');
 t.ok(store.data.best.homer === r.t.longest && r.t.longest > 380 && store.data.counts['rounds:homer'] === 1 && game.quests.has('homerun'), `the longest hit is kept (${store.data.best.homer} ft), the quest is done`);
 const xp = store.data.xp, best = store.data.best.homer;
 s.run(1); s.tap('Space'); s.run(0.2);

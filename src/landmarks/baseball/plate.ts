@@ -93,7 +93,6 @@ export class Plate {
   /** Everything back as it was. */
   leave() {
     this.pitch = this.stray = null; this.falls = null; this.bat.removeFromParent(); this.group.visible = false; this.white.visible = false; this.trail.clear(); this.signs.clear();
-    this.g.avatar.part('head').visible = true;
   }
   /** Is the batter ready, or nearly? */
   get ready() { return this.doing === 'wait' || this.doing === 'load' || ((this.doing === 'reset' || this.doing === 'back') && this.age > 1.1); }
@@ -220,7 +219,6 @@ export class Plate {
   pose(dt: number) {
     const { g, S, d, doing, age } = this, A = g.avatar, R = A.root;
     let s = this.side, f = BOX.f, r = -BOX.r * s, yaw = -d.aim + (s > 0 ? 0 : PI), b: Bat | null = null;
-    A.part('head').visible = !this.first;
     if (doing === 'cross' || doing === 'trot') { this.walk(dt); return; }
     const how = { clock: this.clock, calm: 0, meet: null as null | { x: number; y: number; z: number } };
     let move: Move = 'swing', t = -0.95;

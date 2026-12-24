@@ -19,11 +19,12 @@ const NEAR = 235;
 /** What there is to do in the ballpark. The building itself is next door, in the files around this folder. */
 export function ballgame(g: Game) {
   const spot = { x: -478, z: -3104, look: [-482.5, -3100.3] as [number, number] };
+  g.quests.add({ id: 'snowball', name: 'Frozen rope', what: 'Hit a home run at Wrigley Field while there is snow.', xp: 300, secret: true, hint: 'Nobody bats in winter. The ballpark is open anyway.' });
   g.games.add({ id: 'homer', name: 'Batting practice', say: (n) => `${n} ft`, medals: [380, 420, 445], ...spot });
   g.games.add({ id: 'derby', name: 'Home run derby', say: (n) => `${n} ${n === 1 ? 'home run' : 'home runs'}`, medals: [4, 9, 18], ...spot });
   g.games.add({ id: 'nine', name: 'Nine at-bats', say: (n) => `${n} ${n === 1 ? 'base' : 'bases'}`, medals: [6, 13, 20], ...spot });
   // Two groups, which take two draw calls each: the seller and the quiet people in the seats, and everybody on the field, who are looked at through a long lens.
-  const people = new People(MOST + 4, 240, 24), field = new People(12, 260, 130), crew = new Crew(PARK, field, TEAM), crowd = new Crowd(g, people), scores = new Scores(g), stands = new Stands(), hawks = new Hawks(field, g.world);
+  const people = new People(MOST + 4, 240, 15), field = new People(12, 260, 60), crew = new Crew(PARK, field, TEAM), crowd = new Crowd(g, people), scores = new Scores(g), stands = new Stands(), hawks = new Hawks(field, g.world);
   const batting = new Batting(g, crew, crowd, scores, stands, hawks), net = screen();
   const lunch = new Carry(g, [OX, OZ], 190), counter = new Counter(g, people, (i) => { if (i === 0) lunch.give('mustard'); });
   const seats = new Seats(g, (x, z) => crowd.fans.some((f) => Math.hypot(f.x - x, f.z - z) < 0.42), lunch);
@@ -41,6 +42,7 @@ export function ballgame(g: Game) {
     if (!near) return;
     batting.offer(); seats.update(dt); counter.update(dt); ladder(g);
     if (!batting.on) crew.update(dt, null);
+    crew.pitcher.keen = batting.on;
     crowd.house = stands.house; crowd.update(dt, batting.on, batting.busy); scores.update(dt); stands.update(dt); hawks.update(dt, batting.live);
     people.update(g.stage.camera.position); field.update(g.stage.camera.position);
   });

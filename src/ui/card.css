@@ -1,39 +1,48 @@
-/* The card at the end of a round, the same for every small game, and what is hidden while one is played. */
-.result { width: min(470px, 92vw); gap: 10px; }
-.result .top { display: flex; align-items: center; gap: 14px; }
-.result .top .medal { flex: none; }
-.result .top > div { display: grid; min-width: 0; }
-.result .top small { font: 700 18px/1.1 var(--display); opacity: .92; }
-.result .top strong { font: 800 58px/0.92 var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.result .top strong i { font: 700 25px/1 var(--display); margin-left: 9px; }
-.result .top em { margin-left: auto; align-self: start; background: #ffd98a; color: var(--ink); border-radius: 4px; padding: 4px 9px 2px; font: 700 15px/1.2 var(--body); white-space: nowrap; }
-.result .say { font-weight: 600; text-wrap: balance; }
-.result .body { display: flex; gap: 14px; align-items: center; }
-.result canvas { flex: none; width: 168px; height: 126px; border-radius: 4px; }
-.result dl { flex: 1; display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; margin: 0; font-size: 15px; }
-.result dt { opacity: .9; }
-.result dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
-.result .xp2 { color: #ffd98a; font-weight: 700; }
-.result .answers button.go2 { background: var(--flag-red); }
-.result .answers button.go2:hover { background: #ff1f45; }
-/* Where there is room it stands at the side, clear of what one has been looking at. */
-@media (min-width: 900px) { body:not(.is-touch) .hud:has(.result:not([hidden])) .mid { left: auto; right: clamp(18px, 5vw, 96px); bottom: 50%; transform: translateY(50%); width: 470px; } }
+/* The card at the end of a round of a small game: src/ui/card.ts. Beside the middle, so that whoever has just played stays in the picture. */
+.result { position: absolute; right: clamp(18px, 7vw, 130px); top: 54%; transform: translateY(-50%); width: 316px; background: #17252fee; border-radius: 6px; padding: 14px 18px 13px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; font-variant-numeric: tabular-nums; }
+.result.in { animation: result .28s cubic-bezier(.2,.8,.2,1); }
+@keyframes result { from { opacity: 0; transform: translateY(calc(-50% + 14px)); } }
+.resulthead { display: flex; align-items: center; gap: 13px; }
+.resulthead .medal { flex: none; margin: -2px 0; }
+.resulthead > div { display: grid; }
+.resulthead small { font: 700 18px/1.1 var(--display); opacity: .92; }
+.resulthead strong { font: 800 62px/0.92 var(--display); letter-spacing: -.01em; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 9px; }
+.resulthead strong.wide { font-size: 44px; }
+.resulthead strong span { font: 700 22px/1 var(--display); letter-spacing: 0; opacity: .85; white-space: nowrap; }
+.result p { margin: 0; font-weight: 600; line-height: 1.3; }
+.result .good { color: #7dea9f; }
+.result .resultnext { font-weight: 400; font-size: 14.5px; opacity: .92; }
+.result .resultsays { border-top: 1px solid #f7f5ee33; padding-top: 8px; margin-top: 2px; font-weight: 400; text-wrap: balance; }
+.resultsays b { margin-right: 7px; }
+.result dl { display: grid; grid-template-columns: 1fr auto; gap: 1px 14px; margin: 0; font-size: 14.5px; }
+.result dt { opacity: .85; }
+.result dd { margin: 0; font-weight: 700; text-align: right; }
+
+.dots { display: grid; gap: 5px; margin: 3px 0 4px; }
+.dots div { display: flex; gap: 8px; }
+.dots i { width: 15px; height: 15px; border-radius: 50%; box-shadow: inset 0 0 0 2px #f7f5ee59; animation: dot .18s ease-out backwards; animation-delay: calc(var(--n) * 24ms + .12s); }
+.dots .one { background: #ef8a4a; box-shadow: none; }
+/* The colours of the city: worth two. */
+.dots .two { background: linear-gradient(#b3ddf2 0 32%, #fff 32% 68%, #b3ddf2 68%); box-shadow: 0 0 0 2px #e4002b; }
+.dots .none { opacity: .4; box-shadow: inset 0 0 0 1px #f7f5ee59; }
+@keyframes dot { from { opacity: 0; transform: scale(.3); } }
+
+.result canvas { width: 168px; height: 126px; border-radius: 4px; justify-self: center; margin: 2px 0; }
+@media (max-height: 600px) { .result canvas { width: 132px; height: 99px; } }
+@media (max-height: 380px) { body:not(.is-touch) .result canvas { display: none; } }
+
+/* A title card about something else goes above it, and lines about XP stay where they are. */
+.under .result, .bare .result { visibility: hidden; }
+@media (max-width: 900px) { .result { right: 18px; } }
+@media (max-height: 600px) { .result { top: 57%; padding: 10px 15px; gap: 5px; width: 290px; } .resulthead strong { font-size: 50px; } .dots { gap: 3px; } .dots i { width: 12px; height: 12px; } }
+
+.is-touch .result { width: 272px; padding: 11px 14px 10px; gap: 5px; }
+.is-touch .resulthead strong { font-size: 48px; }
+.is-touch .resulthead strong.wide { font-size: 36px; }
+.is-touch .result p { font-size: 14.5px; }
+@media (orientation: portrait) { .is-touch .result { left: 14px; right: 14px; width: auto; max-width: 420px; top: auto; bottom: calc(196px + env(safe-area-inset-bottom)); transform: none; } .is-touch .result.in { animation-name: rise; } .is-touch .hud:has(.result:not([hidden])) :is(.notes, .gains) { visibility: hidden; } }
 @media (orientation: landscape) and (max-height: 480px) {
-  .result { grid-template-columns: 1fr auto; gap: 6px 14px; width: auto; max-width: none; }
-  .result .top, .result .say, .result .answers { grid-column: 1; }
-  .result .body { grid-column: 2; grid-row: 1 / 5; flex-direction: column; }
-  .result .top strong { font-size: 40px; }
-  .result .top strong i { font-size: 19px; }
-  .result .top .medal { height: 40px; width: auto; }
+  .is-touch .result { left: calc(158px + env(safe-area-inset-left)); right: auto; top: auto; bottom: calc(12px + env(safe-area-inset-bottom)); transform: none; width: auto; min-width: 230px; max-width: min(430px, calc(100vw - 372px - 2 * env(safe-area-inset-left))); }
+  .is-touch .result.in { animation-name: rise; }
+  .is-touch .hud:has(.result:not([hidden])) :is(.notes, .gains) { visibility: hidden; }
 }
-@media (max-width: 480px) { .result .top strong { font-size: 46px; } .result canvas { width: 132px; height: 99px; } .result dl { font-size: 14px; } }
-
-/* It says all there is to say. */
-.hud:has(.result:not([hidden])) :is(.ride, .stick) { display: none; }
-.is-touch .hud:has(.result:not([hidden])) .notes { display: none; }
-
-/* While a small game is played only what belongs to it is on the screen. */
-.playing :is(.tl, .tr, .mini, .xp, .gains, .hintline, .dot) { display: none !important; }
-/* Messages stand at the side, not on the ball. */
-body.playing:not(.is-touch) .hud:not(:has(.ask:not([hidden]))) .mid { left: 18px; bottom: 18px; transform: none; justify-items: start; width: min(420px, 40vw); }
-.is-touch.playing .topkeys > :not(:last-child) { display: none; }

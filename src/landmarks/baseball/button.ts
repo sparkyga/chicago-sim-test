@@ -2,7 +2,7 @@ import type { Game } from '../../game/game';
 
 /** The one big button of a game with a bat or a glove, and when exactly it went down. A picture lasts up to 33 ms, and 10 ms decide between a home run and a fly ball.
  *  Keys, mouse and fingers bring the time with them. A controller does not: it is looked at once a picture, so half a picture is the best guess. */
-const CODES = ['Space', 'Enter', 'Mouse0'] as const;
+export const CODES = ['Space', 'Enter', 'Mouse0'] as const;
 /** What the screen and the keyboard take on top: seconds that a press comes later than it was meant, because one has seen a picture that was already old. */
 export const SLOW = { keys: 0.03, touch: 0.05, pad: 0.03 };
 const { min, max } = Math;

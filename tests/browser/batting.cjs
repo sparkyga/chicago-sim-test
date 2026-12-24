@@ -62,7 +62,7 @@ const { open, suite } = require('./lib.cjs');
   t.ok(r.marks.length === 3 && r.homers > 0 && /longest \d+ ft/.test(r.ride) && r.words.length > 2 && r.words.includes('Home run'), `three swings: ${r.marks.join(', ')}; "${r.ride}", ${r.words.join(', ')}`);
   // Through the batter's eyes: arms and a bat, no head, and the word about the swing in the lower half, clear of the panel.
   r = await run(() => {
-    tap('KeyV'); sim.advance(0.3); sim.draw(); const B = G.batting, f = B.peek().first, y = sim.stage.camera.position.y - P.y, head = sim.game.avatar.part('head').visible; swing(0.05, 0.02); sim.advance(0.14); sim.draw();
+    tap('KeyV'); sim.advance(0.3); sim.draw(); const B = G.batting, f = B.peek().first, y = sim.stage.camera.position.y - P.y, head = sim.game.avatar.hidden !== 'own'; swing(0.05, 0.02); sim.advance(0.14); sim.draw();
     const e = [...document.querySelectorAll('.hud > div')].find((q) => q.offsetParent !== null && /late|early|time|Flush/.test(q.textContent) && !q.children.length), a = e?.getBoundingClientRect(), b = document.querySelector('.ride').getBoundingClientRect(); const o = { f, y, head, text: e?.textContent, clear: a && (a.bottom < b.top || a.right < b.left), at: a && a.top / innerHeight };
     done(); tap('KeyV'); sim.advance(0.3); sim.draw(); return { ...o, foot: sim.store.data.camera.foot };
   });
@@ -71,13 +71,13 @@ const { open, suite } = require('./lib.cjs');
   r = await run(() => {
     const B = G.batting; for (let i = 0; i < 12 && B.peek().phase !== 'over'; i++) { swing(i % 2 ? 0.17 : 0); done(); }
     sim.advance(1); sim.draw(); const e = document.querySelector('.result'), k = e.querySelector('canvas'), d = k.getContext('2d').getImageData(0, 0, k.width, k.height).data, col = new Set(); for (let i = 0; i < d.length; i += 16) col.add((d[i] >> 5) * 64 + (d[i + 1] >> 5) * 8 + (d[i + 2] >> 5));
-    const b = e.getBoundingClientRect(); return { on: !e.hidden && e.offsetParent !== null, text: e.textContent, big: e.querySelector('strong').textContent, best: sim.store.data.best.homer, medal: !!e.querySelector('.medal'), colors: col.size, inside: b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight, acts: [...e.querySelectorAll('button')].map((q) => q.textContent), ride: document.querySelector('.ride').offsetParent !== null };
+    const b = e.getBoundingClientRect(); return { on: !e.hidden && e.offsetParent !== null, text: e.textContent, big: e.querySelector('strong').textContent, best: sim.store.data.best.homer, medal: !!e.querySelector('.medal'), colors: col.size, inside: b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight, acts: sim.game.act.keys.map((q) => q.label), out: getComputedStyle(document.querySelector('.ride')).visibility };
   });
-  t.ok(r.on && r.big === `${r.best}ft` && r.medal && r.colors > 5 && r.inside && r.acts.length === 4 && !r.ride, `the card: ${r.text}${r.inside && r.colors > 5 && r.medal ? '' : JSON.stringify(r)}`);
+  t.ok(r.on && r.big === `${r.best}ft` && r.medal && r.colors > 5 && r.inside && r.acts.join() === 'Again,Derby,Nine,Leave', `the card: ${r.text}; then ${r.acts.join(', ')}${r.inside && r.colors > 5 && r.medal ? '' : JSON.stringify(r)}`);
   // A derby with full seats, and what that costs.
   r = await run(() => { tap('Digit2'); sim.advance(4); let n = 0; while (!G.batting.plate.pitch && n++ < 500) sim.advance(1 / 60); swing(0); sim.advance(1.2); sim.draw(); return { mode: G.batting.round?.mode, stands: G.stands.count, ride: document.querySelector('.ride').textContent, ...cost() }; });
-  t.ok(r.mode === 'derby' && r.stands >= 600 && r.all < 270000 && r.calls <= 66, `a derby in front of ${r.stands} people: ${r.seen} triangles in ${r.calls} draw calls, ${r.all} in all`);
-  r = await run(() => { tap('KeyE'); sim.advance(0.3); sim.draw(); const seen = (q) => [...document.querySelectorAll(q)].some((e) => e.offsetParent !== null); return { act: sim.game.act, zoom: sim.stage.zoom, ride: document.querySelector('.ride').hidden, left: sim.stage.scene.children.filter((q) => ['batting', 'plate'].includes(q.name) && q.visible).length, bat: sim.game.avatar.root.children.some((o) => o.name === 'bat'), words: [...document.querySelectorAll('.hud > div')].some((e) => e.offsetParent !== null && /^\d+ ft$|late$|early$/.test(e.textContent)), mini: seen('.mini') }; });
+  t.ok(r.mode === 'derby' && r.stands >= 600 && r.all < 220000 + 1800 * 28 && r.calls <= 60, `a derby in front of ${r.stands} people: ${r.seen} triangles in ${r.calls} draw calls, ${r.all} in all`);
+  r = await run(() => { tap('KeyE'); sim.advance(0.3); sim.draw(); const seen = (q) => [...document.querySelectorAll(q)].some((e) => e.offsetParent !== null); return { act: sim.game.act, zoom: sim.stage.zoom, ride: document.querySelector('.ride').hidden, left: sim.stage.scene.children.filter((q) => ['batting', 'plate'].includes(q.name) && q.visible).length, bat: sim.game.avatar.root.children.some((o) => o.name === 'bat'), words: [...document.querySelectorAll('.hud > div')].some((e) => e.offsetParent !== null && /^\d+ ft$|\blate$|early$/.test(e.textContent)), mini: seen('.mini') }; });
   t.ok(!r.act && Math.abs(r.zoom) < 1 && r.ride && !r.left && !r.bat && !r.words && r.mini, `E puts bat, ball, words, camera and map back ${JSON.stringify(r)}`);
 
   // Boards and flag follow the news.

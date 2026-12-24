@@ -1,6 +1,8 @@
 import * as THREE from 'three';
+import { clip, clipsReady, type Motion } from '../anim/clips';
 import { CODE, closeUp, distant } from '../anim/folk';
-import { amble, DOING, Sketch } from '../anim/modes';
+import { DOING, Sketch } from '../anim/modes';
+import { Mover } from '../anim/mover';
 import { B, Body } from '../anim/rig';
 import { Bend, bends, bent, PLAIN, SKIN } from '../anim/skin';
 import { between, cloth, fingers, head, pose, type Pose } from '../anim/solve';
@@ -18,7 +20,7 @@ export interface Person {
   /** 0 faces north, like the player. */
   yaw: number;
   mode: Mode;
-  /** Metres per second, for the walking animation. Moving is up to the caller. For `pitch`, `bat` and `toss` it is the progress from 0 to 1. */
+  /** Metres per second, for the walking animation of somebody far away; close up the steps follow from where they are. Moving is up to the caller. For `pitch`, `bat` and `toss` it is the progress from 0 to 1. */
   speed: number;
   /** 1 is an adult of average height. */
   scale: number;
@@ -36,6 +38,16 @@ export interface Person {
   seat?: number;
   /** A pose of their own in place of what the mode does: one that stays, or one for the time in seconds. In their own frame, as if they were of average height. */
   pose?: Pose | ((t: number) => Pose) | null;
+  /** A recorded or keyed movement instead that plays by itself from when it is set: `clip('bow')`. One that does not loop is taken away again when it is over. */
+  motion?: Motion | null;
+  /** Or a recorded or keyed movement and the time in it, which is up to the caller. It comes before `motion`, pose and mode. */
+  move?: { motion: Motion; t: number } | null;
+  /** Or a body that somebody else works out for every frame, solved, in their own frame: a player of a game with an engine of its own. `grip` is how far the hands are closed. */
+  bones?: { body: Body; grip?: [number, number] } | null;
+  /** How they walk: a name from STYLES in anim/gait.ts. Left out, everybody gets a way of their own. */
+  style?: string;
+  /** What they stand on, if that moves as a whole, such as a train: its place and turn. */
+  on?: { x: number; y: number; z: number; a: number } | null;
   /** A point in the world they look at, as far as a neck turns. */
   look?: { x: number; y: number; z: number } | null;
   /** Something in the right and the left hand. It gets the frame of the hand, which hangs along -y with the thumb toward +x, and is only seen close up. */
@@ -62,40 +74,64 @@ const POOL = {
 POOL.tex.onUpdate = () => POOL.dirty.clear();
 const DATA = POOL.tex.image.data as unknown as Float32Array;
 
-interface Reel { base: number; n: number; seconds: number }
+interface Reel { base: number; n: number; /** Seconds, or for a gait metres over the ground. */ long: number }
 const reels = new Map<string, Reel>(), S = new Sketch(), W1 = new Body(), W2 = new Body(), SOFT = new Float32Array(6);
 /** How many pictures a reel has, how long it runs, and in how many ways different people do it. */
-const FILM: Record<string, [n: number, seconds: number, ways: number]> = { stand: [6, 21, 4], sit: [4, 26, 5], cheer: [14, 2.2, 3], wave: [10, 0.827, 1], clap: [8, 0.72, 2], point: [2, 9, 1], shout: [6, 2.1, 1], work: [14, 2.73, 1], carry: [2, 15, 1], phone: [4, 24, 2], pitch: [20, 1, 1], bat: [10, 1, 1], lean: [2, 17, 1], dance: [14, 2.33, 2], crouch: [2, 9, 1], toss: [12, 1, 1], slow: [18, 1, 1], walk: [18, 1, 1], jog: [18, 1, 1], run: [18, 1, 1] };
-const ONCE = new Set(['pitch', 'bat', 'toss']), PACE: Record<string, number> = { slow: 0.85, walk: 1.35, jog: 2.9, run: 5 };
+const FILM: Record<string, [n: number, seconds: number, ways: number]> = { stand: [6, 21, 4], sit: [4, 26, 5], cheer: [14, 2.2, 3], wave: [10, 0.827, 1], clap: [8, 0.72, 2], point: [2, 9, 1], shout: [6, 2.1, 1], work: [14, 2.73, 1], carry: [2, 15, 1], phone: [4, 24, 2], pitch: [20, 1, 1], bat: [10, 1, 1], lean: [2, 17, 1], dance: [14, 2.33, 2], crouch: [2, 9, 1], toss: [12, 1, 1] };
+const ONCE = new Set(['pitch', 'bat', 'toss']), STEPS = 18;
 const seatOf = (h = 0.355) => h + 0.095;
 
 /** Fill the sketch: what somebody in this mode looks like at a moment. */
 function sketch(mode: string, t: number, ph: number, v: number, seat?: number) {
-  S.rest();
-  if (PACE[mode]) amble(S, t, PACE[mode]); else DOING[mode](S, t, ph, v);
+  S.rest(); DOING[mode](S, t, ph, v);
   if (mode === 'sit' && seat !== undefined) { const d = seatOf(seat) - S.p.hip[1]; S.p.hip[1] += d; S.p.hands[0][1] += d; S.p.hands[1][1] += d; }
 }
+/** One picture of a reel. */
+function develop(slot: number, b: Bend, body: Body) { cloth(b, body, SOFT, 0); b.at(slot * SIZE).set(body); POOL.touch(slot); }
 function reel(mode: string, way: number): Reel {
   const [n, seconds, ways] = FILM[mode], k = `${mode}${way % ways}`;
   let r = reels.get(k);
   if (r) return r;
   if (POOL.next + n > REELS) return reels.values().next().value!; // never happens, but nobody should vanish for it
-  r = { base: POOL.next, n, seconds }; POOL.next += n; reels.set(k, r);
-  const ph = 0.021 + (way % ways) * 0.1371, b = new Bend(PLAIN, DATA), once = ONCE.has(mode), walks = !!PACE[mode];
-  const shot = (o: Body, t: number) => { if (once) sketch(mode, 0, ph, t); else sketch(mode, walks ? t : t * seconds, ph, 0); pose(o, S.p); };
+  r = { base: POOL.next, n, long: seconds }; POOL.next += n; reels.set(k, r);
+  const ph = 0.021 + (way % ways) * 0.1371, b = new Bend(PLAIN, DATA), once = ONCE.has(mode);
+  const shot = (o: Body, t: number) => { if (once) sketch(mode, 0, ph, t); else sketch(mode, t * seconds, ph, 0); pose(o, S.p); };
   for (let i = 0; i < n; i++) {
     const t = once ? i / (n - 1) : i / n;
     shot(W1, t);
-    if (!once && !walks && t > 0.7) { shot(W2, t - 1); between(W1, W2, W1, (t - 0.7) / 0.3); } // the end runs into the beginning
+    if (!once && t > 0.7) { shot(W2, t - 1); between(W1, W2, W1, (t - 0.7) / 0.3); } // the end runs into the beginning
     for (const s of [0, 1] as const) fingers(b, s, S.p.grip[s], S.p.point[s]);
-    cloth(b, W1, SOFT, 0);
-    b.at((r.base + i) * SIZE).set(W1);
-    POOL.touch(r.base + i);
+    develop(r.base + i, b, W1);
   }
   return r;
 }
+/** One stride of a recorded gait. */
+function walking(name: string): Reel {
+  let r = reels.get(name);
+  if (r) return r;
+  const c = clip(name);
+  if (!clipsReady() || !c.speed || POOL.next + STEPS > REELS) return reel('stand', 0);
+  r = { base: POOL.next, n: STEPS, long: c.speed * c.length }; POOL.next += STEPS; reels.set(name, r);
+  const b = new Bend(PLAIN, DATA);
+  for (let i = 0; i < STEPS; i++) { c.at(i / STEPS, W1); W1.solve(); for (const s of [0, 1] as const) fingers(b, s, c.runs ? 0.5 : 0.27, 0); develop(r.base + i, b, W1); }
+  return r;
+}
+/** The recording that comes closest to how somebody walks. */
+const gaitOf = (style: string, v: number) => (v > 3.7 ? 'fast' : v > 2.15 ? 'jog' : style !== 'plain' ? style : v < 1.12 ? 'walk10' : 'walk13');
+
+/** Ways to walk, handed out among passers-by. Whoever has gray hair and takes it slowly walks like an old person. */
+const WAYS = ['plain', 'plain', 'plain', 'plain', 'stroll', 'jaunty', 'heavy', 'plain', 'hurried', 'plain', 'tired', 'plain'];
+function styleOf(p: Person) {
+  if (p.style) return p.style;
+  const s = WAYS[Math.floor((((p.phase * 13.7) % 1) + 1) % 1 * WAYS.length)];
+  return p.speed > 2.1 ? 'plain' : p.speed < 0.95 && p.folk.hair === GRAY ? 'old' : s === 'hurried' && p.speed < 1.3 || s === 'tired' && p.speed > 1.25 ? 'plain' : s;
+}
+const GRAY = 0xa9a7a3;
 
 // ------------------------------------------------------------------ actors --
+/** Modes in which the legs can walk and step about while the rest does what it does. */
+const UPRIGHT = new Set<string>(['walk', 'stand', 'cheer', 'wave', 'clap', 'point', 'shout', 'work', 'carry', 'phone']), wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+
 /** Somebody near enough for a pose of their own. */
 class Actor {
   readonly body = new Body();
@@ -103,46 +139,101 @@ class Actor {
   private was = new Body(); private fade = 1; private over = 0.3;
   private bend = new Bend(PLAIN, DATA);
   private flaps = new Float32Array(6); private grips = new Float32Array(2);
-  private mode = ''; private own: unknown = null;
-  private x = 0; private y = 0; private z = 0;
+  /** What the body does: walk, a mode, a movement, or a pose of their own. */
+  private does: unknown = null; private time = 0;
+  /** Where it was, seen from what it stands on. */
+  private x = 0; private y = 0; private z = 0; private yaw = 0; private on = false;
   private left = 0; private down = 0;
+  /** Whoever walks, turns or has just stopped goes with the engine of anim/mover.ts. */
+  private mover: Mover | null = null; private roams = false; private calm = 9; private acts = '';
   /** Seconds since the last picture. */
   wait = 0;
+  /** Neither on the way anywhere nor changing from one thing to another. */
+  get quiet() { return !this.roams && this.fade >= 1; }
 
   /** Begin with somebody else. */
-  take(p: Person, slot: number) { this.who = p; this.slot = slot; this.fade = 1; this.mode = ''; this.own = null; this.left = this.down = 0; this.wait = 0; this.x = p.x; this.y = p.y; this.z = p.z; this.grips.fill(0.27); }
+  take(p: Person, slot: number) {
+    if (this.who !== p) this.mover = null;
+    this.who = p; this.slot = slot; this.fade = 1; this.does = null; this.left = this.down = 0; this.wait = 0; this.grips.fill(0.27); this.roams = false; this.calm = 9; this.acts = '';
+  }
 
-  update(p: Person, dt: number, t: number) {
-    const own = p.pose ? 1 : 0, dx = p.x - this.x, dz = p.z - this.z, moved = Math.hypot(dx, p.y - this.y, dz), first = this.mode === '';
-    if (moved > 1.3 && !first) { this.take(p, this.slot); this.update(p, dt, t); return; } // put somewhere else
-    if (!first && (p.mode !== this.mode || own !== this.own)) {
-      this.was.copy(this.body); this.fade = 0; this.over = p.mode === 'sit' || this.mode === 'sit' ? 0.55 : 0.32;
-      if (this.mode === 'pitch') { const a = p.yaw + Math.PI / 2, c = Math.cos(a), s = Math.sin(a); this.was.hips[0] -= (dx * c - dz * s) / p.scale; this.was.hips[2] -= (dx * s + dz * c) / p.scale; this.was.solve(); } // the last step is kept
+  /** `close` is for those whose feet can be seen: they step on the ground as it is. */
+  update(p: Person, dt: number, t: number, close: boolean) {
+    const o = p.on ?? null, b = this.body, first = this.does === null;
+    let x = p.x, y = p.y, z = p.z, yaw = p.yaw;
+    if (o) { const c = Math.cos(o.a), s = Math.sin(o.a), dx = x - o.x, dz = z - o.z; x = dx * c - dz * s; z = dx * s + dz * c; y -= o.y; yaw -= o.a; }
+    const dx = x - this.x, dz = z - this.z, far = Math.hypot(dx, dz), turn = wrap(yaw - this.yaw);
+    if (!first && !!o !== this.on) { // from firm ground onto something that moves, or back
+      this.on = !!o; this.x = x; this.y = y; this.z = z; this.yaw = yaw;
+      if (this.roams) this.mover!.adopt(b);
+      this.update(p, dt, t, close); return;
     }
-    this.mode = p.mode; this.own = own; this.x = p.x; this.y = p.y; this.z = p.z;
-    const b = this.body;
-    if (p.pose) { const q = typeof p.pose === 'function' ? p.pose(t) : p.pose; pose(b, q); this.close(q, dt); } else {
-      if (p.mode === 'walk') { S.rest(); amble(S, p.phase + p.stride, p.speed); } else sketch(p.mode, t + p.phase * 60, p.phase, p.speed, p.seat);
-      pose(b, S.p); this.close(S.p, dt);
+    if (!first && (far > 1.3 + 12 * dt || Math.abs(y - this.y) > 1.6)) { this.take(p, this.slot); this.update(p, dt, t, close); return; } // put somewhere else
+    const m = p.bones ? null : p.move?.motion ?? p.motion ?? null, legs = !m && !p.pose && !p.bones && UPRIGHT.has(p.mode), goes = legs && (p.mode === 'walk' || (!first && (far > 0.12 * dt || Math.abs(turn) > 0.4 * dt)));
+    this.calm = goes ? 0 : this.calm + dt;
+    const roams = legs && (goes || (this.roams && this.calm < 1.1)), does = roams ? 'walk' : p.bones ? 'bones' : m ?? (p.pose ? 'pose' : p.mode);
+    if (first) this.y = y;
+    if (does !== this.does) {
+      if (!first) {
+        this.was.copy(b); this.fade = roams ? 1 : 0; this.over = does === 'sit' || this.does === 'sit' ? 0.6 : 0.42;
+        if (this.does === 'pitch') { this.was.hips[0] -= (dx * -Math.sin(yaw) - dz * Math.cos(yaw)) / p.scale; this.was.hips[2] -= (dx * Math.cos(yaw) - dz * Math.sin(yaw)) / p.scale; this.was.solve(); } // the last step is kept
+      }
+      this.does = does; this.time = 0;
+      // The engine takes them over in whatever pose they are; whoever comes near walking goes on at the same part of the stride.
+      if (roams) { const M = (this.mover ??= new Mover(Math.floor(p.phase * 1e6) + 1)); if (first) { M.reset(); M.phase = (p.phase + p.stride) % 1; } else M.adopt(this.was); this.acts = ''; this.way = styleOf(p); // chosen once, or it would change with every change of speed
+        if (!first && Math.max(this.was.p[B.footR * 3 + 1], this.was.p[B.footL * 3 + 1]) > 0.13) { this.fade = 0; this.over = 0.32; } // legs that were crossed come down before they walk
+      }
     }
-    if (p.look || Math.abs(this.left) + Math.abs(this.down) > 0.01) this.watch(p, dt);
+    this.time += dt; this.roams = roams;
+    // Whoever comes near walking goes on walking.
+    const v0 = first && p.mode === 'walk' ? p.speed * dt : 0;
+    if (roams) this.walk(p, dt, t, close, first ? -Math.sin(yaw) * v0 : dx, first ? -Math.cos(yaw) * v0 : dz, x, y, z, yaw);
+    else if (p.bones) { b.copy(p.bones.body); for (const i of [0, 1] as const) this.grasp(i, p.bones.grip?.[i] ?? 0.27, 0, dt); }
+    else if (m) { m.sample(p.move ? p.move.t : this.time, b); b.solve(); for (const i of [0, 1] as const) this.grasp(i, m.grips?.[i] ?? 0.35, 0, dt); if (!p.move && !m.loop && this.time >= m.length) p.motion = null; }
+    else if (p.pose) { const q = typeof p.pose === 'function' ? p.pose(t) : p.pose; pose(b, q); this.close(q, dt); } else { sketch(p.mode, t + p.phase * 60, p.phase, p.speed, p.seat); pose(b, S.p); this.close(S.p, dt); }
+    this.x = x; this.y = y; this.z = z; this.yaw = yaw; this.on = !!o;
+    if (!roams && (p.look || Math.abs(this.left) + Math.abs(this.down) > 0.01)) this.watch(p, dt);
     if (this.fade < 1) { this.fade = Math.min(1, this.fade + dt / this.over); const k = this.fade * this.fade * (3 - 2 * this.fade); if (k < 1) between(this.was, b, b, k); }
     cloth(this.bend, b, this.flaps, first ? 0 : dt);
     this.bend.at(this.slot * SIZE).set(b);
     POOL.touch(this.slot);
   }
-  private close(q: Pose, dt: number) { const k = 1 - Math.exp(-14 * dt); for (const i of [0, 1] as const) { const g = q.grip?.[i] ?? (q.bar?.[i] ? 0.92 : q.palm?.[i] ? 0.1 : 0.27); this.grips[i] += (g - this.grips[i]) * k; fingers(this.bend, i, this.grips[i], q.point?.[i] ?? 0); } }
 
+  /** On their feet. What the hands do at the same time lies on top. */
+  private walk(p: Person, dt: number, t: number, close: boolean, dx: number, dz: number, x: number, y: number, z: number, yaw: number) {
+    const M = this.mover!, g = M.go, k = 1 / p.scale, b = this.body, v = dt > 0 ? k / dt : 0;
+    g.x = x * k; g.y = y * k; g.z = z * k; g.yaw = yaw; g.vx = dx * v; g.vz = dz * v; g.vy = 0; g.ground = true; g.floor = close && !p.on && People.ground ? this.floor : null; g.style = p.style ?? this.way;
+    g.hands[1] = p.folk.wear & WEAR.bag || p.holds?.[1] ? 0.6 : 0; g.hands[0] = p.holds?.[0] ? 0.6 : 0;
+    if (p.look) { this.aim(p); g.look = this.sight; this.sight.yaw = this.toL; this.sight.pitch = -this.toD; } else g.look = null;
+    if (p.mode !== this.acts) { const was = this.acts; this.acts = p.mode; if (p.mode !== 'walk' && p.mode !== 'stand') { this.last = p.mode; M.play(this.gesture, { upper: true, fade: 0.25, out: 0.3 }); } else if (was) M.stop(0.3); }
+    this.now = t + p.phase * 60;
+    M.update(dt);
+    b.copy(M.body);
+    p.stride = (M.phase - p.phase + 2) % 1;
+    for (const i of [0, 1] as const) this.grasp(i, i && p.folk.wear & WEAR.bag ? 0.9 : M.running ? 0.5 : 0.27, 0, dt);
+  }
+  private now = 0; private way = 'plain'; private sight = { yaw: 0, pitch: 0 };
+  private floor = (x: number, z: number) => { const p = this.who!, s = p.scale; return Math.abs(x * s - p.x) + Math.abs(z * s - p.z) < 5 ? People.ground!(x * s, z * s, p.y + 0.6, p) / s : null; };
+  /** The mode as a movement for the upper body. It goes on while it fades, when they do something else already. */
+  private last: Mode = 'wave';
+  private gesture: Motion = { length: 1, loop: true, sample: (_, o) => { const p = this.who!; sketch(this.last, this.now, p.phase, p.speed); pose(W2, S.p); o.hips.set(W2.hips); o.q.set(W2.q); } };
+
+  private close(q: Pose, dt: number) { for (const i of [0, 1] as const) this.grasp(i, q.grip?.[i] ?? (q.bar?.[i] ? 0.92 : q.palm?.[i] ? 0.1 : 0.27), q.point?.[i] ?? 0, dt); }
+  private grasp(i: 0 | 1, g: number, point: number, dt: number) { this.grips[i] += (g - this.grips[i]) * (1 - Math.exp(-14 * dt)); fingers(this.bend, i, this.grips[i], point); }
+
+  /** How far they would have to turn their eyes to the left and down. */
+  private toL = 0; private toD = 0;
+  private aim(p: Person) {
+    const b = this.body, h = B.head * 3, dx = p.look!.x - p.x, dz = p.look!.z - p.z, a = Math.atan2(-dx, -dz) - p.yaw, d = Math.hypot(dx, dz);
+    this.toL = wrap(a); this.toD = Math.atan2(p.y + (b.p[h + 1] + 0.1) * p.scale - p.look!.y, Math.max(0.3, d));
+    if (Math.abs(this.toL) > 1.9) this.toL = this.toD = 0; // behind them: not worth it
+    this.toL = Math.max(-1.15, Math.min(1.15, this.toL)); this.toD = Math.max(-0.7, Math.min(0.8, this.toD));
+  }
   /** Turn head and shoulders toward what they look at, and back. */
   private watch(p: Person, dt: number) {
-    const b = this.body, h = B.head * 3, k = 1 - Math.exp(-7 * dt);
+    const b = this.body, k = 1 - Math.exp(-7 * dt);
     let left = 0, down = 0;
-    if (p.look) {
-      const dx = p.look.x - p.x, dz = p.look.z - p.z, a = Math.atan2(-dx, -dz) - p.yaw, d = Math.hypot(dx, dz);
-      left = Math.atan2(Math.sin(a), Math.cos(a)); down = Math.atan2(p.y + (b.p[h + 1] + 0.1) * p.scale - p.look.y, Math.max(0.3, d));
-      if (Math.abs(left) > 1.9) left = down = 0; // behind them: not worth it
-      left = Math.max(-1.15, Math.min(1.15, left)); down = Math.max(-0.7, Math.min(0.8, down));
-    }
+    if (p.look) { this.aim(p); left = this.toL; down = this.toD; }
     this.left += (left - this.left) * k; this.down += (down - this.down) * k;
     if (Math.abs(this.left) + Math.abs(this.down) < 0.01) return;
     // The head as it would be, and most of the way to where it should be.
@@ -211,7 +302,7 @@ class Batch {
   put(p: Person, slot: number) {
     const i = this.n++, f = p.folk, A = this.a;
     A.at.setXYZW(i, p.x, p.y, p.z, p.yaw); A.doing.setXYZW(i, slot, p.scale, f.wear, 0);
-    for (const [k, h] of [['cSkin', f.skin], ['cTop', f.top], ['cLow', f.low], ['cHair', f.hair], ['cAcc', f.accent]] as const) { tint.setHex(h, THREE.SRGBColorSpace); A[k].setXYZ(i, tint.r, tint.g, tint.b); }
+    dye(A.cSkin, i, f.skin); dye(A.cTop, i, f.top); dye(A.cLow, i, f.low); dye(A.cHair, i, f.hair); dye(A.cAcc, i, f.accent);
   }
   end() {
     (this.mesh.geometry as THREE.InstancedBufferGeometry).instanceCount = this.n;
@@ -219,7 +310,15 @@ class Batch {
     if (this.n) for (const [k, s] of FIELDS) { const b = this.a[k]; b.clearUpdateRanges(); b.addUpdateRange(0, this.n * s); b.needsUpdate = true; }
   }
 }
-const tint = new THREE.Color();
+/** Colours the way the shader counts them, worked out once. */
+const TINTS = new Map<number, THREE.Color>();
+function dye(a: THREE.InstancedBufferAttribute, i: number, h: number) {
+  let c = TINTS.get(h);
+  if (!c) { if (TINTS.size > 3000) TINTS.clear(); TINTS.set(h, (c = new THREE.Color().setHex(h, THREE.SRGBColorSpace))); }
+  const o = a.array as Float32Array; o[i * 3] = c.r; o[i * 3 + 1] = c.g; o[i * 3 + 2] = c.b;
+}
+/** Modes in which hardly anything moves. */
+const CALM = new Set<string>(['stand', 'sit', 'lean', 'crouch', 'phone', 'carry', 'point']);
 
 /** Closer than this somebody gets a pose of their own; farther away than the second they go back to a reel. */
 const IN = 15, OUT = 18;
@@ -231,6 +330,9 @@ export class People {
   private near: Batch; private plain: Batch;
   private then = 0; private frame = 0;
   private acts = new Map<Person, Actor>(); private idle: Actor[] = [];
+
+  /** Height of the ground under a foot at a place of the world: see `World.footing`. The game sets it. */
+  static ground: ((x: number, z: number, most: number, from: { x: number; y: number; z: number }) => number) | null = null;
 
   constructor(readonly max: number, private far = 170, private split = 26) {
     const p = parts();
@@ -254,7 +356,8 @@ export class People {
   }
   /** Someone far away: a picture out of a reel. */
   private seen(p: Person) {
-    const walks = p.mode === 'walk', m = walks ? (p.speed < 1.05 ? 'slow' : p.speed < 2.2 ? 'walk' : p.speed < 3.9 ? 'jog' : 'run') : p.mode, r = reel(m, Math.floor(p.phase * 97)), t = walks ? p.phase + p.stride : ONCE.has(m) ? Math.min(0.999, p.speed) : U.uTime.value / r.seconds + p.phase * 7;
+    if (p.mode === 'walk') { const r = walking(gaitOf(styleOf(p), p.speed)); return r.base + Math.floor(((p.phase + p.stride) % 1) * r.n); }
+    const r = reel(p.mode, Math.floor(p.phase * 97)), t = ONCE.has(p.mode) ? Math.min(0.999, p.speed) : U.uTime.value / r.long + p.phase * 7;
     return r.base + Math.floor((((t % 1) + 1) % 1) * r.n);
   }
 
@@ -265,20 +368,20 @@ export class People {
     near.n = plain.n = 0;
     for (let k = 0; k < all.length; k++) {
       const p = all[k];
-      if (p.mode === 'walk') p.stride = (p.stride + (dt * p.speed) / (2 * (0.62 + p.speed * 0.19))) % 1;
       const d = (p.x - cam.x) ** 2 + (p.y - cam.y) ** 2 + (p.z - cam.z) ** 2;
       if (p.hidden || d > this.far * this.far) { this.leave(p); continue; }
-      let a = acts.get(p), close = p.keen || d < (a ? OUT * OUT : IN * IN) || ((!!p.pose || !!p.holds) && d < this.split * this.split);
+      let a = acts.get(p), close = p.keen || d < (a ? OUT * OUT : IN * IN) || ((!!p.pose || !!p.move || !!p.motion || !!p.bones || !!p.holds) && d < this.split * this.split);
       if (close && !a && POOL.free.length) { a = this.idle.pop() ?? new Actor(); a.take(p, POOL.free.pop()!); acts.set(p, a); a.wait = 1; }
       if (!close && a) { this.leave(p); a = undefined; }
       close = !!a;
       if (a) {
-        // Twenty steps away nobody can tell whether a figure moves sixty times a second or twenty.
-        const every = p.keen || d < 64 ? 1 : d < 169 ? 2 : 3;
+        // Twenty steps away nobody can tell whether a figure moves sixty times a second or twenty, and closer up not with somebody who just sits there.
+        const every = p.keen || p.bones || p.move ? 1 : a.quiet && CALM.has(p.mode) && !p.motion && !p.pose ? (d < 9 ? 1 : d < 49 ? 2 : 4) : d < 64 ? 1 : d < 169 ? 2 : 3;
         a.wait += dt;
-        if (every === 1 || (this.frame + k) % every === 0 || a.wait >= 1) { a.update(p, Math.min(a.wait, 0.2), T); a.wait = 0; }
+        if (every === 1 || (this.frame + k) % every === 0 || a.wait >= 1) { a.update(p, Math.min(a.wait, 0.2), T, d < 81); a.wait = 0; }
         if (p.holds) for (const i of [0, 1] as const) { const o = p.holds[i]; if (!o) continue; if (o.parent !== this.root) this.root.add(o); o.visible = true; a.hold(p, i, o); }
       }
+      else if (p.mode === 'walk') { const l = walking(gaitOf(styleOf(p), p.speed)).long; p.stride = (p.stride + (dt * p.speed) / (l || 1)) % 1; }
       const slot = a ? a.slot : this.seen(p);
       if (!p.simple && (p.keen || d < this.split * this.split) && near.n < 60 && near.n < this.max) near.put(p, slot); else if (plain.n < this.max) plain.put(p, slot);
     }
