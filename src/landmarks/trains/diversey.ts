@@ -2,8 +2,7 @@ import { M } from '../../game/art';
 import type { Room } from '../../render/rooms';
 import { Warm } from './furnish';
 import type { Box, Sheet } from './kit';
-import { apron, board, BRICK, BROWN, cage, ceiling, COPING, disc, gable, GALV, girder, gooseneck, info, IRONY, LakeKit, liftDoor, LIME, line, litter, PALE, plate, planter, rear, rim, roof, screen, seat, sides, signs, WHITE, type Own } from './lakeview';
-import type { Plat } from './plans';
+import { apron, board, BRICK, cage, ceiling, COPING, gable, GALV, girder, gooseneck, info, IRONY, LakeKit, liftDoor, LIME, line, litter, PALE, plate, planter, rear, rim, roof, screen, seat, sides, signs, WHITE, type Own } from './lakeview';
 import type { Station } from './station';
 
 // The station house on the south side of Diversey Parkway with a brick lift shaft at each corner, and the old one of 1900 across the
@@ -28,7 +27,7 @@ class Shelter extends Warm {
     screen(B, [x0, y, back], [x1, y, back], 0.1, 2.36, { posts: 4 });
     // The roof bends down over the platform.
     const arc = [[0.12, 2.46], [-0.45, 2.66], [-0.95, 2.72], [-1.5, 2.66], [-2.1, 2.42]].map(([d, h]) => [back + k * d, y + h]);
-    for (let i = 0; i < 4; i++) { const [za, ya] = arc[i], [zb, yb] = arc[i + 1]; roof(B, [[x0 - 0.2, ya, za], [x1 + 0.2, ya, za], [x1 + 0.2, yb, zb], [x0 - 0.2, yb, zb]], steel, 0, 0x8d9598, 0.12); for (const x of [x0 - 0.2, x1 + 0.2]) D.beam([x, ya - 0.06, za], [x, yb - 0.06, zb], 0.13, GALV); }
+    for (let i = 0; i < 4; i++) { const [za, ya] = arc[i], [zb, yb] = arc[i + 1]; roof(B, [[x0 - 0.2, ya, za], [x1 + 0.2, ya, za], [x1 + 0.2, yb, zb], [x0 - 0.2, yb, zb]], steel, 0, 0x8d9598, 0.12, true); for (const x of [x0 - 0.2, x1 + 0.2]) D.beam([x, ya - 0.06, za], [x, yb - 0.06, zb], 0.13, GALV); }
     D.box((x0 + x1) / 2, arc[4][1] - 0.08, arc[4][0], x1 - x0 + 0.5, 0.24, 0.12, steel);
     for (const e of [-0.85, 0.85]) D.box((x0 + x1) / 2 + e, y + 2.32, mid, 1.36, 0.09, 0.3, IRONY, 0, 't');
     const [bx, by, bz] = this.button;
@@ -44,13 +43,13 @@ function shaft(B: LakeKit, b: Box, outer: 'l' | 'r') {
   D.box(cx, (G0 - 0.4 + TOP) / 2, cz, wx, TOP - G0 + 0.4, wz, BRICK, M.BRICK, 'tb'); B.block([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], G0 - 0.4, TOP);
   for (const k of ['f', 'k', 'l', 'r'] as const) {
     const Q = S[k], w = k === 'f' || k === 'k' ? wz : wx;
-    plate(D, Q, 0, w, P + 3.6, TOP - 0.36, 0.04, LIME, M.CONCRETE); for (const u of [0, w - 0.62]) plate(D, Q, u, u + 0.62, P + 2.4, P + 3.6, 0.04, LIME, M.CONCRETE);
+    plate(D, Q, -0.04, w + 0.04, P + 3.6, TOP - 0.36, 0.04, LIME, M.CONCRETE); for (const u of [0, w - 0.62]) plate(D, Q, u ? u : -0.04, u ? w + 0.04 : 0.62, P + 2.4, P + 3.6, 0.04, LIME, M.CONCRETE);
     B.tiny(() => { for (const u of [0.62, w - 0.62]) line(D, Q, u - 0.012, u + 0.012, P + 3.6, TOP - 0.36, 0.045, 0x8f8775); line(D, Q, w / 2 - 0.012, w / 2 + 0.012, P + 3.75, TOP - 0.36, 0.045, 0x8f8775); });
     if (k === 'k') { plate(D, Q, 0.42, w - 0.42, P + 2.45, P + 3.6, 0.03, 0xe4e4dd); B.tiny(() => { for (let i = 1; i < 3; i++) line(D, Q, 0.42 + ((w - 0.84) * i) / 3 - 0.015, 0.42 + ((w - 0.84) * i) / 3 + 0.015, P + 2.5, P + 3.6, 0.035, 0xb9bab4); line(D, Q, w / 2 - 0.2, w / 2 + 0.2, P + 3.0, P + 3.12, 0.036, 0x5e6466); liftDoor(D, Q, w / 2, P); liftDoor(D, Q, w / 2, G0 + 0.12); }); continue; }
     if (k !== 'f' && k !== outer) continue;
     plate(D, Q, 0.62, w - 0.62, G0 + 3.98, G0 + 4.26, 0.03, LIME);
-    if (k === outer) { plate(D, Q, 0, w, G0 + 2.55, G0 + 3.05, 0.04, LIME, M.CONCRETE); plate(D, Q, 0, w, G0 - 0.3, G0 + 0.2, 0.04, 0xbdb4a1); }
-    for (const u of [0, w - 0.62]) plate(D, Q, u, u + 0.62, G0 + 2.1, G0 + 2.55, 0.04, LIME, M.CONCRETE);
+    if (k === outer) { plate(D, Q, -0.04, w + 0.04, G0 + 2.55, G0 + 3.05, 0.04, LIME, M.CONCRETE); plate(D, Q, -0.04, w + 0.04, G0 - 0.3, G0 + 0.2, 0.04, 0xbdb4a1); }
+    for (const u of [0, w - 0.62]) plate(D, Q, u ? u : -0.04, u ? w + 0.04 : 0.62, G0 + 2.1, G0 + 2.55, 0.04, LIME, M.CONCRETE);
     B.tiny(() => { line(D, Q, 0, w, G0 + 2.88, G0 + 2.9, 0.045, 0x8f8775); for (const u of [0.62, w / 2, w - 0.62]) line(D, Q, u - 0.012, u + 0.012, G0 + 2.55, G0 + 3.05, 0.045, 0x8f8775); });
   }
   D.box(cx, TOP - 0.22, cz, wx + 0.16, 0.28, wz + 0.16, 0xd9d4c6, 0, 'b'); D.box(cx, TOP - 0.03, cz, wx + 0.24, 0.12, wz + 0.24, 0xe3dfd3);
@@ -63,7 +62,7 @@ function front(B: LakeKit, S: Sheet, st: Station, G: number) {
   const D = B.draw, Q = sides([-1.7, 7.5, -12.9, 12.3]).f, U = (z: number) => 12.3 - z, from = -9.55, foot = G0 - 0.32, dark = 0x3a3e42;
   B.wall(7.38, from, 7.38, 9.25, foot, 10.46, 0.24, BRICK, M.BRICK, [...WINDOWS.map(([a, b]): [number, number, number, number] => [a - from, b - from, 0.52, G0 + 2.55 - foot]), ...DOORS.map(([a, b]): [number, number, number, number] => [a - from, b - from, G - foot - 0.02, G0 + 2.55 - foot])]);
   // Limestone: one band over the openings, coming down at every pier, and a base course.
-  plate(D, Q, 0, 25.2, G0 + 2.55, G0 + 3.05, 0.04, LIME, M.CONCRETE);
+  plate(D, Q, -0.04, 25.24, G0 + 2.55, G0 + 3.05, 0.04, LIME, M.CONCRETE);
   for (const [a, b] of PIERS) plate(D, Q, U(b), U(a), G0 + 2.1, G0 + 2.55, 0.04, LIME);
   for (const [a, b] of [[-12.9, -4.8], [-2.9, 2.3], [4.2, 12.3]]) plate(D, Q, U(b), U(a), G0 - 0.3, G0 + 0.2, 0.04, 0xbdb4a1);
   B.tiny(() => {
@@ -144,7 +143,7 @@ function busStop(B: LakeKit) {
   B.pane(x0, z0, x0, z1, y + 0.18, y + 2.2); D.box(x0, y + 0.2, (z0 + z1) / 2, 0.06, 0.06, z1 - z0, c);
   const arc = [[-0.14, 2.32], [0.18, 2.58], [0.62, 2.66], [1.06, 2.58], [1.38, 2.32]].map(([d, h]) => [x0 + d - 0.05, y + h]);
   for (let i = 0; i < 4; i++) roof(B, [[arc[i][0], arc[i][1], z0 - 0.2], [arc[i + 1][0], arc[i + 1][1], z0 - 0.2], [arc[i + 1][0], arc[i + 1][1], z1 + 0.2], [arc[i][0], arc[i][1], z1 + 0.2]], 0x3a4145, M.GLOSS, 0x596064, 0.06);
-  for (const [z, k] of [[z0 - 0.19, 1], [z1 + 0.19, -1]]) { D.quad([arc[0][0], y + 2.28, z], [arc[4][0], y + 2.28, z], [arc[3][0], y + 2.58, z], [arc[1][0], y + 2.58, z], c, 0, true); void k; }
+  for (const z of [z0 - 0.19, z1 + 0.19]) D.quad([arc[0][0], y + 2.28, z], [arc[4][0], y + 2.28, z], [arc[3][0], y + 2.58, z], [arc[1][0], y + 2.58, z], c, 0, true);
   D.box((x0 + x1) / 2, y + 1.2, z0, 1.05, 1.9, 0.16, c); for (const e of [0.09, -0.09]) D.box((x0 + x1) / 2, y + 1.2, z0 + e, 0.88, 1.66, 0.01, e > 0 ? 0xdfe6df : 0xe8d9a8, M.SIGN); D.box((x0 + x1) / 2, y + 1.36, z0 + 0.1, 0.6, 0.7, 0.01, 0x3f7f6a, M.SIGN); B.block([[x0, z0 - 0.1], [x1, z0 - 0.1], [x1, z0 + 0.1], [x0, z0 + 0.1]], y - 0.2, y + 2.2);
   D.box(x0 + 0.24, y + 0.48, (z0 + z1) / 2 + 0.3, 0.32, 0.05, 2.2, 0x7d8588); for (const e of [-0.8, 0.8]) D.box(x0 + 0.22, y + 0.24, (z0 + z1) / 2 + 0.3 + e, 0.05, 0.46, 0.05, c); B.block([[x0 + 0.05, z0 + 1.0], [x0 + 0.4, z0 + 1.0], [x0 + 0.4, z1 - 0.4], [x0 + 0.05, z1 - 0.4]], y, y + 0.5);
   D.cyl(10.42, -13.75, y - 0.2, y + 2.95, 0.035, 0.035, 6, 0x9aa2a5); D.box(10.42, y + 2.6, -13.75, 0.04, 0.66, 0.42, 0x2f6fb0); D.box(10.42, y + 2.12, -13.75, 0.04, 0.26, 0.42, 0xf1f1ec); B.post(10.42, -13.75, 0.06, y - 0.2, y + 2.9);
@@ -193,7 +192,7 @@ export const diversey: Own = {
       const p = st.plan.plats[s.to], [a, b] = s.up, top = st.height(p, b[3], b[4]), G = st.plan.floor, h = G + (top - G) * 0.5, e = Math.sign(a[1]);
       cage(B, [[-4.4, G + ((h - G) * 1) / 8.4, a[1]], [-11.8, h, a[1]], [-13.6, h, a[1]], [-22, top, a[1]]], 2);
       // The roof goes on over the landing at the head, open towards the platform.
-      const y = top + 2.64, z0 = a[1] - 1.21, z1 = a[1] + 1.21; roof(B, [[-22, y, z0], [-23.5, y, z0], [-23.5, y, z1], [-22, y, z1]], PALE); for (const z of [a[1] - 1.07, a[1] + 1.07]) { B.draw.beam([-23.4, top, z], [-23.4, top + 2.55, z], 0.09, GALV); B.draw.beam([-22, top + 2.53, z], [-23.4, top + 2.53, z], 0.13, GALV); B.post(-23.4, z, 0.07, top, top + 2.5); }
+      const y = top + 2.64, z0 = a[1] - 1.21, z1 = a[1] + 1.21; roof(B, [[-22, y, z0], [-23.5, y, z0], [-23.5, y, z1], [-22, y, z1]], PALE, M.CORRUGATED, 0xa9b0b2, 0.07, true); for (const z of [a[1] - 1.07, a[1] + 1.07]) { B.draw.beam([-23.4, top, z], [-23.4, top + 2.55, z], 0.09, GALV); B.draw.beam([-22, top + 2.53, z], [-23.4, top + 2.53, z], 0.13, GALV); B.post(-23.4, z, 0.07, top, top + 2.5); }
       // The lift lands beside the platform: a flat white roof on posts, and no railing where the shaft closes the edge.
       B.mouths.push([3.3, 7.7, e > 0 ? 8.9 : -13.2, e > 0 ? 12.6 : -9.2]);
     }
@@ -219,7 +218,7 @@ export const diversey: Own = {
     for (const x of [-19.95]) { const r = rear(st, p, x); info(B, S, art.map, x, r.y, r.z - s * 0.34, -s); }
     // The way out, on the roof over the head of the stairs, and the lift.
     const r = rear(st, p, -23), z = s * (s > 0 ? 10.02 : 10.62); D.box(-22.75, r.y + 2.34, z, 1.2, 0.38, 0.05, 0x15181a); S.hang(c.out[s > 0 ? 0 : 1], -22.75, r.y + 2.34, z - s * 0.03, 0, -s, 1.15, 0.34);
-    S.hang(c.exit, -23.56, r.y + 2.28, s * 11.45, -1, 0, 0.8, 0.35, true);
+    D.box(-23.56, r.y + 2.28, s * 11.45, 0.04, 0.37, 0.82, 0xd8d6cf); S.hang(c.exit, -23.59, r.y + 2.28, s * 11.45, -1, 0, 0.8, 0.35); S.hang(c.exit, -23.53, r.y + 2.28, s * 11.45, 1, 0, 0.8, 0.35);
     const l = rear(st, p, 0.6); for (const x of [0.46, 3.84]) S.hang(c.lift, x, l.y + 2.62, s * 9.4, x < 2 ? -1 : 1, 0, 1.0, 0.26);
     const [bx, by, bz] = new Shelter(st, p).button; S.hang(art.heat!, bx - 0.05, by + 0.28, bz, -1, 0, 0.42, 0.1);
   },
@@ -242,5 +241,3 @@ export const diversey: Own = {
     g.world.clearing(q([27.4, 38, -7.5, 5.4]), {});
   },
 };
-void PALE; void BROWN; void disc;
-export type { Plat };

@@ -30,7 +30,7 @@ export interface Own {
   clear(g: Game, st: Station): void;
 }
 
-export const GALV = 0xadb5b7, PALE = 0xc3c9ca, IRONY = 0x565d62, BROWN = 0x42352f, SILVER = 0xc6cccd, BRICK = 0x8c5a54, LIME = 0xd0c6b1, COPING = 0x6f2c2e, WHITE = 0xe2e2da, GLASS = 0x2b343b, SOIL = 0x40342b;
+export const GALV = 0xadb5b7, PALE = 0xc3c9ca, IRONY = 0x565d62, BROWN = 0x42352f, SILVER = 0xc6cccd, BRICK = 0x8f615a, LIME = 0xd0c6b1, COPING = 0x6f2c2e, WHITE = 0xe2e2da, GLASS = 0x2b343b, SOIL = 0x40342b;
 
 /** Back edge of a side platform at x, the edge by the track, the way out at the back (1 is +z), and the floor. */
 export function rear(st: Station, p: Plat, x: number) { const s = p.lo !== undefined ? 1 : -1, [a, b] = st.span(p, x); return { s, z: s > 0 ? b : a, e: s > 0 ? a : b, y: st.height(p, x, (a + b) / 2) }; }
@@ -116,10 +116,11 @@ export function ceiling(B: LakeKit, [x0, x1, z0, z1]: Box, y: number, step = 0.4
 export function disc(D: Shape, x: number, y: number, z: number, r: number, n: number, color: number, code = 0, up = false) { const q = (i: number) => { const a = ((up ? -i : i) / n) * Math.PI * 2; return [x + Math.cos(a) * r, y, z + Math.sin(a) * r]; }; for (let i = 0; i < n; i += 2) D.quad([x, y, z], q(i), q(i + 1), q(i + 2), color, code); }
 
 /** Roof panel between four corners in order: a coloured top one can stand on, a pale underside. */
-export function roof(B: Kit, q: number[][], top = SILVER, code: number = M.CORRUGATED, under = 0xeef2f3, th = 0.07) {
+export function roof(B: Kit, q: number[][], top = SILVER, code: number = M.CORRUGATED, under = 0xeef2f3, th = 0.07, rim = false) {
   const [a, b, c, d] = q, D = B.draw, up = (c[2] - a[2]) * (d[0] - b[0]) - (c[0] - a[0]) * (d[2] - b[2]) > 0 ? q : [d, c, b, a], dn = up.map((v) => [v[0], v[1] - th, v[2]]);
   B.fine(() => D.quad(up[0], up[1], up[2], up[3], top, code));
   D.quad(dn[3], dn[2], dn[1], dn[0], under, code || M.GLOSS);
+  if (rim) B.fine(() => { for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; D.quad(dn[i], dn[j], up[j], up[i], under); } });
   const w = up.map((v) => B.world(v[0], v[1], v[2]));
   B.floors.quad(w[0], w[1], w[2], w[3], 0.12);
 }
@@ -186,10 +187,10 @@ const speaker = (D: Shape, y: number) => D.tube([[0, y + 0.03, 0.1], [0, y - 0.0
 export function gooseneck(B: LakeKit, x: number, y: number, z: number, s: number) {
   const c = 0.64;
   B.stamp('post', (D) => D.cyl(0, 0, 0, 2.78, 0.055, 0.055, 6, GALV, 0, false), x, y, z, s);
-  B.fine(() => B.stamp('bell', (D) => { D.cyl(0, 0, 2.76, 3.66, 0.074, 0.074, 6, IRONY); D.cyl(0, c, 3.2, 3.4, 0.115, 0.05, 8, IRONY, 0, false); D.cyl(0, c, 2.95, 3.2, 0.3, 0.125, 8, IRONY, 0, false); disc(D, 0, 2.945, c, 0.29, 8, 0x595e62); disc(D, 0, 2.935, c, 0.2, 8, 0xfaf3e2, M.LAMP); }, x, y, z, s));
+  B.fine(() => B.stamp('bell', (D) => { D.cyl(0, 0, 2.76, 3.66, 0.074, 0.074, 6, IRONY); D.cyl(0, c, 3.2, 3.4, 0.115, 0.05, 8, IRONY, 0, false); D.cyl(0, c, 2.95, 3.2, 0.3, 0.125, 8, IRONY, 0, false); disc(D, 0, 2.945, c, 0.3, 8, 0x595e62); disc(D, 0, 2.925, c, 0.2, 8, 0xfaf3e2, M.LAMP); disc(D, 0, 2.76, 0, 0.074, 6, IRONY); }, x, y, z, s));
   B.tiny(() => B.stamp('neck', (D) => {
     const q = (d: number, h: number) => [0, h, d];
-    D.cyl(0, 0, 2.72, 2.78, 0.1, 0.1, 6, IRONY); D.cyl(0, 0, 3.66, 3.72, 0.1, 0.1, 6, IRONY); D.cyl(0, 0, 3.72, 3.9, 0.075, 0.01, 6, IRONY, 0, false); D.cyl(0, c, 2.91, 2.95, 0.305, 0.3, 8, IRONY, 0, false);
+    for (const h of [2.72, 3.66]) { D.cyl(0, 0, h, h + 0.06, 0.1, 0.1, 6, IRONY); disc(D, 0, h, 0, 0.1, 6, IRONY); } D.cyl(0, 0, 3.72, 3.9, 0.075, 0.01, 6, IRONY, 0, false);
     D.tube([q(0.05, 2.86), q(0.18, 2.9), q(0.21, 3.0), q(0.21, 3.5), q(0.28, 3.68), q(0.43, 3.76), q(0.58, 3.68), q(0.64, 3.5), q(0.64, 3.38)], Array(9).fill(0.027), 4, IRONY, 0, false);
     speaker(D, 2.42);
   }, x, y, z, s));
@@ -251,16 +252,17 @@ export function cage(B: LakeKit, path: number[][], w: number, h = 2.5, o: { low?
   const D = B.draw, hw = w / 2 + 0.07;
   for (let i = 0; i + 1 < path.length; i++) {
     const a = path[i], b = path[i + 1], l = Math.hypot(b[0] - a[0], b[2] - a[2]), ux = (b[0] - a[0]) / l, uz = (b[2] - a[2]) / l, q = (p: number[], k: number, y: number) => [p[0] - uz * k, p[1] + y, p[2] + ux * k];
-    for (const s of [1, -1]) { screen(B, q(a, s * hw, 0), q(b, s * hw, 0), o.low ?? 1.0, h, { posts: Math.max(1, Math.round(l / 1.9)), mid: false }); D.beam(q(a, s * hw, h + 0.03), q(b, s * hw, h + 0.03), 0.13, GALV); }
-    roof(B, [q(a, -hw - 0.14, h + 0.14), q(b, -hw - 0.14, h + 0.14), q(b, hw + 0.14, h + 0.14), q(a, hw + 0.14, h + 0.14)], o.roof ?? PALE);
+    for (const s of [1, -1]) { screen(B, q(a, s * hw, 0), q(b, s * hw, 0), o.low ?? 1.0, h, { posts: Math.max(1, Math.round(l / 1.9)), mid: false }); // A deep steel channel along the roof on either side.
+      for (const e of [hw + 0.08, hw - 0.02]) { const [u, v] = s * (e - hw) > 0 ? [a, b] : [b, a]; D.quad(q(u, s * e, h - 0.16), q(v, s * e, h - 0.16), q(v, s * e, h + 0.13), q(u, s * e, h + 0.13), GALV); } D.quad(q(a, s > 0 ? hw - 0.02 : -hw - 0.08, h - 0.16), q(b, s > 0 ? hw - 0.02 : -hw - 0.08, h - 0.16), q(b, s > 0 ? hw + 0.08 : -hw + 0.02, h - 0.16), q(a, s > 0 ? hw + 0.08 : -hw + 0.02, h - 0.16), GALV); }
+    roof(B, [q(a, -hw - 0.14, h + 0.14), q(b, -hw - 0.14, h + 0.14), q(b, hw + 0.14, h + 0.14), q(a, hw + 0.14, h + 0.14)], o.roof ?? PALE, M.CORRUGATED, 0xa9b0b2, 0.07, true);
   }
 }
 
 // ------------------------------------------------------------- big steel ----
 /** Canopy with a ridge and hipped ends on one row of dark columns, with thin trusses under a pale ceiling. `near` is how far the eaves
  *  by the track stay behind the platform edge, `far` gives the ones at the back. */
-export function gable(B: LakeKit, st: Station, p: Plat, [x0, x1]: [number, number], o: { near: number; far: (x: number) => number; eave: number; rise: number; bay: number; shift?: number; gutter?: number; free?: (x: number) => boolean }) {
-  const D = B.draw, s = p.lo !== undefined ? 1 : -1, n = Math.max(2, Math.round((x1 - x0) / o.bay)), d = (x1 - x0) / n, { eave, rise, shift = 0, gutter = 0xb3b9ba } = o;
+export function gable(B: LakeKit, st: Station, p: Plat, [x0, x1]: [number, number], o: { near: number; far: (x: number) => number; eave: number; rise: number; bay: number; shift?: number; col?: number; gutter?: number; free?: (x: number) => boolean }) {
+  const D = B.draw, s = p.lo !== undefined ? 1 : -1, n = Math.max(2, Math.round((x1 - x0) / o.bay)), d = (x1 - x0) / n, { eave, rise, shift = 0, col = 0.2, gutter = 0xb3b9ba } = o;
   const cut = (x: number) => { const r = rear(st, p, x), a = r.e + s * o.near, b = o.far(x), m = (a + b) / 2; return { a: [x, r.y + eave, a], b: [x, r.y + eave, b], m: [x, r.y + eave + rise, m], y: r.y }; };
   const hip = Math.min(d * 0.8, Math.abs(cut(x0).b[2] - cut(x0).a[2]) * 0.42), top = (x: number) => cut(Math.min(x1 - hip, Math.max(x0 + hip, x))).m, X = Array.from({ length: n + 1 }, (_, i) => x0 + d * i);
   for (let i = 0; i < n; i++) { const A = cut(X[i]), E = cut(X[i + 1]), m = top(X[i]), k = top(X[i + 1]); roof(B, [A.a, E.a, k, m], SILVER, 0); roof(B, [A.b, m, k, E.b], SILVER, 0); }
@@ -268,13 +270,13 @@ export function gable(B: LakeKit, st: Station, p: Plat, [x0, x1]: [number, numbe
   B.tiny(() => {
     // Standing seams from the eaves up.
     const seam = (a: number[], b: number[], w: number, ux: number, uz: number) => { const q = [[a[0] - ux * w, a[1] + 0.02, a[2] - uz * w], [a[0] + ux * w, a[1] + 0.02, a[2] + uz * w], [b[0] + ux * w, b[1] + 0.02, b[2] + uz * w], [b[0] - ux * w, b[1] + 0.02, b[2] - uz * w]], up = (q[2][2] - q[0][2]) * (q[3][0] - q[1][0]) - (q[2][0] - q[0][0]) * (q[3][2] - q[1][2]) > 0; if (up) D.quad(q[0], q[1], q[2], q[3], 0xa3abad); else D.quad(q[3], q[2], q[1], q[0], 0xa3abad); };
-    for (let x = x0 + 0.4; x < x1 - 0.2; x += 0.46) { const c = cut(x), f = Math.min(1, (x - x0) / hip, (x1 - x) / hip), up = (e: number[]) => e.map((v, i) => v + (c.m[i] - v) * f); seam(c.a, up(c.a), 0.025, 1, 0); seam(c.b, up(c.b), 0.025, 1, 0); }
+    for (let x = x0 + 0.4; x < x1 - 0.2; x += 0.46) { const c = cut(x), f = Math.min(1, (x - x0) / hip, (x1 - x) / hip), up = (e: number[]) => e.map((v, i) => v + (c.m[i] - v) * f); for (const e of [c.a, c.b]) { const t = up(e), q = (w: number[], k: number) => [w[0] + k * 0.02, w[1] - 0.078, w[2]]; seam(e, t, 0.025, 1, 0); if (e === c.a === s > 0) D.quad(q(e, -1), q(e, 1), q(t, 1), q(t, -1), 0xbcc4c6); else D.quad(q(e, 1), q(e, -1), q(t, -1), q(t, 1), 0xbcc4c6); } }
     for (const x of [x0, x1]) { const c = cut(x), m = top(x), k = 6; for (let i = 1; i < k; i++) { const z = c.a[2] + ((c.b[2] - c.a[2]) * i) / k, f = 1 - Math.abs(i / k - 0.5) * 2; seam([x, c.a[1], z], [x + (m[0] - x) * f, c.a[1] + rise * f, z], 0.025, 0, 1); } }
   });
   B.fine(() => {
     // Gutters and a cap on the ridge.
-    for (let i = 0; i < n; i++) { const A = cut(X[i]), E = cut(X[i + 1]); for (const [u, v] of [[A.a, E.a], [E.b, A.b]]) { const e = s * (u === A.a ? -0.03 : 0.03), g = (q: number[], y: number) => [q[0], q[1] + y, q[2] + e]; D.quad(g(s > 0 ? v : u, -0.2), g(s > 0 ? u : v, -0.2), g(s > 0 ? u : v, 0.03), g(s > 0 ? v : u, 0.03), gutter); } const m = top(X[i]), k = top(X[i + 1]); D.beam([m[0], m[1] + 0.03, m[2]], [k[0], k[1] + 0.03, k[2]], 0.12, gutter); }
-    for (const x of [x0, x1]) { const c = cut(x), e = x === x0 ? -0.03 : 0.03, [u, v] = (x === x0) === (s > 0) ? [c.a, c.b] : [c.b, c.a], g = (q: number[], y: number) => [q[0] + e, q[1] + y, q[2]]; D.quad(g(u, -0.2), g(v, -0.2), g(v, 0.03), g(u, 0.03), gutter); }
+    for (let i = 0; i < n; i++) { const A = cut(X[i]), E = cut(X[i + 1]); for (const [u, v] of [[A.a, E.a], [E.b, A.b]]) { const e = s * (u === A.a ? -0.03 : 0.03), g = (q: number[], y: number) => [q[0], q[1] + y, q[2] + e]; D.quad(g(u, -0.2), g(v, -0.2), g(v, 0.03), g(u, 0.03), gutter, 0, true); } const m = top(X[i]), k = top(X[i + 1]); D.beam([m[0], m[1] + 0.03, m[2]], [k[0], k[1] + 0.03, k[2]], 0.12, gutter); }
+    for (const x of [x0, x1]) { const c = cut(x), e = x === x0 ? -0.03 : 0.03, g = (q: number[], y: number) => [q[0] + e, q[1] + y, q[2]]; D.quad(g(c.a, -0.2), g(c.b, -0.2), g(c.b, 0.03), g(c.a, 0.03), gutter, 0, true); }
   });
   // Columns with curved brackets, a truss across at each of them and one along the ridge.
   const at: { x: number; z: number; y: number; h: number }[] = [];
@@ -282,11 +284,11 @@ export function gable(B: LakeKit, st: Station, p: Plat, [x0, x1]: [number, numbe
     const x = i === 0 ? v + hip : i === n ? v - hip : v, c = cut(x), z = c.m[2] + s * shift, y = c.y, tie = y + eave - 0.13, f = Math.min(1, (x - x0) / hip, (x1 - x) / hip), up = rise * f - 0.05, half = Math.abs(c.b[2] - c.m[2]), at0 = (q: number[], k: number, h: number) => [x, tie + h, q[2] + (c.m[2] - q[2]) * k];
     at.push({ x, z, y, h: up * (1 - Math.abs(shift) / half) });
     if (o.free && !o.free(x)) return;
-    D.box(x, y + (eave + 0.1) / 2, z, 0.2, eave + 0.1, 0.2, BROWN, 0, 'tb'); B.post(x, z, 0.14, y, y + eave);
+    D.box(x, y + (eave + 0.1) / 2, z, col, eave + 0.1, col, BROWN, 0, 'tb'); B.post(x, z, col * 0.6 + 0.02, y, y + eave);
     B.tiny(() => {
-      D.box(x, y + 0.03, z, 0.34, 0.06, 0.34, 0x2f2522, 0, 'b');
+      D.box(x, y + 0.03, z, col + 0.14, 0.06, col + 0.14, 0x2f2522, 0, 'b');
       D.beam(at0(c.a, 0.02, 0), at0(c.b, 0.02, 0), 0.1, BROWN); for (const q of [c.a, c.b]) { D.beam(at0(q, 0.03, 0.02), at0(q, 1, up), 0.08, BROWN); D.beam(at0(q, 0.5, 0), at0(q, 0.5, up * 0.5), 0.05, BROWN); D.beam(at0(q, 0.5, 0), at0(q, 1, up - 0.03), 0.05, BROWN); } D.beam([x, tie, z], [x, tie + up * (1 - Math.abs(shift) / half), z], 0.1, BROWN);
-      for (const e of [1, -1]) { const R = Math.min(0.9, Math.abs((e * s > 0 ? c.b[2] : c.a[2]) - z) - 0.1), arc = [0, 1, 2, 3].map((j) => { const t = (j / 3) * (Math.PI / 2); return [x, tie - R + Math.sin(t) * R, z + e * (R - Math.cos(t) * R + 0.08)]; }); for (let j = 0; j < 3; j++) D.beam(arc[j], arc[j + 1], 0.075, BROWN); }
+      for (const e of [1, -1]) { const R = Math.min(0.9, Math.abs((e * s > 0 ? c.b[2] : c.a[2]) - z) - 0.1), arc = [0, 1, 2, 3].map((j) => { const t = (j / 3) * (Math.PI / 2); return [x, tie - R + Math.sin(t) * R, z + e * (R - Math.cos(t) * R + col / 2 - 0.02)]; }); for (let j = 0; j < 3; j++) D.beam(arc[j], arc[j + 1], 0.075, BROWN); }
     });
   });
   for (let i = 0; i < n; i++) {
@@ -321,7 +323,8 @@ export function rim(B: LakeKit, st: Station, p: Plat) {
   const D = B.draw, X = [p.from, ...(p.back ?? []).map((q) => q[0]), ...Array.from({ length: 21 }, (_, i) => -60 + i * 6), p.to].filter((x) => x >= p.from && x <= p.to).sort((a, b) => a - b).filter((x, i, l) => !i || x - l[i - 1] > 0.02);
   B.fine(() => { for (let i = 0; i + 1 < X.length; i++) {
     const s = p.lo !== undefined ? 1 : -1, k = s > 0 ? 1 : 0, za = st.span(p, X[i], 1)[k] + s * 0.03, zb = st.span(p, X[i + 1], -1)[k] + s * 0.03, y = st.height(p, X[i], za), h = st.height(p, X[i + 1], zb), q = (t: number, u: number) => { const a = [X[i], y - t, za], b = [X[i + 1], h - t, zb], c = [X[i + 1], h - u, zb], d = [X[i], y - u, za]; return s > 0 ? [a, b, c, d] : [b, a, d, c]; };
-    for (const [t, u, c] of [[0.13, -0.004, 0x9a6b48], [0.46, 0.13, WHITE]] as const) { const v = q(t, u); D.quad(v[0], v[1], v[2], v[3], c); }
+    for (const [t, u, c] of [[0.13, 0, 0x9a6b48], [0.46, 0.13, WHITE]] as const) { const v = q(t, u); D.quad(v[0], v[1], v[2], v[3], c); }
+    const [, , c, d] = q(0, 0), n = (v: number[]) => [v[0], v[1], v[2] - s * 0.05]; D.quad(d, c, n(c), n(d), 0x9a6b48);
   } });
 }
 
