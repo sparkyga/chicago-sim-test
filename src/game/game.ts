@@ -349,6 +349,8 @@ export class Game {
     this.player.pitch = pitch;
     this.faceYaw = yaw;
     this.rig.cut();
+    // Known at once, or somebody who was brought out of a building would still count as indoors for a moment, where no bike comes.
+    this.coverT = 0; this.inside = this.rooms.at(this.player.x, this.player.eyeY, this.player.z);
   }
 
   /** Nearest open spot at street level with a way out on foot, or null. From an enclosure it is the spot where people are let out. */
