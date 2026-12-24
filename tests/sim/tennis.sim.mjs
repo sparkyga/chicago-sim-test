@@ -1,5 +1,5 @@
 // Tennis and pickleball in the city: somebody at the keys plays every place to the end, and stops at every moment one can stop at. The rules alone are in rackets.sim.mjs.
-import { boot, dice, pause, suite } from './boot.mjs';
+import { boot, dice, pause, suite, THREE } from './boot.mjs';
 import { Keys } from './rackets.mjs';
 
 const t = suite('tennis');
@@ -70,6 +70,27 @@ t.ok(store.data.best.tennis === 31 && Object.keys(C).some((k) => k.startsWith('b
   }
   void q;
   t.ok(!bad.length && Object.values(seen).every((n) => n >= 3), `stopping at ${k} moments, ${Object.entries(seen).map(([w, n]) => `${w} ${n}`).join(', ')}${bad.length ? `: ${bad.join('; ')}` : ''}`);
+}
+
+{ // Oskar lobs. The ball goes higher than the net camera sees, so the picture has to give way: on a wide screen, and on a phone held either way.
+  const h = g.locals.list.find((l) => l.name === 'Oskar'), cam = g.stage.camera, lens = g.stage.lens, was = cam.aspect, v = new THREE.Vector3(), out = []; let lobs = 0;
+  s.garage.forget(); await s.put(h.x, h.z, 0); s.run(1.2);
+  const Y = part('courts:36', 'court', 'tennis'), T = part('courts:36', 'tennis', 'tennis');
+  g.stage.lens = () => { cam.fov = s.settings.fov + g.stage.zoom; cam.updateProjectionMatrix(); };
+  for (const [name, aspect] of [['wide', 16 / 9], ['phone upright', 390 / 844], ['phone sideways', 844 / 390]]) {
+    cam.aspect = aspect; for (let i = 0; i < 30 && Y.mate.lent; i++) s.run(1);
+    beside(Y.mate.spot); if (!(await begin('Points'))) { out.push(`${name}: no game`); continue; }
+    const key = new Keys(s, 'good', rnd), r = T.rally; let path = null, high = 0;
+    for (let i = 0; i < 60 * 45; i++) {
+      r.skill = { ...r.skill, lob: 1 }; if (r.done) s.tap('Space'); key.frame(T); s.frame();
+      if (r.phase !== 'live' || r.turn !== 1 || !(r.path?.legs[0].vy > 6) || r.t > r.path.bounce(1)) continue;
+      if (r.path !== path) { path = r.path; lobs++; }
+      const q = r.ball({}), [x, z] = T.frame.world(q.x, q.z); cam.updateMatrixWorld(); v.set(x, T.frame.y(q.x, q.z) + q.y, z).project(cam); high = Math.max(high, v.y);
+    }
+    key.clear(); s.tap('KeyE'); s.run(0.5); if (high > 0.9) out.push(`${name}: up to ${high.toFixed(2)} of the way to the edge`);
+  }
+  g.stage.lens = lens; cam.aspect = was;
+  t.ok(!out.length && lobs > 12, `${lobs} lobs stay in the picture${out.length ? `: ${out.join('; ')}` : ''}`);
 }
 
 { // Dana's three balls: hold, aim, let go. Afterwards the pastimes know the place, and the hunt still has its basket.
