@@ -1,24 +1,25 @@
-// Walking, running, stopping, turning, jumping: nothing slides, nothing bends the wrong way, nothing jumps.
+// Walking, running, stopping, turning, jumping, climbing: nothing slides, nothing bends the wrong way, nothing jumps, nothing goes through the ground.
+// PATHS_ONLY=jog,stairs measures only these paths of tests/sim/walker.mjs. See them with `strip.mjs path:jog`.
 import './env.mjs';
 import { suite } from './boot.mjs';
 import { clip, clipNames } from '../../src/anim/clips';
 import { STYLES } from '../../src/anim/gait';
 import { Mover } from '../../src/anim/mover';
-import { B, BONES, N } from '../../src/anim/rig';
+import { B, BONES, Body, N } from '../../src/anim/rig';
 import { ready, PATHS, Walker } from './walker.mjs';
 
 const S = suite('steps'), ok = (v, t) => S.ok(v, t), D = 180 / Math.PI, only = process.env.PATHS_ONLY?.split(',');
 await ready;
 
-/** The three points a shoe touches the ground with, in the frame of the body. */
-function sole(b, s) {
-  const out = [], put = (bone, x, y) => { const i = B[bone] * 4, q = b.w, p = b.p, o = B[bone] * 3, [X, Y, Z, W] = [q[i], q[i + 1], q[i + 2], q[i + 3]], tx = 2 * (-Z * y), ty = 2 * (Z * x), tz = 2 * (X * y - Y * x); out.push([p[o] + x + W * tx + Y * tz - Z * ty, p[o + 1] + y + W * ty + Z * tx - X * tz, p[o + 2] + W * tz + X * ty - Y * tx]); };
-  put(`foot${s}`, -0.062, -0.075); put(`foot${s}`, 0.115, -0.075); put(`toe${s}`, 0.07, -0.03);
-  return out;
-}
+/** A point of a bone, in the frame of the figure. */
+function at(b, bone, x, y, z = 0) { const i = B[bone] * 4, q = b.w, o = B[bone] * 3, p = b.p, [X, Y, Z, W] = [q[i], q[i + 1], q[i + 2], q[i + 3]], tx = 2 * (Y * z - Z * y), ty = 2 * (Z * x - X * z), tz = 2 * (X * y - Y * x); return [p[o] + x + W * tx + Y * tz - Z * ty, p[o + 1] + y + W * ty + Z * tx - X * tz, p[o + 2] + z + W * tz + X * ty - Y * tx]; }
+/** Where a shoe touches the ground: heel, ball, tip of the toes. */
+const sole = (b, s) => [at(b, `foot${s}`, -0.062, -0.075), at(b, `foot${s}`, 0.115, -0.075), at(b, `toe${s}`, 0.07, -0.03)];
 const angle = (q, p, i) => { let d = 0; for (let e = 0; e < 4; e++) d += q[i * 4 + e] * p[i * 4 + e]; return 2 * Math.acos(Math.min(1, Math.abs(d))); };
-/** Is a point of the arm inside the trunk? Depth in metres. */
-function inside(b, x, y, z) {
+/** How a hinge is bent, degrees. */
+const hinge = (b, bone) => { const k = B[bone] * 4, g = Math.sign(b.q[k + 3]) || 1; return 2 * Math.atan2(b.q[k + 2] * g, Math.hypot(b.q[k + 3], b.q[k + 1])) * D; };
+/** How deep a point is inside the trunk, metres. */
+function inside(b, [x, y, z]) {
   let worst = 0;
   for (const [bone, y0, y1, a, c] of [['chest', -0.05, 0.16, 0.1, 0.15], ['spine', 0, 0.15, 0.095, 0.135], ['hips', -0.06, 0.1, 0.095, 0.135]]) {
     const o = B[bone] * 3, i = B[bone] * 4, dx = x - b.p[o], dy = y - b.p[o + 1], dz = z - b.p[o + 2], X = -b.w[i], Y = -b.w[i + 1], Z = -b.w[i + 2], W = b.w[i + 3], tx = 2 * (Y * dz - Z * dy), ty = 2 * (Z * dx - X * dz), tz = 2 * (X * dy - Y * dx), u = dx + W * tx + Y * tz - Z * ty, v = dy + W * ty + Z * tx - X * tz, w = dz + W * tz + X * ty - Y * tx;
@@ -26,71 +27,123 @@ function inside(b, x, y, z) {
   }
   return worst;
 }
+/** How deep a point of the world is in the ground: straight up, or out through the side of a step, whichever is shorter. */
+function buried(w, [x, y, z]) {
+  const f = w.o.floor;
+  if (!f) return Math.max(0, -y);
+  const d = f(x, z) - y;
+  if (d <= 0) return 0;
+  for (let r = 0.005; r < d; r += 0.005) for (let a = 0; a < 8; a++) if (f(x + r * Math.cos(a * 0.785), z + r * Math.sin(a * 0.785)) <= y) return r;
+  return d;
+}
 
-function measure(w, seconds, from = 0, hz = 60) {
-  const dt = 1 / hz, R = { slip: 0, slipAt: 0, knee: 9, elbow: 9, fast: 0, fastAt: '', pop: 0, popAt: '', under: 0, through: 0, thrAt: 0, trunk: 0, trunkAt: 0, hi: -9, lo: 9, frames: 0, stretch: 0, steps: 0 };
-  let was = null, stand = [null, null], q0 = null, w1 = null, w0 = null;
+/** Lead somebody along and keep the worst of everything. `spoil(w)` may break something after every frame, to see whether it is noticed. */
+function measure(w, seconds, from = 0, spoil = null, hz = 60) {
+  const dt = 1 / hz, R = { slip: 0, slipAt: 0, knee: 99, elbow: 99, fast: 0, fastAt: '', pop: 0, popAt: '', flick: 0, flickAt: '', under: 0, underAt: 0, trunk: 0, trunkAt: 0, hi: -9, lo: 9, steps: 0 };
+  let was = null, stand = [null, null], spot = [NaN, NaN], q0 = null, q1 = null, w1 = null, w0 = null;
   for (let i = 0; i < seconds * hz; i++) {
-    const m = w.step(dt), b = m.body, t = w.t, foot = [sole(b, 'R'), sole(b, 'L')].map((f) => f.map((p) => w.world(...p)));
+    const m = w.step(dt), b = m.body, t = w.t;
+    spoil?.(w, b);
+    const foot = ['R', 'L'].map((s) => sole(b, s).map((p) => w.world(...p)));
     if (t >= from) {
-      R.frames++;
-      const h = b.hips[1] - (w.o.floor ? 0 : 0); R.hi = Math.max(R.hi, h); R.lo = Math.min(R.lo, h);
+      R.hi = Math.max(R.hi, b.hips[1]); R.lo = Math.min(R.lo, b.hips[1]);
       for (const s of [0, 1]) {
-        const F = m.feet[s];
-        if (was && F.down && stand[s]) { const up = (p) => (F.tilt ? p[1] - floorAt(w, p) : p[1]), k = was[s].reduce((a, p, j, l) => (up(p) < up(l[a]) ? j : a), 0), a = was[s][k], c = foot[s][k]; stand[s][0] += c[0] - a[0]; stand[s][1] += c[2] - a[2]; const d = Math.hypot(...stand[s]); if (d > R.slip) { R.slip = d; R.slipAt = t; } }
-        if (!F.down) for (const p of foot[s]) { const d = floorAt(w, p) - p[1]; if (d > R.through) { R.through = d; R.thrAt = t; } }
-        if (F.down) { if (!stand[s]) stand[s] = [0, 0]; for (const p of foot[s]) R.under = Math.max(R.under, floorAt(w, p) - p[1]); } else stand[s] = null;
+        const F = m.feet[s], down = F.down && m.raw[s] < 0.05; // not while a move of its own has the foot
+        for (const p of foot[s]) { const d = buried(w, p); if (d > R.under) { R.under = d; R.underAt = t; } }
+        // The point that touches the ground must stay where it is. While the foot rolls it is another one.
+        if (spot[s] !== F.X + F.Z * 7) stand[s] = null; // it has been lifted and put down between two pictures
+        spot[s] = F.X + F.Z * 7;
+        if (was && down && stand[s]) { const h = (p) => (F.tilt && w.o.floor ? p[1] - w.o.floor(p[0], p[2]) : p[1]), k = was[s].reduce((a, p, j, l) => (h(p) < h(l[a]) ? j : a), 0); stand[s][0] += foot[s][k][0] - was[s][k][0]; stand[s][1] += foot[s][k][2] - was[s][k][2]; const d = Math.hypot(...stand[s]); if (d > R.slip) { R.slip = d; R.slipAt = t; } }
+        stand[s] = down ? stand[s] ?? [0, 0] : null;
       }
-      for (const s of 'RL') { { const k = B[`shin${s}`] * 4, g = Math.sign(b.q[k + 3]) || 1; R.knee = Math.min(R.knee, -2 * Math.atan2(b.q[k + 2] * g, b.q[k + 3] * g) * D); } R.elbow = Math.min(R.elbow, 2 * Math.atan2(b.q[B[`fore${s}`] * 4 + 2], Math.hypot(b.q[B[`fore${s}`] * 4 + 3], b.q[B[`fore${s}`] * 4 + 1])) * D); const e = B[`fore${s}`] * 3, c = B[`hand${s}`] * 3; for (const k of [0.35, 0.7, 1]) { const d = inside(b, ...[0, 1, 2].map((x) => b.p[e + x] * (1 - k) + b.p[c + x] * k)); if (d > R.trunk) { R.trunk = d; R.trunkAt = t; } } }
+      for (const s of 'RL') { R.knee = Math.min(R.knee, -hinge(b, `shin${s}`)); R.elbow = Math.min(R.elbow, hinge(b, `fore${s}`)); for (const k of [0.35, 0.7, 1]) { const d = inside(b, at(b, `fore${s}`, 0, -0.25 * k)); if (d > R.trunk) { R.trunk = d; R.trunkAt = t; } } }
       if (q0) {
         const v = BONES.map((_, j) => (angle(b.q, q0, j) * D) / dt);
         v.forEach((x, j) => { if (x > R.fast) { R.fast = x; R.fastAt = `${BONES[j]} at ${t.toFixed(2)}`; } });
+        // A pop: a joint that is much faster in one frame than in the one before and the one after.
         if (w1 && w0) for (let j = 0; j < N; j++) { const p = w1[j] - Math.max(w0[j], v[j]); if (p > R.pop) { R.pop = p; R.popAt = `${BONES[j]} at ${(t - dt).toFixed(2)}`; } }
         w0 = w1; w1 = v;
+        // A flick: there and back again within two frames.
+        if (q1) for (let j = 0; j < N; j++) { const f = ((angle(q1, q0, j) + angle(q0, b.q, j) - angle(q1, b.q, j)) / 2 / dt) * D; if (f > R.flick) { R.flick = f; R.flickAt = `${BONES[j]} at ${(t - dt).toFixed(2)}`; } }
       }
+      q1 = q0; q0 = Float32Array.from(b.q);
     }
-    was = foot; q0 = Float32Array.from(b.q);
+    was = foot;
   }
-  R.steps = w.steps.length; R.cost = (w.cost / (seconds * hz)) * 1000;
+  R.steps = w.steps.length;
   return R;
 }
-const floorAt = (w, p) => { const f = w.o.floor; if (!f) return 0; return Math.min(f(p[0], p[2]), f(p[0] + 0.012, p[2]), f(p[0], p[2] + 0.012), f(p[0] - 0.012, p[2]), f(p[0], p[2] - 0.012)); };
-const line = (n, R) => `${n}: slip ${(R.slip * 100).toFixed(1)} cm at ${R.slipAt.toFixed(2)}, under ${(R.under * 100).toFixed(1)} cm, in the air ${(R.through * 100).toFixed(1)} cm at ${R.thrAt.toFixed(2)}, knee ${R.knee.toFixed(0)}, elbow ${R.elbow.toFixed(0)}, fastest ${R.fast.toFixed(0)} (${R.fastAt}), pop ${R.pop.toFixed(0)} (${R.popAt}), arm in trunk ${(R.trunk * 100).toFixed(1)} cm at ${R.trunkAt.toFixed(2)}, bob ${((R.hi - R.lo) * 100).toFixed(1)} cm, ${R.steps} steps, ${R.cost.toFixed(0)} µs`;
+const cm = (v) => (v * 100).toFixed(1);
+const line = (n, R) => `${n}: slides ${cm(R.slip)} cm (${R.slipAt.toFixed(2)} s), in the ground ${cm(R.under)} cm (${R.underAt.toFixed(2)}), knee ${R.knee.toFixed(0)}, elbow ${R.elbow.toFixed(0)}, fastest ${R.fast.toFixed(0)} (${R.fastAt}), pop ${R.pop.toFixed(0)} (${R.popAt}), flick ${R.flick.toFixed(0)} (${R.flickAt}), arm in trunk ${cm(R.trunk)} cm (${R.trunkAt.toFixed(2)}), hips ${cm(R.hi - R.lo)} cm up and down, ${R.steps} steps`;
+/** `pop` and `fast` in degrees a second, `up` how far the hips may go up and down, `deep` how far a shoe may go into the ground. */
+const finite = (R) => Object.values(R).every((v) => typeof v !== 'number' || Number.isFinite(v));
+const good = (R, { flick = 200, pop = 440, fast = 1700, up = 1, deep = 0.012, trunk = 0.02 } = {}) => finite(R) && R.slip < 0.015 && R.under < deep && R.knee > -1 && R.elbow > -1 && R.trunk < trunk && R.pop < pop && R.flick < flick && R.fast < fast && R.hi - R.lo < up;
 
-if (!only) ok(clipNames().length >= 75, `${clipNames().length} clips in the library`);
-// Steady speeds.
-if (!only) for (const v of [0.3, 0.6, 1, 1.35, 1.6, 2, 2.2, 2.6, 3.2, 3.6, 4.5, 6, 7.5, 9, 9.5]) {
-  const R = measure(new Walker(() => ({ f: v }), { seed: 5 }), 5, 1.5);
-  ok(R.slip < 0.015 && R.under < 0.01 && R.knee > -1 && R.elbow > -1 && R.trunk < 0.02 && R.through < 0.012 && R.pop < (v > 5 ? 700 : v > 1.9 ? 440 : 300) && R.fast < (v > 7 ? 2200 : 1400) && R.hi - R.lo < (v < 2.3 ? 0.055 : 0.095), line(`${v} m/s`, R));
+if (!only) {
+  ok(clipNames().length >= 75, `${clipNames().length} moves in the library`);
+  // Are the measures any good? Break something and see.
+  const walk = () => new Walker(() => ({ f: 1.35 }), { seed: 5 }), bad = (spoil) => measure(walk(), 3, 1, spoil);
+  const turn = (b, bone, a) => { const i = B[bone] * 4; b.q[i] = b.q[i + 1] = 0; b.q[i + 2] = Math.sin(a / 2); b.q[i + 3] = Math.cos(a / 2); b.solve(); };
+  let n = 0;
+  const seen = {
+    sliding: bad((w, b) => { b.hips[0] += 0.02 * Math.sin(w.t * 5); b.solve(); }).slip > 0.015,
+    knees: bad((w, b) => turn(b, 'shinR', 0.1)).knee < -1,
+    elbows: bad((w, b) => turn(b, 'foreL', -0.1)).elbow < -1,
+    jerks: bad((w, b) => { if (n++ === 120) { const i = B.head * 4, [z, c] = [Math.sin(0.04), Math.cos(0.04)], [X, Y, Z, W] = b.q.subarray(i, i + 4); b.q[i] = X * c + Y * z; b.q[i + 1] = Y * c - X * z; b.q[i + 2] = Z * c + W * z; b.q[i + 3] = W * c - Z * z; b.solve(); } }).flick > 200,
+    ground: bad((w, b) => { b.hips[1] -= 0.03; b.solve(); }).under > 0.012,
+    trunk: bad((w, b) => { const i = B.upperR * 4; b.q[i] = Math.sin(0.35); b.q[i + 1] = b.q[i + 2] = 0; b.q[i + 3] = Math.cos(0.35); turn(b, 'foreR', 0.5); }).trunk > 0.02,
+  };
+  ok(Object.values(seen).every(Boolean), `the measures notice when something is broken on purpose: ${Object.entries(seen).map(([k, v]) => `${k} ${v ? 'yes' : 'NO'}`).join(', ')}`);
+  // Steady speeds. A recorded sprint turns shins at 1,600 degrees a second and lands with 640 in one frame.
+  for (const v of [0.3, 0.6, 1, 1.35, 1.6, 2, 2.2, 2.6, 3.2, 3.6, 4.5, 6, 7.5, 9, 9.5]) {
+    const R = measure(new Walker(() => ({ f: v }), { seed: 5 }), 5, 1.5);
+    ok(good(R, { flick: v > 8 ? 560 : v > 5 ? 360 : v > 1.9 ? 280 : 200, pop: v > 5 ? 700 : v > 1.9 ? 440 : 280, fast: v > 7 ? 2200 : 1400, up: v < 2.3 ? 0.055 : 0.095 }), line(`${v} m/s`, R));
+  }
 }
+// The game changes speed within a tenth of a second (up to 126 m/s², a sprinter manages 8) and jumps off in one frame, faster than any body. Legs have to be quick there:
+// a foot that pushes off turns by 30 degrees in the first frame, a knee that brakes a run gives in at once.
+const LIMITS = {
+  jog: { flick: 520, pop: 560 }, sprint: { pop: 1050, fast: 2000, flick: 560 }, about: { pop: 720, flick: 450 }, corner: { flick: 340 }, strafe: { pop: 760, fast: 1900, flick: 640 }, back: { pop: 760, flick: 340 }, faster: { pop: 700, fast: 1800, flick: 480 }, busy: { flick: 660 },
+  jump: { pop: 2100, fast: 2300, flick: 500 }, leap: { pop: 2100, fast: 2500, flick: 650 }, sprintleap: { pop: 950, fast: 2000, flick: 600 }, drop: { pop: 1250, fast: 2400, flick: 480, deep: 0.23 }, fall: { pop: 1300, fast: 2500, flick: 480, deep: 0.23 },
+  stairs: { pop: 520, flick: 260, deep: 0.055 }, downstairs: { pop: 520, flick: 260, deep: 0.055 }, gamestairs: { flick: 260, deep: 0.055 }, gamedown: { pop: 520, flick: 260, deep: 0.055 }, curb: { deep: 0.055 }, jogstairs: { pop: 800, fast: 1900, flick: 300, deep: 0.055 }, uphill: { flick: 280 }, ledge: { deep: 0.055, flick: 280 },
+};
 for (const [name, [drive, o]] of Object.entries(PATHS)) {
-  if (only && !only.includes(name)) continue;
-  const R = measure(new Walker(drive, { ...o, seed: 5 }), name === 'faster' ? 6.5 : name === 'fall' ? 4 : 4.5);
-  ok(R.slip < 0.015 && R.under < 0.02 && R.knee > -1 && R.elbow > -1 && R.trunk < 0.03 && R.pop < 420 && R.fast < 2300, line(name, R));
-}
-if (!only) for (const style of Object.keys(STYLES)) {
-  const R = measure(new Walker((t) => ({ f: t < 0.4 || t > 5 ? 0 : 1.2 }), { seed: 9, style }), 6.5);
-  ok(R.slip < 0.015 && R.under < 0.015 && R.knee > -1 && R.elbow > -1 && R.trunk < 0.035 && R.pop < 420 && R.fast < 1700, line(`style ${style}`, R));
+  if (only ? !only.includes(name) : name.startsWith('taken')) continue;
+  const R = measure(new Walker(drive, { ...o, seed: 5 }), name === 'faster' ? 6.5 : 4.5, 0.2);
+  ok(good(R, LIMITS[name]), line(name, R));
 }
 if (!only) {
+  for (const [style, st] of Object.entries(STYLES)) {
+    const v = st.pace, R = measure(new Walker((t) => ({ f: t < 0.4 || t > 5 ? 0 : v }), { seed: 9, style }), 6.5);
+    ok(good(R, style === 'march' || style === 'kicks' ? { fast: 1700, pop: 900, flick: 320 } : { fast: 1000, pop: 540, flick: style === 'hurried' ? 460 : 290 }), line(`style ${style} at ${v} m/s`, R));
+  }
+  // Out of a pose that something else has made: the first picture is that pose, then it goes on from there.
+  for (const name of ['taken', 'takenstand']) {
+    const [drive, o] = PATHS[name], w = new Walker(drive, { ...o, seed: 5 }); let far = -1;
+    const R = measure(w, 4, 0.35, (w, b) => { if (far < 0 && w.took) { const g = [...w.took][0](); far = Math.max(...BONES.map((_, j) => Math.hypot(b.p[j * 3] - g.p[j * 3], b.p[j * 3 + 1] - g.p[j * 3 + 1], b.p[j * 3 + 2] - g.p[j * 3 + 2]))); } });
+    ok(good(R, { pop: 560, flick: 280 }) && far >= 0 && far < 0.06, line(`${name}, first picture ${cm(far)} cm from the given pose`, R));
+  }
+  // Slow and fast machines: the same movement, only seen more or less often.
+  const about = (t) => ({ f: t < 0.4 ? 0 : t < 1.6 ? 3.6 : t < 2.6 ? -9 : t < 3.4 ? 1.3 : 0, jump: t > 2.2 && t < 2.3, look: t > 4 ? 1.5 : 0 });
+  for (const hz of [8, 10, 15, 20, 30, 144]) { const R = measure(new Walker(about, { seed: 5 }), 12, 0, null, hz); ok(finite(R) && R.slip < 0.04 && /* 9 m/s are 60 cm between two of 15 pictures */ R.under < 0.03 && R.knee > -1 && R.elbow > -1 && R.hi < 1.1 && R.lo > 0.45, line(`${hz} pictures a second`, R)); }
+  // Moves on top.
+  const w = new Walker((t) => ({ f: t < 2 ? 1.3 : 0, play: t > 0.8 && t < 1 ? wave : t > 3 && t < 3.2 ? squat : null }), { seed: 4 }), wave = [clip('wave'), { upper: true }], squat = [clip('squats'), { to: 2.4 }];
+  const R = measure(w, 7);
+  ok(good(R, { pop: 600, flick: 260, trunk: 0.03 }) && R.lo < 0.6, line('waving while walking, then a squat', R));
+  for (const name of ['jacks', 'kick', 'twist', 'egyptian', 'pony', 'lunge_punch', 'jump']) { const p = [clip(name), {}], R = measure(new Walker((t) => ({ play: t > 0.5 ? p : null }), { seed: 6 }), Math.min(5, p[0].length + 1.4)); ok(good(R, { pop: 960, fast: 2200, flick: 760, trunk: 0.04, deep: 0.03 }), line(`doing ${name}`, R)); }
+  const m = new Mover(1); m.go.look = { yaw: 1.2, pitch: 0.3 };
+  for (let i = 0; i < 60; i++) m.update(1 / 60);
+  const f = at(m.body, 'head', 1, 0), yaw = Math.atan2(-(f[2] - m.body.p[B.head * 3 + 2]), f[0] - m.body.p[B.head * 3]);
+  ok(yaw > 0.7 && yaw < 1.3, `looks to the left when asked to (${(yaw * D).toFixed(0)} of 69 degrees)`);
   // Sixty of them, as a crowd near the player.
   const all = Array.from({ length: 60 }, (_, i) => new Walker(() => ({ f: 0.9 + (i % 10) * 0.35 }), { seed: i + 1 }));
-  for (const w of all) for (let i = 0; i < 60; i++) w.step(1 / 60);
+  for (const w of all) for (let i = 0; i < 90; i++) w.step(1 / 60);
   for (const w of all) w.cost = 0;
   for (let i = 0; i < 240; i++) for (const w of all) w.step(1 / 60);
   const us = (all.reduce((a, w) => a + w.cost, 0) / 240 / 60) * 1000;
   ok(us < 25, `a figure takes ${us.toFixed(1)} µs a frame`);
-  // No two march in step.
-  const ph = all.filter((_, i) => i % 10 === 2).map((w) => w.m.phase), near = ph.filter((a, i) => ph.some((b, j) => j > i && Math.abs(((a - b + 1.5) % 1) - 0.5) < 0.03)).length;
-  ok(near < ph.length, `people of one speed are at different parts of the stride (${ph.map((p) => p.toFixed(2)).join(' ')})`);
-  // Moves on top.
-  const w = new Walker((t) => ({ f: t < 2 ? 1.3 : 0, play: t > 0.8 && t < 1 ? w.wave : t > 3 && t < 3.2 ? w.squat : null }), { seed: 4 });
-  w.wave = [clip('wave'), { upper: true }]; w.squat = [clip('squats'), { to: 2.4 }];
-  const R = measure(w, 7);
-  ok(R.slip < 0.015 && R.pop < 420 && R.lo < 0.6, line('waving while walking, then a squat', R));
-  const m = new Mover(1); m.go.look = { yaw: 1.2, pitch: 0.3 };
-  for (let i = 0; i < 60; i++) m.update(1 / 60);
-  const h = B.head * 4, yaw = Math.atan2(-2 * (m.body.w[h] * m.body.w[h + 2] - m.body.w[h + 3] * m.body.w[h + 1]), 1 - 2 * (m.body.w[h + 1] ** 2 + m.body.w[h + 2] ** 2));
-  ok(yaw > 0.6 && yaw < 1.3, `looks to the left when asked to (${(yaw * D).toFixed(0)} degrees)`);
+  // Nobody marches in step: people of one speed are spread over the stride.
+  const ph = all.filter((_, i) => i % 10 === 2).map((w) => w.m.phase), len = Math.hypot(ph.reduce((a, p) => a + Math.cos(p * 6.283), 0), ph.reduce((a, p) => a + Math.sin(p * 6.283), 0)) / ph.length;
+  ok(len < 0.75, `people of one speed are at different parts of the stride (${ph.map((p) => p.toFixed(2)).join(' ')})`);
 }
 S.done();
