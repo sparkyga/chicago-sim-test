@@ -12,7 +12,8 @@ import { SHIP } from '../../src/landmarks/beachhouse/plan';
 import { at, DECK_Y, fromHome, TIERS } from '../../src/landmarks/wrigley/plan';
 import { boardAt } from '../../src/landmarks/wrigley/outfield';
 import { rowS, rowY } from '../../src/landmarks/wrigley/seats';
-import { WAVELAND } from '../../src/landmarks/hawk/places';
+import { LINCOLN, WAVELAND } from '../../src/landmarks/hawk/places';
+import { U } from '../../src/render/materials';
 import { Frame, YARDS } from '../../src/landmarks/strikeout/places';
 import { PLACES as NETS } from '../../src/landmarks/volley/court';
 import { dice, pause } from './boot.mjs';
@@ -81,9 +82,9 @@ const local = (id, seconds = 3) => async (s) => {
   return { length: seconds, at: () => q, with: () => [s.game.locals.people.root, ...[...s.game.sites.live].filter(([k]) => k === id).map(([, b]) => b.root)] };
 };
 /** Ballhawk: from the moment the ring shows under a ball that `want` likes until the second after. With `short` the figure stops that many metres before the spot and reaches; below 0 it is the throw back over the wall. */
-const hawk = (want, short = 0) => async (s) => {
-  const p = WAVELAND, H = s.game.hawk, K = ['KeyW', 'KeyS', 'KeyA', 'KeyD'], on = () => H.peek().round, seed = Math.random; Math.random = dice(41);
-  await take(s, 'Pick up the glove', p.chair[0] - 1, p.chair[1] - 1, { r: 2 });
+const hawk = (want, short = 0, p = WAVELAND) => async (s) => {
+  const H = s.game.hawk, K = ['KeyW', 'KeyS', 'KeyA', 'KeyD'], on = () => H.peek().round, seed = Math.random; Math.random = dice(41);
+  await take(s, p.park ? 'Play center field' : 'Pick up the glove', p.chair[0] - 1, p.chair[1] - 1, { r: 2 });
   const drive = () => {
     const R = on(), E = H.peek().eye, m = R.me, S = R.grab?.spot, to = (R.phase === 'air' || R.phase === 'loose') && S && R.T > 1.8 ? [S.x, S.z] : R.phase === 'lull' ? p.start : null, press = [];
     if (to) { const dx = to[0] - m.x, dz = to[1] - m.z, d = Math.hypot(dx, dz), a = E.yaw + E.off, f = -dx * Math.sin(a) - dz * Math.cos(a), r = dx * Math.cos(a) - dz * Math.sin(a); if (d > Math.max(0.45, R.left > 0.33 ? short : 0)) { if (f > d * 0.38) press.push('KeyW'); if (f < -d * 0.38) press.push('KeyS'); if (r > d * 0.38) press.push('KeyD'); if (r < -d * 0.38) press.push('KeyA'); } }
@@ -157,7 +158,9 @@ export const SCENES = {
   jetpack: ride('jetpack', ['Space', 'KeyW'], 1.6), async hang(s) { await ride('jetpack', ['Space'], 1.2)(s); keys(s, ['Space'], false); s.run(0.8); return { length: 2 }; },
   // games
   async bat(s) { await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2 }); const G = s.stage.scene.children.find((o) => o.name === 'ballgame').userData.batting; s.run(20, () => G.phase === 'pitch' && G.t > 0.12); return { length: 0.9, each(t) { s.input.set('Space', t > 0.18 && t < 0.3); } }; },
-  hawk: hawk((R) => R.n === 1), hawkfar: hawk((R) => R.n > 1 && Math.hypot(R.hit.spot.x - R.me.x, R.hit.spot.z - R.me.z) > 11), hawkdive: hawk((R) => R.n > 1, 2.0), hawkstretch: hawk((R) => R.n > 1, 1.6), hawkback: hawk(() => true, -1),
+  /** The secret at home plate: after dark, for those who know the driving range. */
+  async tee(s) { s.store.data.counts['rounds:drive'] = 1; const [x, z] = fromHome(2.1, 0); U.uNight.value = 1; try { await take(s, 'Tee it up', x + 0.3, z + 0.3, { r: 2 }); } finally { U.uNight.value = 0; } s.run(0.6); return { length: 2.4, each(t) { s.input.set('Space', t > 0.2 && t < 1.25); }, with: () => s.stage.scene.children.filter((o) => o.name === 'tee-club') }; },
+  hawk: hawk((R) => R.n === 1), hawkfar: hawk((R) => R.n > 1 && Math.hypot(R.hit.spot.x - R.me.x, R.hit.spot.z - R.me.z) > 11), hawkdive: hawk((R) => R.n > 1, 2.0), hawkstretch: hawk((R) => R.n > 1, 1.6), hawkback: hawk(() => true, -1), hawkpark: hawk((R) => R.left > 1.2 && Math.hypot(R.hit.spot.x - R.me.x, R.hit.spot.z - R.me.z) < 6, 0, LINCOLN), hawkparkback: hawk(() => true, -1, LINCOLN),
   strikeout: strike((d) => d.phase === 'set' && d.t > 0.05, 3), strikefield: strike((d) => d.phase === 'play' && d.play.spot?.t > 0.8, 2), strikebat: strike((d) => d.phase === 'wind' && d.t > 0.5 && d.n > 1, 2.2, true), strikehit: strike((d) => d.phase === 'pitch' && d.pitch.hit, 1.6, true),
   /** The two longer games at the plate. They are only on offer after a first round of practice. */
   async derby(s) { s.store.data.counts['rounds:homer'] ??= 1; await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2, answer: 2 }); s.run(6); return { length: 2.4 }; },
