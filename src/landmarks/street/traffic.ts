@@ -188,7 +188,7 @@ export class Traffic {
     if (b !== undefined) return b;
     const N = this.net, P = N.path(track), J = N.joint(N.way[track]), back = N.way[track] ^ 1, near: [number, number][] = [];
     if (J !== 65535 && N.first(back) >= 0) for (let m = 0; m < N.moves; m++) if (N.way[N.out[m]] === back && N.same[m] && N.turn[m] === AHEAD && N.sort[N.start[m]] !== BIKE) {
-      for (const [Q, s0, s1] of [[N.curve(m), Math.max(0, N.curve(m).len - 12), N.curve(m).len], [N.path(N.out[m]), 0, 8]] as [Path, number, number][]) for (let s = s0; s <= s1; s += 1) near.push([...at(Q, s, this.p)]);
+      for (const [Q, s0, s1] of [[N.curve(m), Math.max(0, N.curve(m).len - 12), N.curve(m).len], [N.path(N.out[m]), 0, 8]] as [Path, number, number][]) for (let s = s0; s <= s1; s += 1) near.push([...at(Q, s, this.p)]); // buses go straight on
     }
     for (b = 0; b < 4; b += 0.5) {
       let free = true;
