@@ -21,8 +21,8 @@ Titles and keys are yours; no two of a set should share a lead instrument, a key
 
 | Set | Tracks |
 | --- | --- |
-| A, weather and night | fog on the lake (bowls, soft horn; `sky="fog"`); storm (low cello, toms far away, tension without drums); heat (wurli, very slow, tape that sways); deep night in the streets (choir, organ breath, `hour="late"`, `after=40`); dusk in a busy street (electric piano and brushes, about 92) |
-| B, places and seasons | river and industry (marimba and drones, in 5); high in the air (strings, glass, wide chords that move in thirds); winter holidays (celesta, music box, own melody and not a carol; `days="holidays"`); opening day (organ and hand percussion, light groove); autumn park (clarinet, nylon guitar, in 3) |
+| A, weather and night | fog on the lake (bowls, soft horn; `sky="fog"`); storm (low cello, toms far away, tension without drums); heat (wurli, very slow, tape that sways); deep night in the streets (choir, organ breath, `hour="late"`, `after=40`; no electric piano with guitar, Porch Light has them); dusk in a busy street (electric piano and brushes, about 92) |
+| B, places and seasons | river and industry (marimba and drones, in 5); high in the air (glass and high strings, nothing low; not chords a third apart, High Rise has them); winter holidays (celesta, music box, own melody and not a carol; `days="holidays"`); opening day (organ and hand percussion, light groove); autumn park (clarinet, nylon guitar, in 3) |
 | C, doing things | small games (kalimba, shaker, light groove; `doing="game"`); riding fast (pulse in eighths, 108 to 112, `doing="ride"`); a second race, on land (`doing="race"`); fishing, the calmest of all (`doing="fish"`); a long strange one for after an hour (`after=60`, five minutes at most) and one very rare record (`disc=True, rare=.2`) |
 
 ## What changed since the first version of this note

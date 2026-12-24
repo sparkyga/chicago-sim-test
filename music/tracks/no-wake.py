@@ -2,7 +2,7 @@
 the bass goes down step by step and a flute rides one wave after another, up a fifth, up a little more, and back. In the end it lies at anchor again."""
 from studio import *
 
-t = Track("No Wake", bpm=156, meter=6, key="Bb major", seed=12, where="water lake:.5 river:.6", hour="", sky="clear cloud fog:.5", doing="ride walk:.7 fish", line="Five knots, and nobody minds")
+t = Track("No Wake", bpm=156, meter=6, key="Bb major", seed=12, where="water lake:.5 river:.6", hour="", sky="clear cloud fog:.5", doing="ride walk:.7 fish game:.4", line="Five knots, and nobody minds")
 t.breathe(4, 0.05)
 t.tempo((0, 146), (12, 154), (44, 156), (58, 142), (64, 118))
 

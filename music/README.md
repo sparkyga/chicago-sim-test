@@ -14,7 +14,7 @@ About 40 to 60 seconds; parts that did not change are not played again. `music/e
 
 1. **Idea, ten minutes, no code.** One sentence that says where one stands, at what hour, and what happens in the music. One motif of three to five notes that can be sung. A key, a tempo, three to five instruments. Look at the tables at the end for what is missing, and choose what no other track has: another key, another metre, another lead.
 2. **Copy** `tracks/first-light.py` (free, melodic), `tracks/late-train.py` (steady, layered) or `tracks/full-ahead.py` (a beat) to `tracks/<id>.py`. The file name, with dashes, is the id for ever: saves refer to it.
-3. **Chords and form first**, then the lead, then the bass, then what lies between. `python music/check.py` reads all scores in two seconds without playing them: mend rubs, low intervals and strangers there.
+3. **Chords and form first**, then the lead, then the bass, then what lies between. `python music/check.py` reads all scores in a few seconds without playing them: mend rubs, low intervals and strangers there.
 4. **Render**, read the checks, look at the picture, write down three things that a strict teacher would say, change them. At least three rounds. `--only felt pad` plays parts by themselves.
    Then ask the ear for every ten seconds (`ear.py --long`) and look at what falls behind.
 5. Commit the score, the MP3 and the JSON together. Each track has its own three files, so composers never touch the same one.

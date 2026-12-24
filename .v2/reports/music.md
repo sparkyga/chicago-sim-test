@@ -1,25 +1,69 @@
-# Music: studio, player, first eight songs
+# Music: studio, player, ten songs
 
-Branch `claude/v2-music`. For composers: `.v2/reports/music-1.md` and `music/README.md`. For builders: "Music" in `docs/building.md`.
+Branch `claude/v2-music`. Composers read `.v2/reports/music-1.md` and `music/README.md`. Builders read "Music" in `docs/building.md`.
 
 ## What there is
 
-- **Studio** (`music/`): 40 instruments and places in numpy, rooms, a desk that measures and sets levels, a master, checks that stop a bad file, a picture of every track, and `ear.py`, a second opinion from networks trained on what people said about music. Nothing of it runs in the game. The same score gives the same MP3, byte for byte (tried from an empty folder).
-- **Eight songs**, 17 MB in all (24 will be about 50 MB). Every file passes every check.
+- **Studio** (`music/`, Python): 44 instruments and drums, 8 sounds of places, rooms and effects, a desk that measures and sets levels, a master. `render.py <id>` plays a score, checks it, draws a picture and writes the MP3 for the game only if no limit is broken. `check.py` reads all ten scores in four seconds without playing them. `ear.py` gives a second opinion from networks that were trained on what people said about music. None of it runs in the game.
+- **Ten songs** in `public/music`, 21 MB in all, 2:29 to 3:13 long. Each has a score in `music/tracks/` and its places and hours in `src/core/songs/`.
+- **Player** (`src/core/music.ts`, `src/game/soundtrack.ts`): chooses by place, hour, weather, season, what one does, how long one has played, and chance. Never one of the last eight, one to five minutes of only the city in between, longer at night. A race cuts in with its own song. Places with music of their own silence it (Music Box, organ at Wrigley Field, carousel). It steps back for speech and fanfares and is muffled behind walls. A song is loaded when it begins, never before; with music off nothing is loaded.
+- **Settings** "Music": on, volume, how often, show title. **Journal** page "Music": songs one has heard can be played, the others say where they wait.
 
 | Song | Where and when | What happens | liking | making |
 | --- | --- | --- | --- | --- |
-| First Light | lake, dawn | three notes up, one that hangs, a late step down; a cello asks it in the sun | 7.2 | 7.9 |
-| Side Street | houses, afternoon | nylon guitar walks, clarinet hums a tune five bars long | 7.3 | 8.2 |
-| Long Shadows | park, golden hour | the trailer's tune at half speed: three notes, a line, all of it once, a cloud, forgotten again | 7.5 | 8.2 |
-| Late Train | the L, night | muted guitar counts in sevens over wheels in fours, a far trumpet, a cello that falls by half steps | 7.6 | 8.1 |
-| Rain Delay | rain | one E flat drips from first to last bar, the chords under it wander to E major and back | 7.4 | 7.9 |
-| Lake Effect | snow | a tune that only falls over a piano that only climbs; choir and one violin in the middle | 7.1 | 7.9 |
-| No Wake | on the water | in six; at anchor the bass never moves, under way it goes down step by step | 7.3 | 8.0 |
-| Full Ahead | races | the trailer's band at 126, everybody from the first bar | 7.7 | 8.4 |
+| First Light | lake, dawn | three notes up, one that hangs, a late step down; a cello asks it in the sun | 7.23 | 7.87 |
+| Side Street | houses, afternoon | a nylon guitar walks, a clarinet hums a tune five bars long | 7.37 | 8.22 |
+| Long Shadows | park, golden hour | the trailer's tune at half speed: three notes, a line, all of it once, a cloud, forgotten again | 7.51 | 8.24 |
+| Porch Light | houses, night | electric piano asks, guitar answers; somebody walks past and whistles both as one tune | 7.37 | 8.15 |
+| High Rise | lake and park, night | every chord is a tower of fifths, the tune sinks from floor to floor | 7.32 | 8.01 |
+| Late Train | the L, night | a muted guitar counts in sevens over wheels in fours, a far trumpet, a cello that falls by half steps | 7.53 | 8.10 |
+| Rain Delay | rain | one E flat drips from first to last bar while the chords under it wander to E major and back | 7.29 | 7.95 |
+| Lake Effect | snow | a tune that only falls over a piano that only climbs; choir and one violin in the middle | 7.06 | 7.83 |
+| No Wake | on the water | in six; at anchor the bass never moves, under way it goes down step by step | 7.37 | 7.91 |
+| Full Ahead | races | the trailer's band at 126, everybody from the first bar | 7.71 | 8.35 |
 
-  For comparison, measured the same way: the trailer 7.7 and 8.4, ambient and soundtracks by people 6.8 to 7.0 and 7.3 to 7.5, the best tenth of them 7.6 and 8.2.
-- **Player** (`src/core/music.ts`, `src/game/soundtrack.ts`): chooses by place, hour, weather, season, what one does, how long one plays, and chance. Music for about 44 % of the time at "Often", never one of the last eight, silences of one to five minutes, longer at night. A race cuts in, a hall with music of its own (Music Box, organ at Wrigley Field, carousel) silences it, speech and fanfares push it back, walls muffle it. Streams a song when it begins and never before.
-  Settings "Music" (on, volume, how often, show title) and the page "Music" in the journal: heard songs can be played, the others say where they wait ("On the L, at night").
+The marks are the ear's. Measured the same way: the trailer 7.7 and 8.4, the middle of ambient, soundtracks and classical by people 6.8 to 7.2 and 7.3 to 7.5, the best tenth of them 7.6 and 8.2. The first versions of First Light and Late Train had 6.1 and 7.1, 6.9 and 7.0; both are written again from the first bar.
+
+Pictures: `music-late-train.jpg` and `music-high-rise.jpg` (notes, spectrum, loudness, balance, which bars are alike), `music-journal.jpg`.
 
 ## Decisions
+
+- **Two songs more than asked, both for a clear night.** The game runs on Chicago's clock. From four to midnight it is night for 61 % of the time over the year, 86 % in December, and only two of the first eight fitted that.
+- **The city keeps its own sounds.** Rain Delay has no rain in it and First Light no waves: the game makes them already. Only Late Train begins with twelve bars inside the train.
+- **Volume by measurement.** At the usual settings a song lies at about -35 LUFS, 7 dB above one's footsteps (-42) and 12 above birds and far traffic (-47). Beside engines it comes up by 3 dB; a boat at full speed (-29) is still louder.
+- **If nothing that fits is left**, the place is forgiven first, then fair weather, never the hour. After four more minutes the song from longest ago may come again. Without these rules rain would fall silent after one song.
+- **Off means off**, also for a song picked by hand. Whoever has a device that saves data gets only songs they pick.
+- **No radio in the vehicles.** Three stations need about four songs each that fit them. Ten songs in all are too few. It can come after the composers.
+- **No song is a record (`disc`) yet.** Eight records out of ten songs would leave two. See the end.
+- **The ear stays outside the repository** (4 GB, `ear.py --install`). It compares versions; it stops nothing. What stops a file are limits taken from 77 pieces by people, measured and not kept.
+
+## How it was tested
+
+- All 38 headless suites pass on the merged state (6:20), `music` with 44 checks of its own: a simulated day in many places (music 44 % of the time at "Often", 26 % "Now and then", 96 % "Always"), six hours in one place without running dry, races, halls, records, offline, Stop, Next, volume through zero.
+- Browser suites: `music` 15 and 3 (a song really sounds, ducks, fades, pauses with the page hidden, nothing is loaded when music is off), `sound` 8, `start` 15, `ui` 25, `jobs` 15, `golf` 12, `range` 10, `lawn` 12, `murmur` 7, all passed. `wrigley` 22 of 23: "a bike rides in through the service gate onto the field (x -382)" fails in the same way on the common branch at 3baba82, so it is not from here.
+- `tsc` and the data tests pass. Every song passes every check of the studio. Late Train rendered from an empty folder gave the same file byte for byte.
+- Two critics read along. One read the scores like a teacher of composition, in two rounds; what it found is corrected in the scores. One read the player and found twelve faults; each is mended and has a check.
+
+## Wrong or approximate (for LOG.md)
+
+- **Nobody has listened to anything.** The music was judged by its scores, by measurement and by networks.
+- The instruments are computed. Weakest: a horn alone sounds a little like an organ, the choir on "oo" is nearly a pad.
+- Few songs for some moments. By day fog, the boat, the L, high in the air and fishing have two, houses and busy streets three. Whoever stays there hears the first one again after about twenty minutes.
+- Tested only in Chromium. Safari, iPhone and Firefox are written by the book and not tried: whether the first touch frees both players on an iPhone, and that other apps' music plays on.
+- On the loudspeaker of a phone the songs lose 2.5 to 4.8 LU, mostly bass. The trailer loses 5.0.
+- "The first snow" is any snow in November and December. Streets count as busy by a list of names.
+
+## What others must know
+
+- An act names its moment with `music: 'fish' | 'game' | 'race' | 'ride' | 'walk' | 'none'`; `game` in an act is enough for a small game. What is not an act pushes a question to `g.music.ask`.
+- A place with music of its own calls `audio.own()` every frame. `g.music.deck.duck?.(seconds)` only makes it step back.
+- Records: `g.music.discs`, `g.music.unlock(id)`. A song becomes a record with `disc=True` in its score, and then never plays by chance before it is found.
+- `tests/browser/lib.cjs` no longer reports the ended download of a song as a failed request. A stopped song ends its download on purpose. Everything else is reported as before.
+- Files of others that I changed: `wrigley/game/crowd.ts` (the organ), `jobs/{run,buoys,rings,sprint}.ts` and `lawn/{golf,range}.ts` (one word each for the kind of moment), `ui/style.css` (the title), `ui/options.ts` (credits), `docs/building.md`, `README.md`.
+- The suite `animals` once failed in a check of the flocks and passed alone and in the last full run; on the common branch another check of it failed once. It depends on chance.
+
+## What the lead should decide
+
+1. **Let a person listen before twenty more songs are made**, best of all the owner: Porch Light, Late Train and Side Street, about eight minutes. A change to an instrument reaches every song that uses it, but each of them then has to be rendered, checked and balanced again. That is cheap now and expensive with thirty songs.
+2. **Records.** The job "Day jobs" needs eight songs with `disc`. Let the composers mark eight of theirs and start that job after them.
+3. Composers: the three sets in `music-1.md`. Most missing are houses and busy streets by day, clear nights, fog, fishing and the L by day.
