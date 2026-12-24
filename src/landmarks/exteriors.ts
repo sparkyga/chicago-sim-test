@@ -10,7 +10,7 @@ import * as D from './exteriors/houses';
 import { clear, clearWall, group, shell } from './exteriors/kit';
 import * as L from './exteriors/lakeview';
 import { birds, dogBeach, station } from './exteriors/lakeside';
-import { arcades, lathrop } from './exteriors/lathrop';
+import { arcades, lathrop, play } from './exteriors/lathrop';
 import * as A from './exteriors/lincolnpark';
 import * as N from './exteriors/monuments';
 import * as O from './exteriors/northside';
@@ -92,6 +92,7 @@ export function exteriors(g: Game) {
   group(g, 'northpond', 949, -980, 170, Q.northPond, Q.shelter);
   g.world.clearing([[-2540, -1356], [-2350, -1356], [-2350, -970], [-2540, -970]], { trees: false, furniture: false, cars: false, earth: true }); // the map has the years when it was repaired
   group(g, 'lathrop', -2412, -1164, 'chunk', lathrop(-1235, -1095), arcades);
+  group(g, 'lathropplay', -2455, -1122, 170, play);
   group(g, 'lathropnorth', -2430, -1262, 'chunk', lathrop(-1290, -1235));
   group(g, 'lathropfar', -2430, -1320, 'chunk', lathrop(-1360, -1290));
   group(g, 'lathropsouth', -2410, -1050, 'chunk', lathrop(-1095, -960));

@@ -1,6 +1,7 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { inRing } from '../../world/collision';
+import { bench } from './garden';
 import { spread, walk } from './houses';
 import { box, SERIF, write, type Kit } from './kit';
 import type { XZ } from './roofs';
@@ -60,4 +61,19 @@ export function arcades(k: Kit) {
     for (const f of [0, Math.PI]) { const e = u * 0.5; D.box((f ? -1 : 1) * (X + 0.04), 3.62, f ? e : -e, 0.07, 0.56, 0.01, STONE); p.board(3.3, 0.46, (c, w, h) => { box(c, 0, 0, w, h, '#ddd3bc'); write(c, 'JULIA C. LATHROP HOMES', w / 2, h / 2, w * 0.9, h * 0.52, '#4e4638', { font: SERIF, weight: 700 }); }, (f ? -1 : 1) * (X + 0.07), T - 0.34, 0, { a: f, px: 120, key: 'lathrop' }); }
   }
   for (const [pts, w] of [[[[-2400.8, -1180.6], [-2436, -1180.6]], 1.7], [[[-2400.8, -1147.4], [-2434.5, -1147.4]], 1.7], [[[-2403, -1189.8], [-2440, -1189.8]], 1.4], [[[-2403, -1137], [-2434.5, -1137]], 1.4], [[[-2415, -1112], [-2450, -1112]], 1.7], [[[-2417, -1212], [-2450, -1212]], 1.7]] as [XZ[], number][]) walk(k, pts, w);
+}
+
+/** The playground in the south court: a tower with a slide, swings, two animals on springs, benches for whoever has to wait. */
+export function play(k: Kit) {
+  const RED = 0xc8452f, BLUE = 0x2f6fb0, YEL = 0xeab53a, GREY = 0x8f979b;
+  const p = k.at(-2455, -1130, 0.12), D = p.draw, H = 1.45, y = 0.02;
+  for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { D.cyl(x, z, -0.2, 3.1, 0.07, 0.07, 8, RED, G); p.post(x, z, 0.09, 0, 3.1); } p.floor(-1.05, -1.05, 1.05, 1.05, H, 0x6f7a80, M.CHECKER, 0.12);
+  for (const s of [1, -1]) { D.quad([-1.3, 2.9, s * 1.3], [1.3, 2.9, s * 1.3], [0, 3.9, 0], [0, 3.9, 0], BLUE, 0, true); D.quad([s * 1.3, 2.9, 1.3], [s * 1.3, 2.9, -1.3], [0, 3.9, 0], [0, 3.9, 0], 0x3a7cc0, 0, true); }
+  p.rail(-1, H, 1, 1, H, 1, 0.9, YEL); p.rail(-1, H, -1, -1, H, 1, 0.9, YEL); p.stairs(0, y, -3.1, 0, H, -1.05, 1.1, GREY, CUT); for (const s of [1, -1]) D.beam([s * 0.6, y + 0.9, -3.1], [s * 0.6, H + 0.9, -1.05], 0.05, YEL);
+  const slide = (t: number): [number, number] => [1.05 + t * 3.3, H * Math.pow(1 - t, 1.25) + 0.16]; for (let i = 0; i < 9; i++) { const [a, b] = [slide(i / 9), slide((i + 1) / 9)]; D.quad([a[0], a[1], 0.36], [b[0], b[1], 0.36], [b[0], b[1], -0.36], [a[0], a[1], -0.36], YEL, G, true); for (const s of [1, -1]) D.beam([a[0], a[1] + 0.1, s * 0.4], [b[0], b[1] + 0.1, s * 0.4], 0.13, 0xd9a22c, G); const q = [[a[0], a[1], 0.36], [b[0], b[1], 0.36], [b[0], b[1], -0.36], [a[0], a[1], -0.36]].map((v) => p.world(v[0], v[1], v[2])); p.floors.quad(q[0], q[1], q[2], q[3], 0.1); }
+  // Swings, two of them for the very small.
+  const s = k.at(-2455, -1115.5, 0.1), E = s.draw, L = 7.2, T = 2.5; for (const e of [-L / 2, 0, L / 2]) { for (const x of [1.1, -1.1]) { E.beam([x, -0.1, e], [0, T, e], 0.09, BLUE, G); s.post(x, e, 0.1, 0, 1.6); } } E.beam([0, T, -L / 2 - 0.15], [0, T, L / 2 + 0.15], 0.1, RED, G);
+  for (const [i, z] of [-2.6, -1.0, 1.0, 2.6].entries()) { const a = 0.05 * (i % 2 ? 1 : -1), low = i > 1 ? 0.62 : 0.5; for (const e of [0.22, -0.22]) E.beam([0, T, z + e], [a * 6, low, z + e], 0.02, GREY); if (i > 1) { E.box(a * 6, low + 0.02, z, 0.3, 0.06, 0.42, YEL); E.box(a * 6 - 0.14, low + 0.17, z, 0.05, 0.3, 0.42, YEL); E.box(a * 6 + 0.14, low + 0.2, z, 0.05, 0.12, 0.42, YEL); } else E.box(a * 6, low, z, 0.2, 0.04, 0.5, 0x26282a); }
+  for (const [x, z, c, a] of [[-2449.5, -1124.5, 0x3f9a5a, 0.6], [-2447.6, -1121.4, 0xd8742c, -0.5]]) { const v = k.at(x, z, a), S = v.draw; for (let i = 0; i < 5; i++) S.cyl(0, 0, i * 0.07, i * 0.07 + 0.04, 0.12, 0.12, 9, GREY); S.tube([[-0.42, 0.62, 0], [-0.1, 0.56, 0], [0.24, 0.62, 0], [0.42, 0.86, 0]], [0.1, 0.17, 0.15, 0.09], 8, c, G); S.ball(0.5, 0.95, 0, 0.15, 0.12, 0.11, 8, c, G); S.beam([0.3, 0.86, -0.25], [0.3, 0.86, 0.25], 0.04, YEL); for (const e of [1, -1]) S.beam([0.44, 1.02, e * 0.05], [0.4, 1.14, e * 0.07], 0.04, c); v.post(0, 0, 0.3, 0, 1); }
+  bench(k, -2463.5, -1131, 0); bench(k, -2463.5, -1117, 0);
 }
