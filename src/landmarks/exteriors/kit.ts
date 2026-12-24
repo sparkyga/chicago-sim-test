@@ -108,7 +108,7 @@ export class Place extends Builder {
    *  metres along z from its middle, the best first, where arms divide it or it is short. */
   seat(w: number, h = SEAT, places?: number[]) {
     const [x, y, z, a] = this.turned, [X, Y, Z] = this.world(x, y, z);
-    this.kit.ends.push(seat({ x: X, y: Y + h - SEAT, z: Z, yaw: this.a + a - Math.PI / 2, half: w / 2, places })); return this;
+    this.kit.gone.push(seat({ x: X, y: Y + h - SEAT, z: Z, yaw: this.a + a - Math.PI / 2, half: w / 2, places })); return this;
   }
   /** Something to land on: the volume under a pitched roof with its ridge from a to b, `half` metres from ridge to eaves. `hip`
    *  is the length of the slope at the ends, 0 for gables. */
