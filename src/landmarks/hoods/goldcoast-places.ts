@@ -73,3 +73,16 @@ export function places(g: Game) {
   repave(g, [[1899.2, 1600.4], [1904.8, 1600.2], [1905.0, 1605.6], [1899.8, 1605.8]], { [K.LAWN]: K.BRICKS, [K.GRASS]: K.BRICKS }, true); repave(g, [[1918.6, 1581.6], [1921.4, 1581.6], [1921.4, 1587.2], [1918.6, 1587.2]], { [K.LAWN]: K.BRICKS, [K.GRASS]: K.BRICKS }, true);
   g.world.lamps(LAMPS, 0.7); g.world.clearing([[1906.5, 1588.5], [1935, 1588.5], [1936.5, 1616], [1909, 1616.5]], { cars: false }); // the playground stands where the map has a few trees on the rubber
 }
+
+/** Brick heads on the roofs where the ladders out of the light wells arrive. Those ladders were measured for the taller roofs of the survey; these stand as high as they
+ *  need, or a ladder finds no wall and nobody gets out. Foot of the wall (x, z), the way up over it as a yaw, roof, top, width and depth. */
+const HEADS: [number, number, number, number, number, number, number][] = [
+  [1696.74, 1186.58, 0.0245, 15.37, 17.3, 1.5, 1.4], [1801.34, 1280.71, 1.4545, 20.41, 24.4, 1.7, 1.7], [1856.89, 1618.77, -1.6485, 14.34, 15.4, 1.4, 1.3], [2068.74, 2005.37, 0.0168, 17.01, 18.4, 1.5, 0.7],
+];
+export const heads = HEADS.map(([x, z, yaw, roof, top, w, d]) => (k: Kit) => {
+  {
+    const fx = -Math.sin(yaw), fz = -Math.cos(yaw), X = x + fx * 0.06, Z = z + fz * 0.06, p = k.wall(X + (fz * w) / 2, Z - (fx * w) / 2, X - (fz * w) / 2, Z + (fx * w) / 2, roof), S = p.draw, h = top - roof, q: [number, number][] = [[0, w / 2], [0, -w / 2], [-d, -w / 2], [-d, w / 2]];
+    S.box(-d / 2, h / 2 - 0.3, 0, d, h + 0.6, w, 0x7d5a4a, M.BRICK, 'b'); S.box(-d / 2, h - 0.05, 0, d + 0.1, 0.1, w + 0.1, 0xb8b0a0, M.CONCRETE);
+    p.block(q, -0.3, h); const v = q.map(([a, b]) => p.world(a, h, b)); p.floors.quad(v[0], v[1], v[2], v[3], 0.2, 6);
+  }
+});
