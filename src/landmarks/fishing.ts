@@ -451,7 +451,7 @@ class Fishing {
 
   /** Seen from inside, the head is in the way. It keeps its shadow. */
   private behead(on: boolean) {
-    const head = (this.g.avatar as unknown as { parts: Record<string, THREE.Object3D> }).parts.head;
+    const head = this.g.avatar.part('head');
     head.traverse((o) => { if (o instanceof THREE.Mesh) { o.userData.mat ??= o.material; o.material = on ? GHOST : o.userData.mat; } });
   }
 
