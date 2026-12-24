@@ -41,7 +41,15 @@ Changed for others, all small: `Kit.part` in `exteriors/kit.ts` (a piece that mo
 
 ## Tests
 
-TESTS
+The code is that of 3ec1b340.
+
+- New: headless `gap` 39 of 39 (every wait from 0 to 40 s, 30, 60 and 144 frames, leaving at eight moments in three ways, race on and race start, bus, traffic). It ran three times on the last code, 18 openings with traffic. Browser `gap` 9 of 9: 31,000 triangles and 10 draw calls for the open bridge, card and buttons on a phone both ways.
+- `meet-shows` has the scenes `gap`, `gapair` and `gapwet`; those pass.
+- `river`: Cortland Street passes everything. The suite fails at other bridges since the new street data, on the common branch as well: steps at North Avenue and Fullerton, walks that do not lead across at Damen, North, Ashland and both Division bridges. On this branch alone, before that data, it was 10 of 10.
+- **The full headless run was not finished.** It was stopped at 13 of 108 suites when the branch was merged. 12 of those passed. `bloomingdale` fails (Leavitt, 3.7 m of headroom), on the common branch as well. `airraces` passes. The conductor ran `courses`.
+- `pins`, `people`, `visit` and `fronts` passed before the last merges.
+- Browser: `walk` 7 of 7. `terrain` 5 of 7 (railings: only 6 tried; the beach shelves), not compared with the common branch. `exteriors`, `rides`, `places` and `street` ran out of time on a busy machine and gave no result; `ride`, `races`, `sidewalk` and `phone` were not run.
+- One check was changed: `river` allows this bridge 12 draw calls instead of 6, as the brief does.
 
 ## Weak spots, for `LOG.md`
 
