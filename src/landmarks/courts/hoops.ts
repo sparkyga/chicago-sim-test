@@ -6,6 +6,7 @@ import type { Prompts } from '../../core/prompts';
 import type { Act, Game } from '../../game/game';
 import { EYE, HEIGHT, RADIUS } from '../../player/player';
 import { U } from '../../render/materials';
+import type { Shape } from '../../world/build/shape';
 import { Ball, bank, helped, kindly, R, rebound, type Bank, type Ground, type Hoop } from './ball';
 import { basketball, Cast, cityball } from './cast';
 import { Cues, PULL, WORDS, type Word } from './cue';
@@ -50,6 +51,8 @@ export interface Yard {
   /** A train goes by: 0 to 1. */
   rumble: () => number;
 }
+/** More things that move, drawn along with the balls of a yard, and simple shapes for the shadows of some of them. */
+export interface Parts { parts: ((S: Shape) => void)[]; shades: [number, (S: Shape) => void][] }
 /** Which sign is which in the cues of a yard. Later ones lie on top. */
 export const CUE = { X: 0, SPOT: 1, LETTER: 6, NAME: 14, SHADE: 24, ARC: 25, TALLY: 26, WORD: 27 } as const;
 const SIGNS = [7, 5, 5, 5, 5, 5, ...new Array<number>(18).fill(7), 1, 0, 4, 6];
@@ -167,7 +170,7 @@ export class Hoops {
 
   // ------------------------------------------------------------------ yards --
   /** The courts of a group have appeared. `more` balls belong to people. Gives what to add to the scene. */
-  open(group: Group, more = 0, rumble: () => number = () => 0): { yard: Yard; meshes: THREE.Mesh[]; close: () => void } | null {
+  open(group: Group, more = 0, rumble: () => number = () => 0, extra: Parts = { parts: [], shades: [] }): { yard: Yard; meshes: THREE.Mesh[]; close: () => void } | null {
     const courts = group.courts.filter((c) => c.kind <= HALF);
     if (!courts.length) return null;
     const W = this.g.world, hoops = courts.flatMap((c) => c.hoops), on = (x: number, z: number) => courts.find((c) => c.off(x, z) === 0), n = courts.length + more;
@@ -179,11 +182,11 @@ export class Hoops {
     const home = balls.map((_, i): V3 => { const c = courts[min(i, courts.length - 1)], p = PARKS.find((q) => q.id === group.id && q.court === i), [x, z] = p ? parkSpot(p, c, 'ball') : c.world(c.kind === HALF ? -0.4 * c.l : 0.9, i % 2 ? 1.7 : -1.4); return [x, c.at(x, z) + R, z]; });
     const y: Yard = {
       id: group.id, group, courts, hoops, balls, home, ground, rumble, crew: [], turn: balls.map((_, i) => new THREE.Quaternion().setFromEuler(new THREE.Euler(i * 1.7 + 0.5, i * 2.3, 0.4))),
-      cast: new Cast([basketball(28), cityball(28), ...balls.map((_, i) => basketball(i < courts.length ? 12 : 18, i < courts.length ? undefined : WORN[i % WORN.length]))], group.x, group.z, [0, 1, ...balls.map((_, i) => i + 2)].map((i) => [i, basketball(6)])), cues: new Cues(SIGNS),
+      cast: new Cast([basketball(28), cityball(28), ...balls.map((_, i) => basketball(i < courts.length ? 12 : 18, i < courts.length ? undefined : WORN[i % WORN.length])), ...extra.parts], group.x, group.z, [...[0, 1, ...balls.map((_, i) => i + 2)].map((i): [number, (S: Shape) => void] => [i, basketball(6)]), ...extra.shades.map(([i, f]): [number, (S: Shape) => void] => [n + 2 + i, f])]), cues: new Cues(SIGNS),
     };
     high = y.courts[0].y(0, 0) + 1;
     balls.forEach((b, i) => { b.place(...home[i]); b.still = true; if (i < courts.length) y.cast.put(i + 2, ...home[i], y.turn[i]); else y.cast.hide(i + 2); });
-    y.cast.hide(0); y.cast.hide(1);
+    y.cast.hide(0); y.cast.hide(1); extra.parts.forEach((_, i) => y.cast.hide(n + 2 + i));
     y.cues.mesh.visible = false;
     if (!this.arms) this.dress(group.x, group.z);
     y.cast.mesh.userData.yard = y; y.cast.mesh.userData.hoops = this; // for the tests
@@ -577,7 +580,7 @@ export class Hoops {
       if (far) continue;
       for (const p of y.crew) p.tick(dt);
       const mine = on && y === this.yard, own = mine && this.ball && this.i >= 0 ? this.i : -1;
-      y.cast.range(mine ? 0 : y.cast.ends[1], y.cast.ends[y.balls.length + 1]);
+      y.cast.range(mine ? 0 : y.cast.ends[1], y.cast.ends[y.cast.ends.length - 1]);
       for (let i = 0; i < y.balls.length; i++) {
         const b = y.balls[i], my = i === own, free = !my || this.state === 'loose';
         if (this.led.has(b)) continue; // somebody holds it
@@ -625,6 +628,7 @@ export class Hoops {
       if (q.what === 'rim') { sound.rim(q.speed, n); if (s) s.iron = true; NETS.uSwish.value.set(q.hoop!.x, q.hoop!.z, 0.1, 0.16); if (q.speed > 2.5) shake(q.hoop!, min(0.5, q.speed * 0.06)); }
       if (q.what === 'board') { sound.board(q.speed, n); if (s) s.glass = true; }
       if (q.what === 'post') sound.post(q.speed, n);
+      if (q.what === 'fence') sound.fence(q.speed, n);
       if (q.what === 'net') { sound.net(n, !!(y.courts.find((c) => c.hoops.includes(q.hoop!))!.flags & CHAIN), s ? (s.iron ? 2 : s.glass ? 1 : 0) : 0); NETS.uSwish.value.set(q.hoop!.x, q.hoop!.z, 0.05, 1); if (s && s.hoop === q.hoop) this.over(s, true); }
     }
     b.touches.length = 0;

@@ -22,8 +22,12 @@ export interface Ground {
   y: (x: number, z: number) => number;
   /** 1 on asphalt, less on grass or snow. */
   bounce: (x: number, z: number) => number;
+  /** Chain-link around it. */
+  walls?: Wall[];
 }
-export type Touch = 'floor' | 'rim' | 'board' | 'post' | 'net';
+/** A piece of fence: where it begins, its direction and length, and how high it goes in the world. */
+export interface Wall { x: number; z: number; ux: number; uz: number; l: number; top: number }
+export type Touch = 'floor' | 'rim' | 'board' | 'post' | 'net' | 'fence';
 
 export class Ball {
   x = 0; y = R; z = 0;
@@ -77,6 +81,17 @@ export class Ball {
       const ox = this.x - h.x, oz = this.z - h.z, top = this.y - h.y;
       if (ox * ox + oz * oz > 9 || top > 1.4) continue;
       this.around(h, ox, oz, top, y0 - h.y);
+    }
+    if (this.ground.walls) for (const w of this.ground.walls) {
+      const dx = this.x - w.x, dz = this.z - w.z, d = dx * -w.uz + dz * w.ux;
+      if (d > R || d < -R || this.y > w.top + R) continue;
+      const t = dx * w.ux + dz * w.uz;
+      if (t < -0.05 || t > w.l + 0.05) continue;
+      // It gives, and takes most of the speed.
+      const s = d < 0 ? -1 : 1, nx = -w.uz * s, nz = w.ux * s, k = R - d * s;
+      this.x += nx * k; this.z += nz * k;
+      const v = this.hit(nx, 0, nz, 0.34, 0.3);
+      if (v > 0.4) this.note('fence', v, null);
     }
     const g = this.ground.y(this.x, this.z);
     if (this.y - R <= g) this.floor(g);

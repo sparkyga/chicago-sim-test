@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Shape } from '../../world/build/shape';
 import { Ball, type Hoop } from './ball';
-import { basketball, Cast, cityball } from './cast';
+import { basketball, cityball, type Cast } from './cast';
 import type { Hoops, Yard } from './hoops';
 
 const { cos, sin, PI } = Math;
@@ -27,21 +27,25 @@ const knob = (S: Shape) => { S.tube([[-0.006, 0, 0], [0.012, 0, 0]], [0.036, 0.0
 export const BED: [number, number, number][] = [[0, 0.615, 0], [0.122, 0.45, 0.122], [-0.122, 0.45, 0.122], [0.122, 0.45, -0.122], [-0.122, 0.45, -0.122]];
 const Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), X = new THREE.Vector3(1, 0, 0);
 
-/** The crates with their balls and the timer, all in one draw call: beside the bench, or set out on the court. */
+/** What the crates, their balls and the timer look like, for the cast of a yard; and the simple shapes that throw their shadows. */
+export const RACK: { parts: ((S: Shape) => void)[]; shades: [number, (S: Shape) => void][] } = {
+  parts: [...Array.from({ length: ALL }, (_, i) => (i % EACH === EACH - 1 ? cityball(12) : basketball(10))), ...COLORS.map((c) => (S: Shape) => { crate(S, 0, c, true); crate(S, TALL + 0.004, c, false); }), timer, knob],
+  shades: [...Array.from({ length: ALL }, (_, i): [number, (S: Shape) => void] => [i, basketball(6)]), ...COLORS.map((_, i): [number, (S: Shape) => void] => [ALL + i, (S) => S.box(0, TALL, 0, WIDE, TALL * 2, WIDE, 0)])],
+};
+
+/** The crates with their balls and the timer: beside the bench, or set out on the court. They are drawn with the balls of the yard, as its parts from `first` on. */
 export class Rack {
-  readonly cast: Cast;
   readonly balls: Ball[];
   /** Which balls are on their own: thrown, not lying in a crate any more. */
   readonly loose = new Set<number>();
   private turn: THREE.Quaternion[];
   /** Where the crates stand and how they are turned (0 points east, as models have it). */
   readonly at: { x: number; y: number; z: number; a: number }[] = [];
-  constructor(private H: Hoops, private y: Yard) {
-    const draw = Array.from({ length: ALL }, (_, i) => (i % EACH === EACH - 1 ? cityball(12) : basketball(10)));
-    this.balls = draw.map(() => new Ball(y.hoops, y.ground));
-    this.turn = draw.map((_, i) => new THREE.Quaternion().setFromEuler(new THREE.Euler(i * 1.3, i * 2.1, i * 0.7)));
-    this.cast = new Cast([...draw, ...COLORS.map((c) => (S: Shape) => { crate(S, 0, c, true); crate(S, TALL + 0.004, c, false); }), timer, knob], y.group.x, y.group.z, [...draw.map((_, i): [number, (S: Shape) => void] => [i, basketball(6)]), ...COLORS.map((_, i): [number, (S: Shape) => void] => [ALL + i, (S) => S.box(0, TALL, 0, WIDE, TALL * 2, WIDE, 0)])]);
-    this.cast.mesh.userData.rack = this; // for the tests
+  private cast: Pick<Cast, 'put' | 'hide'>;
+  constructor(private H: Hoops, private y: Yard, first: number) {
+    this.balls = Array.from({ length: ALL }, () => new Ball(y.hoops, y.ground));
+    this.turn = this.balls.map((_, i) => new THREE.Quaternion().setFromEuler(new THREE.Euler(i * 1.3, i * 2.1, i * 0.7)));
+    this.cast = { put: (i, ...q) => y.cast.put(first + i, ...q), hide: (i) => y.cast.hide(first + i) };
   }
 
   /** Put the crates down, all of them full. */
@@ -74,7 +78,6 @@ export class Rack {
       this.cast.put(i, b.x, b.y, b.z, this.turn[i]);
     }
   }
-  dispose() { this.cast.dispose(); }
 }
 /** Five places round a ring: metres from its middle, and degrees to the side. The same everywhere, so that one record is fair. */
 export const RING_AT = 6, TURNS = [-75, -38, 0, 38, 75];

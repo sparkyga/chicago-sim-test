@@ -185,7 +185,12 @@ const netting = lambert({
   color: `int k = int(vN.z + 0.5);
     vec3 c = ${lin(0xf1eee4)};
     float a = 1.0;
-    if (k == 0 || k == 3) { // cotton or chain, knotted into diamonds
+    if (k == 4) { // a fence: diamonds as wide as a hand, an even veil from afar
+      vec2 q = vec2(vN.x + vN.y, vN.x - vN.y) * 0.7071;
+      float px = max(max(fwidth(q.x), fwidth(q.y)), 1e-4);
+      a = mix(max(cord(q.x, 0.085, px), cord(q.y, 0.085, px)), 0.27, smoothstep(0.16, 0.45, px));
+      c = ${lin(0x49534f)}; glow = skyAt(reflect(-V, n)) * 0.03;
+    } else if (k == 0 || k == 3) { // cotton or chain, knotted into diamonds
       vec2 q = vec2(vN.x + vN.y, vN.x - vN.y);
       float th = k == 3 ? 0.17 : 0.15;
       float px = max(max(fwidth(q.x), fwidth(q.y)), 1e-4);
@@ -295,10 +300,14 @@ export function plain(S: Shape, frame: number, n = 10) {
 /** Where the racket leans, in the court's frame: just outside the net post. */
 export const postAt = (c: Court) => c.w + Math.min(0.914, Math.max(0.12, Math.min(c.m[2], c.m[3]) - 0.15));
 
+/** Hands for whoever adds something to a group of courts, so that it is drawn along with it: `S` for what throws a shadow, `D` for the rest, both around the middle of the
+ *  group. `block` belongs around everything drawn into S: where it is, how wide and how high. `link` is a piece of chain-link from one foot to another. */
+export interface Hands { S: Shape; D: Shape; ox: number; oz: number; block(x: number, z: number, y: number, r: number, h: number, draw: () => void): void; link(a: number[], b: number[], lo: number, hi: number, at: number): void }
+
 export interface Look { near: THREE.Mesh; far: THREE.Mesh; nets: THREE.Mesh | null; solids: Solids; floors: Floors }
 
-/** Everything of a group of courts that stands still. */
-export function furnish(g: Group): Look {
+/** Everything of a group of courts that stands still. `more` adds what stands beside them. */
+export function furnish(g: Group, more?: (h: Hands) => void): Look {
   const ox = g.x, oz = g.z, pos: number[] = [], nrm: number[] = [], col: number[] = [], cuv: number[] = [], idx: number[] = [], floors = new Floors(), solids: Solids = { prisms: [], segs: [], posts: [] }, webs = new Webs();
   const scheme = (g.id * 7 + 3) % 5; // blue on green most often
   let v = 0;
@@ -370,6 +379,14 @@ export function furnish(g: Group): Look {
     for (const s of [-0.48, 0.48]) { D.box(0.34, 9.36, s, 0.42, 0.13, 0.5, 0x3a4042, 0, 'b'); D.quad([0.15, 9.285, s - 0.2], [0.54, 9.285, s - 0.2], [0.54, 9.285, s + 0.2], [0.15, 9.285, s + 0.2], 0xfff2d8, 1); }
     posts(x, z, y, 0.13, 9.4);
   }
+
+  more?.({
+    S, D, ox, oz, block(x, z, y, r, h, draw) { const from = S.idx.n; draw(); cast(x, z, y, r, h, from); },
+    link(a, b, lo, hi, at) {
+      const l = Math.hypot(b[0] - a[0], b[2] - a[2]), n = [(b[2] - a[2]) / l, 0, (a[0] - b[0]) / l], v = (p: number[], h: number, d: number) => webs.vert([p[0], p[1] + h, p[2]], n, [d / 0.075, h / 0.075, 4, 0], [1e5, 1e5, 0, 0]);
+      webs.quad(v(a, lo, at), v(b, lo, at + l), v(b, hi, at + l), v(a, hi, at));
+    },
+  });
 
   // Put it together: paving first, so that it alone can be shown from far away, and what throws a shadow last.
   const parts = [D.done(), S.done()], n = v + D.v + S.v, m = idx.length + parts[0].idx.length, P = new Float32Array(n * 3), N = new Int8Array(n * 4), K = new Uint8Array(n * 4), Q = new Float32Array(n * 4), I = new Uint32Array(m + parts[1].idx.length);

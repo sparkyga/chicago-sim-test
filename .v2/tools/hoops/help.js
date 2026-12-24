@@ -21,6 +21,10 @@ Object.assign(window, {
   again() { up(); for (let i = 0; i < 400 && H.state !== 'hands'; i++) { if (i > 90) stand(H.ball.x, H.ball.z); run(1 / 30); } },
   /** Five crates: begin and play so many balls with a good hand; stops `s` seconds into the next one. */
   crates(n = 0, s = 0) { if (!K.crates || H.round !== K.crates) K.play(); for (let i = 0; i < 6000 && K.crates.phase !== 'card' && !(K.crates.n >= n && K.crates.phase === 'hands'); i++) { sim.input.set('Space', K.crates.phase !== 'tones' && (H.state === 'hands' || (H.state === 'load' && H.move.t < 0.69))); run(1 / 60); } sim.input.set('Space', false); if (s) run(s); },
+  /** Look down on the court from `up` metres above it, north at the top. */
+  above(up = 42, x = C.x, z = C.z) { const y = C.y(0, 0) + up; stand(x, z); sim.advance(0.05); sim.game.act = { update() {}, view(_, c) { c.position.set(x, y, z); c.rotation.set(-Math.PI / 2, 0, 0); return true; } }; document.body.classList.add('bare'); },
+  /** Triangles and draw calls of the court and what belongs to it, and of all people who are drawn with the locals. */
+  cost() { const r = sim.stage.renderer, one = () => { sim.draw(); return [r.info.render.triangles, r.info.render.calls]; }, all = one(), o = sim.game.sites.live.get(`courts:${ID}`).root, q = sim.game.locals.people.root, arms = H.arms?.mesh; o.visible = false; const none = one(); o.visible = true; const v = q.visible; q.visible = false; const no = one(); q.visible = v; return { court: [all[0] - none[0], all[1] - none[1]], people: [all[0] - no[0], all[1] - no[1]], all, arms: arms?.visible }; },
   /** Go on until something is true, 40 seconds at most. */
   until(f, max = 40) { for (let t = 0; t < max && !f(); t += 1 / 30) run(1 / 30); return !!f(); },
   /** Where the map puts somebody who wants to play here, looking the way they would. */

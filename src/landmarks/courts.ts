@@ -2,11 +2,11 @@ import * as THREE from 'three';
 import type { Game } from '../game/game';
 import type { Room } from '../render/rooms';
 import { U } from '../render/materials';
-import { Corner, meet } from './courts/corner';
+import { Corner, meet, needs, setting } from './courts/corner';
 import { LIT, withCourts, type Court, type Group } from './courts/data';
 import { Hoops } from './courts/hoops';
 import { furnish } from './courts/look';
-import { PARKS, pin } from './courts/parks';
+import { LAY, on, PARKS, pin } from './courts/parks';
 import { shine } from './courts/shade';
 import { Tennis } from './courts/tennis';
 
@@ -43,25 +43,36 @@ export function courts(g: Game) {
     { const s = spots.filter((_, i) => PARKS[i].crates); g.games.add({ id: 'crates', name: 'Five crates', say: (n) => `${n} of 30`, medals: [10, 16, 22], top: 27, x: s[1].x, z: s[1].z, look: s[1].look, spots: s }); }
     g.games.add({ id: 'goat', name: 'Goat', say: (n) => `${n} of 6 regulars beaten`, medals: [1, 3, 6], x, z, look, spots });
     meet(g, groups);
+    // Room for benches, crates and boards, and for the fences.
+    for (const p of PARKS) {
+      const c = groups[p.id].courts[p.court], room = (u0: number, v0: number, u1: number, v1: number) => g.world.clearing([[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([u, v]) => c.world(...on(p, u, v))), { cars: false }), [bu, bv] = LAY.bench(p, c), [au] = LAY.board(p, c);
+      room(bu - 1.6, bv - 1, au + 0.9, bv + 1.1);
+      for (const { at } of p.fence ?? []) at.slice(1).forEach(([u, v], i) => { const [a, b] = at[i], l = Math.hypot(u - a, v - b), ku = ((v - b) / l) * 0.6, kv = ((u - a) / l) * 0.6; g.world.clearing([[a - ku, b + kv], [u - ku, v + kv], [u + ku, v - kv], [a + ku, b - kv]].map(([m, n]) => c.world(...on(p, m, n))), { cars: false }); });
+    }
+    g.quests.add({ id: 'heave', name: 'From another area code', what: 'Score from 40 feet or farther.', xp: 150, secret: true, hint: 'How far can you throw?' }, { id: 'shaken', name: 'Shaken, not missed', what: 'Score at Clybourn Park while a train goes by.', xp: 150, secret: true, hint: 'One ring in this city does not always hold still.' });
+    hoops.onShot.push((s, y) => {
+      if (s.made && s.far >= 12) g.quests.complete('heave'); else if (s.far >= 9) g.quests.hint('heave');
+      if (y.rumble() > 0.3) { if (s.made) g.quests.complete('shaken'); else g.quests.hint('shaken'); }
+    });
     for (const q of groups) {
       for (const c of q.courts) g.world.clearing(corners(c, 0.5));
       // Some of the masts were taken for trees by the laser survey.
       for (const [x, z] of q.masts) g.world.clearing([0, 1, 2, 3, 4, 5].map((i) => [x + Math.cos(i * 1.047) * 2.2, z + Math.sin(i * 1.047) * 2.2]), { furniture: false, cars: false });
       g.sites.add({ id: `courts:${q.id}`, x: q.x, z: q.z, r: 'chunk', build() {
-        const park = PARKS.find((p) => p.id === q.id), l = furnish(q), root = new THREE.Group(), ball = hoops.open(q, park ? 1 : 0), corner = park && ball ? new Corner(hoops, ball.yard, park) : null, rally = tennis.open(q), rooms = lights(q), cold = tennis.cold;
+        const park = PARKS.find((p) => p.id === q.id), place = park && setting(g, park, q), l = furnish(q, place?.draw), root = new THREE.Group(), extra = park && needs(park), ball = hoops.open(q, extra?.balls, () => corner?.rumble ?? 0, extra?.extra), corner: Corner | null = park && place && ball ? new Corner(hoops, ball.yard, park, place) : null, rally = tennis.open(q), rooms = lights(q), cold = tennis.cold;
         let on = false; // only a few boxes of light fit into the picture, so these are there only in the dark
         const lamps = (dark: boolean) => { if (dark === on) return; on = dark; if (dark) g.rooms.add(...rooms); else g.rooms.remove(...rooms); };
         root.add(l.near, l.far);
         if (l.nets) root.add(l.nets);
         if (ball) root.add(...ball.meshes);
-        if (corner?.meshes.length) root.add(...corner.meshes);
+        if (place) root.add(place.page);
         if (rally) root.add(...rally.meshes);
         return {
-          root, solids: l.solids, floors: l.floors,
+          root, solids: place ? { prisms: l.solids.prisms, segs: [...l.solids.segs, ...place.solids.segs], posts: [...l.solids.posts, ...place.solids.posts] } : l.solids, floors: l.floors,
           update: (dt, dist) => {
             corner?.update(dt, dist < FAR + q.r);
             if (rally && tennis.cold !== cold && !g.act) { g.sites.drop(`courts:${q.id}`); return; } // other clothes for the partner
-            const near = dist < FAR + q.r; l.near.visible = near; l.far.visible = !near; if (l.nets) l.nets.visible = near; lamps(U.uNight.value > 0.02); for (const r of rooms) r.level = 0.62 * U.uNight.value;
+            const near = dist < FAR + q.r; l.near.visible = near; l.far.visible = !near; if (l.nets) l.nets.visible = near; if (place) place.page.visible = dist < q.r + 40; lamps(U.uNight.value > 0.02); for (const r of rooms) r.level = 0.62 * U.uNight.value;
           },
           dispose: () => { lamps(false); ball?.close(); corner?.dispose(); rally?.close(); },
         };

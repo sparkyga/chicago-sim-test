@@ -7,6 +7,8 @@ export const sound = {
   rim(v: number, n: number) { const k = Math.min(1, 0.25 + v / 5) * n; audio.tone(418 + r() * 30, 0.11 * k, 0.42, 'triangle', 0, 0.001); audio.tone(1105 + r() * 60, 0.045 * k, 0.3, 'sine', 0, 0.001); audio.hiss(900, 1.4, 0.10 * k, 0.05, 0, 0.001); },
   board(v: number, n: number) { const k = Math.min(1, 0.3 + v / 6) * n; audio.tone(172, 0.22 * k, 0.13, 'triangle', 0, 0.002, 118); audio.hiss(640, 1, 0.28 * k, 0.07, 0, 0.001); },
   post(v: number, n: number) { audio.tone(232, 0.12 * Math.min(1, v / 5) * n, 0.5, 'triangle', 0, 0.001); },
+  /** Chain-link gives and rattles. */
+  fence(v: number, n: number) { const k = Math.min(1, 0.2 + v / 9) * n; for (let i = 0; i < 6; i++) audio.tone(1500 + r() * 1500, 0.018 * k, 0.07 + r() * 0.1, 'triangle', i * 0.022 + r() * 0.015, 0.001); audio.hiss(3600, 0.9, 0.13 * k, 0.2, 0, 0.004); audio.hiss(320, 0.8, 0.2 * k, 0.08, 0, 0.002); },
   /** `how`: 0 nothing but net, 1 off the board, 2 after some dancing on the ring. */
   net(n: number, chain: boolean, how = 0) {
     if (chain) { const m = how === 2 ? 5 : how ? 7 : 9; for (let i = 0; i < m; i++) audio.tone(2300 + r() * 2300 - how * 350, 0.028 * n, 0.10 + r() * 0.12, 'triangle', i * (how === 2 ? 0.034 : 0.02) + r() * 0.012, 0.001); audio.hiss(5600 - how * 900, 0.8, 0.12 * n, 0.26, 0, 0.02); } else if (how === 2) audio.hiss(2500, 0.6, 0.18 * n, 0.24, 0, 0.05, 'bandpass', 1000); else if (how) audio.hiss(3200, 0.6, 0.22 * n, 0.18, 0, 0.03, 'bandpass', 1300); else { audio.hiss(4300, 0.55, 0.3 * n, 0.15, 0, 0.018, 'bandpass', 1500); audio.hiss(6500, 0.8, 0.07 * n, 0.09, 0.03, 0.01); }
