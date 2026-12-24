@@ -62,7 +62,7 @@ On the state with the common branch as of `3bc0780`, which already holds an earl
 - `npx tsc --noEmit` clean, `tests/data.test.mjs` 10 of 10, all 32 scores without an error, headless suite `music` 44 of 44, `tests/browser/music.cjs` 18 of 18 in Chromium.
 - All 96 headless suites: 83 pass, 13 do not (`airraces`, `benches`, `free`, `grounds`, `hall`, `halls`, `hawk`, `meet`, `meet-shows`, `meetfishing`, `river`, `tennis`, `tinker`). None of the checks that fail is about music, and outside `music/`, `public/music` and `src/core/songs` this tree is the same as the
   common branch at that commit, so they come from there. I did not look further.
-- Four of the seven were rendered again from an empty cache with the merged studio and gave the same MP3 byte for byte.
+- Where the Lake Was, Window Fan and Don't Walk were rendered again from an empty cache with the merged studio and gave the same MP3 byte for byte.
 
 ## Approximate, for LOG.md
 Thunder needs 4.7 seconds a mile, not five; five is what people count. Lights of the other shore are seen across the lake on rare nights, mostly Chicago from the Michigan side. Horn, slide guitar, whistle and voices are models without recordings.
