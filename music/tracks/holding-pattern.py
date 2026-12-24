@@ -21,13 +21,30 @@ ROOT = {"C": 0, "E": 4, "Ab": 8}
 CLIMB = {4: 2, 2: 1, 11: 0, 7: 1}  # a third becomes the next ninth, the ninth the next seventh, the seventh stays and is the fifth, the fifth becomes the third
 
 
+TUNE = {"C": "g4 d5 e5 b4", "E": "b4 f#5 g#5 d#5", "Ab": "eb5 bb5 c6 g5"}
+
+
+def aside(k, m):
+    """Whether the tune of this chord needs the octave this note lies in. Then the voice steps aside and goes on afterwards, where it would have been."""
+    if not 3 <= k <= 11:
+        return False
+    n = [pitch(x) - 12 * (6 <= k <= 8) for x in TUNE[CHORDS[k][2]].split()]
+    return min(n) - 1 <= m <= max(n) + 1
+
+
 def voice(m, first, last, come=0.0, go=0.0):
     """One voice from chord to chord, by the rule. `m` is its note in the chord `first`; it comes and goes over so many chords, so nobody hears it."""
     held = CHORDS[first][0]
     for k in range(first, last + 1):
         bar, long, root = CHORDS[k]
         up = CLIMB[(m - ROOT[root]) % 12]
-        if up or k == last:
+        if aside(k, m):
+            if held < bar:
+                pad.note(held, m, (bar - held) * 4, .45)
+            if long == 3:  # it takes its step, is heard for three beats, and makes room
+                pad.note(bar, m, 3.0, .42)
+            held = bar + long
+        elif up or k == last or aside(k + 1, m):
             here = min(1.0, (k - first + 1) / (come + 1), (last - k + 1) / (go + 1)) * float(np.interp(k, (0, 4, 5, 6, 11, 12, 15), (.44, .48, .4, .56, .64, .44, .34)))
             pad.note(held, m, (bar + long - held) * 4, here)
             if long == 2:
@@ -51,9 +68,6 @@ g = t.part("glass", level=-7, room=-14, hall=-6, sky=-8, pan=0.2)
 for k, a, b in ((0, "d5", "e5"), (1, "f#5", "g#5"), (2, "bb5", "c6"), (12, "d5", "e5"), (13, "f#5", "g#5"), (14, "bb5", "c6"), (15, "d6", "e6")):
     g.play(CHORDS[k][0] + 1, f"{a}:2 {b}:6", v=(.5, .42) if k < 12 else (.44, .34))
 
-TUNE = {"C": "g4 d5 e5 b4", "E": "b4 f#5 g#5 d#5", "Ab": "eb5 bb5 c6 g5"}
-
-
 def tune(p, k, up=0, v=(.45, .6, .5)):
     """Fifth, ninth, third, and down to the seventh, which is where the next one begins."""
     bar, long, root = CHORDS[k]
@@ -61,7 +75,7 @@ def tune(p, k, up=0, v=(.45, .6, .5)):
     p.play(bar, f"-:3 {a}:1 | {b}:3 {c}:1 | {d}:3 -:1" if long == 3 else f"{a}:1 {b}:2 {c}:1 | {d}:3.7 -:.3", up=up, v=v)
 
 
-vi = t.part("violin", level=-2, mute=1.0, hall=-5, room=-15, pan=-0.12, fx=[tone(("bell", 2150, -9, 0.9), ("bell", 3300, -6, 0.8))])
+vi = t.part("violin", level=-2, mute=0.8, hall=-5, room=-15, pan=-0.12, fx=[tone(("bell", 2100, -3, 1.0))])
 hn = t.part("horn", level=-1, far=0.5, hall=-7, room=-14, pan=0.1)
 for k in (3, 4, 5):
     tune(vi, k)
@@ -75,7 +89,8 @@ l.play(18, "c2+c3:2 g2 e3:4 | e2+e3:2 b2 g#3:4 | ab1+ab2:2 eb3 c4:4 | c2+c3:2 g2
 h = t.part("harp", level=-7, hall=-7, pan=0.25)
 for k in range(6, 12):
     bar, long, root = CHORDS[k]
-    c = [m for m in chord(f"{root}maj9").notes(55, 81) if (m - ROOT[root]) % 12]
+    lo = 74 if k < 9 else 52  # above the horn, below the violin
+    c = [m for m in chord(f"{root}maj9").notes(lo, lo + 22) if (m - ROOT[root]) % 12]
     for i in range(16):
         h.note(bar + i // 8, c[(0, 2, 4, 6, 5, 3, 1, 3)[i % 8] % len(c)], 2.0 if i < 13 else (16 - i) / 2, .36 + .03 * (k - 6) + (.05 if i % 4 == 0 else 0), (i % 8) / 2)
 t.excuse("line", "each phrase begins where the last one ended, that is the point")

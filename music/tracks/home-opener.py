@@ -4,7 +4,7 @@ fifth a cloud passes. In the seventh everybody stands up for two bars, and the o
 because the home side is ahead: so it ends on a question."""
 from studio import *
 
-t = Track("Home Opener", bpm=104, key="A major", seed=1914, loud=-18, kind="groove", days="opening", hour="day gold", sky="clear cloud:.6", line="No bottom of the ninth, they were ahead")
+t = Track("Home Opener", bpm=104, key="A major", seed=1914, loud=-18, kind="groove", days="opening", hour="day gold night:.5", sky="clear cloud:.6", early=True, line="No bottom of the ninth, they were ahead")
 TOP, BOTTOM = "| Amaj9 | F#m9 | Bm9 E9sus4 |", "| Dmaj9 | C#m7 F#m9 | Bm11 E9sus4 |"
 UP = dict(zip("Amaj9 F#m9 Bm9 E9sus4 Dmaj9 C#m7 Bm11".split(), "Bmaj9 G#m9 C#m9 F#9sus4 Emaj9 D#m7 C#m11".split()))
 higher = lambda s: " ".join(UP.get(w, w) for w in s.split())

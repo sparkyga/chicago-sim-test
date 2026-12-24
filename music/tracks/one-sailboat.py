@@ -5,7 +5,7 @@ through the gap from left to right. The leaves come down, lock, and forty cars d
 from studio import *
 from studio.dsp import curve, pan
 
-t = Track("One Sailboat", bpm=98, key="F# minor", meter=5, seed=1902, where="river water:.3", hour="day gold dawn:.5", line="Forty cars wait")
+t = Track("One Sailboat", bpm=98, key="F# minor", meter=5, seed=1902, where="river water:.3", line="Forty cars wait")
 t.section("traffic", 0)
 t.chords("| F#m11 | . | . | . | Dmaj9 | . | . | . | F#m11 | . | . | . | Bm11 | . | Dmaj9 | . |")
 t.section("signal", 16)
@@ -83,6 +83,6 @@ for i in range(18):
 s = t.part("boat", "cello", level=1, mute=0.75, hall=-6, room=-14, fx=[tone(("bell", 2700, -5, 0.7)), lambda x, p: pan(x, curve(x.shape[1], [(t.time(28 * 5), -0.7), (t.time(44 * 5), 0.7)]))])
 s.play(28, "c#4:4 c#4:.9 -:.1 | e4:4 f#4:1 | a4:5 | -:5 | c#4:4 e4:1 | f#4:4 a4:1 | b4:5 | -:5 | c#5:4 b4:1 | a4:4 f#4:1 | e4:5 | -:5 | a4:4 f#4:1 | c#4:5 | -:5", v=(.4, .6, .36))
 w = t.part("light", "pad", level=-7, top=2000, a=2.5, d=3.0, hall=-5, spread=0.4)
-w.play(21, "e4+a4:15 a3+e4+a4:20 a3+e4+c#5:20 a3+e4+b4:10 f#3+a3+e4:10 a3+e4+c#5:10 b3+e4+f#4:10 a3+e4+a4:20 a3+e4+f#4:20 b3+f#4:5", v=(.2, .5, .5, .24))
+w.play(21, "e4+a4:15 c#4+b4:10 a3+e5:30 a3+e5:10 a3+f#5:10 a3+e5:10 b3+f#5:10 a3+e5:30 b3+e5:10 b3+b4:5 e4+a4:5", v=(.2, .5, .5, .24))  # it opens with the bridge: a frame for whoever goes through
 t.excuse("line", "gears do not breathe")
 t.tail = 7

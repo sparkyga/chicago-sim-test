@@ -69,10 +69,11 @@ a.play(0, "e3+b3:80 e3+c#4:16", v=(.36, .42))
 SKY = "g#3+b3+f#4:8 g#3+b3+e4:8 e3+c#4+g#4:8 f#3+c#4+e4:8"
 for bar in (24, 32, 40, 56):
     a.play(bar, SKY, v=.44)
-a.play(48, "f#3+c#4+e4:8 f#3+c#4+g#4:8 e3+b3+g#4:8 f#3+c#4+e4:8", v=(.5, .56, .46)).play(64, "g#3+b3+f#4:8 g#3+b3+e4:9", v=(.44, .3))
+a.play(48, "d3+a3:16 e3+a3:16", v=(.5, .56, .46)).play(64, "g#3+b3+f#4:8 g#3+b3+e4:9", v=(.44, .3))
 c = t.part("wall", "cello", level=-1, mute=0.6, hall=-6, pan=-0.12)
 c.play(48, "b3:3 f#4:5 e4:3 c#4:4.6 -:.4 c#4:3 g#4:5 f#4:3 e4:4", v=(.45, .6, .46))  # the bones of the tune, at half the speed
 f = t.part("bird", "flute", level=-3, air=0.6, hall=-6, pan=0.25)
 f.play(40, "b5:1.5 b5:1.3 -:.2 f#6:1 | e6:1.5 c#6:2.3 -:.2", v=(.4, .5)).play(44, "c#6:1.5 c#6:1.3 -:.2 g#6:1 | f#6:1.5 e6:2.3 -:.2", v=(.42, .5))
 f.play(58, "b5:1.5 b5:1.3 -:.2 f#6:1 | e6:1.5 g#6:2.3 -:.2", v=(.45, .55)).play(62, "b5:1.5 c#6:1.5 e6:1 | f#6:3.6 -:.4", v=(.45, .5))
+t.excuse("line", "a gutter does not breathe, and the cello has only eight notes")
 t.tail = 6

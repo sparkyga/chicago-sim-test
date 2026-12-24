@@ -4,7 +4,7 @@ before its last note, the piano goes on from exactly that note, in a key of its 
 once: the bass climbs for an octave, a horn comes down through it, and the room sings along, a bar late. At the end the box stops where it stopped last year."""
 from studio import *
 
-t = Track("Once a Year", bpm=126, key="Eb major", meter=6, seed=1224, days="holidays", rare=2, line="It lives in a drawer until December")
+t = Track("Once a Year", bpm=126, key="Eb major", meter=6, seed=1224, days="holidays", early=True, rare=2, line="It lives in a drawer until December")
 t.tempo((0, 116), (2, 124), (6, 130), (15, 130), (17, 120), (19.4, 74), (20, 100), (28, 106), (30, 104), (33, 112), (34, 128), (41, 126), (44, 122), (47, 110), (50, 78), (51.5, 46))
 
 t.section("last year", 0)
@@ -58,11 +58,7 @@ h.play(34, "g4:6 f4 eb4 d4 db4 c4 bb3 ab3 g3:12", v=(.5, .6, .36))
 b = t.part("sub", level=-9, a=0.3, d=0.8)
 b.roots(34, 44, 32, .6)
 hp = t.part("harp", level=-5, hall=-7, pan=0.1)
-hp.play(33, "ab2:.5 eb3 ab3 b3 eb4 gb4 ab4 b4 eb5 gb5 ab5 b5", v=(.3, .6))
-for i, c in enumerate(("ab3 c4 eb4 g4", "bb3 d4 f4 g4", "g3 c4 eb4 g4", "f3 bb3 d4 f4", "ab3 db4 f4 bb4", "ab3 c4 eb4 ab4", "bb3 db4 f4 ab4", "ab3 b3 eb4 f4")):
-    for j in range(12):
-        hp.note(34 + i, c.split()[(0, 1, 2, 3, 2, 1)[j % 6]], 6 - j / 2 if j > 7 else 2, .36 + .02 * i + (.06 if j % 6 == 0 else 0), j / 2)
-hp.chord(42, "eb3 bb3 f4 g4", 6, .4, roll=.09)
+hp.play(33, "ab2:.5 eb3 ab3 b3 eb4 gb4 ab4 b4 eb5 gb5 ab5 b5", v=(.3, .6)).chord(42, "eb3 bb3 f4 g4", 6, .4, roll=.09)
 t.allow(41, 42, "whoever sings along passes the b flat, beside the c flat of the strings")
 t.excuse("line", "a cylinder does not breathe")
 t.tail = 7

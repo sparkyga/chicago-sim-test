@@ -1,1 +1,1 @@
-{"title": "Home Opener", "seconds": 124, "line": "No bottom of the ninth, they were ahead", "hour": {"day": 1.0, "gold": 1.0}, "sky": {"clear": 1.0, "cloud": 0.6}, "days": {"opening": 1.0}}
+{"title": "Home Opener", "seconds": 124, "line": "No bottom of the ninth, they were ahead", "hour": {"day": 1.0, "gold": 1.0, "night": 0.5}, "sky": {"clear": 1.0, "cloud": 0.6}, "days": {"opening": 1.0}, "early": true}
