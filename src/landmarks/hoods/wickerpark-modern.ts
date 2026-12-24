@@ -6,28 +6,9 @@ import { bar } from '../exteriors/roofs';
 import { rnd, words } from '../exteriors/townhouses';
 import { flagpole } from './parts';
 
-const B = M.BRICK, ST = M.STONE, CUT = M.CONCRETE, G = M.GLOSS, Q = Math.PI / 2;
+const B = M.BRICK, ST = M.STONE, CUT = M.CONCRETE, G = M.GLOSS;
 const sheet = (S: Shape, x: number, a: number, b: number, lo: number, hi: number, c: number, m = 0) => S.quad([x, lo, b], [x, lo, a], [x, hi, a], [x, hi, b], c, m);
 
-/** Roberto Clemente, 1974, after a photo of 2006: seven floors of windows over brick in a grey steel grid, five bays by eight, on columns over an open ground floor. */
-export function clemente(k: Kit) {
-  const p = k.wall(-2961.56, 1906.47, -3035.49, 1908.27), D = p.draw, W = 73.95, L = 46.4, Y = 5, F = 4.5, H = Y + F * 7, STEEL = 0x646b6f, BR = 0xbd7f67;
-  p.box(-L / 2, (Y + H) / 2, 0, L - 0.1, H - Y, W - 0.1, 0x8a8f90, 0, 't'); D.box(-L / 2, H, 0, L + 0.2, 0.5, W + 0.2, STEEL); D.box(-L / 2, H + 0.27, 0, L - 0.6, 0.06, W - 0.6, 0x9b978d, CUT); p.box(-L / 2, H + 1.6, 6, 14, 3, 22, 0x8f9496, M.LOUVER, 'b');
-  p.box(-L / 2, Y / 2 - 0.2, 0, L - 11, Y + 0.4, W - 13, 0x3a3f42, 0, 'tb');
-  for (const [x, z, a, l, n] of [[0, 0, 0, W, 8], [-L, 0, Math.PI, W, 8], [-L / 2, W / 2, -Q, L, 5], [-L / 2, -W / 2, Q, L, 5]]) {
-    p.frame(x, 0, z, a); const s = l / n;
-    for (let f = 0; f < 7; f++) {
-      const y = Y + F * f; D.box(0.06, y + 0.3, 0, 0.2, 0.75, l + 0.2, STEEL, 0, 'k'); sheet(D, 0.03, -l / 2, l / 2, y + 0.6, y + 1.5, BR, B); D.box(0.06, y + 1.55, 0, 0.12, 0.12, l, 0x3d4244, 0, 'k');
-      for (let i = 0; i < n; i++) { const a0 = -l / 2 + s * i, r = rnd(i * 7 + f * 3 + l + a); sheet(D, 0.02, a0, a0 + s, y + 1.5, y + F, 0x39424a, r > 0.55 ? M.WINDOW : M.GLASS); if (r < 0.7) sheet(D, 0.035, a0 + 0.3, a0 + s * (r < 0.3 ? 0.55 : 1) - 0.1, y + 2.5 + r, y + F, 0xb5a582, M.FABRIC); for (let j = 1; j < 7; j++) sheet(D, 0.06, a0 + (s * j) / 7 - 0.05, a0 + (s * j) / 7 + 0.05, y + 1.5, y + F, 0x3d4244); sheet(D, 0.06, a0, a0 + s, y + 2.25, y + 2.33, 0x3d4244); }
-    }
-    for (let i = 0; i <= n; i++) D.box(0.1, (Y + H) / 2, -l / 2 + s * i, 0.34, H - Y, 0.55, STEEL, 0, 'k');
-    // Glass of the hall, far in, and the columns.
-    const m = l - 12; D.box(-5.45, 2.2, 0, 0.1, 4.5, m, 0x2b3238, M.GLASS, 'k'); for (let i = 0; i <= m / 2.2; i++) sheet(D, -5.38, -m / 2 + i * 2.2 - 0.05, -m / 2 + i * 2.2 + 0.05, 0, 4.6, STEEL); p.frame();
-  }
-  for (let i = 0; i <= 8; i++) for (let j = 0; j <= 5; j++) { if (i % 8 && j % 5) continue; const z = -W / 2 + (W * i) / 8, x = -(L * j) / 5, u = x + (j === 0 ? -0.35 : j === 5 ? 0.35 : 0), v = z + (i === 0 ? 0.35 : i === 8 ? -0.35 : 0); D.box(u, Y / 2 - 0.2, v, 0.7, Y + 0.5, 0.7, STEEL, 0, 'tb'); D.box(u, 0.9, v, 0.76, 2, 0.76, 0x9f9686, CUT, 'b'); p.block([[u - 0.35, v - 0.35], [u + 0.35, v - 0.35], [u + 0.35, v + 0.35], [u - 0.35, v + 0.35]], -0.3, Y); }
-  flagpole(p, { x: 7, z: -W / 2 + 12, h: 15, flag: 'us' });
-  { const q = k.at(-3042.5, 1903, Math.PI + 0.5), E = q.draw; E.cyl(0, 0, -0.3, 3.2, 0.16, 0.16, 8, 0x2c3f9a); q.post(0, 0, 0.2, 0, 3); E.box(0, 4.3, 0, 0.5, 2.3, 4, 0x2743a3); q.board(3.6, 2.1, (c, w, h) => { box(c, 0, 0, w, h, '#2743a3'); box(c, w * 0.02, h * 0.04, w * 0.96, h * 0.5, '#f4f4f0'); write(c, 'ROBERTO CLEMENTE', w / 2, h * 0.17, w * 0.84, h * 0.16, '#26356f'); write(c, 'HIGH SCHOOL', w / 2, h * 0.4, w * 0.84, h * 0.2, '#26356f'); box(c, w * 0.02, h * 0.6, w * 0.96, h * 0.35, '#15161c'); write(c, 'GO WILDCATS', w / 2, h * 0.78, w * 0.86, h * 0.2, '#ffb03a', { lit: true }); }, 0.27, 4.3, 0, { both: false, px: 60, key: 'clem' }); q.board(3.6, 2.1, (c, w, h) => { box(c, 0, 0, w, h, '#2743a3'); write(c, 'CLEMENTE', w / 2, h / 2, w * 0.86, h * 0.34, '#f4f4f0'); }, -0.27, 4.3, 0, { a: Math.PI, px: 50, key: 'clemb' }); }
-}
 
 /** Josephinum Academy, 1959, after photos of 2023: buff brick, bands of glass and pale panels along Le Moyne, and on Oakley a box of glass and stone that stands on blue-grey round columns. */
 export function josephinum(k: Kit) {

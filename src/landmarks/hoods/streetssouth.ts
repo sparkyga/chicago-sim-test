@@ -164,17 +164,6 @@ function bell(k: Kit) {
   cornice(D, 0.14, H - 0.95, 0, w, 0.4, 0.4, 0xd2c5a8, { step: 0.55, code: CUT }); crown(D, -0.25, 0.16, H - 0.6, [[-w / 2, H - 0.1], [-2.3, H - 0.1], ...bow(-2.2, 2.2, H + 0.6, 0.35, 6), [2.3, H - 0.1], [w / 2, H - 0.1]], c, CUT, 0xd2c5a8); p.board(3.3, 0.5, words('BELL THEATER', '#5d6f7c', '#e6dcc6'), 0.19, H + 0.3, 0);
 }
 
-// ------------------------------------------------------------ 1400 block ----
-/** Frederick Bock's house, 1892: a bay in cream and blue under a steep brick gable. */
-function n1444(k: Kit) {
-  const [p, D, w, H] = front(k, [-1996.82, 1323.64, -2002.73, 1318.56], 18.8), z = -w / 2 + 2.05, cream = 0xe0d7bf, blue = 0x6d9ab0, brick = 0x8a6551;
-  D.box(0.12, H - 1.1, z, 0.24, 2.6, 3.7, brick, B, 'kb'); gable(D, z, 3.7, H + 0.15, 3.3, -0.35, 0.24, brick, B, 0xb8a88a); arc(D, 0.24, H + 0.75, z, 0, 0.34, 0.03, 0x3a2f2b, 0, 0, Math.PI, 8); strip(D, 0.27, z - 0.34, z + 0.34, H + 0.15, H + 0.75, 0x3a2f2b); arc(D, 0.24, H + 0.75, z, 0.34, 0.5, 0.08, 0xb8a88a, CUT, 0, Math.PI, 8);
-  oriel(p, slant(z, 3.5, 1.15), 4.75, H - 2.0, { body: cream, trim: 0xefe7d2, rows: [[5.55, 2.1], [8.85, 2.1]], panel: blue, frame: 0x8a8272, up: 0.75, roof: blue });
-  p.board(1.35, 0.62, garland(1, '#6d9ab0', '#efe7d2', '#4f7a90', '#efe7d2'), 1.2, 8.2, z, { px: 90 });
-  for (const e of [w / 2 - 0.4, z + 2.2]) { D.box(0.06, H - 0.2, e, 0.6, 1.2, 0.7, brick, B, 'b'); D.box(0.06, H + 0.45, e, 0.72, 0.16, 0.84, 0xb8a88a, CUT); }
-  const u = w / 2 - 1.75; run(D, 0, [[u - 0.8, 11.0], [u, 11.6], [u + 0.8, 11.0]], 0.16, 0.22, 0xb8a88a, CUT); D.tri([0.05, 10.95, u + 0.7], [0.05, 10.95, u - 0.7], [0.05, 11.5, u], 0xc7b797, CUT); D.box(0.12, 10.86, u, 0.24, 0.16, 1.7, 0xb8a88a, CUT, 'k');
-  arc(D, 0.02, 3.0, w / 2 - 0.85, 0.55, 0.8, 0.14, 0x4c4744, CUT, 0, Math.PI, 8);
-}
 /** 1462: the whole front one square bay of grey pressed metal, full of garlands. */
 function n1462(k: Kit) {
   const [p, D, w, H] = front(k, [-2037.54, 1288.72, -2042.68, 1283.96], 18.0), v = w - 1.5, c = 0xbdb6a8, l = 0xd4cdbe, T = H + 0.5;
@@ -338,7 +327,7 @@ export function streetssouth(g: Game) {
     ['northbaths', -2412, 1068, 230, baths],
     ['milwaukee1560', -2218, 1133, 200, n1560],
     ['milwaukee1500', -2145, 1190, 230, gas, n1524, n1540, bell],
-    ['milwaukee1450', -2017, 1300, 230, n1444, n1462, n1459, n1463, n1467, n1439],
+    ['milwaukee1450', -2017, 1300, 230, n1462, n1459, n1463, n1467, n1439],
     ['milwaukee1380', -1843, 1428, 200, n1391, n1389], ['milwaukee1360', -1790, 1500, 180, n1360],
     ['milwaukee1310', -1668, 1590, 220, n1323, n1308],
   ]);
