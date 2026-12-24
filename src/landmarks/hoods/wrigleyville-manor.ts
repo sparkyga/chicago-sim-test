@@ -1,6 +1,6 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
-import { volume, win } from '../exteriors/facade';
+import { curtain, mine, volume, win } from '../exteriors/facade';
 import type { Kit, Place } from '../exteriors/kit';
 import { bar, flat, pitched, roofed, walls, type XZ } from '../exteriors/roofs';
 import * as P from './parts';
@@ -56,4 +56,21 @@ export function manor(k: Kit) {
   // Ends: windows in pairs, a chimney at the east.
   for (const s of [1, -1]) { p.frame(s > 0 ? 16.9 : -17.7, 0, 0, s > 0 ? 0 : Math.PI); for (const z of [-5.6, 0, 5.6]) { lights(D, 0, 1.6, z, 3, 2.5, z > 0); lights(D, 0, 5.6, z, 3, 2.2); } D.box(0.03, 4.75, 0, 0.12, 0.22, 17, WHITE, CUT, 'k'); lights(D, 0, 9.6, 0, 2, 1.7); } p.frame(); chimney(p, 15.8, -3, 10, 18.2);
   P.flagpole(k.at(196.5, -2977, 0), { h: 11, flag: 'us' });
+}
+
+export const MUMFORD: XZ[] = [[145.33, -2957.2], [146.4, -2957.2], [146.49, -2948.21], [214.01, -2949.19], [214.02, -2950.41], [220.72, -2950.51], [220.63, -2958.13], [214.69, -2958.03], [214.6, -2965.49], [208.04, -2965.39], [208.07, -2969.51], [203.96, -2969.55], [204.07, -2965.43], [156.68, -2964.89], [156.56, -2969.16], [152.75, -2969.03], [152.71, -2964.77], [146.62, -2964.81], [146.73, -2959.03], [145.35, -2958.88]];
+/** Mumford Hall, opened up in 2009 by Harding Partners: a long low house of grey brick whose ground floor is all glass toward the lawns, with a hall under a thin white roof in front of it. */
+export function mumford(k: Kit) {
+  const y = 4.66, p = k.at(180, -2957, 0, y), wall = 0x817d76, white = 0xe9e7e0, H = 6.9, pane = 0x5d6f70;
+  volume(p, mine(p, MUMFORD), -0.6, H, wall, B, { roof: 0x7f9a5f, parapet: 0.35 }); // grass grows on its roof
+  for (const [ax, az, bx, bz, hall] of [[204.07, -2965.43, 156.68, -2964.89, 1], [146.49, -2948.21, 214.01, -2949.19, 0]]) {
+    const q = k.wall(ax, az, bx, bz, y), D = q.draw, l = Math.hypot(bx - ax, bz - az), n = Math.round(l / 1.5); D.box(0.04, 1.75, 0, 0.08, 3.3, l - 1, white, 0, 'k');
+    curtain(D, 0.1, 0.25, 3.25, -l / 2 + 0.7, l / 2 - 0.7, n, 1, { seed: ax, lit: 0.75, glass: pane, bar: white }); D.box(0.3, 3.5, 0, 0.7, 0.2, l - 0.6, white, 0, 'k'); D.box(0.05, H - 0.1, 0, 0.3, 0.2, l, 0x5f5c57, 0, 'k');
+    // Windows upstairs in groups, some panes yellow or blue.
+    for (let i = 0, z = -l / 2 + 2.5; z < l / 2 - 3; i++) { const w = [3.6, 2.2, 3.6, 1.4][i % 4]; win(D, 0.03, 4.35, z + w / 2, w, 1.55, { cols: Math.round(w / 1.2), rows: 1, frame: 0xd9d6cc, sill: false, lit: i % 3 === 0 }); if (i % 2) D.box(0.09, 5.12, z + 0.42, 0.04, 1.4, 0.66, i % 4 === 1 ? 0xd9b23a : 0x3a6fae, M.GLOSS, 'k'); z += w + [2.6, 3.2, 1.8, 3][i % 4]; }
+    if (!hall) continue;
+    const d = 5, w = 21, c = -4; q.bump(0, d, c - w / 2, c + w / 2, -0.5, 3.8); D.box(d / 2 + 0.4, 3.78, c, d + 1.6, 0.26, w + 2, white); D.box(d / 2, 0, c, d + 0.3, 0.5, w + 0.3, 0xb9b5aa, CUT, 'b');
+    q.frame(d, 0, c); curtain(D, 0, 0.25, 3.65, -w / 2, w / 2, 16, 1, { seed: 3, lit: 0.9, glass: pane, bar: white }); for (const s of [1, -1]) { q.frame(d / 2, 0, c + s * w / 2, -s * Q); curtain(D, 0, 0.25, 3.65, -d / 2, d / 2, 4, 1, { seed: 5 + s, lit: 0.9, glass: pane, bar: white }); } q.frame();
+    for (let i = 0; i < 4; i++) { D.cyl(d * 0.45, c - 7.5 + i * 5, 3.9, 4.25, 0.75, 0.7, 12, white); D.cyl(d * 0.45, c - 7.5 + i * 5, 4.25, 4.3, 0.62, 0.62, 12, 0xbfd4d8, M.GLASS); } // round skylights
+  }
 }

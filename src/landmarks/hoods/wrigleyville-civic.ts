@@ -3,7 +3,7 @@ import { volume, win } from '../exteriors/facade';
 import { box, SANS, SERIF, write, type Kit, type Place } from '../exteriors/kit';
 import { pitched, square, type XZ } from '../exteriors/roofs';
 import { light } from '../exteriors/windows';
-import { notice, railing, steps } from './wrigleyville-churches';
+import { railing, steps } from './wrigleyville-churches';
 
 const B = M.BRICK, ST = M.STONE, CUT = M.CONCRETE, Q = Math.PI / 2;
 const rect = (x0: number, x1: number, z0: number, z1: number): XZ[] => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
@@ -51,12 +51,6 @@ export function academy(k: Kit) {
   for (const z of [-9.6, 9.6]) p.board(0.85, 4.4, (c, w, h) => { box(c, 0, 0, w, h, '#2b4a9c'); box(c, w * 0.08, h * 0.02, w * 0.84, h * 0.14, '#f2efe6'); write(c, '1888', w / 2, h * 0.09, w * 0.7, h * 0.08, '#2b4a9c'); c.save(); c.translate(w / 2, h * 0.57); c.rotate(Math.PI / 2); write(c, 'BLUE RIBBON SCHOOL', 0, 0, h * 0.74, w * 0.42, '#f2efe6'); c.restore(); }, 0.24, 6.3, z, { px: 50, key: 'banner' });
   // Fence along the sidewalk, open at the walk to the door, with flags on it.
   const X = 1.7; for (const [a, b] of [[-15.5, -1.9], [1.9, 15.5]]) { railing(p, X, a, X, b, 1.35); for (let i = 0; i < 3; i++) { const z = a + ((b - a) * (i + 0.5)) / 3, y = p.under(X, z); D.cyl(X, z, y, y + 3.4, 0.035, 0.03, 6, 0xb9bdbf, M.METAL); const n = Math.abs(Math.round(z)) + i; p.board(1.1, 0.8, (c, w, h) => { box(c, 0, 0, w, h, n % 2 ? '#e8b52c' : '#6e1f36'); write(c, 'MCA'[i % 3], w / 2, h / 2, w * 0.6, h * 0.72, n % 2 ? '#6e1f36' : '#e8b52c'); }, X + 0.02, y + 2.9, z + 0.6, { both: true, key: `f${n % 2}${i}`, px: 44 }); D.ball(X, y + 1.42, z, 0.16, 0.14, 0.16, 6, 0xd98a2c); } }
-}
-
-/** The rectory beside the church, 1923: the same limestone, a gable toward the garden, a low arched porch. */
-export function garden(k: Kit) {
-  const p = k.at(281, -2234.2, 0, 4.8); // the lawn along Belmont, between church and library
-  railing(p, -23.5, 0.6, -13.2, 0.6, 1.15); railing(p, -9.6, 0.6, 22.5, 0.6, 1.15); notice(p, -15.5, -1.1, -Q, ['PARISH', 'GARDEN'], '#234a32', '#efe9d0');
 }
 
 /** Hawthorne Terrace, 3434 N Broadway: the paved court before the hotel, with striped awnings, tables under plum-coloured parasols, tubs of flowers and ivy up the brick. */
