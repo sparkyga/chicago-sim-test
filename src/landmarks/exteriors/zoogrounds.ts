@@ -7,7 +7,7 @@ import { dice } from '../shows/kit';
 import { BOWLS as STEPS, hall } from '../zoo/lionhouse';
 import { PENS, WATER } from '../zoo/pens';
 import { BASIN } from '../zoo/seapool';
-import { clear, group, type Kit, type Place } from './kit';
+import { clear, group, scenery, type Kit, type Place } from './kit';
 import { drift, Meadow } from './meadow';
 import type { XZ } from './roofs';
 import { HOUSES } from './zoorings';
@@ -139,5 +139,5 @@ export function zooGrounds(g: Game) {
   for (const l of all) { const id = `${Math.floor(l[0] / 230)},${Math.floor(l[1] / 230)}`; parts.set(id, [...(parts.get(id) ?? []), l]); }
   for (const [id, L] of parts) { const x = L.reduce((s, l) => s + l[0], 0) / L.length, z = L.reduce((s, l) => s + l[1], 0) / L.length; group(g, `zoolamps${id}`, x, z, 290, (k) => { k.cast = 0; const p = k.at(k.x, k.z, 0, 0); for (const [a, b, t, f] of L) lamp(p, a - k.x, b - k.z, t, f); }); }
   for (const [x, z] of [...AVENUE, ...BOWLS]) clear(g, x, z, 0.9, { trees: false });
-  for (let x = 1192; x < 1545; x += TILE) for (let z = -474; z < 190; z += TILE) for (const fine of [false, true]) group(g, `zoogreen${fine ? 1 : 0}:${x},${z}`, x + TILE / 2, z + TILE / 2, fine ? 80 : 165, (k) => greens(k, x, z, fine));
+  for (let x = 1192; x < 1545; x += TILE) for (let z = -474; z < 190; z += TILE) for (const fine of [false, true]) scenery(group(g, `zoogreen${fine ? 1 : 0}:${x},${z}`, x + TILE / 2, z + TILE / 2, fine ? 80 : 165, (k) => greens(k, x, z, fine)));
 }

@@ -4,7 +4,7 @@ import type { Game } from '../../game/game';
 import { lambert } from '../../render/materials';
 import { inRing } from '../../world/collision';
 import { C } from '../../world/classes';
-import { box, group, SERIF, write, type Kit, type Place } from './kit';
+import { box, group, scenery, SERIF, write, type Kit, type Place } from './kit';
 import { Way } from './lakefront';
 import { flood, repave } from '../ground';
 import { drift, Meadow } from './meadow';
@@ -219,5 +219,5 @@ export function southPond(g: Game) {
   const n = Math.round(LOOP.length / 180); for (let i = 0; i < n; i++) { const a = (LOOP.length * i) / n, b = (LOOP.length * (i + 1)) / n, [x, z] = LOOP.off((a + b) / 2, 0); group(g, `boards${i}`, x, z, 290, (k) => { k.cast = 95; boardwalk(k, a, b); }); }
   group(g, 'ponddecks', 1470, 330, 300, (k) => { k.cast = 110; decks(k); }); group(g, 'pondbridge', BRIDGE.x, BRIDGE.z, 380, (k) => { k.cast = 130; bridge(k); });
   group(g, 'pondsays', 1460, 270, 230, ...SAYS.map((_, i) => (k: Kit) => { k.cast = 0; says(k, i); }));
-  for (let x = 1336; x < 1600; x += TILE) for (let z = 46; z < 440; z += TILE) { const cx = x + TILE / 2, cz = z + TILE / 2; if (Math.abs(shore(cx, cz)) < 26 + TILE * 0.71) for (const fine of [false, true]) group(g, `reeds${fine ? 1 : 0}:${x},${z}`, cx, cz, fine ? 70 : 165, (k) => plants(k, x, z, fine)); }
+  for (let x = 1336; x < 1600; x += TILE) for (let z = 46; z < 440; z += TILE) { const cx = x + TILE / 2, cz = z + TILE / 2; if (Math.abs(shore(cx, cz)) < 26 + TILE * 0.71) for (const fine of [false, true]) scenery(group(g, `reeds${fine ? 1 : 0}:${x},${z}`, cx, cz, fine ? 70 : 165, (k) => plants(k, x, z, fine))); }
 }

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { DISPLAY, paint } from '../../game/art';
 import { Builder } from '../../game/builder';
 import type { Game } from '../../game/game';
-import type { Built } from '../../game/sites';
+import type { Built, Site } from '../../game/sites';
 import { lambert, propMaterial, U } from '../../render/materials';
 import { geometry } from '../../render/models';
 import { Shape } from '../../world/build/shape';
@@ -177,9 +177,9 @@ let asked = false;
 export const warm = () => { asked = true; return U.uLeaf.value > 0.35; };
 
 /** Register a group. `r` is how near the player has to be, 'chunk' for buildings drawn here instead of the mapped ones. */
-export function group(g: Game, id: string, x: number, z: number, r: number | 'chunk', ...parts: ((k: Kit) => void)[]) {
+export function group(g: Game, id: string, x: number, z: number, r: number | 'chunk', ...parts: ((k: Kit) => void)[]): Site {
   const name = `ext:${id}`;
-  g.sites.add({ id: name, x, z, r, build() {
+  const site: Site = { id: name, x, z, r, build() {
     const k = new Kit(g, x, z);
     asked = false;
     for (const f of parts) f(k);
@@ -187,8 +187,12 @@ export function group(g: Game, id: string, x: number, z: number, r: number | 'ch
     let t = 0;
     if (k.early.size) k.each.push((dt) => { if ((t += dt) < 0.5) return; t = 0; const here = [...k.early.values()].filter(([a, b]) => g.world.chunkAt(a, b)).length; if (here === k.early.size || (here && !g.world.pending)) g.sites.drop(name); });
     return k.built();
-  } });
+  } };
+  g.sites.add(site); return site;
 }
+
+/** For groups that are only to look at, such as grass: animals do not wait for them. */
+export const scenery = (s: Site) => { s.soft = true; };
 
 /** Keep mapped trees, furniture or cars (or a whole building) away from a round spot. */
 export function clear(g: Game, x: number, z: number, r: number, o: Parameters<Game['world']['clearing']>[1] = {}) { g.world.clearing(Array.from({ length: 12 }, (_, i) => [x + Math.cos(i * 0.5236) * r, z + Math.sin(i * 0.5236) * r]), { cars: false, ...o }); }

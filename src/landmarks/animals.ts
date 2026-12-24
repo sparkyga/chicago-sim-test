@@ -23,6 +23,8 @@ export function animals(g: Game) { new Fauna(g); }
 
 /** A square of the city that has been looked at: how lucky it was, how well it suits, and who lives there. */
 interface Plot { luck: number; fit: number; bands: Band[]; empty: boolean; x: number; z: number; rule: number; /** A well-known spot in it, and how far they may be off it. */ at: [number, number, number] | null; /** When to try again after nobody could come in unseen. */ next: number }
+/** Metres within which everything solid has to stand before animals are placed. Gulls come from farther away, but over the water. */
+const AWAIT = 200;
 /** Half a wingspan, for shadows of birds in the air. */
 const SPAN: Partial<Record<KindId, number>> = { pigeon: 0.33, gull: 0.56, goose: 0.78, mallard: 0.46, sparrow: 0.11, cardinal: 0.15, monarch: 0.07 };
 
@@ -79,7 +81,7 @@ export class Fauna implements Draw {
     this.root.visible = life > 0;
     // The carts in the alleys belong to the city, not to the animals.
     if (g.settled) this.land.survey(P.x, P.z, this.fresh || this.arriving ? 1e5 : 700);
-    if (g.settled && g.sites.ready(P.x, P.z)) this.land.carts.update(P.x, P.z, this.few ? 90 : 150, this.fresh || this.arriving ? 4 : 0.4);
+    if (g.settled && g.sites.ready(P.x, P.z, AWAIT)) this.land.carts.update(P.x, P.z, this.few ? 90 : 150, this.fresh || this.arriving ? 4 : 0.4);
     if (!life) { if (this.level) this.clear(); this.level = 0; this.ms = performance.now() - t0; return; }
     if (!g.settled) { this.fresh = true; return; }
     if (life !== this.level || Math.hypot(P.x - this.last[0], P.z - this.last[1]) > 70) { if (life !== this.level || this.last[0] < 1e8) this.fresh = true; this.level = life; }
@@ -146,7 +148,7 @@ export class Fauna implements Draw {
       const [n, i, j] = todo.shift()!, r = RULES[n], c = r.cell, k = `${n}:${i}:${j}`, x = i * c, z = j * c;
       let p = plots.get(k);
       if (!p) {
-        if (!g.world.isReady(x + c / 2, z + c / 2, c * 0.75) || !g.sites.ready(P.x, P.z)) continue;
+        if (!g.world.isReady(x + c / 2, z + c / 2, c * 0.75) || !g.sites.ready(P.x, P.z, AWAIT)) continue;
         const d = dice(Math.imul(i * 7919 + j, 2654435761) ^ Math.imul(n + 1, 40503) ^ Math.imul(epoch, 97)), luck = d(), at = HAUNTS.find(([q, a, b]) => q === r.kind && a >= x && a < x + c && b >= z && b < z + c);
         plots.set(k, (p = { luck: at ? 0 : luck, fit: at ? 1 : r.fit(land, x, z, c, d), bands: [], empty: false, x: x + c / 2, z: z + c / 2, rule: n, at: at ? [at[1], at[2], at[3] ?? 11] : null, next: 0 }));
       }
