@@ -12,6 +12,7 @@ Scores compare our building with its photograph, out of 10, by the builder's own
 | St. Andrew Church | photos of 1913, 1961 and today | whole: two bell towers, bowed gable, stone wheel, saints on pillars | 3 | 8 |
 | Church of St. Luke | two photos of the outside | whole: shield of stone, corner glass, tower with cross, aisle, lobby, old school | 1 | 8 |
 | St. Alphonsus Church | picture from the air of 2018 | long sides changed from stone to red brick (in `exteriors/churches.ts`) | 7 | 8 |
+| Covenant church, 3901 N Marshfield (Cuyler Covenant on the map, Resurrection Covenant on its sign) | eight photos | whole: gray clapboards on red brick, pointed windows, corner tower with an eight-sided belfry, red door, brick hall with two piers and a cross | 2 | 8 |
 | Zen Buddhist Temple | description by Open House Chicago | page and portal | 4 | 6 |
 | Cornelia Avenue Baptist Church | only a photo of 1893; the spire is gone, the laser sees 8 m | sign | 5 | 5 |
 | Klein, Merryman, Wieboldt, Wang parks | photos of the playgrounds, Park District | ground, equipment in the right colors, rope dome, sail, animals, signs, fences | 2 | 7 |
@@ -24,6 +25,7 @@ Scores compare our building with its photograph, out of 10, by the builder's own
 | YMCA | postcard of 1928 | on walls: stone floor, columns, bands, sign | 3 | 7 |
 | Whole Foods | one photo | on walls: corner of glass, doors, name | 2 | 7 |
 | Paulina Market, Diner Grill | one photo each | whole | 3 | 8 |
+| Burrito House, 3545 and 3547 N Lincoln | three photos | front whole, page for the walls: stepped gable, white bay, green roof with the name | 1 | 8 |
 | Stores at 3008 to 3032 N Lincoln, corner house 3000 | one photo, picture from the air | on walls: round windows, curved gables | 3 | 8 |
 | 1600 W Belmont | one photo | on walls: black tile with white ornament, the drawing is the one of the main streets' builder. The first version here was wrong: green and gold panels after a photo of another house (5551 W Belmont) | 2 | 7 |
 | Dinkel's bakery | photo of the 1990s | page and sign | 3 | 7 |
@@ -35,7 +37,9 @@ Scores compare our building with its photograph, out of 10, by the builder's own
 | 3733 to 3745 N Marshfield, across from Merryman Park | one photo | pages: six wooden houses in their colors | 4 | 7 |
 | 1,094 homes | records of the county assessor for 2025: material of the walls, year | pages: 668 of wood that the rules drew as brick or greystone, 70 of brick that were drawn as wood, 356 brick homes built since 1992 that were drawn as old ones | 3 | 5 |
 
-Without a photo or a description, and so left to the rules: Burrito House, Cuyler Covenant Church, Parish of Reconciliation, Rissho Kosei-Kai, the old fire station on Byron Street, the post office, the other banks, and the stores with parking lots along Ashland Avenue.
+Without a photo or a description, and so left to the rules: Parish of Reconciliation, Rissho Kosei-Kai, the old fire station on Byron Street, the post office, the other banks, and the stores with parking lots along Ashland Avenue.
+
+Checked with the walking player over the whole part, narrow gaps included, in squares of 144 m: no place without a way out. That was before the Covenant church and the Burrito House, whose surroundings were checked again by themselves. It found one trap, a light shaft in the roof of the Lincoln Theatre building, which has a lid now.
 
 ## Lines for LOG.md
 
