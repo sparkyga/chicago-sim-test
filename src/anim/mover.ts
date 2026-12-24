@@ -660,7 +660,7 @@ export class Mover {
   private inStep(b: Beat, v: number, dt: number) {
     const o = this.mix.on, half = (o[2] - o[0] + 1) % 1, u = b.at - down(b.at), first = u < 0.5, slope = 2 * (first ? half : 1 - half), to = o[0] + (first ? u * slope : half + (u - 0.5) * slope);
     let e = to - this.phase; e -= Math.round(e);
-    const own = max(0.2, v) / (this.mix.stride * this.gain), rate = clamp(b.rate * slope + e * 5, own * 0.66, own * 1.5), want = clamp(max(0.2, v) / (rate * this.mix.stride), 0.5, 1.4);
+    const own = max(0.2, v) / (this.mix.stride * this.gain), rate = clamp(b.rate * slope + e * 6, own * 0.66, own * (1.5 + 0.9 * (1 - ease(v, 0.8, 1.9)))), want = clamp(max(0.2, v) / (rate * this.mix.stride), 0.4, 1.4);
     this.tune = this.tune ? this.tune + (want - this.tune) * (1 - exp(-dt * 14)) : this.gain; this.gain = this.tune; this.tuned = 2;
   }
   private tune = 0; private tuned = 0;

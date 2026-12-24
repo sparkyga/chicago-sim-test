@@ -95,7 +95,8 @@ export const STYLES: Record<string, Style> = {
   plain: { ...one('', 1.35, 2.3), walk: WALK }, stroll: one('stroll', 1.2, 2.9), jaunty: one('jaunty', 1.3, 2.9), heavy: one('heavy', 1, 2.9), hurried: one('hurried', 1.8, 2.6, { idle: 'idle_wait' }),
   tired: one('tired', 0.7, 1.9, { idle: 'idle_hips' }), old: one('old', 0.55, 1.6), sad: one('sad', 0.75, 1.9), careful: one('careful', 0.45, 1.5), cold: { ...one('', 1.4, 2.3, { idle: 'idle_cold', fidget: [] }), walk: WALK }, carry: one('carry', 0.9, 2.6, { fidget: [] }),
   zombie: one('zombie', 0.8, 2.9, { fidget: [] }), sneak: one('sneak', 0.45, 2.9, { fidget: ['idle_look'] }), march: one('march', 0.85, 2.9), kicks: one('kicks', 0.9, 2.9), wild: one('wild', 0.9, 2.5), swagger: one('swagger', 0.95, 2.9),
-  strut: one('strut', 0.95, 2.5), rope: one('rope', 0.5, 2), crouch: one('crouch', 0.8, 2.8),
+  /** Behind a band: walks longer than others do before breaking into a run. */
+  parade: { ...one('', 1.9, 3), walk: WALK }, strut: one('strut', 0.95, 2.5), rope: one('rope', 0.5, 2), crouch: one('crouch', 0.8, 2.8),
 };
 
 /** What two neighbours are at a speed. */

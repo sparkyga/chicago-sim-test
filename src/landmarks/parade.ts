@@ -127,7 +127,8 @@ export class Parade {
     if (this.ringed) return;
     // In front of them, looking away: that is all it takes.
     const a = b.trail.at(b.head, this.aim), dx = P.x - a.x, dz = P.z - a.z, f = dx * a.tx + dz * a.tz, s = -dx * a.tz + dz * a.tx, ahead = f > 0.6 && f < 5.5 && abs(s) < 2.4 && abs(P.y - a.y) < 1, away = abs(wrap(P.yaw - atan2(-a.tx, -a.tz))) < 1.15, slow = hypot(P.vx, P.vz) < 0.4;
-    if (ahead && away && g.garage.walking && !g.act) { if (slow) this.armed += dt; if (this.armed > 2 && !slow && P.grounded) { this.begin(); return; } if (this.armed > 2 && this.armed < 9) { this.armed = 9; m.tap(0.9); b.look = -0.03; } } else if (!ahead) this.armed = 0;
+    if (this.armed > 2 && ahead && !slow && P.grounded && g.garage.walking && !g.act) { this.begin(); return; }
+    if (ahead && away && g.garage.walking && !g.act) { if (slow) this.armed += dt; if (this.armed > 2 && this.armed < 9) { this.armed = 9; m.tap(0.9); b.look = -0.03; } } else if (!ahead) this.armed = 0;
     // Gil.
     const G = b.men[GIL].p, d = hypot(P.x - G.x, P.z - G.z); if (this.lost && d < 14) { this.lost = false; this.say(0, W.LOST); }
     if (d < 3.4 && !g.act && g.garage.walking && this.armed < 1 && !this.lines.length) g.prompts.offer({ label: 'Ask', dist: d * 0.6, act: () => { const l = W.ASKED[min(this.asked, W.ASKED.length - 1)]; if (!this.done) g.quests.step(ID, 1); this.asked = this.asked >= W.ASKED.length - 1 ? 1 : this.asked + 1; this.tell(...l.map((x) => [0, x] as const)); } });
@@ -154,9 +155,10 @@ export class Parade {
     // Lights: they stop at a red one, whoever has gone ahead.
     let stop = Infinity, red = -1; { const p = T.p; for (let i = T.find(b.head, h.i) + 1; i < p.length && p[i].s < b.head + 7; i++) if (p[i].cross >= 0 && p[i].cross !== p[i - 1].cross && p[i].s > b.head + 0.1) { if (!this.walk(p[i].cross, this.red >= 0 ? 5 : 3)) { stop = p[i].s - 0.55; red = p[i].cross; } break; } }
     const gap = T.gapAfter(b.head, h.i) - 0.35, goal = T.end + reach - GAP, limit = min(goal, stop, gap), left = limit - b.head;
-    if (!this.going && left > (stop < goal || gap < goal ? 0.35 : 0.75)) this.going = true; if (this.going && left < 0.06) this.going = false;
+    if (!this.going && left > (stop < goal || gap < goal ? 0.35 : 0.75) && (Math.floor(m.b) !== this.count || !this.heard)) this.going = true; this.count = Math.floor(m.b); if (this.going && left < 0.06) this.going = false;
     const want = this.going ? min(3.9, sqrt(max(0, 2 * 2.2 * left)), max(0.7, min(v, 3.7)) + max(0, goal - b.head) * 0.7) : 0;
-    this.v += max(-6 * dt, min(3.2 * dt, want - this.v)); if (!this.going) this.v = 0; this.v = min(this.v, max(0, left) / dt);
+    this.v += max(-6 * dt, min((this.v < 1.6 ? 5 : 1.5) * dt, want - this.v)); if (!this.going) this.v = 0; this.v = min(this.v, max(0, left) / dt);
+    T.wide += (0.95 + 0.42 * max(0, this.v - 1.9) - T.wide) * min(1, 2 * dt);
     this.still = this.going ? 0 : this.still + dt;
     // Music: it goes as their feet go. A roll, and off.
     if (this.going) { if (!this.heard) { this.heard = 1; m.b = floor2(m.b) - 1.99; m.quiet(); m.roll(2, 0.9); m.go('play', 2, true, WALKING, this.done ? 24 : 0); } else m.go('play', 2); } else if (red >= 0 && left < 0.5) m.go('wait', 1); else if (this.still > 0.3 && m.mode === 'play') m.go('mark', 2);
@@ -176,10 +178,10 @@ export class Parade {
     this.meet(P.x, P.z, h.i);
     if (this.still > 1.6 && v < 0.2 && away < 6 && !waits && !g.act) g.prompts.offer({ label: this.done ? 'Let them go' : 'Send them home', dist: 3.4, act: () => { if (this.done) this.enter('bow'); else { this.say(0, W.BACK); this.enter('stand'); this.homeward = true; b.march.quiet(); } } });
   }
-  private leapt = false; private homeward = false; private pulse = { at: 0, rate: 1, mark: 0 };
+  private leapt = false; private count = 0; private homeward = false; private pulse = { at: 0, rate: 1, mark: 0 };
   private beatOf(b: number, bpm: number) { this.pulse.at = (b + 1) / 2; this.pulse.rate = bpm / 120; return this.pulse; }
   /** Left, right, and left again, all at once. */
-  private glance(b: number) { const B = this.band!; if (b < 0) { B.face = 0; return; } const u = b - (this.red < 0 ? b : this.red); B.face = u < 1 ? 0 : u < 2.5 ? 1 : u < 4.5 ? -1 : u < 6.5 ? 1 : u % 16 > 13 ? 0.8 : 0; }
+  private glance(b: number) { const B = this.band!; if (b < 0) { B.face = 0; return; } const u = (b - (this.red < 0 ? b : this.red)) % 16; B.face = u < 1 ? 0 : u < 2.5 ? 1 : u < 4.5 ? -1 : u < 6.5 ? 1 : 0; }
   /** The player has come down again on the other side of what nobody walks through: is there a way round? */
   private around() {
     const { g } = this, P = g.player, b = this.band!; if (!P.grounded || this.asking) return; const a = b.trail.at(b.head, spot()), way = hypot(P.x - a.x, P.z - a.z) < 45 ? straight(g.world, a.x, a.y, a.z, P.x, P.y, P.z) : null;

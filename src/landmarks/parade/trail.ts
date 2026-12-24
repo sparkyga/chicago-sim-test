@@ -33,6 +33,8 @@ export function under(W: World, x: number, z: number, y: number): number {
 
 export class Trail {
   readonly p: Point[] = [];
+  /** Metres before and after a place that count for the way ahead there. */
+  wide = 0.95;
   constructor(private W: World, /** Says which crossing with lights a point lies on, for somebody who goes that way. */ private crossing: (x: number, z: number, tx: number, tz: number) => number = () => -1) {}
   get end() { return this.p.length ? this.p[this.p.length - 1].s : 0; }
   get start() { return this.p.length ? this.p[0].s : 0; }
@@ -69,7 +71,7 @@ export class Trail {
     const p = this.p, i = this.find(s, o.i); o.i = i; if (!p.length) return o;
     const a = p[i], b = p[min(p.length - 1, i + 1)], k = b.s > a.s ? max(0, min(1, (s - a.s) / (b.s - a.s))) : 0;
     o.x = a.x + (b.x - a.x) * k; o.y = b.gap ? a.y : a.y + (b.y - a.y) * k; o.z = a.z + (b.z - a.z) * k; o.r = a.r + (b.r - a.r) * k; o.l = a.l + (b.l - a.l) * k;
-    const u = this.point(s - 0.95, A, i), v = this.point(s + 0.95, C, i), dx = v[0] - u[0], dz = v[1] - u[1], d = hypot(dx, dz);
+    const u = this.point(s - this.wide, A, i), v = this.point(s + this.wide, C, i), dx = v[0] - u[0], dz = v[1] - u[1], d = hypot(dx, dz);
     if (d > 0.35) { o.tx = dx / d; o.tz = dz / d; } // where somebody has turned about, it stays as it was
     return o;
   }

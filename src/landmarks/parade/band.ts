@@ -76,7 +76,7 @@ export class Band {
     const list: ReturnType<typeof shako>[] = [], put = (s: ReturnType<typeof shako>) => list.push(s) - 1;
     ORDER.forEach((r, rank) => r.forEach(([kind, voice, desk], f) => {
       const i = this.men.length, play = new Playing(kind), q = play.plan, beat: Beat = { at: 0, rate: 1, mark: 0 };
-      const p = this.people.add({ x: 0, y: 0, z: 0, folk: uniform(i), scale: 0.97 + 0.07 * ((i * 0.618) % 1), phase: (i * 0.381) % 1, mode: 'stand', style: 'plain' }); p.over = play; p.lives = true; p.beat = beat;
+      const p = this.people.add({ x: 0, y: 0, z: 0, folk: uniform(i), scale: 0.97 + 0.07 * ((i * 0.618) % 1), phase: (i * 0.381) % 1, mode: 'stand', style: 'parade' }); p.over = play; p.lives = true; p.beat = beat;
       this.men.push({ i, p, play, kind, voice, desk, file: f - 1, rank, beat, s: 0, o: (f - 1) * WIDE, pinch: 0, at: spot(), vx: 0, vz: 0, goal: null, there: true, sway: [0, 0, 0, 0], far: 0 });
       this.solid.push({ x: 0, y: 0, z: 0, vx: 0, vz: 0, r: kind === 'bass' ? 0.5 : 0.36 });
       this.slots.push({ main: q.body ? put(q.body()) : -1, slide: q.slides ? put(q.slides()) : -1, hands: q.hands ? [put(q.hands[0]()), put(q.hands[1]())] : [-1, -1], hat: put(shako()), strap: put(strap()), pole: put(pole()), lamp: put(LANTERNS[(i * 5 + rank) % 6]()) });
