@@ -8,8 +8,9 @@ import { audit, load } from './tools/streets.mjs';
 
 const D = new URL('../public/data/', import.meta.url);
 const T = { u1: Uint8Array, i1: Int8Array, u2: Uint16Array, i2: Int16Array, u4: Uint32Array, i4: Int32Array, f4: Float32Array };
-export function read(name) {
-  const b = gunzipSync(readFileSync(new URL(name, D)));
+export const read = (name) => parse(readFileSync(new URL(name, D)), name);
+function parse(packed, name) {
+  const b = gunzipSync(packed);
   const buf = b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
   assert.equal(b.subarray(0, 4).toString(), 'CHI1', name);
   const n = new DataView(buf).getUint32(4, true);
@@ -184,4 +185,50 @@ test('gardens lie on the map, each with an outline', () => {
     let area = 0; for (let c = a.go[i], q = a.go[i + 1] - 1; c < a.go[i + 1]; q = c++) area += (a.gxy[q * 2] * a.gxy[c * 2 + 1] - a.gxy[c * 2] * a.gxy[q * 2 + 1]) / 128; assert.ok(Math.abs(area) < 40000, `garden ${i} has ${Math.abs(area).toFixed(0)} square metres`);
   }
   assert.equal(a.ho[a.ho.length - 1] * 2, a.hxy.length); assert.equal(a.sk.length * 2, a.sxy.length);
+});
+
+// ------------------------------------------------------------- the city around the map
+const around = JSON.parse(readFileSync(new URL('beyond/index.json', D))), farBin = readFileSync(new URL('beyond/far.bin', D));
+const tileOf = ([, , at, size], i) => parse(farBin.subarray(at, at + size), `beyond tile ${i}`);
+/** Middles of the outlines in a pack of buildings, in world metres. */
+const middles = ({ a, m }) => Array.from(a.bstyle ?? [], (_, b) => { const s = a.rv0[a.pr0[a.bp0[b]]], n = a.rv0[a.pr0[a.bp0[b]] + 1] - s; let x = 0, z = 0; for (let k = s; k < s + n; k++) { x += a.vxy[k * 2]; z += a.vxy[k * 2 + 1]; } return [m.cx + (x / n) * 0.02, m.cz + (z / n) * 0.02]; });
+const onMap = (() => { const { a } = read('overview.bin'), { w, h, res } = man.overview; return (x, z) => { const u = Math.floor((x - man.x0) / res), v = Math.floor((z - man.z0) / res); return u >= 0 && v >= 0 && u < w && v < h ? a.cls[v * w + u] : 0; }; })();
+
+test('around the map: the index lists what is there, and every tile is well formed', () => {
+  assert.deepEqual(readdirSync(new URL('beyond/', D)).filter((f) => /_/.test(f)).sort(), around.near.map(([i, j]) => `${i}_${j}.bin`).sort());
+  assert.equal(around.far.at(-1)[2] + around.far.at(-1)[3], farBin.length);
+  assert.equal(around.x0 + around.around * around.tile, man.x0, 'its tiles carry on the far tiles of the map');
+  assert.equal(around.z0 + around.around * around.tile, man.z0);
+  assert.equal(around.tile, man.far * man.chunk);
+  let rows = 0, lamps = 0;
+  around.far.forEach((f, i) => {
+    const { a } = tileOf(f, i);
+    for (const [x, ...rest] of [['rx', 'rz', 'rl', 'rw', 'ra', 'ry', 'rh', 'rs', 'rd', 'rp'], ['kx', 'ky', 'kg', 'kh', 'kr'], ['mx', 'mz', 'my', 'mk'], ['vx', 'vz', 'vu', 'vw', 'vy', 'vs']]) if (a[x]) for (const k of rest) assert.equal(a[k].length, a[x].length, `tile ${i} ${k}`);
+    rows += a.rx?.length ?? 0; lamps += a.mx?.length ?? 0;
+  });
+  assert.ok(rows > 50000 && lamps > 50000, `${rows} rows, ${lamps} lamps`);
+  const { a, m } = read('beyond/plan.bin');
+  assert.equal(a.a.length, m.aw * m.ah); assert.equal(a.b.length, m.bw * m.bh);
+  assert.equal(a.lx.length, a.ln.reduce((s, n) => s + n, 0) * 2); assert.equal(a.ly.length * 2, a.lx.length);
+  assert.ok(max(a.a) < 48 && max(a.di) < a.dk.length);
+});
+
+test('no building stands both on the map and around it, or in the skyline as well', () => {
+  const all = [...around.far.map((f, i) => tileOf(f, i)), ...around.near.map(([i, j]) => read(`beyond/${i}_${j}.bin`))].flatMap(middles);
+  const twice = all.filter(([x, z]) => [[0, 0], [5, 0], [-5, 0], [0, 5], [0, -5]].every(([u, v]) => onMap(x + u, z + v)));
+  assert.ok(all.length > 30000, `${all.length} buildings`);
+  assert.deepEqual(twice, []);
+  // Towers: outlines that begin at the ground, against the middles of the others.
+  const { a, m } = read('skyline.bin'), T = [];
+  for (let i = 0, o = 0; i < a.rn.length; o += a.rn[i++]) if (!a.y0[i]) T.push(Array.from({ length: a.rn[i] }, (_, k) => [a.xy[(o + k) * 2] * m.unit + m.cx, a.xy[(o + k) * 2 + 1] * m.unit + m.cz]));
+  const within = (r, x, z) => { let on = false; for (let k = 0, l = r.length - 1; k < r.length; l = k++) if (r[k][1] > z !== r[l][1] > z && x < ((r[l][0] - r[k][0]) * (z - r[k][1])) / (r[l][1] - r[k][1]) + r[k][0]) on = !on; return on; };
+  const near = all.filter(([x, z]) => x > -1600 && x < 4700 && z > 2000 && z < 6800), hit = near.filter(([x, z]) => T.some((r) => Math.abs(r[0][0] - x) < 200 && Math.abs(r[0][1] - z) < 200 && within(r, x, z)));
+  assert.ok(T.length > 400 && hit.length < 6, `${hit.length} of ${near.length} stand in one of ${T.length} towers: ${JSON.stringify(hit.slice(0, 5))}`);
+});
+
+test('the download stays small', () => {
+  const size = (p) => readFileSync(new URL(p, D)).length, MB = 1e6;
+  assert.ok(size('overview.bin') < 3.2 * MB && size('skyline.bin') < 0.4 * MB, 'what the first picture needs');
+  assert.ok(size('beyond/plan.bin') + size('beyond/far.bin') < 7 * MB, 'what is loaded after it');
+  for (const [i, j] of around.near) assert.ok(size(`beyond/${i}_${j}.bin`) < 0.15 * MB, `${i}_${j}`);
 });

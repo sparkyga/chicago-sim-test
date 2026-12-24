@@ -5,6 +5,7 @@ dem0.npy      1 m, smoothed on flat ground (removes curb steps and car noise),
               left sharp where the ground is steep (embankments, revetments).
               grade_streets.py makes dem.npy from it.
 """
+import pickle
 import sys
 import time
 from pathlib import Path
@@ -14,6 +15,7 @@ import cv2
 import numpy as np
 import pyproj
 import rasterio
+import shapely
 from common import LAKE_Z, PROJ_LOCAL, RAW, RX0, RX1, RY0, RY1, WORK, log
 
 X0, X1, Y0, Y1, RES = RX0, RX1, RY0, RY1, 1.0
@@ -43,6 +45,15 @@ for tile in ("x44y464", "x44y465", "x45y464"):
         v = np.where(np.isnan(v), near, v)
         out = np.where(np.isnan(out), v, out)
 raw = out - LAKE_Z
+# The survey levels the lake, and with it a breakwater that stands free in it. It gets the height of the others.
+for _i, g, t in pickle.loads((WORK / "osm.pkl").read_bytes())["areas"]:
+    if t.get("man_made") == "breakwater":
+        m = np.zeros((H, W), np.uint8)
+        cv2.fillPoly(m, [np.round(np.stack([(c[:, 0] - X0) / RES - 0.5, (Y1 - c[:, 1]) / RES - 0.5], 1) * 16).astype(np.int32) for c in [shapely.get_coordinates(getattr(g, "geoms", [g])[0].exterior)]], 1, shift=4)
+        m = m > 0
+        if m.any() and np.nanmedian(np.nan_to_num(raw[m])) < 0.3:
+            raw[m] = 1.7
+            log("breakwater raised", t.get("name"), int(m.sum()), "m2")
 np.save(WORK / "dem_raw.npy", raw.astype(np.float32))
 nod = np.isnan(raw)
 f = np.where(nod, 0, raw).astype(np.float32)

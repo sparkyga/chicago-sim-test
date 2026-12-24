@@ -10,11 +10,15 @@ from collections import Counter, defaultdict
 
 import numpy as np
 import shapely
-from common import WORK, content_polygon, log
+from common import WORK, content_polygon, inner_polygon, log
 from shapely.ops import substring
 
 content = content_polygon()
 shapely.prepare(content)
+# Cars go 125 m past the line. Farther out there would be loops behind it, and twice as many streets for which road works would have to stay
+# open. Links end at that line on both sides of it (`cars` says which side), so paint, signs and parked cars go on to the end of the map.
+core = inner_polygon()
+shapely.prepare(core)
 osm = pickle.loads((WORK / "osm.pkl").read_bytes())
 all_roads = pickle.loads((WORK / "roads.pkl").read_bytes())
 
@@ -250,28 +254,41 @@ def section(r):
 
 
 # -------------------------------------------------------------------- links --
-raw = []  # road, node ids, coordinates; cut where the mapped ground ends
+raw = []  # road, node ids, coordinates; cut where the mapped ground ends, and where the traffic does
+edges = shapely.union_all([content.boundary, core.boundary])
 for r in all_roads:
     if r["hw"] not in CLASS or not r["geom"].intersects(content):
         continue
     c, refs = shapely.get_coordinates(r["geom"]), r["refs"]
-    inside = shapely.contains_xy(content, c[:, 0], c[:, 1])
-    ids, pts = [], []
+    zone = shapely.contains_xy(content, c[:, 0], c[:, 1]).astype(int) + shapely.contains_xy(core, c[:, 0], c[:, 1])
+    ids, pts, now, cuts = [], [], 0, 0
+
+    def close():
+        if len(ids) > 1 and now:
+            raw.append((r, list(ids), np.array(pts)))
+
     for k in range(len(c)):
-        if k and inside[k] != inside[k - 1]:
-            q = shapely.get_coordinates(shapely.LineString(c[k - 1: k + 1]).intersection(content.boundary))
-            if len(q):
-                if inside[k]:
-                    ids, pts = [], []
-                ids.append(f"edge{r['id']}_{k}")
-                pts.append(q[0])
-        if inside[k]:
+        if k and (zone[k] != zone[k - 1] or not zone[k]):  # a long piece may pass both lines
+            seg = shapely.LineString(c[k - 1: k + 1])
+            hit = sorted(shapely.get_coordinates(seg.intersection(edges)), key=lambda q: np.hypot(*(q - c[k - 1])))
+            for h, q in enumerate(hit):
+                mid = (q + (hit[h + 1] if h + 1 < len(hit) else c[k])) / 2
+                to = int(content.contains(shapely.Point(mid))) + int(core.contains(shapely.Point(mid)))
+                if to == now:
+                    continue
+                if now:
+                    ids.append(f"edge{r['id']}_{cuts}")
+                    pts.append(q)
+                    close()
+                cuts += 1
+                ids, pts, now = [f"edge{r['id']}_{cuts}"], [q], to
+                cuts += 1
+        if not k:
+            now = zone[0]
+        if now:
             ids.append(refs[k])
             pts.append(c[k])
-        if (not inside[k] or k == len(c) - 1) and ids:
-            if len(ids) > 1:
-                raw.append((r, ids, np.array(pts)))
-            ids, pts = [], []
+    close()
 deg = Counter()
 for _r, ids, _c in raw:
     for k, n in enumerate(ids):
@@ -321,6 +338,7 @@ for i, (a, b, _c, _r) in enumerate(pieces):  # join pieces where nothing else me
     L["k"], L["name"] = kind.most_common(1)[0][0], name.most_common(1)[0][0]
     L["go"] = [all(f or not r["oneway"] for _p, r, f in parts), all(not f or not r["oneway"] for _p, r, f in parts)]  # may be driven a to b, b to a
     L["line"] = shapely.LineString(c)
+    L["cars"] = core.contains(L["line"].interpolate(0.5, normalized=True))
     L["body"] = shapely.union_all([q["line"].buffer(max(q["wl"], q["wr"]), cap_style="flat") for q in L["spans"]])
     links.append(L)
 link_tree = shapely.STRtree([L["line"] for L in links])

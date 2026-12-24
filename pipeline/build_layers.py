@@ -14,7 +14,7 @@ import classes as K
 import network as net
 import numpy as np
 import shapely
-from common import CUSTOM, WORK, content_polygon, log
+from common import CUSTOM, HAND, WORK, content_polygon, log
 from shapely.ops import linemerge
 
 t0 = time.time()
@@ -144,7 +144,7 @@ for wid, g, t in osm["areas"]:
     if t.get("indoor") == "yes" or t.get("location") == "underground":
         continue
     lay = str(t.get("layer", "0"))
-    if wid in CUSTOM:
+    if wid in CUSTOM or wid in HAND:
         add(K.PLAZA, 16, g)
     if nat == "water":
         kind, nm = t.get("water"), t.get("name", "")

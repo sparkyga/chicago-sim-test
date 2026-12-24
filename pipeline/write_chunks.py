@@ -17,11 +17,12 @@ import numpy as np
 import shapely
 from binfmt import pack
 from scipy import ndimage as ndi
-from common import CHUNK, CX0, CY1, LAT0, LON0, NCX, NCY, OUT, OUTER_HALF, OUTER_RES, PLAY, WORK, Grid, chunk_box, footprint, log
+from common import CHUNK, CX0, CY1, LAT0, LON0, NCX, NCY, OUT, OUTER_HALF, OUTER_RES, PLAN_BOX, PLAN_RES, PLAY, WORK, Grid, chunk_box, footprint, log
 
 STAGE = int(sys.argv[sys.argv.index("--stage") + 1]) if "--stage" in sys.argv else 4
 FLAT = STAGE == 1
 FAR = 4  # far tiles are FAR x FAR chunks
+MID = np.array([CX0 + NCX * CHUNK / 2, CY1 - NCY * CHUNK / 2])  # middle of the grid
 G = {}
 
 
@@ -372,6 +373,9 @@ def main():
         v = ((OUTER_HALF - CY1 + (r + 0.5) * 2) / OUTER_RES).astype(int)
         whole = small.copy()
         whole[r, c] = np.where(outer[np.clip(v, 0, len(outer) - 1), np.clip(u, 0, len(outer) - 1)] == 1, K.LAKE, 0)
+        if (WORK / "beyond_plan_a.npy").exists():  # the shore around the map as it is drawn, not in steps of 40 m
+            plan = np.load(WORK / "beyond_plan_a.npy")
+            whole[r, c] = np.where(plan[((PLAN_BOX[3] - CY1 + (r + 0.5) * 2) / PLAN_RES).astype(int), ((CX0 + (c + 0.5) * 2 - PLAN_BOX[0]) / PLAN_RES).astype(int)] == K.LAKE, K.LAKE, 0)
         ov["aux"] = aux_raster(whole, P["props"]).ravel()
     outer = np.load(WORK / "outer.npy")
     ov["outer"] = np.where(outer == 1, K.LAKE, K.CITY).astype(np.uint8).ravel()
@@ -411,7 +415,7 @@ def far_decks(D):
         d = np.gradient(xy, axis=0)
         d /= np.maximum(np.hypot(d[:, 0], d[:, 1]), 1e-6)[:, None]
         w = np.stack([-d[:, 1], d[:, 0]], 1) * 1.5
-        inside = np.abs(xy).max(1) < 4080  # 16-bit coordinates stop at 4,096 m
+        inside = (np.abs(xy - MID) < 4080).all(1)  # 16-bit coordinates stop at 4,096 m from the middle
         for k in np.nonzero(el[1:] & el[:-1] & inside[1:] & inside[:-1])[0]:
             a, b, c, e = xy[k] + w[k], xy[k] - w[k], xy[k + 1] - w[k + 1], xy[k + 1] + w[k + 1]
             q = np.array([[a[0], z[k], -a[1]], [b[0], z[k], -b[1]], [c[0], z[k + 1], -c[1]], [e[0], z[k + 1], -e[1]]])
@@ -422,12 +426,12 @@ def far_decks(D):
             I.append(np.array([0, 1, 2, 0, 2, 3]) + n)
             n += 4
     P, C, N, I = np.vstack(P), np.concatenate(C), np.concatenate(N), np.concatenate(I)
-    q = np.round(P * [8, 32, 8]).astype(np.int32)
+    q = np.round((P - [MID[0], 0, -MID[1]]) * [8, 32, 8]).astype(np.int32)
     ok = (N >= 0) & (N < NCX * NCY)
     N = np.where(ok, N, 0)
     key, first, inv = np.unique(np.column_stack([q, C, N]), axis=0, return_index=True, return_inverse=True)
     inv = inv.ravel()
-    return pack({"pos": key[:, :3].astype(np.int16).ravel(), "k": key[:, 3].astype(np.uint8), "ch": key[:, 4].astype(np.uint16), "i": inv[I].astype(np.uint32)})
+    return pack({"pos": key[:, :3].astype(np.int16).ravel(), "k": key[:, 3].astype(np.uint8), "ch": key[:, 4].astype(np.uint16), "i": inv[I].astype(np.uint32)}, {"cx": float(MID[0]), "cz": float(-MID[1])})
 
 
 def aux_raster(cls2, props):

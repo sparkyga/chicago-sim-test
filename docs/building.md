@@ -31,6 +31,16 @@ Look up real shapes with the map tool (Python in `.venv`, data in `data/work`, w
 
 `name REGEX` finds by name, `ground X Z` gives the bare ground height.
 
+## Past the edge
+
+The city goes on past the line, to be seen and not reached:
+
+- The first 370 m are the map itself, in full detail: streets, houses, trees, parked cars, traffic (`CONTENT_MARGIN` in `pipeline/common.py`).
+- Then comes `World.beyond` (`src/world/beyond.ts`, data in `public/data/beyond`, made by `pipeline/build_beyond.py`): single houses near the map, rows of houses and clumps of trees farther out, and in the distance only what is tall. How far each goes depends on the height of the eye, see `FULL` and `LITE` at the top of the file. It loads after the first picture and nothing in it is solid. The map draws its own far side with the same rows, clumps and lamps, so both sides of the line look alike.
+- Downtown towers are in `skyline.bin`. The ones with a shape of their own are listed in `HAND` (`pipeline/common.py`), so that nothing else draws them.
+- When the map grows, chunks and streets get other numbers and tracks begin elsewhere. Give places in world metres, or in metres from a station, never as a number of a chunk or a street or as metres from the start of a track.
+- The order of the steps is in `pipeline/build.sh`. After a change to ground, houses or trees near the edge: `beyond_houses.py`, `build_skyline.py`, `build_beyond.py`, `write_chunks.py`. For ground alone `build_beyond.py plan` and `write_chunks.py` will do.
+
 ## Custom buildings
 
 These eight have no drawn walls near the player, so a module has to draw them completely, roof included: `r17238872` Wrigley Field, `w209908896` Music Box, `r2826708` Elks Memorial, `w23986733` Conservatory, `w210686223` Kovler Lion House, `w417380833` North Avenue Beach House, `w210321765` The Wieners Circle, `w186667195` the Honeycomb. The list is `CUSTOM` in `pipeline/common.py`. All other buildings are drawn from data; give them signs and details on top, and keep additions at least 3 cm off the wall.
@@ -333,6 +343,12 @@ node tests/sim/run.mjs pins people
 
 ```bash
 node tests/tools/sketch.mjs /tmp/out.png --holes --cols 3 look:-590,10,-3010,-545,16,-3075 me:2067,655,-2.95,0
+```
+
+`tests/tools/cost.mjs` counts what a view costs, also without a browser: triangles and draw calls, with `--by` for each material, with `--near 320` as on a phone. Compare a few views before and after a change to anything that is drawn everywhere.
+
+```bash
+node tests/tools/cost.mjs --by free:-566,-3230,1.7,1.57,0 cam:0,324,1033,3.14,-0.15
 ```
 
 `tests/tools/strip.mjs` draws film strips of people the same way, also in a few seconds: gestures, walking at any speed, the modes of `People`, riders, recorded movement, a `Pose` or bones turned by your own code, and moments from the game (`tests/sim/scenes.mjs`, add yours). Movement cannot be judged from one picture: look at a strip from the side and from three quarters, with `--trail` and `--curves`, before you call a move finished. Its first lines explain everything.

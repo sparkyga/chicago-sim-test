@@ -32,12 +32,13 @@ import networkx as nx
 import numpy as np
 import shapely
 from binfmt import pack
-from common import CHUNK, CX0, CY1, NCX, NCY, OUT, WORK, Grid, log, play_polygon
-from network import (DRIVE, FAST, FREE, MAIN, MERGE, MINOR, RAMP, SIDE, SIGNAL, STOPS, G, arriving, at, begin, content, ctrl, deg, ease, find, heading, inner, kind_at,
+from common import CHUNK, CX0, CY1, NCX, NCY, OUT, WORK, Grid, content_polygon, log, play_polygon
+from network import (DRIVE, FAST, FREE, MAIN, MERGE, MINOR, RAMP, SIDE, SIGNAL, STOPS, G, arriving, at, begin, ctrl, deg, ease, find, heading, inner, kind_at,
                      length, link_tree, links, normals, offset, tip_node, wrap)
 
 T0 = time.time()
 play = play_polygon()
+driven = [L for L in links if L["cars"]]  # where cars go: the paint and the signs reach farther out
 load = lambda n: pickle.loads((WORK / n).read_bytes())  # noqa: E731
 osm, props = net.osm, load("props.pkl")
 
@@ -144,7 +145,7 @@ def surface(L, side):
 
 # Corners that lie at the bottom of such a hole: the level of the streets that meet there, some metres back on both sides.
 seen_from, found = defaultdict(list), {}
-for L in links:
+for L in driven:
     t, z, span = surface(L, 0)
     for n, q in ((L["a"], z), (L["b"], z[::-1])):
         q = q[:41]
@@ -155,9 +156,9 @@ for n, arms_ in seen_from.items():
     if len(up) > 1 and min(q[0] for q in up) - max(q[2] for q in arms_) > 0.3 and max(q[3] for q in up) > 0.35:
         up = [q for q in up if q[0] > max(up)[0] - 1.2]
         found[n] = sum(q[0] / max(1, q[1]) for q in up) / sum(1 / max(1, q[1]) for q in up)
-near_bridge = {n for L in links if any(q["r"]["bridge"] for q in L["spans"]) for n in (L["a"], L["b"])}
+near_bridge = {n for L in driven if any(q["r"]["bridge"] for q in L["spans"]) for n in (L["a"], L["b"])}
 for _turn in range(3):  # not between two railway banks, only by the water
-    near_bridge |= {n for L in links if L["len"] < 45 and L["a"] in found and L["b"] in found and {L["a"], L["b"]} & near_bridge for n in (L["a"], L["b"])}
+    near_bridge |= {n for L in driven if L["len"] < 45 and L["a"] in found and L["b"] in found and {L["a"], L["b"]} & near_bridge for n in (L["a"], L["b"])}
 level.update({n: h for n, h in found.items() if n in near_bridge})
 log("corners in holes", {n: round(h, 1) for n, h in level.items()})
 
@@ -170,7 +171,7 @@ def closed(z, w):
 
 
 plates, steep, left = [], [], []
-for L in links:
+for L in driven:
     t, z, span = surface(L, 0)
     L["z"], L["steep"], out = None, False, z
     if len(z) > 8 and (span.any() or np.abs(np.diff(z)).max() > 0.3):
@@ -311,7 +312,7 @@ def add(L, d, kind, base, line, **more):
     tracks.append(tr)
 
 
-for L in links:
+for L in driven:
     if inner(L) or L["steep"] or L["len"] - max(begin[L["i"], 0]) - max(begin[L["i"], 1]) < 5:
         continue
     t, ok = room(L)
@@ -709,7 +710,7 @@ GOOD[[K.SIDEWALK, K.PLAZA, K.PATH, K.TRAIL, K.PIER, K.PAVED, K.BOARDWALK, K.DECK
 GOOD[[K.ALLEY, K.SERVICE, K.PARKING]] = 0.3
 GOOD[ROAD] = 6
 GOOD[[K.NONE, *K.WATER, K.POOL]] = 60
-zone = play.buffer(30)
+zone = content_polygon().buffer(-30)  # people walk on past the line, so that the streets behind it are not dead
 park = shapely.union_all([g for _i, g, t in osm["areas"] if t.get("leisure") in ("park", "nature_reserve") or t.get("natural") == "beach"])
 zoo = shapely.union_all([g for _i, g, t in osm["areas"] if t.get("tourism") == "zoo"]).buffer(3)
 shapely.prepare(park)
@@ -749,7 +750,7 @@ for n, d in fdeg.items():  # corners and joins: the nearest free spot
 SIDEWAYS = np.arange(-3.6, 3.61, 0.2)
 main_line = shapely.union_all([L["line"] for L in links if L["k"] in (MAIN, MINOR)])
 shapely.prepare(main_line)
-walks, narrow, along, unmarked, fast_line = [], 0, 0, 0, shapely.union_all([L["line"] for L in links if L["k"] == FAST])
+walks, narrow, along, unmarked, fast_line = [], 0, 0, 0, shapely.union_all([L["line"] for L in driven if L["k"] == FAST])
 for refs, c, x in foot:
     stops_at = [0] + [k for k in range(1, len(refs) - 1) if fdeg[refs[k]] != 2] + [len(refs) - 1]
     for a, b in zip(stops_at, stops_at[1:]):
@@ -905,7 +906,7 @@ log("bus stops served", len(S), "of", len(props["stops"]))
 
 ids = {}
 fx, fz, W = [], [], {k: [] for k in ("wa", "wb", "wk", "ww", "wx", "wz")}
-OX, OZ = 0.0, 800.0  # keeps decimetres within 16 bits
+OX, OZ = 0.0, 800.0
 wv = []
 for na, nb, c, k, busy in walks:
     for n, q in ((na, c[0]), (nb, c[-1])):
@@ -921,7 +922,7 @@ for na, nb, c, k, busy in walks:
     W["wx"].append(np.diff(q[:, 0]))
     W["wz"].append(np.diff(q[:, 1]))
     wv.append(len(c) - 2)
-arrays.update(fx=np.array(fx).astype(np.int16), fz=np.array(fz).astype(np.int16), wv=np.array(wv, np.uint8), wa=np.array(W["wa"], np.uint16), wb=np.array(W["wb"], np.uint16),
+arrays.update(fx=np.array(fx).astype(np.int32), fz=np.array(fz).astype(np.int32), wv=np.array(wv, np.uint8), wa=np.array(W["wa"], np.uint16), wb=np.array(W["wb"], np.uint16),
               wk=np.array(W["wk"], np.uint8), ww=np.array(W["ww"], np.uint8), wx=np.concatenate(W["wx"]).astype(np.int16), wz=np.concatenate(W["wz"]).astype(np.int16))
 names = sorted({links[k]["name"] or "" for k in used_links})
 arrays["ln"] = np.array([names.index(links[k]["name"] or "") for k in used_links], np.uint16)

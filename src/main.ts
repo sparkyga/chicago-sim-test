@@ -44,6 +44,7 @@ async function boot() {
     // Only where the browser can say when it is done. Asking the others would mean waiting for them.
     if (stage.renderer.getContext().getExtension('KHR_parallel_shader_compile')) game.sites.warm = (o) => stage.renderer.compileAsync(o, stage.camera, stage.scene);
     await world.init();
+    stage.before.push((cam) => world.see(cam.position));
 
     // Interface around the game.
     const veil = el('div', 'veil'), widget = new LiveWidget(), base = new MapBase(world);
@@ -111,6 +112,7 @@ async function boot() {
       if (!game.settled && !started && world.isReady(player.x, player.z) && game.sites.ready(player.x, player.z)) {
         const wet = world.surface(player.x, player.z).water, ride = back && !(store.data.ride === 'plane' && !wet) ? store.data.ride : '', spot = back && !(ride && wet) ? game.openSpot(player.x, player.z) : null;
         game.settled = true;
+        world.beyond.load().catch((e) => console.error('The city around the map did not load', e)); // from here on there is time for it
         game.arrive(spot?.[0] ?? player.x, spot?.[1] ?? player.z, player.yaw, back ? 0 : -0.04);
         if (ride || (back && !spot && wet)) game.garage.summon(ride || 'boat'); // on the lake nobody should come back swimming
         hud.ready(back ? `Continue in ${game.explore.areaAt(player.x, player.z).replace(/^The /, 'the ')}`.replace('in Lake Michigan', 'at Lake Michigan').replace('in the lakefront', 'at the lakefront') : 'Start', back);
