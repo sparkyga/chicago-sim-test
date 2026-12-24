@@ -28,4 +28,4 @@ Made by the golf builder at the same time; this branch has their version (30, 50
 
 ## A round has the screen for itself
 
-Give the act `game: '<id of the pastime>'`. While it runs, unlock messages wait until it is over, and on a phone minimap, XP bar, street sign and the round buttons at the top are gone; the panel with title and note moves up into their place (`body.playing` in `style.css`).
+Give the act `game: '<id of the pastime>'`. While it runs, unlock messages wait until it is over, and on a phone minimap, XP bar, street sign, clock and the round buttons at the top are gone; the panel with title and note moves up into their place (`body.playing` in `style.css`).
