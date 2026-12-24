@@ -1,6 +1,6 @@
 # Lake View between Southport Avenue and Broadway
 
-Branch `claude/v2-hood-lakevieweast`. 404 pages, 29 groups made by hand. Pictures: `hood-lakevieweast-schools-churches.jpg`, `hood-lakevieweast-parks-houses.jpg`.
+Branch `claude/v2-hood-lakevieweast`. 600 pages, 29 groups made by hand. Pictures: `hood-lakevieweast-schools-churches.jpg`, `hood-lakevieweast-parks-houses.jpg`.
 Scores are my own, from 1 to 10, ours beside the photo. "Before" is what the rules had drawn.
 
 Two tools came out of it: `.v2/bin/street` (360-degree street photos of 2022, aimed at any point of the map; until 20:13 UTC it showed the wrong side of the street for one drive, 6193289, see below) and `.v2/bin/flickr` (photos of single buildings; one photographer titles them with the address).
@@ -37,10 +37,16 @@ Two tools came out of it: `.v2/bin/street` (360-degree street photos of 2022, ai
 | Roscoe Street, Clark to Dayton (about 25 houses) | street photos | pages | 3 | 6 |
 | Lakewood Avenue, George to Wellington (16 houses) | street photos | pages | 3 | 6 |
 | About 30 more single houses (Buckingham, Eddy, Patterson, Newport, Aldine, Wolfram, Belmont and others) | photos with the address | pages | 3 | 6 to 7 |
+| Addison Street, Wilton to Halsted (24 houses, with the police station) | wide street photos of 2022, along the street | pages | 3 | 6 |
+| Grace Street, Racine to Broadway (36 houses) | wide street photos of 2022, along the street | pages. The camera looks down the street, so fronts are seen at an angle | 3 | 6 |
+| Roscoe Street, both sides, Halsted to Clark (27 more) | street photos | pages. The south side is against the sun | 3 | 5 to 6 |
+| Wellington Avenue, south side, and what was left on Halsted, Clark, Sheffield, Broadway, Lakewood, with a few corners elsewhere (109 houses) | street photos | pages | 3 | 5 to 6 |
 | Pancake house, Broadway and Halsted | 3 photos | drawn completely: steep blue roof, wooden gables. The name is left out | 1 | 8 |
 | Parking deck, 808 W Addison | street photo | page, two stone blocks, brick decks | 2 | 6 |
 
-Not done, because no photo was found: the police station at 850 W Addison (what one sees in the street photos is the parking deck beside it), North Side Baptist Church, the mosque on Roscoe Street, New Bethel, the two Korean churches on Eddy Street, the Islamic center on Sheridan Road, the houses on Lincoln Avenue around the Discovery Center, Warren Barr, Lakeview Landing, the small shops and filling stations of the list. They stay with the rules.
+Not done, because no photo was found: North Side Baptist Church, the mosque on Roscoe Street, New Bethel, the two Korean churches on Eddy Street, the Islamic center on Sheridan Road, the houses on Lincoln Avenue around the Discovery Center, Warren Barr, Lakeview Landing, the small shops and filling stations of the list. They stay with the rules.
+
+Still with the rules, for want of any photo: the side streets between Halsted and Broadway (Briar, Barry, Aldine, Melrose, Oakdale, Buckingham, Cornelia, Brompton and others, about 400 houses), and the houses on Fremont, Wilton, Kenmore and Seminary away from the corners. No street camera went there, and the inventory of the Lakeview Historic District is not online.
 
 The reversed drive: 3224-3244 N Halsted had been given the face of the house across the street and is corrected. The other pages along Halsted Street that I made before that were compared with the corrected pictures and are right.
 Getting out: the sweep over the whole map (`sweep.mjs`, phases scan, flood, try, sum, 19:24 to 19:38 UTC) found no place in this part that a player cannot leave. Its phase `gaps` (cracks narrower than half a metre) was not run. The pancake house and the stone blocks of the parking deck came after the sweep; both are closed blocks without a yard.
