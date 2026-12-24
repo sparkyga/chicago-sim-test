@@ -173,18 +173,43 @@ export class Line {
 export function bobber() {
   const S = new Shape();
   S.ball(0, 0.004, 0, 0.034, 0.036, 0.034, 12, 0xf7f5ee, M.GLOSS, -1, 0.05); S.ball(0, 0.004, 0, 0.0343, 0.0363, 0.0343, 12, 0xe4002b, M.GLOSS, 0.05, 1);
-  S.cyl(0, 0, -0.07, -0.028, 0.004, 0.006, 6, 0x2b3034); S.cyl(0, 0, 0.036, 0.098, 0.0062, 0.005, 6, 0xf26b21); S.ball(0, 0.1, 0, 0.0085, 0.0105, 0.0085, 6, 0xffd9a0, M.LAMP);
-  const m = solid(S);
-  m.castShadow = false;
-  m.visible = false;
-  return m;
+  S.cyl(0, 0, -0.07, -0.028, 0.004, 0.006, 6, 0x2b3034); S.cyl(0, 0, 0.036, 0.096, 0.0068, 0.0058, 6, 0xf26b21); S.ball(0, 0.1, 0, 0.0115, 0.0135, 0.0115, 7, 0xffc27a, M.LAMP);
+  return bare(S);
+}
+/** A spoon of hammered silver with one red side, a ring at each end and a hook. The origin is at the ring the line is tied to, it hangs down. */
+export function spoon() {
+  const S = new Shape(), n = 7, w = [0.004, 0.0085, 0.0115, 0.0125, 0.0115, 0.008, 0.0035], y = (i: number) => -0.012 - i * 0.0085, z = (i: number) => 0.004 * Math.sin((i / (n - 1)) * Math.PI);
+  for (const [s, c] of [[1, 0xf2f5f7], [-1, 0xd3243b]] as const) for (let i = 0; i + 1 < n; i++) S.quad([w[i], y(i), z(i) + s * 0.0009], [-w[i], y(i), z(i) + s * 0.0009], [-w[i + 1], y(i + 1), z(i + 1) + s * 0.0009], [w[i + 1], y(i + 1), z(i + 1) + s * 0.0009], c, M.GLOSS, true);
+  S.tube(Array.from({ length: 7 }, (_, k) => [Math.sin(k * 1.0472) * 0.0045, -0.007 + Math.cos(k * 1.0472) * 0.0045, 0]), Array(7).fill(0.0008), 4, 0xc9ced2, M.GLOSS, false);
+  S.tube([[0, -0.064, 0], [0, -0.082, 0], [0.004, -0.09, 0], [0.009, -0.086, 0], [0.01, -0.078, 0]], Array(5).fill(0.0011), 4, 0x8a9094, M.GLOSS, false);
+  return bare(S);
+}
+/** A small thing that casts no shadow and waits to be shown. */
+function bare(S: Shape) { const m = solid(S); m.castShadow = false; m.visible = false; return m; }
+
+/** The tackle box, 34 cm high, big enough to sit on. Its long side runs across, the lid opens away from whoever sits. */
+export function crate() {
+  const S = new Shape(), g = 0x2f6f73, d = 0x24565a, t = 0xc9ced2;
+  S.box(0, 0.145, 0, 0.29, 0.27, 0.48, g); S.box(0, 0.012, 0, 0.27, 0.024, 0.46, d); S.box(0, 0.305, 0, 0.305, 0.05, 0.495, d); S.box(0, 0.334, 0, 0.26, 0.014, 0.42, g);
+  for (const z of [-0.15, 0.15]) { S.box(0.156, 0.285, z, 0.014, 0.055, 0.04, t, M.GLOSS); }
+  S.tube([[0, 0.338, -0.07], [0, 0.356, -0.055], [0, 0.356, 0.055], [0, 0.338, 0.07]], Array(4).fill(0.008), 6, t, M.GLOSS);
+  const m = solid(S); m.castShadow = m.receiveShadow = true; return m;
+}
+
+/** Casimir's second thermos: red, dented, with the cup off and full. */
+export function thermos() {
+  const S = new Shape(), r = 0xc0392f, s = 0xd9dcde;
+  S.cyl(0, 0, 0, 0.022, 0.047, 0.047, 14, 0x8a2a22, M.GLOSS); S.cyl(0, 0, 0.022, 0.235, 0.046, 0.046, 14, r, M.GLOSS); S.cyl(0, 0, 0.235, 0.262, 0.045, 0.031, 14, s, M.GLOSS); S.cyl(0, 0, 0.262, 0.285, 0.024, 0.024, 12, 0x2b3034);
+  S.tube([[0, 0.2, 0.045], [0, 0.19, 0.085], [0, 0.09, 0.085], [0, 0.075, 0.045]], Array(4).fill(0.007), 5, 0x2b3034);
+  S.cyl(0.13, 0.02, 0, 0.06, 0.032, 0.038, 14, s, M.GLOSS); S.cyl(0.13, 0.02, 0.05, 0.0515, 0.034, 0.034, 14, 0x3a1f10);
+  const m = solid(S); m.castShadow = m.receiveShadow = true; return m;
 }
 
 /** What a sign looks like. Drawn in this order, so rings lie over shadows. */
-export const SIGN = { weeds: 0, shadow: 1, glow: 2, ring: 3, mark: 4 } as const;
-const SLOTS = 28;
+export const SIGN = { weeds: 0, shadow: 1, glow: 2, ring: 3, mark: 4, halo: 5, glint: 6, school: 7 } as const;
+const SLOTS = 32;
 
-/** Flat things on the water, in one draw call: weeds and shadows below, a golden glow, rings, and the mark where a cast will land. */
+/** Flat things on the water, in one draw call: weeds and shadows below, a golden glow, rings, the mark where a cast will land, the soft ring around the bobber, and the glint of a lure below the surface. */
 export class Signs {
   readonly mesh: THREE.Mesh;
   private at = new Float32Array(SLOTS * 4); // x, y, z, turn
@@ -222,10 +247,19 @@ export class Signs {
             float r = h.w, w = 0.035 + 0.05 * r, o = abs(d - r * 0.93), i = abs(d - r * 0.58);
             float hi = smoothstep(w, 0.0, o) + 0.6 * smoothstep(w, 0.0, i) * step(0.25, r), lo = smoothstep(w, 0.0, abs(d - r * 0.93 + w * 1.6)) * 0.55;
             a = max(hi, lo) * (1.0 - r) * 0.9; c = mix(vec3(0.05, 0.16, 0.2), mix(uSkyMid, vec3(1.0), 0.65), step(lo, hi)) ;
+          } else if (k == 5) { // strength of the ring in h.w: it gets brighter when somebody nibbles
+            float o = abs(d - 0.72); a = smoothstep(0.26, 0.0, o) * (0.30 + 0.45 * h.w) + smoothstep(0.62, 0.1, d) * 0.16; c = mix(vec3(0.92, 0.97, 1.0), vec3(1.0, 0.72, 0.42), max(h.w, 0.75 * uNight));
+          } else if (k == 6) { // metal that turns on its way: a flash, then only a pale spot
+            float s = 0.5 + 0.5 * sin(h.w), f = pow(s, 4.0), ray = exp(-abs(q.y) * 13.0) * exp(-abs(q.x) * 2.2) + exp(-abs(q.x) * 13.0) * exp(-abs(q.y) * 2.2), core = exp(-dot(q * vec2(1.0, 2.0), q * vec2(1.0, 2.0)) * 11.0);
+            a = max(core * 0.9, ray * f); c = mix(vec3(0.03, 0.17, 0.22), vec3(1.0, 0.99, 0.94), max(f, 0.9 * smoothstep(0.72, 0.96, core) * (0.35 + 0.65 * s)));
+          } else if (k == 7) { // a few hundred small ones, all going the same way: streaks that light up and are gone
+            float s = 0.0;
+            for (int i = 0; i < 3; i++) { vec2 g = q * vec2(5.5, 15.0) + vec2(-h.w * (0.6 + 0.2 * float(i)), float(i) * 7.3), o = floor(g), f = fract(g) - 0.5; float n = r1(o + float(i) * 3.1); f.x += (n - 0.5) * 0.5; s = max(s, smoothstep(0.42, 0.1, abs(f.x)) * smoothstep(0.30, 0.05, abs(f.y)) * step(0.42, n) * (0.35 + 0.65 * pow(0.5 + 0.5 * sin(uTime * (5.0 + 6.0 * n) + n * 40.0), 3.0))); }
+            float e = smoothstep(1.0, 0.45, length(q * vec2(1.0, 1.35))); a = max(s * e * 0.95, e * 0.22); c = mix(vec3(0.05, 0.16, 0.18), vec3(0.92, 0.98, 1.0), s);
           } else { float s = atan(q.y, q.x) / 6.28318 * 10.0 + uTime * 0.35; a = smoothstep(0.09, 0.045, abs(d - 0.84)) * smoothstep(0.62, 0.5, abs(fract(s) - 0.5) * 2.0) + smoothstep(0.2, 0.12, d); a *= 0.9; }
           a *= h.z;
           if (a < 0.01) discard;
-          if (k != 2) c *= 1.0 - (k == 4 ? 0.25 : 0.7) * uNight;
+          if (k != 2) c *= 1.0 - (k == 4 ? 0.25 : k == 5 ? 0.1 : k == 6 || k == 7 ? 0.35 : 0.7) * uNight;
           gl_FragColor = vec4(c, a);
           #include <colorspace_fragment>
         }`,

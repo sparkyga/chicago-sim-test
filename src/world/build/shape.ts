@@ -155,6 +155,17 @@ export class Shape {
     this.cylZ(cx, cy, cz, 0.03, 0.12, 6, rim);
   }
 
+  /** A grid of points with a normal for each: rows run to the right seen from outside, the next one above. `dir` -1 draws the back of it. */
+  patch(G: number[][][], N: number[][][], h: number, m = 0, dir = 1) {
+    const k = this.v, C = G[0].length;
+    G.forEach((r, i) => r.forEach((p, j) => { const n = N[i][j]; this.put(p[0], p[1], p[2], n[0] * dir, n[1] * dir, n[2] * dir, h, m); }));
+    for (let i = 1; i < G.length; i++) for (let j = 1; j < C; j++) { const a = k + (i - 1) * C + j - 1, b = a + 1, d = a + C, c = d + 1; if (dir > 0) this.idx.push(a, b, c, a, c, d); else this.idx.push(a, c, b, a, d, c); }
+  }
+  /** Part of a surface worked out elsewhere, in the local frame: points `a` to `b` of the lists, with three numbers each for place, normal and colour (0 to 255). */
+  points(pos: number[], nrm: number[], col: number[], m: number, a: number, b: number) { for (let i = a * 3; i < b * 3; i += 3) this.put(pos[i], pos[i + 1], pos[i + 2], nrm[i], nrm[i + 1], nrm[i + 2], (col[i] << 16) | (col[i + 1] << 8) | col[i + 2], m); }
+  /** Its faces `a` to `b`, three points each, counted from `base`. */
+  faces(idx: number[], base: number, a: number, b: number) { for (let i = a * 3; i < b * 3; i += 3) this.idx.push(base + idx[i], base + idx[i + 1], base + idx[i + 2]); }
+
   /** Short cylinder with its axis along local z. */
   cylZ(cx: number, cy: number, cz: number, r: number, w: number, n: number, h: number, m = 0) { this.tube([[cx, cy, cz - w / 2], [cx, cy, cz + w / 2]], [r, r], n, h, m); }
 

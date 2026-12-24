@@ -42,7 +42,8 @@ const { open, suite } = require('./lib.cjs');
   t.ok(r.a && !r.c && r.prompt === 'Order', `walking away ends the order (${r.said.slice(0, 60)})`);
   r = await run(async () => { tap('KeyE'); await pick(2); walk([[1.6, -8.1], [1.7, -6.6]]); prompt(); tap('KeyE'); sim.advance(2); const act = !!G.act; tap('KeyE'); sim.advance(0.2); return { act, after: !!G.act, held: !!G.avatar.held }; });
   t.ok(r.act && !r.after && r.held, 'getting up after one bite keeps the rest of the fries');
-  r = await run(async () => { prompt(); tap('KeyE'); sim.advance(1.5); const act = !!G.act, able = G.stuck === null, n = sim.stage.scene.children.length; await sim.teleport(700, -900, 0); sim.advance(0.5); return { act, able, off: !G.act, held: !!G.avatar.held, less: sim.stage.scene.children.length <= n, said: said(), eye: P.eyeY - P.y }; });
+  // Landmarks come and go with a jump, so what is left behind is counted without them.
+  r = await run(async () => { const rest = () => { const own = new Set([...G.sites.live.values()].map((q) => q.root)); return sim.stage.scene.children.filter((o) => !own.has(o)).length; }; prompt(); tap('KeyE'); sim.advance(1.5); const act = !!G.act, able = G.stuck === null, n = rest(); await sim.teleport(700, -900, 0); sim.advance(0.5); return { act, able, off: !G.act, held: !!G.avatar.held, less: rest() <= n, said: said(), eye: P.eyeY - P.y }; });
   t.ok(r.act && r.able && r.off && !r.held && r.less && /on the way/.test(r.said) && Math.abs(r.eye - 1.66) < 0.1, `a teleport in the middle of a bite leaves nothing behind (${r.said})`);
 
   // The cook.
