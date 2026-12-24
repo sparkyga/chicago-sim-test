@@ -32,9 +32,9 @@ Against V1, "Far", 58 spots each, 640x360, shadows included (`look.cjs`):
 - Main thread: 0.13 ms a frame on average for 8,200 trees and all yards and plants (Node), 4 to 8 ms every 7 m when the trees are sorted again.
 - Memory: about 28 MB for the yards and 6 MB for the small plants of 26 blocks.
 - When detail changes, at most 0.18 % of the picture jumps (`pop.cjs`, two streets, three seasons); small plants and yards 0.
-- Suites: `tsc`, data 8 of 8 (one of them new, for `green.bin`), new `tests/sim/green.sim.mjs` 12 of 12 and `tests/browser/green.cjs` 14 of 14. Browser suites near the change: terrain, gpu, walk, places, animals, street, exteriors, trains-clear and phone passed; terrain, trains-clear and phone again after the last merge. A production build works. Headless: 46 suites on the merged state, 44 passed at once.
-  - `street` failed while browsers ran beside it ("nobody runs a red light", once "wheels are on the ground") and passes alone, 10 of 10, twice. Blocks take longer to build now, so on a busy machine they can arrive in the middle of a drive.
-  - `animals` 27 of 28: "a rabbit runs 0 m away". The common branch without my work (`3726999`) fails the same check: there is no rabbit at that spot.
+- Suites: `tsc`, data 8 of 8 (one of them new, for `green.bin`), new `tests/sim/green.sim.mjs` 12 of 12 and `tests/browser/green.cjs` 14 of 14. Browser suites near the change: terrain, gpu, walk, places, animals, street, exteriors, trains-clear and phone passed; terrain, trains-clear and phone again after the last merge. A production build works. Headless: all 46 suites on the merge before the last one, 44 passed at once; the other two and `green` again on the last merge.
+  - `street` failed while browsers ran beside it ("nobody runs a red light", once "wheels are on the ground") and passes otherwise, 10 of 10, three times. Blocks take longer to build now, so on a very busy machine they can arrive in the middle of a drive.
+  - `animals` missed its rabbit, on the common branch without my work too. Fixed there since: 28 of 28.
   - `zoo-budget` (browser) hangs close to its limit since the new figures: 110,000 to 127,000 of 120,000 triangles at the farm from run to run, 106,000 on the common branch, with the number of visitors.
 - `zoo-walls` now tests the real shape of every tree. It found one oak that reached into the lion house; that tree is felled. `sketch.mjs` draws trees again.
 
