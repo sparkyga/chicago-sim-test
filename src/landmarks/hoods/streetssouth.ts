@@ -3,7 +3,7 @@ import type { Game } from '../../game/game';
 import type { Shape } from '../../world/build/shape';
 import { dentils } from '../exteriors/facades';
 import { cornice, glaze, shellTop, win } from '../exteriors/facade';
-import { awning, blade, box, group, quarter, SANS, SERIF, write, type Draw, type Kit, type Place } from '../exteriors/kit';
+import { blade, box, group, quarter, SERIF, write, type Draw, type Kit, type Place } from '../exteriors/kit';
 import { arc, fan, knob, run, strip, type ZY } from '../exteriors/masonry';
 import type { XZ } from '../exteriors/roofs';
 import { paintedWall } from './parts';
@@ -241,14 +241,6 @@ function arrow(k: Kit) {
     const [x, y] = P[14]; for (const [a, b] of [[-0.24, 0.06], [-0.2, 0.0], [-0.12, 0.06], [-0.1, 0.03], [0, 0.07]]) { c.beginPath(); c.arc(x + W * a, y + Y * b, W * 0.02, 0, 7); c.fill(); }
   };
   p.board(1.9, 2.9, sign, 1.25, 4.9, 5, { a: Math.PI / 2, both: true, cut: true, px: 90 }); for (const y of [5.9, 4.0]) D.beam([0, y, 5], [0.75, y, 5], 0.08, 0xb98f22);
-}
-/** The old ale house at 219 W North: a green wooden front with a door in the middle, an awning, a board on a rod; a stone bay above. */
-function alehouse(k: Kit) {
-  const [p, D, w, H] = front(k, [1201.9, 996.87, 1194.15, 997.0], 21.3), g = 0x27402f, l = 0x365540; D.box(0.1, 1.75, 0, 0.2, 3.5, w - 0.1, g, 0, 'kb'); D.box(0.16, 3.5, 0, 0.32, 0.24, w, l, 0, 'k');
-  for (const s of [1, -1]) for (const u of [1.6, 2.55, 3.35]) { strip(D, 0.23, s * u - 0.36, s * u + 0.36, 1.25, 2.1, GLASS, M.WINDOW); strip(D, 0.23, s * u - 0.36, s * u + 0.36, 2.25, 2.85, GLASS, M.WINDOW); for (const [a, b] of [[1.2, 1.27], [2.1, 2.25], [2.85, 2.92]]) strip(D, 0.24, s * u - 0.42, s * u + 0.42, a, b, 0xd9d2bd); for (const e of [-0.39, 0.39]) strip(D, 0.24, s * u + e - 0.03, s * u + e + 0.03, 1.2, 2.92, 0xd9d2bd); D.box(0.24, 0.65, s * u, 0.05, 0.7, 0.6, l, 0, 'k'); }
-  strip(D, 0.23, -0.6, 0.6, 0.05, 2.9, 0x1c1b19); for (const e of [-0.72, 0.72]) D.box(0.26, 1.5, e, 0.14, 3.0, 0.2, l, 0, 'kb'); awning(p, 0, w - 0.3, 3.0, 1.15, 0x1f4a35); p.board(4.6, 0.34, words('ALE HOUSE', '#efe9d6', '#1f4a35', { font: SANS, weight: 800 }), 1.2, 2.84, 0);
-  D.beam([0.1, 5.0, -w / 2 + 1.0], [1.5, 5.0, -w / 2 + 1.0], 0.06, IRON); p.board(1.2, 1.0, (c, W, Y) => { box(c, 0, 0, W, Y, '#1d211f'); c.strokeStyle = '#d9d2bd'; c.lineWidth = 3; c.strokeRect(5, 5, W - 10, Y - 10); write(c, 'ALE', W / 2, Y * 0.32, W * 0.6, Y * 0.26, '#efe9d6'); write(c, 'HOUSE', W / 2, Y * 0.68, W * 0.8, Y * 0.26, '#efe9d6'); }, 0.85, 4.45, -w / 2 + 1.0, { a: Math.PI / 2, both: true });
-  oriel(p, slant(1.7, 3.0, 0.8), 4.9, H - 1.0, { body: 0x8d9683, trim: 0xa5ad99, rows: [[5.6, 1.9], [8.8, 1.9], [12.0, 1.8]], frame: 0x3a4038, panel: 0x7a8472 });
 }
 
 // ------------------------------------------------------------ 1500 block of Milwaukee ----
@@ -557,7 +549,7 @@ function studios(k: Kit) {
 
 /** Fronts without a tree before them. */
 const OPEN = [[-2404.07, 1068.64, -2420.47, 1069.05], [-2214.98, 1136.45, -2220.65, 1131.24], [-2122.45, 1215.68, -2139.35, 1201.46], [-2168.62, 1176.42, -2174.23, 1171.65], [-2158.43, 1158.67, -2146.77, 1168.52], [-1996.82, 1323.64, -2002.73, 1318.56],
-  [-2037.54, 1288.72, -2042.68, 1283.96], [-2032.94, 1265.89, -2010.48, 1284.99], [-1968.91, 1320.66, -1963.3, 1324.98], [-1848.72, 1422.69, -1837.44, 1432.56], [-1691.74, 1556.97, -1686.44, 1561.58], [-1644.88, 1624.40, -1650.33, 1619.78], [1937.39, 1791.62, 1921.57, 1792.19], [1888.78, 1792, 1842.73, 1794.5], [-2267.85, 967.14, -2267.49, 979.80], [1050.61, -69.73, 1067.51, -29.51], [-1438.8, 1700, -1438.08, 1742], [812.29, -548.73, 805.4, -564.61], [1215.25, 348.49, 1202, 320], [1201.9, 996.87, 1194.15, 997.0], [-1825.78, 1872.2, -1849.6, 1872], [-1849.6, 1872, -1848.6, 1892], [299.62, -383.12, 299.43, -397.29], [-1575.54, 1682.09, -1590.06, 1669.33], [-1607.33, 1655.94, -1613.23, 1650.86], [-1722.13, 1558.41, -1737.73, 1545.18], [-2186.69, 1160.77, -2197.69, 1151.65], [-2286.91, 1158, -2287.21, 1144.35], [-28, 1022.85, -40, 1023]];
+  [-2037.54, 1288.72, -2042.68, 1283.96], [-2032.94, 1265.89, -2010.48, 1284.99], [-1968.91, 1320.66, -1963.3, 1324.98], [-1848.72, 1422.69, -1837.44, 1432.56], [-1691.74, 1556.97, -1686.44, 1561.58], [-1644.88, 1624.40, -1650.33, 1619.78], [1937.39, 1791.62, 1921.57, 1792.19], [1888.78, 1792, 1842.73, 1794.5], [-2267.85, 967.14, -2267.49, 979.80], [1050.61, -69.73, 1067.51, -29.51], [-1438.8, 1700, -1438.08, 1742], [812.29, -548.73, 805.4, -564.61], [1215.25, 348.49, 1202, 320], [-1825.78, 1872.2, -1849.6, 1872], [-1849.6, 1872, -1848.6, 1892], [299.62, -383.12, 299.43, -397.29], [-1575.54, 1682.09, -1590.06, 1669.33], [-1607.33, 1655.94, -1613.23, 1650.86], [-1722.13, 1558.41, -1737.73, 1545.18], [-2186.69, 1160.77, -2197.69, 1151.65], [-2286.91, 1158, -2287.21, 1144.35], [-28, 1022.85, -40, 1023]];
 
 /** Main streets south of Fullerton Avenue: what is added by hand, see world/book/streetssouth.ts for the walls themselves. */
 export function streetssouth(g: Game) {
@@ -574,7 +566,6 @@ export function streetssouth(g: Game) {
   group(g, 'orchard2256', 299, -390, 200, orchard);
   group(g, 'divisionwood', -1842, 1880, 220, wood);
   group(g, 'north853', -38, 1022, 180, arrow);
-  group(g, 'alehouse', 1198, 996, 180, alehouse);
   group(g, 'clark2350', 809, -556, 200, n2350);
   quarter(g, 'polishtriangle', -1438, 1722, [['ashland1229', -1437, 1735, 220, bank1229], ['ashland1239', -1438, 1714, 220, n1237, n1239]]);
   quarter(g, 'divisioneast', 1800, 1780, [['dearborn1201', 1692, 1760, 220, dearborn], ['division49e', 1929, 1791, 190, rowEast], ['division29e', 1864, 1792, 200, rowStone]]);

@@ -1,8 +1,9 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { win } from '../exteriors/facade';
-import { plinth, railing, type Kit } from '../exteriors/kit';
+import type { Kit } from '../exteriors/kit';
 import { bar, stage, type XZ } from '../exteriors/roofs';
+import { ironFence } from './parts';
 import { house, iron, LIME as SILL } from '../exteriors/townhouses';
 
 /** The limestone palace on the 1900 block of Burling Street, 2010, after photos: grooved ground floor, tall round-headed windows with iron balconies over it, a middle
@@ -14,19 +15,24 @@ const skin = (S: Shape, x: number, a: number, b: number, lo: number, hi: number,
 /** One bay from the ground to the cornice, on a wall that stands at `x`. */
 function bay(S: Shape, x: number, z: number, i: number, door: boolean, long: boolean) {
   if (door) { win(S, x, 0.55, z, 1.25, 2.9, { arch: true, cols: 2, rows: 3, frame: 0x24262a, trim: PALE, surround: 0.16, sill: false, glass: 0x2c3033 }); }
-  else win(S, x, 0.75, z, 1.2, 2.75, { cols: 2, rows: 4, frame: FRAME, trim: PALE, surround: 0.14, lit: i % 3 === 0 });
+  else win(S, x, 0.75, z, 1.2, 2.75, { cols: 2, rows: 4, frame: FRAME, trim: PALE, head: 0.16, lit: i % 3 === 0 });
   S.box(x + 0.1, 3.75, z, 0.24, 0.42, 0.34, PALE, CUT, 'k');
   win(S, x, 5.1, z, 1.35, 3.55, { arch: true, cols: 2, rows: 4, frame: FRAME, trim: PALE, surround: 0.2, sill: false, lit: i % 2 === 0 }); S.box(x + 0.16, 8.85, z, 0.34, 0.5, 0.42, PALE, CUT, 'k');
-  if (!long) { S.box(x + 0.28, 4.92, z, 0.56, 0.16, 1.95, PALE, CUT, 'k'); iron(S, x + 0.5, z - 0.92, z + 0.92, 5, 0.95, 0x1f2326, 0.24); }
-  win(S, x, 9.95, z, 1.15, 2.2, { cols: 2, rows: 3, frame: FRAME, trim: PALE, surround: 0.14, lit: i % 4 === 1 }); iron(S, x + 0.16, z - 0.62, z + 0.62, 10, 0.72, 0x1f2326, 0.2);
+  if (!long) { S.box(x + 0.28, 4.92, z, 0.56, 0.16, 1.95, PALE, CUT, 'k'); iron(S, x + 0.5, z - 0.92, z + 0.92, 5, 0.95, 0x1f2326, 0.36); }
+  win(S, x, 9.95, z, 1.15, 2.2, { cols: 2, rows: 3, frame: FRAME, trim: PALE, head: 0.16, lit: i % 4 === 1 }); iron(S, x + 0.16, z - 0.62, z + 0.62, 10, 0.72, 0x1f2326, 0.32);
+}
+/** The same bay for the sides and the garden: panes and stone as flat sheets. */
+function flat_(S: Shape, z: number, i: number) {
+  for (const [y, w, h] of [[0.75, 1.2, 2.75], [5.1, 1.35, 3.4], [9.95, 1.15, 2.2]] as const) { skin(S, 0.03, z - w / 2 - 0.16, z + w / 2 + 0.16, y - 0.12, y + h + 0.16, PALE); skin(S, 0.05, z - w / 2, z + w / 2, y, y + h, 0x2c353b, (i + y) % 3 < 1 ? M.WINDOW : M.GLASS); skin(S, 0.06, z - 0.035, z + 0.035, y, y + h, FRAME); for (const f of [0.33, 0.66]) skin(S, 0.06, z - w / 2, z + w / 2, y + h * f - 0.03, y + h * f + 0.03, FRAME); }
+  S.box(0.2, 4.92, z, 0.4, 0.14, 1.8, PALE, CUT, 'k'); S.beam([0.36, 5.9, z - 0.85], [0.36, 5.9, z + 0.85], 0.05, 0x1f2326);
 }
 export function palace(k: Kit) {
   const H = 14.9, { p } = house(k, { ring: PALACE, y: 5.7, h: H, wall: LIME, side: LIME, code: CUT, to: [[1, 0], [-1, 0], [0, 1], [0, -1]], parapet: 1.15, coping: PALE, roof: 0xb9b2a2 }, (S, l, i, q) => {
     skin(S, 0, -l / 2, l / 2, -1, H, LIME, CUT); for (let y = 0.55; y < 4.3; y += 0.52) skin(S, 0.015, -l / 2, l / 2, y - 0.03, y + 0.03, LINE); S.box(0.1, 0.2, 0, 0.2, 0.9, l + 0.1, SILL, CUT, 'k');
     const band = (y: number, h: number, d: number, c = PALE) => S.box(d / 2, y + h / 2, 0, d, h, l + d * 1.6, c, CUT, 'k'); band(4.35, 0.3, 0.22); band(9.45, 0.2, 0.12); band(12.75, 0.35, 0.16); band(13.1, 0.22, 0.4, LIME); band(13.32, 0.2, 0.62);
-    for (const s of [1, -1]) for (let y = 4.75; y < 12.6; y += 0.62) S.box(0.05, y + 0.26, s * (l / 2 - 0.4), 0.1, 0.5, 0.8, PALE, CUT, 'k');
-    const slots = Math.floor(l / 0.3); for (let j = 0; j < slots; j++) { const z = -l / 2 + (l * (j + 0.5)) / slots; if (j % 9) skin(S, 0.02, z - 0.055, z + 0.055, 13.8, 14.55, 0x8d8573); }
-    if (i !== 4) { const n = Math.max(1, Math.round(l / 3)); if (l > 3) for (let j = 0; j < n; j++) bay(S, 0, -l / 2 + (l * (j + 0.5)) / n, i * 5 + j, false, false); return; }
+    if (i === 4) for (const s of [1, -1]) for (let y = 4.75; y < 12.6; y += 0.62) S.box(0.05, y + 0.26, s * (l / 2 - 0.4), 0.1, 0.5, 0.8, PALE, CUT, 'k');
+    const slots = i === 4 ? Math.floor(l / 0.4) : 0; for (let j = 0; j < slots; j++) { const z = -l / 2 + (l * (j + 0.5)) / slots; if (j % 9) skin(S, 0.02, z - 0.055, z + 0.055, 13.8, 14.55, 0x8d8573); }
+    if (i !== 4) { const n = Math.max(1, Math.round(l / 3)); if (l > 3) for (let j = 0; j < n; j++) flat_(S, -l / 2 + (l * (j + 0.5)) / n, i * 5 + j); return; }
     // Burling Street: three bays, three under the gable, three more.
     const w = l / 9, D = 0.55, W = w * 3 + 0.1; for (let j = 0; j < 9; j++) if (j < 3 || j > 5) bay(S, 0, -l / 2 + w * (j + 0.5), j, false, false);
     S.box(D / 2, 6.6, 0, D, 14.2, W, LIME, CUT, 'kb'); for (let y = 0.55; y < 4.3; y += 0.52) skin(S, D + 0.015, -W / 2, W / 2, y - 0.03, y + 0.03, LINE); for (const j of [-1, 0, 1]) bay(S, D, j * w, j + 2, true, true);
@@ -36,8 +42,7 @@ export function palace(k: Kit) {
   });
   // Fence with a gate, hedges behind it; it ends short of the corners of the house.
   const at = (x: number, z: number): XZ => { const [u, , v] = p.local(x, 0, z); return [u, v]; }, X = 217.6;
-  for (const [a, b] of [[312.6, 321.3], [324.9, 333.6]]) { railing(p, [at(X, a + 0.4), at(X, b - 0.4)], 1.5, 0x1f2326); const [u, v] = at(X - 1.1, (a + b) / 2), y = p.under(u, v); p.box(u, y + 0.35, v, 0.8, 0.75, b - a - 1, 0x4c7038, M.FOLIAGE); for (const z of [a, b]) { const [c, d] = at(X, z), g = p.under(c, d); p.box(c, g + 0.95, d, 0.62, 2.1, 0.62, LIME, CUT, 'b'); p.draw.box(c, g + 2.05, d, 0.82, 0.16, 0.82, PALE, CUT); p.draw.box(c, g + 2.2, d, 0.5, 0.18, 0.5, PALE, CUT); } }
-  void plinth;
+  for (const [a, b] of [[312.6, 321.3], [324.9, 333.6]]) { ironFence(k, [[X, a + 0.4], [X, b - 0.4]], { h: 1.5, gates: false }); p.frame(); const [u, v] = at(X - 1.1, (a + b) / 2), y = p.under(u, v); p.box(u, y + 0.35, v, 0.8, 0.75, b - a - 1, 0x4c7038, M.FOLIAGE); for (const z of [a, b]) { const [c, d] = at(X, z), g = p.under(c, d); p.box(c, g + 0.95, d, 0.62, 2.1, 0.62, LIME, CUT, 'b'); p.draw.box(c, g + 2.05, d, 0.82, 0.16, 0.82, PALE, CUT); p.draw.box(c, g + 2.2, d, 0.5, 0.18, 0.5, PALE, CUT); } }
 }
 
 /** Burling Place, 1725 N Burling at Willow Street, 2007, after a photo: stone tips on every pier of its brown brick and two steep gables on the street sides. */

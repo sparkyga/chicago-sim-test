@@ -20,7 +20,7 @@ export function wrigleyLantern(k: Kit) {
     pane(0.4, 3.9, w(1), w(3.5), 3, 2, 0x7b4a34); pane(3.9, 5.3, w(3.5), w(4) * 0.62, 3, 1, 0x7b4a34); // the lower openings have cut corners
     pane(7.2, 16.6, w(7), w(16.6), 3, 5, 0x5e6e70);
   }
-  stage(D, 0, 0, H, H + 0.4, 6.8, 6.8, n, 0xd9c196, CUT, { turn, cap: true }); stage(D, 0, 0, H + 0.4, H + 2.7, 5.2, 5.2, n, 0x6d8d94, M.GLASS, { turn });
+  stage(D, 0, 0, H, H + 0.4, 6.8, 6.8, n, 0xd9c196, CUT, { turn, cap: true }); stage(D, 0, 0, H + 0.4, H + 2.7, 5.2, 5.2, n, 0x6d8d94, M.WINDOW, { turn });
   for (let i = 0; i < n; i++) { const a = turn + (i / n) * Math.PI * 2, b = turn + ((i + 1) / n) * Math.PI * 2, P = (t: number, y: number, e = 5.24) => [Math.cos(t) * e, y, Math.sin(t) * e]; D.beam(P(a, H + 0.4), P(a, H + 2.7), 0.34, BUFF, CUT); for (const f of [0.33, 0.67]) { const A = P(a, H + 0.4), B = P(b, H + 0.4), x = A[0] + (B[0] - A[0]) * f, z = A[2] + (B[2] - A[2]) * f; D.beam([x, H + 0.4, z], [x, H + 2.7, z], 0.1, 0x4a4a48); } }
   stage(D, 0, 0, H + 2.7, H + 3, 6.5, 6.7, n, 0x4a4846, 0, { turn }); stage(D, 0, 0, H + 3, H + 4, 6.7, 2.2, n, 0x565350, 0, { turn, cap: true });
 }
@@ -96,7 +96,7 @@ export function ogdenYard(k: Kit) {
 export function apron(k: Kit, ring: XZ[], d: number, color = 0xb9b4a8) {
   const p = k.at(ring[0][0], ring[0][1], 0, 0), D = p.draw, n = ring.length;
   ring.forEach((a, i) => { const b = ring[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, m = Math.max(1, Math.round(l / 5)); // the inside lies to the left of the way round: (uz, -ux)
-    for (let j = 0; j < m; j++) { const at = (t: number, e: number): [number, number, number] => { const s = Math.max(0.3, Math.min(l - 0.3, t)), x = a[0] + ux * t + uz * e, z = a[1] + uz * t - ux * e; return [x, k.ground(a[0] + ux * s - uz * 0.7, a[1] + uz * s + ux * 0.7) - 0.02, z]; }, q = [at((l * j) / m, -0.15), at((l * j) / m, d), at((l * (j + 1)) / m, d), at((l * (j + 1)) / m, -0.15)] as const, f = (v: [number, number, number]) => p.local(...v); D.quad(f(q[3]), f(q[2]), f(q[1]), f(q[0]), color, CUT, true); p.floors.quad(q[0], q[1], q[2], q[3], 0.5); }
+    for (let j = 0; j < m; j++) { const at = (t: number, e: number): [number, number, number] => { const s = Math.max(0.3, Math.min(l - 0.3, t)), x = a[0] + ux * t + uz * e, z = a[1] + uz * t - ux * e; return [x, k.ground(a[0] + ux * s - uz * 0.7, a[1] + uz * s + ux * 0.7) + 0.04 + i * 0.006, z]; }, q = [at((l * j) / m, -0.15), at((l * j) / m, d), at((l * (j + 1)) / m, d), at((l * (j + 1)) / m, -0.15)] as const, f = (v: [number, number, number]) => p.local(...v); D.quad(f(q[3]), f(q[2]), f(q[1]), f(q[0]), color, CUT, true); p.floors.quad(q[0], q[1], q[2], q[3], 0.5); }
   });
 }
 
