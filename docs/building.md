@@ -129,8 +129,9 @@ stand(g, 'oval', { x: 2318, z: 789, a: -Math.PI / 2, jetty: 9.5 }); // src/game/
 - Ramps, floating booms and one field of steep waves are `over`. Anything else on a course is a `scene`: it gets the running race every frame and may place the camera with `view`. Let it go by `race.t`, so that everybody meets the same thing at the same second. `race.say(text)` puts a line below the clock.
 - Weather never decides: races use `sea`, not the wind. `hour` fixes the time of day.
 - Everything that moves a racer has to run on a fixed step (`STEP` in `vehicles.ts`), or times differ between screens. `tests/sim/races.sim.mjs` plays the same keys at 30, 60 and 144 frames a second and compares.
-- Boats: `src/game/boats.ts`. The table `FEEL` says how each one answers. After a change there every recorded run is wrong: run the suite `courses`, search new lines, record new ghosts, set the medals (`tests/sim/pilot.mjs` has the bot and three kinds of simulated people).
-- `g.races.gold[id]` takes a fast run that ships with the game. It drives at the pace of the next medal, and as it was recorded once gold is won.
+- Boats: `src/game/boats.ts`. The table `FEEL` says how each one answers. `node tests/tools/race.mjs feel` puts that into numbers.
+- After a change to a boat or a course the recorded runs and the medals are wrong. In this order: `node tests/tools/race.mjs tune 60 <ids>` searches fast lines for the bot, `people 6 <ids>` sends a beginner, someone with practice and a good driver round, the medals go into the course, `ghosts <ids>` records the runs that ship with the game, and the suites `races` and `courses` check all of it. Medals: the fourth just above the bot's best line, gold for a good run without mistakes, silver for some practice, bronze for whoever gets round.
+- `g.races.gold[id]` takes a fast run that ships with the game. It drives at the pace of the next medal, and as it was recorded once gold is won. A ghost has a colour of its own and draws its line behind it, 1.6 seconds long (`race/ghost.ts`, `race/ribbon.ts`). `tests/browser/races.cjs` checks that one can see it, and races by touch and by controller.
 
 ## People
 
