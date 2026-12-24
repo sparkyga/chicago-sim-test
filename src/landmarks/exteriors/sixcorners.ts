@@ -10,6 +10,10 @@ const G = M.GLOSS, B = M.BRICK, CUT = M.CONCRETE;
 // ------------------------------------------------------- the Flat Iron ----
 /** Milwaukee Avenue, the wall to the east, North Avenue and the narrow end, from the map. */
 const IRON: XZ[] = [[-2263.98, 1067.47], [-2212.47, 1111.93], [-2188.29, 1085.29], [-2188.33, 1063.32], [-2264.07, 1065.26]];
+/** The Flat Iron from the ground up: where its outline runs, where the ground is measured, and floor and ceiling of the third floor above it. The door is in the second bay on Milwaukee Avenue. */
+export const LOFT = { outline: IRON, ground: [-2265.5, 1066] as XZ, floor: 8.2, top: 11.9, bay: 68.05 / 12, door: 1.5 };
+/** Which side of the wall from a to b the house is on, for a direction n square to it. */
+const inward = (R: XZ[], a: XZ, b: XZ, n: XZ) => { const x = R.reduce((q, p) => q + p[0], 0) / R.length, z = R.reduce((q, p) => q + p[1], 0) / R.length; return (x - (a[0] + b[0]) / 2) * n[0] + (z - (a[1] + b[1]) / 2) * n[1] > 0 ? 1 : -1; };
 const CLAY = '#e2ddcd', DOT = '#39433f', WINE = '#6f3136';
 
 /** A pier of white glazed tiles with rows of dark dots, a capital on top and a black foot. */
@@ -65,7 +69,10 @@ function ironSide(p: Place, l: number, first: number) {
 }
 export function flatIron(k: Kit) {
   const y = k.ground(-2265.5, 1066), c = k.at(-2230, 1080, 0, y), D = c.draw, R = IRON.map(([x, z]): XZ => [x + 2230, z - 1080]), len = (i: number) => { const a = IRON[i], b = IRON[(i + 1) % 5]; return Math.hypot(b[0] - a[0], b[1] - a[1]); }, side = (i: number) => { const a = IRON[i], b = IRON[(i + 1) % 5]; return k.wall(a[0], a[1], b[0], b[1], y); };
-  walls(D, R, -0.8, 12.6, 0xe2ddcd); flat(D, R, 12, 0x8b8a82); c.block(R, -0.8, 12.6);
+  walls(D, R, -0.8, 12.6, 0xe2ddcd); flat(D, R, 12, 0x8b8a82);
+  // Solid below and above; the third floor is hollow, somebody plays golf there (lawn/flatiron.ts).
+  c.block(R, -0.8, LOFT.floor); c.block(R, LOFT.top, 12.6);
+  R.forEach((a, i) => { const b = R[(i + 1) % 5], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n: XZ = [-(b[1] - a[1]) / l * 0.35, (b[0] - a[0]) / l * 0.35], s = inward(R, a, b, n); c.block([a, b, [b[0] + n[0] * s, b[1] + n[1] * s], [a[0] + n[0] * s, a[1] + n[1] * s]], LOFT.floor, LOFT.top); });
   // The back of the parapet, a stack and two skylights on the roof.
   R.forEach((a, i) => { const b = R[(i + 1) % 5]; D.quad([b[0], 12, b[1]], [a[0], 12, a[1]], [a[0], 12.6, a[1]], [b[0], 12.6, b[1]], 0xb9b4a6); });
   c.box(14, 14, 12, 2.4, 4, 2.4, 0xa9825c, B, 'b'); for (const [x, z] of [[4, 6], [22, -2]]) { D.box(x, 12.4, z, 5, 0.8, 3, 0x9a958a, 0, 'b'); D.box(x, 12.95, z, 4.6, 0.3, 2.6, 0x4a5a62, M.GLASS, 'b'); }

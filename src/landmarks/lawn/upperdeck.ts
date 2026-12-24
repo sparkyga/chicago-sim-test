@@ -10,6 +10,7 @@ import { lightByTowers } from '../wrigley/light';
 import { at, BOARD, DIAMOND, diamondY, fence, FIELD, fieldY, fromHome, GATES, inside, out, OX, OZ, PLATFORM, toHome, WALKS } from '../wrigley/plan';
 import { bayWidth } from '../wrigley/seats';
 import { mild, type Field, type Shot } from './drive';
+import { folding } from './greens';
 import { atan2, audio, Boards, cos, D, hypot, type Kit, letters, sin, SWEPT, type V3 } from './kit';
 import { Flags, pins } from './pins';
 
@@ -88,13 +89,8 @@ export function upperdeck(g: Game, kit: Kit) {
     // Two boards that say where it is: one up here, one at the main gate.
     const plate = art.draw(0.62, 0.86, (c, u, v) => { c.fillStyle = '#17452f'; c.fillRect(0, 0, u, v); c.strokeStyle = '#efece2'; c.lineWidth = 4; c.strokeRect(7, 7, u - 14, v - 14); letters(c, 'TEN BALLS', u / 2, v * 0.17, u * 0.8, v * 0.17, '#f0c33c', 800); ['Five greens on', 'the outfield. The', 'scoreboard is not', 'one of them.'].forEach((l, i) => letters(c, l, u / 2, v * (0.4 + i * 0.145), u * 0.82, v * 0.1, '#efece2', 650)); });
     const gate = art.draw(0.62, 0.86, (c, u, v) => { c.fillStyle = '#17452f'; c.fillRect(0, 0, u, v); c.strokeStyle = '#efece2'; c.lineWidth = 4; c.strokeRect(7, 7, u - 14, v - 14); letters(c, 'GOLF', u / 2, v * 0.2, u * 0.7, v * 0.24, '#f0c33c', 800); ['Upper deck,', 'behind the plate.', 'Up the ramps, then', 'the stairs.'].forEach((l, i) => letters(c, l, u / 2, v * (0.43 + i * 0.14), u * 0.82, v * 0.1, '#efece2', 650)); });
-    const stand = (x: number, h: number, z: number, turn: number, s: typeof plate) => { // a folding board, written on on both sides
-      S.at(x, h, z, turn); for (const q of [-1, 1]) { const u = q * 0.235, m = q * 0.03; S.quad([u, 0.03, -0.33 * q], [u, 0.03, 0.33 * q], [m, 0.95, 0.33 * q], [m, 0.95, -0.33 * q], 0x7b5a3a, M.BOARDS, true); }
-      const c = cos(turn), n = sin(turn), v = (u: number, e: number, r: number): V3 => [x + u * c + r * n, h + e, z - u * n + r * c];
-      for (const q of [-1, 1]) { const at_ = (e: number) => q * (0.235 - 0.205 * ((e - 0.03) / 0.92) + 0.008); art.quad(s, v(at_(0.07), 0.07, 0.31 * q), v(at_(0.07), 0.07, -0.31 * q), v(at_(0.92), 0.92, -0.31 * q), v(at_(0.92), 0.92, 0.31 * q)); }
-    };
-    { const q: V3 = [TX - OX - 1.5 * cos(t) + 2.15 * sin(t), y, TZ - OZ + 1.5 * sin(t) + 2.15 * cos(t)]; stand(q[0], q[1], q[2], t, plate); }
-    { const n = GATES.main, x = n.x + cos(n.yaw) * 2.6 + sin(n.yaw) * 0.4, z = n.z - sin(n.yaw) * 2.6 + cos(n.yaw) * 0.4; stand(x - OX, W.surface(x, z).y, z - OZ, n.yaw - Math.PI / 2 + 0.25, gate); }
+    { const q: V3 = [TX - OX - 1.5 * cos(t) + 2.15 * sin(t), y, TZ - OZ + 1.5 * sin(t) + 2.15 * cos(t)]; folding(S, art, q[0], q[1], q[2], t, plate); }
+    { const n = GATES.main, x = n.x + cos(n.yaw) * 2.6 + sin(n.yaw) * 0.4, z = n.z - sin(n.yaw) * 2.6 + cos(n.yaw) * 0.4; folding(S, art, x - OX, W.surface(x, z).y, z - OZ, n.yaw - Math.PI / 2 + 0.25, gate); }
 
     // Five greens of carpet on the grass, swept when it snows.
     const G = new Shape();

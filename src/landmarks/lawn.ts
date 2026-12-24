@@ -1,5 +1,6 @@
 import type { Game } from '../game/game';
 import { bags } from './lawn/bags';
+import { flatiron } from './lawn/flatiron';
 import { minigolf } from './lawn/golf';
 import { Kit } from './lawn/kit';
 import { range } from './lawn/range';
@@ -11,6 +12,7 @@ export function lawn(g: Game) {
   const kit = new Kit(g);
   bags(g, kit);
   minigolf(g, kit);
+  flatiron(g, kit);
   range(g, kit);
   upperdeck(g, kit);
   stones(g, kit);

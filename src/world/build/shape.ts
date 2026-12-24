@@ -18,6 +18,9 @@ export class Shape {
     return this.v++;
   }
 
+  /** One corner of a grid that somebody connects through `idx`: where it is, which way it looks, colour and code. */
+  at0(p: number[], n: number[], h: number, m = 0) { return this.put(p[0], p[1], p[2], n[0], n[1], n[2], h, m); }
+
   /** Four corners, counter-clockwise from outside. */
   quad(a: number[], b: number[], c: number[], d: number[], h: number, m = 0, both = false) {
     // Cross of the diagonals, which also works when two corners coincide.

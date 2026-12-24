@@ -1,46 +1,14 @@
 // Mini golf without a browser: whole rounds on foot and with the card, strokes that wait, stars, made-up players of different skill, and somebody who presses everything.
 import { boot, dice, suite } from './boot.mjs';
-import { ahead, HOLES, MOST, toWorld } from '../../src/landmarks/lawn/course';
+import { crowds, putters } from './golfkit.mjs';
+import { HOLES, toWorld } from '../../src/landmarks/lawn/course';
 import { ball, hit, play, range, trace } from '../../src/landmarks/lawn/putt';
-import { course } from '../../src/landmarks/lawn/greens';
-import { Golfer } from '../../src/landmarks/lawn/golfer';
-import { card } from '../../src/ui/card';
 
 const t = suite('golf'), s = await boot({ radius: 220, save: { xp: 5000 }, settings: { life: 0 } }), { game: g, player: P, world: W, input: I, store, stage } = s, S = store.data, rnd = dice(Number(process.env.SIM_SEED ?? 11));
-const peek = () => g.act?.peek?.() ?? null, label = () => g.prompts.current?.label ?? '', C = card(g);
-const until = (f, limit = 30) => { let n = 0; while (n / 60 < limit && !f()) { s.frame(); n++; } return n / 60; }, press = (sec) => s.hold('Space', sec);
-/** What a game may not leave behind. */
-const traces = () => [g.act && 'a game', ...stage.scene.children.filter((o) => /^lawn-(dots|line|ball)$/.test(o.name) && o.visible).map((o) => o.name), Math.abs(stage.zoom) > 0.3 && 'zoom', P.autoRun && 'auto-walk', C.on && 'a card', document.body.classList.contains('playing') && 'an empty screen'].filter(Boolean).join();
-const inHand = () => !!g.avatar.root.getObjectByName('lawn-putter');
-/** Walk at a spot. Gives what is left in metres. */
-const walk = (x, z, near = 0.4, stop) => { for (let i = 0; i < 3000 && Math.hypot(x - P.x, z - P.z) > near && !stop?.test(label()); i++) { s.face(x, z); I.set('KeyW', true); s.frame(); } I.set('KeyW', false); s.frame(); return Math.hypot(x - P.x, z - P.z); };
-
+const { C, peek, label, until, press, traces, inHand, walk, think, still, stroke, finish } = putters(s, HOLES);
 /** The putter back to the hut, so that every hole is open again. */
 const back = () => { P.place(1246.2, -1537.2, 0); s.run(0.3); if (/Give back/.test(label())) s.tap('KeyE'); s.run(0.1); };
-/** Try strokes in the head and take the best one, as somebody who knows the hole. */
-const think = (list = HOLES) => {
-  const q = peek(), h = list.find((e) => e.id === q.hole), { to } = ahead(h, q.x, q.z), d0 = Math.atan2(to[1] - q.z, to[0] - q.x), rate = h.id === 3 ? 0.72 + Math.min(1, Math.hypot(...s.conditions.wind) / 14) * 0.65 : 1, now = course.clock[h.id];
-  let best = null;
-  for (let f = 4; f <= 81; f += 7) for (let i = 0; i < 9; i++) { const dir = d0 + (i / 4 - 1) * 0.16, c = { ...ball(q.x, q.z), y: q.y }; hit(c, dir, f / 81); play(h, c, now + (f / 60 + Golfer.fall(f / 81)) * rate); const v = c.state === 'in' ? f * 0.001 : c.state === 'lost' ? 9 : 1 + ahead(h, c.x, c.z).left; if (!best || v < best[0]) best = [v, dir, f]; }
-  return { yaw: h.a - best[1] - Math.PI / 2, frames: best[2] };
-};
-const still = () => { const q = peek(); return !q || (q.phase === 'aim' && q.state === 'rest') || q.phase === 'card'; };
-const stroke = (yaw, frames) => { P.yaw = yaw; press((frames - 0.5) / 60); s.run(0.4); until(still, 25); };
 const toTee = (h) => { const near = new RegExp(`hole ${h.id}$`); walk(...toWorld(h, -2.4, 0.2), 0.5, near); return walk(...toWorld(h, -0.75, 0), 0.3, near); };
-/** Play the hole that is on to its card. Gives the strokes. */
-const finish = (list, lost, name) => {
-  let late = 0, far = 0;
-  for (let n = 0; n < 8 && peek() && peek().phase !== 'card'; n++) {
-    const h = list.find((e) => e.id === peek().hole);
-    until(() => peek().phase === 'aim', 3);
-    const before = until(() => { const q = peek(), [x, z] = toWorld(h, q.x, q.z); return Math.hypot(P.x - x, P.z - z) < 0.85; }, 5), y = W.floor(P.x, P.z, P.y + 0.3).y;
-    late = Math.max(late, before); far = Math.max(far, Math.abs(P.y - y));
-    if (W.collision.blocked(P.x, P.z, P.y + 0.7, P.y + 1.6)) lost.push(`the golfer stands in something on ${name}`);
-    const k = think(list); stroke(k.yaw, k.frames);
-  }
-  if (peek()?.phase !== 'card') lost.push(`${name} does not end`);
-  return { late, far, n: peek()?.card[peek().hole] };
-};
 
 // ------------------------------------------------------- on foot from tee to tee --
 {
@@ -128,12 +96,7 @@ const finish = (list, lost, name) => {
 
 // -------------------------------------------------------------------- made-up players --
 {
-  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(6.28318 * rnd());
-  const T = Array.from({ length: 61 }, (_, i) => { let lo = 0, hi = 1; for (let k = 0; k < 18; k++) { const m = (lo + hi) / 2; if (range(m) < i * 0.25 + 0.35) lo = m; else hi = m; } return (lo + hi) / 2; }), quick = (d) => { const k = clamp(d / 0.25, 0, 59.9), i = k | 0; return T[i] + (T[i + 1] - T[i]) * (k - i); };
-  const go = (h, b, dir, f, tm) => { const c = { ...b }; hit(c, dir, f); play(h, c, tm); return c; }, cost = (h, c) => (c.state === 'in' ? 0 : c.state === 'lost' ? 3 : 1 + Math.min(1.2, ahead(h, c.x, c.z).left * 0.14)), memo = new Map(), LIVE = new Set([3, 6]);
-  const plan = (h, b, tm) => { const k = `${h.id}:${b.x.toFixed(2)}:${b.z.toFixed(2)}:${LIVE.has(h.id) ? Math.round(tm * 4) : 0}`; if (memo.has(k)) return memo.get(k); const to = ahead(h, b.x, b.z).to, d0 = Math.atan2(to[1] - b.z, to[0] - b.x), dist = Math.hypot(to[0] - b.x, to[1] - b.z), list = []; for (let i = 0; i < 9; i++) for (let j = 0; j < 6; j++) { const dir = d0 + (i / 4 - 1) * 0.13, f = clamp(quick(dist) * (0.78 + 0.2 * j), 0.02, 1); list.push([cost(h, go(h, b, dir, f, tm)), dir, f]); } list.sort((x, y) => x[0] - y[0]); let top = null; for (const [, dir, f] of list.slice(0, 5)) { let c = 0; for (const [e, q] of [[0, 0], [0.012, 0.02], [-0.012, -0.02], [0.012, -0.02], [-0.012, 0.02]]) c += cost(h, go(h, b, dir + e, clamp(f + q, 0.02, 1), tm)); if (!top || c < top[0]) top = [c, dir, f]; } memo.set(k, top); return top; };
-  const round = (H, good, st) => { let total = 0; for (const h of H) { let b = ball(...h.tee), n = 0, tm = Math.round(rnd() * 40); b.y = h.h(0, 0, 0) ?? 0; for (;;) { if (n === MOST - 1) { n++; break; } const { to, left } = ahead(h, b.x, b.z), dx = to[0] - b.x, dz = to[1] - b.z, dist = Math.hypot(dx, dz), from = [b.x, b.z]; let dir, f; if (good) { const q = plan(h, b, tm); dir = q[1] + gauss() * 0.013; f = clamp(q[2] + gauss() * 0.04, 0.02, 1); } else { dir = Math.atan2(dz, dx) + gauss() * 0.034; f = clamp(quick(left > dist + 0.5 ? Math.min(left, dist + 2.5) : dist) * (1 + gauss() * 0.3) + gauss() * 0.02, 0.03, 1); } hit(b, dir, f); n++; const end = tm + play(h, b, tm); tm = Math.round(end + 4); if (b.state === 'in') break; if (b.state === 'lost') b = ball(...from); if (!['rest', 'in', 'lost'].includes(b.state)) { st.stuck[h.id] = (st.stuck[h.id] ?? 0) + 1; b.state = 'rest'; b.vx = b.vz = 0; } st.strokes++; } if (n === 1) st.ace[h.id] = (st.ace[h.id] ?? 0) + 1; st.sum[h.id] = (st.sum[h.id] ?? 0) + n; total += n; } return total; };
-  const crowd = (H, good, N) => { const st = { stuck: {}, sum: {}, ace: {}, strokes: 0 }, l = Array.from({ length: N }, () => round(H, good, st)).sort((a, b) => a - b); return { ...st, l, median: l[N >> 1], mean: l.reduce((a, b) => a + b) / N, say: H.map((h) => `${h.name} ${(st.sum[h.id] / N).toFixed(1)}${st.ace[h.id] ? ` (${Math.round((st.ace[h.id] / N) * 100)} % in one)` : ''}`).join(', ') }; };
+  const crowd = crowds(rnd, new Set([3, 6]));
   const first = crowd(HOLES, false, 60), good = crowd(HOLES, true, 12);
   t.ok(first.mean > 25.1 && first.mean < 30.7 && good.mean > 18 && good.mean < 22, `a first round on Diversey takes ${first.mean.toFixed(1)} strokes (${first.l[0]} to ${first.l.at(-1)}; the plan says 27.9), with practice ${good.mean.toFixed(1)} (20.0): ${good.say}`);
   t.ok([first, good].every((r) => Object.values(r.stuck).reduce((a, b) => a + b, 0) < 0.01 * r.strokes) && Object.values(good.ace).every((n) => n / 12 < 0.75), 'every ball comes to rest, and no hole is an ace every time');

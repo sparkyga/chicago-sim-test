@@ -65,22 +65,22 @@ export function clearCourse(g: Game) {
   g.world.clearing([[1244.8, -1549.2], [1252.8, -1549.2], [1252.8, -1546], [1244.8, -1546]], { furniture: false, cars: false });
 }
 
-/** A grid of felt with soft shading, and the same grid to walk on. `mid` is what the drawing is counted from. */
+/** A grid of felt with soft shading, and the same grid to walk on. `mid` is what the drawing is counted from. `paint` gives the colour of a part, or less than 0 for one that is only walked on. */
 export function felt(S: Shape, B0: Builder, h: Hole, base: number, mid: { x: number; z: number } = MID, paint?: (part: number) => number) {
   const c = cos(h.a), s = sin(h.a), at = (x: number, z: number): P2 => { const [X, Z] = toWorld(h, x, z); return [X - mid.x, Z - mid.z]; }, H = (x: number, z: number, y: number) => h.h(x, z, 0) ?? y;
   for (const [part, p] of h.patches.entries()) {
     // Green everywhere but in the pan, which has sauce.
-    const k = S.v, P: V3[] = [], color = paint ? paint(part) : h.id === 9 && part === 1 ? 0xb4412c : FELT;
+    const k = S.v, P: V3[] = [], color = paint ? paint(part) : h.id === 9 && part === 1 ? 0xb4412c : FELT, seen = color >= 0;
     for (let i = 0; i <= p.nu; i++) for (let j = 0; j <= p.nv; j++) {
       const [x, z] = p.at(i / p.nu, j / p.nv), y = H(x, z, 0), e = 0.03, gx = (H(x + e, z, y) - H(x - e, z, y)) / (2 * e), gz = (H(x, z + e, y) - H(x, z - e, y)) / (2 * e), l = hypot(gx, 1, gz), [X, Z] = at(x, z);
       const nx = -gx / l, nz = -gz / l;
-      S.pos.push(X, base + y, Z); S.nrm.push((nx * c + nz * s) * 127, 127 / l, (-nx * s + nz * c) * 127, 0); S.col.push((color >> 16) & 255, (color >> 8) & 255, color & 255, M.FABRIC); S.v++;
+      if (seen) { S.pos.push(X, base + y, Z); S.nrm.push((nx * c + nz * s) * 127, 127 / l, (-nx * s + nz * c) * 127, 0); S.col.push((color >> 16) & 255, (color >> 8) & 255, color & 255, M.FABRIC); S.v++; }
       P.push([X + mid.x, base + y, Z + mid.z]);
     }
     const w = p.nv + 1, a = P[0], b = P[w], d = P[1], up = (b[2] - a[2]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[2] - a[2]) > 0;
     for (let i = 0; i < p.nu; i++) for (let j = 0; j < p.nv; j++) {
       const q = i * w + j, r = q + w;
-      if (up) S.idx.push(k + q, k + r, k + r + 1, k + q, k + r + 1, k + q + 1); else S.idx.push(k + q, k + r + 1, k + r, k + q, k + q + 1, k + r + 1);
+      if (seen) { if (up) S.idx.push(k + q, k + r, k + r + 1, k + q, k + r + 1, k + q + 1); else S.idx.push(k + q, k + r + 1, k + r, k + q, k + q + 1, k + r + 1); }
       B0.floors.quad(P[q], P[r], P[r + 1], P[q + 1], 0.25, C.LAWN);
     }
   }
@@ -92,10 +92,10 @@ export function cup(S: Shape, h: Hole, rim = 0xf4f1e6) {
   ring(0.066, 0.08, rim); ring(0.055, 0.066, 0x39423c); ring(0.04, 0.055, 0x1c2320); ring(0, 0.04, 0x090c0b);
 }
 /** Flags for all cups of a place, one draw call. They hang square to the last stretch, or one would only see their edge, and come out when a ball is close. `mid` is what the drawing is counted from. */
-export function flags(holes: Hole[], mid: { x: number; z: number }, cloth: number | ((h: Hole) => number) = 0xe4002b, pole = 0xf7f3e6): THREE.InstancedMesh {
+export function flags(holes: Hole[], mid: { x: number; z: number }, cloth: number | ((h: Hole) => number) = 0xe4002b, pole = 0xf7f3e6, look: { material: THREE.Material; code: number } = { material: SWEPT, code: 0 }): THREE.InstancedMesh {
   const S = new Shape(), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1), UP = new THREE.Vector3(0, 1, 0);
-  S.cyl(0, 0, -0.02, 0.72, 0.0055, 0.0045, 6, pole); S.quad([0, 0.52, 0], [0.25, 0.62, 0], [0.25, 0.62, 0], [0, 0.72, 0], typeof cloth === 'number' ? cloth : 0xe4002b, 0, true);
-  const m = new THREE.InstancedMesh(geometry(S.done()), SWEPT, holes.length);
+  S.cyl(0, 0, -0.02, 0.72, 0.0055, 0.0045, 6, pole, look.code); S.quad([0, 0.52, 0], [0.25, 0.62, 0], [0.25, 0.62, 0], [0, 0.72, 0], typeof cloth === 'number' ? cloth : 0xe4002b, look.code, true);
+  const m = new THREE.InstancedMesh(geometry(S.done()), look.material, holes.length);
   m.castShadow = true; m.frustumCulled = false;
   holes.forEach((h, i) => {
     const [cx, cz] = h.cup, [u, w] = [h.path[h.path.length - 2], h.path[h.path.length - 1]], turn = h.a + Math.atan2(-(w[0] - u[0]), -(w[1] - u[1])), [X, Z] = toWorld(h, cx, cz);
@@ -107,7 +107,7 @@ export function flags(holes: Hole[], mid: { x: number; z: number }, cloth: numbe
 }
 
 /** Pale arrows down every slope that turns a ball: longer where it is steeper. `S` stands in the frame of the hole. */
-export function arrows(S: Shape, h: Hole, color: (x: number, z: number) => number, least = 0.02) {
+export function arrows(S: Shape, h: Hole, color: (x: number, z: number) => number, least = 0.02, code: number = M.FABRIC) {
   const q = outline(h), X0 = min(...q.map((p) => p[0])), X1 = max(...q.map((p) => p[0])), Z0 = min(...q.map((p) => p[1])), Z1 = max(...q.map((p) => p[1])), H = (x: number, z: number) => h.h(x, z, 0), E = 0.05, GAP = 0.36;
   for (let i = 0; X0 + 0.2 + i * GAP < X1; i++) for (let j = 0; Z0 + 0.15 + j * GAP < Z1; j++) {
     const x = X0 + 0.2 + i * GAP, z = Z0 + 0.15 + (j + (i % 2) / 2) * GAP, y = H(x, z), a = [H(x + E, z), H(x - E, z), H(x, z + E), H(x, z - E)];
@@ -116,7 +116,7 @@ export function arrows(S: Shape, h: Hole, color: (x: number, z: number) => numbe
     if (g < least) continue;
     const ux = -gx / g, uz = -gz / g, l = 0.045 + min(0.075, g * 0.5), w = 0.055, t = 0.026, p = (u: number, v: number): V3 | null => { const X = x + ux * u - uz * v, Z = z + uz * u + ux * v, Y = H(X, Z); return Y === null ? null : [X, Y + 0.006, Z]; };
     // Two strokes that meet at the tip.
-    for (const s of [-1, 1]) { const c = [p(l, 0), p(l - t * 1.5, 0), p(-l * 0.35 - t * 1.5, s * w), p(-l * 0.35, s * w)]; if (c.some((v) => !v)) continue; const [A, B1, C1, D1] = c as V3[]; if (s > 0) S.quad(A, B1, C1, D1, color(x, z), M.FABRIC); else S.quad(D1, C1, B1, A, color(x, z), M.FABRIC); }
+    for (const s of [-1, 1]) { const c = [p(l, 0), p(l - t * 1.5, 0), p(-l * 0.35 - t * 1.5, s * w), p(-l * 0.35, s * w)]; if (c.some((v) => !v)) continue; const [A, B1, C1, D1] = c as V3[]; if (s > 0) S.quad(A, B1, C1, D1, color(x, z), code); else S.quad(D1, C1, B1, A, color(x, z), code); }
   }
 }
 
@@ -439,6 +439,14 @@ export function tees(signs: Boards, S: Shape, holes: Hole[], mid: { x: number; z
     if (has(h)) signs.quad(star6, full[0], full[1], full[2], full[3]); else { const o = full[0]; signs.quad(star6, o, o, o, o, [c, 0, -n]); }
   });
   return (art: THREE.Mesh) => { for (const [h, k, p] of spots) course.star.set(h.id, () => { const v = art.geometry.getAttribute('position'); p.forEach((q, i) => v.setXYZ(k + i, q[0], q[1], q[2])); v.needsUpdate = true; }); };
+}
+
+/** A folding board on the ground, the same on both sides, its faces toward the turn and away from it. */
+export function folding(S: Shape, art: Boards, x: number, y: number, z: number, turn: number, s: ReturnType<Boards['draw']>) {
+  S.at(x, y, z, turn); for (const q of [-1, 1]) { const u = q * 0.235, m = q * 0.03; S.quad([u, 0.03, -0.33 * q], [u, 0.03, 0.33 * q], [m, 0.95, 0.33 * q], [m, 0.95, -0.33 * q], 0x7b5a3a, M.BOARDS, true); }
+  const c = cos(turn), n = sin(turn), v = (u: number, e: number, r: number): V3 => [x + u * c + r * n, y + e, z - u * n + r * c];
+  for (const q of [-1, 1]) { const at = (e: number) => q * (0.235 - 0.205 * ((e - 0.03) / 0.92) + 0.008); art.quad(s, v(at(0.07), 0.07, 0.31 * q), v(at(0.07), 0.07, -0.31 * q), v(at(0.92), 0.92, -0.31 * q), v(at(0.92), 0.92, 0.31 * q)); }
+  S.at(0, 0, 0);
 }
 
 /** The marquee, the scoreboard, the city's street sign and what the pan has to say. */
