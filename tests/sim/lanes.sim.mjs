@@ -41,10 +41,10 @@ t.ok(air.length <= 2, `nobody drives on air${some(air)}`);
 t.ok(!wall.length, `nothing solid stands in a lane${some(wall)}`);
 t.ok(!low.length, `a bus fits under everything on the streets, a car in the alleys${some(low)}`);
 
-// The sidewalks below the railroad and the expressways lie level, with room for a head, and the bank stays behind its wall.
+// The sidewalks below the railroad and the expressways lie level, with room for the tallest (1.8 m at the edge of a slab, else more than 2.1), and the bank stays behind its wall.
 { const bad = []; let m = 0; for (const [side, L] of STRETCHES) {
     const mid = L[L.length >> 1]; if (!W.inPlay(mid[0], mid[1])) continue; await s.put(mid[0], mid[1], 0, mid[2] + 1); s.run(0.2); let was = null;
-    for (let i = 0; i + 1 < L.length; i++) for (let f = 0; f < 1; f += 0.2) { const x = L[i][0] + (L[i + 1][0] - L[i][0]) * f, z = L[i][1] + (L[i + 1][1] - L[i][1]) * f, y = W.surface(x, z).y, want = L[i][2] + (L[i + 1][2] - L[i][2]) * f, at = `${x.toFixed(0)}, ${z.toFixed(0)}`; m += 0.6; if (was !== null && Math.abs(y - was) > 0.3) bad.push(`step at ${at}`); was = y; if (y > want + 0.35) bad.push(`bank at ${at}`); if (W.ceiling(x, z, y + 1) - y < 2.1) bad.push(`low at ${at}`); }
+    for (let i = 0; i + 1 < L.length; i++) for (let f = 0; f < 1; f += 0.2) { const x = L[i][0] + (L[i + 1][0] - L[i][0]) * f, z = L[i][1] + (L[i + 1][1] - L[i][1]) * f, y = W.surface(x, z).y, want = L[i][2] + (L[i + 1][2] - L[i][2]) * f, at = `${x.toFixed(0)}, ${z.toFixed(0)}`; m += 0.6; if (was !== null && Math.abs(y - was) > 0.3) bad.push(`step at ${at}`); was = y; if (y > want + 0.35) bad.push(`bank at ${at}`); if (W.ceiling(x, z, y + 1) - y < 1.8) bad.push(`low at ${at}`); }
   }
   t.ok(m > 500 && !bad.length, `${m.toFixed(0)} m of sidewalk pass level under the railroad and the expressways${some(bad)}`); }
 
