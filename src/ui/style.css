@@ -494,6 +494,11 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .is-touch.playing .hud :is(.mini, .xp, .topkeys, .tl) { display: none; }
 .is-touch.playing .br { top: calc(var(--edge) + env(safe-area-inset-top)); right: auto; left: calc(var(--edge) + env(safe-area-inset-left)); justify-items: start; }
 .is-touch.playing .bl { top: calc(var(--edge) + 66px + env(safe-area-inset-top)); }
+.is-touch.playing .ridenote { text-align: left; }
+/* While somebody teaches from across the net, what they say stands at the upper edge, one line at a time: the player and the ball stay in sight. */
+body.coached .hud:has(.ride:not([hidden])) .mid { bottom: auto; top: calc(18px + env(safe-area-inset-top)); }
+body.is-touch.coached .hud:has(.ride:not([hidden])) .mid { top: calc(var(--edge) + 70px + env(safe-area-inset-top)); left: 14px; right: 14px; }
+.coached .note:not(.speech), .coached .speech:has(~ .speech) { display: none; }
 /* One thing at a time on a small screen. With five buttons or more, a title takes the place of the panel for its few seconds. */
 .is-touch .hud:has(.pads > :nth-child(5)):has(.arrive:not([hidden])) .br { visibility: hidden; }
 .is-touch .hud:has(.live.open) :is(.topkeys, .br) { visibility: hidden; }

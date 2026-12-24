@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { DISPLAY } from '../../game/art';
 
-/** What a sign is: a soft shadow and a thin ring on the ground, a chalk cross, a ring around the ball that faces the eye, chalk writing, the mark of a ball, a flash. */
-export const SHADE = 0, LAND = 1, CROSS = 2, RING = 3, WORDS = 4, MARK = 5, FLASH = 6;
+/** What a sign is: a soft shadow and a thin ring on the ground, a chalk cross, a ring around the ball that faces the eye, chalk writing, the mark of a ball, a flash, two soles to stand on. */
+export const SHADE = 0, LAND = 1, CROSS = 2, RING = 3, WORDS = 4, MARK = 5, FLASH = 6, SOLES = 7;
 /** Signs that face the eye are drawn this much nearer than they are, clear of the ball. */
 const PULL = 0.14;
 /** Lines of writing, each on a strip of one picture. */
@@ -36,7 +36,7 @@ export class Signs {
           int i = int(id + 0.5); vec4 p = uPlace[i]; v = uLook[i]; q = position.xy; line = floor(position.z / 16.0 + 0.01); k = position.z - line * 16.0;
           vec4 e; vec2 o = position.xy;
           if (k > 1.5 && k < 2.5) o.y *= 2.4; else if (k > 3.5 && k < 4.5) o *= vec2(${(WIDE / TALL).toFixed(3)}, 2.7); // chalk letters are long, to be read from low down
-          if (k > 2.5 && k < 3.5 || k > 5.5) { e = viewMatrix * vec4(p.xyz, 1.0); e.xy += o * p.w; if (k < 4.0) e.xyz *= 0.75; else e.z += ${PULL}; }
+          if (k > 2.5 && k < 3.5 || k > 5.5 && k < 6.5) { e = viewMatrix * vec4(p.xyz, 1.0); e.xy += o * p.w; if (k < 4.0) e.xyz *= 0.75; else e.z += ${PULL}; }
           else { float c = cos(v.w), s = sin(v.w); e = viewMatrix * vec4(p.x + (c * o.x - s * o.y) * p.w, p.y, p.z - (s * o.x + c * o.y) * p.w, 1.0); }
           gl_Position = v.x > 0.0 ? projectionMatrix * e : vec4(2.0, 2.0, 2.0, 1.0);
         }`,
@@ -57,6 +57,11 @@ export class Signs {
             float t = texture2D(uText, vec2(q.x * 0.5 + 0.5, (line + 0.5 + q.y * 0.5) / ${LINES}.0)).r;
             a = t * (0.80 + 0.20 * grain(q * vec2(230.0, 60.0)));
           } else if (k < 5.5) { a = smoothstep(1.0, 0.72, d) * (0.75 + 0.25 * grain(q * 14.0)); }
+          else if (k > 6.5) { // left and right shoe, turned out a little: the ball of the foot, the heel, and a gap between them
+            vec2 r = vec2(abs(q.x) - 0.62, q.y); r = vec2(r.x * 0.96 - r.y * 0.28, r.x * 0.28 + r.y * 0.96);
+            float f = length((r - vec2(0.0, 0.24)) / vec2(0.19, 0.36)), h = length((r - vec2(-0.01, -0.40)) / vec2(0.15, 0.21)), w = max(fwidth(r.y) * 3.0, 0.05);
+            a = max(smoothstep(1.0 + w, 1.0 - w, f), smoothstep(1.0 + w, 1.0 - w, h)) * (0.78 + 0.22 * grain(q * 22.0));
+          }
           else { // a flash: a disc that opens into thin rays
             float t = atan(q.y, q.x), ray = pow(max(0.0, cos(t * 4.0 + 0.4)), 22.0); a = max(smoothstep(0.42, 0.0, d), ray * smoothstep(1.0, 0.12, d) * 0.9); c = mix(white, gold, smoothstep(0.1, 0.9, d));
           }

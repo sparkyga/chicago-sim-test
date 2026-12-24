@@ -15,7 +15,7 @@ import { Athlete, type Ground } from './figure';
 import { HOSTS, pick, type Host } from './hosts';
 import { blade, marks, NETS, paddle, plain, postAt, racket } from './look';
 import { L, PICKLE, Rally, skill, TENNIS, type Around, type Event, type Kind, type Path, type Stroke } from './rally';
-import { CROSS, FLASH, LAND, MARK, RING, SHADE, Signs, WORDS } from './signs';
+import { CROSS, FLASH, LAND, MARK, RING, SHADE, Signs, SOLES, WORDS } from './signs';
 import { strings } from './strings';
 import { ARRIVE } from './places';
 import { LONG, PADDLE } from './strokes';
@@ -25,9 +25,9 @@ const smooth = (a: number, b: number, x: number) => { const t = min(1, max(0, (x
 const turnTo = (from: number, to: number) => { const d = (to - from) % (PI * 2); return d > PI ? d - PI * 2 : d < -PI ? d + PI * 2 : d; };
 type V = [number, number, number];
 
-const STOP = key('KeyE', 'E', 'Stop'), SERVE = [key('Space', 'Space', 'Serve'), STOP], HIT = [key('Space', 'Space', 'Swing'), key('KeyC', 'C', 'Soft'), STOP], AGAIN = [key('Space', 'Space', 'Again'), key('KeyE', 'E', 'Leave')];
+const STOP = key('KeyE', 'E', 'Stop'), SOFT = key('KeyC', 'C', 'Soft'), /** The same three all the time: on a phone each button stays where it is, and nobody stops a game who only wanted to play a soft ball. */ SERVE = [key('Space', 'Space', 'Serve'), SOFT, STOP], HIT = [key('Space', 'Space', 'Swing'), SOFT, STOP], AGAIN = [key('Space', 'Space', 'Again'), key('KeyE', 'E', 'Leave')];
 /** Signs on the court, in the order in which they lie on top of each other. */
-const S = { shade: 0, land: 1, aim: 2, count: 3, word: 4, spot: 5, goal: 6, ring: 7, flash: 8 }, KINDS: (number | [number, number])[] = [SHADE, LAND, CROSS, [WORDS, 0], [WORDS, 1], MARK, RING, RING, FLASH];
+const S = { shade: 0, land: 1, stand: 2, aim: 3, count: 4, word: 5, spot: 6, goal: 7, ring: 8, flash: 9 }, KINDS: (number | [number, number])[] = [SHADE, LAND, SOLES, CROSS, [WORDS, 0], [WORDS, 1], MARK, RING, RING, FLASH];
 /** Old balls that stay lying about, and rackets that lean on net posts around the player. */
 const OLD = 3, KITS = 3;
 /** Parts of a cast: the player's racket and the balls, what leans on the posts, the partner's racket and the ball he plays with while he waits, then two rackets and a ball for every pair. */
@@ -96,6 +96,8 @@ export class Tennis {
   private note = '';
   /** The rule about the bounce has been chalked in this point. */
   private told = false;
+  /** Balls hit one after the other, for whoever is shown where to stand; and the ball that was thrown up came down again. */
+  private inrow = 0; private caught = false;
   private t = 0;
   /** The first time with a coach: which of three balls. 0: no lesson. */
   private lesson = 0;
@@ -223,8 +225,8 @@ export class Tennis {
   async ask(y: Yard, court: Court) {
     const { g } = this, h = this.regular(y), C = g.store.data.counts;
     if (!h && y.kind === 'tennis') { this.start(y, court, 'hit'); return; }
-    const first = h?.id === 'dana' && !C['tennis:lesson'], points = (C['tennis:mode'] ?? 0) === 1, list = [...(first ? ['Three balls to learn it'] : []), ...(points ? ['Points', 'Just hitting'] : ['Just hitting', 'Points'])], n = this.row(y);
-    const i = await g.ask(h?.name ?? 'At the net', first ? 'New here? I throw three, and you hit them.' : h ? (n > 1 ? `${n} in a row, I hear. ${h.ask}` : h.ask) : 'Somebody is up for a game.', list, 'Not now');
+    const first = !!h && !C['tennis:lesson'] && (h.id === 'dana' || (!g.games.best('tennis') && !this.row(y))), points = (C['tennis:mode'] ?? 0) === 1, list = [...(first ? ['Three balls to learn it'] : []), ...(points ? ['Points', 'Just hitting'] : ['Just hitting', 'Points'])], n = this.row(y);
+    const i = await g.ask(h?.name ?? 'At the net', first ? (h.id === 'dana' ? 'New here? I throw three, and you hit them.' : `${h.ask} Or shall I throw you three first?`) : h ? (n > 1 ? `${n} in a row, I hear. ${h.ask}` : h.ask) : 'Somebody is up for a game.', list, 'Not now');
     if (i === null || g.act || !this.yards.includes(y)) return;
     if (first && !i) { this.start(y, court, 'hit', 1); return; }
     const mode = list[i] === 'Points' ? 'points' : 'hit';
@@ -244,7 +246,7 @@ export class Tennis {
 
   private start(y: Yard, court: Court, mode: 'hit' | 'points', lesson = 0) {
     const { g } = this, P = g.player, [u] = court.local(P.x, P.z), end = u > 0 ? -1 : 1, f = new Frame(court, end, g), K = this.kind(court, y.kind, y.place), r = (this.rally = new Rally(Math.random, mode, K)), m = y.mate, C = g.stage.camera;
-    this.yard = y; this.frame = f; this.lesson = lesson; this.down = '';
+    this.yard = y; this.frame = f; this.learn(lesson); this.down = ''; this.inrow = 0; this.caught = false; r.hints = !g.store.data.counts['tennis:stands'];
     this.borrow(y); y.mate.who.keen = true; y.cast.hide(MATE + 1);
     [r.near.x, r.near.z] = f.local(P.x, P.z);
     [r.far.x, r.far.z] = f.local(m.x, m.z);
@@ -264,8 +266,8 @@ export class Tennis {
     this.view = g.store.data.camera.foot;
     this.cam.k = this.cam.side = this.cam.x = this.cam.up = 0; this.cam.p.copy(C.position); this.cam.q.copy(C.quaternion);
     this.act.title = y.kind === 'tennis' ? 'Tennis' : 'Pickleball'; this.act.game = y.kind === 'pickle' ? 'pickle' : mode === 'points' ? 'tennis-points' : 'tennis';
-    const best = g.games.best('tennis'), how = g.hud.how('Hold Space, let go when the rings meet', 'Hold Swing, let go when the rings meet');
-    this.note = mode === 'points' ? (this.row(y) ? `${this.row(y)} in a row` : 'First to 7, two ahead') : best && best > 4 && y.kind === 'tennis' ? `Best rally ${best}` : how;
+    const best = g.games.best('tennis');
+    this.note = mode === 'points' ? this.stake(y) : best && best > 4 && y.kind === 'tennis' ? `Best rally ${best}` : this.how;
     this.swung = null; this.twice = false; if (lesson) this.teach(1);
     strings.room(y.place.hall ? 1 : 0);
     card(g).close();
@@ -300,7 +302,7 @@ export class Tennis {
     if (r.mode === 'points' && !r.done && r.pts[0] < r.pts[1] && this.row(y)) this.setRow(y, 0);
     [m.x, m.z] = f.world(r.far.x, r.far.z);
     if (!m.lent) { m.spot = c; m.home = this.home(c, f.end); } // by the net again, on his side
-    this.yard = this.frame = null; this.old = []; this.down = ''; m.body.feel(''); m.has = true; m.next = 0; m.idle = 3; m.own.keen = false;
+    this.yard = this.frame = null; this.old = []; this.down = ''; this.learn(0); m.body.feel(''); m.has = true; m.next = 0; m.idle = 3; m.own.keen = false;
     for (let i = 0; i < KIT; i++) y.cast.hide(i);
     y.signs.hideAll();
     marks.over(null); strings.room(0); card(g).close();
@@ -319,7 +321,7 @@ export class Tennis {
   private update(dt: number) {
     const { g } = this, input = g.input, r = this.rally, f = this.frame!, y = this.yard!, P = g.player;
     this.t += dt;
-    if (input.hit('KeyE')) { input.eat('KeyE'); g.act = null; this.end(); return; }
+    if (input.hit('KeyE')) { input.eat('KeyE'); if (this.quit(y)) return; }
     let [mx, mz] = input.move();
     mz = max(-1, min(1, mz + (input.held('ArrowRight') ? 1 : 0) - (input.held('ArrowLeft') ? 1 : 0)));
     const K = r.K;
@@ -330,8 +332,8 @@ export class Tennis {
     }
     this.buttons(r, y);
     if (!this.coming) r.rush = r.mode === 'points' && this.t < 5 ? 1.25 : 1;
-    // Whoever keeps walking out of the court while no ball is in play has had enough.
-    const out = !this.coming && this.t > 1 && r.phase !== 'live' && r.phase !== 'toss' && ((mx < -0.5 && r.near.x < 0.05 - K.L - r.back) || (abs(mz) > 0.5 && mz * r.near.z > 0 && abs(r.near.z) > r.wide - 0.05));
+    // Whoever keeps walking out of the court while no ball is in play has had enough of hitting. A game is not left by accident.
+    const out = r.mode === 'hit' && !this.coming && this.t > 1 && r.phase !== 'live' && r.phase !== 'toss' && ((mx < -0.5 && r.near.x < 0.05 - K.L - r.back) || (abs(mz) > 0.5 && mz * r.near.z > 0 && abs(r.near.z) > r.wide - 0.05));
     this.away = out ? this.away + dt : 0;
     if (this.away > 1) { g.act = null; this.end(); return; }
     r.step(dt, mx, mz);
@@ -356,7 +358,8 @@ export class Tennis {
       if (!input.hit(k) || this.down || this.t < 0.45) continue;
       if (r.done) { if (k === 'Space' && r.t - r.since > 0.8) this.again(y); return; }
       if (r.phase === 'over' && r.path && r.t - r.since > 0.45) this.keep();
-      if (r.mode === 'hit' && r.phase !== 'live' && (k === 'KeyC' || this.lesson)) continue;
+      if (r.mode === 'hit' && r.phase !== 'live' && this.lesson) { this.down = k; r.hold(k === 'KeyC'); continue; }
+      if (r.mode === 'hit' && r.phase !== 'live') card(g).close(); // the last rally has been read
       this.down = k; r.press(k === 'KeyC', slow(k));
     }
   }
@@ -368,15 +371,38 @@ export class Tennis {
     const r = this.rally;
     card(this.g).close();
     this.level(y, r); r.begin(this.rounds++ % 2 ? -1 : 1); this.said = false; this.fresh = 0;
-    this.note = this.row(y) ? `${this.row(y)} in a row` : 'First to 7, two ahead';
+    this.note = this.stake(y);
+  }
+  private stake(y: Yard) { const n = this.row(y); return n ? `${n} win${n > 1 ? 's' : ''} in a row so far` : 'First to 7, two ahead'; }
+  /** The one thing to know, for keys and for fingers. */
+  private get how() { return this.g.hud.how('Hold Space, let go when the rings meet', 'Hold the big button, let go when the rings meet'); }
+  /** What to do now, for whoever has hardly done it: until three balls have been hit and three serves, and when a ball that was thrown up came down again. */
+  private green(r: Rally) {
+    const C = this.g.store.data.counts;
+    if (this.lesson || r.done || r.phase === 'over') return '';
+    if (r.mode === 'points' && r.server === 1 && (r.phase === 'toss' || (r.phase === 'ready' && this.caught)) && (this.caught || (C['tennis:serves'] ?? 0) < 3)) return this.g.hud.how(r.phase === 'toss' ? 'Space again when the rings meet' : 'Space throws it up, Space again when the rings meet', r.phase === 'toss' ? 'Serve again when the rings meet' : 'Serve throws it up, Serve again when the rings meet');
+    return (C['tennis:hits'] ?? 0) < 3 && r.phase === 'live' ? this.how : '';
+  }
+  /** Stop. Not in the moment after a point, when the finger was meant for something else; and before a run of wins is lost there is a question. Gives whether it is over. */
+  private quit(y: Yard) {
+    const { g } = this, r = this.rally, n = this.row(y);
+    if (r.phase === 'over' && r.t - r.since < (r.done ? 0.8 : 0.6)) return false;
+    if (r.mode === 'points' && !r.done && n && r.pts[0] < r.pts[1]) { void this.sure(y, n); return false; }
+    g.act = null; this.end(); return true;
+  }
+  private async sure(y: Yard, n: number) {
+    const { g } = this, i = await g.ask(this.regular(y)?.name ?? 'At the net', `Whoever leaves while behind has lost. That would be the end of ${n > 1 ? `${n} wins in a row` : 'your run'}.`, ['Play on'], 'Leave');
+    if (i === null && g.act === this.act && this.yard === y) { g.act = null; this.end(); }
   }
 
   /** Three easy balls from a coach: when to let go, where to aim, how hard. She lets each one land and says what she thinks. */
   private teach(n: number) {
-    const S = this.g.hud.how('Space', 'Swing');
-    this.dana(['', `Hold ${S} when it comes. Let go when the white ring meets the gold one.`, 'Good. Now hold it again, and lean to one side while you do. That is where it goes.', `And one for the arm: hold ${S} as soon as the ball leaves my racket. The longer, the harder.`, 'That is the whole game. The rest is running. Your serve.'][n]);
+    const { hud } = this.g, S = hud.how('Space', 'the big button');
+    this.coachs(['', `Hold ${S} when it comes. Let go when the white ring meets the gold one.`, `Good. Hold it again, and ${hud.how('A or D as well', 'push the stick to one side')}. That is where it goes.`, 'Now with the whole arm. Half a second of holding is a full swing. So run first, then hold.', 'That is all of it. The rest is running. Your serve.'][n]);
   }
-  private dana(line: string) { this.g.hud.line('Dana', line, 6); }
+  private coachs(line: string) { this.g.hud.line((this.yard && this.regular(this.yard)?.name) || 'Dana', line, 6); }
+  /** Which ball of the lesson it is; 0 is none. What the coach says stands at the upper edge meanwhile, clear of the player. */
+  private learn(n: number) { this.lesson = n; document.body.classList.toggle('coached', n > 0); }
   private wait = 0;
   /** The stroke that sent the last ball over, and whether this one is done for the second time: nobody has to do it a third time. */
   private swung: Stroke | null = null; private twice = false;
@@ -387,12 +413,12 @@ export class Tennis {
     if (r.phase === 'over' && this.wait === 1.5) {
       const s = this.swung, hit = r.lost === 'wide' && s, K = r.K;
       this.keep(); this.swung = null; this.wait = 2.6;
-      if (!hit) this.dana(r.lost === 'early' ? 'A bit early. Wait for the rings.' : r.lost === 'late' ? 'A bit late. It lights up just before.' : r.lost === 'net' ? 'That happens. Again.' : 'Again. Watch the white ring, not me.');
-      else if (this.lesson === 2 && !this.twice && abs(s.aim?.[1] ?? 0) < K.side * 0.3) { this.twice = true; this.dana('Clean, but straight at me. Lean left or right while you hold.'); }
-      else if (this.lesson === 3 && !this.twice && s.load < 0.55) { this.twice = true; this.dana('Longer. Start holding while the ball is still on its way.'); }
+      if (!hit) this.coachs(r.lost === 'early' ? 'A bit early. Wait for the rings.' : r.lost === 'late' ? 'A bit late. It lights up just before.' : r.lost === 'net' ? 'That happens. Again.' : 'Again. Watch the white ring, not me.');
+      else if (this.lesson === 2 && !this.twice && abs(s.aim?.[1] ?? 0) < K.side * 0.3) { this.twice = true; this.coachs(g.hud.how('Clean, but straight at me. Keep A or D down until you let go.', 'Clean, but straight at me. Keep the stick to one side until you let go.')); }
+      else if (this.lesson === 3 && !this.twice && s.load < 0.55) { this.twice = true; this.coachs('A little longer. Half a second, then let go.'); }
       else {
         this.twice = false; this.teach(++this.lesson);
-        if (this.lesson > 3) { this.lesson = 0; g.store.data.counts['tennis:lesson'] = 1; g.store.touch(); r.reset(); return; }
+        if (this.lesson > 3) { setTimeout(() => { if (!this.lesson) this.learn(0); }, 5000); this.lesson = 0; g.store.data.counts['tennis:lesson'] = 1; g.store.touch(); r.reset(); return; }
       }
     }
     if ((this.wait -= dt) < 0) { r.reset(); r.give(); this.wait = 1.5; }
@@ -405,11 +431,11 @@ export class Tennis {
       const s = e.stroke, v = s?.load ?? 0.4;
       (r.K.id === 'pickle' ? strings.paddle : strings.hit)(e.v, !!s?.perfect, v, n);
       if (mine && s?.perfect && e.who === 1 && s.kind !== 'feed') this.flash = 0;
-      if (mine) { this.fresh = r.mode === 'hit' ? 0 : this.fresh; if (e.who === 1 && s) this.swung = s; }
+      if (mine) { this.fresh = r.mode === 'hit' ? 0 : this.fresh; if (e.who === 1 && s) { this.swung = s; this.done(s, r); } }
     } else if (e.k === 'floor') {
       strings.bounce(e.v, n, on);
       if (mine) { marks.add(x, z, 0.09); if (clay && n > 0.05) this.dust(x, f.y(e.x, e.z), z, 4); if (snow) this.g.fx.burst(x, f.y(e.x, e.z) + 0.03, z, 3, 0.6, { size: 0.05, life: 0.4, color: 0xf4f7fa, alpha: 0.5, up: 0.7 }); }
-    } else if (e.k === 'net') { strings.tape(n); const q = r.path!.at(r.path!.net!), [a, b] = f.world(0, q.z); if (mine) NETS.uCaught.value.set(a, b, 0, f.end * -e.who); } else if (e.k === 'fence') strings.fence(n); else if (e.k === 'toss') strings.toss(n);
+    } else if (e.k === 'net') { strings.tape(n); const q = r.path!.at(r.path!.net!), [a, b] = f.world(0, q.z); if (mine) NETS.uCaught.value.set(a, b, 0, f.end * -e.who); } else if (e.k === 'fence') strings.fence(n); else if (e.k === 'toss') strings.toss(n); else if (e.k === 'catch') this.caught = true;
     if (!mine) return;
     const far = y.mate.body;
     if (e.k === 'call') { // out: whoever sees it lifts a finger, and a close one shows its mark
@@ -419,8 +445,10 @@ export class Tennis {
     } else if (e.k === 'fault') { this.note = 'Fault, second serve'; if (r.server === -1) this.note = 'Fault. A softer one comes'; } else if (e.k === 'point') {
       const won = e.who === 1, long = e.v >= 12;
       this.fresh = 0; strings.point(won);
-      (won ? this.me : far).feel(long || max(...r.pts) >= 6 ? 'fist' : r.lost === 'wide' ? 'fist' : ''); (won ? far : this.me).feel(won && r.lost === 'wide' ? 'clap' : (['low', 'shrug', 'strings'] as const)[(r.pts[0] * 2 + r.pts[1]) % 3]);
-      if (long && this.regular(y)) strings.clap(0.5);
+      // A big one is a fist; for a point that was given away a nod will do, or the racket goes round once in the hand.
+      const n = r.pts[0] * 2 + r.pts[1]; (won ? this.me : far).feel(long || max(...r.pts) >= 6 || r.lost === 'wide' ? 'fist' : (['nod', 'twirl'] as const)[n % 2]);
+      (won ? far : this.me).feel(won && (long || r.lost === 'wide') ? 'clap' : (['low', 'shrug', 'strings'] as const)[n % 3]);
+      if (long && y.pairs.some((p) => p.on)) strings.clap(0.4); // from the next court
       this.cam.side = 1;
     }
     if (e.k === 'game') this.finish(y);
@@ -441,6 +469,15 @@ export class Tennis {
     marks.add(x, z, 0.1, 0.75);
   }
 
+  /** A ball or a serve has gone over: whoever is new needs a word less each time, and after five in a row nobody has to be shown where to stand. */
+  private done(s: Stroke, r: Rally) {
+    const { data } = this.g.store, C = data.counts;
+    if (s.kind === 'feed') return;
+    if (s.kind === 'serve') { this.caught = false; if ((C['tennis:serves'] ?? 0) < 3) { C['tennis:serves'] = (C['tennis:serves'] ?? 0) + 1; this.g.store.touch(); } return; }
+    if ((C['tennis:hits'] ?? 0) < 3) { C['tennis:hits'] = (C['tennis:hits'] ?? 0) + 1; this.g.store.touch(); }
+    if (r.hints && !this.lesson && ++this.inrow >= 5) { r.hints = false; C['tennis:stands'] = 1; this.g.store.touch(); }
+  }
+
   /** What the panel says. */
   private tell(dt: number, r: Rally, y: Yard) {
     const { g } = this, a = this.act, points = r.mode === 'points';
@@ -450,16 +487,17 @@ export class Tennis {
     if (r.phase !== 'live') this.told = false; else if (!this.told && r.turn === 1 && this.soon(r)) { this.told = true; this.say('let it bounce', r.near.x - 1.2, max(0.7, min(1.4, r.near.z)), -1); }
     if (r.phase === 'over') this.last = r.path; else if (this.last && r.phase === 'ready') { if (points && !r.second) this.keep(this.last); this.last = null; }
     if (r.phase === 'over' && !this.said) {
-      this.said = true;
+      this.said = true; if (r.won !== 1 || r.mode === 'hit') this.inrow = 0;
       const n = r.n, long = n === 1 ? 'one stroke' : `${n} strokes`, near = r.turn === 1, why = this.why(r);
       if (!points) { const best = g.games.best('tennis') ?? 0; this.note = this.lesson ? '' : `${why}, ${long}${n > best && best > 1 && y.kind === 'tennis' ? ', a new best' : ''}`; if (['early', 'late'].includes(r.lost)) this.say(r.lost, r.near.x + 1.6, r.near.z, -1); if (!this.lesson) { this.tally(y, n); this.count(); } } else {
-        if (!r.done) this.note = r.won === 1 ? `Your point. ${why}` : why; // after the last one the score stands there
+        if (!r.done) this.note = `${r.won === 1 ? 'Your' : 'Their'} point. ${why}`; // after the last one the score stands there
         if (near && ['early', 'late'].includes(r.lost)) this.say(r.lost, r.near.x + 1.6, r.near.z, -1); else if (r.lost === 'net' || r.lost === 'double') this.say(r.lost === 'net' ? 'net' : 'double fault', (r.turn === -1 ? -1 : 1) * 1.6, max(-r.K.W + 1, min(r.K.W - 1, r.path ? r.path.at(r.path.net ?? r.t).z : 0)), r.turn === -1 ? -1 : 1);
       }
     }
     a.keys = r.done ? AGAIN : this.lesson ? HIT : r.phase === 'live' || (points && r.server === -1) ? HIT : SERVE;
-    if (points && r.phase === 'ready' && !r.second && r.t - r.since < 0.1 && r.pts[0] + r.pts[1] > 0 && r.server === 1) this.note = 'Your serve';
-    a.note = this.note;
+    if (points && r.phase === 'ready' && !r.second && r.t - r.since < 0.1 && r.pts[0] + r.pts[1] > 0) this.note = r.server === 1 ? 'Your serve' : 'Their serve';
+    if (points && r.phase === 'live') this.note = ''; // the ball says the rest
+    a.note = this.green(r) || this.note;
   }
   /** Pickleball: the first ball on each side has to bounce. Whoever has run forward behind the serve stands in the wrong place for it. */
   private soon(r: Rally) { return r.K.id === 'pickle' && r.mode === 'points' && r.server === 1 && r.n === 2 && r.near.x > -0.8 * r.K.L; }
@@ -470,7 +508,7 @@ export class Tennis {
       case 'net': return mine && r.mode === 'points' ? 'They found the net' : 'Into the net';
       case 'mate': return 'They found the net';
       case 'out': return mine ? 'Theirs went out' : 'Out';
-      case 'double': return r.server === 1 ? 'Double fault' : 'They served twice into nothing';
+      case 'double': return 'Double fault';
       case 'missed': case 'reach': if (this.soon(r)) return 'It has to bounce on your side first'; return ace ? 'An ace' : r.lost === 'reach' ? 'Out of reach' : 'Let it go by';
       case 'early': return 'Too early'; case 'late': return 'Too late';
       case 'wide': return r.mode === 'points' ? (ace ? 'An ace' : 'A winner') : 'Out of their reach';
@@ -493,11 +531,13 @@ export class Tennis {
     this.setRow(y, n);
     const j = judge(g, id, n), beat = h && won && !C[`beat:${h.id}`];
     if (beat) { C[`beat:${h.id}`] = 1; g.store.touch(); g.progress.gain(40, `Beat ${h.name}`); }
-    if (r.longest >= 10) strings.clap(0.6, 3);
+    if (r.longest >= 10 && y.pairs.some((p) => p.on)) strings.clap(0.5, 3);
+    // Too easy? There is always somebody who is better, on another court of the city.
+    const up = h && won && b <= 2 ? HOSTS.filter((q) => q.s > h.s && !C[`beat:${q.id}`]).sort((p, q) => p.s - q.s)[0] : undefined;
     card(g).show({
       title: h ? `Against ${h.name}` : y.kind === 'tennis' ? 'Tennis' : 'Pickleball', big: `${a} : ${b}`, medal: won ? j.medal : 0,
-      note: won ? (n === 1 ? 'You win' : `${n} wins in a row${j.record && n > 1 ? ', a new best' : ''}`) : was > 1 ? `That ends a row of ${was}` : 'Not this time', good: won, next: j.next,
-      facts: [['Longest point', `${r.longest} strokes`], ['Best row', String(g.games.best(id) ?? 0)]], ...(h ? { who: h.name, says: pick(won ? h.won : h.lost, a * 3 + b) } : {}),
+      note: won ? (n === 1 ? 'You win' : `${n} wins in a row${j.record && n > 1 ? ', a new best' : ''}`) : was > 1 ? `That ends a run of ${was}` : 'Not this time', good: won, next: j.next,
+      facts: [['Longest point', r.longest === 1 ? '1 stroke' : `${r.longest} strokes`], ['Best run', String(g.games.best(id) ?? 0)]], ...(h ? { who: h.name, says: up ? `You are too good for me. Try ${up.name}, ${up.place}.` : pick(won ? h.won : h.lost, a * 3 + b) } : {}),
     }, 12);
     this.note = won ? `${a} : ${b}, you win` : `${a} : ${b}`;
     (won ? this.me : y.mate.body).feel('fist');
@@ -508,7 +548,7 @@ export class Tennis {
   private look(dt: number, cam: THREE.PerspectiveCamera) {
     const { g, cam: c } = this, f = this.frame;
     if (!f) return false;
-    const r = this.rally, K = r.K, s = K.L / L, st = g.stage, tall = cam.aspect < 0.9, ground = f.y(0, 0), back = (tall ? 10.5 : 8.8) * (0.35 + 0.65 * s), up = (tall ? 6.2 : 4.9) * (0.4 + 0.6 * s), first = this.t < 0.1;
+    const r = this.rally, K = r.K, s = K.L / L, st = g.stage, tall = cam.aspect < 0.9, ground = f.y(0, 0), back = (tall ? 10.5 : 8.8) * (0.35 + 0.65 * s), up = K.id === 'pickle' ? (tall ? 5.3 : 4.5) : tall ? 6.2 : 4.9, first = this.t < 0.1;
     // A little to the player's side after a point, and back.
     c.side += (0 - c.side) * (1 - Math.exp(-1.6 * dt));
     const wish = r.near.z + sign(r.near.z || 1) * 1.6 * (r.phase === 'over' ? min(1, (r.t - r.since) / 0.8) * c.side : 0);
@@ -518,7 +558,7 @@ export class Tennis {
     const l = r.phase === 'live' && r.path && r.t < r.path.bounce(1) ? r.path.legs[0] : null, high = l && !tall ? smooth(2.9, 5.2, l.y + (max(0, l.vy) * l.vy) / 19.62) : 0;
     c.up += (high - c.up) * (1 - Math.exp(-(high > c.up ? 4.5 : 2) * dt));
     c.k = min(1, c.k + dt / 0.9);
-    const o = c.x, [x, z] = f.world(-K.L - back + o * (o > 0 ? 0.5 : 0.95), c.z * (tall ? 0.85 : 0.62)), [tx, tz] = f.world(1 + (o > 0 ? o * 0.3 : o * 0.8), c.z * (tall ? 0.35 : 0.22)), k = smooth(0, 1, c.k);
+    const o = c.x, [x, z] = f.world(-K.L - back + o * (o > 0 ? 0.5 : 0.95), c.z * (tall ? 0.85 : 0.62) + (K.id === 'pickle' ? 0.55 : 0)), [tx, tz] = f.world(1 + (o > 0 ? o * 0.3 : o * 0.8), c.z * (tall ? 0.35 : 0.22)), k = smooth(0, 1, c.k);
     to.set(x, ground + up, z);
     aim.lookAt(to, target.set(tx, ground + (tall ? 0 : -1.5) + 1.5 * c.up, tz), UP);
     turn.setFromRotationMatrix(aim);
@@ -565,7 +605,10 @@ export class Tennis {
     const P = r.path, live = r.phase === 'live', h = y.cast.height(BALLS), up = P || r.phase === 'toss' ? max(0, h - g) : 0, line = (px: number, half: number, x: number, y: number, z: number) => min(0.17, max(0.045, px / (pixels(x, y, z, cam) * half)));
     if (up > 0.05) c.show(S.shade, x, g + 0.03, z, 0.1 + 0.03 * size + up * 0.05, 0.85 / (1 + up * 0.35)); else c.hide(S.shade);
     const mine = live && r.turn === 1 && P && P.net === null;
-    if (mine && r.t < P.bounce(1)) { P.at(P.bounce(1), q); const [a, b] = f.world(q.x, q.z), y0 = f.y(q.x, q.z) + 0.03, w = 0.36 + (P.bounce(1) - r.t) * 0.28; c.show(S.land, a, y0, b, w, 0.5 * smooth(0, 0.35, r.t - P.legs[0].t), 0, line(1.4, w, a, y0, b)); } else c.hide(S.land);
+    if (mine && r.t < P.bounce(1)) { P.at(P.bounce(1), q); const [a, b] = f.world(q.x, q.z), y0 = f.y(q.x, q.z) + 0.03, w = 0.36 + (P.bounce(1) - r.t) * 0.28; c.show(S.land, a, y0, b, w, (r.tip ? 0.22 : 0.5) * smooth(0, 0.35, r.t - P.legs[0].t), 0, line(1.4, w, a, y0, b)); } else c.hide(S.land);
+    // Where to stand for it, for beginners: two soles in chalk, gold as soon as one is there.
+    const tip = mine && !r.near.stroke?.hit ? r.tip : null;
+    if (tip) { const [a, b] = f.world(tip.x, tip.z), d = hypot(tip.x - r.near.x, tip.z - r.near.z); c.show(S.stand, a, f.y(tip.x, tip.z) + 0.028, b, 0.44, 0.85 * smooth(0, 0.25, r.t - P!.legs[0].t), U.uSnow.value > 0.4 && !y.place.hall ? -1 : smooth(0.55, 0.3, d), 0, f.yaw(1)); } else c.hide(S.stand);
     // A thin gold ring stands around the ball from the start. The white one closes onto it, and lights up a moment before they meet.
     const cue = r.cue, left = cue ? cue.left : 9, w0 = (0.085 + 0.02 * (K.id === 'pickle' ? 1 : 0)) * size + 0.06;
     if (cue && left < 1.5 && left > -0.16) {

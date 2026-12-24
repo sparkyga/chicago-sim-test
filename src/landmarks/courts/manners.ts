@@ -1,8 +1,8 @@
 import type { V3 } from '../../anim/rig';
 import { AT, AX, CT, EL, ER, FI, HIP, HT, LF, LH, LK, Move, mix, ON, PA, READY, RF, row, UP, type Key, type Racket, type Row } from './strokes';
 
-/** What players do while no ball is in play: a fist, a shrug, a finger for out, bouncing the ball before the serve, keeping it up on the strings, lifting it with racket and foot. */
-export type Mood = '' | 'fist' | 'shrug' | 'low' | 'out' | 'clap' | 'wave' | 'strings' | 'bounce' | 'juggle' | 'pick';
+/** What players do while no ball is in play: a nod, a turn of the racket in the hand, a fist, a shrug, a finger for out, bouncing the ball before the serve, keeping it up on the strings, lifting it with racket and foot. */
+export type Mood = '' | 'nod' | 'twirl' | 'fist' | 'shrug' | 'low' | 'out' | 'clap' | 'wave' | 'strings' | 'bounce' | 'juggle' | 'pick';
 
 const { sin, cos, max, PI, floor } = Math;
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v), ease = (v: number, a: number, b: number) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, G = 9.81, R = 0.034;
@@ -22,6 +22,8 @@ for (const [i, s] of [[RF, 1], [LF, -1]] as const) { REST[i] = 0.09 - 0.03 * s; 
 /** The fist goes up and is pulled down. */
 const FIST = pose({ hip: [0.01, 0.875, 0], h: [6, 5, 0], c: [12, 9, 0], look: [4, 2], g: [0.12, 0.88, 0.32], r: [0.8, 0.3, 0.1], n: [0, 0, -1], l: [0.33, 1.36, -0.2], el: [-0.3, -0.9, -0.4] }, REST);
 const PULL = pose({ hip: [0, 0.83, 0], h: [14, 9, 0], c: [24, 19, 0], look: [2, -8], g: [0.02, 0.9, 0.34], r: [0.8, 0.35, 0.1], n: [0, 0, -1], l: [0.22, 1.04, -0.25], el: [-0.9, -0.5, -0.5] }, REST);
+/** The racket upright in front, to go round in the hand. */
+const TWIRL = pose({ hip: [0, 0.9, 0], c: [2, 5, 0], look: [-6, -14], g: [0.27, 0.98, 0.26], r: [0.3, 0.94, -0.1], n: [0, 0, -1], l: [0.06, 0.88, -0.27], er: [-0.8, -0.5, 0.5] }, REST);
 /** Both hands out: what can one do. */
 const SHRUG = pose({ hip: [-0.01, 0.9, 0], c: [0, -3, 0], look: [8, 6], g: [0.24, 1.06, 0.48], r: [0.62, 0.1, 0.78], n: [0, 1, 0], l: [0.24, 1.08, -0.48], er: [-0.6, -0.8, 0.2], el: [-0.6, -0.8, -0.2], up: 1 }, REST);
 const LOW = pose({ hip: [-0.02, 0.89, 0], h: [0, 3, 0], c: [-4, 17, 0], look: [-4, -32], g: [0.14, 0.77, 0.26], r: [0.45, -0.88, 0.1], n: [0, 0, -1], l: [0.03, 0.98, -0.2], el: [-0.5, 0, -0.9] }, REST);
@@ -78,10 +80,12 @@ export class Manners {
     const k = (up: number, end: number, down: number) => ease(t, 0, up) * (1 - ease(t, end, end + down)), over = (end: number) => { if (t > end) this.mood = ''; };
     switch (this.mood) {
       case 'fist': { const q = k(0.16, 1.05, 0.4), p = ease(t, 0.18, 0.32) * (1 - ease(t, 0.42, 0.56)) + ease(t, 0.6, 0.72); mix(w, FIST, q); mix(w, PULL, p * q); this.fist = q; over(1.5); break; }
+      case 'nod': { const q = k(0.22, 0.7, 0.4), p = ease(t, 0.2, 0.34) * (1 - ease(t, 0.4, 0.6)); mix(w, FIST, 0.55 * q); mix(w, PULL, 0.6 * p); w[LK + 1] -= 0.34 * p; this.fist = 0.9 * q; over(1.2); break; }
+      case 'twirl': { const q = k(0.25, 0.95, 0.4), a = 2 * PI * ease(t, 0.25, 0.95), c = cos(a), s = sin(a); mix(w, TWIRL, q); const x = w[AX], y = w[AX + 1], z = w[AX + 2], l = Math.hypot(x, y, z) || 1, [n0, n1, n2] = [w[PA], w[PA + 1], w[PA + 2]]; w[PA] = n0 * c + ((y * n2 - z * n1) / l) * s; w[PA + 1] = n1 * c + ((z * n0 - x * n2) / l) * s; w[PA + 2] = n2 * c + ((x * n1 - y * n0) / l) * s; over(1.5); break; }
       case 'shrug': mix(w, SHRUG, k(0.28, 0.75, 0.35)); mix(w, LOW, ease(t, 0.8, 1.2) * (1 - ease(t, 1.7, 2.2))); w[LK] += 0.16 * sin(t * 9) * k(0.2, 0.6, 0.3); over(2.3); break;
       case 'low': mix(w, LOW, k(0.4, 1.6, 0.6)); w[LK] += 0.3 * sin(t * 7) * k(0.4, 1.1, 0.4); over(2.3); break;
       case 'out': mix(w, OUT, k(0.25, 1.2, 0.35)); this.fist = 0.6 * k(0.25, 1.2, 0.35); over(1.7); break;
-      case 'clap': { const q = k(0.25, 1.75, 0.35), hit = max(0, cos((t - 0.36) * 2 * PI * 3.1)) ** 2 * ease(t, 0.2, 0.3); mix(w, CLAP, q); w[LH] += 0.09 * hit * q; w[LH + 2] += 0.21 * hit * q; over(2.2); break; }
+      case 'clap': { const n = floor((t - 0.36) * 3.1 + 0.5); if (t > 0.3 && t < 1.8 && n !== this.beat) { this.beat = n; this.onball?.('strings'); } const q = k(0.25, 1.75, 0.35), hit = max(0, cos((t - 0.36) * 2 * PI * 3.1)) ** 2 * ease(t, 0.2, 0.3); mix(w, CLAP, q); w[LH] += 0.09 * hit * q; w[LH + 2] += 0.21 * hit * q; over(2.2); break; }
       case 'wave': { const q = k(0.3, 2.0, 0.4), s = sin(t * 7.5); mix(w, WAVE, q); w[AX + 2] += 0.45 * s * q; w[FI + 2] += 0.05 * s * q; over(2.5); break; }
       case 'strings': mix(w, STRINGS, k(0.4, 2.2, 0.5)); w[LH] += 0.03 * sin(t * 6) * k(0.4, 2.2, 0.5); w[LH + 1] += 0.02 * sin(t * 4.3) * k(0.4, 2.2, 0.5); over(2.8); break;
       case 'bounce': { // the hand pushes it down, waits a little higher, and takes it up again

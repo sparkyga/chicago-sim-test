@@ -16,7 +16,7 @@ Object.assign(window, {
   async bot(seconds, stop, who = 'ordinary') {
     if (!window.HM) window.HM = await import('/tests/sim/rackets.mjs');
     window.hand ??= new HM.Hand(HM.PEOPLE[who], Math.random);
-    const set = (k, on) => { if (!!set[k] !== on) { set[k] = on; sim.input.set(k, on); } }, press = (soft) => set(soft ? 'KeyC' : 'Space', true), release = () => { set('Space', false); set('KeyC', false); };
+    const down = (window.DOWN ??= {}), set = (k, on) => { if (!!down[k] !== on) { down[k] = on; sim.input.set(k, on); } }, press = (soft) => set(soft ? 'KeyC' : 'Space', true), release = () => { set('Space', false); set('KeyC', false); };
     for (let t = 0; t < seconds; t += 1 / 60) { const r = T.rally; window.R = r; const q = Object.create(r, { step: { value: () => {} } }), [x, z] = hand.act(q, press, release, 1 / 60); set('KeyW', x > 0.3); set('KeyS', x < -0.3); set('KeyD', z > 0.3); set('KeyA', z < -0.3); sim.advance(1 / 60, 1 / 60); if (stop?.(r)) break; }
     for (const k of ['KeyW', 'KeyS', 'KeyA', 'KeyD']) set(k, false);
   },
