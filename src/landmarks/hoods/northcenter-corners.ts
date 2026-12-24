@@ -49,6 +49,12 @@ function addisonBay(k: Kit) {
   for (const i of [-2, -1, 0, 1, 2]) { const S = p.frame(0, 0, 0, (i * Math.PI) / 4).draw; for (const y of [4.7, 8.0]) { sashes(S, y, 0, 1.0, 1.8, 1, 0x202624, i + y, x + 0.02); S.box(x + 0.03, y - 0.42, 0, 0.06, 0.4, 1.0, dark, 0, 'k'); } } p.frame();
   const w = k.wall(-2346.2, -2973.6, -2358.2, -2973.8); awning(w, 0, 9.4, 2.7, 1.0, 0x7a2a30);
 }
+/** Lincoln, Damen and Irving Park, north-west corner: the round end of a white plastered house, and the billboard on its roof with a message of our own. */
+function plaster(k: Kit) {
+  const p = k.at(-2406.9, -3811.5, -0.6, 6.41), D = p.draw, wall = 0xcbcac4, r = 2.15; stage(D, 0, 0, 3.7, 8.35, r, r, 16, wall, CUT); stage(D, 0, 0, 8.3, 8.5, r + 0.08, r + 0.08, 16, 0xb4b3ad, CUT, { cap: true }); stage(D, 0, 0, 3.5, 3.8, r + 0.1, r + 0.1, 16, 0xa9a9a4, CUT, { cap: true }); { const S = p.frame(0, 0, 0, 0).draw; S.box(r - 0.02, 5.9, 0, 0.1, 1.9, 1.1, 0x33393c, 0, 'k'); sashes(S, 5.05, 0, 1.0, 1.7, 1, 0x24282a, 4, r + 0.04); p.frame(); }
+  const q = k.at(-2412.5, -3814.2, -0.75, 6.41), S = q.draw, W = 11; for (const e of [-4.6, -1.5, 1.5, 4.6]) { S.box(0, 9.3, e, 0.16, 2.6, 0.16, 0x4a4d50, 0, 'tb'); S.beam([0, 10.4, e], [-1.8, 8.1, e], 0.1, 0x4a4d50); } S.box(0, 12.1, 0, 0.3, 3.4, W, 0x5a5e61); q.block([[-0.15, -W / 2], [0.15, -W / 2], [0.15, W / 2], [-0.15, W / 2]], 10.4, 13.8); S.box(0.45, 10.3, 0, 0.7, 0.08, W, 0x4a4d50);
+  q.board(W - 0.3, 3.1, (c, w, h) => { const t = c.createLinearGradient(0, 0, 0, h); t.addColorStop(0, '#2f79b4'); t.addColorStop(1, '#7fb6d8'); c.fillStyle = t; c.fillRect(0, 0, w, h); write(c, 'THE RIVER IS A MILE WEST', w / 2, h * 0.36, w * 0.88, h * 0.26, '#ffffff'); write(c, 'BRING A CANOE', w / 2, h * 0.7, w * 0.5, h * 0.2, '#fbe7a4'); }, 0.17, 12.1, 0, { px: 32 });
+}
 export function corners(g: Game) {
   // Bus shelters that the map takes for houses; the street has its own.
   for (const [x, z] of [[-2353.4, -2994], [-2361.4, -2963.3], [-2377.3, -3004], [-2387.8, -2974.7]]) clear(g, x, z, 2.2, { trees: false, furniture: false, buildings: true });
@@ -57,5 +63,5 @@ export function corners(g: Game) {
   g.world.clearing([[-2374, -3790], [-2357, -3790], [-2357, -3772], [-2374, -3772]], { cars: false, furniture: false });
   g.world.clearing([[-2331, -3809.5], [-2320, -3809.5], [-2320, -3802], [-2331, -3802]], { cars: false, furniture: false });
   g.world.clearing([[-2172, -3792], [-2160.5, -3792], [-2160.5, -3784], [-2172, -3784]], { cars: false, furniture: false }); // the name is to be read
-  group(g, 'nc-tied', -2742, -2156, 'chunk', tied); group(g, 'nc-bank', -2345, -3765, 'chunk', bank); group(g, 'nc-addisonbay', -2357, -2972, 'chunk', addisonBay); group(g, 'nc-orange', -2325, -3809, 150, orange); group(g, 'nc-lanes', -2165, -3785, 150, lanes); group(g, 'nc-post', -2024, -3150, 150, post); group(g, 'nc-grace', -2364, -3377, 'chunk', grace);
+  group(g, 'nc-tied', -2742, -2156, 'chunk', tied); group(g, 'nc-bank', -2345, -3765, 'chunk', bank); group(g, 'nc-addisonbay', -2357, -2972, 'chunk', addisonBay); group(g, 'nc-plaster', -2408, -3812, 'chunk', plaster); group(g, 'nc-orange', -2325, -3809, 150, orange); group(g, 'nc-lanes', -2165, -3785, 150, lanes); group(g, 'nc-post', -2024, -3150, 150, post); group(g, 'nc-grace', -2364, -3377, 'chunk', grace);
 }
