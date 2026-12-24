@@ -16,8 +16,8 @@ import { kid, mother, Pane } from './panes';
 import { PANES, TOWER, Wall, windowAt } from './wall';
 
 const { min, max, hypot, abs, sin, cos, atan2, PI, random } = Math;
-/** The window that cannot sleep, and the hall next to it: from the left, and the row of windows. The lobby takes two rows, and nobody counts it. */
-export const KID: [number, number] = [3, 14], MOM: [number, number] = [4, 14];
+/** The window that cannot sleep, and the hall next to it: from the left, and the row of windows. The lobby and what is above it take three rows, and nobody counts them. */
+export const KID: [number, number] = [3, 15], MOM: [number, number] = [4, 15];
 /** The lowest floor that is played on. Trees hide what is below. */
 const LOW = TOWER.floors - HIGH;
 /** From here one sees it, and this is where the lens goes: above the trees beside the path. */
@@ -345,6 +345,8 @@ export function fourteen(g: Game) {
   g.quests.add({ id: 'fourteen', name: 'Act like a building', secret: true, xp: 300, hint: 'Five blinks. Two are missing.', what: 'Played trains with somebody on the 14th floor.' });
   g.games.add({ id: 'loop', name: 'Act like a building', say: (n) => `${n} ${n === 1 ? 'car' : 'cars'}`, x: 2067, z: 655, look: [M14[0], M14[2]], medals: [10, 19, 30] });
   g.news.add({ id: 'fourteen', ad: 'TO WHOEVER BLINKS BACK: same time tomorrow.', head: 'TOWER DARK FOR THREE MINUTES. "NOTHING," SAYS FLOOR 14.' });
+  // One made-up tree beside the path stood exactly between the start of a new game and the window.
+  g.world.clearing([[2045, 690], [2055, 690], [2055, 701], [2045, 701]], { trees: true, furniture: false, cars: false });
   g.onEmote.push((id) => F.clap(id));
   g.each.push((dt) => { F.update(dt); F.later(dt); });
 }

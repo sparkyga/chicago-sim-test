@@ -62,7 +62,8 @@ const until = async (f, most = 60) => { for (let i = 0; i < most * 60; i++) { if
 await stand(); s.run(20); t.ok(!F.calls && !offer(), 'nothing blinks in the first 90 seconds');
 G.claims.played = 91; s.run(0.1); F.clock = 3; let on = 0, was = false; for (let i = 0; i < 450; i++) { s.frame(); const l = F.wall.level(KID[0], KID[1]) > 1; if (l && !was) on++; was = l; } t.ok(on === 5, `then it knocks ${on} times in seven and a half seconds`);
 s.run(1); t.ok(offer(), 'whoever looks may blink back'); t.ok(G.quests.hinted({ id: 'fourteen', hint: 'x' }) || (s.run(8), G.quests.hinted({ id: 'fourteen', hint: 'x' })), 'and the journal has a hint');
-P.yaw += 1.6; s.run(3); t.ok(!offer(), 'not with the back to it'); await stand(2100, 700); s.run(4); t.ok(!offer(), 'nor under a maple'); await stand(2146, 601, 2.62); s.run(4); t.ok(offer(), 'but from the beach');
+P.yaw += 1.6; s.run(3); t.ok(!offer(), 'not with the back to it');
+{ const no = []; for (const foot of ['third', 'first']) for (const [x, z] of [[2067, 655], [2066, 652], [2068, 658], [2060, 620], [2075, 600], [2110, 620]]) { await stand(x, z); store.data.camera.foot = foot; s.run(3); if (!offer()) no.push(`${x}, ${z} ${foot}`); } t.ok(!no.length, `no tree hides it from the start of a new game and along the path${no.length ? `, but from ${no.join('; ')}` : ''}`); store.data.camera.foot = 'third'; } await stand(2100, 700); s.run(4); t.ok(!offer(), 'nor under a maple'); await stand(2146, 601, 2.62); s.run(4); t.ok(offer(), 'but from the beach');
 C.visibility = 900; await stand(); s.run(4); t.ok(!F.calls && !offer() && !F.wall.busy, 'not in fog'); C.visibility = 16000; C.time = noon; s.run(4); t.ok(!F.calls && !F.wall.busy && F.paper.visible === false, 'not by day'); C.time = night;
 // answers
 const flash = (gap) => { s.tap('KeyF'); s.run(gap - 2 / 60); s.tap('KeyF'); };

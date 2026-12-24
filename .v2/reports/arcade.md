@@ -31,7 +31,7 @@ Two girls turn two ropes on a paved spot between the courts and the playground, 
 ## Decisions that differ from the brief
 
 - 12 by 28 windows, not 14 by 22: that is what the wall has. A full wall is 336.
-- "14" is the fifteenth row of windows above the lobby floor, third from the left corner. Counted strictly, 14 is behind the trees from the start of a new game. The note in the journal and the words say 14.
+- "14" is the sixteenth row of windows above the ground floor, third from the left corner. Counted strictly, 14 is behind the trees from the start of a new game. The note in the journal and the words say 14.
 - The camera goes to one fixed place 20 m above the path, because trees hide the lower half of the wall from most places on the ground.
 - Words stand on the wall in pages and do not run across it: a line of 24 half windows holds six letters.
 - The mom scene and the two last blinks are new.
