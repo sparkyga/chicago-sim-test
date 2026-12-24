@@ -149,6 +149,8 @@ export const SCENES = {
 // `skip`: the throw and what follows; `skippick`: down for a stone; `skipaway`: over the shoulder with it; `skipglad`: a good one, from the last hop on; `skipturn`: aiming to the left and to the right
   skip: skipping('lagoon'), skippick: skipping('lagoon', 'pick'), skipaway: skipping('lagoon', 'away'), skipglad: skipping('lagoon', 'glad'), skipturn: skipping('lagoon', 'turn'),
   async fish(s) { await fresh(s, 1640, 120, -Math.PI / 2); const P = s.player; for (let i = 0; i < 60 && !s.world.surface(P.x + 1.8, P.z).water; i++) s.hold(['KeyW'], 0.1); s.run(3, () => s.game.prompts.current?.label === 'Fish here'); if (s.game.prompts.current?.label !== 'Fish here') throw new Error(`no fishing at ${P.x.toFixed(1)}, ${P.z.toFixed(1)}: ${s.game.prompts.current?.label}`); s.tap('KeyE'); s.run(1.5); return { length: 3, each(t) { s.input.set('Space', t > 0.3 && t < 1.2); } }; },
+  /** A few seconds into the first laps, in a borrowed motorboat. */
+  async race(s) { await fresh(s, 1500, 520); s.game.races.begin('oval', false); for (let i = 0; i < 4000 && s.game.races.on?.state !== 'run'; i++) { s.frame(1 / 30); if (i % 10 === 0) await pause(); } keys(s, ['KeyW']); s.run(2.5); return { length: 2 }; },
   // people one can talk to
   lorna: local('lorna', 9), bruno: local('bruno'), paula: local('paula'), walt: local('walt'), casimir: local('casimir'), marta: local('marta'), vern: local('vern'),
   // seats and the like
