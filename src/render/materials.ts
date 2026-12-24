@@ -338,15 +338,15 @@ export function facadeMaterial(big = false) {
 
 /** A wall of windows that somebody switches one by one, laid over the real one: the same wall to the last brick, but what is lit comes from `cells`, a column for every half
  *  window and a row for every floor; alpha 0 leaves the wall behind it as it is. For towers with double windows, such as landmarks/arcade/wall.ts. `part`: 0 has windows of its own, 1 goes by the
- *  floor, 2 is the top. `out` is how many metres it stands in front, so that the two do not flicker. */
-export function switchboardMaterial(cells: { value: THREE.DataTexture }, out: { value: number }, columns: number, floors: number, high: number) {
+ *  floor, 2 is the top. `out` is how many metres it stands in front, so that the two do not flicker; `high` and `base`: the height of a floor, and of the wall below the first. */
+export function switchboardMaterial(cells: { value: THREE.DataTexture }, out: { value: number }, columns: number, floors: number, high: number, base: number) {
   const m = lambert({
-    name: 'switchboard', uniforms: { uCells: cells, uOut: out },
+    name: 'switchboard', uniforms: { uCells: cells, uOut: out, uSigns: { value: signs() }, uNoise: { value: noise() } },
     vHead: 'attribute vec4 wuv;\nattribute vec4 inf;\nattribute vec4 lk;\nattribute float part;\nuniform float uOut;\nvarying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;\nflat varying vec4 vLk;\nflat varying float vPart;',
     vBegin: 'vF = wuv.xy;\nvLH = wuv.zw;\nvInf = inf;\nvLk = lk;\nvPart = part;\ntransformed += normalize(normal) * uOut;',
     fHead: `uniform sampler2D uCells;\nvarying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;\nflat varying vec4 vLk;\nflat varying float vPart;\n${FACADE}`,
     color: `vec3 c = pow(diffuseColor.rgb, vec3(2.2));
-      float pu = max(fwidth(vF.x), 1e-4), pv = max(fwidth(vF.y), 1e-4), cw = vLH.x / ${columns.toFixed(1)}, fh = ${high.toFixed(5)}, up = vF.y - 0.3, iv = clamp(floor(up / fh), 0.0, ${(floors - 1).toFixed(1)}), fv = up - iv * fh;
+      float pu = max(fwidth(vF.x), 1e-4), pv = max(fwidth(vF.y), 1e-4), cw = vLH.x / ${columns.toFixed(1)}, fh = ${high.toFixed(5)}, iv = clamp(floor((vF.y - ${base.toFixed(2)}) / fh), 0.0, ${(floors - 1).toFixed(1)}), fv = vF.y - ${base.toFixed(2)} - iv * fh;
       float iu = clamp(floor(vF.x / cw), 0.0, ${(columns - 1).toFixed(1)}), fu = vF.x - (iu + 0.5) * cw;
       ivec2 at = vPart < 0.5 ? ivec2(int(iu) * 2 + (fu > 0.0 ? 1 : 0), int(iv)) : ivec2(${columns * 2}, vPart < 1.5 ? int(iv) : ${floors});
       vec4 cell = texelFetch(uCells, at, 0);
@@ -361,7 +361,7 @@ export function switchboardMaterial(cells: { value: THREE.DataTexture }, out: { 
       diffuseColor.rgb = weathered(c, n, w, 1.0);`,
     glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w + n.xz * 1.5, max(vF.y, 0.0));',
   }, { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
-  m.defines = { ...m.defines, BIG: 1 };
+  m.defines = { ...m.defines, BIG: 1, LITE: 1 }; // the program for big buildings; one sees it from far away
   return m;
 }
 

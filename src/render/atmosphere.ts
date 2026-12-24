@@ -27,6 +27,10 @@ export interface Conditions {
   thunder: boolean;
   /** Wave height on the open lake in feet. Follows the wind when missing. */
   waves?: number;
+  /** The day that snow-free land, leaves and flowers go by, if it is not that of `time`. */
+  plants?: Date;
+  /** On the way from one moment to another (game/spell.ts). The moon glides from where it was to where it will be: at half a year in four seconds it would flicker. */
+  turning?: { from: Date; to: Date; k: number };
 }
 
 export const LAT = 41.93, LON = -87.65;
@@ -45,6 +49,12 @@ const KEYS: [number, ...THREE.Color[]][] = ([
 /** Downtown, whose light hangs in the sky at night. */
 const TOWN = [2300, 4300];
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+/** The moon between two places in the sky. */
+function glide(a: ReturnType<typeof moonAt>, b: ReturnType<typeof moonAt>, k: number): ReturnType<typeof moonAt> {
+  const d = Math.atan2(Math.sin(b.azimuth - a.azimuth), Math.cos(b.azimuth - a.azimuth));
+  return { azimuth: a.azimuth + d * k, elevation: a.elevation + (b.elevation - a.elevation) * k, lit: a.lit + (b.lit - a.lit) * k, waxing: k < 0.5 ? a.waxing : b.waxing };
+}
 
 /** Leaf cover and colours for a day of the year at Chicago's latitude. */
 export function season(day: number) {
@@ -179,7 +189,7 @@ export class Atmosphere {
 
   /** Sun, moon, stars and clouds. */
   private heavens(q: Conditions, el: number, night: number, s: [number, number, number], md: [number, number, number], m: { lit: number; waxing: boolean }, grey: THREE.Color, k: number, cam: THREE.Vector3, dt: number) {
-    const S = this.skyU, C = this.clouds, K = C.u, [, , low, , sunC, litC, shadeC] = this.col, { cloud } = q, d = Math.floor(q.time.getTime() / 86400000);
+    const S = this.skyU, C = this.clouds, K = C.u, [, , low, , sunC, litC, shadeC] = this.col, { cloud } = q, d = Math.floor((q.turning?.to ?? q.time).getTime() / 86400000);
     // Summer afternoons pile them up, winter keeps them flat. High streaks on two days of three, when there is a sky to see them in.
     const summer = smooth(135, 175, this.yearday) * (1 - smooth(245, 275, this.yearday)), late = smooth(28, 45, el) * 0.4 + (s[0] < 0 ? smooth(4, 14, el) * 0.6 + 0.4 * (1 - smooth(45, 60, el)) : 0);
     const lid = smooth(0.62, 0.94, cloud), full = 1 - smooth(0.80, 0.97, cloud), wet = Math.max(q.rain, q.snow * 0.7);
@@ -205,9 +215,9 @@ export class Atmosphere {
   /** Bring lights, sky, fog and surfaces in line with the conditions. */
   apply(q: Conditions, cam: THREE.Vector3, dt: number) {
     // Whole minutes: light that turns a little every second makes the edges of shadows twitch.
-    const at = new Date(Math.floor(q.time.getTime() / 60000) * 60000), s = sunAt(at, LAT, LON), m = moonAt(at, LAT, LON), el = (s.elevation * 180) / Math.PI;
+    const T = q.turning, at = T ? q.time : new Date(Math.floor(q.time.getTime() / 60000) * 60000), s = sunAt(at, LAT, LON), m = T ? glide(moonAt(T.from, LAT, LON), moonAt(T.to, LAT, LON), T.k) : moonAt(at, LAT, LON), el = (s.elevation * 180) / Math.PI;
     this.sunElevation = el;
-    this.yearday = this.day ?? (q.time.getTime() - Date.UTC(q.time.getUTCFullYear(), 0, 1)) / 86400000;
+    { const p = q.plants ?? q.time; this.yearday = this.day ?? (p.getTime() - Date.UTC(p.getUTCFullYear(), 0, 1)) / 86400000; }
     let i = 0;
     while (i < KEYS.length - 2 && el > KEYS[i + 1][0]) i++;
     const A = KEYS[i], B = KEYS[i + 1], t = Math.min(1, Math.max(0, (el - A[0]) / (B[0] - A[0])));
@@ -230,7 +240,7 @@ export class Atmosphere {
     const low_ = 1 - smooth(6, 24, el), gold = low_ * smooth(-5, 3, el) * (1 - smooth(0.3, 0.9, cloud)), snowy = smooth(0.25, 0.8, q.snowCover);
     if (dir[1] < 0.2) dir[1] = 0.2;
     this.sun.position.set(...dir).normalize();
-    if (useMoon) { this.sun.color.setRGB(0.62, 0.74, 1); this.sun.intensity = 0.42 * moonUp * pass; }
+    if (useMoon) { this.sun.color.setRGB(0.62, 0.74, 1); this.sun.intensity = 0.42 * moonUp * pass * (T ? smooth(-2, -5, el) : 1); }
     else { this.sun.color.copy(sunC); this.sun.intensity = (2.75 + 0.75 * low_) * sunUp * pass; }
     U.uSunDir.value.copy(this.sun.position);
     U.uSunCol.value.copy(this.sun.color).multiplyScalar(this.sun.intensity * 0.55);
@@ -241,9 +251,9 @@ export class Atmosphere {
     this.hemi.groundColor.setRGB(0.42 - 0.03 * green + 0.10 * gold, 0.37 + 0.03 * green, 0.31 - 0.03 * green).lerp(new THREE.Color(0.66, 0.72, 0.82), 0.75 * snowy).multiplyScalar(0.25 + 0.9 * day).lerp(new THREE.Color(0.09, 0.09, 0.13), night * 0.8);
     this.hemi.intensity = ((1.38 + 0.12 * gold) + 1.05 * cloud * day) * (0.35 + 0.65 * day) + night * 3.1 + this.flash * 4;
     // The last touch: gold in the evening, a cool cast under a lid and on snow, a little blue at night.
-    const lid = smooth(0.5, 1, cloud) * day, T = U.uTone.value, dusk = smooth(-12, -4, el) * (1 - smooth(-4, 1, el)) * (1 - 0.7 * lid);
-    T.set(0.15, 0.05, -0.08).multiplyScalar(gold);
-    T.x += 0.05 * dusk - 0.045 * lid - 0.03 * night; T.y += -0.02 * dusk - 0.005 * lid; T.z += 0.08 * dusk + 0.035 * lid + 0.05 * night + 0.03 * snowy * day * (1 - gold);
+    const lid = smooth(0.5, 1, cloud) * day, tone = U.uTone.value, dusk = smooth(-12, -4, el) * (1 - smooth(-4, 1, el)) * (1 - 0.7 * lid);
+    tone.set(0.15, 0.05, -0.08).multiplyScalar(gold);
+    tone.x += 0.05 * dusk - 0.045 * lid - 0.03 * night; tone.y += -0.02 * dusk - 0.005 * lid; tone.z += 0.08 * dusk + 0.035 * lid + 0.05 * night + 0.03 * snowy * day * (1 - gold);
 
     U.uNight.value = Math.max(night, smooth(0.6, 1, cloud) * smooth(16, 2, el) * 0.7);
     const hour = Number(HOUR.format(q.time));

@@ -18,6 +18,8 @@ export class Stage {
   /** Since when nothing can be drawn because the browser has taken the graphics memory back, or 0. Phones do so while another app is in front;
    *  most return it, and three.js then builds everything again. */
   gone = 0;
+  /** Somebody else draws the picture in place of the city: a film camera one looks through. Whoever sets it takes it away again. */
+  instead: ((r: THREE.WebGLRenderer, aspect: number) => void) | null = null;
   private reach = 0;
 
   constructor(host: HTMLElement, private settings: Settings) {
@@ -69,6 +71,7 @@ export class Stage {
 
   /** `height` is the eye's height above the ground: shadows reach further from up high. */
   render(dt = 0, height = 2) {
+    if (this.instead) { this.air.apply(this.conditions, this.camera.position, dt); this.instead(this.renderer, this.camera.aspect); return; }
     const near = this.settings.viewRadius < 400 ? 230 : 340; // phones: sharper, and fewer things to draw twice
     let r = near;
     while (r < near + height * 2.6 && r < 1700) r *= 1.35; // steps, so shadows do not crawl
