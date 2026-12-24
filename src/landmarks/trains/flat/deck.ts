@@ -123,7 +123,7 @@ export class Bulbs {
           float far = 1.0 - exp(-pow(max(d - uFog.x, 0.0) * uFog.y, 1.2));
           c = uTone[int(kind.x + 0.5)] * on * blink * mix(0.35, 1.0, uNight) * (1.0 - far) * mix(1.0, 0.75, smoothstep(40.0, 400.0, d)); }`,
       fragmentShader: `varying vec3 c; varying float vCore;
-        void main() { float d = length(gl_PointCoord - 0.5) * 2.0, core = 1.0 - smoothstep(vCore * 0.7, vCore * 1.25, d), a = pow(max(0.0, 1.0 - d), 2.6) * 0.6;
+        void main() { float d = length(gl_PointCoord - 0.5) * 2.0, core = 1.0 - smoothstep(vCore * 0.7, vCore * 1.25, d), a = pow(max(0.0, 1.0 - d), 2.8) * 0.42;
           gl_FragColor = vec4(mix(c, vec3(1.0, 0.97, 0.9) * max(c.r, max(c.g, c.b)), 0.34), 1.0);
           #include <colorspace_fragment>
           vec3 heart = gl_FragColor.rgb; gl_FragColor = vec4(c, 1.0);

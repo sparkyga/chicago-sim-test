@@ -221,18 +221,26 @@ export class Ride {
     }
   }
 
+  /** A certain seat of a deck, or up with -1. */
+  take(seat: number) {
+    const t = this.trip, D = t?.deck; if (!t || !D || t.seat === seat) return;
+    if (seat < 0) { this.rise(D, t); return; }
+    this.settle(t, D.seats, seat); D.seated?.(seat);
+  }
+  private settle(t: Trip, seats: readonly (readonly number[])[], n: number) {
+    t.seat = n; t.x = seats[n][0]; t.z = seats[n][1];
+    if (!t.outside) { this.g.player.yaw = t.a - Math.PI / 2 + seats[n][2]; this.g.player.pitch = -0.02; }
+    audio.play('mount', 0.6);
+  }
   /** Take the closest empty seat, or get up. */
   private sit() {
-    const { g } = this, t = this.trip!, P = g.player;
-    const D = t.deck, seats: readonly (readonly number[])[] = D?.seats ?? SEATS;
+    const { g } = this, t = this.trip!, D = t.deck, seats: readonly (readonly number[])[] = D?.seats ?? SEATS;
     if (D && t.seat >= 0) { this.rise(D, t); return; }
     if (t.seat >= 0) { const [x, z] = SEATS[t.seat]; t.seat = -1; t.x = Math.abs(x) > DOOR ? Math.max(-6.6, Math.min(6.6, x)) : x; t.z = Math.sign(z) * (Math.abs(x) > DOOR ? 0.5 : 0.2); audio.play('mount', 0.5); return; }
     let best = -1, bd = 2.6;
     seats.forEach(([x, z], i) => { const d = Math.hypot(x - t.x, z - t.z) - (Math.abs(z) > 1 && !D ? 0.12 : 0); if (d < bd && (D || !this.taken(t.tr, t.car, i))) { bd = d; best = i; } });
     if (best < 0) { g.hud.say('No free seat here', 2); audio.play('nope', 0.6); return; }
-    t.seat = best; t.x = seats[best][0]; t.z = seats[best][1];
-    if (!t.outside) { P.yaw = t.a - Math.PI / 2 + seats[best][2]; P.pitch = -0.02; }
-    audio.play('mount', 0.6);
+    this.settle(t, seats, best);
     D?.seated?.(best);
   }
   /** Up from a seat of a deck, to the nearest place where feet can be. */

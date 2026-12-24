@@ -11,6 +11,8 @@ import { Shape } from '../../world/build/shape';
 import type { Crowd } from './crowd';
 import { Bulbs, deck, EDGE_X, EDGE_Z, Gates, rides, RIDES, strings, type Bulb } from './flat/deck';
 import { december, listen } from './flat/december';
+import { january } from './flat/january';
+import { july } from './flat/july';
 import type { Month, Scene } from './flat/month';
 import { Panes } from './flat/panes';
 import { Fleet, matrix, sway, type Train } from './fleet';
@@ -22,7 +24,7 @@ import type { Station } from './station';
 const ROUTE = 1, EVERY = 4, CAR = 2, FROM = 17, TILL = 23, DIVERSEY = { x: -259.4, z: -1388 };
 /** Metres from the camera within which the car is built, up to which it is drawn whole, and seconds the lamps need to go out at the last stop. */
 const BUILT = 420, NEAR = 330, DARK = 10;
-export const MONTHS: Record<number, (g: Game) => Month> = { 12: december };
+export const MONTHS: Record<number, (g: Game) => Month> = { 12: december, 1: january, 7: july };
 /** The month whose scene is shown: this one, or the nearest before it that has one. */
 export function monthOf(time: Date) { let m = Number(new Intl.DateTimeFormat('en-US', { month: 'numeric', timeZone: 'America/Chicago' }).format(time)); while (!MONTHS[m]) m = ((m + 10) % 12) + 1; return m; }
 const HEADS: Record<number, string> = { 12: 'SIX REINDEER FAIL INSPECTION. PLYWOOD.', 1: 'TROUT LANDED AT ARMITAGE.', 7: 'LIFEGUARD ON DUTY OVER SHEFFIELD AVENUE.', 10: 'ELEVEN CHAIRS FOUND ON TRAIN. STILL WARM.', 5: 'MAN MOWS TRAIN.', 11: 'POTATOES PASSED AT ARMITAGE.', 6: 'WEDDING NOT IN SERVICE. BOTH SAY YES.' };
@@ -44,7 +46,7 @@ export class Flatcar {
   constructor(private g: Game, private fleet: Fleet, private stations: Station[], private ride: Ride, private crowd: Crowd) {
     const l = fleet.lines[ROUTE], self = this;
     this.panes = new Panes(g);
-    this.s = { g, fleet, tr: null!, q: { x: 0, y: 0, z: 0, a: 0, p: 0 }, m: new THREE.Matrix4(), curve: 0, push: 0, halt: null, last: '', next: '', since: 0, until: 0, stood: -1, gone: -999, trip: null, me: { x: 0, y: -99, z: 0 }, out: 0 };
+    this.s = { g, fleet, tr: null!, q: { x: 0, y: 0, z: 0, a: 0, p: 0 }, m: new THREE.Matrix4(), curve: 0, push: 0, halt: null, last: '', next: '', since: 0, until: 0, stood: -1, gone: -999, trip: null, me: { x: 0, y: -99, z: 0 }, out: 0, sit: (n) => ride.take(n) };
     this.clock();
     // By the hour at which it left: whoever sees it, sees it to the end of its run.
     l.flat = (run, t) => { const h = this.hour - t / 3600; return (((run % EVERY) + EVERY) % EVERY === 0 && h >= FROM && h < TILL) || run === this.kept ? CAR : -1; };

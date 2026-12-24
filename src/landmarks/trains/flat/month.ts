@@ -23,6 +23,8 @@ export interface Scene {
   trip: Trip | null; me: { x: number; y: number; z: number };
   /** 0 all lamps on, 1 all out: at the last stop. */
   out: number;
+  /** Put the player on a seat of the month, or on their feet with -1. */
+  sit(seat: number): void;
 }
 
 /** What rides on the car in one month. Only the one of now exists. What depends on time follows from the train and not from memory: it is taken down when the train is far away, and put up again. */
