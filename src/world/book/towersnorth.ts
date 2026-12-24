@@ -49,6 +49,7 @@ export const towersnorth: Page[] = [
   { at: [854, -1689], what: '2930 N Sheridan, 1961: a bent slab of dark bronze metal with a white band of windows at every floor', kind: 'towerConcrete', floors: 22, wall: 0x57504a, roof: 0x6b655f, round: true, marks: [] },
   { at: [941, -1630], what: '2909 N Sheridan, 1956: orange brick in tall narrow blocks', kind: 'towerConcrete', wall: 0xd98a58, roof: 0xa68a72, round: true, marks: [] },
   { at: [1070, -1458], what: '2800 N Lake Shore Drive, 1968, by Solomon Cordwell Buenz: a long white concrete slab in four steps, fins from bottom to top', kind: 'towerConcrete', wall: 0xeff0ec, roof: 0xcfcfc9, round: true, marks: [], made: true },
+  { at: [942, -1548], what: 'Medical offices of Saint Joseph Hospital, 331 W Surf: buff stone with bands of windows and a round corner, glass above', kind: 'towerConcrete', wall: 0xcfc2aa, roof: 0xb0a898, round: true, marks: [] },
   // West of Lakeview Avenue.
   { at: [740, -1397], what: '2757 N Pine Grove, 1924: golden brick with terra cotta on the top floors, once a hotel', kind: 'towerOld', floors: 12, wall: 0xd3a675, trim: 'cream', win: 'pair', roof: 0xa8967e, round: true },
   { at: [712, -1349], what: 'Park View Tower, 2740 N Pine Grove, 1974: brown piers and green glass, balconies one over the other', kind: 'towerConcrete', wall: 0xb5988a, roof: 0x97877c, round: true, marks: ['garden'] },
