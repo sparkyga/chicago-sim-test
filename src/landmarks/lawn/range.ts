@@ -100,7 +100,7 @@ export function range(g: Game, kit: Kit) {
 
   /** Five drives as far as they go. No wind, and the net at the end of the field does not count: everybody gets the same. */
   function long(b: Bay) {
-    const T = teeOf(g, kit), sw = T.swing, [x, z] = out(b, TEE, 0), tee: V3 = [x, FLOOR + 0.075, z], mid = b.a - PI / 2, level = W.surface(GREENS[1].x, GREENS[1].z).y, F = field(), flat: Field = { ground: () => level, wind: [0, 0] }, HOW = ['Hold Space to swing back, let go at the top, tap when the ring is closed', 'Hold Swing, let go at the top, tap when the ring is closed'] as const;
+    const T = teeOf(g, kit), sw = T.swing, [x, z] = out(b, TEE, 0), tee: V3 = [x, FLOOR + 0.075, z], mid = b.a - PI / 2, level = W.surface(GREENS[1].x, GREENS[1].z).y, F = field(), flat: Field = { ground: () => level, wind: [0, 0] }, HOW = ['Hold Space, let go at the top, tap when the ring closes', 'Hold Swing, let go at the top, tap when the ring is closed'] as const;
     let phase: 'aim' | 'fly' | 'told' | 'card' = 'aim', left = 5, longest = 0, yards = 0, clock = 0, wait = 0, cut = false, jump = true, landed = false, tip = kit.how('swing', ...HOW), spot: V3 = [x, level, z];
     const got: number[] = [];
     sw.bag = new Bag(FLOOR - level); P.yaw = mid; P.pitch = 0;
