@@ -89,10 +89,10 @@ export function november(g: Game): Month {
     step: (dt, s) => {
       const [f, r] = sits ? g.input.move() : [0, 0], k = 1 - Math.exp(-9 * dt); tugX += (-f - tugX) * k; tugZ += (-r - tugZ) * k; if (bite >= 0 && (bite += dt) > 1.3) bite = -1;
       if (s.halt) return; const first = s.trip!.from === s.last;
-      if (first && s.since > 8.6) say(s, 'late', 'You are late. Sit. Pass the potatoes before the curve.');
+      if (first && s.since > 8.6) say(s, 'late', 'You’re late. Sit. Pass the potatoes before the curve.');
       if (s.last === 'fullerton' && s.since > 18) ray(s, 'ray', 'In my day the turkey stayed where it was.');
       if (s.last === 'armitage' && s.since > 27) say(s, 'curve', 'Curve. Everybody hold on to what they want to keep.');
-      if (s.last === 'armitage' && s.since > 88) ray(s, 'seconds', 'Whoever sits outside in the curve gets seconds. It is a system.');
+      if (s.last === 'armitage' && s.since > 88) ray(s, 'seconds', 'Whoever sits outside in the curve gets seconds. It’s a system.');
     },
     pose: (dt) => { if (!sits) return false; const e = bite >= 0 ? span(bite, 0.1, 1.2, 0.3) : 0, P: Pose = { ...SIT, lean: 0.12, hands: [[0.42, 0.78 + 0.1 * max(0, tugZ, tugX * 0.7), 0.27], [0.42, 0.78 + 0.1 * max(0, -tugZ, tugX * 0.7), -0.27]], palm: [null, null], tips: [null, null], bar: [[0, 0, -1], [0, 0, -1]], grip: [0.8, 0.8], hold: [1, 1] }; lead(P, 0, [0.2, 1.16, 0.05], e, { palm: [-1, 0, -0.2], tips: [-0.1, 0.3, -1], grip: 0.8 }); g.avatar.update(dt, 'ride', 0, { pose: P }); return true; },
     peek: () => ({ x: D.map((d) => d.x), z: D.map((d) => d.z), near: near(), tasted: tasted.size }),

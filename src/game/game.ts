@@ -723,7 +723,7 @@ export class Game {
     const { settings: s, hud } = this, live = s.time === 'live', lent = s.weather === this.lent?.now ? this.lent : null;
     this.lent = null;
     this.outdoors({ time: live && !lent ? 'noon' : 'live', ...(lent ? { weather: lent.was } : {}) });
-    hud.say(s.time !== 'live' ? hud.how('Daylight on. N goes back to Chicago time.', 'Daylight on') : live ? 'Back to the weather of before' : 'Back to Chicago time');
+    hud.say(s.time !== 'live' ? hud.how('Daylight on. N goes back to Chicago time.', 'Daylight on') : live ? 'Back to the earlier weather' : 'Back to Chicago time');
   }
 
   private markT = 0;

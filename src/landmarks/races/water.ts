@@ -56,7 +56,7 @@ const oval: Course = {
 /** Buoys at the ends of lanes 32 m apart: at full speed and by wheel alone the boat needs 60 m to come round. Whoever slows down gets there, too. */
 const hairpins: Course = {
   id: 'hairpins', name: 'Four hairpins', kind: 'water', rides: ['boat'], laps: 2, w: 20, sea: 4,
-  line: 'Buoys off Diversey Harbor, too tight for the wheel alone. Turn in and hold Slide: the stern swings round.',
+  line: 'Buoys off Diversey Harbor, too tight for the wheel alone. Turn in and hold Slide: the stern swings around.',
   at: before(STANDS.hairpins),
   start: { x: 1704, z: -1328, yaw: E },
   gates: [
@@ -199,7 +199,7 @@ const swans: Course = {
 
 export const WATER: Course[] = [
   oval, hairpins, harbor, waves, swans, bridges, dipper, lakefront,
-  back(oval, 'oval-back', 'Last laps', 'The first course the other way round. Everything you know is on the wrong side.', { x: 2286, z: 915, yaw: N }, [82, 67.5, 61.5, 58]),
+  back(oval, 'oval-back', 'Last laps', 'The first course the other way around. Everything you know is on the wrong side.', { x: 2286, z: 915, yaw: N }, [82, 67.5, 61.5, 58]),
   back(hairpins, 'hairpins-back', 'Four hairpins, reversed', 'The same buoys from the other side. The tight end now comes first.', { x: 1758, z: -1330, yaw: W }, [114, 90, 81, 75.8]),
   back(harbor, 'harbor-back', 'Late for supper', 'From the lake into the harbor, and still at full speed at the last dock.', { x: 1375, z: -2441, yaw: W }, [78, 63, 57.5, 54.8], { x: 690, z: -3076, w: 18, yaw: 0.72, mark: 'arch' }),
 ];

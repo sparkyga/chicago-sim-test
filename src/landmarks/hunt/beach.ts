@@ -147,10 +147,10 @@ export function beach(g: Game) {
   g.locals.add({
     id: 'gene', name: 'Gene', job: 'beachcomber', x: 1988.6, z: 559.8, yaw: 2.2, does: 'detect', folk: { skin: 0xc78a5f, hair: 0xa9a7a3, top: 0x6f7f86, low: 0x8a7a5e, accent: 0x5d6b57, wear: WEAR.cap | WEAR.vest },
     lines: [
-      (q) => (found(q, 'beach') ? 'So that is what was under the red X. I walked past it for a week.' : 'Eleven bottle caps, one earring. The machine goes wild over there by the red X, but I left my shovel in it and my back went home.'),
+      (q) => (found(q, 'beach') ? 'So that’s what was under the red X. I walked past it for a week.' : 'Eleven bottle caps, one earring. The machine goes wild over there by the red X, but I left my shovel in it and my back went home.'),
       'All this sand was brought in. The city built the beach out into the lake around 1940.',
-      (q) => (found(q, 'beach') ? 'An old key, you say? Keys come in threes. Ask anyone who has lost them.' : 'Somebody painted that X. You do not paint an X on a bottle cap.'),
-      'In January I have the whole beach to myself. Me and the gulls. They do not share either.',
+      (q) => (found(q, 'beach') ? 'An old key, you say? Keys come in threes. Ask anyone who has lost them.' : 'Somebody painted that X. You don’t paint an X on a bottle cap.'),
+      'In January I have the whole beach to myself. Me and the gulls. They don’t share either.',
       'No gold yet. Found a set of teeth once.',
     ],
   });

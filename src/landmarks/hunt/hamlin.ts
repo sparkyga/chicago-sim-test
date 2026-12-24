@@ -187,11 +187,11 @@ export function hamlin(g: Game) {
   g.locals.add({
     id: 'dana', name: 'Dana', job: 'tennis coach', x: lx, z: lz, yaw: 1.9, does: 'juggle', hours: [7, 23], folk: { skin: 0x704327, hair: 0x1f1a19, top: 0x4f6f86, low: 0x2f3338, accent: 0xb9bcb4, wear: WEAR.cap | WEAR.longHair },
     lines: [
-      (q) => (found(q, 'hamlin') ? 'You are going to pick those up, right?' : 'That basket has been here all week. It goes clink when I move it. Tennis balls do not clink.'),
-      'There is a boxing gym in the field house. My students go there when I bring up their backhand.',
+      (q) => (found(q, 'hamlin') ? 'You’re going to pick those up, right?' : 'That basket has been here all week. It goes clink when I move it. Tennis balls don’t clink.'),
+      'There’s a boxing gym in the field house. My students go there when I bring up their backhand.',
       (q) => (q.stage.conditions.snowCover > 0.25 ? 'Nobody has booked the court today. I have a theory about why.' : q.stage.conditions.rain > 0.1 ? 'Court is wet. So we work on complaining.' : 'Two courts, four students, one backhand between them.'),
-      (q) => (found(q, 'hamlin') ? 'It was a key? I would have thrown it out with the flat ones.' : 'Go ahead, look through it. I counted thirty balls and one thing that is not a ball.'),
-      'The river is three blocks west. That is where the good serves go.',
+      (q) => (found(q, 'hamlin') ? 'It was a key? I’d have thrown it out with the flat ones.' : 'Go ahead, look through it. I counted thirty balls and one thing that’s not a ball.'),
+      'The river is three blocks west. That’s where the good serves go.',
     ],
   });
 }

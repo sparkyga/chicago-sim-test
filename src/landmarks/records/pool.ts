@@ -98,7 +98,7 @@ export function pool(g: Game & { animals?: Fauna }, book: Book, glint: Glint) {
   const K = new Sketch(), eye = new THREE.Vector3(), to = new THREE.Vector3(), A = new THREE.Vector3(), B = new THREE.Vector3();
   const sit = () => {
     const s = on!, y = W.floor(S.x, S.z, W.surface(S.x, S.z).y + 0.8).y, yaw = Math.atan2(S.x - S.rx, S.z - S.rz), waits = !done() && !gone, quack = !!s.duck, cues: NonNullable<Showing['cues']> = []; sat = 0;
-    if (waits) cues.push([T.tell, () => g.hud.say(quack ? 'A mallard sits on it. It looks like something a mallard would sit on.' : 'It turns. Once every 33⅓ seconds, if one counts.', 5)], [T.off, () => { if (dive < 0) dive = 0; if (quack) audio.play('honk', 0.12); }], [T.drift, () => { gone = max(gone, 0.001); if (quack) audio.hiss(2600, 0.8, 0.07, 0.9, 0, 0.1, 'bandpass', 1500); }]);
+    if (waits) cues.push([T.tell, () => g.hud.say(quack ? 'A mallard sits on it. It looks like something a mallard would sit on.' : 'It turns. Once every 33⅓ seconds, if you count.', 5)], [T.off, () => { if (dive < 0) dive = 0; if (quack) audio.play('honk', 0.12); }], [T.drift, () => { gone = max(gone, 0.001); if (quack) audio.hiss(2600, 0.8, 0.07, 0.9, 0, 0.1, 'bandpass', 1500); }]);
     show(g, {
       x: S.x, y, z: S.z, yaw, h: 0.10, title: 'The Lily Pool', length: waits ? T.over : 600, cues, leave: 'Get up',
       pose: (q) => { K.rest(); sitDown(K, q + 2, 0.021, 0); return K.p; },

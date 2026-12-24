@@ -20,17 +20,17 @@ const hits = (r: Reel) => r.log.filter((e) => e[1] === 'hit').length;
 const SCENES: Record<string, Scene> = {
   plank: {
     slate: 'Scene one', does: 'Stand on the mark.', tells: () => ['C ducks. Space jumps.', 'Tap Duck. Tap Jump.', 'B ducks. A jumps.'], keys: [['KeyC', 'C', 'Duck'], ['Space', 'Space', 'Jump']],
-    calls: { lunch: 'Lunch!', not: 'Not yet!', morning: 'Here comes the law. Mind your knees.', lunch2: 'Now it is lunch!' },
-    after: (r) => (hits(r) === 0 ? 'You ducked. Somebody has to be hit, you know.' : hits(r) === 4 ? 'All four. I have worked with professionals who miss one.' : 'Good. Are you hurt? No? Good.'),
+    calls: { lunch: 'Lunch!', not: 'Not yet!', morning: 'Here comes the law. Mind your knees.', lunch2: 'Now it’s lunch!' },
+    after: (r) => (hits(r) === 0 ? 'You ducked. Somebody has to be hit, you know.' : hits(r) === 4 ? 'All four. I’ve worked with professionals who miss one.' : 'Good. Are you hurt? No? Good.'),
   },
   house: {
     slate: 'Scene two', does: 'Stand on the cross.', tells: () => ['A and D walk.', 'The stick walks.', 'The stick walks.'], keys: [['KeyA', 'A', 'Left'], ['KeyD', 'D', 'Right']],
-    calls: { cross: 'Stand on the cross.', other: 'The other cross.', crack: 'That noise is normal.', still: 'Whatever you do, do not look up.', behind: (r) => ((r as HouseReel).fits ? 'Nobody move. That was the only house.' : 'That is lunch back there. Carry on.'), pull: 'Up with it! We can use that again.' },
+    calls: { cross: 'Stand on the cross.', other: 'The other cross.', crack: 'That noise is normal.', still: 'Whatever you do, don’t look up.', behind: (r) => ((r as HouseReel).fits ? 'Nobody move. That was the only house.' : 'That’s lunch back there. Carry on.'), pull: 'Up with it! We can use that again.' },
     after: (r) => ((r as HouseReel).fits ? 'The window was the idea. The flowers were free.' : 'The window was over there. This is also good.'),
   },
   africa: {
     slate: 'Scene three', does: 'Africa. Creep up on the lion.', tells: () => ['D creeps. Let go while it looks.', 'Creep right. Let go while it looks.', 'Creep right. Let go while it looks.'], keys: [['KeyA', 'A', 'Back'], ['KeyD', 'D', 'Creep']],
-    calls: { creep: 'It is on loan from the zoo. Creep up on it. Show us fear.', look: (r) => ((r as AfricaReel).log.filter((e) => e[1] === 'look').length < 3 ? 'Freeze!' : ''), scare: (r) => ((r as AfricaReel).scares === 1 ? 'Wonderful! Again, from the palm.' : 'Lovely. Once more.'), met: 'Nobody move. It is coming over.', chin: 'Hold that. Hold that.', fear: 'Fear! More fear!', snore: 'It is due back by five.' },
+    calls: { creep: 'It’s on loan from the zoo. Creep up on it. Show us fear.', look: (r) => ((r as AfricaReel).log.filter((e) => e[1] === 'look').length < 3 ? 'Freeze!' : ''), scare: (r) => ((r as AfricaReel).scares === 1 ? 'Wonderful! Again, from the palm.' : 'Lovely. Once more.'), met: 'Nobody move. It’s coming over.', chin: 'Hold that. Hold that.', fear: 'Fear! More fear!', snore: 'It’s due back by five.' },
     after: (r) => ((r as AfricaReel).scares ? 'The lion was wonderful. You jump well.' : 'The lion was wonderful.'),
   },
 };
@@ -71,7 +71,7 @@ export class Shoot {
       if (R.t > was) R.pose(this.studio.cast, R.t - was);
       for (; this.heard < R.log.length; this.heard++) { const [, what, n] = R.log[this.heard], c = this.scene.calls[what]; real(what, n); const l = typeof c === 'function' ? c(R) : c; if (l) this.say('Cleo', l); }
       if (R.over) { this.takes.push({ id: R.id, keys: this.rec.keys }); this.at = 'after'; this.t = 0; this.say('Cleo', this.scene.after(R)); }
-    } else if (this.at === 'after') { if (this.t > 3.4) { if (this.n + 1 < ORDER.length) { this.n++; this.slate(); } else { this.at = 'end'; this.t = 0; this.act.note = 'It is in the can'; this.act.keys = [E('Leave')]; this.studio.title(['Cut!'], 72); this.say('Cleo', 'That was terrible. Print it.'); } } }
+    } else if (this.at === 'after') { if (this.t > 3.4) { if (this.n + 1 < ORDER.length) { this.n++; this.slate(); } else { this.at = 'end'; this.t = 0; this.act.note = 'It’s in the can'; this.act.keys = [E('Leave')]; this.studio.title(['Cut!'], 72); this.say('Cleo', 'That was terrible. Print it.'); } } }
     else if (this.t > 3.2 && !this.bye) { this.bye = true; this.say('Lem', 'Opens tonight.'); } else if (this.t > 6) this.stop(true);
   }
 

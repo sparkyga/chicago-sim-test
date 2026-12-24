@@ -89,9 +89,9 @@ export const HOLDS = new Map<Motion, Prop>();
 // ----------------------------------------------------------------- talking --
 /** What they talk about is nobody's business; the hands only need the words. */
 const TALKS: readonly (readonly string[])[] = [
-  ['And then it stood there, this big, right in the middle of the street.', 'No.', 'I am telling you. Nobody moved. Not one car.', 'How long, do you think?', 'Two trains, maybe three.', 'You always see things like that. I never do.'],
-  ['We could walk down there, along the water, and then across.', 'It is a long way.', 'It is not. Ten minutes, and there is coffee at the corner.', 'You said that the last time.', 'The last time it was closed.'],
-  ['She keeps all of them. Every single one, in a box, by year.', 'What for?', 'Who knows. I asked, and she looked at me like you do now.', 'I would keep one or two, the small ones.', 'That is how it begins.'],
+  ['And then it stood there, this big, right in the middle of the street.', 'No.', 'I’m telling you. Nobody moved. Not one car.', 'How long, do you think?', 'Two trains, maybe three.', 'You always see things like that. I never do.'],
+  ['We could walk down there, along the water, and then across.', 'It’s a long way.', 'It’s not. Ten minutes, and there’s coffee at the corner.', 'You said that the last time.', 'The last time it was closed.'],
+  ['She keeps all of them. Every single one, in a box, by year.', 'What for?', 'Who knows. I asked, and she looked at me like you do now.', 'I would keep one or two, the small ones.', 'That’s how it begins.'],
 ];
 /** One sentence while walking along, with one hand or two: number `n` of a few dozen. */
 export function remark(n: number): { motion: Motion; length: number } { const all = TALKS.flat(), s = speech(all[n % all.length], n % 3 ? 'right' : 'left'); return { motion: s.motion!, length: s.length }; }

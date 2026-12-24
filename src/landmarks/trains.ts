@@ -35,11 +35,11 @@ export function trains(g: Game) {
     id: 'belmont-attendant', name: 'Denise', job: 'station attendant', x: ax, z: az, y: belmont.plan.floor, yaw: belmont.yaw(1, 0.25), does: 'radio', scale: 0.98,
     folk: { skin: 0x9a6038, hair: 0x1f1a19, top: 0x38465a, low: 0x38465a, accent: 0xc9d455, wear: WEAR.vest | WEAR.longHair },
     lines: [
-      'Up the stairs, in through any open door, off wherever you like. That is the whole training.',
+      'Up the stairs, in through any open door, off wherever you like. That’s the whole training.',
       'Red Line on the inside tracks, Brown Line on the outside. Pick wrong and you still see something.',
       'Howard is north, 95th is south. Kimball is northwest, eventually.',
       'A train every two or three minutes. People still run for this one.',
-      'Stay behind the blue strip. If you do end up on the tracks, the driver honks and you climb back up. Embarrassing, not fatal.',
+      'Stay behind the blue strip. If you do end up on the tracks, the operator honks and you climb back up. Embarrassing, not fatal.',
       'Lost and found has forty-one gloves. All left ones.',
     ],
   });

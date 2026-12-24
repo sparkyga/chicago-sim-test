@@ -86,7 +86,7 @@ export class Volley {
     g.quests.add({ id: 'kings', name: 'Five in a row', what: 'Beach volleyball: beat five pairs in a row, with Joss. North Avenue Beach has a net all year.', xp: 60, x: spots[0].x, z: spots[0].z, look: spots[0].look, count: () => `${min(5, max(g.games.best('volley') ?? 0, g.store.data.counts[MINE] ?? 0))} of 5` });
     const [jx, jz] = at(north, ...JOSS_AT(north));
     this.local = { id: 'joss', name: 'Joss', job: 'always here', x: jx, z: jz, yaw: north.a - PI / 2 + 1.1, mode: 'stand', folk: joss(false), when: () => this.resting(), lines: [
-      'I never get tired of this. My knees do.', 'Watch the ball, not me. I look the same every day.', () => { const n = g.games.best('volley') ?? 0; return n ? `Your best is ${n === 1 ? 'one pair' : `${n} in a row`}. I remember all of them.` : 'Winners stay on. It is a simple rule and it makes for long evenings.'; }, 'In winter there is one net left, a fire, and the same people. We just fall softer.', 'If they wait in the corner, that is because you keep going there.',
+      'I never get tired of this. My knees do.', 'Watch the ball, not me. I look the same every day.', () => { const n = g.games.best('volley') ?? 0; return n ? `Your best is ${n === 1 ? 'one pair' : `${n} in a row`}. I remember all of them.` : 'Winners stay on. It’s a simple rule and it makes for long evenings.'; }, 'In winter there’s one net left, a fire, and the same people. We just fall softer.', 'If they wait in the corner, that’s because you keep going there.',
     ] };
     g.locals.add(this.local);
     this.act = { title: 'Beach volleyball', keys: PLAY, easy: true, game: 'volley', update: (dt) => this.update(dt), view: (dt, cam) => this.look(dt, cam), pose: () => this.pose(), cancel: () => this.end(true) };
@@ -225,7 +225,7 @@ export class Volley {
     if (this.mode === 'game' || this.mode === 'change' || this.mode === 'five') {
       const behind = this.mode === 'game' && m.pts[1] > m.pts[0], best = g.games.best('volley') ?? 0;
       if (this.row > best) g.games.result('volley', this.row);
-      if (behind && this.row) { S.counts[MINE] = 0; if (!gone) g.hud.say(`The row ends at ${this.row === 1 ? 'one pair' : `${this.row} pairs`}`); } else if (behind) S.counts[MINE] = 0; else if (this.row && !gone) g.hud.say(`${this.row === 1 ? 'One pair' : `${this.row} pairs`} beaten. The row waits for you.`);
+      if (behind && this.row) { S.counts[MINE] = 0; if (!gone) g.hud.say(`The streak ends at ${this.row === 1 ? 'one pair' : `${this.row} pairs`}`); } else if (behind) S.counts[MINE] = 0; else if (this.row && !gone) g.hud.say(`${this.row === 1 ? 'One pair' : `${this.row} pairs`} beaten. The streak waits for you.`);
     }
     g.store.touch();
     l.signs.clear(); l.trail.clear(); l.score.mesh.visible = false;
@@ -317,7 +317,7 @@ export class Volley {
     if (n.side === 0 && n.by.human && kill) this.stats.kills++;
     if (n.side === 0) sound.claps(min(5, 1 + l.watch.length + l.rest.length), 0.5 * loud, kill ? 1.4 : 0.8);
     for (const b of [...l.watch, ...l.rest, l.friend]) if (kill && !b.goal && b.rests === 'stand' && Math.random() < 0.6) b.act(GESTURES.clap(1.3));
-    const [a, b] = m.pts; this.note = `${a} : ${b}${this.row ? `, ${this.row} in a row` : ''}${m.won === null && a === 4 && b === 4 ? ', next one wins' : ''}`;
+    const [a, b] = m.pts; this.note = `${a}-${b}${this.row ? `, ${this.row} in a row` : ''}${m.won === null && a === 4 && b === 4 ? ', next one wins' : ''}`;
   }
 
   /** A game is over. */
@@ -522,7 +522,7 @@ const waits = (m: Match) => m.phase === 'rally' || m.phase === 'toss' || m.phase
 const eases = (m: Match, k: Man) => (m.phase === 'lesson' ? k.id > 0 : !waits(m) || (m.phase === 'ready' && k === m.serving));
 /** Where Joss stands in a break: beside the post on the far side. */
 const JOSS_AT = (p: Place): [number, number] => [-1.7, p.side - 0.1], faceOf = (_p: Place) => -PI / 2 + 0.25;
-const SAYS = [['They were good. Or we were cold. Again?', 'Everybody starts with zero. Again?'], ['The wind did that. Again?', 'My knees say sit down. I say again.'], ['That was a proper row. Again?', 'People stopped to watch. Two, I think.'], ['I will tell this one at home.', 'Nobody here has seen that before. Well, I have.']];
+const SAYS = [['They were good. Or we were cold. Again?', 'Everybody starts at zero. Again?'], ['The wind did that. Again?', 'My knees say sit down. I say again.'], ['Now that was a streak. Again?', 'People stopped to watch. Two, I think.'], ['I’ll tell this one at home.', 'Nobody here has seen that before. Well, I have.']];
 /** The frame of a net beside the court. */
 const off = (f: Frame, at: [number, number]): Frame => { NEAR.world = (x: number, z: number) => f.world(x + at[0], z + at[1]); NEAR.y = (x: number, z: number) => f.y(x + at[0], z + at[1]); NEAR.y0 = f.y0; NEAR.yaw = (h: number) => f.yaw(h); return NEAR as unknown as Frame; };
 const NEAR = {} as { world: Frame['world']; y: Frame['y']; y0: number; yaw: Frame['yaw'] };

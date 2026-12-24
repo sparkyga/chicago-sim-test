@@ -51,17 +51,17 @@ export function elks(g: Game) {
     id: 'elks-guide', name: 'Merle', job: 'guide', x: gx, y: Y.floor, z: gz, yaw: -Math.PI / 2 - 0.35, does: 'dome', scale: 1.02,
     folk: { skin: 0xc78a5f, hair: 0xa9a7a3, top: 0x4a5160, low: 0x3a3d42, accent: 0x6d4a50, wear: WEAR.vest },
     lines: [
-      'Good to see you. Keep your voice down and the dome will not repeat it.',
+      'Good to see you. Keep your voice down and the dome won’t repeat it.',
       'The Elks built this from 1924 to 1926, for their members who died in the First World War. Later wars were added.',
       'The gold figures are charity, justice, brotherly love and fidelity. Fidelity has the sword and has never needed it.',
-      'Stand on the star and look up. It is about a hundred feet to the glass.',
-      (q) => (U.uNight.value > 0.5 ? 'Quiet tonight. It is quiet every night.' : q.store.data.counts['elks:pat'] ? 'I saw you with the elk outside. Everybody does it. Look at his nose.' : 'The two outside are bronze. One of them has a very shiny nose.'),
-      'Count the marbles. I stopped at a dozen. No two columns look alike, and that is the point of marble.',
+      'Stand on the star and look up. It’s about a hundred feet to the glass.',
+      (q) => (U.uNight.value > 0.5 ? 'Quiet tonight. It’s quiet every night.' : q.store.data.counts['elks:pat'] ? 'I saw you with the elk outside. Everybody does it. Look at his nose.' : 'The two outside are bronze. One of them has a very shiny nose.'),
+      'Count the marbles. I stopped at a dozen. No two columns look alike, and that’s the point of marble.',
     ],
   });
 }
 
-const DRY = ['Cold, still, and not impressed.', 'He has been lying there since 1926. He is not getting up now.', 'The nose is shiny for a reason. You are the reason.'];
+const DRY = ['Cold, still, and not impressed.', 'He has been lying there since 1926. He’s not getting up now.', 'The nose is shiny for a reason. You’re the reason.'];
 function pat(g: Game) {
   const n = g.store.data.counts, k = n['elks:pat'] ?? 0;
   audio.tone(196, 0.10, 0.9); audio.tone(523, 0.03, 0.5); audio.hiss(900, 0.8, 0.05, 0.06);

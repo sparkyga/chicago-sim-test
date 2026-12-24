@@ -76,7 +76,7 @@ directory to `dist`.
 | N | Daylight on or off |
 | O | Settings |
 | H, F | Horn, light |
-| X | Walk by itself |
+| X | Auto-walk |
 | Z | Zoom in |
 | R | Get unstuck |
 | K, P | Photo mode, hide the interface |
@@ -91,7 +91,7 @@ can do at the moment.
 
 - **Addresses:** Chicago numbers its streets from State and Madison, 800 to a mile. The numbers under the
   street sign, such as 2436 N, 912 W, say where you are on that grid, on the lake too.
-- **The map** (M) understands places, corners such as "Clark and Belmont", addresses, and pairs of numbers.
+- **The map** (M) understands places, corners such as "Clark and Belmont," addresses, and pairs of numbers.
   Set a waypoint and a route follows streets and paths, or the water if you are in a boat. Save pins with
   names and colors of your own; the ribbon beside the search lists them, with the last places you
   went to and the next train nearby. The ruler measures, the layers choose what both maps show.
@@ -106,7 +106,7 @@ can do at the moment.
 
 - **People** have bodies with joints and walk from recorded movement. Animals have joints too.
 - **The city:** houses dressed one by one, trees by kind, yards, streets at their real width, landmarks after photos,
-  bridges and underpasses one can use. Past the edge of the map it goes on to the horizon.
+  bridges and underpasses you can use. Past the edge of the map it goes on to the horizon.
 - **Light and weather:** clouds that drift with the real wind, a lake that changes with season and sky, wet streets, lamps, snow on the move.
 - **More to play:** races on the water and in the air, more courts and fields, pickleball, beach volleyball, softball, fielding.
 - **More to find:** about forty new quests and secrets. The journal lists those that are not secret.
@@ -131,7 +131,7 @@ games give XP. XP unlocks more vehicles and some clothes. The journal (J) keeps 
 - **Mini golf** with nine holes, and a driving range.
 - **Skipping stones and fishing:** stand at the edge of any water, or in a boat. What bites depends
   on the water, the hour, the weather and the season. In winter there are holes in the ice of Diversey
-  Harbor, and boards along the water invite to a four-minute derby.
+  Harbor, and boards along the water invite you to a four-minute derby.
 - **People:** the ones with a speech mark over their heads have something to say.
 - **Animals:** the journal says where to look for those that live in the city, not counting the zoo.
 - **Benches:** sit down. At some of them it is worth staying.

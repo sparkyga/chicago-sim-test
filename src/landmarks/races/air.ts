@@ -28,7 +28,7 @@ const LOW: Y = [0, 27];
 export const AIR: Course[] = [
   {
     id: 'pylons', name: 'Pylon laps', kind: 'air', rides: ['plane'], laps: 2, w: 36, mark: 'pylons', miss: 3, sea: 3,
-    line: 'Twice round two pylons off the jetty, with a slalom on the way back. Low is fast.',
+    line: 'Twice around two pylons off the jetty, with a slalom on the way back. Low is fast.',
     at: at('pylons'), start: { x: 1945, z: -330, yaw: N },
     gates: [
       { x: 1945, z: -640, yaw: N, y: LOW }, round(2045, -850, 'right', E, LOW),

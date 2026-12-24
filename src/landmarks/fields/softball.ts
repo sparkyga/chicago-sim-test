@@ -34,20 +34,20 @@ const SWINGS: Key = key('Space', 'Space', 'Swing'), GO: Key = key('Space', 'Spac
 const NAMES = ['', 'first', 'second', 'third', 'home'];
 /** What the people on the bench think of it. */
 const BENCH = {
-  short: ['We are short. Four in the field, and the ghosts run for you.', 'Short again. You bat, the ghosts run, everybody else is parking.'],
-  fake: ['That was a fake. Two are allowed. It is in the rules.', 'The ball never left the hand. Yours was the only swing.', 'He does that. They all do that.'],
-  homer: ['Over the pennants. Somebody go and get it, we only have the one ball.', 'Gone. That is the good ball, too.', 'Way over. The next field says thank you.'],
-  windows: ['Over the line, near the windows. That is an out and an apology.', 'Out. The lady in the corner house has a list.'],
-  path: ['Over the path is one base. We did not make the rule. Well, we did.', 'One base. The joggers have asked us nicely.'],
-  caught: ['Caught. Bare hands. Ask the fingers.', 'Up, down, caught. No gloves since 1887.', 'He had it all the way. He says.'],
-  dropped: ['Dropped. That is what gloves are for. We do not have any.', 'Off the fingers. That one hurts until Thursday.'],
+  short: ['We’re short. Four in the field, and the ghosts run for you.', 'Short again. You bat, the ghosts run, everybody else is parking.'],
+  fake: ['That was a fake. Two are allowed. It’s in the rules.', 'The ball never left the hand. Yours was the only swing.', 'Old trick. They all do that.'],
+  homer: ['Over the pennants. Somebody go and get it, we only have the one ball.', 'Gone. That’s the good ball, too.', 'Way over. The next field says thank you.'],
+  windows: ['Over the line, near the windows. That’s an out and an apology.', 'Out. The lady in the corner house has a list.'],
+  path: ['Over the path is one base. We didn’t make the rule. Well, we did.', 'One base. The joggers have asked us nicely.'],
+  caught: ['Caught. Bare hands. Ask the fingers.', 'Up, down, caught. No gloves since 1887.', 'Had it all the way, if you ask the fielder.'],
+  dropped: ['Dropped. That’s what gloves are for. We don’t have any.', 'Off the fingers. That one hurts until Thursday.'],
   first: ['Out by a step.', 'Thrown out. It was a good throw, for us.'],
   safe: ['Safe. Nobody saw a tag.', 'Safe. The ghosts are clapping. You have to know them.'],
-  dared: ['Safe. Do not do that again. Do it again.', 'Made it. The throw is still thinking about it.'],
-  tagged: ['Out. It was worth asking.', 'Tagged. Second base is not going anywhere, you know.'],
-  walk: ['Four wide ones. Take your base.', 'A walk. He is saving the arm.'],
-  strikeout: ['Three strikes at a ball the size of a melon.', 'Struck out. We will not tell anybody.'],
-  mercy: ['Slaughter rule. They are going home, and so is the ball.'],
+  dared: ['Safe. Don’t do that again. Do it again.', 'Made it. The throw is still thinking about it.'],
+  tagged: ['Out. It was worth asking.', 'Tagged. Second base isn’t going anywhere, you know.'],
+  walk: ['Four wide ones. Take your base.', 'A walk. The pitcher is saving the arm.'],
+  strikeout: ['Three strikes at a ball the size of a melon.', 'Struck out. We won’t tell anybody.'],
+  mercy: ['Slaughter rule. They’re going home, and so is the ball.'],
 } as const;
 type Says = keyof typeof BENCH;
 const GHOST: Folk = { skin: 0xe4ebf2, hair: 0xdde5ee, top: 0xeef2f7, low: 0xdfe7f0, accent: 0xdde5ee, wear: 0 };

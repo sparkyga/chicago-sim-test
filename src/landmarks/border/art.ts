@@ -135,6 +135,6 @@ const MESSAGES: string[][] = [['EXPECT', 'DELAYS'], ['DELAYS', 'EXPECT', 'YOU'],
 /** What the board of lights in a street says. */
 const LIGHTS: Record<string, string[]> = {
   'Division St': ['DIVISION ST', 'NO REMAINDER'], 'North Ave': ['NORTH AVE', 'GOES WEST'], 'Logan Blvd': ['LOGAN SQUARE', 'IS A CIRCLE'], 'Addison St': ['RAIN DELAY', 'FOR LACK', 'OF RAIN'], 'Lincoln Ave': ['LINCOLN AVE', 'HONEST', 'DELAYS'], 'Sheridan Rd': ['SHERIDAN RD', 'TURNS AGAIN'], Broadway: ['BROADWAY', 'NO SHOW', 'TODAY'],
-  'Michigan Ave': ['MICHIGAN AVE', 'IS STILL', 'IN ILLINOIS'], 'State St': ['STATE ST', 'OF REPAIR'], 'Halsted St': ['BRIDGE DOWN', 'THAT IS', 'GOOD'], 'Milwaukee Ave': ['MILWAUKEE AVE', 'DOES NOT', 'GO THERE'], 'Damen Ave': ['SAY DAY-MEN', 'OR SAY', 'NOTHING'], 'Western Ave': ['WESTERN AVE', 'NEXT', '23 MILES'], 'Irving Park Rd': ['80 BUS', 'DELAYED', '4 M DOWN'],
+  'Michigan Ave': ['MICHIGAN AVE', 'IS STILL', 'IN ILLINOIS'], 'State St': ['STATE ST', 'OF REPAIR'], 'Halsted St': ['BRIDGE DOWN', 'THAT IS', 'GOOD'], 'Milwaukee Ave': ['MILWAUKEE AVE', 'DOES NOT', 'GO THERE'], 'Damen Ave': ['SAY DAY-MEN', 'OR SAY', 'NOTHING'], 'Western Ave': ['WESTERN AVE', 'NEXT', '23 MILES'], 'Irving Park Rd': ['80 BUS', 'DELAYED', '13 FT DOWN'],
 };
 export const lights = (name: string, i: number) => LIGHTS[name] ?? MESSAGES[i % MESSAGES.length];

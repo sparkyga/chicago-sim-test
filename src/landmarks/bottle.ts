@@ -30,7 +30,7 @@ const REACH = { z0: 560, z1: 660, near: 6 };
 /** Looking straight across, within this many radians. */
 const AHEAD = 35 / D;
 
-/** Bottle post. Somebody of nine and three quarters on the other side of the lake writes, and the wind is the mail. */
+/** Message in a bottle. Somebody of nine and three quarters on the other side of the lake writes, and the wind is the mail. */
 export function bottle(g: Game) {
   const W = g.world, P = g.player, mail = new Mail(g), reader = new Reader(g), home = new THREE.Group();
   const counts = () => g.store.data.counts;
@@ -39,11 +39,11 @@ export function bottle(g: Game) {
   const sky = () => { const c = g.stage.conditions, s = sunAt(c.time, LAT, LON).elevation * D; return { night: s < -9, dusk: s < -5, far: clear(g) }; };
   const now = () => {
     if (mail.out) return mail.words;
-    if (mail.planned) { const s = sky(); return s.dusk && !s.far ? 'Stand at the water on a clear night and look straight across. Not tonight. One has to see far.' : s.night ? 'It is dark, and one can see far. Stand at the water and look straight across.' : 'Stand at the water on a clear night and look straight across.'; }
-    return mail.read >= mail.n ? `The bottle lies on North Avenue Beach. Letter ${mail.n} has not been answered.` : `There is a letter at the water's edge on North Avenue Beach.`;
+    if (mail.planned) { const s = sky(); return s.dusk && !s.far ? 'Stand at the water on a clear night and look straight across. Not tonight. It has to be clear all the way across.' : s.night ? 'It is dark, and clear all the way across. Stand at the water and look straight across.' : 'Stand at the water on a clear night and look straight across.'; }
+    return mail.read >= mail.n ? `The bottle is on North Avenue Beach. Letter ${mail.n} has not been answered.` : `There is a letter at the water's edge on North Avenue Beach.`;
   };
   const quest = {
-    id: 'bottle', name: 'Bottle post', xp: 300, x: 2143, z: SPOT.z, look: [2160, SPOT.z] as [number, number],
+    id: 'bottle', name: 'Message in a bottle', xp: 300, x: 2143, z: SPOT.z, look: [2160, SPOT.z] as [number, number],
     get what() { return g.quests.has('bottle') ? (mail.here === CARD ? `Something glints at the water's edge on North Avenue Beach.` : 'Winnie moved to Ohio. On clear nights somebody at the big dune still blinks back.') : 'A bottle keeps washing up on North Avenue Beach. There is a letter in it.'; },
     get steps() { return [now()]; },
     count: () => (g.quests.has('bottle') || !mail.read ? '' : `Letter ${min(LAST, mail.read)} of ${LAST}`),
@@ -178,7 +178,7 @@ export function bottle(g: Game) {
     if (g.quests.has('bottle')) return;
     const d = g.store.data; d.quests.bottle = Date.now(); mail.end(); stamp(g.store, 'bottle:blinked'); g.store.touch();
     stopShow();
-    g.hud.announce('Bottle post', '54 miles');
+    g.hud.announce('Message in a bottle', '54 miles');
     after = 6;
   };
   let after = 0;
@@ -233,7 +233,7 @@ export function bottle(g: Game) {
   const wish = async () => {
     const s = sky();
     if (s.dusk && s.far && !s.night) { g.hud.say('Almost. It has to be really dark.'); return; }
-    await later(g, '', s.dusk ? 'Not tonight. One has to see far.' : 'It has to be dark, and one has to see far.', { night: true, clear: true });
+    await later(g, '', s.dusk ? 'Not tonight. It has to be clear all the way across.' : 'It has to be dark, and clear all the way across.', { night: true, clear: true });
   };
   const water = (x: number, z: number) => { const s = W.surface(x, z); return s.water && W.floor(x, z, 0.4).kind === 'water' ? s.y : null; };
   const thrown = (n: number) => { state = 'hand'; told = n; };
@@ -254,7 +254,7 @@ export function bottle(g: Game) {
   g.each.push((dt) => {
     if (!(dt > 0)) return;
     if (wind > 0 && (wind -= dt) <= 0) g.hud.say(weigh(mail.wind, g.settings.weather !== 'live'), 6);
-    if (after > 0 && (after -= dt) <= 0) g.progress.gain(quest.xp, 'Bottle post');
+    if (after > 0 && (after -= dt) <= 0) g.progress.gain(quest.xp, 'Message in a bottle');
     // On the last night the lamps on the buoys go dark, so that there is one light on the horizon and not a dozen. Here, since the site may be gone.
     { const want = show?.first && show.mine >= 3 ? 1 : 0, u = U.uStill; if (u.value !== want) u.value = abs(want - u.value) < 0.004 ? want : u.value + (want - u.value) * min(1, dt * 2.2); }
     if (gifted && !g.act) { gifted = false; g.hud.say(`New in Look: Lake hat.${g.hud.how(' Press L.', '')}`, 7); }

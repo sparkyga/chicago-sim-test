@@ -42,7 +42,7 @@ async function boot() {
   const settings = loadSettings(), store = new Store(), hud = new Hud(document.body);
   try {
     let stage: Stage;
-    try { stage = new Stage(host, settings); } catch (e) { console.error(e); throw new Error('This browser gives no 3D graphics (WebGL 2). Switch on graphics acceleration in its settings, or use another browser.'); }
+    try { stage = new Stage(host, settings); } catch (e) { console.error(e); throw new Error('This browser cannot draw 3D graphics (WebGL 2). Turn on graphics acceleration in its settings, or use another browser.'); }
     const input = new Input(stage.renderer.domElement);
     void readLayout();
     document.body.classList.toggle('is-touch', input.touch);
@@ -197,7 +197,7 @@ async function boot() {
         paint(open);
       }
       hud.setPad(input.padded && !input.touch);
-      hud.message(stage.gone && performance.now() - stage.gone > 2500 ? 'The picture is gone: the browser needed the graphics memory. If it does not come back, reload the page. Your progress is kept.' : started && (!game.settled || !world.isReady(player.x, player.z, 20)) ? !world.missing(player.x, player.z) ? 'Loading this block' : navigator.onLine === false ? 'No connection. This block comes as soon as there is one.' : `This block does not arrive. I keep trying. ${hud.how('M opens the map.', 'You can go elsewhere with Map.')}` : null);
+      hud.message(stage.gone && performance.now() - stage.gone > 2500 ? 'The picture is gone: the browser needed the graphics memory. If it does not come back, reload the page. Your progress is kept.' : started && (!game.settled || !world.isReady(player.x, player.z, 20)) ? !world.missing(player.x, player.z) ? 'Loading this block' : navigator.onLine === false ? 'No connection. This block will load as soon as there is one.' : `This block is not loading. Still trying. ${hud.how('M opens the map.', 'You can go elsewhere with Map.')}` : null);
       if (game.question.root.hidden && !game.races.on) hud.tick(dt); // place names wait until a question is answered or a race is over
       store.tick(dt);
       menu.tick(dt);
