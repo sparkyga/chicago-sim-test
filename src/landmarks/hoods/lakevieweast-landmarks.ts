@@ -35,7 +35,7 @@ export function netterstrom(k: Kit) {
 
 /** The parish house of Trinity on Barry Avenue, after photos: two stone doorways under round heads with the old name, corner blocks a storey head higher. */
 export function parishHouse(k: Kit) {
-  const RED = 0x99533e, LIME = 0xd3c8b0, p = k.wall(-461.55, -2017.45, -451.8, -2017.68), D = p.draw, H = 13.4; wall(D, 0.06, -1.8, 1.8, 0, H, RED);
+  const RED = 0x99533e, LIME = 0xd3c8b0, p = k.wall(-461.55, -2017.45, -451.8, -2017.68), D = p.draw, H = 13.4; wall(D, 0.06, -1.8, 1.8, 0, 4.8, RED); wall(D, 0.06, -2.3, 1.8, 4.8, H, RED);
   for (const f of [0, 1, 2, 3]) win(D, 0.07, 1.4 + f * 3.15, 0, 1.5, 1.8, { cols: 2, rows: 2, frame: 0xe9e6dc, trim: LIME, lit: f % 2 > 0 });
   for (const s of [1, -1]) { const z = s * 3.1; for (const e of [1, -1]) { D.box(0.3, 1.6, z + e * 1.15, 0.6, 3.4, 0.3, LIME, CUT, 'kb'); D.cyl(0.72, z + e * 0.92, 0.2, 2.9, 0.17, 0.15, 9, LIME, CUT); } D.box(0.42, 3.05, z, 0.9, 0.34, 2.8, LIME, CUT, 'k'); arc(D, 0.1, 3.2, z, 0, 1.25, 0.5, LIME, CUT, 0, Math.PI, 12); arc(D, 0.1, 3.2, z, 1.25, 1.5, 0.62, 0xc2b69c, CUT, 0, Math.PI, 12); strip(D, 0.09, z - 1.05, z + 1.05, 0, 2.9, 0x3a2f2a); leaves(D, 0.1, 0.12, z, 1.5, 2.2, 1, 0xcfc3b4, 0.4); p.board(1.7, 0.6, carved(s > 0 ? 'TRINITY CHURCH' : 'PARISH HOUSE', '#d3c8b0'), 0.62, 3.62, z, { px: 80, cut: false }); D.box(0.7, 0, z, 1.4, 0.24, 2.6, 0xc9c1b0, CUT, 'b'); }
   for (const [x, z] of [[-464.2, -2020], [-449.3, -2020.3]]) { const E = k.at(x, z, 0.02, p.y).draw; E.box(0, H + 1.1, 0, 5.3, 2.4, 5.9, RED, B, 'b'); E.box(0, H + 2.35, 0, 5.5, 0.2, 6.1, LIME, CUT); E.box(0, H + 0.2, 0, 5.45, 0.24, 6.05, LIME, CUT); }
