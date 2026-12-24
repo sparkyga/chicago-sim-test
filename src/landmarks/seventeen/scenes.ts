@@ -149,7 +149,7 @@ export const SCENES: Record<number, Scene> = {
   // ------------------------------------------------------------ 9: among the angels of Bucktown
   9: {
     posture: 'fold', asleep: 'fold', line: 'Twenty-six stone angels up there, and one with whiskers.',
-    y: () => 30.56,
+    y: () => 30.62,
     reach: (o) => o.near < 48 && lookingAt(o),
     idle: (o) => { const b = o.L.body, k = o.age % 14; if (o.asleep) return; if (o.near < 45 && k > 9) { o.L.watchPlayer(); b.eyeUp = max(-0.5, b.eyeUp); } else { b.eye = 0; b.eyeUp = k > 7 && k < 7.6 ? 0.25 : 0; } return true; },
     pause: 0.8,
@@ -228,7 +228,7 @@ export const SCENES: Record<number, Scene> = {
   15: {
     posture: 'peer', asleep: 'back', line: 'It says it will take the elevator.',
     y: (o) => o.g.world.floor(1981, 1757, 30).y,
-    reach: (o) => (o.g.player.y > o.y - 3 ? o.near < 16 : o.near < 26 && lookingAt(o)),
+    reach: (o) => (o.g.player.y > o.y - 3 ? o.near < 16 : o.near < 30 && lookingAt(o)),
     props: (S, _T, o) => {
       // Frame of the scene: x is east, over the edge; the pool lies behind it.
       for (const [x, z, w, d] of [[-7.6, 5.4, 8.6, 0.35], [-7.6, -7.2, 8.6, 0.35], [-3.4, -0.9, 0.35, 12.8], [-11.8, -0.9, 0.35, 12.8]]) S.box(x, 0.13, z, w, 0.3, d, 0xd9d3c4, M.STONE); S.box(-7.6, 0.16, -0.9, 8.2, 0.08, 12.3, 0x49b8d0, M.POOL);

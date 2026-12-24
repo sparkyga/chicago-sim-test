@@ -40,12 +40,14 @@ export class Buoy {
   changed() { if (this.g.sites.live.has('eighteen')) this.g.sites.drop('eighteen'); }
 
   private update(dt: number) {
-    if (!(dt > 0) || !this.top) return; const { g } = this, q = performance.now() / 1000, night = U.uNight.value, near = this.near, sway = 0.035 * sin(q * 1.1) + 0.02 * sin(q * 0.63), nod = 0.03 * sin(q * 0.87 + 1); this.top.rotation.set(sway, 0.3, nod); this.top.position.y = 0.05 * sin(q * 0.8);
+    if (!this.top) return; if (!(dt > 0)) { this.offer(); return; } const q = performance.now() / 1000, night = U.uNight.value, near = this.near, sway = 0.035 * sin(q * 1.1) + 0.02 * sin(q * 0.63), nod = 0.03 * sin(q * 0.87 + 1); this.top.rotation.set(sway, 0.3, nod); this.top.position.y = 0.05 * sin(q * 0.8);
     this.lamp!.visible = q % 4 < 0.5;
     if ((this.bell -= dt) < 0) { this.bell = 2.6 + Math.random() * 5; const l = audio.near(LAST.at[0], LAST.at[1], 130); if (l > 0.01) for (const [f, v] of [[523, 0.05], [1246, 0.022], [1840, 0.012]]) audio.tone(f, v * l, 2.4, 'sine', 0, 0.004); }
     const p = this.pack; if (!p) return; const l = p.all[0], r = 0.95; l.x = LAST.at[0] - r * 0.72 + nod * -0.5; l.z = LAST.at[1] + r * 0.72; l.y = 0.47 + this.top.position.y; if (this.t === null) { l.a = PI; l.hold(near < 60 || night > 0.5 ? 'stand' : 'lie', 2); l.body.sleeps = near > 60 && night < 0.5; if (near < 45) l.watchPlayer(); else { l.body.eye = 0; l.body.eyeUp = 0.05; } }
-    p.update(dt);
-    const P = g.player; if (this.t !== null || g.act || near > 14 || Math.abs(P.y) > 9) return; const on = !g.garage.walking;
+    p.update(dt); this.offer();
+  }
+  private offer() {
+    const { g } = this, P = g.player, near = this.near; if (!this.pack || this.t !== null || g.act || near > 14 || Math.abs(P.y) > 9) return; const on = !g.garage.walking;
     g.prompts.offer({ label: 'Say hello', dist: min(2, near * 0.15), act: () => this.hello(), ...(on ? { key: 'KeyC', keyName: 'C' } : {}) });
   }
   get waved() { return !!this.pack && this.t === null && this.near < 16; }

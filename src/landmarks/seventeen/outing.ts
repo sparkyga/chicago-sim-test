@@ -68,7 +68,7 @@ export class Outing {
   ground(x: number, z: number, y = this.L.y) { return this.g.world.floor(x, z, y + 0.6).y; }
 
   private update(dt: number) {
-    if (!(dt > 0)) return; const { g, L } = this, P = g.player; this.t += dt; this.age += dt; this.near = hypot(P.x - L.x, P.z - L.z);
+    if (!(dt > 0)) { this.offer(); return; } const { g, L } = this, P = g.player; this.t += dt; this.age += dt; this.near = hypot(P.x - L.x, P.z - L.z);
     if (this.phase === 'waits') this.waits(dt);
     else if (this.phase === 'answers') this.answers(dt);
     else if (this.phase === 'gets down') { if (!this.scene.downing?.(this, dt) && !L.air(dt) && this.t > 12) this.walk(); }
@@ -79,12 +79,16 @@ export class Outing {
   }
 
   private waits(dt: number) {
-    const { g, L, scene: C, s } = this, sleepy = this.sleepy(); if (sleepy !== this.asleep) { this.asleep = sleepy; this.posture(1.4); }
+    const { L, scene: C } = this, sleepy = this.sleepy(); if (sleepy !== this.asleep) { this.asleep = sleepy; this.posture(1.4); }
     const own = C.idle?.(this, dt);
     // It has noticed somebody, but it has its dignity: a glance now and then.
     if (!own && !this.asleep) { if (this.near < 9 && Math.sin(this.age * 0.6) > -0.2) L.watchPlayer(); else L.idle(); } else if (this.asleep) { L.body.eye = 0; L.body.eyeUp = 0; }
     if ((this.next -= dt) < 0) { this.next = this.asleep ? 4.2 + random() * 1.4 : 6 + random() * 3; if (this.near < (this.asleep ? 30 : EAR)) { if (this.asleep) L.snore(); else L.bark({ level: 0.75 }); } }
-    if (g.act || !g.garage.walking && !C.reach || !this.free) return;
+    this.offer();
+  }
+  /** Also in a frame in which no time passes, or the button would flicker. */
+  private offer() {
+    const { g, scene: C, s } = this; if (this.phase !== 'waits' || g.act || (!g.garage.walking && !C.reach) || !this.free) return;
     const d = hypot(P(g).x - s.stand[0], P(g).z - s.stand[1]), ok = C.reach ? C.reach(this) : (this.near < s.reach || d < 2) && Math.abs(P(g).y - this.y) < 3.2;
     if (ok) g.prompts.offer({ label: this.asleep ? 'Say hello, quietly' : 'Say hello', dist: C.first ? 0.02 : C.reach ? 2.4 : min(2.4, this.near * 0.35), act: () => this.hello() });
   }

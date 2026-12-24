@@ -79,7 +79,7 @@ export class Choir {
   sing(full = false) { this.t = 0; this.i = 0; this.bar = 0; this.full = full; this.beat = full ? 0.45 : BEAT; this.gaze = 0; }
 
   private update(dt: number) {
-    if (!(dt > 0)) return; const { g } = this, P = g.player, near = hypot(P.x - RAIL[0], P.z - RAIL[1]), night = U.uNight.value > 0.6, awake = !night || this.show !== null || this.t !== null || this.gaze > 0 || this.ready;
+    const { g } = this, P = g.player; if (!(dt > 0)) { this.offer(hypot(P.x - RAIL[0], P.z - RAIL[1])); return; } const near = hypot(P.x - RAIL[0], P.z - RAIL[1]), night = U.uNight.value > 0.6, awake = !night || this.show !== null || this.t !== null || this.gaze > 0 || this.ready;
     if (this.pack) {
       let i = 0; for (const [n, l] of this.lions) {
         const b = l.body; i++; if (!awake) { l.hold('lie', 1.6); b.sleeps = true; b.eye = 0; b.eyeUp = 0; b.tilt = 0; continue; } b.sleeps = false; l.hold(this.t !== null || this.gaze > 0 || this.ready ? 'proud' : n % 3 ? 'proud' : 'stand', 3);
@@ -93,10 +93,12 @@ export class Choir {
       for (const q of this.due) if ((q[0] -= dt) < 0) q[1].bark({ level: 0.7 }); if (this.due.length) this.due = this.due.filter((q) => q[0] >= 0);
       this.pack.update(dt);
     }
-    if (!g.act && g.garage.walking && this.lions.size && this.t === null) {
-      if (this.ready) { if (near < 7) g.prompts.offer({ label: 'Listen', dist: 0.1, act: () => this.listen() }); }
-      else if (near < 2.6) g.prompts.offer({ label: this.lions.size > 1 ? 'Ask them to sing' : 'Ask for a song', dist: near * 0.4 + 0.3, act: () => { this.wait = 70; this.sing(); } });
-    }
+    this.offer(near);
+  }
+  private offer(near: number) {
+    const { g } = this; if (g.act || !g.garage.walking || !this.lions.size || this.t !== null) return;
+    if (this.ready) { if (near < 7) g.prompts.offer({ label: 'Listen', dist: 0.1, act: () => this.listen() }); }
+    else if (near < 2.6) g.prompts.offer({ label: this.lions.size > 1 ? 'Ask them to sing' : 'Ask for a song', dist: near * 0.4 + 0.3, act: () => { this.wait = 70; this.sing(); } });
   }
   private on(dt: number) {
     const t0 = this.t!, t = (this.t = t0 + dt), B = this.beat, lead = this.full ? 6 : 0, near = this.full ? 1 : audio.near(C[0], C[1] - 11, 80);
