@@ -33,9 +33,7 @@ export const SCENES: Record<number, Scene> = {
   // ------------------------------------------------------------ 1: at the bus stop on Clark, first in line
   1: {
     posture: 'proud', line: 'It lets every bus go by. They want exact change, and it has herring.',
-    props: (S, _T, o) => {
-      S.cyl(1.25, -0.75, -0.2, 2.75, 0.035, 0.035, 8, 0x8a8f92, M.METAL); S.box(1.25, 2.4, -0.75, 0.03, 0.62, 0.46, 0xf1efe8);
-      for (const s of [0, PI]) board(o, 0.44, 0.6, 1.25 + (s ? -0.018 : 0.018), 2.4, -0.75, s, (c, w, h) => { c.fillStyle = '#f4f3ee'; c.fillRect(0, 0, w, h); c.fillStyle = '#1d4e89'; c.fillRect(0, 0, w, h * 0.3); text(c, 'BUS', w / 2, h * 0.16, h * 0.2, '#fff'); text(c, '22', w / 2, h * 0.52, h * 0.32, '#1c2a33'); text(c, 'CLARK', w / 2, h * 0.82, h * 0.16, '#1c2a33'); });
+    props: (S) => {
       // A paper bag with its fare.
       S.box(0.5, 0.11, 0.62, 0.2, 0.22, 0.14, 0xb08a5a); for (const [x, a] of [[0.46, 0.3], [0.54, -0.2]]) { S.tube([[x, 0.16, 0.62], [x + a * 0.1, 0.27, 0.62], [x + a * 0.2, 0.36, 0.63]], [0.025, 0.035, 0.012], 6, 0x8fa3ad, M.GLOSS); S.box(x + a * 0.2, 0.385, 0.63, 0.015, 0.05, 0.07, 0x7f939d, M.GLOSS); }
     },
@@ -64,19 +62,23 @@ export const SCENES: Record<number, Scene> = {
     off: (o) => { if (!o.mind.dot && o.t > 3) { o.mind.dot = 1; o.g.hud.line('Dot', 'He paid in herring.', 4); } },
     dispose: () => { HELD.length = 0; },
   },
-  // ------------------------------------------------------------ 3: Wrigley Field
+  // ------------------------------------------------------------ 3: first base at Wrigley Field, a step off the bag
   3: {
-    posture: 'proud', line: 'Nobody gave a sign. It shook it off anyway.',
-    ready: (o) => { thing(o, 'ball', (S) => { S.ball(0, 0, 0, 0.037, 0.037, 0.037, 8, 0xf4f1e8); }, { loose: true }); },
-    idle: (o) => {
-      o.free = o.g.claims.free('wrigley', 'seventeen'); const k = o.age % 8, b = o.L.body, ball = o.parts.ball, c = cos(o.L.a), s = sin(o.L.a); ball.position.set(o.L.x + c * 0.62 + s * 0.3, o.L.y + 0.04, o.L.z - s * 0.62 + c * 0.3); if (o.asleep) return;
-      if (k < 3) { b.eye = 0; b.eyeUp = -0.12; } else if (k < 4.4) { b.eye = 0.55 * sin((k - 3) * 11); b.eyeUp = -0.1; } else if (k < 5.6) { b.eye = 1.5; b.eyeUp = 0; } else { b.eye = 0; b.eyeUp = 0.05; } return true;
+    posture: 'stand', line: 'It has been taking a lead since the second inning.',
+    idle: (o, dt) => {
+      const L = o.L, b = L.body, m = o.mind; o.free = L.shown = o.g.claims.free('wrigley', 'seventeen'); if (o.asleep || !L.shown) { L.v = 0; return; }
+      // Sideways off the bag, one flipper at a time, never letting go of the pitcher; then all the way back in one scramble.
+      const k = o.age % 12, off = m.off ?? 0, to = k < 1.5 ? 0 : k < 8 ? min(2.6, (k - 1.5) * 0.45) : 0, s = max(-2.4 * dt, min(0.5 * dt, to - off)), mound: XZ = [-471, -3114.7]; m.off = off + s;
+      L.x = o.s.at[0] - 0.114 * m.off; L.z = o.s.at[1] - 0.993 * m.off; const back = to < off - 0.05; L.turnTo(back ? Math.atan2(-0.993, 0.114) : o.s.a, dt, back ? 9 : 5); L.v = back ? 2.4 : 0;
+      if (s < -0.02 * dt && !m.dust && off > 1.4) { m.dust = 1; o.g.fx.burst(L.x, L.y + 0.1, L.z, 9, 1, { color: 0xb98a62, alpha: 0.5, life: 0.7, size: 0.22, grow: 0.5, fall: 0, up: 0.5 }); } if (k < 1) m.dust = 0;
+      if (back) L.idle(); else { L.watch(mound[0], L.y + 1.2, mound[1]); b.eyeUp -= 0.05; b.tilt = 0.12 * sin(o.age * 2); L.hold(m.off > 0.5 ? 'peer' : 'stand'); } return true;
     },
+    hello: (o) => { o.L.hold('proud'); o.L.v = 0; o.L.body.tilt = 0; },
   },
   // ------------------------------------------------------------ 4: the platform at Wellington
   4: {
     posture: 'stand', line: 'In front of everybody, behind the blue strip.',
-    y: (o) => o.g.world.floor(o.s.at[0], o.s.at[1], 13.2).y,
+    y: (o) => o.g.world.floor(o.s.at[0], o.s.at[1], 14.4).y,
     ready: (o) => { thing(o, 'ticket', (S) => { S.box(1.2, -0.03, 0.02, 0.1, 0.004, 0.065, 0x4a90b8); S.box(1.2, -0.027, 0.02, 0.1, 0.002, 0.02, 0xf1efe8); }, { loose: true }); },
     idle: (o) => { if (!o.asleep && o.near > 7) { const k = (o.age % 9) / 9; o.L.body.eye = k < 0.5 ? 1.35 : k < 0.62 ? 0 : -1.2; o.L.body.eyeUp = -0.1; wear(o, o.parts.ticket); return true; } wear(o, o.parts.ticket); },
     talk: [[2.6, 'Somebody', 'He has a ticket.', V.calm], [4.7, 'Somebody else', 'It is wet.', V.gruff]],
@@ -85,15 +87,14 @@ export const SCENES: Record<number, Scene> = {
   },
   // ------------------------------------------------------------ 5: the fish shack on Goose Island
   5: {
-    posture: 'nose', asleep: 'lie', line: 'First in line since morning. It knows the menu by heart.',
+        posture: 'nose', asleep: 'lie', line: 'First in line since morning. It knows the menu by heart.', turn: 1.45,
     props: (S, _T, o) => {
-      S.box(1.2, 1.95, 0, 0.06, 1.5, 1.6, 0x3a2c22, M.PLANKS); board(o, 1.5, 1.4, 1.165, 1.95, 0, PI, (c, w, h) => {
+      S.box(0.74, 1.85, -0.95, 0.06, 1.42, 1.5, 0x3a2c22, M.PLANKS); board(o, 1.4, 1.32, 0.705, 1.85, -0.95, PI, (c, w, h) => {
         c.fillStyle = '#20302c'; c.fillRect(0, 0, w, h); text(c, 'TODAY', w / 2, h * 0.11, h * 0.13, '#f2c14e');
         [['PERCH', 'YES'], ['SHRIMP', 'YES'], ['SMELT', 'APRIL'], ['CATFISH', 'YES'], ['HERRING', 'SOLD OUT']].forEach(([a, b], i) => { const y = h * (0.28 + i * 0.15); text(c, a, w * 0.07, y, h * 0.105, '#f3efe2', 'left', 600); text(c, b, w * 0.93, y, h * 0.105, i === 4 ? '#e2664f' : '#b9d6c4', 'right', 600); });
       }, 0.25);
-      S.box(0.9, 0.012, 0.75, 0.36, 0.02, 0.26, 0xe9e2cf);
     },
-    idle: (o) => { if (o.asleep) return; const b = o.L.body, k = o.age % 12, line = Math.floor(k / 2.2); b.eye = 0.22 * sin((k % 2.2) * 2.85 - 1.5); b.eyeUp = -0.62 - line * 0.07; if (o.near < 4 && k > 9) { o.L.watchPlayer(); } b.tongue = k > 11 ? sin((k - 11) * PI) : 0; return true; },
+    idle: (o) => { if (o.asleep) return; const b = o.L.body, k = o.age % 12, line = Math.floor(k / 2.2); b.eye = -0.8 + 0.2 * sin((k % 2.2) * 2.85 - 1.5); b.eyeUp = -0.62 - line * 0.09; if (o.near < 4 && k > 9) { o.L.watchPlayer(); } b.tongue = k > 11 ? sin((k - 11) * PI) : 0; return true; },
     hello: (o) => { o.L.hold('proud'); o.L.body.tongue = 0; },
     off: (o) => { o.L.body.tongue = 0; },
   },
@@ -101,7 +102,7 @@ export const SCENES: Record<number, Scene> = {
   6: {
     posture: 'swim', asleep: 'back', line: 'Nine hundred laps. It keeps to the right side of the lane.',
     ready: (o) => {
-      o.mind.wet = month(o) >= 4 && month(o) <= 8 ? 1 : 0; thing(o, 'cap', (S) => { S.ball(0.955, 0.075, 0, 0.098, 0.082, 0.1, 10, 0xd8443a, M.GLOSS, -0.15, 1); S.box(0.955, 0.158, 0, 0.12, 0.012, 0.012, 0xf4f1e8); }, { loose: true });
+      o.mind.wet = month(o) >= 4 && month(o) <= 8 ? 1 : 0; thing(o, 'cap', (S) => { S.ball(0.95, 0.07, 0, 0.112, 0.092, 0.112, 12, 0xd8443a, M.GLOSS, 0, 1); S.box(0.95, 0.163, 0, 0.12, 0.012, 0.012, 0xf4f1e8); }, { loose: true });
       if (o.mind.wet) { o.L.body.free = true; for (const s of [-1.25, 1.25]) thing(o, `rope${s}`, (S) => { for (let i = -34; i < 13; i++) S.box(i * 0.5, 0.02, s, 0.42, 0.07, 0.07, Math.floor((i + 40) / 3) % 2 ? 0xd8443a : 0xf4f1e8, M.GLOSS); }); } else o.L.y = o.y;
     },
     idle: (o, dt) => {
@@ -132,10 +133,10 @@ export const SCENES: Record<number, Scene> = {
   },
   // ------------------------------------------------------------ 8: outside the blues club on Halsted
   8: {
-    posture: 'proud', line: 'Always the right note. Always late.',
-    props: (S) => { S.cyl(0.35, 0.85, 0, 0.16, 0.085, 0.085, 12, 0xb9b3a4, M.METAL, false); S.disc(0.35, 0.03, 0.85, 0.08, 10, 0x6d6a62); for (let i = 0; i < 7; i++) S.box(0.35 + cos(i * 2.4) * 0.045, 0.045 + i * 0.004, 0.85 + sin(i * 2.4) * 0.045, 0.024, 0.004, 0.024, i % 2 ? 0xb87a3a : 0xc9ccc8, M.METAL); S.tube([[0.3, 0.09, 0.84], [0.37, 0.17, 0.86], [0.43, 0.26, 0.88]], [0.02, 0.032, 0.012], 6, 0x8fa3ad, M.GLOSS); S.box(0.445, 0.285, 0.885, 0.015, 0.05, 0.065, 0x7f939d, M.GLOSS); },
+    posture: 'proud', line: 'Always the right note. Always late.', turn: -1.35,
+    props: (S) => { const x = -0.1, z = 0.95; S.cyl(x, z, 0, 0.16, 0.085, 0.085, 12, 0xb9b3a4, M.METAL, false); S.disc(x, 0.03, z, 0.08, 10, 0x6d6a62); for (let i = 0; i < 7; i++) S.box(x + cos(i * 2.4) * 0.045, 0.045 + i * 0.004, z + sin(i * 2.4) * 0.045, 0.024, 0.004, 0.024, i % 2 ? 0xb87a3a : 0xc9ccc8, M.METAL); S.tube([[x - 0.05, 0.09, z], [x + 0.02, 0.17, z + 0.01], [x + 0.08, 0.26, z + 0.03]], [0.02, 0.032, 0.012], 6, 0x8fa3ad, M.GLOSS); S.box(x + 0.095, 0.285, z + 0.035, 0.015, 0.05, 0.065, 0x7f939d, M.GLOSS); },
     idle: (o, dt) => {
-      if (o.asleep) return; const b = o.L.body, t = (o.mind.bar = (o.mind.bar ?? 5) + dt); b.eye = 0.35 + 0.1 * sin(t * 5.2); b.eyeUp = 0.12 * sin(t * 5.2); b.tilt = 0.12 * sin(t * 2.6);
+      if (o.asleep) return; const b = o.L.body, t = (o.mind.bar = (o.mind.bar ?? 5) + dt); b.eye = 0.55 + 0.1 * sin(t * 5.2); b.eyeUp = 0.12 * sin(t * 5.2); b.tilt = 0.12 * sin(t * 2.6);
       // Through the wall: a guitar asks, the band stops, and somebody outside answers.
       if (t > 7.2) { o.mind.bar = 0; o.mind.due = 0; const l = audio.near(o.L.x, o.L.z, 34); [[0, 67], [0.23, 70], [0.46, 72], [0.8, 75], [0.98, 74], [1.15, 72], [1.38, 70], [1.72, 67], [1.95, 63]].forEach(([at, m]) => { const f = 440 * 2 ** ((m - 12 - 69) / 12); audio.tone(f, 0.2 * l, 0.42, 'sawtooth', at, 0.012, f, [520, 1.1]); }); for (const at of [0, 0.69, 1.38, 2.07]) { audio.tone(65.4, 0.22 * l, 0.3, 'sine', at, 0.01, 62); audio.hiss(330, 0.7, 0.1 * l, 0.09, at + 0.345, 0.004, 'lowpass'); } audio.tone(130.8, 0.13 * l, 0.8, 'sawtooth', 2.3, 0.02, 130.8, [420, 1]); audio.tone(196, 0.1 * l, 0.8, 'sawtooth', 2.3, 0.02, 196, [420, 1]); }
       if (!o.mind.due && t > 3.05 && t < 5) { o.mind.due = 1; if (o.near < 45) o.L.bark({ long: 0.5, clean: 0.45, level: 0.85 }); } return true;
@@ -144,7 +145,7 @@ export const SCENES: Record<number, Scene> = {
   // ------------------------------------------------------------ 9: among the angels of Bucktown
   9: {
     posture: 'fold', asleep: 'fold', line: 'Twenty-six stone angels up there, and one with whiskers.',
-    y: () => 30.3,
+    y: () => 30.56,
     reach: (o) => o.near < 48 && lookingAt(o),
     idle: (o) => { const b = o.L.body, k = o.age % 14; if (o.asleep) return; if (o.near < 45 && k > 9) { o.L.watchPlayer(); b.eyeUp = max(-0.5, b.eyeUp); } else { b.eye = 0; b.eyeUp = k > 7 && k < 7.6 ? 0.25 : 0; } return true; },
     pause: 0.8,
@@ -152,6 +153,7 @@ export const SCENES: Record<number, Scene> = {
   },
   // ------------------------------------------------------------ 10: at the violin maker's window
   10: {
+    posts: [[1.15, -0.8, 0.38, 2.6], [1.15, 0, 0.38, 2.6], [1.15, 0.8, 0.38, 2.6]],
     posture: 'proud', line: 'The violin in the window is tuned to it.',
     props: (S, _T, o) => {
       // A shallow bay with a lamp in it, and four violins on a rail.
@@ -168,6 +170,7 @@ export const SCENES: Record<number, Scene> = {
   },
   // ------------------------------------------------------------ 11: the book drop of the library
   11: {
+    posts: [[1.55, 0, 0.42, 1.3]],
     posture: 'stand', line: 'Returned wet. It was due in 1889.',
     props: (S, _T, o) => {
       const x = 1.55, g = 0x35617a; S.box(x, 0.62, 0, 0.62, 1.2, 0.8, g, M.GLOSS); S.box(x, 1.25, 0, 0.7, 0.08, 0.88, 0x28495c); S.box(x - 0.32, 0.92, 0, 0.03, 0.2, 0.62, 0x11202a); S.box(x, 0.03, 0, 0.7, 0.06, 0.88, 0x28495c);
@@ -188,21 +191,29 @@ export const SCENES: Record<number, Scene> = {
   },
   // ------------------------------------------------------------ 13: the wind tunnel on Halsted
   13: {
+    posts: [-1.4, -0.7, 0, 0.7, 1.4].flatMap((x) => [-0.7, 0, 0.7].map((z) => [x, z, 0.5, 6.4] as [number, number, number, number])),
     posture: 'swim', asleep: 'back', line: 'Indoor flying, by the half hour. It has been up there since Tuesday.',
     props: (S, _T, o) => {
       // A glass shaft in front of the wall, steel at the corners, a net at the bottom and light from above.
-      const h = 6.4, a = 1.7, b = 1.15, c = 0x39444c; for (const x of [-a, a]) for (const z of [-b, b]) S.box(x, h / 2, z, 0.1, h, 0.1, c, M.METAL); for (const y of [0.35, 3.2, h]) { for (const z of [-b, b]) S.box(0, y, z, a * 2, 0.1, 0.1, c, M.METAL); for (const x of [-a, a]) S.box(x, y, 0, 0.1, 0.1, b * 2, c, M.METAL); } S.box(0, 0.16, 0, a * 2.06, 0.32, b * 2.08, 0x2a3238); S.box(0, h + 0.08, 0, a * 2.06, 0.1, b * 2.08, 0x2a3238); S.box(0, h - 0.01, 0, a * 1.7, 0.03, b * 1.6, 0xdff2ff, M.LIT);
+      const h = 6.4, a = 1.7, b = 1.15, c = 0x39444c; for (const x of [-a, a]) for (const z of [-b, b]) { S.box(x, h / 2, z, 0.1, h, 0.1, c, M.METAL); S.box(x * 0.96, h / 2, z * 0.94, 0.03, h - 0.6, 0.03, 0xbfe6ff, M.LIT); } for (const y of [0.35, 4.3, h]) { for (const z of [-b, b]) S.box(0, y, z, a * 2, 0.1, 0.1, c, M.METAL); for (const x of [-a, a]) S.box(x, y, 0, 0.1, 0.1, b * 2, c, M.METAL); } S.box(0, 0.16, 0, a * 2.06, 0.32, b * 2.08, 0x2a3238); S.box(0, h + 0.08, 0, a * 2.06, 0.1, b * 2.08, 0x2a3238); S.box(0, h - 0.01, 0, a * 1.7, 0.03, b * 1.6, 0xdff2ff, M.LIT);
       const G = new Shape(); for (const z of [b, -b]) G.quad([-a, 0.35, z], [a, 0.35, z], [a, h, z], [-a, h, z], 0xffffff, 0, true); for (const x of [-a, a]) G.quad([x, 0.35, -b], [x, 0.35, b], [x, h, b], [x, h, -b], 0xffffff, 0, true); const g = new THREE.Mesh(geometry(G.done()), PANE); g.renderOrder = 6; o.at.add(g);
-      board(o, 1.7, 0.42, 0, 2.86, b + 0.07, -PI / 2, (c2, w, H) => { c2.fillStyle = '#12303f'; c2.fillRect(0, 0, w, H); text(c2, 'LEARN TO FLY', w / 2, H * 0.55, H * 0.66, '#f4f1e8'); }, 0.6);
+      board(o, 1.7, 0.42, 0, 0.72, b + 0.07, -PI / 2, (c2, w, H) => { c2.fillStyle = '#12303f'; c2.fillRect(0, 0, w, H); text(c2, 'LEARN TO FLY', w / 2, H * 0.55, H * 0.66, '#f4f1e8'); }, 0.6);
     },
     ready: (o) => { o.L.body.free = true; },
-    idle: (o, dt) => { const L = o.L, t = o.age; L.y = o.y + 2.1 + 0.55 * sin(t * 0.7) + 0.12 * sin(t * 2.9); L.a = o.s.a + 0.5 * sin(t * 0.33); L.v = 0.5; L.body.eyeUp = 0.25; L.body.eye = 0.3 * sin(t * 0.5); if (!o.asleep) { const r = (t % 16) / 5; L.body.want = { ...L.body.want, roll: r < 1 ? r * TAU : 0 }; if (r >= 1 && r < 1.1) L.body.settle(); L.body.flap = 0.3 + 0.3 * sin(t * 31) * sin(t * 7); }
+    idle: (o, dt) => { const L = o.L, t = o.age; L.y = o.y + 2.45 + 0.5 * sin(t * 0.7) + 0.12 * sin(t * 2.9); L.a = o.s.a + 0.5 * sin(t * 0.33); L.v = 0.5; L.body.eyeUp = 0.25; L.body.eye = 0.3 * sin(t * 0.5); if (!o.asleep) { const r = (t % 16) / 5; L.body.want = { ...L.body.want, roll: r < 1 ? r * TAU : 0 }; if (r >= 1 && r < 1.1) L.body.settle(); L.body.flap = 0.3 + 0.3 * sin(t * 31) * sin(t * 7); }
       audio.loop('hum', 0.12 * audio.near(L.x, L.z, 22), 1.3); if ((o.mind.w = (o.mind.w ?? 0) - dt) < 0 && o.near < 25) { o.mind.w = 0.12; o.g.fx.add(L.x + (random() - 0.5) * 1.6, o.y + 0.5, L.z + (random() - 0.5) * 2.4, 0, 6.5, 0, 0.85, 0.05, 0xe8f4fa, 0.3); } return true; },
     hello: (o) => { o.L.body.flap = 0; o.L.hold('swim', 4); },
     down: (o) => { const { L } = o, [x, z] = o.s.way[0], x0 = L.x, z0 = L.z; L.hold('stand', 3); L.leap([x0, o.y + 0.34, z0], 0, 1.3, () => { L.body.free = false; audio.play('door', audio.near(x0, z0, 30)); L.leap([x, o.ground(x, z, o.y + 0.3), z], 0.35, 1.1, () => o.walk()); }); },
   },
   // ------------------------------------------------------------ 14: the helicopter pad of the hospital
   14: {
+    props: (S, _T, o) => {
+      // The pad: a round slab that follows the lawn, a ring, and the H that was missing.
+      const W = o.g.world, up = (r: number, t: number, h: number) => { const x = cos(t) * r, z = sin(t) * r, [X, Z] = spot(o, x, z); return [x, W.surface(X, Z).y - o.y + h, z]; }, n = 40;
+      for (const [a, b, h, c, m] of [[0.01, 2.2, 0.05, 0xb4b2aa, M.CONCRETE], [2.2, 4.4, 0.05, 0xb0aea6, M.CONCRETE], [4.4, 6.6, 0.05, 0xb4b2aa, M.CONCRETE], [5.7, 6.0, 0.075, 0xf4f3ee, 0]] as const) for (let i = 0; i < n; i++) { const t = (i / n) * TAU, u = ((i + 1) / n) * TAU; S.quad(up(b, u, h), up(b, t, h), up(a, t, h), up(a, u, h), c, m, true); }
+      const flat = (x0: number, z0: number, x1: number, z1: number) => { const p = (x: number, z: number) => up(hypot(x, z), Math.atan2(z, x), 0.08); for (let i = 0; i < 6; i++) { const f = i / 6, g = (i + 1) / 6, L2 = (k: number): [number, number] => (x1 - x0 > z1 - z0 ? [x0 + (x1 - x0) * k, 0] : [0, z0 + (z1 - z0) * k]); const [xa, za] = L2(f), [xb, zb] = L2(g); if (x1 - x0 > z1 - z0) S.quad(p(xa, z1), p(xb, z1), p(xb, z0), p(xa, z0), 0xf4f3ee, 0, true); else S.quad(p(x0, zb), p(x1, zb), p(x1, za), p(x0, za), 0xf4f3ee, 0, true); } };
+      flat(-2.6, -2.1, 2.6, -1.3); flat(-2.6, 1.3, 2.6, 2.1); flat(-0.4, -1.3, 0.4, 1.3);
+    },
     posture: 'stand', line: 'No flights today. It has packed anyway.',
     ready: (o) => { thing(o, 'case', (S) => { const c = 0x7a4a2a; S.box(0, 0.19, 0, 0.16, 0.36, 0.52, c); for (const s of [-0.17, 0.17]) S.box(0, 0.19, s, 0.17, 0.37, 0.035, 0x4d2e1a); S.box(0, 0.4, 0, 0.025, 0.02, 0.15, 0x4d2e1a); for (const s of [-0.07, 0.07]) S.box(0, 0.385, s, 0.02, 0.04, 0.02, 0x4d2e1a); S.box(0.083, 0.24, 0.02, 0.004, 0.12, 0.16, 0xe9e2cf); S.box(0.085, 0.24, 0.02, 0.004, 0.05, 0.12, 0x3a7ca5); S.box(-0.083, 0.14, -0.1, 0.004, 0.1, 0.1, 0xd8a43a); }, { loose: true }); },
     idle: (o) => { const c = o.parts.case, [x, z] = spot(o, 0.55, 0.62); c.position.set(x, o.y, z); c.rotation.y = o.s.a + 0.2; if (o.asleep || o.near < 6) return; const b = o.L.body, k = o.age % 13; b.eye = k < 7 ? 0.7 * sin(o.age * 0.35) : 0; b.eyeUp = k < 7 ? 0.85 : 0; return true; },

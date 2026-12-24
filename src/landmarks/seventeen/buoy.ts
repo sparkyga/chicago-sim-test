@@ -38,7 +38,7 @@ export class Buoy {
 
   private update(dt: number) {
     if (!(dt > 0) || !this.top) return; const { g } = this, q = performance.now() / 1000, night = U.uNight.value, near = this.near, sway = 0.035 * sin(q * 1.1) + 0.02 * sin(q * 0.63), nod = 0.03 * sin(q * 0.87 + 1); this.top.rotation.set(sway, 0.3, nod); this.top.position.y = 0.05 * sin(q * 0.8);
-    const lit = q % 4 < 0.5; this.lamp!.visible = lit; const G = this.glow!; G.visible = lit && night > 0.3; const s = max(1.2, near * 0.012); G.scale.set(s, s, 1);
+    const lit = q % 4 < 0.5; this.lamp!.visible = lit; const G = this.glow!; G.visible = lit && night > 0.3; const s = max(1.2, near * 0.02); G.scale.set(s, s, 1);
     if ((this.bell -= dt) < 0) { this.bell = 2.6 + Math.random() * 5; const l = audio.near(LAST.at[0], LAST.at[1], 130); if (l > 0.01) for (const [f, v] of [[523, 0.05], [1246, 0.022], [1840, 0.012]]) audio.tone(f, v * l, 2.4, 'sine', 0, 0.004); }
     const p = this.pack; if (!p) return; const l = p.all[0], r = 0.95; l.x = LAST.at[0] - r * 0.72 + nod * -0.5; l.z = LAST.at[1] + r * 0.72; l.y = 0.47 + this.top.position.y; if (this.t === null) { l.a = PI; l.hold(near < 60 || night > 0.5 ? 'stand' : 'lie', 2); l.body.sleeps = near > 60 && night < 0.5; if (near < 45) l.watchPlayer(); else { l.body.eye = 0; l.body.eyeUp = 0.05; } }
     p.update(dt);

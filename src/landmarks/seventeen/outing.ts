@@ -20,6 +20,8 @@ export interface Scene {
   /** Asleep it lies down, unless the joke is that it does not. */ asleep?: PostureId;
   /** Things that belong to it, drawn around its place: x is the way it faces, z its right. `T` is seen from both sides. */
   props?: (S: Shape, T: Shape, o: Outing) => void;
+  /** It sits this much more to the left than its things. */ turn?: number;
+  /** What one bumps into: x, z, radius, height, in the same frame. */ posts?: [number, number, number, number][];
   /** Once, when everything is there. */ ready?: (o: Outing) => void;
   /** Every frame while it waits. True if it looks after the head itself. */ idle?: (o: Outing, dt: number) => boolean | void;
   /** In the moment somebody says hello. */ hello?: (o: Outing) => void;
@@ -49,14 +51,14 @@ export class Outing {
 
   constructor(readonly g: Game, readonly s: Stray, readonly scene: Scene, private done: (n: number) => void) {
     const [x, z] = s.at; this.y = g.world.surface(x, z).y; this.y = scene.y?.(this) ?? this.y;
-    this.pack = new Pack(g, [{ look: s.look, midi: s.midi }], x, this.y, z); this.L = this.pack.all[0]; this.L.put(x, this.y, z, s.a); this.root.add(this.pack.herd.mesh, this.at);
+    this.pack = new Pack(g, [{ look: s.look, midi: s.midi }], x, this.y, z); this.L = this.pack.all[0]; this.L.put(x, this.y, z, s.a + (scene.turn ?? 0)); this.root.add(this.pack.herd.mesh, this.at);
     this.at.position.set(x, this.y, z); this.at.rotation.y = s.a;
     if (scene.props) { const S = new Shape(), T = new Shape(); scene.props(S, T, this); if (S.v) this.at.add(solid(S)); if (T.v) this.at.add(solid(T, true)); }
     this.asleep = this.sleepy(); scene.ready?.(this); this.posture(30); this.L.pose(0.01); OUT.set(s.n, this);
   }
   private sleepy() { return U.uNight.value > 0.6; }
   posture(haste = 3) { this.L.hold(this.asleep ? this.scene.asleep ?? 'lie' : this.scene.posture, haste); this.L.body.sleeps = this.asleep; }
-  built(): Built { return { root: this.root, update: (dt) => this.update(dt), dispose: () => { this.scene.dispose?.(this); this.pack.dispose(); if (OUT.get(this.s.n) === this) OUT.delete(this.s.n); } }; }
+  built(): Built { const [x, z] = this.s.at, c = Math.cos(this.s.a), s = Math.sin(this.s.a), posts = (this.scene.posts ?? []).map(([u, v, r, h]) => ({ x: x + u * c + v * s, z: z - u * s + v * c, r, y0: this.y - 0.3, y1: this.y + h })); return { root: this.root, solids: { posts }, update: (dt) => this.update(dt), dispose: () => { this.scene.dispose?.(this); this.pack.dispose(); if (OUT.get(this.s.n) === this) OUT.delete(this.s.n); } }; }
   /** Somebody nearby says something about it. */
   say(who: string, text: string, v: Voice, at: XZ = this.s.at) { return talk(this.g, who, text, v, at); }
   /** The top of whatever is under a point near its own height. */

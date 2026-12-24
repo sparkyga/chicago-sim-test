@@ -31,6 +31,9 @@ export function seventeen(g: Game) {
   /** Something to add once it is off. */
   let after = 0;
   for (const s of STRAYS) g.sites.add({ id: `seventeen-${s.n}`, x: s.at[0], z: s.at[1], r: s.n === 2 ? 58 : s.n === 15 || s.n === 9 ? 150 : 120, build: () => (isHome(s.n) ? {} : new Outing(g, s, SCENES[s.n], met).built()) });
+  // Nothing of the map's stands where they stand: parked cars, bins, and one tree in front of the wind tunnel.
+  const clear = (n: number, r: number, o: Parameters<typeof g.world.clearing>[1]) => { const [x, z] = STRAYS[n - 1].at; g.world.clearing([[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]], o); };
+  for (const n of [1, 5, 8, 10, 11, 12, 17]) clear(n, n === 1 ? 3.6 : 2.2, { trees: false }); clear(13, 4.4, {}); clear(14, 5, { trees: false, furniture: false, cars: false, swept: true });
   // A save that is begun again brings them out again.
   let was = home().length;
 
