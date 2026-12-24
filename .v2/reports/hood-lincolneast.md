@@ -49,4 +49,4 @@ Scores are my own, 0 to 10, for the likeness with the photo from the street. "Be
 
 - `book` 4/4 and `fronts` 8/8. `houses` 3/4: the check for walls beside hand-made pieces still names four places in other parts (482.6,1608.5; 890.5,-2999.1; 1077.2,1950.5; 1558,1092.2), none in this one after the last fix.
 - `tests/tools/sweep.mjs` over the whole map, phases scan, flood, try and sum, before the last small pieces (eaves of the Shakespeare, gate of the Brighton): 17 places without a way out, all of them in enclosures. The phase `gaps` was not run.
-- Triangles close by, in a picture 720 pixels high: palace 5,900, St. Paul's 5,400, playground 7,000, Reebie 4,800; the high school is over the budget of 6,000 and was brought down from 13,500 to about 9,000 to 11,000. The Cobden and the College of Education were not counted.
+- Triangles close by, in a picture 720 pixels high: palace 5,900, St. Paul's 5,400, playground 7,000, Reebie 4,800; College of Education 4,700; two are over the budget of 6,000: the high school with 9,600 (it had 13,500) and the Cobden with 6,700.

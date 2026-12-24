@@ -13,13 +13,18 @@ export const COBDEN: XZ[] = [[818.23, -437.05], [818.5, -432.63], [819.56, -431.
 const up = (S: Shape, x: number, a: number, b: number, lo: number, hi: number, c: number, m = 0) => S.quad([x, lo, b], [x, lo, a], [x, hi, a], [x, hi, b], c, m);
 function shell(S: Shape, l: number) {
   up(S, 0, -l / 2, l / 2, G0, H, RED, B); up(S, 0.04, -l / 2, l / 2, -1, G0, ROCK, M.HEWN); S.box(0.12, G0, 0, 0.3, 0.3, l + 0.1, 0xa58472, CUT, 'k'); S.box(0.12, 15.5, 0, 0.26, 0.34, l + 0.1, DEEP, B, 'k'); S.box(0.26, 16.05, 0, 0.55, 0.26, l + 0.3, DEEP, B, 'k'); S.box(0.1, H - 0.1, 0, 0.36, 0.3, l + 0.1, DEEP, B, 'k');
-  const n = Math.floor(l / 0.55); for (let i = 0; i < n; i++) S.box(0.2, 15.8, -l / 2 + (l * (i + 0.5)) / n, 0.34, 0.28, 0.2, DEEP, 0, 'ktb');
+  const n = Math.floor(l / 0.8); for (let i = 0; i < n; i++) S.box(0.2, 15.8, -l / 2 + (l * (i + 0.5)) / n, 0.34, 0.28, 0.3, DEEP, 0, 'ktb');
+}
+/** Round-headed window for the row under the roof, flat: brick moulding, glass, two bars. */
+function round(S: Shape, y: number, z: number, w: number, h: number, lit: boolean) {
+  for (const [x, e, c, m] of [[0.03, 0.15, DEEP, CUT], [0.05, 0, 0x2f3a40, lit ? M.WINDOW : M.GLASS]] as const) { const r = w / 2 + e, s = y + h - w / 2; up(S, x, z - r, z + r, y, s, c, m); S.disc(x, s, z, r, 10, c, m); }
+  up(S, 0.07, z - w / 2, z + w / 2, y + h * 0.5 - 0.04, y + h * 0.5 + 0.04, FRAME); S.box(0.08, y - 0.08, z, 0.16, 0.16, w + 0.4, DEEP, CUT, 'k');
 }
 /** A pair of windows on each floor, rounded on the top one. */
-const pair = (S: Shape, z: number, i: number, wide = 1.05) => { for (const e of [0.75, -0.75]) { for (const y of [5.6, 9.1]) win(S, 0, y, z + e, wide, 2.25, { cols: 1, rows: 2, frame: FRAME, trim: DEEP, head: 0.24, lit: rnd(i * 7 + y + e) > 0.5 }); win(S, 0, 12.5, z + e, wide, 2.35, { arch: true, cols: 1, rows: 2, frame: FRAME, trim: DEEP, surround: 0.14, lit: rnd(i * 3 + e) > 0.6 }); } };
+const pair = (S: Shape, z: number, i: number, wide = 1.05) => { for (const e of [0.75, -0.75]) { for (const y of [5.6, 9.1]) win(S, 0, y, z + e, wide, 2.25, { cols: 1, rows: 2, frame: FRAME, trim: DEEP, head: 0.24, lit: rnd(i * 7 + y + e) > 0.5 }); round(S, 12.5, z + e, wide, 2.35, rnd(i * 3 + e) > 0.6); } };
 /** The same as a box that stands out from the wall over two floors, under a slope of copper. */
 function oriel(S: Shape, z: number, i: number) {
-  S.box(0.45, 8.35, z, 0.9, 6.7, 2.7, RED, B, 'kt'); S.quad([0, 12.4, z + 1.5], [1.1, 11.65, z + 1.5], [1.1, 11.65, z - 1.5], [0, 12.4, z - 1.5], COPPER, 0, true); S.box(0.5, 11.68, z, 1.1, 0.12, 2.95, DEEP); S.box(0.46, 8.45, z, 0.98, 0.7, 2.76, DEEP, B, 'k'); for (const e of [0.68, -0.68]) for (const y of [5.6, 9.1]) win(S, 0.9, y, z + e, 0.98, 2.2, { cols: 1, rows: 2, frame: FRAME, trim: DEEP, lit: rnd(i * 5 + y + e) > 0.5 }); for (const e of [0.75, -0.75]) win(S, 0, 12.7, z + e, 1, 2.2, { arch: true, cols: 1, rows: 2, frame: FRAME, trim: DEEP, surround: 0.14, lit: e > 0 });
+  S.box(0.45, 8.35, z, 0.9, 6.7, 2.7, RED, B, 'kt'); S.quad([0, 12.4, z + 1.5], [1.1, 11.65, z + 1.5], [1.1, 11.65, z - 1.5], [0, 12.4, z - 1.5], COPPER, 0, true); S.box(0.5, 11.68, z, 1.1, 0.12, 2.95, DEEP); S.box(0.46, 8.45, z, 0.98, 0.7, 2.76, DEEP, B, 'k'); for (const e of [0.68, -0.68]) for (const y of [5.6, 9.1]) win(S, 0.9, y, z + e, 0.98, 2.2, { cols: 1, rows: 2, frame: FRAME, trim: DEEP, lit: rnd(i * 5 + y + e) > 0.5 }); for (const e of [0.75, -0.75]) round(S, 12.7, z + e, 1, 2.2, e > 0);
 }
 const store = (S: Shape, z: number, w: number) => { up(S, 0.08, z - w / 2, z + w / 2, 0.2, 3.7, 0x2b2422); up(S, 0.11, z - w / 2 + 0.15, z + w / 2 - 0.15, 0.7, 2.9, 0x33403f, M.WINDOW); up(S, 0.11, z - w / 2 + 0.15, z + w / 2 - 0.15, 3.05, 3.55, 0x6e2f2a); for (const e of [-1, 0, 1]) up(S, 0.13, z + (e * w) / 3.2 - 0.04, z + (e * w) / 3.2 + 0.04, 0.7, 2.9, 0x2b2422); };
 export function cobden(k: Kit) {
