@@ -201,10 +201,10 @@ g.marks.push({ id: 'races', title: 'Races', pins: () => list, line: () => course
 
 `g.music` (`src/game/soundtrack.ts`) plays songs from `public/music` by itself, chosen by place, hour, weather and what the player does. How songs are written: `music/README.md`. What a module can tell it:
 
-- An act says what kind of moment it is with `music: 'fish' | 'game' | 'race' | 'ride' | 'walk'`, or `'none'` for silence. Without it the title of the act decides. A race of `g.races` is noticed by itself: it cuts in with a song that has a beat.
+- An act says what kind of moment it is with `music: 'fish' | 'game' | 'race' | 'ride' | 'walk'`, or `'none'` for silence. Without it `game` or the title of the act decides. A race of `g.races` is noticed by itself: it cuts in with a song that has a beat. Whoever runs something that is not an act pushes a question to `g.music.ask`, which gives one of these words or nothing.
 - A place with music of its own calls `audio.own()` every frame while that music can be heard. The song that plays fades out, and the next one waits.
 - A record lying around: `g.music.discs` lists the songs that have to be found, `g.music.unlock(id)` puts one into the journal and plays it. It gives false if it was known already.
-- `g.hud.line` and the sounds `fanfare`, `level`, `found`, `organ`, `cheer` and `thunder` make the music step back by themselves.
+- `g.hud.line` and the sounds `fanfare`, `level`, `found`, `organ`, `cheer` and `thunder` make the music step back by themselves. Anybody else calls `g.music.deck.duck?.(seconds)`: 5 dB lower for that long.
 - In the tests `sim.game.music.box` is the chooser (`now`, `wait`, `play(id)`, `next`, `stop`) and `deck.state` says what is heard. Without a browser nothing is played: `new Soundtrack(game, deck, random)` takes a stand-in.
 
 ## Races

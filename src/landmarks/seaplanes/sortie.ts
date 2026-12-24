@@ -31,6 +31,8 @@ interface Plan {
   board?: string[];
   /** Id of the small game this is. */
   game?: string;
+  /** For the soundtrack, if it is not simply a small game. */
+  music?: Act['music'];
 }
 
 /** A short flight in a plane that is lent, whether it is unlocked or not: a lesson, a landing, a minute of tricks. */
@@ -45,7 +47,7 @@ export class Sortie {
     if (!o.game) keys.push(key('KeyH', 'H', 'Smoke'));
     keys.push(key('KeyE', 'E', 'Leave'), key('KeyV', 'V', 'View'));
     this.keys = keys;
-    this.act = { title, keys, drives: true, run: 'Faster', why: 'You are flying', ...(o.game ? { game: o.game } : {}), update: (dt) => this.update(dt), view: (dt, cam) => this.o.view?.(dt, cam) ?? false, cancel: () => this.stop() };
+    this.act = { title, keys, drives: true, run: 'Faster', why: 'You are flying', ...(o.game ? { game: o.game } : {}), ...(o.music ? { music: o.music } : {}), update: (dt) => this.update(dt), view: (dt, cam) => this.o.view?.(dt, cam) ?? false, cancel: () => this.stop() };
     if (o.board) this.board = new Board(g.hud.root, o.board);
     if (o.news) G.pilot.onNews.push(o.news);
     document.body.classList.add('sortie');

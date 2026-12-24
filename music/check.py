@@ -239,7 +239,7 @@ def score(t, r):
         v = VOICES[p.voice]
         if min(ms) < v["lo"] - 2 or max(ms) > v["hi"] + 2:
             r.say("compass", False, f"{p.name}: {theory.name(min(ms))} to {theory.name(max(ms))}, the {p.voice} goes from {theory.name(v['lo'])} to {theory.name(v['hi'])}")
-        if p.level >= -3 and p.voice not in SUSTAIN and not p.broken and (q := melody(t, p)):
+        if p.level >= -3 and not p.broken and (q := melody(t, p)):
             r.say("line", q["leap"] < 0.35 and q["onward"] < 4 and q["breath"] < (t.meter * 5 if t.kind == "calm" else 99),
                   f"{p.name}: {theory.name(q['low'])} to {theory.name(q['high'])}, highest in bar {q['peak']:.0f} of {t.bars:g}, {q['step']:.0%} steps, {q['leap']:.0%} wide leaps ({q['onward']} go on the same way), silent {q['rest']:.0%}, longest phrase {q['breath']:.0f} beats", soft=True)
             same, by = doubled(t, p.name, ns)
@@ -321,11 +321,11 @@ def sound(t, x, r, facts=None):
     r.say("end", tail < -58 and end.max() < lufs - 14, f"last second {end.max():.0f} LUFS, last sample {tail:.0f} dB")
     r.say("start", 20 * np.log10(np.abs(x[:, :441]).max() + 1e-9) < -40, f"begins at {20 * np.log10(np.abs(x[:, :441]).max() + 1e-9):.0f} dB")
     if facts:
-        h = facts["heard"]
+        h = facts["*heard"]
         lost = [k for k, v in h.items() if v < 0.12 and k not in t.excused]
         r.say("covered", not lost, "  ".join(f"{k} {v:.2f}" for k, v in h.items()), soft=True)
-        d = facts["leaned"]
-        r.say("held", facts["held"] < (7 if t.kind == "groove" else 4), f"the limiter presses single peaks down by {facts['held']:.1f} dB at most: more is heard as a gulp")
+        d = facts["*leaned"]
+        r.say("held", facts["*held"] < (7 if t.kind == "groove" else 4), f"the limiter presses single peaks down by {facts['*held']:.1f} dB at most: more is heard as a gulp")
         r.say("leaned", np.abs(d).max() < 2.95, f"the master moved the balance by {d.min():+.1f} to {d.max():+.1f} dB", soft=True)
     return s, o, oref, b, ref
 
@@ -404,7 +404,7 @@ def picture(t, path, ns, M, x=None, got=None, facts=None):
         s.graph(X, 1040, 560, 170, [(got[4], DIM), (got[3], COLORS[0])], -55, 0, (-40, -20, -10))
         s.text(X + 6, 1042, "balance 31 Hz to 16 kHz in thirds, grey is the reference", DIM, 11)
         if facts:
-            for i, (k, v) in enumerate(facts["heard"].items()):
+            for i, (k, v) in enumerate(facts["*heard"].items()):
                 yy = 1044 + i * 15
                 s.text(X + 610, yy, f"{k}", col.get(k, INK), 11)
                 s.d.rectangle((X + 700, yy + 3, X + 700 + 160 * v, yy + 11), fill=col.get(k, INK))
