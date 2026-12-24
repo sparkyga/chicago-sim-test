@@ -24,14 +24,20 @@ export class Visitor {
   update(dt: number) {
     const T = this.T, g = T.g; if (dt <= 0) return; if (this.here) { this.play(dt); return; }
     if (g.quests.at('table') < 2 || g.quests.has('table') || T.inside || g.races.on || !T.out.list.length) return;
-    if (!this.hand) { this.make ??= handmade(true); const t0 = performance.now(); let r = this.make.next(); while (!r.done && performance.now() - t0 < 3) r = this.make.next(); if (r.done) { this.hand = new Hand(r.value, { ...g.store.data.look, skin: 'tan' }, WOOL); this.hand.big.visible = false; T.sky.add(this.hand.big); } return; }
+    if (!this.hand) { this.form(3); return; }
     if ((this.wait -= dt) > 0) return; this.wait = 0.25;
     // From below, close enough, and for a good second.
     // What one sees of it is its near side: a point in front of it, at two heights. Its own walls would hide what lies behind them.
     const P = g.player, near = T.out.list.find((p) => { const dx = P.x - p.x, dz = P.z - p.z, d = hypot(dx, dz), h = thing(p.id).high, r = Math.max(...thing(p.id).solid.map((l) => Math.abs(l[2]) + l[4])) + 5, k = min(1, r / (d || 1)); return p.mesh && d > 40 && d < 400 && P.y < p.y + h * 0.5 && [0.85, 0.5].some((q) => seen(g, p.x + dx * k, p.y + h * q, p.z + dz * k, 4)); });
     this.look = near && !g.act ? this.look + 0.25 : 0; if (near && this.look >= 1.5) this.begin(near);
   }
+  /** Model the hand, for so many milliseconds. */
+  private form(ms: number) {
+    const T = this.T, t0 = performance.now(); this.make ??= handmade(true); let r = this.make.next(); while (!r.done && performance.now() - t0 < ms) r = this.make.next();
+    if (r.done) { this.make = null; this.hand = new Hand(r.value, { ...T.g.store.data.look, skin: 'tan' }, WOOL); this.hand.big.visible = false; T.sky.add(this.hand.big); }
+  }
   begin(p: Placed) {
+    if (!this.hand) this.form(1e9);
     const P = this.T.g.player; this.p = p; this.a0 = p.a; this.t = 0; this.look = 0;
     // The arm comes from behind the thing and from the side, so that whoever stands here sees all of it.
     this.from = Math.atan2(p.z - P.z, p.x - P.x) + 0.95;

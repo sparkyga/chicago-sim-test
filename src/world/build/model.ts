@@ -39,7 +39,7 @@ function around(r: P[]): [number, number, number, number, number] {
 /** `coarse` is for phones: longer rows, fewer corners, no sheds. */
 export function buildModel(p: Pack, coarse: boolean): ModelGeo {
   const a = p.a, { bp0, pr0, rv0, vxy, pz0, pz1, bseed } = a, n = bp0.length - 1, rows: Box[] = [], xz: number[] = [], h: number[] = [], k: number[] = [], idx: number[] = [];
-  const BIG = coarse ? 4000 : 2600, HIGH = coarse ? 45 : 34, ROW = coarse ? 30 : 24, LEAST = coarse ? 110 : 80;
+  const BIG = coarse ? 5200 : 3000, HIGH = coarse ? 45 : 34, ROW = coarse ? 60 : 30, LEAST = coarse ? 130 : 85;
   const prism = (r: P[], top: number, seed: number, foot = 0) => {
     const o = h.length, m = r.length, t = Math.min(255, Math.round(top * 2));
     for (const y of [0, 1]) for (const [x, z] of r) { xz.push(Math.round(x * 20), Math.round(z * 20)); h.push(Math.round((y ? top : foot) * 100)); k.push(y * 255, seed & 255, t, 0); }
@@ -72,7 +72,7 @@ export function buildModel(p: Pack, coarse: boolean): ModelGeo {
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const q of grid.get(key(o.x + i * cell, o.z + j * cell)) ?? []) {
       const e = rows[q]; if (used[q] || e === o) continue;
       const dx = e.x - o.x, dz = e.z - o.z, u = dx * c + dz * s, v = dz * c - dx * s, gap = u - o.u - e.u, over = Math.min(o.v, v + e.v) - Math.max(-o.v, v - e.v);
-      if (u > 0 && gap < (coarse ? 17 : 15) && gap > -5 && over > (coarse ? 0.7 : 0.8) * Math.min(o.v, e.v) && Math.abs(e.h - o.h) < (coarse ? 12 : 7) && Math.abs(Math.sin(e.a - o.a)) < 0.2 && u < bd) { bd = u; best = q; }
+      if (u > 0 && gap < (coarse ? 24 : 16) && gap > -5 && over > (coarse ? 0.7 : 0.8) * Math.min(o.v, e.v) && Math.abs(e.h - o.h) < (coarse ? 12 : 7) && Math.abs(Math.sin(e.a - o.a)) < 0.2 && u < bd) { bd = u; best = q; }
     }
     return best;
   };
@@ -84,7 +84,7 @@ export function buildModel(p: Pack, coarse: boolean): ModelGeo {
     const c = Math.cos(o.a), s = Math.sin(o.a); let u0 = 1e9, u1 = -1e9, v0 = 0, v1 = 0, top = 0, w = 0;
     for (const e of row) { const dx = e.x - o.x, dz = e.z - o.z, u = dx * c + dz * s, v = dz * c - dx * s; u0 = Math.min(u0, u - e.u); u1 = Math.max(u1, u + e.u); v0 += (v - e.v) * e.u; v1 += (v + e.v) * e.u; top += e.h * e.u; w += e.u; }
     v0 /= w; v1 /= w;
-    if (row.length < 3 && (u1 - u0) * (v1 - v0) < (coarse ? 620 : 230)) return; // sheds and lone cottages
+    if (row.length < 3 && top / w < 20 && (u1 - u0) * (v1 - v0) < (coarse ? 1000 : 260)) return; // sheds and lone cottages
     prism(([[u0, v0], [u1, v0], [u1, v1], [u0, v1]] as P[]).map(([u, v]) => [o.x + u * c - v * s, o.z + u * s + v * c]), top / w, o.s);
   });
   return { xz: new Int16Array(xz), h: new Uint16Array(h), k: new Uint8Array(k), idx: new Uint32Array(idx) };
