@@ -4,6 +4,7 @@ import { boot, pause, suite } from './boot.mjs';
 import { fresh, SCENES, take } from './scenes.mjs';
 import { runs } from '../../src/landmarks/jobs/run';
 import { BLOWN } from '../../src/landmarks/jobs/dibs';
+import * as plan from '../../src/landmarks/wrigley/plan';
 
 const t = suite('both'), s = await boot({ radius: 200, save: { xp: 1e5, door: true, keys: ['beach', 'hamlin', 'walsh'] } }), { game: G, player: P, world: W, store } = s, A = G.avatar, T = G.trains, R = runs(G);
 /** Drawn in the hands or held in the arms. What is put away for a while still belongs to the player, but is not in sight. */
@@ -54,6 +55,9 @@ for (const [one, f] of Object.entries(FIRST)) for (const [two, g] of Object.entr
     const l = []; if (G.act) l.push('busy'); if (R.current) l.push(`the clock of ${R.current.name}`); if (A.carrying) l.push('something in the arms'); if (A.held) l.push('something in the hand'); if (G.garage.riding) l.push('on a vehicle'); if (l.length) left.push(`${name}: ${l.join(', ')}`);
   } catch (e) { fails.push(`${name}, ${step}: ${e.message.slice(0, 200)}`); await home(); }
 }
+// Out of a building by the map, and at once on a bike.
+{ const [x, z] = plan.at(39.5, 24); let no = 0; for (let k = 0; k < 6; k++) { await s.put(x, z, 0, 6); s.run(0.3 + k * 0.023); const was = !!G.inside; G.arrive(-364.4, -3120, Math.PI / 2); s.tap('Digit1'); if (!was || !G.garage.riding) no++; G.garage.forget(); }
+  t.ok(!no, `whoever comes out of the ballpark by the map gets a bike at once${no ? `, but not ${no} of 6 times` : ''}`); }
 t.ok(!fails.length, `${Object.keys(FIRST).length} things to carry or to time, each with ${Object.keys(SECOND).length} others${some(fails)}`);
 t.ok(!wrong.length, `nothing stays in the hands where hands are needed${some(wrong)}`);
 t.ok(!left.length, `a teleport ends all of it${some(left)}`);
