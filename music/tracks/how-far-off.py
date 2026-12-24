@@ -22,8 +22,8 @@ d = t.part("tom", level=-6, hall=-2, sky=-5, length=0.55)
 def flash(beat, high, gap, low=None, near=0.0, drum=None):
     """High notes at a beat, a quiet count, and after `gap` beats what comes from below."""
     p.chord(0, high, 3.0, .44 + .22 * near, .05, beat)
-    for i in range(1, gap):
-        n.note(0, high.split()[-1], .4, .30 + .02 * (i % 5 == 0) + .2 * near, beat + i)
+    for i in range(5, gap, 5):
+        n.note(0, high.split()[-1], 1.2, .34 + .2 * near, beat + i)
     if low:
         p.chord(0, low, 5.0, .40 + .44 * near, .04, beat + gap)
         if gap > 1:  # and once more the flash, softly: now it belongs
