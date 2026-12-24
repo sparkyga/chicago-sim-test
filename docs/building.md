@@ -171,6 +171,8 @@ Parts that shows, quests and small games share. The program says who builds what
 - A secret has `secret: true`, no pin, and a `hint` that the journal shows after `g.quests.hint(id)`, once somebody has come close.
 - A film on a canvas: every scene is a function of the beat that draws one picture and remembers nothing. So a slow phone leaves out pictures and not sound, and a tool can draw any of them. `landmarks/dryer/film.ts` has 17 of them and a pen for cloth, thread and buttons (`cloth.ts`); what stays the same is drawn once (`kept`) or three times (`stamp`) and then laid down. Set `act.game` for as long as it runs: a phone then has its screen for the picture, and news waits.
 
+- A train with a car of its own: `line.flat(run, t)` says which car of a run is a flatcar (`trains/flatcar.ts`), `ride.deck` what one can do on it: where feet can be, seats, what E does between stops, a pose. What rides on it is a `Month` (`trains/flat/month.ts`), one file for each; put it into `MONTHS`. Everything in it is in the frame of the car: x ahead, z to the right, y up from the rails, planks at `FLOOR`. A `Scene` tells it in every frame how hard the curve throws (`curve`), the stops, the seconds since and until, and where the player is. What has to be the same when the train comes back into sight follows from `tr.t`, not from memory. `rides(S)` is the material for things on it, `Worn` puts clothes and instruments on bones and `Loose` moves small things, each in one draw call. `flatcar-months.sim.mjs` plays them.
+
 A whole one, with a goose. `tests/sim/kit.sim.mjs` plays it:
 
 ```ts
