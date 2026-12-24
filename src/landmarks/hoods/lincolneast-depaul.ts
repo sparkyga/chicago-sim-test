@@ -16,7 +16,7 @@ const dark = (S: Shape, y: number, z: number, w: number, h: number, n: number, l
 const lean = (S: Shape, y: number, z: number, w: number, h = 0.95) => { const d = 0.5, a = z - w / 2, b = z + w / 2; S.quad([0.06, y, b], [0.06, y, a], [d, y + h, a - 0.2], [d, y + h, b + 0.2], LIME, CUT); for (const [e, s] of [[a, -0.2], [b, 0.2]]) S.quad([0, y, e], [0.06, y, e], [d, y + h, e + s], [0, y + h, e + s], LIME, CUT, true); S.box(d / 2, y + h + 0.1, z, d + 0.1, 0.22, w + 0.55, LIME, CUT, 'k'); };
 export function education(k: Kit) {
   const { p } = house(k, { ring: EDU, y: 6.05, h: H, wall: ROSE, side: ROSE, to: [[-1, 0], [0, -1], [0, 1], [1, 0]], parapet: 0.9, coping: LIME, roof: 0xb5b2a8 }, (S, l, i, q) => {
-    up(S, 0, -l / 2, l / 2, G0, H, ROSE, B); up(S, 0.02, -l / 2, l / 2, -1, G0, LIME, CUT); S.box(0.1, 0.35, 0, 0.2, 0.7, l, 0xc4baa2, CUT, 'k'); if (l < 3) return;
+    up(S, 0, -l / 2, l / 2, G0, H, ROSE, B); up(S, 0.02, -l / 2, l / 2, -1, G0, LIME, CUT); if (i !== 2) S.box(0.1, 0.35, 0, 0.2, 0.7, l, 0xc4baa2, CUT, 'k'); if (l < 3 || i === 2) return; // the houses next door stand a hand's breadth from the south wall
     if (i > 4) { // the corner
       for (const f of [0, 1]) dark(S, G0 + 0.95 + f * F, 0, 3, 2.9, 3, rnd(i + f) > 0.4); lean(S, H - 1.15, 0, l - 0.5); for (const y of [G0 + 2, G0 + 3.4, G0 + F + 1.6, G0 + F + 3]) S.box(0.03, y, 0, 0.08, 0.12, l, LIME, CUT, 'k'); return;
     }
