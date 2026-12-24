@@ -8,10 +8,10 @@ const shots = [], snap = async (p, name) => { await p.evaluate(() => sim.draw())
 const ten = (p) => p.evaluate(async () => { (await import('/src/game/emotes.ts')).EMOTES.length = 10; });
 /** Sixteen more, some of them locked, one a secret, one that keeps quiet until it is earned. */
 const more = async (p) => p.evaluate(async () => {
-  const { EMOTES } = await import('/src/game/emotes.ts'), names = ['Stretch', 'Bow', 'Facepalm', 'Lean back', 'Push-ups', 'Jumping jacks', 'Air guitar', 'Zombie', 'Look at the phone', 'Salsa', 'Point at the sky', 'Laugh'];
-  names.forEach((name, i) => EMOTES.splice(8, 0, { id: `x${i}`, name, icon: EMOTES[(i * 3 + 1) % 8].icon, pose: EMOTES[i % 8].pose, motion: EMOTES[i % 8].motion, length: 1 }));
-  EMOTES.splice(3, 0, { id: 'sock', name: 'Sock', icon: EMOTES[1].icon, pose: EMOTES[0].pose, motion: EMOTES[0].motion, need: { quest: 'dibs', text: 'Respect the lawn chair' } }, { id: 'hold', name: 'Hold it', icon: EMOTES[2].icon, pose: EMOTES[0].pose, motion: EMOTES[0].motion, need: { quest: 'movie', hush: true } }, { id: 'ork', name: 'Ork', icon: EMOTES[4].icon, pose: EMOTES[0].pose, motion: EMOTES[0].motion, need: { quest: 'zoo', text: '???' } }, { id: 'last', name: 'Last', icon: EMOTES[5].icon, pose: EMOTES[0].pose, motion: EMOTES[0].motion, need: { xp: 1e6, text: 'A million XP' } });
-  window.W = sim.game.wheel; window.hub = () => document.querySelector('.hub').textContent; window.onRing = () => [...document.querySelectorAll('.ring button:not(.turn):not([hidden])')].map((b) => b.getAttribute('aria-label'));
+  const { EMOTES } = await import('/src/game/emotes.ts'), real = EMOTES.splice(10).length, names = ['Stretch', 'Bow', 'Facepalm', 'Lean back', 'Push-ups', 'Jumping jacks', 'Air guitar', 'Zombie', 'Look at the phone', 'Salsa', 'Point at the sky', 'Laugh'];
+  names.forEach((name, i) => EMOTES.splice(8, 0, { id: `x${i}`, name, icon: EMOTES[(i * 3 + 1) % 8].icon, motion: EMOTES[0].motion, length: 1 }));
+  EMOTES.splice(3, 0, { id: 'sock', name: 'Sock', icon: EMOTES[1].icon, motion: EMOTES[0].motion, need: { quest: 'dibs', text: 'Respect the lawn chair' } }, { id: 'hold', name: 'Hold it', icon: EMOTES[2].icon, motion: EMOTES[0].motion, need: { quest: 'movie', hush: true } }, { id: 'ork', name: 'Ork', icon: EMOTES[4].icon, motion: EMOTES[0].motion, need: { quest: 'zoo', text: '???' } }, { id: 'last', name: 'Last', icon: EMOTES[5].icon, motion: EMOTES[0].motion, need: { xp: 1e6, text: 'A million XP' } });
+  window.real = real; window.W = sim.game.wheel; window.hub = () => document.querySelector('.hub').textContent; window.onRing = () => [...document.querySelectorAll('.ring button:not(.turn):not([hidden])')].map((b) => b.getAttribute('aria-label'));
   window.shut = () => { W.close(); sim.game.emote = null; sim.advance(0.05); };
   return EMOTES.length;
 });

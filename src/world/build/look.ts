@@ -229,7 +229,7 @@ export function floors(L: Look, shop: boolean, rec: number, H: number, flat = tr
   const st = L.style, top = st === STYLE.FRAME ? 0.4 : 0.8, tall = st === STYLE.INDUSTRIAL || st === STYLE.CIVIC || st === STYLE.BIGBOX ? 5.4 : 4.3;
   if (st === STYLE.CHURCH) return { n: 1, h: Math.max(4, H - L.b0 - 1.4), x: 0 };
   const h = shop ? H - SHOP_H - top : Math.max(2, H - L.b0 - top), n = Math.max(1, rec) - (shop ? 1 : 0);
-  let u = h / Math.max(1, n) > tall ? Math.max(1, Math.round(h / (tall - 0.9))) : h / Math.max(1, n) < 2.45 ? Math.max(1, Math.floor(h / 2.7)) : Math.max(1, n);
+  let u = h / Math.max(1, n) > tall ? Math.max(1, Math.round(h / (st === STYLE.TOWER_CONCRETE ? 2.62 : tall - 0.9))) : h / Math.max(1, n) < 2.45 ? Math.max(1, Math.floor(h / 2.7)) : Math.max(1, n);
   if (shop && h < 2.3) u = 0;
   u = Math.min(u, 60);
   if (!u) return { n: 1, h: Math.max(2.2, h), x: 0 };
