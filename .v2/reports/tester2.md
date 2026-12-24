@@ -2,6 +2,8 @@
 
 24 December, 13:30 to 16:20 UTC. Round 1 on 66d6f6f8, round 2 on the common branch of about 15:05, round 3 (18 suites) on 6b82c65c. All with the software renderer, two or three suites at once.
 
+Round 1: 43 of 56 suites passed at once. Of the 13 others 6 failed on something real or outdated, 6 only because the machine was busy or out of memory, 1 is open. Round 2 (22 suites: those that had failed, except `street`, and those near what was merged): all pass, `map` after one more repair. Round 3: 18 of 18.
+
 ## Mended in the game
 
 - **Lakefront sprint** (`rides`). The rebuilt seats of the Chess Pavilion stand across the trail and stopped every bike, so the sprint could not be won. Route and paving go around them, Walt sits 1 m farther out. 91.7 s with Shift, 142.8 s without; the limit is 120.
