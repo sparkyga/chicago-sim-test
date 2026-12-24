@@ -696,7 +696,7 @@ body:not(.is-touch) .w1360.aloft:not(:has(.ask:not([hidden]))) .mid { bottom: au
 /* A low window: the card takes the place of the search, and what one can press stays in sight while the rest scrolls. */
 @media (max-height: 520px) {
   .mapview:has(.spot:not([hidden])) .find { visibility: hidden; }
-  .mapview:has(.shows:not([hidden])) :is(.find, .legend, .osm) { visibility: hidden; }
+  .mapview:has(.shows:not([hidden])) :is(.find, .legend, .osm, .here) { visibility: hidden; }
   .mapview .spot { bottom: 12px; max-height: calc(100% - 24px); }
   .mapview .spot:not([hidden]) ~ .legend { display: none; }
   .spot .row:not(.more) { position: sticky; bottom: -16px; z-index: 1; margin: 6px -18px 0; padding: 6px 18px 8px; background: var(--paper); }
