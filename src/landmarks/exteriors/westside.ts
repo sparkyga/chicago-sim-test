@@ -61,6 +61,20 @@ export function holsteinPool(k: Kit) {
 /** What leads up to the front door: a walk from the sidewalk, lamps and benches. */
 export function holsteinWalk(k: Kit) { ribbon(k, [[-2911, -175], [-2911, -173.9], [-2913, -173.5], [-2919, -173.6], [-2928, -176.4], [-2940.6, -177.2]], 2.4); for (const [x, z] of [[-2914.6, -175.1], [-2907.4, -175.1]]) globe(k.at(x, z), 3.2); }
 
+/** The dog run in Walsh Park: gravel behind a fence, two gates so that nobody slips out, a hydrant that never had water. */
+const RUN: XZ[] = [[-1514.1, 641.1], [-1515.76, 643.2], [-1515.57, 646.1], [-1513.34, 647.5], [-1509.51, 653.55], [-1507.98, 656.7], [-1507.21, 660.25], [-1506, 673.8], [-1505.29, 676.2], [-1503.07, 678.6], [-1500.79, 680.5], [-1497.37, 681.5]];
+export function dogRun(k: Kit) {
+  const p = k.at(-1501, 660), D = p.draw, T = new Shape(), at = (z: number) => { let i = 0; while (i < RUN.length - 2 && RUN[i + 1][1] < z) i++; const [a, b] = [RUN[i], RUN[i + 1]]; return a[0] + (b[0] - a[0]) * Math.min(1, Math.max(0, (z - a[1]) / (b[1] - a[1]))); }, wall = (z: number) => -1494.35 + ((z - 640.62) / 43) * 1.73;
+  field(k, p, at, wall, 641.1, 681.5, 0xcbbb9c, M.ROCK, 0.07); field(k, p, () => -1496.95, () => -1494.9, 681.5, 685.8, 0xc3bcad, CUT);
+  const h = 1.5, steel = 0x2b3134, mesh = (a: XZ, b: XZ, gate = false) => { const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2.6)), v = (t: number, u: number) => { const x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t; return [x - p.x, k.ground(x, z) + u - p.y, z - p.z]; }; for (let i = 0; i < n; i++) { const q = v(i / n, 0), r = v((i + 1) / n, 0); D.beam(q, v(i / n, h), 0.06, steel); D.beam(v(i / n, h), v((i + 1) / n, h), 0.045, steel); D.beam(v(i / n, 0.06), v((i + 1) / n, 0.06), 0.03, steel); T.quad(v(i / n, 0.05), v((i + 1) / n, 0.05), v((i + 1) / n, h), v(i / n, h), 0x3a4144, M.CHAINLINK); if (!gate) p.fence(q[0], q[2], r[0], r[2], Math.min(q[1], r[1]) - 0.3, Math.max(q[1], r[1]) + h); } D.beam(v(1, 0), v(1, h), 0.06, steel); };
+  for (let i = 0; i + 1 < RUN.length; i++) mesh(RUN[i], RUN[i + 1]); mesh([-1494.35, 640.62], RUN[0]); mesh([-1494.35, 640.62], [-1492.62, 683.6]); mesh([-1492.62, 683.6], [-1494.85, 683.45]); mesh([-1494.85, 683.45], [-1494.93, 685.8]); mesh([-1497.37, 681.5], [-1496.95, 685.8]); mesh([-1496.95, 685.8], [-1496.6, 686.75], true); mesh([-1497.3, 681.6], [-1496.9, 680.7], true); // the gates stand open
+  const m = solid(T, true); m.position.set(p.x - k.x, p.y - k.y, p.z - k.z); k.extra.push(m);
+  { const [x, z] = [3.3, -5], y = p.under(x, z), red = 0xc4382c; D.cyl(x, z, y - 0.1, y + 0.08, 0.2, 0.19, 10, red); D.cyl(x, z, y + 0.08, y + 0.56, 0.125, 0.12, 10, red); D.ball(x, y + 0.58, z, 0.145, 0.13, 0.145, 10, red); D.cyl(x, z, y + 0.68, y + 0.76, 0.04, 0.035, 6, 0xe6c14a); for (const e of [1, -1]) D.tube([[x, y + 0.4, z + e * 0.1], [x, y + 0.4, z + e * 0.22]], [0.06, 0.065], 8, 0xe6c14a); p.post(x, z, 0.18, y, y + 0.7); }
+  for (const [x, z, a] of [[5.6, -13, Math.PI], [6.3, 6, Math.PI]] as const) { const y = p.under(x, z); p.frame(x, y, z, a); for (const e of [0.75, -0.75]) { D.box(0, 0.2, e, 0.42, 0.42, 0.07, steel, 0, 'b'); D.beam([-0.2, 0.4, e], [-0.3, 0.86, e], 0.05, steel); } for (let i = 0; i < 4; i++) D.box(-0.16 + i * 0.12, 0.44, 0, 0.1, 0.04, 1.8, 0x7f8a86); for (let i = 0; i < 3; i++) D.box(-0.225 - i * 0.03, 0.56 + i * 0.13, 0, 0.035, 0.1, 1.8, 0x7f8a86); p.bump(-0.32, 0.25, -0.9, 0.9, 0, 0.5); p.frame(); }
+  const b = k.at(-1498.4, 686.2, -Q), E = b.draw; for (const e of [0.62, -0.62]) { E.beam([0, -0.1, e], [0, 1.75, e], 0.07, 0x3c2c1e, M.BOARDS); b.post(0, e, 0.08, 0, 1.7); } E.box(0, 1.25, 0, 0.06, 0.8, 1.4, 0x24382a);
+  b.board(1.34, 0.74, (c, W, H) => { box(c, 0, 0, W, H, '#2f4a35'); write(c, 'DOG PARK', W / 2, H * 0.24, W * 0.72, H * 0.26, '#f2ead2', { weight: 900 }); ['Dogs run. People stand around.', 'Close both gates.'].forEach((t, i) => write(c, t, W / 2, H * (0.55 + i * 0.22), W * 0.86, H * 0.12, '#d9cfae', { font: SANS, weight: 600 })); }, 0.036, 1.25, 0, { px: 170 });
+}
+
 /** Wicker Park: a low brick house with cut corners under a tiled roof, and a lantern in the middle. */
 const WICKER: XZ[] = [[-2233.93, 1320.38], [-2233.76, 1337.15], [-2230.73, 1340.06], [-2227.54, 1339.94], [-2227.55, 1341.16], [-2230.93, 1344.48], [-2230.96, 1348.75], [-2227.78, 1351.52], [-2223.2, 1351.41], [-2223.22, 1353.54], [-2213.02, 1353.32], [-2213.0, 1351.64], [-2208.58, 1351.52], [-2205.36, 1348.35], [-2205.47, 1343.92], [-2208.8, 1340.85], [-2208.79, 1339.48], [-2206.5, 1339.49], [-2203.28, 1336.47], [-2203.45, 1319.87], [-2206.47, 1316.95], [-2231.02, 1317.5]];
 export function wickerHouse(k: Kit) {
@@ -98,15 +112,18 @@ export function globe(p: Place, h = 3.5) {
   const D = p.draw, c = 0x23282a; D.cyl(0, 0, -0.1, 0.18, 0.24, 0.22, 8, c, G); D.tube([[0, 0.18, 0], [0, 0.5, 0], [0, 0.72, 0], [0, 0.8, 0]], [0.17, 0.13, 0.12, 0.085], 8, c, G); D.cyl(0, 0, 0.8, h, 0.078, 0.06, 8, c, G); D.tube([[0, h, 0], [0, h + 0.1, 0], [0, h + 0.2, 0]], [0.07, 0.13, 0.12], 8, c, G);
   D.tube([[0, h + 0.18, 0], [0, h + 0.3, 0], [0, h + 0.46, 0], [0, h + 0.6, 0], [0, h + 0.7, 0], [0, h + 0.76, 0]], [0.13, 0.21, 0.22, 0.15, 0.06, 0.05], 10, 0xfff1d2, M.LAMP); D.ball(0, h + 0.8, 0, 0.045, 0.06, 0.045, 6, 0xe9e2cf); p.post(0, 0, 0.17, -0.1, h);
 }
+/** Ground cover between two lines that run south, each given as x at z, in pieces that follow the grid of the ground so that it lies flat on it. */
+function field(k: Kit, p: Place, west: (z: number) => number, east: (z: number) => number, z0: number, z1: number, color: number, code: number, up = 0.03) {
+  const v = (x: number, z: number) => [x - p.x, k.ground(x, z) + up - p.y, z - p.z], fit = (x: number, z: number) => Math.min(east(z), Math.max(west(z), x)), Z = [z0]; for (let z = Math.floor(z0 / 2) * 2 + 2; z < z1; z += 2) Z.push(z); Z.push(z1);
+  for (let j = 0; j + 1 < Z.length; j++) { const [a, b] = [Z[j], Z[j + 1]]; for (let x = Math.floor(Math.min(west(a), west(b)) / 2) * 2; x < Math.max(east(a), east(b)); x += 2) { const q = [fit(x, b), fit(x + 2, b), fit(x + 2, a), fit(x, a)]; if (q[1] - q[0] + q[2] - q[3] > 0.05) p.draw.quad(v(q[0], b), v(q[1], b), v(q[2], a), v(q[3], a), color, code); } }
+}
 /** The square at the Polish Triangle: brick underfoot, trees in low iron fences, lamps. */
 const TRIANGLE: XZ[] = [[-1434.9, 1805.6], [-1434.9, 1834.95], [-1401.2, 1834.95], [-1401.6, 1833.9]];
 /** Trees of the map that stand inside a box, as world x, z. */
 function treesIn(k: Kit, x0: number, z0: number, x1: number, z1: number): XZ[] { const c = k.g.world.chunkAt((x0 + x1) / 2, (z0 + z1) / 2), out: XZ[] = []; k.look((x0 + x1) / 2, (z0 + z1) / 2); if (c) for (let o = 0; o < c.trees.length; o += 16) { const x = c.x0 + c.trees[o + 12], z = c.z0 + c.trees[o + 14]; if (c.trees[o + 5] > 0.5 && x > x0 && x < x1 && z > z0 && z < z1) out.push([x, z]); } return out; }
 export function triangle(k: Kit) {
   const p = k.at(k.x, k.z, 0, k.y), D = p.draw, [A, , B, E] = TRIANGLE, v = (x: number, z: number, up = 0.03) => [x - k.x, k.ground(x, z) + up - k.y, z - k.z], east = (z: number) => (z > E[1] ? B[0] : A[0] + ((E[0] - A[0]) * (z - A[1])) / (E[1] - A[1]));
-  // In rows that follow the grid of the ground, so that the bricks lie flat on it.
-  const Z = [A[1]]; for (let z = Math.ceil(A[1] / 2) * 2; z < B[1]; z += 2) Z.push(z); Z.push(B[1]);
-  for (let j = 0; j + 1 < Z.length; j++) { const [z0, z1] = [Z[j], Z[j + 1]], a = east(z0), b = east(z1), X = [A[0]]; for (let x = Math.ceil(A[0] / 2) * 2; x < a - 0.2; x += 2) X.push(x); for (let i = 0; i + 1 < X.length; i++) D.quad(v(X[i], z1), v(X[i + 1], z1), v(X[i + 1], z0), v(X[i], z0), BRICKS, M.BRICK); const x = X[X.length - 1]; D.quad(v(x, z1), v(Math.max(a, Math.min(b, x + 2)), z1), v(a, z0), v(x, z0), BRICKS, M.BRICK); for (let u = Math.max(a, Math.min(b, x + 2)); u < b - 0.05; u += 2) D.quad(v(u, z1), v(Math.min(b, u + 2), z1), v(a, z0), v(a, z0), BRICKS, M.BRICK); }
+  field(k, p, () => A[0], east, A[1], B[1], BRICKS, M.BRICK);
   // Pavement in front of the stairs, where the map has a strip of gravel.
   for (let i = 0; i < 3; i++) D.quad(v(-1440, 1826 + i * 2), v(-1434.9, 1826 + i * 2), v(-1434.9, 1824 + i * 2), v(-1440, 1824 + i * 2), 0xd8d1c4, CUT);
   for (const [x, z] of treesIn(k, A[0] + 0.6, A[1], B[0], B[1] - 0.6)) { if (x > east(z) - 0.8) continue;
