@@ -13,9 +13,9 @@ put(old);
 { const d = new Store().data; t.ok(Object.keys(old).every((k) => JSON.stringify(d[k]) === JSON.stringify(old[k])), 'a save of version 1 comes back whole'); }
 
 // Damage of every kind.
-const bad = { ...old, xp: 'many', hoods: ['Lake View', 4, null, 'Lake View'], places: {}, quests: { lride: 'yes', talk: 5 }, best: { hoops: 'seven', tennis: 9, golf: null }, look: { skin: 7, hair: 'bun' }, at: { x: 1, z: null, yaw: 0 }, pin: { x: 3 }, camera: 'third', far: { foot: null, wheels: 'x' }, counts: { a: {}, b: 2 }, fish: { casts: 'x', kinds: [], junk: 4 } };
+const bad = { ...old, xp: 'many', hoods: ['Lake View', 4, null, 'Lake View'], places: {}, quests: { lride: 'yes', talk: 5 }, best: { hoops: 'seven', tennis: 9, golf: null }, look: { skin: 7, hair: 'bun' }, at: { x: 1, z: null, yaw: 0 }, pin: { x: 3 }, camera: 'third', far: { foot: null, wheels: 'x' }, counts: { a: {}, b: 2 }, fish: { casts: 'x', kinds: null, junk: [], got: 4 } };
 put(bad);
-{ const d = new Store().data, all = [...Object.values(d.best), ...Object.values(d.counts), ...Object.values(d.far), ...Object.values(d.quests)]; t.ok(d.xp === 0 && d.hoods.join() === 'Lake View' && d.places.length === 0 && d.at === null && d.pin === null && d.camera.foot === 'first' && all.every(Number.isFinite) && d.best.tennis === 9 && d.counts.b === 2, `what is broken falls back, the rest stays (${JSON.stringify([d.best, d.counts, d.far, d.quests])})`); }
+{ const d = new Store().data, all = [...Object.values(d.best), ...Object.values(d.counts), ...Object.values(d.far), ...Object.values(d.quests)]; t.ok(d.xp === 0 && d.hoods.join() === 'Lake View' && d.places.length === 0 && d.at === null && d.pin === null && d.camera.foot === 'first' && all.every(Number.isFinite) && d.best.tennis === 9 && d.counts.b === 2 && JSON.stringify([d.fish.kinds, d.fish.junk, d.fish.got, d.fish.casts]) === '[{},{},{},0]', `what is broken falls back, the rest stays (${JSON.stringify([d.best, d.counts, d.far, d.quests])})`); }
 { const odd = ['', 'null', '[]', '{', '7', '"x"', '{"v":2}', JSON.stringify(old).slice(0, 200)], r = odd.map((q) => { put(q); try { return new Store().data.xp; } catch (e) { return String(e); } }); t.ok(r.every((q) => q === 0), `half a save starts afresh (${r})`); }
 
 // No room: it says so once, goes on, and writes as soon as there is room.

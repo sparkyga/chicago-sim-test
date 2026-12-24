@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 import './ui/style.css';
 import { audio } from './core/audio';
-import { Input } from './core/input';
+import { Input, typing } from './core/input';
 import { readLayout } from './core/keys';
 import { Live } from './core/live';
 import { Store } from './core/save';
@@ -194,6 +194,20 @@ async function boot() {
       addEventListener('popstate', () => { if (!started) return; guard(); if (menu.isOpen) menu.close(); else menu.open('help'); });
       hud.onStart = ((start) => (fresh: boolean) => { if (!started) guard(); start(fresh); })(hud.onStart);
     }
+    // A phone switches its screen off after half a minute without a touch, in the middle of a train ride or a film. Not while somebody plays,
+    // or has until a few minutes ago.
+    let awake: { release(): Promise<void>; released: boolean } | null = null, asked = false, touched = 0;
+    for (const t of ['pointerdown', 'keydown'] as const) addEventListener(t, () => { touched = performance.now(); }, { capture: true, passive: true });
+    const lamp = () => {
+      const want = started && !document.hidden && (input.padded || performance.now() - touched < 6 * 60000), lock = (navigator as unknown as { wakeLock?: { request(t: 'screen'): Promise<NonNullable<typeof awake>> } }).wakeLock;
+      if (!want) { if (awake) { void awake.release().catch(() => {}); awake = null; } return; }
+      if (!lock || asked || (awake && !awake.released)) return;
+      asked = true;
+      lock.request('screen').then((w) => { awake = w; }, () => {}).finally(() => { asked = false; });
+    };
+    setInterval(lamp, 5000);
+    // The keyboard of an iPhone can leave the page shifted when it goes.
+    addEventListener('focusout', () => setTimeout(() => { if (!typing(document.activeElement)) scrollTo(0, 0); }, 60));
     // Phones: no page zoom, no long-press menus over the picture.
     for (const t of ['gesturestart', 'gesturechange']) addEventListener(t, (e) => e.preventDefault(), { passive: false });
     stage.renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());

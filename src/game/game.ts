@@ -472,12 +472,12 @@ export class Game {
   }
 
   private markT = 0;
-  /** Height of the platform, bridge, floor or roof underfoot, or null on plain ground, in the water and in the air. */
+  /** Height of the platform, bridge, floor or roof underfoot, or of the ground indoors. Null in the open, in the water and in the air. */
   private get high(): number | null {
     const P = this.player, W = this.world, y = this.garage.riding && !this.garage.walking ? this.garage.current!.y : P.y;
     if (this.garage.flying || (this.garage.walking && !P.grounded)) return null;
     const f = W.floor(P.x, P.z, y + 0.3);
-    return (f.kind === 'deck' || f.kind === 'roof') && Math.abs(f.y - y) < 0.3 ? Math.round(f.y * 100) / 100 : null;
+    return (f.kind === 'deck' || f.kind === 'roof' || (f.kind === 'ground' && this.rooms.at(P.x, y + 1, P.z))) && Math.abs(f.y - y) < 0.3 ? Math.round(f.y * 100) / 100 : null;
   }
   /** Remember where the player is, for the next visit. */
   private mark() {
@@ -486,12 +486,12 @@ export class Game {
     this.store.data.at = { x: Math.round(P.x * 10) / 10, z: Math.round(P.z * 10) / 10, yaw: Math.round(P.yaw * 100) / 100, ...(y === null ? {} : { y }) };
     this.store.touch();
   }
-  /** Is there still something to stand on where the player was, up on a platform or a roof? Gives its height. */
+  /** Is there still something to stand on where the player was, up on a platform or a roof, or in a room? Gives its height. */
   perch(x: number, z: number, y: number | undefined): number | null {
     const W = this.world;
     if (y === undefined || !W.inPlay(x, z) || W.enclosed(x, z)) return null;
     const f = W.floor(x, z, y + 0.6);
-    return (f.kind === 'deck' || f.kind === 'roof') && Math.abs(f.y - y) < 0.6 && !W.collision.blocked(x, z, f.y + 0.6, f.y + HEIGHT) && W.ceiling(x, z, f.y + 0.6) >= f.y + HEIGHT ? f.y : null;
+    return f.kind !== 'water' && Math.abs(f.y - y) < 0.6 && !W.collision.blocked(x, z, f.y + 0.6, f.y + HEIGHT) && W.ceiling(x, z, f.y + 0.6) >= f.y + HEIGHT ? f.y : null;
   }
 
   /** Count distance by way of travel, with a little XP for it. */

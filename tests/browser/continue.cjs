@@ -31,6 +31,9 @@ const { open, suite } = require('./lib.cjs');
   // Wading boat on the lake, as before.
   await p.evaluate(async () => { sim.garage.forget(); await sim.teleport(2500, 500, 0); sim.garage.summon('boat'); hold(['KeyW'], 2); sim.advance(2.2); }); r = await again();
   t.ok(r.riding === 'boat' && r.off < 12, `on the lake one is in the boat (${r.riding}, ${r.off.toFixed(0)} m off)`);
+  // Indoors, also where the floor is as low as the street: the rows of the Music Box.
+  await stand(-1138, -3320, 7.9); r = await again(); const inside = await p.evaluate(() => !!sim.game.rooms.at(sim.player.x, sim.player.y + 1, sim.player.z));
+  t.ok(inside && r.off < 1 && r.free, `who leaves in the middle of a film comes back to it (${say(r)})`);
   // A save of version 1 has whole metres and no height.
   r = await again({ at: { x: -459, z: -3018, yaw: 0.3 }, ride: '' }); t.ok(r.off < 5 && r.kind === 'ground' && r.free, `a save of version 1 comes back on the street (${say(r)})`);
   // What was underfoot is no longer there: the street, not the air.

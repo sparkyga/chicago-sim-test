@@ -87,7 +87,12 @@ function check(q: any): Save | null {
     const a = q[k];
     if (a === undefined || a === null || typeof a !== (b === null ? 'object' : typeof b) || Array.isArray(a) !== Array.isArray(b)) continue;
     if (Array.isArray(b)) fresh[k] = [...new Set(a.filter((e: unknown) => typeof e === 'string'))];
-    else if (typeof b === 'object' && b) { for (const [n, v] of Object.entries(a)) if (typeof v === typeof ((b as unknown as Record<string, unknown>)[n] ?? v) && (typeof v !== 'number' || Number.isFinite(v)) && !(NUMBERS.has(k) && typeof v !== 'number')) fresh[k][n] = v; } else fresh[k] = a;
+    else if (typeof b === 'object' && b) {
+      for (const [n, v] of Object.entries(a)) {
+        const w = (b as unknown as Record<string, unknown>)[n] ?? (NUMBERS.has(k) ? 0 : v);
+        if (typeof v === typeof w && (typeof v !== 'number' || Number.isFinite(v)) && (typeof w !== 'object' || (v && !Array.isArray(v)))) fresh[k][n] = v; // a list would lose its names when it is written
+      }
+    } else fresh[k] = a;
   }
   const d = fresh as unknown as Save;
   if (!Number.isFinite(d.xp) || d.xp < 0) d.xp = 0;
