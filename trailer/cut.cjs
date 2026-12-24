@@ -35,7 +35,7 @@ async function piece(c) {
   const colour = ['-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709'];
   if (draft) await run([...put, ...sound, '-c:v', 'copy', '-movflags', '+faststart', film]);
   else { // in two passes, as good as the size allows
-    const rate = Math.floor((Number(opt('mb', '90')) * 8000) / S - 232), log = path.join(seg, 'pass'), x = ['-c:v', 'libx264', '-preset', 'slow', '-tune', 'animation', '-b:v', `${rate}k`, '-maxrate', `${rate * 3}k`, '-bufsize', `${rate * 6}k`, '-profile:v', 'high', ...colour, '-r', String(FPS), '-passlogfile', log];
+    const rate = Math.min(20000, Math.floor((Number(opt('mb', '90')) * 8000) / S - 232)), log = path.join(seg, 'pass'), x = ['-c:v', 'libx264', '-preset', 'slow', '-tune', 'animation', '-b:v', `${rate}k`, '-maxrate', `${rate * 3}k`, '-bufsize', `${rate * 6}k`, '-profile:v', 'high', ...colour, '-r', String(FPS), '-passlogfile', log];
     await run([...put, '-an', ...x, '-pass', '1', '-f', 'null', '-']); await run([...put, ...sound, ...x, '-pass', '2', '-movflags', '+faststart', film]);
   }
   console.log(`${film}, ${(fs.statSync(film).size / 1e6).toFixed(1)} MB${sound.length ? '' : ', silent'}`);
