@@ -10,6 +10,9 @@ One section per round, the newest first. Faults that belong to a builder who is 
 - Whoever closed the page in the middle of a race on a lent jet ski came back swimming in the lake: the save kept a vehicle that is not unlocked. A lent one is not kept any more, and one comes back in the motorboat.
 - `docs/building.md` had the marks of an unfinished merge in it, on the common branch and on nine others. Taken out, and `tests/data.test.mjs` looks for such marks in every file.
 - The journal drew a half full bar beside "Down on the star, not played yet", because it read "Bronze at 50 of 100" as progress.
+- Volleyball was played through a cab parked on the court. It is put away now, as at bags, golf and the plate.
+- While a game, a ride or a flight had the player, the open tutorial kept its box in the picture; on a phone it covered the player's own figure at volleyball. It waits now and goes on afterwards.
+- On short phones the thumb stick lay over the "Start" button of a race.
 - The list of places (now about 300) asked the clock and made garbage for every one of them in every frame. On a machine where the updates alone take 12 ms no place was ever built; now one is in every frame.
 
 ### Suites
@@ -41,6 +44,7 @@ A step of the game takes 0.5 to 1.6 ms (0.5 to 2.5), makes 6 to 118 KB of garbag
 
 ### Open
 
+- hoops, tennis: a cab or a bus parked on the court stays there and one plays through it. Call `g.garage.makeRoom((x, z) => metres to the court)` where the game begins (new in `src/game/garage.ts`, taken over from the lawn games, volleyball uses it), then add the scene to the list in `tests/sim/both.sim.mjs` ("a cab parked on the ground of a game"). To see it: cab onto a court, E, begin the game.
 - animals: about once in fifty arrivals a squirrel sits at the edge of a road (-2246, 1258) or a pigeon stands in a wall of a station (-316, -2204). That is why `animals` fails now and then. I look again once your branch is merged.
 - vehicles: the picture of the jetpack in the garage and the figure in the air have flat yellow flames.
 

@@ -162,6 +162,7 @@ export class Volley {
     this.on = l; this.t = 0; this.flip = false; this.down = ''; this.let.t = 9; this.closed = 0;
     this.row = S.counts[MINE] ?? 0; this.stats = { kills: 0, saves: 0, best: 0, long: 0 };
     this.foot = S.camera.foot; P.autoRun = false;
+    g.garage.makeRoom((x, z) => { const [u, w] = l.f.local(x, z); return max(abs(u) - l.p.half - 3, abs(w) - WIDE - 3); });
     this.cam.k = 0; this.cam.p.copy(C.position); this.cam.q.copy(C.quaternion); this.cam.side = this.sideways; this.cam.x = this.cam.z = this.cam.push = 0;
     // The friend sits down for the player, Joss and the others stay.
     if (l.idle === 'break' && g.locals.figure(this.local)) l.joss.put(...JOSS_AT(l.p), faceOf(l.p));

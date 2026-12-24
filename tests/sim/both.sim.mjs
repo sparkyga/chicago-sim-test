@@ -64,6 +64,13 @@ for (const [one, f] of Object.entries(FIRST)) for (const [two, g] of Object.entr
 // The tutorial is still open when a game begins: its next step waits, out of the picture, and comes back afterwards.
 { let task; G.hud.setTask = (q) => { task = q; }; G.tutorial.begin(); await take(s, 'Pick up the ball', 224.7, -167.2, { r: 9 }); s.run(0.5); const busy = !!G.act, during = task; s.hold(['KeyE'], 0.3); s.run(0.5);
   t.ok(busy && during === null && !G.act && G.tutorial.running && task?.i === 0, `the tutorial steps aside for a game and goes on after it (${during ? 'still shown' : 'hidden'}, then ${task ? `step ${task.i + 1}` : 'nothing'})`); G.tutorial.stop(false); await home(); }
+// Somebody drives a cab onto the ground of a game, gets out and plays: the cab is put away, or they would play through it.
+{ const stays = []; for (const id of ['volleyserve', 'bags', 'bat']) { // one more for every game that learns it, see Garage.makeRoom
+    await SCENES[id](s); s.run(1); const [x, z, yaw] = [P.x, P.z, P.yaw]; G.leaveAct(); s.run(0.5); await fresh(s, x + 14, z + 6); G.garage.summon('cab'); s.run(0.3);
+    const v = G.garage.current, away = G.garage.forget; if (!v) { stays.push(`${id}: no cab`); continue; } v.place(x - Math.sin(yaw) * 3, W.surface(x, z).y, z - Math.cos(yaw) * 3, 0.3); P.x = v.x; P.z = v.z; s.run(0.2); s.tap('KeyE'); s.run(0.5);
+    G.garage.forget = function () { if (!/fresh/.test(new Error().stack)) away.call(this); }; try { await SCENES[id](s); s.run(1); } finally { G.garage.forget = away; } // the scene clears the street itself, but not this time
+    if (G.garage.current === v) stays.push(id); s.input.clear(); G.leaveAct(); s.run(0.3); }
+  t.ok(!stays.length, `a cab parked on the ground of a game is put away when it begins${some(stays)}`); await home(); }
 t.ok(!fails.length, `${Object.keys(FIRST).length} things to carry or to time, each with ${Object.keys(SECOND).length} others${some(fails)}`);
 t.ok(!wrong.length, `nothing stays in the hands where hands are needed${some(wrong)}`);
 t.ok(!left.length, `a teleport ends all of it${some(left)}`);
