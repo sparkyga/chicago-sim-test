@@ -131,7 +131,7 @@ Driving, darker, sixteenths. Cuts sit well every 2 s.
 | 2:07.0 | 127 | 3810 | 63.3 | 3 | seaplane |
 | 2:10.0 | 130 | 3900 | 65.1 | 2 | around the pylon |
 | 2:12.0 | 132 | 3960 | 66.1 | 2 | the clock stops |
-| 2:13.0 | 133 | 3990 | 66.3 | 2 | the medal lands |
+| 2:12.9 | 132.9 | 3987 | 66.2.8 | 2 | the medal lands |
 
 ## Quests: 2:14.0 to 2:34.0, bars 67 to 77
 

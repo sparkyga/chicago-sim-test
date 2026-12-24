@@ -125,9 +125,10 @@ const SHOTS = {
   '1103-edge': [...run('water', [0, 0.22], [2, 0.18]), ...p(0.1, 'creak', 0.3, -0.1), ...every(0.15, 0.95, 0.36, (t, i) => hiss(t, i % 2 ? 0.15 : -0.15, 700, 0.8, 0.12, 0.16, 0, 0.04, 'bandpass', 420)), ...thud(1.0, 0.25, 0.1), ...FISH],
 };
 
+const found = (e) => e[2][0] === 'found', all = (e) => e[1] !== 'loop';
 /** What the game does not know about and the film needs, on top of the list of a filmed shot. The times are read off the clips. */
 const MORE = {
-  '101-lake': SHOTS['101-lake'], '104-roofs': SHOTS['104-roofs'], '203-run': gull(1.2, 0.6, 0.5), '204-jump': [...whoosh(0.5, 0.4, 0.6), ...p(0.93, 'land', 1)],
+  '101-lake': SHOTS['101-lake'], '104-roofs': SHOTS['104-roofs'], '203-run': gull(1.2, 0.6, 0.5), '204-jump': [...whoosh(0.1, 0.4, 0.6), ...p(0.55, 'land', 1)],
   '206-dive': [...whoosh(0.15, 0.9, 0.7, 900, 400), ...p(1.1, 'splash', 1.6), ...hiss(1.11, 0, 180, 0.7, 0.5, 0.5, 0, 0.01, 'lowpass')], '207-swim': SHOTS['207-swim'],
   '208-ladder': [...p(0.05, 'splash', 0.5), ...hiss(0.35, -0.1, 2600, 0.6, 0.1, 0.9, 0, 0.05), ...every(0.9, 1.5, 0.13, (t) => tone(t, 0.1, rnd(900, 1500), 0.03, 0.04, 'sine', 0, 0.003, 1900))],
   '302-pin': SHOTS['302-pin'], '303-route': SHOTS['303-route'], '306-skip': whoosh(0.5, 1.4, 0.9, 260, 2600), '506-pigeons': wings(0.5, 1.45, 1.1), '808-journal': SHOTS['808-journal'], '1001-look': SHOTS['1001-look'],
@@ -140,12 +141,18 @@ const MORE = {
   '601-bat': [...whoosh(1.7, 0.3, 0.3, 500, 900), ...p(2.12, 'cheer', 1)], '603-glove': p(1.1, 'cheer', 0.5),
   '802-stars': p(0.5, 'click', 1.6), '803-projector': SHOTS['803-projector'], '809-secret': SHOTS['809-secret'], '901-summer': [...bird(0.4, 1, 0.5), ...bird(1.3, 1, -0.5, 3800)], '902-rain': [...p(0.1, 'step-water', 0.8), ...p(0.8, 'step-water', 0.8)],
   '1002-photo': SHOTS['1002-photo'], '1005-phone': SHOTS['1005-phone'],
+  '102-street': [...bird(0.3, 1, -0.5), ...bird(1.4, 0.8, 0.5, 3900)], '103-house': [...bird(0.5, 1, 0.5, 3700), ...bird(2.1, 0.9, -0.4)], '202-stride': whoosh(1.35, 0.35, 0.5),
+  '209-bench': [...p(0.36, 'step-wood', 0.8), ...hiss(0.4, 0, 600, 0.8, 0.08, 0.25), ...bird(0.9, 0.8, 0.5)], '307-wrigley': p(0.1, 'cheer', 0.5), '401-garage': SHOTS['401-garage'],
+  '406-hotdog': SHOTS['406-hotdog'].filter(all), '408-platform': p(1.4, 'chime', 0.7), '501-walt': [...p(1.1, 'click', 1), ...babble(1.3, 8, 118, 1), ...p(2.4, 'step-wood', 0.5, 0.5)],
+  '502-order': [...babble(0.1, 4, 210, 1, 0.2), ...babble(1.05, 4, 210, 1, 0.2)], '503-wheel': [...p(0.1, 'pop', 0.9), ...p(0.45, 'click', 1), ...p(0.8, 'click', 1.4), ...whoosh(0.85, 0.35, 0.4)], '504-back': [...whoosh(0.05, 0.3, 0.3), ...babble(0.3, 2, 240, 0.9, 0.3)],
+  '508-pond': [...wings(0.4, 1.35, 0.5), ...[0.12, 0.5, 0.68, 1.1].flatMap((t, i) => tone(t, i % 2 ? 0.4 : -0.4, 430 + (i % 3) * 30, 0.1, 0.12, 'sawtooth', 0, 0.01, 340, [1100, 3]))], // flamingos
+  '614-pinball': [...[0.23, 0.43, 0.77, 1, 1.2, 1.35].flatMap((t, i) => pin(t, 1, i % 2 ? 0.3 : -0.3)), ...thud(0.73, 0.6, 0.3)], '616-rush': SHOTS['616-rush'], '618-best': [...p(0.2, 'cheer', 0.6), ...p(1, 'fanfare', 0.8), ...thud(1, 0.7)],
+  '801-marquee': SHOTS['801-marquee'].filter((e) => e[2][0] !== 'step'), '805-dryer': SHOTS['805-dryer'].filter((e) => e[1] === 'loop'), '903-fall': SHOTS['903-fall'].filter((e) => e[1] === 'hiss'), '904-snow': SHOTS['904-snow'].filter((e) => e[1] === 'loop'), '906-now': p(0.1, 'click', 1.4), '1003-song': SHOTS['1003-song'],
   '1004-screen': SHOTS['1004-screen'], '1103-edge': [...p(0.3, 'creak', 0.3, -0.4), ...every(0.35, 1.15, 0.36, (t) => hiss(t, -0.4, 700, 0.8, 0.12, 0.16, 0, 0.04, 'bandpass', 420)), ...FISH],
 };
 /** What the game played and the film does not want: people one cannot see, messages that are not in the picture, and in the cinema the game's own film music. */
-const found = (e) => e[2][0] === 'found', all = (e) => e[1] !== 'loop';
 const SKIP = {
-  '104-roofs': all, '802-stars': all, '803-projector': all, '404-moped': found, '611-fish': found, '613-putt': found, '409-inside': (e) => e[2][0] === 'step-gravel' || (e[1] === 'tone' && e[2][0] > 2000),
+  '104-roofs': all, '802-stars': all, '803-projector': all, '404-moped': found, '611-fish': found, '612-ice': found, '613-putt': found, '502-order': (e) => e[2][0] === 'nope', '409-inside': (e) => e[2][0] === 'step-gravel' || (e[1] === 'tone' && e[2][0] > 2000),
   '416-up': (e) => ['pop', 'land'].includes(e[2][0]), '901-summer': (e) => e[2][0] === 'chime',
 };
 
