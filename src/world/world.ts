@@ -39,7 +39,7 @@ export interface Chunk {
   doors: Float32Array;
   raw: Record<string, Arr>;
   /** What of it is there, bits of WANT. */
-  has: number; /** Fences and sheds of its yards, when they came later. */ more: Solids | null;
+  has: number;
   /** Street furniture, rails and railings: hidden far away, and without shadows at a middle distance. */
   props: THREE.Mesh | null;
   /** Walls and roofs, and how much of their index is left once cornices, crests and awnings are too far away to see. */
@@ -322,7 +322,7 @@ export class World {
     const c = this.chunks.get(k); if (!c) return;
     c.has |= want;
     this.green.near(k, r, c.x0, c.z0, c.group);
-    if (want & WANT.GREEN) { c.more = { prisms: [], segs: yardSegs(r.yards.segs, c.x0, c.z0), posts: posts(r.posts, c.x0, c.z0) }; this.collision.add(c.more); }
+    if (want & WANT.GREEN) { const more = { prisms: [], segs: yardSegs(r.yards.segs, c.x0, c.z0), posts: posts(r.posts, c.x0, c.z0) }; this.collision.add(more); c.solids.segs.push(...more.segs); c.solids.posts.push(...more.posts); } // fences and sheds
     this.stats.buildMs += r.ms;
   }
 
@@ -525,7 +525,7 @@ export class World {
     this.collision.add(solids);
     const float = this.afloat(x0, z0);
     const c: Chunk = {
-      i, j, x0, z0, group, solids, has: want, more: null, props, walls, trees: r.trees.m, raw: r.keep, buildings: r.keep.bstyle?.length ?? 0,
+      i, j, x0, z0, group, solids, has: want, props, walls, trees: r.trees.m, raw: r.keep, buildings: r.keep.bstyle?.length ?? 0,
       cls: (r.keep.cls as Uint8Array) ?? null, pl: (r.keep.pl as Int16Array) ?? null,
       doors: r.doors, H: new HeightGrid(r.keep.hgt as Int16Array), level: float.length ? docked(float) : null, decks: r.decks && new DeckGrid(r.decks, x0, z0),
     };
@@ -543,7 +543,7 @@ export class World {
     c.group.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
     this.green.remove(k);
     this.cars.remove(k);
-    this.collision.remove(c.solids); if (c.more) this.collision.remove(c.more);
+    this.collision.remove(c.solids);
     this.chunks.delete(k);
     this.setMask(k, 0);
   }
