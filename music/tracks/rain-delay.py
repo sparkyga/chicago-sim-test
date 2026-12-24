@@ -13,6 +13,7 @@ t.chords("| Abmaj9 | . | Fm9 | . | Dbmaj9 | . | Eb9sus4 | . |")
 t.chords("| Cm7 | . | Dbmaj9 | . | Bbm11 | . | Eb9sus4 | . |")
 t.section("far away", 20)
 t.chords("| Emaj9 | . | C#m9 | . | Emaj9 | . | Dbmaj9 | Eb9sus4 |")
+t.into("E major", 20, 26)
 t.section("it stops", 28)
 t.chords("| Abmaj9 | . | Fm9 | . | Dbmaj9 | . | Abmaj9 | . | Dbmaj9 | . |")
 

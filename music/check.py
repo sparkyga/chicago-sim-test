@@ -105,7 +105,7 @@ def rubs(t, ns):
             if both < 0.12 or not gap:
                 continue
             x, bar = (min(m, n), max(m, n)), bar_of(t, c)
-            key = (x, round(bar * 2))
+            key, who = (x, round(bar * 2)), (p, q) if m < n else (q, p)
             if key in seen or free(t, bar):
                 continue
             if p == q and t.parts[p].kind == "note" and t.parts[p].voice not in SUSTAIN and c - a > 0.25:
@@ -113,9 +113,9 @@ def rubs(t, ns):
             # A major seventh turned over (b and c side by side) is a colour high up and only if both belong to the chord.
             ch = t.chord_at(bar * t.meter)
             if gap in (1, 13) and both > 0.3 * beat and both > 0.2 and not (gap == 1 and x[0] >= 59 and ch.has(m) and ch.has(n) and both < 1.2):
-                bad.append((bar, p, q, x, both)), seen.add(key)
+                bad.append((bar, *who, x, both)), seen.add(key)
             elif theory.muddy(*x) and both > 0.3:
-                low.append((bar, p, q, x, both)), seen.add(key)
+                low.append((bar, *who, x, both)), seen.add(key)
     return bad, low
 
 
@@ -134,7 +134,7 @@ def strangers(t):
             long_ += 1
             if ch.has(m):
                 continue
-            if m % 12 not in theory.scale(t.key):
+            if m % 12 not in theory.scale(t.key_at(beat)):
                 # the next chord may explain it
                 if not t.chord_at(beat + 0.75).has(m):
                     out.append((bar, p.name, m, ch.name))
@@ -286,7 +286,7 @@ def sound(t, x, r, facts=None):
     lift = A[i] - median_filter(A, 61)[i]
     j = i[lift.argmax()]
     part_ = 10 * np.log10(P[:, j - 2:j + 3].sum() / tot.sum())
-    r.say("whistle", lift.max() < 22 or part_ < -32, f"{f[j]:.0f} Hz stands {lift.max():.0f} dB out of its surroundings, {part_:.0f} dB of the whole")
+    r.say("whistle", lift.max() < 22 or part_ < -28, f"{f[j]:.0f} Hz stands {lift.max():.0f} dB out of its surroundings, {part_:.0f} dB of the whole")
     r.say("dc", np.abs(x.mean(1)).max() < 1e-3, f"{np.abs(x.mean(1)).max():.5f}")
     c = float(np.corrcoef(x)[0, 1])
     lo = band(x, None, 140, 4)

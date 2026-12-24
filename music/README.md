@@ -41,6 +41,7 @@ The variable must be called `t`. Everything else about the notation is in the do
 - A `Line` can be turned over: `line("...").steps(2, t.key)`, `.slow(2)`, `.flip(t.key)`, `.back()`, `.cut(0, 4)`, `.only(0, 2)`. Vary a motif this way instead of writing a new one.
 - `hold` long chords, `comp` chords in a rhythm, `arp` broken chords (a pattern that does not fill a bar runs on across the bar lines and takes long to repeat), `roots` the bass, `drops` single notes by chance out of the chord, `beat` drums, `bed` a sound of a place.
 - `level` is loudness against the lead (0), measured and set by the desk: -5 is a second voice, -9 lies behind, -15 to -22 is a colour or a noise of the place. `room=-14, hall=-8, sky=-10, echo=-7` are sends. `ride((bar, dB), ...)` is the fader.
+- `t.into("E major", 20, 28)` says that the piece is in another key between two bars.
 - `v` is how hard it is played, 0.2 to 0.7, and may be a curve over the line. Change it: it also changes the colour of the instrument.
 
 ### Where it plays
