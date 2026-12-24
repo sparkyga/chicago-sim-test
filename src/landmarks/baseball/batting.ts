@@ -6,7 +6,7 @@ import { EYE } from '../../player/player';
 import { U } from '../../render/materials';
 import { card, judge } from '../../ui/card';
 import { Button, CODES, rumble } from './button';
-import { follow, type Met, type Way } from './catch';
+import { EVERY, follow, type Met, type Way } from './catch';
 import type { Crew, Fielder } from './crew';
 import { ball as ballShape, dye, GOLD, snowy, Trail, Words } from './cues';
 import { Eye, type Shot } from './eye';
@@ -24,7 +24,7 @@ import type { Event, Rules, Venue } from './venue';
 /** Batting: practice, a derby, nine at-bats. One button and a mark to move, real air.
  *  The place is described in venue.ts, the swing is in plate.ts, what a pitch comes to in rounds.ts, the cameras in shots.ts; here is what holds them together: the balls in play, the sounds, the boards, the way in and out. */
 export interface Play extends Act { peek: () => ReturnType<Batting['peek']> }
-type Phase = 'title' | 'ready' | 'windup' | 'pitch' | 'play' | 'hero' | 'run' | 'over';
+type Phase = 'title' | 'ready' | 'windup' | 'pitch' | 'play' | 'hero' | 'run' | 'told' | 'over';
 const D = Math.PI / 180, { min, max, abs, hypot, sin, cos } = Math;
 const clamp = (v: number, a = 0, b = 1) => min(b, max(a, v)), soft = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const SWINGS: Key = key('Space', 'Space', 'Swing'), LEAVE: Key = key('KeyE', 'E', 'Leave'), VIEW: Key = key('KeyV', 'V', 'View'), SIDE: Key = key('KeyF', 'F', 'Side'), PLACE: Key = key('KeyW', 'W A S D', 'Bat'), AGAIN: Key = key('Space', 'Space', 'Again'), NUMBERS = ['Digit1', 'Digit2', 'Digit3'];
@@ -39,6 +39,8 @@ const TO_FIRST = 4.2;
 /** A ball in play, and what will come of it: worked out the moment it leaves the bat. */
 export class Fly {
   on = false; ball!: Ball; way!: Way; pitch!: Pitch; out!: Outcome;
+  /** The way of a home run through the real park and over the street. */
+  readonly air: { x: number; y: number; z: number }[] = [];
   readonly park: Rules; readonly white: THREE.Mesh; readonly trail = new Trail(170);
   t = 0; acc = 0;
   /** Over the wall in fair ground, foul, worth flying after, likely to come down outside; metres it would carry, and where and when it first touches something. */
@@ -191,7 +193,9 @@ export class Batting {
     const o = this.plate.update(dt, raw);
     if (ago !== null && swings) this.plate.press(ago);
     if (this.phase === 'title') this.titles(ago); else if (this.phase === 'ready') this.readying(); else if (this.phase === 'windup') { const q = this.crew.arm; if (q !== null && q >= 0) this.release(q); }
-    else if (this.phase === 'pitch') { if (o?.kind === 'hit') this.meet(o); else if (o) { this.missed(o); this.after(o.kind === 'miss' ? 1.5 : 0.35, false); } }
+    else if (this.phase === 'pitch') { if (o?.kind === 'hit') this.meet(o); else if (o) { this.missed(o); const r = this.round!; if (r.over || (r instanceof Nine && r.done)) this.go('told'); else this.after(o.kind === 'miss' ? 1.5 : 0.35, false); } }
+    // Three strikes, a walk, the last pitch: a moment to see that, before somebody else stands there.
+    else if (this.phase === 'told') { if (this.t > 2 || (ago !== null && this.t > 0.7)) this.after(0.35, false); }
     else if (this.phase === 'run') this.running(dt, o); else if (this.phase === 'play') this.watching(ago); else if (this.phase === 'hero') this.praise(ago); else this.next();
     if (!this.on) return;
     this.plate.stay();
@@ -233,13 +237,13 @@ export class Batting {
     if (o.kind === 'miss') this.verdict(o);
     if (!(r instanceof Nine)) return;
     if (r.done === 'strikeout') { this.radio.say('strikeout'); this.V.crowd.groan(0.5); } else if (r.done === 'walk') { this.radio.say('walk'); this.V.stands.rise(0.3, 1.5); }
-    if (o.kind === 'take') this.below(r.done === 'walk' ? 'Ball four' : r.done === 'strikeout' ? 'Strike three' : strike ? 'Strike' : 'Ball', 0.9, 28);
+    if (o.kind === 'take') this.below(r.done === 'walk' ? 'Ball four' : r.done === 'strikeout' ? 'Strike three' : strike ? 'Strike' : 'Ball', r.done ? 1.7 : 0.9, 28);
   }
   /** On to the next pitch, or to the end. */
   private after(wait: number, cut: boolean) {
     const r = this.round!;
     if (r.over) { this.finish(); return; }
-    if (r instanceof Nine && r.done) { cut = true; r.done = null; this.crew.change(r.arm.folk, r.arm.scale); wait = max(wait, 1.4); this.introduce(); }
+    if (r instanceof Nine && r.done) { cut = true; r.done = null; r.last = 'NOW PITCHING'; this.V.boards.show(r.view()); this.crew.change(r.arm.folk, r.arm.scale); wait = max(wait, 1.4); this.introduce(); }
     if (cut) { this.eye.cut(); this.words.clear(); }
     this.drop(); this.plate.again(cut); this.crew.home(); this.V.boards.count(null);
     this.go('ready'); this.wait = wait;
@@ -306,7 +310,7 @@ export class Batting {
     f.homer = p.homer; f.foul = p.ruling === 'foul'; f.far = hypot(c.x - H.x, c.z - H.z); f.street = false;
     f.x = d.x; f.z = d.z; f.down = d.t; f.long = !f.foul && (f.homer || (f.down > 2 && f.far > 62));
     // Behind the wall there are seats, boards and houses: once more through those, to know where it really lands.
-    if (f.homer) { const q = { ...b }, W = this.real; W.reset(); W.wind = p.wind; for (let i = 0; i < 9 / STEP && q.state === 'fly' && !q.hits; i++) step(q, W); f.x = q.x; f.z = q.z; f.down = q.t - b.t; f.street = W.street; }
+    if (f.homer) { const q = { ...b }, W = this.real; W.reset(); W.wind = p.wind; const each = Math.round(EVERY / STEP); f.air.length = 0; for (let i = 0; i < 9 / STEP && q.state === 'fly' && !q.hits; i++) { if (i % each === 0) f.air.push({ x: q.x, y: q.y, z: q.z }); step(q, W); } f.x = q.x; f.z = q.z; f.down = q.t - b.t; f.street = W.street; }
   }
   /** What it is worth: known now, told when everybody has seen it. */
   private rule(f: Fly) {
@@ -399,7 +403,7 @@ export class Batting {
     const f = this.latest;
     if (!f?.on) { this.after(0.3, true); return; }
     // A second press skips the rest.
-    if (ago === null || this.t < 0.7 || f.end >= 0) return;
+    if (ago === null || this.t < 1.1 || f.end >= 0) return;
     for (let i = 0; i < 260 && f.on && !f.result; i++) { this.crew.update(0.05, f.ball); this.move(f, 0.05); }
     f.end = min(f.end, 0.15);
   }
@@ -411,7 +415,7 @@ export class Batting {
     const near = audio.near(b.x, b.z, 330), d = this.feet(b.x, b.z), P = f.park, touch = () => { f.touched = true; f.landed = f.t; };
     if (P.homer && !f.roar) { // the moment it is over the wall
       f.roar = true; this.V.crowd.react('cheer', 5); audio.play('cheer', 0.9 * this.V.crowd.loud); this.V.stands.rise(1, 4.5);
-      if (f.street && this.phase === 'play' && !this.first && (this.cutTo = this.V.corner?.(this.g.world, f.x, f.z) ?? null)) { this.eye.cut(); this.V.hawks.come(f.x, f.z, this.cutTo.eye, max(0.3, f.down - f.t)); }
+      if (f.street && this.phase === 'play' && !this.first && (this.cutTo = this.V.corner?.(this.g.world, f.air) ?? null)) { this.eye.cut(); this.V.hawks.come(f.x, f.z, this.cutTo.eye, max(0.3, f.down - f.t)); }
     }
     if ((e === 'fair' || e === 'foul') && !f.touched) touch();
     if (e === 'fair') { if (b.state !== 'roll') audio.hiss(230, 0.8, 0.5 * near, 0.07); if (!f.feet && f.out.hit!.up > 5 && !f.where) f.feet = d; }
@@ -434,15 +438,24 @@ export class Batting {
     if (q.record) audio.play('found', 0.6);
     const colour = (d: { mark: Mark; gold: boolean }) => (d.mark === 'homer' ? (d.gold ? DOTS.gold : DOTS.homer) : d.mark === 'hit' ? DOTS.hit : d.mark === 'foul' ? DOTS.foul : DOTS.out);
     card(g).show({ title: r.title, big: c.big, unit: c.unit, ...q, facts: c.facts, art: (k, w, h) => overhead(k, w, h, this.V.outline(), this.V.base, r.t.dots.map((d) => ({ f: d.f, r: d.r, big: d.mark === 'homer', color: colour(d) }))), ...(c.line ? { who: 'Radio', says: c.line } : {}) }, 1e9);
-    this.choices = [AGAIN, ...this.modes.flatMap((m, i) => (m.id === r.mode ? [] : [key(NUMBERS[i], String(i + 1), m.short)])), LEAVE];
+    this.others = []; this.offers();
   }
-  private choices: Key[] = [];
-  /** After a round: the same again, or another one. The first moment counts for nothing, because one is still swinging. */
+  /** What one can do after a round: the same again, or another one by its number. A controller has no numbers, but two buttons that are free here. */
+  private choices: Key[] = []; private others: { key: Key; mode: Mode }[] = []; private pads = false;
+  private offers() {
+    const pad = this.g.input.padded;
+    if (this.others.length && pad === this.pads) return;
+    this.pads = pad; let n = 0;
+    this.others = this.modes.flatMap((m, i) => (m.id === this.round!.mode ? [] : [{ mode: m.id, key: pad ? key(['KeyH', 'KeyC'][n++], '', m.short) : key(NUMBERS[i], String(i + 1), m.short) }]));
+    this.choices = [AGAIN, ...this.others.map((o) => o.key), LEAVE];
+  }
+  /** The first moment counts for nothing, because one is still swinging. */
   private next() {
-    const I = this.g.input, hit = (c: string) => I.hit(c) && (I.eat(c), true), again = [...CODES].map(hit).some(Boolean), L = this.modes, i = NUMBERS.slice(0, L.length).findIndex(hit);
-    if (this.t < 0.7) return;
-    if (again) this.start(this.round!.mode); else if (i >= 0) this.start(L[i].id); else return;
-    card(this.g).close();
+    const I = this.g.input, hit = (c: string) => I.hit(c) && (I.eat(c), true);
+    this.offers();
+    const again = [...CODES].map(hit).some(Boolean), other = this.others.find((o) => hit(o.key.code));
+    if (this.t < 0.7 || !(again || other)) return;
+    this.start(again ? this.round!.mode : other!.mode); card(this.g).close();
   }
 
   /** One line about the wind, once in a visit. */

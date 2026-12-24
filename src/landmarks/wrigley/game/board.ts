@@ -122,7 +122,7 @@ export class Scores {
     const three = (a: string, b: string, d: string) => { write(c, a, w / 2, h * 0.16, 62, '#cfe6da', w * 0.9, 600); write(c, b, w / 2, h * 0.46, 150, '#ffffff', w * 0.9, 800); write(c, d, w / 2, h * 0.76, 64, '#ffe08a', w * 0.9, 700); };
     if (s.mode === 'practice') { const n = s.marks.length; three('BATTING PRACTICE', n >= 10 ? 'THAT IS TEN' : s.last || 'PLAY BALL', n >= 10 ? `${s.hits} ${s.hits === 1 ? 'HIT' : 'HITS'}, ${s.homers} OUT OF THE PARK` : `PITCH ${n + 1} OF 10`); }
     else if (s.mode === 'derby') three('HOME RUN DERBY', s.outs >= 10 ? `${s.homers} HOME ${s.homers === 1 ? 'RUN' : 'RUNS'}` : s.last || 'TEN OUTS', s.outs >= 10 ? 'THAT IS TEN OUTS' : s.outs === 9 ? 'GOLD COUNTS DOUBLE' : `${10 - s.outs} OUTS LEFT`);
-    else three(s.inning > 8 ? 'NINE AT-BATS' : `INNING ${s.inning + 1}, ${s.balls} AND ${s.strikes}`, s.inning > 8 ? `${s.bases} ${s.bases === 1 ? 'BASE' : 'BASES'}` : s.last || 'PLAY BALL', s.inning > 8 ? 'THAT IS THE BALL GAME' : s.pitcher.toUpperCase());
+    else three(s.inning > 8 ? 'NINE AT-BATS' : `INNING ${s.inning + 1}${s.ended ? '' : `, ${s.balls} AND ${s.strikes}`}`, s.inning > 8 ? `${s.bases} ${s.bases === 1 ? 'BASE' : 'BASES'}` : s.last || 'PLAY BALL', s.inning > 8 ? 'THAT IS THE BALL GAME' : s.pitcher.toUpperCase());
   }
   /** Feet from the plate, while it flies. */
   private counting(c: Pen, w: number, h: number) { this.back(c, w, h, '#101f33', '#1d4f7a'); write(c, `${Math.round(this.feet ?? 0)}`, w / 2, h * 0.47, 330, '#ffffff', w * 0.92, 850); write(c, 'FEET', w / 2, h * 0.86, 70, '#ffe08a', w * 0.9, 700); }

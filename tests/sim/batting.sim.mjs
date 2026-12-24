@@ -3,11 +3,15 @@
 import { boot, dice, suite, THREE } from './boot.mjs';
 import { ballgame, rest, step as stepUp, swing, until } from './bat.mjs';
 import { FEET, MPH, STEP, carry, launch, step, tamed } from '../../src/landmarks/baseball/flight';
-import { LENGTH } from '../../src/landmarks/baseball/moves';
+import { LENGTH, MOVES, play as pose, span } from '../../src/landmarks/baseball/moves';
+import { Body, B as BONE } from '../../src/anim/rig';
+import { pose as solve } from '../../src/anim/solve';
+import { Sketch } from '../../src/anim/modes';
 import { MARK, SPEED, contact, off, say, verdict } from '../../src/landmarks/baseball/swing';
 import { Park } from '../../src/landmarks/wrigley/game/park';
+import { corner } from '../../src/landmarks/wrigley/game/corners';
 import { Derby, Practice } from '../../src/landmarks/baseball/rounds';
-import { AIM, HOME, YAW_OUT, diamondY, fence, fieldY, fromHome } from '../../src/landmarks/wrigley/plan';
+import { AIM, HOME, SHEFFIELD_X, YAW_OUT, diamondY, fence, fieldY, fromHome } from '../../src/landmarks/wrigley/plan';
 
 const t = suite('batting'), D = Math.PI / 180, rnd = dice(20261), gauss = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
 const out = (mph) => [Math.sin(AIM) * mph * MPH, -Math.cos(AIM) * mph * MPH], share = (a, n) => `${((100 * a) / n).toFixed(1)}%`;
@@ -32,6 +36,20 @@ const hit = (mph, deg, side, wind = [0, 0]) => { const [x, z] = fromHome(0.75, 0
 const least = [-40, -25, 0, 25, 40].map((a) => { let v = 85; while (v < 125 && !hit(v, 28, a).homer) v++; return [a, v, fence(a * D).d * FEET, far(v, 28)]; });
 t.ok(least.every(([, v]) => v > 88 && v < 106) && least[2][1] > least[1][1] + 4, `out of the park from ${least.map(([a, v, f, d]) => `${v} mph at ${a}° (wall ${f.toFixed(0)} ft, carries ${d.toFixed(0)})`).join(', ')}`);
 t.ok(hit(108, 28, -32).street && !hit(97, 28, -32).street, 'a very good one to left lands on Waveland Avenue, an ordinary home run does not');
+// The camera on the street: for every ball that comes down there a place outside the park, near enough, that sees it land and has no wall in the way.
+{ let n = 0, none = 0, bad = 0, roofs = 0; const near = [];
+  for (let side = -44; side <= 44; side += 4) for (const v of [106, 111, 116]) for (const up of [26, 32]) {
+    const [x, z] = fromHome(0.75, 0), b = launch(x, fieldY(x, z) + 0.9, z, AIM, v * MPH, up * D, side * D, 230), way = []; park.reset(); park.wind = [0, 0];
+    for (let i = 0; i < 9 / STEP && b.state === 'fly' && !b.hits; i++) { if (i % Math.round(0.05 / STEP) === 0) way.push({ x: b.x, y: b.y, z: b.z }); step(b, park); }
+    if (!park.street) continue;
+    if (b.y - s.world.surface(b.x, b.z).y > 4.5) { roofs++; if (corner(s.world, way)) bad++; continue; } // nobody in the street sees that
+    n++; const c = corner(s.world, way);
+    if (!c) { none++; continue; }
+    const e = way.at(-1), l = Math.hypot(e.x - c.eye.x, e.z - c.eye.z); near.push(l); let wall = false;
+    for (let k = 0.05; k < 1 - 1.4 / l; k += 0.05) wall ||= s.world.collision.blocked(c.eye.x + (e.x - c.eye.x) * k, c.eye.z + (e.z - c.eye.z) * k, c.eye.y + (e.y + 0.6 - c.eye.y) * k - 0.05, c.eye.y + (e.y + 0.6 - c.eye.y) * k + 0.05);
+    if (e.y - s.world.surface(e.x, e.z).y < 2 && wall || (c.eye.z > -3221 && c.eye.x < SHEFFIELD_X + 0.5)) bad++;
+  }
+  t.ok(n > 25 && none < n * 0.12 && !bad && Math.max(...near) < 33, `the camera finds a place on the street for ${n - none} of ${n} balls, ${Math.min(...near).toFixed(0)} to ${Math.max(...near).toFixed(0)} m from where they land; ${roofs} more hit a house${bad ? `, but ${bad} with something in the way` : ''}`); }
 const nets = []; for (let v = 90; v < 100; v += 0.15) { const p = hit(v, 28, -25); if (p.homer && !p.gone) nets.push(v); }
 t.ok(nets.length > 0 && nets.length < 25, `some drop into the basket (${nets.length} of 67 speeds around the edge)`);
 { let lost = 0; for (let i = 0; i < 260; i++) { const [x, z] = fromHome(0.75, 0), b = launch(x, fieldY(x, z) + 0.9, z, AIM, (40 + rnd() * 75) * MPH, (-10 + rnd() * 75) * D, (-95 + rnd() * 190) * D, 200 * rnd()); follow(b, out(20 * rnd() - 10)); if (!Number.isFinite(b.x + b.y + b.z) || b.y < s.world.surface(b.x, b.z).y - 0.3) lost++; } t.ok(!lost, `260 hits in all directions end on something solid${lost ? `, ${lost} do not` : ''}`); }
@@ -95,4 +113,13 @@ s.store.data.counts['bat:left'] = 0;
   }
   s.tap('KeyE');
   t.ok(at.length >= 4 && Math.max(...at) < 0.25, `${at.length} balls end in a glove, at most ${(100 * Math.max(...at)).toFixed(0)} cm from the hand; ${Object.entries(ends).map(([k, v]) => `${v} ${k}`).join(', ')}`); }
+
+// Every movement, picture by picture: nothing snaps round, nothing goes through the ground, a foot that carries weight stays where it is.
+{ const S = new Sketch(), b = new Body(), was = new Body(), bones = Object.keys(BONE).filter((n) => /^(upper|fore|hand|thigh|shin|foot|chest|head)/.test(n)), snap = [0, ''], slip = [0, ''], low = [0, ''], most = (q, v, n) => { if (v > q[0]) { q[0] = v; q[1] = n; } }, names = Object.keys(MOVES);
+  for (const n of names) for (const left of [false, true]) { const [a, z] = span(n), feet = []; let first = true;
+    for (let k = 0; a + k / 60 <= z; k++) { pose(S, n, a + k / 60, { left }); solve(b, S.p);
+      for (const q of bones) { let d = 0; const i = BONE[q] * 4; for (let e = 0; e < 4; e++) d += b.q[i + e] * was.q[i + e]; if (!first) most(snap, 2 * Math.acos(Math.min(1, Math.abs(d))) / D, `${n} ${q} at ${(a + k / 60).toFixed(2)}`); }
+      for (const j of [BONE.toeR, BONE.toeL]) { const p = [...b.p.slice(j * 3, j * 3 + 3)], q = feet[j]; most(low, -p[1], n); if (q && p[1] < 0.042 && q[1] < 0.042) most(slip, Math.hypot(p[0] - q[0], p[2] - q[2]), n); feet[j] = p; }
+      was.copy(b); first = false; } }
+  t.ok(snap[0] < 60 && slip[0] < 0.07 && low[0] < 0.02, `${names.length} movements on both sides: no bone turns by more than ${snap[0].toFixed(0)}° in a picture (${snap[1]}), feet slip ${(100 * slip[0]).toFixed(1)} cm at most (${slip[1]}), toes ${(100 * low[0]).toFixed(1)} cm under the ground`); }
 t.done();
