@@ -113,6 +113,8 @@ function quay(k: Kit, L: number[], from: number, to: number, kinds: string, seed
     const kind = A.cls, q = [P(A, 0.02, t), P(B, 0.02, t), P(B, -B.d - 0.34, B.g + 0.015), P(A, -A.d - 0.34, A.g + 0.015)].map(world), o = right ? q : [q[1], q[0], q[3], q[2]]; F.quad(o[0], o[1], o[2], o[3], kind); k.floors.quad(o[0], o[1], o[2], o[3], 0.3, kind);
     // It reaches a little beyond the line that stops swimmers, or whoever steps off slowly comes down behind that line, under the pavement.
     { const e = [P(A, 0.02, t), P(A, 0.15, t), P(B, 0.15, t), P(B, 0.02, t)].map(world); k.floors.quad(e[0], e[1], e[2], e[3], 0.3, kind); }
+    // And back to the land, where the raster has a notch of water behind the pavement: nobody falls through there.
+    if ([A, B].some((m) => [0.2, 0.6, 1, 1.4].some((o) => land(m.x + m.nx * (m.e - m.d - o), m.z + m.nz * (m.e - m.d - o)) === null))) { const e = [P(A, -A.d - 0.3, A.g, -0.5), P(B, -B.d - 0.3, B.g, 0.5), P(B, -B.d - 2.1, B.g, 0.5), P(A, -A.d - 2.1, A.g, -0.5)].map(world); k.floors.quad(e[0], e[1], e[2], e[3], 0.3, kind); }
   }
   F.done();
   // Bollards to tie up to, and ladders. A wall too high to climb gets a stair of steel from a landing at the water up to its top, never
