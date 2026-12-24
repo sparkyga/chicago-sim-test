@@ -19,7 +19,7 @@ export const goldcoast: Page[] = [
   // West side, Schiller to Burton
   { at: [1839, 1335], what: '1404 N Astor, red brick with white bands', kind: 'brick', floors: 2, high: 9.4, flat: true, wall: 0x895248, side: 0x825a4f, door: 0.35, ...by },
   { at: [1831, 1323], what: '1406 N Astor, the Joseph T. Ryerson house by David Adler, 1922', kind: 'greystone', floors: 3, high: 12.4, flat: true, wall: 0xcfc5ae, side: 0xb29b82, door: 0.5, ...by },
-  { at: [1840, 1313], what: '1412 N Astor, the Thomas W. Hinde house, 1892', kind: 'brick', floors: 3, high: 10.2, flat: true, wall: 0xb28d63, side: 0x917660, door: 0.85, ...by },
+  { at: [1840, 1313], what: '1412 N Astor, the Thomas W. Hinde house, 1892', kind: 'brick', floors: 3, high: 10.2, flat: true, wall: 0xad9570, side: 0x917660, door: 0.85, ...by },
   { at: [1834, 1250], what: '1432 N Astor, tan brick with bands of windows', kind: 'modern', floors: 3, wall: 0xb6a489, side: 0xa8957a, door: 0.15, ...by },
   { at: [1833, 1243], what: '1434 N Astor, yellow stone with a corner bay under a point', kind: 'greystone', floors: 2, high: 8, flat: true, wall: 0xc5b085, side: 0x8b7060, door: 0.8, ...by },
   { at: [1829, 1234], what: '1436 N Astor, cream limestone with a loggia', kind: 'greystone', floors: 3, high: 11.2, flat: true, wall: 0xd3c298, side: 0x8b7060, door: 0.65, ...by },
@@ -183,4 +183,21 @@ export const goldcoast: Page[] = [
   // Saint Chrysostom's
   { at: [1613, 1273], what: 'Church of Saint Chrysostom, 1424 N Dearborn, 1926, by Chester Walcott: buff limestone, Gothic', kind: 'church', arch: 'pointed', high: 8.2, flat: true, round: true, wall: 0xc6bb9f, side: 0xc6bb9f, roof: 0x5e6468, trim: 'limestone', ...by },
   { at: [1598, 1300], what: 'the parish house of Saint Chrysostom, the same stone, three storeys', kind: 'civic', is: 'other', floors: 3, high: 13, flat: true, round: true, wall: 0xc6bb9f, side: 0xc6bb9f, trim: 'limestone', win: 'triple', door: 0.5, ...by },
+  // The rest of Astor Street
+  { at: [1852, 1538], what: '1308 N Astor, by John Wellborn Root, 1887, a front of dark metal and glass', kind: 'brick', floors: 3, high: 10.2, flat: true, wall: 0x927c68, side: 0x885c4d, door: 0.76, ...by },
+  { at: [1852, 1532], what: '1310 N Astor, the house Root built for himself, 1887, tan brick with a gable', kind: 'brick', floors: 3, high: 10.4, flat: true, wall: 0x927c68, side: 0x885c4d, door: 0.5, ...by },
+  { at: [1851, 1527], what: '1312 N Astor, by Root, 1887, with a metal tower at the alley', kind: 'brick', floors: 3, high: 10.1, flat: true, wall: 0x885c4d, side: 0x885c4d, door: 0.68, ...by },
+  { at: [1836, 1303], what: '1416 N Astor, brown red brick with a blue door', kind: 'brick', floors: 3, high: 12.6, flat: true, wall: 0x876557, side: 0x85665a, door: 0.18, ...by },
+  { at: [1827, 1099], what: '1518 N Astor, red brick with a round bay', kind: 'brick', floors: 3, high: 11.2, flat: true, wall: 0x8f5f53, side: 0x835f53, door: 0.85, ...by },
+  { at: [1826, 1092], what: '1520 N Astor, brown brick with a blue door in a temple front', kind: 'brick', floors: 3, high: 11.4, flat: true, wall: 0x8c7564, side: 0x8c7564, door: 0.8, ...by },
+  { at: [1835, 1085.5], what: '1524 N Astor, brick of our days with a blank round end', kind: 'modern', floors: 3, high: 11, flat: true, wall: 0x86685a, side: 0x86685a, door: 0.6, ...by },
+  { at: [1879, 1123], what: '1511 N Astor, red brick with three arched glass doors', kind: 'brick', floors: 4, high: 13.8, flat: true, wall: 0x8e6457, side: 0x85665a, door: 0.8, ...by },
+  { at: [1880, 1132], what: '1505 N Astor, brown brick, Georgian', kind: 'brick', floors: 4, high: 14.4, flat: true, wall: 0x7e6252, side: 0x7e6252, door: 0.38, ...by },
+  { at: [1898, 1307], what: '1415 N Astor, brown brick flats behind a garden', kind: 'brick', floors: 6, high: 18.4, flat: true, wall: 0x8b715d, side: 0x8b715d, door: 0.5, ...by },
+  { at: [1928, 1694], what: '1223 N Astor, red brick with a round bay and a shell over the door', kind: 'brick', floors: 3, high: 11.8, flat: true, wall: 0x8c5a4d, side: 0x8c5a4d, door: 0.8, ...by },
+  { at: [1929, 1701], what: '1221 N Astor, red brick and pale stone, five storeys', kind: 'brick', floors: 3, wall: 0x8b5d52, side: 0x85665a, door: 0.86, ...by },
+  { at: [1919, 1648], what: '52 E Scott, brown brick flats with half-timbered gables', kind: 'brick', floors: 4, high: 12.2, flat: true, wall: 0x7c645a, side: 0x7c645a, door: 0.5, ...by },
+  // State Parkway: the flats at Schiller Street and the studios
+  { at: [1782, 1329], what: '10 E Schiller, red brown flats with white stone and gables', kind: 'brick', floors: 4, high: 12.6, flat: true, wall: 0x866458, side: 0x85665a, door: 0.4, ...by },
+  { at: [1801, 1745], what: '1207-1209 N State, the Fisher Studio Houses by Andrew Rebori and Edgar Miller, 1936', kind: 'modern', floors: 4, wall: 0xdcdad0, side: 0xdcdad0, door: 0.15, ...by },
 ];

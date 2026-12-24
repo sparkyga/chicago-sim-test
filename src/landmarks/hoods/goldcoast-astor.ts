@@ -80,7 +80,7 @@ export function astor1406(k: Kit) {
 }
 export function astor1412(k: Kit) {
   // The Thomas Hinde house, 1892: rows of leaded windows between bands of grey carved stone, orange brick, a broad gable.
-  const br = 0xc08a4c, st = 0x8f9184, dk = 0x4a4c42, f = front(k, [[1847.95, 1314.62], [1847.8, 1308.1]], 10.2, [[0.95, st, CUT], [10.2, br, B]]), q = f.panels[0], L = q.l, o = { frame: dk, sill: false, rows: [0.55] };
+  const br = 0xb39468, st = 0x8f9184, dk = 0x4a4c42, f = front(k, [[1847.95, 1314.62], [1847.8, 1308.1]], 10.2, [[0.95, st, CUT], [10.2, br, B]]), q = f.panels[0], L = q.l, o = { frame: dk, sill: false, rows: [0.55] };
   q.wins(0.35, 4.75, 4, 1.35, 0.92, 2.0, o); q.door(5.6, 0.75, 1.1, 2.6, 0x3a2a20, { trim: st, ring: 0.15 }); q.wins(0.35, L - 0.35, 5, 4.6, 1.0, 1.95, o); q.wins(0.75, L - 0.75, 5, 7.9, 0.85, 1.7, { ...o, arch: undefined }); for (let i = 0; i <= 5; i++) { q.box(0.35 + ((L - 0.7) * i) / 5, 4.5, 0.2, 2.15, 0.12, st); q.box(0.75 + ((L - 1.5) * i) / 5, 7.8, 0.18, 1.9, 0.1, st); }
   for (const [y, h, d] of [[1.0, 0.3, 0.1], [3.4, 1.1, 0.12], [6.6, 1.2, 0.14], [9.65, 0.5, 0.12]]) f.course(y, y + h, d, st); for (const y of [3.45, 6.65]) for (let i = 0; i < 9; i++) q.box(0.45 + (i * (L - 0.9)) / 8, y + 0.3, 0.36, 0.42, 0.17, 0x7e8074); q.gable(0, L, 10.2, 14.3, br, B, { trim: st, back: 12, roof: 0x55504c, over: 0.25 }); q.wins(2.1, L - 2.1, 2, 10.9, 0.8, 1.1, { on_: true, frame: dk, rows: [0.5], sill: false }); q.box(L / 2, 10.55, 3.2, 0.2, 0.1, st); q.box(L / 2, 12.15, 2.6, 0.22, 0.1, st); q.stoop(5.6, 1.4, 0.75, { x: 0.5, color: st }); f.done();
 }

@@ -21,7 +21,9 @@ type Zone = [y0: number, y1: number, color: number, code: number];
 
 /** One flat stretch of a front. u runs from its left end, y from the street. */
 export class Panel {
-  readonly holes: Hole[] = [];
+  holes: Hole[] = [];
+  /** The wall is drawn: what comes now goes on its face at once. */
+  private laid = false;
   /** Its own wall, if that differs from the rest of the front. */
   own?: Zone[];
   paint(...z: ([number, number] | [number, number, number])[]) { this.own = zoned(z, this.f.y0); return this; }
@@ -29,7 +31,7 @@ export class Panel {
   /** Draw in the frame of this panel: +x out, z to the reader's left from its middle, x = 0 on its face. */
   go(u = this.l / 2, x = 0, y = 0) { const s = this.l / 2 - u, c = Math.cos(this.t), e = Math.sin(this.t); this.f.p.frame(this.x + c * x + e * s, y, this.z - e * x + c * s, this.t); return this.f.p.draw; }
   /** The middle `u`, the foot, width and height. */
-  win(u: number, y: number, w: number, h: number, o: W = {}) { this.holes.push({ a: u - w / 2, b: u + w / 2, y0: y, y1: y + h, w: o }); return this; }
+  win(u: number, y: number, w: number, h: number, o: W = {}) { const q = { a: u - w / 2, b: u + w / 2, y0: y, y1: y + h, w: o }; if (this.laid) { this.holes = [{ ...q, w: { ...o, on_: true } }]; this.lay([[-0.6, -0.6, 0, 0]]); } else this.holes.push(q); return this; }
   door(u: number, y: number, w: number, h: number, color: number, o: W = {}) { return this.win(u, y, w, h, { sill: false, ...o, door: color }); }
   /** The same window `n` times, spread evenly from u0 to u1. */
   wins(u0: number, u1: number, n: number, y: number, w: number, h: number, o: W = {}) { for (let i = 0; i < n; i++) this.win(u0 + ((u1 - u0) * (i + 0.5)) / n, y, w, h, { ...o, on: o.on ?? (i * 7 + Math.round(y * 3)) % 5 === 1 }); return this; }
@@ -97,6 +99,7 @@ export class Panel {
 
   /** Lay the wall round the holes and fill them. */
   lay(zones: Zone[]) {
+    this.laid = true;
     const S = this.go(), h = this.l / 2, z = (u: number) => h - u, deep = this.holes.filter((q) => !q.w.on_), us = [...new Set([0, this.l, ...deep.flatMap((q) => [q.a, q.b])])].filter((u) => u >= 0 && u <= this.l + 1e-6).sort((a, b) => a - b);
     for (const [y0, y1, c, code] of zones) { let from = 0, was = ''; const put = (a: number, b: number, v: number[]) => { for (let i = 0; i < v.length; i += 2) if (v[i + 1] - v[i] > 1e-3) S.quad([0, v[i], z(a)], [0, v[i], z(b)], [0, v[i + 1], z(b)], [0, v[i + 1], z(a)], c, code); }; let v: number[] = [];
       for (let i = 0; i + 1 < us.length; i++) { const m = (us[i] + us[i + 1]) / 2, w = [y0]; for (const q of deep.filter((q) => q.a < m && q.b > m && q.y1 > y0 && q.y0 < y1).sort((a, b) => a.y0 - b.y0)) w.push(Math.max(q.y0, y0), Math.min(q.y1, y1)); w.push(y1); const k = w.join(); if (k !== was) { if (was) put(from, us[i], v); from = us[i]; was = k; v = w; } } put(from, this.l, v); }
@@ -146,7 +149,12 @@ export class Front {
   /** A band along the whole front from y0 to y1 that stands `d` out, closed above and below. `from` and `to` are panels, if it does not run through. */
   course(y0: number, y1: number, d: number, color: number, from = 0, to = this.panels.length, d0 = d) {
     color = mute(color); this.p.frame(); const S = this.p.draw, L = this.line.slice(from, to + 1), O = off(L, d), I = off(L, d0), n = L.length - 1, v = (q: XZ, y: number) => [q[0], y, q[1]];
-    for (let i = 0; i < n; i++) { S.quad(v(I[i], y0), v(I[i + 1], y0), v(O[i + 1], y1), v(O[i], y1), color, CUT); S.quad(v(L[i], y1), v(O[i], y1), v(O[i + 1], y1), v(L[i + 1], y1), color, CUT); if (y0 > 2) S.quad(v(L[i + 1], y0), v(I[i + 1], y0), v(I[i], y0), v(L[i], y0), color, CUT); }
+    for (let i = 0; i < n; i++) {
+      // A low band stops at a door or a porch that it would run across.
+      const q = this.panels[from + i], cuts = y1 > 3.4 ? [] : q.holes.filter((h) => h.w.sill === false && h.y0 < y1 - 0.02 && h.y1 > y0 && !h.w.on_).map((h) => [Math.max(0, h.a / q.l), Math.min(1, h.b / q.l)]).sort((a, b) => a[0] - b[0]), runs: number[][] = []; let t = 0; for (const [a, b] of cuts) { if (a - t > 0.01) runs.push([t, a]); t = Math.max(t, b); } if (1 - t > 0.01) runs.push([t, 1]);
+      const at = (a: XZ, b: XZ, f: number): XZ => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+      for (const [a, b] of runs) { const La = at(L[i], L[i + 1], a), Lb = at(L[i], L[i + 1], b), Oa = at(O[i], O[i + 1], a), Ob = at(O[i], O[i + 1], b), Ia = at(I[i], I[i + 1], a), Ib = at(I[i], I[i + 1], b); S.quad(v(Ia, y0), v(Ib, y0), v(Ob, y1), v(Oa, y1), color, CUT); S.quad(v(La, y1), v(Oa, y1), v(Ob, y1), v(Lb, y1), color, CUT); if (y0 > 2) S.quad(v(Lb, y0), v(Ib, y0), v(Ia, y0), v(La, y0), color, CUT); if (a > 0) S.quad(v(La, y0), v(Ia, y0), v(Oa, y1), v(La, y1), color, CUT, true); if (b < 1) S.quad(v(Ib, y0), v(Lb, y0), v(Lb, y1), v(Ob, y1), color, CUT, true); }
+    }
     S.quad(v(L[0], y0), v(I[0], y0), v(O[0], y1), v(L[0], y1), color, CUT, true); S.quad(v(I[n], y0), v(L[n], y0), v(L[n], y1), v(O[n], y1), color, CUT, true); return this;
   }
   /** Cornice: a bed, brackets or teeth `step` metres apart, a slab `d` out. */
@@ -183,3 +191,5 @@ export function bow(a: XZ, b: XZ, c: XZ, n = 6): XZ[] {
   const t = (v: XZ) => Math.atan2(v[1] - z, v[0] - x), r = Math.hypot(a[0] - x, a[1] - z), A = t(a), turn = (e: number) => { let w = e - A; while (w > Math.PI) w -= Math.PI * 2; while (w < -Math.PI) w += Math.PI * 2; return w; }, w = turn(t(c));
   return Array.from({ length: n + 1 }, (_, i): XZ => { const e = A + (w * i) / n; return [x + Math.cos(e) * r, z + Math.sin(e) * r]; });
 }
+/** Corners at the given shares of the way from a to b: a straight front in several panels. */
+export const parts = (a: XZ, b: XZ, ...t: number[]): XZ[] => [0, ...t, 1].map((f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]);

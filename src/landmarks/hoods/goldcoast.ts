@@ -9,6 +9,7 @@ import * as W from './goldcoast-dearborn2';
 import * as R from './goldcoast-rows';
 import { astor1210 } from './goldcoast-astor1210';
 import * as Q from './goldcoast-places';
+import * as X from './goldcoast-astor3';
 
 /** Gold Coast: what is added by hand to schools, churches, parks and houses, see world/book/goldcoast.ts for the walls themselves. */
 export function goldcoast(g: Game) {
@@ -66,5 +67,15 @@ export function goldcoast(g: Game) {
     ['gc-chrysostom', 1630, 1285, 240, Q.chrysostom],
     ['gc-goudy', 1921, 1602, 190, Q.goudy],
     ['gc-mariano', 1811, 2022, 190, Q.mariano],
+  ]);
+  clear(g, 1930.6, 1703.9, 2, { trees: false, furniture: false, buildings: true }); // 1221 Astor: lower in the survey than it is
+  quarter(g, 'gc-more', 1860, 1450, [
+    ['gc-astor1308', 1862, 1532, 230, X.astor1308],
+    ['gc-astor1416', 1847, 1303, 230, X.astor1416, X.astor1415],
+    ['gc-astor1518', 1842, 1094, 230, X.astor1518, X.astor1511],
+    ['gc-astor1223', 1919, 1698, 230, X.astor1223],
+    ['gc-scott52', 1912, 1655, 230, X.scott52],
+    ['gc-schiller10', 1778, 1332, 230, X.schiller10],
+    ['gc-fisher', 1778, 1746, 200, X.fisher],
   ]);
 }
