@@ -129,7 +129,7 @@ export class Squirrel extends Loner {
   }
   private mount() {
     const { c } = this, t = this.tree!;
-    this.state = 'climb'; this.phi = Math.atan2(c.z - t.z, c.x - t.x); this.h = c.y - t.y + 0.06 * c.size; this.roll = (Math.random() - 0.5) * 0.5; this.gap = Math.max(0, Math.hypot(c.x - t.x, c.z - t.z) - girth(t, t.y) - 0.012 * c.size);
+    this.state = 'climb'; this.phi = Math.atan2(c.z - t.z, c.x - t.x); this.h = c.y - t.y + 0.06 * c.size; this.roll = (Math.random() - 0.5) * 0.5; this.gap = Math.max(0, Math.hypot(c.x - t.x, c.z - t.z) - girth(t, t.y) + 0.004 * c.size);
     this.top = Math.min(t.h * 0.27, 2.2 + Math.random() * 1.8); this.calm = 4 + Math.random() * 6; this.left = 1; c.steep = true;
   }
 
@@ -154,7 +154,7 @@ export class Squirrel extends Loner {
     c.live(dt, this.state === 'cling' ? 0.6 : 0.2);
     // Belly to the bark: the body stands on its hind legs and turns about the line that points out of the trunk.
     this.gap = Math.max(0, this.gap - Math.min(4.5, this.gap * 14 + 0.3) * dt);
-    const y = t.y + this.h, r = girth(t, y) + 0.012 * c.size + this.gap, k = gain(9, dt);
+    const y = t.y + this.h, r = girth(t, y) - 0.004 * c.size + this.gap, k = gain(9, dt);
     c.p[PITCH] += (Math.PI / 2 - c.p[PITCH]) * gain(16, dt); c.p[ROLL] += turnBy(c.p[ROLL], nose) * k;
     const x = t.x + Math.cos(this.phi) * r, z = t.z + Math.sin(this.phi) * r;
     c.put(x, y - 0.06 * c.size, z); c.turn(heading(t.x - x, t.z - z), 20, dt);

@@ -70,10 +70,10 @@ export class Zone {
   extra(m: Meeting, kind: KindId, look: number, at: P2, turn: number, habits: Partial<Habits>, size = 1, yard = m.yard) { this.plan.push({ kind, look, size, yard, at, turn, meet: m, habits: { ...kindOf(kind), ...habits } }); if (!m.kinds.includes(kind)) m.kinds.push(kind); }
 
   private look = 0;
-  /** Spend triangles where they can be seen: all sides close by, shadows only there. */
+  /** Spend triangles where they can be seen: all sides close by, large animals from farther off than small ones, and shadows only near. */
   private detail(e: Env) {
     this.kit.thin(e.x, e.z);
-    this.herd?.detail((i, was) => { const { a } = this.animals[i]; if (a.away) return GONE; const d = Math.hypot(a.x - e.x, a.z - e.z) - a.body.half * a.size; return (d < (was & FINE ? 32 : 28) ? FINE : PLAIN) | (d < 36 ? DARK : 0); });
+    this.herd?.detail((i, was) => { const { a } = this.animals[i]; if (a.away) return GONE; const d = Math.hypot(a.x - e.x, a.z - e.z) - a.body.half * a.size; return (d < 10 + 6 * a.body.half * a.size + (was & FINE ? 3 : 0) ? FINE : PLAIN) | (d < 36 ? DARK : 0); });
   }
 
   /** Bring everything to life. */

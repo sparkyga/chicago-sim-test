@@ -150,16 +150,18 @@ await go(-1430, 1816, NOON);
 // ------------------------------------------------------ squirrel and rabbit --
 {
   await go(959, -1275, NOON);
-  let up = false, down = false;
+  let up = false, down = false, long = 0, sunk = 0;
+  /** No leg is longer than it is, and nothing of it is in the ground, neither when it takes hold of the bark nor when it lets go. */
+  const whole = (b) => { const c = b.c, P = c.body.P, k = c.body.k; for (const l of k.legs) { const d = (i, j) => Math.hypot(...[0, 1, 2].map((e) => l.p[i][e] - l.p[j][e])), A = P.at(l.j[1], ...l.p[1]), a = [A.x, A.y, A.z], B = P.at(l.j[4], ...l.p[4]); long = Math.max(long, Math.hypot(B.x - a[0], B.y - a[1], B.z - a[2]) / (P.size * (d(1, 2) + d(2, 3) + d(3, 4)))); } if (b.state === 'ground') sunk = Math.max(sunk, L.ground(c.x, c.z, c.y + 0.1) - (c.y + P.at(k.body, ...k.hip).y)); };
   for (const b of of('squirrel').slice(0, 4)) {
     if (up && down) break;
     if (b.state !== 'ground' || !beside(b.c, 10)) continue;
     up = false; down = false;
-    walkTo(b, 8, () => { up ||= b.state === 'climb' && b.h > 1; return up; });
+    walkTo(b, 8, () => { whole(b); up ||= b.state === 'climb' && b.h > 1; return up; });
     const far = { x: b.x, z: b.z }; for (let i = 0; i < 16; i++) { const x = far.x + Math.cos(i * 0.39) * 22, z = far.z + Math.sin(i * 0.39) * 22; if (L.free(x, z, 0.4)) { step(x, z); break; } }
-    if (up) s.run(60, () => { down = b.state === 'ground'; return down; });
+    if (up) s.run(60, () => { whole(b); down = b.state === 'ground'; return down; }); if (down) s.run(1, () => whole(b));
   }
-  t.ok(up && down, 'a squirrel runs up a tree and comes down again');
+  t.ok(up && down && long < 1.06 && sunk < 0, `a squirrel runs up a tree and comes down again, on legs that stay as long as they are (${(long * 100).toFixed(0)} %)`);
   await go(1700, 600, DUSK);
   const r = of('rabbit')[0]; let gone = 0;
   if (r && beside(r.c, 9)) { walkTo(r, 5, () => r.bolt > 0); s.run(3); gone = Math.hypot(r.x - P.x, r.z - P.z); }

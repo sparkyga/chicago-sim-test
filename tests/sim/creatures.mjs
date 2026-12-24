@@ -7,6 +7,7 @@ import { greet, LONG, salute } from '../../src/landmarks/zoo/life';
 import { Bird, Critter } from '../../src/landmarks/animals/moves';
 import { BUILDS, FRAMES, LOOKS } from '../../src/landmarks/animals/kinds';
 import { lookOf } from '../../src/landmarks/animals/looks';
+import { PITCH, ROLL } from '../../src/landmarks/animals/skin';
 import { flutter, Route, Trip } from '../../src/landmarks/animals/flight';
 import { sheet, steps } from './strips.mjs';
 
@@ -76,6 +77,9 @@ function town(name0, what, n) {
     const [t0, t1] = num ? num.split('-').map((e) => Math.round(+e * 120)) : [0, F.length - 1];
     return { ...cell, ...air, hang: false, from: t0, to: Math.min(t1, F.length - 1), title: `${kind} ${name === 'start' ? 'takes off' : 'lands'}`, reach: R0 * (name === 'start' ? 2.6 : 2.0), high: R0 * (name === 'start' ? 2.2 : 1.5), low: R0 * 0.12, air: false, frames: F };
   }
+  if (name === 'climb' || name === 'cling') { // on a trunk that stands to its right in the picture
+    const up = name === 'climb' ? v || 2.3 : 0, F = one((t, c, dt) => { c.steep = true; c.p[PITCH] = Math.PI / 2; c.p[ROLL] = num && !up ? v : 0; c.pace = up; c.put(0, 0.15 + up * Math.max(0, t), 0); c.live(dt, up ? 0.2 : 0.6); return { own: true, air: true }; }, up ? 0.35 : 0.02, { warm: 2 }); for (const f of F) f.y = 0; return { ...cell, title: `${kind} ${what}`, frames: F, ...still, hang: true, low: R * 0.1, high: R * (up ? 2.4 : 1), reach: R * (up ? 1 : 0.9) };
+  }
   if (name === 'swim') return { ...cell, title: `${kind} swims ${v} m/s`, frames: one((t, c) => { c.afloat = true; c.pace = v; }, 1.2), ...still, low: R * 0.2 };
   if (name === 'turn') { const F = one((t, c, dt) => { c.turn(c.yaw + 1, v, dt); }, 1.5); return { ...cell, title: `${kind} turns ${v} rad/s`, note: report(F), frames: F, trail: false }; }
   const F = one((t, c) => { c.pace = v; }, bird ? 2 : 1.6), T = 1 / F[0].rate;
@@ -89,6 +93,7 @@ export function rows(spec, n) {
   const A = animal(kind), reach = REACH[kind], high = reach * (HIGH[kind] ?? 0.62), low = reach * 0.06, cell = { n, reach, high, low, names: isBird(kind) ? ['R', 'L'] : undefined };
   const [name, num] = what.split('@'), v = +num;
   if (kind === 'seal') { const dry = name === 'dry' || name === 'rests', still = { trail: false, bars: false, dots: false }; return { ...cell, ...still, title: `seal ${name} ${num ?? ''}`, high: reach * 0.3, low: reach * 0.3, air: !dry, frames: quad(A, (t) => ({ v: dry ? 0 : v || 1.7, dry, rests: name === 'rests', spin: name === 'turn' ? 1 : 0 }), dry ? 3 : 1.1) }; }
+  if (what[0] === '*') { const want = Object.fromEntries(what.slice(1).split(',').map((e) => { const [k, w] = e.split('='); return [k, +w]; })); return { ...cell, title: `${kind} ${what.slice(1)}`, frames: quad(A, () => ({ want }), 0.02, { warm: 6 }).slice(0, 1), n: 2, trail: false, bars: false, dots: false }; }
   if (what[0] === '=') { const acts = what.slice(1).split(','), F = acts.map((a, i) => ({ ...quad(A, posture(A, a), 0.02, { warm: 6 })[0], t: i, say: a })); return { ...cell, title: `${kind} postures`, frames: F, n: Math.max(4, F.length), trail: false, bars: false, dots: false }; }
   if (what[0] === '!') { // how it answers someone who says hello, from the front as well
     const h = what.slice(1) || KINDS[kind].hello, T = LONG[h] ?? 2.4, base = posture(A, 'stand'), F = quad(A, (t, q) => { const k = t / T, o = base(t); if (isBird(A.name)) return { want: k > 0 && k < 1 ? { ...o.want, dip: 0, ...salute(h, k, t, kind) } : o.want }; q.rate = k > 0 && k < 1 ? 9 : 4; if (k <= 0 || k >= 1) return { want: o.want }; const g = greet(h, k, t), w = { ...o.want, dip: 0 }; for (const n in g) w[n] = n === 'neck' || n === 'head' ? (w[n] ?? 0) + g[n] : g[n]; return { want: w }; }, T + 0.4, { warm: 4 });

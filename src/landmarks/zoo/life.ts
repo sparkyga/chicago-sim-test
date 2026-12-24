@@ -136,6 +136,7 @@ export class Animal {
   private keen = Math.random() < 0.5;
   private lap = Math.random();
   private fright = 0;
+  /** Seconds until it moves on while it grazes, and below zero how long it has been doing so. */ private crop = 2 + Math.random() * 6;
   private down = 0;
   readonly size: number;
 
@@ -285,6 +286,10 @@ export class Animal {
       this.fast = h.way === 'hopper' && (this.fast ? left > 1.4 : left > 4);
       push = (this.fast ? 2.9 : h.speed) * haste * this.size * (Math.abs(turn) > 1 ? 0.12 : Math.cos(turn)) * Math.min(1, 0.25 + left / (1 + room));
       if (left < 0.25 + room * 0.2) this.stop(0.5); else if (haste === 1 && ((Math.abs(e.y - b.y) < 2 && this.ahead(e.x, e.z, room + 0.75)) || this.crowded(room))) { push = 0; this.stop(1 + Math.random() * 2.5); }
+    }
+    else if (!this.goal && this.act === 'graze' && this.rig instanceof Quad && h.roam > 0 && this.hello < 0) { // nose down, it moves on by a step or two when the grass in front of it is gone
+      if ((this.crop -= dt) < -1.1) this.crop = 4 + Math.random() * 7;
+      if (this.crop < 0 && !this.ahead(e.x, e.z, room + 0.75) && !this.crowded(room)) push = 0.32 * Math.sqrt(this.body.tall * this.size);
     }
     this.v += (push - this.v) * Math.min(1, dt * 2.6);
     if (this.v > 0.01) {

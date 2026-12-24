@@ -196,7 +196,7 @@ export function lay(P: Puppet, L: Leg, q: Reach, hold = 0) {
     const l = len(L.p[i + 1], L.p[i + 2]) * S, ux = O[i * 3], uy = O[i * 3 + 1], uz = O[i * 3 + 2];
     P.aim(j, X, Y, Z, ux, uy, uz, sx, sy, sz);
     // The skin over a bent joint faces halfway between its two bones.
-    const h = L.half && i ? L.half[i - 1] : -1; if (h >= 0) { const e = i * 3 - 3, vx = O[e] + ux, vy = O[e + 1] + uy, vz = O[e + 2] + uz, d = hyp(vx, vy, vz); if (d > 0.08) P.aim(h, X, Y, Z, vx / d, vy / d, vz / d, sx, sy, sz); else P.aim(h, X, Y, Z, ux, uy, uz, sx, sy, sz); if (d < 1.6) P.shrink(h, 0.58 + 0.2625 * d); }
+    const h = L.half && i ? L.half[i - 1] : -1; if (h >= 0) { const e = i * 3 - 3, vx = O[e] + ux, vy = O[e + 1] + uy, vz = O[e + 2] + uz, d = hyp(vx, vy, vz); if (d > 0.08) P.aim(h, X, Y, Z, vx / d, vy / d, vz / d, sx, sy, sz); else P.aim(h, X, Y, Z, ux, uy, uz, sx, sy, sz); if (d < 1.6) { const w = !L.fore && i === 1 ? 0.86 : 0.58; P.shrink(h, w + ((1 - w) / 1.6) * d); } } // a stifle keeps its flesh
     X += ux * l + ex; Y += uy * l + ey; Z += uz * l + ez;
   }
   q.x = X; q.y = Y; q.z = Z;
