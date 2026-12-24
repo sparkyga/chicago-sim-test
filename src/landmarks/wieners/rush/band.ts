@@ -100,8 +100,8 @@ export class Band {
 
   // ------------------------------------------------- what somebody does now --
   private get now() { return this.c ? this.c.currentTime : 0; }
-  /** A knock of the tongs for tub `i` at a time of the game: the tune, on steel. The slap at the end. */
-  knock(i: number, time: number, soft = 1) { if (!this.c) return; const t = this.at(time), f = TUNE[i] * 2; this.tone(t, f, 0.095 * soft, 0.085, { type: 'triangle', attack: 0.001, pan: 0.35 }); this.tone(t, f * 2.76, 0.030 * soft, 0.03, { attack: 0.001, pan: 0.35 }); this.hiss(t, 3200, 1.5, 0.10 * soft, 0.016, { attack: 0.001, pan: 0.35 }); }
+  /** A knock of the tongs for tub `i` at a time of the game: the tune, on steel. Louder than the groove in its own octaves also on the beat, and 9 dB below what one plays oneself. The slap at the end. */
+  knock(i: number, time: number, soft = 1) { if (!this.c) return; const t = this.at(time), f = TUNE[i] * 2; this.tone(t, f, 0.135 * soft, 0.085, { type: 'triangle', attack: 0.001, pan: 0.35 }); this.tone(t, f * 2.76, 0.042 * soft, 0.03, { attack: 0.001, pan: 0.35 }); this.hiss(t, 3200, 1.5, 0.14 * soft, 0.016, { attack: 0.001, pan: 0.35 }); }
   slap(time: number) { if (!this.c) return; const t = this.at(time); this.hiss(t, 700, 0.8, 0.16, 0.05, { attack: 0.001, pan: 0.35 }); this.tone(t, 180, 0.09, 0.09, { to: 110, pan: 0.35 }); this.hiss(t, 4200, 1.2, 0.04, 0.03, { attack: 0.001, pan: 0.35 }); }
 
   /** A mallet on a bar: the same for all toppings, so that it is a tune. */
