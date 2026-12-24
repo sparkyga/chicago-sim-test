@@ -61,11 +61,11 @@ Every place stands at 7.5 or more. The weakest are Walsh Park, Holstein and the 
 
 ## Tests
 
-The common branch is merged in as of `MERGED`.
+The common branch is merged in as of `3b0c5eae`.
 
 - `npx tsc --noEmit` is clean, the data tests pass (15).
-- The full headless set ran once, before that merge: 119 of 126 suites passed. The other seven were `finder` and `lakeview` (time limits, three runs shared the machine), `dogs`, `animals`, `green`, `street-player` and `tennis`. All seven pass after the merge, one after the other.
-- On the final state: `river` 12 of 12, `gap` 39, `lanes` 10, `bloomingdale` 38, `westside` 12, `benches` 14, `steps` 96, `visit` 12, `fronts` 8, `finder` 29. After the bridges had their shape: `plane` 47, `airraces` 46, `races` 52, `courses` 24, `street` 10, `net` 6.
+- The full headless set ran once, three merges earlier: 119 of 126 suites passed. The other seven were `finder` and `lakeview` (time limits, three runs shared the machine), `dogs`, `animals`, `green`, `street-player` and `tennis`. All seven passed after the next merge, without other load. The full set has not run on the final state.
+- On the final state: `river` 12 of 12, `gap` 39, `lanes` 10, `bloomingdale` 38, `westside` 12, `benches` 14, `visit` 12, `fronts` 8. After the bridges had their shape, before the last two merges: `steps` 96, `finder` 29, `plane` 47, `airraces` 46, `races` 52, `courses` 24, `street` 10, `net` 6.
 - Browser suites that pass: `exteriors` 23, `phone` 51, `neighbors` 37, `ui` 25, `fit` 23, `street` 20, `hunt` 19, `walk` 7, `places` 5, `stream` 4, `trains-clear` 3, `trains-cost` 3.
 - Browser suites that fail, and fail in the same way on the common branch without this one: `skyline` 6 of 8 (the zoo and the farm are over the budget), `trains` 4 of 7 (Addison's Red Line station cannot be reached, the gap at Sheridan is 19 cm wide and at Diversey a train touches the platform), `rides` 8 of 10 (Lakefront sprint takes too long), `jobs` 14 of 15 (the lawn chair after a reload), `terrain` 5 of 7 (below), and `sidewalk` in one of three runs (at most 11 people on Milwaukee Avenue, 12 or 13 were there).
 - Every place was looked at by day and as the player arrives, most of them also at night, in winter and in snow. All ten street bridges were looked at from above and along each walk, at both ends. The frame rate on a real phone is not measured.
