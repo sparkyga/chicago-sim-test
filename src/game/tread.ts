@@ -54,7 +54,7 @@ export class Tread {
   private prints = new Prints();
   /** Steps with wet shoes that are left. */
   private wet = 0;
-  constructor(private world: World, private fx: Fx, scene: THREE.Object3D, private indoors: () => boolean) { scene.add(this.prints.mesh); }
+  constructor(private world: World, private fx: Fx, private scene: THREE.Object3D, private indoors: () => boolean) { scene.add(this.prints.mesh); }
 
   /** What a step sounds like on a floor. */
   private sound(f: Floor, snow: boolean) {
@@ -93,8 +93,15 @@ export class Tread {
     }
     if (this.wet > 0) this.wet--;
   }
+  /** Only what a step leaves behind in snow, for somebody who walks without a sound. */
+  mark(foot: 0 | 1, x: number, z: number, most: number, yaw: number) {
+    const W = this.world, X = x - sin(yaw) * 0.054, Z = z - cos(yaw) * 0.054, side = foot ? -1 : 1; if (!this.white(W.floor(x, z, most), x, z)) return;
+    this.others.flush(); this.others.add(X, W.footing(x, z, most), Z, yaw - side * 0.1, 0, side, 0.3);
+  }
+  private get others() { if (!this.second) { this.second = new Prints(); this.scene.add(this.second.mesh); } return this.second; }
+  private second: Prints | null = null;
   /** Kicked up behind the heel. */
   private dust(x: number, y: number, z: number, ax: number, az: number, force: number, color: number) { for (let i = 0; i < 2 + Math.round(2 * force); i++) this.fx.add(x + (random() - 0.5) * 0.12, y + 0.03, z + (random() - 0.5) * 0.12, -ax * 0.5 * force + (random() - 0.5) * 0.5, 0.25 + 0.35 * random() * force, -az * 0.5 * force + (random() - 0.5) * 0.5, 0.5 + 0.3 * random(), 0.09, color, 0.26, 0.42, 0.5); }
 
-  update(dt: number) { this.on = false; this.prints.update(dt); }
+  update(dt: number) { this.on = false; this.prints.update(dt); this.second?.update(dt); }
 }
