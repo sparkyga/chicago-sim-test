@@ -13,7 +13,7 @@ export function nearnorth(g: Game) {
   // These are drawn whole: the mapped house goes. A point well inside each of them.
   const gone = (...at: [number, number][]) => { for (const [x, z] of at) g.world.cut(x, z); };
   gone([1240, 2020], [1155, 2017], [380, 1635], [100, 1370], [534, 1866], [1388, 1893], [1460, 2091], [1085, 1969], [982, 1925], [466, 1568], [492, 1527], [762, 1990], [772, 1837], [732.5, 1705.7],
-    [850, 1840], [880, 1870], [690, 1836], [585, 1860], [588, 1970], [595, 2120], [478, 1750], [283, 1285], [1505, 1811], [1457, 1897], [586, 1780]);
+    [850, 1840], [880, 1870], [690, 1836], [585, 1860], [588, 1970], [595, 2120], [478, 1750], [283, 1285], [1505, 1811], [1457, 1897], [586, 1780], [-239, 1252]);
   for (const o of H.ROWS) { const [a, b, c] = o.ring; g.world.cut(b[0] + (a[0] - b[0]) * 0.4 + (c[0] - b[0]) * 0.1, b[1] + (a[1] - b[1]) * 0.4 + (c[1] - b[1]) * 0.1); }
   // Trees and lamps that the map has inside walls, canopies and doorways.
   clearWall(g, 392, 1644.7, 403, 1644.5, 9); clearWall(g, 548.6, 1905, 548.5, 1830, 4.5); clearWall(g, 1276.2, 2052.4, 1274.6, 2029, 4);
@@ -25,6 +25,7 @@ export function nearnorth(g: Game) {
   clearWall(g, 889.2, 1838.4, 873.2, 1824.6, 5); clearWall(g, 499.2, 1517.1, 483, 1517.3, 4); g.world.clearing([[1012, 1823], [1021, 1823], [1021, 1835], [1012, 1835]], { cars: false }); g.world.clearing([[898.5, 1825], [903.5, 1825], [903.5, 1830], [898.5, 1830]], { cars: false });
   clearWall(g, 505, 1796.6, 548.9, 1796.3, 5); clearWall(g, 548.9, 1796.3, 547.8, 1766, 5); g.world.clearing([[206, 1259], [228, 1259], [226, 1283], [206, 1283]], { cars: false });
   clearWall(g, 1436.2, 1885.5, 1436.4, 1907.7, 4); g.world.clearing([[1436, 1908.3], [1436, 1920], [1453, 1920], [1453, 1908.3]], { cars: false, doors: true }); repave(g, [[1436.8, 1908], [1436.8, 1919], [1452.8, 1919], [1452.8, 1908]], { [C2.PAVED]: C2.LAWN, [C2.PLAZA]: C2.LAWN, [C2.SIDEWALK]: C2.LAWN, [C2.SERVICE]: C2.LAWN, [C2.GRASS]: C2.LAWN });
+  g.world.clearing([[-240, 1196], [-233.5, 1204], [-231, 1202], [-240, 1181], [-262, 1181], [-299, 1207], [-293, 1214], [-256, 1191]], { cars: false });
   // The annex stands in the open, on the field and on Hill Street.
   g.world.clearing([[1128, 2030], [1128, 2046], [1192, 2046], [1192, 2030]], { cars: false, furniture: false });
 
@@ -51,7 +52,7 @@ export function nearnorth(g: Game) {
   group(g, 'nnterrace', 772, 1837, 'chunk', H.terrace); group(g, 'nnschiff', 732, 1706, 'chunk', H.schiff);
   for (const [n, x, z] of [['hudson', 860, 1856], ['cambridge', 686, 1837], ['larrabee', 605, 1850], ['elm551', 588, 1970], ['oak', 612, 2130]] as const) group(g, `nn${n}`, x, z, 'chunk', (k) => H.midrise(k, n));
   H.ROWS.forEach((o, i) => { const n = o.ring.length, x = o.ring.reduce((s, q) => s + q[0], 0) / n, z = o.ring.reduce((s, q) => s + q[1], 0) / n; group(g, `nnrow${i}`, x, z, 'chunk', (k) => H.row(k, o)); });
-  group(g, 'nntarget', 478, 1747, 'chunk', T.target); group(g, 'nntwain', 1505, 1811, 'chunk', T.twain);
+  group(g, 'nnwhole', -240, 1235, 'chunk', T.wholefoods); group(g, 'nntarget', 478, 1747, 'chunk', T.target); group(g, 'nntwain', 1505, 1811, 'chunk', T.twain);
   quarter(g, 'nncity', 260, 1300, [['nncity', 270, 1310, 'chunk', T.newcity], ['nnrocks', 217, 1270, 240, T.boulders]]);
   group(g, 'nnpolice', 535, 1870, 'chunk', S.police);
 }

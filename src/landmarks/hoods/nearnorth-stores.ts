@@ -2,7 +2,7 @@ import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { glaze } from '../exteriors/facade';
 import { warm, write, type Kit } from '../exteriors/kit';
-import type { XZ } from '../exteriors/roofs';
+import { flat, type XZ } from '../exteriors/roofs';
 import { rnd } from '../exteriors/townhouses';
 import { B, block, CUT, parts, sheet, strip, whole } from './nearnorth-kit';
 
@@ -99,3 +99,33 @@ export function engine4(k: Kit) {
     for (const j of [0, 1, 3, 4]) { const x = 0.95, z = a - w * j; S.cyl(x, z, -0.1, 0.75, 0.22, 0.34, 8, 0x2a2c2e, M.GLOSS); S.ball(x, 0.95, z, 0.4, 0.32, 0.4, 6, 0x5b8a3f, M.FOLIAGE); S.ball(x, 1.12, z, 0.28, 0.2, 0.28, 5, 0xd2455a, M.FOLIAGE); p.bump(x - 0.3, x + 0.3, z - 0.3, z + 0.3, -0.3, 1); }
   });
 }
+
+// ------------------------------------------------------------ Whole Foods ----
+/** 1550 North Kingsbury, Mark Cavagnero, 2009, after photos from the air: bands of taupe panels and ribbons of glass that run round a wide curved corner over a white canopy, a white fin
+ *  that bends onto the roof, louvres and long panels down Kingsbury Street, a meadow and parked cars on top. */
+export function wholefoods(k: Kit) {
+  const c = [-250, 1199.8], a = [9.28, -5.9], b = [-5.7, -9.4], n = 8, arc: XZ[] = Array.from({ length: n + 1 }, (_, i) => { const t = (i / n) * (Math.PI / 2); return [c[0] + a[0] * Math.cos(t) + b[0] * Math.sin(t), c[1] + a[1] * Math.cos(t) + b[1] * Math.sin(t)]; });
+  const ring: XZ[] = [[-294.9, 1215.3], [-249.5, 1288], [-252.8, 1290.2], [-245.7, 1301.9], [-241.8, 1300.1], [-230, 1318.4], [-202.8, 1301.8], [-195.65, 1293.2], [-193.65, 1296.5], [-182.45, 1289.6], ...arc], H = 14, TP = 0xa08c79, TAN = 0xc2ab92, WH = 0xf0f0ec, GL = 0x40575c;
+  const ribbon = (S: Shape, u: number, v: number, seed: number) => { sheet(S, u, v, -1, H, TP, CUT); glaze(S, 0.03, 0.2, 3.9, u, v, Math.max(1, Math.round((v - u) / 1.5)), 1, { glass: GL, bar: 0xc6cccb, lit: 0.8, seed, wide: 0.1 }); glaze(S, 0.03, 5, 9, u, v, Math.max(1, Math.round((v - u) / 1.5)), 2, { glass: GL, bar: 0xc6cccb, lit: 0.75, seed: seed + 3, wide: 0.1 }); glaze(S, 0.03, 10.1, 12.5, u, v, Math.max(1, Math.round((v - u) / 1.5)), 1, { glass: GL, bar: 0xc6cccb, lit: 0.6, seed: seed + 5, wide: 0.1 }); for (const [y, h] of [[9.55, 1.1], [13.25, 1.5]]) S.box(0.12, y, (u + v) / 2, 0.3, h, v - u, TP, CUT, 'k'); };
+  const { p } = whole(k, { ring, y: 4.6, h: H, wall: TP, coping: 0xd9d6cd, roof: 0xbfbeb8, parapet: 0.8 }, (S, l, i) => {
+    const L = l / 2;
+    if (i >= 10 && i < 10 + n) { ribbon(S, -L - 0.02, L + 0.02, i); return; }
+    if (i === 10 + n) { ribbon(S, L - 12, L, 31); sheet(S, -L, L - 12, -1, H, TAN, CUT); for (let y = 5; y < H - 1; y += 0.5) sheet(S, -L, L - 12, y, y + 0.06, 0xa99378, 0, 0.02); glaze(S, 0.04, 0.2, 3.9, -L + 8, L - 12, 12, 1, { glass: GL, bar: 0xc6cccb, lit: 0.8, seed: 8, wide: 0.1 }); S.box(0.1, 9.55, L - 19, 0.3, 1.1, 14, TP, CUT, 'k'); return; }
+    if (i === 9) { // Kingsbury Street, from the corner on the right to the south
+      const r = -L; ribbon(S, r, r + 21, 17); sheet(S, r + 21, L, -1, H, TAN, CUT); for (let y = 8.2; y < H - 0.3; y += 0.45) sheet(S, r + 25, L, y, y + 0.05, 0xa99378, 0, 0.02);
+      for (let j = 0; j < 9; j++) S.box(0.2, 5.4 + j * 0.44, r + 16, 0.22, 0.16, 9, 0xd2bfa8, 0, 'k'); for (let j = 0; j < 9; j++) S.box(0.2, 9 + j * 0.44, r + 32, 0.22, 0.16, 13, 0xd2bfa8, 0, 'k');
+      S.box(0.35, 9.2, r + 23.2, 0.9, 13.4, 4.4, WH, M.GLOSS); S.quad([0.8, 15.9, r + 25.4], [0.8, 15.9, r + 21], [0.2, 17, r + 21], [0.2, 17, r + 25.4], WH, M.GLOSS, true); sheet(S, r + 22, r + 24.4, 10.6, 13.4, 0x2f7a4c, 0, 0.82);
+      const m = Math.floor((l - 28) / 7.4); for (let j = 0; j < m; j++) { const z = r + 30 + j * 7.4; glaze(S, 0.04, 5.2, 7.6, z - 3, z + 3, 5, 1, { glass: GL, bar: 0x8f9290, lit: 0.4, seed: j, wide: 0.08 }); if (j % 4 === 3) sheet(S, z - 3, z + 3, 0, 4, 0x33383a, 0, 0.03); else shopfront(S, z - 2.9, z + 2.9, 0.3, 3.9, j); S.box(0.15, 2.1, z + 3.7, 0.4, 6.2, 0.7, TAN, CUT, 'k'); } S.box(0.12, 4.6, r + 21 + (l - 21) / 2, 0.3, 0.7, l - 21, TP, CUT, 'k'); return;
+    }
+    sheet(S, -L, L, -1, H, i % 2 ? TAN : TP, CUT); if (l > 12) for (const z of parts(-L, L, Math.round(l / 12))) { sheet(S, z - 0.04, z + 0.04, 0, H, 0x8c7a66, 0, 0.02); glaze(S, 0.04, 9.6, 11, z - 4, z + 4, 6, 1, { glass: GL, bar: 0x8f9290, seed: z, wide: 0.08 }); }
+  });
+  // The canopy over the doors, round the corner and along the parking lot, with a rim of taupe.
+  const S = p.draw, W = (q: number[], y: number) => { const [u, , v] = p.local(q[0], 0, q[1]); return [u, y, v]; }, out = (q: XZ, d: number, e: XZ): XZ => [q[0] + e[0] * d, q[1] + e[1] * d], line: [XZ, XZ][] = [[[-234.5, 1204.1], [0.854, -0.52]], ...arc.map((q): [XZ, XZ] => [q, [(q[0] - c[0]) / 11, (q[1] - c[1]) / 11]]), [[-292, 1213.5], [-0.537, -0.844]]];
+  for (let i = 0; i + 1 < line.length; i++) { const [q, e] = line[i], [r, f] = line[i + 1], d0 = i ? 3.4 : 1.6, d1 = 3.4; S.quad(W(out(q, d0, e), 4.75), W(q, 4.75), W(r, 4.75), W(out(r, d1, f), 4.75), WH, CUT, true); S.quad(W(out(q, d0, e), 4.15), W(out(r, d1, f), 4.15), W(out(r, d1, f), 4.8), W(out(q, d0, e), 4.8), TP, CUT, true); S.quad(W(q, 4.2), W(out(q, d0, e), 4.2), W(out(r, d1, f), 4.2), W(r, 4.2), 0xd9d6cd, CUT, true); const [u0, , v0] = p.local(...at3(q)), [u1, , v1] = p.local(...at3(r)), [u2, , v2] = p.local(...at3(out(r, d1, f))), [u3, , v3] = p.local(...at3(out(q, d0, e))); p.block([[u0, v0], [u1, v1], [u2, v2], [u3, v3]], 4.15, 4.8); }
+  // Green letters on the ribbon of glass, one by one round the curve.
+  const name = 'WHOLE FOODS'; [...name].forEach((ch, i) => { if (ch === ' ') return; const t = 0.08 + (i / (name.length - 1)) * 0.84, s = t * n, j = Math.min(n - 1, Math.floor(s)), q = arc[j], r = arc[j + 1], x = q[0] + (r[0] - q[0]) * (s - j), z = q[1] + (r[1] - q[1]) * (s - j), e = [(x - c[0]) / Math.hypot(x - c[0], z - c[1]), (z - c[1]) / Math.hypot(x - c[0], z - c[1])], [u, , v] = p.local(x + e[0] * 0.35, 0, z + e[1] * 0.35); p.board(1.45, 1.7, (g, w, h) => { g.clearRect(0, 0, w, h); write(g, ch, w / 2, h / 2, w * 0.94, h * 0.94, '#1f7a48', { weight: 800 }); }, u, 7.1, v, { a: Math.atan2(-e[1], e[0]) - p.a, cut: true, px: 56, key: `wf${ch}` }); });
+  // On the roof: the meadow over the corner, a stair, rows of parked cars.
+  { const g: XZ[] = [out(arc[0], -1.2, line[1][1]), ...arc.map((q, i) => out(q, -1.2, line[i + 1][1])).slice(1), [-283, 1209.8], [-270.5, 1229.8], [-228, 1215]]; const r = g.map((q) => { const [u, , v] = p.local(q[0], 0, q[1]); return [u, v] as XZ; }); flat(S, r, H - 0.6, 0x8f9150, M.MOWN); }
+  for (let i = 0; i < 12; i++) { const x = -262 + (i % 6) * 5.2 + (i > 5 ? 13 : 0), z = 1246 + (i % 6) * 8.6 - (i > 5 ? 8 : 0), [u, , v] = p.local(x, 0, z); if (rnd(i) > 0.85) continue; p.frame(u, H - 0.7, v, 0.55); const col = [0xb9bcbf, 0x2f3a4a, 0x8c2f2c, 0xe6e6e2, 0x55595c][i % 5]; S.box(0, 0.62, 0, 4.4, 0.7, 1.8, col, M.GLOSS); S.box(-0.2, 1.2, 0, 2.3, 0.55, 1.55, 0x23292d, M.GLOSS); p.bump(-2.2, 2.2, -0.9, 0.9, 0, 1.4); } p.frame();
+}
+const at3 = (q: XZ): [number, number, number] => [q[0], 0, q[1]];
