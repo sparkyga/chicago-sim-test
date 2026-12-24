@@ -1,0 +1,46 @@
+# Lake View between Southport Avenue and Broadway
+
+Branch `claude/v2-hood-lakevieweast`. 212 pages, 27 groups made by hand. Pictures: `hood-lakevieweast-schools-churches.jpg`, `hood-lakevieweast-parks-houses.jpg`.
+Scores are my own, from 1 to 10, ours beside the photo. "Before" is what the rules had drawn.
+
+Two tools came out of it: `.v2/bin/street` (360-degree street photos of 2022, aimed at any point of the map) and `.v2/bin/flickr` (photos of single buildings; one photographer titles them with the address).
+
+| Building | Source | What was done | Before | After |
+|---|---|---|---|---|
+| Inter-American Magnet School (Le Moyne) | 8 photos | front with four Ionic columns, white frame, red meander, lozenges on the wings, porch on Fremont, lawn, fence, flag, sign | 2 | 8 |
+| Hawthorne Scholastic Academy | 5 photos | old hall with bricked-up windows, corbelled cornice, door, fire stairs, chimney, letters on the fence, playground, turf with goals | 3 | 8 |
+| Harriet Tubman School (Agassiz) | 5 photos | drawn completely: low tan front with pediment and painted doors, red upper floors, gables, playground | 2 | 8 |
+| Greeley School | 3 photos (entrance, murals) | page, entrance with mosaics, two murals of our own. Where the entrance is on the front is guessed | 3 | 6 |
+| Bernard Zell Anshe Emet Day School | street photos | dark wing with metal top, tan box, glass between, the long brick wall | 3 | 7 |
+| Trinity, later Church of the Valley, 3101 N Seminary | 3 photos | drawn completely: tower with four gables, copper spire, turret, great window, cross gable | 2 | 8 |
+| Resurrection Lutheran Church | 6 photos | drawn completely: great arch, porch of stone tracery, cross wing, notice board | 3 | 8 |
+| Second Unitarian Church | 2 photos | drawn completely: steep gable, green timber porch | 2 | 8 |
+| Anshe Emet Synagogue | 2 photos | portico, inscribed band, balustrade, gable with the star | 3 | 7 |
+| Swedish Baptist church and its hall, Clifton and Barry | 2 photos | drawn completely: corner tower, round window, cupola; hall with arched window | 2 | 8 |
+| Trinity parish house, 1034 W Barry | 2 photos | two stone doorways, raised corners | 3 | 7 |
+| Hall at 801 W Grace | street photo | blind windows in cream panels | 2 | 7 |
+| Gill Park | street photo of the corner | playground, backstop, bleachers, fence, sign. The field house (1970s) is GUESSED: brown brick, three storeys | 3 | 5 |
+| Donahue, Weisman, South Lakeview, Kenmore, Martin, Space Park | Park District texts, map; photos only for the fish wall in Weisman Park | equipment, fences with gates, signs, benches, spray pool, fish mosaic of our own | 3 | 6 to 7 |
+| Medical offices, 3000 N Halsted | street photos | piers, six floors of glass, arches, round corner | 3 | 8 |
+| Outpatient building, Wellington and Sheffield | street photos | drawn completely, the survey still has the old garage; height of 20 m is estimated from the photos | 1 | 8 |
+| Center for Advanced Care, main hospital | 4 photos | glass pavilion on Barry; pages | 3 | 6 |
+| Panorama, 3310 N Clark | street photos | grid of windows, round corner | 3 | 7 |
+| Sheffield's | 2 photos | corner bay on shingles, dark tavern front | 4 | 7 |
+| Vautravers Building | 3 photos | copper bays, stone doorway | 3 | 7 |
+| Netterstrom House | 3 photos of the porch | stair, balusters, porch, the two stone children | 3 | 7 |
+| 2801 N Seminary | 1 photo | stone ground floor, arched door, bays | 3 | 8 |
+| Sheffield Avenue, Wellington to Newport (67 houses) | street photos | pages | 3 | 6 to 7 |
+| Wellington Avenue, Sheffield to Lakewood (about 60 houses) | street photos | pages. Many trees in the way: here and there a house may have the look of its neighbor | 3 | 5 to 7 |
+| About 45 single houses on Newport, Clifton, Racine, Wolfram, George, Barry, Aldine, Melrose, Kenmore, Cornelia | photos with the address | pages | 3 | 6 to 7 |
+
+Not done, because no photo was found: the police station at 850 W Addison, North Side Baptist Church, the mosque on Roscoe Street, Warren Barr, Lakeview Landing. They stay with the rules.
+Getting out: the sweep over the whole map (`sweep.mjs`, phases scan, flood, try, sum, 19:24 to 19:38 UTC) found no place in this part that a player cannot leave. Its phase `gaps` (cracks narrower than half a metre) was not run.
+
+## Lines for LOG.md
+
+- Gill Park field house: its look is guessed. It is known that it was built in the 1970s and has several storeys.
+- Greeley School: the entrance is real, its place on the front is guessed.
+- The outpatient building at Wellington and Sheffield is newer than the survey. Its outline is that of the garage before it, its height is estimated from photos.
+- Wellington Avenue: the street photos are off by up to 10 m, so single houses may have changed places with a neighbor.
+- Murals, mosaics and painted doors at the schools and in Weisman Park are our own drawings in the spirit of the real ones.
+- Letter boards at schools and churches carry made-up notices.

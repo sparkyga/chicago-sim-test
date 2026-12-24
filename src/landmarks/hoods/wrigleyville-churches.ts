@@ -71,6 +71,8 @@ export function carmel(k: Kit) {
 function door(p: Place, z: number, y: number, w: number, h: number, trim: number, dark: number) {
   const D = p.draw; for (const [d, e, c] of [[0.34, 0.5, trim], [0.22, 0.25, dark]] as const) arch(D, z, y, w + e * 2, h + e, d, e, c);
   arch(D, z, y, w, h, 0.1, 0, 0x2b2320); const s = h - w * 0.866; D.box(0.14, y + s / 2, z, 0.06, s, w * 0.94, WOOD, M.BOARDS, 'k'); D.box(0.19, y + s / 2, z, 0.05, s, 0.08, 0x3a2216, 0, 'k'); D.box(0.2, y + s, z, 0.14, 0.22, w, trim, CUT, 'k');
+  // Carved stone over the doors: a row of small arches under a ring.
+  for (const e of [-1, 0, 1]) { arch(D, z + e * w * 0.27, y + s + 0.1, w * 0.25, h * (e ? 0.17 : 0.25), 0.18, 0, trim); }
   for (const e of [1, -1]) { D.box(0.2, y + 1.05, z + e * 0.16, 0.06, 0.3, 0.05, 0xc9a24a, M.GLOSS); D.quad([0.2, y + s * 0.5, z + e * w * 0.27 + 0.22], [0.2, y + s * 0.5, z + e * w * 0.27 - 0.22], [0.2, y + s * 0.86, z + e * w * 0.27 - 0.22], [0.2, y + s * 0.86, z + e * w * 0.27 + 0.22], 0x2b343b, M.GLASS); }
 }
 /** Pointed shape on a wall, filled (`e` 0) or as a band `e` wide, standing `d` out. */
@@ -88,13 +90,14 @@ function tower(p: Place, z: number, r: number, H: number, st: number, trim: numb
   D.box(x, bell / 2 - 0.3, z, r * 2, bell + 0.6, r * 2, st, ST, 'b'); D.box(x, bell + (H - bell) / 2, z, r * 1.9, H - bell, r * 1.9, st, ST, 'b');
   // Corner buttresses, in steps.
   for (const i of [1, -1]) for (const j of [1, -1]) { const X = x + i * (r - 0.1), Z = z + j * (r - 0.1); for (const [y0, y1, w] of [[-0.6, 8.6, 1.15], [8.6, bell, 0.95], [bell, H - 0.4, 0.72]]) { D.box(X, (y0 + y1) / 2, Z, w, y1 - y0, w, st, ST, 'b'); square(D, X, Z, y1, y1 + 0.35, w / 2 + 0.06, w / 2 - 0.2, trim, CUT); }
-    square(D, X, Z, H - 0.1, H + 0.9, 0.42, 0.42, st, CUT, 0, true); square(D, X, Z, H + 0.9, H + 3.2, 0.5, 0.03, trim, CUT); D.ball(X, H + 3.2, Z, 0.17, 0.17, 0.17, 5, trim); }
+    square(D, X, Z, H - 0.1, H + 0.9, 0.42, 0.42, st, CUT, 0, true); square(D, X, Z, H + 0.9, H + 3.2, 0.5, 0.03, trim, CUT); D.box(X, H + 3.2, Z, 0.24, 0.24, 0.24, trim); }
   for (const y of [8.6, bell]) D.box(x, y, z, r * 2 + 0.55, 0.36, r * 2 + 0.55, trim, CUT); D.box(x, H - 1.3, z, r * 1.9 + 0.5, 0.3, r * 1.9 + 0.5, trim, CUT);
   for (let i = 0; i < 4; i++) {
     const a = i * Q, R = r + 0.01; p.frame(x + Math.cos(a) * R, 0, z - Math.sin(a) * R, a);
-    if (i !== 2) { light(D, 0, 2.6, 0, 1.35, 5, { pointed: true, trim, tone: i }); light(D, 0, 10, 0, 1.05, Math.min(5, bell - 11.2), { pointed: true, trim, tone: i + 2 }); }
+    if (i !== 2 && i !== (z > 0 ? 1 : 3)) { light(D, 0, 2.6, 0, 1.35, 5, { pointed: true, trim, tone: i }); light(D, 0, 10, 0, 1.05, Math.min(5, bell - 11.2), { pointed: true, trim, tone: i + 2 }); }
     const y = bell + 0.8, h = H - bell - 3; D.box(-r * 0.05 + 0.02, y + h / 2, 0, 0.04, h + 0.3, r * 1.32, dark, CUT, 'k');
-    for (const e of [-1, 0, 1]) { light(D, -r * 0.05 + 0.05, y, e * r * 0.44, r * 0.33, h, { pointed: true, trim, plain: 0x23262a }); for (let j = 1; j < 8; j++) D.box(-r * 0.05 + 0.1, y + (j * h) / 9, e * r * 0.44, 0.06, 0.1, r * 0.3, 0x6e685c, 0, 'k'); }
+    { const x = -r * 0.05 + 0.05, w = r * 1.16; light(D, x, y, 0, w, h, { pointed: true, trim, plain: 0x23262a }); for (const e of [1, -1]) D.box(x + 0.1, y + h * 0.42, e * w * 0.17, 0.16, h * 0.84, 0.16, trim, 0, 'ktb');
+      if (i !== 2) for (let j = 1; j < 7; j++) { const v = y + (j * h) / 9, u = x + 0.08; D.quad([u, v, w * 0.48], [u, v, -w * 0.48], [u, v + 0.13, -w * 0.48], [u, v + 0.13, w * 0.48], 0x6e685c); } }
     for (const e of [-1, 0, 1]) D.box(-r * 0.05 - 0.15, H + 0.35, e * r * 0.52, 0.34, 0.8, r * 0.3, trim, CUT, 'b');
   }
   p.frame();
@@ -177,7 +180,7 @@ export function trinity(k: Kit) {
 // --------------------------------------------- First Swedish Baptist, now another church ----
 /** 1242 W Addison: brown brick, a wide flat arch of glass between two square wings, stone panels along the edge of the roof, a door with a hood in each wing. */
 export function swedish(k: Kit) {
-  const p = k.at(-899.6, -3025.35, -Q - 0.015, 7.3), D = p.draw, br = 0x8d5242, st = 0xcfc4b0, H = 12.3;
+  const p = k.at(-899.6, -3025.35, -Q - 0.015, 7.3), D = p.draw, br = 0x865c4c, st = 0xcfc4b0, H = 12.3;
   volume(p, rect(-33.4, 0, -9.6, 9.6), -0.6, H, br, B, { parapet: 0.8 }); volume(p, rect(-20.4, -4.2, -11.6, 11.2), -0.6, H - 1.4, br, B);
   D.box(-0.8, H + 0.7, 0, 1.6, 1.5, 11.4, br, B, 'b');
   // The wings stand out a little.
