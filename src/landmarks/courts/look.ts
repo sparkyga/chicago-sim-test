@@ -58,37 +58,39 @@ PAINT.uMarks.value = marks.map;
 const LINES = /* glsl */ `
 float cover(float x, float a, float b, float p) { return clamp((min(x + p * 0.5, b) - max(x - p * 0.5, a)) / p, 0.0, 1.0); }
 float under(float x, float b, float p) { return clamp((b - x) / p + 0.5, 0.0, 1.0); }
-/** Lines and fields of a court. q along and across it from the middle, d half length and width, p size of a pixel. Gives paint and which field. */
-vec2 court(int k, bool cross, vec2 q, vec2 d, vec2 p) {
+/** Lines and fields of a court. q along and across it from the middle, d half length and width, p size of a pixel, e how much wider than painted. Gives paint and which field. */
+vec2 court(int k, vec2 q, vec2 d, vec2 p, float e) {
   vec2 a = abs(q);
-  float t = 0.0, f = under(a.x, d.x, p.x) * under(a.y, d.y, p.y), L = d.x, W = d.y, pm = max(p.x, p.y);
+  float t = 0.0, f = under(a.x, d.x, p.x) * under(a.y, d.y, p.y), L = d.x, W = d.y, pm = max(p.x, p.y), Le = L + e, We = W + e;
+  #define LINE(x, a, b, p) cover(x, (a) - e, (b) + e, p)
   if (k == 2) { // tennis
     float s = L / 11.885, S = 4.115 * s, V = 6.4 * s;
-    t = max(cover(a.x, L - 0.09, L, p.x) * under(a.y, W, p.y), max(cover(a.y, W - 0.05, W, p.y), cover(a.y, S - 0.05, S, p.y)) * under(a.x, L, p.x));
-    t = max(t, max(cover(a.x, V - 0.05, V, p.x) * under(a.y, S, p.y), cover(q.y, -0.025, 0.025, p.y) * under(a.x, V, p.x)));
-    t = max(t, cover(q.y, -0.05, 0.05, p.y) * cover(a.x, L - 0.2, L, p.x));
+    t = max(LINE(a.x, L - 0.09, L, p.x) * under(a.y, We, p.y), max(LINE(a.y, W - 0.05, W, p.y), LINE(a.y, S - 0.05, S, p.y)) * under(a.x, Le, p.x));
+    t = max(t, max(LINE(a.x, V - 0.05, V, p.x) * under(a.y, S, p.y), LINE(q.y, -0.025, 0.025, p.y) * under(a.x, V, p.x)));
+    t = max(t, LINE(q.y, -0.05, 0.05, p.y) * LINE(a.x, L - 0.2, L, p.x));
   } else if (k == 3) { // pickleball
-    t = max(cover(a.x, L - 0.05, L, p.x) * under(a.y, W, p.y), cover(a.y, W - 0.05, W, p.y) * under(a.x, L, p.x));
-    t = max(t, max(cover(a.x, 2.08, 2.13, p.x) * under(a.y, W, p.y), cover(q.y, -0.025, 0.025, p.y) * cover(a.x, 2.1, L, p.x)));
+    t = max(LINE(a.x, L - 0.05, L, p.x) * under(a.y, We, p.y), LINE(a.y, W - 0.05, W, p.y) * under(a.x, Le, p.x));
+    t = max(t, max(LINE(a.x, 2.08, 2.13, p.x) * under(a.y, W, p.y), LINE(q.y, -0.025, 0.025, p.y) * LINE(a.x, 2.1, L, p.x)));
     f += under(a.x, 2.1, p.x) * under(a.y, W, p.y);
-  } else { // basketball; e runs toward the basket
-    float e = k == 1 ? q.x : a.x, rim = L - 1.6, foul = L - 5.79, key = W > 7.0 ? 2.44 : 1.83, far = min(L > 13.0 ? 6.75 : 6.02, W - 0.5);
-    t = max(cover(k == 1 ? a.x : e, L - 0.05, L, p.x) * under(a.y, W, p.y), cover(a.y, W - 0.05, W, p.y) * under(a.x, L, p.x));
-    if (k == 0) t = max(t, cover(q.x, -0.025, 0.025, p.x) * under(a.y, W, p.y));
+  } else { // basketball; x runs toward the basket
+    float x = k == 1 ? q.x : a.x, rim = L - 1.6, foul = L - 5.79, key = W > 7.0 ? 2.44 : 1.83, far = min(L > 13.0 ? 6.75 : 6.02, W - 0.5);
+    t = max(LINE(k == 1 ? a.x : x, L - 0.05, L, p.x) * under(a.y, We, p.y), LINE(a.y, W - 0.05, W, p.y) * under(a.x, Le, p.x));
+    if (k == 0) t = max(t, LINE(q.x, -0.025, 0.025, p.x) * under(a.y, W, p.y));
     float ring = length(k == 1 ? vec2(q.x + L, q.y) : q);
-    if (L > 9.4 || k == 1) t = max(t, cover(ring, 1.75, 1.8, pm) * under(a.x, L, p.x));
-    float in_ = cover(e, foul, L, p.x) * under(a.y, key, p.y);
-    f += in_;
-    t = max(t, max(cover(a.y, key - 0.05, key, p.y) * cover(e, foul, L, p.x), cover(e, foul, foul + 0.05, p.x) * under(a.y, key, p.y)));
-    t = max(t, cover(length(vec2(e - foul, q.y)), 1.75, 1.8, pm) * (e > foul ? 0.0 : 1.0));
-    if (far > key + 0.4) t = max(t, e < rim ? cover(length(vec2(e - rim, q.y)), far - 0.05, far, pm) * step(k == 1 ? -L : 0.0, e) : cover(a.y, far - 0.05, far, p.y) * under(e, L, p.x));
+    if (L > 9.4 || k == 1) t = max(t, LINE(ring, 1.75, 1.8, pm) * under(a.x, L, p.x));
+    f += LINE(x, foul, L, p.x) * under(a.y, key + e, p.y);
+    t = max(t, max(LINE(a.y, key - 0.05, key, p.y) * LINE(x, foul, L, p.x), LINE(x, foul, foul + 0.05, p.x) * under(a.y, key + e, p.y)));
+    t = max(t, LINE(length(vec2(x - foul, q.y)), 1.75, 1.8, pm) * (x > foul ? 0.0 : 1.0));
+    if (far > key + 0.4) t = max(t, x < rim ? LINE(length(vec2(x - rim, q.y)), far - 0.05, far, pm) * step(k == 1 ? -L : 0.0, x) : LINE(a.y, far - 0.05, far, p.y) * under(x, L, p.x));
   }
+  #undef LINE
   return vec2(t, f);
 }
-vec3 paving(int k, int look, vec4 c, vec2 w, inout float hold) {
+/** edge: where the snow ends beside a swept line. */
+vec3 paving(int k, int look, vec4 c, vec2 w, inout float hold, inout float edge) {
   vec2 q = c.xy, p = max(fwidth(q), vec2(1e-4));
   bool rough = (look & 8) != 0;
-  vec2 g = court(k, false, q, c.zw, p);
+  vec2 g = court(k, q, c.zw, p, 0.0);
   int s = look & 3;
   vec3 out_, in_, key, line = ${lin(0xf4f1ea)};
   if (k == 2) {
@@ -103,9 +105,16 @@ vec3 paving(int k, int look, vec4 c, vec2 w, inout float hold) {
   b *= 0.93 + 0.08 * n + 0.04 * m + fine * (rough ? 0.14 : 0.06) * (h21(floor(w * 34.0)) - 0.5);
   if (rough) b *= 1.0 - 0.30 * mid * (1.0 - smoothstep(0.0, 0.010 + px * 0.2, abs(vnoise(w * 0.33 + 40.0) - 0.5)));
   hold = 0.66;
-  if (uMarkOn.z > 0.5 && uSnow > 0.1) {
-    vec2 e = w - uMarkAt.xy; e = vec2(e.x * uMarkAt.z - e.y * uMarkAt.w, e.x * uMarkAt.w + e.y * uMarkAt.z) / uMarkOn.xy;
-    if (max(abs(e.x), abs(e.y)) < 1.0) hold *= 1.0 - 0.8 * texture(uMarks, e * 0.5 + 0.5).r;
+  if (uSnow > 0.1) {
+    // Somebody has been here with a broom: the lines are clear, a good hand to both sides, and so is the key. A little snow stays behind in the strokes.
+    vec2 s = court(k, q, c.zw, max(p, vec2(0.035)), 0.115 + 0.07 * (vnoise(w * 2.1) - 0.5));
+    float clear = max(s.x, k < 2 ? clamp(s.y - 1.0, 0.0, 1.0) : 0.0);
+    hold = mix(hold, 0.16 + 0.24 * vnoise(vec2(w.x * 0.9 + w.y * 0.5, w.y * 5.0 - w.x * 3.4)) * fine, clear);
+    edge = clear * (1.0 - clear) * 4.0 * mid;
+    if (uMarkOn.z > 0.5) {
+      vec2 e = w - uMarkAt.xy; e = vec2(e.x * uMarkAt.z - e.y * uMarkAt.w, e.x * uMarkAt.w + e.y * uMarkAt.z) / uMarkOn.xy;
+      if (max(abs(e.x), abs(e.y)) < 1.0) hold *= 1.0 - 0.8 * texture(uMarks, e * 0.5 + 0.5).r;
+    }
   }
   return b;
 }
@@ -118,13 +127,13 @@ const ground = lambert({
   vBegin: 'vCol = pcol; vC = cuv;',
   fHead: `varying vec4 vCol, vC;\nuniform sampler2D uMarks;\nuniform vec4 uMarkAt, uMarkOn;\n${LINES}`,
   color: `int k = int(vCol.a * 255.0 + 0.5);
-    float hold = 0.9;
+    float hold = 0.9, edge = 0.0;
     vec3 c = pow(vCol.rgb, vec3(2.2));
-    if (k >= ${PAVE}) c = paving(k - ${PAVE}, int(vCol.r * 255.0 + 0.5), vC, w, hold);
+    if (k >= ${PAVE}) c = paving(k - ${PAVE}, int(vCol.r * 255.0 + 0.5), vC, w, hold, edge);
     else if (k == ${EDGE}) { c *= 0.9 + 0.16 * vnoise(w * 3.0); hold = 0.8; }
     else if (k == 1) glow = LAMP * 3.0 * uNight;
     else if (k == 10) glow = skyAt(reflect(-V, n)) * (0.03 + 0.4 * pow(1.0 - abs(dot(n, V)), 4.0));
-    diffuseColor.rgb = weathered(c, n, w, hold);`,
+    diffuseColor.rgb = weathered(c, n, w, hold) * (1.0 - 0.2 * edge);`,
   glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, 0.0) * 0.9;',
   uniforms: PAINT,
 });
@@ -158,9 +167,9 @@ const netting = lambert({
     float a = 1.0;
     if (k == 0 || k == 3) { // cotton or chain, knotted into diamonds
       vec2 q = vec2(vN.x + vN.y, vN.x - vN.y);
-      float th = k == 3 ? 0.10 : 0.085;
+      float th = k == 3 ? 0.17 : 0.15;
       float px = max(max(fwidth(q.x), fwidth(q.y)), 1e-4);
-      a = max(max(cord(q.x, th, px), cord(q.y, th, px)), 0.42 * smoothstep(0.12, 0.6, px));
+      a = max(max(cord(q.x, th, px), cord(q.y, th, px)), 0.62 * smoothstep(0.08, 0.3, px)); // from afar an even white that still shows against the trees
       if (k == 3) { c = ${lin(0xb4b8ba)} * (0.55 + 0.6 * step(0.5, fract(q.x * 2.5 + q.y * 1.5))); glow = skyAt(reflect(-V, n)) * 0.16; }
     } else if (k == 1) {
       c = ${lin(0x1a1f20)};
@@ -179,9 +188,9 @@ const WHITE = 0xf3f1ea, STEEL = 0x9ba0a2, ORANGE = 0xe0572a, BLACK = 0x2b2f32;
  *  S gets what throws a shadow, D the rest. */
 function basket(S: Shape, D: Shape, h: Hoop, ox: number, y0: number, oz: number, look: { post: number; trim: number; pad: number }) {
   for (const q of [S, D]) q.at(h.x - ox, y0, h.z - oz, Math.atan2(-h.dz, h.dx));
-  const f = -BOARD.at, n = 16, ring: number[][] = [];
+  const f = -BOARD.at, n = 20, ring: number[][] = [];
   for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2; ring.push([Math.cos(a) * RING, RIM, Math.sin(a) * RING]); }
-  D.tube(ring, Array(n + 1).fill(0.011), 3, ORANGE, 10, false);
+  D.tube(ring, Array(n + 1).fill(0.018), 5, ORANGE, 10, false); // twice as thick as a real one, or it is not there from ten steps away
   D.box((f - RING) / 2, RIM - 0.035, 0, Math.abs(f) - RING + 0.02, 0.05, 0.11, look.post, 0, 'k'); D.box(f + 0.008, RIM - 0.05, 0, 0.016, 0.13, 0.17, look.post, 0, 'k'); // the bracket is dark, or it looks like a ball stuck in the net
   // Board, its edge and the square over the ring.
   const mid = (BOARD.y0 + BOARD.y1) / 2, tall = BOARD.y1 - BOARD.y0, x = f - BOARD.thick / 2;
