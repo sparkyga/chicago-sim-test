@@ -1,5 +1,5 @@
 import { inRing } from '../world/collision';
-import { numbers } from './grid';
+import { gridAt, numbers, pair as gridPair } from './grid';
 
 export interface Route { line: string; to: string; color: string; step: number; p: number[]; stops: [string, number][] }
 interface NamesFile {
@@ -201,13 +201,15 @@ export class Atlas {
     return [best[1], best[2]];
   }
 
-  /** Places, corners ("damen and north"), addresses ("1060 w addison"), streets, neighborhoods. */
-  search(text: string, places: { id: string; n: string; x: number; z: number; alt?: string }[], inPlay: (x: number, z: number) => boolean): Hit[] {
+  /** Places, corners ("damen and north"), addresses ("1060 w addison"), points of the grid ("2400 n 800 w"), streets, neighborhoods. */
+  search(text: string, places: { id: string; n: string; x: number; z: number; alt?: string }[], inPlay: (x: number, z: number) => boolean, /** Anything else with a name: games, quests, saved pins. */ more: Hit[] = []): Hit[] {
     const q = clean(text), out: Hit[] = [];
     if (!q) return out;
     const add = (h: Hit) => { if (inPlay(h.x, h.z) && !out.some((o) => o.label === h.label && Math.hypot(o.x - h.x, o.z - h.z) < 80)) out.push(h); };
     const rank: { v: number; h: Hit }[] = [];
     const hood = (x: number, z: number) => this.hoodAt(x, z)?.name ?? '';
+    const spot = gridPair(text);
+    if (spot) add({ label: gridAt(...spot).text, sub: this.describe(...spot) || 'Point on the grid', x: spot[0], z: spot[1] });
     const pair = text.split(/\s+(?:and|at|&|\/|x)\s+|\s*[&/]\s*/i).filter(Boolean);
     if (pair.length === 2) for (const a of this.streets(pair[0]).slice(0, 3)) for (const b of this.streets(pair[1]).slice(0, 3)) if (a !== b) for (const [x, z] of this.corners(a, b)) add({ label: `${this.names[a]} and ${this.names[b]}`, sub: hood(x, z) || 'Corner', x, z });
     const num = /^(\d{1,4})\s+(?:([nsew])(?:orth|outh|ast|est)?\s+)?(.+)$/.exec(q);
@@ -215,6 +217,7 @@ export class Atlas {
     // 0 the very name, 1 starts with it, 2 has a word that does, 3 has it somewhere. Of equals, places come before neighborhoods, stations and streets.
     const words = q.split(' '), fits = (n: string) => { const c = ` ${clean(n)}`; return c === ` ${q}` ? 0 : c.startsWith(` ${q}`) ? 1 : words.every((w) => c.includes(` ${w}`)) ? 2 : words.every((w) => c.includes(w)) ? 3 : 9; };
     places.map((p) => ({ p, v: Math.min(fits(p.n), p.alt ? Math.max(1, fits(p.alt)) : 9) })).filter((o) => o.v < 9).sort((a, b) => a.v - b.v).slice(0, 6).forEach(({ p, v }) => rank.push({ v, h: { label: p.n, sub: hood(p.x, p.z) || 'Place', x: p.x, z: p.z, id: p.id } }));
+    for (const h of more) { const v = fits(h.label); if (v < 9) rank.push({ v: v + 0.05, h }); }
     for (const h of this.hoods) { const v = fits(h.name); if (v < 9) rank.push({ v: v + 0.1, h: { label: h.name, sub: 'Neighborhood', x: h.x, z: h.z } }); }
     for (const t of this.stations) { const v = Math.min(fits(t.n), fits(`${t.n} station`), fits(`${t.lines.join(' ')} l stations trains ${t.n}`)); if (v < 9) rank.push({ v: v + 0.2, h: { label: `${t.n} station`, sub: t.lines.join(', '), x: t.x, z: t.z } }); }
     if (pair.length < 2) this.streets(q).slice(0, 4).forEach((s, k) => { const [x, z] = this.middle(s); rank.push({ v: Math.min(2.3, 1.3 + k * 0.5) - (core(this.names[s]) === core(q) ? 1 : 0), h: { label: this.names[s], sub: 'Street', x, z } }); });

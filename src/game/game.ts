@@ -27,6 +27,7 @@ import { Avatar } from './avatar';
 import { Beacon } from './beacon';
 import { EMOTES, type Emote } from './emotes';
 import { Explore } from './explore';
+import { far, Finder, minutes } from './finder';
 import { Games } from './games';
 import { Garage } from './garage';
 import { Locals } from './locals';
@@ -36,7 +37,7 @@ import { Sites } from './sites';
 import { Tutorial } from './tutorial';
 import { VEHICLES, type Def } from './vehicles';
 
-const MPH = 2.23694, FT = 3.28084, MILE = 1609.34;
+const MPH = 2.23694, FT = 3.28084;
 /** XP for every kilometre covered. */
 const PER_KM = { foot: 25, wheels: 10, water: 10, air: 4, rail: 8 };
 
@@ -87,6 +88,8 @@ export class Game {
   /** People who will talk. */
   readonly locals: Locals;
   readonly beacon = new Beacon();
+  /** Routes, saved pins, last places, trains, search. */
+  readonly finder: Finder;
   /** Lit interiors of hand-built places. */
   readonly rooms = new Rooms();
   /** The closed room the camera is in, or null outdoors. */
@@ -162,6 +165,7 @@ export class Game {
     this.ambience = new Ambience(this);
     this.progress.quiet = () => this.tutorial.running;
     this.locals = new Locals(this);
+    this.finder = new Finder(this);
     this.wheel.onPick = (i) => { this.wheel.close(); this.gesture(i); };
     this.question.onPick = (i) => this.answer(i);
     this.applySettings();
@@ -489,7 +493,8 @@ export class Game {
     if (!w) { hud.setWay(null); return; }
     const d = Math.hypot(w.x - P.x, w.z - P.z);
     if (d < 14) { this.waypoint = null; hud.say(`You are at ${w.label.replace(/^Your /, 'your ')}`); audio.play('found', 0.6); return; }
-    hud.setWay(`${w.label}, ${d < 160 ? `${Math.round((d * FT) / 10) * 10} ft` : `${(d / MILE).toFixed(1)} mi`}`, P.yaw - Math.atan2(P.x - w.x, P.z - w.z));
+    const { left, to } = this.finder.ahead(w.x, w.z); // along the route, if there is one
+    hud.setWay(`${w.label}, ${far(left)}${left > 400 ? `, ${minutes(this.finder.eta(left))}` : ''}`, P.yaw - Math.atan2(P.x - to[0], P.z - to[1]));
   }
 
   /** Place and animate the avatar. */
