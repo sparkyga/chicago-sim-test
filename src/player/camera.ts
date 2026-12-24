@@ -7,6 +7,8 @@ export class Rig {
   dist = 0;
   private fy = 0;
   private fresh = true;
+  /** Somebody moves the third-person view to the right and up for a while, in metres, and back to 0 afterwards. */
+  right = 0; up = 0;
 
   constructor(private cam: PerspectiveCamera, private world: World) {}
 
@@ -22,6 +24,7 @@ export class Rig {
   }
 
   third(dt: number, x: number, y: number, z: number, yaw: number, pitch: number, dist: number, side = 0) {
+    side += this.right; y += this.up;
     if (this.fresh) { this.fy = y; this.dist = dist; this.fresh = false; }
     this.fy += (y - this.fy) * (1 - Math.exp(-14 * dt));
     if (Math.abs(this.fy - y) > 1.2) this.fy = y + Math.sign(this.fy - y) * 1.2;

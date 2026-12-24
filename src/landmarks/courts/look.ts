@@ -52,6 +52,23 @@ export class Marks {
 const PAINT = {
   uMarks: { value: null as THREE.DataTexture | null }, uMarkAt: { value: new THREE.Vector4() }, uMarkOn: { value: new THREE.Vector4() },
 };
+/** Baskets that shake: x, z of the one that was hit, seconds since, how hard; and x, z of a place where the ground trembles, how much, how far. */
+const JOLT = { uJolt: { value: new THREE.Vector4(1e6, 0, 9, 0) }, uQuake: { value: new THREE.Vector4(1e6, 0, 0, 1) } };
+/** Somebody or something has hit this ring. */
+export function shake(h: Hoop, hard: number) { JOLT.uJolt.value.set(h.x, h.z, 0, hard); }
+/** A train goes by. */
+export function quake(x: number, z: number, much: number, far: number) { JOLT.uQuake.value.set(x, z, much, far); }
+export const still = (dt: number) => { JOLT.uJolt.value.z += dt; };
+/** How far a basket is off: up for its ring, and to the sides. `hub` is the ring's place in the world. */
+const SHAKE = /* glsl */ `
+uniform vec4 uJolt, uQuake;
+vec3 shaken(vec2 hub) {
+  vec3 o = vec3(0.0);
+  vec2 d = hub - uJolt.xy;
+  if (dot(d, d) < 0.05 && uJolt.z < 1.5) o.y -= uJolt.w * 0.075 * sin(uJolt.z * 31.0 + 0.6) * exp(-4.6 * uJolt.z);
+  if (uQuake.z > 0.0) { float k = uQuake.z * (1.0 - smoothstep(uQuake.w * 0.6, uQuake.w, distance(hub, uQuake.xy))), t = uTime; o += k * vec3(0.006 * sin(t * 71.0 + hub.x), 0.011 * sin(t * 53.0 + hub.y), 0.006 * sin(t * 63.0)); }
+  return o;
+}`;
 export const marks = new Marks();
 PAINT.uMarks.value = marks.map;
 
@@ -123,8 +140,10 @@ vec3 paving(int k, int look, vec4 c, vec2 w, inout float hold, inout float edge)
 /** Paving with its lines worked out per pixel, and everything solid that stands on it. */
 const ground = lambert({
   name: 'court',
-  vHead: 'attribute vec4 pcol, cuv;\nvarying vec4 vCol, vC;',
-  vBegin: 'vCol = pcol; vC = cuv;',
+  vHead: `attribute vec4 pcol, cuv;\nvarying vec4 vCol, vC;${SHAKE}`,
+  // Corners of a basket carry the place of its ring, and how much they give: the ring most, the foot of the post not at all.
+  vBegin: `vCol = pcol; vC = cuv;
+    if (cuv.w > 0.5 && int(pcol.a * 255.0 + 0.5) < ${EDGE}) { transformed += shaken(cuv.xy + modelMatrix[3].xz) * cuv.z; vC = vec4(0.0); }`,
   fHead: `varying vec4 vCol, vC;\nuniform sampler2D uMarks;\nuniform vec4 uMarkAt, uMarkOn;\n${LINES}`,
   color: `int k = int(vCol.a * 255.0 + 0.5);
     float hold = 0.9, edge = 0.0;
@@ -135,7 +154,7 @@ const ground = lambert({
     else if (k == 10) glow = skyAt(reflect(-V, n)) * (0.03 + 0.4 * pow(1.0 - abs(dot(n, V)), 4.0));
     diffuseColor.rgb = weathered(c, n, w, hold) * (1.0 - 0.2 * edge);`,
   glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, 0.0) * 0.9;',
-  uniforms: PAINT,
+  uniforms: { ...PAINT, ...JOLT },
 });
 // Win against the ground underneath even from high up.
 ground.polygonOffset = true; ground.polygonOffsetFactor = -1; ground.polygonOffsetUnits = -6;
@@ -144,9 +163,10 @@ ground.polygonOffset = true; ground.polygonOffsetFactor = -1; ground.polygonOffs
 export const NETS = { uSwish: { value: new THREE.Vector4(1e6, 0, 9, 0) }, uCaught: { value: new THREE.Vector4(1e6, 0, 9, 0) } };
 const netting = lambert({
   name: 'courtnet',
-  vHead: 'attribute vec4 nuv, hub;\nvarying vec4 vN;\nuniform vec4 uSwish, uCaught;',
+  vHead: `attribute vec4 nuv, hub;\nvarying vec4 vN;\nuniform vec4 uSwish, uCaught;${SHAKE}`,
   vBegin: `vN = nuv;
     if (nuv.z < 0.5 || nuv.z > 2.5) {
+      transformed += shaken(hub.xy);
       vec2 d = hub.xy - uSwish.xy;
       float t = uSwish.z, s = nuv.w;
       if (dot(d, d) < 0.05 && t < 2.0) {
@@ -179,7 +199,7 @@ const netting = lambert({
     }
     if (a < 0.02) discard;
     diffuseColor = vec4(weathered(c, n, w, 0.25), a);`,
-  uniforms: NETS,
+  uniforms: { ...NETS, ...JOLT },
 }, { transparent: true, depthWrite: false, side: THREE.DoubleSide });
 
 const WHITE = 0xf3f1ea, STEEL = 0x9ba0a2, ORANGE = 0xe0572a, BLACK = 0x2b2f32;
@@ -307,6 +327,7 @@ export function furnish(g: Group): Look {
     });
   }
 
+  const limber: [Hoop, number, number, number, number][] = []; // corners that belong to a basket, in S and in D
   const S = new Shape(), D = new Shape(), posts = (x: number, z: number, y: number, r: number, h: number) => solids.posts.push({ x, z, r, y0: y - 0.2, y1: y + h }), dark: Block[] = []; // what throws a shadow, piece by piece
   const cast = (x: number, z: number, y: number, r: number, h: number, from: number) => { dark.push({ from, to: S.idx.n, x, y, z, r, h }); };
   const wall = (ax: number, az: number, bx: number, bz: number, y0: number, y1: number) => solids.segs.push({ ax, az, bx, bz, y0, y1, minX: Math.min(ax, bx), maxX: Math.max(ax, bx), minZ: Math.min(az, bz), maxZ: Math.max(az, bz) });
@@ -315,7 +336,9 @@ export function furnish(g: Group): Look {
     if (c.kind <= HALF) {
       const rough = !!(c.flags & ASPHALT), look = { post: rough ? 0x3d4346 : scheme % 2 ? 0x2f5945 : BLACK, trim: rough ? 0x2c3033 : 0xc23a2c, pad: c.flags & LIT && !rough ? (scheme % 2 ? 0x2f5945 : 0x24406e) : 0 };
       for (const h of c.hoops) {
+        const sv = S.v, dv = D.v;
         basket(S, D, h, ox, h.y - RIM, oz, look);
+        limber.push([h, sv, S.v, dv, D.v]);
         bag(webs, h, ox, oz, !!(c.flags & CHAIN));
         posts(h.x - h.dx * h.back, h.z - h.dz * h.back, h.y - RIM, look.pad ? 0.13 : 0.08, 3.4);
         // The board, for whoever flies into it.
@@ -353,6 +376,10 @@ export function furnish(g: Group): Look {
   P.set(pos); N.set(nrm); K.set(col); Q.set(cuv); I.set(idx);
   let at = v, k = idx.length;
   for (const G of parts) { P.set(G.pos, at * 3); N.set(G.nrm, at * 4); K.set(G.col, at * 4); for (let i = 0; i < G.idx.length; i++) I[k++] = G.idx[i] + at; at += G.pos.length / 3; }
+  for (const [h, s0, s1, d0, d1] of limber) for (const [from, to, off] of [[d0, d1, v], [s0, s1, v + D.v]]) for (let i = from + off; i < to + off; i++) {
+    const x = P[i * 3] + ox - h.x, z = P[i * 3 + 2] + oz - h.z, out = Math.max(0, Math.min(1, (x * h.dx + z * h.dz + h.back) / h.back)), up = Math.max(0, Math.min(1, (P[i * 3 + 1] - h.y + RIM) / RIM));
+    Q[i * 4] = h.x - ox; Q[i * 4 + 1] = h.z - oz; Q[i * 4 + 2] = up * up * (0.15 + 0.85 * out); Q[i * 4 + 3] = 1;
+  }
   const shared = { p: new THREE.BufferAttribute(P, 3), n: new THREE.BufferAttribute(N, 4, true), k: new THREE.BufferAttribute(K, 4, true), q: new THREE.BufferAttribute(Q, 4), i: new THREE.BufferAttribute(I, 1) };
   const geo = (count: number) => {
     const b = new THREE.BufferGeometry();

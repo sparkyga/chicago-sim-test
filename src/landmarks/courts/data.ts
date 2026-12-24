@@ -1,4 +1,5 @@
 import { RIM, type Hoop } from './ball';
+import { on, PARKS } from './parks';
 
 /** Kinds of court, as written by pipeline/build_courts.py. */
 export const FULL = 0, HALF = 1, TENNIS = 2, PICKLE = 3;
@@ -9,7 +10,7 @@ interface RawGroup { x: number; z: number; r: number; masts: [number, number][] 
 
 /** One court. Its own frame has u along it and v to the right of that, both from the middle. */
 export class Court {
-  readonly kind: number; readonly x: number; readonly z: number; readonly a: number; readonly l: number; readonly w: number; readonly m: Raw['m']; readonly flags: number; readonly side: 1 | -1; readonly group: number;
+  readonly kind: number; readonly x: number; readonly z: number; readonly a: number; readonly l: number; readonly w: number; readonly m: Raw['m']; flags: number; readonly side: 1 | -1; readonly group: number;
   readonly hoops: Hoop[] = [];
   readonly nu: number; readonly nv: number;
   private readonly h: number[];
@@ -59,6 +60,13 @@ const asked = fetch(`${import.meta.env.BASE_URL}data/courts.json`).then((r) => (
   if (!j) return;
   const all = j.courts.map((c, i) => new Court(c, i));
   groups = j.groups.map((g, id) => ({ id, ...g, courts: all.filter((c) => c.group === id) }));
+  // What the map does not know: rings that hang lower, and light where people play at night.
+  for (const p of PARKS) {
+    const g = groups[p.id], c = g?.courts[p.court];
+    if (!c) continue;
+    if (p.low) for (const h of c.hoops) h.y += p.low - RIM;
+    if (p.masts) { g.masts.push(...p.masts.map(([u, v]) => c.world(...on(p, u, v)))); for (const q of g.courts) q.flags |= LIT; }
+  }
 }).catch(() => { /* no courts then */ });
 
 /** Hand over the courts: at once if the file is here already, which it is by the time the map has loaded. */

@@ -12,7 +12,7 @@ import { SHIP } from '../../src/landmarks/beachhouse/plan';
 import { at, DECK_Y, fromHome, TIERS } from '../../src/landmarks/wrigley/plan';
 import { boardAt } from '../../src/landmarks/wrigley/outfield';
 import { rowS, rowY } from '../../src/landmarks/wrigley/seats';
-import { pause } from './boot.mjs';
+import { pause, THREE } from './boot.mjs';
 
 const OPEN = [-520, -3040, 0.4], keys = (s, list, on = true) => { for (const k of list) s.input.set(k, on); };
 /** Third person, everything let go, nothing going on. */
@@ -53,6 +53,23 @@ const local = (id, seconds = 3) => async (s) => {
   const q = s.game.locals.figure(l); if (!q) throw new Error(`${id} is not there`);
   return { length: seconds, at: () => q, with: () => [s.game.locals.people.root, ...[...s.game.sites.live].filter(([k]) => k === id).map(([, b]) => b.root)] };
 };
+/** Basketball: at `d` metres from a ring of court `id`, `deg` to the side, ball in hand. `H` is the game, and the ball is in the picture. */
+const orange = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 10), new THREE.MeshLambertMaterial({ color: 0xd0692b }));
+const HOOPS = { 21: [225.6, -168.8], 35: [1651.6, 447.9], 33: [951.4, 1959.2], 7: [-2648.3, -2836.9], 20: [-175.2, 766.1], 22: [-69.2, -3125.4] };
+export async function court(s, id, d = 4.2, deg = 0, { hoop = 0, style } = {}) {
+  await fresh(s, ...HOOPS[id]);
+  let Y, H; for (const m of s.game.sites.live.get(`courts:${id}`).root.children) if (m.userData.yard) ({ yard: Y, hoops: H } = m.userData);
+  const c = Y.courts[0], h = c.hoops[hoop], P = s.player, b = Y.balls[0], a = Math.atan2(h.dz, h.dx) + (deg * Math.PI) / 180;
+  const stand = (x, z, yaw) => { const y = c.at(x, z); Object.assign(P, { x, z, y, eyeY: y + 1.66, vx: 0, vy: 0, vz: 0, yaw, pitch: 0.1, grounded: true }); };
+  b.place(...Y.home[0]); b.still = true; s.game.emote = null;
+  stand(b.x - 0.6, b.z + 0.2, 0); s.run(0.2); s.tap('KeyE'); s.run(0.4);
+  if (s.game.act?.title !== 'Shooting hoops') throw new Error(`no ball at ${id}`);
+  H.style = style ?? 'jump';
+  const x = h.x + Math.cos(a) * d, z = h.z + Math.sin(a) * d; stand(x, z, Math.atan2(x - h.x, z - h.z)); H.face = P.yaw; H.doll.was = ''; s.run(0.5);
+  return { H, Y, c, h, stand, with: () => { const q = H.ball ?? b; orange.position.set(q.x, q.y, q.z); return [orange]; } };
+}
+/** Press Space at `from` and let go at the best moment of that kind of shot. */
+const shot = (id, d, deg, rise, o, length = 2.2, keep = []) => async (s) => { const c = await court(s, id, d, deg, o); keys(s, keep); if (keep.length) s.run(o.run ?? 0.35); return { length, with: c.with, each(t) { s.input.set('Space', t > 0.1 && t < 0.1 + rise); if (t > 0.3) keys(s, keep, false); } }; };
 export const SCENES = {
   // on foot
   async idle(s) { await fresh(s, ...OPEN); s.run(1); return { length: 4 }; },
@@ -78,8 +95,15 @@ export const SCENES = {
   // games
   async bat(s) { await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2 }); const G = s.stage.scene.children.find((o) => o.name === 'ballgame').userData.batting; s.run(20, () => G.phase === 'pitch' && G.t > 0.12); return { length: 0.9, each(t) { s.input.set('Space', t > 0.18 && t < 0.3); } }; },
   async batwait(s) { await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2 }); s.run(1); return { length: 2.4 }; },
-  async hoops(s) { await take(s, 'Pick up the ball', 224.7, -167.2, { r: 9 }); s.run(1); let on = false; return { length: 2.4, each(t) { if (!on && t > 0.7) { s.input.set('Space', true); on = true; } if (t > 1.4) s.input.set('Space', false); } }; },
-  async dribble(s) { await fresh(s, 224.7, -167.2); s.run(12); await take(s, 'Pick up the ball', 224.7, -167.2, { r: 9 }); s.player.yaw = 0; keys(s, ['KeyW']); s.run(0.4); return { length: 1.2 }; },
+  hoops: shot(21, 4.2, 0, 0.7, {}), layup: shot(21, 5.4, 25, 0.82, { run: 0.75 }, 1.9, ['KeyW']), dunk: shot(7, 5.6, 0, 0.82, { run: 0.5 }, 2.1, ['KeyW', 'ShiftLeft']), under: shot(21, 4.2, 0, 0.97, { style: 'under' }, 2.4), hook: shot(21, 3, 30, 0.52, { style: 'hook' }, 1.9), backwards: shot(21, 3.5, 0, 0.82, { style: 'back' }, 2.6), short: shot(21, 5, 0, 0.6, {}, 2.6),
+  async catch(s) { const c = await court(s, 21, 4.6, 0), { H } = c, b = H.ball; b.place(b.x + 3, b.y + 1.5, b.z + 2); H.back(0.9); return { length: 2.4, with: c.with, each(t) { s.input.set('Space', t > 0.6 && t < 0.9 + 0.54); } }; },
+  async dribble(s) { const c = await court(s, 21, 11, 0); keys(s, ['KeyW']); s.run(0.9); return { length: 1.5, with: c.with }; },
+  async dribblewalk(s) { const c = await court(s, 21, 9, 0); s.input.stick = [0, 0.4]; s.run(1.4); return { length: 1.9, with: c.with, each(t) { if (t > 1.85) s.input.stick = [0, 0]; } }; },
+  async dribblerun(s) { const c = await court(s, 21, 14, 0); keys(s, ['KeyW', 'ShiftLeft']); s.run(0.7); return { length: 1.0, with: c.with }; },
+  async dribblestand(s) { const c = await court(s, 21, 6, 0); s.run(0.6); return { length: 1.2, with: c.with }; },
+  async cross(s) { const c = await court(s, 21, 11, 0); keys(s, ['KeyW']); s.run(0.9); return { length: 1.3, with: c.with, each(t, dt) { if (t > 0.1 && t < 0.6) s.player.yaw -= 3.4 * dt; } }; },
+  async hip(s) { const c = await court(s, 21, 5, 0); s.run(4); return { length: 1.6, with: c.with }; },
+  async stopshoot(s) { const c = await court(s, 21, 7, 0); keys(s, ['KeyW']); s.run(0.6); return { length: 2, with: c.with, each(t) { if (t > 0.1) keys(s, ['KeyW'], false); s.input.set('Space', t > 0.12 && t < 0.82); } }; },
   async tennis(s) { await take(s, 'Take the racket', 588.8, -3379, { r: 9 }); s.run(1.2); let on = 0; return { length: 1.6, each(t) { s.input.set('Space', t > 0.3 && !on++); } }; },
   async bags(s) { const l = LANES[4], c = Math.cos(l.a), n = Math.sin(l.a); await take(s, 'Play bags', l.x - 4.6 * c, l.z + 4.6 * n, { r: 2, answer: 1 }); s.run(12, () => s.game.act?.peek?.()?.phase === 'aim'); s.run(0.4); return { length: 2.2, each(t) { s.input.set('Space', t > 0.2 && t < 0.98); } }; },
   async putt(s) { await take(s, 'Take a putter', 1246.2, -1537.2, { r: 2 }); await take(s, 'Play hole 1', ...toWorld(HOLES[0], -0.75, 0), { r: 2 }); s.run(2); return { length: 2, each(t) { s.input.set('Space', t > 0.2 && t < 0.8); } }; },

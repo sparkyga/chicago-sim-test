@@ -15,5 +15,9 @@ Object.assign(window, {
   third() { sim.store.data.camera.foot = 'third'; }, first() { sim.store.data.camera.foot = 'first'; },
   /** No messages, no title cards. */
   clean() { sim.hud.tick(20); sim.hud.tick(20); sim.hud.waiting.length = 0; document.querySelector('.notes').replaceChildren(); document.querySelector('.gains').replaceChildren(); },
+  /** Press Space and stop the clock `s` seconds later. up() lets go. */
+  press(s) { sim.input.set('Space', true); run(s); }, up(s = 0) { sim.input.set('Space', false); if (s) run(s); },
+  /** The ball back in the hands, wherever it is. */
+  again() { up(); for (let i = 0; i < 400 && H.state !== 'hands'; i++) { if (i > 90) stand(H.ball.x, H.ball.z); run(1 / 30); } },
   look(yaw, pitch) { P.yaw = yaw; if (pitch !== undefined) P.pitch = pitch; sim.game.rig.cut(); run(0.1); },
 });

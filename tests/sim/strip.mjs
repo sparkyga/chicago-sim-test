@@ -108,7 +108,7 @@ async function main() {
     const i = what.indexOf(':'), kind = what.slice(0, i);
     if (!kinds[kind]) { console.log(`What is ${what}? Kinds: ${Object.keys(kinds).join(', ')}`); process.exit(1); }
     let S;
-    try { S = await kinds[kind](what.slice(i + 1)); } catch (e) { console.log(`${what}: ${e.message}`); continue; }
+    try { S = await kinds[kind](what.slice(i + 1)); } catch (e) { console.log(`${what}: ${process.env.TRACE ? e.stack : e.message}`); continue; }
     const from = Number(opt.from), to = Number(opt.to ?? S.length), at = opt.at ? opt.at.split(',').map(Number) : Array.from({ length: n }, (_, k) => from + ((to - from) * k) / Math.max(1, n - 1)), g = Number(opt.ghost), last = Math.max(...at), shots = [], ghosts = [], line = [];
     const t0 = performance.now(), dt = 1 / FPS / Number(opt.slow), want = at.flatMap((t, k) => [{ t, k, main: true }, ...(k < at.length - 1 ? Array.from({ length: g }, (_, j) => ({ t: t + ((at[k + 1] - t) * (j + 1)) / (g + 1), k })) : [])]).sort((a, b) => a.t - b.t);
     S.step(1e-4);

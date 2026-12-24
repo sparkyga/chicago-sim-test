@@ -1,4 +1,4 @@
-import { ARM, B, Body, type V3 } from '../../anim/rig';
+import { B, Body, type V3 } from '../../anim/rig';
 import { keyed, Sketch } from '../../anim/modes';
 import { grab, pose as solve, reach, type Pose, type Reach } from '../../anim/solve';
 import { R } from './ball';
@@ -13,7 +13,7 @@ type Hand = { /** Way the palm faces, and way the fingers point. */ n: V3; f: V3
  *  Feet: the ball of the foot [ahead, right, turned to the left, heel up, height off the ground]. A foot that carries stays where it is from key to key. */
 interface Key { t: number; hip: V3; h?: V3; c?: V3; look?: [number, number]; rf: number[]; lf: number[]; ball?: V3; R: Hand; L: Hand; /** Shoulders up. */ up?: number }
 
-const D = Math.PI / 180, { sin, cos, asin, atan2, hypot, min, max, exp } = Math;
+const D = Math.PI / 180, { sin, cos, asin, atan2, hypot, min, max } = Math;
 const on = (n: V3, f: V3, e: V3, g = 0.2): Hand => ({ n, f, e, g }), free = (at: V3, n: V3, f: V3, e: V3, g = 0.25): Hand => ({ at, n, f, e, g });
 /** A hand that hangs at the side, and one held out a little for balance. */
 const DOWN_R = free([0.05, 0.862, 0.258], [-0.3, 0, -1], [0.12, -1, 0], [-1, 0, 0.28]), DOWN_L = free([0.04, 0.858, -0.258], [-0.3, 0, 1], [0.12, -1, 0], [-1, 0, -0.28]);
@@ -209,6 +209,8 @@ export const at = {
   foot(r: Row, i: 0 | 1, x: number, z: number, y = r[FT + i * 3 + 1], toe = r[TOE + i]) { r[FT + i * 3] = x; r[FT + i * 3 + 1] = y; r[FT + i * 3 + 2] = z; r[TOE + i] = toe; },
   feet: (r: Row, i: 0 | 1): V3 => [r[FT + i * 3], r[FT + i * 3 + 1], r[FT + i * 3 + 2]],
   look(r: Row, left: number, down: number) { r[FACE] = left; r[LOOK] = down; },
+  /** Take a hand off the ball and put its palm there instead. */
+  palm(r: Row, i: 0 | 1, p: V3) { const o = HANDS + i * WIDE; for (let e = 0; e < 3; e++) r[o + PALM + e] = p[e]; r[o + ON] = 0; },
   /** Is this hand on the ball? 0 to 1. */
   on: (r: Row, i: 0 | 1) => r[HANDS + i * WIDE + ON],
 };
@@ -236,7 +238,7 @@ export function fill(S: Sketch, r: Row, ball: V3 | null = null): Pose {
     lay(p, i, r, ball);
   }
   solve(TRY, p);
-  touch(p, r, ball);
+  touch(p);
   return p;
 }
 const WANT: [V3, V3] = [[0, 0, 0], [0, 0, 0]];
@@ -246,8 +248,7 @@ function lay(p: Pose, i: 0 | 1, r: Row, ball: V3 | null) {
   for (let e = 0; e < 3; e++) { const b = ball ? ball[e] : r[BALL + e]; w[e] = r[o + PALM + e] + k * (b - (r[o + FACES + e] / l) * R - r[o + PALM + e]); h[e] = w[e]; }
 }
 /** `solve` puts the hand near the place it is given; a palm on a ball has to be there to the millimetre. */
-function touch(p: Pose, r: Row, ball: V3 | null) {
-  void r; void ball;
+function touch(p: Pose) {
   for (const i of [0, 1] as const) for (let pass = 0; pass < 2; pass++) {
     const q = palm(TRY, i), h = p.hands[i], w = WANT[i];
     let off = 0;
@@ -263,14 +264,15 @@ export function palm(b: Body, i: 0 | 1, out: V3 = Q): V3 {
   out[0] = b.p[j * 3] + v * tx + c * tz - d * ty; out[1] = b.p[j * 3 + 1] + y + v * ty + d * tx - a * tz; out[2] = b.p[j * 3 + 2] + z + v * tz + a * ty - c * tx;
   return out;
 }
-void ARM; void exp;
 
 // ------------------------------------------------------------------- dribbling --
 /** Parts of a bounce: the hand pushes the ball down, it falls, comes up again, and the hand takes it in. */
 const PUSH_TO = 0.22, DOWN = 0.46, MEET = 0.72;
+/** How high it is, from the ground to the top of the hand's way, when it leaves the hand: a dribbling arm never gets straight. */
+const LEAVES = 0.82;
 /** Height of the ball during one bounce, 0 to 1 of the way from the ground (`low`) to the hand (`high`), at a part `b` of it. The hand has it at 0. */
 export function bounce(b: number) {
-  const u = b - Math.floor(b), leave = 0.7, meet = 0.84;
+  const u = b - Math.floor(b), leave = LEAVES, meet = 0.9;
   if (u < PUSH_TO) { const k = u / PUSH_TO; return 1 - (1 - leave) * k * k; } // faster and faster, still in the hand
   if (u < DOWN) { const k = (u - PUSH_TO) / (DOWN - PUSH_TO); return leave * (1 - k * (0.82 + 0.18 * k)); }
   if (u < MEET) { const k = (u - DOWN) / (MEET - DOWN); return meet * k * (1.55 - 0.55 * k); }
@@ -285,5 +287,5 @@ export function follow(b: number) {
   const u = b - Math.floor(b);
   if (u < PUSH_TO || u > MEET) return bounce(u);
   const k = (u - PUSH_TO) / (MEET - PUSH_TO), s = k * k * (3 - 2 * k);
-  return 0.7 + 0.14 * s - 0.1 * sin(Math.PI * min(1, k * 1.35)) * (1 - s * 0.6);
+  return LEAVES + (0.9 - LEAVES) * s - 0.05 * sin(Math.PI * min(1, k * 1.35)) * (1 - s * 0.6);
 }
