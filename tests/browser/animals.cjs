@@ -84,9 +84,9 @@ const { open, suite } = require('./lib.cjs');
     const { audio } = sim, V = sim.game.animals.voices, P = sim.player, out = {};
     for (const [name, f] of [['wings', () => V.wings(P.x + 3, P.z, 9)], ['honk', () => V.honk(P.x + 4, P.z)], ['hiss', () => V.hiss(P.x + 2, P.z)], ['quack', () => V.quack(P.x + 5, P.z, true)], ['peep', () => V.peep(P.x + 4, P.z)], ['squeak', () => V.squeak(P.x + 4, P.z)], ['splash', () => V.splash(P.x + 5, P.z)]]) {
       let off;
-      const real = window.AudioContext, was = { ctx: audio.ctx, out: audio.out, noise: audio.noise, loops: audio.loops };
-      window.AudioContext = function () { off = new OfflineAudioContext(2, 44100 * 2, 44100); off.createMediaElementSource = () => off.createGain(); return off; }; // songs cannot be drawn offline: silence in their place
-      audio.ctx = null; audio.loops = new Map(); audio.start(); audio.out.gain.value = 1; window.AudioContext = real;
+      const real = window.AudioContext, was = { ctx: audio.ctx, out: audio.out, noise: audio.noise, loops: audio.loops, onStart: audio.onStart };
+      window.AudioContext = function () { return (off = new OfflineAudioContext(2, 44100 * 2, 44100)); };
+      audio.ctx = null; audio.loops = new Map(); audio.onStart = []; /* the music has players of its own, which cannot be recorded this way */ audio.start(); audio.out.gain.value = 1; window.AudioContext = real;
       V.quiet = {}; f();
       const B = await off.startRendering(); let peak = 0; const side = [0, 0];
       for (const c of [0, 1]) for (const v of B.getChannelData(c)) { peak = Math.max(peak, Math.abs(v)); side[c] += v * v; }

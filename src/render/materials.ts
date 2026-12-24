@@ -43,6 +43,10 @@ export const U = {
   /** One texel per chunk: 1 where the full-detail chunk is on screen. */
   uMask: { value: null as THREE.DataTexture | null },
   uGrid: { value: new THREE.Vector4() }, // x0, z0, chunk size, columns
+  /** 1 once the city around the map is drawn: the far ground then ends where the map does. */
+  uAround: { value: 0 },
+  /** At 1 the amber lamps that blink are dark: for a moment that belongs to one light. */
+  uStill: { value: 0 },
   /** Width of far trees, wider when fewer are drawn. */
   uThin: { value: 1 },
   /** Headlight or flashlight: position + brightness, direction + cosine of the edge. */
@@ -253,8 +257,8 @@ void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
   R = normalize(R);
   vec3 deep = c;
   if (k == 27) {
-    float sh = ax.y;
-    deep = mix(c, vec3(0.23, 0.50, 0.50), 1.0 - smoothstep(2.0, 45.0, sh));
+    float sh = ax.y, bed = gu.x > 0.995 || gu.x < 0.005 || gu.y < 0.005 || gu.y > 0.995 ? 63.0 : 63.75 * texture(uAux, gu).a;
+    deep = mix(c, vec3(0.23, 0.50, 0.50), max(1.0 - smoothstep(2.0, 40.0, bed), 0.3 * (1.0 - smoothstep(1.0, 9.0, sh)))); // pale means shallow, and a little the light along a wall
     c = deep * (0.92 + 0.14 * vnoise(w * 0.011 + 3.0));
     float lace = vnoise(w * 1.4 + t * 0.2), edge = sh + 2.5 * vnoise(w * 0.12);
     float run = fract(edge / 11.0 + t * 0.075);
@@ -322,24 +326,25 @@ export function farMaterial() {
 export interface Bending { name: string; head: string; call: string; uniforms: Record<string, { value: unknown }> }
 const bent = (b?: Bending) => (b ? { uniforms: b.uniforms, vNormal: `${b.call}\nvec3 objectNormal = nv;` } : {});
 
-/** Street furniture, rails and railings: vertex colours, with lights keyed by alpha. */
+/** Street furniture, rails and railings: vertex colours, with lights keyed by alpha. Snow settles on it, but not on a figure, which bends: in first person one would look at arms covered in snow. */
 export function propMaterial(double = false, bend?: Bending) {
   return lambert({
     name: `${double ? 'prop2' : 'prop'}${bend ? `-${bend.name}` : ''}`,
     ...bent(bend),
     vHead: `${bend?.head ?? ''}\nattribute vec4 pcol;\nvarying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;`,
     vBegin: `${bend ? 'transformed = pv;\n' : ''}vCol = pcol;\nvOP = position;\nvON = normal;`,
-    fHead: `varying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;\nuniform float uLeaf;\nuniform vec3 uLeafTint;\n${SURFACE}`,
+    fHead: `varying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;\nuniform float uLeaf, uStill;\nuniform vec3 uLeafTint;\n${SURFACE}`,
     color: `int k = int(vCol.a * 255.0 + 0.5);
-      float hold = 0.9;
+      float hold = ${bend ? '0.0' : '0.9'};
       vec3 c = pow(vCol.rgb, vec3(2.2));
       if (k == 1) glow = LAMP * 3.0 * uNight;
-      else if (k >= 2 && k <= 7) { // signals: 2-4 north-south, 5-7 east-west (red, yellow, green)
-        float t = mod(uTime + (k > 4 ? 30.0 : 0.0), 60.0);
-        int s = t < 25.0 ? 2 : t < 28.0 ? 1 : 0;
-        float o = float((k - 2) % 3 == s);
+      else if (k == 14) { // lamps of a traffic light: red is the program of the light, green which lamp. The same rule as light() in landmarks/street/net.ts
+        int b = int(vCol.r * 255.0 + 0.5), i = b & 7, l = int(vCol.g * 255.0 + 0.5);
+        float g = i < 2 ? 25.0 : i < 5 ? 15.0 : i == 5 ? 33.0 : 17.0, t = mod(uTime - float(b >> 3) * 1.875 - (i == 1 ? 30.0 : i == 3 ? 20.0 : i == 4 ? 40.0 : i == 6 ? 38.0 : 0.0), 60.0);
+        float o = l < 3 ? float(l == (t < g ? 2 : t < g + 3.0 ? 1 : 0)) : l == 3 ? float(t < g - 7.0) : t < g - 7.0 ? 0.0 : t < g ? step(0.5, fract(t)) : 1.0;
+        c = l == 0 ? vec3(1.0, 0.044, 0.028) : l == 1 ? vec3(1.0, 0.56, 0.03) : l == 2 ? vec3(0.038, 0.74, 0.195) : l == 3 ? vec3(0.88, 0.9, 0.82) : vec3(1.0, 0.25, 0.023);
         glow = c * o * 2.2;
-        c *= 0.25 + 0.75 * o;
+        c *= l < 3 ? 0.25 + 0.75 * o : o;
       } else if (k == 8) glow = c * (0.25 + 1.2 * uNight);
       else if (k == 9 || k == 10 || k == 15) { // glass, gloss paint, gloss paint with lamps on it at night
         float f = pow(1.0 - abs(dot(n, V)), 4.0);
@@ -350,7 +355,7 @@ export function propMaterial(double = false, bend?: Bending) {
         c *= 0.62;
       } else if (k == 11) glow = c * (0.06 + 1.3 * uNight); // tail light
       else if (k == 12) glow = c * 1.5; // always lit
-      else if (k == 14) { float f = step(fract(uTime * 0.85 + dot(floor(w * 0.7), vec2(0.37, 0.61))), 0.42); glow = c * f * (1.2 + 1.6 * uNight); c *= 0.45 + 0.55 * f; } // amber lamp that blinks
+      else if (k == 14) { float f = step(fract(uTime * 0.85 + dot(floor(w * 0.7), vec2(0.37, 0.61))), 0.42) * (1.0 - uStill); glow = c * f * (1.2 + 1.6 * uNight); c *= 0.45 + 0.55 * f; } // amber lamp that blinks
       else if (k == 13) glow = mix(skyAt(reflect(-V, n)) * (0.10 + 0.75 * pow(1.0 - abs(dot(n, V)), 4.0)), vec3(0.62, 0.44, 0.22), uNight); // a window, lit at night
       else if (k >= 20) surface(c, glow, k, vOP, normalize(vON), n, V, max(length(fwidth(vOP)) * 0.6, 1e-4), hold);
       diffuseColor.rgb = weathered(c, n, w, k == 9 ? 0.3 : hold);`,
@@ -364,7 +369,7 @@ export function thinDepth() {
   m.customProgramCacheKey = () => 'thin-depth';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 pcol;\nvarying float vCode;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCode = pcol.a * 255.0;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCode;').replace('#include <clipping_planes_fragment>', 'if (abs(vCode - 27.0) < 0.5 || abs(vCode - 41.0) < 0.5) discard;\n#include <clipping_planes_fragment>');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCode;').replace('#include <clipping_planes_fragment>', 'if (abs(vCode - 27.0) < 0.5 || abs(vCode - 41.0) < 0.5 || abs(vCode - 46.0) < 0.5) discard;\n#include <clipping_planes_fragment>');
   };
   return m;
 }
@@ -411,37 +416,23 @@ export function farTreeMaterial() {
     name: 'fartree',
     uniforms: G,
     vHead: `attribute vec4 tpos;\nattribute vec3 tdat;\nuniform float uThin;\nvarying vec4 vT;\nflat varying vec4 vWear;\n${YEAR}`,
-    vBegin: `float sort = floor(tdat.z), sd = fract(tdat.z) / 0.9;
-         float away = distance(cameraPosition.xz, tpos.xz + modelMatrix[3].xz), wide = tdat.y * uThin * (1.0 + 0.5 * smoothstep(900.0, 2300.0, away));
+    vBegin: `float many = step(15.5, tdat.z), sort = floor(tdat.z - 16.0 * many), sd = fract(tdat.z) / 0.9; // 16 more for a clump of trees
+         float away = distance(cameraPosition.xz, tpos.xz + modelMatrix[3].xz), wide = tdat.y * uThin * (1.0 + mix(0.5 * smoothstep(900.0, 2300.0, away), 0.55 * smoothstep(1800.0, 6000.0, away), many));
          float fir = step(9.5, sort), hi = step(0.5, position.y);
          wide *= mix(sort < 0.5 ? mix(0.72, 1.18, hi) : sort > 3.5 && sort < 5.5 ? mix(1.0, 0.7, hi) : 1.0, mix(1.0, sort > 10.5 ? 0.6 : 0.12, hi), fir);
          transformed = vec3(tpos.x + position.x * wide, tpos.y + (position.y - (sort > 9.5 && sort < 10.5 ? 0.24 * (1.0 - hi) : 0.0)) * tdat.x, tpos.z + position.z * wide);
          vWear = wear(sort, sd, 0); { vec4 b = wear(sort, sd, 1); vWear.rgb = mix(mix(vec3(0.105, 0.088, 0.075), b.rgb, b.a * 0.5), vWear.rgb, vWear.a); }
-         vT = vec4(fir, sd, position.y, 0.0);
+         vT = vec4(fir, sd, position.y, many);
          { int c = int(tpos.w + 0.5), n = int(uGrid.w); if (texelFetch(uMask, ivec2(c % n, c / n), 0).r > 0.5) transformed = vec3(0.0, -99999.0, 0.0); }`,
     fHead: 'varying vec4 vT;\nflat varying vec4 vWear;',
     // Bare trees far away are a see-through haze of twigs (alpha to coverage).
     color: `float g = vnoise(vWP.xz * 0.6);
       vec3 c = mix(vec3(dot(vWear.rgb, vec3(0.3, 0.6, 0.1))), vWear.rgb, 0.84) * mix(1.0, 0.50 + 0.52 * g, vWear.a) * mix(vec3(0.94, 0.96, 1.05), vec3(1.10, 1.05, 0.86), vT.y) * (0.55 + 0.5 * smoothstep(0.25, 1.0, vT.z));
-      diffuseColor.a = mix(0.62, 1.0, vWear.a);
+      diffuseColor.a = mix(mix(0.62, 0.44, vT.w), 1.0, vWear.a); // a clump has more air in it than one crown
       diffuseColor.rgb = weathered(c, n + vec3(0.0, 0.2 * vT.x, 0.0), w, mix(0.45, 0.8, vWear.a));`,
     glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, 5.0) * 0.55;',
   // Alpha only decides how many samples a far tree covers. It must not reach the canvas, or the page would show through.
   }, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
-}
-
-/** Cars and other instanced props with per-instance paint. */
-export function carMaterial() {
-  return lambert({
-    name: 'car',
-    vHead: 'attribute vec4 pcol;\nvarying vec4 vCol;',
-    vBegin: 'vCol = pcol;',
-    fHead: 'varying vec4 vCol;',
-    color: `vec3 c = pow(vCol.rgb, vec3(2.2)) * mix(vec3(1.0), diffuseColor.rgb, step(0.5, vCol.a));
-      float fr = 0.05 + 0.7 * pow(1.0 - max(dot(n, V), 0.0), 4.0);
-      glow = skyAt(reflect(-V, n)) * fr * 0.55;
-      diffuseColor.rgb = weathered(c, n, w, 0.95);`,
-  });
 }
 
 /** Distant decks and tracks. */
@@ -462,7 +453,7 @@ export function farGroundMaterial(classes: THREE.DataTexture, res: number, outer
   return lambert({
     name: 'farground',
     uniforms: { uCls: { value: classes }, uOuter: { value: outer }, uRes: { value: new THREE.Vector2(res, half) } },
-    fHead: `uniform sampler2D uCls;\nuniform sampler2D uOuter;\nuniform vec2 uRes;\nuniform vec3 uPal[48];\nuniform vec2 uWind;\nuniform float uWaves;\nuniform sampler2D uMask;\n${SPRAWL}\n${WATER}\n${FAR_SNOW}\nbool loaded(vec2 g) { return g.x >= 0.0 && g.y >= 0.0 && g.x < uGrid.w && g.y < uGrid.w && texelFetch(uMask, ivec2(g), 0).r > 0.5; }`,
+    fHead: `uniform sampler2D uCls;\nuniform sampler2D uOuter;\nuniform vec2 uRes;\nuniform vec3 uPal[48];\nuniform vec2 uWind;\nuniform float uWaves, uAround;\nuniform sampler2D uMask;\n${SPRAWL}\n${WATER}\n${FAR_SNOW}\nbool loaded(vec2 g) { return g.x >= 0.0 && g.y >= 0.0 && g.x < uGrid.w && g.y < uGrid.w && texelFetch(uMask, ivec2(g), 0).r > 0.5; }`,
     color: `
       vec2 g = (w - uGrid.xy) / uGrid.z;
       ivec2 q = ivec2(floor((w - uGrid.xy) / uRes.x)), sz = textureSize(uCls, 0);
@@ -472,6 +463,7 @@ export function farGroundMaterial(classes: THREE.DataTexture, res: number, outer
       // It goes on for a step and a half under the edge of what is loaded, or the sky would shine through between the two.
       if (k > 0 && loaded(g + vec2(1.5, 1.5) / uGrid.z) && loaded(g + vec2(1.5, -1.5) / uGrid.z) && loaded(g + vec2(-1.5, 1.5) / uGrid.z) && loaded(g - vec2(1.5, 1.5) / uGrid.z)
         && min(min(texelFetch(uCls, max(q - ivec2(1, 0), 0), 0).r, texelFetch(uCls, min(q + ivec2(1, 0), sz - 1), 0).r), min(texelFetch(uCls, max(q - ivec2(0, 1), 0), 0).r, texelFetch(uCls, min(q + ivec2(0, 1), sz - 1), 0).r)) > 0.0) discard;
+      if (k == 0 && uAround > 0.5) discard;
       if (k == 0) k = int(texture(uOuter, w / (2.0 * uRes.y) + 0.5).r * 255.0 + 0.5);
       vec3 c = uPal[k];
       if (k >= 27 && k <= 29) water(c, glow, k, w, V, length(cameraPosition - vWP));

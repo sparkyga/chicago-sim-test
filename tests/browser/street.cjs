@@ -47,7 +47,7 @@ const { open, suite } = require('./lib.cjs');
   // Two minutes at Belmont and Clark, on the sidewalk.
   await go(-51.5, -2226.8, 0.9);
   let r = await run(() => { const o = watch(120); return { ...o, kinds: [0, 1, 2, 3, 4, 5].map((k) => T.cars.filter((c) => c.kind === k).length) }; });
-  t.ok(r.in200 > 9 && r.in200 < 24, `${r.in200.toFixed(1)} vehicles within 200 m of Belmont and Clark, ${r.cars.toFixed(0)} in all`);
+  t.ok(r.in200 > 12 && r.in200 < 40, `${r.in200.toFixed(1)} vehicles within 200 m of Belmont and Clark, ${r.cars.toFixed(0)} in all`);
   t.ok(!r.overlap.length, `none of them overlap in two minutes ${r.overlap.join(' ')}`);
   t.ok(!r.spin.length && !r.jump, `none turns on the spot or jumps ${[...new Set(r.spin)].slice(0, 5).join(' ')} ${r.jump}`);
   t.ok(r.red === 0, `nobody runs a red light (${r.red})`);

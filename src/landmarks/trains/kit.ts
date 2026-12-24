@@ -83,6 +83,8 @@ export class Kit extends Builder {
   /** Places where a stair meets a floor: no railing there. */
   readonly mouths: Box[] = [];
   private edges: [number[], number[]][] = [];
+  /** Another make of railing for level pieces. Gives false for those that stay as usual. */
+  plates: ((a: number[], b: number[], h: number) => boolean) | null = null;
 
   constructor(x: number, z: number, a: number) { super(x, 0, z, a); }
 
@@ -131,7 +133,7 @@ export class Kit extends Builder {
         let on = -1;
         for (let i = 0; i <= n; i++) {
           const ok = i < n && free((i + 0.5) / n);
-          if (ok && on < 0) on = i; else if (!ok && on >= 0) { if ((i - on) * (l / n) > 0.2) { const q = at(on / n), s = at(i / n); this.railing(q[0], q[1], q[2], s[0], s[1], s[2], 1.07, 1.9, i < n || k + 2 >= p.length); } on = -1; }
+          if (ok && on < 0) on = i; else if (!ok && on >= 0) { if ((i - on) * (l / n) > 0.2) { const q = at(on / n), s = at(i / n); if (!this.plates?.(q, s, 1.07)) this.railing(q[0], q[1], q[2], s[0], s[1], s[2], 1.07, 1.9, i < n || k + 2 >= p.length); } on = -1; }
         }
       }
     }

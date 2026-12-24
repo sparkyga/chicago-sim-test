@@ -1,0 +1,5 @@
+#!/bin/bash
+# pin stats.mjs 40   Bundles a tool of .v2/tools/pinball and runs it.
+f=$1; shift; o=$OUT/pin/$(basename "$f" .mjs)-$$.mjs; mkdir -p $OUT/pin
+"$V2/../node_modules/.bin/rolldown" "$V2/tools/pinball/$f" --platform node --format esm --file "$o" >/dev/null || exit 1
+node "$o" "$@"; r=$?; rm -f "$o"; exit $r

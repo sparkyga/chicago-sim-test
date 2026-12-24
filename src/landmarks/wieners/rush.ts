@@ -15,7 +15,7 @@ import './rush/rush.css';
 import { Band } from './rush/band';
 import { calls, CRATE, RO, tongs } from './rush/crowd';
 import { MEDALS } from './rush/leaves';
-import { Chart, EVERYTHING, N, TUBS } from './rush/orders';
+import { Chart, N, TUBS } from './rush/orders';
 import { along, HUT, MID, STREET, TOP, TRACK } from './rush/place';
 import { called, leaves, Scene } from './rush/scene';
 import { BACK, BEATS, type Bar, Ear, type News, Shift } from './rush/shift';
@@ -24,6 +24,8 @@ import { BACK, BEATS, type Bar, Ear, type News, Shift } from './rush/shift';
 const VOICE: Voice = { hz: 178, quick: 1.55, rough: 0.25 };
 const ID = 'rush';
 const NEVER = Infinity;
+/** Seconds from the last dog to the card. Another 0.6 later the button begins a new shift: whoever still presses in time with the music wants to read it. */
+const CARD = 1.7;
 /** Light that falls out of the open window onto those who wait. */
 const GLOW: Room = (() => { const [x, , z] = HUT.world(2.0, 0, MID); return { x, z, a: HUT.a, hx: 2.6, hz: 3.4, y0: HUT.y - 1, y1: HUT.y + 3.4, color: 0xffe3b8, level: 0.82, keep: 1, soft: 1.7 }; })();
 
@@ -64,16 +66,21 @@ export class Rush {
     if (g.act || !this.scene) return;
     this.on = true; this.T = 0; this.eyes = [g.player.yaw, g.player.pitch]; this.first = !g.games.rounds(ID); this.away = false;
     g.player.autoRun = false;
+    // A car in front of the window goes away: people stand there.
+    g.garage.makeRoom((x, z) => { const [a, , b] = HUT.local(x, HUT.y, z); return Math.max(Math.abs(a - 2.2) - 2.2, Math.abs(b + 7.6) - 3.8); });
     this.act = g.act = { title: 'Night shift', keys: [], note: '', game: ID, music: 'none', update: (dt) => this.update(dt), view: (_dt, cam) => this.view(cam), cancel: () => this.leave() };
-    document.body.classList.add('rush'); this.veil.classList.add('on'); setTimeout(() => this.veil.classList.remove('on'), 230);
+    document.body.classList.add('rush'); this.cut(170);
     this.hatch(true); g.rooms.add(GLOW);
     this.round(this.first ? 2.6 : 1.7);
     this.say('Finally. Wash your hands.', this.first ? 2.3 : 1.5, false);
   }
+  /** Dark for so many milliseconds, instead of a picture that jumps. */
+  private cut(ms: number) { this.veil.classList.add('on'); clearTimeout(this.dark); this.dark = window.setTimeout(() => this.veil.classList.remove('on'), ms); }
+  private dark = 0;
   /** A new shift; the first call comes in `lead` seconds. */
   private round(lead: number) {
     const { g, T } = this, s = this.scene!, n = this.shift = new Shift(new Chart(this.rnd, this.first), this.ear, T + lead, this.first);
-    card(g).close(); this.ended = NEVER; this.carded = false; this.heard = null; this.knocked = T; this.rights = 0; this.marks = []; this.until = 0; this.silent = 0;
+    card(g).close(); this.ended = NEVER; this.carded = false; this.heard = null; this.knocked = T; this.rights = 0; this.marks = []; this.until = this.quiet = this.silent = 0; this.stray.t = -9;
     s.tall = g.stage.camera.aspect < 1; s.crowd.tall = s.tall; s.begin(g.store.data.look); s.sign(!s.tall && !g.hud.touch); s.crowd.begin((i) => n.look(i).red === 'kid');
     this.place(); this.band.stop(); this.button.clear(); this.keys();
   }
@@ -92,7 +99,7 @@ export class Rush {
     for (const e of [this.says, this.tip, this.cap]) show(e, false);
     document.body.classList.remove('rush'); this.scene?.rest(); this.scene?.crowd.end(); this.hatch(false); g.rooms.remove(GLOW);
     this.ro.pose = null; this.ro.look = null; this.ro.holds = undefined; if (this.tongs) this.tongs.visible = false; this.home();
-    [g.player.yaw, g.player.pitch] = this.eyes; g.stage.lens(); g.rig.cut();
+    [g.player.yaw, g.player.pitch] = this.eyes; g.stage.lens(); g.rig.cut(); this.cut(60);
   }
   /** Ro goes back to where she was. Set by the hut. */
   home: () => void = () => {};
@@ -111,8 +118,8 @@ export class Rush {
     this.T += dt;
     const T = this.T, pressed = this.button.read(dt), B = this.band;
     B.tick(T);
-    if (B.stuck > 24 && !this.patient) { this.away = true; B.stuck = 0; }
-    if (pressed !== null) { if (!s.over) s.press(T - pressed); else if (this.carded && T > this.ended + 0.6) { this.first = false; this.round(0.35); return; } }
+    if (B.lost && !this.patient) this.away = true;
+    if (pressed !== null) { if (!s.over) s.press(T - pressed); else if (T > this.ended + CARD + 0.6) { this.first = false; this.cut(100); this.round(0.4); return; } }
     if (!s.over) s.to(T - (g.input.padded ? SLOW.pad : g.hud.touch ? SLOW.touch : SLOW.keys));
     for (const e of s.news.splice(0)) this.hear(e);
     if (!s.over) { this.calling(dt); B.plan(this.bars); }
@@ -133,14 +140,17 @@ export class Rush {
   /** The menu stops everything: `update` is not called then. */
   paused() { if (this.on) this.away = true; }
 
+  /** In the hands: a controller shakes, and so do those phones that can. */
+  private feel(q: number) { rumble(q); if (this.g.hud.touch) navigator.vibrate?.(q > 0.5 ? 60 : 9); }
+
   private hear(e: News) {
     const { T, band: B } = this, S = this.scene!, s = this.shift!;
     switch (e.what) {
-      case 'put': S.put(e.bar, e.i, T); B.top(e.i, e.off, e.right); if (e.right) { this.rights++; rumble(0.12); } else { S.wrong(T); this.note(`No ${TUBS[e.i]}`, e.i, e.bar); } break;
+      case 'put': S.put(e.bar, e.i, T); B.top(e.i, e.off, e.right); if (e.right) { this.rights++; this.feel(0.12); } else { S.wrong(T); this.note(`No ${TUBS[e.i]}`, e.i, e.bar); } break;
       case 'twice': S.nothing(T); audio.play('click', 0.5); break;
       case 'beside': { S.nothing(T); if (e.bar) { S.beside(e.at, T); B.beside(); this.stray = { t: T, off: e.at - Math.round(e.at) }; } break; }
       case 'missed': { B.missed(); S.wrong(T); const near = T - this.stray.t < e.bar.beat * 0.9; this.note(near ? (this.stray.off > 0 ? 'Too late' : 'Too early') : `${TUBS[e.i][0].toUpperCase()}${TUBS[e.i].slice(1)}?`, e.i, e.bar); break; }
-      case 'red': S.touched(e.bar, T); if (e.right) B.top(3, 0, true); else { this.silent = 1.9; B.fresh(); B.hush = true; B.scratch(); S.wrong(T); rumble(1); this.say('Not in this city.', 2, true); this.backs(e.bar, 2, T + 0.75, true); } break;
+      case 'red': S.touched(e.bar, T); if (e.right) B.top(3, 0, true); else { this.silent = 1.9; B.fresh(); B.hush = true; B.scratch(); S.wrong(T); this.feel(1); this.say('Not in this city.', 2, true); this.backs(e.bar, 2, T + 0.75, true); } break;
       case 'wrap': this.wrapped(e.bar, e.right); break;
       case 'join': B.layers = e.n >= 30 ? 3 : e.n >= 20 ? 2 : 1; break;
       case 'over': this.ended = T; this.keys(); break;
@@ -173,7 +183,7 @@ export class Rush {
       if (this.heard !== b && T >= called(b, 0) - (b.job ? 0.25 : 0.35) * b.beat && T < called(b, 0) + 2 * b.beat) {
         this.heard = b; const o = b.next.order, known = this.g.store.data.counts, k = `rush:${o.line}`, n = known[k] ?? 0;
         // The long line the first times, then only what counts.
-        if (n < 2 || o === EVERYTHING) { known[k] = n + 1; this.g.store.touch(); }
+        if (n < 2) { known[k] = n + 1; this.g.store.touch(); }
         B.hush = false;
         const end = leaves({ ...b, at: b.at + b.beats * b.beat, beat: b.beat } as Bar) + 0.05;
         if (T >= this.quiet) { this.call(n < 2 && b.beat > 0.40 ? o.long : o.short, !!b.next.red, end); murmur(b.next.red ? `${o.short} And ketchup.` : o.short, VOICE, 0.8); }
@@ -203,7 +213,7 @@ export class Rush {
   private hint(T: number) {
     const { g } = this, s = this.shift!, on = this.first && this.rights < 8 && !s.over;
     show(this.tip, on && !s.now.job && T < s.now.at + s.now.beats * s.now.beat - s.now.beat); if (!on) { show(this.cap, false); return; }
-    const name = g.hud.touch ? 'Tap' : g.hud.name('Space', 'Space'), line = `${name} when the hot dog lands at a tub that was ordered.`; text(this.tip, line); text(this.cap, name);
+    text(this.tip, g.hud.how('Space when the hot dog lands at a tub that was ordered.', 'Tap when the hot dog lands at a tub that was ordered.')); text(this.cap, g.hud.how('Space', 'Tap'));
     const b = s.now.job ? s.now : s.then!, u = (T - b.at) / b.beat, i = Math.min(N - 1, Math.max(0, Math.ceil(u - 0.32))), want = b.job!.order.line[i] === 'x' && b.put[i] === null && u > -1, S = this.scene!;
     show(this.cap, want); if (!want) return;
     // It comes down with the dog and is down when it lands.
@@ -214,7 +224,7 @@ export class Rush {
   // --------------------------------------------------------------------- the end --
   private finish() {
     const s = this.shift!, { g, T } = this;
-    if (!s.over || this.carded || T < this.ended + 1.7) return;
+    if (!s.over || this.carded || T < this.ended + CARD) return;
     this.carded = true; this.band.close(); show(this.says, false); if (s.served >= MEDALS[2]) this.scene!.gift(T);
     const r = this.count(s), n = s.served, who = n >= MEDALS[2] ? undefined : 'Ro', says = n >= MEDALS[2] ? undefined : n >= MEDALS[1] ? 'Do not smile. You are on the clock.' : n >= MEDALS[0] ? 'I have seen worse. He owns a restaurant now.' : 'You dress a hot dog like it owes you money.';
     const facts: [string, string][] = [['Longest row', `${s.best}`]]; if (s.ear) facts.push(['By ear', `${s.ear}`]); facts.push(['Ketchup touched', s.ketchup ? `${s.ketchup}` : 'No']);

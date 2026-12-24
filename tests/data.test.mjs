@@ -2,12 +2,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
+import { audit, load } from './tools/streets.mjs';
 
 const D = new URL('../public/data/', import.meta.url);
 const T = { u1: Uint8Array, i1: Int8Array, u2: Uint16Array, i2: Int16Array, u4: Uint32Array, i4: Int32Array, f4: Float32Array };
-export function read(name) {
-  const b = gunzipSync(readFileSync(new URL(name, D)));
+export const read = (name) => parse(readFileSync(new URL(name, D)), name);
+function parse(packed, name) {
+  const b = gunzipSync(packed);
   const buf = b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
   assert.equal(b.subarray(0, 4).toString(), 'CHI1', name);
   const n = new DataView(buf).getUint32(4, true);
@@ -147,6 +150,30 @@ test('the files that belong to the whole map are there and make sense', () => {
   for (const t of n.trains) assert.ok(t.stops.length >= 2 && t.p.length % 3 === 0);
 });
 
+// What nobody should ever see in the streets, for every parked car, sign, lamp and tree of the map. `node tests/tools/streets.mjs --max 20`
+// lists the places. Where a number is not 0, the reason stands next to it.
+const MAY = {
+  'car on an expressway or ramp': 0, 'car on or under a bridge': 0, 'car in a junction': 0, 'car at a hydrant': 0, 'cars in each other': 0, 'car in something': 0,
+  'car not on pavement': 8, // a corner of the car on the curb, or at the edge of the map
+  'car on a crosswalk': 25, // within 25 cm of the line people walk along, not on the paint
+  'car within 9 m of a stop line or crosswalk': 260, // of 47,000. Where the law has 20 feet the rule has 4.5 to 5.5 m, which is what one sees
+  'car at a bus stop': 3, 'car across an alley or driveway': 14, // the lane runs along behind the sidewalk
+  'car against a tree': 8, 'car in a wall': 18, // in tight lots, closer than 15 cm
+  'car on tracks': 8, // below the L, on spurs that are paved over
+  'car at an angle to the street': 40, // parked nose to the curb, as the map says there, or in the bend of a street
+  'car facing the traffic': 6, 'car far from the curb': 6,
+  'in the roadway': 6, // bus stops on islands
+  'in water': 0, 'in a wall': 0, 'tree at a pole': 0, 'on or below a bridge': 0,
+  'two things in one place': 4, 'sunk or floating': 10, // long docks and benches on a slope, by half a step
+  'stop without a sign': 6, 'light without a mast': 5, // the street bends right at the line
+  'two streets have green together': 2, 'street without lamps': 2, 'wall across a lane': 1,
+};
+test('cars, signs and lamps stand where they belong', () => {
+  const M = load(fileURLToPath(D)), out = audit(M);
+  assert.ok(M.cars.length > 40000 && M.props.length > 15000 && M.links.length > 2000);
+  for (const [k, l] of Object.entries(out)) assert.ok(l.length <= (MAY[k] ?? 0), `${k}: ${l.length}, e.g. ${l.slice(0, 8).map((q) => `${q[0].toFixed(0)},${q[1].toFixed(0)} ${q[2]}`).join('  ')}`);
+});
+
 test('no file has the marks of an unfinished merge', () => {
   const R = new URL('../', import.meta.url), bad = [], text = /\.(ts|[mc]?js|css|html|json|md|py|sh)$/;
   const look = (d) => { for (const e of readdirSync(new URL(d, R), { withFileTypes: true })) { const f = d + e.name; if (e.isDirectory()) { if (d && e.name !== 'out') look(`${f}/`); } else if (text.test(f) && /^(<{7} |>{7} )/m.test(readFileSync(new URL(f, R), 'utf8'))) bad.push(f); } };
@@ -165,4 +192,59 @@ test('gardens lie on the map, each with an outline', () => {
     let area = 0; for (let c = a.go[i], q = a.go[i + 1] - 1; c < a.go[i + 1]; q = c++) area += (a.gxy[q * 2] * a.gxy[c * 2 + 1] - a.gxy[c * 2] * a.gxy[q * 2 + 1]) / 128; assert.ok(Math.abs(area) < 40000, `garden ${i} has ${Math.abs(area).toFixed(0)} square metres`);
   }
   assert.equal(a.ho[a.ho.length - 1] * 2, a.hxy.length); assert.equal(a.sk.length * 2, a.sxy.length);
+});
+
+// ------------------------------------------------------------- the city around the map
+const around = JSON.parse(readFileSync(new URL('beyond/index.json', D))), farBin = readFileSync(new URL('beyond/far.bin', D));
+const tileOf = ([, , at, size], i) => parse(farBin.subarray(at, at + size), `beyond tile ${i}`);
+/** Middles of the outlines in a pack of buildings, in world metres. */
+const middles = ({ a, m }) => Array.from(a.bstyle ?? [], (_, b) => { const s = a.rv0[a.pr0[a.bp0[b]]], n = a.rv0[a.pr0[a.bp0[b]] + 1] - s; let x = 0, z = 0; for (let k = s; k < s + n; k++) { x += a.vxy[k * 2]; z += a.vxy[k * 2 + 1]; } return [m.cx + (x / n) * 0.02, m.cz + (z / n) * 0.02]; });
+const onMap = (() => { const { a } = read('overview.bin'), { w, h, res } = man.overview; return (x, z) => { const u = Math.floor((x - man.x0) / res), v = Math.floor((z - man.z0) / res); return u >= 0 && v >= 0 && u < w && v < h ? a.cls[v * w + u] : 0; }; })();
+
+test('around the map: the index lists what is there, and every tile is well formed', () => {
+  assert.deepEqual(readdirSync(new URL('beyond/', D)).filter((f) => /_/.test(f)).sort(), around.near.map(([i, j]) => `${i}_${j}.bin`).sort());
+  assert.equal(around.far.at(-1)[2] + around.far.at(-1)[3], farBin.length);
+  assert.equal(around.x0 + around.around * around.tile, man.x0, 'its tiles carry on the far tiles of the map');
+  assert.equal(around.z0 + around.around * around.tile, man.z0);
+  assert.equal(around.tile, man.far * man.chunk);
+  let rows = 0, lamps = 0;
+  around.far.forEach((f, i) => {
+    const { a } = tileOf(f, i);
+    for (const [x, ...rest] of [['rx', 'rz', 'rl', 'rw', 'ra', 'ry', 'rh', 'rs', 'rd', 'rp'], ['kx', 'ky', 'kg', 'kh', 'kr'], ['mx', 'mz', 'my', 'mk'], ['vx', 'vz', 'vu', 'vw', 'vy', 'vs']]) if (a[x]) for (const k of rest) assert.equal(a[k].length, a[x].length, `tile ${i} ${k}`);
+    rows += a.rx?.length ?? 0; lamps += a.mx?.length ?? 0;
+  });
+  assert.ok(rows > 50000 && lamps > 50000, `${rows} rows, ${lamps} lamps`);
+  const { a, m } = read('beyond/plan.bin');
+  assert.equal(a.a.length, m.aw * m.ah); assert.equal(a.b.length, m.bw * m.bh);
+  assert.equal(a.lx.length, a.ln.reduce((s, n) => s + n, 0) * 2); assert.equal(a.ly.length * 2, a.lx.length);
+  assert.ok(max(a.a) < 48 && max(a.di) < a.dk.length);
+});
+
+test('no building stands both on the map and around it, or in the skyline as well', () => {
+  const all = [...around.far.map((f, i) => tileOf(f, i)), ...around.near.map(([i, j]) => read(`beyond/${i}_${j}.bin`))].flatMap(middles);
+  const twice = all.filter(([x, z]) => [[0, 0], [5, 0], [-5, 0], [0, 5], [0, -5]].every(([u, v]) => onMap(x + u, z + v)));
+  assert.ok(all.length > 30000, `${all.length} buildings`);
+  assert.deepEqual(twice, []);
+  // Towers: outlines that begin at the ground, against the middles of the others.
+  const { a, m } = read('skyline.bin'), T = [];
+  for (let i = 0, o = 0; i < a.rn.length; o += a.rn[i++]) if (!a.y0[i]) T.push(Array.from({ length: a.rn[i] }, (_, k) => [a.xy[(o + k) * 2] * m.unit + m.cx, a.xy[(o + k) * 2 + 1] * m.unit + m.cz]));
+  const within = (r, x, z) => { let on = false; for (let k = 0, l = r.length - 1; k < r.length; l = k++) if (r[k][1] > z !== r[l][1] > z && x < ((r[l][0] - r[k][0]) * (z - r[k][1])) / (r[l][1] - r[k][1]) + r[k][0]) on = !on; return on; };
+  const near = all.filter(([x, z]) => x > -1600 && x < 4700 && z > 2000 && z < 6800), hit = near.filter(([x, z]) => T.some((r) => Math.abs(r[0][0] - x) < 200 && Math.abs(r[0][1] - z) < 200 && within(r, x, z)));
+  assert.ok(T.length > 400 && hit.length < 6, `${hit.length} of ${near.length} stand in one of ${T.length} towers: ${JSON.stringify(hit.slice(0, 5))}`);
+});
+
+test('the download stays small', () => {
+  const size = (p) => readFileSync(new URL(p, D)).length, MB = 1e6;
+  assert.ok(size('overview.bin') < 3.2 * MB && size('skyline.bin') < 0.4 * MB, 'what the first picture needs');
+  assert.ok(size('beyond/plan.bin') + size('beyond/far.bin') < 7 * MB, 'what is loaded after it');
+  for (const [i, j] of around.near) assert.ok(size(`beyond/${i}_${j}.bin`) < 0.15 * MB, `${i}_${j}`);
+});
+
+test('ladders and doors of closed courts are on the map and of a size one can climb', () => {
+  const { a } = read('ladders.bin'), n = a.yaw.length, x1 = man.x0 + man.nx * man.chunk, z1 = man.z0 + man.nz * man.chunk, inside = (x, z) => x > man.x0 && x < x1 && z > man.z0 && z < z1;
+  assert.ok(n > 1000 && a.xz.length === n * 2 && a.y.length === n * 2, `${n} ladders`);
+  for (let i = 0; i < n; i++) { const h = (a.y[i * 2 + 1] - a.y[i * 2]) / 100; assert.ok(inside(a.xz[i * 2] / 100, a.xz[i * 2 + 1] / 100) && h > 1.6 && h < 16.5 && Math.abs(a.yaw[i]) < 31417, `ladder ${i} is ${h} m long`); }
+  assert.ok(a.stair.length > 20 && a.door.length === a.stair.length * 2);
+  // A door leads to the street close by, not across the city.
+  for (let i = 0; i < a.door.length; i += 4) { const [x, z, u, v] = [0, 1, 2, 3].map((k) => a.door[i + k] / 100); assert.ok(inside(x, z) && inside(u, v) && Math.hypot(u - x, v - z) < 160, `door at ${x}, ${z} leads ${Math.hypot(u - x, v - z).toFixed(0)} m away`); }
 });

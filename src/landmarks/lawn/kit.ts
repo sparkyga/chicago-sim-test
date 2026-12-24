@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { audio } from '../../core/audio';
-import { ANKLE, HIP, type Pose } from '../../game/avatar';
 import { DISPLAY, paint } from '../../game/art';
 import type { Act, Game } from '../../game/game';
 import { decalMaterial, lambert, propMaterial, U } from '../../render/materials';
@@ -27,8 +26,8 @@ export const yawTo = (ax: number, az: number, bx: number, bz: number) => atan2(a
 export const seeded = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
 /** Small things that come in several colours. Vertices with full alpha take the colour of the instance;
- *  half alpha also glows a little at night, for the aiming dots. */
-const TINT = lambert({
+ *  half alpha also glows a little at night. */
+export const TINT = lambert({
   name: 'lawn-tint',
   vHead: 'attribute vec4 pcol;\nvarying vec4 vCol;', vBegin: 'vCol = pcol;', fHead: 'varying vec4 vCol;',
   color: `vec3 c = pow(vCol.rgb, vec3(2.2)) * mix(vec3(1.0), diffuseColor.rgb, step(0.25, vCol.a));
@@ -38,6 +37,19 @@ const TINT = lambert({
 /** Hand-built things under a roof or swept clean: neither snow nor rain on them. */
 export const SWEPT = propMaterial();
 { const f = SWEPT.onBeforeCompile; SWEPT.customProgramCacheKey = () => 'lawn-swept'; SWEPT.onBeforeCompile = (s, r) => { f.call(SWEPT, s, r); s.fragmentShader = s.fragmentShader.replace('gDry = 1.0 - rm.a;', 'gDry = 1.0;'); }; }
+/** Signs beside a lane give way to the camera of whoever plays there: within this many metres they dissolve, 0 for never. Posts and frames say with the code `SHY` that they belong to a sign. */
+export const GAP = { value: 0 }, SHY = 249;
+export function shy<T extends THREE.Material>(m: T, all = true): T {
+  const was = m.onBeforeCompile, key = m.customProgramCacheKey(), away = 'if (uGap > 0.0 && smoothstep(0.7, 1.0, distance(cameraPosition, vWP) / uGap) < fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))))) discard;';
+  m.customProgramCacheKey = () => `${key}-shy`;
+  m.onBeforeCompile = (s, r) => {
+    was.call(m, s, r); s.uniforms.uGap = GAP; const spot = all ? 'glow = vec3(0.0);' : 'int k = int(vCol.a * 255.0 + 0.5);';
+    if (!s.fragmentShader.includes(spot)) console.error(`signs cannot dissolve: the shared shader has no "${spot}" any more`);
+    s.fragmentShader = s.fragmentShader.replace('varying vec3 vWP;', 'varying vec3 vWP;\nuniform float uGap;').replace(spot, all ? `${spot} ${away}` : `${spot} if (k == ${SHY}) { k = 0; ${away} }`);
+  };
+  return m;
+}
+shy(SWEPT, false);
 /** There is enough snow on the ground that white things get lost in it. */
 export const snowy = () => U.uSnow.value > 0.35;
 
@@ -85,13 +97,10 @@ export class Hold {
   take() { const t = this.t; this.t = -1; return t; }
 }
 
-const DOTS = 14, BALL = DOTS;
 const MARK = 'position:absolute;left:0;top:0;pointer-events:none;font:750 30px/1 var(--display);color:#fff;white-space:nowrap;text-shadow:0 1px 3px #17252fee,0 0 14px #17252f99;will-change:transform;transition:opacity .3s;';
 
-/** What the four games share: aiming dots, a ball, words in the world, plain figures and the camera. */
+/** What the games share: words in the world, plain figures and the camera. */
 export class Kit {
-  /** Aiming dots, and one more ball for golf. */
-  readonly dots: Many;
   readonly people = new People(6, 120, 30);
   /** A menu was open since the button went down. */
   broken = false;
@@ -102,13 +111,9 @@ export class Kit {
   private seen = false;
 
   constructor(readonly g: Game) {
-    const S = new Shape();
-    S.ball(0, 0, 0, 1, 1, 1, 8, 0xffffff, 128);
-    this.dots = new Many(S, DOTS + 1);
-    this.dots.mesh.visible = false; this.dots.mesh.name = 'lawn-dots';
     for (let i = 0; i < 4; i++) { const e = el('div'); e.style.cssText = MARK; e.hidden = true; g.hud.root.append(e); this.words.push({ e, tag: '', x: 0, y: 0, z: 0, t: 0, px: 0, pz: 0 }); }
     this.people.root.userData.people = this.people; // for film strips
-    g.stage.scene.add(this.dots.mesh, this.people.root);
+    g.stage.scene.add(this.people.root);
     g.each.push((dt) => this.each(dt));
   }
 
@@ -139,11 +144,10 @@ export class Kit {
     g.player.vx = g.player.vz = 0; g.player.autoRun = false;
     g.stage.zoom = 0; g.stage.lens();
     this.broken = false; this.fresh = true;
-    this.dots.mesh.visible = true;
     const clean = () => {
       if (!this.keep) for (const w of this.words) { w.t = 0; w.e.hidden = true; }
       this.keep = false;
-      this.clear(); this.dots.mesh.visible = false; g.stage.zoom = 0; g.stage.lens(); g.rig.cut(); g.player.autoRun = false; g.input.set('Space', false); end(); // or the last press would be a jump
+      g.stage.zoom = 0; g.stage.lens(); g.rig.cut(); g.player.autoRun = false; g.input.set('Space', false); end(); // or the last press would be a jump
     };
     a.cancel = clean;
     g.act = a;
@@ -173,20 +177,6 @@ export class Kit {
   /** Up and down on the keys or the stick, -1 to 1. */
   lean() { const { input } = this.g; return clamp(input.move(false)[0] + (input.held('ArrowUp') ? 1 : 0) - (input.held('ArrowDown') ? 1 : 0), -1, 1); }
 
-  /** Dots along a line: `full` of them lit up to the strength, one marked where the last release was. */
-  line(at: (k: number) => V3, n: number, lit: number, mark = -1, size = 0.03, white = !snowy()) {
-    const m = mark < 0 ? -1 : Math.round(clamp(mark) * (n - 1)), plain = white ? 0xffffff : 0x2f4a63, c = this.g.stage.camera.position;
-    for (let i = 0; i < DOTS; i++) {
-      if (i >= n) { this.dots.hide(i); continue; }
-      const [x, y, z] = at((i + 1) / n), on = lit > 0 && i / (n - 1) <= lit + 1e-6, close = clamp(hypot(x - c.x, y - c.y, z - c.z) / 2.4, 0.22, 1); // not in one's face
-      this.dots.put(i, x, y, z, { s: close * size * (i === m ? 1.55 : on ? 1.2 : 1), color: on ? 0xf01a3c : i === m ? 0x4ab4ea : plain });
-    }
-  }
-  noLine() { for (let i = 0; i < DOTS; i++) this.dots.hide(i); }
-  ball(x: number, y: number, z: number, r: number, color = 0xffffff) { this.dots.put(BALL, x, y, z, { s: r, color }); }
-  noBall() { this.dots.hide(BALL); }
-  clear() { this.noLine(); this.noBall(); }
-
   /** Camera behind a point. The point is followed softly, the view follows the player's hand at once. */
   behind(dt: number, cam: THREE.PerspectiveCamera, at: V3, yaw: number, pitch: number, dist: number, side = 0, up = 0, rate = 7) {
     if (cam.aspect < 1) { dist *= 1.3; side *= 0.6; } // a phone held upright sees less to the sides
@@ -205,12 +195,6 @@ export class Kit {
   /** Jump to the next camera place instead of gliding there. */
   cut() { this.fresh = true; }
 
-  /** Stand the avatar somewhere in a pose. Yaw is the way it faces. */
-  figure(dt: number, x: number, y: number, z: number, yaw: number, pose: Pose) {
-    const A = this.g.avatar;
-    A.root.position.set(x, y, z); A.root.rotation.set(0, yaw + PI / 2, 0);
-    A.update(dt, 'ride', 0, { pose, exact: true });
-  }
   /** A point in the avatar's frame (+x forward, +y up, +z right) as a point in the world. */
   near(x: number, y: number, z: number, yaw: number, p: V3): V3 { const a = yaw + PI / 2, c = cos(a), s = sin(a); return [x + p[0] * c + p[2] * s, y + p[1], z - p[0] * s + p[2] * c]; }
   /** Put the player's feet somewhere without moving the view. */
@@ -225,38 +209,13 @@ export class Kit {
   }
 }
 
-/** Hold something in front with both hands and swing it. `f` is the angle of the swing: 0 at the ball, positive back.
- *  `rise` is how much higher the ball lies than the feet stand, `reach` how far the arms go out forward and to the right
- *  because something tall keeps the feet from their place. */
-export function swingPose(f: number, o: { rise?: number; reach?: readonly [number, number]; full?: boolean } = {}): { pose: Pose; hands: V3; shaft: V3 } {
-  const r = o.full ? 0.60 : 0.50, dx = o.full ? 0.50 : 0.42, dy = -Math.sqrt(1 - dx * dx), c = cos(f), s = sin(f), lean = o.full ? 0.30 : 0.42, k = clamp(abs(f) / 2.4);
-  const rise = o.rise ?? 0, [rx, rz] = o.reach ?? [0, 0], hands: V3 = [0.10 + r * dx * c + rx, 1.30 + rise + r * dy * c, r * s + rz], w = o.full ? f * 1.72 : f * 1.06, sx = o.full ? 0.62 : 0.40, sy = -Math.sqrt(1 - sx * sx), shaft: V3 = [sx * cos(w), sy * cos(w), sin(w)];
-  const twist = clamp(-f * (o.full ? 0.42 : 0.16), -1.05, 1.15), shift = o.full ? -s * 0.06 : 0, up = o.full ? k * 0.05 : 0;
-  return { hands, shaft, pose: {
-    hip: [-0.06 + rx * 0.4, HIP - 0.05 + up, shift + rz * 0.4], lean: lean * (1 - 0.45 * k) - rise * 0.7 + rx * 0.3, twist, look: 0.5 * (1 - k * (f < 0 ? 1 : 0.4)),
-    hands: [[hands[0] + shaft[0] * 0.045, hands[1] + shaft[1] * 0.045, hands[2] + shaft[2] * 0.045], [hands[0] - shaft[0] * 0.045, hands[1] - shaft[1] * 0.045, hands[2] - shaft[2] * 0.045]], bar: [shaft, shaft],
-    feet: [[0.02, ANKLE + (f < -1.2 ? 0.05 : 0), o.full ? 0.21 : 0.15], [0.02, ANKLE, o.full ? -0.21 : -0.15]], toe: [f < -1.2 && o.full ? -0.7 : 0, 0],
-    bend: [[-0.5, -0.6, 0.55], [-0.5, -0.6, -0.55]],
-  } };
-}
-
 /** A club: grip at the origin, shaft along -y, face toward +x. */
-export function clubShape(kind: 'putter' | 'iron' | 'wood', length: number) {
-  const S = new Shape(), STEEL = 0xb9bec2, GRIP = 0x2a2c2f;
+export function clubShape(kind: 'putter' | 'iron' | 'wood', length: number, brass = false) {
+  const S = new Shape(), STEEL = brass ? 0xc9a04a : 0xb9bec2, GRIP = brass ? 0x5a2f1c : 0x2a2c2f;
   S.tube([[0, 0.12, 0], [0, -0.16, 0]], [0.014, 0.012], 7, GRIP);
   S.tube([[0, -0.16, 0], [0, -length + 0.02, 0]], [0.0075, 0.0055], 6, STEEL, 10);
-  if (kind === 'putter') { S.box(0, -length + 0.012, 0.035, 0.028, 0.026, 0.12, 0x8a9094, 10); S.box(0.0145, -length + 0.012, 0.035, 0.002, 0.018, 0.05, 0xe4002b); } else if (kind === 'iron') { S.quad([0.012, -length - 0.012, -0.012], [0.012, -length - 0.012, 0.085], [-0.012, -length + 0.05, 0.085], [-0.004, -length + 0.03, -0.012], STEEL, 10, true); } else { S.ball(-0.02, -length + 0.02, 0.045, 0.05, 0.032, 0.06, 10, 0x1d2733, 10); S.box(0.028, -length + 0.018, 0.045, 0.006, 0.045, 0.085, STEEL, 10); }
+  if (kind === 'putter') { S.box(0, -length + 0.012, 0.035, 0.028, 0.026, 0.12, brass ? 0xd9ad4c : 0x8a9094, 10); S.box(0.0145, -length + 0.012, 0.035, 0.002, 0.018, 0.05, 0xe4002b); } else if (kind === 'iron') { S.quad([0.012, -length - 0.012, -0.012], [0.012, -length - 0.012, 0.085], [-0.012, -length + 0.05, 0.085], [-0.004, -length + 0.03, -0.012], STEEL, 10, true); } else { S.ball(-0.02, -length + 0.02, 0.045, 0.05, 0.032, 0.06, 10, 0x1d2733, 10); S.box(0.028, -length + 0.018, 0.045, 0.006, 0.045, 0.085, STEEL, 10); }
   return S;
-}
-
-const Y = new THREE.Vector3(), X = new THREE.Vector3(), Z = new THREE.Vector3(), B = new THREE.Matrix4();
-/** Lay a club from the hands along the shaft, its face toward `dir` (a flat direction in the world). */
-export function layClub(m: THREE.Object3D, hands: V3, shaft: V3, dir: [number, number]) {
-  Y.set(-shaft[0], -shaft[1], -shaft[2]).normalize();
-  X.set(dir[0], 0, dir[1]); X.addScaledVector(Y, -X.dot(Y));
-  if (X.lengthSq() < 0.02) X.set(0, 1, 0).addScaledVector(Y, -Y.y);
-  X.normalize(); Z.crossVectors(X, Y);
-  m.position.set(...hands); m.quaternion.setFromRotationMatrix(B.makeBasis(X, Y, Z));
 }
 
 /** Signs and artwork of a place on one canvas, so they cost one draw call together. Each piece is drawn in metres
@@ -277,10 +236,12 @@ export class Boards {
     const s = this.size;
     return { w, h, u: [(x + 0.5) / s, 1 - (y + H - 0.5) / s, (x + W - 0.5) / s, 1 - (y + 0.5) / s] as [number, number, number, number] };
   }
-  /** Corners counter-clockwise from the front, starting at the bottom left. */
-  quad(s: { u: [number, number, number, number] }, a: V3, b: V3, c: V3, d: V3) {
+  /** Number of the next corner, for whoever wants to move one later. */
+  get next() { return this.pos.length / 3; }
+  /** Corners counter-clockwise from the front, starting at the bottom left. `face` for one that has no size yet. */
+  quad(s: { u: [number, number, number, number] }, a: V3, b: V3, c: V3, d: V3, face?: V3) {
     const ux = c[0] - a[0], uy = c[1] - a[1], uz = c[2] - a[2], wx = d[0] - b[0], wy = d[1] - b[1], wz = d[2] - b[2], n = [uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx], l = hypot(n[0], n[1], n[2]) || 1, k = this.pos.length / 3, [u0, v0, u1, v1] = s.u;
-    this.pos.push(...a, ...b, ...c, ...d); for (let i = 0; i < 4; i++) this.nrm.push(n[0] / l, n[1] / l, n[2] / l);
+    this.pos.push(...a, ...b, ...c, ...d); for (let i = 0; i < 4; i++) this.nrm.push(...(face ?? [n[0] / l, n[1] / l, n[2] / l]));
     this.uv.push(u0, v0, u1, v0, u1, v1, u0, v1); this.idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
   }
   /** Stand it up with its centre at a point, facing the turn `a`. */
@@ -299,11 +260,12 @@ export class Boards {
     this.quad(s, p[0], p[1], p[2], p[3]);
     at.forEach(([a, b], i) => { this.uv[k + i * 2] = mix(u0, u1, a); this.uv[k + i * 2 + 1] = mix(v0, v1, b); });
   }
-  mesh(lit = 0) {
+  /** `near` lets it dissolve before the camera of a golfer, see `GAP`. */
+  mesh(lit = 0, near = false) {
     const t = paint(this.size, this.size, (c) => { for (const f of this.jobs) f(c); }), g = new THREE.BufferGeometry();
     t.generateMipmaps = true; t.anisotropy = 8;
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nrm, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2)); g.setIndex(this.idx);
-    const mat = decalMaterial(t, lit);
+    const mat = near ? shy(decalMaterial(t, lit)) : decalMaterial(t, lit);
     mat.userData.own = true;
     const m = new THREE.Mesh(g, mat);
     m.receiveShadow = true;

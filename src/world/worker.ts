@@ -1,20 +1,22 @@
-import { C } from './classes';
 import { inRing } from './collision';
 import { loadPack } from './format';
-import { HeightGrid, buildGround } from './build/ground';
+import { HeightGrid, buildGround, docked, type Level } from './build/ground';
+import { buildBlocks, buildPlan, type BlockJob, type PlanJob } from './build/beyond';
+import { C, isWater, RAISE } from './classes';
 import { buildFar } from './build/buildings';
 import { buildFacades } from './build/facades';
 import { buildProps, P } from './build/props';
 import { buildCars, buildTrees } from './build/plants';
+import { buildDecks, DeckGrid } from './decks';
 import { grow } from './build/grow';
-import { buildDecks } from './decks';
 import { flush, land } from './landings';
 
-/** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors, 64 everything on a wall; 128 makes lawn of bare earth. */
-export interface Clearing { ring: Float32Array; what: number }
-export interface NearJob { id: number; type: 'near'; url: string; size: number; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][]; /** Corrected rails: points in chunk metres with height, 1 where raised, and the way to move them. */ grade?: { path: number[][]; under: number }[]; /** Benches to turn: x, z, yaw. */ face?: number[][]; /** Ends of bridges to put right, in chunk metres. */ land?: number[][] }
+/** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors, 64 everything on a wall, 128 the look of railings on bridges, 256 painted lines and slivers of raised ground in a roadway, 512 what is drawn of slivers beside it. The last two only above `y` metres. 1024 makes lawn of bare earth, 2048 posts under canopies, 4096 yards and small plants (`PEN`), 8192 the blanket of snow, in a convex ring. */
+export interface Clearing { ring: Float32Array; what: number; y?: number }
+export interface NearJob { id: number; type: 'near'; url: string; size: number; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][]; /** Corrected rails: points in chunk metres with height, 1 where raised, and the way to move them. */ grade?: { path: number[][]; under: number }[]; /** Bridges to straighten: a ring, a line and the heights along it. */ level?: Straight[]; /** Greatest height of the ground at each point of its grid, in centimetres. */ cap?: Int16Array; /** Benches to turn: x, z, yaw. */ face?: number[][]; /** Ends of bridges to put right, in chunk metres. */ land?: number[][]; /** Docks that lie on the water: a line in chunk metres, how far around it, and their height. */ float?: number[][] }
+export interface Straight { ring: Float32Array; line: number[]; y: number[][] }
 export interface FarJob { id: number; type: 'far'; url: string }
-export type Job = NearJob | FarJob;
+export type Job = NearJob | FarJob | PlanJob | BlockJob;
 
 const buffers = (o: unknown, out: Set<ArrayBuffer>) => {
   if (ArrayBuffer.isView(o)) out.add(o.buffer as ArrayBuffer);
@@ -32,6 +34,7 @@ function clear(a: Record<string, any>, rings: Clearing[], size: number) {
     for (let i = 0; i < x.length; i++) if (!R.some((c) => inRing(c.ring, x[i] * q, z[i] * q))) keep.push(i);
     if (keep.length < x.length) for (const n of names) if (a[n]) a[n] = a[n].constructor.from(keep, (i: number) => a[n][i]);
   }
+  a.bare = rings.filter((c) => c.what & 2048).map((c) => c.ring);
   // A building whose middle is in the ring gets the flag of the custom ones, which nothing here draws or makes solid.
   // Corners are in centimetres from the middle of the chunk.
   const B = rings.filter((c) => c.what & 104), at = (bit: number, x: number, z: number) => B.some((c) => c.what & bit && inRing(c.ring, x / 100 + size / 2, z / 100 + size / 2)), bare = B.some((c) => c.what & 64);
@@ -47,11 +50,31 @@ function clear(a: Record<string, any>, rings: Clearing[], size: number) {
     }
     if (at(8, x / n, z / n)) a.bflag[b] |= 4;
   }
+  const P = rings.filter((c) => c.what & 768);
+  if (P.length) {
+    const H = new HeightGrid(a.hgt), hit = (x: number, z: number, bit = 768) => P.some((c) => c.what & bit && inRing(c.ring, x, z) && H.at(x, z) > c.y!), tri: number[] = [], curb: number[] = [];
+    const inside = Array.from({ length: a.gk.length }, (_, i) => { const x = a.gxy[i * 2] * q, z = a.gxy[i * 2 + 1] * q, k = a.gk[i]; return !isWater(k) && (RAISE[k] > 0 ? hit(x, z) : (k === C.PAINT_WHITE || k === C.PAINT_YELLOW) && hit(x, z, 256)); });
+    for (let i = 0; i < a.gi.length; i += 3) if (!inside[a.gi[i]] || !inside[a.gi[i + 1]] || !inside[a.gi[i + 2]]) tri.push(a.gi[i], a.gi[i + 1], a.gi[i + 2]);
+    for (let i = 0; i < a.sk.length; i += 6) if (isWater(a.sk[i + 5]) || !hit(((a.sk[i] + a.sk[i + 2]) / 2) * q, ((a.sk[i + 1] + a.sk[i + 3]) / 2) * q)) for (let j = 0; j < 6; j++) curb.push(a.sk[i + j]);
+    a.gi = a.gi.constructor.from(tri); a.sk = a.sk.constructor.from(curb); a.cls = a.cls.slice();
+    for (const { ring, what } of P) if (what & 256) { const X = [...ring].filter((_, i) => !(i % 2)), Z = [...ring].filter((_, i) => i % 2), lo = (v: number[]) => Math.max(0, Math.floor(Math.min(...v) * 2)), hi = (v: number[]) => Math.min(size * 2 - 1, Math.ceil(Math.max(...v) * 2)); for (let j = lo(Z); j <= hi(Z); j++) for (let i = lo(X); i <= hi(X); i++) { const o = j * size * 2 + i; if (RAISE[a.cls[o]] > 0 && !isWater(a.cls[o]) && hit(i / 2 + 0.25, j / 2 + 0.25, 256)) a.cls[o] = C.STREET; } }
+  }
+}
+
+/** Give the bridge deck inside a ring its height from a profile along a line. The laser took trusses and arches for road. */
+function level(a: Record<string, any>, L: Straight[], size: number) {
+  const q = size / 65535;
+  for (const { ring, line: [x0, z0, x1, z1], y } of L) {
+    const l = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / l, uz = (z1 - z0) / l;
+    const at = (x: number, z: number) => { const s = (x - x0) * ux + (z - z0) * uz; let i = 0; while (i < y.length - 2 && y[i + 1][0] < s) i++; const [a, b] = [y[i], y[i + 1]], f = Math.min(1, Math.max(0, (s - a[0]) / (b[0] - a[0]))); return Math.round((a[1] + (b[1] - a[1]) * f) * 100); };
+    for (const [X, Y] of [['dxy', 'dz'], ['dex', 'dez'], ['dkbx', 'dkbz']]) if (a[X]) for (let i = 0; i < a[Y].length; i++) { const x = a[X][i * 2] * q, z = a[X][i * 2 + 1] * q; if (inRing(ring, x, z)) a[Y][i] = at(x, z); }
+    if (a.dk) for (let i = 0; i < a.dk.length; i++) if ((a.dk[i] === C.PAINT_WHITE || a.dk[i] === C.PAINT_YELLOW) && inRing(ring, a.dxy[i * 2] * q, a.dxy[i * 2 + 1] * q)) a.dk[i] = C.STREET; // the module paints its own lines
+  }
 }
 
 /** Lawn instead of bare earth: the triangles, and the raster that footsteps and other modules read. */
 function sow(a: Record<string, any>, rings: Clearing[], size: number) {
-  const R = rings.filter((c) => c.what & 128), hit = (x: number, z: number) => R.some((c) => inRing(c.ring, x, z)), q = size / 65535, n = Math.round(Math.sqrt(a.cls?.length ?? 0)), u = size / n;
+  const R = rings.filter((c) => c.what & 1024), hit = (x: number, z: number) => R.some((c) => inRing(c.ring, x, z)), q = size / 65535, n = Math.round(Math.sqrt(a.cls?.length ?? 0)), u = size / n;
   if (!R.length) return;
   for (let i = 0; i < a.gk.length; i++) if (a.gk[i] === C.DIRT && hit(a.gxy[i * 2] * q, a.gxy[i * 2 + 1] * q)) a.gk[i] = C.LAWN;
   for (let i = 0; i < n * n; i++) if (a.cls[i] === C.DIRT && hit(((i % n) + 0.5) * u, (Math.floor(i / n) + 0.5) * u)) a.cls[i] = C.LAWN;
@@ -59,15 +82,18 @@ function sow(a: Record<string, any>, rings: Clearing[], size: number) {
 
 /** Drop platforms, footbridges and raised stairs, with their edges and railings. */
 function clearDecks(a: Record<string, any>, rings: Clearing[], size: number) {
-  const q = size / 65535, R = rings.filter((c) => c.what & 16), hit = (x: number, z: number) => R.some((c) => inRing(c.ring, x * q, z * q));
-  if (!R.length || !a.di) return;
+  const q = size / 65535, R = rings.filter((c) => c.what & 16), hit = (x: number, z: number) => R.some((c) => inRing(c.ring, x * q, z * q)), own = rings.filter((c) => c.what & 128);
+  if (own.length && a.dek) { a.dek = a.dek.slice(); for (let i = 0; i < a.dek.length; i++) if (a.dek[i] === 1 && own.some((c) => inRing(c.ring, ((a.dex[i * 4] + a.dex[i * 4 + 2]) / 2) * q, ((a.dex[i * 4 + 1] + a.dex[i * 4 + 3]) / 2) * q))) a.dek[i] = 7; }
+  // Where a module paves right down to the bed, raised scraps of a bridge that lie wholly inside go too, with their curbs and end faces.
+  const W = rings.filter((c) => c.what & 512 && c.y! < 0), loose = (...p: number[]) => { for (let i = 0; i < p.length; i += 2) if (!W.some((c) => inRing(c.ring, p[i] * q, p[i + 1] * q))) return false; return W.length > 0; };
+  if ((!R.length && !W.length) || !a.di) return;
   const tri: number[] = [], xy = a.dxy;
-  for (let i = 0; i < a.di.length; i += 3) { const [m, n, o] = [a.di[i], a.di[i + 1], a.di[i + 2]]; if (!hit((xy[m * 2] + xy[n * 2] + xy[o * 2]) / 3, (xy[m * 2 + 1] + xy[n * 2 + 1] + xy[o * 2 + 1]) / 3)) tri.push(m, n, o); }
+  for (let i = 0; i < a.di.length; i += 3) { const [m, n, o] = [a.di[i], a.di[i + 1], a.di[i + 2]]; if (!hit((xy[m * 2] + xy[n * 2] + xy[o * 2]) / 3, (xy[m * 2 + 1] + xy[n * 2 + 1] + xy[o * 2 + 1]) / 3) && !(RAISE[a.dk[m]] > 0 && loose(xy[m * 2], xy[m * 2 + 1], xy[n * 2], xy[n * 2 + 1], xy[o * 2], xy[o * 2 + 1]))) tri.push(m, n, o); }
   a.di = a.di.constructor.from(tri);
   for (const [X, per] of [['dkbx', { dkbx: 4, dkbz: 2 }], ['dex', { dex: 4, dez: 2, dek: 1, det: 1 }]] as const) {
     if (!a[X]) continue;
     const keep: number[] = [];
-    for (let i = 0; i * 4 < a[X].length; i++) if (!hit((a[X][i * 4] + a[X][i * 4 + 2]) / 2, (a[X][i * 4 + 1] + a[X][i * 4 + 3]) / 2)) keep.push(i);
+    for (let i = 0; i * 4 < a[X].length; i++) if (!hit((a[X][i * 4] + a[X][i * 4 + 2]) / 2, (a[X][i * 4 + 1] + a[X][i * 4 + 3]) / 2) && !((X === 'dkbx' || !a.dek[i]) && loose(a[X][i * 4], a[X][i * 4 + 1], a[X][i * 4 + 2], a[X][i * 4 + 3]))) keep.push(i);
     for (const [n, k] of Object.entries(per)) a[n] = a[n].constructor.from(keep.flatMap((i) => Array.from({ length: k }, (_, e) => a[n][i * k + e])));
   }
 }
@@ -98,26 +124,62 @@ function regrade(a: Record<string, any>, grades: NonNullable<NearJob['grade']>, 
   for (let i = 0; i < (a.pt?.length ?? 0); i++) if (a.pt[i] === P.COLUMN) { const x = a.px[i] * k0, z = a.py[i] * k0; a.pv[i] = Math.min(255, a.pv[i] + Math.round((was.at(x, z) - now.at(x, z)) * 10)); } // legs still reach the girders
 }
 
+/** Bring docks down to the water. The heights between them and under the water do not show, so all go down; those beside land stay. */
+function lower(a: Record<string, any>, docks: number[][]) {
+  if (!a.cls || !a.hgt) return;
+  const at = (x: number, z: number) => a.cls[Math.max(0, Math.min(511, Math.floor(z * 2))) * 512 + Math.max(0, Math.min(511, Math.floor(x * 2)))];
+  for (const [ax, az, bx, bz, r, y, path] of docks) {
+    if (path) continue;
+    const ex = bx - ax, ez = bz - az, l = ex * ex + ez * ez || 1;
+    for (let k = 0; k < a.hgt.length; k++) {
+      const x = (k % 129) * 2, z = Math.floor(k / 129) * 2, t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / l));
+      if (Math.hypot(x - ax - ex * t, z - az - ez * t) > r) continue;
+      let dry = false;
+      for (let v = -1.75; v < 2 && !dry; v += 0.5) for (let u = -1.75; u < 2 && !dry; u += 0.5) { const c = at(x + u, z + v); dry = c !== C.PIER && !!c && !isWater(c); }
+      if (!dry) a.hgt[k] = Math.round((y - RAISE[C.PIER]) * 100);
+    }
+  }
+}
+
+/** Heights for what stands on the ground: on a dock that was let down its own. */
+class Stand extends HeightGrid {
+  constructor(h: Int16Array, private cls: Uint8Array, private level: Level) { super(h); }
+  override at(x: number, z: number) { const i = Math.floor(x * 2), j = Math.floor(z * 2), h = super.at(x, z), k = i >= 0 && j >= 0 && i < 512 && j < 512 ? this.cls[j * 512 + i] : 0; return k ? this.level(x, z, k, h + RAISE[k]) - RAISE[k] : h; }
+}
+
 self.onmessage = async (e: MessageEvent<Job>) => {
   const j = e.data;
   try {
+    if (j.type === 'blocks' || j.type === 'plan') {
+      const res = j.type === 'blocks' ? await buildBlocks(j) : buildPlan(await loadPack(j.url), j.lite);
+      (self as unknown as Worker).postMessage({ id: j.id, res }, [...buffers(res, new Set())]);
+      return;
+    }
     const p = await loadPack(j.url, j.type === 'near' ? 1 : 4), a = p.a;
     let res: Record<string, unknown>;
     if (j.type === 'near') {
       if (j.clear?.length) { clear(a, j.clear, j.size); clearDecks(a, j.clear, j.size); sow(a, j.clear, j.size); }
       if (j.cut?.length) cutDown(a, j.cut, j.size);
       if (j.grade?.length) regrade(a, j.grade, j.size);
+      if (j.cap && a.hgt) a.hgt = Int16Array.from(a.hgt as Int16Array, (h, i) => Math.min(h, j.cap![i]));
+      if (j.level?.length) level(a, j.level, j.size);
       // Benches that somebody has turned: x, z, and where one looks who sits there.
       for (const [x, z, yaw] of j.face ?? []) for (let i = 0; i < (a.pt?.length ?? 0); i++) if (a.pt[i] === P.BENCH && Math.hypot((a.px[i] * j.size) / 65535 - x, (a.py[i] * j.size) / 65535 - z) < 1.2) a.pa[i] = Math.round(((yaw + Math.PI / 2) / Math.PI) * 128) & 255;
       if (j.land?.length) land(a, j.land, j.size);
       flush(a, j.size);
-      const t0 = performance.now(), H = new HeightGrid(a.hgt as Int16Array), posts: number[] = [], steps: number[] = [];
-      const ground = buildGround(p, j.size), facades = a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts, steps);
-      const trees = buildTrees(p, j.size, H, posts, steps), cars = buildCars(p, j.size, H), decks = buildDecks(p, j.size);
+      if (j.float?.length) lower(a, j.float);
+      const docks = j.float?.length && a.cls ? docked(j.float) : undefined;
+      const t0 = performance.now(), H = docks ? new Stand(a.hgt as Int16Array, a.cls as Uint8Array, docks) : new HeightGrid(a.hgt as Int16Array), posts: number[] = [], steps: number[] = [], doors: number[] = [];
+      const decks = buildDecks(p, j.size), ground = buildGround(p, j.size, decks && new DeckGrid(decks, 0, 0), docks), facades = a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts, steps, doors);
+      const trees = buildTrees(p, j.size, H, posts, steps), cars = buildCars(p, j.size, H);
       const green = await grow(p, j, H, ground, trees, posts, steps); // before the posts are packed: sheds and grills are solid
       const keep: Record<string, unknown> = {};
       for (const k of ['cls', 'hgt', 'pl', 'vxy', 'rv0', 'pr0', 'pz0', 'pz1', 'proof', 'roof', 'bp0', 'bstyle', 'bflag', 'bbase', 'bgmed', 'px', 'py', 'pt', 'pa', 'pv', 't0', 'txy', 'tz', 'tf']) if (a[k]) keep[k] = a[k];
-      res = { ground, facades, props, trees, cars, decks, keep, posts: new Float32Array(posts), steps: new Float32Array(steps), ms: performance.now() - t0 };
+      // Edges of land over water, for ladders: ends in chunk metres, the water to the left of the way from one to the other.
+      const banks: number[] = [], sk = a.sk, k = j.size / 65535;
+      if (sk) for (let o = 0; o < sk.length; o += 6) if (isWater(sk[o + 5])) banks.push(sk[o] * k, sk[o + 1] * k, sk[o + 2] * k, sk[o + 3] * k);
+      if (banks.length) keep.banks = new Float32Array(banks);
+      res = { ground, facades, props, trees, cars, decks, keep, posts: new Float32Array(posts), steps: new Float32Array(steps), doors: new Float32Array(doors), ms: performance.now() - t0 };
       Object.assign(res, green);
     } else {
       const t: Record<string, unknown> = {};
