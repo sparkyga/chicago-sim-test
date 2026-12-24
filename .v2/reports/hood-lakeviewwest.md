@@ -31,6 +31,9 @@ Scores compare our building with its photograph, out of 10, by the builder's own
 | Bank at 3335 N Ashland | part of one photo | page and glass drum | 2 | 6 |
 | Artis Senior Living | one photo | page and corner block | 3 | 6 |
 | Target, 3300 block and 3459 N Lincoln | photos of the 1990s, 2013 | pages | 4 | 6 |
+| Stores at 3001 to 3017 N Lincoln | one photo | page: yellow brick, green frames, stepped edge | 3 | 7 |
+| 3733 to 3745 N Marshfield, across from Merryman Park | one photo | pages: six wooden houses in their colors | 4 | 7 |
+| 1,094 homes | records of the county assessor for 2025: material of the walls, year | pages: 668 of wood that the rules drew as brick or greystone, 70 of brick that were drawn as wood, 356 brick homes built since 1992 that were drawn as old ones | 3 | 5 |
 
 Without a photo or a description, and so left to the rules: Burrito House, Cuyler Covenant Church, Parish of Reconciliation, Rissho Kosei-Kai, the old fire station on Byron Street, the post office, the other banks, and the stores with parking lots along Ashland Avenue.
 
@@ -39,4 +42,6 @@ Without a photo or a description, and so left to the rules: Burrito House, Cuyle
 - Hamilton School, St. Alphonsus School and the YMCA follow pictures of 1910 to 1928. Later changes that no picture shows are missing.
 - The colors of brick at Hamilton School, the YMCA and the 3300 block of Lincoln Avenue are guessed: the photos are black and white or tinted. So is the whole of St. Andrew School except that it is of brick.
 - Guessed without a picture: the backs of all these buildings, the low hall behind St. Alphonsus School, the heights of the tower at Lincoln and Ashland between roof and top, where exactly the aisle of St. Luke ends, the south side of the library.
+- Wood or brick for the homes here is what the county assessor's records of 2025 say, where the city's own records had no material. Colors and shapes of these homes are still by the rules. A house whose wood was covered with brick, or the other way round, can be wrong in the records. The six houses on Marshfield Avenue that a photo shows agree with them.
+- `.v2/bin/homes.py` prints the same two lists for any rectangle of the map. In a test on the area west of Ravenswood Avenue, 144 of 406 homes had the wrong material.
 - The sculptures of the yearly exhibit change. "Being There" stands where it stood in 2010 and still is on the map.
