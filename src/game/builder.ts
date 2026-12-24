@@ -90,10 +90,10 @@ export class Builder {
     return this.fence(ax, az, bx, bz, Math.min(ay, by) - 0.3, Math.max(ay, by) + h);
   }
 
-  /** Invisible thin barrier. */
-  fence(ax: number, az: number, bx: number, bz: number, y0: number, y1: number) {
+  /** Invisible thin barrier. `shut`: nobody climbs over it, for one that reaches higher than what is drawn, and for glass. */
+  fence(ax: number, az: number, bx: number, bz: number, y0: number, y1: number, shut = false) {
     const [X0, , Z0] = this.world(ax, 0, az), [X1, , Z1] = this.world(bx, 0, bz);
-    this.solids.segs.push({ ax: X0, az: Z0, bx: X1, bz: Z1, y0: this.y + y0, y1: this.y + y1, minX: Math.min(X0, X1), maxX: Math.max(X0, X1), minZ: Math.min(Z0, Z1), maxZ: Math.max(Z0, Z1) } as Seg);
+    this.solids.segs.push({ ax: X0, az: Z0, bx: X1, bz: Z1, y0: this.y + y0, y1: this.y + y1, minX: Math.min(X0, X1), maxX: Math.max(X0, X1), minZ: Math.min(Z0, Z1), maxZ: Math.max(Z0, Z1), ...(shut ? { shut } : {}) } as Seg);
     return this;
   }
 

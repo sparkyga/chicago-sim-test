@@ -2,13 +2,14 @@ import * as THREE from 'three';
 import { DISPLAY, paint } from '../../game/art';
 import { Builder } from '../../game/builder';
 import type { Game } from '../../game/game';
-import type { Built } from '../../game/sites';
+import type { Built, Site } from '../../game/sites';
 import { lambert, propMaterial, U } from '../../render/materials';
 import { geometry } from '../../render/models';
 import { Shape, type ShapeGeo } from '../../world/build/shape';
 import type { Solids } from '../../world/collision';
 import { Floors } from '../../world/walk';
 import { SEAT, seat } from '../benches/seats';
+import { Layered, SIGN_PX, Sized, sortBySize, type Closed } from './layers';
 
 export type Draw = (c: CanvasRenderingContext2D, w: number, h: number) => void;
 type V = [number, number, number];
@@ -17,18 +18,25 @@ type V = [number, number, number];
 class Boards {
   private list: { w: number; h: number; draw: Draw; x: number; y: number }[] = [];
   private byKey = new Map<string, number>();
+  /** Pictures with the same key are painted once, but only within a part: two groups on one sheet may both have a sign called `name`. */
+  part = 0;
   private faces: { i: number; c: V; r: V; u: V; cut: boolean }[] = [];
 
   /** `c` is the middle, `r` and `u` point to the right and top edge as the reader sees them. */
   add(w: number, h: number, draw: Draw, c: V, r: V, u: V, key = '', cut = false) {
+    if (key) key = `${this.part} ${key}`;
     let i = key ? this.byKey.get(key) : undefined;
     if (i === undefined) { i = this.list.push({ w: Math.max(4, Math.round(w)), h: Math.max(4, Math.round(h)), draw, x: 0, y: 0 }) - 1; if (key) this.byKey.set(key, i); }
     this.faces.push({ i, c, r, u, cut });
   }
+  /** Is one of them within r metres of a point, seen from above? */
+  near(x: number, z: number, r: number) { return this.faces.some(({ c }) => Math.hypot(c[0] - x, c[2] - z) < r); }
 
-  /** The mesh stays hidden until `paint` has run through all pictures. It stops after `ms` milliseconds and says whether it is done. */
-  mesh(): { mesh: THREE.Mesh; paint: (ms: number) => boolean } | null {
+  /** The mesh stays hidden until `paint` has run through all pictures. It stops after `ms` milliseconds and says whether it is done.
+   *  The largest signs come first in it, `from` says how much of it is at least `w` metres wide. */
+  mesh(): { mesh: THREE.Mesh; paint: (ms: number) => boolean; from: (w: number) => number } | null {
     if (!this.faces.length) return null;
+    const wide = (f: { r: V; u: V }) => 2 * Math.min(Math.hypot(...f.r), Math.hypot(...f.u)), sizes = this.faces.sort((a, b) => wide(b) - wide(a)).map(wide);
     // Shelves, tallest first.
     const P = 4, W = Math.max(1024, ...this.list.map((b) => b.w + P * 2)), order = [...this.list].sort((a, b) => b.h - a.h);
     let x = 0, y = 0, row = 0;
@@ -67,7 +75,7 @@ class Boards {
     const m = new THREE.Mesh(g, mat);
     m.receiveShadow = true;
     m.visible = false;
-    return { mesh: m, paint(ms) { const t0 = performance.now(); while (todo.length && performance.now() - t0 < ms) one(todo.pop()!); return (m.visible = !todo.length); } };
+    return { mesh: m, from: (w) => { let i = sizes.length; while (i && sizes[i - 1] < w) i--; return i * 6; }, paint(ms) { const t0 = performance.now(); while (todo.length && performance.now() - t0 < ms) one(todo.pop()!); return (m.visible = !todo.length); } };
   }
 }
 
@@ -77,7 +85,8 @@ const BOTH = propMaterial(true), patch = BOTH.onBeforeCompile;
 BOTH.shadowSide = THREE.BackSide;
 BOTH.customProgramCacheKey = () => 'prop2x';
 BOTH.onBeforeCompile = (s, r) => { patch.call(BOTH, s, r); s.fragmentShader = s.fragmentShader.replaceAll('normalize(vON)', '(gl_FrontFacing ? 1.0 : -1.0) * normalize(vON)'); };
-export function shell(S: Shape) { const m = new THREE.Mesh(geometry(S.done()), BOTH); m.castShadow = m.receiveShadow = true; return m; }
+function hull(g: ShapeGeo) { const m = new THREE.Mesh(geometry(g), BOTH); m.castShadow = m.receiveShadow = true; return m; }
+export const shell = (S: Shape) => hull(S.done());
 
 /** A builder that shares its buffers with the other places of the group. Finish one place before starting the next. */
 export class Place extends Builder {
@@ -120,8 +129,9 @@ export class Place extends Builder {
     return this;
   }
   /** Artwork `w` by `h` metres with its middle at (x, y, z), facing local +x turned by `a`. `lean` tips it back, `cut` is
-   *  for shapes on an empty ground, which must not glow at their edges. */
-  board(w: number, h: number, draw: Draw, x: number, y: number, z: number, o: { a?: number; lean?: number; px?: number; key?: string; both?: boolean; cut?: boolean } = {}) {
+   *  for shapes on an empty ground, which must not glow at their edges. `on` takes the position in the drawing frame of `frame`. */
+  board(w: number, h: number, draw: Draw, x: number, y: number, z: number, o: { a?: number; lean?: number; px?: number; key?: string; both?: boolean; cut?: boolean; on?: boolean } = {}): this {
+    if (o.on) { const [fx, fy, fz, fa] = this.turned, c = Math.cos(fa), s = Math.sin(fa); return this.board(w, h, draw, fx + c * x + s * z, fy + y, fz - s * x + c * z, { ...o, on: false, a: (o.a ?? 0) + fa }); }
     const { a = 0, lean = 0, px = 72, key, cut } = o, one = (t: number) => {
       const s = Math.sin(this.a + t), c = Math.cos(this.a + t), [X, Y, Z] = this.world(x, y, z), k = Math.cos(lean), e = Math.sin(lean);
       this.boards.add(w * px, h * px, draw, [X - this.home[0], Y - this.home[1], Z - this.home[2]], [-s * w / 2, 0, -c * w / 2], [-c * e * h / 2, k * h / 2, s * e * h / 2], key, cut);
@@ -133,8 +143,9 @@ export class Place extends Builder {
 }
 
 /** Add a shape of thin sheets to a solid one, each face twice, so that both sides show without a second material. */
-function fold(S: Shape, T: Shape) {
-  const g = T.done(), k = S.v, n = T.v;
+function fold(S: Sized, T: Sized) {
+  const g = T.done(), k = S.v, n = T.v, o = S.idx.n;
+  for (let i = 0; i < T.whole.length; i += 3) S.whole.push(o + T.whole[i] * 2, o + T.whole[i + 1] * 2, T.whole[i + 2]);
   for (const d of [1, -1]) for (let i = 0; i < n; i++) { S.pos.push(g.pos[i * 3], g.pos[i * 3 + 1], g.pos[i * 3 + 2]); S.nrm.push(g.nrm[i * 4] * d, g.nrm[i * 4 + 1] * d, g.nrm[i * 4 + 2] * d, 0); S.col.push(g.col[i * 4], g.col[i * 4 + 1], g.col[i * 4 + 2], g.col[i * 4 + 3]); }
   for (let i = 0; i < g.idx.length; i += 3) S.idx.push(k + g.idx[i], k + g.idx[i + 1], k + g.idx[i + 2], k + n + g.idx[i], k + n + g.idx[i + 2], k + n + g.idx[i + 1]);
   S.v += n * 2;
@@ -145,19 +156,24 @@ const kept = new Map<string, ShapeGeo>();
 
 /** A group of outdoor details, 150 to 250 m across: signs, statues, small structures. Two draw calls, more only for what moves. */
 export class Kit {
-  readonly S = new Shape(); readonly T = new Shape();
+  readonly S = new Sized(); readonly T = new Sized();
   readonly solids: Solids = { prisms: [], segs: [], posts: [] };
   readonly floors = new Floors();
   readonly y: number;
-  private boards = new Boards();
+  readonly boards = new Boards();
+  /** Blocks closed on all sides, in the frame of the group: what is inside them is left out. */
+  readonly closed: Closed[] = [];
   readonly each: ((dt: number, dist: number) => void)[] = [];
   readonly extra: THREE.Object3D[] = [];
+  /** How near the player has to be for the solid parts to throw shadows. Every caster is drawn twice more, so small and distant things had better not. */
+  cast = Infinity;
   /** What has to be put away when the group goes, apart from its meshes. */
   readonly gone: (() => void)[] = [];
   /** Has a parent as soon as it is in the picture. */
   readonly root = new THREE.Group();
 
-  constructor(readonly g: Game, readonly x: number, readonly z: number) { this.y = g.world.surface(x, z).y; }
+  /** `only`: just the models of a group without its signs, or just the signs. See `quarter`. */
+  constructor(readonly g: Game, readonly x: number, readonly z: number, private only?: 'models' | 'signs') { this.y = g.world.surface(x, z).y; }
 
   /** Places looked up before their map chunk had arrived. The group is built again when they have. */
   readonly early = new Map<string, [number, number]>();
@@ -175,7 +191,7 @@ export class Kit {
   /** Something at the place of `p` that moves, or comes and goes: shapes, signs, walls and floors of its own. `mesh()` gives the meshes on a group whose middle is the place's origin, not
    *  turned; whoever asked puts it where it belongs. Walls and floors are in the world and theirs to add and to take away. */
   part(p: Place) {
-    const S = new Shape(), T = new Shape(), boards = new Boards(), solids: Solids = { prisms: [], segs: [], posts: [] }, floors = new Floors(), q = Place.in(this, boards, p.x, p.y, p.z, p.a);
+    const S = new Sized(), T = new Sized(), boards = new Boards(), solids: Solids = { prisms: [], segs: [], posts: [] }, floors = new Floors(), q = Place.in(this, boards, p.x, p.y, p.z, p.a);
     Object.assign(q, { draw: S, thin: T, solids, floors, home: [p.x, p.y, p.z] }); q.frame(); p.frame();
     return { q, solids, floors, mesh: () => {
       const o = new THREE.Group(), b = boards.mesh(); if (T.v) fold(S, T); if (S.v) o.add(shell(S));
@@ -191,33 +207,50 @@ export class Kit {
     const S = new Shape(), q = Place.in(this, this.boards, p.x, p.y, p.z, p.a); Object.assign(q, { draw: S, thin: S }); q.frame(); p.frame(); this.jobs.push({ key, S, work: f(q) });
   }
 
+  /** Keep nothing but the signs. */
+  bare() { this.S.v = this.T.v = this.each.length = this.extra.length = this.jobs.length = this.gone.length = 0; }
+
   built(): Built {
-    const { root } = this, b = this.boards.mesh();
+    const { root } = this, b = this.only === 'models' ? null : this.boards.mesh(), camera = this.g.stage.camera, view = this.g.stage.renderer.domElement, eye = new THREE.Vector3();
+    /** How wide one metre at a distance of one metre is on the screen, in pixels. */
+    const focal = (high = view.height || 1080) => (camera.projectionMatrix.elements[5] * high) / 2;
+    let body: Layered | null = null, signs: Layered | null = null;
     if (this.T.v) fold(this.S, this.T);
-    if (this.S.v) root.add(shell(this.S));
-    // Signs are painted a little at a time while the player is still on the way, and at once when he is near or on a jump.
-    if (b) { root.add(b.mesh); this.each.unshift((dt, d) => { if (!b.mesh.visible) b.paint(d < 110 || !this.g.settled ? Infinity : Math.max(3, dt * 250)); }); }
+    if (this.S.v) { const g = this.S.done(), sizes = sortBySize(g, this.S.whole, this.closed), m = hull(g), far = this.cast; root.add(m); body = new Layered(m, sizes.from); if (far <= 0) m.castShadow = false; else if (far < Infinity) this.each.push((_, d) => { m.castShadow = d < far; }); }
+    // Signs are painted a little at a time while the player is still on the way, and at once when he is near one of them or on a jump.
+    const P = this.g.player, close = () => this.boards.near(P.x - this.x, P.z - this.z, 90);
+    if (b) { let done = false; root.add(b.mesh); signs = new Layered(b.mesh, b.from, SIGN_PX); this.each.unshift((dt) => { if (!done) done = b.paint(!this.g.settled || close() ? Infinity : Math.max(3, dt * 250)); if (done) b.mesh.visible = signs!.see(eye, focal()); }); }
+    // Only what is large enough on the screen is drawn.
+    this.each.unshift(() => { eye.copy(camera.position).sub(root.position); if (body) body.mesh.visible = body.see(eye, focal()); for (const o of this.extra) if (o.userData.reach) o.visible = near(o, eye); });
     if (this.extra.length) root.add(...this.extra);
     for (const j of this.jobs) {
       const show = () => { const m = new THREE.Mesh(geometry(kept.get(j.key)!), BOTH); m.castShadow = m.receiveShadow = true; root.add(m); }; let busy = !kept.has(j.key); if (!busy) { show(); continue; }
       this.each.push((_dt, d) => { if (!busy) return; const end = d < 60 || !this.g.settled ? Infinity : performance.now() + 3; if (kept.has(j.key)) { busy = false; show(); return; } do if (j.work.next().done) { kept.set(j.key, j.S.done()); if (end === Infinity) { busy = false; show(); } return; } while (performance.now() < end); });
     }
     root.position.set(this.x, this.y, this.z);
-    return { root, solids: this.solids, floors: this.floors, update: this.each.length ? (dt, d) => { for (const f of this.each) f(dt, d); } : undefined, dispose: this.gone.length ? () => { for (const f of this.gone) f(); } : undefined };
+    /** For tests: triangles and draw calls for an eye at a point of the world, in a picture `high` pixels high. */
+    root.userData.drawn = (x: number, y: number, z: number, high?: number) => { const e = new THREE.Vector3(x, y, z).sub(root.position), n = [body, signs].map((l) => (l ? l.count(e, focal(high)) / 3 : 0)); let tri = n[0] + n[1], calls = n.filter((v) => v).length; for (const o of this.extra) if (!o.userData.reach || near(o, e)) o.traverse((q) => { if (q instanceof THREE.Mesh) { calls++; tri += ((q.geometry.index?.count ?? q.geometry.attributes.position.count) / 3) * (q instanceof THREE.InstancedMesh ? q.count : 1); } }); return { tri, calls }; };
+    return { root, ...(this.only === 'signs' ? {} : { solids: this.solids, floors: this.floors }), update: (dt, d) => { for (const f of this.each) f(dt, d); }, dispose: this.gone.length ? () => { for (const f of this.gone) f(); } : undefined };
   }
 }
+
+/** Things that move are drawn only within their `userData.reach`, if they have one: metres from their middle, which is `userData.mid` or their position. */
+const near = (o: THREE.Object3D, eye: THREE.Vector3) => eye.distanceTo((o.userData.mid as THREE.Vector3 | undefined) ?? o.position) < o.userData.reach;
 
 let asked = false;
 /** Fountains run and boats are out from spring to autumn. A group that has asked is built again when that changes. */
 export const warm = () => { asked = true; return U.uLeaf.value > 0.35; };
 
 /** Register a group. `r` is how near the player has to be, 'chunk' for buildings drawn here instead of the mapped ones. */
-export function group(g: Game, id: string, x: number, z: number, r: number | 'chunk', ...parts: ((k: Kit) => void)[]) {
+export function group(g: Game, id: string, x: number, z: number, r: number | 'chunk', ...parts: Part[]): Site { return site(g, id, x, z, r, parts); }
+type Part = (k: Kit) => void;
+function site(g: Game, id: string, x: number, z: number, r: number | 'chunk', parts: Part[], only?: 'models' | 'signs'): Site {
   const name = `ext:${id}`;
-  g.sites.add({ id: name, x, z, r, build() {
-    const k = new Kit(g, x, z);
+  const s: Site = { id: name, x, z, r, build() {
+    const k = new Kit(g, x, z, only);
     asked = false;
-    for (const f of parts) f(k);
+    for (const f of parts) { f(k); if (only) k.boards.part++; }
+    if (only === 'signs') k.bare();
     if (asked) { const w = warm(); k.each.push(() => { if (warm() !== w) g.sites.renew(name); }); }
     // Built before all of its ground had arrived: it is built again as soon as the rest is there, or as much of it as can be loaded from here. A landing waits for
     // that, or the place would vanish for a moment in front of the player. No clock while landing: time stands still then.
@@ -225,8 +258,17 @@ export function group(g: Game, id: string, x: number, z: number, r: number | 'ch
     if (ground.length) k.each.push((dt) => { if (dt && g.settled && (t += dt) < 0.5) return; t = 0; if (here() && !coming()) g.sites.renew(name); });
     const b = k.built(); b.root!.name = name; if (ground.length) b.waits = () => here() || coming();
     return b;
-  } });
+  } };
+  g.sites.add(s); return s;
 }
+/** Groups that stand close together. All their signs are painted on one sheet and drawn at once; every sheet of its own would be a draw call more. */
+export function quarter(g: Game, id: string, x: number, z: number, groups: [id: string, x: number, z: number, r: number | 'chunk', ...parts: Part[]][]) {
+  for (const [n, a, b, r, ...parts] of groups) site(g, n, a, b, r, parts, 'models');
+  site(g, `${id}signs`, x, z, 'chunk', groups.flatMap(([, , , , ...parts]) => parts), 'signs');
+}
+
+/** For groups that are only to look at, such as grass: animals do not wait for them. */
+export const scenery = (s: Site) => { s.soft = true; };
 
 /** Keep mapped trees, furniture or cars (or a whole building) away from a round spot. */
 export function clear(g: Game, x: number, z: number, r: number, o: Parameters<Game['world']['clearing']>[1] = {}) { g.world.clearing(Array.from({ length: 12 }, (_, i) => [x + Math.cos(i * 0.5236) * r, z + Math.sin(i * 0.5236) * r]), { cars: false, ...o }); }
