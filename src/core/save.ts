@@ -113,7 +113,10 @@ export class Store {
     addEventListener('storage', (e) => { if (e.key === KEY && e.newValue) { this.data = read(); this.dirty = false; } });
     const last = () => { this.onLeave(); this.flush(); };
     addEventListener('pagehide', last);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) last(); });
+    // A page that the browser has put to sleep does not hear of other tabs. Back in front, everything of its own has long been written: read what is there now.
+    const back = () => { try { if (!this.dirty && !this.over && localStorage.getItem(KEY)) this.data = read(); } catch { /* forbidden: what is in memory stays */ } };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) last(); else back(); });
+    addEventListener('pageshow', (e) => { if (e.persisted) back(); });
   }
 
   /** Mark as changed; written at most once a second. */

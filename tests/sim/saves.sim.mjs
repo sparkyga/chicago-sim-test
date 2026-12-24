@@ -18,6 +18,16 @@ put(bad);
 { const d = new Store().data, all = [...Object.values(d.best), ...Object.values(d.counts), ...Object.values(d.far), ...Object.values(d.quests)]; t.ok(d.xp === 0 && d.hoods.join() === 'Lake View' && d.places.length === 0 && d.at === null && d.pin === null && d.camera.foot === 'first' && all.every(Number.isFinite) && d.best.tennis === 9 && d.counts.b === 2 && JSON.stringify([d.fish.kinds, d.fish.junk, d.fish.got, d.fish.casts]) === '[{},{},{},0]', `what is broken falls back, the rest stays (${JSON.stringify([d.best, d.counts, d.far, d.quests])})`); }
 { const odd = ['', 'null', '[]', '{', '7', '"x"', '{"v":2}', JSON.stringify(old).slice(0, 200)], r = odd.map((q) => { put(q); try { return new Store().data.xp; } catch (e) { return String(e); } }); t.ok(r.every((q) => q === 0), `half a save starts afresh (${r})`); }
 
+// A page that slept, in the back/forward cache or as a frozen tab, heard nothing of the tab that played on. It must not write its old state over it.
+{
+  const ears = {}, w = globalThis.addEventListener, d = document.addEventListener, hear = (n, f) => { (ears[n] ??= []).push(f); }, tell = (n, e = {}) => { for (const f of ears[n] ?? []) f(e); };
+  put({ ...old, xp: 100 }); globalThis.addEventListener = document.addEventListener = hear; const s = new Store(); globalThis.addEventListener = w; document.addEventListener = d;
+  const on = (hidden) => Object.defineProperty(document, 'hidden', { configurable: true, value: hidden }), out = [], left = () => JSON.parse(real.getItem(KEY)).xp;
+  for (const wake of [() => { on(false); tell('visibilitychange'); }, () => { on(false); tell('pageshow', { persisted: true }); }]) { on(true); tell('visibilitychange'); put({ ...old, xp: s.data.xp + 900 }); wake(); s.data.xp += 5; s.touch(); s.tick(1.1); out.push(left()); }
+  // Nothing there any more, or something of its own that is not written yet: what is in memory stays.
+  on(true); tell('visibilitychange'); real.removeItem(KEY); on(false); tell('visibilitychange'); out.push(s.data.xp); s.data.xp += 5; s.touch(); put({ ...old, xp: 1 }); tell('visibilitychange'); out.push(s.data.xp); on(false);
+  t.ok(out.join() === '1005,1910,1910,1915', `a page that slept goes on from where the other tab stopped (${out.join(', ')} XP)`);
+}
 // No room: it says so once, goes on, and writes as soon as there is room.
 put(old);
 {
