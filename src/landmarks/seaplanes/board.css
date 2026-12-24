@@ -21,6 +21,8 @@ body.sortie:not(.is-touch) .hud .mid { bottom: auto !important; top: calc(16px *
 .is-touch .airpops div { font-size: 19px; padding: 5px 10px 2px; }
 .is-touch .race.airboard, .is-touch .race.airboard.listed { width: 236px; }
 .is-touch .airlist { width: 236px; gap: 3px; }
+/* Held sideways the list is one row, and what has just counted stands to the left of the buttons. */
+@media (orientation: landscape) { .is-touch :is(.race.airboard.listed, .airlist) { width: 374px; } .is-touch .airboard.listed > :is(.racerow, .racebar) { width: 236px; } .is-touch .airpops { margin-right: 136px; } }
 .is-touch .airlist span { font-size: 11.5px; padding: 3px 6px 1px; }
 .is-touch.sortie .topkeys > :not(:last-child) { display: none; }
 .is-touch.sortie:has(.airboard:not([hidden])) .gains { visibility: hidden; }

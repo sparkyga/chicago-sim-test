@@ -71,7 +71,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .ride b { font: 700 19px/1.1 var(--display); letter-spacing: .01em; margin-right: auto; }
 .num { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 19px; line-height: 1.1; min-width: 4.4em; text-align: right; }
 .num.hot { color: #ffb4bf; }
-.keysline { display: flex; gap: 12px; font-size: 13px; opacity: .92; }
+.keysline { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 13px; opacity: .92; }
 .keysline span { display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; }
 .arrive { position: absolute; left: 50%; top: 13%; max-width: max(280px, calc(100vw / var(--ui) - 66px - 2 * max(232px, (100vw / var(--ui) - 1010px) / 2))); transform: translateX(-50%); transform-origin: 0 0; display: grid; justify-items: center; gap: 2px; text-align: center; text-shadow: 0 1px 3px #17252fcc, 0 0 26px #17252f99; /* large letters */ animation: arrive .5s cubic-bezier(.2,.8,.2,1); transition: opacity .35s; }
 .arrive.out { opacity: 0; }
@@ -155,7 +155,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .wx { display: flex; align-items: center; gap: 7px; margin-top: 6px; font-weight: 600; }
 .ico { display: flex; }
 .temp { font: 750 25px/1 var(--display); padding-top: 1px; }
-.more { display: flex; gap: 12px; margin-top: 5px; font-size: 13px; }
+.more { display: flex; flex-wrap: wrap; gap: 3px 12px; margin-top: 5px; font-size: 13px; }
 .more span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .more span span { display: inline; }
 .cubs { font-size: 13px; margin-top: 4px; }
@@ -472,6 +472,8 @@ body:not(.is-touch) .w820 .arrive { top: calc(18px + (max(var(--tl), var(--tr)) 
 .h560 .note:nth-last-child(n+3), .h480 .note:nth-last-child(n+2) { display: none; }
 .w1360 .mid { bottom: calc(74px * var(--ui)); }
 /* The panel of a vehicle or a game needs the corner, so messages move above it. */
+/* The box with the keys ends where the messages begin. In a narrower window they stand above it. */
+body:not(.is-touch) .hud:not(.w1360) .ride { max-width: calc(50vw / var(--ui) - 248px); }
 body:not(.is-touch) .w1360:has(.ride:not([hidden])) .mid { bottom: calc(142px * var(--ui)); }
 /* While somebody teaches from across the net, what they say stands at the upper edge, one line at a time: the player and the ball stay in sight. */
 body.coached .hud:has(.ride:not([hidden])) .mid { bottom: auto; top: calc(18px + env(safe-area-inset-top)); transform-origin: 0 0; }
