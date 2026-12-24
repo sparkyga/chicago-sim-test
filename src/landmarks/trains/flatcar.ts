@@ -13,6 +13,8 @@ import { Bulbs, deck, EDGE_X, EDGE_Z, Gates, rides, RIDES, strings, type Bulb } 
 import { december, listen } from './flat/december';
 import { january } from './flat/january';
 import { july } from './flat/july';
+import { may } from './flat/may';
+import { october } from './flat/october';
 import type { Month, Scene } from './flat/month';
 import { Panes } from './flat/panes';
 import { Fleet, matrix, sway, type Train } from './fleet';
@@ -24,7 +26,7 @@ import type { Station } from './station';
 const ROUTE = 1, EVERY = 4, CAR = 2, FROM = 17, TILL = 23, DIVERSEY = { x: -259.4, z: -1388 };
 /** Metres from the camera within which the car is built, up to which it is drawn whole, and seconds the lamps need to go out at the last stop. */
 const BUILT = 420, NEAR = 330, DARK = 10;
-export const MONTHS: Record<number, (g: Game) => Month> = { 12: december, 1: january, 7: july };
+export const MONTHS: Record<number, (g: Game) => Month> = { 12: december, 1: january, 7: july, 10: october, 5: may };
 /** The month whose scene is shown: this one, or the nearest before it that has one. */
 export function monthOf(time: Date) { let m = Number(new Intl.DateTimeFormat('en-US', { month: 'numeric', timeZone: 'America/Chicago' }).format(time)); while (!MONTHS[m]) m = ((m + 10) % 12) + 1; return m; }
 const HEADS: Record<number, string> = { 12: 'SIX REINDEER FAIL INSPECTION. PLYWOOD.', 1: 'TROUT LANDED AT ARMITAGE.', 7: 'LIFEGUARD ON DUTY OVER SHEFFIELD AVENUE.', 10: 'ELEVEN CHAIRS FOUND ON TRAIN. STILL WARM.', 5: 'MAN MOWS TRAIN.', 11: 'POTATOES PASSED AT ARMITAGE.', 6: 'WEDDING NOT IN SERVICE. BOTH SAY YES.' };

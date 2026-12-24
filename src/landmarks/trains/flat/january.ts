@@ -65,10 +65,10 @@ function thing(k: Thing) {
   if (k === 'bagel') { const p: number[][] = [], n = 16; for (let i = 0; i <= n; i++) { const a = (i / n) * 2 * PI; p.push([0, 0.07 + cos(a) * 0.062, sin(a) * 0.062]); } S.tube(p, p.map(() => 0.036), 9, 0xb87333, M.FABRIC, false); const r = dice(9); for (let i = 0; i < 40; i++) { const a = r() * 2 * PI, b = (r() - 0.5) * 2, q = 0.062 + 0.03 * b; S.ball((r() < 0.5 ? 1 : -1) * 0.034 * Math.sqrt(1 - b * b * 0.7), 0.07 + cos(a) * q, sin(a) * q, 0.0045, 0.0045, 0.0045, 4, i % 3 ? 0xf4ead0 : 0x22201c); } }
   if (k === 'trout') { // hangs by the mouth: the head is above
     const L = 0.46, body: number[][] = [], rr: [number, number][] = []; for (let i = 0; i <= 12; i++) { const u = i / 12; body.push([0.02 * sin(u * 3), -u * L, 0]); const b = (0.16 + 0.84 * sin(min(1, u * 1.9) * PI / 2)) * (1 - 0.86 * max(0, (u - 0.35) / 0.65) ** 1.3); rr.push([0.026 * b, 0.062 * b]); }
-    S.tube(body, rr, 12, 0x9aa08a, M.GLOSS); for (const s of [1, -1]) { const r = dice(5 + s); S.tube(body.slice(2, 11).map((p, i) => [p[0] + 0.004, p[1], p[2] + s * rr[i + 2][0] * 0.95]), Array(9).fill(0.006), 5, 0xd98a86, M.GLOSS); for (let i = 0; i < 16; i++) { const u = 0.18 + r() * 0.7, k2 = rr[Math.floor(u * 12)], a = 0.2 + r() * 0.9; S.ball(0.02 * sin(u * 3) + k2[1] * sin(a) * 0.95, -u * L, s * k2[0] * cos(a), 0.0055, 0.0055, 0.003, 4, 0x2c3326); } S.ball(0.012, -0.045, s * 0.021, 0.008, 0.008, 0.004, 6, 0x14140f, M.GLOSS); }
+    S.tube(body, rr, 12, 0xb4b48e, M.GLOSS); for (const s of [1, -1]) { const r = dice(5 + s); S.tube(body.slice(2, 11).map((p, i) => [p[0] + 0.004, p[1], p[2] + s * rr[i + 2][0] * 0.95]), Array(9).fill(0.006), 5, 0xd98a86, M.GLOSS); for (let i = 0; i < 16; i++) { const u = 0.18 + r() * 0.7, k2 = rr[Math.floor(u * 12)], a = 0.2 + r() * 0.9; S.ball(0.02 * sin(u * 3) + k2[1] * sin(a) * 0.95, -u * L, s * k2[0] * cos(a), 0.0055, 0.0055, 0.003, 4, 0x2c3326); } S.ball(0.012, -0.045, s * 0.021, 0.008, 0.008, 0.004, 6, 0x14140f, M.GLOSS); }
     const f = (p: number[][]) => S.quad(p[0], p[1], p[2], p[3], 0x7d8468, 0, true); f([[0.0, -L + 0.01, 0.004], [0.085, -L - 0.09, 0], [0.02, -L - 0.065, 0], [-0.045, -L - 0.09, 0]]); f([[0.058, -0.17, 0], [0.105, -0.2, 0], [0.09, -0.26, 0], [0.05, -0.255, 0]]); f([[-0.05, -0.23, 0], [-0.09, -0.27, 0], [-0.07, -0.29, 0], [-0.045, -0.28, 0]]); f([[-0.03, -0.36, 0], [-0.07, -0.39, 0], [-0.05, -0.41, 0], [-0.025, -0.4, 0]]);
   }
-  return rides(S, true, true);
+  const m = rides(S, true, true); if (k === 'trout') m.geometry.scale(1.3, 1.3, 1.3); return m;
 }
 /** A short rod in the frame of a hand: the grip along the fist, the tip ahead. Its last part bends. */
 function rod() {
@@ -106,7 +106,7 @@ export function january(g: Game): Month {
   };
   const near = (s: Scene) => hypot(s.me.x - BUCKET.x, s.me.z - BUCKET.z);
   /** Where the things are put down. */
-  const LIE: Record<Thing, [number, number, number]> = { hat: [-5.05, 1.5, 0.22], ticket: [0.62, ICE, -0.6], bagel: [-0.35, ICE, -0.62], trout: [0.12, ICE + 0.03, 0.66] };
+  const LIE: Record<Thing, [number, number, number]> = { hat: [-5.05, 1.5, 0.22], ticket: [0.62, ICE, -0.6], bagel: [-0.35, ICE, -0.62], trout: [0.16, ICE + 0.04, 0.6] };
 
   /** The rod goes from his hand into the player's. */
   const mineNow = () => { if (R.g.parent === g.avatar.hand(0)) return; R.g.position.set(0, 0, 0); R.g.quaternion.identity(); R.g.scale.setScalar(1); g.avatar.hold(R.g); };
