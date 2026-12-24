@@ -113,6 +113,7 @@ export function exteriors(g: Game) {
   group(g, 'northclybourn', 86, 1028, 'chunk', U.northClybourn);
   for (const [x, z] of U.HOLES) clear(g, x, z, 4);
   group(g, 'clarkdivision', 1539, 1787, 180, U.clarkDivision);
+  g.world.clearing([[1002.8, -123.9], [1018.1, -89.8], [986.0, -75.3], [971.1, -108.5], [981.0, -113.0], [985.0, -104.0], [1000.3, -110.9], [995.8, -120.7]], { trees: false, furniture: false, cars: false, doors: true }); // the lawn and the parking lot behind it: by the rules for yards they would get fences and a shed
   group(g, 'massacre', 1005, -100, 'chunk', E.massacre);
   group(g, 'terracotta', -500, -1726, 'chunk', A.terracotta);
   group(g, 'notebaert', 1235, -697, 200, A.notebaert);

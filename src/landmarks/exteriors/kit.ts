@@ -142,6 +142,8 @@ export class Kit {
   private boards = new Boards();
   readonly each: ((dt: number, dist: number) => void)[] = [];
   readonly extra: THREE.Object3D[] = [];
+  /** What has to be put away when the group goes, apart from its meshes. */
+  readonly gone: (() => void)[] = [];
 
   constructor(readonly g: Game, readonly x: number, readonly z: number) { this.y = g.world.surface(x, z).y; }
 
@@ -166,7 +168,7 @@ export class Kit {
     if (b) { root.add(b.mesh); this.each.unshift((dt, d) => { if (!b.mesh.visible) b.paint(d < 110 || !this.g.settled ? Infinity : Math.max(3, dt * 250)); }); }
     if (this.extra.length) root.add(...this.extra);
     root.position.set(this.x, this.y, this.z);
-    return { root, solids: this.solids, floors: this.floors, update: this.each.length ? (dt, d) => { for (const f of this.each) f(dt, d); } : undefined };
+    return { root, solids: this.solids, floors: this.floors, update: this.each.length ? (dt, d) => { for (const f of this.each) f(dt, d); } : undefined, dispose: this.gone.length ? () => { for (const f of this.gone) f(); } : undefined };
   }
 }
 
