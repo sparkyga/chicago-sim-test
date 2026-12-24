@@ -124,6 +124,8 @@ export class Evening {
     if (this.said > 0 && (this.said -= dt) <= 0) cast.stare(false, [cast.eddie]);
     if (this.shake > 0) { this.shake -= dt; cast.eddie.p.nod = this.shake > 0 ? [0.34 * Math.sin(this.shake * 8.5) * Math.min(1, this.shake * 2), 0.1, 0] : null; }
     if (this.light === 0 && t > T.small - 6 && !this.leaving) { this.light = 1; ring.evening(74, true); }
+    // N or a change in the settings has ended the spell: it stays evening here until the show is over.
+    if (dt > 0 && !this.leaving && t > T.out + 0.5 && t < T.back - 1 && !g.spell.on) ring.evening(3, t > 95);
     // Dripping gutters, crickets, fireflies, smoke.
     if (t < T.out + 7 && !this.leaving && !this.winter && (this.drip -= dt) < 0) { this.drip = Math.max(0.11, 1.5 - t * 0.17) * (0.6 + 0.8 * Math.random()); drop(0.5 + Math.random() * 0.5); }
     if (this.deaf > 0) { this.deaf -= dt; g.ambience.hush = this.deaf > 0 ? 1 : 0; }

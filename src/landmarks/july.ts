@@ -10,9 +10,10 @@ import { Shape } from '../world/build/shape';
 import * as THREE from 'three';
 import { HEAPS, SPOT } from './jobs/dibs';
 import { Evening, month, warm } from './july/evening';
+import { Fireflies, Sparks, Spray } from './july/lights';
 import { FAR, ID, MIDDLE, R, SEAT, SPACES } from './july/plan';
 import { Footsteps } from './july/prints';
-import { Ring } from './july/ring';
+import { Ring, Veil } from './july/ring';
 import { chirp } from './july/sounds';
 import { type Item, Things } from './july/things';
 import { SWEPT } from './lawn/kit';
@@ -60,12 +61,14 @@ export function july(g: Game) {
   };
   g.sites.add({ id: 'july-spaces', x: SPOT.x, z: SPOT.z, r: 150, build() {
     const y = W.surface(SPOT.x, SPOT.z).y; things = new Things({ x: SPOT.x, y, z: SPOT.z }, SPACES.map((s) => s.id)); things.mesh.name = 'july-spaces'; const w = wintry(); SPACES.forEach((_, i) => spot(i, w)); things.flush(); let look = 0;
-    return { root: things.mesh, update(dt) {
+    // Powder, fireflies, water and sparks are never seen here: their shaders are ready then when the evening begins.
+    const ready = [new Veil(), new Fireflies([[0, 0, 0]]), new Spray(0, 0, 0, 0), new Sparks()], root = new THREE.Group(); root.add(things.mesh, ...ready.map((q) => { q.mesh.visible = false; q.mesh.name = ''; return q.mesh; }));
+    return { root, update(dt) {
       if (!things) return;
       if (evening) SPACES.forEach((s, i) => { const out = hypot(s.x - MIDDLE.x, s.z - MIDDLE.z) < ring.r - 0.3 || wintry(); if (out !== curb[i]) spot(i, out); });
       else if ((look -= dt) < 0) { look = 0.8; const w2 = wintry(); if (curb[0] !== w2 || curb[6] !== w2) SPACES.forEach((_, i) => spot(i, w2)); }
       things.flush();
-    }, dispose() { posts.forEach((p, i) => { if (p) W.collision.remove({ prisms: [], segs: [], posts: [p] }); posts[i] = null; }); things = null; } };
+    }, dispose() { posts.forEach((p, i) => { if (p) W.collision.remove({ prisms: [], segs: [], posts: [p] }); posts[i] = null; }); things = null; for (const q of ready) q.dispose(); } };
   } });
 
   // The square under the chair, and one cricket.
@@ -87,7 +90,7 @@ export function july(g: Game) {
       HEAPS.away = !!evening && !evening.over && ring.r > 3;
     } else HEAPS.away = false;
     const calm = !evening || evening.over, near = d < FAR && g.settled && listed() && W.isReady(SPOT.x, SPOT.z, 8), w = warm(g);
-    if (calm) { if (near) ring.set(R.still, w ? 'winter' : 'summer'); else if (ring.r) ring.drop(); }
+    if (calm) { if (near) { if (ring.r || !g.patch.on) ring.set(R.still, w ? 'winter' : 'summer'); /* unless another show has brought a patch of its own */ } else if (ring.r) ring.drop(); }
     if (near && (!bit || (calm && cold !== w))) { drop(); cold = w; bit = square(w); bit.position.set(MIDDLE.x, W.surface(MIDDLE.x, MIDDLE.z).y + 0.035, MIDDLE.z); bit.rotation.y = -PI / 2 + 0.12; g.stage.scene.add(bit); } else if (!near && calm) drop();
     if (!near || !calm) return;
     if (!w && d < 40 && (due -= dt) < 0) { due = 1.1 + (Math.random() < 0.2 ? 2 : 0); chirp(SPOT.x, SPOT.z, 1.2); }
