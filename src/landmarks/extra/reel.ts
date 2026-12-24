@@ -1,5 +1,6 @@
 import type * as THREE from 'three';
 import type { Look } from '../../core/save';
+import { africa, Star } from './lion';
 import { type Actor, carpenter, extra, officer, wrap } from './cast';
 import { duck, hop, idle, plant, spin, swept, timber, whirl } from './moves';
 import { type Keys, STEP } from './plan';
@@ -13,16 +14,17 @@ export const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 /** Everybody and everything that can be in front of the camera. Made once for the lot and once for the cinema. */
 export class Company {
   readonly set: Set3; readonly star: Actor; readonly joiner: Actor; readonly law: Actor;
-  readonly plank: THREE.Object3D; readonly crate: THREE.Object3D; readonly pot: THREE.Object3D; readonly bread: THREE.Object3D;
+  readonly plank: THREE.Object3D; readonly crate: THREE.Object3D; readonly pot: THREE.Object3D; readonly bread: THREE.Object3D; readonly africa: ReturnType<typeof africa>; readonly lion: Star;
   constructor(readonly root: THREE.Group, look: Look) {
     this.set = buildSet(); root.add(this.set.root);
     this.star = extra(root, look); this.joiner = carpenter(root); this.law = officer(root);
     this.plank = plank(); this.crate = crate(); this.pot = pot(); this.bread = sandwich(); root.add(this.plank, this.crate, this.pot); this.joiner.A.hand(0).add(this.bread);
+    this.africa = africa(); root.add(this.africa.root); this.lion = new Star(root);
     this.clear();
   }
   /** An empty stage with whole houses. */
-  clear() { const { joiner, law, star } = this; for (const a of [star, joiner, law]) { a.y = 0; a.hatted = true; a.A.root.visible = false; a.A.root.rotation.set(0, 0, 0); } this.plank.visible = this.crate.visible = this.pot.visible = this.bread.visible = false; this.set.hinge.rotation.z = 0; this.set.props.visible = true; }
-  dispose() { this.set.dispose(); for (const a of [this.star, this.joiner, this.law]) a.dispose(); for (const o of [this.plank, this.crate, this.pot, this.bread]) { o.removeFromParent(); (o as THREE.Mesh).geometry.dispose(); } }
+  clear() { const { joiner, law, star } = this; this.africa.root.visible = this.lion.herd.mesh.visible = false; for (const a of [star, joiner, law]) { a.y = 0; a.hatted = true; a.A.root.visible = false; a.A.root.rotation.set(0, 0, 0); } this.plank.visible = this.crate.visible = this.pot.visible = this.bread.visible = false; this.set.hinge.rotation.z = 0; this.set.props.visible = true; }
+  dispose() { this.set.dispose(); this.africa.dispose(); this.lion.dispose(); for (const a of [this.star, this.joiner, this.law]) a.dispose(); for (const o of [this.plank, this.crate, this.pot, this.bread]) { o.removeFromParent(); (o as THREE.Mesh).geometry.dispose(); } }
 }
 
 /** What happened, and when: for the noises, for the scissors and for whoever sits in the seats. */

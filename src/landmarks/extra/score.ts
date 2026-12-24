@@ -7,6 +7,8 @@ const RAG = 'E5:0.5 F5:0.5 G5:0.5 C6:1 A5:0.5 G5:1 | E5:0.5 F5:0.5 G5:0.5 E5:1 D
 const RAG_L = 'C3:1 E4+G4:1 G2:1 E4+G4:1 | C3:1 E4+G4:1 G2:1 E4+G4:1 | D3:1 F4+A4:1 G2:1 F4+B4:1 | C3:1 E4+G4:1 G2:1 F4+B4:1 | F2:1 A3+C4:1 C3:1 A3+C4:1 | E3:1 E4+G4:1 C3:1 E4+G4:1 | D3:1 F4+A4:1 G2:1 F4+B4:1 | C3:1 E4+G4:1 C2+C3:2';
 /** Somebody walks about and does not know what stands behind them. */
 const STROLL = 'G4:0.5 .:0.5 C5:0.5 .:0.5 E5:0.5 D5:0.5 C5:1 | A4:0.5 .:0.5 D5:0.5 .:0.5 F5:0.5 E5:0.5 D5:1 | B4:0.5 .:0.5 D5:0.5 .:0.5 G5:0.5 F5:0.5 D5:1 | C5:0.5 E5:0.5 D5:0.5 B4:0.5 C5:2', STROLL_L = 'C3:1 G3:1 C3:1 G3:1 | D3:1 A3:1 D3:1 A3:1 | G2:1 D3:1 G2:1 D3:1 | C3:1 G3:1 C3:1 .:1';
+/** On tiptoe, in a minor key, with a look over the shoulder in every other bar. */
+const CREEP = 'A3:0.5 .:0.5 E4:0.5 .:0.5 A4:0.5 G#4:0.5 A4:1 | F4:0.5 .:0.5 D4:0.5 .:0.5 E4:2 | A3:0.5 .:0.5 E4:0.5 .:0.5 C5:0.5 B4:0.5 C5:1 | B4:0.5 A4:0.5 G#4:0.5 F4:0.5 E4:2', CREEP_L = 'A2:0.5 .:1.5 E3:0.5 .:1.5 | D3:0.5 .:1.5 G#2+E3:2 | A2:0.5 .:1.5 E3:0.5 .:1.5 | E2:0.5 .:0.5 F2:0.5 .:0.5 G#2+E3:2';
 const WALTZ = 'G4:1 C5:1 E5:1 | D5:2 B4:1 | A4:1 D5:1 F5:1 | E5:3 | E5:1 G5:1 B5:1 | A5:2 F5:1 | E5:1 D5:1 B4:1 | C5:3', WALTZ_L = 'C3:1 E4+G4:1 E4+G4:1 | G2:1 F4+B4:1 F4+B4:1 | D3:1 F4+A4:1 F4+A4:1 | C3:1 E4+G4:1 E4+G4:1 | C3:1 E4+G4:1 E4+G4:1 | F2:1 A3+C4:1 A3+C4:1 | G2:1 F4+B4:1 F4+B4:1 | C3:1 E4+G4:1 C2:1';
 
 /** Something over and over from one second to another, with holes in it where the hands are off the keys. */
@@ -25,7 +27,11 @@ export function pit(c: Cut, level: () => number): Tune {
   const crack = at('crack')[0], down = at('down')[0];
   for (let n = 0; n < 6; n++) {
     const s = scene(n); if (!s) continue; const house = crack !== undefined && crack >= s[0] && crack < s[1];
-    if (!house) out.push(...vamp(s[0], s[1] - 0.6, 176, RAG, RAG_L, hush));
+    const lion = at('chin').find((t) => t >= s[0] && t < s[1]);
+    if (lion) { // creeping, and a lullaby from the moment it is comfortable
+      const near = Math.min(...at('met').filter((t) => t > s[0])); out.push(...vamp(s[0], near, 132, CREEP, CREEP_L, [...hush, ...at('scare').map((t): [number, number] => [t - 0.05, t + 1.1])]));
+      for (let t = near + 0.2, i = 0; t < lion - 0.5; t += 0.32, i++) out.push([t, [45, 51][i % 2], 0.2, 0.55]); out.push(...vamp(lion + 0.5, s[1] - 0.6, 118, WALTZ, WALTZ_L, hush, 0.7));
+    } else if (!house) out.push(...vamp(s[0], s[1] - 0.6, 176, RAG, RAG_L, hush));
     else {
       out.push(...vamp(s[0], crack - 0.1, 126, STROLL, STROLL_L, hush, 0.9));
       // A tremolo that grows until the house is there. Then nothing at all, and then a waltz for somebody with a sandwich.
@@ -52,6 +58,10 @@ export function effect(what: string, n = 0, k = 1) {
     case 'down': audio.tone(58, 0.6 * k, 0.9, 'sine', 0, 0.002, 32); audio.hiss(170, 0.5, 0.9 * k, 0.6, 0, 0.002, 'lowpass'); audio.hiss(2400, 0.4, 0.2 * k, 1.1, 0.02, 0.01); break;
     case 'pot': audio.tone(1080, 0.2 * k, 0.4, 'triangle', 0, 0.001, 1060); audio.tone(1630, 0.09 * k, 0.3, 'sine', 0, 0.001); audio.hiss(2600, 1.2, 0.16 * k, 0.09, 0.42, 0.001); audio.tone(300, 0.07 * k, 1.2, 'sine', 0.2, 0.06, 240); break;
     case 'pull': for (let i = 0; i < 17; i++) audio.hiss(1900 + 300 * (i % 2), 3, 0.09 * k, 0.03, i * 0.122, 0.001); break;
+    case 'scare': audio.play('roar', 0.4 * k); audio.tone(300, 0.12 * k, 0.55, 'sine', 0.05, 0.02, 1500); audio.hiss(700, 1.6, 0.12 * k, 0.5, 0.75, 0.1, 'bandpass', 2600); break;
+    case 'yawn': audio.tone(210, 0.1 * k, 1.5, 'sawtooth', 0, 0.3, 90, [500, 1.2]); audio.hiss(420, 0.8, 0.12 * k, 1.3, 0.1, 0.4); break;
+    case 'chin': audio.tone(70, 0.3 * k, 0.3, 'sine', 0, 0.003, 46); audio.tone(196, 0.08 * k, 0.5, 'triangle', 0.35, 0.02, 180); break;
+    case 'snore': for (const t of [0, 1.7]) { audio.hiss(180, 1.2, 0.2 * k, 0.8, t, 0.35); audio.tone(900, 0.03 * k, 0.6, 'sine', t + 0.85, 0.1, 620); } break;
     case 'hole': audio.tone(420, 0.11 * k, 0.75, 'sine', 0, 0.06, 1240); break;
   }
 }

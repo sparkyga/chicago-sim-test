@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { type Cut, cut, PACE, type Shot } from './cutter';
+import type { AfricaReel } from './africa';
 import { HouseReel } from './house';
 import { FPS, FRONTS } from './plan';
 import type { Lens, Reel } from './reel';
@@ -30,6 +31,7 @@ export class Cinema {
   lens(R: Reel, eye: Shot['eye']): Lens {
     const l = R.lens(), c = this.studio.cast; if (eye === 'wide' || !eye) return l;
     if (eye === 'hole') { const z = (R as HouseReel).z; return { ...l, to: [FRONTS, 5.0, z + 0.25], fov: 15 }; }
+    if (eye === 'lion') return { ...l, to: [0, 1.25, (R as AfricaReel).z + 0.55], fov: 11.5 };
     const a = eye === 'law' ? c.law : eye === 'joiner' ? c.joiner : c.star; a.A.root.updateMatrixWorld(true); a.A.part('head').getWorldPosition(V);
     const d = Math.hypot(V.x - l.x, V.z - l.z), tall = eye === 'joiner' ? 1.7 : eye === 'law' ? 2.6 : 1.15, low = eye === 'joiner' ? -0.2 : eye === 'law' ? -0.75 : 0.0;
     this.eyes.lerp(V, this.hold ? 1 : 0.35); this.hold = false; return { ...l, y: 1.5, to: [this.eyes.x, this.eyes.y + low + 0.05, this.eyes.z], fov: (2 * Math.atan(tall / 2 / d) * 180) / Math.PI };

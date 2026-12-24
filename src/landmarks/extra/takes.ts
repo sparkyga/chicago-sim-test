@@ -1,5 +1,6 @@
 import type { Look } from '../../core/save';
 import { pick, TOPS } from '../../game/looks';
+import { AfricaReel } from './africa';
 import { HouseReel } from './house';
 import { bits, type Keys, keysOf } from './plan';
 import { PlankReel } from './plank';
@@ -12,8 +13,8 @@ export interface Print { v: number; look: Look; snow: number; takes: Take[] }
 /** Goes up when the timing of a scene changes: the keys of old films would then no longer fit, and they stay at the laboratory. */
 export const VERSION = 1;
 
-export const REELS: Record<string, () => Reel> = { plank: () => new PlankReel(), house: () => new HouseReel() };
-export const ORDER = ['plank', 'house'];
+export const REELS: Record<string, () => Reel> = { plank: () => new PlankReel(), house: () => new HouseReel(), africa: () => new AfricaReel() };
+export const ORDER = ['plank', 'house', 'africa'];
 
 /** Writes down the keys while somebody plays. */
 export class Recorder {
