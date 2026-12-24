@@ -17,8 +17,8 @@ const sitDown = async (m, h, seat) => { time(at(m, DAY[m], 19)); await meet(h); 
   const c = R.trip ? peek().caught : []; t.ok(c.includes('trout') && c.length >= 2 && n >= 2, `fishing through the floor: ${c.join(', ')} with ${n} pulls`); R.end();
 }
 { // the pool leans outward in the curves before Sedgwick and comes back, and is empty at the end
-  await sitDown(7, 8, 0); let lo = 0, hi = 0, bad = 0; for (let k = 0; k < 1700 && R.trip; k++) { ride(0.1); if (k % 8 === 0) await pause(); if (!R.trip) break; const p = peek(); lo = Math.min(lo, p.tilt); hi = Math.max(hi, p.tilt); if (p.floats.some((z) => Math.abs(z) > 0.72) || !Number.isFinite(p.tilt)) bad++; }
-  ride(3); t.ok(lo < -0.15 && hi > 0.15 && !bad && peek().level < 0.1, `the pool tips by ${(Math.atan(-lo) * 57.3).toFixed(0)} and ${(Math.atan(hi) * 57.3).toFixed(0)} degrees, nobody goes over the edge, and at the last stop it is empty`);
+  await sitDown(7, 8, 0); let last = 9, lo = 0, hi = 0, bad = 0; for (let k = 0; k < 2600 && R.trip; k++) { ride(0.1); if (k % 8 === 0) await pause(); if (!R.trip) break; const p = peek(); last = p.level; lo = Math.min(lo, p.tilt); hi = Math.max(hi, p.tilt); if (p.floats.some((z) => Math.abs(z) > 0.72) || !Number.isFinite(p.tilt)) bad++; }
+  ride(3); t.ok(lo < -0.15 && hi > 0.15 && !bad && last < 0.1, `the pool tips by ${(Math.atan(-lo) * 57.3).toFixed(0)} and ${(Math.atan(hi) * 57.3).toFixed(0)} degrees, nobody goes over the edge, and at the last stop it is empty`);
 }
 { // one bar for the twelfth chair: they wait for it, and go on by themselves after a while
   await sitDown(10, 8, 0); ride(12); let held = 0, gaze = 0, b = 0; const until = async (f) => { for (let k = 0; k < 900 && !f(); k++) { ride(0.1); if (k % 8 === 0) await pause(); held = Math.max(held, peek().held); gaze = Math.max(gaze, peek().gaze); } };

@@ -2,10 +2,15 @@
 import { free } from '../../src/landmarks/parade/trail';
 const { hypot, atan2, abs, max, min, sin, cos } = Math;
 export const wrap = (a) => atan2(sin(a), cos(a));
+/** `put` without a jump: what is built there is built while the player already stands there. `put` alone waits for it as after a jump, and that sends the band away. */
+export async function near(s, x, z, yaw, y) {
+  const P = s.player, W = s.world; for (let i = 0; i < 4000; i++) { P.x = x; P.z = z; P.vx = P.vz = 0; if (W.isReady(x, z, 60) && s.game.sites.ready(x, z)) break; s.frame(); await new Promise((r) => setTimeout(r, 1)); }
+  await s.put(x, z, yaw, y);
+}
 /** In front of the band, looking away from it, for as long as it takes. */
 export async function front(s) {
   const R = s.game.parade; let b = R.band; for (let i = 0; i < 900 && !R.band; i++) s.frame(); b = R.band; if (!b) throw new Error('no band');
-  const a = b.trail.at(b.head, { x: 0, y: 0, z: 0, tx: 1, tz: 0, r: 0, l: 0, i: 0 }); await s.put(a.x + a.tx * 2.6, a.z + a.tz * 2.6, atan2(-a.tx, -a.tz)); s.run(2.4);
+  const a = b.trail.at(b.head, { x: 0, y: 0, z: 0, tx: 1, tz: 0, r: 0, l: 0, i: 0 }); await near(s, a.x + a.tx * 2.6, a.z + a.tz * 2.6, atan2(-a.tx, -a.tz)); s.run(2.4);
 }
 /** Keeps the worst of everything while the band walks. */
 export function watch(s) {

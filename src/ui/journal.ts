@@ -40,7 +40,7 @@ export function journal(g: Game) {
   const quest = (q: Quest, desk: Desk): Row => {
     const done = g.quests.has(q.id), at = d().quests[q.id], stage = !done && q.steps ? g.quests.at(q.id) : 0, n = done ? '' : g.quests.count(q.id);
     return {
-      name: q.name, text: g.quests.text(q), done, note: n || (stage ? `Step ${stage} of ${q.steps!.length}` : ''),
+      name: q.name, text: g.quests.text(q), done, note: n || (!stage || q.steps!.length < 2 ? '' : stage < q.steps!.length ? `Step ${stage} of ${q.steps!.length}` : 'Last step'), // a full bar would look like done
       side: done ? (at > 1e12 ? `Done ${DAY.format(at)}` : 'Done') : [q.x !== undefined ? far(away(q.x, q.z!)) : '', XP(q.xp)].filter(Boolean).join(', '),
       acts: q.x !== undefined && !done ? [['Show', () => desk.show(q.x!, q.z!, q.name)]] : [],
     };
@@ -54,7 +54,7 @@ export function journal(g: Game) {
       rest.length ? part(busy.length ? 'Not begun, nearest first' : 'Open, nearest first', rows(...rest.map((q) => quest(q, desk)))) : null,
       !open.length ? empty('Every quest on the list is done. The ones that are not on the list may be another matter.') : null,
       // Nobody is told how to find these. Whoever has come close to one gets a hint.
-      dark.length ? part(`Secret, ${secret.length - dark.length} of ${secret.length} found`, el('ul', 'secrets', ...dark.sort((a, b) => Number(g.quests.hinted(b)) - Number(g.quests.hinted(a))).map((q) => { const h = g.quests.hinted(q); return el('li', h ? 'warm' : '', el('b', '', '???'), h ? el('span', '', q.hint!) : null); }))) : null,
+      dark.length ? part(`Secret, ${secret.length - dark.length} of ${secret.length} found`, el('ul', 'secrets', ...dark.sort((a, b) => Number(!!g.quests.clue(b)) - Number(!!g.quests.clue(a))).map((q) => { const h = g.quests.clue(q); return el('li', h ? 'warm' : '', el('b', '', '???'), h ? el('span', '', h) : null); }))) : null,
       done.length ? part(`Done, ${done.length}`, rows(...done.map((q) => quest(q, desk)))) : null);
   } });
 

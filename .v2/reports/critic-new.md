@@ -43,6 +43,15 @@ Asked for afterwards by the conductor:
 1. "Get off" and "Ride the checker cab" for a car one drives. Left as it is, as agreed.
 2. In the card of a race on a phone sideways (640 x 360) one still has to scroll to "Save this pin".
 
+## Tests
+
+The full headless set did not run to the end: I stopped it after 70 of 139 suites, because the tree had moved on. On the last merged state I ran the suites near my changes, see the message to the conductor. Red without a part of mine:
+
+- `falls`, one roof of 36 (-426, -3481): green at 4bf7ec15, red from c05fef11 on ("Merge free"). The faller ends 0.6 m above the roof.
+- `flatcar-months`, the pool: green at 82af7762, red from d0c012ac on (merge of `v2-speed`). Nobody goes over the edge and the pool does drain, but the ride ends some 20 s later than the 170 s for which the suite watches. Whether the train really waits longer, or only in the suite, is not known.
+- `light`, 2 of 17: known from the report on July. `houses`: the cards room (110.8, 649.5) is not in `hung.ts`; seen once, on the tree of 12:11.
+- `batting` in the browser, 3 of 15: triangle budgets, the same numbers on the common branch.
+
 ## What was good
 
 - The start asks for one tap, and seven short steps are over in two minutes.

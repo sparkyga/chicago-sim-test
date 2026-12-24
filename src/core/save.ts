@@ -67,6 +67,9 @@ export const FRESH: Save = {
 };
 
 const KEY = 'chicago-sim.save', MARK = 'CHI-';
+/** What version 1 does not know, kept a second time. A tab with version 1 that is still open somewhere writes the save without it. */
+const SPARE = 'chicago-sim.more';
+const more = ({ xp, pins, last, strips, film, look, fish: { tackle, holes, dares, struck, smelt } }: Save) => JSON.stringify({ xp, pins, last, strips, film, walk: look.walk, fish: { tackle, holes, dares, struck, smelt } });
 /** Set in `counts` of a save from version 1 until the player has heard that there is more now. */
 export const GROWN = 'new:v2';
 
@@ -86,7 +89,14 @@ export async function unpackSave(t: string): Promise<Save | null> {
 }
 
 function read(): Save {
-  try { return check(JSON.parse(localStorage.getItem(KEY) ?? 'null')) ?? structuredClone(FRESH); } catch { return structuredClone(FRESH); }
+  try {
+    const q = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+    if (q?.fish && q.look && q.pins === undefined) try {
+      const { xp, walk, fish, ...rest } = JSON.parse(localStorage.getItem(SPARE) ?? '{}');
+      if (fish && q.xp >= xp) { Object.assign(q, rest); q.look.walk = walk; q.fish = { ...fish, ...q.fish }; } // with fewer XP it is another game: somebody has begun anew over there
+    } catch { /* damaged: then without */ }
+    return check(q) ?? structuredClone(FRESH);
+  } catch { return structuredClone(FRESH); }
 }
 
 /** Lists by name that hold nothing but numbers. A word in one of them would turn up as NaN much later. */
@@ -104,12 +114,13 @@ function check(q: any): Save | null {
     else if (typeof b === 'object' && b) {
       for (const [n, v] of Object.entries(a)) {
         const w = (b as unknown as Record<string, unknown>)[n] ?? (NUMBERS.has(k) ? 0 : v);
-        if (typeof v === typeof w && (typeof v !== 'number' || Number.isFinite(v)) && (typeof w !== 'object' || (v && !Array.isArray(v)))) fresh[k][n] = v; // a list would lose its names when it is written
+        if (typeof v === typeof w && (typeof v !== 'number' || Number.isFinite(v)) && (typeof w !== 'object' || (v && Array.isArray(v) === (Array.isArray(w) && n in b)))) fresh[k][n] = v; // a list where names belong would lose them when it is written
       }
     } else fresh[k] = a;
   }
   const d = fresh as unknown as Save;
   if (!Number.isFinite(d.xp) || d.xp < 0) d.xp = 0;
+  d.fish.struck = d.fish.struck.filter((e) => typeof e === 'string'); d.fish.holes = d.fish.holes.filter((h) => Array.isArray(h) && h.length === 3 && h.every(Number.isFinite));
   if (q.pins === undefined && q.fish) d.counts[GROWN] = 1; // a whole save of version 1, which had no saved spots: see Progress.welcome
   if (d.at && ![d.at.x, d.at.z, d.at.yaw].every(Number.isFinite)) d.at = null;
   if (d.at && !Number.isFinite(d.at.y)) delete d.at.y;
@@ -144,6 +155,7 @@ export class Store {
   /** Runs once when the browser will not keep anything: storage is full or forbidden. */
   onLost: () => void = () => {};
   private lost = false;
+  private spare = '';
   /** Set once everything has been erased: whatever still wants to be written belongs to the old game. */
   private over = false;
   /** Write it down now. False when the browser refused. */
@@ -151,7 +163,11 @@ export class Store {
     if (!this.dirty || this.over) return true;
     this.dirty = false;
     this.timer = 0;
-    try { localStorage.setItem(KEY, JSON.stringify(this.data)); this.lost = false; return true; } catch {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(this.data)); this.lost = false;
+      const m = more(this.data); if (m !== this.spare) try { localStorage.setItem(SPARE, m); this.spare = m; } catch { /* no room for a second copy: the save itself is written */ }
+      return true;
+    } catch {
       this.dirty = true; // room may be made later
       if (!this.lost) { this.lost = true; this.onLost(); }
       return false;

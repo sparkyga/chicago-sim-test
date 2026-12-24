@@ -438,7 +438,7 @@ export class Hoops {
     } else if (this.state === 'load' && b && m) {
       this.lift(dt, m);
       const T = m.rise + (m.drive ? 0.3 : 0.62);
-      if (!input.held('Space')) { if (input.slipped('Space') || m.t < FEINT) { const slipped = input.slipped('Space'); this.unhand(); if (!slipped && (!this.tries || this.round)) { this.note = g.hud.how('Hold Space longer, let go in the gold', 'Hold Shoot longer, let go in the gold'); this.hint = 2; } } else this.let(dt); } else if (m.t > T) this.unhand();
+      if (!input.held('Space')) { if (input.slipped('Space') || m.t < FEINT) { const slipped = input.slipped('Space'); this.unhand(); if (!slipped && (!this.tries || this.round)) { this.note = g.hud.how('Hold Space longer, let go in the gold', 'Hold Shoot longer, let go in the gold'); this.hint = 2; } } else this.let(dt); } else if (m.t > T) { this.unhand(); this.note = 'Held too long. Let go in the gold'; this.hint = 2; }
     } else if (b && this.state !== 'none') {
       this.home -= dt;
       if (input.hit('Space') && this.coming) this.eager = true;

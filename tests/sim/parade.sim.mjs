@@ -4,11 +4,12 @@ import { boot, suite } from './boot.mjs';
 import { ready, Walker } from './walker.mjs';
 import { B } from '../../src/anim/rig';
 import { PACE, tempo } from '../../src/landmarks/parade/march';
-import { front, lead, route, span, watch, wrap } from './paradekit.mjs';
+import { front, lead, near, route, span, watch, wrap } from './paradekit.mjs';
 import { straight } from '../../src/landmarks/parade/trail';
 import { PLAYED, WALKING } from '../../src/landmarks/parade/score';
 import { redLeft } from '../../src/landmarks/street/net';
 import { U } from '../../src/render/materials';
+import { QUESTS } from '../../src/game/quests';
 
 const S = suite('parade'), only = process.env.PARADE?.split(','), part = async (n, f) => { if (!only || only.includes(n)) try { await f(); } catch (e) { S.ok(false, `${n}: ${e.stack?.split('\n').slice(0, 3).join(' ')}`); } }, { hypot, abs, PI, round } = Math;
 const s = await boot({ radius: 160 }), g = s.game, R = g.parade, P = s.player, D = s.store.data;
@@ -36,8 +37,8 @@ await part('corner', async () => {
   // A whole round of the light: feet up at green, and nobody goes.
   let up = 0, high = 0; const x0 = b.men.map((m) => m.p.x); let was = false; s.run(62, () => { const l = b.men.filter((m) => { const B = b.people.acts.get(m.p)?.body; return B && B.p[19 * 3 + 1] > 0.15; }).length; high = Math.max(high, l); if (l > 14 && !was) up++; was = l > 14; });
   S.ok(high === 18 && up === 1, `at green all left feet come up, once (${high} feet, ${up})`); S.ok(b.men.every((m, i) => abs(m.p.x - x0[i]) < 0.02), 'and nobody goes');
-  const G = b.men[1].p; await s.put(G.x + 1.6, G.z, PI / 2); s.run(0.3); s.said.length = 0; s.tap('KeyE'); s.run(9); S.ok(said('drum major') && said('at three') && g.quests.at('parade') === 1, 'Gil says whom they follow'); s.tap('KeyE'); s.run(1); S.ok(said('Until it gets wet'), 'and the second time, where');
-  await s.put(1161, -611.2, PI / 2); s.run(4); s.hold('KeyS', 1); S.ok(R.state === 'stand', 'nobody follows somebody who looks at them');
+  const G = b.men[1].p; await near(s, G.x + 1.6, G.z, PI / 2); s.run(0.3); s.said.length = 0; s.tap('KeyE'); s.run(9); S.ok(said('drum major') && said('at three') && g.quests.at('parade') === 1, 'Gil says whom they follow'); s.tap('KeyE'); s.run(1); S.ok(said('Until it gets wet'), 'and the second time, where');
+  await near(s, 1161, -611.2, PI / 2); s.run(4); s.hold('KeyS', 1); S.ok(R.state === 'stand', 'nobody follows somebody who looks at them');
 });
 
 await part('lights', async () => {
@@ -72,7 +73,7 @@ await part('ring', async () => {
 });
 
 await part('gone', async () => {
-  await at(1696, -562, 0); await lead(s, [[P.x, P.z - 14]]); await s.go(300, -1500); s.run(1); S.ok(R.state === 'none' && tidy(), 'after a teleport nobody is there'); await s.go(1150, -604); s.said.length = 0; s.run(1); const G = R.band.men[1].p; await s.put(G.x + 3, G.z + 3); s.run(3); S.ok(said('It happens to us'), 'and at the corner they say so');
+  await at(1696, -562, 0); await lead(s, [[P.x, P.z - 14]]); const Q = QUESTS.find((q) => q.id === 'parade'), told = g.quests.text(Q); await s.go(300, -1500); s.run(1); S.ok(R.state === 'none' && tidy(), 'after a teleport nobody is there'); S.ok(told.startsWith('They follow you') && g.quests.text(Q).includes('at its light'), 'and the journal does not say that they follow'); await s.go(1150, -604); s.said.length = 0; s.run(1); const G = R.band.men[1].p; await near(s, G.x + 3, G.z + 3); s.run(3); S.ok(said('It happens to us'), 'and at the corner they say so');
   await at(1696, -562, 0); await lead(s, [[P.x, P.z - 14]]); g.garage.summon('bike'); s.run(0.5); s.input.set('KeyW', true); s.run(12); s.input.set('KeyW', false); S.ok(R.state !== 'follow' && tidy() && said('next light'), 'whoever rides off leaves them behind'); g.garage.leave?.(); s.run(2);
 });
 await part('lake', async () => {
@@ -108,7 +109,7 @@ await part('car', async () => {
 await part('ramp', async () => {
   // From the street at California Avenue up the ramp to the trail: always along where it rises.
   await s.go(-3088, 668); s.run(0.3); const W = s.world, way = [[-3083, 669.8]]; let y = W.floor(-3083, 669.8, 6).y; for (let i = 0; i < 110; i++) { const [x, z] = way.at(-1), l = [0, 0.25, -0.25, 0.5, -0.5].map((a) => [x + 1.5, z + a, W.floor(x + 1.5, z + a, y + 0.4).y]).filter((q) => q[2] > y - 0.3 && straight(W, x, y, z, ...[q[0], q[2], q[1]])); const best = l.sort((a, b) => b[2] - a[2] || abs(a[1] - z) - abs(b[1] - z))[0]; if (!best) break; way.push([best[0], best[1]]); y = best[2]; }
-  S.ok(way.length > 30 && y > 9, `a ramp up to The 606 (${way.length} paces, ${y.toFixed(1)} m)`); delete D.quests.parade; await s.put(-3088, 669); R.make({ x: -3088, z: 669, yaw: -PI / 2, sign: -1 }); await front(s);
+  S.ok(way.length > 30 && y > 9, `a ramp up to The 606 (${way.length} paces, ${y.toFixed(1)} m)`); delete D.quests.parade; await near(s, -3088, 669); R.make({ x: -3088, z: 669, yaw: -PI / 2, sign: -1 }); await front(s);
   const w = watch(s), y0 = P.y, o = { watch: w, most: 260 }; let hi = 0; o.until = () => { hi = Math.max(hi, P.y); return false; }; const got = await lead(s, way.filter((p) => p[0] > P.x + 1), o); fine(w, 'up a ramp'); S.ok(got && hi - y0 > 4, `and it leads up (${got}, ${(hi - y0).toFixed(1)} m higher, ${P.x.toFixed(0)}, ${P.z.toFixed(0)}, ${o.t.toFixed(0)} s)`); s.run(4); S.ok(R.state === 'follow' && b_(R).every((m) => abs(m.p.y - P.y) < 2.5) && hypot(b_(R)[1].p.x - P.x, b_(R)[1].p.z - P.z) < 5, 'all of them are up there');
 });
 
@@ -116,7 +117,7 @@ await part('hat', async () => {
   D.quests.parade = 1; D.look.hat = 'major'; let got = 0; const tried = [], N = () => g.street.net;
   await s.go(1150, -604); s.run(1); const lit = []; for (let w = 0; w < N().walks && lit.length < 400; w++) if (N().wk[w] === 2) lit.push(w);
   for (let k = 0; k < 10; k++) {
-    const L = N().line(lit[Math.floor((k + 0.5) * lit.length / 10)]), w = lit[Math.floor((k + 0.5) * lit.length / 10)], d = hypot(L.x[L.n - 1] - L.x[0], L.z[L.n - 1] - L.z[0]), tx = (L.x[L.n - 1] - L.x[0]) / d, tz = (L.z[L.n - 1] - L.z[0]) / d; await s.go(L.x[0], L.z[0]); await s.put(L.x[0] - tx * 1.2, L.z[0] - tz * 1.2, Math.atan2(-tx, -tz)); for (let i = 0; i < 70 && redLeft(U.uTime.value, N().over[w]) > 0; i++) s.run(1); s.run(8.5);
+    const L = N().line(lit[Math.floor((k + 0.5) * lit.length / 10)]), w = lit[Math.floor((k + 0.5) * lit.length / 10)], d = hypot(L.x[L.n - 1] - L.x[0], L.z[L.n - 1] - L.z[0]), tx = (L.x[L.n - 1] - L.x[0]) / d, tz = (L.z[L.n - 1] - L.z[0]) / d; await s.go(L.x[0], L.z[0]); await near(s, L.x[0] - tx * 1.2, L.z[0] - tz * 1.2, Math.atan2(-tx, -tz)); for (let i = 0; i < 70 && redLeft(U.uTime.value, N().over[w]) > 0; i++) s.run(1); s.run(8.5);
     const ok = R.state === 'follow' && R.band.men.every((m) => hypot(m.p.x - P.x, m.p.z - P.z) < 13); if (ok) got++; tried.push(`${L.x[0].toFixed(0)},${L.z[0].toFixed(0)}:${ok ? 'yes' : R.state}`);
     if (ok && k % 2) { for (const f of g.onEmote) f('clap'); s.run(1.5); if (R.state !== 'bow') got -= 1; s.run(3); P.yaw += PI * 0; }
   }

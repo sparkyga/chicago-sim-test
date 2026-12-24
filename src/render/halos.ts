@@ -19,7 +19,7 @@ export class Halos {
       vertexShader: `uniform float uScale, uAir, uNight; uniform vec2 uFog; uniform vec4 uGrid; varying float a; varying vec3 tint;
         ${LIGHTS_AT}
         void main() { vec4 p = viewMatrix * vec4(position, 1.0); float d = length(p.xyz);
-          a = uNight * exp(-pow(max(d - uFog.x, 0.0) * uFog.y, 1.2) * 0.7) * smoothstep(420.0, 260.0, d) * mix(0.34, 0.62, uAir);
+          a = uNight * exp(-pow(max(d - uFog.x, 0.0) * uFog.y, 1.2) * 0.7) * smoothstep(420.0, 260.0, d) * mix(0.22, 0.62, uAir);
           tint = vec3(1.0, 0.70, 0.38); if (uTouched > 0.0) { tint = lampAt(tint, paintAt(position.xz)); a *= 1.0 - darkAt(position.xz); } // lamps of another colour, or put out
           p.xyz *= 1.0 - min(0.5 / d, 0.5); // in front of its own lamp
           gl_Position = projectionMatrix * p; gl_PointSize = clamp(uScale * projectionMatrix[1][1] * mix(2.0, 6.5, uAir) / max(d, 1.0), 2.0, 260.0); }`,

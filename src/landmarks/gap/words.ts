@@ -7,7 +7,7 @@ export const NAME = 'Stosh';
 
 /** The first time, and what is said when it is over. */
 export const FIRST = ['Who rang. That bell means open.', 'It has meant open since 1902.'];
-export const DONE = 'Forty years I have waited for that. Ring any time.', CAB_THERE = 'There is a cab on the west side. It was towed in 1987. Nobody came.';
+export const DONE = 'Forty years I have waited for that. Ring any time.', CAB_THERE = 'There is a cab on the west side. It was towed in 1979. Nobody came.';
 export const AFTER = ['One more duck than last time. I write that down.', 'The ducks tell each other. That is my theory.', 'Every time one more. The city pays me per opening, not per duck.', 'A family now. Next year they will want a ferry.', 'I have run out of lines in the duck column.'];
 export const OFF = ['Get off the bridge first.', 'You are standing on it.', 'It opens in the middle. You are in the middle.'], YOURS = 'Move that thing off the bridge first.', WAIT = 'There is somebody on it. We wait.';
 export const RACE = 'There is a race on the river. Boats first.', BUSY = 'Not now. The bridge is in use.';
