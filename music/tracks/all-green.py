@@ -1,5 +1,5 @@
 """All Green. Three in the morning. Somebody walks home, and it is a double bass that does the walking, a note a step. One held tone is the traffic light: low is green,
-in the middle yellow, high is red, and at red the bass stands still, though there is nobody for miles. A block, a wait, another block, another chord, always the same
+in the middle yellow, high is red, and at red everything stands still, though there is nobody for miles. A block, a wait, another block, another chord, always the same
 light. The fourth one stays red for ever (bar 26); farther down the street the others change. A step, and back. Then the bass goes, on red. And at that moment (bar 32)
 the whole avenue turns green, a wave from near to far, five fifths on top of each other, a bell strikes three, and one can walk down the middle of the street and
 whistle. The next light turns red again, but by then nobody listens to it any more."""
@@ -48,7 +48,7 @@ for bar, bars, n in ((0, 4, "a3"), (4, 1, "c4"), (5, 2, "e4"), (7, 5, "a3"), (12
                      (60, 1, "c4"), (61, 5, "e4"), (66, 5, "a3"), (71, 1, "c4"), (72, 4, "e4")):
     o.note(bar, n, 4 * bars - .06, .5)
 o.ride((0, 0), (32, 0), (37, -14), (59, -4), (72, -6), (76, -12))
-q = t.part("far lights", "organ", level=-13, bars="008000000", a=0.05, click=0.2, spread=0, hall=-3, sky=-5, pan=-0.3)
+q = t.part("far lights", "organ", level=-9, bars="008000000", a=0.05, click=0.2, spread=0, hall=-3, sky=-5, pan=-0.3)
 for bar, beats, n in ((13.5, 14, "e5"), (19, 10, "c5"), (26.5, 6, "a4"), (28, 4, "c5"), (29, 11, "e5")):
     q.note(bar, n, beats, .5)
 
@@ -61,7 +61,8 @@ for i in range(3):
     c.note(33 + i, "d4", 5, .5 - .05 * i, 1.0)
 
 p = t.part("night", "strings", level=-11, a=2.2, d=2.8, hall=-5, spread=0.4, mute=0.8)
-p.play(0, "a4+c5:27 -:1 a4+d5:31 -:1 a4+d5:23 -:1 g4+d5:40 -:4", v=(.4, .5))
+# At red the strings stand still too. They come back when the bass goes.
+p.play(0, "a4+c5:20 -:8 a4+d5:24 -:8 a4+d5:16 -:8 g4+d5:20 -:12 g4+d5:8 -:4", v=(.4, .5, .44))
 p.play(37, "a4+d5:4 a4+c5:8 bb4+d5:8 g4+c5:8 a4+d5:8 bb4+d5:8 g4+c5:8 bb4+d5:8 g4+c5:8 a4+c5:24", v=(.4, .55, .4))
 p.play(60, "a4+d5:32 a4+c5:24", v=(.4, .3))
 
