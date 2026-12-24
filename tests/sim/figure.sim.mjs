@@ -142,6 +142,20 @@ function lead(A, fps, seconds, drive) {
   const w = wrong(bad); t.ok(!w.size, `passers-by do not slide either, slips in cm at ${rows.join(', ')}${say(w)}`);
 }
 {
+  // Whoever comes near in the middle of a stride has a figure of their own from one picture to the next. Its soles are on the ground at once, wherever that lies.
+  const bad = [];
+  for (const y of [0, 8.4]) for (const scale of [0.92, 1.08]) for (let phase = 0.02; phase < 1; phase += 0.07) {
+    const P = new People(1, 1e4, 1e4), me = P.add({ x: 500, y, z: 300, yaw: 0, mode: 'walk', speed: 1.35, phase, scale }); let low = 9, high = -9;
+    for (let i = 0; i < 30; i++) {
+      U.uTime.value += 1 / FPS; me.z -= 1.35 / FPS; P.update({ x: 500, y: y + 1.5, z: me.z + 3 });
+      const { P: v } = P.near.mesh.userData.instance(0); let l = 9; for (let k = 1; k < v.length; k += 3) if (v[k] < l) l = v[k];
+      low = Math.min(low, l * scale); high = Math.max(high, l * scale);
+    }
+    if (low < -0.03 || high > 0.03) bad.push([`${y} m up, part ${phase.toFixed(2)} of the stride`, [`${(low * 100).toFixed(1)} to ${(high * 100).toFixed(1)} cm`]]);
+  }
+  const w = wrong(bad); t.ok(!w.size, `whoever comes near walking has the soles on the ground at once${say(w)}`);
+}
+{
   // In a train that starts, brakes and goes round a bend: feet go along with the floor.
   const P = new People(2, 1e4, 1e4), on = { x: 0, y: 0, z: 0, a: 0 }, me = P.add({ x: 0, y: 0, z: 0, mode: 'stand', on, phase: 0.1 }); let v = 0, slide = 0; const last = [null, null];
   for (let i = 0; i < 600; i++) {

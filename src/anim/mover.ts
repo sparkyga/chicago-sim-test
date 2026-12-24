@@ -256,7 +256,7 @@ export class Mover {
     this.X = g.x; this.Y = g.y; this.Z = g.z;
     this.mode = !g.ground && abs(g.vy) > 1 ? 'air' : hypot(g.vx, g.vz) > 0.34 ? 'move' : 'stand';
     this.running = hypot(g.vx, g.vz) > 2.2; this.vy0 = 6;
-    for (let i = 0; i < 2; i++) { const F = this.feet[i], z = (i ? -0.1 : 0.1) * this.wide; F.now.fill(0); F.now[7] = 1; F.since = 1; F.T = 0; F.known = 0; F.torn = false; F.e.fill(0); this.nail(F, 0, z, i ? 0.13 : -0.13); if (this.mode !== 'stand') F.down = false; }
+    for (let i = 0; i < 2; i++) { const F = this.feet[i], z = (i ? -0.1 : 0.1) * this.wide; F.now.fill(0); F.now[7] = 1; F.since = 1; F.T = 0; F.known = 0; F.torn = false; F.e.fill(0); this.nail(F, 0, z, i ? 0.13 : -0.13); if (this.mode !== 'stand') { this.off(F); F.X1 = F.X0; F.Z1 = F.Z0; F.cx = F.cy = F.cz = F.dx = F.dz = F.from = 0; F.way = 1; F.early = -1; F.down = false; } } // one that is in the air left the ground here, not at the level of the lake
     if (this.taken && this.given) this.inherit(this.given);
   }
 
