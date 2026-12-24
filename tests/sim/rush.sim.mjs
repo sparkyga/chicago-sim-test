@@ -1,5 +1,6 @@
 // The two o'clock rush: rules and numbers with simulated players, then whole shifts in the real game, every way out of it, and what it leaves behind.
 import { boot, pause, suite } from './boot.mjs';
+import { audio } from '../../src/core/audio';
 import { night } from '../../src/landmarks/wieners';
 import { HUT } from '../../src/landmarks/wieners/rush/place';
 import { BLIND, Chart, CHORUS, N, ORDERS } from '../../src/landmarks/wieners/rush/orders';
@@ -97,6 +98,22 @@ const clean = () => !g.act && !R.on && !R.shift && !document.body.classList.cont
   until(() => c.served === 7, 60); t.ok(c.served === 7 && !c.back, `and the shift goes on (${c.served} served, ${c.back} back)`);
   until(() => c.now.job && R.T > c.now.at + 2 * c.now.beat, 20, () => true); until(() => c.now.bad >= 0, 10, () => true); const b0 = c.back; s.input.active = false; s.run(1); s.input.active = true; step(); t.ok(c.back === b0 + 1, 'a dog that was already wrong stays wrong');
   s.tap('KeyE'); t.ok(clean() && (D.best.rush ?? 0) >= 13, 'leaving keeps the best');
+}
+{
+  // What one shift leaves in memory must not reach into the next one: what Ro said last, somebody who was just walking off, a card nobody has read yet.
+  await at(); s.run(0.2); const spots = () => R.scene.crowd.all.map((o) => HUT.local(o.p.x, o.p.y, o.p.z).map((v) => v.toFixed(1)).join()).sort().join(' '), rest = spots();
+  R.begin(); until(() => R.shift.now.job?.red === 'and', 120); const b = R.shift.now; until(() => R.T > b.at + 3.5 * b.beat - 0.02, 9); R.shift.press(b.at + 3.5 * b.beat + R.ear.late); step(); const told = R.sayText.textContent; s.tap('KeyE'); s.run(60);
+  t.ok(told === 'Not in this city.' && spots() === rest, `after a shift that was broken off everybody stands where they stood (${told})`);
+  R.begin(); const c = R.shift.now; until(() => R.T > c.at + 0.5, 9); t.ok(R.sayText.textContent === c.next.order.long || R.sayText.textContent === c.next.order.short, `and in the next one Ro calls the first order: "${R.sayText.textContent}"`);
+  until(() => R.shift.over, 60, () => true); until(() => R.carded, 10); const o = R.shift; s.tap('Space'); const early = R.shift === o; s.run(0.7); s.tap('Space'); t.ok(early && R.shift !== o, 'whoever still presses when the card comes does not miss it'); s.tap('KeyE');
+}
+{
+  // A sound clock that stands still, as when the headphones are pulled out: one break. If it never runs again, the shift goes on without it.
+  const node = new Proxy(() => {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : node), apply: () => node, set: () => true }), clock = { t: 0, runs: true }, c = new Proxy({}, { get: (_, k) => ({ currentTime: clock.t, state: 'running', sampleRate: 50, outputLatency: 0, baseLatency: 0, createBuffer: () => ({ getChannelData: () => new Float32Array(100) }) })[k] ?? node });
+  Object.defineProperties(audio, { on: { get: () => true, configurable: true }, desk: { get: () => ({ c, out: node }), configurable: true } }); R.patient = false; const waits = []; const wait = R.wait; R.wait = function () { waits.push(R.T); wait.call(this); };
+  const go = (sec, runs) => { const T = R.T + sec; waits.length = 0; while (R.T < T && R.shift && !R.shift.over) { if (runs) clock.t += 1 / 60; step(); } return waits.length; };
+  await at(); R.begin(); const well = go(12, true), once = go(1, false), again = go(6, true), n = R.shift.served, dead = go(20, false), more = R.shift.served - n; R.wait = wait; delete audio.on; delete audio.desk; R.patient = true;
+  t.ok(!well && once === 1 && !again && dead === 1 && more >= 2, `the clock of the sound runs: ${well} breaks, stops for a second: ${once}, runs again: ${again}, never again: ${dead}, and ${more} more are served`); s.tap('KeyE');
 }
 {
   // By day there is a hat only for those who can order, and an old save has no idea of any of this.

@@ -15,7 +15,7 @@ import './rush/rush.css';
 import { Band } from './rush/band';
 import { calls, CRATE, RO, tongs } from './rush/crowd';
 import { MEDALS } from './rush/leaves';
-import { Chart, EVERYTHING, N, TUBS } from './rush/orders';
+import { Chart, N, TUBS } from './rush/orders';
 import { along, HUT, MID, STREET, TOP, TRACK } from './rush/place';
 import { called, leaves, Scene } from './rush/scene';
 import { BACK, BEATS, type Bar, Ear, type News, Shift } from './rush/shift';
@@ -24,6 +24,8 @@ import { BACK, BEATS, type Bar, Ear, type News, Shift } from './rush/shift';
 const VOICE: Voice = { hz: 178, quick: 1.55, rough: 0.25 };
 const ID = 'rush';
 const NEVER = Infinity;
+/** Seconds from the last dog to the card. Another 0.6 later the button begins a new shift: whoever still presses in time with the music wants to read it. */
+const CARD = 1.7;
 /** Light that falls out of the open window onto those who wait. */
 const GLOW: Room = (() => { const [x, , z] = HUT.world(2.0, 0, MID); return { x, z, a: HUT.a, hx: 2.6, hz: 3.4, y0: HUT.y - 1, y1: HUT.y + 3.4, color: 0xffe3b8, level: 0.82, keep: 1, soft: 1.7 }; })();
 
@@ -75,7 +77,7 @@ export class Rush {
   /** A new shift; the first call comes in `lead` seconds. */
   private round(lead: number) {
     const { g, T } = this, s = this.scene!, n = this.shift = new Shift(new Chart(this.rnd, this.first), this.ear, T + lead, this.first);
-    card(g).close(); this.ended = NEVER; this.carded = false; this.heard = null; this.knocked = T; this.rights = 0; this.marks = []; this.until = 0; this.silent = 0;
+    card(g).close(); this.ended = NEVER; this.carded = false; this.heard = null; this.knocked = T; this.rights = 0; this.marks = []; this.until = this.quiet = this.silent = 0; this.stray.t = -9;
     s.tall = g.stage.camera.aspect < 1; s.crowd.tall = s.tall; s.begin(g.store.data.look); s.sign(!s.tall && !g.hud.touch); s.crowd.begin((i) => n.look(i).red === 'kid');
     this.place(); this.band.stop(); this.button.clear(); this.keys();
   }
@@ -113,8 +115,8 @@ export class Rush {
     this.T += dt;
     const T = this.T, pressed = this.button.read(dt), B = this.band;
     B.tick(T);
-    if (B.stuck > 24 && !this.patient) { this.away = true; B.stuck = 0; }
-    if (pressed !== null) { if (!s.over) s.press(T - pressed); else if (this.carded && T > this.ended + 0.6) { this.first = false; this.round(0.35); return; } }
+    if (B.lost && !this.patient) this.away = true;
+    if (pressed !== null) { if (!s.over) s.press(T - pressed); else if (T > this.ended + CARD + 0.6) { this.first = false; this.round(0.35); return; } }
     if (!s.over) s.to(T - (g.input.padded ? SLOW.pad : g.hud.touch ? SLOW.touch : SLOW.keys));
     for (const e of s.news.splice(0)) this.hear(e);
     if (!s.over) { this.calling(dt); B.plan(this.bars); }
@@ -175,7 +177,7 @@ export class Rush {
       if (this.heard !== b && T >= called(b, 0) - (b.job ? 0.25 : 0.35) * b.beat && T < called(b, 0) + 2 * b.beat) {
         this.heard = b; const o = b.next.order, known = this.g.store.data.counts, k = `rush:${o.line}`, n = known[k] ?? 0;
         // The long line the first times, then only what counts.
-        if (n < 2 || o === EVERYTHING) { known[k] = n + 1; this.g.store.touch(); }
+        if (n < 2) { known[k] = n + 1; this.g.store.touch(); }
         B.hush = false;
         const end = leaves({ ...b, at: b.at + b.beats * b.beat, beat: b.beat } as Bar) + 0.05;
         if (T >= this.quiet) { this.call(n < 2 && b.beat > 0.40 ? o.long : o.short, !!b.next.red, end); murmur(b.next.red ? `${o.short} And ketchup.` : o.short, VOICE, 0.8); }
@@ -216,7 +218,7 @@ export class Rush {
   // --------------------------------------------------------------------- the end --
   private finish() {
     const s = this.shift!, { g, T } = this;
-    if (!s.over || this.carded || T < this.ended + 1.7) return;
+    if (!s.over || this.carded || T < this.ended + CARD) return;
     this.carded = true; this.band.close(); show(this.says, false); if (s.served >= MEDALS[2]) this.scene!.gift(T);
     const r = this.count(s), n = s.served, who = n >= MEDALS[2] ? undefined : 'Ro', says = n >= MEDALS[2] ? undefined : n >= MEDALS[1] ? 'Do not smile. You are on the clock.' : n >= MEDALS[0] ? 'I have seen worse. He owns a restaurant now.' : 'You dress a hot dog like it owes you money.';
     const facts: [string, string][] = [['Longest row', `${s.best}`]]; if (s.ear) facts.push(['By ear', `${s.ear}`]); facts.push(['Ketchup touched', s.ketchup ? `${s.ketchup}` : 'No']);

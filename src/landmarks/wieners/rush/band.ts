@@ -19,8 +19,10 @@ export class Band {
   private c: AudioContext | null = null; private noise!: AudioBuffer; private room!: GainNode; private bus!: GainNode;
   /** Clock of the sound minus that of the game, made smooth. */
   private off = NaN; private done = -1e9; private lag = 0; private T = 0; private seen = 0;
-  /** The sound clock has stopped while the game goes on: seconds of that. */
-  stuck = 0;
+  /** Pictures since the clock of the sound last moved. */
+  private stuck = 0;
+  /** It has just stopped while the game goes on: true for one picture, and not again before it has run. */
+  get lost() { return this.stuck === 25; }
   /** Nothing but silence, except for what is touched. */
   hush = false;
 
