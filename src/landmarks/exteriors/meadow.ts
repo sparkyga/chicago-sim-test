@@ -5,17 +5,19 @@ import { dice } from '../shows/kit';
 
 /** Wild plants for shores and prairies: reeds, cattails, tall grass, flowers. Every blade is a bent strip of three triangles, a whole patch is
  *  one mesh. Blades sway in the wind, are green in summer, gold in the fall, and stand as straw until spring. */
-const LEAF = 0, BLOOM = 1, KEEP = 2;
+/** What a corner belongs to: leaves that turn, flowers that wither, things that stay as they are, and summer planting that is gone in winter. */
+const LEAF = 0, BLOOM = 1, KEEP = 2, ANNUAL = 3;
 
 const PLANTS = (() => {
   const m = lambert({
     name: 'meadow',
     vHead: 'attribute vec4 pcol;\nattribute float up;\nuniform float uLeaf;\nvarying vec4 vCol;\nvarying float vUp;', vNormal: 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);',
     vBegin: `vCol = pcol; vUp = up * 2.55; if (pcol.a > 0.002 && pcol.a < 0.006 && up < 0.002) transformed.y -= (1.0 - uLeaf) * 0.3; // lily pads sink in the fall
+      if (pcol.a > 0.010) transformed.y -= vUp * (1.0 - smoothstep(0.05, 0.4, uLeaf)) + 0.1 * step(uLeaf, 0.05);
       { float a = uTime * (1.1 + 0.5 * fract(position.x * 0.37)) + position.x * 0.35 + position.z * 0.22; transformed.xz += (uWind * 0.011 + vec2(sin(a), cos(a * 0.8)) * 0.028 * (0.4 + length(uWind) * 0.12)) * vUp * vUp * 0.4; }`,
     fHead: 'varying vec4 vCol;\nvarying float vUp;\nuniform float uLeaf;\nuniform vec3 uLeafTint;',
     color: `vec3 c = pow(vCol.rgb, vec3(2.2)); float k = vCol.a * 255.0, fall = clamp((uLeafTint.r - 1.0) / 2.1, 0.0, 1.0), green = uLeaf * (1.0 - 0.85 * fall), lum = dot(c, vec3(0.35, 0.5, 0.15));
-      if (k < 0.5) c = mix(mix(vec3(0.50, 0.385, 0.215), vec3(0.58, 0.36, 0.12), fall) * (0.6 + 2.0 * lum), c, green); else if (k < 1.5) c = mix(vec3(0.20, 0.13, 0.075), c, green);
+      if (k < 0.5) c = mix(mix(vec3(0.50, 0.385, 0.215), vec3(0.58, 0.36, 0.12), fall) * (0.6 + 2.0 * lum), c, green); else if (k < 1.5 || k > 2.5) c = mix(vec3(0.20, 0.13, 0.075), c, green);
       c *= 0.7 + 0.45 * smoothstep(0.0, 0.9, vUp);
       diffuseColor.rgb = weathered(c, n, w, 0.22);`,
   }, { side: THREE.DoubleSide }), patch = m.onBeforeCompile;
@@ -38,10 +40,10 @@ export class Meadow {
 
   private v(x: number, y: number, z: number, h: number, c: RGB, code: number) { this.pos.push(x - this.x, y - this.y, z - this.z); this.col.push(c[0], c[1], c[2], code); this.up.push(Math.min(255, h * 100)); return this.n++; }
   /** A blade from the ground, `h` tall, leaning over by `lean` toward `az`. */
-  private blade(x: number, y: number, z: number, az: number, h: number, w: number, lean: number, c0: RGB, c1: RGB) {
+  private blade(x: number, y: number, z: number, az: number, h: number, w: number, lean: number, c0: RGB, c1: RGB, code = LEAF) {
     if (this.coarse) { if (this.skip++ % 3) return; w *= 2.3; }
     const t = this.r() * 3.14, wx = Math.cos(t) * w, wz = Math.sin(t) * w, dx = Math.cos(az) * lean, dz = Math.sin(az) * lean, m = 0.58, mid: RGB = [(c0[0] + c1[0]) / 2, (c0[1] + c1[1]) / 2, (c0[2] + c1[2]) / 2];
-    const a = this.v(x - wx, y, z - wz, 0, c0, LEAF), b = this.v(x + wx, y, z + wz, 0, c0, LEAF), c = this.v(x + dx * 0.3 + wx * 0.8, y + h * m, z + dz * 0.3 + wz * 0.8, h * m, mid, LEAF), d = this.v(x + dx * 0.3 - wx * 0.8, y + h * m, z + dz * 0.3 - wz * 0.8, h * m, mid, LEAF), e = this.v(x + dx, y + h, z + dz, h, c1, LEAF);
+    const a = this.v(x - wx, y, z - wz, 0, c0, code), b = this.v(x + wx, y, z + wz, 0, c0, code), c = this.v(x + dx * 0.3 + wx * 0.8, y + h * m, z + dz * 0.3 + wz * 0.8, h * m, mid, code), d = this.v(x + dx * 0.3 - wx * 0.8, y + h * m, z + dz * 0.3 - wz * 0.8, h * m, mid, code), e = this.v(x + dx, y + h, z + dz, h, c1, code);
     this.idx.push(a, b, c, a, c, d, d, c, e);
   }
   /** A small spindle: the head of a flower or of a cattail. */
@@ -74,6 +76,16 @@ export class Meadow {
       const a = i * 2.4 + r(), d = 0.08 + r() * 0.28, h = (0.62 + r() * 0.4) * s, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d, c = rgb(C[Math.floor(r() * C.length)]); this.stem(X * 0.6 + x * 0.4, y, Z * 0.6 + z * 0.4, h, (X - x) * 0.4, (Z - z) * 0.4, g);
       if (kind % 4 === 0) for (let j = 0; j < (this.coarse ? 1 : 2); j++) this.head(X + j * 0.04, y + h - j * 0.08, Z + j * 0.03, 0.042 - j * 0.008, 0.12, h, c, BLOOM); else if (kind % 4 === 1) this.head(X, y + h, Z, 0.04, 0.3, h, c, BLOOM); else { this.head(X, y + h, Z, 0.085, 0.06, h, c, BLOOM); }
     }
+  }
+  /** A cushion of leaves, `s` wide: summer planting in one colour (coleus, begonias, hostas), or an evergreen shrub that stays. */
+  mound(x: number, y: number, z: number, s: number, h: number, colors: number[], o: { green?: boolean; flowers?: number[] } = {}) {
+    const r = this.r, code = o.green ? KEEP : ANNUAL, c0 = colors[Math.floor(r() * colors.length)], n = o.green ? 8 : 6, turn = r() * 6, ring = (k: number, up: number, f: number) => Array.from({ length: n }, (_, i) => { const a = (i / n) * 6.283 + turn + up, q = s * k * (0.86 + 0.28 * r()); return this.v(x + Math.cos(a) * q, y + h * up - (up ? 0 : 0.05), z + Math.sin(a) * q, h * up, rgb(c0, f * (0.94 + 0.12 * r())), code); });
+    // An evergreen is a full round dome, summer planting a flat cushion.
+    const R = o.green ? [ring(0.74, 0, 0.6), ring(0.98, 0.36, 0.82), ring(0.72, 0.8, 1.04)] : [ring(0.7, 0, 0.62), ring(0.8, 0.3, 0.8)], top = this.v(x, y + h * 0.95, z, h, rgb(c0, o.green ? 1.18 : 0.95), code), L = R[R.length - 1];
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n; for (let k = 1; k < R.length; k++) this.idx.push(R[k - 1][i], R[k - 1][j], R[k][j], R[k - 1][i], R[k][j], R[k][i]); this.idx.push(L[i], L[j], top); }
+    // Leaves that stand out of it, broad and pointed.
+    if (!o.green) for (let i = 0; i < 9; i++) { const a = i * 2.4 + r() * 0.8, d = s * (0.2 + 0.5 * r()), c = colors[Math.floor(r() * colors.length)]; this.blade(x + Math.cos(a) * d, y + h * 0.3, z + Math.sin(a) * d, a, h * (0.5 + r() * 0.35), 0.05 + s * 0.09, s * (0.25 + r() * 0.35), rgb(c, 0.85), rgb(c, 1.12 + r() * 0.15), code); }
+    if (o.flowers) for (let i = 0; i < (this.coarse ? 3 : 8); i++) { const a = i * 2.4 + r(), d = Math.sqrt((i + 0.5) / 8) * s * 0.85; this.head(x + Math.cos(a) * d, y + h * (1.02 - 0.4 * (d / s) ** 2), z + Math.sin(a) * d, 0.055 + s * 0.05, 0.08 + s * 0.04, h, rgb(o.flowers[Math.floor(r() * o.flowers.length)]), code); }
   }
   /** A lily pad on the water, now and then with a flower. */
   pad(x: number, y: number, z: number, s: number, flower: boolean) {

@@ -8,7 +8,6 @@ import { EYE } from '../../player/player';
 import { geometry } from '../../render/models';
 import { Shape } from '../../world/build/shape';
 import { MILKING } from './barns';
-import { gate } from './gates';
 import type { Kit } from './kit';
 import { PENS, type PenId } from './pens';
 import { Yard, type P2 } from './life';
@@ -72,7 +71,6 @@ export function farm(z: Zone) {
   k.board(1338.2, 303.5, 1, 0, 'chicken');
   z.meet(hen, { chicken: 8 }, hl, [1339.4, 305.8, Math.PI / 2], { open: true });
 
-  gate(k, 1322.6, 264.3, -0.85, -0.527, 2.3, 'farm', [0.27, 0.73], 0);
 
   // The one who waits to be milked, in the dairy barn.
   const stall = new Yard(MILKING.stall, () => MILKING.floor);

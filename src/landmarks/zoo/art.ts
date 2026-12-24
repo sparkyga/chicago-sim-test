@@ -17,7 +17,7 @@ const W = 2048, H = 1300, TEXT = "'Overpass', 'Helvetica Neue', Arial, sans-seri
 /** Pieces of the sheet by name: x, y, width, height in pixels. */
 const SLOTS: Record<string, [number, number, number, number]> = {};
 KIND_IDS.forEach((id, i) => { SLOTS[id] = [(i % 6) * 341 + 2, Math.floor(i / 6) * 170 + 2, 337, 166]; });
-const LONG: [string, string, string, string][] = [['zoo', 'LINCOLN PARK ZOO', '#f5efe0', '#1f3d33'], ['farm', 'FARM-IN-THE-ZOO', '#f7f1e2', '#8e2f26'], ['lionhouse', 'KOVLER LION HOUSE', '#efe3c6', '#4a2c22'], ['carousel', 'ENDANGERED SPECIES CAROUSEL', '#f8ecc8', '#7c2a33'], ['seapool', 'KOVLER SEAL POOL', '#f1f4ef', '#24506a'], ['window', 'UNDERWATER WINDOW', '#f1f4ef', '#24506a'], ['dairy', 'DAIRY BARN', '#f7f1e2', '#8e2f26'], ['mainbarn', 'MAIN BARN', '#f7f1e2', '#8e2f26']];
+const LONG: [string, string, string, string][] = [['zoo', 'LINCOLN PARK ZOO', '#f5efe0', '#1f3d33'], ['farm', 'FARM-IN-THE-ZOO', '#f7f1e2', '#8e2f26'], ['lionhouse', 'KOVLER LION HOUSE', '#453f36', '#b9b3a4'], ['carousel', 'ENDANGERED SPECIES CAROUSEL', '#f8ecc8', '#7c2a33'], ['seapool', 'KOVLER SEAL POOL', '#f1f4ef', '#24506a'], ['window', 'UNDERWATER WINDOW', '#f1f4ef', '#24506a'], ['dairy', 'DAIRY BARN', '#f7f1e2', '#8e2f26'], ['mainbarn', 'MAIN BARN', '#f7f1e2', '#8e2f26']];
 LONG.forEach(([n], i) => { SLOTS[n] = [(i % 2) * 1024 + 4, 856 + Math.floor(i / 2) * 60, 1016, 54]; });
 /** Arms of the finger posts, in two corners the rest leaves free. */
 const WAYS = { lions: 'LIONS', seals: 'SEALS', giraffes: 'GIRAFFES', polar: 'POLAR BEAR', penguins: 'PENGUINS', macaques: 'MACAQUES', wolves: 'WOLVES & BEARS', apes: 'APES', flamingos: 'FLAMINGOS', camels: 'CAMELS & KANGAROOS', carousel: 'CAROUSEL', farm: 'FARM' };

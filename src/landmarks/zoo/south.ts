@@ -1,8 +1,8 @@
 import { M } from '../../game/art';
-import { fingers, gate } from './gates';
+import { fingers } from './gates';
 import { ASHORE, HOUSES, LET_OUT, PENS, WATER } from './pens';
 import type { P2 } from './life';
-import { TIMBER } from './kit';
+import { CRAG } from './kit';
 import type { Zone } from './zones';
 
 const part = (r: P2[], a: number, b: number) => r.slice(a, b + 1);
@@ -116,9 +116,11 @@ export function apes(z: Zone) {
 
 /** Zebras, deer, ostriches, kangaroos and camels south of the antelope house. */
 export function hoofed(z: Zone) {
-  const k = z.kit, wood = { style: 'wood', h: 1.5, color: TIMBER } as const, all = (id: 'grevy' | 'deer' | 'ostrich' | 'kangaroo' | 'camel') => { for (const l of PENS[id].fence as P2[][]) k.fence(l, wood); return PENS[id].fence as P2[][]; };
+  const k = z.kit, all = (id: 'grevy' | 'deer' | 'ostrich' | 'kangaroo' | 'camel') => { for (const l of PENS[id].fence as P2[][]) k.fence(l, { style: 'split', inside: PENS[id].ring as P2[] }); return PENS[id].fence as P2[][]; };
   const g = z.yard('grevy'), gl = all('grevy');
   k.patch(1455, 41, 7, 4.4, 0xb0946a); k.patch(1476, 44, 5, 4, 0xb0946a); g.avoid.push(k.rack(1455, 41, 1.3), k.rack(1476, 43.6, 1.3), k.rock(1438, 41, 1.4, 1.1, 0.8));
+  k.crag([[1452.3, 53.3], [1459.2, 64.5]], 2.7, PENS.grevy.ring as P2[]); g.avoid.push(k.stumps(1445.6, 30.4), k.rock(1484.2, 47.2, 1.7, 1.2, 1.1, { color: CRAG }), k.rock(1482.6, 45.2, 0.9, 0.8, 0.6, { color: CRAG }));
+  k.cobbles([[1459.6, 57.4], [1462.4, 55.6], [1466, 55.9], [1467.6, 58.4]]); k.bush(1463.4, 58.8, 1.1, 1.3, 0x6f9a4c).bush(1465.6, 58, 0.8, 0.95, 0x86ad55); g.avoid.push({ x: 1463.6, z: 58, r: 3 });
   k.board(1451, 20.7, 0, -1, 'grevy').board(1484.6, 35.6, 0.75, -0.66, 'grevy');
   z.meet(g, { grevy: 3 }, gl, LET_OUT.grevy);
 
@@ -127,25 +129,30 @@ export function hoofed(z: Zone) {
   const mire: P2[] = [[1412, 63], [1414.6, 61.6], [1417.4, 62.6], [1418, 65.4], [1415.4, 67.4], [1412.4, 66.4]];
   k.pool(mire, k.crest(mire) + 0.05, 1.3, 0x5a8478); d.holes.push(new Float32Array(mire.flat()));
   d.avoid.push(k.hut(1414.6, 28.4, -1.5, 5, 3.2, 2.5));
+  k.crag([[1440.9, 55.9], [1451.3, 73]], 2.7, PENS.deer.ring as P2[]); k.log(1404.4, 58.6, 1408, 60.8, 0.26); d.avoid.push({ x: 1406.2, z: 59.7, r: 2 }, k.rock(1438.4, 60.6, 1.5, 1.1, 1, { color: CRAG }));
   k.board(1396.6, 30.1, -0.58, -0.81, 'deer').board(1400.6, 65.6, -0.8, 0.6, 'deer');
   z.meet(d, { deer: 4 }, [...dl, [[1426, 30.8], [1428.1, 45.5]]], LET_OUT.deer);
 
   const o = z.yard('ostrich'), ol = all('ostrich');
   k.patch(1428, 90, 6, 4, 0xc2a676); o.avoid.push(k.rack(1440, 88, 1.5));
+  o.avoid.push(k.rock(1449.4, 88.4, 1.6, 1.1, 1.2, { color: CRAG }), k.stumps(1419.4, 91.6));
   k.board(1412, 85.4, -1, 0, 'ostrich').board(1424.6, 98.7, 0, 1, 'ostrich');
   z.meet(o, { ostrich: 2 }, [...ol, [[1414.2, 80.6], [1425.2, 79.2]]], LET_OUT.ostrich);
 
   const r = z.yard('kangaroo'), rl = all('kangaroo');
   k.patch(1443, 118, 5, 6, 0xc08a5a); k.patch(1446, 134, 5, 4, 0xc08a5a); r.avoid.push(k.rock(1439, 134.6, 1.1, 0.9, 0.6), k.snag(1449.4, 110.6, 4.2));
   k.log(1440.6, 105, 1444.4, 106.6, 0.24); r.avoid.push({ x: 1442.5, z: 105.8, r: 2 });
+  // Stumps, a forked branch, field stones around a bed of weeds, and a red ball on a chain.
+  r.avoid.push(k.stumps(1450.6, 117.8), k.stumps(1440.8, 126.4)); k.cobbles([[1451.6, 100.6], [1449.2, 102.4], [1449, 105.4], [1451.4, 107.4]]); k.bush(1452, 103.6, 1.2, 1.1, 0x86ad55); r.avoid.push({ x: 1451.4, z: 104, r: 2.6 });
+  { const [bx, bz] = [1446.6, 111.6], y = k.y(bx, bz); k.S.tube([k.p(1449.4, y + 3.1, 110.6), k.p(bx + 0.4, y + 3.3, bz - 0.2), k.p(bx, y + 3.2, bz)], [0.05, 0.04, 0.03], 5, 0x86705a, M.BOARDS); k.S.beam(k.p(bx, y + 3.2, bz), k.p(bx, y + 1.5, bz), 0.025, 0x4a4f4d); k.S.ball(...k.p(bx, y + 1.34, bz), 0.17, 0.17, 0.17, 9, 0xc8392c, M.GLOSS); }
   k.board(1432.9, 129.4, -1, 0.1, 'kangaroo').board(1432.2, 108.6, -1, 0.1, 'kangaroo');
   z.meet(r, { kangaroo: 5 }, rl, LET_OUT.kangaroo);
 
   const c = z.yard('camel'), cl = all('camel');
   k.patch(1453, 150, 6, 5, 0xc2a676); k.patch(1486, 131, 7, 5, 0xc2a676); c.avoid.push(k.rack(1453, 149, 1.7), k.rack(1488, 128, 1.7), k.rock(1494, 121, 1.4, 1.1, 0.9));
   c.avoid.push(k.hut(1455.6, 139.4, Math.PI, 5, 3.6, 3.2));
+  k.crag([[1471.3, 102.1], [1471.1, 118.9]], 2.7, PENS.camel.ring as P2[]); c.avoid.push(k.rock(1474.6, 121.8, 2, 1.4, 1.5, { color: CRAG }), k.rock(1477, 119.6, 1.2, 0.9, 0.8, { color: CRAG }), k.stumps(1459.6, 132)); k.log(1478.4, 108.2, 1482, 106, 0.28); c.avoid.push({ x: 1480.2, z: 107.1, r: 2 });
   k.board(1434.2, 160, -1, 0.1, 'camel').board(1504.7, 117, 1, 0.1, 'camel').board(1465.3, 148.1, 0.9, 0.3, 'camel');
-  gate(k, 1364.4, 51.4, 0.12, 0.99, 2.6, 'zoo', [0.27, 0.73], 2);
   fingers(k, 1357.5, 46.5, [['apes', 1379.5, 37.9], ['camels', 1383.6, 45], ['lions', 1331.8, 28.1], ['farm', 1365, 60]]);
   z.meet(c, { camel: 2 }, cl, LET_OUT.camel, { spots: [[1449, 156], [1486, 126]] });
 }
