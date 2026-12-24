@@ -6,6 +6,7 @@ import * as S from './goldcoast-state';
 import * as T from './goldcoast-state2';
 import * as D from './goldcoast-dearborn';
 import * as W from './goldcoast-dearborn2';
+import * as R from './goldcoast-rows';
 
 /** Gold Coast: what is added by hand to schools, churches, parks and houses, see world/book/goldcoast.ts for the walls themselves. */
 export function goldcoast(g: Game) {
@@ -47,5 +48,14 @@ export function goldcoast(g: Game) {
     ['gc-dearborn1358', 1635, 1404, 230, W.dearborn1350, W.dearborn1358],
     ['gc-threearts', 1632, 1554, 230, W.threeArts],
     ['gc-dearborn1240', 1640, 1682, 230, W.dearborn1240, W.dearborn1236, W.dearborn1234, W.dearborn1230, W.dearborn1224, W.dearborn1216],
+  ]);
+  quarter(g, 'gc-rows', 1880, 1600, [
+    ['gc-schiller', 1898, 1341, 230, R.schiller36, R.schiller38, R.schiller40, R.schiller42, R.schiller46, R.schiller48, R.schiller50],
+    ['gc-goethe', 1839, 1587, 230, R.goethe23, R.goethe21, R.goethe17],
+    ['gc-scott', 1875, 1667, 230, R.scott32, R.astor1236],
+  ]);
+  quarter(g, 'gc-rows2', 1910, 1985, [
+    ['gc-bellevue', 1896, 2028, 230, R.bellevue24, R.bellevue28, R.bellevue32, R.bellevue34],
+    ['gc-cedar', 1945, 1940, 230, R.cedar30, R.cedar42],
   ]);
 }

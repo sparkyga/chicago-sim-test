@@ -147,4 +147,37 @@ export const goldcoast: Page[] = [
   { at: [1682.8, 1645], what: '1241 N Dearborn, brown brick with wide windows, five storeys', kind: 'modern', floors: 5, wall: 0x765c51, side: 0x765c51, win: 'wide', head: 'none', top: 'coping', edge: 'none', made: true },
   { at: [1624.8, 1734.9], what: '1210 N Dearborn, a low garage', made: true },
   { at: [1637.8, 1641.3], what: '1244 N Dearborn, the Claridge House of 1923: brown red brick on two floors of stone', made: true },
+  // Schiller Street, north side, from Astor to the lake
+  { at: [1877, 1336], what: '1401 N Astor, Georgian, brown brick with a round bay', kind: 'brick', floors: 3, high: 11.7, flat: true, wall: 0x866659, side: 0x866659, door: 0.72, ...by },
+  { at: [1884, 1334], what: '38 E Schiller, pale green and red stone with a gable', kind: 'greystone', floors: 2, high: 8.6, flat: true, wall: 0xbdb78a, side: 0x8b7060, door: 0.26, ...by },
+  { at: [1890, 1333], what: '40 E Schiller, tan stone with an arched window in the gable', kind: 'greystone', floors: 2, high: 9.2, flat: true, wall: 0xa79076, side: 0x8b7060, door: 0.15, ...by },
+  { at: [1897, 1335], what: '42 E Schiller, brown sandstone', kind: 'greystone', floors: 2, high: 9.2, flat: true, wall: 0x8a7065, side: 0x8b7060, door: 0.2, ...by },
+  { at: [1903, 1334], what: '44 E Schiller, brown sandstone, twin of 42', kind: 'greystone', floors: 2, high: 9.2, flat: true, wall: 0x8a7065, side: 0x8b7060, door: 0.8, ...by },
+  { at: [1909, 1334], what: '46 E Schiller, brown sandstone with one tall sheet of glass', kind: 'greystone', floors: 2, high: 9.6, flat: true, wall: 0x8a7065, side: 0x8b7060, door: 0.85, ...by },
+  { at: [1915, 1331], what: '48 E Schiller, brown and pale stone with a loggia', kind: 'greystone', floors: 2, high: 9.2, flat: true, wall: 0x8a7065, side: 0x8b7060, door: 0.75, ...by },
+  { at: [1921, 1331], what: '50 E Schiller, orange brick with a hanging corner turret', kind: 'brick', floors: 3, high: 10.1, flat: true, wall: 0x976658, side: 0x976658, door: 0.8, ...by },
+  // Goethe Street, south side
+  { at: [1848, 1595], what: '23 E Goethe, tan and brown stone with a loggia over the porch', kind: 'greystone', floors: 2, high: 10, flat: true, wall: 0xa48870, side: 0x8b7060, door: 0.68, ...by },
+  { at: [1842, 1598], what: '21 E Goethe, tan stone with a copper spire', kind: 'greystone', floors: 2, high: 9.2, flat: true, wall: 0xb09c80, side: 0x8b7060, door: 0.2, ...by },
+  { at: [1836, 1598], what: '19 E Goethe, red brown stone with an iron bay', kind: 'greystone', floors: 3, high: 10.3, flat: true, wall: 0x886457, side: 0x835c52, door: 0.25, ...by },
+  { at: [1829, 1598], what: '17 E Goethe, red brown stone with round arches', kind: 'greystone', floors: 3, high: 10.3, flat: true, wall: 0x886457, side: 0x835c52, door: 0.2, ...by },
+  // Scott Street and the corner of Astor
+  { at: [1860, 1662], what: '28 E Scott, red brick', kind: 'brick', floors: 3, high: 11.8, flat: true, wall: 0x876054, side: 0x876054, door: 0.21, ...by },
+  { at: [1865, 1662], what: '30 E Scott, red brick', kind: 'brick', floors: 3, high: 11.8, flat: true, wall: 0x876054, side: 0x876054, door: 0.76, ...by },
+  { at: [1870, 1663], what: '32 E Scott, white stone and black iron under a mansard', kind: 'greystone', floors: 2, high: 8.4, flat: true, wall: 0xcfc8b8, side: 0x876054, door: 0.17, ...by },
+  { at: [1881, 1663], what: '1236 N Astor, red brick under a broad slate roof', kind: 'brick', floors: 2, high: 7.3, flat: true, wall: 0x935d4e, side: 0x935d4e, door: 0.5, ...by },
+  // Bellevue Place, north side
+  { at: [1886, 2018], what: '24-26 E Bellevue, red brick with a dark green round bay', kind: 'brick', floors: 2, high: 8.1, flat: true, wall: 0x8e6156, side: 0x8e6156, door: 0.78, ...by },
+  { at: [1893, 2022], what: '28 E Bellevue, grey brown brick with a shingled edge', kind: 'brick', floors: 3, high: 9.3, flat: true, wall: 0x837a6c, side: 0x837a6c, door: 0.73, ...by },
+  { at: [1898, 2014], what: '32 E Bellevue, yellow stone with a round tower', kind: 'greystone', floors: 2, high: 8.4, flat: true, wall: 0xb49d78, side: 0x8b7060, door: 0.8, ...by },
+  { at: [1905, 2014], what: '34 E Bellevue, red stone with a wooden bay', kind: 'greystone', floors: 2, high: 7.8, flat: true, wall: 0x95675b, side: 0x835c52, door: 0.85, ...by },
+  // Cedar Street, north side
+  { at: [1899, 1920], what: '30 E Cedar, white stone and red brick with a green mansard', kind: 'brick', floors: 3, high: 13.3, flat: true, wall: 0x956759, side: 0x8e685b, door: 0.19, ...by },
+  { at: [1934, 1928], what: '42 E Cedar, grey stone with a stepped gable', kind: 'greystone', floors: 3, high: 11.3, flat: true, wall: 0xb2aea2, side: 0x7a6a60, door: 0.8, ...by },
+  { at: [1940, 1928], what: '44 E Cedar, grey stone row', kind: 'greystone', floors: 3, high: 11.2, flat: true, wall: 0xb2aea2, side: 0x8a7a6c, door: 0.84, ...by },
+  { at: [1947, 1925], what: '46 E Cedar, the same row', kind: 'greystone', floors: 3, high: 11.2, flat: true, wall: 0xc2beb2, side: 0x8a7a6c, door: 0.84, ...by },
+  { at: [1952, 1927], what: '48 E Cedar, the same row', kind: 'greystone', floors: 3, high: 11.2, flat: true, wall: 0xb2aea2, side: 0x8a7a6c, door: 0.6, ...by },
+  { at: [1961, 1929], what: '50 E Cedar, the same row', kind: 'greystone', floors: 3, high: 11.2, flat: true, wall: 0xc2beb2, side: 0x8a7a6c, door: 0.84, ...by },
+  { at: [1969, 1921], what: '52 E Cedar, the same row', kind: 'greystone', floors: 3, high: 11.2, flat: true, wall: 0xb2aea2, side: 0x8a7a6c, door: 0.15, ...by },
+  { at: [1974, 1928], what: '54 E Cedar, the same row', kind: 'greystone', floors: 3, high: 11.2, flat: true, wall: 0xc2beb2, side: 0x8a7a6c, door: 0.84, ...by },
 ];
