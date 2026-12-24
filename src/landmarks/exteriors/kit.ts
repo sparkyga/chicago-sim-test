@@ -142,6 +142,10 @@ export class Kit {
   private boards = new Boards();
   readonly each: ((dt: number, dist: number) => void)[] = [];
   readonly extra: THREE.Object3D[] = [];
+  /** Runs when the group is taken away. */
+  readonly ends: (() => void)[] = [];
+  /** Has a parent as soon as it is in the picture. */
+  readonly root = new THREE.Group();
 
   constructor(readonly g: Game, readonly x: number, readonly z: number) { this.y = g.world.surface(x, z).y; }
 
@@ -159,14 +163,14 @@ export class Kit {
   }
 
   built(): Built {
-    const root = new THREE.Group(), b = this.boards.mesh();
+    const { root } = this, b = this.boards.mesh();
     if (this.T.v) fold(this.S, this.T);
     if (this.S.v) root.add(shell(this.S));
     // Signs are painted a little at a time while the player is still on the way, and at once when he is near or on a jump.
     if (b) { root.add(b.mesh); this.each.unshift((dt, d) => { if (!b.mesh.visible) b.paint(d < 110 || !this.g.settled ? Infinity : Math.max(3, dt * 250)); }); }
     if (this.extra.length) root.add(...this.extra);
     root.position.set(this.x, this.y, this.z);
-    return { root, solids: this.solids, floors: this.floors, update: this.each.length ? (dt, d) => { for (const f of this.each) f(dt, d); } : undefined };
+    return { root, solids: this.solids, floors: this.floors, update: this.each.length ? (dt, d) => { for (const f of this.each) f(dt, d); } : undefined, dispose: this.ends.length ? () => { for (const f of this.ends) f(); } : undefined };
   }
 }
 
