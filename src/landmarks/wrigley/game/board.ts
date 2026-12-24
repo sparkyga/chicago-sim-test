@@ -59,7 +59,11 @@ export class Scores {
 
   /** Is there a round on the boards? */
   get score() { return this.view; }
-  show(v: View) { this.view = v; this.todo.add('board'); if (this.feet === null) this.todo.add('left'); }
+  show(v: View) {
+    // A new round does not begin under the last home run of the one before.
+    if (this.glory > 0 && !v.last) { this.glory = 0; this.todo.add('left'); }
+    this.view = v; this.todo.add('board'); if (this.feet === null) this.todo.add('left');
+  }
   /** The ball flies: its distance from the plate, or null when it is down. */
   count(feet: number | null) { if (feet === null && this.feet === null) return; const end = feet === null; this.feet = feet; if (end || this.rest <= 0) { this.rest = 0.1; this.todo.add('left'); } }
   homer(feet: number, where: string, mph: number, up: number) { this.glory = 5.5; this.feet = null; this.big = `${feet} FT`; this.small = where.toUpperCase(); this.how = `${Math.round(mph)} MPH, ${Math.round(up)}° UP`; this.todo.add('left'); }
