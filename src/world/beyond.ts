@@ -54,7 +54,7 @@ export class Beyond {
     this.index = index;
     const plan = this.job<PlanGeo>({ type: 'plan', url: new URL(`${base}/plan.bin`, location.href).href, lite: this.world.lite });
     const near = new Map(index.near.map(([i, j]) => [j * index.nx + i, `${i}_${j}.bin`])), at = new Map(index.far.map((f) => [f[1] * index.nx + f[0], f]));
-    // Tiles of the map and the ones with single houses stay by themselves. Farther out four go into one, or sixteen: every piece is a draw call.
+    // Tiles of the map and the ones with single houses stay by themselves. Farther out four go into one, or sixteen: every piece costs a draw call for its houses and one for its trees.
     const sets: { i: number; j: number; n: number; keys: number[] }[] = [], used = new Set<number>(), A = index.around, inner = (i: number, j: number) => i >= A && j >= A && i < A + this.world.man.nx / this.world.man.far && j < A + this.world.man.nz / this.world.man.far;
     for (const n of [4, 2]) for (let j = 0; j < index.nz; j += n) for (let i = 0; i < index.nx; i += n) {
       const all = Array.from({ length: n * n }, (_, q) => [i + (q % n), j + Math.floor(q / n)]).filter(([u, v]) => u < index.nx && v < index.nz), keys = all.map(([u, v]) => v * index.nx + u);
@@ -98,16 +98,17 @@ export class Beyond {
 
   private ground(p: PlanGeo) {
     setPlan(p.near, p.far);
-    for (const g of p.land) {
-      const q = new THREE.BufferGeometry();
-      q.setAttribute('position', new THREE.BufferAttribute(g.pos, 3)); q.setAttribute('normal', new THREE.BufferAttribute(g.nrm, 4, true)); q.setAttribute('cls', new THREE.BufferAttribute(g.cls, 1));
-      q.setIndex(new THREE.BufferAttribute(g.idx, 1));
-      this.add(new THREE.Mesh(q, this.mat.land), g.x, 0, g.z);
+    // The ground in four quarters. It has few triangles, and one looks at two or three of the quarters at a time.
+    for (const L of [0, 1, 2, 3].map((q) => p.land.filter((g) => (g.x > 0 ? 1 : 0) + (g.z > 0 ? 2 : 0) === q)).filter((l) => l.length)) {
+      const n = L.reduce((s, g) => s + g.cls.length, 0), pos = new Float32Array(n * 3), nrm = new Int8Array(n * 4), cls = new Uint8Array(n), idx = new Uint32Array(L.reduce((s, g) => s + g.idx.length, 0)), q = new THREE.BufferGeometry(); let v = 0, o = 0;
+      for (const g of L) { for (let i = 0; i < g.pos.length; i += 3) { pos[v * 3 + i] = g.pos[i] + g.x; pos[v * 3 + i + 1] = g.pos[i + 1]; pos[v * 3 + i + 2] = g.pos[i + 2] + g.z; } nrm.set(g.nrm, v * 4); cls.set(g.cls, v); for (const i of g.idx) idx[o++] = v + i; v += g.cls.length; }
+      q.setAttribute('position', new THREE.BufferAttribute(pos, 3)); q.setAttribute('normal', new THREE.BufferAttribute(nrm, 4, true)); q.setAttribute('cls', new THREE.BufferAttribute(cls, 1)); q.setIndex(new THREE.BufferAttribute(idx, 1));
+      this.add(new THREE.Mesh(q, this.mat.land), 0, 0, 0);
     }
     const d = new THREE.BufferGeometry(), P = p.decks.pos;
     d.setAttribute('position', new THREE.BufferAttribute(P, 3)); d.setAttribute('cls', new THREE.BufferAttribute(p.decks.cls, 1)); d.setIndex(new THREE.BufferAttribute(p.decks.idx, 1));
     d.computeVertexNormals();
-    for (const g of pieces(d, (v) => (Math.floor(P[v * 3] / 8192) + 8) * 16 + Math.floor(P[v * 3 + 2] / 8192) + 8)) this.add(new THREE.Mesh(g, this.mat.span), 0, 0, 0);
+    this.add(new THREE.Mesh(d, this.mat.span), 0, 0, 0); // all bridges together are twenty thousand triangles
     this.walls = p.walls;
     const [a, b] = [p.near, p.far];
     this.sheets = [{ cls: p.cls.far, ...size(p.cls.far, b.box), x: b.box[0], z: b.box[1] }, { cls: p.cls.near, ...size(p.cls.near, a.box), x: a.box[0], z: a.box[1] }];

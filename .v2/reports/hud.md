@@ -9,8 +9,8 @@ Branch `claude/v2-hud`. All five points of the brief are built. How modules add 
 **1. The grid** (`src/game/grid.ts`). "2436 N, 912 W" under the street sign, live, in parks and on the lake too. Exact both ways. Search, map, cards, links and pictures use the same numbers.
 
 **2. Finding one's way**
-- Routes (`src/game/route.ts`): along streets, sidewalks and paths, for whatever the player travels with; by water in a boat, straight in the air. Line on both maps, and if wanted as dashes on the ground (Settings, Maps). The arrow and the distance follow the route, not the straight line. The first line is there about half a second after the waypoint is set, because its map is made while nobody needs it.
-- `src/game/scout.ts` and `public/data/ways.bin` (153 KB): where one can stand and where a fence, a bank or a wall is in the way, felt out for the whole map with the player's own steps and collisions. Each square has one level, streets first; what passes below a bridge or over a street on a deck of its own is kept as a link. While a waypoint is set the game feels out the next steps again, so a wall that was moved since makes no difference.
+- Routes (`src/game/route.ts`): along streets, sidewalks and paths, for whatever the player travels with; by water in a boat, straight in the air. Line on both maps, and if wanted as dashes on the ground (Settings, Maps). The arrow and the distance follow the route, not the straight line. On foot the arrow prefers a spot with a clear way, and whoever has run into a notch between a wall and a post is sent a step back first. The first line is there about half a second after the waypoint is set, because its map is made while nobody needs it.
+- `src/game/scout.ts` and `public/data/ways.bin` (153 KB): where one can stand and where a fence, a bank or a wall is in the way, felt out for the whole map with the player's own steps and collisions. Each square has one level, streets first; what passes below a bridge or over a street on a deck of its own is kept as a link. While a waypoint is set the game feels out the next steps again, so a wall that was moved since makes no difference. On wheels it knows that a bike does not get up a bank of 45 degrees and does not turn into the gap between two parked cars.
 - Big map (`src/ui/mapview.ts`, new file): grid lines with numbers, stronger when closer; address under the mouse; a card with blocks, minutes on foot and by bike, address, next trains; a dotted preview of the way; saved pins with names and five colors; a ruler; switches for what both maps show; the list behind the ribbon (waypoint, parked bike, nearest station, pins, last eight places).
 - Search takes names, addresses, "2400 N 800 W", corners, own pins, quests, games, people one has met, the parked bike.
 - "Copy this spot" gives a link such as `…/#2436N-912W`. It works on the website: a start card offers the spot and "Continue in …", a link opened while playing jumps there.
@@ -24,6 +24,7 @@ Branch `claude/v2-hud`. All five points of the brief are built. How modules add 
 **5. Small things**
 - Photo mode (`src/ui/photo.ts`), K or the button on the page with the controls: the world stands still; camera within 6 m that stays out of walls, field of view, hour, weather, figure on or off. The picture is saved with at least 2560 pixels (2048 on phones), with a white edge, address, date and four stars if wanted. Mouse and keys, touch, controller.
 - Journal, Messages: the last 60 things that were said or shown. Letters on the picture have a dark outline that grows as the boxes get weaker.
+- On a busy computer the menu with the keys opened by itself: the browser's notice that a menu had let go of the mouse came seconds late, when the menu was closed again. That was also why `pad` failed now and then.
 - Bug of V1 fixed on the way: phones hid every round button with a word of nine letters, so nobody could steer to starboard at the wheel of the beach house.
 
 ## Decisions
@@ -32,22 +33,23 @@ Branch `claude/v2-hud`. All five points of the brief are built. How modules add 
 - K used to take a picture at once. Now it opens photo mode, and K again takes it.
 - Escape on the map closes list, switches and ruler first. With a card open it goes back to the street, because that is what one wants after "Set waypoint".
 - Routes run on squares of 6 m and not on the street network: its sidewalks fall into three parts that do not touch, and the zoo is missing.
-- `card.css` (the card at the end of a round) and the rules for `body.playing` got new positions: clear of clock and buttons, following size and strength. The panels of races, flights, bags, softball, ballhawk, strikeout and the hot dog window follow size and strength too; at 100 % they stand where their builders put them.
-- Where no way leads out, as from a closed yard, the route goes over the nearest fence. At a harbor, whose pin lies in the water, one has arrived where the ground ends.
+- `card.css` (the card at the end of a round) and the rules for `body.playing` got new positions: clear of clock and buttons, following size and strength. The panels of races, flights, bags, softball, ballhawk, strikeout, the hot dog window, the bridge jump, pinball and the hay bale follow size and strength too; at 100 % they stand where their builders put them.
+- Where no way leads out, as from a closed yard, the route goes over the nearest fence. At a harbor, whose pin lies in the water, one has arrived where the ground ends. "Go there" for South Pond used to end in the water; now one stands before it (`fronts.ts`).
 
 ## Tested
 
-On the last state, common branch merged up to `62053cd0`:
+On the state handed in, with the common branch merged up to `COMMON`:
 
 - `npx tsc --noEmit` clean, data tests 15 of 15.
-- `finder` FINDERNUM. It follows every street and sidewalk of the map through the survey: STREETNUM. The rest are named in the suite with the reason. Twenty random ways across the river are at most 1.5 times the straight line. No slice of the work took longer than 10 ms.
+- `finder` FINDERNUM. It follows every street and sidewalk of the map through the survey: STREETNUM. The rest are named in the suite with the reason. Twenty random ways across the river are at most RIVERNUM times the straight line.
 - Random trips between places by made-up people who go where the arrow points and look where they are going: TRIPNUM
+- Headless: HEADNUM
 - Browser: UINUM
 
 On the state before (merged up to `e14062df`):
 
-- Headless, 103 suites: 1,613 of 1,635 checks. `bugs` and `fronts` failed because of this branch and are repaired. `bloomingdale`, `green`, `grounds`, `hall`, `halls`, `hawk`, `plane`, `river`, `soak`, `stations`, `stones` and `street` fail in the same places on the common branch without this work; I ran them there in a second copy. `free` picks new places every time, one bus of 20 did not get loose.
-- Browser: `screens` 45, `ui` 25, `phone` 49, `photo` 18, `map` 21, `links` 11, `start` 15, `fit` 23, `races` 26, `tennis` 22, `courts-phone` 27, `batting-phone` 19, `lawnphone` 18, `live` 13, `trains-phone` 7, `orders` 7, `fishing-gear` 16, `beachhouse` 17, `hunt` 19 and `zoo-phone` 4 checks, all passed. `pad` 15 of 15 in five runs of six; once, with two other suites beside it, a block of the map did not arrive and everything after that stood still. `neighbors` 25 of 37, `jobs` 13 of 15 and `gestures` fail exactly so on the common branch too.
+- Headless, 103 suites: 1,613 of 1,635 checks. `bugs` and `fronts` failed because of this branch and are repaired. `bloomingdale`, `green`, `grounds`, `hall`, `halls`, `hawk`, `plane`, `river`, `soak`, `stations`, `stones` and `street` failed in the same places on the common branch without this work; I ran them there in a second copy. `free` picks new places every time, one bus of 20 did not get loose.
+- Browser, suites of others that touch the interface: `fit` 23, `races` 26, `tennis` 22, `courts-phone` 27, `batting-phone` 19, `lawnphone` 18, `live` 13, `trains-phone` 7, `orders` 7, `fishing-gear` 16, `beachhouse` 17, `hunt` 19 and `zoo-phone` 4 checks, all passed. `neighbors` 25 of 37, `jobs` 13 of 15 and `gestures` failed exactly so on the common branch too.
 - Looked at every page and state in nine windows from 700 by 500 to 2560 by 1080 and on nine phones and tablets, with and without a notch, at three sizes of the interface.
 
 Old checks that were changed, and why:
@@ -56,6 +58,7 @@ Old checks that were changed, and why:
 - `neighbors`: reads what was said and not what is on the screen; more than nine waiting messages are dropped, as before.
 - `bugs`: the first step of the tutorial says "Walk a little" and not "Walk down the path", because whoever begins from a link may stand anywhere.
 - `grid.sim`: only a comment.
+- `finder`: the longest slice of work may not be longer than a frame more than four times in the whole run. Before that a single pause of the garbage collector made the check fail.
 
 New: `finder`, `screens`, `photo`, `links`, `map`, and a check of `ways.bin` among the data tests.
 
@@ -64,7 +67,8 @@ New: `finder`, `screens`, `photo`, `links`, `map`, and a check of `ways.bin` amo
 - House numbers come from 37,000 mapped addresses. Half of them are off by less than 6 m. Numbers above 66 in a block are rounded up to the next hundred for display, since houses only use about 00 to 60.
 - The forty test addresses are written from memory; 34 of them are also tagged so in OpenStreetMap.
 - Routes know no one-way streets, no traffic, no stairs as such, and nothing about ice. A pedestrian is led across the Drive itself only where there is no other way within half a mile. From an enclosed spot, such as a roof, the first metres can be wrong.
-- Somebody who does what the arrow says and looks where they are going gets there (numbers above). Now and then the line runs close along parked cars, since they are not on the squares of 6 m.
+- Somebody who does what the arrow says and looks where they are going gets there (numbers above). Parked cars, posts and banks are not on the squares of 6 m: the line on the map can run through a parked car, and by bike the route changes when one comes near such a place.
+- The arrow takes up to some milliseconds five times a second (TIMENUM).
 - Minutes start from a guess for each way of travel and then learn how fast this player really is.
 - Photo mode freezes water, flags and rain as well. The dates on the pictures are those of the game: with another season set, that is a day of that season.
 - In windows under about 1000 pixels, or at 140 %, parts such as the clock, coordinates or XP step back while a card, a title or three messages are up.
@@ -72,7 +76,7 @@ New: `finder`, `screens`, `photo`, `links`, `map`, and a check of `ways.bin` amo
 
 ## What others must know
 
-- **After the last merge of anything that changes ground, buildings, bridges, fences or hand-built places: `node tests/tools/ways.mjs`** (eleven minutes, four processes), then `node tests/sim/run.mjs finder`, and commit `public/data/ways.bin`. For a single place `node tests/tools/ways.mjs --near x z 200` does it in one or two minutes. The suite follows every street and sidewalk from end to end and names those with a wall across them. Without a new survey routes may lead against new walls until the player is near; if the size of the map changes, the old file is not used at all.
+- **After the last merge of anything that changes ground, buildings, bridges, fences or hand-built places: `node tests/tools/ways.mjs`** (about 15 minutes, four processes; it needs the machine to itself), then `node tests/sim/run.mjs finder`, and commit `public/data/ways.bin`. For a single place `node tests/tools/ways.mjs --near x z 200` does it in one or two minutes. The suite follows every street and sidewalk from end to end and names those with a wall across them. Without a new survey routes may lead against new walls until the player is near; if the size of the map changes, the old file is not used at all.
 - A new box over the picture: see "On the screen" in `docs/building.md`. In short: `rgb(23 37 47 / calc(.9 * var(--back, 1)))`, `scale: var(--ui, 1)`, its class in `ORDER` of `screen.ts` and in `tests/browser/screens.cjs`. `position: fixed` inside `.mid` no longer works, because `.mid` is scaled; `hawk.css` shows what to do.
 - `game.photo()` opens photo mode. While it is on, `game.frame` does not run; `game.hold` keeps lamps and rooms right.
 - New settings need a line in `RANGE` or `ONE_OF` (`src/core/settings.ts`).

@@ -49,7 +49,7 @@ export function courts(g: Game) {
     tennis.pins(groups);
     const spots = PARKS.map((p) => pin(p, groups[p.id].courts[p.court])), [{ x, z, look }] = spots;
     g.games.add({ id: 'hoops', name: 'Shooting hoops', say: (n) => `${n} in a row`, medals: [4, 8, 14], x, z, look, spots });
-    { const s = spots.filter((_, i) => PARKS[i].crates); g.games.add({ id: 'crates', name: 'Five crates', say: (n) => `${n} of 30`, medals: [10, 16, 22], top: 27, x: s[1].x, z: s[1].z, look: s[1].look, spots: s }); }
+    { const s = PARKS.flatMap((p, i) => { if (!p.crates) return []; const c = groups[p.id].courts[p.court]; return [{ ...spots[i], look: c.world(...on(p, ...LAY.board(p, c))) as [number, number] }]; }); g.games.add({ id: 'crates', name: 'Five crates', say: (n) => `${n} of 30`, medals: [10, 16, 22], top: 27, x: s[1].x, z: s[1].z, look: s[1].look, spots: s }); }
     g.games.add({ id: 'goat', name: 'Goat', say: (n) => `${n} of 6 regulars beaten`, medals: [1, 3, 6], x, z, look, spots });
     meet(g, groups);
     // Room for benches, crates and boards, and for the fences.
