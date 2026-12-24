@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { M } from '../../../game/art';
+import { DISPLAY, M } from '../../../game/art';
 import { Builder } from '../../../game/builder';
 import type { Game } from '../../../game/game';
 import type { Built } from '../../../game/sites';
@@ -7,7 +7,7 @@ import { lambert, propMaterial, U } from '../../../render/materials';
 import { geometry } from '../../../render/models';
 import { Shape } from '../../../world/build/shape';
 import { turned, turnedRing } from '../../shows/furniture';
-import { Prints, tone, words, type Print } from '../../shows/kit';
+import { Prints, tone, type Print } from '../../shows/kit';
 import type { Group } from '../data';
 import { needed, type Block } from '../shade';
 import type { Gate, P2, Yard } from './plan';
@@ -58,6 +58,13 @@ export interface Seat { x: number; y: number; z: number; yaw: number; h: number;
 
 /** Colours of a fence. */
 export interface Dress { pole: number; wire: number; cloth: number }
+
+/** Lettering that fills a box around (x, y). It is painted at one size and scaled: every new size of a font costs a browser a millisecond or more, and a place has six. */
+export function letters(c: CanvasRenderingContext2D, s: string, x: number, y: number, w: number, high: number, fill: string, weight = 800) {
+  c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = fill; c.font = `${weight} 48px ${DISPLAY}`;
+  const k = min(high / 48, w / (c.measureText(s).width || 1));
+  c.translate(x, y + k * 2.2); c.scale(k, k); c.fillText(s, 0, 0); c.restore();
+}
 
 /** Several shapes in one, one after the other. */
 function join(S: Shape[]) {
@@ -166,11 +173,12 @@ export class Plot extends Builder {
   plate(s: Print, u: number, v: number, up: number, w: number, high: number, nu: number, nv: number, back = 0xf4f1e6) {
     const D = this.bare, y = this.h(u, v) + up, ru = nv, rv = -nu, c = (x: number, z: number, o: number) => [u + ru * x + nu * o, y + z, v + rv * x + nv * o], a = w / 2, b = high / 2;
     D.quad(c(-a, -b, 0.012), c(a, -b, 0.012), c(a, b, 0.012), c(-a, b, 0.012), back); D.quad(c(a, -b, -0.012), c(-a, -b, -0.012), c(-a, b, -0.012), c(a, b, -0.012), tone(back, 0.7));
+    for (const [x, z, X, Z] of [[-a, -b, a, -b], [a, -b, a, b], [a, b, -a, b], [-a, b, -a, -b]]) D.quad(c(x, z, -0.012), c(X, Z, -0.012), c(X, Z, 0.012), c(x, z, 0.012), tone(back, 0.8));
     this.art.quad(s, c(-a, -b, 0.02), c(a, -b, 0.02), c(a, b, 0.02), c(-a, b, 0.02));
   }
   /** Lettering on a sheet: a big line and one or two small ones. */
   text(w: number, high: number, big: string, small: string[] = [], bg = PAPER, fg = INK) {
-    return this.art.paint(w, high, (c, W, H) => { c.fillStyle = bg; c.fillRect(-4, -4, W + 8, H + 8); const k = small.length ? 0.5 : 0.86; words(c, big, W / 2, H * (small.length ? 0.3 : 0.5), W * 0.88, H * k, fg); small.forEach((s, i) => words(c, s, W / 2, H * (0.66 + 0.2 * i), W * 0.88, H * 0.17, fg, 600)); });
+    return this.art.paint(w, high, (c, W, H) => { c.fillStyle = bg; c.fillRect(-4, -4, W + 8, H + 8); const k = small.length ? 0.5 : 0.86; letters(c, big, W / 2, H * (small.length ? 0.3 : 0.5), W * 0.88, H * k, fg); small.forEach((s, i) => letters(c, s, W / 2, H * (0.66 + 0.2 * i), W * 0.88, H * 0.17, fg, 600)); });
   }
 
   // ----------------------------------------------------------------- furniture --
@@ -203,9 +211,16 @@ export class Plot extends Builder {
     this.post(u, v, 0.2, y - 0.3, y + 0.75); this.mark(u, v, 0.6, 0.8);
   }
 
-  bottle(u: number, y: number, v: number, color: number) { const D = this.draw; D.cyl(u, v, y, y + 0.185, 0.035, 0.035, 8, color, M.GLOSS); D.cyl(u, v, y + 0.185, y + 0.225, 0.02, 0.018, 6, 0xf3f1ea); }
+  bottle(u: number, y: number, v: number, color: number) { const D = this.draw; D.cyl(u, v, y, y + 0.185, 0.035, 0.035, 8, color, M.GLOSS); D.cyl(u, v, y + 0.185, y + 0.225, 0.022, 0.021, 6, 0xf3f1ea); }
   /** A folded towel or shirt. */
   towel(u: number, y: number, v: number, a: number, color: number) { const D = this.draw; turned(D, u, y, v, a, () => { D.box(0, 0.02, 0, 0.3, 0.04, 0.21, color, M.FABRIC, 'b'); D.box(0.05, 0.042, 0, 0.05, 0.008, 0.212, 0xf4f1ea, M.FABRIC, 'b'); }); }
+}
+
+/** Beam with its ends closed, for whatever ends in the open. */
+export function bar(D: Shape, a: number[], b: number[], w: number, color: number, m = 0) {
+  D.beam(a, b, w, color, m);
+  const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = hypot(d[0], d[1], d[2]) || 1, [x, y, z] = d.map((q) => q / l), f = hypot(x, z), s = f < 0.05 ? [1, 0, 0] : [-z / f, 0, x / f], t = [s[1] * z - s[2] * y, s[2] * x - s[0] * z, s[0] * y - s[1] * x];
+  for (const [p, k] of [[a, 1], [b, -1]] as const) { const c = (i: number, j: number) => [0, 1, 2].map((e) => p[e] + ((s[e] * i + t[e] * j) * w) / 2); D.quad(c(-k, -1), c(k, -1), c(k, 1), c(-k, 1), color, m); }
 }
 
 /** Draw something in a turned frame that stands on the ground. */
