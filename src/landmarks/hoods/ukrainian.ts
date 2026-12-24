@@ -1,11 +1,12 @@
 import type { Game } from '../../game/game';
 import { C } from '../../world/classes';
 import { Shape } from '../../world/build/shape';
-import { clear, group, quarter } from '../exteriors/kit';
+import { clear, clearWall, group, quarter } from '../exteriors/kit';
 import { repave } from '../ground';
 import { Standins } from '../exteriors/standins';
 import { clemente, clementeBridge, clementeSign } from './ukrainian-clemente';
 import { ginsburg, ginsburgYard } from './ukrainian-ginsburg';
+import { andersen, cone, lasalleYard, mosaic } from './ukrainian-lasalle';
 import { temple, templeFar } from './ukrainian-temple';
 import { volodymyr, volodymyrFar } from './ukrainian-volodymyr';
 
@@ -26,4 +27,7 @@ export function ukrainian(g: Game) {
   const turf = Array.from({ length: 28 }, (_, i): [number, number] => { const a = (i / 28) * Math.PI * 2, e = (v: number) => Math.sign(v) * Math.abs(v) ** 0.6; return [-2536.9 + e(Math.cos(a)) * 12.4, 2247.5 + e(Math.sin(a)) * 13.4]; });
   repave(g, [[-2553, 2230.5], [-2521, 2230.5], [-2521, 2264.5], [-2553, 2264.5]], { [C.TRACK]: C.SIDEWALK }); repave(g, turf, { [C.SIDEWALK]: C.LAWN, [C.TRACK]: C.LAWN, [C.PAVED]: C.LAWN });
   group(g, 'ginsburg', -2612, 2252, 'chunk', ginsburg); group(g, 'ginsburgyard', -2575, 2255, 260, ginsburgYard);
+  // LaSalle II: the page keeps the long wing, the old school at the corner is drawn over its stump.
+  repave(g, [[-2005, 1875.6], [-1965.6, 1875], [-1966, 1888], [-2005, 1888.6]], { [C.PLAZA]: C.LAWN, [C.PAVED]: C.LAWN }); g.world.clearing([[-2005, 1875], [-1979, 1875], [-1979, 1888], [-2005, 1888]], { cars: false }); clearWall(g, -2019.5, 1891.05, -2044.8, 1891.7, 5); clearWall(g, -1976.85, 1962, -1976.85, 1957.3, 6);
+  quarter(g, 'lasalle', -2005, 1905, [['andersen', -2032, 1906, 420, andersen], ['mosaic', -1992, 1886, 300, mosaic, cone], ['lasalleyard', -1980, 1915, 260, lasalleYard]]);
 }
