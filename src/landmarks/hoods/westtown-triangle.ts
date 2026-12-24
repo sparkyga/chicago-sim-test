@@ -12,10 +12,10 @@ const band = (S: Shape, l: number, y: number, h: number, d: number, c: number, c
 const pane = (S: Shape, x: number, y: number, z: number, w: number, h: number, seed: number, o: Win = {}) => win(S, x, y, z, w, h, { cols: w > 1.7 ? 2 : 1, rows: 2, frame: DARK, lit: rnd(seed) > 0.55, ...o });
 
 /** White house at the corner of Milwaukee and Division: seven round-headed windows in each of three storeys between flat piers, a cornice on brackets, a green
- *  band over the shop and a long red awning. Its other sides are bare brick. */
+ *  band over the shop and a long green awning. Its other sides are bare brick. */
 export const CORNER: XZ[] = [[-1383.42, 1862.7], [-1383.01, 1887.55], [-1379.38, 1890.47], [-1360.15, 1867.62], [-1366.04, 1862.23]];
 export function whiteCorner(k: Kit) {
-  const WHITE = 0xe4e4de, SHADE = 0xcfd0ca, GREEN = 0x2f6350, RED = 0xb3323a, H = 15.5;
+  const WHITE = 0xd9e2dc, SHADE = 0xbccac2, GREEN = 0x2f6350, RED = 0x24483c, H = 15.5;
   house(k, { ring: CORNER, y: 5.45, h: H, wall: WHITE, side: 0x9a7860, code: 0, to: [[0, -1], [0.7, -0.7]], parapet: 0.7, coping: SHADE }, (S, l, _i, p) => {
     wall(S, l, -1, H, WHITE, 0); const main = l > 12, n = main ? 7 : 3, s = (l - 0.6) / n;
     for (let j = 0; j < n; j++) { const z = l / 2 - 0.3 - s * (j + 0.5); for (const [f, y] of [4.75, 8.1, 11.35].entries()) { win(S, 0.02, y, z, 1.05, f ? 2.2 : 2.35, { arch: true, cols: 1, rows: 2, frame: DARK, trim: SHADE, surround: 0.12, lit: rnd(j * 3 + f) > 0.6 }); S.box(0.1, y + 2.5, z, 0.2, 0.2, 0.3, SHADE); } }

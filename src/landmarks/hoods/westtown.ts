@@ -4,6 +4,7 @@ import { clearWall, group } from '../exteriors/kit';
 import type { XZ } from '../exteriors/roofs';
 import { BATH, grounds } from './westtown-grounds';
 import * as H from './westtown-houses';
+import * as R from './westtown-row';
 import * as S from './westtown-schools';
 import * as T from './westtown-triangle';
 import * as N from './westtown-north';
@@ -20,7 +21,7 @@ export function westtown(g: Game) {
   gone(S.ROWE); group(g, 'rowemiddle', -1127, 2220, 'chunk', S.roweMiddle);
   gone(S.KOSTKA); group(g, 'kostkaschool', -1005, 1650, 'chunk', S.kostkaSchool);
   gone(H.SETTLEMENT); group(g, 'settlement', -1068, 2215, 'chunk', H.settlement);
-  gone(H.PLACE); gone(H.RED); gone(H.LEWIS); group(g, 'lewistowers', -1330, 1916, 'chunk', H.wickerPlace, H.redHouse, H.lewis);
+  gone(H.PLACE); gone(H.RED); gone(H.LEWIS); group(g, 'lewistowers', -1330, 1916, 'chunk', H.wickerPlace, H.redHouse, H.lewis, R.moonWall);
   gone(H.HADDON); group(g, 'haddon1521', -1341, 1977, 'chunk', H.haddon);
   gone(S.ROWE_OLD); group(g, 'roweold', -1212, 1356, 'chunk', S.roweOld);
   gone(H.ENGINE); group(g, 'engine30', -1422, 1964, 'chunk', H.engine30);
@@ -30,5 +31,7 @@ export function westtown(g: Game) {
   for (const r of [T.BROWNONE, T.GABLED, T.GLASSED, T.STRIPED]) gone(r); group(g, 'divisionrow', -1419, 1876, 'chunk', T.divisionRow); group(g, 'noblesquare', -1284, 1872, 'chunk', T.squareEnds);
   gone(N.LOFT); group(g, 'paintedloft', -1447, 707, 'chunk', N.paintedLoft); gone(N.SLATS); group(g, 'slats', -1325, 1065, 'chunk', N.slats); gone(N.SILVER, [-1351.5, 991.6]); group(g, 'silver', -1350, 970, 'chunk', N.silver);
   gone(H.PRIORY); group(g, 'kostkapriory', -964, 1558, 'chunk', H.priory);
+  gone(R.HALL); gone(R.RECTORY); group(g, 'trinityparish', -1063, 2007, 'chunk', R.parishHall, R.rectory); gone(R.ALLIANCE); group(g, 'alliance', -1317, 1814, 'chunk', R.alliance); gone(R.TAVERN); gone(R.TWIN); group(g, 'greenviewcorner', -1265, 1820, 'chunk', R.tavern);
+  gone(R.CLAY); group(g, 'clayfront', -1222, 2002, 'chunk', R.clayFront); gone(R.ANGLE); group(g, 'augustacorner', -1415, 2232, 'chunk', R.augustaCorner); gone(R.DECO); group(g, 'decofront', -1373, 1806, 'chunk', R.deco);
   gone(BATH); grounds(g);
 }
