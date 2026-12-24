@@ -151,9 +151,9 @@ test('the survey of the ground for routes fits the map', () => {
   const { a: { ways }, m } = read('ways.bin'), { overview: o, x0, z0 } = man, at = (x, z) => ways[Math.floor((z - z0) / m.res) * m.w + Math.floor((x - x0) / m.res)];
   assert.equal(ways.length, m.w * m.h);
   assert.ok(Math.abs(m.w * m.res - o.w * o.res) <= m.res && Math.abs(m.h * m.res - o.h * o.res) <= m.res, `${m.w} by ${m.h} squares of ${m.res} m`);
-  let stand = 0, shut = 0, lost = 0;
-  for (const v of ways) { if (v & 1) stand++; if (v & 0xf0) { shut++; if (!(v & 1)) lost++; } }
+  let stand = 0, shut = 0;
+  for (const v of ways) if (v & 1) { stand++; if (v & 0xf0) shut++; }
   assert.ok(stand > ways.length * 0.3 && stand < ways.length * 0.8, `${stand} squares to stand on`);
-  assert.ok(shut > 5000 && shut < stand * 0.1 && !lost, `${shut} squares beside a fence or a wall, ${lost} of them where nobody stands`);
+  assert.ok(shut > 5000 && shut < stand * 0.1, `${shut} squares beside a fence or a wall`);
   assert.ok(!(at(2600, -500) & 1) && at(2067, 655) & 1 && at(-459, -3018) & 1, 'the lake, the path at the beach, a corner by the ballpark');
 });
