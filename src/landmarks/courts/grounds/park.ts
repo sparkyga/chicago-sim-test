@@ -3,7 +3,7 @@ import type { Game } from '../../../game/game';
 import { tone } from '../../shows/kit';
 import type { Group } from '../data';
 import { paddle } from '../look';
-import { at, IRON, PAPER, Plot, POLE, STEEL, WOOD, type Dress } from './kit';
+import { at, bar, IRON, PAPER, Plot, POLE, STEEL, WOOD, type Dress } from './kit';
 import { DIVERSEY, WAVELAND, type P2 } from './plan';
 
 const HALF = Math.PI / 2;
@@ -39,8 +39,8 @@ function umpire(B: Plot, u: number, v: number, a: number, then: () => void) {
   const W = 0xe9e6dc, G = 0x35594a, y = B.h(u, v);
   at(B, u, v, a, (D) => {
     for (const s of [0.3, -0.3]) {
-      D.beam([0.44, 0, s * 1.12], [0.16, 1.52, s * 0.88], 0.055, W); D.beam([-0.46, 0, s * 1.12], [-0.27, 2.2, s * 0.84], 0.055, W);
-      D.beam([-0.4, 0.42, s * 1.08], [0.34, 0.42, s * 1.06], 0.04, W); D.beam([-0.31, 1.78, s * 0.98], [0.2, 1.78, s * 0.98], 0.055, G); D.beam([0.17, 1.5, s * 0.94], [0.18, 1.78, s * 0.98], 0.04, W);
+      D.beam([0.44, 0, s * 1.12], [0.16, 1.52, s * 0.88], 0.055, W); bar(D, [-0.46, 0, s * 1.12], [-0.27, 2.2, s * 0.84], 0.055, W);
+      D.beam([-0.4, 0.42, s * 1.08], [0.34, 0.42, s * 1.06], 0.04, W); bar(D, [-0.31, 1.78, s * 0.98], [0.23, 1.78, s * 0.98], 0.055, G); D.beam([0.17, 1.5, s * 0.94], [0.18, 1.78, s * 0.98], 0.04, W);
     }
     for (const [h, x] of [[0.3, 0.4], [0.6, 0.345], [0.9, 0.29]]) D.box(x, h, 0, 0.1, 0.035, 0.6, G);
     D.beam([-0.42, 0.42, -0.32], [-0.32, 1.35, 0.27], 0.03, W);
@@ -67,7 +67,7 @@ export function diversey(g: Game, q: Group) {
   const y = B.bench(4.9, -7.28, 0), D = B.draw;
   B.basket(6.45, -7.28, -0.3); B.bottle(5.5, y, -7.22, 0x8f5f3f); B.towel(5.15, y, -7.3, -0.2, 0xb7ae98);
   at(B, 4.35, -7.28, 0.15, () => { D.box(0, y - B.h(4.35, -7.28) + 0.008, 0, 0.36, 0.014, 0.24, 0x5b3d2a, M.FABRIC, 'b'); for (let i = 0; i < 5; i++) { const x = -0.13 + i * 0.062, h = y - B.h(4.35, -7.28) + 0.024; D.beam([x, h, -0.08], [x, h, 0.02], 0.014, STEEL); D.beam([x, h, 0.02], [x, h, 0.09], 0.022, i % 2 ? 0x7c2f22 : 0x2b2f31); } });
-  for (const [u, v] of [[4.9, 7.3], [-3.4, -22], [43, -7.4], [35, 21.6], [-34, -6.1]]) B.bench(u, v, 0);
+  for (const [u, v, a] of [[4.9, 7.3, 0], [-3.4, -22, 0], [43, -7.4, 0], [35, 21.6, Math.PI], [-34, -6.1, 0]]) B.bench(u, v, a);
   tools(B, 17.32, 11.1);
   tools(B, 21.25, 11.1, -1);
   return B.finish();
@@ -80,17 +80,17 @@ function tools(B: Plot, u: number, v: number, s = 1) {
   at(B, u + n * 0.34, v, 0, () => {
     D.box(0, 0.16, 0, 0.11, 0.05, 2.1, WOOD, M.BOARDS); D.box(0, 0.068, 0, 0.085, 0.135, 2.06, 0x2f3b33, M.FABRIC, 'tb');
     for (const k of [0.42, -0.42]) D.beam([0, 0.18, k], [-n * 0.13, 0.95, 0], 0.03, STEEL);
-    D.beam([-n * 0.13, 0.93, 0], [-n * 0.27, 1.75, 0], 0.036, STEEL); D.beam([-n * 0.27, 1.75, -0.16], [-n * 0.27, 1.75, 0.16], 0.036, IRON);
+    D.beam([-n * 0.13, 0.93, 0], [-n * 0.27, 1.75, 0], 0.036, STEEL); bar(D, [-n * 0.27, 1.75, -0.16], [-n * 0.27, 1.75, 0.16], 0.04, IRON);
   });
   // The brush for the lines.
-  at(B, u + n * 0.3, v + 1.5, 0, () => { D.box(0, 0.05, 0, 0.12, 0.1, 0.4, 0xc9b27c, M.FABRIC); D.box(0, 0.115, 0, 0.13, 0.03, 0.42, WOOD); D.beam([0, 0.12, 0], [-n * 0.24, 1.42, 0.06], 0.028, 0xb98a55); });
+  at(B, u + n * 0.3, v + 1.5, 0, () => { D.box(0, 0.05, 0, 0.12, 0.1, 0.4, 0xc9b27c, M.FABRIC); D.box(0, 0.115, 0, 0.13, 0.03, 0.42, WOOD); bar(D, [0, 0.12, 0], [-n * 0.24, 1.42, 0.06], 0.028, 0xb98a55); });
   // The tap.
   const t = v + 2.35, at2 = u + n * 0.12;
-  D.cyl(at2, t, y - 0.1, y + 0.92, 0.03, 0.03, 6, STEEL); D.beam([at2, y + 0.86, t], [at2 + n * 0.16, y + 0.86, t], 0.034, 0xb08d3c); D.cyl(at2 + n * 0.15, t, y + 0.76, y + 0.86, 0.016, 0.02, 6, 0xb08d3c); D.beam([at2 + n * 0.06, y + 0.92, t - 0.05], [at2 + n * 0.06, y + 0.92, t + 0.05], 0.022, 0xa33d2a);
+  D.cyl(at2, t, y - 0.1, y + 0.92, 0.03, 0.03, 6, STEEL); D.beam([at2, y + 0.86, t], [at2 + n * 0.16, y + 0.86, t], 0.034, 0xb08d3c); D.cyl(at2 + n * 0.15, t, y + 0.76, y + 0.86, 0.016, 0.02, 6, 0xb08d3c); bar(D, [at2 + n * 0.06, y + 0.92, t - 0.05], [at2 + n * 0.06, y + 0.92, t + 0.05], 0.022, 0xa33d2a);
   B.post(at2, t, 0.05, y - 0.3, y + 0.92);
   for (let k = 0; k < 3; k++) D.tube(Array.from({ length: 13 }, (_, i) => [at2 + n * (0.03 + k * 0.032), y + 0.62 + Math.sin(i * 0.5236) * (0.2 + k * 0.006), t + 0.42 + Math.cos(i * 0.5236) * (0.2 + k * 0.006)]), Array(13).fill(0.014), 4, 0x3f7a4c, 0, false);
-  D.beam([at2, y + 0.8, t + 0.42], [at2 + n * 0.14, y + 0.82, t + 0.42], 0.03, IRON);
-  D.beam([at2, y, t + 0.42], [at2, y + 0.82, t + 0.42], 0.045, POLE);
+  bar(D, [at2, y + 0.8, t + 0.42], [at2 + n * 0.14, y + 0.82, t + 0.42], 0.03, IRON);
+  bar(D, [at2, y, t + 0.42], [at2, y + 0.84, t + 0.42], 0.045, POLE);
   at(B, at2 + n * 0.32, t - 0.3, 0.6, () => { D.cyl(0, 0, 0, 0.27, 0.125, 0.115, 9, 0x4d7a63); D.beam([0.1, 0.08, 0], [0.36, 0.31, 0], 0.034, 0x4d7a63); D.cyl(0.37, 0, 0.29, 0.335, 0.05, 0.03, 7, tone(0x4d7a63, 0.8)); D.tube([[-0.09, 0.25, 0], [-0.13, 0.38, 0], [0.02, 0.44, 0], [0.09, 0.27, 0]], Array(4).fill(0.012), 4, 0x4d7a63, 0, false); });
   B.mark(u, v + 1, 3, 1.8);
 }
@@ -110,11 +110,10 @@ export function throop(g: Game, q: Group, spots: { x: number; z: number; a: numb
     if (!s.rack) continue;
     // Two posts, a board with slots, and the paddles of whoever is next.
     const [a, b] = p(-2.2, 0), h = B.h(a, b), q2 = (x: number, up: number, z = 0) => [p(x - 2.2, z)[0], h + up, p(x - 2.2, z)[1]];
-    for (const k of [0.8, -0.8]) D.beam(q2(k, -0.1), q2(k, 1.62), 0.075, POLE);
+    for (const k of [0.8, -0.8]) bar(D, q2(k, -0.1), q2(k, 1.62), 0.075, POLE);
     at(B, a, b, s.a, () => { D.box(0, 0.86, 0, 1.6, 0.17, 0.12, WOOD, M.BOARDS); });
     [0x2f6f9c, 0xc9582f, 0x3f7a4c, 0x6a5a9a, 0xd8a13a].forEach((color, k) => { const [x, , z] = q2(-0.6 + k * 0.24, 0); D.at(x, h + 0.86, z, s.a + HALF); paddle(D, color, true); D.at(0, 0, 0, 0); });
-    const [m, n] = p(-2.2, 0.05);
-    B.plate(note, m, n, 1.44, 1.4, 0.33, i, c, 0x2f5f86);
+    for (const o of [1, -1]) B.plate(note, ...p(-2.2, o * 0.05), 1.44, 1.4, 0.33, i * o, c * o, 0x2f5f86);
     B.block([p(-3.04, -0.08), p(-1.36, -0.08), p(-1.36, 0.08), p(-3.04, 0.08)], h - 0.2, h + 1.62); B.mark(a, b, 1.2, 1.7);
   }
   return B.finish();

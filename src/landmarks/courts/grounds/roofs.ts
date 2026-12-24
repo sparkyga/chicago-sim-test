@@ -5,7 +5,7 @@ import type { Room } from '../../../render/rooms';
 import { turnedRing } from '../../shows/furniture';
 import { Bunting, facing, tone } from '../../shows/kit';
 import type { Court } from '../data';
-import { at, IRON, PAPER, Plot, STEEL } from './kit';
+import { at, bar, IRON, letters, PAPER, Plot, STEEL } from './kit';
 import { BALLPARK, CLARK, IN, inset, RAIL, UP, type P2, type Run, type Yard } from './plan';
 
 const { min, max, hypot, ceil, round, PI } = Math, HALF = PI / 2;
@@ -31,6 +31,7 @@ class Side {
     if (s('o')) this.face([d0, o1, y0], [d1, o1, y0], [d1, o1, y1], [d0, o1, y1], 0, 1, 0, color, code);
   }
   beam(a: P3, b: P3, w: number, color: number) { this.B.draw.beam(this.q(a), this.q(b), w, color); }
+  bar(a: P3, b: P3, w: number, color: number) { bar(this.B.draw, this.q(a), this.q(b), w, color); }
   floor(d0: number, d1: number, o0: number, o1: number, y: number) { const c = (d: number, o: number) => { const [u, v] = this.p(d, o); return this.B.world(u, y, v); }; this.B.floors.quad(c(d0, o0), c(d1, o0), c(d1, o1), c(d0, o1), 0.2); }
   ramp(a: P3, b: P3, w: number) { const [x, y, z] = this.q(a), [X, Y, Z] = this.q(b); this.B.floors.ramp(...this.B.world(x, y, z), ...this.B.world(X, Y, Z), w, 0.2); }
   stop(d0: number, o0: number, d1: number, o1: number, y0: number, y1: number) { const [u, v] = this.p(d0, o0), [s, t] = this.p(d1, o1); this.B.fence(u, v, s, t, y0, y1); }
@@ -53,6 +54,7 @@ function brim(B: Plot, y: Yard, wall: number, cap: number, rail: number, bare: n
     facing(D, q(inn, i, top), q(inn, i + 1, top), q(out, i + 1, top), q(out, i, top), [0, 1, 0], cap, M.CONCRETE);
     facing(D, q(inn, i, top - 0.09), q(inn, i + 1, top - 0.09), q(inn, i + 1, top), q(inn, i, top), [-nu, 0, -nv], tone(cap, 0.9), M.CONCRETE);
     facing(D, q(out, i, top - 0.09), q(out, i + 1, top - 0.09), q(out, i + 1, top), q(out, i, top), [nu, 0, nv], tone(cap, 0.9), M.CONCRETE);
+    facing(D, q(out, i, top - 0.09), q(out, i + 1, top - 0.09), q(E, i + 1, top - 0.09), q(E, i, top - 0.09), [0, -1, 0], tone(cap, 0.7), M.CONCRETE);
   });
   y.runs.forEach((r, i) => {
     const l = hypot(r.b[0] - r.a[0], r.b[1] - r.a[1]), du = (r.b[0] - r.a[0]) / l, dv = (r.b[1] - r.a[1]) / l, way = r.gates?.[0], o = 0.1, p = (d: number, off = 0): P2 => [r.a[0] + du * d + dv * off, r.a[1] + dv * d - du * off], P = (d: number, h: number) => { const [u, v] = p(d, o); return [u, h, v]; };
@@ -62,7 +64,7 @@ function brim(B: Plot, y: Yard, wall: number, cap: number, rail: number, bare: n
       if (bare.includes(i)) continue;
       const a = s || -0.125, b = t === l ? l + 0.125 : t, m = max(1, ceil((b - a) / 2.5));
       for (let k = 0; k <= m; k++) if (k < m || way) { const d = a + ((b - a) * k) / m; D.beam(P(d, low), P(d, RAIL), 0.055, rail); }
-      for (const h of on ? [RAIL - 0.025, (top + RAIL) / 2 - 0.02] : [RAIL - 0.025, 0.74, 0.36]) D.beam(P(a, h), P(b, h), 0.05, rail);
+      for (const h of on ? [RAIL - 0.025, (top + RAIL) / 2 - 0.02] : [RAIL - 0.025, 0.74, 0.36]) bar(D, P(a, h), P(b, h), 0.05, rail);
       B.mark(...p((a + b) / 2), (b - a) / 2 + 0.5, RAIL);
     }
   });
@@ -111,7 +113,7 @@ function hut(B: Plot, u: number, v: number, a: number, wall: number) {
 function folding(B: Plot, u: number, v: number, a: number, cloth: number) {
   const y = B.h(u, v);
   at(B, u, v, a, (D) => {
-    for (const s of [0.24, -0.24]) { D.beam([-0.2, 0, s], [0.24, 0.62, s], 0.026, STEEL); D.beam([0.24, 0, s], [-0.29, 0.86, s], 0.026, STEEL); D.beam([-0.16, 0.6, s * 1.08], [0.28, 0.63, s * 1.08], 0.036, IRON); }
+    for (const s of [0.24, -0.24]) { D.beam([-0.2, 0, s], [0.24, 0.62, s], 0.026, STEEL); D.beam([0.24, 0, s], [-0.29, 0.86, s], 0.026, STEEL); bar(D, [-0.16, 0.6, s * 1.08], [0.28, 0.63, s * 1.08], 0.036, IRON); }
     D.quad([-0.19, 0.38, 0.23], [0.22, 0.42, 0.23], [0.22, 0.42, -0.23], [-0.19, 0.38, -0.23], cloth, M.FABRIC, true); D.quad([-0.19, 0.42, -0.23], [-0.19, 0.42, 0.23], [-0.29, 0.86, 0.23], [-0.29, 0.86, -0.23], cloth, M.FABRIC, true);
   });
   B.block(turnedRing(u, v, a, 0.26, 0.26), y - 0.2, y + 0.5); B.mark(u, v, 0.6, 0.9);
@@ -134,10 +136,11 @@ export function clark(g: Game, c: Court) {
   { const [u, v] = S.p((f + t) / 2, -1.64), [s, r] = S.p((f + t) / 2, -0.5); B.stairs(u, 0, v, s, high, r, t - f, 0xbdb9ae, M.CONCRETE); for (const d of [f, t]) S.face([d, -0.5, 0], [d, -1.6, 0], [d, -1.6, 0.05], [d, -0.5, high - 0.12], d === f ? -1 : 1, 0, 0, WALL, M.CONCRETE); }
   S.rail([foot - 0.05, o1 - 0.07, low], [t, o1 - 0.07, high], RAILS); S.rail([t, o1 - 0.07, high], [f, o1 - 0.07, high], RAILS); S.rail([f, o1 - 0.07, high], [f, -0.1, high], RAILS);
   S.stop(f, o1 - 0.03, foot, o1 - 0.03, low - 0.3, high - 0.3); S.stop(f, o1, f, 0, low - 0.3, high);
-  for (const d of [f + 0.04, t - 0.04]) { S.beam([d, -0.5, high], [d, -0.5, high + 0.95], 0.05, RAILS); S.beam([d, -1.55, 0], [d, -1.55, 0.95], 0.05, RAILS); S.beam([d, -0.5, high + 0.95], [d, -1.55, 0.95], 0.05, RAILS); }
+  for (const d of [f + 0.04, t - 0.04]) { S.beam([d, -0.5, high], [d, -0.5, high + 0.95], 0.05, RAILS); S.beam([d, -1.55, 0], [d, -1.55, 0.95], 0.05, RAILS); S.bar([d, -0.46, high + 0.975], [d, -1.59, 0.925], 0.05, RAILS); }
   // A word where it can be read from the lane, and a lamp by the first step.
-  { const s = B.art.paint(500, 150, (k, W, H) => { k.fillStyle = '#35564b'; k.fillRect(-4, -4, W + 8, H + 8); k.fillStyle = PAPER; k.font = `800 ${H * 0.74}px 'Big Shoulders Variable', Impact, sans-serif`; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText('ROOF COURTS', W * 0.58, H * 0.55, W * 0.72); k.beginPath(); k.moveTo(W * 0.05, H / 2); k.lineTo(W * 0.13, H * 0.22); k.lineTo(W * 0.13, H * 0.4); k.lineTo(W * 0.19, H * 0.4); k.lineTo(W * 0.19, H * 0.6); k.lineTo(W * 0.13, H * 0.6); k.lineTo(W * 0.13, H * 0.78); k.fill(); });
+  { const s = B.art.paint(500, 150, (k, W, H) => { k.fillStyle = '#35564b'; k.fillRect(-4, -4, W + 8, H + 8); k.fillStyle = PAPER; letters(k, 'ROOF COURTS', W * 0.58, H * 0.5, W * 0.72, H * 0.74, PAPER); k.beginPath(); k.moveTo(W * 0.05, H / 2); k.lineTo(W * 0.13, H * 0.22); k.lineTo(W * 0.13, H * 0.4); k.lineTo(W * 0.19, H * 0.4); k.lineTo(W * 0.19, H * 0.6); k.lineTo(W * 0.13, H * 0.6); k.lineTo(W * 0.13, H * 0.78); k.fill(); });
     const p = (d: number, y: number) => S.q([d, o1 + 0.005, y]); B.art.quad(s, p(t - 0.1, -1.72), p(f + 0.15, -1.72), p(f + 0.15, -1.07), p(t - 0.1, -1.07)); }
+  { const s = B.text(256, 150, 'ROOF COURTS', ['up the stair'], '#35564b', PAPER), d = 43.1, q = [low + 2.35, low + 2.95], p = (o: number, y: number) => S.q([d + 0.03, o, y]); S.box(d - 0.02, d + 0.02, 0.12, 1.16, q[0], q[1], 0x35564b); S.box(d - 0.025, d + 0.025, 0, 1.16, q[1], q[1] + 0.05, IRON); B.art.quad(s, p(0.12, q[0]), p(1.16, q[0]), p(1.16, q[1]), p(0.12, q[1])); B.mark(...S.p(d, 0.6), 1, 3); }
   S.box(foot + 0.35, foot + 0.6, 0.03, 0.17, low + 2.55, low + 2.7, 0xfff2d8, M.LAMP, 'i'); S.box(foot + 0.32, foot + 0.63, 0.02, 0.2, low + 2.7, low + 2.75, IRON);
 
   B.mark(...S.p((f + foot) / 2, 0), 7, 2);
@@ -148,15 +151,13 @@ export function clark(g: Game, c: Court) {
   // Where Etta has put things down between two towers and the first set.
   const y = B.bench(4.7, -9.85, 0, 1.8);
   B.basket(6.3, -9.8, 0.2); B.bottle(5.35, y, -9.85, 0xd8a13a); B.towel(4.95, y, -9.85, 0.15, 0x5f7f92);
-  at(B, 2.75, -10.35, 0.5, () => { D.cyl(0, 0, 0, 0.29, 0.125, 0.155, 11, 0x2f6fa8, 0, false); D.cyl(0, 0, 0.24, 0.245, 0.142, 0.142, 11, 0x9fc4d4, M.GLOSS); D.tube([[-0.15, 0.28, 0], [-0.17, 0.12, 0.09], [0, 0.03, 0.17], [0.17, 0.12, 0.09], [0.15, 0.28, 0]], Array(5).fill(0.008), 4, STEEL, 0, false); D.box(0.1, 0.27, -0.05, 0.13, 0.06, 0.09, 0xe6c84a, M.FABRIC); D.beam([-0.05, 0.12, 0], [-0.13, 0.52, -0.04], 0.026, 0xb08d3c); D.beam([-0.13, 0.52, -0.21], [-0.13, 0.52, 0.13], 0.03, IRON); });
+  at(B, 2.75, -10.35, 0.5, () => { D.cyl(0, 0, 0, 0.29, 0.125, 0.155, 11, 0x2f6fa8, 0, false); D.cyl(0, 0, 0.27, 0.284, 0.15, 0.153, 11, 0x9fc4d4, M.GLOSS); D.tube([[-0.15, 0.28, 0], [-0.17, 0.12, 0.09], [0, 0.03, 0.17], [0.17, 0.12, 0.09], [0.15, 0.28, 0]], Array(5).fill(0.008), 4, STEEL, 0, false); D.box(0.1, 0.27, -0.05, 0.13, 0.06, 0.09, 0xe6c84a, M.FABRIC); D.beam([-0.05, 0.12, 0], [-0.13, 0.52, -0.04], 0.026, 0xb08d3c); D.beam([-0.13, 0.52, -0.21], [-0.13, 0.52, 0.13], 0.03, IRON); });
   jacket(B, UP.clark, 28.4, 0xb5652f);
   coil(B, 3.5, -10.55);
   // The wind: the city's flag behind one baseline, and behind the other a rag tied to the pole for high windows. Low enough to be in the picture of a game, and left of it from both ends.
   const F = new Bunting(), city = B.art.paint(180, 120, drawFlag), rag = B.art.paint(120, 80, (k, W, H) => { k.fillStyle = '#e2742c'; k.fillRect(-4, -4, W + 8, H + 8); k.fillStyle = '#f3c9a0'; k.fillRect(-4, H * 0.42, W + 8, H * 0.12); });
-  D.cyl(18.95, -6.3, 0, 3.75, 0.045, 0.032, 7, 0xe9e6dc, 0, false); D.ball(18.95, 3.78, -6.3, 0.06, 0.06, 0.06, 7, 0xd8b04a, M.GLOSS); D.cyl(18.95, -6.3, 0, 0.12, 0.2, 0.16, 8, 0x8d9294); B.post(18.95, -6.3, 0.08, -0.3, 3.8);
-  F.flag(city, 18.95, 3.66, -6.3, 1.5, 1, 0.2);
-  D.beam([-22.27, 0.2, 6.2], [-22.33, 3.35, 6.35], 0.05, 0xc9a24a); D.beam([-22.33, 3.35, 6.12], [-22.33, 3.35, 6.58], 0.045, IRON); D.beam([-22.4, 1.0, 6.1], [-22.18, 1.0, 6.4], 0.07, 0x4aa5d8);
-  F.flag(rag, -22.32, 3.2, 6.34, 1.15, 0.7, 0.7);
+  for (const [u, v, i] of [[18.95, -6.3, 0.2], [18.95, 36.7, 0.5]]) { D.cyl(u, v, 0, 3.75, 0.045, 0.032, 7, 0xe9e6dc, 0, false); D.ball(u, 3.78, v, 0.06, 0.06, 0.06, 7, 0xd8b04a, M.GLOSS); D.cyl(u, v, 0, 0.12, 0.2, 0.16, 8, 0x8d9294); B.post(u, v, 0.08, -0.3, 3.8); B.mark(u, v, 1, 3.8); F.flag(city, u, 3.66, v, 1.5, 1, i); }
+  for (const [u, v, i] of [[-22.31, 6.3, 0.7], [-19.02, 49.2, 0.9]]) { D.beam([u + 0.04, 0.2, v - 0.1], [u - 0.02, 3.35, v + 0.05], 0.05, 0xc9a24a); D.beam([u - 0.02, 3.35, v - 0.18], [u - 0.02, 3.35, v + 0.28], 0.045, IRON); D.beam([u - 0.09, 1.0, v - 0.2], [u + 0.13, 1.0, v + 0.1], 0.07, 0x4aa5d8); B.mark(u, v, 0.6, 3.4); F.flag(rag, u - 0.01, 3.2, v + 0.04, 1.15, 0.7, i); }
 
   // The far side: pavers to the other court, and what every flat roof has.
   for (let k = 0; k < 14; k++) D.box(-1.4 + (k % 2) * 0.12, 0.012, 10.4 + k * 1.72, 0.95, 0.024, 0.95, k % 3 ? 0xb1aea5 : 0xa6a39a, M.CONCRETE, 'b');
@@ -191,10 +192,10 @@ export function ballpark(g: Game, c: Court) {
   const S = new Side(B, UP.ballpark), [f, t] = UP.ballpark.gates![0], o0 = 0.18, o1 = 1.7, w = o1 - o0, mid = (o0 + o1) / 2, high = 0.52, run = 5.1, rest = 1.35, a1 = f - run, a0 = a1 - rest, foot = a0 - run, [fx, , fz] = B.world(...S.q([foot, mid, 0])), low = g.world.surface(fx, fz).y - top, half = (low + high) / 2;
   const flight = (d0: number, y0: number, d1: number, y1: number) => {
     const n = round((y1 - y0) / 0.178), s = (d1 - d0) / n, r = (y1 - y0) / n;
-    for (let i = 1; i <= n; i++) S.box(d0 + s * (i - 1) - 0.02, d0 + s * i + 0.02, o0 + 0.03, o1 - 0.03, y0 + r * i - 0.035, y0 + r * i, 0x3a3f41, 0, i % 2 ? 'b' : '');
+    for (let i = 1; i <= n; i++) S.box(d0 + s * (i - 1) - 0.02, d0 + s * i + 0.02, o0 + 0.03, o1 - 0.03, y0 + r * i - 0.035, y0 + r * i, 0x3a3f41);
     // The two plates that carry the steps.
     for (const o of [o0, o1]) for (const k of [-1, 1]) S.face([d0, o + k * 0.02, y0 - 0.12], [d1, o + k * 0.02, y1 - 0.24], [d1, o + k * 0.02, y1 + 0.03], [d0, o + k * 0.02, y0 + 0.15], 0, k, 0, IRON);
-    for (const o of [o0, o1]) { S.face([d0, o - 0.02, y0 + 0.15], [d1, o - 0.02, y1 + 0.03], [d1, o + 0.02, y1 + 0.03], [d0, o + 0.02, y0 + 0.15], 0, 0, 1, IRON); S.face([d0, o - 0.02, y0 - 0.12], [d1, o - 0.02, y1 - 0.24], [d1, o + 0.02, y1 - 0.24], [d0, o + 0.02, y0 - 0.12], 0, 0, -1, IRON); }
+    for (const o of [o0, o1]) { S.face([d0, o - 0.02, y0 + 0.15], [d1, o - 0.02, y1 + 0.03], [d1, o + 0.02, y1 + 0.03], [d0, o + 0.02, y0 + 0.15], 0, 0, 1, IRON); S.face([d0, o - 0.02, y0 - 0.12], [d1, o - 0.02, y1 - 0.24], [d1, o + 0.02, y1 - 0.24], [d0, o + 0.02, y0 - 0.12], 0, 0, -1, IRON); S.face([d0, o - 0.02, y0 - 0.12], [d0, o + 0.02, y0 - 0.12], [d0, o + 0.02, y0 + 0.15], [d0, o - 0.02, y0 + 0.15], -1, 0, 0, IRON); S.face([d1, o - 0.02, y1 - 0.24], [d1, o + 0.02, y1 - 0.24], [d1, o + 0.02, y1 + 0.03], [d1, o - 0.02, y1 + 0.03], 1, 0, 0, IRON); }
     S.ramp([d0, mid, y0], [d1, mid, y1], w);
     S.rail([d0, o1, y0], [d1, o1, y1], IRON, 1.3, 0.042);
   };
@@ -206,7 +207,7 @@ export function ballpark(g: Game, c: Court) {
   }
   S.rail([a0, o1, half], [a1, o1, half], IRON, 1.3, 0.042); S.rail([f, o1, high], [t, o1, high], IRON, 1.3, 0.042); S.rail([t, o1, high], [t, -0.1, high], IRON, 1.3, 0.042);
   { const [u, v] = S.p((f + t) / 2, -1.34), [s, r] = S.p((f + t) / 2, -0.5); B.stairs(u, 0, v, s, high, r, t - f, 0x3a3f41); }
-  for (const d of [f + 0.03, t - 0.03]) { S.beam([d, -0.5, high], [d, -0.5, high + 0.9], 0.042, IRON); S.beam([d, -1.25, 0], [d, -1.25, 0.9], 0.042, IRON); S.beam([d, -0.5, high + 0.9], [d, -1.25, 0.9], 0.042, IRON); }
+  for (const d of [f + 0.03, t - 0.03]) { S.beam([d, -0.5, high], [d, -0.5, high + 0.9], 0.042, IRON); S.beam([d, -1.25, 0], [d, -1.25, 0.9], 0.042, IRON); S.bar([d, -0.47, high + 0.92], [d, -1.28, 0.88], 0.042, IRON); }
   // A plate on the railing of the landing, where one sees it from the sidewalk, and a lamp under each platform.
   { const s = B.text(400, 150, 'ONE COURT', ['on the roof, bring a paddle'], '#2f4a5e', PAPER), p = (d: number, y: number, o = o1 + 0.045) => S.q([d, o, y]), m = (a0 + a1) / 2, q = [half + 0.36, half + 0.98]; S.box(m - 0.83, m + 0.83, o1 + 0.02, o1 + 0.04, q[0], q[1], 0x2f4a5e); B.art.quad(s, p(m + 0.83, q[0]), p(m - 0.83, q[0]), p(m - 0.83, q[1]), p(m + 0.83, q[1])); }
   for (const [d, y] of [[(a0 + a1) / 2, half], [(f + t) / 2, high]]) { S.box(d - 0.13, d + 0.13, 0.75, 1.0, y - 0.2, y - 0.13, 0xfff2d8, M.LAMP, 't'); S.box(d - 0.16, d + 0.16, 0.72, 1.03, y - 0.13, y - 0.05, IRON, 0, 't'); }
@@ -214,7 +215,7 @@ export function ballpark(g: Game, c: Court) {
   B.mark(...S.p((t + foot) / 2, 0), 9, 2);
 
   // A bench, two folding chairs that never match, and bulbs on a wire along both sides.
-  const y = B.bench(-3.9, 5.55, 0, 1.7, 0x8d6f4a);
+  const y = B.bench(-3.9, 5.55, PI, 1.7, 0x8d6f4a);
   B.bottle(-3.4, y, 5.55, 0x4aa5d8); B.towel(-4.35, y, 5.55, 0.3, 0xd9d6cc);
   folding(B, 3.5, 5.5, HALF - 0.25, 0x2f6f9c); folding(B, 4.6, 5.45, HALF + 0.3, 0xb5652f); B.bottle(4.05, 0, 5.75, 0x7aa86a);
   for (const s of [-1, 1]) {

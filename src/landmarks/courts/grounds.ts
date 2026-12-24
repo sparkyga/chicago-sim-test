@@ -47,8 +47,8 @@ export function grounds(g: Game, groups: Group[]) {
   const way = find(600.3, -3361.8), div = find(1410.7, -1563.1), roof = find(1558.2, 1092.5), park = find(-694.8, -3136.7), t12 = find(-824.9, 1252.1), t13 = find(-941, 759);
   if (way) site('waveland', way, 175, () => waveland(g, way));
   if (div) site('diversey', div, 185, () => diversey(g, div));
-  if (t12) site('throop', t12, 130, () => throop(g, t12, [{ x: -807.4, z: 1280.2, a: -0.2535, rack: true, jug: true }, { x: -805.2, z: 1247.4, a: 0.03 }, { x: -853, z: 1265.2, a: 0.02, rack: true }]));
-  if (t13) site('throop-south', t13, 130, () => throop(g, t13, [{ x: -918.6, z: 757.6, a: 2.08, rack: true, jug: true }, { x: -960.8, z: 754.6, a: -1.06 }]));
+  if (t12) site('throop', t12, 130, () => throop(g, t12, [{ x: -807.4, z: 1280.2, a: -0.2535, rack: true, jug: true }, { x: -805.2, z: 1247.4, a: 3.17 }, { x: -853, z: 1265.2, a: 3.16, rack: true }]));
+  if (t13) site('throop-south', t13, 130, () => throop(g, t13, [{ x: -918.6, z: 757.6, a: -1.06, rack: true, jug: true }, { x: -960.8, z: 754.6, a: 2.08 }]));
 
   for (const [q, y, build] of [[roof, CLARK, clark], [park, BALLPARK, ballpark]] as const) {
     if (!q) continue;
