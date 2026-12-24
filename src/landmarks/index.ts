@@ -2,6 +2,7 @@ import { brought } from '../anim/wardrobe';
 import type { Game } from '../game/game';
 import { animals } from './animals';
 import { beachhouse } from './beachhouse';
+import { benches } from './benches';
 import { conservatory } from './conservatory';
 import { courts } from './courts';
 import { elks } from './elks';
@@ -21,7 +22,7 @@ import { wrigley } from './wrigley';
 import { zoo } from './zoo';
 
 /** Hand-built places and things to do. Each module registers its own sites, people and per-frame work. */
-const ALL: ((g: Game) => void)[] = [wrigley, trains, zoo, conservatory, musicbox, elks, beachhouse, wieners, hunt, jobs, exteriors, skyline, street, animals, neighbors, ice, fishing, courts, lawn];
+const ALL: ((g: Game) => void)[] = [wrigley, trains, zoo, conservatory, musicbox, elks, beachhouse, wieners, hunt, jobs, exteriors, skyline, street, animals, neighbors, ice, fishing, courts, lawn, benches];
 
 /** One module failing must not take the rest of the city down with it. */
 export function landmarks(g: Game) {

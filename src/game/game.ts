@@ -72,6 +72,8 @@ export interface Act {
   cancel?: () => void;
   /** Calling a vehicle simply ends it. */
   easy?: boolean;
+  /** The figure stands or sits where the camera is, its neck 13 cm behind and 17 cm below: in first person the player sees their own body, and no aiming dot. */
+  own?: boolean;
   /** What the soundtrack should know: a small game, fishing, a race, or `none` for silence. */
   music?: 'none' | 'walk' | 'ride' | 'fish' | 'game' | 'race';
   /** Id of the small game it belongs to: the journal then opens at the games, news about unlocked things waits until it is over, and on a phone the small map and
@@ -549,7 +551,14 @@ export class Game {
     A.root.visible = true; R.scale.setScalar(1);
     if (this.studio !== null) A.whole();
     if (this.act && this.studio !== null) { R.position.set(P.x, P.y, P.z); R.rotation.set(0, P.yaw + Math.PI / 2, 0); A.update(dt, 'stand', 0); return; } // to change clothes one stands up
-    if (this.act) { if (this.act.pose) this.act.pose(dt); else A.root.visible = false; return; }
+    if (this.act) {
+      if (!this.act.pose) { A.root.visible = false; return; }
+      this.act.pose(dt);
+      if (this.act.own) this.own = this.first;
+      const q = R.quaternion; // when it ends, the figure goes on facing this way, and does not whirl round to where it looked before
+      this.faceYaw = Math.atan2(2 * (q.w * q.y - q.x * q.z), 1 - 2 * (q.y * q.y + q.z * q.z)) - Math.PI / 2;
+      return;
+    }
     if (v && !pack) {
       const seat = v.riderPose();
       A.root.visible = !!seat && v.age > 0.1;
@@ -617,7 +626,7 @@ export class Game {
     const fast = Math.min(1, Math.hypot(P.vx, P.vz) / 45) * (v ? 14 : 4), want = zoom ? 24 - this.settings.fov : fast;
     if (first && near.k && !zoom) this.lean(dt); else if (this.leant = false, Math.abs(stage.zoom - want) > 0.05) { stage.zoom += (want - stage.zoom) * (1 - Math.exp(-9 * dt)); stage.lens(); }
     this.avatar.ghost(first ? (v && !pack || this.own ? 'own' : 'all') : rig.dist && rig.dist < 0.9 ? 'all' : 'none');
-    this.hud.dot(first || (pack && !v!.grounded) || zoom);
+    this.hud.dot((first && !this.act?.own) || (pack && !v!.grounded) || zoom);
     if (first) {
       if (v && !pack) {
         // Somebody who sits there has their eyes in front of the neck and goes along when it leans or stands up; from side to side only as much as the view sways.

@@ -1,0 +1,159 @@
+import { sitDown, standUp } from '../anim/made';
+import type { Pose } from '../anim/solve';
+import { audio } from '../core/audio';
+import { solid } from '../game/art';
+import type { Act, Game } from '../game/game';
+import { drawBench, P } from '../world/build/props';
+import { Shape } from '../world/build/shape';
+import type { Post } from '../world/collision';
+import type { Chunk } from '../world/world';
+import { WATERSIDE } from './benches/water';
+import { E, seated, VIEW } from './shows/kit';
+
+/** Every bench of the city is a seat with three places. The player goes round to its front, sits down and stays as long as they like. */
+
+interface Bench { x: number; z: number; /** Ground below it, and which way one looks who sits there. */ y: number; yaw: number }
+interface Place { b: Bench; /** Metres to the right of the middle. */ w: number }
+interface Rest extends Place { t: number; act: Act }
+
+const { sin, cos, hypot, abs, min, max, PI } = Math;
+/** How far one reaches, the places from the middle outward, the seat over the ground of the bench, and where one stands to sit down. */
+const REACH = 1.3, PLACES = [0, 0.55, -0.55], SEAT = 0.48, FRONT = 0.325;
+/** Walking the few steps, in m/s and rad/s, and how much faster than life one sits down and gets up. */
+const PACE = 2.4, SPIN = 6, HURRY = 1.35;
+/** The figure is drawn this much larger when it is one's own body: see `OWN` in game/game.ts. */
+const OWN = 1.045;
+
+/** A point beside a bench: `f` metres ahead of its middle and `w` to the right, seen by whoever sits there. */
+const at = (b: Bench, f: number, w: number): [number, number] => [b.x - sin(b.yaw) * f + cos(b.yaw) * w, b.z - cos(b.yaw) * f - sin(b.yaw) * w];
+const wrap = (a: number) => Math.atan2(sin(a), cos(a));
+
+let now: Rest | null = null;
+const more: Bench[] = [];
+
+/** The bench the player sits on: its middle, which way one looks from it, and for how long, or null. The seconds count from the moment they sit. */
+export function sitting(g: Game): { x: number; z: number; yaw: number; seconds: number } | null { return now && g.act === now.act && now.t > 0 ? { x: now.b.x, z: now.b.z, yaw: now.b.yaw, seconds: now.t } : null; }
+
+/** Benches that a module brings along: one mesh for all of a call, so they should stand close together. x, z, and which way one looks who sits there.
+ *  `up`: on the bridge or platform over the spot, not on the ground. A bench of the map is turned with `g.world.face(x, z, yaw)`. */
+export function bench(g: Game, id: string, list: [x: number, z: number, yaw: number][], up = false) {
+  g.sites.add({ id: `bench:${id}`, x: list[0][0], z: list[0][1], r: 200, build() {
+    const S = new Shape(), W = g.world, mine = list.map(([x, z, yaw]): Bench => ({ x, z, yaw, y: up ? W.floor(x, z, 1e4).y : W.surface(x, z).y })), posts: Post[] = [];
+    for (const b of mine) { drawBench(S.at(b.x, b.y, b.z, b.yaw + PI / 2)); for (const w of PLACES) { const [x, z] = at(b, 0, w); posts.push({ x, z, r: 0.24, y0: b.y - 0.1, y1: b.y + SEAT }); } }
+    more.push(...mine);
+    return { root: solid(S), solids: { posts }, dispose: () => { for (const b of mine) more.splice(more.indexOf(b), 1); } };
+  } });
+}
+
+export function benches(g: Game) {
+  const W = g.world, lists = new Map<Chunk, Bench[]>();
+  for (const [x, z, deg] of WATERSIDE) W.face(x, z, (deg * PI) / 180);
+  // These seven stand on bridges of The 606. The map would put them on the street below, so they are left out there.
+  bench(g, '606a', [[-2496.9, 634.2, PI], [-2494.9, 634.2, PI]], true); bench(g, '606b', [[-2278.4, 643.2, PI], [-2278.4, 653, 0], [-2278.4, 657.2, 0]], true); bench(g, '606c', [[-2179.3, 650.1, PI], [-2177.3, 650.1, PI]], true);
+  W.onChunk.push((c, on) => {
+    if (!on) { lists.delete(c); return; }
+    const { px, py, pt, pa } = c.raw, q = W.man.chunk / 65535, l: Bench[] = [];
+    for (let i = 0; i < (pt?.length ?? 0); i++) if (pt[i] === P.BENCH) { const x = c.x0 + px[i] * q, z = c.z0 + py[i] * q; l.push({ x, z, y: c.H.at(px[i] * q, py[i] * q) + 0.12, yaw: wrap((pa[i] / 128) * PI - PI / 2) }); }
+    if (l.length) lists.set(c, l);
+  });
+
+  /** Room for a person: no water, no wall, no trunk, nobody there already. */
+  const room = (x: number, z: number, y: number, r: number) => { if (W.surface(x, z).water) return false; const p = W.collision.resolve(x, z, y, y + 1.7, r, 0.55); return !p.hx && !p.hz && abs(W.floor(x, z, y + 0.55).y - y) < 0.5; };
+  const fits = ({ b, w }: Place) => room(...at(b, -0.03, w), b.y, 0.16) && room(...at(b, FRONT, w), b.y, 0.2);
+  /** The corners to go round, from where the player stands to the front of the place. Null if there is no way. */
+  const way = ({ b, w }: Place, x: number, z: number): [number, number][] | null => {
+    const dx = x - b.x, dz = z - b.z, f = -sin(b.yaw) * dx - cos(b.yaw) * dz, s = cos(b.yaw) * dx - sin(b.yaw) * dz, goal = at(b, FRONT, w);
+    if (f > 0.1 || (abs(s) > 1.1 && f > -0.3)) return [goal];
+    for (const k of s < 0 ? [-1, 1] : [1, -1]) { const c = at(b, 0.05, k * 1.3); if (room(...c, b.y, 0.25)) return [...(f < -0.3 && abs(s) < 1.2 ? [at(b, -0.62, k * 1.25)] : []), c, goal]; }
+    return null;
+  };
+
+  /** The nearest place that can be had from here. */
+  const look = (): Place | null => {
+    const p = g.player;
+    if (g.act || !g.garage.walking || p.swimming || !g.settled) return null;
+    const l: [number, Place][] = [];
+    const ask = (b: Bench) => { if (abs(b.x - p.x) + abs(b.z - p.z) < 3 && abs(b.y - p.y) < 0.7) for (const w of PLACES) { const [x, z] = at(b, 0, w), d = hypot(p.x - x, p.z - z); if (d < REACH) l.push([d, { b, w }]); } };
+    for (const c of lists.values()) c.forEach(ask);
+    more.forEach(ask);
+    return l.sort((a, b) => a[0] - b[0]).find(([, q]) => fits(q) && way(q, p.x, p.z))?.[1] ?? null;
+  };
+  let near: Place | null = null, wait = 0;
+  g.each.push((dt) => {
+    if ((wait -= dt) <= 0) { wait = 0.5; near = look(); }
+    if (!near || g.act || !g.garage.walking) return;
+    const [x, z] = at(near.b, 0, near.w), d = hypot(g.player.x - x, g.player.z - z), place = near;
+    if (d < REACH + 0.1) g.prompts.offer({ label: 'Sit down', dist: d + 0.45, act: () => sit(place) });
+  });
+
+  function sit(place: Place) {
+    const p = g.player, { b, w } = place, path = way(place, p.x, p.z), [X, Z] = at(b, FRONT, w), A = g.avatar, R = A.root;
+    if (!path) return;
+    const floor = (x: number, z: number) => W.floor(x, z, b.y + 0.55).y, ground = (floor(...at(b, FRONT + 0.1, w - 0.1)) + floor(...at(b, FRONT + 0.1, w + 0.1))) / 2;
+    // Where the ground falls away in front of it, the feet hang.
+    const h = Math.round(min(0.6, max(0.36, b.y + SEAT - ground)) * 50) / 50, sole = b.y + SEAT - h, down = sitDown(h), up = standUp(h);
+    // How one sits, seen from the place where one has stood: the hips are 36 cm behind it, the feet have not moved.
+    const back = (v: [number, number, number]): [number, number, number] => [v[0] - 0.36, v[1], v[2]], s = seated(h, 0.05, 0.47), rest: Pose = { ...s, hip: back(s.hip), hands: [back(s.hands[0]), back(s.hands[1])], feet: [back(s.feet[0]), back(s.feet[1])] };
+    let does: 'go' | 'down' | 'sit' | 'up' = 'go', t = 0, x = R.position.x, z = R.position.z, y = p.y, yaw = R.rotation.y - PI / 2, goes = 0, leaving = false, looks = false;
+    const neck: [number, number, number] = [0, 0, 0], seen = [p.yaw, p.pitch], from: [number, number] = [p.x, p.z];
+    p.autoRun = false; p.vx = p.vy = p.vz = 0;
+    near = null;
+    /** The camera goes with the neck of the figure: through one's own eyes 13 cm before and 17 cm above it, a little more when one stands. */
+    const eyes = () => {
+      const n = A.joint('neck', neck), f = g.first ? n[0] * OWN + 0.13 : A.body.hips[0];
+      p.x = x - sin(yaw) * f; p.z = z - cos(yaw) * f; p.y = y; p.eyeY = y + (g.first ? n[1] * OWN + 0.17 + 0.037 * min(1, max(0, (n[1] - 1.05) / 0.34)) : n[1] + 0.27);
+    };
+    /** On one's feet in front of the bench, wherever one was in all this; or where one came from, if something has been put there meanwhile. */
+    const off = () => {
+      if (now === me) now = null;
+      if (does !== 'go' && A.body.hips[1] < 0.72) { p.x = x; p.z = z; }
+      if (does !== 'go' && !room(p.x, p.z, y, 0.26)) [p.x, p.z] = from;
+      p.y = floor(p.x, p.z); p.vx = p.vy = p.vz = 0;
+    };
+    const act: Act = {
+      title: 'Bench', keys: [E('Stand up'), VIEW], easy: true, own: true,
+      update: (dt) => {
+        const I = g.input, step = hypot(...I.move()) > 0.3 || I.hit('Space');
+        // The view turns along on the way down, until the player looks somewhere themselves.
+        if (abs(p.yaw - seen[0]) + abs(p.pitch - seen[1]) > 0.004) looks = true;
+        if (!looks && !leaving && (does === 'go' || does === 'down')) { const q = wrap(b.yaw - p.yaw) * (1 - Math.exp(-4 * dt)); p.yaw += max(-3 * dt, min(3 * dt, q)); p.pitch += (-0.05 - p.pitch) * (1 - Math.exp(-3 * dt)); }
+        seen[0] = p.yaw; seen[1] = p.pitch;
+        if (I.hit('KeyE') || step) { I.eat('KeyE'); I.eat('Space'); leaving = true; }
+        if (does === 'go') {
+          if (leaving) { off(); g.act = null; return; }
+          // Along the corners; the last bit one turns round.
+          for (let left = PACE * dt; left > 0 && path.length;) { const [u, v] = path[0], d = hypot(u - x, v - z); if (d <= left) { [x, z] = path.shift()!; left -= d; } else { goes = Math.atan2(x - u, z - v); x += ((u - x) / d) * left; z += ((v - z) / d) * left; left = 0; } }
+          y = floor(x, z);
+          const d = hypot(X - x, Z - z), turn = wrap((path.length && d > 0.55 && path.length > 1 ? goes : b.yaw) - yaw), a = max(-SPIN * dt, min(SPIN * dt, turn));
+          yaw += a;
+          if (!path.length && abs(turn) < 0.04) { does = 'down'; t = 0; yaw = b.yaw; y = sole; audio.play('mount', 0.4); }
+        } else if (does === 'down') {
+          t += dt * (leaving ? -1.6 : HURRY);
+          if (t <= 0) { off(); g.act = null; return; }
+          if (t >= down.length) { does = 'sit'; me.t = 1e-6; }
+        } else if (does === 'sit') {
+          me.t += dt;
+          if (leaving) { does = 'up'; t = 0; audio.play('mount', 0.4); }
+        } else {
+          t += dt * (step ? 1.8 : HURRY);
+          // The feet carry again: from here on it is walking.
+          if (t >= (step ? 0.86 : up.length)) { off(); g.act = null; return; }
+        }
+        eyes();
+      },
+      pose: (dt) => {
+        R.visible = true; R.position.set(x, y, z); R.rotation.set(0, yaw + PI / 2, 0); R.scale.setScalar(g.first ? OWN : 1);
+        if (does === 'go') A.update(dt, 'stand', 0, {});
+        else if (does === 'sit') {
+          // Looks where the player looks, as far as a neck goes, and is never quite still.
+          const q = wrap(p.yaw - yaw);
+          rest.face = abs(q) < 1.9 ? max(-1.1, min(1.1, q)) : 0; rest.look = max(-0.4, min(0.5, -p.pitch * 0.8)); rest.lean = -0.05 + 0.012 * sin(me.t * 0.7); rest.tilt = 0.03 * sin(me.t * 0.31);
+          A.update(dt, 'ride', 0, { pose: rest });
+        } else A.update(dt, 'ride', 0, { motion: { motion: does === 'down' ? down : up, t } });
+      },
+      cancel: off,
+    }, me: Rest = { b, w, t: 0, act };
+    now = me;
+    g.act = act;
+  }
+}
