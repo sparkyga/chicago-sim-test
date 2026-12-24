@@ -189,7 +189,7 @@ export function bottle(g: Game) {
     }
     g.ambience.hush = s.first ? min(1, max(g.ambience.hush, s.t / 1.5)) : 0;
     const [k, side] = lamp(s.s, s.t);
-    light!.show(k, s.way, side, g.stage.camera.position, g.stage.renderer.domElement.height || 720);
+    light!.show(k, s.way, side, g.stage.camera.position, g.stage.renderer.domElement.height || 720, g.stage.renderer.getPixelRatio?.() || 1);
     if (s.t > s.s.end + (s.first ? 6 : 0.5)) { if (s.first) win(); else { stopShow(); stamp(g.store, 'bottle:blinked'); } }
   };
   /** At the water, by night, where one can see far, looking across. */

@@ -33,7 +33,7 @@ class Torch {
 /** Standing at the water with the lamp in hand; `up` 1 holds it out, 0 lets it hang. */
 const POSE = (up: number, t: number): Pose => ({
   hip: [0, HIP, 0.008 * sin(t * 0.7)], lean: 0.02, twist: 0.10 * up, look: 0,
-  hands: [[0.05 + 0.40 * up, 0.86 + 0.42 * up, 0.27 - 0.10 * up], [0.05, 0.86, -0.26]], bar: [[0.35 + 0.65 * up, -0.9 + 0.93 * up, 0], null], palm: [null, null], grip: [0.92, 0.3],
+  hands: [[0.05 + 0.46 * up, 0.86 + 0.55 * up, 0.27 - 0.09 * up], [0.05, 0.86, -0.26]], bar: [[0.35 + 0.65 * up, -0.9 + 0.93 * up, 0], null], palm: [null, null], grip: [0.92, 0.3],
   feet: [[-0.06, ANKLE, 0.12], [0.08, ANKLE, -0.12]], toe: [0, 0],
 });
 

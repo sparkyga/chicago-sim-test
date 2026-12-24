@@ -42,7 +42,7 @@ export function lamp(s: Signal, t: number): [number, number] {
 export class Lamp {
   readonly root = new THREE.Group();
   private dot: THREE.Mesh; private path: THREE.Mesh;
-  private u = { uK: { value: 0 }, uH: { value: 800 }, uFog: U.uFog, uTime: U.uTime };
+  private u = { uK: { value: 0 }, uH: { value: 800 }, uDots: { value: 1 }, uFog: U.uFog, uTime: U.uTime };
   /** How bright it is now, 0 to 1. */
   k = 0;
 
@@ -50,8 +50,8 @@ export class Lamp {
     const mat = (vertexShader: string, fragmentShader: string, more: object = {}) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: this.u, vertexShader, fragmentShader, ...more });
     // A tenth of the haze reaches it: it is there because it has to be.
     this.dot = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat(
-      `uniform float uK, uH; uniform vec2 uFog; varying vec2 q; varying float a;
-       void main() { vec4 p = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); float d = max(1.0, -p.z), px = projectionMatrix[1][1] * uH * 0.5 / d, s = clamp(uH * 0.0185, 11.0, 30.0) / px;
+      `uniform float uK, uH, uDots; uniform vec2 uFog; varying vec2 q; varying float a;
+       void main() { vec4 p = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); float d = max(1.0, -p.z), px = projectionMatrix[1][1] * uH * 0.5 / d, s = clamp(uH * 0.0185, 11.0 * uDots, 30.0 * uDots) / px;
          q = position.xy; p.xy += position.xy * s; a = uK * mix(1.0, exp(-max(0.0, d - uFog.x) * uFog.y), 0.1); gl_Position = projectionMatrix * p; }`,
       `varying vec2 q; varying float a;
        void main() { float r = length(q), core = smoothstep(0.155, 0.06, r), near = pow(max(0.0, 1.0 - r / 0.42), 3.0), wide = pow(max(0.0, 1.0 - r), 4.0);
@@ -72,12 +72,12 @@ export class Lamp {
     this.root.visible = false;
   }
 
-  /** Shine: how bright, which way (see `across`) and how many degrees to the side of that, as seen from `eye` on a picture `h` pixels high. */
-  show(k: number, way: number, side: number, eye: THREE.Vector3, h: number) {
+  /** Shine: how bright, which way (see `across`) and how many degrees to the side of that, as seen from `eye` on a picture `h` pixels high, `dots` of them to one of the screen's own: on a phone held sideways it would be lost otherwise. */
+  show(k: number, way: number, side: number, eye: THREE.Vector3, h: number, dots = 1) {
     this.k = k; this.root.visible = k > 0.003;
     if (!this.root.visible) return;
     const a = way + (side * PI) / 180;
-    this.u.uK.value = k; this.u.uH.value = h;
+    this.u.uK.value = k; this.u.uH.value = h; this.u.uDots.value = dots;
     this.dot.position.set(eye.x + cos(a) * FAR, eye.y + FAR * Math.tan((UP * PI) / 180), eye.z + sin(a) * FAR);
     this.path.position.set(eye.x, 0.05, eye.z); this.path.rotation.y = -a - PI / 2;
   }
