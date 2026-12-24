@@ -90,14 +90,19 @@ export class Eye {
     const at = this.at;
     {
       // Never inside one of our own houses, and over a car; a wall right behind lets it rise over the head instead.
-      const hx = me.x + cos(yaw) * 0.25, hz = me.z - sin(yaw) * 0.25, hy = this.lift + 1.5; let d = this.dist;
-      for (let q = 0.6; q <= this.dist + 0.25; q += 0.15) { const k = q / this.dist; if (this.block.shuts(hx - fx * q, hy + (this.lift + this.up - hy) * k, hz - fz * q, false)) { d = max(0.9, q - 0.45); break; } }
+      const hx = me.x + cos(yaw) * 0.25, hz = me.z - sin(yaw) * 0.25, hy = this.lift + 1.5;
+      const free = (x: number, z: number) => { for (let q = 0.6; q <= this.dist + 0.25; q += 0.15) if (this.block.shuts(x - fx * q, hy + ((this.lift + this.up - hy) * q) / this.dist, z - fz * q, false)) return max(0.9, q - 0.45); return this.dist; };
+      // What it would run into a quarter of a second from now counts already: it comes closer in time, and never at a jump.
+      const want = min(free(hx, hz), free(hx + me.vx * 0.25, hz + me.vz * 0.25)); this.room = this.fresh ? want : want < this.room ? max(want, this.room - 14 * dt) : min(want, this.room + 6 * dt);
+      const d = min(this.room, this.dist);
       const near = 1 - d / this.dist, X = hx - fx * d, Z = hz - fz * d, Y = mix(hy, this.lift + this.up, d / this.dist) + near * 0.9;
       // Out of the gap between two houses: a step to the side, a small one on an upright screen, or the figure would be gone.
       let side = 0; if (this.block.narrow(X, Y, Z)) for (const s of tall ? [0.5, -0.5] : [0.6, -0.6, 1.2, -1.2, 1.8, -1.8, 2.4, -2.4]) if (!this.block.narrow(X + cos(yaw) * s, Y, Z - sin(yaw) * s)) { side = s; break; }
       this.shift = this.fresh ? side : this.shift + (side - this.shift) * (1 - exp(-7 * dt));
       at.set(X + cos(yaw) * this.shift, Y, Z - sin(yaw) * this.shift);
-      for (const c of this.block.cars) if (on(c, at.x, at.z, 0.3)) at.y = max(at.y, c.top + 0.4);
+      // Over the roof of a car it rises, as it does everything, at a speed.
+      let roof = 0; for (const c of this.block.cars) if (on(c, at.x, at.z, 0.6)) roof = max(roof, c.top + 0.4 - at.y);
+      this.lid = this.fresh ? roof : this.lid + clamp(roof - this.lid, -5 * dt, 9 * dt); at.y += this.lid;
     }
 
     // ---- how high, and how wide ----
@@ -124,6 +129,10 @@ export class Eye {
     return this.fov;
   }
   private rise = 0; private shift = 0;
+  /** How far back there is room for it. */
+  private room = 3.6;
+  /** How much higher it is because of a car below it. */
+  private lid = 0;
 
   /** Whoever has it is looked at from the front for a second. */
   private face(R: Round, cam: THREE.PerspectiveCamera) {

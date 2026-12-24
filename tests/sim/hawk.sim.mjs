@@ -65,11 +65,12 @@ for (const p of PLACES) {
     t.ok(worst < 9 && (p !== PLACES[0] /* nobody parks along the ballpark on Sheffield Avenue */ || (vaults > 2 && R.block.cars.length > 7 && R.block.cars.every((c) => c.cabin && c.top > c.hood + 0.4))) && !W.collision.blocked(m.x, m.z, m.y + 0.8, m.y + 1.6), `five minutes of running about: never longer than ${f1(worst)} s in one place, ${vaults} jumps over ${R.block.cars.length} cars`); }
 }
 
-// Two hedges on Sheffield Avenue leave half a metre between them, too little for anybody. Whoever runs into that from either end comes out again on the side where it goes on.
+// Two hedges that leave half a metre between them, too little for anybody, as there once were on Sheffield Avenue. Whoever runs into that from either end comes out again on the side where it goes on.
 {
-  const p = PLACES[1], out = []; await s.put(p.start[0], p.start[1], 0); const R = new Round(W, p, [0, 0], rnd), m = R.me, near = R.block.hedges.filter((f) => abs(f.ax + 349.6) < 1 && f.minZ > -3153 && f.maxZ < -3110);
-  for (const [x, z, dz] of [[-349.75, -3147.5, 1], [-349.9, -3142.9, -1]]) { m.stand(); m.x = x; m.z = z; m.y = W.surface(x, z).y; for (let i = 0; i < 150; i++) m.step(1 / 60, 0, dz); out.push((m.z - z) * dz); }
-  t.ok(near.length === 2 && min(...out) > 4, `between two hedges nobody is wedged: ${out.map(f1).join(' and ')} m on after 2.5 s`);
+  const p = PLACES[1], out = []; await s.put(p.start[0], p.start[1], 0); const y = W.surface(-357, -3145).y, seg = (ax, az, bx, bz) => ({ ax, az, bx, bz, y0: y - 0.3, y1: y + 1.3, minX: min(ax, bx), maxX: max(ax, bx), minZ: min(az, bz), maxZ: max(az, bz) });
+  const own = { prisms: [], segs: [seg(-356.05, -3117.96, -356.6, -3146.3), seg(-357.1, -3143.74, -357.12, -3151.94)], posts: [] }; W.collision.add(own); const R = new Round(W, p, [0, 0], rnd), m = R.me, near = R.block.hedges.filter((f) => own.segs.includes(f));
+  for (const [x, z, dz] of [[-356.75, -3147.5, 1], [-356.9, -3142.9, -1]]) { m.stand(); m.x = x; m.z = z; m.y = W.surface(x, z).y; for (let i = 0; i < 150; i++) m.step(1 / 60, 0, dz); out.push((m.z - z) * dz); }
+  W.collision.remove(own); t.ok(near.length === 2 && min(...out) > 4, `between two hedges nobody is wedged: ${out.map(f1).join(' and ')} m on after 2.5 s`);
 }
 
 // The street, with cars and people in it that would like to go on.
