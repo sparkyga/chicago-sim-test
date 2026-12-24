@@ -38,12 +38,13 @@ Pictures: `records-eight.jpg` (each place by day, at night, in snow), `records-e
 - `g.music.unlock(id, false)`: found, but do not play it, something in the world does. `new Deck(base, wanted, through)`: filters on the way out. `Speaker` is a loudspeaker anywhere.
 - `g.animals.guests`: animals of a quest, drawn at every setting of life. `critter.also`: a posture on top of its mood.
 - The Lily Pool (`exteriors/lilypool.ts`) leaves the way of the raft free of lilies. Its water lies 6 cm over that of the map, and `LEVEL` in `pool.ts` has to follow if that changes.
+- **For the lead:** the new `soft` posts let the player through a trunk that closes a gap, and did the same with people in narrow places (Nadia at the book cart). `Locals.body` says `soft: false` now. Whoever makes a post for a person by hand has to say so too.
 - `plays(g, local, busy)` in `records/things.ts`: a local who acts a part and does not get the new manners.
 - The speech marks over people are gone during an act with `music: 'none'`.
 
 ## Tests
 
-On the last code, with the common branch as of this morning (20 commits after the green pond and the new house fronts) merged:
+The full set ran on 008fe8f, with the common branch of 10:10 UTC merged. After that 124 more commits of the common branch came in; on that last state `records`, `recordsback`, `visit`, `people`, `pins`, `fronts`, `music`, `meet-shows`, tsc and the data tests were run again and pass, the rest was not.
 
 - `npx tsc --noEmit` clean, data tests 15 of 15.
 - All 124 headless suites were run once on this state: 120 pass. Of the other four, `odds` passed when repeated. `benches` (benches on The 606 and at South Pond), `green` (corners of gardens on alleys) and `traffic` (one car that stops too hard, at another place each time) also failed on a copy of the common branch without my work, at an earlier commit (a8989164).
