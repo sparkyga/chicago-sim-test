@@ -144,7 +144,7 @@ export class Finder {
     this.router.ask(this.way, from, [x, z], (l) => { this.course = l ? new Course(l) : null; if (this.course) { this.course.under = this.router.under(l!); this.course.tail = this.tail(this.course, x, z); this.was = 0; this.course.follow(this.g.player.x, this.g.player.z); this.lead(this.course, this.way === 'foot' || this.way === 'bike' || this.way === 'car'); } if (!l) this.none = `${from[0]} ${from[1]}`; this.onRoute(); });
   }
   /** How much of a line leads on from the last square one can stand on. */
-  private tail(c: Course, x: number, z: number) { const S = this.router.scout, k = c.under[c.under.length - 1], L = c.line, [a, b] = L[L.length - 2]; return k === undefined || Math.hypot(S.x(k) - x, S.z(k) - z) < 9 ? 0 : Math.hypot(a - x, b - z); }
+  private tail(c: Course, x: number, z: number) { if (c.line.length < 2) return 0; const S = this.router.scout, k = c.under[c.under.length - 1], L = c.line, [a, b] = L[L.length - 2]; return k === undefined || Math.hypot(S.x(k) - x, S.z(k) - z) < 9 ? 0 : Math.hypot(a - x, b - z); }
   /** Look for the way to a spot that is only being looked at. Gives null where there is none, as on the lake for somebody on foot. */
   probe(s: Spot, done: (l: Line | null) => void) { const P = this.g.player, t = doorstep(s)!; this.router.ask(this.mode(), [P.x, P.z], [t.x, t.z], done, 'probe'); }
 
