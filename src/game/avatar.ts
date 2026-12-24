@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { Figure } from '../anim/figure';
-import { B, Body, N, type V3 } from '../anim/rig';
+import { B, Body, type V3 } from '../anim/rig';
 import { J, type Part, PARTS } from '../anim/skin';
-import { ANKLE, cloth, fingers, grab, head, HIP, nudge, pose as solve, reach, read, stand, step, toward, wish, type Pose, type Reach, type Step } from '../anim/solve';
+import { ANKLE, between, cloth, fingers, grab, head, HIP, nudge, pose as solve, reach, read, stand, step, wish, type Pose, type Reach, type Step } from '../anim/solve';
 import type { Look } from '../core/save';
 
 export { ANKLE, HIP, stand, type Pose };
@@ -100,10 +100,7 @@ export class Avatar {
     if (this.fade >= 1) return;
     this.fade = min(1, this.fade + dt / this.over);
     const k = this.fade * this.fade * (3 - 2 * this.fade), b = this.body, w = this.was;
-    if (k >= 1) return;
-    for (let i = 0; i < 3; i++) b.hips[i] = w.hips[i] + (b.hips[i] - w.hips[i]) * k;
-    for (let i = 0; i < N * 4; i += 4) toward(b.q, w.q, b.q, k, i, i, i);
-    b.solve();
+    if (k < 1) between(w, b, b, k);
   }
 
   /** Fingers, cloth, eyes, and off to the graphics card. */

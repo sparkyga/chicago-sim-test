@@ -49,6 +49,6 @@ export function batter(t: number, height: number, turn: number, clock: number, h
 /** Halfway from one way of standing to another. */
 export function between(p: Pose, q: Pose, k: number): Pose {
   if (k >= 1) return q;
-  const m = (a = 0, b = 0) => mix(a, b, k), B: [V, V] = [[-1, -0.55, 0.4], [-1, -0.55, -0.4]], P = p.bend ?? B, Q = q.bend ?? B;
+  const m = (a = 0, b = 0) => mix(a, b, k), B: [V, V] = [[-1, -0.55, 0.4], [-1, -0.55, -0.4]], P = [p.bend?.[0] ?? B[0], p.bend?.[1] ?? B[1]], Q = [q.bend?.[0] ?? B[0], q.bend?.[1] ?? B[1]];
   return { hip: v3(p.hip, q.hip, k), lean: m(p.lean, q.lean), twist: m(p.twist, q.twist), look: m(p.look, q.look), face: m(p.face, q.face), hands: [v3(p.hands[0], q.hands[0], k), v3(p.hands[1], q.hands[1], k)], feet: [v3(p.feet[0], q.feet[0], k), v3(p.feet[1], q.feet[1], k)], toe: [m(p.toe?.[0], q.toe?.[0]), m(p.toe?.[1], q.toe?.[1])], bend: [v3(P[0], Q[0], k), v3(P[1], Q[1], k)] };
 }

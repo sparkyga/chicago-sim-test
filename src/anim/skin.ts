@@ -153,13 +153,15 @@ export class Skin {
   part: Part = 'torso'; color = 0xffffff; m = 0;
   /** Mirrored things are wound the other way round. */
   flip = false;
+  /** A number to write in place of the part, for skins that have things to put on and off instead of parts to hide. */
+  zone = -1;
   get n() { return this.pos.length / 3; }
 
   /** A new corner. Its normal comes later from `smooth`. */
   put(p: V3, [j, w]: Weight) {
     this.pos.push(p[0], p[1], p[2]); this.nrm.push(0, 0, 0);
     this.col.push((this.color >> 16) & 255, (this.color >> 8) & 255, this.color & 255, this.m);
-    this.rig.push(j, HANGS[j], Math.round(Math.min(1, Math.max(0, w)) * 255), PARTS.indexOf(this.part));
+    this.rig.push(j, HANGS[j], Math.round(Math.min(1, Math.max(0, w)) * 255), this.zone < 0 ? PARTS.indexOf(this.part) : this.zone);
     return this.n - 1;
   }
   at(i: number): V3 { return [this.pos[i * 3], this.pos[i * 3 + 1], this.pos[i * 3 + 2]]; }
@@ -207,7 +209,7 @@ export class Skin {
 
   /** Take over what was drawn with a Shape: in the frame of a joint, or, without one, in the frame of the figure. */
   shape(S: Shape, part: Part, w: Weigh, joint = -1) {
-    const g = S.done(), v = this.n, a = joint < 0 ? 0 : OUT[joint], c = Math.cos(a), s = Math.sin(a), k = PARTS.indexOf(part);
+    const g = S.done(), v = this.n, a = joint < 0 ? 0 : OUT[joint], c = Math.cos(a), s = Math.sin(a), k = this.zone < 0 ? PARTS.indexOf(part) : this.zone;
     for (let i = 0; i < g.pos.length / 3; i++) {
       const [x, y, z] = [g.pos[i * 3], g.pos[i * 3 + 1], g.pos[i * 3 + 2]], p: V3 = joint < 0 ? [x, y, z] : put(joint, x, y, z), [j, q] = w(p), [nx, ny, nz] = [g.nrm[i * 4] / 127, g.nrm[i * 4 + 1] / 127, g.nrm[i * 4 + 2] / 127];
       this.pos.push(...p); this.nrm.push(nx, ny * c - nz * s, ny * s + nz * c);

@@ -7,14 +7,13 @@ import { FRESH } from '../../src/core/save';
 import * as avatar from '../../src/game/avatar';
 import { EMOTES } from '../../src/game/emotes';
 import { VEHICLES } from '../../src/game/vehicles';
-import { WEAR } from '../../src/render/people';
 import { Figure } from '../../src/anim/figure';
 import { doll } from './doll.mjs';
 import { Canvas, seen, SIDES, triangles } from './draw.mjs';
-import { MODES, oldPerson, pace } from './people-v1.mjs';
+import { filmed, MODES } from './folk.mjs';
 
 const { B, Body } = rig, { Avatar } = avatar, args = process.argv.slice(2), file = args.shift(), list = [], FPS = 60;
-const opt = { n: '8', size: '130x210', zoom: '1', from: '0', slow: '1', ghost: '0', cols: '1' }, FLAGS = ['--trail', '--go', '--numbers', '--doll'];
+const opt = { n: '8', size: '130x210', zoom: '1', from: '0', slow: '1', ghost: '0', cols: '1' }, FLAGS = ['--trail', '--go', '--numbers', '--doll', '--far'];
 while (args.length) { const a = args.shift(); if (FLAGS.includes(a)) opt[a.slice(2)] = true; else if (a.startsWith('--')) opt[a.slice(2)] = args.shift(); else list.push(a); }
 const [W, H] = opt.size.split('x').map(Number), n = opt.at ? opt.at.split(',').length : Number(opt.n), sides = (opt.sides ?? (opt.sheet ? 'quarter' : 'side,quarter')).split(','), look = { ...FRESH.look, ...(opt.look ? (0, eval)(`(${opt.look})`) : {}) };
 for (const s of sides) if (!SIDES[s]) { console.log(`No side called ${s}. There are: ${Object.keys(SIDES).join(', ')}`); process.exit(1); }
@@ -56,11 +55,7 @@ const kinds = {
     let t = 0, go = 0;
     return { name: 'body', length: 2, get go() { return go; }, step(dt) { const r = f(b, t, dt, B, rig, X, F); b.solve(); if (typeof r === 'number') go = r; t += dt; }, shot() { if (D) D.place(b); else F.set(b); return { T: triangles((D ?? F).root), J: bones(b) }; } };
   },
-  mode(s) {
-    const [m, v] = s.split('@'), V = v === undefined ? (m === 'walk' ? 1.4 : 0) : Number(v), once = v === undefined && ['pitch', 'bat', 'toss'].includes(m), d = { mode: of(MODES, m, 'mode'), phase: 0, speed: V }, folk = { skin: 0xc78a5f, hair: 0x2c1f18, top: 0x4b6f63, low: 0x3d5a80, accent: 0xb5653f, wear: opt.wear ? opt.wear.split(',').reduce((a, k) => a | WEAR[k], 0) : 0 };
-    let t = 0;
-    return { name: `mode:${s}`, length: once ? 1 : m === 'walk' ? 1.2 : 2, go: 0, step(dt) { t += dt; if (once) d.speed = Math.min(1, t); if (m === 'walk') { d.phase = (d.phase + dt * V * pace(V)) % 1; this.go += V * dt; } }, shot: () => oldPerson(d, t, folk) };
-  },
+  mode: (s) => filmed(s, opt),
   async game(s, name = 'game') {
     const { boot } = await import('./boot.mjs'), start = typeof s === 'function' ? s : null, [setup, each] = start ? [] : s.split(';;'), run = start ?? new Function('s', `return (async () => { ${setup} })()`);
     sim ??= await boot({ save: { xp: 1e5, door: true } });

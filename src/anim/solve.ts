@@ -20,7 +20,7 @@ export interface Pose {
   /** The head: looks down, turned to the left, tipped to the right. */
   look?: number; face?: number; tilt?: number;
   /** Which way the elbows point. Left out, they hang where they would on a person. */
-  bend?: [V3, V3];
+  bend?: [V3 | null, V3 | null];
 
   /** The hips rest on something: they stay exactly where `hip` says. */
   seat?: boolean;
@@ -211,6 +211,27 @@ export function step(b: Body, side: 0 | 1, r: Step) {
   about(QA, 0, 0, 1, curl); b.q.set(QA, O * 4); part(b, O);
   if (k < 1) { for (let i = 0; i < 4; i++) toward(b.q, G.q, b.q, k, i * 4, (T + i) * 4, (T + i) * 4); for (let i = T; i <= O; i++) part(b, i); }
 }
+
+/** Put a foot back to a place with a turn of its own, the knee staying on the side where it is now. */
+export function plant(b: Body, side: 0 | 1, at: A3, q: ArrayLike<number>) {
+  const T = side ? B.thighL : B.thighR, S = T + 1, F = T + 2, O = T + 3;
+  for (let i = 0; i < 3; i++) { VF[i] = b.p[T * 3 + i]; VG[i] = at[i]; }
+  // Where the knee is now, seen from the line between hip and foot; a leg that is nearly straight bends the way the thigh is turned.
+  spin(VH, b.w, T * 4, 1, 0, 0);
+  middle(VF, VG, LEG.thigh, LEG.shin, VH, 2.6);
+  cross(T1, VD, VE); QD.set(q as Float64Array);
+  axes(QC, VA, T1); face(b, T, QC); part(b, S, false);
+  axes(QC, VB, T1); face(b, S, QC); part(b, F, false); face(b, F, QD); part(b, O);
+}
+/** A body part of the way from `a` to `b`, written into `o` (which may be one of them) and solved. Feet go straight from where they were to where they will be. */
+export function between(a: Body, b: Body, o: Body, k: number) {
+  for (const i of [0, 1] as const) { const f = i ? B.footL : B.footR; for (let e = 0; e < 3; e++) FEET[i][e] = a.p[f * 3 + e] + (b.p[f * 3 + e] - a.p[f * 3 + e]) * k; toward(TURN[i], a.w, b.w, k, f * 4, f * 4); }
+  for (let i = 0; i < 3; i++) o.hips[i] = a.hips[i] + (b.hips[i] - a.hips[i]) * k;
+  for (let i = 0; i < N * 4; i += 4) toward(o.q, a.q, b.q, k, i, i, i);
+  o.solve();
+  plant(o, 0, FEET[0], TURN[0]); plant(o, 1, FEET[1], TURN[1]);
+}
+const FEET = [vec(), vec()], TURN = [quat(), quat()];
 
 // ----------------------------------------------------------------- whole body --
 /** How much higher the hips are than V1's when somebody stands: legs that carry are nearly straight. */

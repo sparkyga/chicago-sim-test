@@ -7,12 +7,14 @@ import { Shape } from '../world/build/shape';
 import type { V3 } from './rig';
 import { around, BIND, chain, type Field, HIPS, J, melt, onto, put, Skin, soft, SPREAD, stiff, type Weigh, type Weight } from './skin';
 
+/* The shapes below can be made with fewer corners (`plain`) for the people of anim/folk.ts. */
+
 /** The player's body in its clothes, as one skin. Figure space with the arms held out, see skin.ts. Heights of the trunk are measured from the hips. */
 
 const GLOSS = 10, LIT = 12, { sin, cos, abs, min, max, hypot, PI } = Math, TAU = PI * 2;
 
 /** Smooth curve through rows of numbers; the first of each is where it is. */
-function curve(R: number[][]) {
+export function curve(R: number[][]) {
   return (y: number) => {
     let i = 0;
     while (i < R.length - 2 && y > R[i + 1][0]) i++;
@@ -31,10 +33,10 @@ const loft = (R: number[][], k = 1, more = 0): Field => { const c = curve(R); re
 
 const S0 = BIND[J.upperR], D0: V3 = [0, -cos(SPREAD), sin(SPREAD)], V0: V3 = [0, sin(SPREAD), cos(SPREAD)];
 /** A point along the arm that is held out, `s` metres from the shoulder; `u` ahead, `v` away from the body. Side 1 is the right one. */
-const arm = (k: 1 | -1, s: number, u = 0, v = 0): V3 => [u, S0[1] + D0[1] * s + V0[1] * v, k * (S0[2] + D0[2] * s + V0[2] * v)];
+export const arm = (k: 1 | -1, s: number, u = 0, v = 0): V3 => [u, S0[1] + D0[1] * s + V0[1] * v, k * (S0[2] + D0[2] * s + V0[2] * v)];
 
 /** What a shirt does to the body under it. */
-interface Cloth { puff: number; /** Radius of the sleeve at the shoulder, the elbow and the cuff. */ sleeve: [number, number, number]; long: boolean; /** Quilted: how deep. */ quilt?: number; hem?: number; /** Worn inside the trousers. */ tuck?: boolean }
+export interface Cloth { puff: number; /** Radius of the sleeve at the shoulder, the elbow and the cuff. */ sleeve: [number, number, number]; long: boolean; /** Quilted: how deep. */ quilt?: number; hem?: number; /** Worn inside the trousers. */ tuck?: boolean }
 const CLOTH = (t: Item): Cloth => t.id === 'parka' ? { puff: 1.14, sleeve: [0.071, 0.064, 0.052], long: true, quilt: 0.0095, hem: -0.085 } : t.id === 'hoodie' ? { puff: 1.07, sleeve: [0.064, 0.055, 0.045], long: true } : t.id === 'sweater' ? { puff: 1.06, sleeve: [0.063, 0.054, 0.044], long: true } : t.sleeves === 'long' ? { puff: 1, sleeve: [0.06, 0.051, 0.042], long: true } : { puff: 1, sleeve: [0.0605, 0.0625, 0], long: false };
 
 /** Which bones the trunk goes with, by height: hips, spine, chest, and toward the shoulders the collar bones. Below the belt cloth hangs from flaps. */
@@ -57,14 +59,15 @@ function flap(x: number, z: number, w: number): Weight {
 
 /** Shirt, jacket or sweater: the trunk with two holes and the sleeves grown onto them. Gives the numbers of the corners by row and column, from the collar down. */
 export interface Made { rows: number[][]; /** The trunk without its arms, for what is drawn on it. */ trunk: Field }
-export function shirt(S: Skin, color: number, c: Cloth, m = 0, cols = 20, half = 2): Made {
+export function shirt(S: Skin, color: number, c: Cloth, m = 0, plain = false): Made {
+  const cols = plain ? 12 : 20, half = plain ? 1 : 2;
   const [r0, r1, r2] = c.sleeve, el = 0.27, wr = 0.5, side = cols / 4, n = 4 * half + 4, more = (c.puff - 1) * 0.12;
   const sleeveR = (s: number) => (c.long ? (s < el ? r0 + ((r1 - r0) * max(0, s)) / el : r1 + ((r2 - r1) * (s - el)) / (wr - el)) : r0 + ((r1 - r0) * s) / 0.15);
   const arms: Field[] = ([1, -1] as const).map((k) => chain([arm(k, -0.02), arm(k, 0.075), arm(k, el)], [r0 - 0.0145, r0, sleeveR(c.long ? el : 0.15)]));
   const trunk = melt(0.035, loft(TRUNK, 1, more), chain([[-0.004, HIPS + 0.425, -0.165], [-0.004, HIPS + 0.437, 0], [-0.004, HIPS + 0.425, 0.165]], [0.051 + more, 0.064 + more, 0.051 + more])), field = melt(0.035, trunk, ...arms), slim = (y: number) => (c.tuck ? -0.034 * soft(0.13, 0.02, y) : 0);
   const W = trunkWeight(), T = curve(TRUNK), hem = c.hem ?? -0.058;
   // Heights of the rows. The arms leave the trunk between the third and the fifth.
-  const low = [0.345, 0.287, 0.232, 0.18, 0.13, 0.08, 0.03, -0.018].filter((y) => y > hem + 0.02), P: V3[][] = [], ring = (f: (a: number, s: number, c: number) => V3) => P.push(Array.from({ length: cols }, (_, i) => { const a = (i / cols) * TAU; return f(a, sin(a), cos(a)); }));
+  const low = (plain ? [0.345, 0.24, 0.13, 0.03] : [0.345, 0.287, 0.232, 0.18, 0.13, 0.08, 0.03, -0.018]).filter((y) => y > hem + 0.02), P: V3[][] = [], ring = (f: (a: number, s: number, c: number) => V3) => P.push(Array.from({ length: cols }, (_, i) => { const a = (i / cols) * TAU; return f(a, sin(a), cos(a)); }));
   const e = more * 0.6;
   ring((_, s, c) => [0.045 * c + 0.002, HIPS + 0.497 + 0.006 * abs(s) - 0.01 * c, 0.048 * s]);
   ring((_, s, c) => [(0.063 + e) * c - 0.001, HIPS + 0.512 + 0.006 * abs(s) - 0.012 * c, (0.069 + e) * s]);
@@ -88,9 +91,10 @@ export function shirt(S: Skin, color: number, c: Cloth, m = 0, cols = 20, half =
       S.flip = k < 0;
       const at = (mid: number, tilt: number, r: number, w?: Weight) => Array.from({ length: n }, (_, i) => { const a = ((i - 1) / n) * TAU, u = sin(a), s = mid - tilt * u, top = (1 + u) / 2; return S.put(arm(k, s, r * cos(a), r * u), w ?? [up, soft(0.02 - 0.1 * top, 0.11 - 0.01 * top, s)]); });
       S.part = `upper${X}`;
-      const A = at(0.02, 0.045, r0), B = at(0.06, 0.03, sleeveR(0.05)); free.push(...A, ...B);
-      const rings = [L, A, B, at(0.102, 0.015, sleeveR(0.1))];
-      if (!c.long) rings.push(at(0.152, 0, sleeveR(0.152), [up, 1]), at(0.14, 0, sleeveR(0.15) - 0.01, [up, 1]), at(0.128, 0, 0.04, [up, 1]));
+      const A = at(0.02, 0.045, r0), B = plain ? [] : at(0.06, 0.03, sleeveR(0.05)); free.push(...A, ...B);
+      const rings = plain ? [L, A, at(0.075, 0.025, sleeveR(0.07))] : [L, A, B, at(0.102, 0.015, sleeveR(0.1))];
+      if (plain) rings.push(at(0.155, 0, sleeveR(0.152), [up, 1]), at(0.135, 0, 0.036, [up, 1]));
+      else if (!c.long) rings.push(at(0.152, 0, sleeveR(0.152), [up, 1]), at(0.14, 0, sleeveR(0.15) - 0.01, [up, 1]), at(0.128, 0, 0.04, [up, 1]));
       else {
         const q = (s: number) => (c.quilt ? c.quilt * (Math.round((s - 0.12) / 0.045) % 2 ? 0.75 : -0.75) : 0);
         for (const s of [0.155, 0.205, 0.24, 0.27, 0.3, 0.335, 0.375, 0.42, 0.465]) { S.part = s < el + 0.01 ? `upper${X}` : `fore${X}`; rings.push(at(s, 0, sleeveR(s) + (s > 0.2 && s < 0.34 ? 0 : q(s)) + 0.003 * soft(0.05, 0, abs(s - 0.36)), s < 0.2 ? [up, 1] : [fo, soft(el - 0.055, el + 0.055, s)])); }
@@ -109,10 +113,10 @@ export function shirt(S: Skin, color: number, c: Cloth, m = 0, cols = 20, half =
 }
 
 /** Trousers down to `end` below the hips, as one piece with both legs. `wide` around the legs, `over` around the shirt that is tucked into them. */
-function trousers(S: Skin, color: number, end: number, wide = 0, over = 0) {
-  const cols = 16, n = 12, form = SEAT.map(([y, a, b, c]) => { const q = over * soft(-0.16, 0.04, y); return [y, a + q, b + q, c]; }), bulk = loft(form), leg = ([1, -1] as const).map((k) => chain([[0, HIPS, 0.085 * k], [0.002, HIPS - 0.1, 0.086 * k], [0.002, HIPS - 0.2, 0.086 * k], [0.003, HIPS - 0.43, 0.085 * k], [-0.006, HIPS - 0.56, 0.085 * k], [0, HIPS - 0.86, 0.085 * k]], [0.076, 0.083, 0.078, 0.0625, 0.0635, 0.0585].map((r, i) => r + wide * [0, 0.25, 0.8, 1, 1, 1][i])));
+export function trousers(S: Skin, color: number, end: number, wide = 0, over = 0, m = 0, plain = false) {
+  const cols = plain ? 8 : 16, n = cols / 2 + 4, half = cols / 2, form = SEAT.map(([y, a, b, c]) => { const q = over * soft(-0.16, 0.04, y); return [y, a + q, b + q, c]; }), bulk = loft(form), leg = ([1, -1] as const).map((k) => chain([[0, HIPS, 0.085 * k], [0.002, HIPS - 0.1, 0.086 * k], [0.002, HIPS - 0.2, 0.086 * k], [0.003, HIPS - 0.43, 0.085 * k], [-0.006, HIPS - 0.56, 0.085 * k], [0, HIPS - 0.86, 0.085 * k]], [0.076, 0.083, 0.078, 0.0625, 0.0635, 0.0585].map((r, i) => r + wide * [0, 0.25, 0.8, 1, 1, 1][i])));
   const field = melt(0.03, bulk, ...leg), T = curve(form), all: number[] = [];
-  S.piece('torso', color, 0, () => {
+  S.piece('torso', color, m, () => {
     const f0 = S.idx.length, W: Weigh = ([, Y, z]) => [J[z >= 0 ? 'thighR' : 'thighL'], 0.12 * soft(0.02, 0.09, abs(z)) * soft(0.02, -0.04, Y - HIPS)];
     const ring = (y: number, k = 1) => { const [a, b, o] = T(y); return Array.from({ length: cols }, (_, i): V3 => { const t = (i / cols) * TAU; return [b * cos(t) * k + o, HIPS + y, a * sin(t) * k]; }); };
     const top = [S.ring(ring(0.05, 0.96), () => [J.spine, 0.1]), S.ring(ring(0.02), W), S.ring(ring(-0.025).map((p) => onto(field, p)), W)];
@@ -125,17 +129,17 @@ function trousers(S: Skin, color: number, end: number, wide = 0, over = 0) {
     for (const k of [1, -1] as const) {
       const X = k > 0 ? 'R' : 'L', th = J[`thigh${X}`], sh = J[`shin${X}`], loop = [...Array.from({ length: cols / 2 + 1 }, (_, i) => F[k > 0 ? i : (cols - i) % cols]), ...under];
       S.flip = k < 0;
-      const angle = (i: number) => (i <= 8 ? -45 + 33.75 * i : 225 + 22.5 * (i - 8)) * (PI / 180), rows = [loop], own = leg[k > 0 ? 0 : 1], outer = melt(0.05, bulk, own);
-      const knee = 0.43, list = [0.125, 0.18, 0.25, 0.32, 0.37, 0.405, 0.43, 0.455, 0.49, 0.54, 0.61, 0.69, 0.77].filter((y) => y < end - 0.02);
+      const angle = (i: number) => (i <= half ? -45 + (270 / half) * i : 225 + 22.5 * (i - half)) * (PI / 180), even = (i: number) => (-45 + (360 / n) * i) * (PI / 180), rows = [loop], own = leg[k > 0 ? 0 : 1], outer = melt(0.05, bulk, own);
+      const knee = 0.43, list = (plain ? [0.13, 0.25, 0.385, 0.43, 0.48, 0.6] : [0.125, 0.18, 0.25, 0.32, 0.37, 0.405, 0.43, 0.455, 0.49, 0.54, 0.61, 0.69, 0.77]).filter((y) => y < end - 0.02);
       for (const y of list) {
         S.part = y < 0.15 ? 'torso' : y < knee + 0.01 ? `thigh${X}` : `shin${X}`;
-        const u = soft(0.1, 0.4, y), Q = Array.from({ length: n }, (_, i): V3 => { const a = angle(i) * (1 - u) + (-45 + 30 * i) * (PI / 180) * u; return onto(y < 0.2 && sin(a) > -0.3 ? outer : own, [0.085 * cos(a), HIPS - y, k * (0.086 + 0.078 * sin(a))]); });
+        const u = soft(0.1, 0.4, y), Q = Array.from({ length: n }, (_, i): V3 => { const a = angle(i) * (1 - u) + even(i) * u; return onto(y < 0.2 && sin(a) > -0.3 ? outer : own, [0.085 * cos(a), HIPS - y, k * (0.086 + 0.078 * sin(a))]); });
         for (const p of Q) p[1] = HIPS - y;
         rows.push(S.ring(Q, ([, , z]) => (y < 0.3 ? [th, y < 0.15 ? 0.62 + 0.25 * soft(0.0, 0.08, k * z) : 1] : [sh, soft(knee - 0.07, knee + 0.07, y)])));
       }
       S.part = end > 0.5 ? `shin${X}` : `thigh${X}`;
       // The hem, turned in.
-      for (const [y, d] of [[end, 0.001], [end - 0.014, -0.01], [end - 0.03, end > 0.5 ? -0.03 : -0.034]]) rows.push(S.ring(Array.from({ length: n }, (_, i): V3 => { const a = (-45 + 30 * i) * (PI / 180), p = onto(own, [0.07 * cos(a), HIPS - end, k * (0.085 + 0.07 * sin(a))]), c: V3 = [0, 0, k * 0.085], l = hypot(p[0] - c[0], p[2] - c[2]), f = end > 0.5 ? cos(a) : 0; return [p[0] + ((p[0] - c[0]) / l) * d + (f > 0 ? 0.013 : 0.019) * f, HIPS - y + (f > 0 ? 0.034 : 0.014) * f, p[2] + ((p[2] - c[2]) / l) * d]; }), () => (end > 0.5 ? [sh, 1] : [th, 1])));
+      for (const [y, d] of [[end, 0.001], [end - 0.014, -0.01], [end - 0.03, end > 0.5 ? -0.03 : -0.034]]) rows.push(S.ring(Array.from({ length: n }, (_, i): V3 => { const a = even(i), p = onto(own, [0.07 * cos(a), HIPS - end, k * (0.085 + 0.07 * sin(a))]), c: V3 = [0, 0, k * 0.085], l = hypot(p[0] - c[0], p[2] - c[2]), f = end > 0.5 ? cos(a) : 0; return [p[0] + ((p[0] - c[0]) / l) * d + (f > 0 ? 0.013 : 0.019) * f, HIPS - y + (f > 0 ? 0.034 : 0.014) * f, p[2] + ((p[2] - c[2]) / l) * d]; }), () => (end > 0.5 ? [sh, 1] : [th, 1])));
       S.bands(rows);
       S.flip = false;
     }
@@ -158,17 +162,17 @@ function legs(S: Skin, skin: number, from: number) {
 }
 
 /** A sneaker, drawn from heel to toe. It bends at the ball of the foot. */
-function shoes(S: Skin, upper: number, sole: number, lace: number, bare: boolean, boot = 0) {
+export function shoes(S: Skin, upper: number, sole: number, lace: number, bare: boolean, boot = 0, plain = false) {
   const H = curve([[-0.092, -0.028], [-0.082, 0.012], [-0.06, 0.036], [-0.02, 0.043], [0.03, 0.041], [0.065, 0.027], [0.1, 0.004], [0.13, -0.009], [0.16, -0.018], [0.185, -0.03], [0.199, -0.047]]), w = curve([[-0.092, 0.018], [-0.082, 0.032], [-0.055, 0.041], [0, 0.043], [0.05, 0.046], [0.09, 0.053], [0.12, 0.056], [0.15, 0.052], [0.175, 0.04], [0.19, 0.026], [0.199, 0.012]]);
-  const X0 = [-0.092, -0.08, -0.055, -0.015, 0.03, 0.062, 0.088, 0.105, 0.12, 0.137, 0.16, 0.18, 0.192, 0.199], bend = (j: number, foot: number): Weigh => ([x]) => (x < 0.08 ? [foot, 1] : [j, soft(0.082, 0.15, x)]);
+  const X0 = plain ? [-0.092, -0.065, 0.03, 0.09, 0.125, 0.17, 0.199] : [-0.092, -0.08, -0.055, -0.015, 0.03, 0.062, 0.088, 0.105, 0.12, 0.137, 0.16, 0.18, 0.192, 0.199], bend = (j: number, foot: number): Weigh => ([x]) => (x < 0.08 ? [foot, 1] : [j, soft(0.082, 0.15, x)]);
   for (const k of [1, -1] as const) {
     const X = k > 0 ? 'R' : 'L', foot = J[`foot${X}`], B = bend(J[`toe${X}`], foot), [, y0, z0] = BIND[foot], turn = 0.09, spring = (x: number) => 0.09 * max(0, x - 0.13), P = (x: number, y: number, z: number): V3 => [x * cos(turn) - z * sin(turn) * 1, y0 + y + spring(x), z0 + k * (x * sin(turn) + z * cos(turn))];
     S.flip = k < 0;
     // Upper: an arch over every section.
-    S.piece(`foot${X}`, upper, 0, () => { S.flip = k > 0; const U = S.bands(X0.map((x) => { const h = H(x)[0] + boot * 0.012, b = w(x)[0] + boot * 0.006, n = 7; return S.ring(Array.from({ length: n + 1 }, (_, i) => { const a = -PI * 0.04 + ((i / n) * PI * 1.08), c = cos(a), s = sin(a), y = -0.044 + (h + 0.044) * Math.sign(s) * abs(s) ** 0.8; return P(x, max(y, -0.05), b * Math.sign(c) * abs(c) ** 0.75); }), B); }), false), end = U.length - 1; S.lid([...U[0]].reverse(), P(X0[0] - 0.002, -0.042, 0), [foot, 1]); S.lid(U[end], P(X0[end] + 0.001, -0.05, 0), [J[`toe${X}`], 1]); S.flip = k < 0; });
+    S.piece(`foot${X}`, upper, 0, () => { S.flip = k > 0; const U = S.bands(X0.map((x) => { const h = H(x)[0] + boot * 0.012, b = w(x)[0] + boot * 0.006, n = plain ? 4 : 7; return S.ring(Array.from({ length: n + 1 }, (_, i) => { const a = -PI * 0.04 + ((i / n) * PI * 1.08), c = cos(a), s = sin(a), y = -0.044 + (h + 0.044) * Math.sign(s) * abs(s) ** 0.8; return P(x, max(y, -0.05), b * Math.sign(c) * abs(c) ** 0.75); }), B); }), false), end = U.length - 1; S.lid([...U[0]].reverse(), P(X0[0] - 0.002, -0.042, 0), [foot, 1]); S.lid(U[end], P(X0[end] + 0.001, -0.05, 0), [J[`toe${X}`], 1]); S.flip = k < 0; });
     // Sole: its wall and its underside.
     const edge = (g: number, y: number) => { const L: V3[] = []; for (const x of X0) L.push(P(x, y, w(x)[0] + g)); for (const x of [...X0].reverse()) L.push(P(x, y, -w(x)[0] - g)); return L; }, wall = 0.004 + boot * 0.006;
-    S.piece(`foot${X}`, sole, 0, () => { const a = S.ring(edge(wall - 0.004, -0.0395), B), b = S.ring(edge(wall, -0.046), B), c = S.ring(edge(wall, -0.069), B), d = S.ring(edge(wall - 0.004, -0.075), B), n = X0.length; S.flip = k > 0; S.bands([a, b, c, d]); S.flip = k < 0; for (let i = 1; i < n; i++) S.quad(d[i - 1], d[i], d[2 * n - 1 - i], d[2 * n - i]); });
+    S.piece(`foot${X}`, sole, 0, () => { const a = S.ring(edge(wall - 0.004, -0.0395), B), b = S.ring(edge(wall, -0.046), B), c = S.ring(edge(wall, -0.069), B), d = S.ring(edge(wall - 0.004, -0.075), B), n = X0.length; S.flip = k > 0; S.bands(plain ? [a, c, d] : [a, b, c, d]); S.flip = k < 0; for (let i = 1; i < n; i++) S.quad(d[i - 1], d[i], d[2 * n - 1 - i], d[2 * n - i]); });
     if (lace) { const L = new Shape(); for (const x of bare ? [0.05, 0.074, 0.098] : [0.074, 0.098]) { const h = H(x)[0], g = H(x + 0.01)[0] - H(x - 0.01)[0], t = Math.atan2(g, 0.02), [cx, , cz] = P(x, 0, 0); L.at(0, 0, 0); L.quad([cx - 0.007 * cos(t), y0 + h + 0.0025 - 0.007 * sin(t), cz + 0.02], [cx + 0.007 * cos(t), y0 + h + 0.0025 + 0.007 * sin(t), cz + 0.02], [cx + 0.007 * cos(t), y0 + h + 0.0025 + 0.007 * sin(t), cz - 0.02], [cx - 0.007 * cos(t), y0 + h + 0.0025 - 0.007 * sin(t), cz - 0.02], lace); } S.flip = false; S.shape(L, `foot${X}`, B); }
     S.flip = false;
   }

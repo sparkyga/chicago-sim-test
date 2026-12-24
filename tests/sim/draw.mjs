@@ -23,12 +23,28 @@ export function corners(o) {
   return { P, N };
 }
 
+const HEAD = 200, NAMES = ['cSkin', 'cTop', 'cLow', 'cHair', 'cAcc', 'cSkin', 'cLow'], srgb = (v) => 255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
+/** Everybody in a mesh of render/people.ts, in the world, dressed and bent as the shader does it. Calls `put` with three corners, their normals and a colour. */
+export function crowd(o, put) {
+  const g = o.geometry, A = g.attributes, I = g.index, K = A.pcol, R = A.rig;
+  for (let q = 0; q < g.instanceCount; q++) {
+    const { P, N } = o.userData.instance(q), a = A.at.getW(q) + Math.PI / 2, c = Math.cos(a), s = Math.sin(a), k = A.doing.getY(q), on = Math.round(A.doing.getZ(q)), X = A.at.getX(q), Y = A.at.getY(q), Z = A.at.getZ(q);
+    for (let t = 0; t < I.count; t += 3) {
+      const v = [I.getX(t), I.getX(t + 1), I.getX(t + 2)], z = R.getW(v[0]);
+      if (z && !((on >> (z - 1)) & 1)) continue;
+      const m = Math.round(K.getW(v[0]) * 255), n = m < HEAD ? null : m === 205 && on & 8 ? 'cTop' : m === 206 && on & 256 ? 'cSkin' : NAMES[m - HEAD];
+      put(v.flatMap((i) => [(P[i * 3] * c + P[i * 3 + 2] * s) * k + X, P[i * 3 + 1] * k + Y, (P[i * 3 + 2] * c - P[i * 3] * s) * k + Z]), v.flatMap((i) => [N[i * 3] * c + N[i * 3 + 2] * s, N[i * 3 + 1], N[i * 3 + 2] * c - N[i * 3] * s]), n ? [A[n].getX(q), A[n].getY(q), A[n].getZ(q)].map(srgb) : [K.getX(v[0]) * 255, K.getY(v[0]) * 255, K.getZ(v[0]) * 255]);
+    }
+  }
+}
+
 /** All visible triangles of an object, in the frame `from` (a matrix that takes world places there): places, normals and colours per corner. */
 export function triangles(root, from = new THREE.Matrix4(), out = { V: [], N: [], C: [], both: [] }) {
   root.updateMatrixWorld(true);
   const M = new THREE.Matrix4(), Q = new THREE.Matrix3(), v = new THREE.Vector3();
   root.traverseVisible((o) => {
     const mat = Array.isArray(o.material) ? o.material[0] : o.material;
+    if (o.userData.instance) { M.multiplyMatrices(from, o.matrixWorld); Q.getNormalMatrix(M); crowd(o, (p, n, c) => { for (let e = 0; e < 9; e += 3) { v.set(p[e], p[e + 1], p[e + 2]).applyMatrix4(M); out.V.push(v.x, v.y, v.z); v.set(n[e], n[e + 1], n[e + 2]).applyMatrix3(Q).normalize(); out.N.push(v.x, v.y, v.z); out.C.push(...c); } out.both.push(0); }); return; }
     if (!o.isMesh || !o.geometry?.attributes.position || mat.colorWrite === false || mat.type === 'ShaderMaterial' || mat.opacity < 0.5 || mat.map) return;
     const g = o.geometry, { P, N } = corners(o), I = g.index, n = I ? I.count : g.attributes.position.count, start = g.drawRange.start, end = Math.min(n, start + g.drawRange.count), pc = g.attributes.pcol, base = mat.color ? hex(mat.color.getHex(THREE.SRGBColorSpace)) : [200, 200, 200], dbl = mat.side === THREE.DoubleSide;
     M.multiplyMatrices(from, o.matrixWorld); Q.getNormalMatrix(M);
