@@ -11,7 +11,7 @@ export interface Pose {
   hip: V3;
   /** The trunk: forward, and turned to the left. */
   lean: number; twist?: number;
-  /** The wrists, or, for a hand that grips something, the thing in it. */
+  /** The wrists. For a hand with a `bar` in it the middle of the bar. */
   hands: [V3, V3];
   /** The ankles. ANKLE high a foot stands on the ground. */
   feet: [V3, V3];
@@ -111,7 +111,7 @@ function hang(o: A3, d: A3) {
 /** Wishes for one hand. */
 export interface Reach { at: A3; bend?: A3 | null; swivel?: number; bar?: A3 | null; palm?: A3 | null; tips?: A3 | null; grip?: number; up?: number; fore?: number; /** 0..1 how much of the wish counts. */ k?: number }
 /** From the wrist to the middle of the palm: down the hand, and out of the palm. */
-const PALM = 0.064, DEEP = 0.017, OLD = 0.035;
+const PALM = 0.064, DEEP = 0.017, HOLD = 0.032, OLD = 0.035;
 const G = { q: new Float64Array(16) };
 
 /** Bring a hand to a place. Trunk and head have to be solved; the bones of this arm are left solved. Side 0 is the right one. */
@@ -142,8 +142,8 @@ export function reach(b: Body, side: 0 | 1, r: Reach) {
     about(QB, 0, 1, 0, t / 2); mul(QA, QD, QB); face(b, F, QA); part(b, H, false); face(b, H, QE);
     if (pass) break;
     // What is held lies in the palm, not at the wrist.
-    spin(T2, QE, 0, 0, -PALM, -s * DEEP);
-    for (let i = 0; i < 3; i++) T[i] = r.at[i] + VB[i] * OLD - T2[i];
+    spin(T2, QE, 0, r.bar ? 0.004 : 0, -PALM, -s * (r.bar ? HOLD : DEEP));
+    for (let i = 0; i < 3; i++) T[i] = r.at[i] + (r.bar ? 0 : VB[i] * OLD) - T2[i];
   }
   if (k < 1) { for (let i = 0; i < 4; i++) toward(b.q, G.q, b.q, k, i * 4, (C + i) * 4, (C + i) * 4); for (let i = C; i <= H; i++) part(b, i); }
 }

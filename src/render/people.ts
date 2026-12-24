@@ -200,6 +200,7 @@ class Batch {
     this.mesh.customDepthMaterial = depth;
     this.mesh.castShadow = shadow; this.mesh.receiveShadow = true;
     this.mesh.frustumCulled = false;
+    g.instanceCount = 0; this.mesh.visible = false; // until the first update, or it would count as infinitely many
     /** One of them as the shader draws them, for pictures without a browser. */
     this.mesh.userData.instance = (i: number) => bent(src, DATA, Math.round(this.a.doing.getX(i)) * SIZE);
   }
