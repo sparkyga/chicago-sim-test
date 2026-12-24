@@ -2,7 +2,9 @@
 //   WRITE=1 node tests/sim/run.mjs benches      works out anew which way the benches at the water face, and writes src/landmarks/benches/water.ts
 import { boot, pause, suite } from './boot.mjs';
 import { writeFileSync } from 'node:fs';
+import { END } from '../../src/game/edge';
 import { bench, sitting } from '../../src/landmarks/benches';
+import { People } from '../../src/render/people';
 import { C } from '../../src/world/classes';
 import { loadPack } from '../../src/world/format';
 import { loadManifest } from '../../src/world/manifest';
@@ -32,8 +34,9 @@ if (process.env.WRITE) {
 
 // ---------------------------------------------------------------- every one of them
 all.sort((a, b) => Math.floor(a.x / 200) - Math.floor(b.x / 200) || a.z - b.z);
-const out = all.filter((b) => !W.inPlay(b.x, b.z)), up = [[-2496.9, 634.2, PI], [-2494.9, 634.2, PI], [-2278.4, 643.2, PI], [-2278.4, 653, 0], [-2278.4, 657.2, 0], [-2179.3, 650.1, PI], [-2177.3, 650.1, PI]].map(([x, z, yaw]) => ({ x, z, yaw, up: true }));
-const bad = { gone: [], none: [], sit: [], body: [], up: [], view: [] }, say = (k, b, why = '') => bad[k].push(`${b.x.toFixed(1)}, ${b.z.toFixed(1)}${why ? ` (${why})` : ''}`);
+// Past the line one gets as far as `END` before one is turned round.
+const out = all.filter((b) => W.past(b.x, b.z)[0] > END), past = all.filter((b) => !W.inPlay(b.x, b.z)).length - out.length, up = [[-2496.9, 634.2, PI], [-2494.9, 634.2, PI], [-2278.4, 643.2, PI], [-2278.4, 653, 0], [-2278.4, 657.2, 0], [-2179.3, 650.1, PI], [-2177.3, 650.1, PI]].map(([x, z, yaw]) => ({ x, z, yaw, up: true }));
+const bad = { gone: [], works: [], none: [], sit: [], body: [], up: [], view: [] }, say = (k, b, why = '') => bad[k].push(`${b.x.toFixed(1)}, ${b.z.toFixed(1)}${why ? ` (${why})` : ''}`);
 /** What stands in the way of a bench that offers nothing. */
 const why = (b, at) => { const y = W.surface(b.x, b.z).y, l = []; for (const [n, f, r] of [['seat', -0.03, 0.16], ['front', 0.325, 0.2], ['step', 0.66, 0.3]]) for (const w of [0, 0.55, -0.55]) { const [x, z] = at(f, w), p = W.collision.resolve(x, z, y, y + 1.7, r, 0.55), d = W.floor(x, z, y + 0.55).y - y, near = W.collision.near(x, z, r).filter((q) => q.z1 > y + 0.55 && q.z0 < y + 1.7).map((q) => `prism ${q.style}`), posts = W.collision.posts.near(x, z, r, []).filter((q) => q.y1 > y + 0.55).map((q) => `post ${q.r.toFixed(2)} at ${hypot(q.x - b.x, q.z - b.z).toFixed(2)}`), segs = W.collision.segs.near(x, z, r, []).filter((q) => q.y1 > y + 0.55).map(() => 'fence'); if (W.surface(x, z).water) l.push(`${n} ${w}: water`); else if (p.hx || p.hz) l.push(`${n} ${w}: ${[...near, ...posts, ...segs].join(', ')}`); else if (abs(d) > 0.5) l.push(`${n} ${w}: floor ${d.toFixed(2)}`); } return l.join(' | '); };
 let done = 0, high = [9, 0], shy = 0, late = 0;
@@ -43,7 +46,7 @@ for (const b of [...all.filter((q) => !out.includes(q)), ...up]) {
   const c = W.chunkAt(b.x, b.z), k = W.man.chunk / 65535; let yaw = null;
   for (let n = 0; n < (c?.raw.px?.length ?? 0); n++) if (c.raw.pt[n] === KIND.BENCH && hypot(c.x0 + c.raw.px[n] * k - b.x, c.z0 + c.raw.py[n] * k - b.z) < 0.05) yaw = (c.raw.pa[n] / 128) * PI - PI / 2;
   if (b.up) { yaw = b.yaw; for (let i = 0; i < 40 && ![...G.sites.live.keys()].some((q) => q.startsWith('bench:')); i++) { s.frame(); await pause(); } }
-  if (yaw === null) { say('gone', b); continue; }
+  if (yaw === null) { say(W.inPlay(b.x, b.z) ? 'gone' : 'works', b); continue; }
   b.yaw = yaw;
   const Y = b.up ? W.floor(b.x, b.z, 1e4).y : W.surface(b.x, b.z).y;
   const at = (f, w) => [b.x - sin(yaw) * f + cos(yaw) * w, b.z - cos(yaw) * f - sin(yaw) * w];
@@ -66,8 +69,8 @@ for (const b of [...all.filter((q) => !out.includes(q)), ...up]) {
   done++;
 }
 const MANY = process.env.ALL ? 99 : 6, list = (l) => `${l.slice(0, MANY).join('; ')}${l.length > MANY ? ` and ${l.length - MANY} more` : ''}`;
-t.ok(all.length === 281 && out.length === 8 && bad.gone.length === 7, `the map has ${all.length} benches: ${out.length} beyond the edge of the game, ${bad.gone.length} on bridges of The 606, which have been put up there`);
-t.ok(done === all.length - out.length && !bad.none.length && !bad.sit.length, `one can sit on ${done} of the ${all.length - out.length} that can be reached ${list([...bad.none, ...bad.sit])}`);
+t.ok(all.length === 281 && out.length === 1 && bad.gone.length === 7 && bad.works.length === 1, `the map has ${all.length} benches: ${bad.gone.length} on bridges of The 606, which have been put up there, ${past} past the line, of which the road works have taken away ${bad.works.length}, and ${out.length} where nobody gets`);
+t.ok(done === all.length - out.length - bad.works.length && !bad.none.length && !bad.sit.length, `one can sit on ${done} of the ${all.length - out.length - bad.works.length} others ${list([...bad.none, ...bad.sit])}`);
 t.ok(!bad.body.length, `on the bench and in the open, feet on the ground or just above it; seats ${(high[0] * 100).toFixed(0)} to ${(high[1] * 100).toFixed(0)} cm high ${list(bad.body)}`);
 t.ok(!bad.view.length, `eyes at the height of somebody who sits, looking ahead ${list(bad.view)}`);
 t.ok(!bad.up.length, `E or a step gets up again, on free ground (${shy} walked on into the water) ${list(bad.up)}`);
@@ -98,6 +101,11 @@ t.ok(wet.length > 60 && !away.length, `${wet.length} stand at the water, and all
   // Somebody sits there already.
   s.tap('KeyE'); s.run(1.6); const body = (w) => { const [x, z] = at(0, w), y = W.surface(B.x, B.z).y; return { x, z, r: 0.24, y0: y, y1: y + 1.4 }; }, put = (l, on) => W.collision[on ? 'add' : 'remove']({ prisms: [], segs: [], posts: l }), one = [body(0)], all3 = [body(0), body(0.55), body(-0.55)];
   put(one, true); await stand(0.8, 0.1); s.tap('KeyE'); s.run(3); const other = near() && hypot(G.avatar.root.position.x - at(0.325, 0)[0], G.avatar.root.position.z - at(0.325, 0)[1]) > 0.5; s.tap('KeyE'); s.run(1.6); put(one, false); put(all3, true); await stand(0.8, 0.1); const full = prompt(); put(all3, false); t.ok(other && full !== 'Sit down', 'next to somebody who sits there, but not on their lap');
+  // The same with passers-by, who are not solid. They sit nearer to the middle; and one of them is faster.
+  const crowd = new People(4), here = W.surface(B.x, B.z).y, guest = (w) => { const [x, z] = at(0.06, w); return crowd.add({ x, y: here, z, yaw: B.yaw, mode: 'sit', seat: 0.44 }); }, side = () => { const R = G.avatar.root.position; return (R.x - B.x) * cos(B.yaw) - (R.z - B.z) * sin(B.yaw); };
+  const first = guest(0.45); await stand(0.8, 0.1); s.tap('KeyE'); s.run(3); const beside = near() && abs(side() + 0.55) < 0.03; s.tap('KeyE'); s.run(1.6); const second = guest(-0.45); await stand(0.8, 0.1); const both = prompt(); crowd.remove(first); s.run(0.6); const again = prompt();
+  crowd.remove(second); await stand(-0.7, 0); s.tap('KeyE'); s.run(0.15); const goes = !!G.act; for (const w of [0.5, 0, -0.5]) guest(w); s.run(3); const lost = goes && !G.act && !sitting(G) && P.grounded && abs(P.eyeY - P.y - 1.66) < 0.03; crowd.dispose(); s.run(0.6); const free = prompt();
+  t.ok(beside && both !== 'Sit down' && again === 'Sit down' && lost && free === 'Sit down', `nor on that of a passer-by ${JSON.stringify([beside, both, again, lost, free])}`);
   // From a module, and what it costs.
   const [mx, mz] = [B.x - 6, B.z + 3]; bench(G, 'test', [[mx, mz, 1]]); await s.put(mx - sin(1) * 0.8, mz - cos(1) * 0.8, 0); s.run(0.7); s.tap('KeyE'); s.run(3); const r = sitting(G), own = !!r && hypot(r.x - mx, r.z - mz) < 0.01; s.tap('KeyE'); s.run(1.6);
   const i = G.each.findIndex((f) => /near = look\(\)/.test(f.toString())), f = G.each[i], t0 = performance.now(); for (let k = 0; k < 6000; k++) f(1 / 60); const us = ((performance.now() - t0) / 6000) * 1000; t.ok(own && i >= 0 && us < 20, `a module can put up one of its own; all of them take ${us.toFixed(1)} µs a frame`);

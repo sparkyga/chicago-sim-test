@@ -334,11 +334,19 @@ export class People {
   /** Height of the ground under a foot at a place of the world: see `World.footing`. The game sets it. */
   static ground: ((x: number, z: number, most: number, from: { x: number; y: number; z: number }) => number) | null = null;
 
+  /** All crowds that there are, and whoever is within `r` metres of a spot and about as high up: to see whether a place is taken. */
+  private static crowds = new Set<People>();
+  static at(x: number, y: number, z: number, r: number): Person | null {
+    for (const c of People.crowds) for (const p of c.all) if (!p.hidden && Math.abs(p.x - x) < r && Math.abs(p.z - z) < r && Math.abs(p.y - y) < 1 && Math.hypot(p.x - x, p.z - z) < r) return p;
+    return null;
+  }
+
   constructor(readonly max: number, private far = 170, private split = 26) {
     const p = parts();
     this.near = new Batch(Math.min(max, 60), p.near, p.mat, p.depth, true);
     this.plain = new Batch(max, p.far, p.mat, p.depth, true);
     this.root.add(this.near.mesh, this.plain.mesh);
+    People.crowds.add(this);
   }
 
   add(p: Partial<Person> & { x: number; y: number; z: number }): Person {
@@ -396,7 +404,7 @@ export class People {
     return out.multiplyScalar(p.scale).applyAxisAngle(UP, p.yaw + Math.PI / 2).add(V.set(p.x, p.y, p.z));
   }
 
-  dispose() { for (const p of [...this.acts.keys()]) this.leave(p); for (const b of [this.near, this.plain]) b.mesh.geometry.dispose(); }
+  dispose() { People.crowds.delete(this); for (const p of [...this.acts.keys()]) this.leave(p); for (const b of [this.near, this.plain]) b.mesh.geometry.dispose(); }
 }
 
 const SKINS = [0xf3cfb3, 0xe3ad88, 0xc78a5f, 0x9a6038, 0x704327, 0x4b2c1c], HAIRS = [0x1f1a19, 0x2c1f18, 0x4e3020, 0x7a5232, 0xd8b36a, 0xa5482a, 0xa9a7a3];

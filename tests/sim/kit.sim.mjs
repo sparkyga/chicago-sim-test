@@ -144,6 +144,9 @@ const spot = [P.x, P.z], seat = () => ({ x: spot[0], y: W.surface(...spot).y, z:
   C.take('newport', 'walk'); await s.go(HERE[0] + 290, HERE[1]); s.frame(); const still = C.by('newport'); await s.go(HERE[0] + 380, HERE[1]); s.frame(); ends.away = still === 'walk' && C.by('newport') === null; await s.go(...HERE);
   C.take('somewhere', 'q'); s.run(0.1); const own = C.by('somewhere'); await s.go(HERE[0] - 340, HERE[1] + 40); s.frame(); ends.unnamed = own === 'q' && C.by('somewhere') === null; await s.go(...HERE);
   { let again = false; C.take('newport', 'two'); show(G, { ...seat(), length: 1, done: () => { if (!again) { again = C.take('newport', 'two'); show(G, { ...seat(), length: 1 }); } } }); s.run(1.5); const mid = C.by('newport'); s.run(1); ends.chain = again && mid === 'two' && C.by('newport') === null; }
+  // A show that starts while one sits on a bench, and at once another of the same; and one that asks again in the very frame in which all ends.
+  { const sits = { easy: true, update() {} }; G.act = sits; s.run(0.1); C.take('newport', 'flock'); show(G, { ...seat(), length: 1 }); s.run(0.5); const one = C.by('newport'); C.take('newport', 'flock'); show(G, { ...seat(), length: 1 }); s.run(0.5); const two = C.by('newport'); s.run(1); ends.handed = one === 'flock' && two === 'flock' && !G.act && C.by('newport') === null;
+    G.act = sits; s.run(0.1); C.take('newport', 'flock'); s.run(0.2); const held = C.by('newport'); C.take('newport', 'flock'); G.act = null; s.frame(); ends.last = held === 'flock' && C.by('newport') === null; }
   t.ok(Object.values(ends).every(Boolean), `given back in every way an act can end ${JSON.stringify(ends)}`);
   // V1: the batter's box and the film.
   await s.put(HOME.x + 1, HOME.z, 0); for (let i = 0; i < 300 && !G.sites.live.has('wrigley:field'); i++) { s.frame(); await pause(); } s.run(0.5);

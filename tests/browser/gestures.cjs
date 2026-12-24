@@ -55,7 +55,7 @@ const more = async (p) => p.evaluate(async () => {
   t.ok(errs.length === 0, `no console errors so far${errs.join()}`); await b.close();
 
   // ---- phones
-  for (const [name, w, h] of [['upright', 390, 844], ['sideways', 844, 390], ['small, sideways, with the bars of a browser', 740, 300], ['small, upright', 360, 600]]) {
+  for (const [name, w, h] of [['upright', 390, 844], ['small, upright', 360, 600], ['sideways', 844, 390], ['small, sideways, with the bars of a browser', 740, 300]]) {
     const { defaultBrowserType, ...d } = devices['iPhone 14 Pro'], q = await open({ device: { ...d, viewport: { width: w, height: h }, deviceScaleFactor: 1 }, settings: { viewRadius: 320, renderScale: 0.6, shadows: false }, save: { xp: 700 } }), P = q.p;
     await more(P);
     const tap = async (sel, i = 0) => { const c = await P.evaluate(([s, k]) => { const e = [...document.querySelectorAll(s)].filter((x) => x.getClientRects().length)[k]?.getBoundingClientRect(); return e && [e.x + e.width / 2, e.y + e.height / 2]; }, [sel, i]); if (!c) return false; await P.touchscreen.tap(...c); await P.evaluate(() => sim.advance(0.1)); return true; };
@@ -69,9 +69,9 @@ const more = async (p) => p.evaluate(async () => {
     t.ok(!q.errs.length, `no console errors ${q.errs.join().slice(0, 300)}`); await q.b.close();
   }
   if (process.argv.includes('--picture')) {
-    const { chromium } = require('playwright'), z = await chromium.launch(), g = await z.newPage({ viewport: { width: 1500, height: 1330 } });
+    const { chromium } = require('playwright'), z = await chromium.launch(), g = await z.newPage({ viewport: { width: 1500, height: 900 } });
     await g.setContent(`<style>body{margin:0;background:#888;display:flex;flex-wrap:wrap;gap:8px;font:600 14px sans-serif}div{position:relative}span{position:absolute;left:4px;top:4px;background:#e4002bdd;color:#fff;padding:1px 6px}img{display:block}</style>${shots.map(([n, d, v]) => `<div><img style="width:${v.width * 0.75}px" src="data:image/png;base64,${d}"><span>${n}</span></div>`).join('')}`);
-    writeFileSync(process.argv[process.argv.indexOf('--picture') + 1], await g.screenshot()); await z.close();
+    writeFileSync(process.argv[process.argv.indexOf('--picture') + 1], await g.screenshot({ fullPage: true })); await z.close();
   }
   t.end([]);
 })();

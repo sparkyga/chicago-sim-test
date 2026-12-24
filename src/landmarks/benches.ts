@@ -3,6 +3,7 @@ import type { Pose } from '../anim/solve';
 import { audio } from '../core/audio';
 import { solid } from '../game/art';
 import type { Act, Game } from '../game/game';
+import { People } from '../render/people';
 import { drawBench, P } from '../world/build/props';
 import { Shape } from '../world/build/shape';
 import type { Post } from '../world/collision';
@@ -57,9 +58,11 @@ export function benches(g: Game) {
     if (l.length) lists.set(c, l);
   });
 
-  /** Room for a person: no water, no wall, no trunk, nobody there already. */
+  /** Room for a person: no water, no wall, no trunk. */
   const room = (x: number, z: number, y: number, r: number) => { if (W.surface(x, z).water) return false; const p = W.collision.resolve(x, z, y, y + 1.7, r, 0.55); return !p.hx && !p.hz && abs(W.floor(x, z, y + 0.55).y - y) < 0.5; };
-  const fits = ({ b, w }: Place) => room(...at(b, -0.03, w), b.y, 0.16) && room(...at(b, FRONT, w), b.y, 0.2);
+  /** And nobody sits there already, or so close that it would be their lap. */
+  const taken = (x: number, z: number, y: number) => !!People.at(x, y, z, 0.5);
+  const fits = ({ b, w }: Place) => room(...at(b, -0.03, w), b.y, 0.16) && room(...at(b, FRONT, w), b.y, 0.2) && !taken(...at(b, 0, w), b.y);
   /** The corners to go round, from where the player stands to the front of the place. Null if there is no way. */
   const way = ({ b, w }: Place, x: number, z: number): [number, number][] | null => {
     const dx = x - b.x, dz = z - b.z, f = -sin(b.yaw) * dx - cos(b.yaw) * dz, s = cos(b.yaw) * dx - sin(b.yaw) * dz, goal = at(b, FRONT, w);
@@ -126,7 +129,10 @@ export function benches(g: Game) {
           y = floor(x, z);
           const d = hypot(X - x, Z - z), turn = wrap((path.length && d > 0.55 && path.length > 1 ? goes : b.yaw) - yaw), a = max(-SPIN * dt, min(SPIN * dt, turn));
           yaw += a;
-          if (!path.length && abs(turn) < 0.04) { does = 'down'; t = 0; yaw = b.yaw; y = sole; audio.play('mount', 0.4); }
+          if (!path.length && abs(turn) < 0.04) {
+            if (taken(...at(b, 0, w), b.y)) { off(); g.act = null; return; } // somebody was faster
+            does = 'down'; t = 0; yaw = b.yaw; y = sole; audio.play('mount', 0.4);
+          }
         } else if (does === 'down') {
           t += dt * (leaving ? -1.6 : HURRY);
           if (t <= 0) { off(); g.act = null; return; }
