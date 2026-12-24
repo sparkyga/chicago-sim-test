@@ -4,7 +4,7 @@ import type { Game } from '../../../game/game';
 import { U } from '../../../render/materials';
 import type { Mode, People, Person } from '../../../render/people';
 import { BLOCKS } from '../outfield';
-import { HOME, type P2, type Tier } from '../plan';
+import { HOME, OX, OZ, type P2, type Tier } from '../plan';
 import { anySeat } from '../seats';
 import { visitor } from './team';
 
@@ -112,6 +112,7 @@ export class Crowd {
     for (const f of this.fans) d = Math.min(d, Math.hypot(f.p.x - P.x, f.p.z - P.z));
     const full = 0.13 * this.house, rise = 1 + 1.9 * this.heat;
     audio.loop('crowd', (n ? 0.035 * Math.min(1, n / 24) * Math.max(0.35, 1 - d / 90) : 0) * rise + full * rise * 0.8, 0.9 + 0.22 * this.heat);
+    if (n > 5 && P.x > OX - 50 && P.x < OX + 99 && P.z > OZ - 96 && P.z < OZ + 64) audio.own(); // a ballpark has its organ: no other music in here while there are people
     if ((this.organ -= dt) <= 0 && !ball) { this.organ = (playing ? 26 : 70) + Math.random() * 40; if (n > 5) this.play(playing ? 0.5 : 0.3); }
   }
 
