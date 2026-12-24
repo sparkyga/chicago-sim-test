@@ -263,7 +263,7 @@ export class Station {
         this.under(B, xa, xb, a0, a1, b0, b1, h, TH);
         B.skirt(xb, h(xb, b0), b0, xa, h(xa, a0), a0, TH, lo ? face : 0x8f8b80); B.skirt(xa, h(xa, a1), a1, xb, h(xb, b1), b1, TH, hi ? face : 0x8f8b80);
         // Panels close the space under the edge toward the tracks.
-        if (this.style.apron) for (const [on, za, zb, e] of [[lo, a0, b0, 1], [hi, a1, b1, -1]] as const) if (on) { const q = (x: number, z: number, d: number) => [x, h(x, z) - d, z + e * 0.1]; B.draw.quad(q(xb, zb, 1.12), q(xa, za, 1.12), q(xa, za, TH), q(xb, zb, TH), this.style.apron, 0, true); B.fine(() => { for (let k = 0, m = Math.max(1, Math.round((xb - xa) / 2)); k < m; k++) { const x = xa + ((xb - xa) * k) / m, z = za + ((zb - za) * k) / m; B.draw.box(x, h(x, z) - 0.76, z + e * 0.07, 0.12, 0.72, 0.06, this.style.apron!, 0, 'tb'); } }); }
+        if (this.style.apron) for (const [on, za, zb, e] of [[lo, a0, b0, 1], [hi, a1, b1, -1]] as const) if (on) { const q = (x: number, z: number, d: number) => [x, h(x, z) - d, z + e * 0.1]; const P = [q(xb, zb, 1.12), q(xa, za, 1.12), q(xa, za, TH), q(xb, zb, TH)], out = (v: number[][], c: number) => { if (e < 0) v = [v[1], v[0], v[3], v[2]]; B.draw.quad(v[0], v[1], v[2], v[3], c); }; B.fine(() => out(P, this.style.apron!)); B.fine(() => { for (let k = 0, m = Math.max(1, Math.round((xb - xa) / 4)); k < m; k++) { const x = xa + ((xb - xa) * k) / m, z = za + ((zb - za) * k) / m, y = h(x, z), f = z + e * 0.06; out([[x + 0.06, y - 1.12, f], [x - 0.06, y - 1.12, f], [x - 0.06, y - TH, f], [x + 0.06, y - TH, f]], ((this.style.apron! >> 1) & 0x7f7f7f) + ((this.style.apron! >> 2) & 0x3f3f3f)); } }); } // ribs, a little darker
         if (!lo) B.edge(xa, h(xa, a0), a0 + 0.05, xb, h(xb, b0), b0 + 0.05);
         if (!hi) B.edge(xa, h(xa, a1), a1 - 0.05, xb, h(xb, b1), b1 - 0.05);
       });
@@ -303,7 +303,7 @@ export class Station {
   /** Section of a canopy at x, by rising z. Its edges stay clear of the trains. */
   private section(p: Plat, x: number): number[][] {
     const { rise, hip } = this.style, [a, b] = this.span(p, x), y = this.height(p, x, (a + b) / 2), c = this.columns(p, x), lo = p.lo !== undefined, up = rise * (hip ? Math.min(1, ...p.roofs.filter(([m, n]) => x > m - 0.01 && x < n + 0.01).map(([m, n]) => Math.min(x - m, n - x) / HIP)) : 1); // a hipped roof comes down at its ends too
-    if (lo && p.hi !== undefined) { const m = (a + b) / 2, w = (b - a) / 2 + 0.25; return rise ? [-1, -0.62, 0, 0.62, 1].map((t) => [x, y + 3.5 + up * (1 - t * t), m + t * w]) : [[x, y + 3.5, a - 0.25], [x, y + 3.14, (c[0] + c[1]) / 2], [x, y + 3.5, b + 0.25]]; }
+    if (lo && p.hi !== undefined) { const m = (a + b) / 2, w = (b - a) / 2 + 0.25; return rise ? (this.style.milk ? [-1, -0.5, 0.5, 1] : [-1, -0.62, 0, 0.62, 1]).map((t) => [x, y + 3.5 + up * (1 - t * t), m + t * w]) : [[x, y + 3.5, a - 0.25], [x, y + 3.14, (c[0] + c[1]) / 2], [x, y + 3.5, b + 0.25]]; }
     const f = lo ? a - 0.25 : b + 0.25, g = lo ? c[0] + 0.45 : c[0] - 0.45, L = (!rise ? [[0, 3.38], [1, 3.0]] : hip ? [[0, 3.38], [0.5, 3.38 + up], [1, 3.36]] : [[0, 3.38], [0.36, 3.38 + rise], [0.72, 3.3 + rise * 0.7], [1, 3.06]]).map(([t, h]) => [x, y + h, f + (g - f) * t]);
     return lo ? L : L.reverse();
   }
@@ -320,25 +320,25 @@ export class Station {
         const A = line(cuts[i]), E = line(cuts[i + 1]);
         for (let j = 0; j + 1 < A.length; j++) {
           B.sheet(A[j], E[j], E[j + 1], A[j + 1], [j === 0, i === last, j + 2 === A.length, i === 0]);
-          if (rise && j) B.fine(() => D.beam([A[j][0], A[j][1] - 0.1, A[j][2]], [E[j][0], E[j][1] - 0.1, E[j][2]], 0.09, beam)); // purlin
+          if (rise && j) B.fine(() => D.quad([A[j][0], A[j][1] - 0.13, A[j][2] - 0.045], [E[j][0], E[j][1] - 0.13, E[j][2] - 0.045], [E[j][0], E[j][1] - 0.13, E[j][2] + 0.045], [A[j][0], A[j][1] - 0.13, A[j][2] + 0.045], beam, 0, true)); // purlin, seen from below
           const q = [A[j], E[j], E[j + 1], A[j + 1]].map((v) => B.world(v[0], v[1] + 0.06, v[2]));
           B.floors.quad(q[0], q[1], q[2], q[3], 0.12);
         }
       }
       for (let i = 0; i < n; i++) {
-        const x = x0 + step * (i + 0.5), M2 = line(x), z = island ? M2[(M2.length - 1) / 2][2] : (M2[0][2] + M2[M2.length - 1][2]) / 2;
-        B.fine(() => { for (const dz of island ? [-1.5, 1.5] : [0]) D.box(x, this.over(M2, z + dz) - (rise ? 0.2 : 0.1), z + dz, 1.5, 0.06, 0.16, 0xf6efdd, M.LAMP, 't'); });
+        const x = x0 + step * (i + 0.5), M2 = line(x), z = (M2[0][2] + M2[M2.length - 1][2]) / 2;
+        B.fine(() => { for (const dz of island ? [-1.5, 1.5] : [0]) { const y = this.over(M2, z + dz) - (rise ? 0.23 : 0.13), c = z + dz; D.quad([x - 0.75, y, c - 0.08], [x + 0.75, y, c - 0.08], [x + 0.75, y, c + 0.08], [x - 0.75, y, c + 0.08], 0xf6efdd, M.LAMP); } }); // seen from below only
       }
       for (let i = 0; i <= n; i++) {
         let x = Math.min(x1 - 0.3, Math.max(x0 + 0.3, x0 + step * i));
         const L = line(x), c = this.columns(p, x);
-        B.fine(() => { for (let j = 0; j + 1 < L.length; j++) { const [m, q] = L[j][1] < L[j + 1][1] ? [L[j], L[j + 1]] : [L[j + 1], L[j]], k = 1 + 0.015 / Math.abs(q[2] - m[2]); D.beam([x, m[1] - 0.13, m[2]], [x, m[1] - 0.13 + (q[1] - m[1]) * k, m[2] + (q[2] - m[2]) * k], 0.16, beam); } });
+        B.fine(() => { for (let j = 0; j + 1 < L.length; j++) { const [m, q] = L[j][1] < L[j + 1][1] ? [L[j], L[j + 1]] : [L[j + 1], L[j]], k = 1 + 0.015 / Math.abs(q[2] - m[2]), e = [m[1] - 0.13 + (q[1] - m[1]) * k, m[2] + (q[2] - m[2]) * k]; if (this.style.milk) D.quad([x, m[1] - 0.21, m[2]], [x, e[0] - 0.08, e[1]], [x, e[0] + 0.08, e[1]], [x, m[1] - 0.05, m[2]], beam, 0, true); else D.beam([x, m[1] - 0.13, m[2]], [x, ...e], 0.16, beam); } });
         for (const z of c) {
           const y0 = this.height(p, x, z), hc = rise ? this.over(L, z) - y0 - 0.12 : 3;
           if (!free(x, z)) { const alt = [1.2, -1.2, 2, -2].find((d) => free(x + d, z)); if (alt === undefined) continue; D.beam([x, y0 + hc - 0.02, z], [x + alt, y0 + hc - 0.02, z], 0.14, beam); x += alt; }
           const y = this.height(p, x, z);
-          if (tube) D.cyl(x, z, y, y + hc, 0.15, 0.13, 9, beam, 0, false); else D.box(x, y + hc / 2, z, 0.17, hc, 0.05, beam, 0, 'tb');
-          B.fine(() => { if (!tube) D.box(x, y + hc / 2, z, 0.05, hc, 0.17, beam, 0, 'tb'); D.box(x, y + 0.09, z, tube ? 0.4 : 0.3, 0.18, tube ? 0.4 : 0.3, beam > 0x800000 ? 0xa3a8a5 : 0x59635f, 0, 'b'); if (arms) for (const e of [1.15, -1.15]) if (z + e > L[0][2] + 0.1 && z + e < L[L.length - 1][2] - 0.1) D.beam([x, y + hc - 0.95, z], [x, this.over(L, z + e) - 0.14, z + e], 0.09, beam); });
+          if (tube) D.cyl(x, z, y, y + hc, 0.15, 0.13, 9, beam, 0, false); else D.box(x, y + hc / 2, z, rise ? 0.15 : 0.17, hc, rise ? 0.15 : 0.05, beam, 0, 'tb');
+          B.fine(() => { if (!tube && !rise) D.box(x, y + hc / 2, z, 0.05, hc, 0.17, beam, 0, 'tb'); if (!this.style.milk) D.box(x, y + 0.09, z, tube ? 0.4 : 0.3, 0.18, tube ? 0.4 : 0.3, beam > 0x800000 ? 0xa3a8a5 : 0x59635f, 0, 'b'); if (arms) for (const e of [1.15, -1.15]) if (z + e > L[0][2] + 0.1 && z + e < L[L.length - 1][2] - 0.1) { const h0 = y + hc - 0.95, h1 = this.over(L, z + e) - 0.14, l = Math.hypot(h1 - h0, e), u = (0.045 * -e) / l, v = (0.045 * (h1 - h0)) / l; D.quad([x, h0 + u, z + v], [x, h1 + u, z + e + v], [x, h1 - u, z + e - v], [x, h0 - u, z - v], beam, 0, true); } });
           B.post(x, z, 0.12, y, y + 3);
         }
       }
@@ -586,9 +586,10 @@ export class Station {
       for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) D.box(x0 + ((x1 - x0) * (i + 0.5)) / nx, G + h - 0.03, z0 + (W * (j + 0.5)) / nz, 1.2, 0.05, 0.18, 0xfff4de, M.LIT, 't');
     }
     // White bars across the large panes of the new stations.
-    if (H.look === 'modern' || H.look === 'white') B.fine(() => { for (const g of gaps.slice(2)) { const a = z0 + g[0], b = z0 + g[1]; for (const y of [0.95, 1.55, 2.15]) D.box(fx, G + y, (a + b) / 2, 0.07, 0.05, b - a, trim, 0, 'lr'); D.box(fx, G + (sill + 2.75) / 2, (a + b) / 2, 0.07, 2.75 - sill, 0.05, trim, 0, 'tb'); } });
+    if (H.look === 'modern' || H.look === 'white') B.fine(() => { for (const g of gaps.slice(2)) { const a = z0 + g[0], b = z0 + g[1]; const m = (a + b) / 2, bar = (y0: number, y1: number, za: number, zb: number) => D.quad([fx, y0, za], [fx, y0, zb], [fx, y1, zb], [fx, y1, za], trim, 0, true); for (const y of [0.95, 1.55, 2.15]) bar(G + y - 0.025, G + y + 0.025, a, b); bar(G + sill, G + 2.75, m - 0.025, m + 0.025); } });
     // Name over the doors, blade signs that can be read along the pavement, line maps inside. `out` is how far the front stands before the wall.
-    const { out, wide, tall = 0.147, y: ny = h - 0.52 } = dress(this, B, { G, fx, f, zc, W, h, half: dw + gap / 2, trim }), nw = wide ?? Math.min(W - 0.4, 6.1), nh = nw * tall;
+    let front: ReturnType<typeof dress> = { out: 0 }; B.fine(() => { front = dress(this, B, { G, fx, f, zc, W, h, half: dw + gap / 2, trim }); }); // in the shade of the tracks
+    const { out, wide, tall = 0.147, y: ny = h - 0.52 } = front, nw = wide ?? Math.min(W - 0.4, 6.1), nh = nw * tall;
     D.box(fx + f * (T / 2 + 0.07 + out), G + ny, zc, 0.16, nh + 0.08, nw + 0.08, trim);
     S.hang(art.front, fx + f * (T / 2 + 0.165 + out), G + ny, zc, f, 0, nw, nh);
     this.stoop(B, fx, f, zc, dw + gap / 2 + 0.6, G);
