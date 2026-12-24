@@ -176,7 +176,7 @@ export class Kit extends Builder {
     D.quad(p(0, -e, ay - t), p(run, -e, by - t), p(run, e, by - t), p(0, e, ay - t), 0x767f7b);
     D.quad(p(run, -e, by - t), p(run, -e, by), p(run, e, by), p(run, e, by - t), col);
     const [X0, , Z0] = this.world(ax, 0, az), [X1, , Z1] = this.world(bx, 0, bz);
-    this.floors.ramp(X0, ay, Z0, X1, by, Z1, w + 0.1, 0.3, C.PAVED);
+    this.floors.ramp(X0, ay, Z0, X1, by, Z1, w + 0.1, 0.3, C.PAVED, n);
     if (rails) for (const s of [1, -1]) { const m = p(0, s * (1 + (wall / 2) / hw), ay + (moving ? 0 : 0.1)), q = p(run, s * (1 + (wall / 2) / hw), by + (moving ? 0 : 0.1)); if (moving) this.slope(m, q, 1.0); else this.railing(m[0], m[1], m[2], q[0], q[1], q[2], 0.98, 1.6); }
     if (cover) this.cover(ax, ay, az, bx, by, bz, w);
     this.mouth(ax, az, ux, uz, w); this.mouth(bx, bz, ux, uz, w);

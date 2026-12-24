@@ -14,12 +14,16 @@ export interface Settings {
   season: 'live' | 'spring' | 'summer' | 'autumn' | 'winter';
   /** People, cars and animals: 0 none, 1 some, 2 more. */
   life: 0 | 1 | 2;
+  /** The way to the waypoint: on the maps, on the ground as well, or not at all. */
+  route: 'maps' | 'ground' | 'off';
   minimap: boolean;
   hints: boolean;
   /** Lower the picture quality by itself when frames get slow. */
   auto: boolean;
   /** Draw at most 30 frames a second, which keeps phones and laptops cool. */
   calm: boolean;
+  /** How much the view goes with the steps, through one's own eyes. */
+  sway: 'off' | 'gentle' | 'full';
 }
 
 export const DEFAULTS: Settings = {
@@ -34,10 +38,12 @@ export const DEFAULTS: Settings = {
   weather: 'live',
   season: 'live',
   life: 1,
+  route: 'maps',
   minimap: true,
   hints: true,
   auto: true,
   calm: false,
+  sway: 'gentle',
 };
 
 /** A phone or tablet: fingers, and either no mouse at all or a small screen. */
@@ -53,6 +59,7 @@ export function loadSettings(): Settings {
     const s = { ...DEFAULTS, ...(handheld() ? PHONE : {}) };
     for (const k of Object.keys(DEFAULTS) as (keyof Settings)[])
       if (typeof raw[k] === typeof DEFAULTS[k]) (s as Record<string, unknown>)[k] = raw[k];
+    if (raw.sway === undefined && matchMedia('(prefers-reduced-motion: reduce)').matches) s.sway = 'off';
     return s;
   } catch {
     return { ...DEFAULTS };
