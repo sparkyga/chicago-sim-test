@@ -33,14 +33,14 @@ Branch `claude/v2-postcards`. New: `src/landmarks/postcards.ts` and `src/landmar
 
 ## Tests
 
-On the merged code (common branch of 12:43 UTC), unless it says otherwise:
+The common branch was merged at 12:43 UTC and once more at 13:23. The cards were taken again after each.
 
 - `npx tsc --noEmit` clean, all 10 wall programs compile.
-- Headless: `postcards` 14 of 14 (1600 random poses; all eight held wrong, held right, delivered, ended; 9,177 spots, and nobody ends up in a house that comes back), `postcardsoff` 2 of 2 (six ways to break it off, at eight moments each), `houses`, `pages`, `free` pass. The three scenes passed in `meet-shows` two merges earlier.
-- Browser: `postcards.cjs all` 27 of 27. **Card and street are 0 pixels apart on all eight.** `postcards.cjs` 10 of 10, with a phone. `phone` 51, `stream` 4, `exteriors` 23, `gpu` 3, all passed before the last merge.
-- **The full headless set has not run to its end in one go.** Before the last merge 81 of 134 suites ran, 76 passed; after it REST.
+- Headless: `postcards` 14 of 14 (1600 random poses; all eight held wrong, held right, delivered, ended; 9,177 spots, and nobody ends up in a house that comes back), `postcardsoff` 2 of 2 (six ways to break it off, at eight moments each), both on the last merge. The three scenes passed in `meet-shows` at 11:18, three merges before the last one; I have not run that suite since.
+- Browser: LASTB `postcards.cjs` 10 of 10, with a phone, on the merge of 12:43. `phone` 51, `stream` 4, `exteriors` 23, `gpu` 3, all passed before the last merge.
+- **The full headless set has not run to its end.** On different states of the branch 115 of the 148 suites there are now have run, among them `houses`, `pages`, `races`, `people` and `saves`, all green but for those below. Not run by me: `july`, `july-away`, `shores`, `siren`, `soak`, `softball`, `stations`, `steps`, `stones`, `stoops`, `street`, `street-player`, `strokes`, `swing`, `table`, `tennis`, `thirteen`, `tinker`, `traffic`, `visit`, `volley`, `walk`, `walkaway`, `wedding`, `westside`, `window`, `zero`, `zoo`, `zoo-walls`, `zoogrounds`. (`switches` and `wardrobe` passed at 11:05.) `traffic`, `street` and `stoops` matter most, because my few lines in the worker and in `spread.ts` are near them.
 
-Red, and what I found out by running the same suites on the plain common branch:
+Red, and the same suites on the plain common branch of 12:43:
 
 | suite | here | common branch |
 | --- | --- | --- |
@@ -50,7 +50,7 @@ Red, and what I found out by running the same suites on the plain common branch:
 | `photo` (browser) | "the page with the controls has a button for it" | the same |
 | `free` | passes now, failed before the merge | a ladder that ends too low |
 | `animals` | failed twice, each time another check (order of the carts; a goose that hisses) | passed once, 28 of 28. I think it is chance, but have not proved it |
-| `street` (browser) | 40,238 triangles where 40,000 are allowed; two vehicles overlap | did not finish there in time. The first one failed before the merge as well (40,148). I changed nothing in traffic |
+| `street` (browser) | 40,238 triangles where 40,000 are allowed; two vehicles overlap | 42,660 triangles; no overlap. Vehicles come by chance, and I changed nothing in traffic |
 
 ## Weak spots, and for `LOG.md`
 
