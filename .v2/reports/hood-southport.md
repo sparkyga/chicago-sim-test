@@ -27,6 +27,7 @@ Scores are my own, 0 to 10 for "would somebody from there recognise it", from pi
 | Ice cream corner, 3811 N Southport | 4 photos | page; black bays, glass parlor, tall sign, table | 1 | 8 |
 | 3714 and 3337 N Southport | 1 photo each | pages; red canopy on posts over the stairs at 3714 | 3 | 6 |
 | About 55 flats and houses on Belmont, Ashland, Addison, Damen, Southport and side streets | 1 photo each with its address | pages; balconies and piers by hand at 2107 and 2222 W Belmont | 4 | 6 |
+| 1,217 houses and flats, block by block: Roscoe Village from Belmont to Addison, the blocks from Southport to Ravenswood, 3700 to 3900 N to Byron | 1 small photo each with its address, most of the last 15 years | pages only: material, colour, roof edge, windows, bay, porch, steps | 4 | 6 |
 | Roscoe Street: three more shops (2010s news, no photo) | addresses in the news | only that there is a shop | 4 | 5 |
 | Liberty Lounge, 3341 N Western | a description, no photo | page, front by hand | 3 | 5 |
 | Catherwood Apartments | 1 photo that may show a sister building | page | 4 | 5 |
@@ -42,6 +43,10 @@ No photo and no description found, so the rules still draw them: Christian Fello
 - No place to get stuck in 38 blocks of 160 m around what was built, both rounds together.
 
 - **Second round, weak points.** Every new page was looked at once from across the street, many of them behind trees; only the ones on Roscoe Street were looked at up close. 2010 to 2016 W Roscoe and 2039 to 2041 were matched to their houses by order and height, without a number in the photo. Some photos are of 2007 to 2013, so shops have changed since. Stone bases, french windows and balconies in deep openings are only as good as the rules draw them. The rows of Roscoe Street east of Damen, and Southport from Belmont to School, still have few photos.
+
+- **Third round (pages only, until 21:26).** Each page comes from one small photo that carries the address. About 60 of the 1,217 were looked at in the game in random samples, the rest only by the suite. `flat` in a page does nothing without `high`; 107 houses of this part got both. A photo with a gable cannot give a gable to a house that has a flat roof in the map: those keep their flat roof.
+- **General, not mine.** A house whose mapped outline has a bay in the front wall and whose roof is a gable gets a sharp peak over the bay (1920 W Henderson, 1818 W School). It comes from the outline and the roof rule and is there without a page too.
+- Some pages lie in blocks that northcenter and lakeviewwest also touch. No doubles after the merge of 21:25. Lincoln Avenue was left to its owner.
 
 ## Lines for LOG.md
 - Audubon: the mural on the annexe is a picture of our own in the spirit of the real one, and so is the painted wall at Southport and Roscoe. The annexe stands 4 m in front of the mapped wall, because the map has no low part there. Which porch belongs to which wall was read from two photos taken from one corner.
