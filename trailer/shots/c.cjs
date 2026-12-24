@@ -3,8 +3,7 @@ const { way, hands } = require('../kit.cjs');
 
 /** What the games share. It goes into the page with each shot. */
 const play = {
-  ...hands, thumb: undefined, // the rig asks a shot for the thumbs of the phone under this name
-  way, settings: process.env.ROUGH ? { viewRadius: 430 } : {}, save: { xp: 1310, camera: { foot: 'third', ride: 'third' } },
+  ...hands, way, settings: process.env.ROUGH ? { viewRadius: 430 } : {}, save: { xp: 1310, camera: { foot: 'third', ride: 'third' } },
   /** Everything the shot meets: a line for whoever films it (the rig prints what goes to the console as an error). */
   note(...a) { console.error(JSON.stringify(a)); },
   /** Play until `done()`, at most so long. */
@@ -38,7 +37,7 @@ const OUT = { temp: 78, feels: 78, wind: 28, gust: 30, from: 195 }; // the wind 
 
 module.exports = [
   { ...play, ...plate, id: '601-bat', date: '2026-06-20T18:30:00-05:00', weather: OUT,
-    WAIT: 114, // pictures from the start of the round to the first one of the shot, so that the bat meets the ball at 2.0 s
+    WAIT: 112, // pictures from the start of the round to the first one of the shot, so that the bat meets the ball at 2.0 s
     async setup() { await this.derby(); await this.run(this.WAIT / 30); },
     frame(t) { if (!this.hit && this.swing(0.07, -0.02)) this.hit = t; const f = this.hitBall(); if (f && !this.on) { this.on = t; this.note('ball flies at', t, 'swing', this.hit); } },
     camera(t) {
