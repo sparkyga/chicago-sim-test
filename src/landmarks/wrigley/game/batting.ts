@@ -114,7 +114,7 @@ export class Batting {
 
   // ------------------------------------------------------------------ round --
   start(mode: Mode) {
-    if (!this.g.claims.take('wrigley', 'batting')) return; // the park is busy with something else
+    if (!this.on && !this.g.claims.take('wrigley', 'batting')) return; // the park is busy with something else
     const { g } = this, P = g.player, v = g.garage.current, [mx, mz] = fromHome(9, 0), fresh = !this.on, small = g.hud.touch;
     // No jetpack on the back, and no bicycle between the pitcher and the plate.
     if (v && (g.garage.riding || hypot(v.x - mx, v.z - mz) < 17)) g.garage.forget();
