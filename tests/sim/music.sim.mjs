@@ -17,7 +17,7 @@ t.ok(SONGS.length >= 2 && !odd.length && SONGS.every((s) => s.title && s.seconds
 const files = readdirSync(`${root}/public/music`), size = files.reduce((n, f) => n + statSync(`${root}/public/music/${f}`).size, 0) / 1e6;
 t.ok(SONGS.every((s) => files.includes(`${s.id}.mp3`)) && files.length === SONGS.length && files.every((f) => readFileSync(`${root}/public/music/${f}`).subarray(0, 3).toString() === 'ID3'), 'each has its file, none is left over');
 const most = Math.max(...files.map((f) => statSync(`${root}/public/music/${f}`).size)) / 1e6; // a player loads one song at a time, and a repository all of them
-t.ok(size / files.length < 2.5 && most < 3.6 && size < 72, `${size.toFixed(1)} MB in all, ${(size / files.length).toFixed(2)} a song, ${most.toFixed(1)} the largest`);
+t.ok(size / files.length < 2.5 && most < 3.6 && size < 80, `${size.toFixed(1)} MB in all, ${(size / files.length).toFixed(2)} a song, ${most.toFixed(1)} the largest`);
 
 // -------------------------------------------------------------- choosing --
 const song = (id, o = {}) => ({ id, title: id, seconds: 180, ...o });

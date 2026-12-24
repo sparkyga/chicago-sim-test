@@ -175,44 +175,42 @@ module.exports = [
       const [x, z] = C.toWorld(h, -0.75, 0), K = (this.K = G.sites.live.get('minigolf').root.userData.course), rate = 0.72 + Math.min(1, Math.hypot(...sim.stage.conditions.wind) / 14) * 0.65; this.C = C;
       P.place(x, z, 0); sim.advance(0.4, 1 / 30); sim.input.set('KeyE', true); sim.advance(1 / 30, 1 / 30); sim.input.set('KeyE', false); sim.advance(0.5, 1 / 30);
       if (!G.act?.peek) throw new Error('no hole to play');
+      for (let i = 0; i < 120 && G.act.peek().phase !== 'aim'; i++) sim.advance(1 / 30, 1 / 30); // after the first look at the hole
       /** The best stroke from here: `want` says how good an end is, smaller is better. n thirtieths of a second on the button. */
-      const think = (want, wait) => { const q = G.act.peek(), { to } = C.ahead(h, q.x, q.z), d0 = Math.atan2(to[1] - q.z, to[0] - q.x); let best = null; for (let n = 4; n < 38; n++) for (let i = -16; i <= 16; i++) { const dir = d0 + i * 0.008, b = { ...putt.ball(q.x, q.z), y: q.y }; putt.hit(b, dir, n / 30 / 1.35); let k = 0; const T0 = K.clock[3] + (wait + n / 30 + 0.133) * rate; for (; k < 3000 && (b.state === 'roll' || b.state === 'air'); k++) putt.step(h, b, T0 + (k / 300) * rate); const v = want(b, k / 300); if (!best || v < best[0]) best = [v, dir, n, k / 300]; } return best; };
+      const think = (want, wait) => { const q = G.act.peek(), { to } = C.ahead(h, q.x, q.z), d0 = Math.atan2(to[1] - q.z, to[0] - q.x); let best = null; for (let n = 4; n < 38; n++) for (let i = -16; i <= 16; i++) { const dir = d0 + i * 0.008, b = { ...putt.ball(q.x, q.z), y: q.y }; putt.hit(b, dir, n / 30 / 1.35); let k = 0; const T0 = K.clock[3] + (wait + n / 30 + 0.17 + 0.09 * Math.min(1, (n / 30 / 1.35) * 1.8)) * rate; for (; k < 3000 && (b.state === 'roll' || b.state === 'air'); k++) putt.step(h, b, T0 + (k / 300) * rate); const v = want(b, k / 300); if (!best || v < best[0]) best = [v, dir, n, k / 300]; } return best; };
       const press = (dir, n) => { P.yaw = h.a - dir - Math.PI / 2; sim.input.set('Space', true); sim.advance(n / 30, 1 / 30); sim.input.set('Space', false); };
       // The first stroke goes through the mill and stops behind it.
       const a = think((b) => (b.state === 'rest' && b.x > 6.3 ? Math.abs(b.x - 6.75) + 0.6 * Math.abs(b.z) : 99), 0); this.first = a;
       press(a[1], a[2] + 1); for (let i = 0; i < 600; i++) { sim.advance(1 / 30, 1 / 30); const q = G.act?.peek(); if (!q || (q.phase === 'aim' && q.state === 'rest')) break; }
       sim.advance(1.2, 1 / 30);
-      const b = think((q, s) => (q.state === 'in' ? Math.abs(s - 1.15) : 99), 0); this.second = b; this.n = b[2];
-      P.yaw = h.a - b[1] - Math.PI / 2; sim.advance(0.5, 1 / 30); P.yaw = h.a - b[1] - Math.PI / 2;
-      if (this.n > 6) { R.keys('Space'); sim.advance((this.n - 7) / 30, 1 / 30); } this.wait = 6 - Math.min(6, this.n); this.left = 7; // the ball drops at a second and a half
+      const b = think((q, s) => (q.state === 'in' ? Math.abs(s - 0.75) : 99), 0); this.second = b; this.n = b[2];
+      this.yaw = h.a - b[1] - Math.PI / 2; P.yaw = this.yaw; sim.advance(0.5, 1 / 30); P.yaw = this.yaw;
+      if (this.n > 6) { R.keys('Space'); sim.advance((this.n - 7) / 30, 1 / 30); } this.wait = 6 - Math.min(6, this.n); this.left = 7; // the ball drops at a second and a half: time runs slower beside the cup
     },
-    frame(t) { if (!t) this.camera(0); if (this.wait-- <= 0) R.keys('Space'); if (--this.left <= 0) { R.keys(); this.wait = 99; } },
-    camera(t) { const y = this.K.base[3], [a, b, h, c, d, e] = this.way([[0, 10.05, -0.66, 0.42, 6.4, 0.1, 0.71], [2, 9.9, -0.54, 0.38, 6.4, 0.14, 0.68]], t), p = this.C.toWorld(this.h, a, b), q = this.C.toWorld(this.h, c, d); const o = sim.stage.scene.getObjectByName('lawn-dots').instanceMatrix; o.array.fill(0, 0, 14 * 16); o.needsUpdate = true; R.look([p[0], y + h, p[1]], [q[0], y + e, q[1]], 54); }, // the ball, without the aiming dots
+    frame(t) { if (!t) this.camera(0); if (this.left > -2) sim.player.yaw = this.yaw; if (this.wait-- <= 0) R.keys('Space'); if (--this.left <= 0) { R.keys(); this.wait = 99; } },
+    camera(t) { const y = this.K.base[3], [a, b, h, c, d, e] = this.way([[0, 10.05, -0.66, 0.42, 6.4, 0.1, 0.71], [2, 9.9, -0.54, 0.38, 6.4, 0.14, 0.68]], t), p = this.C.toWorld(this.h, a, b), q = this.C.toWorld(this.h, c, d); const o = sim.stage.scene.getObjectByName('lawn-dots')?.instanceMatrix; if (o) { o.array.fill(0, 0, 14 * 16); o.needsUpdate = true; } R.look([p[0], y + h, p[1]], [q[0], y + e, q[1]], 54); }, // the ball, without the aiming dots
   },
   {
-    id: 'bags', seconds: 2, way, dice, frame(t) { if (!t) this.camera(0); for (const e of R.log) if (e[0] === 43) e[0] = 36; }, /* heard when it drops in, not when it lands below */ date: '2026-06-20T19:25:00-05:00', caption: { text: 'Bags', from: 0.15 },
+    id: 'bags', seconds: 2, way, dice, frame(t) { if (!t) this.camera(0); }, date: '2026-06-20T19:25:00-05:00', caption: { text: 'Bags', from: 0.15 },
     async setup() {
-      const P = sim.player, W = sim.world, G = sim.game, { LANES } = await import('/src/landmarks/lawn/bags.ts'), T = await import('/src/landmarks/lawn/toss.ts'), l = LANES[0], H = T.APART / 2, D = Math.PI / 180;
-      const at = (this.at2 = (x, z) => { const c = Math.cos(l.a), s = Math.sin(l.a); return [l.x + x * c + z * s, l.z - x * s + z * c]; }), y = (x, z) => W.surface(...at(x, z)).y;
+      const P = sim.player, W = sim.world, G = sim.game, { LANES, at, HALF } = await import('/src/landmarks/lawn/lanes.ts'), T = await import('/src/landmarks/lawn/toss.ts'), l = LANES[0];
+      this.at2 = (x, z) => at(l, x, z);
       sim.store.data.camera.foot = 'third'; sim.store.data.counts['how:bags'] = 9;
-      await R.go(...at(-H - 2.4, 0.6), l.a - Math.PI / 2); await this.dice(9);
-      P.place(...at(-H - 0.9, 0.3), l.a - Math.PI / 2); sim.advance(0.5, 1 / 30);
+      await R.go(...at(l, -HALF - 2.4, 0.6), l.a - Math.PI / 2); await this.dice(9);
+      P.place(...at(l, -HALF - 0.9, 0.3), l.a - Math.PI / 2); sim.advance(0.5, 1 / 30);
       const tap = async (k) => { sim.input.set(k, true); sim.advance(1 / 30, 1 / 30); sim.input.set(k, false); sim.advance(1 / 30, 1 / 30); for (let i = 0; i < 5; i++) await 0; await new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); }); };
       await tap('KeyE'); await tap('Digit2');
       for (let i = 0; i < 400 && G.act?.peek?.().phase !== 'aim'; i++) sim.advance(1 / 30, 1 / 30);
       if (G.act?.peek?.().phase !== 'aim') throw new Error('nobody plays');
       sim.advance(5, 1 / 30); // the other one sits down to watch
-      // Which throw lands on the board and slides into the hole?
-      const B = T.BOARD, foot = (this.foot = Math.max(y(H + 0.6, 0) + 0.005, ...[0, 0.6, 1.2].flatMap((u) => [y(H + u, -B.half), y(H + u, B.half)]).map((v) => v - 0.02))), from = [-(T.APART + 0.62) + 0.42, 0.82 + 0.235, 0.93 + y(-H - 0.62, 0.82) - foot], dir = Math.atan2(-from[1], B.hole - from[0]), [wx, wz] = sim.stage.conditions.wind, wind = [wx * Math.cos(l.a) - wz * Math.sin(l.a), wx * Math.sin(l.a) + wz * Math.cos(l.a)];
-      let best = null;
-      for (let m = 16; m < 78; m++) { const b = T.bag(true); T.toss(b, from, 0.5 - 0.5 * Math.cos((Math.PI * m) / 60 / 1.3), dir, 36 * D); let land = null, k = 0; while (k < 2000 && T.moving(b)) { T.step([b], wind); k++; if (land === null && b.at === 'board') land = [b.u, k / 240]; } if (b.at === 'in' && land && (!best || Math.abs(land[0] - 0.5) < Math.abs(best.u - 0.5))) best = { m, u: land[0], t: land[1], end: k / 240 }; }
-      this.throw = best; if (!best) throw new Error('no such throw');
-      // Thrown so that it lands after one second. Nothing shakes the hand.
-      const roll = Math.random; sim.input.set('Space', true); for (let i = 0; i < best.m; i++) sim.advance(1 / 60, 1 / 60); sim.input.set('Space', false);
-      Math.random = () => 0.25; for (let i = 0; i < 30 && G.act.peek().phase !== 'fly'; i++) sim.advance(1 / 30, 1 / 30); Math.random = roll;
-      sim.advance(Math.round((best.t - 1) * 30 - 3) / 30, 1 / 30);
+      this.foot = Math.max(...[0, 0.6, 1.2].flatMap((u) => [-T.BOARD.half, T.BOARD.half].map((v) => W.surface(...at(l, HALF + u, v)).y))) + 0.005;
+      // The button is let go while the ring lies on the gold. The film begins a second before the bag lands.
+      const bag = () => G.act.peek().thrown.at(-1);
+      sim.input.set('Space', true); for (let i = 0; i < 200; i++) { sim.advance(1 / 60, 1 / 60); if (G.act.peek().ring.good) break; } sim.input.set('Space', false);
+      for (let i = 0; i < 90 && bag()?.at !== 'air'; i++) sim.advance(1 / 60, 1 / 60);
+      if (bag()?.at !== 'air') throw new Error('no such throw');
     },
-    camera(t) { const [a, b, h, c, d, e] = this.way([[0, 7.15, 1.02, 0.9, 1.4, 0.42, 0.6], [2, 6.85, 0.9, 0.82, 1.4, 0.44, 0.5]], t), p = this.at2(a, b), q = this.at2(c, d), o = sim.stage.scene.getObjectByName('lawn-dots'); if (o) o.visible = false; R.look([p[0], this.foot + h, p[1]], [q[0], this.foot + e, q[1]], 36); },
+    camera(t) { const [a, b, h, c, d, e] = this.way([[0, 7.15, 1.02, 0.9, 1.4, 0.42, 0.6], [2, 6.85, 0.9, 0.82, 1.4, 0.44, 0.5]], t), p = this.at2(a, b), q = this.at2(c, d); R.look([p[0], this.foot + h, p[1]], [q[0], this.foot + e, q[1]], 36); },
   },
   {
     id: 'day', seconds: 6, way, dice, alone: true, date: '2026-06-20T06:00:00-05:00', settings: { life: 2 }, caption: { text: 'Real Chicago time and weather', from: 0.3 },
