@@ -25,6 +25,7 @@ One swing for all of golf: `swing.ts` (`Meter` on the ground, `Swing`), rules in
 - **Long drive without wind and without the net.** What counts is where the ball would end on an empty field in still air, so every bay and every day are worth the same. The old record of 257 stays comparable: a clean drive goes 230 to 235 yards, all one has 256 to 259.
 - **A lost ball** goes back to where it was hit from, or just before the bridge when the bridge has opened there.
 - **Signs dissolve** when the camera of a golfer comes closer than two metres, or they would stand before a ball that lies just past the tee.
+- **V, the view key of the common table:** from above in mini golf and on the ninth's green, close to the ball in the full swing. Upright phones begin close, because the ring is 1.4 times larger there.
 - **Deck golf counts only for the stars** and has a card of its own. The lanes roll, the house does not.
 - **The players on the field of Wrigley Field** take a break while somebody plays from the upper deck.
 - Two steamer chairs of the beach house moved to the lake side, a few seats behind home plate made room for the platform, trees that grew through the windows on North Avenue are gone.
@@ -53,7 +54,7 @@ Players of the plan on the real code, medians or means (plan in brackets):
 - An old save with bags 12, mini golf 18, drive 257 and skips 14 keeps all four, also after poorer rounds.
 - To draw, counted once: Diversey 6 calls and 25,700 triangles, range 7 and 19,600, ninth 4 and 4,500, beach house 5 and 5,700, Flat Iron 4 and 45,300. By day, when shadows draw most of it two more times: Diversey 16 and 76,600, range 13 and 50,100, ballpark 6 and 4,300, ninth 6 and 6,500, beach house 7 and 6,800. Diversey and the range were there before and cost about the same then.
 
-Suites, all green on the merged code: headless `golf` 20, `swing` 19, `art` 15, `nine` 11, `deck` 10, `golfbreaks` 10 (new or anew), and the 50 others; browser `golf` 13, `range` 11, `lawnbots` 10, `lawnphone` 18, `lawn`, `stones`, `pad`, `ui`, `beachhouse`, `exteriors`. `wrigley` is 22 of 23: "a bike rides in through the service gate onto the field" also fails on the common branch without my work. `kit` measures microseconds and fails when the machine is busy; alone it passes.
+Suites, all green on the merged code: headless `golf` 20, `swing` 20, `art` 15, `nine` 11, `deck` 10, `golfbreaks` 10 (new or anew), and the 50 others; browser `golf` 13, `range` 11, `lawnbots` 10, `lawnphone` 18, `lawn`, `stones`, `pad`, `ui`, `beachhouse`, `exteriors`. `wrigley` is 22 of 23: "a bike rides in through the service gate onto the field" also fails on the common branch without my work. `kit` measures microseconds and fails when the machine is busy; alone it passes.
 
 The old browser suites for golf, range, players and phone tested version 1 (ten balls, dots, a card as a list) and now play the new games; what they checked is still checked. Changed on purpose: `both` recognizes the putter as something held in the hand, not carried in the arms; a ball that lies on the drawbridge is followed until the bridge has moved, and the triangle limit is 30,000 a place, as in the brief, not 44,000 for two.
 
