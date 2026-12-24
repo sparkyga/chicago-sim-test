@@ -309,7 +309,7 @@ void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
   g += vec2(0.76, -0.65) * cos(a3) * 0.12 * b1 * see.z / (1.0 + dist * dist * 6e-4);
   g = (g.x * wd + g.y * sd) * amp + gSlope;
   float rings = 0.0;
-  if (uRain > 0.0 && dist < 34.0) { vec2 r = rainRings(w, 0.62); rings = r.x * (1.0 - smoothstep(12.0, 34.0, dist)); g += r.y * 0.10; }
+  if (uRain > 0.0 && dist < 26.0) { vec2 r = rainRings(w, 0.62); rings = r.x * (1.0 - smoothstep(8.0, 26.0, dist)); g += r.y * 0.10; }
   vec3 N = normalize(vec3(-g.x, 1.0, -g.y));
   float fr = 0.03 + 0.97 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
   fr = min(fr, 0.72);
