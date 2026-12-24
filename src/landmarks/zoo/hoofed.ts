@@ -1,4 +1,4 @@
-import { COAT, Model, shade, type Skin, type V3 } from './rig';
+import { COAT, Model, shade, type Ring, type Skin, type V3 } from './rig';
 import { ears, hide, legs, row, sat, sized, spike, wide, type Breed, type Frame, type V2 } from './parts';
 
 export function giraffe(fine = 1): Breed {
@@ -143,16 +143,17 @@ export function cow(hex = 0xf4f0e8, spotted = true, fine = 1): Breed {
 }
 
 /** Goat, with horns swept back and a beard. `k` scales it. */
-export function goat(hex = 0xe9e2d2, dark = 0x5b4636, fine = 1): Breed {
-  const m = new Model(fine), F: Frame = { legs: [], tall: 0.5, mid: [-0.03, 0.53] };
-  hide(m, F, sized([[-0.48, 0.59, 0, 0], [-0.46, 0.59, 0.07, 0.09], [-0.38, 0.58, 0.12, 0.14], [-0.15, 0.54, 0.15, 0.15, 0.175], [0.08, 0.53, 0.15, 0.155, 0.18], [0.24, 0.56, 0.12, 0.155, 0.175], [0.36, 0.6, 0.07, 0.1], [0.41, 0.62, 0, 0]]), sized([[0.22, 0.58, 0.085, 0.14], [0.34, 0.67, 0.064, 0.105], [0.44, 0.78, 0.051, 0.078], [0.5, 0.86, 0.045, 0.062]]), { keep: 4, from: 1, n: 5, head: [0.51, 0.865], sides: 12, body: { coat: COAT.FUR, paint: (x) => (x > 0.05 ? shade(hex, dark, (x - 0.05) * 9) : hex) } });
+export function goat(hex = 0xe9e2d2, dark = 0x5b4636, fine = 1, o: { horn?: number; horns?: number; more?: (m: Model, neck: Ring[]) => void } = {}): Breed {
+  const m = new Model(fine), F: Frame = { legs: [], tall: 0.5, mid: [-0.03, 0.53] }, h = o.horns ?? 1;
+  const N = hide(m, F, sized([[-0.48, 0.59, 0, 0], [-0.46, 0.59, 0.07, 0.09], [-0.38, 0.58, 0.12, 0.14], [-0.15, 0.54, 0.15, 0.15, 0.175], [0.08, 0.53, 0.15, 0.155, 0.18], [0.24, 0.56, 0.12, 0.155, 0.175], [0.36, 0.6, 0.07, 0.1], [0.41, 0.62, 0, 0]]), sized([[0.22, 0.58, 0.085, 0.14], [0.34, 0.67, 0.064, 0.105], [0.44, 0.78, 0.051, 0.078], [0.5, 0.86, 0.045, 0.062]]), { keep: 4, from: 1, n: 5, head: [0.51, 0.865], sides: 12, body: { coat: COAT.FUR, paint: (x) => (x > 0.05 ? shade(hex, dark, (x - 0.05) * 9) : hex) } });
   m.joint('jaw', 'head', 0.545, 0.81).joint('tail1', 'body', -0.46, 0.67).joint('tail2', 'tail1', -0.51, 0.73);
   const skull = row([[0.46, 0.89, 0, 0], [0.475, 0.895, 0.045, 0.045], [0.53, 0.89, 0.054, 0.056, 0.068], [0.6, 0.855, 0.046, 0.05, 0.066], [0.68, 0.8, 0.034, 0.038, 0.046], [0.735, 0.765, 0.032, 0.03], [0.752, 0.755, 0, 0]]);
   m.loft('head', skull, 9, dark, COAT.FUR, { paint: (x, _y, z) => (Math.abs(z) < 0.016 && x > 0.55 ? 0xefe8da : x > 0.69 ? 0xcfc4b4 : dark) });
   m.loft('jaw', row([[0.55, 0.83, 0.032, 0.026], [0.63, 0.79, 0.026, 0.02], [0.71, 0.75, 0, 0]]), 7, dark, COAT.FUR);
   m.loft('jaw', row([[0.63, 0.775, 0.022, 0.018], [0.66, 0.71, 0.02, 0.016], [0.655, 0.64, 0, 0]]), 5, hex, COAT.SHAG);
   m.eyes('head', 0.565, 0.89, wide(skull, 0.565, 0.89) - 0.002, 0.014);
-  m.pair((s) => spike(m, 'head', [[0.5, 0.935, 0.025 * s, 0.018], [0.48, 1.01, 0.045 * s, 0.016], [0.42, 1.07, 0.075 * s, 0.011], [0.34, 1.08, 0.1 * s, 0]], 0x6b5f50, 6));
+  m.pair((s) => spike(m, 'head', [[0.5, 0.93, 0.025 * s, 0.018 * h], [0.5 - 0.02 * h, 0.93 + 0.08 * h, 0.045 * s, 0.016 * h], [0.5 - 0.08 * h, 0.93 + 0.14 * h, 0.03 * s + 0.045 * s * h, 0.011 * h], [0.5 - 0.16 * h, 0.93 + 0.15 * h, 0.03 * s + 0.07 * s * h, 0]], o.horn ?? 0x6b5f50, 6));
+  o.more?.(m, N.rings);
   ears(m, 'head', [0.49, 0.91, 0.045], [0.45, 0.88, 0.17], 0.026, dark, 0xc99a86, 0.4, 0.008);
   legs(m, F, [0.25, 0.49], [0.262, 0.26], [0.25, 0.055], 0.085, [[0.045, 0.09], [0.036, 0.055], [0.026, 0.03], [0.019, 0.021], [0.021, 0.023]], { fore: true, hex: dark, foot: 'hoof', footHex: 0x2b2420, footR: 0.03, sides: 7 });
   legs(m, F, [-0.35, 0.54], [-0.42, 0.28], [-0.365, 0.055], 0.08, [[0.045, 0.12], [0.044, 0.08], [0.025, 0.032], [0.019, 0.021], [0.021, 0.023]], { fore: false, knee: [0.17, 0.22], hex, foot: 'hoof', footHex: 0x2b2420, footR: 0.03, sides: 7 });

@@ -85,6 +85,26 @@ export class Steps {
     if (leap) W.set(LEAPS[S.leap]); else if (S.crawl) W.set([0.52, 0.5, 0.02, 0]); else { const lag = this.way === 'trot' ? (S.lag < 0.14 ? 0 : 0.5) : S.lag; W[3] = 0; W[2] = 0.5; W[1] = lag; W[0] = 0.5 + lag; } // whoever ambles goes on to pace, all others trot
   }
 
+  /** How many strides a second, and how long the feet stand, at a speed `v`, a turn `w` and what they make together, `e`. */
+  private tempo(v: number, w: number, e: number, low: number) {
+    // Long legs take long steps, and all legs take longer ones at speed.
+    const { style: S, tall } = this, long = S.stride * 2.4 * tall * (1 - 0.4 * low) * Math.max(0.12, (e * e) / (9.81 * tall)) ** 0.34, air = 1.18 * S.swing * Math.sqrt(tall / 9.81), f = (this.rate = Math.max(e / long, w / S.turn, (v / (this.most * (1 - 0.35 * low) + v * air)) * (1 - this.run)));
+    for (let g = 0; g < 2; g++) { const least = mix(0.52, mix(0.40, 0.23, sat((v / S.gallop - 0.9) * 1.1)), this.run) - (g && this.leap > 0.5 ? 0.02 : 0); this.duty[g] = clamp(1 - air * f, least, 0.86); if (v > 0.1) this.duty[g] = Math.max(0.12, Math.min(this.duty[g], (mix(0.92, 1.0, this.leap) * tall * (1 - 0.35 * low) * S.reach * f) / v)); } // no farther than the legs go
+    return { air, f };
+  }
+
+  /** Come down out of the air at a run: every foot is where it would be at the moment the first forefoot lands. */
+  land(X: number, Z: number, a: number, vx: number, vz: number, ground: Ground) {
+    this.settle(X, Z, a, ground); const v = Math.hypot(vx, vz), { home: H, style: S, n } = this; if (v < 0.3) return;
+    this.vx = vx; this.vz = vz; this.speed = v; this.moving = true; this.gait(v, 9); this.lands.set(this.want); const { f } = this.tempo(v, 0, v, 0), c = Math.cos(a), s = Math.sin(a), tight = mix(1, S.narrow, this.run);
+    const first = n === 4 && this.leap > 0.5 ? (frac(this.lands[0] - this.lands[1]) < 0.5 ? 1 : 0) : 0; this.phase = this.lands[first];
+    for (let i = 0; i < n; i++) {
+      const D = this.duty[n === 4 && i < 2 ? 0 : 1], u = frac(this.phase - this.lands[i]), up = u >= D, q = up ? (u - D) / (1 - D) : u / D, back = up ? -(0.5 * D + (u - D)) / f : (0.5 * D - u) / f, hr = H[i * 2 + 1] * tight, x = X + c * H[i * 2] + s * hr, z = Z - s * H[i * 2] + c * hr, o = i * 3;
+      this.x[i] = x + vx * back; this.z[i] = z + vz * back; this.y[i] = ground(this.x[i], this.z[i]); this.down[i] = up ? 0 : 1; this.q[i] = q; this.load[i] = up ? 0 : 0.5; this.ready[i] = 1;
+      if (up) { this.from[o] = this.x[i]; this.from[o + 1] = this.y[i]; this.from[o + 2] = this.z[i]; this.to[o] = x; this.to[o + 1] = this.y[i]; this.to[o + 2] = z; }
+    }
+  }
+
   /** One moment on. The middle of the body is at (X, Z), looking along `a`. `low` is how much of its height it has given up: crouching animals take short steps. */
   update(dt: number, X: number, Z: number, a: number, ground: Ground, low = 0) {
     if (!(dt > 0)) return;
@@ -96,9 +116,7 @@ export class Steps {
     const v = (this.speed = Math.hypot(this.vx, this.vz)), w = Math.abs(this.spin), e = Math.max(v, w * arm * 0.9), was = this.moving;
     this.moving = e > 0.075 * Math.sqrt(tall) * (was ? 0.7 : 1);
     this.gait(v, dt);
-    // Long legs take long steps, and all legs take longer ones at speed.
-    const long = S.stride * 2.4 * tall * (1 - 0.4 * low) * Math.max(0.12, (e * e) / (9.81 * tall)) ** 0.34, air = 1.18 * S.swing * Math.sqrt(tall / 9.81), f = (this.rate = Math.max(e / long, w / S.turn, (v / (this.most * (1 - 0.35 * low) + v * air)) * (1 - this.run)));
-    for (let g = 0; g < 2; g++) { const least = mix(0.52, mix(0.40, 0.23, sat((v / S.gallop - 0.9) * 1.1)), this.run) - (g && this.leap > 0.5 ? 0.02 : 0); this.duty[g] = clamp(1 - air * f, least, 0.86); if (v > 0.1) this.duty[g] = Math.max(0.12, Math.min(this.duty[g], (mix(0.92, 1.0, this.leap) * tall * (1 - 0.35 * low) * S.reach * f) / v)); } // no farther than the legs go
+    const { air, f } = this.tempo(v, w, e, low);
     const c = Math.cos(a), s = Math.sin(a);
     if (this.moving) {
       if (!was) { // the foot that lags behind most goes first

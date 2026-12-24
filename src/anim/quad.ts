@@ -61,6 +61,7 @@ export class Quad {
   /** Where to look: turn from straight ahead (left is positive) and up. Null for whatever takes its fancy. */ eye: number | null = null; eyeUp = 0;
   /** Ahead of anything else: seconds of wagging, and of shaking itself dry. */ wag = 0; shake = 0;
   /** Fast asleep, eyes shut. */ rests = false; private readonly lids = new Lids();
+  /** In the air, in the middle of a jump, and how fast it rises then. */ aloft = false; climb = 0; private fly = 0; private tip = 0; private flew = false;
   /** Afloat: the legs paddle and carry nothing. */ afloat = false; private wet = 0; private paddle = Math.random();
   readonly tall: number;
   private readonly R = new Reach();
@@ -115,7 +116,7 @@ export class Quad {
   update(dt: number, X: number, Y: number, Z: number, a: number, ground: Ground = FLAT) {
     if (!(dt > 0)) return;
     if (dt > 0.1) dt = 0.1;
-    const { P, S, k, m, q, tall: T, size: s } = this;
+    const { P, S, k, m, q, tall: T, size: s } = this, ux = X - this.X, uz = Z - this.Z;
     this.t += dt; this.X = X; this.Y = Y; this.Z = Z; this.a = a; this.strain = 0;
     this.ease(dt);
     const D0 = (k.sho[0] - k.hip[0]) * s, dy0 = (k.sho[1] - k.hip[1]) * s, tilt0 = Math.atan2(dy0, D0), ca = Math.cos(a), sa = Math.sin(a);
@@ -123,7 +124,7 @@ export class Quad {
     const run = S.run, leap = S.leap, th = this.pitchOf(), hipF = -D0 / 2 + q.bx * T, shoF = hipF + (D0 * Math.cos(th)) / Math.max(0.2, Math.cos(tilt0));
     for (let i = 0; i < 4; i++) { const b = k.soles[i], g = i < 2; S.home[i * 2] = g ? shoF + (b[0] - k.sho[0]) * s + q.ff * T : -D0 / 2 + (b[0] - k.hip[0]) * s + q.fh * T; S.home[i * 2 + 1] = b[2] * s * (1 + (g ? q.wide : m.leap === 'bound' ? 0.35 * leap : 0)); }
     for (let i = 0; i < 4; i++) { const w = smooth(0.5, 0.95, i < 2 ? q.tf : Math.max(q.th, q.up)); if (w > 0) for (const e of [i * 2, i * 2 + 1]) S.home[e] = mix(S.home[e], this.folded[e], w); }
-    S.update(dt, X, Z, a, ground, Math.min(0.9, Math.max(q.hip, q.sho)));
+    this.fly += ((this.aloft ? 1 : 0) - this.fly) * gain(this.aloft ? 16 : 22, dt); this.tip += (this.aloft ? clamp(this.climb * 0.035, -0.28, 0.3) - this.tip : -this.tip) * gain(10, dt); if (this.aloft) { ground = () => Y; S.load.fill(1); S.ahead.fill(0); this.flew = true; } else { if (this.flew) S.land(X, Z, a, ux / dt, uz / dt, ground); this.flew = false; S.update(dt, X, Z, a, ground, Math.min(0.9, Math.max(q.hip, q.sho))); }
     const e = this.fresh ? 1 : gain(9, dt), up = (f: number) => ground(X + ca * f, Z - sa * f);
     this.gh += (up(-D0 / 2) - this.gh) * e; this.gc += (up(D0 / 2) - this.gc) * e; this.fresh = false;
 
@@ -154,14 +155,14 @@ export class Quad {
     // Nobody can lift the hips farther than the legs that stand will go.
     let low = 1e9, lowC = 1e9;
     for (let i = 0; i < 4; i++) {
-      const fore = i < 2; if (wet > 0.3 || !S.down[i] || (fore ? Math.max(q.tf, i ? q.hl : q.hr) : Math.max(q.th, q.up)) > 0.3) continue;
+      const fore = i < 2; if (wet > 0.3 || this.fly > 0.3 || !S.down[i] || (fore ? Math.max(q.tf, i ? q.hl : q.hr) : Math.max(q.th, q.up)) > 0.3) continue;
       const l = k.legs[i], f = (fore ? f1 : f0) + (fore ? Math.sin(this.swing(i)) * (l.p[0][1] - l.p[1][1]) * s : 0), z = k.soles[i][2] * s, o = l.p[4], u = S.q[i], roll = u > 0.55 ? smooth(0.55, 1, u) * k.tips[fore ? 0 : 1] * s : 0, dx = S.x[i] - X - (ca * f + sa * z) + (o[0] - k.soles[i][0]) * s * ca + roll * ca, dz = S.z[i] - Z - (-sa * f + ca * z) - (o[0] - k.soles[i][0]) * s * sa - roll * sa, h = Math.hypot(dx, dz), r = this.far[fore ? 0 : 1] * 1.004, y = S.y[i] - Y + Y + (o[1] - k.soles[i][1]) * s * (1 + 0.35 * (u > 0.55 ? smooth(0.55, 1, u) : 0)) + Math.sqrt(Math.max(0.05 * r * r, r * r - h * h)) + (1 - smooth(0.05, 0.5, S.load[i])) * 0.12 * T;
       if (fore) lowC = Math.min(lowC, y); else low = Math.min(low, y);
     }
     const gv = gain(26, dt); this.dh += (Math.min(0, low - hy) - this.dh) * gv; this.dc += (Math.min(0, lowC - cy) - this.dc) * gv;
     if (q.pitch < 0.15) { hy += this.dh; cy += this.dc; }
     // The trunk stands on four legs, or on two and holds itself up.
-    const free = hop ? Math.max(q.hr, q.hl) : q.up, slope = (y: number) => mix(Math.asin(clamp((cy - y) / reach, -0.95, 0.95)), tilt0, free) + q.pitch;
+    const free = hop ? Math.max(q.hr, q.hl) : q.up, slope = (y: number) => mix(Math.asin(clamp((cy - y) / reach, -0.95, 0.95)), tilt0, free) + q.pitch + this.tip;
     if (q.seat > 0.001) { let y = hy; for (let e = 0; e < 4; e++) { const w = slope(y) - tilt0 + arch, c = Math.cos(w), n = Math.sin(w); let d = 0; for (const u of k.rump) d = Math.max(d, -(u[0] * n + u[1] * c)); y = this.gh + d * s; } hy = mix(hy, y, q.seat); }
     const tl = slope(hy), tr = tl - tilt0;
     const X0 = ca * f0 + sa * lat, Z0 = -sa * f0 + ca * lat, Y0 = hy - Y, fx = f0 + reach * Math.cos(tl), X1 = ca * fx + sa * lat, Y1 = Y0 + reach * Math.sin(tl), Z1 = -sa * fx + ca * lat;
@@ -259,8 +260,11 @@ export class Quad {
       const n = Math.min(1, k.neck.length - 1), j = k.joints[k.neck[n]], z = (i === 2 ? 1 : -1) * ((k.thick?.[n] ?? 0.2 * T) * 1.05 + 0.02 * T); P.at(k.neck[n], j.x, j.y - 0.05 * T / s, z); const c = Math.cos(this.a), d = Math.sin(this.a), v = q.beat * T;
       R.fx = mix(R.fx, P.x - c * v, kick); R.fy = mix(R.fy, P.y + v * 0.8, kick); R.fz = mix(R.fz, P.z + d * v, kick); f = mix(f, 0.7, kick);
     }
+    if (this.fly > 0.01) { // forelegs folded and hind legs stretched on the way up, and the other way round before it lands
+      const u = smooth(-3.5, 4, this.climb), x = fore ? mix(0.36, 0.08, u) : mix(0.10, -0.52, u), y = fore ? mix(-0.84, -0.50, u) : mix(-0.66, -0.76, u), w = this.fly; P.way(B, x, y, 0.05 * (i % 2 ? -1 : 1)); R.fx = mix(R.fx, R.hx + P.x * far, w); R.fy = mix(R.fy, R.hy + P.y * far, w); R.fz = mix(R.fz, R.hz + P.z * far, w); f = mix(f, fore ? mix(-0.05, -1.1, u) : mix(-0.3, -0.9, u), w); if (fore) R.fold = mix(R.fold, 0.9 * u, w);
+    }
     const short = limb(s, l, R);
-    if (down && tuck < 0.01 && !hand && !wet && !kick) this.strain = Math.max(this.strain, short);
+    if (down && tuck < 0.01 && !hand && !wet && !kick && this.fly < 0.01) this.strain = Math.max(this.strain, short);
     if (fore && tuck > 0.001 && !hand) this.brace(len(l.p[1], l.p[2]) * s);
     if (!fore && !down && tuck < 0.5 && !kick) this.flank(l.j, len(l.p[1], l.p[2]) * s, len(l.p[2], l.p[3]) * s, l.j[3] < 0 ? 0 : len(l.p[3], l.p[4]) * s);
     let fp = f, fy = yw;
@@ -282,7 +286,7 @@ export class Quad {
       fp = mix(f, a4, w); fy = yw + turnBy(yw, this.a) * w;
       { const L = [l1, l2, sole ? 0 : l3]; let X = R.hx, Z = R.hz; L.forEach((v, e) => { X += D[e * 3] * v; Z += D[e * 3 + 2] * v; }); this.folded[i * 2] = c * X - n * Z + (sole || paws ? (so[0] - o[0]) * s : 0); this.folded[i * 2 + 1] = n * X + c * Z; }
     }
-    lay(P, l, R, down ? (1 - tuck) * (1 - wet) * (1 - hand) * (1 - kick) : 0);
+    lay(P, l, R, down ? (1 - tuck) * (1 - wet) * (1 - hand) * (1 - kick) * (1 - this.fly) : 0);
     if (hand > 0.001) { const D = R.d, e = l.j[3] < 0 ? 3 : 6, p = Math.atan2(D[e + 1], Math.hypot(D[e], D[e + 2])); fp = mix(fp, p - k.palm - 0.25, hand); fy = this.a; }
     P.set(l.j[4], R.x, R.y, R.z, fp, fy, 0);
   }
