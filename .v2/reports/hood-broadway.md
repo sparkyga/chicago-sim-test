@@ -1,12 +1,13 @@
 # Lakeview East (Broadway, Sheridan Road, Pine Grove, Diversey to Irving Park)
 
-110 pages in `src/world/book/broadway.ts`, 51 of these buildings also carry something made by hand (`src/landmarks/hoods/broadway-*.ts`). Pictures: `hood-broadway-landmarks.jpg`, `hood-broadway-houses.jpg`. Scores are my own, from comparing with the photos.
+120 pages in `src/world/book/broadway.ts`, 53 of these buildings also carry something made by hand (`src/landmarks/hoods/broadway-*.ts`). Pictures: `hood-broadway-landmarks.jpg`, `hood-broadway-houses.jpg`. Scores are my own, from comparing with the photos.
 
 | Building | Source | What was done | Before | After |
 |---|---|---|---|---|
 | Chicago City Day School, 541 W Hawthorne | two photos of the lawn side | grey stone front over the brick school of 1970, name, zinc clock tower, pavilion, eave, walk with lights | 2 | 8 |
 | Everbrook Academy, 538 W Diversey | two drawings made before the rebuilding of 2019 | wood panels, cream band, tall corner, canopy, name | 2 | 7 |
-| Mary Meyer School, 2817 N Pine Grove | no photo | name plate only | 4 | 4 |
+| Mary Meyer School, 2817 N Pine Grove, and the row to 2831 | no photo; landmark report as quoted in a search: eight greystone houses of 1891 | pages, name plate | 4 | 5 |
+| Bel Air Hotel, 420 W Diversey, and 430-432 | two postcards, a street photo | stone floors, rail with urns, pavilion on the roof; page | 3 | 7, 5 |
 | Temple Sholom, 3480 N Lake Shore Dr | five photos of 1930, one postcard, survey for the outline | drawn whole over the mapped walls: ring, octagon, upper octagon, roof, doors, forecourt | 1 | 8 |
 | Anshe Sholom, 540 W Melrose | one photo in black and white | entrance frame, doors, steps, name, right wing | 2 | 7 |
 | St. Peter's, 621 W Belmont, with parish house | postcard, two photos of the doors, landmark report quoted in a search | tower with battlements, porch, two red doors, parish door, sign | 3 | 7 |
@@ -26,7 +27,7 @@
 | 500 W Barry, Sheridan and Briar, 610 W Surf, 506 W Oakdale, 537 W Roscoe, 523 W Belmont, 649 W Wellington | one photo each | page and the one or two things that make them known | 3 | 7 |
 | 44 more apartment houses and town houses | one photo each | page only | 3 | 5 to 7 |
 
-Not touched for lack of a photo: Chabad on Wellington, CVS, Walgreens at Belmont, Wilde, 508 W Diversey, the medical building and garage of Saint Joseph, 3161 N Cambridge, the row houses of 1891 at 2817-31 N Pine Grove. Brewster and Britton Budd belong to towersnorth, Nettelhorst was there.
+Not touched for lack of a photo: Chabad on Wellington, CVS, Walgreens at Belmont, Wilde, 508 W Diversey, the medical building and garage of Saint Joseph, 3161 N Cambridge. Brewster and Britton Budd belong to towersnorth, Nettelhorst was there.
 
 ## For LOG.md: what is guessed
 
