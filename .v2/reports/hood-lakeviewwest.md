@@ -7,6 +7,7 @@ Scores compare our building with its photograph, out of 10, by the builder's own
 | Burley School | seven photos of 2012, history of the school | whole: stone floor, arches, balcony with the name, copper cornice, bays with round windows, garden, sign, shelter of 1916 | 4 | 8 |
 | Hamilton School | photo of 1912, facility report of 2023 | whole: scrolled gables, battlements, corner stones, low bays, yard with two playgrounds | 3 | 8 |
 | St. Alphonsus School | postcard of about 1910, picture from the air of 2018 | whole: slate roof with dormers, window groups, bays with arched windows | 2 | 7 |
+| House of the priests at St. Alphonsus | picture from the air of 2018 | on walls: slate roof, gable toward Wellington, portal | 2 | 7 |
 | St. Andrew School | a description only | on walls: brick, portal, name, flag | 4 | 5 |
 | St. Andrew Church | photos of 1913, 1961 and today | whole: two bell towers, bowed gable, stone wheel, saints on pillars | 3 | 8 |
 | Church of St. Luke | two photos of the outside | whole: shield of stone, corner glass, tower with cross, aisle, lobby, old school | 1 | 8 |
