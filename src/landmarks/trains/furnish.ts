@@ -198,7 +198,7 @@ export class Boards {
     this.st.plan.plats.forEach((p, i) => {
       const both = p.lo !== undefined && p.hi !== undefined, rows: [number, string, boolean?][] = [p.lo, p.hi].filter((r) => r !== undefined).flatMap((r) => this.next(r!, clock).slice(0, both ? 1 : 2).map((t): [number, string] => [r!, t])).filter(([, t]) => t);
       // A train that is not in service takes the last line of its route, by turns with the usual one where there is no other.
-      for (const r of [p.lo, p.hi]) { const s = r === undefined ? null : this.special(r, clock); if (s === null || (both && !turn && s > 45)) continue; let at = rows.length - 1; while (at > 0 && rows[at][0] !== r) at--; if (s < 150) at = rows.findIndex((o) => o[0] === r); rows[at] = [r!, s <= 0 ? 'Now' : s < 45 ? 'Due' : `${Math.round(s / 60)} min`, true]; }
+      for (const r of [p.lo, p.hi]) { const s = r === undefined ? null : this.special(r, clock); if (s === null || (both && !turn && s >= HEADWAY)) continue; let at = rows.length - 1; while (at > 0 && rows[at][0] !== r) at--; if (s < HEADWAY) at = rows.findIndex((o) => o[0] === r); rows[at] = [r!, s <= 0 ? 'Now' : s < 45 ? 'Due' : `${Math.round(s / 60)} min`, true]; }
       const key = rows.join();
       if (key === this.shown[i]) return;
       this.shown[i] = key;

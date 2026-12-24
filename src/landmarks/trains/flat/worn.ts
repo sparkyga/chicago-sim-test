@@ -3,7 +3,7 @@ import type { Bone } from '../../../anim/rig';
 import { geometry } from '../../../render/models';
 import type { People, Person } from '../../../render/people';
 import { Shape } from '../../../world/build/shape';
-import { RIDES } from './deck';
+import { CLEAN } from './deck';
 
 const M = new THREE.Matrix4(), NONE = new THREE.Matrix4().makeScale(0, 0, 0);
 /** What people wear on top of the plain figure, each piece in the frame of a bone: x ahead, y up along the bone, z to their right. All of it is one draw call. */
@@ -12,7 +12,7 @@ export class Worn {
   private list: { p: Person; bone: Bone; id: number; also?: (m: THREE.Matrix4) => void }[] = [];
   constructor(parts: { p: Person; bone: Bone; draw: (S: Shape) => void; also?: (m: THREE.Matrix4) => void }[]) {
     const geos = parts.map((q) => { const S = new Shape(); q.draw(S); const g = geometry(S.done()); if (g.index!.array instanceof Uint32Array) return g; g.setIndex(new THREE.BufferAttribute(new Uint32Array(g.index!.array), 1)); return g; });
-    this.mesh = new THREE.BatchedMesh(parts.length, geos.reduce((a, g) => a + g.attributes.position.count, 0), geos.reduce((a, g) => a + g.index!.count, 0), RIDES);
+    this.mesh = new THREE.BatchedMesh(parts.length, geos.reduce((a, g) => a + g.attributes.position.count, 0), geos.reduce((a, g) => a + g.index!.count, 0), CLEAN);
     geos.forEach((g, i) => { this.list.push({ p: parts[i].p, bone: parts[i].bone, also: parts[i].also, id: this.mesh.addInstance(this.mesh.addGeometry(g)) }); g.dispose(); });
     this.mesh.frustumCulled = false; this.mesh.perObjectFrustumCulled = false; this.mesh.sortObjects = false; this.mesh.castShadow = false; this.mesh.receiveShadow = true;
   }

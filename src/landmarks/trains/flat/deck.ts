@@ -12,16 +12,16 @@ export const LONG = 7.05, WIDE = 1.35, RAIL = 1.1, WIRE = 2.36;
 export const EDGE_X = 6.72, EDGE_Z = 1.1;
 const GREEN = 0x24483a, IRON = 0x31373a, BELLY = 0x35393b, PLANK = 0x9a7650, { sin, cos, PI } = Math;
 
-/** The material of everything that rides along: snow lies on it as on any other, but its pattern goes with the car and does not run over it. */
-export const RIDES = moving(false), RIDES2 = moving(true);
-function moving(both: boolean) {
+/** The material of everything that rides along: snow lies on it as on any other, but its pattern goes with the car and does not run over it. And one for what people wear, without snow. */
+export const RIDES = moving(false), RIDES2 = moving(true), CLEAN = moving(false, true);
+function moving(both: boolean, clean = false) {
   const m = propMaterial(both), f = m.onBeforeCompile, was = 'weathered(c, n, w, k == 9 ? 0.3 : hold)';
-  m.customProgramCacheKey = () => `flatcar-${both}`;
-  m.onBeforeCompile = (s, r) => { f.call(m, s, r); if (!s.fragmentShader.includes(was)) console.error('flatcar: the shader of props has changed'); s.fragmentShader = s.fragmentShader.replace(was, 'weathered(c, n, vOP.xz * 1.6 + 31.0, k == 9 ? 0.2 : hold * 0.78)'); };
+  m.customProgramCacheKey = () => `flatcar-${both}${clean}`;
+  m.onBeforeCompile = (s, r) => { f.call(m, s, r); if (clean) { s.fragmentShader = s.fragmentShader.replace('gDry = 1.0 - rm.a;', 'gDry = 1.0;'); return; } if (!s.fragmentShader.includes(was)) console.error('flatcar: the shader of props has changed'); s.fragmentShader = s.fragmentShader.replace(was, 'weathered(c, n, vOP.xz * 1.6 + 31.0, k == 9 ? 0.2 : hold * 0.78)'); };
   return m;
 }
 /** A mesh in the frame of the car. */
-export function rides(S: Shape, both = false) { const m = new THREE.Mesh(geometry(S.done()), both ? RIDES2 : RIDES); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; return m; }
+export function rides(S: Shape, both = false, clean = false) { const m = new THREE.Mesh(geometry(S.done()), clean ? CLEAN : both ? RIDES2 : RIDES); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; return m; }
 
 /** The bare car: frame, wheels, planks, posts and railings. y is measured from the rails, as in the matrix of a car. `hole` is a round opening in the planks: x, z, radius. */
 export function deck(hole?: readonly [number, number, number]) {
@@ -107,19 +107,19 @@ export function strings(): Bulb[] {
 /** Small lamps with a halo, in one draw call. They are points, so from far away a string stays a string. */
 export class Bulbs {
   readonly points: THREE.Points;
-  readonly u = { uTime: U.uTime, uNight: U.uNight, uH: { value: 800 }, /** From 0 all on to 1 all out, one after another. */ uOut: { value: 0 }, /** The wire swings to the right, in metres. */ uSwing: { value: 0 }, uTone: { value: [0, 1, 2, 3, 4, 5, 6].map(() => new THREE.Color()) }, uFog: U.uFog, /** How they blink: 0 not at all, 1 a wave along the car. */ uWave: { value: 0.35 } };
+  readonly u = { uTime: U.uTime, uNight: U.uNight, uH: { value: 800 }, /** From 0 all on to 1 all out, one after another. */ uOut: { value: 0 }, /** The wire swings to the right, in metres. */ uSwing: { value: 0 }, uTone: { value: [0, 1, 2, 3, 4, 5, 6].map(() => new THREE.Color()) }, uFog: U.uFog, /** How they blink: 0 not at all, 1 a wave along the car. */ uWave: { value: 0.35 }, /** Larger halos, for something that has to be seen from far off. */ uBig: { value: 1 } };
   constructor(list: Bulb[]) {
     const g = new THREE.BufferGeometry(), f = (n: number, v: (b: Bulb, i: number) => number[]) => new THREE.Float32BufferAttribute(list.flatMap(v), n);
     g.setAttribute('position', f(3, (b) => b.at)); g.setAttribute('kind', f(4, (b, i) => [b.tone, b.size ?? 1, b.turn ?? 0.5 - b.at[0] / (2 * LONG + 0.4) + 0.012 * sin(i * 9.1), b.hang ?? 0]));
     this.points = new THREE.Points(g, new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: this.u, name: 'flatcar-bulbs',
-      vertexShader: `attribute vec4 kind; uniform float uTime, uNight, uH, uOut, uSwing, uWave; uniform vec3 uTone[7]; uniform vec2 uFog; varying vec3 c; varying float vCore;
+      vertexShader: `attribute vec4 kind; uniform float uTime, uNight, uH, uOut, uSwing, uWave, uBig; uniform vec3 uTone[7]; uniform vec2 uFog; varying vec3 c; varying float vCore;
         void main() {
           vec3 q = position; q.z += uSwing * kind.w; vec4 p = modelViewMatrix * vec4(q, 1.0); float d = max(0.2, -p.z);
           p.xyz *= 1.0 - min(0.06 / d, 0.3); gl_Position = projectionMatrix * p;
           float on = 1.0 - smoothstep(kind.z * 0.94, kind.z * 0.94 + 0.012, uOut), blink = 1.0 - uWave * (0.5 + 0.5 * sin(q.x * 1.7 - uTime * 2.6 + kind.x * 1.3));
-          float r = uH * projectionMatrix[1][1] * 0.5 / d, want = r * 0.5 * kind.y, px = clamp(want, 3.0, uH * 0.5);
-          gl_PointSize = on < 0.01 ? 0.0 : px; vCore = clamp(r * 0.021 / px * 2.0, 0.085, 0.5);
+          float r = uH * projectionMatrix[1][1] * 0.5 / d, want = min(r * 0.5, uH * 0.11) * kind.y * uBig, px = clamp(want, 3.0, uH * 0.4);
+          gl_PointSize = on < 0.01 ? 0.0 : px; vCore = clamp(r * 0.021 * uBig / px * 2.0, 0.085, 0.5);
           float far = 1.0 - exp(-pow(max(d - uFog.x, 0.0) * uFog.y, 1.2));
           c = uTone[int(kind.x + 0.5)] * on * blink * mix(0.35, 1.0, uNight) * (1.0 - far) * mix(1.0, 0.75, smoothstep(40.0, 400.0, d)); }`,
       fragmentShader: `varying vec3 c; varying float vCore;

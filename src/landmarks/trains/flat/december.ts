@@ -28,7 +28,7 @@ const said = new Set<string>(), told = { bell: false, canes: 0, run: -1, stops: 
 // ------------------------------------------------------------------ things --
 /** Sides cut from a board, with a curl in front; runners of iron; all of it bolted to the planks. */
 function sleigh() {
-  const S = new Shape(), y0 = FLOOR, TOP: [number, number][] = [[-6.55, 1.2], [-6.35, 1.24], [-6.1, 1.06], [-5.8, 0.82], [-5.45, 0.7], [-5.1, 0.78], [-4.8, 1.0], [-4.62, 1.2], [-4.5, 1.24]], LOW: [number, number][] = [[-6.55, 0.3], [-6.35, 0.24], [-6.1, 0.22], [-5.8, 0.22], [-5.45, 0.22], [-5.1, 0.25], [-4.8, 0.42], [-4.62, 0.7], [-4.5, 0.98]];
+  const S = new Shape(), y0 = FLOOR, TOP: [number, number][] = [[-6.55, 1.2], [-6.35, 1.24], [-6.1, 1.06], [-5.8, 0.82], [-5.45, 0.7], [-5.1, 0.72], [-4.8, 0.82], [-4.62, 0.95], [-4.5, 0.98]], LOW: [number, number][] = [[-6.55, 0.3], [-6.35, 0.24], [-6.1, 0.22], [-5.8, 0.22], [-5.45, 0.22], [-5.1, 0.25], [-4.8, 0.38], [-4.62, 0.58], [-4.5, 0.78]];
   const at = (L: [number, number][], u: number) => { const f = u * (L.length - 1), i = min(L.length - 2, f | 0), k = f - i, a = L[max(0, i - 1)], b = L[i], c = L[i + 1], d = L[min(L.length - 1, i + 2)]; return [0, 1].map((e) => b[e] + 0.5 * k * (c[e] - a[e] + k * (2 * a[e] - 5 * b[e] + 4 * c[e] - d[e] + k * (3 * (b[e] - c[e]) + d[e] - a[e])))); }, N = 22, dark = 0x8c1720;
   for (const s of [1, -1]) {
     const Z = 0.74 * s, I = 0.7 * s, rim: number[][] = [], low: number[][] = [];
@@ -45,7 +45,7 @@ function sleigh() {
     for (const x of [-6.35, -5.75, -5.15]) { S.beam([x, y0 + 0.05, 0.56 * s], [x + 0.05, y0 + 0.27, 0.62 * s], 0.035, 0x3a3f42); S.box(x, y0 + 0.012, 0.56 * s, 0.2, 0.024, 0.2, 0x8e979b, M.METAL, 'b'); for (const e2 of [0.07, -0.07]) S.cyl(x + e2, 0.56 * s + 0.065, y0 + 0.02, y0 + 0.052, 0.019, 0.019, 6, 0xc3cbcf, M.METAL); }
   }
   S.box(-5.82, y0 + 0.27, 0, 1.4, 0.05, 1.4, 0x6b4a30, M.BOARDS);
-  { const F = [[-5.2, 0.27], [-4.98, 0.36], [-4.8, 0.52], [-4.68, 0.74], [-4.61, 0.98], [-4.58, 1.17]]; for (let i = 0; i + 1 < F.length; i++) { const [a, b] = [F[i], F[i + 1]]; S.quad([a[0], y0 + a[1], 0.7], [a[0], y0 + a[1], -0.7], [b[0], y0 + b[1], -0.7], [b[0], y0 + b[1], 0.7], RED, M.SHOW); S.quad([a[0] - 0.03, y0 + a[1], -0.7], [a[0] - 0.03, y0 + a[1], 0.7], [b[0] - 0.03, y0 + b[1], 0.7], [b[0] - 0.03, y0 + b[1], -0.7], dark); } S.tube([[-4.6, y0 + 1.19, -0.72], [-4.6, y0 + 1.19, 0.72]], [0.024, 0.024], 6, GOLD, M.METAL); for (let i = 0; i < 5; i++) S.ball(-4.6, y0 + 0.86, -0.5 + i * 0.25, 0.03, 0.036, 0.036, 8, GOLD, M.METAL); } // the front between the two sides
+  { const F = [[-5.2, 0.27], [-4.98, 0.33], [-4.8, 0.45], [-4.68, 0.6], [-4.61, 0.76], [-4.58, 0.9]]; for (let i = 0; i + 1 < F.length; i++) { const [a, b] = [F[i], F[i + 1]]; S.quad([a[0], y0 + a[1], 0.7], [a[0], y0 + a[1], -0.7], [b[0], y0 + b[1], -0.7], [b[0], y0 + b[1], 0.7], RED, M.SHOW); S.quad([a[0] - 0.03, y0 + a[1], -0.7], [a[0] - 0.03, y0 + a[1], 0.7], [b[0] - 0.03, y0 + b[1], 0.7], [b[0] - 0.03, y0 + b[1], -0.7], dark); } S.tube([[-4.6, y0 + 0.92, -0.72], [-4.6, y0 + 0.92, 0.72]], [0.024, 0.024], 6, GOLD, M.METAL); for (let i = 0; i < 5; i++) S.ball(-4.6, y0 + 0.72, -0.5 + i * 0.25, 0.03, 0.036, 0.036, 8, GOLD, M.METAL); } // the front between the two sides
   // The bench and its back, in green velvet with buttons.
   const V = 0x2c5b3f; S.box(-6.0, y0 + 0.5, 0, 0.5, 0.44, 1.4, dark, 0, 'tb'); S.box(-5.99, y0 + 0.71, 0, 0.56, 0.1, 1.38, V, M.FABRIC); S.quad([-6.24, y0 + 0.72, 0.69], [-6.24, y0 + 0.72, -0.69], [-6.46, y0 + 1.4, -0.69], [-6.46, y0 + 1.4, 0.69], V, M.FABRIC); S.quad([-6.5, y0 + 0.28, -0.7], [-6.5, y0 + 0.28, 0.7], [-6.5, y0 + 1.4, 0.7], [-6.5, y0 + 1.4, -0.7], RED, M.SHOW); S.tube([[-6.48, y0 + 1.41, -0.7], [-6.5, y0 + 1.5, 0], [-6.48, y0 + 1.41, 0.7]], [0.035, 0.035, 0.035], 6, GOLD, M.METAL); S.quad([-6.46, y0 + 1.39, 0.69], [-6.46, y0 + 1.39, -0.69], [-6.5, y0 + 1.49, -0.02], [-6.5, y0 + 1.49, 0.02], V, M.FABRIC);
   for (const z of [-0.5, -0.17, 0.17, 0.5]) for (const h of [0.92, 1.18]) S.ball(-6.24 - (h - 0.72) * 0.324, y0 + h, z, 0.016, 0.016, 0.016, 5, GOLD);
@@ -53,7 +53,7 @@ function sleigh() {
   S.ball(-6.78, y0 + 0.42, 0.1, 0.25, 0.46, 0.5, 12, 0xa8875a, M.FABRIC); S.tube([[-6.78, y0 + 0.8, 0.1], [-6.78, y0 + 0.93, 0.1], [-6.76, y0 + 1.02, 0.11]], [[0.13, 0.11], [0.07, 0.07], [0.15, 0.13]], 10, 0xa8875a, M.FABRIC); S.tube([[-6.78, y0 + 0.91, 0.1], [-6.78, y0 + 0.95, 0.1]], [0.078, 0.078], 8, 0xd8c69a);
   for (const [z, h, c, r] of [[-0.62, 0.34, 0x2f6fa8, 0xf2ead8], [0.82, 0.3, 0x3f8f5b, 0xd8a840], [-0.86, 0.22, 0xe0a93b, 0xb01f28]] as const) { S.box(-6.8, y0 + h / 2, z, 0.3, h, 0.28, c, M.SHOW, 'b'); S.box(-6.8, y0 + h / 2, z, 0.31, h + 0.012, 0.045, r, 0, 'b'); S.box(-6.8, y0 + h / 2, z, 0.045, h + 0.012, 0.29, r, 0, 'b'); }
   // A brass lamp on the dash.
-  S.cyl(-4.66, -0.58, y0 + 1.24, y0 + 1.42, 0.05, 0.05, 8, 0xffd890, M.LAMP); S.cyl(-4.66, -0.58, y0 + 1.42, y0 + 1.5, 0.07, 0.015, 8, GOLD, M.METAL); S.cyl(-4.66, -0.58, y0 + 1.19, y0 + 1.24, 0.06, 0.06, 8, GOLD, M.METAL);
+  S.cyl(-4.66, -0.6, y0 + 0.99, y0 + 1.11, 0.036, 0.036, 8, 0xc98a3c, M.LAMP); S.cyl(-4.66, -0.6, y0 + 1.11, y0 + 1.17, 0.05, 0.012, 8, GOLD, M.METAL); S.cyl(-4.66, -0.6, y0 + 0.93, y0 + 0.99, 0.045, 0.045, 8, GOLD, M.METAL);
   return S;
 }
 
@@ -90,7 +90,7 @@ function reindeer(c: CanvasRenderingContext2D, w: number, core: boolean) {
   const paintAll = (grow: number) => {
     const fill = (f: string) => { c.fillStyle = grow ? cut : f; c.strokeStyle = grow ? cut : f; c.lineWidth = grow || 0.01; };
     // Antlers, both of them side by side as on a child's drawing.
-    c.strokeStyle = grow ? cut : '#e9d9b8'; c.lineWidth = 2.7 + grow; for (const [q, m] of [[0, 1], [-5.2, 0.94]]) for (const p of [[79 + q, 24, 75 + q, 16, 77 + q, 9, 83 + q, 3.5 / m], [75.4 + q, 15, 69 + q, 12, 65 + q, 5.5], [76.4 + q, 10.4, 72 + q, 6, 71 + q, 2.6]]) { c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.stroke(); }
+for (const [q, k] of [[-4, 0], [0, 1]]) for (const [d, p] of [[2.1, [79, 24, 73, 20, 66, 12, 72, 1.8]], [1.6, [74.6, 19.4, 78, 17, 82, 14.5, 83.5, 9.5]], [1.5, [70.4, 14.4, 75, 13, 78, 10, 78.4, 5.4]], [1.4, [69.4, 11, 64, 10, 61, 7, 60.5, 3.4]]] as [number, number[]][]) { c.strokeStyle = grow ? cut : k ? '#f0e2c4' : '#b99b70'; c.lineWidth = d + grow * 0.62; c.beginPath(); c.moveTo(p[0] + q, p[1]); c.bezierCurveTo(p[2] + q, p[3], p[4] + q, p[5], p[6] + q, p[7]); c.stroke(); }
     fill('#5b3420'); limb([63, 60, 76, 69, 71, 82, 74, 85], [5, 2.9, 2.1, 1.9]); limb([30, 56, 22, 71, 11, 79, 7, 91], [6.4, 3.3, 2.2, 2]); // the far pair
     fill('#24150e'); limb([71, 81, 75, 86.5], [2.2, 2.7]); limb([7.6, 88, 5.4, 93.5], [2.2, 2.7]);
     fill('#f3e8d2'); limb([22.5, 50, 16, 46.5], [3.4, 2.2]); // tail
@@ -121,18 +121,18 @@ function team() {
 }
 /** Places on the sheet of a reindeer, in the frame of its foot. */
 const onDeer = (u: number, v: number) => [(u / 100 - 0.5) * CUT, (1 - v / 100) * CUT];
-const NOSE = onDeer(91.5, 32), TIPS = [[83, 3], [65, 5], [77.5, 3.5]].map(([u, v]) => onDeer(u, v));
+const NOSE = onDeer(91.5, 32), TIPS = [[72, 2.4], [83.4, 9.8], [60.6, 4]].map(([u, v]) => onDeer(u, v));
 
 function cane(S: Shape, k = 1) {
   const p: number[][] = [], n = 15; for (let i = 0; i <= n; i++) { const u = i / n, L = 0.13; if (u < 0.6) p.push([0, (u / 0.6) * L * k, 0]); else { const a = PI - ((u - 0.6) / 0.4) * PI * 1.05; p.push([(0.028 + cos(a) * 0.028) * k, (L + sin(a) * 0.028) * k, 0]); } }
   for (let i = 0; i < n; i++) S.tube([p[i], p[i + 1]], [0.0075 * k, 0.0075 * k], 6, i % 3 === 0 ? 0xd3222e : 0xfbf7ef, M.SHOW, i === 0 || i === n - 1);
 }
-function bell() { const S = new Shape(); S.tube([[0, -0.02, 0], [0, -0.13, 0]], [0.013, 0.016], 8, 0x4a2f1e, M.GLOSS); S.tube([[0, -0.13, 0], [0, -0.155, 0], [0, -0.2, 0], [0, -0.245, 0], [0, -0.262, 0]], [0.012, 0.03, 0.042, 0.056, 0.07], 14, 0xd9a63c, M.METAL, false); S.tube([[0, -0.262, 0], [0, -0.16, 0]], [0.066, 0.03], 14, 0x7d5c1c, 0, false); S.ball(0, -0.25, 0, 0.014, 0.014, 0.014, 6, 0x5a5f62); return rides(S); }
+function bell() { const S = new Shape(); S.tube([[0, -0.02, 0], [0, -0.13, 0]], [0.013, 0.016], 8, 0x4a2f1e, M.GLOSS); S.tube([[0, -0.13, 0], [0, -0.155, 0], [0, -0.2, 0], [0, -0.245, 0], [0, -0.262, 0]], [0.012, 0.03, 0.042, 0.056, 0.07], 14, 0xd9a63c, M.METAL, false); S.tube([[0, -0.262, 0], [0, -0.16, 0]], [0.066, 0.03], 14, 0x7d5c1c, 0, false); S.ball(0, -0.25, 0, 0.014, 0.014, 0.014, 6, 0x5a5f62); return rides(S, false, true); }
 
 // ------------------------------------------------------------- the old man --
 function beard(S: Shape) {
   const w = WHITE, F = M.FABRIC;
-  for (const [x, y, z, a, b, c] of [[0.082, 0.022, 0, 0.056, 0.062, 0.078], [0.09, -0.04, 0, 0.056, 0.07, 0.07], [0.092, -0.105, 0, 0.044, 0.062, 0.046], [0.05, 0.05, 0.075, 0.05, 0.075, 0.03], [0.05, 0.05, -0.075, 0.05, 0.075, 0.03], [0.075, -0.015, 0.05, 0.045, 0.06, 0.038], [0.075, -0.015, -0.05, 0.045, 0.06, 0.038]]) S.ball(x, y, z, a, b, c, 10, w, F);
+  for (const [x, y, z, a, b, c] of [[0.082, 0.022, 0, 0.056, 0.062, 0.078], [0.09, -0.04, 0, 0.056, 0.07, 0.07], [0.092, -0.105, 0, 0.044, 0.062, 0.046], [0.05, 0.05, 0.075, 0.05, 0.075, 0.03], [0.05, 0.05, -0.075, 0.05, 0.075, 0.03], [0.075, -0.015, 0.05, 0.045, 0.06, 0.038], [0.075, -0.015, -0.05, 0.045, 0.06, 0.038]]) S.ball(x, y, z, a, b, c, 14, w, F);
   for (const s of [1, -1]) { S.tube([[0.131, 0.062, 0.004 * s], [0.13, 0.058, 0.032 * s], [0.108, 0.04, 0.062 * s], [0.092, 0.05, 0.078 * s]], [0.014, 0.018, 0.013, 0.004], 7, w, F); S.tube([[0.112, 0.143, 0.018 * s], [0.113, 0.151, 0.038 * s], [0.1, 0.142, 0.06 * s]], [0.006, 0.0095, 0.005], 5, w, F); }
   S.ball(0.127, 0.088, 0, 0.018, 0.017, 0.019, 8, 0xd98b78);
   // The hat: a roll of fleece, and a point that has given up and hangs to one side.
@@ -153,9 +153,9 @@ export function december(g: Game): Month {
   // Lamps of its own: in the trees they belong to the car, on the antlers they fly along. The nose is number 0 and never goes out.
   const bulbs: Bulb[] = wood.flatMap(({ x, z, h }, i) => [0, 1, 2].map((k) => { const a = i * 2.4 + k * 2.1, y = 0.3 + 0.22 * k, r = h * 0.29 * (1 - y) * 1.05; return { at: [x + cos(a) * r, FLOOR + h * (y + 0.02), z + sin(a) * r], tone: (i + k) % 5, size: 0.62, hang: 0 }; }));
   const own: Bulb[] = [{ at: [DEER[0][0] + NOSE[0], y1 + NOSE[1], DEER[0][1]], tone: 5, size: 1.5, turn: 9 }];
-  for (const [x, z] of DEER) for (const [u, v] of TIPS) own.push({ at: [x + u, y1 + v, z], tone: 6, size: 0.55 }); for (let i = 0; i <= 8; i++) for (const s of [1, -1]) own.push({ at: [-6.5 + i * 0.24, FLOOR + 0.2, 0.77 * s], tone: i % 5, size: 0.6 });
+  for (const [x, z] of DEER) for (const [u, v] of TIPS) own.push({ at: [x + u, y1 + v, z], tone: 6, size: 0.3 }); for (let i = 0; i <= 8; i++) for (const s of [1, -1]) own.push({ at: [-6.5 + i * 0.24, FLOOR + 0.2, 0.77 * s], tone: i % 5, size: 0.6 });
   const lamps = new Bulbs(own); lamps.tones(TONES); lamps.u.uWave.value = 0.2; sled.add(lamps.points);
-  const mine = bell(), tossed = (() => { const S = new Shape(); cane(S, 1.35); const m = rides(S); m.visible = false; root.add(m); return m; })(), collar = new THREE.Group(); collar.name = 'canes';
+  const mine = bell(), tossed = (() => { const S = new Shape(); cane(S, 1.35); const m = rides(S, false, true); m.visible = false; root.add(m); return m; })(), collar = new THREE.Group(); collar.name = 'canes';
 
   let rock = 0, rung = -1, rings = 0, toss = -1, gust = 0, jingle = 0, side = 1, look = 0, wasHalt: string | null = null, ringing = 0, hatOn = 0, waving = 0, asked = false, flown = false;
   const at = { x: 0, y: 0, z: 0 }, H = new THREE.Vector3(), m4 = new THREE.Matrix4(), e3 = new THREE.Euler();
@@ -181,17 +181,17 @@ export function december(g: Game): Month {
     if (told.canes) collar.add(rides(S, true)); g.avatar.part('torso').add(collar);
   };
 
-  /** Where the sleigh goes when the lamps are out: up from the car, once around over the platform, and off over the roofs. */
+  /** Where the sleigh goes when the lamps are out: up from the car, back over the other platform where one sees it from under the roof, and off. */
   let path: THREE.CatmullRomCurve3 | null = null;
   const plan = (s: Scene) => {
     const q = { x: 0, y: 0, z: 0, a: 0, p: 0 }, L = s.tr.line, h = L.halts[L.halts.length - 1], t0 = h.to + LIFT; L.car(L.pos(t0) + ((s.tr.cars - 1) / 2 - s.tr.flat) * 14.95, q);
     const c = cos(q.a), n = sin(q.a), p = (f: number, r: number, u: number) => new THREE.Vector3(q.x + f * c + r * n, q.y + u, q.z - f * n + r * c), v = L.speed(t0);
-    path = new THREE.CatmullRomCurve3([p(0, 0, 0), p(v * 0.9, 0, 0.7), p(v * 1.9 + 3, -1.5, 5.5), p(v * 2 + 19, -9, 13), p(v * 2 + 20, -28, 19), p(0, -36, 22), p(-40, -22, 22.5), p(-74, 8, 24), p(-88, 60, 33), p(-60, 150, 52), p(20, 320, 88), p(120, 560, 150)], false, 'centripetal');
+    path = new THREE.CatmullRomCurve3([p(0, 0, 0), p(v * 0.9, 0, 0.7), p(v * 1.9 + 3, -3, 6), p(v * 2 + 14, -14, 14), p(v * 2 + 13, -27, 17), p(0, -32, 18), p(-28, -33, 19), p(-58, -36, 26), p(-94, -50, 44), p(-116, -92, 74), p(-105, -200, 118), p(-40, -420, 190)], false, 'centripetal');
   };
   const fly = (s: Scene): boolean => {
     const t = s.gone - LIFT; if (t < 0 || t > FLIGHT) { path = null; return false; }
     if (!path) plan(s);
-    const L = path!.getLength(), d = Math.min(L, 5 * t + 0.95 * t * t), u = d / L, a = path!.getPointAt(min(1, u)), b = path!.getPointAt(min(1, u + 6 / L)), o = path!.getPointAt(max(0, u - 5 / L)), yaw = atan2(-(b.z - o.z), b.x - o.x), pitch = atan2(b.y - o.y, hypot(b.x - o.x, b.z - o.z)), k = ease(t / 1.6);
+    const L = path!.getLength(), d = Math.min(L, 4 * t + 0.62 * t * t), u = d / L, a = path!.getPointAt(min(1, u)), b = path!.getPointAt(min(1, u + 6 / L)), o = path!.getPointAt(max(0, u - 5 / L)), yaw = atan2(-(b.z - o.z), b.x - o.x), pitch = atan2(b.y - o.y, hypot(b.x - o.x, b.z - o.z)), k = ease(t / 1.6);
     const f = path!.getPointAt(min(1, u + 14 / L)), bend = Math.atan2(sin(atan2(-(f.z - a.z), f.x - a.x) - yaw), cos(atan2(-(f.z - a.z), f.x - a.x) - yaw));
     sled.matrix.makeRotationFromEuler(e3.set(max(-0.5, min(0.5, -bend * 0.9)) * k, yaw, pitch * 0.8 * k, 'YZX')).setPosition(a.x, a.y, a.z);
     const near = max(0, 1 - hypot(a.x - g.player.x, a.y - g.player.y, a.z - g.player.z) / 210); jingle -= 0; flight.near = near;
@@ -209,7 +209,7 @@ export function december(g: Game): Month {
     const arm = (i: 0 | 1, to: V3, k: number, palm: V3, tips: V3) => { if (k <= 0.001) return; const o = P.hands[i], e = ease(k); P.hands[i] = [mix(o[0], to[0], e) + 0.12 * sin(e * PI), mix(o[1], to[1], e), mix(o[2], to[2], e) + (i ? -1 : 1) * 0.12 * sin(e * PI)]; if (e > 0.35) { P.palm![i] = palm; P.tips![i] = tips; } P.hold![i] = abs(e - 0.35) * (e > 0.35 ? 1.54 : 2.8); P.grip![i] = mix(0.3, 0.15, e); };
     const wag = sin(t * 7.5) * 0.16;
     arm(r ? 0 : 1, [0.2, 1.43, (r ? 1 : -1) * (0.36 + wag * 0.5)], w * (1 - (r ? h : 0)), [0.6, 0.1, r ? 0.8 : -0.8], [0, 1, wag * 1.6 * (r ? 1 : -1)]);
-    arm(0, [0.075, 1.625 - 0.03 * gust, 0.05], h, [0, -1, -0.1], [0.15, -0.1, -1]);
+    arm(0, [0.1, 1.41 - 0.02 * gust, 0.17], h, [0, -0.9, -0.45], [-0.2, 0.22, -1]);
     const c = toss >= 0 && toss < 1 ? span(toss, 0, 0.75, 0.28) : 0; arm(1, [0.42, 1.2, 0.02], c, [0.3, 1, 0], [1, 0.3, 0]);
     P.chest = [0.0, 0.02 * sin(t * 2.2), 0.05 * h]; return P;
   };
@@ -220,7 +220,7 @@ export function december(g: Game): Month {
     id: 12, root, world, bulbs, tones: TONES, light: 0xffcf92, wave: 0.42, sits: 'Sit',
     free: (x, z) => { const a = abs(z); if (x > DOOR + 0.62) return x > 6.45 ? false : a < 0.3; if (x < -DOOR - 0.55) return false; if (abs(abs(x) - DOOR) < 0.62) return a < 1.1; return a > 0.6 || abs(x) > 2.86; },
     seats: [[SEAT.x, SEAT.z, 0, SEAT.up]],
-    does: (s) => (told.bell && !s.halt && s.out === 0 && (rung < 0 || rung > 1.5) ? { label: 'Ring the bell', act: () => ring(s) } : null),
+    does: (s) => (told.bell && !s.halt && s.out === 0 ? { label: 'Ring the bell', act: () => { if (rung < 0 || rung > 1.3) ring(s); } } : null),
     step: (_dt, s) => {
       const T = s.since, k = s.last, on = s.trip!, key = `${s.tr.key}:ask`;
       if (told.run !== s.tr.key) { told.run = s.tr.key; told.stops.clear(); asked = said.has(key); }
@@ -254,7 +254,7 @@ export function december(g: Game): Month {
       const go = flying ? 1 : ease(s.tr.v / 6);
       DEER.forEach(([x, z], i) => { const f = rock + Math.floor(i / 2) * 1.9 + (i % 2) * PI * 0.8; m4.makeRotationFromEuler(e3.set(flying ? 0 : s.curve * 0.02, 0, 0.085 * go * sin(f))).setPosition(x + 0.02 * go * cos(f), y1 + 0.03 + (0.03 + 0.03 * cos(f)) * go, z); deer.setMatrixAt(i, m4); }); deer.instanceMatrix.needsUpdate = true;
       { const f = rock, a = 0.085 * go * sin(f), p = lamps.points.geometry.attributes.position; p.setXYZ(0, DEER[0][0] + 0.02 * go * cos(f) + NOSE[0] - NOSE[1] * a, y1 + 0.03 + (0.03 + 0.03 * cos(f)) * go + NOSE[1] + NOSE[0] * a, DEER[0][1]); p.needsUpdate = true; }
-      lamps.u.uH.value = g.stage.renderer.domElement.height || 800; lamps.u.uOut.value = flying ? 0 : s.out * 1.02;
+      lamps.u.uH.value = g.stage.renderer.domElement.height || 800; lamps.u.uOut.value = flying ? 0 : s.out * 1.02; lamps.u.uBig.value = flying ? 1 + 0.9 * ease((s.gone - LIFT) / 5) : 1;
       if (dt <= 0) { people.update(g.stage.camera.position); worn.update(people); return; }
       // The gust at Fullerton: he knows it, and has his hand on the hat two seconds before.
       const w = s.last === 'fullerton' && !s.halt ? s.since : -1; hatOn = span(w, 4.2, 10.4, 0.55); const blow = span(w, 6.6, 9.8, 0.7); if (blow > 0 && gust === 0) audio.hiss(420, 0.6, 0.22, 2.8, 0, 0.9); gust = blow;
@@ -283,7 +283,7 @@ export function december(g: Game): Month {
   };
 }
 /** Seconds after the train has left the last stop at which the sleigh does, and for how long one sees it. */
-const LIFT = 2.6, FLIGHT = 26;
+const LIFT = 2.6, FLIGHT = 30;
 const TONES = [0xffc060, 0xff3a26, 0x35d060, 0x3f8cff, 0xffa52e];
 /** Set by flatcar.ts: the platform hears the bell. */
 let hail: ((on: boolean, dt: number) => void) | null = null;
