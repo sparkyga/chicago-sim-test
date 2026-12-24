@@ -36,7 +36,7 @@ Side Street, High Rise, No Wake, Once a Year, Nearly Midnight, Leaf by Leaf, Abo
 ## For the lead
 
 1. **The trailer has the Pokémon Center phrase too.** `TUNE` in `trailer/music.py` is where Long Shadows had it from. I did not touch the trailer; it needs the same change and a new sound track.
-2. **Size.** The common branch had 74.0 MB, not 71.4: Right on Red came later, so `music` failed there with 47 of 48. The limit stays 72. My twelve songs are written with MP3 quality 6 instead of 5 (`t.quality = 6` in the score, read by `render.py`), about an eighth smaller. All together are 70.4 MB now. For the ten songs I measured both ways the ear gives the same marks within 0.02.
+2. **Size.** The job said 72 MB at most and 71.4 now; it was 74.0, since Right on Red came later. My twelve songs are therefore written with MP3 quality 6 instead of 5 (`t.quality = 6` in the score, read by `render.py`), about an eighth smaller, and all together are 70.4 MB. For the ten songs I measured both ways the ear gives the same marks within 0.02. Meanwhile the common branch allows 80 MB. If 74 is fine, take the line out of the twelve scores and render them again, about six minutes.
 
 ## How it was compared
 
@@ -62,6 +62,6 @@ Side Street, High Rise, No Wake, Once a Year, Nearly Midnight, Leaf by Leaf, Abo
 | Lake Effect | 7.06, 7.83 | 7.08, 7.84 |
 
 "Before" is from the reports of the composers. No errors in `music/check.py`, all 33 scores. In Side B the new notes made the splice of the stuck groove click; it has a short fade there now.
-RESULTS
+On the merged state: `tsc` clean, data tests 15 of 15, `music` headless 49 of 49, in the browser 15 and 3. The other suites were not run; nothing outside `music/` and `public/music` changed.
 
 If somebody listens to only three: First Light, Right on Red, Home Opener.
