@@ -46,7 +46,7 @@ function pose(t: number): Pose {
 
 /** The knitting, from the cuff at 0 to the toe at 1: where a colour begins and ends, and rings in between. Colours meet in two rings, so that they stay sharp. */
 const CREAM = 0xfbf2dd, RED = 0xdc2f2b, KNIT: readonly (readonly [from: number, to: number, rings: number, color: number])[] = [[0, 0.07, 2, 0xe9dfc9], [0.07, 0.15, 2, CREAM], [0.15, 0.24, 2, RED], [0.24, 0.31, 2, CREAM], [0.31, 0.4, 2, RED], [0.4, 0.56, 11, CREAM], [0.56, 0.79, 5, CREAM], [0.79, 0.9, 3, RED], [0.9, 1, 5, RED]];
-const LINE: number[] = KNIT.flatMap(([a, b, n]) => Array.from({ length: n }, (_, i) => a + ((b - a) * i) / (n - 1))), RINGS = LINE.length, SIDES = 16, /** The heel is a patch of its own on top: rows and columns. */ HR = 7, HC = 8;
+const LINE: number[] = KNIT.flatMap(([a, b, n]) => Array.from({ length: n }, (_, i) => a + ((b - a) * i) / (n - 1))), RINGS = LINE.length, SIDES = 16, /** The heel is a patch of its own on top: rows and columns. */ HR = 9, HC = 10;
 const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), D = new THREE.Vector3(), E = new THREE.Vector3(), F = new THREE.Vector3(), Q = new THREE.Quaternion();
 /** The sock on the arm: a tube through elbow, wrist and fingers, made anew for every picture from where the bones are. */
 class Tube extends THREE.Mesh<THREE.BufferGeometry, THREE.Material> {
@@ -72,7 +72,7 @@ class Tube extends THREE.Mesh<THREE.BufferGeometry, THREE.Material> {
     const from = 0.2 - 0.375 * k, to = 0.205; // it begins at the finger tips
     for (let i = 0; i < RINGS + HR; i++) {
       const heeled = i >= RINGS, e1 = heeled ? ((i - RINGS) / (HR - 1)) * 2 - 1 : 0, v = heeled ? 0.4 : LINE[i], s = heeled ? -0.004 + e1 * 0.042 : from + (to - from) * v, m0 = heeled ? HC : SIDES; at(s, A); at(s - 0.028, E); at(s + 0.028, F); A.add(E).add(F).multiplyScalar(1 / 3); const dir = F.sub(E).normalize(), u = E.copy(back).addScaledVector(dir, -back.dot(dir)).normalize(), r = C.crossVectors(dir, u);
-      const end = max(0, (v - 0.88) / 0.12), round = Math.sqrt(max(0, 1 - end * end)), hand = min(1, max(0, (s + 0.02) / 0.06)), cuff = v < 0.07 ? 0.007 : 0, wide = (0.05 + 0.017 * hand + cuff) * round + (heeled ? 0.0022 : 0), deep = (0.05 - 0.010 * hand + cuff) * round + (heeled ? 0.0022 : 0), heel = 0.03 * exp(-(((s + 0.002) / 0.036) ** 2)) * k, thumb = 0.02 * exp(-(((s - 0.045) / 0.055) ** 2)) * k;
+      const end = max(0, (v - 0.88) / 0.12), round = Math.sqrt(max(0, 1 - end * end)), hand = min(1, max(0, (s + 0.02) / 0.06)), cuff = v < 0.07 ? 0.007 : 0, wide = (0.05 + 0.017 * hand + cuff) * round + (heeled ? 0.0055 : 0), deep = (0.05 - 0.010 * hand + cuff) * round + (heeled ? 0.0055 : 0), heel = 0.03 * exp(-(((s + 0.002) / 0.036) ** 2)) * k, thumb = 0.02 * exp(-(((s - 0.045) / 0.055) ** 2)) * k;
       for (let j = 0; j <= m0; j++) { const q = heeled ? PI / 2 + ((j / HC) * 2 - 1) * 1.05 * Math.sqrt(1 - e1 * e1 * 0.96) : (j / SIDES) * PI * 2, c = sin(q), z = cos(q), h = deep + (c > 0 ? heel * c : -thumb * c), n = heeled ? RINGS * (SIDES + 1) + (i - RINGS) * (HC + 1) + j : i * (SIDES + 1) + j, a = u.x * c + r.x * z, b = u.y * c + r.y * z, d = u.z * c + r.z * z; P.setXYZ(n, A.x + u.x * c * h + r.x * z * wide, A.y + u.y * c * h + r.y * z * wide, A.z + u.z * c * h + r.z * z * wide); const m = end * end; O.setXYZ(n, a * (1 - m) + dir.x * m, b * (1 - m) + dir.y * m, d * (1 - m) + dir.z * m); }
     }
     P.needsUpdate = O.needsUpdate = true;

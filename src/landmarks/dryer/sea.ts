@@ -1,6 +1,6 @@
 import { act, button, cos, floor, folds, type Key, leap, lerp, max, min, type Pen, PI, rnd, sin, snap, soft, sway } from './cloth';
 import { type Sock, sock, SOCK_AT_REST } from './cast';
-import { cap, cloud, cuff, sail, shirts, swell, type Swell, umbrella, zipper } from './props';
+import { cap, cloud, cuff, sail, shirts, sky, swell, type Swell, umbrella, zipper } from './props';
 
 /** Turns 5 to 8: a flat cap goes to sea, the waves wave, an umbrella opens over the sky and it rains buttons. */
 const dawn = (p: Pen) => p.kept('dawn', (q) => { q.c.fillStyle = q.of('sheet'); q.c.fillRect(0, 0, 512, 512); folds(q, [[-20, 60, 540, 130, 40, 40], [80, -20, 60, 300, 20, 30], [420, -20, 460, 300, -20, 30]], 'rgba(190,110,20,0.12)', 'rgba(190,110,20,0.25)'); });
@@ -69,7 +69,7 @@ const flash = (b: number, at: number) => (b < at ? 0 : max(0, 1 - (b - at) / 0.4
 export function umbrellas(p: Pen, b: number) {
   p.put(dusk(p));
   const open = b < 0.3 ? 0 : leap(b, 0.3, 1.05), S = rows(b + 16, 1.25, true), x = 246, y = S[1].y + 22 + swell(S[1], x) * 0.9, light = max(flash(b, 2.95), flash(b, 5.85)), t = b * 1.1;
-  { const w = lerp(92, 330, open), h = lerp(136, 236, open); if (open > 0) p.cord([[256, 40], [256, 330]], 7, '#8d88b8', 4, 0.3); umbrella(p, lerp(222, 256, open), lerp(84, -14, open), w, h, open < 1 ? 1.6 * open : 0.6 * sin(t * 3)); }
+  if (open > 0) p.cord([[256, 40], [256, 330]], 7, '#8d88b8', 4, 0.3); if (b > 1.4) sky(p, t); else { const w = lerp(92, 330, open), h = lerp(136, 236, open); umbrella(p, lerp(222, 256, open), lerp(84, -14, open), w, h, open < 1 ? 1.6 * open : 0.6 * sin(t * 3)); }
   if (b > 1.75) zipper(p, BOLT1, soft(b, 2.0, 2.92), 15, light); if (b > 4.65) zipper(p, BOLT2, soft(b, 4.9, 5.8), 15, light);
   shirts(p, S[0]); shirts(p, S[1]);
   // Up, down, up again.
@@ -87,7 +87,7 @@ const HEAP = Array.from({ length: 34 }, (_, i) => ({ x: -92 + rnd(i * 3 + 5) * 1
 export function rain(p: Pen, b: number) {
   p.put(dusk(p));
   const S = rows(b + 24, 1.3, true), x = 246, sink = 15 * max(0, b) + 62 * soft(b, 4.4, 7.2) + 150 * soft(b, 6.4, 8.6), y = S[1].y + 22 + swell(S[1], x) * 0.7 + sink, light = flash(b, 3.4);
-  p.cord([[256, 40], [256, 330]], 7, '#8d88b8', 4, 0.3); umbrella(p, 256, -14, 330, 236, 0.8 * sin(b * 4));
+  p.cord([[256, 40], [256, 330]], 7, '#8d88b8', 4, 0.3); sky(p, b * 1.7);
   zipper(p, BOLT1, 1, 15, light); zipper(p, BOLT2, 1, 15, light);
   shirts(p, S[0]);
   const drops = (n: number, seed: number, r: number, speed: number, low: number) => { for (let i = 0; i < n; i++) { const w = seed + i * 7, far = low + 120, yy = (((rnd(w) * far + (b + 1) * speed * (0.85 + rnd(w + 1) * 0.3)) % far) + far) % far - 60, xx = rnd(w + 2 + floor(((b + 1) * speed * (0.85 + rnd(w + 1) * 0.3) + rnd(w) * far) / far) * 31) * 540 - 14 + yy * 0.08; if (yy > low) continue; p.rush([[xx - 3, yy - r - 26], [xx - 1, yy - r - 5]], 3, 'rgba(255,255,255,0.8)', 7, 6); button(p, xx, yy, r, COLORS[(i * 5 + seed) % COLORS.length], b * 5 + i, { ink: r * 0.22 }); } };

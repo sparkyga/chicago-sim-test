@@ -23,14 +23,21 @@ function shirt(p: Pen, w: number, cloth: Fabric, collar: Fabric, line: number, p
 }
 
 /** A row of shirts that heave as a sea does. `y` is its mean height, `t` its time, `amp` how high the sea goes. */
-export interface Swell { y: number; w: number; t: number; amp: number; cloth: Fabric; cloths?: Fabric[]; drift?: number; line?: number; phase?: number }
+export interface Swell { y: number; w: number; t: number; amp: number; cloth: Fabric; drift?: number; line?: number; phase?: number }
 export const swell = (o: Swell, x: number) => sin(x * 0.0125 + o.t * 1.5 + (o.phase ?? 0)) * o.amp + sin(x * 0.031 - o.t * 0.9 + (o.phase ?? 0) * 2) * o.amp * 0.35;
+/** Widths in which shirts are kept ready, and their mean colour. */
+const CUT = [84, 122, 196], FLAT: Partial<Record<Fabric, string>> = { far: '#2461b0', pin: '#5c9ee4', shirt: '#2f78cf', far2: '#223f86', pin2: '#4767b8', shirt2: '#2a4f9e' };
 export function shirts(p: Pen, o: Swell) {
-  const gap = o.w * 1.02, off = (((o.drift ?? 0) % gap) + gap) % gap, n0 = Math.floor((o.drift ?? 0) / gap);
+  const gap = o.w * 1.02, off = (((o.drift ?? 0) % gap) + gap) % gap, n0 = Math.floor((o.drift ?? 0) / gap), base = CUT.reduce((a, b) => (abs(b - o.w) < abs(a - o.w) ? b : a)), k = o.w / base, deep = base < 100 ? 96 : base < 150 ? 150 : 172;
+  p.c.fillStyle = FLAT[o.cloth] ?? '#2f78cf'; p.c.fillRect(0, o.y + 0.34 * o.w, SIZE, SIZE); // what shows between two of them
   // The ones farther from the middle lie behind.
   const all: [number, number][] = []; for (let i = -1; i < SIZE / gap + 2; i++) all.push([i * gap - gap * 0.4 + off, i - n0]);
   all.sort((a, b) => abs(b[0] - 256) - abs(a[0] - 256));
-  for (const [x, i] of all) { const tilt = (swell(o, x + 30) - swell(o, x - 30)) / 60, q = ((i % 7) + 7) % 7, cloth = o.cloths ? o.cloths[q % o.cloths.length] : o.cloth; p.at(x, o.y + swell(o, x), tilt * 0.9, 1, 1, () => shirt(p, o.w, cloth, 'cuff', o.line ?? 5, q % 3 === 1)); }
+  for (const [x, i] of all) {
+    if (x < -0.6 * o.w || x > SIZE + 0.6 * o.w) continue;
+    const lean = (swell(o, x + 30) - swell(o, x - 30)) / 60, tilt = abs(lean) < 0.012 ? 0 : lean, pocket = ((i % 7) + 7) % 3 === 1;
+    p.at(x, o.y + swell(o, x), tilt * 0.9, k, k, () => p.stamp(`shirt ${o.cloth} ${base} ${pocket}`, -0.66 * base, -0.13 * base, 1.32 * base, deep, (q) => shirt(q, base, o.cloth, 'cuff', o.line ?? 5, pocket)));
+  }
 }
 
 /** An empty sleeve that waves: from its elbow in the sea at x, y up to the cuff. `up` 0 to 1 is how far it has come out, `wave` its swing. */
@@ -52,17 +59,20 @@ export function cuff(p: Pen, x: number, y: number, up: number, wave: number, s =
 
 /** The flat cap, upside down, afloat. Its rim is at x, y. `inside` draws whoever sits in it. */
 export function cap(p: Pen, x: number, y: number, turn: number, s: number, inside?: () => void) {
-  const { c } = p;
   p.at(x, y, turn, s, s, () => {
     // Far side with the lining.
-    p.piece([[-116, 2], [-100, -13], [0, -21], [96, -15], [118, 0], [60, 12], [-60, 12]], p.of('lining'), 5.5);
+    p.stamp('cap in', -124, -28, 252, 48, (q) => { q.piece([[-116, 2], [-100, -13], [0, -21], [96, -15], [118, 0], [60, 12], [-60, 12]], q.of('lining'), 5.5); });
     inside?.();
+    p.stamp('cap out', -126, -20, 318, 106, hull);
+  });
+}
+function hull(p: Pen) {
+    const { c } = p;
     // Peak: stiff, a little below the rim.
     p.piece([[96, -2], [130, -12], [172, -10], [184, 0], [168, 13], [126, 22], [92, 26]], p.of('tweed'), 6.5, 'rgba(255,230,180,0.75)');
     p.piece([[-118, 0, 1], [-60, 13], [0, 16], [60, 14], [116, 0, 1], [118, 22], [100, 52], [52, 74], [-10, 78], [-74, 66], [-112, 36]], p.of('tweed'), 6.5);
     c.strokeStyle = 'rgba(255,230,180,0.75)'; c.lineWidth = 3; c.setLineDash([8, 6]); c.beginPath(); c.moveTo(-110, 12); c.quadraticCurveTo(0, 34, 110, 12); c.stroke(); c.setLineDash([]);
     c.strokeStyle = 'rgba(29,23,51,0.45)'; c.lineWidth = 3; c.beginPath(); c.moveTo(-6, 18); c.quadraticCurveTo(-22, 48, -12, 77); c.moveTo(-72, 14); c.quadraticCurveTo(-78, 40, -62, 66); c.moveTo(60, 15); c.quadraticCurveTo(62, 46, 44, 74); c.stroke();
-  });
 }
 
 /** Stick, hanger and handkerchief: the rig of the cap. The foot of the mast is at x, y. `wind` 0 hangs, 1 is full. */
@@ -96,6 +106,9 @@ export function umbrella(p: Pen, x: number, y: number, w: number, h: number, lif
     p.piece([[-7, 6, 1], [-5, -20, 1], [5, -20, 1], [7, 6, 1]], '#c4cde0', 4.5);
   });
 }
+
+/** The same, open over the whole sky. Its edge flaps now and then. */
+export const sky = (p: Pen, t: number) => p.stamp('sky', -80, -40, 672, 290, (q) => umbrella(q, 256, -14, 330, 236, [0.5, -0.4, 0.05][(q.two - 3) / 17]), [0, 0, 2, 1, 1, 2][((Math.floor(t * 1.6) % 6) + 6) % 6]);
 
 /** The zipper that is the lightning. `o` is its way, `k` how far the slider has come. Behind it the cloth gapes and lets the light in. */
 export function zipper(p: Pen, o: readonly Q[], k: number, gap = 17, glow = 1) {

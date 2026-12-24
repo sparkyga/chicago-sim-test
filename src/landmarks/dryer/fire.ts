@@ -57,8 +57,10 @@ function fire(p: Pen, x: number, y: number, k: number, b: number) {
   for (const [dx, dy, r, h] of [[-36, 0, 17, 'tweed'], [36, 2, 17, 'blue'], [0, 6, 19, 'tweed']] as const) { p.oval(x + dx, y + dy, r * 1.35, r); c.fillStyle = p.of(h); c.fill(); c.strokeStyle = INK; c.lineWidth = 5; c.stroke(); c.lineWidth = 2.4; c.beginPath(); c.arc(x + dx, y + dy, r * 0.55, 0.3, 5); c.stroke(); }
 }
 /** Warm in the middle, dark all around. `k` is how far the light reaches. */
-function glow(p: Pen, x: number, y: number, r: number, b: number, dark = 0.86) {
-  const { c } = p, R = r * (1 + 0.035 * sin(b * 9) + 0.02 * sin(b * 23)), g = c.createRadialGradient(x, y, R * 0.18, x, y, R);
+function glow(p: Pen, x: number, y: number, r: number, b: number, dark = 0.86, steady = false) {
+  const flicker = 0.035 * sin(b * 9) + 0.02 * sin(b * 23);
+  if (steady) { p.stamp('firelight', 0, 0, 512, 512, (q) => glow(q, x, y, r * (0.965 + ((q.two - 3) / 17) * 0.035), 0, dark), flicker < -0.018 ? 0 : flicker < 0.018 ? 1 : 2); return; } // a fire that burns: three kinds of light will do
+  const { c } = p, R = r * (1 + flicker), g = c.createRadialGradient(x, y, R * 0.18, x, y, R);
   g.addColorStop(0, 'rgba(40,6,30,0)'); g.addColorStop(0.55, `rgba(40,6,30,${dark * 0.32})`); g.addColorStop(1, `rgba(24,4,28,${dark})`);
   c.fillStyle = g; c.fillRect(-10, -330, 532, 860);
 }
@@ -96,7 +98,7 @@ export function match(p: Pen, b: number) {
   if (b < 4.72) {
     const R = (70 + 142 * flare + 5 * sin(b * 40)) * (1 - 0.3 * drop); night(p, mx, my - 8, R, 0.99);
     for (const g of GUESTS) { const X = g.x + g.dir * 13 * g.s, Y = g.y - 100 * g.s, k = seg(hypot(X - mx, Y - my), R * 0.74, R * 0.98); if (k > 0.05) { c.globalAlpha = k; eyes(p, X, Y, 15 * g.s, 11 * g.s, 0, g.x < 256 ? 3 : -3); c.globalAlpha = 1; } }
-  } else glow(p, FIRE.x, FIRE.y - 50, lerp(200, 430, big), b, 0.72);
+  } else glow(p, FIRE.x, FIRE.y - 50, lerp(200, 420, big), b, 0.72, b > 5.4);
   if (b < 4.74) { // The match itself: a stick, a flame of yellow silk.
     p.at(mx, my, -0.5 + drop * 5, 1, 1, () => { p.cord([[0, 4], [30, 40]], 5, '#f0d2a0', 3.4, 0.3); if (flare > 0) flame(p, -2, 6, 20, 42 * flare, b * 9, 'yellow', 4); });
   }
@@ -134,7 +136,7 @@ export function cards(p: Pen, b: number) {
   for (const [i, at] of [0.52, 0.97, 1.47].entries()) { const k = seg(b, at, at + 0.42), away = soft(b, 2.6, 2.85); if (k <= 0) continue; const x1 = 166 + i * 31, y1 = 430 + Math.abs(i - 1) * 5; care(p, lerp(lerp(340, x1, k), 158 + i * 40, away), lerp(lerp(350, y1, k) - sin(k * PI) * 70, 462 - i * 4, away), lerp((1 - k) * 9 + (i - 1) * 0.24, 1.25 + i * 0.5, away), 1.08, [2, 1, 3][i]); }
   // The hands of the others.
   for (const [x, y, s, n] of [[336, 440, 0.98, 3], [204, 296, 0.5, 3], [308, 296, 0.5, 2]] as const) for (let i = 0; i < n; i++) care(p, x + (i - (n - 1) / 2) * 25 * s, y + Math.abs(i - (n - 1) / 2) * 6 * s, (i - (n - 1) / 2) * 0.26, s, (i + n) % 4, 1);
-  glow(p, FIRE.x, FIRE.y - 50, 420, b, 0.72);
+  glow(p, FIRE.x, FIRE.y - 50, 420, b, 0.72, up === 0);
   // Up there: light in squares.
   if (lift > 0.02) { grid(p, 256, -118, 1, 0.2 + 0.8 * lift); }
   c.restore();

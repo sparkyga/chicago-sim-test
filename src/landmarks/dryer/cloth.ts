@@ -114,6 +114,8 @@ export class Pen {
   private had = new Map<string, HTMLCanvasElement>();
   /** The same, kept by name. It covers the whole picture unless it says otherwise. */
   kept(name: string, draw: (p: Pen) => void, w = SIZE, h = SIZE) { let e = this.had.get(name); if (!e) this.had.set(name, (e = this.still(w, h, draw))); return e; }
+  /** Something that is too much work for every picture: drawn three times by the hand that trembles, then only laid down, now this one, now that. Its frame begins at x0, y0. */
+  stamp(name: string, x0: number, y0: number, w: number, h: number, draw: (p: Pen) => void, v = this.two % 3) { this.put(this.kept(name + v, (q) => { q.two = v * 17 + 3; q.c.translate(-x0, -y0); draw(q); }, w, h), x0, y0); }
   /** The same pen over a canvas of one dot: whatever is drawn with it is cut and sewn in advance, and nobody sees it. */
   shadow(): Pen { const q = Object.create(Pen.prototype) as Pen, e = document.createElement('canvas'); e.width = e.height = 1; Object.assign(q, { px: this.px, canvas: e, c: e.getContext('2d')!, two: 0, n: 0, cut: this.cut, had: this.had }); return q; }
   /** Lay a finished drawing down with its corner at x, y. */
@@ -138,11 +140,12 @@ export class Pen {
   }
 
   /** A cut-out piece of cloth: filled, hemmed with a row of stitches, inked. */
-  piece(o: readonly Q[], fill: Cloth, line = 6.5, hem = '', ink = INK, amp = 1.2): Path2D { const p = this.path(o, true, amp); this.sewn(p, fill, line, hem, ink); return p; }
-  sewn(p: Path2D, fill: Cloth, line = 6.5, hem = '', ink = INK, gap = 7) {
+  piece(o: readonly Q[], fill: Cloth, line = 6.5, hem = '', ink = INK, amp = 1.2): Path2D { const p = this.path(o, true, amp); this.sewn(p, fill, line, hem, ink, hem ? o : undefined); return p; }
+  sewn(p: Path2D, fill: Cloth, line = 6.5, hem = '', ink = INK, o?: readonly Q[]) {
     const { c } = this;
     c.fillStyle = fill; c.fill(p);
-    if (hem) { c.save(); c.clip(p); c.strokeStyle = hem; c.lineCap = 'butt'; c.lineWidth = line + gap * 2 + 5; c.setLineDash([9, 6]); c.stroke(p); c.setLineDash([]); c.strokeStyle = fill; c.lineWidth = line + gap * 2; c.stroke(p); c.restore(); }
+    // The hem is the outline once more, a little smaller.
+    if (hem && o) { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y] of o) { x0 = min(x0, x); x1 = max(x1, x); y0 = min(y0, y); y1 = max(y1, y); } const g = line * 0.5 + 8, sx = max(0.5, 1 - (2 * g) / (x1 - x0 || 1)), sy = max(0.5, 1 - (2 * g) / (y1 - y0 || 1)), mx = (x0 + x1) / 2, my = (y0 + y1) / 2; c.save(); c.translate(mx * (1 - sx), my * (1 - sy)); c.scale(sx, sy); c.strokeStyle = hem; c.lineCap = 'butt'; c.lineWidth = 2.8; c.setLineDash([9, 6]); c.stroke(p); c.restore(); }
     if (line) { c.strokeStyle = ink; c.lineWidth = line; c.stroke(p); }
   }
   /** A line of ink, or of anything else. */

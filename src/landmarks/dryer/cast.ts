@@ -61,7 +61,7 @@ function spine(o: Sock, us: boolean): Knot[] {
 }
 
 /** Outline of a sock from its spine: up the back, over the heel, around the toe and down the front. */
-function outline(K: Knot[]): { all: Q[]; inner: Q[]; crook: Q | null } {
+function outline(K: Knot[]): { all: Q[]; crook: Q | null } {
   const back: Q[] = K.map((k) => [k.x + k.dy * k.o, k.y - k.dx * k.o]), e = K[K.length - 1], tip: Q[] = [];
   for (const [a, b] of [[0.62, 0.74], [0.98, 0], [0.62, -0.74]]) tip.push([e.x + e.dx * e.i * a * 1.06 + e.dy * e.o * b, e.y + e.dy * e.i * a * 1.06 - e.dx * e.o * b]);
   // On the inside of a bend the line would make a loop. It is cut off where the two sides meet.
@@ -74,7 +74,7 @@ function outline(K: Knot[]): { all: Q[]; inner: Q[]; crook: Q | null } {
     if (u >= 0 && u <= 1 && v >= 0 && v <= 1) { crook = [ax + (bx - ax) * u, ay + (by - ay) * u, 1]; inner = [...inner.slice(0, i + 1), crook, ...inner.slice(j + 1)]; break cut; }
   }
   const down = [...inner].reverse(), l = down.length - 1;
-  return { all: [[back[0][0], back[0][1], 1], ...back.slice(1), ...tip, ...down.slice(0, l), [down[l][0], down[l][1], 1]], inner: down, crook };
+  return { all: [[back[0][0], back[0][1], 1], ...back.slice(1), ...tip, ...down.slice(0, l), [down[l][0], down[l][1], 1]], crook };
 }
 
 /** An eye: a dark button that shines, as on a bear. `shut` 1 closes it, -1 closes it for joy. */
@@ -91,37 +91,35 @@ export function look(p: Pen, x: number, y: number, r: number, shut: number, colo
 
 /** Draws one. Gives where its face is and the end of its toe, for whatever happens to them. */
 export function sock(p: Pen, o: Sock, kind: Kind = PAIR, line = 7): { x: number; y: number; toe: [number, number] } {
-  const { c } = p, us = o.face > 0.75, K = spine(o, us), { all, inner, crook } = outline(K), f = o.fat, turn = us ? 0 : max(0, min(1, o.face)), n = K.length - 1, tip = kind.tip && p.of(kind.tip);
+  const { c } = p, us = o.face > 0.75, K = spine(o, us), { all, crook } = outline(K), f = o.fat, turn = us ? 0 : max(0, min(1, o.face)), n = K.length - 1, tip = kind.tip && p.of(kind.tip);
   const cos1 = cos(o.turn), sin1 = sin(o.turn), out = (x: number, y: number): [number, number] => { const X = x * o.dir * o.s, Y = y * o.s; return [o.x + X * cos1 - Y * sin1, o.y + X * sin1 + Y * cos1]; };
   /** The place `u` of the way along the spine, in knots. */
   const at = (u: number): Knot => { const i = max(0, min(n - 1, Math.floor(u))), k = u - i, a = K[i], b = K[i + 1]; return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), dx: lerp(a.dx, b.dx, k), dy: lerp(a.dy, b.dy, k), o: lerp(a.o, b.o, k), i: lerp(a.i, b.i, k) }; };
   const side = (k: Knot, s: number, w = 1.15): [number, number] => { const q = s > 0 ? k.o : k.i; return [k.x + s * k.dy * q * w, k.y - s * k.dx * q * w]; };
-  /** A stripe around it. It hangs a little in the middle, as things around a tube do. */
-  const band = (u0: number, u1: number, fill: string | CanvasPattern) => {
-    const a = at(u0), b = at(u1), [ax, ay] = side(a, 1), [bx, by] = side(a, -1), [cx, cy] = side(b, -1), [dx, dy] = side(b, 1);
-    c.beginPath(); c.moveTo(ax, ay); c.quadraticCurveTo(a.x - a.dx * 12, a.y - a.dy * 12, bx, by); c.lineTo(cx, cy); c.quadraticCurveTo(b.x - b.dx * 12, b.y - b.dy * 12, dx, dy); c.closePath(); c.fillStyle = fill; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.6; c.stroke();
+  /** A stripe around it. It hangs a little in the middle, as things around a tube do. Everything on the sock ends exactly at its edge, so that nothing has to be cut off: that is what costs. */
+  const band = (u0: number, u1: number) => {
+    const a = at(u0), b = at(u1); c.moveTo(...side(a, 1, 1)); c.quadraticCurveTo(a.x - a.dx * 12, a.y - a.dy * 12, ...side(a, -1, 1)); c.lineTo(...side(b, -1, 1)); c.quadraticCurveTo(b.x - b.dx * 12, b.y - b.dy * 12, ...side(b, 1, 1)); c.closePath();
   };
   c.save(); c.translate(o.x, o.y); c.rotate(o.turn); c.scale(o.dir * o.s, o.s);
   const path = p.path(all, true, 1), fat = line * 2 - 2, thin = 2.6;
   c.strokeStyle = INK; c.lineWidth = fat; c.stroke(path);
   if (o.gape > 0.02) { p.oval(0, 1, 27 * f, 11 * o.gape); c.stroke(); } // the dark inside of an empty cuff
   c.fillStyle = p.of(kind.body); c.fill(path);
-  c.save(); c.clip(path);
-  if (kind.band) for (const [u0, u1] of kind.bands ?? []) band(u0 * A, u1 * A, p.of(kind.band));
-  if (tip && us) { const e = K[n]; p.oval(e.x, e.y - 27 * f, 30 * f, 15 * f); c.fillStyle = tip; c.fill(); c.strokeStyle = INK; c.lineWidth = thin; c.stroke(); }
+  c.strokeStyle = INK; c.lineWidth = thin;
+  if (kind.band && kind.bands) { c.fillStyle = p.of(kind.band); c.beginPath(); for (const [u0, u1] of kind.bands) band(u0 * A, u1 * A); c.fill(); c.stroke(); }
+  if (tip && us) { const e = K[n], q = p.path([[...side(at(n - 1.6), 1, 1), 1], side(K[n], 1, 1), [e.x + e.dy * e.o * 0.74 + e.dx * e.i * 0.66, e.y - e.dx * e.o * 0.74 + e.dy * e.i * 0.66], [e.x + e.dx * e.i * 1.04, e.y + e.dy * e.i * 1.04], [e.x - e.dy * e.o * 0.74 + e.dx * e.i * 0.66, e.y + e.dx * e.o * 0.74 + e.dy * e.i * 0.66], side(K[n], -1, 1), [...side(at(n - 1.6), -1, 1), 1], [e.x, e.y]], true, 0.4); c.fillStyle = tip; c.fill(q); c.stroke(q); }
   else if (tip) {
-    // Heel and toe.
-    const h = K[A + 3], [hx, hy] = side(h, 1, 0.94); p.oval(hx, hy, 24 * f, 19 * f, Math.atan2(h.dy, h.dx)); c.fillStyle = tip; c.fill(); c.strokeStyle = INK; c.lineWidth = thin; c.stroke();
-    const e = K[n], u = A + H + F * lerp(0.6, 0.42, turn), a = at(u), T: [number, number][] = [side(a, 1, 1.2)], L: [number, number][] = [];
-    for (let k = Math.ceil(u); k <= n; k++) { T.push(side(K[k], 1, 1.25)); L.push(side(K[k], -1, 1.25)); }
-    c.beginPath(); c.moveTo(...side(a, -1, 1.2)); c.quadraticCurveTo(a.x - a.dx * 14, a.y - a.dy * 14, ...T[0]); for (const q of T) c.lineTo(...q); for (const s of [0.9, -0.9]) c.lineTo(e.x + e.dx * e.i * 1.5 + s * e.dy * e.i, e.y + e.dy * e.i * 1.5 - s * e.dx * e.i); for (const q of L.reverse()) c.lineTo(...q); c.closePath(); c.fillStyle = tip; c.fill(); c.stroke();
+    // Heel: along the outside, and back in a bow. Toe: as the outline goes, with an edge that hangs like a stripe.
+    const h: Q[] = [[...side(at(A - 0.7), 1, 1), 1]]; for (let k = A; k <= A + H - 1; k++) h.push(side(K[k], 1, 1)); h.push([...side(at(A + H - 0.4), 1, 1), 1], side(at(A + H * 0.62), 1, 0.22), side(at(A + H * 0.16), 1, 0.2));
+    const e = K[n], u = A + H + F * lerp(0.6, 0.42, turn), a = at(u), T: Q[] = [[...side(a, 1, 1.03), 1]], L: Q[] = [];
+    for (let k = Math.ceil(u + 0.2); k <= n; k++) { T.push(side(K[k], 1, 1.04)); L.unshift(side(K[k], -1, 1.03)); } for (const [i, j] of [[0.62, 0.74], [0.98, 0], [0.62, -0.74]]) T.push([e.x + e.dx * e.i * i * 1.06 + e.dy * e.o * j, e.y + e.dy * e.i * i * 1.06 - e.dx * e.o * j]);
+    const both = p.path(h, true, 0.4); both.addPath(p.path([...T, ...L, [...side(a, -1, 1), 1], [a.x - a.dx * 9, a.y - a.dy * 9]], true, 0.4)); c.fillStyle = tip; c.fill(both); c.stroke(both);
   }
   // The side away from the light, and the ribs of the cuff.
-  c.strokeStyle = SHADE; c.lineWidth = 24 * f; c.beginPath(); inner.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.stroke();
-  c.strokeStyle = 'rgba(29,23,51,0.5)'; c.lineWidth = 2; c.beginPath(); { const a = K[0], b = at(1.3); for (const k of [-0.66, -0.33, 0, 0.33, 0.66]) { c.moveTo(...side(a, 1, k)); c.lineTo(...side(b, 1, k)); } const q = at(1.5); c.moveTo(...side(q, 1)); c.quadraticCurveTo(q.x - q.dx * 8, q.y - q.dy * 8, ...side(q, -1)); } c.stroke();
+  { c.fillStyle = SHADE; c.beginPath(); const bent = (k: number) => !!crook && k > A && k < A + H; for (let k = 0; k <= n; k++) if (!bent(k)) c.lineTo(...side(K[k], -1, 1)); for (let k = n; k >= 0; k--) if (!bent(k)) c.lineTo(...side(K[k], -1, 0.52)); c.closePath(); c.fill(); }
+  c.strokeStyle = 'rgba(29,23,51,0.5)'; c.lineWidth = 2; c.beginPath(); { const a = K[0], b = at(1.3); for (const k of [-0.66, -0.33, 0, 0.33, 0.66]) { c.moveTo(...side(a, 1, k)); c.lineTo(...side(b, 1, k)); } const q = at(1.5); c.moveTo(...side(q, 1, 1)); c.quadraticCurveTo(q.x - q.dx * 8, q.y - q.dy * 8, ...side(q, -1, 1)); } c.stroke();
   if (crook) { const h = K[A + 3], x = h.x - crook[0], y = h.y - crook[1], l = hypot(x, y) || 1; c.strokeStyle = INK; c.lineWidth = 3.4; c.beginPath(); c.moveTo(crook[0], crook[1]); c.lineTo(crook[0] + (x / l) * 11, crook[1] + (y / l) * 11); c.stroke(); } // a crease
   if (kind.old && !us) { const h = K[A + 3], [x, y] = side(h, 1, 0.5); c.strokeStyle = '#d8b13c'; c.lineWidth = 2.4; c.beginPath(); for (const d of [-8, -3, 2, 7]) { c.moveTo(x - 11, y + d); c.lineTo(x + 11, y + d); c.moveTo(x + d, y - 11); c.lineTo(x + d, y + 11); } c.stroke(); const [ex, ey] = side(at(A + H + F * 0.82), 1, 0.25); p.oval(ex, ey, 9, 7.5, 0.3); c.fillStyle = INK; c.fill(); c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 1.6; c.stroke(); }
-  c.restore();
   if (o.gape > 0.02) { p.oval(0, 1, 25 * f, 9.5 * o.gape); c.fillStyle = '#4a2f55'; c.fill(); }
   // Seen from the front, the foot points at us and its toe is all there is of it.
   const top = K[n], nose: [number, number] = [top.x + o.curl * 4, top.y + (o.hung > 0.5 ? 3 + o.nod * 16 : 19 - o.nod * 16) * f];
