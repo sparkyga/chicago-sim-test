@@ -190,7 +190,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .hits button span { font-size: 13px; color: #4b5a64; }
 .hits button.on, .hits button:hover { background: #b3ddf27a; }
 .hits b { min-width: 0; overflow-wrap: anywhere; }
-.hits button span { margin-left: auto; text-align: right; }
+.hits button span { flex: none; max-width: 62%; margin-left: auto; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hits .sw { align-self: center; margin-top: -3px; }
 .hits .head { display: flex; justify-content: space-between; align-items: baseline; padding: 9px 10px 2px; font-size: 13px; font-weight: 700; color: #4b5a64; }
 .hits .head button { width: auto; padding: 2px 0; }
@@ -211,6 +211,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .spot .tell { display: grid; margin-top: 9px; font-size: 15px; }
 .addr { display: block; margin-top: 2px; font-size: 14px; color: #4b5a64; font-variant-numeric: tabular-nums; }
 .pinname { width: calc(100% - 30px); border: 0; border-bottom: 2px dashed #17252f59; background: none; padding: 0 0 1px; font: 700 28px/1.1 var(--display); color: var(--ink); border-radius: 0; }
+.pinname.longname { font-size: 20px; line-height: 1.5; }
 .pinname:focus { outline: none; border-bottom: 2px solid var(--flag-red); }
 .tints { display: flex; gap: 8px; margin-top: 10px; }
 .tints button { appearance: none; width: 30px; height: 30px; padding: 0; border: 3px solid var(--paper); border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1.5px #17252f40; cursor: pointer; }
@@ -221,6 +222,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .due .sw { box-shadow: none; margin-top: -3px; }
 .rule p { font-variant-numeric: tabular-nums; }
 .shows { position: absolute; z-index: 1; right: 78px; top: 16px; width: 232px; max-height: calc(100% - 32px); overflow: auto; background: var(--paper); border-radius: 6px; padding: 12px 8px 8px; box-shadow: 0 8px 26px #17252f40; }
+@media (max-width: 640px) { .shows { top: 70px; max-height: calc(100% - 82px); } }
 .shows h4 { margin: 0 10px 6px; }
 .shows button { appearance: none; border: 0; background: none; width: 100%; display: flex; align-items: center; gap: 11px; padding: 8px 10px 6px; border-radius: 4px; font-weight: 600; font-size: 15px; text-align: left; cursor: pointer; }
 .shows button:hover { background: #17252f12; }
@@ -578,6 +580,7 @@ body:not(.is-touch) .w1360:has(.ride:not([hidden])) .mid { bottom: calc(142px * 
 .is-touch .zoom button { min-width: 48px; min-height: 48px; }
 .is-touch .spot { left: calc(12px + env(safe-area-inset-left)); bottom: calc(12px + env(safe-area-inset-bottom)); width: min(350px, calc(100% - 24px)); padding: 13px 15px; }
 .is-touch .spot h3, .is-touch .pinname { font-size: 24px; }
+.is-touch .pinname.longname { font-size: 18px; }
 .is-touch .spot { max-height: calc(100% - 24px - env(safe-area-inset-bottom)); overflow: auto; overscroll-behavior: contain; }
 .is-touch .quiet { min-height: 40px; }
 .is-touch .spot .row { margin-top: 10px; }
@@ -588,7 +591,13 @@ body:not(.is-touch) .w1360:has(.ride:not([hidden])) .mid { bottom: calc(142px * 
 .is-touch .shows button { min-height: 44px; }
 .is-touch .hits button { min-height: 46px; }
 .is-touch .hits .head { padding-top: 4px; padding-bottom: 0; }
-@media (orientation: portrait) { .is-touch .shows { top: 70px; max-height: calc(100% - 82px); } }
+@media (orientation: portrait) {
+  .is-touch .shows { top: 70px; max-height: calc(100% - 82px); }
+  .is-touch .mapview:has(.shows:not([hidden])) :is(.legend, .osm) { visibility: hidden; }
+  /* A card on an upright phone takes the lower half: ruler and switches wait until it is closed. */
+  .is-touch .mapview:has(.spot:not([hidden])) .zoom button:nth-child(n+4) { display: none; }
+  .is-touch .mapview .spot { max-height: calc(100% - 192px - env(safe-area-inset-bottom)); }
+}
 .is-touch .here { display: none; }
 .is-touch .legend { bottom: calc(12px + env(safe-area-inset-bottom)); left: calc(12px + env(safe-area-inset-left)); }
 .is-touch .spot:not([hidden]) ~ .legend { display: none; }
@@ -677,10 +686,13 @@ body:not(.is-touch) .w1360:has(.ride:not([hidden])) .mid { bottom: calc(142px * 
 /* A low window: the card takes the place of the search, and what one can press stays in sight while the rest scrolls. */
 @media (max-height: 520px) {
   .mapview:has(.spot:not([hidden])) .find { visibility: hidden; }
+  .mapview:has(.shows:not([hidden])) :is(.find, .legend, .osm) { visibility: hidden; }
   .mapview .spot { bottom: 12px; max-height: calc(100% - 24px); }
   .mapview .spot:not([hidden]) ~ .legend { display: none; }
   .spot .row:not(.more) { position: sticky; bottom: -16px; z-index: 1; margin: 6px -18px 0; padding: 6px 18px 8px; background: var(--paper); }
-  .is-touch .spot .row:not(.more) { bottom: -13px; margin: 4px -15px 0; padding: 6px 15px 8px; }
+  .is-touch .spot .row:not(.more) { bottom: -13px; margin: 2px -15px 0; padding: 4px 15px 6px; }
+  .spot .tints { margin-top: 5px; }
+  .is-touch .spot .tints button { width: 34px; height: 34px; }
 }
 @media (max-height: 400px) { .zoom { grid-template-rows: repeat(3, auto); grid-auto-flow: column; } .shows { right: 132px; } .is-touch .shows { right: calc(124px + env(safe-area-inset-right)); } }
 

@@ -147,7 +147,7 @@ export class MapView {
     const p = s.place ? PLACES.find((q) => q.id === s.place) : undefined, pinned = this.saved, w = this.m.waypoint(), no = this.m.stuck(), hood = this.atlas.hoodAt(s.x, s.z)?.name, at = this.atlas.describe(s.x, s.z), more = s.quest ? s.quest.what : s.mark ? s.mark.what : p?.b;
     show(this.title, !pinned); show(this.name, !!pinned); show(this.tints, !!pinned);
     text(this.title, s.label);
-    if (pinned) { if (this.name !== document.activeElement) this.name.value = pinned.label; [...this.tints.children].forEach((b, i) => b.setAttribute('aria-pressed', String(TINTS[i] === pinned.color))); }
+    if (pinned) { if (this.name !== document.activeElement) this.name.value = pinned.label; this.name.classList.toggle('longname', pinned.label.length > 21); [...this.tints.children].forEach((b, i) => b.setAttribute('aria-pressed', String(TINTS[i] === pinned.color))); }
     text(this.sub, s.quest ? `Quest, ${s.quest.xp} XP` : s.mark?.sub ? s.mark.sub : s.station ? [...s.station.lines, hood].filter(Boolean).join(', ') : p ? [this.m.visited(p.id) ? 'Visited' : 'Not visited yet', hood].filter(Boolean).join(', ') : at === s.label ? '' : at);
     show(this.sub, !!this.sub.textContent);
     text(this.blurb, more ?? ''); show(this.blurb, !!more);
