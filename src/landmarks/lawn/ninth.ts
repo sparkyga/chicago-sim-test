@@ -66,7 +66,7 @@ export function ninth(g: Game, kit: Kit) {
     const HOW = ['Hold Space to swing back, let go, tap when the ring is closed', 'Hold Swing, let go, tap when the ring is closed'] as const;
     let phase: 'look' | 'aim' | 'fly' | 'told' | 'putt' | 'stroke' | 'roll' | 'end' | 'card' = 'look', at: V3 = [FROM[0], top(W, ...FROM) + 0.045, FROM[1]], lie = TEE, count = 0, putts = 0, longest = 0, left = LONG_, yaw = 0, was = 0, clock = 0, wait = 0, cut = false, jump = true, landed = false, spot: V3 = at, close = false, tip = kit.how('swing', ...HOW), told = '', best = 1e9;
     // With the putter: strength, seconds since it was let go, how far it swings through, where the ball came from, seconds down beside the cup.
-    let s = 0, swing = 0, fall = 0.2, back = 0, acc = 0, beside: { t: number; x: number; z: number } | null = null, out = 0, sunk = 0;
+    let high = false, s = 0, swing = 0, fall = 0.2, back = 0, acc = 0, beside: { t: number; x: number; z: number } | null = null, out = 0, sunk = 0;
     const own = () => (putter ??= (() => { const m = solid(clubShape('putter', LONG.putter)); m.name = 'lawn-putter'; return m; })());
     sw.bag = new Bag(0);
 
@@ -74,7 +74,7 @@ export function ninth(g: Game, kit: Kit) {
     function next() {
       left = hypot(PIN[0] - at[0], PIN[1] - at[2]); yaw = yawTo(at[0], at[2], PIN[0], PIN[1]); P.yaw = yaw; P.pitch = 0; clock = wait = 0; cut = landed = false; jump = true; T.trail.clear(); sw.ready(); T.words.clear(); kit.cut();
       if (count && near(left, lie)) {
-        phase = 'putt'; Object.assign(b, ball(at[0], at[2])); b.y = top(W, at[0], at[2]); b.state = 'rest'; P.pitch = -0.27; hold.take(); beside = null; back = 0; me.take('putter', own()); flag?.light(-1); if (slopes) slopes.visible = true; sw.meter.hide(); return;
+        phase = 'putt'; Object.assign(b, ball(at[0], at[2])); b.y = top(W, at[0], at[2]); b.state = 'rest'; P.pitch = high ? -0.95 : -0.27; hold.take(); beside = null; back = 0; me.take('putter', own()); flag?.light(-1); if (slopes) slopes.visible = true; sw.meter.hide(); return;
       }
       phase = 'aim'; sw.keep = lie.keep; const most = bagFor(lie); let i = 0; while (i < most && sw.bag.full(i) * lie.keep < (left / YARD) * 0.99) i++; sw.take(i); flag?.light(0); if (slopes) slopes.visible = false;
     }
@@ -107,8 +107,8 @@ export function ninth(g: Game, kit: Kit) {
         const I = g.input, putting = phase === 'putt' || phase === 'stroke' || phase === 'roll';
         a.title = phase === 'card' ? 'The ninth' : phase === 'look' ? 'The ninth, 323 yards' : putting || phase === 'end' ? `Putt ${putts + (phase === 'putt' || phase === 'stroke' ? 1 : 0)}` : `${Math.floor(left / YARD)} yards, stroke ${count + (phase === 'aim' || phase === 'fly' ? 1 : 0)}`;
         a.note = phase === 'card' ? '' : phase === 'look' ? 'Toward the clock tower' : phase === 'told' || phase === 'end' ? told : phase === 'fly' ? sw.word : tip || (putting ? `${feet(left)}. ${said(count)} so far` : `${lie.name}. ${windFor(F.wind, yaw)}`);
-        a.keys = phase === 'look' ? [key('Space', 'Space', 'Skip'), key('KeyE', 'E', 'Leave')] : phase === 'card' ? [key('Space', 'Space', 'Again'), key('KeyE', 'E', 'Leave')] : [key('Space', 'Space', putting ? 'Putt' : phase === 'aim' ? 'Swing' : 'Next'), key('KeyE', 'E', 'Leave'), ...(phase !== 'aim' ? (g.hud.touch || !putting ? [] : [key('KeyA', 'A D', 'Aim')]) : g.hud.touch ? [key('KeyC', 'C', CLUBS[sw.club].name)] : [key('KeyA', 'A D', 'Aim'), key('KeyW', 'W S', CLUBS[sw.club].name)])];
-        kit.viewKey();
+        a.keys = phase === 'look' ? [key('Space', 'Space', 'Skip'), key('KeyE', 'E', 'Leave')] : phase === 'card' ? [key('Space', 'Space', 'Again'), key('KeyE', 'E', 'Leave')] : [key('Space', 'Space', putting ? 'Putt' : phase === 'aim' ? 'Swing' : 'Next'), key('KeyE', 'E', 'Leave'), ...(phase === 'aim' || putting ? [key('KeyV', 'V', 'View')] : []), ...(phase !== 'aim' ? (g.hud.touch || !putting ? [] : [key('KeyA', 'A D', 'Aim')]) : g.hud.touch ? [key('KeyC', 'C', CLUBS[sw.club].name)] : [key('KeyA', 'A D', 'Aim'), key('KeyW', 'W S', CLUBS[sw.club].name)])];
+        if (kit.viewKey()) { if (putting) { high = !high; P.pitch = high ? -0.95 : -0.27; } else T.view(); }
         if (I.hit('KeyE') && (phase !== 'card' || wait > 0.25)) { I.eat('KeyE'); kit.stop(phase === 'card'); return; }
         if (phase === 'card') { wait += dt; if (I.hit('Space')) { I.eat('Space'); if (wait > 0.6) { kit.stop(true); play(); } } return; }
         if (phase === 'look') { clock += dt; if (I.hit('Space') || clock > LOOK) { I.eat('Space'); next(); } }
@@ -128,7 +128,7 @@ export function ninth(g: Game, kit: Kit) {
         if (phase === 'aim' || phase === 'fly' || phase === 'told') { if (cut && sw.shot) { if (close) T.beyond(dt, cam, PIN[0], top(W, ...PIN), PIN[1], at0_, sw.shot, 12, c); else T.beyond(dt, cam, spot[0], spot[1], spot[2], at0_, sw.shot, 15, c); } else T.behind(dt, cam, at0_ = [...at], P.yaw, phase === 'aim' ? null : sw.shot, c); return true; }
         const y = top(W, b.x, b.z);
         if (beside) { const k = clamp(beside.t / 1.4), [cx, cz] = PIN, cy = top(W, cx, cz); cam.position.set(cx + beside.x * (0.62 + 0.1 * k) - beside.z * 0.16, cy + 0.18 + 0.05 * k, cz + beside.z * (0.62 + 0.1 * k) + beside.x * 0.16); const tx = mix(cx, b.x, b.state === 'in' ? 0 : 0.5), tz = mix(cz, b.z, b.state === 'in' ? 0 : 0.5); cam.rotation.set(Math.atan2(cy + 0.1 + 0.2 * k * (phase === 'end' ? 1 : 0) - cam.position.y, hypot(tx - cam.position.x, tz - cam.position.z)), yawTo(cam.position.x, cam.position.z, tx, tz), 0); T.zoom(52); return true; }
-        T.zoom(0); kit.behind(dt, cam, [b.x, y, b.z], P.yaw, P.pitch, mix(2.5, 3.6, clamp(left / 14)), 0.22, 0.75, phase === 'roll' ? 9 : 6); return true;
+        T.zoom(0); kit.behind(dt, cam, [b.x, y, b.z], P.yaw, P.pitch, high ? 5.4 : mix(2.5, 3.6, clamp(left / 14)), 0.22, high ? 0.2 : 0.75, phase === 'roll' ? 9 : 6); return true;
       },
       pose: (dt) => {
         g.avatar.root.visible = phase !== 'look' || clock > LOOK * 0.55;

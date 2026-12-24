@@ -123,8 +123,8 @@ export function range(g: Game, kit: Kit) {
       update: (dt) => {
         const I = g.input;
         a.note = phase === 'card' ? '' : tip || (phase === 'aim' ? `Ball ${6 - left} of 5${longest ? `, longest ${longest} yards` : ''}` : phase === 'told' ? `${sw.word}. ${yards} yards` : sw.word);
-        a.keys = phase === 'card' ? [key('Space', 'Space', 'Again'), key('KeyE', 'E', 'Leave')] : [key('Space', 'Space', phase === 'aim' ? 'Swing' : 'Next'), key('KeyE', 'E', 'Leave'), ...(g.hud.touch ? [] : [key('KeyA', 'A D', 'Aim')])];
-        kit.viewKey();
+        a.keys = phase === 'card' ? [key('Space', 'Space', 'Again'), key('KeyE', 'E', 'Leave')] : [key('Space', 'Space', phase === 'aim' ? 'Swing' : 'Next'), key('KeyE', 'E', 'Leave'), ...(phase === 'aim' ? [key('KeyV', 'V', 'View')] : []), ...(g.hud.touch ? [] : [key('KeyA', 'A D', 'Aim')])];
+        if (kit.viewKey()) T.view();
         if (I.hit('KeyE') && (phase !== 'card' || wait > 0.25)) { I.eat('KeyE'); kit.stop(phase === 'card'); return; }
         if (phase === 'card') { wait += dt; if (I.hit('Space')) { I.eat('Space'); if (wait > 0.6) { kit.stop(true); long(b); } } return; }
         if (phase === 'aim' && sw.phase !== 'gone') kit.aim(dt, mid, 0.35, 0.4);

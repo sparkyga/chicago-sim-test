@@ -73,6 +73,11 @@ const bay = async (i, up) => { const b = RANGE.bays[i], y = up ? RANGE.deck : RA
   t.ok(!fell, `running and jumping at the ropes in all directions, ${fell || 'nobody'} falls off the platform`);
 }
 
+{ // V is the other view of the game, not the one for walking.
+  const near = () => { const q = peek().tee ?? RANGE.out(RANGE.bays[9], RANGE.tee, 0), c = stage.camera.position; return D(c.x - q[0], c.z - (q[2] ?? q[1])); }, foot = S.camera.foot, got = [];
+  for (const up of [true, false]) { await bay(9, up); s.tap('KeyE'); s.run(1); const a = near(); s.tap('KeyV'); s.run(1.5); const b = near(); swing(0.8); s.run(0.1); const hit = peek().phase === 'fly'; s.tap('KeyE'); s.run(0.3); await bay(9, up); s.tap('KeyE'); s.run(1); const c = near(); s.tap('KeyV'); s.run(1.5); got.push([a, b, c, near(), hit]); s.tap('KeyE'); s.run(0.3); }
+  t.ok(got.every(([a, b, c, d, hit]) => a - b > 0.8 && Math.abs(c - b) < 0.05 && Math.abs(d - a) < 0.05 && hit) && S.camera.foot === foot, `V goes from ${got[0][0].toFixed(1)} to ${got[0][1].toFixed(1)} m behind the ball, stays so for the next game and leaves the view for walking alone`);
+}
 { // Behind every flag the camera stands on the grass and sees ball and flag.
   const bad = [], seen = new Set(), cam = stage.camera;
   const watch = (name) => { for (let n = 0; n < 10 && peek()?.game === 'pins'; n++) { until(() => peek().phase === 'aim', 9); const q = peek(); swing(Math.min(1.05, q.yards / q.full)); until(() => peek().cut, 4); s.run(0.3); const c = cam.position, f = q.to; if (seen.has(`${name}${q.pin}`)) { s.tap('Space'); s.run(0.3); s.tap('Space'); continue; } seen.add(`${name}${q.pin}`); let clear = !W.collision.blocked(c.x, c.z, c.y - 0.3, c.y + 0.3); for (let k = 0.1; k < 0.95 && clear; k += 0.05) clear = !W.collision.blocked(c.x + (f.x - c.x) * k, c.z + (f.z - c.z) * k, c.y + (f.y + 1.5 - c.y) * k - 0.1, c.y + (f.y + 1.5 - c.y) * k + 0.1); if (!clear || c.y < W.surface(c.x, c.z).y + 1 || D(c.x - f.x, c.z - f.z) > 16) bad.push(`${name} ${Math.round(q.yards)} yards`); } if (g.act) { g.act.cancel?.(); g.act = null; } s.run(0.2); };

@@ -78,14 +78,18 @@ export class Tee {
   /** Opening angle of the lens, or 0 for the one of the settings. */
   zoom(fov: number) { const { stage, settings } = this.g, z = fov ? fov - settings.fov : 0; if (Math.abs(stage.zoom - z) > 0.01) { stage.zoom = z; stage.lens(); } }
 
+  /** The other view, with V: close to the ball, for whoever wants the ring larger. It stays until it is changed again; upright phones begin with it. */
+  private close: boolean | null = null; private lean = 0;
+  private get upright() { return this.g.stage.camera.aspect < 1; }
+  view() { this.close = !(this.close ?? this.upright); }
   /** Behind the ball and above the head, the greens ahead. In the first moments of the flight the eye goes with the ball, and where
    *  there is a roof the camera leaves with it: `out` metres ahead of where it was. */
   behind(dt: number, cam: THREE.PerspectiveCamera, at: V3, yaw: number, shot: Shot | null, cut: boolean, out = 0) {
-    const tall = cam.aspect < 1, back = tall ? 4.6 : 3.45, up = tall ? 2.7 : 2.25, side = tall ? 0.05 : 0.12, fov = tall ? 58 : 50;
+    this.lean += (((this.close ?? this.upright) ? 1 : 0) - this.lean) * (cut ? 1 : lag(7, dt)); const tall = this.upright, n = this.lean, back = mix(tall ? 4.6 : 3.45, tall ? 2.9 : 2.2, n), up = mix(tall ? 2.7 : 2.25, tall ? 1.9 : 1.7, n), side = tall ? mix(0.05, -0.1, n) : 0.12, fov = mix(tall ? 58 : 50, tall ? 62 : 56, n);
     this.look += ((shot && shot.t > 0.12 ? 1 : 0) - this.look) * (cut ? 1 : lag(shot ? 5 : 9, dt)); if (cut) this.look = 0;
     const r = shot && out ? clamp((shot.t - 0.12) / 0.6) : 0, go = out * r * r * (3 - 2 * r);
     const x = at[0] + sin(yaw) * (back - go) + cos(yaw) * side, z = at[2] + cos(yaw) * (back - go) - sin(yaw) * side, y = at[1] + up;
-    let a = yaw, b = -(tall ? 0.235 : 0.32);
+    let a = yaw, b = -mix(tall ? 0.235 : 0.32, tall ? 0.36 : 0.42, n);
     if (shot && this.look > 0.001) { const d = hypot(shot.x - x, shot.z - z), t = yawTo(x, z, shot.x, shot.z), q = Math.atan2(shot.y - y, d); this.yaw = cut ? t : this.yaw + turnTo(this.yaw, t) * lag(14, dt); this.pitch = cut ? q : this.pitch + (q - this.pitch) * lag(14, dt); a += turnTo(a, this.yaw) * this.look; b = mix(b, min(0.5, this.pitch - 0.05), this.look); } else { this.yaw = yaw; this.pitch = b; }
     cam.position.set(x, y, z); cam.rotation.set(b, a, 0);
     this.zoom(fov - (shot ? 15 * this.look : 0));
@@ -176,8 +180,8 @@ export function pins(g: Game, kit: Kit, o: Stand) {
       const I = g.input;
       a.title = phase === 'card' ? o.name : `${Math.round(far[now] / YARD)} yards, ball ${BALLS - left + (phase === 'told' ? 0 : 1)} of ${BALLS}`;
       a.note = phase === 'card' ? '' : tip || (phase === 'aim' ? windFor(wind, yaw) : phase === 'told' ? `${sw.word}. ${sum} ${sum === 1 ? 'point' : 'points'} after ${got.length}` : sw.word);
-      a.keys = phase === 'card' ? [key('Space', 'Space', 'Again'), key('KeyE', 'E', 'Leave')] : [key('Space', 'Space', phase === 'aim' ? 'Swing' : 'Next'), key('KeyE', 'E', 'Leave'), ...(g.hud.touch ? [key('KeyC', 'C', CLUBS[sw.club].name)] : [key('KeyA', 'A D', 'Aim'), key('KeyW', 'W S', CLUBS[sw.club].name)])];
-      kit.viewKey();
+      a.keys = phase === 'card' ? [key('Space', 'Space', 'Again'), key('KeyE', 'E', 'Leave')] : [key('Space', 'Space', phase === 'aim' ? 'Swing' : 'Next'), key('KeyE', 'E', 'Leave'), ...(phase === 'aim' ? [key('KeyV', 'V', 'View')] : []), ...(g.hud.touch ? [key('KeyC', 'C', CLUBS[sw.club].name)] : [key('KeyA', 'A D', 'Aim'), key('KeyW', 'W S', CLUBS[sw.club].name)])];
+      if (kit.viewKey()) T.view();
       if (I.hit('KeyE') && (phase !== 'card' || wait > 0.25)) { I.eat('KeyE'); kit.stop(phase === 'card'); return; }
       if (phase === 'card') { wait += dt; if (I.hit('Space')) { I.eat('Space'); if (wait > DEAF) { kit.stop(true); pins(g, kit, o); } } return; }
       clubs(g, kit, sw, phase === 'aim', (v) => { was = v; }, was);
