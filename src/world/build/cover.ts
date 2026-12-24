@@ -30,8 +30,14 @@ function spread(d: Uint16Array, n: number) {
   }
 }
 
+/** Pages per chunk. The first: metres to the next other surface (up to EDGE), crown overhead, nearness of a trunk, metres to a wall or to water (up to WALL).
+ *  The second: half the width of the street, walk or lawn one is on (up to WIDE), share of meadow, share of woods, shade on the north side of buildings. */
+export const PAGES = 2, WIDE = 16;
+/** Metres over which the shade behind a building runs out. */
+const LEE = 14;
+
 export function buildCover(cls: Uint8Array, trees: Instances, size: number): Uint8Array {
-  const N = Math.round(Math.sqrt(cls.length)), M = COVER, k = N / M, per = (size / N) / 5, out = new Uint8Array(M * M * 4), edge = new Uint16Array(N * N).fill(9999), wall = new Uint16Array(N * N).fill(9999);
+  const N = Math.round(Math.sqrt(cls.length)), M = COVER, k = N / M, per = (size / N) / 5, P = M * M * 4, out = new Uint8Array(P * PAGES), edge = new Uint16Array(N * N).fill(9999), wall = new Uint16Array(N * N).fill(9999);
   for (let j = 0, o = 0; j < N; j++) for (let i = 0; i < N; i++, o++) {
     const c = cls[o], g = GROUP[c];
     if ((i && GROUP[cls[o - 1]] !== g) || (j && GROUP[cls[o - N]] !== g) || (i < N - 1 && GROUP[cls[o + 1]] !== g) || (j < N - 1 && GROUP[cls[o + N]] !== g)) edge[o] = 2;
@@ -40,7 +46,30 @@ export function buildCover(cls: Uint8Array, trees: Instances, size: number): Uin
   // The first pass leaves zeros alone, so edges start at 2: the border runs along the side of a cell, not through its middle.
   spread(edge, N); spread(wall, N);
   const at = (d: Uint16Array, i: number, j: number) => { let s = 0; for (let b = 0; b < k; b++) for (let a = 0; a < k; a++) s += d[(j * k + b) * N + i * k + a]; return (s / (k * k)) * per; };
-  for (let j = 0, o = 0; j < M; j++) for (let i = 0; i < M; i++, o += 4) { out[o] = Math.min(255, (at(edge, i, j) / EDGE) * 255); out[o + 3] = Math.min(255, (at(wall, i, j) / WALL) * 255); }
+  const E = new Float32Array(M * M), W = new Float32Array(M * M), G = new Uint8Array(M * M);
+  for (let j = 0, o = 0; j < M; j++) for (let i = 0; i < M; i++, o++) {
+    E[o] = Math.min(WIDE, at(edge, i, j)); G[o] = GROUP[cls[Math.floor((j + 0.5) * k) * N + Math.floor((i + 0.5) * k)]];
+    out[o * 4] = Math.min(255, (E[o] / EDGE) * 255); out[o * 4 + 3] = Math.min(255, (at(wall, i, j) / WALL) * 255);
+  }
+  // How wide a street or a lawn is: every spot gets the radius of the largest circle that fits in and still covers it.
+  const mids: number[] = [];
+  for (let j = 1; j < M - 1; j++) for (let i = 1; i < M - 1; i++) { const o = j * M + i, e = E[o] + 1e-3; if (E[o] > 0.9 && e >= E[o - 1] && e >= E[o + 1] && e >= E[o - M] && e >= E[o + M]) mids.push(o); }
+  mids.sort((a, b) => E[b] - E[a]);
+  for (const o of mids) {
+    const r = E[o]; if (W[o] >= r * 0.96) continue;
+    const ci = o % M, cj = (o - ci) / M, R = Math.ceil(r), rr = (r + 0.7) ** 2;
+    for (let j = Math.max(0, cj - R); j <= Math.min(M - 1, cj + R); j++) for (let i = Math.max(0, ci - R); i <= Math.min(M - 1, ci + R); i++) { const q = j * M + i; if (!W[q] && G[q] === G[o] && (i - ci) ** 2 + (j - cj) ** 2 <= rr) W[q] = r; }
+  }
+  // Smoothed, or tire tracks would jump sideways wherever a street gets wider.
+  for (const step of [1, M]) { const V = W.slice(); for (let j = 3; j < M - 3; j++) for (let i = 3; i < M - 3; i++) { const o = j * M + i; let s = 0, n = 0; for (let d = -3; d <= 3; d++) { const q = o + d * step; if (G[q] === G[o] && V[q]) { s += V[q]; n++; } } if (n) W[o] = s / n; } }
+  const lee = new Float32Array(M);
+  for (let j = M - 1; j >= 0; j--) for (let i = 0; i < M; i++) { // the sun stands in the south
+    const q = P + (j * M + i) * 4, a = Math.max(0, i * k - 1), b = Math.min(N, i * k + k + 1), c = Math.max(0, j * k - 1), d = Math.min(N, j * k + k + 1);
+    let meadow = 0, woods = 0, house = 0, n = 0;
+    for (let v = c; v < d; v++) for (let u = a; u < b; u++, n++) { const t = cls[v * N + u]; if (t === C.MEADOW) meadow++; else if (t === C.WOODS) woods++; else if (t === C.BUILDING) house++; }
+    lee[i] = house > n / 2 ? 1 : Math.max(0, lee[i] - 1 / LEE);
+    out[q] = Math.min(255, ((W[j * M + i] || E[j * M + i]) / WIDE) * 255); out[q + 1] = (meadow / n) * 255; out[q + 2] = (woods / n) * 255; out[q + 3] = lee[i] * 255;
+  }
   for (let t = 0; t < trees.n; t++) {
     const q = t * 16, x = trees.m[q + 12], z = trees.m[q + 14], r = Math.hypot(trees.m[q], trees.m[q + 2]) * 1.15, R = Math.ceil(r + 1), ci = Math.floor(x), cj = Math.floor(z);
     for (let j = Math.max(0, cj - R); j <= Math.min(M - 1, cj + R); j++) for (let i = Math.max(0, ci - R); i <= Math.min(M - 1, ci + R); i++) {

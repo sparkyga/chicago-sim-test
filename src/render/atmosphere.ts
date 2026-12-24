@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { direction, moonAt, sunAt } from '../core/sun';
 import { LIB } from './glsl';
 import { U } from './materials';
+import { dressLand } from './turf';
 
 /** What the sky needs to know. Filled from live data or from settings. */
 export interface Conditions {
@@ -13,6 +14,8 @@ export interface Conditions {
   snow: number;
   /** Lying snow, 0..1. */
   snowCover: number;
+  /** How deep it lies in metres, where that is known. */
+  snowDepth?: number;
   wet: number;
   /** Metres. */
   visibility: number;
@@ -41,7 +44,7 @@ const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math
 export function season(day: number) {
   const leaf = smooth(100, 138, day) * (1 - smooth(296, 330, day)), autumn = smooth(268, 304, day) * (1 - smooth(330, 345, day)), spring = (1 - smooth(120, 165, day)) * smooth(95, 110, day);
   const dry = 1 - smooth(85, 125, day) * (1 - smooth(300, 340, day));
-  return { leaf, tint: [1 + 2.1 * autumn + 0.25 * spring, 1 + 0.12 * autumn + 0.25 * spring, 1 - 0.45 * autumn], grass: [1 + 0.20 * dry, 1 - 0.21 * dry, 1 - 0.20 * dry] };
+  return { leaf, green: 1 - dry, tint: [1 + 2.1 * autumn + 0.25 * spring, 1 + 0.12 * autumn + 0.25 * spring, 1 - 0.45 * autumn], grass: [1 + 0.20 * dry, 1 - 0.21 * dry, 1 - 0.20 * dry] };
 }
 
 export class Atmosphere {
@@ -63,6 +66,7 @@ export class Atmosphere {
   private dropU = { uKind: { value: 0 }, uAmt: { value: 0 }, uCam: { value: new THREE.Vector3() }, uCover: { value: 0 }, uTint: { value: new THREE.Color() } };
   private col = [new THREE.Color(), new THREE.Color(), new THREE.Color(), new THREE.Color()];
   sunElevation = 45;
+  private dressed = -9;
   private nextFlash = 8;
 
   constructor(private sun: THREE.Light) {
@@ -178,6 +182,7 @@ export class Atmosphere {
     U.uLitP.value = hour >= 17 && hour < 22 ? 0.52 : hour === 22 ? 0.38 : hour === 23 ? 0.24 : hour < 5 ? 0.10 : hour < 8 ? 0.30 : 0.35;
     U.uWet.value += (q.wet - U.uWet.value) * Math.min(1, dt * 0.5 + (dt === 0 ? 1 : 0));
     U.uSnow.value = q.snowCover; U.uFall.value = Math.min(1, q.snow * 1.3);
+    U.uDeep.value = Math.min(0.24, Math.max(0.03, q.snowDepth ?? q.snowCover * 0.11)) * smooth(0.28, 0.6, q.snowCover);
     U.uWind.value.set(...q.wind);
     U.uWaves.value = q.waves === undefined ? -1 : q.waves;
     U.uFog.value.set(Math.min(250, q.visibility * 0.05), 1.15 / Math.min(9500, Math.max(180, q.visibility * 0.62)));
@@ -195,6 +200,8 @@ export class Atmosphere {
     U.uLeaf.value = se.leaf;
     U.uLeafTint.value.setRGB(se.tint[0], se.tint[1], se.tint[2]);
     { const d = this.yearday; U.uFallen.value = Math.max(smooth(272, 312, d) * (1 - 0.8 * smooth(322, 350, d)), 0.2 * (1 - smooth(60, 100, d))); U.uBloom.value = smooth(108, 124, d) * (1 - 0.75 * smooth(148, 175, d)) * (1 - smooth(250, 280, d)); }
+    U.uGreen.value = se.green;
+    if (Math.abs(this.yearday - this.dressed) > 0.2) dressLand(U.uPal.value, (this.dressed = this.yearday));
     U.uGrassTint.value.setRGB(se.grass[0], se.grass[1], se.grass[2]);
 
     const D = this.dropU, amt = Math.max(q.rain, q.snow);

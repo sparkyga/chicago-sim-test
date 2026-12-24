@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { PALETTE } from '../world/classes';
 import { G, YEAR } from './leaves';
-import { FAR_SNOW, TURF, TURF_GLSL } from './turf';
+import { DRIFT_LIFT, DRIFT_V, FAR_SNOW, TURF, TURF_GLSL } from './turf';
 import { BEAM, FACADE, GROUND, LIB, SPRAWL, SURFACE } from './glsl';
 
 const color = (h: number) => new THREE.Color().setHex(h, THREE.SRGBColorSpace);
@@ -21,6 +21,10 @@ export const U = {
   uLeafTint: { value: new THREE.Color(1, 1, 1) },
   /** Leaves on the ground, dandelions and clover, falling snow: each 0 to 1. */
   uFallen: { value: 0 }, uBloom: { value: 0 }, uFall: { value: 0 },
+  /** 1 while grass grows, 0 while it sleeps. */
+  uGreen: { value: 1 },
+  /** Depth of the snow in metres. */
+  uDeep: { value: 0 },
   uGrassTint: { value: new THREE.Color(1, 1, 1) },
   uWind: { value: new THREE.Vector2(2, 0.6) },
   /** Wave height on the lake in feet, or -1 to follow the wind. */
@@ -61,6 +65,8 @@ interface Patch {
   color?: string;
   /** Adds to totalEmissiveRadiance. */
   glow?: string;
+  /** The colour part fills in \`bump\`, a slope in world space that tilts the normal for the light. */
+  bump?: boolean;
   uniforms?: Record<string, { value: unknown }>;
 }
 
@@ -93,6 +99,7 @@ export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = 
         vec4 rm = roomAt(vWP);
         gDry = 1.0 - rm.a;
         ${p.color ?? ''}`)
+      .replace('#include <normal_fragment_maps>', p.bump ? '#include <normal_fragment_maps>\nnormal = normalize(normal + mat3(viewMatrix) * bump);' : '#include <normal_fragment_maps>')
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         reflectedLight.directDiffuse *= rm.a;
         reflectedLight.indirectDiffuse = reflectedLight.indirectDiffuse * rm.a + diffuseColor.rgb * rm.rgb * (0.76 + 0.20 * n.y + 0.07 * n.x);`)
@@ -104,22 +111,43 @@ export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = 
 
 /** Hide geometry whose chunk is present in full detail. */
 const HIDE = `{ int c = int(ch + 0.5), n = int(uGrid.w); if (texelFetch(uMask, ivec2(c % n, c / n), 0).r > 0.5) transformed = vec3(0.0, -99999.0, 0.0); }`;
-const GRASSY = 'if (k >= 11 && k <= 15 || k == 19) c *= uGrassTint;';
+
+/** What every ground shader looks up first: `px` size of a pixel in metres, `lies` and `wide` from the cover map, noise in four sizes at three scales. */
+const LOOK = `float px = max(fwidth(vWP.x), fwidth(vWP.z));
+      vec3 bump = vec3(0.0); vec4 lies, wide; coverAt(w, lies, wide);
+      vec3 nA = noise4(w * TURN, 290.0).rgb; vec4 nB = noise4(w, 33.0), nF = noise4(w, 4.7);`;
 
 /** Ground and decks: colour and pattern come from the class id per vertex. */
 export function groundMaterial() {
   return lambert({
-    name: 'ground', uniforms: TURF,
+    name: 'ground', uniforms: TURF, bump: true,
     vHead: 'attribute float cls;\nflat varying float vCls;',
     vBegin: 'vCls = cls;',
-    fHead: `flat varying float vCls;\nuniform vec3 uPal[48];\nuniform vec3 uGrassTint;\n${GROUND}\n${TURF_GLSL}`,
+    fHead: `flat varying float vCls;\nuniform vec3 uPal[48];\n${GROUND}\n${TURF_GLSL}`,
     color: `int k = int(vCls + 0.5);
       vec3 c = uPal[k];
-      ${GRASSY}
-      float hold = 1.0, px = max(fwidth(vWP.x), fwidth(vWP.z));
-      vec4 lies = coverAt(w);
-      if (n.y > 0.5) { groundDetail(c, k, w, px, hold); turf(c, k, w, px, lies); } else c *= 0.92 + 0.1 * vnoise(vec2(w.x + w.y, vWP.y) * 1.7);
-      diffuseColor.rgb = groundSnow(c, k, n, w, px, lies, hold);`,
+      float hold = 1.0;
+      ${LOOK}
+      if (n.y > 0.5) { if (!soft(k)) groundDetail(c, k, w, px, hold); turf(c, k, w, px, lies, wide, nA, nB, nF); } else c *= 0.92 + 0.1 * vnoise(vec2(w.x + w.y, vWP.y) * 1.7);
+      diffuseColor.rgb = groundSnow(c, k, n, w, px, lies, wide, nA, nB, nF, hold, bump);`,
+  });
+}
+
+/** Snow with a thickness, over lawns and along the curbs. See world/build/drift.ts. */
+export function driftMaterial() {
+  return lambert({
+    name: 'drift', uniforms: TURF, bump: true,
+    vHead: DRIFT_V, vBegin: DRIFT_LIFT,
+    fHead: `varying vec2 vSide;\nvarying float vBank;\nuniform vec3 uPal[48];\n${TURF_GLSL}`,
+    color: `${LOOK}
+      vec3 c;
+      if (vBank > 0.5) { // clean on top, grey where the plow and the cars have been
+        float grey = (1.0 - vSide.y) * (0.35 + 0.9 * nB.g) * (1.0 - 0.6 * uFall);
+        c = mix(SNOW, vec3(0.36, 0.35, 0.35), clamp(grey * 0.75 + 0.25 * smoothstep(0.5, 0.7, nF.r), 0.0, 0.85)) * (0.90 + 0.16 * nF.g);
+        bump = vec3(nF.g - 0.5, 0.0, nF.b - 0.5) * 0.5 * (1.0 - smoothstep(0.02, 0.1, px));
+      } else if (vSide.x > 0.5) c = SNOW * (0.84 + 0.12 * vSide.y + 0.10 * (nF.b - 0.5)); // where a shovel cut it
+      else c = groundSnow(uPal[11], 11, n, w, px, lies, wide, nA, nB, nF, 1.0, bump);
+      diffuseColor.rgb = c;`,
   });
 }
 
@@ -338,7 +366,7 @@ export function farGroundMaterial(classes: THREE.DataTexture, res: number, outer
   return lambert({
     name: 'farground',
     uniforms: { uCls: { value: classes }, uOuter: { value: outer }, uRes: { value: new THREE.Vector2(res, half) } },
-    fHead: `uniform sampler2D uCls;\nuniform sampler2D uOuter;\nuniform vec2 uRes;\nuniform vec3 uPal[48];\nuniform vec3 uGrassTint;\nuniform vec2 uWind;\nuniform float uWaves;\nuniform sampler2D uMask;\n${SPRAWL}\n${WATER}\n${FAR_SNOW}\nbool loaded(vec2 g) { return g.x >= 0.0 && g.y >= 0.0 && g.x < uGrid.w && g.y < uGrid.w && texelFetch(uMask, ivec2(g), 0).r > 0.5; }`,
+    fHead: `uniform sampler2D uCls;\nuniform sampler2D uOuter;\nuniform vec2 uRes;\nuniform vec3 uPal[48];\nuniform vec2 uWind;\nuniform float uWaves;\nuniform sampler2D uMask;\n${SPRAWL}\n${WATER}\n${FAR_SNOW}\nbool loaded(vec2 g) { return g.x >= 0.0 && g.y >= 0.0 && g.x < uGrid.w && g.y < uGrid.w && texelFetch(uMask, ivec2(g), 0).r > 0.5; }`,
     color: `
       vec2 g = (w - uGrid.xy) / uGrid.z;
       ivec2 q = ivec2(floor((w - uGrid.xy) / uRes.x)), sz = textureSize(uCls, 0);
@@ -350,7 +378,6 @@ export function farGroundMaterial(classes: THREE.DataTexture, res: number, outer
         && min(min(texelFetch(uCls, max(q - ivec2(1, 0), 0), 0).r, texelFetch(uCls, min(q + ivec2(1, 0), sz - 1), 0).r), min(texelFetch(uCls, max(q - ivec2(0, 1), 0), 0).r, texelFetch(uCls, min(q + ivec2(0, 1), sz - 1), 0).r)) > 0.0) discard;
       if (k == 0) k = int(texture(uOuter, w / (2.0 * uRes.y) + 0.5).r * 255.0 + 0.5);
       vec3 c = uPal[k];
-      ${GRASSY}
       if (k >= 27 && k <= 29) water(c, glow, k, w, V, length(cameraPosition - vWP));
       else {
         if (k == 36) c = sprawl(w, max(fwidth(w.x), fwidth(w.y)));

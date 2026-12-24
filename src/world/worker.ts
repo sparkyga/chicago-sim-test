@@ -7,6 +7,7 @@ import { buildProps, P } from './build/props';
 import { buildCars, buildTrees } from './build/plants';
 import { buildDecks } from './decks';
 import { buildCover } from './build/cover';
+import { buildDrift } from './build/drift';
 
 /** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors. */
 export interface Clearing { ring: Float32Array; what: number }
@@ -98,9 +99,9 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       const t0 = performance.now(), H = new HeightGrid(a.hgt as Int16Array), posts: number[] = [], steps: number[] = [];
       const ground = buildGround(p, j.size), facades = a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts, steps);
       const trees = buildTrees(p, j.size, H, posts, steps), cars = buildCars(p, j.size, H), decks = buildDecks(p, j.size);
-      const cover = a.cls ? buildCover(a.cls as Uint8Array, trees, j.size) : null, keep: Record<string, unknown> = {};
+      const cover = a.cls ? buildCover(a.cls as Uint8Array, trees, j.size) : null, drift = buildDrift(p, j.size, H, ground, []), keep: Record<string, unknown> = {};
       for (const k of ['cls', 'hgt', 'pl', 'vxy', 'rv0', 'pr0', 'pz0', 'pz1', 'proof', 'roof', 'bp0', 'bstyle', 'bflag', 'bbase', 'bgmed', 'px', 'py', 'pt', 'pa', 'pv', 't0', 'txy', 'tz', 'tf']) if (a[k]) keep[k] = a[k];
-      res = { ground, facades, props, trees, cars, decks, cover, keep, posts: new Float32Array(posts), steps: new Float32Array(steps), ms: performance.now() - t0 };
+      res = { ground, facades, props, trees, cars, decks, cover, drift, keep, posts: new Float32Array(posts), steps: new Float32Array(steps), ms: performance.now() - t0 };
     } else {
       const t: Record<string, unknown> = {};
       if (a.tx) {
