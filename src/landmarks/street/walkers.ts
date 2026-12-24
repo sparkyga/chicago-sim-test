@@ -338,6 +338,7 @@ export class Walkers {
       }
       // The car may be waiting for them just as well. Somebody has to give in, and it is easier on foot.
       if (go) w.barred = Math.max(0, w.barred - dt); else if (w.barred > 5) { w.barred = 0; w.forth = !w.forth; w.next = -1; }
+      if (w.stuck > 0.15 && !w.ghost) side += this.past(P, hx, hz); // against the end of a wall: a step to the side
       w.dodge += (Math.max(-0.95, Math.min(0.95, side * 1.25)) - w.dodge) * (1 - Math.exp(-(side ? 5 : 1.6) * dt));
       // Follow the line with the eyes a step ahead, so corners come out round.
       const off = w.keep + w.dodge + wide * 0.4, tx = q[0] - hz * off - P.x, tz = q[1] + hx * off - P.z, tl = Math.hypot(tx, tz) || 1;
@@ -359,6 +360,13 @@ export class Walkers {
       if (w.forth ? w.s >= w.line.len : w.s <= 0) this.turn(w);
     }
 
+  }
+
+  /** The side on which one gets past what stands in front, 1 or -1 as for `dodge`, or 0 if there is none. */
+  private past(P: Person, hx: number, hz: number) {
+    const y = this.world.floor(P.x, P.z, P.y + 0.55).y;
+    for (const o of [0.35, -0.35, 0.7, -0.7]) { const x = P.x + hx * 0.35 - hz * o, z = P.z + hz * 0.35 + hx * o, r = this.world.collision.resolve(x, z, y, y + 1.7, BODY, 0.35); if (Math.hypot(r.x - x, r.z - z) < 0.02) return Math.sign(o); }
+    return 0;
   }
 
   /** Move somebody, along walls and past the player but not into them. Returns how far they got. */
