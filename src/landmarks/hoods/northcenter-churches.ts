@@ -3,6 +3,7 @@ import type { Game } from '../../game/game';
 import { group, label, type Kit } from '../exteriors/kit';
 import { cross, flat, pitched, walls, type XZ } from '../exteriors/roofs';
 import { light } from '../exteriors/windows';
+import { parishSign } from './parts';
 import { course, CUT, Q, sashes, sheet } from './northcenter-parts';
 
 const B = M.BRICK, ROOF = M.SHINGLE;
@@ -52,8 +53,25 @@ export function addisonChurch(k: Kit) {
   p.frame(); const s = k.at(-2682.4, -2990.2, -Q); s.draw.box(0, 1, 0.75, 0.1, 2.2, 0.1, dark, 0, 'b'); s.draw.box(0, 1, -0.75, 0.1, 2.2, 0.1, dark, 0, 'b'); s.box(0, 1.6, 0, 0.12, 1.1, 1.6, dark); s.fence(0, -0.8, 0, 0.8, 0, 1.7); for (const f of [0, Math.PI]) s.board(1.5, 1, label('ADDISON STREET COMMUNITY CHURCH', '#f0ede2', '#23282a', { border: '#f0ede2' }), f ? -0.07 : 0.07, 1.6, 0, { a: f, px: 90, key: 'addison' });
 }
 
+/** Epiphany United Church of Christ at Damen and Bradley, after photos: red-brown brick, a tall narrow gable over the pointed door, piers with sloping stone caps beside it, two smaller gables along Damen
+ *  Avenue. The trees in front hide its roof on every picture, so its height is a guess. +x is south, out of the front; z runs west. */
+export function epiphany(k: Kit) {
+  const p = k.at(-2392.3, -3303.05, -Q, 6.45), D = p.draw, brick = 0x8f5846, dark = 0x74463a, st = 0xcdc2ac, slate = 0x5f6468, wood = 0x5b3230, W = 7.75, E = 7.4, R = 12.6, ring = (u0: number, u1: number, v0: number, v1: number): XZ[] => [[u0, v1], [u0, v0], [u1, v0], [u1, v1]], body = (u0: number, u1: number, v0: number, v1: number, h: number, top = 0) => { const r = ring(u0, u1, v0, v1); walls(D, r, -0.6, h, brick, B); p.block(r, -0.6, h); if (top) flat(D, r, h, top, CUT); };
+  body(0, -33, -W, W, E); pitched(D, [0, 0], [-33, 0], W, E, R, slate, ROOF, { wall: brick, wallCode: B, over: 0.3 }); p.slopes([0, 0], [-33, 0], W, E, R); body(-20, -33, W, 14, 4.6, 0x99938a);
+  // The bay of the door stands out and goes up to a gable of its own.
+  body(1.1, -1.2, -2.7, 2.7, 11.6); pitched(D, [1.1, 0], [-1.2, 0], 2.7, 11.6, 14.8, slate, ROOF, { wall: brick, wallCode: B }); const S = p.frame().draw;
+  for (const s of [1, -1]) { S.beam([1.15, 11.5, s * 2.85], [1.15, 15, 0], 0.36, st, CUT); S.beam([0.1, E - 0.1, s * (W + 0.15)], [0.1, R + 0.15, 0], 0.32, st, CUT); for (const [z, h] of [[2.9, 9.4], [W - 0.4, 6]]) { S.box(z < 4 ? 1.35 : 0.45, h / 2 - 0.3, s * z, z < 4 ? 1.5 : 0.9, h + 0.6, 0.9, brick, B, 'b'); const x = z < 4 ? 1.35 : 0.45, d = z < 4 ? 0.75 : 0.45; S.quad([x + d + 0.05, h - 0.1, s * z + 0.5], [x + d + 0.05, h - 0.1, s * z - 0.5], [x - d, h + 1.1, s * z - 0.5], [x - d, h + 1.1, s * z + 0.5], st, CUT, true); } light(S, 0, 2.6, s * 5.1, 1.1, 3.2, { pointed: true, trim: st }); }
+  p.block([[2.1, 3.35], [2.1, 2.45], [0, 2.45], [0, 3.35]], -0.6, 9); p.block([[2.1, -2.45], [2.1, -3.35], [0, -3.35], [0, -2.45]], -0.6, 9);
+  light(S, 1.1, 6.6, 0, 2.3, 4.2, { pointed: true, trim: st }); const Y = 1.15; light(S, 1.1, Y, 0, 2.5, 3.9, { pointed: true, trim: st, plain: wood }); for (const e of [-0.62, 0.62]) for (const y of [0.9, 2.1]) S.box(1.17, Y + y, e, 0.05, 0.08, 1.0, 0x24201f, 0, 'k'); for (const e of [-0.14, 0.14]) S.box(1.2, Y + 1.5, e, 0.06, 0.3, 0.05, 0xb99a5a, M.GLOSS); S.box(1.3, 6.0, 0, 0.3, 0.36, 0.3, 0xffd999, M.LAMP); cross(S, 1.0, 0, 14.9, 1.3, st, CUT, Q);
+  p.floor(1.05, -1.6, 2.4, 1.6, Y, 0xbdb5a6, CUT, 1.3); p.stairs(4.7, p.under(4.7, 0), 0, 2.4, Y, 0, 3, 0xbdb5a6, CUT); for (const e of [-1.55, 1.55]) p.rail(4.6, p.under(4.6, e), e, 2.4, Y, e, 0.95, 0x24282a);
+  for (const [v, a] of [[-W, Q], [W, -Q]]) { const N = p.frame(-16.5, 0, v, a).draw, near = v < 0; for (const e of near ? [-14.4, -11.8, -4, 0, 4, 11.8, 14.4] : [4, 8, 12]) light(N, 0, 2.7, e, 1.05, 3.4, { pointed: true, trim: dark }); course(N, 2.1, 32.6, 0.24, 0.14, st); for (const e of [-6.4, -2, 2, 6.4]) { if (!near) continue; N.box(0.3, 2.9, e, 0.6, 7, 0.7, brick, B, 'kb'); N.quad([0.62, 6.35, e + 0.4], [0.62, 6.35, e - 0.4], [0, 7.2, e - 0.4], [0, 7.2, e + 0.4], st, CUT, true); }
+    if (near) for (const e of [-13.1, 13.1]) { sheet(N, 0.12, -0.5, 7.4, e - 3.1, e + 3.1, brick, B); for (const m of [1, -1]) N.quad([0.12, -0.5, e + m * 3.1], [0, -0.5, e + m * 3.1], [0, 7.4, e + m * 3.1], [0.12, 7.4, e + m * 3.1], brick, B, true); pitched(N, [0.12, e], [-5.4, e], 3.1, 7.4, 11, slate, ROOF, { wall: brick, wallCode: B }); for (const m of [1, -1]) N.beam([0.16, 7.3, e + m * 3.25], [0.16, 11.15, e], 0.3, st, CUT); for (const q of [-1.3, 1.3]) light(N, 0.12, 2.7, e + q, 1.05, 4.6, { pointed: true, trim: dark }); } }
+  p.frame(); parishSign(k.at(-2383.2, -3301, -Q / 2), { name: 'EPIPHANY', lines: ['UNITED CHURCH OF CHRIST'] });
+}
+
 export function churches(g: Game) {
   const drop = (_x: number, _z: number, ring: XZ[]) => g.world.clearing(ring, { cars: false, doors: true, buildings: true });
   drop(-2448, -3571, [[-2469, -3582], [-2469, -3566], [-2454, -3555], [-2431, -3555], [-2431, -3582]]); drop(-2690, -3005, [[-2698.5, -3021.5], [-2698.5, -2990], [-2681.5, -2990], [-2681.5, -3021.5]]);
-  group(g, 'nc-concordia', -2452, -3572, 'chunk', concordia); group(g, 'nc-addison', -2690, -3004, 'chunk', addisonChurch);
+  group(g, 'nc-concordia', -2452, -3572, 'chunk', concordia); drop(-2393, -3318, [[-2407, -3337], [-2407, -3299], [-2382, -3299], [-2382, -3337]]); group(g, 'nc-epiphany', -2392, -3318, 'chunk', epiphany);
+  group(g, 'nc-addison', -2690, -3004, 'chunk', addisonChurch);
 }
