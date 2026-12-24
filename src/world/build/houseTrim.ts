@@ -123,16 +123,19 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
         const high = b0 > 0.4, wood = st === STYLE.FRAME && K.row % 5 < 3, col = st === STYLE.FRAME ? [0x8b7a66, 0x9a9284, 0x6d6f6c][K.row % 3] : K.row % 3 ? 0xa39c8d : 0x8f8a80, cheek = !wood && masonry && K.row % 4 < 2 ? face : col, skin = wood ? BOARDS : cheek === face && st !== STYLE.GREYSTONE ? BRICK : CONCRETE, T = STOOP.tread, w = STOOP.width / 2;
         // How far out it is to the sidewalk, or to the roadway if there is none.
         let far = 0; for (let d = 0.5; d < 13 && !far; d += 0.25) { const k = kind(X + nx * d, Z + nz * d); if (k >= 1 && k <= 6 || k === 9 || k === 25 || k === 7) far = d; }
+        /** Is a point d out of the wall and z beside the door on the sidewalk, in the roadway or in another house? */
+        const hits = (d: number, z: number) => { const x = X + nx * d - ux * z, q = Z + nz * d - uz * z, k = kind(x, q); return k >= 1 && k <= 6 || taken(x - c, q - c); };
+        let room = 0; while (room < 7 && ![-w - 0.05, 0, w + 0.05].some((z) => hits(room + 0.25, z))) room += 0.25; // for the steps, over their whole width
         let how: number = plain || !high && (K.porch === PORCH.PIERS || K.porch === PORCH.WIDE || K.porch === PORCH.STACK) || K.porch === PORCH.STACK && busy(b, X, Z, ux, uz, nx, nz, 1.5, 2) ? PORCH.NONE : K.porch, y = g + 0.12, h0 = b0, end = 0;
         if (high) {
           // The porch only where its floor and the steps before it end before the sidewalk.
-          const deep = how === PORCH.PIERS ? 1.75 : how === PORCH.WIDE ? 1.9 : how === PORCH.STACK ? 1.7 : STOOP.landing, r0 = Math.max(3, Math.round(b0 / 0.19));
-          if (deep > 1 && far && far < deep + (r0 - 1) * T + 0.2) how = st === STYLE.FRAME ? PORCH.POSTS : PORCH.NONE;
-          const D = how === PORCH.PIERS || how === PORCH.WIDE || how === PORCH.STACK ? deep : STOOP.landing, street = (d: number) => { const k = kind(X + nx * d, Z + nz * d); return k >= 1 && k <= 6; };
-          if (street(0.8) || street(D + (r0 - 1) * T)) continue; // no room for steps: the house stands right at the roadway
+          const deep = how === PORCH.PIERS ? 1.75 : how === PORCH.WIDE ? 1.9 : how === PORCH.STACK ? 1.7 : STOOP.landing, r0 = Math.max(3, Math.round(b0 / 0.19)), ends = how === PORCH.WIDE ? [u - L + 0.12, u - 0.12] : [-1.4, 1.4];
+          if (deep > 1 && (room < deep + (r0 - 1) * T + 0.1 || ends.some((z) => hits(deep, z) || hits(deep / 2, z)))) how = st === STYLE.FRAME ? PORCH.POSTS : PORCH.NONE;
+          const D = how === PORCH.PIERS || how === PORCH.WIDE || how === PORCH.STACK ? deep : room < STOOP.landing + r0 * T ? 0.55 : STOOP.landing, most = Math.floor((room - D) / T + 1e-6) + 1; // a short landing where there is little room
+          if (most < 2) continue; // no room for steps: the house stands right at the roadway, or before another one
           // Down to the ground where the steps end: on a slope that is not where the house stands.
-          let n = r0;
-          for (let k = 0; k < 2; k++) { const d = D + n * T, fx = X + nx * d, fz = Z + nz * d; if (fx < 0 || fz < 0 || fx > size || fz > size) break; y = Math.min(g + b0 - 0.3, H.at(fx, fz) + 0.12); n = Math.max(2, Math.round((g + b0 - y) / 0.19)); }
+          let n = Math.min(r0, most);
+          for (let k = 0; k < 2; k++) { const d = D + n * T, fx = X + nx * d, fz = Z + nz * d; if (fx < 0 || fz < 0 || fx > size || fz > size) break; y = Math.min(g + b0 - 0.3, H.at(fx, fz) + 0.12); n = Math.max(2, Math.min(most, Math.round((g + b0 - y) / 0.19))); }
           h0 = g + b0 - y; end = D + (n - 1) * T;
           S.at(X, y, Z, ang);
           for (let k = 1; k <= n; k++) { const x = D + (k - 1) * T, h = h0 * (1 - k / n), hp = h0 * (1 - (k - 1) / n); S.quad([x, h - 0.02, w], [x, h - 0.02, -w], [x, hp, -w], [x, hp, w], col); if (k < n) S.quad([x, h, w], [x + T, h, w], [x + T, h, -w], [x, h, -w], col); }

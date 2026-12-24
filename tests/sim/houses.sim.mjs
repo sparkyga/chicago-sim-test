@@ -1,8 +1,13 @@
-// Ordinary houses beside hand-built places: nothing that the rules put on a wall may stick into something another module hung on it.
+// Ordinary houses: steps and porches keep off sidewalks, streets and other houses. And beside hand-built places: nothing that the rules put on a wall may
+// stick into something another module hung on it.
 //   HUNG=1 node tests/sim/run.mjs houses     writes the buildings that carry hand-made things to src/world/hung.ts. Run it when landmarks have changed.
 import { boot, suite, THREE } from './boot.mjs';
 import { writeFileSync } from 'node:fs';
-import { inRing } from '../../src/world/collision';
+import { HeightGrid } from '../../src/world/build/ground';
+import { cutCorners, dress, settle } from '../../src/world/build/look';
+import { buildProps } from '../../src/world/build/props';
+import { STOOP, inRing } from '../../src/world/collision';
+import { loadPack } from '../../src/world/format';
 import { HUNG } from '../../src/world/hung';
 
 const t = suite('houses'), s = await boot({ radius: 160, settings: { life: 0 } }), { game, world: W } = s, sites = game.sites.list, seen = new Set(), found = new Map(), v = new THREE.Vector3();
@@ -41,6 +46,23 @@ for (const [q, e] of found) {
   else for (const c of e.walls) { const a = (c + r.length - 2) % r.length; list.push({ at: [round((r[a] + r[c]) / 2), round((r[a + 1] + r[c + 1]) / 2), 1], n: e.n, ids }); }
 }
 list.sort((a, b) => a.at[0] - b.at[0]);
+
+// Every stoop and porch of the city, the way a worker makes them.
+{
+  const { man } = W, S = man.chunk, looks = (await loadPack('data/houses.bin')).a, bad = []; let stoops = 0, porches = 0, steep = 0;
+  for (const [i, j] of man.chunks) {
+    const p = await loadPack(`data/c/${i}_${j}.bin`), a = p.a; if (!a.bstyle) continue;
+    dress(a, looks, j * man.nx + i); cutCorners(a); settle(a, S);
+    const steps = [], pads = [], x0 = man.x0 + i * S, z0 = man.z0 + j * S; buildProps(p, S, new HeightGrid(a.hgt), [], steps, pads);
+    const rings = Array.from(a.bstyle, (st, b) => { const r = [], n = a.pr0[a.bp0[b]]; for (let k = a.rv0[n]; k < a.rv0[n + 1]; k++) r.push(S / 2 + a.vxy[k * 2] / 100, S / 2 + a.vxy[k * 2 + 1] / 100); const X = r.filter((_, k) => k % 2 === 0), Z = r.filter((_, k) => k % 2); return { r, st, box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)] }; }).filter((q) => q.st !== 15); // canopies are open
+    const at = (x, z) => { if (x < 0 || z < 0 || x >= S || z >= S) return ''; const k = a.cls[Math.floor(z * 2) * 512 + Math.floor(x * 2)]; return k >= 1 && k <= 6 ? 'pavement' : rings.some(({ r, box: b }) => x > b[0] && x < b[1] && z > b[2] && z < b[3] && inRing(r, x, z)) ? 'a house' : ''; };
+    const look = (what, x, z, spots) => { for (const [X, Z] of spots) { const h = at(X, Z); if (h) { bad.push(`${what} on ${h} at ${(x0 + x).toFixed(0)},${(z0 + z).toFixed(0)}`); return; } } };
+    for (let q = 0; q < steps.length; q += 6) { const [x, z, w, , h, n] = steps.slice(q, q + 6), c = Math.cos(w), s = Math.sin(w), d = STOOP.landing + (n - 1) * STOOP.tread; stoops++; if (h / n > 0.36) steep++; look('steps', x, z, [-0.8, 0, 0.8].map((o) => [x + c * d + s * o, z - s * d + c * o])); }
+    for (let q = 0; q < pads.length; q += 9) { const [x, z, w, u0, u1, w0, w1] = pads.slice(q, q + 7), c = Math.cos(w), s = Math.sin(w); porches++; look('a porch', x, z, [[u1, w0], [u1, w1], [(u0 + u1) / 2, w0], [(u0 + u1) / 2, w1]].map(([u, o]) => [x + u * c + o * s, z - u * s + o * c])); }
+  }
+  t.ok(stoops > 15000 && porches > 1000 && bad.length <= 4, `${stoops} stoops and ${porches} porches keep off sidewalks, streets and other houses, but for ${bad.length}${bad.length ? `: ${bad.slice(0, 6).join('; ')}` : ''}`);
+  t.ok(steep < stoops * 0.004, `their steps can be climbed: ${steep} have steps of more than 36 cm`);
+}
 if (process.env.HUNG) {
   writeFileSync(`${process.env.SIM_ROOT}/src/world/hung.ts`, `/** A spot inside every mapped building that carries hand-made signs, doors or ornament. The rules for ordinary houses leave these alone: nothing\n *  sticks out of their walls. With a 1 behind it, it is the middle of a single wall with something close to it. Made by \`HUNG=1 node tests/sim/run.mjs houses\`; run that again when landmarks have changed. */\nexport const HUNG: number[][] = [\n${list.map((q) => `  [${q.at.join(', ')}], // ${q.ids.join(', ')}`).join('\n')}\n];\n`);
   console.log(`     ${list.length} spots written`);
