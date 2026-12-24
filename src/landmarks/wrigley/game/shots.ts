@@ -19,7 +19,7 @@ export interface Scene {
 /** The batter from behind, the pitcher large in front of both boards. */
 export function atBat(s: Side, aspect: number, small: boolean): Shot {
   // The board is on the left whichever side one bats from.
-  return aspect < 0.9 ? { eye: spot(-10, 0.3 * s, 2.2), at: spot(18, -0.5 * s, small ? -0.9 : -0.4), fov: 28, rate: 5, turn: 8 } : { eye: spot(-9.5, s > 0 ? 0.5 : 0.3, 1.75), at: spot(18, s > 0 ? -0.7 : -0.6, small ? 1 : 1.45), fov: 25 * wide(aspect), rate: 5, turn: 8 };
+  return aspect < 0.9 ? { eye: spot(-10, 0.3 * s, 2.2), at: spot(18, -0.5 * s, small ? -1.25 : -0.4), fov: 28, rate: 5, turn: 8 } : { eye: spot(-9.5, s > 0 ? 0.5 : 0.3, 1.75), at: spot(18, s > 0 ? -0.7 : -0.6, small ? 1 : 1.45), fov: 25 * wide(aspect), rate: 5, turn: 8 };
 }
 /** The ball and the place where it comes down in one picture, as far as a lens of `most` degrees allows; the ball before all. So one sees the park below it, and whether it will do. */
 function both(eye: V, b: V, to: V, aspect: number, least: number, most: number): { at: V; fov: number } {
