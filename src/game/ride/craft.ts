@@ -164,6 +164,37 @@ export abstract class Craft {
 }
 const BODY = new Body();
 
+/** A body that hangs on springs above its wheels: it dips when one brakes, sits back when one starts, leans out of a bend, bounces over a curb. */
+export class Sprung {
+  readonly pitch = new Spring(); readonly roll = new Spring(); readonly up = new Spring();
+  /** `dive` and `lean` are radians for one m/s², `hz` and `firm` what the springs are like, `room` how far they give, `cy` the height it turns about. */
+  constructor(private body: THREE.Object3D, private o: { dive: number; lean: number; hz: number; firm: number; room: number; cy: number }) {}
+  reset() { this.pitch.set(0); this.roll.set(0); this.up.set(0); }
+  update(f: Feel, dt: number) {
+    const { o, body: b, up } = this;
+    if (f.down === 0) up.v -= min(2.2, f.hit * 0.4);
+    up.x = clamp(up.x - f.jolt * 0.75 - f.bump * 0.35, -o.room, o.room);
+    const y = clamp(up.to(f.air > 0.03 ? o.room * 0.7 : 0, o.hz * 1.1, o.firm, dt), -o.room, o.room), p = this.pitch.to(clamp(f.a, -14, 14) * o.dive, o.hz, o.firm, dt), r = this.roll.to(clamp(f.c, -12, 12) * o.lean, o.hz * 0.95, o.firm, dt);
+    b.rotation.set(r, 0, p); b.position.set(o.cy * sin(p), y + o.cy * (1 - cos(p) * cos(r)), -o.cy * sin(r)); // about a point above the road
+  }
+}
+
+/** Lamps that are lit only now and then: each is a bright copy that lies on the dull one. The blinker follows whoever turns the wheel and holds it. */
+export class Lamps {
+  private want = 0; private side: -1 | 0 | 1 = 0; private t = 0; private rest = 0;
+  constructor(private o: { brake?: THREE.Object3D; left?: THREE.Object3D; right?: THREE.Object3D; back?: THREE.Object3D }) { for (const q of Object.values(o)) q.visible = false; }
+  /** On which side it blinks: 1 left, -1 right. */
+  get blinks() { return this.side; }
+  update(f: Feel, dt: number) {
+    const o = this.o, h = abs(f.hand) > 0.45 && abs(f.v) < 12 ? Math.sign(f.hand) : 0;
+    this.t += dt; this.want = h && h === Math.sign(this.want || h) ? this.want + h * dt : 0;
+    if (abs(this.want) > 0.18) { if (this.side !== h) { this.side = h as 1 | -1; this.t = 0; } this.rest = 0.7; } else if ((this.rest -= dt) < 0 || !f.live) this.side = 0;
+    const lit = this.t % 0.72 < 0.38;
+    if (o.brake) o.brake.visible = f.live && (f.brake > 0.2 || (f.still > 0.1 && f.gas < 0.1)); if (o.back) o.back.visible = f.live && f.v < -0.1;
+    if (o.left) o.left.visible = lit && this.side > 0; if (o.right) o.right.visible = lit && this.side < 0;
+  }
+}
+
 /** Two wheels in a row, or a board: whoever rides has to put a foot down when it stands. */
 export abstract class Cycle extends Craft {
   readonly legs = [new Leg(0), new Leg(1)] as const;
