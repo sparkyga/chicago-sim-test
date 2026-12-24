@@ -219,7 +219,7 @@ class Fishing {
     });
     if (h) { this.aim = h.yaw; this.sea = h.y - 0.1; this.water = h.water; this.span = [0, 1]; this.env = this.about(); cast(L, Date.now()); this.sounder.open(); } else this.survey(true);
     this.shoal.clear();
-    this.actor.reset();
+    this.actor.reset(); g.avatar.ghost('none'); // whoever walked in first person has no head at the moment
     this.take();
     if (h) { this.shelf = this.stool = null; this.crate.visible = false; this.putFlask(null); } else if (this.way.length) this.crate.visible = false; else { this.toEdge(); this.putBox(); }
     g.stage.scene.add(this.gear);

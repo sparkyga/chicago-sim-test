@@ -82,6 +82,11 @@ class Audio {
     switch (name) {
       case 'step': this.hiss(200 + Math.random() * 60, 0.7, 1.0 * L, 0.07, 0, 0.003, 'lowpass'); this.hiss(1500 + Math.random() * 600, 0.8, 0.2 * L, 0.045, 0.012); break; // heel, then sole
       case 'step-soft': this.hiss(650 + Math.random() * 350, 0.5, 0.22 * L, 0.11, 0, 0.02); break;
+      case 'step-snow': this.hiss(200, 0.7, 0.45 * L, 0.05, 0, 0.004, 'lowpass'); this.hiss(1300 + Math.random() * 300, 1.3, 0.34 * L, 0.06, 0, 0.012, 'bandpass', 750); this.hiss(2700, 0.8, 0.14 * L, 0.05, 0.045, 0.012); break;
+      case 'step-sand': this.hiss(950 + Math.random() * 200, 0.6, 0.26 * L, 0.12, 0, 0.018, 'bandpass', 480); this.hiss(3300, 0.5, 0.08 * L, 0.1, 0.03, 0.02); break;
+      case 'step-gravel': this.hiss(230, 0.7, 0.5 * L, 0.05, 0, 0.003, 'lowpass'); for (const t of [0, 0.022, 0.05]) this.hiss(2100 + Math.random() * 1600, 1.6, 0.13 * L, 0.03, t + Math.random() * 0.01); break;
+      case 'step-wood': this.tone(128 + Math.random() * 26, 0.17 * L, 0.08, 'sine', 0, 0.002, 96); this.hiss(430, 1.1, 0.5 * L, 0.045, 0, 0.003, 'lowpass'); this.hiss(1700, 1, 0.08 * L, 0.03, 0.012); break;
+      case 'step-water': this.hiss(650 + Math.random() * 200, 0.7, 0.42 * L, 0.14, 0, 0.012, 'bandpass', 1700); this.hiss(3100, 0.6, 0.17 * L, 0.2, 0.05, 0.03); break;
       case 'step-metal': this.tone(310 + Math.random() * 60, 0.05 * L, 0.12, 'triangle'); this.hiss(1800, 2, 0.05 * L, 0.05); break;
       case 'step-ice': this.hiss(2300 + Math.random() * 900, 0.9, 0.16 * L, 0.07, 0.01, 0.012, 'bandpass', 1300); this.hiss(240, 0.8, 0.5 * L, 0.06, 0, 0.003, 'lowpass'); if (Math.random() < 0.1) this.tone(900 + Math.random() * 500, 0.03 * L, 0.12, 'sine', 0.05, 0.004, 420); break; // a crust that gives, and now and then the ice answers
       case 'land': this.hiss(180, 0.8, 0.35 * L, 0.14); break;

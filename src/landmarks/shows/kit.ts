@@ -351,7 +351,7 @@ export const E = (label: string) => key('KeyE', 'E', label);
 export const VIEW = key('KeyV', 'V', 'View');
 
 /** Sitting with the seat `h` above the feet. `slouch` leans back. */
-export const seated = (h = 0.45, slouch = 0, reach = 0.4): Pose => ({ hip: [0, h + 0.1, 0], lean: -slouch, look: slouch * 0.6, twist: 0, hands: [[0.27, h + 0.2, 0.13], [0.27, h + 0.2, -0.13]], feet: [[reach, ANKLE, 0.11], [reach, ANKLE, -0.11]], toe: [0, 0] });
+export const seated = (h = 0.45, slouch = 0, reach = 0.4): Pose => ({ hip: [0, h + 0.1, 0], lean: -slouch, look: slouch * 0.6, twist: 0, hands: [[0.26, h + 0.155, 0.13], [0.26, h + 0.155, -0.13]], palm: [[0, -1, 0], [0, -1, 0]], tips: [[1, -0.12, -0.12], [1, -0.12, 0.12]], seat: true, feet: [[reach, ANKLE, 0.11], [reach, ANKLE, -0.11]], toe: [0, 0] });
 
 export interface Seat {
   /** Where the feet are, in the world, and which way the sitter looks (0 is north). */

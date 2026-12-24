@@ -180,6 +180,11 @@ def piece(name, t0, t1, rate=1.0, mirror=False, still=None, face=None, hz=9.0, s
         F[:, 1] += np.maximum(0, gaussian_filter1d(np.maximum(0, -lowest), 0.015 / dt) + np.maximum(0, -lowest) * 0.5)
         A.f[s], A.g[s], A.toe[s] = F, r, B_
         A.on[s] = [((x - a) * dt, (y - 1 - a) * dt) for x, y, *_ in marks]
+    if tall:  # the weight of someone who stands is over the middle of the feet
+        mid_ = (A.f["R"] + A.f["L"]) / 2
+        ahead = o["hips"].apply([1, 0, 0]) * [1, 0, 1]
+        k = slice(a, b + 1)
+        H -= ahead * (np.median(np.sum((H - mid_) * ahead, 1)[k]) - 0.045)
     # Legs that would have to be longer pull the hips down.
     if feet:
         for _ in range(3):
