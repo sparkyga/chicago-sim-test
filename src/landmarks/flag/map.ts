@@ -88,10 +88,10 @@ export function* flagMap(w: World, stars: readonly { x: number; z: number }[]): 
   const more: number[] = [];
   for (const s of stars) {
     const a = (v: number, o: number) => Math.floor((v - o) / m);
-    for (let j = a(s.z - R, M.z0); j <= a(s.z + R, M.z0); j++) for (let i = a(s.x - R, M.x0); i <= a(s.x + R, M.x0); i++) {
+    for (let j = a(s.z - R, M.z0); j <= a(s.z + R, M.z0); j++) { if (j % 8 === 7) yield; for (let i = a(s.x - R, M.x0); i <= a(s.x + R, M.x0); i++) {
       let k = 0; for (const p of [0.25, 0.75]) for (const o of [0.25, 0.75]) if (inStar(M.x0 + (i + p) * m - s.x, M.z0 + (j + o) * m - s.z)) k += 0.25;
       if (k > 0) { const q = (j * n + i) * 4; out[q] *= 1 - k; out[q + 1] *= 1 - k; out[q + 2] = 255 * k; out[q + 3] = byte(RED_AT + 0.6 * Math.hypot(M.x0 + (i + 0.5) * m - s.x, M.z0 + (j + 0.5) * m - s.z) / R); }
-    }
+    } }
   }
   // Every so many metres one more, where the best ground is.
   function* sow(x0: number, z0: number, x1: number, z1: number, color: number, ok: (x: number, z: number) => boolean) {

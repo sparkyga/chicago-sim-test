@@ -31,7 +31,7 @@ uniform float uLevel, uAt; uniform vec3 uWay;
 float wave(vec2 p) {
   if (uWay.z < 0.5) return 1.0;
   float s = uWay.z < 1.5 ? dot(p, uWay.xy) / ${SIZE.toFixed(1)} : 1.0 - 2.0 * length(p) / ${SIZE.toFixed(1)}, d = (s - (uAt * 3.4 - 1.7)) / (uWay.z < 1.5 ? 0.34 : 0.42);
-  return 0.42 + 0.95 * exp(-d * d);
+  return 0.16 + 1.2 * exp(-d * d);
 }`;
 
 /** Tubes that burn: white at heart, red at the rim. By day paler. */
@@ -55,7 +55,7 @@ function shine(g: Glow) {
     vertexShader: 'varying vec2 vP; void main() { vP = position.xz; gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0); }',
     fragmentShader: `uniform float uNight, uSnow; varying vec2 vP; ${WAVE}
       void main() { float r = length(vP), k = 1.0 - smoothstep(0.0, 1.0, r / ${LIGHT.toFixed(1)}); k = k * k * 0.9 + 0.35 * exp(-pow((r - 3.6) / 2.4, 2.0));
-        gl_FragColor = vec4(vec3(1.0, 0.045, 0.03) * k * uLevel * (0.6 + 0.4 * wave(vP)) * mix(0.03, 1.0, uNight) * mix(0.16, 0.62, uSnow), 1.0);
+        gl_FragColor = vec4(vec3(1.0, 0.045, 0.03) * k * uLevel * (0.4 + 0.6 * wave(vP)) * mix(0.03, 1.0, uNight) * mix(0.16, 0.62, uSnow), 1.0);
         #include <colorspace_fragment>
       }`,
   });
