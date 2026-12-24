@@ -130,7 +130,7 @@ export function drummer(g: Game, book: Book, glint: Glint) {
       pose: (dt) => {
         const R = g.avatar.root, t = show, in_ = t > T.solo && t < T.end ? 1 : 0; R.visible = true; R.position.set(P.x, P.y, P.z); R.rotation.set(0, yaw + PI / 2, 0); S.rest(); DOING.stand(S, t, 0.3, 0); const p = S.p, b = ((t - T.solo) / S16 / 4) * PI, give = ease(t, 0.5, 1.2) * (1 - ease(t, T.swap, T.swap + 0.5));
         p.look = 0.28 + 0.07 * in_ * Math.abs(sin(b)); p.hip[2] = 0.03 * in_ * sin(b / 2); p.hips[2] = -0.06 * in_ * sin(b / 2); p.tilt = 0.06 * in_ * sin(b / 2); p.lean += 0.22 * give; S.hand(0, 0.05 + 0.5 * give, 0.865 + 0.12 * give, 0.265 - 0.12 * give);
-        g.avatar.update(dt, 'ride', 0, { pose: p });
+        g.avatar.arrive(dt, p);
       },
       view: (_dt, cam) => {
         const t = show, up = cam.aspect < 0.8 ? 1 : 0, a = ease(t, 1.2, 2.4), b = ease(t, T.solo + 1.5, T.solo + 7), c = ease(t, T.end - 3, T.end + 0.6);

@@ -94,6 +94,7 @@ export class MapView {
   opened() {
     if (!this.fitted) { this.fitted = true; this.s = 0.3; }
     const p = this.m.at();
+    this.W = this.el.clientWidth; this.H = this.el.clientHeight; // or a finger that is quicker than the first picture points somewhere else
     this.sel = null; this.way = null; this.ruler = null; this.cx = p.x; this.cz = p.z; // where am I?
     this.panel.hidden = true; this.hidehits(); this.find.value = '';
     this.gauge(); this.refresh();

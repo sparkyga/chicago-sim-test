@@ -117,6 +117,21 @@ function lead(A, fps, seconds, drive) {
   t.ok(most < 0.12, `hands do not flash back to what they were told on an earlier walk: at most ${(most * 100).toFixed(1)} cm in a frame, in frame ${at}`);
 }
 
+{
+  // Half a metre to the thing on the ground, and down to it: with steps, not gliding in a crouch.
+  const low = { ...stand(), hip: [-0.1, 0.45, 0], lean: 0.7, hands: [[0.4, 0.25, 0.1], [0.3, 0.4, -0.2]] }, glide = (how) => {
+    const A = new Avatar(FRESH.look), was = [null, null]; let far = 0, jump = 0; for (let i = 0; i < 30; i++) A.update(1 / FPS, 'stand', 0);
+    const last = new Float32Array(A.body.p);
+    for (let i = 1; i <= 70; i++) {
+      const k = Math.min(1, i / FPS / 0.45); A.root.position.x = 0.6 * k * k * (3 - 2 * k); if (how) A.arrive(1 / FPS, low); else A.update(1 / FPS, 'ride', 0, { pose: low });
+      for (const [e, n] of [[0, 'toeR'], [1, 'toeL']]) { const p = at(A.body, n), x = A.root.position.x + p[0]; if (p[1] > 0.05) was[e] = null; else { if (was[e]) far += Math.hypot(x - was[e][0], p[2] - was[e][1]); was[e] = [x, p[2]]; } }
+      for (let e = 0; e < N * 3; e += 3) jump = Math.max(jump, Math.hypot(A.body.p[e] - last[e], A.body.p[e + 1] - last[e + 1], A.body.p[e + 2] - last[e + 2])); last.set(A.body.p);
+    }
+    return [far, jump];
+  }, [a, j] = glide(true), [b] = glide(false);
+  t.ok(a < 0.25 && a < 0.4 * b && j < 0.16, `on the way to a place there are steps: feet on the ground slide ${(a * 100).toFixed(0)} cm, both together, and ${(b * 100).toFixed(0)} without them; no joint goes farther than ${(j * 100).toFixed(0)} cm in a frame`);
+}
+
 // ---- everybody else ----
 {
   const P = new People(1, 1e4, 1e4), me = P.add({ x: 0, y: 0, z: 0, yaw: -HALF, phase: 0.37 }), last = new Float32Array(N * 3), list = MODES.filter((m) => !['pitch', 'bat', 'toss'].includes(m)), rows = [], bad = [];

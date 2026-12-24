@@ -46,7 +46,7 @@ export class Finale {
         this.play(dt);
         if (g.input.hit('KeyE') || t > T.over) { g.input.eat('KeyE'); finish(t > T.over); if (g.act === act) g.act = null; }
       },
-      pose: (dt) => { const R = g.avatar.root; R.visible = true; R.position.set(P.x, P.y, P.z); R.rotation.set(0, PI / 2, 0); body.rest(); DOING.stand(body, this.t, 0.4, 0); body.p.look = -0.06 - 0.12 * ease(this.t, T.look, T.look + 0.8) * (1 - ease(this.t, T.down, T.glass)); const beat = ease(this.t, T.time, T.answer) * sin((this.t * PI * 66) / 60); body.p.hip[2] += 0.028 * beat; body.p.hips[2] = -0.06 * beat; body.p.tilt = 0.07 * beat; body.p.face = -0.25 * ease(this.t, T.look, T.look + 0.8) * (1 - ease(this.t, T.down, T.glass)); g.avatar.update(dt, 'ride', 0, { pose: body.p }); },
+      pose: (dt) => { const R = g.avatar.root; R.visible = true; R.position.set(P.x, P.y, P.z); R.rotation.set(0, PI / 2, 0); body.rest(); DOING.stand(body, this.t, 0.4, 0); body.p.look = -0.06 - 0.12 * ease(this.t, T.look, T.look + 0.8) * (1 - ease(this.t, T.down, T.glass)); const beat = ease(this.t, T.time, T.answer) * sin((this.t * PI * 66) / 60); body.p.hip[2] += 0.028 * beat; body.p.hips[2] = -0.06 * beat; body.p.tilt = 0.07 * beat; body.p.face = -0.25 * ease(this.t, T.look, T.look + 0.8) * (1 - ease(this.t, T.down, T.glass)); g.avatar.arrive(dt, body.p); },
       // Over the shoulder at first; then past her to the wall, and slowly out again when all of them turn.
       view: (_dt, cam) => {
         const t = this.t, upright = cam.aspect < 0.8 ? 1 : 0, w = (x: number, v: number, u: number, o: THREE.Vector3) => { const [a, b, c] = B.world(x, v, at(u)); return o.set(a, b, c); };

@@ -143,6 +143,8 @@ const w = new Walker(s), T = 220, [a0, a1, b0, b1] = W.span;
       n++; w.put(x, y, z); w.slow = 0; let how = ''; for (let q = 0; q < 3; q += 1 / 30) { w.step(Math.atan2(nx, nz) + (k % 3 - 1) * 0.5, k % 2 > 0); if (w.P.climb) how = w.P.climb.kind; if (inRing(r, w.P.x, w.P.z) && w.P.grounded) { got.push(`${id} from ${f(x)}, ${f(z)} ${how ? `by ${how}` : 'on foot'}`); break; } }
     }
   }
+  // The corner of the macaques, where a climb once went backwards over a thin fence: every way of pushing at it.
+  { const [x, z] = [1307.62, -245.85]; await load(s, x, z, 130); const y = W.surface(x, z).y; for (let k = 0; k < 48; k++) { w.put(x, y, z); w.slow = 0; for (let q = 0; q < 3.5; q += 1 / 30) { w.step((k * Math.PI) / 12, k > 23); if (w.P.grounded && W.enclosed(w.P.x, w.P.z)) { got.push(`macaque corner looking ${((k * Math.PI) / 12).toFixed(2)}`); break; } } } n++; }
   t.ok(n > 8 && !got.length, `nobody climbs in with the animals (${n} tries)${list(got)}`);
   // Whoever is in there all the same is shown out.
   const id = pick(ids.filter((q) => !['lionE', 'lionW'].includes(q))), R = PENS[id].ring, r = ring(id); let x, z; do { const [p, q] = [pick(R), pick(R)], k = rnd(); x = p[0] + (q[0] - p[0]) * k; z = p[1] + (q[1] - p[1]) * k; } while (!inRing(r, x, z));
