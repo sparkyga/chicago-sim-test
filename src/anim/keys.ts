@@ -69,6 +69,8 @@ export class Keyed implements Motion {
   readonly grips: [number, number] = [0.3, 0.3];
   /** After `sample`: where the ball is and which way the tool points, in the frame of the figure. Null when it is not there. */
   ball: V3 | null = null; tool: V3 | null = null;
+  /** For somebody who turns on the spot: how far the feet are from where the keys have them, right and left: ahead, to the right, turned to the left in degrees, up. */
+  feet: readonly ArrayLike<number>[] | null = null;
   private rows: Float64Array[]; private times: number[]; private snaps: boolean[];
   private keepBall = vec(); private keepTool = vec();
 
@@ -120,6 +122,7 @@ export class Keyed implements Motion {
   /** Write the pose at t seconds since the start. */
   sample(t: number, b: Pick<Body, 'hips' | 'q'>) {
     const r = this.row(t), w = WORK;
+    if (this.feet) for (const i of [0, 1] as const) { const f = i ? AT.lf : AT.rf, e = this.feet[i]; r[f] += e[0]; r[f + 1] += e[1]; r[f + 2] += e[2]; r[f + 4] += e[3]; }
     // The trunk.
     turn(HIPS, r[3], r[4], r[5]); turn(CHEST, r[6], r[7], r[8]); half(SPINE, HIPS, CHEST);
     w.q.fill(0); for (let i = 3; i < N * 4; i += 4) w.q[i] = 1;
