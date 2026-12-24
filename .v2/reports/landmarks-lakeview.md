@@ -64,16 +64,23 @@ Pictures: `landmarks-lakeview.jpg` (each place before V2 and now, same camera), 
 
 ## Tests
 
-On the state handed in, with the common branch at `227cec2` merged:
+Full round on `d8a9080`, the state that has been taken into the common branch: type check clean, data tests 9 of 9, headless 61 of 62 suites without a fault, browser 15 of 16 (halls 18, exteriors 20, places 5, trains 7, trains-way 9, trains-clear 3, trains-cost 3 with both stations added, trains-brown 5, neighbors 37, fit 23, wieners 18, walls 2, stream 4, gpu 3, phone 47).
 
-- Type check clean, data tests 9 of 9, headless 61 of 62 suites without a fault.
-- New `lakeview`, 22 of 22: thirteen ways over porches, terraces, bridge, birdwalk and beach, up and back; three modelled statues are finished more than 60 m before one gets there; nothing vanishes after ten jumps; cost of 30 groups. In the browser the heaviest has 66,000 triangles, the slowest (a part of Lathrop) builds in 17 ms at best and 27 ms in the middle of 14 tries on this busy machine, none needs more than 5 draw calls.
-- New `stations`, 6 of 6: nothing drawn in the way of trains or people, every platform reached on foot, pedestrians get past both fronts.
-- Browser, 15 of 16 suites without a fault: halls 18, exteriors 20, places 5, trains 7, trains-way 9, trains-clear 3, trains-cost 3 (both stations added), trains-brown 5, neighbors 37, fit 23, wieners 18, walls 2, stream 4, gpu 3, phone 47.
-- `benches` fails 2 of 14, on the common branch alone as well: the bench at (-314.4, -383.5) goes with the clearing for the DePaul student center.
+- `benches` failed then, on the common branch alone as well (a bench at the DePaul student center). It passes now, 14 of 14.
 - `sidewalk` passes 14 of 14 or 13 of 14 by chance. It is the open item of the tester, always at (-51, -2226).
-- Changed checks: `halls` (headless and browser) pats the elk at its new place. `neighbors` empties the queue of messages before each line; it talked faster than the interface can show, and the tenth message was dropped.
-- Not tested: a real graphics card, a real phone.
+
+After that the common branch was merged twice more. On the state handed in I ran what is near my work: headless `lakeview` 22, `stations` 6, `halls` 36, `fronts` 7, `benches` 14, `visit` 12, `pins` 5 (the last two one merge earlier), browser `halls` 18, `neighbors` 37, `trains-cost` 3 (one merge earlier), all passed.
+
+- `exteriors` fails 1 of 22: "boats: 779 in summer, 559 in winter". It counts every repeated part of the harbor, and the new docks stay in winter. The check has to count boats only. I left it to whoever drew the docks.
+
+New suites:
+
+- `lakeview`: thirteen ways over porches, terraces, bridge, birdwalk and beach, up and back; three modelled statues are finished more than 60 m before one gets there; nothing vanishes after ten jumps; cost of 30 groups. In the browser the heaviest has 66,000 triangles, the slowest (a part of Lathrop) builds in 17 ms at best and 27 ms in the middle of 14 tries on this busy machine, none needs more than 5 draw calls.
+- `stations`: nothing drawn in the way of trains or people, every platform reached on foot, pedestrians get past both fronts.
+
+Changed checks: `halls` pats the elk at its new place. `halls` and `neighbors` wait until a person has finished speaking, which is a rule now. `neighbors` also empties the queue of messages before each line: it talked faster than the interface can show, and the tenth message was dropped.
+
+Not tested: a real graphics card, a real phone.
 
 ## Wrong or approximate, for LOG.md
 
