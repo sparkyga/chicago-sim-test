@@ -46,14 +46,16 @@ Wherever limbs lie over each other a dark line runs between them. Without it a f
 - `walkaway` (5): the whole way with keys (W, mouse, one E) in 257 s; the lamp off 50 times on open ground; left alone in five stretches, then a day, then the next evening; a teleport out of eight moments.
 - `walklight` in a browser (17): white on the wall and in the beam by pixel, at most 2,564 triangles and 11 draw calls, set built in 4 ms, nothing left in the scene, a finger on "Light" on a phone both ways.
 - A script compared hips and shoulders from picture to picture through the whole story. It found snaps at every sit-down and jump, a ride during which he stood still inside, and a jump of 80 cm at the ledge. All mended; the largest step left is 36 cm, where he sits down on the lap.
-- @@SUITES@@
+- All 132 headless suites once, on the common branch at 034b2e9c merged: 2,406 of 2,414 checks, eight failures in seven suites (animals, free, net, street, tennis, traffic, visit). Repeated on that state and on the plain common branch: `visit` fails alike on both (people drawn into one another at 1 to 2 cm), `free` failed once without this work and not with it, `animals` failed another check each time here and none on the common branch in one run, the other four passed on both.
+- Browser: `gpu` 3, `shows` 12, `street` 20, `exteriors` 23, all passed. `sidewalk` fails one check now and then, another one each time, on the common branch too: it counts strollers who come by chance. `skyline` fails two budgets at the zoo and the ponds; not compared with the common branch.
+- After the last merge (287e3b18): types, data tests 15, `walk` 9, `walkaway` 5, `walklight` 17, all passed. `houses` 3 of 4: it misses the building of `cards-room` (110.8, 649.5) in `hung.ts`, which came with that merge and is not of this work. The full set was not repeated on it.
 - Looked at: every stretch in summer, the first half in snow, the chase in rain, the first stretch in third person, phones both ways.
 
 ## Wrong or approximate (for `LOG.md`)
 
 - **Nobody has heard it.** The relay in his steps, the hum of the hand and the notes were set by their numbers. While he is within 30 m the soundtrack is silent.
 - **Nobody has played it who did not know it.** Whether people understand without words that he needs light is a guess. The prompt "Light" and the journal help.
-- The hand is mostly behind the player's back during the chase. One sees its light creep along the wall, and it in full only at the bar or by turning round.
+- Who walks close to the wall (3 m) sees of the hand mostly the light that creeps along behind him. From 5 m it is in the picture.
 - In third person the player's own figure can stand before him; one has to turn the view.
 - When he goes from the wall round a bay he moves up to 60 cm toward the street within a step.
 - On a lawn blades of grass are lit but do not cover him.
