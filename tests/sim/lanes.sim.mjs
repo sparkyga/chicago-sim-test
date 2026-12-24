@@ -1,5 +1,6 @@
 // Every lane and every turn of the traffic, driven by a point: road under the wheels, no step and no gap in the air, nothing solid in the way, room above for a bus.
 // By default the places that were mended and a random fifth of the map; SIM_ALL=1 looks at all of it (five minutes), SIM_SEED repeats a choice.
+import { STRETCHES } from '../../src/landmarks/exteriors/underpasses.data';
 import { boot, pause, suite } from './boot.mjs';
 
 const t = suite('lanes'), s = await boot({ settings: { life: 0 }, radius: 170 }), { world: W, game: G } = s, SIDE = 200, seed = Number(process.env.SIM_SEED ?? Date.now() % 100000); let r = seed || 1;
@@ -39,6 +40,13 @@ t.ok(step.length <= 2, `the road has no steps${some(step)}`); // a hairline wher
 t.ok(air.length <= 2, `nobody drives on air${some(air)}`);
 t.ok(!wall.length, `nothing solid stands in a lane${some(wall)}`);
 t.ok(!low.length, `a bus fits under everything on the streets, a car in the alleys${some(low)}`);
+
+// The sidewalks below the railroad and the expressways lie level, with room for a head, and the bank stays behind its wall.
+{ const bad = []; let m = 0; for (const [side, L] of STRETCHES) {
+    const mid = L[L.length >> 1]; if (!W.inPlay(mid[0], mid[1])) continue; await s.put(mid[0], mid[1], 0, mid[2] + 1); s.run(0.2); let was = null;
+    for (let i = 0; i + 1 < L.length; i++) for (let f = 0; f < 1; f += 0.2) { const x = L[i][0] + (L[i + 1][0] - L[i][0]) * f, z = L[i][1] + (L[i + 1][1] - L[i][1]) * f, y = W.surface(x, z).y, want = L[i][2] + (L[i + 1][2] - L[i][2]) * f, at = `${x.toFixed(0)}, ${z.toFixed(0)}`; m += 0.6; if (was !== null && Math.abs(y - was) > 0.3) bad.push(`step at ${at}`); was = y; if (y > want + 0.35) bad.push(`bank at ${at}`); if (W.ceiling(x, z, y + 1) - y < 2.1) bad.push(`low at ${at}`); }
+  }
+  t.ok(m > 500 && !bad.length, `${m.toFixed(0)} m of sidewalk pass level under the railroad and the expressways${some(bad)}`); }
 
 // On foot and by eye through the tunnel under the Drive.
 { const P = s.player, a = [1138, -2017.8], b = [1185, -2065.7]; await s.put(...a, 0); let under = 0; s.hold(['KeyW', 'ShiftLeft'], 20, () => { s.face(...b); if (W.ceiling(P.x, P.z, P.y + 1.8) - P.y < 4) under++; return Math.hypot(P.x - b[0], P.z - b[1]) < 1.5; }); t.ok(under > 120 && Math.hypot(P.x - b[0], P.z - b[1]) < 2 && P.y < 3.6, `one walks through the tunnel from the park to the harbor (${P.x.toFixed(0)}, ${P.z.toFixed(0)})`); }
