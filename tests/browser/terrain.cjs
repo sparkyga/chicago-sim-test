@@ -19,10 +19,10 @@ const { open, suite } = require('./lib.cjs');
   const rail = await p.evaluate(async () => { // walk into every kind of railing found nearby
     const W = sim.world, P = sim.player, out = { tried: 0, through: 0 };
     const segs = [...W.chunks.values()].flatMap((c) => c.solids.segs).filter((s) => Math.hypot(s.bx - s.ax, s.bz - s.az) > 2);
-    for (let i = 0; i < segs.length && out.tried < 60; i += Math.max(1, Math.floor(segs.length / 60))) {
-      const s = segs[i], l = Math.hypot(s.bx - s.ax, s.bz - s.az), nx = -(s.bz - s.az) / l, nz = (s.bx - s.ax) / l, x = (s.ax + s.bx) / 2 - nx * 1.2, z = (s.az + s.bz) / 2 - nz * 1.2;
-      const f = W.floor(x, z, s.y1);
-      if (f.kind !== 'deck' || Math.abs(f.y - s.y0 - 0.4) > 0.6) continue;
+    // First those on bridges, stairs and platforms, then some of them: fences of gardens are segments as well, and there are many.
+    const rails = segs.map((s) => { const l = Math.hypot(s.bx - s.ax, s.bz - s.az), nx = -(s.bz - s.az) / l, nz = (s.bx - s.ax) / l, x = (s.ax + s.bx) / 2 - nx * 1.2, z = (s.az + s.bz) / 2 - nz * 1.2, f = W.floor(x, z, s.y1); return { x, z, nx, nz, f, on: f.kind === 'deck' && Math.abs(f.y - s.y0 - 0.4) <= 0.6 }; }).filter((r) => r.on);
+    for (let i = 0; i < rails.length && out.tried < 60; i += Math.max(1, Math.floor(rails.length / 60))) {
+      const { x, z, nx, nz, f } = rails[i];
       P.place(x, z, Math.atan2(-nx, -nz)); P.x = x; P.z = z; P.y = f.y; P.grounded = true;
       sim.input.set('KeyW', true); sim.advance(1.2); sim.input.set('KeyW', false);
       out.tried++;

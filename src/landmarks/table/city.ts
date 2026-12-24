@@ -73,7 +73,7 @@ export class Blocks {
     if (this.done) return;
     while (this.todo.length && W.pool.free > (W.pool.size > 1 ? 1 : 0) && this.asked < 2) {
       const [i, j] = this.todo.pop()!; this.asked++;
-      W.pool.run<ModelGeo & { m: Record<string, number> }>({ type: 'model', url: new URL(`${W.base}/far/${i}_${j}.bin`, location.href).href, coarse: this.lite }).then((r) => { this.parts.push({ m: r.m, g: r }); }, (e) => console.warn('a tile of the model is missing:', e)).finally(() => { this.asked--; });
+      W.pool.run<ModelGeo & { m: Record<string, number> }>({ type: 'model', url: new URL(`${W.base}/far/${i}_${j}.bin`, location.href).href, looks: new URL(`${W.base}/houses.bin`, location.href).href, coarse: this.lite }).then((r) => { this.parts.push({ m: r.m, g: r }); }, (e) => console.warn('a tile of the model is missing:', e)).finally(() => { this.asked--; });
     }
     if (!this.todo.length && !this.asked) { this.done = true; this.join(); }
   }

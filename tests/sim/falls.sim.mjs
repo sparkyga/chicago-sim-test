@@ -60,8 +60,8 @@ for (const [name, x, z, tx, tz] of [['Nature Museum', 1225, -725.7, 1222, -730.3
 
 // Ground everywhere a pit used to be.
 for (const [name, x, z] of [['Goose Island warehouse', -784, 1946], ['Triangle Square', -1700, -55], ['Optima Lakeview', 315, -2775]]) { await s.put(x, z); const f = W.floor(x, z, 1e4); t.ok(f.kind !== 'ground' || W.surface(x, z).cls > 0, `${name}: there is ground or a roof (${f.kind})`); }
-// Gaps one can jump into and not walk out of: after a moment of pushing one steps back by oneself.
-for (const [name, x, z, y, u, v] of [['on a fare machine at Sedgwick', 935.3, 1067.2, 7.74, 935.3, 1064.7], ['behind a railing at Irving Park', -2062.26, -3773.4, 14.95, -2061.8, -3775.3]]) {
+// Gaps one can jump into and not walk out of: after a moment of pushing one steps back by oneself. The one at Irving Park is on the roof of the stairs, where it meets the canopy.
+for (const [name, x, z, y, u, v] of [['on a fare machine at Sedgwick', 935.3, 1067.2, 7.74, 935.3, 1064.7], ['behind a railing at Irving Park', -2062.09, -3773.3, 15.0, -2061.8, -3775.3]]) {
   await s.put(u, v, 0, y); s.run(0.5); s.hold(['KeyA'], 0.6);
   const T = P.trail.slice(); Object.assign(P, { x, y, z, vx: 0, vy: 0, vz: 0, grounded: true, trail: T, was: { x, y, z } });
   s.hold(['KeyW'], 1); const held = Math.hypot(P.x - x, P.z - z) < 0.3; s.hold(['KeyW'], 1.4);

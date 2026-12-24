@@ -36,6 +36,9 @@ const { devices } = require('playwright');
     await tap('.pips small'); await adv(0.2);
     await run(() => { sim.hud.tick(9); sim.hud.tick(9); });
     t.ok(await run(() => !sim.game.tutorial.running), `${side}: the tutorial can be skipped`);
+    // "Starboard" was missing at the wheel of the beach house: phones hid every word of nine letters.
+    r = await run(() => { sim.game.onKeys([{ code: 'KeyA', name: 'A', label: 'Port' }, { code: 'KeyD', name: 'D', label: 'Starboard' }], ''); return [...document.querySelectorAll('.pads button')].map((e) => [e.textContent, e.getBoundingClientRect().width, e.scrollWidth <= e.clientWidth + 1]); });
+    t.ok(r.length === 2 && r.every(([, w, fits]) => w > 40 && fits), `${side}: a round button with a long word shows, and the word fits (${r.map(([n, w]) => `${n} ${w.toFixed(0)}`).join(', ')})`);
 
     // Two thumbs at once: walk and look.
     const sx = 86, sy = H - 92;

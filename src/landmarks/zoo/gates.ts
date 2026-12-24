@@ -6,37 +6,7 @@ import type { P2 } from './life';
 import { stride } from './body';
 import { COAT, freeze } from './rig';
 
-const BRICK = 0x8c5745, CAP = 0xc9bfa9, IRON = 0x2f3a36;
-
-/** Entrance across a path: two brick piers, an iron arch with a name on both sides, short walls beside them.
- *  (nx, nz) points away from the zoo, `half` is half the width of the way through. */
-export function gate(k: Kit, x: number, z: number, nx: number, nz: number, half: number, name: string, crop: P2, wings = 2.6) {
-  const S = k.S, l = Math.hypot(nx, nz), n: P2 = [nx / l, nz / l], r: P2 = [n[1], -n[0]], at = (u: number, v = 0): P2 => [x + r[0] * u + n[0] * v, z + r[1] * u + n[1] * v], lx = (p: P2): P2 => [p[0] - k.x0, p[1] - k.z0], a = Math.atan2(-r[1], r[0]);
-  const top = Math.max(k.y(...at(-half)), k.y(...at(half))) + 2.75;
-  for (const s of [-1, 1]) {
-    const u = s * (half + 0.36), p = at(u), y = k.y(...p), q = lx(p);
-    S.at(q[0], 0, q[1], a);
-    S.box(0, (y + top) / 2 - 0.2, 0, 0.72, top - y + 0.4, 0.72, BRICK, M.BRICK, 'tb'); S.box(0, y + 0.18, 0, 0.84, 0.66, 0.84, CAP, M.STONE, 'b'); S.box(0, top + 0.07, 0, 0.9, 0.16, 0.9, CAP, M.STONE);
-    S.cyl(0, 0, top + 0.15, top + 0.3, 0.09, 0.07, 8, IRON); S.ball(0, top + 0.47, 0, 0.19, 0.21, 0.19, 9, 0xfff0d2, M.LAMP);
-    S.at(0, 0, 0, 0);
-    k.B.block([at(u - 0.36, -0.36), at(u + 0.36, -0.36), at(u + 0.36, 0.36), at(u - 0.36, 0.36)].map(lx), y - 0.5, top + 0.15);
-    if (wings) { // low wall, stepped down at its end
-      const e = s * (half + 0.72 + wings), m = at((u + s * 0.36 + e) / 2), ym = Math.min(k.y(...at(u)), k.y(...at(e))), g = lx(m);
-      S.at(g[0], 0, g[1], a); S.box(0, ym + 0.42, 0, wings, 1.5, 0.36, BRICK, M.BRICK, 'b'); S.box(0, ym + 1.22, 0, wings + 0.04, 0.12, 0.48, CAP, M.STONE); S.at(0, 0, 0, 0);
-      k.B.block([at(s * (half + 0.7), -0.2), at(e, -0.2), at(e, 0.2), at(s * (half + 0.7), 0.2)].map(lx), ym - 0.5, ym + 1.28);
-    }
-  }
-  // Arch of two bars with struts, and the board below it.
-  const N = 12, bar = (rise: number, y0: number) => Array.from({ length: N + 1 }, (_, i) => { const t = i / N, p = at((t * 2 - 1) * (half + 0.1)); return k.p(p[0], y0 + rise * 4 * t * (1 - t), p[1]); }), A = bar(1.25, top - 0.25), B = bar(1.0, top - 0.55);
-  S.tube(A, Array(N + 1).fill(0.055), 6, IRON); S.tube(B, Array(N + 1).fill(0.04), 6, IRON);
-  for (let i = 1; i < N; i++) S.beam(A[i], B[i], 0.035, IRON);
-  const w = half * 1.62, h = 0.6, y = top - 0.02, c = at(0);
-  for (const s of [1, -1]) k.letters(c[0] + n[0] * 0.05 * s, y, c[1] + n[1] * 0.05 * s, n[0] * s, n[1] * s, w, name, true, h, crop);
-  const e = (u: number, v: number) => { const p = at(u); return k.p(p[0], y + v, p[1]); };
-  for (const v of [-h / 2, h / 2]) S.beam(e(-w / 2 - 0.05, v), e(w / 2 + 0.05, v), 0.11, IRON); for (const u of [-w / 2, w / 2]) S.beam(e(u, -h / 2), e(u, h / 2), 0.11, IRON);
-  for (const u of [-w * 0.3, w * 0.3]) { const t = (u / (half + 0.1) + 1) / 2, p = at(u); S.beam(e(u, h / 2), k.p(p[0], top - 0.55 + 4 * t * (1 - t), p[1]), 0.05, IRON); }
-  return at;
-}
+const CAP = 0xd6cebc, IRON = 0x2f3a36;
 
 /** Finger post: for every arm a place and a point on the path that leads there. The arms are above everyone's head. */
 export function fingers(k: Kit, x: number, z: number, arms: [Way, number, number][]) {

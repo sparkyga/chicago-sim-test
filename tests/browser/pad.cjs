@@ -39,6 +39,12 @@ const t = suite('pad');
   t.ok(r.look === 'look' && r.dyed && r.kept, 'in Look the cross picks another skin tone and the place is kept');
   t.ok(r.next === 'settings' && r.names > 4 && r.shut, `the shoulder button turns to the settings, the cross walks down them (${r.names} stops), B closes`);
   t.ok(/BackMap/.test(r.prompt), `the hints name buttons (${r.prompt})`);
+  // What is on the screen, chosen with the cross alone. The small copy beside it has buttons too, but only as a picture.
+  r = await run(async () => {
+    sim.menu.open('settings', 'screen'); await new Promise((r) => setTimeout(r, 400)); sim.advance(0.1); const to = (re) => { for (let i = 0; i < 30 && !re.test(document.activeElement.getAttribute('aria-label') ?? document.activeElement.textContent); i++) { hit(13); if (document.activeElement.closest('.preview')) copy++; } return re.test(document.activeElement.getAttribute('aria-label') ?? document.activeElement.textContent); }; let copy = 0; const o = {};
+    hit(15); hit(13); o.size = to(/^Size/); const was = sim.settings.uiScale; hit(15); hit(15); o.grew = sim.settings.uiScale - was; o.clock = to(/^Clock/); hit(0); o.off = !sim.settings.showClock; hit(0); sim.settings.uiScale = 1; sim.game.applySettings(); hit(1); return { ...o, copy, shut: !sim.menu.isOpen };
+  });
+  t.ok(r.size && r.grew > 0.05 && r.clock && r.off && !r.copy && r.shut, `On screen: the cross reaches the size and changes it (by ${Math.round(r.grew * 100)}%), A takes the clock away, the copy is left out`);
   // Running: one press of the stick keeps on until one stops; holding it down works as well.
   r = await run(async () => {
     await sim.teleport(-2275, 1200, Math.PI); const P = sim.player, v = () => +Math.hypot(P.vx, P.vz).toFixed(1), G = navigator.getGamepads()[0], out = [];

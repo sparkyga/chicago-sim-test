@@ -25,7 +25,7 @@ export function buildFar(p: Pack): BoxGeo {
   for (const b of order) {
     while (steps.length < STEPS.length && high[b] < STEPS[steps.length]) steps.push(idx.n);
     if (high[b] >= TALL) tall = -1; else if (tall < 0) tall = idx.n;
-    const st = bstyle[b], sd = bseed[b], f = buildingColor(st, sd), s = sideColor(st, sd, f), wall = f.map((q, i) => (q + s[i]) / 2);
+    const st = bstyle[b], sd = bseed[b], f = buildingColor(st, a.btone?.[b] ?? sd, a.brow?.[b] ?? 0, sd), s = sideColor(st, sd, f), wall = f.map((q, i) => (q + s[i]) / 2);
     const vert = (x: number, y: number, z: number, nx: number, ny: number, nz: number, c: number[]) => {
       pos.push(x, y, z);
       nrm.push(nx * 127, ny * 127, nz * 127, 0);
