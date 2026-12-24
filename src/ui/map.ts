@@ -72,8 +72,17 @@ export class MapBase {
     return e;
   }
 
-  /** Draw the map centred on (cx, cz) with s pixels per metre. */
-  draw(c: CanvasRenderingContext2D, W: number, H: number, cx: number, cz: number, s: number) {
+  /** Draw the map centred on (cx, cz) with s pixels per metre, `k` pixels to a point of the screen. What lies past the road works is faded. */
+  draw(c: CanvasRenderingContext2D, W: number, H: number, cx: number, cz: number, s: number, k = 1) {
+    this.ground(c, W, H, cx, cz, s);
+    const p = this.world.play, X = (x: number) => (x - cx) * s + W / 2, Z = (z: number) => (z - cz) * s + H / 2, ring = () => { for (let i = 0; i < p.length; i += 2) c.lineTo(X(p[i]), Z(p[i + 1])); c.closePath(); };
+    c.save();
+    c.beginPath(); c.rect(-9, -9, W + 18, H + 18); c.moveTo(X(p[0]), Z(p[1])); ring(); c.fillStyle = '#e9e5dab4'; c.fill('evenodd');
+    // The line looks like what stands there: orange and white, quietly.
+    c.lineJoin = 'round'; c.beginPath(); ring(); c.strokeStyle = '#fffc'; c.lineWidth = 3.6 * k; c.stroke(); c.setLineDash([5 * k, 4 * k]); c.strokeStyle = '#d9762b'; c.lineWidth = 2 * k; c.stroke();
+    c.restore();
+  }
+  private ground(c: CanvasRenderingContext2D, W: number, H: number, cx: number, cz: number, s: number) {
     const { x0, z0 } = this.world.man, { w, h, res } = this.world.man.overview, X = (x: number) => (x - cx) * s + W / 2, Z = (z: number) => (z - cz) * s + H / 2;
     c.fillStyle = '#e4dccb';
     c.fillRect(0, 0, W, H);
@@ -148,7 +157,7 @@ export class MiniMap {
     this.last = key; this.age = 0;
     const c = this.c, k = Math.min(2, devicePixelRatio || 1), S = Math.round(172 * k), s = (speed > 22 ? 0.2 : speed > 9 ? 0.3 : 0.42) * k;
     if (this.cv.width !== S) this.cv.width = this.cv.height = S;
-    this.base.draw(c, S, S, p.x, p.z, s);
+    this.base.draw(c, S, S, p.x, p.z, s, k);
     const X = (x: number) => (x - p.x) * s + S / 2, Z = (z: number) => (z - p.z) * s + S / 2, near = (x: number, z: number) => Math.abs(X(x) - S / 2) < S / 2 + 8 && Math.abs(Z(z) - S / 2) < S / 2 + 8;
     this.lines(c, X, Z, k * 2.2);
     for (const q of PLACES) if (near(q.x, q.z)) { const v = this.m.visited(q.id); star(c, X(q.x), Z(q.z), 5.5 * k, v ? RED : PAPER, v ? PAPER : INK, 1.8 * k); }
@@ -292,8 +301,12 @@ export class MapView {
     const q = this.pickAt(px, py, reach);
     // A quest's marker is drawn above its spot.
     if (q) { this.sel = { x: q.x, z: q.quest ? q.quest.z! : q.z, label: q.quest ? q.quest.name : q.name, place: q.place?.id }; if (q.quest) { this.refresh(); text(this.sub, 'Quest'); text(this.blurb, q.quest.what); show(this.blurb, true); this.paint(); return; } } else {
-      const [x, z] = this.base.world.clampToPlay(...this.world(px, py));
-      this.sel = { x, z, label: this.atlas.describe(x, z).split(',')[0] || (this.base.world.classAt(x, z) === C.LAKE ? 'Lake Michigan' : 'Dropped pin') };
+      const W = this.base.world, [u, w] = this.world(px, py), [x, z] = W.clampToPlay(u, w), far = Math.hypot(u - x, w - z), wet = W.classAt(x, z) === C.LAKE;
+      this.sel = { x, z, label: this.atlas.describe(x, z).split(',')[0] || (wet ? 'Lake Michigan' : 'Dropped pin') };
+      this.refresh();
+      if (far > 15) { text(this.blurb, wet ? 'That is past the buoys, where the map ends. This is as far as it goes.' : 'That is past the road works, where the map ends. This is the nearest spot on this side.'); show(this.blurb, true); }
+      this.uncover(); this.paint();
+      return;
     }
     this.refresh();
     this.uncover();
@@ -337,8 +350,10 @@ export class MapView {
   private hidehits() { this.list.hidden = true; }
   private showhits() {
     this.list.hidden = !this.find.value.trim();
-    this.list.replaceChildren(...(this.hits.length ? this.hits.map((h, i) => { const b = button('', () => this.take(h), i === this.hi ? 'on' : ''); b.append(el('b', '', h.label), el('span', '', h.sub)); return el('li', '', b); }) : [el('li', 'none', 'Nothing by that name inside the map')]));
+    this.list.replaceChildren(...(this.hits.length ? this.hits.map((h, i) => { const b = button('', () => this.take(h), i === this.hi ? 'on' : ''); b.append(el('b', '', h.label), el('span', '', h.sub)); return el('li', '', b); }) : [el('li', 'none', this.outside(this.find.value))]));
   }
+  /** Why a search found nothing. */
+  private outside(t: string) { const h = this.atlas.search(t, PLACES, () => true)[0]; return h ? `${h.label} is past the road works, where the map ends` : 'Nothing by that name on the map'; }
   private take(h: Hit) { this.hidehits(); this.find.value = h.label; this.select({ x: h.x, z: h.z, label: h.label, place: h.id }, 0.9); this.goBtn.focus(); }
 
   /** Redraw at the next frame. */
@@ -352,7 +367,7 @@ export class MapView {
     const [x0, x1, z0, z1] = this.base.world.span;
     this.cx = Math.max(x0 - 300, Math.min(x1 + 300, this.cx)); this.cz = Math.max(z0 - 300, Math.min(z1 + 300, this.cz));
     c.setTransform(1, 0, 0, 1, 0, 0);
-    this.base.draw(c, W * k, H * k, this.cx, this.cz, s * k);
+    this.base.draw(c, W * k, H * k, this.cx, this.cz, s * k, k);
     c.setTransform(k, 0, 0, k, 0, 0);
     const ring = (r: ArrayLike<number>) => { for (let i = 0; i < r.length; i += 2) if (i) c.lineTo(X(r[i]), Z(r[i + 1])); else c.moveTo(X(r[0]), Z(r[1])); c.closePath(); };
 
@@ -361,9 +376,6 @@ export class MapView {
     c.setLineDash([6, 5]); c.lineWidth = 1.2; c.strokeStyle = '#17252f55';
     for (const h of this.atlas.hoods) { c.beginPath(); h.rings.forEach(ring); c.stroke(); }
     c.setLineDash([]);
-    // Outside the playable area.
-    c.beginPath(); c.rect(-5, -5, W + 10, H + 10); ring(this.base.world.play); c.fillStyle = '#eef0eb80'; c.fill('evenodd');
-    c.beginPath(); ring(this.base.world.play); c.strokeStyle = RED; c.lineWidth = 2; c.stroke();
     trains(c, this.atlas, X, Z, Math.max(1.6, Math.min(4, s * 5)));
 
     const taken: [number, number, number, number][] = [], free = (x: number, y: number, w: number, h: number) => { if (taken.some((t) => x < t[2] && x + w > t[0] && y < t[3] && y + h > t[1])) return false; taken.push([x, y, x + w, y + h]); return true; };
@@ -432,7 +444,7 @@ export class MapView {
         const ux = (bx - ax) / L, uy = (by - ay) / L;
         for (let d = Math.max(w / 2, 340 - run + w / 2); d + w / 2 <= L; d += 60) {
           const x = ax + ux * d, y = ay + uy * d, ew = Math.abs(ux) * w + 12, eh = Math.abs(uy) * w + 12;
-          if (x < 20 || y < 20 || x > W - 20 || y > H - 20 || !free(x - ew / 2, y - eh / 2, ew, eh)) continue;
+          if (x < 20 || y < 20 || x > W - 20 || y > H - 20 || !this.base.world.inPlay(...this.world(x, y)) || !free(x - ew / 2, y - eh / 2, ew, eh)) continue;
           let a = Math.atan2(uy, ux);
           if (a > Math.PI / 2 + 0.01) a -= Math.PI; else if (a < -Math.PI / 2 + 0.01) a += Math.PI;
           c.save(); c.translate(x, y); c.rotate(a); halo(c, n, 0, 1, 'center', '#3c4a53', 3); c.restore();

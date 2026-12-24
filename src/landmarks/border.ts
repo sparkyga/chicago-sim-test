@@ -42,7 +42,7 @@ export function border(g: Game) {
     for (let w = 0; w < net.walks; w++) for (const c of [net.wa[w], net.wb[w]]) if (W.past(net.fx[c], net.fz[c])[0] > 3) net.off[w] = 1;
     stretches.forEach((st, i) => g.sites.add({ id: `edge:${i}`, x: st.x, z: st.z, r: 190, build: () => build(g, st, i, net, loose, glow, men, awake) }));
   });
-  lake(g);
+  lake(g, glow);
   Object.assign(g, { border: { openings, stretches } }); // for tests and the console
 }
 
@@ -73,7 +73,9 @@ function build(g: Game, st: Stretch, i: number, net: Net, loose: Loose, glow: Gl
   const step = 0.5, n = Math.floor((st.s1 - st.s0) / step), wall = (s: number) => { const [x, z] = point(S, s); k.look(x, z); if (W.classAt(x, z) === C.BUILDING) return true; const y = W.surface(x, z).y; return W.collision.blocked(x, z, y + 0.5, y + 1.3); };
   const busy = (s: number) => st.list.some((o) => (!o.steep || o.open) && s > o.s0 && s < o.s1), free: boolean[] = [], bank = (s: number) => st.list.some((o) => o.steep && !o.open && s > o.s0 - 6 && s < o.s1 + 6);
   for (let q = 0; q <= n; q++) { const s = st.s0 + q * step; free.push(!busy(s) && !wall(s)); }
-  let last = '';
+  let last = '', mural = i * 3, words = i * 2;
+  /** Paint for the sheets of a hoarding, dealt out so that neighbours have none in common. */
+  const paint = (l: number) => Array.from({ length: Math.max(1, Math.round(l / 4.88)) }, (_, k) => { const t = 'mpwmpmpwp'[(k + i) % 9]; return t === 'm' ? A.MURALS[mural++ % A.MURALS.length] : t === 'w' ? A.WORDS[words++ % A.WORDS.length] : A.PLAIN; });
   for (let q = 0; q <= n;) {
     if (!free[q]) { q++; continue; }
     let e = q;
@@ -94,8 +96,7 @@ function build(g: Game, st: Stretch, i: number, net: Net, loose: Loose, glow: Gl
     if (bank(mid)) kind = 'chain';
     if (kind === last && kind === 'wood') kind = 'iron';
     last = kind;
-    const mix = [A.MURALS[(i * 5) % 6], A.PLAIN, A.WORDS[(i * 7 + 1) % 6], A.MURALS[(i * 5 + 2) % 6], A.PLAIN, A.MURALS[(i * 5 + 3) % 6], A.WORDS[(i * 7 + 3) % 6]];
-    Z.fence(kind, z0, z1, { art: kind === 'hoard' ? mix : undefined, color: kind === 'screen' ? [0x2f5b43, 0x31496b, 0x33373b][i % 3] : kind === 'wood' ? [0xa47d55, 0x8f7a63, 0xb59a78][Math.floor(r * 30) % 3] : undefined });
+    Z.fence(kind, z0, z1, { art: kind === 'hoard' ? paint(l) : undefined, color: kind === 'screen' ? [0x2f5b43, 0x31496b, 0x33373b][i % 3] : kind === 'wood' ? [0xa47d55, 0x8f7a63, 0xb59a78][Math.floor(r * 30) % 3] : undefined });
     // Where a sidewalk leads into the works, somebody says so. An alley has none.
     let w0 = Infinity, w1 = -Infinity;
     if (next?.way === 'street' && l > 1.2) for (let u = s0; u < s1; u += 0.4) if (W.classAt(...point(S, u)) === C.SIDEWALK && Math.min(Math.abs(u - next.s0), Math.abs(u - next.s1)) < 9) { w0 = Math.min(w0, u); w1 = Math.max(w1, u); }

@@ -20,13 +20,13 @@ export class Glow {
       vertexShader: `attribute vec4 at; uniform float uTime, uNight; uniform vec2 uFog; varying vec2 vP; varying float vA;
         void main() {
           vec4 p = viewMatrix * vec4(at.xyz, 1.0);
-          float r = length(p.xyz), f = exp(-pow(max(r - uFog.x, 0.0) * uFog.y, 1.2)), s = max(at.w * 0.5, r * 0.0075);
+          float r = length(p.xyz), f = exp(-pow(max(r - uFog.x, 0.0) * uFog.y, 1.2)), s = max(at.w * 1.15, min(r * 0.0135, 1.2 + r * 0.0036));
           vA = step(fract(uTime * 0.85 + dot(floor(at.xz * 0.7), vec2(0.37, 0.61))), 0.42) * f * smoothstep(0.05, 0.5, uNight);
           p.xyz *= 1.0 - min(0.3, r * 0.3) / r; // a little in front of the lamp, which would cut it in half
           p.xy += position.xy * s * step(0.01, vA); vP = position.xy;
           gl_Position = projectionMatrix * p;
         }`,
-      fragmentShader: 'varying vec2 vP; varying float vA; void main() { float d = length(vP); if (d > 1.0) discard; gl_FragColor = vec4(vec3(1.0, 0.52, 0.10) * vA * (0.42 * pow(1.0 - d, 2.4) + 0.9 * smoothstep(0.2, 0.04, d)), 1.0); }',
+      fragmentShader: 'varying vec2 vP; varying float vA; void main() { float d = length(vP); if (d > 1.0) discard; gl_FragColor = vec4(vec3(1.0, 0.52, 0.10) * vA * (0.62 * pow(1.0 - d, 2.0) + 0.85 * smoothstep(0.26, 0.05, d)), 1.0); }',
     }));
     this.mesh.frustumCulled = false; this.mesh.renderOrder = 6; this.mesh.visible = false;
     scene.add(this.mesh);

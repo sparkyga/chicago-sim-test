@@ -76,7 +76,7 @@ function man(Z: Zone, x: number, z: number, color = 0xf07c22) {
   const g = new THREE.BufferGeometry(), P = new THREE.BufferAttribute(new Float32Array(pos), 3).setUsage(THREE.DynamicDrawUsage), Nn = new THREE.BufferAttribute(new Float32Array(pos.length), 3).setUsage(THREE.DynamicDrawUsage);
   g.setAttribute('position', P); g.setAttribute('normal', Nn); g.setAttribute('pcol', new THREE.BufferAttribute(new Uint8Array(col), 4, true)); g.setIndex(idx); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 2, 0), 5);
   const mesh = new THREE.Mesh(g, PROP2); mesh.castShadow = mesh.receiveShadow = true; mesh.position.set(X - Z.k.x, Y - Z.k.y, W - Z.k.z); Z.k.extra.push(mesh);
-  const seed = Z.rnd(0, 50), C: number[][] = [], D: number[][] = [], face = Z.p.a; let t = 0, up = 1;
+  const seed = Z.rnd(0, 50), C: number[][] = [], D: number[][] = [], face = Z.p.a; let t = 0, up = -1;
   /** One ring of a sleeve around a point, square to the direction it runs in. */
   const hoop = (k: number, n: number, c: number[], d: number[], r: number) => {
     const l = Math.hypot(d[0], d[1], d[2]) || 1, u = [d[0] / l, d[1] / l, d[2] / l], s0 = Math.abs(u[1]) > 0.95 ? [1, 0, 0] : [-u[2], 0, u[0]], sl = Math.hypot(s0[0], s0[1], s0[2]), s = [s0[0] / sl, s0[1] / sl, s0[2] / sl], v = [s[1] * u[2] - s[2] * u[1], s[2] * u[0] - s[0] * u[2], s[0] * u[1] - s[1] * u[0]];
@@ -84,7 +84,7 @@ function man(Z: Zone, x: number, z: number, color = 0xf07c22) {
     return [s, v];
   };
   const step = (dt: number) => {
-    t += dt; const H = chicagoHour(Z.k.g.stage.conditions.time), on = H > 6.5 && H < 20; up += ((on ? 1 : 0.06) - up) * (1 - Math.exp(-0.9 * dt));
+    t += dt; const H = chicagoHour(Z.k.g.stage.conditions.time), on = H > 6.5 && H < 20; up = up < 0 ? (on ? 1 : 0.06) : up + ((on ? 1 : 0.06) - up) * (1 - Math.exp(-0.9 * dt));
     const w = t * 1.7 + seed, limp = Math.max(0, Math.sin(w * 0.31) * Math.sin(w * 0.17 + 1) - 0.42) * 1.9; // now and then the air goes out of him
     let c = [0, 0, 0], lean = 0, side = 0;
     for (let i = 0; i < N; i++) {

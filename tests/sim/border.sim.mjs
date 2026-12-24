@@ -25,6 +25,16 @@ const t = suite('border'), s = await boot({ save: { xp: 1e6 } }), { game, garage
   for (let z = -3700; z <= 2000; z += 200) { let x = x1; while (x > 0 && !W.inPlay(x, z)) x -= 10; const e = x; while (x > 0 && W.classAt(x, z) === C.LAKE) x -= 10; wide.push(e - x); }
   t.ok(Math.min(...wide) > 1200, `at least ${Math.min(...wide)} m of water off the shore everywhere`);
 }
+// Downtown is scenery, but its corner of the lake can be sailed: its water lies outside, and its harbor walls stop a boat.
+{
+  let sky = null;
+  for (let i = 0; i < 400 && !sky; i++) { s.frame(); await pause(10); s.stage.scene.traverse((o) => { if (o.name === 'skyline') sky = o; }); }
+  let wet = 0, all = 0;
+  sky?.traverse((o) => { const q = o.geometry?.getAttribute('position'), c = o.geometry?.getAttribute('cls'); if (!q || !c) return; for (let i = 0; i < q.count; i++) if (c.getX(i) === C.LAKE && q.getY(i) > 0.2) { all++; if (q.getX(i) > 2700 && W.past(q.getX(i), q.getZ(i))[0] < 100) wet++; } });
+  t.ok(all > 3 && !wet, `the raised water of downtown begins outside the line (${wet} of ${all} corners inside)`);
+  const hit = (x, z) => { const q = W.collision.resolve(x, z, 0.2, 1, 0.5, 0); return !!(q.hx || q.hz); };
+  t.ok(hit(3300, 1899) && hit(3496.5, 1878) && !hit(3300, 1860) && !hit(3440, 1860), 'the breakwater and the harbor light are solid, the water beside them is not');
+}
 // ------------------------------------------------------- what stands there --
 {
   for (let i = 0; i < 400 && !game.border?.openings.some((o) => o.plan); i++) { s.frame(); await pause(10); }
