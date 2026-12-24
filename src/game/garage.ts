@@ -107,9 +107,9 @@ export class Garage {
     const v = new Vehicle(d, this.world), out: [number, number, number, number] | null = (() => {
       for (const r of [0, 1.5, 3, 5, 7.5, 10, 13]) for (let i = 0; i < (r ? 14 : 1); i++) {
         const a = yaw + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 7), px = x - Math.sin(a) * r, pz = z - Math.cos(a) * r;
-        const f = this.world.floor(px, pz, y + 1.2);
-        if (Math.abs(f.y - y) > 1.2 || (f.kind === 'water' && d.kind !== 'hover') || this.intoPen(x, z, px, pz)) continue;
-        for (const t of r > 2 || d.off.length > 2 ? [0, 0.4, -0.4, 0.8, -0.8, 1.57] : [0]) { const h = v.fits(px, pz, yaw + t, f.y); if (h !== null) return [px, h, pz, yaw + t] as [number, number, number, number]; }
+        const f = this.world.floor(px, pz, y + 1.2), top = f.kind === 'water' ? this.world.surface(px, pz).y : f.y; // the hovercraft comes to a swimmer, too
+        if (Math.abs(top - y) > (f.kind === 'water' ? 1.6 : 1.2) || (f.kind === 'water' && d.kind !== 'hover') || this.intoPen(x, z, px, pz)) continue;
+        for (const t of r > 2 || d.off.length > 2 ? [0, 0.4, -0.4, 0.8, -0.8, 1.57] : [0]) { const h = v.fits(px, pz, yaw + t, top); if (h !== null) return [px, h, pz, yaw + t] as [number, number, number, number]; }
       }
       return null;
     })();

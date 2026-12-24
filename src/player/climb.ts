@@ -113,7 +113,9 @@ type Spot = [number, number, number, boolean];
 function land(W: World, at: (s: number) => [number, number], top: number, y: number, rise: number, wet: boolean): Spot | null {
   let on: Spot | null = null, far: Spot | null = null, gone = 0;
   for (let s = 0.4; s < 2.3; s += 0.1) {
-    const [u, v] = at(s), f = W.floor(u, v, top + 0.3), w = isWater(W.classAt(u, v)) && f.kind === 'water';
+    const [u, v] = at(s);
+    if (!room(W, u, v, top, 0.9, 0.2)) break; // something higher stands behind the edge: not through that
+    const f = W.floor(u, v, top + 0.3), w = isWater(W.classAt(u, v)) && f.kind === 'water';
     if (!w && f.y > top - 0.35) { gone = 0; if (s < 1.15 && !on && room(W, u, v, f.y, TALL) && W.ceiling(u, v, f.y + 0.5) >= f.y + TALL) on = [u, v, f.y, false]; if (s > 1.15) break; continue; }
     // Beyond it. The body must fit down there, from its feet to over the edge.
     const h = w ? Math.max(f.y, W.surface(u, v).y - 1.3) : f.y, foot = Math.max(h, Math.min(y, top) - 0.6);
