@@ -226,17 +226,23 @@ module.exports = [
       await R.go(x, z, Math.PI); sim.input.lock = sim.input.onRefused = () => {}; await this.luck(83);
       const M = (this.M = (await import('/src/landmarks/musicbox.ts')).house); M.show.start(...this.seat);
       const { folk } = await import('/src/render/people.ts'), r = this.dice(9);
-      this.rows = []; for (const [row, k] of [[18, 13], [18, 9], [19, 7], [17, 10], [17, 15], [17, 12], [16, 8]]) { const q = seatAt(row, k), [a, , b] = this.W(q.x, 0, q.z - 0.02); this.rows.push(sim.game.locals.extra({ x: a, y: HOUSE.y + floorAt(q.z), z: b, yaw: Math.PI + HOUSE.a, mode: 'sit', seat: 0.45, folk: folk(r, {}) })); }
+      const { chuckle, popcorn } = await import('/src/anim/company.ts'), { drawn } = await import('/src/anim/gestures.ts'), { seated } = await import('/src/anim/habits.ts'), H = 0.45, ease = R.ease;
+      // Somebody leans over to the left and says something.
+      const whisper = drawn((q, t) => { seated(H, () => {})(q); const e = ease((t - 0.1) / 0.5), n = e * Math.sin(t * 9) * 0.03; q.p.lean = 0.06 * e; q.p.hips[2] = -0.12 * e; q.p.chest[2] = -0.34 * e; q.p.face = 0.85 * e; q.p.tilt = -0.2 * e + n; q.p.look = 0.05 + n; });
+      const cast = [[18, 13, whisper, 0, 1], [18, 14, chuckle(H, 0.05, -1), -0.2, 1.2], [18, 9, chuckle(H, 0.25, 1), 0.15, 1.05], [17, 12, popcorn(H, 0.3), 0.25, 1.1, 'corn'], [17, 10, chuckle(H, 0.45, 1), -0.35, 1.1], [17, 16, popcorn(H, 0.7), 1.0, 1, 'corn'], [16, 8, chuckle(H, 0.65, -1), -0.1, 1]];
+      this.rows = cast.map(([row, k, motion, from, pace, prop]) => { const q = seatAt(row, k), [a, , b] = this.W(q.x, 0, q.z - 0.02), P = sim.game.locals.extra({ x: a, y: HOUSE.y + floorAt(q.z), z: b, yaw: Math.PI + HOUSE.a, mode: 'sit', seat: H, keen: true, folk: folk(r, {}) }); if (prop) P.prop = prop; return { P, motion, from, pace, what: [1, 2, 4, 6].includes(cast.findIndex((c) => c[0] === row && c[1] === k)) ? 'laugh' : '' }; });
+      this.act = (t) => { for (const q of this.rows) { const u = Math.max(0, q.from + t * q.pace); q.P.move = { motion: q.motion, t: u }; if (q.what) q.P.nod = [0, 0.11 * ease((u - 0.2) / 0.3) * Math.abs(Math.sin(u * 10.5)), 0.04 * Math.sin(u * 5)]; } }; this.act(0);
       // The light of the picture on heads and shoulders, which the hall itself is too large for.
       const [cx, , cz] = this.W(s.x, 0, s.z - 1.2), y = HOUSE.y + floorAt(s.z); this.glow = { x: cx, z: cz, a: HOUSE.a, hx: 7, hz: 3.4, y0: y + 0.78, y1: y + 1.75, color: 0xd6e2ff, level: 0.05, keep: 0 }; sim.game.rooms.add(this.glow);
       sim.advance(1 / 30); for (let i = 0; i < 900 && M.show.t < 25.17; i++) sim.advance(M.show.t < 24 ? 0.1 : 1 / 30, M.show.t < 24 ? 0.1 : 1 / 30);
       this.tidy();
     },
-    // Somebody finds it funny, and the neighbor turns to see who.
-    frame(t) { this.first(t); const [b, a] = this.rows, on = R.ease((t - 0.7) / 0.25); a.nod = [0.1 * on, on * (0.1 + 0.11 * Math.abs(Math.sin(t * 11))), 0.05 * on]; b.nod = [-0.75 * R.ease((t - 1.15) / 0.35), 0, 0]; },
+    frame(t) { this.first(t); this.act(t); },
     camera(t) {
-      const s = this.s, [x, y, z, a, b, c] = this.way([[0, s.x + 1.05, 1.62, s.z + 3.35, s.x + 0.1, 1.98, s.z - 2], [2.4, s.x + 0.45, 1.66, s.z + 2.95, s.x + 0.05, 2.0, s.z - 2]], t); R.look(this.W(x, y, z), this.W(a, b, c), 36);
-      const h = this.M.show.hands, n = 0.5 + 0.5 * Math.sin(t * 61) * Math.sin(t * 37 + 1), on = R.ease((t + 0.02) / 0.12); if (h) { h.room.level = 0.05 + on * (0.05 + 0.03 * n); h.room.color = 0xb9c8f0; this.glow.level = 0.05 + on * (0.34 + 0.2 * n); sim.game.rooms.update(sim.stage.camera.position); }
+      const s = this.s, [x, y, z, a, b, c] = this.way([[0, s.x + 0.85, 1.62, s.z + 3.5, s.x + 0.3, 1.84, s.z - 2], [2.4, s.x + 0.75, 1.58, s.z + 2.6, s.x + 0.4, 1.74, s.z - 2]], t); R.look(this.W(x, y, z), this.W(a, b, c), 37);
+      // From the first picture on: the film gets brighter and darker, with a small tremble on top. Never a flash.
+      const h = this.M.show.hands, n = 0.5 + 0.3 * Math.sin(t * 14.5 + 1.2) + 0.2 * Math.sin(t * 8.3 + 0.4), j = 0.05 * Math.sin(t * 83) * Math.sin(t * 47 + 1);
+      if (h) { h.room.level = 0.05 + 0.05 * n; h.room.color = 0xb9c8f0; this.glow.level = 0.2 + 0.62 * n + j; sim.game.rooms.update(sim.stage.camera.position); }
     } },
 
   // Eighteen musicians, and nobody goes first.
