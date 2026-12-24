@@ -30,7 +30,8 @@ export function off(c: Card, x: number, z: number, yaw: number, pitch: number) {
 /** A word of advice, for whoever has been trying for a while. */
 export function advice(o: ReturnType<typeof off>): string {
   if (o.d > NEAR.d) { const a = abs(o.ahead) > abs(o.right), m = a ? abs(o.ahead) : abs(o.right), way = a ? (o.ahead < 0 ? 'ahead' : 'back') : o.right > 0 ? 'to the left' : 'to the right'; return `${m > 25 ? 'much farther' : m > 6 ? 'some way' : m > 2.5 ? 'a few steps' : 'a step'} ${way}`; }
-  if (abs(o.turn) > NEAR.yaw) return `turn a little to the ${o.turn > 0 ? 'left' : 'right'}`;
+  if (abs(o.turn) > 1.9) return 'turn around';
+  if (abs(o.turn) > NEAR.yaw) return `turn ${abs(o.turn) > 0.35 ? '' : 'a little '}to the ${o.turn > 0 ? 'left' : 'right'}`;
   return o.up > 0 ? 'look a little lower' : 'look a little higher';
 }
 
@@ -62,7 +63,7 @@ export class Postcards {
         const [x, z, a] = c.mail, y = g.world.floor(x, z, 60).y, root = new THREE.Group(), S = new Shape(), Q = new Shape(); root.position.set(x, y, z); root.rotation.y = a;
         drawMailbox(S); root.add(solid(S));
         // The flap is not quite shut.
-        Q.quad([0.272, 0.985, 0.055], [0.272, 0.985, -0.075], [0.352, 1.012, -0.088], [0.352, 1.012, 0.048], 0xe6d6ae, 0, true); Q.quad([0.352, 1.012, 0.048], [0.352, 1.012, -0.02], [0.372, 0.992, -0.018], [0.366, 0.996, 0.040], 0xd2bd8c, 0, true); corner = solid(Q, true); root.add(corner);
+        Q.quad([0.272, 0.985, 0.085], [0.272, 0.985, -0.095], [0.40, 1.040, -0.112], [0.40, 1.040, 0.072], 0xe6d6ae, 0, true); Q.quad([0.40, 1.040, 0.072], [0.40, 1.040, -0.02], [0.422, 1.010, -0.018], [0.414, 1.016, 0.060], 0xd2bd8c, 0, true); corner = solid(Q, true); root.add(corner);
         glint = new Glint(); g.stage.scene.add(glint.mesh);
         return { root, solids: { posts: [{ x, z, r: 0.33, y0: y, y1: y + 1.3 }], prisms: [], segs: [] }, update: (dt) => {
           const P = g.player, d = hypot(P.x - x, P.z - z), here = !this.found(c); corner!.visible = here || this.now?.card !== c; t += dt;
@@ -217,7 +218,7 @@ export class Postcards {
     g.pages.add({ id: 'postcards', title: 'Undelivered', into: 'quests', count: () => `${CARDS.filter((c) => this.given(c)).length} of ${CARDS.length}`, build: (d) => {
       const box = el('div', 'pcards');
       for (const c of CARDS) {
-        if (this.found(c)) { const b = button('', () => { d.close(); this.take(c); }), i = el('img'); i.src = pictureOf(c.id); i.alt = c.title; i.loading = 'lazy'; b.append(i, el('span', '', c.title, el('br'), el('small', '', `${c.hood}. ${this.given(c) ? `Delivered to ${c.who.name}.` : 'Not delivered.'}`))); box.append(b); } else box.append(el('div', '', el('div', 'blank', '?'), el('span', '', el('small', '', c.hood))));
+        if (this.found(c)) { const b = button('', () => { d.close(); this.take(c); }), i = el('img'); i.src = pictureOf(c.id); i.alt = c.title; i.loading = 'lazy'; b.append(i, el('span', '', c.title, el('br'), el('small', '', `${c.hood}. ${this.given(c) ? `Delivered to ${c.who.name === 'Clara' ? 'Clara' : /^(the|a) /i.test(c.who.name) ? c.who.name.toLowerCase() : `the ${c.who.name.toLowerCase()}`}.` : 'Not delivered.'}`))); box.append(b); } else box.append(el('div', '', el('div', 'blank', '?'), el('span', '', el('small', '', c.hood))));
       }
       return box;
     } });

@@ -99,8 +99,8 @@ export class Afternoon {
         if (d < 3.1 && B.v < 0.4 && this.path.length === 1) go('hand');
       } else {
         const yaw = atan2(-(P.x - p.x), -(P.z - p.z)); p.yaw += atan2(sin(yaw - p.yaw), cos(yaw - p.yaw)) * min(1, dt * 4); p.look = { x: P.x, y: P.eyeY - 0.1, z: P.z };
-        if (this.t > 0.8 && d > 1.15) { const v = 1.25 * min(1, (this.t - 0.8) * 2) * min(1, max(0.25, d - 0.8)), x = p.x - sin(p.yaw) * v * dt, z = p.z - cos(p.yaw) * v * dt; if (!g.world.collision.blocked(x, z, p.y + 0.6, p.y + 1.6)) { p.x = x; p.z = z; } p.y = g.world.floor(p.x, p.z, p.y + 0.6).y; p.mode = 'walk'; p.speed = v; } else p.mode = 'stand';
-        if (d < 1.35) { p.mode = 'stand'; this.wait += dt; if (this.wait > 0.25) go('hand'); }
+        if (this.t > 0.8 && d > 1.5) { const v = 1.25 * min(1, (this.t - 0.8) * 2) * min(1, max(0.25, d - 0.8)), x = p.x - sin(p.yaw) * v * dt, z = p.z - cos(p.yaw) * v * dt; if (!g.world.collision.blocked(x, z, p.y + 0.6, p.y + 1.6)) { p.x = x; p.z = z; } p.y = g.world.floor(p.x, p.z, p.y + 0.6).y; p.mode = 'walk'; p.speed = v; } else p.mode = 'stand';
+        if (d < 1.7) { p.mode = 'stand'; this.wait += dt; if (this.wait > 0.25) go('hand'); }
       }
       return;
     }
