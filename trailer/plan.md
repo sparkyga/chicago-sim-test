@@ -539,7 +539,7 @@ One day, from the first light to the last train. Whoever has seen it knows how t
   - What: the title comes on the first beat and stays
   - Caption: "Chicago walk sim", below it "Runs in your browser"
 - **1103-edge** · 3:02.0 · 2 s · camera A · 06-20 22:50
-  - Where: The edge of the map as road works at night, Roz with the paddle (2127.3, 2153.3)
-  - Camera: quite still
-  - What: the player comes up to the barrier, amber lamps blink, Roz turns the paddle to STOP (1.2 s). Black
-  - Mind: the joke: here the city ends, and so does the film
+  - Where: The edge of the map as road works at night, at one of the orange signs of the game: ROAD WORK NEXT 14 YEARS (BE PREPARED TO WAIT would do as well)
+  - Camera: quite still, the sign large in the left half
+  - What: the player comes up to the barrier, reads the sign, shrugs (1.2 s). Amber lamps blink. Black
+  - Mind: the joke: here the city ends, and so does the film. The sign has to be read at one glance
