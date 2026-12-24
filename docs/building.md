@@ -92,7 +92,7 @@ export function kiosk(g: Game) {
 
 ### Surfaces
 
-`M` in `src/game/art.ts` is the last argument of drawing calls: BRICK, STONE, BOARDS (PLANKS run along z), CONCRETE, TILE, IVY (follows the season), FABRIC, CHAINLINK, MESH and WIRE (use `solid(S, true)`), METAL (gold and bronze: what it mirrors takes its colour), CORRUGATED, LOUVER, CHECKER, POOL, FOLIAGE, SHINGLE, ROCK, MOWN; LAMP and SIGN glow at night, LIT is bright at any hour, GLASS is dark reflecting glass, GLOSS is shiny, SHOW is shiny too and stays readable at night, for what has to be seen from far away. `PANE` is the shared see-through glass material. `sign()`, `paint()` and `panel()` make lettering and artwork.
+`M` in `src/game/art.ts` is the last argument of drawing calls: BRICK, STONE, BOARDS (PLANKS run along z), CONCRETE, TILE, IVY (follows the season), FABRIC, CHAINLINK, MESH and WIRE (use `solid(S, true)`), METAL (gold and bronze: what it mirrors takes its colour), CORRUGATED, LOUVER, CHECKER, POOL, FOLIAGE, SHINGLE, ROCK, MOWN; LAMP and SIGN glow at night, LIT is bright at any hour, GLASS is dark reflecting glass (it mirrors the sky; below about 13 m above the lake it mirrors the houses across the street instead, see `open_` in `src/render/glsl.ts`), GLOSS is shiny, SHOW is shiny too and stays readable at night, for what has to be seen from far away. `PANE` is the shared see-through glass material. `sign()`, `paint()` and `panel()` make lettering and artwork.
 
 ### Light indoors
 
@@ -302,6 +302,15 @@ Which one to take for a movement:
 
 `Keyed` and `move` are the same code, and the top of `moves.ts` says all that a key can hold. A foot that gets a new place takes a step by itself, `late` makes a whip, `stop` holds a pose, `snap` goes straight through the moment of contact, `turn` bends single joints. `yours.faults()` names what the keys ask for and no body can do.
 
+People who only belong to the place should not stand like posts, and should not ask for attention either:
+
+- `does: 'coffee'` gives a local work and what they hold for it (`src/game/trades.ts`). `src/game/manners.ts` does the rest: eyes first, then the feet, a line with the hands, back to work.
+- `src/anim/company.ts` has quiet loops for everybody else. `sitting('book', 0.45, phase)` is a whole body for `person.motion`; `STANDS.wrist()` lies on top of standing legs as `person.over`, together with `lives: true`; `chatting(n, 0)` and `chatting(n, 1)` are two who take turns, given to both in the same frame. `popcorn`, `applause` and `chuckle` are for audiences.
+- `person.prop = 'phone'` puts a phone, a `book`, a `paper` or popcorn (`corn`) into the hand that belongs to it, all of one kind in a crowd in one draw call (`src/render/held.ts`). The mode `phone` has one by itself.
+- `person.led = { hand, at, bar }` holds a hand at a place, such as a pole. `person.on` with `fore` and `side` tips people who stand on a floor that brakes or turns.
+- `g.passing.mind(person, dt, sits)`, called every frame, gives what somebody looks at and does because of the player: a glance, a start, a look up, a wave back. It returns null nearly all the time.
+- `strip.mjs idle:doze idle:chat1 scene:riderup scene:audiencejoke` films them; the suites `company`, `riders` and `guests` check them.
+
 Keep both few. One or two locals per landmark, about fifteen in the whole city. Lines are one or two short sentences: something true about the place, a hint, a bit of dry humour. First names only, never a real person.
 
 ## Nobody gets stuck
@@ -393,6 +402,8 @@ The suites `border` (what stands there, who gets past), `over-land`, `over-gates
 - An animal that belongs to a quest goes into `g.animals.guests`: `{ draw: (d, land) => d.bird(bird, 'sparrow', ground, 0.8) }`. Whoever puts it there moves it, and takes it away in `dispose`. Guests are drawn at every setting of life. `critter.also` adds a posture to its mood, such as a bow (`src/landmarks/records/dog.ts`).
 - A dog belongs to somebody who walks by (`animals/dogs.ts`). `Dogs.post()` gives one to a local who stands in a place.
 - `CLOSED.box = [x0, x1, z0, z1]` (`src/landmarks/street/closed.ts`) closes a piece of street for a game or a party. Cars and strollers in it are gone at once, so do it behind a cut of the camera; nobody turns into it until the box is `null` again.
+- The sea lions of `src/landmarks/seventeen/` have a body of their own (`src/anim/sealion.ts`): a posture says how steep each piece of the spine is, the body sinks until it lies on the ground, the flippers step. Where each of the seventeen is, what it sings and how it goes home is one table, `seventeen/plan.ts`; `.v2/tools/ways.mjs` finds a way round the next corner after a spot has moved. `tests/tools/sealions.mjs` draws strips.
+- What stands on a walk for a while goes into `IN_THE_WAY` (`src/landmarks/street/walkers.ts`), and out of it again: strollers go round it.
 - Things that move and are solid go into `g.world.collision.moving`. Add and remove only your own.
 
 ## Trees, yards and snow
@@ -408,6 +419,12 @@ It has to run on a phone. For one landmark, with the player inside:
 - at most 150,000 triangles and 40 draw calls, less if it can look the same
 - no per-frame allocation in loops over many objects, no per-frame geometry rebuilds
 - update work under 1 ms
+
+For the outsides in `src/landmarks/exteriors`, everything around one place taken together: at most 150,000 triangles and 40 draw calls in the picture (suite `skyline`, which counts what is drawn in a picture 720 pixels high).
+
+- The kit helps: the pieces of a group are sorted by width when it is built, and what would be narrower than one and a half pixels is not drawn. Free bars (`beam`, thin `cyl` and `tube`) stay three times as far, because a railing without its posts looks broken. Signs go below four pixels. Nothing has to be done for that. Faces without area, and what lies inside a closed `volume`, are left out for good.
+- So detail is cheap from afar and costs only near by. What helps there: flat strips instead of boxes for bars in front of glass, and no `ball` or `cyl` for the smallest things (the smallest `ball` has 24 triangles, `bud` in `townhouses.ts` has 4).
+- Groups that stand close together go into one `quarter`: their signs share one sheet and one draw call. A group should not be longer than about 100 m, because its nearest part decides how much of all of it is drawn.
 
 ## Testing
 
