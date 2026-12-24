@@ -318,6 +318,8 @@ export const goldcoast: Page[] = [
   { at: [1834, 1652], what: '20 E Scott: cream flats', kind: 'greystone', floors: 4, wall: 0xc9c2ac, side: 0xc9c2ac, round: true, trim: 'cream' },
   // After the description of its architects
   { at: [1701, 2135], what: '30 W Oak, by Booth Hansen, 2005: glass and pale concrete', kind: 'towerGlass', floors: 22, wall: 0xa3b6c0, side: 0xa3b6c0, round: true, frame: 'grey', win: 'wide' },
+  // Its ten walls towards the beach are drawn once more in arcade/wall.ts, in this colour
+  { at: [1922, 1014], what: '1550 N Lake Shore Drive: blue grey concrete and glass', wall: 0x9fa6aa, side: 0x9fa6aa },
   // Beside the synagogue on Elm Street: the map takes these two for churches
   { at: [1966, 1836], what: '64 E Elm, an ordinary house of brick beside the synagogue', kind: 'brick', floors: 4, flat: true, wall: 0x8c6a5a, side: 0x8c6a5a },
   { at: [1993, 1835], what: '72 E Elm, flats of brick beside the synagogue', kind: 'brick', floors: 5, flat: true, wall: 0x9a8069, side: 0x8f7766 },

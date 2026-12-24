@@ -6,7 +6,7 @@ export const TOWER = { id: 'w210686603', left: [1945.42, 981.23], right: [1903.1
 /** A concrete high-rise, and 16 times the steps of 15 cm in the wall below its first floor. */
 const SEED = 63, STYLE = 11 + 16 * Math.round(TOWER.base / 0.15);
 /** The colour the city gives it. The suite compares this as well. */
-export const COLOUR = [172, 154, 136];
+export const COLOUR = [159, 166, 170];
 /** Half windows across. */
 export const PANES = TOWER.columns * 2;
 /** Every wall of it that shows from the beach, as the city draws it (the suite compares): both ends on the ground, bottom and top, and its own coordinates: length, bottom and top, height, kind, floors.
