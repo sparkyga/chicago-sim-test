@@ -46,13 +46,14 @@ function points(K, games, s, each, hit, who = PEOPLE.ordinary) {
 const world = (a, p, v) => { const c = cos(a.yaw + PI / 2), s = sin(a.yaw + PI / 2); return [a.x + v[0] * c + v[2] * s, v[1], a.z - v[0] * s + v[2] * c]; };
 
 for (const [K, games, s, floor] of [[TENNIS, 6, 0.7, 0.45], [PICKLE, 6, 0.5, 0.55]]) {
-  const miss = [], face = [], low = [], slip = [], was = {}, kinds = new Set(), eyes = [], apartS = []; let jumps = 0, frames = 0, worst = '', back = 0, last = {}, head = 0;
+  const miss = [], face = [], low = [], slip = [], was = {}, kinds = new Set(), eyes = [], apartS = []; let jumps = 0, frames = 0, worst = '', back = 0, last = {}, head = 0, legs = 0;
   points(K, games, s, (a, p, r, step, id) => {
     frames++;
-    const b = a.body, now = { feet: [B.toeR, B.toeL].map((i) => world(a, p, bone(b, i))), elbow: bone(b, B.foreR), at: a.at, move: a.move, x: p.x, z: p.z, run: a.run, racket: unit([...a.hold.r]) }, q = was[id];
+    const b = a.body, now = { feet: [B.toeR, B.toeL].map((i) => world(a, p, bone(b, i))), elbow: bone(b, B.foreR), knees: [B.shinR, B.shinL].map((i) => bone(b, i)), at: a.at, move: a.move, x: p.x, z: p.z, run: a.run, racket: unit([...a.hold.r]) }, q = was[id];
     low.push(b.hips[1]);
     if (q && hypot(now.x - q.x, now.z - q.z) < 0.4) {
       if (!a.run && !q.run) for (let i = 0; i < 2; i++) if (now.feet[i][1] < 0.036 && q.feet[i][1] < 0.036) slip.push(hypot(now.feet[i][0] - q.feet[i][0], now.feet[i][2] - q.feet[i][2]) / step);
+      if (step > 0.008 && now.knees.some((v, i) => apart(v, q.knees[i]) > 0.33)) { legs++; }
       if (step > 0.008 && (apart(now.elbow, q.elbow) > 0.26 || (abs(a.at) > 0.3 && turn(now.racket, q.racket) > 50))) { jumps++; worst = `${a.move} at ${a.at.toFixed(2)}`; }
       if (a.move === q.move && a.move !== 'ready' && a.move !== 'stand' && q.at > 0.05 && a.at < q.at - 0.02 && a.at > -0.02) back++; // a stroke that runs backwards
     }
@@ -69,7 +70,7 @@ for (const [K, games, s, floor] of [[TENNIS, 6, 0.7, 0.45], [PICKLE, 6, 0.5, 0.5
   const deep = low.filter((v) => v < 0.55).length / low.length;
   t.ok(p9(face) < 45 && min(...low) > floor && deep < 0.004, `${K.id}: nobody kneels, hips never below ${min(...low).toFixed(2)} m and under 0.55 in ${(100 * deep).toFixed(1)}% of the pictures, at the hit ${median(apartS).toFixed(2)}`);
   t.ok(jumps / frames < 0.0006 && back === 0 && head / frames < 0.006, `${K.id}: ${jumps} jumps of an elbow or a racket in ${frames} pictures${jumps ? ` (${worst})` : ''}, ${back} strokes played backwards, racket in the head ${((100 * head) / frames).toFixed(1)}% of the time`);
-  t.ok(median(slip, 0.95) < 0.05 && median(eyes) < 12, `${K.id}: a foot that stands stands (${median(slip, 0.95).toFixed(2)} m/s in the worst twentieth), eyes ${median(eyes).toFixed(0)} degrees off the ball that comes`);
+  t.ok(median(slip, 0.95) < 0.05 && median(eyes) < 12 && legs < 12, `${K.id}: ${legs} knees that jump, a foot that stands stands (${median(slip, 0.95).toFixed(2)} m/s in the worst twentieth), eyes ${median(eyes).toFixed(0)} degrees off the ball that comes`);
   void last;
 }
 t.done();

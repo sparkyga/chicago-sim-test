@@ -307,7 +307,7 @@ export class Mover {
       for (let e = 0; e < FOOT; e++) n[e] = f[i * FOOT + e];
       const low = n[1] + g.y - this.ground(this.wx(n[0], n[2]), this.wz(n[0], n[2]));
       F.down = false; F.torn = false; F.known = 0; F.calm = -1; F.since = 1; F.T = 0; F.from = 0; F.tilt = 0;
-      if (this.mode === 'stand' && low < 0.045 && abs(n[3]) < 0.5) { const r = n[3], t = n[8]; this.nail(F, n[0], n[2], this.turnOf(F)); n[3] = r; n[8] = t; } else if (this.mode === 'stand') this.stepTo(F, 0.22); // in the air: it goes on from there, also into a walk that begins at once
+      if (this.mode === 'stand' && low < 0.045 && abs(n[3]) < 0.5) { const r = n[3], t = n[8]; this.nail(F, n[0], n[2], this.turnOf(F)); n[3] = r; n[8] = t; } else if (this.mode === 'stand' && hypot(g.vx, g.vz) > 0.34) this.stepTo(F, 0.22); // taken over in the middle of a stride: the foot in the air goes on from where it is
       const J = i * 3, o = (i ? B.thighL : B.thighR) * 3; for (let e = 0; e < 3; e++) this.joint[J + e] = b.p[o + e];
     }
   }
