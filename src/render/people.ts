@@ -30,6 +30,10 @@ export interface Person {
   /** Steps taken so far, as a part of a full stride. People counts it while they walk. */
   stride: number;
   hidden?: boolean;
+  /** Somebody the camera looks at through a long lens: in full detail and with a pose for every picture, however far away. Few of them. */
+  keen?: boolean;
+  /** The simple body, a fifth of the triangles, though they have a pose of their own or something in their hands: for somebody who only waits in the distance. */
+  simple?: boolean;
   /** Height of the seat above y, for `sit`. */
   seat?: number;
   /** A pose of their own in place of what the mode does: one that stays, or one for the time in seconds. In their own frame, as if they were of average height. */
@@ -378,20 +382,20 @@ export class People {
       const p = all[k];
       const d = (p.x - cam.x) ** 2 + (p.y - cam.y) ** 2 + (p.z - cam.z) ** 2;
       if (p.hidden || d > this.far * this.far) { this.leave(p); continue; }
-      let a = acts.get(p), close = d < (a ? OUT * OUT : IN * IN) || ((!!p.pose || !!p.move || !!p.motion || !!p.bones || !!p.holds) && d < this.split * this.split);
+      let a = acts.get(p), close = p.keen || d < (a ? OUT * OUT : IN * IN) || ((!!p.pose || !!p.move || !!p.motion || !!p.bones || !!p.holds) && d < this.split * this.split);
       if (close && !a && POOL.free.length) { a = this.idle.pop() ?? new Actor(); a.take(p, POOL.free.pop()!); acts.set(p, a); a.wait = 1; }
       if (!close && a) { this.leave(p); a = undefined; }
       close = !!a;
       if (a) {
         // Twenty steps away nobody can tell whether a figure moves sixty times a second or twenty, and closer up not with somebody who just sits there.
-        const every = p.bones || p.move ? 1 : a.quiet && CALM.has(p.mode) && !p.motion && !p.pose ? (d < 9 ? 1 : d < 49 ? 2 : 4) : d < 64 ? 1 : d < 169 ? 2 : 3;
+        const every = p.keen || p.bones || p.move ? 1 : a.quiet && CALM.has(p.mode) && !p.motion && !p.pose ? (d < 9 ? 1 : d < 49 ? 2 : 4) : d < 64 ? 1 : d < 169 ? 2 : 3;
         a.wait += dt;
         if (every === 1 || (this.frame + k) % every === 0 || a.wait >= 1) { a.update(p, Math.min(a.wait, 0.2), T, d < 81); a.wait = 0; }
         if (p.holds) for (const i of [0, 1] as const) { const o = p.holds[i]; if (!o) continue; if (o.parent !== this.root) this.root.add(o); o.visible = true; a.hold(p, i, o); }
       }
       else if (p.mode === 'walk') { const l = walking(gaitOf(styleOf(p), p.speed)).long; p.stride = (p.stride + (dt * p.speed) / (l || 1)) % 1; }
       const slot = a ? a.slot : this.seen(p), at = a?.walks && !p.holds ? a.place : p;
-      if (d < this.split * this.split && near.n < 60 && near.n < this.max) near.put(p, slot, at); else if (plain.n < this.max) plain.put(p, slot, at);
+      if (!p.simple && (p.keen || d < this.split * this.split) && near.n < 60 && near.n < this.max) near.put(p, slot, at); else if (plain.n < this.max) plain.put(p, slot, at);
     }
     near.end(); plain.end();
     POOL.send();
