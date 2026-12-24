@@ -53,6 +53,10 @@ export const PATHS = {
   slow: [(t) => ({ f: G(0.5, 4.5, 0.55)(t) }), {}],
   about: [(t) => ({ f: t < 1.5 ? 3.6 : -3.6 }), {}],
   corner: [(t) => ({ f: t < 1.5 ? 3.6 : 0, r: t < 1.5 ? 0 : 3.6 }), {}],
+  // Round in a circle: 1.4 m, 2.6 m and 8 m from its middle.
+  ring: [(t) => ({ f: G(0.4, 4, 1.3)(t), look: t * 0.95 }), {}],
+  circle: [(t) => ({ f: G(0.4, 4, 3.6)(t), look: -t * 1.4 }), {}],
+  sweep: [(t) => ({ f: G(0.4, 4, 9)(t), look: t * 1.1 }), {}],
   jump: [(t) => ({ jump: t > 0.6 && t < 0.7 }), {}],
   leap: [(t) => ({ f: 3.6, jump: t > 1.2 && t < 1.3 }), {}],
   sprintleap: [(t) => ({ f: 9, jump: t > 1.2 && t < 1.3 }), {}],

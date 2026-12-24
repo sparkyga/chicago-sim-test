@@ -2,7 +2,8 @@ import { audio } from '../core/audio';
 import type { Store } from '../core/save';
 import type { Hud } from '../ui/hud';
 import type { Atlas } from './atlas';
-import { TOPS } from './looks';
+import { EMOTES } from './emotes';
+import { SLOTS } from './looks';
 import { PLACES } from './places';
 import type { Progress } from './progress';
 
@@ -28,7 +29,7 @@ export const QUESTS: Quest[] = [
   { id: 'lride', name: 'Catch the L', what: 'Ride a train from one station to another.', xp: 200, x: -307, z: -3057 },
   { id: 'zoo', name: 'Roll call', what: 'Say hello to ten kinds of animals at Lincoln Park Zoo.', xp: 300, x: 1347, z: -200, look: [1354, -184] },
   { id: 'hotdog', name: 'Order like a local', what: 'Get a hot dog at The Wieners Circle. Mind the toppings.', xp: 150, x: 509, z: -1128 },
-  { id: 'trail606', name: 'End to end', what: 'Walk or ride The 606 from Western Avenue to Walsh Park, or back. It counts by itself.', xp: 300, x: -3081, z: 669.5, look: [-3080.4, 673.5] },
+  { id: 'trail606', name: 'End to end', what: 'Walk or ride The 606 from Western Avenue to Walsh Park, or back. It counts by itself.', xp: 300, x: -3081.4, z: 669.4, look: [-3081, 671.9] },
   { id: 'movie', name: 'Night at the movies', what: 'Take a seat at the Music Box Theatre and stay until the curtain opens.', xp: 150, x: -1135, z: -3309 },
   { id: 'dibs', name: 'Dibs', what: 'A lawn chair blew away from a parking spot on Newport Avenue. Put it back.', xp: 150, x: -1041, z: -2706, look: [-1039.2, -2709.8] },
   { id: 'buoys', name: 'Harbor slalom', what: 'Take a boat round the ten buoys off Belmont Harbor: red on your right, green on your left. Two misses at most.', xp: 250, x: 1294, z: -2402, look: [1293.6, -2404.6] },
@@ -83,8 +84,10 @@ export class Quests {
     this.hud.announce(q.name, q.secret ? 'Secret quest done' : 'Quest done', `+${q.xp} XP`);
     audio.play('fanfare');
     this.progress.gain(q.xp);
-    const tee = TOPS.find((t) => t.need?.quest === id);
-    if (tee) this.hud.say(`New in Look: ${tee.name}.${this.hud.how(' Press L.', '')}`, 7);
+    // Whatever it unlocks, in every slot of the Look tab and on the wheel.
+    const got = SLOTS.flatMap(([, , items]) => items).filter((i) => i.need?.quest === id), moves = EMOTES.filter((e) => e.need?.quest === id), names = (l: { name: string }[]) => l.map((i) => i.name).join(', ');
+    if (got.length) this.hud.say(`New in Look: ${names(got)}.${this.hud.how(' Press L.', '')}`, 7);
+    if (moves.length) this.hud.say(`New gesture: ${names(moves)}.${this.hud.how(' Hold T.', '')}`, 7);
   }
 
   /** Quests that follow from the visited lists. */

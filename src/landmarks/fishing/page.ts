@@ -1,8 +1,10 @@
 import type { Game } from '../../game/game';
 import { button, el } from '../../ui/dom';
+import { DARES } from './dares';
 import { draw, drawTurtle } from './forms';
 import { ALL, GOLDEN, JUNK, RODS, type Kind } from './kinds';
 import { best, known, progress } from './log';
+import { wants } from './lure';
 import { drawRod } from './tackle';
 
 /** The fishing section of the journal: lifetime numbers, every kind with its record, and the rods. */
@@ -32,11 +34,19 @@ function rodPicture(id: string, own: boolean) {
   return c;
 }
 
+/** Casimir's list, once he has talked about it or something on it is done. */
+function list(g: Game) {
+  const L = g.store.data.fish, n = L.struck.length;
+  if (!(g.store.data.counts['met:casimir'] ?? 0) && !Object.keys(L.dares).length) return null;
+  return el('div', 'dares', el('h4', '', `Casimir's list${n ? `, ${n} of ${DARES.length} struck out` : ''}`),
+    el('ol', '', ...DARES.map((d) => { const out = L.struck.includes(d.id), done = !!L.dares[d.id]; return el('li', out ? 'out' : done ? 'done' : '', el('b', '', d.say), el('span', '', out ? `${DAY.format(L.dares[d.id])}` : done ? 'Done. Tell him.' : d.how)); })));
+}
+
 export function fishingPage(g: Game, again: () => void) {
   const L = g.store.data.fish, k = known(L), top = best(L), tile = (q: Kind) => {
     const r = L.kinds[q.id], secret = q === GOLDEN && !r;
     return el('li', r ? (q === GOLDEN ? 'met golden' : 'met') : '', picture(q, !!r), el('b', '', secret ? 'Something golden' : q.name),
-      r ? el('span', '', `${n(r.n)} caught`) : el('span', '', q.hint), r ? el('span', '', `${inches(r.len)}, ${pounds(r.lb)}`) : null, r ? el('small', '', `First on ${DAY.format(r.at)}`) : null);
+      r ? el('span', '', `${n(r.n)} caught`) : el('span', '', q.hint), r ? el('span', '', `${inches(r.len)}, ${pounds(r.lb)}`) : null, r ? el('small', '', `First on ${DAY.format(r.at)}`) : null, r && wants(q) ? el('small', '', `Lure: ${wants(q)}`) : null);
   };
   const rods = RODS.map((r) => {
     const own = !r.need || !!L.got[r.need], now = L.rod === r.id, p = r.need && !own ? progress(L, r.need) : '';
@@ -47,9 +57,11 @@ export function fishingPage(g: Game, again: () => void) {
   const junk = JUNK.filter((j) => L.junk[j.id]).map((j) => `${n(L.junk[j.id])} × ${j.name.replace(/^A /, '').toLowerCase()}`).join(', ');
   const stats: [string, string][] = [['Casts', n(L.casts)], ['Fish landed', n(L.landed)], ['Fish lost', n(L.lost)], ['Kinds', `${k} of ${ALL.length}`], ['Longest', top.long ? `${inches(top.long[1])}, ${top.long[0].toLowerCase()}` : 'None yet'], ['Heaviest', top.heavy ? `${pounds(top.heavy[1])}, ${top.heavy[0].toLowerCase()}` : 'None yet'], ['Days fished', n(L.days)]];
   if (junk) stats.push(['Also pulled up', junk]);
+  if (L.smelt.best) stats.push(['Smelt, best night', n(L.smelt.best)]);
   return el('section', 'fishlog', el('h3', '', `Fishing, ${k} of ${ALL.length} kinds`),
     L.casts ? null : el('p', '', 'Stand still at the edge of the lake, a harbor, a pond or the river, and fish. Boats work too, once they have stopped.'),
     el('dl', 'stats', ...stats.flatMap(([a, b]) => [el('dt', '', a), el('dd', '', b)])),
+    list(g),
     el('h4', '', 'Kinds'), el('ul', 'kinds', ...ALL.map(tile)),
     el('h4', '', 'Rods'), el('ul', 'rods', ...rods));
 }

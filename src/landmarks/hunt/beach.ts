@@ -145,7 +145,7 @@ export function beach(g: Game) {
 
   // Someone who has been over all this sand before.
   g.locals.add({
-    id: 'gene', name: 'Gene', job: 'beachcomber', x: 1988.6, z: 559.8, yaw: 2.2, folk: { skin: 0xc78a5f, hair: 0xa9a7a3, top: 0x6f7f86, low: 0x8a7a5e, accent: 0x5d6b57, wear: WEAR.cap | WEAR.vest },
+    id: 'gene', name: 'Gene', job: 'beachcomber', x: 1988.6, z: 559.8, yaw: 2.2, does: 'detect', folk: { skin: 0xc78a5f, hair: 0xa9a7a3, top: 0x6f7f86, low: 0x8a7a5e, accent: 0x5d6b57, wear: WEAR.cap | WEAR.vest },
     lines: [
       (q) => (found(q, 'beach') ? 'So that is what was under the red X. I walked past it for a week.' : 'Eleven bottle caps, one earring. The machine goes wild over there by the red X, but I left my shovel in it and my back went home.'),
       'All this sand was brought in. The city built the beach out into the lake around 1940.',
@@ -154,19 +154,4 @@ export function beach(g: Game) {
       'No gold yet. Found a set of teeth once.',
     ],
   });
-  detector(g);
-}
-
-/** Gene's metal detector, held low in the left hand, turning with him. */
-function detector(g: Game) {
-  const l = g.locals.list.find((q) => q.id === 'gene')!;
-  g.sites.add({ id: 'hunt-gene', x: l.x, z: l.z, r: 80, build() {
-    const S = new Shape(), grey = 0x3a4045, z = -0.25;
-    S.tube([[-0.16, 1.06, z], [0.06, 0.87, z], [0.98, 0.1, z]], [0.013, 0.013, 0.011], 7, grey); S.tube([[0.07, 0.86, z], [0.03, 0.97, z]], [0.015, 0.015], 6, 0x1d2023);
-    S.box(-0.12, 1.06, z, 0.09, 0.035, 0.09, 0x1d2023); S.box(0.2, 0.79, z, 0.12, 0.07, 0.075, 0xd9a33a); S.box(0.212, 0.829, z, 0.07, 0.006, 0.05, 0x2f4a3c, M.LIT);
-    S.tube(Array.from({ length: 17 }, (_, i) => [1.0 + Math.cos(i * 0.3927) * 0.15, 0.065, z + Math.sin(i * 0.3927) * 0.13]), Array(17).fill(0.017), 6, 0x24282b, 0, false); S.tube([[0.87, 0.07, z], [1.13, 0.07, z]], [0.012, 0.012], 5, 0x24282b); S.tube([[1.0, 0.07, z - 0.11], [1.0, 0.07, z + 0.11]], [0.012, 0.012], 5, 0x24282b);
-    const m = solid(S), root = new THREE.Group();
-    root.add(m);
-    return { root, update() { const p = g.locals.figure(l); root.visible = !!p; if (p) { root.position.set(p.x, p.y, p.z); root.rotation.y = p.yaw + Math.PI / 2; } } };
-  } });
 }

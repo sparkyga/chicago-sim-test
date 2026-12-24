@@ -65,7 +65,8 @@ export const AIR: Course[] = [
     line: 'Down the North Branch and away along the canal. Over the bridges or under them. Under is faster.',
     at: at('river'), start: { x: -1902, z: -380, yaw: -2.35 },
     // The dotted line goes over the bridges: under them there are 6 m of air, and piers in the stream.
-    gates: ([[-1788, -283, 10], [-1648, -264, 13], [-1501, -212, 16, 'Ashland Avenue'], [-1428, -78, 12, 'Webster Avenue'], [-1298, 112, 11], [-1207, 238, 14], [-1160, 425, 13, 'Cortland Street'], [-1040, 492, 9, 'Bloomingdale Line'], [-915, 430, 11], [-755, 565, 10], [-652, 790, 9], [-590, 940, 13], [-448, 1082, 16, 'North Avenue'], [-340, 1190, 11], [-215, 1408, 9], [-88, 1628, 8]] as [number, number, number, string?][])
+    // At North Avenue it runs between the pylons, where the cables hang low.
+    gates: ([[-1788, -283, 10], [-1648, -264, 13], [-1501, -212, 16, 'Ashland Avenue'], [-1428, -78, 12, 'Webster Avenue'], [-1298, 112, 11], [-1207, 238, 14], [-1160, 425, 13, 'Cortland Street'], [-1040, 492, 9, 'Bloomingdale Line'], [-915, 430, 11], [-755, 565, 10], [-652, 790, 9], [-590, 940, 13], [-562, 1022, 16, 'North Avenue'], [-448, 1082, 14], [-340, 1190, 11], [-215, 1408, 9], [-88, 1628, 8]] as [number, number, number, string?][])
       .map(([x, z, y, name]) => ({ ...ring(x, z, 13, undefined, 38), line: [0, y] as [number, number], ...(name ? { name } : {}) })),
     medals: [92, 68, 54.5, 48.9],
   },

@@ -5,100 +5,139 @@ import type { HeightGrid } from './ground';
 import { roofParams, roofY } from './roofs';
 import { Shape, type ShapeGeo } from './shape';
 
-export const P = { LAMP: 0, SIGNAL: 1, STOP: 2, BENCH: 3, BUS: 4, HYDRANT: 5, DIVVY: 6, BIKERACK: 7, BIN: 8, COLUMN: 9, SHELTER: 10, FLAG: 11, BUOY: 12, PIER: 13 } as const;
+export const P = { LAMP: 0, SIGNAL: 1, STOP: 2, BENCH: 3, BUS: 4, HYDRANT: 5, DIVVY: 6, BIKERACK: 7, BIN: 8, COLUMN: 9, SHELTER: 10, FLAG: 11, BUOY: 12, PIER: 13, MAILBOX: 14 } as const;
 const STEEL = 0x77716a, DARK = 0x3f4645, WOOD = 0x9a7754, TIE = 0x6a5a4c, RAIL = 0x9c9791, GIRDER = 0x857a69;
 
 /** Things near the ground that stop a walker: x, z, radius, bottom, top. */
 export type Posts = number[];
 
-/** `steps` gets x, z, angle, ground, height of the landing and number of risers of every flight up to a front door. */
-export function buildProps(p: Pack, size: number, H: HeightGrid, posts: Posts, steps: number[]): ShapeGeo {
+/** `steps` gets x, z, angle, ground, height of the landing and number of risers of every flight up to a front door; `doors` gets x, z, angle and
+ *  the metres one walks straight out of every door, of houses and of shops. */
+export function buildProps(p: Pack, size: number, H: HeightGrid, posts: Posts, steps: number[], doors: number[]): ShapeGeo {
   const a = p.a, S = new Shape();
   if (a.px) furniture(a, size, H, S, posts);
   if (a.txy) tracks(a, size, S);
   if (a.dek) railings(a, size, S);
-  if (a.bstyle) houseTrim(a, size, S, H, posts, steps);
+  if (a.bstyle) houseTrim(a, size, S, H, posts, steps, doors);
   return S.done();
 }
 
+/** The four letters on a stop sign as bars: middle to the right and up, half width and half height. */
+const STOP_BARS: number[][] = [[0, [[0, 0.1, 0.055, 0.018], [0, 0, 0.055, 0.018], [0, -0.1, 0.055, 0.018], [-0.055, 0.05, 0.018, 0.05], [0.055, -0.05, 0.018, 0.05]]], [1, [[0, 0.1, 0.065, 0.018], [0, -0.01, 0.018, 0.108]]], [2, [[0, 0.1, 0.055, 0.018], [0, -0.1, 0.055, 0.018], [-0.055, 0, 0.018, 0.1], [0.055, 0, 0.018, 0.1]]], [3, [[-0.055, 0, 0.018, 0.118], [0, 0.1, 0.055, 0.018], [0, -0.005, 0.055, 0.018], [0.055, 0.048, 0.018, 0.05]]]]
+  .flatMap(([i, bars]) => (bars as number[][]).map(([u, v, w, h]) => [((i as number) - 1.5) * 0.163 + u, v, w, h]));
+/** Variants of lamps: a short and a tall one, an arm on top of a signal mast, and the tall one with two arms in the middle of an expressway. */
+const LAMPS: [number, number, number][] = [[0, 7.4, 1.6], [0, 9.2, 2.4], [6.2, 8.9, 2.2], [0.8, 12.5, 3]];
+
 function furniture(a: Pack['a'], size: number, H: HeightGrid, S: Shape, posts: Posts) {
-  const q = size / 65535;
+  const q = size / 65535, cls = a.cls as Uint8Array | undefined, low = (x: number, z: number) => { const c = cls?.[Math.min(511, Math.floor(z * 2)) * 512 + Math.min(511, Math.floor(x * 2))] ?? 0; return c === 1 || c === 2; };
   for (let i = 0; i < a.px.length; i++) {
-    const x = a.px[i] * q, z = a.py[i] * q, ang = (a.pa[i] / 256) * Math.PI * 2, v = a.pv[i], t = a.pt[i], y = H.at(x, z) + 0.12;
+    const x = a.px[i] * q, z = a.py[i] * q, ang = (a.pa[i] / 256) * Math.PI * 2, v = a.pv[i], t = a.pt[i], h0 = a.ph ? a.ph[i] : -32768, y = h0 > -32768 ? h0 * 0.01 : H.at(x, z) + (low(x, z) ? 0 : 0.12), cs = Math.cos(ang), sn = Math.sin(ang);
+    /** Something solid at a spot of the thing's own frame. */
+    const solid = (u: number, w: number, r: number, h: number) => posts.push(x + u * cs + w * sn, z - u * sn + w * cs, r, y, y + h);
     S.at(x, y, z, ang);
     switch (t) {
       case P.LAMP: {
-        const h = v ? 9.2 : 7.4, r = v ? 2.4 : 1.6;
-        S.cyl(0, 0, 0, h, 0.11, 0.06, 6, DARK, 0, false);
-        S.cyl(0, 0, 0, 0.5, 0.19, 0.15, 6, DARK, 0, false);
-        S.beam([0, h - 0.5, 0], [r, h, 0], 0.07, DARK);
-        S.box(r + 0.25, h, 0, 0.75, 0.13, 0.28, 0x8b8f8d, 0, 'b');
-        S.quad([r - 0.1, h - 0.07, -0.13], [r + 0.6, h - 0.07, -0.13], [r + 0.6, h - 0.07, 0.13], [r - 0.1, h - 0.07, 0.13], 0xfff2d8, 1);
-        posts.push(x, z, 0.14, y, y + h);
+        const [y0, h, r] = LAMPS[v] ?? LAMPS[0];
+        S.cyl(0, 0, y0, h, v === 3 ? 0.15 : v === 2 ? 0.08 : 0.11, v === 3 ? 0.08 : 0.06, 6, DARK, 0, false);
+        if (v < 2) S.cyl(0, 0, 0, 0.5, 0.19, 0.15, 6, DARK, 0, false);
+        for (const d of v === 3 ? [1, -1] : [1]) {
+          S.beam([0, h - 0.5, 0], [d * r, h, 0], 0.07, DARK);
+          S.box(d * (r + 0.25), h, 0, 0.75, 0.13, 0.28, 0x8b8f8d, 0, 'b');
+          const [e, f] = d > 0 ? [r - 0.1, r + 0.6] : [-r - 0.6, 0.1 - r];
+          S.quad([e, h - 0.07, -0.13], [f, h - 0.07, -0.13], [f, h - 0.07, 0.13], [e, h - 0.07, 0.13], 0xfff2d8, 1);
+        }
+        if (v < 2) posts.push(x, z, 0.14, y, y + h);
         break;
       }
       case P.SIGNAL: {
         S.cyl(0, 0, 0, 6.3, 0.12, 0.09, 6, DARK, 0, false);
+        S.cyl(0, 0, 0, 0.35, 0.2, 0.18, 6, DARK);
         S.beam([0, 5.9, 0], [3.7, 6.2, 3.7], 0.09, DARK);
-        const f = ang + Math.PI / 4, ns = Math.abs(Math.sin(f)) > 0.707 ? 2 : 5, c = Math.cos(ang), s = Math.sin(ang);
-        for (const [lx, ly] of [[3.6, 5.75], [0.12, 3.1]] as const) {
-          S.at(x + lx * c + lx * s, y + ly, z - lx * s + lx * c, f);
+        // Heads at the end of the arm and on the pole, and the walking man below. The red number is the program of the light, the green one the lamp.
+        const f = ang + Math.PI / 4, lamp = (k: number) => (v << 16) | (k << 8);
+        for (const [lx, ly] of [[3.6, 5.75], [0.12, 3.6]] as const) {
+          S.at(x + lx * cs + lx * sn, y + ly, z - lx * sn + lx * cs, f);
           S.box(0, 0, 0, 0.24, 1.02, 0.34, 0x20211f);
-          for (let k = 0; k < 3; k++) S.disc(0.13, 0.32 - k * 0.32, 0, 0.12, 8, [0xff3b2f, 0xffc531, 0x37e07a][k], ns + k);
+          for (let k = 0; k < 3; k++) { S.disc(0.125, 0.32 - k * 0.32, 0, 0.12, 8, lamp(k), 14); S.box(0.19, 0.45 - k * 0.32, 0, 0.14, 0.02, 0.28, 0x20211f); }
         }
+        S.at(x + 0.1 * cs + 0.1 * sn, y + 2.45, z - 0.1 * sn + 0.1 * cs, f);
+        S.box(0, 0, 0, 0.2, 0.42, 0.42, 0x20211f);
+        S.quad([0.106, -0.15, 0.15], [0.106, -0.15, -0.15], [0.106, 0.15, -0.15], [0.106, 0.15, 0.15], 0x0d0e0d);
+        for (const [k, bars] of [[3, [[0, 0.105, 0.03, 0.03], [0, 0.035, 0.04, 0.045], [-0.035, -0.075, 0.018, 0.065], [0.035, -0.075, 0.018, 0.065], [0.06, 0.03, 0.03, 0.014]]], [4, [[0, -0.06, 0.065, 0.055], [-0.05, 0.045, 0.012, 0.055], [-0.017, 0.055, 0.012, 0.06], [0.017, 0.055, 0.012, 0.06], [0.05, 0.04, 0.012, 0.05], [0.085, -0.03, 0.016, 0.035]]]] as const)
+          for (const [w, u, hw, hh] of bars) S.quad([0.112, u - hh, w + hw], [0.112, u - hh, w - hw], [0.112, u + hh, w - hw], [0.112, u + hh, w + hw], lamp(k), 14);
         posts.push(x, z, 0.15, y, y + 6);
         break;
       }
       case P.STOP:
-        S.cyl(0, 0, 0, 2.5, 0.035, 0.035, 4, 0x9aa09f, 0, false);
+        S.cyl(0, 0, 0, 3.16, 0.035, 0.035, 4, 0x9aa09f, 0, false); // up to the names of the streets
         S.disc(0.05, 2.25, 0, 0.42, 8, 0xf3f1ea, 0, 1, Math.PI / 8);
         S.disc(0.06, 2.25, 0, 0.385, 8, 0xc01722, 0, 1, Math.PI / 8);
-        S.box(0.065, 2.25, 0, 0.004, 0.11, 0.5, 0xf6f4ee, 0, 'tbklr');
+        STOP_BARS.forEach(([u, v, hu, hv]) => S.quad([0.064, 2.25 + v - hv, -u + hu], [0.064, 2.25 + v - hv, -u - hu], [0.064, 2.25 + v + hv, -u - hu], [0.064, 2.25 + v + hv, -u + hu], 0xf6f4ee));
         S.disc(0.03, 2.25, 0, 0.42, 8, 0x9ba09f, 0, -1, Math.PI / 8);
         break;
-      case P.BENCH:
-        S.box(0.05, 0.45, 0, 0.45, 0.06, 1.7, WOOD);
-        S.box(-0.2, 0.72, 0, 0.06, 0.36, 1.7, WOOD);
-        for (const k of [-0.7, 0.7]) S.box(0, 0.22, k, 0.42, 0.44, 0.06, DARK, 0, 'b');
-        break;
+      case P.BENCH: drawBench(S); for (const k of [-0.55, 0, 0.55]) solid(0, k, 0.24, 0.48); break;
       case P.BUS:
         S.cyl(0, 0, 0, 2.9, 0.035, 0.035, 4, 0x9aa09f, 0, false);
         S.box(0, 2.5, 0, 0.04, 0.7, 0.42, 0x1f5fa8);
         S.box(0, 2.22, 0, 0.05, 0.1, 0.42, 0xf4f1ea);
         if (v) {
-          S.at(x + Math.sin(ang) * 2.6, y, z + Math.cos(ang) * 2.6, ang);
-          S.box(0, 2.45, 0, 1.6, 0.12, 4, 0x2e3436);
-          for (const k of [-1.9, 1.9]) S.box(-0.65, 1.2, k, 0.1, 2.4, 0.1, 0x2e3436, 0, 'tb');
-          for (const k of [-1.9, 1.9]) S.box(0.65, 1.2, k, 0.1, 2.4, 0.1, 0x2e3436, 0, 'tb');
-          S.quad([-0.7, 0.3, 1.85], [-0.7, 0.3, -1.85], [-0.7, 2.2, -1.85], [-0.7, 2.2, 1.85], 0x9fb9c0, 0, true);
-          S.box(-0.35, 0.5, 0, 0.4, 0.06, 2.4, 0x5b5f5f);
+          const g = v === 2 ? -1 : 1, X = x + sn * 2.6 * g, Z = z + cs * 2.6 * g; // the shelter stands to one side of the pole, the poster at its far end
+          S.at(X, y, Z, ang);
+          S.box(0, 2.45, 0, 1.5, 0.12, 4, 0x2e3436);
+          for (const k of [-1.9, 1.9]) for (const u of [-0.65, 0.65]) S.box(u, 1.2, k, 0.1, 2.4, 0.1, 0x2e3436, 0, 'tb');
+          S.quad([-0.7, 0.3, 1.85], [-0.7, 0.3, -1.85], [-0.7, 2.2, -1.85], [-0.7, 2.2, 1.85], 0x9fb9c0, 9, true);
+          S.quad([-0.6, 0.3, -1.93 * g], [0.6, 0.3, -1.93 * g], [0.6, 2.2, -1.93 * g], [-0.6, 2.2, -1.93 * g], 0x9fb9c0, 9, true);
+          S.box(-0.35, 0.5, -0.3 * g, 0.4, 0.06, 2.4, 0x5b5f5f);
+          for (const k of [-1.2, 0.6]) S.box(-0.35, 0.24, k * g, 0.08, 0.48, 0.08, 0x2e3436, 0, 'tb');
           // A plain poster in the light box, both sides.
-          S.box(0.0, 1.3, 1.95, 1.2, 1.7, 0.08, 0x2e3436);
-          S.box(0.0, 1.55, 1.95, 1.08, 1.06, 0.1, 0x4f7d5a, 8);
-          S.box(0.0, 0.76, 1.95, 1.08, 0.44, 0.1, 0xa89868, 8);
-          S.box(0.0, 1.72, 1.95, 0.5, 0.34, 0.12, 0xa89868, 8);
+          S.box(0.0, 1.3, 1.95 * g, 1.2, 1.7, 0.08, 0x2e3436);
+          S.box(0.0, 1.55, 1.95 * g, 1.08, 1.06, 0.1, 0x4f7d5a, 8);
+          S.box(0.0, 0.76, 1.95 * g, 1.08, 0.44, 0.1, 0xa89868, 8);
+          S.box(0.0, 1.72, 1.95 * g, 0.5, 0.34, 0.12, 0xa89868, 8);
+          for (let k = -1.9; k < 2; k += 0.38) solid(-0.68, (2.6 + k) * g, 0.1, 2.4);
+          for (const u of [-0.45, -0.15, 0.15, 0.45]) solid(u, (2.6 + 1.95) * g, 0.12, 2.2);
         }
         break;
       case P.HYDRANT:
         S.cyl(0, 0, 0, 0.55, 0.13, 0.12, 7, 0xb3372b);
         S.cyl(0, 0, 0.55, 0.72, 0.13, 0.03, 7, 0xb3372b);
+        S.cyl(0, 0, 0, 0.07, 0.19, 0.19, 7, 0x8f2c23);
         S.box(0, 0.42, 0, 0.16, 0.14, 0.42, 0xd9d4c8);
+        solid(0, 0, 0.16, 0.72);
         break;
       case P.DIVVY: {
-        const n = Math.max(6, Math.min(16, v));
+        // Above 63 it stands in the parking lane, with posts at its ends.
+        const lane = v > 63, n = Math.max(6, Math.min(16, v & 63));
         S.box(0, 0.04, 0, 0.9, 0.08, n * 0.9, 0x5d6264, 0, 'b');
         for (let k = 0; k < n; k++) {
           const w = (k - (n - 1) / 2) * 0.9;
           S.box(-0.3, 0.45, w, 0.16, 0.8, 0.14, 0x4b5154, 0, 'b');
-          if ((k * 7 + i) % 4) bike(S, 0.55, w);
+          if ((k * 7 + i) % 4) { bike(S, 0.55, w); solid(0.55, w, 0.3, 1); }
         }
         S.box(-0.2, 1.2, (n / 2) * 0.9 + 0.5, 0.4, 2.4, 0.6, 0x41b6e6, 0, 'b');
+        solid(-0.2, (n / 2) * 0.9 + 0.5, 0.32, 2.4);
+        if (lane) for (const w of [-(n / 2) * 0.9 - 0.7, (n / 2) * 0.9 + 1.1]) for (const u of [0.1, 1.3]) { S.cyl(u, w, 0, 0.95, 0.05, 0.05, 6, 0xeeeae0); S.cyl(u, w, 0.6, 0.78, 0.056, 0.056, 6, 0xd9542b, 0, false); }
         break;
       }
       case P.BIKERACK:
         S.beam([0, 0, -0.35], [0, 0.85, -0.3], 0.05, 0x55595a); S.beam([0, 0.85, -0.3], [0, 0.85, 0.3], 0.05, 0x55595a); S.beam([0, 0.85, 0.3], [0, 0, 0.35], 0.05, 0x55595a);
+        if (i % 5 < 2) { S.at(x + sn * 0.05 + 0.12 * cs, y - 0.02, z + cs * 0.05 - 0.12 * sn, ang + Math.PI / 2); bike(S, 0, 0, [0x7d3b34, 0x3f5d4a, 0x2d3a55, 0x9a8a55, 0x55595a][(i * 7) % 5]); }
+        solid(0, 0, 0.3, 0.9);
         break;
-      case P.BIN: S.cyl(0, 0, 0, 0.95, 0.28, 0.32, 8, 0x37423d); break;
+      case P.BIN: S.cyl(0, 0, 0, 0.95, 0.28, 0.32, 8, 0x37423d); S.cyl(0, 0, 0.9, 1.0, 0.33, 0.33, 8, 0x2a332f); solid(0, 0, 0.32, 1); break;
+      case P.MAILBOX: {
+        const c = 0x24508f, d = 0x1b3f73;
+        for (const u of [-0.2, 0.2]) for (const w of [-0.2, 0.2]) S.box(u, 0.08, w, 0.06, 0.16, 0.06, d, 0, 'tb');
+        S.box(0, 0.6, 0, 0.52, 0.9, 0.5, c, 0, 't');
+        for (let k = 0; k < 5; k++) { // the round top
+          const e = (j: number, w: number) => [Math.cos((j / 5) * Math.PI) * 0.26, 1.05 + Math.sin((j / 5) * Math.PI) * 0.24, w], m = [0, 1.05, 0.25], o = [0, 1.05, -0.25];
+          S.quad(e(k, 0.25), e(k, -0.25), e(k + 1, -0.25), e(k + 1, 0.25), c); S.quad(m, e(k, 0.25), e(k + 1, 0.25), m, c); S.quad(o, e(k + 1, -0.25), e(k, -0.25), o, c);
+        }
+        S.box(0.262, 1.0, 0, 0.02, 0.2, 0.4, d, 0, 'k'); S.box(0.28, 1.08, 0, 0.03, 0.03, 0.24, 0xb9bdc0);
+        S.box(0.262, 0.62, 0, 0.012, 0.14, 0.3, 0xe9e6de, 0, 'k');
+        solid(0, 0, 0.3, 1.25);
+        break;
+      }
       case P.COLUMN:
         S.box(0, v / 20, 0, 0.42, v / 10, 0.14, STEEL, 0, 'tb'); S.box(0, v / 20, 0, 0.14, v / 10, 0.36, STEEL, 0, 'tb');
         S.box(0, 0.15, 0, 0.7, 0.3, 0.7, 0xb0aaa0, 0, 'b');
@@ -112,11 +151,21 @@ function furniture(a: Pack['a'], size: number, H: HeightGrid, S: Shape, posts: P
   }
 }
 
-function bike(S: Shape, x: number, z: number) {
-  const f = 0x5fc3ea;
-  for (const k of [-0.5, 0.5]) S.quad([x + k - 0.3, 0.05, z], [x + k + 0.3, 0.05, z], [x + k + 0.3, 0.65, z], [x + k - 0.3, 0.65, z], 0x2b2e30, 0, true);
-  S.beam([x - 0.5, 0.4, z], [x + 0.05, 0.42, z], 0.06, f); S.beam([x + 0.05, 0.42, z], [x + 0.42, 0.85, z], 0.08, f); S.beam([x - 0.12, 0.4, z], [x - 0.18, 0.95, z], 0.05, f);
-  S.box(x - 0.2, 0.97, z, 0.24, 0.07, 0.14, 0x26282a); S.box(x + 0.4, 1.02, z, 0.06, 0.05, 0.5, 0x26282a);
+/** A bench with its seat 0.48 m high, looking along local x. */
+export function drawBench(S: Shape) {
+  S.box(0.05, 0.45, 0, 0.45, 0.06, 1.7, WOOD);
+  S.box(-0.2, 0.72, 0, 0.06, 0.36, 1.7, WOOD);
+  for (const k of [-0.7, 0.7]) S.box(0, 0.22, k, 0.42, 0.44, 0.06, DARK, 0, 'b');
+}
+
+/** A parked bicycle, 1.6 m long, along local x. */
+function bike(S: Shape, x: number, z: number, f = 0x5fc3ea) {
+  for (const k of [-0.5, 0.5]) for (const d of [1, -1]) {
+    // Two discs, tyre and spokes, seen from the side.
+    for (const [r, h, e] of [[0.33, 0x26282a, 0.012], [0.27, 0x9ba1a3, 0.016]] as const) { const p = (i: number) => [x + k + Math.cos((i / 8) * 6.2832) * r, 0.34 + Math.sin((i / 8) * 6.2832) * r, z + d * e]; for (let i = 1; i < 7; i += 2) { const q = [p(0), p(i), p(i + 1), p(i + 2)]; if (d < 0) q.reverse(); S.quad(q[0], q[1], q[2], q[3], h); } }
+  }
+  S.beam([x - 0.5, 0.36, z], [x + 0.05, 0.38, z], 0.045, f); S.beam([x + 0.05, 0.38, z], [x + 0.4, 0.85, z], 0.06, f); S.beam([x - 0.1, 0.36, z], [x - 0.2, 0.95, z], 0.045, f); S.beam([x - 0.17, 0.8, z], [x + 0.38, 0.86, z], 0.04, f); S.beam([x + 0.5, 0.34, z], [x + 0.38, 1.02, z], 0.045, f);
+  S.box(x - 0.22, 0.97, z, 0.24, 0.07, 0.14, 0x26282a); S.box(x + 0.36, 1.04, z, 0.05, 0.04, 0.5, 0x26282a);
 }
 
 /** Rail lines: rails and ties, plus girders where the line is raised. */
@@ -202,7 +251,7 @@ export function storeys(st: number, rec: number, H: number): number {
 export const doorU = (seed: number, L: number) => Math.min(Math.max(L * (0.2 + 0.15 * ((seed & 255) % 5)), 1.1), L - 1.1);
 
 /** Stoops, wooden back porches, posts under canopies and rooftop boxes. All placed by rule. */
-function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, posts: Posts, steps: number[]) {
+function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, posts: Posts, steps: number[], doors: number[]) {
   const { bp0, pr0, rv0, vxy, vf, pz1, bstyle, bseed, bflag, bfl, bgmed, proof } = a;
   const c = size / 2;
   const rings: { r: Float32Array; x0: number; x1: number; z0: number; z1: number }[] = [];
@@ -216,6 +265,7 @@ function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, posts: P
     rings.push({ r, x0, x1, z0, z1 });
   }
   const taken = (x: number, z: number) => rings.some((q) => x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1 && inRing(q.r, x, z));
+  const bare = (a as unknown as { bare?: Float32Array[] }).bare;
   /** Posts along the edge of a canopy, except where it leans on a building. */
   const canopy = (b: number) => {
     const { r } = rings[b], top = pz1[bp0[b]] * 0.01 - 0.5, n = r.length / 2, mine: number[] = [], wood = top - bgmed[b] * 0.01 < 3.2, col = wood ? 0x7b6750 : 0xcdc8bd, w = wood ? 0.16 : 0.26;
@@ -227,6 +277,7 @@ function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, posts: P
         const t = 0.5 + ((L - 1) * k) / m, x = ax + ux * t + uz * 0.5, z = az + uz * t - ux * 0.5, X = c + x, Z = c + z;
         if (X < 0 || Z < 0 || X > size || Z > size || !inRing(r, x, z) || wall(x, z) || wall(x - uz * 1.1, z + ux * 1.1)) continue;
         const cl = (a.cls as Uint8Array | undefined)?.[Math.min(511, Math.floor(Z * 2)) * 512 + Math.min(511, Math.floor(X * 2))] ?? 0, y = H.at(X, Z), h = top - y;
+        if (bare?.some((q) => inRing(q, X, Z))) continue; // a hand-built place has something else there
         if (cl === 1 || cl === 2 || cl === 23 || h < 1.6 || h > 8.6) continue; // not in a street or on the tracks; the roofs of the L stand on their stations
         if (mine.some((q, o) => o % 2 === 0 && Math.hypot(q - x, mine[o + 1] - z) < 2)) continue;
         mine.push(x, z);
@@ -259,7 +310,14 @@ function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, posts: P
         S.at(X, y, Z, ang);
         S.box(STOOP.landing / 2, h0 / 2 - 0.2, 0, STOOP.landing, h0 + 0.36, STOOP.width, col, 0, 'bk');
         for (let k = 1; k < n; k++) { const h = h0 * (1 - k / n); S.box(STOOP.landing + (k - 0.5) * STOOP.tread, h / 2 - 0.2, 0, STOOP.tread, h + 0.4, STOOP.width - 0.2, col, 0, 'bk'); }
-        steps.push(X, Z, ang, y, h0, n);
+        steps.push(X, Z, ang, y, h0, n); doors.push(X, Z, ang, STOOP.landing + n * STOOP.tread + 0.5);
+      }
+      if (kind === 2 && bflag[b] & 1 && L > 3.4) { // the doors of shops, where the shader for walls draws them (render/glsl.ts, shopfront)
+        const m = Math.max(1, Math.floor(L / 6.5)), w = L / m;
+        for (let k = 1; k <= m && w > 3.4; k++) {
+          const X = c + ax + ux * (k * w - 1.1), Z = c + az + uz * (k * w - 1.1), o = (a.cls as Uint8Array | undefined)?.[Math.min(511, Math.max(0, Math.floor((Z + nz * 0.9) * 2))) * 512 + Math.min(511, Math.max(0, Math.floor((X + nx * 0.9) * 2)))] ?? 0;
+          if (o === 6 || o === 7 || o === 25) doors.push(X, Z, ang, 0.9);
+        }
       }
       if (kind === 3 && !porch && !(bflag[b] & 8) && lv >= 2 && L > 4.4 && proof[q] < 0 && (st === STYLE.BRICK || st === STYLE.GREYSTONE || st === STYLE.COURTYARD) && (sd * 37) % 10 < 7) {
         const w = Math.min(L - 0.8, 4.6), D = 1.9, mx = ax + dx / 2, mz = az + dz / 2;

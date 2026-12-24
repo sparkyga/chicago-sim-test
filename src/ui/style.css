@@ -62,7 +62,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .arrive span { font-weight: 600; font-size: 17px; }
 .arrive em { font: 700 17px/1.4 var(--body); color: var(--flag-blue); }
 @keyframes arrive { from { opacity: 0; transform: translate(-50%, 16px); } }
-@media (prefers-reduced-motion: reduce) { .note, .arrive { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .note, .arrive, .song span { animation: none; } }
 
 .debug { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); margin: 0; padding: 8px 10px 6px; font: 400 13px/1.5 ui-monospace, Menlo, Consolas, monospace; background: #f7f5eee6; border-radius: 4px; pointer-events: none; white-space: pre; }
 .debug[hidden] { display: none; }
@@ -89,6 +89,8 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .bar { height: 5px; border-radius: 3px; background: #f7f5ee33; overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--flag-blue); transform-origin: left; transition: transform .5s ease-out; }
 .next { font-size: 12.5px; line-height: 1.3; opacity: .92; }
+.song span { display: block; font-weight: 600; font-size: 14px; color: var(--paper); text-shadow: 0 1px 3px #17252fee, 0 0 10px #17252fb0; animation: rise .6s ease-out; transition: opacity .4s; }
+.song .out { opacity: 0; }
 .gains { display: grid; gap: 3px; font-weight: 600; font-size: 14px; text-shadow: 0 1px 3px #17252fee, 0 0 10px #17252fb0; }
 .gains div { animation: rise .25s ease-out; transition: opacity .35s; }
 .gains .out { opacity: 0; }
@@ -314,6 +316,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .slide output { min-width: 3.4em; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
 .fine { font-size: 13.5px; max-width: 60ch; margin: 16px 0 0; }
 .tip { margin: 0 0 9px; max-width: 46ch; }
+.tip.under { margin: 9px 0 0; }
 .keysdl { display: grid; grid-template-columns: auto 1fr; gap: 9px 16px; margin: 0; align-items: center; }
 .keysdl dt { display: flex; gap: 3px; }
 .keysdl dt kbd, .help kbd { box-shadow: inset 0 0 0 1px #17252f40, inset 0 -2px 0 #17252f2e; background: #fff; }
@@ -365,6 +368,15 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .ring button.locked { opacity: .45; }
 .ring svg { width: 34px; height: 34px; }
 .hub { position: absolute; left: 50%; top: 50%; width: 156px; transform: translate(-50%, -50%); text-align: center; font: 700 25px/1.05 var(--display); text-wrap: balance; }
+/* More than ten: a dot for every page below the name, and on phones two arrows in the corners beside the ring. */
+.leaves { position: absolute; left: 50%; top: calc(50% + 40px); transform: translateX(-50%); display: flex; align-items: center; gap: 6px; }
+.leaves i { width: 6px; height: 6px; border-radius: 50%; background: #f7f5ee59; }
+.leaves .here { background: var(--paper); }
+.leaves kbd { margin-left: 4px; }
+.ring .turn { display: none; }
+.is-touch .ring .turn { display: grid; left: 0; top: auto; bottom: 0; width: 52px; height: 52px; margin: 0; background: #17252fcc; transform: none; }
+.is-touch .ring .onward { left: auto; right: 0; }
+.ring .turn[hidden] { display: none; }
 
 /* ---- phones and tablets ---- */
 .touch { position: absolute; inset: 0; pointer-events: none; }
@@ -373,7 +385,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .stick i { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px; border-radius: 50%; background: #f7f5eed9; box-shadow: 0 1px 5px #17252f66; }
 .pads { position: absolute; right: calc(16px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); width: 224px; display: flex; flex-flow: row-reverse wrap-reverse; gap: 10px; align-items: center; }
 .pads button { appearance: none; width: 66px; height: 66px; border-radius: 50%; border: 2px solid #f7f5ee8c; background: #17252f8c; color: var(--paper); font-weight: 700; font-size: 13.5px; line-height: 1.05; padding: 3px 2px 0; pointer-events: auto; touch-action: none; display: grid; place-items: center; text-align: center; }
-.pads .long { font-size: 11.5px; }
+.pads .many { font-size: 11.5px; }
 .pads .big { width: 84px; height: 84px; font-size: 16px; }
 .pads .down { background: #f7f5eee6; color: var(--ink); }
 .pads .on { background: var(--flag-blue); border-color: var(--flag-blue); color: var(--ink); }
@@ -398,6 +410,8 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .is-touch .xprow b { font-size: 15px; }
 .is-touch .slot svg { width: 20px; height: 9px; }
 .is-touch .next { display: none; }
+.is-touch .song { order: 8; width: max-content; max-width: 60vw; }
+.is-touch .song span { font-size: 13px; }
 .is-touch .gains { order: 9; font-size: 13px; width: max-content; max-width: 60vw; }
 .is-touch .tr { right: calc(var(--edge) + env(safe-area-inset-right)); top: calc(var(--edge) + env(safe-area-inset-top)); }
 .is-touch .live { width: auto; padding: 6px 11px 4px; pointer-events: auto; }
@@ -496,6 +510,11 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .is-touch.playing .hud :is(.mini, .xp, .topkeys, .tl) { display: none; }
 .is-touch.playing .br { top: calc(var(--edge) + env(safe-area-inset-top)); right: auto; left: calc(var(--edge) + env(safe-area-inset-left)); justify-items: start; }
 .is-touch.playing .bl { top: calc(var(--edge) + 66px + env(safe-area-inset-top)); }
+.is-touch.playing .ridenote { text-align: left; }
+/* While somebody teaches from across the net, what they say stands at the upper edge, one line at a time: the player and the ball stay in sight. */
+body.coached .hud:has(.ride:not([hidden])) .mid { bottom: auto; top: calc(18px + env(safe-area-inset-top)); }
+body.is-touch.coached .hud:has(.ride:not([hidden])) .mid { top: calc(var(--edge) + 70px + env(safe-area-inset-top)); left: 14px; right: 14px; }
+.coached .note:not(.speech), .coached .speech:has(~ .speech) { display: none; }
 /* One thing at a time on a small screen. With five buttons or more, a title takes the place of the panel for its few seconds. */
 .is-touch .hud:has(.pads > :nth-child(5)):has(.arrive:not([hidden])) .br { visibility: hidden; }
 .is-touch .hud:has(.live.open) :is(.topkeys, .br) { visibility: hidden; }
@@ -531,6 +550,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 /* The same with the bars of a browser. */
 @media (orientation: landscape) and (max-height: 320px) {
   .is-touch .ring { --r: 95px; width: 272px; height: 272px; }
+  .is-touch .ring .turn { width: 44px; height: 44px; }
   .is-touch .ask { max-height: calc(100vh - 24px); padding: 8px 12px; gap: 4px; }
   .is-touch .answers button { min-height: 38px; }
   .is-touch .answers .leave { min-height: 32px; }

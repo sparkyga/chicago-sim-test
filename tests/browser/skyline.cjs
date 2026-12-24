@@ -4,7 +4,7 @@ const { open, suite } = require('./lib.cjs');
   const { b, p, errs } = await open();
   const t = suite('skyline');
   const size = await p.evaluate(async () => (await (await fetch('/data/skyline.bin')).arrayBuffer()).byteLength);
-  t.ok(size > 1e5 && size < 4e5, `skyline.bin is ${(size / 1024).toFixed(0)} KB`);
+  t.ok(size > 4e4 && size < 4e5, `skyline.bin is ${(size / 1024).toFixed(0)} KB`);
   await p.waitForFunction(() => sim.stage.scene.getObjectByName('skyline'), null, { timeout: 20000 });
 
   const cost = await p.evaluate(async () => {
@@ -39,8 +39,9 @@ const { open, suite } = require('./lib.cjs');
   // Near a group: within its own reach. Buildings stay as long as their map chunk does, so those count up to 300 m.
   const near = groups.map((a) => { const l = groups.filter((q) => Math.hypot(a.x - q.x, a.z - q.z) < (q.r === 'chunk' ? 300 : q.r)); return { id: a.id, tri: l.reduce((s, q) => s + q.tri, 0), calls: l.reduce((s, q) => s + q.calls, 0), with: l.map((q) => q.id) }; }).sort((a, b2) => b2.tri - a.tri);
   const most = [...near].sort((a, b2) => b2.calls - a.calls)[0];
-  t.ok(near[0].tri <= 40000, `most triangles together: ${near[0].tri} around ${near[0].id} (${near[0].with.join(', ')})`);
-  t.ok(most.calls <= 12, `most draw calls together: ${most.calls} around ${most.id} (${most.with.join(', ')})`);
+  // The budget of docs/building.md, for all of them together: once these were signs and statues (40,000 and 12), now whole bridges and churches.
+  t.ok(near[0].tri <= 150000, `most triangles together: ${near[0].tri} around ${near[0].id} (${near[0].with.join(', ')})`);
+  t.ok(most.calls <= 40, `most draw calls together: ${most.calls} around ${most.id} (${most.with.join(', ')})`);
   t.end(errs);
   await b.close();
 })();

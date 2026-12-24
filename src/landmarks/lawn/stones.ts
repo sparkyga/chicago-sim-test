@@ -152,6 +152,7 @@ export function stones(g: Game, kit: Kit) {
         a.keys = st === 'over' ? [key('Space', 'Space', 'Again'), key('KeyE', 'E', 'Leave')] : [key('Space', 'Space', 'Throw'), key('KeyE', 'E', 'Leave'), key('KeyV', 'V', 'View'), ...(swaps && !ice ? [key('KeyC', 'C', 'Another stone')] : []), ...(g.hud.touch ? [] : [key('KeyA', 'A D', 'Aim'), key('KeyW', 'W S', 'Lean')])];
         if (kit.viewKey()) { eyes = !eyes; cut = true; }
         if (I.hit('KeyE') && (st !== 'over' || wait > 0.6)) { I.eat('KeyE'); kit.stop(); return; }
+        if (frozen(p) !== ice) { kit.stop(); g.hud.say(ice ? 'The ice has gone, and the game with it.' : 'The water has frozen over. Stones sound different now.', 5); return; } // another season was chosen in the settings
         kit.feet(p.x, p.z, Y);
         if (st === 'over') { me.update(dt); P.yaw = dir; P.pitch = 0; if (I.hit('Space')) { I.eat('Space'); if (wait > 0.6) again(); } return; }
 

@@ -4,7 +4,10 @@ import { M, sign, solid } from '../../game/art';
 import { Builder } from '../../game/builder';
 import type { Game } from '../../game/game';
 import type { Local } from '../../game/locals';
+import { drawn } from '../../anim/gestures';
 import { DOING, drift, Sketch } from '../../anim/modes';
+import { B as B3, Body } from '../../anim/rig';
+import type { Dogs } from '../animals/dogs';
 import { Shape } from '../../world/build/shape';
 
 /** What the neighbors hold or have beside them. */
@@ -19,36 +22,9 @@ function follow(g: Game, l: Local, o: THREE.Object3D) {
 }
 /** A pose that is filled again for whoever needs one. */
 const K = new Sketch();
+/** Height of the chest bone of somebody who stands. */
+const CHEST = (() => { const b = new Body(); b.rest(); b.solve(); return b.p[B3.chest * 3 + 1]; })();
 const far = (g: Game, l: Local) => Math.hypot(g.player.x - l.x, g.player.z - l.z);
-
-/** Binoculars: up for a while, down for a while, and down when someone comes close. */
-export function glasses(g: Game, l: Local) {
-  g.sites.add({ id: l.id, x: l.x, z: l.z, r: R, build() {
-    const S = new Shape(), C = 0x25292b, root = new THREE.Group();
-    for (const s of [1, -1]) { S.tube([[-0.045, 0, s * 0.036], [0.02, 0, s * 0.038], [0.095, 0, s * 0.043]], [0.021, 0.024, 0.034], 9, C); S.disc(0.098, 0, s * 0.043, 0.027, 9, 0x5a6f8a, M.GLASS); }
-    S.box(0.012, 0.006, 0, 0.055, 0.024, 0.045, C);
-    const band = new Shape(), m = solid(S);
-    for (const s of [1, -1]) band.tube([[0.15, 1.24, s * 0.04], [0.135, 1.33, s * 0.07], [0.04, 1.435, s * 0.085]], [0.007, 0.007, 0.007], 5, 0x3a3128);
-    const strap = solid(band);
-    root.add(m, strap);
-    let t = 6, k = 1, up = true;
-    // Both hands around the tubes, elbows out, and quite still.
-    const watching = (time: number) => { K.rest(); DOING.stand(K, time, 0.021, 0); const p = K.p; p.face = 0; p.look = -0.05; p.tilt = 0; p.lean = -0.01; p.hip[2] *= 0.4; for (const i of [0, 1] as const) { const s = i ? -1 : 1; K.hand(i, 0.205, 1.525, s * 0.085).bend(i, 0.05, -1, s * 0.75).palm(i, -0.35, 0.35, -s).tips(i, 0.3, 1, -s * 0.35); p.grip[i] = 0.6; } return p; };
-    // Down on the strap, one hand still on them.
-    const resting = (time: number) => { K.rest(); DOING.stand(K, time, 0.021, 0); const p = K.p; p.look = 0.02; p.face = 0.5 * drift(time * 0.6, 0.3); K.hand(0, 0.19, 1.14, 0.075).bend(0, -0.35, -1, 0.5).palm(0, -0.6, 0, -1).tips(0, 0.35, 0.75, -0.75); p.grip[0] = 0.55; return p; };
-    return { root, update(dt) {
-      const q = follow(g, l, root);
-      if (!q || !dt) return;
-      if ((t -= dt) < 0) { up = !up; t = up ? 8 + 6 * Math.random() : 3 + 3 * Math.random(); }
-      if (far(g, l) < 5.5) { up = false; t = Math.max(t, 2.5); }
-      l.mode = 'stand'; l.pose = up ? watching : resting;
-      k += ((up && q.pose === watching ? 1 : 0) - k) * (1 - Math.exp(-9 * dt));
-      m.position.set(0.165 + 0.012 * k, 1.21 + 0.38 * k, 0);
-      m.rotation.z = -1.35 * (1 - k);
-      strap.visible = k < 0.25;
-    } };
-  } });
-}
 
 /** Stone table with a board, two stools, and a game that nobody is winning. */
 export function chesstable(g: Game, l: Local) {
@@ -102,24 +78,23 @@ export function accordion(g: Game, l: Local) {
     const root = B.group(box);
     B.post(cx, cz, 0.24, 0, 0.3);
     let bar = 0, wait = 1, open = 0.13, to = 0.13;
-    // The hands go along with the bellows, the right one over the keys. He rocks a little with the tune.
-    l.pose = (time) => {
-      K.rest(); DOING.stand(K, time, 0.021, 0);
-      const p = K.p, w = Math.sin((time * Math.PI) / (3 * BEAT)), keys = 0.012 * Math.sin(time * 9.3) * Math.sin(time * 2.1);
-      p.hip[2] = 0.028 * w; p.hips[2] = -0.055 * w; p.chest[2] = 0.05 * w; p.tilt = 0.07 * w; p.face = 0.12 * w; p.look = 0.22 + 0.06 * Math.sin(time * 0.7); p.lean = -0.03;
-      K.hand(0, 0.285, 1.13 + keys * 2, open / 2 + 0.185).bend(0, -0.35, -1, 0.85).palm(0, -0.25, 0, -1).tips(0, 0.55, 0.45 + keys * 8, -0.7); p.grip[0] = 0.4;
-      K.hand(1, 0.235, 1.16, -open / 2 - 0.105).bend(1, -0.4, -1, -0.8).palm(1, 0, 0, 1).tips(1, 1, 0.12, 0.25); p.grip[1] = 0.3;
-      return p;
-    };
+    // The hands go along with the bellows, the right one over the keys. He rocks a little with the tune. While he talks the bellows are shut, and the right hand is free.
+    const keep = (p: Sketch) => { p.hand(1, 0.235, 1.16, -open / 2 - 0.105).bend(1, -0.4, -1, -0.8).palm(1, 0, 0, 1).tips(1, 1, 0.12, 0.25); p.p.grip[1] = 0.3; };
+    const work = drawn((S, time) => {
+      const p = S.p, w = Math.sin((time * Math.PI) / (3 * BEAT)), keys = 0.012 * Math.sin(time * 9.3) * Math.sin(time * 2.1), far = 0.5 + 0.5 * drift(time * 0.23, 0.6);
+      p.hip[2] = 0.028 * w; p.hips[2] = -0.055 * w; p.chest[2] = 0.05 * w; p.tilt = 0.07 * w; p.face = 0.12 * w - 0.35 * far; p.look = 0.3 * (1 - far) - 0.02 + 0.06 * Math.sin(time * 0.7); p.lean = -0.03;
+      S.hand(0, 0.285, 1.13 + keys * 2, open / 2 + 0.185).bend(0, -0.35, -1, 0.85).palm(0, -0.25, 0, -1).tips(0, 0.55, 0.45 + keys * 8, -0.7); p.grip[0] = 0.4; keep(S);
+    });
+    l.does = { work, still: drawn((S) => { S.p.lean = -0.02; keep(S); }), free: 'right' };
     root.remove(box);
     const both = new THREE.Group();
     both.add(root, box);
     return { root: both, solids: B.solids, update(dt) {
       const q = follow(g, l, box);
       if (!q) return;
-      box.translateX(0.27 * q.scale); box.position.y += 1.15 * q.scale; // before his chest
+      if (g.locals.onBone(l, B3.chest, box)) { box.translateX(0.27 * q.scale); box.translateY((1.15 - CHEST) * q.scale); } else { box.translateX(0.27 * q.scale); box.position.y += 1.15 * q.scale; } // before his chest
       // Not while he talks, not for an empty street, and with a rest after each round.
-      const d = far(g, l), on = q.mode === 'carry' && g.input.active;
+      const d = far(g, l), on = g.locals.clockOf(l) >= 0 && g.input.active;
       if ((wait -= dt) < 0) {
         wait += 3 * BEAT;
         if (!on || d > 34) { wait = 1.5; bar = 0; to = 0.12; } else if (bar >= TUNE.length) { bar = 0; wait = 11 + 6 * Math.random(); to = 0.12; } else { play(bar); to = bar % 2 ? 0.1 : 0.21; bar++; }
@@ -138,47 +113,14 @@ export function accordion(g: Game, l: Local) {
   } });
 }
 
-/** A small dog who was white once, on a leash. */
-export function biscuit(g: Game, l: Local) {
+/** A small dog who was white once, on a leash. He is one of the dogs in animals/dogs.ts; here is the hand that holds him. */
+export function biscuit(g: Game & { animals?: { dogs: Dogs } }, l: Local) {
   l.pose = (time) => { K.rest(); DOING.stand(K, time, 0.021, 0); K.hand(1, 0.13, 0.93 + 0.008 * Math.sin(time * 1.3), -0.25); K.p.grip[1] = 0.95; return K.p; }; // the leash
+  const palm = (out: THREE.Vector3) => { g.locals.hand(l, 1, out); };
   g.sites.add({ id: l.id, x: l.x, z: l.z, r: R, build() {
-    const x = l.x - 0.45, z = l.z + 1.15, y = g.world.surface(x, z).y, a = Math.PI - 0.35, B = new Builder(x, y, z, a), D = B.draw, fur = 0xcdb48c, dark = 0xa98f68;
-    // Body, legs and collar, 0.36 m at the shoulder.
-    D.tube([[-0.2, 0.27, 0], [-0.1, 0.285, 0], [0.06, 0.28, 0], [0.17, 0.31, 0], [0.22, 0.36, 0]], [0.06, 0.098, 0.105, 0.095, 0.062], 9, fur);
-    for (const [px, s] of [[0.13, 1], [0.13, -1], [-0.15, 1], [-0.15, -1]]) { D.tube([[px, 0.25, s * 0.062], [px - (px < 0 ? 0.02 : 0), 0.12, s * 0.066], [px + 0.005, 0.02, s * 0.066]], [0.036, 0.024, 0.021], 6, fur); D.ball(px + 0.02, 0.02, s * 0.066, 0.034, 0.02, 0.024, 6, dark); }
-    D.tube([[0.195, 0.335, 0], [0.225, 0.365, 0]], [0.072, 0.07], 9, 0xb5342c);
-    const head = new Shape(), tail = new Shape();
-    head.ball(0.02, 0.04, 0, 0.074, 0.068, 0.066, 9, fur); head.tube([[0.06, 0.03, 0], [0.13, 0.015, 0]], [0.04, 0.028], 7, fur); head.ball(0.14, 0.024, 0, 0.014, 0.012, 0.015, 6, 0x1f1a19);
-    for (const s of [1, -1]) { head.ball(0.068, 0.062, s * 0.034, 0.008, 0.009, 0.008, 5, 0x1f1a19); head.tube([[0, 0.092, s * 0.045], [-0.008, 0.075, s * 0.075], [0.004, 0.02, s * 0.085]], [[0.02, 0.012], [0.03, 0.012], [0.014, 0.008]], 6, dark); }
-    tail.tube([[0, 0, 0], [-0.05, 0.08, 0], [-0.045, 0.16, 0]], [0.026, 0.024, 0.01], 6, fur);
-    const H = solid(head), T = solid(tail), leash = new THREE.Mesh(STRAP, solidMaterial());
-    H.position.set(0.24, 0.41, 0); T.position.set(-0.21, 0.31, 0);
-    const root = new THREE.Group();
-    root.add(B.group(H, T), leash);
-    B.post(0, 0, 0.24, 0, 0.45);
-    const neck = B.world(0.2, 0.42, 0), from = new THREE.Vector3(), to = new THREE.Vector3(...neck), up = new THREE.Vector3(0, 1, 0);
-    let t = 0, turn = 0, nod = 0;
-    return { root, solids: B.solids, update(dt) {
-      t += dt;
-      const P = g.player, d = far(g, l), near = d < 7, q = g.locals.figure(l);
-      root.visible = !!q;
-      T.rotation.x = Math.sin(t * (near ? 13 : 5)) * (near ? 0.55 : 0.22);
-      let k = near ? Math.atan2(P.x - x, P.z - z) - Math.PI / 2 - a : Math.sin(t * 0.31) * 0.7;
-      k = ((k + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-      const f = 1 - Math.exp(-4 * dt);
-      turn += (Math.max(-1.1, Math.min(1.1, k)) - turn) * f; nod += ((near ? 0.32 : 0.02) - nod) * f;
-      H.rotation.set(0, turn, nod, 'YXZ');
-      if (!q) return;
-      g.locals.hand(l, 1, from);
-      leash.position.addVectors(from, to).multiplyScalar(0.5);
-      leash.scale.set(1, from.distanceTo(to), 1);
-      leash.quaternion.setFromUnitVectors(up, from.sub(to).normalize());
-    } };
+    return { root: new THREE.Group(), update() { const q = g.locals.figure(l); if (q) g.animals?.dogs.post(l.id, q, 'terrier', 0, -1, palm); } };
   } });
 }
-const STRAP = new THREE.CylinderGeometry(0.008, 0.008, 1, 5);
-let red: THREE.MeshLambertMaterial | null = null;
-const solidMaterial = () => (red ??= new THREE.MeshLambertMaterial({ color: 0x9c3630 }));
 
 /** A cart of books at a dollar each. */
 export function bookcart(g: Game, l: Local) {

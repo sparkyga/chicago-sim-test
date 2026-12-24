@@ -22,12 +22,14 @@ export class Ambience {
   private flash = 0;
   /** Where the next gull calls from, if one is about. Set by the animals. */
   caller: () => { x: number; z: number } | null = () => null;
+  /** 1: nothing is heard but the lake. For a moment that needs it; whoever sets it puts it back to 0. */
+  hush = 0;
   /** Levels of the running loops, for tests. */
   readonly level: Record<string, number> = {};
 
   constructor(private g: Game) {}
 
-  private loop(name: Parameters<typeof audio.loop>[0], v: number, pitch = 1) { this.level[name] = v; audio.loop(name, v, pitch); }
+  private loop(name: Parameters<typeof audio.loop>[0], v: number, pitch = 1) { if (name !== 'surf') v *= 1 - this.hush; this.level[name] = v; audio.loop(name, v, pitch); }
 
   update(dt: number) {
     if (!(dt > 0) || !audio.on) return;
@@ -51,7 +53,7 @@ export class Ambience {
     this.loop('cicadas', bugs * (day && sun < 38 && this.month >= 7 ? 1 : 0) * 0.022);
 
     this.thunder();
-    if (room && room.keep < 0.9) return;
+    if ((room && room.keep < 0.9) || this.hush > 0.5) return;
     // Birds: most at dawn, fewer in rain, a handful in winter.
     if ((this.bird -= dt * (0.15 + now.green * 1.5) * (sun > -5 && sun < 9 && this.hour < 12 ? 2.4 : 1)) < 0) {
       this.bird = rnd(3.5, 11);
@@ -64,20 +66,27 @@ export class Ambience {
 
   /** What lies around, from the map of surfaces. */
   private sense(x: number, z: number) {
-    const W = this.g.world, t = this.g.stage.conditions.time;
-    let lake = 1e9, street = 0, fast = 0, green = 0, w = 0;
+    const t = this.g.stage.conditions.time, { lake, street, fast, green } = this.around(x, z);
+    this.to = { lake, street, fast, green };
+    this.hour = chicagoHour(t);
+    this.month = t.getUTCMonth() + 1;
+  }
+
+  /** Nearness of the open lake and of the river, share of streets, expressway, green and parks, all 0 to 1. The lawns of houses are green but no park. */
+  around(x: number, z: number) {
+    const W = this.g.world;
+    let lake = 1e9, river = 1e9, street = 0, fast = 0, green = 0, lawn = 0, w = 0;
     if (W.classAt(x, z) === C.LAKE && W.open(x, z) > 0.35) lake = 0;
     RINGS.forEach((r, j) => {
       for (let i = 0; i < AROUND; i++) {
         const a = ((i + j * 0.37) / AROUND) * Math.PI * 2, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r, c = W.classAt(px, pz), v = 1 / (1 + r / 60);
         if (c === C.LAKE && r < lake && W.open(px, pz) > 0.35) lake = r;
+        if (c === C.RIVER && r < river) river = r;
         w += v;
-        if (c === C.STREET || c === C.PAINT_WHITE || c === C.PAINT_YELLOW) street += v; else if (c === C.HIGHWAY) fast += v; else if (GREEN.has(c)) green += v;
+        if (c === C.STREET || c === C.PAINT_WHITE || c === C.PAINT_YELLOW) street += v; else if (c === C.HIGHWAY) fast += v; else if (GREEN.has(c)) { green += v; if (c === C.LAWN) lawn += v; }
       }
     });
-    this.to = { lake: Math.max(0, 1 - lake / 250), street: Math.min(1, (street / w) * 2.6), fast: Math.min(1, (fast / w) * 3), green: Math.min(1, (green / w) * 1.5) };
-    this.hour = chicagoHour(t);
-    this.month = t.getUTCMonth() + 1;
+    return { lake: Math.max(0, 1 - lake / 250), river: Math.max(0, 1 - river / 160), street: Math.min(1, (street / w) * 2.6), fast: Math.min(1, (fast / w) * 3), green: Math.min(1, (green / w) * 1.5), park: Math.min(1, ((green - lawn) / w) * 1.8) };
   }
 
   /** A few notes from somewhere nearby. */

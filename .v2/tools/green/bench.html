@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;overflow:hidden}</style><div id="app"></div>
+<script type="module">
+// Only trees, light, sky and a plain floor. Driven by bench.cjs.
+import * as THREE from 'three';
+import { Stage } from '/src/render/stage.ts';
+import { Grove } from '/src/render/grove.ts';
+import { DEFAULTS } from '/src/core/settings.ts';
+import { groundMaterial } from '/src/render/materials.ts';
+import { U } from '/src/render/materials.ts';
+U.uAux.value = new THREE.DataTexture(new Uint8Array(4), 1, 1); U.uAux.value.needsUpdate = true; U.uGrid.value.set(-512, -512, 256, 4);
+const stage = new Stage(document.getElementById('app'), { ...DEFAULTS, renderScale: 1, shadows: true });
+const g = new THREE.PlaneGeometry(3000, 3000).rotateX(-Math.PI / 2); g.setAttribute('cls', new THREE.BufferAttribute(new Float32Array(4).fill(11), 1));
+const f = new THREE.Mesh(g, groundMaterial()); f.receiveShadow = true; stage.scene.add(f);
+const grove = new Grove(); stage.scene.add(grove.root);
+stage.before.push((cam, reach) => grove.update(cam, stage.air.yearday, false, reach, innerHeight));
+// list: [species, x, z, radius, height, turn]
+window.show = (list, cam, time, q = {}) => {
+  const m = new Float32Array(list.length * 16), k = new Uint8Array(list.length);
+  list.forEach(([s, x, z, r, h, a = 0], i) => { k[i] = s; m.set([Math.cos(a) * r, 0, -Math.sin(a) * r, 0, 0, h, 0, 0, Math.sin(a) * r, 0, Math.cos(a) * r, 0, x, 0, z, 1], i * 16); });
+  grove.add(1, m, k, 0, 0);
+  stage.conditions = { cloud: 0.18, rain: 0, snow: 0, snowCover: 0, wet: 0, visibility: 16000, wind: [2.4, 0.8], thunder: false, time: new Date(time), ...q };
+  const [x, y, z, yaw, pitch] = cam; stage.camera.position.set(x, y, z); stage.camera.rotation.set(pitch, yaw, 0);
+  stage.render(0, y); const r = stage.renderer.info.render; return [r.calls, r.triangles];
+};
+window.ready = true;
+</script>

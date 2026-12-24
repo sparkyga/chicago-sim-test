@@ -188,7 +188,7 @@ export function* solids(B: Builder): Generator<void> {
   // ---- fern room ----
   for (const w of FERN.ways) for (let i = 1; i < w.length; i++) { const a = w[i - 1], b = w[i], p = up(a[0], a[2], a[1]), q = up(b[0], b[2], b[1]); W.ramp(p[0], p[1], p[2], q[0], q[1], q[2], FERN.half * 2 + 0.1, 0.25); }
   for (const w of [...FERN.ways, ...FERN.stairs]) for (const n of w) { const p = up(n[0], n[2], n[1]); W.poly(Array.from({ length: 8 }, (_, i): [number, number] => [p[0] + cos(i * PI / 4) * 0.98, p[2] + sin(i * PI / 4) * 0.98]), p[1] - 0.004, 0.25); }
-  for (const [a, b] of FERN.stairs) { const p = up(a[0], a[2], a[1]), q = up(b[0], b[2], b[1]); W.ramp(p[0], p[1], p[2], q[0], q[1], q[2], FERN.half * 2, 0.25); }
+  for (const [a, b] of FERN.stairs) { const p = up(a[0], a[2], a[1]), q = up(b[0], b[2], b[1]); W.ramp(p[0], p[1], p[2], q[0], q[1], q[2], FERN.half * 2, 0.25, undefined, Math.round((a[2] - b[2]) / 0.165)); }
   { const it = bankHeights(); let r = it.next(); while (!r.done) r = it.next(); let n = 0; for (const [a, b, c, d] of banks(r.value)) { quad(a[2], b[2], c[2], d[2], 0.3); if (++n % 500 === 0) yield; } }
   yield;
   // Under the low edges of the roof there is no room to stand.

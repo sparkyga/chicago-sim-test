@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>pinball art</title><style>body{margin:0;background:#333}canvas{display:block}</style><div id="row" style="display:flex;gap:8px"></div>
+<script type="module">
+import '/src/ui/style.css';
+import { field, lamps, apron, TIN, SHEET } from '/src/landmarks/pinball/art.ts';
+import { WIDE, LONG, LAMPS } from '/src/landmarks/pinball/table.ts';
+const q = new URLSearchParams(location.search), k = Number(q.get('k') ?? 1.5), row = document.getElementById('row');
+await Promise.all(['700', '800', '900'].map((w) => document.fonts.load(`${w} 40px "Big Shoulders Variable"`)));
+const make = (w, h) => { const e = document.createElement('canvas'); e.width = w; e.height = h; row.append(e); return e.getContext('2d'); };
+if (q.has('field')) { const c = make(WIDE * k, LONG * k); field(c, k); if (q.has('lit')) { const s = document.createElement('canvas'); s.width = s.height = SHEET.size; const at = lamps(s.getContext('2d')); c.globalCompositeOperation = 'lighter'; for (const l of LAMPS) { const [a, b, d, e] = at.get(l.id), m = l.r / 0.27 / 2; c.drawImage(s, a * 1024, (1 - e) * 1024, (d - a) * 1024, (e - b) * 1024, (l.x - m) * k, (LONG - l.y - m) * k, m * 2 * k, m * 2 * k); } } }
+if (q.has('lamps')) { const c = make(1024, 1024); c.canvas.style.background = '#554433'; lamps(c); }
+if (q.has('apron')) apron(make(TIN.w * k, TIN.h * k), k);
+window.done = true;
+</script>

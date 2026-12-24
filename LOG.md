@@ -58,13 +58,11 @@ Wrong or approximate:
   The laser sees the top of a crown, not the trunk. Trunks that would stand in a road, in a wall or against one
   were moved to the nearest lawn or curb. About 9,000 returns over roofs and expressways had no such spot and were left out.
 - 59 buildings stand on only part of the city's outline. The rest of the outline was open ground when the LiDAR was flown.
-- Here and there a curb has a hole the size of a hand, for example across the street from the Biograph Theater.
 - The surveyed ground has holes beside some bridge ends. 36 plates of pavement cover them. Their outer edges have no railing.
 - Traffic signals all share one 60-second cycle.
 - Depths of the lake, river and harbors are made up. Beaches shelve, everything else drops off.
 - The pedestrian tunnels under DuSable Lake Shore Drive are not modelled. Use a bridge or a crosswalk. Where a path dips
   toward one, such as at the Chess Pavilion, the edge of the pavement is ragged.
-- A railing can block the point where stairs meet a footbridge. You can jump it.
 - Land outside the map is a made-up street pattern with no buildings beyond about 125 m.
 - Frame rate was not measured on a real graphics card. The machine this was built on has none.
 
@@ -83,7 +81,6 @@ Wrong or approximate:
 
 - Vehicles follow simple rules, not real physics. They do not tip over, take damage or run out of fuel.
 - The ceiling is a game rule. The tallest building on the map reaches 249 m.
-- Coming back to the game puts you on the ground, even if you left it on an L platform or a roof.
 - One personal vehicle at a time. Calling another one, a teleport, or walking 180 m away removes the old one.
 - Boats can beach anywhere the water ends. Docks have no moorings.
 - Cars, the bus and the helicopter treat fences and railings as walls, and drive through hedges and small signs.
@@ -187,6 +184,32 @@ Tested: 7 data checks, 21 suites in which a simulated player walks, rides, jumps
 (267 checks), and 59 suites in a real browser, as a desktop and as an emulated phone (about 670 checks). AI agents played
 it as users would and wrote down more than 120 faults. Those are repaired or listed above. An hour of simulated travel did
 not make the page use more memory.
+
+## Version 2: the city goes on past the edge
+
+Built: past the line the real city goes on to the horizon. First 370 m in full detail, like the map itself. Then 36,900
+single houses with their real outlines, heights and roofs up to about 2.5 km from the map, 106,000 rows of houses and
+128,000 clumps of trees up to 11 km, streets, parks, rivers, rail yards, bridges and the real shore as ground, and 682 towers
+downtown with their setbacks. At night 113,000 street lamps, cars on the expressways, lit windows and red lamps on
+the towers. The big map and the minimap show the same city, paler outside the line.
+
+Wrong or approximate:
+
+- Heights come from the 2017 laser survey for 301,000 of 317,000 buildings. For the rest they are guessed from use and size,
+  or come from the map. What was built since 2017 has a height only if the map gives one.
+- Farther than about 2.5 km from the map houses are not drawn one by one. Houses that stand close together become one block with
+  the average height; lots, colours, windows and pitched roofs are painted on it by rule. Blocks and house lots do not line up exactly.
+- Seen from the street, blocks end about 2.8 km away and from the air 7.6 km (on phones 1.5 and 3.4 km). Beyond that there
+  are only buildings over 12.5 m and the painted ground. The haze closes between 9 and 16 km, a little more than on a clear day.
+- Past 10 km there are no houses in the data, only streets and land use. Roofs there are scattered at random.
+- Bridges and raised tracks around the map are plain ribbons without pillars. Expressways lie on the ground except where the map has a bridge.
+- Street lamps stand by rule, as on the map. Their light on the ground is a pattern, not one pool per lamp.
+- Of the towers downtown 14 were drawn by hand, 125 have parts mapped by somebody, 381 got their setbacks from the laser and 176 are
+  plain outlines. Colours of all but the best known are by rule from age and height.
+- Navy Pier is drawn by hand, without its shops, railings and trees. Marina docks are bare.
+- Nothing out there is solid, except the end of the outer breakwater, which reaches over the line.
+- Trains run on for about 600 m past the line and then stop being drawn, while the tracks go on.
+- The strip of 370 m made a few streets near the old edge up to 3 m wider or narrower, because more of each street could be measured.
 
 ## The trailer
 

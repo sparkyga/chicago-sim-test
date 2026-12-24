@@ -14,7 +14,7 @@ export interface Weather {
   wind: number; gust: number; from: number;
   source: string;
 }
-export interface Cubs { text: string; /** Flag over the scoreboard after the last home game. */ flag: 'W' | 'L' | null }
+export interface Cubs { text: string; /** Flag over the scoreboard after the last home game. */ flag: 'W' | 'L' | null; /** When the home game of these hours starts, if there is one. */ home?: number }
 export interface LiveData { at: number; weather: Weather | null; aqi: number | null; waves: number | null; cubs: Cubs | null; /** When air, waves and scores last came through. */ seen: [number, number, number] }
 
 const KEY = 'chicago-sim.live', EVERY = 12 * 60000, AT = 'latitude=41.92&longitude=-87.65';
@@ -91,10 +91,11 @@ export function cubsFrom(j: any, now: Date): Cubs | null {
   const side = (g: any) => (g.teams.home.team.id === 112 ? [g.teams.home, g.teams.away, true] : [g.teams.away, g.teams.home, false]) as [any, any, boolean];
   const last = done[done.length - 1], home = done.filter((g: any) => side(g)[2]).pop();
   const flag = home ? (side(home)[0].score > side(home)[1].score ? 'W' : 'L') : null;
-  if (live) { const [a, b] = side(live); return { text: `Cubs ${a.score ?? 0}, ${nick(b.team.name)} ${b.score ?? 0}, live`, flag }; }
-  if (last && now.getTime() - new Date(last.gameDate).getTime() < 9 * 86400000) { const [a, b] = side(last); return { text: `Cubs ${a.score > b.score ? 'beat' : 'lost to'} ${nick(b.team.name)} ${Math.max(a.score, b.score)}–${Math.min(a.score, b.score)}, ${day(last.gameDate)}`, flag }; }
+  const near = games.find((g: any) => side(g)[2] && Math.abs(new Date(g.gameDate).getTime() - now.getTime()) < 6 * 3600000), today = near ? { home: new Date(near.gameDate).getTime() } : {};
+  if (live) { const [a, b] = side(live); return { text: `Cubs ${a.score ?? 0}, ${nick(b.team.name)} ${b.score ?? 0}, live`, flag, ...today }; }
+  if (last && now.getTime() - new Date(last.gameDate).getTime() < 9 * 86400000) { const [a, b] = side(last); return { text: `Cubs ${a.score > b.score ? 'beat' : 'lost to'} ${nick(b.team.name)} ${Math.max(a.score, b.score)}–${Math.min(a.score, b.score)}, ${day(last.gameDate)}`, flag, ...today }; }
   const next = games.find((g: any) => new Date(g.gameDate) > now && g.gameType === 'R');
-  if (next) { const [, b, h] = side(next), n = dayNumber(new Date(next.gameDate)) - dayNumber(now); return { text: `Cubs ${h ? 'vs' : 'at'} ${nick(b.team.name)} ${n < 1 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`}`, flag }; }
+  if (next) { const [, b, h] = side(next), n = dayNumber(new Date(next.gameDate)) - dayNumber(now); return { text: `Cubs ${h ? 'vs' : 'at'} ${nick(b.team.name)} ${n < 1 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`}`, flag, ...today }; }
   return last ? { text: `Cubs ${side(last)[0].score > side(last)[1].score ? 'won' : 'lost'} the last one, ${day(last.gameDate)}`, flag } : null;
 }
 
@@ -159,6 +160,7 @@ export function conditions(time: Date, w: Weather | null, waves: number | null, 
   return {
     time, cloud: q.cloud ?? 0.2, rain, snow, visibility: q.visibility ?? 16000, thunder: q.kind === 'storm',
     snowCover: m?.snowCover ?? (q.depth !== null && q.depth !== undefined ? clamp(q.depth / 1.6) : clamp(snow * 1.2, 0, 0.7)), wet: m?.wet ?? (rain > 0 ? 1 : snow > 0 ? 0.35 : 0),
+    snowDepth: m || q.depth === null || q.depth === undefined ? undefined : q.depth * 0.0254,
     wind: [Math.sin(to) * mps, -Math.cos(to) * mps], waves: m ? undefined : waves ?? undefined,
   };
 }
