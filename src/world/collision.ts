@@ -56,8 +56,8 @@ export function stoop(x: number, z: number, a: number, g: number, h: number, n: 
   return [block(0, L, width / 2, g + h - 0.02), steps];
 }
 
-/** Thin wall such as a railing. */
-export interface Seg { ax: number; az: number; bx: number; bz: number; y0: number; y1: number; minX: number; maxX: number; minZ: number; maxZ: number }
+/** Thin wall such as a railing. `shut` keeps people from climbing over it: for barriers one cannot see, and for what is closed on purpose. */
+export interface Seg { ax: number; az: number; bx: number; bz: number; y0: number; y1: number; minX: number; maxX: number; minZ: number; maxZ: number; shut?: boolean }
 /** Pole, trunk or column. */
 export interface Post { x: number; z: number; r: number; y0: number; y1: number }
 
@@ -127,6 +127,8 @@ export class CollisionWorld {
 
   /** Poles and trunks within r metres of a point. */
   columns(x: number, z: number, r: number): Post[] { return this.posts.near(x, z, r, []); }
+  /** Fences and thin walls within r metres of a point. */
+  fences(x: number, z: number, r: number): Seg[] { return this.segs.near(x, z, r, []); }
 
   /** Highest building surface at (x, z) that is not above `maxY`. */
   floor(x: number, z: number, maxY: number): { y: number; prism: Prism | null } {
@@ -150,6 +152,32 @@ export class CollisionWorld {
   blocked(x: number, z: number, y0: number, y1: number): boolean {
     for (const p of this.near(x, z, 0.01, this.tmp)) if (p.z0 < y1 && topAt(p, x, z) > y0 && inPrism(p, x, z)) return true;
     return false;
+  }
+
+  /** Tops of everything solid within r of a point that end between y0 and y1, in no order. Nothing at all when a barrier there is shut. */
+  tops(x: number, z: number, r: number, y0: number, y1: number, out: number[] = []): number[] {
+    out.length = 0;
+    const take = (t: number) => { if (t > y0 && t <= y1) out.push(t); };
+    for (const p of this.near(x, z, r, this.hit)) {
+      if (p.z0 >= y1) continue;
+      let bd = Infinity, px = x, pz = z;
+      if (!inPrism(p, x, z)) {
+        for (const ring of p.rings) for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
+          const ax = ring[j], az = ring[j + 1], ex = ring[i] - ax, ez = ring[i + 1] - az, t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1))), qx = ax + ex * t, qz = az + ez * t, d = (x - qx) ** 2 + (z - qz) ** 2;
+          if (d < bd) { bd = d; px = qx; pz = qz; }
+        }
+        if (bd > r * r) continue;
+      }
+      take(p.roof ? roofY(p.roof, px, pz) : p.z1);
+    }
+    for (const s of this.segs.near(x, z, r, this.hitS)) {
+      const ex = s.bx - s.ax, ez = s.bz - s.az, t = Math.max(0, Math.min(1, ((x - s.ax) * ex + (z - s.az) * ez) / (ex * ex + ez * ez || 1)));
+      if (s.y0 >= y1 || Math.hypot(x - s.ax - ex * t, z - s.az - ez * t) > r) continue;
+      if (s.shut && s.y1 > y0) { out.length = 0; return out; }
+      take(s.y1);
+    }
+    for (const p of this.posts.near(x, z, r, this.hitP)) if (p.y0 < y1 && Math.hypot(x - p.x, z - p.z) < r + p.r) take(p.y1);
+    return out;
   }
 
   /** Is a building closer than r to the point, between y0 and y1? For a camera, which needs a little room to all sides. */

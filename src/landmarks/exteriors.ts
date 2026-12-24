@@ -10,7 +10,7 @@ import { charnley } from './exteriors/charnley';
 import * as J from './exteriors/dearborn';
 import { esquire } from './exteriors/esquire';
 import * as Z from './exteriors/bronzes';
-import { BELMONT, boats, DIVERSEY } from './exteriors/harbors';
+import { afloat, BELMONT, boats, DIVERSEY, docks } from './exteriors/harbors';
 import { dewes } from './exteriors/dewes';
 import { garden } from './exteriors/garden';
 import { honeycomb } from './exteriors/honeycomb';
@@ -19,6 +19,7 @@ import * as K from './exteriors/germania';
 import * as C from './exteriors/goldcoast';
 import * as Y from './exteriors/latin';
 import * as D from './exteriors/houses';
+import { FRONTS } from './exteriors/fronts';
 import { clear, clearWall, group } from './exteriors/kit';
 import * as L from './exteriors/lakeview';
 import { birds, club, dogBeach, station } from './exteriors/lakeside';
@@ -59,6 +60,11 @@ import * as W from './exteriors/west';
 /** Signs, statues and small structures that make the places on the map recognisable from the street.
  *  Each group is one site of 150 to 250 m with two draw calls, plus one or two where something moves. */
 export function exteriors(g: Game) {
+  // Whoever jumps to a place looks at its front. The map parks its cars by rule, so one could stand right before their eyes.
+  for (const [x, z, u, v] of Object.values(FRONTS)) {
+    const l = Math.hypot(u - x, v - z), a = (u - x) / l, b = (v - z) / l, at = (f: number, s: number): [number, number] => [x + a * f - b * s, z + b * f + a * s], d = Math.min(l, 6);
+    g.world.clearing([at(-0.5, -2.7), at(d, -2.7), at(d, 2.7), at(-0.5, 2.7)], { trees: false, furniture: false });
+  }
   clear(g, 1463, 240, 13);
   group(g, 'honeycomb', 1463, 240, 'chunk', honeycomb);
 
@@ -137,8 +143,9 @@ export function exteriors(g: Game) {
   group(g, 'harborhouses', 1080, -2782, 260, Q.belmontClub);
   group(g, 'comfort', 876, -2599, 180, Q.comfort);
   g.world.cut(1310, -917); g.world.clearing([[1311.4, -936.6], [1321.2, -938.6], [1328.7, -903.4], [1318.9, -901.3]], { furniture: false, cars: false }); group(g, 'diverseyclub', 1310, -917, 'chunk', club);
-  group(g, 'belmontharbor', 1005, -2715, 330, boats(BELMONT, 0.5));
-  group(g, 'diverseyharbor', 1340, -1120, 340, boats(DIVERSEY, 0.5));
+  afloat(g);
+  group(g, 'belmontharbor', 1005, -2715, 330, docks(BELMONT), boats(BELMONT, 0.5));
+  group(g, 'diverseyharbor', 1340, -1120, 340, docks(DIVERSEY), boats(DIVERSEY, 0.5));
 
   // Lincoln Park: theatres, taverns, mansions and the buildings in the park.
   for (const w of [[128.1, 834, 127.4, 806], [701, -1164.2, 691.2, -1160], [689.9, -1438.5, 704.4, -1439], [1639.6, -766.6, 1595.1, -827.9], [1319.9, 83.5, 1314.7, 104.2], [1211.3, -694.2, 1258.8, -700.6]]) clearWall(g, w[0], w[1], w[2], w[3], 6);
@@ -165,6 +172,7 @@ export function exteriors(g: Game) {
   group(g, 'northclybourn', 86, 1028, 'chunk', U.northClybourn);
   for (const [x, z] of U.HOLES) clear(g, x, z, 4);
   group(g, 'clarkdivision', 1539, 1787, 180, U.clarkDivision);
+  g.world.clearing([[1002.8, -123.9], [1018.1, -89.8], [986.0, -75.3], [971.1, -108.5], [981.0, -113.0], [985.0, -104.0], [1000.3, -110.9], [995.8, -120.7]], { trees: false, furniture: false, cars: false, doors: true }); // the lawn and the parking lot behind it: by the rules for yards they would get fences and a shed
   group(g, 'massacre', 1005, -100, 'chunk', E.massacre);
   for (const [x, z, r] of [[697, -1462, 7], [702, -1153, 6]]) clear(g, x, z, r, { trees: false, furniture: false, buildings: true, doors: true }); // drawn in houses.ts
   for (const [x, z] of [[1235, -710], [1220, -760], [1262, -710], [1225, -704], [1200, -795], [1250, -730]]) g.world.cut(x, z);

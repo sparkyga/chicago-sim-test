@@ -191,6 +191,8 @@ export class Mover {
   stop(fade?: number) { const a = this.act; if (a && !a.out) { a.out = true; if (fade !== undefined) a.o = { ...a.o, out: fade }; } }
   /** Is a move being played? */
   get playing(): Motion | null { return this.act && !this.act.own ? this.act.m : null; }
+  /** And how many seconds of it have gone by. */
+  get played() { return this.act && !this.act.own ? this.act.t : 0; }
 
   // ---- frames ----
   // The body is worked out in a frame at the figure's place that faces `face`: x ahead, z to the right.

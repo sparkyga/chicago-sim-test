@@ -20,7 +20,7 @@ if (args.includes('--near')) {
   if (!l.length || !Number.isFinite(z)) { console.log('no tile there: --near x z [metres]'); process.exit(1); }
   parts = Math.min(parts, Math.ceil(l.length / 2)); some = Array.from({ length: parts }, (_, p) => l.slice(Math.round((p * l.length) / parts), Math.round(((p + 1) * l.length) / parts)).map((t) => t.join()).join(' '));
 }
-await build({ root, configFile: false, logLevel: 'error', publicDir: false, ssr: { noExternal: true }, build: { ssr: true, outDir: out, emptyOutDir: true, minify: false, target: 'es2023', rollupOptions: { input: { ways: `${root}/tests/sim/ways.mjs` }, output: { entryFileNames: '[name].mjs' } } } });
+await build({ root, configFile: false, logLevel: 'error', publicDir: false, ssr: { noExternal: true }, build: { ssr: true, outDir: out, emptyOutDir: true, minify: false, target: 'es2023', rollupOptions: { input: { ways: `${root}/tests/sim/survey.mjs` }, output: { entryFileNames: '[name].mjs' } } } });
 const codes = await Promise.all(Array.from({ length: parts }, (_, i) => new Promise((done) => spawn(process.execPath, ['--max-old-space-size=3500', `${out}/ways.mjs`, String(i), String(parts), `${out}/part${i}`, ...(some ? [some[i]] : [])], { stdio: 'inherit', env: { ...process.env, SIM_ROOT: root } }).on('close', done))));
 if (codes.some((c) => c)) { console.log('a part failed, nothing written'); process.exit(1); }
 

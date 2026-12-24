@@ -54,6 +54,7 @@ async function boot() {
     world.onLoad = (share) => hud.loading(share);
     addEventListener('offline', () => hud.loading(null));
     await world.init();
+    stage.before.push((cam) => world.see(cam.position));
 
     // Interface around the game.
     const veil = el('div', 'veil'), widget = new LiveWidget(), base = new MapBase(world);
@@ -164,6 +165,7 @@ async function boot() {
       } else if (!link && !game.settled && !started && world.isReady(player.x, player.z) && game.sites.ready(player.x, player.z)) {
         const wet = world.surface(player.x, player.z).water, ride = back && !(store.data.ride === 'plane' && !wet) ? store.data.ride : '', up = back ? game.perch(player.x, player.z, was!.y) : null, spot = back && up === null && !(ride && wet) ? game.openSpot(player.x, player.z) : null;
         game.settled = true;
+        world.beyond.load().catch((e) => console.error('The city around the map did not load', e)); // from here on there is time for it
         game.arrive(spot?.[0] ?? player.x, spot?.[1] ?? player.z, player.yaw, back ? 0 : -0.04, up);
         if (ride || (back && up === null && !spot && wet)) game.garage.summon(ride || 'boat'); // on the lake nobody should come back swimming
         hud.ready(back ? `Continue in ${game.explore.areaAt(player.x, player.z).replace(/^The /, 'the ')}`.replace('in Lake Michigan', 'at Lake Michigan').replace('in the lakefront', 'at the lakefront') : 'Start', back ? 'Go to the beach' : '');

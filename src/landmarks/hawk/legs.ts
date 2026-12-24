@@ -55,34 +55,52 @@ export class Legs {
     for (let i = 0; i < n; i++) {
       if (l > 0.35 && (this.speed > 2 || this.push > 0.18) && this.over(this.push > 0.18 ? wx / l : this.vx / this.speed, this.push > 0.18 ? wz / l : this.vz / this.speed)) return;
       const x0 = this.x, z0 = this.z, [kx, kz] = kept(this.block.place, x0 + (this.vx * dt) / n, z0 + (this.vz * dt) / n), p = this.world.collision.resolve(kx, kz, this.y, this.y + HEIGHT, RADIUS, STEP);
-      if (p.hx || p.hz) { const h = hypot(p.hx, p.hz), nx = p.hx / h, nz = p.hz / h, d = this.vx * nx + this.vz * nz; if (d < 0) { this.vx -= d * nx; this.vz -= d * nz; } if (l > 0.35) this.round(wx / l, wz / l, dt / n); }
+      if (p.hx || p.hz) { const h = hypot(p.hx, p.hz), nx = p.hx / h, nz = p.hz / h, d = this.vx * nx + this.vz * nz; if (d < 0) { this.vx -= d * nx; this.vz -= d * nz; } if (l > 0.35) { this.round(wx / l, wz / l, dt / n); if (this.still > 0.3 || this.beside > 0) this.steps(nx, nz); } }
       if (hypot(p.x - x0, p.z - z0) > 0.5) break; // pushed out on the far side of something: stay
       [this.x, this.z] = kept(this.block.place, p.x, p.z);
       this.far += hypot(this.x - x0, this.z - z0);
       const y = this.ground(this.x, this.z); this.y += (y - this.y) * (1 - exp((-22 * dt) / n));
     }
     // Pressed against something without getting anywhere: a car is climbed over then, whatever the speed.
-    this.push = l > 0.5 && this.speed < 1.2 ? this.push + dt : 0;
+    this.push = l > 0.5 && this.speed < 1.2 ? this.push + dt : 0; this.beside = max(0, this.beside - dt);
+    if (l > 0.5 && hypot(this.x - this.mark[0], this.z - this.mark[1]) < 0.4) this.still += dt; else { this.still = 0; this.mark = [this.x, this.z]; }
+    if (this.flip > 0) { this.flip = hypot(this.x - this.back[0], this.z - this.back[1]) > 1.6 ? 0 : max(0, this.flip - dt); if (!this.flip) this.still = 0; } else if (this.still > 0.5) { this.flip = 1.2; this.back = [this.x, this.z]; }
     const s = this.speed, to = s > 0.7 ? atan2(-this.vx, -this.vz) : look ? atan2(this.x - look.x, this.z - look.z) : this.yaw;
     this.yaw = wrap(this.yaw + wrap(to - this.yaw) * (1 - exp((s > 0.7 ? -12 : -7) * dt)));
   }
 
   private push = 0;
-  /** Nobody comes to a stop at a tree, a lamp post or a bumper: they slip round the nearer side of it. */
+  /** Seconds since they got anywhere though they want to, from where, and on which side they tried it. */
+  private still = 0; private mark = [0, 0]; private side = 1;
+  /** Seconds they keep trying the other side, and where that began. */
+  private flip = 0; private back = [0, 0];
+  /** Nobody comes to a stop at a tree, a lamp post, the end of a fence or a bumper: they slip round the nearer side of it, and where that leads nowhere, round the other. */
   private round(dx: number, dz: number, dt: number) {
+    const other = this.flip > 0, side = (near: number) => (other ? -this.side : (this.side = near));
     for (const p of this.block.near(this.x, this.z)) {
       const nx = this.x - p.x, nz = this.z - p.z, d = hypot(nx, nz) || 1;
       if (d > p.r + RADIUS + 0.06 || nx * dx + nz * dz > -0.2 * d) continue;
-      const s = sign((-nz * dx + nx * dz) / d + 1e-3), k = 26 * dt;
+      const s = side(sign((-nz * dx + nx * dz) / d + 1e-3)), k = 26 * dt;
+      if (other) { this.vx = (-nz / d) * s * 3; this.vz = (nx / d) * s * 3; return; } // a few steps along it
       this.vx += (-nz / d) * s * k; this.vz += (nx / d) * s * k;
     }
     // The front or the back of a car: along it to the side where they are, or where they want to go.
     for (const c of this.block.cars) {
       const ex = this.x - c.x, ez = this.z - c.z, u = ex * c.hx + ez * c.hz, v = ez * c.hx - ex * c.hz, du = dx * c.hx + dz * c.hz, dv = dz * c.hx - dx * c.hz;
       if (abs(u) < c.l - 0.1 || abs(u) > c.l + RADIUS + 0.12 || abs(v) > c.w + RADIUS || du * u > 0 || abs(dv) > 0.8) continue;
-      const s = (abs(dv) > 0.2 ? sign(dv) : sign(v) || 1) * 30 * dt;
+      const s = side(abs(dv) > 0.2 ? sign(dv) : sign(v) || 1) * 30 * dt;
       this.vx -= c.hz * s; this.vz += c.hx * s;
     }
+  }
+
+  /** Seconds they go on along something, once they have begun to. */
+  private beside = 0;
+  /** Front steps, or anything else that is lower than they are and no car: along it, to the side of the street. `nx`, `nz` points away from it. */
+  private steps(nx: number, nz: number) {
+    const K = this.world.collision, x = this.x - nx * 0.5, z = this.z - nz * 0.5, a = this.block.place.start?.[2] ?? this.yaw;
+    if (![0, 0.2, -0.2].some((k) => K.blocked(x - nz * k, z + nx * k, this.y + 0.6, this.y + 0.8)) || K.blocked(x, z, this.y + 1.75, this.y + 1.95) || this.block.cars.some((c) => on(c, x, z, 0.4))) return;
+    const s = (sign(sin(a) * nz - cos(a) * nx) || 1) * 3; // the street is where one looks at the beginning
+    this.vx = -nz * s; this.vz = nx * s; this.beside = 0.5;
   }
 
   /** A car in the way of somebody who runs is jumped over, where it is low. */
@@ -123,7 +141,7 @@ export class Legs {
     let X = x - fx * H.ahead + fz * H.side, Z = z - fz * H.ahead - fx * H.side;
     const go = hypot(X - this.x, Z - this.z);
     if (go > most) { X = this.x + ((X - this.x) * most) / go; Z = this.z + ((Z - this.z) * most) / go; }
-    [X, Z] = kept(this.block.place, X, Z);
+    [X, Z] = this.block.upTo(this.x, this.z, ...kept(this.block.place, X, Z)); // the arms go over a hedge, the feet stay on this side
     const y = this.y, p = this.world.collision.resolve(X, Z, y, y + HEIGHT, RADIUS * 0.8, STEP);
     // Whoever runs keeps some of the way; whoever lies on the ground does not.
     const keep = what === 'catch' ? 0.8 : what === 'scoop' ? 0.35 : what === 'dive' ? 0.4 : what === 'leap' ? 0.3 : 0.1, vx = (p.x - this.x) / max(0.12, left), vz = (p.z - this.z) / max(0.12, left), cap = min(1, PACE.top / (hypot(vx, vz) || 1));
@@ -160,7 +178,7 @@ export class Legs {
     this.doing = 'run'; this.t = 0; this.car = null;
   }
   /** A step straight ahead that is over already, as far as there is room. */
-  along(d: number) { const p = this.world.collision.resolve(...kept(this.block.place, this.x - sin(this.yaw) * d, this.z - cos(this.yaw) * d), this.y, this.y + HEIGHT, RADIUS, STEP); this.x = p.x; this.z = p.z; }
+  along(d: number) { const p = this.world.collision.resolve(...this.block.upTo(this.x, this.z, ...kept(this.block.place, this.x - sin(this.yaw) * d, this.z - cos(this.yaw) * d)), this.y, this.y + HEIGHT, RADIUS, STEP); this.x = p.x; this.z = p.z; }
   /** Stop whatever it is, at once: for a new ball or the end of a round. */
   stand() { this.doing = 'run'; this.t = 0; this.vx = this.vz = 0; this.car = null; }
 }

@@ -15,7 +15,7 @@ export class Standins {
   add(id: string, x: number, z: number, [mx, mz, r, top, from]: number[], draw: (S: Shape) => void, ...parts: ((k: Kit) => void)[]) {
     this.g.world.lowerFar([[mx - r, mz - r], [mx - r, mz + r], [mx + r, mz + r], [mx + r, mz - r]], top, from);
     const a = this.S.idx.n; draw(this.S); this.at.set(id, [a, this.S.idx.n]);
-    group(this.g, id, x, z, 'chunk', ...parts, (k) => { let gone = false; k.each.push(() => { if (!gone && k.root.parent) this.show(id, !(gone = true)); }); k.ends.push(() => { if (gone) this.show(id, true); }); });
+    group(this.g, id, x, z, 'chunk', ...parts, (k) => { let gone = false; k.each.push(() => { if (!gone && k.root.parent) this.show(id, !(gone = true)); }); k.gone.push(() => { if (gone) this.show(id, true); }); });
   }
 
   mesh() { const m = shell(this.S); m.castShadow = false; m.name = 'steeples'; this.index = m.geometry.index!; this.all = this.index.array.slice() as Uint16Array; return m; }
