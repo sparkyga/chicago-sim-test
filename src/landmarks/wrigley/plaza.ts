@@ -1,3 +1,4 @@
+import { bud } from '../exteriors/houses';
 import { M } from '../../game/art';
 import { Shape } from '../../world/build/shape';
 import { C } from '../../world/classes';
@@ -102,7 +103,7 @@ const at3 = (p: P2, y: number) => [p[0], y, p[1]];
 function planter(K: Kit, x: number, y: number, z: number) {
   const D = K.draw;
   D.ball(x, y - 0.06, z, 0.56, 0.34, 0.56, 10, 0x4f8442, M.FOLIAGE, 0);
-  for (let i = 0; i < 22; i++) { const a = i * 2.4, r = Math.sqrt((i + 0.5) / 22), h = Math.sqrt(1 - r * r * 0.86); D.ball(x + Math.cos(a) * r * 0.52, y - 0.04 + h * 0.33, z + Math.sin(a) * r * 0.52, 0.055, 0.045, 0.055, 4, [0xc8455a, 0xe0b23b, 0xe9e4da][i % 3]); }
+  for (let i = 0; i < 22; i++) { const a = i * 2.4, r = Math.sqrt((i + 0.5) / 22), h = Math.sqrt(1 - r * r * 0.86); bud(D, x + Math.cos(a) * r * 0.53, y - 0.03 + h * 0.34, z + Math.sin(a) * r * 0.53, 0.05, [0xc8455a, 0xe0b23b, 0xe9e4da][i % 3]); }
 }
 
 /** Six wooden booths for the weeks before Christmas. */

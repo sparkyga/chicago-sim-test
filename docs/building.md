@@ -133,6 +133,12 @@ It has to run on a phone. For one landmark, with the player inside:
 - no per-frame allocation in loops over many objects, no per-frame geometry rebuilds
 - update work under 1 ms
 
+For the outsides in `src/landmarks/exteriors`, everything around one place taken together: at most 40,000 triangles and 12 draw calls in the picture (suite `skyline`, for a picture 720 pixels high).
+
+- The kit helps: the pieces of a group are sorted by width when it is built, and what would be narrower than one and a half pixels is not drawn. Signs go below four pixels. Nothing has to be done for that. Faces without area, and what lies inside a closed `volume`, are left out for good.
+- So detail is cheap from afar and costs only near by. What helps there: flat strips instead of boxes for bars in front of glass, and no `ball` or `cyl` for the smallest things (the smallest `ball` has 24 triangles, `bud` in `houses.ts` has 4).
+- Groups that stand close together go into one `quarter`: their signs share one sheet and one draw call. A group should not be longer than about 100 m, because its nearest part decides how much of all of it is drawn.
+
 ## Testing
 
 Start a dev server on your own port, then take pictures and run the suites against it.

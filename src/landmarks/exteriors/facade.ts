@@ -20,6 +20,7 @@ export function volume(p: Place, ring: XZ[], y0: number, y1: number, color: numb
   if (parapet) walls(p.draw, [...ring].reverse(), y1 - parapet, y1, color, code);
   flat(p.draw, ring, y1 - parapet, roof, M.CONCRETE);
   p.block(ring, y0, y1);
+  const k = p.kit; k.closed.push({ ring: ring.flatMap(([x, z]) => { const [X, , Z] = p.world(x, 0, z); return [X - k.x, Z - k.z]; }), y0: p.y + y0 - k.y, y1: p.y + y1 - parapet - k.y });
 }
 
 export interface Win { trim?: number; frame?: number; cols?: number; rows?: number; lit?: boolean; sill?: boolean; head?: number; surround?: number; arch?: boolean; glass?: number; bar?: number }
@@ -29,8 +30,9 @@ export function win(D: Shape, x: number, y: number, z: number, w: number, h: num
   D.quad([x + 0.02, y, z + r], [x + 0.02, y, z - r], [x + 0.02, y + foot, z - r], [x + 0.02, y + foot, z + r], glass, m);
   const N = 8, P = (a: number, e: number, d: number) => [x + d, y + foot + Math.sin(a) * e, z + Math.cos(a) * e];
   if (arch) for (let i = 0; i < N; i++) { const a = (Math.PI * i) / N, b = (Math.PI * (i + 1)) / N, c = [x + 0.02, y + foot, z]; D.quad(c, c, P(b, r, 0.02), P(a, r, 0.02), glass, m); }
-  for (let i = 0; i <= cols; i++) { const u = z - r + (w * i) / cols, t = arch ? Math.sqrt(Math.max(0, r * r - (u - z) ** 2)) : 0; D.box(x + 0.05, y + (foot + t) / 2, u, 0.06, foot + t, i % cols ? bar : bar * 1.6, frame, 0, 'ktb'); }
-  for (let i = 0; i <= rows; i++) D.box(x + 0.055, y + (foot * i) / rows, z, 0.05, i % rows ? bar : bar * 1.6, w, frame, 0, 'klr');
+  // The frame stands out, the bars between the panes are flat strips close to the glass.
+  for (let i = 0; i <= cols; i++) { const u = z - r + (w * i) / cols, t = arch ? Math.sqrt(Math.max(0, r * r - (u - z) ** 2)) : 0; if (i % cols) D.quad([x + 0.045, y, u + bar / 2], [x + 0.045, y, u - bar / 2], [x + 0.045, y + foot + t, u - bar / 2], [x + 0.045, y + foot + t, u + bar / 2], frame); else D.box(x + 0.05, y + (foot + t) / 2, u, 0.06, foot + t, bar * 1.6, frame, 0, i ? 'ktbr' : 'ktbl'); }
+  for (let i = 0; i <= rows; i++) { const v = y + (foot * i) / rows; if (i % rows) D.quad([x + 0.05, v - bar / 2, z + r], [x + 0.05, v - bar / 2, z - r], [x + 0.05, v + bar / 2, z - r], [x + 0.05, v + bar / 2, z + r], frame); else D.box(x + 0.055, v, z, 0.05, bar * 1.6, w, frame, 0, i ? 'klrt' : 'klrb'); }
   if (surround) {
     const s = surround;
     for (const e of [1, -1]) D.box(x + 0.06, y + foot / 2, z + e * (r + s / 2), 0.12, foot, s, trim, M.CONCRETE, 'ktb');
@@ -87,7 +89,7 @@ export function curtain(D: Shape, x: number, y0: number, y1: number, z0: number,
   const { glass = 0x6c8893, bar = 0xc9cfd0, lit = 0.4, seed = 1, frost = 0x9fb2b7 } = o, w = (z1 - z0) / cols, h = (y1 - y0) / rows, r = (n: number) => { const v = Math.sin(n * 12.9898 + seed * 78.233) * 43758.5453; return v - Math.floor(v); };
   for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) { const a = z0 + w * i, b = a + w, y = y0 + h * j, q = r(i * 31 + j); D.quad([x, y, b], [x, y, a], [x, y + h, a], [x, y + h, b], q > 0.93 ? frost : q > 0.55 ? glass : glass - 0x0a0a08, q < lit ? M.WINDOW : G); }
   for (let i = 0; i <= cols; i++) D.box(x + 0.05, (y0 + y1) / 2, z0 + w * i, 0.12, y1 - y0, 0.07, bar, 0, 'ktb');
-  for (let j = 0; j <= rows; j++) D.box(x + 0.055, y0 + h * j, (z0 + z1) / 2, 0.13, j % rows ? 0.07 : 0.16, z1 - z0, bar, 0, 'k');
+  for (let j = 0; j <= rows; j++) D.box(x + 0.055, y0 + h * j, (z0 + z1) / 2, 0.13, j % rows ? 0.07 : 0.16, z1 - z0, bar, 0, j ? 'klrt' : 'klr'); // nobody looks at them from above, except at the sill
 }
 
 /** The same for places nobody gets close to: panes with flat bars, a third of the triangles. */

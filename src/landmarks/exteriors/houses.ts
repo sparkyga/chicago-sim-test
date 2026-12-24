@@ -34,10 +34,12 @@ export function rim(S: Shape, r: XZ[], y0: number, y1: number, out: number, inn:
   const at = (i: number, d: number, y: number) => { const [a, b] = side(i - 1), [c, e] = side(i), k = d / Math.max(0.35, 1 + a * c + b * e), v = r[i % n]; return [v[0] + (a + c) * k, y, v[1] + (b + e) * k]; };
   for (let i = 0; i < n; i++) { const j = i + 1; S.quad(at(i, out, y1), at(j, out, y1), at(j, -inn, y1), at(i, -inn, y1), color, code); S.quad(at(i, out, y0), at(j, out, y0), at(j, out, y1), at(i, out, y1), color, code); S.quad(at(j, -inn, y0), at(i, -inn, y0), at(i, -inn, y1), at(j, -inn, y1), color, code); }
 }
+/** The smallest thing that still looks like a flower from above: two leaves of a roof. */
+export function bud(S: Shape, x: number, y: number, z: number, r: number, color: number) { const a = y - r * 0.4, b = y + r * 0.8; S.quad([x - r, a, z + r], [x + r, a, z + r], [x + r * 0.7, b, z], [x - r * 0.7, b, z], color); S.quad([x + r, a, z - r], [x - r, a, z - r], [x - r * 0.7, b, z], [x + r * 0.7, b, z], color); }
 /** A shrub `h` high on the ground at `y`, with `n` small blossoms on its upper half. */
 export function shrub(S: Shape, x: number, y: number, z: number, r: number, h: number, green: number, n = 0, color = 0xe9e4da, turn = 0) {
   S.ball(x, y, z, r, h, r, 5, green, M.FOLIAGE, -0.1);
-  for (let i = 0; i < n; i++) { const a = turn + i * 2.4, e = 0.25 + (0.62 * i) / n, k = Math.cos(e * Math.PI / 2); S.ball(x + Math.cos(a) * r * k * 0.98, y + Math.sin(e * Math.PI / 2) * h * 0.98, z + Math.sin(a) * r * k * 0.98, 0.055, 0.045, 0.055, 4, color); }
+  for (let i = 0; i < n; i++) { const a = turn + i * 2.4, e = 0.25 + (0.62 * i) / n, k = Math.cos(e * Math.PI / 2); bud(S, x + Math.cos(a) * r * k, y + Math.sin(e * Math.PI / 2) * h, z + Math.sin(a) * r * k, 0.05, color); }
 }
 
 /** An opening in a front: from z0 to z1 and from y0 to y1, `d` deep. `back` draws what is at its end, in the plane x = -d. */
@@ -87,7 +89,7 @@ export function bay(p: Place, a: XZ, b: XZ, t0: number, t1: number, d: number, y
   each(p, r, (S, w, i) => { if (i > 2) return; S.quad([0, y0, w / 2], [0, y0, -w / 2], [0, y1, -w / 2], [0, y1, w / 2], wall, code); front(S, w, i); S.box(0.08, y1, 0, 0.3, 0.2, w + 0.1, cap, CUT, 'k'); }); flat(p.frame().draw, r, y1 + 0.08, cap); flat(p.draw, r, y0, cap); p.block(r, y0, y1);
 }
 /** Paving in front of a wall from a to b (map corners), where the map has a strip of grass: from `from` to `to` metres out, following the ground. */
-export function pave(k: Kit, p: Place, a: XZ, b: XZ, from = -0.05, to = 1.7, color = 0xcfc8ba, code: number = CUT) {
-  const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n: XZ = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l], m = Math.max(1, Math.round(l / 3)), S = p.frame().draw, q = (t: number, e: number) => { const x = a[0] + (b[0] - a[0]) * t + n[0] * e, z = a[1] + (b[1] - a[1]) * t + n[1] * e, [u, , v] = p.local(x, 0, z); return [u, k.ground(x, z) - p.y + 0.035, v]; };
+export function pave(k: Kit, p: Place, a: XZ, b: XZ, from = -0.05, to = 1.7, color = 0xcfc8ba, code: number = CUT, lift = 0.035) {
+  const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n: XZ = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l], m = Math.max(1, Math.round(l / 3)), S = p.frame().draw, q = (t: number, e: number) => { const x = a[0] + (b[0] - a[0]) * t + n[0] * e, z = a[1] + (b[1] - a[1]) * t + n[1] * e, [u, , v] = p.local(x, 0, z); return [u, k.ground(x, z) - p.y + lift, v]; };
   for (let i = 0; i < m; i++) S.quad(q(i / m, to), q((i + 1) / m, to), q((i + 1) / m, from), q(i / m, from), color, code);
 }

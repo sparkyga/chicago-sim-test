@@ -7,7 +7,7 @@ import { clockTower, hamlinHouse } from './exteriors/fieldhouses';
 import { centerOnHalsted, townHall } from './exteriors/halsted';
 import { BELMONT, boats, DIVERSEY } from './exteriors/harbors';
 import { honeycomb } from './exteriors/honeycomb';
-import { clear, clearWall, group, shell } from './exteriors/kit';
+import { clear, clearWall, group, quarter, shell } from './exteriors/kit';
 import * as L from './exteriors/lakeview';
 import * as A from './exteriors/lincolnpark';
 import * as N from './exteriors/monuments';
@@ -54,29 +54,20 @@ export function exteriors(g: Game) {
   // Lake View: theatres and taverns.
   for (const w of [[-724.2, -3308, -735.8, -3326.6], [-507.3, -2946.7, -519.2, -2965.9], [-1157.6, -3366, -1157.3, -3354], [-330, -2176, -329.4, -2160], [73.4, -2110.3, 73.9, -2087.4], [-1118, -2186.2, -1132.2, -2185.9], [-1153.6, -1714.4, -1153.8, -1724.1], [-340, -3215, -351.9, -3214.9], [-351.9, -3214.9, -351.8, -3206.4]]) clearWall(g, w[0], w[1], w[2], w[3]);
   g.world.cut(-742, -3311, 24.4); g.world.cut(-525, -2945, 17); // to the cornices the fronts below stop at
-  group(g, 'metro', -730, -3317, 210, R.metro);
   clear(g, -333, -3208, 10, { trees: false, furniture: false, buildings: true });
   // Around the ballpark. The survey is from 2017, when these were building sites, so its heights are those of cranes.
   for (const [x, z] of [[-601, -3082], [-590, -3200], [-385, -3050]]) g.world.cut(x, z);
   lowerFar(g.world, [[-652, -3114], [-606, -3036], [-564, -3030], [-564, -3044], [-619, -3133]], 36); lowerFar(g.world, [[-438.5, -3041], [-438.5, -3036.5], [-376.5, -3036.5], [-376.5, -3064]], 17.4);
-  group(g, 'zachary', -600, -3080, 'chunk', zachary);
-  group(g, 'offices', -590, -3190, 'chunk', offices);
-  group(g, 'sportsbook', -400, -3045, 'chunk', sportsbook);
-  group(g, 'gallagherway', -580, -3125, 200, plazaSigns);
-  group(g, 'murphys', -340, -3211, 'chunk', R.murphys);
   // Bars: the corner across from the marquee and the row north of the hotel, without the trees that hide them.
   for (const [x, z] of [[-551, -2993], [-572, -2990], [-508, -3005], [-480, -3005], [-440, -2990], [-338, -3047], [-661, -3165], [-665, -3176], [-668, -3184], [-674, -3188], [-672, -3199], [-704, -3335]]) g.world.cut(x, z);
   for (const r of [[[-572, -3015], [-540, -3014], [-530, -2997], [-536, -2990], [-546, -3008], [-572, -3007.5]], [[-655, -3212], [-645, -3190], [-652, -3184], [-663, -3205], [-684, -3207], [-684, -3213]], [[-524, -3016], [-512, -2994], [-520, -2994], [-527, -3010]], [[-357, -3058], [-347, -3058], [-347, -3036], [-330, -3036], [-330, -3030], [-357, -3030]], [[-723, -3343], [-713, -3324], [-705, -3329], [-712, -3347]], [[-731, -3337], [-737, -3333], [-748, -3351], [-742, -3355]]] as [number, number][][]) g.world.clearing(r, { furniture: false, cars: false });
-  group(g, 'clarkaddison', -505, -3000, 'chunk', clarkAddison);
-  group(g, 'clarknorth', -680, -3215, 'chunk', clarkNorth);
   // The houses with stands on their roofs, the firehouse and the caretaker's house. Trees stay out of the empty lot and from under the stands.
   for (const [x, z] of [[-549, -3197], [-541, -3250], [-531, -3253], [-524, -3253], [-516.5, -3254], [-505, -3248], [-493.5, -3255], [-485.5, -3243], [-478.5, -3243], [-395, -3243], [-339, -3066], [-332, -3085], [-332, -3095], [-335, -3109], [-330, -3150], [-330, -3160], [-333, -3172], [-333, -3186]]) g.world.cut(x, z);
   g.world.clearing([[-347.5, -3117.4], [-347.5, -3145.4], [-313, -3145.8], [-313, -3117.2]], { trees: true, furniture: true, cars: true });
   for (const r of [[-548, -3238, -537, -3226], [-522, -3236, -487, -3224], [-357, -3180, -347, -3143], [-357, -3098, -347, -3062]]) g.world.clearing([[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]], { furniture: false, cars: false });
-  group(g, 'waveland', -510, -3245, 'chunk', waveland);
-  group(g, 'waveland-east', -395, -3245, 'chunk', corner);
-  group(g, 'sheffield', -336, -3125, 'chunk', sheffield);
-  group(g, 'sluggers', -513, -2956, 200, R.sluggers);
+  quarter(g, 'clark', -610, -3165, [['zachary', -600, -3080, 'chunk', zachary], ['offices', -620, -3195, 'chunk', offices, clarkNorth], ['gallagherway', -580, -3125, 200, plazaSigns], ['metro', -730, -3317, 210, R.metro]]);
+  quarter(g, 'waveland', -420, -3215, [['waveland', -510, -3245, 'chunk', waveland], ['murphys', -360, -3225, 'chunk', R.murphys, corner], ['sheffield', -336, -3125, 'chunk', sheffield]]);
+  quarter(g, 'addison', -470, -3010, [['clarkaddison', -480, -3010, 'chunk', clarkAddison, sportsbook], ['sluggers', -513, -2956, 150, R.sluggers]]);
   // Southport Avenue on both sides of the Music Box, which has a file of its own.
   for (const [x, z] of [[-1145, -3325], [-1140, -3338], [-1140, -3360], [-1148, -3380], [-1148, -3387], [-1148, -3395], [-1145, -3242], [-1140, -3253]]) g.world.cut(x, z);
   g.world.clearing([[-1167, -3399], [-1157, -3399], [-1155.5, -3322], [-1166, -3322]], { furniture: false, cars: false }); g.world.clearing([[-1165, -3260], [-1155, -3260], [-1155, -3239], [-1165, -3239]], { furniture: false, cars: false });
@@ -99,8 +90,7 @@ export function exteriors(g: Game) {
   g.world.clearing([[416, -2380], [458, -2380], [458, -2351], [416, -2351]], { furniture: true, cars: false }); g.world.clearing([[449.5, -2412], [459, -2412], [459, -2378], [449.5, -2378]], { furniture: false, cars: false });
   group(g, 'nettelhorst', 432, -2385, 'chunk', school);
   clearRow(g);
-  group(g, 'altavista1', -540, -3500, 'chunk', altaVista(0, 10));
-  group(g, 'altavista2', -541, -3575, 'chunk', altaVista(10, 20));
+  for (let i = 0; i < 4; i++) group(g, `altavista${i + 1}`, -540, -3483 - i * 37, 'chunk', altaVista(i * 5, i * 5 + 5));
   group(g, 'altavista', -540, -3540, 190, altaLamps);
   for (let i = 0; i < 5; i++) group(g, `wunders${i + 1}`, -950 + i * 82, i > 2 ? -3710 : -3762, 150, O.wunders(-991 + i * 82, -909 + i * 82));
   group(g, 'wundersgate', -960, -3746, 170, O.wundersGate);
