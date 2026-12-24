@@ -1,6 +1,6 @@
 import { M } from '../../game/art';
 import { label, write, box, railing, type Kit, type Place } from '../exteriors/kit';
-import { win } from '../exteriors/facade';
+import { win } from './broadway-win';
 import { pitched, type XZ } from '../exteriors/roofs';
 
 /** More of Lakeview East after photos: a mansion on Wellington Avenue, a preschool and a corner block on Diversey Parkway, the grocery on Broadway, the Sheridan Surf. */

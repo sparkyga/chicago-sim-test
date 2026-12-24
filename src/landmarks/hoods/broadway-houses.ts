@@ -1,7 +1,8 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import type { Kit, Place } from '../exteriors/kit';
-import { cornice, win } from '../exteriors/facade';
+import { cornice } from '../exteriors/facade';
+import { win } from './broadway-win';
 import { pitched, roofed, stage } from '../exteriors/roofs';
 
 /** Roofs, porches and dormers of the houses on Hawthorne Place and of the Hill House, after photos of 2010 to 2022. The walls with their windows are pages of world/book/broadway.ts. */

@@ -2,7 +2,7 @@ import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { awning, box, label, railing, write, type Kit, type Place } from '../exteriors/kit';
 import { path } from '../exteriors/arches';
-import { win } from '../exteriors/facade';
+import { win } from './broadway-win';
 import { plainArch } from './broadway-worship';
 import * as P from './parts';
 import { pitched, stage, type XZ } from '../exteriors/roofs';
@@ -25,7 +25,7 @@ export function cityday(k: Kit) {
     const q = (y: number, r: number): number[][] => { const cx = x1 / 2 + 0.2, a = r * 0.48, b = r * 0.56; return [[cx - a, y, z0 + b], [cx + a, y, z0 + b], [cx + a, y, z0 - b], [cx - a, y, z0 - b]]; }, hat = (y0: number, r0: number, y1: number, r1: number) => { const a = q(y0, r0), b = q(y1, r1); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; D.quad(a[i], a[j], b[j], b[i], i % 2 ? zinc : 0x8a949e, G); } }; hat(3.6, 5.1, 4.5, 3); hat(4.5, 3, 4.75, 2.9); hat(4.75, 2.9, 5.6, 0.2); p.block([[0, z0 - 2.8], [x1 + 0.4, z0 - 2.8], [x1 + 0.4, z0 + 2.8], [0, z0 + 2.8]], 3.1, 4.6);
     for (const [x, z] of [[6.4, 3.2], [6.8, -1], [6.4, -5.2]]) { const y = p.under(x, z); D.cyl(x, z, y, y + 0.14, 0.28, 0.3, 12, 0x202225); D.cyl(x, z, y + 0.14, y + 0.75, 0.32, 0.66, 14, 0x202225, G); D.ball(x, y + 0.95, z, 0.72, 0.42, 0.72, 9, 0x6f9a3c, M.FOLIAGE); for (let i = 0; i < 6; i++) { const a = i * 1.05; D.ball(x + Math.cos(a) * 0.42, y + 1.22, z + Math.sin(a) * 0.42, 0.14, 0.14, 0.14, 4, i % 2 ? 0xc8322c : 0xe9b43a); } p.post(x, z, 0.62, y, y + 1.1); }
   }
-  { const c = k.at(582.35, -2686.3, 0.23, Y); c.draw.box(0, H / 2 - 0.4, 0, 0.8, H + 0.9, 0.8, st, CUT, 'b'); }
+  { const c = k.at(582.2, -2685.75, 0.23, Y); c.draw.box(0, H / 2 - 0.4, 0, 1.15, H + 0.9, 1.9, st, CUT, 'b'); }
   { // The tower: stone below, folded zinc above, cut off at a slant, a clock on two sides.
     skin(k.wall(582.55, -2686.41, 582.23, -2683.82, Y), 3.3); skin(k.wall(572.61, -2681.77, 573.2, -2679.17, Y), 3.3); const p = k.wall(582.23, -2683.82, 572.61, -2681.77, Y), D = p.draw; skin(p, 9.85); const z = 3.1, w = 3, d = 2.7, a = -0.3; D.box(a + d / 2, 5.2, z, d, 11.2, w, st, CUT, 'b'); p.block([[a, z - w / 2], [a + d, z - w / 2], [a + d, z + w / 2], [a, z + w / 2]], -0.5, 13);
     for (const y of [1.4, 6.6]) win(D, a + d, y, z, 1.2, 1.2, { cols: 1, rows: 1, frame: fr, trim: lt, sill: false }); const y0 = 9.4, F = [[a + d + 0.05, z + w / 2 + 0.05], [a + d + 0.05, z - w / 2 - 0.05], [a, z - w / 2 - 0.05], [a, z + w / 2 + 0.05]], top = [18.4, 15.4, 15.4, 18.4], P = (i: number, y: number, e = 1) => { const [x, v] = F[i % 4], cx = a + d / 2; return [cx + (x - cx) * e, y, z + (v - z) * e]; };

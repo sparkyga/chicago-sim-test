@@ -1,7 +1,8 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { write, type Kit } from '../exteriors/kit';
-import { mine, win } from '../exteriors/facade';
+import { mine } from '../exteriors/facade';
+import { win } from './broadway-win';
 import { flat, walls } from '../exteriors/roofs';
 import { chimney, dormer, hipped, porch } from './broadway-houses';
 import { ogive, plainArch } from './broadway-worship';

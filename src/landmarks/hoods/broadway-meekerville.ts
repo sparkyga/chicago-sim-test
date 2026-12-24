@@ -1,7 +1,7 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { box, write, type Kit } from '../exteriors/kit';
-import { win } from '../exteriors/facade';
+import { win } from './broadway-win';
 import { pitched } from '../exteriors/roofs';
 
 /** The Meekerville Historic District, eight town houses of 1913 to 1930 on Barry, Wellington and Oakdale Avenues, after the descriptions and photographs of its nomination to the
