@@ -10,7 +10,7 @@ import { body, course, face, light, near, ST, CUT, spots } from './depaul-parts'
 
 /** St. Vincent de Paul Church, 1897, and Byrne Hall beside it, 1907, after photos: grey Bedford stone, two towers under green copper, a wheel window under a round arch over
  *  red doors; and the first house of the university with its curved gables. Heights of the towers are measured in photos against the width of the front. */
-const stone = 0xb3aa97, pale = 0xc9c1ae, dim = 0x968e7d, copper = 0x7fb8a4, slate = 0x434a50, red = 0xa5371f, glass = 0x3b4a5a, dark = 0x24272a, G = M.GLOSS;
+const stone = 0xaca696, pale = 0xc6c1b2, dim = 0x918b7e, copper = 0x7fb8a4, slate = 0x434a50, red = 0xa5371f, glass = 0x3b4a5a, dark = 0x24272a, G = M.GLOSS;
 const X = -323.65, Z = -245, S0 = 27.9; // the front stands S0 south of the middle
 const FLOOR = 1.7;
 
