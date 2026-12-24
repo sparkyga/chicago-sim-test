@@ -43,7 +43,7 @@ From beyond the detailed blocks one extra mesh stands in for everything made by 
 
 ## Open
 
-- 3150 and 3180 N Lake Shore Drive are one outline with two towers. The check `known` in `houses.sim.mjs` compares the point of a page with the ring of each part, so one of the two stays on its list until `HUNG=1` is run.
+- `houses` ends 3 of 4. Four spots on two buildings of this part stay on its list: 3150 and 3180 N Lake Shore Drive (912,-2153), and The Hallmark (1040,-1784; 1046,-1796; 1058,-1802). Both have a page with `made`, but the check `known` compares the point of a page with the ring of each part, and one point cannot lie in all of them. `HUNG=1` settles it.
 - The survey also tore holes in 2912 N Commonwealth, Hampden Tower and a little of 3101 N Sheridan. Without a photo I left them.
 - `fronts` fails at mercury, musicbox and terracotta, on the common branch (7ff4da64) in the same way.
 - 3470 N Lake Shore Drive has a thin blank slab behind it that the survey put there. A page can only cut a whole building.
