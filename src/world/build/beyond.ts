@@ -91,7 +91,7 @@ const LAND = 4096;
 export function buildPlan(p: Pack, lite: boolean): PlanGeo {
   const { a, m } = p, near = sheet(a.a as Uint8Array, m.aw, m.ah, [m.ax, m.az, m.aw * m.ar, m.ah * m.ar], lite ? 2 : 1), far = sheet(a.b as Uint8Array, m.bw, m.bh, [m.bx, m.bz, m.bw * m.br, m.bh * m.br], lite ? 2 : 1);
   const G = new Map<number, { x: number; z: number; pos: number[]; nrm: number[]; cls: number[]; idx: number[] }>();
-  const group = (x: number, z: number) => { const s = Math.max(Math.abs(x), Math.abs(z)) > 6144 ? LAND * 2 : LAND, i = Math.floor(x / s), j = Math.floor(z / s), k = (s === LAND ? 0 : 1e6) + (i + 64) * 256 + j + 64; let g = G.get(k); if (!g) G.set(k, (g = { x: (i + 0.5) * s, z: (j + 0.5) * s, pos: [], nrm: [], cls: [], idx: [] })); return g; };
+  const group = (x: number, z: number) => { const s = Math.max(Math.abs(x), Math.abs(z)) > 4096 ? LAND * 2 : LAND, i = Math.floor(x / s), j = Math.floor(z / s), k = (s === LAND ? 0 : 1e6) + (i + 64) * 256 + j + 64; let g = G.get(k); if (!g) G.set(k, (g = { x: (i + 0.5) * s, z: (j + 0.5) * s, pos: [], nrm: [], cls: [], idx: [] })); return g; };
   const seam = (u: number, v: number) => u === v; // both ends on the same grid line
   const lay = (xy: Int16Array, y: Int16Array | null, n: ArrayLike<number>, kinds: Uint8Array, stone: boolean) => {
     for (let i = 0, o = 0; i < n.length;) {
