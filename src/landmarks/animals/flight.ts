@@ -139,8 +139,10 @@ export class Trip {
   /** Birds that start or land beside a wall keep to the middle of the road for longer. */
   thread(land: Land) {
     const T = this.route.time, clear = (a: number, b: number) => { for (let t = a; t < b; t += 0.14) { const p = this.where(t); if (land.solid(p[0], p[1], p[2])) return false; } return true; };
-    for (const j of [1.5, 0.8, 0.4]) { this.join = j; if (clear(0.12, 1.7)) break; }
-    if (this.route.lands) for (const j of [1.7, 0.9, 0.45]) { this.part = j; if (clear(T - 1.9, T - 0.1)) break; }
+    // No faster than a bird can go sideways, however little time there is.
+    const { p: R, n } = this.route, o = this.off, f = this.from, e = n * 3 - 3, far = Math.hypot(o[0] - f.x + R[0], o[1] - f.y + R[1], o[2] - f.z + R[2]) / 7, last = this.to ? Math.hypot(this.to.x - R[e] - o[0], this.to.y - R[e + 1] - o[1], this.to.z - R[e + 2] - o[2]) / 7 : 0;
+    for (const j of [1.5, 0.8, 0.4]) { this.join = Math.max(j, far); if (clear(0.12, 1.7)) break; }
+    if (this.route.lands) for (const j of [1.7, 0.9, 0.45]) { this.part = Math.max(j, last); if (clear(T - 1.9, T - 0.1)) break; }
     this.i = 0;
     return this;
   }

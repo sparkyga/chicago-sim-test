@@ -55,13 +55,13 @@ Faults of my own and of the session before me that strips and tests brought up, 
 
 ## Tests
 
-On the merged state (common branch up to `3baba82`):
+On the merged state (common branch up to `e63b720`):
 
-- `npx tsc --noEmit` clean, `data.test.mjs` 7/7, all 34 headless suites pass: `animals` 28/28, `dogs` 9/9, `gaits` 11/11, `zoo` 3/3, `zoo-walls` 17/17 among them.
-- Browser: `animals` 12/12 on that state; the others one merge earlier, only baseball came in since: `zoo` 14/14, `zoo-budget` 5/5, `zoo-phone` 4/4, `zoo-rides` 18/18, `hunt` 19/19, `ride` 21/21, `rides` 10/10, `neighbors` 37/37, `street` 20/20.
-- `figures` 5/6: a person near by has 2,352 triangles (limit 2,300), far away 428 (limit 420). That is the body of the people; this branch does not touch those files.
+- `npx tsc --noEmit` clean, `data.test.mjs` 7/7. All 44 headless suites pass, two of them in a second run. `animals` failed once in the full run (a pigeon at 22.2 m/s, limit 22, an old weak spot of the flight paths; fixed, then 28/28 twice). `kit` missed a time limit while a browser ran beside it and passes alone (65/65). `dogs` 9/9, `gaits` 11/11, `zoo` 3/3, `zoo-walls` 17/17.
+- Browser: `animals` 12/12, `zoo` 14/14, `hunt` 19/19, `ride` 21/21, `rides` 10/10, `neighbors` 37/37 on that state; `zoo-budget` 5/5, `zoo-phone` 4/4, `zoo-rides` 18/18 before the last merge.
+- `figures` 5/6 and `street` 19/20 fail on triangles of the people, which this branch does not touch: a person near by has 2,352 (limit 2,300), far away 428 (limit 420), and vehicles and people together 61,968 (limit 60,000; 52,692 and 59,850 in other runs, it depends on the traffic).
 - `dogs` passes with 18 different seeds, `gaits` with five (`SEED=2 node tests/sim/run.mjs gaits`). The streets differ from run to run, so one seed proves little; the many seeds brought up the curbs, corners and turns below.
-- The check "spotting a goose" that failed once in the first session did not fail again in ten runs. I did not find a cause.
+- The check "spotting a goose" that failed once in the first session did not fail again in fourteen runs. I did not find a cause.
 - Two checks in `animals.sim.mjs` changed. "Animals stand on the ground as it is drawn" wants to see more than 15 of them; once there were only 6, so it now visits its three lawns twice. The limit of 2 cm is the same. The squirrel's check also looks at its legs now.
 
 ## Decisions
