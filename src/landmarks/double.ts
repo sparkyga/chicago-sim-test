@@ -58,6 +58,7 @@ export class Double {
 
   offer(_dt: number) {
     const { g } = this, P = g.player, d = hypot(P.x - MIDDLE.x, P.z - MIDDLE.z); if (d > 120) { this.walked = null; return; }
+    if (!this.him && g.settled && late(g.stage.conditions.time)) this.make();
     // Whoever has walked the length of the street has seen it twice.
     if (g.garage.walking && !g.act && Math.abs(P.x - MIDDLE.x) < 9 && Math.abs(P.z - MIDDLE.z) < 78) { const w = (this.walked ??= [P.z, P.z]); w[0] = min(w[0], P.z); w[1] = max(w[1], P.z); if (w[1] - w[0] > 62) g.quests.hint('double'); } else this.walked = null;
     // Face to face nobody slips past the other one by pushing on. Whoever wants to get by goes around, and is gone around.
@@ -65,12 +66,17 @@ export class Double {
     if (this.there > 0.9 && !g.act && !this.meeting && this.gap < 1.75 && this.mode === 'same') g.prompts.offer({ label: 'High five', dist: this.gap * 0.5, act: () => this.meet() });
   }
 
+  /** Made ready while the player is still on the way, shaders and all, or the city would stand still in the moment somebody appears. */
+  private make() {
+    if (this.him) return; const { stage, store } = this.g, H = new Second(store.data.look), r = stage.renderer as THREE.WebGLRenderer; this.him = H; H.terrain = (x, z) => this.floor(x, z); stage.scene.add(H.root);
+    if (typeof r.compileAsync === 'function') void r.compileAsync(H.root, stage.camera, stage.scene).catch(() => {}); H.appear(0);
+  }
   /** After the player's figure has its pose: the other one, turned half around the middle of the street. */
   follow(dt: number) {
     const { g } = this, P = g.player, on = this.open; if (!on && this.there <= 0) { if (this.him?.root.visible) this.gone(); return; }
-    if (!this.him) { this.him = new Second(g.store.data.look); this.him.terrain = (x, z) => this.floor(x, z); g.stage.scene.add(this.him.root); this.him.appear(0); }
+    this.make();
     { const w = this.was, far = hypot(P.x - w[0], P.z - w[1]) > 2.5 + 40 * dt; w[0] = P.x; w[1] = P.z; if (far) this.there = 0; } // put somewhere else: they are there, too, and not on their way
-    const H = this.him, A = g.avatar, R = A.root; H.same(g.store.data.look);
+    const H = this.him!, A = g.avatar, R = A.root; H.same(g.store.data.look);
     if (this.there <= 0) { this.there = 0.001; this.waved = false; this.mode = 'same'; this.stuck = 0; const [x, z] = this.target(); this.x = x; this.z = z; if (!this.free(x, z)) this.settle(x, z); H.change(0); }
     if (dt > 0) this.there = max(0, min(1, this.there + (on ? dt : -dt) / 0.28));
     this.T += dt; H.appear(this.there);
