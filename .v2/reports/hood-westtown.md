@@ -37,7 +37,7 @@ Were there already and untouched: Holy Trinity Church, St. Stanislaus Kostka Chu
 
 Left to the rules, no photo that surely shows them: The Frontier, Mott St, The Ace on Ashland, Home Depot, Ally, the car dealers on Elston, the filling stations.
 
-Checks: `tsc`, `book`, `fronts`, `parts` pass. `houses` names no building of this part any more after the last two pages were added, but it was not run again after them; it still names places of other parts (`waller`, `nnskinner`, `archery`, `nnjoseph`, `clark`, `edge:124`). On foot: 28 blocks of 160 m around everything new, every doubtful place tried, nobody stuck. Over the 6,000 triangles of the brief: Montessori (three mapped buildings) 11,800, Rowe Elementary 10,400, the fieldhouse 9,600, the settlement house 9,400, Holy Trinity High 8,700, the parish hall with the rectory 8,100.
+Checks: `book`, `fronts` and `parts` pass. `houses` names no building of this part; it fails on 16 places of other parts and on `edge:124`, the works at the edge of the map along Augusta. After the last merge `tsc` reports two unused names in `streetssouth.ts`, which is not part of this work. On foot (a test of our own with the parts of `free`, not `free` itself): 28 blocks of 160 m around everything new, every doubtful place tried, nobody stuck. Over the 6,000 triangles of the brief: Montessori (three mapped buildings) 11,800, Rowe Elementary 10,400, the fieldhouse 9,600, the settlement house 9,400, Holy Trinity High 8,700, the parish hall with the rectory 8,100.
 
 ## Lines for LOG.md
 
