@@ -43,6 +43,7 @@ New, not in the common branch yet:
 - **The result card lost its bottom on windows up to 800 px high**, in every game with a picture on its card. Two rules in `ui/card.css` contradicted each other; one line there.
 - Parked cars have six bodies now, and the game had stopped seeing most of them as cars, so nobody jumped over them. It reads the tables `CARS` and `CABINS`, so the next new car needs no change here.
 - The camera comes closer in time instead of jumping when a house is behind it, since the houses are solid in a new way.
+- Commit 6504c507 on the common branch repaired these two at the same time. Merged: its ten neighbours' cars on Sheffield and its rounds in the suite stay, of the two cameras mine stays, because it looks a quarter of a second ahead and also covers car roofs.
 - The stop sign at Kenmore and Waveland, new in the street data, stood between the lens and whoever plays. Signs are drawn only, so no camera can know of them. This one is taken down (`signs` in `hawk/places.ts`), and the suite reads the street data for others. Whoever has caught a ball is not looked at past a pole either.
 
 ## Decisions
@@ -61,7 +62,7 @@ New, not in the common branch yet:
 
 Headless, all 103 suites once, on fdb36794: 88 passed, 15 failed.
 
-- `hawk` was one of them, because of the new cars. It is repaired and passes on the last state: `hawk` 44/44, `odds` 35/35, `meet` 5/5 for my three. The full set was not run again after that.
+- `hawk` was one of them, because of the new cars. It is repaired and passes on the last state: `hawk` 53/53, `odds` 35/35, `meet` 5/5 for my three. The full set was not run again after that.
 - 11 fail in the same way on the common branch without my last commits: `plane`, `soak`, `stones`, `bloomingdale`, `river`, `stations`, `traffic`, `halls`, `green`, `hall`, `grounds`.
 - `street`, `free` and `riders` fail on both states, though not in every run.
 
@@ -75,10 +76,10 @@ What made-up players get, in the middle of 72 rounds each (of 31 points):
 | Sheffield | 11 | 16 | 26 |
 | Lincoln Park | 12 | 23 | 24 |
 
-- `hawk` (44 checks): 207 balls at each place come down in the zone, the forecast is 0.0 cm off. About the same at 30, 60 and 144 pictures a second. Whoever knows where to go stands still for 0.9 s at most. 24 cars were sent at the closed street, none got in. Left 14 times in several phases, nothing stays behind.
+- `hawk` (53 checks): 207 balls at each place come down in the zone, the forecast is 0.0 cm off. About the same at 30, 60 and 144 pictures a second. Whoever knows where to go stands still for 0.9 s at most. 24 cars were sent at the closed street, none got in. Left 14 times in several phases, nothing stays behind.
 - `odds` (35 checks): 0 strikeouts for heaters down the middle, 3 to 4 to the corners, 7 to 8 with thinking, at all four yards; 4.3 s a pitch; letting go counts to the millisecond at any frame rate. After a hit the ball is in the picture 97 % of the time on a wide screen, 95 % upright.
 - `meet`, the suite of broken-off games: Ballhawk, Strikeout and the golf ball bear a teleport, a menu, the bike, a storm, keys of other things, and E.
-- Two of my own checks had been too kind and are corrected: medians of twelve rounds were off by up to 4 points, so the suite now expects the values above; the ring on upright screens is judged over three rounds instead of one.
+- Two of my own checks had been too kind and are corrected: medians of twelve rounds were off by up to 4 points, so the suite now expects the values above; the ring on upright screens is judged over five rounds instead of one.
 - Balls are worked out in slices while one plays. One attempt used to take up to 50 ms in a single frame, now 2 ms at most on an idle machine.
 - Cost, from the same place with and without the game, shadows included: Ballhawk 8 draw calls and 18,000 triangles more, 8 people. Strikeout 5 to 7 and 17,000 to 19,000, 5 people. The brief said 6 and 15,000.
 - Film strips of running, reaching, stretch, dive, both throws, the bare-handed catch, pitching, batting, the golf swing: scenes `hawk…`, `strike…` and `tee` for `tests/tools/strip.mjs`.
@@ -89,7 +90,6 @@ What made-up players get, in the middle of 72 rounds each (of 31 points):
 - Nobody has heard the sounds. They were drawn into memory and measured: nothing clips, and nothing is much louder than what was there.
 - Phones were an emulated iPhone, upright and on its side. Nothing here ran on a real one.
 - On upright phones the ring is outside the picture part of the time: about 7 % on Waveland and Sheffield, 31 % in Lincoln Park. That is what the arrow on the ball is for.
-- Nobody parks along the ballpark on Sheffield any more since the new street data, so jumps over cars, balls on roofs and balls under cars are for Waveland and Kenmore.
 - On Sheffield, running when the ball shows brings little more than waiting (16 against 11). Reading the rail is what counts there.
 - In Lincoln Park reading the bat is worth 24, where the brief wanted 25 for the best way. One sees the ball from the bat on anyway.
 
