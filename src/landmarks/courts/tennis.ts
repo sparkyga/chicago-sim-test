@@ -347,14 +347,15 @@ export class Tennis {
 
   /** Hold and let go. A key that was taken away, as by a menu, was not let go. */
   private buttons(r: Rally, y: Yard) {
-    const { g } = this, input = g.input, slow = input.touch ? 0.045 : 0.015;
-    if (this.down && !input.held(this.down)) { const k = this.down; this.down = ''; if (input.slipped(k)) r.drop(); else { const was = r.near.stroke; r.release(slow); if (r.near.stroke !== was && r.near.stroke) strings.whoosh(r.near.stroke.load); } }
+    // What the hand did was a moment ago: since then the frame has begun, and before that a screen or a keyboard has taken its time.
+    const { g } = this, input = g.input, slow = (k: string) => input.late(k) + (input.touch ? 0.035 : 0.01);
+    if (this.down && !input.held(this.down)) { const k = this.down; this.down = ''; if (input.slipped(k)) r.drop(); else { const was = r.near.stroke; r.release(slow(k)); if (r.near.stroke !== was && r.near.stroke) strings.whoosh(r.near.stroke.load); } }
     for (const k of ['Space', 'KeyC']) {
       if (!input.hit(k) || this.down || this.t < 0.45) continue;
       if (r.done) { if (k === 'Space' && r.t - r.since > 0.8) this.again(y); return; }
       if (r.phase === 'over' && r.path && r.t - r.since > 0.45) this.keep();
       if (r.mode === 'hit' && r.phase !== 'live' && (k === 'KeyC' || this.lesson)) continue;
-      this.down = k; r.press(k === 'KeyC', slow);
+      this.down = k; r.press(k === 'KeyC', slow(k));
     }
   }
   /** The ball of a rally that is over stays where it is. */

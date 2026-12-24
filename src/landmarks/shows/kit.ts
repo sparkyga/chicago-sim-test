@@ -370,10 +370,12 @@ export interface Seat {
 /** Sit the player down until E is pressed or something else ends it. There is no `why`: that would switch off the
  *  Teleport button of the map, and a teleport is a fine way to get up. */
 export function sit(g: Game, s: Seat) {
+  if (g.act) g.leaveAct();
   const P = g.player, from = [P.x, P.y, P.z], h = s.h ?? 0.45, rest = seated(h);
   let t = 0, over = false;
-  const done = () => { if (!over) { over = true; s.done?.(); } };
-  const stand = () => { g.act = null; [P.x, P.y, P.z] = from; P.eyeY = P.y + 1.66; P.vx = P.vy = P.vz = 0; g.rig.cut(); audio.play('mount', 0.5); done(); };
+  // Back on one's feet where one stood, never on the seat or in the wall behind it.
+  const done = () => { if (over) return; over = true; [P.x, P.y, P.z] = from; P.eyeY = P.y + 1.66; P.vx = P.vy = P.vz = 0; g.rig.cut(); s.done?.(); };
+  const stand = () => { g.act = null; audio.play('mount', 0.5); done(); };
   P.yaw = s.yaw; P.pitch = 0; P.autoRun = false;
   g.rig.cut();
   audio.play('mount', 0.5);
@@ -384,7 +386,7 @@ export function sit(g: Game, s: Seat) {
       P.x = s.x; P.y = s.y; P.z = s.z; P.vx = P.vy = P.vz = 0; P.grounded = true; P.eyeY = s.y + h + 0.74;
       P.yaw += ((g.input.held('ArrowLeft') ? 1 : 0) - (g.input.held('ArrowRight') ? 1 : 0)) * 1.9 * dt;
       if (g.input.hit('KeyE')) { g.input.eat('KeyE'); stand(); return; }
-      if (s.update?.(dt, t)) stand();
+      if (s.update?.(dt, t) && !over) stand(); // it may have teleported the player meanwhile
     },
     view: s.view,
     pose: (dt) => {
