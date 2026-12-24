@@ -1,10 +1,12 @@
-// Makes the sound of filmed shots. The rig wrote down what the game wanted to hear and when (sound.json in the folder of a shot).
-// Here the game's own sound engine plays that into memory, picture by picture, and the result goes next to it as sound.wav.
-//   node trailer/sound.cjs [shot id ...] [--in dir]          without ids: every shot there is
+// Makes the sound of all shots of the cut. The rig wrote down what the game wanted to hear and when (clips/<shot>.sound.json, or out/<shot>/sound.json).
+// Here the game's own sound engine plays that into memory, picture by picture, and the result goes to out/sound/<shot>.wav. A shot that is not filmed yet
+// gets the sounds that foley.cjs has for it, and the backgrounds that run across the cuts are made too.
+//   node trailer/sound.cjs [--fetch] [shot id ...]          without ids: every shot. 60 is all that begin with 60. --fetch brings the lists of the cameras first
 // The dev server is URL, or http://localhost:5173/. Only src/core/audio.ts is loaded from it, not the game.
 process.env.PLAYWRIGHT_BROWSERS_PATH ??= '0';
-const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
-const { FPS, shots } = require('./rig.cjs');
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
+const { SHOTS, MORE, OVER } = require('./foley.cjs');
+const FPS = 30, CLIPS = path.join(__dirname, 'clips'), OUT = path.join(__dirname, 'out'), SOUND = path.join(OUT, 'sound');
 const RATE = 48000, TAIL = 1; // seconds after the last picture, so that a cheer need not stop dead at a cut
 
 /** In the page: play `log` and hand back both sides as text. */
@@ -42,26 +44,50 @@ function wav(l, r) {
 const floats = (s) => { const b = Buffer.from(s, 'base64'); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
 const dB = (v) => (v > 1e-6 ? `${(20 * Math.log10(v)).toFixed(1)} dB` : 'silent');
 
+/** All sounds of a shot, in the form of the rig: what the game wrote down, or else what foley.cjs says, and what it always adds. */
+function sounds(shot, start, seconds) {
+  const files = [path.join(CLIPS, `${shot}.sound.json`), path.join(OUT, shot, 'sound.json')], f = files.find((e) => fs.existsSync(e)), hand = (l) => (l ?? []).map(([t, ...e]) => [Math.round(t * FPS), ...e]);
+  if (!f) return { log: hand(SHOTS[shot]), from: 'by hand' };
+  // Backgrounds that already run across the cuts are not needed twice.
+  const under = OVER.some((o) => o.start <= start + 0.1 && o.start + o.seconds >= start + seconds - 0.1), log = JSON.parse(fs.readFileSync(f, 'utf8')).filter((e) => !(under && e[1] === 'loop' && ['city', 'breeze', 'crickets'].includes(e[2][0])));
+  return { log: [...log, ...hand(MORE[shot])].sort((a, b) => a[0] - b[0]), from: `game${MORE[shot] ? ' and by hand' : ''}` };
+}
+/** Brings the lists of the cameras from their branches: only text, no films. */
+function fetch() {
+  const git = (...a) => execFileSync('git', a, { cwd: __dirname, encoding: 'utf8', maxBuffer: 1 << 28 }); let n = 0;
+  fs.mkdirSync(CLIPS, { recursive: true });
+  for (const c of 'abcd') { let names = []; try { git('fetch', '-q', 'origin', `claude/v2-film-${c}`); names = git('ls-tree', '--full-tree', '--name-only', 'FETCH_HEAD', 'trailer/clips/').split('\n').filter((f) => f.endsWith('.sound.json')); } catch { console.log(`nothing from camera ${c} yet`); }
+    for (const f of names) { fs.writeFileSync(path.join(CLIPS, path.basename(f)), git('show', `FETCH_HEAD:${f}`)); n++; } }
+  console.log(`${n} lists of sounds from the cameras`);
+}
+
 (async () => {
-  const a = process.argv.slice(2), i = a.indexOf('--in'), dir = path.resolve(i < 0 ? path.join(__dirname, 'out') : a.splice(i, 2)[1]), url = process.env.URL || 'http://localhost:5173/';
-  const has = (id) => fs.existsSync(path.join(dir, id, 'sound.json')), ids = a.length ? a : fs.readdirSync(dir).filter(has), cut = path.join(__dirname, 'cut.json');
-  // How long is a shot? As the shot itself says, or the cut, whichever is longer.
-  const known = fs.existsSync(cut) ? JSON.parse(fs.readFileSync(cut, 'utf8')).map((c) => ({ id: c.shot, seconds: (c.from ?? 0) + c.seconds })) : [];
-  try { known.push(...shots()); } catch (e) { console.log(`a file in shots/ cannot be read, lengths come from the cut: ${e.message}`); }
-  const b = await chromium.launch();
+  const a = process.argv.slice(2), url = process.env.URL || 'http://localhost:5173/', t0 = Date.now();
+  if (a[0] === '--fetch') { fetch(); a.shift(); }
+  let t = 0; const cut = JSON.parse(fs.readFileSync(path.join(__dirname, 'cut.json'), 'utf8')).map((c) => { const start = c.start ?? t; t = start + c.seconds; return { ...c, start }; });
+  const odd = a.filter((id) => !cut.some((c) => c.shot.startsWith(id)) && !OVER.some((o) => o.id === id)); if (odd.length) { console.log(`not in the cut: ${odd.join(' ')}`); process.exitCode = 1; }
+  const jobs = [
+    ...cut.map((c) => { const seconds = (c.from ?? 0) + c.seconds; return { id: c.shot, seconds, ...sounds(c.shot, c.start, seconds) }; }),
+    ...OVER.map((o) => ({ id: `over-${o.id}`, name: o.id, seconds: o.seconds, from: 'background', log: o.list.map(([s, ...e]) => [Math.round(s * FPS), ...e]).sort((x, y) => x[0] - y[0]) })),
+  ].filter((j) => !a.length || a.some((id) => j.id.startsWith(id) || j.name === id));
+  fs.mkdirSync(SOUND, { recursive: true });
+  fs.writeFileSync(path.join(SOUND, 'over.json'), JSON.stringify(OVER.map(({ list, ...o }) => o)));
+  const b = await chromium.launch(), total = jobs.length, lines = [];
   try {
-    const p = await b.newPage();
-    p.on('pageerror', (e) => console.log(e.stack || e.message));
-    await p.route('**/quiet.html', (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>quiet</title>' }));
-    await p.goto(new URL('quiet.html', url).href);
-    for (const id of ids) {
-      if (!has(id)) { console.log(`${id}: no sound.json in ${path.join(dir, id)}, film it first`); process.exitCode = 1; continue; }
-      const log = JSON.parse(fs.readFileSync(path.join(dir, id, 'sound.json'), 'utf8')), last = log.reduce((m, e) => Math.max(m, e[0]), 0), seconds = Math.max(0, ...known.filter((s) => s.id === id).map((s) => s.seconds)) || Math.ceil((last + 1) / FPS);
-      const o = await p.evaluate(PLAY, { log, seconds: seconds + TAIL, rate: RATE, fps: FPS, volume: 0.7, seed: [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7) });
-      const l = floats(o.l), r = floats(o.r); let peak = 0, sum = 0; for (let k = 0; k < l.length; k++) { peak = Math.max(peak, Math.abs(l[k]), Math.abs(r[k])); sum += l[k] ** 2 + r[k] ** 2; }
-      fs.writeFileSync(path.join(dir, id, 'sound.wav'), wav(l, r));
-      const once = log.filter((e) => e[1] !== 'loop'), run = [...new Set(log.filter((e) => e[1] === 'loop' && e[2][1] > 0.001).map((e) => e[2][0]))];
-      console.log(`${id}: ${seconds} s and ${TAIL} s to fade, peak ${dB(peak)}, average ${dB(Math.sqrt(sum / l.length / 2))}, ${once.length} single sounds, running: ${run.join(', ') || 'nothing'}${o.unknown.length ? `\n  not played: ${o.unknown.join('; ')}` : ''}`);
-    }
+    const work = async () => {
+      const p = await b.newPage();
+      p.on('pageerror', (e) => console.log(e.stack || e.message));
+      await p.route('**/quiet.html', (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>quiet</title>' }));
+      await p.goto(new URL('quiet.html', url).href);
+      for (let j = jobs.shift(); j; j = jobs.shift()) {
+        const { id, seconds, log, from } = j, o = await p.evaluate(PLAY, { log, seconds: seconds + TAIL, rate: RATE, fps: FPS, volume: 0.7, seed: [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7) });
+        const l = floats(o.l), r = floats(o.r); let peak = 0, sum = 0; for (let k = 0; k < l.length; k++) { peak = Math.max(peak, Math.abs(l[k]), Math.abs(r[k])); sum += l[k] ** 2 + r[k] ** 2; }
+        fs.writeFileSync(path.join(SOUND, `${id}.wav`), wav(l, r));
+        const once = log.filter((e) => e[1] !== 'loop'), run = [...new Set(log.filter((e) => e[1] === 'loop' && e[2][1] > 0.001).map((e) => e[2][0]))];
+        lines.push(`${id}: ${from}, peak ${dB(peak)}, average ${dB(Math.sqrt(sum / l.length / 2))}, ${once.length} single sounds, running: ${run.join(', ') || 'nothing'}${o.unknown.length ? `\n  NOT PLAYED: ${o.unknown.join('; ')}` : ''}`);
+      }
+    };
+    await Promise.all([work(), work(), work()]);
+    console.log(lines.sort().join('\n')); console.log(`${total} sounds in ${((Date.now() - t0) / 1000).toFixed(0)} s, in ${SOUND}`);
   } finally { await b.close(); }
 })();

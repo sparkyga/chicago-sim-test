@@ -106,13 +106,13 @@ kick.beat(52.25, 54.25, "x..........o....", v=.7).beat(58.5, 59, "x.x.xxxx", v=.
 for i, s_ in enumerate((118, 118.5, 119)):
     kick.hit(s_ / 2, .7, length=.7)
 kick.beat(59.75, 60, "Xxxx", v=.9).hit(66, .9, length=1.5).hit(66.5, .9, length=1.4)
-kick.beat(81, 82, "x...o...x...o...", v=.55, click=.05).beat(82, 83, "x...x...x.x.x.xx", v=.75).beat(83, 84.25, FOUR, v=.95)
+kick.beat(79, 80, "x.......o.......", v=.4, click=.03).beat(80, 81, "x...o...x...o...", v=.5, click=.05).beat(81, 82, FOUR, v=.7).beat(82, 83, "x...x...x.x.x.xx", v=.75).beat(83, 84.25, FOUR, v=.95)
 kick.hit(89.25, 1, length=1.6)
 BACK = "....X.......X..."
 clap = t.part("clap", level=-1, room=-10, hall=-15, loose=1.5)
 for a, b in ((22, 23.75), (24, 33), (44, 52.25), (55, 58.5), (60, 61.25), (63.5, 66), (85.25, 86), (88.25, 89.25)):
     clap.beat(np.ceil(a) if a == 63.5 else a, b, BACK, v=.9)
-clap.beat(52.25, 54.25, "........X.......", v=.7).beat(82.5, 83, "o...o.xx", v=.7).beat(58.5, 59, "..o.xxxX", v=.6).beat(83, 84.25, "o...", v=.8)
+clap.beat(81, 82, BACK, v=.6).beat(52.25, 54.25, "........X.......", v=.7).beat(82.5, 83, "o...o.xx", v=.7).beat(58.5, 59, "..o.xxxX", v=.6).beat(83, 84.25, "o...", v=.8)
 clap.beat(55.75, 56.5, "X..xX..xX..x", v=.7)  # the rope
 hats = t.part("hat", level=-7.5, length=0.055, hold=0.045, pan=0.12, late=2, loose=3)
 for a, b in GROOVE:
@@ -122,7 +122,7 @@ shake = t.part("shaker", level=-8.5, pan=-0.22, late=3, loose=3)
 shake.beat(8.5, 10, "o...x...", v=.5).beat(10, 11.75, "o.x.o.x.", v=.6).beat(16, 17.25, "o...", v=.5).beat(18.25, 21.25, "x.o.x.o.x.o.x.oo", v=.65).beat(36, 41.5, "..o...x...o...x.", v=.5)
 for a, b in GROOVE:
     shake.beat(a, b, "xoxoXoxoxoxoXoxo" if 60 <= a < 66 else "x.o.X.o.x.o.X.oo", v=.8)
-shake.beat(52.25, 54.25, "o...x...o...x...", v=.6).beat(61.25, 62.25, "xoxoXoxo", v=.5).beat(81, 83, "x.o.X.o.x.o.X.oo", v=.6)
+shake.beat(52.25, 54.25, "o...x...o...x...", v=.6).beat(61.25, 62.25, "xoxoXoxo", v=.5).beat(78, 81, "o.x.o.x.o.x.o.xo", v=.5).beat(81, 83, "x.o.X.o.x.o.X.oo", v=.7)
 low, high = t.part("conga low", "conga", level=-5, m=55, pan=-0.3, room=-12, loose=3), t.part("conga high", "conga", level=-7, m=62, pan=0.3, room=-12, loose=3)
 for a, b in ((25, 33), (45, 52.25), (55, 58), (63.5, 66), (85.25, 86), (88.25, 89.25)):
     low.beat(a, b, "......x........x .......x......xo", v=.8)
@@ -155,7 +155,7 @@ for a, b in GROOVE:
     for i in np.arange(a, b, 1):
         bass.roots(i, min(b, i + 1), 28, .82, rhythm=RUN if 60 <= i < 66 else TWO if round(i * 4 + 2, 3) in changes else WALK[int(i) % 2])
 bass.roots(83, 84.25, 28, .9, rhythm=((0, .45, 1), (1, .45, .9), (2, .45, .95), (3, .45, .9))).roots(52.25, 54.25, 28, .7, rhythm=((0, 1.4, 1), (2.75, .8, .8)))
-bass.roots(81, 83, 28, .7, rhythm=((0, .7, 1), (1, .7, .8), (2, .7, .95), (3, .7, .9))).roots(59.75, 60, 28, .9, rhythm=((0, .4, 1), (.5, .2, .9), (.75, .2, .9)), every=1)
+bass.roots(79, 81, 28, .6, rhythm=((0, 1.4, 1), (1.5, .4, .7), (2, 1.4, .9), (3.5, .4, .8))).roots(81, 83, 28, .75, rhythm=((0, .7, 1), (1, .7, .8), (2, .7, .95), (3, .7, .9))).roots(59.75, 60, 28, .9, rhythm=((0, .4, 1), (.5, .2, .9), (.75, .2, .9)), every=1)
 deep = t.part("deep", "bass", level=-3, open=0.6, a=0.15, d=0.5, loose=3)
 deep.roots(2, 5.5, 28, v=.3, long=.95).roots(5.5, 7, 28, v=.6, long=.95).roots(34.5, 36, 28, v=.6, long=.95).roots(61.25, 62.25, 28, v=.6, long=.9).roots(66, 67, 28, v=.7, long=.9)
 deep.note(13.25, "db2", 4.6, .5).note(75.25, "g1", 2, .2).roots(77, 81, 28, v=.42, long=.95).roots(84.25, 85.25, 28, v=.5, long=.95).note(89.25, "d2", 6.5, .7)
@@ -223,14 +223,15 @@ harp.arp(34.5, 36, "0 1 2 3 0+ 1+", .5, 4, 56, 74, v=.5).arp(80, 82, "0 2 1 3 0+
 S(harp, 168.5, "g3:.25 d4 f#4 a4 b4 d5 f#5 a5 b5 d6 f#6:1", v=(.5, .3))
 bell = t.part("bell", "celesta", level=-5, hall=-5, echo=-12)
 S(bell, 35, "c6+c7:2", v=.8), S(bell, 40.5, "e6:.5 a6:1", v=.5), S(bell, 42.5, "d7:.25 a6 g6 d6 a5 g5", v=(.7, .3)), S(bell, 46, "a5:.25 d6 g6:1", v=.6), S(bell, 58, "g5:.25 c6 d6 g6:1", v=.75), S(bell, 117, "e6:.25 g6 c7:1", v=.7)
-S(bell, 127, "a5:2 -:1", v=.6), S(bell, 128.5, "b5:2", v=.65), S(bell, 133, "g6:.25 e6 g6 b6:2", v=.75), S(bell, 160, "-:1 c6 f6 d6", v=.5), S(bell, 164, "c6:1 e6 a6 b6", v=.5)
+S(bell, 127, "a5:2 -:1", v=.6), S(bell, 128.5, "b5:2", v=.65), S(bell, 133, "g6:.25 e6 g6 b6:2", v=.75), S(bell, 160, "-:.5 c6 f6:.75 a5:1.25! d6:1", v=.6), S(bell, 164, "c6:1 e6 a6 b6", v=.5)
 S(bell, 106.5, "-:.5 b5 e6:.75 g5:1.25! d6:1", v=.6)
+S(bell, 156, "g5:.25 d6", v=.4)
 vio = t.part("violin", level=0, mute=.5, hall=-4, pan=-.12)
 S(vio, 69, "g5:1 c6:2 f6:2 eb6:.9", v=(.65, .85, .6)), S(vio, 168.5, "f#6:3.9", v=.3)
 hn = t.part("horn", level=-1, far=.6, hall=-3, pan=.15)
-S(hn, 11, "g3:3 c4:3", v=.55), S(hn, 69, "c4:3 ab3:3", v=.55), S(hn, 162, "f4:2 g4 a4 b4", v=(.5, .75))
+S(hn, 11, "g3:3 c4:3", v=.55), S(hn, 69, "c4:3 ab3:3", v=.55), S(hn, 160, "c4:3 d4:1", v=.5), S(hn, 162, "f4:2 g4 a4 b4", v=(.6, .85))
 cel = t.part("cello", level=-2, mute=.5, hall=-5, pan=-.2)
-S(cel, 158, "g3:2.5 bb3:1.5 f3:2 c4", v=.55), S(cel, 75, "d4:.5 f4 bb3:1 g3:1.5", v=.62), S(cel, 83, "eb3:1 g3:.5 f3:1.5", v=.55)
+S(cel, 158, "-:.5 d4 g4:.75 bb3:1.25! f4:1 c4:2.5 a3:1.5", v=.7), S(cel, 75, "d4:.5 f4 bb3:1 g3:1.5", v=.62), S(cel, 83, "eb3:1 g3:.5 f3:1.5", v=.55)
 WAY = "a3:3 c4:1 f4:3 e4:1 d4:3 c4:1 f3:2 g3:1.8"
 HOME = "f#3:3 a3:1 d4:2"
 for one, more in ((hn, .02), (cel, 0)):  # the breath of the one and the edge of the other
@@ -239,7 +240,7 @@ cl = t.part("clarinet", level=0, hall=-9, room=-10, pan=.1)
 S(cl, 72, "-:.5 a4 d5:.75 f4:1.25 c5:1.5", v=.6)  # what one says; the cello has the question at 75
 S(cl, 80, "bb4:.25 c5 g4:.5 bb4:.25 c5 eb5:.75", v=.6), S(cl, 66, "e4:.5 a4:.55 c4:.9", v=.62), S(cl, 126, "b4:.5 e5:.55 g4:.9", v=.62)  # the swans, twice
 gt = t.part("nylon", level=-1, room=-10, hall=-12, pan=-.25)
-S(gt, 78.5, "bb4:.5 d5:.5 g4:.5 bb4:1", v=.66), S(gt, 77, "f4:.5 bb4 d5", v=.5), gt.arp(41.5, 42.5, "0 2 1 3 2 1", .5, 4, 55, 74, v=.42), gt.arp(77, 78, "0 2 1 3 2 1 3 2", .5, 4, 55, 72, v=.45)
+S(gt, 78.5, "bb4:.5 d5:.5 g4:.5 bb4:1", v=.66), S(gt, 77, "f4:.5 bb4 d5", v=.5), gt.arp(41.5, 42.5, "0 2 1 3 2 1", .5, 4, 55, 74, v=.42), gt.arp(77, 80, "0 2 1 3 2 1 3 2", .5, 4, 55, 72, v=(.5, .6))
 
 # Every game has somebody else at the tune, and it changes hands at every cut.
 many = {"marimba": t.part("marimba", level=0, room=-9, hall=-13, pan=-.3, loose=3), "vibes": t.part("vibes", level=0, room=-12, hall=-9, pan=.3, loose=3),
@@ -250,6 +251,7 @@ CUTS = [(94, "marimba"), (95.5, "vibes"), (97, "guitar"), (98.5, "kalimba"), (10
 for (a, w), b in zip(CUTS, [c[0] for c in CUTS[1:]] + [108.5]):
     x = ALONG.cut((a - 94) * 2, (b - 94) * 2)
     many[w].play(a / 2, x.up(-12) if w in ("clar2", "guitar") else x, v=.8)
+S(many["vibes"], 156, "-:.5 f5 bb5:.75 d5:1.25! a5:1", v=.62)  # each season has the same four notes, on something else
 many["marimba"].arp(55, 56, "0 2 - 1 3 - 2 -", .25, 4, 55, 72, v=.6)
 many["kalimba"].arp(55, 55.75, "0 3 1+ 2 0+ 3 2+ 1", .25, 4, 67, 84, v=.6)  # bumpers
 many["guitar"].comp(59.75, 61.25, ((0, .3, 1), (.75, .3, .8), (1.5, .3, .9), (2.25, .3, .8), (3, .3, .9)), 3, 52, 67, v=.7)
@@ -266,7 +268,7 @@ st = t.part("strings", level=-3, mute=.35, hall=-6)
 st.hold(5.5, 6.75, 4, 60, 79, v=(.6, .75)).hold(22, 23.75, 3, 64, 81, v=.5).hold(30, 33, 3, 65, 84, v=(.5, .7)).hold(33.5, 34.5, 3, 65, 84, v=.75).hold(34.5, 35.9, 4, 60, 77, v=(.8, .5))
 st.hold(44, 47, 3, 66, 84, v=.6).hold(55, 59, 3, 64, 83, v=.6).hold(54.25, 55, 4, 57, 76, v=(.45, .8))
 S(st, 120, TUNE.cut(0, 5), v=.8), S(st, 122.5, "a5:2.5 e5:1.5", v=.6), S(st, 124.5, "f5:2 d5:.9", v=.8), S(st, 127, "f5:2 d5:1 g5:2 e5:1 a5:2 b5 c6:1", v=(.75, .95))  # the same tune over other chords, and higher with every ring
-st.hold(80, 83, 4, 58, 79, v=(.4, .85)).hold(83, 84.25, 3, 66, 83, v=.7).hold(85.25, 86, 3, 66, 83, v=.55)
+st.hold(79, 80, 3, 55, 74, v=.45).hold(80, 83, 4, 58, 79, v=(.55, .95)).hold(83, 84.25, 3, 66, 83, v=.7).hold(85.25, 86, 3, 66, 83, v=.55)
 S(st, 176, "d5:2 f#5:1 b5 e5 a5:6.5", v=(.9, .95, .55)), st.hold(89.25, 90.8, 4, 50, 66, v=.6)
 ch = t.part("choir", level=-6, hall=-3, vowel="ah")
 ch.hold(34.5, 35.9, 3, 55, 72, v=.6).hold(88, 90.6, 4, 54, 74, v=.75).hold(44, 45.9, 3, 55, 72, v=.55)
@@ -331,7 +333,7 @@ def tidy():
 # The fader over everything, seconds and dB: how much louder one chapter is than another, and where a hand lies on the strings.
 FADER = [(0, -11), (7, -10), (10.9, -9), (11, -5.5), (13, -5.5), (14, -3.5), (25.4, -2), (25.55, -9), (26.45, -12), (26.5, -1), (29, -1.5), (32, -3), (42.5, -3), (43.9, -3), (44, -2), (47.4, -2), (47.5, -8), (47.97, -10), (48, -1.5), (57, -1), (58, -.5),
          (65.95, 0), (66, -1), (66.95, -1), (67, 0), (68.95, .5), (69, 2), (71.6, 0), (72, -2.5), (85.6, -2.5), (86, -9), (87.95, -9), (88, .5), (104.4, 0), (104.6, -1), (108.5, -1), (109.95, 0), (110, .5), (117.8, .5), (118, -1.5), (119.4, -1.5), (119.5, .5),
-         (125.95, .5), (126, -1), (126.95, -1), (127, .5), (133, 0), (134, -3), (137.9, -4), (138.3, -14), (139.2, -40), (139.6, -90), (140.4, -90), (140.45, -3), (152.5, -3), (154, -4), (162, -3), (165.9, -.5), (166, 1), (168.5, 1),
+         (125.95, .5), (126, -1), (126.95, -1), (127, .5), (133, 0), (134, -3), (137.9, -4), (138.3, -14), (139.2, -40), (139.6, -90), (140.4, -90), (140.45, -3), (152.5, -3), (153.9, -4), (154, -.5), (155.9, -.5), (156, -3.5), (157.9, -3.5), (158, -3.2), (159.9, -3), (160, -1.5), (161.9, -1.2), (162, .3), (163.9, .5), (164, 1.5), (165.9, 1.5), (166, 2.5), (168.4, 2.5), (168.5, 1),
          (170.4, -1), (170.5, 1), (173.4, 0), (173.5, 0), (175.95, 0), (176, 2), (178.4, 2), (178.5, 1.5), (180.5, 1), (181.5, -10), (182, -90), (183.1, -90), (183.15, 0), (184, 0)]
 
 
