@@ -112,7 +112,7 @@ games give XP. XP unlocks more vehicles and some clothes. The journal (J) keeps 
 - **Ride the L:** the Red, Brown and Blue Lines, with trains on a timetable.
 - **Quests:** about fifty, from a home run at Wrigley Field to a shift behind a hot dog counter. A quest
   that is a secret shows up as ??? until you have found it.
-- **Races:** on the water, in the air and by bike, each with medals, your record and your own ghost beside you.
+- **Races:** on the water and in the air, each with medals, your record and your own ghost beside you.
 - **Ball games:** batting, softball and fielding, basketball with crates and Goat, tennis, pickleball,
   beach volleyball, bags. Each court and field has its own times, opponents and records.
 - **Mini golf** with nine holes, and a driving range.
