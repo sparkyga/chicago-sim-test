@@ -109,8 +109,8 @@ export class Menu {
     const far = (m: number) => (m < 160 ? `${Math.round((m * FT) / 10) * 10} ft` : `${(m / MILES).toFixed(1)} mi`);
     const dist = d.far, total = (k: string) => far(dist[k] ?? 0);
     const quests = QUESTS.map((q) => {
-      const done = g.quests.has(q.id), c = g.quests.count(q.id), e = el('li', done ? 'done' : '', el('div', '', el('b', '', q.name), el('span', '', q.what), c && !done ? el('small', '', c) : null), el('em', '', done ? 'Done' : `${q.xp.toLocaleString('en-US')} XP`));
-      if (q.x !== undefined && !done) e.append(button('Show', () => jump(q.x!, q.z!, q.name), 'plain'));
+      const done = g.quests.has(q.id), c = g.quests.count(q.id), e = el('li', done ? 'done' : '', el('div', '', el('b', '', q.secret && !done ? '???' : q.name), el('span', '', g.quests.text(q)), c && !done && !q.secret ? el('small', '', c) : null), el('em', '', done ? 'Done' : `${q.xp.toLocaleString('en-US')} XP`));
+      if (q.x !== undefined && !done && !q.secret) e.append(button('Show', () => jump(q.x!, q.z!, q.name), 'plain'));
       return e;
     });
     const by = new Map<string, HTMLElement[]>();

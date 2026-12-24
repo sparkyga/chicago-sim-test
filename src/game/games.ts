@@ -13,6 +13,10 @@ export interface Pastime {
   x?: number; z?: number;
   /** What to look at on arrival. */
   look?: [number, number];
+  /** Every place where it can be played, if there is more than one. The best result counts for the game, wherever it was made. */
+  spots?: { name: string; x: number; z: number; look?: [number, number] }[];
+  /** Results for bronze, silver and gold. */
+  medals?: [number, number, number];
 }
 
 const FIRST = 20, RECORD = 10, PER_DAY = 3;
@@ -25,6 +29,8 @@ export class Games {
   add(...p: Pastime[]) { this.list.push(...p); }
   best(id: string): number | undefined { return this.store.data.best[id]; }
   rounds(id: string) { return this.store.data.counts[`rounds:${id}`] ?? 0; }
+  /** Medal for the best result: 0 none, 1 bronze, 2 silver, 3 gold. */
+  medal(id: string, value = this.best(id)) { const p = this.list.find((q) => q.id === id); return value === undefined || !p?.medals ? 0 : p.medals.filter((m) => (p.low ? value <= m : value >= m)).length; }
 
   /** Call once at the end of a round. XP for the very first round and for a new best, a few times a day at most.
    *  Returns true for a new best. */

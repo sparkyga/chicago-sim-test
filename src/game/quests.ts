@@ -6,8 +6,21 @@ import { TOPS } from './looks';
 import { PLACES } from './places';
 import type { Progress } from './progress';
 
-export interface Quest { id: string; name: string; what: string; xp: number; x?: number; z?: number; /** What to look at on arrival. */ look?: [number, number] }
+export interface Quest {
+  id: string; name: string; what: string; xp: number;
+  /** Where it begins, for the map. */
+  x?: number; z?: number;
+  /** What to look at on arrival. */
+  look?: [number, number];
+  /** Nobody is told about it: the journal shows ??? until it is done. Leave out x and z. */
+  secret?: boolean;
+  /** What the journal says at each stage, for a quest with more than one. The first one replaces `what` as soon as it has begun. */
+  steps?: string[];
+  /** Progress in words, such as "3 of 8". */
+  count?: () => string;
+}
 
+/** All quests. Modules add theirs with `g.quests.add`. */
 export const QUESTS: Quest[] = [
   { id: 'homerun', name: 'Out of the park', what: 'Step up to the plate at Wrigley Field and hit a home run. Into the bleachers will do.', xp: 400, x: -477, z: -3104, look: [-482.5, -3100.3] },
   { id: 'lride', name: 'Catch the L', what: 'Ride a train from one station to another.', xp: 200, x: -307, z: -3057 },
@@ -32,6 +45,16 @@ export class Quests {
 
   has(id: string) { return !!this.store.data.quests[id]; }
 
+  /** Call when the module registers. */
+  add(...q: Quest[]) { for (const e of q) { const i = QUESTS.findIndex((o) => o.id === e.id); if (i < 0) QUESTS.push(e); else QUESTS[i] = e; } }
+
+  /** Stage of a quest with steps: 0 before it has begun, then 1, 2, and so on. It is kept in the save. */
+  at(id: string) { return this.store.data.counts[`step:${id}`] ?? 0; }
+  /** Go on to a stage. Never back. */
+  step(id: string, n = this.at(id) + 1) { if (n <= this.at(id) || this.has(id)) return; this.store.data.counts[`step:${id}`] = n; this.store.touch(); }
+  /** What the journal says about a quest right now. */
+  text(q: Quest) { return q.secret && !this.has(q.id) ? '???' : q.steps?.[this.at(q.id) - 1] && !this.has(q.id) ? q.steps[this.at(q.id) - 1] : q.what; }
+
   /** Progress text for the journal, if there is any. */
   count(id: string): string {
     const d = this.store.data;
@@ -40,7 +63,7 @@ export class Quests {
     if (id === 'talk') return `${Math.min(10, Object.keys(d.counts).filter((k) => k.startsWith('met:')).length)} of 10`;
     if (id === 'zoo') return `${Math.min(10, d.counts.animals ?? 0)} of 10`;
     if (id === 'fish5') return `${Math.min(5, Object.keys(d.fish.kinds).length)} of 5`;
-    return '';
+    return QUESTS.find((q) => q.id === id)?.count?.() ?? '';
   }
 
   complete(id: string) {
@@ -48,7 +71,7 @@ export class Quests {
     const q = QUESTS.find((e) => e.id === id)!;
     this.store.data.quests[id] = Date.now();
     this.store.touch();
-    this.hud.announce(q.name, 'Quest done', `+${q.xp} XP`);
+    this.hud.announce(q.name, q.secret ? 'Secret quest done' : 'Quest done', `+${q.xp} XP`);
     audio.play('fanfare');
     this.progress.gain(q.xp);
     const tee = TOPS.find((t) => t.need?.quest === id);

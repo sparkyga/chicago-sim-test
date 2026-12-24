@@ -55,7 +55,7 @@ async function boot() {
       mark: (p) => { game.waypoint = p; },
       visited: (id) => store.data.places.includes(id),
       hoodVisited: (n) => store.data.hoods.includes(n),
-      quests: () => QUESTS.filter((q) => q.x !== undefined && !game.quests.has(q.id)),
+      quests: () => QUESTS.filter((q) => q.x !== undefined && !q.secret && !game.quests.has(q.id)),
       stuck: () => game.stuck,
       go: (p) => {
         menu.close();
