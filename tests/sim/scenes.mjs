@@ -39,12 +39,18 @@ import { PLACES as NETS } from '../../src/landmarks/volley/court';
 import { HUT } from '../../src/landmarks/wieners/rush/place';
 import { PLATFORM } from '../../src/landmarks/wrigley/plan';
 import { dice, pause, THREE } from './boot.mjs';
+import { BOXES } from '../../src/landmarks/echo/box';
+import { BUNDLE } from '../../src/landmarks/echo/street';
+import { ride as deliver } from './paperboy.mjs';
 import { peek as clock13 } from '../../src/landmarks/thirteen';
 import { HEADING as UPWARD, spot as onBacks } from '../../src/landmarks/thirteen/plan';
 import { seat as fourteen } from '../../src/landmarks/arcade/fourteen';
 import { ropes } from '../../src/landmarks/arcade/rope';
 import { SLAPS } from '../../src/landmarks/arcade/rope/rules';
 import { Hand, PLAYERS, random } from './volleybot.mjs';
+
+/** On the paper round in Old Town, so many metres along. */
+const papers = async (s, m) => { const c = s.store.data.counts; s.conditions.time = new Date('2026-10-06T07:20:00-05:00'); await s.go(1060, 690); c['echo:note'] = 1; c['echo:mail'] = 2; await take(s, 'Take the round', BUNDLE.x - 0.5, BUNDLE.z + 1.1, { r: 0.6 }); if (m) { deliver(s, { speed: 9, rnd: () => 0.5, each: (_t, R) => R.s >= m }); } s.run(0.1); };
 
 /** On the stool of the photo booth, with the story this far; so many flashes. */
 const booth = async (s, at, what = 'Sit down', z = 0.46) => { const c = s.store.data.counts, [x, , Z] = stool().world(1.6, 0, z); for (const k of Object.keys(c)) if (/booth/.test(k)) delete c[k]; delete s.store.data.quests.booth; Object.assign(c, { 'booth:at': at, 'booth:n': at }); await take(s, what, x, Z, { r: 1.2 }); };
@@ -444,6 +450,11 @@ export const SCENES = {
   drive: teeing('Long drive, five balls', false), flags: teeing('Ten balls at the flags', true),
   // Day jobs: the record in the hands, the table, the dog, the pool, the drummer, the ladder, and Maxine who counts.
   async recordtake(s) { await jobs(s, 7); s.store.data.counts['record:birds'] = 1; await take(s, 'Take the record', REC.birds.x, REC.birds.z); return { length: 6.2 }; },
+  async echotake(s) { await take(s, 'Take a paper', BOXES[0].x, BOXES[0].z + 1, { r: 1 }); s.run(0.2); return { length: 2 }; },
+  async echoread(s) { await take(s, 'Take a paper', BOXES[0].x, BOXES[0].z + 1, { r: 1 }); s.run(1.6); return { length: 2 }; },
+  async echostart(s) { await papers(s, 0); return { length: 3 }; },
+  async echoride(s) { await papers(s, 230); return { length: 3, each(t) { s.input.set('KeyW', true); s.input.set('Mouse2', t > 0.5 && t < 0.6); s.input.set('Mouse0', t > 1.4 && t < 1.7); } }; },
+  async echocard(s) { await papers(s, 1e4); s.run(0.6); return { length: 3 }; },
   async recordtable(s) { await jobs(s); await take(s, 'Take the record', REC.table.x + 0.6, REC.table.z - 1); s.run(2.4); return { length: 3, each(t) { s.input.set('KeyA', t > 0.6 && t < 1.4); s.input.set('KeyD', t > 2.2); } }; },
   async recordthrow(s) { await jobs(s); await fresh(s, REC.dog.x + 3, REC.dog.z + 5, 0.4); for (let i = 0; i < 1500 && s.game.prompts.current?.label !== 'Throw it'; i++) s.frame(); s.tap('KeyE'); s.run(0.4); return { length: 2.2, each(t) { s.input.set('Space', t > 0.1 && t < 0.9); } }; },
   async recordpool(s) { await jobs(s); await take(s, 'Sit down', REC.pool.x + 0.4, REC.pool.z); return { length: 3 }; },

@@ -26,9 +26,9 @@ export async function meet(title, all, radius = 200) {
     },
     /** The bike is called. */
     async bike(a) {
-      const n = s.said.length;
+      const n = s.said.length, own = G.act?.drives && G.garage.riding ? G.garage.current : null; // the paper round is ridden on a bike of its own, and has to go on with that very one
       s.tap('Digit1'); s.run(1);
-      if (G.act && G.garage.def?.id === 'bike') return 'busy and on a bike at once';
+      if (G.act && G.garage.def?.id === 'bike' && G.garage.current !== own) return 'busy and on a bike at once';
       if (a && G.act === a && s.said.length === n) return 'no word why the bike does not come';
       if (!G.act && !G.garage.riding) return 'neither busy nor on the bike';
       if (!G.act && G.garage.riding) { G.garage.leave(true); s.run(0.3); }
