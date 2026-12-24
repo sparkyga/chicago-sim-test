@@ -39,7 +39,7 @@ export const beside = (s: { x: number; z: number; a: number }, u: number, v: num
 export const COOLER = { x: SPOT.x + 1.2, z: SPOT.z + 0.98, a: S - 0.42, h: 0.42 };
 export const GRILL = { x: -1036.9 + DX, z: -2703.4, a: 0.5 };
 /** What there is to eat, and what the children have drawn on the street. */
-export const TABLE = { x: -1046.3 + DX, z: -2702.7, a: 0.18 }, CHALK = { x: -1044.8 + DX, z: -2706.7, a: 0.12 };
+export const TABLE = { x: -1044.7 + DX, z: -2702.6, a: 0.12 }, CHALK = { x: -1043.1 + DX, z: -2706.2, a: 0.1 };
 /** On a front lawn across the street: the sprinkler of July is the frozen fountain of January. */
 export const SPRINKLER = { x: -1044.6 + DX, z: -2698.6 };
 /** The street where no car drives in the meantime. */

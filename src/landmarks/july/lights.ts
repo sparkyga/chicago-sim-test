@@ -48,3 +48,33 @@ export class Spray {
   update(dt: number, k: number, height: number) { this.t += dt; this.u.uT.value = this.t; this.u.uK.value = k; this.u.uH.value = height; const was = this.angle; this.angle = Math.sin(this.t * 0.85); this.mesh.visible = k > 0.01; return k > 0.5 && ((was < 0.6 && this.angle >= 0.6) || (was > -0.6 && this.angle <= -0.6)); }
   dispose() { this.mesh.removeFromParent(); this.mesh.geometry.dispose(); this.mesh.material.dispose(); }
 }
+
+const TRAIL = 80, SPARKS = 70;
+/** The burning end of a sparkler: a white heart, sparks that fly off it, and the line it has written, which fades. */
+export class Sparks {
+  readonly mesh: THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>;
+  private at = new THREE.BufferAttribute(new Float32Array(TRAIL * 3 + SPARKS * 3 + 3), 3); private seed: THREE.BufferAttribute; private next = 0; private due = 0; private t = 0;
+  private u = { uT: { value: 0 }, uK: { value: 0 }, uHead: { value: new THREE.Vector3() }, uH: { value: 400 } };
+  constructor() {
+    const n = TRAIL + SPARKS + 1, s: number[] = []; for (let i = 0; i < n; i++) s.push(i < TRAIL ? 0 : i < TRAIL + SPARKS ? 1 : 2, i < TRAIL ? -99 : (i * 0.618034) % 1); // which of the three it is; when it was written, or its dice
+    this.mesh = points(n, {}, new THREE.ShaderMaterial({ name: 'july-sparks', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: this.u,
+      vertexShader: `uniform float uT, uK; uniform vec3 uHead; attribute vec2 seed; varying vec4 c; ${SIZE} void main() {
+        vec3 p = position; float s = 0.0; c = vec4(0.0);
+        if (seed.x < 0.5) { float a = clamp(1.0 - (uT - seed.y) / 1.5, 0.0, 1.0); c = vec4(1.0, 0.55 + 0.3 * a, 0.18 + 0.4 * a * a, a * a * 0.8); s = 0.035 + 0.03 * a; }
+        else if (seed.x < 1.5) { float g = floor(uT * 5.0 + seed.y * 7.0), f = fract(uT * 5.0 + seed.y * 7.0), a = fract(sin(g * 12.9 + seed.y * 78.2) * 437.5) * 6.283, b = fract(sin(g * 39.3 + seed.y * 11.1) * 957.3) * 2.0 - 1.0, r = sqrt(1.0 - b * b); p = uHead + vec3(cos(a) * r, b, sin(a) * r) * 0.24 * sqrt(f) - vec3(0.0, 0.09 * f * f, 0.0); c = vec4(1.0, 0.86, 0.55, uK * (1.0 - f)); s = 0.022; }
+        else { p = uHead; c = vec4(1.0, 0.9, 0.7, uK * (0.8 + 0.2 * sin(uT * 61.0))); s = 0.34; }
+        vec4 q = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * q; gl_PointSize = c.a > 0.004 ? sized(s, q) : 0.0; }`,
+      fragmentShader: `varying vec4 c; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; if (d > 1.0) discard; float a = c.a * (0.55 * exp(-d * d * 5.0) + smoothstep(0.45, 0.05, d) * 0.7); gl_FragColor = vec4(c.rgb * a * 1.3, 1.0);
+        #include <colorspace_fragment>
+      }` })) as typeof this.mesh; this.mesh.name = 'july-sparks'; this.mesh.renderOrder = 17;
+    this.at.setUsage(THREE.DynamicDrawUsage); this.mesh.geometry.setAttribute('position', this.at); this.seed = new THREE.Float32BufferAttribute(s, 2); this.seed.setUsage(THREE.DynamicDrawUsage); this.mesh.geometry.setAttribute('seed', this.seed);
+  }
+  private last = new THREE.Vector3();
+  /** Null: it has gone out, and the line fades. */
+  update(dt: number, head: THREE.Vector3 | null, height: number) {
+    this.t += dt; const u = this.u; u.uT.value = this.t; u.uH.value = height; u.uK.value = Math.max(0, Math.min(1, u.uK.value + (head ? dt * 6 : -dt * 5))); if (head) u.uHead.value.copy(head);
+    if (head) { this.mesh.visible = true; this.due = 1.6; const d = this.last.distanceTo(head); if (d > 0.022) { const n = Math.min(6, Math.ceil(d / 0.03)); for (let i = 1; i <= n; i++) { const j = this.next; this.next = (j + 1) % TRAIL; const k = d > 1 ? 1 : i / n; this.at.setXYZ(j, this.last.x + (head.x - this.last.x) * k, this.last.y + (head.y - this.last.y) * k, this.last.z + (head.z - this.last.z) * k); this.seed.setY(j, this.t); } this.at.needsUpdate = this.seed.needsUpdate = true; this.last.copy(head); } }
+    else if (this.mesh.visible && (this.due -= dt) < 0) this.mesh.visible = false;
+  }
+  dispose() { this.mesh.removeFromParent(); this.mesh.geometry.dispose(); this.mesh.material.dispose(); }
+}

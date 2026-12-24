@@ -24,7 +24,7 @@ const plate = (h: number, x = 0.3): Fill => (s) => { s.hand(1, x - 0.02, h + 0.2
 // ------------------------------------------------------------- one for each --
 /** Eddie on the cooler: elbows on the knees, the can between them, and an eye on the block. */
 const EDDIE = (h: number) => {
-  const lean: Fill = (s) => { s.p.lean = 0.42; s.foot(0, 0.4, ANKLE, 0.19, 0, 0.3).foot(1, 0.36, ANKLE, -0.2, 0, 0.3); s.p.knee[0] = s.p.knee[1] = 0.28; can(0.47, h + 0.17, 0.05)(s); s.hand(1, 0.36, h + 0.185, -0.17).palm(1, 0, -1, 0.15).tips(1, 0.75, -0.5, 0.35).bend(1, -0.3, -0.9, -0.8); s.p.grip[1] = 0.35; };
+  const lean: Fill = (s) => { s.p.lean = 0.42; s.foot(0, 0.4, ANKLE, 0.19, 0, 0.3).foot(1, 0.36, ANKLE, -0.2, 0, 0.3); s.p.knee[0] = s.p.knee[1] = 0.28; can(0.47, h + 0.17, 0.05)(s); s.hand(1, 0.35, h + 0.135, -0.2).palm(1, 0, -1, 0.1).tips(1, 0.8, -0.35, 0.35).bend(1, -0.3, -0.9, -0.8); s.p.grip[1] = 0.35; };
   const back: Fill = (s) => { s.p.lean = 0.06; s.foot(0, 0.4, ANKLE, 0.19, 0, 0.3).foot(1, 0.36, ANKLE, -0.2, 0, 0.3); s.p.knee[0] = s.p.knee[1] = 0.28; can(0.29, h + 0.24, 0.17)(s); s.hand(1, 0.25, h + 0.215, -0.17).palm(1, 0, -1, 0.1).tips(1, 0.7, -0.2, 0.6).bend(1, -0.3, -0.8, -0.9); };
   return loop([at(h, 0, 6, lean, gaze(-0.18, 0.25)), at(h, 0.9, 3.5, lean, gaze(-0.2, -0.5)), at(h, 1.1, 2.6, back, gaze(-0.02, -0.2)), at(h, 0.8, 1.1, back, sip(h), (s) => { s.p.lean = -0.04; s.p.look = -0.3; }), at(h, 0.8, 4, back, gaze(0, 0.5)), at(h, 1.2, 0, lean, gaze(-0.18, 0.25))]);
 };

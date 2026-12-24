@@ -5,7 +5,7 @@ import { type Cue, show } from '../shows/cues';
 import { VIEW } from '../shows/kit';
 import { BARS, CLOSED, type Shut } from '../street/closed';
 import { Cast, type Member } from './cast';
-import { Fireflies, Spray } from './lights';
+import { Fireflies, Sparks, Spray } from './lights';
 import { Mine } from './mine';
 import { CHALK, COOLER, DX, going, GRILL, ID, MIDDLE, R, SEAT, SHUT, space, SPRINKLER, T, TABLE } from './plan';
 import type { Ring, Side } from './ring';
@@ -30,7 +30,7 @@ export class Evening {
   readonly to: Side; private winter: boolean;
   /** Seconds of the show, and how it is going to end: still sitting there, or the ring is on its way back with nobody in the chair. */
   t = 0; private leaving: { from: number; t: number; seconds: number } | null = null; over = false;
-  private flies: Fireflies; private spray: Spray; private bugs = new Crickets();
+  private flies: Fireflies; private spray: Spray; private sparks = new Sparks(); private spark: { at: import('three').Vector3 | null } = { at: null }; private bugs = new Crickets();
   private small: { it: Small; t: number } | null = null; private list: string[]; private rest = 0; private make: Record<string, () => Small>;
   private asking = 0; private deaf = 0; private y: number; private first: boolean; private smoke = 0; private puff = 0; private drip = 1.4; private wasFirst = false; private across = false;
   private box: Shut = SHUT; private light = 0; private said = 0; private given = false; private ended = false; act: ReturnType<typeof show>;
@@ -41,10 +41,9 @@ export class Evening {
     const y = (this.y = W.surface(SEAT.x, SEAT.z).y); this.things = new Things({ x: MIDDLE.x, y, z: MIDDLE.z }, SHOW); this.cast = new Cast(g, this.things, w); this.dog = new Dog(g); this.kid = new Kid(g, this.cast, this.things, w); this.mine = new Mine(g);
     const f = (u: number, z: number) => { const x = u + DX; return [x, z, W.surface(x, z).y] as const; }; this.flies = new Fireflies([f(-1041.6, -2704.9), f(-1046, -2697.2), f(-1035, -2696.8), f(-1039, -2694.6), f(-1050, -2695.4), f(-1029, -2695.2), f(-1044, -2705.6)]);
     this.spray = new Spray(SPRINKLER.x, W.surface(SPRINKLER.x, SPRINKLER.z).y, SPRINKLER.z, 0.55);
-    g.stage.scene.add(this.things.mesh, this.ring.veil.mesh, this.flies.mesh, this.spray.mesh);
+    g.stage.scene.add(this.things.mesh, this.ring.veil.mesh, this.flies.mesh, this.spray.mesh, this.sparks.mesh);
     this.bars = [[SHUT[0] - 3, 0, -2703.1, 1.2], [SHUT[0] - 3, 0, -2706.6, 1.2], [SHUT[1] + 3, 0, -2703.1, 1.2], [SHUT[1] + 3, 0, -2706.6, 1.2]].map(([x, , z, r]) => [x, W.surface(x, z).y, z, r]);
-    if (import.meta.env?.DEV && typeof window !== 'undefined') (window as unknown as { __ev?: Cast }).__ev = this.cast;
-    this.make = smalls({ g, cast: this.cast, things: this.things, winter: w, dog: this.dog, kid: this.kid }); this.list = choose(visits, Math.random);
+    this.make = smalls({ g, cast: this.cast, things: this.things, winter: w, dog: this.dog, kid: this.kid, spark: this.spark }); this.list = choose(visits, Math.random);
     this.act = show(g, {
       x: SEAT.x, y, z: SEAT.z, yaw: SEAT.yaw, h: SEAT.h, title: this.first ? 'A lawn chair' : 'Newport Avenue', keys: [], leave: 'Get up', length: T.over,
       cues: this.cues(), pose: (t) => this.mine.pose(t), update: (dt) => { if (this.asking > 0) this.act.cues.t -= dt; this.t = this.act.cues.t; }, view: (_dt, cam) => this.look(cam), done: (full) => this.done(full),
@@ -112,7 +111,7 @@ export class Evening {
     const was = ring.r, r = this.radius(), moves = Math.abs(r - was) > 0.0005; ring.set(r, this.to);
     // Whoever the edge goes over is there, with a gust of powder.
     cast.ring(r, (q) => { if (!this.leaving) this.powder(q); if (q.w === 'cooks') screen(audio.near(q.p.x, q.p.z, 40)); });
-    ring.veil.show(y, r, moves && r > 1 ? Math.min(1, (r - 1) / 2.5) * (r > 45 ? Math.max(0, 1 - (r - 45) / 14) : 1) : 0);
+    if (dt > 0) ring.veil.show(y, r, moves && r > 1 ? Math.min(1, (r - 1) / 2.5) * (r > 45 ? Math.max(0, 1 - (r - 45) / 14) : 1) : 0);
     // Things that stand about by themselves.
     const at = (k: Item, x: number, z: number, a: number, more = 0) => { if (Math.hypot(x - MIDDLE.x, z - MIDDLE.z) < r - 0.3) things.put(k, x, g.world.surface(x, z).y + more, z, a); else things.hide(k); }, I = space('ironing'), B = space('bar');
     at('cooler', COOLER.x, COOLER.z, COOLER.a); at('grill', GRILL.x, GRILL.z, GRILL.a); at('table', TABLE.x, TABLE.z, TABLE.a); if (this.winter) things.hide('chalk'); else at('chalk', CHALK.x, CHALK.z, CHALK.a); at('deck', I.x, I.z, I.a, 0.742); at('radio', B.x + 0.45, B.z + 0.25, B.a + 0.4); at(this.winter ? 'fountain' : 'sprinkler', SPRINKLER.x, SPRINKLER.z, 0.55);
@@ -121,6 +120,7 @@ export class Evening {
     // Small things, one after the other.
     if (this.small) { this.small.t += dt; this.small.it.tick(this.small.t, dt); if (this.small.t >= this.small.it.long) { this.next(null); this.rest = 0.4; } } else if (!this.leaving && t > (this.first ? T.small : T.hello + 9) && t < T.flake - 8 && !this.asking && (this.rest -= dt) <= 0 && this.list.length) this.next(this.list.shift()!);
     for (let i = this.jobs.length - 1; i >= 0; i--) { const j = this.jobs[i]; if ((j[0] -= dt) <= 0) { this.jobs.splice(i, 1); if (!this.leaving) j[1](); } }
+    this.sparks.update(dt, this.spark.at, tall);
     if (this.said > 0 && (this.said -= dt) <= 0) cast.stare(false, [cast.eddie]);
     if (this.shake > 0) { this.shake -= dt; cast.eddie.p.nod = this.shake > 0 ? [0.34 * Math.sin(this.shake * 8.5) * Math.min(1, this.shake * 2), 0.1, 0] : null; }
     if (this.light === 0 && t > T.small - 6 && !this.leaving) { this.light = 1; ring.evening(74, true); }
@@ -151,7 +151,7 @@ export class Evening {
   }
   /** At once. */
   dispose() {
-    if (this.over) return; this.over = true; this.next(null); this.open(); this.kid.hide(); this.dog.dispose(); this.cast.dispose(); this.flies.dispose(); this.spray.dispose(); this.ring.veil.mesh.visible = false; this.ring.veil.mesh.removeFromParent();
+    if (this.over) return; this.over = true; this.next(null); this.open(); this.kid.hide(); this.dog.dispose(); this.cast.dispose(); this.flies.dispose(); this.spray.dispose(); this.sparks.dispose(); this.ring.veil.mesh.visible = false; this.ring.veil.mesh.removeFromParent();
     this.things.mesh.removeFromParent(); this.things.mesh.geometry.dispose();
   }
 }

@@ -14,7 +14,7 @@ import { buzz, crackle, FarOrgan, flap, Radio, Truck } from './sounds';
 import { type Things, WHEELS } from './things';
 
 const { sin, cos, PI, max, min, hypot, atan2 } = Math;
-export interface Stage { g: Game; cast: Cast; things: Things; winter: boolean; dog: Dog; kid: Kid }
+export interface Stage { g: Game; cast: Cast; things: Things; winter: boolean; dog: Dog; kid: Kid; /** Where a sparkler burns, or null. */ spark: { at: THREE.Vector3 | null } }
 /** Something that happens, or nearly: so many seconds, and nobody says a word about it. */
 export interface Small { id: string; long: number; tick(t: number, dt: number): void; stop(): void }
 
@@ -67,7 +67,7 @@ export class Kid {
 
 /** What can happen while nothing happens. All of it is seen, or heard, from the lawn chair. */
 export function smalls(S: Stage): Record<string, () => Small> {
-  const { g, cast, things, dog, kid, winter } = S, near = (x: number, z: number, r = 30) => audio.near(x, z, r), v = new THREE.Vector3();
+  const { g, cast, things, dog, kid, winter, spark } = S, near = (x: number, z: number, r = 30) => audio.near(x, z, r), v = new THREE.Vector3();
   const once = (list: [number, () => void][]) => { let i = 0; const l = [...list].sort((a, b) => a[0] - b[0]); return (t: number) => { while (i < l.length && l[i][0] <= t) l[i++][1](); }; };
   const awake = () => cast.all.filter((q) => q.w !== 'asleep' && q.here && q.up < 0), look = (q: Member, x: number, y: number, z: number) => { q.p.look = { x, y, z }; }, rest = () => { for (const q of cast.all) q.p.look = null; };
   const Z = SPRINKLER.z - 0.15;
@@ -100,9 +100,9 @@ export function smalls(S: Stage): Record<string, () => Small> {
       return { id: 'sparkler', long: 13, tick: (t, dt) => {
         if (dt <= 0) return; const [x, z] = path(t), [x1, z1] = path(t + 0.05), vx = (x1 - x) / 0.05, vz = (z1 - z) / 0.05; if (t > 12.6) { kid.hide(); return; }
         kid.foot(x, z, atan2(-vx, -vz), hypot(vx, vz), dt); kid.p.led = { hand: 0, at: () => [0.26 + 0.09 * cos(t * 5.2), 1.72 + 0.17 * sin(t * 5.2), 0.24 + 0.24 * cos(t * 2.6)], bar: [0.1, 0.9, 0.35] };
-        if (cast.people.bone(kid.p, 'handR', m)) { things.set('spark1', m); if (t > T0 && t < 11.8) { v.set(0.24, -0.09, -0.03).applyMatrix4(m); g.fx.add(v.x, v.y, v.z, 0, 0, 0, 0.55, 0.05, 0xffd489, 0.95); for (let i = 0; i < 3; i++) { const a = Math.random() * 6.28, b = Math.random() * 6.28; g.fx.add(v.x, v.y, v.z, cos(a) * sin(b) * 1.3, cos(b) * 1.3, sin(a) * sin(b) * 1.3, 0.22, 0.02, 0xfff3d0, 1, 0, 2); } if ((due -= dt) < 0) { due = 0.035; crackle(near(v.x, v.z)); } } }
+        if (cast.people.bone(kid.p, 'handR', m)) { things.set('spark1', m); if (t > T0 && t < 11.8) { v.set(0.24, -0.09, -0.03).applyMatrix4(m); spark.at = v; if ((due -= dt) < 0) { due = 0.035; crackle(near(v.x, v.z)); } } else spark.at = null; }
         for (const q of [cast.of('cardsL'), cast.of('cardsR'), cast.of('cooks')]) if (t > 2 && t < 4) look(q, x, q.y + 1.1, z); else q.p.look = null;
-      }, stop: () => { kid.p.led = null; kid.hide(); rest(); } }; },
+      }, stop: () => { spark.at = null; kid.p.led = null; kid.hide(); rest(); } }; },
     /** The same mosquito, from the west end of the block to the east end. */
     mosquito: () => { const row = [...cast.all].filter((q) => q.w !== 'asleep' && q.here).sort((a, b) => a.p.x - b.p.x), step = 0.82; let i = -1; const claps: [Member, number][] = [];
       return { id: 'mosquito', long: row.length * step + 2.2, tick: (t) => { const n = Math.floor((t - 0.4) / step); if (n > i && n < row.length) { i = n; const q = row[n]; q.h.swat(); claps.push([q, t + TIMES.clap]); buzz(near(q.p.x, q.p.z, 40), 560 + 90 * sin(n * 2)); } while (claps.length && claps[0][1] <= t) cast.clap(claps.shift()![0]); }, stop: () => {} }; },

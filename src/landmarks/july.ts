@@ -84,7 +84,7 @@ export function july(g: Game) {
     } else HEAPS.away = false;
     const calm = !evening || evening.over, near = d < FAR && g.settled && listed() && W.isReady(SPOT.x, SPOT.z, 8), w = warm(g);
     if (calm) { if (near) ring.set(R.still, w ? 'winter' : 'summer'); else if (ring.r) ring.drop(); }
-    if (near && (!bit || (calm && cold !== w))) { drop(); cold = w; bit = square(w); bit.position.set(MIDDLE.x, W.surface(MIDDLE.x, MIDDLE.z).y + 0.008, MIDDLE.z); bit.rotation.y = -PI / 2 + 0.12; g.stage.scene.add(bit); } else if (!near && calm) drop();
+    if (near && (!bit || (calm && cold !== w))) { drop(); cold = w; bit = square(w); bit.position.set(MIDDLE.x, W.surface(MIDDLE.x, MIDDLE.z).y + 0.035, MIDDLE.z); bit.rotation.y = -PI / 2 + 0.12; g.stage.scene.add(bit); } else if (!near && calm) drop();
     if (!near || !calm) return;
     if (!w && d < 40 && (due -= dt) < 0) { due = 1.1 + (Math.random() < 0.2 ? 2 : 0); chirp(SPOT.x, SPOT.z, 1.2); }
     // From the street one sits down, from the sidewalk one is up to something.
