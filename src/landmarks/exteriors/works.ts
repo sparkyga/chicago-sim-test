@@ -30,9 +30,10 @@ function patch(k: Kit, lay: Lay, box4: number[], step: number, f: (x: number, z:
 /** Land where something stood: gravel, slabs of old floors, meadow taking over, weeds, rubble. `L` is its outline. */
 function waste(k: Kit, L: number[], seed: number, o: { slabs?: number[][]; clip?: number[]; meadow?: number } = {}) {
   const X = L.filter((_, i) => !(i % 2)), Z = L.filter((_, i) => i % 2), cl = o.clip ?? [-1e9, -1e9, 1e9, 1e9], B = [Math.max(cl[0], Math.min(...X)), Math.max(cl[1], Math.min(...Z)), Math.min(cl[2], Math.max(...X)), Math.min(cl[3], Math.max(...Z))], P = paving(k), p = k.at(k.x, k.z, 0, 0), D = p.draw, rnd = dice(seed), W = k.g.world, y = (x: number, z: number) => W.surface(x, z).y, m = o.meadow ?? 0.5;
+  const l = (q: number[]) => [q[0] - k.x, q[1], q[2] - k.z], tuft: Lay = (a, b, c, d, kind) => D.quad(l(a), l(b), l(c), l(d), kind, M.ROCK); // dry grass, greener in the middle; the classes of the ground only know lawns
   const inn = (x: number, z: number) => (inside(L, x, z) ? 1 : -1), rim = (x: number, z: number, v: number) => (inn(x, z) > 0 && inn(x + 3, z) > 0 && inn(x - 3, z) > 0 && inn(x, z + 3) > 0 && inn(x, z - 3) > 0 ? v : -0.5);
   const grass = (x: number, z: number) => rim(x, z, noise(x / 27 + seed, z / 27) * 0.7 + noise(x / 8, z / 8 + seed) * 0.3 - (1 - m)), stones = (x: number, z: number) => rim(x, z, noise(x / 34 - seed, z / 34 + 7) * 0.75 + noise(x / 9 + 3, z / 9) * 0.25 - 0.6);
-  patch(k, P.quad, B, 4, stones, C.BALLAST, 0.035); patch(k, P.quad, B, 4, grass, C.GRASS, 0.06); patch(k, P.quad, B, 4, (x, z) => grass(x, z) - 0.17, C.MEADOW, 0.085);
+  patch(k, P.quad, B, 4, stones, C.TRAIL, 0.035); patch(k, tuft, B, 4, grass, 0x938c5e, 0.06); patch(k, tuft, B, 4, (x, z) => grass(x, z) - 0.16, 0x747b4b, 0.085);
   // Floors of the halls: level concrete, broken at the edges, bolts of the columns still in it.
   for (const [cx, cz, l, w, a] of o.slabs ?? []) {
     const c = Math.cos(a), s = Math.sin(a), q = (u: number, v: number): XZ => [cx + c * u + s * v, cz - s * u + c * v], n = Math.round(l / 6), r = Math.round(w / 6);
@@ -40,8 +41,8 @@ function waste(k: Kit, L: number[], seed: number, o: { slabs?: number[][]; clip?
     for (let i = 0; i <= n; i += 2) for (const v of [-w / 2 + 0.6, w / 2 - 0.6]) { const [x, z] = q(-l / 2 + (l * i) / n, v), h = y(x, z) + 0.1; D.box(x - k.x, h + 0.1, z - k.z, 0.7, 0.24, 0.7, 0x9a9282, CUT, 'b'); for (const e of [-0.2, 0.2]) D.beam([x + e - k.x, h + 0.2, z - k.z], [x + e - k.x, h + 0.42, z - k.z], 0.04, 0x6d4633, G); }
   }
   P.done();
-  // Weeds thickest on the meadow, some rubble in between.
-  const area = (B[2] - B[0]) * (B[3] - B[1]), n = Math.min(620, Math.round(area / 26)); for (let i = 0; i < n; i++) { const x = B[0] + rnd() * (B[2] - B[0]), z = B[1] + rnd() * (B[3] - B[1]), v = grass(x, z); if (inn(x, z) < 0 || (v < 0 && rnd() < 0.75)) continue; const t = W.surface(x, z); if (t.water || t.cls === C.STREET) continue; weeds(D, x - k.x - 0.7, x - k.x + 0.7, z - k.z - 0.7, z - k.z + 0.7, t.y, v > 0 ? 4 : 2, i * 7 + seed, v > 0.12 ? 0.95 : 0.6); }
+  // Weeds thickest along the edge of the meadow, which they hide, and some rubble in between.
+  const area = (B[2] - B[0]) * (B[3] - B[1]), n = Math.min(900, Math.round(area / 18)); for (let i = 0; i < n; i++) { const x = B[0] + rnd() * (B[2] - B[0]), z = B[1] + rnd() * (B[3] - B[1]), v = grass(x, z); if (inn(x, z) < 0 || (Math.abs(v) > 0.045 && rnd() < (v < 0 ? 0.88 : 0.4))) continue; const t = W.surface(x, z); if (t.water || t.cls === C.STREET) continue; weeds(D, x - k.x - 0.7, x - k.x + 0.7, z - k.z - 0.7, z - k.z + 0.7, t.y, v > 0 ? 4 : 2, i * 7 + seed, v > 0.12 ? 0.95 : 0.6); }
   for (let i = 0; i < 46; i++) { const x = B[0] + rnd() * (B[2] - B[0]), z = B[1] + rnd() * (B[3] - B[1]); if (rim(x, z, 1) < 0) continue; for (let j = 0; j < 3; j++) stone(D, x + rnd() * 1.6 - k.x, y(x, z) - 0.12, z + rnd() * 1.6 - k.z, 0.16 + rnd() * 0.34, 0.24 + rnd() * 0.24, rnd() * 6, pick([0xb3ab9a, 0x9d968a, 0x8d6a55, 0xa39b8a], rnd())); }
 }
 /** Old track: ties and rails, or only rails in pale concrete where it crosses a street. */
@@ -62,7 +63,7 @@ function fence(k: Kit, L: number[], o: { h?: number; screen?: number; gates?: XZ
   const { h = 2.3, screen, gates = [], from = 0, to = span(L) } = o, p = k.at(k.x, k.z, 0, 0), D = p.draw, T = p.thin, W = k.g.world, S = along(L, 2.6, from, to), y = (x: number, z: number) => { k.look(x, z); const f = W.surface(x, z); return f.water ? 0 : f.y; };
   for (let i = 0; i < S.length; i++) {
     const a = S[i], b = S[i + 1], A = [a.x - k.x, y(a.x, a.z), a.z - k.z], shut = (s: number) => gates.some(([u, v]) => s > u && s < v), here = !shut(a.s); if (here) D.cyl(A[0], A[2], A[1] - 0.1, A[1] + h + 0.06, 0.04, 0.04, 6, 0x7d8588); if (!b || shut((a.s + b.s) / 2) || Math.hypot(b.x - a.x, b.z - a.z) > 4) continue;
-    const B = [b.x - k.x, y(b.x, b.z), b.z - k.z], u = (q: number[], e: number) => [q[0], q[1] + e, q[2]]; for (const e of [h, 0.12]) D.beam(u(A, e), u(B, e), 0.045, 0x7d8588); T.quad(u(A, 0.06), u(B, 0.06), u(B, h), u(A, h), 0x9aa2a4, M.CHAINLINK); if (screen !== undefined) { const nx = (-(b.z - a.z) / 2.6) * 0.05, nz = ((b.x - a.x) / 2.6) * 0.05, v = (q: number[], e: number) => [q[0] + nx, q[1] + e, q[2] + nz]; T.quad(v(A, 0.12), v(B, 0.12), v(B, h - 0.12), v(A, h - 0.12), screen, M.FABRIC); }
+    const B = [b.x - k.x, y(b.x, b.z), b.z - k.z], u = (q: number[], e: number) => [q[0], q[1] + e, q[2]]; for (const e of [h, 0.12]) D.beam(u(A, e), u(B, e), 0.045, 0x7d8588); T.quad(u(A, 0.06), u(B, 0.06), u(B, h), u(A, h), screen === undefined ? 0x9aa2a4 : 0x3d4549, M.CHAINLINK); if (screen !== undefined) { const nx = (-(b.z - a.z) / 2.6) * 0.05, nz = ((b.x - a.x) / 2.6) * 0.05, v = (q: number[], e: number) => [q[0] + nx, q[1] + e, q[2] + nz]; T.quad(v(A, 0.12), v(B, 0.12), v(B, h - 0.12), v(A, h - 0.12), screen, M.FABRIC); }
     p.fence(A[0], A[2], B[0], B[2], Math.min(A[1], B[1]) - 0.3, Math.max(A[1], B[1]) + h);
   }
 }
@@ -132,6 +133,11 @@ function far1(k: Kit) { waste(k, FAR, 21, { clip: [-920, 330, -760, 530], meadow
 function far2(k: Kit) { waste(k, FAR, 21, { clip: [-760, 330, -580, 670], meadow: 0.54, slabs: [[-718, 498, 60, 30, -0.72]] }); heap(k, -700, 540, 9, 7, 2.6, 0x8f7354, 0.4, 6); }
 function upper(k: Kit) { waste(k, UPPER, 17, { meadow: 0.58, slabs: [[-1168, 118, 48, 30, 0.02]] }); fence(k, [-1233.4, 75, -1216.3, 65.6, -1229.7, 37.9, -1225.5, 25.6, -1100.6, 25.7, -1099.2, 79.2, -1094.7, 79.2, -1079, 94.8], { gates: [[60, 66], [120, 127], [200, 206]] }); heap(k, -1190, 150, 8, 6, 2.2, 0x8f7354, 1, 2); }
 
+/** South of the bend the city kept its garbage trucks until the garage came down. Its floor is still there. */
+const LOT = [-1067.9, 548.3, -1042.5, 594.9, -1029.8, 588.3, -988.1, 664.7, -954.9, 647.7, -872.3, 798.1, -740.4, 728, -750.9, 708, -743.3, 703.9, -732.9, 722.8, -700.7, 706.4, -702, 696.1, -718, 667.8, -713.9, 658.4, -707.5, 655.7, -789.8, 556.8, -873.8, 495.4, -928.7, 463.5, -944.2, 460.6, -984.4, 489.1, -1037.1, 516, -1067.2, 521.4];
+function lot1(k: Kit) { waste(k, LOT, 27, { clip: [-1070, 456, -890, 802], meadow: 0.52, slabs: [[-958, 596, 92, 40, 0.5], [-1004, 540, 40, 20, 0.5]] }); fence(k, [-872.3, 798.1, -954.9, 647.7, -988.1, 664.7, -1029.8, 588.3, -1042.5, 594.9, -1055.6, 573.2, -1068, 548.3, -1067.2, 521.4], { gates: [[92, 99], [183, 191]] }); heap(k, -925, 530, 10, 7, 2.8, 0x8f7354, 0.5, 4); heap(k, -912, 536, 7, 6, 2.2, 0x9d968a, 0.2, 9); heap(k, -1020, 566, 8, 6, 2.4, 0x6d5546, 1, 6); digger(k, -938, 542, 0.6, 0xe0a52c, 0.7); }
+function lot2(k: Kit) { waste(k, LOT, 27, { clip: [-890, 456, -698, 802], meadow: 0.5, slabs: [[-842, 676, 74, 34, 0.5]] }); heap(k, -786, 640, 9, 7, 2.6, 0x8f7354, 0.9, 7); heap(k, -806, 604, 7, 6, 2.2, 0xb3ab9a, 0.2, 2); }
+
 /** The concrete yard on the west bank: a silo 35 m high, two belts that rise to it, heaps of sand and stone, washing basins, a barge at the wall. */
 function yard(k: Kit) {
   const p = k.at(-1312.4, 234.6, 0.52, 4.6), D = p.draw, r = 5.75, c = 0xc9c2b2, h = 35.2 - 4.6; D.cyl(0, 0, -0.6, h - 3.4, r, r, 32, c, CUT, false); D.cyl(0, 0, h - 3.4, h - 3.1, r + 0.3, r + 0.3, 32, 0xb1a996, CUT); for (let y = 3.2; y < h - 4; y += 3.6) D.cyl(0, 0, y, y + 0.1, r + 0.03, r + 0.03, 32, 0xaaa391, CUT, false); D.box(0, h - 1.7, 0, 6.4, 2.8, 5.2, 0xa9b0b1, M.CORRUGATED, 'b'); D.box(0, h - 0.2, 0, 6.9, 0.18, 5.7, 0x7d8588); for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2, b = ((i + 1) / 26) * Math.PI * 2, P = (t: number, y: number) => [Math.cos(t) * (r + 0.1), y, Math.sin(t) * (r + 0.1)]; D.beam(P(a, h - 3.1), P(a, h - 2), 0.045, 0x9aa2a4); for (const y of [h - 2, h - 2.55]) D.beam(P(a, y), P(b, y), 0.045, 0x9aa2a4); }
@@ -149,5 +155,5 @@ function yard(k: Kit) {
 export function works(g: Game) {
   for (const [x, z, r] of [[-1312.4, 234.6, 12], [-1298.6, 230, 4], [-1301.2, 236.3, 4]]) clear(g, x, z, r); // the survey took the silo for a tree as well
   for (const [x, z] of [[-1312.4, 234.6], [-1298.6, 230], [-1301.2, 236.3]]) clear(g, x, z, 3, { trees: false, furniture: false, buildings: true });
-  group(g, 'works1', -955, 265, 270, northEast); group(g, 'works2', -1110, 240, 270, northWest); group(g, 'works3', -1055, 390, 270, south); group(g, 'works4', -1240, 450, 250, west); group(g, 'works5', -840, 435, 250, far1); group(g, 'works6', -690, 520, 260, far2); group(g, 'works7', -1170, 115, 250, upper); group(g, 'concreteyard', -1300, 218, 'chunk', yard);
+  group(g, 'works1', -955, 265, 270, northEast); group(g, 'works2', -1110, 240, 270, northWest); group(g, 'works3', -1055, 390, 270, south); group(g, 'works4', -1240, 450, 250, west); group(g, 'works5', -840, 435, 250, far1); group(g, 'works6', -690, 520, 260, far2); group(g, 'works7', -1170, 115, 250, upper); group(g, 'works8', -975, 610, 260, lot1); group(g, 'works9', -800, 640, 260, lot2); group(g, 'concreteyard', -1300, 218, 'chunk', yard);
 }

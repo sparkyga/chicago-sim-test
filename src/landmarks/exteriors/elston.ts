@@ -6,12 +6,6 @@ import { pitched, roofed, type XZ } from './roofs';
  *  heights of their parts come from the map, the rest from photographs. */
 const G = M.GLOSS, B = M.BRICK, CUT = M.CONCRETE, Q = Math.PI / 2;
 
-/** A lilac umbrella, tilted against the rain. */
-function umbrella(c: CanvasRenderingContext2D, x: number, y: number, r: number) {
-  c.save(); c.translate(x, y); c.rotate(0.38); c.fillStyle = '#b9a4d6'; c.beginPath(); c.arc(0, 0, r, Math.PI, 0); for (let i = 3; i >= 0; i--) c.arc((i - 1.5) * r * 0.5, 0, r * 0.25, 0, Math.PI, true); c.fill();
-  c.strokeStyle = '#8b78b0'; c.lineWidth = r * 0.035; for (const k of [-0.5, 0, 0.5]) { c.beginPath(); c.moveTo(0, -r); c.quadraticCurveTo(k * r * 1.1, -r * 0.6, k * r, 0); c.stroke(); } c.strokeStyle = '#2b2f4a'; c.lineWidth = r * 0.07; c.beginPath(); c.moveTo(0, -r * 1.14); c.lineTo(0, r * 1.05); c.arc(-r * 0.15, r * 1.05, r * 0.15, 0, Math.PI); c.stroke(); c.restore();
-}
-
 /** The long shed of 1930 with the painted roof, 90 m of it. The slope towards Elston is white and carries the name of the company it was built
  *  for; the other sides are weathered sheet. A monitor with round ventilators runs along the ridge. Behind it lies the yard with the open stage. */
 export function saltShed(k: Kit) {
@@ -23,7 +17,7 @@ export function saltShed(k: Kit) {
   // The four slopes.
   const E = (x: number, z: number) => [x, e + 0.05, z], T = (x: number, z: number) => [x, t, z], white = 0xf0eee6; D.quad(E(-L, W), E(L, W), T(h, 1.9), T(-h, 1.9), white, M.CORRUGATED); D.quad(E(L, -W), E(-L, -W), T(-h, -1.9), T(h, -1.9), sheet, M.CORRUGATED); D.quad(E(L, W), E(L, -W), T(h, -1.9), T(h, 1.9), sheet, M.CORRUGATED); D.quad(E(-L, -W), E(-L, W), T(-h, 1.9), T(-h, -1.9), sheet, M.CORRUGATED);
   p.slopes([-L, 0], [L, 0], W, e, t + 1.3, L - h); const lean = Math.atan2(W - 1.9, t - e);
-  p.board(84, 20, (c, w, H) => { write(c, 'Morton Salt', w * 0.435, H * 0.4, w * 0.7, H * 0.52, '#27304f', { font: "Arial, 'Helvetica Neue', sans-serif", weight: 800 }); umbrella(c, w * 0.875, H * 0.47, H * 0.2); }, 0, (e + t) / 2 + 0.12, (W + 1.9) / 2 + 0.1, { a: -Q, lean, px: 17, key: 'saltroof', cut: true });
+  p.board(84, 20, (c, w, H) => { write(c, 'Morton Salt', w * 0.47, H * 0.42, w * 0.76, H * 0.56, '#27304f', { font: "Arial, 'Helvetica Neue', sans-serif", weight: 800 }); }, 0, (e + t) / 2 + 0.12, (W + 1.9) / 2 + 0.1, { a: -Q, lean, px: 17, key: 'saltroof', cut: true });
   // The monitor: boards, dark vents, and round ventilators on its ridge.
   D.box(0, t + 0.75, 0, h * 2, 1.7, 3.7, 0x9b9182, M.CORRUGATED, 'b'); for (const s of [1, -1]) for (let i = 0; i < 18; i++) D.box(-33 + i * 3.9, t + 0.95, s * 1.87, 1.5, 0.72, 0.05, 0x4a4540, M.LOUVER); pitched(D, [-h, 0], [h, 0], 1.95, t + 1.6, t + 2.7, sheet, M.CORRUGATED, { wall: 0x9b9182, wallCode: M.CORRUGATED, over: 0.2 }); p.block([[-h, -1.85], [h, -1.85], [h, 1.85], [-h, 1.85]], t - 0.6, t + 2.1);
   for (let i = 0; i < 11; i++) { const x = -32 + i * 6.4; D.cyl(x, 0, t + 2.4, t + 3.2, 0.3, 0.3, 10, 0xc9c2b2, 0, false); D.cyl(x, 0, t + 3.2, t + 3.45, 0.52, 0.2, 10, 0xb3ab9a); }
