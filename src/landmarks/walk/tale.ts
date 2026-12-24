@@ -263,8 +263,9 @@ export class Tale {
   private *chase(): Beat {
     const { man, hand, H, N } = this, P0 = AT.chase, P1 = AT.jump, U_ = U.uBeamP.value;
     while (this.far() > 13) yield; yield* this.along(AT.chase); this.now = 'glow';
-    H.at.mode = N.at.mode = 'wall'; hand.put(3098.9); H.fade = 0; H.show = true; hand.v = 0.9;
-    yield* this.turn(0); this.also.push(this.glance()); while (hand.S < 3101.9) { H.fade = min(1, H.fade + this.dt); yield; } hand.v = 0; yield* this.play(X.JOLT(), { fade: 0.05 }); hand.mode = 'walk';
+    H.at.mode = N.at.mode = 'wall'; hand.put(3098.9); H.fade = 0; H.show = true; hand.v = 1.3;
+// He turns round and looks, so that whoever is beside him looks there as well. A palm rises round the corner, as in the lamp. Then it tips over onto two fingers.
+    yield* this.turn(PI); man.peek[0] = -0.07; while (hand.S < 3102.2) { H.fade = min(1, H.fade + this.dt); yield; } hand.v = 0; yield* this.wait(0.7); man.peek[0] = 0; hand.mode = 'walk'; yield* this.wait(0.25); yield* this.play(X.JOLT(), { fade: 0.05 }); yield* this.turn(0);
     let looked = 0, fist = 0, cool = 0, tread = 0, last = 10; this.now = 'chase'; N.fade = 0; N.show = true;
     while (this.S < P1 - 0.05) {
       const p = (this.S - P0) / (P1 - P0), n = max(1, min(9, 9 - Math.floor(p * 9))); if (n !== last) { last = n; this.count = n; N.fade = 0; N.at.off = P0 + ((9 - n + 1) * (P1 - P0)) / 9 - 0.6; audio.tone(1180, 0.06, 0.07, 'square', 0, 0.002); }
