@@ -100,7 +100,7 @@ if (only(6)) { // A round of ten, once and again; exchanging a stone; leaving in
   t.ok(q.phase === 'over' && q.rows.length === 10 && rounds === 1 && swaps === 3 && q.best === Math.max(...q.rows) && S().best.skips === Math.max(q.best, two), `ten stones in ${times[0].toFixed(0)} s: ${q.rows.join(' ')}; ${swaps} stones exchanged; one result, best ${S().best.skips}`);
   t.ok(deaf && on && S().counts['rounds:skips'] === 2 && !traces(), `the card is deaf for a moment, Space begins again, E in the middle keeps what was thrown${traces()}`);
   // Every medal pays once.
-  const xp = S().xp; g.games.result('skips', 29); const a = S().xp - xp; g.games.result('skips', 29); const b = S().xp - xp - a; t.ok(a >= 80 && b < 30, `gold pays once: ${a}, then ${b}`);
+  delete S().counts['medal:skips']; delete S().best.skips; const xp = S().xp; g.games.result('skips', 29); const a = S().xp - xp; g.games.result('skips', 29); const b = S().xp - xp - a; t.ok(a >= 80 && b < 30, `gold pays once: ${a}, then ${b}`);
 }
 
 if (only(7)) { // Moments that must not throw a stone, and what a tap or an open menu does.
