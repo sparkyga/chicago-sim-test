@@ -230,6 +230,10 @@ export function lantern(g: Game) {
 }
 ```
 
+- Somebody who comes along but is never seen moving: `landmarks/snowman/follow.ts`. `Crumbs` remembers where the player has walked, `behind(g, metres)` gives a place on that way where one can stand, that has a clear view of the player, and at which nobody looks; `around`, `shows` and `plain` do the rest. `snowman/along.ts` has a seat for a small passenger on every vehicle and on the L.
+- Something at the player's seat in a train is a `Guest` of the ride (`landmarks/trains/ride.ts`): its keys come after those of the ride, it may use the keys first, move the eyes and give the hands something to do. There is one, the fogged window (`trains/window.ts`). `words(text, x, y, size)` in `trains/window/hand.ts` writes in finger capitals, as strokes; only the letters that are needed so far are in it.
+- `g.roof` in metres keeps rain and snow off the eyes, for an umbrella. `act.takes(code)` keeps digits from calling a vehicle without listing nine keys.
+
 ### The lantern of The Robey
 
 `src/landmarks/table.ts` and `table/` are a room in a lantern of 1.2 m, and the city on a table in it. What others can use:

@@ -103,6 +103,8 @@ export interface Act {
   cancel?: () => void;
   /** Calling a vehicle simply ends it. */
   easy?: boolean;
+  /** Keys that it wants although nobody is told: digits, which would call a vehicle. */
+  takes?: (code: string) => boolean;
   /** On phones: the left and the right half of the picture are these two keys, for whatever needs two fingers at once. They get no buttons then. */
   halves?: readonly [string, string];
   /** Walking and driving go on as usual, and `update` runs after them: a race. */
@@ -530,7 +532,7 @@ export class Game {
     }
     this.races.keys(dt);
     this.emoting(dt, mx0, my0);
-    KEYS.forEach(([k], i) => { if (input.hit(k) && !this.act?.keys?.some((q) => q.code === k)) G.summon(VEHICLES[i].id); }); // a number that the act wants is not a vehicle
+    KEYS.forEach(([k], i) => { if (input.hit(k) && !this.act?.keys?.some((q) => q.code === k) && !this.act?.takes?.(k)) G.summon(VEHICLES[i].id); }); // a number that the act wants is not a vehicle
     if (this.tabs()) return;
     if (input.hit('KeyN')) this.daylight();
     if (input.hit('KeyK') && !this.act?.keys?.some((q) => q.code === 'KeyK')) this.photo(); // an act may have a picture of its own to save
@@ -659,8 +661,10 @@ export class Game {
     this.coverT = 0.12; this.coverAt = [c.x, c.z];
     this.inside = this.rooms.at(c.x, c.y, c.z);
     this.stage.air.sheltered = !!this.inside && this.inside.keep < 0.9;
-    this.stage.air.cover = this.inside || this.world.ceiling(c.x, c.z, c.y) < Infinity ? 5 : 0;
+    this.stage.air.cover = this.inside || this.world.ceiling(c.x, c.z, c.y) < Infinity ? 5 : this.roof;
   }
+  /** Metres around the eye that an umbrella keeps dry. */
+  roof = 0;
 
   /** Time, weather and season. */
   private outside(dt: number) {

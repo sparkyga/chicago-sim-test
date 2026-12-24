@@ -86,6 +86,14 @@ const icing = (length, prep, each) => async (s) => {
   return { length, at: () => at, with: () => [s.game.avatar.root, plain(F.fish), F.fall?.o, ...s.game.sites.live.get('icefield').root.children.slice(0, 3)].filter((o) => o?.visible), each: (t) => each?.(t, h) };
 };
 /** Look around x, z for the place where something is on offer, and take it. */
+/** In a window seat between two stations, with the glass fogged up and a game on it. */
+async function atWindow(s) {
+  const G = s.game, T = G.trains, P = s.player, F = T.fleet, l = T.lines[2], h = l.halts.findIndex((q) => q.id === 'belmont'), st = T.stations.find((q) => q.plan.id === 'belmont'), q = {}, k = s.store.data.counts;
+  await fresh(s, ...st.world(...st.plan.door)); Object.assign(s.conditions, { snow: 0.3, snowCover: 0.9 }); for (const n of Object.keys(k)) if (n.startsWith('window:')) delete k[n];
+  F.late.clear(); F.known.clear(); F.clock = l.phase + 3 * T.HEADWAY + l.halts[h].from + 3; l.car(l.halts[h].s, q); P.x = q.x; P.z = q.z; s.stage.camera.position.set(P.x, 12, P.z); F.update(0);
+  const tr = F.list.find((e) => e.line === l && e.halt === h); T.ride.board(tr, 3, 0, 0); for (const j of [2, 3]) T.crowd.vacate(tr, 3, j); T.ride.trip.x = -0.8; T.ride.trip.z = 0.9; s.tap('Space'); s.run(0.2);
+  F.clock += l.halts[h].to + 6 - tr.t; s.run(12, null, 1 / 30);
+}
 /** Scenes in which the player stays free to go. */
 export const FREE = new Set(['parade', 'parademark', 'paradetalk', 'paradelake', 'paradehome']);
 /** In front of the band at its corner, and off with it. */
@@ -419,6 +427,10 @@ export const SCENES = {
   async bottle(s) { await s.go(2146, 601); s.run(4.5); await take(s, 'Pick up the bottle', 2151, 601, { r: 2 }); return { length: 2.5 }; },
   /** The last night at the water, three times with the flashlight. Only for the suites: a strip has nothing to show here. */
   async bottleblink(s) { const c = s.conditions; Object.assign(c, { time: new Date('2026-07-10T23:10:00-05:00'), cloud: 0.1, visibility: 16000, rain: 0, wet: 0, wind: [2, 0] }); Object.assign(s.store.data.counts, { 'bottle:n': 6, 'bottle:read': 6, 'bottle:hat': 1 }); await s.go(2146, 601); s.run(4.5); await fresh(s, 2151.4, 601, -Math.PI / 2); s.run(0.4); const l = s.game.prompts.current?.label; if (l !== 'Blink three times') throw new Error(`no light at the water, only: ${l}`); s.tap('KeyE'); s.run(3.6); return { length: 2 }; },
+  /** At the fogged window of the L: the finger draws a ring, then a line of its own. And reading the snowman's postcard. */
+  async windowseat(s) { await atWindow(s); const W = s.game.trains.seat; s.tap('Digit1'); return { rail: true, length: 2.2, each(t) { if (t > 1.1) { W.fx = 0.9 + 0.2 * Math.cos(t * 6); W.fy = 0.35 + 0.1 * Math.sin(t * 6); } s.input.set('Mouse0', t > 1.2 && t < 2); } }; },
+  async windowdraw(s) { await atWindow(s); const W = s.game.trains.seat; s.tap('Digit1'); s.run(5); s.tap('KeyF'); s.run(0.6); s.input.set('Mouse0', true); s.run(0.2, () => { W.fx += 0.01; }); return { rail: true, length: 1 }; },
+  async snowcard(s) { const N = s.game.snowman, c = s.conditions, k = s.store.data.counts; c.snowCover = 0.9; k['snowman:stage'] = 2; k['snowman:looks'] = 2; await s.go(1560, 640); s.run(12); for (let i = 0; i < 9 && !(N.here && N.stage === 2); i++) s.run(1); await fresh(s, N.here.x + 1.2, N.here.z + 0.6); s.run(0.2); if (s.game.prompts.current?.label !== 'Take the postcard') throw new Error(`no postcard, only: ${s.game.prompts.current?.label}`); s.tap('KeyE'); s.run(0.4); return { length: 1.5 }; },
   /** In the cab at the Cortland Street bridge: getting in, in the air over the river, and in the river. */
   gap: driving(), gapair: driving(12, () => (D) => D.leap?.part === 'air' && D.leap.air > 0.2), gapwet: driving(18.5, () => (D) => D.phase === 'wet'),
   async bottlethrow(s) { await s.go(2146, 601); s.run(4.5); await take(s, 'Pick up the bottle', 2151, 601, { r: 2 }); s.run(4.7); s.tap('Digit1'); await pause(5); s.run(3.4); return { length: 2.4, each(t) { s.input.set('Space', t > 0.2 && t < 1.05); } }; },

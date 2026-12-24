@@ -102,6 +102,9 @@ export class Crowd {
   /** One of those who were in the train all along. */
   private sits(tr: Train, car: number, seat: number) { return this.g.settings.life > 0 && hash(id(tr), car + 1, seat + 1) < 0.17 * this.share && !this.left.get(tr.key)?.has(car * 100 + seat); }
 
+  /** Nobody on this seat, for as long as the train runs. */
+  vacate(tr: Train, car: number, seat: number) { let s = this.left.get(tr.key); if (!s) this.left.set(tr.key, (s = new Set())); s.add(car * 100 + seat); }
+
   begin(dt: number) { this.beat++; this.dt = dt; }
 
   private put(key: number, who: number, x: number, y: number, z: number, yaw: number, mode: Person['mode'], speed = 0, on: Person['on'] = null, light = mode === 'sit'): Part | null {
