@@ -9,8 +9,12 @@ export interface Edge { a: P2; b: P2; u: P2; n: P2; l: number }
 
 /** Things on a tower, in world metres: every height is over the lake, as the survey gives it. Rings run as those of `look.py ring`, their walls look outward. */
 export class High {
-  readonly S: Shape; private ox: number; private oz: number;
-  constructor(readonly k: Kit) { const p = k.at(k.x, k.z, 0, 0); this.S = p.draw; this.ox = k.x; this.oz = k.z; }
+  readonly S: Shape; private ox = 0; private oz = 0; private k: Kit | null = null;
+  /** In a group, or in a plain shape in world metres: that is the stand-in for the view over the lake, without anything small. */
+  constructor(to: Kit | Shape) { if ('ground' in to) { this.k = to; this.S = to.at(to.x, to.z, 0, 0).draw; this.ox = to.x; this.oz = to.z; } else this.S = to; }
+  get far() { return !this.k; }
+  /** Something to land on and to fly around. */
+  solid(r: P2[], y0: number, y1: number) { const { k } = this; k?.at(k.x, k.z, 0, 0).block(r.map(([x, z]) => [x - k.x, z - k.z] as P2), y0, y1); return this; }
   p(x: number, y: number, z: number) { return [x - this.ox, y, z - this.oz]; }
 
   edge(a: P2, b: P2): Edge { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), u: P2 = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; return { a, b, u, n: [-u[1], u[0]], l }; }
@@ -19,9 +23,10 @@ export class High {
   on(e: Edge, s: number, d: number, y: number) { return this.p(e.a[0] + e.u[0] * s + e.n[0] * d, y, e.a[1] + e.u[1] * s + e.n[1] * d); }
 
   /** A flat piece in front of a wall. */
-  panel(e: Edge, s0: number, s1: number, y0: number, y1: number, d: number, h: number, m = 0) { this.S.quad(this.on(e, s0, d, y0), this.on(e, s1, d, y0), this.on(e, s1, d, y1), this.on(e, s0, d, y1), h, m); }
+  panel(e: Edge, s0: number, s1: number, y0: number, y1: number, d: number, h: number, m = 0) { if (this.far && Math.min(s1 - s0, y1 - y0) < 2) return; this.S.quad(this.on(e, s0, d, y0), this.on(e, s1, d, y0), this.on(e, s1, d, y1), this.on(e, s0, d, y1), h, m); }
   /** A block that stands out of a wall from `d0` to `d1`. Its back is left out, so are the faces in `skip`: t b l r. */
   bar(e: Edge, s0: number, s1: number, y0: number, y1: number, d1: number, h: number, m = 0, d0 = 0, skip = '') {
+    if (this.far && Math.min(s1 - s0, y1 - y0) < 0.75) return;
     const { S } = this, o = (s: number, d: number, y: number) => this.on(e, s, d, y);
     S.quad(o(s0, d1, y0), o(s1, d1, y0), o(s1, d1, y1), o(s0, d1, y1), h, m);
     if (!skip.includes('l')) S.quad(o(s0, d0, y0), o(s0, d1, y0), o(s0, d1, y1), o(s0, d0, y1), h, m);
@@ -48,6 +53,7 @@ export class High {
   }
   /** A moulding around a ring, `d` metres out. */
   band(r: P2[], y0: number, y1: number, d: number, h: number, m: number = M.STONE) {
+    if (this.far && y1 - y0 < 1.5) return;
     const t = this.inset(r, -d), n = r.length;
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n, a = this.p(t[i][0], y0, t[i][1]), b = this.p(t[j][0], y0, t[j][1]), up = (q: number[]) => [q[0], y1, q[2]], A = this.p(r[i][0], y0, r[i][1]), B = this.p(r[j][0], y0, r[j][1]);
@@ -56,6 +62,7 @@ export class High {
   }
   /** A dormer on a slope that begins at a wall: its front stands `d` out of the wall (less than 0: further in), its back runs `deep` metres into the roof. `round`: under a half circle. */
   dormer(e: Edge, s: number, w: number, y0: number, y1: number, d: number, deep: number, o: { stone: number; roof: number; round?: boolean; glass?: number }) {
+    if (this.far) return;
     const { S } = this, { stone, roof, round, glass = 0x39444c } = o, a = s - w / 2, b = s + w / 2, q = (t: number, y: number, i = 0) => this.on(e, t, d - i, y), f = w * 0.17;
     if (round) {
       const N = 6, r = w / 2, P = Array.from({ length: N + 1 }, (_, i) => { const t = Math.PI * (1 - i / N); return [s + Math.cos(t) * r, y1 - r + Math.sin(t) * r]; }), I = P.map(([x, y]) => [s + (x - s) * 0.68, y1 - r + (y - y1 + r) * 0.68]);
@@ -73,6 +80,7 @@ export class High {
   }
   /** A balcony: a slab and a rail that one sees as a band. */
   balcony(e: Edge, s0: number, s1: number, y: number, d: number, slab: number, rail: number, high = 1.05) {
+    if (this.far) return;
     this.bar(e, s0, s1, y - 0.1, y + 0.1, d, slab, M.CONCRETE);
     const { S } = this, o = (s: number, q: number, h: number) => this.on(e, s, q, h), t = y + high;
     S.quad(o(s0, d, y + 0.1), o(s1, d, y + 0.1), o(s1, d, t), o(s0, d, t), rail, 0, true); S.quad(o(s0, 0, y + 0.1), o(s0, d, y + 0.1), o(s0, d, t), o(s0, 0, t), rail, 0, true); S.quad(o(s1, d, y + 0.1), o(s1, 0, y + 0.1), o(s1, 0, t), o(s1, d, t), rail, 0, true);
@@ -88,6 +96,7 @@ export class High {
     const h = (y1 - y0) / n; this.hat(r, y0, y1, 0, o.wall, o.m ?? M.CONCRETE, o.lid ?? o.wall);
     for (const e of this.edges(r)) {
       const c = Math.floor((e.l - 0.35) / o.step), w = e.l / c;
+      if (this.far) { for (let i = 0; i < c; i += 2) this.panel(e, (i + 0.15) * w, (i + 0.85) * w, y0 + 1, y1 - 1, 0.3, 0x6a6e6c); continue; }
       for (let i = 0; i < c; i++) for (let f = 0; f < n; f++) {
         const s = (i + 0.5) * w, y = y0 + f * h, open = o.open && c > 3 && i % o.open === 1;
         if (open) { this.panel(e, s - w * 0.44, s + w * 0.44, y + 0.1, y + h - 0.35, 0.06, 0x2b2b2c); this.balcony(e, s - w * 0.46, s + w * 0.46, y + 0.05, 0.7, o.wall, o.rail ?? 0x3a3634); } else this.panel(e, s - o.w / 2, s + o.w / 2, y + o.sill, y + h - o.head, 0.06, 0x46545c, M.WINDOW);
