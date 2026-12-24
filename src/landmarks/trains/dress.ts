@@ -99,9 +99,10 @@ export function ways(B: Kit, st: Station) {
   if (st.plan.dress === 'damen') { B.dress = (a, b, h) => { const x = (a[0] + b[0]) / 2; return x > -14 && x < 36 && Math.abs(a[1] - b[1]) < 0.04 * Math.hypot(b[0] - a[0], b[2] - a[2]) && Math.abs(a[1] - st.height(st.plan.plats[0], 0, 0)) < 1 && plates(B, a, b, h); }; return; }
   // Western: on from the end of the platform for trains to O'Hare, and down to the sidewalk on the other side of the avenue.
   const p = st.plan.plats[0], X0 = p.to, X1 = 76.6, z0 = 3, z1 = 5.9, y = st.height(p, X0, 4), G = st.plan.floor, D = B.draw, h = () => y;
-  B.slab(X0, X1, z0, z1, z0, z1, h, 0.4, 0x9b866b, M.PLANKS); B.mouths.push([X0 - 0.4, X0 + 0.4, z0, z1], [75.2, X1 + 0.3, 4.7, z1 + 0.3]);
-  for (const [a, b, c, d] of [[X0, z1, X1, z1], [X1, z0, X0, z0], [X1, z1, X1, z0]]) { B.skirt(a, y, b, c, y, d, 0.4, 0xd9dad3); B.edge(a, y, b, c, y, d); }
-  B.flight(86.4, G, 17.1, 75.4, y, 4.7, 1.7, { cover: true, color: 0xb9b9b1 });
+  // Its corner is cut off square to the stairs, which follow the sidewalk.
+  const Xc = 75.19, zc = 4.57; B.slab(X0, Xc, z0, z1, z0, z1, h, 0.4, 0x9b866b, M.PLANKS); B.slab(Xc, X1, z0, z1, z0, zc, h, 0.4, 0x9b866b, M.PLANKS); B.mouths.push([X0 - 0.4, X0 + 0.4, z0, z1]);
+  for (const [a, b, c, d] of [[X0, z1, Xc, z1], [X1, z0, X0, z0], [X1, zc, X1, z0]]) { B.skirt(a, y, b, c, y, d, 0.4, 0xd9dad3); B.edge(a, y, b, c, y, d); }
+  B.flight(86.7, G, 17.5, 75.9, y, 5.2, 1.7, { cover: true, color: 0xb9b9b1 });
   // A lower roof over the way, tall bars on the street side, and columns on yellow feet under it all.
   const Z = [z0 - 0.15, z1 + 0.15], c = [[X0, y + 3, Z[0]], [X1, y + 3, Z[0]], [X1, y + 2.75, Z[1]], [X0, y + 2.75, Z[1]]]; B.sheet(c[0], c[1], c[2], c[3]); const q = c.map((v) => B.world(v[0], v[1] + 0.06, v[2])); B.floors.quad(q[0], q[1], q[2], q[3], 0.12);
   for (const v of spread(X0 + 0.4, X1 - 0.1, 4.2)) for (const z of [z0 + 0.06, z1 - 0.06]) { const x = z > 5 ? Math.min(v, 74.9) : v; // the stairs begin in the corner

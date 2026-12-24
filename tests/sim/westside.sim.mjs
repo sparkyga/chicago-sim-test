@@ -28,7 +28,7 @@ const ways = { 'from the west': [[-2946, -204], [-2941.5, -204], [-2937, -204.5]
 for (const [name, p] of Object.entries(ways)) { const at = await walk(p); t.ok(!at, `the pool at Holstein Park is open ${name}${at ? `, but one stops at ${at}` : ''}`); }
 { const got = []; for (const [x, z, yaw] of [[-2912, -236.5, Math.PI], [-2943.5, -222, -Math.PI / 2], [-2882.5, -222, Math.PI / 2]]) { await s.put(x, z, yaw); s.hold(['KeyW', 'ShiftLeft'], 3); if (P.x > -2940 && P.x < -2886.2 && P.z > -232.7) got.push(`${x}, ${z}`); } t.ok(!got.length, `its fence holds${got.length ? `, but not at ${got.join('; ')}` : ''}`); }
 
-const st = game.trains.stations.find((q) => q.plan.id === 'western'), G = st.plan.floor, up = [[88.4, 19.3], [86.6, 17.3], [80.9, 10.9], [75.6, 5], [70, 4.4], [64.5, 4.3], [60, 3.6]].map(([x, z]) => st.world(x, z)), top = st.height(st.plan.plats[0], 60, 3.6);
+const st = game.trains.stations.find((q) => q.plan.id === 'western'), G = st.plan.floor, up = [[88.4, 19.5], [86.6, 17.4], [81, 11], [75.8, 5.1], [70, 4.4], [64.5, 4.3], [60, 3.6]].map(([x, z]) => st.world(x, z)), top = st.height(st.plan.plats[0], 60, 3.6);
 let at = await walk(up, G + 0.5); t.ok(!at && Math.abs(P.y - top) < 0.4, `up the stairs west of Western Avenue to the platform${at ? `, but one stops at ${at}` : ` (${P.y.toFixed(1)} m)`}`);
 at = await walk([...up].reverse(), top + 0.3); t.ok(!at && P.y < G + 1, `and down again${at ? `, but one stops at ${at}` : ''}`);
 { // Nobody runs off its sides.
