@@ -61,8 +61,9 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
     const { r } = rings[b], pitch = roofParams(a, bp0[b]), n = r.length / 2, mine: number[] = [], top = (x: number, z: number) => (pitch ? roofY(pitch, x, z) - 0.1 : pz1[bp0[b]] * 0.01 - 0.5);
     const wood = pz1[bp0[b]] * 0.01 - 0.5 - bgmed[b] * 0.01 < 3.2, col = wood ? 0x7b6750 : 0xcdc8bd, w = wood ? 0.16 : 0.26;
     const wall = (x: number, z: number) => rings.some((q, k) => bstyle[k] !== STYLE.CANOPY && x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1 && inRing(q.r, x, z));
+    const bare = (a as unknown as { bare?: Float32Array[] }).bare, empty = (X: number, Z: number) => !!bare?.some((q) => inRing(q, X, Z)); // a hand-built place has something else there
     const post = (x: number, z: number, turn: number, anywhere = false) => {
-      const X = c + x, Z = c + z; if (X < 0 || Z < 0 || X > size || Z > size) return;
+      const X = c + x, Z = c + z; if (X < 0 || Z < 0 || X > size || Z > size || empty(X, Z)) return;
       const cl = kind(X, Z), y = H.at(X, Z), h = top(x, z) - y;
       if (!anywhere && (cl === 1 || cl === 2 || cl === 23) || h < 1.6 || h > 8.6) return; // not in a street or on the tracks; the roofs of the L stand on their stations
       if (mine.some((q, o) => o % 2 === 0 && Math.hypot(q - x, mine[o + 1] - z) < 2)) return;
@@ -89,7 +90,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
     const paint = [0xa83228, 0x2b5b8c, 0x2f7a4a, 0xc8862a][bseed[b] % 4];
     for (let k = 0; k < Math.min(5, m); k++) for (const side of [-1, 1]) { // islands with pumps
       const t = ((k + 0.5) / Math.min(5, m) - 0.5) * bl * 0.8, x = mx + ux * t - uz * side * 1.6 * (m > 1 ? 1 : 0), z = mz + uz * t + ux * side * 1.6 * (m > 1 ? 1 : 0), X = c + x, Z = c + z;
-      if (side > 0 && m < 2 || !inRing(r, x, z) || X < 1 || Z < 1 || X > size - 1 || Z > size - 1 || roadway(kind(X, Z)) && kind(X, Z) < 3) continue;
+      if (side > 0 && m < 2 || empty(X, Z) || !inRing(r, x, z) || X < 1 || Z < 1 || X > size - 1 || Z > size - 1 || roadway(kind(X, Z)) && kind(X, Z) < 3) continue;
       const y = H.at(X, Z) + 0.12;
       S.at(X, y, Z, Math.atan2(-uz, ux)).box(0, 0.08, 0, 2.6, 0.2, 1, 0xb9b3a6, CONCRETE, 'b');
       S.box(0, 1.05, 0, 0.85, 1.75, 0.5, 0xd8d5cc, 0, 'b'); S.box(0, 1.86, 0, 0.9, 0.26, 0.54, paint, 8, 'b'); S.quad([0.26, 1.05, 0.262], [-0.26, 1.05, 0.262], [-0.26, 1.5, 0.262], [0.26, 1.5, 0.262], 0x24282b, 9); S.quad([-0.26, 1.05, -0.262], [0.26, 1.05, -0.262], [0.26, 1.5, -0.262], [-0.26, 1.5, -0.262], 0x24282b, 9);

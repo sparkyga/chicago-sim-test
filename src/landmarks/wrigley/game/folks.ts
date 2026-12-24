@@ -14,7 +14,7 @@ export function locals(g: Game) {
   const [ux, uz] = at(25.72, 24.2), [nx, nz] = out(25.72);
   g.locals.add(
     {
-      id: 'usher', name: 'Dolores', job: 'usher', x: ux, z: uz, y: concourseY(25.72, 24.2), yaw: Math.atan2(-nx, -nz), mode: 'stand', scale: 0.96, when: () => g.sites.live.has('wrigley:concessions'),
+      id: 'usher', name: 'Dolores', job: 'usher', x: ux, z: uz, y: concourseY(25.72, 24.2), yaw: Math.atan2(-nx, -nz), does: 'welcome', scale: 0.96, when: () => g.sites.live.has('wrigley:concessions'),
       folk: { skin: 0xc78a5f, hair: 0xa9a7a3, top: 0x5d6f8c, low: 0x3d434b, accent: 0x3b5078, wear: WEAR.vest | WEAR.cap | WEAR.longHair },
       lines: [
         'Gates are open, everybody comes in. Straight ahead, up the stairs, and stop for a second at the top. People do.',
@@ -26,7 +26,7 @@ export function locals(g: Game) {
       ],
     },
     {
-      id: 'scorekeeper', name: 'Emmett', job: 'scorekeeper', x: KEEPER.x, z: KEEPER.z, y: KEEPER.y, yaw: KEEPER.yaw, mode: 'work', scale: 1, when: () => g.sites.live.has('wrigley:loft'),
+      id: 'scorekeeper', name: 'Emmett', job: 'scorekeeper', x: KEEPER.x, z: KEEPER.z, y: KEEPER.y, yaw: KEEPER.yaw, does: 'plates', scale: 1, when: () => g.sites.live.has('wrigley:loft'),
       folk: { skin: 0xe3ad88, hair: 0xa9a7a3, top: 0x7c7358, low: 0x4a4f55, accent: 0x5a4a38, wear: WEAR.vest },
       lines: [
         'Mind your head. Everything in here has been turned by hand since 1937.',

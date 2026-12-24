@@ -9,7 +9,8 @@ import { both, mirrored, move, put } from '../../src/anim/moves';
 import { Mover } from '../../src/anim/mover';
 import { B, BONES, Body, N } from '../../src/anim/rig';
 import { pose } from '../../src/anim/solve';
-import { EMOTES } from '../../src/game/emotes';
+import { RISE, RISE_LYING, RISE_PRONE } from '../../src/anim/gestures';
+import { sitDown as onTheGround, Sketch } from '../../src/anim/modes';
 
 const S = suite('made'), ok = (v, t) => S.ok(v, t), D = 180 / Math.PI;
 await ready;
@@ -55,8 +56,8 @@ check('palms', move(PALMS), { fast: 2600, flick: 60 });
 for (const h of [0.36, 0.45, 0.7]) { check(`sitting down on ${h} m`, sitDown(h), { fast: 900, flick: 60 }); check(`standing up from ${h} m`, standUp(h), { fast: 900, flick: 90 }); }
 for (const h of [0.5, 0.85, 1.1]) check(`climbing ${h} m`, climb(h), { fast: 2000, flick: 260 });
 check('getting up from the ground', getUp(), { fast: 1000, flick: 120, wrist: 0.07 });
-{ // It goes on from where the gesture "Sit down" ends.
-  const a = new Body(), b = new Body(); pose(a, EMOTES.find((e) => e.id === 'sit').pose(1.25)); a.solve(); getUp().sample(0, b); b.solve(); let d = 0, w = ''; for (let i = 0; i < N; i++) { const e = far(a.p.subarray(i * 3), b.p.subarray(i * 3)); if (e > d) { d = e; w = BONES[i]; } }
+{ // It goes on from where `sitDown` of modes.ts ends.
+  const a = new Body(), b = new Body(), k = new Sketch(); k.rest(); onTheGround(k, 1.25, 0.13, 0); pose(a, k.p); a.solve(); getUp().sample(0, b); b.solve(); let d = 0, w = ''; for (let i = 0; i < N; i++) { const e = far(a.p.subarray(i * 3), b.p.subarray(i * 3)); if (e > d) { d = e; w = BONES[i]; } }
   ok(d < 0.09, `it begins where sitting down ends (${(d * 100).toFixed(1)} cm, ${w})`);
 }
 check('laughing', laugh(), { fast: 700, flick: 90, wrist: 0.08 });

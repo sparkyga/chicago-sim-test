@@ -1,0 +1,1 @@
+{"title": "Window Fan", "seconds": 217, "line": "It moves the heat from one side of the room to the other", "where": {"home": 1.0, "busy": 1.0, "park": 0.5, "lake": 0.4}, "sky": {"heat": 1.0}}

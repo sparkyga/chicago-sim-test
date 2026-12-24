@@ -1,6 +1,5 @@
 # Builder "thirteen": Thirteen
 
-**Owner's wish, in our words:** a few secret quests that show ??? and are found by just playing.
 
 At night the clock by the golf course strikes once too often, and the whole city stands still except you. Start after `.v2/briefs/w3-kit.md` and `.v2/briefs/w3-switches.md` (`g.hold` is half of this), and after `light`. Read `.v2/README.md`, `docs/building.md`, both of those briefs, `src/landmarks/exteriors/lincolnpark.ts` (`clockTower`), `src/game/ambience.ts` (`BELLS`), the geese and gulls in `src/landmarks/animals/`.
 

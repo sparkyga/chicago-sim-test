@@ -22,8 +22,12 @@ export interface Ground {
   y: (x: number, z: number) => number;
   /** 1 on asphalt, less on grass or snow. */
   bounce: (x: number, z: number) => number;
+  /** Chain-link around it. */
+  walls?: Wall[];
 }
-export type Touch = 'floor' | 'rim' | 'board' | 'post' | 'net';
+/** A piece of fence: where it begins, its direction and length, and how high it goes in the world. */
+export interface Wall { x: number; z: number; ux: number; uz: number; l: number; top: number }
+export type Touch = 'floor' | 'rim' | 'board' | 'post' | 'net' | 'fence';
 
 export class Ball {
   x = 0; y = R; z = 0;
@@ -77,6 +81,17 @@ export class Ball {
       const ox = this.x - h.x, oz = this.z - h.z, top = this.y - h.y;
       if (ox * ox + oz * oz > 9 || top > 1.4) continue;
       this.around(h, ox, oz, top, y0 - h.y);
+    }
+    if (this.ground.walls) for (const w of this.ground.walls) {
+      const dx = this.x - w.x, dz = this.z - w.z, d = dx * -w.uz + dz * w.ux;
+      if (d > R || d < -R || this.y > w.top + R) continue;
+      const t = dx * w.ux + dz * w.uz;
+      if (t < -0.05 || t > w.l + 0.05) continue;
+      // It gives, and takes most of the speed.
+      const s = d < 0 ? -1 : 1, nx = -w.uz * s, nz = w.ux * s, k = R - d * s;
+      this.x += nx * k; this.z += nz * k;
+      const v = this.hit(nx, 0, nz, 0.34, 0.3);
+      if (v > 0.4) this.note('fence', v, null);
     }
     const g = this.ground.y(this.x, this.z);
     if (this.y - R <= g) this.floor(g);
@@ -159,6 +174,9 @@ const H = 1 / 240;
 export const TOP = 0.68;
 /** Share of launch speed gained per second of being late, lost per second of being early. */
 const PULL = 0.38;
+/** A shot aims this far beyond the middle of the ring, from every distance. The back of the ring and the board forgive more than the front does, so only then are
+ *  the early and the late half of the gold worth about the same. */
+const PAST = 0.045;
 
 export interface Shot {
   /** Seconds between letting go and the top of the motion. Negative is early. */
@@ -167,6 +185,8 @@ export interface Shot {
   aside: number;
   /** Speed of the feet. */
   feet: number;
+  /** A higher arc than usual: 1 is a jump shot. */
+  steep?: number;
 }
 
 /** How far off the top of the motion a release may be and still go in most of the time, in seconds. For the size of the mark beside the ball. */
@@ -198,7 +218,7 @@ export function shoot(b: Ball, h: Hoop, s: Shot, rnd: () => number = Math.random
   const pure = Math.abs(s.late) < 0.014 && s.feet < 0.6, wild = Math.max(0, Math.abs(s.late) - 0.05);
   const shaky = (pure ? 0.0015 + far * 0.0006 : 0.003 + 0.0035 * s.feet + far * 0.0011) + wild * 0.15;
   const power = 1 + PULL * s.late * (s.late < 0 ? 0.8 : 1) + normal(rnd) * shaky, side = s.aside + normal(rnd) * ((pure ? 0.002 + far * 0.0011 : 0.005 + 0.007 * s.feet + far * 0.0024) + wild * 0.5);
-  let [vh, vy] = arc(d + Math.max(-0.03, 0.015 - 0.014 * Math.max(0, d - 4)), rise, 1.42 - Math.min(0.24, 0.03 * far));
+  let [vh, vy] = arc(d + PAST, rise, (1.42 - Math.min(0.24, 0.03 * far)) * (s.steep ?? 1));
   // From close in the ball has to go up steeply to clear the front of the ring.
   const up = rise + 0.62, high = Math.sqrt(2 * G * up);
   if (vy < high) { vy = high; vh = (d + 0.01) / (vy / G + Math.sqrt((2 * (up - rise)) / G)); }
@@ -209,10 +229,51 @@ export function shoot(b: Ball, h: Hoop, s: Shot, rnd: () => number = Math.random
   b.still = false; b.made = null;
 }
 
-/** A missed ball takes its first bounce a little toward the player, so that nobody has to run after it all the time. */
-export function rebound(b: Ball, x: number, z: number) {
+// ------------------------------------------------------------- off the glass --
+/** A throw against the board: how fast, which way, and the least and the most power (1 is as computed) with which it touches the glass and drops in. */
+export interface Bank { v: number; vy: number; a: number; lo: number; hi: number }
+const TRY = new Map<Hoop, Ball>();
+/** Would this throw go in, and touch the board on the way? Plays it through, which takes a thirtieth of a millisecond. */
+function banks(h: Hoop, x: number, y: number, z: number, vx: number, vy: number, vz: number, a: number, spin: number) {
+  let b = TRY.get(h);
+  if (!b) { TRY.clear(); TRY.set(h, (b = new Ball([h], { y: () => h.y - 9, bounce: () => 0 }))); }
+  b.place(x, y, z); b.vx = vx; b.vy = vy; b.vz = vz; b.wx = -Math.sin(a) * spin; b.wz = Math.cos(a) * spin;
+  let glass = false;
+  for (let i = 0; i < 180 && !b.made && !(b.vy < 0 && b.y < h.y - 0.3); i++) { b.step(1 / 60); glass ||= b.touches.some((q) => q.what === 'board'); b.touches.length = 0; }
+  return !!b.made && glass;
+}
+const SOFT = 8;
+/** Find the way in off the glass from here, or null where there is none: from beside or behind the board. */
+export function bank(h: Hoop, x: number, y: number, z: number): Bank | null {
+  // Out from the board and along it, from the middle of the ring.
+  const ox = x - h.x, oz = z - h.z, s = ox * h.dx + oz * h.dz, l = -ox * h.dz + oz * h.dx, wall = R - BOARD.at;
+  if (s < 0.2) return null;
+  let best: Bank | null = null;
+  for (const [up, k] of [[0.4, 0.62], [0.5, 0.55], [0.34, 0.72], [0.55, 0.48]]) {
+    // The ball meets the board where the way in and the way out cross; on the way out it is only `k` times as fast.
+    const lc = (l * -wall) / ((s - wall) * k - wall), px = h.x + h.dx * wall - h.dz * lc, pz = h.z + h.dz * wall + h.dx * lc, d = Math.hypot(px - x, pz - z), a = Math.atan2(pz - z, px - x), [v, vy] = arc(d, h.y + up - y, 1.22), ok = (p: number) => banks(h, x, y, z, Math.cos(a) * v * p, vy * p, Math.sin(a) * v * p, a, SOFT);
+    // The longest stretch without a gap, first roughly, then its ends.
+    let from = 0, lo = 0, hi = 0;
+    const step = d > 1.8 ? 0.005 : 0.01;
+    for (let p = 0.9; p < (d > 1.8 ? 1.1 : 1.2); p += step) if (ok(p)) { if (!from) from = p; if (p - from >= hi - lo) { lo = from; hi = p; } } else from = 0;
+    if (!hi) continue;
+    if (ok(lo - step / 2)) lo -= step / 2; if (ok(hi + step / 2)) hi += step / 2;
+    if (!best || hi - lo > best.hi - best.lo) best = { v, vy, a, lo, hi };
+    if (best.hi - best.lo > 0.06) break;
+  }
+  return best;
+}
+/** Throw it there. `late` is counted in halves of the gold: from -1 to 1 it goes in nearly always. */
+export function glass(b: Ball, q: Bank, late: number, aside = 0, rnd: () => number = Math.random) {
+  const p = (q.lo + q.hi) / 2 + ((q.hi - q.lo) / 2) * (late * 1.04 + normal(rnd) * 0.12), a = q.a + aside * 0.4;
+  b.vx = Math.cos(a) * q.v * p; b.vz = Math.sin(a) * q.v * p; b.vy = q.vy * p;
+  b.wx = -Math.sin(a) * SOFT; b.wy = 0; b.wz = Math.cos(a) * SOFT; b.still = false; b.made = null;
+}
+
+/** A missed ball takes its first bounce a little toward the player, so that nobody has to run after it all the time. `k` is how much. */
+export function rebound(b: Ball, x: number, z: number, k = 0.4) {
   const d = Math.hypot(x - b.x, z - b.z) || 1, v = Math.max(1.6, Math.min(3, Math.hypot(b.vx, b.vz)));
-  b.vx += (((x - b.x) / d) * v - b.vx) * 0.4; b.vz += (((z - b.z) / d) * v - b.vz) * 0.4;
+  b.vx += (((x - b.x) / d) * v - b.vx) * k; b.vz += (((z - b.z) / d) * v - b.vz) * k;
 }
 
 /** After a basket the ball bounces back toward whoever made it, gently enough to walk into. */

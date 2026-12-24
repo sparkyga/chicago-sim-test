@@ -1,3 +1,4 @@
+import { View } from '../anim/view';
 import { audio } from '../core/audio';
 import { chicagoHour } from '../core/clock';
 import type { Game } from '../game/game';
@@ -25,7 +26,9 @@ const HELLO_XP = 10, NEED = 10;
 /** How far from a fence people can still say hello: enough to do it while reading the sign. */
 const REACH = 3;
 /** Enclosures people do not belong in, moats and ponds included, and where they are let out. */
-const CLOSED: [P2[], [number, number, number]][] = [...Object.entries({ ...LET_OUT, ...ASHORE }).map(([id, out]): [P2[], [number, number, number]] => [PENS[id as PenId].ring as P2[], out]), [MOATS.lionW, LET_OUT.lionW], [MOATS.lionE, LET_OUT.lionE], [BASIN, ASIDE]];
+/** The keepers' yard along the Antelope and Zebra House. There are pens on all sides of it. */
+const YARD: P2[] = [[1453.4, 84.2], [1460.4, 84.2], [1460.4, 97.4], [1459.6, 97.4], [1459.8, 116], [1464, 114.6], [1471.4, 114.8], [1471.4, 122.8], [1459.6, 122.8], [1456, 115.6], [1455.8, 107.8], [1444.2, 107.6], [1440.3, 104.4], [1455.6, 104.6], [1455.4, 97.4], [1453.4, 97.4]];
+const CLOSED: [P2[], [number, number, number]][] = [...Object.entries({ ...LET_OUT, ...ASHORE }).map(([id, out]): [P2[], [number, number, number]] => [PENS[id as PenId].ring as P2[], out]), [MOATS.lionW, LET_OUT.lionW], [MOATS.lionE, LET_OUT.lionE], [BASIN, ASIDE], [YARD, LET_OUT.kangaroo]];
 
 /** Floors on closed sides, well above the ground: the carousel's terrace and the glass pavilion. */
 const RAISED = [HOUSES.carousel as P2[], LOOP.map(([a, b]) => hall(a, b))].map((r) => new Float32Array(r.flat()));
@@ -35,7 +38,7 @@ export function zoo(g: Game) { new Zoo(g); }
 
 class Zoo {
   readonly zones = new Map<string, Zone>();
-  readonly env: Env = { x: 0, y: 0, z: 0, still: 0, night: false, near: (x, z, r) => audio.near(x, z, r) };
+  readonly env: Env = { x: 0, y: 0, z: 0, still: 0, night: false, near: (x, z, r) => audio.near(x, z, r), view: new View(), few: false };
   private cold = false;
   private made = 0; private frames = 0;
   private clock = 0;
@@ -96,7 +99,7 @@ class Zoo {
       }
     }
     const v = Math.hypot(P.vx, P.vz);
-    e.x = P.x; e.y = P.y; e.z = P.z;
+    e.x = P.x; e.y = P.y; e.z = P.z; e.view.look(g.stage.camera); e.few = g.input.touch || g.world.lite;
     e.still = v < 0.6 ? e.still + dt : Math.max(0, e.still - dt * 3);
     if ((this.clock -= dt) <= 0 || arrived) { this.clock = 0.5; this.roster(arrived); this.lights.update(true); }
     this.guests.update(dt, true, arrived);
@@ -141,7 +144,7 @@ class Zoo {
     if (!g.settled || !g.input.active) return;
     if ((this.roar -= dt) <= 0) {
       this.roar = (e.night ? 200 : 100) + Math.random() * 160;
-      const l = this.zones.get('lions')?.animals.find((q) => q.kind === 'lion' && !q.a.away && !q.a.asleep && q.a.body.breed.model.triangles > 2000)?.a;
+      const l = this.zones.get('lions')?.animals.find((q) => q.kind === 'lion' && !q.a.away && !q.a.asleep && q.a.body.model.triangles > 2000)?.a;
       if (l) l.greet(e); else VOICES.lion(audio.near(1360, -164, 700) * 0.8);
     }
     if (e.night || (this.murmur -= dt) > 0) return;
@@ -219,7 +222,7 @@ class Zoo {
 function staff(g: Game) {
   const t = () => g.stage.conditions, cold = () => { const m = t().time.getUTCMonth(); return t().snowCover > 0.25 || m === 11 || m < 2; };
   g.locals.add({
-    id: 'zoo-keeper', name: 'Inez', job: 'zookeeper', x: 1354.2, z: -190.9, yaw: Math.PI, hours: [9, 18],
+    id: 'zoo-keeper', name: 'Inez', job: 'zookeeper', x: 1354.2, z: -190.9, yaw: Math.PI, does: 'sweep', hours: [9, 18],
     folk: { skin: 0xc78a5f, hair: 0x2c1f18, top: 0x5f7350, low: 0x7d745f, accent: 0x5f7350, wear: WEAR.cap | WEAR.longHair },
     lines: [
       'The lions sleep twenty hours a day. Nobody calls them lazy to their face.',
@@ -229,7 +232,7 @@ function staff(g: Game) {
       'If one roars, that is the lion. If two roar, that is still mostly the lion.',
     ],
   }, {
-    id: 'zoo-farmer', name: 'Otto', job: 'farmhand', x: 1352.6, z: 266.2, yaw: 2.7, hours: [8, 18],
+    id: 'zoo-farmer', name: 'Otto', job: 'farmhand', x: 1352.6, z: 266.2, yaw: 2.7, does: 'lean', hours: [8, 18],
     folk: { skin: 0xe3ad88, hair: 0xa9a7a3, top: 0x4f6f9a, low: 0x55606a, accent: 0x9c3b2e, wear: WEAR.vest | WEAR.cap },
     lines: [
       'The gates are open, walk in. The goats will check your pockets.',
