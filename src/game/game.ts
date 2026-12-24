@@ -25,7 +25,7 @@ import type { World } from '../world/world';
 import { Ambience } from './ambience';
 import type { Atlas } from './atlas';
 import { WATER } from '../anim/afloat';
-import { Avatar } from './avatar';
+import { Avatar, type Ghost } from './avatar';
 import { Beacon } from './beacon';
 import { Claims } from './claims';
 import { Edge } from './edge';
@@ -74,12 +74,12 @@ export interface Act {
   view?: (dt: number, cam: THREE.PerspectiveCamera) => boolean | 'own';
   /** Avatar pose while it runs. Null hides the avatar. */
   pose?: (dt: number) => void;
+  /** What is drawn of the figure while the player looks through its eyes and the act leaves the camera to the game. Its neck has to be behind the camera then. Left out, it is as it was before the act. */
+  own?: Ghost;
   /** Called when a teleport or a restart ends it. */
   cancel?: () => void;
   /** Calling a vehicle simply ends it. */
   easy?: boolean;
-  /** The figure stands or sits where the camera is, its neck 13 cm behind and 17 cm below: in first person the player sees their own body, and no aiming dot. */
-  own?: boolean;
   /** Walking and driving go on as usual, and `update` runs after them: a race. */
   drives?: boolean;
   /** On phones: the button that goes faster, if there is one. */
@@ -655,13 +655,14 @@ export class Game {
     }
     const fast = v?.flight ? Math.max(0, Math.min(1, (Math.abs(v.flight.v) - 22) / 46)) * 16 : Math.min(1, Math.hypot(P.vx, P.vz) / 45) * (v ? 14 : 4) + (v?.hull ? v.hull.whip * 5 : 0), want = zoom ? 24 - this.settings.fov : fast;
     if (first && near.k && !zoom) this.lean(dt); else if (this.leant = false, Math.abs(stage.zoom - want) > 0.05) { stage.zoom += (want - stage.zoom) * (1 - Math.exp(-9 * dt)); stage.lens(); }
-    this.avatar.ghost(first ? (v && !pack || this.own ? 'own' : 'all') : rig.dist && rig.dist < 0.9 ? 'all' : 'none');
+    this.avatar.ghost(first ? this.act?.own ?? (v && !pack || this.own ? 'own' : 'all') : rig.dist && rig.dist < 0.9 ? 'all' : 'none');
     if (v?.flight) {
       if (first) G.pilot.first(dt, rig, stage.camera, v, P); else G.pilot.third(dt, rig, v, P, stage.camera.aspect);
       const m = G.pilot.mark(v, stage.camera); this.hud.dot(!!m, m);
       return;
     }
-    this.hud.dot((first && !this.act?.own) || (pack && !v!.grounded) || zoom);
+    this.hud.dot(first || (pack && !v!.grounded) || zoom);
+    if (this.act?.own === 'own') this.hud.dot(false); // nothing to aim at with one's hands in one's lap
     if (first) {
       if (v && !pack) {
         // Somebody who sits there has their eyes in front of the neck and goes along when it leans or stands up; from side to side only as much as the view sways.
