@@ -74,7 +74,8 @@ Before above, now below: `landmarks-park-sheet-1.jpg`, `landmarks-park-sheet-2.j
 - New headless suites: `parks` 30, `zoogrounds` 15, `memorials` 21, `glassgarden` 22.
 - Before the last two merges, on c29bae4: data 7 of 7, 50 headless suites with 865 of 866 checks (`animals`, repaired since; `kit` measures time and passes alone, 65 of 65), browser suites beachhouse 18, zoo 14, zoo-budget 5, glasshouse 19, exteriors 18, zoo-rides 18, zoo-phone 4, neighbors 37, places 5, terrain 7, walk 7, phone 47, fishing 32 of 33 (the head stays visible in the first person while fishing; I touched none of that code and did not look for the cause, so please check it on the common branch).
 - On the merged state: types clean, data 15 of 15, `deck` 10, `parks` 30, `memorials` 21, `glassgarden` 22, `zoogrounds` 15, `animals` 28; `benches` 14 one merge earlier. After the first merge 12 views in winter, 12 in snow, 8 in autumn and 4 in spring, after the second one 24 in summer and 2 at night, all without an error in the console. **The full headless set and the browser suites did not run on it**; the tester does that on the common branch.
-- Two failures are the same on the common branch without this work: `fronts` ("undefined is not iterable" in `Finder.tail`) and `visit` ("nobody walks through a local: Maxine").
+- `visit` fails on the common branch as well: "nobody walks through a local: Maxine". An error in `fronts` was the same there and is gone since the last merge.
+- After the last merge: types, data 15, `deck` 10, `fronts` 7, `zoogrounds` 15, `memorials` 21, and one more picture of four places.
 - Changed in suites of others: `benches` expects nine benches that are left out instead of six (eight before the one in the pond).
 
 ## What it costs
