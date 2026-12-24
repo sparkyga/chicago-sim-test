@@ -61,7 +61,7 @@ export function records(g: Game) {
     const l = book.left.filter((j) => j.n < 8), j = l[Math.floor(g.stage.conditions.time.getTime() / 47000) % Math.max(1, l.length)];
     return j ? `${j.job} People tell me things, but never where.` : 'Eight records. They did not come back, so they must have found work.';
   }];
-  const m = maxine(g, lines, () => { if (!g.act && all()) void request(); }, () => finale.dancing);
+  const m = maxine(g, lines, () => { if (!g.act && all()) void request(); }, () => finale.dancing, () => finale.on);
   // Requests: whatever one has a song of.
   let page = 0;
   const request = async () => {
@@ -73,7 +73,7 @@ export function records(g: Game) {
     speaker.play(some[i].song);
   };
   finale = new Finale(g, book, shop, speaker, m, say);
-  book.onBack.push(() => { if (g.sites.live.has('records-shop')) g.sites.renew('records-shop'); });
+  book.onBack.push(() => { if (!finale.on && g.sites.live.has('records-shop')) g.sites.renew('records-shop'); });
   g.sites.add({ id: 'records-shop', x: S.x, z: S.z + 1, r: 'chunk', build: () => shop.build() });
 
   pothole(g, book, glint); drummer(g, book, glint); chimney(g, book, glint); sparrows(g, book, glint); juno(g, book, glint); pool(g, book, glint); table(g, book, glint);
@@ -93,5 +93,5 @@ export function records(g: Game) {
     if (book.many >= 7 && !book.has(8) && x > S.deep && q < 2.7) g.prompts.offer({ label: 'Count them with Maxine', dist: 0.1 + q * 0.3, act: () => finale.start() });
     else if (x > S.deep && Math.hypot(x - S.deep - 0.4, u - (DOOR.u0 + DOOR.u1) / 2) < 0.8) g.prompts.offer({ label: 'Knock', dist: 1.6, act: () => { for (const t of [0, 0.17, 0.34]) { audio.tone(210, 0.10, 0.05, 'sine', t, 0.002, 150); audio.hiss(900, 1, 0.12, 0.03, t, 0.001); } say('There is room for one in here. That is me.'); } });
   });
-  made.push({ book, shop, speaker, glint, finale });
+  const mine: Records = { book, shop, speaker, glint, finale }; made.push(mine); Object.assign(g, { records: mine }); // for tests and the console
 }

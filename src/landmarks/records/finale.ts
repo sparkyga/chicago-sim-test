@@ -50,9 +50,9 @@ export class Finale {
       // Over the shoulder at first; then past her to the wall, and slowly out again when all of them turn.
       view: (_dt, cam) => {
         const t = this.t, upright = cam.aspect < 0.8 ? 1 : 0, w = (x: number, v: number, u: number, o: THREE.Vector3) => { const [a, b, c] = B.world(x, v, at(u)); return o.set(a, b, c); };
-        const near = ease(t, T.look - 0.2, T.look + 2.2) * (1 - ease(t, T.down + 0.4, T.glass)), glass = ease(t, T.glass - 0.5, T.glass + 0.3) * (1 - ease(t, T.on - 0.4, T.on + 0.6)), out = ease(t, T.needle, T.over);
+        const near = ease(t, T.look - 0.2, T.look + 2.2) * (t < T.glass + 0.4 ? 1 : 0), glass = ease(t, T.glass - 0.7, T.glass + 0.4) * (1 - ease(t, T.on - 0.4, T.on + 0.6)), out = ease(t, T.needle, T.over);
         w(S.deep + 1.55 + 0.3 * upright, 1.62, 4.25, eye); w(0.6, 1.5, 3.75, to);
-        eye.lerp(w(S.deep - 0.35, 1.9, 3.35, mid), near); to.lerp(w(0.1, CLOCK.v - 0.02, CLOCK.u + 0.12, mid), near);
+        eye.lerp(w(S.deep - 0.35 + 0.9 * upright, 1.9, 3.35 + 0.2 * upright, mid), near); to.lerp(w(0.1, CLOCK.v - 0.02 - 0.12 * upright, CLOCK.u + 0.12 + 0.24 * upright, mid), near);
         eye.lerp(w(S.deep - 0.28 + 0.3 * upright, 1.52, MAX.u - 0.05, mid), glass); to.lerp(w(1.2, 1.46, MAX.u, mid), glass);
         eye.lerp(w(S.deep + 4.6 + 2.6 * upright, 1.7, 3.6, mid), out); to.lerp(w(S.deep, 1.65, 2.9, mid), out);
         cam.position.copy(eye); cam.lookAt(to); void sy; g.avatar.root.visible = near + glass < 0.4 && out < 0.02 ? eye.distanceTo(g.avatar.root.position) > 1 : out > 0.35; return true;
@@ -64,15 +64,14 @@ export class Finale {
 
   /** What happens behind the glass. */
   private play(dt: number) {
-    const { shop, g } = this, t = this.t, s = shop.scene, B = shopAt(g);
+    const { shop, g } = this, t = this.t, s = shop.scene;
     // The clock is heard now that both listen to it.
     if (t < T.down && (this.n += dt) >= 1) { this.n %= 1; tick(S.x, S.z + 1, 1 + 3.5 * ease(t, T.look, T.look + 1)); }
     if (t >= T.down + 0.75 && this.next === 1) {
-      this.next = 2; shop.clock = 1; g.sites.renew('records-shop'); const { mesh } = record(8, {}, {}); mesh.matrixAutoUpdate = false; this.disc = mesh; g.stage.scene.add(mesh); audio.tone(520, 0.05, 0.3, 'sine', 0, 0.002, 470); audio.hiss(1700, 1, 0.05, 0.1);
+      this.next = 2; shop.clock = 1; if (s) s.clock.visible = false; const { mesh } = record(8, {}, {}); mesh.matrixAutoUpdate = false; this.disc = mesh; g.stage.scene.add(mesh); audio.tone(520, 0.05, 0.3, 'sine', 0, 0.002, 470); audio.hiss(1700, 1, 0.05, 0.1);
     }
-    if (t >= T.on + 0.7 && this.next === 2) { this.next = 3; shop.clock = 2; this.disc?.removeFromParent(); if (this.disc instanceof THREE.Mesh) this.disc.geometry.dispose(); this.disc = null; this.book.take(8); g.sites.renew('records-shop'); audio.tone(180, 0.05, 0.06, 'sine', 0, 0.002, 120); }
-    if (t >= T.needle && this.next === 3) { this.next = 4; needle(1); g.music.box.stop(g.music.scene()); this.speaker.play('side-b'); }
-    void s; void B;
+    if (t >= T.on + 0.7 && this.next === 2) { this.next = 3; shop.clock = 2; this.disc?.removeFromParent(); if (this.disc instanceof THREE.Mesh) this.disc.geometry.dispose(); this.disc = null; this.book.take(8); if (s) s.plate.visible = s.watch.visible = true; audio.tone(180, 0.05, 0.06, 'sine', 0, 0.002, 120); }
+    if (t >= T.needle && this.next === 3) { this.next = 4; needle(1); this.speaker.play('side-b'); }
     if (this.disc) this.carry();
   }
   /** The record goes with her hands. */

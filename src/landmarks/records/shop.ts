@@ -14,6 +14,7 @@ import { dice, Face, Prints, rod, tone, words } from '../shows/kit';
 import type { Book } from './book';
 import { type Looks, type Piece, pressing, SLEEVE, title } from './disc';
 import { SPOTS } from './spots';
+import { plays } from './things';
 
 /** Maxine's shop on Belmont. Long ago somebody built a storefront onto the front of an old apartment house, all of seven feet deep, as many streets here have them: there is room for the records and for one person, and that is Maxine.
  *  Its frame: +x out to the street, +z to the west, y is the floor. On its front, u runs from the left to the right as one sees it from the sidewalk. */
@@ -34,7 +35,7 @@ const PAINT = 0x274a43, TRIM = 0xd9a441, WOOD = 0x8a5a34, DARK = 0x1d211f, CREAM
 const facing = (x: number, v: number, u: number, tip = 0, turn = 0) => { const Y = new THREE.Vector3(cos(tip), sin(tip), 0), Z = new THREE.Vector3(sin(tip), -cos(tip), 0), X = new THREE.Vector3(0, 0, -1), m = new THREE.Matrix4().makeBasis(X, Y, Z); if (turn) m.multiply(new THREE.Matrix4().makeRotationY(turn)); return m.setPosition(x, v, at(u)); };
 
 /** What the finale has hold of. */
-export interface Scene { looks: Looks; platter: Looks; clock: THREE.Object3D; hands: THREE.Group; watch: THREE.Object3D; y: number }
+export interface Scene { looks: Looks; platter: Looks; plate: THREE.Object3D; clock: THREE.Object3D; hands: THREE.Group; watch: THREE.Object3D; y: number }
 export class Shop {
   scene: Scene | null = null;
   /** The clock is off its nail: 0 it hangs, 1 it is in Maxine's hands, 2 there is a watch on the nail. */
@@ -93,10 +94,9 @@ export class Shop {
     // ---- the clock. One that knows what a record is may look twice.
     const mark = this.clock === 0; let clock: THREE.Object3D = new THREE.Group();
     const hands = new THREE.Group(), T = new Shape();
-    if (mark) { list.push({ n: 8, what: 'record', at: facing(CLOCK.x + 0.012, CLOCK.v, CLOCK.u), blank: true }); }
     for (let i = 0; i < 12; i++) { const a = (i / 12) * PI * 2, l = i % 3 ? 0.006 : 0.014, k = 0.134; T.quad([0.008, sin(a) * (k - l) - cos(a) * 0.0036, -cos(a) * (k - l) - sin(a) * 0.0036], [0.008, sin(a) * k - cos(a) * 0.0036, -cos(a) * k - sin(a) * 0.0036], [0.008, sin(a) * k + cos(a) * 0.0036, -cos(a) * k + sin(a) * 0.0036], [0.008, sin(a) * (k - l) + cos(a) * 0.0036, -cos(a) * (k - l) + sin(a) * 0.0036], CREAM, 0, true); }
     const ticks = solid(T), needle = (l: number, w: number, x: number, h: number) => { const N = new Shape(); N.quad([x, -0.018, w], [x, -0.018, -w], [x, l, -w * 0.5], [x, l, w * 0.5], h, 0, true); const m = solid(N); m.castShadow = false; hands.add(m); return m; };
-    needle(0.078, 0.0085, 0.013, CREAM); needle(0.118, 0.0065, 0.016, CREAM); needle(0.12, 0.0015, 0.019, 0xd8432f); clock.add(ticks, hands); clock.position.set(CLOCK.x + 0.012, CLOCK.v, at(CLOCK.u)); clock.visible = mark;
+    needle(0.078, 0.0085, 0.013, CREAM); needle(0.118, 0.0065, 0.016, CREAM); needle(0.12, 0.0015, 0.019, 0xd8432f); const face = pressing([{ n: 8, what: 'record', at: facing(0, 0, 0).setPosition(0, 0, 0), blank: true }]).mesh; face.castShadow = false; clock.add(face, ticks, hands); clock.position.set(CLOCK.x + 0.012, CLOCK.v, at(CLOCK.u)); clock.visible = mark;
     S.ball(CLOCK.x - 0.005, CLOCK.v, at(CLOCK.u), 0.012, 0.004, 0.004, 5, 0x8a8f92, M.METAL);
     const V = new Shape(); V.tube([[0.02, 0, 0], [0.028, -0.03, 0.017], [0.026, -0.10, 0.02], [0.02, -0.17, 0.0], [0.026, -0.10, -0.02], [0.028, -0.03, -0.017], [0.02, 0, 0]], [0.004, 0.005, 0.006, 0.006, 0.006, 0.005, 0.004], 5, 0x5a3322); V.cylZ(0.03, -0.17, 0, 0.02, 0.006, 12, 0xc9a24a, M.METAL); const watch = solid(V); watch.position.set(CLOCK.x, CLOCK.v, at(CLOCK.u)); watch.visible = this.clock === 2;
     // ---- all of it
@@ -104,7 +104,7 @@ export class Shop {
     const window = pressing(list.length ? list : [{ n: 1, what: 'sleeve', at: new THREE.Matrix4().makeScale(0, 0, 0) }]), see = new THREE.Mesh(geometry(pane.done()), PANE); see.renderOrder = 3;
     const spare = pressing([{ n: 8, what: 'record', at: new THREE.Matrix4().makeTranslation(PLATE.x, PLATE.v, at(PLATE.u)), spin: true }]); spare.mesh.visible = this.clock === 2;
     const [rx, , rz] = B.world(D / 2, 0, 0), extra: THREE.Object3D[] = [art.mesh(0.25), see, window.mesh, clock, watch, spare.mesh];
-    const seen: Scene = (this.scene = { looks: window.looks, platter: spare.looks, clock, hands, watch, y: B.y });
+    const seen: Scene = (this.scene = { looks: window.looks, platter: spare.looks, plate: spare.mesh, clock, hands, watch, y: B.y });
     let far = 0;
     return B.built({
       extra, rooms: [{ x: rx, z: rz, a: -PI / 2, hx: D / 2 - 0.08, hz: W / 2 - 0.08, y0: B.y - 0.05, y1: B.y + 2.82, color: 0xffdca4, level: 0.72, keep: 0.42 }],
@@ -120,7 +120,7 @@ export class Shop {
 
 /** Maxine keeps herself busy: she turns records in the light, writes something down, leans on the counter, and looks at the clock. */
 const K = new Sketch();
-export function maxine(g: Game, lines: Local['lines'], then: Local['then'], dances: () => boolean): Local {
+export function maxine(g: Game, lines: Local['lines'], then: Local['then'], dances: () => boolean, busy: () => boolean): Local {
   const B = shopAt(g), [x, y, z] = B.world(MAX.x, 0.02, at(MAX.u));
   const l: Local = {
     id: 'maxine', name: 'Maxine', job: 'record dealer', x, z, y, yaw: PI, mode: 'stand', scale: 0.98,
@@ -135,7 +135,7 @@ export function maxine(g: Game, lines: Local['lines'], then: Local['then'], danc
     if (what === 0) { K.hands(0.36, 0.98, 0.24).palm(0, 0, -1, 0).palm(1, 0, -1, 0); p.lean = 0.16; p.grip[0] = p.grip[1] = 0.1; p.face = 0.35 * drift(t * 0.5, 0.2); } else if (what === 1) { const n = 0.03 * sin(t * 7) * max(0, sin(t * 0.9)); K.hand(0, 0.36 + n, 1.03 + n * 0.3, 0.05).hand(1, 0.36, 0.99, -0.2).palm(1, 0, -1, 0).tips(0, 0.6, -0.8, -0.3); p.lean = 0.2; p.look = 0.55; p.grip[0] = 0.7; } else if (what === 2) { const c = 0.8 + 0.2 * sin(t * 1.3); K.hands(0.36, 1.3 + 0.02 * c, 0.15).palm(0, 0, 0.1, -1).palm(1, 0, 0.1, 1); p.look = 0.2; p.tilt = 0.16 * sin(t * 1.1); p.grip[0] = p.grip[1] = 0.35; } else { p.face = -1.15 * k; p.twist = -0.5 * k; p.look = -0.32 * k; K.hand(1, 0.2, 0.95, -0.22); } // the clock again
     return p;
   };
-  g.locals.add(l);
+  plays(g, l, busy); g.locals.add(l);
   return l;
 }
 /** What she sounds like, and the ticking of her clock. */

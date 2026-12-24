@@ -40,6 +40,7 @@ export function pothole(g: Game & { street?: StreetLife }, book: Book, glint: Gl
   let scene: { rec: THREE.Mesh; cap: THREE.Mesh; open: THREE.Mesh; y: number } | null = null, over = new WeakMap<Car, number>(), roll = -1, wait = 0, late = 0, mine: Car | null = null;
   const lies = () => book.get('cap') === 1 && !book.get('hubcap');
   glint.add(3, () => (scene && !book.has(3) ? [H.x, scene.y + 0.04, H.z] : null));
+  glint.add(9, () => (scene && lies() ? [CAPLIES[0], scene.cap.position.y + scene.y + 0.05, CAPLIES[1]] : null));
   // What is under foot there: the record, the hole, or by the next visit a patch.
   g.sites.add({ id: 'records-hole', x: H.x, z: H.z, r: 150, build(): Built {
     const y = W.surface(H.x, H.z).y, root = new THREE.Group(), r = dice(33); root.position.set(H.x, y, H.z);
@@ -92,7 +93,7 @@ export function pothole(g: Game & { street?: StreetLife }, book: Book, glint: Gl
       if (abs(v - wide) > 0.34) continue;
       for (const x of [f, b]) if (was > x && u <= x && was - u < 4) {
         const k = loud * min(1.1, 0.35 + c.v / 11);
-        if (!book.has(3)) { tock(k); s.rec.position.y = -0.006; } else if (book.get('patch')) continue; else { TOCK(k); g.fx.burst(H.x, s.y + 0.05, H.z, 5, 0.9, { life: 0.5, size: 0.05, color: 0x8d857a, up: 1.3, fall: 6 }); if (x === b && !book.get('cap') && !g.act) begin(); }
+        if (!book.has(3)) { tock(k); s.rec.position.y = -0.006; } else if (book.get('patch')) continue; else { TOCK(k); g.fx.burst(H.x, s.y + 0.05, H.z, 5, 0.9, { life: 0.5, size: 0.05, color: 0x8d857a, up: 1.3, fall: 6 }); if (x === b && roll < 0 && !book.get('cap') && !g.act) begin(); }
       }
     }
     s.rec.position.y += (0 - s.rec.position.y) * min(1, dt * 12);

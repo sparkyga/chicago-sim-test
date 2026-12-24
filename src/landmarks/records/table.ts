@@ -17,7 +17,7 @@ import { record } from './disc';
 import type { Glint } from './glint';
 import { SPOTS } from './spots';
 import { free, takeRecord } from './take';
-import { flat } from './things';
+import { flat, plays } from './things';
 
 /** Number 2: it lies under the short leg of the only table on this stretch of Division. Somebody has to hold the table level while Nils folds something else, and there is a meatball on it. */
 const S = SPOTS.table, { sin, cos, min, max, hypot, abs, PI, exp } = Math, TOP = 0.74, HALF = 0.34, LEG = 0.27, VOICE = { hz: 104, quick: 0.82, rough: 0.25 };
@@ -56,7 +56,7 @@ export function table(g: Game, book: Book, glint: Glint) {
       return p;
     },
   };
-  Object.defineProperty(nils, 'y', { get: y0 }); g.locals.add(nils); const summer = { ...nils.folk };
+  Object.defineProperty(nils, 'y', { get: y0 }); plays(g, nils, () => busy); g.locals.add(nils); const summer = { ...nils.folk };
 
   g.sites.add({ id: 'records-table', x: S.x, z: S.z, r: 100, build() {
     const y = y0(), B = new Builder(S.x, y, S.z), D = B.draw, T = new Shape(), Z = -0.16; Object.assign(nils.folk, summer, cold(g) ? { top: 0x36414c, accent: 0x7a3a34, wear: WEAR.coat | WEAR.beanie } : {});
@@ -66,12 +66,12 @@ export function table(g: Game, book: Book, glint: Glint) {
     T.box(0, TOP - 0.015, 0, HALF * 2, 0.03, HALF * 2, 0xe9e3d3, M.GLOSS); T.box(0, TOP - 0.035, 0, HALF * 2 - 0.05, 0.02, HALF * 2 - 0.05, 0x4a4f52); for (const a of [1, -1]) for (const b of [1, -1]) { T.beam([a * (LEG - 0.02), TOP - 0.04, b * (LEG - 0.02)], [a * LEG, a > 0 && b < 0 ? 0.006 : 0, b * LEG], 0.028, 0x4a4f52); T.cyl(a * LEG, b * LEG, a > 0 && b < 0 ? 0.006 : 0, 0.018, 0.024, 0.02, 10, 0x23272a); }
     T.cyl(0.02, 0.10, TOP, TOP + 0.012, 0.085, 0.118, 22, 0xf6f3ea, M.GLOSS); T.cyl(0.02, 0.10, TOP + 0.012, TOP + 0.015, 0.108, 0.108, 22, 0xd8b98a); for (const [a, b] of [[0.05, 0.12], [-0.01, 0.15]] as const) T.ball(a, TOP + 0.034, b, 0.023, 0.021, 0.023, 9, 0x6e3c22, M.GLOSS); for (const [a, b] of [[-0.04, 0.08], [-0.02, 0.05], [0.0, 0.10]] as const) T.ball(a, TOP + 0.026, b, 0.025, 0.018, 0.022, 7, 0xead79a); T.ball(0.08, TOP + 0.02, 0.07, 0.024, 0.01, 0.02, 7, 0xa31f2a, M.GLOSS);
     T.cyl(-0.22, 0.20, TOP, TOP + 0.008, 0.05, 0.066, 16, 0xf6f3ea, M.GLOSS); T.box(0.17, TOP + 0.003, 0.10, 0.012, 0.004, 0.17, 0xc4c9cc, M.METAL); T.cyl(0.24, -0.02, TOP, TOP + 0.08, 0.022, 0.018, 10, 0xdfe6e6, M.GLOSS); T.cyl(0.24, -0.02, TOP + 0.08, TOP + 0.095, 0.018, 0.012, 10, 0x9aa3a6, M.METAL);
-    const top = new THREE.Group(); top.add(solid(T)); const N = new Shape(); N.ball(0, 0, 0, 0.027, 0.0255, 0.0265, 12, 0x74401f, M.GLOSS); for (let i = 0; i < 14; i++) { const a = i * 2.4, h = 1 - (2 * (i + 0.5)) / 14, r = Math.sqrt(1 - h * h); N.ball(cos(a) * r * 0.0245, h * 0.0235, sin(a) * r * 0.0245, 0.0042, 0.0042, 0.0042, 5, i % 3 ? 0x5a3018 : 0x8a5028); }
+    const top = new THREE.Group(); top.add(solid(T)); const N = new Shape(); N.ball(0, 0, 0, 0.027, 0.0255, 0.0265, 12, 0x74401f, M.GLOSS); for (let i = 0; i < 16; i++) { const a = i * 2.4, h = 1 - (2 * (i + 0.5)) / 16, r = Math.sqrt(1 - h * h); N.ball(cos(a) * r * 0.0205, h * 0.0195, sin(a) * r * 0.0205, 0.0078, 0.0078, 0.0078, 6, i % 3 ? 0x6a3a1c : 0x824a26); }
     const ball = solid(N); ball.position.set(0, TOP + 0.0255, Z); top.add(ball);
     const F = new Shape(); for (let i = 0; i < 4; i++) F.box(LEG, 0.0012 + i * 0.0018, -LEG, 0.085 - i * 0.004, 0.0016, 0.055 - i * 0.003, i % 2 ? 0xf0ece0 : 0xe8762c); F.box(LEG + 0.002, 0.0084, -LEG, 0.06, 0.0006, 0.03, 0xe8762c); const ticket = solid(F); ticket.visible = done();
     const { mesh: rec } = record(2, { at: flat(LEG + 0.055, 0.004, -LEG - 0.055, 0.5) }, { uDust: { value: 0.7 } }); rec.visible = !done();
     const board = sign('TODAY: THE SAME', 0.40, 0.2, '#f3ead2', '#23302c'); board.rotation.y = PI / 2; board.position.set(0.98, 0.56, 0.642); board.rotation.y = PI / 2 + PI;
-    B.block([[-HALF, -HALF], [HALF, -HALF], [HALF, HALF], [-HALF, HALF]], 0, TOP + 0.05); B.post(0.82, 0.05, 0.24, 0, 0.9);
+    B.block([[-HALF, -HALF], [HALF, -HALF], [HALF, HALF], [-HALF, HALF]], 0, TOP + 0.05); B.post(0.82, 0.05, 0.24, 0, 0.9); B.post(-0.82, 0.02, 0.27, 0, 1.4);
     const s = (on = { top, rec, ball, ticket, y });
     return B.built({ extra: [top, rec, ticket, board], update: (dt, d) => { clock += dt; bend += ((busy ? 1 : 0) - bend) * min(1, dt * 3.5); if (d < 3.2 && free(g)) offer(d); }, dispose: () => { if (on === s) on = null; } });
   } });

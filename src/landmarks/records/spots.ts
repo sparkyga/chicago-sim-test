@@ -7,7 +7,7 @@ export const SPOTS = {
   /** The café table: its middle. Nils sits to the west of it, the short leg is the one to the north and east, toward the street. */
   table: { x: -1926.4, z: 1871.9 },
   /** Middle of the pothole. It lies where the right wheels of the westbound lane roll. */
-  hole: { x: -2608, z: -2577.92, dx: -1, dz: 0 },
+  hole: { x: -2608, z: -2577.64, dx: -1, dz: 0 },
   /** The chimney on the factory roof (`roof` is how high that is), and the ladder: a point of the wall, and the direction that leads from it to the roof. */
   chimney: { x: -303.62, z: 1630.88, roof: 16.28 },
   ladder: { x: -315.16, z: 1636.93, nx: 0.8498, nz: -0.5272 },

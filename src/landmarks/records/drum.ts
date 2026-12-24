@@ -14,7 +14,7 @@ import { record } from './disc';
 import type { Glint } from './glint';
 import { SPOTS } from './spots';
 import { free, takeRecord } from './take';
-import { hubcap, ring } from './things';
+import { hubcap, plays, ring } from './things';
 
 /** Number 7: Dez, three buckets, and a record on a stick that says tsk. He would trade it for something with more ring. */
 const D = SPOTS.drum, { sin, cos, min, max, hypot, floor, PI } = Math, VOICE = { hz: 118, quick: 1.12 };
@@ -80,7 +80,7 @@ export function drummer(g: Game, book: Book, glint: Glint) {
       'The train comes in under us every six minutes. I leave a rest for it.',
     ],
   };
-  Object.defineProperty(dez, 'y', { get: y0 }); g.locals.add(dez);
+  Object.defineProperty(dez, 'y', { get: y0 }); plays(g, dez, () => show >= 0); g.locals.add(dez);
   glint.add(7, () => { if (!bits || traded()) return null; const v = here(...POLE); return [v.x, v.y + 0.04, v.z]; });
 
   g.sites.add({ id: 'records-drum', x: D.x, z: D.z, r: 120, build() {
@@ -90,7 +90,7 @@ export function drummer(g: Game, book: Book, glint: Glint) {
     for (const [k, r, c] of [['l', 0.155, 0xf1eee6], ['m', 0.14, 0xe0772e], ['h', 0.125, 0x4f8a5a]] as const) { const [x, h, z] = PLACE[k]; S.cyl(x, z, 0.004, h - 0.012, r, r * 0.86, 20, c, 0, true); S.tube([[x + r, 0.03, z], [x, 0.03, z + r], [x - r, 0.03, z], [x, 0.03, z - r], [x + r, 0.03, z]], [0.009, 0.009, 0.009, 0.009, 0.009], 4, c); S.disc(x, h - 0.011, z, 0.001, 3, c); }
     S.cyl(POLE[0], POLE[2], 0, 0.14, 0.085, 0.085, 14, 0x9aa1a5, M.METAL); S.cyl(POLE[0], POLE[2], 0.13, 0.135, 0.078, 0.078, 14, 0x8d8a83); S.beam([POLE[0], 0.1, POLE[2]], [POLE[0], POLE[1] - 0.004, POLE[2]], 0.022, 0xb58a55);
     S.cyl(0.98, 0.44, 0, 0.09, 0.12, 0.10, 14, 0x3b332d, M.FABRIC, false); S.cyl(0.98, 0.44, 0, 0.008, 0.17, 0.17, 16, 0x3b332d, M.FABRIC); for (let i = 0; i < 7; i++) S.cyl(0.98 + 0.05 * cos(i * 2.2), 0.44 + 0.05 * sin(i * 2.9), 0.01 + i * 0.002, 0.016 + i * 0.002, 0.013, 0.013, 7, i % 3 ? 0xc9ccd0 : 0xb9803c, M.GLOSS);
-    Q.post(0.5, 0.05, 0.42, -0.2, 0.7); Q.post(POLE[0], POLE[2], 0.12, -0.2, 1);
+    Q.post(0.5, 0.05, 0.42, -0.2, 0.7); Q.post(-0.05, 0, 0.3, -0.2, 1.6); Q.post(POLE[0], POLE[2], 0.12, -0.2, 1);
     const pole = new THREE.Group(); pole.position.set(...POLE); const top = new Shape(); top.cyl(0, 0, -0.02, 0.05, 0.0033, 0.0033, 6, 0xd5d8da, M.METAL); top.ball(0, 0.05, 0, 0.009, 0.006, 0.009, 6, 0x9d3226);
     const { mesh: rec } = record(7, { at: new THREE.Matrix4().makeTranslation(0, 0.012, 0) }, { uDust: { value: 0.25 } }), C = new Shape(); hubcap(C); const cap = solid(C); cap.position.y = 0.004; pole.add(solid(top), rec, cap); rec.visible = !traded(); cap.visible = traded();
     const b = (bits = { rec, cap, pole });

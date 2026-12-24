@@ -1,10 +1,12 @@
 import * as THREE from 'three';
 import { audio } from '../../core/audio';
 import { M } from '../../game/art';
+import type { Game } from '../../game/game';
+import type { Local } from '../../game/locals';
 import type { Shape } from '../../world/build/shape';
 
 /** Small things that more than one of the eight needs. */
-const { sin, cos, PI } = Math, TAU = PI * 2;
+const { sin, cos, hypot, PI } = Math, TAU = PI * 2;
 /** Flat on the ground, label up, turned by `a`. */
 export const flat = (x: number, y: number, z: number, a = 0) => new THREE.Matrix4().makeRotationY(a).setPosition(x, y, z);
 /** A hubcap: a dish with seven openings, its middle at the origin, its face along +y. */
@@ -24,3 +26,8 @@ export function ring(v: number, long = 1, at = 0, hard = 1) {
 /** Wheels over a record that lies in a hole, and over the hole without it. */
 export const tock = (v: number) => { if (v < 0.004) return; audio.tone(260 + Math.random() * 14, 0.16 * v, 0.045, 'sine', 0, 0.001, 175); audio.tone(940, 0.03 * v, 0.02, 'triangle', 0, 0.001, 700); audio.hiss(1300, 1.4, 0.13 * v, 0.022, 0, 0.001); };
 export const TOCK = (v: number) => { if (v < 0.004) return; audio.tone(92, 0.55 * v, 0.17, 'sine', 0, 0.002, 44); audio.tone(190, 0.16 * v, 0.07, 'triangle', 0, 0.001, 90); audio.hiss(420, 0.8, 0.45 * v, 0.09, 0, 0.001, 'lowpass', 160); audio.hiss(2100, 1, 0.10 * v, 0.06, 0.02); };
+/** Somebody who plays a part: they do what their `pose` says, whatever it is right now, and look at whoever comes close unless `busy`. */
+export function plays(g: Game, l: Local, busy: () => boolean = () => false) {
+  const eye = { x: 0, y: 0, z: 0 }, P = g.player;
+  l.led = (q) => { q.yaw = l.yaw; q.mode = l.mode ?? 'stand'; q.pose = l.pose; const d = hypot(P.x - l.x, P.z - l.z); if (d < 4.5 && Math.abs(P.y - q.y) < 2 && !busy()) { eye.x = P.x; eye.y = P.y + 1.55; eye.z = P.z; q.look = eye; } else q.look = null; };
+}
