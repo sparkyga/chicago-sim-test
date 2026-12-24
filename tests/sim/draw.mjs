@@ -15,25 +15,11 @@ export function png(file, w, h, px) {
   writeFileSync(file, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', hd), chunk('IDAT', deflateSync(raw, { level: 6 })), chunk('IEND', Buffer.alloc(0))]));
 }
 
-/** Places of a mesh's corners in its own frame. A skinned body is bent here the way the shader does it. */
+/** Places and normals of a mesh's corners in its own frame. A skin is bent here the way its shader does it (`userData.bent`). */
 export function corners(o) {
+  if (o.userData.bent) return o.userData.bent();
   const g = o.geometry, p = g.attributes.position, nr = g.attributes.normal, n = p.count, P = new Float32Array(n * 3), N = nr ? new Float32Array(n * 3) : null, v = new THREE.Vector3();
   for (let i = 0; i < n; i++) { v.fromBufferAttribute(p, i); P[i * 3] = v.x; P[i * 3 + 1] = v.y; P[i * 3 + 2] = v.z; if (N) { v.fromBufferAttribute(nr, i); N[i * 3] = v.x; N[i * 3 + 1] = v.y; N[i * 3 + 2] = v.z; } }
-  if (!o.isSkinnedMesh || !o.skeleton) return { P, N };
-  o.skeleton.update();
-  const M = o.skeleton.boneMatrices, S = g.attributes.skinIndex, W = g.attributes.skinWeight, k = S.itemSize;
-  for (let i = 0; i < n; i++) {
-    const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], a = N ? N[i * 3] : 0, b = N ? N[i * 3 + 1] : 0, c = N ? N[i * 3 + 2] : 0;
-    let X = 0, Y = 0, Z = 0, A = 0, B = 0, C = 0;
-    for (let j = 0; j < k; j++) {
-      const w = W.getComponent(i, j), m = S.getComponent(i, j) * 16;
-      if (!w) continue;
-      X += w * (M[m] * x + M[m + 4] * y + M[m + 8] * z + M[m + 12]); Y += w * (M[m + 1] * x + M[m + 5] * y + M[m + 9] * z + M[m + 13]); Z += w * (M[m + 2] * x + M[m + 6] * y + M[m + 10] * z + M[m + 14]);
-      A += w * (M[m] * a + M[m + 4] * b + M[m + 8] * c); B += w * (M[m + 1] * a + M[m + 5] * b + M[m + 9] * c); C += w * (M[m + 2] * a + M[m + 6] * b + M[m + 10] * c);
-    }
-    P[i * 3] = X; P[i * 3 + 1] = Y; P[i * 3 + 2] = Z;
-    if (N) { N[i * 3] = A; N[i * 3 + 1] = B; N[i * 3 + 2] = C; }
-  }
   return { P, N };
 }
 
@@ -48,6 +34,7 @@ export function triangles(root, from = new THREE.Matrix4(), out = { V: [], N: []
     M.multiplyMatrices(from, o.matrixWorld); Q.getNormalMatrix(M);
     for (let t = start; t < end; t += 3) {
       const id = [0, 1, 2].map((k) => (I ? I.getX(t + k) : t + k));
+      if (Number.isNaN(P[id[0] * 3])) continue; // a hidden part
       let f = null;
       if (!N) { const [a, b, c] = id.map((i) => new THREE.Vector3(P[i * 3], P[i * 3 + 1], P[i * 3 + 2])); f = b.sub(a).cross(c.sub(a)); }
       for (const i of id) {

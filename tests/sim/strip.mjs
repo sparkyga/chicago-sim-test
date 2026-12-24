@@ -8,12 +8,13 @@ import * as avatar from '../../src/game/avatar';
 import { EMOTES } from '../../src/game/emotes';
 import { VEHICLES } from '../../src/game/vehicles';
 import { WEAR } from '../../src/render/people';
+import { Figure } from '../../src/anim/figure';
 import { doll } from './doll.mjs';
 import { Canvas, seen, SIDES, triangles } from './draw.mjs';
 import { MODES, oldPerson, pace } from './people-v1.mjs';
 
 const { B, Body } = rig, { Avatar } = avatar, args = process.argv.slice(2), file = args.shift(), list = [], FPS = 60;
-const opt = { n: '8', size: '130x210', zoom: '1', from: '0', slow: '1', ghost: '0', cols: '1' }, FLAGS = ['--trail', '--go', '--numbers', '--floor'];
+const opt = { n: '8', size: '130x210', zoom: '1', from: '0', slow: '1', ghost: '0', cols: '1' }, FLAGS = ['--trail', '--go', '--numbers', '--doll'];
 while (args.length) { const a = args.shift(); if (FLAGS.includes(a)) opt[a.slice(2)] = true; else if (a.startsWith('--')) opt[a.slice(2)] = args.shift(); else list.push(a); }
 const [W, H] = opt.size.split('x').map(Number), n = opt.at ? opt.at.split(',').length : Number(opt.n), sides = (opt.sides ?? (opt.sheet ? 'quarter' : 'side,quarter')).split(','), look = { ...FRESH.look, ...(opt.look ? (0, eval)(`(${opt.look})`) : {}) };
 for (const s of sides) if (!SIDES[s]) { console.log(`No side called ${s}. There are: ${Object.keys(SIDES).join(', ')}`); process.exit(1); }
@@ -50,9 +51,10 @@ const kinds = {
   pose(s) { const v = (0, eval)(`(${s})`), f = typeof v === 'function' ? v : () => v; return solo('pose', 2, (A, dt, t) => A.snap(f(t))); },
   js(s) { const f = code('A, t, dt, X', s); return solo('js', 2, (A, dt, t) => f(A, t, dt, X)); },
   body(s) {
-    const f = code('b, t, dt, B, rig, X', s), b = new Body(), D = doll(look);
+    const f = code('b, t, dt, B, rig, X, F', s), b = new Body(), F = new Figure(), D = opt.doll ? doll(look) : null;
+    F.dress(look);
     let t = 0, go = 0;
-    return { name: 'body', length: 2, get go() { return go; }, step(dt) { const r = f(b, t, dt, B, rig, X); b.solve(); if (typeof r === 'number') go = r; t += dt; }, shot() { D.place(b); return { T: triangles(D.root), J: bones(b) }; } };
+    return { name: 'body', length: 2, get go() { return go; }, step(dt) { const r = f(b, t, dt, B, rig, X, F); b.solve(); if (typeof r === 'number') go = r; t += dt; }, shot() { if (D) D.place(b); else F.set(b); return { T: triangles((D ?? F).root), J: bones(b) }; } };
   },
   mode(s) {
     const [m, v] = s.split('@'), V = v === undefined ? (m === 'walk' ? 1.4 : 0) : Number(v), once = v === undefined && ['pitch', 'bat', 'toss'].includes(m), d = { mode: of(MODES, m, 'mode'), phase: 0, speed: V }, folk = { skin: 0xc78a5f, hair: 0x2c1f18, top: 0x4b6f63, low: 0x3d5a80, accent: 0xb5653f, wear: opt.wear ? opt.wear.split(',').reduce((a, k) => a | WEAR[k], 0) : 0 };
@@ -116,10 +118,10 @@ async function main() {
     films.push({ S, shots, ghosts, line, from, to: last });
   }
 
-  const HEAD = 12, CURVE = 74, cols = Math.min(Number(opt.cols), films.length), tall = (s) => (s === 'top' ? Math.round(H * 0.5) : H), upTo = (r) => sides.slice(0, r).reduce((a, s) => a + tall(s), 0), rowH = HEAD + upTo(9) + curves.length * CURVE + 6, PW = cols * (n * W + 8), PH = Math.ceil(films.length / cols) * rowH, C = new Canvas(PW, PH), k = ((H - 26) / 2.05) * Number(opt.zoom), RED = [214, 60, 50], BLUE = [45, 95, 200], paths = { wristR: RED, wristL: BLUE, ankleR: [235, 140, 30], ankleL: [30, 150, 90], hips: [120, 120, 120] };
+  const HEAD = 12, CURVE = 74, cols = Math.min(Number(opt.cols), films.length), row = n === 1 && !opt.go, tall = (s) => (s === 'top' && !row ? Math.round(H * 0.5) : H), upTo = (r) => (row ? (r === 9 ? H : 0) : sides.slice(0, r).reduce((a, s) => a + tall(s), 0)), wide = (row ? sides.length : n) * W, rowH = HEAD + upTo(9) + curves.length * CURVE + 6, PW = cols * (wide + 8), PH = Math.ceil(films.length / cols) * rowH, C = new Canvas(PW, PH), k = ((H - 26) / 2.05) * Number(opt.zoom), RED = [214, 60, 50], BLUE = [45, 95, 200], paths = { wristR: RED, wristL: BLUE, ankleR: [235, 140, 30], ankleL: [30, 150, 90], hips: [120, 120, 120] };
   films.forEach((f, i) => {
-    const px = (i % cols) * (n * W + 8), py = Math.floor(i / cols) * rowH;
-    C.box(px, py, n * W, HEAD - 1, [228, 226, 218]);
+    const px = (i % cols) * (wide + 8), py = Math.floor(i / cols) * rowH;
+    C.box(px, py, wide, HEAD - 1, [228, 226, 218]);
     C.text(px + 4, py + 2, `${f.S.name}`.slice(0, 90), [30, 30, 30]);
     sides.forEach((side, r) => {
       const eye = seen(SIDES[side]), Q = tall(side), y0 = py + HEAD + upTo(r), oy = side === 'top' ? y0 + Q / 2 : y0 + H - 16;
@@ -139,9 +141,10 @@ async function main() {
         return;
       }
       f.shots.forEach((s, c) => {
-        const cell = { x0: px + c * W, y0, w: W, h: Q, ox: px + (c + 0.5) * W, oy, k };
-        if (c % 2) C.box(cell.x0, y0, W, Q, [243, 241, 235]);
+        const e = row ? r : c, cell = { x0: px + e * W, y0, w: W, h: Q, ox: px + (e + 0.5) * W, oy, k };
+        if (e % 2) C.box(cell.x0, y0, W, Q, [243, 241, 235]);
         floor(cell, s.go);
+        if (opt.focus) { const j = s.J[opt.focus] ?? s.J.hips, q = eye(...j); cell.ox -= q[0] * k; cell.oy = y0 + Q / 2 + q[1] * k; }
         C.clear();
         for (const g of f.ghosts) if (g.k === c) C.mesh(g.T, eye, cell, { alpha: 0.25 });
         C.clear();

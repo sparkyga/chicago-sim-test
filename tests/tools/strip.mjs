@@ -16,6 +16,7 @@
 //   --sides side,quarter    any of side, quarter, front, left, back, behind, rear, top     --n 8 moments   --size 130x210   --zoom 1
 //   --from 0 --to 2         seconds    --at 0,0.1,0.25  exact moments    --slow 2  time stretched
 //   --trail                 the paths of hands (red right, blue left), feet (orange, green) and hips (gray)      --ghost 3  that many fainter figures in between
+//   --focus wristR --zoom 4     close up: hips, head, neck, shoulderR, elbowR, wristR, hipR, kneeR, ankleR, toeR
 //   --go                    the figure moves along the ground instead of the ground under it       --curves knee,elbow,hip,...  angles below ("all" for all)
 //   --look '{"top":"hoodie"}'   clothes of the player     --with file.ts  a module of yours, given to the code as X     --cols 2  rows side by side     --numbers  prints the angles
 // What is under the floor is magenta. The marks on the ground move with it, 25 cm apart: a foot that carries weight keeps its mark.
