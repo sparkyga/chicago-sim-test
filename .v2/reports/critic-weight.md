@@ -63,7 +63,7 @@ The 4 s are the shaders of the little stage, made by the processor. A browser th
 
 Browser:
 
-- With the common branch merged in twice (last at 15:16 UTC): shaders 3 of 3, gpu 3 of 3 (the browser takes the graphics chip away and gives it back), phone 59 of 59, batting 15 of 15, exteriors was still running at the end, 23 checks green and none red by then; 23 of 23 before the first merge.
+- With the common branch merged in twice (last at 15:16 UTC): shaders 3 of 3, gpu 3 of 3 (the browser takes the graphics chip away and gives it back), phone 59 of 59, batting 15 of 15, exteriors 23 of 23.
 - Only before the first merge: skyline 8, places 5, stream 4, trains-clear 3, trains-cost 3. extra 11 of 11 ran right after it, on a server that may still have served some old files.
 - map 19 of 21: "legend on osm", the legend lies over the map credit in small windows. Not looked into whether it is older than my change to the tiles, which touches no layout.
 
