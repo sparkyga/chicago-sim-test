@@ -33,6 +33,8 @@ export class Panel {
   door(u: number, y: number, w: number, h: number, color: number, o: W = {}) { return this.win(u, y, w, h, { sill: false, ...o, door: color }); }
   /** The same window `n` times, spread evenly from u0 to u1. */
   wins(u0: number, u1: number, n: number, y: number, w: number, h: number, o: W = {}) { for (let i = 0; i < n; i++) this.win(u0 + ((u1 - u0) * (i + 0.5)) / n, y, w, h, { ...o, on: o.on ?? (i * 7 + Math.round(y * 3)) % 5 === 1 }); return this; }
+  /** Windows over one another: the middles across, then foot and height of every storey. */
+  grid(us: number[], rows: [number, number][], w: number, o: W = {}) { for (const [j, [y, h]] of rows.entries()) for (const [i, u] of us.entries()) this.win(u, y, w, h, { ...o, on: o.on ?? (i * 5 + j * 3 + us.length) % 6 === 1 }); return this; }
   box(u: number, y: number, w: number, h: number, d: number, color: number, code: number = CUT, x = 0) { this.go().box(x + d / 2, y + h / 2, this.l / 2 - u, d, h, w, color, code, x ? '' : 'k'); return this; }
   /** Upright strip with foot and head: a pilaster. */
   pilaster(u: number, y0: number, y1: number, w: number, color: number, d = 0.14) { this.box(u, y0, w, y1 - y0, d, color); this.box(u, y0, w + 0.14, 0.25, d + 0.06, color); this.box(u, y1 - 0.3, w + 0.16, 0.3, d + 0.09, color); return this; }

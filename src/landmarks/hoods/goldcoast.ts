@@ -4,6 +4,8 @@ import * as A from './goldcoast-astor';
 import * as E from './goldcoast-astor2';
 import * as S from './goldcoast-state';
 import * as T from './goldcoast-state2';
+import * as D from './goldcoast-dearborn';
+import * as W from './goldcoast-dearborn2';
 
 /** Gold Coast: what is added by hand to schools, churches, parks and houses, see world/book/goldcoast.ts for the walls themselves. */
 export function goldcoast(g: Game) {
@@ -29,5 +31,20 @@ export function goldcoast(g: Game) {
     ['gc-state1520', 1738, 1110, 230, T.state1520, T.state1508],
     ['gc-madlener', 1734, 1150, 230, T.madlener],
     ['gc-state1356', 1744, 1386, 230, T.state1356, T.state1364, T.state1350],
+  ]);
+  clear(g, 1620.3, 1236.7, 2, { trees: false, furniture: false, buildings: true }); // 1438 Dearborn, the same with its porch
+  quarter(g, 'gc-dearborn', 1652, 1300, [
+    ['gc-dearborn1527', 1662, 1100, 230, D.dearborn1527, D.dearborn1525, D.dearborn1523, D.dearborn1519, D.dearborn1517, D.dearborn1515],
+    ['gc-dearborn1511', 1663, 1140, 230, D.dearborn1511, D.dearborn1507, D.dearborn1505, D.burton20],
+    ['gc-dearborn1443', 1664, 1220, 230, D.burton15, D.dearborn1443, D.houghton],
+    ['gc-dearborn1409', 1668, 1336, 230, D.dearborn1409, D.dearborn1407, D.dearborn1405, D.mcconnell],
+    ['gc-dearborn1365', 1672, 1388, 230, D.racquet, D.dearborn1355],
+    ['gc-dearborn1337', 1670, 1476, 230, W.dearborn1337, W.dearborn1335, W.dearborn1331, W.dearborn1329, W.dearborn1327, W.mantonya],
+    ['gc-dearborn1245', 1676, 1652, 230, W.gormully, W.dearborn1239],
+    ['gc-dearborn1524', 1626, 1112, 230, W.dearborn1524, W.dearborn1522, W.dearborn1518, W.dearborn1510, W.dearborn1504],
+    ['gc-dearborn1442', 1631, 1240, 230, W.dearborn1442, W.dearborn1440, W.dearborn1438, W.dearborn1434, W.dearborn1430],
+    ['gc-dearborn1358', 1635, 1404, 230, W.dearborn1350, W.dearborn1358],
+    ['gc-threearts', 1632, 1554, 230, W.threeArts],
+    ['gc-dearborn1240', 1640, 1682, 230, W.dearborn1240, W.dearborn1236, W.dearborn1234, W.dearborn1230, W.dearborn1224, W.dearborn1216],
   ]);
 }
