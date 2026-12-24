@@ -85,7 +85,7 @@ module.exports = [
       const was = D().say; D().say = (e) => { if (R.f) this.note(e, R.f / 30); was(e); };
       await this.till(() => D().phase === 'set' && D().t > 0.3); await this.till(() => D().phase === 'wind' && D().t >= 0.46, () => this.hold('Space'));
     },
-    frame(t) { const d = this.D(); this.hold('Space', d.phase === 'set' ? true : d.phase === 'wind' && d.t < 0.94); },
+    frame(t) { const d = this.D(); if (d.pitch && !this.calm) { this.calm = true; d.pitch.go = false; d.pitch.hit = null; } /* this one lets it go by */ this.hold('Space', d.phase === 'set' ? true : d.phase === 'wind' && d.t < 0.94); },
     camera(t) { const F = this.F, p = (u, v, h) => [F.x(u, v), this.y + h, F.z(u, v)], [u, v, h] = this.way([[0, 18.4, 1.75, 1.3], [1, 17.8, 1.6, 1.33], [1.9, 17.3, 1.5, 1.36]], t); this.see(p(u, v, h), p(0, 0.45, 1.3), 25); } },
 
   { ...play, id: '606-hoops', date: '2026-06-20T18:00:00-05:00',
