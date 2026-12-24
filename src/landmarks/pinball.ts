@@ -3,7 +3,7 @@ import { hair } from '../anim/wardrobe';
 import { audio } from '../core/audio';
 import { chicagoHour } from '../core/clock';
 import { talk } from '../core/murmur';
-import { M, PANE, PROP, solid } from '../game/art';
+import { PANE, PROP, solid } from '../game/art';
 import type { Game } from '../game/game';
 import { decalMaterial } from '../render/materials';
 import { geometry } from '../render/models';
@@ -41,7 +41,7 @@ export function pinball(g: Game) {
   if (g.quests.has('haircut')) known();
 
   let mode: Mode = 'day', hour = 12, ajar = 0, wide = 0, inside = false, busy = false, peep = 0, look = 0, drape = 0, knob = false, sheer = false, crew: Crew | null = null, den: Den | null = null, tick = 0, creak = 0, visit = false, told = 0, spoken = 0, freeze = 0;
-  let F: { leaf: THREE.Group; plate: THREE.Object3D; eyes: THREE.Object3D; pole: ReturnType<typeof pole>; blind: THREE.Object3D; dim: THREE.Object3D } | null = null, H: { p: Person; leave: () => void } | null = null;
+  let F: { leaf: THREE.Group; plate: THREE.Object3D; eyes: THREE.Object3D; open: THREE.Object3D; pole: ReturnType<typeof pole>; blind: THREE.Object3D; dim: THREE.Object3D } | null = null, H: { p: Person; leave: () => void } | null = null;
   const door0 = builder().block([[0.08, D0], [0.24, D0], [0.24, D1], [0.08, D1]], -0.5, DOOR.h).solids, cloth0 = builder().block([[IN.part, CURTAIN.z - CURTAIN.w / 2], [IN.back, CURTAIN.z - CURTAIN.w / 2], [IN.back, CURTAIN.z + CURTAIN.w / 2], [IN.part, CURTAIN.z + CURTAIN.w / 2]], 0, CURTAIN.h).solids;
   /** The door and the curtain stop people while they are shut. */
   const bar = (on: boolean) => { if (on !== knob) { knob = on; if (on) W.collision.add(door0); else W.collision.remove(door0); } }, hang = (on: boolean) => { if (on !== sheer) { sheer = on; if (on) W.collision.add(cloth0); else W.collision.remove(cloth0); } };
@@ -90,15 +90,15 @@ export function pinball(g: Game) {
   const mid = at(SHOP.deep / 2, SHOP.wide / 2), hall = at(9, SHOP.wide / 2);
   g.sites.add({ id: 'pinball-front', x: mid[0], z: mid[1], r: 'chunk', build() {
     const B = builder(), art = new Prints(920, 200); front(B, art);
-    const D = door(), leaf = new THREE.Group(), body = new THREE.Mesh(D.leaf, PROP), plate = new THREE.Mesh(D.plate, body.material), eyes = new THREE.Mesh(D.eyes, body.material), signs = new Prints(420, 230), Q = new Face(new Shape(), 0, 0, 0, 0, 1);
+    const D = door(), leaf = new THREE.Group(), body = new THREE.Mesh(D.leaf, PROP), plate = new THREE.Mesh(D.plate, body.material), eyes = new THREE.Mesh(D.eyes, body.material), signs = new Prints(420, 230), open = new Prints(240, 160), Q = new Face(new Shape(), 0, 0, 0, 0, 1);
     const paper = (lines: [string, number][], bg: string, fg: string) => (c: CanvasRenderingContext2D, w: number, h: number) => { c.fillStyle = bg; c.fillRect(-4, -4, w + 8, h + 8); c.strokeStyle = fg; c.lineWidth = 3; c.strokeRect(6, 6, w - 12, h - 12); const all = lines.reduce((a, l) => a + l[1], 0); let y = 14; for (const [t, k] of lines) { const q = ((h - 28) * k) / all; words(c, t, w / 2, y + q / 2, w * 0.82, q * 0.84, fg, 800); y += q; } };
     signs.on(Q, signs.paint(230, 150, paper([['CLOSED.', 1.2], ['VERY CLOSED.', 0.8]], '#efe4c6', '#8a231d')), 0.24, 0.98, 0.7, 1.28, 0.028); signs.on(Q, signs.paint(120, 44, paper([['KNOCK', 1]], '#c9a24a', '#2a1a10')), 0.37, 1.7, 0.61, 1.79, 0.012);
-    leaf.add(body, plate, eyes, signs.mesh()); leaf.position.set(0.1, 0, D0 + 0.01); for (const m of [body, plate, eyes]) m.castShadow = false;
+    open.on(Q, open.paint(230, 150, paper([['OPEN.', 1.2], ['MORE OR LESS.', 0.8]], '#efe4c6', '#23564a')), 0.24, 0.98, 0.7, 1.28, 0.034); const yes = open.mesh(); leaf.add(body, plate, eyes, signs.mesh(), yes); leaf.position.set(0.1, 0, D0 + 0.01); for (const m of [body, plate, eyes]) m.castShadow = false;
     const P = pole(), pane = new Shape(), V = new Face(pane, 0, 0, 0, 0, 1), { z0, z1, v0, v1 } = WINDOW; V.rect(z0, v0, z1, v1, -0.1, 0xffffff); const glass = new THREE.Mesh(geometry(pane.done()), PANE); glass.renderOrder = 3;
     // Blinds, down at night; and dark behind the glass as long as nobody is near enough for a room.
     const slats = new Shape(), n = 34; for (let i = 0; i < n; i++) { const y = -(v1 - v0) * ((i + 0.5) / n); slats.quad([0.012, y - 0.024, z0], [0.012, y - 0.024, z1], [-0.012, y + 0.024, z1], [-0.012, y + 0.024, z0], 0xc9bd98, 0, true); } const blind = solid(slats, true); blind.position.set(0.24, v1, 0); blind.castShadow = false;
     const back = new Shape(); new Face(back, 0, 0, 0, 0, 1).rect(z0, v0, z1, v1, -0.34, 0x16130f); const dim = solid(back);
-    F = { leaf, plate, eyes, pole: P, blind, dim }; hold();
+    F = { leaf, plate, eyes, open: yes, pole: P, blind, dim }; hold();
     return B.built({ extra: [art.mesh(), leaf, P.mesh, glass, blind, dim], update: (dt) => street(dt), dispose: () => { F = null; bar(false); H?.leave(); H = null; } });
   } });
 
@@ -111,7 +111,7 @@ export function pinball(g: Game) {
     const mach = new Machine(low); mach.root.position.set(RIG.x, 0, RIG.z); B.block([[RIG.x - 0.06, RIG.z - 0.29], [RIG.x + 1.32, RIG.z - 0.29], [RIG.x + 1.32, RIG.z + 0.29], [RIG.x - 0.06, RIG.z + 0.29]], 0, 1.9);
     const c = (crew = new Crew(g, B0)); L.pool.userData.k = 1; den = { machine: mach, crew: c, lamp: (k, torch) => { L.bulb.visible = L.pool.visible = k > 0.5; den0.level = 0.06 + 0.24 * k + 0.17 * torch; } }; den.lamp(1, 0);
     // By day somebody sits in the second chair, under a cloth.
-    const cape = new Shape(); cape.tube([[0, 1.18, 0], [0, 1.08, 0], [0.1, 0.8, 0], [0.24, 0.62, 0], [0.34, 0.5, 0], [0.36, 0.3, 0]], [[0.08, 0.08], [0.17, 0.24], [0.27, 0.31], [0.36, 0.33], [0.32, 0.33], [0.32, 0.34]], 18, 0xe9e4d4, M.FABRIC); const sheet = solid(cape, true), q = CHAIRS[1]; sheet.position.set(q.x, 0, q.z); sheet.rotation.y = 2.0; const [ux, uz] = at(q.x, q.z), client = g.locals.extra({ x: ux, y: SHOP.y, z: uz, yaw: SHOP.a + 2.0 - Math.PI / 2, mode: 'sit', seat: 0.54, folk: { skin: 0xc58f6c, hair: 0x5a4636, top: 0x46607a, low: 0x39424a, accent: 0, wear: 0 }, phase: 0.42 });
+    const cape = new Shape(); cape.tube([[0, 1.18, 0], [0, 1.08, 0], [0.1, 0.8, 0], [0.24, 0.62, 0], [0.34, 0.5, 0], [0.36, 0.3, 0]], [[0.08, 0.08], [0.17, 0.24], [0.27, 0.31], [0.36, 0.33], [0.32, 0.33], [0.32, 0.34]], 18, 0xe9e4d4); const sheet = solid(cape, true), q = CHAIRS[1]; sheet.position.set(q.x, 0, q.z); sheet.rotation.y = 2.0; const [ux, uz] = at(q.x, q.z), client = g.locals.extra({ x: ux, y: SHOP.y, z: uz, yaw: SHOP.a + 2.0 - Math.PI / 2, mode: 'sit', seat: 0.54, folk: { skin: 0xc58f6c, hair: 0x5a4636, top: 0x46607a, low: 0x39424a, accent: 0, wear: 0 }, phase: 0.42 });
     const eye = new THREE.Vector3(); let was: Mode | null = null;
     return B.built({
       extra: [art.mesh(), A.mesh, Z.mesh, soap, L.pool, L.bulb, mach.root, sheet, c.torchlight], rooms: [shop, den0],
@@ -120,7 +120,7 @@ export function pinball(g: Game) {
         if (mode !== was) { // who is there, and where
           was = mode; c.sal.hidden = mode === 'shut'; for (const m of c.men) m.p.hidden = !late; client.hidden = !day; sheet.visible = day;
           if (day) { c.put(SAL.day[0], SAL.day[1], 0.1, 1); c.sal.mode = 'work'; } else if (x > IN.part) c.put(SAL.post[0], SAL.post[1], 0.7, 0.7); else c.put(SAL.door[0], SAL.door[1], -1, -0.5);
-          shop.level = day ? 0.8 : 0.075; shop.keep = day ? 0.3 : 0.03;
+          shop.level = day ? 0.8 : 0.1; shop.keep = day ? 0.3 : 0.03;
         }
         if (day && !c.walking) c.sal.mode = 'work';
         const [sx, , sz] = B0.local(c.sal.x, 0, c.sal.z), free = late || x > IN.part - 0.05, ask = free && (Math.hypot(x - IN.part, z - CURTAIN.z) < 1.5 || (c.walking && Math.hypot(sx - IN.part, sz - CURTAIN.z) < 1.0)) || (play.on && c.shine > 0.05); hang(!free);
@@ -140,7 +140,7 @@ export function pinball(g: Game) {
   const street = (dt: number) => {
     const f = F; if (!f || !(dt > 0)) return;
     if ((tick -= dt) < 0) { tick = 0.4; hold(); }
-    const [x, z] = here(), away = Math.hypot(x, z - DOOR.z), late = mode === 'late'; f.dim.visible = !g.sites.live.has('pinball-rooms');
+    const [x, z] = here(), away = Math.hypot(x, z - DOOR.z), late = mode === 'late'; f.open.visible = mode === 'day'; f.dim.visible = !g.sites.live.has('pinball-rooms');
     // Pole, blinds, door, slot.
     f.pole.on.value += ((mode === 'shut' ? 0 : late ? 1 : 0.12) - f.pole.on.value) * (1 - Math.exp(-4 * dt)); if (mode !== 'shut') { f.pole.turn(-dt * 0.16); if ((creak -= dt) < 0) { creak = 3.1; const [px, pz] = at(-0.2, POLE.z), k = audio.near(px, pz, 24) * (late ? 1 : 0.35); if (k > 0.02) sound.squeak(k); } }
     const down = mode === 'day' ? 0.1 : 1, s = f.blind.scale; s.y += (down - s.y) * (1 - Math.exp(-3 * dt));

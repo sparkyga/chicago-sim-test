@@ -103,7 +103,7 @@ export class Play {
     if ((this.left -= dt) <= 0) this.box.classList.remove('on');
     // The presses since the last picture, each at its own moment: this frame shows the time from then to now.
     const n = Math.floor((this.rest += dt / STEP)), todo: [number, 'L' | 'R' | 'P', boolean][] = []; this.rest -= n;
-    const over = r.phase === 'over', at = (c: string | null) => Math.max(0, Math.min(n - 1, n - Math.round((c && c !== 'pad' ? I.late(c) : 0) / STEP)));
+    const over = r.phase === 'over', at = (c: string | null) => Math.max(0, Math.min(n, Math.floor(n + this.rest - (c && c !== 'pad' ? I.late(c) : 0) / STEP + 1e-6))); // the same step of the table, however the time is cut into pictures
     for (let i = 0; i < 3; i++) {
       const c = this.down(i), was = this.was[i], k = i ? (i > 1 ? 'P' : 'R') : 'L', tap = !c && !was ? (i < 2 ? CODES[i] : (['Space'] as const)).find((q) => I.hit(q)) : undefined;
       if (i === 2 && over) { this.was[2] = !!c; continue; }
@@ -113,7 +113,7 @@ export class Play {
     }
     todo.sort((a, b) => a[0] - b[0]);
     for (let i = 0, j = 0; i < n; i++) { while (j < todo.length && todo[j][0] <= i) { r.press(todo[j][1], todo[j][2]); j++; } r.step(); if (this.round !== r) return; }
-    if (!n) for (const t of todo) r.press(t[1], t[2]);
+    for (const q of todo) if (q[0] >= n) r.press(q[1], q[2]);
     for (const c of ['Space', 'Mouse0', 'KeyF', 'KeyH', 'KeyC']) if (!(c === 'Space' && over)) I.eat(c);
 
     if (over) {
