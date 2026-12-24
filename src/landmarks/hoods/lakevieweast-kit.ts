@@ -32,3 +32,8 @@ export const verge = (D: Shape, x: number, z: number, half: number, y0: number, 
 export const tip = (D: Shape, x: number, z: number, half: number, y0: number, y1: number, color: number, code = 0) => D.quad([x, y0, z + half], [x, y0, z - half], [x, y1, z], [x, y1, z], color, code);
 /** A flat wall from z0 to z1 with its brick. */
 export const wall = (D: Shape, x: number, z0: number, z1: number, y0: number, y1: number, color: number, code: number = B) => strip(D, x, z0, z1, y0, y1, color, code);
+/** School window in flat strips, a dozen triangles: stone round it, frame, glass, bars. */
+export function classroom(D: Shape, y: number, z: number, w: number, h: number, frame: number, trim: number, lit: boolean, cols = 3) {
+  strip(D, 0.03, z - w / 2 - 0.22, z + w / 2 + 0.22, y - 0.24, y + h + 0.26, trim, CUT); strip(D, 0.05, z - w / 2 - 0.08, z + w / 2 + 0.08, y - 0.06, y + h + 0.06, frame); strip(D, 0.07, z - w / 2, z + w / 2, y, y + h, 0x35414a, lit ? M.WINDOW : G);
+  for (let i = 1; i < cols; i++) { const u = z - w / 2 + (w * i) / cols; strip(D, 0.085, u - 0.05, u + 0.05, y, y + h, frame); } strip(D, 0.09, z - w / 2, z + w / 2, y + h * 0.52, y + h * 0.52 + 0.07, frame);
+}

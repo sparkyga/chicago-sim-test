@@ -81,3 +81,9 @@ export function graceHall(k: Kit) {
   const p = k.wall(-18.22, -3452.8, -75.09, -3451.26), D = p.draw, l = 56.9, n = 8, u = l / n, BR = 0x94705a, CR = 0xd2bf9a; wall(D, 0.06, -l / 2, l / 2, -0.4, 7.4, BR); D.box(0.14, 7.35, 0, 0.36, 0.24, l + 0.1, CR, CUT, 'k'); D.box(0.1, 0.65, 0, 0.16, 1.7, l, 0x6a5044, B, 'k');
   for (let i = 0; i < n; i++) { const z = -l / 2 + u * (i + 0.5), w = u / 2 - 0.55, m = i % 2 ? 2 : 3; strip(D, 0.09, z - w, z + w, 1.55, 5.2, CR, CUT); for (let j = 0; j < 6; j++) { const q = (e: number) => [0.09, 5.2 + Math.sin((Math.PI * e) / 6) * 0.55, z - Math.cos((Math.PI * e) / 6) * w], a = q(j), b = q(j + 1); D.quad([0.09, 5.2, b[2]], [0.09, 5.2, a[2]], a, b, CR, CUT, true); } for (let j = 0; j < m; j++) strip(D, 0.12, z - w + 0.5 + ((2 * w - 1) * (j + 0.14)) / m, z - w + 0.5 + ((2 * w - 1) * (j + 0.86)) / m, 2.1, 5, 0xad8560, B); D.box(0.14, 5.3, z - u / 2, 0.24, 0.26, 1.2, CR, 0, 'k'); D.box(0.12, 3.6, z - u / 2, 0.24, 3.4, 0.95, BR, B, 'k'); }
 }
+/** Center for Advanced Care, after photos from the lawn on Barry Avenue: a curved pavilion of glass before a long wall of brown brick. */
+export function advancedCare(k: Kit) {
+  const R: XZ[] = [[-154.12, -1997.09], [-159.83, -1997.81], [-164.74, -1997.46], [-171.01, -1996.26], [-174.56, -1996.02], [-179.21, -1996.94]]; const H = 6.6;
+  for (let i = 0; i + 1 < R.length; i++) { const p = k.wall(...R[i], ...R[i + 1]), D = p.draw, l = Math.hypot(R[i + 1][0] - R[i][0], R[i + 1][1] - R[i][1]); wall(D, 0.06, -l / 2, l / 2, -0.4, H, 0x5d6b70, G); glaze(D, 0.1, 0.3, H - 0.3, -l / 2, l / 2, Math.max(2, Math.round(l / 1.5)), 5, { glass: 0x6f93a6, bar: 0xd3d8da, seed: i + 4, lit: 0.6 }); D.box(0.35, H, 0, 0.9, 0.24, l + 0.4, 0xd9dcdc, 0, 'k'); D.box(0.1, 0.15, 0, 0.3, 0.6, l + 0.1, 0xb9b4a8, CUT, 'k'); }
+  const p = k.wall(-137.69, -1982.87, -151, -1982.4), D = p.draw; for (let j = 0; j < 5; j++) pane(D, 0.07, 7.4, -5.2 + j * 2.6, 0.8, 3.6, 0xd3d8da, 0x55707c, j % 2 > 0);
+}

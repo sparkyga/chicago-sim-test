@@ -1,11 +1,11 @@
 import { M } from '../../game/art';
 import { cornice, win } from '../exteriors/facade';
 import { box, write, type Kit, type Place } from '../exteriors/kit';
-import { own, skin } from '../exteriors/house';
+import { along, own, skin } from '../exteriors/house';
 import { strip } from '../exteriors/masonry';
 import type { XZ } from '../exteriors/roofs';
 import { rnd } from '../exteriors/townhouses';
-import { B, CUT, G, carved, ionic, key, leaves, tip, verge, wall } from './lakevieweast-kit';
+import { B, CUT, G, carved, classroom, ionic, key, leaves, tip, verge, wall } from './lakevieweast-kit';
 
 const WHITE = 0xe9e3d3, TAN = 0xb5a286, CLAY = 0x9a4b38, GREY = 0xbdb3a0, NAVY = 0x23293a;
 /** Small lozenges of dark brick, row by row, every other row between the last. */
@@ -78,9 +78,10 @@ export function letters(k: Kit) {
 export const TUBMAN: XZ[] = [[-513.24, -1556.08], [-513.02, -1545.56], [-511.95, -1545.71], [-511.82, -1543.12], [-506.48, -1543.23], [-506.25, -1534.23], [-494.67, -1534.44], [-494.3, -1523.17], [-484.85, -1523.39], [-484.73, -1519.12], [-483.82, -1519.12], [-483.83, -1517.45], [-462.49, -1518.03], [-462.7, -1529.32], [-461.63, -1529.31], [-461.85, -1541.56], [-451.61, -1541.88], [-452.43, -1562.83], [-462.58, -1562.85], [-462.65, -1574.43], [-464.33, -1574.44], [-464.53, -1586.18], [-486.34, -1585.59], [-486.23, -1579.95], [-495.83, -1579.71], [-495.46, -1568.29], [-507.2, -1567.92], [-506.97, -1558.62], [-512.45, -1558.51], [-512.48, -1556.08]];
 const UPPER: XZ[] = [[-486.6, -1523.4], [-483.83, -1517.45], [-462.49, -1518.03], [-462.7, -1529.32], [-461.63, -1529.31], [-461.9, -1562.85], [-462.65, -1574.43], [-464.33, -1574.44], [-464.53, -1586.18], [-486.34, -1585.59], [-486.9, -1562], [-486.35, -1538.65]];
 export function tubmanWalls(k: Kit) {
-  const S = 0xcbbb9b, sash = { trim: S, frame: 0xe3d9c0, grid: [3, 3] as [number, number] }, p = k.at(-485, -1551, 0, 6.95), L = own(p, TUBMAN), U = own(p, [[-486.6, -1523.4], [-484.2, -1523.4], ...UPPER.slice(1)]);
-  skin(p, L, { h: 5.3, wall: 0xb89a72, base: [0.95, 0xc2b291], roof: 0x9d978c, bands: [[4.45, 0.5, 0.16, S], [5.05, 0.28, 0.22, S]], rows: [{ y: 1.55, w: 2.1, h: 2.35, step: 3.5, ...sash, off: [TUBMAN.length - 1, 0] }] });
-  skin(p, U, { h: 14.6, foot: 4.6, wall: 0x8d5442, roof: 0x8f8a80, bands: [[5.5, 0.35, 0.14, S], [9.5, 0.3, 0.14, S], [13, 0.3, 0.16, S], [13.6, 0.55, 0.4, S], [14.4, 0.26, 0.14, S]], quoins: 0xb89a72, rows: [{ y: 6.2, w: 2.1, h: 2.5, step: 3.2, ...sash }, { y: 10.1, w: 2.1, h: 2.4, step: 3.2, ...sash }] });
+  const S = 0xcbbb9b, p = k.at(-485, -1551, 0, 6.95), L = own(p, TUBMAN), U = own(p, [[-486.6, -1523.4], [-484.2, -1523.4], ...UPPER.slice(1)]);
+  skin(p, L, { h: 5.3, wall: 0xb89a72, base: [0.95, 0xc2b291], roof: 0x9d978c, bands: [[4.45, 0.5, 0.16, S], [5.05, 0.28, 0.22, S]] });
+  skin(p, U, { h: 14.6, foot: 4.6, wall: 0x8d5442, roof: 0x8f8a80, bands: [[5.5, 0.35, 0.14, S], [9.5, 0.3, 0.14, S], [13, 0.3, 0.16, S], [13.6, 0.55, 0.4, S], [14.4, 0.26, 0.14, S]] });
+  const row = (R: XZ[], y: number, h: number, step: number) => along(p, R, (l, i) => { if (l < 3.2 || (R === L && Math.abs(l - 10.52) < 0.1 && l > 10)) return; const n = Math.max(1, Math.floor((l - 0.7) / step)); for (let j = 0; j < n; j++) classroom(p.draw, y, -l / 2 + (l * (j + 0.5)) / n, 2.1, h, 0xe3d9c0, S, rnd(i * 7 + j * 3 + y) > 0.6); }); row(L, 1.55, 2.35, 3.5); row(U, 6.2, 2.5, 3.2); row(U, 10.1, 2.4, 3.2);
   // Gables with a stone edge over both narrow ends.
   for (const [a, b, c, d] of [[-483.83, -1517.45, -462.49, -1518.03], [-464.53, -1586.18, -486.34, -1585.59]]) { const q = k.wall(a, b, c, d, 6.95), D = q.draw, h = Math.hypot(c - a, d - b) / 2; tip(D, 0.03, 0, h, 14.6, 17.6, 0x8d5442, B); verge(D, 0.12, 0, h + 0.2, 14.7, 17.75, 0.42, S, CUT); D.disc(0.08, 15.7, 0, 0.6, 16, S); D.quad([0, 14.6, h], [0, 17.7, 0], [-3, 17.7, 0], [-3, 14.6, h], 0x8f8a80, 0, true); D.quad([0, 17.7, 0], [0, 14.6, -h], [-3, 14.6, -h], [-3, 17.7, 0], 0x8f8a80, 0, true); }
 }
