@@ -1,7 +1,9 @@
 import { M } from '../../game/art';
 import type { Game } from '../../game/game';
+import { clearWall, quarter } from '../exteriors/kit';
 import { Shape } from '../../world/build/shape';
 import { Standins } from '../exteriors/standins';
+import { awning, court3550 } from './towersnorth-doors';
 import { High, type P2 } from './towersnorth-kit';
 
 const LIME = 0xd9d0bd, CREAM = 0xe9e2d2, COPPER = 0x6fa896, SLATE = 0x5c656b, DARK = 0x2c3338;
@@ -308,5 +310,11 @@ export function towersnorth(g: Game) {
   put('tn2700', 666, -1200, hampden);
   put('tn2400', 877, -651, (H) => plaza(H, [[862.2, -667], [862.9, -634.4], [892, -635.1], [891.3, -667.7]], 11.4, 86.9, 27, false, 0x9a9fa1, 0x343b40));
   put('tn2440', 850, -745, n2440);
+  // What stands at the front doors is only there close by.
+  clearWall(g, 552.2, -3100.2, 534, -3140.2, 9.5, { furniture: false });
+  quarter(g, 'tndoors', 560, -3080, [['tn3550', 550, -3120, 190, court3550], ['tn3500door', 610, -2993, 150, awning(610, -2993, '3500', 0x5b2430)], ['tn3530door', 560, -3054, 150, awning(560, -3054, '3530', 0x24513c)]]);
+  quarter(g, 'tndoors2', 820, -2440, [['tn3300door', 807, -2502, 150, awning(807, -2502, '3300', 0x1d1f22)], ['tn3270door', 829, -2452, 150, awning(829, -2452, '3270', 0x24406a)]]);
+  quarter(g, 'tndoors3', 392, -3580, [['tn3750door', 400.4, -3548, 150, awning(400.4, -3548, '3750', 0x23409a, 5)], ['tn3800door', 384, -3595, 150, awning(384, -3595, '3800', 0x24513c)]]);
+  quarter(g, 'tndoors4', 887, -730, [['tn2440door', 886, -742, 150, awning(886, -742, '2440', 0x24513c)], ['tn2430door', 887, -714, 150, awning(887, -714, '2430', 0x3a2430)]]);
   const m = far.mesh(); m.name = 'towers north, from afar'; g.stage.scene.add(m);
 }
