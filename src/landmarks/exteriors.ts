@@ -7,8 +7,10 @@ import { clear, clearWall, group, shell } from './exteriors/kit';
 import * as L from './exteriors/lakeview';
 import * as A from './exteriors/lincolnpark';
 import * as N from './exteriors/monuments';
+import * as K from './exteriors/polish';
 import * as O from './exteriors/northside';
 import * as T from './exteriors/oldtown';
+import * as W6 from './exteriors/sixcorners';
 import * as P from './exteriors/parks';
 import * as S from './exteriors/statues';
 import { endWalls, UNDER } from './exteriors/trail';
@@ -111,9 +113,12 @@ export function exteriors(g: Game) {
   for (const w of [[-2220.6, 1131.2, -2232.4, 1121.5], [-2351.3, 1047.1, -2323, 1046.2], [-2270.7, 1912, -2270.9, 1903], [-1388.5, 1863.3, -1402.8, 1863.6], [-800.3, 1442.1, -800.2, 1458.1]]) clearWall(g, w[0], w[1], w[2], w[3], 6);
   clear(g, -1046, 679, 5, { trees: false, furniture: false, buildings: true });
   for (const [x, z, r] of [[-1037, 695, 5], [-797.4, 1476.5, 3], [-2264.5, 1066.5, 4], [-1172.1, 320.2, 2], [-1564.5, 719, 3], [-2937.2, -84.8, 3]]) clear(g, x, z, r);
-  group(g, 'sixcorners', -2265, 1090, 220, W.flatIron, W.robey, W.myopic);
+  clear(g, -2223.4, 1078.7, 5, { trees: false, furniture: false, buildings: true }); clear(g, -2337.7, 1041.4, 4, { trees: false, furniture: false, buildings: true });
+  group(g, 'flatiron', -2234, 1083, 'chunk', W6.flatIron);
+  group(g, 'robey', -2338, 1040, 'chunk', W6.robey);
+  group(g, 'myopic', -2226, 1126, 200, W.myopic);
   group(g, 'rainbo', -2271, 1908, 170, W.rainbo);
-  group(g, 'chopin', -1396, 1863, 180, W.chopin);
+  group(g, 'chopin', -1396, 1863, 180, W6.chopin);
   group(g, 'saltshed', -766, 1476, 'chunk', W.saltShed);
   group(g, 'hideout', -1046, 679, 'chunk', W.hideout);
   group(g, 'cortland', -1185, 337, 'chunk', W.cortland);
@@ -146,12 +151,13 @@ export function exteriors(g: Game) {
   for (const [x, z] of [[-1049.5, 1962.8], [-1789.5, 472.3]]) clear(g, x, z, 5, { furniture: false, cars: true }); // no trees or parked cars on the way to the church doors
   group(g, 'stmichael', 765, 842, 'chunk', H.stMichael);
   group(g, 'alphonsus', -1192, -1763, 'chunk', H.alphonsus);
-  group(g, 'kostka', -1009, 1559, 'chunk', H.kostka);
-  group(g, 'trinity', -1084, 1964, 'chunk', H.trinity);
-  group(g, 'orthodox', -2638, 1996, 'chunk', H.orthodox);
-  group(g, 'angels', -1832, 472, 'chunk', H.angels);
+  group(g, 'kostka', -1009, 1559, 'chunk', K.kostka);
+  group(g, 'trinity', -1084, 1964, 'chunk', K.trinity);
+  group(g, 'orthodox', -2638, 1996, 'chunk', K.orthodox);
+  group(g, 'angels', -1832, 472, 'chunk', K.angels);
   // Spires and domes show from much further away than that.
-  const s = shell(H.steeples());
+  const far = H.steeples(); K.polishSteeples(far); W6.crown(far);
+  const s = shell(far);
   s.castShadow = false; s.name = 'steeples';
   g.stage.scene.add(s);
   acts(g);

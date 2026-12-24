@@ -1,5 +1,5 @@
 import { M } from '../../game/art';
-import { awning, box, front, lamplight, marquee, SERIF, windows, write, type Draw, type Kit } from './kit';
+import { awning, box, lamplight, SERIF, write, type Draw, type Kit } from './kit';
 import { fascia, ground } from './lakeview';
 import { parkSign } from './northside';
 import { band, roofed, type XZ } from './roofs';
@@ -24,30 +24,6 @@ export function myopic(k: Kit) {
   ring(y - 0.78); ring(y + 0.78); D.beam([X + 0.2, y - 0.18, z], [X + 0.2, y + 0.18, z], 0.12, 0x1a1a1a, G); D.beam([0, y + 1.62, z], [X, y + 1.62, z], 0.08, 0x24282a); D.beam([X, y + 1.3, z], [X, y + 1.64, z], 0.05, 0x24282a);
 }
 
-/** The Flat Iron: a white terra cotta wedge, sharp end towards the six corners. */
-export function flatIron(k: Kit) {
-  const s = k.wall(-2264, 1067.5, -2212.5, 1111.9), clay = 0xe6dfcd;
-  const dress = (p: ReturnType<Kit['wall']>, l: number, z: number, name: string) => {
-    const D = p.draw; D.box(0.25, 12.1, 0, 0.7, 0.6, l, clay, CUT, 'k'); D.box(0.4, 12.6, 0, 1.05, 0.26, l, 0xf0eadb, 0, 'k'); D.box(0.12, 4.75, 0, 0.36, 0.4, l, clay, CUT, 'k');
-    for (let i = 0, n = Math.floor(l / 5.2); i <= n; i++) { const u = -l / 2 + (l * i) / n; D.box(0.08, 8.5, Math.max(-l / 2 + 0.4, Math.min(l / 2 - 0.4, u)), 0.26, 7.2, 0.7, clay, CUT, 'k'); }
-    D.box(0.2, 13.4, z, 0.4, 1.5, 15, clay, CUT, 'b'); p.board(14.4, 1.15, (c, W, H) => { box(c, 0, 0, W, H, '#e6dfcd'); write(c, name, W / 2, H / 2, W * 0.96, H * 0.86, '#2c4a5f', { weight: 800 }); }, 0.415, 13.4, z, { px: 66 });
-  };
-  dress(s, 67.4, 24, 'FLAT IRON ARTS BUILDING');
-  const n = k.wall(-2188.3, 1063.3, -2264.1, 1065.3); dress(n, 75.2, -28, 'FLAT IRON ARTS BUILDING');
-  // The nose, with a crest and a flag.
-  const e = k.at(-2263.4, 1066.6, Math.PI - 0.32), D = e.draw; e.column(0, 0, -0.2, 14.2, 1.35, clay, CUT, 18); band(D, 0, 0, 11.8, 12.4, 1.75, 1.75, 18, clay); band(D, 0, 0, 12.4, 12.75, 2, 2, 18, 0xf0eadb); band(D, 0, 0, 4.5, 4.95, 1.62, 1.62, 18, clay); band(D, 0, 0, 14.2, 14.6, 1.6, 1.6, 18, 0xf0eadb); D.ball(0, 14.6, 0, 1.35, 1.1, 1.35, 16, 0x6f9482, G, 0, 1); D.cyl(0, 0, 15.6, 20, 0.07, 0.04, 8, 0xc3c8ca, G);
-  e.board(1.9, 1.2, (c, W, H) => { box(c, 0, 0, W, H, '#ffffff'); box(c, 0, H / 6, W, H / 6, '#8fcbe8'); box(c, 0, (H * 4) / 6, W, H / 6, '#8fcbe8'); c.fillStyle = '#e4002b'; for (let j = 0; j < 4; j++) { c.beginPath(); for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2, r = H * (i % 2 ? 0.06 : 0.135); c.lineTo(W * (0.2 + 0.2 * j) + Math.sin(a) * r, H / 2 - Math.cos(a) * r); } c.fill(); } }, -1, 19.3, 0, { a: Q, both: true, px: 70 });
-  for (let i = 0; i < 5; i++) { const a = -1.1 + i * 0.55; e.board(0.85, 2, (c, W, H) => { box(c, 0, 0, W, H, '#cfc6b0'); lamplight(c, W * 0.12, H * 0.05, W * 0.76, H * 0.9); box(c, 0, H * 0.48, W, H * 0.04, '#cfc6b0'); }, Math.cos(a) * 1.36, 7, -Math.sin(a) * 1.36, { a, key: 'nose' }); e.board(0.85, 1.8, (c, W, H) => { box(c, 0, 0, W, H, '#cfc6b0'); lamplight(c, W * 0.12, H * 0.05, W * 0.76, H * 0.9); box(c, 0, H * 0.48, W, H * 0.04, '#cfc6b0'); }, Math.cos(a) * 1.36, 10.2, -Math.sin(a) * 1.36, { a, key: 'nose2' }); }
-}
-/** The hotel at the foot of the tower. Its crown is drawn with the steeples. */
-export function robey(k: Kit) {
-  const p = k.wall(-2351.3, 1047.1, -2323, 1046.2), D = p.draw, st = 0xd6cab0;
-  p.box(0.12, 2.5, 0, 0.24, 5.6, 28, st, M.STONE, 'k'); D.box(0.2, 5.4, 0, 0.5, 0.34, 28.2, 0xe6dcc6, CUT, 'k'); p.board(27, 4.4, front('wwwdwww', { wall: '#d6cab0', frame: '#23262a', base: '#8f8573' }), 0.25, 2.25, 0, { px: 36 });
-  p.box(1.1, 3.9, 0, 2.2, 0.3, 5.4, 0x1b1c1e); p.board(4.6, 0.8, (c, W, H) => { c.clearRect(0, 0, W, H); write(c, 'THE ROBEY', W / 2, H / 2, W * 0.96, H * 0.92, '#fff4d8', { lit: true }); }, 2.1, 4.5, 0, { px: 90 }); D.box(2.06, 4.5, 0, 0.05, 0.9, 4.8, 0x1b1c1e);
-  // Upright piers all the way up the wedge, as on the real thing.
-  for (const w of [[-2351.3, 1047.1, -2323, 1046.2], [-2322.5, 1043.9, -2340.3, 1028.4]]) { const q = k.wall(w[0], w[1], w[2], w[3], p.y), l = Math.hypot(w[2] - w[0], w[3] - w[1]), n = Math.round(l / 3.1); for (let i = 0; i <= n; i++) q.draw.box(0.14, 22.5, Math.max(-l / 2 + 0.4, Math.min(l / 2 - 0.4, -l / 2 + (l * i) / n)), 0.32, 33.6, 0.62, st, CUT, 'kb'); }
-}
-
 export function rainbo(k: Kit) {
   const p = k.wall(-2270.6, 1918.7, -2271.2, 1882), z = 7.2, C = ['#ff5a4d', '#ffb02e', '#ffe45c', '#63d471', '#54b6ff', '#c986ff'];
   ground(p, z, 9.4, 3.7, 'bdb', { wall: '#201c1f', frame: '#0e0c0d', base: '#2c272a', solid: 0x201c1f });
@@ -56,18 +32,6 @@ export function rainbo(k: Kit) {
   for (const s of [1, -1]) p.board(2.7, 1.9, blocks, 0.13, 1.95, z + s * 3, { key: 'gb', px: 90 });
   p.draw.box(0.3, 4.75, z, 0.6, 1.8, 8.6, 0x17131a, 0, 'k');
   p.board(8.4, 1.6, (c, W, H) => { box(c, 0, 0, W, H, '#17131a'); C.forEach((q, i) => { c.save(); c.globalCompositeOperation = 'destination-out'; c.globalAlpha = 0.4; c.lineWidth = H * 0.045; const arc = () => { c.beginPath(); c.arc(W * 0.14, H * 0.86, H * (0.72 - i * 0.075), Math.PI, 0); c.stroke(); }; arc(); c.globalAlpha = 1; c.globalCompositeOperation = 'source-atop'; c.strokeStyle = q; arc(); c.restore(); }); write(c, 'RAINBO', W * 0.47, H * 0.5, W * 0.4, H * 0.66, '#ff6a5a', { lit: true }); write(c, 'CLUB', W * 0.82, H * 0.5, W * 0.24, H * 0.66, '#7cd0ff', { lit: true }); }, 0.62, 4.75, z, { px: 90 });
-}
-
-export function chopin(k: Kit) {
-  const p = k.wall(-1388.5, 1863.3, -1402.8, 1863.6), D = p.draw, cream = 0xe5dbc3, css = '#e5dbc3';
-  p.box(0.15, 4.2, 0, 0.3, 9, 14.2, cream, CUT, 'k'); D.box(0.25, 8.6, 0, 0.8, 0.4, 14.6, 0xf0e8d6);
-  // Curved gable.
-  const N = 10, q = (i: number, x: number) => { const t = (Math.PI * i) / N; return [x, 8.8 + Math.sin(t) * 2.3, -Math.cos(t) * 5]; };
-  for (let i = 0; i < N; i++) { D.quad([0.3, 8.8, 0], [0.3, 8.8, 0], q(i, 0.3), q(i + 1, 0.3), cream, CUT); D.quad([0, 8.8, 0], [0, 8.8, 0], q(i + 1, 0), q(i, 0), cream); D.quad(q(i, 0.45), q(i + 1, 0.45), q(i + 1, -0.1), q(i, -0.1), 0xf0e8d6, 0, true); }
-  p.board(5.6, 1, (c, W, H) => { box(c, 0, 0, W, H, css); write(c, 'CHOPIN 1918', W / 2, H / 2, W * 0.9, H * 0.82, '#6a4a3c', { font: SERIF, weight: 700 }); }, 0.315, 9.6, 0, { px: 90 });
-  p.board(13.4, 2.6, windows(5, { wall: css, trim: '#cdbf9f', arch: true, lit: 0.6, w: 0.5, top: 0.1, foot: 0.92 }), 0.315, 7.0, 0, { px: 60 });
-  p.board(13.6, 3.4, front('pwddwp', { wall: css, frame: '#5a1f22', base: '#8f8573', posters: ['#8c2f3c', '#2f4f7a'] }), 0.315, 1.7, 0, { px: 64 });
-  marquee(p, { w: 8.6, d: 2.2, y: 3.5, h: 1.7, name: 'CHOPIN THEATRE', lines: ['TONIGHT ON TWO STAGES'], body: 0x6b1f26, css: '#6b1f26', face: '#ffe7b0' });
 }
 
 /** The old salt works: one long roof with the name on both slopes, and the brick stack. */
