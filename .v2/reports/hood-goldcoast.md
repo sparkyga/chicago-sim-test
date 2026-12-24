@@ -63,4 +63,9 @@ Scores are my own, 0 to 10, for the likeness with the photo from the street. "Be
 - Mariano Park: number and place of the tables are a guess.
 - Four ladders out of light wells had lost their wall, since roofs are now as high as on the photos and lower than in the survey. Brick heads on those roofs bring the ladders back. A slit of half a metre behind 15 E Burton was closed.
 
-@@CHECKS@@
+## Checks
+
+- On the last merge with the common branch: `tsc` clean, `book` 4/4, `fronts` 9/9, `free` 12/12, `playgrounds` 2/2. `houses` 3/4: it names walls beside hand-made pieces in other parts, none in this one. The other suites were not run.
+- `tests/tools/sweep.mjs` over the whole map, phases scan, flood, try and sum, with everything here in it but before the last merge: 19 places without a way out, 18 in enclosures, one at (1190, 323), which is not in this part. The phases `gaps` and `walk` were not run.
+- Triangles: at most about 78,000 in 15 calls from any of eleven spots on these streets. Over the guide of 6,000 for one building: the Three Arts Club (12,000, two long fronts), 1210 Astor (9,500), 10 E Schiller (9,700), the Racquet Club with 1355 beside it (8,800), 1500 Astor (8,300). The rest are groups of several houses.
+- No page here stands on a building that another part has a page for.
