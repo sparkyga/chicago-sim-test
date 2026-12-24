@@ -22,6 +22,8 @@ export interface Settings {
   auto: boolean;
   /** Draw at most 30 frames a second, which keeps phones and laptops cool. */
   calm: boolean;
+  /** How much the view goes with the steps, through one's own eyes. */
+  sway: 'off' | 'gentle' | 'full';
 }
 
 export const DEFAULTS: Settings = {
@@ -41,6 +43,7 @@ export const DEFAULTS: Settings = {
   hints: true,
   auto: true,
   calm: false,
+  sway: 'gentle',
 };
 
 /** A phone or tablet: fingers, and either no mouse at all or a small screen. */
@@ -49,16 +52,21 @@ export const handheld = () => matchMedia('(pointer: coarse)').matches && (!match
 const PHONE: Partial<Settings> = { viewRadius: 320, renderScale: 0.8 };
 
 const KEY = 'chicago-sim.settings';
+/** All settings of a kind, so that a new one cannot be forgotten below. */
+type Of<T> = { [K in keyof Settings]: Settings[K] extends T ? K : never }[keyof Settings];
 /** What makes sense. A damaged entry must not leave the player with a view of 3 degrees and no way to see the settings. */
-const RANGE: Partial<Record<keyof Settings, [number, number]>> = { sensitivity: [0.2, 3], fov: [55, 100], viewRadius: [160, 760], renderScale: [0.3, 1], volume: [0, 1], life: [0, 2] };
-const ONE_OF: Partial<Record<keyof Settings, readonly unknown[]>> = { time: ['live', 'morning', 'noon', 'sunset', 'night'], weather: ['live', 'clear', 'cloudy', 'rain', 'storm', 'snow', 'fog'], season: ['live', 'spring', 'summer', 'autumn', 'winter'], route: ['maps', 'ground', 'off'] };
+const RANGE: Record<Of<number>, [number, number]> = { sensitivity: [0.2, 3], fov: [55, 100], viewRadius: [160, 760], renderScale: [0.3, 1], volume: [0, 1], life: [0, 2] };
+const ONE_OF: Record<Of<string>, readonly unknown[]> = { time: ['live', 'morning', 'noon', 'sunset', 'night'], weather: ['live', 'clear', 'cloudy', 'rain', 'storm', 'snow', 'fog'], season: ['live', 'spring', 'summer', 'autumn', 'winter'], route: ['maps', 'ground', 'off'], sway: ['off', 'gentle', 'full'] };
 
 export function loadSettings(): Settings {
   try {
     const raw = (JSON.parse(localStorage.getItem(KEY) ?? 'null') ?? {}) as Partial<Settings>;
     const s = { ...DEFAULTS, ...(handheld() ? PHONE : {}) };
-    for (const k of Object.keys(DEFAULTS) as (keyof Settings)[])
-      if (typeof raw[k] === typeof DEFAULTS[k] && (!ONE_OF[k] || ONE_OF[k].includes(raw[k]!))) (s as Record<string, unknown>)[k] = RANGE[k] ? Math.min(RANGE[k][1], Math.max(RANGE[k][0], raw[k] as number)) : raw[k];
+    for (const k of Object.keys(DEFAULTS) as (keyof Settings)[]) {
+      const v = raw[k], words = ONE_OF[k as Of<string>], range = RANGE[k as Of<number>];
+      if (typeof v === typeof DEFAULTS[k] && (!words || words.includes(v))) (s as Record<string, unknown>)[k] = range ? Math.min(range[1], Math.max(range[0], v as number)) : v;
+    }
+    if (raw.sway === undefined && matchMedia('(prefers-reduced-motion: reduce)').matches) s.sway = 'off';
     return s;
   } catch {
     return { ...DEFAULTS, ...(handheld() ? PHONE : {}) };
