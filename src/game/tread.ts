@@ -68,7 +68,7 @@ export class Tread {
       F.foam.add(x, s.y + 0.02, z, 0.12 + 0.1 * force, 0.7, 0.4, 0.5);
       this.wet = 16; return;
     }
-    const snow = out && U.uSnow.value > 0.3 && f.kind !== 'roof' && c !== C.PLATFORM, soaked = out && U.uWet.value > 0.45, slope = (W.footing(X + ax * 0.1, Z + az * 0.1, most) - W.footing(X - ax * 0.1, Z - az * 0.1, most)) / 0.2, flat = Math.abs(slope) < 0.5;
+    const snow = out && U.uSnow.value > 0.3 && f.kind !== 'roof' && c !== C.PLATFORM && c !== C.ICE, soaked = out && U.uWet.value > 0.45, slope = (W.footing(X + ax * 0.1, Z + az * 0.1, most) - W.footing(X - ax * 0.1, Z - az * 0.1, most)) / 0.2, flat = Math.abs(slope) < 0.5;
     if (snow) {
       audio.play('step-snow', L);
       if (force > 0.5) F.burst(X, y + 0.03, Z, 3 + Math.round(3 * force), 0.5 + 0.6 * force, { life: 0.55, size: 0.07, color: 0xf6fafc, alpha: 0.6, fall: 4, up: 0.8 * force });
@@ -81,7 +81,8 @@ export class Tread {
       audio.play(c === C.BALLAST ? 'step-gravel' : 'step-soft', L);
       if (!soaked && force > 0.6) this.dust(X, y, Z, ax, az, force, PALETTE[c]);
       if (flat && c === C.INFIELD) this.prints.add(X, y, Z, yaw - side * 0.1, slope, side, 0.12);
-    } else if (LAWN.has(c) && f.kind === 'ground') audio.play('step-soft', L);
+    } else if (c === C.ICE) audio.play('step-ice', L);
+    else if (LAWN.has(c) && f.kind === 'ground') audio.play('step-soft', L);
     else {
       const metal = (f.kind === 'deck' && c !== C.PAVED && !WOOD.has(c)) || c === C.PLATFORM;
       audio.play(WOOD.has(c) ? 'step-wood' : metal ? 'step-metal' : c === C.PATH ? 'step-gravel' : 'step', L);

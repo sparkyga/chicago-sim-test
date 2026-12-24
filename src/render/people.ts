@@ -34,8 +34,10 @@ export interface Person {
   seat?: number;
   /** A pose of their own in place of what the mode does: one that stays, or one for the time in seconds. In their own frame, as if they were of average height. */
   pose?: Pose | ((t: number) => Pose) | null;
-  /** A recorded or keyed movement instead, from when it is set: `clip('bow')`. One that does not loop is taken away again when it is over. */
+  /** A recorded or keyed movement instead that plays by itself from when it is set: `clip('bow')`. One that does not loop is taken away again when it is over. */
   motion?: Motion | null;
+  /** Or a recorded or keyed movement and the time in it, which is up to the caller. It comes before `motion`, pose and mode. */
+  move?: { motion: Motion; t: number } | null;
   /** Or a body that somebody else works out for every frame, solved, in their own frame: a player of a game with an engine of its own. `grip` is how far the hands are closed. */
   bones?: { body: Body; grip?: [number, number] } | null;
   /** How they walk: a name from STYLES in anim/gait.ts. Left out, everybody gets a way of their own. */
@@ -163,7 +165,7 @@ class Actor {
       this.update(p, dt, t, close); return;
     }
     if (!first && (far > 1.3 + 12 * dt || Math.abs(y - this.y) > 1.6)) { this.take(p, this.slot); this.update(p, dt, t, close); return; } // put somewhere else
-    const m = p.bones ? null : p.motion ?? null, legs = !m && !p.pose && !p.bones && UPRIGHT.has(p.mode), goes = legs && (p.mode === 'walk' || (!first && (far > 0.12 * dt || Math.abs(turn) > 0.4 * dt)));
+    const m = p.bones ? null : p.move?.motion ?? p.motion ?? null, legs = !m && !p.pose && !p.bones && UPRIGHT.has(p.mode), goes = legs && (p.mode === 'walk' || (!first && (far > 0.12 * dt || Math.abs(turn) > 0.4 * dt)));
     this.calm = goes ? 0 : this.calm + dt;
     const roams = legs && (goes || (this.roams && this.calm < 1.1)), does = roams ? 'walk' : p.bones ? 'bones' : m ?? (p.pose ? 'pose' : p.mode);
     if (first) this.y = y;
@@ -181,7 +183,7 @@ class Actor {
     const v0 = first && p.mode === 'walk' ? p.speed * dt : 0;
     if (roams) this.walk(p, dt, t, close, first ? -Math.sin(yaw) * v0 : dx, first ? -Math.cos(yaw) * v0 : dz, x, y, z, yaw);
     else if (p.bones) { b.copy(p.bones.body); for (const i of [0, 1] as const) this.grasp(i, p.bones.grip?.[i] ?? 0.27, 0, dt); }
-    else if (m) { m.sample(this.time, b); b.solve(); for (const i of [0, 1] as const) this.grasp(i, 0.35, 0, dt); if (!m.loop && this.time >= m.length) p.motion = null; }
+    else if (m) { m.sample(p.move ? p.move.t : this.time, b); b.solve(); for (const i of [0, 1] as const) this.grasp(i, m.grips?.[i] ?? 0.35, 0, dt); if (!p.move && !m.loop && this.time >= m.length) p.motion = null; }
     else if (p.pose) { const q = typeof p.pose === 'function' ? p.pose(t) : p.pose; pose(b, q); this.close(q, dt); } else { sketch(p.mode, t + p.phase * 60, p.phase, p.speed, p.seat); pose(b, S.p); this.close(S.p, dt); }
     this.x = x; this.y = y; this.z = z; this.yaw = yaw; this.on = !!o;
     if (!roams && (p.look || Math.abs(this.left) + Math.abs(this.down) > 0.01)) this.watch(p, dt);
@@ -362,13 +364,13 @@ export class People {
       const p = all[k];
       const d = (p.x - cam.x) ** 2 + (p.y - cam.y) ** 2 + (p.z - cam.z) ** 2;
       if (p.hidden || d > this.far * this.far) { this.leave(p); continue; }
-      let a = acts.get(p), close = d < (a ? OUT * OUT : IN * IN) || ((!!p.pose || !!p.motion || !!p.bones || !!p.holds) && d < this.split * this.split);
+      let a = acts.get(p), close = d < (a ? OUT * OUT : IN * IN) || ((!!p.pose || !!p.move || !!p.motion || !!p.bones || !!p.holds) && d < this.split * this.split);
       if (close && !a && POOL.free.length) { a = this.idle.pop() ?? new Actor(); a.take(p, POOL.free.pop()!); acts.set(p, a); a.wait = 1; }
       if (!close && a) { this.leave(p); a = undefined; }
       close = !!a;
       if (a) {
         // Twenty steps away nobody can tell whether a figure moves sixty times a second or twenty, and closer up not with somebody who just sits there.
-        const every = p.bones ? 1 : a.quiet && CALM.has(p.mode) && !p.motion && !p.pose ? (d < 9 ? 1 : d < 49 ? 2 : 4) : d < 64 ? 1 : d < 169 ? 2 : 3;
+        const every = p.bones || p.move ? 1 : a.quiet && CALM.has(p.mode) && !p.motion && !p.pose ? (d < 9 ? 1 : d < 49 ? 2 : 4) : d < 64 ? 1 : d < 169 ? 2 : 3;
         a.wait += dt;
         if (every === 1 || (this.frame + k) % every === 0 || a.wait >= 1) { a.update(p, Math.min(a.wait, 0.2), T, d < 81); a.wait = 0; }
         if (p.holds) for (const i of [0, 1] as const) { const o = p.holds[i]; if (!o) continue; if (o.parent !== this.root) this.root.add(o); o.visible = true; a.hold(p, i, o); }

@@ -110,7 +110,7 @@ export class Avatar {
     if (gait === 'ride' && m) {
       this.turnTo(m.motion);
       m.motion.sample(m.t, b); b.solve();
-      this.free(); p.grip = this.both; this.both[0] = this.both[1] = m.grip ?? 0.35;
+      const c = m.motion.grips; this.free(); p.grip = this.both; this.both[0] = m.grip ?? c?.[0] ?? 0.35; this.both[1] = m.grip ?? c?.[1] ?? 0.35;
     } else if (gait === 'ride') {
       const q = extra.pose!, other = this.turnTo(`ride${signature(q)}`), leap = extra.exact && !other && max(gap(p.hands[0], q.hands[0]), gap(p.hands[1], q.hands[1]), gap(p.hip, q.hip)) > 0.45;
       if (leap) this.change(0.2); // from one thing to another after all

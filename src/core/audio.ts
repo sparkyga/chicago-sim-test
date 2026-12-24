@@ -50,14 +50,14 @@ class Audio {
     return g;
   }
 
-  /** One note, for places that bring their own sounds: frequency, loudness, length in seconds, wave shape, start, attack, end frequency. */
-  tone(f: number, level: number, decay: number, type: OscillatorType = 'sine', at = 0, attack = 0.005, to = f) {
+  /** One note, for places that bring their own sounds: frequency, loudness, length in seconds, wave shape, start, attack, end frequency; and the only band of it that gets through (frequency, sharpness), as from a small radio. */
+  tone(f: number, level: number, decay: number, type: OscillatorType = 'sine', at = 0, attack = 0.005, to = f, band?: readonly [number, number]) {
     if (!this.ctx) return;
     const o = this.ctx.createOscillator(), t = this.ctx.currentTime + at;
     o.type = type;
     o.frequency.setValueAtTime(f, t);
     if (to !== f) o.frequency.exponentialRampToValueAtTime(to, t + attack + decay);
-    o.connect(this.env(level, attack, decay, at));
+    if (band) { const b = this.ctx.createBiquadFilter(); b.type = 'bandpass'; [b.frequency.value, b.Q.value] = band; o.connect(b).connect(this.env(level, attack, decay, at)); } else o.connect(this.env(level, attack, decay, at));
     o.start(t);
     o.stop(t + attack + decay + 0.05);
   }
@@ -88,6 +88,7 @@ class Audio {
       case 'step-wood': this.tone(128 + Math.random() * 26, 0.17 * L, 0.08, 'sine', 0, 0.002, 96); this.hiss(430, 1.1, 0.5 * L, 0.045, 0, 0.003, 'lowpass'); this.hiss(1700, 1, 0.08 * L, 0.03, 0.012); break;
       case 'step-water': this.hiss(650 + Math.random() * 200, 0.7, 0.42 * L, 0.14, 0, 0.012, 'bandpass', 1700); this.hiss(3100, 0.6, 0.17 * L, 0.2, 0.05, 0.03); break;
       case 'step-metal': this.tone(310 + Math.random() * 60, 0.05 * L, 0.12, 'triangle'); this.hiss(1800, 2, 0.05 * L, 0.05); break;
+      case 'step-ice': this.hiss(2300 + Math.random() * 900, 0.9, 0.16 * L, 0.07, 0.01, 0.012, 'bandpass', 1300); this.hiss(240, 0.8, 0.5 * L, 0.06, 0, 0.003, 'lowpass'); if (Math.random() < 0.1) this.tone(900 + Math.random() * 500, 0.03 * L, 0.12, 'sine', 0.05, 0.004, 420); break; // a crust that gives, and now and then the ice answers
       case 'land': this.hiss(180, 0.8, 0.35 * L, 0.14); break;
       case 'bell': for (const at of [0, 0.16]) { this.tone(2350, 0.16 * L, 0.7, 'sine', at); this.tone(3710, 0.08 * L, 0.45, 'sine', at); } break;
       case 'beep': this.tone(880, 0.10 * L, 0.12, 'square'); this.tone(880, 0.10 * L, 0.12, 'square', 0.18); break;
