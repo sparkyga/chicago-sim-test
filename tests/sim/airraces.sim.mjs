@@ -4,7 +4,7 @@ import { fly, HANDS, Person, race, snags } from './airbot.mjs';
 import PLANS from './airplans.json';
 import { AIR } from '../../src/landmarks/races/air';
 import { layout } from '../../src/game/race';
-import { way } from '../../src/game/race/trail';
+import { way } from '../../src/game/race/way';
 import { ENTRY, grade, MARK } from '../../src/landmarks/seaplanes/landing';
 import { Judge, PROGRAM } from '../../src/landmarks/seaplanes/stunts';
 import { showtime } from '../../src/landmarks/seaplanes/show';

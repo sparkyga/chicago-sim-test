@@ -3,7 +3,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { boot, dice } from '@/tests/sim/boot.mjs';
 import { layout } from '@/src/game/race';
-import { through } from '@/src/game/race/trail';
+import { through } from '@/src/game/race/way';
 import { AIR } from '@/src/landmarks/races/air';
 import { Bot, fly, load, plan } from '@/tests/sim/airbot.mjs';
 const [id, secs = '35', save] = process.argv.slice(2), c = AIR.find((q) => q.id === id), s = await boot({ radius: 320, settings: { life: 0 } }), W = s.world, L = layout(c), F = `${process.env.SIM_ROOT}/tests/sim/airplans.json`;

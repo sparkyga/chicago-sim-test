@@ -1,7 +1,7 @@
 // Where does the time go? Average speed, way flown, load and height by hand and skill.   node .v2/tools/plane/run.mjs .v2/tools/plane/why.mjs course
 import { boot } from '@/tests/sim/boot.mjs';
 import { layout } from '@/src/game/race';
-import { way } from '@/src/game/race/trail';
+import { way } from '@/src/game/race/way';
 import { AIR } from '@/src/landmarks/races/air';
 import { fly, HANDS, load, Person } from '@/tests/sim/airbot.mjs';
 const c = AIR.find((q) => q.id === (process.argv[2] ?? 'pylons')), s = await boot({ radius: 320, settings: { life: 0 } }), W = s.world, L = layout(c), path = way(W, L, c.start, (c.laps ?? 1) > 1); await load(s, c);

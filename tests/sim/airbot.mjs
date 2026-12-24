@@ -1,6 +1,6 @@
 // Flies air courses with a seaplane of its own, outside the game: a bot for medal times and ghosts, and made-up people for the question whether a course is fair.
 import { layout, crossing } from '../../src/game/race';
-import { through, way } from '../../src/game/race/trail';
+import { through, way } from '../../src/game/race/way';
 import { byId, Vehicle } from '../../src/game/vehicles';
 import { dice } from './boot.mjs';
 

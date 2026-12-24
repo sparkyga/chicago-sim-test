@@ -17,7 +17,7 @@ const { open } = require('../../../tests/browser/lib.cjs');
     window.pilot = (sec, stop) => { for (let t = 0; t < sec; t += 1 / 30) {
       const r = R.on, I = sim.input; if (!r) break;
       if (r.state === 'run' && r.v) {
-        const v = r.v, f = v.flight, n = r.plan.length, i = r.next % n, l = r.plan[i], p = r.marks.trail.path, loop = (r.course.laps ?? 1) > 1, ahead = -((v.x - l.x) * l.nx + (v.z - l.z) * l.nz);
+        const v = r.v, f = v.flight, n = r.plan.length, i = r.next % n, l = r.plan[i], p = r.marks.dots.path, loop = (r.course.laps ?? 1) > 1, ahead = -((v.x - l.x) * l.nx + (v.z - l.z) * l.nz);
         let k = 0, best = 1e9; p.forEach((q, j) => { if (q.gate === i) { const d = Math.hypot(q.x - v.x, q.z - v.z); if (d < best) { best = d; k = j; } } });
         let far = Math.max(28, f.v * 1.15); for (; far > 0 && (loop || k + 1 < p.length); k++) far -= Math.hypot(p[(k + 1) % p.length].x - p[k % p.length].x, p[(k + 1) % p.length].z - p[k % p.length].z);
         const q = p[k % p.length], yaw = Math.atan2(v.x - q.x, v.z - q.z), e = wrap(yaw - v.yaw), on = l.g.tint === 0xf0691e && ahead < 46 && ahead > -4;
@@ -39,7 +39,7 @@ const { open } = require('../../../tests/browser/lib.cjs');
       if (k === 'fly') sim.advance(0.4); else if (k === 'lights') { if (R.on.state === 'fly') pilot(3.2); pilot(1.6); }
       else if (/^[\d.]+$/.test(k)) await run((r) => r.state === 'run' && r.t >= +k); else if (k.startsWith('gate:')) await run((r) => r.next >= +k.slice(5)); else if (k.startsWith('jump:')) {
         const [, n, t] = k.split(':').map(Number); if (R.on.state !== 'run') await run((r) => r.state === 'run');
-        const r = R.on, v = r.v, i = (n - 1) % r.plan.length, p = r.marks.trail.path, end = p.map((q) => q.gate).lastIndexOf(i); let j = end, far = (t + 1.2) * 56;
+        const r = R.on, v = r.v, i = (n - 1) % r.plan.length, p = r.marks.dots.path, end = p.map((q) => q.gate).lastIndexOf(i); let j = end, far = (t + 1.2) * 56;
         for (; far > 0 && j > 0; j--) far -= Math.hypot(p[j].x - p[j - 1].x, p[j].z - p[j - 1].z);
         const q = p[j], u = p[Math.min(p.length - 1, j + 2)]; v.place(q.x, q.y, q.z, Math.atan2(q.x - u.x, q.z - u.z)); v.flight.launch(56); v.flight.hold = q.y; r.next = q.gate + (n - 1 - i); r.t = Math.max(r.t, n * 4); r.splits.length = 0; for (let e = 0; e < r.next; e++) r.splits.push(e * 4);
         Object.assign(sim.player, { x: q.x, y: q.y, z: q.z }); r.here(r.now); Object.assign(r.was, r.now); await load(); pilot(1.2); await load();

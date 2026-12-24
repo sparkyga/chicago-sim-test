@@ -6,7 +6,7 @@ import type { World } from '../../world/world';
 import { DISPLAY, M, PROP, paint, panel, solid, star } from '../art';
 import { free } from '../sites';
 import type { Line } from '../race';
-import { Trail } from './trail';
+import { Dots } from './way';
 
 /** Red cones stay on the right, green cans on the left, on every course: the shape says it as well as the colour. */
 export const RED = 0xe0281c, GREEN = 0x12934c, GOLD = 0xffc83a;
@@ -193,7 +193,7 @@ export class Marks {
   private gone: { l: Line; t: number; ok: boolean } | null = null;
   private t = 0;
   /** For aircraft: the dotted line. */
-  readonly trail: Trail | null = null; private air: boolean;
+  readonly dots: Dots | null = null; private air: boolean;
   /** How high waves lift what floats at a point, on courses that have them. */
   lift: (x: number, z: number) => number = () => 0;
 
@@ -218,7 +218,7 @@ export class Marks {
       m.castShadow = m.receiveShadow = true; m.frustumCulled = false; this.root.add(m); this.sets.push({ m, l });
     }
     if (this.posts.length || bulbs.i.length) this.halos = new Halos([...this.posts.flatMap((p) => [p.x, p.y + p.h, p.z]), ...bulbs.p], [...this.posts.flatMap((p) => (p.side < 0 ? C_GREEN : C_RED).toArray()), ...bulbs.c], [...this.posts.map((p) => p.gate), ...bulbs.i], [...this.posts.map(() => 0), ...bulbs.f]);
-    if (air) this.root.add((this.trail = new Trail(W, plan, air, laps > 1)).points);
+    if (air) this.root.add((this.dots = new Dots(W, plan, air, laps > 1)).points);
     for (const a of [this.left, this.right, this.ahead]) { a.visible = false; a.castShadow = false; }
     this.root.add(this.beams.mesh, this.curtains.mesh, this.left, this.right, this.ahead);
     if (this.halos) this.root.add(this.halos.points);
@@ -239,7 +239,7 @@ export class Marks {
   /** `next` counts gates within a lap, `after` is the one behind it or -1. `rise` grows from 0 to 1 while the marks come up. */
   update(dt: number, next: number, after: number, rise: number, wind: number, height: number, eye: THREE.Vector3, at?: { x: number; z: number }, hints = true) {
     this.t += dt;
-    if (at) this.trail?.update(dt, next, after, at.x, at.z, height, hints);
+    if (at) this.dots?.update(dt, next, after, at.x, at.z, height, hints);
     const { t, W } = this, A = this.wet ? 0.05 + 0.11 * Math.min(1, wind / 9) : 0, down = this.wet ? -3.2 * (1 - rise) ** 2 : 0;
     for (const { m, l } of this.sets) {
       l.forEach((p, i) => {
@@ -281,7 +281,7 @@ export class Marks {
 
   dispose() {
     this.root.removeFromParent();
-    this.beams.dispose(); this.curtains.dispose(); this.halos?.dispose(); this.trail?.dispose();
+    this.beams.dispose(); this.curtains.dispose(); this.halos?.dispose(); this.dots?.dispose();
     free(this.root);
   }
 }

@@ -26,8 +26,9 @@ export class Wake {
         float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
         void main() {
           float d = abs(q.x) * q.y, age = q.z, m = n(w * 1.7) * 0.6 + n(w * 4.3) * 0.4, big = n(w * 0.45);
-          // The middle goes from solid white to lace, then to nothing.
-          float mid = q.w * (1.0 + 0.35 * age), churn = smoothstep(mid, mid * 0.35, d) * smoothstep(0.30 + age * 0.13, 0.66 + age * 0.13, m + 0.35 * k + 0.25 * exp(-age * 2.5)) * exp(-age * 0.34);
+          // The middle goes from solid white to lace, bright threads around growing holes, then to nothing.
+          float mid = q.w * (1.0 + 0.35 * age), web = 1.0 - abs(2.0 * n(w * 1.55 + 1.3 * vec2(m, big)) - 1.0), body = 1.35 * exp(-age * 0.95), lace = smoothstep(0.52 + 0.07 * age, 1.0, web * 0.72 + m * 0.42);
+          float churn = smoothstep(mid, mid * 0.45, d + 0.55 * mid * (0.5 - m)) * min(1.0, body * (0.72 + 0.5 * m) + lace) * exp(-age * 0.30);
           float wide = 0.22 + 0.13 * age, arm = (1.0 - smoothstep(0.0, wide, abs(d - (q.y - wide - 0.1)))) * smoothstep(0.25, 0.75, m * 0.6 + big * 0.5 + 0.25 * k - age * 0.03) * exp(-age * 0.30) * smoothstep(0.05, 0.5, age);
           float a = max(churn * 0.92, arm * 0.75) * smoothstep(0.0, 0.25, k) * smoothstep(7.5, 5.5, age);
           if (a < 0.012) discard;

@@ -49,7 +49,7 @@ export class Panel {
   // ------------------------------------------------------------ the race --
   begin(r: Race) {
     show(this.top, false); show(this.card, false); show(this.delta, false); this.deltaT = 0;
-    show(this.lap, (r.course.laps ?? 1) > 1); show(this.other, !!r.rival); this.card.classList.remove('done');
+    show(this.lap, (r.course.laps ?? 1) > 1); show(this.other, !!r.rival); this.other.classList.toggle('gold', this.g.settings.raceAgainst === 'gold'); this.card.classList.remove('done');
   }
   end() { for (const e of [this.top, this.lampRow, this.arrow, this.card]) show(e, false); }
 
@@ -118,7 +118,7 @@ export class Panel {
       medals(c, m),
       el('p', 'racebest', [b === null ? `You have not ${DONE[c.kind]} it yet.` : `Your best: ${stamp(b)}${m ? `, ${MEDALS[m].toLowerCase()}` : ''}.`, shut ? 'Gold opens it the other way round.' : ''].filter(Boolean).join(' ')),
       this.can(c, 'best') || this.can(c, 'gold') ? row : '',
-      el('div', 'answers', this.act(H.name('KeyE', 'E'), 'Start', () => R.begin(c.id), 'go2'), other && !shut ? this.act(H.name('KeyV', 'N'), `${c.after ? 'The first way round' : 'The other way round'}: ${other.name}`, () => R.open(other.id)) : null, this.act(H.name('Backspace', 'Backspace'), 'Not now', () => R.close(), 'leave')));
+      el('div', 'answers', this.act(H.name('KeyE', 'E'), 'Start', () => R.begin(c.id), 'go2'), other && !shut ? this.act(H.name('KeyV', 'N'), c.after ? 'The first way round' : 'The other way round', () => R.open(other.id)) : null, this.act(H.name('Backspace', 'Backspace'), 'Not now', () => R.close(), 'leave')));
     this.cardAge = 0;
     show(this.card, true);
   }

@@ -1,78 +1,48 @@
 import * as THREE from 'three';
-import { U } from '../../render/materials';
-import type { World } from '../../world/world';
-import type { Line } from '../race';
+import { ROLLERS, U } from '../../render/materials';
+import type { Replay } from './ghost';
 
-const STEP = 11;
-export interface Way { x: number; y: number; z: number; /** Metres since the start of the lap. */ s: number; /** The gate it leads to. */ gate: number }
+const N = 24;
+/** Seconds of its way that a ghost draws behind itself. Whoever drives at the end of the ribbon is that far behind. */
+const TAIL = 1.6;
 
-/** Where a good run goes through a gate: near a single pylon, in the middle of anything else, and low where it may be low. */
-export function through(W: World, l: Line): [number, number, number] {
-  const k = l.g.line?.[0] ?? (l.mark === 'left' ? 12 : l.mark === 'right' ? -12 : 0), y = l.g.line?.[1] ?? (l.lo < -1e8 ? 6 : l.mark === 'ring' ? (l.lo + l.hi) / 2 : Math.max(l.lo + 4, Math.min(7, (l.lo + l.hi) / 2)));
-  return [l.x + l.rx * k, W.surface(l.x, l.z).y + y, l.z + l.rz * k];
-}
-
-/** A smooth way from the start through all gates of a lap, and on to the first one if it is flown again. `P` are the points it goes through, if not the usual ones. */
-export function way(W: World, plan: Line[], start: { x: number; z: number; yaw: number; y?: number }, loop: boolean, P = plan.map((l) => through(W, l))): Way[] {
-  const n = plan.length, out: Way[] = [], y0 = W.surface(start.x, start.z).y;
-  let s = 0;
-  for (let i = 0; i < n; i++) {
-    const last = i ? P[i - 1] : loop ? P[n - 1] : null, a: number[] = last ?? [start.x, y0 + (start.y ?? 2), start.z], b = P[i], next = P[i + 1] ?? (loop ? P[0] : null), before = i > 1 ? P[i - 2] : null;
-    const q = i ? plan[i - 1] : loop ? plan[n - 1] : { nx: -Math.sin(start.yaw), nz: -Math.cos(start.yaw) }, l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), up = (u: number[] | null, w: number[] | null) => (u && w ? ((w[1] - u[1]) / Math.max(60, Math.hypot(w[0] - u[0], w[2] - u[2]))) * l : 0);
-    const ta = [q.nx * l, up(before, b), q.nz * l], tb = [plan[i].nx * l, up(a, next), plan[i].nz * l], m = Math.max(2, Math.round(l / STEP));
-    let p = a;
-    for (let k = i ? 1 : 0; k <= m; k++) {
-      const t = k / m, t2 = t * t, t3 = t2 * t, h = [2 * t3 - 3 * t2 + 1, t3 - 2 * t2 + t, -2 * t3 + 3 * t2, t3 - t2], c = [0, 1, 2].map((e) => h[0] * a[e] + h[1] * ta[e] + h[2] * b[e] + h[3] * tb[e]);
-      c[1] = Math.max(c[1], W.surface(c[0], c[2]).y + 2.2);
-      s += Math.hypot(c[0] - p[0], c[1] - p[1], c[2] - p[2]); p = c;
-      out.push({ x: c[0], y: c[1], z: c[2], s, gate: i });
-    }
-  }
-  return out;
-}
-
-/** Small dots in the air that run ahead toward the next two gates, so that one always knows where a course goes on. One draw. */
+/** Where the ghost has just been, as a ribbon of light on the water or on the ground: the line it takes, and how far ahead it is. */
 export class Trail {
-  readonly points: THREE.Points;
-  readonly path: Way[];
-  private u = { uTime: U.uTime, uNight: U.uNight, uAt: { value: 0 }, uLap: { value: 1 }, uFar: { value: 1 }, uH: { value: 800 }, uShow: { value: 0 } };
-  /** Metres since the start of the lap at every gate. */
-  private at: number[];
-  private n: number;
+  readonly mesh: THREE.Mesh;
+  private p = new Float32Array(N * 6); private P = new THREE.BufferAttribute(this.p, 3); private x = new Float32Array(N); private y = new Float32Array(N); private z = new Float32Array(N);
+  private u: { uCol: { value: THREE.Color }; uA: { value: number }; uNight: { value: number }; uSwA: { value: THREE.Vector4 }; uSwB: { value: THREE.Vector4 }; uSwT: { value: number } };
 
-  constructor(W: World, plan: Line[], start: { x: number; z: number; yaw: number; y?: number }, private loop: boolean) {
-    const p = (this.path = way(W, plan, start, loop)), g = new THREE.BufferGeometry(); this.n = plan.length;
-    this.at = plan.map((_, i) => p.filter((q) => q.gate === i).at(-1)!.s);
-    g.setAttribute('position', new THREE.Float32BufferAttribute(p.flatMap((q) => [q.x, q.y, q.z]), 3)); g.setAttribute('s', new THREE.Float32BufferAttribute(p.map((q) => q.s), 1));
-    this.u.uLap.value = loop ? p.at(-1)!.s : 1e9;
-    this.points = new THREE.Points(g, new THREE.ShaderMaterial({
-      name: 'trail', transparent: true, depthWrite: false, uniforms: this.u,
-      vertexShader: `attribute float s; uniform float uTime, uAt, uLap, uFar, uH, uShow; varying float a; varying float b;
-        void main() {
-          vec4 p = viewMatrix * vec4(position, 1.0); float d = max(1.0, -p.z), q = s - uAt; if (q < -4.0) q += uLap;
-          float run = fract((uTime * 95.0 - s) / 120.0); b = smoothstep(0.86, 1.0, run);
-          a = uShow * smoothstep(8.0, 45.0, q) * (1.0 - smoothstep(uFar * 0.55, uFar, q)) * smoothstep(12.0, 34.0, d) * (0.62 + 0.38 * b);
-          gl_Position = projectionMatrix * p; gl_PointSize = clamp(uH * projectionMatrix[1][1] * (0.55 + 0.4 * b) / d, uH * 0.0085, uH * 0.03);
-          if (a < 0.01) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-        }`,
-      fragmentShader: `uniform float uNight; varying float a; varying float b; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; if (d > 1.0) discard; vec3 c = mix(vec3(0.62, 0.36, 0.0), mix(vec3(1.0, 0.74, 0.10), vec3(1.0, 0.98, 0.9), b * 0.8), smoothstep(0.92, 0.68, d)); gl_FragColor = vec4(c, a * smoothstep(1.0, 0.8, d));
+  constructor(color: number, private wet: boolean) {
+    const g = new THREE.BufferGeometry(), q = new Float32Array(N * 4), idx: number[] = [];
+    for (let i = 0; i < N; i++) { q[i * 4] = -1; q[i * 4 + 2] = 1; q[i * 4 + 1] = q[i * 4 + 3] = i / (N - 1); if (i) idx.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2, i * 2 - 1, i * 2 + 1); }
+    g.setAttribute('position', this.P); g.setAttribute('q', new THREE.BufferAttribute(q, 2)); g.setIndex(idx);
+    this.u = { uCol: { value: new THREE.Color(color) }, uA: { value: 0 }, uNight: U.uNight, uSwA: U.uSwA, uSwB: U.uSwB, uSwT: U.uSwT };
+    this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, uniforms: this.u,
+      vertexShader: `attribute vec2 q; varying vec3 v;${ROLLERS} void main() { vec4 p = modelMatrix * vec4(position, 1.0); ${wet ? 'p.y += rollers(p.xz).x;' : ''} v = vec3(q, smoothstep(7.0, 17.0, distance(cameraPosition, p.xyz))); gl_Position = projectionMatrix * viewMatrix * p; }`,
+      fragmentShader: `uniform vec3 uCol; uniform float uA, uNight; varying vec3 v; void main() { float x = abs(v.x), core = smoothstep(0.55, 0.2, x), a = uA * v.z * pow(1.0 - v.y, 0.6) * mix(0.55 * smoothstep(1.0, 0.6, x) + 0.4 * core, 0.30 * smoothstep(1.0, 0.5, x) + 0.55 * core, uNight); if (a < 0.01) discard;
+        gl_FragColor = vec4(mix(uCol, vec3(1.0), core * mix(0.12, 0.65, uNight)), a);
         #include <colorspace_fragment>
       }`,
     }));
-    this.points.frustumCulled = false; this.points.renderOrder = 12;
+    this.mesh.frustumCulled = false; this.mesh.renderOrder = 6; this.mesh.visible = false;
   }
-  /** `next` counts gates within a lap, `after` is the one behind it or -1; (x, z) is where the pilot is. */
-  update(dt: number, next: number, after: number, x: number, z: number, h: number, on: boolean) {
-    const { u, at, n, loop } = this;
-    u.uShow.value += ((on && next >= 0 ? 1 : 0) - u.uShow.value) * Math.min(1, dt * 3); u.uH.value = h;
-    this.points.visible = u.uShow.value > 0.01;
-    if (next < 0) return;
-    // How far along the way to the next gate one is: the closest point of that stretch.
-    let best = 1e9, s = next ? at[next - 1] : 0;
-    for (const p of this.path) if (p.gate === next) { const d = Math.hypot(p.x - x, p.z - z); if (d < best) { best = d; s = p.s; } }
-    u.uAt.value = s;
-    const to = after < 0 ? at[next] : after > next ? at[after] : loop ? at[n - 1] + at[after] : at[next];
-    u.uFar.value = Math.max(60, Math.min(460, to - s + 40));
+
+  /** The way up to second `t`. `level` gives the height of the water. */
+  show(run: Replay, t: number, a: number, level: (x: number, z: number) => number) {
+    this.mesh.visible = a > 0.01;
+    if (!this.mesh.visible) return;
+    this.u.uA.value = a;
+    const { x, y, z, p } = this;
+    for (let i = 0; i < N; i++) { const s = run.at(Math.max(0, t - (i / (N - 1)) * TAIL)); x[i] = s.x; z[i] = s.z; y[i] = s.y; }
+    const l = this.wet ? level(x[0], z[0]) + 0.07 : 0;
+    for (let i = 0, rx = 1, rz = 0; i < N; i++) {
+      const b = Math.max(0, i - 1), e = Math.min(N - 1, i + 1), dx = x[b] - x[e], dz = z[b] - z[e], d = Math.hypot(dx, dz), w = 0.8 - (0.45 * i) / N;
+      if (d > 0.02) { rx = -dz / d; rz = dx / d; } // standing still it stays as it was
+      const h = this.wet ? l : y[i] + 0.12;
+      p.set([x[i] - rx * w, h, z[i] - rz * w, x[i] + rx * w, h, z[i] + rz * w], i * 6);
+    }
+    this.P.needsUpdate = true;
   }
-  dispose() { this.points.removeFromParent(); this.points.geometry.dispose(); (this.points.material as THREE.Material).dispose(); }
+  dispose() { this.mesh.removeFromParent(); this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose(); }
 }

@@ -48,6 +48,9 @@ export const U = {
   uSwA: { value: new THREE.Vector4(0, 0, 0, 1) },
   uSwB: { value: new THREE.Vector4(1, 1, 0, 1) },
   uSwT: { value: 0 },
+  /** The open boat somebody is driving: from the world into its hull, and 1 while there is one. The lake is left out inside of it, or it would stand in the cockpit whenever the stern goes down. */
+  uHull: { value: new THREE.Matrix4() },
+  uAfloat: { value: 0 },
 };
 
 interface Patch {
@@ -156,8 +159,9 @@ export function waterMaterial() {
     vHead: 'attribute float cls;\nflat varying float vCls;',
     vNormal: 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);',
     vBegin: 'vCls = cls;',
-    fHead: `flat varying float vCls;\nuniform vec3 uPal[48];\nuniform vec2 uWind;\nuniform float uWaves;\n${WATER}`,
-    color: 'int k = int(vCls + 0.5);\nvec3 c = uPal[k];\nwater(c, glow, k, w, V, length(cameraPosition - vWP));\ndiffuseColor.rgb = c;',
+    fHead: `flat varying float vCls;\nuniform vec3 uPal[48];\nuniform vec2 uWind;\nuniform float uWaves;\nuniform mat4 uHull;\nuniform float uAfloat;\n${WATER}`,
+    // The inside of the motorboat in game/models.ts, seen from above; a little wider toward the rail.
+    color: 'if (uAfloat > 0.5) { vec3 h = (uHull * vec4(vWP, 1.0)).xyz; float u = h.x + 0.6; if (h.x > -2.69 && abs(h.z) < min(min(0.98 + u * 0.048, 0.98 - u * 0.065), min(1.22 - h.x * 0.318, 1.895 - h.x * 0.625)) + 0.2 * (h.y - 0.14)) discard; }\nint k = int(vCls + 0.5);\nvec3 c = uPal[k];\nwater(c, glow, k, w, V, length(cameraPosition - vWP));\ndiffuseColor.rgb = c;',
     glow: '',
   });
 }

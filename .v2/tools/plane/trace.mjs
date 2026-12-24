@@ -1,7 +1,7 @@
 // One flight as a table, ten lines a second.   node .v2/tools/plane/run.mjs .v2/tools/plane/trace.mjs course hand skill from to
 import { boot } from '@/tests/sim/boot.mjs';
 import { layout } from '@/src/game/race';
-import { way } from '@/src/game/race/trail';
+import { way } from '@/src/game/race/way';
 import { AIR } from '@/src/landmarks/races/air';
 import { fly, load, Person } from '@/tests/sim/airbot.mjs';
 const [id, hand, skill, a, b] = process.argv.slice(2), c = AIR.find((q) => q.id === id), s = await boot({ radius: 320, settings: { life: 0 } }), W = s.world, L = layout(c), path = way(W, L, c.start, (c.laps ?? 1) > 1); await load(s, c);

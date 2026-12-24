@@ -1,7 +1,7 @@
 // Is a course fair? Made-up people fly it with mouse, keys and thumb, new, fair and good.   node .v2/tools/plane/run.mjs .v2/tools/plane/people.mjs course [seeds]
 import { boot } from '@/tests/sim/boot.mjs';
 import { layout } from '@/src/game/race';
-import { way } from '@/src/game/race/trail';
+import { way } from '@/src/game/race/way';
 import { AIR } from '@/src/landmarks/races/air';
 import { fly, HANDS, load, Person, SKILLS, snags } from '@/tests/sim/airbot.mjs';
 const [id, seeds = '8'] = process.argv.slice(2), c = AIR.find((q) => q.id === id), s = await boot({ radius: 320, settings: { life: 0 } }), W = s.world, L = layout(c), n = L.length;

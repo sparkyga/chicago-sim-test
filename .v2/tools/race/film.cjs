@@ -13,7 +13,7 @@ const { writeFileSync } = require('fs'), { open } = require('../../../tests/brow
     window.pilot = (sec, stop) => { for (let t = 0; t < sec; t += 1 / 60) {
       const r = R.on, I = sim.input; if (!r) break;
       if (r.state === 'run' && r.v?.hull) { if (bot.r !== r || r.t < bot.t) bot.p = new bot.Pilot(r.course, bot.lines[r.course.id]); bot.r = r; bot.t = r.t; r.v.auto = bot.p.drive(r.v, 1 / 60, r.next); }
-      I.set('KeyW', r.state === 'lights' ? r.lamps === 3 && r.clock > 2.95 : r.state === 'run');
+      I.set('KeyW', r.state === 'lights' ? r.lamps === 3 && r.left < 0.15 : r.state === 'run');
       sim.advance(1 / 60); if (stop?.(r)) break; } };
     window.settle = async () => { for (let i = 0; i < 3000 && (!g.settled || !sim.world.isReady(sim.player.x, sim.player.z, sim.world.radius) || !g.sites.ready(sim.player.x, sim.player.z)); i++) { sim.advance(1 / 60); await new Promise((r) => setTimeout(r, 5)); } };
   }, JSON.parse(require('fs').readFileSync(`${__dirname}/../../../tests/sim/lines.json`)));

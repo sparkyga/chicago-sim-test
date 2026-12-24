@@ -38,7 +38,15 @@ export function pages(g: Game, R: Races) {
 
   // The course on the maps while it is raced, or while its card is open. The next gate comes first.
   let kept: { c: Course; next: number; t: Trace } | null = null;
-  g.marks.push({ id: 'races', title: 'Races', pins: () => R.pins(), line() {
+  const ghost = { x: 0, z: 0, name: 'Ghost', sub: '', icon: 'dot' as const, color: '' };
+  const pins = () => {
+    const r = R.on, all = R.pins();
+    if (!r?.rival || r.state !== 'run') return all;
+    const gold = g.settings.raceAgainst === 'gold';
+    ghost.x = r.pale.x; ghost.z = r.pale.z; ghost.color = gold ? '#ff8a00' : '#8a3ffc'; ghost.sub = gold ? 'The next medal' : 'Your best run';
+    return [...all, ghost];
+  };
+  g.marks.push({ id: 'races', title: 'Races', pins, line() {
     const c = R.on?.course ?? R.card?.c, next = R.on ? R.on.next : 0;
     if (!c || (R.on && R.on.state === 'over')) return null;
     if (kept?.c !== c || kept.next !== next) {
