@@ -11,7 +11,7 @@ import { arrow, BLUE, BODY, cars, DISPLAY, halo, INK, mark, PAPER, parts, pin, q
 /** Something on the map one can point at. `dx` and `dy` are pixels from its spot to the middle of its sign. */
 interface Spot { x: number; z: number; dx?: number; dy?: number; r: number; name: string; place?: Place; quest?: Quest; mark?: Mark; station?: Station; saved?: Saved }
 /** What the card is about. */
-type Sel = Pin & { quest?: Quest; mark?: Mark; station?: Station };
+type Sel = Pin & { quest?: Quest; mark?: Mark; station?: Station; /** Something to say about a pin that is not where one pointed. */ note?: string };
 
 const BLOCK = 201.17, LAYERS = 'M12 4 3 9l9 5 9-5-9-5zM3.5 13.5 12 18.3l8.5-4.8', RULER = 'M3.8 15.6 15.6 3.8l4.6 4.6L8.4 20.2zM7.1 12.3l2 2M10 9.4l2.8 2.8M12.9 6.5l2 2', MINE = 'M6.5 4h11v16L12 15.8 6.5 20z';
 const same = (a: { x: number; z: number } | null, b: { x: number; z: number } | null, r = 2) => !!a && !!b && Math.hypot(a.x - b.x, a.z - b.z) < r;
@@ -144,7 +144,7 @@ export class MapView {
     show(this.card, !!s);
     show(this.here, !s && !this.ruler && !!this.here.textContent);
     if (!s) return;
-    const p = s.place ? PLACES.find((q) => q.id === s.place) : undefined, pinned = this.saved, w = this.m.waypoint(), no = this.m.stuck(), hood = this.atlas.hoodAt(s.x, s.z)?.name, at = this.atlas.describe(s.x, s.z), more = s.quest ? s.quest.what : s.mark ? s.mark.what : p?.b;
+    const p = s.place ? PLACES.find((q) => q.id === s.place) : undefined, pinned = this.saved, w = this.m.waypoint(), no = this.m.stuck(), hood = this.atlas.hoodAt(s.x, s.z)?.name, at = this.atlas.describe(s.x, s.z), more = s.quest ? s.quest.what : s.mark ? s.mark.what : p?.b ?? s.note;
     show(this.title, !pinned); show(this.name, !!pinned); show(this.tints, !!pinned);
     text(this.title, s.label);
     if (pinned) { if (this.name !== document.activeElement) this.name.value = pinned.label; this.name.classList.toggle('longname', pinned.label.length > 21); [...this.tints.children].forEach((b, i) => b.setAttribute('aria-pressed', String(TINTS[i] === pinned.color))); }
@@ -249,8 +249,10 @@ export class MapView {
     const q = this.pickAt(px, py, reach);
     if (this.ruler) { this.ruler.push(q ? [q.x, q.z] : this.world(px, py)); this.gauge(); this.paint(); return; }
     if (q) { this.pick({ x: q.x, z: q.z, label: q.saved?.label ?? q.quest?.name ?? q.name, place: q.place?.id ?? q.saved?.place, quest: q.quest, mark: q.mark, station: q.station }); return; }
-    const [x, z] = this.base.world.clampToPlay(...this.world(px, py));
-    this.pick({ x, z, label: this.atlas.describe(x, z).split(',')[0] || (this.base.world.classAt(x, z) === C.LAKE ? 'Lake Michigan' : 'Dropped pin') });
+    // A pin beyond the edge falls on the nearest spot on this side, and the card says so.
+    const W = this.base.world, [u, w] = this.world(px, py), [x, z] = W.clampToPlay(u, w), wet = W.classAt(x, z) === C.LAKE;
+    const note = Math.hypot(u - x, w - z) < 15 ? undefined : wet ? 'That is past the buoys, where the map ends. This is as far as it goes.' : 'That is past the road works, where the map ends. This is the nearest spot on this side.';
+    this.pick({ x, z, label: this.atlas.describe(x, z).split(',')[0] || (wet ? 'Lake Michigan' : 'Dropped pin'), note });
   }
 
   private events() {
@@ -303,9 +305,11 @@ export class MapView {
     this.list.replaceChildren(...groups.flatMap((g) => [
       ...(g.title ? [el('li', 'head', el('span', '', g.title), g.title === 'Last places' ? button('Clear', () => { this.m.finder.forgetLast(); this.showhits(); }, 'quiet') : null)] : []),
       ...g.hits.map((h) => { const i = n++, b = button('', () => this.take(h), i === this.hi ? 'on' : ''); if (h.kind) { const s = swatch(SIGN[h.kind].slice(3)); if (h.color) s.style.setProperty('--c', h.color); b.append(s); } b.append(el('b', '', h.label), el('span', '', h.sub)); return el('li', '', b); }),
-    ]), ...(this.rows.length ? [] : [el('li', 'none', 'Nothing by that name inside the map')]));
+    ]), ...(this.rows.length ? [] : [el('li', 'none', this.outside(this.find.value))]));
     this.list.querySelector('.on')?.scrollIntoView({ block: 'nearest' });
   }
+  /** Why a search found nothing. */
+  private outside(t: string) { const h = this.atlas.search(t, PLACES, () => true)[0]; return h ? `${h.label} is past the road works, where the map ends` : 'Nothing by that name on the map'; }
   private take(h: Hit) { this.hidehits(); this.find.value = h.kind ? '' : h.label; this.select({ x: h.x, z: h.z, label: h.label, place: h.id }, 0.9); this.goBtn.focus({ preventScroll: true }); }
 
   // --------------------------------------------------------------- drawing --
@@ -321,7 +325,7 @@ export class MapView {
     const s = this.s, X = (x: number) => (x - this.cx) * s + W / 2, Z = (z: number) => (z - this.cz) * s + H / 2;
     let c = this.c;
     c.setTransform(1, 0, 0, 1, 0, 0);
-    this.base.draw(c, W * k, H * k, this.cx, this.cz, s * k);
+    this.base.draw(c, W * k, H * k, this.cx, this.cz, s * k, k);
     c.setTransform(k, 0, 0, k, 0, 0);
     const ring = (r: ArrayLike<number>) => { for (let i = 0; i < r.length; i += 2) if (i) c.lineTo(X(r[i]), Z(r[i + 1])); else c.moveTo(X(r[0]), Z(r[1])); c.closePath(); };
 
@@ -330,9 +334,6 @@ export class MapView {
     c.setLineDash([6, 5]); c.lineWidth = 1.2; c.strokeStyle = '#17252f55';
     for (const h of this.atlas.hoods) { c.beginPath(); h.rings.forEach(ring); c.stroke(); }
     c.setLineDash([]);
-    // Outside the playable area.
-    c.beginPath(); c.rect(-5, -5, W + 10, H + 10); ring(this.base.world.play); c.fillStyle = '#eef0eb80'; c.fill('evenodd');
-    c.beginPath(); ring(this.base.world.play); c.strokeStyle = RED; c.lineWidth = 2; c.stroke();
     if (on('trains')) trains(c, this.atlas, X, Z, Math.max(1.6, Math.min(4, s * 5)));
 
     const taken: [number, number, number, number][] = [], free = (x: number, y: number, w: number, h: number) => { if (taken.some((t) => x < t[2] && x + w > t[0] && y < t[3] && y + h > t[1])) return false; taken.push([x, y, x + w, y + h]); return true; };
@@ -467,7 +468,7 @@ export class MapView {
         const ux = (bx - ax) / L, uy = (by - ay) / L;
         for (let d = Math.max(w / 2, 340 - run + w / 2); d + w / 2 <= L; d += 60) {
           const x = ax + ux * d, y = ay + uy * d, ew = Math.abs(ux) * w + 12, eh = Math.abs(uy) * w + 12;
-          if (x < 20 || y < 20 || x > W - 20 || y > H - 20 || !free(x - ew / 2, y - eh / 2, ew, eh)) continue;
+          if (x < 20 || y < 20 || x > W - 20 || y > H - 20 || !this.base.world.inPlay(...this.world(x, y)) || !free(x - ew / 2, y - eh / 2, ew, eh)) continue;
           let a = Math.atan2(uy, ux);
           if (a > Math.PI / 2 + 0.01) a -= Math.PI; else if (a < -Math.PI / 2 + 0.01) a += Math.PI;
           c.save(); c.translate(x, y); c.rotate(a); halo(c, n, 0, 1, 'center', '#3c4a53', 3); c.restore();

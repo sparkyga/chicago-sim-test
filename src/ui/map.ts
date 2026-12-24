@@ -74,8 +74,18 @@ export class MapBase {
     return e;
   }
 
-  /** Draw the map centred on (cx, cz) with s pixels per metre. `turned`: the canvas is, so tiles have to overlap or their edges would show. */
-  draw(c: CanvasRenderingContext2D, W: number, H: number, cx: number, cz: number, s: number, turned = false) {
+  /** Draw the map centred on (cx, cz) with s pixels per metre, `k` pixels to a point of the screen. What lies past the road works is faded. `turned`: the canvas is, so
+   *  tiles have to overlap or their edges would show. */
+  draw(c: CanvasRenderingContext2D, W: number, H: number, cx: number, cz: number, s: number, k = 1, turned = false) {
+    this.ground(c, W, H, cx, cz, s, turned);
+    const p = this.world.play, X = (x: number) => (x - cx) * s + W / 2, Z = (z: number) => (z - cz) * s + H / 2, ring = () => { for (let i = 0; i < p.length; i += 2) c.lineTo(X(p[i]), Z(p[i + 1])); c.closePath(); };
+    c.save();
+    c.beginPath(); c.rect(-9, -9, W + 18, H + 18); c.moveTo(X(p[0]), Z(p[1])); ring(); c.fillStyle = '#e9e5dab4'; c.fill('evenodd');
+    // The line looks like what stands there: orange and white, quietly.
+    c.lineJoin = 'round'; c.beginPath(); ring(); c.strokeStyle = '#fffc'; c.lineWidth = 3.6 * k; c.stroke(); c.setLineDash([5 * k, 4 * k]); c.strokeStyle = '#d9762b'; c.lineWidth = 2 * k; c.stroke();
+    c.restore();
+  }
+  private ground(c: CanvasRenderingContext2D, W: number, H: number, cx: number, cz: number, s: number, turned: boolean) {
     const { x0, z0 } = this.world.man, { w, h, res } = this.world.man.overview, X = (x: number) => (x - cx) * s + W / 2, Z = (z: number) => (z - cz) * s + H / 2;
     c.fillStyle = '#e4dccb';
     c.fillRect(0, 0, W, H);
@@ -250,7 +260,7 @@ export class MiniMap {
     // Ground and lines turn with the canvas. What stands on it stays upright.
     c.setTransform(1, 0, 0, 1, 0, 0);
     if (a) { c.translate(h, h); c.rotate(a); c.translate(-R / 2, -R / 2); } else c.translate((S - R) / 2, (S - R) / 2);
-    this.base.draw(c, R, R, p.x, p.z, s, !!a);
+    this.base.draw(c, R, R, p.x, p.z, s, k, !!a);
     if (on('trains')) { trains(c, this.atlas, X, Z, k * 2.2); cars(c, rails, X, Z, k * 3.4); }
     for (const l of m.marks()) if (on(l.id)) { const t = l.line?.(); if (t) trace(c, t, X, Z, 2 * k); }
     if (on('route')) route(c, m, X, Z, 3.2 * k);
