@@ -62,7 +62,7 @@ for (const p of PLACES) {
 
   // Running about without any plan, everywhere, for five minutes: one always gets on.
   { const R = new Round(W, p, [0, 0], rnd), m = R.me; let a = 0, n = 0, still = 0, worst = 0, vaults = 0, was = 'run', x = m.x, z = m.z; for (let i = 0; i < 18000; i++) { if (n-- <= 0) { a = rnd() * 6.2832; n = 20 + rnd() * 90; } m.step(1 / 60, cos(a), Math.sin(a)); if (m.doing === 'vault' && was !== 'vault') vaults++; was = m.doing; if (hypot(m.x - x, m.z - z) > 0.8) { x = m.x; z = m.z; still = 0; } else worst = max(worst, still += 1 / 60); }
-    t.ok(worst < 6 && !W.collision.blocked(m.x, m.z, m.y + 0.8, m.y + 1.6), `five minutes of running about: never longer than ${f1(worst)} s in one place, ${vaults} jumps over cars`); }
+    t.ok(worst < 6 && (p.park ? !R.block.cars.length : vaults > 2 && R.block.cars.length > 7 && R.block.cars.every((c) => c.cabin && c.top > c.hood + 0.4)) && !W.collision.blocked(m.x, m.z, m.y + 0.8, m.y + 1.6), `five minutes of running about: never longer than ${f1(worst)} s in one place, ${vaults} jumps over ${R.block.cars.length} cars`); }
 }
 
 // Two hedges on Sheffield Avenue leave half a metre between them, too little for anybody. Whoever runs into that from either end comes out again on the side where it goes on.
