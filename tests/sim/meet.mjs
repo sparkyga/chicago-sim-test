@@ -42,6 +42,8 @@ export async function meet(title, all, radius = 200) {
     },
   };
   /** What is left over when nothing should be. */
+  /** Places come and go with the ground around the street, which is their own business. */
+  const things = () => { const own = new Set([...G.sites.live.values()].map((b) => b.root)); return scene.children.filter((o) => !own.has(o)).length; };
   const left = (kids) => {
     const l = [], f = W.floor(P.x, P.z, P.y + 0.6), q = [P.x, P.z, P.y];
     if (G.act) l.push('still busy');
@@ -52,7 +54,7 @@ export async function meet(title, all, radius = 200) {
     if (Math.abs(s.stage.zoom) > 0.5) l.push(`zoomed by ${s.stage.zoom.toFixed(1)}`);
     if (!G.avatar.root.visible) l.push('nobody there');
     if (G.avatar.carrying) l.push('something in the hands');
-    if (scene.children.length > kids) l.push(`${scene.children.length - kids} more things in the scene`);
+    if (things() > kids) l.push(`${things() - kids} more things in the scene`);
     let best = 0;
     for (let i = 0; i < 4 && best < 0.5; i++) { [P.x, P.z, P.y] = q; P.vx = P.vy = P.vz = 0; P.yaw = i * 1.571; s.hold(['KeyW'], 0.7); best = Math.max(best, Math.hypot(P.x - q[0], P.z - q[1])); }
     if (best < 0.5) l.push(`cannot walk (${best.toFixed(1)} m)`);
@@ -73,7 +75,7 @@ export async function meet(title, all, radius = 200) {
         step = 'after'; await home();
         const l = left(kids);
         if (l.length) gone.push(`${name} after ${way}: ${l.join(', ')}`);
-        kids = Math.min(kids, scene.children.length); log(name, way, `${Date.now() - t0} ms`);
+        kids = Math.min(kids, things()); log(name, way, `${Date.now() - t0} ms`);
       } catch (e) { fails.push(`${name}, ${way}, ${step}: ${e.message.slice(0, 160)}`); back(); await home(); }
     }
   }
