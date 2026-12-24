@@ -8,7 +8,7 @@ import { lampAt } from './places';
 
 /** The planting of the trail as the photographs show it: low flowers and grasses along the lanes, shrubs behind them, the tall ones
  *  at the railing. All of it is low-poly and follows the season; only the junipers stay green. */
-const Q = Math.PI / 2, LEAF = [0x6a7f3b, 0x57702f, 0x7f8d45, 0x4f6a34, 0x8a9150, 0x73803a], REED = [0xa39c5c, 0x8f9853, 0xb3a266, 0x7f8f4a], BLOOM = [0xc977a2, 0xe6b43a, 0x8878bd, 0xb5425a, 0xe9e4d3, 0xe08a3c];
+const Q = Math.PI / 2, LEAF = [0x6a7f3b, 0x57702f, 0x7f8d45, 0x4f6a34, 0x8a9150, 0x73803a], REED = [0xa39c5c, 0x8f9853, 0xb3a266, 0x7f8f4a], STRAW = [0xb59a68, 0xa38a5c, 0xc2a877], BLOOM = [0xc977a2, 0xe6b43a, 0x8878bd, 0xb5425a, 0xe9e4d3, 0xe08a3c];
 type Rnd = () => number;
 const dice = (seed: number): Rnd => { let r = (Math.abs(Math.round(seed)) * 7919 + 13) % 2147483647 || 7; return () => (r = (r * 16807) % 2147483647) / 2147483647; };
 
@@ -22,14 +22,20 @@ function bush(D: Shape, x: number, y: number, z: number, h: number, r: Rnd, code
   const n = h > 1.2 ? 4 : h > 0.85 ? 3 : h > 0.6 ? 2 : 1, a = r() * 6.3, c = tint ?? LEAF[Math.floor(r() * LEAF.length)];
   for (let i = 0; i < n; i++) { const b = a + (i / n) * 6.3, q = n > 1 ? h * (0.2 + r() * 0.12) : 0, s = h * (n > 2 ? 0.3 : 0.38) * (0.9 + r() * 0.3); lump(D, x + Math.cos(b) * q, y - 0.05, z + Math.sin(b) * q, s, h * (i ? 0.6 + r() * 0.3 : 1), r, c + (i % 2 ? 0 : 0x080a04), code); }
 }
+/** The same bush without its leaves: twigs that fan out from the ground. */
+function twigs(D: Shape, x: number, y: number, z: number, h: number, r: Rnd) {
+  const n = 7 + Math.round(h * 5), a0 = r() * 6.3, c = [0x6d5140, 0x7c5f49, 0x5d4a3e][Math.floor(r() * 3)];
+  for (let i = 0; i < n; i++) { const a = a0 + i * 2.4, l = h * (0.1 + ((i * 7) % 6) * 0.075), t = h * (0.7 + ((i * 5) % 4) * 0.1), s = Math.sin(a) * 0.016, q = Math.cos(a) * 0.016, m = [x + Math.cos(a) * l * 0.35, y + t * 0.5, z + Math.sin(a) * l * 0.35]; D.quad([x + s, y - 0.05, z - q], [x - s, y - 0.05, z + q], [m[0] - s, m[1], m[2] + q], [m[0] + s, m[1], m[2] - q], c, M.FABRIC, true); for (const e of [0, 0.9, -0.8]) { const b = a + e; D.quad([m[0] + s, m[1], m[2] - q], [m[0] - s, m[1], m[2] + q], [x + Math.cos(b) * l * (e ? 1.15 : 1), y + t * (e ? 0.86 : 1), z + Math.sin(b) * l * (e ? 1.15 : 1)], [x + Math.cos(b) * l * (e ? 1.15 : 1), y + t * (e ? 0.86 : 1), z + Math.sin(b) * l * (e ? 1.15 : 1)], c, M.FABRIC, true); } }
+}
 /** A clump of grass, blades leaning out from the middle. */
 function tuft(D: Shape, x: number, y: number, z: number, h: number, r: Rnd, c = REED[Math.floor(r() * REED.length)], n = 9) {
   const a0 = r() * 6.3; for (let i = 0; i < n; i++) { const a = a0 + i * 2.4, l = h * (0.12 + ((i * 7) % 5) * 0.09), t = h * (0.72 + ((i * 3) % 5) * 0.08), s = Math.sin(a) * 0.035, q = Math.cos(a) * 0.035; D.quad([x + s, y - 0.05, z - q], [x - s, y - 0.05, z + q], [x + Math.cos(a) * l, y + t, z + Math.sin(a) * l], [x + Math.cos(a) * l, y + t, z + Math.sin(a) * l], c, M.FABRIC, true); }
 }
 /** Flowers of one kind, a few heads on thin stems over leaves near the ground. */
 function flowers(D: Shape, x: number, y: number, z: number, h: number, r: Rnd, on: boolean) {
+  if (!on) { twigs(D, x, y, z, h * 0.8, r); return; }
   const c = BLOOM[Math.floor(r() * BLOOM.length)], n = 4 + Math.floor(r() * 3); lump(D, x, y - 0.03, z, 0.32, 0.3, r, 0x5f7a38, M.IVY);
-  if (on) for (let i = 0; i < n; i++) { const a = i * 2.4 + r(), d = 0.1 + r() * 0.24, u = x + Math.cos(a) * d, v = z + Math.sin(a) * d, t = y + h * (0.65 + r() * 0.35), s = 0.055 + r() * 0.03; D.quad([u - 0.008, y, v], [u + 0.008, y, v], [u + 0.008, t, v], [u - 0.008, t, v], 0x5f7a38, 0, true); D.quad([u - s, t, v], [u, t + 0.02, v + s], [u + s, t, v], [u, t + 0.02, v - s], c, 0, true); D.quad([u - s, t, v], [u, t - s * 0.7, v], [u + s, t, v], [u, t + s * 0.9, v], c, 0, true); D.quad([u, t, v - s], [u, t - s * 0.7, v], [u, t, v + s], [u, t + s * 0.9, v], c, 0, true); }
+  for (let i = 0; i < n; i++) { const a = i * 2.4 + r(), d = 0.1 + r() * 0.24, u = x + Math.cos(a) * d, v = z + Math.sin(a) * d, t = y + h * (0.65 + r() * 0.35), s = 0.055 + r() * 0.03; D.quad([u - 0.008, y, v], [u + 0.008, y, v], [u + 0.008, t, v], [u - 0.008, t, v], 0x5f7a38, 0, true); D.quad([u - s, t, v], [u, t + 0.02, v + s], [u + s, t, v], [u, t + 0.02, v - s], c, 0, true); D.quad([u - s, t, v], [u, t - s * 0.7, v], [u + s, t, v], [u, t + s * 0.9, v], c, 0, true); D.quad([u, t, v - s], [u, t - s * 0.7, v], [u, t, v + s], [u, t + s * 0.9, v], c, 0, true); }
 }
 
 /** Lamps, all on one side of a stretch, so that they stand in a row like in the pictures. */
@@ -41,19 +47,22 @@ const WAYS: typeof BARE = [[-2723.6, -2718.4, -1], [-2711, -2706.4, -1], [-2708.
 
 export const garden = (x0: number, x1: number) => (k: Kit) => {
   const p = flatPlace(k), D = p.draw, on = warm(), r = dice(x0), split = (x: number) => SPLITS.some((s) => x > s[1][0] - 1 && x < s[s.length - 2][0] + 1);
+  // Without leaves a shrub is a bunch of twigs and the grasses are straw; only the junipers stay as they are.
+  const shrub = (q: readonly number[], h: number, green = false) => { const [x, y, z] = q; if (green) bush(D, x, y, z, h, r, M.FOLIAGE, 0x3f5a38); else if (on) bush(D, x, y, z, h, r); else twigs(D, x, y, z, h, r); };
+  const grass = (q: readonly number[], h: number, n?: number) => { const [x, y, z] = q; tuft(D, x, y, z, h, r, on ? undefined : STRAW[Math.floor(r() * 3)], n); };
   for (const side of [-1, 1] as const) for (let x = Math.max(WEST + 2, x0) + r(); x < Math.min(EAST - 1, x1); x += 0.62 + r() * 0.5) {
     const run = sideAt(side, x); if (run.kind === 'deck' || run.kind === 'gate' || bridgeAt(x) || split(x) || BARE.some(([a, b, s]) => s === side && x > a && x < b)) continue;
     const m = midZ(x), wide = Math.abs((side < 0 ? northZ(x) : southZ(x)) - m) - 0.62, room = wide - EDGE; if (room < 0.4) continue;
     const t = r(), o = EDGE + 0.3 + t * (room - 0.2), [u, w] = dirAt(x), X = x - w * side * o, Z = m + u * side * o, y = pathY(x) + 0.03 + 0.1 * t, L = [X - k.x, y - k.y, Z - k.z] as const, q = r();
     // Drifts: the same kind comes in groups of some metres.
     const drift = dice(Math.floor(x / 7) * 3 + (side > 0 ? 1 : 0) + (t < 0.45 ? 0 : 50))();
-    if (t < 0.45) { if (drift < 0.36) tuft(D, ...L, 0.45 + q * 0.35, r); else if (drift < 0.8) flowers(D, ...L, 0.5 + q * 0.4, r, on); else bush(D, ...L, 0.4 + q * 0.25, r); }
-    else if (drift < 0.16) bush(D, ...L, 0.7 + q * 0.5, r, M.FOLIAGE, 0x3f5a38); else if (drift < 0.72) bush(D, ...L, (0.65 + q * 0.6) * (t > 0.7 ? 1.25 : 0.85), r); else tuft(D, ...L, 0.9 + q * 0.5, r, undefined, 11);
+    if (t < 0.45) { if (drift < 0.36) grass(L, 0.45 + q * 0.35); else if (drift < 0.8) flowers(D, ...L, 0.5 + q * 0.4, r, on); else shrub(L, 0.4 + q * 0.25); }
+    else if (drift < 0.16) shrub(L, 0.7 + q * 0.5, true); else if (drift < 0.72) shrub(L, (0.65 + q * 0.6) * (t > 0.7 ? 1.25 : 0.85)); else grass(L, 0.9 + q * 0.5, 11);
   }
   // Shrubs on the open slopes, not where a path or stairs come up.
   for (const run of [...NORTH, ...SOUTH]) if (run.kind === 'open') for (let x = Math.max(x0, run.p[0][0] + 0.8); x < Math.min(x1, run.p[run.p.length - 1][0] - 0.8); x += 0.9 + r() * 0.8) {
     const e = slope(k, run, x), t = 0.12 + r() * 0.72; if (e.d < 2 || WAYS.some(([a, b, s]) => s === run.side && x > a && x < b)) continue;
-    const q = e.top.map((v, i) => v + (e.foot[i] - v) * t), c = dice(Math.floor(x / 6) * 5 + run.side)(); if (c < 0.3) tuft(D, q[0] - k.x, q[1] - k.y, q[2] - k.z, 0.8 + r() * 0.5, r, undefined, 11); else bush(D, q[0] - k.x, q[1] - k.y, q[2] - k.z, 0.7 + r() * 0.8, r, c > 0.85 ? M.FOLIAGE : M.IVY, c > 0.85 ? 0x3f5a38 : undefined);
+    const q = e.top.map((v, i) => v + (e.foot[i] - v) * t - [k.x, k.y, k.z][i]), c = dice(Math.floor(x / 6) * 5 + run.side)(); if (c < 0.3) grass(q, 0.8 + r() * 0.5, 11); else shrub(q, 0.7 + r() * 0.8, c > 0.85);
   }
   for (let x = Math.ceil(x0 / 26) * 26; x < x1; x += 26) if (x > WEST + 4 && x < EAST - 6 && !bridgeAt(x) && !split(x)) { const s = SOUTHERN(x) ? 1 : -1; if (sideAt(s, x).kind !== 'gate') lampAt(k, x, s); }
 };
