@@ -282,6 +282,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   ww = min(ww, cw - (tower ? 0.12 : 0.36));
   float iu = floor(u / cw), fu = u - (iu + 0.5) * cw;
   if (n > 3.5 && kind == 2 && (st > 1.5 && st < 6.5 && win < 4 || st > 9.5 && st < 10.5) && mod(min(iu, n - 1.0 - iu), 2.0) > 0.5 && fract(sd * 0.31) < 0.62) { ww *= win == 1 || win == 2 ? 0.5 : 0.62; m2 = 1.0; if (win == 2) win = 0; } // kitchens and baths have narrow ones
+  if (side && st > 0.5 && st < 6.5 && !bay && n > 1.5) { float r = h21(vec2(iu * 1.7 + 3.0, sd + floor(L))); if (r < 0.27) { ww *= 0.62; s0 += 0.5; m2 = 1.0; } else if (r > 0.87) skip = 1.0; } // backs and sides: baths and stairs lie over each other, with narrow windows or none
   float iv = floor((v - base) / fh), fv = v - base - iv * fh;
   float lo = min(s0, fh * 0.32), hi = fh - min(s1, fh * 0.2), a = ww * 0.5;
   if (!tower && !tall_ && st < 6.5) hi = min(hi, lo + 2.25); else if (store) hi = min(hi, side ? lo + 1.4 : 3.2);

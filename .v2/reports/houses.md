@@ -18,6 +18,7 @@ All 52,000 ordinary buildings are dressed anew, by rule and in the same flat, lo
 - Walls of a chunk have two materials now (`[homes, shops and big buildings]`), so `mesh.material` is a list there.
 - `World.warm` gets the wall programs ready while the map loads; walls show and `isReady` says yes only then.
 - `steps` from `buildProps` is as before (six numbers); new are `pads`, floors of porches one can stand on (nine numbers).
+- **For the merge with `street`:** its `doors` list is already here, with the same four numbers and the same names (`buildProps(…, steps, doors, pads)`, `Chunk.doors`), for the new doors of houses, shops (`shopDoors` in `look.ts`), stores and schools. In a conflict take this side for `houseTrim` (now `houseTrim.ts`), for the wall shader (now `walls.ts`; the door that `street` drew into the shopfront is not needed any more) and for `palette.ts` above `PAINT`; take theirs for everything about cars, lamps and signals.
 - `uFest` (materials.ts): 1 from October 12 to November 2, 2 from December 1 to January 7, by the game's date.
 
 ## Decisions
@@ -31,16 +32,34 @@ All 52,000 ordinary buildings are dressed anew, by rule and in the same flat, lo
 
 ## Cost
 
-TESTS_AND_COST
+Measured against V1 (commit 5a36bfc). Walls, roofs, trim and all props of the 20 chunks with most buildings:
+
+| | V1 | now |
+|---|---|---|
+| triangles | 426,340 | 551,519 (+29.4 %; with the ground about +21 %) |
+| time to build, Node | 8.0 ms | 12 ms a chunk |
+| time in the worker, browser | 31 ms | 50 ms a chunk (82 chunks, this machine) |
+| memory | 1,127 KB | 1,537 KB a chunk |
+| street views (5 places, 420 m) | 152 to 204 calls, 1.9 to 2.5 M triangles | 142 to 197 calls, 1.9 to 2.5 M |
+| wall shader, operations | 2,771 | 6,364 for homes, 10,615 for shops and big buildings |
+| walls alone, software renderer | 71 ms (row of houses) | 93 ms |
+
+`houses.bin` adds 336 KB to the download. The first version of the shader had 18,255 operations in one program; the split and drawing brick, stone, writing and shops once brought it down, with the same pictures (difference 0.6 of 255).
+
+**Not measured: a real graphics card.** Here everything is drawn by the processor. Starting takes 12 to 14 s here against 9 to 10 s without these changes, all of it for making the wall programs. In a browser with `KHR_parallel_shader_compile` (all current ones) they are made beside the loading. **Please look at one Windows laptop and one phone:** how long until the houses show, and frames per second on Milwaukee Avenue at night.
+
+## Tests
+
+TESTS
 
 ## Own ranking, weakest first
 
 1. **Schools, clinics and other public buildings** (187): one kind of entrance block, long even rows of windows. They look right, but one tells them apart only by the name over the door.
 2. **Glass towers** (61): one curtain wall in four tints, no balconies, no base of their own.
 3. **Long low halls** along Elston, Clybourn and the river: better with docks, doors, old names and murals, but still long and even.
-4. **Backs and sides**: the same arched windows in an even rhythm on every wall of common brick. Real ones are more irregular.
-5. **Concrete high-rises** (236): good from the park, plain at the door.
-6. **Gas stations**: roof, pumps and posts, but no price sign and hardly a shop.
+4. **Concrete high-rises** (236): good from the park, plain at the door.
+5. **Gas stations**: roof, pumps and posts, but no price sign and hardly a shop.
+6. **Backs and sides**: columns of narrow windows and gaps by now, but still one kind of window on every wall of common brick.
 7. Real streets have more in front of the houses: fences, hedges, planters, wires. That is the work of `green` and `street`.
 
 ## Wrong or approximate (for `LOG.md`)
