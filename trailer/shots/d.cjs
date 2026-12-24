@@ -145,7 +145,7 @@ module.exports = [
   { ...mine, id: '307-wrigley', date: '2026-06-20T09:00:00-05:00', save: { xp: 1290, camera: third, places: been }, weather: morning,
     // Where the click has put the player, with the game's own view first.
     async setup() {
-      await R.go(-318, -3021.2, 1.5); await this.luck(47); sim.hud.announce = () => {}; sim.menu.open('map'); sim.menu.map.pick({ ...this.goal }); sim.menu.map.goBtn.click(); await R.ready(); await this.run(2.4); delete sim.hud.announce; this.tidy();
+      await R.go(-318, -3021.2, 1.5); await this.luck(47); sim.hud.announce = () => {}; sim.input.lock = () => {}; /* or the browser refuses the mouse, and the game says so */ sim.menu.open('map'); sim.menu.map.pick({ ...this.goal }); sim.menu.map.goBtn.click(); await R.ready(); await this.run(2.4); delete sim.hud.announce; this.tidy();
       const P = sim.player, C = sim.stage.camera; this.yaw = P.yaw; this.p0 = [C.position.x, C.position.y, C.position.z]; this.d0 = [-Math.sin(C.rotation.y) * Math.cos(C.rotation.x), Math.sin(C.rotation.x), -Math.cos(C.rotation.y) * Math.cos(C.rotation.x)]; this.f0 = C.fov;
       console.log('landed', P.x, P.z, P.yaw, ...this.p0);
     },
