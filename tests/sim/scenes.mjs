@@ -12,7 +12,9 @@ import { SHIP } from '../../src/landmarks/beachhouse/plan';
 import { at, DECK_Y, fromHome, TIERS } from '../../src/landmarks/wrigley/plan';
 import { boardAt } from '../../src/landmarks/wrigley/outfield';
 import { rowS, rowY } from '../../src/landmarks/wrigley/seats';
+import { PLACES as NETS } from '../../src/landmarks/volley/court';
 import { pause } from './boot.mjs';
+import { Hand, PLAYERS, random } from './volleybot.mjs';
 
 const OPEN = [1246, -1500, 3.2], keys = (s, list, on = true) => { for (const k of list) s.input.set(k, on); };
 /** Third person, everything let go, nothing going on. */
@@ -76,6 +78,14 @@ const local = (id, seconds = 3) => async (s) => {
   const q = s.game.locals.figure(l); if (!q) throw new Error(`${id} is not there`);
   return { length: seconds, at: () => q, with: () => [s.game.locals.people.root, ...[...s.game.sites.live].filter(([k]) => k === id).map(([, b]) => b.root)] };
 };
+/** Beach volleyball with somebody good at the keys, from shortly before the player's next touch of a kind. */
+const volley = (kind, before = 0.9, length = 1.6) => async (s) => {
+  const p = NETS[0], c = Math.cos(p.a), n = Math.sin(p.a); s.store.data.counts['volley:taught'] = 1;
+  await take(s, 'Join in', p.x - 3.2 * c + 5.2 * n, p.z + 3.2 * n + 5.2 * c);
+  const V = s.game.sites.live.get('volley:north').root.userData.volley, hand = new Hand(V, s.input, PLAYERS.good, random(6)), each = () => hand.step();
+  s.run(120, () => { each(); const m = V.match, q = m.plan; return kind === 'serve' ? m.phase === 'toss' && m.serving.human : m.phase === 'rally' && q?.man.human && (q.kind === kind || q.move === kind) && q.at - m.t < before; });
+  return { length, each };
+};
 /** Through the player's own eyes, looking down by `pitch`: use it with --sides camera. */
 const eyes = (press, pitch, before) => async (s) => {
   await fresh(s, ...OPEN); s.store.data.camera.foot = s.store.data.camera.ride = 'first'; s.player.pitch = pitch;
@@ -117,6 +127,8 @@ export const SCENES = {
   async swim(s) { await fresh(s, ...LAKE, 0.4); keys(s, ['KeyW']); s.run(1); return { length: 1.6 }; },
   async tread(s) { await fresh(s, ...LAKE, 0.4); s.run(1); return { length: 2 }; },
   async carry(s) { await take(s, 'Pick up the lawn chair', BLOWN.x, BLOWN.z); keys(s, ['KeyW']); s.run(0.5); return { length: 1 }; },
+  // at the net
+  volleyserve: volley('serve'), volleypass: volley('bump'), volleyset: volley('set'), volleyhit: volley('hit', 1.1, 1.8), volleydig: volley('dig'),
   // riding
   bike: ride('bike', ['KeyW']), scooter: ride('scooter', ['KeyW']), moped: ride('moped', ['KeyW']), goat: ride('goat', ['KeyW']), hotdog: ride('hotdog', ['KeyW']), hover: ride('hover', ['KeyW']),
   boat: ride('boat', ['KeyW'], 1.5, ...LAKE), swan: ride('swan', ['KeyW'], 1.5, ...LAKE), jetski: ride('jetski', ['KeyW'], 1.5, ...LAKE),
