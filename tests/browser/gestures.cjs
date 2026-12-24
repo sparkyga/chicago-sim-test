@@ -4,26 +4,29 @@ const { writeFileSync } = require('fs');
 const { devices } = require('playwright');
 const { open, suite } = require('./lib.cjs');
 const shots = [], snap = async (p, name) => { await p.evaluate(() => sim.draw()); shots.push([name, (await p.screenshot()).toString('base64'), p.viewportSize()]); };
-/** This suite is about the wheel, and digits and pages depend on what is on it. So it always has the same: the ten that the game began with. */
-const ten = (p) => p.evaluate(async () => { (await import('/src/game/emotes.ts')).EMOTES.length = 10; });
-/** Sixteen more, some of them locked, one a secret, one that keeps quiet until it is earned. */
+/** The first ten, and sixteen made up for this: some of them locked, one a secret, one that keeps quiet until it is earned. */
 const more = async (p) => p.evaluate(async () => {
-  const { EMOTES } = await import('/src/game/emotes.ts'), names = ['Stretch', 'Bow', 'Facepalm', 'Lean back', 'Push-ups', 'Jumping jacks', 'Air guitar', 'Zombie', 'Look at the phone', 'Salsa', 'Point at the sky', 'Laugh'];
-  names.forEach((name, i) => EMOTES.splice(8, 0, { id: `x${i}`, name, icon: EMOTES[(i * 3 + 1) % 8].icon, pose: EMOTES[i % 8].pose, motion: EMOTES[i % 8].motion, length: 1 }));
-  EMOTES.splice(3, 0, { id: 'sock', name: 'Sock', icon: EMOTES[1].icon, pose: EMOTES[0].pose, motion: EMOTES[0].motion, need: { quest: 'dibs', text: 'Respect the lawn chair' } }, { id: 'hold', name: 'Hold it', icon: EMOTES[2].icon, pose: EMOTES[0].pose, motion: EMOTES[0].motion, need: { quest: 'movie', hush: true } }, { id: 'ork', name: 'Ork', icon: EMOTES[4].icon, pose: EMOTES[0].pose, motion: EMOTES[0].motion, need: { quest: 'zoo', text: '???' } }, { id: 'last', name: 'Last', icon: EMOTES[5].icon, pose: EMOTES[0].pose, motion: EMOTES[0].motion, need: { xp: 1e6, text: 'A million XP' } });
-  window.W = sim.game.wheel; window.hub = () => document.querySelector('.hub').textContent; window.onRing = () => [...document.querySelectorAll('.ring button:not(.turn):not([hidden])')].map((b) => b.getAttribute('aria-label'));
+  const { EMOTES } = await import('/src/game/emotes.ts'), real = EMOTES.splice(10).length, names = ['Stretch', 'Bow', 'Facepalm', 'Lean back', 'Push-ups', 'Jumping jacks', 'Air guitar', 'Zombie', 'Look at the phone', 'Salsa', 'Point at the sky', 'Laugh'];
+  names.forEach((name, i) => EMOTES.splice(8, 0, { id: `x${i}`, name, icon: EMOTES[(i * 3 + 1) % 8].icon, pose: EMOTES[i % 8].pose, length: 1 }));
+  EMOTES.splice(3, 0, { id: 'sock', name: 'Sock', icon: EMOTES[1].icon, pose: EMOTES[0].pose, need: { quest: 'dibs', text: 'Respect the lawn chair' } }, { id: 'hold', name: 'Hold it', icon: EMOTES[2].icon, pose: EMOTES[0].pose, need: { quest: 'movie', hush: true } }, { id: 'ork', name: 'Ork', icon: EMOTES[4].icon, pose: EMOTES[0].pose, need: { quest: 'zoo', text: '???' } }, { id: 'last', name: 'Last', icon: EMOTES[5].icon, pose: EMOTES[0].pose, need: { xp: 1e6, text: 'A million XP' } });
+  window.real = real; window.W = sim.game.wheel; window.hub = () => document.querySelector('.hub').textContent; window.onRing = () => [...document.querySelectorAll('.ring button:not(.turn):not([hidden])')].map((b) => b.getAttribute('aria-label'));
   window.shut = () => { W.close(); sim.game.emote = null; sim.advance(0.05); };
   return EMOTES.length;
 });
 (async () => {
-  const t = suite('gestures'), { b, p, errs } = await open({ settings: { viewRadius: 320, shadows: false } }), run = (f, a) => p.evaluate(f, a); await ten(p);
+  const t = suite('gestures'), { b, p, errs } = await open({ settings: { viewRadius: 320, shadows: false } }), run = (f, a) => p.evaluate(f, a);
   let r = await run(() => { const o = {}; sim.input.set('KeyT', true); sim.advance(0.1); o.open = sim.game.wheel.on; const yaw = sim.player.yaw; sim.input.turn(0, -60); sim.advance(0.05); o.pick = document.querySelector('.hub').textContent; o.still = sim.player.yaw === yaw && sim.player.pitch < 0.2; sim.input.set('KeyT', false); sim.advance(0.1); o.id = sim.game.emote?.e.id; o.closed = !sim.game.wheel.on; o.third = !sim.game.first; o.seen = sim.game.avatar.root.visible; return o; });
   t.ok(r.open && r.pick === 'Wave' && r.still && r.id === 'wave' && r.closed, `hold T, push up, let go: ${r.pick}. The view does not turn meanwhile`);
   t.ok(r.third && r.seen, 'the view steps back so the player can see it');
   t.ok(await run(() => { sim.advance(4); return !sim.game.emote && sim.game.first; }), 'it ends by itself and the view goes back');
   r = await run(() => { tap('KeyT'); sim.advance(0.2); const on = sim.game.wheel.on; tap('Digit5'); sim.advance(1); const id = sim.game.emote?.e.id, bike = sim.garage.current; sim.advance(6); const goes = !!sim.game.emote; hold(['KeyW'], 0.3); return { on, id, bike: !!bike, goes, stop: !sim.game.emote }; });
   t.ok(r.on && r.id === 'dance' && !r.bike && r.goes && r.stop, 'tap T, press 5: dancing goes on until the player walks, and no vehicle appears');
-  r = await run(() => { sim.advance(0.5); said(); tap('KeyT'); tap('Digit9'); const s = said(), e = sim.game.emote; sim.store.data.xp = 700; tap('KeyT'); tap('Digit9'); return { s, e: !!e, now: sim.game.emote?.e.id }; });
+  r = await run(async () => { // the real ones, on their pages
+    const { EMOTES } = await import('/src/game/emotes.ts'), all = EMOTES.length, plain = EMOTES.filter((e) => !e.need).length, ids = new Set(EMOTES.map((e) => e.id)).size, o = { all, plain, ids, done: 0 };
+    sim.store.data.xp = 0; const G = sim.game; for (const e of EMOTES.filter((q) => !q.need)) { G.gesture(EMOTES.indexOf(e)); sim.advance(0.4); if (G.emote?.e === e) o.done++; hold(['KeyW'], 0.2); sim.advance(1.8); G.emote = null; } return o;
+  });
+  t.ok(r.all >= 19 && r.ids === r.all && r.plain >= 14 && r.done === r.plain, `${r.all} gestures of our own, ${r.plain} from the start, ${r.done} of them can be made`);
+  r = await run(() => { sim.advance(0.5); said(); const find = () => { tap('KeyT'); const W = sim.game.wheel; for (let k = 0; k < 4; k++) { const B = [...document.querySelectorAll('.ring button:not(.turn):not([hidden])')], i = B.findIndex((b) => b.getAttribute('aria-label') === 'Fly the W'); if (i >= 0) { tap('Digit' + ((i + 1) % 10)); return W.page; } tap('Tab'); } }; find(); const s = said(), e = sim.game.emote; sim.store.data.xp = 700; find(); return { s, e: !!e, now: sim.game.emote?.e.id }; });
   t.ok(/600 XP/.test(r.s) && !r.e && r.now === 'fly', `a locked one says what it needs ("${r.s}") and works once earned`);
   r = await run(() => { hold(['KeyW'], 0.2); tap('KeyT'); tap('Backspace'); const closed = !sim.game.wheel.on; sim.garage.summon('bike'); sim.advance(0.3); said(); tap('KeyT'); tap('Digit1'); const s = said(); return { closed, s, e: !!sim.game.emote, riding: sim.garage.riding }; });
   t.ok(r.closed && /Get off first/.test(r.s) && !r.e && r.riding, 'Backspace closes the wheel, and riding comes first');
@@ -59,7 +62,7 @@ const more = async (p) => p.evaluate(async () => {
   // ---- phones
   for (const [name, w, h] of [['upright', 390, 844], ['small, upright', 360, 600], ['sideways', 844, 390], ['small, sideways, with the bars of a browser', 740, 300]]) {
     const { defaultBrowserType, ...d } = devices['iPhone 14 Pro'], q = await open({ device: { ...d, viewport: { width: w, height: h }, deviceScaleFactor: 1 }, settings: { viewRadius: 320, renderScale: 0.6, shadows: false }, save: { xp: 700 } }), P = q.p;
-    await ten(P); await more(P);
+    await more(P);
     const tap = async (sel, i = 0) => { const c = await P.evaluate(([s, k]) => { const e = [...document.querySelectorAll(s)].filter((x) => x.getClientRects().length)[k]?.getBoundingClientRect(); return e && [e.x + e.width / 2, e.y + e.height / 2]; }, [sel, i]); if (!c) return false; await P.touchscreen.tap(...c); await P.evaluate(() => sim.advance(0.1)); return true; };
     await tap('.topkeys button', 2); await P.waitForTimeout(250); // it opens with a small movement
     const a = await P.evaluate(() => { const box = (e) => e.getBoundingClientRect(), T = [...document.querySelectorAll('.ring .turn')].map(box), S = [...document.querySelectorAll('.ring button:not(.turn)')].map(box), near = (m, n) => Math.hypot(m.x + m.width / 2 - n.x - n.width / 2, m.y + m.height / 2 - n.y - n.height / 2) - (m.width + n.width) / 2; return { on: W.on, page: W.page, key: !!document.querySelector('.leaves kbd'), size: Math.min(...T.map((e) => e.width)), inside: [...T, ...S].every((e) => e.x >= 0 && e.y >= 0 && e.right <= innerWidth && e.bottom <= innerHeight), gap: Math.min(...T.flatMap((m) => S.map((n) => near(m, n)))) }; });

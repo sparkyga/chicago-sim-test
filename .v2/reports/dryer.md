@@ -51,4 +51,3 @@ Branch `claude/v2-dryer`. A laundry on N Broadway that is open all night, and an
 - `faced()` in `cast.ts`: a head that changes sides looks at us for one picture. Without it, it flips like a page. True for every drawn figure at 12 pictures a second.
 - `Pen.stamp`: what is too much work for every picture is drawn three times by the hand that trembles and laid down in turn.
 - `tests/tools/reel.cjs --js "…"` puts any canvas on a sheet; `tests/sim/scenes.mjs` has `dryer` and `sock`.
-- `tests/browser/gestures.cjs` is about the wheel and now always starts with the ten first gestures. It had stopped working with the new ones: digits and pages had moved, and its stand-ins copied only `pose`.

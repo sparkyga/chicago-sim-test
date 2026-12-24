@@ -30,6 +30,10 @@ T0 = time.time()
 CELL, SLOPE, BAD, REACH = 2, 0.06, 0.09, 26  # metres; the steepest street allowed; what counts as wrong; cells on both sides that may change
 x0, y1, res = np.load(WORK / "dem_meta.npy")
 raw = np.load(WORK / "dem0.npy")
+# Two rules came late: the mouth of a tunnel cuts nothing out of the street above it, and a ramp that climbs to a bridge leaves no mound in the
+# lane below. They hold only at these places (x, y, radius), because the bridges built by hand are fitted to the ground everywhere else.
+PLACES = [(2180, -1938, 45), (-832, -2236, 45)]
+at_place = lambda g: any(g.distance(shapely.Point(x, y)) < r for x, y, r in PLACES)  # noqa: E731
 H, W = raw.shape[0] // CELL, raw.shape[1] // CELL
 Z = raw[: H * CELL, : W * CELL].reshape(H, CELL, W, CELL).mean((1, 3)).astype(np.float32)
 
@@ -47,7 +51,7 @@ def fill(a, g, v, k):
 own, sure = np.full((H, W), -1, np.int32), np.zeros((H, W), np.float32)
 gaps = 4.0  # metres to both sides over which two carriageways grow together
 at_bridge = {n for r in net.all_roads if r["bridge"] for n in (r["refs"][0], r["refs"][-1])}
-at_bridge |= {n for _w, _g, refs, t, _c in net.osm["lines"] if t.get("highway") and t.get("tunnel") not in (None, "no") for n in (refs[0], refs[-1])}
+at_bridge |= {n for _w, _g, refs, t, _c in net.osm["lines"] if t.get("highway") and t.get("tunnel") not in (None, "no") and at_place(_g) for n in (refs[0], refs[-1])}
 caps = [not at_bridge & {r["refs"][0], r["refs"][-1]} for r in roads]  # no round end that would reach out under the bridge, or past the mouth of a tunnel into the street above it
 pave = [net.ribbon(r, e) for r, e in zip(roads, caps)]
 verge = []
@@ -62,7 +66,8 @@ strip = area.difference(shapely.union_all(verge).buffer(0.05))
 strip = [g for g in getattr(strip, "geoms", [strip]) if g.geom_type == "Polygon" and g.area < 1500]
 for g in strip:
     fill(side, g, 1, CELL)
-for i in sorted(range(len(roads)), key=lambda i: roads[i]["hw"] != "service"):
+# Where two overlap, the one that climbs to a bridge gives way: it hangs over the other, which would get a mound in its lane.
+for i in sorted(range(len(roads)), key=lambda i: (roads[i]["hw"] != "service", caps[i] or not at_place(roads[i]["geom"]))):
     fill(own, pave[i], i, CELL)
     fill(sure, pave[i], 1.0, CELL)
 paved = sure > 0
@@ -264,6 +269,11 @@ dem = raw.copy()
 m = (fine > 0) & (cv2.dilate(use.astype(np.uint8), np.ones((3, 3), np.uint8)).repeat(CELL, 0).repeat(CELL, 1) > 0)
 own1 = own.repeat(CELL, 0).repeat(CELL, 1)
 m &= (own1 >= 0) | (cv2.dilate((own1 >= 0).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0)
+# A street beside the graded one, and much higher or lower, keeps its own ground.
+local = np.zeros((H * CELL, W * CELL), bool)
+for x, y, r in PLACES:
+    local[int(y1 - y) - r: int(y1 - y) + r, int(x - x0) - r: int(x - x0) + r] = True
+m &= ~local | use.repeat(CELL, 0).repeat(CELL, 1) | (own1 == own[tuple(near)].repeat(CELL, 0).repeat(CELL, 1)) | (np.abs(raw[: H * CELL, : W * CELL] - up) < 1.0)
 m &= ~((above > 0) & (raw[: H * CELL, : W * CELL] - up > 1.0))
 
 # Walls. Where the bank stands more than 90 cm above the edge of the sidewalk, a wall holds it. The ground is a grid of 2 m, which
@@ -325,7 +335,7 @@ for poly in getattr(area, "geoms", [area]):
                 fill(behind, g, 1, 1)
 (WORK / "banks.pkl").write_bytes(pickle.dumps(dict(banks=banks, keep=keep_out, houses=shapely.union_all([footprints[i] for i in np.unique(houses.query([shapely.LineString(b["face"]).buffer(DEEP + 1) for b in banks], predicate="intersects")[1])]) if banks else None), protocol=5))
 log("walls", len(banks), "metres", round(sum(shapely.LineString(b["face"]).length for b in banks)), f"{time.time()-T0:.0f}s")
-other = (fine > 0) & ~m  # another street beside the cut: it keeps its ground, whatever lies behind the wall
+other = (fine > 0) & ~m & local  # another street beside the cut: it keeps its ground, whatever lies behind the wall
 m |= (behind > 0) & (above == 0) & ~other
 keep = (above > 0) & (raw[: H * CELL, : W * CELL] - up > 1.0)
 m &= ~keep

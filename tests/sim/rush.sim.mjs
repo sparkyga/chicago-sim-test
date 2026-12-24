@@ -83,10 +83,10 @@ const clean = () => !g.act && !R.on && !R.shift && !document.body.classList.cont
 {
   // Out at any beat, in every way.
   const ways = { E: () => s.tap('KeyE'), teleport: async () => { g.goTo(700, -900); for (let i = 0; i < 3000 && !g.settled; i++) { s.frame(); await pause(); } }, 'another act': () => { g.act = { update() {} }; g.act = null; }, 'the start over': () => g.leaveAct() }, bad = []; let n = 0;
-  const scene = () => s.stage.scene.children.length, fov = s.stage.camera.fov;
+  const scene = () => s.stage.scene.children.length, fov = s.stage.camera.fov, rooms = g.rooms.list.length;
   for (const [name, out] of Object.entries(ways)) for (const after of name === 'E' ? [0.05, 1.1, 2.4, 4.3, 6.8, 9.1, 11.7] : [0.6, 5.2, 8.3]) {
     await at(); R.begin(); const T = R.T + after; until(() => R.T >= T, 20); await out(); n++; s.stage.lens(); s.frame();
-    if (!clean() || Math.abs(s.stage.camera.fov - fov) > 8 || g.rooms.list?.some?.((r) => r.level === 0.82)) bad.push(`${name} after ${after} s`);
+    if (!clean() || Math.abs(s.stage.camera.fov - fov) > 8 || g.rooms.list.length !== rooms) bad.push(`${name} after ${after} s`);
   }
   t.ok(!bad.length, `${n} times out in the middle, nothing left behind ${bad.join('; ')}`); void scene;
 }
