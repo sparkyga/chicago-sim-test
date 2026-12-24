@@ -1,10 +1,11 @@
 import { Sketch } from './modes';
 import { B, type Body, type V3 } from './rig';
 import { gaze, reach, step, trunk, type Reach, type Step } from './solve';
+import { hypot } from './quat';
 
 /** Nothing under the feet: swimming, and hanging under a jetpack. Both follow the speed, and whatever hangs loose follows a little later. */
 
-const { sin, cos, min, max, abs, exp, floor, hypot, PI } = Math, TAU = PI * 2;
+const { sin, cos, min, max, abs, exp, floor, PI } = Math, TAU = PI * 2;
 const clamp = (v: number, m: number) => max(-m, min(m, v)), soft = (a: number, b: number, v: number) => { const t = min(1, max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); }, mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
 /** Height of the water over the feet of somebody who swims, as in player.ts. */
