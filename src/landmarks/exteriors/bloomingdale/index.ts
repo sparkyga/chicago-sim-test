@@ -25,5 +25,5 @@ export function bloomingdale(g: Game) {
   group(g, '606:western', -3045, 670, 'chunk', western); group(g, '606:milwaukee', -2800, 664, 'chunk', milwaukeeWest); group(g, '606:park567', -2720, 645, 'chunk', park567);
   group(g, '606:damen', -2290, 640, 'chunk', damen); group(g, '606:wood', -1840, 642, 'chunk', wood); group(g, '606:walsh', -1512, 612, 'chunk', walsh);
   group(g, '606:hoyne', -2488, 638, 150, benches); group(g, '606:winchester', -2185, 653, 150, benches);
-  for (let x = -3200; x < EAST; x += 112) group(g, `606:garden${x}`, Math.min(x + 56, EAST), midZ(x + 56), 150, garden(x, x + 112));
+  for (let x = -3200; x < EAST; x += 112) group(g, `606:garden${x}`, Math.min(x + 56, EAST), midZ(x + 56), 125, garden(x, x + 112));
 }

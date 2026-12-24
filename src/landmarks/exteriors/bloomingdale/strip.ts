@@ -22,7 +22,7 @@ export function wire(D: Shape, T: Shape, p: number[][], h = 1.12, o: { rub?: boo
       const q = at(j / n, 0), P = (u: number, y: number, v: number) => [q[0] + c * u + s * v, q[1] + y, q[2] - s * u + c * v], u = 0.035, v = 0.07;
       D.quad(P(-u, 0, v), P(u, 0, v), P(u, h, v), P(-u, h, v), ZINC, G); D.quad(P(u, 0, -v), P(-u, 0, -v), P(-u, h, -v), P(u, h, -v), ZINC, G); D.quad(P(u, 0, v), P(u, 0, -v), P(u, h, -v), P(u, h, v), ZINC, G); D.quad(P(-u, 0, -v), P(-u, 0, v), P(-u, h, v), P(-u, h, -v), ZINC, G);
     }
-    D.beam(at(0, h), at(1, h), 0.075, ZINC, G); D.beam(at(0, 0.12), at(1, 0.12), 0.05, ZINC, G); if (o.rub) D.beam(at(0, h * 0.78), at(1, h * 0.78), 0.1, 0x6f6a63, M.BOARDS);
+    D.beam(at(0, h), at(1, h), 0.075, ZINC, G); D.beam(at(0, 0.12), at(1, 0.12), 0.05, ZINC, G); if (o.rub) D.beam(at(0, h * 0.78), at(1, h * 0.78), 0.1, 0xb48c60, M.BOARDS);
     T.quad(at(0, 0.12), at(1, 0.12), at(1, h), at(0, h), 0xa7afb3, M.WIRE);
   }
 }
@@ -75,7 +75,7 @@ export const strip = (x0: number, x1: number) => (k: Kit) => {
       // The bed, or the pavement of a bridge.
       const N = side < 0; if (deck) lay(N ? ea : ia, N ? ia : ea, ya - 0.01, N ? eb : ib, N ? ib : eb, yb - 0.01, 0xc3bdb2, M.CONCRETE); else {
         // A strip of bare soil along the lanes, then what covers the ground.
-        const f = 0.24, ma: P2 = [ia[0] + (ea[0] - ia[0]) * f, ia[1] + (ea[1] - ia[1]) * f], mb: P2 = [ib[0] + (eb[0] - ib[0]) * f, ib[1] + (eb[1] - ib[1]) * f];
+        const f = 0.12, ma: P2 = [ia[0] + (ea[0] - ia[0]) * f, ia[1] + (ea[1] - ia[1]) * f], mb: P2 = [ib[0] + (eb[0] - ib[0]) * f, ib[1] + (eb[1] - ib[1]) * f];
         lay(N ? ma : ia, N ? ia : ma, N ? ya + rise * f : ya, N ? mb : ib, N ? ib : mb, N ? yb + rise * f : yb, SOIL, M.ROCK, N ? ya : ya + rise * f, N ? yb : yb + rise * f);
         lay(N ? ea : ma, N ? ma : ea, N ? ya + rise : ya + rise * f, N ? eb : mb, N ? mb : eb, N ? yb + rise : yb + rise * f, GREEN, M.IVY, N ? ya + rise * f : ya + rise, N ? yb + rise * f : yb + rise);
       }

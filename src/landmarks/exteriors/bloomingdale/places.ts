@@ -103,7 +103,7 @@ export function damen(k: Kit) {
 function curl(k: Kit, x: number, z: number, y: number) {
   const p = k.at(x, z, 0.5, y), D = p.draw, N = 34; D.box(0, 0.12, 0, 1.9, 0.24, 1.5, WALL, CUT, 'b'); p.bump(-0.95, 0.95, -0.75, 0.75, 0, 0.24); p.post(0, 0, 0.8, 0, 3.2);
   const at = (t: number) => { const a = t * Math.PI * 2; return [Math.sin(a) * 0.95, 1.72 - Math.cos(a) * 1.48, Math.sin(a * 2) * 0.42]; }, w = (t: number) => { const a = t * Math.PI; return [Math.cos(a) * 0.05, Math.sin(a) * 0.12, Math.cos(a) * 0.34]; };
-  for (let i = 0; i < N; i++) { const [a, b, u, v] = [at(i / N), at((i + 1) / N), w((i / N) * 2), w(((i + 1) / N) * 2)], q = (e: number[], d: number[], s: number) => e.map((c, j) => c + d[j] * s); D.quad(q(a, u, 1), q(b, v, 1), q(b, v, -1), q(a, u, -1), i % 2 ? 0xc4502e : 0xcb5a34, G, true); }
+  for (let i = 0; i < N; i++) { const [a, b, u, v] = [at(i / N), at((i + 1) / N), w((i / N) * 2), w(((i + 1) / N) * 2)], q = (e: number[], d: number[], s: number) => e.map((c, j) => c + d[j] * s); D.quad(q(a, u, 1), q(b, v, 1), q(b, v, -1), q(a, u, -1), i % 2 ? 0xc4502e : 0xcb5a34, 0, true); }
 }
 /** Hoyne and Winchester: benches and hoops where the bridge is widest. */
 export function benches(k: Kit) {

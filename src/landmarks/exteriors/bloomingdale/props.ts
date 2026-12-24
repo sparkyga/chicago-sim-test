@@ -59,9 +59,12 @@ export function fingers(p: Place, west: [string, number][], east: [string, numbe
 }
 /** Drinking fountain with a bowl for dogs. */
 export function drink(p: Place) { const D = p.draw; D.cyl(0, 0, 0, 0.92, 0.15, 0.13, 10, 0x2f4a3c, G); D.cyl(0, 0, 0.92, 1, 0.24, 0.27, 12, ZINC, G); D.cyl(0.28, 0, 0, 0.12, 0.2, 0.22, 12, ZINC, G); D.tube([[-0.05, 1, 0], [-0.02, 1.1, 0], [0.06, 1.1, 0]], [0.02, 0.02, 0.015], 6, ZINC, G); p.post(0, 0, 0.26, 0, 1); }
-/** Steps to sit on, `w` wide and three deep, wooden slats let into the concrete. +x is the way one looks. */
+/** Steps to sit on, `w` wide and three deep. Here and there a seat and a back of wooden slats is let into the concrete, never two in line. +x is the way one looks. */
 export function bleachers(p: Place, w: number, rows = 3) {
   const D = p.draw, n = Math.round(w / 1.5);
-  for (let r = 0; r < rows; r++) { const x = -r * 0.82, h = 0.44 * (r + 1); D.box(x - 0.41, h / 2 - 0.05, 0, 0.84, h + 0.1, w, PALE, CUT, 'b'); p.bump(x - 0.83, x, -w / 2, w / 2, 0, h); for (let i = 0; i < n; i++) if ((i * 5 + r * 3) % 4 !== 1) { const z = -w / 2 + (w * (i + 0.5)) / n; for (let j = 0; j < 5; j++) D.box(x - 0.12 - j * 0.14, h + 0.02, z, 0.12, 0.05, w / n - 0.16, WOOD, M.BOARDS); } }
+  for (let r = 0; r < rows; r++) {
+    const x = -r * 0.82, h = 0.44 * (r + 1); D.box(x - 0.41, h / 2 - 0.05, 0, 0.84, h + 0.1, w, PALE, CUT, 'b'); p.bump(x - 0.83, x, -w / 2, w / 2, 0, h);
+    for (let i = 0; i < n; i++) if ((i * 5 + r * 3) % 4 !== 1) { const z = -w / 2 + (w * (i + 0.5)) / n, l = w / n - 0.16; for (let j = 0; j < 5; j++) D.box(x - 0.12 - j * 0.14, h + 0.02, z, 0.12, 0.05, l, WOOD, M.BOARDS, 'b'); if (r + 1 < rows) for (let j = 0; j < 3; j++) D.box(x - 0.795, h + 0.13 + j * 0.13, z, 0.05, 0.11, l, WOOD, M.BOARDS, 'k'); }
+  }
 }
 export const spot = (k: Kit, x: number, z: number, y: number, tx: number, tz: number) => k.at(x, z, toward(x, z, tx, tz), y);
