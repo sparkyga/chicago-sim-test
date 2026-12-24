@@ -49,7 +49,7 @@ const { open, suite } = require('./lib.cjs');
     await sim.teleport(1226, -286, 0, -0.1); sim.advance(0.5, 1 / 30);
     const left = F.bands.includes(f), far = F.bands.filter((b) => Math.hypot(b.x - P.x, b.z - P.z) > 330).length;
     sim.draw(); const cost2 = cost();
-    sim.menu.open('journal');
+    sim.menu.open('journal', 'wildlife');
     const h = [...document.querySelectorAll('h3')].find((e) => e.textContent.startsWith('Wildlife')), chips = [...(h?.nextElementSibling?.children ?? [])].map((e) => [e.textContent, e.classList.contains('on')]);
     sim.menu.close();
     return { n, line, got, up, high, left, far, cost0, cost1, cost2, title: h?.textContent, chips, seen: Object.keys(C).filter((k) => k.startsWith('seen:')).length };
