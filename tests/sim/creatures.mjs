@@ -36,7 +36,7 @@ export function quad(A, plan, seconds, { dt = 1 / 120, warm = 2, ground = () => 
     if (seal) { q.dry = !!o.dry; q.rests = !!o.rests; q.update(dt, v, a, o.pitch ?? 0, o.roll ?? 0); } else q.update(dt, x, ground(x, z), z, a, ground);
     if (i < 0) continue;
     if (seal) { const h = q.P.at(k.front[3], 0.86, 0.036, 0), e = q.P.at(k.back[3], -1.05, 0, 0); F.push({ t, x, y: 0, z, a, feet: [], marks: [[h.x + x, h.y, h.z + z]], skin: skin(A.model, q.P, x, 0, z), rate: 1, say: o.say }); continue; }
-    const P = q.P, S = q.S, y = ground(x, z), s = k.soles, at = (i) => { const l = k.legs[i], c = P.at(l.j[4], s[i][0] + (k.toe ?? 0), s[i][1], s[i][2]); return [c.x + x, c.y + y, c.z + z, !!S.down[i]]; }, h = P.at(k.head, ...k.mouth), head = [h.x + x, h.y + y, h.z + z], b = P.at(k.body, ...k.hip), hip = [b.x + x, b.y + y, b.z + z], c = k.sho ? P.at(k.chest, ...k.sho) : P, sho = [c.x + x, c.y + y, c.z + z];
+    const P = q.P, S = q.S, y = ground(x, z), s = k.soles, at = (i) => { const l = k.legs[i], c = P.at(l.j[4], s[i][0] + (k.toe ?? k.tips[i < 2 ? 0 : 1]), s[i][1], s[i][2]); return [c.x + x, c.y + y, c.z + z, !!S.down[i]]; }, h = P.at(k.head, ...k.mouth), head = [h.x + x, h.y + y, h.z + z], b = P.at(k.body, ...k.hip), hip = [b.x + x, b.y + y, b.z + z], c = k.sho ? P.at(k.chest, ...k.sho) : P, sho = [c.x + x, c.y + y, c.z + z];
     F.push({ t, x, y, z, a, feet: k.legs.map((_, i) => at(i)), marks: k.sho ? [head, hip, sho] : [head, hip], skin: skin(A.model, P, x, y, z), rate: S.rate, say: o.say });
   }
   return F;
@@ -54,7 +54,7 @@ export function local(kind, plan, seconds, { dt = 1 / 120, warm = 1.5, look = 0 
     if (o.fly) { const { v = 8, climb = 0, bank = 0, effort = 0.6, brake = 0 } = o.fly; c.fly(dt, climb, bank, effort, brake, v); c.put(c.x + v * dt, c.y + climb * dt, c.z); } else if (o.own) y = 0; else { c.put(c.x - Math.sin(c.yaw) * c.pace * dt, -(c.low ?? 0), c.z - Math.cos(c.yaw) * c.pace * dt); if (bird) c.ground(dt, o.mind ?? null); else c.live(dt, kind === 'squirrel' ? 1 : 0); }
     c.pose(null);
     if (i < 0) continue;
-    const B = c.body, P = B.P, S = B.S, at = (l, s, i) => { const q = P.at(l.j[4], s[0] + (k.toe ?? 0), s[1], s[2]); return [q.x + c.x, q.y + c.y, q.z + c.z, !!S.down[i] && !o.fly && !o.air]; }, h = P.at(k.head, ...k.mouth), head = [h.x + c.x, h.y + c.y, h.z + c.z], b = P.at(k.body, ...k.hip), hip = [b.x + c.x, b.y + c.y, b.z + c.z], q = P.at(k.head, k.joints[k.head].x, k.joints[k.head].y, 0), skull = [q.x + c.x, q.y + c.y, q.z + c.z];
+    const B = c.body, P = B.P, S = B.S, at = (l, s, i) => { const q = P.at(l.j[4], s[0] + (k.toe ?? k.tips[i < 2 ? 0 : 1]), s[1], s[2]); return [q.x + c.x, q.y + c.y, q.z + c.z, !!S.down[i] && !o.fly && !o.air]; }, h = P.at(k.head, ...k.mouth), head = [h.x + c.x, h.y + c.y, h.z + c.z], b = P.at(k.body, ...k.hip), hip = [b.x + c.x, b.y + c.y, b.z + c.z], q = P.at(k.head, k.joints[k.head].x, k.joints[k.head].y, 0), skull = [q.x + c.x, q.y + c.y, q.z + c.z];
     const m = bird ? blend(L.near[0], L.near[1], c.p[9], c.p[10], k.tail) : L.near[0];
     F.push({ t, x: c.x, y: o.fly || o.own ? c.y : 0, z: c.z, a: c.yaw + Math.PI / 2, feet: k.legs.map((l, i) => at(l, k.soles[i], i)), marks: [bird ? skull : head, hip], skin: skin(m, P, c.x, c.y, c.z), rate: S.rate, say: o.say });
   }

@@ -1,21 +1,23 @@
-/** Bones for a drawn animal. Shapes are drawn with a handful of named joints; here they get as many as movement needs: a back in two parts, a neck and a tail
- *  with a joint every hand's breadth, a shoulder blade over every foreleg. The skin is hung on them anew by where each point lies. */
+/** Bones for a drawn animal. Shapes are drawn with a handful of named joints; here they get as many as movement needs: a back in three parts, a tail with a joint every
+ *  hand's breadth, a shoulder blade over every foreleg. The neck has a joint for every ring of its skin already (`n0` and so on, see hide() in zoo/parts.ts). */
 import type { Model } from '../landmarks/zoo/rig';
 import type { Joint, Leg } from './puppet';
+import type { Trunk } from './rope';
 
 type V3 = [number, number, number];
-/** One leg as drawn: see Leg in puppet.ts. `sole` is the point that stays put when the heel comes up. */
-export interface LegPlan { side: 'r' | 'l'; fore: boolean; p: V3[]; sole: V3; knee: 1 | -1; cannon: boolean }
+/** One leg as drawn: see Leg in puppet.ts. `sole` is the point that stays put; the foot rolls over its tip when the heel comes up, `tip` ahead of the sole, and over its heel when the toes do. */
+export interface LegPlan { side: 'r' | 'l'; fore: boolean; p: V3[]; sole: V3; tip: number; heel: number; knee: 1 | -1; cannon: boolean }
 export interface Skeleton {
   joints: Joint[];
-  body: number; chest: number; neck: number[]; head: number; jaw: number; ears: number[]; tail: number[];
-  /** Right fore, left fore, right hind, left hind. */ legs: Leg[]; soles: V3[];
+  /** Hips, small of the back, shoulders. */ body: number; loin: number; chest: number; neck: number[]; head: number; jaw: number; ears: number[]; tail: number[];
+  /** Right fore, left fore, right hind, left hind. */ legs: Leg[]; soles: V3[]; /** From the sole to the tip of the toes and to the heel, fore and hind. */ tips: [number, number]; heels: [number, number];
   /** Middle between the hips and between the shoulders. */ hip: V3; sho: V3;
   /** How high hips and shoulders lie when the belly is on the ground. */ lie: [number, number];
-  /** Tip of the nose or bill, and length of the neck. */ mouth: V3; long: number;
+  /** Tip of the nose or bill, joints of the neck with the skull's last, and how long it is. */ mouth: V3; line: V3[]; long: number; trunk?: Trunk; thick?: number[];
   /** Everything else that only follows something: [joint, what it hangs on]. */ ties: [number, number][];
-  /** Lower jaw, belly and so on, for measuring. */ half: number;
 }
+/** Where the small of the back lies between hips and shoulders. */
+export const LOIN = 0.42;
 
 const P2 = (m: Model, n: string): [number, number] => [m.joints[m.id[n]].x, m.joints[m.id[n]].y];
 /** Points at even distances along a line, and for any place how far along it lies. */
@@ -28,7 +30,7 @@ function track(line: [number, number][], n: number) {
     for (let i = 1; i < line.length; i++) {
       const [ax, ay] = line[i - 1], ex = line[i][0] - ax, ey = line[i][1] - ay, l = ex * ex + ey * ey || 1; let t = ((x - ax) * ex + (y - ay) * ey) / l;
       if (i > 1 || t > 0) t = Math.max(0, t); if (i < line.length - 1 || t < 1) t = Math.min(1, t);
-      const d = Math.hypot(x - ax - ex * t, y - ay - ey * t) + (t < 0 || t > 1 ? 0 : 0);
+      const d = Math.hypot(x - ax - ex * t, y - ay - ey * t);
       if (d < bd) { bd = d; best = s[i - 1] + t * Math.sqrt(l); }
     }
     return best;
@@ -37,14 +39,13 @@ function track(line: [number, number][], n: number) {
 }
 
 /** Give a model its bones. Its named joints are replaced; whatever is not known by name keeps its place and follows the part it hung on. */
-export function skeleton(m: Model, legs: LegPlan[], o: { neck?: number; tail?: number } = {}): Skeleton {
+export function skeleton(m: Model, legs: LegPlan[], o: { tail?: number; trunk?: Trunk; thick?: number[] } = {}): Skeleton {
   const id = { ...m.id }, old = m.joints.slice(), J: Joint[] = [], names: Record<string, number> = {}, map = new Map<number, number>();
   const add = (n: string, up: number, x: number, y: number, z = 0) => { names[n] = J.length; J.push({ up, x, y, z }); return J.length - 1; };
-  const F = legs.filter((l) => l.fore), H = legs.filter((l) => !l.fore), hip: V3 = [H[0].p[1][0], H[0].p[1][1], 0], sho: V3 = [F[0].p[1][0], F[0].p[1][1], 0];
-  const body = add('body', -1, ...hip), chest = add('chest', body, ...sho);
-  // Neck: from its foot over the joints it was drawn with to the skull.
-  const line = ['neck', 'neck2', 'neck3', 'head'].filter((n) => id[n] !== undefined).map((n) => P2(m, n)), NN = o.neck ?? 4, tn = track(line, NN), neck = tn.points.map(([x, y], i) => add(`n${i}`, i ? J.length - 1 : chest, x, y));
-  const head = add('head', neck[NN - 1], ...P2(m, 'head')), jaw = id.jaw === undefined ? -1 : add('jaw', head, ...P2(m, 'jaw')), ears: number[] = [];
+  const F = legs.filter((l) => l.fore), H = legs.filter((l) => !l.fore), hip: V3 = [H[0].p[1][0], H[0].p[1][1], 0], sho: V3 = [F[0].p[1][0], F[0].p[1][1], 0], wide = sho[0] - hip[0];
+  const body = add('body', -1, ...hip), loin = add('loin', body, hip[0] + wide * LOIN, hip[1] + (sho[1] - hip[1]) * LOIN), chest = add('chest', loin, ...sho), neck: number[] = [];
+  for (let i = 0; id[`n${i}`] !== undefined; i++) { const q = old[id[`n${i}`]]; neck.push(add(`n${i}`, i ? J.length - 1 : chest, q.x, q.y)); map.set(id[`n${i}`], neck[i]); }
+  const head = add('head', neck[neck.length - 1] ?? chest, ...P2(m, 'head')), jaw = id.jaw === undefined ? -1 : add('jaw', head, ...P2(m, 'jaw')), ears: number[] = [];
   for (const s of ['r', 'l']) if (id[`e${s}`] !== undefined) { const q = old[id[`e${s}`]]; ears.push(add(`e${s}`, head, q.x, q.y, q.z)); map.set(id[`e${s}`], ears[ears.length - 1]); }
   // Tail: as far as its skin goes.
   const tail: number[] = [], t1 = id.tail1, t2 = id.tail2;
@@ -59,35 +60,36 @@ export function skeleton(m: Model, legs: LegPlan[], o: { neck?: number; tail?: n
   }
   const L: Leg[] = [], soles: V3[] = [];
   for (const fore of [true, false]) for (const side of ['r', 'l'] as const) {
-    const l = legs.find((q) => q.fore === fore && q.side === side)!, k = `${fore ? 'f' : 'h'}${side}`, [B, S, E, W, D] = l.p, j0 = fore ? add(`${k}0`, chest, ...B) : -1, j1 = add(`${k}1`, fore ? j0 : body, ...S), j2 = add(`${k}2`, j1, ...E), j3 = l.cannon ? add(`${k}3`, j2, ...W) : -1, j4 = add(`${k}4`, l.cannon ? j3 : j2, ...D);
-    L.push({ fore, right: side === 'r', j: [j0, j1, j2, j3, j4], p: l.p, knee: l.knee }); soles.push(l.sole);
+    const l = legs.find((q) => q.fore === fore && q.side === side)!, k = `${fore ? 'f' : 'h'}${side}`, [B, S, E, W, D] = l.p, j0 = fore ? add(`${k}0`, chest, ...B) : -1, j1 = add(`${k}1`, fore ? j0 : body, ...S), j2 = add(`${k}2`, j1, ...E), j3 = l.cannon ? add(`${k}3`, j2, ...W) : -1, j4 = add(`${k}4`, l.cannon ? j3 : j2, ...D), half: [number, number] = [add(`${k}5`, j1, ...E), l.cannon ? add(`${k}6`, j2, ...W) : -1];
+    L.push({ fore, right: side === 'r', j: [j0, j1, j2, j3, j4], half, p: l.p, knee: l.knee }); soles.push(l.sole);
+    for (const [i, j] of half.entries()) { const q = id[`${k}${i + 5}`]; if (q !== undefined) map.set(q, j < 0 ? j2 : j); }
     for (const [i, j] of [j0, j1, j2, j3, j4].entries()) { const q = id[`${k}${i}`]; if (q !== undefined) map.set(q, j < 0 ? (i ? j2 : body) : j); }
   }
-  const isNeck = new Set(['neck', 'neck2', 'neck3'].map((n) => id[n]).filter((v) => v !== undefined)), B0 = id.body, HD = id.head;
+  const B0 = id.body, HD = id.head;
   map.set(B0, body); map.set(HD, head); if (jaw >= 0) map.set(id.jaw, jaw);
   // Whatever else there is.
   const ties: [number, number][] = [];
-  old.forEach((q, i) => { if (map.has(i) || isNeck.has(i) || i === t1 || i === t2 || Object.keys(id).find((n) => id[n] === i) === 'root') return; const n = Object.keys(id).find((e) => id[e] === i)!, up = map.get(q.up) ?? (isNeck.has(q.up) ? neck[0] : body); map.set(i, add(n, up, q.x, q.y, q.z)); ties.push([map.get(i)!, up]); });
+  old.forEach((q, i) => { if (map.has(i) || i === t1 || i === t2 || i === id.root) return; const n = Object.keys(id).find((e) => id[e] === i)!, up = map.get(q.up) ?? body; map.set(i, add(n, up, q.x, q.y, q.z)); ties.push([map.get(i)!, up]); });
   map.set(id.root, body);
-  // The back bends over the middle half of the way from hips to shoulders.
-  const x0 = hip[0] + (sho[0] - hip[0]) * 0.16, x1 = hip[0] + (sho[0] - hip[0]) * 0.80, back = (x: number): [number, number, number] => { const t = Math.min(1, Math.max(0, (x - x0) / (x1 - x0))), k = t * t * (3 - 2 * t); return k <= 0 ? [body, body, 0] : k >= 1 ? [chest, chest, 0] : [body, chest, k]; };
-  const chain = (c: number[], first: number, last: number, s: number, l: number, soft: number): [number, number, number] => { // joint i turns what lies beyond it, over a stretch that is `soft` of a link long
-    const u = (s / l) * c.length, i = Math.floor(u + soft / 2); // in front of joint i, or just behind it
+  // The back bends most in the small of it; the rump and the ribs stay as they are.
+  const x0 = hip[0] + wide * 0.04, x1 = hip[0] + wide * LOIN, x2 = hip[0] + wide * 0.8, back = (x: number): [number, number, number] => (x <= x0 ? [body, body, 0] : x < x1 ? [body, loin, (x - x0) / (x1 - x0)] : x < x2 ? [loin, chest, (x - x1) / (x2 - x1)] : [chest, chest, 0]);
+  const chain = (c: number[], first: number, s: number, l: number, soft: number): [number, number, number] => { // joint i turns what lies beyond it, over a stretch that is `soft` of a link long
+    const u = (s / l) * c.length, i = Math.min(c.length - 1, Math.floor(u + soft / 2)); // in front of joint i, or just behind it
     if (i < 0) return [first, first, 0];
-    if (i >= c.length) { const k = last < 0 ? 0 : Math.min(1, Math.max(0, (u - c.length + soft / 2) / soft)); return last < 0 || k <= 0 ? [c[c.length - 1], c[c.length - 1], 0] : [c[c.length - 1], last, k]; }
     const k = Math.min(1, (u - i + soft / 2) / soft), up = i ? c[i - 1] : first;
     return k >= 1 ? [c[i], c[i], 0] : [up, c[i], k];
   };
-  let mouth: V3 = [-1e9, 0, 0], half = 0, low0 = 1e9, low1 = 1e9;
+  let mouth: V3 = [-1e9, 0, 0], low0 = 1e9, low1 = 1e9;
   for (let i = 0; i < m.v; i++) {
     const w = m.rig[i * 3 + 2], a = m.rig[i * 3 + (w > 0.999 ? 1 : 0)], b = m.rig[i * 3 + (w < 0.001 ? 0 : 1)], x = m.pos[i * 3], y = m.pos[i * 3 + 1];
     let r: [number, number, number];
-    if (a === B0 && b === B0) { r = back(x); half = Math.max(half, Math.abs(x - (hip[0] + sho[0]) / 2)); if (x < hip[0] + 0.3 * (sho[0] - hip[0])) low0 = Math.min(low0, y); else low1 = Math.min(low1, y); } else if (isNeck.has(a) || isNeck.has(b) || (a === B0 && b === HD)) { const s = tn.where(x, y); r = s <= -0.12 * tn.L / NN ? [chest, chest, 0] : chain(neck, chest, head, s, tn.L, 0.9); } else if (tt && (a === t1 || a === t2 || b === t1 || b === t2)) r = chain(tail, body, -1, tt.where(x, y), tt.L, 0.9); else r = [map.get(a)!, map.get(b)!, w];
+    if (a === B0 && b === B0) { r = back(x); if (x < hip[0] + 0.3 * wide) low0 = Math.min(low0, y); else low1 = Math.min(low1, y); } else if (tt && (a === t1 || a === t2 || b === t1 || b === t2)) r = chain(tail, body, tt.where(x, y), tt.L, 0.9); else r = [a === B0 ? chest : map.get(a)!, b === B0 ? chest : map.get(b)!, w];
     m.rig[i * 3] = r[0]; m.rig[i * 3 + 1] = r[1]; m.rig[i * 3 + 2] = r[2];
     if (a === HD && b === HD && x > mouth[0]) mouth = [x, y, 0];
   }
   m.joints.length = 0; m.joints.push(...J);
   for (const k of Object.keys(m.id)) delete m.id[k];
   Object.assign(m.id, names);
-  return { joints: J, body, chest, neck, head, jaw, ears, tail, legs: L, soles, hip, sho, lie: [hip[1] - low0, sho[1] - Math.min(low1, low0 + 0.3)], mouth, long: tn.L, ties, half };
+  const line = [...neck, head].map((j): V3 => [J[j].x, J[j].y, 0]);
+  return { joints: J, body, loin, chest, neck, head, jaw, ears, tail, legs: L, soles, tips: [F[0].tip, H[0].tip], heels: [F[0].heel, H[0].heel], hip, sho, lie: [hip[1] - low0, sho[1] - Math.min(low1, low0 + 0.3)], mouth, line, long: line.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - line[i][0], q[1] - line[i][1]), 0), trunk: o.trunk, thick: o.thick, ties };
 }

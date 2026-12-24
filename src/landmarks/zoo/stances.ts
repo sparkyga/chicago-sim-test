@@ -15,7 +15,7 @@ export function stance(way: Way, act: Act, k: Skeleton): Partial<Stance> {
       if (act === 'graze') return { dip: 1, mouth: 0.05, head: -0.42, jaw: 0.03, ...(k.hip[1] > 1.6 ? { wide: 1.6, ff: 0.12 } : {}) };
       if (act === 'browse') return { neck: 0.12, head: 0.2, jaw: 0.05 };
       if (act === 'lie' || act === 'chew') return { hip: 1, sho: 1, tf: 1, th: 1, roll: 0.06, neck: 0.05 };
-      if (act === 'sleep') return { hip: 1, sho: 1, tf: 1, th: 1, roll: 0.1, neck: -0.7, head: -0.15, nyaw: 1.7, hyaw: 0.5 };
+      if (act === 'sleep') return { hip: 1, sho: 1, tf: 1, th: 1, roll: 0.1, dip: 1, mouth: 0.04, head: -0.25, nyaw: 0.35 };
       return {};
     case 'prowler':
       if (act === 'graze') return { dip: 1, mouth: 0.05, head: -0.7, sho: 0.2 };

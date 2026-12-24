@@ -40,12 +40,12 @@ export const BUILDS = {
   monarch: { water: 0.01, tall: 0.05, long: 0.035, wide: 0.03, fly: 1.4, walk: 0.02, how: { bob: 0, beat: 7, level: 0 } },
 } satisfies Record<string, Build>;
 
-const hopper: Frame['how'] = { leap: 'bound', lies: 'paws', busy: 2.6, swish: 0, blade: 0.4, sway: 0.1, roll: 0, nod: [0, 0.05], root: 0.4, turn: 1.1, narrow: 1, gallop: 0.05, trot: 0.04 };
+const hopper: Frame['how'] = { leap: 'bound', lies: 'paws', first: 'front', busy: 2.6, swish: 0, blade: 0.4, sway: 0.1, roll: 0, nod: [0, 0.05], turn: 1.1, narrow: 1, gallop: 0.05, trot: 0.04, crouch: 0.02, low: 0.05 };
 export const FRAMES = {
-  squirrel: { tall: 0.12, long: 0.115, wide: 0.046, walk: 0.8, run: 4.6, pin: [-0.066, 0.060], how: { ...hopper, flex: 0.55, stride: 1.25, reach: 1.5, lift: [0.35, 0.3], heel: [0.6, 1.0], fold: 0.4 } },
-  rabbit: { tall: 0.17, long: 0.150, wide: 0.076, walk: 0.7, run: 7.0, pin: [-0.09, 0.080], how: { ...hopper, busy: 0.9, flex: 0.6, stride: 1.1, reach: 1.45, lift: [0.3, 0.3], heel: [0.5, 1.1], fold: 0.4 } },
-  rat: { tall: 0.075, long: 0.095, wide: 0.036, walk: 0.7, run: 3.4, pin: [-0.06, 0.040], how: { ...hopper, trot: 0.35, gallop: 1.9, flex: 0.4, stride: 1.2, reach: 1.3, lift: [0.3, 0.3], heel: [0.5, 0.9], fold: 0.3 } },
-  coyote: { tall: 0.66, long: 0.44, wide: 0.12, walk: 1.3, run: 7.0, pin: [-0.29, 0.490], how: { lag: 0.18, trot: 1.75, gallop: 4.3, leap: 'race', lies: 'paws', narrow: 0.3, flex: 0.30, sway: 0.12, roll: 0.03, blade: 0.6, heel: [0.9, 0.8], lift: [0.14, 0.11], nod: [0.03, 0.1], root: 0.45, swish: 0.4, busy: 1 } },
+  squirrel: { tall: 0.12, long: 0.115, wide: 0.046, walk: 0.8, run: 4.6, pin: [-0.066, 0.060], how: { ...hopper, flex: 0.75, tuck: 0.24, stand: 0.16, stride: 1.25, reach: 1.7, lift: [0.35, 0.3], heel: [0.6, 1.0], fold: 0.4 } },
+  rabbit: { tall: 0.17, long: 0.150, wide: 0.076, walk: 0.7, run: 7.0, pin: [-0.09, 0.080], how: { ...hopper, busy: 0.9, flex: 0.75, tuck: 0.26, stand: 0.30, stride: 1.1, reach: 1.8, lift: [0.3, 0.3], heel: [0.5, 1.1], fold: 0.4 } },
+  rat: { tall: 0.075, long: 0.095, wide: 0.036, walk: 0.7, run: 3.4, pin: [-0.06, 0.040], how: { ...hopper, trot: 0.35, gallop: 1.9, flex: 0.55, tuck: 0.18, stand: 0.1, stride: 1.2, reach: 1.3, lift: [0.3, 0.3], heel: [0.5, 0.9], fold: 0.3 } },
+  coyote: { tall: 0.66, long: 0.44, wide: 0.12, walk: 1.3, run: 7.0, pin: [-0.29, 0.490], how: { lag: 0.18, trot: 1.75, gallop: 4.3, leap: 'race', lies: 'paws', first: 'front', narrow: 0.3, flex: 0.50, tuck: 0.16, low: 0.40, crouch: 0.03, sway: 0.12, roll: 0.03, blade: 0.6, heel: [0.9, 0.8], lift: [0.14, 0.11], nod: [0.03, 0.1], swish: 0.4, busy: 1 } },
 } satisfies Record<string, Frame>;
 
 /** Number of the first look of every kind, in the order the tables are built (see looks.ts). */

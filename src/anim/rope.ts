@@ -9,11 +9,9 @@ export interface Trunk { a: V3; b: V3; ra: number; rb: number; flat: number }
 export interface RopeOpts {
   /** How firmly it keeps the direction in which it leaves the body and enters the skull, 0 to 1. */ root?: number; skull?: number;
   /** How much it resists bending. */ stiff?: number; /** How much longer it can get: a neck that is folded under the feathers has something left. */ stretch?: number;
+  /** How much the body holds back the first rings of the neck when they turn, and when they move away from where they grew. */ held?: number[]; still?: number[]; /** How far the root shifts toward where the neck is wanted, in shares of its thickness. */ give?: number;
   trunk?: Trunk; /** Half the thickness of the neck at every joint. */ thick?: number[];
 }
-
-/** How much the body holds back the first rings of the neck when they turn. */
-const HELD = [0.72, 0.42, 0.18];
 
 export class Rope {
   readonly n: number; readonly long: number;
@@ -21,11 +19,11 @@ export class Rope {
   readonly p: Float64Array;
   private readonly links: number[]; private readonly rest: Float64Array; private readonly bend: Float64Array; private readonly gap: Float64Array; private readonly from: [number, number, number];
   private readonly d: Float64Array; private readonly s: Float64Array; private fresh = true;
-  private readonly root: number; private readonly skull: number; private readonly stiff: number; /** Share of its length that shows. */ private k = 1;
+  private readonly held: number[]; private readonly still: number[]; private readonly root: number; private readonly skull: number; private readonly stiff: number; /** Share of its length that shows. */ private k = 1;
   constructor(line: V3[], private readonly o: RopeOpts = {}) {
     const n = (this.n = line.length - 1); this.links = line.slice(1).map((q, i) => Math.hypot(q[0] - line[i][0], q[1] - line[i][1], q[2] - line[i][2])); this.long = this.links.reduce((a, b) => a + b, 0);
     this.rest = new Float64Array(line.flat()); this.p = this.rest.slice(); this.bend = new Float64Array(n * 3 + 3); this.gap = new Float64Array(n + 1); this.d = new Float64Array(n * 3 + 3); this.s = new Float64Array(n * 3 + 3);
-    this.root = o.root ?? 0.45; this.skull = o.skull ?? 0.4; this.stiff = o.stiff ?? 0.55;
+    this.root = o.root ?? 0.45; this.skull = o.skull ?? 0.4; this.stiff = o.stiff ?? 0.55; this.held = o.held ?? [0.72, 0.42, 0.18]; this.still = o.still ?? [];
     const R = this.rest, l = this.links[0]; this.from = [(R[3] - R[0]) / l, (R[4] - R[1]) / l, (R[5] - R[2]) / l];
     for (let i = 1; i < n; i++) for (let c = 0; c < 3; c++) this.bend[i * 3 + c] = R[i * 3 + c] - (R[i * 3 - 3 + c] + R[i * 3 + 3 + c]) / 2;
     // The lowest joints lie inside the breast as it is drawn and may stay as deep as they are.
@@ -39,7 +37,7 @@ export class Rope {
 
   /** The root gives a little toward where the neck is wanted: seen from outside, a neck that hangs down leaves the breast lower than one that stands up. */
   private give(x: number, y: number, z: number) {
-    const { p, rest: R, from: F } = this, l = Math.hypot(x - R[0], y - R[1], z - R[2]) || 1, g = 0.2 * (this.o.thick?.[0] ?? 0), dx = (x - R[0]) / l - F[0], dy = (y - R[1]) / l - F[1], dz = (z - R[2]) / l - F[2]; p[0] = R[0] + dx * g; p[1] = R[1] + dy * g; p[2] = R[2] + dz * g;
+    const { p, rest: R, from: F } = this, l = Math.hypot(x - R[0], y - R[1], z - R[2]) || 1, g = (this.o.give ?? 0.2) * (this.o.thick?.[0] ?? 0), dx = (x - R[0]) / l - F[0], dy = (y - R[1]) / l - F[1], dz = (z - R[2]) / l - F[2]; p[0] = R[0] + dx * g; p[1] = R[1] + dy * g; p[2] = R[2] + dz * g;
   }
   /** Lead it to the point (hx, hy, hz) of the resting body, which it is to reach in the direction (ux, uy, uz). It is no longer than `slack` times the straight way: what is left over
    *  is drawn in under the feathers. */
@@ -55,6 +53,7 @@ export class Rope {
       const a = this.root * (0.4 + 0.6 * own), b = this.skull * (0.15 + 0.85 * own), K = this.k;
       p[3] += (p[0] + F[0] * L[0] * K - p[3]) * a; p[4] += (p[1] + F[1] * L[0] * K - p[4]) * a; p[5] += (p[2] + F[2] * L[0] * K - p[5]) * a;
       if (n > 1) { const l = L[n - 1] * K; p[m - 3] += (p[m] - ux * l - p[m - 3]) * b; p[m - 2] += (p[m + 1] - uy * l - p[m - 2]) * b; p[m - 1] += (p[m + 2] - uz * l - p[m - 1]) * b; }
+      for (let i = 1; i < n && i <= this.still.length; i++) { const w = this.still[i - 1]; for (let c = i * 3; c < i * 3 + 3; c++) p[c] += (R[c] - p[c]) * w; }
       if (this.o.trunk) for (let i = 1; i < n; i++) { const o = i * 3, [q, , ax, ay] = this.near(p[o], p[o + 1], p[o + 2]), g = gap[i]; if (q < g) { const e = q > 1e-6 ? g / q : 1; p[o] = ax + (p[o] - ax) * e; p[o + 1] = q > 1e-6 ? ay + (p[o + 1] - ay) * e : ay + g; p[o + 2] *= e; } }
       this.pull(1); this.pull(-1);
     }
@@ -72,7 +71,7 @@ export class Rope {
     // Each joint looks from the one before it to the one after, so every ring of the skin halves the bend. The first ones are wide and held by the body: they turn only part of the way,
     // each as far as it stood at rest and a share of what has changed since.
     for (let i = 0; i <= n; i++) {
-      const a = (i ? i - 1 : 0) * 3, b = (i < n ? i + 1 : n) * 3, h = HELD[i] ?? 0, A = this.rest; let x = p[b] - p[a], y = p[b + 1] - p[a + 1], z = p[b + 2] - p[a + 2];
+      const a = (i ? i - 1 : 0) * 3, b = (i < n ? i + 1 : n) * 3, h = this.held[i] ?? 0, A = this.rest; let x = p[b] - p[a], y = p[b + 1] - p[a + 1], z = p[b + 2] - p[a + 2];
       if (h) { const l = 1 / (Math.hypot(x, y, z) || 1), X = A[b] - A[a], Y = A[b + 1] - A[a + 1], Z = A[b + 2] - A[a + 2], L = 1 / (Math.hypot(X, Y, Z) || 1); x = x * l * (1 - h) + X * L * h; y = y * l * (1 - h) + Y * L * h; z = z * l * (1 - h) + Z * L * h; }
       const X = M[o] * x + M[o + 1] * y + M[o + 2] * z, Y = M[o + 4] * x + M[o + 5] * y + M[o + 6] * z, Z = M[o + 8] * x + M[o + 9] * y + M[o + 10] * z, l = Math.hypot(X, Y, Z) || 1; D[i * 3] = X / l; D[i * 3 + 1] = Y / l; D[i * 3 + 2] = Z / l;
     }

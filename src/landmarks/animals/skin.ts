@@ -22,7 +22,7 @@ class Skins {
 
   constructor(looks: Look[]) {
     const [vn, vf] = (this.count = [looks[0].near[0].v, looks[0].far[0].v]), w = vn + vf, T = new Float32Array(w * looks.length * ROWS * 4);
-    const id = (m: Model, i: number) => m.rig[i * 3] * 32768 + m.rig[i * 3 + 1] * 1024 + Math.round(m.rig[i * 3 + 2] * 1023), pack = (a: number, b: number, c: number) => a * 65536 + b * 256 + c;
+    const id = (m: Model, i: number) => m.rig[i * 3] * 65536 + m.rig[i * 3 + 1] * 1024 + Math.round(m.rig[i * 3 + 2] * 1023), pack = (a: number, b: number, c: number) => a * 65536 + b * 256 + c;
     looks.forEach((l, k) => {
       for (const [set, from] of [[l.near, 0], [l.far, vn]] as const) {
         const [a, b] = set;
@@ -98,11 +98,11 @@ export class Troupe {
   /** Shapes, colours and joints of every look. */
   readonly table: THREE.DataTexture;
 
-  /** Bones of everyone in sight, a row each. */
-  private bones: THREE.DataTexture; private data: Float32Array; private n = 0;
+  /** Bones of everyone in sight, a row each, as long as the one with the most joints needs it. */
+  private readonly per: number; private bones: THREE.DataTexture; private data: Float32Array; private n = 0;
 
   constructor(name: 'fowl' | 'beast', looks: Look[], near: number, max: number) {
-    const s = new Skins(looks), J = looks[0].near[0].joints.length, tail = name === 'fowl' ? looks[0].near[0].id.tail : -1;
+    const s = new Skins(looks), J = (this.per = Math.max(...looks.map((l) => l.near[0].joints.length))), tail = name === 'fowl' ? looks[0].near[0].id.tail : -1;
     this.data = new Float32Array(J * 12 * (near + max));
     this.bones = new THREE.DataTexture(this.data, J * 3, near + max, THREE.RGBAFormat, THREE.FloatType);
     this.bones.minFilter = this.bones.magFilter = THREE.NearestFilter; this.bones.generateMipmaps = false; this.bones.needsUpdate = true;
@@ -117,7 +117,7 @@ export class Troupe {
   begin() { this.near.n = this.far.n = this.n = 0; }
   put(p: Float32Array, P: Puppet, fine: boolean, size: number) {
     const s = fine && this.near.n < this.near.max ? this.near : this.far; if (s.n >= s.max) return;
-    P.write(this.data, this.n * P.joints.length, P.joints.length, 0, 0, 0); s.put(p, this.n++, size);
+    P.write(this.data, this.n * this.per, this.per, 0, 0, 0); s.put(p, this.n++, size);
   }
   end() { this.near.end(); this.far.end(); if (this.n) this.bones.needsUpdate = true; }
 }

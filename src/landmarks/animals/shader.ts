@@ -7,7 +7,7 @@ vec3 pv, nv, ov, cv; vec2 mv; float kv;
 void pose() {
   int v = int(position.x + 0.5), row = int(g1.x + 0.5) * 4, r = int(g1.y + 0.5);
   vec4 a = texelFetch(uSkin, ivec2(v, row), 0), b = texelFetch(uSkin, ivec2(v, row + 1), 0), m = texelFetch(uSkin, ivec2(v, row + 2), 0), n = texelFetch(uSkin, ivec2(v, row + 3), 0);
-  float ja = floor(a.w / 32768.0), jb = floor(mod(a.w, 32768.0) / 1024.0), w = mod(a.w, 1024.0) / 1023.0, k = ja == uTail ? g2.x : g1.w;
+  float ja = floor(a.w / 65536.0), jb = floor(mod(a.w, 65536.0) / 1024.0), w = mod(a.w, 1024.0) / 1023.0, k = ja == uTail ? g2.x : g1.w;
   ov = a.xyz; vec3 p = mix(a.xyz, b.xyz, k), q = mix(m.xyz, n.xyz, k);
   vec3 c = floor(vec3(b.w / 65536.0, mod(b.w / 256.0, 256.0), mod(b.w, 256.0)));
   cv = pow(c / 255.0, vec3(2.2));

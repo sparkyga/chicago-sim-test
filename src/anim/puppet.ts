@@ -67,6 +67,9 @@ export class Puppet {
     M[o + 8] = c0; M[o + 9] = c1; M[o + 10] = c2; M[o + 11] = Z - c0 * q.x - c1 * q.y - c2 * q.z;
   }
 
+  /** Make what hangs on a bone smaller, about its joint: the flesh of a knee that is folded up is squeezed flat. */
+  shrink(j: number, k: number) { const q = this.joints[j], M = this.m, o = j * 12; for (let r = o; r < o + 12; r += 4) { const x = M[r] * q.x + M[r + 1] * q.y + M[r + 2] * q.z + M[r + 3]; M[r] *= k; M[r + 1] *= k; M[r + 2] *= k; M[r + 3] = x - M[r] * q.x - M[r + 1] * q.y - M[r + 2] * q.z; } }
+
   /** The bone moves with another one as if they were one piece. */
   tie(j: number, to: number) { this.m.copyWithin(j * 12, to * 12, to * 12 + 12); }
 
@@ -105,6 +108,7 @@ export interface Leg {
   fore: boolean; right: boolean;
   /** Its bones: shoulder blade or -1, upper, lower, cannon or -1, foot. */
   j: [number, number, number, number, number];
+  /** Bones halfway between upper and lower and between lower and cannon, which carry the skin of knee and hock, or none. */ half?: [number, number];
   /** Upper end of the blade, shoulder or hip, elbow or stifle, wrist or hock, fetlock, and where the tip of the toes touches the ground.
    *  Legs without a cannon bone of their own (apes, bears and birds) have wrist or ankle and fetlock in the same place. */
   p: [number, number, number][];
@@ -174,6 +178,8 @@ export function lay(P: Puppet, L: Leg, q: Reach, hold = 0) {
     const j = L.j[i + 1]; if (j < 0) continue;
     const l = len(L.p[i + 1], L.p[i + 2]) * S, ux = O[i * 3], uy = O[i * 3 + 1], uz = O[i * 3 + 2];
     P.aim(j, X, Y, Z, ux, uy, uz, sx, sy, sz);
+    // The skin over a bent joint faces halfway between its two bones.
+    const h = L.half && i ? L.half[i - 1] : -1; if (h >= 0) { const e = i * 3 - 3, vx = O[e] + ux, vy = O[e + 1] + uy, vz = O[e + 2] + uz, d = Math.hypot(vx, vy, vz); if (d > 0.08) P.aim(h, X, Y, Z, vx / d, vy / d, vz / d, sx, sy, sz); else P.aim(h, X, Y, Z, ux, uy, uz, sx, sy, sz); if (d < 1.6) P.shrink(h, 0.58 + 0.2625 * d); }
     X += ux * l + ex; Y += uy * l + ey; Z += uz * l + ez;
   }
   q.x = X; q.y = Y; q.z = Z;
