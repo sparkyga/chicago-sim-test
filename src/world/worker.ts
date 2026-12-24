@@ -1,6 +1,6 @@
 import { inRing } from './collision';
 import { loadPack } from './format';
-import { HeightGrid, buildGround } from './build/ground';
+import { HeightGrid, buildGround, docked, type Level } from './build/ground';
 import { C, isWater, RAISE } from './classes';
 import { buildFar } from './build/buildings';
 import { buildFacades } from './build/facades';
@@ -102,6 +102,12 @@ function lower(a: Record<string, any>, docks: number[][]) {
   }
 }
 
+/** Heights for what stands on the ground: on such a dock its own. */
+class Stand extends HeightGrid {
+  constructor(h: Int16Array, private cls: Uint8Array, private level: Level) { super(h); }
+  override at(x: number, z: number) { const i = Math.floor(x * 2), j = Math.floor(z * 2), y = i >= 0 && j >= 0 && i < 512 && j < 512 && this.cls[j * 512 + i] === C.PIER ? this.level(x, z) : null; return y === null ? super.at(x, z) : y - RAISE[C.PIER]; }
+}
+
 self.onmessage = async (e: MessageEvent<Job>) => {
   const j = e.data;
   try {
@@ -112,8 +118,9 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       if (j.cut?.length) cutDown(a, j.cut, j.size);
       if (j.grade?.length) regrade(a, j.grade, j.size);
       if (j.float?.length) lower(a, j.float);
-      const t0 = performance.now(), H = new HeightGrid(a.hgt as Int16Array), posts: number[] = [], steps: number[] = [];
-      const ground = buildGround(p, j.size), facades = a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts, steps);
+      const level = j.float?.length && a.cls ? docked(j.float) : undefined;
+      const t0 = performance.now(), H = level ? new Stand(a.hgt as Int16Array, a.cls as Uint8Array, level) : new HeightGrid(a.hgt as Int16Array), posts: number[] = [], steps: number[] = [];
+      const ground = buildGround(p, j.size, level), facades = a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts, steps);
       const trees = buildTrees(p, j.size, H, posts, steps), cars = buildCars(p, j.size, H), decks = buildDecks(p, j.size);
       const keep: Record<string, unknown> = {};
       for (const k of ['cls', 'hgt', 'pl', 'vxy', 'rv0', 'pr0', 'pz0', 'pz1', 'proof', 'roof', 'bp0', 'bstyle', 'bflag', 'bbase', 'bgmed', 'px', 'py', 'pt', 'pa', 'pv', 't0', 'txy', 'tz', 'tf']) if (a[k]) keep[k] = a[k];

@@ -355,7 +355,7 @@ export class Game {
     const { player: P, world: W, input, garage: G, settings, hud } = this;
     U.uTime.value += dt;
     W.update(P.x, P.z);
-    this.ladders.update();
+    this.ladders.update(P.x, P.z);
     this.outside(dt);
     if (!this.settled && this.landing && W.isReady(P.x, P.z) && this.sites.ready(P.x, P.z)) this.land();
     const [mx0, my0] = input.look(), turn = this.wheel.on && !input.touch ? 0 : 1, mx = mx0 * turn, my = my0 * turn, zoom = input.held('KeyZ'), s = 0.0021 * settings.sensitivity * (zoom ? 0.35 : 1);
@@ -395,6 +395,8 @@ export class Game {
       if (P.stuck) { P.stuck = false; hud.say(hud.how('Stuck? R takes you to open ground.', 'Stuck? Menu, then Get unstuck.'), 5); }
       G.steps(dt);
       this.wayOutOfWater(dt);
+      this.stairs();
+      this.letOut(dt);
       if (P.cue) { const wet = P.cue === 'out', n = P.cue; P.cue = null; audio.play(wet ? 'splash' : n === 'rung' ? 'step-metal' : 'mount', wet ? 0.35 : n === 'rung' ? 0.8 : 1.6); if (n === 'swing') audio.play('step-soft', 1); }
     }
     audio.listen(P.x, P.z);
@@ -413,6 +415,25 @@ export class Game {
     this.fx.update(dt, this.stage.renderer.domElement.height);
     this.status();
     this.guide();
+  }
+
+  /** Doors where one is closed in between towers. */
+  private stairs() {
+    const P = this.player, d = this.garage.walking && !P.climb ? this.ladders.door(P.x, P.y, P.z) : null;
+    if (!d) return;
+    const down = d.y - this.world.surface(d.x1, d.z1).y > 2.5;
+    this.prompts.offer({ label: down ? 'Take the stairs to the street' : 'Go through to the street', dist: d.dist, act: () => { audio.play('creak'); this.goTo(d.x1, d.z1, { yaw: Math.atan2(d.x - d.x1, d.z - d.z1) }); } });
+  }
+
+  private penned = 0;
+  /** Whoever has got in with the animals, by air for instance, is shown the way out after a moment. */
+  private letOut(dt: number) {
+    const P = this.player, out = this.garage.walking && !P.climb ? this.world.enclosed(P.x, P.z) : null;
+    if (!out || !(P.grounded || P.swimming)) { this.penned = 0; return; }
+    if ((this.penned += dt) < 4) return;
+    this.penned = 0;
+    this.hud.line('Keeper', 'You are not on my feeding list. This way out.');
+    this.arrive(...out);
   }
 
   private told = 0;

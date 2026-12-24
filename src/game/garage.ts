@@ -256,7 +256,9 @@ export class Garage {
           v.update(dt, IDLE);
           M.push(...cars);
           if (box) this.makeSolid(v);
-          if (far < v.def.r + Math.max(...v.def.off) + 1.7 && Math.abs(v.y - P.y) < 3) prompts.offer({ label: `Ride the ${v.def.name.toLowerCase()}`, dist: far, act: () => this.mount() });
+          // A boat is boarded over its side: from a dock one stands farther from its middle than from its hull.
+          const gap = v.def.kind === 'water' ? Math.min(...v.def.off.map((o) => { const [x, z] = v.forward(o); return Math.hypot(x - P.x, z - P.z); })) - v.def.r : 9;
+          if ((far < v.def.r + Math.max(...v.def.off) + 1.7 || gap < 3) && Math.abs(v.y - P.y) < 3.2) prompts.offer({ label: `Ride the ${v.def.name.toLowerCase()}`, dist: Math.min(far, gap + 1), act: () => this.mount() });
         }
       } else this.drive(dt, input, v);
     }

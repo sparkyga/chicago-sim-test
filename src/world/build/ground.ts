@@ -22,7 +22,43 @@ export interface GroundGeo {
   wpos: Float32Array; wkind: Uint8Array; widx: Uint16Array | Uint32Array;
 }
 
-export function buildGround(p: Pack, size: number): GroundGeo {
+/** What a cut in this kind of ground looks like. */
+const bank = (k: number) => (k === C.SAND ? C.SAND : k === C.GRASS || k === C.WOODS || k === C.LAWN || k === C.MEADOW ? C.DIRT : C.WALL);
+
+/** Height of a floating dock at a point, or null where there is none. */
+export type Level = (x: number, z: number) => number | null;
+
+/** Height of the docks that lie on the water, from lines: x and z of both ends, how far around, height. */
+export const docked = (lines: readonly number[][]): Level => (x, z) => {
+  for (const [ax, az, bx, bz, r, y] of lines) { const ex = bx - ax, ez = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1))); if (Math.hypot(x - ax - ex * t, z - az - ez * t) <= r) return y; }
+  return null;
+};
+
+/** Faces that close the step where a dock that lies on the water meets the land: along the open edges of its surface that have dry ground behind them.
+ *  Each is two corners with their lower and upper height, the way it faces, and what the ground is: 11 numbers. */
+function quay(p: Pack, size: number, H: HeightGrid, level: Level): number[] {
+  const { gxy, gk, gi, cls } = p.a, q = size / 65535, out: number[] = [], edges = new Map<string, number[] | null>(), at = (x: number, z: number) => (x < 0 || z < 0 || x >= size || z >= size ? 0 : cls[Math.floor(z * 2) * 512 + Math.floor(x * 2)]);
+  for (let i = 0; i < gi.length; i += 3) if (gk[gi[i]] === C.PIER) for (let e = 0; e < 3; e++) {
+    const [a, b, c] = [gi[i + e], gi[i + ((e + 1) % 3)], gi[i + ((e + 2) % 3)]], A = `${gxy[a * 2]},${gxy[a * 2 + 1]}`, B = `${gxy[b * 2]},${gxy[b * 2 + 1]}`, k = A < B ? `${A}|${B}` : `${B}|${A}`;
+    edges.set(k, edges.has(k) ? null : [a, b, c]);
+  }
+  for (const t of edges.values()) {
+    if (!t) continue;
+    const [ax, az, bx, bz, cx, cz] = t.flatMap((v) => [gxy[v * 2] * q, gxy[v * 2 + 1] * q]), l = Math.hypot(bx - ax, bz - az);
+    if (l < 0.02) continue;
+    let nx = -(bz - az) / l, nz = (bx - ax) / l;
+    if ((cx - ax) * nx + (cz - az) * nz < 0) { nx = -nx; nz = -nz; } // toward the dock
+    const mx = (ax + bx) / 2, mz = (az + bz) / 2, k = at(mx - nx * 0.4, mz - nz * 0.4), y = level(mx, mz);
+    if (y === null || !k || k === C.PIER || isWater(k)) continue;
+    const ya = H.at(ax, az) + RAISE[k], yb = H.at(bx, bz) + RAISE[k];
+    if (Math.max(ya, yb) < y + 0.02) continue;
+    // Seen from the dock, from left to right.
+    if ((bx - ax) * nz - (bz - az) * nx > 0) out.push(bx, bz, yb, ax, az, ya, y, nx, nz, k, 0); else out.push(ax, az, ya, bx, bz, yb, y, nx, nz, k, 0);
+  }
+  return out;
+}
+
+export function buildGround(p: Pack, size: number, level?: Level): GroundGeo {
   const a = p.a;
   const gxy = a.gxy as Uint16Array, gk = a.gk as Uint8Array, gi = a.gi, sk = a.sk as Uint16Array;
   const wxy = a.wxy as Uint16Array, wk = a.wk as Uint8Array, wi = a.wi;
@@ -37,16 +73,18 @@ export function buildGround(p: Pack, size: number): GroundGeo {
   const dk = a.dk as Uint8Array | undefined, nd = dk ? dk.length : 0, di = a.di, dkb = a.dkbx ? a.dkbx.length / 4 : 0, de = a.dek ? a.dek.length : 0;
   let par = 0;
   for (let i = 0; i < de; i++) if (a.dek[i] === 2) par++;
-  const V = nv + ns * 4 + kerbs * 4 + nd * 2 + (dkb + de + par * 2) * 4;
+  const steps = level ? quay(p, size, H, level) : [], nq = steps.length / 11;
+  const V = nv + (ns + nq) * 4 + kerbs * 4 + nd * 2 + (dkb + de + par * 2) * 4;
   const pos = new Float32Array(V * 3), nrm = new Int8Array(V * 4), cls = new Uint8Array(V);
-  const idx = new Uint32Array(gi.length + (ns + kerbs) * 6 + (nd ? di.length * 2 : 0) + (dkb + de + par * 2) * 6);
+  const idx = new Uint32Array(gi.length + (ns + nq + kerbs) * 6 + (nd ? di.length * 2 : 0) + (dkb + de + par * 2) * 6);
   for (let i = 0; i < nv; i++) {
     const x = gxy[i * 2] * q, z = gxy[i * 2 + 1] * q;
     pos[i * 3] = x;
-    pos[i * 3 + 1] = H.at(x, z) + RAISE[gk[i]];
+    const dock = level && gk[i] === C.PIER ? level(x, z) : null;
+    pos[i * 3 + 1] = dock ?? H.at(x, z) + RAISE[gk[i]];
     pos[i * 3 + 2] = z;
     cls[i] = gk[i];
-    {
+    if (dock !== null) nrm[i * 4 + 1] = 127; else {
       const dx = (H.at(x + 1.5, z) - H.at(x - 1.5, z)) / 3, dz = (H.at(x, z + 1.5) - H.at(x, z - 1.5)) / 3;
       const l = 127 / Math.hypot(dx, 1, dz);
       nrm[i * 4] = -dx * l; nrm[i * 4 + 1] = l; nrm[i * 4 + 2] = -dz * l;
@@ -68,11 +106,11 @@ export function buildGround(p: Pack, size: number): GroundGeo {
     const o = s * 6;
     const ax = sk[o] * q, az = sk[o + 1] * q, bx = sk[o + 2] * q, bz = sk[o + 3] * q;
     const hi = sk[o + 4], lo = sk[o + 5];
-    const ya = H.at(ax, az) + RAISE[hi], yb = H.at(bx, bz) + RAISE[hi];
+    const dock = level && hi === C.PIER ? level(ax, az) : null, ya = dock ?? H.at(ax, az) + RAISE[hi], yb = dock ?? H.at(bx, bz) + RAISE[hi];
     const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1;
     const nx = -dz / l, nz = dx / l; // towards the lower side
     if (isWater(lo)) {
-      const c = hi === C.SAND ? C.SAND : hi === C.GRASS || hi === C.WOODS || hi === C.LAWN || hi === C.MEADOW ? C.DIRT : C.WALL;
+      const c = bank(hi);
       const y = Math.min(ya, yb, 0) - 1.2;
       put(0, ax, y, az, nx, 0, nz, c); put(1, bx, y, bz, nx, 0, nz, c);
       put(2, bx, yb, bz, nx, 0, nz, c); put(3, ax, ya, az, nx, 0, nz, c);
@@ -87,6 +125,11 @@ export function buildGround(p: Pack, size: number): GroundGeo {
       put(2, bx - nx * w, yb + e, bz - nz * w, 0, 1, 0, C.CURB); put(3, ax - nx * w, ya + e, az - nz * w, 0, 1, 0, C.CURB);
       quad();
     }
+  }
+  for (let i = 0; i < steps.length; i += 11) {
+    const [ax, az, ya, bx, bz, yb, y, nx, nz, k] = steps.slice(i, i + 11), c = bank(k);
+    put(0, ax, y - 0.3, az, nx, 0, nz, c); put(1, bx, y - 0.3, bz, nx, 0, nz, c); put(2, bx, yb, bz, nx, 0, nz, c); put(3, ax, ya, az, nx, 0, nz, c);
+    quad();
   }
   if (dk) {
     const { dxy, dz, dt, dkbx, dkbz, dex, dez, dek, det } = a, o = v;

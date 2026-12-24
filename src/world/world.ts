@@ -6,7 +6,7 @@ import type { Manifest } from './manifest';
 import { Pool } from './pool';
 import { DeckGrid, type DeckPack } from './decks';
 import { Walks } from './walk';
-import { HeightGrid, type GroundGeo } from './build/ground';
+import { HeightGrid, docked, type GroundGeo, type Level } from './build/ground';
 import type { BoxGeo } from './build/buildings';
 import type { FacadeGeo } from './build/facades';
 import type { Instances } from './build/plants';
@@ -23,6 +23,8 @@ export interface Chunk {
   cls: Uint8Array | null;
   pl: Int16Array | null;
   H: HeightGrid;
+  /** Docks that lie on the water have a height of their own. */
+  level: Level | null;
   decks: DeckGrid | null;
   buildings: number;
   raw: Record<string, Arr>;
@@ -263,9 +265,11 @@ export class World {
   regrade(path: number[][], under: number) { this.grades.push({ path, under }); }
 
   private levels: { line: number[]; r: number; y: number }[] = [];
-  /** Put a mapped dock at a height over the lake: everything of class PIER within `r` metres of a line (ax, az, bx, bz).
-   *  Heights are only known every 2 m, so next to the shore it keeps the slope it has. Call it while the module registers. */
+  /** Put a mapped dock at a height over the lake: everything of class PIER within `r` metres of a line (ax, az, bx, bz). Call it while the module registers. */
   float(line: [number, number, number, number], r: number, y: number) { this.levels.push({ line, r, y }); }
+
+  /** Those of the block with this corner, in its own metres. */
+  private afloat(x0: number, z0: number) { const s = this.man.chunk; return this.levels.filter(({ line: l, r }) => Math.max(l[0], l[2]) + r > x0 && Math.min(l[0], l[2]) - r < x0 + s && Math.max(l[1], l[3]) + r > z0 && Math.min(l[1], l[3]) - r < z0 + s).map(({ line: l, r, y }) => [l[0] - x0, l[1] - z0, l[2] - x0, l[3] - z0, r, y]); }
 
   private request(i: number, j: number) {
     const k = this.key(i, j);
@@ -274,7 +278,7 @@ export class World {
     const clear = this.clearings.filter((c) => c.box[0] < x0 + s && c.box[1] > x0 && c.box[2] < z0 + s && c.box[3] > z0).map((c) => ({ what: c.what, ring: new Float32Array(c.ring.flatMap(([x, z]) => [x - x0, z - z0])) }));
     const cut = this.cuts.filter((c) => c[0] > x0 - 90 && c[0] < x0 + s + 90 && c[1] > z0 - 90 && c[1] < z0 + s + 90).map((c) => [c[0] - x0, c[1] - z0, c[2]]);
     const grade = this.grades.map((g) => ({ under: g.under, path: g.path.filter((q) => q[0] > x0 - 5 && q[0] < x0 + s + 5 && q[1] > z0 - 5 && q[1] < z0 + s + 5).map((q) => [q[0] - x0, q[1] - z0, ...q.slice(2)]) })).filter((g) => g.path.length);
-    const float = this.levels.filter(({ line: l, r }) => Math.max(l[0], l[2]) + r > x0 && Math.min(l[0], l[2]) - r < x0 + s && Math.max(l[1], l[3]) + r > z0 && Math.min(l[1], l[3]) - r < z0 + s).map(({ line: l, r, y }) => [l[0] - x0, l[1] - z0, l[2] - x0, l[3] - z0, r, y]);
+    const float = this.afloat(x0, z0);
     this.pool.run<NearResult>({ type: 'near', url: this.abs(`c/${i}_${j}.bin`), size: s, clear, cut, grade, float })
       .then((r) => this.ready.push({ k, r }))
       .catch((e) => {
@@ -343,10 +347,11 @@ export class World {
       solids.segs.push({ ax, az, bx, bz, y0: g[q + 4], y1: g[q + 5], minX: Math.min(ax, bx), maxX: Math.max(ax, bx), minZ: Math.min(az, bz), maxZ: Math.max(az, bz) } as Seg);
     }
     this.collision.add(solids);
+    const float = this.afloat(x0, z0);
     const c: Chunk = {
       i, j, x0, z0, group, solids, props, trees: r.trees.m, raw: r.keep, buildings: r.keep.bstyle?.length ?? 0,
       cls: (r.keep.cls as Uint8Array) ?? null, pl: (r.keep.pl as Int16Array) ?? null,
-      H: new HeightGrid(r.keep.hgt as Int16Array), decks: r.decks && new DeckGrid(r.decks, x0, z0),
+      H: new HeightGrid(r.keep.hgt as Int16Array), level: float.length ? docked(float) : null, decks: r.decks && new DeckGrid(r.decks, x0, z0),
     };
     this.chunks.set(k, c);
     this.setMask(k, 255);
@@ -440,6 +445,7 @@ export class World {
   surface(x: number, z: number): Surface {
     const c = this.chunkAt(x, z), cls = this.classAt(x, z);
     if (isWater(cls)) return { y: this.waterLevel(x, z, cls), cls, water: true, loaded: !!c };
+    if (cls === C.PIER && c?.level) { const y = c.level(x - c.x0, z - c.z0); if (y !== null) return { y, cls, water: false, loaded: true }; }
     return { y: (c ? c.H.at(x - c.x0, z - c.z0) : this.roughHeight(x, z)) + RAISE[cls], cls, water: false, loaded: !!c };
   }
 
