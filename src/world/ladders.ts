@@ -31,9 +31,12 @@ export class Ladders {
   /** Their wall is not there yet: it belongs to a house of the next block, or to a hand-built place. */
   private waits = new Map<Chunk, Ladder[]>();
   private tick = 0;
+  /** Blocks whose ladders on banks have to be looked at again, because something was built nearby, such as a quay in front of the old wall. That brings its own ways up. */
+  private again = new Set<Chunk>();
+  private seen = -1;
 
   constructor(private W: World) {
-    W.onChunk.push((c, on) => { this.at[0] = NaN; if (on) this.todo.push(c); else { this.todo = this.todo.filter((q) => q !== c); this.drawn.delete(c); this.waits.delete(c); } });
+    W.onChunk.push((c, on) => { this.at[0] = NaN; if (on) this.todo.push(c); else { this.todo = this.todo.filter((q) => q !== c); this.drawn.delete(c); this.waits.delete(c); this.again.delete(c); } });
     loadPack(`${W.base}/ladders.bin`).then(({ a: { xz, y, yaw, door, stair } }) => {
       const { x0, z0, chunk } = W.man, file = <T extends { x: number; z: number }>(m: Map<string, T[]>, t: T) => { const k = `${Math.floor((t.x - x0) / chunk)},${Math.floor((t.z - z0) / chunk)}`, l = m.get(k); if (l) l.push(t); else m.set(k, [t]); };
       for (let i = 0; i < yaw.length; i++) file(this.courts, { x: xz[i * 2] / 100, z: xz[i * 2 + 1] / 100, y0: y[i * 2] / 100, y1: y[i * 2 + 1] / 100, yaw: yaw[i] / 1e4 });
@@ -53,16 +56,28 @@ export class Ladders {
       this.show(c, up, []);
       break;
     }
+    if (this.W.walks.version !== this.seen) { this.seen = this.W.walks.version; for (const c of this.drawn.keys()) if (this.banks.get(`${c.i},${c.j}`)?.length) this.again.add(c); }
+    for (const c of this.again) { this.again.delete(c); this.look(c); break; }
     const c = this.known && this.todo.shift();
     if (!c) return;
     // A block that comes back is looked at anew: what stood in the next one may be missing now.
-    const k = `${c.i},${c.j}`, banks = this.banks.get(k) ?? this.pick(c), rest: Ladder[] = [], list = [...banks];
+    const k = `${c.i},${c.j}`, banks = this.banks.get(k) ?? this.pick(c), rest: Ladder[] = [], list = banks.filter((l) => this.stands(l));
     this.banks.set(k, banks);
     for (const l of this.courts.get(k) ?? []) (this.holds(l) ? list : rest).push(l);
     this.byChunk.set(k, list);
     if (rest.length) this.waits.set(c, rest);
     this.show(c, list, this.exits.get(k) ?? []);
   }
+
+  private look(c: Chunk) {
+    const k = `${c.i},${c.j}`, banks = this.banks.get(k) ?? [], old = this.byChunk.get(k) ?? [], list = [...banks.filter((l) => this.stands(l)), ...old.filter((l) => !banks.includes(l))];
+    if (!this.drawn.has(c) || (list.length === old.length && list.every((l) => old.includes(l)))) return;
+    this.byChunk.set(k, list);
+    for (const m of this.drawn.get(c) ?? []) { c.group.remove(m); m.geometry.dispose(); }
+    this.drawn.delete(c);
+    this.show(c, list, this.exits.get(k) ?? []);
+  }
+  private stands(l: Ladder) { return !!this.fits(l.x, l.z, Math.sin(l.yaw), Math.cos(l.yaw)); }
 
   private show(c: Chunk, list: Ladder[], doors: Door[]) {
     this.at = [NaN, NaN];

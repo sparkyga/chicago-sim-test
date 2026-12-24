@@ -259,6 +259,11 @@ export class Player {
       this.grounded = !this.swimming;
     } else if (this.grounded && this.vy <= 0 && this.y - floor < 0.4) this.y = floor; // stay glued when walking down
     else this.grounded = false;
+    // Nobody falls into a crack narrower than they are, as there are between many houses: the edges on both sides carry them, and one walks across.
+    if (!this.grounded && !this.swimming && this.vy <= 0) {
+      const { x, z } = this, C = W.collision, r = RADIUS, low = this.y - 0.26;
+      if (C.narrow(x, z, low, low + HEIGHT, r, 0.25) && !C.narrow(x, z, from, from + HEIGHT, r, 0.25)) { this.y = from; this.vy = 0; this.grounded = true; }
+    }
   }
 
   /** Move along one axis unless the ground ahead rises more than a step. */
