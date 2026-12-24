@@ -6,6 +6,7 @@ import { bellinger, canopy, orchard, southTower } from './lincolneast-common';
 import { stPauls } from './lincolneast-church';
 import { greenhouse } from './lincolneast-greenhouse';
 import { lots } from './lincolneast-lots';
+import { education } from './lincolneast-depaul';
 import { ground, playground, signs } from './lincolneast-park';
 import { reebie, reebieGround } from './lincolneast-reebie';
 import { waller } from './lincolneast-school';
@@ -27,6 +28,7 @@ export function lincolneast(g: Game) {
   g.world.cut(848, -90.7); clear(g, 836, -91.5, 5.5); group(g, 'bellinger', 846, -91, 'chunk', bellinger);
   g.world.cut(199.6, 327); clear(g, 216, 323, 8); group(g, 'burlingpalace', 200, 327, 'chunk', palace); group(g, 'burlingplace', 253, 703, 200, burlingPlace);
   g.world.cut(844.4, -431); clear(g, 868, -427, 5); clear(g, 844, -423.5, 5); group(g, 'cobden', 848, -435, 'chunk', cobden); group(g, 'beldencentre', 911, -455, 260, beldenCentre); group(g, 'belden609', 499, -400, 170, belden609); group(g, 'cleveland2348', 697, -607, 170, cleveland2348);
+  g.world.cut(138.6, -371.4); clear(g, 122, -391, 6); group(g, 'education', 138, -371, 'chunk', education);
   lots(g);
   // Oz Park: room for the castle, the swings and the signs.
   ground(g); clear(g, 369.5, -176.5, 10); clear(g, 374, -173, 9); clear(g, 350, -180.5, 6.5); for (const [x, z] of [[481, -196.6], [405, -190.6], [508.4, -70], [316, -193.6], [376.2, -189.8]]) clear(g, x, z, 2.4);
