@@ -19,12 +19,12 @@ export interface Halt { id: string; name: string; s: number; from: number; to: n
 export const INCLINE: [number, number][] = [[268, 11.05], [284, 10.92], [300, 10.55], [340, 9.42], [376, 8.42], [400, 7.8], [424, 7.05], [448, 6.28], [472, 5.42], [496, 4.7], [512, 4.24], [536, 3.56], [560, 2.86], [584, 2.13], [608, 1.4], [632, 0.68], [656, 0.02], [684, -0.72], [790, -4.6]];
 /** World z where the embankment begins. */
 export const BANK = 389;
-/** Where a wall or the next track is closer than a car is wide: route, metres along, metres to move over (positive is to the right), and how far that reaches to both sides. */
+/** Where a wall or the next track is closer than a car is wide: route, metres past its first station, metres to move over (positive is to the right), and how far that reaches to both sides. */
 const NUDGE: [number, number, number, number][] = [
-  [0, 7612, -0.22, 48], [1, 4272, -0.12, 48],
-  [0, 2350, 0.17, 60], [1, 7157, 0.17, 60], [0, 2470, 0.12, 50], [1, 7054, 0.12, 50], [0, 2655, 0.32, 90], [1, 6860, 0.32, 90],
-  [2, 4622, 0.18, 70], [3, 718, 0.18, 70], [2, 4762, 0.18, 90], [3, 572, 0.18, 90], [1, 6024, 0.27, 100], [3, 4695, -0.16, 100],
-  [3, 4975, -0.26, 170], [0, 4870, -0.14, 60],
+  [0, 5899, -0.22, 48], [1, 3789, -0.12, 48],
+  [0, 637, 0.17, 60], [1, 6674, 0.17, 60], [0, 757, 0.12, 50], [1, 6571, 0.12, 50], [0, 942, 0.32, 90], [1, 6377, 0.32, 90],
+  [2, 3209, 0.18, 70], [3, -1, 0.18, 70], [2, 3349, 0.18, 90], [3, -147, 0.18, 90], [1, 5541, 0.27, 100], [3, 3976, -0.16, 100],
+  [3, 4256, -0.26, 170], [0, 3157, -0.14, 60],
 ];
 
 const lerp = (t: [number, number][], u: number) => { let i = 1; while (i < t.length - 1 && t[i][0] < u) i++; const [a, b] = [t[i - 1], t[i]], f = Math.min(1, Math.max(0, (u - a[0]) / (b[0] - a[0]))); return a[1] + (b[1] - a[1]) * f; };
@@ -57,8 +57,8 @@ export class Line {
     for (let i = 0; i < n; i++) if (Math.abs(X[i] + 208) < 40 && Z[i] > 266) {
       if (red) Y[i] = lerp(INCLINE, Z[i]); else if (brown && Z[i] > 500 && Z[i] < 690) Y[i] = 10.98;
     }
-    for (const [r, s, d, reach] of NUDGE) if (r === this.index) {
-      const n = Math.ceil(reach / STEP), i0 = Math.round(s / STEP), idx = [...Array(2 * n + 1).keys()].map((k) => i0 - n + k), side = idx.map((i) => { const l = Math.hypot(X[i + 1] - X[i - 1], Z[i + 1] - Z[i - 1]); return [-(Z[i + 1] - Z[i - 1]) / l, (X[i + 1] - X[i - 1]) / l]; }), at: number[] = [], o = { x: 0, y: 0, z: 0 };
+    for (const [r, past, d, reach] of NUDGE) if (r === this.index) {
+      const s = this.route.stops[0][1] + past, n = Math.ceil(reach / STEP), i0 = Math.round(s / STEP), idx = [...Array(2 * n + 1).keys()].map((k) => i0 - n + k), side = idx.map((i) => { const l = Math.hypot(X[i + 1] - X[i - 1], Z[i + 1] - Z[i - 1]); return [-(Z[i + 1] - Z[i - 1]) / l, (X[i + 1] - X[i - 1]) / l]; }), at: number[] = [], o = { x: 0, y: 0, z: 0 };
       for (let q = s - reach; q <= s + reach; q += 1.5) { this.at(q, o); at.push(q, o.x, o.z); }
       idx.forEach((i, k) => { const w = d * (0.5 + 0.5 * Math.cos(Math.max(0, Math.abs(k - n) / n - 0.35) / 0.65 * Math.PI)); X[i] += side[k][0] * w; Z[i] += side[k][1] * w; });
       for (let k = 0; k < at.length; k += 3) { this.at(at[k], o); this.moved.push([at[k + 1], at[k + 2], NaN, 0, o.x - at[k + 1], o.z - at[k + 2]]); }
