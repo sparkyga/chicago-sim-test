@@ -191,11 +191,11 @@ export function pickUp(o: Letterbox) {
       const y = o.water(p.x, p.z) ?? W.surface(p.x, p.z).y;
       if (p.y < y + 0.02 && vel.y < 0) { p.y = y; sunk = 0.001; o.splash(p.x, y, p.z, vel); }
     } else if ((sunk += dt) > 1.9) { leave(false); return; }
-    // The eyes go along.
+    // The eyes go along. Seen from behind, the bottle would come down exactly behind the shoulder, so the view turns a little past it.
     const p = F.root.position, e = P.eyeY, d = hypot(p.x - P.x, p.z - P.z), k = lag(5, dt) * ease(t, 0.12, 0.5);
-    P.yaw += turnTo(P.yaw, atan2(P.x - p.x, P.z - p.z)) * k; P.pitch += (max(-0.3, min(0.10, atan2(p.y - e, max(2, d)))) - P.pitch) * k * 0.7;
+    P.yaw += turnTo(P.yaw, atan2(P.x - p.x, P.z - p.z) + (g.first ? 0 : 0.10)) * k; P.pitch += (max(-0.3, min(0.10, atan2(p.y - e, max(2, d)))) - P.pitch) * k * 0.7;
     F.root.scale.setScalar(1 + 0.9 * ease(d, 4, 24)); // or nobody could follow it
-    if (g.first) { g.stage.zoom = -g.settings.fov * 0.40 * ease(t, 0.5, 1.6) * (1 - ease(sunk, 1.3, 1.9)); g.stage.lens(); }
+    g.stage.zoom = -g.settings.fov * (g.first ? 0.40 : 0.30) * ease(t, 0.5, 1.6) * (1 - ease(sunk, 1.3, 1.9)); g.stage.lens();
   };
 
   const held = () => phase === 'read' || phase === 'note';

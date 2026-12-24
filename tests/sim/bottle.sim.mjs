@@ -92,6 +92,13 @@ const answer = async (i, hold = 0.7) => { s.tap('KeyE'); s.run(3.4); let turned 
   let y0 = 9, y1 = -9, x0 = 1e9, x1 = -1e9; s.run(40, () => { const a = spot(); y0 = Math.min(y0, a.y - W.floor(a.x, a.z, 5).y); y1 = Math.max(y1, a.y - W.floor(a.x, a.z, 5).y); x0 = Math.min(x0, a.x); x1 = Math.max(x1, a.x); }); t.ok(y0 > 0.02 && y1 < 0.09 && x1 - x0 > 0.03 && x1 - x0 < 0.9, `the swash rolls it about by ${(x1 - x0).toFixed(2)} m, and it neither sinks in nor flies (${y0.toFixed(3)} to ${y1.toFixed(3)} m)`);
 }
 
+// The glint: from the path along the beach, over the crest of the sand, and from close by at the bottle itself; never before a new game is 90 seconds old.
+{
+  const star = () => stage.scene.children.find((o) => o.material?.uniforms?.uTurn && o.material.uniforms.uK), look = async (x, z) => { await s.go(x, z); s.run(0.3); let up = null; s.run(8.4, () => { const m = star(); if (m?.visible && m.material.uniforms.uK.value > 0.5) { up = m.position.y - spot().y; return true; } }); return up; };
+  const young = g.claims.played < 90 ? await look(2140, 604) : null; s.run(95, null, 1 / 10); const from = []; for (const q of [[2098, 668], [2110, 700], [2085, 601], [2121, 612], [2140, 604]]) from.push(await look(...q));
+  t.ok(young === null && from.slice(0, 2).every((h) => h === 0.7) && from.slice(2).every((h) => h !== null && h < 0.03), `it glints, seen from the path half a metre over the sand that hides it (${from.map((h) => h?.toFixed(2) ?? 'not at all').join(', ')})`);
+}
+
 // Leaving, at every moment and in every way: the bottle is back in the sand with its letter, nothing stays behind.
 {
   await goTo(); const count = things(), body = document.body.classList, clean = () => !g.act && !body.contains('reading') && !body.contains('posting') && !body.contains('hushed') && Math.abs(stage.zoom) < 0.01 && things() === count && flask().visible;

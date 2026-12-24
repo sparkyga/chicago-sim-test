@@ -86,7 +86,7 @@ export function bottle(g: Game) {
   // ----------------------------------------------------------- the bottle --
   /** How it is about: on the sand, held, on its way out or in, stuck upright in the sand once the plan is known, or nowhere. */
   let state: 'none' | 'lie' | 'hand' | 'out' | 'in' | 'stand' = 'none', flask: Flask | null = null, second: Flask | null = null, glint: Glint | null = null, light: Lamp | null = null;
-  let swash: Swash | null = null, along = 0.35, speed = 0, roll = 0, tick = 3.9, sight = true, drift = { x: 0, z: 0, t: 0, a: 0, from: [0, 0] as [number, number] };
+  let swash: Swash | null = null, along = 0.35, speed = 0, roll = 0, tick = 3.9, sight = -1, drift = { x: 0, z: 0, t: 0, a: 0, from: [0, 0] as [number, number] };
   const build = () => {
     flask = new Flask(); glint = new Glint(); light = new Lamp(); glint.mesh.name = 'bottle-glint';
     home.name = 'bottle'; home.add(flask.root, light.root); g.stage.scene.add(home, glint.mesh);
@@ -205,8 +205,9 @@ export function bottle(g: Game) {
     if (state === 'lie') lie(dt); else if (state === 'out' || state === 'in') swim(dt);
     if (state !== 'hand' && flask.root.visible) flask.update(dt); if (second) second.update(dt);
     const p = flask.root.position, c = g.stage.camera.position, was = tick, calls = state === 'lie' && !g.act && g.claims.calls('beach', 'bottle');
-    if (calls) { tick += dt; if (floor(was / 4) !== floor(tick / 4)) sight = !W.hidden(c.x, c.y, c.z, p.x, p.y + 0.08, p.z); }
-    glint!.show(p.x, p.y + 0.02, p.z, calls && sight ? spark(tick) * (hypot(c.x - p.x, c.z - p.z) < 5 ? 0.25 : 1) : 0, g.stage.renderer.domElement.height || 720);
+    // Seen from the path, the crest of the sand hides the bottle by half a metre: from that far the flash stands above it. `sight` is by how much, below 0 one sees nothing.
+    if (calls) { tick += dt; if (floor(was / 4) !== floor(tick / 4)) { const free = (h: number) => !W.hidden(c.x, c.y, c.z, p.x, p.y + h, p.z); sight = free(0.08) ? 0.02 : hypot(c.x - p.x, c.z - p.z) > 40 && free(0.7) ? 0.7 : -1; } }
+    glint!.show(p.x, p.y + sight, p.z, calls && sight > 0 ? spark(tick) * (hypot(c.x - p.x, c.z - p.z) < 5 ? 0.25 : 1) : 0, g.stage.renderer.domElement.height || 720);
     night(dt);
     offer();
   };

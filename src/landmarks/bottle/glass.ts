@@ -129,11 +129,13 @@ export class Glint {
   private u = { uK: { value: 0 }, uH: { value: 800 }, uTurn: { value: 0 }, uNight: U.uNight, uSunCol: U.uSunCol, uFog: U.uFog };
   constructor() {
     this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, uniforms: this.u, // the sand would cut off its lower half; whoever shows it asks first whether anything is in between
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: this.u,
       vertexShader: `uniform float uK, uH, uTurn; uniform vec2 uFog; varying vec2 q; varying float a;
         void main() { vec4 p = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); float d = max(0.2, -p.z), px = projectionMatrix[1][1] * uH * 0.5 / d, s = clamp(0.16 * px, 16.0, 46.0) / px;
           float c = cos(uTurn), e = sin(uTurn); q = position.xy; p.xy += mat2(c, e, -e, c) * position.xy * s * (0.4 + 0.6 * uK);
-          a = exp(-max(0.0, d - uFog.x) * uFog.y * 1.2) * uK; gl_Position = projectionMatrix * p; }`,
+          a = exp(-max(0.0, d - uFog.x) * uFog.y * 1.2) * uK;
+          p.xyz *= clamp(1.0 - d / 120.0, 0.3, 0.92); // as large and at the same spot of the picture, only nearer: the sand would cut off its lower half, but a tree or somebody close by hides it
+          gl_Position = projectionMatrix * p; }`,
       fragmentShader: `uniform float uNight; uniform vec3 uSunCol; varying vec2 q; varying float a;
         void main() { vec2 p = abs(q); float r = length(q), ray = max(0.0, 1.0 - p.x) * smoothstep(0.075, 0.0, p.y * (1.0 + 5.0 * p.x)) + max(0.0, 1.0 - p.y) * smoothstep(0.075, 0.0, p.x * (1.0 + 5.0 * p.y));
           float l = ray * ray * 1.5 + 1.6 * smoothstep(0.15, 0.0, r) + 0.12 * smoothstep(0.7, 0.0, r);
