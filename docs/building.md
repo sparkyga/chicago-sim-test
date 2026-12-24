@@ -104,7 +104,7 @@ Parts that shows, quests and small games share. The program says who builds what
 - `day()`, `stamp` and `since` from `core/days.ts` count real days and hours by the clock of the device. The clock of the world can stand at noon for good.
 - `seen(g, x, y, z, r)` from `game/seen.ts`: does any part of that ball show on the screen right now? Things move, come and go while it says no.
 - Clothes come with their quest: `hat`, `hair`, `tee` and `bottom` from `anim/wardrobe.ts`. Gestures: push one into `EMOTES`. Both take `need: { quest, text }`; `text: '???'` hides the name, `hush: true` keeps a gesture off the wheel until it is earned. `g.quests.complete` announces them.
-- Every bench is a seat. `sitting(g)` from `landmarks/benches.ts` tells which one and for how long, `g.world.face(x, z, yaw)` turns one of the map, `bench(g, id, [[x, z, yaw]])` puts up another.
+- Every bench is a seat. `sitting(g)` from `landmarks/benches.ts` tells which one and for how long, `g.world.face(x, z, yaw)` turns one of the map, `bench(g, id, [[x, z, yaw]])` puts up another. A place where somebody already is, is not offered: `People.at(x, y, z, r)` finds whoever stands or sits at a spot.
 - A secret has `secret: true`, no pin, and a `hint` that the journal shows after `g.quests.hint(id)`, once somebody has come close.
 
 A whole one, with a goose. `tests/sim/kit.sim.mjs` plays it:

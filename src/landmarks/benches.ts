@@ -3,6 +3,7 @@ import type { Pose } from '../anim/solve';
 import { audio } from '../core/audio';
 import { solid } from '../game/art';
 import type { Act, Game } from '../game/game';
+import { RADIUS } from '../player/player';
 import { People } from '../render/people';
 import { drawBench, P } from '../world/build/props';
 import { Shape } from '../world/build/shape';
@@ -60,9 +61,11 @@ export function benches(g: Game) {
 
   /** Room for a person: no water, no wall, no trunk. */
   const room = (x: number, z: number, y: number, r: number) => { if (W.surface(x, z).water) return false; const p = W.collision.resolve(x, z, y, y + 1.7, r, 0.55); return !p.hx && !p.hz && abs(W.floor(x, z, y + 0.55).y - y) < 0.5; };
+  /** For the feet of somebody who sits there: no trunk, no parked car. */
+  const legs = (x: number, z: number, y: number) => { const p = W.collision.resolve(x, z, y, y + 1, 0.12, 0.3); return !p.hx && !p.hz; };
   /** And nobody sits there already, or so close that it would be their lap. */
   const taken = (x: number, z: number, y: number) => !!People.at(x, y, z, 0.5);
-  const fits = ({ b, w }: Place) => room(...at(b, -0.03, w), b.y, 0.16) && room(...at(b, FRONT, w), b.y, 0.2) && !taken(...at(b, 0, w), b.y);
+  const fits = ({ b, w }: Place) => room(...at(b, -0.03, w), b.y, 0.16) && room(...at(b, FRONT, w), b.y, 0.2) && legs(...at(b, 0.5, w), b.y) && !taken(...at(b, 0, w), b.y);
   /** The corners to go round, from where the player stands to the front of the place. Null if there is no way. */
   const way = ({ b, w }: Place, x: number, z: number): [number, number][] | null => {
     const dx = x - b.x, dz = z - b.z, f = -sin(b.yaw) * dx - cos(b.yaw) * dz, s = cos(b.yaw) * dx - sin(b.yaw) * dz, goal = at(b, FRONT, w);
@@ -98,7 +101,7 @@ export function benches(g: Game) {
     // How one sits, seen from the place where one has stood: the hips are 36 cm behind it, the feet have not moved.
     const back = (v: [number, number, number]): [number, number, number] => [v[0] - 0.36, v[1], v[2]], s = seated(h, 0.05, 0.47), rest: Pose = { ...s, hip: back(s.hip), hands: [back(s.hands[0]), back(s.hands[1])], feet: [back(s.feet[0]), back(s.feet[1])] };
     let does: 'go' | 'down' | 'sit' | 'up' = 'go', t = 0, x = R.position.x, z = R.position.z, y = p.y, yaw = R.rotation.y - PI / 2, goes = 0, leaving = false, looks = false;
-    const neck: [number, number, number] = [0, 0, 0], seen = [p.yaw, p.pitch], from: [number, number] = [p.x, p.z];
+    const neck: [number, number, number] = [0, 0, 0], seen = [p.yaw, p.pitch], from = [p.x, p.y, p.z];
     p.autoRun = false; p.vx = p.vy = p.vz = 0;
     near = null;
     /** The camera goes with the neck of the figure: through one's own eyes 13 cm before and 17 cm above it, a little more when one stands. */
@@ -106,12 +109,14 @@ export function benches(g: Game) {
       const n = A.joint('neck', neck), f = g.first ? n[0] * OWN + 0.13 : A.body.hips[0];
       p.x = x - sin(yaw) * f; p.z = z - cos(yaw) * f; p.y = y; p.eyeY = y + (g.first ? n[1] * OWN + 0.17 + 0.037 * min(1, max(0, (n[1] - 1.05) / 0.34)) : n[1] + 0.27);
     };
-    /** On one's feet in front of the bench, wherever one was in all this; or where one came from, if something has been put there meanwhile. */
+    /** On one's feet in front of the bench, wherever one was in all this. Where there is no room to walk between the bench and a wall or a car, or something
+     *  has been put there meanwhile, half a step ahead or where one came from. */
     const off = () => {
       if (now === me) now = null;
       if (does !== 'go' && A.body.hips[1] < 0.72) { p.x = x; p.z = z; }
-      if (does !== 'go' && !room(p.x, p.z, y, 0.26)) [p.x, p.z] = from;
-      p.y = floor(p.x, p.z); p.vx = p.vy = p.vz = 0;
+      const spot = ([[p.x, p.z], at(b, 0.62, w)] as [number, number][]).find((q) => room(...q, y, RADIUS));
+      if (spot) { [p.x, p.z] = spot; p.y = floor(p.x, p.z); } else [p.x, p.y, p.z] = from;
+      p.vx = p.vy = p.vz = 0;
     };
     const act: Act = {
       title: 'Bench', keys: [E('Stand up'), VIEW], easy: true, own: true,

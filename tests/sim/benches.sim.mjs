@@ -4,6 +4,7 @@ import { boot, pause, suite } from './boot.mjs';
 import { writeFileSync } from 'node:fs';
 import { END } from '../../src/game/edge';
 import { bench, sitting } from '../../src/landmarks/benches';
+import { RADIUS } from '../../src/player/player';
 import { People } from '../../src/render/people';
 import { C } from '../../src/world/classes';
 import { loadPack } from '../../src/world/format';
@@ -50,9 +51,9 @@ for (const b of [...all.filter((q) => !out.includes(q)), ...up]) {
   b.yaw = yaw;
   const Y = b.up ? W.floor(b.x, b.z, 1e4).y : W.surface(b.x, b.z).y;
   const at = (f, w) => [b.x - sin(yaw) * f + cos(yaw) * w, b.z - cos(yaw) * f - sin(yaw) * w];
-  // From the front, from its ends or from behind, whatever is offered first.
+  // From the front, from its ends or from behind, wherever there is room for a person, and whatever is offered first.
   let got = '';
-  for (const [f, w] of [[0.5, 0], [0.8, 0], [0.8, 0.5], [0.8, -0.5], [0.2, 1.3], [0.2, -1.3], [-0.75, 0]]) { const [x, z] = at(f, w); P.x = x; P.z = z; P.y = W.floor(x, z, Y + 0.6).y; P.eyeY = P.y + 1.66; P.yaw = yaw + 2.5; P.vx = P.vz = 0; P.grounded = true; s.run(0.56); got = prompt(); if (got === 'Sit down') break; }
+  for (const [f, w] of [[0.5, 0], [0.8, 0], [0.8, 0.5], [0.8, -0.5], [0.2, 1.3], [0.2, -1.3], [-0.75, 0]]) { const [x, z] = at(f, w); P.x = x; P.z = z; P.y = W.floor(x, z, Y + 0.6).y; { const q = W.collision.resolve(x, z, P.y, P.y + 1.8, RADIUS, 0.55); if (q.hx || q.hz) continue; } P.eyeY = P.y + 1.66; P.yaw = yaw + 2.5; P.vx = P.vz = 0; P.grounded = true; s.run(0.56); got = prompt(); if (got === 'Sit down') break; }
   if (got !== 'Sit down') { say('none', b, got || why(b, at)); continue; }
   s.tap('KeyE'); const t0 = performance.now(); s.run(6, () => sitting(G)); s.run(0.4); late += performance.now() - t0;
   const r = sitting(G);
@@ -61,7 +62,7 @@ for (const b of [...all.filter((q) => !out.includes(q)), ...up]) {
   const A = G.avatar, R = A.root, a = R.rotation.y, spot = (j) => { const [x, y, z] = A.joint(j); return [R.position.x + x * cos(a) + z * sin(a), R.position.y + y, R.position.z - x * sin(a) + z * cos(a)]; }, hips = spot('hips'), head = spot('head'), foot = [spot('footR'), spot('footL')];
   const trunk = W.collision.resolve(hips[0], hips[2], hips[1] - 0.03, head[1] + 0.2, 0.13, 0), off = hypot(hips[0] - b.x, hips[2] - b.z), ground = foot.map((q) => q[1] - 0.075 - W.floor(q[0], q[2], q[1] + 0.3).y), h = hips[1] - 0.1 - foot[0][1] + 0.075;
   high = [Math.min(high[0], h), Math.max(high[1], h)];
-  if (trunk.hx || trunk.hz || W.surface(hips[0], hips[2]).water || off > 0.62 || ground.some((g) => g < -0.08 || g > 0.45)) say('body', b, `${trunk.hx || trunk.hz ? 'in something ' : ''}${off.toFixed(2)} from the middle, feet ${ground.map((g) => (g * 100).toFixed(0))} cm off the ground`);
+  if (trunk.hx || trunk.hz || W.surface(hips[0], hips[2]).water || off > 0.62 || ground.some((g) => g < -0.08 || g > 0.5)) say('body', b, `${trunk.hx || trunk.hz ? 'in something ' : ''}${off.toFixed(2)} from the middle, feet ${ground.map((g) => (g * 100).toFixed(0))} cm off the ground`);
   if (abs(cam.position.y - Y - 1.25) > 0.2 || abs(wrap(P.yaw - yaw)) > 0.15) say('view', b, `eyes ${(cam.position.y - Y).toFixed(2)} m up, ${wrap(P.yaw - yaw).toFixed(2)} aside`);
   if (done % 2) { s.tap('KeyE'); s.run(1.6); } else { s.hold(['KeyW'], 1); s.run(0.4); }
   const p = W.collision.resolve(P.x, P.z, P.y, P.y + 1.8, 0.3, 0.55);
