@@ -302,6 +302,15 @@ Which one to take for a movement:
 
 `Keyed` and `move` are the same code, and the top of `moves.ts` says all that a key can hold. A foot that gets a new place takes a step by itself, `late` makes a whip, `stop` holds a pose, `snap` goes straight through the moment of contact, `turn` bends single joints. `yours.faults()` names what the keys ask for and no body can do.
 
+People who only belong to the place should not stand like posts, and should not ask for attention either:
+
+- `does: 'coffee'` gives a local work and what they hold for it (`src/game/trades.ts`). `src/game/manners.ts` does the rest: eyes first, then the feet, a line with the hands, back to work.
+- `src/anim/company.ts` has quiet loops for everybody else. `sitting('book', 0.45, phase)` is a whole body for `person.motion`; `STANDS.wrist()` lies on top of standing legs as `person.over`, together with `lives: true`; `chatting(n, 0)` and `chatting(n, 1)` are two who take turns, given to both in the same frame. `popcorn`, `applause` and `chuckle` are for audiences.
+- `person.prop = 'phone'` puts a phone, a `book`, a `paper` or popcorn (`corn`) into the hand that belongs to it, all of one kind in a crowd in one draw call (`src/render/held.ts`). The mode `phone` has one by itself.
+- `person.led = { hand, at, bar }` holds a hand at a place, such as a pole. `person.on` with `fore` and `side` tips people who stand on a floor that brakes or turns.
+- `g.passing.mind(person, dt, sits)`, called every frame, gives what somebody looks at and does because of the player: a glance, a start, a look up, a wave back. It returns null nearly all the time.
+- `strip.mjs idle:doze idle:chat1 scene:riderup scene:audiencejoke` films them; the suites `company`, `riders` and `guests` check them.
+
 Keep both few. One or two locals per landmark, about fifteen in the whole city. Lines are one or two short sentences: something true about the place, a hint, a bit of dry humour. First names only, never a real person.
 
 ## Nobody gets stuck
