@@ -1,14 +1,18 @@
 import * as THREE from 'three';
-import { M, solid } from '../../game/art';
+import { M, PROP, solid } from '../../game/art';
 import { lambert, U } from '../../render/materials';
 import { geometry } from '../../render/models';
 import { Shape } from '../../world/build/shape';
+import { SWEPT } from '../lawn/kit';
 
 const { sin, cos, PI, min, max, exp } = Math;
 /** From the middle of the body to the bottom, the shoulder, the mouth; radius of the body and of the neck. */
 export const LOW = 0.085, MOUTH = 0.148, BODY = 0.0318, NECK = 0.0128;
 /** It lies on its body and its lip, so the neck points down a little. */
 export const REST = 0.115;
+
+/** For what is held in the hands: no snow settles on it, and none on a letter behind glass. */
+export const dry = <T extends THREE.Object3D>(o: T) => { o.traverse((m) => { if (m instanceof THREE.Mesh && m.material === PROP) m.material = SWEPT; }); return o; };
 
 /** Clear glass that has been under water: hardly there from the front, bright along its edges, and the sun in it. */
 const GLASS = lambert({
@@ -89,6 +93,7 @@ export class Flask {
     const wool = solid(G); if (other) { wool.rotation.y = PI; } this.glove.add(wool);
     this.body.add(solid(S), this.page, this.cork, g, solid(Y));
     this.root.add(this.body, this.glove);
+    dry(this.root);
     this.glove.traverse((o) => { o.frustumCulled = false; });
   }
 

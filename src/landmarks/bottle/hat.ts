@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { hat, type Scalp, SCALP } from '../../anim/wardrobe';
 import { M, solid } from '../../game/art';
 import { Shape } from '../../world/build/shape';
+import { dry } from './glass';
 
 const { sin, cos, PI, max } = Math;
 /** Kept in the save from the moment it comes out of the bottle. */
@@ -25,4 +26,4 @@ export function knit(S: Shape, on: Scalp) {
 export const lakeHat = () => hat({ id: 'lake', name: 'Lake hat', color: LAKE, need: { count: GIVEN, text: 'Somebody over there is knitting it' } }, knit);
 
 /** The same thing to hold: its edge is at the origin. */
-export function loose() { const S = new Shape(); knit(S, SCALP.short); const m = solid(S); m.geometry.translate(-SCALP.short.x, -SCALP.short.y - 0.02, 0); m.name = 'bottle-hat'; const g = new THREE.Group(); g.name = 'bottle-hat'; g.add(m); return g; }
+export function loose() { const S = new Shape(); knit(S, SCALP.short); const m = solid(S); m.geometry.translate(-SCALP.short.x, -SCALP.short.y - 0.02, 0); m.name = 'bottle-hat'; const g = new THREE.Group(); g.name = 'bottle-hat'; g.add(m); return dry(g); }

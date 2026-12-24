@@ -4,6 +4,7 @@ import { ANKLE, HIP, type Pose } from '../../game/avatar';
 import type { Act, Game } from '../../game/game';
 import { Shape } from '../../world/build/shape';
 import { ease } from '../shows/kit';
+import { dry } from './glass';
 
 const { sin, cos, min, PI } = Math, OWN = 1.045;
 
@@ -22,7 +23,7 @@ class Torch {
       vertexShader: 'varying float d; varying float f; void main() { d = (position.y - 0.099) / 5.5; vec4 p = modelViewMatrix * vec4(position, 1.0); vec3 n = normalize(normalMatrix * normal); f = abs(dot(n, normalize(-p.xyz))); gl_Position = projectionMatrix * p; }',
       fragmentShader: 'uniform float uK; varying float d; varying float f; void main() { float a = uK * pow(1.0 - d, 2.2) * f * f * 0.30; gl_FragColor = vec4(vec3(1.0, 0.92, 0.72) * a, 1.0); }' }));
     this.beam.frustumCulled = false; this.beam.renderOrder = 9;
-    this.root.add(solid(S), this.glass, this.beam);
+    this.root.add(solid(S), this.glass, this.beam); dry(this.root);
     this.set(false);
   }
   set(on: boolean) { this.u.uK.value = on ? 1 : 0; this.beam.visible = this.glass.visible = on; }
