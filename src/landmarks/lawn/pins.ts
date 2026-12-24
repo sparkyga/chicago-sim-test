@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { key } from '../../core/input';
 import type { Game } from '../../game/game';
-import { lambert, U } from '../../render/materials';
+import { lambert } from '../../render/materials';
 import { geometry } from '../../render/models';
 import { card, judge } from '../../ui/card';
 import { Shape } from '../../world/build/shape';
@@ -73,10 +73,10 @@ export const feet = (m: number) => { const f = m / 0.3048; return f < 1 ? 'Inche
 /** What the games with a full swing have in common: the camera behind the ball, the cut to where it comes down, the trail, the words. */
 export class Tee {
   readonly swing: Swing; readonly ball = new Ball3('lawn-golfball'); readonly trail = new Trail(120); readonly words: Words;
-  private near = new Vec(); private look = 0; private yaw = 0; private pitch = 0; private lens = 0;
+  private near = new Vec(); private look = 0; private yaw = 0; private pitch = 0;
   constructor(readonly g: Game, readonly kit: Kit) { this.swing = new Swing(g, kit, new Bag()); this.words = new Words(g, 2); g.stage.scene.add(this.ball.mesh, this.trail.mesh); }
   /** Opening angle of the lens, or 0 for the one of the settings. */
-  zoom(fov: number) { const { stage, settings } = this.g, z = fov ? fov - settings.fov : 0; if (Math.abs(stage.zoom - z) > 0.01) { stage.zoom = z; stage.lens(); } this.lens = fov; }
+  zoom(fov: number) { const { stage, settings } = this.g, z = fov ? fov - settings.fov : 0; if (Math.abs(stage.zoom - z) > 0.01) { stage.zoom = z; stage.lens(); } }
 
   /** Behind the ball and above the head, the greens ahead. In the first moments of the flight the eye goes with the ball, and where
    *  there is a roof the camera leaves with it: `out` metres ahead of where it was. */
@@ -118,7 +118,7 @@ export class Tee {
     if (shot.state === 'fly') this.trail.add(shot.x, shot.y, shot.z, 0.7);
     const c = snowy() ? GOLD : PALE; this.trail.color.setRGB(c[0], c[1], c[2]); this.trail.draw(C, 0.0032, 0.03, 0.85, 0.22);
   }
-  end() { this.swing.end(); this.ball.hide(); this.trail.clear(); this.words.clear(); this.zoom(0); this.look = 0; void this.lens; }
+  end() { this.swing.end(); this.ball.hide(); this.trail.clear(); this.words.clear(); this.zoom(0); this.look = 0; }
 }
 class Vec { x = 0; y = 0; z = 0; set(x: number, y: number, z: number) { this.x = x; this.y = y; this.z = z; } ease(x: number, y: number, z: number, k: number) { this.x += (x - this.x) * k; this.y += (y - this.y) * k; this.z += (z - this.z) * k; } }
 
@@ -220,4 +220,3 @@ export function clubs(g: Game, kit: Kit, sw: Swing, open: boolean, keep: (v: num
 export function shuffle(n: number, rnd: () => number = Math.random): number[] {
   for (let tries = 0; ; tries++) { const l = Array.from({ length: n * 2 }, (_, i) => i % n); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (tries > 200 || l.every((v, i) => !i || v !== l[i - 1])) return l; }
 }
-void U;

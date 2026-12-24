@@ -5,7 +5,7 @@ import { Cues } from '../courts/cue';
 import { Bag, CLUBS, LATE, OVER, power, pure, STEP, step, tapped, TEE, wordFor, type Field, type Lie, type Shot } from './drive';
 import { FALL, golferOf, LONG, type Golfer } from './golfer';
 import { golf as sound } from './golfsounds';
-import { audio, clamp, clubShape, cos, hypot, type Kit, lag, max, min, PI, sin, type V3 } from './kit';
+import { audio, clamp, clubShape, cos, type Kit, lag, max, min, PI, sin, type V3 } from './kit';
 import { solid } from '../../game/art';
 
 /** One swing for the range, the flags, the ballpark and the lakefront.
@@ -181,4 +181,3 @@ export class Swing {
   stance(x: number, z: number, yaw: number): [number, number] { const [rx, rz] = this.me.reach(true), f = yaw - PI / 2; return [x + sin(f) * rx - cos(f) * rz, z + cos(f) * rx + sin(f) * rz]; }
   end() { this.ready(); this.keep = 1; this.meter.hide(); this.me.take('putter', null); this.kind = ''; this.mesh?.geometry.dispose(); this.mesh = null; }
 }
-void hypot;

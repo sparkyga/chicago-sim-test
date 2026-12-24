@@ -188,10 +188,11 @@ export function range(g: Game, kit: Kit) {
 
     BAYS.forEach((b, i) => {
       for (const [y, up] of [[FLOOR, false], [DECK, true]] as const) {
-        S = up ? S0 : dry;
-        at(b, y);
+        // The mats are swept, upstairs too.
+        S = dry; at(b, y);
         S.box(TEE - 0.15, 0.02, -0.25, 1.5, 0.04, 2.3, 0x2f7a50, M.FABRIC, 'b'); S.box(TEE, 0.042, 0.02, 0.06, 0.02, 0.5, 0x1f2724, 0, 'b'); S.cyl(TEE, 0, 0.04, 0.072, 0.008, 0.012, 5, 0xe88a3a);
         if (up ? i % 2 === 0 : true) { const x = TEE - 0.55, z = 1.12; S.cyl(x, z, 0, 0.24, 0.13, 0.16, 8, 0xd8a92c); S.ball(x, 0.235, z, 0.145, 0.045, 0.145, 6, 0xe9e9e2, 0, 0, 1); for (const k of [0.6, 3.4]) S.ball(x + cos(k) * 0.065, 0.268, z + sin(k) * 0.065, 0.04, 0.04, 0.04, 4, 0xfbfbf6); }
+        S = up ? S0 : dry; at(b, y);
         // Panel on the right of each bay, and one more on the far left.
         for (const z of i ? [WIDE / 2] : [WIDE / 2, -WIDE / 2]) {
           S.box(-1.45, 0.62, z, 1.7, 0.95, 0.05, GREEN, 0, 't'); S.box(-1.45, 1.12, z, 1.76, 0.05, 0.08, WHITE); for (const x of [-0.64, -2.26]) S.box(x, 0.55, z, 0.06, 1.1, 0.06, STEEL, 0, 'tb');

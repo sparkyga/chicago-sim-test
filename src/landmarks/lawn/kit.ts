@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { audio } from '../../core/audio';
-import { ANKLE, HIP, type Pose } from '../../game/avatar';
 import { DISPLAY, paint } from '../../game/art';
 import type { Act, Game } from '../../game/game';
 import { decalMaterial, lambert, propMaterial, U } from '../../render/materials';
@@ -27,7 +26,7 @@ export const yawTo = (ax: number, az: number, bx: number, bz: number) => atan2(a
 export const seeded = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
 /** Small things that come in several colours. Vertices with full alpha take the colour of the instance;
- *  half alpha also glows a little at night, for the aiming dots. */
+ *  half alpha also glows a little at night. */
 const TINT = lambert({
   name: 'lawn-tint',
   vHead: 'attribute vec4 pcol;\nvarying vec4 vCol;', vBegin: 'vCol = pcol;', fHead: 'varying vec4 vCol;',
@@ -84,13 +83,10 @@ export class Hold {
   take() { const t = this.t; this.t = -1; return t; }
 }
 
-const DOTS = 14, BALL = DOTS;
 const MARK = 'position:absolute;left:0;top:0;pointer-events:none;font:750 30px/1 var(--display);color:#fff;white-space:nowrap;text-shadow:0 1px 3px #17252fee,0 0 14px #17252f99;will-change:transform;transition:opacity .3s;';
 
-/** What the four games share: aiming dots, a ball, words in the world, plain figures and the camera. */
+/** What the games share: words in the world, plain figures and the camera. */
 export class Kit {
-  /** Aiming dots, and one more ball for golf. */
-  readonly dots: Many;
   readonly people = new People(6, 120, 30);
   /** A menu was open since the button went down. */
   broken = false;
@@ -101,13 +97,9 @@ export class Kit {
   private seen = false;
 
   constructor(readonly g: Game) {
-    const S = new Shape();
-    S.ball(0, 0, 0, 1, 1, 1, 8, 0xffffff, 128);
-    this.dots = new Many(S, DOTS + 1);
-    this.dots.mesh.visible = false; this.dots.mesh.name = 'lawn-dots';
     for (let i = 0; i < 4; i++) { const e = el('div'); e.style.cssText = MARK; e.hidden = true; g.hud.root.append(e); this.words.push({ e, tag: '', x: 0, y: 0, z: 0, t: 0, px: 0, pz: 0 }); }
     this.people.root.userData.people = this.people; // for film strips
-    g.stage.scene.add(this.dots.mesh, this.people.root);
+    g.stage.scene.add(this.people.root);
     g.each.push((dt) => this.each(dt));
   }
 
@@ -138,11 +130,10 @@ export class Kit {
     g.player.vx = g.player.vz = 0; g.player.autoRun = false;
     g.stage.zoom = 0; g.stage.lens();
     this.broken = false; this.fresh = true;
-    this.dots.mesh.visible = true;
     const clean = () => {
       if (!this.keep) for (const w of this.words) { w.t = 0; w.e.hidden = true; }
       this.keep = false;
-      this.clear(); this.dots.mesh.visible = false; g.stage.zoom = 0; g.stage.lens(); g.rig.cut(); g.player.autoRun = false; g.input.set('Space', false); end(); // or the last press would be a jump
+      g.stage.zoom = 0; g.stage.lens(); g.rig.cut(); g.player.autoRun = false; g.input.set('Space', false); end(); // or the last press would be a jump
     };
     a.cancel = clean;
     g.act = a;
@@ -172,20 +163,6 @@ export class Kit {
   /** Up and down on the keys or the stick, -1 to 1. */
   lean() { const { input } = this.g; return clamp(input.move(false)[0] + (input.held('ArrowUp') ? 1 : 0) - (input.held('ArrowDown') ? 1 : 0), -1, 1); }
 
-  /** Dots along a line: `full` of them lit up to the strength, one marked where the last release was. */
-  line(at: (k: number) => V3, n: number, lit: number, mark = -1, size = 0.03, white = !snowy()) {
-    const m = mark < 0 ? -1 : Math.round(clamp(mark) * (n - 1)), plain = white ? 0xffffff : 0x2f4a63, c = this.g.stage.camera.position;
-    for (let i = 0; i < DOTS; i++) {
-      if (i >= n) { this.dots.hide(i); continue; }
-      const [x, y, z] = at((i + 1) / n), on = lit > 0 && i / (n - 1) <= lit + 1e-6, close = clamp(hypot(x - c.x, y - c.y, z - c.z) / 2.4, 0.22, 1); // not in one's face
-      this.dots.put(i, x, y, z, { s: close * size * (i === m ? 1.55 : on ? 1.2 : 1), color: on ? 0xf01a3c : i === m ? 0x4ab4ea : plain });
-    }
-  }
-  noLine() { for (let i = 0; i < DOTS; i++) this.dots.hide(i); }
-  ball(x: number, y: number, z: number, r: number, color = 0xffffff) { this.dots.put(BALL, x, y, z, { s: r, color }); }
-  noBall() { this.dots.hide(BALL); }
-  clear() { this.noLine(); this.noBall(); }
-
   /** Camera behind a point. The point is followed softly, the view follows the player's hand at once. */
   behind(dt: number, cam: THREE.PerspectiveCamera, at: V3, yaw: number, pitch: number, dist: number, side = 0, up = 0, rate = 7) {
     if (cam.aspect < 1) { dist *= 1.3; side *= 0.6; } // a phone held upright sees less to the sides
@@ -204,12 +181,6 @@ export class Kit {
   /** Jump to the next camera place instead of gliding there. */
   cut() { this.fresh = true; }
 
-  /** Stand the avatar somewhere in a pose. Yaw is the way it faces. */
-  figure(dt: number, x: number, y: number, z: number, yaw: number, pose: Pose) {
-    const A = this.g.avatar;
-    A.root.position.set(x, y, z); A.root.rotation.set(0, yaw + PI / 2, 0);
-    A.update(dt, 'ride', 0, { pose, exact: true });
-  }
   /** A point in the avatar's frame (+x forward, +y up, +z right) as a point in the world. */
   near(x: number, y: number, z: number, yaw: number, p: V3): V3 { const a = yaw + PI / 2, c = cos(a), s = sin(a); return [x + p[0] * c + p[2] * s, y + p[1], z - p[0] * s + p[2] * c]; }
   /** Put the player's feet somewhere without moving the view. */
@@ -224,21 +195,6 @@ export class Kit {
   }
 }
 
-/** Hold something in front with both hands and swing it. `f` is the angle of the swing: 0 at the ball, positive back.
- *  `rise` is how much higher the ball lies than the feet stand, `reach` how far the arms go out forward and to the right
- *  because something tall keeps the feet from their place. */
-export function swingPose(f: number, o: { rise?: number; reach?: readonly [number, number]; full?: boolean } = {}): { pose: Pose; hands: V3; shaft: V3 } {
-  const r = o.full ? 0.60 : 0.50, dx = o.full ? 0.50 : 0.42, dy = -Math.sqrt(1 - dx * dx), c = cos(f), s = sin(f), lean = o.full ? 0.30 : 0.42, k = clamp(abs(f) / 2.4);
-  const rise = o.rise ?? 0, [rx, rz] = o.reach ?? [0, 0], hands: V3 = [0.10 + r * dx * c + rx, 1.30 + rise + r * dy * c, r * s + rz], w = o.full ? f * 1.72 : f * 1.06, sx = o.full ? 0.62 : 0.40, sy = -Math.sqrt(1 - sx * sx), shaft: V3 = [sx * cos(w), sy * cos(w), sin(w)];
-  const twist = clamp(-f * (o.full ? 0.42 : 0.16), -1.05, 1.15), shift = o.full ? -s * 0.06 : 0, up = o.full ? k * 0.05 : 0;
-  return { hands, shaft, pose: {
-    hip: [-0.06 + rx * 0.4, HIP - 0.05 + up, shift + rz * 0.4], lean: lean * (1 - 0.45 * k) - rise * 0.7 + rx * 0.3, twist, look: 0.5 * (1 - k * (f < 0 ? 1 : 0.4)),
-    hands: [[hands[0] + shaft[0] * 0.045, hands[1] + shaft[1] * 0.045, hands[2] + shaft[2] * 0.045], [hands[0] - shaft[0] * 0.045, hands[1] - shaft[1] * 0.045, hands[2] - shaft[2] * 0.045]], bar: [shaft, shaft],
-    feet: [[0.02, ANKLE + (f < -1.2 ? 0.05 : 0), o.full ? 0.21 : 0.15], [0.02, ANKLE, o.full ? -0.21 : -0.15]], toe: [f < -1.2 && o.full ? -0.7 : 0, 0],
-    bend: [[-0.5, -0.6, 0.55], [-0.5, -0.6, -0.55]],
-  } };
-}
-
 /** A club: grip at the origin, shaft along -y, face toward +x. */
 export function clubShape(kind: 'putter' | 'iron' | 'wood', length: number, brass = false) {
   const S = new Shape(), STEEL = brass ? 0xc9a04a : 0xb9bec2, GRIP = brass ? 0x5a2f1c : 0x2a2c2f;
@@ -246,16 +202,6 @@ export function clubShape(kind: 'putter' | 'iron' | 'wood', length: number, bras
   S.tube([[0, -0.16, 0], [0, -length + 0.02, 0]], [0.0075, 0.0055], 6, STEEL, 10);
   if (kind === 'putter') { S.box(0, -length + 0.012, 0.035, 0.028, 0.026, 0.12, brass ? 0xd9ad4c : 0x8a9094, 10); S.box(0.0145, -length + 0.012, 0.035, 0.002, 0.018, 0.05, 0xe4002b); } else if (kind === 'iron') { S.quad([0.012, -length - 0.012, -0.012], [0.012, -length - 0.012, 0.085], [-0.012, -length + 0.05, 0.085], [-0.004, -length + 0.03, -0.012], STEEL, 10, true); } else { S.ball(-0.02, -length + 0.02, 0.045, 0.05, 0.032, 0.06, 10, 0x1d2733, 10); S.box(0.028, -length + 0.018, 0.045, 0.006, 0.045, 0.085, STEEL, 10); }
   return S;
-}
-
-const Y = new THREE.Vector3(), X = new THREE.Vector3(), Z = new THREE.Vector3(), B = new THREE.Matrix4();
-/** Lay a club from the hands along the shaft, its face toward `dir` (a flat direction in the world). */
-export function layClub(m: THREE.Object3D, hands: V3, shaft: V3, dir: [number, number]) {
-  Y.set(-shaft[0], -shaft[1], -shaft[2]).normalize();
-  X.set(dir[0], 0, dir[1]); X.addScaledVector(Y, -X.dot(Y));
-  if (X.lengthSq() < 0.02) X.set(0, 1, 0).addScaledVector(Y, -Y.y);
-  X.normalize(); Z.crossVectors(X, Y);
-  m.position.set(...hands); m.quaternion.setFromRotationMatrix(B.makeBasis(X, Y, Z));
 }
 
 /** Signs and artwork of a place on one canvas, so they cost one draw call together. Each piece is drawn in metres

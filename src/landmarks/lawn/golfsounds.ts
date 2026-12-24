@@ -1,6 +1,6 @@
 import { audio } from '../../core/audio';
 
-const { min, max, random: r } = Math;
+const { min, random: r } = Math;
 /** Golf, made of a few notes and some noise. `L` is how near it is, 0 to 1. */
 export const golf = {
   /** The putter: a tap is a tick, a long putt a knock. */
@@ -28,4 +28,3 @@ export const golf = {
   /** The freight elevator: a door, two and a half seconds of motor, a stop. */
   lift(seconds: number) { audio.hiss(700, 0.7, 0.3, 0.35, 0, 0.12, 'bandpass', 320); audio.tone(84, 0.14, 0.12, 'square', 0.36, 0.004, 60); audio.tone(56, 0.13, seconds, 'sawtooth', 0.5, 0.25, 60); audio.hiss(150, 0.8, 0.4, seconds, 0.5, 0.3, 'lowpass'); for (let t = 0.8; t < seconds; t += 0.42) audio.hiss(900, 2, 0.05, 0.04, t, 0.002); audio.tone(70, 0.2, 0.2, 'square', seconds + 0.1, 0.004, 44); audio.tone(1568, 0.06, 0.7, 'sine', seconds + 0.45); },
 };
-void max;
