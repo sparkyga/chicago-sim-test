@@ -9,15 +9,14 @@ import { C } from '../world/classes';
 import type { Prism } from '../world/collision';
 import type { World } from '../world/world';
 import type { Avatar } from './avatar';
+import { helm, steer } from './helm';
 import { Tread } from './tread';
 import { byId, IDLE, Vehicle, type Def, type Drive } from './vehicles';
+import { Wash } from './wash';
 
 
 /** Parked vehicles farther away than this are removed. */
 export const FORGET = 180;
-
-/** Thumb-stick feel for driving: a dead zone, then a quick rise, so a tilted thumb does not cost speed. */
-const steer = (v: number, dead: number) => (Math.abs(v) < dead ? 0 : Math.sign(v) * Math.min(1, ((Math.abs(v) - dead) / (1 - dead)) * 1.35));
 
 interface Hooks {
   /** Short message at the bottom of the screen. */
@@ -38,11 +37,11 @@ export class Garage {
   private solid: Prism | null = null;
   private lampAuto = true;
   private lampOn = false;
-  private edgeSaid = 0;
   private spray = 0;
   readonly tread: Tread;
+  private wash: Wash;
 
-  constructor(private world: World, private scene: THREE.Object3D, private player: Player, private avatar: Avatar, private fx: Fx, private hooks: Hooks) { this.tread = new Tread(world, fx, scene, () => hooks.indoors()); }
+  constructor(private world: World, private scene: THREE.Object3D, private player: Player, private avatar: Avatar, private fx: Fx, private hooks: Hooks) { this.tread = new Tread(world, fx, scene, () => hooks.indoors()); this.wash = new Wash(scene, world, fx); }
 
   get def(): Def | null { return this.riding ? this.current!.def : null; }
   /** Wearing the jetpack but standing on something. */
@@ -91,6 +90,16 @@ export class Garage {
     v.live = true;
     audio.play('pop');
     this.fx.burst(x, y + 0.3, z, 10, 2.2, { color: 0xffffff, alpha: 0.5, life: 0.5, size: 0.3, grow: 0.8, fall: 0, up: 1.2 });
+  }
+
+  /** Put the player on a vehicle at an exact spot, whether it is unlocked or not: a race lends it. */
+  board(id: string, x: number, z: number, yaw: number): Vehicle {
+    const W = this.world, w = W.surface(x, z), v = new Vehicle(byId(id), W);
+    this.retire(true);
+    this.take(v, x, w.water ? w.y : W.floor(x, z, w.y + 2).y, z, yaw);
+    if (v.def.kind === 'pack') this.avatar.wear(v.model.root); else this.scene.add(v.model.root);
+    this.player.yaw = yaw;
+    return v;
   }
 
   /** Change from one aircraft to another without landing, if there is room for the new one. */
@@ -174,7 +183,7 @@ export class Garage {
   /** A free spot beside the vehicle. Boats prefer dry land or a dock. */
   private exit(v: Vehicle): [number, number, number] | null {
     const W = this.world, d = v.def, wet = d.kind === 'water', free = (x: number, z: number): [number, number, number] | null => {
-      if (!W.inPlay(x, z) || this.intoPen(v.x, v.z, x, z)) return null;
+      if (!W.within(x, z, 95) || this.intoPen(v.x, v.z, x, z)) return null;
       const f = W.floor(x, z, v.y + 2.3), s = W.surface(x, z), y = f.kind === 'water' ? s.y - 1.2 : f.y;
       if (f.kind !== 'water' && Math.abs(f.y - v.y) > (wet ? 2.3 : 1.3)) return null;
       const p = W.collision.resolve(x, z, y, y + HEIGHT, RADIUS + 0.03, 0.5);
@@ -229,7 +238,6 @@ export class Garage {
     this.ghosts = this.ghosts.filter((g) => g.age <= 0.25);
     if (input.active && input.hit('KeyF')) { this.lampOn = !this.lit; this.lampAuto = false; audio.play('click'); }
     const v = this.current, P = this.player;
-    this.edgeSaid = Math.max(0, this.edgeSaid - dt);
     if (v) {
       v.wind = wind;
       if (!this.riding) {
@@ -245,14 +253,15 @@ export class Garage {
         }
       } else this.drive(dt, input, v);
     }
+    this.wash.update(dt, this.riding ? this.current : null);
     this.light();
     this.sounds();
   }
 
   private drive(dt: number, input: Input, v: Vehicle) {
     const P = this.player, d = v.def, aim = d.kind === 'air' || d.kind === 'pack';
-    let [fwd, right] = input.move();
-    if (!aim && (input.stick[0] || input.stick[1])) { fwd = steer(fwd, 0.22); right = steer(right, 0.12); }
+    let [fwd, right] = input.move(), space = input.held('Space');
+    if (v.hull) [fwd, right, space] = helm(input); else if (!aim && (input.stick[0] || input.stick[1])) { fwd = steer(fwd, 0.22); right = steer(right, 0.12); }
     if (fwd < -0.4) P.autoRun = false;
     if (P.autoRun) fwd = 1;
     const side = -right + (aim ? 0 : (input.held('ArrowLeft') ? 1 : 0) - (input.held('ArrowRight') ? 1 : 0));
@@ -264,7 +273,7 @@ export class Garage {
       v.yaw = P.yaw;
       if (input.held('Space') || (P.vy < -9 && !P.grounded)) { v.grounded = false; v.vy = Math.max(5, v.vy); v.y += 0.05; audio.play('pop', 0.5); } else { v.pose(dt); if (P.swimming) v.grounded = true; return; }
     }
-    const q: Drive = { fwd, side: Math.max(-1, Math.min(1, side)), up: (input.held('Space') ? 1 : 0) - (input.held('KeyC') ? 1 : 0), boost: input.held('ShiftLeft', 'ShiftRight'), jump: input.held('Space'), brake: input.held('Space') && !d.jump, yaw: P.yaw };
+    const q: Drive = { fwd, side: Math.max(-1, Math.min(1, side)), up: (input.held('Space') ? 1 : 0) - (input.held('KeyC') ? 1 : 0), boost: input.held('ShiftLeft', 'ShiftRight') || (v.flat && fwd > 0), jump: space, brake: space && !d.jump, yaw: P.yaw };
     const yaw0 = v.yaw, was = v.grounded;
     v.update(dt, q);
     if (!aim) P.yaw += v.yaw - yaw0; // the view turns with the vehicle
@@ -274,7 +283,6 @@ export class Garage {
     if (d.kind === 'pack' && v.grounded && !was) { P.grounded = true; P.vy = 0; audio.play('land', 0.5); this.fx.burst(v.x, v.y + 0.1, v.z, 8, 2.4, { color: 0xcfc7b8, alpha: 0.4, life: 0.6, size: 0.3, grow: 1, fall: 0, up: 0.3 }); }
     const b = v.takeBump();
     if (b > 0.12) audio.play(d.kind === 'water' ? 'splash' : 'bump', b);
-    if (v.edge && !this.edgeSaid) { this.edgeSaid = 6; this.hooks.say('Edge of the map'); }
     if (v.sunk) {
       this.fx.foam.add(v.x, this.world.surface(v.x, v.z).y + 0.05, v.z, 1.2, 2, 1.4, 0.9);
       this.fx.burst(v.x, this.world.surface(v.x, v.z).y + 0.2, v.z, 26, 3.2, { color: 0xe8f4f8, life: 0.9, size: 0.3, up: 4 });
@@ -291,22 +299,14 @@ export class Garage {
     this.trail(dt, v);
   }
 
-  /** Spray, dust and smoke. */
+  /** Dust and smoke. What boats do to the water is in wash.ts. */
   private trail(dt: number, v: Vehicle) {
     this.spray += dt;
     const d = v.def, s = Math.abs(v.speed), fx = this.fx;
     if (this.spray < 0.03) return;
     this.spray = 0;
     const r = () => Math.random() - 0.5;
-    if (d.kind === 'water' && v.grounded && s > 1.5) {
-      const y = this.world.surface(v.x, v.z).y + 0.05, stern = Math.min(...d.off) - d.r * 0.8, [bx, bz] = v.forward(stern), big = Math.min(1, s / 14);
-      fx.foam.add(bx + r() * d.r * 0.8, y, bz + r() * d.r * 0.8, d.r * (0.5 + 0.3 * big), 2.2 + 2.6 * big, 0.35 + 0.35 * big, 0.12 + 0.62 * big);
-      for (const k of [1, -1]) {
-        const [px, pz] = v.forward(Math.max(...d.off) * 0.5, k * d.r * 0.95);
-        fx.foam.add(px, y, pz, 0.28 + 0.3 * big, 1.3 + big, 0.7 + 0.9 * big, 0.12 + 0.55 * big);
-        if (s > 6) fx.add(px, y + 0.15, pz, Math.cos(v.yaw) * k * 2.6 + r() + v.vx * 0.4, 1.9 * big + r() * 0.6, -Math.sin(v.yaw) * k * 2.6 + r() + v.vz * 0.4, 0.55, 0.10 + 0.08 * big, 0xf4fafc, 0.75, 0.1, 9);
-      }
-    } else if (d.kind === 'hover' && s + v.throttle * 3 > 2) {
+    if (d.kind === 'hover' && s + v.throttle * 3 > 2) {
       const wet = this.world.surface(v.x, v.z).water, [px, pz] = v.forward(r() * 3.4, (Math.random() < 0.5 ? 1 : -1) * 1.3);
       if (wet) fx.foam.add(px, this.world.surface(px, pz).y + 0.05, pz, 0.6, 1.8, 0.8, 0.6);
       fx.add(px, v.y + 0.25, pz, r() * 2, 0.9, r() * 2, 0.8, 0.3, wet ? 0xeaf5f8 : 0xcdbf9f, wet ? 0.4 : 0.24, 1.2, 1);
@@ -343,13 +343,16 @@ export class Garage {
 
   private sounds() {
     const v = this.riding ? this.current : null, kind = v?.def.sound ?? 'none', s = v ? Math.min(1, Math.abs(v.speed) / v.def.fast) : 0, t = v?.throttle ?? 0;
-    audio.loop('engine', kind === 'engine' ? 0.10 + 0.10 * t : 0, 0.8 + s * 2.4 - Math.floor(s * 3.2) * 0.45 + t * 0.2);
-    audio.loop('motor', kind === 'motor' ? 0.02 + 0.10 * Math.max(t * 0.6, s) : 0, 0.5 + s * 2.2);
+    // Boats have no gears. An outboard growls, a jet ski sings on top of it, a loaded hull holds both down, and a bridge throws them back.
+    const H = v?.hull, jet = v?.def.id === 'jetski', back = 1 + 0.55 * this.wash.roof;
+    audio.loop('engine', kind === 'engine' ? (0.10 + 0.10 * t) * back : 0, H ? (jet ? 1.05 : 0.75) + H.rev * 1.25 : 0.8 + s * 2.4 - Math.floor(s * 3.2) * 0.45 + t * 0.2);
+    audio.loop('motor', kind === 'motor' ? 0.02 + 0.10 * Math.max(t * 0.6, s) : H && kind === 'engine' ? (0.03 + (jet ? 0.075 : 0.04) * Math.min(1.2, H.rev)) * back : 0, H ? (jet ? 1.15 : 0.7) + H.rev * (jet ? 1.7 : 0.85) : 0.5 + s * 2.2);
     audio.loop('jet', kind === 'jet' && !v!.grounded ? 0.07 + 0.15 * t : 0, 0.75 + 0.5 * t);
     audio.loop('rotor', kind === 'rotor' ? 0.20 + 0.10 * t : 0, 0.9 + 0.2 * t);
     audio.loop('hover', kind === 'hover' ? 0.10 + 0.14 * t : 0, 0.75 + 0.5 * t);
     audio.loop('hum', kind === 'hum' ? 0.35 + 0.35 * t : 0, 0.8 + 0.7 * s);
-    audio.loop('water', v?.def.kind === 'water' ? 0.03 + 0.2 * s : this.player.swimming ? 0.03 : 0, 0.8 + 0.4 * s);
+    // Small waves lift the hull all the time. Only a real jump makes the water quiet.
+    audio.loop('water', H ? 0.03 + (0.2 * s + 0.14 * H.load) * Math.max(0.12, 1 - Math.max(0, H.air - 0.12) * 5) : this.player.swimming ? 0.03 : 0, 0.8 + 0.4 * s);
     audio.loop('wind', Math.min(0.22, Math.max(0, Math.hypot(this.player.vx, this.player.vz, this.player.vy) - 9) * 0.006), 0.8 + s * 0.5);
   }
 
