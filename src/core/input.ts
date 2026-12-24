@@ -55,6 +55,8 @@ export class Input {
   onRefused: () => void = () => {};
   /** Escape is down: Chrome takes the mouse away with this very press, so asking for it has to wait until the key comes up. */
   private escape = false;
+  /** When a key last went down or up, in milliseconds as events have them, when this frame began, and how long it is. */
+  private times = new Map<string, number>(); private now = 0; private step = 0;
   private wanted = false;
   private again = 0;
 
@@ -73,12 +75,12 @@ export class Input {
       if (this.active && !this.loose && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
       const code = plain(e.code);
       this.padded = false;
-      if (!e.repeat) this.edge.add(code);
+      if (!e.repeat) { this.edge.add(code); this.times.set(code, e.timeStamp); }
       this.down.add(code);
       this.lost.delete(code);
       this.mode(false);
     });
-    addEventListener('keyup', (e) => this.down.delete(plain(e.code)));
+    addEventListener('keyup', (e) => { this.times.set(plain(e.code), e.timeStamp); this.down.delete(plain(e.code)); });
     addEventListener('blur', () => { for (const c of this.down) this.cancel(c); this.stick = [0, 0]; this.escape = false; });
     addEventListener('pointerdown', (e) => this.mode(e.pointerType === 'touch'), true);
     addEventListener('mousemove', (e) => {
@@ -158,13 +160,21 @@ export class Input {
   /** Turn the view by this many mouse counts. */
   turn(dx: number, dy: number) { this.dx += dx; this.dy += dy; }
 
-  /** For on-screen buttons and tests. */
-  set(code: string, on: boolean) {
+  /** For on-screen buttons and tests. `at` is when it happened, as events have it. */
+  set(code: string, on: boolean, at?: number) {
+    if (at === undefined) this.times.delete(code); else this.times.set(code, at);
     if (on) { if (!this.down.has(code)) this.edge.add(code); this.down.add(code); this.lost.delete(code); } else this.down.delete(code);
   }
 
+  /** Seconds between the moment a key went down or up and the beginning of this frame. A game sees it only now, but whatever goes by time should count from then: at 30 frames
+   *  a second that is up to 33 ms. 0 for a controller, which tells no time. */
+  late(code: string) { const t = this.times.get(code); return t === undefined || !this.now ? 0 : Math.min(this.step, Math.max(0, (this.now - t) / 1000)); }
+  /** A frame of so many seconds begins. */
+  clock(now: number, dt: number) { this.now = now; this.step = dt; }
+
   /** Read a controller, if one is connected. Standard layout: left stick moves, right stick looks. */
   poll(dt: number) {
+    this.clock(performance.now(), dt);
     let g: Gamepad | null | undefined;
     try { g = navigator.getGamepads?.().find((p) => p && p.mapping === 'standard' && p.connected); } catch { /* not allowed on this page */ }
     this.pressed.clear();
@@ -180,7 +190,8 @@ export class Input {
     g.buttons.forEach((b, i) => { if (!b.pressed) this.buttons.delete(i); else if (!this.buttons.has(i)) { this.buttons.add(i); this.pressed.add(i); } });
     for (const [i, c] of PAD) if (g.buttons[i]?.pressed) now.add(c);
     for (const c of this.spent) if (!now.delete(c)) this.spent.delete(c);
-    for (const c of now) if (!this.pad.has(c)) { this.edge.add(c); this.lost.delete(c); }
+    for (const c of now) if (!this.pad.has(c)) { this.edge.add(c); this.lost.delete(c); this.times.delete(c); }
+    for (const c of this.pad) if (!now.has(c)) this.times.delete(c);
     this.pad = now;
   }
 

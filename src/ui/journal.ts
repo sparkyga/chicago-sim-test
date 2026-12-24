@@ -63,7 +63,7 @@ export function journal(g: Game) {
   const spots = (q: Pastime) => (q.spots?.length ? q.spots : q.x !== undefined ? [{ name: '', x: q.x, z: q.z! }] : []).map((s) => ({ ...s, m: away(s.x, s.z) })).sort((a, b) => a.m - b.m);
   const game = (q: Pastime, desk: Desk, any: boolean): Row => {
     const n = g.games.rounds(q.id), b = g.games.best(q.id), m = g.games.medal(q.id), at = spots(q), next = q.medals && m < 3 ? `${MEDALS[m + 1]} at ${q.say(q.medals[m])}` : '';
-    const more = at.length > 1 ? el('div', 'spots', ...at.slice(0, 8).map((s) => { const c = button('', () => desk.show(s.x, s.z, `${q.name}, ${s.name}`), 'chip'); c.append(s.name, el('small', '', far(s.m))); return c; })) : null;
+    const more = at.length > 1 ? el('div', 'spots', ...at.slice(0, 9).map((s) => { const c = button('', () => desk.show(s.x, s.z, `${q.name}, ${s.name}`), 'chip'); c.append(s.name, el('small', '', far(s.m))); return c; })) : null;
     return { name: q.name, lead: q.medals ? medal(m) : any ? el('i') : null, text: [b !== undefined ? `Best: ${q.say(b)}` : n ? 'No best yet' : 'Not played yet', q.also?.()].filter(Boolean).join(', '), note: [next, n ? `${n} ${n === 1 ? 'round' : 'rounds'}` : ''].filter(Boolean).join('. '), side: at.length === 1 ? far(at[0].m) : '', acts: at.length === 1 ? [['Show', () => desk.show(at[0].x, at[0].z, q.name)]] : [], more };
   };
   P.add({ id: 'games', title: 'Games', count: () => `${g.games.list.filter((q) => g.games.rounds(q.id) || g.games.best(q.id) !== undefined).length} of ${g.games.list.length} played`, when: () => g.games.list.length > 0, now: () => { const a = g.act; return !!a && g.games.list.some((q) => q.id === a.game || (!!a.title && q.name.startsWith(a.title))); }, build(desk) {

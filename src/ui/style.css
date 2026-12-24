@@ -54,6 +54,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .tr { right: 18px; top: 18px; justify-items: end; transform-origin: 100% 0; }
 .bl { left: 18px; bottom: 18px; justify-items: start; transform-origin: 0 100%; }
 .dot { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #17252f80; }
+.dot.path { width: 15px; height: 15px; margin: -7.5px; background: radial-gradient(circle, #fff 0 1.6px, transparent 2.3px); box-shadow: 0 0 0 1px #17252f8c, inset 0 0 0 2px #fff, inset 0 0 0 3px #17252f66; }
 .mid { position: absolute; left: 50%; bottom: calc(26px * var(--ui)); transform: translateX(-50%); transform-origin: 0 100%; display: grid; justify-items: center; gap: 8px; width: min(560px, max(300px, calc(100vw / var(--ui) - 2 * (172px * var(--k) + 36px)))); }
 .notes { display: grid; justify-items: center; gap: 6px; }
 .note { background: rgb(23 37 47 / calc(.9 * var(--back))); color: var(--paper); border-radius: 4px; padding: 8px 14px 6px; font-weight: 600; text-align: center; text-wrap: balance; animation: rise .22s ease-out; transition: opacity .28s; }
@@ -463,6 +464,8 @@ body:not(.is-touch) .w820 .arrive { top: calc(18px + (max(var(--tl), var(--tr)) 
 .w1360 .mid { bottom: calc(74px * var(--ui)); }
 /* The panel of a vehicle or a game needs the corner, so messages move above it. */
 body:not(.is-touch) .w1360:has(.ride:not([hidden])) .mid { bottom: calc(142px * var(--ui)); }
+/* In the seaplane they stand at the top, or they would lie over the plane. */
+body:not(.is-touch) .w1360.aloft:not(:has(.ask:not([hidden]))) .mid { bottom: auto; top: calc(16px * var(--ui)); transform-origin: 0 0; width: min(560px, max(300px, calc(100vw / var(--ui) - 540px))); }
 @media (max-height: 420px) { .ask { max-height: calc((100vh - 84px) / var(--ui)); overflow: auto; } }
 
 /* ---- while a menu is open ---- */

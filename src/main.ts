@@ -103,7 +103,7 @@ async function boot() {
     game.studioBox = () => menu.free();
     hud.right.append(widget.el);
     hud.low.insertBefore(mini.el, hud.low.lastElementChild);
-    hud.mid.insertBefore(game.question.root, hud.mid.lastElementChild);
+    hud.mid.insertBefore(game.question.root, hud.mid.querySelector('.ask') ?? hud.mid.lastElementChild); // before the card of a race, which looks the same
     hud.root.append(game.wheel.root);
     const touch = new Touch(input, stage.renderer.domElement, (t) => { if (t === 'gestures') game.gestures(); else menu.open(t); });
     hud.root.append(touch.root);
@@ -136,7 +136,7 @@ async function boot() {
       if (!down.size) return;
       if (any(9)) { menu.open('help'); return; }
       // B stops a timed run or turns a question down. In the air it comes down, and in the tutorial it would skip too easily.
-      if (any(1) && (!Q.root.hidden || !(game.tutorial.running || ['pack', 'air'].includes(game.garage.def?.kind ?? '')))) hud.skip();
+      if (any(1) && (!Q.root.hidden || !(game.tutorial.running || ['pack', 'air', 'plane'].includes(game.garage.def?.kind ?? '')))) hud.skip();
       if (Q.root.hidden) return;
       if (any(12, 14)) Q.step(-1); else if (any(13, 15)) Q.step(1); else if (any(0)) Q.take(); else return;
       input.clear(); // not the garage, the journal or a jump
@@ -153,7 +153,7 @@ async function boot() {
         game.goTo(link[0], link[1]); game.frame(0); store.data.at = keep; veil.classList.remove('on');
         hud.ready(`Start at ${gridAt(...link).text}`, back ? `Continue in ${game.explore.areaAt(last.x, last.z).replace(/^The /, 'the ')}`.replace('in Lake Michigan', 'at Lake Michigan').replace('in the lakefront', 'at the lakefront') : 'Go to the beach');
       } else if (!link && !game.settled && !started && world.isReady(player.x, player.z) && game.sites.ready(player.x, player.z)) {
-        const wet = world.surface(player.x, player.z).water, ride = back ? store.data.ride : '', spot = back && !(ride && wet) ? game.openSpot(player.x, player.z) : null;
+        const wet = world.surface(player.x, player.z).water, ride = back && !(store.data.ride === 'plane' && !wet) ? store.data.ride : '', spot = back && !(ride && wet) ? game.openSpot(player.x, player.z) : null;
         game.settled = true;
         game.arrive(spot?.[0] ?? player.x, spot?.[1] ?? player.z, player.yaw, back ? 0 : -0.04);
         if (ride || (back && !spot && wet)) game.garage.summon(ride || 'boat'); // on the lake nobody should come back swimming
@@ -161,7 +161,7 @@ async function boot() {
       }
       hud.setPad(input.padded && !input.touch);
       hud.message(started && (!game.settled || !world.isReady(player.x, player.z, 20)) ? 'Loading this block' : null);
-      if (game.question.root.hidden) hud.tick(dt); // place names wait until a question is answered
+      if (game.question.root.hidden && !game.races.on) hud.tick(dt); // place names wait until a question is answered or a race is over
       store.tick(dt);
       menu.tick(dt);
       if (started && settings.minimap) mini.update(dt, Math.hypot(player.vx, player.vz));

@@ -40,6 +40,7 @@ export function options(g: Game) {
   O.add({ id: 'controls', title: 'Controls', build: (k) => block(
     k.slide('sensitivity', 'Look speed', 0.2, 3, 0.05, (v) => `${v.toFixed(2)}×`),
     k.toggle('invertY', 'Flip up and down'),
+    g.hud.touch ? null : k.toggle('flyByMouse', 'Mouse steers the seaplane', 'Off: keys fly, the mouse looks around'),
     k.pick('sway', 'Camera sway', [['off', 'Off'], ['gentle', 'Gentle'], ['full', 'Full']], 'With your steps, seen through your own eyes')) });
   O.add({ id: 'picture', title: 'Picture', build: (k) => block(
     k.slide('fov', 'Field of view', 55, 100, 1, (v) => `${v}°`),
