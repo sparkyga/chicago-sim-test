@@ -1,5 +1,5 @@
 // The paper round: the rules by themselves, the doors, bots with more or less steady hands, and every way to break off.
-import { boot, dice, suite } from './boot.mjs';
+import { boot, dice, pause, suite } from './boot.mjs';
 import { CLOSED } from '../../src/landmarks/street/closed';
 import { AIR, CORNERS, DOG, FAR_MOST, HALL, HOUSES, issue, MAT, matOf, MEDALS, money, NEAR_MOST, OPEN, PAPERS, PAY, pick, Till, toss, WAY } from '../../src/landmarks/echo/rules';
 import { BUNDLE, DOORS, doorsNear } from '../../src/landmarks/echo/street';
@@ -7,6 +7,7 @@ import { playing, ride, take } from './paperboy.mjs';
 
 const t = suite('papers'), some = (l) => (l.length ? `: ${l.slice(0, 5).join(' | ')}` : ''), s = await boot({ radius: 330, time: '2026-10-06T07:20:00-05:00', save: { quests: {}, counts: {} } }), { game: G, player: P, world: W, store } = s;
 await s.go(1060, 690);
+for (let n = 0, k = 0, i = 0; i < 4000 && k < 150; i++) { s.frame(); await pause(2); const m = doorsNear(G).length; if (m === n) k++; else { k = 0; n = m; } } // every block around, or doors are missing
 
 // ---------------------------------------------------------------- the way and the doors
 {

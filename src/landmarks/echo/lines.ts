@@ -116,6 +116,7 @@ export const BEST: Record<string, Record_> = {
   strikeout: { head: (n) => `${s(n, 'BATTER')} RETIRED BY SCHOOL WALL`, story: 'There is a box in chalk and a rubber ball. Everything else is an argument.', print: 'glove', ad: 'WALL, brick, with a box on it. Rubber ball. Three strikes as usual.' },
   loop: { head: (n) => `TRAIN OF ${s(n, 'CAR')} CLIMBS BUILDING`, story: 'It was made of windows and ran after dark. It did not stop at the 14th floor.', print: 'tower', ad: 'WINDOWS wanted, on and off.' },
   papers: { head: (n) => `CARRIER EARNS $${(n / 100).toFixed(2)}. DOG UNIMPRESSED.`, story: 'Every step in Old Town was hit at least from close by. “Heard you are better,” writes a student.', print: 'papers', ad: 'CARRIER wanted by this paper. Tips are yours, windows are too. Old Town.' },
+  cards: { head: (n) => `${s(n, 'CARD')} ON WALL OF DINER. NO GLUE WAS USED.`, story: 'They were thrown from the counter and stayed where they landed. The soup was moved.', print: 'cards', ad: 'CARDS, thrown, stick to brick. We have seen it.' },
   pinball: { head: (n) => `SILVER BALL SCORES ${n0(n)} ON DIVISION STREET`, story: 'It went up, it rang, it came down. The barber has seen worse.', print: 'pinball', ad: 'SILVER BALL seeks two good fingers.' },
   rush: { head: (n) => `${s(n, 'DOG')} IN ONE SHIFT. NOBODY SENT TO HOSPITAL.`, story: 'The line reached Clark Street and then it did not.', print: 'dog', ad: 'NIGHT HELP wanted.' },
   rope: { head: (n) => `JUMPER REACHES ${n0(n)} NORTH WITHOUT LEAVING PARK`, story: 'Two ropes, one pair of shoes, and a street number for every jump.', print: 'rope', ad: 'THIRD for double Dutch.' },
@@ -134,7 +135,7 @@ const RACE: Record<string, { head: (name: string, t: string) => string; story: s
 const RACE_AD: Record<string, string> = { water: 'SEVERAL BOATS would like to know which one is faster. So would we.', air: 'GATES in the air, wide open, all of them. Somebody should go through.' };
 
 /** From about here on one is somewhere near a secret: the ad gets into the boxes close by. Only the paper knows, and it says nothing. */
-export const NEAR: Record<string, readonly [number, number]> = { snowball: [-477, -3104], heave: [-2300, 300], shaken: [-1000, 900], sender: [-455, -3230], smallball: [-477, -3104], fourteen: [2067, 655], gapbus: [-1173, 321], perpetual: [1157, -612], haircut: [1500, 1796], eighteen: [1295, -184], wedding: [-2700, -2563], booth: [-2288, 1100], double: [-700, -3700], window: [-300, -600], snowman: [2060, 700], walk: [-1144, -2609], thirteen: [-1100, -3300], siren: [-541, -3235], flag: [1348, 994] };
+export const NEAR: Record<string, readonly [number, number]> = { snowball: [-477, -3104], heave: [-2300, 300], shaken: [-1000, 900], sender: [-455, -3230], smallball: [-477, -3104], fourteen: [2067, 655], gapbus: [-1173, 321], perpetual: [1157, -612], haircut: [1500, 1796], eighteen: [1295, -184], wedding: [-2700, -2563], booth: [-2288, 1100], double: [-700, -3700], window: [-307, -2233], snowman: [828, -2669], walk: [-1161, -3008], thirteen: [711, -3533], siren: [-541, -3235], flag: [1348, 994] };
 
 const upper = (t: string) => t.toUpperCase();
 /** A headline of another module, with its own full stop and no surprises in it. */

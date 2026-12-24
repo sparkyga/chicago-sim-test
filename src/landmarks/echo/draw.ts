@@ -9,7 +9,7 @@ export const PAPER = '#ece4d0', INK = '#1d1a17';
 const SERIF = "Georgia, 'Times New Roman', 'Noto Serif', 'DejaVu Serif', serif", SOFT = '#4a443b';
 const { max, min, round, ceil } = Math;
 
-class Pen {
+export class Pen {
   /** With `dry` nothing is drawn, only measured. */
   constructor(readonly c: CanvasRenderingContext2D, readonly dry: boolean) {}
   font(size: number, face = SERIF, weight: number | string = 400) { this.c.font = `${weight} ${size}px ${face}`; }
@@ -30,10 +30,13 @@ class Pen {
   }
   put(t: string, x: number, y: number, align: CanvasTextAlign = 'left', color = INK) { if (this.dry) return; const { c } = this; c.fillStyle = color; c.textAlign = align; c.textBaseline = 'alphabetic'; c.fillText(t, x, y); }
   rule(x: number, y: number, w: number, h = 1) { if (this.dry) return; this.c.fillStyle = INK; this.c.fillRect(x, y, w, h); }
-  /** A headline: as large as it gets in one or two rows, never three. Gives the height it takes. */
+  /** How large a headline gets, and its rows: as large as `size`, but never three rows. */
+  size(t: string, w: number, size: number, one = false): { s: number; l: string[] } {
+    for (let s = size; ; s *= 0.95) { this.font(s, DISPLAY, 850); const l = one ? [t] : this.even(t, w); if (s < 8 || l.every((r) => this.wide(r) <= w)) return { s, l }; }
+  }
+  /** A headline. Gives the height it takes. */
   head(t: string, x: number, y: number, w: number, size: number, center = false, one = false): number {
-    let s = size, l: string[] = [];
-    for (; ; s *= 0.95) { this.font(s, DISPLAY, 850); l = one ? [t] : this.even(t, w); if (s < 8 || l.every((r) => this.wide(r) <= w)) break; }
+    const { s, l } = this.size(t, w, size, one);
     l.forEach((r, i) => this.put(r, center ? x + w / 2 : x, y + s * 0.84 + i * s * 0.94, center ? 'center' : 'left'));
     return s * 0.94 * l.length;
   }

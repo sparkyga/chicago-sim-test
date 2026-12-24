@@ -27,8 +27,8 @@ export function pick(doors: readonly (readonly [number, number, number])[], coun
   const all: Door[] = [];
   for (const [x, z, a] of doors) {
     const { s, d } = WAY.near(x, z), [ux, uz] = WAY.dir(s), [px, pz] = WAY.at(s), w = (x - px) * -uz + (z - pz) * ux, nx = Math.cos(a), nz = -Math.sin(a);
-    // Not within the first metres after a corner: whoever rides fast has to throw eleven metres before the door.
-    if (d < 4.5 || d > 14.5 || s < 14 || s > WAY.length - 100 || CORNERS.some((c) => s - c < 14 && c - s < 5) || (nx * -uz + nz * ux) * -Math.sign(w) < 0.97) continue;
+    // On the way home nobody wants one, or the coffee could never be hot. Not within the first metres after a corner either: whoever rides fast has to throw eleven metres before the door.
+    if (d < 4.5 || d > 14.5 || s < 30 || s > CORNERS[CORNERS.length - 1] || CORNERS.some((c) => s - c < 14 && c - s < 5) || (nx * -uz + nz * ux) * -Math.sign(w) < 0.97) continue;
     all.push({ x, z, nx, nz, s, side: w > 0 ? 1 : -1, w: d });
   }
   all.sort((a, b) => a.s - b.s);

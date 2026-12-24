@@ -74,7 +74,7 @@ function made(r, k) {
 }
 // ---------------------------------------------------------------- what the jobs have given to g.news, and what is written here for all the rest
 {
-  const no = QUESTS.filter((q) => !QUEST[q.id]).map((q) => q.id), mute = QUESTS.filter((q) => !QUEST[q.id]?.ad && !G.news.list.some((n) => n.id === q.id)).map((q) => q.id), games = G.games.list.filter((g) => !BEST[g.id]).map((g) => g.id), bare = QUESTS.filter((q) => q.secret && !NEAR[q.id]).map((q) => q.id);
+  const no = QUESTS.filter((q) => !QUEST[q.id]).map((q) => q.id), mute = QUESTS.filter((q) => !QUEST[q.id]?.ad && !G.news.list.some((n) => n.id === q.id)).map((q) => q.id), games = G.games.list.filter((g) => !facts({ ...fresh(), best: { [g.id]: g.medals?.[1] ?? 5 } }, K).some((f) => f.id === g.id)).map((g) => g.id), bare = QUESTS.filter((q) => q.secret && !NEAR[q.id]).map((q) => q.id);
   t.ok(!no.length && !mute.length && !games.length, `a story, a headline and an ad for all ${QUESTS.length} quests and ${G.games.list.length} games${some([...no, ...mute, ...games])}`);
   t.ok(!bare.length, `every secret has boxes it is close to${some(bare)}`);
   // An ad for a secret must not give it away: neither its name nor what the journal says once it is done.
