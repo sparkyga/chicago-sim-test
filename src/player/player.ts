@@ -35,6 +35,8 @@ export class Player {
   private look = 0;
   /** Seconds of swimming against something without getting on. */
   private held = 0;
+  /** Seconds of swimming against a wall that is too high. */
+  get against() { return this.swimming ? this.held : 0; }
   /** A ladder one has just let go of is not grabbed again at once. */
   private off = 0;
 
@@ -119,7 +121,7 @@ export class Player {
   private grab(dx: number, dz: number): boolean {
     for (const l of this.ladders(this.x, this.z)) {
       const fx = -Math.sin(l.yaw), fz = -Math.cos(l.yaw), u = (l.x - this.x) * fx + (l.z - this.z) * fz, w = Math.abs((l.x - this.x) * -fz + (l.z - this.z) * fx);
-      if (w > 0.6) continue;
+      if (w > (this.wet ? 1.1 : 0.6)) continue;
       const up = u > 0 && u < 0.85 && this.y < l.y1 - 0.6 && this.y > l.y0 - 1.8 && dx * fx + dz * fz > 0.7, down = u < 0.1 && u > -0.75 && Math.abs(this.y - l.y1) < 0.3 && dx * fx + dz * fz < -0.7 && this.grounded;
       if (!up && !down) continue;
       const x = l.x - fx * 0.42, z = l.z - fz * 0.42;

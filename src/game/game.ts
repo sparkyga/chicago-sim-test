@@ -1,3 +1,4 @@
+import { Ladders } from '../world/ladders';
 import { climbPose } from '../player/pose';
 import * as THREE from 'three';
 import { audio } from '../core/audio';
@@ -69,6 +70,7 @@ export interface Act {
 /** Everything that happens in the world each frame. */
 export class Game {
   readonly player: Player;
+  readonly ladders: Ladders;
   readonly avatar: Avatar;
   readonly garage: Garage;
   readonly rig: Rig;
@@ -134,6 +136,8 @@ export class Game {
 
   constructor(readonly world: World, readonly atlas: Atlas, readonly live: Live, readonly stage: Stage, readonly input: Input, readonly hud: Hud, readonly settings: Settings, readonly store: Store) {
     this.player = new Player(world);
+    this.ladders = new Ladders(world);
+    this.player.ladders = this.ladders.around;
     this.avatar = new Avatar(store.data.look);
     this.rig = new Rig(stage.camera, world);
     stage.scene.add(this.avatar.root, this.fx.points, this.fx.foam.mesh, this.beacon.mesh);
@@ -351,6 +355,7 @@ export class Game {
     const { player: P, world: W, input, garage: G, settings, hud } = this;
     U.uTime.value += dt;
     W.update(P.x, P.z);
+    this.ladders.update();
     this.outside(dt);
     if (!this.settled && this.landing && W.isReady(P.x, P.z) && this.sites.ready(P.x, P.z)) this.land();
     const [mx0, my0] = input.look(), turn = this.wheel.on && !input.touch ? 0 : 1, mx = mx0 * turn, my = my0 * turn, zoom = input.held('KeyZ'), s = 0.0021 * settings.sensitivity * (zoom ? 0.35 : 1);
@@ -389,6 +394,7 @@ export class Game {
       if (G.walking) P.update(dt, input);
       if (P.stuck) { P.stuck = false; hud.say(hud.how('Stuck? R takes you to open ground.', 'Stuck? Menu, then Get unstuck.'), 5); }
       G.steps(dt);
+      this.wayOutOfWater(dt);
       if (P.cue) { const wet = P.cue === 'out', n = P.cue; P.cue = null; audio.play(wet ? 'splash' : n === 'rung' ? 'step-metal' : 'mount', wet ? 0.35 : n === 'rung' ? 0.8 : 1.6); if (n === 'swing') audio.play('step-soft', 1); }
     }
     audio.listen(P.x, P.z);
@@ -407,6 +413,20 @@ export class Game {
     this.fx.update(dt, this.stage.renderer.domElement.height);
     this.status();
     this.guide();
+  }
+
+  private told = 0;
+  /** Someone swims against a wall that is too high: say where the next ladder is. */
+  private wayOutOfWater(dt: number) {
+    const P = this.player;
+    this.told -= dt;
+    if (P.against < 1.3 || this.told > 0) return;
+    this.told = 7;
+    let best: { x: number; z: number } | null = null, d = 75;
+    for (const l of this.ladders.around(P.x, P.z)) { const e = Math.hypot(l.x - P.x, l.z - P.z); if (e < d) { d = e; best = l; } }
+    if (!best) { this.hud.say('Too high to climb here. Follow the wall.', 4); return; }
+    const a = Math.atan2(P.x - best.x, P.z - best.z) - P.yaw, s = Math.sin(a), side = Math.abs(s) < 0.4 ? (Math.cos(a) > 0 ? 'ahead' : 'behind you') : s > 0 ? 'to the left' : 'to the right';
+    this.hud.say(`Too high to climb here. There is a ladder ${side}, ${Math.max(1, Math.round((d * FT) / 10)) * 10} ft.`, 5);
   }
 
   private faults = new Map<(dt: number) => void, number>();

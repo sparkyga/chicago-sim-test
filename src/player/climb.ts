@@ -50,7 +50,7 @@ function room(W: World, x: number, z: number, h: number, tall: number, r = R): b
 }
 
 /** The way a wall faces, for walls that are only a jump in the ground: away from the nearest higher cells. */
-function facing(W: World, x: number, z: number, h: number, dx: number, dz: number): [number, number] {
+export function facing(W: World, x: number, z: number, h: number, dx: number, dz: number): [number, number] {
   let sx = 0, sz = 0;
   for (let i = -4; i <= 4; i++) {
     const a = i * 0.3, c = Math.cos(a), s = Math.sin(a), ux = dx * c - dz * s, uz = dx * s + dz * c;
