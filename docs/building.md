@@ -106,7 +106,8 @@ Parts that shows, quests and small games share. The program says who builds what
 - `later(g, who, line, { night: true })` from `game/news.ts` for what is open but needs the dark, snow or a clear sky: it asks and changes the settings. Secrets never use it. `g.news.add({ id, ad, head })` gives the paper a small ad and a headline. Hints are there and in the journal, nowhere else.
 - `day()`, `stamp` and `since` from `core/days.ts` count real days and hours by the clock of the device. The clock of the world can stand at noon for good.
 - `seen(g, x, y, z, r)` from `game/seen.ts`: does any part of that ball show on the screen right now? Things move, come and go while it says no.
-- Clothes come with their quest: `hat`, `hair`, `tee` and `bottom` from `anim/wardrobe.ts`. Gestures: push one into `EMOTES`. Both take `need: { quest, text }`; `text: '???'` hides the name, `hush: true` keeps a gesture off the wheel until it is earned. `g.quests.complete` announces them.
+- Clothes come with their quest: `hat`, `hair`, `tee` and `bottom` from `anim/wardrobe.ts`. Gestures: push one into `EMOTES`. Both take `need: { quest, text }`, or clothes `{ count, text }` for something that is handed over before a quest is done: `count` is a key in `counts` of the save. `text: '???'` hides the name, `hush: true` keeps a gesture off the wheel until it is earned. `g.quests.complete` announces them.
+- For a moment that needs quiet and dark: `g.ambience.hush` at 1 leaves nothing but the surf, and `U.uStill` from `render/materials.ts` at 1 puts out the amber lamps that blink along the edge of the map and on the buoys. Whoever sets them sets them back, also when the act is cut short. `g.garage.lamp(true)` turns the flashlight on, as F does.
 - Every bench is a seat. `sitting(g)` from `landmarks/benches.ts` tells which one and for how long, `g.world.face(x, z, yaw)` turns one of the map, `bench(g, id, [[x, z, yaw]])` puts up another. A place where somebody already is, is not offered: `People.at(x, y, z, r)` finds whoever stands or sits at a spot.
 - A secret has `secret: true`, no pin, and a `hint` that the journal shows after `g.quests.hint(id)`, once somebody has come close.
 
@@ -386,6 +387,8 @@ node trailer/cut.cjs
 - A frame may have dt = 0. Return early.
 - The ground class under a custom building is PLAZA, and its height follows the ground outside. Read `g.world.surface(x, z).y`.
 - `quad` with a wrong winding is invisible from outside. Check both sides.
+- Shadows begin about 30 cm above the ground, so something low that lies there seems to hover. `shade()` from `landmarks/bottle/glass.ts` is a soft dark spot to put under it.
+- Snow settles on everything made with `solid`, also on what somebody holds in their hands. `SWEPT` from `landmarks/lawn/kit.ts` is the same material without it. The figure itself has none.
 - Two surfaces in the same plane flicker. Keep 2 to 3 cm between them, more when seen from far away.
 - In shader strings `#include` must stand on its own line. Materials that differ need different cache keys (`name`).
 - Never delete or rebuild `public/data` while a dev server is running.
