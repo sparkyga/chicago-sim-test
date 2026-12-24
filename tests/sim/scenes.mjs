@@ -53,7 +53,16 @@ const local = (id, seconds = 3) => async (s) => {
   const q = s.game.locals.figure(l); if (!q) throw new Error(`${id} is not there`);
   return { length: seconds, at: () => q, with: () => [s.game.locals.people.root, ...[...s.game.sites.live].filter(([k]) => k === id).map(([, b]) => b.root)] };
 };
+/** Through the player's own eyes, looking down by `pitch`: use it with --sides camera. */
+const eyes = (press, pitch, before) => async (s) => {
+  await fresh(s, ...OPEN); s.store.data.camera.foot = s.store.data.camera.ride = 'first'; s.player.pitch = pitch;
+  if (before) await before(s);
+  keys(s, press); s.run(1); return { length: 1.1 };
+};
 export const SCENES = {
+  eyestand: eyes([], -0.95), eyeswalk: eyes(['KeyW'], -0.75), eyesrun: eyes(['KeyW', 'ShiftLeft'], -0.5), eyesdown: eyes(['KeyW'], -1.5), eyesaside: eyes(['KeyD'], -1.1), eyeslevel: eyes(['KeyW', 'ShiftLeft'], -0.05),
+  eyesfly: eyes(['KeyW'], -0.9, async (s) => { s.garage.summon('jetpack'); s.run(0.4); keys(s, ['Space']); s.run(1.2); keys(s, ['Space'], false); }),
+  ...Object.fromEntries(['bike', 'scooter', 'moped', 'jetski', 'boat', 'swan', 'hotdog', 'hover', 'goat'].map((id) => [`eyes${id}`, async (s) => { const wet = ['jetski', 'boat', 'swan'].includes(id); await fresh(s, ...(wet ? [...LAKE, 0.4] : OPEN)); s.store.data.camera.ride = 'first'; s.garage.summon(id); s.run(0.6); s.player.pitch = -0.45; keys(s, ['KeyW']); s.run(1); return { length: 1, with: () => [s.garage.current.model.root] }; }])),
   // on foot
   async idle(s) { await fresh(s, ...OPEN); s.run(1); return { length: 4 }; },
   async walk(s) { await fresh(s, ...OPEN); keys(s, ['KeyW']); s.run(1); return { length: 1 }; },

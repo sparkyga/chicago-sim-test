@@ -109,7 +109,7 @@ export class Canvas {
     for (let t = 0; t < n; t++) {
       const o = t * 9, p = [0, 3, 6].map((q) => at(T.V[o + q], T.V[o + q + 1], T.V[o + q + 2])), q = p.map((a) => [(ox + a[0] * k) * 2, (oy - a[1] * k) * 2, a[2]]), m = [0, 3, 6].map((e) => at(T.N[o + e], T.N[o + e + 1], T.N[o + e + 2], true));
       const [a, b, c] = q, area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
-      if (Math.abs(area) < 1e-6 || (area > 0 && !T.both[t])) continue; // seen from behind
+      if (!(Math.abs(area) > 1e-6) || (area > 0 && !T.both[t])) continue; // seen from behind
       const s = area > 0 ? -1 : 1, X0 = Math.max(bx0, Math.floor(Math.min(a[0], b[0], c[0]))), X1 = Math.min(bx1, Math.ceil(Math.max(a[0], b[0], c[0]))), Y0 = Math.max(by0, Math.floor(Math.min(a[1], b[1], c[1]))), Y1 = Math.min(by1, Math.ceil(Math.max(a[1], b[1], c[1])));
       for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) {
         const u = x + 0.5, v = y + 0.5, w0 = ((b[0] - u) * (c[1] - v) - (c[0] - u) * (b[1] - v)) / area, w1 = ((c[0] - u) * (a[1] - v) - (a[0] - u) * (c[1] - v)) / area, w2 = 1 - w0 - w1;
@@ -134,6 +134,16 @@ export class Canvas {
 
 /** Where to look from: turn around the figure (0 from its right side, a quarter turn from the front) and height, both in radians. */
 export const SIDES = { side: [0, 0.03], quarter: [0.85, 0.16], front: [Math.PI / 2, 0.03], left: [Math.PI, 0.03], back: [-Math.PI / 2, 0.03], behind: [-Math.PI / 2, 0.3], rear: [-0.8, 0.16], top: [0, Math.PI / 2] };
+/** The same through a camera: `C` takes places into its frame, `k` is the scale of the cell and `h` its height. What is behind it is thrown away. */
+export function through(C, fov, k, h) {
+  const e = C.elements, s = h / 2 / Math.tan((fov * Math.PI) / 360) / k;
+  return (x, y, z, dir) => {
+    const X = e[0] * x + e[4] * y + e[8] * z, Y = e[1] * x + e[5] * y + e[9] * z, Z = e[2] * x + e[6] * y + e[10] * z;
+    if (dir) return [X, Y, Z];
+    const d = -(Z + e[14]);
+    return d < 0.1 ? [NaN, NaN, NaN] : [((X + e[12]) / d) * s, ((Y + e[13]) / d) * s, -d];
+  };
+}
 /** Gives the function that turns places into right, up and toward the eye. */
 export function seen([a, e]) {
   const c = Math.cos(a), s = Math.sin(a), C = Math.cos(e), S = Math.sin(e);

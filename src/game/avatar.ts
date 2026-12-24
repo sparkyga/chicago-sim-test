@@ -3,14 +3,15 @@ import { Afloat } from '../anim/afloat';
 import type { Motion } from '../anim/clips';
 import { Figure } from '../anim/figure';
 import { Mover } from '../anim/mover';
-import { B, Body, type V3 } from '../anim/rig';
-import { type Part } from '../anim/skin';
+import { B, Body, type Bone, type V3 } from '../anim/rig';
+import { type Part, PARTS } from '../anim/skin';
 import { ANKLE, between, cloth, fingers, grab, HIP, nudge, plant, pose as solve, reach, read, stand, toward, type Pose, type Reach } from '../anim/solve';
 import type { Look } from '../core/save';
 
 export { ANKLE, HIP, stand, type Pose };
 /** `stand` is everything with ground under the feet: it stands, walks or runs, as fast as `root` moves. `air` is a jump or a fall. */
 export type Gait = 'stand' | 'air' | 'swim' | 'fly' | 'ride';
+type Ghost = 'none' | 'limbs' | 'own' | 'all';
 export interface Extra {
   /** For `ride`: the pose, or a recorded or keyed movement and the time in it. */
   pose?: Pose; motion?: { motion: Motion; t: number; grip?: number } | null;
@@ -32,6 +33,8 @@ export type Load = Pose['hands'] | (Pick<Pose, 'hands'> & Partial<Pose>);
 
 /** Drawn into the shadow map but not on screen, for first person. */
 const GHOST = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+/** Everything but the head, which would be around the camera. */
+const OWN: Part[] = PARTS.filter((p) => p !== 'head' && p !== 'eyes' && p !== 'lids');
 /** What the player sees of the figure while riding in first person. */
 const LIMBS: Part[] = ['foreR', 'handR', 'foreL', 'handL', 'thighR', 'shinR', 'footR', 'thighL', 'shinL', 'footL'];
 const { sin, cos, min, max, abs, exp, hypot, atan2, PI } = Math;
@@ -45,7 +48,7 @@ export class Avatar {
   readonly body = new Body();
   protected now: Pose = full(stand());
   private clock = Math.random() * 60;
-  private hidden: 'none' | 'limbs' | 'all' = 'none';
+  private hidden: Ghost = 'none';
   /** Fades from the way the body was before it began to do something else. */
   private was = new Body(); private fade = 1; private over = 0.2; private doing: unknown = '';
   private flaps = new Float32Array(6); private grips = new Float32Array([0.25, 0.25]); private points = new Float32Array(2);
@@ -82,14 +85,14 @@ export class Avatar {
     this.reghost();
   }
 
-  /** Hide the figure from the camera while it still casts a shadow. `limbs` keeps arms and legs, for first person on a vehicle. */
-  ghost(mode: 'none' | 'limbs' | 'all') {
+  /** Hide the figure from the camera while it still casts a shadow. `own` is for a camera where the eyes are: only the head is gone. `limbs` keeps arms and legs, for first person on a vehicle. */
+  ghost(mode: Ghost) {
     if (mode === this.hidden) return;
     this.hidden = mode;
-    this.figure.only(mode === 'none' ? null : mode === 'limbs' ? LIMBS : []);
+    this.figure.only(mode === 'none' ? null : mode === 'limbs' ? LIMBS : mode === 'own' ? OWN : []);
     // And whatever hangs on it.
     for (const [n, g] of Object.entries(this.figure.sockets)) {
-      const off = mode === 'all' || (mode === 'limbs' && !LIMBS.includes(n as Part));
+      const off = mode === 'all' || (mode === 'limbs' && !LIMBS.includes(n as Part)) || (mode === 'own' && n === 'head');
       g.traverse((o) => { if (o instanceof THREE.Mesh) { o.userData.mat ??= o.material; o.material = off ? GHOST : o.userData.mat; } });
     }
     this.figure.masks();
@@ -169,6 +172,7 @@ export class Avatar {
       this.body.solve();
     }
     this.grown = max(0, this.grown - dt / 0.12);
+    if (m.running) { this.now.grip = this.both; this.both[0] = this.held ? 0.85 : 0.72; this.both[1] = 0.72; } // loose fists
   }
   private sight = { yaw: 0, pitch: 0 };
 
@@ -253,6 +257,9 @@ export class Avatar {
   private readonly asked = { hip: [0, 0, 0] as V3, hands: [[0, 0, 0], [0, 0, 0]] as [V3, V3], feet: [[0, 0, 0], [0, 0, 0]] as [V3, V3], lean: 0, twist: 0, look: 0, face: 0 };
   /** How the body was after the last change from outside, how much of that is left, and how much of a change counts so far. */
   private last = new Body(); private kept = 0; private grown = 0; private mixed = false;
+
+  /** A joint in the frame of the figure. */
+  joint(name: Bone, out: V3 = [0, 0, 0]): V3 { const i = B[name] * 3, p = this.body.p; out[0] = p[i]; out[1] = p[i + 1]; out[2] = p[i + 2]; return out; }
 
   /** Something to hold or to look at: its place and turn are in the frame of the figure. The hand itself for holding things. */
   hand(i: 0 | 1): THREE.Object3D { return this.figure.sockets[i ? 'handL' : 'handR']; }

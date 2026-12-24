@@ -14,7 +14,7 @@
 //   game:setup;;each        the whole game without drawing: `setup` runs once and gets s from tests/sim/boot.mjs, `each` before every frame gets t, dt, s
 // Options:
 //   --sheet gestures|modes|gaits|clips|seats|scenes      all of them, one row each
-//   --sides side,quarter    any of side, quarter, front, left, back, behind, rear, top     --n 8 moments   --size 130x210   --zoom 1
+//   --sides side,quarter    any of side, quarter, front, left, back, behind, rear, top; in the game also camera: what the player sees of the figure and of what is near     --n 8 moments   --size 130x210   --zoom 1
 //   --from 0 --to 2         seconds    --at 0,0.1,0.25  exact moments    --slow 2  time stretched
 //   --trail                 the paths of hands (red right, blue left), feet (orange, green) and hips (gray)      --ghost 3  that many fainter figures in between
 //   --focus wristR --zoom 4     close up: hips, head, neck, shoulderR, elbowR, wristR, hipR, kneeR, ankleR, toeR
