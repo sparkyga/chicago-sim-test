@@ -842,6 +842,7 @@ export const HUNG: number[][] = [
   [1885.8, 2165.4, 1], // edge:97
   [1888.4, 2172.5, 1], // edge:97
   [1899.5, 1039.8, 1], // courts:37
+  [1925, 1000], // fourteen
   [1926.9, 1057.6], // ext:surgical
   [1928.8, 1057.5], // ext:surgical
   [1931.8, 1093.5], // ext:surgical

@@ -2,8 +2,11 @@ import * as THREE from 'three';
 import { switchboardMaterial } from '../../render/materials';
 
 /** 1550 North Lake Shore Drive, the wall that looks at North Avenue Beach: from its left corner to the right one as one sees it from there, and the ground floor with windows. */
-export const TOWER = { id: 'w210686603', left: [1945.42, 981.23], right: [1903.14, 982.02], y: 9.77, columns: 12, floors: 34, high: 89.1 / 34 } as const;
-const SEED = 63, STYLE = 11;
+export const TOWER = { id: 'w210686603', left: [1945.42, 981.23], right: [1903.14, 982.02], y: 10.07, base: 0.3, columns: 12, floors: 34, high: 88.8 / 34 } as const;
+/** A concrete high-rise, and 16 times the steps of 15 cm in the wall below its first floor. */
+const SEED = 63, STYLE = 11 + 16 * Math.round(TOWER.base / 0.15);
+/** The colour the city gives it. The suite compares this as well. */
+export const COLOUR = [172, 154, 136];
 /** Half windows across. */
 export const PANES = TOWER.columns * 2;
 /** Every wall of it that shows from the beach, as the city draws it (the suite compares): both ends on the ground, bottom and top, and its own coordinates: length, bottom and top, height, kind, floors.
@@ -41,17 +44,17 @@ export class Wall {
   readonly mesh: THREE.Mesh;
 
   constructor(scene: THREE.Object3D) {
-    const pos: number[] = [], nrm: number[] = [], col: number[] = [], uv: number[] = [], inf: number[] = [], part: number[] = [], idx: number[] = [], x0 = TOWER.left[0], z0 = TOWER.left[1];
+    const pos: number[] = [], nrm: number[] = [], col: number[] = [], uv: number[] = [], inf: number[] = [], look: number[] = [], part: number[] = [], idx: number[] = [], x0 = TOWER.left[0], z0 = TOWER.left[1];
     for (const [ax, az, bx, bz, y0, y1, L, v0, v1, H, kind, floors, p] of WALLS) {
       const w = pos.length / 3, l = Math.hypot(bx - ax, bz - az), n = [-(bz - az) / l, 0, (bx - ax) / l];
       pos.push(ax - x0, y0, az - z0, bx - x0, y0, bz - z0, bx - x0, y1, bz - z0, ax - x0, y1, az - z0); uv.push(0, v0, L, H, L, v0, L, H, L, v1, L, H, 0, v1, L, H);
-      for (let i = 0; i < 4; i++) { nrm.push(...n); col.push(179 / 255, 164 / 255, 144 / 255); inf.push(STYLE, kind, floors, SEED); part.push(p); }
+      for (let i = 0; i < 4; i++) { nrm.push(...n); col.push(COLOUR[0] / 255, COLOUR[1] / 255, COLOUR[2] / 255); inf.push(STYLE, kind, floors, SEED); look.push(0, 128, 0, 0); part.push(p); }
       idx.push(w, w + 1, w + 2, w, w + 2, w + 3);
     }
     const g = new THREE.BufferGeometry(), put = (n: string, a: number[], k: number) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, k));
-    put('position', pos, 3); put('normal', nrm, 3); put('color', col, 3); put('wuv', uv, 4); put('inf', inf, 4); put('part', part, 1); g.setIndex(idx);
+    put('position', pos, 3); put('normal', nrm, 3); put('color', col, 3); put('wuv', uv, 4); put('inf', inf, 4); put('lk', look, 4); put('part', part, 1); g.setIndex(idx);
     this.map.magFilter = this.map.minFilter = THREE.NearestFilter;
-    this.mesh = new THREE.Mesh(g, switchboardMaterial({ value: this.map }, this.out, TOWER.columns, TOWER.floors, TOWER.high));
+    this.mesh = new THREE.Mesh(g, switchboardMaterial({ value: this.map }, this.out, TOWER.columns, TOWER.floors, TOWER.high, TOWER.base));
     this.mesh.position.set(x0, 0, z0); this.mesh.visible = false; this.mesh.name = 'switchboard'; this.mesh.castShadow = false;
     scene.add(this.mesh);
   }
