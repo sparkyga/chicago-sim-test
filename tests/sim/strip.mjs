@@ -11,7 +11,7 @@ import { Figure } from '../../src/anim/figure';
 import { clip, clipNames, ready } from '../../src/anim/clips';
 import { fingers } from '../../src/anim/solve';
 import { doll } from './doll.mjs';
-import { Canvas, seen, SIDES, triangles } from './draw.mjs';
+import { Canvas, nearby, seen, SIDES, triangles } from './draw.mjs';
 import { filmed, MODES } from './folk.mjs';
 import { PATHS, Walker } from './walker.mjs';
 
@@ -75,7 +75,7 @@ const kinds = {
     return {
       name, length: extra.length ?? 2, go: 0,
       step(dt) { f?.(t, dt, sim); sim.frame(dt); t += dt; const d = was.sub(A.root.position).negate(); if (d.length() < 2) this.go += d.dot(ahead.set(1, 0, 0).applyQuaternion(A.root.quaternion)); was.copy(A.root.position); },
-      shot() { A.ghost('none'); /* also what the player's own eyes do not see */ const M = new THREE.Matrix4(), w = extra.at?.(); if (w) M.makeRotationY(w.yaw + Math.PI / 2).setPosition(w.x, w.y, w.z).invert(); else { A.root.updateMatrixWorld(true); M.copy(A.root.matrixWorld).invert(); } const T = w ? { V: [], N: [], C: [], both: [] } : triangles(A.root, M); for (const o of extra.with?.() ?? []) triangles(o, M, T); return { T, J: joints(A) }; },
+      shot() { A.ghost('none'); /* also what the player's own eyes do not see */ const M = new THREE.Matrix4(), w = extra.at?.(); if (w) M.makeRotationY(w.yaw + Math.PI / 2).setPosition(w.x, w.y, w.z).invert(); else { A.root.updateMatrixWorld(true); M.copy(A.root.matrixWorld).invert(); } const T = w ? { V: [], N: [], C: [], both: [] } : triangles(A.root, M); for (const o of extra.with?.() ?? []) triangles(o, M, T); if (opt.near) nearby(sim.stage.scene, M, Number(opt.near), [A.root], T); return { T, J: joints(A) }; },
     };
   },
   async scene(id) { SCENES ??= (await import('./scenes.mjs')).SCENES; const q = SCENES[id]; if (!q) { console.log(`No scene called ${id}. There are: ${Object.keys(SCENES).join(', ')}`); process.exit(1); } return kinds.game(q, `scene:${id}`); },

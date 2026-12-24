@@ -116,7 +116,7 @@ export class Carry {
   /** Pose at the table while eating. */
   pose(t: number, h: number): Pose {
     const up = this.lift(t), y = h + 0.44 + 0.2 * up, x = 0.34 - 0.14 * up;
-    return { hip: [0, h + 0.1, 0], lean: 0.1 + 0.08 * up, look: -0.12 + 0.05 * Math.sin(t * 13) * this.chew(t), twist: 0, hands: [[x, y, 0.05], [x, y, -0.05]], feet: [[0.36, ANKLE, 0.12], [0.3, ANKLE, -0.12]], toe: [0, 0], bend: [[-0.3, -1, 0.7], [-0.3, -1, -0.7]] };
+    return { hip: [0, h + 0.1, 0], lean: 0.1 + 0.08 * up, look: -0.12 + 0.05 * Math.sin(t * 13) * this.chew(t), twist: 0, hands: [[x - 0.02, y - 0.05, 0.045], [x - 0.02, y - 0.05, -0.045]], feet: [[0.36, ANKLE, 0.12], [0.3, ANKLE, -0.12]], toe: [0, 0], bend: [[-0.3, -1, 0.7], [-0.3, -1, -0.7]], palm: [[-0.15, 0.35, -1], [-0.15, 0.35, 1]], tips: [[0.55, 0.8, 0.1], [0.55, 0.8, -0.1]], grip: [0.5, 0.5] };
   }
   private lift(t: number) { let k = 0; for (const b of BITE) k = Math.max(k, ease(t, b - 0.55, b - 0.08) * (1 - ease(t, b + 0.25, b + 0.75))); return k; }
   private chew(t: number) { return BITE.some((b) => t > b + 0.2 && t < b + 1.5) ? 1 : 0; }

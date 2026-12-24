@@ -14,6 +14,8 @@ export type Gait = 'stand' | 'air' | 'swim' | 'fly' | 'ride';
 export interface Extra {
   /** For `ride`: the pose, or a recorded or keyed movement and the time in it. */
   pose?: Pose; motion?: { motion: Motion; t: number; grip?: number } | null;
+  /** The pose is worked out for every frame and goes with something that is drawn in the hands: take it as it is, without easing into it. */
+  exact?: boolean;
   /** Speed upward, for jumps and landings. */
   vy?: number;
   /** Where to look: down, and to the left of where the figure faces. Without it the figure looks around by itself. */
@@ -107,8 +109,9 @@ export class Avatar {
       m.motion.sample(m.t, b); b.solve();
       this.free(); p.grip = this.both; this.both[0] = this.both[1] = m.grip ?? 0.35;
     } else if (gait === 'ride') {
-      const q = extra.pose!, other = this.turnTo(`ride${signature(q)}`);
-      ease(p, q, other ? 1 : 1 - exp(-22 * dt));
+      const q = extra.pose!, other = this.turnTo(`ride${signature(q)}`), leap = extra.exact && !other && max(gap(p.hands[0], q.hands[0]), gap(p.hands[1], q.hands[1]), gap(p.hip, q.hip)) > 0.45;
+      if (leap) this.change(0.2); // from one thing to another after all
+      ease(p, q, other || extra.exact ? 1 : 1 - exp(-22 * dt));
       this.posed(); return;
     } else { // on the way
       this.track(dt, extra);
@@ -256,8 +259,12 @@ export class Avatar {
   /** One part of the figure by its name, such as 'head', for whoever wants to hide it for a while. */
   part(name: string): THREE.Object3D { return this.figure.sockets[name]; }
 
-  /** Jump straight to a pose, for portraits, vehicle changes, and those who work out every frame themselves. */
-  snap(p: Pose) { this.doing = 'snap'; this.fade = 1; this.step = 0; ease(this.now, p, 1); this.posed(); }
+  /** Jump straight to a pose, for portraits, vehicle changes, and those who work out every frame themselves. These give `dt` too, then hands that let go or take hold do so within a moment. */
+  snap(p: Pose, dt = 0) {
+    const s = `snap${signature(p)}`;
+    if (dt && typeof this.doing === 'string' && this.doing.startsWith('snap')) { if (s !== this.doing) this.change(0.15); } else this.fade = 1;
+    this.doing = s; this.step = dt; ease(this.now, p, 1); this.posed();
+  }
   /** Nothing hidden. */
   whole() { for (const s of Object.values(this.figure.sockets)) s.visible = true; this.hidden = 'all'; this.ghost('none'); }
 }
@@ -265,6 +272,7 @@ export class Avatar {
 const ROAMS = new Set<unknown>(['stand', 'swim', 'fly']);
 const REACH: Reach = { at: [0, 0, 0] }, FEET = [new Float32Array(4), new Float32Array(4)], IN: V3[] = [[0, 0, -1], [0, 0, 1]], AHEAD: V3 = [1, 0.15, 0];
 
+const gap = (a: V3, b: V3) => hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 /** Which of the wishes that cannot be mixed are there. */
 const signature = (p: Pose) => [p.bend, p.bar, p.palm, p.tips].map((q) => (q ? `${q[0] ? 1 : 0}${q[1] ? 1 : 0}` : '')).join('.') + (p.seat ? 's' : '');
 

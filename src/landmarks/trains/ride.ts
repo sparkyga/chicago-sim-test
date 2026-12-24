@@ -1,6 +1,7 @@
 import type * as THREE from 'three';
 import { audio } from '../../core/audio';
 import { key } from '../../core/input';
+import type { Pose as Figure } from '../../game/avatar';
 import type { Act, Game } from '../../game/game';
 import { EYE } from '../../player/player';
 import { U } from '../../render/materials';
@@ -259,4 +260,4 @@ export class Ride {
 }
 
 const Q: Pose = { x: 0, y: 0, z: 0, a: 0, p: 0 }, F: Pose = { x: 0, y: 0, z: 0, a: 0, p: 0 }, L = { x: 0, y: 0, z: 0 };
-const SIT = { hip: [-0.04, 0.52, 0] as [number, number, number], lean: -0.06, hands: [[0.3, 0.62, 0.12], [0.3, 0.62, -0.12]] as [[number, number, number], [number, number, number]], feet: [[0.42, 0.08, 0.1], [0.42, 0.08, -0.1]] as [[number, number, number], [number, number, number]], toe: [0, 0] as [number, number] };
+const SIT: Figure = { hip: [-0.04, 0.52, 0], lean: -0.06, hands: [[0.27, 0.575, 0.12], [0.27, 0.575, -0.12]], palm: [[0, -1, 0], [0, -1, 0]], tips: [[1, -0.12, -0.12], [1, -0.12, 0.12]], seat: true, feet: [[0.42, 0.08, 0.1], [0.42, 0.08, -0.1]], toe: [0, 0] };

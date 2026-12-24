@@ -14,7 +14,7 @@ const strength = (t: number) => { const k = (t / RISE) % 2; return k < 1 ? k : 2
 /** Golfer's place beside the ball. */
 const STANCE = 0.68, SHAFT = 0.92;
 /** Upright, the putter in the right hand like a walking stick. */
-const WATCH: Pose = { hip: [0, HIP, 0], lean: 0.05, twist: 0, look: 0.12, hands: [[0.20, 0.93, 0.28], [0.05, 0.86, -0.26]], feet: [[0.03, ANKLE, 0.11], [-0.02, ANKLE, -0.1]], toe: [0, 0] }, REST: V3 = [0.40, -0.91, 0.10];
+const WATCH: Pose = { hip: [0, HIP, 0], lean: 0.05, twist: 0, look: 0.12, hands: [[0.20, 0.93, 0.28], [0.05, 0.86, -0.26]], feet: [[0.03, ANKLE, 0.11], [-0.02, ANKLE, -0.1]], toe: [0, 0], bar: [[0.40, -0.91, 0.10], null] }, REST: V3 = [0.40, -0.91, 0.10];
 const LEAVE = 78;
 
 /** Nine holes behind the driving range on Diversey. */

@@ -65,6 +65,28 @@ export function triangles(root, from = new THREE.Matrix4(), out = { V: [], N: []
   return out;
 }
 
+/** Everything of a scene that is within `r` metres of the origin of `from`, added to `out`: what somebody holds, sits on or leans against. */
+export function nearby(scene, from, r, skip, out) {
+  scene.updateMatrixWorld(true);
+  const M = new THREE.Matrix4(), s = new THREE.Sphere();
+  scene.traverseVisible((o) => {
+    if (!o.isMesh || o.isInstancedMesh || o.userData.instance || !o.geometry?.attributes.position) return;
+    for (let p = o; p; p = p.parent) if (skip.includes(p)) return;
+    if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+    M.multiplyMatrices(from, o.matrixWorld); s.copy(o.geometry.boundingSphere).applyMatrix4(M);
+    if (s.center.length() - s.radius > r + 2) return;
+    const kids = o.children; o.children = []; const T = triangles(o, from); o.children = kids;
+    for (let t = 0; t < T.V.length; t += 9) {
+      let x = 1e9, X = -1e9, z = 1e9, Z = -1e9, y = 1e9, Y = -1e9;
+      for (let e = t; e < t + 9; e += 3) { x = Math.min(x, T.V[e]); X = Math.max(X, T.V[e]); y = Math.min(y, T.V[e + 1]); Y = Math.max(Y, T.V[e + 1]); z = Math.min(z, T.V[e + 2]); Z = Math.max(Z, T.V[e + 2]); }
+      if (x > r || X < -r || z > r || Z < -r || y > 2.8 || Y < -0.5 || X - x > 6 || Z - z > 6) continue;
+      for (let e = t; e < t + 9; e++) { out.V.push(T.V[e]); out.N.push(T.N[e]); out.C.push(T.C[e]); }
+      out.both.push(T.both[t / 9]);
+    }
+  });
+  return out;
+}
+
 const FONT = '0000000000 00005f0000 0007000700 147f147f14 242a7f2a12 2313086462 3649562050 0008070300 001c224100 0041221c00 2a1c7f1c2a 08083e0808 0080703000 0808080808 0000606000 2010080402 3e5149453e 00427f4000 7249494946 2141494d33 1814127f10 2745454539 3c4a494931 4121110907 3649494936 464949291e 0000140000 0040340000 0008142241 1414141414 0041221408 0201590906 3e415d594e 7c1211127c 7f49494936 3e41414122 7f4141413e 7f49494941 7f09090901 3e41415173 7f0808087f 00417f4100 2040413f01 7f08142241 7f40404040 7f021c027f 7f0408107f 3e4141413e 7f09090906 3e4151215e 7f09192946 2649494932 03017f0103 3f4040403f 1f2040201f 3f4038403f 6314081463 0304780403 6159494d43 007f414141 0204081020 004141417f 0402010204 4040404040 0003070800 2054547840 7f28444438 3844444428 384444287f 3854545418 00087e0902 18a4a49c78 7f08040478 00447d4000 2040403d00 7f10284400 00417f4000 7c04780478 7c08040478 3844444438 fc18242418 18242418fc 7c08040408 4854545424 04043f4424 3c4040207c 1c2040201c 3c4030403c 4428102844 4c9090907c 4464544c44 0008364100 0000770000 0041360800 0201020402'.split(' ').map((g) => g.match(/../g).map((b) => parseInt(b, 16)));
 
 /** A picture made of cells. Drawn twice as large and halved at the end, so edges are smooth. */

@@ -77,7 +77,11 @@ export class Stance {
       hands: [rh, lh], bend: [[-1, -0.55, 0.5 + 0.8 * n.back], [-1 + up * n.one, -0.75 + 0.5 * up * n.one, -0.55 - 0.45 * up * n.one] /* in first person the elbow stays out of the picture */],
       feet: [[-0.13 - 0.1 * n.pull, ANKLE, 0.13 + 0.03 * n.pull], [0.13 + 0.1 * n.pull, ANKLE, -0.12]], toe: [0, 0],
     };
-    A.snap(p);
+    // Fists around the rod and on the knob of the reel; a catch lies on open hands.
+    const way = (x: number, y: number, z: number): V => { this.v.set(x, y, z).applyQuaternion(this.q); return [this.v.x, this.v.y, this.v.z]; }, r = n.reel * (1 - n.back), up2: V = [0.1, 1, 0.15], tips: V = [0.9, 0.1, 0.35];
+    p.bar = [n.two > 0.5 ? null : way(1, 0, 0), put > 0.5 ? null : r > 0.5 ? way(0, 0, 1) : way(1, 0, 0)];
+    p.palm = [n.two > 0.5 ? [0.1, 1, -0.15] : null, put > 0.5 ? up2 : null]; p.tips = [n.two > 0.5 ? [0.9, 0.1, -0.35] : null, put > 0.5 ? tips : null];
+    A.snap(p, dt);
   }
 
   /** Swing the rod up at once, for the strike. */
