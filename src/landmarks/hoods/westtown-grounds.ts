@@ -88,5 +88,8 @@ export function grounds(g: Game) {
   group(g, 'montessoriplay', -1296, 1773, 200, (k) => { P.playground(k.at(-1284, 1773), { size: 3, seed: 2 }); P.playground(k.at(-1318, 1774, Q), { size: 1, seed: 1 }); P.ironFence(k, [[-1260.6, 1788.6], [-1332.2, 1789.4], [-1332.6, 1759.4], [-1295.4, 1758.8], [-1295.4, 1754.4], [-1260.8, 1754]], { h: 1.5, closed: true, gates: [[-1284, 1789], [-1318, 1789.2]], gap: 3 }); });
   group(g, 'cleaverplay', -1224, 1878, 170, (k) => P.playground(k.at(-1222.4, 1874, Q), { size: 2, seed: 4 }));
   group(g, 'park536', -1032, 1402, 180, (k) => { P.playground(k.at(-1036.5, 1405, Q + 0.03), { size: 1, seed: 3 }); P.parkSign(k.at(-1046, 1392, Math.PI), { name: 'PARK 536' }); P.bench(k.at(-1043, 1414, 0)); P.bench(k.at(-1043, 1417.4, 0)); });
+  // The round corner of Lozano School carries its name; Peabody has a fence and a hoop beside it.
+  group(g, 'lozano', -1235, 1212, 200, (k) => { P.nameStone(k.wall(-1240, 1226.8, -1216, 1226.33), 'RUDY LOZANO SCHOOL', { x: 0.06, y: 4.55, h: 0.6, plate: 0xd8ccb0 }); P.flagpole(k.at(-1213, 1231.6), { flag: 'both' }); });
+  group(g, 'peabodyyard', -1167, 2225, 170, (k) => { P.ironFence(k, [[-1174.6, 2233.6], [-1161.6, 2233.9]], { h: 1.7, gates: [[-1168, 2233.8]], gap: 3.4 }); hoop(k, -1163, 2220, Math.PI); });
   group(g, 'overlook', -575, 1980, 200, (k) => { P.parkSign(k.at(-590, 1960, 0.4), { name: 'GOOSE ISLAND OVERLOOK' }); });
 }
