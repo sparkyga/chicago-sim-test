@@ -158,7 +158,7 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
       if (v - u < 0.5 || line === 'open') continue;
       const A = spot(l, edge(u) - F, u), B = spot(l, edge(v) - F, v), M = spot(l, edge((u + v) / 2) - F, (u + v) / 2);
       if (shut(...M) || !SOFT.has(at(...M))) continue;
-      if (line === 'hedge') { const A2 = spot(l, edge(u) - 0.42, u + 0.1), B2 = spot(l, edge(v) - 0.42, v - 0.1), herb = rnd() < 0.62 ? P.BOX : P.SHRUB; S.hedge([A2, B2], 0.62, h, herb, tone); if (h > 0.62) solid(A2, B2, h - 0.05); bed(l, edge((u + v) / 2) - 0.42, (u + v) / 2, 0.30, (v - u) / 2); continue; }
+      if (line === 'hedge') { const A2 = spot(l, edge(u) - 0.42, u + 0.1), B2 = spot(l, edge(v) - 0.42, v - 0.1), herb = rnd() < 0.62 ? P.BOX : P.SHRUB; if (paced(A2, B2)) continue; S.hedge([A2, B2], 0.62, h, herb, tone); if (h > 0.62) solid(A2, B2, h - 0.05); bed(l, edge((u + v) / 2) - 0.42, (u + v) / 2, 0.30, (v - u) / 2); continue; }
       if (line === 'wall') { const n = Math.max(1, Math.round((v - u) / 3)); for (let i = 0; i < n; i++) { const t = u + ((v - u) * (i + 0.5)) / n; S.at(...spot(l, edge(t) - F, t), l.a); S.box(0, -0.1, 0, 0.26, h + 0.02, (v - u) / n + 0.01, [0x9c5a48, 0xb0a998, 0x8f5444][l.seed % 3], K.WALL, 'b'); S.box(0, h - 0.08, 0, 0.36, 0.08, (v - u) / n + 0.02, 0xc4beb0, K.PAINT, 'b'); } }
       else S.fence([A, B], h, line === 'picket' ? K.PICKET : K.IRON, line === 'picket' ? 0xeeebe2 : IRON, tone);
       solid(A, B, h);
@@ -175,7 +175,7 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
     const inner = line === 'hedge' ? 0.85 : line === 'open' ? 0.35 : 0.32, half = parts(Math.max(0.75, single.some((q) => q.top > 0) ? STOOP.width / 2 + 0.1 : 0)).map(([u, v], i, L): [number, number] => [i ? u : u + 0.1, i < L.length - 1 ? v : v - 0.1]);
     const way = pickWay(l, small, court);
     for (const [u, v] of half) if (v - u > 0.7) plantBed(l, u, v, inner, way, D, edge, clearOf);
-    if (court) for (const w of [-1, 1]) { const A = spot(l, foot + 1, door + w * 1.35), B = spot(l, em - 1, door + w * 1.35); if (em - foot > 5) { S.hedge([A, B], 0.42, 0.45, P.BOX, tone); bed(l, (foot + em) / 2, door + w * 1.35, (em - foot) / 2 - 1, 0.25); } }
+    if (court) for (const w of [-1, 1]) { const A = spot(l, foot + 1, door + w * 1.35), B = spot(l, em - 1, door + w * 1.35); if (em - foot > 5 && !paced(A, B)) { S.hedge([A, B], 0.42, 0.45, P.BOX, tone); bed(l, (foot + em) / 2, door + w * 1.35, (em - foot) / 2 - 1, 0.25); } }
     // Pots on the landing, and what the season puts on the steps.
     for (const q of single) if (q.top > 0) { const n = rnd(), back = on(l, q.at + 0.32, q.a) === C.BUILDING ? 0.5 : 0; if (n < 0.30 + 0.5 * care) { const d = q.at + 0.32 + back; pot(l, d, q.a - 0.76, q.top - L.y(...spot(l, d, q.a - 0.76)), 0.17, rnd()); if (n < 0.5 * care + 0.12) pot(l, d, q.a + 0.76, q.top - L.y(...spot(l, d, q.a + 0.76)), 0.17, n); } S.fine = true; if (rnd() < 0.34) for (let i = 0, m = 1 + Math.floor(rnd() * 3); i < m; i++) { S.at(...spot(l, q.at + 0.75 + back * 0.1 - 0.22 * i, q.a + (rnd() < 0.5 ? -0.74 : 0.74)), l.a + rnd() * 6, q.top); S.bush(0, 0, 0.13 + 0.06 * rnd(), 0.24 + 0.08 * rnd(), 0, rnd()); recolor(K.PUMPKIN, 0xd8742c); } }
     if (!small && !court) ornament(l, half, inner, clearOf, edge, D, line, door, foot);
@@ -389,7 +389,7 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
     }
     for (const L of G.hedges) for (let i = 0; i + 1 < L.length; i++) { // cut at the border of the chunk
       const [ax, az] = L[i], [bx, bz] = L[i + 1], l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / 3)); S.fine = false;
-      for (let k = 0; k < n; k++) { const e = (t: number): [number, number] => [ax + ((bx - ax) * t) / n, az + ((bz - az) * t) / n], A = e(k), B = e(k + 1), x = (A[0] + B[0]) / 2, z = (A[1] + B[1]) / 2; if (mine(x, z) && !trunk(x, z, 1.2) && !KERB.has(at(x, z))) { S.hedge([A, B], 0.8, 0.95, P.BOX, hash(i, k)); solid(A, B, 0.9); } }
+      for (let k = 0; k < n; k++) { const e = (t: number): [number, number] => [ax + ((bx - ax) * t) / n, az + ((bz - az) * t) / n], A = e(k), B = e(k + 1), x = (A[0] + B[0]) / 2, z = (A[1] + B[1]) / 2; if (mine(x, z) && !trunk(x, z, 1.2) && !KERB.has(at(x, z)) && !WALK.has(at(x, z))) { S.hedge([A, B], 0.8, 0.95, P.BOX, hash(i, k)); solid(A, B, 0.9); } }
     }
     for (const [k, x, z] of G.things) {
       if (shut(x, z) || trunk(x, z, 0.9) || curbed(x, z, 0.8)) continue; // the map has it where the pavement is wider in truth
@@ -400,6 +400,8 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
     }
   }
 
+  /** Does a walk run where a hedge from A to B would stand? */
+  function paced(A: readonly [number, number], B: readonly [number, number]) { for (let q = 0; q <= 8; q++) if (WALK.has(at(A[0] + ((B[0] - A[0]) * q) / 8, A[1] + ((B[1] - A[1]) * q) / 8))) return true; return false; }
   /** Is a street or an alley within this distance? The map draws some gardens over the curb. */
   function curbed(x: number, z: number, r: number) { for (let q = 0; q < 8; q++) if (KERB.has(at(x + r * Math.cos(q * 0.785), z + r * Math.sin(q * 0.785)))) return true; return KERB.has(at(x, z)); }
   /** Around street trees: soil and a low fence where the walk is paved, sometimes flowers or stones on the strip along the curb. */
