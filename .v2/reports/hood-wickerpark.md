@@ -69,9 +69,9 @@ Still open from the list of 19:55 for the same reason: The Linden House, 2222 W 
 
 ## Checks
 
-All on 2d71eda4, the last state of the code.
+All on 5745410f, the last state of the code.
 
 - `book` 4 of 4, `fronts` 9 of 9, `tsc` clean. `houses` 3 of 4: hand-made things on houses of other parts, none in this one.
-- Full sweep (scan, flood, try, gaps): no place without a way out in this part, no closed gap anywhere. Four small places elsewhere: (1855, 1619), (1803, 1281), (1190, 323), (1697, 1187).
+- Full sweep, phases scan, flood and try: no place without a way out in this part; one of 0.8 m2 elsewhere, at (-130, 822). The phase `gaps` was last run to its end on 2d71eda4: no closed gap anywhere.
 - Not run to an end: `visit` and `parts`.
 - Triangles from 18 m away in a picture 720 pixels high: churches 3,000 to 7,900, houses 1,100 to 5,100, De Diego 11,500 on 180 m before its east windows were added, Noel and Home Bank 5,300. Wicker Park Lutheran and De Diego are above the budget for one building.
