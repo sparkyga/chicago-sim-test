@@ -67,7 +67,7 @@ const KIT = () => {
   I.turn = (x, y) => { turned += Math.abs(x) + Math.abs(y); return turn0(x, y); };
   /** The thumb stick stands for W A S D, the hands of the shot for the mouse. */
   R.hands = () => { const [x, y] = I.stick; if (R.stick || x || y) { note('KeyW', y > 0.2); note('KeyS', y < -0.2); note('KeyA', x < -0.25); note('KeyD', x > 0.25); R.stick = !!(x || y); } note('Mouse', turned > 1.5); turned = 0; };
-  R.write = (t, S) => { FILM.film.style.visibility = R.text ? '' : 'hidden'; if (R.text) FILM.write(t, S, R.press); else FILM.film.replaceChildren(); if (S.thumb) { FILM.film.style.visibility = ''; for (const [x, y] of S.thumb(t) ?? []) FILM.thumb(x, y); } };
+  R.write = (t, S) => { FILM.film.style.visibility = R.text ? '' : 'hidden'; if (R.text) FILM.write(t, S, R.press); else FILM.film.replaceChildren(); if (S.fingers) { FILM.film.style.visibility = ''; for (const [x, y] of S.fingers(t) ?? []) FILM.thumb(x, y); } };
   /** One picture. */
   R.step = async (t, dt, S) => {
     V.tick(dt);
