@@ -1,6 +1,6 @@
 # Mini golf and golf: report on part B of `w2-lawn.md`
 
-Branch `claude/v2-golf`, merged with the common branch (8027a30) and, because the third floor stands in their new Flat Iron, with `claude/v2-landmarks-west` up to c1b51a0. Whoever merges this branch gets that part of the west side with it. All eight steps of part B are built; nothing was left out from the end.
+Branch `claude/v2-golf`, merged with the common branch (0da3ac70) and, because the third floor stands in their new Flat Iron, with `claude/v2-landmarks-west` in its last state (e90edd2c). Whoever merges this branch gets the west side with it. Where the west side and the new trees, yards and snow of the common branch met, in `world.ts`, `worker.ts` and `build/ground.ts`, I kept both. All eight steps of part B are built; nothing was left out from the end.
 
 Pictures: `w2-golf-1.jpg` every place on a December evening with snow, `w2-golf-2.jpg` summer, `w2-golf-3.jpg` the putt and the drive with version 1 above them, `w2-golf-4.jpg` on a phone.
 
@@ -26,6 +26,7 @@ One swing for all of golf: `swing.ts` (`Meter` on the ground, `Swing`), rules in
 - **A lost ball** goes back to where it was hit from, or just before the bridge when the bridge has opened there.
 - **Signs dissolve** when the camera of a golfer comes closer than two metres, or they would stand before a ball that lies just past the tee.
 - **V, the view key of the common table:** from above in mini golf and on the ninth's green, close to the ball in the full swing. Upright phones begin close, because the ring is 1.4 times larger there.
+- **Snow.** Since the new blanket has thickness, it is kept off the lanes on Diversey, the hut and the field of the ballpark. On the ninth ball, ring and shoes are on top of it; its mown tee and its green lie on it like carpets. In 24 cm of snow everything can be played. No beach grass in the bunkers of the ninth and no prairie before the ball.
 - **Deck golf counts only for the stars** and has a card of its own. The lanes roll, the house does not.
 - **The players on the field of Wrigley Field** take a break while somebody plays from the upper deck.
 - Two steamer chairs of the beach house moved to the lake side, a few seats behind home plate made room for the platform, trees that grew through the windows on North Avenue are gone.
@@ -64,9 +65,10 @@ The old browser suites for golf, range, players and phone tested version 1 (ten 
 
 - `src/ui/card.ts`, `card.css`: `boxes`, a row of boxes with something over each; from ten on two rows.
 - `src/ui/hud.ts`: `entitle(big, small)`, a title that belongs to the game that is on. Since title cards wait during a game, the name of a hole came after it.
-- `src/world/world.ts`, `worker.ts`, `build/props.ts`: `clearing(ring, { posts: true })` leaves out the posts under a canopy. Bit 512, because the west side took 64.
+- `src/world/world.ts`, `worker.ts`, `build/props.ts`: `clearing(ring, { posts: true })` leaves out the posts under a canopy. Bit 512, because the west side took 64. `swept: true` keeps the blanket of snow off a convex ring (`build/drift.ts`, `grow.ts`), `plants: true` keeps yards and small plants off a ring. Both are in `docs/building.md`.
 - `src/landmarks/exteriors/flatiron.ts`: exports `LOFT`; the third floor is hollow, with solid walls, floor and roof.
-- `src/landmarks/wrigley/plan.ts` (`PLATFORM`), `seats.ts`; `wrigley/game/index.ts` names the group of players `ballplayers`.
+- `src/landmarks/courts/cue.ts`: kind 6, a number on the ground with a dark edge.
+- `src/landmarks/wrigley/plan.ts` (`PLATFORM`), `seats.ts`, `clear.ts` (no blanket of snow through the turf); `wrigley/game/index.ts` names the group of players `ballplayers`.
 - `src/landmarks/beachhouse/season.ts`: the two chairs.
 - `src/landmarks/lawn/kit.ts`: `shy(material)` and `GAP` for the signs; the aiming dots, `swingPose` and `layClub` of version 1 are gone; nobody used them any more.
 

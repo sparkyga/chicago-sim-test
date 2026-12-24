@@ -18,7 +18,7 @@ const FROM = (222 * PI) / 180, SPAN = (222 * PI) / 180, RADIUS = 0.64, NEAR = 0.
 
 /** The signs of a swing on the ground around the ball: arc, yards, closing ring. Two draw calls. */
 export class Meter {
-  readonly mesh: THREE.Mesh; readonly numbers = new Cues([5, 5, 5, 5, 5, 5, 5]);
+  readonly mesh: THREE.Mesh; readonly numbers = new Cues([6, 6, 6, 6, 6, 6, 6]);
   private u = { uFill: { value: 0 }, uWant: { value: -1 }, uRing: { value: -1 }, uShow: { value: 0 }, uGold: { value: 0 }, uTick: { value: 0.1 }, uGo: { value: 0 }, uNight: U.uNight };
   private marks: number[] = [];
   private full = 100;
