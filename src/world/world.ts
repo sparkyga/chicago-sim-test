@@ -382,6 +382,16 @@ export class World {
     return true;
   }
 
+  /** Is some of the ground within r of the point still on its way? What lies too far from the player to be loaded does not count. */
+  awaits(x: number, z: number, r: number) {
+    const s = this.man.chunk, [i0, j0] = this.cell(x - r, z - r), [i1, j1] = this.cell(x + r, z + r);
+    for (let j = Math.max(0, j0); j <= Math.min(j1, this.man.nz - 1); j++) for (let i = Math.max(0, i0); i <= Math.min(i1, this.man.nx - 1); i++) {
+      const k = this.key(i, j), cx = this.man.x0 + i * s, cz = this.man.z0 + j * s;
+      if (this.known.has(k) && !this.chunks.has(k) && !this.failed.has(k) && this.dist(i, j) <= this.radius && Math.hypot(Math.max(cx - x, 0, x - cx - s), Math.max(cz - z, 0, z - cz - s)) <= r) return true;
+    }
+    return false;
+  }
+
   get pending() { return this.loading.size + this.ready.length; }
 
   chunkAt(x: number, z: number) {

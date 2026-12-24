@@ -16,7 +16,7 @@ import { pause } from './boot.mjs';
 
 const OPEN = [1246, -1500, 3.2], keys = (s, list, on = true) => { for (const k of list) s.input.set(k, on); };
 /** Third person, everything let go, nothing going on. */
-async function fresh(s, x, z, yaw = 0, y) {
+export async function fresh(s, x, z, yaw = 0, y) {
   s.input.clear?.();
   if (s.game.act) s.tap('KeyE');
   s.game.act?.cancel?.(); s.game.act = null; s.game.emote = null; s.garage.forget(); s.player.autoRun = false;
@@ -24,7 +24,7 @@ async function fresh(s, x, z, yaw = 0, y) {
   await s.put(x, z, yaw, y); s.run(0.4);
 }
 /** Look around x, z for the place where something is on offer, and take it. */
-async function take(s, label, x, z, { r = 3, y, answer } = {}) {
+export async function take(s, label, x, z, { r = 3, y, answer } = {}) {
   await fresh(s, x, z, 0, y);
   const P = s.player, offered = () => s.game.prompts.current?.label ?? '', seen = new Set();
   for (let q = 0; q <= r; q += 0.4) for (let i = 0; i < (q ? 12 : 1); i++) {
@@ -100,6 +100,9 @@ export const SCENES = {
   jetpack: ride('jetpack', ['Space', 'KeyW'], 1.6), async hang(s) { await ride('jetpack', ['Space'], 1.2)(s); keys(s, ['Space'], false); s.run(0.8); return { length: 2 }; },
   // games
   async bat(s) { await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2 }); const G = s.stage.scene.children.find((o) => o.name === 'ballgame').userData.batting; s.run(20, () => G.phase === 'pitch' && G.t > 0.12); return { length: 0.9, each(t) { s.input.set('Space', t > 0.18 && t < 0.3); } }; },
+  /** The two longer games at the plate. They are only on offer after a first round of practice. */
+  async derby(s) { s.store.data.counts['rounds:homer'] ??= 1; await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2, answer: 2 }); s.run(6); return { length: 2.4 }; },
+  async nine(s) { s.store.data.counts['rounds:homer'] ??= 1; await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2, answer: 3 }); s.run(6); return { length: 2.4 }; },
   async batwait(s) { await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2 }); s.run(1); return { length: 2.4 }; },
   async hoops(s) { await take(s, 'Pick up the ball', 224.7, -167.2, { r: 9 }); s.run(1); let on = false; return { length: 2.4, each(t) { if (!on && t > 0.7) { s.input.set('Space', true); on = true; } if (t > 1.4) s.input.set('Space', false); } }; },
   async dribble(s) { await fresh(s, 224.7, -167.2); s.run(12); await take(s, 'Pick up the ball', 224.7, -167.2, { r: 9 }); s.player.yaw = 0; keys(s, ['KeyW']); s.run(0.4); return { length: 1.2 }; },
