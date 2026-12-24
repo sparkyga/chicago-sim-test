@@ -4,7 +4,7 @@ import { MPH, STEP, STREET, carry, launch, step, type Ball, type Surroundings } 
 import { AIM } from '../wrigley/plan';
 import { Block, on, type Car, type Event } from './block';
 import { FISH, Legs, wrap } from './legs';
-import { within, type Place, type Tip } from './places';
+import { facing, spotAt, within, type Facing, type Place, type Tip } from './places';
 
 /** One round of Ballhawk without a picture: nine balls, two regulars, and what one gets for each. Time runs in seconds from the crack of the bat. */
 const { hypot, min, max, atan2, abs, sin, cos, exp, floor, PI } = Math, D = PI / 180;
@@ -82,7 +82,7 @@ export class Mate {
 }
 
 export class Round {
-  readonly block: Block; readonly me: Legs; readonly mates: Mate[];
+  readonly block: Block; readonly me: Legs; readonly mates: Mate[]; readonly face: Facing;
   phase: Phase = 'lull'; T = -PACE.first;
   /** Balls that have come over the wall so far, and everything that was hit. */
   n = 0; private k = 0;
@@ -102,7 +102,7 @@ export class Round {
   private surface = (x: number, z: number) => this.world.surface(x, z).y;
 
   constructor(private world: World, readonly place: Place, wind: [number, number], private rnd: () => number = Math.random) {
-    this.block = new Block(world, place, wind); this.live = new Block(world, place, wind);
+    this.face = facing(place); this.block = new Block(world, place, wind); this.live = new Block(world, place, wind);
     this.live.say = (e) => { if (e === 'hop' || e === 'roof') this.hopped++; this.say(e); };
     const [x, z, yaw] = place.start; this.view = yaw;
     this.me = new Legs(world, this.block, x, z, yaw);
@@ -136,12 +136,12 @@ export class Round {
     const S = place.shut, way = follow(b, this.block.reset(), this.block.under_, 15, (q) => q.hits > 0 && (!this.block.outside || !within(S, q.x, q.z, 6))), s = way.hands[0]; // no further than anybody would follow it
     if (!s || !way.down || s.hops || !this.block.gone || !within(place.zone, s.x, s.z) || !this.stands(s.x, s.z) || way.down.up > 2.1 || s.t < place.air[0] - more * 10 || s.t > place.air[1] + more * 10) return null;
     this.tries = 0; this.last = [s.x, s.z];
-    const P = place.parts, tip: Tip | null = s.z < P.deep ? 'deep' : s.x < P.west ? 'west' : s.x > P.east ? 'east' : s.z > P.short ? 'short' : null;
-    return { ball: b, way, spot: s, visitors, lefty: tip === 'east' || (tip !== 'west' && rnd() < 0.4), tip, dud: false, shown: place.mates.map(([mx, mz]) => this.shown(way, mx, mz)) };
+    const tip: Tip | null = place.parts.find(([, axis, line, side]) => (s[axis] - line) * side > 0)?.[0] ?? null;
+    return { ball: b, way, spot: s, visitors, lefty: tip === 'east' || tip === 'south' || (tip !== 'west' && tip !== 'north' && rnd() < 0.4), tip, dud: false, shown: place.mates.map(([mx, mz]) => this.shown(way, mx, mz)) };
   }
   /** One that comes down in a glove at the foot of the wall. */
   private dud(visitors: boolean): Hit {
-    const { place, rnd } = this, b = aimed(place, this.block.wind, (place.zone[0] + place.zone[1]) / 2 + 24 * (rnd() - 0.5), place.zone[3] + 21 + 3 * rnd(), 8, 30 + 6 * rnd());
+    const { place, rnd, face } = this, [x, z] = spotAt(face, face.end + 21 + 3 * rnd(), face.mid + 24 * (rnd() - 0.5)), b = aimed(place, this.block.wind, x, z, 8, 30 + 6 * rnd());
     const way = follow(b, this.block.reset(), this.block.under_, 7, (q) => q.hits > 0), s = way.down ?? way.end;
     return { ball: b, way, spot: s, visitors, lefty: rnd() < 0.4, tip: null, dud: true, shown: [] };
   }
@@ -281,7 +281,7 @@ export class Round {
   ahead = 0;
   /** The throw: over the wall, or against it. */
   private lob(ok: boolean): Ball {
-    const { me, place } = this, tx = me.x + (place.bat[0] - me.x) * 0.22, tz = place.zone[3] + 14, d = hypot(tx - me.x, tz - me.z), a = atan2(tx - me.x, -(tz - me.z)), up = ok ? 47 * D : (this.late < 0 ? 62 : 22) * D, v = ok ? Math.sqrt((9.81 * d * d) / (2 * cos(up) ** 2 * max(2, d * Math.tan(up) - 9))) * 1.06 : 16;
+    const { me, place, face: F } = this, side = me.x * F.rx + me.z * F.rz, [tx, tz] = spotAt(F, F.end + 14, side + (place.bat[0] * F.rx + place.bat[2] * F.rz - side) * 0.22), d = hypot(tx - me.x, tz - me.z), a = atan2(tx - me.x, -(tz - me.z)), up = ok ? 47 * D : (this.late < 0 ? 62 : 22) * D, v = ok ? Math.sqrt((9.81 * d * d) / (2 * cos(up) ** 2 * max(2, d * Math.tan(up) - 9))) * 1.06 : 16;
     return launch(me.x + sin(a) * 0.9, me.y + 1.9, me.z - cos(a) * 0.9, a, v, up, 0, 20, 0, 'hard');
   }
 
@@ -308,7 +308,7 @@ export class Round {
     } else for (const m of mates) {
       if (this.phase === 'mine' && this.since < 0.05 && this.got?.how === 'fly' && hypot(m.x - me.x, m.z - me.z) < 7) { m.does = 'tip'; m.since = 0; m.goal = null; if (this.since - dt <= 0) this.say('tip'); }
       // Whoever has the ball gets some room, and the view.
-      const ax = m.x - me.x; if (m.does !== 'tip' && hypot(ax, m.z - me.z) < 2.7 && !m.goal) m.goal = [me.x + (ax < 0 ? -3.2 : 3.2), m.z];
+      const { rx, rz } = this.face, side = (m.x - me.x) * rx + (m.z - me.z) * rz, go = (side < 0 ? -3.2 : 3.2) - side; if (m.does !== 'tip' && hypot(m.x - me.x, m.z - me.z) < 2.7 && !m.goal) m.goal = [m.x + rx * go, m.z + rz * go];
       if (this.phase === 'over') { m.does = 'wait'; m.plan = null; } else if (this.phase === 'theirs' || this.phase === 'mine' || (m.does !== 'wait' && m.since < 1.3 && m.does !== 'go')) continue;
       if (m.does !== 'wait') { m.does = 'wait'; m.plan = null; }
       if (!m.goal && hypot(m.x - m.home[0], m.z - m.home[1]) > 1.2) m.goal = [m.home[0], m.home[1]];

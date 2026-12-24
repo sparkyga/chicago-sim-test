@@ -151,6 +151,7 @@ export class Strikeout {
       case 'call': {
         const c = d.call!, big = c === 'k' || c === 'klooking', good = big || c === 'out'; this.words.on(0, WORDS[c], 0.5, g.hud.touch && innerWidth < innerHeight ? 0.24 : 0.2, big ? 1.6 : 1.1, big ? 46 : 34);
         L.drawn.chalk(d.ks, d.runs);
+        if (c === 'homer') this.words.on(2, this.yard.over, 0.5, g.hud.touch && innerWidth < innerHeight ? 0.29 : 0.27, 1.5, 22);
         if (big) { for (const q of [0, 0.16, 0.3]) audio.hiss(2300 + 500 * q, 1.4, 0.12, 0.1, 0.25 + q, 0.02); audio.play('clap', 0.4); } else if (!good && c !== 'ball' && c !== 'foul') { audio.play('clap', 0.3); audio.play('cheer', c === 'homer' ? 0.5 : 0.22); }
         break;
       }
@@ -159,8 +160,18 @@ export class Strikeout {
         Object.assign(b, { folk: this.kid(), scale: 0.74 + min(0.32, 0.034 * n), hidden: false, phase: Math.random() }); b.x = F.x(1.4, QUEUE); b.z = F.z(1.4, QUEUE); b.y = d.y; b.yaw = F.yaw(0, -1);
         break;
       }
-      case 'over': { this.over = 0; const R = judge(g, 'strikeout', d.ks.length); card(g).show({ title: 'Strikeout', big: String(d.ks.length), unit: d.ks.length === 1 ? 'strikeout' : 'strikeouts', ...R, pic: chartOf(g.world, [min(F.x(-4, -30), F.x(66, 30)), max(F.x(-4, -30), F.x(66, 30)), min(F.z(-4, -30), F.z(66, 30)), max(F.z(-4, -30), F.z(66, 30))], `k:${this.yard.id}`, d.marks.map((m) => ({ x: m.x, z: m.z, how: m.worth > 3 ? 'fly' : m.worth ? 'hop' : 'lost', points: m.worth, visitors: false, back: false }))), facts: [['Batters', String(d.n + 1)], ['Pitches', String(d.thrown)], ['Struck out looking', String(d.ks.filter((k) => k).length)]] }, 600); break; }
+      case 'over': { this.over = 0; const R = judge(g, 'strikeout', d.ks.length); card(g).show({ title: 'Strikeout', big: String(d.ks.length), unit: d.ks.length === 1 ? 'strikeout' : 'strikeouts', ...R, pic: this.map(), facts: [['Batters', String(d.n + 1)], ['Pitches', String(d.thrown)], ['Struck out looking', String(d.ks.filter((k) => k).length)]] }, 600); break; }
     }
+  }
+
+  /** The yard from above, the wall at the foot of the picture, with the arcs and a mark for every ball that was hit. */
+  private map() {
+    const d = this.D!, F = d.frame, y = this.yard, u = 27;
+    return chartOf(this.g.world, { id: `k:${y.id}`, x: F.x(u, 0), z: F.z(u, 0), ux: F.ox, uz: F.oz, w: 66, h: 58 }, d.marks.map((m) => ({ x: m.x, z: m.z, how: m.worth > 3 ? 'fly' : m.worth ? 'hop' : 'lost', points: m.worth, visitors: false, back: false })), (c, at) => {
+      c.strokeStyle = '#f6f3eac0'; c.lineWidth = 3; c.setLineDash([12, 5]);
+      for (const r of y.arcs) { c.beginPath(); for (let i = 0; i <= 24; i++) { const e = -0.76 + (1.52 * i) / 24; c.lineTo(...at(F.x(cos(e) * r, sin(e) * r), F.z(cos(e) * r, sin(e) * r))); } c.stroke(); }
+      c.setLineDash([]);
+    });
   }
 
   // -------------------------------------------------------------- the bodies --
@@ -267,8 +278,8 @@ export function schoolyard(g: Game) {
   g.games.add({ id: 'strikeout', name: 'Strikeout', say: (n) => `${n} ${n === 1 ? 'strikeout' : 'strikeouts'}`, medals: MEDALS, x: spots[0].x, z: spots[0].z, look: spots[0].look, spots });
   const game = new Strikeout(g);
   for (const y of YARDS) {
-    const F = new Frame(y), c = (u: number, v: number): [number, number] => [F.x(u, v), F.z(u, v)];
-    g.world.clearing([c(-0.4, -7), c(14, -11), c(52, -26), c(52, 26), c(14, 13), c(-0.4, 8)], { trees: true, furniture: true, cars: true });
+    const F = new Frame(y);
+    g.world.clearing(y.clear.map(([u, v]): [number, number] => [F.x(u, v), F.z(u, v)]), { trees: true, furniture: true, cars: true });
     g.sites.add({ id: `strikeout:${y.id}`, x: F.x(LINE, 0), z: F.z(LINE, 0), r: 130, build: () => game.build(y) });
   }
   g.each.push((dt) => game.each(dt));

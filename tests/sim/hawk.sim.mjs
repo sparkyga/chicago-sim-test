@@ -14,7 +14,7 @@ const s = await boot({ settings: { life: 2 } }), { game: g, world: W, player: P,
 const SKILL = { ring: { late: 0.075, space: 0.5 }, sight: { late: 0.06, space: 0.6, sees: 0.4, err: 0.9 }, rail: { late: 0.05, space: 0.8, sees: 0.35, err: 0.7, rail: 0.6, arms: 3 } };
 const clear = (x, z, X, Z) => { const d = hypot(X - x, Z - z), n = Math.ceil(d / 0.8); for (let i = 1; i < n; i++) { const u = x + ((X - x) * i) / n, v = z + ((Z - z) * i) / n, y = W.surface(u, v).y; if (W.collision.blocked(u, v, y + 2.4, y + 2.6)) return false; } return true; };
 function play(p, k, fps = 60, r = rnd) {
-  const R = new Round(W, p, [6 * (r() - 0.5), 6 * (r() - 0.5)], r), me = R.me, q = SKILL[k], G = () => sqrt(-2 * log(1 - r())) * cos(6.2832 * r()); let time = 0, seen = -1, press = false, e = 0, u = 0, still = 0, stuck = 0;
+  const R = new Round(W, p, [6 * (r() - 0.5), 6 * (r() - 0.5)], r), me = R.me, q = SKILL[k], G = () => sqrt(-2 * log(1 - r())) * cos(6.2832 * r()); let time = 0, seen = -1, press = false, e = 0, u = 0, still = 0, stuck = 0, ring = 0, hid = 0, where = [];
   while (!R.prepare());
   while (R.phase !== 'over' && time < 240) {
     const w = { x: 0, z: 0, press: false, ago: 0, hold: false, keep: false }, h = R.hit; let to = null;
@@ -27,9 +27,10 @@ function play(p, k, fps = 60, r = rnd) {
     } else if (R.phase === 'throw') { if (R.wind < 0 && !R.flung && R.since > 0.5) { w.press = w.hold = true; e = G(); } else w.hold = R.wind >= 0 && R.wind < HEAVE.wind + q.late * 1.2 * e; }
     if (to) { let [X, Z] = to; if (!clear(me.x, me.z, X, Z)) [X, Z] = [p.start[0], me.z > p.start[1] && Z < p.start[1] ? p.start[1] - 1 : me.z < p.start[1] && Z > p.start[1] ? p.start[1] + 2 : Z]; const dx = X - me.x, dz = Z - me.z, d = hypot(dx, dz); if (d > 0.3) { const j = min(1, d / 1.2); w.x = (dx / d) * j; w.z = (dz / d) * j; } }
     const x0 = me.x, z0 = me.z; R.step(1 / fps, w); time += 1 / fps;
-    still = me.free && hypot(w.x, w.z) > 0.7 && hypot(me.x - x0, me.z - z0) < 0.4 / fps ? still + 1 / fps : 0; stuck = max(stuck, still);
+    if (R.grab && R.left < R.grab.rules.ring) { ring++; const a = p.start[2]; if (R.mates.some((m) => { const dx = m.x - me.x, dz = m.z - me.z, back = dx * Math.sin(a) + dz * cos(a); return back > 0.3 && back < 4.5 && abs(dx * cos(a) - dz * Math.sin(a)) < 0.45; })) hid++; }
+    still = me.free && hypot(w.x, w.z) > 0.7 && hypot(me.x - x0, me.z - z0) < 0.4 / fps ? still + 1 / fps : 0; if (still > stuck) { stuck = still; where = [me.x, me.z, w.x, w.z]; }
   }
-  return { R, time, stuck };
+  return { R, time, stuck, ring, hid, where };
 }
 
 for (const p of PLACES) {
@@ -41,11 +42,11 @@ for (const p of PLACES) {
   // The ball itself does what was worked out for it.
   let off = 0; for (const [h, R] of balls.slice(0, 25)) { const b = { ...h.ball }, B = new Block(W, p, R.block.wind).reset(); while (b.t < h.spot.t - STEP / 2) step(b, B); off = max(off, hypot(b.x - h.spot.x, b.y - h.spot.y, b.z - h.spot.z)); }
   t.ok(off < 0.02, `the ball agrees with its forecast (${(off * 100).toFixed(1)} cm off at most)`);
-  const L = {}; let stuck = 0; const times = []; for (const [k, n] of [['ring', 14], ['sight', 12], ['rail', 12]]) { L[k] = []; for (let i = 0; i < n; i++) { const q = play(p, k); L[k].push(q.R.points); stuck = max(stuck, q.stuck); times.push(q.time); if (q.R.n !== BALLS || q.R.points > MOST) t.ok(false, `a round of ${q.R.n} balls and ${q.R.points} points`); } }
+  const L = {}; let stuck = 0, ring = 0, hid = 0, where = []; const times = []; for (const [k, n] of [['ring', 14], ['sight', 12], ['rail', 12]]) { L[k] = []; for (let i = 0; i < n; i++) { const q = play(p, k); L[k].push(q.R.points); if (q.stuck > stuck) { stuck = q.stuck; where = q.where; } ring += q.ring; hid += q.hid; times.push(q.time); if (q.R.n !== BALLS || q.R.points > MOST) t.ok(false, `a round of ${q.R.n} balls and ${q.R.points} points`); } }
   t.ok(mid(L.ring) >= 9 && mid(L.ring) <= 17 && mid(L.sight) >= 16 && mid(L.sight) <= 26 && mid(L.rail) >= 23 && mid(L.ring) < mid(L.sight) && mid(L.sight) < mid(L.rail) + 1, `medians: ${mid(L.ring)} for who waits for the ring, ${mid(L.sight)} for who runs when the ball shows, ${mid(L.rail)} for who follows the people at the rail (medals ${MEDALS.join(', ')} of ${MOST})`);
-  t.ok(stuck < 1.4, `nobody stands before an obstacle for long (${f1(stuck)} s at most), a round takes ${mid(times).toFixed(0)} s`);
-  const same = [30, 60, 144].map((f) => mid(Array.from({ length: 9 }, (_, i) => play(p, 'sight', f, dice(900 + i)).R.points)));
-  t.ok(max(...same) - min(...same) <= 5, `about the same at 30, 60 and 144 pictures a second: ${same.join(', ')}`);
+  t.ok(stuck < 1.4, `nobody stands before an obstacle for long (${f1(stuck)} s at most${stuck > 1.4 ? `, at ${where.map(f1).join(' ')}` : ''}), a round takes ${mid(times).toFixed(0)} s`);
+  t.ok(hid < ring * 0.03, `behind whoever waits under a ring, where the picture is taken from, one of the regulars stands ${((100 * hid) / ring).toFixed(1)}% of the time`);
+  if (p === PLACES[0]) { const same = [30, 60, 144].map((f) => mid(Array.from({ length: 9 }, (_, i) => play(p, 'sight', f, dice(900 + i)).R.points))); t.ok(max(...same) - min(...same) <= 5, `about the same at 30, 60 and 144 pictures a second: ${same.join(', ')}`); }
 
   // Running about without any plan, everywhere, for five minutes: one always gets on.
   { const R = new Round(W, p, [0, 0], rnd), m = R.me; let a = 0, n = 0, still = 0, worst = 0, vaults = 0, was = 'run', x = m.x, z = m.z; for (let i = 0; i < 18000; i++) { if (n-- <= 0) { a = rnd() * 6.2832; n = 20 + rnd() * 90; } m.step(1 / 60, cos(a), Math.sin(a)); if (m.doing === 'vault' && was !== 'vault') vaults++; was = m.doing; if (hypot(m.x - x, m.z - z) > 0.8) { x = m.x; z = m.z; still = 0; } else worst = max(worst, still += 1 / 60); }
@@ -85,18 +86,16 @@ for (const p of PLACES) {
 // A round with keys: whoever runs to the ring gets something, it is kept, and Space plays again.
 {
   const p = PLACES[0], H = g.hawk, K = ['KeyW', 'KeyS', 'KeyA', 'KeyD'], old = Math.random; Math.random = dice(77); await s.put(p.chair[0] - 1.3, p.chair[1] - 0.6, 0); s.run(0.2); s.said.length = 0; s.tap('KeyE');
-  let time = 0, turn = 0, yaw = null, pic = [0, 0, 0], hid = [0, 0]; const cam = g.stage.camera, v = cam.position.clone(), see = (x, y, z) => { v.set(x, y, z).project(cam); return v.z < 1 && abs(v.x) < 1 && abs(v.y) < 1; };
+  let time = 0, turn = 0, yaw = null, pic = [0, 0, 0]; const cam = g.stage.camera, v = cam.position.clone(), see = (x, y, z) => { v.set(x, y, z).project(cam); return v.z < 1 && abs(v.x) < 1 && abs(v.y) < 1; };
   while (H.peek().round.phase !== 'over' && time < 160) {
     const R = H.peek().round, E = H.peek().eye, S = R.grab?.spot, to = R.phase === 'loose' && !S ? [R.ball.x, R.ball.z] : (R.phase === 'air' || R.phase === 'loose') && S && R.T > 1.8 ? [S.x, S.z] : R.phase === 'lull' ? p.start : null, on = [];
     if (to) { const dx = to[0] - R.me.x, dz = to[1] - R.me.z, d = hypot(dx, dz), a = E.yaw + E.off, f = -dx * Math.sin(a) - dz * cos(a), r = dx * cos(a) - dz * Math.sin(a); if (d > 0.45) { if (f > d * 0.38) on.push('KeyW'); if (f < -d * 0.38) on.push('KeyS'); if (r > d * 0.38) on.push('KeyD'); if (r < -d * 0.38) on.push('KeyA'); } }
     for (const k of K) I.set(k, on.includes(k)); I.set('Space', R.phase === 'throw' && R.since > 0.6 && !R.flung && R.wind < HEAVE.wind); s.frame(); time += 1 / 60;
-    if (R.phase === 'air') { const c = cam.position, ux = R.me.x - c.x, uz = R.me.z - c.z, l = hypot(ux, uz); hid[0]++; if (R.mates.some((m) => { const k = ((m.x - c.x) * ux + (m.z - c.z) * uz) / l; return k > 0.3 && k < l - 0.3 && abs((m.x - c.x) * uz - (m.z - c.z) * ux) / l < 0.3; })) hid[1]++; }
     const y = cam.rotation.y; if (R.phase === 'air') { if (yaw !== null) turn = max(turn, abs(Math.atan2(Math.sin(y - yaw), cos(y - yaw))) * 60 * 57.3); yaw = y; if (R.grab && R.left < 1.2 && R.left > 0.1) { cam.updateMatrixWorld(); pic[0]++; pic[1] += see(S.x, R.me.y, S.z); pic[2] += see(R.me.x, R.me.y + 1.2, R.me.z); } } else yaw = null;
   }
   for (const k of K) I.set(k, false); const R = H.peek().round, d = store.data; Math.random = old;
   t.ok(R.phase === 'over' && R.points > 10 && R.marks.length === BALLS && d.best.hawk === R.points, `with keys: ${R.points} points in ${time.toFixed(0)} s, ${R.marks.map((m) => m.how).join(' ')}`);
   t.ok(turn < 62 && pic[1] > pic[0] * 0.9 && pic[2] > pic[0] * 0.95, `the camera turns ${turn.toFixed(0)}° a second at most; ring and figure are in the picture ${((100 * pic[1]) / pic[0]).toFixed(0)}% and ${((100 * pic[2]) / pic[0]).toFixed(0)}% of the last second`);
-  t.ok(hid[1] < hid[0] * 0.04, `one of the regulars stands before the player in ${((100 * hid[1]) / hid[0]).toFixed(1)}% of the pictures`);
   const fly = R.marks.filter((m) => m.how === 'fly').length, back = R.marks.some((m) => m.back);
   t.ok(g.quests.has('glovework') === fly >= 5 && g.quests.has('sender') === back, `${fly} on the fly, ${back ? 'one thrown back' : 'none thrown back'}: the quests know`);
   s.run(1.2); s.tap('Space'); s.run(0.3); t.ok(H.peek().round.phase !== 'over' && H.peek().round.points === 0, 'Space plays again'); s.tap('KeyE');

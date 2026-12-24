@@ -68,13 +68,20 @@ export class Legs {
   }
 
   private push = 0;
-  /** Nobody comes to a stop at a tree or a lamp post: they slip round the nearer side of it. */
+  /** Nobody comes to a stop at a tree, a lamp post or a bumper: they slip round the nearer side of it. */
   private round(dx: number, dz: number, dt: number) {
     for (const p of this.block.near(this.x, this.z)) {
       const nx = this.x - p.x, nz = this.z - p.z, d = hypot(nx, nz) || 1;
       if (d > p.r + RADIUS + 0.06 || nx * dx + nz * dz > -0.2 * d) continue;
       const s = sign((-nz * dx + nx * dz) / d + 1e-3), k = 26 * dt;
       this.vx += (-nz / d) * s * k; this.vz += (nx / d) * s * k;
+    }
+    // The front or the back of a car: along it to the side where they are, or where they want to go.
+    for (const c of this.block.cars) {
+      const ex = this.x - c.x, ez = this.z - c.z, u = ex * c.hx + ez * c.hz, v = ez * c.hx - ex * c.hz, du = dx * c.hx + dz * c.hz, dv = dz * c.hx - dx * c.hz;
+      if (abs(u) < c.l - 0.1 || abs(u) > c.l + RADIUS + 0.12 || abs(v) > c.w + RADIUS || du * u > 0 || abs(dv) > 0.8) continue;
+      const s = (abs(dv) > 0.2 ? sign(dv) : sign(v) || 1) * 30 * dt;
+      this.vx -= c.hz * s; this.vz += c.hx * s;
     }
   }
 

@@ -3,7 +3,7 @@ import { HOME } from '../wrigley/plan';
 /** Where one can wait for home runs. World metres: x east, z south; yaw 0 looks north. Only numbers in here. */
 type Box = readonly [x0: number, x1: number, z0: number, z1: number];
 /** What the radio says about who comes up, and where such a ball tends to go: that is worth listening to. */
-export type Tip = 'west' | 'east' | 'deep' | 'short';
+export type Tip = 'west' | 'east' | 'north' | 'south' | 'deep' | 'short';
 
 export interface Place {
   id: string; name: string;
@@ -27,8 +27,10 @@ export interface Place {
   rail: readonly (readonly [x: number, y: number, z: number])[];
   /** Two regulars and where they wait. */
   mates: readonly (readonly [x: number, z: number])[];
-  /** Names the four corners of the zone go by, and where they begin. */
-  parts: { west: number; east: number; deep: number; short: number };
+  /** Which part of the zone a point is in: the first of these it lies beyond. `x` or `z`, the line, and on which side of it: 1 is where the number is larger. */
+  parts: readonly (readonly [tip: Tip, axis: 'x' | 'z', line: number, side: 1 | -1])[];
+  /** Trees that would hide the whole sky from where one waits. */
+  felled?: readonly (readonly [x: number, z: number])[];
 }
 
 export const WAVELAND: Place = {
@@ -42,9 +44,33 @@ export const WAVELAND: Place = {
   mph: [104, 118], up: [24, 36], air: [5.2, 6.7],
   rail: [[-497.4, 12.95, -3220.6], [-487.6, 12.95, -3220.7], [-478.2, 12.95, -3220.6], [-468.9, 12.95, -3220.7], [-459.8, 12.95, -3220.6], [-450.6, 12.95, -3220.7]],
   mates: [[-472.4, -3229.6], [-464.2, -3250.5]],
-  parts: { west: -476, east: -458, deep: -3243, short: -3229 },
+  parts: [['deep', 'z', -3243, -1], ['west', 'x', -476, -1], ['east', 'x', -458, 1], ['short', 'z', -3229, 1]],
 };
-export const PLACES: readonly Place[] = [WAVELAND];
+/** A long street beside right field: lefties, trees, and less to see before it comes. */
+export const SHEFFIELD: Place = {
+  id: 'sheffield', name: 'Sheffield Avenue',
+  chair: [-351.3, -3139.6, 1.9], start: [-352.4, -3143.5, Math.PI / 2],
+  zone: [-367, -346, -3180, -3105],
+  field: [[-366.2, -346.4, -3192, -3094]],
+  bars: [[-366.2, -3196.5, -356.6, -3196.5], [-366, -3090.5, -355.4, -3090.5]],
+  shut: [-370, -343, -3214, -3072],
+  bat: [HOME.x + 0.5, 6.85, HOME.z - 0.6],
+  mph: [104, 118], up: [24, 36], air: [5.2, 6.7],
+  rail: [[-365.5, 12.95, -3169.5], [-365.45, 12.95, -3158.5], [-365.35, 12.95, -3147.5], [-364.9, 12.95, -3136.5], [-364.8, 12.95, -3126], [-364.7, 12.95, -3116]],
+  mates: [[-350.8, -3158.5], [-358.2, -3129]],
+  parts: [['deep', 'x', -352, 1], ['north', 'z', -3156, -1], ['south', 'z', -3128, 1], ['short', 'x', -361, -1]],
+  felled: [[-353.5, -3149.5]],
+};
+export const PLACES: readonly Place[] = [WAVELAND, SHEFFIELD];
+
+/** The way one looks at the ballpark from there, ahead and to the right; how far ahead the zone ends, a few metres before the wall; and its middle, to the right. */
+export interface Facing { fx: number; fz: number; rx: number; rz: number; end: number; mid: number }
+export function facing(p: Pick<Place, 'start' | 'zone'>): Facing {
+  const a = p.start[2], fx = -Math.sin(a), fz = -Math.cos(a), rx = Math.cos(a), rz = -Math.sin(a), [x0, x1, z0, z1] = p.zone;
+  return { fx, fz, rx, rz, end: Math.max(x0 * fx, x1 * fx) + Math.max(z0 * fz, z1 * fz), mid: ((x0 + x1) * rx + (z0 + z1) * rz) / 2 };
+}
+/** So far ahead and so far to the right, in the world. */
+export const spotAt = (f: Facing, ahead: number, right: number): [number, number] => [f.fx * ahead + f.rx * right, f.fz * ahead + f.rz * right];
 
 export const within = (b: Box, x: number, z: number, more = 0) => x > b[0] - more && x < b[1] + more && z > b[2] - more && z < b[3] + more;
 /** The nearest point where one may be. */

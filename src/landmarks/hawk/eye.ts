@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Block } from './block';
+import { spotAt, within } from './places';
 import type { Round } from './round';
 import { wrap } from './legs';
 
@@ -61,12 +62,12 @@ export class Eye {
 
     // ---- which way ----
     let to = this.base;
-    const toward = (x: number, z: number) => atan2(me.x - x, me.z - z), wall = R.place.zone[3] + 7;
+    const toward = (x: number, z: number) => atan2(me.x - x, me.z - z), F = R.face, side = me.x * F.rx + me.z * F.rz;
     if (phase === 'throw') to = toward(R.place.bat[0], R.place.bat[2]);
     else if (flying && spot) {
       const d = hypot(spot.x - me.x, spot.z - me.z), ball = toward(b.x, b.z), there = d > 2.5 ? toward(spot.x, spot.z) : ball, k = ring ? (tall ? 0.85 : 0.6) : 0;
       to = ball + wrap(there - ball) * k * soft(2, 6, d);
-    } else if (phase === 'loose' && b) { if (hypot(b.x - me.x, b.z - me.z) > 1.6) to = toward(b.x, b.z); else to = this.yaw; } else to = toward(mix(me.x, (R.place.zone[0] + R.place.zone[1]) / 2, 0.25), wall);
+    } else if (phase === 'loose' && b) { if (hypot(b.x - me.x, b.z - me.z) > 1.6) to = toward(b.x, b.z); else to = this.yaw; } else to = toward(...spotAt(F, F.end + 7, mix(side, F.mid, 0.25)));
     const most = phase === 'loose' ? PI : tall ? TALL : WIDE;
     to = this.base + clamp(wrap(to - this.base), -most, most);
     const turn = wrap(to - this.yaw);
@@ -110,9 +111,10 @@ export class Eye {
     if (this.fresh) { this.pitch = pitch; this.fov = fov; this.vp = this.vf = 0; } else { [this.pitch, this.vp] = this.glide(this.pitch, this.vp, pitch, quick, dt); [this.fov, this.vf] = this.glide(this.fov, this.vf, fov, 5, dt); }
     this.fresh = false;
     cam.position.copy(at); cam.rotation.set(clamp(this.pitch, -1.45, 1.45), yaw, 0);
-    // The first picture of a round looks down Kenmore from behind and above, and sinks to the figure.
+    // The first picture of a round looks at the street from behind and above, and sinks to the figure.
     const k = 1 - soft(0.5, 2.6, this.t);
-    if (k > 0) { from.set(me.x + 1.2, this.lift + 3.6, me.z + (cos(this.base) < 0 ? -12 : 12)); let q = 1; while (q > 0.2 && !this.clear(mix(at.x, from.x, q), mix(at.y, from.y, q), mix(at.z, from.z, q))) q -= 0.1; cam.position.lerp(from, k * q); cam.rotation.x -= 0.05 * k; }
+    if (k > 0) { let d = 12; while (d > 4 && !R.place.field.some((q) => within(q, me.x - F.fx * d, me.z - F.fz * d))) d--; // not out of somebody's living room
+      from.set(me.x - F.fx * d + F.rx, this.lift + 3.6, me.z - F.fz * d + F.rz); let q = 1; while (q > 0.2 && !this.clear(mix(at.x, from.x, q), mix(at.y, from.y, q), mix(at.z, from.z, q))) q -= 0.1; cam.position.lerp(from, k * q); cam.rotation.x -= 0.05 * k; }
     return this.fov;
   }
   private rise = 0; private shift = 0;

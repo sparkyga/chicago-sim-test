@@ -6,11 +6,12 @@ import { carGeometry } from '../../render/models';
 import type { Room } from '../../render/rooms';
 import { Shape } from '../../world/build/shape';
 import type { World } from '../../world/world';
-import { ARCS, BOX, LINE, type Frame, type Yard } from './places';
+import { C } from '../../world/classes';
+import { BOX, LINE, type Frame, type Yard } from './places';
 
 /** The yard as one finds it: a bay whose windows were bricked up long ago, a box painted on it more than once, chalk on the asphalt, and somebody's cars. */
-/** Chalk by the season: on asphalt it is chalk, in the snow somebody has dragged their heels. */
-const CONCRETE = 0xb9b2a4, CHALK = 0xe9e7df, TROD = 0x55636f;
+/** In the snow nobody chalks: somebody has dragged their heels. */
+const CONCRETE = 0xb9b2a4, TROD = 0x55636f, css = (h: number) => `#${h.toString(16).padStart(6, '0')}`;
 /** The bay, and the band above the box where the strikeouts are chalked: metres. */
 const BAY = { half: 1.7, high: 2.6, out: 0.04 }, BAND = { w: 2.9, y0: 1.72, y1: 2.42 };
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -36,8 +37,8 @@ function boxes(c: CanvasRenderingContext2D) {
   };
   seed = 7; one(0.05, 0.05, 0.25, 0.03, '#d9c35a', 0.85, false); one(-0.05, -0.05, 0.28, 0.034, '#c9d2d6', 0.8, false); one(0, 0, BOX.half, 0.042, '#f4f1e6', 0.30, true);
 }
-function names(c: CanvasRenderingContext2D, snow: boolean) {
-  NAMES.forEach(([x, y, w, h], i) => { c.clearRect(x, y, w, h); c.fillStyle = snow ? '#55636f' : '#e9e7df'; c.font = `700 ${h * 0.92}px ${DISPLAY}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(`${i + 1}B`, x + w / 2, y + h * 0.55); });
+function names(c: CanvasRenderingContext2D, color: number) {
+  NAMES.forEach(([x, y, w, h], i) => { c.clearRect(x, y, w, h); c.fillStyle = css(color); c.font = `700 ${h * 0.92}px ${DISPLAY}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(`${i + 1}B`, x + w / 2, y + h * 0.55); });
 }
 
 export interface Drawn { B: Builder; extra: THREE.Object3D[]; rooms: Room[]; /** Chalk the strikeouts and the runs onto the wall. */ chalk: (ks: readonly boolean[], runs: number) => void; /** Every frame: the lamp, and lines that can be seen in snow too. */ update: () => void }
@@ -54,16 +55,18 @@ export function draw(w: World, y: Yard, F: Frame): Drawn {
   // A lamp on a bent pipe over the bay, for the last game of the day, which is never the last one.
   D.tube([[0.02, 3.25, 0], [0.34, 3.62, 0], [0.72, 3.62, 0], [0.86, 3.44, 0]], [0.022, 0.022, 0.022, 0.022], 6, 0x3b4045); D.cyl(0.86, 0, 3.26, 3.44, 0.24, 0.05, 12, 0x2f5c4c); D.ball(0.86, 3.26, 0, 0.09, 0.07, 0.09, 8, 0xfff0cf, M.LAMP);
   const lamp: Room = { x: F.x(8, 0), z: F.z(8, 0), a, hx: 11, hz: 10, y0: y0 - 2, y1: y0 + 8, color: 0xffe3b4, level: 0, keep: 1, soft: 5 };
+  /** Nobody chalks a lawn, or a wall. */
+  const drawn = (u: number, v: number) => { const q = w.surface(F.x(u, v), F.z(u, v)); return q.cls !== C.LAWN && q.cls !== C.GRASS && !w.collision.blocked(F.x(u, v), F.z(u, v), q.y + 0.5, q.y + 1.5); };
   // Lines on the asphalt: one to pitch from, three arcs. The farther out, the wider, or nobody would see them from the wall.
   const lines = (color: number) => {
     const S = new Shape(), flat = (u: number, v: number) => [u, g(u, v) + 0.03, -v];
     S.quad(flat(LINE + 0.04, -0.45), flat(LINE + 0.04, 0.45), flat(LINE - 0.04, 0.45), flat(LINE - 0.04, -0.45), color, M.CONCRETE);
-    for (const r of ARCS) { const n = Math.round(r * 1.1), h = 0.05 + 0.002 * r; for (let i = 0; i < n; i++) { const p = (k: number, d: number) => { const e = -0.76 + (1.52 * k) / n; return flat(Math.cos(e) * (r + d), Math.sin(e) * (r + d)); }; if (i % 9 !== 5) S.quad(p(i, h), p(i + 0.94, h), p(i + 0.94, -h), p(i, -h), color, M.CONCRETE); } }
+    for (const r of y.arcs) { const n = Math.round(r * 1.1), h = 0.05 + 0.002 * r; for (let i = 0; i < n; i++) { const at = (k: number, d: number) => { const e = -0.76 + (1.52 * k) / n; return [Math.cos(e) * (r + d), Math.sin(e) * (r + d)]; }, p = (k: number, d: number) => flat(at(k, d)[0], at(k, d)[1]), m = at(i + 0.5, 0); if (i % 9 !== 5 && drawn(m[0], m[1])) S.quad(p(i, h), p(i + 0.94, h), p(i + 0.94, -h), p(i, -h), color, M.CONCRETE); } }
     const m = solid(S), n = m.geometry.getAttribute('normal'); m.castShadow = false; m.name = 'lines';
     if (color === TROD) for (let i = 0; i < n.count; i++) n.setXYZ(i, 0.9, 0.435, 0); // snow only lies on what faces up
     return m;
   };
-  const chalked = lines(CHALK), trodden = lines(TROD); trodden.visible = false;
+  const chalked = lines(y.chalk), trodden = lines(TROD); trodden.visible = false;
   // Somebody's cars. They are in the way, and off one of them is an out.
   const cars = new THREE.InstancedMesh(carGeometry(0, true), carMaterial(), Math.max(1, y.cars.length)), m4 = new THREE.Matrix4(), col = new THREE.Color();
   y.cars.forEach(([u, v, turn], i) => {
@@ -84,8 +87,8 @@ export function draw(w: World, y: Yard, F: Frame): Drawn {
   };
   put(BOXES, [out + 0.012, 0.25 + 0.55, 0], [0, 0, -1], [0, 1, 0], 1.1, 1.1); put(SCORE, [out + 0.014, (BAND.y0 + BAND.y1) / 2, 0], [0, 0, -1], [0, 1, 0], BAND.w, BAND.y1 - BAND.y0);
   // The names are read from the wall, where the ball comes from.
-  ARCS.forEach((r, i) => { const q = 1 + (r - ARCS[0]) / 30; put(NAMES[i], [r + 0.95 * q, g(r + q, 0) + 0.035, 0], [0, 0, 1], [1, 0, 0], 2.2 * q, 1.1 * q); });
-  let c!: CanvasRenderingContext2D, snow = false; const tex = paint(SHEET[0], SHEET[1], (q) => { c = q; boxes(q); names(q, false); }), e = new THREE.BufferGeometry();
+  y.arcs.forEach((r, i) => { const q = 1 + (r - y.arcs[0]) / 30; put(NAMES[i], [r + 0.95 * q, g(r + q, 0) + 0.035, 0], [0, 0, 1], [1, 0, 0], 2.2 * q, 1.1 * q); });
+  let c!: CanvasRenderingContext2D, snow = false; const tex = paint(SHEET[0], SHEET[1], (q) => { c = q; boxes(q); names(q, y.chalk); }), e = new THREE.BufferGeometry();
   e.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); e.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); e.setAttribute('uv', new THREE.Float32BufferAttribute(Q, 2)); e.setIndex(I);
   const painted = new THREE.Mesh(e, decalMaterial(tex)); painted.material.userData.own = true; painted.receiveShadow = true; painted.name = 'painted';
   const chalk: Drawn['chalk'] = (ks, runs) => {
@@ -97,6 +100,6 @@ export function draw(w: World, y: Yard, F: Frame): Drawn {
     for (let i = 0; i < runs; i++) stroke(c, W - (0.12 + 0.09 * (2 - i)) * px, 0.06 * px, W - (0.13 + 0.09 * (2 - i)) * px, 0.06 * px + s * 0.9, 10, '#e9b9a6', 0.3);
     c.restore(); tex.needsUpdate = true;
   };
-  const update = () => { lamp.level = 0.44 * U.uNight.value; if (U.uSnow.value > 0.3 !== snow) { snow = !snow; chalked.visible = !snow; trodden.visible = snow; names(c, snow); tex.needsUpdate = true; } };
+  const update = () => { lamp.level = 0.44 * U.uNight.value; if (U.uSnow.value > 0.3 !== snow) { snow = !snow; chalked.visible = !snow; trodden.visible = snow; names(c, snow ? TROD : y.chalk); tex.needsUpdate = true; } };
   return { B, extra: [painted, chalked, trodden, cars], rooms: [lamp], chalk, update };
 }

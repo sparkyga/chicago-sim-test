@@ -3,7 +3,7 @@ import { MPH, launch, type Ball } from '../baseball/flight';
 import { bell, contact, type Hit } from '../baseball/swing';
 import type { World } from '../../world/world';
 import { Block } from '../hawk/block';
-import { ARCS, BOX, Frame, LINE, type Yard } from './places';
+import { BOX, Frame, LINE, type Yard } from './places';
 
 /** Strikeout without a picture: one who pitches, one box on a wall, a line of batters, no bases but those of ghosts. After three runs it is over; what counts is how many went down on strikes. */
 const { hypot, min, max, abs } = Math, D = Math.PI / 180;
@@ -66,7 +66,7 @@ export class Duel {
 
   constructor(private world: World, readonly yard: Yard, wind: [number, number], private rnd: () => number = Math.random) {
     const F = (this.frame = new Frame(yard)), X = [F.x(-9, -40), F.x(-9, 40), F.x(85, -40), F.x(85, 40)], Z = [F.z(-9, -40), F.z(-9, 40), F.z(85, -40), F.z(85, 40)], box = [min(...X), max(...X), min(...Z), max(...Z)] as const;
-    this.y = this.ground(F.x(1, 0), F.z(1, 0)); this.block = new Block(world, { shut: box, field: [box], yard: this.y }, wind); this.block.reset();
+    this.y = this.ground(F.x(1, 0), F.z(1, 0)); this.block = new Block(world, { shut: box, field: [box], yard: this.y }, [wind[0] * (yard.wind ?? 1), wind[1] * (yard.wind ?? 1)]); this.block.reset();
     this.next(true);
   }
   private next(first = false) {
@@ -121,8 +121,8 @@ export class Duel {
     let car = false; B.say = (e) => { if (e === 'side' || e === 'roof' || e === 'under') car = true; };
     const way = follow(b, B.reset(), this.ground, 6, (o) => o.hits > 6 || hypot(o.vx, o.vz) < 2), down = way.down ?? way.end, far = hypot(...F.uv(down.x, down.z)); B.say = () => {};
     // On the ground it is a single if it is still quick at the first arc; in the air the arcs count.
-    let worth: Play['worth'] = far >= this.yard.far ? 4 : far >= ARCS[2] ? 3 : far >= ARCS[1] ? 2 : far >= ARCS[0] ? 1 : 0;
-    if (!worth) { const i = Array.from({ length: way.n }, (_, k) => k).find((k) => hypot(...F.uv(way.pts[k * 4], way.pts[k * 4 + 2])) > ARCS[0]); if (i !== undefined && i > 0 && hypot(way.pts[i * 4] - way.pts[i * 4 - 4], way.pts[i * 4 + 2] - way.pts[i * 4 - 2]) / 0.05 > 8) worth = 1; }
+    const [one, two, three] = this.yard.arcs; let worth: Play['worth'] = far >= this.yard.far ? 4 : far >= three ? 3 : far >= two ? 2 : far >= one ? 1 : 0;
+    if (!worth) { const i = Array.from({ length: way.n }, (_, k) => k).find((k) => hypot(...F.uv(way.pts[k * 4], way.pts[k * 4 + 2])) > one); if (i !== undefined && i > 0 && hypot(way.pts[i * 4] - way.pts[i * 4 - 4], way.pts[i * 4 + 2] - way.pts[i * 4 - 2]) / 0.05 > 8) worth = 1; }
     if (car && far < this.yard.far) worth = 0;
     const foul = abs(h.side) > 45, sx = F.x(LINE - 1.1, 0), sz = F.z(LINE - 1.1, 0), spot = foul || far >= this.yard.far ? null : meet(way, { x: sx, z: sz, speed: 5, notice: 0.22, reach: 1.05, high: 2.3 }), near = spot && spot.t < 3.4 && spot.hops < 2 && way.hands.filter((s) => s.t < spot.t - 0.02).length < 2 ? spot : null;
     this.play = { ball: b, way, spot: near, worth, car, far, t: near ? max(near.t + 0.3, min(way.end.t, 2.2)) : min(way.end.t, foul ? 1.1 : worth ? 2.4 : 1.7) };

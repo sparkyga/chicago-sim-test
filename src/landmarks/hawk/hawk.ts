@@ -40,16 +40,21 @@ const SHADE = 0, TARGET = 1, CLOSING = 2, LAMP = 3, SIGNS = ['shade', 'spot', 's
 const HINT: Record<Tip, readonly string[]> = {
   west: ['A righty up. Pulls everything.', 'Righty. The left fielder takes two steps to the line.', 'A righty who has never hit one to right.'],
   east: ['A lefty up, going the other way today.', 'Lefty. Those tend to drift toward Sheffield.', 'A lefty up. The wind knows what to do.'],
-  deep: ['A big one coming up. Kenmore has been warned.', 'This one hits them a long way. Back up a little.', 'Somebody up the block should move their car.'],
+  north: ['A righty up, going the other way today.', 'This one goes up toward Waveland, when it goes.', 'A righty. The center fielder has moved over.'],
+  south: ['A lefty up. Pulls everything down the line.', 'Lefty. The first baseman has taken two steps back.', 'A lefty. Addison Street may want to look up.'],
+  deep: ['A big one coming up. The neighbors have been warned.', 'This one hits them a long way. Back up a little.', 'Somebody up the block should move their car.'],
   short: ['High ones, from this one. High, not far.', 'This one hits them straight up. Stay close.', 'They just clear the wall, usually. Usually is enough.'],
 };
 const PLAIN = ['Next one up.', 'Here comes another one.', 'Somebody is on deck. Now somebody is up.'], THEIRS = ['Visitors.', 'For the visitors.', 'That is the visitors.'];
 /** Words for how one got it. */
 const SAY = { fly: 'On the fly', hop: 'After one hop', pick: 'Picked up' } as const, HOW: Partial<Record<Doing, string>> = { dive: 'Flat out', leap: 'Off the ground', stretch: 'At full stretch', fish: 'From under a car' };
 
+interface Corner { place: Place; people: People; mates: Person[]; rail: Person[]; bars: THREE.Mesh; glove: THREE.Object3D; root: THREE.Object3D; heap: THREE.Mesh | null }
 export class Hawk {
-  private act: Act; on = false; private R: Round | null = null; private place!: Place;
-  private live: { place: Place; people: People; mates: Person[]; rail: Person[]; bars: THREE.Mesh; glove: THREE.Object3D; root: THREE.Object3D; heap: THREE.Mesh | null } | null = null;
+  private act: Act; on = false; private R: Round | null = null; private place: Place = PLACES[0];
+  /** The corners that are built just now, by place. */
+  private all = new Map<Place, Corner>();
+  private get live() { return this.all.get(this.place) ?? null; }
   private group = new THREE.Group(); private white = ballShape(); private trail = new Trail(150); private signs = new Signs(SIGNS); /** Seen through trees. */ private hoop = new Signs(['dot', 'ring']); private words: Words; private radio: Radio; private glare = sunburst(); private mitt = mitten();
   private eye: Eye; private first = false; private foot: 'first' | 'third' = 'third';
   private S = new Sketch(); private was: Doing | 'heave' | '' = 'run';
@@ -81,23 +86,25 @@ export class Hawk {
     g.stage.scene.add(people.root); people.root.name = 'hawk people';
     const root = B.group(mitt); root.children[1].castShadow = false; // the webbing of the chair
     sheet.position.sub(root.position); sheet.position.applyAxisAngle(new THREE.Vector3(0, 1, 0), -root.rotation.y); sheet.rotation.y = -root.rotation.y; root.add(sheet);
-    this.live = { place: p, people, mates, rail: [], bars: sheet, glove: mitt, root, heap: null };
-    return { root, solids: B.solids, floors: B.floors, dispose: () => { if (this.on && this.place === p) this.leave(); people.dispose(); people.root.removeFromParent(); for (const m of mates) m.holds?.[1]?.removeFromParent(); if (this.live?.place === p) this.live = null; } };
+    this.all.set(p, { place: p, people, mates, rail: [], bars: sheet, glove: mitt, root, heap: null });
+    return { root, solids: B.solids, floors: B.floors, dispose: () => { if (this.on && this.place === p) this.leave(); people.dispose(); people.root.removeFromParent(); for (const m of mates) m.holds?.[1]?.removeFromParent(); this.all.delete(p); } };
   }
   private get cold() { return U.uSnow.value > 0.05 || U.uLeaf.value < 0.25; }
 
   /** Every frame, wherever one is. */
   each(dt: number) {
-    const { g, live } = this;
+    const { g } = this, P = g.player; let near = 0;
     if (this.on) this.words.update(dt);
-    if (!live) return;
-    const P = g.player, [x, z] = live.place.chair, d = hypot(P.x - x, P.z - z);
-    if (!this.on) {
-      if (!g.act && g.garage.walking && !P.swimming && d < 2.4 && abs(P.y - live.root.position.y) < 1.2) g.prompts.offer({ label: 'Pick up the glove', dist: d * 0.7, act: () => this.start(live.place) });
-      for (const m of live.mates) { m.look = d < 7 ? { x: P.x, y: P.y + 1.55, z: P.z } : null; const ax = m.x - P.x, az = m.z - P.z, l = hypot(ax, az); if (l < 0.62 && l > 0.01) { m.x += (ax / l) * (0.62 - l); m.z += (az / l) * (0.62 - l); } }
-      this.radio.update(dt, 0.5 * audio.near(x, z, 14));
+    for (const live of this.all.values()) {
+      const [x, z] = live.place.chair, d = hypot(P.x - x, P.z - z);
+      if (!this.on) {
+        if (!g.act && g.garage.walking && !P.swimming && d < 2.4 && abs(P.y - live.root.position.y) < 1.2) g.prompts.offer({ label: 'Pick up the glove', dist: d * 0.7, act: () => this.start(live.place) });
+        for (const m of live.mates) { m.look = d < 7 ? { x: P.x, y: P.y + 1.55, z: P.z } : null; const ax = m.x - P.x, az = m.z - P.z, l = hypot(ax, az); if (l < 0.62 && l > 0.01) { m.x += (ax / l) * (0.62 - l); m.z += (az / l) * (0.62 - l); } }
+        near = max(near, audio.near(x, z, 14));
+      }
+      if (dt > 0) live.people.update(g.stage.camera.position);
     }
-    if (dt > 0) live.people.update(g.stage.camera.position);
+    if (!this.on && near) this.radio.update(dt, 0.5 * near);
   }
 
   // --------------------------------------------------------------- the round --
@@ -120,9 +127,12 @@ export class Hawk {
     this.pile(0); this.trail.clear(); this.stand();
     // Six people at the rail over the street, their backs to it.
     for (const q of live!.rail) live!.people.remove(q);
-    const rnd = Math.random; live!.rail = p.rail.map(([x, y, z], i) => live!.people.add({ x: x + 0.8 * (rnd() - 0.5), y, z: z + 0.3, yaw: PI + 0.5 * (rnd() - 0.5), mode: 'stand', scale: 0.95 + 0.1 * rnd(), phase: rnd(), folk: { ...folk(rnd, { fan: true, cold: this.cold }), ...(this.cold ? {} : { top: [0xe9e4d6, 0xc94a3f, 0xe9e4d6, 0xe3c46a, 0xc94a3f, 0xe9e4d6][i] }) } }));
-    this.runs.fill(0); this.errs = p.rail.map(() => { const a = rnd() * 2 * PI, r = 3.6 * Math.sqrt(rnd()); return [cos(a) * r, sin(a) * r]; });
+    const rnd = Math.random, F = this.R.face, [a, b] = [p.rail[0], p.rail[p.rail.length - 1]], l = hypot(b[0] - a[0], b[2] - a[2]) || 1; this.way = [a[0], a[2], (b[0] - a[0]) / l, (b[2] - a[2]) / l, l];
+    live!.rail = p.rail.map(([x, y, z], i) => { const o = 0.8 * (rnd() - 0.5); return live!.people.add({ x: x + this.way[2] * o + F.fx * 0.3, y, z: z + this.way[3] * o + F.fz * 0.3, yaw: p.start[2] + 0.5 * (rnd() - 0.5), mode: 'stand', scale: 0.95 + 0.1 * rnd(), phase: rnd(), folk: { ...folk(rnd, { fan: true, cold: this.cold }), ...(this.cold ? {} : { top: [0xe9e4d6, 0xc94a3f, 0xe9e4d6, 0xe3c46a, 0xc94a3f, 0xe9e4d6][i] }) } }); });
+    this.runs.fill(0); this.back.fill(0.3); this.errs = p.rail.map(() => { const a = rnd() * 2 * PI, r = 3.6 * Math.sqrt(rnd()); return [cos(a) * r, sin(a) * r]; });
   }
+  /** The rail: where it begins, which way it runs, how long it is; and how far back from it each of them stands. */
+  private way = [0, 0, 1, 0, 1]; private back = new Float32Array(8);
   private errs: number[][] = [];
   private stand() { const P = this.g.player, m = this.R!.me; P.x = m.x; P.z = m.z; P.y = m.y; P.vx = P.vz = P.vy = 0; P.grounded = true; P.eyeY = P.y + EYE; P.yaw = this.last.yaw = this.eye.yaw; P.pitch = this.last.pitch = 0; }
 
@@ -301,13 +311,16 @@ export class Hawk {
       q.pose = m.does === 'catch' ? (m.since < 0.8 ? () => { play(this.M[i], 'catchHigh', m.since); return this.M[i].p; } : null) : m.does === 'tip' && m.since < 1.3 ? () => { play(this.M[i], KEYS.tip, m.since); return this.M[i].p; } : null;
       q.look = R.ball && R.phase !== 'mine' ? R.ball : { x: R.me.x, y: R.me.y + 1.5, z: R.me.z };
     });
-    const out = R.outward, caught = R.phase === 'mine' && R.got!.how === 'fly', chant = R.phase === 'throw' && !this.hush;
+    const out = R.outward, caught = R.phase === 'mine' && R.got!.how === 'fly', chant = R.phase === 'throw' && !this.hush, [ox, oz, ux, uz, long] = this.way, F = R.face, home = this.place.start[2];
     L.rail.forEach((q, i) => {
-      const x0 = this.place.rail[i], turned = R.phase !== 'lull' && !(R.phase === 'air' && (R.T < 1.2 + 0.12 * i || R.hit!.dud)) && R.phase !== 'over', s = R.hit && turned ? R.hit.spot : null, e = this.errs[i], tx = s ? s.x + e[0] : q.x, tz = s ? s.z + e[1] : 0;
+      const x0 = this.place.rail[i], turned = R.phase !== 'lull' && !(R.phase === 'air' && (R.T < 1.2 + 0.12 * i || R.hit!.dud)) && R.phase !== 'over', s = R.hit && turned ? R.hit.spot : null, e = this.errs[i], tx = s ? s.x + e[0] : q.x, tz = s ? s.z + e[1] : 0, on = (x: number, z: number) => (x - ox) * ux + (z - oz) * uz;
       // They stream along the rail to where it will come down: that is seen from far away. Whoever is there leans over and points.
-      const goal = out ? clamp(out.x + e[0] * 0.7 + (i - 2.5) * 0.8, this.place.rail[0][0] - 2, this.place.rail[L.rail.length - 1][0] + 2) : x0[0], go = goal - q.x, v = (out ? R.T > 1.2 + 0.09 * i : R.phase === 'lull' || R.phase === 'over') && abs(go) > 0.25 ? clamp(go * 2.4, -1, 1) * (out ? 4.2 : 2) : 0;
-      this.runs[i] += (v - this.runs[i]) * (1 - exp(-7 * dt)); const u = this.runs[i], runs = abs(u) > 0.6; q.x += u * dt;
-      const yaw = runs ? (u > 0 ? -PI / 2 : PI / 2) : s ? atan2(q.x - tx, q.z - tz) : PI + 0.4 * sin(i * 2.1); q.yaw = wrap(q.yaw + wrap(yaw - q.yaw) * (1 - exp(-9 * dt))); q.z += ((turned ? x0[2] - 0.12 : x0[2] + 0.35) - q.z) * (1 - exp(-5 * dt));
+      const goal = out ? clamp(on(out.x, out.z) + e[0] * 0.7 + (i - 2.5) * 0.8, -2, long + 2) : on(x0[0], x0[2]), at = on(q.x, q.z), go = goal - at, v = (out ? R.T > 1.2 + 0.09 * i : R.phase === 'lull' || R.phase === 'over') && abs(go) > 0.25 ? clamp(go * 2.4, -1, 1) * (out ? 4.2 : 2) : 0;
+      this.runs[i] += (v - this.runs[i]) * (1 - exp(-7 * dt)); const u = this.runs[i], runs = abs(u) > 0.6, k = clamp((at + u * dt) / long);
+      // The rail need not be quite straight: they keep to the line between the places where they stand.
+      const j = min(this.place.rail.length - 2, floor(k * (this.place.rail.length - 1))), P = this.place.rail[j], Q = this.place.rail[j + 1], w = clamp((at + u * dt - on(P[0], P[2])) / (on(Q[0], Q[2]) - on(P[0], P[2]) || 1), -0.3, 1.3);
+      this.back[i] += ((turned ? -0.12 : 0.35) - this.back[i]) * (1 - exp(-5 * dt)); q.x = P[0] + (Q[0] - P[0]) * w + F.fx * this.back[i]; q.z = P[2] + (Q[2] - P[2]) * w + F.fz * this.back[i];
+      const yaw = runs ? atan2(-ux * u, -uz * u) : s ? atan2(q.x - tx, q.z - tz) : home + 0.4 * sin(i * 2.1); q.yaw = wrap(q.yaw + wrap(yaw - q.yaw) * (1 - exp(-9 * dt)));
       q.mode = runs ? 'walk' : caught ? (i % 2 ? 'clap' : 'cheer') : chant ? (i % 3 ? 'clap' : 'shout') : 'stand'; q.speed = abs(u);
       const far = s ? hypot(tx - q.x, tz - q.z) : 9, down = atan2(q.y + 1.4 - R.me.y, far);
       q.pose = out && !runs ? () => aimArm(this.Q[i], down, i) : null; q.look = R.ball && turned && !runs ? R.ball : null;
@@ -332,7 +345,7 @@ export class Hawk {
       white.visible = seen; this.put(this.at, 3.4 * px * (touch ? 1.25 : 1), C);
       if (b.state === 'fly' && seen && !(this.first && hypot(b.x - C.x, b.y - C.y, b.z - C.z) < 3)) trail.add(b.x, b.y, b.z, 0.9); // not across one's own nose
       const y = W.surface(b.x, b.z).y, h = max(0, b.y - y);
-      if (R.phase === 'loose' || (R.block && b.z < this.place.zone[3])) S.put(SHADE, b.x, y + 0.04, b.z, 0.2 + h * 0.022, 0.55 / (1 + h * 0.03));
+      if (R.phase === 'loose' || b.x * R.face.fx + b.z * R.face.fz < R.face.end) S.put(SHADE, b.x, y + 0.04, b.z, 0.2 + h * 0.022, 0.55 / (1 + h * 0.03));
       if (!seen) { const d = hypot(b.x - C.x, b.y - C.y, b.z - C.z), G = this.glare, k = soft(0, 0.08, R.T - this.glint.from) * soft(0, 0.12, this.glint.till - R.T); G.visible = true; G.position.copy(this.at); G.scale.setScalar(d * (0.55 + 0.25 * k)); G.material.opacity = k; }
     } else if (R.phase === 'mine' || (R.phase === 'throw' && !R.flung)) { g.avatar.root.updateMatrixWorld(true); this.palm(this.at, R.phase === 'mine' && me.doing === 'run' ? R.since > 0.4 : R.phase === 'throw'); white.visible = true; white.position.copy(this.at); white.scale.setScalar(0.0375); }
     else if (R.flung) { const q = R.flung.way, p = q.pts, i = min(q.n - 1, floor(R.flung.t / 0.05)); this.at.set(p[i * 4], p[i * 4 + 1], p[i * 4 + 2]); white.visible = true; this.put(this.at, 3.4 * px, C); trail.add(this.at.x, this.at.y, this.at.z, 0.6); }
@@ -400,6 +413,7 @@ export function ballhawk(g: Game) {
   g.quests.add({ id: 'glovework', name: 'Glove work', what: 'Wait for home runs outside Wrigley Field and catch five on the fly in one round.', xp: 250, x: p.chair[0] + 1.4, z: p.chair[1] + 1.2, look: look(p) },
     { id: 'sender', name: 'Return to sender', what: 'You threw a home run of the visitors back over the wall. That is how it is done here.', xp: 200, secret: true });
   const hawk = new Hawk(g);
+  for (const q of PLACES) for (const [x, z] of q.felled ?? []) g.world.clearing([[x - 1.2, z - 1.2], [x + 1.2, z - 1.2], [x + 1.2, z + 1.2], [x - 1.2, z + 1.2]], { furniture: false, cars: false });
   for (const q of PLACES) g.sites.add({ id: `hawk:${q.id}`, x: q.chair[0], z: q.chair[1], r: 120, build: () => hawk.build(q) });
   g.each.push((dt) => hawk.each(dt));
   return hawk;
