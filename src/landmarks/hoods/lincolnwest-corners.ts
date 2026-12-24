@@ -240,7 +240,6 @@ export function n939(k: Kit) {
 /** Willow and Bissell: a small brick house alone on its corner, a black turret, black bays. */
 export function willow(k: Kit) {
   const o = { body: 0x2f2f31, trim: 0x434447, panel: 0x28282a, frame: 0xc9c7bf, h: 2 }; turret(k, -157.7, 716.1, 5.1, { ...o, r: 2, n: 8, y0: 4.6, y1: 12.7, sills: [5.4, 8.8], to: 0, span: 1.8, bowl: 0.5, roof: 0x2b2b2d });
-  bays(k, [-165.2, 724.6], [-156.9, 716.1], 5.1, { ...o, w: 2.6, y0: 4.6, y1: 11.7, sills: [5.4, 8.8] }, [2.2]);
 }
 /** Clybourn and Wisconsin: the two towers of the long brick block, cream piers and a small curved gable on every side. */
 export function clybourn(k: Kit) {

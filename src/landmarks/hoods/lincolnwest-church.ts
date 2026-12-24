@@ -1,12 +1,14 @@
 import { M } from '../../game/art';
 import type { Game } from '../../game/game';
 import type { Shape } from '../../world/build/shape';
-import { each, mine, volume, win } from '../exteriors/facade';
-import { group, SERIF, label, write, box, type Kit, type Place } from '../exteriors/kit';
+import { cornice, each, mine, volume, win } from '../exteriors/facade';
+import { box, clear, clearWall, group, label, SERIF, write, type Kit, type Place } from '../exteriors/kit';
 import { around, core, pier, rect } from '../exteriors/churches';
 import { bar, cross, flat, roofed, square, walls, type XZ } from '../exteriors/roofs';
+import { walk } from '../exteriors/houses';
 import { shrub } from '../exteriors/townhouses';
 import { light } from '../exteriors/windows';
+import { ironFence } from './parts';
 import { DARK, long, Q } from './lincolnwest-parts';
 
 const B = M.BRICK, CUT = M.CONCRETE, ST = M.STONE;
@@ -119,7 +121,23 @@ function teresa(k: Kit) {
   for (let i = 0; i < N * 2; i++) { const a = 1 - i / N, b = a - 1 / N, v = O((a + b) / 2); Z.quad([0.16, yy - 0.3, m - a * g], [0.16, yy - 0.3, m - b * g], [0.16, yy + v, m - b * g], [0.16, yy + v, m - a * g], st, ST, true); Z.box(-0.05, yy + v + 0.06, m - ((a + b) / 2) * g, 0.5, 0.16, g / N + 0.03, 0xcac3b3, CUT); } win(Z, 0.18, yy + 0.35, m, 1, 1.7, { arch: true, cols: 1, rows: 2, trim: 0xcac3b3, surround: 0.16 }); for (const s of [1, -1]) { Z.box(0.05, yy + 0.9, m + s * g, 0.5, 2.2, 0.45, st, ST); Z.ball(0.05, yy + 2.2, m + s * g, 0.24, 0.3, 0.24, 7, 0xcac3b3); }
 }
 
+/** The former Headley School, 1875, after photographs: brick painted red, three tall storeys with white hoods over arched windows, a deep green cornice with a low gable,
+ *  the green doors under an arch of carved stone. */
+function headley(k: Kit) {
+  const a: XZ = [-770.6, -35], b: XZ = [-770, -8.6], p = k.wall(...a, ...b, 5.2), D = p.draw, l = long(a, b), red = 0xa34a40, st = 0xd9d5c9, gr = 0x35534b, H = 18.1, x = 0.45;
+  D.box(0.05, H / 2 - 0.3, 0, 0.1, H + 0.6, l, red, B, 'kb'); D.box(x / 2, H / 2 - 0.3, 0, x, H + 0.6, 9.4, red, B, 'kb'); p.bump(0, x, -4.7, 4.7, -0.3, H); for (const [u, w] of [[0.1, l], [x, 9.4]]) for (const [y, h] of [[1.25, 0.3], [6.9, 0.32]]) D.box(u, y, 0, 0.16, h, w + 0.1, st, CUT, 'k');
+  const hood = (u: number, y: number, z: number, w: number) => { const N = 7, P = (i: number, e: number): number[] => { const t = 0.12 + (0.76 * i) / N, c = Math.PI * t; return [u + 0.16, y + Math.sin(c) * e * 0.8 - w * 0.12, z + Math.cos(c) * e]; }; for (let i = 0; i < N; i++) { D.quad(P(i, w / 2 + 0.06), P(i, w / 2 + 0.42), P(i + 1, w / 2 + 0.42), P(i + 1, w / 2 + 0.06), st, CUT); const o = P(i, w / 2 + 0.42), q = P(i + 1, w / 2 + 0.42); D.quad(o, [u, o[1], o[2]], [u, q[1], q[2]], q, st, CUT, true); } for (const s of [1, -1]) D.box(u + 0.08, y - 0.12, z + s * (w / 2 + 0.24), 0.18, 0.55, 0.4, st, CUT, 'k'); D.box(u + 0.12, y + w * 0.4 + 0.12, z, 0.2, 0.5, 0.34, st, CUT, 'k'); };
+  for (const [f, h] of [[2.1, 3.3], [7.7, 3.6], [13, 3]]) for (const z of [-11, -7, -2.9, 0, 2.9, 7, 11]) { const u = Math.abs(z) < 4 ? x : 0.1, w = z ? (Math.abs(z) < 4 ? 1.05 : 1.45) : 1.9; if (!z && f < 3) continue; win(D, u, f, z, w, h, { arch: true, cols: 2, rows: 4, frame: gr, trim: st, lit: (z * 3 + f) % 2 > 0.8 }); hood(u, f + h - w / 2, z, w); }
+  // The doors with their lights, and what is cut into the stone.
+  D.box(x + 0.06, 3.1, 0, 0.14, 5.6, 2.8, gr, 0, 'kb'); win(D, x + 0.13, 0.5, 0, 2.2, 2.4, { cols: 4, rows: 3, frame: gr, sill: false, lit: true }); win(D, x + 0.13, 3.3, 0, 2.4, 2.2, { arch: false, cols: 4, rows: 2, frame: gr, sill: false, lit: true }); D.box(x + 0.12, 3.08, 0, 0.18, 0.3, 2.7, gr); hood(x, 5.4, 0, 2.9);
+  const plate = (s: string, y: number, w: number, h: number) => p.board(w, h, label(s, '#5d584d', '#d9d5c9', { font: SERIF, weight: 700, pad: 0.12 }), x + 0.2, y, 0, { px: 64 }); D.box(x + 0.1, 6.35, 0, 0.18, 0.5, 3.4, st, CUT, 'k'); plate('PUBLIC SCHOOL', 6.35, 3.2, 0.42); D.box(x + 0.08, 12.2, 0, 0.16, 0.6, 3.6, st, CUT, 'k'); plate('HEADLEY', 12.2, 3.4, 0.5); plate('1875', 17.15, 1, 0.36);
+  // Green cornice on brackets, a low gable over the middle.
+  cornice(D, 0.05, H - 0.4, 0, l, 1.15, 1.35, gr, { step: 0.75, ends: 0.5 }); D.quad([1.2, H + 0.95, 5.6], [1.2, H + 0.95, -5.6], [1.2, H + 2.1, 0], [1.2, H + 2.1, 0], gr); for (const s of [1, -1]) { bar(D, [1.25, H + 0.95, s * 5.8], [1.25, H + 2.2, 0], 0.3, 0x41635a); D.quad([1.2, H + 0.95, s * 5.6], [-1, H + 0.95, s * 5.6], [-1, H + 2.1, 0], [1.2, H + 2.1, 0], 0x4b5a55, 0, true); }
+  for (let i = 0; i < 3; i++) D.box(x + 0.7 + i * 0.3, 0.2 - i * 0.09, 0, i ? 0.3 : 0.7, 0.6 - i * 0.16, 3.4, st, CUT, 'kb');
+}
+
 export function churches(g: Game) {
+  clearWall(g, -770.6, -35, -770, -8.6, 3); clear(g, -776, -21.8, 3); group(g, 'lw:headley', -770, -22, 280, headley, (k) => { ironFence(k, [[-771, -36], [-778, -36.2], [-777.6, -7.6], [-770.4, -7.8]], { gates: [[-777.8, -21.8]], h: 1.5, color: 0x2f4a43 }); walk(k, [[-778.6, -21.8], [-771.6, -21.8]], 2, 0xcdb79a); });
   g.world.clearing([[-132.5, 11], [-92, 11], [-92, 39.6], [-132.5, 39.6]], { trees: false, furniture: false, cars: false, buildings: true });
   g.world.clearing([[-93.5, 22.5], [-87.8, 22.5], [-87.8, 31.5], [-93.5, 31.5]], { cars: false, doors: true });
   group(g, 'lw:james', -112, 26, 'chunk', james); group(g, 'lw:jamesschool', -62, -14, 260, school);
