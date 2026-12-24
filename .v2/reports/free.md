@@ -12,18 +12,18 @@ The same tool for all three (`tests/tools/sweep.mjs`): every level to stand on i
 | the state I took over | 1,322 | 41,001 m² | 21 |
 | now | **0** | 0 | 18, a keeper lets one out after 4 s |
 
-142,712,099 places are in play. All but 456,209 lead home for certain; the rest hangs together in 8,842 pieces, and the real player got out of every one of them: 9,024 times on foot, 1,322 by a ladder, 1,166 pulling up, 481 out of the water, 477 over a wall, 102 by a step, 62 by a vault, 62 by a door.
+142,712,099 places are in play. All but 456,209 lead home for certain; the rest hangs together in 8,842 pieces, and the real player got out of every one of them: 8,999 times on foot, 1,323 by a ladder, 1,173 pulling up, 494 over a wall, 484 out of the water, 105 by a step, 62 by a vault, 62 by a door.
 
-**The cells miss something, and that is found now too.** A gap between two houses that is hardly wider than a person can lie between two rows of cells. A run with the cells moved by a quarter of a metre found 35 more places. So the sweep has a further part (`gaps`): wherever the middle of a cell has no room for the body, it is pushed out of the walls as the game does it, and the real player starts from there. On the final map that were 78,498 spots and 48,085 searches; 59 gaps had no way out before, now none. The run with moved cells afterwards found none that this part had not found. The numbers for V1 and for the state I took over are without `gaps`; with it they would be higher.
+**The cells miss something, and that is found now too.** A gap between two houses that is hardly wider than a person can lie between two rows of cells. A run with the cells moved by a quarter of a metre found 35 more places. So the sweep has a further part (`gaps`): wherever the middle of a cell has no room for the body, it is pushed out of the walls as the game does it, and the real player starts from there. On the final map that were 78,509 spots and 48,098 searches. 95 gaps had no way out when I first looked, now none. The run with moved cells afterwards found none that this part had not found. The numbers for V1 and for the state I took over are without `gaps`; with it they would be higher.
 
 | | V1 | now |
 |---|---|---|
-| swimmers who climb out right where they are, some 2,600 points of all banks | 84 % | 92 %, before the river got its high quays 97.7 %; for the others steps or a ladder are near |
+| swimmers who climb out right where they are, some 2,500 points of all banks | 84 % | 92 %, before the river got its high quays 97.7 %; for the others steps or a ladder are near |
 | boats that leave Diversey Harbor | none, the channel was 12 cm deep | all |
 | from a dock ashore on foot | 0 of 3 | 22 of 22 docks |
 
 - **Walkers**: 6,000 sent home from anywhere, all get there, 10 seconds each on the way. 262 had to look around for the way for a moment.
-- **Boats**: 1,595 called along every shore on the merged map, rammed into the nearest wall, left, boarded, driven off: 14 times none came because there was no room to get away, 1,578 trips. One jet ski was still on its way when the time was up, all others got away; three waited for 4 to 8 seconds.
+- **Boats**: 1,595 called along every shore on the merged map, rammed into the nearest wall, left, boarded, driven off: 14 times none came because there was no room to get away, 1,578 trips. One jet ski was still on its way when the time was up, all others got away; six stood still for 4 to 8 seconds on the way.
 - **Land vehicles and aircraft**: 1,080 random places in three runs, driven into whatever is there. All can be moved and left. About one trip in fifteen is not finished by the simple driver of the test in a narrow yard; put back at the spot, each of the worst ones drives off.
 - **Zoo**: every fence pushed at from outside, 1,534 places, six ways each: nobody gets in. Nobody climbs out of the scoreboard room, and there is no room behind the treasure door.
 
