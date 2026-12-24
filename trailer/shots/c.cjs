@@ -288,5 +288,7 @@ module.exports = [
   { ...play, ...plate, id: '618-best', date: '2026-06-20T19:35:00-05:00', weather: OUT, save: { xp: 1310, camera: { foot: 'third', ride: 'third' }, best: { homer: 398, derby: 11 }, counts: { 'rounds:homer': 7, 'medal:homer': 1, 'rounds:derby': 5, 'medal:derby': 2 } }, hud: true,
     // A whole derby in front of full seats: eighteen over the wall, then ten swings at nothing.
     async setup() { await this.derby(4); const B = this.B; await this.till(() => B.peek().phase === 'over', () => { if (B.round.t.homers < 18) this.swing(0.07, -0.02); else this.swing(0.6, 0); }, 240); this.note(B.round.score, document.querySelector('.result')?.textContent); },
-    frame() {} },
+    frame() {},
+    // The game's own view of the card, slowly nearer.
+    camera(t) { const C = sim.stage.camera; if (!this.c0) { const d = C.getWorldDirection(C.position.clone()), p = C.position; this.c0 = [[p.x, p.y, p.z], [d.x, d.y, d.z], C.fov]; } const [p, d, fov] = this.c0, k = 0.28 * t, q = p.map((v, i) => v + d[i] * k); this.see(q, q.map((v, i) => v + d[i] * 6), fov); } },
 ];
