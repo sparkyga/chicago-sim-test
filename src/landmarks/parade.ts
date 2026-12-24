@@ -159,6 +159,8 @@ export class Parade {
     const reach = hypot(P.x - T.p[T.p.length - 1].x, P.z - T.p[T.p.length - 1].z), h = T.at(b.head, this.aim), away = hypot(P.x - h.x, P.z - h.z);
     // Lights: they stop at a red one, whoever has gone ahead.
     let stop = Infinity, red = -1; { const p = T.p; for (let i = T.find(b.head, h.i) + 1; i < p.length && p[i].s < b.head + 7; i++) if (p[i].cross >= 0 && p[i].cross !== p[i - 1].cross && p[i].s > b.head + 0.1) { if (!this.walk(p[i].cross, this.red >= 0 ? 5 : 3)) { stop = p[i].s - 0.55; red = p[i].cross; } break; } }
+    // And for a car that stands in the way; not for ever, if it waits for them as well.
+    { const d = this.car(b, h.i); this.patience = d < Infinity ? this.patience + dt : max(0, this.patience - 2 * dt); if (this.patience > 12) this.patience = 30; if (d < Infinity && this.patience < 12) stop = min(stop, b.head + d - 1); }
     const gap = T.gapAfter(b.head, h.i) - 0.35, goal = T.end + reach - GAP, limit = min(goal, stop, gap), left = limit - b.head;
     if (!this.going && left > (stop < goal || gap < goal ? 0.35 : 0.75) && (Math.floor(m.b) !== this.count || !this.heard)) this.going = true; this.count = Math.floor(m.b); if (this.going && left < 0.06) this.going = false;
     const want = this.going ? min(3.9, sqrt(max(0, 2 * 2.2 * left)), max(0.7, min(v, 3.7)) + max(0, goal - b.head) * 0.7) : 0;
@@ -182,6 +184,13 @@ export class Parade {
     if (!this.done) { const S = SEAT, d = hypot(P.x - S.x, P.z - S.z); if (d < 15 && hypot(h.x - S.x, h.z - S.z) < 24 && this.pearl.who) { this.arrive(); return; } }
     this.meet(P.x, P.z, h.i);
     if (this.still > 1.6 && v < 0.2 && away < 6 && !waits && !g.act) g.prompts.offer({ label: this.done ? 'Let them go' : 'Send them home', dist: 3.4, act: () => { if (this.done) this.enter('bow'); else { this.say(0, W.BACK); this.enter('stand'); this.homeward = true; b.march.quiet(); } } });
+  }
+  private patience = 0; private ahead = spot();
+  /** Metres to the next car, or something else that moves about, across the way of any of the three files; infinity if there is none within a few steps. */
+  private car(b: Band, near: number) {
+    const K = this.g.world.collision, h = this.aim; if (!K.moving.some((q) => q.maxX - q.minX + q.maxZ - q.minZ > 3.5 && h.x > q.minX - 4 && h.x < q.maxX + 4 && h.z > q.minZ - 4 && h.z < q.maxZ + 4)) return Infinity;
+    this.ahead.i = near; for (const d of [0.5, 1, 1.5, 2, 2.5, 3]) { if (b.head + d > b.trail.end) break; const a = b.trail.at(b.head + d, this.ahead); for (const o of [0, a.r, -a.l]) { const x = a.x - a.tz * o, z = a.z + a.tx * o; for (const q of K.moving) if (q.maxX - q.minX + q.maxZ - q.minZ > 3.5 && x > q.minX - 0.4 && x < q.maxX + 0.4 && z > q.minZ - 0.4 && z < q.maxZ + 0.4 && K.tight(x, z, a.y + 0.5, a.y + 1.6, 0.35)) return d; } }
+    return Infinity;
   }
   private leapt = false; private count = 0; private homeward = false; private pulse = { at: 0, rate: 1, mark: 0 };
   private beatOf(b: number, bpm: number) { this.pulse.at = (b + 1) / 2; this.pulse.rate = bpm / 120; return this.pulse; }

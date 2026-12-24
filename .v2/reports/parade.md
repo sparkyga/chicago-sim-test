@@ -43,12 +43,13 @@ Eighteen musicians wait at the light at Fullerton and Stockton. At green all lef
 
 ## Tested
 
-- `parade`, 64 checks in thirteen parts, run in three groups, all pass on the last code, and the five scenes in `meet-shows`. `PARADE=lake,hat` runs only some parts.
+- `parade`, 67 checks in fourteen parts, run in groups, all pass on the last code, and the five scenes in `meet-shows`. `PARADE=lake,hat` runs only some parts.
 - Walking straight, 96.7 % of heels are within 40 ms of the beat; from Fullerton to the lake 98.1 %; back through the middle of the band and round tight corners 89.7 %; at a run round corners 91.4 %.
 - The whole way takes 326 s in the suite, with the route the finder gives. Hat: ten lights of ten. Ramp: up to The 606.
 - The full headless set ran once, before the last changes to steering and pace: 2,128 of 2,147 checks. It found two faults of mine, a musician who grazed a post and the jerk in the shin. Both are repaired, and `parade`, `steps` (96 of 96) and my scenes were repeated afterwards; the other suites were not.
 - **Fail on the common branch (17e170c4) without my work, too:** `benches`, `bugs`, `free`, `green`, `hawk`, `music`, `pages`, `plane`, `stations`, `visit`, and the browser suite `gestures` (`m.e.pose is not a function`). `guests` and one more check of `stations` failed once by chance and passed when repeated.
 - Browser: `walk` 7 of 7, `figures` 6 of 6, `phone` 49 of 49.
+- They stop for a car that stands in their way, twelve seconds at most, or both would wait for ever. The suite found one on the crossing at Cannon Drive.
 - Traffic, measured once and not in the suite: four crossings of Stockton, no moving car touched anybody.
 - Sound, recorded in a browser for 33 s: at most 22 sounds at once (limits 40, on phones 24), peak 0.33 (it is 2.6 dB louder since), the sharpest edges are the crashes of the cymbals. Snare strokes are 6 ms off the beat on average, 46 ms at worst, on a machine that draws in software.
 - Cost: 0.4 ms a frame in the median, 2.9 ms in the slowest hundredth, in that browser. Instruments, hats and lanterns 19,500 triangles in one draw call; together 56,000 by day and 50,000 by night in the usual view, up to 62,000 at night if all eighteen are within 8 m; five draw calls without shadows.

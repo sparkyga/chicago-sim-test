@@ -78,7 +78,8 @@ await part('gone', async () => {
 await part('lake', async () => {
   // The whole way, from the first word to the last one.
   delete D.quests.parade; delete D.counts['step:parade']; await s.go(1150, -604); await front(s); s.said.length = 0; const w = watch(s), way = await route(s, [P.x, P.z], [1657, -796]), o = { watch: w, until: () => R.state === 'lake' }; let most = 0, slow = 0, T = 0;
-  await lead(s, way, o); S.ok(R.state === 'lake', `at the lake after ${o.t.toFixed(0)} s (${P.x.toFixed(0)}, ${P.z.toFixed(0)}, ${R.state})`); const h = fine(w, 'along Fullerton and under the Drive'); S.ok(h.near > 0.95, `heels on the beat (${(h.near * 100).toFixed(1)} % of ${h.n})`); S.ok(R.tail.many === 4, `others have joined at the back (${R.tail.many})`); S.ok(tidy(), 'the player is free');
+  await lead(s, way, o); let late = 0; for (; late < 90 && R.state === 'follow'; late++) s.run(1, () => w.look()); // a car or a light may have held them up
+  S.ok(R.state === 'lake', `at the lake after ${o.t.toFixed(0)} s, the band ${late} s later (${P.x.toFixed(0)}, ${P.z.toFixed(0)}, ${R.state})`); const h = fine(w, 'along Fullerton and under the Drive'); S.ok(h.near > 0.95, `heels on the beat (${(h.near * 100).toFixed(1)} % of ${h.n})`); S.ok(R.tail.many === 4, `others have joined at the back (${R.tail.many})`); S.ok(tidy(), 'the player is free');
   s.run(30, () => { most = Math.max(most, R.phase); }); const y = R.band; S.ok(said('There was a light') && said('years late') && said('play'), 'they talk'); S.ok(R.phase === 2 && y.men.every((m) => m.there), 'and stand in a half circle, playing'); const L = y.men.map((m) => [m.p.x, m.p.z]); let close = 9; for (let i = 0; i < 18; i++) for (let j = 0; j < i; j++) close = Math.min(close, hypot(L[i][0] - L[j][0], L[i][1] - L[j][1])); S.ok(close > 0.8, `nobody in anybody else (${close.toFixed(2)} m)`);
   for (T = 0; T < 60 && R.state !== 'home'; T++) s.run(1); S.ok(R.state === 'home' && g.quests.has('parade') && said('most of them'), 'then the quest is done'); let water = 0; s.run(45, () => { for (const m of y.men) if (!m.p.hidden && s.world.surface(m.p.x, m.p.z).water) water++; }); S.ok(!water, 'on the way home nobody walks into the lake'); s.run(85); S.ok(R.state === 'none', 'and they are gone'); void slow;
   await s.go(1150, -604); s.run(2); S.ok(R.state === 'none' && !!R.plate, 'the corner is empty but for a plate');
@@ -98,6 +99,12 @@ await part('wall', async () => {
 });
 
 const b_ = (R) => R.band.men;
+await part('car', async () => {
+  // It pulls in between the player and the first rank, and stops there.
+  await at(1696, -562, 0); const b = R.band, x = P.x, z = P.z, K = s.world.collision, y = s.world.surface(x, z - 12).y, car = { rings: [[x - 2.4, z - 12.8, x + 2.4, z - 12.8, x + 2.4, z - 12, x - 2.4, z - 12]], z0: y, z1: y + 1.5, minX: x - 2.4, maxX: x + 2.4, minZ: z - 12.8, maxZ: z - 12 }, first = () => Math.min(...b.men.map((m) => m.p.z)); let there = false;
+  await lead(s, [[x, z - 20]], { until: () => { if (!there && P.z < car.minZ - 0.45) { there = true; K.moving.push(car); } return false; } }); s.run(1); S.ok(there && first() > car.maxZ + 0.15 && first() < car.maxZ + 3, `they stop in front of a car (${(first() - car.maxZ).toFixed(2)} m)`);
+  K.moving.splice(K.moving.indexOf(car), 1); s.run(6); S.ok(first() < car.minZ - 3, 'and go on when it has gone');
+});
 await part('ramp', async () => {
   // From the street at California Avenue up the ramp to the trail: always along where it rises.
   await s.go(-3088, 668); s.run(0.3); const W = s.world, way = [[-3083, 669.8]]; let y = W.floor(-3083, 669.8, 6).y; for (let i = 0; i < 110; i++) { const [x, z] = way.at(-1), l = [0, 0.25, -0.25, 0.5, -0.5].map((a) => [x + 1.5, z + a, W.floor(x + 1.5, z + a, y + 0.4).y]).filter((q) => q[2] > y - 0.3 && straight(W, x, y, z, ...[q[0], q[2], q[1]])); const best = l.sort((a, b) => b[2] - a[2] || abs(a[1] - z) - abs(b[1] - z))[0]; if (!best) break; way.push([best[0], best[1]]); y = best[2]; }
