@@ -78,7 +78,7 @@ function mixed(p: number[], d: number[]) {
 function rows(L: { a: Pack['a']; i: number; x: number; z: number }[]): RowGeo {
   const n = L.length, at = new Float32Array(n * 4), size = new Float32Array(n * 4), wall = new Uint8Array(n * 4), roof = new Uint8Array(n * 4), kind = new Uint8Array(n);
   L.forEach(({ a, i, x, z }, k) => {
-    const st = a.rs[i], sd = a.rd[i], f = buildingColor(st, sd), e = sideColor(st, sd, f), l = a.rl[i] * 0.01, lots = Math.max(1, Math.round((l * 2) / 7.62));
+    const st = a.rs[i], sd = a.rd[i], f = buildingColor(st, sd % 251, (sd * 977) & 0xffff, sd), e = sideColor(st, sd, f), l = a.rl[i] * 0.01, lots = Math.max(1, Math.round((l * 2) / 7.62));
     at.set([a.rx[i] * 0.02 + x, a.ry[i] * 0.01 - 1.4, a.rz[i] * 0.02 + z, (a.ra[i] / 256) * Math.PI], k * 4); size.set([l, a.rw[i] * 0.01, a.rh[i] * 0.1 + 1.4, lots], k * 4);
     wall.set([...f.map((q, c) => (q + e[c]) / 2), sd], k * 4); roof.set([...roofColor(st, sd), a.rp[i]], k * 4);
     kind[k] = st;

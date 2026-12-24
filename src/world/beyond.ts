@@ -180,7 +180,7 @@ export class Beyond {
   private async fetch(p: Patch) {
     p.state = 'asked';
     try {
-      const r = await this.job<{ boxes: BoxGeo; trees: { pos?: Float32Array; dat?: Float32Array } }>({ type: 'far', url: new URL(`${this.world.base}/beyond/${p.url}`, location.href).href });
+      const r = await this.job<{ boxes: BoxGeo; trees: { pos?: Float32Array; dat?: Float32Array } }>({ type: 'far', url: new URL(`${this.world.base}/beyond/${p.url}`, location.href).href, looks: new URL(`${this.world.base}/houses.bin`, location.href).href });
       const houses = this.add(this.world.farHouses(r.boxes), p.x, 0, p.z), trees = r.trees.pos ? this.add(this.world.farTreeMesh(r.trees.pos, r.trees.dat!, p.half), p.x, 0, p.z) : null;
       p.own = { houses, trees, n: (r.trees.pos?.length ?? 0) / 4 };
       p.state = 'there';
