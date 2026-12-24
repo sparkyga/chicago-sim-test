@@ -56,6 +56,4 @@ export function medal(n: number, size = 34) {
   return s;
 }
 
-const MILE = 1609.34, FT = 3.28084;
-/** "450 ft", "1.2 mi" */
-export const far = (m: number) => (m < 160 ? `${Math.round((m * FT) / 10) * 10} ft` : `${(m / MILE).toFixed(1)} mi`);
+export { far } from '../game/finder';

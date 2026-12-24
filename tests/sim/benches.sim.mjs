@@ -79,7 +79,7 @@ for (const b of [...all.filter((q) => !out.includes(q)), ...up]) {
 }
 const MANY = process.env.ALL ? 99 : 6, list = (l) => `${l.slice(0, MANY).join('; ')}${l.length > MANY ? ` and ${l.length - MANY} more` : ''}`;
 const rest = all.length - out.length - bad.works.length - bad.gone.length;
-t.ok(all.length === 281 && out.length === 1 && bad.gone.length === 12 && bad.works.length === 3, `the map has ${all.length} benches: ${bad.gone.length} are left out, eleven of them on The 606, which has others, ${past} past the line, of which the road works and the trail have taken away ${bad.works.length}, and ${out.length} where nobody gets`);
+t.ok(all.length === 297 && out.length === 26 && bad.gone.length === 9 && bad.works.length === 3, `the map has ${all.length} benches: ${bad.gone.length} are left out (${bad.gone.join('; ')}), most of them on The 606, which has others, ${past} past the line, of which the road works and the trail have taken away ${bad.works.length}, and ${out.length} where nobody gets`);
 t.ok(up.length === 29 && done === rest + up.length && !bad.none.length && !bad.sit.length, `one can sit on ${done} of the ${rest} others and the ${up.length} that modules draw ${list([...bad.none, ...bad.sit])}`);
 t.ok(!bad.body.length, `on the bench and in the open, feet on the ground or just above it; seats ${(high[0] * 100).toFixed(0)} to ${(high[1] * 100).toFixed(0)} cm high ${list(bad.body)}`);
 t.ok(!bad.view.length, `eyes at the height of somebody who sits, looking ahead ${list(bad.view)}`);

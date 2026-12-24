@@ -1,20 +1,29 @@
 import { audio } from '../../core/audio';
-import { chicagoHour } from '../../core/clock';
+import { chicagoDay, chicagoHour } from '../../core/clock';
 import type { Game } from '../../game/game';
 import { U } from '../../render/materials';
 import type { Prism } from '../../world/collision';
+import { CARS, PAINT } from '../../world/palette';
 import { Fleet, RIDER } from './cars';
-import { CLOSED, shutIn, type Shut } from './closed';
+import { BARS, CLOSED, shutIn, type Shut } from './closed';
 import { cold, report } from './cold';
-import { BIKE, Net, RAMP, THROUGH, WALK, at } from './net';
+import { BIKE, FAST, Net, THROUGH, WALK, at, type BusStop } from './net';
 import { pave } from './plates';
+import { gantries, NameSigns } from './signs';
 import { BUS, CYCLE, SEDAN, SUV, TAXI, Traffic, VAN, type Car, type Obstacle } from './traffic';
-import { FAR, Walkers, type You } from './walkers';
+import { FAR, IN_THE_WAY, Walkers, type You } from './walkers';
 
-/** Cars live within REACH metres of the player and are gone EDGE metres farther out. */
-const REACH = 330, EDGE = 48;
-const PAINTS = [0xe9e8e4, 0xe9e8e4, 0x23262b, 0x23262b, 0x8d9297, 0xc4c8cb, 0xc4c8cb, 0x5a6068, 0x5a6068, 0x7d1f22, 0x23436b, 0x3a4d42, 0xb9ad96, 0xa33d2a, 0x2f5f86];
-const HEIGHT = [1.43, 1.72, 2.05, 1.5, 3.1, 1.7];
+/** Cars live within REACH metres of the player, on fast roads within WIDE metres, and are gone EDGE metres farther out. */
+const REACH = 330, WIDE = 470, EDGE = 48;
+/** At most this many on the fast roads, and on phones. */
+const STREAM = 150, STREAM_PHONE = 60;
+/** Wrigley Field. */
+const PARK: [number, number] = [-330, -3120];
+/** By the hour: how busy the streets are, how many cars there are on a kilometre of a fast lane, and how fast those go. On weekdays, then on weekends. */
+const DAY: [until: number, streets: number, fast: number, flow: number][][] = [
+  [[5, 0.3, 3, 1], [6.3, 0.6, 10, 0.98], [9.5, 1.2, 21, 0.6], [14.5, 1, 14, 0.88], [18.8, 1.25, 23, 0.55], [21, 0.9, 13, 0.92], [23, 0.65, 8, 0.97], [24, 0.45, 5, 1]],
+  [[2, 0.5, 6, 1], [6.5, 0.25, 3, 1], [9.5, 0.6, 8, 0.97], [12, 1, 13, 0.9], [19, 1.1, 16, 0.84], [23, 0.95, 11, 0.93], [24, 0.7, 8, 0.97]],
+];
 
 /** Traffic and people on foot around the player: how many, where they come from, and what the player notices of them. */
 export class StreetLife {
@@ -24,24 +33,33 @@ export class StreetLife {
   traffic: Traffic | null = null;
   walkers: Walkers | null = null;
   private fleet: Fleet | null = null;
-  /** Lanes near the player with their share of the traffic, as running totals. Bicycles and fast roads are counted apart. */
-  private lanes: { track: Int32Array; sum: Float64Array; n: number }[] = [0, 1, 2].map(() => ({ track: new Int32Array(0), sum: new Float64Array(0), n: 0 }));
-  private size = [0, 0, 0];
-  /** Lanes of fast roads that come in at the edge of the map. */
-  private gates: number[] = [];
-  private want = [0, 0, 0];
+  private names: NameSigns | null = null;
+  /** Lanes near the player with their share of the traffic, as running totals: streets, then bicycles. */
+  private lanes: { track: Int32Array; sum: Float64Array; n: number }[] = [0, 1].map(() => ({ track: new Int32Array(0), sum: new Float64Array(0), n: 0 }));
+  private size = [0, 0];
+  private want = [0, 0];
+  /** Pieces of fast lanes within reach, from a to b, whether cars come in at a or leave at b, and the space the next one at either end keeps. */
+  private streams: { track: number; a: number; b: number; from: boolean; to: boolean; gap: [number, number] }[] = [];
+  private turn = 0;
+  /** Metres between two cars of a fast lane. */
+  private space = 70;
+  private kept = new Map<number, [number, number]>();
   private at: [number, number] = [1e9, 1e9];
   private last: [number, number] = [1e9, 1e9];
   private sinceLook = 0;
   private level = -1;
   private hour = 12; private cold = false;
   private boxes = new Map<Car, Prism>(); private solid = new Set<Prism>(); private bodies = new Set<Prism>();
+  /** The player has just come here: people may stand where they can be seen. */
+  private jumped = false;
   private quiet = 0;
   private rumble = 0;
   private passed = new WeakMap<Car, number>();
   private pool: Obstacle[] = [];
   /** Sidewalks near the player with running totals of how busy they are, and how many people should be about. */
   private paths = { walk: [] as number[], sum: [] as number[], total: 0 };
+  /** 1 around the ballpark in the hours before and after a game. */
+  private game = 0;
   private crowd = 0; private mood = 1; private luck = 0.5; private moodT = 0;
   /** People there should be on foot right now. */
   private get few() { return Math.floor(this.crowd * this.mood + this.luck); }
@@ -60,17 +78,22 @@ export class StreetLife {
       g.stage.scene.add(this.fleet.root, this.walkers.people.root);
       g.onEmote.push((id) => { if (id === 'wave') this.walkers!.greet(g.player.x, g.player.z); });
       pave(g, net);
+      gantries(g, net);
+      this.names = new NameSigns(g);
+      g.stage.scene.add(this.names.mesh);
     }).catch((e) => console.error('street life:', e));
   }
   get ready() { return !!this.net; }
   /** Phones get half of everything. */
   private get share() { return (this.g.input.touch ? 0.5 : 1) * [0, 1, 1.7][this.g.settings.life]; }
   get reach() { const P = this.g.player; return (this.g.input.touch ? 270 : REACH) + Math.min(150, Math.max(0, P.y - 40) * 0.8); }
+  get wide() { return this.reach + (this.g.input.touch ? 60 : WIDE - REACH); }
 
   update(dt: number) {
     const { g, net, traffic: T, fleet, walkers: F } = this;
     if (!net || !T || !fleet || !F) return;
     const t0 = performance.now(), P = g.player, life = g.settings.life;
+    this.names?.update();
     fleet.root.visible = F.people.root.visible = life > 0;
     if (!life) { if (this.level) { T.clear(); F.clear(); this.boxes.clear(); this.solids(); } this.level = 0; return; }
     if (!g.settled) { this.last = [1e9, 1e9]; return; }
@@ -80,8 +103,10 @@ export class StreetLife {
     T.time = U.uTime.value;
     if (this.boxed !== CLOSED.box) this.close();
     g.stage.camera.updateMatrixWorld();
+    this.jumped = changed;
+    if (jump) { T.clear(); F.clear(); this.boxes.clear(); }
     if ((this.sinceLook += dt) > 1 || changed || Math.hypot(P.x - this.at[0], P.z - this.at[1]) > 30) this.look();
-    if (changed) { if (jump) { T.clear(); F.clear(); this.boxes.clear(); } this.trim(true); while (F.all.length > this.few) F.remove(F.all[F.all.length - 1]); this.fill(); }
+    if (changed) { this.trim(true); while (F.strolling > this.few) F.remove(F.all[F.all.length - 1]); this.fill(); }
     const v = g.garage.riding ? g.garage.def! : null, you = this.you;
     you.x = P.x; you.y = P.y; you.z = P.z; you.r = v && v.kind !== 'pack' ? v.r + 0.3 : 0.34;
     if (dt > 0) {
@@ -94,8 +119,8 @@ export class StreetLife {
     }
     this.solids();
     F.draw(g.stage.camera.position, you);
-    const R = this.reach + EDGE, x = P.x, z = P.z;
-    fleet.draw(T.cars, g.stage.camera, (c) => Math.max(0.01, Math.min(T.whole(c), (R - Math.hypot(c.x - x, c.z - z)) / 34)));
+    const R = this.reach + EDGE, F1 = this.wide + EDGE, x = P.x, z = P.z;
+    fleet.draw(T.cars, g.stage.camera, (c) => Math.max(0.01, Math.min(T.whole(c), ((c.far ? F1 : R) - Math.hypot(c.x - x, c.z - z)) / 34)));
     this.ms = performance.now() - t0;
   }
 
@@ -124,33 +149,58 @@ export class StreetLife {
     this.hour = chicagoHour(C.time);
     const w = report(g);
     this.cold = cold(g);
-    N.near(P.x, P.z, R, this.near);
+    const F = this.wide + EDGE - 8;
+    N.near(P.x, P.z, F, this.near);
     const L = this.lanes, big = this.near.length * 8 + 8;
     for (const l of L) { if (l.track.length < big) { l.track = new Int32Array(big * 2); l.sum = new Float64Array(big * 2); } l.n = 0; }
-    this.size = [0, 0, 0];
-    this.gates.length = 0;
+    this.size = [0, 0];
+    this.streams.length = 0;
+    let fast = 0;
     for (const l of this.near) for (const w of [l * 2, l * 2 + 1]) {
       const a = N.first(w);
       if (a < 0 || N.shut[w] || this.traffic!.shut.has(w)) continue;
       const kind = N.kind[l], Q = N.path(a), step = 24;
+      if (kind === FAST) {
+        for (let t = a; t < a + N.count(w); t++) {
+          if (N.sort[t] !== THROUGH || N.dead[t]) continue;
+          const q = N.path(t);
+          let s0 = -1;
+          for (let s = 0; ; s = Math.min(q.len, s + 12)) {
+            at(q, s, spot);
+            const near = Math.hypot(spot[0] - P.x, spot[1] - P.z) < F, end = s >= q.len;
+            if (near && s0 < 0) s0 = s;
+            if (s0 >= 0 && (!near || end)) {
+              if (s - s0 > 24) { fast += s - s0; this.streams.push({ track: t, a: s0, b: s, from: s0 > 0 || this.traffic!.gate(w), to: !end, gap: this.kept.get(t) ?? [0, 0] }); }
+              s0 = -1;
+            }
+            if (end) break;
+          }
+        }
+        continue;
+      }
       let inside = 0;
       for (let s = step / 2; s < Q.len + step / 2; s += step) { at(Q, Math.min(s, Q.len), spot); if (Math.hypot(spot[0] - P.x, spot[1] - P.z) < R) inside += Math.min(step, Q.len); }
       if (!inside) continue;
       for (let t = a; t < a + N.count(w); t++) {
         const bike = N.sort[t] === BIKE;
         if ((!bike && N.sort[t] !== THROUGH) || N.dead[t]) continue;
-        const k = bike ? 2 : kind <= RAMP ? 1 : 0, q = bike ? (N.painted[t] ? inside : inside * 0.02) : inside * Traffic.load(kind) * (k === 0 && N.base[t] ? 0.6 : 1), o = L[k];
+        const k = bike ? 1 : 0, q = bike ? (N.painted[t] ? inside : inside * 0.02) : inside * Traffic.load(kind) * (N.base[t] ? 0.6 : 1), o = L[k];
         this.size[k] += q;
-        if (k === 1 && this.traffic!.gate(w)) { at(Q, 0, spot); if (Math.hypot(spot[0] - P.x, spot[1] - P.z) < R) this.gates.push(t); }
         o.track[o.n] = t; o.sum[o.n++] = this.size[k];
       }
     }
-    // Rush hours, quiet nights, and fewer bicycles in bad weather.
-    const h = this.hour, day = h < 5 ? 0.3 : h < 6.5 ? 0.55 : h < 9.5 ? 1.12 : h < 15.5 ? 1 : h < 18.5 ? 1.15 : h < 21 ? 0.85 : h < 23 ? 0.65 : 0.45, k = this.share, foul = Math.max(C.rain, C.snow);
-    const wide = R / REACH;
-    this.want[0] = Math.round(27 * wide * (1 - Math.exp(-this.size[0] / 1500)) * day * k * (1 - 0.3 * C.snow));
-    this.want[1] = Math.round(Math.min(62 * wide, this.size[1] * 0.029) * day * k);
-    this.want[2] = Math.round(Math.min(5, this.size[2] / 330) * k * (h < 6 || h > 21 ? 0.35 : 1) * (this.cold ? 0.4 : 1) * (1 - 0.8 * foul));
+    this.kept.clear();
+    for (const q of this.streams) this.kept.set(q.track, q.gap);
+    // Rush hours, quiet nights, weekends, a crowd before and after a game, and fewer bicycles in bad weather.
+    const h = this.hour, day = chicagoDay(C.time), D = DAY[day === 0 || day === 6 ? 1 : 0].find((q) => h < q[0])!, k = this.share, foul = Math.max(C.rain, C.snow), wide = R / REACH;
+    this.game = game(g) * Math.max(0, 1 - Math.max(0, Math.hypot(P.x - PARK[0], P.z - PARK[1]) - 350) / 500);
+    const T = this.traffic!, slow = 1 - 0.18 * C.rain - 0.35 * Math.max(C.snow, C.snowCover);
+    this.want[0] = Math.round(42 * wide * (1 - Math.exp(-this.size[0] / 1500)) * D[1] * k * (1 - 0.3 * C.snow) * (1 + 0.4 * this.game));
+    this.want[1] = Math.round(Math.min(6, this.size[1] / 300) * k * (h < 6 || h > 21 ? 0.35 : 1) * (this.cold ? 0.4 : 1) * (1 - 0.8 * foul));
+    const cars = Math.min((this.g.input.touch ? STREAM_PHONE : STREAM) * Math.min(1.3, k), (fast * D[2] * Math.min(1.25, k)) / 1000);
+    this.space = cars > 1 ? fast / cars : 1e9;
+    T.flow = D[3] * slow;
+    T.errands = h > 7 && h < 20 ? 0.5 : 0.12;
 
     // People: shops bring them, night and bad weather keep them at home.
     const W = this.paths, near = 120;
@@ -167,19 +217,37 @@ export class StreetLife {
     }
     W.walk.length = W.sum.length = n;
     const awake = h < 5 ? 0.12 : h < 7 ? 0.5 : h < 21 ? 1 : h < 23 ? 0.6 : 0.35, frost = w && w.temp < 25 ? 0.6 : 1;
-    this.crowd = 7 * (1 - Math.exp(-Math.max(0, local - 55) / 640)) * (1 + (FAR - near) / near * 0.8) * awake * frost * (1 - 0.55 * C.rain) * (1 - 0.5 * C.snow) * this.share;
-    this.walkers!.cold = this.cold;
-    this.walkers!.posts = g.locals.list.filter((l) => Math.abs(l.x - P.x) < FAR && Math.abs(l.z - P.z) < FAR && g.locals.figure(l));
+    this.crowd = (1.6 * Math.min(1, local / 90) + 19 * (1 - Math.exp(-Math.max(0, local - 55) / 800))) * (1 + (FAR - near) / near * 0.8) * awake * frost * (1 - 0.55 * C.rain) * (1 - 0.5 * C.snow) * (1 + 1.6 * this.game) * this.share;
+    const F2 = this.walkers!, calls: { b: BusStop; hx: number; hz: number }[] = [];
+    F2.cold = this.cold; F2.around = W.walk;
+    F2.mild = !this.cold && C.rain < 0.1 && h > 7 && h < 22; F2.open = h > 8 && h < 22;
+    F2.riders = (h < 5 ? 0.15 : h < 6.5 ? 0.6 : h < 9.5 ? 1.5 : h < 15 ? 0.9 : h < 19 ? 1.5 : h < 22 ? 0.8 : 0.4) * this.share;
+    F2.survey(P.x, P.z);
+    for (const l of this.near) for (const w of [l * 2, l * 2 + 1]) for (const b of N.stops.get(w) ?? []) {
+      if (Math.hypot(b.x - P.x, b.z - P.z) > FAR - 18) continue;
+      const Q = N.path(N.first(w)), s = Math.min(Q.len - 1, Math.max(1, b.r - Q.r[0]));
+      at(Q, s - 1, spot); const ax = spot[0], az = spot[1];
+      at(Q, s + 1, spot); const d = Math.hypot(spot[0] - ax, spot[1] - az) || 1;
+      calls.push({ b, hx: (spot[0] - ax) / d, hz: (spot[1] - az) / d });
+    }
+    F2.wait(P.x, P.z, U.uTime.value, calls, (x, z) => this.jumped || this.hidden(x, g.world.surface(x, z).y, z));
+    this.walkers!.posts = [...g.locals.list.filter((l) => Math.abs(l.x - P.x) < FAR && Math.abs(l.z - P.z) < FAR && g.locals.figure(l)), ...IN_THE_WAY];
   }
 
-  private group(c: Car) { return c.kind === CYCLE ? 2 : this.net!.kind[this.net!.way[c.track] >> 1] <= RAMP ? 1 : 0; }
-  private have() { const n = [0, 0, 0]; for (const c of this.traffic!.cars) n[this.group(c)]++; return n; }
+  /** Streets, bicycles, or 2 for fast roads. */
+  private group(c: Car) { return c.kind === CYCLE ? 1 : this.net!.kind[this.net!.way[c.track] >> 1] === FAST ? 2 : 0; }
+  private have() { const n = [0, 0, 0]; for (const c of this.traffic!.cars) { const k = this.group(c); n[k]++; if (k === 2) c.far = true; } return n; }
 
   /** Everyone at once, for a new place or a new setting. */
   private fill() {
     const n = this.have();
-    for (let k = 0; k < 3; k++) for (let tries = this.want[k] * 14; tries > 0 && n[k] < this.want[k]; tries--) if (this.spawn(k, true)) n[k]++;
-    for (let tries = 60; tries > 0 && this.walkers!.all.length < this.few; tries--) this.stroll(true);
+    for (let k = 0; k < 2; k++) for (let tries = this.want[k] * 14; tries > 0 && n[k] < this.want[k]; tries--) if (this.spawn(k, true)) n[k]++;
+    const T = this.traffic!, P = this.g.player;
+    for (const q of this.streams) for (let s = q.a + Math.random() * this.space; s < q.b; s += Math.max(12 + 21 * T.flow, this.space * (0.45 + 1.1 * Math.random()))) {
+      at(this.net!.path(q.track), s, spot);
+      if (Math.hypot(spot[0] - P.x, spot[1] - P.z) > 12) this.dress(this.someone(q.track, s));
+    }
+    for (let tries = 90; tries > 0 && this.walkers!.strolling < this.few; tries--) this.stroll(true);
   }
 
   /** Keep the numbers up, out of sight. Remove whoever is too far away. */
@@ -187,15 +255,32 @@ export class StreetLife {
     const T = this.traffic!, F = this.walkers!, P = this.g.player, R = this.reach, n = this.have();
     if ((this.moodT -= dt) < 0) { this.moodT = 25 + 30 * Math.random(); this.mood = 0.65 + 0.7 * Math.random(); this.luck = Math.random(); } // never quite the same number
     const some = this.few;
-    for (let i = F.all.length - 1; i >= 0; i--) { const w = F.all[i], d = Math.hypot(w.p.x - P.x, w.p.z - P.z); if (d > FAR || (F.all.length > some + 1 && Math.random() < 0.02 && d > 30 && !F.crossing(w) && this.hidden(w.p.x, w.p.y, w.p.z))) F.remove(w); }
-    if (F.all.length < some && Math.random() < 0.3) this.stroll(false);
+    for (let i = F.all.length - 1; i >= 0; i--) { const w = F.all[i], d = Math.hypot(w.p.x - P.x, w.p.z - P.z); if (d > FAR || (!w.way && F.strolling > some + 1 && Math.random() < 0.02 && d > 30 && !F.crossing(w) && this.hidden(w.p.x, w.p.y, w.p.z))) F.remove(w); }
+    if (F.strolling < some) { if (Math.random() < 0.5) { if (Math.random() < 0.25) F.leaveHouse(P.x, P.z, this.paths.walk, F.open && Math.random() < 0.75); } else if (Math.random() < 0.6) this.stroll(false); }
+    const F1 = this.wide;
     for (let i = T.cars.length - 1; i >= 0; i--) {
       const c = T.cars[i], d = Math.hypot(c.x - P.x, c.z - P.z);
-      if (d > R + EDGE || (c.stuck > 25 && d > 12 && this.hidden(c.x, c.y, c.z))) { T.remove(c); this.boxes.delete(c); }
+      if (d > (c.far ? F1 : R) + EDGE || (c.stuck > 25 && d > 12 && this.hidden(c.x, c.y, c.z))) { T.remove(c); this.boxes.delete(c); }
     }
-    if (n[1] < this.want[1] && this.gates.length && Math.random() < 0.9 * dt) this.dress(T.put(this.gates[Math.floor(Math.random() * this.gates.length)], 3.2, [SEDAN, SUV, VAN, TAXI][Math.floor(Math.random() * 4)]));
-    for (let k = 0; k < 3; k++) {
+    this.pour();
+    for (let k = 0; k < 2; k++) {
       if (n[k] < this.want[k]) { for (let t = Math.min(4, this.want[k] - n[k]); t > 0; t--) this.spawn(k, false); } else if (n[k] > this.want[k] + 3) this.trim(false);
+    }
+  }
+
+  /** Keep the fast roads flowing: a new car at the far ends of the lanes whenever there is space for one. */
+  private pour() {
+    const T = this.traffic!, N = this.net!, S = this.streams, some = Math.ceil(S.length / 3);
+    if (this.space > 1e6 || T.cars.length > 330) return;
+    for (let i = 0; i < some; i++) {
+      const q = S[this.turn++ % S.length], P = N.path(q.track), way = N.way[q.track];
+      for (const e of [0, 1] as const) {
+        if (!(e ? q.to : q.from)) continue;
+        const s = e ? q.b - 3 : q.a + 3.2, r = P.r[0] + s, d = N.offset(q.track, r), need = (q.gap[e] ||= this.space * (0.4 + 1.2 * Math.random()) * (e ? 1.7 : 1));
+        let free = 1e9;
+        for (const c of T.cars) if (!c.crossing && N.way[c.track] === way && Math.abs(c.d - d) < 1.7) { const g = e ? r - c.r : c.r - r; if (g > -8 && g < free) free = g; }
+        if (free > need && this.dress(this.someone(q.track, s))) q.gap[e] = 0;
+      }
     }
   }
 
@@ -207,6 +292,13 @@ export class StreetLife {
       T.remove(c); this.boxes.delete(c); n[k]--;
       if (!now) return;
     }
+  }
+
+  /** A car of some kind on a lane. */
+  private someone(track: number, s: number) {
+    const r = Math.random(), taxi = this.net!.kind[this.net!.way[track] >> 1] === FAST ? 0.97 : 0.945;
+    const [kind, body] = r < 0.33 ? [SEDAN, 0] : r < 0.68 ? [SUV, 1] : r < 0.76 ? [SEDAN, 2] : r < 0.84 ? [SUV, 3] : r < 0.9 ? [VAN, 4] : r < taxi ? [VAN, 5] : [TAXI, 0];
+    return this.traffic!.put(track, s, kind, body);
   }
 
   /** One new car, bus or bicycle. Unless `open`, only where the player cannot see it come. */
@@ -221,17 +313,16 @@ export class StreetLife {
     const [x, z] = spot, d = Math.hypot(x - P.x, z - P.z);
     if (d > R || d < (open ? 9 : 40)) return false;
     if (!open && !this.hidden(x, g.world.surface(x, z).y, z)) return false;
-    const r = Math.random();
-    let body = r < 0.44 ? SEDAN : r < 0.8 ? SUV : r < 0.93 ? VAN : TAXI;
-    if (k === 2) body = CYCLE; else if (N.route[t] && Math.random() < 0.055 && T!.cars.filter((c) => c.kind === BUS).length < 3 && !T!.cars.some((c) => c.kind === BUS && Math.hypot(c.x - x, c.z - z) < 160)) body = BUS;
-    return this.dress(T!.put(t, s, body), N.route[t]);
+    if (k === 1) return this.dress(T!.put(t, s, CYCLE));
+    const bus = N.route[t] && Math.random() < 0.09 && T!.cars.filter((c) => c.kind === BUS).length < 3 && !T!.cars.some((c) => c.kind === BUS && Math.hypot(c.x - x, c.z - z) < 160);
+    return this.dress(bus ? T!.put(t, s, BUS) : this.someone(t, s), N.route[t]);
   }
 
   /** Paint, and a rider or a route number. */
   private dress(c: Car | null, route = 0) {
     if (!c) return false;
     const body = c.kind;
-    if (body === BUS) { c.tint = 0xffffff; c.route = route; } else if (body === TAXI) c.tint = 0xf0b21a; else c.tint = PAINTS[Math.floor(Math.random() * PAINTS.length)];
+    if (body === BUS) { c.tint = 0xffffff; c.route = route; } else if (body === TAXI) c.tint = 0xf0b21a; else if (c.body === 5 && Math.random() < 0.7) c.tint = 0xe9e8e4; else c.tint = PAINT[Math.floor(Math.random() * PAINT.length)];
     if (body === CYCLE) { c.tint = [0x2f5f86, 0x7d1f22, 0x23262b, 0xe9e8e4, 0x3a7a55][Math.floor(Math.random() * 5)]; c.bodyTint = Math.floor(Math.random() * RIDER.shirts); c.skin = RIDER.shirts + Math.floor(Math.random() * RIDER.skins); }
     return true;
   }
@@ -277,6 +368,7 @@ export class StreetLife {
       for (const f of v.def.off) { const [x, z] = v.forward(f); put(x, v.y, z, v.def.r, v.vx, v.vz, true, left, left ? 0 : 3.4); } // room to swing out, should the player get off here
     }
     if (G.walking || v?.def.kind === 'pack') put(P.x, P.y, P.z, 0.36, P.vx, P.vz, true);
+    for (const [x, y, z, r] of BARS) put(x, y, z, r, 0, 0, false);
     for (const w of this.walkers!.all) if (this.walkers!.crossing(w)) put(w.p.x, w.p.y, w.p.z, 0.3, w.vx, w.vz, false);
   }
 
@@ -297,7 +389,7 @@ export class StreetLife {
       if (Math.abs(c.x - P.x) > 26 || Math.abs(c.z - P.z) > 26) continue;
       let b = this.boxes.get(c);
       if (!b) { if (this.boxes.size > 80) this.boxes.clear(); this.boxes.set(c, (b = box())); }
-      place(b, c.x, c.z, c.hx, c.hz, c.len / 2, c.hw, c.y - 0.3, c.y + HEIGHT[c.kind]);
+      place(b, c.x, c.z, c.hx, c.hz, c.len / 2, c.hw, c.y - 0.3, c.y + (c.kind === BUS ? 3.1 : c.kind === CYCLE ? 1.7 : CARS[c.body][2]));
       M.push(b); this.solid.add(b);
     }
     this.soften(this.bodies);
@@ -336,6 +428,14 @@ export class StreetLife {
     }
     if (this.rumble < 0) { this.rumble = 0.9; const l = Math.min(0.05, sum * 0.012) * muffled; if (l > 0.002) audio.hiss(210, 0.4, l, 1.3, 0, 0.8, 'lowpass', 190); }
   }
+}
+
+/** How much a home game is felt in the streets around the park: people come from two hours before it and leave three hours after the first pitch. */
+function game(g: Game) {
+  const t = g.live.data.cubs?.home;
+  if (!t) return 0;
+  const h = (g.stage.conditions.time.getTime() - t) / 3600000, k = (a: number, b: number, c: number, d: number) => Math.max(0, Math.min(1, (h - a) / (b - a), (d - h) / (d - c)));
+  return Math.max(k(-2.5, -1.2, 0.2, 0.8), k(2.5, 2.9, 3.6, 4.6));
 }
 
 const spot: [number, number] = [0, 0];

@@ -1,10 +1,9 @@
-"""Downtown beyond the south edge of the map, as distant scenery.
+"""The tall buildings of downtown, from Oak Street to Roosevelt Road, as distant scenery.
 
-Reads the raw OpenStreetMap extract (once; the cut-out is kept in data/work/skyline_osm.pkl) and writes
-public/data/skyline.bin: stacked outlines of the towers from Oak Street to Roosevelt Road, a carpet of plain
-boxes for what stands between them, and a coarse ground map with streets, parks, river and harbor walls.
-Buildings that the map itself already draws are left out, and so are the towers in HAND, which
-src/landmarks/skyline/towers.ts builds by hand over the same outlines.
+Reads what beyond_houses.py measured and writes public/data/skyline.bin: stacked outlines of every tower over TALL metres.
+Setbacks come from the parts mapped in OpenStreetMap or, where nobody drew any, from the LiDAR. The towers in HAND are built
+by hand over the same outlines in src/landmarks/skyline/towers.ts. Everything lower, the ground, the river and the harbors
+belong to build_beyond.py, which leaves out the buildings listed in data/work/skyline_ids.pkl.
 
   .venv/bin/python pipeline/build_skyline.py
 """
@@ -14,27 +13,15 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import cv2
 import numpy as np
 import shapely
 from binfmt import pack
-from common import LAKE_Z, OUT, RAW, WORK, Grid, content_polygon, ll_to_local, log
+from common import HAND, OUT, WORK, log
 
-# Cut-out in lon / lat, and the ground map in app metres (x east, z south).
-W, E, S, N = -87.6960, -87.5800, 41.8600, 41.9025
-GX, GZ, GRES, GW, GH = -3456, 1700, 6, 1450, 784
 CX, CZ, UNIT = 900, 4200, 0.25  # outlines are stored as int16 around this point
-STREET_Y = 5.2  # the land lies flat at this height
+STREET_Y = 5.2  # heights count from here
 TALL = 45
-WEST = 3350  # west of the river the carpet of blocks goes this far
-CELL, FLAT = 128, 3012  # the land is cut into cells of this size, larger ones south of FLAT where it is level
-
-HAND = {
-    "w31064573": "875 North Michigan", "w380868216": "Willis Tower", "w64594680": "Trump Tower", "w64388609": "Aon Center",
-    "w464802811": "St. Regis", "w64388666": "Two Prudential", "w64627674": "Water Tower Place", "r19385699": "Lake Point Tower",
-    "w150408224": "Lake Point Tower", "w284822929": "Marina City", "w1177923716": "Marina City", "w230613007": "Chase Tower",
-    "w210671717": "150 North Michigan", "w64398410": "Franklin Center", "w686996484": "Centennial Wheel",
-}
+AREA = (-1500, 2100, 4600, 6700)  # x from, z from, x to, z to
 
 # Wall types, as in src/landmarks/skyline/material.ts.
 PLAIN, PUNCHED, FRAME, GLASS, PIERS, RIBBON, STEEL, SLAB, LANTERN, METAL = 0, 1, 2, 3, 4, 5, 6, 7, 8, 11
@@ -82,53 +69,6 @@ ROOFCOL = {"w143830547": 0x7D8B86, "w210680523": 0x6F8F80, "w28951633": 0x7F9C8E
 PALE = [0xD8CFBF, 0xC7BFB2, 0xB9A995, 0xE0D9CC, 0xC4B49C, 0xB48A70]
 BLUE = [0x9DB8C4, 0xAEBFC6, 0x8AA6B3, 0xC2CCCE, 0x7F97A3]
 OLD = [0xB0785A, 0xC8A67C, 0x9A5F4B, 0xD4C09C, 0xC9BEA8]
-LOW = [0xA8674F, 0xB57A5E, 0xC9B697, 0xB9A78F, 0xA0705A, 0xCDBFA9, 0x9B948A, 0xD6CBB8, 0xAC7C68, 0x967063, 0xC4BCAE, 0xB18A6E]
-
-# Ground map classes. The colours are in src/landmarks/skyline/material.ts.
-BLOCK, ROAD, GREEN, SEA, RAIL, ROOF, STONE, SAND, RIVER = 1, 2, 3, 4, 5, 6, 7, 8, 9
-WIDTH = {"motorway": 13, "trunk": 13, "primary": 17, "secondary": 15, "tertiary": 12, "residential": 9, "unclassified": 9, "motorway_link": 7, "trunk_link": 7, "primary_link": 8}
-
-
-# ----------------------------------------------------------------- input ----
-def read_osm():
-    src, cache = RAW / "osm" / "Chicago.osm.pbf", WORK / "skyline_osm.pkl"
-    if cache.exists() and cache.stat().st_mtime > src.stat().st_mtime:
-        return pickle.loads(cache.read_bytes())
-    import osmium
-
-    wkb, areas, lines = osmium.geom.WKBFactory(), [], []
-    keep = ("building", "building:part", "man_made", "natural", "leisure", "landuse", "waterway", "water")
-
-    class H(osmium.SimpleHandler):
-        def way(self, w):
-            t = dict(w.tags)
-            if not ("highway" in t or "railway" in t):
-                return
-            p = [(n.lon, n.lat) for n in w.nodes if n.location.valid()]
-            if len(p) > 1 and max(q[0] for q in p) > W and min(q[0] for q in p) < E and max(q[1] for q in p) > S and min(q[1] for q in p) < N:
-                lines.append((shapely.LineString(p), t))
-
-        def area(self, a):
-            t = dict(a.tags)
-            if not any(k in t for k in keep):
-                return
-            try:
-                g = shapely.from_wkb(wkb.create_multipolygon(a))
-            except Exception:  # noqa: BLE001 - broken outlines are skipped
-                return
-            if g.intersects(shapely.box(W, S, E, N)):
-                areas.append((("w" if a.from_way() else "r") + str(a.orig_id()), g, t))
-
-    H().apply_file(str(src), locations=True, idx="flex_mem")
-
-    def proj(c):
-        x, y = ll_to_local(c[:, 0], c[:, 1])
-        return np.stack([x, y], 1)
-
-    out = {"areas": [(i, shapely.transform(g, proj), t) for i, g, t in areas], "lines": [(shapely.transform(g, proj), t) for g, t in lines]}
-    cache.write_bytes(pickle.dumps(out, protocol=5))
-    return out
-
 
 def num(s):
     m = re.match(r"\s*([\d.]+)\s*('|ft)?", str(s or ""))
@@ -147,38 +87,6 @@ def colour(t):
 
 def polys(g, least=1.0):
     return [p for p in getattr(g, "geoms", [g]) if p.geom_type == "Polygon" and p.area >= least]
-
-
-# ------------------------------------------------------------- buildings ----
-class Lidar:
-    """Roof heights for the first streets beyond the map, where the scan still reaches."""
-
-    def __init__(self):
-        import json
-
-        ras = WORK / "ras"
-        self.g = json.loads((ras / "grid.json").read_text())
-        self.b = np.load(ras / "bmax.npy", mmap_mode="r")
-        x0, y1, res = np.load(WORK / "dem_meta.npy")
-        self.dem = Grid(np.load(WORK / "dem.npy", mmap_mode="r"), x0, y1, res)
-
-    def __call__(self, p):
-        g = self.g
-        a, b, c, d = p.bounds
-        if b < -2600 or c - a > 200:
-            return 0
-        X, Y = np.meshgrid(np.arange(a, c, 1.0), np.arange(b, d, 1.0))
-        X, Y = X.ravel(), Y.ravel()
-        m = shapely.contains_xy(p.buffer(-0.5), X, Y)
-        if m.sum() < 12:
-            return 0
-        X, Y = X[m], Y[m]
-        z = self.b[np.clip(((g["y1"] - Y) / g["res"]).astype(int), 0, g["h"] - 1), np.clip(((X - g["x0"]) / g["res"]).astype(int), 0, g["w"] - 1)]
-        ok = z > -1e8
-        if ok.mean() < 0.4:
-            return 0
-        h = float(np.median(z[ok])) - LAKE_Z - float(self.dem.bilinear(p.centroid.x, p.centroid.y))
-        return h if 2 < h < 120 else 0
 
 
 def stack(poly, h, parts):
@@ -213,80 +121,62 @@ def stack(poly, h, parts):
     return res
 
 
-def rows_of(gs):
-    """Houses that stand wall to wall or nearly so, as a few long blocks: [(outline, share of it that is built)]."""
-    u = shapely.union_all([g.buffer(1.7, join_style="mitre") for g in gs]).buffer(-1.7, join_style="mitre")
-
-    def split(p, depth=0):
-        r = p.minimum_rotated_rectangle
-        if p.area / r.area > 0.62 or p.area < 260 or depth > 7:
-            return [p]
-        e = np.array(r.exterior.coords)
-        a = max(e[1] - e[0], e[2] - e[1], key=lambda v: np.hypot(*v))
-        a, c = a / np.hypot(*a), np.array(r.centroid.coords[0])
-        t = np.array([-a[1], a[0]]) * 1e4
-        half = shapely.Polygon([c - t, c + t, c + t - a * 1e4, c - t - a * 1e4])
-        return [w for q in (p.intersection(half), p.difference(half)) for k in polys(q, 60) for w in split(k, depth + 1)]
-
-    return [q for p in polys(u, 60) for q in split(p)]
+def seen(b):
+    """The steps the laser saw, from the ground up: [(outline, bottom, top)]."""
+    out = []
+    for ps, lo, hi in b["parts"]:
+        a, c = 0 if lo is None else lo - b["gmed"], hi - b["gmed"]
+        if c - a > 2:
+            out += [(p, a, c) for p in ps if p.area > 14]
+    return out
 
 
 def main():
-    osm = read_osm()
-    log("areas", len(osm["areas"]), "lines", len(osm["lines"]))
-    have = pickle.loads((WORK / "buildings2.pkl").read_bytes())
-    drawn = {str(b["id"]) for b in have}
-    region = content_polygon()
-    lidar = Lidar()
+    osm = pickle.loads((WORK / "beyond_osm.pkl").read_bytes())
+    B = pickle.loads((WORK / "beyond_bld.pkl").read_bytes())
     parts = [(i, g, t) for i, g, t in osm["areas"] if "building:part" in t]
     ptree = shapely.STRtree([g for _i, g, _t in parts])
-    hand = shapely.union_all([g for i, g, _t in osm["areas"] if i in HAND]).buffer(1)
-    slabs, low, seen = [], [], []
-
-    todo = [(i, g, t) for i, g, t in osm["areas"] if t.get("building") not in (None, "no", "roof", "construction") and i not in HAND and i not in drawn and not region.intersects(g)]
-    todo.sort(key=lambda q: -q[1].area)
-    geo = [g for _i, g, _t in todo]
-    tree = shapely.STRtree(geo)
-    for k, (i, g, t) in enumerate(todo):
-        x, z = g.centroid.x, -g.centroid.y
-        if hand.contains(g.centroid) or not (-3450 < x < 5200 and z < 6350) or t.get("location") == "underground":
-            continue
-        # An outline inside a larger building is a part of it that somebody mapped as a building.
-        if any(o < k and todo[o][0] in LOOK for o in tree.query(g.centroid, predicate="intersects")):
+    slabs, ids, how = [], set(), {"mapped": 0, "laser": 0, "plain": 0}
+    for b in B:
+        i, g, t, c = b["id"], b["poly"], b["tags"], b["poly"].centroid
+        if not (AREA[0] < c.x < AREA[2] and AREA[1] < -c.y < AREA[3]) or i in HAND:
             continue
         sub = [(parts[q][1], parts[q][2]) for q in ptree.query(g.buffer(1), predicate="intersects") if parts[q][0] != i and parts[q][1].intersection(g.buffer(1)).area > 0.6 * parts[q][1].area]
         h = height(t)
         top = max([h] + [height(u) for _g, u in sub])
-        seed = int(re.sub(r"\D", "", i)) % 251
-        if top < TALL:
-            h = lidar(g) or top or (3.4 if g.area < 70 else 8 if g.area < 200 else 10 if g.area < 700 else 13)
-            low.append((g, h, seed, colour(t)))
+        laser = b["h"] if b["seen"] else 0
+        if max(top, laser) < TALL or top and laser and laser < 30 and top < TALL * 1.3:
             continue
+        seed = int(re.sub(r"\D", "", i)) % 251
         st, col, tip = PLAIN, 0, 0
         if i in LOOK:
             st, col, *r = LOOK[i]
             tip = r[0] if r else 0
         else:
-            mat, year, c = t.get("building:material", ""), num(t.get("start_date")), colour(t)
+            mat, year, c = t.get("building:material", ""), b["year"] or num(t.get("start_date")), colour(t)
             r = seed / 251
             st = GLASS if mat == "glass" or year > 2003 else PUNCHED if 0 < year < 1945 or mat in ("brick", "limestone", "stone") else FRAME if r < 0.55 else GLASS if r < 0.72 else PIERS if r < 0.86 else PUNCHED
             col = c or (BLUE if st == GLASS else OLD if st == PUNCHED else PALE)[seed % 5]
-        s = stack(g, top if not sub else h, sub)
-        hi = max(b for _p, _a, b in s)
-        for p, a, b in s:
-            crown = i == "w147350208" and a >= 274  # the lit glass cylinders on 311 South Wacker
-            mast = p.area < 45 and b - a > 9
-            slabs.append((p, a, b, LANTERN if crown else METAL if mast else st, 0xF4F6EE if crown else 0xD4D6D4 if mast else col, seed, tip if b == hi else 0, ROOFCOL.get(i, 0)))
-        seen.append((top, t.get("name")))
-    log("towers", len(seen), "slabs", len(slabs), "low buildings", len(low))
-
-    # ------------------------------------------------------------ outlines --
+        if len(sub) > 1:
+            s, k = stack(g, h if h else 0, sub), "mapped"
+        elif laser and (not top or abs(laser - top) < 0.18 * top + 6):  # finished before 2017, and both sources agree
+            s, k = seen(b), "laser"
+        else:
+            s, k = stack(g, top or laser, sub), "plain"
+        if not s:
+            continue
+        how[k] += 1
+        ids.add(i)
+        hi = max(q[2] for q in s)
+        for p, lo, up in s:
+            crown = i == "w147350208" and lo >= 274  # the lit glass cylinders on 311 South Wacker
+            mast = p.area < 45 and up - lo > 9
+            slabs.append((p, lo, up, LANTERN if crown else METAL if mast else st, 0xF4F6EE if crown else 0xD4D6D4 if mast else col, seed, tip if up == hi else 0, ROOFCOL.get(i, 0)))
+    (WORK / "skyline_ids.pkl").write_bytes(pickle.dumps(ids))
     xy, rn, y0, y1, st, rgb, sd, tip, tcol = [], [], [], [], [], [], [], [], []
     tri = 0
-
-    def put(p, a, b, style, col, seed, tp=0, tc=0, tol=1.0):
-        nonlocal tri
-        q = p.simplify(tol)
+    for p, a, b, style, col, seed, tp, tc in slabs:
+        q = p.simplify(0.8 if b - a > 30 else 1.4)
         if q.is_empty or q.geom_type != "Polygon":
             q = p
         c = np.array(shapely.orient_polygons(shapely.Polygon(q.exterior)).exterior.coords)[:-1]
@@ -297,126 +187,12 @@ def main():
         rgb.append([(col >> s) & 255 for s in (16, 8, 0)]); sd.append(seed); tip.append(tp)
         tcol.append([(tc >> s) & 255 for s in (16, 8, 0)])
         tri += len(c) * (3 if tp else 2) + (0 if tp else len(c) - 2)
-
-    for p, a, b, style, col, seed, tp, tc in slabs:
-        put(p, a, b, style, col, seed, tp, tc, 0.8 if b - a > 30 else 1.6)
-    towers = tri
-    # Larger low buildings keep their outline, small ones become boxes, the smallest are only painted on the ground.
-    box, paint, west = [], [], []
-
-    def block(g, h, seed):
-        r = g.minimum_rotated_rectangle
-        e = np.array(r.exterior.coords)
-        u, v = e[1] - e[0], e[2] - e[1]
-        lu, lv = np.hypot(*u), np.hypot(*v)
-        f = np.sqrt(max(0.45, g.area / r.area))
-        box.append((r.centroid.x, -r.centroid.y, lu * f / 2, lv * f / 2, np.arctan2(u[1], u[0]) % np.pi, h, seed % len(LOW), seed))
-
-    for g, h, seed, c in low:
-        x, z = g.centroid.x, -g.centroid.y
-        near = z < 3450 and x > -350  # what the beach, the rooftops and a jetpack look down on
-        paint.append((g, seed))
-        if near and (h > 17 or g.area > 1500) or h > 30 and x > -1200 or z < 4700 and x > 300 and g.area > 3500:
-            put(max(polys(g), key=lambda q: q.area), 0, h, PUNCHED if h > 9 else PLAIN, c or LOW[seed % len(LOW)], seed, tol=2.2)
-        elif near and g.area > 60 or z < 4700 and x > -350 and h > 11 and g.area > 330:
-            block(g, h, seed)
-        elif x <= -350 and z < WEST and g.area > 45:
-            west.append((g, h))
-    # West of the river there are thousands of houses: whole rows become one block.
-    tall_w = shapely.STRtree([g for g, _h in west])
-    for n, p in enumerate(rows_of([g for g, _h in west])):
-        k = tall_w.query(p, predicate="intersects")
-        w = [west[i][0].area for i in k]
-        block(p, float(np.average([west[i][1] for i in k], weights=w)) if len(k) else 8, (n * 37) % 251)
-    log("outlines", len(rn), "triangles", tri, f"(towers {towers})", "boxes", len(box), "triangles", len(box) * 10)
-
-    # ---------------------------------------------------------------- land --
-    water = [g for _i, g, t in osm["areas"] if (t.get("natural") == "water" or t.get("waterway") == "riverbank" or t.get("water") in ("river", "lake", "canal", "harbour")) and "building" not in t and t.get("intermittent") != "yes"]
-    ways = pickle.loads((WORK / "lake_ways.pkl").read_bytes())
-    shore = [shapely.LineString(np.stack(ll_to_local([q[0] for q in p], [q[1] for q in p]), 1)) for _i, p, _t in ways if len(p) > 1]
-    frame = shapely.box(GX, -(GZ + GH * GRES), GX + GW * GRES, -GZ)
-    cells = [c for c in shapely.polygonize([shapely.node(shapely.union_all([*[s.intersection(frame.buffer(500)) for s in shore], frame.buffer(400).exterior]))]).geoms]
-    lake = shapely.union_all([c for c in cells if c.contains(shapely.Point(5000, -5000))])
-    river = shapely.union_all([g for g in water if g.area > 1500 and g.area < 3e6 and not g.contains(shapely.Point(5000, -5000))])
-    land = frame.difference(lake).difference(river.buffer(0.1))
-    walls = [g for _i, g, t in osm["areas"] if t.get("man_made") in ("breakwater", "pier", "groyne") and g.area > 200 and g.intersects(frame) and not region.contains(g)]
-    log("lake", f"{lake.intersection(frame).area / 1e6:.1f} km2", "river", f"{river.intersection(frame).area / 1e6:.2f} km2", "land", f"{land.area / 1e6:.1f} km2", "walls", len(walls))
-
-    G = np.zeros((GH, GW), np.uint8)
-
-    def fill(gs, v):
-        for g in gs:
-            for p in polys(g):
-                q = [np.round(np.stack([(np.array(r.coords)[:, 0] - GX) / GRES - 0.5, (-np.array(r.coords)[:, 1] - GZ) / GRES - 0.5], 1) * 16).astype(np.int32) for r in [p.exterior, *p.interiors]]
-                cv2.fillPoly(G, q, v, cv2.LINE_8, 4)
-
-    fill([land], BLOCK)
-    fill([g for _i, g, t in osm["areas"] if t.get("leisure") in ("park", "garden", "pitch", "golf_course", "dog_park") or t.get("landuse") in ("grass", "recreation_ground", "cemetery", "village_green") or t.get("natural") in ("wood", "grassland", "scrub")], GREEN)
-    fill([g for _i, g, t in osm["areas"] if t.get("natural") == "beach"], SAND)
-    fill([g for _i, g, t in osm["areas"] if t.get("landuse") == "railway"], RAIL)
-    for g, t in osm["lines"]:
-        if t.get("tunnel") in ("yes", "building_passage") or num(t.get("layer")) < 0 or str(t.get("layer", "0")).startswith("-"):
-            continue
-        w = 5 if t.get("railway") == "rail" else WIDTH.get(t.get("highway"), 0)
-        if w:
-            q = np.round(np.stack([(np.array(g.coords)[:, 0] - GX) / GRES - 0.5, (-np.array(g.coords)[:, 1] - GZ) / GRES - 0.5], 1) * 16).astype(np.int32)
-            cv2.polylines(G, [q], False, RAIL if t.get("railway") == "rail" else ROAD, max(1, round(w / GRES)), cv2.LINE_8, 4)
-    fill([g for g, _s in paint if g.area > 40], ROOF)
-    # Street trees and back yards outside the Loop, as green dots.
-    rnd = np.random.default_rng(4)
-    for g, t in osm["lines"]:
-        if t.get("highway") in ("residential", "tertiary") and g.length > 40:
-            for d in np.arange(6, g.length, 11):
-                a, b = g.interpolate(d), g.interpolate(d + 1)
-                nx, ny = -(b.y - a.y), b.x - a.x
-                for k in (-8.5, 8.5):
-                    c, r = int((a.x + nx * k - GX) / GRES), int((-(a.y + ny * k) - GZ) / GRES)
-                    if rnd.random() < (0.75 if a.x < 700 else 0.3) and 0 <= c < GW and 0 <= r < GH and G[r, c] in (BLOCK, ROOF):
-                        G[r, c] = GREEN
-    yard = (G == BLOCK) & (rnd.random(G.shape) < 0.42) & (np.arange(GW)[None, :] * GRES + GX < 500)
-    G[yard] = GREEN
-    fill(walls, STONE)
-    fill([river.buffer(6)], RIVER)
-    fill([lake.intersection(frame).difference(shapely.union_all(walls))], SEA)
-    # Harbor walls stand a little out of the water; wide piers are land.
-    thin = [w for w in walls if w.buffer(-9).is_empty]
-    for w in thin:
-        for p in polys(w.difference(region.buffer(-90)).difference(land), 60):
-            put(p, -8, -3.3, PLAIN, 0xB3AEA4, 1, tol=2)
-    # The land without the river, cut into cells so that it can follow the ground. Edges on cell borders get no wall.
-    solid = shapely.union_all([land, *[w.buffer(1) for w in walls if w not in thin]]).intersection(frame).difference(region).buffer(-1.5).buffer(1.5).simplify(2.5)
-    lx, ln, lk = [], [], []
-    x = GX
-    rows = [*range(GZ - GZ % CELL, FLAT - CELL, CELL), 2944, 3328, 3840, 4352, 4864, 5376, 5888, 6400, 6912]
-    for z0, z1 in zip(rows, rows[1:]):
-        size = CELL if z1 <= 2944 else 4 * CELL
-        for x in range(GX, GX + GW * GRES, size):
-            for p in polys(solid.intersection(shapely.box(x, -z1, x + size, -z0)), 60):
-                p = shapely.orient_polygons(p)
-                for n, r in enumerate([p.exterior, *[h for h in p.interiors if shapely.Polygon(h).area > 400]]):
-                    c = np.array(r.coords)[:-1]
-                    lx.append(np.stack([(c[:, 0] - CX) / UNIT, (-c[:, 1] - CZ) / UNIT], 1).round().astype(np.int16)); ln.append(len(c)); lk.append(1 if n else 0)
-    log("land pieces", len(ln), "corners", sum(ln), "walls", len(thin))
-    # Where the sheet of water ends: on the border of the map over land, and 60 m inside it over the lake.
-    q = np.array(region.exterior.coords)[:-1]
-    south = sorted((a, -b) for a, b in q if b < -1900)
-    ne = max(((a, -b) for a, b in q if b > 1000), key=lambda c: c[0] + c[1])  # the corner off Belmont
-    (ax, az), (bx, bz) = south[-2], south[-1]
-    on = lambda z: bx + (ne[0] - bx) * (bz - z) / (bz - ne[1]) - 60
-    zl = az + (bz - az) * (2680 - ax) / (bx - ax)
-    edge = np.array([*south[:-1], (2680, zl), (2680, zl - 62), (on(zl - 62), zl - 62), (on(GZ), GZ)], np.float32)
-
-    B = np.array([b[:4] for b in box])
     data = pack({
         "xy": np.concatenate(xy).ravel(), "rn": np.array(rn, np.uint8), "y0": np.array(y0, np.int16), "y1": np.array(y1, np.int16), "st": np.array(st, np.uint8),
         "rgb": np.array(rgb, np.uint8).ravel(), "sd": np.array(sd, np.uint8), "tip": np.array(tip, np.uint8), "tcol": np.array(tcol, np.uint8).ravel(),
-        "bx": np.stack([(B[:, 0] - CX) / UNIT, (B[:, 1] - CZ) / UNIT, B[:, 2] / 0.1, B[:, 3] / 0.1], 1).round().astype(np.int16).ravel(),
-        "ba": np.array([b[4] / np.pi * 256 for b in box]).round().astype(int).__mod__(256).astype(np.uint8), "bh": np.array([min(255, b[5] * 4) for b in box]).round().astype(np.uint8),
-        "bc": np.array([b[6] for b in box], np.uint8), "bs": np.array([b[7] for b in box], np.uint8), "low": np.array(LOW, np.uint32),
-        "lx": np.concatenate(lx).ravel(), "ln": np.array(ln, np.uint16), "lk": np.array(lk, np.uint8), "edge": edge.ravel(), "ground": G.ravel(),
-    }, {"cell": CELL, "cx": CX, "cz": CZ, "unit": UNIT, "gx": GX, "gz": GZ, "gres": GRES, "gw": GW, "gh": GH, "y": STREET_Y})
+    }, {"cx": CX, "cz": CZ, "unit": UNIT, "y": STREET_Y})
     (OUT / "skyline.bin").write_bytes(data)
-    log("skyline.bin", f"{len(data) / 1000:.0f} KB")
+    log("towers", len(ids), how, "outlines", len(rn), "triangles", tri, f"skyline.bin {len(data) / 1000:.0f} KB")
 
 
 if __name__ == "__main__":

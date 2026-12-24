@@ -1,6 +1,8 @@
 // Moments of every ride for film strips: strip.mjs out.png ride:bike:start. Also used by the suite `riding`.
 // Each brings the player into the moment and says how long it lasts and which keys are down meanwhile.
 const WET = new Set(['boat', 'jetski', 'swan', 'plane']), AIR = new Set(['heli', 'lcar', 'jetpack']), LAKE = [2300, 300, 0.4], ROAD = [-242, -2262, 0], LAWN = [1246, -1500, 3.2];
+/** Bends need room: on the street one ends up in what stands beside it. */
+const WIDE = new Set(['left', 'right', 'hard', 'swing']);
 const NAMES = ['Space', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyC', 'KeyE', 'KeyH', 'ShiftLeft'];
 const only = (s, keys) => { for (const k of NAMES) s.input.set(k, keys.includes(k)); };
 /** Third person, on foot, everything let go. */
@@ -47,7 +49,7 @@ export const WHATS = Object.keys(MOMENTS).concat('on', 'ongo', 'onfar', 'call');
 export async function moment(s, id, what, at) {
   const model = () => { const v = s.garage.current; return v ? [v.model.root] : []; };
   if (what === 'call') { await fresh(s, ...(at ?? spot(id))); s.garage.summon(id); return { length: 1.2, with: model }; }
-  await aboard(s, id, at);
+  await aboard(s, id, at ?? (WIDE.has(what) && !WET.has(id) ? LAWN : undefined));
   if (up.has(id) && !/^(on|off|idle|takeoff)/.test(what)) { only(s, ['Space']); s.run(1.6); only(s, []); s.run(0.4); }
   if (what === 'on' || what === 'ongo' || what === 'onfar') {
     s.run(0.4); s.tap('KeyE'); s.run(1.2); const v = s.garage.current, P = s.player, q = what === 'onfar' ? v.forward(Math.min(...v.def.off) - v.def.r - 1.1, 0.5) : v.forward(v.def.door?.[0] ?? v.def.seat?.hip[0] ?? 0, (v.def.door?.[1] ?? -1) * (v.def.r + 0.62));

@@ -70,7 +70,7 @@ export function stunts(g: Game) {
       });
       t = end = tip = 0; best = g.games.best(STUNTS) ?? 0; S.over = false; card(g).close(); S.board!.clear(); S.put(FROM); S.v.flight!.smoke = true;
     };
-    const S: Sortie = new Sortie(g, 'Sixty seconds', FROM, { game: STUNTS, board: [...PROGRAM], again: begin, news: (n, v) => { if (!end && v === S.v) judge.news(n, v); }, end: () => crowd.dispose(), update: (dt) => {
+    const S: Sortie = new Sortie(g, 'Sixty seconds', FROM, { game: STUNTS, music: 'race', board: [...PROGRAM], again: begin, news: (n, v) => { if (!end && v === S.v) judge.news(n, v); }, end: () => crowd.dispose(), update: (dt) => {
       const v = S.v;
       crowd.update(dt, v);
       if (end) { if ((end += dt) > 45) S.home(); return; }

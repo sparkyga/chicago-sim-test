@@ -8,16 +8,19 @@ import { geometry } from '../../render/models';
 import { Shape } from '../../world/build/shape';
 import { ART, ART_LIT, OPEN, Prints, shapeOf, zooMesh } from './art';
 import { NearShadow } from './cast';
+import { seat } from '../benches/seats';
 import { mend } from './kit';
+import { lionFront } from './lionfront';
 import type { P2 } from './life';
 import { alongX, alongZ, Masonry, type Hole } from './walls';
 
 /** The hall runs along the building's own x axis, a little off east. Heights are metres above the lake. */
 const AT = { x: 1382.4, z: -150.6, a: 0.0235 }, F = 7.1, EAVE = 15, RIDGE = 19.4, RZ = 0.2, SPRING = 12.2, RISE = 5.1, X0 = -32.8, X1 = 33, N = -7.85, S0 = 7.6;
 const BAY = 7.2, BAYS = [-4, -3, -2, -1, 0, 1, 2, 3, 4].map((i) => i * BAY);
-const BRICK = 0x8c5745, TRIM = 0xc9b48e, BASE = 0xada18c, TILE = 0xd8bf92, TERRA = 0xa9603c, BRONZE = 0x3b322a, ROOF = 0x84503c, CREAM = 0xdccaa4;
+const BRICK = 0x9d6450, TRIM = 0xc9b48e, BASE = 0xada18c, TILE = 0xd8bf92, TERRA = 0xa9603c, BRONZE = 0x3b322a, ROOF = 0x84503c, CREAM = 0xdccaa4;
 const arch = (c: number, open = false): Hole => ({ c, r: 2.2, sill: open ? F : F + 0.55, spring: 9.6 });
-const gate: Hole = { c: RZ, r: 4.5, sill: F, spring: F + 4.3 };
+/** The arch at both ends, and how far its porch reaches into the house. */
+const gate: Hole = { c: RZ, r: 3.15, sill: F, spring: F + 5.4 }, DEEP = 1.5;
 /** Slope of the roof at a distance across. */
 const roofY = (z: number) => RIDGE - ((RIDGE - EAVE) / 7.95) * Math.abs(z - RZ);
 /** Middle and half width of the vault, which rests just behind the faces of the walls. */
@@ -63,10 +66,12 @@ class Hall {
 const frame = new Builder(AT.x, 0, AT.z, AT.a);
 /** From the building's frame to the world. */
 export const hall = (x: number, z: number): P2 => { const w = frame.world(x, 0, z); return [w[0], w[2]]; };
+/** Bowls of flowers beside the steps at both ends, in world coordinates: x, height of the soil, z. */
+export const BOWLS = ([[X0, -1], [X1, 1]] as const).flatMap(([x, d]) => [-1, 1].map((s): [number, number, number] => { const [a, b] = hall(x + d * 1.12, RZ - d * s * (gate.r + 0.86)); return [a, 8.12, b]; }));
 
 /** Outside: brick walls, gables, roof, and the pavilion. Stays as long as the city around it is drawn. */
 export function lionhouse(g: Game): Built {
-  const H = new Hall(), { B, S, m } = H, X = alongX(), Xn = alongX(true), Zw = alongZ(), Ze = alongZ(true);
+  const H = new Hall(), porch = new Hall(), gables = [new Hall(), new Hall()], { B, S, m } = H, X = alongX(), Xn = alongX(true), Zw = alongZ(), Ze = alongZ(true);
 
   // Long walls. The north side has a window per bay; three in the middle lead into the pavilion.
   const holes = BAYS.map((c) => arch(c, Math.abs(c) < 9));
@@ -102,45 +107,17 @@ export function lionhouse(g: Game): Built {
   for (const [a, b] of [[X0 + 0.6, A0], [A1, X1 - 0.6]]) m.face(X, S0, a, b, 4.8, 12, [], BRICK, M.BRICK);
   B.block([[X0, S0 - 0.45], [X1, S0 - 0.45], [X1, S0], [X0, S0]], 4.6, EAVE);
 
-  // Gable ends: a great arch with the doors, a glazed fan above them, lions in tile on both sides.
-  for (const [x, P, dir] of [[X0, Zw, -1], [X1, Ze, 1]] as const) {
-    const zs = N - 0.25, ze = S0 + 0.25, top = (z: number) => roofY(z) + 0.75, inn = x - dir * 0.6, rec = x - dir * 0.45;
-    m.face(P, x, zs, ze, 4.8, top, [gate], BRICK, M.BRICK, [RZ]); m.reveal(P, x, rec, gate, TRIM, M.STONE, false); m.band(P, x, dir * 0.07, gate, 0.55, TRIM, M.STONE);
-    for (const z of [zs, ze]) { const Q = z === zs ? Xn : X; m.face(Q, z, Math.min(x, inn), Math.max(x, inn), 4.8, top(z), [], BRICK, M.BRICK); }
-    // Coping along the slopes: a stone bar, closed below and at its lower end.
-    for (const [za, zb] of [[zs - 0.12, RZ], [RZ, ze + 0.12]]) {
-      const xa = Math.min(x, inn) - 0.12, xb = Math.max(x, inn) + 0.12, at = (X: number, z: number, h: number) => [X, top(z) + h, z], [e, f, v] = za < RZ ? [za, xb, xa] : [zb, xa, xb];
-      S.quad(at(xa, za, 0.16), at(xa, zb, 0.16), at(xb, zb, 0.16), at(xb, za, 0.16), TRIM, M.STONE); S.quad(at(xb, za, -0.06), at(xb, zb, -0.06), at(xa, zb, -0.06), at(xa, za, -0.06), TRIM, M.STONE);
-      S.quad(at(xa, za, -0.06), at(xa, zb, -0.06), at(xa, zb, 0.16), at(xa, za, 0.16), TRIM, M.STONE); S.quad(at(xb, zb, -0.06), at(xb, za, -0.06), at(xb, za, 0.16), at(xb, zb, 0.16), TRIM, M.STONE);
-      S.quad(at(f, e, -0.06), at(v, e, -0.06), at(v, e, 0.16), at(f, e, 0.16), TRIM, M.STONE);
-    }
+  // Gable ends.
+  for (const [x, dir] of [[X0, -1], [X1, 1]] as const) {
+    const zs = N - 0.25, ze = S0 + 0.25, top = (z: number) => roofY(z) + 0.75, inn = x - dir * 0.6, end = x - dir * (DEEP + 0.15), box = (a: number, b: number, z0: number, z1: number, y0: number, y1: number) => B.block([[Math.min(a, b), z0], [Math.max(a, b), z0], [Math.max(a, b), z1], [Math.min(a, b), z1]], y0, y1);
+    lionFront(H, gables[dir < 0 ? 0 : 1], porch, x, dir, { F, RZ, zs, ze, gate, deep: DEEP, top, brick: BRICK });
     // The back of the gable, only where it stands above the roof: below that is the hall.
     for (const [za, zb] of [[zs, RZ], [RZ, ze]]) m.quad(dir < 0 ? Ze : Zw, inn, za, zb, roofY(za) - 0.12, roofY(zb) - 0.12, top(za), top(zb), BRICK, M.BRICK);
     // It is a little wider than the hall, so a strip of its back shows beside the long walls too.
     for (const [za, zb] of [[zs, N], [S0, ze]]) m.quad(dir < 0 ? Ze : Zw, inn, za, zb, 4.8, 4.8, roofY(za) - 0.12, roofY(zb) - 0.12, BRICK, M.BRICK);
-    // Corner piers with stone caps.
-    for (const z of [zs + 0.5, ze - 0.5]) { S.box(x + dir * 0.14, 10.2, z, 0.3, 11, 1.15, BRICK, M.BRICK, 'b'); S.box(x + dir * 0.14, 15.82, z, 0.46, 0.26, 1.35, TRIM, M.STONE); S.box(x + dir * 0.17, 7, z, 0.36, 1.5, 1.25, BASE, M.STONE, 'b'); B.block([[x, z - 0.62], [x + dir * 0.35, z - 0.62], [x + dir * 0.35, z + 0.62], [x, z + 0.62]], 4.6, 15.9); }
-    for (const [a, b] of [[zs + 1.1, gate.c - gate.r - 0.6], [gate.c + gate.r + 0.6, ze - 1.1]]) if (b - a > 0.3) S.box(x + dir * 0.06, 6.6, (a + b) / 2, 0.14, 2.3, b - a, BASE, M.STONE, 'b');
-    // Doorway in the arch: stone beam with the name, glass above and beside the doors.
-    const beam = F + 3.15, sz = 1.6, fan: Hole = { c: RZ, r: gate.r, sill: beam + 0.55, spring: gate.spring };
-    S.box(rec, beam + 0.28, RZ, 0.34, 0.56, gate.r * 2, TRIM, M.STONE);
-    H.art(rec + dir * 0.185, beam + 0.28, RZ, 6.6, 'lionhouse', dir, true);
-    m.fill(P, rec, fan, 0xffffff, 0, H.glass); m.bars(P, rec, fan, [-3.2, -1.6, 0, 1.6, 3.2], [gate.spring, gate.spring + 1.9], 0.09, BRONZE);
-    for (const s of [-1, 1]) {
-      const z0 = RZ + s * sz, z1 = RZ + s * gate.r, a = Math.min(z0, z1), b = Math.max(z0, z1);
-      S.box(rec, F + 0.4, (a + b) / 2, 0.2, 0.8, b - a, 0x5d4330, M.BOARDS); H.glass.quad([rec, F + 0.8, a], [rec, F + 0.8, b], [rec, beam, b], [rec, beam, a], 0xffffff);
-      for (const z of [z0, RZ + s * 3.05]) S.box(rec, (F + beam) / 2, z, 0.16, beam - F, 0.16, BRONZE);
-      // Door leaf, open and folded back.
-      S.box(rec - dir * 0.82, F + 1.22, z0 + s * 0.06, 1.5, 2.4, 0.06, 0x5d4330, M.BOARDS); S.box(rec - dir * 0.82, F + 1.6, z0 + s * 0.06, 1.0, 1.2, 0.08, 0x20282b, M.GLASS);
-      B.fence(rec - dir * 0.1, z0 + s * 0.06, rec - dir * 1.56, z0 + s * 0.06, F - 0.2, F + 2.4);
-      B.block([[Math.min(rec, x) - 0.1, a], [Math.max(rec, x) + 0.1, a], [Math.max(rec, x) + 0.1, b], [Math.min(rec, x) - 0.1, b]], 4.8, 20);
-      H.art(x + dir * 0.03, F + 3.7, RZ + s * 6.05, 2.1, 'mosaic', dir);
-    }
-    B.block([[Math.min(inn, x), zs], [Math.max(inn, x), zs], [Math.max(inn, x), gate.c - gate.r], [Math.min(inn, x), gate.c - gate.r]], 4.6, 17.5); B.block([[Math.min(inn, x), gate.c + gate.r], [Math.max(inn, x), gate.c + gate.r], [Math.max(inn, x), ze], [Math.min(inn, x), ze]], 4.6, 17.5);
-    B.block([[Math.min(inn, x), gate.c - gate.r], [Math.max(inn, x), gate.c - gate.r], [Math.max(inn, x), gate.c + gate.r], [Math.min(inn, x), gate.c + gate.r]], beam, 19.6);
-    // Steps, with a lamp on each cheek.
-    B.stairs(x + dir * 1.75, 6.15, RZ, x - dir * 0.05, F, RZ, gate.r * 2, 0xb8ad99, M.STONE);
-    for (const s of [-1, 1]) { const z = RZ + s * (gate.r + 0.34); B.box(x + dir * 0.95, 6.55, z, 1.9, 1.7, 0.6, BASE, M.STONE); S.cyl(x + dir * 1.5, z, 7.4, 8.9, 0.07, 0.05, 6, BRONZE); S.ball(x + dir * 1.5, 9.08, z, 0.2, 0.24, 0.2, 8, 0xfff0d2, M.LAMP); B.post(x + dir * 1.5, z, 0.1, 7.3, 9.3); }
+    // Solid: the wall on both sides of the porch, the roof of the porch, the window above it, and the wall over the arch.
+    box(x + dir * 0.2, end, zs, gate.c - gate.r, 4.6, 17.5); box(x + dir * 0.2, end, gate.c + gate.r, ze, 4.6, 17.5);
+    box(x - dir * 0.35, end, gate.c - gate.r, gate.c + gate.r, F + 3.3, F + 3.7); box(x - dir * (DEEP - 0.05), end, gate.c - gate.r, gate.c + gate.r, F + 3.7, 16); box(x, inn, gate.c - gate.r, gate.c + gate.r, 15.4, 19.6);
   }
 
   // Roof.
@@ -160,16 +137,17 @@ export function lionhouse(g: Game): Built {
   wall(X0, -BAY - 2.2); wall(-BAY + 2.2, -2.2); wall(2.2, BAY - 2.2); wall(BAY + 2.2, X1); for (const c of [-BAY, 0, BAY]) wall(c - 2.2, c + 2.2, 11.3);
 
   pavilion(H);
+  const small = [porch, ...gables].map((q) => q.root(g.input.touch, false)); for (const q of small) q.visible = false;
   const house = H.root(g.input.touch), dark = new NearShadow(house.children[0] as THREE.Mesh, 60), root = new THREE.Group();
   // The map has a roof over the yards beside the pavilion. It is not drawn here, but the lawn below it is missing.
-  root.add(house, mend(g, 1391.6, -164.4, 1396.4, -159.6), mend(g, 1367.6, -164.4, 1371.4, -159.6));
+  root.add(house, ...small, mend(g, 1391.6, -164.4, 1396.4, -159.6), mend(g, 1367.6, -164.4, 1371.4, -159.6));
   // From far away the hall inside is not built. Dark glass in the arches then, or one would look through the whole building.
   const far = new Hall();
   for (const h of holes) far.m.fill(Xn, N + 0.3, h, 0x1d2629, M.GLASS);
-  far.m.fill(Zw, X0 + 0.48, gate, 0x1d2629, M.GLASS); far.m.fill(Ze, X1 - 0.48, gate, 0x1d2629, M.GLASS);
+  far.m.fill(Zw, X0 + DEEP + 0.08, gate, 0x1d2629, M.GLASS); far.m.fill(Ze, X1 - DEEP - 0.08, gate, 0x1d2629, M.GLASS);
   const shut = far.root(g.input.touch, false);
   root.add(shut);
-  return { root, solids: B.solids, floors: B.floors, update: (_dt, d) => { dark.update(g.player.x, g.player.z); if (house.children[1]) house.children[1].visible = d < 130; shut.visible = !g.sites.live.has('zoo-hall'); } };
+  return { root, solids: B.solids, floors: B.floors, update: (_dt, d) => { dark.update(g.player.x, g.player.z); if (house.children[1]) house.children[1].visible = d < 130; shut.visible = !g.sites.live.has('zoo-hall'); const near = d < 110, x = (g.player.x - AT.x) * Math.cos(AT.a) - (g.player.z - AT.z) * Math.sin(AT.a); small[0].visible = near; small[1].visible = near && x < X0; small[2].visible = near && x > X1; } };
 }
 
 /** Glass pavilion: a wide window on the mall, a passage, and a round room among the lions. */
@@ -217,11 +195,9 @@ function pavilion(H: Hall) {
 
 /** Inside of the hall: vault, tiled arches, benches, lamps. Built when someone comes close. */
 export function greathall(g: Game): Built {
-  const H = new Hall(), { B, S, m } = H, X = alongX(), Xn = alongX(true), x0 = X0 + 0.6, x1 = X1 - 0.6, zn = N + 0.5, zs = S0 - 0.45;
+  const H = new Hall(), { B, S, m } = H, X = alongX(), Xn = alongX(true), x0 = X0 + DEEP + 0.15, x1 = X1 - DEEP - 0.15, zn = N + 0.5, zs = S0 - 0.45;
   S.quad([x0, F, zs], [x1, F, zs], [x1, F, zn], [x0, F, zn], 0xbfae90, M.TILE);
   B.floors.quad(B.world(X0 - 0.1, F, zn), B.world(X1 + 0.1, F, zn), B.world(X1 + 0.1, F, zs), B.world(X0 - 0.1, F, zs), 0.3);
-  // Thresholds and the ends of the floor under the gates.
-  for (const x of [X0 - 0.05, x1]) S.quad([x, F + 0.004, 4.8], [x + 0.65, F + 0.004, 4.8], [x + 0.65, F + 0.004, -4.4], [x, F + 0.004, -4.4], 0xb8ad99, M.STONE);
   for (const z of [zn + 1.05, zs - 1.05]) S.box(0, F + 0.004, z, x1 - x0, 0.012, 0.3, TERRA, M.TILE, 'b');
 
   // North side: windows on the lions, and the way into the pavilion.
@@ -244,17 +220,17 @@ export function greathall(g: Game): Built {
   // Vault on ribs.
   const NV = 14, za = (i: number) => VZ - Math.cos((i / NV) * Math.PI) * VR, ya = (i: number) => SPRING + RISE * Math.sin((i / NV) * Math.PI);
   for (let i = 0; i < NV; i++) for (let b = 0; b < 9; b++) { const a = Math.max(x0, -32.4 + b * BAY), c = Math.min(x1, -32.4 + (b + 1) * BAY); S.quad([a, ya(i), za(i)], [c, ya(i), za(i)], [c, ya(i + 1), za(i + 1)], [a, ya(i + 1), za(i + 1)], TILE, M.TILE); }
-  for (let b = 0; b <= 9; b++) {
-    const x = Math.min(x1 - 0.28, Math.max(x0 + 0.28, -32.4 + b * BAY)), w = 0.28, k = 0.955;
+  for (let b = 1; b < 9; b++) {
+    const x = -32.4 + b * BAY, w = 0.28, k = 0.955;
     for (let i = 0; i < NV; i++) {
       const p = (j: number, u: number, f: number) => [x + u, SPRING + (ya(j) - SPRING) * f, VZ + (za(j) - VZ) * f];
-      S.quad(p(i, -w, k), p(i, w, k), p(i + 1, w, k), p(i + 1, -w, k), TERRA, M.BRICK); if (b) S.quad(p(i + 1, -w, 1), p(i, -w, 1), p(i, -w, k), p(i + 1, -w, k), TERRA, M.BRICK); if (b < 9) S.quad(p(i, w, 1), p(i + 1, w, 1), p(i + 1, w, k), p(i, w, k), TERRA, M.BRICK);
+      S.quad(p(i, -w, k), p(i, w, k), p(i + 1, w, k), p(i + 1, -w, k), TERRA, M.BRICK); S.quad(p(i + 1, -w, 1), p(i, -w, 1), p(i, -w, k), p(i + 1, -w, k), TERRA, M.BRICK); S.quad(p(i, w, 1), p(i + 1, w, 1), p(i + 1, w, k), p(i, w, k), TERRA, M.BRICK);
     }
     for (const [z, s] of [[zn, 1], [zs, -1]] as const) { S.box(x, (F + SPRING) / 2, z + s * 0.12, 0.62, SPRING - F, 0.26, TERRA, M.BRICK, s > 0 ? 'tbl' : 'tbr'); S.box(x, SPRING - 0.1, z + s * 0.2, 0.8, 0.24, 0.42, TRIM, M.STONE, s > 0 ? 'l' : 'r'); S.box(x, F + 0.3, z + s * 0.15, 0.74, 0.6, 0.34, BASE, M.STONE, 'b'); B.block([[x - 0.36, z], [x + 0.36, z], [x + 0.36, z + s * 0.3], [x - 0.36, z + s * 0.3]], F - 0.2, SPRING); }
   }
   // Ends, up to the curve of the vault.
   const cuts = Array.from({ length: NV + 1 }, (_, i) => za(i));
-  for (const [x, P] of [[x0, alongZ(true)], [x1, alongZ()]] as const) { m.face(P, x, zn, zs, F, vaultY, [gate], CREAM, M.BRICK, cuts); m.band(P, x, x < 0 ? 0.06 : -0.06, gate, 0.4, TERRA, M.TILE); m.reveal(P, x, x < 0 ? X0 + 0.45 : X1 - 0.45, gate, TERRA, M.TILE, false); }
+  for (const [x, P] of [[x0, alongZ(true)], [x1, alongZ()]] as const) { m.face(P, x, zn, zs, F, vaultY, [gate], CREAM, M.BRICK, cuts); m.band(P, x, x < 0 ? 0.06 : -0.06, gate, 0.4, TERRA, M.TILE); m.reveal(P, x, x < 0 ? X0 + DEEP - 0.02 : X1 - DEEP + 0.02, gate, TERRA, M.TILE, false); }
 
   // Lamps on long rods, and benches back to back down the middle.
   for (let b = 0; b < 9; b += 2) {
@@ -262,14 +238,15 @@ export function greathall(g: Game): Built {
     S.beam([x, y + 0.2, -0.12], [x, vaultY(-0.12), -0.12], 0.04, BRONZE); for (let i = 0; i < 14; i++) { const p = (k: number, h: number) => [x + Math.cos((k / 14) * 6.2832) * 0.95, y + h, -0.12 + Math.sin((k / 14) * 6.2832) * 0.95]; S.quad(p(i, 0), p(i, 0.1), p(i + 1, 0.1), p(i + 1, 0), BRONZE, 0, true); }
     for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.2832; S.beam([x, y + 0.7, -0.12], [x + Math.cos(a) * 0.93, y + 0.1, -0.12 + Math.sin(a) * 0.93], 0.025, BRONZE); S.ball(x + Math.cos(a) * 0.93, y - 0.1, -0.12 + Math.sin(a) * 0.93, 0.13, 0.16, 0.13, 7, 0xffe9bd, M.LIT); }
   }
+  const seats = [-24, -13, 13, 24].flatMap((x) => [1, -1].map((s) => { const [X, Z] = hall(x, -0.12 + s * 0.26); return seat({ x: X, y: F, z: Z, yaw: AT.a + (s > 0 ? Math.PI : 0), half: 1.25 }); }));
   for (const x of [-24, -13, 13, 24]) { S.box(x, F + 0.43, -0.12, 2.6, 0.07, 1.0, 0x8a6038, M.BOARDS); S.box(x, F + 0.72, -0.12, 2.6, 0.5, 0.07, 0x8a6038, M.BOARDS); for (const u of [-1.05, 1.05]) S.box(x + u, F + 0.2, -0.12, 0.08, 0.4, 0.9, BRONZE, 0, 'tb'); B.block([[x - 1.3, -0.62], [x + 1.3, -0.62], [x + 1.3, 0.38], [x - 1.3, 0.38]], F - 0.1, F + 0.46); B.fence(x - 1.3, -0.12, x + 1.3, -0.12, F + 0.4, F + 0.97); }
 
   // A light box ends inside the thickness of the walls, never in the plane of one, or that wall flickers between light and dark.
   // The glass pavilion has two, one for each height of its roof: their floors keep the light off the lawn, which is lower.
   // Its share of daylight stays under 0.8, because from there on the shader lets rain and snow in.
   const box = (x0: number, z0: number, x1: number, z1: number) => { const [x, z] = hall((x0 + x1) / 2, (z0 + z1) / 2); return { x, z, a: AT.a, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2 }; }, day = { color: 0xffe6c4, level: 0.2, keep: 0.78 };
-  return { root: H.root(g.input.touch, false), solids: B.solids, floors: B.floors, rooms: [
-    { ...box(X0 + 0.4, -7.7, X1 - 0.4, 7.53), y0: F - 0.4, y1: 17.6, color: 0xffdfb4, level: 0.52, keep: 0.24 },
+  return { root: H.root(g.input.touch, false), solids: B.solids, floors: B.floors, dispose: () => { for (const f of seats) f(); }, rooms: [
+    { ...box(X0 + DEEP + 0.07, -7.7, X1 - DEEP - 0.07, 7.53), y0: F - 0.4, y1: 17.6, color: 0xffdfb4, level: 0.52, keep: 0.24 },
     { ...box(-12.7, -27.1, 11.3, -7.65), y0: 5.85, y1: 10.8, ...day }, { ...box(-19.5, -37.2, 12.2, -27.1), y0: 5.21, y1: 9.5, ...day },
   ] };
 }

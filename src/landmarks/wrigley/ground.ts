@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { HeightGrid } from '../../world/build/ground';
 import { C, RAISE } from '../../world/classes';
 import type { Chunk, World } from '../../world/world';
+import { reclass } from '../reclass';
 import { CONCOURSE_Y, DIAMOND, DUGOUTS, FIELD, FT, SHEFFIELD_X, S_SHOPS, at, diamondY, fieldY, inside, locate, street, toHome, type Dugout, type P2 } from './plan';
 
 /** The mapped terrain runs straight through the building: a hill where the seats are, and nothing below street level.
@@ -158,17 +159,12 @@ function carve(g: THREE.BufferGeometry, ring: P2[]) {
   g.setIndex(new THREE.BufferAttribute(n0 + cls.length < 65536 ? new Uint16Array(idx) : new Uint32Array(idx), 1));
 }
 
-/** Mapped footpaths are drawn as gravel, also where they cross the plaza or run along the sidewalks of the block. There they get the paving they lie on. */
-const PLAZA: P2[] = [[-609.5, -3152.4], [-571, -3087.5], [-547, -3087.5], [-547, -3168], [-584, -3168], [-603, -3161]], BLOCK = [-612, -358, -3233, -3018];
+/** The whole block of the ballpark is paved with brick, from the walls to the curbs and across the plaza. The map has it as sidewalk, plaza, gravel path and strips of grass. */
+const BLOCK: P2[] = [[-543.5, -3026.3], [-358.6, -3021.7], [-361.5, -3227], [-663.5, -3227]], [BX0, BX1, BZ0, BZ1] = xs(BLOCK), PAVING = new Set<number>([C.PATH, C.PLAZA, C.SIDEWALK, C.PAVED, C.STEPS]), SOFT = new Set<number>([C.LAWN, C.GRASS, C.FLOWERS]);
+/** The one lawn that stays. */
+const LAWN: P2[] = [[-601.6, -3152], [-589.6, -3132.6], [-581.5, -3131.4], [-571, -3134.4], [-567.8, -3138.6], [-564.6, -3139.6], [-564.6, -3157.2], [-568.6, -3162.6], [-577.4, -3162.8], [-595.8, -3158.9], [-601.4, -3156.6]];
 function repave(c: Chunk) {
-  if (c.x0 > BLOCK[1] || c.x0 + 256 < BLOCK[0] || c.z0 > BLOCK[3] || c.z0 + 256 < BLOCK[2]) return;
-  const paving = (x: number, z: number) => (x < BLOCK[0] || x > BLOCK[1] || z < BLOCK[2] || z > BLOCK[3] ? C.PATH : inside(PLAZA, x, z) ? C.PLAZA : C.SIDEWALK);
-  for (const o of c.group.children) if (o instanceof THREE.Mesh && !(o instanceof THREE.InstancedMesh) && o.geometry.getAttribute('cls') && o.geometry.getAttribute('normal')) {
-    const P = o.geometry.getAttribute('position'), K = o.geometry.getAttribute('cls') as THREE.BufferAttribute;
-    for (let i = 0; i < K.count; i++) if (K.getX(i) === C.PATH) K.setX(i, paving(P.getX(i) + c.x0, P.getZ(i) + c.z0));
-    K.needsUpdate = true;
-  }
-  if (c.cls) for (let i = 0; i < c.cls.length; i++) if (c.cls[i] === C.PATH) c.cls[i] = paving(c.x0 + ((i % 512) + 0.5) / 2, c.z0 + (Math.floor(i / 512) + 0.5) / 2);
+  reclass(c, [BX0, BZ0, BX1, BZ1], (k, x, z) => (inside(BLOCK, x, z) && (PAVING.has(k) || (SOFT.has(k) && !inside(LAWN, x, z))) ? C.BRICKS : k));
 }
 
 function regrade(c: Chunk) {
