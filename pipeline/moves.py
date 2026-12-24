@@ -190,7 +190,7 @@ def make(name):
         hips, q = A["pose"]
         q = signed(q)
         return dict(name=name, hips=hips[i], q=q[i], root=None, T=A["D"], loop=True, run=bool(LOOPS[name][1].get("run") or LOOPS[name][1].get("sprint")), v=A["v"],
-                    on=[[round(float(x) * 100, 1) for x in A["on"][s]] for s in "RL"], check=check(hips, q, A["D"] / N, A["on"], A["v"], True), note=f"{A['n']} strides")
+                    on=[[round(float(x), 4) for x in A["on"][s]] for s in "RL"], check=check(hips, q, A["D"] / N, A["on"], A["v"], True), note=f"{A['n']} strides")
     clip, t0, t1, o = PIECES[name]
     o = dict(o)
     w, mix, tall, fps = o.pop("loop", None), o.pop("mix", 0.4), o.pop("tall", None), o.pop("fps", 30)
