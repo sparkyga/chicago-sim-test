@@ -44,6 +44,8 @@ serve                  # starts the game server on $URL (no reload when files ch
 7. New progress goes through `g.store.data` with defaults, so old saves load (`src/core/save.ts`: only fields that exist in `FRESH` with the same type are read; `counts`, `best`, `quests` are open dictionaries). New settings go into `DEFAULTS` in `src/core/settings.ts`.
 8. New in V2: `src/anim/rig.ts` is the common skeleton of all people; `g.quests.add({ … steps, secret, count })`, `g.quests.step(id)`, `g.games.add({ … spots, medals })`. More is coming to the common branch while you work: merge it now and then, and always before you hand in; solve conflicts so that both sides keep working.
 
+- Several builders depend on each other (race → plane; HUD pages → race and music; body and walking engine → games). When a part that others wait for is usable, push it, write `.v2/reports/<job>-1.md` with the exact interface, and tell the lead in two lines; the lead merges it into the common branch. You find other builders' unfinished work on `origin/claude/v2-<job>`.
+
 ## Tests
 
 - Add or extend a headless suite in `tests/sim/` for what you built (rules, numbers, no soft lock, no errors) and a browser suite only for what needs a picture or the interface. Never weaken or delete a check to get green. If an old check no longer makes sense, change it to test the new behaviour and say so.

@@ -1,0 +1,25 @@
+# Builder "race": racing against yourself
+
+V2 gets racing games that keep one's personal record and make one want to beat it, on different courses, boats first. You build the race system and the boat courses. Another builder ("plane") adds an airplane and will put air courses into your system,
+later ones add bikes, jetpack and others. So the system comes first, clean and documented.
+
+**The system** (`src/game/race.ts` and a stylesheet of its own; `g.races`):
+- A course is data: id, name, one line about it, kind (water, ground, air, foot), which vehicles may enter, the vehicle that is lent for the race if the player does not own it yet, start with grid position and heading, gates (position, heading, width, height range for air, kind of marker: buoy pair, single buoy to leave on a side, arch, pylon pair, ring, painted line), laps, medal times for bronze, silver, gold and
+  a hidden fourth one for the maker's time ("Skyline time" or whatever fits), what may lie on the course (traffic, swans, ramps), a banner or floating start line in the world.
+- Joining: a start gate that stands in the world as a real thing (a small jetty with a flag, a painted board with the course and the player's best, a friendly NPC timekeeper at some), a prompt, a small card with the course line, medals, own record, "Start". Also from the Journal and the map ("Races", all courses with medals and records, "Go there"). Never in the player's face while just boating past.
+- The race: short flight of the camera over the start or straight to the grid (skippable), countdown with three lights and tones, free start with a small boost for a well-timed throttle, clear next gate (the next two visible, an arrow at the edge of the screen when it is out of view, line on the minimap), split time against the record at each gate in green or red, missed gate: a plain hint, 2 or 3 s
+  penalty or go back, wrong way hint, `R` or a button restarts at once (hold), E leaves. Laps, speed, time, position of the ghost.
+- **The ghost**: the best run is recorded (position, heading, tilt at about 8 Hz, compact in the save under a key of its own with a size limit) and drives along see-through; can be switched off. A maker's ghost per course (made by a good bot or by hand, shipped as small data) shows a fast line to those who want it: "Race against: my best, gold, nobody".
+- The end: result card with time, medal, difference, splits, best lap, "Again" on one key, "Next course". XP: first finish 40, each medal once 30/50/80, a new record 10, few a day, as `src/game/games.ts` does it.
+- Records in `store.data.best['race:<id>']`; the journal groups them. Lower is better, shown as 1:23.45. Fixed time step or time measured from the crossing point between two frames, so that records do not depend on the frame rate. Test that: 30 and 144 frames per second give the same time within 0.02 s for the same inputs.
+- Weather and waves may change how it feels, never whether a record is possible: races run in a fixed mild sea state.
+
+**Driving boats must be fun first.** Look at how boats drive in `src/game/vehicles.ts` (boat, jet ski, swan; water kind). Improve the feel: the bow rises when planing, the boat leans into turns and slides a little, throttle and reverse with weight, small hops over wakes and waves, spray and wake that look good, engine sound with load, the camera falls back with speed. Easy to
+drive, hard to drive perfectly: cutting a buoy close, drifting through a turn, picking up a short boost by driving in clean lines (invent one good mechanic and tune it). Keyboard, phone stick and controller.
+
+**Courses**: at least eight on the water, each with its own idea, on the real water of the map: a short oval for beginners off North Avenue Beach; Belmont Harbor sprint through the moorings; the long lakefront run from Belmont to Oak Street and back; the river slalom under the bridges (North Branch, the canal and the turning basin); breakwater hairpins at Diversey; a night course lit by buoy lamps; a jet ski
+course with ramps and waves; the swan boat derby on South Pond, which is slow and silly on purpose and still timed. Check water depth, docks, bridges' clearance, moored boats. Two or three of them get another layout in reverse once gold is won.
+
+Bots: write a bot that drives every course (for the medal times, for the gold ghosts and as a test that every course can be finished). Medals: bronze for anyone who gets round decently, silver for a good run, gold for a run without mistakes; justify by bot runs with human-like errors.
+Phones: buttons for restart and leave, stick steering, readable splits. Old quests "Harbor slalom" (`src/landmarks/jobs/buoys.ts`), "Ring run" (`rings.ts`) and "Lakefront sprint" (`sprint.ts`) work and stay quests; let them become courses with records in your system too, if that is clean (their old best times in saves stay valid).
+Files shared with others: `src/game/vehicles.ts` (builder "free" works on boats getting stuck, "plane" adds a vehicle): keep your changes local to how water vehicles drive.
