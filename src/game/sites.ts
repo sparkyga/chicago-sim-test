@@ -15,6 +15,8 @@ export interface Built {
   rooms?: Room[];
   /** Runs every frame while it exists. `dist` is the player's distance from the centre. */
   update?: (dt: number, dist: number) => void;
+  /** Its time goes on while everything else stands still (`g.hold`). */
+  always?: boolean;
   dispose?: () => void;
   /** Only a stand-in until more of the ground is there: a teleport close by waits for the real thing as long as this says so. */
   waits?: () => boolean;
@@ -59,13 +61,14 @@ export class Sites {
 
   add(...s: Site[]) { this.list.push(...s); }
 
-  update(dt: number, x: number, z: number) {
+  /** `own` is the time for those that never stand still. */
+  update(dt: number, x: number, z: number, own = dt) {
     // One at least is built in every frame, more as long as it takes under 12 ms. The clock is only asked when there is something to build: there are hundreds of places.
     let t0 = 0;
     for (const s of this.list) {
       const u = s.x - x, v = s.z - z, d = Math.sqrt(u * u + v * v), b = this.live.get(s.id);
       if (b) {
-        if (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : d > s.r + 90) this.drop(s.id); else try { b.update?.(dt, d); } catch (e) { this.fail(s.id, e); }
+        if (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : d > s.r + 90) this.drop(s.id); else try { b.update?.(b.always ? own : dt, d); } catch (e) { this.fail(s.id, e); }
       } else if (this.broken.has(s.id) || !(s.r === 'chunk' ? this.world.chunkAt(s.x, s.z) : d < s.r && this.world.isReady(s.x, s.z, 30))) continue; else if (!t0 || performance.now() - t0 < 12) {
         t0 ||= performance.now();
         let n: Built;
