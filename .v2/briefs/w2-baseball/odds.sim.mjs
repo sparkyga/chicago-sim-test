@@ -1,7 +1,7 @@
 // What made-up players score with the numbers in model.ts. Copy to tests/sim/ and run: node tests/sim/run.mjs odds   (about 20 s; `node tests/sim/run.mjs` builds it)
 // Percentiles over many rounds. The medals in the instructions come from here. Turn this into the real suite once the game has its own code.
 import './env.mjs';
-import { FEET, MPH, STEP, carry, launch, step } from '../../src/landmarks/wrigley/game/flight';
+import { FEET, MPH, STEP, carry, launch, step } from '../../src/landmarks/baseball/flight';
 import { Park } from '../../src/landmarks/wrigley/game/park';
 import { AIM, fieldY, fromHome, toHome } from '../../src/landmarks/wrigley/plan';
 import { ASSIST, Hitter, PITCH, THROW, contact, hang } from '../../.v2/briefs/w2-baseball/model';
