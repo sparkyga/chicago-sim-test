@@ -3,8 +3,10 @@ import { HOME, SCALE, VOICES, WALKING, type Note, type Score, type Voice } from 
 import { Sound } from './sound';
 
 const { min, max, abs, floor, ceil, round } = Math;
+/** Metres a second at a walk. Any faster, and with every step a leg would be at its end. */
+export const PACE = 1.75;
 /** Beats a minute for a speed in metres a second. */
-export const tempo = (v: number) => (v < 1.9 ? 104 + (max(1.2, v) - 1.2) * (24 / 0.7) : 128 + (min(3.6, v) - 1.9) * (40 / 1.7));
+export const tempo = (v: number) => (v < PACE ? 104 + (max(1.1, v) - 1.1) * (26 / (PACE - 1.1)) : 130 + (min(3.6, v) - PACE) * (38 / (3.6 - PACE)));
 /** What the drums do while everybody marks time, and when they wait at a light. */
 const TAPS: Record<'mark' | 'wait', Partial<Record<Voice, Note[]>>> = {
   mark: { snare: [0, 1, 2, 2.5, 3].map((t) => ({ t, d: 0.25, n: 2, v: t % 2 ? 0.45 : 0.62, desk: 0 })), bass: [{ t: 0, d: 1, n: 0, v: 0.42, desk: 0 }] },
@@ -15,7 +17,7 @@ export type Mode = 'silent' | 'mark' | 'wait' | 'play';
 /** Keeps the time for feet, hands and notes. Beats only ever count up; a stride has two of them, and the left foot lands on the even ones. */
 export class March {
   /** Beats since it began, and how fast they come. */
-  b = 0; bpm = 128;
+  b = 0; bpm = 130;
   mode: Mode = 'silent';
   private score: Score = WALKING; /** Beat at which the piece would have begun. */ private off = 0;
   private from = 0; private planned = 0; private next: Mode | null = null; private at = 0; private where = 0;

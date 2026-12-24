@@ -371,7 +371,7 @@ M.update(dt);                                                                   
 - The recordings are cut by `pipeline/moves.py`, one line for each in `LOOPS` or `PIECES`; that needs `data/raw/moves`, which is not in git. They may be used freely but not sold as data, and they have to be credited, as in the README and in the settings.
 - What runs for every figure in every frame should make no objects: `hypot` from `src/anim/quat.ts` instead of `Math.hypot`, `r[0]` instead of `const [x] = r`.
 
-- `go.beat` (`Beat`) is music to walk to: `at` counts strides, two beats each, and the right foot lands at whole numbers. Strides get as long as the pace asks for, so whoever sets the beat should move the figure at a speed that fits it: 1.9 m/s at 128 beats a minute, 3.6 at 168. `mark` lifts the feet of somebody who stands. The player takes it from `g.beat`, a `Person` from `beat`.
+- `go.beat` (`Beat`) is music to walk to: `at` counts strides, two beats each, and the right foot lands at whole numbers. Strides get as long as the pace asks for, so whoever sets the beat should move the figure at a speed that fits it: 1.75 m/s at 130 beats a minute, 3.6 at 168. `mark` lifts the feet of somebody who stands. The player takes it from `g.beat`, a `Person` from `beat`.
 
 The suite `steps` measures what one would see: feet that slide, sink in or hang in the air, joints that bend the wrong way, twitches, slow machines. `PATHS_ONLY=stairs,corner node tests/sim/run.mjs steps` measures single paths of `tests/sim/walker.mjs`, and `strip.mjs path:stairs` draws them. The limits have their reasons next to them; if one is passed, look at the strip first. `made` does the same for moves made by hand.
 

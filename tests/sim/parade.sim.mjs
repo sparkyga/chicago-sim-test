@@ -1,6 +1,9 @@
 // The brass band that follows whoever walks in front (src/landmarks/parade.ts): ways of all kinds, lights, a ring, somebody who gives up on them, the lake, the hat.
 // PARADE=lake,lights runs only these parts.
 import { boot, suite } from './boot.mjs';
+import { ready, Walker } from './walker.mjs';
+import { B } from '../../src/anim/rig';
+import { PACE, tempo } from '../../src/landmarks/parade/march';
 import { front, lead, route, span, watch, wrap } from './paradekit.mjs';
 import { straight } from '../../src/landmarks/parade/trail';
 import { PLAYED, WALKING } from '../../src/landmarks/parade/score';
@@ -19,6 +22,13 @@ const tidy = () => P.keeps === null && g.beat === null;
 await part('score', () => {
   for (const [n, q] of [['march', WALKING], ['concert', PLAYED]]) { const ends = Object.values(q.notes).map((l) => Math.max(...l.map((e) => e.t + e.d))); S.ok(q.length % 4 === 0 && Math.max(...ends) <= q.length + 2, `the ${n} has whole bars (${q.length / 4})`); }
   S.ok(abs(PLAYED.length * 0.5 - 40) < 0.1, 'the concert lasts 40 s'); S.ok(WALKING.parts.find((p) => p.name === 'A').t * (60 / 128) < 20, 'all of them have come in after 20 s');
+});
+
+await part('legs', async () => {
+  // At the pace of the march no leg is at its end, and no joint jerks for a single picture.
+  await ready; const D = 180 / PI, turn = (q, p, i) => { let d = 0; for (let e = 0; e < 4; e++) d += q[i * 4 + e] * p[i * 4 + e]; return 2 * Math.acos(Math.min(1, abs(d))) * D * 60; };
+  for (const v of [PACE, 3.6]) { let worst = 0, torn = 0; for (const seed of [1, 5, 9, 12, 17, 23]) { const w = new Walker((t) => ({ f: t < 0.4 ? 0 : v }), { seed, style: 'parade' }), J = [B.shinR, B.shinL, B.thighR, B.thighL], rate = tempo(v) / 120; let at = 0, q = null, a = null, b = null; for (let i = 0; i < 480; i++) { at += rate / 60; w.m.go.beat = { at, rate, mark: 0 }; const o = w.step(1 / 60).body; if (i > 120 && w.m.feet.some((f) => f.torn)) torn++; const u = q ? J.map((j) => turn(o.q, q, j)) : null; if (u && a && b && i > 150) J.forEach((_, k) => { worst = Math.max(worst, a[k] - Math.max(b[k], u[k])); }); b = a; a = u; q = Float32Array.from(o.q); } }
+    S.ok(torn < 5 && worst < (v > 3 ? 420 : 200), `${v} m/s at ${tempo(v).toFixed(0)} beats a minute: no leg at its end (${torn}), no jerk (${worst.toFixed(0)} degrees a second)`); }
 });
 
 await part('corner', async () => {

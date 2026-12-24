@@ -10,7 +10,7 @@ import { U } from '../render/materials';
 import { majorHat, plate } from './parade/extras';
 import { Band, GIL, LONG } from './parade/band';
 import { Joiners } from './parade/joiners';
-import { tempo } from './parade/march';
+import { PACE, tempo } from './parade/march';
 import { Pearl, SEAT } from './parade/pearl';
 import { PLAYED, WALKING } from './parade/score';
 import { spot, straight, thread, under } from './parade/trail';
@@ -125,9 +125,9 @@ export class Parade {
     if (go && !this.green && this.t > 1) { this.foot = 0.001; const near = hypot(P.x - this.post.x, P.z - this.post.z); if (near < 40) { m.roll(3, 0.35); } }
     this.green = go;
     if (this.foot) { this.foot += dt; const u = 0.125 + this.foot * 0.2; for (const q of b.men) { q.beat.at = u; } b.mark = u < 0.56 ? 0.2 : 0; m.b = 2 * u - 1; if (u > 0.62) { this.foot = 0; b.mark = 0; m.b = 0; } }
-    if (this.foot) m.bpm = 24; else if (m.bpm < 100) m.bpm = 128;
+    if (this.foot) m.bpm = 24; else if (m.bpm < 100) m.bpm = 130;
     b.face = this.foot > 3 && this.foot < 6 ? 0.5 : 0;
-    b.update(dt, 0, this.foot ? 24 : 128, g.stage.camera.position);
+    b.update(dt, 0, this.foot ? 24 : 130, g.stage.camera.position);
     if (this.ringed) return;
     // In front of them, looking away: that is all it takes.
     const a = b.trail.at(b.head, this.aim), dx = P.x - a.x, dz = P.z - a.z, f = dx * a.tx + dz * a.tz, s = -dx * a.tz + dz * a.tx, ahead = f > 0.6 && f < 5.5 && abs(s) < 2.4 && abs(P.y - a.y) < 1, away = abs(wrap(P.yaw - atan2(-a.tx, -a.tz))) < 1.15, slow = hypot(P.vx, P.vz) < 0.4;
@@ -146,7 +146,7 @@ export class Parade {
     const { g } = this, P = g.player, b = this.band!; const a = b.trail.at(b.head, spot()); b.trail.cut(b.head);
     for (const q of straight(g.world, a.x, a.y, a.z, P.x, P.y, P.z) ?? [[P.x, P.y, P.z] as [number, number, number]]) b.trail.add(...q);
     if (!this.tail) { this.tail = new Joiners(g.world, b); this.guests?.push(this.tail); this.from = b.head; }
-    this.enter('follow'); this.last = [P.x, P.y, P.z]; b.march.bpm = 128; b.look = 0.03; if (!this.done) g.quests.step(ID, 1); this.lines.length = 0; this.heard = 0; this.away = this.homeward = false;
+    this.enter('follow'); this.last = [P.x, P.y, P.z]; b.march.bpm = 130; b.look = 0.03; if (!this.done) g.quests.step(ID, 1); this.lines.length = 0; this.heard = 0; this.away = this.homeward = false;
   }
   private following(dt: number) {
     const { g } = this, P = g.player, b = this.band!, m = b.march, T = b.trail, L = this.last!;
@@ -163,16 +163,16 @@ export class Parade {
     if (!this.going && left > (stop < goal || gap < goal ? 0.35 : 0.75) && (Math.floor(m.b) !== this.count || !this.heard)) this.going = true; this.count = Math.floor(m.b); if (this.going && left < 0.06) this.going = false;
     const want = this.going ? min(3.9, sqrt(max(0, 2 * 2.2 * left)), max(0.7, min(v, 3.7)) + max(0, goal - b.head) * 0.7) : 0;
     this.v += max(-6 * dt, min((this.v < 1.6 ? 5 : 1.5) * dt, want - this.v)); if (!this.going) this.v = 0; this.v = min(this.v, max(0, left) / dt);
-    T.wide += (0.95 + 0.42 * max(0, this.v - 1.9) - T.wide) * min(1, 2 * dt);
+    T.wide += (0.95 + 0.42 * max(0, this.v - PACE) - T.wide) * min(1, 2 * dt);
     this.still = this.going ? 0 : this.still + dt;
     // Music: it goes as their feet go. A roll, and off.
     if (this.going) { if (!this.heard) { this.heard = 1; m.b = floor2(m.b) - 1.99; m.quiet(); m.roll(2, 0.9); m.go('play', 2, true, WALKING, this.done ? 24 : 0); } else m.go('play', 2); } else if (red >= 0 && left < 0.5) m.go('wait', 1); else if (this.still > 0.3 && m.mode === 'play') m.go('mark', 2);
     const waits = !this.going && red >= 0 && left < 0.5;
     b.mark = this.going || waits ? 0 : 0.15; this.glance(waits ? m.b : -1); if (waits && this.red < 0) this.red = m.b; if (!waits) this.red = -1;
-    const pace = tempo(max(this.v, this.going ? 1.6 : 1.9)), quick = m.bpm > 150; m.lag += ((quick ? 0.42 : 0) - m.lag) * (1 - exp(-(quick ? 0.25 : 0.7) * dt));
+    const pace = tempo(max(this.v, this.going ? 1.6 : PACE)), quick = m.bpm > 150; m.lag += ((quick ? 0.42 : 0) - m.lag) * (1 - exp(-(quick ? 0.25 : 0.7) * dt));
     b.update(dt, this.v, pace, g.stage.camera.position); T.drop(b.head - LONG - 60);
     // The player keeps their pace, and their feet the beat.
-    const near = away < 12 && g.garage.walking && !g.act; P.keeps = near ? [1.9, 3.6] : null; g.beat = near && this.going && v > 0.6 ? this.beatOf(m.b, m.bpm) : null;
+    const near = away < 12 && g.garage.walking && !g.act; P.keeps = near ? [PACE, 3.6] : null; g.beat = near && this.going && v > 0.6 ? this.beatOf(m.b, m.bpm) : null;
     // Nobody practices as long as there is hope.
     if (this.still > 10 && m.mode === 'mark' && m.practice < 0 && !waits) { m.practice = Math.ceil(m.b / 4) * 4; this.scaleT = 0; } if (m.practice >= 0 && (this.scaleT += dt) > 17) m.practice = -1;
     // Too fast, or gone.
@@ -271,7 +271,7 @@ export class Parade {
     b.update(dt, 0, 116, g.stage.camera.position); if (this.t > 125 || (this.t > 40 && hypot(P.x - SEAT.x, P.z - SEAT.z) > 400)) this.clear();
   }
   /** They bow, and stay where they are until one looks away. */
-  private bowing(dt: number) { const { g } = this, b = this.band!; if (this.t < dt * 1.5) b.march.go('silent', 1); b.bow = this.t > 0.5 && this.t < 2.4 ? 1 : 0; b.update(dt, 0, 128, g.stage.camera.position); if (this.t > 3.4 && !b.men.some((m) => seen(g, m.p.x, m.p.y + 1, m.p.z, 0.8))) { this.clear(); this.summon = -4; } }
+  private bowing(dt: number) { const { g } = this, b = this.band!; if (this.t < dt * 1.5) b.march.go('silent', 1); b.bow = this.t > 0.5 && this.t < 2.4 ? 1 : 0; b.update(dt, 0, 130, g.stage.camera.position); if (this.t > 3.4 && !b.men.some((m) => seen(g, m.p.x, m.p.y + 1, m.p.z, 0.8))) { this.clear(); this.summon = -4; } }
 
   private listen() {
     const { g } = this, P = g.player, b = this.band!; if (this.state === 'stand') this.move(0); const c = this.band; if (!c) return;
