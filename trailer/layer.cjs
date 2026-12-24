@@ -10,6 +10,7 @@ const css = `
   .film .cap i { display: block; height: 5px; width: 74px; border-radius: 3px; background: var(--flag-red); margin-bottom: 13px; }
   .film .cap.plate { background: #17252fe8; border-radius: 8px; padding: 13px 24px 11px; text-shadow: none; }
   .film .chapter { position: absolute; left: 34px; top: 50%; display: flex; align-items: center; gap: 11px; font: 800 33px/1 var(--display); letter-spacing: .3px; text-shadow: 0 2px 5px #0e1a20b0, 0 0 26px #0e1a2090; }
+  .film .chapter.plate { background: #17252fe8; border-radius: 8px; padding: 10px 18px 9px 14px; text-shadow: none; }
   .film .chapter svg { position: static; width: 25px; height: 25px; filter: drop-shadow(0 1px 2px #0e1a2070); }
   .film .keys { position: absolute; left: 0; right: 0; bottom: 34px; display: flex; justify-content: center; align-items: flex-end; gap: 14px; }
   .film .keys.side { right: 46px; bottom: 46px; justify-content: flex-end; } /* without the interface that corner is free, and the caption keeps its place */
@@ -35,17 +36,18 @@ const LAYER = (css) => {
     film.replaceChildren();
     const f = Math.round(t * 30), end = S.seconds, fades = (a, b, i = 0.3, o = 0.2) => Math.min(ease((t - a) / i), ease((b - t) / o));
     if (S.keys?.length) {
-      const row = div(S.hud ? 'keys' : 'keys side'), cap = (k, on) => { const e = div(`key${k === 'Space' ? ' bar' : k === 'Shift' ? ' wide' : k === 'Mouse' ? ' rat' : ''}${k !== 'Mouse' && down(press, code(k), f) ? ' on' : ''}`, on); if (k !== 'Mouse') e.textContent = k; else if (down(press, 'Mouse', f)) e.style.transform = `translate(${px(9 * Math.sin(t * 5.2))}, ${px(4 * Math.cos(t * 3.7))})`; };
+      const row = div(S.hud && S.caption?.at !== 'low' ? 'keys' : 'keys side'), cap = (k, on) => { const e = div(`key${k === 'Space' ? ' bar' : k === 'Shift' ? ' wide' : k === 'Mouse' ? ' rat' : ''}${k !== 'Mouse' && down(press, code(k), f) ? ' on' : ''}`, on); if (k !== 'Mouse') e.textContent = k; else if (down(press, 'Mouse', f)) e.style.transform = `translate(${px(9 * Math.sin(t * 5.2))}, ${px(4 * Math.cos(t * 3.7))})`; };
       row.style.opacity = fades(S.keysFrom ?? 0, S.keysTo ?? end, 0.18, 0.12);
       const four = ['W', 'A', 'S', 'D'].every((k) => S.keys.includes(k)); if (four) { const g = div('four', row); for (const k of 'WASD') cap(k, g); }
       for (const k of S.keys) if (!four || !'WASD'.includes(k)) cap(k, row);
     }
     if (S.chapter && S.chapterName !== false) {
-      const a = S.chapterFrom ?? 0.1, b = Math.min(S.chapterTo ?? 1.9, end); if (t >= a && t <= b) { const e = div('chapter'); e.style.opacity = fades(a, b, 0.25, 0.25); e.style.transform = `translate(${px((1 - ease((t - a) / 0.35)) * -16)}, -50%)`; e.innerHTML = `<svg viewBox="0 0 24 24"><polygon points="${STAR}" fill="#e4002b"/></svg>`; e.append(S.chapter); }
+      const a = S.chapterFrom ?? 0.1, b = Math.min(S.chapterTo ?? 1.9, end); if (t >= a && t <= b) { const e = div(`chapter${S.chapterPlate ? ' plate' : ''}`); e.style.opacity = fades(a, b, 0.25, 0.25); e.style.transform = `translate(${px((1 - ease((t - a) / 0.35)) * -16)}, -50%)`; e.innerHTML = `<svg viewBox="0 0 24 24"><polygon points="${STAR}" fill="#e4002b"/></svg>`; e.append(S.chapter); }
     }
     for (const c of [S.caption ?? []].flat()) {
       const a = c.from ?? (end <= 1.5 ? 0 : 0.2), b = c.to ?? end, quick = end <= 1.5; if (t < a || t > b) continue;
       const at = c.at ?? (S.hud ? 'high' : 'low'), i = ease((t - a) / (quick ? 0.16 : 0.3)), o = Math.min(i, b >= end ? 1 : ease((b - t) / 0.2)), e = div(`cap ${at}${c.plate ? ' plate' : ''}`); e.style.opacity = o; e.style.transform = `translateY(${px((1 - i) * 16)})${at === 'mid' ? ' translateY(-50%)' : ''}`;
+      if (c.bottom != null) e.style.bottom = px(c.bottom);
       if (c.bar !== false) { const n = document.createElement('i'); n.style.width = px(74 * ease((t - a - 0.06) / 0.3)); e.append(n); }
       const w = document.createElement('b'); w.textContent = c.text; if (c.size) w.style.fontSize = px(c.size); e.append(w); if (c.sub) { const s = document.createElement('span'); s.textContent = c.sub; e.append(s); }
     }

@@ -2,11 +2,11 @@
 const { way, hands } = require('../kit.cjs');
 
 module.exports = [
-  { ...hands, way, id: '202-stride', date: '2026-06-20T07:25:00-05:00', weather: { temp: 70, feels: 70, wind: 7 },
+  { ...hands, way, id: '202-stride', date: '2026-06-20T08:10:00-05:00', settings: { life: 2 }, weather: { temp: 70, feels: 70, wind: 7 },
     // Along the water, with the lake on the left hand, toward the city.
     async setup() {
       sim.store.data.camera.foot = 'first';
-      await R.go(2168, 640, 3.0, -0.03); await this.luck(31); R.keys('KeyW'); await this.run(3, () => R.keys('KeyW'));
+      await R.go(2163, 612, -2.24, -0.03); await this.luck(31); R.keys('KeyW'); await this.run(3, () => R.keys('KeyW'));
       const P = sim.player; this.yaw = P.yaw;
     },
     frame(t) {
@@ -16,7 +16,7 @@ module.exports = [
     /** Until V the eyes, then out of the head to the left and round to the front. */
     camera(t) {
       if (t < 1.5) return;
-      const P = sim.player, f = [-Math.sin(P.yaw), -Math.cos(P.yaw)], r = [-f[1], f[0]], [a, b, h, c, k] = this.way([[1.5, -0.6, 0.35, 1.72, 4, 1.62], [2.0, -2.2, 0.95, 1.75, 2.5, 1.45], [2.5, -2.6, -1.0, 1.55, 1.2, 1.3], [3.4, -1.6, -2.9, 1.25, 0.6, 1.2]], t);
+      const P = sim.player, f = [-Math.sin(P.yaw), -Math.cos(P.yaw)], r = [-f[1], f[0]], [a, b, h, c, k] = this.way([[1.5, -0.7, 0.3, 1.74, 5, 1.6], [1.95, -2.1, 0.5, 1.78, 3, 1.5], [2.45, -2.3, -1.1, 1.5, 1.2, 1.3], [3.4, 0.5, -2.9, 1.15, 0.35, 1.12]], t);
       R.look([P.x + f[0] * a + r[0] * b, P.y + h, P.z + f[1] * a + r[1] * b], [P.x + f[0] * c, P.y + k, P.z + f[1] * c], 52);
     } },
 ];

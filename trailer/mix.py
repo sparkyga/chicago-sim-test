@@ -1,8 +1,9 @@
 """Puts the music and the sound of the shots together into the track of the film.
 
-    .venv/bin/python trailer/mix.py [--music out/music.wav] [--cut cut.json] [--shots out] [--out out/track.wav] [--loud -14]
+    .venv/bin/python trailer/mix.py [--music out/music.wav] [--cut cut.json] [--sounds out/sound] [--out out/track.wav] [--loud -14]
 
-The cut is a list of { "shot": id, "start": seconds in the film, "seconds": n }. Four more are possible: "gain": 1.5 makes
+The cut is a list of { "shot": id, "seconds": n }, one after another (or each with a "start"). The sound of a shot is out/sound/<shot>.wav (sound.cjs), and
+the backgrounds that run across the cuts are listed in out/sound/over.json. Four more words are possible in the cut: "gain": 1.5 makes
 the game louder in this shot, "from": 0.5 leaves out the beginning of the shot, "dip": 3 lowers the music by 3 dB for all of
 it, and "tail": 0.8 lets its sound ring on over the next shot for so many seconds (one at most).
 
@@ -25,8 +26,10 @@ from music import SR, band, db, limit, soft, write
 
 HERE = Path(__file__).resolve().parent
 IN, OUT = 0.03, 0.06  # seconds in which a shot fades in after its cut, and out after the next one
+FRONT = {"101": (0.4, 0), "102": (0.7, 0), "103": (0.8, 0), "104": (0.8, 0), **{str(k): (1.5, 2) for k in range(201, 210)}, "302": (1.3, 0)}  # by the number of a shot: how much louder the game, and how many dB the music gives way. At dawn all is quiet, on the beach the feet lead
+QUIET = [(138.6, 140.5), (173.5, 176.0)]  # nobody may be heard in the dark cinema, and on the phone only the phone, softly
 STEP = 480  # loudness is followed in steps of 10 ms
-DIP = {"platform": 3, "ride": 1.5}  # trains have something to say for as long as one sees them, in dB. "dip" in the cut comes first
+DIP = {"408-platform": 3, "409-inside": 1.5, "305-hood": 1.5}  # trains have something to say for as long as one sees them, in dB. "dip" in the cut comes first
 
 
 def read(path):
@@ -65,19 +68,40 @@ def meter(path):
     return [float(re.findall(rf"{k}:\s+(-?[\d.]+|-inf)", t)[-1]) for k in ("I", "LRA", "Peak")]
 
 
+def dull(x):
+    """Heard with the head under water."""
+    return (band(x, None, 480, 1) * 1.8).astype(np.float32)
+
+
+def under(folder, n):
+    """The backgrounds that run on across the cuts."""
+    out, f = np.zeros((2, n), np.float32), Path(folder) / "over.json"
+    for o in json.loads(f.read_text()) if f.exists() else []:
+        x = band(read(Path(folder) / f"over-{o['id']}.wav"), 70).astype(np.float32)
+        i, k = int(o["start"] * SR), int(o["seconds"] * SR)
+        x = x[:, :min(k, n - i)]
+        x = x * soft(x.shape[1], o["in"], o["out"]) * db(o["loud"] - follow(x, 0.4).max())
+        out[:, i:i + x.shape[1]] += x.astype(np.float32)
+    return out
+
+
 def place(cut, shots, music):
     """The sound of all shots along the film, and what was done to each."""
     game, loud, notes = np.zeros((2, music.shape[1]), np.float32), follow(music, 0.4), []
     dips = np.zeros(len(loud))  # how far the music is lowered for whole shots, in dB
     for c in cut:
-        f, t, n = Path(shots) / c["shot"] / "sound.wav", c["start"], c["seconds"]
+        f, t, n = Path(shots) / f"{c['shot']}.wav", c["start"], c["seconds"]
         i, k = int(round(t * SR)), int(round(n * SR))
         if not f.exists():
-            notes.append((c, None, "no sound.wav" if f.with_name("sound.json").exists() else "not filmed"))
+            notes.append((c, None, "no sound yet, run sound.cjs"))
             continue
         x = read(f)[:, int(round(c.get("from", 0) * SR)):]
-        old = f.stat().st_mtime < f.with_name("sound.json").stat().st_mtime if f.with_name("sound.json").exists() else False
-        dip = dips[i // STEP:(i + k) // STEP] = c.get("dip", DIP.get(c["shot"], 0))
+        if c["shot"].startswith("207"):
+            x = dull(x)
+        made = HERE / "clips" / f"{c['shot']}.sound.json"
+        old = made.exists() and f.stat().st_mtime < made.stat().st_mtime
+        more, less = FRONT.get(c["shot"][:3], (1, 0))
+        dip = dips[i // STEP:(i + k) // STEP] = c.get("dip", DIP.get(c["shot"], less))
         l = follow(x[:, :k], 0.1)
         top = l.max()
         want = min(-18, -19 + 0.45 * (top + 22))
@@ -88,10 +112,10 @@ def place(cut, shots, music):
         if top < -65:
             notes.append((c, None, "nothing to hear"))
             continue
-        g, tail = db(min(14, want - top)) * c.get("gain", 1), c.get("tail", OUT)
+        g, tail = db(min(14, want - top)) * c.get("gain", more), c.get("tail", OUT)
         m = min(x.shape[1], k + int(tail * SR), game.shape[1] - i)
         game[:, i:i + m] += (band(x[:, :m], 80) * g * soft(m, IN, tail)).astype(np.float32)
-        notes.append((c, top, f"{20 * np.log10(g):+.1f} dB" + (", OLDER THAN ITS sound.json" if old else "")))
+        notes.append((c, top, f"{20 * np.log10(g):+.1f} dB" + (", OLDER THAN ITS clip" if old else "")))
     return game, dips, notes
 
 
@@ -113,7 +137,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--music", default=HERE / "out/music.wav")
     p.add_argument("--cut", default=HERE / "cut.json")
-    p.add_argument("--shots", default=HERE / "out")
+    p.add_argument("--sounds", default=HERE / "out/sound")
     p.add_argument("--out", default=HERE / "out/track.wav")
     p.add_argument("--loud", type=float, default=-14)
     o = p.parse_args()
@@ -121,11 +145,15 @@ def main():
     for c in cut:  # without a start, a shot follows the one before
         c.setdefault("start", t)
         t = c["start"] + c["seconds"]
-    n = int(round(max(t, music.shape[1] / SR) * SR))
-    music = np.pad(music, ((0, 0), (0, n - music.shape[1])))
+    n = int(round(t * SR))  # exactly as long as the pictures
+    music = np.pad(music, ((0, 0), (0, max(0, n - music.shape[1]))))[:, :n]
     music *= db(o.loud - loudness(music))  # the shots are set against music as loud as it will be
-    game, dips, notes = place(cut, o.shots, music)
+    game, dips, notes = place(cut, o.sounds, music)
+    for a, b in QUIET:
+        i, k = int(a * SR), int(b * SR)
+        game[:, i:k] *= db(-7) if a > 170 else 0
     d = room(game, music, dips)
+    game += under(o.sounds, n)
     x = music * np.interp(np.arange(n), np.arange(len(d)) * STEP + STEP / 2, db(-d)).astype(np.float32) + game
     g = o.loud - loudness(x)
     for _ in range(4):
@@ -134,10 +162,11 @@ def main():
     y = np.clip(y, -db(-1.9), db(-1.9))
     write(o.out, y)
     back, lm = follow(music, 0.4), follow(game, 0.1)
-    print("  from  shot       game  music  the music steps back")
+    print("  from  shot            game  music  the music steps back")
     for c, top, note in notes:
         a, b = int(c["start"] * SR / STEP) + 12, int((c["start"] + c["seconds"]) * SR / STEP)
-        print(f"{c['start']:6.1f}  {c['shot']:<9}" + (f"{lm[a:b].max():6.1f} {back[a:b].max():6.1f}  {d[a:b].max():4.1f} dB   level {note}" if top is not None else f"     -        {note}"))
+        print(f"{c['start']:6.1f}  {c['shot']:<14}" + (f"{lm[a:b].max():6.1f} {back[a:b].max():6.1f}  {d[a:b].max():4.1f} dB   level {note}" if top is not None else f"     -        {note}"))
+    print("game and music from second to second, LUFS: " + " ".join(f"{s}:{lm[s * 100:s * 100 + 100].max():.0f}/{back[s * 100:s * 100 + 100].max():.0f}" for s in range(0, 48, 2)))
     i, r, pk = meter(o.out)
     print(f"{o.out}: {n / SR:.3f} s, {i:.1f} LUFS, range {r:.1f} LU, true peak {pk:.1f} dB, held back at most {-20 * np.log10(held.min()):.1f} dB")
 

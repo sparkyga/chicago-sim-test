@@ -11,11 +11,12 @@ One day, from the first light to the last train. Whoever has seen it knows how t
 - **Length, caption, keys, fades, interface on or off** come from `cut.json`. Do not write them into the shot. The rig films 10 pictures more than the cut needs.
 - **Words are not in the picture.** Full takes are clean, and captions and key caps are laid over them afterwards, so a word can change without a new take. `--every` and `--sheet` draw them in, `--text` always does. Leave them room: a caption stands low in the middle (high in the middle when the interface is on), key caps in the lower right corner (at the bottom in the middle when the interface is on), the name of a chapter at the left edge at half height. No face and nothing that matters there.
 - **Key caps go down by themselves** when the shot really presses the key: `R.keys(...)`, `R.tap(...)`, `sim.input.set(...)`, the stick (`thumb`, counts as W A S D), `sim.input.turn` or `aim` (the mouse). So play the shot with keys, and every cap is true. A game's action needs its key even if the camera is your own.
-- **Clicks and the pointer**: `hands.mouse(x, y, down)`. **Phone** (`phone: true` in the plan): the rig films a screen of 812 by 375 points with touch. `thumb(t)` in the shot gives a list of `[x, y]` for the thumbs to draw. The phone around it comes in the cut.
+- **Clicks and the pointer**: `hands.mouse(x, y, down)`. **Phone** (`phone: true` in the plan): the rig films a screen of 812 by 375 points with touch. `fingers(t)` in the shot gives a list of `[x, y]` for the thumbs to draw. The phone around it comes in the cut.
 - **Picture.** Something moves in the front, the middle and the back. The camera moves slowly and on a curve and never stops dead before the cut. Light from the side: keep to the hours of the plan or move them by an hour, never to noon. People are on their way through. No wall fills the picture, nobody pops up, nothing flickers. A picture has one thing to look at.
 - **Hand over.** The movement of one shot goes on in the next: same direction on the screen, the same height, the same speed. Look at your neighbor's shot in the plan.
 - **The player** is the same person all day, the default look, with a visible change only in `1001-look`. Third person shows the new way of walking.
 - **Interface on** means: exactly what a player sees, tidied with `hands.tidy()`. Messages have to be the game's own. Interface off means nothing at all, except in games whose marks belong to the picture (a ring, a line): decide by eye.
+- **Names that belong to the rig** and must not be used for anything else in a shot: `fly`, `alone`, `near`, `frame`, `camera`, `setup`, `fingers`, `points`.
 - **Places** are proposals. If another corner is better, take it and say so in one line. What happens and what it teaches is not a proposal. Do not go where the first film went if there is another place as good.
 - **Secrets.** Not in any picture: how a secret quest is found, the three keys, the chest, the small door, how a quest ends. If one of them is in the background, turn the camera.
 
@@ -95,7 +96,7 @@ One day, from the first light to the last train. Whoever has seen it knows how t
   - What: comes up out of the water
   - Caption: "There is always a ladder"
 - **209-bench** · 0:30.5 · 1.5 s · camera A · 06-20 07:45
-  - Where: A bench at the lake, skyline behind
+  - Where: A bench by the Chess Pavilion near (2093, 930), skyline behind: 301 starts there
   - Camera: slow pull back from the shoulder
   - What: sits down, leans back, a bike passes in front
   - Caption: "Every bench is a seat"
@@ -104,7 +105,7 @@ One day, from the first light to the last train. Whoever has seen it knows how t
 ## The way, 0:32.0
 
 - **301-corner** · 0:32.0 · 2.5 s · camera D · 06-20 08:30 · interface on
-  - Where: From the bench of 209, over the shoulder
+  - Where: From the bench of 209 by the Chess Pavilion (2093, 930), the skyline ahead
   - Camera: the game's own view. The small map in the corner grows until it is the picture
   - What: first time that the whole interface is there: sign, clock, small map, points. The big map opens
   - Caption: "Where to?"
@@ -120,13 +121,13 @@ One day, from the first light to the last train. Whoever has seen it knows how t
   - What: the blue line runs through the streets from here to there, blocks and minutes appear
   - Caption: "It knows the way"
 - **304-walk** · 0:38.0 · 2.5 s · camera D · 06-20 08:50 · interface on
-  - Where: Southport Avenue or Clark Street toward Addison, shops, awnings, trees
+  - Where: Clark Street south of Addison
   - Camera: third person from low behind on a curve, dashes of the route on the ground lead on
   - What: passers-by, a dog, a bus; the sign with street and address counts up
   - Caption: "Real streets, real addresses"
   - Keys: `W`
 - **305-hood** · 0:40.5 · 1.5 s · camera D · 06-20 08:55 · interface on
-  - Where: Where the name of a neighborhood comes up (Lake View or Wrigleyville)
+  - Where: Addison Street under the Red Line
   - Camera: on, under the tracks of the L at Addison or Roscoe
   - What: the name of the neighborhood is announced, a train above
 - **306-skip** · 0:42.0 · 2 s · camera D · 06-20 09:00 · interface on
@@ -235,7 +236,7 @@ One day, from the first light to the last train. Whoever has seen it knows how t
   - What: a question with answers, one is picked, and the answer to it
   - Caption: "Do not ask for ketchup"
 - **503-wheel** · 1:17.0 · 2 s · camera D · 06-20 17:40 · interface on
-  - Where: A sidewalk with a view, Lincoln Park or Wells Street
+  - Where: The promenade beside the Chess Pavilion
   - Camera: third person of the game
   - What: the wheel of gestures opens, Wave is picked, the arm goes up
   - Caption: "Say hello"
