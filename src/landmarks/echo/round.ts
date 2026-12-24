@@ -38,7 +38,7 @@ export class Round {
     const month = Number(new Intl.DateTimeFormat('en-US', { month: 'numeric', timeZone: 'America/Chicago' }).format(g.stage.conditions.time)), winter = month === 12 || month < 3;
     this.street = new Street(g, PAPERS, winter); this.till = new Till(HOUSES);
     this.v = g.garage.board('bike', START.x, START.z, START.yaw); this.rack = load(PAPERS); (this.v.model.steer?.[0] ?? this.v.model.root).add(this.rack);
-    g.garage.hands = true; CLOSED.box = BOX;
+    g.garage.hands = true; CLOSED.box = BOX; document.body.classList.toggle('delivering', g.hud.touch);
     const throws: Key[] = g.hud.touch ? [key('ArrowRight', '→', 'Right'), key('ArrowLeft', '←', 'Left')] : I.padded ? [key('KeyH', 'H', 'Throw left'), key('KeyF', 'F', 'Throw right')] : [key('Mouse0', 'Left button', 'Throw left'), key('Mouse2', 'Right button', 'Throw right')];
     this.act = { title: 'The paper round', why: 'You have papers to deliver', drives: true, run: 'Faster', game: ID, music: 'ride', keys: [...throws, key('Space', 'Space', 'Hop'), ...(g.hud.touch ? [] : [key('KeyE', 'E', 'Give up')])], update: (dt) => this.update(dt), cancel: () => this.stop() };
   }
@@ -82,7 +82,7 @@ export class Round {
     if ((left < 0 || !till.papers) && !street.inAir && till.done(this.t)) { audio.play('ching'); this.words.at(2, '+$1.00', v.x - sin(v.yaw) * 5, v.y + 2.4, v.z - cos(v.yaw) * 5, 2, 34); this.say('Before the coffee. A dollar on top.', 4); }
 
     if (!g.hud.touch && I.hit('KeyE')) { I.eat('KeyE'); if (speed < 2) { this.stop(true); return; } this.say('Stop first'); }
-    if (this.s > WAY.length - 7 && !street.inAir) { this.ended = true; runs(g).stop(); this.act.keys = [key('Space', 'Space', 'Again'), key('KeyE', 'E', 'Leave')]; this.act.run = ''; this.show(); }
+    if (this.s > WAY.length - 7 && !street.inAir) { this.ended = true; runs(g).stop(); this.act.keys = [key('Space', 'Space', 'Again'), key('KeyE', 'E', 'Leave')]; this.act.run = ''; document.body.classList.remove('delivering'); this.show(); }
   }
 
   /** A paper leaves the hand. */
@@ -137,7 +137,7 @@ export class Round {
     const { g } = this, was = this.ended; this.ended = true;
     if (g.act === this.act) g.act = null;
     if (runs(g).current?.id === ID) runs(g).stop();
-    g.garage.hands = false; if (CLOSED.box === BOX) CLOSED.box = null;
+    g.garage.hands = false; document.body.classList.remove('delivering'); if (CLOSED.box === BOX) CLOSED.box = null;
     this.rack.removeFromParent(); (this.rack.children[0] as THREE.Mesh | undefined)?.geometry.dispose(); this.street.dispose(); this.words.clear(); card(g).close();
     if (say && !was) g.hud.say(`The paper round stopped. ${money(this.till.cents)} in the pocket.`, 4);
   }

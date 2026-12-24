@@ -10,3 +10,8 @@
 .hud.reading :is(.tl, .tr, .bl) { opacity: 0; pointer-events: none; transition: opacity .2s; }
 .is-touch:has(.hud.reading) .topkeys, .is-touch:has(.hud.reading) .stick { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .echo, .echo > div { transition: none; } }
+/* On phones the two throwing hands lie side by side in the corner, the left one on the left. The buttons come as Right, Faster, Left, Hop. */
+.delivering .pads button:nth-child(1) { order: 0; }
+.delivering .pads button:nth-child(3) { order: 1; }
+.delivering .pads button:nth-child(2) { order: 2; }
+.delivering .pads button:nth-child(4) { order: 3; }

@@ -5,6 +5,7 @@ import { snowAt } from '../../render/materials';
 import { folk, People, type Person } from '../../render/people';
 import { Shape } from '../../world/build/shape';
 import { dice } from '../shows/kit';
+import { SWEPT } from '../lawn/kit';
 import { crate } from './box';
 import { AIR, CORNERS, DOG, matOf, OPEN, WAY, type Door, type Throw } from './rules';
 
@@ -67,25 +68,32 @@ export class Street {
   ice: { x: number; z: number; r: number } | null = null;
 
   constructor(private g: Game, papers: number, private winter: boolean) {
-    const mat = new Shape(), lamp = new Shape(), make = (s: Shape, n: number) => { const a = solid(s), m = new THREE.InstancedMesh(a.geometry, a.material as THREE.Material, n); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; return m; };
+    const mat = new Shape(), lamp = new Shape(), make = (s: Shape, n: number) => { const a = solid(s), m = new THREE.InstancedMesh(a.geometry, SWEPT, n); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; return m; };
     // Along z lies the house front, +x is out of the door.
     crate(mat, 0, 0.004, 0, 0.78, 0.022, 1.6, 0x7a4a26, M.FABRIC); crate(mat, 0, 0.026, 0, 0.62, 0.004, 1.42, 0xd8b06a, M.FABRIC); crate(mat, 0, 0.03, 0, 0.5, 0.003, 1.28, 0x7a4a26, M.FABRIC); for (const z of [-0.36, 0, 0.36]) crate(mat, 0, 0.033, z, 0.26, 0.003, 0.2, 0xd8b06a, M.FABRIC);
-    lamp.box(-0.02, 0.3, 0, 0.05, 0.05, 0.05, 0x23272a); lamp.box(0.05, 0.31, 0, 0.14, 0.02, 0.02, 0x23272a); lamp.cyl(0.13, 0, 0.27, 0.31, 0.12, 0.03, 8, 0x23272a); lamp.cyl(0.13, 0, 0.0, 0.27, 0.07, 0.1, 8, 0xffd98a, M.LIT); lamp.cyl(0.13, 0, -0.025, 0.0, 0.05, 0.08, 8, 0x23272a);
+    lamp.box(-0.02, 0.4, 0, 0.06, 0.07, 0.07, 0x23272a); lamp.box(0.07, 0.42, 0, 0.2, 0.025, 0.025, 0x23272a); lamp.cyl(0.18, 0, 0.34, 0.41, 0.17, 0.04, 8, 0x23272a); lamp.cyl(0.18, 0, 0.0, 0.34, 0.095, 0.14, 8, 0xffd27a, M.LIT); lamp.cyl(0.18, 0, -0.03, 0.0, 0.07, 0.1, 8, 0x23272a);
     this.mats = make(mat, DOORS.length); this.lamps = make(lamp, DOORS.length); this.rolls = make(rolled(), papers); this.lamps.castShadow = false;
     this.m.makeScale(0, 0, 0); for (const k of [this.mats, this.lamps, this.rolls]) for (let i = 0; i < k.count; i++) k.setMatrixAt(i, this.m);
     this.root.add(this.mats, this.lamps, this.rolls, this.people.root);
-    this.chalk(); this.settle(); g.stage.scene.add(this.root);
+    this.settle(); g.stage.scene.add(this.root);
   }
 
-  /** Arrows on the road before each corner, and bars where the round begins and ends. */
+  /** Theo has chalked the way: large arrows before the corners, and at every door a small one that points at it. Drawn again when another block has come in. */
+  private marks: THREE.Mesh | null = null;
   private chalk() {
-    const s = new Shape(), W = this.g.world, P = WAY.p, C = 0xf3efe2, flat = (l: [number, number][]) => { const v = l.map(([x, z]) => [x, W.surface(x, z).y + 0.035, z]); for (let i = 1; i < v.length - 1; i++) { s.tri(v[0], v[i], v[i + 1], C); s.tri(v[0], v[i + 1], v[i], C); } };
+    const s = new Shape(), W = this.g.world, C = 0xf3efe2, ready = (x: number, z: number) => W.isReady(x, z, 4), flat = (l: [number, number][]) => { const v = l.map(([x, z]) => [x, W.surface(x, z).y + 0.035, z]); for (let i = 1; i < v.length - 1; i++) { s.tri(v[0], v[i], v[i + 1], C); s.tri(v[0], v[i + 1], v[i], C); } };
     for (const c of CORNERS) {
-      const [bx, bz] = WAY.at(c), a = WAY.dir(c - 6), b = WAY.dir(c + 6), n: [number, number] = [-a[1], a[0]], t = Math.sign(a[0] * b[1] - a[1] * b[0]) || 1, at = (f: number, r: number): [number, number] => [bx - a[0] * (9 - f) + n[0] * (r * t + 0.8), bz - a[1] * (9 - f) + n[1] * (r * t + 0.8)];
+      const [bx, bz] = WAY.at(c), a = WAY.dir(c - 6), b = WAY.dir(c + 6), n: [number, number] = [-a[1], a[0]], t = Math.sign(a[0] * b[1] - a[1] * b[0]) || 1, K = 1.75, at = (f: number, r: number): [number, number] => [bx - a[0] * (15 - f * K) + n[0] * (r * t * K + 0.4), bz - a[1] * (15 - f * K) + n[1] * (r * t * K + 0.4)];
+      if (!ready(...at(0, 0))) continue;
       flat([at(0, -0.17), at(0, 0.17), at(2.2, 0.17), at(2.2, -0.17)]); flat([at(2.2, -0.17), at(2.2, 1), at(2.54, 1), at(2.54, -0.17)]); flat([at(1.8, 0.95), at(2.37, 1.75), at(2.94, 0.95)]);
     }
-    const [x, z] = P[0]; for (let i = 0; i < 6; i++) flat([[x + 10, z - 3 + i], [x + 10.45, z - 3 + i], [x + 10.45, z - 2.5 + i], [x + 10, z - 2.5 + i]]);
-    const m = solid(s); m.castShadow = false; this.root.add(m);
+    this.doors.forEach((d, i) => {
+      if (Number.isNaN(this.y[i])) return;
+      const q = WAY.near(d.x, d.z).s, [x, z] = WAY.at(q), [ux, uz] = WAY.dir(q), at = (f: number, r: number): [number, number] => [x + ux * f - uz * r * d.side, z + uz * f + ux * r * d.side];
+      flat([at(-0.2, 0.3), at(0.2, 0.3), at(0.2, 1.65), at(-0.2, 1.65)]); flat([at(-0.85, 1.6), at(0, 2.8), at(0.85, 1.6)]);
+    });
+    const [x, z] = WAY.p[0]; for (let i = 0; i < 6; i++) flat([[x + 10, z - 3 + i], [x + 10.45, z - 3 + i], [x + 10.45, z - 2.5 + i], [x + 10, z - 2.5 + i]]);
+    const m = solid(s); m.material = SWEPT; m.castShadow = false; this.marks?.geometry.dispose(); this.marks?.removeFromParent(); this.marks = m; this.root.add(m);
   }
 
   /** Doors whose block has come in since: find the real one, put the mat, the lamp and whoever waits there. */
@@ -104,7 +112,7 @@ export class Street {
       if (OPEN.includes(i)) this.open(d, y, a, i);
       if (i === DOG) this.fourteen(d, y, a);
     });
-    if (news) this.glow();
+    if (news) { this.glow(); this.chalk(); }
   }
   private hang(i: number, on: boolean) {
     const d = this.doors[i], y = this.y[i], a = atan2(-d.nz, d.nx); this.e.set(0, a, 0); this.q.setFromEuler(this.e); this.lit[i] = on;
@@ -137,7 +145,7 @@ export class Street {
     const [x, z] = WAY.at(d.s), r = 2.6, W = this.g.world, s = new Shape(), n = 22, ring = Array.from({ length: n }, (_, i) => { const b = (i / n) * PI * 2, k = r * (1 + 0.16 * sin(b * 3 + 1) + 0.09 * sin(b * 5)); return [x + cos(b) * k, 0, z + sin(b) * k * 1.25]; });
     for (const v of ring) v[1] = W.surface(v[0], v[2]).y + 0.03; const mid = [x, W.surface(x, z).y + 0.034, z];
     for (let i = 0; i < n; i++) s.tri(mid, ring[(i + 1) % n], ring[i], i % 3 ? 0xb9d6e2 : 0xcfe4ec, M.GLOSS);
-    const m = solid(s); m.castShadow = false; this.root.add(m); this.ice = { x, z, r: r + 0.4 };
+    const m = solid(s); m.material = SWEPT; m.castShadow = false; this.root.add(m); this.ice = { x, z, r: r + 0.4 };
   }
 
   /** A pane with a hole in it, and the light behind it that goes on. */
