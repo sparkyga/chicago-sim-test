@@ -64,7 +64,7 @@ export class Rider {
       if (c.hop === null) { this.phase = 'ride'; this.blend = 0.001; return; }
       this.side = -1; this.plan = c.hop ?? HOP; this.time = this.plan.time; this.start(c); return;
     }
-    const P = (this.plan = c.plan ?? HOP), side = (this.side = P.only !== undefined ? (P.only ? -1 : 1) : at[2] > 0 ? 1 : -1), [bx, bz] = [P.beside[0], P.beside[1] * side], w = c.half;
+    const swims = c.swim && at[1] + A.body.hips[1] < 0.5, P = (this.plan = (swims && c.swim) || c.plan || HOP), side = (this.side = P.only !== undefined ? (P.only ? -1 : 1) : at[2] > 0 ? 1 : -1), [bx, bz] = [P.beside[0], P.beside[1] * side], w = c.half;
     // Round the corners of whatever is wide.
     this.way = [[at[0], at[2]]];
     if (w && abs(at[2]) < w[1] + 0.25 && abs(at[0]) > w[0] * 0.8) this.way.push([Math.sign(at[0]) * (w[0] + 0.35), side * (w[1] + 0.35)]); else if (w && at[2] * side < 0) this.way.push([(at[0] > 0 ? 1 : -1) * (w[0] + 0.45), at[2]], [(at[0] > 0 ? 1 : -1) * (w[0] + 0.45), side * (w[1] + 0.35)]);
@@ -118,7 +118,7 @@ export class Rider {
     if (this.phase !== 'down') {
       const F = c?.frame;
       if (!c || !F || first || this.phase === 'run') { this.slip(x, y, z, first ? 0.3 : 0.25); return false; }
-      const at = F.into(x, y, z, this.a), P = (this.plan = v.leaving ? DROP : c.plan ?? DROP), s = (this.side = at[2] > 0 ? 1 : -1), D = v.leaving || c.wet ? null : P.land ?? P.beside;
+      const at = F.into(x, y, z, this.a), P = (this.plan = v.leaving ? DROP : (this.climbing && this.plan === c.swim ? c.swim : c.plan) || DROP), s = (this.side = at[2] > 0 ? 1 : -1), D = v.leaving || c.wet ? null : P.land ?? P.beside;
       if (D ? hypot(at[0] - D[0], abs(at[2]) - D[1]) > 4 : hypot(at[0], at[2]) > 6) { this.slip(x, y, z, 0.25); return false; } // let out somewhere else
       this.phase = 'down'; this.u = this.climbing ? this.u : 1; this.time = P.time * (P.down ?? 0.85);
       const L = P.land ?? P.beside, [bx, bo, turn] = v.leaving || c.wet ? [at[0], abs(at[2]), 0] as const : L, low = this.floors(c), n = s > 0 ? 0 : 1;

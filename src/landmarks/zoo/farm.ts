@@ -41,7 +41,7 @@ export function farm(z: Zone) {
   leaf(k, 1370.5, 279.8, 0.85, -0.5, 1.9, 1.35); k.patch(1370.6, 278.4, 2.4, 1.8, 0xa98f68, 0.6); k.patch(1376, 263, 4, 3, 0xa98f68); k.patch(1379, 287, 3, 3.4, 0xa98f68);
   cow.avoid.push(k.rack(1376.4, 262, 1.2), k.rack(1379, 287.6, 1.2), trough(k, 1377.6, 247.4, 0.4), trough(k, 1384.4, 293.6, -1.1), { x: 1371, z: 278.6, r: 1.6 });
   k.board(1367.7, 277.9, -0.75, 0.66, 'cow');
-  z.meet(cow, { cow: 3 }, cl, [1367, 281, 0.9], { open: true });
+  z.meet(cow, { cow: 2 }, cl, [1367, 281, 0.9], { open: true });
 
   const gg: [number, number, number] = [1342.3, 265.3, 0.85], gl = pen('goat', gg, 1.15), goat = open('goat', gg);
   leaf(k, 1343.15, 265.35, 0.25, -1, 1.6, 1.15); k.patch(1342.6, 262.4, 2.6, 3, 0xa98f68);
@@ -77,7 +77,7 @@ export function farm(z: Zone) {
   const m = z.meet(stall, {}, [], [MILKING.stool[0], MILKING.stool[1] + 2, 0], { open: true });
   z.extra(m, 'cow', 0, MILKING.cow, MILKING.turn, { roam: 0, tied: true, bold: 0, acts: [['stand', 3, 4, 9], ['browse', 3, 6, 14]] }, 1, stall);
   const act = new Milking(z.g);
-  z.each.push(() => act.offer());
+  z.each.push(() => { if (!m.animals.some((a) => a.away)) act.offer(); }); // at night she has company
   z.off.push(() => act.leave());
 }
 const RED = 0xa03c2e;

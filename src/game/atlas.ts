@@ -10,7 +10,7 @@ interface NamesFile {
 }
 export interface Hood { name: string; x: number; z: number; rings: Float32Array[] }
 export interface Station { n: string; lines: string[]; color: string; x: number; z: number }
-export interface Hit { label: string; sub: string; x: number; z: number; id?: string }
+export interface Hit { label: string; sub: string; x: number; z: number; id?: string; /** What it is, for the small sign in front of it, and its colour. */ kind?: 'way' | 'ride' | 'train' | 'pin' | 'last'; color?: string }
 
 const CELL = 96, key = (i: number, j: number) => (i + 512) * 1024 + j + 512;
 const PLAIN = /Trail|Expressway|^The /;

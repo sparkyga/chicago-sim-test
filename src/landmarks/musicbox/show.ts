@@ -13,6 +13,9 @@ const ORGAN = 2.2, CURTAIN = 20.9, FILM = 25.2, END = FILM + LENGTH;
 /** Seats that are taken. */
 export const TAKEN: [number, number][] = [[6, 9], [6, 10], [9, 15], [12, 3], [12, 4], [16, 12], [18, 20], [10, 21], [21, 8]];
 
+/** Seats that somebody else keeps for a while: a sea lion of src/landmarks/seventeen. */
+export const HELD: (readonly [number, number])[] = [];
+
 /** What the hall has to offer for a show, handed over when it is built. */
 export interface Stagehands {
   /** Folded seats, all of them, and open ones: a place for the player first, then the seats that are taken. */
@@ -49,6 +52,9 @@ export class Show {
     this.music = overture(near); this.piano = pit(near);
   }
 
+  /** Second of the film, or -1, and whether there is applause. */
+  get film() { return this.t !== null && this.t > FILM && this.t < END ? this.t - FILM : -1; }
+  get claps() { return this.clap > 0; }
   get playing() { return this.t !== null; }
   get organ() { return this.t !== null && this.t > ORGAN - 0.4 && this.t < CURTAIN - 0.6; }
 
@@ -56,7 +62,7 @@ export class Show {
   seat(x: number, z: number, reach: number): { row: number; k: number; d: number } | null {
     let best: { row: number; k: number; d: number } | null = null;
     const r0 = Math.round((z - ROW0) / PITCH);
-    for (let row = Math.max(0, r0 - 1); row <= Math.min(ROWS - 1, r0 + 1); row++) for (let k = 0; k < PER_ROW; k++) { const s = seatAt(row, k), d = Math.hypot(s.x - x, (s.z - z) * 1.3); if (d < reach && (!best || d < best.d) && !TAKEN.some(([a, b]) => a === row && b === k)) best = { row, k, d }; }
+    for (let row = Math.max(0, r0 - 1); row <= Math.min(ROWS - 1, r0 + 1); row++) for (let k = 0; k < PER_ROW; k++) { const s = seatAt(row, k), d = Math.hypot(s.x - x, (s.z - z) * 1.3); if (d < reach && (!best || d < best.d) && ![...TAKEN, ...HELD].some(([a, b]) => a === row && b === k)) best = { row, k, d }; }
     return best;
   }
 
@@ -64,10 +70,12 @@ export class Show {
   furnish(H: Stagehands) {
     const m = new THREE.Matrix4(), n = ROWS * PER_ROW;
     for (let i = 0; i < n; i++) H.seats.setMatrixAt(i, this.place(i, m));
-    TAKEN.forEach(([row, k], j) => { const i = row * PER_ROW + k; H.seats.setMatrixAt(i, GONE); H.open.setMatrixAt(j + 1, this.place(i, m)); });
+    this.held = HELD.length; H.open.setMatrixAt(TAKEN.length + 1, GONE);
+    [...TAKEN, ...HELD].forEach(([row, k], j) => { const i = row * PER_ROW + k; H.seats.setMatrixAt(i, GONE); H.open.setMatrixAt(j + 1, this.place(i, m)); });
     H.open.setMatrixAt(0, GONE);
-    H.seats.computeBoundingSphere(); H.open.frustumCulled = false;
+    H.seats.computeBoundingSphere(); H.open.frustumCulled = false; H.seats.instanceMatrix.needsUpdate = H.open.instanceMatrix.needsUpdate = true;
   }
+  private held = 0;
   private place(i: number, m: THREE.Matrix4) { const s = seatAt(Math.floor(i / PER_ROW), i % PER_ROW); return m.makeTranslation(s.x, floorAt(s.z), s.z); }
   private fold(i: number, open: boolean) {
     const H = this.hands, m = new THREE.Matrix4();
@@ -102,7 +110,7 @@ export class Show {
     const a = this.t!, t = (this.t = a + dt), { g } = this, was = (s: number) => a < s && t >= s;
     audio.own();
     if (t > ORGAN && t < CURTAIN) this.music.play(t - ORGAN);
-    if (was(CURTAIN - 0.9) || was(END + 0.2)) this.clap = 2.6;
+    if (was(CURTAIN - 0.9) || was(END + 0.2)) this.clap = 4.6;
     if (was(CURTAIN)) audio.hiss(900, 0.6, 0.05, 2.2, 0, 0.6);
     if (t > FILM && t < END) {
       const f = t - FILM;
@@ -118,6 +126,7 @@ export class Show {
   /** Lights, curtain and applause follow the performance, or go back to normal without one. */
   update(dt: number) {
     const H = this.hands, t = this.t;
+    if (H && this.held !== HELD.length) this.furnish(H);
     if (this.clap > 0 && dt > 0) { this.clap -= dt; if ((this.clapT -= dt) <= 0) { this.clapT = 0.05 + Math.random() * 0.07; if (t !== null) audio.play('clap', 0.16 * Math.min(1, this.clap)); else this.clap = 0; } }
     const up = t === null || t > END ? 1 : 1 - ease(t, 0.2, 3.2), open = t !== null && t > CURTAIN && t < END + 0.4 ? 1 : 0, k = (r: number) => 1 - Math.exp(-r * dt);
     this.house.value += (up - this.house.value) * k(t === null ? 1.6 : 2.2);

@@ -124,8 +124,11 @@ class Barn {
 }
 
 /** Places in the dairy barn, in world metres: the cow in her stall, and the stool beside her. */
-const DAIRY = new Builder(1358, 0, 254.4, 0.02), at = (x: number, z: number): P2 => { const p = DAIRY.world(x, 0, z); return [p[0], p[2]]; };
+export const DAIRY = new Builder(1358, 0, 254.4, 0.02), at = (x: number, z: number): P2 => { const p = DAIRY.world(x, 0, z); return [p[0], p[2]]; };
 export const MILKING = { floor: 5.8, turn: 0.02, cow: at(1.75, -4.35), stall: [at(0.4, -5.3), at(3.2, -5.3), at(3.2, -3.4), at(0.4, -3.4)] as P2[], stool: at(1.22, -3.4), yaw: DAIRY.yaw(0, -1), pail: at(1.22, -4.05) };
+
+/** Light in its nave, for whoever turns it down at night. */
+export const NAVE: { room: Room | null } = { room: null };
 
 /** All barns of the farm. They stay as long as the city around them is drawn. */
 export function barns(g: Game): Built {
@@ -153,7 +156,7 @@ function dairy(k: Kit, rooms: Room[]) {
   b.wall(S_, z1 + 0.06, -H, H, 4.6, top, [front], { cuts, foot: 5.95 }); b.wall(N, z0, -H, H, LOW - 0.1, top, [], { cuts });
   for (const [P, d] of [[W, -H], [E, H]] as const) { b.wall(P, d, z0, z1 + 0.06, LOW - 0.1, 12.1); for (const c of [-4.4, 0, 4.4]) b.pane(P, d, c, 10.05, 1.5, 0.95); }
   b.roof(prof, z0, z1 + 0.06);
-  b.frame(S_, z1 + 0.06, front, 0.22); b.leaf(S_, z1 + 0.06, -2.62, 1.75, F, 3.1, true); b.leaf(S_, z1 + 0.06, 2.62, 1.75, F, 3.1, true); b.trim(S_, z1 + 0.15, -3.6, F + 3.26, 3.6, F + 3.26, 0.1, 0x3a3a3c);
+  b.frame(S_, z1 + 0.06, front, 0.22); /* its two leaves slide: see moo/doors.ts */ b.trim(S_, z1 + 0.15, -3.6, F + 3.26, 3.6, F + 3.26, 0.1, 0x3a3a3c);
   b.sign(S_, z1 + 0.06, 0, F + 3.8, 3.2, 'dairy'); b.leaf(S_, z1 + 0.06, 0, 1.6, 10.5, 1.7); for (const u of [-H, H]) b.trim(S_, z1 + 0.06, u, 5.9, u, 12, 0.2);
   b.frame(W, -10.87, pass); b.leaf(W, -10.87, pass.c + 2.05, 1.36, F, 2.7, true); b.sign(W, -10.87, -4.87, F + 3.05, 1.15, 'dairy');
   b.sill(S_, z1 + 0.06, 0, 3.2, F); b.sill(W, -10.87, pass.c, 2.6, F);
@@ -177,12 +180,14 @@ function dairy(k: Kit, rooms: Room[]) {
   for (const z of [-5.75, -2.3, 1.15, 4.6]) { for (const y of [0.45, 0.85, 1.25]) S.beam([0.55, F + y, z], [h, F + y, z], 0.1, POST, M.BOARDS); S.box(0.55, F + 0.72, z, 0.15, 1.44, 0.15, POST, M.BOARDS); b.B.fence(0.55, z, h, z, F - 0.2, F + 1.4); }
   S.box(3.22, F + 0.32, -0.6, 0.6, 0.64, 10.3, 0x8a6a48, M.BOARDS, 'b'); S.box(3.22, F + 0.66, -0.6, 0.46, 0.1, 10.1, STRAW, M.FABRIC, 'b'); b.B.block([[2.92, -5.75], [h, -5.75], [h, 4.6], [2.92, 4.6]], F - 0.2, F + 0.7);
   S.quad([0.7, F + 0.012, -2.4], [2.9, F + 0.012, -2.4], [2.9, F + 0.012, -5.65], [0.7, F + 0.012, -5.65], STRAW, M.FABRIC); S.quad([0.7, F + 0.012, 1.05], [2.9, F + 0.012, 1.05], [2.9, F + 0.012, -2.2], [0.7, F + 0.012, -2.2], STRAW, M.FABRIC);
+  // A small window over the bales.
+  { const X = -h + 0.02, w = 0.62, y0 = F + 1.32, y1 = F + 2.16, zc = -0.35; S.quad([X, y0, zc + w], [X, y0, zc - w], [X, y1, zc - w], [X, y1, zc + w], 0x1d2830, M.GLASS); for (const v of [y0, y1, (y0 + y1) / 2]) S.beam([X + 0.02, v, zc - w - 0.05], [X + 0.02, v, zc + w + 0.05], v === (y0 + y1) / 2 ? 0.045 : 0.1, WHITE); for (const v of [-w, 0, w]) S.beam([X + 0.02, y0, zc + v], [X + 0.02, y1, zc + v], v ? 0.1 : 0.045, WHITE); S.box(X + 0.08, y0 - 0.06, zc, 0.2, 0.05, 2 * w + 0.2, WHITE); }
   // Bales touch each other and the trough: people climb on them, and a gap swallows feet.
   for (const [x, y, z, t] of [[1.34, 0, 1.94, 0], [2.39, 0, 1.94, 0], [1.34, 0, 2.46, 0], [2.39, 0, 2.46, 0], [1.86, 0.44, 2.2, 0], [-3.1, 0, 1.2, 1], [-3.1, 0, 2.25, 1], [-3.1, 0.44, 1.75, 1], [-3.1, 0, 3.3, 1]]) b.bale(x, F + y, z, !!t);
   for (const [x, z] of [[-3.05, -1.9], [-3.1, -1.2], [-2.5, -1.6]]) { S.cyl(x, z, F, F + 0.5, 0.17, 0.17, 10, 0xb9bfc2, M.GLOSS); S.cyl(x, z, F + 0.5, F + 0.62, 0.17, 0.1, 10, 0xb9bfc2, M.GLOSS, false); S.cyl(x, z, F + 0.62, F + 0.74, 0.11, 0.11, 10, 0xa9b0b4, M.GLOSS); b.B.post(x, z, 0.18, F - 0.1, F + 0.74); }
   b.done();
   const c = b.B.world(0, 0, 0.1), p = b.B.world(-7.3, 0, pass.c);
-  rooms.push({ x: c[0], z: c[2], a: DAIRY.a, hx: H, hz: 7.65, y0: F - 0.5, y1: 14.4, color: 0xffe8c4, level: 0.62, keep: 0.24 }, { x: p[0], z: p[2], a: DAIRY.a, hx: 3.6, hz: 1.45, y0: F - 0.4, y1: F + 2.9, color: 0xffe8c4, level: 0.45, keep: 0.24 });
+  rooms.push(NAVE.room = { x: c[0], z: c[2], a: DAIRY.a, hx: H, hz: 7.65, y0: F - 0.5, y1: 14.4, color: 0xffe8c4, level: 0.62, keep: 0.24 }, { x: p[0], z: p[2], a: DAIRY.a, hx: 3.6, hz: 1.45, y0: F - 0.4, y1: F + 2.9, color: 0xffe8c4, level: 0.45, keep: 0.24 });
 }
 
 /** The big one: a tall nave with a bent roof, low sides, a silo, and straw to climb about on. */

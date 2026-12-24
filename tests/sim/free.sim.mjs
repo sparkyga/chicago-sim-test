@@ -151,7 +151,7 @@ const w = new Walker(s), T = 220, [a0, a1, b0, b1] = W.span;
   }
   t.ok(L.length > 1000 && !bad.length, `${up} of ${L.length} ladders in courts lead up${list(bad)}`);
   // As far from the door as the ledge before it is wide.
-  const d = pick(D); await load(s, d.x, d.z, 90); let e = 0.9; while (e > 0.45 && Math.abs(W.floor(d.x + Math.sin(d.yaw) * e, d.z + Math.cos(d.yaw) * e, d.y + 0.3).y - d.y) > 0.3) e -= 0.15; await s.put(d.x + Math.sin(d.yaw) * e, d.z + Math.cos(d.yaw) * e, d.yaw, d.y + 0.3); s.run(0.3); const label = game.prompts.current?.label; s.tap('KeyE'); for (let i = 0; i < 600 && !game.settled; i++) { s.frame(); await new Promise((q) => setImmediate(q)); } s.run(0.3);
+  const d = pick(D.filter((q) => W.inPlay(q.x, q.z))); await load(s, d.x, d.z, 90); let e = 0.9; while (e > 0.45 && Math.abs(W.floor(d.x + Math.sin(d.yaw) * e, d.z + Math.cos(d.yaw) * e, d.y + 0.3).y - d.y) > 0.3) e -= 0.15; await s.put(d.x + Math.sin(d.yaw) * e, d.z + Math.cos(d.yaw) * e, d.yaw, d.y + 0.3); s.run(0.3); const label = game.prompts.current?.label; s.tap('KeyE'); for (let i = 0; i < 600 && !game.settled; i++) { s.frame(); await new Promise((q) => setImmediate(q)); } s.run(0.3);
   t.ok(/street/.test(label ?? '') && Math.hypot(P.x - d.x1, P.z - d.z1) < 12, `a door in a closed court leads to the street (${label}; ${f(P.x)}, ${f(P.z)})`);
 }
 t.done();

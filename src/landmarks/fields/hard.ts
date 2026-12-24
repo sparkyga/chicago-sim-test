@@ -1,3 +1,4 @@
+import { HOLDS, popcorn, sitting } from '../../anim/company';
 import { audio } from '../../core/audio';
 import type { Game } from '../../game/game';
 import { U } from '../../render/materials';
@@ -23,11 +24,13 @@ class Neighbors {
   constructor(people: People, d: Field, y: (x: number, z: number) => number, at: (f: number, r: number) => [number, number]) {
     if (!d.lights) return;
     let a = 97; const rnd = () => (a = (a * 16807) % 2147483647) / 2147483647, [hx, hz] = at(6, 0);
-    CHAIRS.forEach(([f, r], i) => { if (i === 3) return; const [x, z] = at(f, r), p = people.add({ x, y: y(x, z), z, yaw: atan2(x - hx, z - hz), mode: 'sit', seat: 0.42, scale: 0.94 + 0.1 * rnd(), phase: rnd(), folk: folk(rnd, { cold: cold() }) }); this.fans.push(p); this.up.push({ p, wait: 0, left: 0, as: 'clap', y: p.y }); });
+    CHAIRS.forEach(([f, r], i) => { if (i === 3) return; const [x, z] = at(f, r), p = people.add({ x, y: y(x, z), z, yaw: atan2(x - hx, z - hz), mode: 'sit', seat: 0.42, scale: 0.94 + 0.1 * rnd(), phase: rnd(), folk: folk(rnd, { cold: cold() }) }); this.fans.push(p); this.up.push({ p, wait: 0, left: 0, as: 'clap', y: p.y }); this.rest(p, i); });
   }
+  /** What each of them does while nothing happens: a book, crossed arms, popcorn, or nothing at all. */
+  private rest(p: Person, i: number) { const m = i % 4 === 2 ? popcorn(0.42, p.phase) : sitting((['ease', 'folded', 'ease', 'book'] as const)[i % 4], 0.42, p.phase); p.motion = m; p.prop = HOLDS.get(m) ?? (i % 4 === 2 ? 'corn' : null); }
   groan(l: number) { if (this.fans.length) audio.play('aww', l * this.loud); }
   react(as: 'cheer' | 'clap', seconds: number, share = 1) { for (const u of this.up) if (Math.random() < share) { u.wait = 0.2 + Math.random() * 0.6; u.left = seconds * (0.6 + 0.6 * Math.random()); u.as = as; } if (as === 'clap' && this.fans.length) audio.play('cheer', 0.05 * share); }
-  update(dt: number) { for (const u of this.up) { if (u.wait > 0) { u.wait -= dt; continue; } if (u.left <= 0) continue; const on = (u.left -= dt) > 0; u.p.mode = on ? u.as : 'sit'; } }
+  update(dt: number) { for (const u of this.up) { if (u.wait > 0) { u.wait -= dt; continue; } if (u.left <= 0) continue; const on = (u.left -= dt) > 0; u.p.mode = on ? u.as : 'sit'; if (on) { u.p.motion = null; u.p.prop = null; } else this.rest(u.p, this.fans.indexOf(u.p)); } }
 }
 
 export class Ground {
