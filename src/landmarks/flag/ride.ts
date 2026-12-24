@@ -88,7 +88,7 @@ export class Ride {
     if (l && this.t > WHITE && k > 0) {
       const x = this.high;
       L.paint(l.tex, k); L.from(this.t < LINE ? AT[this.stars - 4] : null, (this.t - WHITE) * SPREAD); L.clock(t);
-      L.show(0.8 * x, 1.8 * x, 1.2 * x, 60 * x, 0.6 * x * k);
+      L.show(0.8 * x, 1.8 * x, 1.2 * x, 60 * ease(this.height, 700, 4200), 0.6 * x * k); // the wide glow last, or the lamps would be balls half way up
       // A wind goes through it, from Irving Park down to Oak Street.
       const w = this.t - WIND, mid = STARS[0].x * U[0] + STARS[0].z * U[1]; L.gust(mid - 3400 + w * 2300, w > 0 && w < 5 ? 1.1 * ease(w, 0, 0.4) : 0, U[0], U[1]);
       if (w > 0.4 && !this.gusty) { this.gusty = true; if (this.back < 0) { audio.hiss(320, 0.7, 0.16, 2.6, 0, 1.1, 'bandpass', 620); audio.hiss(900, 0.6, 0.05, 2.2, 0.5, 1.2, 'bandpass', 500); } }

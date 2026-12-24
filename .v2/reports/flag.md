@@ -26,7 +26,21 @@ Four red stars on four roofs, a ride of 46 s over them at night, and a fifth. Pi
 
 ## Numbers
 
-RESULTS
+- Picture at the top, 960 by 540: 1.83 million triangles, 329 calls (before the savings above 2,400 m: 2.8 million, 393). Phone, upright: 1.09 million, 217 calls. An ordinary flight at 300 m on a phone costs 1.3 million.
+- Drawn in software at 1920 by 1080, the top took 1.9 s a picture, a flight at 150 m 2.2 s, the street 1.3 s. That was before the 12,762 lamps of the white field, which are one more set of points in the same draw call.
+- Game code during the ride, once the map is there: 0.9 ms a frame, 4.3 ms at worst. The map takes 0.3 to 0.5 s of work in 1,700 steps, at most 4 ms a frame plus the step under way; the longest single step was 13 ms on a machine busy with other suites.
+- `tests/sim/flag.sim.mjs` 31/31, with 30 ways and moments to break off the ride. `tests/browser/flag.cjs` 7/7 looks for red, blue and white in the picture. `meet-shows` with the two ride scenes alone 5/5. `shaders` 3/3, `gpu` 3/3, data 15/15.
+- Twelve pictures without a switch: as before, but for the noise the tool also finds between two runs of the common branch (up to 220 pixels here, up to 133 there).
+- Somebody shown one frame without a word about it said "Chicago" while the field was dark, and "Chicago flag" once it was white. One look each, by a language model and not by a person.
+- The full headless set was cut off by a time limit; the rest ran afterwards, see below.
+
+## Red in the common branch too
+
+Checked on c72c06b3 without this branch: `light` (2: the shop window and the deck), `falls` (1: the roof at -426, -3481), `memorials` (1: the lily pool is too heavy), `flatcar-months` (1: the pool), `hawk` (1), `parade` (7). `houses` (1) wants `cards-room` in `src/world/hung.ts`. None of them was touched here.
+
+## Not run
+
+NOTRUN
 
 ## Weak spots (for `LOG.md`)
 
