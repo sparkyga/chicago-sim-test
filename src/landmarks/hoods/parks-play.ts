@@ -1,7 +1,9 @@
 import { M } from '../../game/art';
 import type { Game } from '../../game/game';
+import { C } from '../../world/classes';
 import { parkSign } from '../exteriors/northside';
 import { group, type Kit, type Place } from '../exteriors/kit';
+import { repave } from '../ground';
 
 type XZ = [number, number];
 const { cos, hypot, max, min, PI, sin, round } = Math;
@@ -97,6 +99,7 @@ const RED = 0xc23b2e, BLUE = 0x2f6fb0, GREEN = 0x3e8a57, YELLOW = 0xe0ab2b, TEAL
 
 export function playgrounds(g: Game) {
   const add = (id: string, x: number, z: number, f: (k: Kit) => void) => { const F = FENCE[id]; if (F) g.world.clearing(F.ring, { trees: false, cars: false, plants: true }); group(g, `play${id}`, x, z, 200, (k) => { if (F) pickets(k, F.ring, F.gates, { h: 1.1 }); f(k); }); };
+  for (const id of ['mages', 'sunshine', 'cummings']) repave(g, FENCE[id].ring, { [C.PLAYGROUND]: C.DIRT }, true); // wood chips
   add('mages', 520, -3700, (k) => {
     castle(k, 521, -3708, 1.15, { post: GREEN, roofs: [RED, YELLOW], slide: YELLOW, tube: RED }); little(k, 497, -3698, 0.2, { post: GREEN, roof: BLUE, slide: YELLOW }); const p = k.at(525, -3690, 0.3); swings(p, 0, 0, 0, 6, GREEN); const q = k.at(494, -3682, 0.3); swings(q, 0, 0, 0, 4, GREEN, 4); web(k.at(533, -3714), 0, 0, 2.6, 3.8, RED); const s = k.at(503, -3692); spring(s, 0, 0, 0.6, YELLOW); spring(s, 2.2, 1.5, 2.2, BLUE); spinner(k.at(541, -3693), 0, 0, YELLOW); monkey(k.at(513, -3728, 1.1), -2, 0, 2.4, 0, BLUE);
     for (const [x, z, a] of [[533, -3676.5, 1.3], [513, -3671, 1.3], [544, -3703, 2.7]] as const) bench(k, x, z, a); parkSign(k.at(536, -3668, -1.8), 'MORRIE MAGES', 'PLAYGROUND · LINCOLN PARK');
