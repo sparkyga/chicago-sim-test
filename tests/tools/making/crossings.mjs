@@ -1,8 +1,8 @@
 // Measures the crossings on the map as it is: road and railings in the middle of the slab, and the sections of the approaches. Copy into tests/sim, run, take out again; the numbers go into WAY in exteriors/river.ts after new street data.
-import { boot, pause } from './boot.mjs';
-import { WAY } from '../../src/landmarks/exteriors/river';
-import { long, spot, top } from '../../src/landmarks/exteriors/crossings';
-import { C } from '../../src/world/classes';
+import { boot, pause } from '/tests/sim/boot.mjs';
+import { WAY } from '/src/landmarks/exteriors/river';
+import { long, spot, top } from '/src/landmarks/exteriors/crossings';
+import { C } from '/src/world/classes';
 const s = await boot({ settings: { life: 0 } }), { world: W } = s, med = (l) => [...l].sort((a, b) => a - b)[l.length >> 1], r2 = (v) => Math.round(v * 20) / 20;
 for (const [n, w] of Object.entries(WAY)) {
   const l = long(w), [mx, mz] = spot(w, l / 2, 0); await s.put(mx, mz, 0, top(w, l / 2) + 1); s.run(0.3); for (let i = 0; i < 60; i++) { s.frame(); await pause(); }

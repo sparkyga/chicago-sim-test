@@ -65,7 +65,7 @@ export class Shape {
       const a = (i / n) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
       this.put(cx + c * r0, y0, cz + s * r0, c / q, sl / q, s / q, h, m);
       this.put(cx + c * r1, y1, cz + s * r1, c / q, sl / q, s / q, h, m);
-      if (i) { const o = k + i * 2; this.idx.push(o - 2, o - 1, o + 1, o - 2, o + 1, o); }
+      if (i) { const o = k + i * 2; if (r1) this.idx.push(o - 2, o - 1, o + 1); if (r0) this.idx.push(o - 2, o + 1, o); } // a cone has only one of the two
     }
     if (cap && r1 > 0.02) {
       const t = this.v;
@@ -98,7 +98,7 @@ export class Shape {
   }
 
   /** Square beam between two local points. */
-  beam(a: number[], b: number[], w: number, h: number, m = 0) {
+  beam(a: number[], b: number[], w: number, h: number, m = 0, skip = -1) {
     const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(d[0], d[1], d[2]) || 1;
     const u = d.map((q) => q / l);
     let s = [-u[2], 0, u[0]];
@@ -107,7 +107,7 @@ export class Shape {
     const t = [s[1] * u[2] - s[2] * u[1], s[2] * u[0] - s[0] * u[2], s[0] * u[1] - s[1] * u[0]];
     const c = (p: number[], i: number, j: number) => [p[0] + (s[0] * i + t[0] * j) * w / 2, p[1] + (s[1] * i + t[1] * j) * w / 2, p[2] + (s[2] * i + t[2] * j) * w / 2];
     const K = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
-    for (let i = 0; i < 4; i++) { const [p, q] = [K[i], K[(i + 1) % 4]]; this.quad(c(a, q[0], q[1]), c(a, p[0], p[1]), c(b, p[0], p[1]), c(b, q[0], q[1]), h, m); }
+    for (let i = 0; i < 4; i++) if (i !== skip) { const [p, q] = [K[i], K[(i + 1) % 4]]; this.quad(c(a, q[0], q[1]), c(a, p[0], p[1]), c(b, p[0], p[1]), c(b, q[0], q[1]), h, m); }
   }
 
   /** Round tube through points, with a radius at each (a number, or [across, up]). With `arc` only that part of the way round, in radians: a trough. */
@@ -153,7 +153,7 @@ export class Shape {
       for (let e = 0; e <= n; e++) {
         const a = (e / n) * Math.PI * 2, x = Math.cos(a) * r, z = Math.sin(a) * r, l = Math.hypot(x / rx, y / ry, z / rz) || 1;
         this.put(cx + x * rx, cy + y * ry, cz + z * rz, x / rx / l, y / ry / l, z / rz / l, h, m);
-        if (i && e) { const o = k + i * (n + 1) + e, b = o - n - 1; this.idx.push(b - 1, o - 1, o, b - 1, o, b); }
+        if (i && e) { const o = k + i * (n + 1) + e, b = o - n - 1; if (i < rows || hi < 1) this.idx.push(b - 1, o - 1, o); if (i > 1 || lo > -1) this.idx.push(b - 1, o, b); } // at the poles one of the two has no area
       }
     }
   }
@@ -184,5 +184,7 @@ export class Shape {
   /** Short cylinder with its axis along local z. */
   cylZ(cx: number, cy: number, cz: number, r: number, w: number, n: number, h: number, m = 0) { this.tube([[cx, cy, cz - w / 2], [cx, cy, cz + w / 2]], [r, r], n, h, m); }
 
+  /** After `done`: whoever still knows this shape does not hold on to its numbers. */
+  let() { this.pos = f32(0); this.nrm = i8(0); this.col = u8(0); this.idx = u32(0); }
   done(): ShapeGeo { return { pos: this.pos.done() as Float32Array, nrm: this.nrm.done() as Int8Array, col: this.col.done() as Uint8Array, idx: packIndex(this.idx.done() as Uint32Array, this.v) }; }
 }

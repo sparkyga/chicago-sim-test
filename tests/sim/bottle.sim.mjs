@@ -1,4 +1,4 @@
-// Bottle post: the mail that goes with the wind, the letters, the throw, the last night. The clock of the device is moved by the test, so that a week takes seconds.
+// Message in a bottle: the mail that goes with the wind, the letters, the throw, the last night. The clock of the device is moved by the test, so that a week takes seconds.
 import { boot, pause, suite, THREE } from './boot.mjs';
 import { across, ANSWER, HELLO, lamp } from '../../src/landmarks/bottle/light';
 import { answers, DOG, LETTERS, sides } from '../../src/landmarks/bottle/letters';
@@ -171,7 +171,7 @@ const answer = async (i, hold = 0.7) => { s.tap('KeyE'); s.run(3.4); let turned 
   s.run(3); t.ok(still > 0.99 && U.uStill.value === 0, `the lamps on the buoys go dark for her (${still.toFixed(3)}) and come back, also after a teleport`);
   // And now to the end.
   await at(); said.length = 0; const xp = store.data.xp, dot = home().children[1]; s.tap('KeyE'); let flashes = 0, was = false, mine = 0, my = false, words = 0; const n0 = said.length; let when = 0; s.run(23.4, (q) => { const k = dot.visible; if (k && !was) flashes++; was = k; if (g.garage.lit && !my) mine++; my = g.garage.lit; if (said.length > n0 && !words) { words = 1; when = q; } }); t.ok(mine === 3 && flashes === 15 && !words, `three by the player, ${flashes} by her, and not a word for 23 s`);
-  s.run(2); const card = said.filter((l) => l.startsWith('* ')); t.ok(g.quests.has('bottle') && card.join() === '* Bottle post, 54 miles' && !g.act && !document.body.classList.contains('hushed') && g.ambience.hush === 0, `then only: ${card.join()}`); s.run(6.5); t.ok(store.data.xp - xp >= 300, `the XP come later, ${store.data.xp - xp}`);
+  s.run(2); const card = said.filter((l) => l.startsWith('* ')); t.ok(g.quests.has('bottle') && card.join() === '* Message in a bottle, 54 miles' && !g.act && !document.body.classList.contains('hushed') && g.ambience.hush === 0, `then only: ${card.join()}`); s.run(6.5); t.ok(store.data.xp - xp >= 300, `the XP come later, ${store.data.xp - xp}`);
   // Every clear night from now on.
   await at(); s.run(1); const again = prompt(); let n = 0; was = false; s.tap('KeyE'); s.run(12, () => { const k = dot.visible; if (k && !was) n++; was = k; }); t.ok(again === 'Blink' && n >= 3 && n <= 4 && !g.act, `later nights: ${n} times back, and it ends by itself`);
   n = 0; was = false; await at(); s.run(2); for (let i = 0; i < 3; i++) { s.tap('KeyF'); s.run(0.3); s.tap('KeyF'); s.run(0.3); } s.run(11, () => { const k = dot.visible; if (k && !was) n++; was = k; }); t.ok(n >= 3, 'F by hand does it too'); if (g.garage.lit) s.tap('KeyF');

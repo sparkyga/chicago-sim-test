@@ -129,7 +129,7 @@ const draw = make({
 // ------------------------------------------------------ 7 round the rock --
 export const ROCK = { x: 4, z: -1.6, r: 0.88, ro: 2.32 };
 const rock = make({
-  id: 7, name: 'Round the rock', par: 3, x: 1281.8, z: -1558.5, a: Math.PI, hw: 0.72, tee: [0, 0], cup: [1.3, -3.2],
+  id: 7, name: 'Around the rock', par: 3, x: 1281.8, z: -1558.5, a: Math.PI, hw: 0.72, tee: [0, 0], cup: [1.3, -3.2],
   h: (x, z) => {
     if (x <= ROCK.x) return z > -0.721 ? (x < -0.601 || z > 0.721 ? null : 0) : z < -2.479 ? (x < 0.399 || z < -3.921 ? null : 0) : null;
     const r = Math.hypot(x - ROCK.x, z - ROCK.z), f = 0.5 - Math.atan2(z - ROCK.z, x - ROCK.x) / Math.PI;

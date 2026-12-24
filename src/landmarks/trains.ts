@@ -19,8 +19,8 @@ export function trains(g: Game) {
   makeWay(g, lines, stations);
   mouths(g, lines);
   for (const l of lines) l.schedule(stations.filter((s) => s.tracks.has(l.index)).map((s) => ({ id: s.plan.id, name: s.plan.name, s: s.stopOf(l.index) })).sort((a, b) => a.s - b.s), [21, 21, 24, 24, 22, 22][l.index]);
-  // The Brown Line to Kimball crosses both Red tracks north of Belmont on the level. These offsets keep trains from meeting there and spread their arrivals.
-  [0, 10, 100, 125, 0, 0].forEach((p, i) => { lines[i].phase = p; });
+  // The Brown Line to Kimball crosses both Red tracks north of Belmont on the level. These offsets keep trains from meeting there, with at least six seconds to spare, and spread their arrivals. The suite `crossing` says which ones do, should the tracks change.
+  [0, 10, 104, 137, 0, 0].forEach((p, i) => { lines[i].phase = p; });
   const fleet = new Fleet(g, lines), ride = new Ride(g, fleet, (id) => byId.get(id)!), guard = new Guard(g, fleet, stations), crowd = new Crowd(g, fleet, stations), presence = new Presence(g, fleet), seat = new WindowSeat(g, fleet, ride, crowd, (id) => byId.get(id)!), flat = new Flatcar(g, fleet, stations, ride, crowd);
   ride.taken = (tr, car, seat) => crowd.seated(tr, car, seat);
   fleet.sideAt = (l, h) => byId.get(l.halts[h].id)!.sideOf(l.index);
@@ -35,11 +35,11 @@ export function trains(g: Game) {
     id: 'belmont-attendant', name: 'Denise', job: 'station attendant', x: ax, z: az, y: belmont.plan.floor, yaw: belmont.yaw(1, 0.25), does: 'radio', scale: 0.98,
     folk: { skin: 0x9a6038, hair: 0x1f1a19, top: 0x38465a, low: 0x38465a, accent: 0xc9d455, wear: WEAR.vest | WEAR.longHair },
     lines: [
-      'Up the stairs, in through any open door, off wherever you like. That is the whole training.',
+      'Up the stairs, in through any open door, off wherever you like. That’s the whole training.',
       'Red Line on the inside tracks, Brown Line on the outside. Pick wrong and you still see something.',
       'Howard is north, 95th is south. Kimball is northwest, eventually.',
       'A train every two or three minutes. People still run for this one.',
-      'Stay behind the blue strip. If you do end up on the tracks, the driver honks and you climb back up. Embarrassing, not fatal.',
+      'Stay behind the blue strip. If you do end up on the tracks, the operator honks and you climb back up. Embarrassing, not fatal.',
       'Lost and found has forty-one gloves. All left ones.',
     ],
   });
@@ -47,7 +47,7 @@ export function trains(g: Game) {
   let arrived: Station | null = null, next: Station | null = null, look = 0;
   g.each.push((dt) => {
     // Build the next station on the way there, a little per frame.
-    if ((look -= dt) <= 0) { const P = g.player, far = (s: Station) => Math.hypot(s.plan.x - P.x, s.plan.z - P.z); look = 0.7; next = stations.filter((s) => far(s) < 1100 && !g.sites.live.has(`station:${s.plan.id}`)).sort((a, b) => far(a) - far(b))[0] ?? null; }
+    if ((look -= dt) <= 0) { const P = g.player, far = (s: Station) => Math.hypot(s.plan.x - P.x, s.plan.z - P.z); look = 0.7; next = stations.filter((s) => far(s) < 1100 && !g.sites.live.has(`station:${s.plan.id}`)).sort((a, b) => far(a) - far(b))[0] ?? null; for (const s of stations) if (far(s) > 1150) s.forget(); }
     next?.work(2, !!g.world.chunkAt(next.plan.x, next.plan.z));
     // Until the first ride, say once per visit where the stairs are.
     if (arrived && g.settled) { if (!g.store.data.quests.lride) g.hud.say(arrived.plan.gates ? 'The stairs to the trains are inside, past the gates' : 'The stairs to the trains are right beside the station house', 6); arrived = null; }

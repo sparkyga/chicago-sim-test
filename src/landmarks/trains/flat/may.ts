@@ -90,7 +90,7 @@ export function may(g: Game): Month {
     seats: [[-6.03, 0.62, 0, -0.03], [-6.03, -0.62, 0, -0.03]],
     does: (s) => {
       if (s.halt && s.stood > 0.5) return null; const w = walk(mt);
-      return s.out === 0 && s.trip!.seat < 0 && hypot(s.me.x - w.x, s.me.z - w.z) < 1.5 ? { label: 'Lift your feet', act: () => { chat++; g.hud.line('Walt', ['Other foot too.', 'Thank you. You missed nothing, it is all grass.', 'My father mowed the Green Line.'][min(2, chat - 1)], 3.2); audio.play('step-soft', 0.6); } } : null;
+      return s.out === 0 && s.trip!.seat < 0 && hypot(s.me.x - w.x, s.me.z - w.z) < 1.5 ? { label: 'Lift your feet', act: () => { chat++; g.hud.line('Walt', ['Other foot too.', 'Thank you. You missed nothing, it’s all grass.', 'My father mowed the Green Line.'][min(2, chat - 1)], 3.2); audio.play('step-soft', 0.6); } } : null;
     },
     step: (_dt, s) => {
       if (s.halt) { if (s.halt === 'armitage' && s.stood > 6) say(s, 'done', 'Done.'); return; } const first = s.trip!.from === s.last, T = s.since;

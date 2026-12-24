@@ -81,7 +81,9 @@ export class Touch {
     if (run) want.splice(want[0]?.[0] === 'Leave' ? 0 : 1, 0, ['run', run]);
     // The rows fill from the right, so what is for the left hand comes after what is for the right one.
     const a = want.findIndex(([c]) => c === 'KeyA'), d = want.findIndex(([c]) => c === 'KeyD');
-    if (a >= 0 && a < d) [want[a], want[d]] = [want[d], want[a]];
+    // Where a row ends between the two it is the other way round. That is seen once they are there, and remembered, so that no button moves away under a finger.
+    const pair = a >= 0 && d >= 0, set = `${want.map(([c]) => c).join()} ${innerWidth}`;
+    if (pair && a < d !== this.turned.has(set)) [want[a], want[d]] = [want[d], want[a]];
     for (const c of [...this.places.keys()]) if (!want.some(([w]) => w === c)) this.places.delete(c);
     for (const [c, b] of this.made) if (!want.some(([w]) => w === c)) { b.dispatchEvent(new Event('drop')); b.remove(); this.made.delete(c); }
     want.forEach(([code, label], i) => {
@@ -94,8 +96,11 @@ export class Touch {
       this.places.set(code, i);
       if (this.pads.children[i] !== b) this.pads.insertBefore(b, this.pads.children[i] ?? null);
     });
+    if (pair && !this.turned.has(set) && this.made.get('KeyA')!.offsetLeft > this.made.get('KeyD')!.offsetLeft) { this.turned.add(set); this.line = ''; this.keys(list, run); return; }
     if (!run && this.run) this.sprint(false);
   }
+  /** Sets of buttons, on a screen this wide, in which left and right change places. */
+  private turned = new Set<string>();
 
   private make(code: string) {
     const b = el('button');

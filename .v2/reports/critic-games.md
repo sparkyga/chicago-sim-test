@@ -28,16 +28,18 @@ Three rounds in the real game in a browser, in software drawing, with the clock 
 | A shot held past the gold came back without a word | basketball | none |
 | The quest did not say that the line stands there at night | the two o'clock rush | none |
 | The board began a new round with the last home run | Wrigley | none |
+| One vehicle key ended a running match or round | tennis, pickleball, volleyball, goat, five crates | `tennis`, `volley`, `hoops` |
+| A medal for a course with more than half of the gates left out. Such a run has no time now either; times in old saves stay | all races | `races` |
+
+`Act.asks` is new: while there is something to lose it does what the first E does, and a vehicle key calls it instead of ending the act. An act with `easy: true` and a score should have one.
 
 `g.games.keep(id, value)` is new: call it when a round is left early. It counts only what is better than the best.
 
 ## Open, by weight
 
 1. `tests/browser/batting.cjs` fails its triangle budgets at Wrigley. The same numbers come on the common branch without these changes. Cause not looked for.
-2. A vehicle key (1 to 9) in the middle of a tennis or volleyball match ends it at once. In tennis that also skips the question "are you sure" that E asks when a row is at stake. The suites `tennis` and `volley` want the bicycle to end it. Proposal: only while just hitting, and "Finish the match first" when points are played.
-3. Five crates and pinball forget an unfinished round. Crates end by the clock anyway; pinball counts at the end of the third ball.
-4. Bronze is given for getting round: with 10 of 18 gates missed in Knife and butter, 6 of 20 in Rough water. That may be meant.
-5. A boat that is steered into the corner between a pier and its posts under the bridges stays there as long as one only pushes forward. Backwards frees it.
+2. Five crates and pinball forget an unfinished round. Crates end by the clock anyway; pinball counts at the end of the third ball.
+3. A boat that is steered into the corner between a pier and its posts under the bridges stays there as long as one only pushes forward. Backwards frees it.
 
 ## Good
 

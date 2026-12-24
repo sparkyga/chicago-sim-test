@@ -3,6 +3,7 @@
 import { boot, dice, suite } from './boot.mjs';
 import { CROSSINGS, EAST, midZ, northZ, pathY, sideAt, southZ } from '../../src/landmarks/exteriors/bloomingdale/line';
 import { TRAIL } from '../../src/landmarks/jobs/trail';
+import { ARRIVALS, lie } from '../../src/landmarks/exteriors/bloomingdale/ways';
 
 const t = suite('bloomingdale'), s = await boot({ radius: 330 }), { player: P, world: W, garage, input } = s, rnd = dice(606);
 /** Walk or ride along points, turning toward the next one. Points may have a height, which has to be right to a metre: who rides under the path has not
@@ -44,6 +45,15 @@ for (const [name, x0, x1, y0] of [['Western Avenue', -3078, -3025, 5.7], ['Milwa
   for (let x = x0, y = y0 + 0.4; step > 0 ? x <= x1 : x >= x1; x += step) { const edge = northZ(x), at = W.floor(x, edge - 1.4, y + 0.6).y; y = at; for (let d = 0.05; d < 2.5; d += 0.15) if (Math.abs(W.floor(x, edge - d, at + 0.6).y - at) > 0.1) { holes.push(`${x}, ${(edge - d).toFixed(1)}`); break; } }
   t.ok(!holes.length, `${name}: the ramp has no gaps${holes.length ? `, but one at ${holes.slice(0, 3).join('; ')}` : ''}`);
 }
+// Where they come through the planted edge, paths and stairs lie on top. Bed and slope once ran on over them, and one climbed the grass instead of the steps.
+{ const k = { ground: (x, z) => W.surface(x, z).y, g: { world: W } }, under = []; let n = 0;
+  for (const [name, v] of Object.entries(ARRIVALS)) {
+    const [a, b] = v.room, e = v.pts.at(-1); await s.put(e[0], e[1]); const { L, flat } = v.stairs ? { L: v.pts, flat: [k.ground(...v.pts[0]), v.o().to] } : lie(k, v.pts, v.w, v.o());
+    for (let i = 0; i + 1 < L.length; i++) { const [p, q] = [L[i], L[i + 1]], l = Math.hypot(q[0] - p[0], q[1] - p[1]), m = Math.ceil(l / 0.4); for (let j = 0; j < m; j++) for (const o of [-0.35, 0, 0.35]) {
+      const x = p[0] + ((q[0] - p[0]) * j) / m - ((q[1] - p[1]) / l) * o * v.w, z = p[1] + ((q[1] - p[1]) * j) / m + ((q[0] - p[0]) / l) * o * v.w; if (x < a || x > b) continue;
+      const h = flat[i] + ((flat[i + 1] - flat[i]) * j) / m, over = W.floor(x, z, h + 1).y - h; n++; if (over > (v.stairs ? 0.2 : 0.07)) under.push(`${name} ${(over * 100).toFixed(0)} cm at ${x.toFixed(1)}, ${z.toFixed(1)}`); } }
+  }
+  t.ok(n > 150 && !under.length, `nothing lies over the ${Object.keys(ARRIVALS).length} paths and stairs where they reach the trail (${n} places)${under.length ? `, but ${under.length}: ${under.slice(0, 5).join('; ')}` : ''}`); }
 // All the way, both directions, in pieces so that the map can keep up.
 for (const back of [false, true]) {
   const line = []; for (let x = -3100; x < EAST; x += 7) line.push([x, midZ(x), pathY(x)]); line.push(...TRAIL.p.slice(-5).map(([x, z]) => [x, z])); if (back) line.reverse();

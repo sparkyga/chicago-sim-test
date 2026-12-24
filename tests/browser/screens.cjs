@@ -51,7 +51,7 @@ async function part(t, phone) {
   await all('on foot, with a waypoint, two messages and XP', { showCompass: false }, ['way', 'sign', 'coord', 'area', 'placeline', 'mini', 'xp', 'live', 'note']);
   await all('the same with the compass', {}, ['way', 'sign', 'coord', 'mini', 'xp', 'live']);
   await all('the same with a large small map', { mapSize: 1.6, mapRound: true });
-  await run(async () => { calm(); sim.game.each.push(() => { if (window.offer) sim.game.prompts.offer({ label: 'Take the stairs up to the trains', dist: 0, act() {} }); }); window.offer = true; sim.garage.summon('bike'); sim.advance(0.6); sim.hud.line('Denise', 'Up the stairs, in through any open door, off wherever you like. That is the whole training.', 99); });
+  await run(async () => { calm(); sim.game.each.push(() => { if (window.offer) sim.game.prompts.offer({ label: 'Take the stairs up to the trains', dist: 0, act() {} }); }); window.offer = true; sim.garage.summon('bike'); sim.advance(0.6); sim.hud.line('Denise', 'Up the stairs, in through any open door, off wherever you like. That’s the whole training.', 99); });
   await all('on the bike, with a prompt and somebody speaking');
   await run(() => { window.offer = false; sim.garage.forget(); calm(); sim.hud.announce('Peggy Notebaert Nature Museum', 'Known for its butterfly house.', '+100 XP'); sim.hud.tick(0.1); });
   await all('arriving at a place with a long name', {}, ['arrive']);

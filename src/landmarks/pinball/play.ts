@@ -76,14 +76,14 @@ export class Play {
       case 'orbit': this.say('The Drive. The tanks are lit', n.pay); break;
       case 'l': this.say(n.i > 1 ? 'All the way to Addison again' : n.i ? 'The L, second trip' : 'The L to Addison', n.pay); break;
       case 'inning': this.say(`Inning ${n.i} of ${INNINGS}`, n.pay); break;
-      case 'game': this.say('Nine innings. That is a ball game', n.pay, 3); break;
+      case 'game': this.say('Nine innings. That’s a ball game', n.pay, 3); break;
       case 'stars': this.say('Four stars. Bonus counts double', n.pay); break;
       case 'goat': this.say('G, O, A, T. The green gate is open', 0, 2.6); break;
       case 'letin': this.say('Let in, after all', n.pay, 2.6); break;
       case 'two': this.say('And one more ball', 0, 1.6); break;
-      case 'again': this.say('That one did not count', 0, 2.2); break;
+      case 'again': this.say('That one didn’t count', 0, 2.2); break;
       case 'kick': if (n.i) this.say('Somebody kicks the leg', 0, 1.6); break;
-      case 'shove': if (n.i > 1) this.say('One more and it is a haircut', 0, 1.8); break;
+      case 'shove': if (n.i > 1) this.say('One more and it’s a haircut', 0, 1.8); break;
       case 'bonus': if (n.i === r.stops * r.times - 1) this.say(r.times > 1 ? 'Bonus, twice' : 'Bonus', 0, 1.4); break;
       case 'drain': this.best.ball = Math.max(this.best.ball, r.score - this.best.from); break;
       case 'tilt': this.raidT = 0; this.box.classList.remove('on'); sound.whistle(); void crew; break;
@@ -124,7 +124,7 @@ export class Play {
     const b = r.field.balls.find((q) => q.at !== 'gone'); sound.roll.set(r.phase === 'raid' ? [] : r.field.balls);
     if (b) { const q = this.ballAt.set(b.y, b.z, b.x - 0.255); D.machine.table.localToWorld(q); }
     act!.keys = over ? [AGAIN, LEAVE] : r.phase === 'raid' ? [LEAVE] : [key('Space', 'Space', r.field.balls.some((q) => q.at === 'rest') ? 'Plunger' : 'Nudge'), ...FLIPS, LEAVE];
-    act!.note = over ? 'Game over' : r.phase === 'raid' ? 'You are here for a haircut' : `Ball ${r.ball} of ${BALLS}`;
+    act!.note = over ? 'Game over' : r.phase === 'raid' ? 'You’re here for a haircut' : `Ball ${r.ball} of ${BALLS}`;
   }
   /** For those who sit around: 1 it gets good, 2 very good. */
   get good() { const r = this.round; return !r ? 0 : r.score >= 60000 ? 2 : r.score >= 20000 ? 1 : 0; }
@@ -162,7 +162,7 @@ export class Play {
   // ---------------------------------------------------------------- the card --
   private finish(r: Round) {
     this.carded = true; const { g } = this, s = r.score, first = !g.quests.has('haircut'); this.onOver(s);
-    const j = judge(g, 'pinball', s), says = first ? 'Nice haircut.' : s >= MEDALS[2] ? 'I would take my hat off, but then you see the haircut.' : j.record ? 'That goes on the mirror.' : r.raids > 2 ? 'Hubert says you need a trim more often than anybody.' : s >= MEDALS[1] ? 'They stood up. They do not stand up for the mayor.' : s >= MEDALS[0] ? 'Somebody has done this before.' : r.trips === 0 ? 'Left flipper, late. That is the L.' : r.innings + r.games === 0 ? 'Right flipper, and wait. That is the ballpark.' : 'It is the table. It is always the table.';
+    const j = judge(g, 'pinball', s), says = first ? 'Nice haircut.' : s >= MEDALS[2] ? 'I’d take my hat off, but then you see the haircut.' : j.record ? 'That goes on the mirror.' : r.raids > 2 ? 'Hubert says you need a trim more often than anybody.' : s >= MEDALS[1] ? 'They stood up. They don’t stand up for the mayor.' : s >= MEDALS[0] ? 'Somebody has done this before.' : r.trips === 0 ? 'Left flipper, late. That’s the L.' : r.innings + r.games === 0 ? 'Right flipper, and wait. That’s the ballpark.' : 'It’s the table. It’s always the table.';
     if (j.medal! >= 1) sound.knock(0.2);
     card(g).show({ title: 'North Side, 1953', big: s.toLocaleString('en-US'), ...j, facts: [['Best ball', Math.max(this.best.ball, 0).toLocaleString('en-US')], ['Trips on the L', String(r.trips)], ['Innings', String(r.games * INNINGS + r.innings)], ...(r.letins ? [['Let in', String(r.letins)] as [string, string]] : [])], who: 'Sal', says }, 20);
   }

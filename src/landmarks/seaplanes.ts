@@ -23,24 +23,24 @@ export function seaplanes(g: Game) {
   const races = async () => {
     const R = g.races, all = AIR.filter((c) => !R.locked(c.id));
     for (let i = 0; ; i = i + 3 >= all.length ? 0 : i + 3) {
-      const page = all.slice(i, i + 3), n = await g.ask(TEACHER, 'Green on your left, red on your right. In the air that is most of the rules.', [...page.map((c) => { const b = R.best(c.id); return b === null ? c.name : `${c.name}, ${stamp(b)}`; }), ...(all.length > 3 ? ['More'] : [])]);
+      const page = all.slice(i, i + 3), n = await g.ask(TEACHER, 'Green on your left, red on your right. In the air that’s most of the rules.', [...page.map((c) => { const b = R.best(c.id); return b === null ? c.name : `${c.name}, ${stamp(b)}`; }), ...(all.length > 3 ? ['More'] : [])]);
       if (n === null) return;
       if (n < page.length) { R.open(page[n].id); return; }
     }
   };
   const ask = async () => {
-    const first = !g.quests.has(SOLO), n = await g.ask(TEACHER, first ? 'You want to go up. Everybody who walks this far does.' : 'She is fueled and dry. What will it be?', [first ? 'A first flight' : 'The first flight again', 'Down on the star', 'Sixty seconds of tricks', 'The air races']);
+    const first = !g.quests.has(SOLO), n = await g.ask(TEACHER, first ? 'You want to go up. Everybody who walks this far does.' : 'She’s fueled and dry. What will it be?', [first ? 'A first flight' : 'The first flight again', 'Down on the star', 'Sixty seconds of tricks', 'The air races']);
     if (n === 0) lesson(g); else if (n === 1) landing(g); else if (n === 2) stunts(g); else if (n === 3) await races();
   };
   g.locals.add({
     id: 'seaplane-mechanic', name: TEACHER, job: 'seaplane mechanic', x: HUT.x + 0.4, z: HUT.z - 2.6, yaw: -0.5, does: 'rag',
     folk: { skin: 0xb98560, hair: 0x8b8781, top: 0x3f6a86, low: 0x4a4f55, accent: 0xc4403a, wear: WEAR.cap },
     lines: [
-      'Two seats, two floats, one propeller. Fewer parts than a bicycle, if you do not count.',
-      'Low over the lake she is faster. The air piles up under the wings. The gulls have known for years.',
+      'Two seats, two floats, one propeller. Fewer parts than a bicycle, if you don’t count.',
+      'Low over the lake she’s faster. The air piles up under the wings. The gulls have known for years.',
       'Pull too long and too slow and she nods off. Let her. She wakes up again by herself.',
-      'At the top of a loop, press for a trick once more. You come out facing the other way and higher up. It is named after somebody. I forget who, they never came by.',
-      'Under the bridges on the North Branch there is just room. I did not say that.',
+      'At the top of a loop, press for a trick once more. You come out facing the other way and higher up. It’s named after somebody. I forget who, they never came by.',
+      'Under the bridges on the North Branch there’s just room. I didn’t say that.',
       () => (g.stage.conditions.wind[0] ** 2 + g.stage.conditions.wind[1] ** 2 > 40 ? 'The sock is straight out. Good day for flying, bad day for hats.' : 'The sock hangs. Good day for hats.'),
     ],
     then: () => { void ask(); },

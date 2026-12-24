@@ -32,7 +32,7 @@ export function snowman(g: Game) {
   const W = g.world, P = g.player, n = () => g.store.data.counts, num = (k: string) => { const v = n()[`snowman:${k}`]; return Number.isFinite(v) ? v : 0; }, put = (k: string, v: number) => { n()[`snowman:${k}`] = v; g.store.touch(); };
   const quest = { id: 'snowman', name: 'Wish you were here', secret: true, xp: 200, get hint() { return num('stage') >= ALONG ? SEA : 'That was not there before.'; }, what: 'Took somebody to the beach.', steps: [SEA] };
   g.quests.add(quest); dented();
-  g.news.add({ id: 'snowman', ad: 'SNOWMAN seeks lift to lake.', head: 'SWIMSUIT SEASON OPENS EARLY FOR ONE.' });
+  g.news.add({ id: 'snowman', ad: 'SNOWMAN seeks ride to lake.', head: 'SWIMSUIT SEASON OPENS EARLY FOR ONE.' });
   g.pages.add({ id: 'snowcards', title: 'From somebody with a dented hat', into: 'quests', when: () => num('card') > 0, count: () => (num('card') > 1 ? 'Two postcards' : 'One postcard'), build: () => {
     const box = el('div', 'letters');
     for (let k = 1; k <= min(2, num('card')); k++) for (const back of [false, true]) { const e = paintCard(k as 1 | 2, back, 0.4), b = button('', () => { const o = el('div', 'letterover', paintCard(k as 1 | 2, back, 1)); (o.firstChild as HTMLCanvasElement).style.width = 'min(94vw, 720px, 126vh)'; o.addEventListener('click', () => o.remove()); document.body.append(o); }, 'letter'); b.append(e, el('span', '', back ? 'The back' : k === 1 ? 'North Avenue Beach' : 'The lake')); box.append(b); }

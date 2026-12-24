@@ -1,5 +1,5 @@
 // Looks for the fastest line of a bot round an air course: across each gate, height, how far it looks ahead and when it eases off.
-//   node .v2/tools/plane/run.mjs .v2/tools/plane/bot.mjs course [seconds] [save]       `save` writes the line to tests/sim/airplans.json. It goes on from the line that is there.
+//   node tests/tools/making/plane/run.mjs tests/tools/making/plane/bot.mjs course [seconds] [save]       `save` writes the line to tests/sim/airplans.json. It goes on from the line that is there.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { boot, dice } from '@/tests/sim/boot.mjs';
 import { layout } from '@/src/game/race';

@@ -1,4 +1,4 @@
-// Whole games of NORTH SIDE by three made-up players (pinbot.mjs): do they end, does aim pay, are the medals where they belong? `.v2/tools/pinball/stats.mjs 150` plays more of them, on all cores.
+// Whole games of NORTH SIDE by three made-up players (pinbot.mjs): do they end, does aim pay, are the medals where they belong? `node tests/tools/making/go.mjs tests/tools/making/pinball/stats.mjs 150` plays more of them, on all cores.
 import './env.mjs';
 import { suite } from './boot.mjs';
 import { MEDALS } from '../../src/landmarks/pinball/play';
