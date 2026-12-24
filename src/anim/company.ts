@@ -159,8 +159,8 @@ const wrist = () => once('wrist', () => {
 const cold = () => once('cold', () => {
   const rub: Fill = (s) => { s.hand(0, 0.25, 1.17, 0.012).hand(1, 0.25, 1.16, -0.02).palm(0, 0, -0.1, -1).palm(1, 0, 0.1, 1).tips(0, 0.6, 0.75, -0.15).tips(1, 0.6, 0.75, 0.15).bend(0, -0.3, -1, 0.6).bend(1, -0.3, -1, -0.6); s.p.grip[0] = s.p.grip[1] = 0.12; s.p.lean = 0.05; s.p.shrug[0][0] = s.p.shrug[1][0] = 0.22; s.p.look = 0.2; };
   const in_: Fill = (s) => { folded(s); s.p.shrug[0][0] = s.p.shrug[1][0] = 0.24; s.p.lean = 0.05; s.p.look = 0.18; };
-  return waits([{ t: 0, p: in_, hold: 7 }, { t: 0.7, p: rub, hold: 2.4 }, { t: 0.4, p: on(rub, (s) => { s.hand(0, 0.2, 1.39, 0.03).hand(1, 0.2, 1.38, -0.03); s.p.look = 0.28; }), hold: 1.2 }, { t: 0.8, p: on(pockets, (s) => { s.p.shrug[0][0] = s.p.shrug[1][0] = 0.24; s.p.look = 0.12; }), hold: 8 }, { t: 0.9, p: in_ }], (t, b) => {
-    const u = t % 21.4, r = span(u, 7.8, 8, 10, 10.2), shake = bell(u, 4.6, 0.9) + bell(u, 15.5, 1.1);
+  return waits([{ t: 0, p: in_, hold: 7 }, { t: 0.7, p: rub, hold: 2.4 }, { t: 0.4, p: on(rub, (s) => { s.hand(0, 0.2, 1.39, 0.03).hand(1, 0.2, 1.38, -0.03); s.p.look = 0.28; }), hold: 1.2 }, { t: 1.2, p: on(pockets, (s) => { s.p.shrug[0][0] = s.p.shrug[1][0] = 0.24; s.p.look = 0.12; }), hold: 8 }, { t: 0.9, p: in_ }], (t, b) => {
+    const u = t % 21.8, r = span(u, 7.8, 8, 10, 10.2), shake = bell(u, 4.6, 0.9) + bell(u, 15.5, 1.1);
     if (r) { const h = B.handR * 3, l = B.handL * 3, d = 0.035 * sin(t * 15) * r; hand(b, 0, { at: [b.p[h] + d, b.p[h + 1] + d, b.p[h + 2]] }); hand(b, 1, { at: [b.p[l] - d, b.p[l + 1] - d, b.p[l + 2]] }); }
     if (shake) { nudge(b, B.chest, 0, 0.025 * sin(t * 38) * shake, 0); b.solve(B.chest); }
   });
@@ -181,7 +181,7 @@ const picture = () => once('picture', () => {
 /** Look, over there. A pointing arm that means it, and a glance at whoever is along. */
 const there = (z: 1 | -1) => once(`there${z}`, () => {
   const i = (z > 0 ? 0 : 1) as 0 | 1, arm_ = (x: number, y: number): Fill => (s) => { s.hand(i, 0.47 + x, 1.41 + y, z * 0.2).bend(i, -0.1, -1, z * 0.5).palm(i, 0, -0.7, -z).tips(i, 1, 0.1, 0); s.p.point[i] = 1; s.p.grip[i] = 0.95; s.p.lean = 0.05; s.p.shrug[i][1] = 0.12; s.p.look = -0.03; };
-  return flow([{ t: 0, p: () => {} }, { t: 0.45, p: arm_(0, 0), hold: 0.5 }, { t: 0.18, p: arm_(0.03, -0.02) }, { t: 0.18, p: arm_(0, 0.01), hold: 0.3 }, { t: 0.4, p: on(arm_(0, 0), (s) => { s.p.face = z * 0.9; }), hold: 0.9 }, { t: 0.7, p: () => {} }], { top: (t, b) => alive(b, t, 0.6, 0.4, true) });
+  return flow([{ t: 0, p: () => {} }, { t: 0.6, p: arm_(0, 0), hold: 0.45 }, { t: 0.18, p: arm_(0.03, -0.02) }, { t: 0.18, p: arm_(0, 0.01), hold: 0.3 }, { t: 0.4, p: on(arm_(0, 0), (s) => { s.p.face = z * 0.9; }), hold: 0.9 }, { t: 0.7, p: () => {} }], { top: (t, b) => alive(b, t, 0.6, 0.4, true) });
 });
 /** Hands behind the back, a slow lean forward: what does it say on that sign? */
 const study = () => once('study', () => {
@@ -208,7 +208,7 @@ export const applause = (h: number, seed: number) => {
   return once(`clap${h.toFixed(2)}${n}`, () => { const f = 2.5 + 0.23 * n, late = 0.12 * ((n * 3) % 5); return drawn((s, t) => {
     const k = span(t, late, late + 0.4, 4.3 + late, 5 + late * 0.5), c = abs(Math.cos((t - late) * f * Math.PI)), y = h + (n % 2 ? 0.56 : 0.48), g = 0.03 + 0.1 * c * (1 - 0.4 * ramp(t, 3, 5));
     seated(h, onLap(h))(s); LEGS[n](s); s.p.look = -0.08; s.p.lean = -0.03 + 0.05 * k;
-    if (k > 0) { const m = (a: number, b: number) => a + (b - a) * k; s.hand(0, m(0.26, 0.27), m(h + 0.215, y + 0.02 * c), m(0.05, g)).hand(1, m(0.24, 0.27), m(h + 0.235, y - 0.02), m(-0.045, -0.028 - 0.03 * c)).bend(0, -0.25, -1, 0.85).bend(1, -0.25, -1, -0.85); if (k > 0.35) s.palm(0, -0.1, -0.1, -1).palm(1, 0.1, 0.35, 1).tips(0, 0.62, 0.8, -0.1).tips(1, 0.75, 0.65, 0.25); s.p.grip[0] = s.p.grip[1] = 0.12; }
+    { const m = (a: number, b: number) => a + (b - a) * k; s.hand(0, m(0.26, 0.27), m(h + 0.215, y + 0.02 * c), m(0.05, g)).hand(1, m(0.24, 0.27), m(h + 0.235, y - 0.02), m(-0.045, -0.028 - 0.03 * c)).bend(0, m(-0.7, -0.25), m(-0.4, -1), 0.85).bend(1, m(-0.7, -0.25), m(-0.4, -1), -0.85); s.palm(0, m(0, -0.1), m(-1, -0.1), m(-0.2, -1)).palm(1, m(0, 0.1), m(-1, 0.35), m(0.2, 1)).tips(0, m(0.7, 0.62), m(0, 0.8), m(-0.7, -0.1)).tips(1, m(0.6, 0.75), m(0, 0.65), m(0.8, 0.25)); s.p.grip[0] = s.p.grip[1] = 0.12; }
   }, { length: APPLAUSE, top: (t, b) => alive(b, t, 0.5, n * 0.2, true) }); });
 };
 /** Something funny on the screen: the shoulders shake, the head goes back, and one looks at one's neighbour. `left` says on which side that is. */

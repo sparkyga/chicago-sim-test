@@ -37,7 +37,7 @@ export class Passing {
       if (!m.what) return null;
     }
     m.t += dt;
-    if (m.t > m.long) { m.rest = 14 + 24 * p.phase; m.what = ''; m.nod = false; if (p.nod === m.head) p.nod = null; return null; }
+    if (m.t > m.long || (m.what === 'see' && d > 7)) { m.rest = 14 + 24 * p.phase; m.what = ''; m.nod = false; if (p.nod === m.head) p.nod = null; return null; }
     if (m.t < 0) return null;
     this.eye.x = P.x; this.eye.y = P.y + 1.55; this.eye.z = P.z;
     OUT.look = this.eye; OUT.over = m.what === 'jump' ? FLINCH : m.what === 'wave' && !sits && !busy ? BACK : null;
