@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { K, PART, type PlotGeo } from '../world/build/plot';
 import { G, YEAR } from './leaves';
 import { U, lambert } from './materials';
+import { LEAF_GLSL, NOISE, NOISE_GLSL } from './noise';
 import { KINDS } from './species';
 
 /** Gardens and yards (see world/build/plot.ts): what is there on this day, and how it moves. `gone` hides a vertex. */
@@ -32,11 +33,11 @@ const SAMPLES = { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, ble
 
 export function yardMaterial() {
   return lambert({
-    name: 'yard', uniforms: G, vHead: HEAD, vBegin: `${LIVE}\n${OUT}`,
-    normal: `if (vCode > ${K.PLANT - 0.5}) normal = normalize(mat3(viewMatrix) * vWN);`,
-    fHead: `${IN}\nuniform sampler2D uFan;\nuniform float uFest, uGreen, uDay, uFall;`,
+    name: 'yard', uniforms: { ...G, ...NOISE }, vHead: HEAD, vBegin: `${LIVE}\n${OUT}`,
+    normal: `if (vCode > ${K.PLANT - 0.5}) normal = normalize(mat3(viewMatrix) * (vWN + lean));`,
+    fHead: `${IN}\nuniform sampler2D uFan;\nuniform float uFest, uGreen, uDay, uFall;\n${NOISE_GLSL}\n${LEAF_GLSL}`,
     color: `int code = int(vCode + 0.5);
-      vec3 c = vPaint;
+      vec3 c = vPaint, lean = vec3(0.0);
       float hold = 0.9, a = 1.0, px = max(length(fwidth(vWP)) * 0.6, 1e-4), far = length(cameraPosition - vWP);
       float u = dot(w, normalize(vec2(-vWN.z, vWN.x) + 1e-5)), fine = 1.0 - smoothstep(0.008, 0.03, px), mid = 1.0 - smoothstep(0.03, 0.12, px), lights = 0.0;
       if (code >= ${K.PLANT}) {
@@ -44,10 +45,16 @@ export function yardMaterial() {
         n = normalize(vWN);
         float f = vLeaf.a;
         if (part == 0) { // a mass of leaves, or of bare twigs
-          float g = vnoise3(vWP * vec3(4.2, 5.0, 4.2)) * 0.5 + 0.5 * vnoise3(vWP * 12.0), near = 1.0 - smoothstep(9.0, 26.0, far);
-          if (g < near * (0.46 - 0.95 * abs(dot(n, V)))) discard;
-          vec3 facet = normalize(cross(dFdx(vWP), dFdy(vWP)));
-          c = vLeaf.rgb * (0.46 + 0.66 * g) * (0.40 + 0.68 * vDim) * (0.90 + 0.20 * h31(floor(facet * 4.0) + vSeed * 50.0));
+          bool clipped = herb == 0 || herb == 8, back = !gl_FrontFacing;
+          float near = 1.0 - smoothstep(14.0, 40.0, far), k = vnoise3(vWP * vec3(4.2, 5.0, 4.2)) * 0.5 + 0.5 * vnoise3(vWP * 12.0), rim = abs(dot(n, V));
+          vec3 tilt; vec4 l = leafage(vWP, cross(dFdx(vWP), dFdy(vWP)), clipped ? 0.42 : herb == 1 ? 1.15 : 0.80, tilt);
+          if (l.g < 0.5 && far < 22.0 || rim + 0.35 * l.r < near * (clipped ? 0.40 : 0.62 * k + 0.16)) discard; // holes between the leaves, and a ragged outline
+          vec4 q = foliage2(vWP * (clipped ? 2.4 : 1.5) * mix(1.0, 0.5, smoothstep(12.0, 60.0, far)), n, lean);
+          float g = mix(smoothstep(0.30, 0.70, dot(q, vec4(0.20, 0.30, 0.35, 0.15))), l.r * 1.25 - 0.15, 0.60);
+          lean = lean * (clipped ? 0.5 : 0.9) + tilt * 0.9;
+          c = vLeaf.rgb;
+          if (herb == 6) c = mix(c, vec3(0.52, 0.36, 0.07), step(0.5, fract(vSeed * 7.3)) * clamp((c.r - c.g) * 4.0, 0.0, 1.0)); // some shrubs turn red and some gold
+          c *= (0.34 + 0.88 * g) * (0.42 + 0.68 * vDim) * (back ? 0.45 : 1.0);
           if (f < 0.98 && 0.55 * vnoise3(vWP * 5.0) + 0.45 * vnoise3(vWP * 13.0) > mix(0.22, 0.88, f)) discard; // leaves come and go in places
           lights = 1.0;
         } else if (part == 1) { c = vLeaf.rgb * (0.40 + 0.66 * vDim) * (0.82 + 0.36 * h11(vSeed * 91.0)); hold = 0.22; }

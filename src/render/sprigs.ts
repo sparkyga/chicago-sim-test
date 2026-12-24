@@ -7,11 +7,13 @@ import { HERB, KINDS } from './species';
 
 /** Small plants around the player, all in one draw call. Every one is twelve triangles read from a table of shapes, grows in with
  *  distance and lies in a ring sorted by direction, of which only the part in sight is drawn. */
-const CORNERS = 36, SHAPES = 12, VARIETIES = 3, W = 1024, BINS = 128;
+const CORNERS = 36, SHAPES = 19, VARIETIES = 3, W = 1024, BINS = 128;
 /** Which year each kind follows. */
-const YEARS: Record<number, number> = { [S.TUFT]: HERB.TUFT, [S.GRASS]: HERB.PRAIRIE, [S.BLOOM]: HERB.BLOOM, [S.REED]: HERB.REED, [S.PAD]: HERB.PAD, [S.MARRAM]: HERB.MARRAM, [S.WEED]: HERB.WEED, [S.BRUSH]: HERB.BRUSH, [S.BED]: HERB.POT, [S.CLUMP]: HERB.TUFT, [S.LEAF]: HERB.TUFT, [S.CLOVER]: HERB.CLOVER };
+const YEARS: Record<number, number> = { [S.TUFT]: HERB.TUFT, [S.GRASS]: HERB.PRAIRIE, [S.BLOOM]: HERB.BLOOM, [S.REED]: HERB.REED, [S.PAD]: HERB.PAD, [S.MARRAM]: HERB.MARRAM, [S.WEED]: HERB.WEED, [S.BRUSH]: HERB.BRUSH, [S.BED]: HERB.BED, [S.CLUMP]: HERB.TUFT, [S.LEAF]: HERB.TUFT, [S.CLOVER]: HERB.CLOVER, [S.HOSTA]: HERB.HOSTA, [S.MOPS]: HERB.HYDRANGEA, [S.ROSES]: HERB.ROSE, [S.POTTED]: HERB.POT, [S.CROP]: HERB.CROP, [S.DAISY]: HERB.DAISY, [S.PLUME]: HERB.PLUME };
+/** Radius of a flower head in metres. */
+const HEADS: Record<number, number> = { [S.CLOVER]: 0.016, [S.WEED]: 0.022, [S.BED]: 0.045, [S.MOPS]: 0.115, [S.ROSES]: 0.055, [S.POTTED]: 0.072, [S.CROP]: 0.034, [S.DAISY]: 0.050 };
 /** What a corner belongs to. */
-const BLADE = 0, HEAD = 1, FLAT = 2, TWIG = 3, LUMP = 4, SPIKE = 5;
+const BLADE = 0, HEAD = 1, FLAT = 2, TWIG = 3, LUMP = 4, SPIKE = 5, BROAD = 6, STALK = 7, STRAW = 8;
 
 const dice = (seed: number) => () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
 /** Shapes of height 1. For each corner: place and shade, then how far it bends, which part it is, and where in its little picture. */
@@ -33,8 +35,18 @@ function shapes() {
     else if (k === S.CLOVER) { for (let i = 0; i < 4; i++) { const [x, z] = ring(i, 4, 1.1); quad(x, 0.5, z, FLAT, 0.75 + 0.25 * rnd(), 0); } for (let i = 0; i < 2; i++) { const [x, z] = ring(i, 2, 0.9); quad(x, 1.1, z, HEAD, 1, 0.3); } }
     else if (k === S.BED) { for (let i = 0; i < 6; i++) blade(i, 0.25, 0.45, 0.72, 0.09); for (let i = 0; i < 3; i++) { const [x, z] = ring(i, 3, 0.36); quad(x, 0.86 + 0.14 * rnd(), z, HEAD, 1, 0.6); } }
     else if (k === S.BRUSH) for (let i = 0; i < 6; i++) { const a = i * 1.047 + v, c = Math.cos(a), s = Math.sin(a); for (const [p, q] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) put(c * (0.05 + 0.38 * q) - s * p * 0.55, q * (0.75 + 0.25 * ((i * 0.37) % 1)), s * (0.05 + 0.38 * q) + c * p * 0.55, 0.45 + 0.55 * q, q * 0.4, TWIG, p, q * 2 - 1); }
-    else if (k === S.CLUMP) for (let i = 0; i < 3; i++) { const [x, z] = ring(i, 3, 1.1), r = 0.75 + 0.5 * rnd(), h = 0.5 + 0.5 * rnd(), a0 = rnd() * 6; for (let q = 0; q < 4; q++) { const a = a0 + q * 1.5708, b = a + 1.5708; put(x + Math.cos(b) * r, -0.12, z + Math.sin(b) * r, 0.75, 0, LUMP, Math.cos(b), Math.sin(b)); put(x + Math.cos(a) * r, -0.12, z + Math.sin(a) * r, 0.75, 0, LUMP, Math.cos(a), Math.sin(a)); put(x, h, z, 1, 0, LUMP); } }
+    else if (k === S.CLUMP) for (let i = 0; i < 2; i++) { const [x, z] = ring(i, 2, 1.0), r = 1.0 - 0.35 * i, h = 0.42 + 0.22 * rnd(), a0 = rnd() * 6; for (let q = 0; q < 6; q++) { const a = a0 + q * 1.0472, b = a + 1.0472, ra = r * (0.8 + 0.3 * Math.sin(q * 2.6 + v)), rb = r * (0.8 + 0.3 * Math.sin(((q + 1) % 6) * 2.6 + v)); put(x + Math.cos(b) * rb, -0.10, z + Math.sin(b) * rb, 0.75, 0, LUMP, Math.cos(b), Math.sin(b)); put(x + Math.cos(a) * ra, -0.10, z + Math.sin(a) * ra, 0.75, 0, LUMP, Math.cos(a), Math.sin(a)); put(x, h, z, 1, 0, LUMP); } }
     else if (k === S.LEAF) for (let i = 0; i < 6; i++) { const [x, z] = ring(i, 6, 4.5), a = rnd() * 6, t = 0.25 + 0.5 * rnd(), c = Math.cos(a), s = Math.sin(a); for (const [p, q] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) put(x + c * q - s * p * 0.62, 0.25 + t * (q > 0 ? 0.8 : 0) + 0.25 * Math.abs(p), z + s * q + c * p * 0.62, 0.7 + 0.3 * rnd(), 0, FLAT, p, q); }
+    // A stalk to a head, which outlasts the leaves.
+    const stalk = (x: number, y: number, z: number, w = 0.011) => { const a = Math.atan2(z, x), c = Math.sin(a) * w, q = -Math.cos(a) * w; put(x * 0.35 - c, 0, z * 0.35 - q, 0.5, 0, STALK); put(x * 0.35 + c, 0, z * 0.35 + q, 0.5, 0, STALK); put(x, y, z, 0.9, 0.8, STALK); };
+    // A broad leaf: from its foot at (x, y, z) outward along a, \`l\` long, rising to h.
+    const broad = (a: number, x: number, y: number, z: number, l: number, h: number, w: number, bend = 0.15) => { const c = Math.cos(a), s = Math.sin(a), t = 0.72 + 0.28 * rnd(); for (const [p, q] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) put(x + c * l * (q + 1) * 0.5 - s * p * w, y + h * (q + 1) * 0.5, z + s * l * (q + 1) * 0.5 + c * p * w, t * (0.80 + 0.20 * q), bend * (q + 1), BROAD, p, q); };
+    if (k === S.HOSTA) for (let i = 0; i < 6; i++) { const a = i * 2.39996 + v, up = i / 5; broad(a, Math.cos(a) * 0.12, 0.10 + 0.22 * up, Math.sin(a) * 0.12, 1.25 - 0.45 * up, 0.22 + 0.55 * up, 0.42 - 0.08 * up, 0.08); }
+    else if (k === S.CROP) { for (let i = 0; i < 5; i++) { const a = i * 2.39996 + v, up = i / 4; broad(a, 0, 0.02 + 0.50 * up, 0, 0.46 - 0.10 * up, 0.30 + 0.12 * up, 0.19, 0.2); } quad(0.12, 0.52, 0.08, HEAD, 1, 0.2); }
+    else if (k === S.MOPS || k === S.ROSES) for (let i = 0; i < 6; i++) { const R = k === S.MOPS ? 0.60 : 0.55, [x, z] = ring(i, 6, R * 0.93), y = 0.44 + 0.60 * Math.sqrt(Math.max(0, 1 - (x * x + z * z) / (R * R))); quad(x * 1.06, y, z * 1.06, HEAD, 0.75 + 0.25 * y, 0.1); }
+    else if (k === S.POTTED) for (let i = 0; i < 6; i++) { const [x, z] = ring(i, 6, 0.50); quad(x, 0.20 + 0.75 * Math.sqrt(Math.max(0, 1 - (x * x + z * z) / 0.36)), z, HEAD, 1, 0.1); }
+    else if (k === S.DAISY) { for (let i = 0; i < 5; i++) blade(i, 0.24, 0.30, 0.66, 0.07); for (let i = 0; i < 2; i++) { const [x, z] = ring(i, 2, 0.34), y = 0.84 + 0.16 * rnd(); stalk(x, y, z); quad(x, y, z, HEAD, 1, 0.8); } stalk(-0.22, 0.72, 0.10); }
+    else if (k === S.PLUME) for (let i = 0; i < 6; i++) { const a = i * 0.5236 + v, c = Math.cos(a), s = Math.sin(a); for (const [p, q] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) put(c * p * 0.50 + s * 0.05 * (i - 2.5), q, s * p * 0.50 - c * 0.05 * (i - 2.5), 0.70 + 0.05 * i, q * 0.9, STRAW, p, q * 2 - 1); }
     while (out.length < CORNERS) put(0, 0, 0, 0, 0, BLADE);
     out.slice(0, CORNERS).forEach((c, i) => d.set(c, ((k * VARIETIES + v) * CORNERS + i) * 8));
   }
@@ -51,25 +63,27 @@ vec4 a = texelFetch(uForms, cellOf(at_), 0), b = texelFetch(uForms, cellOf(at_ +
 function material(uniforms: Record<string, { value: unknown }>) {
   return lambert({
     name: 'sprigs', uniforms: { ...G, ...uniforms },
-    vHead: `attribute float vi, ii;\nuniform highp sampler2D uForms, uSprigs;\nuniform vec4 uRing;\nuniform float uSnow, uDeep, uFallen, uGreen, uYears[${SHAPES}];\nuniform vec3 uPal[48];\n${YEAR}\nivec2 cellOf(int i) { return ivec2(i & ${W - 1}, i >> 10); }\nflat varying float vKind, vTone, vPart;\nflat varying vec4 vLeaf, vBit;\nvarying float vShade;\nvarying vec2 vSpot;`,
+    vHead: `attribute float vi, ii;\nuniform highp sampler2D uForms, uSprigs;\nuniform vec4 uRing;\nuniform float uSnow, uDeep, uFallen, uGreen, uYears[${SHAPES}];\nuniform vec3 uPal[48];\n${YEAR}\nivec2 cellOf(int i) { return ivec2(i & ${W - 1}, i >> 10); }\nflat varying float vKind, vTone, vPart;\nflat varying vec4 vLeaf, vBit;\nvarying float vShade;\nvarying vec2 vSpot;\nconst float HEADS[${SHAPES}] = float[${SHAPES}](${Array.from({ length: SHAPES }, (_, k) => (HEADS[k] ?? 0.04).toFixed(3)).join(', ')});`,
     vNormal: 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);',
     vBegin: `${GROW}
       float tone = B.z, size = B.y, dist = distance(cameraPosition, A.xyz), grow = 1.0 - smoothstep(B.w * 0.70, B.w, dist), herb = uYears[kind] + ${KINDS.toFixed(1)};
       int part = int(b.y + 0.5);
       vLeaf = wear(herb, tone, 0); vBit = wear(herb, tone, 1);
       if (kind == ${S.TUFT}) vLeaf.rgb = mix(uPal[11], vLeaf.rgb, 0.45); // of the color of the lawn it stands in
-      vec3 p = a.xyz; float f = kind == ${S.CLUMP} || kind == ${S.LEAF} ? 1.0 : vLeaf.a, cs = cos(tone * 40.0), sn = sin(tone * 40.0);
-      bool gone = grow < 0.02 || f < 0.04 && part != ${TWIG} || kind == ${S.CLUMP} && uDeep < 0.02 || kind == ${S.LEAF} && uFallen < 0.12 + tone * 0.6 || part == ${HEAD} && fract(tone * 7.7 + b.z * 0.0 + a.x * 3.1) > vBit.a || part == ${SPIKE} && vBit.a < 0.2;
+      vec3 p = a.xyz; float f = kind == ${S.CLUMP} || kind == ${S.LEAF} || kind == ${S.MOPS} || kind == ${S.ROSES} ? 1.0 : vLeaf.a, cs = cos(tone * 40.0), sn = sin(tone * 40.0);
+      bool gone = grow < 0.02 || f < 0.04 && part != ${TWIG} && part != ${STALK} || kind == ${S.CLUMP} && uDeep < 0.02 || kind == ${S.LEAF} && uFallen < 0.12 + tone * 0.6 || part == ${HEAD} && fract(tone * 7.7 + b.z * 0.0 + a.x * 3.1) > vBit.a || (part == ${SPIKE} || part == ${STALK}) && vBit.a < 0.2;
       if (kind == ${S.CLUMP}) size *= 0.5 + 7.0 * uDeep;
+      if (kind == ${S.DAISY} && part != ${BLADE}) f = max(f, uGreen > 0.4 ? 0.0 : 0.94); // dry heads stay up
       p = vec3(p.x * cs + p.z * sn, p.y * f, p.z * cs - p.x * sn) * size * grow;
+      if (kind == ${S.CLUMP}) p.y += uDeep * 0.8;
       if (kind == ${S.BRUSH}) p.y /= max(f, 0.01);
       float sp = length(uWind), ph = uTime * (1.2 + tone) + A.x * 0.7 + A.z * 0.5;
       p.xz += (uWind * 0.014 + vec2(sin(ph), cos(ph * 0.83)) * (0.012 + sp * 0.007)) * b.x * min(size, 1.5) * f * (kind == ${S.TUFT} ? 0.3 : 1.0);
       if (part == ${HEAD} || part == ${SPIKE}) { // turned to the eye
         vec3 eye = normalize(cameraPosition - A.xyz + vec3(0.0, 0.01, 0.0)); if (part == ${HEAD}) eye = normalize(eye + vec3(0.0, 0.8, 0.0));
         vec3 rt = normalize(cross(vec3(0.0, 1.0, 0.0), eye)), up = part == ${SPIKE} ? vec3(0.0, 1.0, 0.0) : cross(eye, rt);
-        float r = kind == ${S.CLOVER} ? 0.016 : kind == ${S.WEED} ? 0.022 : kind == ${S.BED} ? 0.045 : 0.040; r *= grow * (0.8 + 0.4 * fract(tone * 13.0));
-        p += part == ${SPIKE} ? rt * b.z * 0.0125 * grow + up * b.w * 0.085 * grow : (rt * b.z + up * b.w) * r;
+        float r = HEADS[kind] * grow * (0.8 + 0.4 * fract(tone * 13.0 + a.x));
+        p += part == ${SPIKE} ? (rt * b.z * 0.0125 + up * b.w * 0.085) * grow : (rt * b.z + up * b.w) * r;
       } else if (part == ${FLAT} && kind != ${S.LEAF}) { float r = kind == ${S.PAD} ? 0.15 : 0.032; p.xz += b.zw * r * grow * (0.8 + 0.4 * a.w); if (kind == ${S.PAD}) p.y = a.y * size + 0.002; }
       transformed = gone ? vec3(0.0, -99999.0, 0.0) : A.xyz + p;
       vKind = float(kind); vTone = tone; vPart = float(part); vShade = a.w; vSpot = b.zw;`,
@@ -82,11 +96,31 @@ function material(uniforms: Record<string, { value: unknown }>) {
       c = mix(c, vec3(0.94, 0.97, 1.015), 0.22 * uSnow * vShade * vShade * (1.0 - gDry)); // a little stays on the tips
       if (part == ${HEAD}) {
         a = 1.0 - smoothstep(1.0 - e, 1.0 + e, r + 0.3 * vnoise(vSpot * 4.0 + vTone * 50.0)); if (a < 0.05) discard;
-        float kin = h21(floor(w * 0.35)); c = vBit.rgb;
+        float kin = h21(floor(w * (kind == ${S.BLOOM} || kind == ${S.BED} ? 0.35 : 0.8))), bits = vnoise(vSpot * 4.5 + vTone * 60.0); c = vBit.rgb; // neighbors are of one sort
         if (kind == ${S.BLOOM} && uDay > 150.0 && uDay < 285.0) c = kin < 0.4 ? c : kin < 0.62 ? vec3(0.80, 0.52, 0.04) : kin < 0.80 ? vec3(0.44, 0.20, 0.52) : vec3(0.78, 0.76, 0.70);
-        if (kind == ${S.BED} && uGreen > 0.5 && uDay > 140.0) c = kin < 0.3 ? c : kin < 0.55 ? vec3(0.72, 0.10, 0.08) : kin < 0.78 ? vec3(0.82, 0.58, 0.05) : vec3(0.40, 0.16, 0.52);
-        c *= 0.80 + 0.28 * (1.0 - r); if (kind == ${S.BLOOM}) c = mix(vec3(0.10, 0.06, 0.03), c, smoothstep(0.26, 0.40, r));
+        else if ((kind == ${S.BED} || kind == ${S.POTTED}) && uDay > 90.0 && uDay < 150.0) c = kin < 0.3 ? c : kin < 0.55 ? vec3(0.86, 0.62, 0.05) : kin < 0.78 ? vec3(0.84, 0.60, 0.62) : vec3(0.34, 0.08, 0.30);
+        else if ((kind == ${S.BED} || kind == ${S.POTTED}) && uDay > 90.0 && uDay < 262.0) c = kin < 0.3 ? c : kin < 0.55 ? vec3(0.72, 0.10, 0.08) : kin < 0.78 ? vec3(0.82, 0.58, 0.05) : vec3(0.40, 0.16, 0.52);
+        else if (kind == ${S.BED} && uDay > 90.0 && uDay < 318.0) c = kin < 0.4 ? c : kin < 0.7 ? vec3(0.36, 0.06, 0.08) : vec3(0.78, 0.50, 0.06);
+        else if (kind == ${S.DAISY} && uGreen > 0.5 && uDay < 292.0) c = kin < 0.4 ? c : kin < 0.7 ? vec3(0.42, 0.13, 0.33) : kin < 0.85 ? vec3(0.72, 0.70, 0.62) : vec3(0.62, 0.20, 0.05);
+        else if (kind == ${S.ROSES} && uGreen > 0.5 && uDay < 292.0) c = kin < 0.45 ? c : kin < 0.7 ? vec3(0.78, 0.36, 0.42) : kin < 0.85 ? vec3(0.80, 0.76, 0.68) : vec3(0.76, 0.48, 0.12);
+        else if (kind == ${S.MOPS} && uGreen > 0.5 && uDay < 292.0 && kin > 0.72) c = mix(c, vec3(0.26, 0.34, 0.62), 0.6);
+        if (kind == ${S.MOPS} || kind == ${S.ROSES} || kind == ${S.POTTED}) { a *= 1.0 - smoothstep(1.0 - e, 1.0 + e, r + 0.45 * bits); if (a < 0.05) discard; c *= (0.62 + 0.40 * bits + 0.22 * vSpot.y - 0.10 * r) * (0.55 + 0.45 * vShade); } // round heads are lit from above
+        else c *= 0.80 + 0.28 * (1.0 - r);
+        if (kind == ${S.BLOOM} || kind == ${S.DAISY}) c = mix(vec3(0.10, 0.06, 0.03), c, smoothstep(0.26, 0.40, r));
+        hold = 0.4;
       } else if (part == ${SPIKE}) { float k = length(vec2(vSpot.x, max(0.0, abs(vSpot.y) - 0.78) / 0.22)), g = max(fwidth(vSpot.x), 1e-4); a = 1.0 - smoothstep(1.0 - g, 1.0 + g, k); if (a < 0.05) discard; c = vBit.rgb * (0.95 - 0.45 * vSpot.x * vSpot.x); }
+      else if (part == ${STALK}) c = mix(vLeaf.rgb * 0.8, vec3(0.20, 0.13, 0.08), clamp(1.4 - uGreen * 1.6, 0.0, 1.0));
+      else if (part == ${STRAW}) { // a sheaf of grass: leaves that arch, and stalks with a plume on top
+        float y = vSpot.y * 0.5 + 0.5, px = max(fwidth(vSpot.x), 1e-4), blades = 0.0, plumes = 0.0; a = 0.0;
+        for (int i = 0; i < 9; i++) {
+          float u = float(i) - 4.0, h = h11(u * 1.7 + vTone * 63.0 + floor(vShade * 40.0)), stalk = step(0.45, h), top = mix(0.42 + 0.35 * fract(h * 9.0), 0.80 + 0.20 * fract(h * 7.0), stalk), t = y / top; if (t > 1.0) continue;
+          float d = abs(vSpot.x - u * 0.035 - u * (0.045 + 0.13 * fract(h * 5.0) * (1.6 - stalk)) * t * t), thin = 0.020 * mix(1.0 - t * t, 0.45, stalk), full = stalk * vBit.a * smoothstep(0.60, 0.72, t) * (0.060 * sqrt(max(0.0, 1.0 - t)) + 0.010) * (0.6 + 0.8 * vnoise(vec2(vSpot.x * 40.0, y * 60.0)));
+          blades = max(blades, clamp((thin - d) / px + 0.5, 0.0, 1.0) * min(1.0, 3.0 * thin / px)); plumes = max(plumes, clamp((full - d) / px + 0.5, 0.0, 1.0) * min(1.0, 3.0 * full / px));
+        }
+        a = max(blades, plumes); if (a < 0.08) discard;
+        c = mix(vLeaf.rgb * (0.40 + 0.62 * y), vBit.rgb * 0.95, plumes / max(a, 0.01)); c = mix(c, vec3(0.94, 0.97, 1.015), 0.25 * uSnow * plumes * (1.0 - gDry)); hold = 0.0;
+      }
+      else if (part == ${BROAD}) { float q = abs(vSpot.x) - 0.97 * pow(max(0.0, 1.0 - vSpot.y * vSpot.y), 0.62), g = max(fwidth(q), 1e-4); a = 1.0 - smoothstep(-g, g, q); if (a < 0.05) discard; c *= 0.86 + 0.20 * abs(sin(vSpot.x * 7.0 / (1.25 - vSpot.y * vSpot.y))) * (1.0 - smoothstep(0.1, 0.4, g)); if (kind == ${S.HOSTA} && h21(floor(w * 0.8)) < 0.3) c = mix(c, vec3(0.62, 0.64, 0.40), smoothstep(-0.26, -0.16, q)); hold = 0.3; } // some hostas have pale rims
       else if (part == ${FLAT}) {
         if (kind == ${S.LEAF}) { float k = abs(vSpot.x) - 0.95 * (1.0 - vSpot.y * vSpot.y); a = 1.0 - smoothstep(-e, e, k); if (a < 0.05) discard; float t = fract(vTone * 9.7); c = (t < 0.45 ? vec3(0.52, 0.31, 0.06) : t < 0.72 ? vec3(0.46, 0.17, 0.05) : t < 0.86 ? vec3(0.40, 0.08, 0.03) : vec3(0.26, 0.15, 0.07)) * (0.7 + 0.5 * vShade) * (1.0 - 0.3 * smoothstep(0.12, 0.0, abs(vSpot.x))); c = mix(vec3(0.19, 0.12, 0.065), c, uDay > 270.0 && uDay < 325.0 ? 1.0 : 0.0); hold = 0.8; }
         else {

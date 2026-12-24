@@ -6,8 +6,10 @@ import { COVER, EDGE, WALL, WIDE } from './cover';
 import type { Clear } from './drift';
 import type { Laid } from './ground';
 import { dice } from './plot';
+import { bloomy, type Greens } from './yards';
 
-/** Small plants close to the player: tufts, weeds, prairie, reeds, water lilies, beach grass, undergrowth. One record each, sorted by squares of 16 m. */
+/** Small plants close to the player: tufts, weeds, prairie, reeds, water lilies, beach grass, undergrowth, and the flowers of gardens. One record
+ *  of sixteen bytes each, sorted by squares of 16 m. */
 export interface SprigGeo {
   /** World metres. */
   pos: Float32Array;
@@ -16,12 +18,12 @@ export interface SprigGeo {
   /** Where the records of each square begin, row by row, and one more for the end. */
   cell: Uint32Array;
 }
-export const S = { TUFT: 0, GRASS: 1, BLOOM: 2, REED: 3, PAD: 4, MARRAM: 5, WEED: 6, BRUSH: 7, BED: 8, CLUMP: 9, LEAF: 10, CLOVER: 11 } as const;
+export const S = { TUFT: 0, GRASS: 1, BLOOM: 2, REED: 3, PAD: 4, MARRAM: 5, WEED: 6, BRUSH: 7, BED: 8, CLUMP: 9, LEAF: 10, CLOVER: 11, HOSTA: 12, MOPS: 13, ROSES: 14, POTTED: 15, CROP: 16, DAISY: 17, PLUME: 18 } as const;
 export const SQUARE = 16, SQUARES = 16;
 
 const LAWN = new Set<number>([C.LAWN, C.GRASS]);
 
-export function buildSprigs(p: Pack, size: number, L: Laid, cover: Uint8Array | null, walks: Clear[], clear: Clearing[], x0: number, z0: number): SprigGeo | null {
+export function buildSprigs(p: Pack, size: number, L: Laid, cover: Uint8Array | null, walks: Clear[], clear: Clearing[], greens: Greens | null, sown: number[], x0: number, z0: number): SprigGeo | null {
   const a = p.a, cls = a.cls as Uint8Array | undefined, pl = a.pl as Int16Array | undefined;
   if (!cls || !cover) return null;
   const rnd = dice(Math.round(x0 * 7 + z0 * 13)), page = COVER * COVER * 4, out: number[][] = Array.from({ length: SQUARES * SQUARES }, () => []), M = COVER;
@@ -35,7 +37,23 @@ export function buildSprigs(p: Pack, size: number, L: Laid, cover: Uint8Array | 
   const shut = (x: number, z: number) => paths.get(Math.floor(z / 8) * 64 + Math.floor(x / 8))?.some((b) => x > b.x && x < b.X && z > b.z && z < b.Z && inRing(b.r, x, z)) || clear.some((c) => inRing(c.ring, x, z));
   const pond = (x: number, z: number) => (pl ? pl[Math.min(31, Math.floor(z / 8)) * 32 + Math.min(31, Math.floor(x / 8))] * 0.01 : 0);
 
+  // Gardens of the map: flowers in drifts, three to the square metre.
+  const garden = new Uint8Array(M * M);
+  for (const { kind, ring, box: [u0, u1, v0, v1] } of greens?.gardens ?? []) {
+    if (kind === 4) continue;
+    for (let j = Math.max(0, Math.floor(v0)); j < Math.min(M, v1); j++) for (let i = Math.max(0, Math.floor(u0)); i < Math.min(M, u1); i++) {
+      if (!inRing(ring, i + 0.5, j + 0.5)) continue;
+      garden[j * M + i] = 1;
+      if (kind === 2) continue;
+      for (let c = 0; c < 3; c++) { const x = i + rnd(), z = j + rnd(), q = at(x, z); if ((q === C.LAWN || q === C.GRASS || q === C.MEADOW) && bloomy(x0 + x, z0 + z, kind) && inRing(ring, x, z) && !shut(x, z)) put(x, z, S.BED, 0.30 + 0.35 * rnd(), 20 + 48 * rnd() ** 1.5); }
+    }
+  }
+
+  // What was sown in the yards: place, height of the ground, kind, size, number, reach.
+  for (let q = 0; q < sown.length; q += 7) { const x = sown[q], z = sown[q + 2]; if (x > 0 && z > 0 && x < size && z < size) out[Math.floor(z / SQUARE) * SQUARES + Math.floor(x / SQUARE)].push(x0 + x, sown[q + 1], z0 + z, sown[q + 3], Math.min(255, sown[q + 4] * 100), Math.floor(sown[q + 5] * 255.9), Math.min(255, sown[q + 6] * 2)); }
+
   for (let j = 0, o = 0; j < M; j++) for (let i = 0; i < M; i++, o += 4) {
+    if (garden[o >> 2]) continue;
     const k = cls[(j * 2 + 1) * 512 + i * 2 + 1];
     if (!k || k === C.BUILDING || k === C.STREET || k === C.LAKE || k === C.RIVER) continue;
     const E = (cover[o] / 255) * EDGE, crown = cover[o + 1] / 255, trunk = (1 - cover[o + 2] / 255) * 3, wall = (cover[o + 3] / 255) * WALL, wide = (cover[page + o] / 255) * WIDE, spot = (): [number, number] => [i + rnd(), j + rnd()];

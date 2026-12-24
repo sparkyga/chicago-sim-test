@@ -13,9 +13,8 @@ export const TILE = 64;
 
 /** Kinds of surface. From PLANT on it is a plant: four codes for each kind of herb. */
 export const K = { PAINT: 0, IRON: 1, LINK: 2, BOARDS: 3, SLAB: 4, BRICK: 5, GRAVEL: 6, CLOTH: 7, LAMP: 8, GLOSS: 9, SUMMER: 10, WINTER: 11, SNOWMAN: 12, WALL: 13, PUMPKIN: 14, PICKET: 15, HOOP: 16, LINEN: 17, PLANT: 64 } as const;
-/** Parts of a plant: a clipped or rounded mass, leaves and blades that come and go, flowers, and last the bare twigs of a shrub (for ivy: the flat
- *  cover of a bed). */
-export const MASS = 0, BLADE = 1, FLOWER = 2, TWIGS = 3;
+/** Parts of a plant: a clipped or rounded mass, and the bare twigs of a shrub (for ivy: the flat cover of a bed). */
+export const MASS = 0, TWIGS = 3;
 export const plant = (herb: number, part: number) => K.PLANT + herb * 4 + part;
 
 type V3 = [number, number, number];
@@ -138,41 +137,9 @@ export class Plot {
       }
     }
   }
-  /** A low dome of broad leaves, for hostas and what grows like them: a crown of leaf tips around a raised middle. */
-  rosette(x: number, z: number, r: number, h: number, herb: number, tone: number, n = 7) {
-    this.part(herb === HERB.IVY ? 0 : 1);
-    const code = plant(herb, BLADE), mid = this.put(x, h, z, [0, 1, 0], 0x86b055, code, tone, 0.62, 0.15), o = this.n;
-    for (let i = 0; i < n * 2; i++) {
-      const a = (i / (n * 2)) * 6.28319 + tone * 17, c = Math.cos(a), s = Math.sin(a), tip = i % 2 === 0, l = r * (tip ? 1.02 + 0.12 * Math.sin(i * 5.1 + tone * 30) : 0.66);
-      this.put(x + c * r * 0.52, h * (tip ? 1.02 : 0.86), z + s * r * 0.52, [c * 0.35, 1, s * 0.35], 0x86b055, code, tone, tip ? 1 : 0.55, 0.2);
-      this.put(x + c * l, h * (tip ? 0.34 : 0.16), z + s * l, [c * 0.9, 0.8, s * 0.9], 0x86b055, code, tone, tip ? 0.92 : 0.36, 0.3);
-    }
-    for (let i = 0; i < n * 2; i++) { const p = o + i * 2, q = o + ((i + 1) % (n * 2)) * 2; this.tri(mid, q, p, p, q, q + 1, p, q + 1, p + 1); }
-  }
-  /** A tuft of blades that lean outward. */
-  blades(x: number, z: number, r: number, h: number, herb: number, tone: number, n = 11, wide = 0.035) {
-    this.part(herb === HERB.CROP ? 1 : 0);
-    const code = plant(herb, BLADE);
-    for (let i = 0; i < n; i++) {
-      const a = i * 2.39996 + tone * 23, f = 0.25 + 0.75 * ((i * 0.618) % 1), c = Math.cos(a), s = Math.sin(a), b = r * 0.22, hh = h * (0.7 + 0.3 * ((i * 0.37 + tone * 7) % 1)) * (1.15 - 0.35 * f), o = this.n;
-      this.put(x + c * b - s * wide, 0, z + s * b + c * wide, [c, 0.8, s], 0x90b05c, code, tone, 0.45);
-      this.put(x + c * b + s * wide, 0, z + s * b - c * wide, [c, 0.8, s], 0x90b05c, code, tone, 0.45);
-      this.put(x + c * (b + r * f * 0.45), hh * 0.72, z + s * (b + r * f * 0.45), [c * 0.6, 1, s * 0.6], 0x90b05c, code, tone, 0.9, 0.5);
-      this.put(x + c * (b + r * f), hh * (1.02 - 0.25 * f), z + s * (b + r * f), [c * 0.6, 1, s * 0.6], 0x90b05c, code, tone, 1, 0.9);
-      this.tri(o, o + 1, o + 2); this.tri(o + 1, o + 3, o + 2);
-    }
-  }
-  /** Flower heads around a point, turned to the eye by the shader, which also cuts them round. Each opens at its own time. */
-  flowers(x: number, y: number, z: number, r: number, size: number, herb: number, tone: number, n: number, up = 0.75, stem = false) {
-    this.part(herb === HERB.HOSTA || herb === HERB.CROP ? 1 : 0);
-    const code = plant(herb, FLOWER);
-    for (let i = 0; i < n; i++) {
-      const a = i * 2.39996 + tone * 40, d = r * Math.sqrt((i + 0.6) / n), c = Math.cos(a), s = Math.sin(a), px = x + c * d, pz = z + s * d, py = y * (1 - 0.34 * (d / Math.max(r, 0.01)) ** 2 * (1 - up)) + (stem ? y * 0.22 * (((i * 0.754 + tone * 5) % 1) - 0.5) : 0), t = 1.2 - up * 1.05, own = (i * 0.618 + tone) % 1, q = size * (0.8 + 0.4 * ((i * 0.41) % 1)), o = this.n;
-      for (const h of [0x000000, 0xff0000, 0xffff00, 0x00ff00]) this.put(px, py, pz, [c * t, 1, s * t], h, code, own, q / 0.255, stem ? 0.8 : 0.2, py);
-      this.tri(o, o + 1, o + 2, o, o + 2, o + 3);
-      if (stem) { const b = this.n; this.put(x + c * d * 0.3 - s * 0.012, 0, z + s * d * 0.3 + c * 0.012, [c, 0.5, s], 0x7fa054, plant(herb, BLADE), tone, 0.5); this.put(x + c * d * 0.3 + s * 0.012, 0, z + s * d * 0.3 - c * 0.012, [c, 0.5, s], 0x7fa054, plant(herb, BLADE), tone, 0.5); this.put(px, py, pz, [c, 0.5, s], 0x7fa054, plant(herb, BLADE), tone, 0.9, 0.8); this.tri(b, b + 1, b + 2); }
-    }
-  }
+  /** Small plants, which render/sprigs.ts draws: x, height, z in chunk metres, kind, size, a number of their own, how far they are seen. */
+  sown: number[] = [];
+  sow(x: number, z: number, kind: number, tall: number, far: number, tone: number, up = 0) { const [X, Z] = this.world(x, z); this.sown.push(X, (up ? this.oy : this.ground(X, Z)) + up, Z, kind, tall, tone, far); }
   /** A wheel or another thin ring in the plane of x and y. */
   hoop(x: number, y: number, z: number, r: number) { this.part(0); const o = this.n; for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) this.put(x + u * r, y + v * r, z, [0, 0, 1], ((u > 0 ? 255 : 0) << 16) | ((v > 0 ? 255 : 0) << 8), K.HOOP, 0); this.tri(o, o + 1, o + 2, o, o + 2, o + 3); }
   /** A see-through fence along world points: iron pickets, chain link or, closed, wooden boards. Two triangles for every stretch of even ground. */

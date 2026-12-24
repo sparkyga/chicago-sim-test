@@ -8,6 +8,7 @@ import type { Laid } from './ground';
 import type { Instances } from './plants';
 import { HERB as P, K, Plot, dice, type PlotGeo } from './plot';
 import { doorU, type Posts } from './props';
+import { S as Q } from './sprigs';
 
 /** What people make of the bit of ground around their house. All by rule, from the depth of the yard, the kind of house and the neighborhood.
  *  Nothing stands on a walk, in front of a door, against a trunk or in a place somebody made by hand. */
@@ -19,6 +20,8 @@ export interface YardGeo {
   walks: Clear[];
   /** Beds of dark soil: middle, turn, half length, half width. */
   beds: number[];
+  /** Small plants for sprigs.ts. */
+  sown: number[];
 }
 
 const SOFT = new Set<number>([C.LAWN, C.GRASS, C.MEADOW, C.FLOWERS, C.DIRT]), WALK = new Set<number>([C.SIDEWALK, C.PLAZA, C.PAVED, C.PATH, C.CURB]);
@@ -29,20 +32,41 @@ const hash = (a: number, b: number) => { let n = (Math.imul(a | 0, 374761393) + 
 const CARE: [number, number, number, number][] = [[1850, 1500, 800, 0.95], [900, 150, 1500, 0.80], [600, -2300, 1100, 0.55], [-1100, -2700, 900, 0.50], [-1850, 200, 900, 0.55], [-2100, 1500, 700, 0.45], [-2300, -2300, 900, 0.40]];
 const careAt = (x: number, z: number) => CARE.reduce((m, [cx, cz, r, v]) => Math.max(m, v * clamp(1.5 - Math.hypot(x - cx, z - cz) / r)), 0.22);
 
+/** Gardens, hedges and single things of the map that touch a chunk, in chunk metres. See pipeline/build_green.py. */
+export interface Greens { gardens: { kind: number; turn: number; id: number; ring: Float32Array; box: [number, number, number, number] }[]; hedges: [number, number][][]; things: [number, number, number][] }
+export function greensOf(a: Record<string, ArrayLike<number>>, size: number, x0: number, z0: number): Greens {
+  const G: Greens = { gardens: [], hedges: [], things: [] }, q = (v: number, o: number) => v / 8 - o;
+  for (let i = 0; i < a.gk.length; i++) {
+    const ring = new Float32Array((a.go[i + 1] - a.go[i]) * 2), box: [number, number, number, number] = [1e9, -1e9, 1e9, -1e9];
+    for (let k = 0, c = a.go[i]; k < ring.length; k += 2, c++) { const x = (ring[k] = q(a.gxy[c * 2], x0)), z = (ring[k + 1] = q(a.gxy[c * 2 + 1], z0)); box[0] = Math.min(box[0], x); box[1] = Math.max(box[1], x); box[2] = Math.min(box[2], z); box[3] = Math.max(box[3], z); }
+    if (box[0] < size && box[1] > 0 && box[2] < size && box[3] > 0) G.gardens.push({ kind: a.gk[i], turn: (a.ga[i] / 256) * Math.PI, id: i, ring, box });
+  }
+  for (let i = 0; i + 1 < a.ho.length; i++) { const L: [number, number][] = []; for (let c = a.ho[i]; c < a.ho[i + 1]; c++) L.push([q(a.hxy[c * 2], x0), q(a.hxy[c * 2 + 1], z0)]); if (L.some(([x, z]) => x > 0 && z > 0 && x < size && z < size)) G.hedges.push(L); }
+  for (let i = 0; i < a.sk.length; i++) { const x = q(a.sxy[i * 2], x0), z = q(a.sxy[i * 2 + 1], z0); if (x > 0 && z > 0 && x < size && z < size) G.things.push([a.sk[i], x, z]); }
+  return G;
+}
+
 /** One front or back yard: a frame with x out from the house and z to the right, and what is known about it. */
 interface Lot { x: number; z: number; a: number; nx: number; nz: number; /** Sides, and how far the yard reaches in the middle. */ t0: number; t1: number; depth: number; rnd: () => number; care: number; style: number; seed: number }
 
-export function buildYards(p: Pack, size: number, L: Laid, trees: Instances, posts: Posts, steps: number[], clear: Clearing[], x0: number, z0: number): YardGeo {
-  const a = p.a, S = new Plot((x, z) => L.y(x, z), x0, z0), segs: number[] = [], walks: Clear[] = [], beds: number[] = [], none = { geo: null, segs, walks, beds };
-  if (!a.bstyle || !a.cls) return none;
+/** Where a garden is planted, and where it is lawn or a way through. World metres. */
+export function bloomy(x: number, z: number, kind: number) {
+  const n = (m: number, s: number) => { const u = x / m + s, v = z / m - s, i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, F = f * f * (3 - 2 * f), H = g * g * (3 - 2 * g); return (hash(i, j) * (1 - F) + hash(i + 1, j) * F) * (1 - H) + (hash(i, j + 1) * (1 - F) + hash(i + 1, j + 1) * F) * H; };
+  return kind === 1 ? n(9, 3) * 0.7 + n(4, 8) * 0.3 > 0.50 : n(6, 5) > 0.30;
+}
+
+export function buildYards(p: Pack, size: number, L: Laid, trees: Instances, posts: Posts, steps: number[], clear: Clearing[], greens: Greens | null, x0: number, z0: number): YardGeo {
+  const a = p.a, S = new Plot((x, z) => L.y(x, z), x0, z0), segs: number[] = [], walks: Clear[] = [], beds: number[] = [], none = { geo: null, segs, walks, beds, sown: [] };
+  if (!a.cls) return none;
   const cls = a.cls as Uint8Array, mid = size / 2, { bp0, pr0, rv0, vxy, vf, bstyle, bseed, bflag } = a;
   const at = (x: number, z: number) => (x < 0 || z < 0 || x >= size || z >= size ? -1 : cls[Math.floor(z * 2) * 512 + Math.floor(x * 2)]);
-  const shut = (x: number, z: number) => clear.some((c) => inRing(c.ring, x, z));
+  const shut = (x: number, z: number) => clear.some((c) => inRing(c.ring, x, z)), planted = (x: number, z: number) => !!greens && greens.gardens.some((g) => x > g.box[0] && x < g.box[1] && z > g.box[2] && z < g.box[3] && inRing(g.ring, x, z));
   const trunks = new Map<number, number[]>();
   for (let i = 0; i < trees.n; i++) { const x = trees.m[i * 16 + 12], z = trees.m[i * 16 + 14], k = Math.floor(z / 4) * 64 + Math.floor(x / 4), c = trunks.get(k); if (c) c.push(x, z); else trunks.set(k, [x, z]); }
   const trunk = (x: number, z: number, r: number) => { for (let j = Math.floor((z - r) / 4); j <= Math.floor((z + r) / 4); j++) for (let i = Math.floor((x - r) / 4); i <= Math.floor((x + r) / 4); i++) { const c = trunks.get(j * 64 + i); if (c) for (let k = 0; k < c.length; k += 2) if ((c[k] - x) ** 2 + (c[k + 1] - z) ** 2 < r * r) return true; } return false; };
 
-  for (let b = 0; b < bstyle.length; b++) {
+  if (greens) gardens(greens);
+  for (let b = 0; b < (bstyle?.length ?? 0); b++) {
     const big = LARGE.has(bstyle[b]);
     if (bflag[b] & 4 || !(big || HOMES.has(bstyle[b]))) continue;
     const r = pr0[bp0[b]], s = rv0[r], e = rv0[r + 1], V = (i: number): [number, number] => [mid + vxy[(s + ((i - s) % (e - s))) * 2] * 0.01, mid + vxy[(s + ((i - s) % (e - s))) * 2 + 1] * 0.01], st = bstyle[b], seed = bseed[b];
@@ -53,7 +77,7 @@ export function buildYards(p: Pack, size: number, L: Laid, trees: Instances, pos
     /** The yard in front of wall i, or null when there is none. */
     const lot = (i: number, far: number): Lot | null => {
       const [ax, az] = V(i), [bx, bz] = V(i + 1), l = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / l, nz = (bx - ax) / l, ox = (ax + bx) / 2, oz = (az + bz) / 2;
-      if (ox < 0 || oz < 0 || ox >= size || oz >= size || shut(ox + nx * 1.5, oz + nz * 1.5)) return null;
+      if (ox < 0 || oz < 0 || ox >= size || oz >= size || shut(ox + nx * 1.5, oz + nz * 1.5) || planted(ox + nx * 1.5, oz + nz * 1.5)) return null;
       const q = (d: number, t: number) => at(ox + nx * d - nz * t, oz + nz * d + nx * t);
       let t0 = 1e9, t1 = -1e9;
       for (let k = s; k < e; k++) { const [x, z] = V(k), d = (x - ox) * nx + (z - oz) * nz, t = -(x - ox) * nz + (z - oz) * nx; if (d > -4) { t0 = Math.min(t0, t); t1 = Math.max(t1, t); } }
@@ -67,7 +91,7 @@ export function buildYards(p: Pack, size: number, L: Laid, trees: Instances, pos
     if (back >= 0) { const l = lot(back, 32); if (l && l.depth > 3.5) backYard(l); }
   }
   pits();
-  return { geo: S.done(), segs, walks, beds };
+  return { geo: S.done(), segs, walks, beds, sown: S.sown };
 
   /** Class at a place of a lot: d metres out from the wall, t to the right. */
   function on(l: Lot, d: number, t: number) { return at(l.x + l.nx * d - l.nz * t, l.z + l.nz * d + l.nx * t); }
@@ -137,7 +161,7 @@ export function buildYards(p: Pack, size: number, L: Laid, trees: Instances, pos
   function pot(l: Lot, d: number, t: number, up: number, r: number, tone: number) {
     const [x, z] = spot(l, d, t); S.fine = true; S.at(x, z, l.a + tone * 6, L.y(x, z) + up);
     S.cyl(0, 0, 0, r * 1.7, r * 0.72, r, 6, [0xa8573a, 0x4c5356, 0xc9c2b2, 0x7a4a38][Math.floor(tone * 4) % 4], K.PAINT, false);
-    S.bush(0, 0, r * 1.25, r * 2.3, P.POT, tone, r * 1.3); S.flowers(0, r * 3.4, 0, r * 1.05, r * 0.30, P.POT, tone, 7, 0.55);
+    S.bush(0, 0, r * 1.25, r * 2.3, P.POT, tone, r * 1.3); S.sow(0, 0, Q.POTTED, r * 2.2, 40, tone, r * 1.3);
   }
 
   function pickWay(l: Lot, small: boolean, court: boolean) {
@@ -155,11 +179,11 @@ export function buildYards(p: Pack, size: number, L: Laid, trees: Instances, pos
     /** A row across the bed, `d` metres from the house, `gap` apart. */
     const row = (from: 'wall' | 'edge', d: number, gap: number, r: number, f: (x: number, z: number, tone: number, i: number) => void) => { const n = Math.max(1, Math.floor(w / gap)); for (let i = 0; i < n; i++) { const t = u + ((i + 0.5 + (rnd() - 0.5) * 0.3) * w) / n, dd = from === 'wall' ? D(t)[0] + d : Math.min(D(t)[1], edge(t)) - inner - d; if (!free(dd, t, r)) continue; S.at(...spot(l, dd, t), l.a); f(0, 0, rnd(), i); } };
     const shrub = (herb: number, r: number, h: number) => (x: number, z: number, k: number) => { S.fine = false; S.bush(x, z, r * (0.85 + 0.3 * k), h * (0.8 + 0.4 * k), herb, k); };
-    const hydrangea = (x: number, z: number, k: number) => { S.fine = false; S.bush(x, z, 0.52, 0.78 + 0.2 * k, P.HYDRANGEA, k); S.fine = true; S.flowers(x, 0.80 + 0.2 * k, z, 0.47, 0.105, P.HYDRANGEA, k, 13, 0.30); };
-    const hosta = (x: number, z: number, k: number) => { S.fine = true; S.rosette(x, z, 0.32 + 0.1 * k, 0.26, P.HOSTA, k); if (k > 0.55) S.flowers(x, 0.62, z, 0.12, 0.035, P.HOSTA, k, 3, 0.2, true); };
-    const daisies = (x: number, z: number, k: number) => { S.fine = true; S.blades(x, z, 0.24, 0.50, P.DAISY, k, 8, 0.03); S.flowers(x, 0.72 + 0.2 * k, z, 0.30, 0.055, P.DAISY, k, 7, 0.7, true); };
-    const rose = (x: number, z: number, k: number) => { S.fine = false; S.bush(x, z, 0.36, 0.72, P.ROSE, k); S.fine = true; S.flowers(x, 0.76, z, 0.34, 0.055, P.ROSE, k, 9, 0.35); };
-    const plume = (x: number, z: number, k: number) => { S.fine = false; S.blades(x, z, 0.55, 1.05 + 0.25 * k, P.PLUME, k, 14, 0.022); };
+    const hydrangea = (x: number, z: number, k: number) => { S.fine = false; hydra(x, z, 0.52, 0.78 + 0.2 * k, k); };
+    const hosta = (x: number, z: number, k: number) => S.sow(x, z, Q.HOSTA, 0.32 + 0.10 * k, 44, k);
+    const daisies = (x: number, z: number, k: number) => S.sow(x, z, Q.DAISY, 0.70 + 0.25 * k, 46, k);
+    const rose = (x: number, z: number, k: number) => { S.fine = false; roses(x, z, 0.36, 0.72, k); };
+    const plume = (x: number, z: number, k: number) => S.sow(x, z, Q.PLUME, 1.05 + 0.3 * k, 90, k);
     const all = () => { if (dep > 3.4) { strip('wall', 2.7); strip('edge', 0.62); } else bed(l, (wall + out) / 2, m, dep / 2, w / 2 - 0.05); }, strip = (at: 'wall' | 'edge', d: number) => bed(l, at === 'wall' ? wall + d / 2 : out - d / 2, m, d / 2, w / 2 - 0.05);
     switch (way) {
       case 'lawn': strip('wall', 0.7); row('wall', 0.5, 1.5, 0.4, rnd() < 0.5 ? shrub(P.BOX, 0.46, 0.62) : rnd() < 0.5 ? hydrangea : shrub(P.SHRUB, 0.55, 0.95)); break;
@@ -171,7 +195,7 @@ export function buildYards(p: Pack, size: number, L: Laid, trees: Instances, pos
       case 'balls': all(); row('edge', 0.35, 0.95, 0.35, shrub(P.BOX, 0.38, 0.62)); if (dep > 1.7) row('wall', 0.55, 1.5, 0.45, (x, z, k) => { S.fine = false; S.cone(x, z, 0.42, 1.5 + 0.5 * k, P.BOX, k); }); break;
       case 'grass': all(); row('wall', 0.55, 1.05, 0.4, plume); if (dep > 1.8) row('edge', 0.4, 0.75, 0.25, daisies); break;
       case 'patio': if (dep > 1.7 && w > 1.7) { const hd = Math.min(1.3, dep / 2 - 0.1), ht = Math.min(1.35, w / 2 - 0.1), d = wall + hd + 0.1; if (!trunk(...spot(l, d, m), 1.2)) { S.fine = false; S.at(...spot(l, 0, m), l.a); S.slab(d - hd, d + hd, -ht, ht, 0.03, 0x9a6250, K.BRICK, own(l)); walks.push([spot(l, d - hd, m - ht), spot(l, d + hd, m - ht), spot(l, d + hd, m + ht), spot(l, d - hd, m + ht)]); S.at(...spot(l, d, m), l.a + rnd() * 3); table(rnd()); if (dep - hd * 2 > 0.6) row('edge', 0.25, 0.7, 0.2, hosta); } break; } strip('wall', 0.6); row('wall', 0.5, 1.1, 0.4, hydrangea); break;
-      default: for (let i = 0, n = Math.min(9, Math.floor(w * dep * 0.9)); i < n; i++) { const t = u + rnd() * w, d = wall + 0.2 + rnd() * (dep - 0.2); if (!free(d, t, 0.2)) continue; S.at(...spot(l, d, t), l.a); S.fine = true; S.blades(0, 0, 0.26, 0.35 + 0.35 * rnd(), P.WEED, rnd(), 9, 0.02); if (rnd() < 0.5) S.flowers(0, 0.5, 0, 0.2, 0.03, P.WEED, rnd(), 4, 0.7, true); }
+      default: for (let i = 0, n = Math.min(9, Math.floor(w * dep * 0.9)); i < n; i++) { const t = u + rnd() * w, d = wall + 0.2 + rnd() * (dep - 0.2); if (!free(d, t, 0.2)) continue; S.at(...spot(l, d, t), l.a); S.sow(0, 0, Q.WEED, 0.40 + 0.4 * rnd(), 40, rnd()); }
     }
   }
   /** Ground cover that fills a bed, in squares that follow the ground. */
@@ -219,8 +243,8 @@ export function buildYards(p: Pack, size: number, L: Laid, trees: Instances, pos
     for (let i = 0; i < n; i++) {
       const t = -wide / 2 + 0.5 + (i + 0.5) * gap; if (Math.floor(i / 7 + l.seed) % 4 === 3 || !free(0.75, t)) continue;
       bed(l, 0.6, t, 0.6, gap / 2); S.at(...spot(l, 0.75, t), l.a); S.fine = false; const k = rnd();
-      if (kind === 0) S.bush(0, 0, 0.52, 0.75 + 0.2 * k, P.BOX, k); else if (kind === 1) { if (i % 3) S.bush(0, 0, 0.5, 0.7, P.BOX, k); else S.cone(0, 0, 0.45, 1.8 + 0.5 * k, P.BOX, k); } else if (kind === 2) S.blades(0, 0, 0.55, 1.0 + 0.3 * k, P.PLUME, k, 13, 0.022); else S.bush(0, 0, 0.6, 1.0 + 0.4 * k, P.SHRUB, k);
-      if (l.depth > 3 && free(1.75, t)) { bed(l, 1.6, t, 0.6, gap / 2); S.at(...spot(l, 1.75, t), l.a); S.fine = true; if (kind % 2) S.rosette(0, 0, 0.34, 0.26, P.HOSTA, k); else { S.blades(0, 0, 0.24, 0.5, P.DAISY, k, 8, 0.03); S.flowers(0, 0.75, 0, 0.3, 0.05, P.DAISY, k, 6, 0.7, true); } }
+      if (kind === 0) S.bush(0, 0, 0.52, 0.75 + 0.2 * k, P.BOX, k); else if (kind === 1) { if (i % 3) S.bush(0, 0, 0.5, 0.7, P.BOX, k); else S.cone(0, 0, 0.45, 1.8 + 0.5 * k, P.BOX, k); } else if (kind === 2) S.sow(0, 0, Q.PLUME, 1.0 + 0.3 * k, 85, k); else S.bush(0, 0, 0.6, 1.0 + 0.4 * k, P.SHRUB, k);
+      if (l.depth > 3 && free(1.75, t)) { bed(l, 1.6, t, 0.6, gap / 2); S.at(...spot(l, 1.75, t), l.a); S.sow(0, 0, kind % 2 ? Q.HOSTA : Q.DAISY, kind % 2 ? 0.36 : 0.78, 42, k); }
     }
   }
 
@@ -241,7 +265,7 @@ export function buildYards(p: Pack, size: number, L: Laid, trees: Instances, pos
     const post = (d: number, t: number, r: number, top: number) => { const [x, z] = spot(l, d, t), y = L.y(x, z); posts.push(x, z, r, y - 0.1, y + top); };
     const room = (end - 3) * wide; if (room < 12) return;
     // A bed along the fence.
-    if (rnd() < 0.35 + 0.4 * care) { const n = Math.min(12, Math.floor((end - 3.4) / 1.0)); for (let i = 0; i < n; i++) { const d = 3.4 + i + rnd() * 0.3, t = T0 + 0.55, [x, z] = spot(l, d, t); if (!SOFT.has(at(x, z)) || trunk(x, z, 0.7) || shut(x, z)) continue; const k = rnd(); bed(l, d, t, 0.5, 0.45); S.at(x, z, l.a); if (k < 0.3) { S.fine = false; S.bush(0, 0, 0.5, 0.95, P.SHRUB, k * 3); } else if (k < 0.5) { S.fine = false; S.bush(0, 0, 0.48, 0.8, P.HYDRANGEA, k); S.fine = true; S.flowers(0, 0.85, 0, 0.44, 0.1, P.HYDRANGEA, k, 9, 0.3); } else if (k < 0.75) { S.fine = true; S.blades(0, 0, 0.26, 0.55, P.DAISY, k, 8, 0.03); S.flowers(0, 0.8, 0, 0.3, 0.055, P.DAISY, k, 6, 0.7, true); } else { S.fine = true; S.rosette(0, 0, 0.36, 0.28, P.HOSTA, k); } used.push([d, t, 0.5]); } }
+    if (rnd() < 0.35 + 0.4 * care) { const n = Math.min(12, Math.floor((end - 3.4) / 1.0)); for (let i = 0; i < n; i++) { const d = 3.4 + i + rnd() * 0.3, t = T0 + 0.55, [x, z] = spot(l, d, t); if (!SOFT.has(at(x, z)) || trunk(x, z, 0.7) || shut(x, z)) continue; const k = rnd(); bed(l, d, t, 0.5, 0.45); S.at(x, z, l.a); S.fine = false; if (k < 0.3) S.bush(0, 0, 0.5, 0.95, P.SHRUB, k * 3); else if (k < 0.5) hydra(0, 0, 0.48, 0.8, k); else if (k < 0.75) S.sow(0, 0, Q.DAISY, 0.8, 42, k); else S.sow(0, 0, Q.HOSTA, 0.36, 40, k); used.push([d, t, 0.5]); } }
     // Two or three things out of what one sees over a fence.
     const want: [string, number][] = [['patio', 0.42], ['beds', 0.10 + 0.12 * care], ['trampoline', 0.09], ['swings', 0.08], ['shed', 0.11], ['kennel', 0.06], ['laundry', 0.08], ['pool', 0.06], ['fire', 0.10], ['chairs', 0.10], ['snowman', 0.07]];
     for (const [what, share] of want) {
@@ -260,12 +284,61 @@ export function buildYards(p: Pack, size: number, L: Laid, trees: Instances, pos
       else if (what === 'snowman') { const p = lie(0.6); if (!p) continue; S.at(...spot(l, ...p), l.a + Math.PI + rnd()); snowman(rnd()); }
     }
   }
-  /** Two rows of vegetables on a bed, some on stakes. */
-  function crops(hx: number, hz: number, y: number, rnd: () => number) { S.fine = true; const sort = rnd(); for (const z of [-hz * 0.5, hz * 0.5]) for (let x = -hx + 0.25; x < hx; x += 0.45) { const k = rnd(), h = sort < 0.4 ? 0.85 : 0.35; S.part(1); const n0 = S.n; S.blades(x, z, 0.2, h, P.CROP, k, 7, 0.035); lift(n0, y); if (sort < 0.4) { const n1 = S.n; S.flowers(x, h * 0.75, z, 0.17, 0.035, P.CROP, k, 4, 0.4); lift(n1, y); S.box(x, y, z, 0.025, 1.05, 0.025, 0xa98c6a, K.PAINT, 'b'); } } }
-  /** Raise what was added since vertex n0. The heights it goes by when it grows stay as they are. */
-  function lift(n0: number, y: number) { for (let i = n0; i < S.n; i++) S.h.pos.a[i * 3 + 1] += y; }
+  /** Two rows of vegetables on a bed whose soil is `y` high, some on stakes. */
+  function crops(hx: number, hz: number, y: number, rnd: () => number) { S.fine = true; const sort = rnd(); for (const z of [-hz * 0.5, hz * 0.5]) for (let x = -hx + 0.25; x < hx; x += 0.45) { S.sow(x, z, Q.CROP, sort < 0.4 ? 0.9 : 0.42, 38, rnd(), y); if (sort < 0.4) S.box(x, y, z, 0.025, 1.05, 0.025, 0xa98c6a, K.PAINT, 'b'); } }
+  /** Shrubs with their flowers: twelve heads each. */
+  function hydra(x: number, z: number, r: number, h: number, k: number) { S.bush(x, z, r, h, P.HYDRANGEA, k); S.sow(x, z, Q.MOPS, h * 1.04, 46, k, 0.001); S.sow(x, z, Q.MOPS, h * 0.97, 40, (k + 0.43) % 1, 0.001); }
+  function roses(x: number, z: number, r: number, h: number, k: number) { S.bush(x, z, r, h, P.ROSE, k); S.sow(x, z, Q.ROSES, h * 1.06, 38, k, 0.001); S.sow(x, z, Q.ROSES, h * 0.98, 30, (k + 0.37) % 1, 0.001); }
   function grill() { S.cyl(0, 0, 0.62, 0.78, 0.16, 0.29, 8, 0x1f2224, K.PAINT, false); S.cyl(0, 0, 0.78, 0.97, 0.29, 0.10, 8, 0x26292b, K.GLOSS); for (const a of [0.5, 2.6, 4.7]) S.bar([Math.cos(a) * 0.12, 0.66, Math.sin(a) * 0.12], [Math.cos(a) * 0.3, 0, Math.sin(a) * 0.3], 0.03, 0x8b9090); S.box(0, 0.97, 0, 0.12, 0.04, 0.04, 0x9a7754, K.PAINT, ''); }
   function umbrella(k: number) { const c = [0xc9b89a, 0x3f7a6a, 0xb0483c, 0x3a5f86][Math.floor(k * 4) % 4]; S.box(0, 0.7, 0, 0.045, 1.65, 0.045, 0xb8b2a4, K.SUMMER, 'tb'); S.cyl(0, 0, 1.98, 2.42, 1.35, 0.02, 8, c, K.SUMMER, false); }
+
+  /** Gardens the map knows. Whatever lies in this chunk is planted here, the rest by its neighbors. */
+  function gardens(G: Greens) {
+    const mine = (x: number, z: number) => x > 0 && z > 0 && x < size && z < size && SOFT.has(at(x, z)) && !shut(x, z);
+    for (const { kind, turn, id, ring, box: [u0, u1, v0, v1] } of G.gardens) {
+      const c = Math.cos(turn), s = Math.sin(turn), mx = (u0 + u1) / 2, mz = (v0 + v1) / 2, R = Math.hypot(u1 - u0, v1 - v0) / 2, inside = (x: number, z: number, d = 0) => inRing(ring, x, z) && (!d || [[d, 0], [-d, 0], [0, d], [0, -d]].every(([a, b]) => inRing(ring, x + a, z + b)));
+      /** Spots on a grid turned with the garden: f(x, z, a number of the spot, its row and column). */
+      const grid = (du: number, dv: number, f: (x: number, z: number, k: number, i: number, j: number) => void) => { for (let i = -Math.ceil(R / du); i <= R / du; i++) for (let j = -Math.ceil(R / dv); j <= R / dv; j++) { const a = i * du, b = j * dv, x = mx + a * c + b * s, z = mz - a * s + b * c; if (x > 0 && z > 0 && x < size && z < size && inside(x, z) && mine(x, z)) f(x, z, hash(id * 977 + i, j * 31 + id), i, j); } };
+      if (kind === 2) { // plots: raised beds in rows with chips between them, a shed, a bench, a barrel
+        let shed = false;
+        const rnd = dice(id * 7919 + 1);
+        grid(3.5, 2.1, (x, z, k) => {
+          if (!inside(x, z, 0.9) || trunk(x, z, 1.5)) return;
+          S.at(x, z, turn);
+          if (!shed && k > 0.90) { shed = true; S.fine = false; S.box(0, -0.1, 0, 1.7, 2.0, 1.4, 0x7f9484, K.BOARDS, 'bt'); S.quad([-0.95, 1.8, 0.85], [0.95, 1.8, 0.85], [0.95, 2.25, -0.85], [-0.95, 2.25, -0.85], 0x5b5a5e); for (const q of [-0.85, 0.85]) S.quad([q, 1.85, -0.7], [q, 1.85, 0.7], [q, 1.95, 0.7], [q, 2.2, -0.7], 0x7f9484); S.box(0.86, 0, 0, 0.03, 1.7, 0.75, 0xe6e1d6, K.PAINT, 'bk'); const q = [[0.85, 0.7], [0.85, -0.7], [-0.85, -0.7], [-0.85, 0.7]].map(([e, f]): [number, number] => [x + e * c + f * s, z - e * s + f * c]); q.forEach((A, n) => solid(A, q[(n + 1) % 4], 2)); S.at(x, z, turn); S.fine = true; S.cyl(-0.4, 1.0, 0, 0.85, 0.28, 0.28, 8, 0x2f4f6a); return; }
+          if (k < 0.07) { S.fine = true; S.box(0, 0.42, 0, 1.4, 0.05, 0.36, 0x9a7754, K.PAINT, ''); for (const q of [-0.6, 0.6]) S.box(q, 0, 0, 0.06, 0.42, 0.30, 0x3f4645, K.PAINT, 'tb'); return; }
+          S.fine = false; const wood = [0x8f6f4c, 0xa3855c, 0x7d6850][Math.floor(k * 90) % 3], h = 0.26 + 0.14 * ((k * 17) % 1);
+          S.box(0, -0.06, 0, 2.4, h + 0.06, 1.05, wood, K.PAINT, 'bt'); S.quad([-1.15, h - 0.05, 0.47], [1.15, h - 0.05, 0.47], [1.15, h - 0.05, -0.47], [-1.15, h - 0.05, -0.47], 0x4a3524, K.GRAVEL);
+          if (k < 0.72) crops(1.1, 0.44, h - 0.05, rnd); else for (const q of [-0.7, 0, 0.7]) S.sow(q, 0, Q.DAISY, 0.75, 44, (k + q) % 1, h - 0.05);
+          if (k > 0.55 && k < 0.72) { S.fine = true; for (const q of [-0.8, 0.8]) { S.bar([q, h, -0.3], [q, 1.75, 0], 0.03, 0xa98c6a); S.bar([q, h, 0.3], [q, 1.75, 0], 0.03, 0xa98c6a); } S.bar([-0.85, 1.75, 0], [0.85, 1.75, 0], 0.03, 0xa98c6a); }
+          beds.push(x, z, turn, 1.7, 1.0);
+        });
+      } else if (kind === 4) { // a small farm: rows of one crop each
+        grid(0.55, 1.1, (x, z, k, _i, j) => { if (trunk(x, z, 1)) return; const row = hash(j, id); S.at(x, z, turn); S.sow(0, 0, Q.CROP, row < 0.4 ? 0.95 : 0.42, 52, k); beds.push(x, z, turn, 0.4, 0.30); });
+      } else { // drifts of shrubs between flowers; those are among the small plants, see sprigs.ts
+        const show = kind === 1, step = show ? 2.3 : 1.7;
+        grid(step, step, (x, z, k) => {
+          const X = x + (hash(Math.round(x0 + x) * 3, Math.round(z0 + z)) - 0.5) * step * 0.7, Z = z + (hash(Math.round(z0 + z) * 5, Math.round(x0 + x)) - 0.5) * step * 0.7;
+          if (!bloomy(x0 + X, z0 + Z, kind) || !mine(X, Z) || !inside(X, Z, 0.45) || trunk(X, Z, 0.9)) return;
+          beds.push(X, Z, 0, step * 0.55, step * 0.55); if (k > (show ? 0.62 : 0.55)) return;
+          const kin = hash(Math.floor((x0 + X) / 7), Math.floor((z0 + Z) / 7) + id); S.at(X, Z, k * 6); S.fine = false;
+          if (kin < 0.26) hydra(0, 0, 0.55, 0.85 + 0.3 * k, k); else if (kin < 0.46) roses(0, 0, 0.48, 0.8, k);
+          else if (kin < 0.62) S.bush(0, 0, 0.55, 0.65 + 0.3 * k, P.BOX, k); else if (kin < 0.80) S.sow(0, 0, Q.PLUME, 1.1 + 0.5 * k, 90, k); else S.bush(0, 0, 0.8, 1.3 + 0.6 * k, P.SHRUB, k);
+        });
+      }
+    }
+    for (const L of G.hedges) for (let i = 0; i + 1 < L.length; i++) { // cut at the border of the chunk
+      const [ax, az] = L[i], [bx, bz] = L[i + 1], l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / 3)); S.fine = false;
+      for (let k = 0; k < n; k++) { const e = (t: number): [number, number] => [ax + ((bx - ax) * t) / n, az + ((bz - az) * t) / n], A = e(k), B = e(k + 1), x = (A[0] + B[0]) / 2, z = (A[1] + B[1]) / 2; if (mine(x, z) && !trunk(x, z, 1.2)) { S.hedge([A, B], 0.8, 0.95, P.BOX, hash(i, k)); solid(A, B, 0.9); } }
+    }
+    for (const [k, x, z] of G.things) {
+      if (shut(x, z) || trunk(x, z, 0.9)) continue;
+      const own = hash(Math.round(x0 + x), Math.round(z0 + z)); S.at(x, z, own * 3.14); S.fine = false;
+      if (k === 0) { S.box(0, 0.72, 0, 0.76, 0.05, 1.8, 0x9a7754, K.PAINT, ''); for (const q of [-0.68, 0.68]) S.box(q, 0.42, 0, 0.26, 0.05, 1.8, 0x9a7754, K.PAINT, ''); for (const q of [-0.6, 0.6]) { S.bar([-0.66, 0, q], [0.24, 0.72, q], 0.07, 0x8a6a48); S.bar([0.66, 0, q], [-0.24, 0.72, q], 0.07, 0x8a6a48); S.bar([-0.74, 0.38, q], [0.74, 0.38, q], 0.06, 0x8a6a48); } posts.push(x, z, 0.75, L.y(x, z) - 0.1, L.y(x, z) + 0.76); }
+      else if (k === 1) { S.box(0, 0, 0, 0.9, 0.55, 0.9, 0xb0a998, K.WALL, 'b'); S.bush(0, 0, 0.42, 0.7, P.POT, own, 0.5); S.sow(0, 0, Q.POTTED, 0.62, 45, own, 0.5); posts.push(x, z, 0.55, L.y(x, z) - 0.1, L.y(x, z) + 0.6); }
+      else S.bush(0, 0, 0.8, 1.2, P.SHRUB, own);
+    }
+  }
 
   /** Around street trees: soil and a low fence where the walk is paved, sometimes flowers or stones on the strip along the curb. */
   function pits() {
@@ -278,10 +351,10 @@ export function buildYards(p: Pack, size: number, L: Laid, trees: Instances, pos
         S.slab(-w, w, -w, w, 0.025, 0x4a3626, K.GRAVEL);
         if (own < 0.35 + 0.3 * care) for (const [a, b] of [[[-w, -w], [w, -w]], [[w, -w], [w, w]], [[w, w], [-w, w]], [[-w, w], [-w, -w]]] as [number, number][][]) S.fence([[x + a[0], z + a[1]], [x + b[0], z + b[1]]], 0.40, K.IRON, IRON, own);
         S.at(x, z, 0); S.fine = true;
-        if (own < 0.45 * care + 0.1) for (let q = 0; q < 6; q++) { const a = q * 1.047 + own * 9, d = r + 0.32; S.rosette(Math.cos(a) * d, Math.sin(a) * d, 0.2, 0.2, q % 2 ? P.HOSTA : P.IVY, own); if (q % 2 === 0) S.flowers(Math.cos(a) * d, 0.26, Math.sin(a) * d, 0.15, 0.04, P.POT, own, 5, 0.6); }
+        if (own < 0.45 * care + 0.1) for (let q = 0; q < 6; q++) { const a = q * 1.047 + own * 9, d = r + 0.32; S.sow(Math.cos(a) * d, Math.sin(a) * d, q % 2 ? Q.HOSTA : Q.BED, q % 2 ? 0.22 : 0.30, 36, (own + q * 0.17) % 1); }
       } else if (k === C.LAWN && road) {
         S.at(x, z, 0);
-        if (own < 0.05 + 0.12 * care) { S.fine = true; for (let q = 0; q < 7; q++) { const a = q * 0.898 + own * 9, d = r + 0.48; if (SOFT.has(at(x + Math.cos(a) * d, z + Math.sin(a) * d))) { S.rosette(Math.cos(a) * d, Math.sin(a) * d, 0.22, 0.2, P.HOSTA, own + q * 0.1); S.flowers(Math.cos(a + 0.4) * d, 0.24, Math.sin(a + 0.4) * d, 0.16, 0.04, P.POT, own, 4, 0.6); } } }
+        if (own < 0.05 + 0.12 * care) { S.fine = true; for (let q = 0; q < 7; q++) { const a = q * 0.898 + own * 9, d = r + 0.48; if (SOFT.has(at(x + Math.cos(a) * d, z + Math.sin(a) * d))) { S.sow(Math.cos(a) * d, Math.sin(a) * d, Q.HOSTA, 0.24, 36, (own + q * 0.1) % 1); S.sow(Math.cos(a + 0.4) * d, Math.sin(a + 0.4) * d, Q.BED, 0.28, 36, (own + q * 0.13) % 1); } } }
         else if (own < 0.10 + 0.22 * care) { S.fine = false; const w = 0.70 + r; S.fence([[x - w, z - w], [x + w, z - w], [x + w, z + w], [x - w, z + w], [x - w, z - w]], 0.38, K.IRON, IRON, own); }
         else if (own < 0.16 + 0.24 * care) { S.fine = true; for (let q = 0; q < 10; q++) { const a = q * 0.628; S.bush(Math.cos(a) * (r + 0.62), Math.sin(a) * (r + 0.62), 0.13, 0.15, 0, own + q * 0.1); recolor(K.PAINT, [0xb0a999, 0x9f988a, 0xc0b9aa][q % 3]); } }
       }

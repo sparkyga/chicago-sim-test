@@ -16,7 +16,6 @@ import type { PlotGeo } from './build/plot';
 import type { SprigGeo } from './build/sprigs';
 import { Sprigs } from '../render/sprigs';
 import { Yards } from '../render/yard';
-import { G } from '../render/leaves';
 import { roofParams } from './build/roofs';
 import { carGeometry, farTreeGeometry, geometry } from '../render/models';
 import { Spread } from '../render/spread';
@@ -223,7 +222,6 @@ export class World {
       const d = this.dist(c.i, c.j);
       if (d > out) this.detach(k); else { if (c.drift) c.drift.visible = U.uDeep.value > 0.012 && d < (this.lite ? 50 : 150); if (c.props) { c.props.visible = d < (this.lite ? 260 : 520); c.props.castShadow = d < (this.lite ? 30 : 90); } }
     }
-    this.yards.update(x, z, this.lite, G.uDay.value);
     U.uThin.value = this.lite ? 1.25 : 1;
     for (const c of this.cars) { c.set(this.lite ? LITE.cars : FULL.cars, 1); c.update(x, z); }
     // Houses far away are left out, sooner on phones: from the street other buildings hide them, from the air the painted ground stands in for them.
@@ -247,9 +245,10 @@ export class World {
     }
   }
 
-  /** What depends on the camera: trees and small plants in sight. Once before every picture. */
+  /** What depends on the camera: trees, yards and small plants in sight. Once before every picture. */
   view(cam: THREE.PerspectiveCamera, day: number, reach: number, height: number) {
     this.grove.update(cam, day, this.lite, reach, height);
+    this.yards.update(cam.position.x, cam.position.z, this.lite, day);
     if (this.walks.version !== this.floors) { this.floors = this.walks.version; this.sprigs.recheck(); }
     this.sprigs.update(cam.position, this.grove.az, this.grove.half, this.lite);
   }
@@ -291,9 +290,11 @@ export class World {
     this.loading.add(k);
     const s = this.man.chunk, x0 = this.man.x0 + i * s, z0 = this.man.z0 + j * s;
     const clear = this.clearings.filter((c) => c.box[0] < x0 + s && c.box[1] > x0 && c.box[2] < z0 + s && c.box[3] > z0).map((c) => ({ what: c.what, ring: new Float32Array(c.ring.flatMap(([x, z]) => [x - x0, z - z0])) }));
+    // Pens have a ground of their own.
+    for (const p of this.pens) if (p.box[0] < x0 + s && p.box[1] > x0 && p.box[2] < z0 + s && p.box[3] > z0) clear.push({ what: 64, ring: p.ring.map((v, i) => v - (i % 2 ? z0 : x0)) });
     const cut = this.cuts.filter((c) => c[0] > x0 - 90 && c[0] < x0 + s + 90 && c[1] > z0 - 90 && c[1] < z0 + s + 90).map((c) => [c[0] - x0, c[1] - z0, c[2]]);
     const grade = this.grades.map((g) => ({ under: g.under, path: g.path.filter((q) => q[0] > x0 - 5 && q[0] < x0 + s + 5 && q[1] > z0 - 5 && q[1] < z0 + s + 5).map((q) => [q[0] - x0, q[1] - z0, ...q.slice(2)]) })).filter((g) => g.path.length);
-    this.pool.run<NearResult>({ type: 'near', url: this.abs(`c/${i}_${j}.bin`), size: s, x0, z0, clear, cut, grade })
+    this.pool.run<NearResult>({ type: 'near', url: this.abs(`c/${i}_${j}.bin`), size: s, x0, z0, greens: this.abs('green.bin'), clear, cut, grade })
       .then((r) => this.ready.push({ k, r }))
       .catch((e) => {
         this.loading.delete(k);

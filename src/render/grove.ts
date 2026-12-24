@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { BROAD, FAN, KINDS, SPREAD, VARIANTS, broadIndex, broadleaf, wears } from './species';
 import { G, YEAR, pictures } from './leaves';
 import { U, lambert } from './materials';
-import { NOISE, NOISE_GLSL, noise } from './noise';
+import { NOISE, NOISE_GLSL, noise, LEAF_GLSL } from './noise';
 
 /** Texels in a row of the two tables. */
 const W = 1024;
@@ -55,14 +55,6 @@ const FANS = `vec4 fan = vec4(0.0); float leafy = 0.0;
     leafy = max(fan.g * step(h21(cell + floor(vTone * 91.0)), vMuch * 1.15), fan.b * step(0.04, vMuch) * min(1.0, vMuch * 2.5));
   }`;
 
-/** Clusters of leaves out of the noise picture, laid on from three sides so that nothing runs into streaks. `lean`: which way they tilt. */
-const LEAFY = `vec4 foliage2(vec3 p, vec3 n, out vec3 lean) {
-  vec3 k = n * n; k *= k; k /= k.x + k.y + k.z + 1e-4;
-  vec4 a = noise4(p.zy + 1.7, 9.0) * k.x + noise4(p.xz, 9.0) * k.y + noise4(p.xy + 4.1, 9.0) * k.z;
-  lean = vec3(a.b - a.g, 0.7 * (a.b - 0.45), a.g - a.a); return a;
-}
-float foliage(vec3 p) { vec3 l; return dot(foliage2(p, vWN, l), vec4(0.15, 0.30, 0.40, 0.15)); }`;
-
 function material(uniforms: Record<string, { value: unknown }>) {
   const m = lambert({
     name: 'grove', uniforms: { ...G, ...NOISE, ...uniforms, uBark: { value: bark } },
@@ -75,7 +67,7 @@ function material(uniforms: Record<string, { value: unknown }>) {
       gone = gone && gd < 55.0;
       #endif
       if (gone || gm.z > 1.5 && gm.z < 2.5 && vFull > 0.93) transformed = vec3(0.0, -99999.0, 0.0);`,
-    fHead: `uniform sampler2D uFan;\nuniform vec3 uBark[${KINDS}];\nuniform float uFest;\nvarying vec2 vP;\nflat varying float vKind, vTone, vFull, vMuch, vSort;\nflat varying vec3 vLeaf, vBit;\nvarying float vShade, vAway, vThin;\nvarying vec3 vOut;\n${NOISE_GLSL}\n${LEAFY}`,
+    fHead: `uniform sampler2D uFan;\nuniform vec3 uBark[${KINDS}];\nuniform float uFest;\nvarying vec2 vP;\nflat varying float vKind, vTone, vFull, vMuch, vSort;\nflat varying vec3 vLeaf, vBit;\nvarying float vShade, vAway, vThin;\nvarying vec3 vOut;\n${NOISE_GLSL}\n${LEAF_GLSL}`,
     color: `vec3 c = uBark[int(vSort + 0.5)] * (1.05 + 0.5 * vTone);
       float hold = 0.8, a = 1.0;
       vec3 lean = vec3(0.0);
@@ -109,7 +101,12 @@ function material(uniforms: Record<string, { value: unknown }>) {
         float g = smoothstep(0.30, 0.70, dot(q, vec4(0.20, 0.35, 0.35, 0.10))), l = dot(q, vec4(0.0, 0.25, 0.45, 0.30));
         #ifdef RAG
         // Leaves break up the outline.
-        if (vKind < 1.5) { float edge = abs(dot(normalize(vOut), V)), near = 1.0 - smoothstep(36.0, 70.0, vAway), k = vnoise3(vWP * 7.0) * 0.6 + 0.4 * vnoise3(vWP * 15.0); if (edge < (0.08 + 0.85 * k * k) * near + 0.30 * k * (1.0 - near) || k > 0.70 + 0.012 * vAway && n.y < 0.3) discard; g = mix(g, smoothstep(0.25, 0.75, k), 0.55 * near); }
+        if (vKind < 1.5) {
+          float edge = abs(dot(normalize(vOut), V)), near = 1.0 - smoothstep(36.0, 70.0, vAway), fine = 1.0 - smoothstep(14.0, 38.0, vAway), k = vnoise3(vWP * 7.0) * 0.6 + 0.4 * vnoise3(vWP * 15.0);
+          vec3 tilt; vec4 s = leafage(vWP, facet, vSort > 6.5 && vSort < 7.5 ? 1.5 : 2.3, tilt); // single leaves
+          if (s.g < 0.5 || edge + 0.30 * s.r * fine < (0.08 + 0.85 * k * k) * near + 0.30 * k * (1.0 - near) + 0.12 * fine || k > 0.70 + 0.012 * vAway && n.y < 0.3) discard;
+          g = mix(mix(g, smoothstep(0.25, 0.75, k), 0.55 * near), s.r * 1.25 - 0.15, 0.62 * fine); lean = mix(lean, lean * 0.7 + tilt * 0.8, fine);
+        }
         #endif
         #ifdef FRAY
         if (vKind < 1.5 && abs(dot(normalize(vOut), V)) < 1.7 * (l - 0.36) * (1.0 - 0.4 * smoothstep(60.0, 200.0, vAway))) discard;
