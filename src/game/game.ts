@@ -192,6 +192,8 @@ export class Game {
   private doing: Act | null = null;
   /** Called every frame after the player has moved. Landmarks add themselves here. */
   readonly each: ((dt: number) => void)[] = [];
+  /** The same, once the player's figure has its place and its pose for this picture, for whatever follows them without a frame of delay. */
+  readonly posed: ((dt: number) => void)[] = [];
   /** For the small copy of the screen in the settings. Set by main. */
   mirror: Mirror | null = null;
   /** Save a picture of the view. Set by main. */
@@ -545,6 +547,7 @@ export class Game {
     this.prompts.update(dt, input);
     hud.setPrompt(this.prompts.current, this.prompts.progress);
     this.pose(dt);
+    for (const f of this.posed) try { f(dt); } catch (e) { console.error(e); }
     this.view(dt, zoom);
     this.shelter(dt);
     { const h = this.stage.renderer.domElement.height, v = G.riding ? G.current : null; if (v?.flight) G.pilot.effects(dt, v, this.stage.camera.position); G.pilot.always(dt, h, this.stage.conditions.wind); this.fx.update(dt, h); } this.garage.tread.update(dt);
