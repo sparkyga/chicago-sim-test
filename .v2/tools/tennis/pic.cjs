@@ -12,7 +12,7 @@ const WHEN = { summer: { time: 'live', weather: 'clear', season: 'summer' }, win
   if (o.phone || o.side) { const { defaultBrowserType, ...d } = devices['iPhone 14 Pro']; [w, h] = o.side ? [844, 390] : [390, 844]; device = { ...d, viewport: { width: w, height: h }, deviceScaleFactor: 2 }; }
   // The clock of the page: people keep hours. 8 pm on a day in December, or 3 pm in July.
   const at = o.at || (/winter|snow/.test(o.when) ? '2026-12-08T20:05:00-06:00' : '2026-07-11T15:05:00-05:00'), before = (_c, page) => page.addInitScript((t) => { const D = Date, off = new D(t).getTime() - D.now(); window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + off); } static now() { return D.now() + off; } }; }, at);
-  const { b, p, errs } = await open({ w, h, device, before, settings: { viewRadius: 320, ...WHEN[o.when], ...(device ? { shadows: false } : {}), ...JSON.parse(o.set || '{}') }, save: { tutorial: true, xp: 400, ...JSON.parse(o.save || '{}') } });
+  const { b, p, errs } = await open({ w, h, device, before, settings: { viewRadius: 320, life: 1, ...WHEN[o.when], ...(device ? { shadows: false } : {}), ...JSON.parse(o.set || '{}') }, save: { tutorial: true, xp: 400, ...JSON.parse(o.save || '{}') } });
   await p.evaluate(readFileSync(path.join(__dirname, 'help.js'), 'utf8'));
   const shots = [];
   for (const v of views) {

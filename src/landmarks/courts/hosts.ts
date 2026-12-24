@@ -6,8 +6,8 @@ import { WEAR, type Folk } from '../../render/people';
 export interface Host {
   /** Id of the local, and how strong they are: see `skill` in rally.ts. */
   id: string; name: string; s: number;
-  /** How often they lob and drop. */
-  lob: number; drop: number;
+  /** How often they lob and drop, and how much harder than the rest of their game the first serve is. */
+  lob: number; drop: number; hard?: number;
   /** Middle of the court where they wait. */
   x: number; z: number;
   /** What the pastimes call the place, and one line for the question at the net. */
@@ -51,7 +51,7 @@ export const HOSTS: Host[] = [
     ] },
   },
   {
-    id: 'dev', name: 'Dev', s: 0.6, lob: 0.05, drop: 0.03, x: -2350, z: -698, place: 'Indoor courts on Elston',
+    id: 'dev', name: 'Dev', s: 0.6, lob: 0.05, drop: 0.03, hard: 0.4, x: -2350, z: -698, place: 'Indoor courts on Elston',
     ask: 'Forty minutes before I should be asleep. Play?',
     won: ['I have been awake for nineteen hours. Enjoy it.', 'Your pulse is up. Good sign.'], lost: ['Go home and sleep. That is medical advice.', 'It will hurt tomorrow. That is normal.'],
     long: ['I lost count, and I count for a living.', 'Breathe. In, and out.'], short: ['Next patient, please.', 'Fast floor. It takes everybody a while.'], mine: ['Sorry. Closed my eyes for a second.'],

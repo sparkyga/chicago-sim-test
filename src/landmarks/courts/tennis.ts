@@ -121,9 +121,6 @@ export class Tennis {
     this.act = { title: 'Tennis', keys: SERVE, easy: true, update: (dt) => this.update(dt), view: (dt, cam) => this.look(dt, cam), pose: (dt) => this.pose(dt), cancel: () => this.end() };
     this.crew = new People(24, 170, 42);
     g.stage.scene.add(this.crew.root);
-    // What gets unlocked in the middle of a game is told after it: on a phone it would cover the court.
-    const quiet = g.progress.quiet;
-    g.progress.quiet = () => quiet() || g.act === this.act;
     g.each.push((dt) => this.each(dt));
   }
 
@@ -260,7 +257,7 @@ export class Tennis {
     this.old = []; this.coming = mode === 'hit'; this.t = this.away = 0; this.said = false; this.shown = ''; this.word.t = this.spot.t = this.flash = this.fresh = 9;
     this.view = g.store.data.camera.foot;
     this.cam.k = this.cam.side = this.cam.x = 0; this.cam.p.copy(C.position); this.cam.q.copy(C.quaternion);
-    this.act.title = y.kind === 'tennis' ? 'Tennis' : 'Pickleball';
+    this.act.title = y.kind === 'tennis' ? 'Tennis' : 'Pickleball'; this.act.game = y.kind === 'pickle' ? 'pickle' : mode === 'points' ? 'tennis-points' : 'tennis';
     const best = g.games.best('tennis'), how = g.hud.how('Hold Space, let go when the rings meet', 'Hold Swing, let go when the rings meet');
     this.note = mode === 'points' ? (this.row(y) ? `${this.row(y)} in a row` : 'First to 7, two ahead') : best && best > 4 && y.kind === 'tennis' ? `Best rally ${best}` : how;
     this.swung = null; this.twice = false; if (lesson) this.teach(1);
@@ -274,7 +271,7 @@ export class Tennis {
   /** Is there room for somebody at this point of the court? */
   private clear(f: Frame, u: number, v: number) { const [x, z] = f.world(u, v), y = f.y(u, v), q = this.g.world.collision.resolve(x, z, y, y + 1.7, 0.25, 0.5); return !q.hx && !q.hz; }
   /** Whoever comes next is as good as the row behind the player asks for. */
-  private level(y: Yard, r: Rally) { if (r.mode !== 'points') return; const h = this.regular(y); r.skill = skill(min(1.5, this.strength(y)), r.K, h?.lob ?? 0.06, h?.drop ?? 0.04); }
+  private level(y: Yard, r: Rally) { if (r.mode !== 'points') return; const h = this.regular(y); r.skill = { ...skill(min(1.5, this.strength(y)), r.K, h?.lob ?? 0.06, h?.drop ?? 0.04), hard: h?.hard }; }
 
   /** The figure of the regular, for as long as the game lasts. */
   private borrow(y: Yard) {

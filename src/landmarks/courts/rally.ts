@@ -198,7 +198,7 @@ export type Phase = 'ready' | 'toss' | 'live' | 'over';
 export type Lost = '' | 'net' | 'out' | 'missed' | 'early' | 'late' | 'reach' | 'wide' | 'mate' | 'double' | 'kitchen';
 
 /** How somebody plays. */
-export interface Skill { /** Running, m/s. */ v: number; /** Seconds to react. */ react: number; /** 0 to 1: how hard, how often away from the other one, how often into the net or out, how good the serve is. */ pace: number; aim: number; err: number; steady: number; lob: number; drop: number }
+export interface Skill { /** Running, m/s. */ v: number; /** Seconds to react. */ react: number; /** 0 to 1: how hard, how often away from the other one, how often into the net or out, how good the serve is. */ pace: number; aim: number; err: number; steady: number; lob: number; drop: number; /** How much harder than the rest of his game the first serve is. */ hard?: number }
 /** Somebody of strength s: 0 has just begun, 1 is as good as they come here, and it goes on from there. */
 export const skill = (s: number, K: Kind = TENNIS, lob = 0.05, drop = 0.03): Skill => { const O = K.odds; return { v: O.v0 + O.v1 * s, react: max(0.12, 0.38 - 0.14 * s), pace: O.pace * s, aim: min(0.95, O.aim0 + O.aim1 * s), err: max(O.floor, O.err0 - O.err1 * s), steady: min(1.2, 0.3 + 0.6 * s), lob, drop }; };
 
@@ -381,7 +381,7 @@ export class Rally {
     const K = this.K, f = p.face, box = this.box, me = p === this.near, pk = K.id === 'pickle', k = this.skill;
     let q = s.q;
     if (!me) { const e = abs(this.gauss()) * 0.05 * (1.4 - k.steady); q = s.q = max(0, 1 - e / 0.16); }
-    const bad = this.second ? 0.02 + 0.3 * (1 - q) ** 2 : 0.03 + 0.55 * (1 - q) ** 1.6, fault = this.rnd() < bad * (pk ? 0.6 : 1), pace = this.second ? 0.1 : me ? q : k.pace * 0.8;
+    const bad = this.second ? 0.02 + 0.3 * (1 - q) ** 2 : 0.03 + 0.55 * (1 - q) ** 1.6, fault = this.rnd() < bad * (pk ? 0.6 : 1), pace = this.second ? 0.1 : me ? q : min(1.15, k.pace * 0.8 + (k.hard ?? 0));
     const wide = me ? 0 : this.rnd() < k.aim ? (this.rnd() < 0.5 ? 1 : -1) : 0, aim = me ? s.aim : null, z = (aim ? aim[1] : box * K.W * 0.5 + wide * K.W * 0.32) + this.gauss() * 0.3 * (1.2 - 0.5 * q), T = K.serve[0] - K.serve[1] * pace;
     this.n = 0;
     if (fault && this.rnd() < 0.5) { this.fly(f, s, this.low(s, 9 * f, z, T)); return; }
