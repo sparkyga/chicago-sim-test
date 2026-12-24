@@ -24,10 +24,10 @@ export async function meet(title, all) {
     async bike(a) {
       const n = s.said.length;
       s.tap('Digit1'); s.run(1);
-      if (G.act && G.garage.riding) return 'busy and on a bike at once';
+      if (G.act && G.garage.def?.id === 'bike') return 'busy and on a bike at once';
       if (G.act === a && s.said.length === n) return 'no word why the bike does not come';
       if (!G.act && !G.garage.riding) return 'neither busy nor on the bike';
-      if (G.garage.riding) { G.garage.leave(true); s.run(0.3); }
+      if (!G.act && G.garage.riding) { G.garage.leave(true); s.run(0.3); }
       return null;
     },
     /** Night falls and a storm comes. */
@@ -67,7 +67,7 @@ export async function meet(title, all) {
         store.data.camera.foot = 'third'; await SCENES[name](s); const a = G.act;
         if (!a) { fails.push(`${name} does not take the player over`); break; }
         step = way;
-        if (way === 'leave') { for (let i = 0; i < 8 && G.act; i++) { s.tap('KeyE'); s.run(1.6); } if (G.act) again.push(`${name} cannot be left with E`); await pause(); s.run(1); } else { const no = await WAYS[way](a); if (no) wrong.push(`${name}, ${way}: ${no}`); }
+        if (way === 'leave') { for (let i = 0; i < 8 && G.act; i++) { s.hold(['KeyE'], 1.2); /* a race wants it held */ s.run(0.8); } if (G.act) again.push(`${name} cannot be left with E`); await pause(); s.run(1); } else { const no = await WAYS[way](a); if (no) wrong.push(`${name}, ${way}: ${no}`); }
         step = 'after'; await home();
         const l = left(kids);
         if (l.length) gone.push(`${name} after ${way}: ${l.join(', ')}`);

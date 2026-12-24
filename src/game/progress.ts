@@ -8,7 +8,7 @@ import { VEHICLES } from './vehicles';
 /** What the door at the ballpark gives. */
 export const TOP_XP = 10000;
 /** Keys that summon each vehicle, in the order of VEHICLES. */
-export const KEYS: [string, string][] = [['Digit1', '1'], ['Digit2', '2'], ['Digit3', '3'], ['Digit4', '4'], ['Digit5', '5'], ['Digit6', '6'], ['Digit7', '7'], ['Digit8', '8'], ['Digit9', '9'], ['Digit0', '0'], ['Minus', '-'], ['Equal', '='], ['BracketLeft', '['], ['BracketRight', ']']];
+export const KEYS: [string, string][] = [['Digit1', '1'], ['Digit2', '2'], ['Digit3', '3'], ['Digit4', '4'], ['Digit5', '5'], ['Digit6', '6'], ['Digit7', '7'], ['Digit8', '8'], ['Digit9', '9'], ['Digit0', '0'], ['Minus', '-'], ['Equal', '='], ['BracketLeft', '['], ['BracketRight', ']'], ['Backslash', '\\']];
 
 /** XP, and what it unlocks. */
 export class Progress {
