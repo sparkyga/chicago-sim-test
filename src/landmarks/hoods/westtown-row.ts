@@ -63,9 +63,9 @@ export function tavern(k: Kit) {
 }
 
 /** 1110 N Milwaukee, a small bank front of brown and golden terra cotta: rusticated foot, three tall windows between slim columns, a wreath in the parapet. */
-export const CLAY: XZ[] = [[-1235.57, 2012.17], [-1230.72, 2016.32], [-1212.57, 1995.13], [-1217.78, 1990.63], [-1232.17, 2007.17], [-1231.72, 2007.62]];
+export const CLAY: XZ[] = [[-1198.37, 2023.05], [-1198.08, 2036.03], [-1191.86, 2035.83], [-1192.24, 2025.92], [-1185.56, 2018.48], [-1190.77, 2013.93]];
 export function clayFront(k: Kit) {
-  const GOLD = 0xb9a17c, BROWN = 0x8d7059, LINE = 0xd0bd98, H = 11; house(k, { ring: CLAY, y: 5.2, h: H, wall: GOLD, side: 0xa07a62, code: CUT, to: [0.75, -0.65], parapet: 0.9, coping: LINE }, (S, l) => {
+  const GOLD = 0xb9a17c, BROWN = 0x8d7059, LINE = 0xd0bd98, H = 10.8; house(k, { ring: CLAY, y: 5.2, h: H, wall: GOLD, side: 0xa07a62, code: CUT, to: [0.66, -0.75], parapet: 0.9, coping: LINE }, (S, l) => {
     wall(S, l, 3, H, GOLD, CUT); wall(S, l, -1, 3, BROWN, M.STONE, 0.1); band(S, l, 2.95, 0.28, 0.3, BROWN); for (const z of [2, -0.1]) { S.box(0.11, 1.3, z, 0.04, 1.7, 1.35, DARK, M.GLASS, 'k'); for (let e = -3; e <= 3; e++) S.box(0.16, 1.3, z + e * 0.19, 0.03, 1.7, 0.03, 0x15171a, 0, 'ktb'); } S.box(0.25, 1.4, -2.2, 0.5, 3.4, 1.9, BROWN, CUT, 'kb'); S.box(0.35, 3.05, -2.2, 0.8, 0.3, 2.3, LINE, CUT); win(S, 0.51, 0.1, -2.2, 1.1, 2.6, { cols: 1, rows: 3, frame: 0x1f1c19, sill: false, lit: true });
     for (const s of [1, -1]) { for (let j = 0; j < 9; j++) S.box(0.09, 3.6 + j * 0.62, s * (l / 2 - 0.42), 0.18, 0.54, 0.82, GOLD, CUT, 'k'); S.box(0.24, 4.5, s * (l / 2 - 0.42), 0.2, 0.7, 0.36, LINE, CUT); S.box(0, H + 0.45, s * (l / 2 - 0.4), 0.6, 1.1, 0.7, LINE, CUT, 'b'); S.ball(0, H + 1.1, s * (l / 2 - 0.4), 0.28, 0.24, 0.28, 7, LINE, CUT); }
     for (const z of [1.75, 0, -1.75]) { win(S, 0.02, 3.5, z, 1.35, 2.9, { cols: 1, rows: 1, frame: DARK, trim: LINE, lit: z === 0 }); win(S, 0.02, 7.15, z, 1.35, 1.6, { cols: 2, rows: 1, frame: DARK, trim: LINE, lit: z > 0 }); S.box(0.06, 6.75, z, 0.12, 0.6, 1.4, GOLD, CUT, 'k'); } for (const z of [0.88, -0.88]) { S.cyl(0.16, z, 3.3, 8.8, 0.14, 0.12, 8, LINE, CUT); S.box(0.16, 8.3, z, 0.36, 0.9, 0.42, LINE, CUT); }

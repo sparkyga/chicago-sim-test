@@ -2,6 +2,7 @@ import type { Game } from '../../game/game';
 import { vacate } from '../exteriors/house';
 import { clearWall, group } from '../exteriors/kit';
 import type { XZ } from '../exteriors/roofs';
+import * as C from './westtown-corners';
 import { BATH, grounds } from './westtown-grounds';
 import * as H from './westtown-houses';
 import * as R from './westtown-row';
@@ -32,6 +33,7 @@ export function westtown(g: Game) {
   gone(N.LOFT); group(g, 'paintedloft', -1447, 707, 'chunk', N.paintedLoft); gone(N.SLATS); group(g, 'slats', -1325, 1065, 'chunk', N.slats); gone(N.SILVER, [-1351.5, 991.6]); group(g, 'silver', -1350, 970, 'chunk', N.silver);
   gone(H.PRIORY); group(g, 'kostkapriory', -964, 1558, 'chunk', H.priory);
   gone(R.HALL); gone(R.RECTORY); group(g, 'trinityparish', -1063, 2007, 'chunk', R.parishHall, R.rectory); gone(R.ALLIANCE); group(g, 'alliance', -1317, 1814, 'chunk', R.alliance); gone(R.TAVERN); gone(R.TWIN); group(g, 'greenviewcorner', -1265, 1820, 'chunk', R.tavern);
-  gone(R.CLAY); group(g, 'clayfront', -1222, 2002, 'chunk', R.clayFront); gone(R.ANGLE); group(g, 'augustacorner', -1415, 2232, 'chunk', R.augustaCorner); gone(R.DECO); group(g, 'decofront', -1373, 1806, 'chunk', R.deco);
+  gone(R.CLAY); gone(C.LIME); group(g, 'clayfront', -1197, 2020, 'chunk', R.clayFront, C.limeFront); gone(R.ANGLE); group(g, 'augustacorner', -1415, 2232, 'chunk', R.augustaCorner); gone(R.DECO); group(g, 'decofront', -1373, 1806, 'chunk', R.deco);
+  gone(C.POINT); group(g, 'noblepoint', -1024, 2163, 'chunk', C.noblePoint); gone(C.POTOMAC); group(g, 'potomac', -1174, 1654, 'chunk', C.potomac); gone(C.GABLE); group(g, 'gablehouse', -1169, 1462, 'chunk', C.gableHouse); gone(C.DRIVEIN); group(g, 'drivein', -970, 1056, 'chunk', C.driveIn);
   gone(BATH); grounds(g);
 }
