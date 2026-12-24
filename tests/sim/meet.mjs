@@ -1,13 +1,12 @@
 // Whatever takes the player over (a game, a seat, a ride) is cut short in the ways a player does it. Afterwards everything has to be as before:
-// on foot, on the ground, free to walk, the same view, nothing left on the screen, in the hands or in the scene. Used by the suites meet and seats.
+// on foot, on the ground, free to walk, the same view, nothing left on the screen, in the hands or in the scene. Used by the suites meet, flights and seats.
 //   SIM_ONLY=bat,fish node tests/sim/run.mjs meet      only some of them; SIM_LOG=1 tells more
 import { boot, pause, suite } from './boot.mjs';
 import { SCENES } from './scenes.mjs';
 
-export async function meet(title, all) {
+export async function meet(title, all, radius = 200) {
   const part = process.env.SIM_ONLY ? process.env.SIM_ONLY.split(',') : all, t = suite(title);
-  // As far as phones see: the farm of the zoo needs that much ground.
-  const s = await boot({ radius: 320, save: { xp: 1e5, door: true, keys: ['beach', 'hamlin', 'walsh'] } }), { game: G, player: P, world: W, input, store, conditions } = s, scene = s.stage.scene;
+  const s = await boot({ radius, save: { xp: 1e5, door: true, keys: ['beach', 'hamlin', 'walsh'] } }), { game: G, player: P, world: W, input, store, conditions } = s, scene = s.stage.scene;
   const HOME = [-1880, -640], calm = { ...conditions }, body = document.body.classList, log = (...a) => { if (process.env.SIM_LOG) console.log('     ', ...a); };
   const some = (l) => (l.length ? `: ${l.slice(0, 8).join('; ')}${l.length > 8 ? ` and ${l.length - 8} more` : ''}` : '');
   /** A quiet street, with everything loaded that is there. */
@@ -18,8 +17,13 @@ export async function meet(title, all) {
   const WAYS = {
     /** The map and its teleport. */
     async teleport() { G.goTo(...HOME); await s.go(...HOME); },
-    /** A menu for some seconds, and on. */
-    async menu(a) { input.active = false; s.run(4); input.active = true; s.run(1.5); return G.act === a || !G.act ? null : 'another thing runs after the menu'; },
+    /** A menu for some seconds, and on. Then night falls and a storm comes. */
+    async menu(a) {
+      input.active = false; s.run(4); input.active = true; s.run(1.5);
+      if (G.act && G.act !== a) return 'another thing runs after the menu';
+      Object.assign(conditions, { cloud: 1, rain: 1, wet: 1, wind: [11, 5], time: new Date('2026-06-22T00:30:00-05:00') }); s.run(3); back(); s.run(1);
+      return G.act && G.act !== a ? 'another thing runs after the storm' : null;
+    },
     /** The bike is called. */
     async bike(a) {
       const n = s.said.length;
@@ -30,8 +34,6 @@ export async function meet(title, all) {
       if (!G.act && G.garage.riding) { G.garage.leave(true); s.run(0.3); }
       return null;
     },
-    /** Night falls and a storm comes. */
-    async storm() { Object.assign(conditions, { cloud: 1, rain: 1, wet: 1, wind: [11, 5], time: new Date('2026-06-22T00:30:00-05:00') }); s.run(3); back(); s.run(1); },
     /** Keys that belong to other things. */
     async keys(a) {
       for (const k of ['KeyT', 'Digit3', 'KeyR', 'KeyX', 'KeyV', 'KeyV', 'KeyF', 'KeyH', 'KeyN', 'KeyN']) { s.tap(k); s.run(0.15); }
@@ -76,7 +78,7 @@ export async function meet(title, all) {
     }
   }
   t.ok(!fails.length, `${part.join(', ')}: can be begun again and again${some(fails)}`);
-  t.ok(!wrong.length, `each of them bears a teleport, a menu, the bike, a storm and keys that belong to other things${some(wrong)}`);
+  t.ok(!wrong.length, `each of them bears a teleport, a menu, a storm at night, the bike and keys that belong to other things${some(wrong)}`);
   t.ok(!again.length, `E gets out of every one of them${some(again)}`);
   t.ok(!gone.length, `and nothing of them stays behind${some(gone)}`);
   t.done();
