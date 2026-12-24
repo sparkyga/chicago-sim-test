@@ -211,9 +211,7 @@ export class Athlete {
     if (f.k < 1) { const k = f.k, a = sin(k * PI); up = f.high * a + 0.02 * run * a; heel = mix(0.5 + 0.55 * run, -0.18 - 0.1 * run, ease(0.35, 0.95, k)) * (v > 0.35 ? 1 : 0.4) + 0.5 * run * sin(min(1, k * 1.6) * PI) * (k < 0.63 ? 1 : 0); } else {
       const [x] = at; heel = clamp((-x - 0.06) * 2.2, 0, 0.62) * clamp(v / 1.2) + 0.12 * this.crouch * (i ? 0.6 : 1);
     }
-    const [bx, bz] = [0.115, 0]; // the place is that of the middle of the foot
-    void bz;
-    sole(S, i, at[0] + bx * cos(turn) * 0.5, at[1] - bx * sin(turn) * 0.5, turn, heel, up);
+    sole(S, i, at[0] + 0.0575 * cos(turn), at[1] - 0.0575 * sin(turn), turn, heel, up); // the place is that of the middle of the foot
   }
 
   /** Eyes on the ball: the head goes along, and part of the shoulders. */

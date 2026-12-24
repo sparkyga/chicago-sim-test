@@ -1,7 +1,7 @@
 import type { Sketch } from '../../anim/modes';
 import { B, Body, type V3 } from '../../anim/rig';
-import { ANKLE, HIP, pose } from '../../anim/solve';
-import { BASE, GO, KEYS, ROLLS, SPAN, TOUCH, type Key, type Move, type V } from './keys';
+import { HIP, pose } from '../../anim/solve';
+import { BASE, GO, KEYS, ROLLS, TOUCH, type Key, type Move, type V } from './keys';
 
 /** The moves of the game on a body: keys.ts worked out for any moment, bent so that the hands really meet the ball, and jumps as high as they are. */
 
@@ -137,4 +137,3 @@ function flip(S: Sketch) { const p = S.p; p.hip[2] *= -1; p.twist *= -1; p.face 
 /** Where the ball is in the hands, in the frame of the body, or null when the move has none then. */
 export function cradled(m: Move, t: number, o: V): V | null { const T = table(m); if (t < T.held[0] || t > T.held[1]) return null; const V = sample(T, t, BALL), g = ROLLS[m] ? 0 : GO[m](t) + (BASE[m] ?? 0); o[0] = V[AT.ball] - g; o[1] = V[AT.ball + 1]; o[2] = V[AT.ball + 2]; return o; }
 const BALL = new Float64Array(WIDTH);
-void ANKLE; void SPAN;

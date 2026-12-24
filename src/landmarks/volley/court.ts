@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { M, paint, PROP, solid } from '../../game/art';
+import { M, paint, PROP } from '../../game/art';
 import { Builder } from '../../game/builder';
 import type { Game } from '../../game/game';
 import { geometry } from '../../render/models';
@@ -70,11 +70,11 @@ export class Net {
   private t = 9; private z = 0; private y = 0; private k = 0;
   private rest: Float32Array;
   /** Heights of the lower edge at both posts, in the frame of the builder. */
-  constructor(private y0: number, private y1: number) {
+  constructor(private y0: number, y1: number) {
     const n = 22, m = 5, S: number[] = [], N: number[] = [], I: number[] = [];
     for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const u = i / n; S.push(0, y0 + (y1 - y0) * u + NET - 1 + j / m, (u * 2 - 1) * (POST - 0.12)); N.push(1, 0, 0); if (i < n && j < m) { const o = i * (m + 1) + j; I.push(o, o + m + 1, o + 1, o + 1, o + m + 1, o + m + 2); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(S, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I);
-    this.rest = new Float32Array(S); this.mesh = new THREE.Mesh(g, MESH); this.mesh.name = 'volleynet'; void this.y1;
+    this.rest = new Float32Array(S); this.mesh = new THREE.Mesh(g, MESH); this.mesh.name = 'volleynet';
   }
   hit(z: number, y: number, k: number) { this.t = 0; this.z = z; this.y = y; this.k = k; }
   update(dt: number) {
@@ -224,4 +224,3 @@ export class Score {
     this.map.needsUpdate = true;
   }
 }
-void solid;

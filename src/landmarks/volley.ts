@@ -14,7 +14,7 @@ import { warm } from './shows/kit';
 import { dress, dye, PLACES, Score, TOWEL, volleyball, type Frame, type Place, type Yard } from './volley/court';
 import { Body, brush, dressed, fist, friend, how, joss, PAIRS, tired, type Pair } from './volley/crew';
 import { GESTURES } from './volley/figure';
-import { hypot, LEAD, Match, NET, R, RING, RUN, SNOW, WIDE, type Man, type News, type P3 } from './volley/match';
+import { hypot, Match, NET, R, RING, RUN, SNOW, WIDE, type Man, type News, type P3 } from './volley/match';
 import { cradled } from './volley/moves';
 import { GOLD, GREY, PALE, Signs } from './volley/signs';
 import { sound } from './volley/sounds';
@@ -67,7 +67,7 @@ export class Volley {
   private flip = false;
   private cam = { k: 0, p: new THREE.Vector3(), q: new THREE.Quaternion(), x: 0, z: 0, push: 0, side: true };
   private foot: 'first' | 'third' = 'first';
-  private down = ''; private let = { t: 9, size: 0, q: 0, x: 0, y: 0, z: 0 };
+  private down = ''; private let = { t: 9, size: 0, q: 0 };
   private stats = { kills: 0, saves: 0, best: 0, long: 0 };
   private closed = 0; private frame = 0;
   /** When two hands meet. */
@@ -271,12 +271,12 @@ export class Volley {
     const m = this.match, now = input.held('Space') ? 'Space' : input.held('KeyC') ? 'KeyC' : '', lag = 0.5 * min(dt, 0.1) + (input.touch ? 0.037 : 0.007); // a picture hears of the button half its own length late, whatever that is
     if (this.down && !input.held(this.down)) {
       const was = this.down; this.down = '';
-      if (input.slipped(was)) m.drop(); else { const due = m.due; m.let(was === 'KeyC', lag); if (due !== null && m.due !== due) this.froze(due); }
+      if (input.slipped(was)) m.drop(); else { const due = m.due; m.let(was === 'KeyC', lag); if (due !== null && m.due !== due) this.froze(m.t - lag - due); }
     }
     if (!this.down && now) { this.down = now; m.press(lag); }
   }
   /** The rings stay for a moment where they were when the button came up. */
-  private froze(due: number) { const e = this.match.t - due, b = this.match.where(B), L = this.let; L.t = 0; L.size = e; L.x = b.x; L.y = b.y; L.z = b.z; L.q = abs(e) < 0.055 ? 2 : abs(e) < 0.12 ? 1 : 0; sound.now(L.q === 2); }
+  private froze(e: number) { const L = this.let; L.t = 0; L.size = e; L.q = abs(e) < 0.055 ? 2 : abs(e) < 0.12 ? 1 : 0; sound.now(L.q === 2); }
 
   /** Everything the match has to tell. `loud` is less for people who play somewhere else. */
   private hear(l: Live, m: Match, n: News, loud: number, at: [number, number] = [0, 0]) {
@@ -500,10 +500,9 @@ export class Volley {
       const a = smooth(RING + 0.12, RING - 0.1, left);
       S.put(GOAL, o.x, o.y, o.z, R0, a, GOLD, hot ? 0.12 : 0.055, hot ? 0.38 : 0); S.put(CLOSE, o.x, o.y, o.z, max(R0 * 0.5, R0 + left * 1.35), a * (left < -0.05 ? 0.5 : 1), PALE, 0.05 / (1 + max(0, left) * 3));
     } else if (this.let.t < 0.34) {
-      const L = this.let, k = 1 - L.t / 0.34, [X, Z] = f.world(L.x, L.z); void X; void Z;
+      const L = this.let, k = 1 - L.t / 0.34;
       S.put(GOAL, o.x, o.y, o.z, R0 * (1 + (1 - k) * (L.q === 2 ? 0.9 : 0.25)), k, L.q ? GOLD : GREY, L.q === 2 ? 0.14 : 0.07, L.q === 2 ? 0.4 * k : 0); if (L.q < 2) S.put(CLOSE, o.x, o.y, o.z, max(R0 * 0.45, R0 - L.size * 1.35), k * 0.9, L.q ? PALE : GREY, 0.05); else S.hide(CLOSE);
     } else { S.hide(GOAL); S.hide(CLOSE); }
-    void LEAD;
   }
 
   private burn(l: Live, dt: number) {
