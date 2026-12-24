@@ -61,6 +61,11 @@ export const PATHS = {
   faster: [(t) => ({ f: Math.min(9.5, t * 1.6) }), { instant: true }],
   stairs: [(t) => ({ f: G(0.4, 4, 1.4)(t) }), { floor: (x, z) => Math.max(0, Math.min(12, Math.floor((-z - 0.9) / 0.3) + 1)) * 0.17, ramp: (x, z) => Math.max(0, Math.min(12, (-z - 0.75) / 0.3)) * 0.17 }],
   downstairs: [(t) => ({ f: G(0.4, 4, 1.4)(t) }), { floor: (x, z) => -Math.max(0, Math.min(12, Math.floor((-z - 0.9) / 0.3) + 1)) * 0.17, ramp: (x, z) => -Math.max(0, Math.min(12, (-z - 0.75) / 0.3)) * 0.17 }],
+  // As in the game: the slope runs from floor to floor, so a step lies up to one riser above it.
+  gamestairs: [(t) => ({ f: G(0.4, 4, 1.4)(t) }), { floor: (x, z) => Math.max(0, Math.min(12, Math.floor((-z - 0.9) / 0.3) + 1)) * 0.17, ramp: (x, z) => Math.max(0, Math.min(12, (-z - 0.9) / 0.3)) * 0.17 }],
+  gamedown: [(t) => ({ f: G(0.4, 4, 1.4)(t) }), { floor: (x, z) => -Math.max(0, Math.min(12, Math.floor((-z - 0.9) / 0.3))) * 0.17, ramp: (x, z) => -Math.max(0, Math.min(12, (-z - 0.9) / 0.3)) * 0.17 }],
+  curb: [(t) => ({ f: G(0.4, 4, 1.4)(t) }), { floor: (x, z) => (-z > 1.5 && -z < 3.2 ? 0.15 : 0) }],
+  jogstairs: [(t) => ({ f: G(0.4, 2, 3.6)(t) }), { floor: (x, z) => Math.max(0, Math.min(20, Math.floor((-z - 0.9) / 0.3) + 1)) * 0.17, ramp: (x, z) => Math.max(0, Math.min(20, (-z - 0.9) / 0.3)) * 0.17 }],
   uphill: [(t) => ({ f: G(0.4, 4, 2.0)(t) }), { floor: (x, z) => -z * 0.25 }],
   fall: [(t) => ({ f: 1 }), { floor: (x, z) => (-z > 1 ? -22 : 0) }],
 };
