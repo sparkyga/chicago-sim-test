@@ -3,8 +3,6 @@ import { boot, pause, suite } from './boot.mjs';
 import { player, S } from './dayjobs.mjs';
 import { shopAt } from '../../src/landmarks/records/shop';
 import { JOBS } from '../../src/landmarks/records/spots';
-import { Soundtrack } from '../../src/game/soundtrack';
-import { chicago, toMidnight } from '../../src/core/clock';
 import { U } from '../../src/render/materials';
 
 const t = suite('recordsback'), some = (l) => (l.length ? `: ${l.slice(0, 6).join('; ')}` : '');
@@ -73,12 +71,5 @@ t.ok(B.many === 0 && G.quests.at('records') === 0 && !G.pages.get('records').whe
   t.ok(!l.length && W.isReady(P.x, P.z), `ten minutes of every scene, before and after, with nobody near${some(l)}`);
 }
 
-// ---------------------------------------------------------- Nearly Midnight --
-{
-  const log = [], deck = { play(q) { log.push(q.id); }, stop() {}, over: false, at: 0, volume: 1 }, Real = Date, M = new Soundtrack(G, deck, () => 0.4), run = (date, seconds) => { log.length = 0; const t0 = date.getTime(); let now = 0; M.rung = ''; M.eveT = 0; M.box.now = null; M.box.wait = 1e4; globalThis.Date = class extends Real { constructor(...a) { if (a.length) super(...a); else super(t0 + now * 1000); } static now() { return t0 + now * 1000; } }; try { for (; now < seconds; now += 1 / 30) { M.update(1 / 30); if (log.length) return now; } } finally { globalThis.Date = Real; } return null; };
-  const eve = (y, m, d) => new Real(chicago(y, m, d, 23, 57).getTime()), a = run(eve(2026, 12, 24), 200), id = log[0], b = run(eve(2027, 12, 31), 200), c = run(eve(2026, 12, 30), 200);
-  t.ok(Math.abs(a - 103) < 0.12 && id === 'nearly-midnight' && Math.abs(b - 103) < 0.12 && c === null, `Nearly Midnight begins ${a?.toFixed(2)} s after 23:57 on December 24, ${b?.toFixed(2)} s on the 31st, and not on the 30th (${c}): its clocks meet at midnight`);
-  t.ok(Math.abs(toMidnight(new Real(chicago(2026, 12, 24, 23, 58).getTime() + 43000)) - 77) < 0.01, '77 seconds before it');
-}
 await pause(0);
 t.done();

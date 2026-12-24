@@ -73,12 +73,30 @@ class Tube extends THREE.Mesh<THREE.BufferGeometry, THREE.Material> {
     // Where the wrist bends, the cloth of the arm and the cloth of the hand meet in a crease: neither goes through the plane between them.
     const crease = N.copy(tip).sub(arm).normalize().clone(), mid = at(0, new THREE.Vector3()).add(at(-0.028, E)).add(at(0.028, F)).multiplyScalar(1 / 3), put = (n: number, s: number, x: number, y: number, z: number) => { V.set(x, y, z); const d = (V.x - mid.x) * crease.x + (V.y - mid.y) * crease.y + (V.z - mid.z) * crease.z; if (s < 0 ? d > 0 : d < 0) V.addScaledVector(crease, -d); P.setXYZ(n, V.x, V.y, V.z); };
     for (let i = 0; i < RINGS + HR; i++) {
-      const heeled = i >= RINGS, e1 = heeled ? ((i - RINGS) / (HR - 1)) * 2 - 1 : 0, v = heeled ? 0.4 : LINE[i], s = heeled ? -0.004 + e1 * 0.042 : from + (to - from) * v, m0 = heeled ? HC : SIDES; at(s, A); at(s - 0.028, E); at(s + 0.028, F); A.add(E).add(F).multiplyScalar(1 / 3); const dir = F.sub(E).normalize(), u = E.copy(back).applyQuaternion(T.setFromUnitVectors(tip, dir)), r = C.crossVectors(dir, u); // the back of the hand, carried along: a wrist can bend by more than a right angle
+      const heeled = i >= RINGS, e1 = heeled ? ((i - RINGS) / (HR - 1)) * 2 - 1 : 0, v = heeled ? 0.4 : LINE[i], s = heeled ? from + (to - from) * (0.45 + 0.11 * e1) : from + (to - from) * v, /* the heel comes along with the cloth, and ends up on the wrist */ m0 = heeled ? HC : SIDES; at(s, A); at(s - 0.028, E); at(s + 0.028, F); A.add(E).add(F).multiplyScalar(1 / 3); const dir = F.sub(E).normalize(), u = E.copy(back).applyQuaternion(T.setFromUnitVectors(tip, dir)), r = C.crossVectors(dir, u); // the back of the hand, carried along: a wrist can bend by more than a right angle
       const end = max(0, (v - 0.88) / 0.12), round = Math.sqrt(max(0, 1 - end * end)), hand = min(1, max(0, (s + 0.02) / 0.06)), cuff = v < 0.07 ? 0.007 : 0, wide = (0.05 + 0.017 * hand + cuff) * round + (heeled ? 0.0055 : 0), deep = (0.05 - 0.010 * hand + cuff) * round + (heeled ? 0.0055 : 0), heel = 0.03 * exp(-(((s + 0.002) / 0.036) ** 2)) * k, thumb = 0.026 * exp(-(((s - 0.065) / 0.062) ** 2)) * k, aside = 0.019 * exp(-(((s - 0.055) / 0.055) ** 2)) * k;
       for (let j = 0; j <= m0; j++) { const q = heeled ? PI / 2 + ((j / HC) * 2 - 1) * 1.05 * Math.sqrt(1 - e1 * e1 * 0.96) : (j / SIDES) * PI * 2, c = sin(q), z = cos(q), h = deep + (c > 0 ? heel * c : -thumb * c), W = wide + (z < 0 ? -aside * z : 0), n = heeled ? RINGS * (SIDES + 1) + (i - RINGS) * (HC + 1) + j : i * (SIDES + 1) + j, a = u.x * c + r.x * z, b = u.y * c + r.y * z, d = u.z * c + r.z * z; put(n, s, A.x + u.x * c * h + r.x * z * W, A.y + u.y * c * h + r.y * z * W, A.z + u.z * c * h + r.z * z * W); const m = end * end; O.setXYZ(n, a * (1 - m) + dir.x * m, b * (1 - m) + dir.y * m, d * (1 - m) + dir.z * m); }
     }
     P.needsUpdate = O.needsUpdate = true;
   }
+}
+
+/** The same sock with nobody in it. Out of the pocket and back into it, it hangs from the left hand, flat, and swings after it. */
+class Limp extends THREE.Group {
+  /** How much of it is out of the pocket, 0 to 1. */
+  out = 0;
+  private was: THREE.Vector3 | null = null; private sx = 0; private sz = 0;
+  constructor(private g: Game) {
+    super(); const S = new Shape(), n = 8, way: readonly (readonly [x: number, y: number, half: number, color: number])[] = [[0, 0.035, 0.036, 0xe9dfc9], [0, 0.012, 0.036, CREAM], [0.002, -0.014, 0.034, RED], [0, -0.042, 0.034, CREAM], [-0.002, -0.064, 0.034, RED], [0, -0.092, 0.034, CREAM], [0.005, -0.112, 0.035, RED], [0.024, -0.142, 0.037, CREAM], [0.052, -0.158, 0.035, CREAM], [0.08, -0.166, 0.034, RED], [0.108, -0.168, 0.022, RED], [0.116, -0.168, 0.004, RED]];
+    const ring = (i: number) => { const [x, y, h] = way[i], p = way[max(0, i - 1)], q = way[min(way.length - 1, i + 1)], l = hypot(q[0] - p[0], q[1] - p[1]), u = -(q[1] - p[1]) / l, v = (q[0] - p[0]) / l; return Array.from({ length: n }, (_, k) => { const a = (k / n) * PI * 2; return [x + u * cos(a) * h, y + v * cos(a) * h, sin(a) * 0.011]; }); };
+    for (let i = 0; i + 1 < way.length; i++) { const a = ring(i), b = ring(i + 1); for (let k = 0; k < n; k++) { const m = (k + 1) % n; S.quad(a[k], b[k], b[m], a[m], way[i][3], M.FABRIC, true); } }
+    this.add(solid(S)); this.rotation.order = 'YXZ';
+  }
+  private palm(o: THREE.Vector3) { const A0 = this.g.avatar, w = A0.joint('handL'); return o.set(0, -0.07, 0).applyQuaternion(A0.hand(1).quaternion).add(V.set(w[0], w[1], w[2])); }
+  /** What hangs comes after. */
+  swing(dt: number) { const p = this.palm(new THREE.Vector3()), k = min(1, dt * 11), turn = (v: number) => max(-0.8, min(0.8, v * 0.3)); if (this.was && dt > 0) { this.sx += (turn((p.x - this.was.x) / dt) - this.sx) * k; this.sz += (turn((p.z - this.was.z) / dt) - this.sz) * k; } this.was = p; }
+  rest() { this.was = null; this.sx = this.sz = 0; }
+  override updateMatrixWorld(force?: boolean) { if (this.visible) { this.palm(this.position); this.scale.set(1, 0.2 + 0.8 * this.out, 1); this.rotation.set(this.sz, 0.85, -this.sx); this.updateMatrix(); } super.updateMatrixWorld(force); }
 }
 
 /** Its eyes: two buttons on the back of the hand, one a little loose. */
@@ -91,13 +109,14 @@ function buttons(): THREE.Object3D {
 export function puppet(g: Game) {
   const sock: Emote = { id: 'sock', name: 'Sock', length: LENGTH, need: { quest: 'dryer', text: 'Dryer No. 7' }, icon: 'M7.5 21.5h6V13.6c0-1.2.9-2 2.1-2h1.6a3.6 3.6 0 0 0 0-7.2H11a4.6 4.6 0 0 0-3.5 4.4zM7.5 18.6h6M10.4 7.7v.01M13.8 7.4v.01M17 4.6c-1 .8-1.5 2-1.5 3.4s.5 2.6 1.5 3.4', pose };
   if (!EMOTES.some((e) => e.id === sock.id)) EMOTES.push(sock);
-  let tube: Tube | null = null, eyes: THREE.Object3D | null = null, last = 0; const v = new THREE.Vector3(), said = (t: number, a: number) => last < a && t >= a;
-  g.each.push(() => {
+  let tube: Tube | null = null, limp: Limp | null = null, eyes: THREE.Object3D | null = null, last = 0; const v = new THREE.Vector3(), said = (t: number, a: number) => last < a && t >= a;
+  g.each.push((dt) => {
     const m = g.emote, on = m?.e.id === 'sock', R = g.avatar.root;
-    if (!on) { if (tube?.parent) { tube.removeFromParent(); eyes!.removeFromParent(); } last = 0; return; }
-    const t = m.t; tube ??= new Tube(g); eyes ??= buttons();
-    if (tube.parent !== R) { R.add(tube); g.avatar.hand(0).add(eyes); }
+    if (!on) { if (tube?.parent) { tube.removeFromParent(); limp!.removeFromParent(); limp!.rest(); eyes!.removeFromParent(); } last = 0; return; }
+    const t = m.t; tube ??= new Tube(g); limp ??= new Limp(g); eyes ??= buttons();
+    if (tube.parent !== R) { R.add(tube, limp); g.avatar.hand(0).add(eyes); }
     tube.over = ease(t, ON[0], ON[1]) * (1 - ease(t, OFF[0], OFF[1])); tube.open = gape(t); tube.visible = tube.over > 0.02; eyes.visible = tube.over > 0.82;
+    limp.visible = (t > 0.46 && t < ON[0] + 0.08) || (t > OFF[1] - 0.05 && t < 7.94); limp.out = ease(t, 0.46, 0.66) * (1 - ease(t, 7.76, 7.94)); limp.swing(dt);
     // To the camera, as the hand sees it.
     v.copy(g.stage.camera.position); R.updateMatrixWorld(); R.worldToLocal(v); const d = hypot(v.x - 0.2, v.z - 0.4) || 1; YOU[0] = (v.x - 0.2) / d; YOU[1] = max(-0.3, min(0.6, (v.y - 1.5) / d)); YOU[2] = (v.z - 0.4) / d;
     if (last || t < 0.2) { const [x, z] = [g.player.x, g.player.z], L = audio.near(x, z, 9); for (const [s, f] of SAYS) if (said(t, s)) { audio.tone(f, 0.028 * L, 0.09, 'triangle', 0, 0.02, f * 1.16); audio.tone(f * 2.02, 0.008 * L, 0.07, 'sine', 0, 0.02, f * 2.2); } for (const s of SQUEAKS) if (said(t, s)) noise('squeeze', 0.75 * L); if (said(t, ON[0]) || said(t, OFF[0])) noise('fwip', 0.4 * L); if (said(t, 0.5) || said(t, 7.9)) audio.hiss(900, 0.7, 0.05 * L, 0.1, 0, 0.03); }

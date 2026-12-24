@@ -39,6 +39,7 @@ import { far, Finder, minutes } from './finder';
 import { Games } from './games';
 import { Garage } from './garage';
 import { Locals } from './locals';
+import { Passing } from './passing';
 import { controls } from './pilot';
 import { Paper } from './news';
 import { earned, pick, WALKS } from './looks';
@@ -87,6 +88,8 @@ export interface Act {
   cancel?: () => void;
   /** Calling a vehicle simply ends it. */
   easy?: boolean;
+  /** On phones: the left and the right half of the picture are these two keys, for whatever needs two fingers at once. They get no buttons then. */
+  halves?: readonly [string, string];
   /** Walking and driving go on as usual, and `update` runs after them: a race. */
   drives?: boolean;
   /** On phones: the button that goes faster, if there is one. */
@@ -126,6 +129,7 @@ export class Game {
   readonly music: Soundtrack;
   /** People who will talk. */
   readonly locals: Locals;
+  readonly passing: Passing;
   /** Courses, records and ghosts. */
   readonly races: Races;
   /** Who is using a place right now, and what may call for attention. */
@@ -243,6 +247,7 @@ export class Game {
     this.music = new Soundtrack(this);
     this.progress.quiet = () => this.tutorial.running || !!this.act?.game; // news waits until a small game is over
     this.locals = new Locals(this);
+    this.passing = new Passing(this);
     this.finder = new Finder(this);
     this.races = new Races(this);
     this.claims = new Claims(this);
@@ -898,6 +903,7 @@ export class Game {
     const { garage: G, player: P, hud, act } = this, v = G.riding && !act ? G.current! : null;
     hud.aloft(G.riding && !!G.current!.flight && !G.current!.grounded);
     if (!!act?.game !== this.playing) { this.playing = !!act?.game; document.body.classList.toggle('playing', this.playing); hud.hold(this.playing); if (!this.playing) this.progress.check(); }
+    this.input.halves = act?.halves ?? null;
     if (act) { hud.setRide(act.title || act.keys ? { name: act.title ?? '', note: act.note, keys: act.keys ?? [], ...(act.drives ? { speed: Math.hypot(P.vx, P.vz) * MPH } : {}) } : null); this.onKeys(act.keys ?? [], act.run ?? ''); return; }
     if (!v) { hud.setRide(P.climb?.ladder && !hud.touch ? { name: 'Ladder', keys: [key('KeyW', 'W', 'Up'), key('KeyS', 'S', 'Down'), key('Space', 'Space', 'Let go')] } : null); this.onKeys(P.climb?.ladder ? [key('Space', 'Space', 'Let go'), VIEW] : P.swimming ? [key('Space', 'Space', 'Climb out'), VIEW] : [key('Space', 'Space', P.ahead ? 'Climb' : 'Jump'), VIEW], P.swimming ? 'Faster' : 'Run'); return; }
     const d = v.def, air = d.kind === 'air' || d.kind === 'pack', keys: Key[] = [];

@@ -162,6 +162,8 @@ export class Races {
   medal(id: string, t = this.best(id)): number { return t === null ? 0 : this.find(id).medals.filter((m) => t <= m + 1e-6).length; }
   /** Finished runs. */
   runs(id: string) { return this.g.store.data.counts[`race:${id}:n`] ?? 0; }
+  /** Somebody is in the way of a course right now, such as a bridge that is open. Gives the reason. */
+  closed: ((id: string) => string | null) | null = null;
   /** What has to be done before a course opens, or null. */
   locked(id: string): string | null { const c = this.find(id); return c.after && this.medal(c.after) < 3 ? `Opens with gold on ${this.find(c.after).name}` : null; }
   /** Seconds the pace boat takes: the medal one does not have yet, and after gold the shipped run as it was driven. */
@@ -182,7 +184,7 @@ export class Races {
 
   /** The card of a course. */
   open(id: string) {
-    const c = this.find(id), no = this.locked(id), P = this.g.player;
+    const c = this.find(id), no = this.locked(id) ?? this.closed?.(id), P = this.g.player;
     if (no) { this.g.hud.say(no); audio.play('nope'); return; }
     this.card = { c, x: P.x, z: P.z };
     this.panel.open(c);
@@ -192,8 +194,9 @@ export class Races {
 
   /** Straight to the grid. `fly` shows the course from above first. */
   begin(id: string, fly = true) {
-    const { g } = this, c = this.find(id), s = c.start, P = g.player;
+    const { g } = this, c = this.find(id), s = c.start, P = g.player, no = this.closed?.(id);
     this.close();
+    if (no) { g.hud.say(no); audio.play('nope'); return; }
     if (g.tutorial.running) g.tutorial.stop(false);
     if (this.on) this.on.stop();
     if (!g.settled || Math.hypot(P.x - s.x, P.z - s.z) > 300 || !g.world.isReady(s.x, s.z, 60)) { g.goTo(s.x, s.z, { yaw: s.yaw, then: () => this.launch(c, fly) }); return; }

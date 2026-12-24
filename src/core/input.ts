@@ -47,6 +47,8 @@ export class Input {
   readonly pressed = new Set<number>();
   /** Thumb stick on phones: right and forward, each -1 to 1. */
   stick: [number, number] = [0, 0];
+  /** Phones: the left and the right half of the picture are these two keys, for an act with `halves`. */
+  halves: readonly [string, string] | null = null;
   /** Pixels scrolled since the last frame. */
   wheel = 0;
   /** When false (menus open) movement keys are ignored. */
@@ -104,9 +106,9 @@ export class Input {
     });
     el.addEventListener('mousedown', (e) => {
       if (!this.active || this.touch) return;
-      if (!this.locked) { this.dragging = true; this.lock(); } else if (e.button === 0) this.edge.add('Mouse0');
+      if (!this.locked) { this.dragging = true; this.lock(); } else if (e.button === 0 || e.button === 2) { const c = e.button ? 'Mouse2' : 'Mouse0'; this.edge.add(c); this.down.add(c); this.lost.delete(c); this.times.set(c, e.timeStamp); }
     });
-    addEventListener('mouseup', () => { this.dragging = false; });
+    addEventListener('mouseup', (e) => { this.dragging = false; const c = e.button ? 'Mouse2' : 'Mouse0'; if (e.button !== 1 && this.down.delete(c)) this.times.set(c, e.timeStamp); });
     // The buttons at the side of a mouse mean back and forward, which would leave the game.
     for (const t of ['mousedown', 'mouseup', 'auxclick'] as const) addEventListener(t, (e) => { if (e.button > 2) e.preventDefault(); }, true);
     el.addEventListener('wheel', (e) => { if (this.active) this.wheel += e.deltaY; }, { passive: true });

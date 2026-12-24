@@ -49,7 +49,7 @@ export function fit(s: Song, at: Scene, minutes: number, loose: 0 | 1 | 2 = 0): 
     if (!t) continue;
     let best = 0;
     for (const n in t) best = Math.max(best, t[n] * (at[k][n] ?? 0));
-    if (best >= 0.12) w *= 1 + (2 * best) / Math.sqrt(Object.keys(t).length);
+    if (best >= 0.12) w *= (1 + (2 * best) / Math.sqrt(Object.keys(t).length)) * (k === 'sky' && !t.clear && !t.cloud ? 3 : 1); // written for this weather, which may be over in an hour
     else if (k === 'where' && (loose || race)) w *= 0.3; // a race is run wherever it is run
     else if (k === 'sky' && (loose > 1 || race) && (t.clear || t.cloud)) w *= 0.3; // but one for the rain never in the sun
     else return 0;
@@ -86,6 +86,8 @@ export class Jukebox {
   often: Often = 'often';
   /** The volume is at zero: nothing new begins, and after some seconds what plays is let go. Somebody may only be dragging the slider. */
   mute = false;
+  /** Nothing new begins, except in a race: an hour that has a song of its own is near. */
+  hold = false;
   /** When a song is asked for, when it is really heard, when it has been heard for a while, and when nothing plays any more. */
   onStart: (s: Song) => void = () => {};
   onSound: (s: Song) => void = () => {};
@@ -117,7 +119,7 @@ export class Jukebox {
     const at = look();
     if (this.now) { if (wrong(this.now, at.doing)) this.cut(at.doing === 'race' ? 1.8 : 4, at.doing === 'race' ? 1.2 : 60); return; }
     if (at.doing !== 'race') this.leave = false; else if (this.leave) return; else this.wait = Math.min(this.wait, 1.2);
-    if (this.wait > 0) return;
+    if (this.wait > 0 || (this.hold && at.doing !== 'race')) return;
     const s = this.pick(at, this.dry >= PATIENCE);
     if (s) this.start(s, false); else { this.wait = 30; this.dry += 30; }
   }
@@ -158,6 +160,10 @@ export class Jukebox {
 
   /** Play one on purpose. */
   play(id: string) { const s = this.songs.find((q) => q.id === id); if (s) this.start(s, true); return !!s; }
+  /** Whatever plays makes room, unless somebody picked it. */
+  clear(seconds: number) { if (this.now && !this.chosen) this.cut(seconds, 0); }
+  /** This one now, if nothing else plays. It gives way like any other. */
+  cue(id: string) { const s = this.songs.find((q) => q.id === id); if (s && !this.now && this.on && !this.mute) this.start(s, false); }
   /** Something else, now: what fits, or else what was not heard for the longest time. Songs for races only when there is nothing else. */
   next(at: Scene) {
     const ago = (s: Song) => this.recent.lastIndexOf(s.id) + (s.doing?.race && at.doing !== 'race' ? 100 : 0), rest = this.songs.filter((s) => s !== this.now && (this.has(s) || !s.disc)).sort((a, b) => ago(a) - ago(b));
@@ -198,6 +204,7 @@ export class Deck implements Player {
   }
 
   private open(c: AudioContext) {
+    if (this.c || !('createMediaElementSource' in c)) return; // sound drawn into memory has no players
     this.c = c;
     // On an iPhone: play beside the music of other apps instead of stopping it, and keep to the switch that silences the phone.
     const phone = (navigator as { audioSession?: { type: string } }).audioSession;

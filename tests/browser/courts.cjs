@@ -114,8 +114,8 @@ const { open, suite } = require('./lib.cjs');
   });
   t.ok(r.made >= 5, `${r.made} of ${r.tries} well timed free throws go in: ${r.notes.join(' / ')}`);
   t.ok(r.up > 1.9 && r.back.length && Math.max(...r.back) < 5, `the ball goes up over the head (${r.up.toFixed(2)} m) and is back in the hands after ${r.back.join(', ')} s`);
-  r = await run(() => { const n = H.run, xp = sim.store.data.xp; const q = shootFrom(4.19, 0, 0.42); return { n, q, best: sim.store.data.best.hoops, xp: sim.store.data.xp - xp, rounds: sim.store.data.counts['rounds:hoops'], run: H.run }; });
-  t.ok(!r.q[0] && /early/i.test(r.q[2]) && r.best === r.n && r.rounds === 1 && r.xp === 20 + (r.n >= 4 ? 30 : 0) && r.run === 0, `a hurried one misses ("${r.q[2]}"), the run of ${r.best} is the best so far and pays ${r.xp} XP once, bronze included`);
+  r = await run(() => { const n = H.run, P_ = sim.game.progress, gain = P_.gain, paid = []; P_.gain = function (...a) { paid.push(a); return gain.apply(this, a); }; const q = shootFrom(4.19, 0, 0.42); delete P_.gain; if (P_.gain !== gain) P_.gain = gain; return { n, q, paid, best: sim.store.data.best.hoops, xp: paid.filter(([, why]) => /shooting hoops/i.test(why ?? '')).reduce((s, [xp]) => s + xp, 0), rounds: sim.store.data.counts['rounds:hoops'], run: H.run }; });
+  t.ok(!r.q[0] && /early/i.test(r.q[2]) && r.best === r.n && r.rounds === 1 && r.xp === 20 + (r.n >= 4 ? 30 : 0) && r.run === 0, `a hurried one misses ("${r.q[2]}"), the run of ${r.best} is the best so far and pays ${r.xp} XP once, bronze included${r.paid.length > 2 ? ` (and beside it ${JSON.stringify(r.paid)})` : ''}`);
   // Only from the free throw line out does a basket add to the run. Closer ones keep it alive, and a miss from right in front of the ring does not end it. Nobody shoots from under it: they step back.
   r = await run(() => {
     let went = 0; const hears = (q) => { if (q.made) went++; }; H.onShot.push(hears);
@@ -157,13 +157,14 @@ const { open, suite } = require('./lib.cjs');
   ok = await grab();
   await run(() => { sim.menu.open('map'); sim.advance(0.5); });
   await p.waitForTimeout(150); // the mouse is let go a moment later
-  r = await run(() => { sim.menu.close(); sim.advance(0.5); return { after: sim.game.act?.title, state: H.state }; });
+  r = await run(() => { sim.menu.close(); sim.advance(0.5); return { after: sim.game.act?.title, state: H.state }; }); await p.waitForFunction(() => sim.input.active, null, { timeout: 20000 });
   t.ok(ok && r.after === 'Shooting hoops' && r.state === 'hands', 'a look at the map does not lose the ball');
   await run(() => { sim.input.set('Space', true); sim.advance(0.5); sim.menu.open('journal'); sim.advance(0.3); });
   await p.waitForTimeout(150);
   r = await run(() => { sim.menu.close(); sim.advance(0.3); return { state: H.state, arms: H.arms.mesh.visible, ghost: sim.game.avatar.hidden }; });
   t.ok(r.state === 'hands' && r.arms && r.ghost === 'legs', `a menu in the middle of a shot takes the ball back down ${JSON.stringify(r)}`);
-  r = await run(() => { sim.store.data.camera.foot = 'third'; sim.advance(0.3); const q = [H.arms.mesh.visible, sim.game.avatar.hidden]; sim.store.data.camera.foot = 'first'; tap('KeyE'); sim.advance(0.2); return { third: q, after: !!H.arms.mesh.parent }; });
+  await p.waitForFunction(() => sim.input.active, null, { timeout: 20000 }); // the game has the mouse again a moment after the menu; a key before that is lost, and everything below would be the wrong way round
+  r = await run(() => { sim.store.data.camera.foot = 'third'; sim.advance(0.3); const q = [H.arms.mesh.visible, sim.game.avatar.hidden]; sim.store.data.camera.foot = 'first'; const was = [sim.game.act?.title, H.state, sim.input.active]; tap('KeyE'); sim.advance(0.2); return { third: q, after: !!H.arms.mesh.parent, was, is: [sim.game.act?.title, H.state, sim.game.prompts.current?.label] }; });
   t.ok(!r.third[0] && r.third[1] === 'none' && !r.after, `the arms are drawn only in first person and only with the ball ${JSON.stringify(r)}`);
 
   // Ten in a row unlock the headband. It is told when the ball is put down, not in the middle of the game.

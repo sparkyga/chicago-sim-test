@@ -56,7 +56,7 @@ export class Mate {
     this.since += dt;
     let tx = 0, tz = 0;
     if (this.goal) {
-      let [gx, gz] = this.goal;
+      let [gx, gz] = this.block.upTo(this.x, this.z, ...this.goal); const over = hypot(gx - this.goal[0], gz - this.goal[1]) > 0.1 && hypot(gx - this.x, gz - this.z) < 0.4; // it is behind a hedge: let it be
       // Round the nearer end of a car that stands in the way.
       for (const c of this.block.cars) {
         const w = 0.55, a = this.side(c, this.x, this.z), b = this.side(c, gx, gz);
@@ -67,7 +67,7 @@ export class Mate {
         gx = c.x + e * c.hx - v * c.hz; gz = c.z + e * c.hz + v * c.hx; break;
       }
       const dx = gx - this.x, dz = gz - this.z, d = hypot(dx, dz), last = hypot(this.goal[0] - this.x, this.goal[1] - this.z), v = min(this.does === 'go' ? MATE.speed : 1.9, last * 3.2);
-      if (last < 0.12) this.goal = null; else { tx = (dx / d) * v; tz = (dz / d) * v; }
+      if (last < 0.12 || over) this.goal = null; else { tx = (dx / d) * v; tz = (dz / d) * v; }
     }
     const k = 1 - exp(-6 * dt);
     this.vx += (tx - this.vx) * k; this.vz += (tz - this.vz) * k;
@@ -136,13 +136,14 @@ export class Round {
       // The first one comes close to where one stands. Later ones may come anywhere, but seldom right there or to the far ends, and not twice to the same place.
       if (n < 120 && (i ? rnd() > (far < 9 ? 0.5 : far > 32 ? 0.5 : 1) || hypot(x - this.last[0], z - this.last[1]) < 8 : far > 9 || far < 3)) continue;
       yield;
-      if (!this.stands(x, z)) continue;
+      if (!this.stands(x, z) || this.behind(x, z)) continue;
       const more = n > 60 ? 0.06 : 0, up = place.up[0] + (place.up[1] - place.up[0]) * rnd(), b = yield* aimed(place, this.block.wind, x, z, this.surface(x, z) + 0.1, up);
       const mph = hypot(b.vx, b.vy, b.vz) / MPH;
       if (mph < place.mph[0] * (1 - more) || mph > place.mph[1] * (1 + more)) continue;
       const way = yield* this.trace(b, 15, (q) => q.hits > 0 && (!this.block.outside || !within(S, q.x, q.z, 6))), s = way.hands[0];
       if (!s || !way.down || s.hops || !this.block.gone || !within(place.zone, s.x, s.z) || !this.stands(s.x, s.z) || way.down.up > 2.1 || s.t < place.air[0] - more * 10 || s.t > place.air[1] + more * 10) continue;
       if (place.park && hypot(s.x - place.start[0], s.z - place.start[1]) > 26) continue;
+      if (this.behind(s.x, s.z)) continue;
       this.last = [s.x, s.z];
       const shown: number[] = []; for (const [mx, mz] of place.mates) shown.push(yield* this.showing(way, mx, mz));
       return this.hitting(b, way, s, visitors, shown);
@@ -160,6 +161,8 @@ export class Round {
     const way = yield* this.trace(b, 7, (q) => q.hits > 0), s = way.down ?? way.end;
     return { ball: b, way, spot: s, visitors, lefty: rnd() < 0.4, tip: null, dud: true, shown: [] };
   }
+  /** Is it behind a hedge, as one sees it from the middle of the street? */
+  private behind(x: number, z: number) { const { place: { start }, face: F } = this, k = (start[0] - x) * F.fx + (start[1] - z) * F.fz; return this.block.fenced(x, z, x + F.fx * k, z + F.fz * k); }
   /** Can one get to a ball there? */
   private stands(x: number, z: number) { const y = this.surface(x, z), p = this.world.collision.resolve(x, z, y, y + 1.75, 0.34, 0.55); return hypot(p.x - x, p.z - z) < 0.8 && this.me.open(p.x, p.z); }
   /** From when on somebody at x, z sees it: the last stretch of its way without anything in between. */
