@@ -18,15 +18,15 @@ const site = (k: Kit) => k.wall(-2847.61, 2170.29, -2837.31, 2169.98, 6.41);
 const QUIET = [0x7d9488, 0x8ba39a, 0x6f8a86, 0x93a48e], DEEPER = [0x3b566c, 0x465f62, 0x54696f];
 
 /** Right half of a pointed opening, from the springing to the tip: [across, up]. `t` is how far outside the opening the line runs. */
-const half = (w: number, foot: number, t = 0, n = 4): XZ[] => { const R = w + t, top = Math.acos(w / 2 / R); return Array.from({ length: n + 1 }, (_, i) => [R * Math.cos((top * i) / n) - w / 2, foot + R * Math.sin((top * i) / n)]); };
+export const half = (w: number, foot: number, t = 0, n = 4): XZ[] => { const R = w + t, top = Math.acos(w / 2 / R); return Array.from({ length: n + 1 }, (_, i) => [R * Math.cos((top * i) / n) - w / 2, foot + R * Math.sin((top * i) / n)]); };
 /** Pointed glass in courses, w wide and h high to the tip. */
-function glass(D: Shape, x: number, y: number, z: number, w: number, h: number, tone = 0, set = QUIET, n = 4) {
+export function glass(D: Shape, x: number, y: number, z: number, w: number, h: number, tone = 0, set = QUIET, n = 4) {
   const f = h - w * 0.866, L = half(w, f, 0, n), m = Math.max(1, Math.round(f / 0.7)), P = ([s, v]: XZ, e: number) => [x, y + v, z + s * e];
   for (let i = 0; i < m; i++) strip(D, x, z - w / 2, z + w / 2, y + (f * i) / m, y + (f * (i + 1)) / m, set[(tone + i) % set.length], STAIN);
   for (let i = 0; i < n; i++) D.quad(P(L[i], 1), P(L[i], -1), P(L[i + 1], -1), P(L[i + 1], 1), set[(tone + i) % set.length], STAIN);
 }
 /** Stone band over a pointed opening, `t` wide and `d` proud, with a short foot to each side. `jamb`: how far down it follows the opening. */
-function hood(D: Shape, x: number, y: number, z: number, w: number, h: number, t: number, d: number, o: { jamb?: number; ear?: number; color?: number; n?: number; code?: number } = {}) {
+export function hood(D: Shape, x: number, y: number, z: number, w: number, h: number, t: number, d: number, o: { jamb?: number; ear?: number; color?: number; n?: number; code?: number } = {}) {
   const { jamb = 0, ear = 0, color = STONE, n = 4, code = CUT } = o, f = h - w * 0.866, a = half(w, f, 0, n), b = half(w, f, t, n), P = (u: number, [s, v]: XZ, e: number) => [x + u, y + v, z + s * e];
   if (jamb) { a.unshift([w / 2, f - jamb]); b.unshift([w / 2 + t, f - jamb]); }
   for (let i = 0; i + 1 < a.length; i++) for (const e of [1, -1]) {
@@ -36,7 +36,7 @@ function hood(D: Shape, x: number, y: number, z: number, w: number, h: number, t
   if (ear) for (const e of [1, -1]) D.box(x + d / 2, y + f - 0.1, z + e * (w / 2 + (t + ear) / 2), d, 0.2, t + ear, color, code, 'k');
 }
 /** Pointed window with its frame, a rail across and a sill. */
-function lancet(D: Shape, x: number, y: number, z: number, w: number, h: number, tone = 0, o: { t?: number; ear?: number; sill?: boolean } = {}) {
+export function lancet(D: Shape, x: number, y: number, z: number, w: number, h: number, tone = 0, o: { t?: number; ear?: number; sill?: boolean } = {}) {
   const { t = 0.24, ear = 0, sill = true } = o; hood(D, x, y, z, w, h, 0.07, 0.05, { jamb: h - w * 0.866, color: FRAME, code: 0, n: 3 }); glass(D, x + 0.03, y, z, w, h, tone);
   strip(D, x + 0.045, z - w / 2, z + w / 2, y + h * 0.42, y + h * 0.42 + 0.07, FRAME); if (t) hood(D, x, y, z, w + 0.1, h + 0.05, t, 0.1, { ear }); if (sill) D.box(x + 0.08, y - 0.08, z, 0.18, 0.16, w + 0.3, STONE, CUT, 'k');
 }
@@ -46,8 +46,8 @@ function low(D: Shape, x: number, y: number, z: number, w: number, h: number, to
   D.box(x + 0.09, y - 0.09, z, 0.2, 0.17, w + 0.34, STONE, CUT, 'k'); strip(D, x + 0.02, z - w / 2 - 0.05, z + w / 2 + 0.05, y + h + 0.12, y + h + 1.42, PALE, B);
 }
 /** Little stone arches hanging side by side, each at its own height. */
-const hang = (D: Shape, x: number, at: ZY[], r = 0.23) => { for (const [z, y] of at) { arc(D, x, y, z, r, r + 0.13, 0.1, STONE, 0, 0, Math.PI, 4); for (const s of [1, -1]) strip(D, x + 0.1, z + s * (r + 0.065) - 0.065, z + s * (r + 0.065) + 0.065, y - 0.2, y, STONE); } };
-const level = (z0: number, z1: number, n: number, y: number): ZY[] => span(z0, z1, n).map((z) => [z, y]);
+export const hang = (D: Shape, x: number, at: ZY[], r = 0.23) => { for (const [z, y] of at) { arc(D, x, y, z, r, r + 0.13, 0.1, STONE, 0, 0, Math.PI, 4); for (const s of [1, -1]) strip(D, x + 0.1, z + s * (r + 0.065) - 0.065, z + s * (r + 0.065) + 0.065, y - 0.2, y, STONE); } };
+export const level = (z0: number, z1: number, n: number, y: number): ZY[] => span(z0, z1, n).map((z) => [z, y]);
 /** Copper cone on a brick stump at the corner of a tower. */
 const pinnacle = (D: Shape, x: number, z: number, y: number, h: number, r: number) => { stage(D, x, z, y, y + h * 0.36, r, r, 8, BRICK, B, { turn: Q / 4 }); stage(D, x, z, y + h * 0.34, y + h * 0.42, r * 1.38, r * 1.3, 8, DEEP, G, { turn: Q / 4, cap: true }); stage(D, x, z, y + h * 0.42, y + h * 0.9, r * 1.05, r * 0.2, 8, COPPER, G, { turn: Q / 4 }); D.ball(x, y + h * 0.95, z, r * 0.3, r * 0.34, r * 0.3, 6, COPPER, G); };
 /** Three-barred cross with its lowest bar aslant, facing the street. */
