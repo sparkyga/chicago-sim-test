@@ -1,7 +1,7 @@
 import { M } from '../../game/art';
 import { win } from '../exteriors/facade';
 import type { Kit } from '../exteriors/kit';
-import { stage } from '../exteriors/roofs';
+import { roofed, stage } from '../exteriors/roofs';
 
 const CUT = M.CONCRETE, B = M.BRICK;
 
@@ -45,4 +45,26 @@ export function goldgarden(k: Kit) {
   }
   // Kogen-Miller Studios: bits of tile and stone laid into the brick, a slit with a red frame.
   const p = k.wall(1249.4, 683.7, 1249.2, 677.4), S = p.draw; for (let r = 0; r < 12; r++) for (let i = 0; i < 9; i++) { const u = Math.sin(r * 12.9 + i * 78.2) * 43758.5, f = u - Math.floor(u); if (f > 0.55) continue; const z = -2.9 + i * 0.66 + f * 0.4, y = 0.7 + r * 0.3, w = 0.16 + f * 0.5; S.quad([0.03, y, z + w / 2], [0.03, y, z - w / 2], [0.03, y + 0.09, z - w / 2], [0.03, y + 0.09, z + w / 2], [0xd9cfb8, 0xb0563f, 0xcfc4aa, 0xe4dcc6, 0x8f6f56][Math.floor(f * 9) % 5], M.TILE); }
+}
+
+/** Frederick Wacker's house, 1838 North Lincoln Park West, after a photo: the gable of a chalet far out over the front on carved brackets, a hanging veranda with white
+ *  balusters beside the stairs. */
+export function wacker(k: Kit) {
+  k.cast = 90;
+  const p = k.wall(1119.93, 457.6, 1119.72, 447.3), S = p.draw, L = 10.3, W = 0xe9e8e2, SIDING = 0xb3bcb8, ROOF = 0x5a5550, y = 8.3, top = 12.1, o = 1.7;
+  roofed(p, [o, 0], [-13, 0], L / 2, y, top, ROOF, M.SHINGLE, { over: 0.55, wall: SIDING, wallCode: M.BOARDS });
+  S.quad([0.02, y - 0.35, L / 2], [0.02, y - 0.35, -L / 2], [0.02, y, -L / 2], [0.02, y, L / 2], SIDING, M.BOARDS); S.quad([0, y, -L / 2], [0, y, L / 2], [o, y, L / 2], [o, y, -L / 2], 0xd8d6cd, M.BOARDS, true);
+  for (const s of [1, -1]) { S.beam([o + 0.12, y - 0.35, s * (L / 2 + 0.5)], [o + 0.12, top + 0.08, 0], 0.26, W); for (const u of [0.12, 0.42, 0.7]) S.box(o + 0.12, y + (top - y) * u - 0.32, s * (L / 2) * (1 - u), 0.1, 0.42, 0.16, W); }
+  for (const z of [-4.7, -1.6, 1.6, 4.7]) { S.beam([0.05, y - 1.5, z], [o - 0.1, y - 0.1, z], 0.16, W); S.beam([0.1, y - 1.6, z], [0.1, y, z], 0.18, W); S.beam([0.1, y - 0.12, z], [o, y - 0.12, z], 0.16, W); }
+  for (const s of [1, 0, -1]) win(S, o + 0.02, y + 0.65, s * 1.05, 0.78, s ? 1.35 : 1.75, { arch: true, cols: 1, rows: 2, frame: W, trim: W, surround: 0.12 });
+  // Veranda: on brackets left of the stairs.
+  const a = -0.4, b = L / 2 - 0.1, f = 2.05, d = 1.25; p.box(d / 2, f - 0.1, (a + b) / 2, d, 0.2, b - a, W, M.BOARDS); S.box(d - 0.05, f + 0.92, (a + b) / 2, 0.14, 0.1, b - a, W); S.box(d - 0.05, f + 0.12, (a + b) / 2, 0.1, 0.08, b - a, W); p.fence(d, a, d, b, f - 0.2, f + 0.95).fence(0, b, d, b, f - 0.2, f + 0.95).fence(0, a, d, a, f - 0.2, f + 0.95);
+  for (let i = 0, n = Math.round((b - a) / 0.24); i <= n; i++) S.cyl(d - 0.05, a + ((b - a) * i) / n, f + 0.12, f + 0.9, 0.05, 0.035, 5, W, 0, false); for (const z of [a, b]) { S.box(d - 0.05, f + 0.5, z, 0.2, 1.15, 0.2, W); S.beam([0.05, f + 0.92, z], [d, f + 0.92, z], 0.1, W); for (const u of [0.25, 0.55, 0.85]) S.cyl(d * u, z, f, f + 0.9, 0.05, 0.035, 5, W, 0, false); } for (const z of [a + 0.4, (a + b) / 2, b - 0.4]) S.beam([0.05, f - 1.2, z], [d - 0.1, f - 0.15, z], 0.14, W);
+}
+
+/** The former St. James Church on Orleans Street: a wide roof of brown shingles with chimneys over the row of arches. */
+export function stjames(k: Kit) {
+  const p = k.at(1059, 717.4, 0), S = p.draw, R = 0x86654f; roofed(p, [0.1, 12.4], [0.1, -12.4], 7, 7.9, 13.6, R, M.SHINGLE, { over: 0.45, hipA: 4, hipB: 4 });
+  for (const [x, z] of [[-1.6, 7.6], [-1.6, 4.4], [1.6, -7.2]]) { S.box(x, 13, z, 0.9, 3.6, 1.2, 0x5f5650, B, 'b'); S.box(x, 14.85, z, 1.1, 0.16, 1.4, 0x4a433e); }
+  for (const z of [-5, 0, 5]) { S.box(-4.6, 10.1, z, 1.6, 1.1, 1.5, 0x7a5c48, M.SHINGLE, 'b'); S.quad([-5.42, 9.7, z - 0.5], [-5.42, 9.7, z + 0.5], [-5.42, 10.45, z + 0.5], [-5.42, 10.45, z - 0.5], 0x2c353b, M.WINDOW); }
 }

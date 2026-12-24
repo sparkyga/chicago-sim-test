@@ -2,7 +2,7 @@ import type { Game } from '../../game/game';
 import { clearWall, group } from '../exteriors/kit';
 import { grounds } from './oldtown-grounds';
 import { crilly } from './oldtown-crilly';
-import { corner172, goldgarden, studio309 } from './oldtown-triangle';
+import { corner172, goldgarden, stjames, studio309, wacker } from './oldtown-triangle';
 import { temple } from './oldtown-temple';
 import { burton, emmel, glunz, hotel, sandburg, stpaul } from './oldtown-south';
 
@@ -12,6 +12,8 @@ export function oldtown(g: Game) {
   group(g, 'eugenie', 1240, 790, 210, corner172);
   group(g, 'eugeniewest', 1065, 807, 170, studio309);
   group(g, 'wellsyards', 1248, 668, 170, goldgarden);
+  group(g, 'wacker', 1115, 452, 200, wacker);
+  group(g, 'stjames', 1059, 717, 260, stjames);
   group(g, 'mbtemple', 837, 612, 260, temple);
   group(g, 'burton', 1352, 1214, 180, burton);
   group(g, 'glunz', 1275, 1768, 170, glunz);
