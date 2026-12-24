@@ -53,6 +53,7 @@ export function buildSprigs(p: Pack, cls: Uint8Array | null, size: number, L: La
   // What was sown in the yards: place, height of the ground, kind, size, number, reach.
   for (let q = 0; q < sown.length; q += 7) { const x = sown[q], z = sown[q + 2]; if (x > 0 && z > 0 && x < size && z < size) out[Math.floor(z / SQUARE) * SQUARES + Math.floor(x / SQUARE)].push(x0 + x, sown[q + 1], z0 + z, sown[q + 3], Math.min(255, sown[q + 4] * 100), Math.floor(sown[q + 5] * 255.9), Math.min(255, sown[q + 6] * 2)); }
 
+  const ponds = cls.includes(C.POND);
   let ci = 0, cj = 0, ck = 0;
   /** Sets n plants, on average, on the square metre at hand, where the surface is still the same. */
   const sow = (n: number, kind: number, lo: number, hi: number, near: number, far: number, bias = 1) => { for (let c = Math.floor(n + rnd()); c > 0; c--) { const x = ci + rnd(), z = cj + rnd(); if (at(x, z) === ck && !shut(x, z)) put(x, z, kind, lo + (hi - lo) * rnd(), near + (far - near) * rnd() ** bias); } };
@@ -88,7 +89,7 @@ export function buildSprigs(p: Pack, cls: Uint8Array | null, size: number, L: La
       continue;
     }
     // The bank of a pond is green too.
-    if (wall < 1.4 && (LAWN.has(k) || k === C.MEADOW)) { let wet = false; for (const [u, v] of [[2, 0], [-2, 0], [0, 2], [0, -2]]) if (at(i + 0.5 + u, j + 0.5 + v) === C.POND) wet = true; if (wet) { sow(0.8, S.GRASS, 0.5, 1.0, 20, 70); if (soft(i, j, 17, 2) > 0.42) sow(0.6, S.REED, 1.1, 1.9, 34, 90); } }
+    if (ponds && wall < 1.4 && (LAWN.has(k) || k === C.MEADOW)) { let wet = false; for (const [u, v] of [[2, 0], [-2, 0], [0, 2], [0, -2]]) if (at(i + 0.5 + u, j + 0.5 + v) === C.POND) wet = true; if (wet) { sow(0.8, S.GRASS, 0.5, 1.0, 20, 70); if (soft(i, j, 17, 2) > 0.42) sow(0.6, S.REED, 1.1, 1.9, 34, 90); } }
   }
   let n = 0; for (const c of out) n += c.length / 7;
   if (!n) return null;

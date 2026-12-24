@@ -68,6 +68,7 @@ off = lambda rings: np.cumsum([0] + [len(r) for r in rings]).astype(np.uint32)
 rings = [r for _k, _a, r in gardens]
 out = dict(gk=np.array([k for k, _a, _r in gardens], np.uint8), ga=np.array([a for _k, a, _r in gardens], np.uint8), go=off(rings), gxy=corners(rings), ho=off(hedges), hxy=corners(hedges),
            sk=np.array([k for k, *_ in things], np.uint8), sxy=corners([np.array([[a, n]]) for _k, a, n in things]))
-b = pack(out)
+man = json.loads((DATA / "manifest.json").read_text())
+b = pack(out, {"x0": man["x0"], "z0": man["z0"]})
 (DATA / "green.bin").write_bytes(b)
 log(f"green.bin: {len(gardens)} gardens ({', '.join(f'{n} of kind {k}' for k, n in zip(*np.unique(out['gk'], return_counts=True)))}), {len(hedges)} hedges, {len(things)} things, {len(b)} bytes")

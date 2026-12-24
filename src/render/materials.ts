@@ -229,7 +229,7 @@ void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
   } else c *= 0.9 + 0.2 * vnoise(w * 0.05);
   float open_ = 1.0;
   if (uIce > 0.0 && k != 28) {
-    float sh = k == 27 ? ax.y : texture(uAux, gu).a * 63.75;
+    float sh = k == 27 ? ax.y : texture(uAux, gu).g * 63.75;
     if (sh < 28.0) { vec2 ice = rimIce(w, sh, k == 27 ? mix(3.5, 11.0, open) : 4.2, dist); c = mix(c, mix(vec3(0.27, 0.36, 0.41), vec3(0.88, 0.92, 0.98), ice.y * (k == 27 ? 1.0 : smoothstep(3.4, 0.8, sh) * 0.75 + 0.25)), ice.x); open_ = 1.0 - ice.x; fr *= 1.0 - 0.85 * ice.x; }
   }
   c *= 1.0 - fr;

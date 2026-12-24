@@ -1,20 +1,16 @@
 import { inRing } from './collision';
 import { loadPack } from './format';
-import { HeightGrid, Laid, buildGround } from './build/ground';
+import { HeightGrid, buildGround } from './build/ground';
 import { buildFar } from './build/buildings';
 import { buildFacades } from './build/facades';
 import { buildProps, P } from './build/props';
 import { buildCars, buildTrees } from './build/plants';
+import { grow } from './build/grow';
 import { buildDecks } from './decks';
-import { buildCover } from './build/cover';
-import { buildDrift } from './build/drift';
-import { buildYards, greensOf } from './build/yards';
-import { withHouses } from './build/plan';
-import { buildSprigs } from './build/sprigs';
 
-/** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors, 64 nothing but yards and small plants. */
+/** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors. */
 export interface Clearing { ring: Float32Array; what: number }
-export interface NearJob { id: number; type: 'near'; url: string; size: number; /** Corner of the chunk in world metres. */ x0: number; z0: number; /** File with the gardens of the map. */ greens: string; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][]; /** Corrected rails: points in chunk metres with height, 1 where raised, and the way to move them. */ grade?: { path: number[][]; under: number }[] }
+export interface NearJob { id: number; type: 'near'; url: string; size: number; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][]; /** Corrected rails: points in chunk metres with height, 1 where raised, and the way to move them. */ grade?: { path: number[][]; under: number }[] }
 export interface FarJob { id: number; type: 'far'; url: string }
 export type Job = NearJob | FarJob;
 
@@ -23,10 +19,6 @@ const buffers = (o: unknown, out: Set<ArrayBuffer>) => {
   else if (o && typeof o === 'object') for (const v of Object.values(o)) buffers(v, out);
   return out;
 };
-
-/** Gardens and hedges of the whole map, read once. Without the file there are only the yards made by rule. */
-let greens: Promise<Record<string, ArrayLike<number>> | null> | null = null;
-const greensFrom = (url: string) => (greens ??= loadPack(url).then((p) => p.a, (e) => { console.warn(e); greens = null; return null; }));
 
 /** Drop trees, furniture and cars where a hand-built place stands. */
 function clear(a: Record<string, any>, rings: Clearing[], size: number) {
@@ -106,11 +98,11 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       const t0 = performance.now(), H = new HeightGrid(a.hgt as Int16Array), posts: number[] = [], steps: number[] = [];
       const ground = buildGround(p, j.size), facades = a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts, steps);
       const trees = buildTrees(p, j.size, H, posts, steps), cars = buildCars(p, j.size, H), decks = buildDecks(p, j.size);
-      // Places that only leave out platforms or parked cars do not mind a garden.
-      const plan = withHouses(p, j.size), laid = new Laid(ground, a.gi?.length ?? 0, H), free = (j.clear ?? []).filter((c) => c.what & ~20), map = await greensFrom(j.greens), G = map && greensOf(map, j.size, j.x0, j.z0), yards = buildYards(p, plan, j.size, laid, trees, posts, steps, free, G, j.x0, j.z0);
-      const cover = plan ? buildCover(plan, trees, j.size, yards.beds) : null, drift = buildDrift(p, j.size, H, ground, yards.walks), sprigs = buildSprigs(p, plan, j.size, laid, cover, yards.walks, free, G, yards.sown, j.x0, j.z0), keep: Record<string, unknown> = {};
+      const green = await grow(p, j, H, ground, trees, posts, steps); // before the posts are packed: sheds and grills are solid
+      const keep: Record<string, unknown> = {};
       for (const k of ['cls', 'hgt', 'pl', 'vxy', 'rv0', 'pr0', 'pz0', 'pz1', 'proof', 'roof', 'bp0', 'bstyle', 'bflag', 'bbase', 'bgmed', 'px', 'py', 'pt', 'pa', 'pv', 't0', 'txy', 'tz', 'tf']) if (a[k]) keep[k] = a[k];
-      res = { ground, facades, props, trees, cars, decks, cover, drift, sprigs, yards: { geo: yards.geo, segs: new Float32Array(yards.segs) }, keep, posts: new Float32Array(posts), steps: new Float32Array(steps), ms: performance.now() - t0 };
+      res = { ground, facades, props, trees, cars, decks, keep, posts: new Float32Array(posts), steps: new Float32Array(steps), ms: performance.now() - t0 };
+      Object.assign(res, green);
     } else {
       const t: Record<string, unknown> = {};
       if (a.tx) {
