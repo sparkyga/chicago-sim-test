@@ -1,0 +1,59 @@
+import { M } from '../../game/art';
+import { box, DISP, SANS, write, type Kit } from '../exteriors/kit';
+import { awning } from '../exteriors/kit';
+import { curtain, glaze, mine, volume } from '../exteriors/facade';
+import { roofed, type XZ } from '../exteriors/roofs';
+import * as P from './parts';
+
+/** Houses that people in Bucktown give directions by: the athletic club with its row of gabled halls, the yellow loft with red letters on its roof,
+ *  the corner of the candy shop, the firehouse. After photographs of 2009 to 2023. */
+const B = M.BRICK, CUT = M.CONCRETE, IRON = 0x2a2d2f;
+
+/** Midtown Athletic Club: five halls side by side under white gables, brick ends toward Fullerton Avenue, a black block at the entrance and the glass hotel over it. */
+export function midtown(k: Kit) {
+  const p = k.at(-2410, -594, 0.018, 4.8), BR = 0x7d4c40, WHITE = 0xe3e3de, n = 6, w = 146.3 / n;
+  for (let i = 0; i < n; i++) { const x = 73.1 - w * (i + 0.5), back = i < 1 ? -7.4 : i < 2 ? -22.5 : -22.5; roofed(p, [x, 25], [x, back], w / 2, 6.95, 11.4, WHITE, CUT, { wall: BR, wallCode: B, over: 0 }); for (const s of [1, -1]) p.draw.beam([x + s * w / 2, 6.95, 25.1], [x, 11.55, 25.1], 0.32, 0x4a3a34); }
+  // Black block with a long window, and three floors of glass over it, moved a little to the side.
+  const dark: XZ[] = [[-2481.5, -657.5], [-2481.5, -618], [-2436, -618], [-2436, -632], [-2407, -632], [-2407, -651.5], [-2436, -651.5], [-2436, -658.7]], glass: XZ[] = [[-2480, -653], [-2480, -629.5], [-2402.5, -629.5], [-2402.5, -653]];
+  volume(p, mine(p, dark), 0, 13.4, 0x33363a, M.CORRUGATED, { roof: 0x8d8b85 }); const R = mine(p, glass); volume(p, R, 13.6, 23.6, 0x9fb4bd, 0, { roof: 0xb8b5ac });
+  R.forEach((a, i) => { const b = R[(i + 1) % R.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); p.frame((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, Math.atan2(-(b[0] - a[0]), -(b[1] - a[1]))); glaze(p.draw, 0.06, 13.7, 23.3, -l / 2, l / 2, Math.round(l / 2.2), 3, { glass: 0x6f8d9c, bar: 0xe6e9e8, lit: 0.35, seed: i + 2, wide: 0.2 }); if (i === 2 || i === 3) p.board(5.6, 1.5, (c, W, H) => { c.clearRect(0, 0, W, H); write(c, 'HOTEL', W / 2, H / 2, W, H * 0.9, '#ffffff', { font: SANS, weight: 800 }); }, 0.3, 21.6, l / 2 - 4.2, { on: true, cut: true, px: 40 }); }); p.frame();
+  // Doors on Elston Avenue in the slanted wall.
+  const q = k.wall(-2373.75, -634.68, -2400.44, -660.3, 4.8), D = q.draw; D.box(0.08, 3.4, 0, 0.16, 6.6, 20, 0x33363a, M.CORRUGATED, 'kb'); curtain(D, 0.2, 0.15, 5.2, -7.5, 7.5, 6, 2, { glass: 0x6f8a96, bar: 0x22262a, lit: 0.7, seed: 5 }); q.box(1.7, 5.45, 0, 3.4, 0.28, 16, 0x22262a);
+  q.board(9, 0.95, (c, W, H) => { box(c, 0, 0, W, H, '#33363a'); write(c, 'MIDTOWN', W / 2, H * 0.36, W * 0.86, H * 0.5, '#f2f2ee', { font: SANS, weight: 700, lit: true }); write(c, 'ATHLETIC CLUB', W / 2, H * 0.8, W * 0.5, H * 0.2, '#f2f2ee', { font: SANS, weight: 600 }); }, 0.2, 6.2, 0, { px: 48 });
+}
+
+/** The loft of six floors at Elston and Armitage: letters on an iron frame over the roof, read from the expressway. */
+export function storage(k: Kit) {
+  const p = k.wall(-1444.89, 223.57, -1374.76, 201.27, 4.54), S = p.draw, y = 20.3, art = (c: CanvasRenderingContext2D, W: number, H: number) => { c.clearRect(0, 0, W, H); write(c, 'SELF STORAGE', W / 2, H / 2, W * 0.98, H * 0.86, '#d3352e', { font: DISP, weight: 900, lit: true }); };
+  const sign = (x: number, z: number, a: number) => { p.frame(x, 0, z, a); for (let i = 0; i < 7; i++) { const u = -7.2 + i * 2.4; S.beam([-0.15, y - 0.4, u], [-0.15, y + 5, u], 0.24, IRON); S.beam([-2, y - 0.4, u], [-0.15, y + 3.8, u], 0.18, IRON); } for (const v of [1.9, 3.4, 4.9]) S.beam([-0.12, y + v, -7.4], [-0.12, y + v, 7.4], 0.22, IRON); p.board(15, 2.8, art, 0, y + 3.4, 0, { on: true, cut: true, px: 30, key: 'self' }); p.frame(); };
+  sign(-7, 28, -0.75); sign(-23, 27, -2.2); P.waterTank(p, { x: -15, z: -22, y: 20.2, legs: 5, h: 4.4, r: 2.2 });
+}
+
+/** The candy shop at Western and Milwaukee: a yellow band with red script round the corner, striped awnings, white chairs. */
+export function candies(k: Kit) {
+  const S: [XZ, XZ, number][] = [[[-3118.13, 319.67], [-3118.72, 278.82], 1], [[-3171.18, 282.2], [-3121.71, 321.46], -1]];
+  for (const [a, b, s] of S) {
+    const p = k.wall(a[0], a[1], b[0], b[1]), l = Math.hypot(b[0] - a[0], b[1] - a[1]), w = 11.5, z = s * (l / 2 - w / 2 - 0.3), D = p.draw;
+    p.box(0.42, 4.75, z, 0.5, 1.35, w, 0xf0cc2a, 0); D.box(0.42, 5.46, z, 0.6, 0.1, w + 0.1, 0xc93a34); D.box(0.42, 4.05, z, 0.6, 0.1, w + 0.1, 0xc93a34);
+    p.board(w - 0.3, 1.2, (c, W, H) => { box(c, 0, 0, W, H, '#f0cc2a'); write(c, "Margie's Candies", W / 2, H / 2, W * 0.9, H * 0.8, '#c4302c', { font: "'Brush Script MT', 'Segoe Script', Georgia, cursive", weight: 700, italic: true, lit: true }); }, 0.69, 4.75, z, { px: 56, key: 'candy' });
+    for (const u of [-1, 1]) awning(p, z + u * 2.9, 4.6, 2.95, 1.25, 0xc4302c, 0xf4efe4);
+    for (let i = 0; i < 3; i++) { const u = z + (i - 1) * 2.6; for (const e of [0.42, -0.42]) { D.box(1.7, 0.42, u + e, 0.42, 0.05, 0.42, 0xf4f2ea); D.box(1.7, 0.66, u + e * 1.45, 0.4, 0.44, 0.05, 0xf4f2ea); for (const g of [0.16, -0.16]) D.box(1.7 + g, 0.2, u + e, 0.04, 0.42, 0.36, 0xf4f2ea, 0, 'b'); } }
+  }
+  { const p = k.at(-3118.6, 320.7, -0.95); p.box(0.1, 4.75, 0, 1.4, 1.35, 3.1, 0xf0cc2a); p.board(2.6, 1.1, (c, W, H) => { box(c, 0, 0, W, H, '#f0cc2a'); write(c, 'Candies', W / 2, H / 2, W * 0.85, H * 0.8, '#c4302c', { font: "'Brush Script MT', 'Segoe Script', Georgia, cursive", weight: 700, italic: true, lit: true }); }, 0.83, 4.75, 0, { px: 56 }); }
+}
+
+/** Engine 35: brown brick of 1972, three red doors toward Damen Avenue, a pole, the number of the company. */
+export function engine35(k: Kit) {
+  const p = k.wall(-2273.27, 404.74, -2272.58, 432.33, 5.4), D = p.draw; D.box(0.12, 5.35, 0, 0.3, 0.95, 27.8, 0xb9b2a3, CUT, 'k');
+  p.board(9.5, 0.55, (c, W, H) => { box(c, 0, 0, W, H, '#b9b2a3'); write(c, 'CHICAGO FIRE DEPARTMENT', W / 2, H / 2, W * 0.95, H * 0.72, '#2c2a28', { font: SANS, weight: 800 }); }, 0.29, 5.35, 2, { px: 56 }); p.board(3.4, 0.55, (c, W, H) => { box(c, 0, 0, W, H, '#a5322b'); write(c, 'ENGINE 35', W / 2, H / 2, W * 0.86, H * 0.7, '#ffffff', { font: SANS, weight: 800 }); }, 0.29, 5.35, -9.5, { px: 56 });
+  for (const z of [6.6, 1, -4.6]) { D.box(0.06, 2.2, z, 0.12, 4.3, 4.5, 0x4a4643, 0, 'kb'); D.box(0.1, 2.1, z, 0.12, 4, 4, 0xa5322b, 0, 'kb'); for (const y of [0.9, 1.7, 3.3]) D.box(0.17, y, z, 0.02, 0.05, 4, 0x7c231f, 0, 'k'); for (let i = 0; i < 4; i++) D.box(0.18, 2.5, z - 1.44 + i * 0.96, 0.03, 0.62, 0.74, 0x2d373d, M.WINDOW, 'k'); D.quad([4.5, 0.03, z + 2.1], [4.5, 0.03, z - 2.1], [0.1, 0.03, z - 2.1], [0.1, 0.03, z + 2.1], 0xb9b2a3, CUT); }
+  D.box(0.08, 1.2, -9.5, 0.16, 2.5, 1.3, 0x3a3f42, 0, 'kb'); D.box(0.17, 1.5, -9.5, 0.03, 1.1, 0.8, 0x2d373d, M.WINDOW, 'k'); for (const z of [9.7, -12]) { D.box(0.06, 2.5, z, 0.12, 1.5, 1.8, 0x2a2d2f, 0, 'k'); D.box(0.13, 2.5, z, 0.02, 1.3, 1.6, 0x2d373d, M.WINDOW, 'k'); }
+  P.flagpole(k.at(-2276.6, 434.5), { h: 9, flag: 'both' });
+}
+
+/** Saint Mary of the Angels School: a portal with the name on Hermitage Avenue, a cross over it. */
+export function angelsSchool(k: Kit) {
+  const p = k.wall(-1791.31, 607.91, -1791.85, 580.18, 5.6), WHITE = 0xd9cfba; P.portal(p, { doors: 2, name: 'SAINT MARY OF THE ANGELS SCHOOL', arch: 'round', trim: WHITE, door: 0x5a3420, steps: 0.6 });
+  P.copperCross(p, { x: 0.4, y: 5.9, h: 1.7, turn: Math.PI / 2 });
+}
+
