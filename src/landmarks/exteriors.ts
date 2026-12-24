@@ -2,6 +2,7 @@ import type { Game } from '../game/game';
 import { acts } from './exteriors/acts';
 import * as H from './exteriors/churches';
 import { BELMONT, boats, DIVERSEY } from './exteriors/harbors';
+import { TRAIL } from './jobs/trail';
 import { honeycomb } from './exteriors/honeycomb';
 import { clear, clearWall, group, shell } from './exteriors/kit';
 import * as L from './exteriors/lakeview';
@@ -13,6 +14,8 @@ import * as T from './exteriors/oldtown';
 import * as W6 from './exteriors/sixcorners';
 import * as P from './exteriors/parks';
 import * as S from './exteriors/statues';
+import * as E from './exteriors/westside';
+import { damenSigns, stretch, trailClear, walshClear, walshSigns } from './exteriors/bloomingdale';
 import { endWalls, UNDER } from './exteriors/trail';
 import * as W from './exteriors/west';
 
@@ -39,8 +42,9 @@ export function exteriors(g: Game) {
   group(g, 'lincoln', 1665, 840, 200, S.lincoln, S.fountainGirl);
   for (const [x, z, r] of [[489.6, -193.1, 4], [466.4, -160.3, 4], [505.7, -21.9, 4], [306.2, -189.3, 4], [-2251.4, 1330.8, 3.5], [-2217.6, 1366.2, 8], [-1425.2, 1824.5, 5], [-2043.6, 2252.7, 2.5], [-2229, -2590.4, 2]]) clear(g, x, z, r);
   group(g, 'oz', 440, -140, 230, P.tinMan, P.scarecrow, P.cowardlyLion, P.dorothy);
-  group(g, 'wickerpark', -2235, 1348, 180, P.wicker, P.gurgoyle);
-  group(g, 'triangle', -1425, 1824, 170, P.algren);
+  group(g, 'wickerpark', -2235, 1348, 180, P.wicker, P.gurgoyle, E.wickerHouse);
+  group(g, 'triangle', -1425, 1824, 170, P.algren, E.subway(-1437.7, 1821.8, -1), E.subway(-1468.2, 1790.5, 1));
+  for (const [x, z] of [[-1437.7, 1821.8], [-1468.2, 1790.5]]) { clear(g, x, z, 1.5, { trees: false, furniture: false, buildings: true }); clear(g, x, z, 4.5); }
   group(g, 'coil', -2043, 2252, 120, P.coil);
   group(g, 'rat', -2229, -2590, 110, P.rat);
 
@@ -131,11 +135,14 @@ export function exteriors(g: Game) {
   group(g, 'trail4', -2033, 649, 210, endWalls(7), endWalls(8));
   group(g, 'trail5', -1830, 645, 210, endWalls(9), endWalls(10));
   group(g, 'trail6', -1628, 639, 210, endWalls(11), endWalls(12));
+  // The path itself, its lamps and plants, in pieces of about 200 m.
+  trailClear(g); walshClear(g);
+  for (let i = 0; i < 8; i++) { const a = 70 + i * 185, [x, z] = TRAIL.at(a + 92); group(g, `path${i}`, x, z, 230, stretch(a, Math.min(a + 185, 1545)), ...(i === 4 ? [damenSigns] : [])); }
   group(g, 'drive1', 1554, -680, 220, endWalls(13));
   group(g, 'drive2', 966, -2275, 220, endWalls(14));
   group(g, 'drive3', 1962, 781, 220, endWalls(15));
-  group(g, 'walsh', -1564, 719, 130, W.walshSign);
-  group(g, 'holstein', -2938, -84, 130, W.holsteinSign);
+  group(g, 'walsh', -1564, 719, 130, W.walshSign, walshSigns);
+  group(g, 'holstein', -2920, -140, 190, W.holsteinSign, E.holsteinHouse);
 
   // Churches: the map has them as stepped blocks, so near the player they are built from scratch.
   clear(g, 770, 846.7, 13, { trees: false, furniture: false, buildings: true }); // its corners average in the next chunk

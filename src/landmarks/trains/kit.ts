@@ -77,6 +77,8 @@ function thin(p: number[][], tol: number): number[][] {
 
 /** Builder with the parts stations share. Heights are world heights. */
 export class Kit extends Builder {
+  /** Paint of the railings and of the posts and roof frames. */
+  iron = IRON; beam = BEAM;
   readonly glass = new Shape();
   /** Places where a stair meets a floor: no railing there. */
   readonly mouths: Box[] = [];
@@ -136,9 +138,9 @@ export class Kit extends Builder {
   /** Posts and four rails. Level or sloped; the barrier follows the slope. `last` is false when another piece follows on. */
   railing(ax: number, ay: number, az: number, bx: number, by: number, bz: number, h = 1.07, step = 1.9, last = true) {
     const l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / step)), D = this.draw, p = (f: number, y: number) => [ax + (bx - ax) * f, ay + (by - ay) * f + y, az + (bz - az) * f];
-    for (let i = 0; i < n + (last ? 1 : 0); i++) D.beam(p(i / n, 0), p(i / n, h), 0.05, IRON);
-    D.beam(p(0, h), p(1, h), 0.06, IRON);
-    this.fine(() => { for (const y of [0.16, 0.46, 0.76]) D.beam(p(0, y), p(1, y), 0.028, IRON); });
+    for (let i = 0; i < n + (last ? 1 : 0); i++) D.beam(p(i / n, 0), p(i / n, h), 0.05, this.iron);
+    D.beam(p(0, h), p(1, h), 0.06, this.iron);
+    this.fine(() => { for (const y of [0.16, 0.46, 0.76]) D.beam(p(0, y), p(1, y), 0.028, this.iron); });
     const k = Math.abs(by - ay) < 0.05 ? 1 : Math.max(1, Math.ceil(Math.abs(by - ay) / 0.5));
     for (let i = 0; i < k; i++) { const q = p(i / k, 0), r = p((i + 1) / k, 0); this.fence(q[0], q[2], r[0], r[2], Math.min(q[1], r[1]) - 0.12, Math.max(q[1], r[1]) + h); }
   }
@@ -157,7 +159,7 @@ export class Kit extends Builder {
       D.quad(p(f0, -1, y - r), p(f0, 1, y - r), p(f0, 1, y), p(f0, -1, y), moving ? 0x55595b : 0x8d8b84);
     } });
     // Stringers and soffit.
-    const t = moving ? 0.55 : 0.34, up = moving ? 0.95 : 0.1, col = moving ? 0x8d9396 : BEAM, wall = moving ? 0.16 : 0.09;
+    const t = moving ? 0.55 : 0.34, up = moving ? 0.95 : 0.1, col = moving ? 0x8d9396 : this.beam, wall = moving ? 0.16 : 0.09;
     for (const s of [1, -1]) {
       const k = 1 + (wall / hw), a = (f: number, kk: number, y: number) => p(f, s * kk, y), lo0 = ay - t, lo1 = by - t, hi0 = ay + r + up, hi1 = by + r + up - (moving ? 0 : r);
       const q = (m: number[][]) => (s > 0 ? D.quad(m[0], m[1], m[2], m[3], col) : D.quad(m[1], m[0], m[3], m[2], col));
@@ -187,8 +189,8 @@ export class Kit extends Builder {
   cover(ax: number, ay: number, az: number, bx: number, by: number, bz: number, w: number, h = 2.55) {
     const l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, hw = w / 2 + 0.32, D = this.draw, p = (f: number, k: number, y: number) => [ax + ux * l * f - uz * k, ay + (by - ay) * f + y, az + uz * l * f + ux * k];
     const n = Math.max(1, Math.round(l / 3.6));
-    for (let i = 0; i <= n; i++) for (const s of [1, -1]) D.beam(p(i / n, s * (w / 2 + 0.05), 0.1), p(i / n, s * (w / 2 + 0.05), h), 0.08, BEAM);
-    for (let i = 0; i <= n; i++) D.beam(p(i / n, -hw, h - 0.04), p(i / n, hw, h - 0.04), 0.09, BEAM);
+    for (let i = 0; i <= n; i++) for (const s of [1, -1]) D.beam(p(i / n, s * (w / 2 + 0.05), 0.1), p(i / n, s * (w / 2 + 0.05), h), 0.08, this.beam);
+    for (let i = 0; i <= n; i++) D.beam(p(i / n, -hw, h - 0.04), p(i / n, hw, h - 0.04), 0.09, this.beam);
     this.sheet(p(0, -hw, h), p(1, -hw, h), p(1, hw, h), p(0, hw, h));
     const q = [p(0, -hw, h), p(1, -hw, h), p(1, hw, h), p(0, hw, h)].map((v) => this.world(v[0], v[1] + 0.06, v[2]));
     this.floors.quad(q[0], q[1], q[2], q[3], 0.12);
@@ -200,7 +202,7 @@ export class Kit extends Builder {
     const up = (v: number[]) => [v[0], v[1] + 0.06, v[2]], dn = (v: number[]) => [v[0], v[1] - 0.05, v[2]], D = this.draw, same = (c[2] - a[2]) * (d[0] - b[0]) - (c[0] - a[0]) * (d[2] - b[2]) > 0;
     const [A, B, E, F] = same ? [a, b, c, d] : [d, c, b, a], open = same ? rim : [rim[2], rim[1], rim[0], rim[3]];
     D.quad(dn(F), dn(E), dn(B), dn(A), under);
-    this.fine(() => { D.quad(up(A), up(B), up(E), up(F), top, M.CORRUGATED); [[A, B], [B, E], [E, F], [F, A]].forEach(([m, n], i) => { if (open[i]) D.quad(dn(m), dn(n), up(n), up(m), BEAM); }); });
+    this.fine(() => { D.quad(up(A), up(B), up(E), up(F), top, M.CORRUGATED); [[A, B], [B, E], [E, F], [F, A]].forEach(([m, n], i) => { if (open[i]) D.quad(dn(m), dn(n), up(n), up(m), this.beam); }); });
   }
 
   /** Level or gently sloped floor between two sections. `h` gives the height at a point. */

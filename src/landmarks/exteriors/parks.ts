@@ -88,24 +88,37 @@ function basin(p: Place, r: number, h: number, stone: number, water = 0x79b4bf) 
 /** Water falling in an arc, seen from both sides. */
 const jet = (p: Place, x0: number, y0: number, x1: number, y1: number, rise: number, a: number, w = 0.03) => { const c = Math.cos(a), s = Math.sin(a), n = 7; p.thin.tube(Array.from({ length: n + 1 }, (_, i) => { const t = i / n, r = x0 + (x1 - x0) * t; return [c * r, y0 + (y1 - y0) * t + rise * 4 * t * (1 - t), s * r]; }), Array.from({ length: n + 1 }, (_, i) => w * (0.8 + i * 0.12)), 5, 0xe8f4f6, G, false); };
 
-/** The cast iron fountain of Wicker Park, two bowls and a ring of jets. */
+/** The fountain of Wicker Park: a wide granite basin with a half round bay on four sides, an urn in each, and black cast iron
+ *  in the middle, two scalloped bowls one over the other. */
 export function gurgoyle(k: Kit) {
-  const p = k.at(-2217.6, 1366.2), D = p.draw, iron = 0x3f5a4c;
-  basin(p, 5.4, 0.55, 0xb4ab9b);
+  const p = k.at(-2217.6, 1366.2), D = p.draw, iron = 0x25292a, on = warm(), R = 5.4;
+  basin(p, R, 0.5, 0xc3bbad);
+  for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * (Math.PI / 2), c = Math.cos(a) * (R + 0.25), s = Math.sin(a) * (R + 0.25); D.cyl(c, s, -0.2, 0.58, 1.02, 1, 16, 0xc3bbad, M.STONE); D.cyl(c, s, 0.56, 0.66, 1.1, 1.08, 16, 0xcfc6b5, M.CONCRETE); D.cyl(c, s, 0.66, 0.95, 0.42, 0.34, 10, 0xb4ab9b, M.STONE); D.tube([[c, 0.95, s], [c, 1.05, s], [c, 1.2, s], [c, 1.45, s], [c, 1.62, s], [c, 1.72, s]], [0.22, 0.12, 0.2, 0.36, 0.3, 0.42], 12, iron, G); D.ball(c, 1.78, s, 0.36, 0.2, 0.36, 8, on ? 0x5c7a45 : 0x4a3f33, M.FOLIAGE); p.post(c, s, 1.02, -0.2, 0.66); p.post(c, s, 0.4, 0.6, 1.9); }
   p.post(0, 0, 1.5, 0, 4);
-  D.cyl(0, 0, 0, 0.7, 0.95, 0.7, 14, iron, G); D.cyl(0, 0, 0.7, 1.5, 0.32, 0.26, 12, iron, G); D.cyl(0, 0, 1.45, 1.72, 0.35, 1.45, 20, iron, G, false); D.cyl(0, 0, 1.72, 1.8, 1.5, 1.46, 20, iron, G); D.cyl(0, 0, 1.8, 2.6, 0.24, 0.18, 10, iron, G); D.cyl(0, 0, 2.55, 2.74, 0.2, 0.78, 16, iron, G, false); D.cyl(0, 0, 2.74, 2.8, 0.82, 0.78, 16, iron, G);
-  D.cyl(0, 0, 2.8, 3.2, 0.12, 0.08, 8, iron, G); D.ball(0, 3.3, 0, 0.14, 0.18, 0.14, 9, iron, G);
-  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; D.ball(Math.cos(a) * 1.46, 1.66, Math.sin(a) * 1.46, 0.16, 0.18, 0.16, 7, iron, G); if (warm()) { jet(p, 1.55, 1.66, 2.3, 0.35, 0.05, a); jet(p, 0.8, 2.74, 1.3, 1.78, 0.05, a + 0.39, 0.02); } }
-  if (warm()) { D.cyl(0, 0, 1.78, 1.83, 1.4, 1.4, 20, 0x79b4bf, M.POOL); D.cyl(0, 0, 2.78, 2.82, 0.74, 0.74, 16, 0x79b4bf, M.POOL); p.thin.tube([[0, 3.35, 0], [0, 3.95, 0], [0.02, 4.15, 0]], [0.05, 0.06, 0.015], 6, 0xe8f4f6, G); }
+  D.cyl(0, 0, 0, 0.45, 1, 0.85, 8, iron, G); D.tube([[0, 0.45, 0], [0, 0.7, 0], [0, 1, 0], [0, 1.3, 0], [0, 1.5, 0]], [0.6, 0.36, 0.44, 0.24, 0.3], 12, iron, G); for (let i = 0; i < 4; i++) { const a = i * (Math.PI / 2); D.ball(Math.cos(a) * 0.62, 0.75, Math.sin(a) * 0.62, 0.17, 0.32, 0.17, 7, iron, G); }
+  const bowl = (y: number, r: number) => { D.cyl(0, 0, y, y + 0.26, r * 0.3, r, 24, iron, G, false); D.cyl(0, 0, y + 0.26, y + 0.36, r, r * 1.05, 24, iron, G, false); D.cyl(0, 0, y + 0.1, y + 0.3, r * 0.96, r * 0.96, 24, on ? 0x79b4bf : 0x1b1e1f, on ? M.POOL : 0); for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; D.ball(Math.cos(a) * r * 1.03, y + 0.33, Math.sin(a) * r * 1.03, 0.09, 0.07, 0.09, 6, iron, G); } };
+  bowl(1.45, 1.5); D.tube([[0, 1.75, 0], [0, 2, 0], [0, 2.3, 0], [0, 2.6, 0]], [0.3, 0.2, 0.26, 0.16], 10, iron, G); bowl(2.55, 0.8); D.tube([[0, 2.85, 0], [0, 3.05, 0], [0, 3.3, 0], [0, 3.45, 0]], [0.12, 0.2, 0.1, 0.05], 9, iron, G);
+  if (on) { for (let i = 0; i < 12; i++) jet(p, 1.56, 1.78, 1.95, 0.4, 0.02, (i / 12) * Math.PI * 2, 0.014); for (let i = 0; i < 8; i++) jet(p, 0.83, 2.88, 1.15, 1.78, 0.02, (i / 8) * Math.PI * 2 + 0.3, 0.02); for (let i = 0; i < 5; i++) jet(p, 0.02, 3.4, 0.5, 2.9, 0.45, (i / 5) * Math.PI * 2, 0.016); }
+  // Benches in a ring, looking at the water.
+  for (let i = 0; i < 8; i++) { const a = Math.PI / 8 + i * (Math.PI / 4), x = Math.cos(a) * 9.2, z = Math.sin(a) * 9.2; if (Math.abs(Math.cos(a)) < 0.45) continue; bench(p, x, z, Math.PI - a); }
+}
+/** Park bench of black iron and wooden slats, facing along its +x. */
+export function bench(p: Place, x: number, z: number, a: number, w = 1.8) {
+  const y = p.under(x, z); p.frame(x, y, z, a); const D = p.draw;
+  for (const s of [1, -1]) { D.box(0.02, 0.2, s * (w / 2 - 0.1), 0.46, 0.44, 0.06, 0x24282a, G, 'b'); D.beam([-0.2, 0.4, s * (w / 2 - 0.1)], [-0.32, 0.9, s * (w / 2 - 0.1)], 0.055, 0x24282a, G); D.beam([-0.2, 0.62, s * (w / 2 - 0.1)], [0.24, 0.62, s * (w / 2 - 0.1)], 0.045, 0x24282a, G); }
+  for (let i = 0; i < 4; i++) D.box(-0.15 + i * 0.12, 0.45, 0, 0.1, 0.04, w, 0x7a5a3a, M.BOARDS); for (let i = 0; i < 3; i++) D.box(-0.24 - i * 0.03, 0.58 + i * 0.14, 0, 0.035, 0.11, w, 0x7a5a3a, M.BOARDS);
+  p.bump(-0.34, 0.26, -w / 2, w / 2, 0, 0.5); p.frame();
 }
 
-/** The Nelson Algren fountain at the Polish Triangle: a plain round basin with one plume. */
+/** The Nelson Algren fountain at the Polish Triangle: one broad dark bowl that spills over all round into a basin lined with blue tiles. */
 export function algren(k: Kit) {
-  const p = k.at(-1425.2, 1824.5), D = p.draw;
-  basin(p, 2.6, 0.5, 0x8f8b85, 0x86bcc6);
-  D.cyl(0, 0, 0, 0.62, 0.55, 0.4, 12, 0x7e7a74, M.STONE); p.post(0, 0, 0.55, 0, 1);
-  for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + 0.4; p.board(1.5, 0.2, (c, W, H) => { box(c, 0, 0, W, H, '#8f8b85'); write(c, 'NELSON ALGREN', W / 2, H / 2, W * 0.94, H * 0.74, '#35322e', { font: 'Georgia, serif', weight: 700 }); }, Math.cos(a) * 2.79, 0.27, Math.sin(a) * 2.79, { a: -a, key: 'algren' }); }
-  if (warm()) { p.thin.tube([[0, 0.6, 0], [0, 1.5, 0], [0.01, 2.1, 0]], [0.1, 0.13, 0.02], 7, 0xe8f4f6, G); for (let i = 0; i < 10; i++) jet(p, 0.1, 1.7, 1.5, 0.35, 0.25, i * 0.63, 0.02); }
+  const p = k.at(-1425.2, 1824.5), D = p.draw, on = warm(), iron = 0x33322f;
+  D.cyl(0, 0, -0.3, 0.12, 3.6, 3.55, 28, 0xb3aa9a, M.CONCRETE); basin(p, 2.6, 0.5, 0xa39a8c, 0x6fa9c4);
+  for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2, b = ((i + 1) / 24) * Math.PI * 2, r = 2.41, P = (t: number, y: number) => [Math.cos(t) * r, y, Math.sin(t) * r]; D.quad(P(b, 0.05), P(a, 0.05), P(a, 0.52), P(b, 0.52), i % 2 ? 0x3a6f9a : 0x4f86ab, M.TILE, true); }
+  D.cyl(0, 0, 0, 0.3, 0.75, 0.62, 14, 0x8a8172, M.STONE); D.tube([[0, 0.3, 0], [0, 0.5, 0], [0, 0.72, 0], [0, 0.9, 0], [0, 1.3, 0], [0, 1.5, 0]], [0.3, 0.42, 0.42, 0.24, 0.24, 0.42], 12, iron, G); p.post(0, 0, 0.6, 0, 2);
+  D.cyl(0, 0, 1.45, 1.72, 0.45, 1.5, 26, iron, G, false); D.cyl(0, 0, 1.72, 1.86, 1.5, 1.56, 26, iron, G, false); D.cyl(0, 0, 1.6, 1.82, 1.5, 1.5, 26, on ? 0x79b4bf : 0x232220, on ? M.POOL : 0); for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2; D.ball(Math.cos(a) * 1.54, 1.79, Math.sin(a) * 1.54, 0.1, 0.08, 0.1, 6, iron, G); }
+  for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + 0.4; p.board(1.5, 0.2, (c, W, H) => { box(c, 0, 0, W, H, '#a39a8c'); write(c, 'NELSON ALGREN', W / 2, H / 2, W * 0.94, H * 0.74, '#35322e', { font: 'Georgia, serif', weight: 700 }); }, Math.cos(a) * 2.79, 0.27, Math.sin(a) * 2.79, { a: -a, key: 'algren' }); }
+  if (on) { for (let i = 0; i < 18; i++) jet(p, 1.58, 1.74, 1.78, 0.36, 0.01, ((i + 0.5) / 18) * Math.PI * 2, 0.011); p.thin.tube([[0, 1.8, 0], [0, 2.1, 0], [0.01, 2.3, 0]], [0.08, 0.09, 0.02], 7, 0xe8f4f6, G); }
 }
 
 /** The bronze on Augusta Boulevard, by a sculptor who had stepped in one too many. */
