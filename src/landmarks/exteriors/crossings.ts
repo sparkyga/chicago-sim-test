@@ -280,7 +280,13 @@ export function pave(k: Kit, w: Way, guard: Rail = parapet(0xc6bda9, 0.85)) {
     // Level across, just above whatever lies there already. The last row takes the camber of the street.
     let Y = Array.from({ length: n + 1 }, (_, i) => { const s = S[0][0] + t * reach * (i / n), [, a, b] = sec(s); let y = line(s); if (i && i < n) for (const d of [-0.6, 0, 0.6]) for (const c of COL) { const h = bare(s + d, a + (b - a) * c); if (h > y && h < line(s) + 0.3) y = h; } return y; });
     for (let r = 0; r < 2; r++) Y = Y.map((y, i) => (i && i < n ? Math.max(y, (Y[i - 1] + Y[i + 1]) / 2) : y));
-    const rows = Y.map((y, i) => { const s = S[0][0] + t * reach * (i / n), [lo, a, b, ro] = sec(s), O = COL.map((c) => a + (b - a) * c), f = Math.max(0, (i - n + 3) / 3), H = O.map((o) => { const h = f ? bare(s, o) : y; return y + (h < y + 0.35 && h > y - 0.9 ? (i === n ? h - y : Math.min(0, h - y) * f) : 0) + 0.018; }), side = (o: number, h: number) => (i === n ? Math.min(h + 0.25, Math.max(h - 1.4, ground(s, o))) : h + CURB_H); return { s, O, H, lo, ro, l: side(lo, H[0]), r: side(ro, H[6]) }; });
+    const rows = Y.map((y, i) => { const s = S[0][0] + t * reach * (i / n), [lo, a, b, ro] = sec(s), O = COL.map((c) => a + (b - a) * c), f = Math.max(0, (i - n + 3) / 3), H = O.map((o) => { const h = f ? bare(s, o) : y; return y + (h < y + 0.35 && h > y - 0.9 ? (i === n ? h - y : Math.min(0, h - y) * f) : 0) + 0.018; }); return { s, O, H, lo, ro, l: 0, r: 0 }; });
+    // Where another street joins from the side the road leans down to it, and the rows beside it halfway.
+    for (const [j, e, y] of [[0, -1, 'lo'], [6, 1, 'ro']] as const) {
+      const d = rows.map((r, i) => { const [x, z] = spot(w, r.s, r.O[j] + e * 0.8), q = W.surface(x, z), h = r.H[j] - q.y - 0.018; return i && Math.abs(r[y] - r.O[j]) < 0.4 && q.cls === C.STREET && h > 0 && h < 0.8 ? h : 0; });
+      rows.forEach((r, i) => { const h = Math.max(d[i], i && i < n ? Math.max(d[i - 1], d[i + 1]) / 2 : 0); [1, 0.6, 0.25].forEach((f, q) => (r.H[j - e * q] -= h * f)); });
+    }
+    rows.forEach((r, i) => { const side = (o: number, h: number) => (i === n ? Math.min(h + 0.25, Math.max(h - 1.4, ground(r.s, o))) : h + CURB_H); r.l = side(r.lo, r.H[0]); r.r = side(r.ro, r.H[6]); });
     for (let i = 0; i < n; i++) {
       const A = rows[i], B = rows[i + 1], p = (r: typeof A, j: number, up = 0) => top3(r.s, r.O[j], r.H[j] + up);
       for (let j = 0; j < 6; j++) { P.quad(p(A, j), p(A, j + 1), p(B, j + 1), p(B, j), C.STREET); k.floors.quad(p(A, j), p(A, j + 1), p(B, j + 1), p(B, j), 0.35, C.STREET); }

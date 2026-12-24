@@ -363,6 +363,7 @@ const LIGHT: [string, number[], number[]][] = [['damen', [6, 52, 98], [-6.4]], [
 export function crossings(g: Game) {
   for (const n of Object.keys(WAY)) claim(g, WAY[n], n === 'diversey' ? { to: 78 } : {}); // a footbridge joins Diversey at its east end
   // The road over each is a site of its own, so that no frame has to build it all.
+  g.world.clearing([[-668, 1838], [-662, 1838], [-662, 1841.5], [-668, 1841.5]], { trees: false, furniture: false, cars: false, raised: -1, beside: true }); // a scrap of curb in the crosswalk on Division
   for (const [n, w] of Object.entries(WAY)) if (w.ends) { const [x, z] = spot(w, long(w) / 2, 0); group(g, `${n}road`, x, z, 'chunk', (k) => pave(k, w, n === 'damen' ? parapet(0xc6bda9, 0.85, RED) : n === 'fullerton' || n === 'diversey' ? parapet(0xcabd9f, 0.8, 0x8a9396, 1.05) : undefined)); }
   for (const [n, S, O] of LIGHT) for (const s of S) for (const o of O) g.world.shine(...spot(WAY[n], s, o), n === 'east' ? 0.6 : 1);
   // The tender's houses are drawn whole, so the mapped ones go.
