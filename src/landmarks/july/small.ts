@@ -40,14 +40,14 @@ export class Dog {
   dispose() { const l = this.fauna?.guests, i = l?.indexOf(this.guest as never) ?? -1; if (i >= 0) l!.splice(i, 1); }
 }
 
-const KID = 0.66;
+const KID = 0.66, AHEAD = new THREE.Vector3(1, 0, 0);
 /** Eight years old: on a bike in July, on a sled in January, and on foot with a sparkler. */
 export class Kid {
   readonly p: Person; private turn = 0; private m = new THREE.Matrix4(); private n = new THREE.Matrix4(); private q = new THREE.Matrix4(); private crank = 0;
   constructor(private g: Game, cast: Cast, private things: Things, private winter: boolean) {
     this.p = cast.people.add({ x: SEAT.x, y: 0, z: SEAT.z, scale: KID, hidden: true, keen: true, phase: 0.37, folk: { skin: 0x9a6038, hair: 0x1f1a19, top: winter ? 0x8a5a3c : 0xb08a4a, low: 0x4f6178, accent: 0x7a3f4a, wear: winter ? WEAR.coat | WEAR.beanie : WEAR.shorts } });
   }
-  hide() { this.p.hidden = true; this.p.pose = null; this.p.over = null; this.p.mode = 'stand'; for (const k of ['bike', 'wheelF', 'wheelB', 'sled', 'spark1'] as const) this.things.hide(k); }
+  hide() { this.p.hidden = true; this.p.pose = null; this.p.over = null; this.p.mode = 'stand'; for (const k of ['bike', 'wheelF', 'wheelB', 'sled', 'rope', 'spark1'] as const) this.things.hide(k); }
   /** On the way at (x, z), looking along `yaw`, having come `s` metres. */
   ride(x: number, z: number, yaw: number, s: number, lean = 0) {
     const y = this.g.world.surface(x, z).y, p = this.p, T = this.things, a = yaw + PI / 2; p.hidden = false; p.x = x; p.y = y; p.z = z; p.yaw = yaw; p.motion = null;
@@ -56,6 +56,9 @@ export class Kid {
     this.m.makeRotationY(a).setPosition(x, y, z); this.n.makeRotationX(lean); this.m.multiply(this.n); T.set('bike', this.m);
     for (const [k, u] of [['wheelF', WHEELS.front], ['wheelB', WHEELS.back]] as const) { this.q.makeRotationZ(this.turn).setPosition(u, WHEELS.r, 0); this.q.premultiply(this.m); T.set(k, this.q); }
   }
+  /** The line from the sled to whoever pulls it. */
+  tow(x: number, y: number, z: number) { const p = this.p, a = p.yaw + PI / 2, A = this.a.set(p.x + 0.5 * cos(a), p.y + 0.16, p.z - 0.5 * sin(a)), d = this.b.set(x, y, z).sub(A), l = d.length(); this.things.set('rope', this.m.compose(A, this.turned.setFromUnitVectors(AHEAD, d.divideScalar(l || 1)), this.long.set(l, 1, 1))); }
+  private a = new THREE.Vector3(); private b = new THREE.Vector3(); private long = new THREE.Vector3(); private turned = new THREE.Quaternion();
   private cycling = (): Pose => {
     const k = 1 / KID, c = this.crank, foot = (s: number): [number, number, number] => [(-0.04 + 0.085 * cos(c + s)) * k, (0.23 - 0.085 * sin(c + s)) * k + ANKLE + 0.01, (s ? -0.075 : 0.075) * k];
     return { hip: [-0.2 * k, 0.64 * k + 0.09, 0], seat: true, lean: 0.36, look: -0.25 + 0.03 * sin(c), hands: [[0.155 * k, 0.785 * k, 0.2 * k], [0.155 * k, 0.785 * k, -0.2 * k]], bar: [[-0.45, 0, -1], [-0.45, 0, 1]], bend: [[-0.4, -0.5, 0.9], [-0.4, -0.5, -0.9]], grip: [0.85, 0.85], feet: [foot(0), foot(PI)], toe: [-0.15 + 0.2 * sin(c), -0.15 - 0.2 * sin(c)] };
@@ -82,7 +85,7 @@ export function smalls(S: Stage): Record<string, () => Small> {
       return { id: 'bike', long, tick: (t, dt) => {
         const x = X0 - V * t, e = 0.05, yaw = atan2(e * 2, -(z(x - e) - z(x + e))); if (x < X1) { kid.hide(); return; }
         kid.ride(x, z(x), yaw, V * t, 0.05 * sin(x * 0.45)); const n = Math.floor((V * t) / WHEELS.r / (PI / 3)); if (!winter && n !== last) { last = n; flap(near(x, z(x), 34)); }
-        if (winter) { dog.c.pace = V; const a = x - 2.3; dog.c.mind = null; dog.c.mood = 'stand'; dog.c.put(a, g.world.surface(a, z(a)).y, z(a), PI / 2); dog.c.live(dt); if ((slid -= dt) < 0) { slid = 0.3; audio.hiss(900, 0.6, 0.07 * near(x, z(x)), 0.45, 0, 0.12); } }
+        if (winter) { dog.c.pace = V; const a = x - 2.3; dog.c.mind = null; dog.c.mood = 'stand'; dog.c.put(a, g.world.surface(a, z(a)).y, z(a), PI / 2); dog.c.live(dt); kid.tow(a + 0.16, dog.c.y + 0.3, z(a)); if ((slid -= dt) < 0) { slid = 0.3; audio.hiss(900, 0.6, 0.07 * near(x, z(x)), 0.45, 0, 0.12); } }
         for (const q of awake()) { const d = q.p.x - x; if (d > -2.5 && d < 1.5) look(q, x, q.y + 0.9, z(x)); else if (q.p.look) q.p.look = null; }
       }, stop: () => { kid.hide(); rest(); if (winter) dog.sit(); } }; },
     /** Seven hundred metres away an organ asks something, and forty thousand people answer. */

@@ -146,7 +146,7 @@ export class Atmosphere {
           vec3 p = seed * size + vec3(uBlown.x, -sp * uTime, uBlown.y);
           if (snow > 0.5) p.xz += vec2(sin(uTime * 0.9 + seed.z * 40.0), cos(uTime * 0.7 + seed.x * 40.0)) * 0.35;
           p = mod(p - uCam, size) - size * 0.5 + uCam;
-          bool away = seed.y > uAmt || uPatch.z > 0.0 && inPatch(vec3(p.x, uPatchE.x, p.z)) > 0.0; // for all four corners together, or a flake on the edge of a patch is torn into a long line
+          bool away = seed.y > uAmt || uPatch.z > 0.0 && !(snow > 0.5 && uPatch.w > 1.5) && inPatch(vec3(p.x, uPatchE.x, p.z)) > 0.0; // nothing falls in there, but snow does in January; for all four corners together, or a flake on the edge of a patch is torn into a long line
           vec3 view = normalize(cameraPosition - p), dir = snow > 0.5 ? vec3(0.0, 1.0, 0.0) : normalize(-vel), side = normalize(cross(dir, view));
           float len = mix(0.55, 0.055, snow), w = mix(0.006, 0.026, snow), dist = distance(cameraPosition, p);
           if (snow > 0.5) dir = cross(view, side);

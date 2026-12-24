@@ -91,6 +91,8 @@ const chalk: Draw = (S) => {
   const X = 1.75, Z = 0.1, n = 14; for (let i = 0; i < n; i++) { const a = (i / n) * TAU, b = ((i + 1) / n) * TAU; l([X + cos(a) * 0.3, Z + sin(a) * 0.3], [X + cos(b) * 0.3, Z + sin(b) * 0.3], C[3], 0.018); if (i % 2) l([X + cos(a) * 0.38, Z + sin(a) * 0.38], [X + cos(a) * 0.55, Z + sin(a) * 0.55], C[3], 0.018); } l([X - 0.1, Z - 0.1], [X - 0.1, Z - 0.03], C[0], 0.02); l([X - 0.1, Z + 0.1], [X - 0.1, Z + 0.03], C[0], 0.02); l([X + 0.08, Z - 0.12], [X + 0.14, Z], C[1], 0.016); l([X + 0.14, Z], [X + 0.08, Z + 0.12], C[1], 0.016);
 };
 const sled: Draw = (S) => { for (const z of [0.17, -0.17]) S.tube([[-0.5, 0.03, z], [0.35, 0.03, z], [0.52, 0.1, z], [0.56, 0.2, z]], [0.012, 0.012, 0.012, 0.01], 6, 0xa7302a, M.GLOSS); for (const z of [0.15, 0.05, -0.05, -0.15]) S.box(-0.02, 0.15, z, 0.94, 0.016, 0.08, PALE, M.BOARDS); for (const x of [-0.36, 0, 0.32]) { S.box(x, 0.135, 0, 0.05, 0.02, 0.38, WOOD); for (const z of [0.17, -0.17]) S.box(x, 0.08, z, 0.03, 0.1, 0.012, 0xa7302a); } };
+/** One metre of clothesline, to be stretched. */
+const rope: Draw = (S) => { S.beam([0, 0, 0], [1, 0, 0], 0.012, 0xe9e2cf); };
 /** A small bicycle; the wheels and the crank turn by themselves elsewhere. */
 export const WHEELS = { r: 0.23, back: -0.36, front: 0.38, crank: [-0.04, 0.23] as const };
 const bike: Draw = (S) => {
@@ -135,7 +137,7 @@ const boot: Draw = (S) => { const c = 0x4a5a4a, d = 0x2a2624, y = -0.085; S.tube
 
 const LIST = {
   kitchen, piano, bar, plank, recliner, ironing, stroller,
-  chairA: folding(0x8a5a34), chairB: folding(0x55758a), chairC: folding(0x6d7f57), chairD: folding(0x8a5a34), cooler, grill, radio, deck, table, chalk, sled, bike, sprinkler, fountain, wheelF: wheel, wheelB: wheel,
+  chairA: folding(0x8a5a34), chairB: folding(0x55758a), chairC: folding(0x6d7f57), chairD: folding(0x8a5a34), cooler, grill, radio, deck, table, chalk, sled, rope, bike, sprinkler, fountain, wheelF: wheel, wheelB: wheel,
   plateL: plate(1), plateR: plate(0), plateE: plate(3), paddle, canE: tin(0xc9a24a), canB: tin(0x4a7f9a), mugE: mug(0x3f6f9a), mugB: mug(0xa84a34), mugK: mug(0x5f8a55), mugC: mug(0xd8a53c), fanL: fan, fanR: fan, tongs, forkL: fork, forkR: fork, spark1: sparkler, spark2: sparkler, bootR: boot, bootL: boot, baby: baby(0x7d6a58), hat: hatOn,
 } satisfies Record<string, Draw>;
 export type Item = keyof typeof LIST;

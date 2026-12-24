@@ -46,7 +46,7 @@ export class Cast {
     this.all = ROLES.map((role, i) => {
       const [x, z, a] = role.at, y = g.world.surface(x, z).y, h = habit(role.w), d = hypot(x - MIDDLE.x, z - MIDDLE.z);
       const wear = winter ? (role.folk.wear & ~(WEAR.shorts | WEAR.skirt | WEAR.barefoot | WEAR.cap)) | WEAR.coat | (i % 4 === 2 ? 0 : WEAR.beanie) | (role.w === 'eddie' ? WEAR.shorts : 0) : role.folk.wear;
-      const p = this.people.add({ x, y, z, yaw: a - PI / 2, mode: role.w === 'cooks' ? 'stand' : 'sit', seat: HIGH[role.w], scale: role.scale ?? 1, folk: { ...role.folk, top: winter ? role.coat : role.folk.top, wear }, phase: (i * 0.381 + 0.13) % 1, motion: h, hidden: true, keen: !lite || d < 20 });
+      const p = this.people.add({ x, y, z, yaw: a - PI / 2, mode: role.w === 'cooks' ? 'stand' : 'sit', seat: HIGH[role.w], scale: role.scale ?? 1, folk: { ...role.folk, top: winter ? role.coat : role.folk.top, wear }, phase: (i * 0.381 + 0.13) % 1, motion: h, hidden: true, keen: !lite || d < 20, simple: d > (lite ? 9 : 17) }); // nobody gets closer to them than the chair
       return { w: role.w, p, h, d, role, y, here: false, up: -1, folded: 0 };
     });
     this.eddie = this.all[this.all.length - 1];
