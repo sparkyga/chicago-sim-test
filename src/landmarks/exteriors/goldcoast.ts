@@ -1,6 +1,6 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
-import { arcade, corbels, fill, lancet, lantern, opening, Q, quoins, ring } from './arches';
+import { arcade, corbels, fill, lantern, opening, path, Q, ring } from './arches';
 import { person } from './figures';
 import { box, front, label, plinth, railing, SERIF, write, type Kit, type Place } from './kit';
 import { bar, flat, inset, pitched, skirt, stage, walls, type XZ } from './roofs';
@@ -14,36 +14,49 @@ function each(p: Place, R: XZ[], f: (D: Shape, l: number, i: number) => void) { 
 /** Stone rail on little pillars along z, its foot at y. */
 const balusters = (D: Shape, x: number, y: number, z0: number, z1: number, c: number, h = 0.85, step = 0.36) => { const n = Math.max(1, Math.round((z1 - z0) / step)), m = (z0 + z1) / 2, l = z1 - z0; D.box(x, y + 0.07, m, 0.3, 0.14, l, c); D.box(x, y + h, m, 0.34, 0.14, l, c); for (let i = 0; i < n; i++) D.cyl(x, z0 + (l * (i + 0.5)) / n, y + 0.14, y + h - 0.06, 0.09, 0.06, 6, c, 0, false); };
 
-/** The mansion on State Parkway: red brick over a stone ground floor, tall French windows, and a slate mansard with dormers. */
+/** The mansion on State Parkway, measured from a photo of its front: seven windows across, each in a stone strip that runs up through both main floors, a hipped slate roof with three brick dormers, and two tall chimneys. */
 export function playboy(k: Kit) {
-  const p = k.wall(1744.8, 1443.4, 1744.4, 1418.9), D = p.draw, st = 0xddd3bd, hi = 0xe9e1cf, brick = 0x9a5647, H = 13.6, L = 12.25, slate = 0x55606a;
-  // Skins over the mapped walls: the front, and as much of the sides as shows from the street.
-  const s1 = k.wall(1729.2, 1443.5, 1744.8, 1443.4, p.y), s2 = k.wall(1744.4, 1418.9, 1726.4, 1419.3, p.y);
-  for (const [q, l] of [[s1, 7.8], [s2, 9]] as [Place, number][]) { const E = q.frame().draw; skin(q, -l, l, -0.4, H, brick); E.box(0.12, 0.8, 0, 0.24, 2.6, l * 2, st, ST, 'k'); E.box(0.2, 4.6, 0, 0.34, 0.3, l * 2 + 0.2, hi, CUT, 'k'); E.box(0.25, H, 0, 0.6, 0.5, l * 2 + 0.3, hi, CUT); const n = Math.round(l / 2.3); for (let i = 0; i < n; i++) for (const [y, h] of [[1.3, 2.3], [5.6, 2.9], [10, 2]]) opening(E, 0.14, y, -l + (l * 2 * (i + 0.5)) / n, 1.15, h, { sill: st, on: (i + y) % 3 < 1, nx: 2 }); }
-  p.frame(); skin(p, -L, L, 4.6, H, brick);
-  // Ground floor of banded stone with arched windows.
-  D.box(0.16, 2.1, 0, 0.32, 5, 24.6, st, CUT, 'k'); for (let i = 0; i < 7; i++) D.box(0.33, 0.55 + i * 0.6, 0, 0.02, 0.05, 24.5, 0xb9ae97, 0, 'k'); D.box(0.3, 4.65, 0, 0.65, 0.34, 24.9, hi, CUT, 'k'); D.box(0.22, 0.2, 0, 0.44, 1.1, 24.7, 0xcabfa8, CUT, 'kb');
-  const cols = [10.2, 6.9, 3.6, 0, -3.6, -6.9, -10.2];
-  for (const z of cols) {
-    if (z) { D.box(0.36, 2.4, z, 0.1, 3.2, 1.75, hi, 0, 'k'); lancet(D, 0.42, 1.0, z, 1.35, 3, { trim: hi, band: 0.16, glass: 0x2b343b, code: Math.round(z) % 2 ? M.WINDOW : M.GLASS }); D.box(0.5, 4.15, z, 0.2, 0.4, 0.26, hi); }
-    // Main floor: French windows, each with a pediment and an iron rail.
-    D.box(0.2, 7.2, z, 0.16, 4.1, 1.95, st, CUT, 'k'); opening(D, 0.27, 5.55, z, 1.3, 3.2, { nx: 2, ny: 4, on: z === 3.6 || z === -10.2 || z === 0 }); D.box(0.36, 9.2, z, 0.5, 0.18, 2.3, hi); if (z % 2 && Math.abs(z) !== 3.6) D.box(0.3, 9.4, z, 0.3, 0.2, 1.6, hi); else D.quad([0.5, 9.29, z + 1.12], [0.5, 9.29, z - 1.12], [0.5, 9.85, z], [0.5, 9.85, z], hi);
-    if (z) { D.box(0.62, 5.25, z, 0.7, 0.16, 1.9, st, CUT); for (let i = 0; i <= 8; i++) D.box(0.93, 5.75, z - 0.85 + i * 0.2125, 0.03, 0.85, 0.03, IRON, 0, 'tb'); D.box(0.93, 6.2, z, 0.06, 0.05, 1.8, IRON); for (const s of [1, -1]) { D.box(0.62, 6.2, z + s * 0.87, 0.62, 0.05, 0.05, IRON); } }
-    D.box(0.19, 11.45, z, 0.12, 2.35, 1.65, st, CUT, 'k'); opening(D, 0.24, 10.45, z, 1.2, 2, { nx: 2, ny: 2, on: z === 6.9 }); D.box(0.24, 12.75, z, 0.26, 0.5, 0.3, hi);
+  const p = k.wall(1744.83, 1443.35, 1744.4, 1418.86), D = p.draw, st = 0xd9d2c1, hi = 0xe6dfcf, dim = 0xc4bcaa, brick = 0x9c5647, L = 12.25, slate = 0x7b7d84, F = 0x1f2224, AX = [9.76, 7.2, 4.65, 0, -4.65, -7.2, -9.76];
+  skin(p, -L, L, 3.6, 11.3, brick); D.box(0.1, 7.6, 0, 0.36, 7.6, 5.2, brick, B, 'k'); const s1 = k.wall(1729.24, 1443.54, 1744.83, 1443.35, p.y), s2 = k.wall(1744.4, 1418.86, 1726.39, 1419.3, p.y);
+  for (const [q, l] of [[s1, 7.8], [s2, 9]] as [Place, number][]) { const E = q.frame().draw; skin(q, -l, l, -0.4, 11.3, brick); E.box(0.12, 1.6, 0, 0.24, 4.2, l * 2, st, CUT, 'k'); E.box(0.2, 3.75, 0, 0.34, 0.2, l * 2 + 0.3, hi, CUT, 'k'); E.box(0.4, 11.5, 0, 0.8, 0.46, l * 2 + 0.6, hi, CUT); E.box(0.12, 12.05, 0, 0.34, 0.75, l * 2 + 0.1, st, CUT); const n = Math.round(l / 2.3); for (let i = 0; i < n; i++) { const z = -l + (l * 2 * (i + 0.5)) / n; for (const [y, h] of [[1.7, 1.35], [4.65, 2.1], [8.2, 1.9]]) opening(E, y < 3 ? 0.24 : 0.14, y, z, 1.1, h, { sill: st, frame: F, on: (i + y) % 3 < 1 }); } }
+  p.frame();
+  // Stone ground floor with small plain windows, a course of brick between two of stone.
+  D.box(0.14, 1.6, 0, 0.28, 4.1, L * 2, st, ST, 'k'); D.box(0.2, 0.2, 0, 0.4, 1.1, L * 2 + 0.1, dim, CUT, 'kb'); D.box(0.26, 3.75, 0, 0.44, 0.2, L * 2 + 0.2, hi, CUT, 'k'); D.box(0.2, 4.45, 0, 0.3, 0.2, L * 2 + 0.1, hi, CUT, 'k'); for (const z of AX) if (z) { opening(D, 0.28, 1.7, z, 1.0, 1.36, { frame: F, nx: 2, ny: 2, on: z === 4.65 }); D.box(0.31, 1.6, z, 0.12, 0.12, 1.2, hi, 0, 'k'); }
+  AX.forEach((z, i) => {
+    const x = z ? 0.14 : 0.28, P = (y: number, h: number, w: number, d: number, c = st) => D.box(x + d / 2, y + h / 2, z, d, h, w, c, CUT, 'k');
+    P(4.5, 6.3, 1.95, 0.1); for (const s of [1, -1]) D.box(x + 0.1, 7.65, z + s * 0.8, 0.12, 6.3, 0.32, hi, 0, 'k');
+    // Tall window, a panel with a garland, the upper window with plants in a box.
+    opening(D, x + 0.1, 4.65, z, 1.24, 2.15, { frame: F, nx: i % 2 ? 2 : 1, ny: 2, on: i === 1 || i === 4 }); opening(D, x + 0.1, 8.15, z, 1.24, 2.0, { frame: F, ny: 2, on: i === 3 || i === 6 });
+    P(6.95, 0.28, 1.95, 0.24, hi); P(7.3, 0.62, 1.2, 0.15); P(7.98, 0.14, 1.85, 0.26, hi); P(10.22, 0.34, 1.4, 0.18, hi); P(10.22, 0.46, 0.34, 0.26, hi); for (let j = 0; j < 5; j++) { const u = (j - 2) / 2; D.box(x + 0.17, 7.66 - (1 - u * u) * 0.16, z + u * 0.36, 0.05, 0.1, 0.14, hi, 0, 'k'); }
+    if (z) for (let j = 0; j < 5; j++) D.ball(x + 0.26, 8.32 + (j % 2) * 0.05, z - 0.5 + j * 0.25, 0.16, 0.15, 0.17, 6, j % 2 ? 0x55803f : 0x46703a, M.FOLIAGE);
+  });
+  // Frieze of brick and stone, a deep cornice, the attic with its urns.
+  for (const z of AX) D.box(0.26, 10.94, z, 0.3, 0.42, 1.5, st, CUT, 'k'); for (const z of [11.6, 8.5, 5.9, 2.35, 1.4, -1.4, -2.35, -5.9, -8.5, -11.6]) D.box(0.24, 10.94, z, 0.26, 0.42, 0.42, st, CUT, 'k'); D.box(0.24, 10.66, 0, 0.3, 0.12, L * 2 + 0.1, hi, 0, 'k');
+  D.box(0.42, 11.28, 0, 0.72, 0.2, L * 2 + 0.6, hi, CUT); for (let i = 0; i < 62; i++) D.box(0.72, 11.22, -12.3 + i * 0.4035, 0.16, 0.14, 0.18, hi, 0, 'k'); D.box(0.56, 11.52, 0, 1.14, 0.3, L * 2 + 1.4, hi, CUT); D.box(0.12, 12.05, 0, 0.44, 0.78, L * 2 + 0.1, st, CUT, 'b'); D.box(0.14, 12.42, 0, 0.56, 0.1, L * 2 + 0.2, hi, CUT); for (const z of [10.6, 5.2, 3.4, -3.4, -5.2, -10.6]) D.box(0.35, 12.02, z, 0.03, 0.44, 1.5, dim, 0, 'k');
+  for (const z of [8.7, 1.9, -1.9, -8.7]) { D.box(0.15, 12.55, z, 0.5, 0.26, 0.5, hi, CUT); D.tube([[0.15, 12.66, z], [0.15, 12.9, z], [0.15, 13.2, z], [0.15, 13.4, z], [0.15, 13.62, z]], [0.1, 0.12, 0.26, 0.2, 0.03], 9, st, CUT); } balusters(D, 0.36, 11.7, -1.1, 1.1, hi, 0.62, 0.24);
+  // The roof, hipped on all sides, with a dark band along its flat top.
+  const R = mine(p, [[1744.83, 1443.35], [1744.4, 1418.86], [1726.39, 1419.3], [1726.6, 1443.5]]); skirt(D, inset(R, 0.2), 12.35, 17.5, 5, slate, ROOF, 0x55585c); const T = inset(R, 5.2); T.forEach((q, i) => { const r = T[(i + 1) % 4]; bar(D, [q[0], 17.5, q[1]], [r[0], 17.5, r[1]], 0.3, 0x3d4347, G); }); p.block(inset(R, 2.4), 12, 15.2); p.block(inset(R, 5), 15, 17.5);
+  for (const z of [7.1, 0, -7.1]) {
+    D.box(-1.2, 13.7, z, 2.3, 2.7, 2.3, brick, B, 'b'); for (const s of [1, -1]) { D.box(-0.02, 13.6, z + s * 0.92, 0.14, 2.2, 0.36, st, CUT, 'k'); D.box(0.0, 14.62, z + s * 0.92, 0.24, 0.3, 0.46, hi); } D.box(-0.02, 14.6, z, 0.12, 0.44, 0.44, hi, 0, 'k'); opening(D, -0.05, 12.6, z, 1.15, 1.75, { frame: F, nx: 2, ny: 1, on: z > 5 });
+    D.box(-1.15, 14.95, z, 2.7, 0.24, 2.9, hi, CUT); pitched(D, [0.16, z], [-3.6, z], 1.45, 15.05, 15.85, slate, ROOF, { wall: st, wallCode: CUT }); for (const s of [1, -1]) bar(D, [0.2, 15.08, z + s * 1.5], [0.2, 15.95, z], 0.2, hi, CUT); D.disc(0.18, 15.36, z, 0.2, 10, hi);
   }
-  for (const s of [1, -1]) quoins(D, 0.14, 4.9, s * L, 8.3, -s as 1 | -1, st, { a: 0.95, b: 0.6, t: 0.5, d: 0.1 });
-  // Cornice on brackets, then the roof over the front range. The one behind is flat.
-  D.box(0.35, H + 0.05, 0, 0.95, 0.42, 25, hi, CUT); D.box(0.2, H - 0.45, 0, 0.4, 0.5, 24.7, st, CUT, 'k'); for (let i = 0; i < 40; i++) D.box(0.55, H - 0.3, -12 + i * 0.615, 0.4, 0.28, 0.22, hi, 0, 'k');
-  const R = ([[0.1, 12.2], [0.1, -12.2], [-9.5, -12.2], [-9.5, 12.2]] as XZ[]); skirt(D, inset(R, 0.15), H + 0.1, H + 3.7, 1.4, slate, ROOF, 0x6b7074); D.box(-0.95, H + 3.75, 0, 0.3, 0.2, 21.6, 0x5f7f6c, G);
-  for (const z of [-10.2, -5.1, 0, 5.1, 10.2]) { D.box(-0.75, H + 1.6, z, 1.6, 2.4, 1.6, st, CUT, 'b'); opening(D, 0.05, H + 0.75, z, 1, 1.55, { nx: 2, on: z === 5.1 }); pitched(D, [0.25, z], [-1.8, z], 1.02, H + 2.8, H + 3.55, slate, ROOF, { wall: st, over: 0.1 }); }
-  for (const z of [-11.4, 11.4]) { D.box(-4, H + 3.4, z, 2.2, 4.4, 0.95, brick, B, 'b'); D.box(-4, H + 5.6, z, 2.45, 0.24, 1.2, st, CUT); for (const e of [-0.6, 0, 0.6]) D.cyl(-4 + e, z, H + 5.7, H + 6.2, 0.17, 0.13, 8, 0xa3553a); }
-  // Portico: two pairs of columns, a balcony on top, and doors with a brass plate.
-  for (const s of [1, -1]) for (const z of [1.25, 1.85]) { p.column(1.7, s * z, 0.1, 3.75, 0.2, st, CUT, 12); D.box(1.7, 0.16, s * z, 0.52, 0.32, 0.52, hi); D.box(1.7, 3.8, s * z, 0.52, 0.2, 0.52, hi); }
-  D.box(1.1, 4.15, 0, 2, 0.6, 4.7, st, CUT); D.box(1.15, 4.5, 0, 2.3, 0.18, 5, hi); balusters(D, 2.0, 4.6, -2.3, 2.3, hi); for (const s of [1, -1]) { D.box(2.0, 5.1, s * 2.3, 0.36, 1.1, 0.36, hi); D.box(1.1, 5.45, s * 2.3, 1.7, 0.14, 0.24, hi); }
-  p.floor(0.2, -2.3, 2.1, 2.3, 0.16, 0xcabfa8, CUT, 0.4); D.box(0.36, 1.75, 0, 0.1, 3.1, 2, IRON, 0, 'k'); for (const s of [1, -1]) { D.box(0.43, 1.45, s * 0.46, 0.07, 2.4, 0.86, 0x2c3a32, 0, 'k'); for (const y of [0.95, 2]) D.box(0.475, y, s * 0.46, 0.03, 0.8, 0.6, 0x39493f, 0, 'k'); D.box(0.51, 1.4, s * 0.1, 0.05, 0.22, 0.06, 0xd9b45a, G); lantern(D, 0.4, 2.7, s * 1.35, 1); } D.box(0.42, 2.98, 0, 0.05, 0.5, 1.8, 0x5a4c30, M.WINDOW, 'k');
-  p.board(0.7, 0.3, (c, W, h) => { box(c, 0, 0, W, h, '#a8894a'); write(c, 'FLATS SINCE 1993', W / 2, h * 0.32, W * 0.86, h * 0.24, '#2b2416', { font: SERIF, weight: 700 }); write(c, 'The bell is for residents.', W / 2, h * 0.7, W * 0.84, h * 0.24, '#2b2416', { font: SERIF, weight: 700 }); }, 0.36, 1.7, -2.05, { px: 260 });
-  // Garden behind an iron fence.
-  railing(p, [[4.6, 12.6], [4.6, 2.2]], 1.6, IRON); railing(p, [[4.6, -2.2], [4.6, -12.6]], 1.6, IRON); for (const s of [1, -1]) { p.box(4.6, 0.9, s * 2.2, 0.65, 2.3, 0.65, brick, B, 'b'); D.box(4.6, 2.1, s * 2.2, 0.85, 0.18, 0.85, hi); D.ball(4.6, 2.45, s * 2.2, 0.27, 0.3, 0.27, 10, hi); for (let i = 0; i < 8; i++) D.ball(2.6, p.under(2.6, s * (3.4 + i * 1.15)) + 0.42, s * (3.4 + i * 1.15), 0.62, 0.55, 0.62, 8, i % 2 ? 0x4c7040 : 0x557a45, M.FOLIAGE); }
+  for (const z of [2.15, -2.15]) { D.box(-5.6, 17.4, z, 0.85, 5, 0.95, brick, B, 'b'); D.box(-5.6, 19.0, z, 1.0, 0.16, 1.1, st, CUT); D.box(-5.6, 19.95, z, 1.12, 0.3, 1.22, brick, B); D.box(-5.6, 20.2, z, 1.24, 0.2, 1.34, st, CUT); }
+  // Three balconies with iron rails and boxes of green, the middle one on the two columns of the door.
+  for (const z of [7.2, 0, -7.2]) {
+    const X = z ? 1.05 : 1.6, w = 3.2; D.box(X / 2 + 0.1, z ? 4.32 : 4.0, z, X, z ? 0.2 : 0.18, w, hi, CUT); const y = z ? 4.42 : 4.09; if (z) for (const s of [1, -1]) { D.box(0.5, 4.0, z + s * 1.4, 0.7, 0.44, 0.3, st, CUT); D.box(0.36, 3.6, z + s * 1.4, 0.36, 0.5, 0.26, st, CUT); }
+    for (let i = 0; i <= 16; i++) D.box(X + 0.04, y + 0.36, z - w / 2 + 0.05 + (i * (w - 0.1)) / 16, 0.03, 0.72, 0.03, IRON, 0, 'tb'); for (const e of [0.06, 0.52, 0.72]) { D.box(X + 0.04, y + e, z, 0.05, 0.04, w, IRON); for (const s of [1, -1]) D.box(X / 2 + 0.1, y + e, z + s * (w / 2 - 0.03), X, 0.04, 0.04, IRON); } for (let i = 0; i < 9; i++) D.ball(X - 0.18, y + 0.3 + (i % 3) * 0.06, z - 1.35 + i * 0.34, 0.2, 0.26, 0.22, 6, i % 2 ? 0x4c7a3d : 0x3f6a36, M.FOLIAGE);
+  }
+  for (const s of [1, -1]) { D.box(1.2, 0.92, s * 1.32, 0.5, 0.2, 0.5, hi, CUT); p.column(1.2, s * 1.32, 0.95, 3.45, 0.2, st, CUT, 14); D.box(1.2, 3.52, s * 1.32, 0.5, 0.16, 0.5, hi); D.box(0.36, 2.2, s * 1.32, 0.2, 2.6, 0.42, st, CUT, 'k'); } D.box(0.85, 3.76, 0, 1.6, 0.34, 3.3, st, CUT); D.box(0.3, 2.1, 0, 0.1, 2.8, 2.1, hi, CUT, 'k');
+  D.box(0.34, 1.98, 0, 0.08, 2.2, 1.56, F, 0, 'k'); for (const s of [1, -1]) { D.box(0.4, 1.95, s * 0.38, 0.05, 1.95, 0.66, 0x2c3338, G, 'k'); D.box(0.43, 2.0, s * 0.38, 0.03, 1.5, 0.42, 0x4a4438, M.WINDOW, 'k'); D.box(0.46, 1.8, s * 0.08, 0.04, 0.34, 0.04, 0xd9b45a, G); lantern(D, 0.4, 2.7, s * 0.86, 0.75); }
+  p.floor(0, -1.7, 1.6, 1.7, 0.86, dim, CUT, 1.1); p.stairs(3.1, 0, 0, 1.6, 0.86, 0, 2.5, dim, CUT); for (const s of [1, -1]) { p.box(2.35, 0.4, s * 1.45, 1.5, 1.1, 0.32, st, CUT, 'b'); D.tube([[2.9, 0.95, s * 1.45], [2.9, 1.15, s * 1.45], [2.9, 1.4, s * 1.45]], [0.1, 0.12, 0.3], 10, hi, CUT); for (let i = 0; i < 6; i++) D.ball(2.9 + Math.cos(i) * 0.16, 1.5 + (i % 2) * 0.1, s * 1.45 + Math.sin(i) * 0.16, 0.13, 0.13, 0.13, 6, [0xd9627a, 0x5d8a44, 0xe9b23f][i % 3], M.FOLIAGE); }
+  for (const z of [12.0, 2.75, -2.75, -12.0]) { D.box(0.42, 7.4, z, 0.14, 7.6, 0.14, 0x3a3836, G); D.box(0.44, 10.7, z, 0.26, 0.4, 0.3, 0x3a3836, G); }
+  p.board(0.7, 0.3, (c, W, h) => { box(c, 0, 0, W, h, '#a8894a'); write(c, 'FLATS SINCE 1993', W / 2, h * 0.32, W * 0.86, h * 0.24, '#2b2416', { font: SERIF, weight: 700 }); write(c, 'The bell is for residents.', W / 2, h * 0.7, W * 0.84, h * 0.24, '#2b2416', { font: SERIF, weight: 700 }); }, 0.3, 2.0, -2.25, { px: 260 });
+  D.beam([0.3, 2.5, 2.2], [1.5, 3.5, 2.2], 0.05, 0xe9e4d8); p.board(1.2, 0.72, (c, W, h) => { for (let i = 0; i < 13; i++) box(c, 0, (h * i) / 13, W, h / 13 + 1, i % 2 ? '#f4f1e8' : '#b22234'); box(c, 0, 0, W * 0.42, h * 0.54, '#2f3a66'); c.fillStyle = '#f4f1e8'; for (let i = 0; i < 20; i++) c.fillRect(W * (0.04 + (i % 5) * 0.078), h * (0.07 + Math.floor(i / 5) * 0.125), 3, 3); }, 1.18, 2.72, 2.2, { a: -Q, both: true, px: 90, key: 'usflag' });
+  path(p, 3.0, 6.2, -1.3, 1.3, 0xb98a74, B);
+  // Garden behind the iron fence: clipped bushes, a red maple, tulips, an open gate between two iron posts.
+  const X = 4.6; for (const s of [1, -1]) { railing(p, [[X, s * 12.6], [X, s * 2.0]], 1.65, IRON); const y = p.under(X, s * 1.85); for (const [a, b] of [[0.2, 0.2], [0.2, -0.2], [-0.2, 0.2], [-0.2, -0.2]]) D.box(X + a, y + 1.05, s * 1.85 + b, 0.05, 2.1, 0.05, IRON); for (let i = 0; i < 6; i++) D.box(X, y + 0.3 + i * 0.34, s * 1.85, 0.42, 0.04, 0.42, IRON); D.box(X, y + 2.16, s * 1.85, 0.54, 0.08, 0.54, IRON); D.ball(X, y + 2.36, s * 1.85, 0.14, 0.18, 0.14, 8, IRON); p.post(X, s * 1.85, 0.26, y, y + 2.2); railing(p, [[X, s * 1.6], [X - 1.4, s * 1.75]], 1.5, IRON);
+    for (let i = 0; i < 7; i++) { const z = s * (3.3 + i * 1.4), g = p.under(2.6, z); D.ball(2.7 + (i % 2) * 0.5, g + 0.42, z, 0.75, 0.62, 0.78, 9, i % 2 ? 0x6f9a45 : 0x5c8a42, M.FOLIAGE); } for (let i = 0; i < 16; i++) { const z = s * (2.7 + i * 0.6); D.ball(X - 0.55, p.under(X - 0.55, z) + 0.26, z, 0.1, 0.13, 0.1, 5, i % 3 ? 0xe8923a : 0xd9503c, M.FOLIAGE); } }
+  const m = p.under(2.4, 7.6); D.tube([[2.4, m - 0.1, 7.6], [2.45, m + 0.9, 7.5], [2.35, m + 1.6, 7.3]], [0.09, 0.07, 0.04], 6, 0x5a4236); for (const [x, y, z, r] of [[2.4, 2.1, 7.4, 0.95], [2.7, 1.7, 8.4, 0.75], [2.2, 1.75, 6.5, 0.8], [2.6, 2.6, 7.8, 0.6]]) D.ball(x, m + y, z, r, r * 0.55, r, 8, 0xb4506a, M.FOLIAGE); p.post(2.4, 7.6, 0.15, m, m + 2);
 }
 
 /** The Archbishop's House: orange brick with bands of pale stone on a stone cellar, copper gutters, a porch of three arches for carriages, and exactly nineteen chimneys. */

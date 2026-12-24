@@ -1,7 +1,9 @@
 import { M } from '../../game/art';
 import { Shape } from '../../world/build/shape';
 import { box, label, SERIF, write, type Kit, type Place } from './kit';
+import { path } from './arches';
 import { clocks } from './clock';
+import { floods, type Pool } from './floods';
 import { band, bar, cross, flat, pitched, roofed, square, stage, walls, type XZ } from './roofs';
 import { michaelFront, michaelStages, michaelTower, brick as michaelBrick } from './stmichael';
 import { light, rose, sash } from './windows';
@@ -128,14 +130,16 @@ export function stMichael(k: Kit) {
   roofed(p, [0, 0], [-63, 0], 13.3, 18.7, 30, SLATE, ROOF, { wall: b, wallCode: B, hipA: 7 }); core(D, -62.4, -1.5, 12.7, 18.3); core(D, -62.4, -7, 6, 24);
   for (const s of [1, -1]) D.box(-31.6, 18.55, s * 13.45, 63, 0.6, 0.6, st, CUT);
   bar(D, [-63.1, 18.7, 13.6], [-63.1, 30.35, 0], 0.7, st, CUT); bar(D, [-63.1, 18.7, -13.6], [-63.1, 30.35, 0], 0.7, st, CUT);
-  michaelFront(p);
+  michaelFront(p); path(p, 2.7, 5, -13.4, 13.4, 0xc9c1b0, CUT, 0.09); path(p, -0.9, 5, 13.4, 23, 0xc9c1b0, CUT, 0.09); D.box(3.25, 0.05, 0, 1.0, 0.26, 25.9, 0xc3bcae, CUT, 'b');
+  // Lanterns over the doors, and floodlights that wash the front, the archangel and the tower.
+  floods(k, p, [...[0, 9.1, -9.1].flatMap((z): Pool[] => [{ x: 3.5, y: 2.6, z, w: z ? 4 : 5.4, h: 4.6, c: 0x7a5c34 }, { x: 3.3, y: z ? 6.6 : 7.6, z, w: z ? 6 : 8, h: 6, round: true, c: 0x3a2a1c }]), { x: 1.7, y: 16, z: 0, w: 17, h: 24, up: true, c: 0x5c4028 }, { x: 1.7, y: 14.5, z: 9.1, w: 8, h: 14, up: true, c: 0x4a3420 }, { x: 1.7, y: 14.5, z: -9.1, w: 8, h: 14, up: true, c: 0x4a3420 }, { x: 0.1, y: 21, z: 18.2, w: 8.8, h: 28, up: true, c: 0x5c4028 }, { x: -1.0, y: 41, z: 18.2, w: 6.6, h: 13, up: true, c: 0x6a4c30 }, { x: -5.5, y: 21, z: 23.9, w: 8.8, h: 28, a: -Q, up: true, c: 0x5c4028 }, { x: -5.5, y: 41, z: 22.9, w: 6.6, h: 13, a: -Q, up: true, c: 0x6a4c30 }]);
   foot(p, -63, 2.75, -13.3, 13.3); foot(p, -10.1, -0.9, 13.6, 22.8, 0.25);
   // Seven bays down each side. The tower takes the first one on the east.
   const xs = span(-1.5, -62, 8);
   sides(p, 13.3, xs, (E, i, s) => { if (s > 0 && (i < 2 || i > 6)) return; light(E, 0, 5.6, 0, 2.5, 10, { trim: st, tone: i }); });
   sides(p, 13.3, xs.slice(1).map((x) => x + 3.78), (_, i, s) => { if (s > 0 && (i < 1 || i > 5)) return; pier(p, 0, 0, 1.3, 1.7, 16.6, b, B, st); });
   // The tower's foot, and its openings and clocks, which are too fine for the view from afar.
-  p.box(-5.5, 4, 18.2, 9.2, 8.6, 9.2, b, B, 'tb'); D.box(-5.5, 0.4, 18.2, 9.7, 1.4, 9.7, st, CUT, 'b'); p.block(rect(-10.1, -0.9, 13.6, 22.8), 8, 55); p.block(rect(-7.6, -3.4, 16.1, 20.3), 55, 68); p.post(-5.5, 18.2, 0.9, 68, 88);
+  p.box(-5.5, 4, 18.2, 9.2, 8.6, 9.2, b, B, 'tb'); D.box(-5.5, 0.4, 18.2, 9.7, 1.4, 9.7, st, CUT, 'b'); p.block(rect(-10.1, -0.9, 13.6, 22.8), 8, 47.5); p.block(rect(-7.6, -3.4, 16.1, 20.3), 50, 68); p.post(-5.5, 18.2, 0.9, 68, 88);
   clocks(k, michaelStages(p));
   // The priests' house behind.
   const R: XZ[] = [[750.4, 868.6], [750.8, 888.8], [766.3, 888.5], [766, 872.9], [783.3, 872.6], [783.2, 865.6], [787, 865.5], [786.8, 855.7], [787.8, 855.7], [787.5, 841.5], [780, 841.6], [780.3, 859], [776.9, 859.1], [777, 868.6]];

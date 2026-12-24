@@ -1,6 +1,6 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
-import type { Place } from './kit';
+import type { Kit, Place } from './kit';
 import type { XZ } from './roofs';
 
 export const Q = Math.PI / 2;
@@ -71,3 +71,12 @@ export function opening(D: Shape, x: number, y: number, z: number, w: number, h:
 }
 /** Paving along the foot of a wall that faces +x, `d` metres deep. Between many a sidewalk and its houses the map has a strip of grass. */
 export function apron(p: Place, z0: number, z1: number, d: number, c = 0xcdc5b4) { const n = Math.max(1, Math.round((z1 - z0) / 2)), P = (x: number, i: number) => { const z = z0 + ((z1 - z0) * i) / n; return [x, p.under(Math.max(0.3, x), z) + 0.025, z]; }; for (let i = 0; i < n; i++) p.draw.quad(P(-0.05, i + 1), P(d, i + 1), P(d, i), P(-0.05, i), c, M.CONCRETE); }
+/** A walk laid on the ground straight out from a wall that faces +x, from x0 to x1. `up` is how far it lies over the ground: grass at the foot of a building needs more than a street. */
+export function path(p: Place, x0: number, x1: number, z0: number, z1: number, c = 0xcdc5b4, code: number = M.CONCRETE, up = 0.03) { const n = Math.max(1, Math.round(x1 - x0)), P = (i: number, z: number) => { const x = x0 + ((x1 - x0) * i) / n; return [x, p.under(x, z) + up, z]; }; for (let i = 0; i < n; i++) p.draw.quad(P(i, z1), P(i + 1, z1), P(i + 1, z0), P(i, z0), c, code); }
+/** Paved ground between four corners in world [x, z], in order round the edge. It follows the ground in cells of about a metre and a half. */
+export function pave(k: Kit, [a, b, c, d]: [number, number][], color = 0xcdc5b4, code: number = M.CONCRETE) {
+  const p = k.at(a[0], a[1], 0, k.y), l = (q: number[], r: number[]) => Math.max(1, Math.round(Math.hypot(r[0] - q[0], r[1] - q[1]) / 1.5)), n = Math.max(l(a, b), l(d, c)), m = Math.max(l(a, d), l(b, c));
+  const P = (i: number, j: number) => { const u = i / n, v = j / m, q = [0, 1].map((e) => (a[e] * (1 - u) + b[e] * u) * (1 - v) + (d[e] * (1 - u) + c[e] * u) * v); return [q[0] - a[0], k.ground(q[0], q[1]) - k.y + 0.03, q[1] - a[1]]; };
+  // Face up whichever way round the corners were given: a sheet that faces down throws its shadow on itself.
+  const up = (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0]) > 0; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const q = [P(i, j), P(i, j + 1), P(i + 1, j + 1), P(i + 1, j)]; if (!up) q.reverse(); p.draw.quad(q[0], q[1], q[2], q[3], color, code); }
+}
