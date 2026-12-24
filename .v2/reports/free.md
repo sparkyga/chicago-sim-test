@@ -25,7 +25,7 @@ The same tool for all three (`tests/tools/sweep.mjs`): every level to stand on i
 - **Walkers**: 6,000 sent home from anywhere, all get there, 10 seconds each on the way. 262 had to look around for the way for a moment.
 - **Boats**: 1,595 called along every shore on the merged map, rammed into the nearest wall, left, boarded, driven off: 14 times none came because there was no room to get away, 1,578 trips. One jet ski was still on its way when the time was up, all others got away; six stood still for 4 to 8 seconds on the way.
 - **Land vehicles and aircraft**: 1,080 random places in three runs, driven into whatever is there. All can be moved and left. About one trip in fifteen is not finished by the simple driver of the test in a narrow yard; put back at the spot, each of the worst ones drives off.
-- **Zoo**: every fence pushed at from outside, 1,534 places, six ways each: nobody gets in. Nobody climbs out of the scoreboard room, and there is no room behind the treasure door.
+- **Zoo**: every fence pushed at from outside, 1,517 places, six ways each: nobody gets in. Nobody climbs out of the scoreboard room, and there is no room behind the treasure door.
 
 ## What is there now
 

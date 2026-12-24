@@ -92,7 +92,9 @@ function look(W: World, x: number, y: number, z: number, dx: number, dz: number,
   // In a slot hardly wider than the body the walls on both sides push too, and say nothing about the one in front. Is there one, and which way does it face? Otherwise one only brushes along.
   const f = W.collision.resolve(cx + dx * (R + 0.05), cz + dz * (R + 0.05), y + low, y + TALL, 0.05, 0), l = Math.hypot(f.hx, f.hz);
   if (!f.n) return side ? false : null;
-  return (l > 0.5 ? go(-f.hx / l, -f.hz / l) : null) ?? (side ? go(dx, dz) : null);
+  // Behind a thin fence the probe is pushed onward, so the sign of that push says nothing.
+  const m = f.hx * dx + f.hz * dz > 0 ? 1 / l : -1 / l;
+  return (l > 0.5 ? go(f.hx * m, f.hz * m) : null) ?? (side ? go(dx, dz) : null);
 }
 
 /** Does the ground or a deck rise in front of the body? It is no solid thing, so the body itself does not feel it. */
