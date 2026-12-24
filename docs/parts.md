@@ -59,7 +59,7 @@ A steeple has to be seen from far: give its group a radius of 500 or more, and s
 | `sprayPool(p, o)` | hoops, mushroom, nozzles; water from spring to autumn | `r`, `seed` |
 | `drinkingFountain(p)`, `bikeRack(p, { n })` | small things | |
 
-Playgrounds nobody has built by hand stand in the list `LOTS` in `src/landmarks/hoods/playlots.ts`. Whoever makes a better one for such a place takes its line out; the suite `playlots` says when two stand on the same patch.
+Playgrounds nobody has built by hand stand in the list `LOTS` in `src/landmarks/hoods/playgrounds.ts`. Whoever makes a better one for such a place takes its line out; the suite `playgrounds` says when two stand on the same patch.
 
 ## Streets
 
