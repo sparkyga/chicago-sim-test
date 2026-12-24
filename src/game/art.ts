@@ -27,6 +27,8 @@ export const M = {
   CORRUGATED: 29, LOUVER: 30, CHECKER: 31,
   /** Small pools and fountains. */ POOL: 32,
   FOLIAGE: 34, SHINGLE: 35, ROCK: 36, MOWN: 37,
+  /** Square wire mesh, see-through like CHAINLINK. */ MESH: 38,
+  /** Boards along z where BOARDS run along x. */ PLANKS: 39,
 } as const;
 
 export function solid(S: Shape, both = false) {

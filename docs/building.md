@@ -70,7 +70,7 @@ export function kiosk(g: Game) {
 
 ### Surfaces
 
-`M` in `src/game/art.ts` is the last argument of drawing calls: BRICK, STONE, BOARDS, CONCRETE, TILE, IVY (follows the season), FABRIC, CHAINLINK (use `solid(S, true)`), CORRUGATED, LOUVER, CHECKER, POOL, FOLIAGE, SHINGLE, ROCK, MOWN; LAMP and SIGN glow at night, LIT is bright at any hour, GLASS is dark reflecting glass, GLOSS is shiny. `PANE` is the shared see-through glass material. `sign()`, `paint()` and `panel()` make lettering and artwork.
+`M` in `src/game/art.ts` is the last argument of drawing calls: BRICK, STONE, BOARDS, CONCRETE, TILE, IVY (follows the season), FABRIC, CHAINLINK (use `solid(S, true)`), CORRUGATED, LOUVER, CHECKER, POOL, FOLIAGE, SHINGLE, ROCK, MOWN, MESH (square wire, see-through like CHAINLINK), PLANKS (boards along z, BOARDS run along x); LAMP and SIGN glow at night, LIT is bright at any hour, GLASS is dark reflecting glass, GLOSS is shiny. `PANE` is the shared see-through glass material. `sign()`, `paint()` and `panel()` make lettering and artwork.
 
 ### Light indoors
 
