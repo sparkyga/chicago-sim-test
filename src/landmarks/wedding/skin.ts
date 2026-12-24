@@ -10,7 +10,7 @@ export const CANDLES = /* glsl */ `
 uniform vec4 uCand[5]; uniform float uDim, uCold;
 const vec3 WARM = vec3(1.0, 0.56, 0.24);
 vec3 candle(vec4 l, vec3 p, vec3 n, float wrap, float r) { vec3 d = l.xyz - p; float q = dot(d, d); return WARM * l.w / (q + r) * max(0.0, (dot(n, d) / sqrt(q + 1e-6) + wrap) / (1.0 + wrap)); }
-vec3 candles(vec3 p, vec3 n, float wrap) { vec3 s = vec3(0.0); for (int i = 0; i < 5; i++) if (uCand[i].w > 0.0) s += candle(uCand[i], p, n, wrap, 0.012); return s; }
+vec3 candles(vec3 p, vec3 n, float wrap) { vec3 s = vec3(0.0); for (int i = 0; i < 5; i++) if (uCand[i].w > 0.0) s += candle(uCand[i], p, n, wrap, 0.022); return s; }
 `;
 
 const HEAD = /* glsl */ `
@@ -45,7 +45,7 @@ export function skinMaterial(table: THREE.DataTexture) {
       else if (k == 7) { rim = 1.5; c *= 0.6; }
       else if (k == 8) shine = 0.35;
       vec3 lit = c * candles(vAt, n, wrap); if (vOwn.w > 0.0) lit += c * candle(vOwn, vAt, n, wrap, 0.0035);
-      for (int i = 0; i < 6; i++) { vec4 L = i < 5 ? uCand[i] : vOwn; if (L.w <= 0.0) continue; vec3 d = L.xyz - vAt; float q = dot(d, d) + (i < 5 ? 0.012 : 0.0035); d = normalize(d);
+      for (int i = 0; i < 6; i++) { vec4 L = i < 5 ? uCand[i] : vOwn; if (L.w <= 0.0) continue; vec3 d = L.xyz - vAt; float q = dot(d, d) + (i < 5 ? 0.022 : 0.0035); d = normalize(d);
         if (shine > 0.0) lit += WARM * min(L.w / q, 2.2) * shine * pow(max(dot(reflect(-V, n), d), 0.0), sharp) * (k == 4 ? c * 3.0 : vec3(1.0));
         if (rim > 0.0) lit += (c * 0.8 + 0.05) * WARM * min(L.w / q, 3.0) * rim * pow(graze, 2.5) * max(0.0, 0.45 - 0.75 * dot(d, V)) * 1.5;
         lit += thin * WARM * min(L.w / q, 3.0) * max(0.0, 0.15 - dot(n, d) * 0.85);

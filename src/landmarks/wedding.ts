@@ -81,7 +81,7 @@ export function wedding(g: Game & { animals?: Fauna }) {
       if (stage && t >= 0) {
         if (scared >= 0) { scared += dt; stage.frozen = scared; if (scared > 3) { clear(); return; } }
         tick += dt; stage.set(t, seated ? dt : 0, tick); if (seated) sound.play(t, false); const lit = scared >= 0 ? 1 - ease(scared, 0.2, 0.4) : 1 - during(t, T.eyes, T.light + 0.9, 0.05, 1.2), all = lit * ease(t, 1, 6) * (1 - ease(t, T.leave + 5, T.shoe));
-        if (room) room.level = 0.11 * all * (1 + 0.05 * sin(tick * 7)); SHRINE.dark = scared >= 0 ? 0 : 1 - lit;
+        if (room) room.level = 0.11 * all * (1 + 0.05 * sin(tick * 7)); SHRINE.dark = scared >= 0 ? 0 : 1;
       }
     }, dispose: () => { if (t >= 0) clear(); made.drop(); mail = null; home = null; room = null; } };
   } });

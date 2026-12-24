@@ -49,7 +49,7 @@ export class Cloths {
   private static R = 30; private static L = 14; private static W = 6;
   constructor(skin: Skin) {
     const { R, L, W } = Cloths, F = new Flesh(), b = only(BONE.one), I: number[] = [], grid = (a: number, w: number, l: number) => { for (let i = 0; i < l; i++) for (let j = 0; j < w; j++) { const p = a + i * (w + 1) + j, q = p + w + 1; I.push(p, p + 1, q, p + 1, q + 1, q); } };
-    for (let i = 0; i <= R; i++) for (const e of [0, 1, 2, 3]) F.corner([0, 0, 0], [0, 1, 0], e === 0 || e === 3 ? 0xd9a83c : 0xc8202e, CLOTH, b); grid(0, 3, R);
+    for (let i = 0; i <= R; i++) for (const e of [0, 1, 2, 3]) F.corner([0, 0, 0], [0, 1, 0], e === 0 || e === 3 ? 0xd9a83c : 0xc8202e, CLOTH, b); grid(0, 3, R); for (let i = 0; i < I.length; i += 3) [I[i + 1], I[i + 2]] = [I[i + 2], I[i + 1]];
     for (const s of [0, 1]) { const a = F.v; for (let i = 0; i <= L; i++) for (let j = 0; j <= W; j++) F.corner([0, 0, 0], [0, 1, 0], s ? 0xe6dfd3 : i === L || j === 0 || j === W ? 0xf6dfe4 : 0xfbf7ef, PAPER, b); const k = I.length; grid(a, W, L); if (s) for (let i = k; i < I.length; i += 3) [I[i + 1], I[i + 2]] = [I[i + 2], I[i + 1]]; }
     F.idx = I; this.pos = new Float32Array(F.pos); this.nrm = new Float32Array(F.nrm); const g = this.g;
     g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(this.nrm, 3)); g.setAttribute('pcol', new THREE.BufferAttribute(new Uint8Array(F.col), 4, true)); g.setAttribute('hang', new THREE.BufferAttribute(new Float32Array(F.hang), 3)); g.setIndex(I);
@@ -68,7 +68,7 @@ export class Cloths {
 
 /** The print from very near: how deep it is, painted as a height. Everything in centimetres around the middle, the nose at +x. */
 function dent() {
-  const c = document.createElement('canvas'), N = 512, U = N / 44; c.width = c.height = N; const x = c.getContext('2d')!; x.fillStyle = '#000'; x.fillRect(0, 0, N, N); x.translate(N / 2, N / 2); x.scale(U, U); x.lineCap = x.lineJoin = 'round';
+  const c = document.createElement('canvas'), N = 512, U = N / 44; c.width = c.height = N; const x = c.getContext('2d')!; x.fillStyle = '#000'; x.fillRect(0, 0, N, N); x.translate(N / 2, N / 2); x.scale(U * 0.9, U); x.lineCap = x.lineJoin = 'round';
   const k = SIZE[0], shape = (more: number, col: string) => {
     x.strokeStyle = x.fillStyle = col; const oval = (a: number, b: number, w: number, h: number) => { x.beginPath(); x.ellipse(a, b, w + more, h + more, 0, 0, 7); x.fill(); }, line = (w: number, ...p: number[]) => { x.lineWidth = (w + more) * 2; x.beginPath(); x.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) x.lineTo(p[i], p[i + 1]); x.stroke(); };
     oval(-1.2 * k, 0, 5.4 * k, 3.1 * k); oval(3.6 * k, 0, 3.6 * k, 2.3 * k); oval(8.6 * k, 0, 2.7 * k, 2.0 * k); x.beginPath(); x.moveTo(9 * k, -1.8 * k - more); x.quadraticCurveTo(13.0 * k, -0.7 * k, 13.2 * k + more, 0); x.quadraticCurveTo(13.0 * k, 0.7 * k, 9 * k, 1.8 * k + more); x.fill();
@@ -91,12 +91,12 @@ export function slab(level: (x: number, z: number) => number, [x0, z0, x1, z1]: 
     color: /* glsl */ `vec2 p = vAt.xz; float px = max(fwidth(p.x), fwidth(p.y)), fine = 1.0 - smoothstep(0.0012, 0.006, px), h = deep(p), e = 0.0016;
       vec2 dd = vec2(deep(p + vec2(e, 0.0)) - deep(p - vec2(e, 0.0)), deep(p + vec2(0.0, e)) - deep(p - vec2(0.0, e))) * 0.0075 / (2.0 * e);
       float g0 = grit(p), b = 0.0009; vec2 gg = vec2(grit(p + vec2(b, 0.0)) - g0, grit(p + vec2(0.0, b)) - g0) * 0.9 * fine;
-      float crack = abs(vnoise(p * 2.3 + 4.0) * 0.62 + vnoise(p * 9.0) * 0.26 + vnoise(p * 40.0) * 0.12 - 0.47), line = (1.0 - smoothstep(0.0, 0.006 + px, crack)) * smoothstep(0.42, 0.62, vnoise(p * 1.1 + 9.0));
+      float crack = abs(p.x * 0.55 + p.y * 0.35 + 0.42 + 0.16 * (vnoise(p * 3.1 + 4.0) - 0.5) + 0.05 * (vnoise(p * 17.0) - 0.5) + 0.012 * (vnoise(p * 90.0) - 0.5)), line = (1.0 - smoothstep(0.0006, 0.0022 + px, crack)) * smoothstep(0.25, 0.6, vnoise(p * 5.0 + 9.0));
       n = normalize(vec3(dd.x - gg.x, 1.0, dd.y - gg.y));
       vec2 pc = floor(p * 95.0); float peb = h21(pc), pd = length(fract(p * 95.0) - 0.5 - 0.25 * vec2(h21(pc + 7.0) - 0.5, h21(pc + 3.0) - 0.5));
       vec3 c = vec3(0.40, 0.385, 0.355) * (0.80 + 0.34 * vnoise(p * 3.1) + 0.30 * (g0 - 0.5)); c = mix(c, mix(vec3(0.25, 0.22, 0.20), vec3(0.58, 0.54, 0.48), h21(pc + 11.0)), step(0.80, peb) * (1.0 - smoothstep(0.24, 0.32 + px * 60.0, pd)) * 0.55 * fine);
       c *= 1.0 - 0.6 * line; c *= 1.0 - h * (0.34 + 0.2 * vnoise(p * 60.0));
-      vec3 lit = vec3(0.0); for (int i = 0; i < 5; i++) if (uCand[i].w > 0.0) lit += candle(uCand[i], vec3(p.x, vAt.y - h * 0.007, p.y), n, 0.10, 0.012) * (1.0 - 0.45 * h * (1.0 - h) * 2.0);
+      vec3 lit = vec3(0.0); for (int i = 0; i < 5; i++) if (uCand[i].w > 0.0) lit += candle(uCand[i], vec3(p.x, vAt.y - h * 0.007, p.y), n, 0.10, 0.022) * (1.0 - 0.45 * h * (1.0 - h) * 2.0);
       glow += c * lit * 0.9 + c * vec3(0.55, 0.68, 1.0) * uCold * 0.16; diffuseColor.rgb = weathered(c, n, w, 1.0) * uDim; diffuseColor.a = smoothstep(0.0, 1.0, vEdge);`,
   }, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   m.userData.own = true; const o = new THREE.Mesh(g, m); o.receiveShadow = true; o.renderOrder = 1; o.frustumCulled = false; const free = () => { map.dispose(); }; return { mesh: o, free };
@@ -117,7 +117,7 @@ export class Sparks {
           if (h.x < 0.5) { // a flame: blue at the wick, white in the middle, and a glow around it. The flame itself is a fifth of the picture
             float f = sin(h.w * 11.0 + h.z * 7.0) * 0.5 + sin(h.w * 23.0 + h.z * 3.0) * 0.3; vec2 q = v * 5.0; q.x += f * 0.10 * (q.y + 1.0); float y = (q.y + 1.0) / (2.4 + 0.22 * f), w = 0.52 * sqrt(max(0.0, y)) * (1.0 - y) * 1.75;
             float e = y > 0.0 && y < 1.0 ? smoothstep(1.0, 0.35, abs(q.x) / max(w, 0.01)) : 0.0; c += mix(vec3(0.25, 0.35, 1.0) * 0.6, mix(vec3(1.0, 0.86, 0.52) * 1.5, vec3(1.0, 0.55, 0.14) * 1.2, smoothstep(0.35, 0.95, y)), smoothstep(0.02, 0.22, y)) * e;
-            c += vec3(1.0, 0.50, 0.17) * (0.30 * exp(-d * d * 14.0) + 0.09 * exp(-d * d * 3.5)) * (1.0 + 0.12 * f) * smoothstep(1.0, 0.7, d);
+            c += vec3(1.0, 0.50, 0.17) * (0.17 * exp(-d * d * 14.0) + 0.045 * exp(-d * d * 3.5)) * (1.0 + 0.12 * f) * smoothstep(1.0, 0.7, d);
           } else if (h.x < 1.5) { float p = smoothstep(0.55, 0.32, d), s = smoothstep(0.10, 0.17, abs(v.x) + max(0.0, abs(v.y) - 0.34) * 0.8); c = vec3(0.35, 1.0, 0.42) * (p * (0.35 + 0.65 * s) * 1.5 + 0.22 * exp(-d * d * 5.0) * smoothstep(1.0, 0.6, d)); }
           else c = vec3(0.30, 0.31, 0.34) * exp(-d * d * 4.0) * smoothstep(1.0, 0.5, d);
           gl_FragColor = vec4(c * h.y, 1.0);
