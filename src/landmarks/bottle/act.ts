@@ -75,6 +75,8 @@ export interface Letterbox {
   /** Is there water to throw it into at this point, and how high is it there? */
   water(x: number, z: number): number | null;
   /** It has left the hand, or was put back. */
+  /** Goes on drawing the pages. */
+  ahead(dt: number): void;
   thrown(n: number): void; put(): void;
   splash(x: number, y: number, z: number, v: THREE.Vector3): void;
   /** Is there something in the neck, before the letter? And it has been taken out. */
@@ -108,7 +110,7 @@ export function pickUp(o: Letterbox) {
   const shut = () => { audio.play('mount', 0.4); rustle(0.6); leave(true); };
 
   const read = () => {
-    mail.open(n); reader.open(sides, { dark: U.uNight.value > 0.6 && !(g.inside), asks: sides.length === 1 && list.length > 0 }); rustle();
+    mail.open(n); reader.open(sides, { dark: U.uNight.value > 0.6 && !(g.inside), asks: sides.length === 1 && list.length > 0, id: n }); rustle();
     reader.onTap = () => { if (phase === 'read' && !(reader.last && list.length)) next(); };
     go('read');
   };
@@ -135,6 +137,7 @@ export function pickUp(o: Letterbox) {
     update: (dt) => {
       const I = g.input;
       t += dt;
+      if (phase === 'lift' || phase === 'cork' || phase === 'gift' || phase === 'draw') o.ahead(dt);
       // Step to the edge of the water and face it.
       const s = ease(phase === 'lift' ? t : 9, 0, 0.45);
       P.x = from.x + (stand.x - from.x) * s; P.z = from.z + (stand.z - from.z) * s; P.y = W.floor(P.x, P.z, P.y + 0.6).y; P.vx = P.vz = P.vy = 0; P.grounded = true;

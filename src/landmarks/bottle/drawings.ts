@@ -47,11 +47,11 @@ function kid(o: Kid): [(k: Crayon) => void, (k: Crayon) => void] {
 }
 
 /** 1. A train with wings, seen from Bridgman. */
-export function train(c: C, y: number) {
+export function* train(c: C, y: number) {
   const b = 1212, me = kid({ x: 868, y: 1128, h: 150, hair: BROWN, tails: true, dress: RED, arms: [[-0.24, 0.24], [0.25, 0.26]] });
   const car = (x: number, w: number): P[] => [[x, y + 116], [x + 12, y + 104], [x + w - 12, y + 102], [x + w, y + 114], [x + w + 1, y + 214], [x, y + 216]];
   const wing = (s: number): P[] => { const x = 470 + s * 26, u = (a: number, b: number): P => [x + s * a, y + b]; return [u(0, 108), u(34, 58), u(96, 14), u(186, -4), u(176, 22), u(158, 32), u(154, 50), u(130, 54), u(122, 72), u(94, 76), u(84, 94), u(56, 98)]; };
-  crayons(c, 11, (k) => {
+  yield* crayons(c, 11, (k) => {
     k.fill([[36, b + 16], [980, b + 10], [982, 1290], [34, 1290]], BLUE, { a: 0.05, gap: 15, w: 17 });
     k.fill([[715, b + 8], [760, 1160], [838, 1126], [905, 1124], [985, 1152], [985, b + 10]], YELLOW, { a: -0.45, gap: 13 });
     k.fill([[34, b + 10], [34, 1182], [232, 1180], [250, b + 6]], GREEN, { a: 0.2, gap: 13 });
@@ -97,10 +97,10 @@ export function train(c: C, y: number) {
 }
 
 /** 2. The city hangs upside down, and a fish looks at it. */
-export function mirage(c: C, y: number) {
+export function* mirage(c: C, y: number) {
   const g = y + 34, sea = 1110, T: [number, number, number, string, number][] = [[150, 74, 168, BROWN, 2], [238, 62, 236, GRAY, 2], [314, 88, 150, RED, 3], [418, 92, 318, GRAY, 0], [526, 66, 196, VIOLET, 2], [606, 84, 270, BLUE, 0], [704, 72, 136, GREEN, 2], [790, 86, 210, ORANGE, 3]];
   const panes = (x: number, w: number, h: number, n: number, f: (q: P[]) => void) => { for (let v = 0; v < Math.floor((h - 22) / 36); v++) for (let u = 0; u < n; u++) { const a = x + 11 + (u * (w - 16)) / n, b = g + 20 + v * 36; f([[a, b], [a + 15, b], [a + 15, b + 19], [a, b + 19]]); } };
-  crayons(c, 21, (k) => {
+  yield* crayons(c, 21, (k) => {
     k.fill([[118, g - 26], [930, g - 30], [930, g + 4], [118, g + 6]], GREEN, { a: 0.05, gap: 12 });
     T.forEach(([x, w, h, col, n], i) => { k.fill([[x, g], [x + w, g], [x + w * (i === 3 ? 0.8 : 1), g + h], [x + w * (i === 3 ? 0.2 : 0), g + h]], col, { a: i % 2 ? 1.2 : -0.9, gap: 16 });
       if (n) panes(x, w, h, n, (q) => { k.bare(q); k.fill(q, YELLOW, { gap: 8, w: 9, spill: 0 }); }); });
@@ -131,10 +131,10 @@ const fish = (x: number, y: number, s: number): P[] => [[-168, -52], [-120, -14]
 const ring = (x: number, y: number, a: number, b = a, n = 16): P[] => Array.from({ length: n }, (_, i): P => [x + cos((i / n) * 2 * PI) * a, y + sin((i / n) * 2 * PI) * b]);
 
 /** 3. Pete, hopping. */
-export function pete(c: C, y: number) {
+export function* pete(c: C, y: number) {
   const g = 1200, x = 370, h = 430, top = max(y + 16, 590), H = g - 46 - top, s = H / h;
   const at = (u: number, v: number): P => [x + u * s, g - 46 - v * s];
-  crayons(c, 31, (k) => {
+  yield* crayons(c, 31, (k) => {
     k.fill([[40, g + 4], [610, g], [600, g + 42], [44, g + 46]], YELLOW, { a: 0.08, gap: 14 });
     k.fill([[640, g + 34], [975, g + 28], [976, 1290], [600, 1290]], BLUE, { a: 0.04, gap: 15, w: 16 });
     k.fill([at(-70, 262), at(66, 264), at(74, 128), at(-78, 126)], GREEN, { a: 0.3, gap: 14 });
@@ -171,10 +171,10 @@ export function pete(c: C, y: number) {
 }
 
 /** 4. A mouth as big as the beach, and what comes out of it. */
-export function bagel(c: C) {
+export function* bagel(c: C) {
   const g = 1192, k0 = 1.2, X = 252, Y = g - 176 * k0, F = (u: number, v: number): P => [X + u * k0, Y + v * k0];
   const word: [string, number, number, number, string][] = [['B', 478, g - 8, 118, BROWN], ['A', 574, g - 170, 112, ORANGE], ['G', 676, g - 276, 118, RED], ['E', 790, g - 330, 108, VIOLET], ['L', 886, g - 318, 110, GREEN]];
-  crayons(c, 41, (k) => {
+  yield* crayons(c, 41, (k) => {
     k.fill([[36, g + 12], [36, g - 34], [180, g - 44], [430, g - 24], [470, g + 10]], YELLOW, { a: -0.3, gap: 13 });
     k.fill([[36, g + 22], [976, g + 16], [978, 1290], [34, 1290]], BLUE, { a: 0.04, gap: 15, w: 16 });
     k.fill(ring(X, Y, 168 * k0, 150 * k0, 24), PEACH, { a: -0.6, gap: 16 });
@@ -208,28 +208,28 @@ const BIG: Record<string, P[][]> = {
 };
 
 /** 5. One exclamation mark, as tall as the page, colored in. */
-export function mark(c: C) {
+export function* mark(c: C) {
   const x = 520, body: P[] = [[x - 92, 96], [x - 40, 72], [x + 52, 74], [x + 100, 98], [x + 78, 460], [x + 44, 826], [x - 34, 828], [x - 70, 460]], dot = ring(x + 4, 1010, 92, 88, 18);
-  crayons(c, 51, (k) => { k.fill(body, RED, { a: -0.95, gap: 17, w: 20 }); k.fill(body, RED, { a: 0.5, gap: 46, w: 17 }); k.fill(dot, RED, { a: -0.9, gap: 16, w: 19 }); }, (k) => { k.line(body.concat([body[0]]), RED, 15, 4); k.ring(x + 4, 1010, 94, 90, RED, 15); });
+  yield* crayons(c, 51, (k) => { k.fill(body, RED, { a: -0.95, gap: 17, w: 20 }); k.fill(body, RED, { a: 0.5, gap: 46, w: 17 }); k.fill(dot, RED, { a: -0.9, gap: 16, w: 19 }); }, (k) => { k.line(body.concat([body[0]]), RED, 15, 4); k.ring(x + 4, 1010, 94, 90, RED, 15); });
   label(c, 52, [['the rest is on the back', 268, 1238, 44]], [[[778, 1222], [836, 1216], [884, 1226]]]);
 }
 
 /** Two dots and a very long line. */
-export function line(c: C, y: number) {
+export function* line(c: C, y: number) {
   const v = (y + 1290) / 2 + 30, a = 84, b = 930, r = dice(61);
   // Drawn along a ruler that was too short: it had to be moved once.
   lay(c, 'pencil', (q) => { q.fillStyle = GRAPHITE; pull(q, [[a, v], [300, v - 0.6], [566, v - 1.2]], 5, r, { shake: 0.12 }); pull(q, [[560, v + 4], [760, v + 3], [b, v + 2]], 5, r, { shake: 0.12 }); });
-  crayons(c, 62, (k) => { k.fill(ring(a, v, 30, 29), BLUE, { gap: 9, w: 12, spill: 1 }); k.fill(ring(b, v + 2, 30, 29), RED, { gap: 9, w: 12, spill: 1 }); }, (k) => { k.ring(a, v, 31, 30, BLUE, 9); k.ring(b, v + 2, 31, 30, RED, 9); });
+  yield* crayons(c, 62, (k) => { k.fill(ring(a, v, 30, 29), BLUE, { gap: 9, w: 12, spill: 1 }); k.fill(ring(b, v + 2, 30, 29), RED, { gap: 9, w: 12, spill: 1 }); }, (k) => { k.ring(a, v, 31, 30, BLUE, 9); k.ring(b, v + 2, 31, 30, RED, 9); });
   label(c, 63, [['YOU', a - 34, v - 56, 46], ['ME', b - 40, v - 54, 46], ['54 MILES', 402, v - 26, 46]]);
 }
 
 /** 6. The plan. By now she has an idea what somebody looks like over there: like somebody with a hat. */
-export function plan(c: C, y: number, end: number) {
+export function* plan(c: C, y: number, end: number) {
   const g = end - 60, H = 286, me = kid({ x: 830, y: g - 96, h: H, hair: BROWN, tails: true, dress: RED, arms: [[-0.27, 0.05], [0.22, -0.17]] }), you = kid({ x: 172, y: g - 12, h: H, hair: BLACK, shirt: GREEN, arms: [[-0.22, -0.17], [0.27, 0.07]], bald: true });
   const hx = 172, hv = g - 12 - H * 0.80 - H * 0.055, hat: P[] = [[hx - 52, hv], [hx - 48, hv - 42], [hx - 18, hv - 72], [hx + 20, hv - 72], [hx + 48, hv - 42], [hx + 52, hv]];
   // Lamps: where each hand is.
   const A: P = [172 + H * 0.33, g - 12 - H * 0.63 - H * 0.04], B: P = [830 - H * 0.33, g - 96 - H * 0.63 - H * 0.02], mid = 492;
-  crayons(c, 71, (k) => {
+  yield* crayons(c, 71, (k) => {
     k.fill([[40, y + 6], [972, y], [972, y + 150], [700, y + 196], [420, y + 172], [40, y + 214]], '#3a3f7a', { a: 0.06, gap: 15, w: 18 });
     for (const [x, v] of STARS) k.bare(ring(x, y + v * 2.2, 19));
     k.fill([[40, g + 14], [972, g + 8], [972, g + 50], [40, g + 54]], BLUE, { a: 0.03, gap: 14, w: 16 });
@@ -275,13 +275,13 @@ const { min } = Math;
 const worn = (c: C, h: number, r: () => number) => { const { w } = PAGE; for (let i = 0; i < 420; i++) { c.fillStyle = `rgba(${r() < 0.5 ? '255,250,235' : '90,70,40'},${0.05 + r() * 0.09})`; c.fillRect(r() * w, r() * h, 1 + r() * 3, 1 + r() * 2); } c.strokeStyle = 'rgba(255,252,240,0.65)'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(w - 92, 0); c.lineTo(w, 74); c.stroke(); c.strokeStyle = 'rgba(110,90,60,0.3)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(w - 90, 0); c.lineTo(w, 76); c.stroke(); };
 
 /** Its back, printed for people who write addresses. Whoever comes by bottle needs none, but a stamp is a stamp. */
-export function back(c: C, h: number) {
+export function* back(c: C, h: number) {
   const { w } = PAGE, r = dice(78);
   c.save(); c.beginPath(); c.roundRect(2, 2, w - 4, h - 4, 14); c.clip(); c.fillStyle = '#f4eedc'; c.fillRect(0, 0, w, h);
   c.fillStyle = 'rgba(70,96,110,0.75)'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = "700 34px Georgia, 'Times New Roman', 'DejaVu Serif', serif"; c.fillText('POST CARD', 420, 52); c.font = "italic 400 19px Georgia, 'Times New Roman', 'DejaVu Serif', serif"; c.fillText('A lighthouse on Lake Erie, Ohio', 420, 84);
   c.strokeStyle = 'rgba(70,96,110,0.55)'; c.lineWidth = 2; c.strokeRect(822, 36, 134, 158);
   worn(c, h, r);
   // The stamp has been drawn, with teeth and all.
-  crayons(c, 81, (k) => { k.fill([[838, 128], [940, 126], [940, 178], [838, 180]], BLUE, { a: 0.05, gap: 11, w: 12, spill: 1 }); k.fill([[872, 84], [900, 84], [904, 142], [868, 142]], GREEN, { a: 1.3, gap: 9, w: 10, spill: 1 }); }, (k) => { const z: P[] = []; for (let i = 0; i < 9; i++) z.push([832 + i * 14.5, 48 + (i % 2) * 7]); for (let i = 0; i < 10; i++) z.push([948 - (i % 2) * 6, 52 + i * 14.5]); for (let i = 0; i < 9; i++) z.push([946 - i * 14, 186 - (i % 2) * 7]); for (let i = 0; i < 10; i++) z.push([832 + (i % 2) * 6, 184 - i * 14.6]); k.line(z, RED, 6, 1); k.line('876,142 872,110 880,96 880,76 893,76 893,96 902,110 898,142', BLACK, 6, 1); k.line(wave(838, 944, 136, 5, 34), BLUE, 7, 1); });
+  yield* crayons(c, 81, (k) => { k.fill([[838, 128], [940, 126], [940, 178], [838, 180]], BLUE, { a: 0.05, gap: 11, w: 12, spill: 1 }); k.fill([[872, 84], [900, 84], [904, 142], [868, 142]], GREEN, { a: 1.3, gap: 9, w: 10, spill: 1 }); }, (k) => { const z: P[] = []; for (let i = 0; i < 9; i++) z.push([832 + i * 14.5, 48 + (i % 2) * 7]); for (let i = 0; i < 10; i++) z.push([948 - (i % 2) * 6, 52 + i * 14.5]); for (let i = 0; i < 9; i++) z.push([946 - i * 14, 186 - (i % 2) * 7]); for (let i = 0; i < 10; i++) z.push([832 + (i % 2) * 6, 184 - i * 14.6]); k.line(z, RED, 6, 1); k.line('876,142 872,110 880,96 880,76 893,76 893,96 902,110 898,142', BLACK, 6, 1); k.line(wave(838, 944, 136, 5, 34), BLUE, 7, 1); });
   c.restore();
 }

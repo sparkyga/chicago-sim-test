@@ -61,8 +61,10 @@ export class Crayon {
   }
 }
 
-/** A drawing in wax on top of whatever is there: first what is colored in, then the lines, each with its own grain. */
-export function crayons(c: C, seed: number, fills: (k: Crayon) => void, lines: (k: Crayon) => void) {
+/** A drawing in wax on top of whatever is there: first what is colored in, then the lines, each with its own grain. It comes in steps, see `Side`. */
+export function* crayons(c: C, seed: number, fills: (k: Crayon) => void, lines: (k: Crayon) => void) {
   lay(c, 'wax', (q) => fills(new Crayon(q, seed)), { grain: 1.05 });
+  yield;
   lay(c, 'wax', (q) => lines(new Crayon(q, seed + 1)), { grain: 1.0, shift: 97 });
+  yield;
 }

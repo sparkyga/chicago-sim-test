@@ -13,7 +13,7 @@ export interface Letter {
   /** What can be written back. The one with `dog` only when somebody has seen where the shoe went. */
   answers: { say: string; dog?: true }[];
   sheet: Sheet;
-  draw?: (c: C, y: number) => void;
+  draw?: (c: C, y: number) => Iterable<void>;
 }
 export const LETTERS: Letter[] = [
   {
@@ -55,11 +55,16 @@ const BYE = 'Your friend over there, Winnie.', PS = 'P.S. The hat is the lake. T
 export const POSTCARD = 'There is a lake here after all. It is called Erie. I asked what is across from it. Canada. I have sent them the other shoe.';
 
 /** A page with writing on it from the top, and whatever comes below. */
-const page = (c: C, sheet: Sheet, text: string, below?: (c: C, y: number) => void, more?: (c: C) => void) => { paper(c, sheet); within(c, sheet); const end = text ? script(c, text, 0, sheet.seed) : 0; below?.(c, PAGE.top + end * PAGE.line - 34); more?.(c); c.restore(); };
+function* page(c: C, sheet: Sheet, text: string, below?: (c: C, y: number) => Iterable<void>, more?: (c: C) => void) {
+  paper(c, sheet); yield;
+  within(c, sheet); const end = text ? script(c, text, 0, sheet.seed) : 0; yield;
+  if (below) yield* below(c, PAGE.top + end * PAGE.line - 34);
+  more?.(c); c.restore();
+}
 
 /** The sides of a letter, with what the player wrote before. Letters are two pages at most. */
 export function sides(n: number, mail: Pick<Mail, 'answer'>): Side[] {
-  if (n === CARD) return [{ draw: (c) => lighthouse(c, 700), say: 'A postcard: greetings from Lake Erie, with a lighthouse.', tall: 0.7 }, { draw: (c) => { back(c, 700); script(c, POSTCARD, 1.35, 90, { left: 62, right: 950, wide: 27, size: 57, step: 84, bare: 5 }); }, say: spoken(POSTCARD), tall: 0.7 }];
+  if (n === CARD) return [{ draw: function* (c) { lighthouse(c, 700); }, say: 'A postcard: greetings from Lake Erie, with a lighthouse.', tall: 0.7 }, { draw: function* (c) { yield* back(c, 700); script(c, POSTCARD, 1.35, 90, { left: 62, right: 950, wide: 27, size: 57, step: 84, bare: 5 }); }, say: spoken(POSTCARD), tall: 0.7 }];
   const l = LETTERS[n - 1], was = n > 1 ? mail.answer(n - 1) : 0, first = l.first?.[Math.min(was, l.first.length - 1)] ?? '', text = first ? `${first}\n${l.body}` : l.body, other: Sheet = { ...l.sheet, seed: l.sheet.seed + 1, holes: l.sheet.holes === 'right' ? 'left' : 'right', stain: l.sheet.stain?.map(([x, y, r]) => [PAGE.w - x, y, r]) };
   if (n === LAST) return [
     { draw: (c) => page(c, l.sheet, text), say: spoken(text) },

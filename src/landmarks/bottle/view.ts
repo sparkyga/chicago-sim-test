@@ -4,8 +4,10 @@ import './letter.css';
 import { lines, PAGE } from './paper';
 import { type C, dice, lay, write } from './pencil';
 
-/** One side of a letter: a drawing in page units, and the words for whoever cannot see it. */
-export interface Side { draw: (c: C) => void; say: string; /** Shape of the page, height by width. */ tall?: number }
+/** One side of a letter: a drawing in page units, and the words for whoever cannot see it. All of it takes a tenth of a second, on a phone more, so it comes in steps. */
+export interface Side { draw: (c: C) => Iterable<void>; say: string; /** Shape of the page, height by width. */ tall?: number }
+/** All steps at once. */
+export const draw = (s: Side, c: C) => { for (const _ of s.draw(c)); };
 
 /** The letter in front of the player's eyes: it unrolls, its pages turn, and it rolls up again. It lies in the interface and not in the world, so that it is
  *  sharp on every screen and big enough on a phone. */
@@ -44,25 +46,43 @@ export class Reader {
   /** Leave room for answers. */
   asks = false;
 
+  private get px() { return Math.min(1500, Math.round(this.w * Math.min(3, devicePixelRatio || 1))); }
+  /** Pages drawn ahead for letter `id`, one step at a time, or the game would stand still in the moment the paper comes out. */
+  private ahead: { id: number; made: HTMLCanvasElement[]; work: Iterator<void> | null; wait: number } | null = null;
+  /** Letter `id` may be opened soon: the player stands beside it, or is already pulling the cork. Every frame. */
+  prepare(id: number, what: () => [Side[], boolean], dt: number) {
+    if (this.on) return;
+    if (this.ahead?.id !== id) {
+      [this.sides, this.asks] = what(); this.at = 0; this.fit();
+      const l = this.sides, made: HTMLCanvasElement[] = [], px = this.px;
+      this.ahead = { id, made, wait: 0, work: (function* () { for (const s of l) { const [e, c] = sheet(s, px); yield* s.draw(c); made.push(e); yield; } })() };
+    }
+    const a = this.ahead;
+    if (!a.work || (a.wait -= dt) > 0) return;
+    a.wait = 0.1;
+    if (a.work.next().done) a.work = null;
+  }
+  /** Whoever stood there has gone. */
+  forget() { this.ahead = null; }
+
   private paint() {
-    const px = Math.min(1500, Math.round(this.w * Math.min(3, devicePixelRatio || 1)));
+    const px = this.px;
     for (const i of [this.at, this.at + 1]) {
       const s = this.sides[i], old = this.made[i];
       if (!s || (old && Math.abs(old.width / px - 1) < 0.15)) continue;
-      const e = old ?? document.createElement('canvas'), k = s.tall ?? PAGE.h / PAGE.w;
-      e.width = px; e.height = Math.round(px * k);
-      const c = e.getContext('2d')!;
-      c.scale(px / PAGE.w, px / PAGE.w);
-      s.draw(c);
+      const [e, c] = sheet(s, px, old);
+      draw(s, c);
       this.made[i] = e;
     }
   }
   /** The picture of the page that is open, for a page in somebody's hands. */
   get picture() { return this.made[this.at]; }
 
-  open(sides: Side[], o: { dark?: boolean; asks?: boolean } = {}) {
+  open(sides: Side[], o: { dark?: boolean; asks?: boolean; /** Which letter, if it has been prepared. */ id?: number } = {}) {
     clearTimeout(this.timer); // the last one may still be rolling up
-    this.sides = sides; this.made = []; this.at = 0; this.asks = !!o.asks;
+    const a = this.ahead; this.ahead = null;
+    if (a?.work && a.id === o.id) while (!a.work.next().done);
+    this.sides = sides; this.made = a?.id === o.id ? a!.made : []; this.at = 0; this.asks = !!o.asks;
     this.fit(); this.paint();
     this.root.classList.remove('shut'); this.root.classList.toggle('dark', !!o.dark);
     this.root.setAttribute('aria-label', sides.map((s) => s.say).join(' '));
@@ -117,5 +137,11 @@ export class Reader {
   }
   private timer = 0;
 }
+/** An empty canvas for one side, in page units. */
+const sheet = (s: Side, px: number, e: HTMLCanvasElement | null = null): [HTMLCanvasElement, C] => {
+  e ??= document.createElement('canvas'); e.width = px; e.height = Math.round(px * (s.tall ?? PAGE.h / PAGE.w));
+  const c = e.getContext('2d')!; c.scale(px / PAGE.w, px / PAGE.w);
+  return [e, c];
+};
 /** Seconds the player needs to write a note. */
 export const NOTE = 1.7;

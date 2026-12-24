@@ -19,7 +19,7 @@ import { PAGE } from './bottle/paper';
 import { findShore, type Post } from './bottle/shore';
 import { Swash } from './bottle/swash';
 import { stand } from './bottle/torch';
-import { Reader } from './bottle/view';
+import { draw, Reader } from './bottle/view';
 import { frozen } from './ice';
 import { ease } from './shows/kit';
 
@@ -59,7 +59,7 @@ export function bottle(g: Game) {
     for (const n of pages()) for (const [i, s] of sides(n, mail).entries()) {
       const e = document.createElement('canvas'), k = s.tall ?? PAGE.h / PAGE.w, w = 260, c = e.getContext('2d');
       e.width = w; e.height = round(w * k);
-      if (c) { c.scale(w / PAGE.w, w / PAGE.w); s.draw(c); }
+      if (c) { c.scale(w / PAGE.w, w / PAGE.w); draw(s, c); }
       const b = button('', () => over(n, i), 'letter'); b.append(e, el('span', '', n === CARD ? (i ? 'Postcard, back' : 'Postcard') : i ? `Letter ${n}, page ${i + 1}` : `Letter ${n}`)); b.setAttribute('aria-label', s.say);
       box.append(b);
     }
@@ -69,7 +69,7 @@ export function bottle(g: Game) {
   const over = (n: number, i: number) => {
     const s = sides(n, mail)[i], k = s.tall ?? PAGE.h / PAGE.w, w = round(min(innerWidth - 16, (innerHeight - 24) / k, 720)), wide = max(w, min(innerWidth - 16, 420)), px = min(3, devicePixelRatio || 1), e = document.createElement('canvas'), c = e.getContext('2d');
     e.width = round(wide * px); e.height = round(wide * k * px); e.style.width = `${wide}px`;
-    if (c) { c.scale(e.width / PAGE.w, e.width / PAGE.w); s.draw(c); }
+    if (c) { c.scale(e.width / PAGE.w, e.width / PAGE.w); draw(s, c); }
     const box = el('div', 'letterover', e); box.tabIndex = 0; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', s.say);
     const off = (ev?: Event) => { ev?.stopPropagation(); ev?.preventDefault(); box.remove(); removeEventListener('keydown', keys, true); }, keys = (ev: KeyboardEvent) => { if (['Escape', 'KeyE', 'KeyJ', 'Enter', 'Space', 'Backspace'].includes(ev.code)) off(ev); };
     box.addEventListener('click', off); addEventListener('keydown', keys, true);
@@ -209,12 +209,15 @@ export function bottle(g: Game) {
     if (calls) { tick += dt; if (floor(was / 4) !== floor(tick / 4)) { const free = (h: number) => !W.hidden(c.x, c.y, c.z, p.x, p.y + h, p.z); sight = free(0.08) ? 0.02 : hypot(c.x - p.x, c.z - p.z) > 40 && free(0.7) ? 0.7 : -1; } }
     glint!.show(p.x, p.y + sight, p.z, calls && sight > 0 ? spark(tick) * (hypot(c.x - p.x, c.z - p.z) < 5 ? 0.25 : 1) : 0, g.stage.renderer.domElement.height || 720);
     night(dt);
-    offer();
+    offer(dt);
   };
-  const offer = () => {
+  /** The pages are drawn while somebody walks the last steps to the bottle, picks it up and pulls the cork. */
+  const ahead = (dt: number) => { const n = mail.here; if (n) reader.prepare(n, () => { const l = sides(n, mail); return [l, l.length === 1 && answers(n, g).length > 0]; }, dt); };
+  const offer = (dt: number) => {
     if (g.act || !g.garage.walking || P.swimming || !post) return;
     const p = flask!.root.position, d = hypot(P.x - p.x, P.z - p.z);
-    if (state === 'lie' && d < 1.9) { g.prompts.offer({ label: 'Pick up the bottle', dist: d * 0.4, act: () => { state = 'hand'; if (pickUp({ g, mail, flask: flask!, reader, sides: (n) => sides(n, mail), answers: (n) => answers(n, g), spot: () => post!, water, thrown, put: () => { state = 'none'; settle(); }, splash, gift: (n) => n === LAST && !counts()[GIVEN], given })) return; state = 'none'; settle(); } }); return; }
+    if (state === 'lie' && d < 5) ahead(dt); else if (d > 12) reader.forget();
+    if (state === 'lie' && d < 1.9) { g.prompts.offer({ label: 'Pick up the bottle', dist: d * 0.4, act: () => { state = 'hand'; if (pickUp({ g, mail, flask: flask!, reader, sides: (n) => sides(n, mail), answers: (n) => answers(n, g), ahead, spot: () => post!, water, thrown, put: () => { state = 'none'; settle(); }, splash, gift: (n) => n === LAST && !counts()[GIVEN], given })) return; state = 'none'; settle(); } }); return; }
     if (!mail.planned || show || P.z < REACH.z0 || P.z > REACH.z1 || !(toWater() <= REACH.near)) return;
     const s = sky();
     if (s.night && s.far) { if (watching()) g.prompts.offer({ label: g.quests.has('bottle') ? 'Blink' : 'Blink three times', dist: 1.6, act: () => blink() }); }
