@@ -1,6 +1,5 @@
 # Builder "flag": It was never a flag
 
-**Owner's wish, in our words:** a few secret quests that show ??? and are found by just playing.
 
 The best idea of the round, and the last one to be built: start when `light`, `houses`, `beyond` and `.v2/briefs/w3-switches.md` are merged, because all of them change this view. It has to be perfect. Read `.v2/README.md`, `docs/building.md`, `.v2/briefs/w3-kit.md`, `.v2/briefs/w3-switches.md`, and `w3-flag/` beside this file (`trial.jpg` shows that it holds, `paint.md` how the picture was painted).
 

@@ -3,7 +3,9 @@ import { Builder } from '../../game/builder';
 import { M } from '../../game/art';
 import type { Game } from '../../game/game';
 import { WEAR } from '../../render/people';
-import { DOING, Sketch } from '../../anim/modes';
+import { span } from '../../anim/cut';
+import { drawn } from '../../anim/gestures';
+import { DOING } from '../../anim/modes';
 import { iceAt } from '../ice';
 import { finished, LAST, news } from './dares';
 import { run } from './smelt';
@@ -31,20 +33,19 @@ const aware = (line: string | ((g: Game) => string)) => (g: Game): string => {
   return typeof line === 'string' ? line : line(g);
 };
 
-const S = new Sketch();
-/** Patience: both elbows on the knees, the rod in the right hand. */
-const waiting = (t: number) => {
-  S.rest(); DOING.sit(S, t, 0.021, 0);
-  const p = S.p, b = 0.004 * Math.sin(t * 1.6);
-  S.hip(0, 0.49, 0); p.lean = 0.2; p.look = 0.02 + 0.03 * Math.sin(t * 0.37); p.face = 0.05 * Math.sin(t * 0.23);
+/** Patience: both elbows on the knees, the rod in the right hand. Now and then a look to the side, and once in a while the left hand pushes the cap back. */
+const waiting = drawn((S, t) => {
+  DOING.sit(S, t, 0.021, 0);
+  const p = S.p, b = 0.004 * Math.sin(t * 1.6), u = t % 27, side = span(u, 6, 6.8, 9.5, 10.4), cap = span(u, 17.2, 17.8, 18.9, 19.6), sky = span(u, 18.4, 19, 21.2, 22);
+  S.hip(0, 0.49, 0); p.lean = 0.2 - 0.06 * cap; p.look = 0.02 + 0.03 * Math.sin(t * 0.37) - 0.2 * sky; p.face = 0.05 * Math.sin(t * 0.23) + 0.75 * side; p.tilt = 0.05 * side;
   S.foot(0, 0.4, 0.075, 0.17, 0, 0.15).foot(1, 0.36, 0.075, -0.19, 0, 0.2);
-  S.hand(0, 0.37, 0.645 + b, 0.215).bar(0, 0.93, 0.36, 0); p.grip[0] = 0.95; S.hand(1, 0.33, 0.61 + b, -0.13).palm(1, 0, -1, 0).tips(1, 1, -0.1, 0.35); p.grip[1] = 0.3;
-  return p;
-};
+  S.hand(0, 0.37, 0.645 + b, 0.215).bar(0, 0.93, 0.36, 0); p.grip[0] = 0.95;
+  S.hand(1, 0.33 - 0.09 * cap, 0.61 + b + 0.66 * cap, -0.13 + 0.05 * cap).bend(1, 0.3 * cap, -1, -0.6); if (cap < 0.5) S.palm(1, 0, -1, 0).tips(1, 1, -0.1, 0.35); else S.palm(1, -1, 0, 0.2).tips(1, -0.15, 1, 0.3); p.grip[1] = 0.3;
+});
 
 export function oldAngler(g: Game) {
   g.locals.add({
-    id: 'casimir', name: 'Casimir', job: 'angler', x: AT.x, z: AT.z, yaw: AT.yaw, mode: 'sit', pose: waiting,
+    id: 'casimir', name: 'Casimir', job: 'angler', x: AT.x, z: AT.z, yaw: AT.yaw, mode: 'sit', does: { work: waiting, free: 'left' },
     folk: { skin: 0xd9a984, hair: 0xb9b6b0, top: 0x6b6f5e, low: 0x4d4a42, accent: 0x5a5444, wear: WEAR.cap | WEAR.vest },
     lines: [
       'Wait until the bobber goes all the way under. Before that it is only a goby reading the menu.',

@@ -6,7 +6,7 @@ import { blank, flagPole, hull, part, type Model } from '../models';
 import type { Drive, Vehicle } from '../vehicles';
 import { Craft } from './craft';
 import { clamp, type Feel, lag, mix, soft, Spring } from './feel';
-import { glass, type P, type Rim, rim, sheet } from './kit';
+import { glass, Hands, type P, type Rim, rim, sheet } from './kit';
 import type { Plan } from './transit';
 
 const { sin, cos, abs, min, max, PI } = Math;
@@ -30,14 +30,12 @@ export function boat(): Model {
   m.root.add(solid(S), glass((G) => { sheet(G, [0.74, 0.4, 0, -0.4, -0.74].map((q) => [[1.36 - 0.22 * (q / 0.74) ** 2 + 0.06, 0.77, q], [1.1 - 0.2 * (q / 0.74) ** 2 + 0.05, 1.02, q * 0.94], [0.98 - 0.18 * (q / 0.74) ** 2 + 0.03, 1.18, q * 0.86]] as P[]), 0xffffff, 0, true); }));
   // The outboard turns with the wheel.
   const E = new Shape(); E.tube([[-0.02, -0.12, 0], [-0.03, 0.02, 0], [-0.04, 0.2, 0], [-0.03, 0.3, 0]], [[0.14, 0.12], [0.2, 0.15], [0.19, 0.145], [0.1, 0.08]], 12, BLACK, GLOSS); E.quad([-0.23, 0.04, 0.136], [0.16, 0.04, 0.136], [0.15, 0.09, 0.138], [-0.22, 0.09, 0.138], RED, GLOSS, true); E.quad([-0.23, 0.04, -0.136], [0.16, 0.04, -0.136], [0.15, 0.09, -0.138], [-0.22, 0.09, -0.138], RED, GLOSS, true); E.box(-0.03, -0.45, 0, 0.13, 0.66, 0.08, BLACK, GLOSS); E.box(0.12, -0.05, 0, 0.12, 0.2, 0.18, DARK);
-  const motor = part(m.root, E, -2.86, 0.62), helm = rim(m.root, WHEEL_AT, BLACK, 0.0135, (W) => { for (const a of [PI / 2, PI / 2 + 2.1, PI / 2 - 2.1]) W.beam([0.01, 0, 0], [0, sin(a) * 0.165, cos(a) * 0.165], 0.018, STEEL); W.tube([[0.02, 0, 0], [-0.015, 0, 0]], [0.034, 0.03], 10, DARK); W.tube([[0, KNOB.y, KNOB.z], [-0.028, KNOB.y, KNOB.z], [-0.06, KNOB.y, KNOB.z]], [0.009, 0.02, 0.017], 8, 0x7a3b2a, GLOSS); });
+  const motor = part(m.root, E, -2.86, 0.62), helm = rim(m.root, WHEEL_AT, BLACK, 0.0135, (W) => { for (const a of [PI / 2, PI / 2 + 2.1, PI / 2 - 2.1]) W.beam([0.01, 0, 0], [0, sin(a) * 0.165, cos(a) * 0.165], 0.018, STEEL); W.tube([[0.02, 0, 0], [-0.015, 0, 0]], [0.034, 0.03], 10, DARK); });
   const T = new Shape(); T.beam([0, 0, 0], [0, LEVER.l, 0], 0.016, STEEL, GLOSS); T.cylZ(0, LEVER.l, -0.025, 0.017, 0.09, 9, RED, GLOSS); const lever = part(m.root, T, LEVER.x, LEVER.y, LEVER.z);
   const flag = flagPole(m.root, -2.62, 0.6, 0.55);
   new Boat(m, { helm, lever, motor, flag });
   return m;
 }
-/** The left hand holds a knob on the rim and goes round with it, as one does with one hand on the wheel. */
-const GRIP = PI - 0.62, KNOB = { y: sin(GRIP) * 0.17, z: cos(GRIP) * 0.17 };
 
 /** Over the side with one hand on the rim, a foot on the chair's side of the floor, and down. */
 const IN: Plan = {
@@ -49,13 +47,13 @@ const IN: Plan = {
 /** One hand on the wheel, the other on the throttle. At speed whoever drives stands up and lets the knees take the waves. */
 export class Boat extends Craft {
   plan = IN; gaze = -0.12; wet = true;
-  private turn2 = 0; private throw = 0; private stands = 0; private readonly knees = new Spring(); private readonly fore = new Spring(); private readonly side = new Spring(); private hit = 0;
-  constructor(m: Model, private o: { helm: THREE.Object3D; lever: THREE.Object3D; motor: THREE.Object3D; flag: THREE.Object3D }) { super(m); }
-  reset(_f: Feel) { this.turn2 = this.throw = this.stands = 0; for (const s of [this.knees, this.fore, this.side]) s.set(0); }
+  private readonly hands = new Hands(WHEEL_AT, [0.35, PI - 0.45], 1.2); private turn2 = 0; private throw = 0; private stands = 0; private readonly knees = new Spring(); private readonly fore = new Spring(); private readonly side = new Spring(); private hit = 0;
+  constructor(m: Model, private o: { helm: THREE.Object3D; lever: THREE.Object3D; motor: THREE.Object3D; flag: THREE.Object3D }) { super(m); this.hands.off[0] = 1; }
+  reset(_f: Feel) { this.hands.reset(); this.turn2 = this.throw = this.stands = 0; for (const s of [this.knees, this.fore, this.side]) s.set(0); }
 
   move(f: Feel, dt: number, V: Vehicle, q: Drive) {
     const o = this.o, h = V.hull;
-    this.turn2 += (2.3 * (f.steer / (abs(f.steer) + 0.22)) - this.turn2) * lag(dt, 0.07); o.helm.rotation.x = -this.turn2; o.motor.rotation.y = -f.steer * 0.7;
+    this.hands.update(2.4 * (f.steer / (abs(f.steer) + 0.22)), dt); this.turn2 = this.hands.turn; o.helm.rotation.x = -this.turn2; o.motor.rotation.y = -f.steer * 0.7;
     const gas = !V.live ? 0 : q.fwd < 0 ? -0.55 : q.fwd * (q.boost ? 1 : 0.62); this.throw += (gas - this.throw) * lag(dt, 0.08); o.lever.rotation.z = 0.25 - this.throw * 0.75;
     o.motor.rotation.z = V.live ? 0.02 * sin(f.t * 60) * (h ? min(1, 0.3 + h.rev) : 1) * 0.4 : 0;
     // The flag streams back with speed.
@@ -75,9 +73,8 @@ export class Boat extends Craft {
     // Feet: under the dashboard, or wide apart and firm.
     s.foot(0, mix(0.62, 0.26, k), FLOOR + 0.075, Z + mix(0.12, 0.2, k), 0.12 * (1 - k), 0.06 + 0.14 * k); s.foot(1, mix(0.56, 0.02, k), FLOOR + 0.075, Z - mix(0.12, 0.17, k), 0.12 * (1 - k), 0.06 + 0.2 * k); p.knee[0] = p.knee[1] = 0.1;
     this.floor = FLOOR;
-    // The left hand on the knob of the wheel, the right one on the lever, or on the horn beside the dials.
-    const a = GRIP + this.turn2, w = WHEEL_AT, r = w.r, sr = sin(w.rake), cr = cos(w.rake), n = sin(a) * r;
-    s.hand(1, w.x + n * sr - 0.042 * cr, w.y + n * cr + 0.042 * sr, w.z + cos(a) * r).bar(1, -cr, sr, 0); p.grip[1] = 0.88;
+    // The left hand on the wheel, the right one on the lever, or on the horn beside the dials.
+    this.hands.hold(s);
     const t = 0.25 - this.throw * 0.75; s.hand(0, LEVER.x - sin(t) * LEVER.l, LEVER.y + cos(t) * LEVER.l, LEVER.z - 0.025).bar(0, 0, 0, -1); p.grip[0] = 0.86;
     this.hit += ((f.horn < 0.45 ? 1 : 0) - this.hit) * lag(dt, 0.05);
     if (this.hit > 0.01) { const h = p.hands[0], e = this.hit; h[0] = mix(h[0], 0.8, e); h[1] = mix(h[1], 0.75, e); h[2] = mix(h[2], 0.62, e); p.grip[0] = mix(p.grip[0], 0.9, e); p.point[0] = e; }
