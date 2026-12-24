@@ -123,7 +123,7 @@ export class Tennis {
       { id: 'tennis-points', name: 'Tennis for points', say: (n) => (n === 1 ? '1 win' : `${n} wins in a row`), medals: [2, 5, 9], x: 602.2, z: -3380.6, look: [599.7, -3382.5] },
       { id: 'pickle', name: 'Pickleball', say: (n) => (n === 1 ? '1 win' : `${n} wins in a row`), medals: [2, 5, 9], x: -802.6, z: 1284, look: [-802.6, 1287.6] },
     );
-    this.act = { title: 'Tennis', keys: SERVE, easy: true, update: (dt) => this.update(dt), view: (dt, cam) => this.look(dt, cam), pose: (dt) => this.pose(dt), cancel: () => this.end() };
+    this.act = { title: 'Tennis', keys: SERVE, easy: true, asks: () => this.asks(), moves: true, /* or running for a ball would answer the question with leaving */ update: (dt) => this.update(dt), view: (dt, cam) => this.look(dt, cam), pose: (dt) => this.pose(dt), cancel: () => this.end() };
     this.crew = new People(24, 170, 42);
     g.stage.scene.add(this.crew.root);
     g.each.push((dt) => this.each(dt));
@@ -263,7 +263,7 @@ export class Tennis {
     const me = this.me; me.reset(); me.feel(''); m.body.feel(''); me.long = m.body.long; me.clay = m.body.clay = y.place.floor === 'clay';
     me.onstep = (x, z, n, slide) => this.stepped(y, x, z, n, slide, 1); m.body.onstep = (x, z, n, slide) => this.stepped(y, x, z, n, slide, 0.7);
     for (const a of [me, m.body]) a.manners.onball = (what) => this.touched(y, a, what);
-    this.old = []; this.coming = mode === 'hit'; this.t = this.away = 0; this.said = false; this.shown = ''; this.word.t = this.spot.t = this.flash = this.fresh = 9;
+    this.old = []; this.coming = mode === 'hit'; this.t = this.away = this.second = 0; this.said = false; this.shown = ''; this.word.t = this.spot.t = this.flash = this.fresh = 9;
     this.view = g.store.data.camera.foot;
     this.cam.k = this.cam.side = this.cam.x = this.cam.up = 0; this.cam.p.copy(C.position); this.cam.q.copy(C.quaternion);
     this.act.title = y.kind === 'tennis' ? 'Tennis' : 'Pickleball'; this.act.game = y.kind === 'pickle' ? 'pickle' : mode === 'points' ? 'tennis-points' : 'tennis';
@@ -324,7 +324,9 @@ export class Tennis {
     this.t += dt;
     // Pressed right after a rally it counts a moment later (see quit): a tap that does nothing looks broken.
     if (input.hit('KeyE')) { input.eat('KeyE'); this.leaving = true; }
-    if (this.leaving && this.quit(y)) return;
+    if (this.leaving && this.quit()) return;
+    this.act.title = (this.second -= dt) > 0 ? g.hud.how('E again ends the match', 'Stop again ends the match') : y.kind === 'tennis' ? 'Tennis' : 'Pickleball';
+    this.act.why = r.mode === 'points' ? g.hud.how('Finish the match first, or stop with E', 'Finish the match first, or tap Stop') : undefined;
     let [mx, mz] = input.move();
     mz = max(-1, min(1, mz + (input.held('ArrowRight') ? 1 : 0) - (input.held('ArrowLeft') ? 1 : 0)));
     const K = r.K;
@@ -388,13 +390,23 @@ export class Tennis {
   }
   /** Stop. Not in the moment after a point, when the finger was meant for something else; and before a run of wins is lost there is a question. Gives whether it is over. */
   private leaving = false;
-  private quit(y: Yard) {
-    const { g } = this, r = this.rally, n = this.row(y);
+  private quit() {
+    const { g } = this, r = this.rally;
     // Between two points of a match a hasty press is forgotten: nobody throws it away by accident. Otherwise it counts as soon as the moment has passed.
     if (r.phase === 'over' && r.t - r.since < (r.done ? 0.8 : 0.6)) { if (r.mode === 'points' && !r.done) this.leaving = false; return false; }
     this.leaving = false;
-    if (r.mode === 'points' && !r.done && n && r.pts[0] < r.pts[1]) { void this.sure(y, n); return false; }
+    if (this.second <= 0 && this.asks()) return false;
     g.act = null; this.end(); return true;
+  }
+  /** Seconds in which a second E ends the match. */
+  private second = 0;
+  /** Once a match for points has begun it takes two presses, and a question if a run of wins would be lost. */
+  private asks() {
+    const { g } = this, r = this.rally, y = this.yard;
+    if (!r || !y || r.mode !== 'points' || r.done || (!(r.pts[0] + r.pts[1]) && !r.n)) return false;
+    const n = this.row(y);
+    if (n && r.pts[0] < r.pts[1]) { if (!g.asks) void this.sure(y, n); } else { this.second = 2.6; audio.play('click'); }
+    return true;
   }
   private async sure(y: Yard, n: number) {
     const { g } = this, i = await g.ask(this.regular(y)?.name ?? 'At the net', `Whoever leaves while behind has lost. That would be the end of ${n > 1 ? `${n} wins in a row` : 'your run'}.`, ['Play on'], 'Leave');

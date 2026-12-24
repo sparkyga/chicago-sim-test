@@ -89,7 +89,7 @@ export class Volley {
       'I never get tired of this. My knees do.', 'Watch the ball, not me. I look the same every day.', () => { const n = g.games.best('volley') ?? 0; return n ? `Your best is ${n === 1 ? 'one pair' : `${n} in a row`}. I remember all of them.` : 'Winners stay on. It’s a simple rule and it makes for long evenings.'; }, 'In winter there’s one net left, a fire, and the same people. We just fall softer.', 'If they wait in the corner, that’s because you keep going there.',
     ] };
     g.locals.add(this.local);
-    this.act = { title: 'Beach volleyball', keys: PLAY, easy: true, game: 'volley', update: (dt) => this.update(dt), view: (dt, cam) => this.look(dt, cam), pose: () => this.pose(), cancel: () => this.end(true) };
+    this.act = { title: 'Beach volleyball', keys: PLAY, easy: true, asks: () => this.asks(), game: 'volley', update: (dt) => this.update(dt), view: (dt, cam) => this.look(dt, cam), pose: () => this.pose(), cancel: () => this.end(true) };
     for (const p of PLACES) {
       const L = p.half + 5, ring = (x0: number, x1: number, z0: number, z1: number) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([x, z]) => at(p, x, z));
       g.world.clearing(ring(-L, L, -9.5, 9.5)); g.world.clearing(ring(-L, L, 9, 17.5), { cars: false }); // the picture is taken from there
@@ -159,7 +159,7 @@ export class Volley {
   // --------------------------------------------------------------------- joining --
   private start(l: Live) {
     const { g } = this, P = g.player, C = g.stage.camera, S = g.store.data, m = (this.match = new Match(Math.random, true, l.p.half, [0.5, 0.5, 0.05, 0.05]));
-    this.on = l; this.t = 0; this.flip = false; this.down = ''; this.let.t = 9; this.closed = 0;
+    this.on = l; this.t = this.second = 0; this.flip = false; this.down = ''; this.let.t = 9; this.closed = 0;
     this.row = S.counts[MINE] ?? 0; this.stats = { kills: 0, saves: 0, best: 0, long: 0 };
     this.foot = S.camera.foot; P.autoRun = false;
     g.garage.makeRoom((x, z) => { const [u, w] = l.f.local(x, z); return max(abs(u) - l.p.half - 3, abs(w) - WIDE - 3); });
@@ -239,6 +239,15 @@ export class Volley {
     this.pause(l);
   }
 
+  /** Seconds in which a second E ends the match. */
+  private second = 0;
+  /** In the middle of a match it takes two presses. Before the first ball, between two pairs and on the card there is nothing to lose. */
+  private asks() {
+    const m = this.match;
+    if (!this.on || this.mode !== 'game' || m.phase === 'over' || (!(m.pts[0] + m.pts[1]) && m.phase !== 'rally')) return false;
+    this.second = 2.6; audio.play('click'); return true;
+  }
+
   // --------------------------------------------------------------------- playing --
   private get sideways() { return (this.g.stage.camera.aspect >= 0.95) !== this.flip; }
 
@@ -248,8 +257,9 @@ export class Volley {
     if (input.hit('KeyE') && this.t > 0.4) {
       input.eat('KeyE');
       if (this.mode === 'five') { this.slap(l); return; }
-      g.act = null; this.end(); return;
+      if (this.second > 0 || !this.asks()) { g.act = null; this.end(); return; }
     }
+    this.act.title = (this.second -= dt) > 0 ? g.hud.how('E again ends the match', 'Leave again ends the match') : 'Beach volleyball'; this.act.why = g.hud.how('Finish the match first, or leave it with E', 'Finish the match first, or tap Leave');
     if (input.hit('KeyV')) { this.flip = !this.flip; S.camera.foot = this.foot; }
     if (this.sideways !== this.cam.side) { this.cam.k = 0; // after V, or when a phone was turned
       this.cam.p.copy(g.stage.camera.position); this.cam.q.copy(g.stage.camera.quaternion); this.cam.side = this.sideways; this.written(l); }

@@ -169,7 +169,7 @@ const reach = (game, name) => {
   if (!is()) left.push(`${game} never gets to "${name}"`);
 };
 const ways = {
-  E: () => { free(); out(); }, teleport: () => { free(); g.goTo(P.x + 60, P.z - 40); s.run(0.5); }, bike: () => { s.tap('Digit1'); s.run(0.5); }, 'running away': () => { free(); put(C.x + 45, C.z + 10); s.run(0.6); },
+  E: () => { free(); out(); }, teleport: () => { free(); g.goTo(P.x + 60, P.z - 40); s.run(0.5); }, bike: () => { const R = H.round, on = R === K.crates ? ['hands', 'fetch', 'go'].includes(R.phase) : !!R && R.phase !== 'card' && R.calls > 0; if (on) { for (let i = 0; i < 3; i++) { s.tap('Digit1'); s.run(0.1); } if (!g.act || H.round !== R || !(R.sure > 0) || s.garage.riding) left.push(`a vehicle key ends ${R.title}`); out(); } else { s.tap('Digit1'); s.run(0.5); } }, 'running away': () => { free(); put(C.x + 45, C.z + 10); s.run(0.6); },
   'a phone call, then E': () => { const up = H.state === 'load', round = H.round; if (up) input.set('Space', true); input.clear(); s.run(0.4); if (up && (H.state !== 'hands' || H.round !== round)) left.push(`a phone call in the middle of a shot: the ball is ${H.state}`); if (g.act) out(); if (g.act) out(); },
   'menu, then E': () => { input.active = false; s.run(0.4); input.clear(); input.active = true; s.run(0.2); if (g.act) out(); if (g.act) out(); },
 };
