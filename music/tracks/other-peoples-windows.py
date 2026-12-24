@@ -23,7 +23,7 @@ t.section("once more", 46)
 t.chords("| . | G | Em | Am | D | . |")
 
 half = line("g4:1 e5:2 d5:1 | b4:3 -:1 | a4:1 c5:2 b4:1 | a4:3 -:1")
-tune = half + line("g4:1 e5:2 d5:1 | c5:2 e5 | d5:1 c5 a4:2 | g4:3 -:1")
+tune = half + line("g4:1 e5:2 d5:1 | e5:2 c5 | d5:1 c5 a4:2 | g4:3 -:1")
 
 # The child. The left hand knows its three notes better than the right one knows the tune.
 HOUSE = dict(room=-9, hall=-14)
@@ -56,7 +56,7 @@ s.play(13, "d4+a5:36", v=.48).play(30, "b3+d4+a4:8 b3+d4+g4:8 c4+e4+g4:8 c4+e4+a
 # The record: another key, a guitar and three friends, and it swings.
 OLD = tape(wow=0.6, flutter=0.4, drive=0.25, age=0.35)
 g = t.part("guitar", level=0, room=-12, hall=-16, low=110, high=5200, pan=-0.1, spread=0.1, fx=[OLD])
-g.play(22, line("g4:2/3 e5:7/3 d5:1 | b4:5/3 a4:1/3 b4:1 -:1 | a4:2/3 c5:7/3 b4:1 | a4:3 -:1 | g4:2/3 b4:1/3 e5:2 d5:1 | c5:5/3 d5:1/3 e5:2 | d5:4/3 c5:2/3 a4:5/3 b4:1/3 | g4:3 -:1").up(3), v=(.48, .60, .46))
+g.play(22, line("g4:2/3 e5:7/3 d5:1 | b4:5/3 a4:1/3 b4:1 -:1 | a4:2/3 c5:7/3 b4:1 | a4:3 -:1 | g4:2/3 b4:1/3 e5:2 d5:1 | e5:5/3 d5:1/3 c5:2 | d5:4/3 c5:2/3 a4:5/3 b4:1/3 | g4:3 -:1").up(3), v=(.48, .60, .46))
 keys = t.part("record keys", "rhodes", level=-7, room=-12, low=200, high=3600, fx=[OLD])
 keys.comp(22, 30, ((0, 1.4, .9), (5 / 3, .5, .6), (3, .8, .7)), 4, 53, 68, v=.46)
 br = t.part("record brush", "brush", level=-11, room=-12, high=5000)
