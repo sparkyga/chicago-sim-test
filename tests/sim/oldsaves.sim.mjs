@@ -31,8 +31,8 @@ for (const [name, old] of all.filter(([n]) => !only || only.includes(n))) {
     ...Object.keys(d.counts).filter((k) => k.startsWith('met:') && !G.locals.list.some((l) => `met:${l.id}` === k))];
   t.ok(!stray.length, `${name}: everything it names still exists${some(stray)}`);
   // One greeting, not a message for each thing the XP pays for by now.
-  s.said.length = 0; G.progress.welcome(); const first = [...s.said]; s.said.length = 0; G.progress.welcome(); G.progress.gain(1);
-  t.ok(/^The city has grown/.test(first[0]) && first.length <= 2 && !s.said.length, `${name}: one hears once that there is more now (${first.slice(1).join(' ')})${some(s.said)}`);
+  s.said.length = 0; const more = G.progress.welcome(), first = [...s.said]; s.said.length = 0; const again = G.progress.welcome(); G.progress.gain(1);
+  t.ok(/^The city has grown/.test(first[0]) && first.length === 1 && !again && !s.said.length, `${name}: one hears once that there is more now (${more || 'nothing to hand over'})${some(s.said)}`);
   // The old place.
   const at = old.save.at; await s.put(at.x, at.z, at.yaw); const wet = W.surface(at.x, at.z).water;
   if (old.save.ride) G.garage.summon(old.save.ride);
