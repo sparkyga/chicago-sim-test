@@ -18,7 +18,7 @@ Pictures: `flatcar-months.jpg` (every month), `flatcar-views.jpg` (platform, str
 | 1 | Norb, a hut, a hole in ice and planks with the street under it. Take the rod, press when it pulls: hat, ticket, bagel, at Armitage the trout | A net on a very long pole comes up through the hole and takes the trout back |
 | 7 | A pool that tips up to 19 degrees and spills, a lifeguard, two who float. "No running." Get in and lie on the third mattress | Somebody pulls the plug |
 | 10 | Eleven in evening dress, an original waltz of 32 bars. The twelfth chair has a triangle and one note, in a bar in which nobody else plays. They wait for it, and look up, once | One lamp after the other goes out, and whoever sat there is gone. Eleven chairs |
-| 5 | A lawn that is really mown and grows again, "It smells like Saturday." Done at Armitage, then it has grown | He walks on |
+| 5 | A lawn that is really mown and grows again, "It smells like Saturday." Done at Armitage, then it has grown | Nothing more: he stands on his lawn in the dark |
 | 11 | Seven at the table, one free chair. Dishes slide with curves and brakes. The direction keys lift the cloth, E takes a bite: eight dishes to taste | Everybody falls asleep |
 | 6 | "Who has the rings?" Two washers. The question, the wheels scream, down in the street somebody runs along waving. "… then I pronounce you." A bouquet to catch | The best man stands on the platform: "I had the rings. I took a cab." |
 
@@ -45,17 +45,21 @@ Pictures: `flatcar-months.jpg` (every month), `flatcar-views.jpg` (platform, str
 - `meet-shows` has seven new scenes (`flatcar`, `flatcarrod`, `flatcarpool`, `flatcarnote`, `flatcardinner`, `flatcarwedding`, `flatcarlawn`), run alone 5 of 5.
 - A month has 11,100 to 22,900 triangles, 6 to 12 draw calls with the car itself, 0.02 to 0.15 ms a frame without a graphics card.
 - Browser: `trains-ride` 10/10, `trains-phone` 7/7, `trains-clear` passed.
-- FULL
+- The full headless set once, on 2f4de92: 2,232 of 2,238 checks in 128 suites. Six suites had one failure each. I ran those six again here and on the common branch (93e9c42):
+  - `benches` fails there in the same way. `stations` failed there with the same check, and passed here the second time.
+  - `street`, `traffic` and `guests` have traffic or visitors by chance and fail now and then: `street` fails on the common branch too, with another check; `traffic` and `guests` passed the second time.
+  - `fishing-winter` was mine: the distant stand-in of the car turned up as something new in the scene. Now everything hangs in the group of the trains.
 
 ## Weak spots, for LOG.md
 
-- `trains` (432 doors), `trains-cost` (Belmont and Wellington 95k triangles, the limit is 90k) and `stations` (legs of the track at Sheridan and Diversey) fail, and they fail in the same way on the common branch without this work: I ran them there.
+- The browser suites `trains` (432 doors) and `trains-cost` (Belmont and Wellington 95k triangles, the limit is 90k) fail, and they fail in the same way on the common branch without this work: I ran them there.
+- There are two weddings now: this one in June, and the quest of that name.
 - Nobody has heard it. The waltz and the bells were checked as spectrograms only; at first the wheels drowned the waltz, now it stands clear of them.
 - Twenty runs from each station, as the brief asks, were not made: one full ride for each month and one stop on and off at each station.
 - Where one looks along the wire the bulbs still run together a little.
 - People at the windows are painted flat, and there are eight kinds of them for 45 windows.
 - In June and October guests and players stand close between chairs; when the guests get up they brush the row in front.
-- In May the lawn is empty after Sedgwick only because the train is dark; Walt stays on it.
+- May has no ending of its own like the others: at Sedgwick Walt stops, the lamps go out, and he stays on the lawn.
 - In November the seat is at the front end: from the rear gate "Sit down" takes one there at once.
-- The best man runs on the ground beside the track without looking for trees or cars. On the one stretch where he runs none was in the way.
+- The best man runs on the ground beside the track without looking for trees or cars. I saw him in pictures at two moments; a tree or a parked car elsewhere on his 60 m was not ruled out.
 - Whoever stands on the flatcar in December holds the bell and does not lean on the railing.
