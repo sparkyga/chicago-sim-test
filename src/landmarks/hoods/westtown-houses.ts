@@ -78,11 +78,12 @@ export function lewis(k: Kit) {
   });
 }
 export const HADDON: XZ[] = [[-1352.65, 1959.42], [-1351.72, 1996.76], [-1331.91, 1996.31], [-1332.48, 1971.77], [-1330.8, 1971.78], [-1331.15, 1958.82]];
-/** 1521 W Haddon: four storeys of yellow brick with balconies in the middle and two curved gables on the parapet. */
+/** 1521 W Haddon: once St. Stanislaus College: four storeys of yellow brick with balconies in the middle and a long low gable over a stone frieze. */
 export function haddon(k: Kit) {
   const Y = 0xd0b477, STONE = 0xe0d6b8, H = 15.4, IRON = 0x24282a; house(k, { ring: HADDON, y: 5.05, h: H, wall: Y, side: 0xb49a78, to: [0, -1], parapet: 0.9, coping: STONE }, (S, l) => {
     wall(S, l, -1, H, Y); band(S, l, 3.7, 0.3, 0.16, STONE); band(S, l, 14.1, 0.24, 0.2, STONE); wall(S, l, -1, 0.8, STONE, CUT, 0.08); const n = 6, s = l / n; for (let f = 0; f < 4; f++) for (let j = 0; j < n; j++) { const z = l / 2 - s * (j + 0.5), y = 0.95 + f * 3.45, mid = j === 2 || j === 3; pane(S, 0.02, mid ? y - 0.5 : y, z, mid ? 1.7 : 2.1, mid ? 2.6 : 2.1, f * 7 + j, { cols: mid ? 2 : 3, rows: 2, trim: STONE, head: 0.2 }); if (f && mid) { S.box(0.65, y - 0.65, z, 1.3, 0.12, 2.6, IRON); for (let e = 0; e <= 8; e++) S.box(1.27, y - 0.1, z - 1.27 + e * 0.317, 0.035, 1, 0.035, IRON, 0, 'tb'); S.box(1.27, y + 0.4, z, 0.06, 0.06, 2.6, IRON); for (const q of [1.28, -1.28]) S.box(0.65, y + 0.4, z + q, 1.3, 0.05, 0.05, IRON); } }
-    for (const z of [l / 2 - 3.6, -l / 2 + 3.6]) { const N = 10; for (let j = 0; j < N; j++) { const t = (a: number) => [Math.cos(a) * 2.6, H + Math.sin(a) * 1.1], [u, v] = t((Math.PI * j) / N), [q, w] = t((Math.PI * (j + 1)) / N); S.quad([0.02, H - 0.1, z + u], [0.02, H - 0.1, z + q], [0.02, w, z + q], [0.02, v, z + u], Y, B, true); S.beam([0, v, z + u], [0, w, z + q], 0.2, STONE); } } S.box(0.9, 3.1, 0, 1.6, 0.16, 3, IRON);
+    // One long low gable with a frieze of cut stone over the middle, a flourish at either end.
+    const g: [number, number][] = [[l / 2, H], [6.2, H + 0.05], [4.4, H + 0.75], [1.4, H + 1], [0.9, H + 1.45], [0, H + 1.6]]; for (const e of [1, -1]) for (let j = 0; j + 1 < g.length; j++) { const [u, v] = [g[j], g[j + 1]]; S.quad([0.02, H - 0.1, e * u[0]], [0.02, H - 0.1, e * v[0]], [0.02, v[1], e * v[0]], [0.02, u[1], e * u[0]], Y, B, true); S.beam([0, u[1], e * u[0]], [0, v[1], e * v[0]], 0.2, STONE); } S.box(0.04, H - 0.35, 0, 0.1, 0.5, 9.4, 0xb8ad96, CUT, 'k'); S.box(0.08, H + 0.65, 0, 0.16, 0.9, 0.9, STONE, CUT, 'k'); for (const e of [1, -1]) { S.box(0.05, H - 0.5, e * (l / 2 - 1.2), 0.12, 0.24, 1.7, 0xb8ad96, CUT, 'k'); S.box(0.05, H - 0.95, e * (l / 2 - 1.2), 0.12, 0.8, 0.24, 0xb8ad96, CUT, 'k'); } S.box(0.9, 3.1, 0, 1.6, 0.16, 3, IRON);
   });
 }
 

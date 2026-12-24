@@ -38,12 +38,12 @@ function bathhouse(k: Kit) {
   // Doors to the deck, and a line of them under the eaves of the yard between the wings.
   p.frame(-17.05, 0, 4, Math.PI); S.box(0.04, 1.3, 0, 0.1, 2.7, 2.2, 0x4a3328); S.box(0.1, 1.3, 0, 0.02, 2.4, 0.06, 0x241a14); p.frame(-0.1, 0, 9.7, -Math.PI / 2); S.box(0.04, 1.2, 0, 0.1, 2.5, 2, 0x4a3328); p.board(3.4, 0.4, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'PULASKI POOL', w / 2, h / 2, w * 0.96, h * 0.86, '#4b3a28', { weight: 700 }); }, 0.05, 2.85, 0, { on: true, cut: true, px: 60 }); p.frame();
 }
-/** Picnic shelter by Noble Street: posts of dark timber, trusses, a shingled roof that is closed below, and two tables under it. */
+/** Picnic shelter by Noble Street: posts of dark timber, trusses, a roof of pale ribbed metal that is closed below, and two tables under it. */
 export const SHELTER: XZ[] = [[-1080.4, 1611.4], [-1080.3, 1615.8], [-1070.4, 1615.5], [-1070.5, 1611.1]];
 function shelter(k: Kit) {
-  const p = k.at(-1075.4, 1613.45, 0.0215), S = p.draw, W = 0x4b392d, T = 0x6b6259, E = 2.7, R = 4.3, L = 5.6, H = 2.75; p.box(0, 0.02, 0, L * 2, 0.12, H * 2, 0xb9b3a4, CUT);
+  const p = k.at(-1075.4, 1613.45, 0.0215), S = p.draw, W = 0x4b392d, T = 0xd9ddd8, E = 2.7, R = 4.3, L = 5.6, H = 2.75; p.box(0, 0.02, 0, L * 2, 0.12, H * 2, 0xb9b3a4, CUT);
   for (const u of [-4.6, -1.55, 1.55, 4.6]) { for (const v of [2.1, -2.1]) { S.box(u, E / 2, v, 0.2, E, 0.2, W, 0, 'tb'); p.post(u, v, 0.14, -0.2, E); S.beam([u, 1.9, v], [u, E - 0.05, v * 0.62], 0.12, W); } S.box(u, E, 0, 0.16, 0.22, 4.5, W); S.beam([u, E, 0], [u, R - 0.2, 0], 0.14, W); } for (const v of [2.1, -2.1]) S.box(0, E + 0.05, v, L * 2 - 0.5, 0.2, 0.16, W);
-  const e = E - 0.12; for (const s of [1, -1]) { S.quad([-L, e, s * H], [L, e, s * H], [L, R, 0], [-L, R, 0], T, M.SHINGLE, true); S.quad([-L, e - 0.14, s * H], [L, e - 0.14, s * H], [L, R - 0.14, 0], [-L, R - 0.14, 0], 0x8a6a48, M.BOARDS, true); S.box(0, e - 0.06, s * H, L * 2, 0.18, 0.08, W); for (const u of [L, -L]) { S.quad([u, e - 0.16, s * H], [u, e + 0.03, s * H], [u, R + 0.03, 0], [u, R - 0.16, 0], W, 0, true); } }
+  const e = E - 0.12; for (const s of [1, -1]) { S.quad([-L, e, s * H], [L, e, s * H], [L, R, 0], [-L, R, 0], T, M.CORRUGATED, true); S.quad([-L, e - 0.14, s * H], [L, e - 0.14, s * H], [L, R - 0.14, 0], [-L, R - 0.14, 0], 0x8a6a48, M.BOARDS, true); S.box(0, e - 0.06, s * H, L * 2, 0.18, 0.08, W); for (const u of [L, -L]) { S.quad([u, e - 0.16, s * H], [u, e + 0.03, s * H], [u, R + 0.03, 0], [u, R - 0.16, 0], W, 0, true); } }
   for (const u of [L - 0.95, -L + 0.95]) S.quad([u, E, 2.35], [u, E, -2.35], [u, R - 0.15, 0], [u, R - 0.15, 0], 0x8a6a48, M.PLANKS, true); p.slopes([-L, 0], [L, 0], H, E, R);
   for (const u of [-2.9, 2.9]) { S.box(u, 0.76, 0, 1.9, 0.07, 0.8, 0x8a6a48, M.BOARDS); for (const v of [0.75, -0.75]) { S.box(u, 0.45, v, 1.9, 0.06, 0.28, 0x8a6a48, M.BOARDS); p.block([[u - 0.95, v - 0.14], [u + 0.95, v - 0.14], [u + 0.95, v + 0.14], [u - 0.95, v + 0.14]], 0, 0.48); } for (const q of [-0.65, 0.65]) { S.beam([u + q, 0.05, 0.7], [u + q, 0.74, 0.25], 0.08, W); S.beam([u + q, 0.05, -0.7], [u + q, 0.74, -0.25], 0.08, W); S.box(u + q, 0.4, 0, 0.07, 0.07, 1.6, W); } p.block([[u - 0.95, -0.4], [u + 0.95, -0.4], [u + 0.95, 0.4], [u - 0.95, 0.4]], 0, 0.8); }
 }
@@ -101,5 +101,5 @@ export function grounds(g: Game) {
   // The round corner of Lozano School carries its name; Peabody has a fence and a hoop beside it.
   group(g, 'lozano', -1235, 1212, 200, (k) => { P.nameStone(k.wall(-1240, 1226.8, -1216, 1226.33), 'RUDY LOZANO SCHOOL', { x: 0.06, y: 4.55, h: 0.6, plate: 0xd8ccb0 }); P.flagpole(k.at(-1213, 1231.6), { flag: 'both' }); });
   group(g, 'peabodyyard', -1167, 2225, 170, (k) => { P.ironFence(k, [[-1174.6, 2233.6], [-1161.6, 2233.9]], { h: 1.7, gates: [[-1168, 2233.8]], gap: 3.4 }); hoop(k, -1163, 2220, Math.PI); });
-  group(g, 'overlook', -575, 1980, 200, (k) => { P.parkSign(k.at(-590, 1960, 0.4), { name: 'GOOSE ISLAND OVERLOOK' }); });
+  group(g, 'overlook', -575, 1980, 200, (k) => { P.parkSign(k.at(-590, 1960, 0.4), { name: 'GOOSE ISLAND OVERLOOK' }); for (const [x, z, a] of [[-592, 1967, 0.4], [-580, 1984, 0.3], [-571, 2003, 0.2]]) P.bench(k.at(x, z, a)); });
 }
