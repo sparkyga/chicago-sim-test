@@ -63,6 +63,10 @@ export class Board {
   private c: CanvasRenderingContext2D;
   /** Time of the next show as written on the boards. */
   next = '';
+  /** What is on instead of the goat: the title, and the two halves of it for the side boards. */
+  private other: readonly [string, string, string] | null = null;
+  /** Letters for another film, or null for the goat again. */
+  say(lines: readonly [string, string, string] | null) { if (lines?.join() === this.other?.join()) return; this.other = lines; this.next = ''; this.tick(new Date()); }
   constructor() { this.map = paint(1024, 420, () => {}); this.c = (this.map.image as HTMLCanvasElement).getContext('2d')!; this.tick(new Date()); }
   /** Shows start every quarter of an hour, Chicago time. */
   tick(now: Date) {
@@ -73,8 +77,8 @@ export class Board {
     c.fillStyle = '#fbf4e0'; c.fillRect(0, 0, W, 420); c.strokeStyle = '#d9cfb4'; c.lineWidth = 2;
     for (const y of [8, 82, 158, 232, 246, 320, 336, 412]) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
     // Front board on top, the narrower side boards below it.
-    line(TITLE, W * 0.5, 47, W * 0.95, 82); line('ORGAN BEFORE EVERY SHOW', W * 0.33, 160, W * 0.6, 58); line('NEXT', W * 0.72, 160, W * 0.13, 58, '#b3231c'); line(next, W * 0.88, 160, W * 0.2, 66);
-    line('THE GOAT', W * 0.25, 282, W * 0.46, 66); line('AT THE GATE', W * 0.75, 282, W * 0.46, 66); line('NEXT SHOW', W * 0.27, 374, W * 0.48, 62, '#b3231c'); line(next, W * 0.76, 374, W * 0.42, 72);
+    const [all, one, two] = this.other ?? [TITLE, 'THE GOAT', 'AT THE GATE']; line(all, W * 0.5, 47, W * 0.95, 82); line('ORGAN BEFORE EVERY SHOW', W * 0.33, 160, W * 0.6, 58); line('NEXT', W * 0.72, 160, W * 0.13, 58, '#b3231c'); line(next, W * 0.88, 160, W * 0.2, 66);
+    line(one, W * 0.25, 282, W * 0.46, 66); line(two, W * 0.75, 282, W * 0.46, 66); line('NEXT SHOW', W * 0.27, 374, W * 0.48, 62, '#b3231c'); line(next, W * 0.76, 374, W * 0.42, 72);
     this.map.needsUpdate = true;
   }
   /** Parts of the sheet: the front, and the two halves of a side board. */

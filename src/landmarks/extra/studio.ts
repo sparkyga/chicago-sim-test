@@ -1,9 +1,8 @@
 import * as THREE from 'three';
 import type { Look } from '../../core/save';
 import { solid, paint } from '../../game/art';
-import { decalMaterial, U } from '../../render/materials';
+import { U } from '../../render/materials';
 import { Shape } from '../../world/build/shape';
-import { FPS } from './plan';
 import { Company, type Lens, type Reel } from './reel';
 
 export const WIDE = 640, HIGH = 480;
@@ -123,6 +122,8 @@ export class Studio {
     try { if (withScene && print.card < 1) { r.shadowMap.autoUpdate = true; r.setRenderTarget(this.raw); r.render(this.scene, this.cam); } r.setRenderTarget(this.out); r.render(this.flat, this.eye); } finally { back(); r.setRenderTarget(was); r.shadowMap.autoUpdate = auto; r.shadowMap.enabled = on; }
     this.glow = (print.card > 0.5 ? 0.22 : 0.8) * Math.min(1, print.iris * 1.4);
   }
+  /** The last picture as numbers from 0 to 1, bottom row first. */
+  read(r: THREE.WebGLRenderer) { const h = new Uint16Array(WIDE * HIGH * 4), o = new Float32Array(h.length); r.readRenderTargetPixels(this.out, 0, 0, WIDE, HIGH, h); for (let i = 0; i < h.length; i += 4) o[i] = THREE.DataUtils.fromHalfFloat(h[i]); return o; }
   /** Fill the screen with it, black at the sides. */
   project(r: THREE.WebGLRenderer, aspect: number) { const m = this.show, a = 4 / 3; m.scale.set(Math.min(1, a / aspect), Math.min(1, aspect / a), 1); r.render(this.last, this.eye); }
   /** Bright, dry noon for a moment. */
@@ -135,4 +136,3 @@ export class Studio {
   dispose() { this.cast.dispose(); for (const d of this.dust) d.dispose(); for (const d of this.rest) d.dispose(); this.raw.dispose(); this.out.dispose(); this.words.dispose(); this.quad.geometry.dispose(); this.quad.material.dispose(); this.show.geometry.dispose(); this.show.material.dispose(); this.scene.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); }
 }
 const FENCE = 12;
-void FPS; void decalMaterial;

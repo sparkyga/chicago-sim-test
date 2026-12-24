@@ -363,6 +363,8 @@ export interface Seat {
   /** Runs every frame. Return true to stand up. */
   update?: (dt: number, t: number) => boolean | void;
   view?: (dt: number, cam: THREE.PerspectiveCamera) => boolean | 'own';
+  /** E does something else at the moment: true when it did. */
+  busy?: () => boolean;
   /** Always runs once, however it ends. */
   done?: () => void;
 }
@@ -385,7 +387,7 @@ export function sit(g: Game, s: Seat) {
       t += dt;
       P.x = s.x; P.y = s.y; P.z = s.z; P.vx = P.vy = P.vz = 0; P.grounded = true; P.eyeY = s.y + h + 0.74;
       P.yaw += ((g.input.held('ArrowLeft') ? 1 : 0) - (g.input.held('ArrowRight') ? 1 : 0)) * 1.9 * dt;
-      if (g.input.hit('KeyE')) { g.input.eat('KeyE'); stand(); return; }
+      if (g.input.hit('KeyE')) { g.input.eat('KeyE'); if (!s.busy?.()) { stand(); return; } }
       if (s.update?.(dt, t) && !over) stand(); // it may have teleported the player meanwhile
     },
     view: s.view,

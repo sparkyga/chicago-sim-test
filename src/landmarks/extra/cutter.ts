@@ -22,9 +22,10 @@ export function cut(p: Print): Cut {
     if (take.id === 'plank') {
       const hits = log.filter((e) => e[1] === 'hit').length;
       card(2.9, ['They were told', 'to stand here.']);
-      roll(i, 1.5, hit(0) ? 6.95 : 6.75, 'wide', { opens: true }); roll(i, hit(0) ? 6.95 : 6.75, 7.6, 'star');
-      if (hit(1)) roll(i, 7.6, 16.5 - (hit(2) ? 0 : 2.6)); else { roll(i, 7.6, 9.1); roll(i, 9.1, 10.1, 'star'); roll(i, 10.1, hit(2) ? 16.5 : 13.9); }
-      if (hit(3)) { roll(i, 16.5, 21.5); roll(i, 21.5, 22.6, 'law', { shuts: true }); } else { roll(i, 16.5, 20.4); roll(i, 20.4, 22.4, 'star', { shuts: true }); }
+      // What is shouted comes on a card, as it should, and always a moment before the plank does.
+      roll(i, 1.5, 4.2, 'wide', { opens: true }); card(1.15, ['Lunch!'], [], 58); roll(i, 4.3, hit(0) ? 7.05 : 6.7); card(1.15, ['Not yet!'], [], 58); roll(i, 7.35, hit(1) ? 10.6 : 9.1); if (!hit(1)) roll(i, 9.1, 10.2, 'star');
+      card(1.35, ['Good morning,', 'officer.'], [], 46); roll(i, 10.7, hit(2) ? 16.4 : 14.2); card(1.0, ['Lunch!'], [], 58);
+      if (hit(3)) { roll(i, 16.6, 21.5); roll(i, 21.5, 22.6, 'law', { shuts: true }); } else { roll(i, 16.6, 20.4); roll(i, 20.4, 22.4, 'star', { shuts: true }); }
       card(3.1, hits === 0 ? ['Some people', 'look both ways.'] : hits === 1 ? ['Some people', 'look one way.'] : ['Some people.']);
     } else if (take.id === 'house') {
       const d = when('down') ?? reel.t - 5, fits = (reel as HouseReel).fits;
@@ -37,7 +38,7 @@ export function cut(p: Print): Cut {
   card(4.4, ['The End'], ['made at Byron Street and Western Avenue'], 58);
   // What the pit has to play, and when somebody may laugh.
   const noises: Cut['noises'] = [], jokes: Cut['jokes'] = [];
-  for (const s of shots) if (s.take !== undefined) { const a = s.from!, b = a + s.s * PACE; for (const e of seen[s.take].log as Happening[]) if (e[0] >= a && e[0] < b) { const at = s.at + (e[0] - a) / PACE; noises.push([at, e[1], e[2]]); const f = FUN[e[1]]; if (f && !(e[1] === 'down' && !e[2])) jokes.push([at + f[0], f[1]]); else if (f) jokes.push([at + 0.5, 0.95]); } } else if (s.at > 1 && s.s < 3.5) jokes.push([s.at + 1.2, 0.35]);
+  for (const s of shots) if (s.take !== undefined) { const a = s.from!, b = a + s.s * PACE; for (const e of seen[s.take].log as Happening[]) if (e[0] >= a && e[0] < b) { const at = s.at + (e[0] - a) / PACE; noises.push([at, e[1], e[2]]); const f = FUN[e[1]]; if (f && !(e[1] === 'down' && !e[2])) jokes.push([at + f[0], f[1]]); else if (f) jokes.push([at + 0.5, 0.95]); } } else if (s.at > 6 && s.s > 1.6 && s.s < 3.5) jokes.push([s.at + 1.2, 0.35]);
   jokes.sort((x, y) => x[0] - y[0]); for (let i = jokes.length - 1; i > 0; i--) if (jokes[i][0] - jokes[i - 1][0] < 1.6) jokes.splice(i, 1);
   return { title, shots, length: t, noises, jokes };
 }
