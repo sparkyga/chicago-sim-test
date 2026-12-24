@@ -1,6 +1,5 @@
 # Builder "wedding": The wedding on Roscoe Street
 
-**Owner's wish, in our words:** a few secret quests that show ??? and are found by just playing.
 
 A coin left in the rat-shaped print in the sidewalk is answered by a very small invitation. Two minutes, no words, the best set of small actors on the map. Start after `.v2/briefs/w3-kit.md` and `animals`.
 Read `.v2/README.md`, `docs/building.md`, `.v2/briefs/w3-kit.md`, `src/landmarks/animals/{beasts,kinds,wild}.ts` (how animals are built and move; take the newest from `animals`), `src/landmarks/exteriors/{acts,parks}.ts` (`rathole`, `ext:coin`), `src/landmarks/musicbox/show.ts` (lens), `src/landmarks/shows/kit.ts` (`Tune`, `organ`).
