@@ -71,7 +71,8 @@ export class Span {
     const { g } = this, P = g.player, v = g.garage.current, life = (g as unknown as { street?: StreetLife }).street;
     if (this.over(P.x, P.y, P.z)) return 'you';
     if (v && v.def.off.some((o) => { const [x, z] = v.forward(o); return this.over(x, v.y, z, 1.4); })) return 'yours';
-    for (const c of life?.traffic?.cars ?? []) if (this.over(c.x, c.y, c.z, c.len / 2 + 0.6)) return 'car';
+    // Whoever has passed a gate already still wants to get across.
+    for (const c of life?.traffic?.cars ?? []) { const [s, o] = this.at(c.x, c.z); if (s > GATES[0][0] - 2 && s < GATES[1][0] + 2 && abs(o) < 13 && abs(c.y - top(this.w!, MID)) < 3 && (c.hx * cos(this.turn) - c.hz * sin(this.turn) > 0 ? s < EAST + c.len / 2 + 1 : s > WEST - c.len / 2 - 1)) return 'car'; }
     for (const q of life?.walkers?.all ?? []) if (this.over(q.p.x, q.p.y, q.p.z, 1)) return 'walker';
     return null;
   }
@@ -86,6 +87,7 @@ export class Span {
     this.t += dt;
     const { g } = this, hold = max(this.gate[0], this.gate[1]) > 0.05 || !this.closed;
     if (hold) for (const [s, o] of STOPS) { const [x, z] = spot(this.w, s, o); BARS.push([x, top(this.w, s), z, 1.1]); }
+    if (!this.closed) for (const o of [-7.6, -3.2, 3.2, 7.6]) { const h = o > 0 ? WEST - 1.6 : EAST + 1.6, [x, z] = spot(this.w, h, o); BARS.push([x, top(this.w, h), z, 1.1]); }
     if (hold) this.keep();
     this.show();
     // What one hears: the bell of the crossing, motors, teeth, and a hundred years of rust.

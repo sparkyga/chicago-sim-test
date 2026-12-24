@@ -349,6 +349,10 @@ export class World {
   /** Straighten the mapped bridge deck inside a ring: its height follows a profile, given as [metres, height] along a line from
    *  (x0, z0) to (x1, z1). Where the survey took a truss or an arch for the road. Call it while the module registers. */
   level(ring: [number, number][], line: [number, number, number, number], y: [number, number][]) { this.levels.push({ ring, line, y }); }
+  private saplings: number[][] = [];
+  /** A tree of a module's own, with its height and the radius of its crown. Its species follows from place and measures like that of a mapped one (`speciesAt` in
+   *  render/species.ts): most broad ones under 6.5 m are crab apples. `clearing` does not touch it. Call it while the module registers. */
+  plant(x: number, z: number, h: number, r: number) { this.saplings.push([x, z, h, r]); }
   private rafts: { line: number[]; r: number; y: number; path: number }[] = [];
   /** Put a mapped dock at a height over the lake: everything of class PIER within `r` metres of a line (ax, az, bx, bz). Call it while the module registers. */
   float(line: [number, number, number, number], r: number, y: number) { this.rafts.push({ line, r, y, path: 0 }); }
@@ -367,7 +371,7 @@ export class World {
     for (const p of this.pens) if (p.box[0] < x0 + s && p.box[1] > x0 && p.box[2] < z0 + s && p.box[3] > z0) clear.push({ what: PEN, y: undefined, ring: p.ring.map((v, i) => v - (i % 2 ? z0 : x0)) }); // pens have a ground of their own
     const cut = this.cuts.filter((c) => c[0] > x0 - 90 && c[0] < x0 + s + 90 && c[1] > z0 - 90 && c[1] < z0 + s + 90).map((c) => [c[0] - x0, c[1] - z0, c[2]]);
     const grade = this.grades.map((g) => ({ under: g.under, path: g.path.filter((q) => q[0] > x0 - 5 && q[0] < x0 + s + 5 && q[1] > z0 - 5 && q[1] < z0 + s + 5).map((q) => [q[0] - x0, q[1] - z0, ...q.slice(2)]) })).filter((g) => g.path.length);
-    const float = this.afloat(x0, z0);
+    const float = this.afloat(x0, z0), plant = this.saplings.filter(([x, z]) => x >= x0 && x < x0 + s && z >= z0 && z < z0 + s).map(([x, z, h, r]) => [x - x0, z - z0, h, r]);
     const face = this.faces.filter((c) => c[0] > x0 - 2 && c[0] < x0 + s + 2 && c[1] > z0 - 2 && c[1] < z0 + s + 2).map((c) => [c[0] - x0, c[1] - z0, c[2]]);
     const land = LANDINGS.filter(([x, z]) => x > x0 && x < x0 + s && z > z0 && z < z0 + s).map(([x, z, ...e]) => [x - x0, z - z0, ...e]);
     let cap: Int16Array | undefined;
@@ -376,7 +380,7 @@ export class World {
       for (let v = Math.max(0, Math.ceil((b[1] - z0) / 2)); v <= Math.min(128, (b[3] - z0) / 2); v++) for (let u = Math.max(0, Math.ceil((b[0] - x0) / 2)); u <= Math.min(128, (b[2] - x0) / 2); u++) cap[v * 129 + u] = Math.min(cap[v * 129 + u], top(x0 + u * 2, z0 + v * 2) * 100);
     }
     const level = this.levels.filter((c) => c.ring.some(([x, z]) => x > x0 - 90 && x < x0 + s + 90 && z > z0 - 90 && z < z0 + s + 90)).map((c) => ({ y: c.y, line: c.line.map((v, n) => v - (n % 2 ? z0 : x0)), ring: new Float32Array(c.ring.flatMap(([x, z]) => [x - x0, z - z0])) }));
-    this.pool.run<NearResult>({ type: 'near', url: this.abs(`c/${i}_${j}.bin`), size: s, clear, cut, grade, level, cap, face, land, float })
+    this.pool.run<NearResult>({ type: 'near', url: this.abs(`c/${i}_${j}.bin`), size: s, clear, cut, grade, level, cap, face, land, float, plant })
       .then((r) => this.ready.push({ k, r }))
       .catch((e) => {
         this.loading.delete(k);
@@ -542,6 +546,17 @@ export class World {
     const n = this.man.nx * 32 + 1, u = Math.min(n - 1.001, Math.max(0, (x - this.man.x0) / 8)), v = Math.min(n - 1.001, Math.max(0, (z - this.man.z0) / 8));
     const i = u | 0, j = v | 0, a = u - i, b = v - j, h = this.rough, o = j * n + i;
     return ((h[o] * (1 - a) + h[o + 1] * a) * (1 - b) + (h[o + n] * (1 - a) + h[o + n + 1] * a) * b) * 0.01;
+  }
+
+  /** The glow on the ground around lamps that landmarks put up, spread like that of the mapped street lamps. `k` is their strength, 1 for one of those. */
+  lamps(at: readonly (readonly [number, number])[], k = 1) {
+    if (!this.aux) return;
+    const n = this.man.nx * 64;
+    for (const [x, z] of at) {
+      const u = (x - this.man.x0) / 4 - 0.5, v = (z - this.man.z0) / 4 - 0.5, p0 = Math.round(u), q0 = Math.round(v);
+      for (let q = Math.max(0, q0 - 6); q <= Math.min(n - 1, q0 + 6); q++) for (let p = Math.max(0, p0 - 6); p <= Math.min(n - 1, p0 + 6); p++) { const o = (q * n + p) * 4; this.aux[o] = Math.min(255, this.aux[o] + 200 * k * Math.exp(-(((p - u) ** 2 + (q - v) ** 2) * 16) / 78)); }
+    }
+    if (U.uAux.value) (U.uAux.value as THREE.Texture).needsUpdate = true;
   }
 
   /** Metres from the shoreline for points in the lake (0 on land, 60 at most). */
