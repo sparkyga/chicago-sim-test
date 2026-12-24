@@ -25,16 +25,16 @@ export function pages(g: Game, R: Races) {
   };
   g.pages.add({
     id: 'races', title: 'Races', when: () => R.list.length > 0, now: () => !!R.on || !!R.card,
-    count: () => `${R.list.filter((c) => R.best(c.id) !== null).length} of ${R.list.length} driven`,
+    count: () => `${R.list.filter((c) => R.best(c.id) !== null).length} of ${R.list.length} finished`,
     build(desk) {
       const have = R.list.map((c) => R.medal(c.id)), seen = have.some((m) => m === 4) ? [4, 3, 2, 1] : [3, 2, 1];
       return el('div', '',
         el('div', 'haul', ...seen.map((m) => el('span', '', medal(m, 30), `${have.filter((h) => h === m).length} ${m === 4 ? MEDALS[4] : MEDALS[m].toLowerCase()}`))),
-        have.some(Boolean) || R.list.some((c) => R.runs(c.id)) ? null : empty('Nobody to race but yourself, and later your best run. Each course has a board at its start. Whatever it is driven with is lent there.'),
+        have.some(Boolean) || R.list.some((c) => R.runs(c.id)) ? null : empty('Nobody to race but yourself, and later your best run. Each course has a board at its start. What you need to ride is waiting there.'),
         ...WAYS.map(([w, title]) => { const l = R.list.filter((c) => c.kind === w); return l.length ? part(title, rows(...l.map((c) => row(c, desk)))) : null; }));
     },
   });
-  g.options.add({ id: 'races', title: 'Races', build: (k) => el('div', '', k.pick('raceAgainst', 'Race against', [['best', 'My best run'], ['gold', 'The next medal'], ['off', 'Nobody']], 'It drives along, and one can see through it')) });
+  g.options.add({ id: 'races', title: 'Races', build: (k) => el('div', '', k.pick('raceAgainst', 'Race against', [['best', 'My best run'], ['gold', 'The next medal'], ['off', 'Nobody']], 'It runs along with you, and you can see through it')) });
 
   // The course on the maps while it is raced, or while its card is open. The next gate comes first.
   let kept: { c: Course; next: number; t: Trace } | null = null;

@@ -125,14 +125,17 @@ t.ok(g.games.best('hoops') === 48, 'and the old best still stands');
   t.ok(!far.length, `the hands take the ball that comes back, whoever stands still${list(far)}`);
 }
 
-// Two baskets, two players: whoever has to give way walks over first, and shoots there.
+// Two baskets, two players: whoever has to give way walks over first, and shoots there. Five rounds of a minute and a half: one alone has 6 to 11 shots, by chance.
 {
   await go(PARKS.find((p) => p.name === 'Clybourn Park'));
-  const r = K.regular, seen = new Set(), at_ = new Set(), wild = [];
-  H.enter(Y); H.give(Y.balls[0], 0);
-  for (let i = 0; i < 90 * 30; i++) { if (i % 330 === 0) at(C.hoops[(i / 330) % 2], 3); quick(1 / 30); if (r.shot && !seen.has(r.shot)) { seen.add(r.shot); at_.add(r.shot.hoop); if (r.shot.far > 7) wild.push(`${r.shot.kind} from ${r.shot.far.toFixed(0)} m`); } }
-  H.leave();
-  t.ok(!wild.length && seen.size > 6 && at_.size === 2, `the regular gives way and never shoots across the court (${seen.size} shots at ${at_.size} baskets)${list(wild)}`);
+  const r = K.regular, wild = [], shots = [], one = []; const was = Math.random;
+  for (let k = 0; k < 5; k++) {
+    Math.random = dice(20 + k * 7); const seen = new Set(), at_ = new Set(); H.enter(Y); H.give(Y.balls[0], 0);
+    for (let i = 0; i < 90 * 30; i++) { if (i % 330 === 0) at(C.hoops[(i / 330) % 2], 3); quick(1 / 30); if (r.shot && !seen.has(r.shot)) { seen.add(r.shot); at_.add(r.shot.hoop); if (r.shot.far > 7) wild.push(`${r.shot.kind} from ${r.shot.far.toFixed(0)} m`); } }
+    H.leave(); s.run(0.3); shots.push(seen.size); if (at_.size !== 2) one.push(k + 1);
+  }
+  Math.random = was;
+  t.ok(!wild.length && !one.length && shots.reduce((a, b) => a + b) > 35 && Math.min(...shots) > 3, `the regular gives way and never shoots across the court (${shots.join(', ')} shots in five rounds, each at both baskets${one.length ? `, but not in ${one.join(', ')}` : ''})${list(wild)}`);
 }
 
 // E does not end a game by accident: it asks once, and forgets about it after a while.
@@ -169,7 +172,7 @@ const reach = (game, name) => {
   if (!is()) left.push(`${game} never gets to "${name}"`);
 };
 const ways = {
-  E: () => { free(); out(); }, teleport: () => { free(); g.goTo(P.x + 60, P.z - 40); s.run(0.5); }, bike: () => { s.tap('Digit1'); s.run(0.5); }, 'running away': () => { free(); put(C.x + 45, C.z + 10); s.run(0.6); },
+  E: () => { free(); out(); }, teleport: () => { free(); g.goTo(P.x + 60, P.z - 40); s.run(0.5); }, bike: () => { const R = H.round, on = R === K.crates ? ['hands', 'fetch', 'go'].includes(R.phase) : !!R && R.phase !== 'card' && R.calls > 0; if (on) { for (let i = 0; i < 3; i++) { s.tap('Digit1'); s.run(0.1); } if (!g.act || H.round !== R || !(R.sure > 0) || s.garage.riding) left.push(`a vehicle key ends ${R.title}`); out(); } else { s.tap('Digit1'); s.run(0.5); } }, 'running away': () => { free(); put(C.x + 45, C.z + 10); s.run(0.6); },
   'a phone call, then E': () => { const up = H.state === 'load', round = H.round; if (up) input.set('Space', true); input.clear(); s.run(0.4); if (up && (H.state !== 'hands' || H.round !== round)) left.push(`a phone call in the middle of a shot: the ball is ${H.state}`); if (g.act) out(); if (g.act) out(); },
   'menu, then E': () => { input.active = false; s.run(0.4); input.clear(); input.active = true; s.run(0.2); if (g.act) out(); if (g.act) out(); },
 };

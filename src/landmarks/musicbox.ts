@@ -121,11 +121,11 @@ export function musicbox(g: Game) {
     folk: { skin: 0xd9a27c, hair: 0x6b6a72, top: 0x7a2a34, low: 0x2c2c34, accent: 0xd6a441, wear: WEAR.vest | WEAR.longHair },
     lines: [
       'The clouds on the ceiling move. Nobody has ever been rained on.',
-      'The organ comes before the film. It is older than my knees and in better shape.',
-      'The goat had a ticket too. That is all I will say about the plot.',
+      'The organ comes before the film. It’s older than my knees and in better shape.',
+      'The goat had a ticket too. That’s all I’ll say about the plot.',
       'Opened in 1929. A bad year for nearly everything else.',
       'Sit in the middle if you want the picture. Sit at the side if you want the organ.',
-      'People ask if the trees up there are real. The walls are not real either, dear.',
+      'People ask if the trees up there are real. The walls aren’t real either, dear.',
     ],
   });
 
@@ -136,7 +136,7 @@ export function musicbox(g: Game) {
     const [x, y, z] = B0.local(P.x, P.y, P.z);
     const guest = house.guest?.on() ? house.guest : null;
     if ((!ticket || guest) && x > -2.6 && x < 3.2 && Math.abs(y) < 0.8) {
-      const d = Math.hypot(x - BOOTH.x, z - BOOTH.z), goat = () => { ticket = true; other = false; audio.play('ching', 0.7); g.hud.line('Dot', 'One for the goat. It is good all day. Sit anywhere, the show waits for you.', 5.5); };
+      const d = Math.hypot(x - BOOTH.x, z - BOOTH.z), goat = () => { ticket = true; other = false; audio.play('ching', 0.7); g.hud.line('Dot', 'One for the goat. It’s good all day. Sit anywhere, the show waits for you.', 5.5); };
       if (d < 2.4) g.prompts.offer({ label: ticket ? 'Change the film' : 'Buy a ticket', dist: d * 0.5, act: () => { if (!guest) goat(); else void guest.ask().then((w) => { if (w === 'goat') goat(); else if (w) ticket = other = true; }); } });
     }
     if (x > IN.x0 && x < IN.x1 && z > 4.6 && z < 29.6 && y > -0.4 && y < 1.6 && show.hands) {

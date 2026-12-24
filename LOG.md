@@ -236,6 +236,8 @@ Landmarks:
 - 4 of 234 places on the banks of the river have no way out of the water within 35 m.
 - 46 sidewalks go level under railroads and Lake Shore Drive, because the laser survey had buried them in the banks. Their walls, tiles and lamps are guessed.
 - At (452, -3856) a slit of sky shows at the foot of a bank.
+- At Ashland Avenue and Cortland Street gray triangles show on the railroad bank, and the top of a wall lies across the tracks.
+- Now and then two cars touch at a corner, or one stands still for no reason. It happens in about every second hour of driving around.
 
 Finding the way:
 

@@ -101,7 +101,7 @@ export class MapBase {
     return (this.far = e);
   }
 
-  /** Draw the map centred on (cx, cz) with s pixels per metre, `k` pixels to a point of the screen. What lies past the road works is faded. `turned`: the canvas is, so
+  /** Draw the map centred on (cx, cz) with s pixels per metre, `k` pixels to a point of the screen. What lies past the road work is faded. `turned`: the canvas is, so
    *  tiles have to overlap or their edges would show. */
   draw(c: CanvasRenderingContext2D, W: number, H: number, cx: number, cz: number, s: number, k = 1, turned = false) {
     this.ground(c, W, H, cx, cz, s, turned);

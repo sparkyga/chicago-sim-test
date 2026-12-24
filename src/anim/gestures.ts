@@ -79,7 +79,9 @@ export const CLAPS: readonly (readonly [number, number])[] = [[0.3, 0.7], [0.62,
 export const CLAP = drawn((s, t) => {
   const p = s.p, n = CLAPS.length, high = span(t, 0.95, 1.27, 2.62, 2.95), on = ramp(t, 0.02, 0.24), off = ramp(t, 3.5, 3.9), k = on * (1 - off);
   let i = 0; while (i < n - 1 && t > CLAPS[i][0]) i++;
-  const a = i ? CLAPS[i - 1][0] : 0, b = CLAPS[i][0], u = clamp((t - a) / (b - a)), wide = (t > CLAPS[n - 1][0] ? 0 : sin(PI * u ** 0.85)) * (0.5 + 0.5 * CLAPS[i][1]) * (i ? 1 : 0.9), hit = t < 0.3 ? 0 : exp(-(t > b ? t - b : t - a) * 11), side = sin(((t - 0.3) * PI) / 0.66);
+  const a = i ? CLAPS[i - 1][0] : 0, b = CLAPS[i][0], u = clamp((t - a) / (b - a)), wide = (t > CLAPS[n - 1][0] ? 0 : sin(PI * u ** 0.85)) * (0.5 + 0.5 * CLAPS[i][1]) * (i ? 1 : 0.9), side = sin(((t - 0.3) * PI) / 0.66);
+  // How hard the knees give: into it within 0.06 s, not from one picture to the next.
+  let hit = 0; for (const [c] of CLAPS) if (t > c) { const v = (t - c) / 0.06; hit += v * exp(1 - v); }
   DOING.stand(s, 3, 0.021, 0);
   const x = 0.3 - 0.2 * high, y = 1.19 + 0.66 * high, m = 1 - high;
   s.hand(0, x - 0.02 * wide, y + 0.012 * m + 0.05 * wide * m - 0.05 * wide * high, 0.03 + 0.15 * wide + 0.03 * wide * high).hand(1, x, y - 0.006 * m - 0.012 * wide * m - 0.05 * wide * high, -0.03 - 0.055 * wide * m - 0.18 * wide * high);

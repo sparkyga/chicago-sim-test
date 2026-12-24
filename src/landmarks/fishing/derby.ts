@@ -71,7 +71,7 @@ export function lineup(d: Derby): HTMLCanvasElement {
   return c;
 }
 /** What is said about it. */
-export const verdict = (n: number, all: number) => (!all ? 'The fish send their regards.' : n < 40 ? 'Five short ones make a long one. Nearly.' : n < 75 ? 'That is a row one can tell somebody about.' : n < 105 ? 'Somebody has been practicing.' : 'We had to look for a longer ruler.');
+export const verdict = (n: number, all: number) => (!all ? 'The fish send their regards.' : n < 40 ? 'Five short ones make a long one. Nearly.' : n < 75 ? 'That is a row worth telling somebody about.' : n < 105 ? 'Somebody has been practicing.' : 'We had to look for a longer ruler.');
 
 /** A ruler to lay a fish on: x is up from the board, it runs along z, zero at -z. `inches` long. */
 export function ruler(inches: number) {

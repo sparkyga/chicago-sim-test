@@ -46,8 +46,8 @@ export function wieners(g: Game) {
     lines: [
       'You order from Ro. I just make things hot.',
       'Char dog means over the fire until the ends split. Boiling is for people in a hurry.',
-      'Everything is seven things. Count them. Ketchup is not on the list.',
-      'The bun has poppy seeds. If yours does not, you are in the wrong city.',
+      'Everything is seven things. Count them. Ketchup isn’t on the list.',
+      'The bun has poppy seeds. If yours does not, you’re in the wrong city.',
       'After midnight people come here to get yelled at. We offer a full service.',
       'I hear somebody drives a car shaped like a hot dog. You need a lot of XP for that. And no shame.',
     ],

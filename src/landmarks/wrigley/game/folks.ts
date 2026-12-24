@@ -22,7 +22,7 @@ export function locals(g: Game) {
         'Seven gates: this one, Clark Street, Gallagher Way, left field, right field, the bleachers, and the drive on Sheffield. You can walk out of all of them.',
         'The lights came on in August 1988, after forty years of arguing. It rained, and they had to do it again the next night.',
         'You may go down on the grass. Take the gap beside a dugout. If somebody asks, I was looking the other way.',
-        'A ball that drops into the basket on the wall is a home run. Only here. Do not ask me who won that argument.',
+        'A ball that drops into the basket on the wall is a home run. Only here. Don’t ask me who won that argument.',
       ],
     },
     {
@@ -32,10 +32,10 @@ export function locals(g: Game) {
         'Mind your head. Everything in here has been turned by hand since 1937.',
         'No motors, no buttons. Somebody calls out a score, I find the plate, I hang the plate.',
         (h) => { const [x, z] = h.stage.conditions.wind, v = Math.hypot(x, z), o = x * Math.sin(AIM) - z * Math.cos(AIM); return `Look at the flags before you bat. ${v < 1.3 ? 'Today they just hang there.' : o > v * 0.45 ? 'Today they point at the lake, and so should you.' : o < -v * 0.45 ? 'Today the wind comes in off the lake. Pitchers send it flowers.' : 'Today it blows across, which helps nobody.'}`; },
-        (h) => (h.quests.has('zero') ? 'You stayed for the tenth. Most people leave after nine.' : 'In winter I do other work. There is a chair.'),
+        (h) => (h.quests.has('zero') ? 'You stayed for the tenth. Most people leave after nine.' : 'In winter I do other work. There’s a chair.'),
         'After a home game the flag goes up. White with a W, you can smile on the train. Blue with an L, you look at your shoes.',
-        'There is a small door in the wall on Sheffield Avenue. Three locks, and nobody has the keys. I have only ever heard something chewing.',
-        'Go and take ten pitches. I will hang your numbers up here, zeros too.',
+        'There’s a small door in the wall on Sheffield Avenue. Three locks, and nobody has the keys. I have only ever heard something chewing.',
+        'Go and take ten pitches. I’ll hang your numbers up here, zeros too.',
       ],
     },
   );
@@ -44,7 +44,7 @@ export function locals(g: Game) {
 /** What one can order, and what one gets to hear, the first time and after that. */
 const MENU: { name: string; first: string; again: string[] }[] = [
   { name: 'Hot dog', first: 'One hot dog, mustard. I heard you think about ketchup. We will leave it at that.', again: ['Another one. The first aid room is by section 109, no reason.', 'Same again. I respect that.'] },
-  { name: 'Peanuts', first: 'Peanuts. Shells go on the floor. It is the one place in town where that counts as manners.', again: ['Roasted this morning. Some morning.', 'You are keeping the pigeons in business.'] },
+  { name: 'Peanuts', first: 'Peanuts. Shells go on the floor. It’s the one place in town where that counts as manners.', again: ['Roasted this morning. Some morning.', 'You’re keeping the pigeons in business.'] },
 ];
 
 /** The counter behind home plate. The one behind it is a plain figure like the others in the seats. */

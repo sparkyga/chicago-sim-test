@@ -27,7 +27,7 @@ export function waveland(g: Game, q: Group) {
   D.tube([[-3.86, y + 0.034, -7.27], [-3.78, y + 0.034, -7.17]], [0.033, 0.033], 8, 0x6b3f26, M.GLOSS); D.beam([-3.82, y + 0.034, -7.22], [-3.64, y + 0.02, -7.36], 0.018, 0x6b3f26);
   umpire(B, -1.98, 7.23, HALF, () => {
     const l = g.locals.list.find((p) => p.id === 'irene'), C = g.store.data.counts;
-    if (l && g.locals.figure(l)) g.hud.line(l.name, ['Sit, sit. From up there everything looks out.', 'Now say "quiet, please". Nobody will be, but it feels good.', 'Up there one is always right. I miss that.'][(C.umpire ?? 0) % 3], 5);
+    if (l && g.locals.figure(l)) g.hud.line(l.name, ['Sit, sit. From up there everything looks out.', 'Now say "quiet, please." Nobody will be, but it feels good.', 'Up there you are always right. I miss that.'][(C.umpire ?? 0) % 3], 5);
     C.umpire = (C.umpire ?? 0) + 1; g.store.touch();
   });
   for (const [u, v] of [[-3.3, 21.93], [-3.3, -21.86], [-39.9, -7.2], [-39.9, 21.93]]) B.bench(u, v, 0);

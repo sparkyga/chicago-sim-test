@@ -107,6 +107,16 @@ function lead(A, fps, seconds, drive) {
   t.ok(rows[0][0] < 0.24, `${rows.length} changes from one thing to another without a jump: at most ${(rows[0][0] * 100).toFixed(0)} cm in a frame, ${rows.slice(0, process.env.WHERE ? 30 : 3).map(([v, n]) => `${n} ${(v * 100).toFixed(0)}`).join(', ')}`);
 }
 
+{
+  // Hands that were told something on a walk, then a pose with the hands elsewhere, then a walk again: the first thing is forgotten and does not flash up.
+  const A = new Avatar(FRESH.look), last = new Float32Array(N * 3), low = { ...stand(), hands: [[-0.1, 0.85, 0.35], [-0.1, 0.85, -0.35]] }; let most = 0, at = 0;
+  for (let i = 0; i < 40; i++) { A.root.position.x += 1.4 / FPS; A.update(1 / FPS, 'stand', 1.4); A.adjust((p) => { p.hands = [[0.3, 1.7, 0.2], [0.3, 1.7, -0.2]]; }); }
+  for (let i = 0; i < 60; i++) A.update(1 / FPS, 'ride', 0, { pose: low });
+  last.set(A.body.p);
+  for (let i = 0; i < 50; i++) { A.root.position.x += 1.4 / FPS; A.update(1 / FPS, 'stand', 1.4); for (let e = 0; e < N * 3; e += 3) { const g = Math.hypot(A.body.p[e] - last[e], A.body.p[e + 1] - last[e + 1], A.body.p[e + 2] - last[e + 2]); if (g > most) { most = g; at = i; } } last.set(A.body.p); }
+  t.ok(most < 0.12, `hands do not flash back to what they were told on an earlier walk: at most ${(most * 100).toFixed(1)} cm in a frame, in frame ${at}`);
+}
+
 // ---- everybody else ----
 {
   const P = new People(1, 1e4, 1e4), me = P.add({ x: 0, y: 0, z: 0, yaw: -HALF, phase: 0.37 }), last = new Float32Array(N * 3), list = MODES.filter((m) => !['pitch', 'bat', 'toss'].includes(m)), rows = [], bad = [];

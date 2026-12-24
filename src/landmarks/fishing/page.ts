@@ -38,7 +38,7 @@ function rodPicture(id: string, own: boolean) {
 function list(g: Game) {
   const L = g.store.data.fish, n = L.struck.length;
   if (!(g.store.data.counts['met:casimir'] ?? 0) && !Object.keys(L.dares).length) return null;
-  return el('div', 'dares', el('h4', '', `Casimir's list${n ? `, ${n} of ${DARES.length} struck out` : ''}`),
+  return el('div', 'dares', el('h4', '', `Casimir's list${n ? `, ${n} of ${DARES.length} crossed off` : ''}`),
     el('ol', '', ...DARES.map((d) => { const out = L.struck.includes(d.id), done = !!L.dares[d.id]; return el('li', out ? 'out' : done ? 'done' : '', el('b', '', d.say), el('span', '', out ? `${DAY.format(L.dares[d.id])}` : done ? 'Done. Tell him.' : d.how)); })));
 }
 

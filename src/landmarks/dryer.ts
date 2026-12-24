@@ -17,14 +17,14 @@ import { dice, Face, GLAZE, Prints, words } from './shows/kit';
 
 /** For the suites. */
 export const shows: Show[] = [];
-/** The laundry on Broadway, and the row of shops it is in. */
+/** The laundromat on Broadway, and the row of shops it is in. */
 export function dryer(g: Game) {
   const B0 = builder(), at = (x: number, y: number, z: number) => { const [X, Y, Z] = B0.world(x, y, z); return { x: X, y: Y, z: Z }; }, ring = (o: [number, number][]) => o.map(([x, z]) => { const p = at(x, 0, z); return [p.x, p.z] as [number, number]; }), show = new Show(g);
   shows.push(show); puppet(g);
   g.world.clearing(ring([[-0.4, -0.4], [ROW.deep + 0.5, -0.4], [ROW.deep + 0.5, ROW.long + 0.4], [-0.4, ROW.long + 0.4]]), { trees: true, furniture: true, cars: false, buildings: true, doors: true });
   g.world.clearing(ring([[-4, 25], [-0.4, 25], [-0.4, 46], [-4, 46]]), { trees: true, furniture: true, cars: false }); // three trees in front of the doors: their crowns would come in through the glass
   g.world.clearing(ring([[-7, 30], [-0.4, 30], [-0.4, 43], [-7, 43]]), { trees: false, furniture: false, cars: true }); // and the car in front of the only lit window
-  g.quests.add({ id: 'dryer', name: 'Dryer No. 7', xp: 150, x: 345.5, z: -2793.6, look: [349, -2793.6], what: 'The laundry on Broadway is open all night, and nobody is there. Dryer number 7 is running.', done: 'Both socks have been picked up. Dryer number 7 is running anyway.' });
+  g.quests.add({ id: 'dryer', name: 'Dryer No. 7', xp: 150, x: 345.5, z: -2793.6, look: [349, -2793.6], what: 'The laundromat on Broadway is open all night, and nobody is there. Dryer number 7 is running.', done: 'Both socks have been picked up. Dryer number 7 is running anyway.' });
   g.news.add({ id: 'dryer', ad: 'LOST: one sock, red stripe. Has a family.', head: 'PAIR REUNITED ON BROADWAY. BOTH WASHED.' });
 
   const middle = at(7, 0, ROW.long / 2), hall = at((ROOM.x0 + ROOM.x1) / 2, 0, (Z0 + Z1) / 2);

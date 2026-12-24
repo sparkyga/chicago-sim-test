@@ -96,6 +96,7 @@ const frame = (p) => { const c = Math.cos(p.a), n = Math.sin(p.a); return { at: 
 const stand = (x, z, yaw = 0) => { P.x = x; P.z = z; P.y = W.floor(x, z, 1e4).y; P.eyeY = P.y + 1.66; P.vx = P.vy = P.vz = 0; P.grounded = true; P.yaw = yaw; };
 const pin = (p) => { const q = g.games.list.find((o) => o.id === 'volley').spots.find((o) => o.name === p.name); return q && [q.x, q.z, q.look]; };
 /** Join in at a place. */
+const quit = () => { s.tap('KeyE'); s.run(0.05); if (/again ends/.test(g.act?.title ?? '')) s.tap('KeyE'); };
 const join = async (p, taught = 1) => { S.counts['volley:taught'] = taught; const f = frame(p); if (hypot(P.x - p.x, P.z - p.z) > 60) await s.put(p.x + 20, p.z + 20, 0); stand(...f.at(-3.2, 5.4)); s.run(0.4); s.tap('KeyE'); s.run(0.6); return V()?.on?.p.id === p.id; };
 /** What must be so when nobody plays. */
 const clean = (why, bad) => {
@@ -135,7 +136,7 @@ for (const p of PLACES) {
   const root = g.sites.live.get(`volley:${p.id}`).root; let tri = 0, calls = 0;
   root.traverseVisible((o) => { if (!o.isMesh) return; const G = o.geometry, n = min(G.index?.count ?? G.getAttribute('position').count, G.drawRange.count) / 3, k = G.isInstancedBufferGeometry ? G.instanceCount : o.isInstancedMesh ? o.count : 1; if (!k || !n) return; calls++; tri += n * k; });
   weight.push([p.id, Math.round(tri), calls]);
-  s.tap('KeyE'); s.run(0.3); input.clear(); input.stick = [0, 0];
+  quit(); s.run(0.3); input.clear(); input.stick = [0, 0];
 }
 t.ok(!blocked.length, `all four courts stand on free ground, with room around them${list(blocked)}`);
 t.ok(!unreached.length, `one walks from the pin to the net and may join in${list(unreached)}`);
@@ -147,7 +148,7 @@ t.ok(weight.every(([, n, c]) => n <= 40000 && c <= 12), `triangles and draw call
 {
   const N = PLACES[0], bad = [], pay = [];
   // Ahead one may go and come back; behind the row ends.
-  S.counts['volley:row'] = 3; await join(N); const v = V(), k0 = v.row; v.match.pts = [2, 1]; s.tap('KeyE'); s.run(0.2); const kept = S.counts['volley:row']; await join(N); v.match.pts = [1, 2]; s.tap('KeyE'); s.run(0.2);
+  S.counts['volley:row'] = 3; await join(N); const v = V(), k0 = v.row; v.match.pts = [2, 1]; quit(); s.run(0.2); const kept = S.counts['volley:row']; await join(N); v.match.pts = [1, 2]; quit(); s.run(0.2);
   t.ok(k0 === 3 && kept === 3 && S.counts['volley:row'] === 0, `the row waits for whoever leaves ahead (${kept}) and ends for whoever leaves behind (${S.counts['volley:row']}), best ${S.best.volley}`);
   // Five in a row, the high five, the next game; then a lost one, the card, and again.
   const xp = S.xp; S.counts['volley:row'] = 4; await join(N); const hand = new Hand(v, input, PLAYERS['very good'], random(4)), see = watch(v, odd); v.match.pts = [4, 0];
@@ -158,17 +159,18 @@ t.ok(weight.every(([, n, c]) => n <= 40000 && c <= 12), `triangles and draw call
   s.run(1); const best = S.best.volley; s.tap('Space'); s.run(4, () => { see(); }); const again = v.mode, rows = v.row; s.tap('KeyE'); s.run(0.3); clean('after the card', bad);
   t.ok(card && best === 5 && again === 'game' && rows === 0 && S.counts['volley:row'] === 0, `a lost game brings the card (best ${best}), Space a new row (${again})`);
   // The lesson, once.
-  await join(N, 0); const teach = v.mode, pupil = new Hand(v, input, PLAYERS.good, random(5)); const learnt = s.run(60, () => { pupil.step(); see(); return v.mode === 'game'; }, 1 / 60), known = S.counts['volley:taught']; s.tap('KeyE'); s.run(0.3); await join(N, known); const second = v.mode; s.tap('KeyE'); s.run(0.3); input.stick = [0, 0]; input.clear();
+  await join(N, 0); const teach = v.mode, pupil = new Hand(v, input, PLAYERS.good, random(5)); const learnt = s.run(60, () => { pupil.step(); see(); return v.mode === 'game'; }, 1 / 60), known = S.counts['volley:taught']; quit(); s.run(0.3); await join(N, known); const second = v.mode; quit(); s.run(0.3); input.stick = [0, 0]; input.clear();
   t.ok(teach === 'lesson' && learnt && known === 1 && second === 'game', `the lesson comes once and ends in a game (${teach}, then ${second})`);
 
   // Every way out, in the middle of a rally.
   const rally = async (p = N) => { await join(p); const h = new Hand(v, input, PLAYERS.good, random(6)); s.run(40, () => { h.step(); return v.match.phase === 'rally' && v.match.t - (v.match.arc?.t ?? 9e9) > 0.2; }, 1 / 60); input.stick = [0, 0]; };
-  await rally(); s.tap('KeyE'); s.run(0.3); clean('E', bad);
+  // No single key ends a match that has begun: E asks for a second one, and so does a vehicle key, as often as it is pressed.
+  await rally(); s.tap('KeyE'); s.run(0.3); if (!g.act || !/again ends the match/.test(g.act.title)) bad.push(`one E: ${g.act?.title}`); s.run(3); if (/again/.test(g.act?.title ?? '')) bad.push('it asks for ever'); quit(); s.run(0.3); clean('E', bad);
   await rally(); await s.go(2062, 1180); s.run(0.5); clean('teleport', bad);
-  await s.put(...pin(N).slice(0, 2)); await rally(); g.garage.summon('bike'); s.run(0.6); clean('bike', bad); const rides = !!g.garage.current; g.garage.forget(); s.run(0.3); clean('bike gone', bad);
-  await rally(); input.set('Space', true); s.run(0.1); const m = v.match, t0 = m.t; input.clear(); input.active = false; s.run(3); const still = m.t - t0; input.active = true; s.run(0.2); if (g.act !== v.act) bad.push('the menu ends the game'); if (still > 0.001) bad.push(`the match goes on behind the menu: ${still.toFixed(2)} s`); s.tap('KeyE'); s.run(0.3); clean('menu', bad);
+  await s.put(...pin(N).slice(0, 2)); await rally(); for (let k = 0; k < 3; k++) { g.garage.summon('bike'); s.run(0.3); } if (g.act !== v.act || !/again ends the match/.test(g.act.title) || g.garage.current) bad.push(`the bicycle in a match: ${g.act?.title}`); s.tap('KeyE'); s.run(0.3); clean('E after the bicycle', bad); g.garage.summon('bike'); s.run(0.6); clean('bike', bad); const rides = !!g.garage.current; g.garage.forget(); s.run(0.3); clean('bike gone', bad);
+  await rally(); input.set('Space', true); s.run(0.1); const m = v.match, t0 = m.t; input.clear(); input.active = false; s.run(3); const still = m.t - t0; input.active = true; s.run(0.2); if (g.act !== v.act) bad.push('the menu ends the game'); if (still > 0.001) bad.push(`the match goes on behind the menu: ${still.toFixed(2)} s`); quit(); s.run(0.3); clean('menu', bad);
   // The season changes while one plays.
-  await rally(); s.conditions.time = new Date('2026-12-20T17:30:00-06:00'); s.run(1); if (!v.on) bad.push('winter throws the player out'); s.tap('KeyE'); s.run(0.5); for (let i = 0; i < 400 && !g.sites.live.get('volley:north'); i++) { s.frame(); await new Promise(setImmediate); } s.run(0.5); clean('winter', bad); const turned = V()?.live.get('north')?.cold;
+  await rally(); s.conditions.time = new Date('2026-12-20T17:30:00-06:00'); s.run(1); if (!v.on) bad.push('winter throws the player out'); quit(); s.run(0.5); for (let i = 0; i < 400 && !g.sites.live.get('volley:north'); i++) { s.frame(); await new Promise(setImmediate); } s.run(0.5); clean('winter', bad); const turned = V()?.live.get('north')?.cold;
   t.ok(!bad.length && rides && turned, `nothing is left behind by E, a jump, a bicycle, the menu, the card, a change of season${list(bad)}`);
   t.ok(!odd.size, `nobody walks through the net or jumps, on the court or beside it${list([...odd])}`);
 }
@@ -179,7 +181,7 @@ t.ok(weight.every(([, n, c]) => n <= 40000 && c <= 12), `triangles and draw call
   for (const p of PLACES.slice(1)) { await s.put(p.x + 6, p.z + 6, 0); s.run(0.5); if (V()?.live.has(p.id)) gone.push(p.id); }
   const N = PLACES[0]; await s.put(pin(N)[0], pin(N)[1], 0); s.face(N.x, N.z); s.run(0.6); const v = V(), l = v.live.get('north'), lit = l.lit;
   let ask = ''; s.hold('KeyW', 4, () => { ask = g.prompts.current?.label ?? ''; return /^Join in/.test(ask); });
-  await join(N); const run = v.match.run, hand = new Hand(v, input, PLAYERS['very good'], random(12)), see = watch(v, cold), done = s.run(240, () => { hand.step(); see(); return v.mode === 'change' || v.mode === 'card'; }, 1 / 30), orange = l.ball.userData.orange; s.tap('KeyE'); input.stick = [0, 0]; s.run(0.3); const bad = []; clean('winter evening', bad);
+  await join(N); const run = v.match.run, hand = new Hand(v, input, PLAYERS['very good'], random(12)), see = watch(v, cold), done = s.run(240, () => { hand.step(); see(); return v.mode === 'change' || v.mode === 'card'; }, 1 / 30), orange = l.ball.userData.orange; quit(); input.stick = [0, 0]; s.run(0.3); const bad = []; clean('winter evening', bad);
   t.ok(spots.length === 1 && !gone.length && lit && /^Join in/.test(ask) && done && orange && run < 4.4 && !bad.length && !cold.size, `in winter one net is left, under bulbs, with an orange ball, and a game goes to its end${list([...gone, ...bad, ...cold])}`);
   U.uSnow.value = 0; U.uNight.value = 0; s.conditions.time = new Date('2026-06-21T15:40:00-05:00'); s.run(0.5);
 }
@@ -194,15 +196,15 @@ t.ok(weight.every(([, n, c]) => n <= 40000 && c <= 12), `triangles and draw call
   const v = V(), on = v.on !== null, x0 = v.match.men[0].x; G.axes[0] = 1; step(30); const ran = v.match.men[0].x - x0; G.axes[0] = 0;
   v.match.server = 0; v.match.order[0] = 0; let tossed = false; for (let i = 0; i < 900 && !tossed; i++) { if (v.match.phase === 'ready' && v.match.inHand === v.match.men[0] && !B[0].pressed) down(0, true); step(); if (v.match.phase === 'toss') tossed = true; }
   down(0, false); step(2); let hit = false; for (let i = 0; i < 90 && !hit; i++) { const due = v.match.due; if (due !== null && v.match.t > due - 0.12) down(0, true); if (due !== null && v.match.t > due - 0.01) down(0, false); step(); if (v.match.phase === 'rally') hit = v.match.arc !== null; } down(0, false);
-  const side = v.cam.side; down(3, true); step(2); down(3, false); step(2); const turned = v.cam.side !== side; down(2, true); step(2); down(2, false); step(20); const off = v.on === null;
+  const side = v.cam.side; down(3, true); step(2); down(3, false); step(2); const turned = v.cam.side !== side; down(2, true); step(2); down(2, false); step(20); const first = `${g.act?.title}, ${v.mode} ${v.match.phase} ${v.match.pts}`, asked = v.on !== null && /^[XE] again ends/.test(g.act?.title ?? ''); down(2, true); step(2); down(2, false); step(20); const off = v.on === null;
   Object.defineProperty(navigator, 'getGamepads', { value: was ?? (() => []), configurable: true, writable: true }); step(2);
-  t.ok(on && ran > 0.8 && tossed && hit && turned && off, `with a controller: X joins, the stick runs (${ran.toFixed(1)} m), A serves, Y changes the view, X leaves`);
+  t.ok(on && ran > 0.8 && tossed && hit && turned && asked && off, `with a controller: X joins, the stick runs (${ran.toFixed(1)} m), A serves, Y changes the view, X asks, X again leaves (${asked}, ${off})${asked ? "" : `: ${first}`}`);
 
   // Somebody who presses everything.
   const rnd = dice(7), KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyC', 'ArrowLeft', 'ArrowRight'], wild = new Set(), see = watch(v, wild); let joined = 0;
   for (let k = 0; k < 240; k++) {
     if (!g.act && rnd() < 0.5) { stand(...frame(N).at(-4 + rnd() * 3, 4.6)); s.run(0.1); s.tap('KeyE'); if (v.on) joined++; }
-    const key = KEYS[Math.floor(rnd() * KEYS.length)]; input.set(key, rnd() < 0.7); if (rnd() < 0.04) s.tap('KeyV'); if (rnd() < 0.015) s.tap('KeyE'); if (rnd() < 0.02) input.clear();
+    const key = KEYS[Math.floor(rnd() * KEYS.length)]; input.set(key, rnd() < 0.7); if (rnd() < 0.04) s.tap('KeyV'); if (rnd() < 0.015) quit(); if (rnd() < 0.02) input.clear();
     s.run(rnd() * 1.2, () => { if (v.on) see(); }, rnd() < 0.15 ? 0.1 : 1 / 60);
     if (g.garage.current) { g.garage.forget(); stand(...frame(N).at(-3, 6)); }
     if (![P.x, P.y, P.z, P.yaw, g.stage.camera.position.x, g.stage.camera.position.y].every(Number.isFinite)) wild.add('a position is not a number');
