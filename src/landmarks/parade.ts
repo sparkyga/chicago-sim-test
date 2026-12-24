@@ -42,8 +42,8 @@ export class Parade {
   private asked = 0; private heard = 0; private cue = 0; private tuba = 0; private dir: number[] = []; private plate: THREE.Group | null = null;
   private summon = 0; private aim = spot(); private closing = 0; private ringed = false; private ringS = 0; private scaleT = 0;
   constructor(private g: Game) {
-    this.pearl = new Pearl(g);
-    g.quests.add({ id: ID, name: 'After you', xp: 250, x: 1157, z: -613, look: [CORNER.x, CORNER.z], what: 'A brass band is waiting at the light at Fullerton and Stockton. Nobody goes first.', steps: ['They follow you. They are expected at the lake at three.'], done: 'The band got to the lake. It still does not cross a street by itself.' });
+    this.pearl = new Pearl(g); const self = this;
+    g.quests.add({ id: ID, name: 'After you', xp: 250, x: 1157, z: -613, look: [CORNER.x, CORNER.z], what: 'A brass band is waiting at the light at Fullerton and Stockton. Nobody goes first.', get steps() { return [self.state === 'follow' || self.state === 'lake' ? 'They follow you. They are expected at the lake at three.' : 'The band is at its light at Fullerton and Stockton again, and expected at the lake at three. Somebody has to go first.']; }, done: 'The band got to the lake. It still does not cross a street by itself.' });
     g.quests.add({ id: 'perpetual', name: 'Perpetual motion', secret: true, xp: 50, what: 'Walked the band in a ring until it met its own last rank, and stepped out of it.', hint: 'They go exactly where you go.' });
     g.news.add({ id: ID, ad: 'BAND, 18 pieces, seeks somebody who will go first.', head: () => `CONCERT BEGINS. ${W.years(new Date())} YEARS LATE.` });
     hat({ id: HAT, name: 'Drum major’s hat', color: 0xf7f4ea, need: { quest: ID, text: 'Go first' } }, majorHat, { hair: 'under' });

@@ -100,6 +100,8 @@ if (on('broken')) {
     if (peek.stage) { await s.go(600, -3700); s.run(0.4); } const l = left(); if (l) wrong.push(`after ${way} at ${names[k]}: ${l}`); await pause();
   }
   t.ok(!wrong.length, `teleport, menu, another season and walking away at every stage ${wrong.slice(0, 5).join('; ')}`);
+  const q = QUESTS.find((e) => e.id === 'thirteen'), gone = G.quests.clue(q); await still(); const now = G.quests.clue(q);
+  t.ok(gone.includes('Sit down below the tower') && now.includes('everything stopped'), `the journal says how to have it back ("${gone}"), and while it lasts what goes on`);
   // Whoever flies there.
   await still(); await to.met(); await to.seek(); s.tap('KeyE'); s.run(1.4); s.store.data.xp = 1e5; s.garage.summon('jetpack'); s.run(1); const [x, z] = spot(END); P.x = x; P.z = z; P.y = peek.flock.gull.y1; s.run(0.2); const flew = peek.stage === 'has'; s.garage.leave?.(true); if (G.garage.riding) s.garage.forget(); s.run(2); P.place(peek.ansel.x - 1, peek.ansel.z, 0); s.run(0.5); s.tap('KeyE'); s.run(3.5);
   t.ok(flew && s.said.some((l) => /I had a system/.test(l)), 'the key can be had from the air, and he has something to say about it'); await s.go(600, -3700); s.run(0.5);
