@@ -8,7 +8,7 @@ handed from one instrument to the next at the games, turned dark for the races w
     32   the way          A minor, C at 44      166  yours            D, five chords, then the world stands still
     48   wheels           F, A flat at 69       170.5 a song          D: the tune, on a phone from 173.5
     72   people           B flat                176  night            G, A, and at 178.5 the last chord, D
-    88   games            G, C at 104           183.25 one dry note
+    88   games            G, C at 104           183.62 one dry note
     118  races            A minor
 
     .venv/bin/python trailer/score.py [out.wav]     play, check, picture beside it    --check only reads the score    --stems folder    --only part part
@@ -39,7 +39,7 @@ from studio.dsp import band, db, dice, eq  # noqa: E402
 from studio.theory import chord  # noqa: E402
 
 SECONDS = 184.0
-LAST = 183.25  # the dry note, when the paddle says STOP
+LAST = 183.62  # the dry note, right after the fish is in the water again
 
 t = Track("One Day", bpm=120, key="C major", seed=1837, loud=-14, kind="groove", line="The film")
 t.tail = 2.0
@@ -96,7 +96,7 @@ GROOVE = [(22, 23.75), (24, 33), (33.5, 34.5), (44, 52.25), (55, 58.5), (60, 61.
 FOUR = "X...X...X...X..."
 # ------------------------------------------------------------------ drums --
 kick = t.part("kick", level=4, loose=1.5)
-kick.beat(8.5, 10, "x.......", v=.5, click=.03).beat(10, 11.75, "x...o...", v=.55, click=.05).hit(13.25, .9, length=1.6).beat(19, 21.25, "x.....o.x.......", v=.5, click=.05)
+kick.beat(8.5, 10, "x.......", v=.5, click=.03).beat(10, 11.75, "x...o...", v=.55, click=.05).hit(13.3, .9, length=1.6).beat(19, 21.25, "x.....o.x.......", v=.5, click=.05)
 for a, b in GROOVE:
     kick.beat(a, b, FOUR, v=.95)
 kick.hit(34.5, .95, length=1.5).beat(36, 41.5, "x.........o.....", v=.42, click=.03)
@@ -158,7 +158,7 @@ bass.roots(83, 84.25, 28, .9, rhythm=((0, .45, 1), (1, .45, .9), (2, .45, .95), 
 bass.roots(79, 81, 28, .6, rhythm=((0, 1.4, 1), (1.5, .4, .7), (2, 1.4, .9), (3.5, .4, .8))).roots(81, 83, 28, .75, rhythm=((0, .7, 1), (1, .7, .8), (2, .7, .95), (3, .7, .9))).roots(59.75, 60, 28, .9, rhythm=((0, .4, 1), (.5, .2, .9), (.75, .2, .9)), every=1)
 deep = t.part("deep", "bass", level=-3, open=0.6, a=0.15, d=0.5, loose=3)
 deep.roots(2, 5.5, 28, v=.3, long=.95).roots(5.5, 7, 28, v=.6, long=.95).roots(34.5, 36, 28, v=.6, long=.95).roots(61.25, 62.25, 28, v=.6, long=.9).roots(66, 67, 28, v=.7, long=.9)
-deep.note(13.25, "db2", 4.6, .5).note(75.25, "g1", 2, .2).roots(77, 81, 28, v=.42, long=.95).roots(84.25, 85.25, 28, v=.5, long=.95).note(89.25, "d2", 6.5, .7)
+deep.note(13.3, "db2", 4.5, .5).note(75.25, "g1", 2, .2).roots(77, 81, 28, v=.42, long=.95).roots(84.25, 85.25, 28, v=.5, long=.95).note(89.25, "d2", 6.5, .7)
 up = t.part("upright", level=-2, room=-12)
 up.roots(8.5, 10, 31, .5, rhythm=((0, .9, 1), (1, .9, .7, 7)), every=.5).roots(10, 11.75, 31, .5, rhythm=((0, .45, 1), (1, .45, .8, 7)), every=.5).roots(19, 21.25, 31, .55, rhythm=((0, 1.3, 1), (1.5, .4, .7), (2.5, .9, .8, 7)))
 up.roots(36, 41.5, 31, .55, rhythm=((0, 1.3, 1), (1.5, .4, .6), (2.5, .9, .8, 7))).roots(41.5, 42.25, 31, .5, rhythm=((0, 1, 1), (1, 1, .7, 7)))
@@ -263,7 +263,7 @@ pad_.hold(22, 23.75, 3, 55, 72, v=.5).hold(28, 33, 3, 55, 72, v=.55).hold(34.5, 
 pad_.hold(44, 52.25, 3, 55, 72, v=.5).hold(52.25, 55, 4, 53, 72, v=.55).hold(60, 63, 4, 55, 72, v=.6).hold(63.5, 66, 4, 55, 72, v=.6).hold(66, 67, 4, 55, 74, v=.6)
 pad_.hold(74.75, 76.75, 3, 53, 69, v=.33).hold(84.25, 85.25, 4, 57, 78, v=.6).hold(85.25, 86, 3, 57, 74, v=.5).hold(88, 90.8, 4, 57, 76, v=.8)
 sea = t.part("under water", "pad", level=-3, top=600, a=.15, d=.5, moves=1.0, hall=-5)
-S(sea, 26.5, "db3+ab3+f4+c5:4.7", v=.7)
+S(sea, 26.6, "db3+ab3+f4+c5:4.6", v=.7)
 st = t.part("strings", level=-3, mute=.35, hall=-6)
 st.hold(5.5, 6.75, 4, 60, 79, v=(.6, .75)).hold(22, 23.75, 3, 64, 81, v=.5).hold(30, 33, 3, 65, 84, v=(.5, .7)).hold(33.5, 34.5, 3, 65, 84, v=.75).hold(34.5, 35.9, 4, 60, 77, v=(.8, .5))
 st.hold(44, 47, 3, 66, 84, v=.6).hold(55, 59, 3, 64, 83, v=.6).hold(54.25, 55, 4, 57, 76, v=(.45, .8))
@@ -275,7 +275,7 @@ ch.hold(34.5, 35.9, 3, 55, 72, v=.6).hold(88, 90.6, 4, 54, 74, v=.75).hold(44, 4
 
 # ------------------------------------------------------------- the cinema --
 box_ = t.part("cylinder", level=-1, hall=-6, room=-12)
-S(box_, 142.5, "e5:1 a5 c5 g5:2 d5:1 a5 g5 e5 d5 c6 f5 a5:2", v=(.5, .62, .5)), S(box_, 149.5, "f5:1 a5 c5 d5 bb4 f5", v=(.55, .45))
+S(box_, 142.5, "e5:1 a5 c5 g5:2 d5:1 a5 g5 e5 d5 c6 f5 a5:2", v=(.5, .62, .5)), S(box_, 149.5, "c5:1 a5 g5 bb4 d5 a5", v=(.55, .45))
 rh = t.part("rhodes", level=-6, room=-12, hall=-9)
 for s_ in WALTZES:
     b = s_ * 2
@@ -286,10 +286,14 @@ for s_ in (66, 126):  # the swans: a chord on the second beat, as if there were 
     rh.chord(0, voicing(t.chord_at(s_ * 2), 3, 53, 69), .8, .5, .01, beat=s_ * 2 + 1)
     up.note(0, 31 + (t.chord_at(s_ * 2).bass - 31) % 12, .9, .6, beat=s_ * 2)
 
-last = t.part("last", "pluck", level=-3, ring=.45, loose=0)
+last = t.part("last", "pluck", level=-3, ring=.28, loose=0)
 last.note(LAST / 2, "d4", .6, .8)
 
 t.echo.update(beats=0.75, keep=0.36, times=5)
+# The limits are made for songs that run beside a game. A film may be quieter and louder.
+t.excuse("range", "the dawn, the dark cinema and the last train are in one piece")
+t.excuse("jump", "nobody breathes before the bat")
+t.excuse("end", "the last sound is a dry note after silence")
 
 
 def hush(a, b, keep=()):
@@ -300,7 +304,7 @@ def hush(a, b, keep=()):
 
 
 SWANS = ("clarinet", "rhodes", "upright")
-hush(42.5, 43.9, ("snap", "swell", "bell")), hush(66, 67, SWANS), hush(126, 127, SWANS), hush(25.6, 26.5), hush(35.0, 36.5, ("bell", "pad")), hush(173.5, 176, ("pluck", "guitar", "keys", "bass", "kick", "clap", "hat", "strings", "pad"))
+hush(42.5, 43.9, ("snap", "swell", "bell")), hush(66, 67, SWANS), hush(126, 127, SWANS), hush(25.6, 26.6), hush(35.0, 36.5, ("bell", "pad")), hush(173.5, 176, ("pluck", "guitar", "keys", "bass", "kick", "clap", "hat", "strings", "pad"))
 # The band goes home one by one while the switches go: who is silent from when, until the phone.
 for who, s_ in (("crash", 172), ("conga low", 172), ("conga high", 172), ("piano", 172.25), ("horn", 172.25), ("cello", 172.25), ("strings", 172.5), ("shaker", 172.5), ("clap", 172.75), ("bass", 172.75), ("hat", 173), ("kick", 173), ("keys", 173.25), ("pad", 173.0)):
     p = t.parts[who]
@@ -331,10 +335,10 @@ def tidy():
 
 # --------------------------------------------------------------- the band --
 # The fader over everything, seconds and dB: how much louder one chapter is than another, and where a hand lies on the strings.
-FADER = [(0, -11), (7, -10), (10.9, -9), (11, -5.5), (13, -5.5), (14, -3.5), (25.4, -2), (25.55, -9), (26.45, -12), (26.5, -1), (29, -1.5), (32, -3), (42.5, -3), (43.9, -3), (44, -2), (47.4, -2), (47.5, -8), (47.97, -10), (48, -1.5), (57, -1), (58, -.5),
+FADER = [(0, -11), (7, -10), (10.9, -9), (11, -5.5), (13, -5.5), (14, -3.5), (25.4, -2), (25.55, -9), (26.55, -12), (26.6, -1), (29, -1.5), (32, -3), (42.5, -3), (43.9, -3), (44, -2), (47.4, -2), (47.5, -8), (47.97, -10), (48, -1.5), (57, -1), (58, -.5),
          (65.95, 0), (66, -1), (66.95, -1), (67, 0), (68.95, .5), (69, 2), (71.6, 0), (72, -2.5), (85.6, -2.5), (86, -9), (87.95, -9), (88, .5), (104.4, 0), (104.6, -1), (108.5, -1), (109.95, 0), (110, .5), (117.8, .5), (118, -1.5), (119.4, -1.5), (119.5, .5),
          (125.95, .5), (126, -1), (126.95, -1), (127, .5), (133, 0), (134, -3), (137.9, -4), (138.3, -14), (139.2, -40), (139.6, -90), (140.4, -90), (140.45, -3), (152.5, -3), (153.9, -4), (154, -.5), (155.9, -.5), (156, -3.5), (157.9, -3.5), (158, -3.2), (159.9, -3), (160, -1.5), (161.9, -1.2), (162, .3), (163.9, .5), (164, 1.5), (165.9, 1.5), (166, 2.5), (168.4, 2.5), (168.5, 1),
-         (170.4, -1), (170.5, 1), (173.4, 0), (173.5, 0), (175.95, 0), (176, 2), (178.4, 2), (178.5, 1.5), (180.5, 1), (181.5, -10), (182, -90), (183.1, -90), (183.15, 0), (184, 0)]
+         (170.4, -1), (170.5, 1), (173.4, 0), (173.5, 0), (175.95, 0), (176, 1.6), (177.8, 1.3), (178.5, 1.3), (180.5, 1), (181.5, -10), (182, -90), (183.5, -90), (183.55, 0), (184, 0)]
 
 
 def lane(n, points):
@@ -349,7 +353,7 @@ def scene(x, y, a, b, into=.02, out=.03):
 
 
 def under_water(x):
-    """26.5 to 29: nothing above 500 Hz gets through, and it sways."""
+    """26.6 to 29: nothing above 500 Hz gets through, and it sways."""
     n = x.shape[1]
     y = band(band(x, None, 420), None, 700)
     return y * (1.5 + .25 * np.sin(2 * np.pi * 1.3 * np.arange(n) / SR)).astype(np.float32)
@@ -397,7 +401,7 @@ def render(only=None, stems=None, jobs=4):
     side, mid = band(.5 * (x[0] - x[1]), 130, None, 2), .5 * (x[0] + x[1])
     x, moved = master.lean(np.array([mid + side, mid - side], np.float32), t.kind)
     x = x[:, :n]
-    x = scene(scene(x, under_water(x), 26.5, 28.95, .02, .06), phone(x), 173.5, 175.98, .01, .01)
+    x = scene(scene(x, under_water(x), 26.6, 28.95, .02, .06), phone(x), 173.5, 175.98, .01, .01)
     x = x * lane(n, FADER)
     most = 0.0
     for _ in range(4):

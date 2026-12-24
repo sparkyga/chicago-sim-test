@@ -41,7 +41,7 @@ HITS = [
     (22.0, 2, "off the ground"),
     (23.5, 1, "up the chair: a note higher on every beat, 23.5, 24, 24.5, 25"),
     (25.5, 0, "held breath: the leap"),
-    (26.5, 2, "under water: the music goes dull"),
+    (26.6, 2, "under water: the music goes dull"),
     (29.0, 2, "head above water: it is clear again"),
     (30.5, 1, "sitting down"),
     (32.0, 1, "the small map; a clock ticks"),
@@ -91,7 +91,7 @@ HITS = [
     (176.0, 3, "as wide as it ever gets: the last train"),
     (178.5, 3, "last chord: the title"),
     (182.0, 0, "silence"),
-    (183.25, 1, "one dry note, when the paddle says STOP"),
+    (183.62, 1, "one dry note, right after the fish is in the water again (183.55)"),
 ]
 
 
