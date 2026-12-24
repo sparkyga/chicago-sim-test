@@ -40,7 +40,7 @@ export function records(g: Game) {
   g.quests.add({
     id: 'records', name: 'Day jobs', xp: 150, x: px, z: pz, look: [px, S.z],
     get what() { const l = book.left; return !book.many && !book.get('met') ? 'A record shop on Belmont is looking for its records. Some of them have found other work.' : l.length === 1 && l[0].n === 8 ? 'Seven are back. Maxine says there were eight.' : `Maxine's records have found other work. Give each job to somebody else and take the record. Still out: ${l.filter((j) => j.n < 8).map((j) => j.job).join(' ')}`; },
-    count: () => (book.many ? `${book.many} of 8` : ''),
+    count: () => (book.many ? `${book.many} of 8` : ''), done: 'All eight records are back on Belmont. Maxine takes requests.',
   });
   g.news.add({ id: 'records', ad: 'WANTED: my old records. All is forgiven. 614 W Belmont.', head: () => 'CHIMNEY TAKES UP SMOKE RINGS' });
 

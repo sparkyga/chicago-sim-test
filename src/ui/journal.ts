@@ -54,7 +54,7 @@ export function journal(g: Game) {
       rest.length ? part(busy.length ? 'Not begun, nearest first' : 'Open, nearest first', rows(...rest.map((q) => quest(q, desk)))) : null,
       !open.length ? empty('Every quest on the list is done. The ones that are not on the list may be another matter.') : null,
       // Nobody is told how to find these. Whoever has come close to one gets a hint.
-      dark.length ? part(`Secret, ${secret.length - dark.length} of ${secret.length} found`, el('ul', 'secrets', ...dark.sort((a, b) => Number(g.quests.hinted(b)) - Number(g.quests.hinted(a))).map((q) => { const h = g.quests.hinted(q); return el('li', h ? 'warm' : '', el('b', '', '???'), h ? el('span', '', q.hint!) : null); }))) : null,
+      dark.length ? part(`Secret, ${secret.length - dark.length} of ${secret.length} found`, el('ul', 'secrets', ...dark.sort((a, b) => Number(!!g.quests.clue(b)) - Number(!!g.quests.clue(a))).map((q) => { const h = g.quests.clue(q); return el('li', h ? 'warm' : '', el('b', '', '???'), h ? el('span', '', h) : null); }))) : null,
       done.length ? part(`Done, ${done.length}`, rows(...done.map((q) => quest(q, desk)))) : null);
   } });
 

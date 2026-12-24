@@ -30,7 +30,7 @@ export function leaves(g: Game) {
   const [x, , z] = HUT.world(1.25, 0, -8.9), [lx, , lz] = HUT.world(-1.2, 0, -8.75);
   hat({ id: 'paper', name: 'Paper hat', color: 0xfbf8ee, need: { best: 'rush', at: MEDALS[1], text: '24 hot dogs in one shift' } }, paperHat, { hair: 'over' });
   g.games.add({ id: 'rush', name: 'The two o’clock rush', say: (n) => `${n} hot dog${n === 1 ? '' : 's'} in one shift`, x, z, look: [lx, lz], medals: MEDALS, also: () => (g.store.data.best.rush ? `ketchup ${g.store.data.counts['rush:ketchup'] ?? 0}` : '') });
-  g.quests.add({ id: 'rush', name: 'The two o’clock rush', what: 'Late at night nobody is behind the window at The Wieners Circle, and there is a line. Serve 12 hot dogs in one shift.', xp: 150, x, z, look: [lx, lz], count: () => { const b = g.store.data.best.rush ?? 0; return b && b < MEDALS[0] ? `${b} of ${MEDALS[0]}` : ''; } });
+  g.quests.add({ id: 'rush', name: 'The two o’clock rush', what: 'After ten at night nobody is behind the window at The Wieners Circle, and there is a line. Serve 12 hot dogs in one shift.', xp: 150, x, z, look: [lx, lz], count: () => { const b = g.store.data.best.rush ?? 0; return b && b < MEDALS[0] ? `${b} of ${MEDALS[0]}` : ''; } });
   g.news.add({ id: 'rush', ad: 'NIGHT HELP wanted. Seven tubs. One bottle you do not touch.', head: (d) => `${d.best.rush ?? MEDALS[0]} DOGS IN ONE SHIFT. NOBODY SENT TO HOSPITAL.` });
 }
 
