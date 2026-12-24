@@ -9,9 +9,9 @@ import { C } from '../world/classes';
 import type { Prism } from '../world/collision';
 import type { World } from '../world/world';
 import type { Avatar } from './avatar';
+import { Tread } from './tread';
 import { byId, IDLE, Vehicle, type Def, type Drive } from './vehicles';
 
-const SOFT = new Set<number>([C.LAWN, C.GRASS, C.SAND, C.MEADOW, C.WOODS, C.FLOWERS, C.PITCH, C.INFIELD, C.DIRT]);
 
 /** Parked vehicles farther away than this are removed. */
 export const FORGET = 180;
@@ -38,11 +38,10 @@ export class Garage {
   private solid: Prism | null = null;
   private lampAuto = true;
   private lampOn = false;
-  private edgeSaid = 0;
   private spray = 0;
-  private stepT = 0;
+  readonly tread: Tread;
 
-  constructor(private world: World, private scene: THREE.Object3D, private player: Player, private avatar: Avatar, private fx: Fx, private hooks: Hooks) {}
+  constructor(private world: World, private scene: THREE.Object3D, private player: Player, private avatar: Avatar, private fx: Fx, private hooks: Hooks) { this.tread = new Tread(world, fx, scene, () => hooks.indoors()); }
 
   get def(): Def | null { return this.riding ? this.current!.def : null; }
   /** Wearing the jetpack but standing on something. */
@@ -174,7 +173,7 @@ export class Garage {
   /** A free spot beside the vehicle. Boats prefer dry land or a dock. */
   private exit(v: Vehicle): [number, number, number] | null {
     const W = this.world, d = v.def, wet = d.kind === 'water', free = (x: number, z: number): [number, number, number] | null => {
-      if (!W.inPlay(x, z) || this.intoPen(v.x, v.z, x, z)) return null;
+      if (!W.within(x, z, 95) || this.intoPen(v.x, v.z, x, z)) return null;
       const f = W.floor(x, z, v.y + 2.3), s = W.surface(x, z), y = f.kind === 'water' ? s.y - 1.2 : f.y;
       if (f.kind !== 'water' && Math.abs(f.y - v.y) > (wet ? 2.3 : 1.3)) return null;
       const p = W.collision.resolve(x, z, y, y + HEIGHT, RADIUS + 0.03, 0.5);
@@ -229,7 +228,6 @@ export class Garage {
     this.ghosts = this.ghosts.filter((g) => g.age <= 0.25);
     if (input.active && input.hit('KeyF')) { this.lampOn = !this.lit; this.lampAuto = false; audio.play('click'); }
     const v = this.current, P = this.player;
-    this.edgeSaid = Math.max(0, this.edgeSaid - dt);
     if (v) {
       v.wind = wind;
       if (!this.riding) {
@@ -274,7 +272,6 @@ export class Garage {
     if (d.kind === 'pack' && v.grounded && !was) { P.grounded = true; P.vy = 0; audio.play('land', 0.5); this.fx.burst(v.x, v.y + 0.1, v.z, 8, 2.4, { color: 0xcfc7b8, alpha: 0.4, life: 0.6, size: 0.3, grow: 1, fall: 0, up: 0.3 }); }
     const b = v.takeBump();
     if (b > 0.12) audio.play(d.kind === 'water' ? 'splash' : 'bump', b);
-    if (v.edge && !this.edgeSaid) { this.edgeSaid = 6; this.hooks.say('Edge of the map'); }
     if (v.sunk) {
       this.fx.foam.add(v.x, this.world.surface(v.x, v.z).y + 0.05, v.z, 1.2, 2, 1.4, 0.9);
       this.fx.burst(v.x, this.world.surface(v.x, v.z).y + 0.2, v.z, 26, 3.2, { color: 0xe8f4f8, life: 0.9, size: 0.3, up: 4 });
@@ -353,11 +350,6 @@ export class Garage {
     audio.loop('wind', Math.min(0.22, Math.max(0, Math.hypot(this.player.vx, this.player.vz, this.player.vy) - 9) * 0.006), 0.8 + s * 0.5);
   }
 
-  /** Footsteps, by surface. */
-  steps(dt: number) {
-    const P = this.player, v = Math.hypot(P.vx, P.vz);
-    if (!P.grounded || v < 1 || !this.walking) { this.stepT = 0.2; return; }
-    this.stepT -= dt * (1.05 + v * 0.22);
-    if (this.stepT <= 0) { this.stepT += 0.5; const c = P.on.cls; audio.play(c === C.ICE ? 'step-ice' : (P.on.kind === 'deck' && c !== C.PAVED && !SOFT.has(c)) || c === C.PLATFORM ? 'step-metal' : SOFT.has(c) || U.uSnow.value > 0.3 ? 'step-soft' : 'step', v > 5 ? 1 : 0.6); }
-  }
+  /** The player is on foot: the feet of the figure may be heard in this frame. */
+  steps(_dt?: number) { if (this.walking) this.tread.on = true; }
 }

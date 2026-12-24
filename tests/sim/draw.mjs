@@ -32,7 +32,7 @@ export function crowd(o, put) {
     for (let t = 0; t < I.count; t += 3) {
       const v = [I.getX(t), I.getX(t + 1), I.getX(t + 2)], z = R.getW(v[0]);
       if (z && !((on >> (z - 1)) & 1)) continue;
-      const m = Math.round(K.getW(v[0]) * 255), n = m < HEAD ? null : m === 205 && on & 8 ? 'cTop' : m === 206 && on & 256 ? 'cSkin' : NAMES[m - HEAD];
+      const m = Math.round(K.getW(v[0]) * 255), n = m < HEAD ? null : m === 205 && on & 8 ? 'cTop' : m === 206 && on & 1280 ? 'cSkin' : m === 207 ? (on & 2048 ? 'cSkin' : null) : NAMES[m - HEAD];
       put(v.flatMap((i) => [(P[i * 3] * c + P[i * 3 + 2] * s) * k + X, P[i * 3 + 1] * k + Y, (P[i * 3 + 2] * c - P[i * 3] * s) * k + Z]), v.flatMap((i) => [N[i * 3] * c + N[i * 3 + 2] * s, N[i * 3 + 1], N[i * 3 + 2] * c - N[i * 3] * s]), n ? [A[n].getX(q), A[n].getY(q), A[n].getZ(q)].map(srgb) : [K.getX(v[0]) * 255, K.getY(v[0]) * 255, K.getZ(v[0]) * 255]);
     }
   }
@@ -65,6 +65,28 @@ export function triangles(root, from = new THREE.Matrix4(), out = { V: [], N: []
   return out;
 }
 
+/** Everything of a scene that is within `r` metres of the origin of `from`, added to `out`: what somebody holds, sits on or leans against. */
+export function nearby(scene, from, r, skip, out) {
+  scene.updateMatrixWorld(true);
+  const M = new THREE.Matrix4(), s = new THREE.Sphere();
+  scene.traverseVisible((o) => {
+    if (!o.isMesh || o.isInstancedMesh || o.userData.instance || !o.geometry?.attributes.position) return;
+    for (let p = o; p; p = p.parent) if (skip.includes(p)) return;
+    if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+    M.multiplyMatrices(from, o.matrixWorld); s.copy(o.geometry.boundingSphere).applyMatrix4(M);
+    if (s.center.length() - s.radius > r + 2) return;
+    const kids = o.children; o.children = []; const T = triangles(o, from); o.children = kids;
+    for (let t = 0; t < T.V.length; t += 9) {
+      let x = 1e9, X = -1e9, z = 1e9, Z = -1e9, y = 1e9, Y = -1e9;
+      for (let e = t; e < t + 9; e += 3) { x = Math.min(x, T.V[e]); X = Math.max(X, T.V[e]); y = Math.min(y, T.V[e + 1]); Y = Math.max(Y, T.V[e + 1]); z = Math.min(z, T.V[e + 2]); Z = Math.max(Z, T.V[e + 2]); }
+      if (x > r || X < -r || z > r || Z < -r || y > 2.8 || Y < -0.5 || X - x > 6 || Z - z > 6) continue;
+      for (let e = t; e < t + 9; e++) { out.V.push(T.V[e]); out.N.push(T.N[e]); out.C.push(T.C[e]); }
+      out.both.push(T.both[t / 9]);
+    }
+  });
+  return out;
+}
+
 const FONT = '0000000000 00005f0000 0007000700 147f147f14 242a7f2a12 2313086462 3649562050 0008070300 001c224100 0041221c00 2a1c7f1c2a 08083e0808 0080703000 0808080808 0000606000 2010080402 3e5149453e 00427f4000 7249494946 2141494d33 1814127f10 2745454539 3c4a494931 4121110907 3649494936 464949291e 0000140000 0040340000 0008142241 1414141414 0041221408 0201590906 3e415d594e 7c1211127c 7f49494936 3e41414122 7f4141413e 7f49494941 7f09090901 3e41415173 7f0808087f 00417f4100 2040413f01 7f08142241 7f40404040 7f021c027f 7f0408107f 3e4141413e 7f09090906 3e4151215e 7f09192946 2649494932 03017f0103 3f4040403f 1f2040201f 3f4038403f 6314081463 0304780403 6159494d43 007f414141 0204081020 004141417f 0402010204 4040404040 0003070800 2054547840 7f28444438 3844444428 384444287f 3854545418 00087e0902 18a4a49c78 7f08040478 00447d4000 2040403d00 7f10284400 00417f4000 7c04780478 7c08040478 3844444438 fc18242418 18242418fc 7c08040408 4854545424 04043f4424 3c4040207c 1c2040201c 3c4030403c 4428102844 4c9090907c 4464544c44 0008364100 0000770000 0041360800 0201020402'.split(' ').map((g) => g.match(/../g).map((b) => parseInt(b, 16)));
 
 /** A picture made of cells. Drawn twice as large and halved at the end, so edges are smooth. */
@@ -87,7 +109,7 @@ export class Canvas {
     for (let t = 0; t < n; t++) {
       const o = t * 9, p = [0, 3, 6].map((q) => at(T.V[o + q], T.V[o + q + 1], T.V[o + q + 2])), q = p.map((a) => [(ox + a[0] * k) * 2, (oy - a[1] * k) * 2, a[2]]), m = [0, 3, 6].map((e) => at(T.N[o + e], T.N[o + e + 1], T.N[o + e + 2], true));
       const [a, b, c] = q, area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
-      if (Math.abs(area) < 1e-6 || (area > 0 && !T.both[t])) continue; // seen from behind
+      if (!(Math.abs(area) > 1e-6) || (area > 0 && !T.both[t])) continue; // seen from behind
       const s = area > 0 ? -1 : 1, X0 = Math.max(bx0, Math.floor(Math.min(a[0], b[0], c[0]))), X1 = Math.min(bx1, Math.ceil(Math.max(a[0], b[0], c[0]))), Y0 = Math.max(by0, Math.floor(Math.min(a[1], b[1], c[1]))), Y1 = Math.min(by1, Math.ceil(Math.max(a[1], b[1], c[1])));
       for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) {
         const u = x + 0.5, v = y + 0.5, w0 = ((b[0] - u) * (c[1] - v) - (c[0] - u) * (b[1] - v)) / area, w1 = ((c[0] - u) * (a[1] - v) - (a[0] - u) * (c[1] - v)) / area, w2 = 1 - w0 - w1;
@@ -112,6 +134,16 @@ export class Canvas {
 
 /** Where to look from: turn around the figure (0 from its right side, a quarter turn from the front) and height, both in radians. */
 export const SIDES = { side: [0, 0.03], quarter: [0.85, 0.16], front: [Math.PI / 2, 0.03], left: [Math.PI, 0.03], back: [-Math.PI / 2, 0.03], behind: [-Math.PI / 2, 0.3], rear: [-0.8, 0.16], top: [0, Math.PI / 2] };
+/** The same through a camera: `C` takes places into its frame, `k` is the scale of the cell and `h` its height. What is behind it is thrown away. */
+export function through(C, fov, k, h) {
+  const e = C.elements, s = h / 2 / Math.tan((fov * Math.PI) / 360) / k;
+  return (x, y, z, dir) => {
+    const X = e[0] * x + e[4] * y + e[8] * z, Y = e[1] * x + e[5] * y + e[9] * z, Z = e[2] * x + e[6] * y + e[10] * z;
+    if (dir) return [X, Y, Z];
+    const d = -(Z + e[14]);
+    return d < 0.1 ? [NaN, NaN, NaN] : [((X + e[12]) / d) * s, ((Y + e[13]) / d) * s, -d];
+  };
+}
 /** Gives the function that turns places into right, up and toward the eye. */
 export function seen([a, e]) {
   const c = Math.cos(a), s = Math.sin(a), C = Math.cos(e), S = Math.sin(e);
