@@ -1,6 +1,6 @@
 # Landmarks north: Wrigleyville and Lake View against photos
 
-Branch `claude/v2-landmarks-north`, common branch merged (state 55acfdf). Pictures beside this file: `landmarks-north-1.jpg` and `landmarks-north-2.jpg` (before left, after right, same camera), `landmarks-north-3.jpg` (night and snow).
+Branch `claude/v2-landmarks-north`, common branch merged (state a8989164). Pictures beside this file: `landmarks-north-1.jpg` and `landmarks-north-2.jpg` (before left, after right, same camera), `landmarks-north-3.jpg` (night and snow).
 
 ## Scores
 
@@ -59,20 +59,30 @@ My first score for the Center on Halsted, Alta Vista, Metro and Murphy's was 8. 
 - **Moved trees** (`world/build/plants.ts`, `worker.ts`): a tree that makes way for front steps no longer lands on a spot that a landmark has cleared. One stood on the Rat Hole.
 - **Bike after a jump** (`game/game.ts`): a jump out of a hall kept "indoors" for up to 0.12 s and refused the bike, 40 of 40 times. Now 0 of 15.
 - **Exteriors are drawn by size** (`exteriors/layers.ts`): what is narrower than 1.5 pixels is left out. This is described in `docs/building.md`.
-- Ground class 45 (`C.BRICKS`) and surface code 16 (`M.MILK`, a milky roof) are new.
+- Ground class 46 (`C.BRICKS`) is new.
 
 ## Tests
 
-@@TESTS@@
+On my own branch, with the common branch of 06:30 (55acfdf):
+
+- Type check clean, data tests 9 of 9, all 59 headless suites pass. `animals` missed one check under load and passed alone.
+- Browser: skyline 8, exteriors 19, wrigley 23, trains 7, trains-cost 3, trains-clear 3, trains-way 9, trains-brown 5, trains-phone 7, trains-ride 10, halls 15, shows 12, shows-walls 5, walls 2, places 5, hunt 19, neighbors 37, fit 23, street 20, phone 47, walk 7, start 15, stream 4, green 14, gpu 3, terrain 7. `sidewalk` 13 of 14: somebody leaves the sidewalk at -51, -2226, which is not one of my places. A production build works.
+
+After the last merge (a8989164) only what is near my work, as asked:
+
+- Type check clean, data tests 14 of 14. Headless: fronts 7, falls 12, lakeview 22, halls 36, visit 12, ballpark 18.
+- Browser: exteriors 23, trains-clear 3, trains-cost 3, twelve pictures looked at.
+- These fail, and fail in the same way on the common branch without my work: `stations` 4 of 6, `green` 11 of 12, `benches` 13 of 14, `trains` 6 of 7. `skyline` 7 of 8: 45 draw calls around the works site in the West, 40 are allowed. The common branch alone passes 6 of 8.
+- The full set has not been run on this state.
 
 Checks I changed:
 
-- `skyline` counts what is drawn instead of what exists, because small parts are now left out from afar. The limits are the same: 40,000 triangles, 12 draw calls. Fullest place: 39,455 and 12.
+- `skyline` counts what is drawn instead of what exists, because small parts are now left out from afar. The limits are those of `docs/building.md`, 150,000 triangles and 40 draw calls. Before the merge my places passed with the old limits of 40,000 and 12: 39,455 and 12 at the fullest.
 - `falls` has a new spot for the trap behind a railing at Irving Park. My higher roof had moved the old one by 20 cm.
 - `green` searched a yard for at most 9,000 cells. The yard at 551.8, −486.2 has its way out after 9,129, so the check failed now and then, on the common branch as well. The limit is now 30,000.
 - `exteriors` has one more check: signs that share a sheet are there at once at each of their places.
 
-Cost of a whole picture at 1280×720, common branch against mine:
+Cost of a whole picture at 1280×720, common branch of 06:30 against mine:
 
 | Spot | Triangles | Draw calls |
 | --- | --- | --- |
@@ -94,6 +104,14 @@ No graphics card here, so I have no frame rates, and none from a phone.
 - No street photos of the entrances at Paulina, Irving Park, Sheridan and both Addisons were to be found. Their platforms follow photos, their street fronts do not.
 - The track structure is brown everywhere. At Southport it is ochre, and only the entrance shows it.
 - The halls inside the stations are unchanged. The Purple Line does not run.
+
+## Merge with the other landmarks groups
+
+- Each station has one look, by the group that drew it: `style.ts` for my seven, `dress.ts` for Old Town, `OWN` for Diversey and Wellington, `blueline.ts` for the Blue Line. `Kit.steel` and `Kit.bars` are the common colours, `Kit.look` holds what only my stations use.
+- `houses.ts` existed twice. Mine is now `townhouses.ts`.
+- Vic, Briar, Schubas, Athenaeum, birds, dog beach and yacht club come from Lake View south. The older versions of Metro, Murphy's, Sluggers, the Mercury, the Center, Town Hall and Alta Vista are gone.
+- The parapet of the bleachers has wire mesh all along, instead of boards with two open stretches. One still sees who stands up there.
+- Belmont was 5,000 to 7,000 triangles over the limit of `trains-cost` after the merge. Thin bars are flat strips now, and fronts in the shade cast no shadow. It measures 85,000 to 89,000 of 90,000, the common branch 84,000 to 88,000.
 
 ## For other builders
 

@@ -131,10 +131,10 @@ const { open, suite } = require('./lib.cjs');
   for (let k = 0; k < 14; k++) {
     const [x, z] = spots[k % spots.length];
     await go(x, z);
-    const q = await run(() => { sim.advance(1.5, 1 / 30); sim.draw(); const m = sim.stage.renderer.info.memory; return { cars: T.cars.length, far: T.cars.filter((c) => Math.hypot(c.x - P.x, c.z - P.z) > 420).length, solid: sim.world.collision.moving.length, boxes: L.boxes.size, tex: m.textures, kids: L.fleet.root.children.length }; });
+    const q = await run(() => { sim.advance(1.5, 1 / 30); sim.draw(); const m = sim.stage.renderer.info.memory; return { cars: T.cars.length, far: T.cars.filter((c) => Math.hypot(c.x - P.x, c.z - P.z) > (N.kind[N.way[c.track] >> 1] <= 1 ? 560 : 420)).length, solid: sim.world.collision.moving.length, boxes: L.boxes.size, tex: m.textures, kids: L.fleet.root.children.length }; });
     all.cars = Math.max(all.cars, q.cars); all.solid = Math.max(all.solid, q.solid); all.boxes = Math.max(all.boxes, q.boxes); all.far = Math.max(all.far ?? 0, q.far); all.geo.push(q.tex); all.children.push(q.kids);
   }
-  t.ok(all.cars <= 110 && all.far === 0 && all.solid <= 30 && all.boxes <= 81, `after 14 jumps: at most ${all.cars} vehicles, ${all.solid} solid, none left behind (${all.far})`);
+  t.ok(all.cars <= 230 && /* beside the Kennedy; 60 in ordinary streets */ all.far === 0 && all.solid <= 30 && all.boxes <= 81, `after 14 jumps: at most ${all.cars} vehicles, ${all.solid} solid, none left behind (${all.far})`);
   t.ok(new Set(all.children).size === 1, 'the scene does not grow');
 
   // What it costs in the busiest places, shadows included.

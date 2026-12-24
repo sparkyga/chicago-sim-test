@@ -1,6 +1,7 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { inRing } from '../../world/collision';
+import { SPOTS } from '../records/spots';
 import { dice } from '../shows/kit';
 import { box, SERIF, warm, write, type Kit, type Place } from './kit';
 import { drift, Meadow } from './meadow';
@@ -11,6 +12,8 @@ import { flat, type XZ } from './roofs';
 
 /** The pond, from the map. */
 export const POND: XZ[] = [[1305.24, -594.51], [1308.21, -584.87], [1314.7, -574.25], [1314.27, -566.81], [1312.18, -560.47], [1312.53, -553.86], [1315.05, -550.68], [1319.6, -549.21], [1325.23, -543.53], [1328.46, -532.67], [1324.12, -517.15], [1324.68, -505.84], [1327.13, -499.31], [1330.02, -496.54], [1333.25, -496.54], [1337.14, -497.98], [1339.48, -510.95], [1344.26, -521.36], [1343.81, -528.8], [1335.91, -536.1], [1330.06, -546.98], [1329.89, -576.66], [1328.35, -587.25], [1321.88, -597.73], [1318.43, -600.94], [1315.32, -601.93], [1309.68, -601.99], [1305.87, -599.27]];
+/** The way of a raft that ends at the bank (landmarks/records/pool.ts): no lilies on it. */
+const RAFT: [XZ, XZ] = [[SPOTS.pool.rx - 0.3, SPOTS.pool.rz + 0.2], [SPOTS.pool.x, SPOTS.pool.z]];
 /** Middle of the terrace with its two shelters, its turn, and the middle of the round bench east of the water. */
 export const PAVILION: XZ = [1322.2, -538.4], TURN = 0.296, COUNCIL: XZ = [1348.6, -556];
 /** Footpaths around the water, to keep plants and stones off them. */
@@ -154,7 +157,7 @@ function lilies(k: Kit, water: number, near: boolean) {
   for (let x = 1304; x < 1345; x += st) for (let z = -603; z < -495; z += st) {
     const X = x + (r() - 0.5) * st * 0.7, Z = z + (r() - 0.5) * st * 0.7, c = r(), d = r(), e = r(); if (shore(X, Z) > -0.55 - big * 0.2) continue;
     const g = drift(X, Z, 15, 5) * 0.75 + drift(X, Z, 5, 6) * 0.25; { const dx = X - PAVILION[0], dz = Z - PAVILION[1], u = dx * Math.cos(TURN) - dz * Math.sin(TURN), v = dx * Math.sin(TURN) + dz * Math.cos(TURN); if (u < 6.6 && v > -10 && v < 10) continue; } // clear water before the terrace
-    if (g < 0.4 || c > (g - 0.4) * 9) continue;
+    if (g < 0.4 || c > (g - 0.4) * 9 || seg(X, Z, RAFT[0], RAFT[1]) < (near ? 1.25 : 1.6)) continue;
     P.pad(X, water + 0.055 + e * 0.03, Z, (0.2 + d * 0.17) * big, near ? c < 0.02 : false, e < 0.9 ? [0x8fbf3a, 0x7fb03a, 0xa3cc4c, 0x6d9f3a][Math.floor(d * 4)] : e < 0.985 ? 0xc9c545 : 0xc0803a);
   }
   return P;

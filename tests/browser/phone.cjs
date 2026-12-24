@@ -71,6 +71,16 @@ const { devices } = require('playwright');
     await look('riding');
     await up(1);
     t.ok(r.id === 'bike' && r.v > 3 && /Get off/.test(r.keys) && /Bell/.test(r.keys), `${side}: rides a bike picked under Rides at ${r.v?.toFixed(1)} m/s (${r.keys})`);
+    // Words over the rider's back hid where one was going.
+    const hid = await run(() => {
+      for (let i = 0; i < 40; i++) sim.hud.tick(1);
+      const over = () => [...document.querySelectorAll('.note:not(.out), .task:not([hidden])')].map((e) => [e.className, e.getBoundingClientRect()]).filter(([, b]) => b.left < innerWidth / 2 && b.right > innerWidth / 2 && b.top < innerHeight * 0.62 && b.bottom > innerHeight * 0.45).map(([c, b]) => `${c} ${Math.round(b.top)} to ${Math.round(b.bottom)} of ${innerHeight}`), out = [];
+      sim.hud.waiting.length = 0; document.querySelector('.notes').replaceChildren();
+      sim.hud.setTask({ text: 'Open the map. Tap any spot to drop a pin, then teleport to it.', keys: [], i: 6, n: 7, p: 0 }); sim.hud.tick(0.1); out.push(...over()); sim.hud.setTask(null);
+      sim.hud.say('Unlocked: E-scooter. It is under Rides.'); out.push(...over());
+      sim.hud.setTask(null); document.querySelector('.notes').replaceChildren(); return out;
+    });
+    t.ok(!hid.length, `${side}: messages stay off the rider${hid.length ? ` (${hid.join(', ')})` : ''}`);
     await run(() => { sim.garage.current.speed = 0; }); await tap('.pads button', 'Get off'); await adv(0.8);
     const off = await run(() => !sim.garage.riding && document.querySelector('.prompt').textContent);
     await look('prompt'); await tap('.prompt'); await adv(0.3);

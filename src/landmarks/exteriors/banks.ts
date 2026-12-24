@@ -111,6 +111,10 @@ function quay(k: Kit, L: number[], from: number, to: number, kinds: string, seed
     { const a = P(A, 0.12, 0), b = P(B, 0.12, 0); p.fence(a[0], a[2], b[0], b[2], -1.6, t); }
     // Fill between the wall and the slope behind it, to stand on.
     const kind = A.cls, q = [P(A, 0.02, t), P(B, 0.02, t), P(B, -B.d - 0.34, B.g + 0.015), P(A, -A.d - 0.34, A.g + 0.015)].map(world), o = right ? q : [q[1], q[0], q[3], q[2]]; F.quad(o[0], o[1], o[2], o[3], kind); k.floors.quad(o[0], o[1], o[2], o[3], 0.3, kind);
+    // It reaches a little beyond the line that stops swimmers, or whoever steps off slowly comes down behind that line, under the pavement.
+    { const e = [P(A, 0.02, t), P(A, 0.15, t), P(B, 0.15, t), P(B, 0.02, t)].map(world); k.floors.quad(e[0], e[1], e[2], e[3], 0.3, kind); }
+    // And back to the land, where the raster has a notch of water behind the pavement: nobody falls through there.
+    if ([A, B].some((m) => [0.2, 0.6, 1, 1.4].some((o) => land(m.x + m.nx * (m.e - m.d - o), m.z + m.nz * (m.e - m.d - o)) === null))) { const e = [P(A, -A.d - 0.3, A.g, -0.5), P(B, -B.d - 0.3, B.g, 0.5), P(B, -B.d - 2.1, B.g, 0.5), P(A, -A.d - 2.1, A.g, -0.5)].map(world); k.floors.quad(e[0], e[1], e[2], e[3], 0.3, kind); }
   }
   F.done();
   // Bollards to tie up to, and ladders. A wall too high to climb gets a stair of steel from a landing at the water up to its top, never
@@ -146,8 +150,10 @@ function shore(k: Kit, L: number[], from: number, to: number, seed: number) {
     const x = q.x + nx * d, z = q.z + nz * d; k.look(x, z); if (Math.hypot(x - k.x, z - k.z) > 240 || held(x, z) || gangway(W, x, z) || gangway(W, x + nx, z + nz)) { was[t + 1] = null; continue; }
     const g = (o: number) => { const f = W.surface(x + nx * o, z + nz * o); return f.water ? 0 : f.y; }, cls = W.surface(x + nx * 0.8, z + nz * 0.8).cls, soft = cls === C.GRASS || cls === C.WOODS || cls === C.LAWN || cls === C.MEADOW || cls === C.DIRT; if (!soft && cls !== C.PAVED && cls !== C.ROCK && cls !== C.BALLAST) continue; if (W.floor(x, z, 1e4).kind === 'deck' && rnd() < 0.5) continue;
     // A heap of boulders to climb where the bank is too high, low at both ends.
-    const up = Math.max(g(0.4), g(0.9)), here = up > 1.2 ? [x - nx * 0.34 - k.x, z - nz * 0.34 - k.z, up] : null, before = was[t + 1]; was[t + 1] = here;
-    if (here && before && Math.hypot(here[0] - before[0], here[1] - before[1]) < 4) p.fence(before[0], before[1], here[0], here[1], -1.6, Math.min(before[2], up) - 0.1); // smooth to swimmers, down to the next steps
+    const up = Math.max(g(0.4), g(0.9)), here = up > 1.2 ? [x - nx * 0.34 - k.x, z - nz * 0.34 - k.z, up, nx, nz] : null, before = was[t + 1]; was[t + 1] = here;
+    if (here && before && Math.hypot(here[0] - before[0], here[1] - before[1]) < 4) { // smooth to swimmers, down to the next steps; and a ledge behind the line, so that nobody comes down between it and the land
+      const y = Math.min(before[2], up) - 0.1, v = (q: number[], o: number) => [q[0] + q[3] * o + k.x, y, q[1] + q[4] * o + k.z]; p.fence(before[0], before[1], here[0], here[1], -1.6, y); k.floors.quad(v(before, -0.03), v(here, -0.03), v(here, 1.1), v(before, 1.1), 0.3, cls);
+    }
 if (up > 1.2 && wait[t + 1]-- <= 0) { wait[t + 1] = 14 + Math.floor(rnd() * 3); const n = Math.max(1, Math.ceil((up - 1.05) / 0.45)); for (let i = -n; i <= n; i++) { const y = up + 0.05 - ((up - 1) * Math.abs(i)) / n, v = (o: number, b: number) => [x + nx * o - nz * (i * 0.86 + b), y, z + nz * o + nx * (i * 0.86 + b)]; for (const o of [-0.95, -0.1]) { const [X, , Z] = v(o, 0.1 * Math.sin(i * 5)); stack(D, X - k.x, Z - k.z, o < -0.5 ? -0.9 : Math.max(-0.9, y - 0.9), y, rnd() * 6, pick([0xa39b8a, 0xb3ab9a, 0x99907c, 0x8f8878], rnd())); } k.floors.quad(v(-1.5, -0.5), v(0.45, -0.5), v(0.45, 0.5), v(-1.5, 0.5), 0.3, C.ROCK); } }
     for (let i = rnd() < 0.35 ? 2 : 1; i > 0; i--) { const o = -0.62 + rnd() * 1.1, a = (rnd() - 0.5) * 1.2, r = 0.24 + rnd() ** 2 * 0.52; stone(D, x + nx * o - nz * a - k.x, Math.max(-0.3, o > 0.3 ? g(o) - 0.25 : -0.3), z + nz * o + nx * a - k.z, r, r * (0.7 + rnd() * 0.4) + 0.32, rnd() * 6.28, pick([0xa39b8a, 0x8f8878, 0xb3ab9a, 0x7d776a, 0x99907c], rnd())); }
     if (soft && rnd() < 0.62) { const o = 0.15 + rnd() * 1.6, X = x + nx * o - k.x, Z = z + nz * o - k.z; weeds(D, X - 0.5, X + 0.5, Z - 0.5, Z + 0.5, g(o), rnd() < 0.35 ? 6 : 3, Math.floor(rnd() * 1e6) + 1, o < 0.7 ? 1.1 : 0.55); }

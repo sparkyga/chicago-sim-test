@@ -66,7 +66,7 @@ export function trains(g: Game) {
   g.goTo = (x, z, o = {}) => {
     const st = stations.find((s) => { const [a, b] = s.local(x, z); return Math.abs(b) < 11 && s.plan.plats.some((p) => a > p.from - 12 && a < p.to + 12); });
     if (!st) { go(x, z, o); return; }
-    const [dx, dz] = st.world(...st.plan.door), [lx, lz] = st.world(...st.plan.look);
+    const [dx, dz] = st.world(...(st.plan.stand ?? st.plan.door)), [lx, lz] = st.world(...st.plan.look);
     go(dx, dz, { yaw: Math.atan2(dx - lx, dz - lz) });
     arrived = st;
   };
