@@ -9,5 +9,5 @@ export function drawn(root, x0, z0, x1, z1, cell = 2) {
       const id = T.length; T.push([X[0], W[k[0] + 1], Z[0], X[1], W[k[1] + 1], Z[1], X[2], W[k[2] + 1], Z[2]]); N.push(name); for (let i = a; i <= b; i++) for (let j = c; j <= d; j++) G[j * nx + i].push(id); } };
   const m = new THREE.Matrix4(); const walk = (o) => { if (!o.visible) return; if (o.isMesh && !o.isSkinnedMesh) { if (o.isInstancedMesh) { if (o.count < 3000) for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); m.premultiply(o.matrixWorld); add(o, m); } } else if (!o.geometry.isInstancedBufferGeometry) add(o, o.matrixWorld); } o.children.forEach(walk); }; walk(root);
   const under = (x, z, y) => { const i = Math.floor((x - x0) / cell), j = Math.floor((z - z0) / cell); if (i < 0 || j < 0 || i >= nx || j >= nz) return null; let best = null; for (const id of G[j * nx + i]) { const t = T[id], d = (t[5] - t[8]) * (t[0] - t[6]) + (t[6] - t[3]) * (t[2] - t[8]); if (Math.abs(d) < 1e-7) continue; const a = ((t[5] - t[8]) * (x - t[6]) + (t[6] - t[3]) * (z - t[8])) / d, b = ((t[8] - t[2]) * (x - t[6]) + (t[0] - t[6]) * (z - t[8])) / d; if (a < 0 || b < 0 || a + b > 1) continue; const h = a * t[1] + b * t[4] + (1 - a - b) * t[7]; if (h <= y && (!best || h > best.y)) best = { y: h, n: N[id] }; } return best; };
-  return { under, n: T.length };
+  return { under, n: T.length, all: T, names: N };
 }

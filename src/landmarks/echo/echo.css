@@ -1,0 +1,17 @@
+/* The front page over the picture. src/landmarks/echo/sheet.ts */
+.echo { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; pointer-events: none; background: #0d1318; background: radial-gradient(ellipse at 50% 50%, #0d131899, #0d1318d9); opacity: 0; transition: opacity .28s; }
+.echo.on { opacity: 1; pointer-events: auto; }
+.echo > div { max-width: 100%; max-height: 100%; transform: translateY(38vh) rotate(1.4deg) scale(.9); transition: transform .34s cubic-bezier(.2, .8, .3, 1); filter: drop-shadow(0 14px 30px #0009); }
+.echo.on > div { transform: rotate(-.35deg); }
+.echo canvas { display: block; }
+.echo.long { place-items: start center; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.echo.long > div { max-height: none; filter: none; padding: calc(10px + env(safe-area-inset-top)) 0 calc(170px + env(safe-area-inset-bottom)); }
+.echo.long.on > div { transform: none; }
+.hud.reading :is(.tl, .tr, .bl) { opacity: 0; pointer-events: none; transition: opacity .2s; }
+.is-touch:has(.hud.reading) .topkeys, .is-touch:has(.hud.reading) .stick { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .echo, .echo > div { transition: none; } }
+/* On phones the two throwing hands lie side by side in the corner, the left one on the left. The buttons come as Right, Faster, Left, Hop. */
+.delivering .pads button:nth-child(1) { order: 0; }
+.delivering .pads button:nth-child(3) { order: 1; }
+.delivering .pads button:nth-child(2) { order: 2; }
+.delivering .pads button:nth-child(4) { order: 3; }

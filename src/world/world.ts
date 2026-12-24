@@ -7,13 +7,13 @@ import { CollisionWorld, inRing, slab, stoop, type Post, type Prism, type Seg, t
 import { loadPack, type Arr } from './format';
 import type { Manifest } from './manifest';
 import { Pool } from './pool';
-import { Beyond, pieces } from './beyond';
+import { Beyond, HIGH, pieces } from './beyond';
 import { DeckGrid, type DeckPack } from './decks';
 import { HUNG } from './hung';
 import { LANDINGS } from './landings';
 import { treadAt, Walks } from './walk';
 import { Green } from './green';
-import { BANKS, PEN, WANT, type Grown } from './build/grow';
+import { BANKS, PEN, ROOFS, WANT, type Grown } from './build/grow';
 import { HeightGrid, docked, type GroundGeo, type Level } from './build/ground';
 import type { BoxGeo } from './build/buildings';
 import type { FacadeGeo } from './build/facades';
@@ -272,14 +272,19 @@ export class World {
   /** Share of the far trees that is drawn at a distance. The shader widens them to make up for the missing ones. */
   share(d: number) { return Math.min(1, Math.max(0.2, (1050 / Math.max(d, 1050)) ** 1.2)) * (this.lite ? 0.6 : 1); }
 
+  /** The eye is so high up that nothing small in the streets can be seen. */
+  private high = false;
   /** Choose how much of the distance is drawn for an eye at this place. Called before every picture. */
   see(eye: THREE.Vector3) {
-    this.beyond.see(eye, Math.max(0, eye.y - this.roughHeight(eye.x, eye.z)));
+    const up = Math.max(0, eye.y - this.roughHeight(eye.x, eye.z));
+    this.beyond.see(eye, up);
+    if (up > HIGH !== this.high) { this.high = !this.high; for (const c of this.chunks.values()) if (c.props && this.high) c.props.visible = false; }
     // Farther off rows of blocks stand in for the houses. Until those have loaded, the painted ground does.
     for (const t of this.fars) {
       const d = Math.hypot(t.x - eye.x, t.z - eye.z), s = this.beyond.single(t.I, t.J);
       t.g.setDrawRange(0, s ?? d < (this.lite ? 1500 : 3400) ? t.all : this.lite && d > 4000 ? t.high : t.tall);
-      if (t.trees) this.thin(t.trees, s === false ? 0 : t.n * this.share(d), d);
+      const r = Math.hypot(d, Math.max(0, eye.y - 400)); // from high above, what lies right below is far away too
+      if (t.trees) this.thin(t.trees, s === false ? 0 : t.n * this.share(r), r);
     }
   }
   /** Draw so many of the trees of a tile, and far away in their simplest shape. */
@@ -304,8 +309,8 @@ export class World {
     for (const [k, c] of this.chunks) {
       const d = this.dist(c.i, c.j);
       if (d > out) { this.detach(k); continue; }
-      if (c.walls) c.walls.g.setDrawRange(0, d < (this.lite ? 90 : 240) ? c.walls.all : c.walls.shell);
-      if (c.props) { c.props.visible = d < (this.lite ? 260 : 520); c.props.castShadow = d < (this.lite ? 30 : 90); }
+      if (c.walls) c.walls.g.setDrawRange(0, !this.high && d < (this.lite ? 90 : 240) ? c.walls.all : c.walls.shell);
+      if (c.props) { c.props.visible = !this.high && d < (this.lite ? 260 : 520); c.props.castShadow = d < (this.lite ? 30 : 90); }
     }
     U.uThin.value = this.lite ? 1.25 : 1;
     this.cars.set(this.lite ? LITE.cars : FULL.cars, 1); this.cars.update(x, z);
@@ -376,9 +381,9 @@ export class World {
    *  `earth` turns bare earth into lawn, where the map still has a building site.
    *  `posts` leaves out the posts under a canopy and the girders under a raised railroad. `swept` keeps the blanket of snow off a convex ring, `plants` yards and small plants off any. `banks` leaves out the walls that the map has put into
    *  banks beside streets, with the ground on top of them: for somebody who cuts a bank back farther. */
-  clearing(ring: [number, number][], o: { trees?: boolean; furniture?: boolean; cars?: boolean; buildings?: boolean; decks?: boolean; doors?: boolean; bare?: boolean; rails?: boolean; raised?: number; beside?: boolean; earth?: boolean; posts?: boolean; swept?: boolean; plants?: boolean; banks?: boolean } = {}) {
-    const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), { trees = true, furniture = true, cars = true, buildings = false, decks = false, doors = false, bare = false, rails = false, raised, beside = false, earth = false, posts = false, swept = false, plants = false, banks = false } = o;
-    this.clearings.push({ ring, box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], what: (trees ? 1 : 0) | (furniture ? 2 : 0) | (cars ? 4 : 0) | (buildings ? 8 : 0) | (decks ? 16 : 0) | (doors ? 32 : 0) | (bare ? 64 : 0) | (rails ? 128 : 0) | (raised === undefined ? 0 : beside ? 512 : 256) | (earth ? 1024 : 0) | (posts ? 2048 : 0) | (swept ? 8192 : 0) | (plants ? PEN : 0) | (banks ? BANKS : 0), y: raised });
+  clearing(ring: [number, number][], o: { trees?: boolean; furniture?: boolean; cars?: boolean; buildings?: boolean; decks?: boolean; doors?: boolean; bare?: boolean; rails?: boolean; raised?: number; beside?: boolean; earth?: boolean; posts?: boolean; swept?: boolean; plants?: boolean; banks?: boolean; /** Nothing stands on roofs in there. */ roofs?: boolean } = {}) {
+    const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), { trees = true, furniture = true, cars = true, buildings = false, decks = false, doors = false, bare = false, rails = false, raised, beside = false, earth = false, posts = false, swept = false, plants = false, banks = false, roofs = false } = o;
+    this.clearings.push({ ring, box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], what: (trees ? 1 : 0) | (furniture ? 2 : 0) | (cars ? 4 : 0) | (buildings ? 8 : 0) | (decks ? 16 : 0) | (doors ? 32 : 0) | (bare ? 64 : 0) | (rails ? 128 : 0) | (raised === undefined ? 0 : beside ? 512 : 256) | (earth ? 1024 : 0) | (posts ? 2048 : 0) | (swept ? 8192 : 0) | (plants ? PEN : 0) | (banks ? BANKS : 0) | (roofs ? ROOFS : 0), y: raised });
   }
   /** Whether a module paves the road at a point itself, on a ring of `raised` clearing. */
   paved(x: number, z: number) { return this.clearings.some((c) => c.what & 256 && inRing(new Float32Array(c.ring.flat()), x, z)); }

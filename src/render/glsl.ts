@@ -56,7 +56,7 @@ vec2 rainRings(vec2 w, float cell) {
 /** The light of all lamps together on walls far away: it stays as it is. */
 const vec3 AMBER = vec3(1.0, 0.72, 0.42);
 const vec3 LAMP = vec3(1.0, 0.72, 0.42); // patch.ts makes a variable of it, for lamps of another color
-/** Share of light blue lamps here. */
+/** Share of light blue lamps here, and more than that when a show turns them up. */
 float blue_ = 0.0;
 vec3 lampLight(vec3 albedo, vec2 w, float above) {
   if (uNight <= 0.0) return vec3(0.0);
