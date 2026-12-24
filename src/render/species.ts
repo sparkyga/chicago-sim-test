@@ -120,8 +120,11 @@ function plan(k: number, variant: number) {
   return { B, lobes, merged, pairs, stem, top, main, second, third, at, cards: order };
 }
 
-/** A point on a clump: a ball with dents, never quite round. */
-function skin(l: Lobe, v: V3): V3 { const k = 1 + 0.16 * Math.sin(v[0] * 4.1 + l.s) * Math.sin(v[1] * 3.7 + l.s * 2) + 0.10 * Math.sin(v[2] * 6.3 + l.s * 3); return [l.c[0] + v[0] * l.r * k, l.c[1] + v[1] * l.ry * k, l.c[2] + v[2] * l.r * k]; }
+/** A point on a clump: a ball with dents, never quite round. It hardly leaves the measured crown, or it would reach into houses. */
+function skin(l: Lobe, v: V3): V3 {
+  const k = 1 + 0.16 * Math.sin(v[0] * 4.1 + l.s) * Math.sin(v[1] * 3.7 + l.s * 2) + 0.10 * Math.sin(v[2] * 6.3 + l.s * 3), x = l.c[0] + v[0] * l.r * k, z = l.c[2] + v[2] * l.r * k, R = Math.hypot(x, z), f = R > 0.92 ? (0.92 + 0.12 * (1 - Math.exp((0.92 - R) / 0.12))) / R : 1;
+  return [x * f, l.c[1] + v[1] * l.ry * k, z * f];
+}
 
 const plans = new Map<number, ReturnType<typeof plan>>();
 const planOf = (k: number, v: number) => { let p = plans.get(k * 8 + v); if (!p) plans.set(k * 8 + v, (p = plan(k, v))); return p; };
@@ -185,7 +188,10 @@ export function broadleaf(k: number, variant: number, level: number): Shape {
   const next = LEVELS[Math.min(2, level + 1)].cards, g0 = GROW[level], g1 = GROW[Math.min(2, level + 1)];
   for (let i = 0; i < L.cards; i++) {
     const c = P.cards[i], n = unit([c.a[0] + c.d[0] * 0.5, 0.7 + (c.a[1] - mid), c.a[2] + c.d[2] * 0.5]), w = 0.46, q = (a: number, b: number, g: number): V3 => [c.a[0] + (c.d[0] * b + c.s[0] * a * w * 2) * c.l * g, c.a[1] + ((c.d[1] * b + c.s[1] * a * w * 2) * c.l * g) / TALL, c.a[2] + (c.d[2] * b + c.s[2] * a * w * 2) * c.l * g];
-    for (const [a, b] of [[-0.5, -0.04], [0.5, -0.04], [0.5, 1], [-0.5, 1]] as const) { const p = q(a, b, g0); put(p, 0, n, 0.62 + 0.38 * Math.min(1, Math.hypot(c.a[0], c.a[2]) + Math.max(0, c.a[1] - mid)), i < next ? q(a, b, g1) : c.a, 0, a + 0.5, b, TWIG, 0.3 + 0.9 * p[1] * p[1]); }
+    const F = [[-0.5, -0.04], [0.5, -0.04], [0.5, 1], [-0.5, 1]] as const, most = k === T.WILLOW ? 1.20 : 1.10;
+    /** Twigs stay within the measured crown, or they would reach into houses. */
+    const held = (g: number) => { const P4 = F.map(([a, b]) => q(a, b, g)), f = Math.min(1, most / Math.max(...P4.map((p) => Math.hypot(p[0], p[2])))); return P4.map((p): V3 => [p[0] * f, p[1], p[2] * f]); }, now = held(g0), then = held(g1);
+    F.forEach(([a, b], e) => { const p = now[e]; put(p, 0, n, 0.62 + 0.38 * Math.min(1, Math.hypot(c.a[0], c.a[2]) + Math.max(0, c.a[1] - mid)), i < next ? then[e] : c.a, 0, a + 0.5, b, TWIG, 0.3 + 0.9 * p[1] * p[1]); });
   }
   return { v, n: v.length / 16 };
 }
