@@ -25,14 +25,14 @@ export function sail(way: number, hours: number, w: Wind): number {
 const POINTS = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'];
 export const point = (w: Wind) => POINTS[Math.round((((w.from % 360) + 360) % 360) / 45) % 8];
 const CALM: Wind = { speed: 0, from: 0 }, STILL = 2.5;
-/** What the wind says to somebody who has just thrown a bottle into it. */
-export function weigh(w: Wind): string {
-  if (w.speed < STILL) return 'No wind at all. Winnie will have to wait.';
-  const e = east(w), p = point(w), head = `Wind from the ${p}, ${Math.round(w.speed)} mph.`;
+/** What the wind says to somebody who has just thrown a bottle into it. `out` when the player has set another weather than there is: the mail goes by the real one, which is then out on the lake. */
+export function weigh(w: Wind, out = false): string {
+  if (w.speed < STILL) return `${out ? 'Out on the lake there is no wind' : 'No wind'} at all. Winnie will have to wait.`;
+  const e = east(w), p = point(w), head = `${out ? 'Out on the lake the wind is' : 'Wind'} from the ${p}, ${Math.round(w.speed)} mph.`;
   if (e >= 9) return `${head} This will be quick.`;
   if (e >= 2.5) return `${head} That helps a little.`;
   if (e > -2.5) return `${head} That is good for ${p.startsWith('north') ? 'Indiana' : 'Milwaukee'}.`;
-  return `${p[0].toUpperCase()}${p.slice(1)} wind. It may be back before it is gone.`;
+  return `${out ? `Out on the lake there is ${/^[aeiou]/.test(p) ? 'an' : 'a'} ${p}` : `${p[0].toUpperCase()}${p.slice(1)}`} wind. It may be back before it is gone.`;
 }
 
 /** Where the bottle is. Everything is kept in `counts` of the save, so it goes on after a month, on another device, and without the internet. */

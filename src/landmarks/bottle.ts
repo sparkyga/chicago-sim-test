@@ -246,7 +246,7 @@ export function bottle(g: Game) {
 
   g.each.push((dt) => {
     if (!(dt > 0)) return;
-    if (wind > 0 && (wind -= dt) <= 0) g.hud.say(weigh(mail.wind), 6);
+    if (wind > 0 && (wind -= dt) <= 0) g.hud.say(weigh(mail.wind, g.settings.weather !== 'live'), 6);
     if (after > 0 && (after -= dt) <= 0) g.progress.gain(quest.xp, 'Bottle post');
     // On the last night the lamps on the buoys go dark, so that there is one light on the horizon and not a dozen. Here, since the site may be gone.
     { const want = show?.first && show.mine >= 3 ? 1 : 0, u = U.uStill; if (u.value !== want) u.value = abs(want - u.value) < 0.004 ? want : u.value + (want - u.value) * min(1, dt * 2.2); }

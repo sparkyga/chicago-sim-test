@@ -27,7 +27,8 @@ const t = suite('bottle'), wind = (speed, from) => ({ speed, from });
   t.ok(worst < 1e-9, 'looking often or seldom makes no difference'); t.ok(least >= 12.4 && most <= 20 + 1e-6, `one steady wind: ${least.toFixed(1)} to ${most.toFixed(1)} hours`);
   const both = sail(sail(0, 2.5, wind(40, 270)), 2.5, wind(40, 90)); t.ok(both >= WAY - 1e-9, 'a west wind that turns to the east at the right moment: five hours, the least there is');
   t.ok(weigh(wind(14, 270)) === 'Wind from the west, 14 mph. This will be quick.' && weigh(wind(12, 90)) === 'East wind. It may be back before it is gone.' && weigh(wind(1, 270)) === 'No wind at all. Winnie will have to wait.', 'what the wind says');
-  const all = new Set(); for (let d = 0; d < 360; d += 5) for (const v of [0, 4, 9, 20]) all.add(weigh(wind(v, d)).replace(/\d+/, 'N')); t.ok([...all].every((l) => !/undefined|NaN/.test(l) && l.length < 80), `${all.size} different things it can say, none too long`);
+  const all = new Set(); for (let d = 0; d < 360; d += 5) for (const v of [0, 4, 9, 20]) for (const o of [false, true]) all.add(weigh(wind(v, d), o).replace(/\d+/, 'N')); t.ok([...all].every((l) => !/undefined|NaN/.test(l) && l.length < 84), `${all.size} different things it can say, none too long`);
+  t.ok(weigh(wind(0, 0), true) === 'Out on the lake there is no wind at all. Winnie will have to wait.' && weigh(wind(12, 90), true) === 'Out on the lake there is an east wind. It may be back before it is gone.', 'where another weather is set than there is, it says that this is out on the lake');
 }
 
 // ---------------------------------------------------------------- a week --
@@ -143,7 +144,7 @@ const answer = async (i, hold = 0.7) => { s.tap('KeyE'); s.run(3.4); let turned 
     log.push(`${n}: ${c()['bottle:n']}`); if (c()['bottle:n'] !== n + 1) trouble = `after letter ${n} no other one came`;
   }
   t.ok(!trouble, `five answers and six letters${trouble ? `: ${trouble}` : ''}`);
-  const wind = said.filter((l) => /^Wind from/.test(l)), glint = said.filter((l) => /glints/.test(l)); t.ok(wind.length === 5 && glint.length === 5 && glint.filter((l) => /current/.test(l)).length === 1, `the wind was read ${wind.length} times, and news came once for each letter (${glint.length})`);
+  const wind = said.filter((l) => /^Wind from|^Out on the lake the wind/.test(l)), glint = said.filter((l) => /glints/.test(l)); t.ok(wind.length === 5 && glint.length === 5 && glint.filter((l) => /current/.test(l)).length === 1, `the wind was read ${wind.length} times, and news came once for each letter (${glint.length})`);
   await goTo(); s.tap('KeyE'); s.run(2.9); const wool = stage.scene.getObjectByName('bottle-hat')?.visible; s.tap('KeyE'); s.run(0.4); t.ok(wool && !g.act && !c()['bottle:hat'] && !stage.scene.getObjectByName('bottle-hat'), 'something woollen is in the neck; whoever leaves now finds it there again');
   await goTo(); s.tap('KeyE'); s.run(5.4); s.tap('KeyE'); s.run(1); const still = !!g.act; s.tap('KeyE'); s.run(1.5); t.ok(still && !g.act && c()['bottle:read'] === 6 && c()['bottle:hat'] === 1 && flask().visible, 'the sixth: two pages, a hat, no answer, and the empty bottle stands in the sand');
   t.ok(said.some((l) => /Lake hat/.test(l)), 'the hat is announced');
