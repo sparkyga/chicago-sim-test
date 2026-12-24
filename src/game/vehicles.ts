@@ -409,7 +409,7 @@ export class Vehicle {
       this.vy = Math.max(0, Math.min(6, (this.y - was) / h)) * 0;
       this.grounded = true;
       this.slope += (pitch - this.slope) * (1 - Math.exp(-16 * h));
-    } else if (this.vy <= 0 && from - y > d.step && this.carried(from)) { this.y = from; this.vy = 0; this.grounded = true; this.slope *= Math.exp(-6 * h);
+    } else if (this.vy <= 0 && this.y - y > d.step && this.carried(from)) { this.y = from; this.vy = 0; this.grounded = true; this.slope *= Math.exp(-6 * h);
     } else { if (this.grounded) this.vy = Math.max(this.vy, Math.sin(this.slope) * this.speed); this.grounded = false; this.slope += (Math.max(-0.5, this.slope) * 0.6 - this.slope) * (1 - Math.exp(-2 * h)); }
     const w = W.surface(this.x, this.z);
     if (m.kind === 'water' && this.y < w.y - Math.min(0.35, W.depth(this.x, this.z, w.cls) - 0.05)) this.sunk = true;
@@ -438,7 +438,7 @@ export class Vehicle {
     this.vy -= 14 * h;
     const from = this.y;
     this.y += this.vy * h;
-    if (this.y <= y || (this.grounded && this.y - y < 0.5)) { this.y += (y - this.y) * (1 - Math.exp(-9 * h)); this.vy = 0; this.grounded = true; } else if (from - y > 1 && this.carried(from)) { this.y = from; this.vy = 0; this.grounded = true; } else this.grounded = false;
+    if (this.y <= y || (this.grounded && this.y - y < 0.5)) { this.y += (y - this.y) * (1 - Math.exp(-9 * h)); this.vy = 0; this.grounded = true; } else if (this.y - y > 1 && this.carried(from)) { this.y = from; this.vy = 0; this.grounded = true; } else this.grounded = false;
     this.pitch += (Math.max(-0.5, Math.min(0.5, Math.atan2(a - b, 2.6))) - this.pitch) * (1 - Math.exp(-7 * h));
     this.roll0 += (this.steer * -0.16 - this.roll0) * (1 - Math.exp(-4 * h));
     this.roll = this.roll0;
