@@ -10,7 +10,7 @@ import { BELL, BRIDGE } from './west';
  *  houses and fenders come from the map; the sizes of arches, pylons and trusses from what was published about them. */
 const G = M.STEEL, SHINE = M.GLOSS, CUT = M.CONCRETE, Q = Math.PI / 2;
 
-const WAY: Record<string, Way> = {
+export const WAY: Record<string, Way> = {
   damen: { a: [-2332.6, -842], b: [-2334.4, -947], y: [[-4, 9.16], [0, 9.2], [7, 9.31], [14, 9.41], [21, 9.46], [28, 9.5], [42, 9.53], [56, 9.53], [63, 9.5], [70, 9.43], [77, 9.34], [84, 9.25], [91, 9.15], [98, 8.99], [106, 8.86]], road: [-8.8, 9.3], edge: [-11.8, 11.3], deck: [5.5, 100.5], span: [-1.5, 107.5],
     ends: [[[-4.2, -10, -7, 7.6, 9.6]], [[110, -12.4, -9.5, 8.5, 11.4]]],
     lines: [{ kind: 'double', at: [[-4.6, 0.3], [10, 0.5], [56, 0.2], [98, -0.15], [110.4, -1.13]] }, { kind: 'solid', at: [[4, -6], [100, -6.2]] }, { kind: 'solid', at: [[4, -7], [100, -7.2]] }, { kind: 'solid', at: [[4, 6.7], [100, 6.3]] }, { kind: 'solid', at: [[4, 7.7], [100, 7.3]] }] },
@@ -45,7 +45,7 @@ const RED = 0xcb3d50, BLUE = 0x5580ab, MAROON = 0x71404a, MAUVE = 0x80595a, PALE
 
 // --------------------------------------------------------- Damen Avenue ----
 /** Two red tubes, 64 m from foot to foot, which carry the road on rods. */
-const ARCH = { mid: 58.5, half: 32, rise: 16.6, o: [-9.4, 9.9], r: 0.68 };
+const ARCH = { mid: 58.5, half: 32, rise: 16.6, o: [-9.35, 9.2], r: 0.68 };
 const hoop = (s: number) => ARCH.rise * (1 - ((s - ARCH.mid) / ARCH.half) ** 2);
 function damenArches(S: Shape) {
   const w = WAY.damen; aim(S, w);
@@ -58,7 +58,7 @@ function damen(k: Kit) {
   for (const o of ARCH.o) {
     for (let i = 0; i < 10; i++) { const s = ARCH.mid - ARCH.half + (ARCH.half * 2 * (i + 1)) / 11, h = y(ARCH.mid) + hoop(s) - ARCH.r; D.box(s, h - 0.12, o, 0.34, 0.42, 0.2, RED, SHINE); D.cylZ(s, h - 0.32, o, 0.15, 0.3, 8, 0xb9bfc1, G); D.beam([s, h - 0.35, o], [s, y(s) + 0.3, o], 0.075, rod, G); D.cyl(s, o, y(s), y(s) + 0.75, 0.11, 0.06, 8, 0xb9bfc1, G); }
     // Feet: the tube goes down into a block of concrete, which stands on the bank.
-    for (const e of [1, -1]) { const s = ARCH.mid + e * (ARCH.half + 0.3), g = Math.min(p.under(s, o), 4); p.box(s, (g - 1.5 + y(s) - 0.2) / 2, o, 4, y(s) + 1.3 - g, 2, 0xb5ad9d, CUT, 'b'); D.box(s - e * 0.2, y(s) + 0.1, o, 2.9, 0.5, 1.7, 0xc4bcab, CUT, 'b'); p.block([[s - 1.2, o - 0.75], [s + 1.2, o - 0.75], [s + 1.2, o + 0.75], [s - 1.2, o + 0.75]], y(s) - 1, y(s) + 2.6); }
+    for (const e of [1, -1]) { const s = ARCH.mid + e * (ARCH.half + 0.3), g = Math.min(p.under(s, o), 4); p.box(s, (g - 1.5 + y(s) - 0.2) / 2, o, 4, y(s) + 0.9 - g, 2, 0xb5ad9d, CUT, 'b'); D.box(s - e * 0.2, y(s) + 0.1, o, 2.9, 0.5, 1.36, 0xc4bcab, CUT, 'b'); p.block([[s - 1.2, o - 0.62], [s + 1.2, o - 0.62], [s + 1.2, o + 0.62], [s - 1.2, o + 0.62]], y(s) - 1, y(s) + 2.6); }
   }
   const [L, R] = edges(k, p, w), pipes = pipeRail(RED, [1.14, 0.9, 0.7, 0.5, 0.3, 0.1], 0.075, { lean: 0.12, post: 0.11, code: SHINE }), wall = parapet(0xc6bda9, 0.85, RED);
   for (const [e, t] of [[L, -1], [R, 1]] as [XZ[], 1 | -1][]) { trace(D, w, e, t, 2.5, wall, { to: 27 }); trace(D, w, e, t, 2.5, pipes, { from: 27, to: 91 }); trace(D, w, e, t, 2.5, wall, { from: 91 }); }
@@ -137,7 +137,7 @@ function halsted(k: Kit) {
 /** A 1930s leaf bridge: flowing maroon trusses, stepped steel masts at their ends, and a tender's house of limestone at two corners. */
 function ashland(k: Kit) {
   const w = WAY.ashland, p = over(k, w), D = p.draw, y = (s: number) => top(w, s), m = 63.5, P = [4.7, 4.55, 3.95, 3.2, 2.5, 1.95, 1.6, 1.45], at = (h: number): XZ[] => P.map((v, i) => [m + h * (30.4 - (30.2 * i) / (P.length - 1)), v]);
-  for (const o of [-11.35, 11.35]) for (const h of [1, -1]) { pony(D, at(h), o, y, MAROON, 0x835160, { round: 4.6, deep: 4 }); p.fence(m, o, m + h * 34.6, o, 5, 11.6); p.post(m + h * 34.6, o, 0.35, 7, 10); }
+  for (const o of [-10.6, 10.6]) for (const h of [1, -1]) { pony(D, at(h), o, y, MAROON, 0x835160, { round: 4.6, deep: 4 }); p.fence(m, o, m + h * 34.6, o, 5, 11.6); p.post(m + h * 34.6, o, 0.35, 7, 10); }
   const [L, R] = edges(k, p, w), bars = barRail(MAROON), wall = parapet(STONE, 1.05); for (const [e, t] of [[L, -1], [R, 1]] as [XZ[], 1 | -1][]) { trace(D, w, e, t, 2.6, bars, { from: 30, to: 97 }); trace(D, w, e, t, 3.2, wall, { from: -35.6, to: 30 }); trace(D, w, e, t, 3.2, wall, { from: 97, to: 101 }); }
   for (const side of [0, 1] as const) { fascia(D, w, 31, 96, side, 0.08, -0.7, MAROON, { ribs: 4.2, lip: 0x835160 }); nameplate(p, m, y(m) + 0.75, w.edge[side] + (side ? 0.14 : -0.14), side ? 1 : -1, 'ASHLAND AV.'); }
   joists(D, w, 38, 90, 4.3, 0x55303a, 0.8);
@@ -145,7 +145,7 @@ function ashland(k: Kit) {
   for (const s of [33.5, 93.5]) { wallPier(p, s, -14.6, 14.2, y(s) - 1, 5.4, 0xb3a890); D.box(s, 3.4, -0.2, 5.8, 0.5, 29.4, 0xa1977f, CUT); }
   for (const [x, z] of [[-1555.7, -277.2], [-1536.4, -205.2], [-1524, -199.5], [-1514.6, -194.3], [-1518.6, -254.5], [-1549, -249.6]]) drum(k, x, z, 1.55, 1.9); p.frame();
   for (const s of [-26, -7, 13]) bent(p, s, -13, 12.6, y(s) - 1, 5, (o) => Math.min(p.under(s, o), y(s) - 2.4)); // the slab goes on over the bank
-  for (const s of [24.4, 99.4]) for (const o of [-11.9, 11.9]) mast(p, s, y(s) + 0.1, o, s < 60 ? 1 : -1);
+  for (const s of [24.4, 99.4]) for (const o of [-10.75, 10.75]) mast(p, s, y(s) + 0.1, o, s < 60 ? 1 : -1);
   tender(k, -1546, -276, turn(w), 3.6, 17.7, 9.2, 0); tender(k, -1527.5, -193.4, turn(w), 5.4, 16.05, 7.9, 1);
 }
 /** Stepped steel mast with two lamps and a red light on top. */
@@ -357,11 +357,14 @@ function bloomingdale(k: Kit) {
 /** Everything that shows from far away: arches, pylons, the swing bridge, the stack by Damen Avenue. */
 export function riverMarks(S: Shape) { damenArches(S); northCables(S); halstedArches(S); swingTruss(S); }
 
+/** Where the lamps on the crossings throw their light: metres along, then across. */
+const LIGHT: [string, number[], number[]][] = [['damen', [6, 52, 98], [-6.4]], ['damen', [29, 75], [6.8]], ['north', [14, 59.2, 104.4], [-8]], ['north', [36.6, 81.8, 127], [7]], ['ashland', [24.4, 99.4], [-9.4, -14, 9.4, 14]], ['fullerton', [16, 60], [-6.6]], ['fullerton', [38, 82], [7.8]], ['diversey', [14, 54], [-4.9]], ['diversey', [34, 72], [4.3]], ['swing', [56.6], [3]], ['east', [22, 66], [-6, 6]]];
 /** Register the crossings. */
 export function crossings(g: Game) {
   for (const n of Object.keys(WAY)) claim(g, WAY[n], n === 'diversey' ? { to: 78 } : {}); // a footbridge joins Diversey at its east end
   // The road over each is a site of its own, so that no frame has to build it all.
   for (const [n, w] of Object.entries(WAY)) if (w.ends) { const [x, z] = spot(w, long(w) / 2, 0); group(g, `${n}road`, x, z, 'chunk', (k) => pave(k, w, n === 'damen' ? parapet(0xc6bda9, 0.85, RED) : n === 'fullerton' || n === 'diversey' ? parapet(0xcabd9f, 0.8, 0x8a9396, 1.05) : undefined)); }
+  for (const [n, S, O] of LIGHT) for (const s of S) for (const o of O) g.world.shine(...spot(WAY[n], s, o), n === 'east' ? 0.6 : 1);
   // The tender's houses are drawn whole, so the mapped ones go.
   for (const [x, z] of [[-1546, -276], [-1527.5, -193.4], [-1516.3, -186], [-1451.9, -165.8], [-642.1, 1821.9], [-586.8, 1842.8], [-1167.2, 320.1], [-1111.6, 474.4]]) clear(g, x, z, 4.5, { trees: true, furniture: false, buildings: true });
   // Nothing grows out of the water under a bridge or through its slab.

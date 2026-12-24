@@ -131,6 +131,7 @@ export function exteriors(g: Game) {
   clear(g, -752, 1550, 12, { trees: false, furniture: false, buildings: true }); clear(g, -725.5, 1578, 6, { buildings: true }); clear(g, -727.9, 1535.6, 3, { buildings: true });
   group(g, 'saltshed', -766, 1520, 'chunk', saltShed);
   group(g, 'hideout', -1046, 679, 'chunk', hideout);
+  g.world.shine(-1036.5, 693.5, 0.6); g.world.shine(-1031, 689, 0.5); for (let i = 0; i < 8; i++) g.world.shine(-785.5 + i * 1.45, 1520 + i * 10.8, 0.45); // its strings of lamps, and those under the eaves of the shed
   // Nothing parks or grows in these, and the benches up on the trail do not belong on the road below.
   UNDER.forEach(([x, z, drive], i) => { const h = drive !== undefined ? 9 : i === 5 ? 14 : 5; g.world.clearing([[x - 15, z - h], [x - 15, z + h], [x + 15, z + h], [x + 15, z - h]]); });
   group(g, 'trail606', -2235, 652, 220, W.trail606, endWalls(5), endWalls(6));

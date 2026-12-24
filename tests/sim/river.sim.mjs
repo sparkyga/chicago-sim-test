@@ -1,0 +1,53 @@
+// The North Branch: every crossing is walked on both sides and driven in the middle, boats have a free lane from one end to the other, and
+// whoever falls in gets out again.
+import { boot, suite } from './boot.mjs';
+import { along, RIVER } from '../../src/landmarks/exteriors/banks';
+import { WAY } from '../../src/landmarks/exteriors/river';
+import { long, spot, top } from '../../src/landmarks/exteriors/crossings';
+
+const t = suite('river'), s = await boot({ settings: { life: 0 } }), { player: P, world: W, game: G } = s, some = (a) => (a.length ? `: ${a.slice(0, 8).join('; ')}` : '');
+for (let i = 0; i < 400 && !G.street.net; i++) await new Promise((r) => setTimeout(r, 10));
+
+// Crossings, from street to street.
+const steps = [], holes = [], low = [], shut = [], fell = []; let metres = 0;
+for (const [n, w] of Object.entries(WAY)) {
+  const l = long(w), E = w.ends ?? [[], []], S = [...E[0].map((q) => [q[0], q[2], q[3]]).reverse(), [w.deck?.[0] ?? 0, ...w.road], [w.deck?.[1] ?? l, ...w.road], ...E[1].map((q) => [q[0], q[2], q[3]])], a = S[0][0] - 1.5, b = S[S.length - 1][0] + 1.5, curb = (d, j) => { let i = 0; while (i < S.length - 2 && S[i + 1][0] < d) i++; const f = Math.max(0, Math.min(1, (d - S[i][0]) / (S[i + 1][0] - S[i][0]))); return S[i][j] + (S[i + 1][j] - S[i][j]) * f; };
+  const [mx, mz] = spot(w, l / 2, 0); await s.put(mx, mz, 0, top(w, l / 2) + 1); s.run(0.5);
+  // The roadway is whole and even, with room for a truck.
+  for (const lane of w.ends ? [(d) => curb(d, 1) + 1.3, () => -2.6, () => 2.6, (d) => curb(d, 2) - 1.3] : [() => 0]) { let last = NaN; for (let d = a; d <= b; d += 0.25) { const o = lane(d), [x, z] = spot(w, d, o), f = W.floor(x, z, top(w, d) + 0.7), at = `at ${d.toFixed(1)}, ${o.toFixed(1)}`; metres += 0.25; if (f.kind === 'water') { holes.push(`${n} ${at}`); break; } if (Math.abs(f.y - last) > 0.16) steps.push(`${n} ${(f.y - last).toFixed(2)} ${at}`); last = f.y; const c = W.ceiling(x, z, f.y + 1.5) - f.y; if (c < 4.1) { low.push(`${n} ${c.toFixed(1)} ${at}`); break; } } }
+  // On foot along both walks, there on one side and back on the other. Whoever meets a post or a corner steps aside.
+  for (const side of w.ends ? [0, 1] : [0]) {
+    const o = w.ends ? (w.road[side] + w.edge[side]) / 2 : 0, [d0, d1] = n === 'cortland' ? [9, l - 6] : [1, l - 1], from = side ? d1 : d0, to = side ? d0 : d1, [x, z] = spot(w, from, o), [u, v] = spot(w, to, o); // a house stands on Cortland's north walk, west of the bridge
+    Object.assign(P, { x, z, vx: 0, vy: 0, vz: 0, y: W.floor(x, z, top(w, from) + 0.8).y, grounded: true, swimming: false }); let best = l, turn = 0; const left = () => Math.hypot(P.x - u, P.z - v), down = () => P.y < Math.min(...w.y.map((q) => q[1])) - 1.5;
+    for (let i = 0; i < 26 && left() > 2 && !down(); i++) { let calm = 0; best = left(); s.hold(['KeyW', 'ShiftLeft'], 14, () => { s.face(u, v); const d = left(); if (d < best - 0.05) { best = d; calm = 0; } else calm++; return d < 2 || calm > 20 || down(); }); if (left() > 2) { s.face(u, v); s.hold([(turn++ >> 1) % 2 ? 'KeyA' : 'KeyD', 'KeyS'], 0.16 + (turn % 5) * 0.1); s.face(u, v); s.hold([(turn >> 1) % 2 ? 'KeyA' : 'KeyD'], 0.2 + (turn % 4) * 0.12); } }
+    if (down()) fell.push(`${n} side ${side} at ${P.x.toFixed(1)}, ${P.z.toFixed(1)}`); else if (left() > 2.5) shut.push(`${n} side ${side} stops ${left().toFixed(0)} m short at ${P.x.toFixed(1)}, ${P.z.toFixed(1)}`);
+  }
+}
+t.ok(!holes.length, `${Object.keys(WAY).length} crossings, ${metres.toFixed(0)} m of lanes without a hole${some(holes)}`);
+t.ok(!steps.length, `and without a step${some(steps)}`);
+t.ok(!low.length, `a truck fits under everything above them${some(low)}`);
+t.ok(!shut.length && !fell.length, `both walks lead across, and nobody falls off${some([...shut, ...fell])}`);
+
+// A lane for boats down the middle, 9 m wide and 2.6 m high.
+const stuck = []; let wet = 0;
+for (const L of RIVER) for (const q of along(L, 4)) {
+  if (!W.isReady(q.x, q.z, 30)) await s.put(q.x, q.z, 0);
+  if (!W.inPlay(q.x, q.z) || q.z < -1700) continue; wet++; // north of that the river is outside
+  for (const o of [-3.5, 0, 3.5]) { const x = q.x - q.uz * o, z = q.z + q.ux * o; if (!W.surface(x, z).water || W.collision.blocked(x, z, 0.1, 2.6)) { stuck.push(`${x.toFixed(0)}, ${z.toFixed(0)}`); break; } }
+}
+t.ok(wet > 1500 && !stuck.length, `${wet} places on the river and the canal let a boat through${some(stuck)}`);
+
+// Out of the water. Every 60 m on both banks: swim to it, along it if need be.
+let out = 0, tried = 0; const kept = [];
+for (const L of RIVER) for (const q of along(L, 60, 30)) for (const side of [1, -1]) {
+  if (!W.inPlay(q.x, q.z)) continue; const nx = -q.uz * side, nz = q.ux * side; await s.put(q.x, q.z, 0); let d = 0; while (d < 80 && W.surface(q.x + nx * d, q.z + nz * d).water) d += 0.5; if (d >= 80 || d < 5 || !W.inPlay(q.x + nx * (d + 6), q.z + nz * (d + 6))) continue;
+  tried++; Object.assign(P, { x: q.x + nx * (d - 3), z: q.z + nz * (d - 3), vx: 0, vy: 0, vz: 0, swimming: true, grounded: false }); P.y = -1.3; const dry = () => !W.surface(P.x, P.z).water && P.y > -0.2; let ok = false;
+  for (const lean of [0, 0.9, -0.9, 1.25, -1.25]) { P.yaw = Math.atan2(-nx, -nz) + lean; s.hold(['KeyW', 'Space'], lean ? 14 : 4, dry); if (dry()) { ok = true; break; } }
+  if (ok) out++; else kept.push(`${P.x.toFixed(0)}, ${P.z.toFixed(0)}`);
+}
+t.ok(tried > 100 && out > tried * 0.97, `${out} of ${tried} places on the banks let a swimmer out within 35 m, before there were stairs 169${some(kept)}`);
+
+// What it costs.
+const dear = []; let n = 0; for (const q of G.sites.list.filter((q) => /quay|shore|bridge|road$|cortland|division|works|concreteyard|saltshed|hideout/.test(q.id) && q.id.startsWith('ext:'))) { await s.put(q.x, q.z, 0); const b = q.build(); let tri = 0, calls = 0; b.root.traverse((o) => { if (o.isMesh) { calls++; tri += (o.geometry.index ?? o.geometry.attributes.position).count / 3; } }); n++; if (tri > 60000 || calls > 6) dear.push(`${q.id} ${Math.round(tri)} triangles, ${calls} calls`); }
+t.ok(n > 90 && !dear.length, `${n} sites along the river stay small${some(dear)}`);
+t.done();

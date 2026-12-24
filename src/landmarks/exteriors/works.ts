@@ -1,7 +1,7 @@
 import { M } from '../../game/art';
 import type { Game } from '../../game/game';
 import { C } from '../../world/classes';
-import { along, dice, pick, span, stone } from './banks';
+import { along, berth, dice, pick, span, stone } from './banks';
 import { paving, strut, weeds } from './crossings';
 import { box, clear, group, write, type Draw, type Kit, type Place } from './kit';
 import type { XZ } from './roofs';
@@ -41,7 +41,7 @@ function waste(k: Kit, L: number[], seed: number, o: { slabs?: number[][]; clip?
   }
   P.done();
   // Weeds thickest on the meadow, some rubble in between.
-  const area = (B[2] - B[0]) * (B[3] - B[1]), n = Math.min(620, Math.round(area / 26)); for (let i = 0; i < n; i++) { const x = B[0] + rnd() * (B[2] - B[0]), z = B[1] + rnd() * (B[3] - B[1]), v = grass(x, z); if (inn(x, z) < 0 || (v < 0 && rnd() < 0.75)) continue; const t = W.surface(x, z); if (t.water || t.cls === C.STREET) continue; weeds(D, x - k.x - 0.7, x - k.x + 0.7, z - k.z - 0.7, z - k.z + 0.7, t.y, v > 0 ? 6 : 3, i * 7 + seed, v > 0.12 ? 0.95 : 0.6); }
+  const area = (B[2] - B[0]) * (B[3] - B[1]), n = Math.min(620, Math.round(area / 26)); for (let i = 0; i < n; i++) { const x = B[0] + rnd() * (B[2] - B[0]), z = B[1] + rnd() * (B[3] - B[1]), v = grass(x, z); if (inn(x, z) < 0 || (v < 0 && rnd() < 0.75)) continue; const t = W.surface(x, z); if (t.water || t.cls === C.STREET) continue; weeds(D, x - k.x - 0.7, x - k.x + 0.7, z - k.z - 0.7, z - k.z + 0.7, t.y, v > 0 ? 4 : 2, i * 7 + seed, v > 0.12 ? 0.95 : 0.6); }
   for (let i = 0; i < 46; i++) { const x = B[0] + rnd() * (B[2] - B[0]), z = B[1] + rnd() * (B[3] - B[1]); if (rim(x, z, 1) < 0) continue; for (let j = 0; j < 3; j++) stone(D, x + rnd() * 1.6 - k.x, y(x, z) - 0.12, z + rnd() * 1.6 - k.z, 0.16 + rnd() * 0.34, 0.24 + rnd() * 0.24, rnd() * 6, pick([0xb3ab9a, 0x9d968a, 0x8d6a55, 0xa39b8a], rnd())); }
 }
 /** Old track: ties and rails, or only rails in pale concrete where it crosses a street. */
@@ -127,7 +127,7 @@ function northEast(k: Kit) { waste(k, NORTH, 5, { clip: [-1040, 160, -850, 330],
 function northWest(k: Kit) { waste(k, NORTH, 5, { clip: [-1200, 98, -1040, 320], slabs: [[-1112, 262, 60, 30, 0.03], [-1098, 214, 42, 18, 0.03]] }); RAILS.forEach((r) => track(k, r)); track(k, CROSS[0], true); fence(k, [-1153.3, 317.9, -1093.3, 316.5, -1088, 314.5, -1072.8, 314.4], { screen: 0x3b444a, gates: [[24, 31], [59, 80]] }); fence(k, [-1163.8, 321.1, -1153.3, 317.9]); trailer(k, -1060, 303, 0.02); digger(k, -1140, 226, 2.4, 0xd8902a, -0.6); heap(k, -1150, 240, 8, 6, 2.8, 0x8f7354, 0.8, 2); heap(k, -1136, 246, 6, 5, 2, 0x7a6a58, 0.1, 6);
   const p = k.at(-1080.5, 313.6, -Q - 0.02), D = p.draw; for (const o of [-1.9, 1.9]) D.box(0, 1.6, o, 0.14, 3.2, 0.14, 0x8a7d6b, M.BOARDS); D.box(0, 2.35, 0, 0.08, 2.2, 4.3, 0x2f4070); p.board(4.2, 2.1, next, 0.05, 2.35, 0, { px: 110, key: 'next' }); p.fence(0, -2.1, 0, 2.1, 0, 3.4); }
 function south(k: Kit) { waste(k, SOUTH, 9, { slabs: [[-1050, 372, 96, 30, 0.02], [-1010, 352, 72, 14, 0.02], [-1105, 404, 40, 18, 0.35]] }); hoarding(k, [-1148.1, 338.3, -964.4, 333.8], 0x2f4070, [[55, 64], [131, 138]]); LINE.forEach((r) => track(k, r)); heap(k, -1120, 372, 9, 7, 3, 0x8f7354, 0.4, 7); digger(k, -1108, 366, -2.2, 0xe0a52c, 0.3); heap(k, -1000, 392, 8, 6, 2.2, 0x9d968a, 2, 3); for (let i = 0; i < 3; i++) { const p = k.at(-1142.6 + i * 2.2, 392 + i * 7.6, 1.3 + i * 0.02), D = p.draw; for (let j = 0; j < 7; j++) D.box(0, 0.16 + Math.floor(j / 3) * 0.3, -0.9 + (j % 3) * 0.75 + Math.floor(j / 3) * 0.2, 9, 0.12, 0.62, pick([0x86573c, 0x7a4c35, 0x91623f], (j * 0.37) % 1), G); p.block([[-4.5, -1.3], [4.5, -1.3], [4.5, 1.3], [-4.5, 1.3]], 0, 0.9); } }
-function west(k: Kit) { waste(k, WEST, 13, { meadow: 0.56 }); track(k, [-1252.9, 561.1, -1226, 549.4, -1162.4, 515.2]); heap(k, -1212, 392, 9, 7, 3.4, 0x6d5546, 0.3, 8); heap(k, -1196, 404, 7, 6, 2.6, 0x70777a, 1, 5); barge(k, -1167.5, 419.5, -1.33, 26, 0x6d3f33, 0x70777a); }
+function west(k: Kit) { waste(k, WEST, 13, { meadow: 0.56 }); track(k, [-1252.9, 561.1, -1226, 549.4, -1162.4, 515.2]); heap(k, -1212, 392, 9, 7, 3.4, 0x6d5546, 0.3, 8); heap(k, -1196, 404, 7, 6, 2.6, 0x70777a, 1, 5); { const [x, z, a] = berth(k.g, 15, 66, 4.4); barge(k, x, z, a, 26, 0x6d3f33, 0x70777a); } }
 function far1(k: Kit) { waste(k, FAR, 21, { clip: [-920, 330, -760, 530], meadow: 0.54, slabs: [[-848, 420, 54, 26, -0.7]] }); heap(k, -812, 432, 8, 6, 2.4, 0x9d968a, 0.4, 3); }
 function far2(k: Kit) { waste(k, FAR, 21, { clip: [-760, 330, -580, 670], meadow: 0.54, slabs: [[-718, 498, 60, 30, -0.72]] }); heap(k, -700, 540, 9, 7, 2.6, 0x8f7354, 0.4, 6); }
 function upper(k: Kit) { waste(k, UPPER, 17, { meadow: 0.58, slabs: [[-1168, 118, 48, 30, 0.02]] }); fence(k, [-1233.4, 75, -1216.3, 65.6, -1229.7, 37.9, -1225.5, 25.6, -1100.6, 25.7, -1099.2, 79.2, -1094.7, 79.2, -1079, 94.8], { gates: [[60, 66], [120, 127], [200, 206]] }); heap(k, -1190, 150, 8, 6, 2.2, 0x8f7354, 1, 2); }
@@ -142,7 +142,7 @@ function yard(k: Kit) {
   for (const [i, col] of [0xc8ad7d, 0x9a9a95, 0xb8b0a0, 0x7f8486].entries()) { const x = -1285 + i * 11.6, z = 206 + i * 17.2; heap(k, x, z, 6.4, 5.2, 3.6, col, 0.98, i * 3 + 2); const q = k.at(x, z, 0.98), E = q.draw; for (const [u, v, l, w] of [[-7.4, 0, 0.8, 13], [0, -6.3, 14, 0.8]]) for (let y = 0; y < 3; y++) for (let j = 0; j < Math.max(l, w) / 1.6; j++) { const s = -Math.max(l, w) / 2 + 0.8 + j * 1.6; E.box(u + (l > w ? s : 0), 0.4 + y * 0.8, v + (l > w ? 0 : s), l > w ? 1.56 : 0.8, 0.78, l > w ? 0.8 : 1.56, (j + y) % 3 ? 0xb3ab9a : 0xa39b8a, CUT); } q.block([[-7.8, -6.7], [-7, -6.7], [-7, 6.5], [-7.8, 6.5]], 0, 2.4); q.block([[-7, -6.7], [7, -6.7], [7, -5.9], [-7, -5.9]], 0, 2.4); }
   for (const [x, z, l, w, a] of [[-1334.6, 190.2, 17, 3.7, -0.5], [-1332.5, 193.8, 17, 3.7, -0.5], [-1332.8, 198, 8.2, 3.2, -0.49], [-1331.3, 201, 8.2, 3.2, -0.49]]) { const q = k.at(x, z, -a), E = q.draw; for (const s of [1, -1]) { q.box(0, 0.5, s * w / 2, l, 1.2, 0.3, 0xb3ab9a, CUT); q.box(s * l / 2, 0.5, 0, 0.3, 1.2, w, 0xb3ab9a, CUT); } E.quad([-l / 2, 0.72, w / 2], [l / 2, 0.72, w / 2], [l / 2, 0.72, -w / 2], [-l / 2, 0.72, -w / 2], 0x8d9488, M.POOL); }
   for (const [x, z, a] of [[-1327, 246, 1.1], [-1331.6, 243.4, 1.1], [-1336.2, 240.8, 1.1], [-1290, 246, -0.7]]) mixer(k, x, z, a);
-  barge(k, -1255.9, 209.5, -0.945, 34, 0x3f4a55, 0xb8b0a0); barge(k, -1281.2, 173.6, -0.95, 30, 0x6d3f33, 0xc8ad7d); outfall(k, -1219.3, 283.5, 0.15, '37');
+  for (const [s, l, c, load] of [[62, 34, 0x3f4a55, 0xb8b0a0], [104, 30, 0x6d3f33, 0xc8ad7d]]) { const [x, z, a] = berth(k.g, 12, s, 4.4); barge(k, x, z, a, l, c, load); } outfall(k, -1219.3, 283.5, 0.15, '37');
 }
 
 /** Register the works and yards. */

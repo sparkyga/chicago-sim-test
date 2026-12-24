@@ -9,7 +9,7 @@ import { group, type Kit } from './kit';
  *  mapped ones; where exactly the water starts and how high the land is comes from the ground as the game draws it. */
 
 /** Quays as flat lists of x and z, and their kinds in even parts: s steel sheet piling, t timber piles, c concrete. */
-const QUAYS: [string, number[]][] = [
+export const QUAYS: [string, number[]][] = [
   ['c', [-2761.6, -1381.8, -2799.3, -1464.9, -2801.4, -1466.4, -2807.3, -1468.5, -2826.8, -1473.9, -2829.8, -1474.3, -2831.3, -1473.9, -2832, -1473]],
   ['s', [-2545.9, -1311.1, -2517.8, -1168.8, -2454.9, -972.5, -2443.5, -959.1, -2357.8, -932.4]],
   ['s', [-2357.8, -932.4, -2235, -892.8, -2130.2, -820.4, -2058, -765.8, -2048.3, -757.7, -2042.4, -750.9, -2030.2, -731.2, -2016.9, -704.9]],
@@ -48,7 +48,7 @@ const QUAYS: [string, number[]][] = [
   ['s', [-164.8, 2241.9, -181.4, 2232.1, -243.6, 2220.6, -305.8, 2213, -326.6, 2213.8]],
 ];
 /** Middle of the river from Belmont to the canal's end, and of the canal behind Goose Island. */
-const RIVER = [
+export const RIVER = [
   [-3150, -1788.7, -3111.9, -1761.5, -3045.8, -1642.2, -3004.9, -1582.5, -2982.4, -1558.5, -2935.6, -1526.1, -2912.9, -1519.8, -2780.8, -1495.7, -2774.4, -1492.2, -2770.1, -1486.9, -2716.8, -1377.1, -2710.1, -1358.9, -2703.7, -1341.2, -2666.8, -1287.5, -2582, -1229.4, -2547.8, -1171.2, -2478, -963.3, -2470.7, -951.1, -2460.6, -941.5, -2391.2, -913.8, -2335.9, -904.1, -2320.3, -902, -2234.4, -866, -2161.9, -820.7, -2099.9, -770.5, -2068, -740.1, -2049.3, -711.7, -2034.9, -665.7, -2023.5, -561.2, -2021.2, -509.8, -2016, -491.9, -1917.6, -386, -1844.3, -313.9, -1811.1, -293, -1714, -270.3, -1631.7, -266.7, -1578, -251.4, -1518.6, -232, -1499, -213, -1473.2, -151.1, -1433.7, -78.3, -1378.3, -18.2, -1296.3, 127.7, -1260, 180.4, -1208, 245.5, -1157, 448.4, -1147.8, 463.5, -1120.2, 481.5, -1105.1, 491.4, -1076.8, 496.3, -1054.9, 494.4, -948.2, 431.1, -924.1, 429, -898.9, 442.2, -771.2, 538.1, -702.7, 608.9, -671.5, 661.3, -651, 709.6, -631.2, 802.1, -565.2, 999.5, -564.8, 1025, -564.1, 1074.5, -617.4, 1211.7, -643.3, 1277.4, -648.6, 1302.3, -682.8, 1654.5, -682.2, 1681.7, -673, 1731.2, -663.2, 1760, -652.6, 1779.5, -631.5, 1806.3, -605.7, 1849, -565, 1897.5, -538.9, 1937, -523.4, 1978.8, -508.4, 2059.1, -490, 2089.9, -465, 2116.7, -438.8, 2137.5, -394, 2160.1, -343.7, 2179.7, -170.7, 2214, -118.7, 2247, -37.4, 2320.6, 55.9, 2415.6, 78.5, 2427.7, 103.2, 2435.2],
   [-564.1, 1074.5, -438.4, 1088, -414.8, 1099.4, -381, 1143.8, -132.8, 1537.7, -88.1, 1617, 2.3, 1736.6, 35.6, 1785.5, 40.2, 1798.6, 43.8, 1840.3, 49.5, 1851.2, 77.5, 1883.7, 107.7, 1933.5, 146.2, 1989.8, 182, 2011.5, 284.9, 2151.8, 305.2, 2187.2, 357.1, 2323.4, 395.6, 2411],
 ];
@@ -99,21 +99,25 @@ function quay(k: Kit, L: number[], from: number, to: number, kinds: string, seed
       if (i % 4 === 1) { const m = mix(0.5, 0.24); D.box(m[0], (t + 0.05) / 2 - 0.1, m[2], 0.24, t + 0.1, 0.24, pick(WOOD, rnd()), M.BOARDS); } if (i % 9 === 4) { const m = P(A, 0.115, t - 0.24), n = P(A, 0.115, 0.35, 0.22 + rnd() * 0.3); face([m[0], 0, m[2]], [n[0], 0, n[2]], 0.4, t - 0.26, 0x8a6a4c, M.CONCRETE); }
     }
     if (last && last !== `${A.kind}${t}`) { const y0 = Math.min(+last.slice(1), t); for (const s of [1, -1]) { const a = P(A, 0.3, 0), b = P(A, -0.1, 0), [u, v] = s > 0 ? [a, b] : [b, a]; D.quad([u[0], y0 - 0.3, u[2]], [v[0], y0 - 0.3, v[2]], [v[0], Math.max(+last.slice(1), t), v[2]], [u[0], Math.max(+last.slice(1), t), u[2]], 0x6d4a38, A.kind === 'c' ? M.CONCRETE : M.STEEL); } } last = `${A.kind}${t}`;
+    // Smooth to swimmers and hulls, which would catch on the teeth of the raster behind it. A low wall can still be climbed.
+    { const a = P(A, 0.12, 0), b = P(B, 0.12, 0); p.fence(a[0], a[2], b[0], b[2], -1.6, t); }
     // Fill between the wall and the slope behind it, to stand on.
     const kind = isWater(A.cls) || A.cls === C.WOODS || A.cls === C.NONE ? C.DIRT : A.cls, q = [P(A, 0.02, t), P(B, 0.02, t), P(B, -B.d - 0.34, B.g + 0.015), P(A, -A.d - 0.34, A.g + 0.015)].map(world), o = right ? q : [q[1], q[0], q[3], q[2]]; F.quad(o[0], o[1], o[2], o[3], kind); k.floors.quad(o[0], o[1], o[2], o[3], 0.3, kind);
   }
   F.done();
-  // Bollards to tie up to, and ladders. Where the wall is too high to climb, a landing of planks hangs at the foot of the ladder.
-  let tie = 5 + Math.floor(rnd() * 5), rung = 9 + Math.floor(rnd() * 9);
-  for (let i = 1; i + 1 < line.length; i++) {
-    const q = line[i]; if (!q || !line[i - 1] || !line[i + 1] || line[i - 1]!.t !== q.t || line[i + 1]!.t !== q.t) continue; const a = Math.atan2(-q.nz, q.nx), high = q.t > 1.28;
-    if (tie-- <= 0) { tie = 12 + Math.floor(rnd() * 6); const [x, , z] = P(q, -0.6, 0), y = q.t; D.box(x, y + 0.03, z, 0.7, 0.1, 0.7, 0x9d968a, M.CONCRETE, 'b'); D.cyl(x, z, y + 0.05, y + 0.5, 0.13, 0.11, 9, 0x2b2e2f, M.STEEL); D.cyl(x, z, y + 0.42, y + 0.56, 0.2, 0.17, 9, 0x2b2e2f, M.STEEL); p.post(x, z, 0.16, y - 0.3, y + 0.55); }
-    if (rung-- <= 0) {
-      rung = (high ? 24 : 34) + Math.floor(rnd() * 8); const [x, , z] = P(q, 0.36, 0); p.frame(x, 0, z, a); const c = 0xc9a53a;
-      for (const o of [-0.24, 0.24]) D.tube([[0.06, -0.7, o], [0.06, q.t + 0.75, o], [-0.12, q.t + 0.95, o], [-0.55, q.t + 0.9, o], [-0.62, q.t, o]], [0.028, 0.028, 0.028, 0.028, 0.028], 6, c, 0); for (let y = -0.5; y < q.t; y += 0.3) D.beam([0.06, y, -0.24], [0.06, y, 0.24], 0.036, c);
-      if (high) { D.box(0.62, 1.04, 0.0, 1.1, 0.09, 2, 0x8a7d6b, M.BOARDS); for (const o of [-0.85, 0.85]) D.beam([1.02, -1.4, o], [1.02, 1, o], 0.18, 0x6a5f52, M.BOARDS); const w = (u: number, y: number, o: number) => p.world(x + Math.cos(a) * u + Math.sin(a) * o, y, z - Math.sin(a) * u + Math.cos(a) * o); k.floors.quad(w(0.05, 1.09, -1), w(1.18, 1.09, -1), w(1.18, 1.09, 1), w(0.05, 1.09, 1), 0.12, C.BOARDWALK); if (q.t > 2.2) { D.box(0.24, q.t - 0.94, 0.75, 0.46, 0.08, 0.6, 0x8a7d6b, M.BOARDS); k.floors.quad(w(-0.02, q.t - 0.9, 0.45), w(0.48, q.t - 0.9, 0.45), w(0.48, q.t - 0.9, 1.05), w(-0.02, q.t - 0.9, 1.05), 0.1, C.BOARDWALK); } }
-      p.frame();
-    }
+  // Bollards to tie up to, and ladders. A wall too high to climb gets a stair of steel from a landing at the water up to its top, never
+  // more than 30 m from the next, so that nobody who falls in has far to swim.
+  let tie = 5 + Math.floor(rnd() * 5), rung = 4 + Math.floor(rnd() * 5); const level = (i: number, a: number, b: number) => { for (let j = a; j <= b; j++) if (!line[i + j] || line[i + j]!.t !== line[i]!.t) return false; return true; }, yellow = 0xc9a53a;
+  for (let i = 2; i + 5 < line.length; i++) {
+    const q = line[i]; if (!q) continue; const a = Math.atan2(-q.nz, q.nx), high = q.t > 1.28, r = q.t - 1.09;
+    if (tie-- <= 0 && level(i, -1, 1)) { tie = 12 + Math.floor(rnd() * 6); const [x, , z] = P(q, -0.6, 0), y = q.t; D.box(x, y + 0.03, z, 0.7, 0.1, 0.7, 0x9d968a, M.CONCRETE, 'b'); D.cyl(x, z, y + 0.05, y + 0.5, 0.13, 0.11, 9, 0x2b2e2f, M.STEEL); D.cyl(x, z, y + 0.42, y + 0.56, 0.2, 0.17, 9, 0x2b2e2f, M.STEEL); p.post(x, z, 0.16, y - 0.3, y + 0.55); }
+    if (rung-- > 0) continue;
+    if (!high) { if (!level(i, -1, 1)) continue; rung = 34 + Math.floor(rnd() * 8); const [x, , z] = P(q, 0.36, 0); p.frame(x, 0, z, a); for (const o of [-0.24, 0.24]) D.tube([[0.06, -0.7, o], [0.06, q.t + 0.75, o], [-0.12, q.t + 0.95, o], [-0.55, q.t + 0.9, o], [-0.62, q.t, o]], [0.028, 0.028, 0.028, 0.028, 0.028], 6, yellow, 0); for (let y = -0.5; y < q.t; y += 0.3) D.beam([0.06, y, -0.24], [0.06, y, 0.24], 0.036, yellow); p.frame(); continue; }
+    if (!level(i, -1, Math.ceil(r) + 1)) continue; rung = 23 + Math.floor(rnd() * 4);
+    const g = 0x7b858a, V = (d: number, y: number, u: number) => P(q, d, y, u), F4 = (u0: number, y0: number, u1: number, y1: number) => k.floors.quad(world(V(-0.05, y0, u0)), world(V(-0.05, y1, u1)), world(V(1.26, y1, u1)), world(V(1.26, y0, u0)), 0.12, C.PIER); F4(-1.5, 1.09, 0, 1.09); F4(0, 1.09, r, q.t + 0.03); F4(r, q.t + 0.03, r + 1, q.t + 0.03);
+    for (const [u0, u1, y] of [[-1.5, 0, 1.05], [r, r + 1, q.t]]) { D.quad(V(0.3, y, u0), V(0.3, y, u1), V(1.24, y, u1), V(1.24, y, u0), g, M.LOUVER, true); for (const d of [0.34, 1.22]) D.beam(V(d, y - 0.06, u0), V(d, y - 0.06, u1), 0.1, g, M.STEEL); }
+    for (const d of [0.34, 1.22]) D.beam(V(d, 1.0, 0), V(d, q.t - 0.04, r), 0.13, g, M.STEEL); for (let y = 1.3; y < q.t; y += 0.24) D.beam(V(0.34, y, y - 1.06), V(1.22, y, y - 1.06), 0.09, g, M.STEEL);
+    for (const [u, y] of [[-1.42, 1.05], [0, 1.05], [r, q.t], [r + 0.94, q.t]]) { D.beam(V(1.18, -1.4, u), V(1.18, y, u), 0.13, 0x5d4a3c, M.STEEL); D.beam(V(1.22, y, u), V(1.22, y + 0.98, u), 0.05, yellow); } for (const h of [0.98, 0.55]) { D.beam(V(1.22, 1.05 + h, 0), V(1.22, q.t + h, r), 0.05, yellow); D.beam(V(1.22, q.t + h, r), V(1.22, q.t + h, r + 0.94), 0.05, yellow); D.beam(V(1.22, q.t + h, r + 0.94), V(0.3, q.t + h, r + 0.94), 0.05, yellow); }
   }
 }
 
@@ -125,10 +129,15 @@ export function stone(D: Shape, x: number, y: number, z: number, r: number, h: n
 /** Banks that nobody built: broken stone at the waterline, reeds and brush above it. */
 function shore(k: Kit, L: number[], from: number, to: number, seed: number) {
   const W = k.g.world, p = k.at(k.x, k.z, 0, 0), D = p.draw, rnd = dice(seed), dry = (x: number, z: number) => !W.surface(x, z).water, held = (x: number, z: number) => HELD(x, z);
+  const wait = [0, 6, 0], was: (number[] | null)[] = [null, null, null]; // steps until the next way up on this bank, and the last high spot of it
   for (const q of along(L, 1.15, from, to)) for (const t of [1, -1]) {
-    const nx = -q.uz * t, nz = q.ux * t; let d = 4; while (d < 74 && !dry(q.x + nx * d, q.z + nz * d)) d += 2.5; if (d >= 74 || d <= 4) continue; while (d > 1 && dry(q.x + nx * (d - 0.3), q.z + nz * (d - 0.3))) d -= 0.3;
+    const nx = -q.uz * t, nz = q.ux * t; let d = 4; while (d < 74 && !dry(q.x + nx * d, q.z + nz * d)) d += 2.5; if (d >= 74 || d <= 4) { was[t + 1] = null; continue; } while (d > 1 && dry(q.x + nx * (d - 0.3), q.z + nz * (d - 0.3))) d -= 0.3;
     const x = q.x + nx * d, z = q.z + nz * d; k.look(x, z); if (Math.hypot(x - k.x, z - k.z) > 240 || held(x, z)) continue;
     const g = (o: number) => { const f = W.surface(x + nx * o, z + nz * o); return f.water ? 0 : f.y; }, cls = W.surface(x + nx * 0.8, z + nz * 0.8).cls, soft = cls === C.GRASS || cls === C.WOODS || cls === C.LAWN || cls === C.MEADOW || cls === C.DIRT; if (!soft && cls !== C.PAVED && cls !== C.ROCK && cls !== C.BALLAST) continue; if (W.floor(x, z, 1e4).kind === 'deck' && rnd() < 0.5) continue;
+    // A heap of boulders to climb where the bank is too high, low at both ends.
+    const up = Math.max(g(0.4), g(0.9)), here = up > 1.2 ? [x - nx * 0.34 - k.x, z - nz * 0.34 - k.z, up] : null, before = was[t + 1]; was[t + 1] = here;
+    if (here && before && Math.hypot(here[0] - before[0], here[1] - before[1]) < 4) p.fence(before[0], before[1], here[0], here[1], -1.6, Math.min(before[2], up) - 0.1); // smooth to swimmers, down to the next steps
+if (up > 1.2 && wait[t + 1]-- <= 0) { wait[t + 1] = 17 + Math.floor(rnd() * 4); const n = Math.max(1, Math.ceil((up - 1.05) / 0.45)); for (let i = -n; i <= n; i++) { const y = up + 0.05 - ((up - 1) * Math.abs(i)) / n, v = (o: number, b: number) => [x + nx * o - nz * (i * 0.86 + b), y, z + nz * o + nx * (i * 0.86 + b)]; for (const o of [-0.95, -0.1]) { const [X, , Z] = v(o, 0.1 * Math.sin(i * 5)); stone(D, X - k.x, -1.2, Z - k.z, 0.6 + 0.08 * Math.sin(i * 3 + o * 9), (y + 1.2) / 0.95, rnd() * 6, pick([0xa39b8a, 0xb3ab9a, 0x99907c], rnd())); } k.floors.quad(v(-1.5, -0.5), v(0.45, -0.5), v(0.45, 0.5), v(-1.5, 0.5), 0.3, C.ROCK); } }
     for (let i = rnd() < 0.6 ? 2 : 1; i > 0; i--) { const o = -0.62 + rnd() * 1.1, a = (rnd() - 0.5) * 1.2, r = 0.24 + rnd() ** 2 * 0.52; stone(D, x + nx * o - nz * a - k.x, Math.max(-0.3, o > 0.3 ? g(o) - 0.25 : -0.3), z + nz * o + nx * a - k.z, r, r * (0.7 + rnd() * 0.4) + 0.32, rnd() * 6.28, pick([0xa39b8a, 0x8f8878, 0xb3ab9a, 0x7d776a, 0x99907c], rnd())); }
     if (soft && rnd() < 0.62) { const o = 0.15 + rnd() * 1.6, X = x + nx * o - k.x, Z = z + nz * o - k.z; weeds(D, X - 0.5, X + 0.5, Z - 0.5, Z + 0.5, g(o), rnd() < 0.35 ? 9 : 4, Math.floor(rnd() * 1e6) + 1, o < 0.7 ? 1.1 : 0.55); }
   }
@@ -139,6 +148,8 @@ const HELD = (() => {
   return (x: number, z: number) => S.some(([ax, az, bx, bz]) => { if (x < Math.min(ax, bx) - 4 || x > Math.max(ax, bx) + 4 || z < Math.min(az, bz) - 4 || z > Math.max(az, bz) + 4) return false; const dx = bx - ax, dz = bz - az, f = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(ax + dx * f - x, az + dz * f - z) < 3.6; });
 })();
 
+/** Where a boat `half` metres wide lies at a quay, `s` metres along it: x, z and the way it points. */
+export function berth(g: Game, quay: number, s: number, half: number): [number, number, number] { const [q] = along(QUAYS[quay][1], 1e6, s), W = g.world, wet = (t: number) => W.surface(q.x - q.uz * t * 6, q.z + q.ux * t * 6).water, t = wet(1) && !wet(-1) ? 1 : wet(-1) && !wet(1) ? -1 : W.surface(q.x - q.uz * 14, q.z + q.ux * 14).water ? 1 : -1, d = (half + 1.5) * t; return [q.x - q.uz * d, q.z + q.ux * d, Math.atan2(-q.uz, q.ux)]; }
 /** Register the banks, in pieces that come and go one by one. */
 export function banks(g: Game) {
   const cut = (L: number[], n: number, f: (from: number, to: number, x: number, z: number, i: number) => void) => { const l = span(L), m = Math.max(1, Math.round(l / n)); for (let i = 0; i < m; i++) { const from = (l * i) / m, to = (l * (i + 1)) / m, [q] = along(L, 1e6, (from + to) / 2); f(from, i === m - 1 ? to : to + 1, q.x, q.z, i); } };
