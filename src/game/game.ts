@@ -1,3 +1,4 @@
+import type { Beat } from '../anim/mover';
 import { Ladders } from '../world/ladders';
 import { climbPose } from '../player/pose';
 import * as THREE from 'three';
@@ -162,6 +163,8 @@ export class Game {
   readonly options = settingSections();
   /** Runs after every change of a setting. When a module registers it reads `g.settings` itself. */
   readonly onSettings: ((s: Settings) => void)[] = [];
+  /** Music the player walks to, while there is any: see `Beat` in anim/mover.ts. */
+  beat: Beat | null = null;
   /** What modules draw on both maps: pins, and one line such as a race course. */
   readonly marks: Layer[] = [];
   /** The gesture being made. */
@@ -201,6 +204,8 @@ export class Game {
   private doing: Act | null = null;
   /** Called every frame after the player has moved. Landmarks add themselves here. */
   readonly each: ((dt: number) => void)[] = [];
+  /** The same, once the player's figure has its place and its pose for this picture, for whatever follows them without a frame of delay. */
+  readonly posed: ((dt: number) => void)[] = [];
   /** For the small copy of the screen in the settings. Set by main. */
   mirror: Mirror | null = null;
   /** Save a picture of the view. Set by main. */
@@ -520,7 +525,7 @@ export class Game {
     KEYS.forEach(([k], i) => { if (input.hit(k) && !this.act?.keys?.some((q) => q.code === k)) G.summon(VEHICLES[i].id); }); // a number that the act wants is not a vehicle
     if (this.tabs()) return;
     if (input.hit('KeyN')) this.daylight();
-    if (input.hit('KeyK')) this.photo();
+    if (input.hit('KeyK') && !this.act?.keys?.some((q) => q.code === 'KeyK')) this.photo(); // an act may have a picture of its own to save
     if (input.hit('KeyP')) { document.body.classList.toggle('bare'); if (document.body.classList.contains('bare')) setTimeout(() => hud.say(hud.how('P shows it again', 'P shows it again'), 2, true), 0); }
     if (input.hit('KeyV') && !this.act?.keys?.some((q) => q.code === 'KeyV' && q.label !== 'View')) { const k = this.cam, c = this.store.data.camera; c[k] = c[k] === 'first' ? 'third' : 'first'; this.store.touch(); }
     if (input.hit('KeyR')) this.unstick();
@@ -560,6 +565,7 @@ export class Game {
     this.prompts.update(dt, input);
     hud.setPrompt(this.prompts.current, this.prompts.progress);
     this.pose(dt);
+    for (const f of this.posed) try { f(dt); } catch (e) { console.error(e); }
     this.view(dt, zoom);
     this.shelter(dt);
     { const h = this.stage.renderer.domElement.height, v = G.riding ? G.current : null; if (v?.flight) G.pilot.effects(dt, v, this.stage.camera.position); G.pilot.always(world, h, this.stage.conditions.wind); this.fx.update(world, h); } this.garage.tread.update(dt);
@@ -808,7 +814,7 @@ export class Game {
     if (m && !m.over) { A.update(dt, 'ride', 0, m.m ? { motion: { motion: m.m.motion, t: m.t + (m.m.from ?? 0) } } : { pose: m.e.pose!(m.t) }); m.gear?.update(m.t, dt); return; }
     // The head turns to where the player looks, as far as a neck goes. After a while without the mouse the figure looks around by itself.
     const side = Math.atan2(Math.sin(P.yaw - this.faceYaw), Math.cos(P.yaw - this.faceYaw)), eyes = this.first ? { look: Math.max(-0.7, Math.min(0.9, -P.pitch)), face: side } : this.still < 4 && Math.abs(side) < 1.3 ? { look: Math.max(-0.5, Math.min(0.5, -(P.pitch + 0.17) * 0.7)), face: side } : {};
-    A.update(dt, gait, sp, { vy: P.vy, high: gait === 'fly' ? P.y - this.world.floor(P.x, P.z, P.y).y : undefined, over: m?.over ?? null, style: this.gaitNow.id, ...eyes });
+    A.update(dt, gait, sp, { vy: P.vy, high: gait === 'fly' ? P.y - this.world.floor(P.x, P.z, P.y).y : undefined, over: m?.over ?? null, style: this.gaitNow.id, beat: this.beat, ...eyes });
     m?.gear?.update(m.t, dt);
   }
   /** Walk on the spot in front of the mirror: the ground runs away under the feet. */

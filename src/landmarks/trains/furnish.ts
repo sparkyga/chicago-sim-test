@@ -59,8 +59,8 @@ function bench(B: Kit, x: number, y: number, z: number, s: number) {
 }
 
 function bin(B: Kit, x: number, y: number, z: number) {
-  const c = B.look.bin, white = c > 0xc00000; B.draw.cyl(x, z, y, y + 0.82, 0.23, 0.25, 8, c); B.draw.cyl(x, z, y + 0.82, y + 0.9, 0.27, 0.2, 8, white ? 0xc9cdca : DARK); B.post(x, z, 0.25, y, y + 0.9);
-  if (white) { B.fine(() => { for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2, p = (k: number, r: number) => [x + Math.cos(a) * r, y + k, z + Math.sin(a) * r]; B.draw.beam(p(0.08, 0.235), p(0.78, 0.255), 0.022, 0x8b9294); } }); B.box(x + 0.56, y + 0.56, z, 0.44, 1.12, 0.44, 0x2f7cc4); B.draw.box(x + 0.56, y + 0.86, z, 0.45, 0.1, 0.45, 0x1d3f63, 0, 'tb'); } // and a blue one for paper and cans
+  const c = B.look.bin, white = c > 0xc00000; B.draw.cyl(x, z, y, y + 0.82, 0.23, 0.25, 8, c, 0, false); B.draw.cyl(x, z, y + 0.82, y + 0.9, 0.27, 0.2, 8, white ? 0xc9cdca : DARK); B.post(x, z, 0.25, y, y + 0.9);
+  if (white) { B.fine(() => { for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2, p = (k: number, r: number, e: number) => [x + Math.cos(a + e) * r, y + k, z + Math.sin(a + e) * r]; B.draw.quad(p(0.08, 0.252, 0.05), p(0.08, 0.252, -0.05), p(0.78, 0.258, -0.05), p(0.78, 0.258, 0.05), 0x8b9294); }}); B.box(x + 0.56, y + 0.56, z, 0.44, 1.12, 0.44, 0x2f7cc4); B.draw.box(x + 0.56, y + 0.86, z, 0.45, 0.1, 0.45, 0x1d3f63, 0, 'tb'); } // and a blue one for paper and cans
 }
 /** White chest with a sloped lid for salt and sand. `s` is the side it opens to. */
 export function saltBox(B: Kit, x: number, y: number, z: number, s: number) {
