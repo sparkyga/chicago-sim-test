@@ -1,6 +1,7 @@
 import type { Game } from '../game/game';
 import { acts } from './exteriors/acts';
 import * as H from './exteriors/churches';
+import * as E from './exteriors/depaul';
 import { BELMONT, boats, DIVERSEY } from './exteriors/harbors';
 import { honeycomb } from './exteriors/honeycomb';
 import * as C from './exteriors/goldcoast';
@@ -14,6 +15,7 @@ import * as P from './exteriors/parks';
 import * as G from './exteriors/stages';
 import * as S from './exteriors/statues';
 import { endWalls, UNDER } from './exteriors/trail';
+import * as U from './exteriors/subway';
 import * as V from './exteriors/wells';
 import * as W from './exteriors/west';
 
@@ -86,8 +88,18 @@ export function exteriors(g: Game) {
   group(g, 'pequods', -1200, -205, 170, G.pequods);
   group(g, 'dewes', 698, -1160, 200, A.dewes);
   group(g, 'brewster', 700, -1445, 190, A.brewster);
-  group(g, 'depaul', -83, -500, 150, A.depaul);
-  group(g, 'massacre', 1010, -107, 150, A.massacre);
+  group(g, 'depaul', -83, -500, 150, E.depaul);
+  clear(g, -108.6, -501.2, 6, { trees: false, furniture: false, buildings: true }); g.world.clearing([[-119, -530.5], [-98.5, -530.5], [-98.5, -470.5], [-119, -470.5]], { furniture: false, cars: false });
+  group(g, 'commons', -108, -500, 'chunk', E.commons);
+  for (const w of [[-382.1, -321.5, -308.1, -323.6], [-303.8, -326.4, -305.2, -366.9]]) clearWall(g, w[0], w[1], w[2], w[3], 4);
+  clear(g, -299.2, -319.5, 5);
+  group(g, 'studentcenter', -310, -328, 200, E.studentCenter);
+  // The Red Line runs under ground here; what shows is a station house and four stairs.
+  clear(g, 84.2, 1026.3, 7, { trees: false, furniture: false, buildings: true }); clear(g, 99.5, 1030, 7, { doors: true }); clear(g, 84, 1028, 14, { furniture: false });
+  group(g, 'northclybourn', 86, 1028, 'chunk', U.northClybourn);
+  for (const [x, z] of U.HOLES) clear(g, x, z, 4);
+  group(g, 'clarkdivision', 1539, 1787, 180, U.clarkDivision);
+  group(g, 'massacre', 1010, -107, 150, E.massacre);
   group(g, 'terracotta', -500, -1726, 'chunk', A.terracotta);
   group(g, 'notebaert', 1235, -697, 200, A.notebaert);
   group(g, 'theateronthelake', 1605, -788, 'chunk', A.onTheLake);

@@ -1,8 +1,8 @@
 import { M, solid } from '../../game/art';
 import { Shape } from '../../world/build/shape';
 import { dog, person } from './figures';
-import { box, warm, write, type Kit, type Place } from './kit';
-import { band } from './roofs';
+import { box, SERIF, warm, write, type Kit, type Place } from './kit';
+import { band, square } from './roofs';
 import { BRONZE, GRANITE, LIME } from './statues';
 
 const G = M.GLOSS;
@@ -10,10 +10,15 @@ const G = M.GLOSS;
 /** Yellow bricks, a round patch of them under each friend of Dorothy's. */
 function bricks(p: Place, r: number) { const y = Math.max(...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => p.under(Math.cos(i * 0.785) * r, Math.sin(i * 0.785) * r))) + 0.04; p.draw.cyl(0, 0, y - 0.6, y, r, r, 22, 0xe0b23c, M.BRICK); }
 
+/** Pale block, wider at the foot, with a bronze plate towards the path. */
+function block(p: Place, h: number, name: string, lines: string[]) {
+  square(p.draw, 0, 0, -0.15, h, 0.98, 0.74, 0xd9d4c8, M.CONCRETE, 0, true); p.draw.cyl(0, 0, h, h + 0.03, 0.62, 0.62, 18, 0x8a8a84, M.GLOSS); p.block([[-0.88, -0.88], [0.88, -0.88], [0.88, 0.88], [-0.88, 0.88]], -0.2, h);
+  p.board(0.92, h * 0.68, (c, W, H) => { box(c, 0, 0, W, H, '#c9ab62'); box(c, 4, 4, W - 8, H - 8, '#4a3626'); write(c, name, W / 2, H * 0.24, W * 0.86, H * 0.2, '#e9d29a', { font: SERIF, weight: 700 }); lines.forEach((t, i) => write(c, t, W / 2, H * (0.52 + i * 0.2), W * 0.86, H * 0.12, '#e9d29a', { font: SERIF })); }, 0.875, h * 0.47, 0, { lean: Math.atan2(0.24, h + 0.15), px: 170 });
+}
 export function tinMan(k: Kit) {
   const p = k.at(489.6, -193.1, 0.95), D = p.draw, tin = 0xc3cacd, dark = 0x8d979b;
-  bricks(p, 1.7); p.post(0, 0, 0.5, 0, 2.8); D.cyl(0, 0, 0, 0.28, 0.85, 0.8, 16, GRANITE, M.STONE);
-  p.frame(0, 0.28, 0);
+  bricks(p, 1.9); p.post(0, 0, 0.5, 0, 3.5); block(p, 0.8, 'TIN MAN', ['The first to arrive, in 1995,', 'made of old car bumpers.']);
+  p.frame(0, 0.83, 0);
   // Welded from bumpers: drums and pipes. 2.6 m to the tip of the funnel.
   for (const s of [1, -1]) { D.tube([[0, 0.14, s * 0.19], [0, 0.62, s * 0.19], [0, 1.08, s * 0.17]], [0.1, 0.11, 0.12], 10, tin, G); D.ball(0, 0.62, s * 0.19, 0.13, 0.1, 0.13, 9, dark, G); D.box(0.08, 0.07, s * 0.19, 0.42, 0.14, 0.2, tin, G); }
   D.cyl(0, 0, 1.0, 1.72, 0.34, 0.4, 14, tin, G); for (const y of [1.02, 1.36, 1.7]) D.cyl(0, 0, y, y + 0.05, 0.42, 0.42, 14, dark, G);
@@ -28,8 +33,8 @@ export function tinMan(k: Kit) {
 
 export function scarecrow(k: Kit) {
   const p = k.at(466.4, -160.3, -0.8), D = p.draw, straw = 0xc9a24f;
-  bricks(p, 1.6); p.post(0, 0, 0.45, 0, 2.4); D.cyl(0, 0, 0, 0.25, 0.75, 0.7, 16, GRANITE, M.STONE);
-  p.frame(0, 0.25, 0);
+  bricks(p, 1.9); p.post(0, 0, 0.45, 0, 3.3); block(p, 0.95, 'SCARECROW', ['Here since 2005.', 'The crows do not mind.']);
+  p.frame(0, 0.98, 0);
   person(D, { k: 1.12, look: [0.2, -0.05], rh: [0.32, 1.42, 0.3], re: [-0.3, -1, 0.6], lh: [0.05, 0.98, -0.42], le: [-1, 0, -0.4], rf: [0.1, 0, 0.16], lf: [0, 0, -0.12] }, { skin: BRONZE, cloth: BRONZE, code: G, hem: 0.78, flare: 1.18, bulk: 1.08, hat: (S, a) => { band(S, a[0], a[2], a[1], a[1] + 0.05, 0.27, 0.24, 14, BRONZE, G); S.tube([[a[0], a[1] + 0.03, a[2]], [a[0] - 0.02, a[1] + 0.24, a[2]], [a[0] - 0.1, a[1] + 0.42, a[2] + 0.03]], [0.15, 0.09, 0.02], 9, BRONZE, G); } });
   // Straw at the cuffs, the neck and the boots.
   const tuft = (x: number, y: number, z: number, u: number) => { for (let i = 0; i < 7; i++) { const a = i * 0.9; D.beam([x, y, z], [x + Math.cos(a) * 0.1, y + u * 0.12, z + Math.sin(a) * 0.1], 0.022, straw); } };
@@ -39,8 +44,8 @@ export function scarecrow(k: Kit) {
 
 export function cowardlyLion(k: Kit) {
   const p = k.at(505.7, -21.9, -0.6), D = p.draw, B = 0x7d6036;
-  bricks(p, 1.7); p.post(0, 0, 0.5, 0, 2.4); D.cyl(0, 0, 0, 0.25, 0.8, 0.75, 16, GRANITE, M.STONE);
-  p.frame(0, 0.25, 0);
+  bricks(p, 1.9); p.post(0, 0, 0.5, 0, 3.3); block(p, 0.95, 'COWARDLY LION', ['Here since 2001.', 'Has not run away yet.']);
+  p.frame(0, 0.98, 0);
   // On his hind legs, wringing his own tail.
   person(D, { k: 1.14, look: [0.15, 0.12], rh: [0.3, 1.12, 0.07], lh: [0.32, 1.02, -0.05], rf: [0.05, 0, 0.13], lf: [0.02, 0, -0.13] }, { skin: B, cloth: B, code: G, bulk: 1.28 });
   for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2; D.ball(-0.02 + 0.03 * Math.cos(a * 3), 1.93 + Math.cos(a) * 0.2, Math.sin(a) * 0.2, 0.13, 0.11, 0.11, 7, 0x5f4522, G); }
@@ -52,16 +57,15 @@ export function cowardlyLion(k: Kit) {
 /** Where Toto stands, for whoever wants to touch his nose. */
 export const TOTO: [number, number] = [306.95, -189.1];
 export function dorothy(k: Kit) {
-  const p = k.at(306.2, -189.3, 1.05), D = p.draw, skin = 0xb98d6a, blue = 0x5b86b8, white = 0xe9e6dc;
-  bricks(p, 1.9); p.post(0, 0, 0.42, 0, 2); D.cyl(0, 0, 0, 0.16, 1.15, 1.1, 18, GRANITE, M.STONE);
-  p.frame(-0.1, 0.16, 0);
-  person(D, { k: 0.98, look: [-0.1, 0.12], rh: [0.12, 0.98, 0.28], lh: [0.14, 0.9, -0.3], rf: [0.08, 0, 0.09], lf: [-0.03, 0, -0.09] }, { skin, cloth: white, legs: 0x9fb4c8, shoe: 0xc0202e, hair: 0x4a2f1f, code: G, hem: 0.5, flare: 1.75, skirt: blue, sleeve: 0 });
+  const p = k.at(306.2, -189.3, 1.05), D = p.draw, skin = 0x8a6040, blue = 0x86a8a0, white = 0x9dbab0, H = 1.13;
+  bricks(p, 1.9); p.post(0, 0, 0.42, 0, 3); block(p, 1.1, 'DOROTHY AND TOTO', ['Here since 2007.', 'She likes it better than Kansas.']);
+  p.frame(-0.14, H, -0.1);
+  person(D, { k: 0.98, look: [-0.1, 0.12], rh: [0.12, 0.98, 0.28], lh: [0.14, 0.9, -0.3], rf: [0.08, 0, 0.09], lf: [-0.03, 0, -0.09] }, { skin, cloth: white, legs: skin, shoe: 0xc0202e, hair: 0x33302f, code: G, hem: 0.5, flare: 1.75, skirt: blue, sleeve: 0 });
   D.tube([[0, 1.02, 0], [0.005, 1.2, 0], [0.01, 1.38, 0]].map((v) => v.map((e) => e * 0.98)), [[0.152, 0.116], [0.16, 0.122], [0.172, 0.118]], 11, blue, G);
-  for (const s of [1, -1]) { D.tube([[-0.03, 1.62, s * 0.09], [0.02, 1.45, s * 0.14], [0.07, 1.26, s * 0.13]], [0.035, 0.032, 0.016], 6, 0x4a2f1f, G); D.box(0.05, 1.36, s * 0.13, 0.05, 0.05, 0.09, blue, G); }
+  for (const s of [1, -1]) { D.tube([[-0.03, 1.62, s * 0.09], [0.02, 1.45, s * 0.14], [0.07, 1.26, s * 0.13]], [0.035, 0.032, 0.016], 6, 0x33302f, G); D.box(0.05, 1.36, s * 0.13, 0.05, 0.05, 0.09, blue, G); }
   // The basket, and Toto at her feet.
-  D.cyl(0.14, 0.32, 0.6, 0.78, 0.1, 0.16, 12, 0x9a6f3c, M.BOARDS); D.tube([[0.14, 0.76, 0.18], [0.14, 0.96, 0.3], [0.14, 0.76, 0.46]], [0.014, 0.014, 0.014], 5, 0x9a6f3c);
-  const [x, , z] = p.local(TOTO[0], 0, TOTO[1]);
-  p.frame(x, 0.16, z, -0.5); dog(D, 0.62, 0x2e2a27, G, { shaggy: true, sit: true }); p.post(x, z, 0.22, 0, 0.75); D.ball(0.318, 0.418, 0, 0.022, 0.02, 0.022, 8, 0xe2b84f, G); p.frame(); // the nose is worn bright
+  D.box(0.16, 0.66, 0.34, 0.24, 0.2, 0.36, 0x9a6f3c, M.BOARDS); D.box(0.16, 0.77, 0.34, 0.27, 0.04, 0.39, 0x7d9a92, G); D.tube([[0.14, 0.76, 0.18], [0.14, 0.96, 0.3], [0.14, 0.76, 0.46]], [0.014, 0.014, 0.014], 5, 0x9a6f3c);
+  p.frame(0.42, H, 0.36, -0.2); dog(D, 0.62, 0x2e2a27, G, { shaggy: true, sit: true }); D.ball(0.318, 0.418, 0, 0.022, 0.02, 0.022, 8, 0xe2b84f, G); p.frame(); // the nose is worn bright
 }
 
 /** Charles Wicker, sweeping the walk, as his granddaughter remembered him. */

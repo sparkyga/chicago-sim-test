@@ -17,14 +17,15 @@ const balusters = (D: Shape, x: number, y: number, z0: number, z1: number, c: nu
 /** The mansion on State Parkway: red brick over a stone ground floor, tall French windows, and a slate mansard with dormers. */
 export function playboy(k: Kit) {
   const p = k.wall(1744.8, 1443.4, 1744.4, 1418.9), D = p.draw, st = 0xddd3bd, hi = 0xe9e1cf, brick = 0x9a5647, H = 13.6, L = 12.25, slate = 0x55606a;
-  // Skins over the mapped walls: the front, and as much of the sides as shows from the street. const s1 = k.wall(1729.2, 1443.5, 1744.8, 1443.4, p.y), s2 = k.wall(1744.4, 1418.9, 1726.4, 1419.3, p.y);
+  // Skins over the mapped walls: the front, and as much of the sides as shows from the street.
+  const s1 = k.wall(1729.2, 1443.5, 1744.8, 1443.4, p.y), s2 = k.wall(1744.4, 1418.9, 1726.4, 1419.3, p.y);
   for (const [q, l] of [[s1, 7.8], [s2, 9]] as [Place, number][]) { const E = q.frame().draw; skin(q, -l, l, -0.4, H, brick); E.box(0.12, 0.8, 0, 0.24, 2.6, l * 2, st, ST, 'k'); E.box(0.2, 4.6, 0, 0.34, 0.3, l * 2 + 0.2, hi, CUT, 'k'); E.box(0.25, H, 0, 0.6, 0.5, l * 2 + 0.3, hi, CUT); const n = Math.round(l / 2.3); for (let i = 0; i < n; i++) for (const [y, h] of [[1.3, 2.3], [5.6, 2.9], [10, 2]]) opening(E, 0.14, y, -l + (l * 2 * (i + 0.5)) / n, 1.15, h, { sill: st, on: (i + y) % 3 < 1, nx: 2 }); }
-  p.frame(); skin(p, -L, L, 4.6, H, brick); // the last wall that was looked up has the drawing frame
+  p.frame(); skin(p, -L, L, 4.6, H, brick);
   // Ground floor of banded stone with arched windows.
   D.box(0.16, 2.1, 0, 0.32, 5, 24.6, st, CUT, 'k'); for (let i = 0; i < 7; i++) D.box(0.33, 0.55 + i * 0.6, 0, 0.02, 0.05, 24.5, 0xb9ae97, 0, 'k'); D.box(0.3, 4.65, 0, 0.65, 0.34, 24.9, hi, CUT, 'k'); D.box(0.22, 0.2, 0, 0.44, 1.1, 24.7, 0xcabfa8, CUT, 'kb');
   const cols = [10.2, 6.9, 3.6, 0, -3.6, -6.9, -10.2];
   for (const z of cols) {
-    if (z) { D.box(0.36, 2.4, z, 0.1, 3.2, 1.75, hi, 0, 'k'); lancet(D, 0.38, 1.0, z, 1.35, 3, { trim: hi, band: 0.16, glass: 0x2b343b, code: Math.round(z) % 2 ? M.WINDOW : M.GLASS }); D.box(0.48, 4.15, z, 0.16, 0.4, 0.26, hi); }
+    if (z) { D.box(0.36, 2.4, z, 0.1, 3.2, 1.75, hi, 0, 'k'); lancet(D, 0.42, 1.0, z, 1.35, 3, { trim: hi, band: 0.16, glass: 0x2b343b, code: Math.round(z) % 2 ? M.WINDOW : M.GLASS }); D.box(0.5, 4.15, z, 0.2, 0.4, 0.26, hi); }
     // Main floor: French windows, each with a pediment and an iron rail.
     D.box(0.2, 7.2, z, 0.16, 4.1, 1.95, st, CUT, 'k'); opening(D, 0.27, 5.55, z, 1.3, 3.2, { nx: 2, ny: 4, on: z === 3.6 || z === -10.2 || z === 0 }); D.box(0.36, 9.2, z, 0.5, 0.18, 2.3, hi); if (z % 2 && Math.abs(z) !== 3.6) D.box(0.3, 9.4, z, 0.3, 0.2, 1.6, hi); else D.quad([0.5, 9.29, z + 1.12], [0.5, 9.29, z - 1.12], [0.5, 9.85, z], [0.5, 9.85, z], hi);
     if (z) { D.box(0.62, 5.25, z, 0.7, 0.16, 1.9, st, CUT); for (let i = 0; i <= 8; i++) D.box(0.93, 5.75, z - 0.85 + i * 0.2125, 0.03, 0.85, 0.03, IRON, 0, 'tb'); D.box(0.93, 6.2, z, 0.06, 0.05, 1.8, IRON); for (const s of [1, -1]) { D.box(0.62, 6.2, z + s * 0.87, 0.62, 0.05, 0.05, IRON); } }

@@ -397,9 +397,26 @@ export class Station {
     for (let k = 1; k <= n; k++) { const a = fx + f * (0.1 + 0.36 * (k - 1)), b = fx + f * (0.12 + 0.36 * k); B.floor(Math.min(a, b), zc - half, Math.max(a, b), zc + half, G - (h * k) / (n + 1), 0xb9b4a8, M.CONCRETE, 0.5); }
   }
 
+  /** Dress of the brick houses of 1900 and 1907: pilasters with a foot and a head, a cornice on little blocks, round heads for the windows and oak round the doors. */
+  private classic(B: Kit, [x0, x1, z0, z1]: Box, f: number, G: number, T: number, gaps: Gap[], doors: Gap[], trim: number) {
+    const D = B.draw, fx = f > 0 ? x1 : x0, oak = 0xa9682f, face = fx + (f * T) / 2;
+    const post = (x: number, z: number, along: boolean) => { const w = (a: number, b: number) => (along ? [a, b] : [b, a]) as [number, number]; for (const [y, t, u, v] of [[0.35, 0.7, 0.46, 0.2], [1.62, 1.86, 0.34, 0.12], [2.66, 0.24, 0.46, 0.2]]) { const [sx, sz] = w(v, u); D.box(x, G + y, z, sx, t, sz, trim, M.STONE); } };
+    // Between the openings of the front, and along the other walls.
+    const stops = [...gaps].sort((a, b) => a[0] - b[0]); post(face + f * 0.02, z0 + 0.16, true); post(face + f * 0.02, z1 - 0.16, true);
+    for (let i = 0; i + 1 < stops.length; i++) { const a = stops[i][1], b = stops[i + 1][0]; if (b - a > 0.3) post(face + f * 0.02, z0 + (a + b) / 2, true); }
+    for (const g of stops) {
+      const door = doors.includes(g), a = z0 + g[0], b = z0 + g[1], m = (a + b) / 2;
+      if (door) { for (const e of [a + 0.05, b - 0.05]) D.box(fx, G + 1.22, e, T + 0.1, 2.44, 0.1, oak, M.BOARDS, 'b'); D.box(fx, G + 2.1, m, T + 0.1, 0.12, b - a, oak, M.BOARDS); D.box(fx, G + 2.42, m, T + 0.1, 0.08, b - a, oak, M.BOARDS); continue; }
+      // Round head: brick in the corners of the opening, and a band of terra cotta.
+      const r = (b - a) / 2, y = G + g[3]! - r * 0.8, x = face + f * 0.015, n = 8; for (let k = 0; k < n; k++) { const p = (Math.PI * k) / n, q = (Math.PI * (k + 1)) / n, za = m + Math.cos(p) * r, zb = m + Math.cos(q) * r, ya = y + Math.sin(p) * r * 0.8, yb = y + Math.sin(q) * r * 0.8; D.quad([x, ya, za], [x, yb, zb], [x, G + g[3]! + 0.02, zb], [x, G + g[3]! + 0.02, za], trim, M.STONE, true); D.beam([x + f * 0.02, ya, za], [x + f * 0.02, yb, zb], 0.09, trim); }
+      D.box(face + f * 0.05, G + g[2]! - 0.06, m, 0.16, 0.12, b - a + 0.2, trim, M.STONE);
+    }
+    for (const [z, s] of [[z0, -1], [z1, 1]]) for (const x of [x0 + 0.16, x1 - 0.16]) post(x, z + s * (T / 2 + 0.02), false);
+  }
+
   private house(B: Kit, S: Sheet, G: number) {
     const { plan } = this, H = plan.house, [x0, x1, z0, z1] = H.box, D = B.draw, f = H.face, fx = f > 0 ? x1 : x0, bx = f > 0 ? x0 : x1, W = z1 - z0, zc = (z0 + z1) / 2, h = 3.45, T = 0.24, art = this.cells(S);
-    const look = { brick: [0x9a5c49, M.BRICK, 0xcfc6b4], old: [0x8d4637, M.BRICK, 0xe4dcc8], cream: [0xd8cbb0, M.STONE, 0xf0e7d2], glass: [0x8b9694, M.CONCRETE, 0x5d6b68] }[H.look] as [number, number, number];
+    const look = { brick: [0x86513f, M.BRICK, 0xb08a76], old: [0x97543f, M.BRICK, 0xe0d2b4], cream: [0xd8cbb0, M.STONE, 0xf0e7d2], glass: [0x8b9694, M.CONCRETE, 0x5d6b68] }[H.look] as [number, number, number];
     const [wall, code, trim] = look, sill = H.look === 'glass' ? 0.35 : 0.95;
     // Floor and paving.
     for (const [a, b, c, d] of [H.box, ...plan.yard]) { B.floor(a - 0.02, c - 0.02, b + 0.02, d + 0.02, G, 0xb6b1a6, M.TILE, 0.55); }
@@ -424,6 +441,7 @@ export class Station {
     const o = 0.14;
     B.fine(() => { for (const [m, q, p, r] of [[x0, x1, z0, z0], [x0, x1, z1, z1], [bx, bx, z0, z1]] as const) D.box((m + q) / 2, G + h - 0.12, (p + r) / 2, q - m + T + o, 0.26, r - p + T + o, trim, H.look === 'glass' ? 0 : M.STONE);
     D.box(fx, G + h - 0.12, zc, T + o, 0.26, W + T + o, trim, H.look === 'glass' ? 0 : M.STONE); });
+    if (H.look === 'brick' || H.look === 'old') B.fine(() => this.classic(B, H.box, f, G, T, gaps, doors, trim));
     if (!H.hall) {
       D.box((x0 + x1) / 2 + f * 0.35, G + h + 0.09, zc, x1 - x0 + 1.1, 0.16, W + 0.5, 0x8d8a82, M.CONCRETE);
       const q = [[x0 - 0.2, z0 - 0.25], [x1 + 0.2, z0 - 0.25], [x1 + 0.2, z1 + 0.25], [x0 - 0.2, z1 + 0.25]].map(([a, b]) => B.world(a, G + h + 0.17, b));

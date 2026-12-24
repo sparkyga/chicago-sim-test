@@ -4,7 +4,7 @@ import { geometry } from '../../render/models';
 import { Shape } from '../../world/build/shape';
 import { clocks, dial } from './clock';
 import { person } from './figures';
-import { box, label, lamplight, plinth, railing, SERIF, warm, windows, write, type Draw, type Kit } from './kit';
+import { box, lamplight, plinth, SERIF, warm, windows, write, type Draw, type Kit } from './kit';
 import { fascia } from './lakeview';
 import { flat, inset, pitched, roofed, skirt, square, walls, type XZ } from './roofs';
 import { cut, LIME } from './statues';
@@ -43,20 +43,6 @@ export function brewster(k: Kit) {
   D.box(0.98, 4.05, 0, 0.9, 0.62, 5, 0xb18a7b, M.CONCRETE); cut(p, 'THE BREWSTER', 4.6, 0.46, 1.445, 4.05, 0, '#b18a7b', '#3d2822');
   const e = k.wall(707.4, -1442.5, 706.8, -1482.7);
   e.draw.box(0.07, 0.55, 0, 0.14, 1.5, 39.6, rough, M.ROCK, 'kb'); e.draw.box(0.09, 1.36, 0, 0.18, 0.14, 39.7, 0xb18a7b, M.CONCRETE, 'k');
-}
-
-/** Low brick wall with the name of the campus. */
-export function depaul(k: Kit) {
-  const p = k.at(-83.5, -500, Math.PI), D = p.draw;
-  p.box(0, 0.6, 0, 0.5, 1.5, 6, 0x9b5b48, M.BRICK, 'b'); D.box(0, 1.4, 0, 0.66, 0.14, 6.2, 0xd8d0bd, M.CONCRETE);
-  for (const a of [0, Math.PI]) p.board(5.2, 0.86, label('DEPAUL UNIVERSITY', '#ffffff', '#1f4f9c', { border: '#d8d0bd' }), a ? -0.265 : 0.265, 0.78, 0, { a, key: 'dep', px: 96 });
-}
-
-/** The garage is gone. What is left is a lawn behind a fence. */
-export function massacre(k: Kit) {
-  const p = k.at(1009.6, -107.2, Math.atan2(0.41, 0.91)), D = p.draw;
-  railing(p, [[0, 19.5], [0, -17.5]], 1.4);
-  for (const z of [20, -18]) { p.box(0, 0.75, z, 0.7, 2, 0.7, 0x9b5b48, M.BRICK, 'b'); D.box(0, 1.8, z, 0.86, 0.14, 0.86, 0xcfc4ab, M.CONCRETE); }
 }
 
 /** Panels of red terra cotta set into the brick: leaves, rosettes and faces in squares. */
