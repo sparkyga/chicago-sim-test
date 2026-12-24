@@ -77,5 +77,6 @@ export function tidy(l: FishLog) {
   const r = RODS.find((q) => q.id === l.rod);
   if (!r || (r.need && !l.got[r.need])) l.rod = 'cane';
   if (l.view !== 'first') l.view = 'third';
+  if (l.tackle !== 'lure') l.tackle = 'bobber';
   return l;
 }

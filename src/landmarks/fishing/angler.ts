@@ -181,6 +181,9 @@ export class Angler {
 
   private go(p: Phase) { this.phase = p; this.t = 0; }
 
+  /** The feet have moved: where the bobber or the fish is from here. */
+  moved(d: number, s: number) { this.dist = d; this.side = s; if (this.fish) this.fish.side = s; }
+
   /** Hold up the catch a little longer. */
   linger(s: number) { this.show += s; }
   /** Seconds until the catch is back in the water. */

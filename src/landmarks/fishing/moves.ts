@@ -46,12 +46,14 @@ export const run = new Keys([{ t: 0, hip: [0.05, 0.84, 0], hl: 10, cl: 16, cy: -
 /** It jumps: both hands drop and give it line. */
 export const bow = new Keys([{ t: 0, hip: [0.07, 0.83, 0], hl: 16, cl: 24, cy: -4, look: [0, 4], R: [0.5, 0.9, 0.16], L: [0.57, 0.86, 0.03], eR: [-0.6, -0.6, 0.5], eL: [-0.5, -0.7, -0.5], ...BRACE, tool: [0.985, 0.08, 0] }]);
 
-/** Down on one knee at the edge, the free hand reaches for the fish. */
+/** Down on one knee at the edge: the free hand takes the fish, the other one lays the rod down. It lies there from `LAID` on. */
 export const kneel = new Keys([
   { t: 0, hip: [-0.06, 0.85, 0], hl: -2, cl: -2, cy: -10, look: [0, -16], R: [0.18, 1.28, 0.25], L: [0.3, 1.1, 0.02], ...BRACE, a: 0.6, tool: [0.3, 0.95, 0.1] },
-  { t: 0.5, hip: [0.02, 0.53, 0.02], hl: 18, cl: 30, cy: 10, look: [6, -44], R: [0.07, 0.96, 0.42], L: [0.56, 0.42, -0.16], eR: [-0.6, -0.3, 0.8], eL: [-0.2, -0.3, -0.9], rf: [-0.3, 0.16, -10, 78], lf: [0.34, -0.15, 4, 0], tool: [0.18, 0.97, 0.18], pL: [0.3, -0.8, 0.5] },
-  { t: 0.85, hip: [0.04, 0.48, 0.02], hl: 26, cl: 44, cy: 16, look: [8, -52], R: [0, 0.9, 0.46], L: [0.66, 0.12, -0.12], eR: [-0.6, -0.3, 0.8], eL: [-0.2, -0.3, -0.9], rf: [-0.36, 0.16, -8, 86], lf: [0.34, -0.15, 4, 0], tool: [0.14, 0.97, 0.22], pL: [0.2, -0.2, 0.95] },
+  { t: 0.42, hip: [0.02, 0.55, 0.02], hl: 18, cl: 30, cy: 10, look: [6, -44], R: [0.07, 0.96, 0.42], L: [0.56, 0.42, -0.16], eR: [-0.6, -0.3, 0.8], eL: [-0.2, -0.3, -0.9], rf: [-0.3, 0.16, -10, 78], lf: [0.34, -0.15, 4, 0], tool: [0.42, 0.88, 0.2], pL: [0.3, -0.8, 0.5] },
+  { t: 0.72, hip: [0.04, 0.48, 0.02], hl: 26, cl: 44, cy: 10, look: [8, -52], R: [0.16, 0.5, 0.45], L: [0.66, 0.12, -0.12], eR: [-0.6, -0.1, 0.8], eL: [-0.2, -0.3, -0.9], rf: [-0.36, 0.16, -8, 86], lf: [0.34, -0.15, 4, 0], tool: [0.94, 0.3, 0.16], pL: [0.2, -0.2, 0.95] },
+  { t: 0.95, hip: [0.04, 0.48, 0.02], hl: 26, cl: 45, cy: -4, look: [8, -52], R: [0.2, 0.13, 0.42], L: [0.66, 0.13, -0.12], eR: [-0.5, 0, 0.9], eL: [-0.2, -0.3, -0.9], rf: [-0.36, 0.16, -8, 86], lf: [0.34, -0.15, 4, 0], tool: [0.99, 0.02, 0.1], gR: 0.6, pL: [0.2, -0.2, 0.95] },
 ]);
+export const LAID = 0.86;
 const FISH = { pR: [0, 1, -0.25] as [number, number, number], pL: [0, 1, 0.25] as [number, number, number], fR: [0.75, 0, -0.65] as [number, number, number], fL: [0.75, 0, 0.65] as [number, number, number], gR: 0.42, gL: 0.42 };
 const SHOW: Omit<Key, 't'> = { hip: [0.01, 0.92, 0.01], hl: -2, cl: -8, cs: 3, look: [0, 6], R: [0.4, 1.14, 0.16], L: [0.4, 1.14, -0.16], eR: [-0.5, -0.8, 0.5], eL: [-0.5, -0.8, -0.5], rf: [-0.04, 0.15, -8, 0], lf: [0.14, -0.15, 8, 0], ...FISH, ball: [0.48, 1.2, 0] };
 const DOWN: Omit<Key, 't'> = { hip: [0.04, 0.48, 0.02], hl: 26, cl: 42, cy: 0, look: [0, -50], R: [0.58, 0.2, 0.17], L: [0.6, 0.18, -0.17], eR: [-0.4, -0.4, 0.8], eL: [-0.4, -0.4, -0.8], rf: [-0.36, 0.16, -8, 86], lf: [0.34, -0.15, 4, 0], ...FISH, ball: [0.68, 0.22, 0] };
@@ -72,11 +74,37 @@ export const letgo = new Keys([
   { t: 1.5, hip: [0.02, 0.52, 0.01], hl: 16, cl: 22, look: [6, -28], R: [0.34, 0.5, 0.17], L: [0.4, 0.52, -0.15], eR: [-0.4, -0.3, 0.8], eL: [-0.4, -0.3, -0.8], rf: [-0.36, 0.16, -8, 86], lf: [0.34, -0.15, 4, 0], pR: [0, -1, 0], pL: [0, -1, 0] },
   { t: 2.2, hip: [0, 0.92, 0], hl: 3, cl: 4, look: [0, -10], R: [0.12, 0.96, 0.27], L: [0.1, 0.96, -0.27], rf: [-0.02, 0.14, -6, 0], lf: [0.1, -0.14, 6, 0] },
 ]);
+const STAND = { rf: [-0.02, 0.14, -8, 0], lf: [0.12, -0.14, 6, 0] };
+/** Back into the water in an arc: the hands open at `TOSSED`. */
+export const TOSSED = 0.4;
+export const heave = new Keys([
+  { ...SHOW, t: 0 },
+  { ...SHOW, t: 0.2, hip: [-0.04, 0.86, 0], hl: 6, cl: 4, look: [0, -14], R: [0.32, 0.92, 0.16], L: [0.32, 0.92, -0.16], ball: [0.39, 0.98, 0], ...STAND },
+  { ...SHOW, t: 0.4, hip: [0.07, 0.885, 0], hl: 8, cl: 17, look: [0, -12], R: [0.62, 1.05, 0.15], L: [0.62, 1.05, -0.15], ball: [0.7, 1.1, 0], ...STAND },
+  { ...SHOW, t: 0.5, hip: [0.08, 0.885, 0], hl: 8, cl: 17, look: [0, -16], R: [0.64, 1.12, 0.2], L: [0.64, 1.12, -0.2], gR: 0.1, gL: 0.1, ball: [0.7, 1.1, 0], ...STAND },
+  { t: 0.85, hip: [0.02, 0.905, 0], hl: 3, cl: 6, look: [0, -14], R: [0.24, 0.96, 0.27], L: [0.22, 0.95, -0.27], ...STAND },
+]);
+/** The rod lies on the right. The hand has it at `TAKEN`. */
+export const TAKEN = 0.3;
+export const pickup = new Keys([
+  { t: 0, hip: [0.02, 0.9, 0], hl: 4, cl: 8, look: [-14, -30], R: [0.2, 0.9, 0.3], L: [0.16, 0.93, -0.27], ...STAND, tool: [0.99, 0.03, 0.1], gR: 0.2 },
+  { t: 0.3, hip: [-0.02, 0.6, 0.04], hl: 38, cl: 60, cs: 6, look: [-12, -46], R: [0.2, 0.15, 0.42], L: [0.34, 0.5, -0.2], eR: [-0.5, 0.1, 0.9], ...STAND, tool: [0.99, 0.03, 0.1], gR: 0.7 },
+  { t: 0.42, hip: [-0.02, 0.62, 0.04], hl: 36, cl: 56, cs: 5, look: [-8, -40], R: [0.2, 0.24, 0.4], L: [0.34, 0.54, -0.18], eR: [-0.5, 0, 0.9], ...STAND, tool: [0.95, 0.3, 0.08] },
+  { ...HOLD, t: 0.95 },
+]);
 /** A small one comes up by the line, into the left hand, and is held out by the lip. */
 export const one = new Keys([
   { ...HOLD, t: 0, R: [0.2, 1.24, 0.24], tool: [0.4, 0.92, 0.06], L: [0.44, 1.02, -0.06], a: 0, look: [0, -6], cl: 0, pL: [0.5, 0.2, 0.85], fL: [0.75, 0.6, -0.1], gL: 0.25 },
   { ...HOLD, t: 0.45, hip: [-0.02, 0.915, 0.01], hl: -1, cl: -4, cy: 4, look: [6, 0], R: [0.12, 1.02, 0.33], tool: [0.24, 0.96, 0.14], L: [0.37, 1.36, -0.17], eL: [-0.6, -0.75, -0.55], a: 0, pL: [0.35, -0.15, 0.95], fL: [0.85, 0.4, 0.2], gL: 0.75 },
   { ...HOLD, t: 0.8, hip: [-0.02, 0.915, 0.02], hl: -1, cl: -5, cy: 6, look: [8, 2], R: [0.11, 1.01, 0.34], tool: [0.22, 0.965, 0.14], L: [0.38, 1.35, -0.18], eL: [-0.6, -0.75, -0.55], a: 0, pL: [0.35, -0.15, 0.95], fL: [0.85, 0.4, 0.2], gL: 0.78 },
+]);
+
+/** Out over the water, and it drops back in. */
+export const drop = new Keys([
+  { ...HOLD, t: 0, hip: [-0.02, 0.915, 0.02], hl: -1, cl: -5, cy: 6, look: [8, 2], R: [0.11, 1.01, 0.34], tool: [0.22, 0.965, 0.14], L: [0.38, 1.35, -0.18], eL: [-0.6, -0.75, -0.55], a: 0, pL: [0.35, -0.15, 0.95], fL: [0.85, 0.4, 0.2], gL: 0.78 },
+  { ...HOLD, t: 0.2, hip: [-0.03, 0.9, 0.01], hl: 2, cl: 0, cy: 8, look: [4, -14], R: [0.12, 1.0, 0.33], tool: [0.24, 0.96, 0.14], L: [0.3, 1.16, -0.25], eL: [-0.6, -0.75, -0.55], a: 0, pL: [0.35, -0.15, 0.95], fL: [0.9, 0.1, 0.2], gL: 0.78 },
+  { ...HOLD, t: 0.4, hip: [0.04, 0.9, 0], hl: 6, cl: 14, cy: -6, look: [0, -22], R: [0.12, 1.0, 0.33], tool: [0.3, 0.95, 0.12], L: [0.64, 1.0, -0.12], eL: [-0.6, -0.75, -0.55], a: 0, pL: [0.1, -0.6, 0.8], fL: [0.95, 0.1, 0.2], gL: 0.05 },
+  { ...HOLD, t: 0.8, look: [0, -14] },
 ]);
 
 const REST: Omit<Key, 't'> = { hip: [-0.36, 0.45, 0], hl: 2, cl: 16, cy: -4, look: [2, -8], R: [0.02, 0.72, 0.19], L: [0.11, 0.7, 0.03], eR: [-0.7, -0.5, 0.6], eL: [-0.6, -0.5, -0.6], rf: [0.14, 0.17, -12, 0], lf: [0.2, -0.17, 10, 0], tool: [0.9, 0.43, 0.02], a: 1 };
@@ -95,9 +123,21 @@ export const jig = new Keys([{ ...SEAT, t: 0 }, { ...SEAT, t: 0.1, cl: 22, R: [0
 export const seated = new Keys([{ ...SEAT, t: 0, hip: [-0.07, 0.475, 0], hl: 0, cl: 8, look: [0, -34], R: [0.3, 0.94, 0.17], L: [0.36, 0.87, 0], tool: [0.72, 0.69, -0.1], pL: undefined, fL: undefined, a: 1 }]);
 /** It is under the hole: down to it with the left hand. */
 export const reachin = new Keys([
-  { ...SEAT, t: 0, R: [0.28, 0.98, 0.2], tool: [0.5, 0.86, 0.04], cl: 14 },
-  { ...SEAT, t: 0.45, hip: [-0.02, 0.475, 0], hl: 24, cl: 58, look: [0, -58], R: [0.24, 0.92, 0.34], tool: [0.3, 0.94, 0.16], L: [0.6, 0.06, 0], eL: [-0.2, -0.2, -0.95], pL: [-0.2, -0.3, 0.9], fL: [0.3, -0.95, 0], gL: 0.5 },
+  { ...SEAT, t: 0, R: [0.27, 0.86, 0.26], tool: [0.5, 0.86, 0.1], cl: 14 },
+  { ...SEAT, t: 0.45, hip: [-0.02, 0.475, 0], hl: 24, cl: 58, look: [0, -58], R: [0.16, 0.78, 0.45], eR: [-0.7, -0.4, 0.6], tool: [0.2, 0.96, 0.2], L: [0.6, 0.06, 0], eL: [-0.2, -0.2, -0.95], pL: [-0.2, -0.3, 0.9], fL: [0.3, -0.95, 0], gL: 0.5 },
 ]);
+
+/** Held up, sitting: one hand, or both on the knees. The rod leans on the thigh, or lies on the ice. */
+const LIFTED: Omit<Key, 't'> = { ...SEAT, hip: [-0.07, 0.475, 0], hl: 0, cl: 4, look: [6, 0], R: [0.2, 0.74, 0.27], tool: [0.6, 0.79, 0.1], L: [0.42, 1.12, -0.16], eL: [-0.5, -0.8, -0.5], pL: [0.35, -0.15, 0.95], fL: [0.85, 0.4, 0.2], gL: 0.78 };
+export const bring = new Keys([{ ...SEAT, t: 0, hl: 20, cl: 48, look: [0, -52], R: [0.16, 0.78, 0.44], eR: [-0.7, -0.4, 0.6], tool: [0.22, 0.96, 0.2], L: [0.6, 0.16, 0], eL: [-0.2, -0.2, -0.95], pL: [-0.2, -0.3, 0.9], fL: [0.3, -0.95, 0], gL: 0.7 }, { ...LIFTED, t: 0.45 }, { ...LIFTED, t: 0.7, L: [0.42, 1.1, -0.16] }]);
+const LAP: Omit<Key, 't'> = { ...SEAT, hip: [-0.07, 0.475, 0], hl: 0, cl: 6, look: [0, -10], R: [0.4, 0.88, 0.16], L: [0.4, 0.88, -0.16], eR: [-0.5, -0.7, 0.6], eL: [-0.5, -0.7, -0.6], ...FISH, tool: undefined, ball: [0.47, 0.95, 0] };
+export const lap = new Keys([{ ...LAP, t: 0, hl: 22, cl: 52, look: [0, -54], R: [0.56, 0.2, 0.13], L: [0.58, 0.16, -0.12], ball: [0.62, 0.2, 0] }, { ...LAP, t: 0.5 }, { ...LAP, t: 0.8, cl: 4 }]);
+/** Back down the hole, with one hand or two. The hands open at `TOSSED`. */
+export const dropin = new Keys([{ ...LIFTED, t: 0 }, { ...LIFTED, t: 0.38, hl: 20, cl: 44, look: [0, -52], L: [0.6, 0.24, -0.02], eL: [-0.2, -0.2, -0.95], pL: [-0.2, -0.3, 0.9], fL: [0.3, -0.95, 0], gL: 0.15 }, { ...SEAT, t: 0.8 }]);
+export const slip = new Keys([{ ...LAP, t: 0 }, { ...LAP, t: 0.38, hl: 24, cl: 54, look: [0, -56], R: [0.58, 0.2, 0.12], L: [0.6, 0.18, -0.12], gR: 0.15, gL: 0.15, ball: [0.62, 0.14, 0] }, { ...SEAT, t: 0.8 }]);
+
+/** The lure is led round once more at one's feet: rod tip down to the water. */
+export const eight = new Keys([{ ...HOLD, t: 0, hip: [0.03, 0.865, 0], hl: 12, cl: 20, cy: -6, look: [0, -34], R: [0.46, 0.98, 0.16], L: [0.4, 0.94, 0], eR: [-0.7, -0.5, 0.5], tool: [0.88, -0.47, 0] }]);
 
 /** Drilling: the left hand holds the top, the right one winds. Two turns in 1.76 s; the drill sinks as the caller lets it. `tool` is left out, the drill stands by itself. */
 export const auger = new Keys(Array.from({ length: 17 }, (_, i): Key => {
@@ -121,9 +161,9 @@ export const no = new Keys([
   { ...HOLD, t: 1.4, look: [0, -14], cl: 7 },
 ]);
 
-export const MOVES: Record<string, Keys> = { hold, cast, strike, pump, small, run, bow, kneel, lift, show, letgo, one, sit, jig, seated, reachin, auger, yes, no };
+export const MOVES: Record<string, Keys> = { hold, cast, strike, pump, small, run, bow, kneel, lift, show, letgo, heave, pickup, one, drop, sit, jig, seated, reachin, bring, lap, dropin, slip, eight, auger, yes, no };
 
-const UP = new THREE.Vector3(0, 1, 0), F = new THREE.Vector3(), S = new THREE.Vector3(), Q = new THREE.Quaternion(), H = new THREE.Quaternion();
+const F = new THREE.Vector3(), S = new THREE.Vector3(), Q = new THREE.Quaternion(), H = new THREE.Quaternion();
 /** Put something that runs along +x with its lower side at -y into the right hand: it lies in the fist and points along `dir`, whatever the wrist makes of it. In the frame of the figure. */
 export function inHand(b: Body, dir: ArrayLike<number>, at: THREE.Vector3, turn: THREE.Quaternion, i = 0) {
   const h = B.handR; H.fromArray(b.w, h * 4);
@@ -134,4 +174,3 @@ export function inHand(b: Body, dir: ArrayLike<number>, at: THREE.Vector3, turn:
   S.set(x, y, z).normalize(); F.set(Math.cos(el), Math.sin(el), 0);
   turn.premultiply(Q.setFromUnitVectors(F, S));
 }
-void UP;

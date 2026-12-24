@@ -12,7 +12,8 @@ import { SHIP } from '../../src/landmarks/beachhouse/plan';
 import { at, DECK_Y, fromHome, TIERS } from '../../src/landmarks/wrigley/plan';
 import { boardAt } from '../../src/landmarks/wrigley/outfield';
 import { rowS, rowY } from '../../src/landmarks/wrigley/seats';
-import { pause } from './boot.mjs';
+import { kind } from '../../src/landmarks/fishing/kinds';
+import { dice, pause } from './boot.mjs';
 
 const OPEN = [-520, -3040, 0.4], keys = (s, list, on = true) => { for (const k of list) s.input.set(k, on); };
 /** Third person, everything let go, nothing going on. */
@@ -23,6 +24,20 @@ async function fresh(s, x, z, yaw = 0, y) {
   s.store.data.camera.foot = s.store.data.camera.ride = 'third';
   await s.put(x, z, yaw, y); s.run(0.4);
 }
+/** At the edge of a groyne with a rod in the hands. `prep` gets the angler and helpers; `each` runs before every frame. The strip is seen from where the feet were at its start. */
+const angling = (length, prep, each) => async (s) => {
+  await fresh(s, 1893.9, 214.5, -2.75); s.run(2.6); if (s.game.prompts.current?.label !== 'Fish here') throw new Error(`no fishing: ${s.game.prompts.current?.label}`);
+  const F = s.game.fishing, P = s.player, L = s.store.data.fish, d = dice(5), hold = (on) => s.input.set('Space', on), until = (f, m = 20) => { for (let i = 0; i < m * 60 && !f(); i++) s.frame(); };
+  L.got.five = 1; L.rod = 'spin'; L.tackle = 'bobber'; F.shoal.who = () => null; s.tap('KeyE'); s.run(1.6);
+  const a = F.angler, h = { F, a, s, hold, until, d,
+    cast(p = 0.6) { hold(true); until(() => a.phase === 'load' && a.power >= p, 3); hold(false); until(() => a.phase === 'wait' || a.phase === 'swim', 4); },
+    hook(id, big = 1) { const q = kind(id); a.o.rnd = d; a.plan = { what: { kind: q, junk: null, len: q.len[1] * big, lb: q.lb * big ** 3 }, at: a.t + 0.3, nibbles: [], window: 2, again: false }; until(() => a.biting, 3); s.run(0.2); hold(true); until(() => a.phase === 'fight', 1); a.fish.slips = 1e9; },
+    play() { const f = a.fish; if (!f) { hold(false); for (const k of ['KeyA', 'KeyD']) s.input.set(k, false); return; } hold(a.tension < a.limit * 0.84 && f.move.name !== 'jump'); s.input.set('KeyA', f.dir > 0); s.input.set('KeyD', f.dir < 0); },
+    land() { a.fish.energy = 0; a.fish.stamina = 0.1; until(() => { h.play(); return a.phase === 'land'; }, 30); h.play(); } };
+  prep?.(h);
+  const at = { x: P.x, y: P.y, z: P.z, yaw: F.aim };
+  return { length, at: () => at, with: () => [s.game.avatar.root, F.fish, F.crate, F.fall?.o].filter((o) => o?.visible), each: (t, dt) => each?.(t, h, dt) };
+};
 /** Look around x, z for the place where something is on offer, and take it. */
 async function take(s, label, x, z, { r = 3, y, answer } = {}) {
   await fresh(s, x, z, 0, y);
@@ -86,6 +101,14 @@ export const SCENES = {
   async drive(s) { { const b = RANGE.bays[4]; await take(s, 'Hit ten balls', ...RANGE.out(b, RANGE.tee - 0.4, -0.35), { r: 3 }); } s.run(2); return { length: 2.4, each(t) { s.input.set('Space', t > 0.2 && t < 1.1); } }; },
   async skip(s) { await take(s, 'Skip a stone', PILES[2].x, PILES[2].z, { r: 3 }); s.run(1.5); return { length: 2, each(t) { s.input.set('Space', t > 0.2 && t < 1.0); } }; },
   async fish(s) { await fresh(s, 1640, 120, -Math.PI / 2); const P = s.player; for (let i = 0; i < 60 && !s.world.surface(P.x + 1.8, P.z).water; i++) s.hold(['KeyW'], 0.1); s.run(3, () => s.game.prompts.current?.label === 'Fish here'); if (s.game.prompts.current?.label !== 'Fish here') throw new Error(`no fishing at ${P.x.toFixed(1)}, ${P.z.toFixed(1)}: ${s.game.prompts.current?.label}`); s.tap('KeyE'); s.run(1.5); return { length: 3, each(t) { s.input.set('Space', t > 0.3 && t < 1.2); } }; },
+  fishcast: angling(3, null, (t, h) => h.hold(t > 0.2 && t < 1.3)),
+  fishsit: angling(6, (h) => { h.cast(); h.a.plan.at = h.a.t + 4.2; h.a.plan.nibbles = []; h.F.dull = 16; h.a.t = 3; h.a.plan.at = 7.4; }, (t, h) => h.hold(h.a.biting && h.a.t > h.a.plan.at + 0.3)),
+  fishheavy: angling(7, (h) => { h.cast(0.8); h.hook('chinook'); }, (t, h) => h.play()),
+  fishjump: angling(2.6, (h) => { h.cast(0.8); h.hook('coho', 1.2); h.until(() => { h.play(); return h.a.fish?.move.name === 'run'; }); }, (t, h) => { if (t > 0.9 && t < 0.92 && h.a.fish) h.a.fish.left = 0; h.a.o.rnd = t > 0.85 && t < 0.95 ? () => 0.1 : h.d; h.play(); }),
+  fishland: angling(5.4, (h) => { h.cast(0.5); h.hook('coho', 1.1); h.land(); }, () => {}),
+  fishhand: angling(5, (h) => { h.cast(0.5); h.hook('coho', 1.1); h.land(); h.s.run(2.4); }, (t, h) => { if (t > 0.1 && t < 0.13) h.s.tap('KeyC'); }),
+  fishsmall: angling(5, (h) => { h.cast(0.4); h.hook('perch'); }, (t, h) => h.play()),
+  fishround: angling(2.6, (h) => { h.s.store.data.fish.tackle = 'lure'; h.s.run(0.1); h.cast(0.4); const q = kind('pike'), w = h.a.swim; w.who = { what: { kind: q, junk: null, len: 26, lb: 4.2 }, taste: 'stop', keen: 0.1 }; w.at = 0; w.f = 0.7; w.d = 3.4; h.hold(true); h.until(() => h.a.phase === 'round', 5); h.hold(false); h.a.o.rnd = () => 0.2; }, (t, h) => { const k = h.a.phase === 'round' ? Math.floor(t / 0.3) % 2 : -1; h.s.input.set('KeyA', k === 0); h.s.input.set('KeyD', k === 1); if (h.a.fish) h.play(); }),
   // people one can talk to
   lorna: local('lorna', 9), bruno: local('bruno'), paula: local('paula'), walt: local('walt'), casimir: local('casimir'), marta: local('marta'), vern: local('vern'),
   // seats and the like

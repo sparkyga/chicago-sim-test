@@ -63,7 +63,7 @@ export function stones(g: Game, kit: Kit) {
     if (g.act || !g.input.active || !g.garage.walking || P.swimming) return;
     for (const p of PILES) {
       const [x, z] = heap(p), d = hypot(P.x - x, P.z - z);
-      if (d < 1.8 && g.sites.live.has(`stones:${p.id}`)) g.prompts.offer({ label: 'Skip a stone', dist: d, act: () => play(p) });
+      if (d < 3 && g.sites.live.has(`stones:${p.id}`)) g.prompts.offer({ label: 'Skip a stone', dist: d, act: () => play(p) });
     }
   });
 

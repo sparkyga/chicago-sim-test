@@ -121,7 +121,7 @@ class Audio {
   }
 
   /** Continuous sound, adjusted every frame. Level 0 fades it out. */
-  loop(name: 'engine' | 'motor' | 'jet' | 'rotor' | 'hover' | 'water' | 'wind' | 'rain' | 'train' | 'crowd' | 'surf' | 'hum' | 'city' | 'breeze' | 'crickets' | 'cicadas', level: number, pitch = 1) {
+  loop(name: 'engine' | 'motor' | 'jet' | 'rotor' | 'hover' | 'water' | 'wind' | 'rain' | 'train' | 'crowd' | 'surf' | 'hum' | 'drag' | 'line' | 'city' | 'breeze' | 'crickets' | 'cicadas', level: number, pitch = 1) {
     const l = this.loops.get(name);
     if (!this.ctx) return;
     if (l) l.set(level, pitch); else if (level > 0.001) { const n = this.make(name); this.loops.set(name, n); n.set(level, pitch); }
@@ -152,6 +152,8 @@ class Audio {
       o.connect(a).connect(b).connect(g); o.start(); srcs.push(o);
     };
     switch (name) {
+      case 'drag': osc(610, 'triangle', 0.10); osc(1220, 'sawtooth', 0.035, 2600); air(2400, 5, 0.5, 'bandpass', 46); break; // line that a fish pulls off a reel
+      case 'line': osc(196, 'triangle', 0.10); osc(293.5, 'sine', 0.05); air(900, 9, 0.22); break; // and one that is about to have enough
       case 'engine': osc(46, 'sawtooth', 0.32, 380); osc(69, 'square', 0.12, 300); break;
       case 'motor': osc(120, 'triangle', 0.16); osc(241, 'sine', 0.06); break;
       case 'jet': air(420, 0.5, 0.75); air(1500, 0.7, 0.28); break;

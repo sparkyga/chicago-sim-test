@@ -13,6 +13,8 @@ export interface FishLog {
   /** Milestones, with the time they were reached. */
   got: Record<string, number>;
   rod: string;
+  /** What is on the line of any rod but the cane pole. */
+  tackle: 'bobber' | 'lure';
   view: 'first' | 'third';
 }
 
@@ -50,7 +52,7 @@ export const FRESH: Save = {
   v: 1, xp: 0, hoods: [], places: [], quests: {}, best: {},
   look: { skin: 'tan', hair: 'short', hairColor: 'brown', top: 'red', bottom: 'jeans', hat: 'none', glasses: 'none' },
   known: [], keys: [], door: false, tutorial: false, at: null, pin: null, pins: {}, last: {}, ride: '', camera: { foot: 'first', ride: 'third' }, far: {}, counts: {},
-  fish: { casts: 0, landed: 0, lost: 0, days: 0, day: '', kinds: {}, junk: {}, got: {}, rod: 'cane', view: 'third' },
+  fish: { casts: 0, landed: 0, lost: 0, days: 0, day: '', kinds: {}, junk: {}, got: {}, rod: 'cane', tackle: 'bobber', view: 'third' },
 };
 
 const KEY = 'chicago-sim.save', MARK = 'CHI-';

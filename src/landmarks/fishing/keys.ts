@@ -174,8 +174,8 @@ export class Soles {
   onstep: ((foot: 0 | 1) => void) | null = null;
   reset() { this.fresh = true; }
   get busy() { return this.f[0].t < 1 || this.f[1].t < 1; }
-  /** `r` is changed: its feet become those on the ground. The figure stands at x, z and is turned by `yaw` (0 north, as for the player). */
-  hold(r: Row, x: number, z: number, yaw: number, dt: number) {
+  /** `r` is changed: its feet become those on the ground. The figure stands at x, z and is turned by `yaw` (0 north, as for the player). `rise` is how much higher than at x, z the ground is somewhere. */
+  hold(r: Row, x: number, z: number, yaw: number, dt: number, rise?: (x: number, z: number) => number) {
     const c = cos(yaw + Math.PI / 2), s = sin(yaw + Math.PI / 2), F = this.f;
     this.rest -= dt;
     let worst = -1, by = 1;
@@ -186,14 +186,15 @@ export class Soles {
         f.t = min(1, f.t + dt / this.time);
         const k = f.t * f.t * (3 - 2 * f.t); f.x = f.x0 + (wx - f.x0) * k; f.z = f.z0 + (wz - f.z0) * k; f.a = f.a0 + wrap(wa - f.a0) * k;
         if (f.t >= 1) { this.rest = 0.05; this.onstep?.(i); }
-      } else { const off = max(hypot(wx - f.x, wz - f.z) / this.near, abs(wrap(wa - f.a)) / this.turn); if (off > by) { by = off; worst = i; } }
+      } else { const over = wrap(wa - f.a); if (abs(over) > 0.6) f.a += over - 0.6 * Math.sign(over); // a foot that stays turns on its ball before the knee has to
+        const off = max(hypot(wx - f.x, wz - f.z) / this.near, abs(wrap(wa - f.a)) / this.turn); if (off > by) { by = off; worst = i; } }
     }
     this.fresh = false;
     if (worst >= 0 && F[1 - worst].t >= 1 && this.rest <= 0) { const f = F[worst]; f.t = 0; f.x0 = f.x; f.z0 = f.z; f.a0 = f.a; }
     for (const i of [0, 1] as const) {
       const at = i ? AT.lf : AT.rf, f = F[i], dx = f.x - x, dz = f.z - z, up = f.t < 1 ? sin(f.t * Math.PI) : 0;
       r[at] = dx * c - dz * s; r[at + 1] = dx * s + dz * c; r[at + 2] = wrap(f.a - yaw);
-      r[at + 4] += this.high * up; r[at + 3] += 0.35 * up * (1 - f.t);
+      r[at + 4] += this.high * up + (rise ? rise(f.x, f.z) : 0); r[at + 3] += 0.35 * up * (1 - f.t);
       if (up) r[AT.hip + 2] += (i ? 1 : -1) * 0.022 * up; // over to the leg that carries
     }
   }

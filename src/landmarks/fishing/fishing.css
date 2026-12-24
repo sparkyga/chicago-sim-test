@@ -1,5 +1,7 @@
-/* ---- fishing: arc, a few words, the catch ---- */
-.fishing { display: grid; justify-items: center; gap: 2px; text-align: center; }
+/* ---- fishing: arc, a few words, the catch. Low in the middle, clear of the figure: the messages of the game come above it ---- */
+.fishing { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); display: grid; justify-items: center; gap: 2px; text-align: center; }
+.under :is(.fishing, .tackle), .bare :is(.fishing, .tackle) { visibility: hidden; }
+.is-touch .fishing { bottom: calc(14px + env(safe-area-inset-bottom)); }
 .fishing svg { display: none; width: 210px; height: auto; margin-bottom: -10px; }
 .fishing.arc svg { display: block; }
 .fishing p:empty { visibility: hidden; }
@@ -46,8 +48,23 @@
   .fishing svg { width: 168px; } .catch b { font-size: 26px; } .catch { padding: 9px 14px 7px; } }
 /* On an upright phone the middle of the screen is where the angler stands: lower, just above the round buttons. */
 @media (orientation: portrait) {
-  .is-touch .fishing { transform: translateY(8px); }
+  .is-touch .fishing { bottom: calc(252px + env(safe-area-inset-bottom)); }
   /* A title card, or the angler's face behind a catch, needs the room of the panel for a moment. */
   .is-touch .hud:has(.fishing:not([hidden])):has(.arrive:not([hidden]), .catch:not([hidden])) .br { visibility: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .fishing .hot, .catch { animation: none; } }
+/* The open tackle box: beside the angler, so that one sees the rod change. */
+.tackle { position: absolute; right: 22px; bottom: 132px; pointer-events: auto; display: grid; gap: 6px; justify-items: center; width: min(330px, 92vw); padding: 10px 12px 9px; border-radius: 8px; background: #17252fee; animation: rise .2s ease-out; }
+.tackle ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; width: 100%; }
+.tackle li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 4px 10px 3px; border-radius: 5px; border: 1.5px solid transparent; font-size: 14px; }
+.tackle li b { font: 650 18px/1.25 var(--display); }
+.tackle li small { font-variant-numeric: tabular-nums; opacity: .8; white-space: nowrap; }
+.tackle .now { border-color: #f7f5ee; background: #f7f5ee1f; }
+.tackle .ends { display: flex; gap: 6px; }
+.tackle .ends span { padding: 5px 16px 4px; border: 1.5px solid #f7f5ee4d; border-radius: 16px; font-weight: 650; font-size: 15px; }
+.tackle .ends .now { border-color: #f7f5ee; background: #f7f5ee; color: #17252f; }
+.tackle .ends .off { opacity: .35; }
+.tackle p { margin: 0; min-height: 21px; font-size: 14px; line-height: 1.45; }
+.is-touch .tackle { right: auto; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); animation: none; }
+.is-touch .tackle li { padding: 8px 12px 7px; }
+.is-touch .tackle .ends span { padding: 9px 20px 8px; border-radius: 20px; }
