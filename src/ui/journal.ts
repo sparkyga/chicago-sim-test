@@ -68,7 +68,7 @@ export function journal(g: Game) {
   P.add({ id: 'games', title: 'Games', count: () => `${g.games.list.filter((q) => g.games.rounds(q.id) || g.games.best(q.id) !== undefined).length} of ${g.games.list.length} played`, when: () => g.games.list.length > 0, now: () => { const a = g.act; return !!a && g.games.list.some((q) => q.id === a.game || (!!a.title && q.name.startsWith(a.title))); }, build(desk) {
     const l = [...g.games.list].sort((a, b) => a.name.localeCompare(b.name)), won = l.map((q) => g.games.medal(q.id)), any = l.some((q) => q.medals);
     return el('div', '',
-      any ? el('div', 'haul', ...[3, 2, 1].map((m) => el('span', '', medal(m, 30), `${won.filter((w) => w === m).length} ${MEDALS[m].toLowerCase()}`))) : null,
+      any ? el('div', 'haul', ...(won.includes(4) ? [4, 3, 2, 1] : [3, 2, 1]).map((m) => el('span', '', medal(m, 30), `${won.filter((w) => w === m).length} ${MEDALS[m].toLowerCase()}`))) : null,
       l.some((q) => g.games.rounds(q.id)) ? null : empty('Nothing played yet. Each of these keeps your best result, wherever in the city you make it.'),
       rows(...l.map((q) => game(q, desk, any))));
   } });
