@@ -3,6 +3,8 @@ import type { Game } from '../../game/game';
 import { C } from '../../world/classes';
 import { group, warm, type Kit } from '../exteriors/kit';
 import type { XZ } from '../exteriors/roofs';
+import { Meadow } from '../exteriors/meadow';
+import { lot } from './northcenter-parts';
 import { repave } from '../ground';
 import { bench, flagpole, ironFence, parkSign, playground } from './parts';
 
@@ -50,10 +52,31 @@ function filbert(k: Kit) {
 function jahnYard(k: Kit) {
   playground(k.at(-2123, -2100.6), { size: 2, seed: 4, w: 16, d: 10.6, ground: false }); ironFence(k, [[-2112.6, -2090.6], [-2136.2, -2090.2], [-2137.4, -2165.6], [-2113.5, -2166.2]], { h: 1.6, gates: [[-2136.6, -2121], [-2137.2, -2152], [-2116, -2090.5]], gap: 3 });
 }
+/** The dog park along Wellington Avenue: a low fence with a gate at both ends, wood chips, a bench, a green bin. The tennis courts north of it have their own ways in. */
+const DOGS: XZ[] = [[-2535.2, -1789.8], [-2534.9, -1779.4], [-2494.2, -1780.2], [-2494.4, -1790]];
+function dogs(k: Kit) {
+  ironFence(k, DOGS, { h: 1.2, closed: true, gates: [[-2535, -1784.6], [-2494.3, -1785]], gap: 2 }); bench(k.at(-2522, -1788.2, -Math.PI / 2)); bench(k.at(-2507, -1788.2, -Math.PI / 2));
+  const p = k.at(-2533, -1781.4), D = p.draw; D.box(0, 0.5, 0, 0.5, 1, 0.5, 0x2f4a35); D.box(0, 1.04, 0, 0.58, 0.1, 0.58, 0x24382a); p.post(0, 0, 0.3, 0, 1); const q = k.at(-2537, -1787, Math.PI); q.draw.box(0, 0.8, 0, 0.06, 1.7, 0.06, 0x24282a, 0, 'b'); q.post(0, 0, 0.06, 0, 1.6); for (const f of [0, Math.PI]) q.board(0.7, 0.5, (c, w, h) => { c.fillStyle = '#2f4a35'; c.fillRect(0, 0, w, h); c.fillStyle = '#f2ead2'; c.textAlign = 'center'; c.font = `700 ${h * 0.36}px Overpass, sans-serif`; c.fillText('DOG', w / 2, h * 0.45); c.fillText('PARK', w / 2, h * 0.84); }, f ? -0.04 : 0.04, 1.45, 0, { a: f, px: 90, key: 'dogs' });
+}
+/** Bell School: the playground on the Grace Street side. */
+function bellYard(k: Kit) {
+  playground(k.at(-3052, -3349), { size: 3, seed: 2, ground: false }); ironFence(k, [[-3067, -3364.8], [-3067, -3333.4], [-3037.4, -3333.4], [-3037.4, -3364.8]], { closed: true, h: 1.3, gates: [[-3037.4, -3349], [-3052, -3333.4]] });
+}
+/** The butterfly garden before the porch of Bell School. */
+function garden(k: Kit) {
+  // Coneflowers, asters and goldenrod between tufts of grass, a path left free to the porch.
+  for (const fine of [true, false]) {
+    const P = new Meadow(k.x, k.y, k.z, 41, !fine); let n = 0;
+    for (const [x0, x1, z0, z1] of [[-2999.6, -2994.8, -3291, -3283.4], [-2992.6, -2987.6, -3291, -3283.4], [-2999.6, -2994.8, -3275.4, -3268.6], [-2992.6, -2987.6, -3275.4, -3268.6]]) for (let x = x0; x <= x1; x += 0.95) for (let z = z0; z <= z1; z += 0.95) { const X = x + lot(n * 3.1) * 0.6, Z = z + lot(n * 5.7 + 2) * 0.6, y = k.ground(X, Z); if (n++ % 4) P.bloom(X, y, Z, (Math.floor(x / 1.9) + Math.floor(z / 1.9) + 9999) % 4, 0.95); else P.grass(X, y, Z, 0.8); }
+    k.patch(P.mesh(), fine ? 0 : 45, fine ? 45 : Infinity);
+  }
+}
 export function parks(g: Game) {
   const W = g.world; repave(g, COURT.map(out), { [C.LAWN]: C.PAVED, [C.GRASS]: C.PAVED, [C.WOODS]: C.PAVED, [C.PLAZA]: C.PAVED, [C.PATH]: C.PAVED });
   W.clearing(COURT.map(out), { cars: false }); W.clearing(PLAY, { cars: false }); W.clearing([[-2777, -1650], [-2777, -1622], [-2756, -1622], [-2756, -1650]], { cars: false }); W.clearing([[-2082, -3731], [-2073, -3731], [-2073, -3714], [-2082, -3714]], { cars: false }); W.clearing([[-2132, -2107], [-2114, -2107], [-2114, -2094], [-2132, -2094]], { cars: false });
   repave(g, PLAY, { [C.LAWN]: C.PLAYGROUND, [C.GRASS]: C.PLAYGROUND, [C.WOODS]: C.PLAYGROUND });
   group(g, 'nc-hamlinpool', POOL.x, POOL.z, 200, pool); group(g, 'nc-hamlinyard', -2445, -1930, 200, yard); group(g, 'nc-hamlinrests', -2440, -1880, 170, rests); group(g, 'nc-hamlinsign', -2533, -1885, 130, signs);
+  group(g, 'nc-hamlindogs', -2514, -1785, 150, dogs); group(g, 'nc-bellyard', -3050, -3347, 170, bellYard); group(g, 'nc-bellgarden', -2993.5, -3280, 150, garden);
+  W.clearing([[-3065, -3360], [-3039, -3360], [-3039, -3336], [-3065, -3336]], { cars: false }); repave(g, DOGS, { [C.LAWN]: C.DIRT, [C.GRASS]: C.DIRT }, true);
   group(g, 'nc-wood', -2766, -1634, 160, wood); group(g, 'nc-filbert', -2077, -3722, 150, filbert); group(g, 'nc-jahnyard', -2124, -2120, 170, jahnYard);
 }
