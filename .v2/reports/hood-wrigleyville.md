@@ -4,7 +4,7 @@ Files: `src/world/book/wrigleyville.ts` (5 pages), `src/landmarks/hoods/wrigleyv
 
 | Building | Source | What was done | Before | After |
 |---|---|---|---|---|
-| Our Lady of Mount Carmel, 690 W Belmont | Commons: 2 photos of 2023, 1 of 1913 | whole: two towers of different height, three doors, gable, buttresses, notice board | 2 | 8 |
+| Our Lady of Mount Carmel, 690 W Belmont | Commons: 4 photos, 1913 to 2023 | whole: two tall towers, three doors, gable, buttresses, notice board | 2 | 8 |
 | Lake View Presbyterian, Broadway and Addison | Commons: 8 photos | whole: round tower with cone, dark gable with the great window, open porch, both roofs | 1 | 8 |
 | Holy Trinity Lutheran, 1218 W Addison | photo on the church's website, architect's drawing of 1923 | whole: stepped front, great window, stone porch with cream doors | 2 | 8 |
 | Former First Swedish Baptist, 1242 W Addison | postcard and one newer photo | whole: flat arch of glass, two wings, doors with hoods, painted side wall (own design) | 3 | 7 |
@@ -38,5 +38,5 @@ Weak: the shingles of Lake View Presbyterian look like large blocks close up. Th
 
 ## Lines for LOG.md
 
-- Wrigleyville: guessed are the heights of the towers of Mount Carmel (30 and 26 m, measured in a photo of 1913), the sides and backs of all churches, which side of the Tilt house looks where (the porch lies on the south, as its outline and the sun in the photos suggest), and the beds of the Ann Sather Garden.
+- Wrigleyville: guessed are the height of the towers of Mount Carmel (28 m to the parapet, measured in two photos), the sides and backs of all churches, which side of the Tilt house looks where (the porch lies on the south, as its outline and the sun in the photos suggest), and the beds of the Ann Sather Garden.
 - The wall between Kelly Park and Graceland is on the map. Its height, its panels and its openings are ours: there is no gate there in reality, but nobody should have to walk around the cemetery.
