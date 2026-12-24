@@ -46,6 +46,7 @@ async function boot() {
     document.body.classList.toggle('is-touch', input.touch);
     const [man, atlas] = await Promise.all([loadManifest(BASE), Atlas.load(BASE)]);
     const world = new World(man, BASE, settings.viewRadius), live = new Live();
+    world.split = stage.split;
     stage.scene.add(world.root);
     stage.before.push((cam, reach) => world.view(cam, stage.air.yearday, reach, stage.renderer.domElement.height));
     const game = new Game(world, atlas, live, stage, input, hud, settings, store), player = game.player;

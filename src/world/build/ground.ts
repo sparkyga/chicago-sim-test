@@ -20,25 +20,32 @@ export class HeightGrid {
 
 /** Heights of the ground as it is drawn: flat triangles between few points, up to a hand's breadth off the height grid. In chunk metres. */
 export class Laid {
-  private cells: number[][] = [];
-  constructor(private g: GroundGeo, count: number, private H: HeightGrid) {
-    const { pos: p, idx: I } = g, at = (v: number) => Math.min(63, Math.max(0, Math.floor(v / 4)));
-    for (let t = 0; t < count; t += 3) {
-      const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3, x0 = at(Math.min(p[a], p[b], p[c])), x1 = at(Math.max(p[a], p[b], p[c])), z0 = at(Math.min(p[a + 2], p[b + 2], p[c + 2])), z1 = at(Math.max(p[a + 2], p[b + 2], p[c + 2]));
-      for (let j = z0; j <= z1; j++) for (let i = x0; i <= x1; i++) (this.cells[j * 64 + i] ??= []).push(t);
+  /** Where the triangles of each square of 4 m begin in `list`, and of each triangle its first corner, the ways to the other two, and twice its area. */
+  private from = new Int32Array(64 * 64 + 1); private list: Int32Array; private T: Float64Array;
+  constructor(g: GroundGeo, count: number, private H: HeightGrid) {
+    const { pos: p, idx: I } = g, n = count / 3, box = new Uint8Array(n * 4), from = this.from, T = (this.T = new Float64Array(n * 10));
+    for (let t = 0, o = 0; t < n; t++, o += 10) {
+      const a = I[t * 3] * 3, b = I[t * 3 + 1] * 3, c = I[t * 3 + 2] * 3, ax = p[a], ay = p[a + 1], az = p[a + 2], bx = p[b], bz = p[b + 2], cx = p[c], cz = p[c + 2];
+      box[t * 4] = square(Math.min(ax, bx, cx)); box[t * 4 + 1] = square(Math.max(ax, bx, cx)); box[t * 4 + 2] = square(Math.min(az, bz, cz)); box[t * 4 + 3] = square(Math.max(az, bz, cz));
+      T[o] = ax; T[o + 1] = ay; T[o + 2] = az; T[o + 3] = bx - ax; T[o + 4] = bz - az; T[o + 5] = cx - ax; T[o + 6] = cz - az; T[o + 7] = (bz - az) * (cx - ax) - (bx - ax) * (cz - az); T[o + 8] = p[b + 1] - ay; T[o + 9] = p[c + 1] - ay;
+      if (T[o + 7]) for (let j = box[t * 4 + 2]; j <= box[t * 4 + 3]; j++) for (let i = box[t * 4]; i <= box[t * 4 + 1]; i++) from[j * 64 + i + 1]++;
     }
+    for (let k = 0; k < 4096; k++) from[k + 1] += from[k];
+    const list = (this.list = new Int32Array(from[4096])), next = from.slice();
+    for (let t = 0; t < n; t++) if (T[t * 10 + 7]) for (let j = box[t * 4 + 2]; j <= box[t * 4 + 3]; j++) for (let i = box[t * 4]; i <= box[t * 4 + 1]; i++) list[next[j * 64 + i]++] = t * 10;
   }
   y(x: number, z: number) {
-    const { pos: p, idx: I } = this.g, at = (v: number) => Math.min(63, Math.max(0, Math.floor(v / 4)));
-    for (const t of this.cells[at(z) * 64 + at(x)] ?? []) {
-      const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3, ax = p[a], az = p[a + 2], bx = p[b] - ax, bz = p[b + 2] - az, cx = p[c] - ax, cz = p[c + 2] - az, D = bz * cx - bx * cz;
-      if (!D) continue;
-      const s = ((z - az) * cx - (x - ax) * cz) / D, r = ((x - ax) * bz - (z - az) * bx) / D;
-      if (s >= -1e-4 && r >= -1e-4 && s + r <= 1.0001) return p[a + 1] + (p[b + 1] - p[a + 1]) * s + (p[c + 1] - p[a + 1]) * r;
+    const T = this.T, list = this.list, k = square(z) * 64 + square(x);
+    for (let q = this.from[k], e = this.from[k + 1]; q < e; q++) {
+      const o = list[q], u = x - T[o], v = z - T[o + 2], D = T[o + 7], s = (v * T[o + 5] - u * T[o + 6]) / D;
+      if (s < -1e-4) continue;
+      const r = (u * T[o + 4] - v * T[o + 3]) / D;
+      if (r >= -1e-4 && s + r <= 1.0001) return T[o + 1] + T[o + 8] * s + T[o + 9] * r;
     }
     return this.H.at(x, z) + CURB_H;
   }
 }
+const square = (v: number) => Math.min(63, Math.max(0, Math.floor(v / 4)));
 
 export interface GroundGeo {
   pos: Float32Array; nrm: Int8Array; cls: Uint8Array; idx: Uint16Array | Uint32Array;

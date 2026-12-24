@@ -30,7 +30,10 @@ export class Covers {
     TURF.uCover.value = t;
     for (const l of this.at.values()) this.send(l);
   }
+  page(k: number) { const l = this.at.get(k); return l === undefined ? undefined : this.data.slice(l * PAGE, (l + 1) * PAGE); }
+  /** A chunk that is there already gets another page. */
   add(k: number, d: Uint8Array) {
+    const was = this.at.get(k); if (was !== undefined) { this.data.set(d, was * PAGE); this.send(was); TURF.uCover.value!.needsUpdate = true; return; }
     if (!this.free.length) this.grow(Math.min(128, this.room + 12)); // a table entry is a byte, and layers are not endless either
     const l = this.free.pop(); if (l === undefined) return;
     this.data.set(d, l * PAGE); this.at.set(k, l);
