@@ -24,7 +24,7 @@ export const LANE = 5.4, LINE = WEST - CAB.run;
 const STOP = 22, BACK = -7.2, WATER = 0;
 
 /** How it came out, for the card, the sign and the man in the house. */
-export interface Outcome { end: End; feet: number; /** Seconds it waited, slope in degrees, how far the nose was off. */ wait: number; slope: number; miss: number; /** Metres it came down behind the tip, or before it. */ past: number; clean: boolean }
+export interface Outcome { end: End; feet: number; /** Seconds it waited, slope in degrees, how far the nose was off. */ wait: number; slope: number; miss: number; /** Metres it came down behind the tip, or before it. */ past: number; clean: boolean; /** Feet from tip to tip when it left. */ air: number }
 type Phase = 'line' | 'wait' | 'go' | 'down' | 'wet' | 'back' | 'over';
 
 /** From the line over the river: whoever sits in the cab rings, waits, and lets go. The numbers come from `Leap`; this puts the car where they say, on its springs, with its noise, and the camera beside it. */
@@ -39,7 +39,8 @@ export class Drive {
   hears: (what: 'bell' | 'go' | 'off' | 'land' | 'splash' | 'crash' | 'over' | 'again' | 'leave') => void = () => {};
   /** Snow on the road. */
   slick = 0;
-  private rest = 0; private since = 0; private rider: Rider;
+  /** Half the way between the axles. */
+  private half = HALF; private rest = 0; private since = 0; private rider: Rider;
   /** Place along the bridge and across it, height, nose up, turned to the left, right side down. */
   private s = LINE; private o = LANE; private y = 0; private pitch = 0; private yaw = 0; private roll = 0; private v = 0; private vo = 0; private vy = 0; private vs = 0; private spin = 0; private tip = 0;
   private far = 0; private was = { s: 0, y: 0, p: 0, o: 0 };
@@ -52,7 +53,7 @@ export class Drive {
   constructor(readonly g: Game, readonly span: Span, def: Def = byId('cab')) { this.car = this.make(def); this.rider = new Rider(g.avatar); this.cap = new Cap(g); }
 
   // --------------------------------------------------------------- the car --
-  private make(def: Def) { const v = new Vehicle(def, this.g.world); if (def.id === 'cab') repaint(v.model.root); this.g.stage.scene.add(v.model.root); v.age = 1; return v; }
+  private make(def: Def) { const v = new Vehicle(def, this.g.world); if (def.id === 'cab') repaint(v.model.root); this.g.stage.scene.add(v.model.root); v.age = 1; this.half = v.def.base / 2; return v; }
   /** Another car on the line. */
   swap(def: Def, e: Engine) { if (this.car.def.id !== def.id) { this.car.dispose(); this.car = this.make(def); } this.engine = e; this.home(); }
   dispose() { this.car.dispose(); this.cap.dispose(); }
@@ -70,7 +71,7 @@ export class Drive {
   home() {
     this.survey(); this.phase = 'line'; this.leap = null; this.outcome = null; this.T = this.rest = this.since = 0; this.v = this.vo = this.vy = this.vs = this.spin = this.tip = this.roll = this.yaw = 0; this.o = LANE; this.scrape = 0; this.struck = this.shut = false; this.horn = 0; this.shake = 0; this.tick = 0;
     this.up.set(0); this.dip.set(0); this.droop = 0; this.look = 'chase'; this.lookFor = 0; this.cap.hide(); this.engine ??= CAB;
-    this.stand(this.west(LINE - WEST - HALF, 0), this.west(LINE - WEST + HALF, 0)); this.keep(); this.put(0, 0); this.car.feel.reset(); this.car.model.craft?.reset(this.car.feel);
+    this.stand(this.west(LINE - WEST - this.half, 0), this.west(LINE - WEST + this.half, 0)); this.keep(); this.put(0, 0); this.car.feel.reset(); this.car.model.craft?.reset(this.car.feel);
   }
   private keep() { const w = this.was; w.s = this.s; w.y = this.y; w.p = this.pitch; w.o = this.o; }
 
@@ -86,7 +87,8 @@ export class Drive {
     }
     // The springs of the game are for driving. These are for coming down from ten metres.
     const craft = v.model.craft as unknown as { o?: { body?: THREE.Object3D }; frame: { take(o: THREE.Object3D): { inner(o: THREE.Object3D): void } } } | undefined, body = craft?.o?.body;
-    if (body) { body.position.y += this.up.x; body.rotation.z += this.dip.x; craft!.frame.take(R).inner(body); for (const q of v.model.wheels) if (q.o.parent === R || q.o.parent?.parent === R) (q.o.parent === R ? q.o : q.o.parent!).position.y = 0.34 - this.droop; }
+    if (body) { body.position.y += this.up.x; body.rotation.z += this.dip.x; craft!.frame.take(R).inner(body); }
+    if (v.def.id === 'cab') for (const q of v.model.wheels) (q.o.parent === R ? q.o : q.o.parent!).position.y = 0.34 - this.droop;
   }
 
   // --------------------------------------------------------------- playing --
@@ -98,7 +100,7 @@ export class Drive {
   }
   private keys() {
     const a = this.act; if (!a) return; const p = this.phase, fly = p === 'go';
-    a.keys = [...(p === 'line' ? [key('Space', 'Space', 'Ring')] : p === 'wait' ? [key('Space', 'Space', 'Go')] : p === 'go' ? [] : [key('Space', 'Space', 'Again')]), ...(fly && !this.g.hud.touch ? [key('KeyW', 'W', 'Nose down'), key('KeyS', 'S', 'Nose up')] : []), ...(fly ? [] : [key('KeyE', 'E', p === 'line' || p === 'over' ? 'Get out' : 'Leave')])];
+    a.keys = [...(p === 'line' ? [key('Space', 'Space', 'Ring')] : p === 'wait' ? [key('Space', 'Space', 'Go')] : p === 'go' ? [] : [key('Space', 'Space', 'Again')]), ...(fly && !this.g.hud.touch ? [key('KeyW', 'W', 'Nose down'), key('KeyS', 'S', 'Nose up')] : []), key('KeyE', 'E', p === 'line' || p === 'over' ? 'Get out' : 'Leave')];
   }
   /** However it ends. The module puts the player somewhere. */
   private end() { if (!this.act) return; this.act = null; CLOSED.box = null; U.uBeamP.value.w = 0; this.g.stage.lens(); this.g.rig.cut(); this.rider.cut(); this.hears('leave'); }
@@ -109,21 +111,20 @@ export class Drive {
     if (this.phase === 'line') { this.phase = 'wait'; this.T = late; this.span.alarm = true; this.hears('bell'); this.keys(); return; }
     if (this.phase === 'wait') { this.T -= late; this.leap = new Leap(max(0, this.T), this.engine, this.slick); this.rest = late; this.phase = 'go'; this.keep(); this.hears('go'); this.kick(0.6); this.keys(); return; }
     if (this.phase === 'go' || this.since < 0.35) return;
-    this.hears('again'); this.home(); this.span.set(0); this.span.gate[0] = 0; this.cut = true; this.keys(); // the cab is wet, the driver as well
-    if (this.outcome === null) for (let i = 0; i < 14; i++) this.drip();
+    const wet = this.struck && this.look === 'river'; this.hears('again'); this.home(); this.span.set(0); this.span.gate[0] = 0; this.cut = true; this.keys(); // the cab is wet, the driver as well
+    if (wet) for (let i = 0; i < 14; i++) this.drip();
   }
 
   update(dt: number) {
     const { g } = this, I = g.input;
-    if (I.hit('KeyE') && this.phase !== 'go') { I.eat('KeyE'); audio.play('mount', 0.5); this.leave(); return; }
+    if (I.hit('KeyE')) { I.eat('KeyE'); audio.play('mount', 0.5); this.leave(); return; }
     if (!(dt > 0)) return;
     if (I.hit('Space')) { const l = I.late('Space'); I.eat('Space'); this.press(l); }
     this.since += dt; let [f, r] = I.move(); if (I.stick[0] || I.stick[1]) { f = steer(f, 0.25); r = steer(r, 0.2); } r += (I.held('ArrowRight') ? 1 : 0) - (I.held('ArrowLeft') ? 1 : 0);
     this.move(dt, clamp(f, -1, 1), clamp(r, -1, 1));
     const P = g.player; P.x = this.car.x; P.z = this.car.z; P.y = this.car.y; P.eyeY = P.y + 1.4; P.vx = P.vy = P.vz = 0; P.yaw = this.car.yaw; P.swimming = false; P.grounded = true;
-    this.lamp(); this.noise(dt); this.note();
+    this.lamp(); this.noise(dt);
   }
-  private note() { const a = this.act; if (!a) return; const m = gapAt(this.phase === 'line' ? 0 : this.leap?.gap ? this.leap.slope : angle(this.T)); a.note = this.phase === 'line' ? '' : `${Math.round(max(0, m - gapAt(0)) * 3.28084)} ft of air`; }
 
   /** How fast time passes: at half speed over the river, at full speed again just before it matters. */
   private slow() { const l = this.leap; if (!l || l.part !== 'air') return 1; const left = this.lands - l.air; return 1 - 0.5 * soft(0, 0.12, l.air) * soft(0.04, 0.2, left); }
@@ -153,7 +154,7 @@ export class Drive {
   private step(l: Leap, r: number) {
     const part = l.part; l.step(); const a = angle(l.t); this.v = l.v;
     if (l.part === 'run' || l.part === 'leaf') {
-      this.stand(this.west(l.d - HALF, a), this.west(l.d + HALF, a));
+      this.stand(this.west(l.d - this.half, a), this.west(l.d + this.half, a));
       // A little to the left, a little to the right; along the steel it costs speed.
       this.vo += (r * 3.4 * min(1, l.v / 7) - this.vo) * STEP * 7; this.o += this.vo * STEP; if (this.o < 1.75 || this.o > 8.8) { this.o = clamp(this.o, 1.75, 8.8); if (abs(this.vo) > 0.4) this.scrape = 0.12; this.vo = 0; l.v -= 2.4 * STEP; }
       this.yaw = -atan2(this.vo, max(3, l.v)); this.car.steer = this.yaw * 0.8; this.roll = clamp(-this.vo * 0.006, -0.03, 0.03);
@@ -169,10 +170,10 @@ export class Drive {
   private get dares() { return (this.leap?.gap ?? 0) > 1.6; }
 
   private decide(l: Leap) {
-    const e = l.end!; this.since = 0; this.outcome = { end: e, feet: l.landed ? Math.round(max(0, l.gap - gapAt(0)) * 32.8084) / 10 : 0, wait: l.wait, slope: l.slope / DEG, miss: l.miss / DEG, past: l.past, clean: e === 'clean' };
+    const e = l.end!; this.since = 0; this.outcome = { end: e, feet: l.landed ? Math.round(max(0, l.gap - gapAt(0)) * 32.8084) / 10 : 0, wait: l.wait, slope: l.slope / DEG, miss: l.miss / DEG, past: l.past, clean: e === 'clean', air: Math.round(max(0, l.gap - gapAt(0)) * 3.28084) };
     this.shut = false; this.vs = l.vx; this.vy = l.vy; this.spin = l.turn;
     if (l.landed) {
-      this.phase = 'down'; this.far = l.d; this.v = l.v; this.kick(min(3.2, 0.9 + l.hit * 0.2), clamp(-l.miss * 3.5, -2, 2)); this.shake = 0.35 + 0.05 * l.hit; this.stand(this.east(this.far - HALF, angle(l.t)), this.east(this.far + HALF, angle(l.t)));
+      this.phase = 'down'; this.far = l.d; this.v = l.v; this.kick(min(3.2, 0.9 + l.hit * 0.2), clamp(-l.miss * 3.5, -2, 2)); this.shake = 0.35 + 0.05 * l.hit; this.stand(this.east(this.far - this.half, angle(l.t)), this.east(this.far + this.half, angle(l.t)));
       this.sparks(this.s + (l.miss < 0 ? 2.2 : -2.2), 0.2, e === 'rough' ? 60 : 14, 0); if (e === 'rough') this.cap.fly(this.s + 1.5, this.y + 0.4, this.o + 0.9, l.v);
       this.hears('land'); rumble(1);
     } else if (e === 'back') { this.phase = 'back'; this.look = 'gate'; this.lookFor = -0.9; this.far = l.d; this.v = 0; }
@@ -189,8 +190,8 @@ export class Drive {
     const h = STEP, a = this.span.a;
     if (this.phase === 'down') {
       const on = this.far < 0; this.v = on ? this.v + (14 * sin(a) * 0.35 - 1.5) * h : max(0, this.v - 13 * h); const was = this.far; this.far += this.v * h;
-      if (was < HALF && this.far >= HALF) { this.kick(0.5 + this.v * sin(a) * 0.1, -0.9 * sin(a)); this.shake = max(this.shake, 0.4); this.sparks(this.s + 2.4, 0.15, 8 + 20 * sin(a), 0); audio.play('bump', 0.8); }
-      this.stand(this.east(this.far - HALF, a), this.east(this.far + HALF, a));
+      if (was < this.half && this.far >= this.half) { this.kick(0.5 + this.v * sin(a) * 0.1, -0.9 * sin(a)); this.shake = max(this.shake, 0.4); this.sparks(this.s + 2.4, 0.15, 8 + 20 * sin(a), 0); audio.play('bump', 0.8); }
+      this.stand(this.east(this.far - this.half, a), this.east(this.far + this.half, a));
       // It slides to a stop with its tail out.
       if (this.far > 2) { const k = soft(2, 14, this.far); this.yaw += (0.85 * k - this.yaw) * h * 2.6; this.roll += (0.05 * k * min(1, this.v / 6) - this.roll) * h * 6; this.o += (4.6 - this.o) * h * 0.5; this.car.steer = -this.yaw * 0.6; }
       if (this.v === 0 && this.phase === 'down') { this.phase = 'over'; this.since = 0; this.dip.v += 0.5; this.hears('over'); this.keys(); }
@@ -198,9 +199,9 @@ export class Drive {
       return;
     }
     if (this.phase === 'back') {
-      const wait = 0.9; if (this.since < wait) { this.stand(this.west(this.far - HALF, a), this.west(this.far + HALF, a)); return; }
+      const wait = 0.9; if (this.since < wait) { this.stand(this.west(this.far - this.half, a), this.west(this.far + this.half, a)); return; }
       const lo = this.far > 0 ? 6 * sin(a) : 0.6; this.v = max(-11, this.v - (this.struck ? 0 : lo) * h); if (this.struck) this.v *= exp(-7 * h);
-      this.far += this.v * h; this.stand(this.west(this.far - HALF, a), this.west(this.far + HALF, a)); this.yaw = 0.12 * sin(this.far * 0.5) * soft(2, -6, this.far);
+      this.far += this.v * h; this.stand(this.west(this.far - this.half, a), this.west(this.far + this.half, a)); this.yaw = 0.12 * sin(this.far * 0.5) * soft(2, -6, this.far);
       if (!this.struck && this.s < BACK + 5.6) { this.struck = true; this.v *= -0.25; this.kick(1.4, 1.6); this.shake = 0.6; this.horn = 5; this.since = wait; this.hears('crash'); this.sparks(this.s - 2.6, 0.5, 24, 0); }
       if (this.struck && this.since > wait + 1.1) { this.phase = 'over'; this.since = 0; this.hears('over'); this.keys(); }
       return;
@@ -273,8 +274,8 @@ export class Drive {
   private particles(dt: number) {
     if ((this.soot -= dt) > 0) return; const { g: { fx }, phase: p, rnd: r } = this, l = this.leap; this.soot = 0.045;
     const puff = (s: number, o: number, y: number, c: number, a: number, size: number, up = 0.8) => { const [x, z] = this.world(s, o); fx.add(x, y, z, r() - 0.5, up, r() - 0.5, 0.9, size, c, a, 1.6, 0); };
-    const tail = this.s - 2.6 * cos(this.pitch); if (p === 'line' || p === 'wait') { if (r() < 0.35) puff(tail, this.o + 0.5, this.y + 0.32, 0x9a948c, 0.28, 0.16, 0.35); } else if (p === 'go' && l!.part === 'run' && l!.age < 1.1) for (const q of [-0.8, 0.8]) puff(this.s - HALF, this.o + q, this.y + 0.1, 0xd8d2c8, 0.45, 0.35);
-    else if (p === 'go' && l!.part !== 'air') puff(tail, this.o + 0.5, this.y + 0.3, 0x8a857c, 0.3, 0.2); else if (p === 'down' && this.far > 0 && this.v > 2) for (const q of [-0.8, 0.8]) puff(this.s - 1.2, this.o + q, this.y + 0.1, 0xe2ddd4, 0.4, 0.4); else if (p === 'back' && this.since < 0.9) for (const q of [-0.8, 0.8]) puff(this.s - HALF * cos(this.pitch), this.o + q, this.y - HALF * sin(this.pitch) + 0.2, 0xd8d2c8, 0.5, 0.4);
+    const tail = this.s - 2.6 * cos(this.pitch); if (p === 'line' || p === 'wait') { if (r() < 0.35) puff(tail, this.o + 0.5, this.y + 0.32, 0x9a948c, 0.28, 0.16, 0.35); } else if (p === 'go' && l!.part === 'run' && l!.age < 1.1) for (const q of [-0.8, 0.8]) puff(this.s - this.half, this.o + q, this.y + 0.1, 0xd8d2c8, 0.45, 0.35);
+    else if (p === 'go' && l!.part !== 'air') puff(tail, this.o + 0.5, this.y + 0.3, 0x8a857c, 0.3, 0.2); else if (p === 'down' && this.far > 0 && this.v > 2) for (const q of [-0.8, 0.8]) puff(this.s - 1.2, this.o + q, this.y + 0.1, 0xe2ddd4, 0.4, 0.4); else if (p === 'back' && this.since < 0.9) for (const q of [-0.8, 0.8]) puff(this.s - this.half * cos(this.pitch), this.o + q, this.y - this.half * sin(this.pitch) + 0.2, 0xd8d2c8, 0.5, 0.4);
     else if (this.struck && (p === 'wet' || p === 'over') && r() < 0.5) { const [x, z] = this.world(this.s + 1.6 + r(), this.o + r() - 0.5); fx.foam.add(x, 0.05, z, 0.3, 1.6, 0.6, 0.6); }
   }
   private splash() { const { g: { fx }, rnd: r } = this, [x, z] = this.world(this.s, this.o); fx.foam.add(x, 0.06, z, 2.4, 3.2, 2.6, 0.95); fx.foam.add(x + 1, 0.06, z + 1, 1.4, 2.6, 2.0, 0.8); for (let i = 0; i < 110; i++) { const a = r() * 6.283, k = 1.2 + 4.2 * r(), u = r(); fx.add(x + cos(a) * k * 0.4, 0.2, z + sin(a) * k * 0.4, cos(a) * k, 4 + 9 * u * u, sin(a) * k, 1.0 + 0.7 * r(), 0.16 + 0.3 * r(), 0xeaf5f8, 0.75, 0.7, 11); } }

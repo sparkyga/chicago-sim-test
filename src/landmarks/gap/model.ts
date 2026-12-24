@@ -6,7 +6,7 @@ export const DEG = PI / 180, FT = 3.28084, STEP = 1 / 120;
 /** Hinges and tips of the two leaves, metres along the bridge, see `WAY.cortland` in exteriors/river.ts. The hinges lie over the piers, where the wheels of the racks are. */
 export const MID = 26.3, SLIT = 0.2, ARM = 14.4, WEST = MID - SLIT - ARM, EAST = MID + SLIT + ARM;
 /** How fast it opens, in degrees a second after it has got going, and how far. */
-const RISE = 2.6 * DEG, EASE = 2; export const FULL = 66 * DEG;
+const RISE = 2.6 * DEG, EASE = 2; export const FULL = 72 * DEG;
 /** Things fall faster here than outside: the picture runs at half speed. */
 const G = 14;
 /** The wheels of the cab: half the way between its axles. */
@@ -21,9 +21,15 @@ export const feet = (m: number) => Math.round(m * FT * 10) / 10;
 export interface Engine { /** Where it stands before the hinge, how it goes, and how fast: cold, and what every second of waiting with the engine running adds to that, up to the most. */ run: number; a: number; cold: number; warm: number; top: number; /** What it may be off by when it lands: clean, and at all. */ clean: number; rough: number }
 export const CAB: Engine = { run: 46, a: 4.6, cold: 10.4, warm: 0.37, top: 18, clean: 12 * DEG, rough: 30 * DEG };
 
+/** One's own, for whoever has a medal already. They do not count for it. */
+export const ENGINES: Record<string, Engine> = {
+  bus: { run: 46, a: 3.8, cold: 9.4, warm: 0.42, top: 15, clean: 9 * DEG, rough: 34 * DEG }, hotdog: { run: 46, a: 5, cold: 10.4, warm: 0.42, top: 20, clean: 12 * DEG, rough: 30 * DEG }, goat: { run: 46, a: 7, cold: 10.2, warm: 0.4, top: 15.5, clean: 20 * DEG, rough: 45 * DEG },
+  moped: { run: 46, a: 4.6, cold: 10.2, warm: 0.3, top: 14.6, clean: 12 * DEG, rough: 28 * DEG }, bike: { run: 46, a: 3.6, cold: 10, warm: 0.22, top: 12.2, clean: 14 * DEG, rough: 32 * DEG }, scooter: { run: 46, a: 4, cold: 9.6, warm: 0.25, top: 12, clean: 10 * DEG, rough: 26 * DEG },
+};
+
 const soft = (a: number, b: number, v: number) => { const t = min(1, max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** What the slope takes away, as a share of the weight: little while the tires hold on the grating, nearly all of it once they slip. */
-const drag = (a: number, slick: number) => G * sin(a) * (0.2 + 0.72 * soft(58 * DEG - slick, 70 * DEG - slick, a));
+const drag = (a: number, slick: number) => G * sin(a) * (0.2 + 0.86 * soft(58 * DEG - slick, 70 * DEG - slick, a));
 
 export type Part = 'run' | 'leaf' | 'air' | 'down' | 'back' | 'wet';
 /** How it came out: landed, landed with sparks, came down too short, came down on its nose or its tail, or never got up there. */
