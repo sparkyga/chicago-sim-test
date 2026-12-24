@@ -1,83 +1,74 @@
-"""All Green. Three in the morning, and down the whole avenue the traffic lights go on changing for nobody. Somebody walks: a plucked line in eighths, 116 steps a
-minute, and it still stops at every red. A light is three notes that stand like the lamps, green below, yellow in the middle, red on top, and from light to light it
-is a fifth. The near one sets the blocks, six bars each, and with every green comes a new chord; the far ones have cycles of their own and drift. Once (bar 24) all of
-them turn green together, a wave from near to far, five fifths on top of each other. A bell strikes three, there are voices, and one can walk down the middle of
-the street and whistle. Then the lights drift apart again, and the steps are
-somewhere else. At the end the near one turns green, and nobody goes."""
-import numpy as np
-
+"""All Green. Three in the morning. Somebody walks home, and it is a double bass that does the walking, a note a step. One held tone is the traffic light: low is green,
+in the middle yellow, high is red, and at red the bass stands still, though there is nobody for miles. A block, a wait, another block, another chord, always the same
+light. The fourth one stays red for ever (bar 26); farther down the street the others change. A step, and back. Then the bass goes, on red. And at that moment (bar 32)
+the whole avenue turns green, a wave from near to far, five fifths on top of each other, a bell strikes three, and one can walk down the middle of the street and
+whistle. The next light turns red again, but by then nobody listens to it any more."""
 from studio import *
-from studio.dsp import SR
 
-t = Track("All Green", bpm=58, key="D major", seed=3, where="busy home river:.6 rail:.4", hour="late", after=40, line="Nobody there, and one still waits at red")
-t.tempo((0, 58), (24, 58), (26, 56), (40, 58), (51, 53))
+t = Track("All Green", bpm=88, key="F major", seed=3, where="busy home river:.6 rail:.4", hour="late", after=40, line="Nobody there, and one still waits at red")
+t.tempo((0, 88), (26, 88), (30, 90), (60, 90), (76, 84))
 
 t.section("a block", 0)
-t.chords("| Bm7add11 | . | . | . | . | . |")
-t.section("a block", 6)
-t.chords("| E9sus4 | . | . | . | . | . |")
-t.section("a block", 12)
-t.chords("| A69sus4 | . | . | . | . | . |")
-t.section("a block", 18)
-t.chords("| Bm7add11 | . | . | . | E9sus4 | A69sus4 |")
-t.section("all green", 24)
-t.chords("| Gmaj13 | . | . | . | . | . | Cmaj9#11 | . | E9sus4 | . | A69sus4 | . | D69 | . | Gmaj13 | . |")
-t.section("a block", 40)
-t.chords("| Bm7add11 | . | . | . | . | . | E9sus4 | . | . | . | . | . | . |")
+t.chords("| Dm9 | . | . | . | . | . | . |")
+t.section("a block", 7)
+t.chords("| Bbmaj9#11 | . | . | . | . | . | . | . |")
+t.section("a block", 15)
+t.chords("| Gm9 | . | . | . | . | . |")
+t.section("a long one", 21)
+t.chords("| Am7add11 | . | . | . | . | . | . | . | . | . | . |")
+t.section("all green", 32)
+t.chords("| Fmaj9 | . | . | . | Bbmaj9#11 | . | Dm9 | . | Gm9 | . | Am7add11 | . | Bbmaj9 | . | C9sus4 | . | Fmaj9 | . | Gm9 | . | Am7add11 | . | Dm9 | . | . | . | . | . |")
+t.section("home", 60)
+t.chords("| Bbmaj9 | . | . | . | Gm9 | . | . | . | Dm9 | . | . | . | . | . | . | . |")
 
-# The lights from near to far: green, yellow, red; beats of each; when it is first noticed; how far away.
-WAVE, END = 96, 209
-LIGHTS = (("one", "d3 f#3 a3", (12, 4, 8), 0, dict(level=-3, room=-14, hall=-12, pan=-0.1)),
-          ("two", "a3 b3 d4", (11, 3, 9), 14, dict(level=-4, room=-16, hall=-9, pan=0.3)),
-          ("three", "e4 f#4 a4", (12, 3, 11), 5, dict(level=-4, hall=-6, sky=-12, pan=-0.3)),
-          ("four", "b4 d5 e5", (13, 3, 12), 27, dict(level=-6, hall=-4, sky=-8, pan=0.25)),
-          ("five", "f#5 a5 b5", (15, 3, 13), 40, dict(level=-9, hall=-2, sky=-4, pan=-0.2)))
-for i, (name, lamps, long, first, how) in enumerate(LIGHTS):
-    p = t.part(name, "rhodes", bark=0.6, bell=0.7, spread=0, fx=[chorus(0.25)], **how)
-    for k in range(-8, 9):
-        at = WAVE + 1.5 * i + k * sum(long) + (40 + 3 * i if k > 0 else 0)  # that one time it stays green for longer
-        for j, (n, beats) in enumerate(zip(lamps.split(), long)):
-            if first <= at < END:
-                p.note(0, n, min(beats, 9), (.52, .40, .46)[j], at)
-            at += beats + (40 + 3 * i if k == 0 and j == 0 else 0)
+b = t.part("walker", "upright", level=0, room=-12, hall=-17, spread=0, loose=14, ring=1.15)
+b.play(0, "d2 f2 g2 a2 | c3 a2 g2:2/3 f2:1/3 e2:1 | f2 d2 a1 c2 | d2 e2 f2 g2 | a2:2 d2:1.5 -:.5", v=(.50, .56, .44))
+b.play(7, "-:1 bb1 d2 f2 | a2 g2 e2 f2 | d2:2/3 d2:1/3 c2:1 bb1 d2 | f2 g2 a2 c3 | bb2 g2 e2 c2 | f2:2 bb1:1.5 -:.5", v=(.50, .58, .44))
+b.play(15, "-:1 g1 bb1 d2 | f2 a2 g2 f2:2/3 e2:1/3 | d2:1 bb1 a1 c2 | d2:2 g1:1.5 -:.5", v=(.50, .56, .44))
+b.play(21, "-:1 a1 c2 e2 | g2 a2 g2 d2 | e2:2/3 e2:1/3 c2:1 d2 g1 | a1 c2 d2 e2 | g2:2 a1:1.5 -:.5", v=(.50, .56, .44))
+b.play(28, "-:1 a1 c2 -:1", v=.40)  # no
+b.play(30, "-:1 a1 c2 d2 | c2 d2 c2 e2", v=(.46, .60))  # yes
+b.play(32, "f2 g2 a2 c3 | d3 c3 a2 g2:2/3 f2:1/3 | f2:1 d2 c2 d2 | f2 a2 g2 f2", v=(.62, .58))
+b.play(36, "bb1 d2 f2 g2 | a2 f2 d2 c2 | d2 f2 a2 g2:2/3 a2:1/3 | f2:1 d2 c2 a1 | g1 bb1 d2 f2 | a2 g2 f2 d2 | a1 c2 e2 g2:2/3 a2:1/3 | e2:1 d2 c2 a1", v=(.56, .60, .56))
+b.play(44, "bb1 c2 d2 f2 | g2 f2 d2:2/3 c2:1/3 c2:1 | c2 d2 f2 g2 | bb2 g2 f2 e2 | f2 a2 c3 a2 | g2 f2 e2 f2 | g2 f2:2/3 f2:1/3 d2:1 bb1 | g1 a1 bb1 c2", v=(.56, .62, .56))
+b.play(52, "a1 c2 d2 e2 | g2 e2 c2 a1 | d2 e2 f2 a2 | c3 a2 f2:2/3 e2:1/3 e2:1 | d2 a1 d2 f2 | g2 a2 g2 f2 | d2 f2 a2 c3 | a2 g2 f2 d2", v=(.56, .52))
+b.play(60, "bb1 d2 f2 a2 | g2 f2 d2 c2 | bb1 a1 bb1 d2 | f2 a2 g2:2/3 f2:1/3 f2:1 | g2 d2 bb1 a1 | g1 bb1 c2 d2 | f2 g2 a2 g2 | f2 d2 c2 e2", v=(.50, .44))
+b.play(68, "d2 f2 g2 a2 | c3 a2 g2 e2 | f2 d2 a1 c2 | d2 e2 f2 a2 | g2 f2 d2 c2 | d2 f2 a2 g2", v=(.44, .36))
+b.ride((0, 0), (59, 0), (66, -7), (74, -24))
+f = t.part("feet", "brush", level=-19, room=-10, hall=-14, spread=0)
+for beat, m, long, v, how in list(b.notes):
+    if long >= .9:
+        f.hit(0, v * (1.1 if beat % 2 else .8), beat)
+f.hit(27, .3, 2).hit(27, .4, 3).hit(29, .35, 1).hit(29, .3, 1.5).hit(29, .45, 2)
+f.ride((0, 0), (59, 0), (66, -9), (74, -30))
 
-# Steps. They go while the near light is green, slow down at yellow and stand still at red.
-w = t.part("steps", "pluck", level=-3, room=-13, hall=-11, echo=-14, pan=0.08, spread=0.15, fx=[tone(("bell", 2940, -6, 1.5))])
-WALK = "0 2 1 3 2 4 1 3 0 2 4 3"
-for bar in (0, 6, 12, 18):
-    w.arp(bar, bar + 3, WALK, 0.5, 5, 57, 79, v=(.40, .52, .46)).arp(bar + 3, bar + 4, "2 1 0 -", 1.0, 5, 57, 79, v=(.42, .3))
-w.arp(24, 40, WALK, 0.5, 5, 57, 79, v=(.44, .54, .48, .36))
-w.arp(40, 43, WALK, 0.5, 5, 57, 79, v=(.42, .34)).arp(43, 44, "2 1 0 -", 1.0, 5, 57, 79, v=.3).arp(46, 49, WALK, 0.5, 5, 57, 79, v=(.32, .14))
+# The light. It only ever has these three notes; the street under it changes.
+o = t.part("light", "organ", level=-6, bars="008300000", a=0.02, click=0.5, spread=0, fx=[leslie(speed=((0, 0.7),), drive=0.15)], room=-16, hall=-8, pan=0.12)
+for bar, bars, n in ((0, 4, "a3"), (4, 1, "c4"), (5, 2, "e4"), (7, 5, "a3"), (12, 1, "c4"), (13, 2, "e4"), (15, 3, "a3"), (18, 1, "c4"), (19, 2, "e4"), (21, 4, "a3"), (25, 1, "c4"), (26, 6, "e4"), (32, 6, "a3"),
+                     (60, 1, "c4"), (61, 5, "e4"), (66, 5, "a3"), (71, 1, "c4"), (72, 4, "e4")):
+    o.note(bar, n, 4 * bars - .06, .5)
+o.ride((0, 0), (32, 0), (37, -14), (59, -4), (72, -6), (76, -12))
+q = t.part("far lights", "organ", level=-13, bars="008000000", a=0.05, click=0.2, spread=0, hall=-3, sky=-5, pan=-0.3)
+for bar, beats, n in ((13.5, 14, "e5"), (19, 10, "c5"), (26.5, 6, "a4"), (28, 4, "c5"), (29, 11, "e5"), (62, 14, "a4"), (65.5, 4, "c5"), (66.5, 20, "e5")):
+    q.note(bar, n, beats, .5)
 
-f = t.part("feet", "brush", level=-18, room=-12, hall=-10, spread=0)
-for a, b, v in ((0, 3, .8), (6, 9, .8), (12, 15, .8), (18, 21, .8), (24, 40, .85), (40, 43, .7), (46, 47.5, .5), (47.5, 49, .3)):
-    f.beat(a, b, "ox", v=v, step=0.5)
-    if b - a == 3:
-        f.beat(b, b + 1, "xoo.", v=v * .8, step=1)
-
-# The street breathes, in its own time: eleven seconds in and out.
-breath = lambda x, p: (x * (0.2 + 0.8 * np.sin(np.pi * np.arange(x.shape[1]) / SR / 11.0) ** 2)).astype("f4")
-o = t.part("organ", level=-9, bars="008420000", a=0.6, click=0.0, spread=0, fx=[breath, leslie(speed=((0, 0.6),), drive=0.15)], hall=-8)
-o.play(0, "b1:24 e2:24 a1+a2:24 b1:16 e2:4 a1+a2:4 g1+g2:24 c2:8 e2:8 a1+a2:8 d2:8 g1+g2:8 b1:24 e2:22", v=.5)
-# What one hears when one stands still: a chord that swells while the light is red.
-q = t.part("waiting", "organ", level=-6, bars="006300000", a=2.4, click=0.0, spread=0.2, fx=[leslie(speed=((0, 0.7),), drive=0.1)], hall=-7, sky=-12)
-for bar, what in ((3.25, "f#3 b3 e4"), (9.25, "a3 d4 f#4"), (15.25, "a3 b3 e4"), (21.25, "f#3 b3 d4"), (43.25, "f#3 b3 e4"), (49.25, "a3 d4 f#4")):
-    q.chord(bar, what, 10.6, .5, 0)
-s = t.part("floor", "sub", level=-5, warm=0.3, a=0.5, d=2.0, spread=0)
-s.play(24, "g1:22 -:2 c2:7 -:1 e2:7 -:1 a1:7 -:1 d2:7 -:1 g1:7 -:1 b1:10", v=(.56, .5, .4))
-s.play(0, "b1:10 -:14 e2:10 -:14 a1:10 -:14 b1:10", v=.4)
-
-# Voices, only this once.
-v = t.part("voices", "choir", level=-5, singers=9, a=1.8, d=4.0, spread=0.3, hall=-4, sky=-8)
-for i, n in enumerate(("d3", "a3", "e4", "b4", "f#5")):
-    v.note(24, n, 21 - i, (.56, .56, .54, .48, .38)[i], 1.5 * i + .5, vowel="ah")
-
-b = t.part("bell", "bowl", level=-8, hall=-4, sky=-6, pan=0.35)
+# All of them, and only this once: from light to light a fifth.
+v = t.part("voices", "choir", level=-5, singers=9, a=1.6, d=4.5, spread=0.3, hall=-4, sky=-8)
+for i, n in enumerate(("f3", "c4", "g4", "d5", "a5")):
+    v.note(32, n, 20 - i, (.56, .56, .52, .46, .36)[i], 1.5 * i, vowel="ah")
+c = t.part("bell", "bowl", level=-9, hall=-4, sky=-6, pan=0.35)
 for i in range(3):
-    b.note(26, "b3", 5, .5 - .04 * i, i * 3.0)
+    c.note(33 + i, "d4", 5, .5 - .05 * i, 1.0)
 
-c = t.part("whistle", "lead", level=0, room=-14, hall=-6, echo=-16, pan=-0.05, bright=0.2, glide=0.09, warble=8)
-c.play(28, "-:2 f#4:1 a4 | b4:3 d5:1 | e5:2.5 d5:.5 b4:1 | a4:3 -:1 | -:1 b4:1 d5 e5 | f#5:3 e5:.5 d5 | e5:2 b4 | d5:3 -:1 | -:1 a5:2 f#5:1 | e5:1.5 f#5:.5 d5:2 | b4:2 a4:1 f#4 | b4:5", v=(.42, .62, .4))
-t.excuse("parallels", "the organ is the bass an octave higher")
-t.echo.update(beats=0.75, keep=0.36)
-t.tail = 9
+p = t.part("night", "strings", level=-11, a=2.2, d=2.8, hall=-5, spread=0.4, mute=0.8)
+p.play(0, "a4+c5:27 -:1 a4+d5:31 -:1 a4+d5:23 -:1 g4+c5:40 -:4", v=(.4, .5))
+p.play(37, "a4+d5:4 a4+c5:8 bb4+d5:8 g4+c5:8 a4+d5:8 bb4+d5:8 g4+c5:8 bb4+d5:8 g4+c5:8 a4+c5:24", v=(.4, .55, .4))
+p.play(60, "a4+d5:32 a4+c5:24", v=(.4, .3))
+
+w = t.part("whistle", "lead", level=0, room=-14, hall=-6, echo=-16, pan=-0.08, bright=0.2, glide=0.08, warble=9)
+w.play(36, "-:2 f5:1 c5:2/3 d5:1/3 | g5:3 a5:2/3 e5:1/3 | f5:1 d5:3", v=(.44, .56, .48))
+w.play(40, "-:2 e5:1 bb4:2/3 c5:1/3 | f5:3 g5:2/3 d5:1/3 | e5:1 c5:3", v=(.44, .54, .44))
+w.play(48, "-:2 a5:1 f5:2/3 g5:1/3 | c6:3 d6:2/3 a5:1/3 | bb5:1 g5:3", v=(.52, .64, .54))
+w.play(52, "-:2 d5:1 a4:2/3 c5:1/3 | e5:3 f5:2/3 c5:1/3 | d5:5", v=(.44, .5, .36))
+t.echo.update(beats=0.667, keep=0.3)
+t.tail = 6

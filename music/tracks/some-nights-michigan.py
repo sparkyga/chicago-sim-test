@@ -1,54 +1,62 @@
-"""Some Nights, Michigan. Sixty miles of lake, and when cold air lies under warm the lights of the other shore stand in the sky, upside down. So the tune of the left
-hand has a mirror image: every step down is a step up, around the D in the middle, which is the water. It has to be this scale; dorian is the only one that is its own
-mirror image. First there is only the shore. Then (bar 9) its image comes, one bar late and unsteady. Then (bar 18) both stand still, note against note. At the end only
-the image is left, higher than it should be, until both sink into the one note between them. The bars mirror too: two, three, two."""
+"""Some Nights, Michigan. Sixty miles of lake, and when cold air lies under warm the lights of the other shore stand in the sky, upside down. A piano, low: that is the
+shore. Its tune has a mirror image, every step down a step up, around the D in the middle, which is the water and is always there. It has to be this scale; dorian is
+the only one that is its own mirror image. The image comes a bar late and unsteady (bar 9), and a breath of wind takes it away (bar 17). Then (bar 21) both stand still,
+note against note, the image high above the shore, and there are voices, or it is only the distance. At the end the image is left alone in the sky. The bars mirror
+too: two, three, two."""
 from studio import *
 
-t = Track("Some Nights, Michigan", bpm=72, key="D dorian", meter=7, seed=62, where="lake park:.3", hour="night late:.7", sky="clear", line="Sixty miles of water, and some nights one sees across. It is upside down")
-t.tempo((0, 72), (9, 72), (18, 75), (26, 72), (34, 60))
+t = Track("Some Nights, Michigan", bpm=72, key="D dorian", meter=7, seed=62, where="lake water:.6 park:.3", hour="night late:.7", sky="clear", line="Sixty miles of water, and some nights one sees across. It is upside down")
+t.tempo((0, 71), (17, 70), (21, 76), (29, 72), (35, 62))
 t.breathe(2, 0.03)
 
 ROUND = "| Dm11 | Em7add11 | Fmaj9#11 | C69/E | G9 | Am9 | Dm13 | Dm11 |"
 t.section("the shore", 0)
-t.chords("| Dm11 |" + ROUND[1:])
-t.section("an image, late", 9)
-t.chords(ROUND + " Dm11 |")
-t.allow(14.2, 14.4, "the image is a bar late, its F belongs to the bar before")
-t.section("both", 18)
 t.chords(ROUND)
-t.section("only the image", 26)
-t.chords("| Dm11 | Em7add11 | Fmaj9#11 | C69/E | G9 | Am9 | Dm13 | . | . |")
+t.section("an image, late", 8)
+t.chords(ROUND + " Dm11 |")
+t.allow(13.4, 13.7, "the image is a bar late, and its F belongs to the bar before")
+t.section("wind", 17)
+t.chords("| G9 | Am9 | Dm13 | Dm11 |")
+t.section("both", 21)
+t.chords(ROUND)
+t.section("only the image", 29)
+t.chords("| Dm11 | Em7add11 | Fmaj9#11 | C69/E | G9 | Am9 |")
 
 WATER = pitch("d4")
-shore = line("d4:2 c4:3 a3:2 | g3:5 -:2 | e3:2 f3:3 a3:2 | g3:5 -:2 | d4:2 b3:3 g3:2 | a3:2 c4:3 e4:2 | c4:2 b3:3 d4:2 | -:7", meter=7)
-near = line("d4:2 c4:2 b3:1 a3:2 | g3:4 -:1 a3:1 g3 | e3:2 f3:2 g3:1 a3:2 | g3:5 -:2 | d4:2 b3:2 a3:1 g3:2 | a3:2 c4:2 d4:1 e4:2 | c4:2 b3:3 d4:2 | -:7", meter=7)
+shore = line("d4:2 c4:3 a3:2 | g3:5 -:2 | e3:2 f3:1 a3:4 | g3:5 -:2 | d4:3 b3:2 g3:2 | a3:2 c4:1 e4:4 | d4:2 b3:3 d4:2 | -:7", meter=7)
+near = line("d4:2 c4:2 b3:1 a3:2 | g3:4 -:1 a3:1 g3 | e3:2 f3:1 g3 a3:3 | g3:5 -:2 | d4:3 b3:1 a3 g3:2 | a3:2 c4:1 d4 e4:3 | d4:2 b3:3 d4:2 | -:7", meter=7)
 image = lambda l: l.flip(t.key, WATER)
 
-p = t.part("shore", "piano", level=0, pedal=True, room=-14, hall=-9, spread=0.1)
-p.play(1, shore, v=(.44, .54, .46)).play(9, near, v=(.46, .56, .48)).play(18, near, v=(.52, .64, .52))
-q = t.part("image", "piano", level=-2, pedal=True, hall=-5, sky=-7, spread=0.1, fx=[tape(wow=0.9, flutter=0.3, drive=0.1, age=0.5)])
-q.play(10, image(shore), v=(.36, .5, .42)).play(18, image(near), v=(.52, .64, .52)).play(26, image(shore).up(12).cut(0, 42), v=(.5, .54, .42))
-# They meet in the water.
-p.play(32, shore.cut(42, 49), v=.40).play(33, "-:2 d4:5", v=.34)
-q.play(32, image(shore).cut(42, 49), v=.38)
+p = t.part("shore", "piano", level=0, pedal=True, room=-14, hall=-9, spread=0.1, pan=0.06, felt=0.15, fx=[width(0.7)])
+p.play(0, shore, v=(.46, .54, .48)).play(8, near, v=(.48, .56, .50)).play(17, shore.cut(28, 49), v=(.40, .36)).play(21, near, v=(.54, .66, .52))
+q = t.part("image", "piano", level=-2, pedal=True, hall=-4, sky=-7, spread=0.1, pan=0.12, felt=0.1, fx=[tape(wow=0.9, flutter=0.3, drive=0.1, age=0.1)])
+q.play(9, image(shore), v=(.38, .50, .30)).play(21, image(near).up(12), v=(.50, .62, .50)).play(29, image(shore).up(12).cut(0, 42), v=(.50, .52, .36))
 
-# Lights on the water, up and down again, seven beats like everything here. Never a note that is next to one of the image.
-w = t.part("lights", "harp", level=-7, room=-14, hall=-8, pan=0.15, spread=0.3, fx=[tone(("bell", 3520, -10, 2.0))])
-D, E, F, C, G, A, D13 = "a4 d5 f5 a5 c6", "a4 d5 g5 b5 d6", "c5 f5 g5 a5 c6", "g4 d5 e5 g5 a5", "b4 d5 f5 a5 b5", "g4 c5 e5 g5 b5", "a4 c5 e5 a5 d6"
-OPEN = "a4 d5 g5 a5 d6"
-for bar, what in enumerate((D, D, E, F, C, G, A, OPEN, OPEN, D, E, F, C, G, "g4 c5 g5 a5 c6", D13, OPEN, OPEN, OPEN, E, OPEN, "g4 d5 e5 g5 c6", "b4 d5 g5 a5 b5", "c5 e5 g5 a5 e6", OPEN, "a4 c5 g5 a5 d6")):
-    if bar < 9:  # calm water
-        for i, k in enumerate("0123432"):
-            w.note(bar, what.split()[int(k)], 2.6, (.38 + .006 * bar) * (1.1 if i == 0 else 1), i)
-        continue
-    for i, k in enumerate("01232344323210"):
-        w.note(bar, what.split()[int(k)], 1.6, (.34 + .005 * bar) * (1.12 if i == 0 else 1), i / 2)
-for bar in range(26, 33):  # and calm again
-    for i, k in enumerate("0123210"):
-        w.note(bar, OPEN.split()[int(k)], 2.6, .40 - .015 * (bar - 26), i)
+# The left hand. Two, one and a half, one and a half, two: it goes up and comes back.
+d = t.part("left hand", "piano", level=-7, pedal=True, room=-15, hall=-10, spread=0, pan=0.12, low=28, fx=[width(0.35)])
+HAND = "d2 a2 f3 a2", "e2 b2 g3 b2", "f2 c3 a3 c3", "e2 c3 g3 c3", "g2 d3 b3 d3", "a2 e3 c4 e3", "d2 a2 f3 a2", "d2 a2 d3 a2"
+for bar in list(range(16)) + list(range(17, 34)):
+    i, v = (bar if bar < 16 else bar - 17 + 4 if bar < 21 else bar - 21) % 8, .44 if bar < 17 else .36 if bar < 21 else .52 if bar < 29 else .40
+    for j, ((beat, long), n) in enumerate(zip(((0, 2), (2, 1.5), (3.5, 1.5), (5, 2)), HAND[i].split())):
+        if j == 0 and 21 <= bar < 29 and n != "d2":  # deeper, now that the picture is whole
+            n = n.replace("2", "1")
+        if bar < 29 or j != 2:
+            d.note(bar, n, long, v if j == 0 else v * .78, beat)
+d.chord(16, "d2 a2", 6.5, .40, .12)
 
-b = t.part("sub", level=-5, warm=0.3, a=0.3, d=1.2, spread=0)
-b.roots(1, 9, 38, .40, long=.7).roots(9, 26, 38, .5, long=.85).roots(26, 33, 38, .42, long=.7)
-s = t.part("strings", level=-7, a=1.8, d=2.4, hall=-4, spread=0.4, mute=0.6)
-s.play(18, "d5+a5:7 d5+g5:7 e5+g5:7 e5+g5:7 d5+a5:7 e5+b5:7 d5+a5:7 e5+a5:7", v=(.42, .6, .4)).play(26, "d4+a4:14 c4+a4:14 d4+a4:21", v=(.34, .3))
-t.tail = 9
+# The water: the D in the middle, a fifth below it and a fifth above. Even this chord is its own mirror image, and it is there from the first to the last bar.
+o = t.part("water", "pad", level=-10, top=800, a=3.5, d=3.5, hall=-6, spread=0.3)
+for bar, bars, v in ((0, 4, .40), (4, 4, .44), (8, 4, .46), (12, 5, .48), (17, 4, .36), (21, 4, .50), (25, 4, .54), (29, 6, .42)):
+    o.play(bar, f"g3+d4+a4:{7 * bars}", v=v)
+
+# Voices across the water.
+v = t.part("voices", "choir", level=-7, singers=9, air=3.5, a=1.6, d=2.6, spread=0.3, hall=-3, sky=-6)
+v.play(21, "f4+a4:6.6 -:.4 g4+b4:6.6 -:.4 a4+c5:6.6 -:.4 g4+c5:6.6 -:.4 g4+b4:6.6 -:.4 g4+c5:6.6 -:.4 f4+a4:6.6 -:.4 g4+a4:6.6 -:.4", v=(.40, .62, .44))
+v.play(29, "a4:14 g4:14", v=(.40, .30))
+
+# Lights on the water, here and there. Only D, G and A, which are next to nothing in this scale.
+g = t.part("glints", "celesta", level=-10, hall=-6, echo=-9, spread=0.8, fx=[tone(("bell", 2350, -5, 1.5))])
+g.drops(0, 8, 3.4, 84, 95, .34, .5, 2).drops(8, 17, 2.6, 84, 95, .38, .5, 2).drops(17, 21, 5, 84, 95, .30, .5, 2).drops(21, 29, 2.0, 84, 95, .40, .5, 2).drops(29, 35, 3.4, 84, 95, .34, .5, 2)
+g.notes = [e for e in g.notes if e[1] % 12 in (2, 7, 9)]
+t.echo.update(beats=1.5, keep=0.4)
+t.tail = 10
