@@ -42,6 +42,7 @@ import { Quests } from './quests';
 import { Races } from './race';
 import { ramp } from './race/bumps';
 import { Sites } from './sites';
+import { Soundtrack } from './soundtrack';
 import { Tutorial } from './tutorial';
 import { VEHICLES, type Def } from './vehicles';
 
@@ -106,6 +107,8 @@ export class Game {
   readonly edge: Edge;
   readonly tutorial: Tutorial;
   readonly ambience: Ambience;
+  /** The songs, when they come, and which have been heard. */
+  readonly music: Soundtrack;
   /** People who will talk. */
   readonly locals: Locals;
   /** Courses, records and ghosts. */
@@ -209,6 +212,7 @@ export class Game {
     this.edge = new Edge(this);
     this.tutorial = new Tutorial(this);
     this.ambience = new Ambience(this);
+    this.music = new Soundtrack(this);
     this.progress.quiet = () => this.tutorial.running || !!this.act?.game; // news waits until a small game is over
     this.locals = new Locals(this);
     this.finder = new Finder(this);
