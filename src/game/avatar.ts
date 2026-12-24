@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { Motion } from '../anim/clips';
 import { Figure } from '../anim/figure';
 import { B, Body, type V3 } from '../anim/rig';
 import { J, type Part, PARTS } from '../anim/skin';
@@ -7,7 +8,11 @@ import type { Look } from '../core/save';
 
 export { ANKLE, HIP, stand, type Pose };
 export type Gait = 'stand' | 'air' | 'swim' | 'fly' | 'ride';
-export interface Extra { pose?: Pose; vy?: number; turn?: number; look?: number; slope?: number }
+export interface Extra {
+  /** For `ride`: the pose, or a recorded or keyed movement and the time in it. */
+  pose?: Pose; motion?: { motion: Motion; t: number; grip?: number } | null;
+  vy?: number; turn?: number; look?: number; slope?: number;
+}
 
 /** Drawn into the shadow map but not on screen, for first person. */
 const GHOST = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
@@ -26,7 +31,7 @@ export class Avatar {
   private phase = 0; private clock = Math.random() * 60;
   private hidden: 'none' | 'limbs' | 'all' = 'none';
   /** Fades from the way the body was before it began to do something else. */
-  private was = new Body(); private fade = 1; private over = 0.2; private doing = '';
+  private was = new Body(); private fade = 1; private over = 0.2; private doing: unknown = '';
   private flaps = new Float32Array(6); private grips = new Float32Array([0.25, 0.25]); private points = new Float32Array(2);
   private blink = 2;
 
@@ -69,16 +74,24 @@ export class Avatar {
   /** Move toward the pose for what the player is doing. */
   update(dt: number, gait: Gait, speed: number, extra: Extra = {}) {
     this.clock += dt;
+    const m = extra.motion;
+    if (m) {
+      this.turnTo(m.motion);
+      m.motion.sample(m.t, this.body); this.body.solve();
+      const g = this.now; g.grip = this.both; this.both[0] = this.both[1] = m.grip ?? 0.35; g.point = g.bar = g.palm = undefined;
+      this.blended(dt); this.display(dt);
+      return;
+    }
     let p: Pose, rate = 16;
     if (gait === 'ride') { p = extra.pose!; rate = 22; } else { p = this.gait(dt, gait, speed, extra); rate = this.rate; }
     if (this.carrying && gait !== 'ride') p = { ...p, hands: this.carrying };
-    // Something else than before: the limbs find their way instead of jumping.
-    const kind = `${gait === 'ride' ? 'ride' : 'walk'}${signature(p)}`;
-    if (kind !== this.doing) { if (this.doing) this.change(0.2); this.doing = kind; }
-    ease(this.now, p, 1 - exp(-rate * dt));
+    const other = this.turnTo(`${gait === 'ride' ? 'ride' : 'walk'}${signature(p)}`);
+    ease(this.now, p, other ? 1 : 1 - exp(-rate * dt));
     this.solve(dt);
   }
-  private rate = 16;
+  private rate = 16; private both: [number, number] = [0.35, 0.35];
+  /** Doing something else than before? Then the limbs find their way instead of jumping. */
+  private turnTo(what: unknown) { if (what === this.doing) return false; if (this.doing) this.change(typeof what === 'string' ? 0.22 : 0.28); this.doing = what; return true; }
 
   /** Let the body find its way from where it is now to whatever comes next, in this many seconds. */
   change(seconds: number) { this.was.copy(this.body); this.fade = 0; this.over = seconds; }

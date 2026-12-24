@@ -216,6 +216,64 @@ const toss: Doing = (s, _t, _ph, v) => {
   s.hand(0, x + 0.5 * sin(a), y - 0.5 * cos(a), 0.21).hand(1, 0.12 + 0.1 * go - 0.1 * k * (1 - r), 0.93, -0.27 - 0.05 * go); p.grip[0] = c < 0.6 ? 0.55 : 0.12; s.palm(0, sin(a + 1.2), -cos(a + 1.2) * 1 + 0.2, -0.35);
 };
 
+// ----------------------------------------------------- gestures of the player --
+const inout = (t: number, up: number, end: number, down: number) => ease(0, up, t) * (1 - ease(end, end + down, t));
+
+/** Shoulders up, palms up, head to one side. */
+export const shrug: Doing = (s, t) => {
+  const p = s.p, k = inout(t, 0.3, 1.5, 0.45), q = k * (1 + 0.18 * sin(clamp((t - 0.35) / 0.5) * PI));
+  p.shrug[0][0] = p.shrug[1][0] = 0.42 * q; p.shrug[0][1] = p.shrug[1][1] = 0.1 * k; p.tilt = 0.17 * k; p.face = -0.08 * k; p.look = 0.1 - 0.16 * k; p.lean = 0.02 - 0.05 * k; p.hip[1] -= 0.006 * k; p.knee[0] = 0.06 * k;
+  for (const i of [0, 1] as const) { const z = i ? -1 : 1; s.hand(i, mix(0.05, 0.2, k), mix(0.865, 1.07 + 0.03 * q, k), z * mix(0.265, 0.43, k)).palm(i, mix(-0.3, -0.1, k), k * 1.3, z * mix(-0.8, 0.12, k)).tips(i, mix(0.1, 0.62, k), mix(-1, 0.05, k), z * mix(0, 0.75, k)).bend(i, -0.55, -1, z * 0.12); }
+  p.grip[0] = p.grip[1] = 0.27 - 0.17 * k;
+};
+
+/** Both arms, and then everything at once. */
+export const flex: Doing = (s, t) => {
+  const p = s.p, a = inout(t, 0.4, 1.55, 0.35), b = ease(1.6, 2.0, t) * (1 - ease(3.0, 3.4, t)), q = 0.02 * sin(t * 9), k = max(a, b);
+  p.lean = -0.07 * a + 0.24 * b; p.twist = 0.3 * a - 0.12 * b; p.hips[0] = -0.12 * a; p.chest[1] = -0.1 * a + 0.08 * b; p.face = -0.2 * a; p.look = -0.12 * a + 0.1 * b; p.hip[1] -= 0.045 * b + 0.01 * a; p.shrug[0][0] = p.shrug[1][0] = 0.12 * b; p.shrug[0][1] = p.shrug[1][1] = 0.22 * b;
+  s.foot(0, 0.03 + 0.12 * b, ANKLE, 0.15, 0, 0.12).foot(1, -0.05, ANKLE, -0.17, 0, 0.12);
+  for (const i of [0, 1] as const) {
+    const z = i ? -1 : 1;
+    s.hand(i, 0.05 + 0.02 * a + 0.24 * b, 0.865 + (0.77 + q) * a + (0.24 + q) * b, z * (0.265 + 0.1 * a - 0.15 * b)).bend(i, -0.55 * (1 - k) + 0.05 * a - 0.1 * b, -0.6 * (1 - k) - 0.12 * a, z * (0.2 + 0.9 * k));
+    if (a > 0.3) s.tips(i, 0, 0.35, -z).palm(i, -0.35, -0.5, -z * 0.2); else if (b > 0.3) s.palm(i, -0.6, 0, -z).tips(i, 0.6, -0.4, -z * 0.8);
+  }
+  p.grip[0] = p.grip[1] = 0.27 + 0.73 * k;
+};
+
+/** Arms like a W, up to a V and back. */
+export const double_u: Doing = (s, t) => {
+  const p = s.p, k = inout(t, 0.35, 3.1, 0.5), v = 0.5 - 0.5 * cos(clamp((t - 0.5) / 2.6) * PI * 6), b = abs(sin(t * 3.6));
+  p.lean = -0.06 * k; p.look = 0.05 - 0.3 * k; p.hip[1] += 0.008 * k - 0.03 * k * (1 - v); s.foot(0, 0.02, ANKLE + 0.045 * v * k, 0.14, -0.4 * v * k).foot(1, -0.02, ANKLE + 0.045 * v * k, -0.14, -0.4 * v * k); p.hip[1] += 0.04 * v * k; p.tilt = 0.05 * (b - 0.5) * k;
+  for (const i of [0, 1] as const) { const z = i ? -1 : 1; s.hand(i, 0.05 - 0.01 * k, mix(0.865, mix(1.44, 1.78, v), k), z * mix(0.265, mix(0.52, 0.5, v), k)).bend(i, -0.3, -1, z * 0.35).palm(i, 1, 0, -z * 0.15).tips(i, 0, 1, z * 0.35); }
+  p.grip[0] = p.grip[1] = 0.27 - 0.2 * k;
+};
+
+/** Down on all fours, and what one says there. */
+export const goat: Doing = (s, t) => {
+  const p = s.p, k = ease(0, 0.6, t), b = max(0, sin(t * 2.6)) * k, w = sin(t * 1.3) * k, tap = max(0, sin(t * 5.2)) * (sin(t * 0.8) > 0.2 ? k : 0);
+  s.hip(-0.32 * k, mix(HIP, 0.56, k), 0.02 * w); p.lean = 1.45 * k; p.hips[1] = 0.35 * k; p.spine[1] = 0.05 * k; p.look = 0.06 - 1.28 * k + 0.75 * (1 - b) * k * 0.6; p.face = 0.35 * w; p.hips[0] = 0.08 * w;
+  s.foot(0, -0.2 * k, ANKLE + 0.02 * k, 0.12, -0.2 * k).foot(1, -0.34 * k, ANKLE + 0.02 * k, -0.12, -0.2 * k);
+  s.hand(0, mix(0.05, 0.2, k), mix(0.865, 0.07, k) + 0.08 * tap, 0.17).hand(1, mix(0.05, 0.15, k), mix(0.865, 0.07, k), -0.17).bend(0, mix(-1, 0.2, k), mix(-0.5, 0.2, k), 0.8).bend(1, mix(-1, 0.2, k), mix(-0.5, 0.2, k), -0.8);
+  if (k > 0.5) { s.tips(0, 1, -0.45 - 0.7 * tap, 0.1).tips(1, 1, -0.45, -0.1); p.grip[0] = p.grip[1] = 0.12; }
+};
+
+/** Sitting down on the ground: a hand goes back first. */
+const DOWN = [
+  // time, hips x y z, lean, right hand, left hand, right foot, left foot, toes r l, look
+  [0.0, 0, 0.9, 0, 0.02, 0.05, 0.865, 0.265, 0.05, 0.865, -0.265, 0.01, 0.075, 0.105, -0.015, 0.075, -0.105, 0, 0, 0.1],
+  [0.3, -0.1, 0.7, 0.01, 0.5, 0.12, 0.62, 0.3, 0.3, 0.66, -0.24, 0.02, 0.075, 0.115, 0.03, 0.075, -0.115, 0, 0, 0.3],
+  [0.62, -0.24, 0.35, 0.03, 0.34, -0.36, 0.16, 0.3, 0.32, 0.48, -0.2, 0.06, 0.1, 0.13, 0.1, 0.09, -0.13, -0.3, -0.2, 0.2],
+  [0.86, -0.26, 0.135, 0.01, -0.02, -0.44, 0.07, 0.25, 0.16, 0.42, -0.2, 0.22, 0.09, 0.13, 0.3, 0.08, -0.14, 0.1, 0.2, 0.1],
+  [1.25, -0.24, 0.125, 0, -0.2, -0.53, 0.07, 0.2, 0.17, 0.5, -0.11, 0.42, 0.075, 0.16, 0.2, 0.075, -0.13, 0.25, 0, 0.0],
+];
+const KD: number[] = [];
+export const sitDown: Doing = (s, t, ph) => {
+  const k = keyed(DOWN, min(t, 1.25), KD), p = s.p, still = ease(1, 1.6, t), a = drift(t * 0.5, ph) * still;
+  s.hip(k[1], k[2], k[3]); p.lean = k[4] + 0.03 * a; p.look = k[19] + 0.06 * drift(t * 0.4, 0.4) * still; p.face = 0.3 * a; p.chest[1] = 0.1 * still;
+  s.hand(0, k[5], k[6], k[7]).hand(1, k[8], k[9], k[10]).foot(0, k[11], k[12], k[13], k[17], 0.12 * still).foot(1, k[14], k[15], k[16], k[18], 0.05);
+  if (t > 0.5) { s.palm(0, 0, -1, 0).tips(0, -0.8, 0, 0.6).bend(0, -1, 0.1, 0.55); p.grip[0] = 0.08; }
+};
+
 /** V1's way of walking, in the frame of the new body. `v` in metres per second, `ph` the place in the stride. */
 export function amble(s: Sketch, ph: number, v: number) {
   const p = s.p, run = clamp((v - 2.2) / 1.6), stride = 0.62 + v * 0.19, plant = 0.62 - 0.27 * run, foot = (i: 0 | 1, f: number) => {

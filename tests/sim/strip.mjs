@@ -8,6 +8,8 @@ import * as avatar from '../../src/game/avatar';
 import { EMOTES } from '../../src/game/emotes';
 import { VEHICLES } from '../../src/game/vehicles';
 import { Figure } from '../../src/anim/figure';
+import { clip, clipNames, ready } from '../../src/anim/clips';
+import { fingers } from '../../src/anim/solve';
 import { doll } from './doll.mjs';
 import { Canvas, seen, SIDES, triangles } from './draw.mjs';
 import { filmed, MODES } from './folk.mjs';
@@ -44,7 +46,7 @@ Object.assign(globalThis, { THREE, stand: avatar.stand, HIP: avatar.HIP, ANKLE: 
 
 let sim = null, SCENES = null;
 const kinds = {
-  emote(id) { const e = of(EMOTES, id, 'gesture'); let q = 0; return solo(`emote:${id}`, e.length ?? 3, (A, dt, t) => { if (!q++) A.snap(avatar.stand()); A.update(dt, 'ride', 0, { pose: e.pose(t) }); }); },
+  async emote(s) { await ready; const [id, n = '0'] = s.split('#'), e = of(EMOTES, id, 'gesture'), m = e.motion?.(Number(n)); let q = 0; return solo(`emote:${s}`, (e.length ?? 3) + 0.3, (A, dt, t) => { if (!q++) for (let i = 0; i < 40; i++) A.update(1 / FPS, 'stand', 0); if (e.length && t > e.length) A.update(dt, 'stand', 0); else A.update(dt, 'ride', 0, m ? { motion: { motion: m.motion, t: t + (m.from ?? 0) } } : { pose: e.pose(t) }); }); },
   gait(s) { const [g, v = '0'] = s.split('@'), V = Number(v); const q = solo(`gait:${s}`, g === 'stand' && V > 0.3 ? 1.2 : 2, (A, dt) => A.update(dt, g, g === 'air' ? 0 : V, { vy: g === 'air' ? V : 0 }), g === 'stand' ? V : 0); for (let i = 0; i < 90; i++) q.step(1 / FPS); q.go = 0; return q; },
   seat(id) { const d = of(VEHICLES.filter((v) => v.seat), id, 'seat'); const q = solo(`seat:${id}`, 1, (A, dt) => A.update(dt, 'ride', 0, { pose: d.seat })); for (let i = 0; i < 60; i++) q.step(1 / FPS); return q; },
   pose(s) { const v = (0, eval)(`(${s})`), f = typeof v === 'function' ? v : () => v; return solo('pose', 2, (A, dt, t) => A.snap(f(t))); },
@@ -69,7 +71,13 @@ const kinds = {
     };
   },
   async scene(id) { SCENES ??= (await import('./scenes.mjs')).SCENES; const q = SCENES[id]; if (!q) { console.log(`No scene called ${id}. There are: ${Object.keys(SCENES).join(', ')}`); process.exit(1); } return kinds.game(q, `scene:${id}`); },
-  clip() { console.log('There is no src/anim/clips.ts yet. Use body: with --with.'); process.exit(1); },
+  async clip(name) {
+    await ready;
+    const c = clip(of(clipNames(), name, 'clip')), b = new Body(), F = new Figure(), w = [0, 0, 0];
+    F.dress(look);
+    let t = 0;
+    return { name: `clip:${name} ${c.length.toFixed(1)} s${c.loop ? ', loop' : ''}${c.speed ? `, ${c.speed.toFixed(1)} m/s` : ''}`, length: c.speed ? c.length * 1.5 : c.length, go: 0, step(dt) { t += dt; if (c.speed) this.go = c.speed * t; else { c.root(t, w); this.go = w[0]; } }, shot() { c.sample(t, b); b.solve(); for (const i of [0, 1]) fingers(F.bend, i, c.runs ? 0.6 : 0.3); F.set(b); return { T: triangles(F.root), J: bones(b) }; } };
+  },
 };
 // ---- angles ----
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], deg = 180 / Math.PI, between = (a, b) => Math.acos(Math.max(-1, Math.min(1, (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (Math.hypot(...a) * Math.hypot(...b) || 1)))) * deg, turned = (a) => Math.atan2(a[0], a[2]) * deg;
@@ -88,8 +96,8 @@ for (const c of curves) if (!ANGLES[c]) { console.log(`No curve called ${c}. The
 /** Everything that waits is in here: the game is loaded only when it is needed, and it could not be while this file is still waiting. */
 async function main() {
   if (opt.sheet) {
-    const all = { gestures: () => EMOTES.map((e) => `emote:${e.id}`), modes: () => MODES.map((m) => `mode:${m}`), gaits: () => ['stand@0', 'stand@0.8', 'stand@1.4', 'stand@2.4', 'stand@3.6', 'stand@5', 'stand@9', 'air@5', 'air@-5', 'swim@0', 'swim@2.4', 'fly@0', 'fly@17', 'fly@30'].map((g) => `gait:${g}`), seats: () => VEHICLES.filter((v) => v.seat).map((v) => `seat:${v.id}`), scenes: async () => Object.keys((await import('./scenes.mjs')).SCENES).map((q) => `scene:${q}`) }[opt.sheet];
-    if (!all) { console.log('--sheet gestures, modes, gaits, seats or scenes'); process.exit(1); }
+    const all = { gestures: () => EMOTES.map((e) => `emote:${e.id}`), modes: () => MODES.map((m) => `mode:${m}`), gaits: () => ['stand@0', 'stand@0.8', 'stand@1.4', 'stand@2.4', 'stand@3.6', 'stand@5', 'stand@9', 'air@5', 'air@-5', 'swim@0', 'swim@2.4', 'fly@0', 'fly@17', 'fly@30'].map((g) => `gait:${g}`), clips: async () => (await ready, clipNames().map((n) => `clip:${n}`)), seats: () => VEHICLES.filter((v) => v.seat).map((v) => `seat:${v.id}`), scenes: async () => Object.keys((await import('./scenes.mjs')).SCENES).map((q) => `scene:${q}`) }[opt.sheet];
+    if (!all) { console.log('--sheet gestures, modes, gaits, clips, seats or scenes'); process.exit(1); }
     list.push(...(await all()));
   }
 
