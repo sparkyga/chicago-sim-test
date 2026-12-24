@@ -3,6 +3,7 @@ import { Builder } from '../../game/builder';
 import { M } from '../../game/art';
 import type { Game } from '../../game/game';
 import { WEAR } from '../../render/people';
+import { DOING, Sketch } from '../../anim/modes';
 import { table } from './odds';
 import { waterAt } from './water';
 import { outside } from '../fishing';
@@ -23,9 +24,20 @@ const aware = (line: string | ((g: Game) => string)) => (g: Game) => {
   return typeof line === 'string' ? line : line(g);
 };
 
+const S = new Sketch();
+/** Patience: both elbows on the knees, the rod in the right hand. */
+const waiting = (t: number) => {
+  S.rest(); DOING.sit(S, t, 0.021, 0);
+  const p = S.p, b = 0.004 * Math.sin(t * 1.6);
+  S.hip(0, 0.49, 0); p.lean = 0.2; p.look = 0.02 + 0.03 * Math.sin(t * 0.37); p.face = 0.05 * Math.sin(t * 0.23);
+  S.foot(0, 0.4, 0.075, 0.17, 0, 0.15).foot(1, 0.36, 0.075, -0.19, 0, 0.2);
+  S.hand(0, 0.37, 0.645 + b, 0.215).bar(0, 0.93, 0.36, 0); p.grip[0] = 0.95; S.hand(1, 0.33, 0.61 + b, -0.13).palm(1, 0, -1, 0).tips(1, 1, -0.1, 0.35); p.grip[1] = 0.3;
+  return p;
+};
+
 export function oldAngler(g: Game) {
   g.locals.add({
-    id: 'casimir', name: 'Casimir', job: 'angler', x: AT.x, z: AT.z, yaw: AT.yaw, mode: 'sit',
+    id: 'casimir', name: 'Casimir', job: 'angler', x: AT.x, z: AT.z, yaw: AT.yaw, mode: 'sit', pose: waiting,
     folk: { skin: 0xd9a984, hair: 0xb9b6b0, top: 0x6b6f5e, low: 0x4d4a42, accent: 0x5a5444, wear: WEAR.cap | WEAR.vest },
     lines: [
       'Wait until the bobber goes all the way under. Before that it is only a goby reading the menu.',
