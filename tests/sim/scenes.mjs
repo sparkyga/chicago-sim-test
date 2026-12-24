@@ -79,6 +79,12 @@ const icing = (length, prep, each) => async (s) => {
   return { length, at: () => at, with: () => [s.game.avatar.root, plain(F.fish), F.fall?.o, ...s.game.sites.live.get('icefield').root.children.slice(0, 3)].filter((o) => o?.visible), each: (t) => each?.(t, h) };
 };
 /** Look around x, z for the place where something is on offer, and take it. */
+/** Scenes in which the player stays free to go. */
+export const FREE = new Set(['parade', 'parademark', 'paradetalk', 'paradelake', 'paradehome']);
+/** In front of the band at its corner, and off with it. */
+async function band(s, go = true) { const R = s.game.parade; await fresh(s, 1157, -611.4, -Math.PI / 2); delete s.store.data.quests.parade; s.run(0.5); if (!go) return; s.player.x = 1156.8; s.player.z = -611.4; s.player.yaw = -1.5; s.run(2.4); keys(s, ['KeyW']); s.run(5); if (R.state !== 'follow') throw new Error('they do not follow'); }
+/** At the lake, with the band in its half circle. */
+async function concert(s) { const R = s.game.parade; await fresh(s, 1650, -790); delete s.store.data.quests.parade; s.run(0.5); R.make({ x: 1652, z: -776, yaw: 3, sign: -1 }); s.run(0.2); R.begin(); s.player.x = 1654; s.player.z = -799; s.run(0.2); R.arrive(); }
 export async function take(s, label, x, z, { r = 3, y, answer } = {}) {
   await fresh(s, x, z, 0, y);
   const P = s.player, offered = () => s.game.prompts.current?.label ?? '', seen = new Set();
@@ -390,6 +396,10 @@ export const SCENES = {
   /** On a bale in the dairy barn at night, eyes shut in the middle of a talk. */
   async moo(s) { s.conditions.time = new Date('2026-07-10T23:00:00-05:00'); await s.go(1358.3, 266.5); s.run(2); const f = 5.8; await fresh(s, 1358.2, 263.9, 0, f + 0.3); s.run(0.4); if (s.game.prompts.current?.label === 'Slide the door open') { s.tap('KeyE'); s.run(1.6); } await take(s, 'Sit down', 1357.6, 257.2, { y: f + 0.3 }); s.input.set('Space', true); s.run(6); return { length: 2 }; },
 /** The concert of the seventeen sea lions, some seconds into the song; and the gesture that one gets for it. */
+  /** On the step at Roscoe Street, in the middle of the dance, and when the cat comes. */
+  async wedding(s) { Object.assign(s.store.data.counts, { 'ext:coin': 1, 'wedding:due': 0, 'wedding:read': 1, 'wedding:at': 0 }); delete s.store.data.quests.wedding; s.conditions.time = new Date('2026-06-21T23:30:00-05:00'); await take(s, 'Sit down on the step', -2227.0, -2591.7, { r: 1 }); s.game.wedding.t = 80; s.run(1, null, 1 / 30); return { length: 4 }; },
+  async weddingcat(s) { await SCENES.wedding(s); s.game.wedding.t = 101; s.run(1, null, 1 / 30); return { length: 4 }; },
+  async weddingcard(s) { Object.assign(s.store.data.counts, { 'ext:coin': 1, 'wedding:due': 0 }); delete s.store.data.counts['wedding:read']; delete s.store.data.quests.wedding; s.conditions.time = new Date('2026-06-21T23:30:00-05:00'); await take(s, 'Open the tiny envelope', -2229, -2589.6, { r: 1 }); return { length: 2 }; },
   async sealions(s) { for (let i = 1; i <= 17; i++) s.store.data.counts[`lion:${i}`] = 1; delete s.store.data.quests.seventeen; await s.go(1700, 1300); s.run(0.4); await s.go(1294.5, -184.2, Math.PI); s.run(0.4); if (s.game.prompts.current?.label !== 'Listen') throw new Error(`no concert: ${s.game.prompts.current?.label}`); s.tap('KeyE'); s.run(5); return { length: 4 }; },
   async ork(s) { await fresh(s, 1246, -1500, 0.4); s.store.data.quests.seventeen = 1; s.game.gesture(EMOTES.findIndex((e) => e.id === 'ork')); s.run(1 / 60); return { length: 2.4 }; },
   async bottle(s) { await s.go(2146, 601); s.run(4.5); await take(s, 'Pick up the bottle', 2151, 601, { r: 2 }); return { length: 2.5 }; },
@@ -453,6 +463,10 @@ export const SCENES = {
   async cinema(s) { await take(s, 'Buy a ticket', HOUSE.x + BOOTH.x, HOUSE.z + BOOTH.z, { y: HOUSE.y, r: 3 }).catch(() => { /* has one */ }); s.run(25); await pause(20); await take(s, 'Take a seat', HOUSE.x + MID, HOUSE.z + 18, { y: HOUSE.y, r: 2.5 }); s.run(1); return { length: 2 }; },
   async milk(s) { await fresh(s, 1358, 262); s.run(1); await take(s, 'Milk the cow', 1358.7, 252.6, { y: 6.1, r: 2.5 }); s.run(0.8); return { length: 1.6, each(t) { s.input.set('KeyA', t % 0.8 < 0.1); s.input.set('KeyD', t % 0.8 > 0.4 && t % 0.8 < 0.5); } }; },
   async carousel(s) { await take(s, 'Ride the', CAROUSEL.x, CAROUSEL.z, { y: CAROUSEL.y + 0.5, r: 8.5 }); s.run(2); return { length: 1.5 }; },
+  // The band that waits at the light on Fullerton, on its way, in a ring, at the lake, and on its way home.
+  async paradewait(s) { await band(s, false); return { length: 3 }; }, async parade(s) { await band(s); return { length: 3 }; }, async parademark(s) { await band(s); s.input.clear(); s.run(2.5); return { length: 3 }; },
+  async paradetalk(s) { await concert(s); s.run(6); return { length: 3 }; },
+  async paradelake(s) { await concert(s); s.run(22); return { length: 4 }; }, async paradehome(s) { await concert(s); for (let i = 0; i < 80 && s.game.parade.state !== 'home'; i++) s.run(1); s.run(4); return { length: 4 }; },
   // Begun and played for a moment, for the suites that break things off.
   async ninth(s) { await take(s, 'The ninth', 536, -3847, { r: 2 }); s.run(3); return { length: 2 }; },
   async upperdeck(s) { const [x, z] = at(PLATFORM.k, 0.5); await take(s, 'Ten balls at the flags', x, z, { y: PLATFORM.y + 0.1, r: 2 }); s.run(3); return { length: 2 }; },
