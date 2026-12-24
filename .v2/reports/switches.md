@@ -30,14 +30,28 @@ All five are in and on the game object: `g.spell` and `g.truth`, `g.patch`, `g.h
 
 ## Measured
 
-RESULTS
+- Ordinary pictures (`same.cjs`, before the last merges): 11 of 12 places are the same pixel for pixel as in the version I began with. The view over the city from 300 m differs in 55 pixels; two runs of the old version differ there in 262.
+- Hold: two pictures five seconds apart, camera fixed, differ in 0 pixels in a snowfall, in rain at a crossing, on the beach and at the place with pigeons. Without it 3,000 to 137,000 pixels change there in one second.
+- Cost with nothing turned on: a frame drawn in software took 765 ms before and 749 ms after (middle of 7, noise is larger than the difference). An earlier run on a busy machine said 1,218 and 1,366. The largest shader has 9 samplers instead of 8 and 152 uniforms instead of 133. No pass was added. Shader instructions were not counted: there is no graphics card here.
+- Spell from noon in January to ten past eight in July in four seconds: the sun moves by 0.45 degrees a frame at most.
+- `switches` 79 of 79. Browser: shaders, exteriors, stream, phone, gpu, live, sound, green pass; animals passes alone (one time limit failed once on the busy machine).
+- All 126 headless suites ran once. `benches`, `free` (with the seed that was drawn) and `green` fail, and in the browser `terrain`, `street` and `trains`: each fails in the same checks on the common branch without this work (ed4bba0a).
+- `stations` fails now and then: "pedestrians get past the fronts", always walk 3196 at Diversey. 5 of 18 runs here, 2 of 27 on the common branch, seeds and order of the runs differed. I found nothing in this work that touches it while nothing is held, but the numbers are not equal, so somebody should look at that walk.
 
 ## Weak spots
 
 - A small game that begins while a patch lies on its ground does not know: `U.uSnow` in code is still that of the whole city (courts, ball games, seasonal dress of people). Only steps, tires, skids, the depth of snow and the crickets go by the place.
 - The first time a patch reaches a tree, the trees get other shaders. How long a real graphics card takes for that is not known. Set a small patch before the show begins, but under a crown, or the change comes with the show.
 - While a patch reaches a tree, all trees near the player are drawn with leaves and twigs, which costs more triangles.
+- At the edge of a patch a bare tree can carry single clumps of leaves that seem to float, because its twigs are left out inside.
 - Plants at the very edge sink into the ground instead of being cut.
 - A roof higher than 14 m counts as 14 m: towers inside a wide patch turn as a whole.
 - A second spell in the middle of a fade lets the moon jump.
 - `light` changes `atmosphere.ts` and `stage.ts` too: a trial merge has a conflict in both. In `stage.ts` keep `still`; in `atmosphere.ts` keep `turning`, `plants`, `se.fallen`, `se.bloom`, `se.ice` and `uBlown`.
+
+## Not done as asked
+
+- The patch that walks with somebody through Old Town was only tested headless, not photographed; the still one there was. The pictures of the spell are nine moments of one fade.
+- Shows of others that turn on a switch are not in `meet-shows` yet. That belongs to each show.
+
+Pictures: `switches-spell.jpg`, `switches-patch.jpg` (from the air at 60 m, r 3 in the street, Old Town), `switches-lamps.jpg` (red lamps from the ground and the air; below, every window awake).
