@@ -1,5 +1,5 @@
 import { COAT, Model, shade, type Ring, type Skin, type V3 } from './rig';
-import { ears, hide, legs, row, sat, sized, spike, wide, type Breed, type Frame, type V2 } from './parts';
+import { ears, hide, legs, row, sat, shut, sized, spike, wide, type Breed, type Frame, type V2 } from './parts';
 
 export function giraffe(fine = 1): Breed {
   const m = new Model(fine), F: Frame = { legs: [], tall: 2.0, mid: [0, 2.2] }, cream = 0xe9d3a2, hoof = 0x4a3a2c, one = (): V2 => [0, 1];
@@ -130,6 +130,7 @@ export function cow(hex = 0xf4f0e8, spotted = true, fine = 1): Breed {
   m.loft('head', skull, 10, hex, coat, { paint: (x) => (x > 1.46 ? pink : hex) });
   m.loft('head', row([[1.435, 1.195, 0.095, 0.108], [1.51, 1.132, 0.116, 0.106], [1.555, 1.093, 0.086, 0.076], [1.572, 1.078, 0, 0]]), 9, pink);
   m.loft('jaw', row([[1.16, 1.29, 0.09, 0.08], [1.28, 1.19, 0.086, 0.075], [1.41, 1.09, 0.082, 0.055], [1.48, 1.045, 0.05, 0.032], [1.495, 1.035, 0, 0]]), 8, hex, COAT.FUR);
+  shut(m, 0.13);
   m.eyes('head', 1.23, 1.43, wide(skull, 1.23, 1.43) - 0.004, 0.028);
   ears(m, 'head', [1.1, 1.47, 0.115], [1.05, 1.43, 0.35], 0.078, spotted ? 0x2a2523 : hex, pink, 0.6);
   legs(m, F, [0.5, 0.92], [0.52, 0.48], [0.5, 0.1], 0.195, [[0.1, 0.19], [0.08, 0.115], [0.06, 0.066], [0.044, 0.048], [0.05, 0.056]], { fore: true, hex, coat: COAT.FUR, foot: 'hoof', footHex: 0x3c332d, footR: 0.07 });

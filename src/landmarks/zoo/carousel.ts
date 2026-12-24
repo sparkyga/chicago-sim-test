@@ -147,7 +147,7 @@ interface Mount { model: Model; /** Height of the saddle above the animal's own 
 /** Cross-section of an animal's body at a distance along it. */
 function slice(m: Model, X: number) {
   let top = -1e9, low = 1e9, wide = 0;
-  const j = [m.id.body, m.id.chest], on = (i: number) => j.includes(m.rig[i * 3]) && j.includes(m.rig[i * 3 + 1]);
+  const j = [m.id.body, m.id.loin, m.id.chest], on = (i: number) => j.includes(m.rig[i * 3]) && j.includes(m.rig[i * 3 + 1]);
   for (let t = 0; t < m.idx.length; t += 3) for (let e = 0; e < 3; e++) {
     const a = m.idx[t + e], b = m.idx[t + ((e + 1) % 3)], xa = m.pos[a * 3], xb = m.pos[b * 3];
     if (xa < X === xb < X || !on(a) || !on(b)) continue;

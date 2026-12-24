@@ -185,7 +185,12 @@ export class Beast {
   puppet: Puppet | null = null;
   constructor(readonly model: Model, readonly first: number) {}
   /** Write the matrix of every joint into the texture. */
-  write(T: Float32Array) { if (this.puppet && this.size) this.puppet.write(T, this.first, PER, this.x, this.y, this.z); }
+  write(T: Float32Array) {
+    if (this.puppet) { if (this.size) this.puppet.write(T, this.first, PER, this.x, this.y, this.z); return; }
+    // Carved from one piece: every joint goes the same way.
+    const k = this.size, cp = Math.cos(this.pitch) * k, sp = Math.sin(this.pitch) * k, c = Math.cos(this.a), s = Math.sin(this.a), cr = Math.cos(this.roll), sr = Math.sin(this.roll);
+    for (let j = 0; j < this.model.joints.length; j++) { const o = at(this.first + j); T[o] = c * cp; T[o + 1] = s * sr * k - c * sp * cr; T[o + 2] = c * sp * sr + s * cr * k; T[o + 3] = this.x; T[o + 4] = sp; T[o + 5] = cp * cr; T[o + 6] = -cp * sr; T[o + 7] = this.y; T[o + 8] = -s * cp; T[o + 9] = s * sp * cr + c * sr * k; T[o + 10] = c * cr * k - s * sp * sr; T[o + 11] = this.z; }
+  }
 }
 /** Offset of a joint's matrix: three texels side by side. */
 const at = (i: number) => (Math.floor(i / PER) * PER * 3 + (i % PER) * 3) * 4;
