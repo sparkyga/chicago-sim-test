@@ -68,6 +68,14 @@ export function kiosk(g: Game) {
 - Positions that two modules share are in `src/landmarks/spots.ts`.
 - A place on the map goes into `src/game/places.ts`. Where a jump to it ends, and what the player looks at from there, goes into `FRONTS` in `src/landmarks/exteriors/fronts.ts`. The suite `fronts` checks that nothing stands in the way. For the pin of a quest or a game, `look: [x, z]` is what the player faces on arrival; the suite `visit` checks it.
 
+### Ground, plants, lamps outdoors
+
+- `repave(g, ring, { [C.LAWN]: C.PAVED }, looks)` in `src/landmarks/ground.ts` gives the ground inside an outline another class, cut along the outline. With `looks` only the picture changes, while steps and routes go on as before. `C.REDBRICK` and `C.YELLOWBRICK` (herringbone) exist only for that. `flood(…)` turns low ground into open water, for piers and breakwaters that the map fills in. Both are called while the module registers.
+- `g.world.lamps([[x, z], …], k)` makes lamps that a module puts up light the ground at night, as the mapped ones do.
+- `src/landmarks/exteriors/meadow.ts`: `new Meadow(x, y, z, seed, coarse)` collects reeds, grass, flowers, bedding plants (`mound`) and evergreens in one mesh. They sway, follow the seasons, and `coarse` is the version for further away. `Orchard` in `laflin.ts` makes small trees whose leaves come and go.
+- `Kit.cast` says how near the player has to be for a group in `exteriors/` to throw shadows. Each caster is drawn twice more, so lamps, curbs and signs set it to 0.
+- `bronze(place, breed, x, y, z, { act, a, pose })` in `src/landmarks/zoo/bronze.ts` casts an animal of the zoo as a statue.
+
 ### Surfaces
 
 `M` in `src/game/art.ts` is the last argument of drawing calls: BRICK, STONE, BOARDS, CONCRETE, TILE, IVY (follows the season), FABRIC, CHAINLINK (use `solid(S, true)`), CORRUGATED, LOUVER, CHECKER, POOL, FOLIAGE, SHINGLE, ROCK, MOWN; LAMP and SIGN glow at night, LIT is bright at any hour, GLASS is dark reflecting glass, GLOSS is shiny, SHOW is shiny too and stays readable at night, for what has to be seen from far away. `PANE` is the shared see-through glass material. `sign()`, `paint()` and `panel()` make lettering and artwork.
