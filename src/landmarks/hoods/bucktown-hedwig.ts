@@ -66,7 +66,7 @@ function towers(p: Place) {
       E.box(0.03, 9.2, 0, 0.1, 0.3, 8, TRIM, CUT, 'k'); const N = 10, P = (a: number, r: number, d: number) => [d, 5.4 + Math.sin(a) * r * 1.5, Math.cos(a) * r]; for (let j = 0; j < N; j++) { const a = (j / N) * Math.PI * 2, b = ((j + 1) / N) * Math.PI * 2, r = j % 2 ? 1.12 : 1; E.quad(P(a, r, 0.12), P(a, 0.72, 0.12), P(b, 0.72, 0.12), P(b, r, 0.12), TRIM, CUT); E.quad([0.04, 5.4, 0], [0.04, 5.4, 0], P(b, 0.74, 0.04), P(a, 0.74, 0.04), 0x8d9ba0, M.WINDOW); }
       // The storey above: piers at the corners, a window between two half columns under a gable, a small balustrade at its foot.
       for (const e of [1, -1]) { pilaster(E, e * 3.25, 1.3, 11.1, 20); E.cyl(0.28, e * 1.25, 13.2, 16.5, 0.2, 0.18, 8, TRIM, CUT); E.box(0.22, 16.62, e * 1.25, 0.5, 0.34, 0.56, TRIM, CUT, 'k'); }
-      lancet(E, 0, 13.2, 0, 1.5, 3.3, { trim: TRIM, ring: 0.2, glass: GLASS }); E.box(0.2, 16.95, 0, 0.5, 0.36, 3.3, TRIM, CUT, 'k'); gable(E, 0, 17.2, 0, 3.6, 1, 0.55); balusters(E, 0.3, -1.6, 1.6, 12.1, 1, TRIM, 0.4); E.box(0.28, 11.95, 0, 0.56, 0.3, 3.4, TRIM, CUT, 'k');
+      lancet(E, 0, 13.2, 0, 1.5, 3.3, { trim: TRIM, ring: 0.2, glass: GLASS }); E.box(0.2, 16.95, 0, 0.5, 0.36, 3.3, TRIM, CUT, 'k'); gable(E, 0, 17.2, 0, 3.6, 1, 0.55); balusters(E, 0.3, -1.6, 1.6, 12.1, 1, TRIM, 0.55); E.box(0.28, 11.95, 0, 0.56, 0.3, 3.4, TRIM, CUT, 'k');
       E.box(0.05, 20.2, 0, 0.3, 0.8, 7.9, TRIM, CUT, 'k');
     });
     D.box(x, 20.75, z, 8.5, 0.4, 8.5, TRIM, CUT); D.box(x, 21.2, z, 9.2, 0.6, 9.2, TRIM, CUT); D.box(x, 21.65, z, 8.2, 0.4, 8.2, TRIM, CUT, 'b');
@@ -95,7 +95,7 @@ function front(p: Place) {
   // Beam over the columns with the words cut in it, then the balcony.
   p.box(-0.6, top + 0.65, 0, 4.4, 1.3, W * 2 - 0.05, TRIM, CUT); D.box(-0.55, top + 1.45, 0, 4.9, 0.34, W * 2 + 0.3, TRIM, CUT); D.quad([X, top - 0.02, W], [X, top - 0.02, -W], [1.5, top - 0.02, -W], [1.5, top - 0.02, W], 0xb5ab98, CUT, true);
   p.board(9.4, 0.62, (c, w, h) => { box(c, 0, 0, w, h, '#d0c4a9'); write(c, 'D·O·M·SUB·INVOC·S·HEDWIGIS', w / 2 + 1, h / 2 + 1, w * 0.96, h * 0.66, '#efe6d0', { font: SERIF, weight: 700 }); write(c, 'D·O·M·SUB·INVOC·S·HEDWIGIS', w / 2, h / 2, w * 0.96, h * 0.66, '#7c715c', { font: SERIF, weight: 700 }); }, 1.63, top + 0.66, 0, { px: 60 });
-  balusters(D, 1.45, -W + 0.4, W - 0.4, top + 1.6, 1.15, TRIM, 0.6); for (const z of [5.9, 1.95, -1.95, -5.9]) D.box(1.45, top + 2.2, z, 0.6, 1.3, 0.7, TRIM, CUT, 'b'); p.fence(1.45, -W, 1.45, W, top + 1.6, top + 2.7);
+  balusters(D, 1.45, -W + 0.4, W - 0.4, top + 1.6, 1.15, TRIM, 0.75); for (const z of [5.9, 1.95, -1.95, -5.9]) D.box(1.45, top + 2.2, z, 0.6, 1.3, 0.7, TRIM, CUT, 'b'); p.fence(1.45, -W, 1.45, W, top + 1.6, top + 2.7);
   // Upper storey.
   p.box((U - 7) / 2, 15.2, 0, 7 + U, 10.5, W * 2, BRICK, B, 'tb'); p.frame(U, 0, 0, 0);
   lancet(D, 0, 11.7, 0, 2.5, 5.2, { trim: TRIM, ring: 0.34, d: 0.2, n: 7, glass: GLASS, lead: 0x8b9296 }); for (const s of [1, -1]) lancet(D, 0, 11.7, s * 3.95, 1.7, 4.4, { trim: TRIM, ring: 0.3, d: 0.2, n: 8, glass: GLASS, lead: 0x8b9296 });

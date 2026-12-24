@@ -38,7 +38,7 @@ export function strip(g: Game, ring: XZ[]) { g.world.clearing(ring.map(([x, z], 
 /** Glass with its frame and bars as flat strips. From afar the strips are left out first and dark glass stays. */
 function lights(S: Shape, x: number, y: number, z: number, w: number, h: number, cols: number, rows: number, frame: number, on: boolean) {
   const q = (a: number, b: number, c: number, d: number, e: number, color: number, m = 0) => S.quad([x + e, c, b], [x + e, c, a], [x + e, d, a], [x + e, d, b], color, m), r = w / 2; q(z - r, z + r, y, y + h, 0.025, 0x2c353b, on ? M.WINDOW : M.GLASS);
-  for (let i = 0; i <= cols; i++) { const u = z - r + (w * i) / cols, e = i % cols ? 0.075 : 0.05; q(u - e, u + e, y, y + h, 0.05, frame); } for (let i = 1; i <= rows; i++) { const v = y + (h * i) / rows; q(z - r, z + r, v - 0.045, v + 0.045, 0.055, frame); }
+  for (let i = 0; i <= cols; i++) { const u = z - r + (w * i) / cols, e = i % cols ? 0.075 : 0.05; q(u - e, u + e, y, y + h, 0.05, frame); } for (let i = 1; i < rows; i++) { const v = y + (h * i) / rows; q(z - r, z + r, v - 0.045, v + 0.045, 0.055, frame); }
 }
 /** An arch of brick over a window: a low curve, `w` wide. */
 function low(S: Shape, y: number, z: number, w: number, color: number, code: number) { const r = w * 0.72, a = Math.acos(w / 2 / r); arc(S, 0, y - Math.sin(a) * r, z, r, r + 0.34, 0.07, color, code, a, Math.PI - a, 6); }
@@ -52,13 +52,13 @@ export function fronts(k: Kit, ring: XZ[], y: number, o: Front, more?: (S: Shape
     const t = o.walls[i % o.walls.length]; if (l < 1.2) return;
     const lit = (n: number) => rnd(n * 7.3 + i * 3.1 + c[0]) > 0.62;
     if (base) { S.quad([0.07, -1, l / 2 + 0.07], [0.07, -1, -l / 2 - 0.07], [0.07, base, -l / 2 - 0.07], [0.07, base, l / 2 + 0.07], stone, ST); S.box(0.1, base + 0.06, 0, 0.2, 0.24, l + 0.2, o.trim, CUT, 'k'); }
-    for (const b of bands) S.box(0.06, b, 0, 0.12, 0.26, l + 0.12, o.trim, CUT, 'k');
+    for (const b of bands) S.box(0.06, b, 0, 0.12, 0.26, l + 0.12, o.trim, CUT, 'kb');
     S.box(0.02, o.top + 0.05, 0, 0.44, 0.22, l + 0.3, o.trim, CUT);
     if (t) {
       const cs = [...spell(t)], sum = cs.reduce((a, q) => a + UNIT[q], 0), e = l / sum; let u = l / 2; // the reader's left is +z
       cs.forEach((q, j) => {
         const w = UNIT[q] * e, z = u - w / 2, n = COUNT[q] ?? 0; u -= w;
-        if (o.pier && j && !(q === '.' && cs[j - 1] === '.')) { const [pw, pd, up] = o.pier, h = o.top + up; S.box(pd / 2, (base + h) / 2, z + w / 2, pd, h - base, pw, o.brick, B, 'kb'); S.box(pd / 2, h + 0.1, z + w / 2, pd + 0.2, 0.24, pw + 0.16, o.trim, CUT, 'k'); }
+        if (o.pier && j && !(q === '.' && cs[j - 1] === '.')) { const [pw, pd, up] = o.pier, h = o.top + up; S.box(pd / 2, (base + h) / 2, z + w / 2, pd, h - base, pw, o.brick, B, 'kbt'); S.box(pd / 2, h + 0.1, z + w / 2, pd + 0.2, 0.24, pw + 0.16, o.trim, CUT, 'kb'); }
         if (!n) return;
         const s = Math.min(sash, (w - 0.7 - gap * (n - 1)) / n), W = s * n + gap * (n - 1);
         for (let f = cellar && base > 1.2 ? -1 : 0; f < o.floors; f++) {
