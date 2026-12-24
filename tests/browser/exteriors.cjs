@@ -122,7 +122,9 @@ const { open, suite } = require('./lib.cjs');
 
   // Trees and flowers of a landmark follow the season: its red maple is bare in January, its street trees go when it goes.
   const year = await p.evaluate(async () => {
-    const S = sim.game.settings, size = () => { let n = 0; sim.stage.scene.children.find((o) => o.name === 'ext:rowhouses')?.traverse((m) => { n += m.geometry?.index?.count ?? 0; }); return n / 3; }, turn = async (q) => { S.season = q; sim.game.applySettings(); let least = 9; for (let i = 0; i < 12; i++) { sim.advance(0.1); sim.draw(); await new Promise((f) => setTimeout(f, 20)); least = Math.min(least, sim.stage.scene.children.filter((o) => o.name === 'ext:rowhouses').length); } return least; };
+    const S = sim.game.settings, roots = () => sim.stage.scene.children.filter((o) => o.name === 'ext:rowhouses'), size = () => { let n = 0; roots()[0]?.traverse((m) => { n += m.geometry?.index?.count ?? 0; }); return n / 3; };
+    /** Another season. Two pictures are enough to make it known; then it may take a moment until the houses are built again. */
+    const turn = async (q) => { S.season = q; sim.game.applySettings(); const old = roots()[0]; let least = 9; for (let i = 0; i < 16; i++) { if (i < 2) sim.draw(); sim.advance(0.1); await new Promise((f) => setTimeout(f, 20)); least = Math.min(least, roots().length); if (i > 2 && roots()[0] !== old) break; } return least; };
     const own = () => [...sim.world.grove.lots.keys()].filter((k) => k >= 1e6).length;
     await sim.teleport(1639, 1047.5); const a = await turn('summer'), full = size(), b = await turn('winter'), bare = size(); const c = await turn('summer'), again = size(), near = own();
     await sim.teleport(-2000, -2000); sim.advance(1); return { least: Math.min(a, b, c), full, bare, again, near, far: own() };

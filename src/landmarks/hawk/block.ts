@@ -1,7 +1,9 @@
+import { CABINS } from '../../render/bodies';
 import { U } from '../../render/materials';
 import { C } from '../../world/classes';
 import type { Post, Prism, Seg } from '../../world/collision';
 import { topAt, inPrism } from '../../world/collision';
+import { CARS } from '../../world/palette';
 import type { World } from '../../world/world';
 import { GRASS, SNOW, STREET, deflect, radius, type Ball, type Ground, type Surroundings } from '../baseball/flight';
 import { Park } from '../wrigley/game/park';
@@ -33,9 +35,10 @@ function asCar(p: Prism): Car | null {
   const r = p.rings[0];
   if (p.style !== -1 || r.length !== 8) return null;
   const l = hypot(r[0] - r[6], r[1] - r[7]) / 2, w = hypot(r[0] - r[2], r[1] - r[3]) / 2, h = p.z1 - p.z0 - 0.3, y = p.z0 + 0.3;
-  const box = h > 1.3 && h < 2.2, kind = box ? (h < 1.55 ? 0 : h > 1.9 ? 2 : 1) : [0.88, 1, 1.1].findIndex((v) => Math.abs(v - h) < 0.03);
-  if (l < 2.25 || l > 2.55 || w < 0.88 || w > 1 || kind < 0) return null;
-  return { x: (r[0] + r[4]) / 2, z: (r[1] + r[5]) / 2, hx: (r[0] - r[6]) / 2 / l, hz: (r[1] - r[7]) / 2 / l, l, w, y, top: box ? p.z1 : y + [1.43, 1.72, 2.05][kind], hood: box ? y + [0.92, 1.05, 1.15][kind] : p.z1, tail: kind === 0, solid: p, cabin: null };
+  // A body of render/bodies.ts, known by its length, width and the height of its belt. Delivery vans are too high to go over.
+  const t = CARS.findIndex(([L, half], i) => i < 5 && Math.abs(L / 2 - l) < 0.02 && Math.abs(half - w) < 0.015 && Math.abs(CABINS[i].belt - h) < 0.02), box = t < 0 && h > 1.3 && h < 2.2 && l > 2.25 && l < 2.55 && w > 0.88 && w < 1;
+  if (t < 0 && !box) return null;
+  return { x: (r[0] + r[4]) / 2, z: (r[1] + r[5]) / 2, hx: (r[0] - r[6]) / 2 / l, hz: (r[1] - r[7]) / 2 / l, l, w, y, top: box ? p.z1 : y + CABINS[t].roof, hood: box ? y + 0.95 : p.z1, tail: box || t === 0, solid: p, cabin: null };
 }
 
 /** How high a car is at a place: its roof, or the hood or the trunk. */

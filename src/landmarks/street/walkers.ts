@@ -45,8 +45,9 @@ export interface You { x: number; y: number; z: number; r: number }
 const p: [number, number] = [0, 0], q: [number, number] = [0, 0];
 const turnBy = (from: number, to: number) => { let d = (to - from) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; else if (d < -Math.PI) d += Math.PI * 2; return d; };
 
-/** Others whom walkers go round: animals and things that stand on a walk for a while. Whoever puts something in takes it out again. */
-export const IN_THE_WAY: { x: number; z: number }[] = [];
+/** Others whom walkers go round: animals and things that stand on a walk for a while. Whoever puts something in takes it out again.
+ *  Cars stop for those that move: `v` metres a second along `a`, as in Shape.at. */
+export const IN_THE_WAY: { x: number; z: number; y?: number; v?: number; a?: number }[] = [];
 
 /** People who walk the sidewalks, wait for the light, cross at corners and step around whoever is in the way; who go home and into shops,
  *  come out again, sit down on benches, wait for the bus and get on. */

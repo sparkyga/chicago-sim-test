@@ -4,6 +4,7 @@ back. Then the drops get fewer: it stops."""
 from studio import *
 
 t = Track("Rain Delay", bpm=54, key="Ab major", seed=54, where="", hour="", sky="rain storm:.5", doing="walk ride:.5 fish", line="The tarp is on the field")
+t.quality = 6
 t.breathe(8, 0.03)
 
 t.section("drops", 0)
@@ -33,7 +34,7 @@ while at < 37 * 4:
 v = t.part("vibes", level=0, motor=0.55, room=-14, hall=-6, pan=-0.12, pedal=True, spread=0.2)
 v.play(4, "-:1 g5:1.5 eb5:.5 c5 bb4:2.5 -:2 | -:1 ab5:1.5 eb5:.5 c5 g4:2.5 -:2 | -:1 f5:1.5 eb5:.5 c5 ab4:2.5 -:2 | -:1 f5:1.5 db5:.5 bb4 ab4:2.5 -:2".replace(" | ", " "), v=(.42, .5, .44))
 v.play(12, "-:1 g5:1.5 eb5:.5 c5 bb4:2.5 -:2 -:1 ab5:1.5 f5:.5 c5 ab4:1.5 c5:1 eb5 -:1 f5:1.5 db5:.5 bb4 ab4:2.5 -:2 -:1 bb4:1 db5 f5 ab5:3 -:1", v=(.46, .6, .5))
-v.play(20, "b5:3 g#5:1 f#5:3 -:1 | g#5:3 f#5:1 d#5:3 -:1 | b5:2 c#6:1 b5 g#5:3 -:1 | -:1 ab5:1.5 f5:.5 c5 f5:2.5 db5:1 -:1".replace(" | ", " "), v=(.5, .62, .5))
+v.play(20, "b5:3 g#5:1 f#5:3 -:1 | g#5:3 f#5:1 d#5:3 -:1 | g#5:2 b5:1 d#6 f#5:3 -:1 | -:1 ab5:1.5 f5:.5 c5 f5:2.5 db5:1 -:1".replace(" | ", " "), v=(.5, .62, .5))
 v.play(28, "-:1 g5:1.5 eb5:.5 c5 bb4:2.5 -:2 -:1 ab5:1.5 eb5:.5 c5 g4:2.5 -:2 -:1 f5:1.5 eb5:.5 c5:3 -:2 -:1 g5:1.5 eb5:3.5 -:2 -:1 f5:5 -:2", v=(.46, .4, .28))
 
 s = t.part("strings", level=-7, a=1.8, d=2.6, mute=0.35, hall=-6, spread=0.4, fx=[tape(wow=0.45, flutter=0.3, drive=0.2, age=0.1)])
