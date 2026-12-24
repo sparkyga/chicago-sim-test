@@ -1,9 +1,12 @@
 import * as THREE from 'three';
 import { groundMaterial, lambert } from '../../render/materials';
-import { ART } from './paint';
-import { HALL, R, Y } from './plan';
+import { cell, cells } from './paint';
+import { HALL, IN } from './plan';
 
-const VARY = { vHead: 'attribute vec4 pcol;\nvarying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;', vBegin: 'vCol = pcol;\nvOP = position;\nvON = normal;', fHead: 'varying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;\n' };
+const VARY = { vHead: 'attribute vec4 pcol;\nvarying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;\nvarying vec2 vTx;', vBegin: 'vCol = pcol;\nvOP = position;\nvON = normal;\nvTx = vec2(0.0);', fHead: 'varying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;\nvarying vec2 vTx;\n' };
+/** From this code on red and green of a vertex say where on its picture it lies, and blue says which picture. */
+const PICTURE = 40;
+const picture = (n: number) => ({ vHead: `${VARY.vHead}\nuniform vec4 uCell[${n}];`, vBegin: `${VARY.vBegin}\nif (pcol.a * 255.0 > ${PICTURE - 0.5}) { vec4 q = uCell[int(pcol.b * 255.0 + 0.5)]; vTx = q.xy + pcol.rg * q.zw; }` });
 
 /** Cut stone on round walls: the joints follow the curve. The shared stone pattern only works on flat ones. */
 export const ASHLAR = lambert({
@@ -24,167 +27,177 @@ export const ASHLAR = lambert({
 export const GRASS = groundMaterial();
 
 const f = (v: number) => v.toFixed(5);
-/** Light in the hall, the same for walls, floor and paintings: daylight through the skylight, the sun's own spot
- *  where it falls, and warm lamps hidden behind the two cornices. Points and normals are in the building's frame. */
+/** What the last byte of the colour means inside the hall. */
+export const H = {
+  /** Plaster and paint. */ PLAIN: 0, /** Coursed white marble. */ WALL: 1, GOLD: 2, FLOOR: 3, BRONZE: 4, /** White marble without joints. */ WHITE: 5, BLACK: 6, /** Dark red, or rose, by its colour. */ ROSSO: 7, VERDE: 8, /** Grey-green in long waves. */ CIPOLLINO: 9, /** Broken white in a dark net. */ BRECCIA: 10,
+  GLOW: 12, /** Glass round the sunburst. */ PALE: 13, CLOTH: 14,
+  /** Lit picture. */ ART: 40, MOSAIC: 41, /** Window: daylight comes through the picture. */ GLASS: 42, SUN: 43, /** Coffers. */ DOME: 44,
+} as const;
+
+/** Light in the hall. Daylight comes from the glass in the dome and the twelve windows, lamplight from behind the ring over the columns, from
+ *  spots over the statues and from the lanterns behind the arches. Points and directions are in the building's frame. */
 const LIGHT = /* glsl */ `
 uniform sampler2D uArt;
 uniform vec4 uLamp;
-const float OY = ${f(Y.eye)}, OR = ${f(R.eye)};
 vec3 inHall(vec3 d) { return vec3(d.x * ${f(Math.cos(HALL.a))} - d.z * ${f(Math.sin(HALL.a))}, d.y, d.x * ${f(Math.sin(HALL.a))} + d.z * ${f(Math.cos(HALL.a))}); }
-/** Share of the skylight a point can see past the cornices. */
-float eyeShare(vec3 p) {
-  float v = 1.0;
-  if (p.y < 17.7) { float t = (17.8 - p.y) / (OY - p.y); v = clamp(0.5 + (9.6 - length(p.xz) * (1.0 - t)) / (2.0 * OR * t), 0.0, 1.0); }
-  if (p.y < 27.7) { float t = (27.8 - p.y) / (OY - p.y); v = min(v, clamp(0.5 + (9.95 - length(p.xz) * (1.0 - t)) / (2.0 * OR * t), 0.0, 1.0)); }
-  return v;
-}
-float sunSpot(vec3 p, vec3 s) {
-  if (s.y < 0.06) return 0.0;
-  float k = 1.0 - smoothstep(OR * 0.93, OR * 1.0, length((p + s * ((OY - p.y) / s.y)).xz));
-  if (p.y < 17.7) k *= 1.0 - smoothstep(9.55, 9.65, length((p + s * ((17.8 - p.y) / s.y)).xz));
-  if (p.y < 27.7) k *= 1.0 - smoothstep(9.9, 10.0, length((p + s * ((27.8 - p.y) / s.y)).xz));
-  return k;
-}
+/** Angle of the nearest arch. */
+float archAt(float t) { float q = abs(t); return sign(t) * (q < 0.32725 ? 0.0 : q < 1.11265 ? 0.6544985 : q < 2.02895 ? 1.5707963 : q < 2.81435 ? 2.4870942 : 3.1415927); }
+/** Metres along the wall to the axis of the nearest niche. */
+float nicheAt(float t, float r) { float q = abs(t); return abs((q < 1.5707963 ? q : 3.1415927 - q) - 1.11265) * r; }
+/** Light of the sky through milky glass: hardly blue any more. */
+vec3 daylight() { vec3 d = uSkyMid * 0.72 + uSkyTop * 0.28; return mix(d, vec3(0.97, 1.0, 1.04) * dot(d, vec3(0.3, 0.5, 0.2)), 0.75); }
 vec3 hallLight(vec3 p, vec3 m) {
-  float r = length(p.xz), up = m.y, face = dot(m.xz, -p.xz) / max(r, 0.01);
-  vec3 d = vec3(0.0, OY, 0.0) - p;
-  float l = length(d);
-  d /= l;
-  vec3 sky = uSkyMid * 0.6 + uSkyTop * 0.5, sun = inHall(uSunDir);
-  vec3 L = sky * (eyeShare(p) * max(dot(m, d), 0.0) * max(d.y, 0.12) * pow(30.0 / l, 0.8) * 0.60 + 0.035);
-  L += uSunCol * (sunSpot(p, sun) * max(dot(m, sun), 0.0) * 0.50);
-  // Lamps: a general glow below, and two rings of light that wash the walls above each cornice.
-  float g = 0.30 + 0.07 * up + 0.05 * face;
-  if (p.y > 17.6 && p.y < 27.7) g = 0.24 + 0.52 * exp(-(p.y - 17.6) / 5.2) * (0.30 + 0.70 * max(face, 0.0) + 0.35 * max(-up, 0.0));
-  else if (p.y >= 27.7) g = 0.17 + 0.56 * exp(-(p.y - 27.7) / 7.5) * (0.35 + 0.65 * max(face, 0.0) + 0.45 * max(-up, 0.0));
-  // Corners and the space behind the columns stay darker.
-  float ao = 1.0, k = abs(fract((atan(p.z, p.x) - 0.2617994) / 0.5235988 + 0.5) - 0.5) * 0.5235988 * 11.4;
-  if (p.y < 17.7) {
-    ao *= 1.0 - 0.30 * exp(-(p.y - 8.7) * 2.4) * step(9.6, r) * (1.0 - step(0.5, up));
-    ao *= 1.0 - 0.42 * exp(-(15.9 - min(p.y, 15.9)) * 1.3) * step(10.9, r);
-    if (up > 0.5 && p.y < 9.2) ao *= 1.0 - 0.34 * smoothstep(9.0, 11.3, r);
+  float r = length(p.xz), t = atan(p.z, p.x), face = dot(m.xz, -p.xz) / max(r, 0.01), up = m.y;
+  vec3 day = daylight(), warm = uLamp.rgb, L;
+  if (p.y > 23.2 && r < 10.9 || p.y > 25.0) { // ring, cove and dome
+    float cove = smoothstep(9.75, 10.2, r) * step(p.y, 25.0), k = max(dot(m, normalize(vec3(0.0, 13.0, 0.0) - p)), 0.0);
+    L = warm * mix(0.24 + 0.60 * k, 0.66 + 0.22 * max(-up, 0.0), cove) + day * (0.05 + 0.13 * k);
+    L *= mix(1.0, 0.86, smoothstep(30.0, 35.0, p.y));
+  } else if (p.y > 16.5 && r > 9.6) { // behind the columns: lamps above, windows beside
+    float w = exp(-(24.0 - p.y) / 3.6), k = t / 0.2617994, b = abs(fract(k * 0.5 + 0.5) - 0.5) * 2.0;
+    L = warm * (0.26 + 0.52 * w) * (0.56 + 0.40 * max(face, 0.0) + 0.24 * up) + day * (0.16 + 0.20 * smoothstep(0.7, 0.2, b)) * (0.8 + 0.3 * max(up, 0.0));
+    float o = abs(fract(k) - 0.5) * 2.87; L *= 1.0 - 0.38 * smoothstep(10.55, 10.95, r) * exp(-o * o * 5.0); // in the shade of the column
+  } else { // the floor, the lower wall
+    L = (day * 0.31 + warm * 0.30) * (0.62 + 0.28 * max(face, 0.0) + 0.24 * up) * (1.0 - 0.34 * step(0.6, up) * step(p.y, 9.0));
+    L *= 1.0 - 0.22 * exp(-(p.y - 8.7) * 1.8) * (1.0 - step(0.6, up)) - 0.12 * smoothstep(5.0, 9.4, r) * step(0.6, up);
+    float s = nicheAt(t, r);
+    if (r > 8.6 && s < 1.5 && p.y > 9.2 && p.y < 12.6) { // a spot over each statue
+      vec3 d = normalize(vec3(-p.x / r * 0.75, 1.0, -p.z / r * 0.75));
+      L += warm * (0.10 + 0.66 * max(dot(m, d), 0.0) + 0.17 * max(face, 0.0)) * smoothstep(1.05, 0.40, s) * smoothstep(8.9, 9.5, r) * smoothstep(12.6, 11.9, p.y);
+    }
   }
-  if (r > 10.9 && (p.y < 15.9 || p.y > 18.5 && p.y < 26.2)) ao *= 1.0 - 0.36 * exp(-k * k * 2.6);
-  return (L + uLamp.rgb * g) * ao;
+  if (p.y < 15.6 && r > 9.72) { // under the arches and behind them
+    float a = archAt(t), k = smoothstep(9.72, 11.3, r);
+    vec3 d = vec3(cos(a) * ${f(IN.spot)}, 12.35, sin(a) * ${f(IN.spot)}) - p; float q = dot(d, d);
+    vec3 B = warm * (0.13 + 1.75 * (0.32 + 0.68 * max(dot(m, d / sqrt(q)), 0.0)) / (1.0 + 0.42 * q)) + day * 0.05;
+    if (abs(a) < 0.1) B += day * 0.75 * smoothstep(12.2, 15.4, r) * (0.5 + 0.5 * max(m.x, 0.0)); // the open door
+    if (abs(abs(a) - 1.5707963) < 0.1) B += day * 0.42 * smoothstep(11.0, 14.0, r);
+    L = mix(L, B, k);
+  }
+  return L;
 }
-/** Which painting a direction falls on, and where in it. */
-vec3 painting(float t, float y) {
-  float b = floor(t / 0.5235988 + 0.5), s = (t - b * 0.5235988) * 11.32 / 2.5 + 0.5, i = mod(b + 24.0, 12.0);
-  vec2 q = vec2((mod(i, 6.0) + clamp(s, 0.004, 0.996)) / 6.0, 1.0 - (floor(i / 6.0) + 1.0 - clamp((y - 18.95) / 6.9, 0.004, 0.996)) * ${f(ART.cell / ART.size)});
-  return mix(vec3(0.42, 0.34, 0.24), textureGrad(uArt, q, dFdx(vec2(s / 6.0, y / 14.5)), dFdy(vec2(s / 6.0, y / 14.5))).rgb, uLamp.w);
+/** What a polished column or gilt leaf mirrors: a dark floor, warm walls, windows as bright strips, the glass above. */
+vec3 surroundings(vec3 R) {
+  float a = atan(R.z, R.x); vec3 day = daylight();
+  return uLamp.rgb * mix(vec3(0.10, 0.075, 0.06), vec3(0.62, 0.50, 0.30), smoothstep(-0.25, 0.7, R.y)) + day * (0.95 * pow(0.5 + 0.5 * cos(a * 12.0), 5.0) * smoothstep(0.10, 0.3, R.y) * smoothstep(0.74, 0.5, R.y) + 0.9 * smoothstep(0.86, 0.98, R.y));
 }
 `;
 
-const HALLFRAG = /* glsl */ `
-vec3 veins(vec3 c, vec3 p, float s) { // soft clouds, and a few long thin veins across them
-  float a = vnoise3(p * 0.7 * s), b = vnoise3(p * vec3(2.2, 1.3, 2.2) * s + a * 2.0), d = p.x * 0.55 + p.y * 1.15 + p.z * 0.75;
-  float w1 = abs(sin(d * s * 0.9 + a * 4.2 + b * 1.1)), w2 = abs(sin(d * s * 2.3 - a * 5.0 + b * 1.6));
-  c *= 0.80 + 0.22 * b + 0.16 * a;
-  c = mix(c, c * 0.62, 0.42 * (1.0 - smoothstep(0.0, 0.16, w2)) * smoothstep(0.35, 0.75, a));
-  return mix(c, c * 1.35 + 0.05, 0.40 * (1.0 - smoothstep(0.0, 0.05, w1)) * smoothstep(0.25, 0.6, b));
+const MARBLE = /* glsl */ `
+float gPx = 0.01;
+/** Thin lines where noise crosses its middle; f is how fine the noise is. Lines thinner than a pixel fade instead of flickering. */
+float crack(float v, float w, float f) { float q = max(w, gPx * f * 1.5); return (1.0 - smoothstep(0.0, q, abs(v - 0.5))) * w / q; }
+vec3 white(vec3 c, vec3 p) { float a = vnoise3(p * vec3(1.1, 2.4, 1.1)), b = vnoise3(p * vec3(0.9, 7.5, 0.9) + a * 2.4); c *= 0.86 + 0.13 * a + 0.08 * b; return mix(c, c * vec3(0.72, 0.71, 0.68), 0.35 * crack(b, 0.05, 6.0) * smoothstep(0.35, 0.65, a)); }
+/** Courses of white marble. Every block has its own streaks: mostly level, some aslant, some honey-coloured. */
+vec3 coursed(vec3 c, vec2 q, float px) {
+  float r = floor(q.y / 0.385), u = q.x / 1.27 + r * 0.5 + 0.22 * h11(r + 3.0), h = h21(vec2(floor(u), r)), e = h21(vec2(r, floor(u)) + 9.0), a = (e - 0.5) * 1.0, ca = cos(a), sa = sin(a);
+  vec2 d = vec2(q.x * ca - q.y * sa, q.x * sa + q.y * ca);
+  float s = vnoise(d * vec2(0.7, 5.5) + h * 40.0), v = vnoise(d * vec2(0.8, 9.0) + e * 31.0 + s * 2.2), near = 1.0 - smoothstep(0.006, 0.03, px);
+  c *= mix(vec3(1.0), vec3(0.93, 0.87, 0.76), step(0.68, h)) * (0.89 + 0.16 * h21(vec2(floor(u) + 5.0, r)));
+  c *= 0.86 + 0.20 * s + 0.06 * v;
+  c = mix(c, c * vec3(0.62, 0.61, 0.58), 0.42 * crack(v, 0.07, 9.0) * smoothstep(0.25, 0.6, s));
+  return c * (1.0 - 0.30 * mix(0.35, 1.0, near) * max(1.0 - band(fract(q.y / 0.385), 0.012, 1.2, max(px, 0.004) / 0.385), 1.0 - band(fract(u), 0.004, 1.2, max(px, 0.004) / 1.27)));
 }
+vec3 black(vec3 p) { float a = vnoise3(p * 1.4), b = vnoise3(p * vec3(3.6, 2.2, 3.6) + a * 4.2), d = vnoise3(p * vec3(8.0, 5.0, 8.0) + b * 5.0); return mix(vec3(0.013, 0.012, 0.014) + vec3(0.016, 0.007, 0.006) * a, vec3(0.50, 0.48, 0.45), min(crack(b, 0.016, 3.6) * smoothstep(0.30, 0.6, a) + 0.55 * crack(d, 0.018, 8.0) * smoothstep(0.62, 0.4, a), 1.0) * 0.75); }
+vec3 rosso(vec3 c, vec3 p) { float a = vnoise3(p * 2.1), b = vnoise3(p * 5.2 + a * 3.4); c *= 0.62 + 0.52 * a + 0.26 * b; return mix(c, vec3(0.60, 0.49, 0.45), 0.65 * crack(b, 0.016, 5.2) * smoothstep(0.42, 0.7, a) + 0.35 * smoothstep(0.80, 0.86, vnoise3(p * 9.0 + 4.0)) * (1.0 - smoothstep(0.01, 0.05, gPx))); }
+vec3 verde(vec3 p) { float a = vnoise3(p * 6.0), b = vnoise3(p * 12.0 + 5.0), n = 1.0 - smoothstep(0.008, 0.04, gPx); vec3 c = mix(vec3(0.014, 0.030, 0.026), vec3(0.062, 0.110, 0.088), smoothstep(0.3, 0.78, a)); c = mix(c, vec3(0.008), n * smoothstep(0.66, 0.72, b)); return mix(c, vec3(0.42, 0.47, 0.42), n * smoothstep(0.82, 0.87, vnoise3(p * 14.0 + 11.0))); }
+vec3 cipollino(vec3 p) { float n = vnoise3(p * vec3(1.9, 0.55, 1.9)), s = sin((p.x * 0.8 + p.z * 0.6) * 11.0 + n * 15.0 + 2.6 * vnoise3(p * vec3(4.5, 1.3, 4.5))); vec3 c = mix(vec3(0.25, 0.31, 0.275), vec3(0.56, 0.59, 0.53), 0.5 + 0.5 * s); return mix(c, vec3(0.13, 0.175, 0.155), 0.7 * smoothstep(0.80, 1.0, -s) * n * 1.4); }
+vec3 breccia(vec3 p) { float a = vnoise3(p * vec3(2.6, 1.3, 2.6)), n = vnoise3(p * vec3(5.6, 2.6, 5.6) + a * 4.5), d = vnoise3(p * vec3(11.0, 5.0, 11.0) + n * 5.0); vec3 c = mix(vec3(0.62, 0.60, 0.56), vec3(0.50, 0.42, 0.33), smoothstep(0.58, 0.78, a)) * (0.80 + 0.30 * d); return mix(c, vec3(0.095, 0.07, 0.085), min(0.85 * smoothstep(0.10, 0.02, abs(n - 0.5)) + 0.55 * crack(d, 0.05, 11.0), 0.9)); }
 /** Points of a star: 1 inside, and in y which half of the point. */
 vec2 points(vec2 p, float n, float a0, float r1, float r0, float px) {
   float w = 3.14159265 / n, a = atan(p.y, p.x) - a0, f = mod(a + w, 2.0 * w) - w, r = length(p);
   vec2 q = r * vec2(cos(f), abs(sin(f))), T = vec2(r1, 0.0), e = normalize(r0 * vec2(cos(w), sin(w)) - T);
   return vec2(1.0 - smoothstep(-px, px, dot(q - T, vec2(e.y, -e.x))), step(0.0, f));
 }
-/** Inlaid floor: a star in the middle, and round it stones between two sets of spirals. */
-vec3 inlay(vec2 p, float px) {
-  const vec3 CREAM = vec3(0.66, 0.57, 0.43), GREEN = vec3(0.055, 0.15, 0.11), ROSE = vec3(0.34, 0.12, 0.085), GOLD = vec3(0.60, 0.38, 0.11), DARK = vec3(0.035, 0.036, 0.04), PALE = vec3(0.80, 0.74, 0.62);
-  float r = length(p), a = atan(p.y, p.x), e = max(px, 0.004);
-  vec3 c = CREAM;
-  if (r > 4.7 && r < 9.8) {
-    float k = 3.8197, u = a * k + k * log(r), v = a * k - k * log(r), m = 5.402 / r, d = min(min(fract(u), 1.0 - fract(u)), min(fract(v), 1.0 - fract(v))) / m;
-    float odd = mod(floor(u) + floor(v), 2.0), ring = mod(floor(u) - floor(v), 4.0);
-    vec3 t = odd < 0.5 ? CREAM * (0.92 + 0.14 * h21(floor(vec2(u, mod(v, 24.0))))) : ring < 2.0 ? GREEN : ROSE;
-    c = mix(t, GOLD, (1.0 - smoothstep(0.012, 0.012 + e, d)) * (1.0 - smoothstep(0.03, 0.12, px)));
-    c = mix(c, mix(CREAM, (GREEN + ROSE) * 0.5, 0.5), smoothstep(0.25, 0.9, px));
-  } else if (r <= 4.7) {
-    c = mix(ROSE, DARK, smoothstep(4.28 - e, 4.28 + e, r));
-    // Border of small triangles.
-    float t = abs(fract(a * 48.0 / 6.2831853) - 0.5) * 2.0;
-    c = mix(c, PALE, smoothstep(-0.06, 0.06, (r - 4.30) / 0.36 - t) * smoothstep(4.28 - e, 4.28 + e, r) * (1.0 - smoothstep(4.68 - e, 4.68 + e, r)));
-    vec2 q = points(p, 12.0, 0.2617994, 3.2, 1.7, e);
-    c = mix(c, q.y > 0.5 ? GOLD * 0.8 : GOLD * 0.42, q.x);
-    q = points(p, 12.0, 0.0, 4.2, 1.5, e);
-    c = mix(c, q.y > 0.5 ? PALE : GREEN, q.x);
-    c = mix(c, DARK, 1.0 - smoothstep(1.32 - e, 1.32 + e, r));
-    c = mix(c, GOLD, 1.0 - smoothstep(1.24 - e, 1.24 + e, r));
-    c = mix(c, ROSE, 1.0 - smoothstep(1.16 - e, 1.16 + e, r));
-    q = points(p, 5.0, 3.14159265, 1.08, 0.42, e);
-    c = mix(c, q.y > 0.5 ? PALE : PALE * 0.66, q.x);
-  } else {
-    c = mix(GREEN, CREAM, smoothstep(10.12 - e, 10.12 + e, r));
-    float j = abs(fract(a * 36.0 / 6.2831853) - 0.5) * r * 0.1745;
-    c *= 1.0 - 0.25 * (1.0 - smoothstep(0.008, 0.008 + e, j)) * step(10.12, r) * (1.0 - smoothstep(0.03, 0.12, px));
+/** The floor: slabs of rosy marble, and every 1.6 m a disc or a square of a darker one, by turns. The star lies on the disc in the middle. */
+vec3 paving(vec3 p, float px) {
+  vec2 g = p.xz / 1.6, i = floor(g + 0.5), l = (g - i) * 1.6, s = floor(g);
+  float e = max(px, 0.003), r = length(p.xz), cl = vnoise(p.xz * 1.3), h = h21(i + 13.7);
+  vec3 c = mix(vec3(0.43, 0.325, 0.27), vec3(0.50, 0.42, 0.35), h21(s + 2.0)) * (0.82 + 0.22 * cl + 0.12 * vnoise(p.xz * vec2(7.0, 2.0) + 5.0));
+  c *= 1.0 - 0.22 * (1.0 - smoothstep(0.004, 0.004 + e, 0.8 - max(abs(l.x), abs(l.y)))) * (1.0 - smoothstep(0.02, 0.08, px));
+  float d = 9.0; vec3 m = vec3(0.0);
+  if (length(i) * 1.6 < 8.4) { bool round = mod(i.x + i.y, 2.0) < 0.5; d = round ? length(l) - 0.485 : max(abs(l.x), abs(l.y)) - 0.475; if (length(i) < 0.5) h = 0.1; }
+  else if (r > 11.4) { float a = archAt(atan(p.z, p.x)); vec2 q = p.xz - vec2(cos(a), sin(a)) * ${f(IN.spot)}; d = length(q) - 0.52; h = 0.7; }
+  if (d < 0.1) {
+    m = h < 0.34 ? verde(p * 1.1) * 1.25 : h < 0.52 ? black(p * 1.3) + vec3(0.010, 0.018, 0.014) : h < 0.66 ? rosso(vec3(0.115, 0.045, 0.036), p * 1.6) : h < 0.82 ? mix(vec3(0.13, 0.035, 0.035), vec3(0.62, 0.55, 0.52), 0.8 * smoothstep(0.48, 0.64, vnoise3(p * 11.0) * 0.6 + 0.4 * vnoise3(p * 23.0))) : cipollino(p * 1.4) * 0.42;
+    c = mix(c, m, 1.0 - smoothstep(-e, e, d));
   }
-  for (int i = 0; i < 3; i++) { float q = i == 0 ? 4.72 : i == 1 ? 9.82 : 10.1; c = mix(c, GOLD, 1.0 - smoothstep(0.022, 0.022 + e, abs(r - q))); }
+  if (r < 0.6) { vec2 q = points(p.xz, 5.0, 3.14159265, 0.40, 0.155, e); c = mix(c, vec3(0.66, 0.44, 0.13) * (q.y > 0.5 ? 1.15 : 0.62), q.x); }
   return c;
 }
-/** What the polished floor mirrors: the ray is followed to the wall or the dome and coloured like what stands there. */
+/** What the polished floor mirrors: the ray is followed to the wall, to the windows above it or to the dome, and coloured like what is there. */
 vec3 mirrored(vec3 p, vec3 d) {
-  float a = dot(d.xz, d.xz), b = dot(p.xz, d.xz), t = (-b + sqrt(max(b * b - a * (dot(p.xz, p.xz) - 121.0), 0.0))) / max(a, 1e-5);
-  vec3 q = p + d * t;
-  if (q.y > 28.2) {
-    vec3 o = p - vec3(0.0, 28.2, 0.0);
-    float B = dot(o, d);
-    q = p + d * (-B + sqrt(max(B * B - dot(o, o) + 118.8, 0.0)));
-    float r = length(q.xz);
-    if (r < OR) return (uSkyMid + uSkyTop) * 1.1 + uLamp.rgb * 0.05;
-    float e = asin(clamp((q.y - 28.2) / 10.9, 0.0, 1.0));
-    vec2 g = abs(fract(vec2(atan(q.z, q.x) * 3.8197, (e - 0.13) / 0.215)) - 0.5);
-    return mix(vec3(0.07, 0.08, 0.04), vec3(0.62, 0.50, 0.33), step(0.30, max(g.x, g.y))) * (uLamp.rgb * (0.25 + 0.8 * exp(-(q.y - 27.7) / 6.0)) + uSkyMid * 0.1);
+  float a = max(dot(d.xz, d.xz), 1e-5), b = dot(p.xz, d.xz), pp = dot(p.xz, p.xz);
+  #define HIT(R) (p + d * ((-b + sqrt(max(b * b - a * (pp - (R) * (R)), 0.0))) / a))
+  vec3 q = HIT(${f(IN.wall)}), day = daylight(), warm = uLamp.rgb;
+  float t = atan(q.z, q.x);
+  if (q.y < 16.6) {
+    float A = archAt(t), x = (t - A) * ${f(IN.wall)}, y = q.y;
+    if (abs(x) < 1.43 && (y < 12.82 || length(vec2(x, y - 12.82)) < 1.43)) {
+      vec3 e = HIT(${f(IN.spot)}); float u = (atan(e.z, e.x) - A) * ${f(IN.spot)}, v = e.y - 12.25;
+      vec3 c = warm * vec3(0.17, 0.13, 0.085);
+      if (abs(x) > 1.29 && y < 11.9) c = (day * 0.2 + warm * 0.2) * 0.55;
+      else if (abs(abs(A) - 2.4870942) < 0.1 && abs(u) < 0.95 && e.y < 12.6) c = warm * vec3(0.62, 0.42, 0.14);
+      else if (abs(A) < 0.1 && abs(u) < 1.2 && e.y < 12.8) c = day * 0.75;
+      else if (abs(abs(A) - 1.5707963) < 0.1 && u > -0.2 && u < 0.7 && e.y < 12.4) c = day * 0.8;
+      return c + warm * vec3(1.9, 1.35, 0.6) * exp(-(u * u * 9.0 + v * v * 6.0));
+    }
+    vec3 c = mix(vec3(0.60, 0.585, 0.54), vec3(0.46, 0.45, 0.40), step(0.7, h21(floor(vec2(t * 7.6, y / 0.385))))) * (day * 0.30 + warm * 0.27);
+    if (y > 12.22 && y < 12.5) c *= vec3(0.16, 0.06, 0.055);
+    float s = nicheAt(t, ${f(IN.wall)});
+    if (y > 9.7 && y < 12.1) { if (s < 0.3) c = warm * vec3(0.55, 0.34, 0.08); else if (s < 0.58) c = warm * vec3(0.50, 0.42, 0.30); else if (s > 0.70 && s < 1.05) c *= 0.08; }
+    return c;
   }
-  float th = atan(q.z, q.x), k = abs(fract((th - 0.2617994) / 0.5235988 + 0.5) - 0.5) * 5.76;
-  vec3 c = vec3(0.60, 0.50, 0.35), L = uLamp.rgb * 0.3 + uSkyMid * 0.08;
-  if (q.y < 15.9) { c = k < 0.42 ? vec3(0.02, 0.035, 0.03) : k > 1.35 ? vec3(0.16, 0.13, 0.10) : c; } else if (q.y < 18.6) c = vec3(0.62, 0.46, 0.22); else if (q.y < 26.2) { c = k < 0.4 ? vec3(0.30, 0.10, 0.07) : painting(th, q.y); L = uLamp.rgb * (0.2 + 0.5 * exp(-(q.y - 17.6) / 4.2)); } else c = vec3(0.62, 0.46, 0.22);
-  return c * L;
+  q = HIT(${f(IN.up)});
+  if (q.y < 21.2) {
+    float k = atan(q.z, q.x) / 0.2617994, i = floor(k + 0.5), x = k - i;
+    if (abs(abs(x) - 0.5) < 0.12) return vec3(0.03, 0.03, 0.032) * warm + day * 0.02;
+    if (mod(abs(i), 2.0) < 0.5) return abs(x) < 0.27 ? day * 0.95 * (abs(x) < 0.03 ? 0.2 : 1.0) : (day * 0.3 + warm * 0.25) * 0.6;
+    vec4 e = uCell[int(mod((i - 1.0) * 0.5 + 12.0, 12.0) + 0.5)];
+    return textureLod(uArt, e.xy + vec2(clamp(x / 0.72 + 0.5, 0.02, 0.98), clamp((q.y - 16.8) / 4.2, 0.02, 0.98)) * e.zw, 3.0).rgb * warm * 0.55;
+  }
+  if (q.y < 23.7) return warm * vec3(0.62, 0.52, 0.33) * 0.8;
+  vec3 o = p - vec3(0.0, ${f(IN.dy)}, 0.0); float B = dot(o, d);
+  q = p + d * (-B + sqrt(max(B * B - dot(o, o) + 95.0, 0.0)));
+  float r = length(q.xz);
+  if (r < 4.7) return day * 1.15;
+  vec2 g = abs(fract(vec2(atan(q.z, q.x) * 3.8197 + 0.5, asin(clamp((q.y - ${f(IN.dy)}) / 9.75, -1.0, 1.0)) * 4.4 + 0.3)) - 0.5);
+  return mix(vec3(0.07, 0.06, 0.035), vec3(0.50, 0.42, 0.22), step(0.32, max(g.x, g.y))) * warm * 0.62;
 }
 `;
 
-const uLamp = { value: new THREE.Vector4(1, 0.78, 0.54, 0) }, uArt = { value: null as THREE.Texture | null };
-/** Lamp light in the hall (rgb) and, in w, 1 once the paintings are done. */
+const uLamp = { value: new THREE.Vector4(1, 0.78, 0.54, 1) }, uArt = { value: null as THREE.Texture | null }, CELLS = cells(), uCell = { value: CELLS };
+/** Lamp light in the hall, and the sheet of drawings. */
 export const HALL_LIGHT = { lamp: uLamp, art: uArt, /** The hall is there to be seen. */ built: false };
 
-/** What the last byte of the colour means inside the hall. */
-export const H = { PLAIN: 0, MARBLE: 1, GOLD: 2, FLOOR: 3, BRONZE: 4, PAINTING: 5, WORDS: 6, MATTE: 7, POLISH: 8, NAMES: 9, GLOW: 12 } as const;
-
-/** Everything built inside the hall, paintings and lettering included, in one material. */
+/** Everything built inside the hall, pictures and lettering included, in one material. */
 export const INSIDE = lambert({
-  name: 'elks-inside', ...VARY, uniforms: { uLamp, uArt },
-  fHead: `${VARY.fHead}${LIGHT}${HALLFRAG}`,
+  name: 'elks-inside', ...VARY, ...picture(CELLS.length), uniforms: { uLamp, uArt, uCell },
+  fHead: `${VARY.fHead}uniform vec4 uCell[${CELLS.length}];\n${LIGHT}${MARBLE}`,
   color: `int k = int(vCol.a * 255.0 + 0.5);
     vec3 c = pow(vCol.rgb, vec3(2.2)), m = normalize(vON), v = inHall(V), L = hallLight(vOP, m);
-    float px = max(length(fwidth(vOP)) * 0.6, 1e-4), nv = max(dot(m, v), 0.0), fr = pow(max(0.0, 1.0 - nv), 5.0);
+    float px = max(length(fwidth(vOP)) * 0.6, 1e-4), nv = max(dot(m, v), 0.0), fr = pow(max(0.0, 1.0 - nv), 5.0), rad = length(vOP.xz);
     vec3 R = reflect(-v, m);
+    gPx = px;
+    if (k >= ${PICTURE}) c = texture(uArt, vTx).rgb;
     if (k == 0) c *= 0.95 + 0.08 * vnoise3(vOP * 1.3);
-    else if (k == 1) { c = veins(c, vOP, 1.0); glow = (uLamp.rgb * 0.16 * smoothstep(-0.3, 1.0, R.y) + uSkyMid * 0.28 * pow(max(R.y, 0.0), 3.0) * eyeShare(vOP)) * (0.08 + 0.75 * fr); }
-    else if (k == 8) { c = veins(c, vOP + 11.0, 0.55) * 1.12; glow = uLamp.rgb * 0.10 * smoothstep(-0.2, 1.0, R.y) * (0.06 + 0.7 * fr); }
-    else if (k == 2) { // gold leaf: mostly mirror
-      float e = smoothstep(-0.35, 0.95, R.y), s = pow(max(R.y, 0.0), 6.0) * eyeShare(vOP);
-      glow = c * (uLamp.rgb * (0.05 + 0.52 * e * e + 0.20 * fr) * (0.7 + 0.3 * vnoise3(vOP * 6.0)) + (uSkyMid + uSkyTop) * 0.65 * s);
-      c *= 0.62;
-    } else if (k == 3) {
-      c = inlay(vOP.xz, px) * (0.90 + 0.18 * vnoise(vOP.xz * 3.1));
-      vec3 e = mirrored(vOP, R);
-      glow = e * (0.055 + 0.80 * fr);
-    } else if (k == 4) { glow = c * (uLamp.rgb * 0.5 * smoothstep(-0.2, 1.0, R.y) + uSkyMid * 0.2 * max(R.y, 0.0)) + uLamp.rgb * 0.05 * fr; c *= 0.6; }
-    else if (k == 5) c = painting(atan(vOP.z, vOP.x), vOP.y);
-    else if (k == 6) { // gilded words on dark stone, one to each quarter
-      float t = atan(vOP.z, vOP.x) / 1.5707963 + 0.5, u = fract(t), i = mod(floor(t) + 4.0, 4.0), s = (u - 0.5) * 15.4 / 4.64 + 0.5;
-      float w1 = s > 0.0 && s < 1.0 ? textureGrad(uArt, vec2((i + s) / 4.0, (${f(ART.size - ART.words[0] - ART.words[1])} + ((vOP.y - 16.52) / 0.76) * ${f(ART.words[1])}) / ${f(ART.size)}), vec2(px * 0.054, 0.0), vec2(0.0, px * 0.054)).r * uLamp.w : 0.0;
-      c = veins(c, vOP, 0.8);
-      vec3 gd = vec3(0.72, 0.46, 0.13);
-      glow = gd * w1 * (uLamp.rgb * 0.42 + uSkyMid * 0.1);
-      c = mix(c, gd, w1);
-    } else if (k == 9) { // names on the four panels
-      float t = atan(vOP.z, vOP.x) / 0.5235988, b = floor(t + 0.5), i = b > 0.0 ? (b < 3.0 ? 0.0 : 1.0) : (b < -3.0 ? 2.0 : 3.0), s = (t - b) * 5.92 / 2.7 + 0.5, w1 = 0.0;
-      if (s > 0.0 && s < 1.0) w1 = textureGrad(uArt, vec2((i + s) / 4.0, (${f(ART.size - ART.names[0] - ART.names[1])} + ((vOP.y - 11.0) / 0.42) * ${f(ART.names[1])}) / ${f(ART.size)}), vec2(px * 0.092, 0.0), vec2(0.0, px * 0.092)).r * uLamp.w * step(11.0, vOP.y) * step(vOP.y, 11.42);
-      vec3 gd = vec3(0.72, 0.46, 0.13);
-      c = mix(veins(c, vOP, 1.0), gd, w1);
-      glow = gd * w1 * uLamp.rgb * 0.32;
-    } else if (k == 12) glow = c * 1.5;
+    else if (k == 1) { vec2 t = normalize(vec2(-m.z, m.x) + vec2(1e-5, 0.0)); c = coursed(c, vec2(rad < 10.0 ? atan(vOP.z, vOP.x) * ${f(IN.wall)} : dot(vOP.xz, t) + 40.0, vOP.y - 9.42), px); glow = surroundings(R) * L * (0.02 + 0.35 * fr); }
+    else if (k == 5) { c = white(c, vOP); glow = surroundings(R) * L * (0.02 + 0.35 * fr); }
+    else if (k >= 6 && k <= 10) {
+      c = k == 6 ? black(vOP) : k == 7 ? rosso(c, vOP) : k == 8 ? verde(vOP) : k == 9 ? cipollino(vOP) : breccia(vOP);
+      glow = surroundings(R) * (0.022 + 0.75 * fr) * (rad > 11.3 ? 0.4 : 0.9);
+    } else if (k == 2) { // gold leaf: mostly mirror
+      vec3 e = surroundings(normalize(R + 0.10 * (vec3(vnoise3(vOP * 9.0), vnoise3(vOP * 9.0 + 7.0), vnoise3(vOP * 9.0 + 13.0)) - 0.5)));
+      glow = c * e * e * (0.5 + 3.4 * L) + c * pow(max(dot(R, normalize(vec3(-vOP.x * 0.09, 0.8, -vOP.z * 0.09))), 0.0), 10.0) * L * 1.5;
+      c *= 0.30;
+    } else if (k == 3) { c = paving(vOP, px); vec3 e = R + 0.012 * vec3(vnoise(vOP.xz * 2.3) - 0.5, 0.0, vnoise(vOP.xz * 2.3 + 9.0) - 0.5); glow = mirrored(vOP, normalize(e)) * (0.045 + 0.95 * fr); c *= 1.0 - 0.6 * fr; }
+    else if (k == 4) { glow = c * surroundings(R) * 0.9 + surroundings(R) * 0.10 * fr; c *= 0.7; }
+    else if (k == 12) glow = c * 1.6;
+    else if (k == 13) { float a = atan(vOP.z, vOP.x); glow = daylight() * vec3(1.02, 1.05, 1.06) * (0.86 + 0.10 * vnoise(vec2(a * 9.0, rad * 26.0)) + 0.10 * vnoise(vec2(a * 40.0, rad * 3.0))) + uLamp.rgb * 0.05; c *= 0.0; }
+    else if (k == 41) { vec2 q = vec2(atan(vOP.z, vOP.x) * ${f(IN.wall)}, vOP.y) / 0.022; float s = 1.0 - smoothstep(0.004, 0.016, px); vec2 e = abs(fract(q) - 0.5); c *= 1.0 + s * (0.22 * (h21(floor(q)) - 0.5) - 0.35 * smoothstep(0.40, 0.5, max(e.x, e.y))); glow = c * surroundings(R) * (0.10 + 0.5 * fr); }
+    else if (k == 42) { glow = c * (daylight() * 0.98 + uLamp.rgb * 0.035); c *= 0.10; }
+    else if (k == 43) { glow = c * (daylight() * 1.12 + uLamp.rgb * 0.05); c *= 0.0; }
+    else if (k == 44) { float s = smoothstep(0.35, 0.75, c.r) * step(c.b * 1.9, c.r); glow = c * surroundings(R) * 0.55 * s * L * 1.6; }
     // The hall brings its own light instead of the flat light of a room.
     rm = vec4(L, 0.0);
     gDry = 1.0;
@@ -192,3 +205,4 @@ export const INSIDE = lambert({
   // Undo the shading that rooms add by direction: the light above has its own.
   glow: 'totalEmissiveRadiance += diffuseColor.rgb * rm.rgb * (1.0 - (0.76 + 0.20 * n.y + 0.07 * n.x));',
 });
+export { cell };

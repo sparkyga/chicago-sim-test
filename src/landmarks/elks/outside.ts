@@ -8,8 +8,7 @@ import { C } from '../../world/classes';
 import { Ahead, kept, put } from '../halls/ahead';
 import { archWall, bar, column, flatFace, innerFace, lathe, niche, outerFace, plate, TAU, type Face, type Order, type Turn } from '../halls/form';
 import { frieze, title } from './frieze';
-import { BENCH_R, BENCHES, LAMPS } from './inside';
-import { apron, ARC, ELK, HALL, R, ring, WAY, Y } from './plan';
+import { apron, ARC, ARCHES, DEG, ELK, HALL, IN, NICHES, R, ring, WAY, Y } from './plan';
 import { elk, group } from './statues';
 import { ASHLAR, GRASS, HALL_LIGHT } from './stone';
 
@@ -321,18 +320,21 @@ function walls(B: Builder) {
   ring(B, R.hall, R.drum, Y.walk, 28.3);
   ring(B, R.drum, 16.95, 26.65, Y.eave); ring(B, 15.0, 16.15, Y.eave, 30.25);
   for (let i = 0; i < 24; i++) { const t = ((i + 0.5) * TAU) / 24; B.post(cos(t) * R.cols, sin(t) * R.cols, 0.62, Y.walk, 26.65); }
-  // The round room itself: floor, columns, lamps, and the benches under the panels.
+  // The round room itself: floor, the eight pieces of wall between the arches with what stands before them, the ledge, the columns on it.
   apron(B, 0, Y.floor, R.hall + 0.35, Y.floor);
-  for (let i = 0; i < 12; i++) { const t = ((i + 0.5) * TAU) / 12; B.post(cos(t) * 10.45, sin(t) * 10.45, 0.5, Y.floor - 0.2, 15.9); }
-  for (const [x, z] of LAMPS) B.post(x, z, 0.2, Y.floor - 0.2, 10.9);
-  // Behind the columns, and between them and the lamps, there is no room for anybody.
-  const pocket = (a: number, b: number, y: number) => B.block([[10.35, a], [10.35, b], [11.6, b], [11.6, a]].map(([r, t]): [number, number] => [cos(t) * r, sin(t) * r]), Y.floor - 0.2, y);
-  for (let i = 0; i < 12; i++) { const t = ((i + 0.5) * TAU) / 12; pocket(t - 0.045, t + 0.045, 15.9); }
-  for (const [x, z] of LAMPS) { const t = Math.atan2(z, x), c = (Math.floor(t / (TAU / 12)) + 0.5) * (TAU / 12); pocket(min(t, c), max(t, c), 10.9); }
-  for (const t of BENCHES) { const f = innerFace(BENCH_R + 0.24, t), c = (s: number, o: number): [number, number] => { const p = f(s, 0, o); return [p[0], p[2]]; }; B.block([c(-1.1, -0.1), c(1.1, -0.1), c(1.1, 0.46), c(-1.1, 0.46)], Y.floor - 0.2, Y.floor + 0.45); }
+  const p = (t: number, u: number, v: number): [number, number] => [cos(t) * u - sin(t) * v, sin(t) * u + cos(t) * v], W = IN.wall;
+  for (let i = 0; i < 8; i++) {
+    const a = ARCHES[i] * DEG, b = (ARCHES[(i + 1) % 8] + (i === 7 ? 360 : 0)) * DEG, e = asin(1.31 / W), n = 5, arc = Array.from({ length: n + 1 }, (_, k): [number, number] => { const t = a + e + ((b - a - 2 * e) * k) / n; return [cos(t) * W, sin(t) * W]; });
+    B.block([...arc, p(b, 11.5, -1.31), p(a, 11.5, 1.31)], Y.floor - 0.3, 14.3);
+    if (i === 3 || i === 4) { const f = innerFace(W, (a + b) / 2), q = (s: number, o: number): [number, number] => { const v = f(s, 0, o); return [v[0], v[2]]; }; B.block([q(-1.25, -0.1), q(1.0, -0.1), q(1.0, 0.6), q(-1.25, 0.6)], Y.floor - 0.2, 11); }
+  }
+  for (const t of Object.values(NICHES)) { const f = innerFace(W, t * DEG), q = (s: number, o: number): [number, number] => { const v = f(s, 0, o); return [v[0], v[2]]; }; B.block([q(-1.27, -0.1), q(1.27, -0.1), q(1.27, 0.8), q(-1.27, 0.8)], Y.floor - 0.2, 13.2); for (const s of [-1.84, 1.84]) B.post(...q(s, 0.6), 0.32, Y.floor - 0.2, 10.4); B.post(...q(1.36, 0.95), 0.12, Y.floor - 0.2, 10.2); }
+  ring(B, W, R.hall, 14.3, IN.ledge);
+  for (let i = 0; i < 24; i++) { const t = ((i + 0.5) * TAU) / 24; B.post(cos(t) * IN.cols, sin(t) * IN.cols, 0.42, IN.ledge, IN.beam); }
+  ring(B, 9.3, R.hall, IN.beam, 25.9);
   // Dome: rings that step inwards under the round of it, then a lid. The outside is walked on its true slope.
-  const inn = (y: number) => sqrt(max(0, 10.9 ** 2 - (y - 28.2) ** 2));
-  for (const [y0, y1, r] of [[28.2, 33.2, 13.85], [33.2, 34.1, 12.45], [34.1, 34.75, 11.65], [34.75, 35.4, 10.95], [35.4, 36.6, 8.9], [36.6, 37.7, 7.3], [37.7, 38.7, 5.4]]) for (let y = y0; y < y1 - 0.01; y += 1.7) { const t = min(y1, y + 1.7), q = inn(t); if (q < r - 0.3) ring(B, q, r, y, t); }
+  const inn = (y: number) => max(y < 36.6 ? 4.5 : 0, y < IN.dy ? IN.dome : sqrt(max(0, IN.dome ** 2 - (y - IN.dy) ** 2)));
+  for (const [y0, y1, r] of [[25.9, 28.2, 11.5], [28.2, 33.2, 13.85], [33.2, 34.1, 12.45], [34.1, 34.75, 11.65], [34.75, 35.4, 10.95], [35.4, 36.6, 8.9], [36.6, 37.7, 7.3], [37.7, 38.7, 5.4]]) for (let y = y0; y < y1 - 0.01; y += 1.25) { const t = min(y1, y + 1.25), q = inn(t); if (q < r - 0.3) ring(B, q, r, y, t); }
   ring(B, 0, 3.0, 39.2, 40.1);
   const D = [10.2, 8.6, 7, 5, 3.05], up = (r: number) => 26.74 + sqrt(13.3 ** 2 - r * r);
   for (let i = 0; i < 4; i++) apron(B, D[i + 1], up(D[i + 1]), D[i], up(D[i]), 0, TAU, 0.3);

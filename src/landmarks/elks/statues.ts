@@ -116,3 +116,6 @@ export function elk(S: Shape, x: number, top: number, z: number, s: number, h: n
   b.tube([{ p: [0.4, 0.34, s * 0.24], a: 0.12, b: 0.15 }, { p: [0.8, 0.24, s * 0.3], a: 0.075 }, { p: [1.12, 0.1, s * 0.28], a: 0.05 }, { p: [1.3, 0.06, s * 0.27], a: 0.056 }, { p: [1.42, 0.04, s * 0.27], a: 0.035 }], 8);
   b.tube([{ p: [-1.18, 0.5, 0], a: 0.06 }, { p: [-1.3, 0.36, 0], a: 0.03 }], 7);
 }
+
+/** Eagle about to fly. */
+export function eagle(S: Shape, x: number, y: number, z: number, t: number, k: number, h: number, m: number) { S.at(x, y, z, t); S.ball(0, k * 0.5, 0, k * 0.3, k * 0.45, k * 0.25, 7, h, m); S.at(0, 0, 0); }

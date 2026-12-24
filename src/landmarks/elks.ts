@@ -6,8 +6,8 @@ import { U } from '../render/materials';
 import { WEAR } from '../render/people';
 import { put } from './halls/ahead';
 import { ring } from './halls/post';
-import { hallRooms, ROTUNDA, shaft, shaftLength } from './elks/inside';
-import { gallery } from './elks/paint';
+import { hallRooms, ROTUNDA } from './elks/inside';
+import { SHEET } from './elks/paint';
 import { BRONZES, details, outside, SHELL } from './elks/outside';
 import { ELK, HALL, R, Y } from './elks/plan';
 import { HALL_LIGHT, INSIDE } from './elks/stone';
@@ -38,7 +38,7 @@ export function elks(g: Game) {
   });
   steps(g, within);
   // Shape the stone on the way there, a few milliseconds per frame.
-  g.each.push(() => { if (Math.hypot(P.x - HALL.x, P.z - HALL.z) < 1100 && SHELL.work(3) && BRONZES.work(3)) ROTUNDA.work(3); });
+  g.each.push(() => { if (Math.hypot(P.x - HALL.x, P.z - HALL.z) < 1100 && SHELL.work(3) && BRONZES.work(3) && SHEET.work(3)) ROTUNDA.work(3); });
 
   const [gx, gz] = at(7.1, 5.0);
   g.locals.add({
@@ -110,24 +110,15 @@ function steps(g: Game, within: () => boolean) {
 }
 
 function hall() {
-  const G = new THREE.Group(), beam = shaft(), sun = new THREE.Vector3(), pictures = gallery(), rooms = hallRooms();
-  G.add(beam);
+  const G = new THREE.Group(), rooms = hallRooms();
   G.position.set(HALL.x, 0, HALL.z); G.rotation.y = HALL.a;
-  HALL_LIGHT.art.value = pictures.texture;
-  let done = false;
   const update = () => {
-    // The room appears once its stone is ready; the paintings follow one by one.
-    if (!HALL_LIGHT.built) { if (!ROTUNDA.work(8)) return; G.add(put(ROTUNDA.get(), INSIDE)); HALL_LIGHT.built = true; } else if (!done) { done = pictures.step(); if (done) HALL_LIGHT.lamp.value.w = 1; }
+    // The room appears once its pictures are painted and its stone is cut.
+    if (!HALL_LIGHT.built) { if (!SHEET.work(8) || !ROTUNDA.work(6)) return; HALL_LIGHT.art.value = SHEET.get(); G.add(put(ROTUNDA.get(), INSIDE)); HALL_LIGHT.built = true; }
     // Lamps come up as the daylight goes.
-    const n = U.uNight.value, l = 0.86 + 0.24 * n, d = U.uSunDir.value;
-    HALL_LIGHT.lamp.value.set(l, l * 0.79, l * 0.55, HALL_LIGHT.lamp.value.w);
+    const n = U.uNight.value, l = 0.92 + 0.14 * n;
+    HALL_LIGHT.lamp.value.set(l, l * 0.83, l * 0.62, 1);
     for (const r of rooms) r.level = 0.60 + 0.05 * (1 - n);
-    sun.set(d.x * C - d.z * S, d.y, d.x * S + d.z * C);
-    const u = (beam.material as THREE.ShaderMaterial).uniforms;
-    u.uSun.value.copy(sun);
-    // Below 30 degrees or so the beam would graze the dome and come out on top of it.
-    const high = Math.min(1, Math.max(0, (sun.y - 0.48) / 0.14));
-    u.uFade.value = high; u.uLen.value = high ? shaftLength(sun) : 0;
   };
   return { root: G, rooms, update, dispose: () => { HALL_LIGHT.built = false; } };
 }
