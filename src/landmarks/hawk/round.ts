@@ -17,8 +17,8 @@ export const MOST = (BALLS * 3) + VISITORS * POINTS.back, MEDALS: [number, numbe
 /** Seconds: from one ball to the next crack, before the first one, how long the ring is there for the first ball and how much shorter with every one after it,
  *  the look at whoever has caught it, a ball that somebody else has, and a fly that is caught at the wall. */
 export const PACE = { lull: 1.8, first: 3.2, ring: 2.2, less: 0.12, mine: 1, theirs: 1, dud: 2.3 };
-/** Throwing one back: the ring closes `wind` seconds after the button went down; up to `off` seconds beside the moment it still gets over. Whoever does nothing for `wait` seconds keeps the ball. */
-export const HEAVE = { wind: 0.95, off: 0.1, wait: 5, flies: 1.5 };
+/** Throwing one back: the ring closes `wind` seconds after the button went down; up to `off` seconds beside the moment it still gets over. Whoever does nothing for `wait` seconds keeps the ball. It flies for `flies` seconds, and after `done` the one who threw it stands again, a stride farther. */
+export const HEAVE = { wind: 0.95, off: 0.1, wait: 5, flies: 1.5, done: 0.7 };
 /** The regulars: metres a second, seconds until they start, and how near somebody may be to a fly before they leave it to them. */
 export const MATE = { speed: 5.2, notice: 0.9, leave: 3 };
 
@@ -258,6 +258,7 @@ export class Round {
     const { me } = this;
     if (this.flung) {
       const f = this.flung; f.t += dt;
+      if (f.t >= HEAVE.done && f.t - dt < HEAVE.done) me.along(this.ahead);
       if (f.t < HEAVE.flies) return;
       if (f.ok) { this.points += POINTS.back; const m = this.marks[this.marks.length - 1]; m.back = true; m.points += POINTS.back; this.say('back'); }
       this.go(); return;
@@ -274,6 +275,8 @@ export class Round {
     const ok = abs(this.late) <= HEAVE.off;
     this.flung = { t: 0, ok, way: follow(this.lob(ok), ok ? FREE : this.live.reset(), this.surface, HEAVE.flies + 1) }; this.say(ok ? 'thrown' : 'short');
   }
+  /** How far ahead the throw has taken whoever plays: the figure knows. */
+  ahead = 0;
   /** The throw: over the wall, or against it. */
   private lob(ok: boolean): Ball {
     const { me, place } = this, tx = me.x + (place.bat[0] - me.x) * 0.22, tz = place.zone[3] + 14, d = hypot(tx - me.x, tz - me.z), a = atan2(tx - me.x, -(tz - me.z)), up = ok ? 47 * D : (this.late < 0 ? 62 : 22) * D, v = ok ? Math.sqrt((9.81 * d * d) / (2 * cos(up) ** 2 * max(2, d * Math.tan(up) - 9))) * 1.06 : 16;

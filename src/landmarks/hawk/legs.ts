@@ -152,6 +152,8 @@ export class Legs {
     if (this.doing === 'vault') { this.vx = b[2]; this.vz = b[3]; }
     this.doing = 'run'; this.t = 0; this.car = null;
   }
+  /** A step straight ahead that is over already, as far as there is room. */
+  along(d: number) { const p = this.world.collision.resolve(...kept(this.block.place, this.x - sin(this.yaw) * d, this.z - cos(this.yaw) * d), this.y, this.y + HEIGHT, RADIUS, STEP); this.x = p.x; this.z = p.z; }
   /** Stop whatever it is, at once: for a new ball or the end of a round. */
   stand() { this.doing = 'run'; this.t = 0; this.vx = this.vz = 0; this.car = null; }
 }

@@ -9,11 +9,13 @@ export interface Yard {
   cars: readonly (readonly [u: number, v: number, turn: number, kind: 0 | 1])[];
   /** Bricks of the bay around the box. */
   brick: number;
+  /** Where the camera over the windows looks out from, to the right of the box: away from walls that stand out. */
+  view: number;
   /** Where the side walls are, if a ball may come back off them. */
   walls?: boolean;
 }
 export const YARDS: readonly Yard[] = [
-  { id: 'prescott', name: 'Prescott School', box: [-1583.6, -1001.8], faces: 89, far: 60, over: 'over the fence of the sidewalk', cars: [[24, -13.5, 0.04, 0], [31, -14.2, -0.03, 1], [40.5, 15.5, 1.55, 0]], brick: 0x9a4a3a },
+  { id: 'prescott', name: 'Prescott School', box: [-1583.6, -1001.8], faces: 89, far: 60, over: 'over the fence of the sidewalk', cars: [[24, -13.5, 0.04, 0], [31, -14.2, -0.03, 1], [40.5, 15.5, 1.55, 0]], brick: 0x9a4a3a, view: 3.6 },
 ];
 /** The box: half its width, its bottom and top; the line one pitches from, and the arcs that make one, two and three bases. */
 export const BOX = { half: 0.26, low: 0.48, high: 1.12, mid: 0.80 }, LINE = 13.7, ARCS = [18, 34, 48] as const;

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { Motion } from '../../anim/clips';
 import { Sketch } from '../../anim/modes';
 import { Mover } from '../../anim/mover';
-import type { Body } from '../../anim/rig';
+import { Body } from '../../anim/rig';
 import { pose, reach } from '../../anim/solve';
 import { audio } from '../../core/audio';
 import { chicagoHour } from '../../core/clock';
@@ -11,12 +11,14 @@ import type { Act, Game } from '../../game/game';
 import type { Built } from '../../game/sites';
 import { EYE } from '../../player/player';
 import { U } from '../../render/materials';
-import { People, folk, type Person } from '../../render/people';
+import { People, WEAR, folk, type Folk, type Person } from '../../render/people';
 import { card, judge } from '../../ui/card';
 import { ball as ballShape, bat as batShape, GOLD, PALE, Signs, Trail, Words } from '../baseball/cues';
 import { STEP, step, tamed, type Ball } from '../baseball/flight';
-import { play } from '../baseball/moves';
+import { blend, play } from '../baseball/moves';
+import { stride } from '../hawk/bodies';
 import { chartOf } from '../hawk/chart';
+import './strikeout.css';
 import { wrap } from '../hawk/legs';
 import { Duel, GLOVE, KINDS, MEDALS, MEET, PAUSE, RUNS, STAND, THROW, WIND, type Call, type Said } from './duel';
 import { Frame, LINE, YARDS, type Yard } from './places';
@@ -28,6 +30,10 @@ const clamp = (v: number, a = 0, b = 1) => min(b, max(a, v)), soft = (a: number,
 const PITCH = key('Space', 'Space', 'Pitch'), CATCH = key('Space', 'Space', 'Catch'), SPOTS = key('KeyW', 'W A S D', 'Spot'), LEAVE = key('KeyE', 'E', 'Leave'), VIEW = key('KeyV', 'V', 'View'), AGAIN = key('Space', 'Space', 'Again');
 const WORDS: Record<Call, string> = { strike: 'Strike', looking: 'Strike, looking', ball: 'Ball', foul: 'Foul', out: 'Out', single: 'Single', double: 'Double', triple: 'Triple', homer: 'Home run', walk: 'Ball four', k: 'Struck out', klooking: 'Struck out looking' };
 const SHADE = 0, LAND = 1, DOT = 0, RING = 1;
+/** Where the others wait for their turn, to the right of the box. */
+const QUEUE = 3.6;
+/** From behind the pitcher with a long lens, as on television: metres behind the line, to the right and up; the point on the wall it looks at, right and up; the lens. For a wide screen, an upright phone, and through one's own eyes on both. */
+export const SEATS = { wide: [8, 1.3, 2.2, 0, 0, 15], tall: [7, 0.35, 3.0, -0.1, 0.2, 19], eyes: [-0.1, 0, 1.6, 0, 0.95, 20], tallEyes: [-0.1, 0, 1.6, 0, 0.9, 27] };
 
 export class Strikeout {
   private act: Act; on = false; private D: Duel | null = null; private yard!: Yard;
@@ -35,54 +41,57 @@ export class Strikeout {
   private group = new THREE.Group(); private white = ballShape('rubber'); private stick = batShape(); private trail = new Trail(120); private low = new Signs(['shade', 'spot']); private signs = new Signs(['dot', 'ring', 'ring']); private words: Words;
   /** The one at bat and the one who has just been. */
   private batters: Person[] = []; private S = [new Sketch(), new Sketch()]; private P = new Sketch(); private swung = 0;
-  private mover = new Mover(23); private does: Record<string, Motion> = {}; private was = ''; private at = { x: 0, z: 0, yaw: 0 }; private thrown = 9;
+  private mover = new Mover(23); private does: Record<string, Motion> = {}; private was = ''; private at = { x: 0, z: 0, yaw: 0 }; private thrown = 9; private lead = 0;
   private gait: Motion = { length: 1, loop: true, sample: (_, b) => { b.hips.set(this.mover.body.hips); b.q.set(this.mover.body.q); } };
   private ball: Ball | null = null; private acc = 0; private p = new THREE.Vector3(); private clock = 0; private over = 0;
   private first = false; private foot: 'first' | 'third' = 'third'; private pressed = { t: -1e9 }; private last = { yaw: 0, pitch: 0 }; private mouse = [0, 0]; private hits = 0; private bell = -1;
-  private eye = new THREE.Vector3(); private look = new THREE.Vector3(); private fov = 30; private side = 1; private out = false; private fresh = true;
+  private eye = new THREE.Vector3(); private look = new THREE.Vector3(); private fov = 30; private out = false; private fresh = true;
 
   constructor(private g: Game) {
     this.words = new Words(g, 3); this.group.name = 'strikeout'; this.group.visible = false; this.stick.scale.setScalar(0.92);
     this.group.add(this.white, this.stick, this.trail.mesh, this.low.mesh, this.signs.mesh); (this.signs.mesh.material as THREE.Material).depthTest = false; this.white.frustumCulled = this.stick.frustumCulled = false;
+    this.mover.onstep = (foot, force, x, z) => { const T = g.garage.tread; if (this.on) { T.on = true; T.step(foot, force, x, z, g.player.y + 0.6, this.at.yaw); } };
     g.stage.scene.add(this.group);
     this.act = { title: 'Strikeout', game: 'strikeout', keys: [], why: 'Finish the game first, or leave it with E', update: (dt) => this.update(dt), view: (dt, cam) => this.view(dt, cam), pose: (dt) => this.pose(dt), cancel: () => this.clean() };
     const note = () => { this.pressed.t = performance.now(); };
     for (const e of ['keydown', 'keyup']) addEventListener(e, (q) => { if (!(q as KeyboardEvent).repeat && (q as KeyboardEvent).code === 'Space') note(); }, true);
     for (const e of ['pointerdown', 'pointerup']) addEventListener(e, note, true);
   }
-  peek() { return { duel: this.D, on: this.on, yard: this.yard, live: this.live, ball: this.p, out: this.out, batters: this.batters, stick: this.stick }; }
+  peek() { return { duel: this.D, seats: SEATS, on: this.on, yard: this.yard, live: this.live, ball: this.p, out: this.out, batters: this.batters, stick: this.stick }; }
 
   // ---------------------------------------------------------------- the yard --
   build(y: Yard): Built {
     const { g } = this, F = new Frame(y), drawn = draw(g.world, y, F), people = new People(6, 170, 40), rnd = Math.random;
     // Those who come up later wait by the wall. The smallest ones are first in line.
-    const wait = [0, 1, 2].map((i) => { const u = 1.1 + 0.5 * (i % 2), v = -4.2 - i * 0.95; return people.add({ x: F.x(u, v), z: F.z(u, v), y: g.world.surface(F.x(u, v), F.z(u, v)).y, yaw: F.yaw(0.9, 0.5 - i * 0.2), mode: 'stand', scale: 0.74 + 0.06 * i, phase: 0.1 + i * 0.3, folk: folk(rnd, { cold: this.cold }) }); });
+    const wait = [0, 1, 2].map((i) => { const u = 1.1 + 0.5 * (i % 2), v = QUEUE + 0.3 + i * 0.95; return people.add({ x: F.x(u, v), z: F.z(u, v), y: g.world.surface(F.x(u, v), F.z(u, v)).y, yaw: F.yaw(0.9, i * 0.2 - 0.5), mode: 'stand', scale: 0.74 + 0.06 * i, phase: 0.1 + i * 0.3, folk: folk(rnd, { cold: this.cold }) }); });
     g.stage.scene.add(people.root); people.root.name = 'strikeout people';
     const root = drawn.B.group(...drawn.extra);
     this.live = { yard: y, F, drawn, people, wait, root };
-    return { root, solids: drawn.B.solids, floors: drawn.B.floors, dispose: () => { if (this.on && this.yard === y) this.leave(); people.dispose(); people.root.removeFromParent(); if (this.live?.yard === y) this.live = null; } };
+    return { root, solids: drawn.B.solids, floors: drawn.B.floors, rooms: drawn.rooms, update: drawn.update, dispose: () => { if (this.on && this.yard === y) this.leave(); people.dispose(); people.root.removeFromParent(); if (this.live?.yard === y) this.live = null; } };
   }
   private get cold() { return U.uSnow.value > 0.05 || U.uLeaf.value < 0.25; }
+  /** Somebody who bats: both hands free, nothing on the back. */
+  private kid(): Folk { const f = folk(Math.random, { cold: this.cold }); f.wear &= ~(WEAR.bag | WEAR.backpack); return f; }
   each(dt: number) {
     const { g, live } = this; if (this.on) this.words.update(dt); if (!live) return;
     const P = g.player, x = live.F.x(LINE, 0.4), z = live.F.z(LINE, 0.4), d = hypot(P.x - x, P.z - z);
     if (!this.on && !g.act && g.garage.walking && d < 2.4 && abs(P.y - live.root.position.y) < 1.5) g.prompts.offer({ label: 'Pitch to the box', dist: d * 0.7, act: () => this.start(live.yard) });
     // A bell on the hour, as in every school, also when nobody is in it.
     const h = Math.floor(chicagoHour(g.stage.conditions.time)); if (this.bell >= 0 && h !== this.bell && h > 7 && h < 16) for (let i = 0; i < 26; i++) audio.tone(1180 + (i % 2) * 60, 0.07 * audio.near(live.F.x(0, 0), live.F.z(0, 0), 110), 0.09, 'square', i * 0.07, 0.004); this.bell = h;
-    if (dt > 0) live.people.update(g.stage.camera.position);
+    if (dt > 0 && !this.on) live.people.update(g.stage.camera.position);
   }
 
   // ---------------------------------------------------------------- the game --
   start(y: Yard) {
     const { g } = this, how = g.store.data.counts['how:strikeout'] ?? 0;
     g.garage.forget(); this.yard = y; this.on = true; this.foot = g.store.data.camera.foot; this.first = false; this.clock = 0; this.group.visible = true; g.player.autoRun = false;
-    this.deal();
+    this.deal(); document.body.classList.add('pitching');
     if (how < 3) { g.store.data.counts['how:strikeout'] = how + 1; g.store.touch(); g.hud.say(g.hud.how('W A S D put the spot on the wall. Hold Space, let go when the ring closes.', 'The stick puts the spot on the wall. Hold Pitch, let go when the ring closes.'), 7); }
     g.act = this.act;
   }
   private deal() {
     const { g, live } = this, L = live!; card(g).close(); this.over = 0; this.hits = 0; this.fresh = true; this.out = false; this.mouse = [0, 0];
-    for (const b of this.batters) L.people.remove(b); this.batters = [0, 1].map((i) => L.people.add({ x: 0, y: 0, z: 0, hidden: i === 1, folk: folk(Math.random, { cold: this.cold }) }));
+    for (const b of this.batters) L.people.remove(b); this.batters = [0, 1].map((i) => L.people.add({ x: 0, y: 0, z: 0, hidden: i === 1, folk: this.kid() }));
     this.D = new Duel(g.world, this.yard, tamed(g.stage.conditions.wind)); this.D.say = (e) => this.heard(e); this.heard('next'); L.drawn.chalk([], 0);
     this.at = { x: L.F.x(LINE, 0), z: L.F.z(LINE, 0), yaw: L.F.yaw(-1, 0) }; this.mover.reset(); this.was = ''; this.thrown = 9; this.stay();
   }
@@ -90,7 +99,7 @@ export class Strikeout {
   private leave() { if (this.g.act === this.act) this.g.act = null; this.clean(); }
   private clean() {
     if (!this.on) return;
-    const { g, live } = this, P = g.player, st = g.stage; this.on = false; card(g).close(); this.group.visible = false; this.trail.clear(); this.signs.clear(); this.low.clear(); this.words.clear();
+    const { g, live } = this, P = g.player, st = g.stage; this.on = false; card(g).close(); document.body.classList.remove('pitching'); this.group.visible = false; this.trail.clear(); this.signs.clear(); this.low.clear(); this.words.clear();
     if (live) for (const b of this.batters) live.people.remove(b); this.batters = []; this.D = null; this.ball = null;
     g.avatar.part('head').visible = true; g.avatar.change(0.2); st.zoom = 0; st.lens(); g.rig.cut(); g.store.data.camera.foot = this.foot;
     P.vx = P.vy = P.vz = 0; P.pitch = 0; P.autoRun = false; P.eyeY = P.y + EYE;
@@ -105,7 +114,7 @@ export class Strikeout {
     if (raw <= 0) return;
     this.clock += raw; this.thrown += raw;
     const go = I.hit('Space') || I.hit('Mouse0') || I.hit('Enter'), hold = I.held('Space') || I.held('Enter'); if (go) { I.eat('Space'); I.eat('Mouse0'); I.eat('Enter'); }
-    if (d.phase === 'over') { this.over += raw; if (go && this.over > 0.9) { this.deal(); return; } this.stay(); this.keys(); return; }
+    if (d.phase === 'over') { this.over += raw; if (go && this.over > 0.9) { this.deal(); return; } this.walk(raw); this.stay(); this.keys(); return; }
     // Keys and sticks say where the spot is, not where it goes; the mouse moves it, and it stays there.
     const [f, r0] = I.move(), r = clamp(r0 + (I.held('ArrowRight') ? 1 : 0) - (I.held('ArrowLeft') ? 1 : 0), -1, 1), m = this.mouse, dx = -wrap(P.yaw - this.last.yaw), dy = P.pitch - this.last.pitch;
     if (dx || dy) { m[0] = clamp(m[0] + dx * 9, -1, 1); m[1] = clamp(m[1] + dy * 9, -1, 1); } if (abs(f) + abs(r) > 0.15) m[0] = m[1] = 0;
@@ -132,7 +141,7 @@ export class Strikeout {
       case 'wall': { audio.hiss(780, 1.4, 0.55, 0.05, 0, 0.001); audio.tone(210, 0.32, 0.07, 'triangle', 0, 0.001, 150); audio.hiss(700, 1.2, 0.13, 0.06, 0.21, 0.002); audio.hiss(620, 1, 0.06, 0.08, 0.4, 0.004); this.trail.clear(); const p = d.pitch!; if (abs(p.x) > 0.24 || p.y > 1.15) audio.hiss(2600, 2, 0.05, 0.3, 0.01, 0.002); break; }
       case 'bat': {
         const h = d.pitch!.hit!, v = clamp((h.v - 35) / 45); audio.hiss(1500, 1.2, 0.35 + 0.4 * v, 0.055, 0, 0.001); audio.tone(520, 0.24, 0.06, 'triangle', 0, 0.001, 330); this.trail.clear(); this.ball = { ...d.play!.ball }; this.acc = 0; d.block.reset();
-        const s = d.play!.spot; this.out = !this.first && !(s && s.t < 1.05); this.side = d.left ? 1 : -1; this.fresh = this.out; if (g.hud.touch) navigator.vibrate?.(14);
+        const s = d.play!.spot; this.out = !this.first && !(s && s.t < 1.05); this.fresh = this.out; if (g.hud.touch) navigator.vibrate?.(14);
         if (d.play!.worth && !this.hits++ && (g.store.data.counts['how:strikeout'] ?? 0) < 4) g.hud.say('They had seen that one. Slower, or somewhere else.', 5);
         d.block.say = (k, b) => { const n = audio.near(b.x, b.z, 90); if (k === 'hop') audio.hiss(380, 0.9, 0.4 * n, 0.05, 0, 0.001); else if (k === 'side' || k === 'roof') { audio.hiss(170, 0.9, 0.7 * n, 0.16, 0, 0.001); audio.tone(120, 0.3 * n, 0.3, 'triangle', 0, 0.001, 88); } else if (k === 'wall') audio.hiss(780, 1.3, 0.5 * n, 0.05, 0, 0.001); else if (k === 'leaves') audio.hiss(3000, 0.5, 0.3 * n, 0.5, 0, 0.03); };
         break;
@@ -147,10 +156,10 @@ export class Strikeout {
       }
       case 'next': {
         this.ball = null; this.batters.reverse(); const b = this.batters[0], n = d.n; if (!b) break;
-        Object.assign(b, { folk: folk(Math.random, { cold: this.cold }), scale: 0.74 + min(0.32, 0.034 * n), hidden: false, phase: Math.random() }); const v = -3.6; b.x = F.x(1.4, v); b.z = F.z(1.4, v); b.y = d.y; b.yaw = F.yaw(0, 1);
+        Object.assign(b, { folk: this.kid(), scale: 0.74 + min(0.32, 0.034 * n), hidden: false, phase: Math.random() }); b.x = F.x(1.4, QUEUE); b.z = F.z(1.4, QUEUE); b.y = d.y; b.yaw = F.yaw(0, -1);
         break;
       }
-      case 'over': { this.over = 0; const R = judge(g, 'strikeout', d.ks.length); card(g).show({ title: 'Strikeout', big: String(d.ks.length), unit: d.ks.length === 1 ? 'strikeout' : 'strikeouts', ...R, pic: chartOf(g.world, [min(F.x(-4, -30), F.x(66, 30)), max(F.x(-4, -30), F.x(66, 30)), min(F.z(-4, -30), F.z(66, 30)), max(F.z(-4, -30), F.z(66, 30))], `k:${this.yard.id}`, d.marks.map((m) => ({ x: m.x, z: m.z, how: m.worth > 3 ? 'fly' : m.worth ? 'hop' : 'lost', points: m.worth, visitors: false, back: false }))), facts: [['Batters', String(d.n + 1)], ['Pitches', String(d.thrown)], ['They only watched', String(d.ks.filter((k) => k).length)]] }, 600); break; }
+      case 'over': { this.over = 0; const R = judge(g, 'strikeout', d.ks.length); card(g).show({ title: 'Strikeout', big: String(d.ks.length), unit: d.ks.length === 1 ? 'strikeout' : 'strikeouts', ...R, pic: chartOf(g.world, [min(F.x(-4, -30), F.x(66, 30)), max(F.x(-4, -30), F.x(66, 30)), min(F.z(-4, -30), F.z(66, 30)), max(F.z(-4, -30), F.z(66, 30))], `k:${this.yard.id}`, d.marks.map((m) => ({ x: m.x, z: m.z, how: m.worth > 3 ? 'fly' : m.worth ? 'hop' : 'lost', points: m.worth, visitors: false, back: false }))), facts: [['Batters', String(d.n + 1)], ['Pitches', String(d.thrown)], ['Struck out looking', String(d.ks.filter((k) => k).length)]] }, 600); break; }
     }
   }
 
@@ -158,7 +167,8 @@ export class Strikeout {
   /** The pitcher walks back to the line while the ball comes back, and goes to a ball that can be had. */
   private walk(dt: number) {
     const d = this.D!, F = d.frame, a = this.at, s = d.phase === 'play' ? d.play!.spot : null, me = this.mover.go; let tx = F.x(LINE, 0), tz = F.z(LINE, 0), top = 1.9, yaw = F.yaw(-1, 0);
-    if (this.thrown < 0.62 || d.phase === 'wind') { me.vx = me.vz = 0; return; }
+    if (this.thrown < 0.62 || d.phase === 'wind') { me.vx = me.vz = 0; if (d.phase === 'wind') { const k = 1 - exp(-14 * dt); a.x += (tx - a.x) * k; a.z += (tz - a.z) * k; } return; }
+    top += 2.9 * soft(0.8, 2.2, hypot(tx - a.x, tz - a.z)); // from far away at a jog, or the next batter would have to wait
     if (s) { tx = s.sx; tz = s.sz; top = 5.4; const q = this.ball; if (q) yaw = atan2(a.x - q.x, a.z - q.z); } else if (d.phase === 'play') { tx = a.x; tz = a.z; if (this.ball) yaw = atan2(a.x - this.ball.x, a.z - this.ball.z); }
     const dx = tx - a.x, dz = tz - a.z, l = hypot(dx, dz), v = l < 0.02 ? 0 : min(top, l * (s ? 6 : 3)), k = 1 - exp(-10 * dt); me.vx += ((l ? (dx / l) * v : 0) - me.vx) * k; me.vz += ((l ? (dz / l) * v : 0) - me.vz) * k;
     a.x += me.vx * dt; a.z += me.vz * dt; a.yaw = wrap(a.yaw + wrap(yaw - a.yaw) * (1 - exp(-8 * dt)));
@@ -166,9 +176,12 @@ export class Strikeout {
   private shown(name: string, make: (t: number) => void): Motion { return (this.does[name] ??= { length: 1, loop: false, sample: (t, b) => { make(t); pose(b as Body, this.P.p, 0); } }); }
   private pose(dt: number) {
     const { g } = this, d = this.D!, A = g.avatar, a = this.at, W = g.world, F = d.frame, y = W.surface(a.x, a.z).y, throws = d.phase === 'wind' || (this.thrown < 0.62 && d.phase !== 'set'), scoops = d.phase === 'play' && d.play!.spot && d.play!.spot.up < 0.75 && d.coming < 0.4 && d.coming > -0.3, now = throws ? 'throw' : scoops ? 'scoop' : 'stand';
-    if (now !== this.was) { if (now === 'stand') { if (this.was === 'throw') { a.x = F.x(LINE - 1.12, 0); a.z = F.z(LINE - 1.12, 0); } this.mover.adopt(A.body); } this.was = now; }
+    if (now !== this.was) { if (this.was === 'throw') { a.x -= F.ox * this.lead; a.z -= F.oz * this.lead; } if (now === 'stand') this.mover.adopt(A.body); this.was = now; }
     A.root.visible = !this.first || throws; A.root.position.set(a.x, y, a.z); A.root.rotation.set(0, a.yaw + PI / 2, 0);
-    if (now === 'throw') { A.root.rotation.y = F.yaw(-1, 0) + PI / 2; A.update(dt, 'ride', 0, { motion: { motion: this.shown('throw', (t) => { play(this.P, 'overhand', t); }), t: d.phase === 'wind' ? min(-0.015, d.t - WIND) : this.thrown, grip: 0.55 } }); }
+    if (now === 'throw') {
+      const t = d.phase === 'wind' ? min(-0.015, d.t - WIND) : this.thrown; this.lead = stride(this.P, t); // the long step ahead
+      A.root.position.x -= F.ox * this.lead; A.root.position.z -= F.oz * this.lead; a.yaw = F.yaw(-1, 0); A.root.rotation.y = a.yaw + PI / 2; A.update(dt, 'ride', 0, { motion: { motion: this.shown('throw', (q) => { stride(this.P, q); }), t, grip: 0.55 } });
+    }
     else if (now === 'scoop') A.update(dt, 'ride', 0, { motion: { motion: this.shown('scoop', (t) => { play(this.P, 'scoop', t); }), t: -d.coming, grip: 0.4 } });
     else {
       const q = this.mover.go, b = this.mover.body; q.x = a.x; q.y = y; q.z = a.z; q.yaw = a.yaw; q.ground = true; q.floor ??= (x, z) => W.surface(x, z).y; q.hands[0] = q.hands[1] = 1;
@@ -178,25 +191,28 @@ export class Strikeout {
       reach(b, 0, { at: [0.26 + 0.1 * k, mix(1.10, up, k), 0.055], palm: [0.15 * k, 0.2 * k, -1], grip: 0.5 }); reach(b, 1, { at: [0.27 + 0.1 * k, mix(1.08, up - 0.02, k), -0.065], palm: [0.15 * k, 0.2 * k, 1], grip: 0.4 });
       A.update(dt, 'ride', 0, { motion: { motion: this.gait, t: 0, grip: 0.5 } });
     }
-    A.part('head').visible = !this.first; this.bats(dt); this.draw();
+    A.part('head').visible = !this.first; this.bats(dt); this.live?.people.update(g.stage.camera.position); this.draw();
   }
-  /** Where in the swing the batter is: seconds from the meeting of bat and ball. */
-  private swing(): number {
-    const d = this.D!, p = d.pitch; if (d.phase === 'wind') return max(-0.95, d.t - WIND - 0.5);
-    if (d.phase === 'pitch') { const c = d.t - d.due(p!); this.swung = p!.go ? (p!.hit ? c : c - clamp(p!.late, -0.2, 0.2)) : c < -0.24 ? c : -0.24 - (c + 0.24) * 0.9; return clamp(this.swung, -0.95, 0.7); }
-    if ((d.phase === 'play' || d.phase === 'back') && p) { const c = p.go ? (d.phase === 'play' ? d.t : this.swung + d.t) : 0; return !p.go ? max(-0.95, -0.7 - d.t * 0.4) : c < 1 ? min(0.7, c) : -0.95; }
-    return -0.95;
+  /** Where in the swing the batter is, in seconds from the meeting of bat and ball, and how far they are back in their stance. */
+  private bones = { body: new Body(), grip: undefined as [number, number] | undefined };
+  private swing(): [t: number, back: number] {
+    const d = this.D!, p = d.pitch; if (d.phase === 'wind') return [max(-0.95, d.t - WIND - 0.5), 0];
+    if (d.phase === 'pitch') { const c = d.t - d.due(p!); this.swung = p!.go ? (p!.hit ? c : c - clamp(p!.late, -0.2, 0.2)) : c < -0.24 ? c : -0.24 - (c + 0.24) * 0.9; return [clamp(this.swung, -0.95, 0.7), 0]; }
+    if ((d.phase === 'play' || d.phase === 'back') && p) { const c = d.phase === 'play' ? d.t : this.swung + d.t; return p.go ? [min(0.7, c), soft(0.85, 1.4, c)] : [max(-0.95, -0.7 - d.t * 0.4), 0]; }
+    return [-0.95, 0];
   }
   private bats(dt: number) {
     const d = this.D!, F = d.frame, [b, old] = this.batters, side = d.left ? -1 : 1; if (!b) return;
     // The one before walks off to the others, the next one comes up.
-    if (old && !old.hidden) { if (d.phase === 'next' && d.n) { const [u, v] = F.uv(old.x, old.z), l = hypot(1.6 - u, -4.6 - v); if (l < 0.3 || d.t > 1.45) old.hidden = true; else { const q = 2.6 * dt; old.x += (F.ox * (1.6 - u) + F.rx * (-4.6 - v)) / l * q; old.z += (F.oz * (1.6 - u) + F.rz * (-4.6 - v)) / l * q; old.yaw = F.yaw((1.6 - u) / l, (-4.6 - v) / l); old.mode = 'walk'; old.speed = 2.6; old.pose = null; } } else old.hidden = true; }
+    if (old && !old.hidden) { if (d.phase === 'next' && d.n) { const [u, v] = F.uv(old.x, old.z), U1 = 2.1, V1 = QUEUE + 1.2, l = hypot(U1 - u, V1 - v); if (l < 0.3 || d.t > 1.45) old.hidden = true; else { const q = 2.6 * dt; old.x += (F.ox * (U1 - u) + F.rx * (V1 - v)) / l * q; old.z += (F.oz * (U1 - u) + F.rz * (V1 - v)) / l * q; old.yaw = F.yaw((U1 - u) / l, (V1 - v) / l); old.mode = 'walk'; old.speed = 2.6; old.bones = null; } } else old.hidden = true; }
     const U_ = STAND.u, V = side * (STAND.v * (0.55 + 0.45 * b.scale)), [u, v] = F.uv(b.x, b.z), l = hypot(U_ - u, V - v), comes = d.phase === 'next' && l > 0.05 && d.t > 0.15;
-    if (comes) { const q = min(l, (d.t > PAUSE.next - 0.35 ? 9 : 3.1) * dt); b.x += (F.ox * (U_ - u) + F.rx * (V - v)) / l * q; b.z += (F.oz * (U_ - u) + F.rz * (V - v)) / l * q; b.yaw = F.yaw((U_ - u) / l, (V - v) / l); b.mode = 'walk'; b.speed = 3; b.pose = null; this.stick.visible = false; return; }
-    if (d.phase === 'over') { b.pose = null; b.mode = 'cheer'; this.stick.visible = false; return; }
+    if (comes) { const q = min(l, (d.t > PAUSE.next - 0.35 ? 9 : 3.1) * dt); b.x += (F.ox * (U_ - u) + F.rx * (V - v)) / l * q; b.z += (F.oz * (U_ - u) + F.rz * (V - v)) / l * q; b.yaw = F.yaw((U_ - u) / l, (V - v) / l); b.mode = 'walk'; b.speed = 3; b.bones = null; this.stick.visible = false; return; }
+    if (d.phase === 'over') { b.bones = null; b.mode = 'cheer'; this.stick.visible = false; return; }
     b.x = F.x(U_, V); b.z = F.z(U_, V); b.mode = 'stand'; b.speed = 0; b.yaw = F.yaw(0, -side);
-    const t = this.swing(), p = d.pitch, hit = p && p.go && d.phase !== 'back' ? p : null, q = hit ? d.at(hit, d.due(hit), [0, 0, 0]) : null, K = 1 / b.scale, meet = q ? { x: abs(V - q[2]) * K, y: q[1] * K, z: (d.left ? 1 : -1) * (MEET - U_) * K } : null;
-    const S = this.S[0], B = play(S, 'swing', t, { left: d.left, meet: meet && { x: clamp(meet.x, 0.72, 1.35), y: clamp(meet.y, 0.45, 1.25), z: meet.z } }); b.pose = () => S.p;
+    const [t, back] = this.swing(), p = d.pitch, hit = p && p.go && d.phase !== 'back' ? p : null, q = hit ? d.at(hit, d.due(hit), [0, 0, 0]) : null, K = 1 / b.scale, meet = q ? { x: abs(V - q[2]) * K, y: q[1] * K, z: (d.left ? 1 : -1) * (MEET - U_) * K } : null;
+    const S = this.S[0], B = play(S, 'swing', t, { left: d.left, meet: meet && { x: clamp(meet.x, 0.72, 1.35), y: clamp(meet.y, 0.45, 1.25), z: meet.z } }); 
+    if (B && back > 0) { const o = [...B.knob, ...B.way]; play(this.S[1], 'swing', -0.95, { left: d.left }); blend(S, this.S[1], back, 0.06); for (let i = 0; i < 3; i++) { B.knob[i] = mix(o[i], B.knob[i], back); B.way[i] = mix(o[i + 3], B.way[i], back); } } // the bat back over the shoulder
+    pose(this.bones.body, S.p, 0); this.bones.grip = S.p.grip; b.bones = this.bones;
     if (B) { const a = b.yaw + PI / 2, c = cos(a), n = sin(a), w = (x: number, y: number, z: number): [number, number, number] => [b.x + (x * c + z * n) * b.scale, b.y + y * b.scale, b.z + (-x * n + z * c) * b.scale]; this.stick.visible = true; this.stick.position.set(...w(...B.knob)); tmp.set(B.way[0] * c + B.way[2] * n, B.way[1], -B.way[0] * n + B.way[2] * c).normalize(); this.stick.quaternion.setFromUnitVectors(UP, tmp); this.stick.scale.setScalar(0.92 * b.scale); }
   }
 
@@ -209,7 +225,7 @@ export class Strikeout {
       const k = clamp(d.t / 1.35), e = 1 - (1 - k) ** 1.7, u = 0.06 + (LINE - 0.55) * e, v = q.x * (1 - e) + 0.1 * e, y = g.world.surface(F.x(u, v), F.z(u, v)).y; p.set(F.x(u, v), y + 0.037 + (k < 0.6 ? abs(cos(k * 9.4)) * q.y * (1 - k / 0.6) ** 2 : 0), F.z(u, v)); if (k >= 1) this.hold(p);
     } else if (d.phase === 'over' || d.phase === 'next' || d.phase === 'set' || d.phase === 'wind' || d.phase === 'back') this.hold(p); else white.visible = false;
     if (d.phase === 'wind' && d.t < 0.05) trail.clear();
-    white.position.copy(p); white.scale.setScalar(max(0.0365 * big, hypot(p.x - C.x, p.y - C.y, p.z - C.z) * 2.6 * px)); white.rotation.set(this.clock * 14, this.clock * 5, 0);
+    white.position.copy(p); white.scale.setScalar(max(0.0365 * big, hypot(p.x - C.x, p.y - C.y, p.z - C.z) * (d.phase === 'play' ? 3.6 : 2.6) * px)); white.rotation.set(this.clock * 14, this.clock * 5, 0);
     trail.color.setRGB(1, 0.72, 0.68); trail.draw(C, 4 * px, 0.03, d.phase === 'pitch' ? 0.6 : d.phase === 'play' && this.ball ? 0.75 : 0, d.phase === 'play' ? 0.35 : 0);
     // A chalk dot where it is meant to go, and the ring that closes on it.
     if (d.phase === 'set' || d.phase === 'wind' || d.phase === 'back' || d.phase === 'next') {
@@ -222,18 +238,26 @@ export class Strikeout {
 
   private view(dt: number, cam: THREE.PerspectiveCamera) {
     const d = this.D; if (!d) return false;
-    const { g, eye, look } = this, F = d.frame, st = g.stage, tall = cam.aspect < 0.9, base = (cam.fov * g.settings.fov) / (g.settings.fov + st.zoom), y = d.y; let fov = tall ? 27 : 30;
+    const { g, eye, look, first } = this, F = d.frame, st = g.stage, tall = cam.aspect < 0.9, base = (cam.fov * g.settings.fov) / (g.settings.fov + st.zoom), y = d.y, b = d.phase === 'play' ? this.ball : null;
     if (d.phase !== 'play' && this.out) { this.out = false; this.fresh = true; }
-    if (this.out && this.ball) { // from beside the box: over the pitcher, across the arcs
-      const v = this.side * 3, b = this.ball; to.set(F.x(0.7, v), y + 2.2, F.z(0.7, v)); const k = soft(0.25, 1.1, d.t); aim.set(mix(this.at.x, b.x, 0.35 + 0.5 * k), mix(y + 1.7, max(y + 0.8, b.y), 0.45 + 0.4 * k), mix(this.at.z, b.z, 0.35 + 0.5 * k)); fov = tall ? 68 : 50;
-    } else if (this.first) { to.set(F.x(LINE - 0.1, 0), y + 1.6, F.z(LINE - 0.1, 0)); aim.set(F.x(0, 0), y + 0.9, F.z(0, 0)); fov = tall ? 34 : 30; }
-    else { const u = LINE + (tall ? 5 : 3.4); to.set(F.x(u, tall ? 0.62 : 0.9), y + (tall ? 1.95 : 1.75), F.z(u, tall ? 0.62 : 0.9)); const v = -0.12; aim.set(F.x(0, v), y + (tall ? 0.35 : 0.92), F.z(0, v)); const b = d.phase === 'play' ? this.ball : null; if (b) { aim.lerp(tmp.set(b.x, max(y + 0.5, b.y), b.z), 0.55); fov = 44; } }
+    const [back, right, up, v, h, lens] = SEATS[first ? (tall ? 'tallEyes' : 'eyes') : tall ? 'tall' : 'wide']; let fov = lens;
+    if (this.out && b) { // from over the windows beside the box: the ball flies over the pitcher, across the arcs
+      const s = this.yard.view, k = soft(0.25, 1.1, d.t); to.set(F.x(0.7, s), y + 4.2, F.z(0.7, s)); aim.set(mix(this.at.x, b.x, 0.35 + 0.5 * k), mix(y + 1, max(y + 0.8, b.y), 0.4 + 0.4 * k), mix(this.at.z, b.z, 0.35 + 0.5 * k)); fov = tall ? 66 : 48;
+    } else {
+      to.set(F.x(LINE + back, right), y + up, F.z(LINE + back, right)); aim.set(F.x(0, v), y + h, F.z(0, v));
+      if (b) { // one that comes back: pitcher, ball and the place where they meet stay in the picture, whatever the shape of the screen
+        const s = d.play!.spot, L: THREE.Vector3[] = [a1.set(b.x, max(y + 0.4, b.y), b.z), ...(first ? [] : [a2.set(this.at.x, y + 0.9, this.at.z)]), ...(s ? [a3.set(s.x, max(y + 0.5, s.y), s.z)] : [])], at = first || !this.fresh ? eye : to;
+        for (const q of L) q.sub(at).normalize(); aim.set(0, 0, 0); for (const q of L) aim.add(q); aim.normalize(); let wide = 0, high = 0;
+        for (const q of L) { wide = max(wide, abs(wrap(atan2(q.x, q.z) - atan2(aim.x, aim.z)))); high = max(high, abs(Math.asin(q.y) - Math.asin(aim.y))); }
+        fov = clamp(max(2 * high / D + 12, 2 * Math.atan(Math.tan(wide + 0.05) / cam.aspect) / D), first ? 40 : 22, 66); aim.multiplyScalar(12).add(at);
+      }
+    }
     const k = this.fresh ? 1 : 1 - exp(-(this.out ? 7 : 6) * dt); eye.lerp(to, k); look.lerp(aim, k); this.fov += (fov - this.fov) * (this.fresh ? 1 : 1 - exp(-6 * dt)); this.fresh = false;
     cam.position.copy(eye); cam.lookAt(look); st.zoom = (g.settings.fov * this.fov) / base - g.settings.fov; st.lens();
     return true;
   }
 }
-const to = new THREE.Vector3(), aim = new THREE.Vector3(), tmp = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+const to = new THREE.Vector3(), aim = new THREE.Vector3(), a1 = new THREE.Vector3(), a2 = new THREE.Vector3(), a3 = new THREE.Vector3(), tmp = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
 
 /** Put it into the game. */
 export function schoolyard(g: Game) {

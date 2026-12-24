@@ -19,7 +19,7 @@ import { play } from '../baseball/moves';
 import { Radio } from '../baseball/radio';
 import { CLOSED } from '../street/closed';
 import type { Car } from './block';
-import { body, KEYS } from './bodies';
+import { body, KEYS, stride } from './bodies';
 import { chart } from './chart';
 import './hawk.css';
 import { Eye } from './eye';
@@ -60,7 +60,7 @@ export class Hawk {
   constructor(private g: Game) {
     this.eye = new Eye(PI); this.words = new Words(g, 3); this.radio = new Radio(g);
     this.group.add(this.white, this.trail.mesh, this.signs.mesh, this.hoop.mesh); (this.hoop.mesh.material as THREE.Material).depthTest = false; this.group.visible = false; this.group.name = 'hawk';
-    this.mover.onstep = (_, force) => { if (this.on) audio.play(U.uSnow.value > 0.3 ? 'step-soft' : 'step', 0.55 * force); };
+    this.mover.onstep = (foot, force, x, z) => { const T = g.garage.tread, m = this.R?.me; if (this.on && m) { T.on = true; T.step(foot, force, x, z, m.y + 0.6, m.yaw); } }; // sound, dust and prints by the ground
     this.white.frustumCulled = false; this.white.receiveShadow = false;
     g.stage.scene.add(this.group);
     this.act = { title: 'Ballhawk', game: 'hawk', keys: [], why: 'Finish the round first, or leave it with E', update: (dt) => this.update(dt), view: (dt, cam) => this.view(dt, cam), pose: (dt) => this.pose(dt), cancel: () => this.clean() };
@@ -245,13 +245,14 @@ export class Hawk {
   private pose(dt: number) {
     const { g, S } = this, R = this.R!, A = g.avatar, me = R.me;
     A.root.visible = true; A.root.position.set(me.x, me.y, me.z); A.root.rotation.set(0, me.yaw + PI / 2, 0);
-    const flung = R.flung, heave = R.phase === 'throw' && (R.wind >= 0 || (flung && flung.t < 0.8)), what: Hawk['was'] = heave ? 'heave' : me.doing === 'catch' ? 'run' : me.doing;
+    const flung = R.flung, heave = R.phase === 'throw' && (R.wind >= 0 || (flung && flung.t < HEAVE.done)), what: Hawk['was'] = heave ? 'heave' : me.doing === 'catch' ? 'run' : me.doing;
     if (what !== this.was) { if (what === 'run') this.mover.adopt(A.body); this.was = what; }
     if (what === 'run') {
       this.go(dt); this.arms(dt); // real steps below, and the arms on top of them
       A.update(dt, 'ride', 0, { motion: { motion: this.gait, t: 0, grip: 0.3 } });
     } else {
       const t = what === 'heave' ? (flung ? flung.t : R.wind - HEAVE.wind) : me.t;
+      if (what === 'heave') { const o = (R.ahead = stride(S, max(-0.95, t))); A.root.position.x -= sin(me.yaw) * o; A.root.position.z -= cos(me.yaw) * o; } // the long step ahead
       A.update(dt, 'ride', 0, { motion: { motion: (this.does[what] ??= shown(S, what as Exclude<Doing, 'run'> | 'heave')), t, grip: 0.45 } }); // the figure finds its way into it by itself
       this.up = 0;
     }
@@ -369,7 +370,7 @@ function aimArm(S: Sketch, down: number, i: number) {
   return p;
 }
 /** A move of ours as something the figure can play. */
-const shown = (S: Sketch, what: Exclude<Doing, 'run'> | 'heave'): Motion => ({ length: 1, loop: false, sample: (t, b) => { if (what === 'heave') play(S, 'overhand', max(-0.95, t)); else body(S, what, t); pose(b as Body, S.p, 0); } });
+const shown = (S: Sketch, what: Exclude<Doing, 'run'> | 'heave'): Motion => ({ length: 1, loop: false, sample: (t, b) => { if (what === 'heave') stride(S, max(-0.95, t)); else body(S, what, t); pose(b as Body, S.p, 0); } });
 
 /** Put it into the game. */
 export function ballhawk(g: Game) {

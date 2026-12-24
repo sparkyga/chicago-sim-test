@@ -73,4 +73,11 @@ export function body(S: Sketch, what: Exclude<Doing, 'run'>, t: number) {
   if (what === 'catch') play(S, 'catchHigh', t); else if (what === 'dive') play(S, 'dive', t); else if (what === 'scoop') play(S, 'scoop', t); else play(S, KEYS[what], t);
   return S;
 }
+/** The shared throw strides more than a metre ahead. Whoever throws goes along with it, or the figure would jump back when it is over: this fills the sketch with the hips above the figure's place and says how far ahead of the start that is. */
+export function stride(S: Sketch, t: number): number {
+  play(S, 'overhand', t);
+  const p = S.p, o = p.hip[0] as number;
+  p.hip[0] = 0; for (const q of [p.hands[0], p.hands[1], p.feet[0], p.feet[1]]) q[0] -= o;
+  return o;
+}
 export { FISH, GETUP, HAND, VAULT };
