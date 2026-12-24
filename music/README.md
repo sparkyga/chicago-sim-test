@@ -80,7 +80,9 @@ Name two or three things at most. A track that wants dawn, fog, the lake and a f
 - No drums, or a brush and a tick. Tracks with a beat are for races, games and riding, and are `kind="groove"`. What the trailer does against its plucked tune (0): kick +4, bass and piano +2.5, clap -1, electric piano -2, pad -3.5, congas -5, hats -7.5.
 - Loudness: -20 LUFS for calm tracks, about -18 for a light groove, -16 for races. The game sets it beside footsteps and traffic: what is quieter than 12 LU below the rest is lost in a street.
 - Two to four minutes. No loops: bars that come back should come back changed.
-- No melody, title or progression that belongs to somebody. No voice that says words. Let somebody who did not write a tune compare it with known ones, in steps of the scale and in other meters: the first 33 songs had about twenty places that were too close, and none of the composers had noticed.
+- No melody, title or progression that belongs to somebody. No voice that says words.
+- **A good figure of four or five notes is usually taken.** Two people who had written none of the first 33 songs compared them with tens of thousands of known tunes, in steps of the scale and in other metres: more than twenty places were too close, and none of the composers had noticed. Often one other note is enough. Let somebody else look for the twin of every new tune, with exactly that question.
+  So that nobody brings them back (`'` octave up, `,` down; more in `.v2/reports/tunes.md`): 3 5 2' 1' ("Edelweiss", "Je te veux"), 5 3 2' 1' ("Talking to the Moon"), 5 2' 1' ("Moon River"), 1 3 6 5 3 ("Secunda"), 5 7 3' 2' 7 (the Pokémon Center), 3 2 6, 1 (the title piece of the model), 1 b3 2 5, in three ("A Time for Us"), b3 4 5, 6 5 4 2 in three ("Greensleeves"), 1 3 5 | 6 5 ("See You Again"), 5 5 | 5' 4' ("Let It Snow"), 5 5 5' 3' (the birthday song), 5 b7 1' b7 5 ("Scarborough Fair", "Smoke on the Water"), 5 1' b7 | 5 2' ("Day Tripper"), 5 6 5 3 ("Silent Night"), 5 3 4 5 | 7 ("Basket Case"), 5, b7, 1 b3 4 ("Misty Mountains"), 3 3 5 6 1' ("Mo Li Hua"), #2 3 1' ("Stormy Weather"), 5 3 5 6 5 3 2 ("Camptown Races", "L-O-V-E").
 
 ## What the checks mean
 
