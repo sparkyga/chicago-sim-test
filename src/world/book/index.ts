@@ -17,6 +17,10 @@ import { ukrainian } from './ukrainian';
 import { westtown } from './westtown';
 import { wickerpark } from './wickerpark';
 import { wrigleyville } from './wrigleyville';
+import { towersnorth } from './towersnorth';
+import { towerssouth } from './towerssouth';
+import { streetsnorth } from './streetsnorth';
+import { streetssouth } from './streetssouth';
 
 /** What photographs show of a single building. Only what is given here changes, everything else follows the rules in build/look.ts. Nothing has to be made
  *  again after a change, reloading the page is enough. One file for every part of the city, listed in PAGES. */
@@ -79,5 +83,5 @@ export const BAY = { none: 0, slant: 1, square: 2, turret: 3 } as const;
 
 /** Every page of the book. */
 export const PAGES: Page[] = [
-  ...lakeviewwest, ...lakevieweast, ...broadway, ...wrigleyville, ...southport, ...northcenter, ...bucktown, ...wickerpark, ...ukrainian, ...westtown, ...gooseisland, ...depaul, ...lincolnnorth, ...lincolnwest, ...lincolneast, ...parks, ...oldtown, ...goldcoast, ...nearnorth,
+  ...lakeviewwest, ...lakevieweast, ...broadway, ...wrigleyville, ...southport, ...northcenter, ...bucktown, ...wickerpark, ...ukrainian, ...westtown, ...gooseisland, ...depaul, ...lincolnnorth, ...lincolnwest, ...lincolneast, ...parks, ...oldtown, ...goldcoast, ...nearnorth, ...towersnorth, ...towerssouth, ...streetsnorth, ...streetssouth,
 ];
