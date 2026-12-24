@@ -2,7 +2,7 @@
 
 Files: `src/world/book/goldcoast.ts`, `src/landmarks/hoods/goldcoast.ts` and `goldcoast-*.ts`. Pictures: `hood-goldcoast-1.jpg`, `hood-goldcoast-2.jpg`, and the towers in `hood-goldcoast-3.jpg`.
 
-276 pages. 175 of them have a front laid by hand over the walls of the map, drawn from the outline of the house and a photo. Four houses are drawn whole. The map carries the porch up to the roof at 1449 and 1500 Astor and 1438 Dearborn, and it has 1221 Astor too low.
+277 pages. 175 of them have a front laid by hand over the walls of the map, drawn from the outline of the house and a photo. Four houses are drawn whole. The map carries the porch up to the roof at 1449 and 1500 Astor and 1438 Dearborn, and it has 1221 Astor too low.
 
 Scores are my own, 0 to 10, for the likeness with the photo from the street. "Before" is what the rules drew. Nobody else has checked them. Unless it says otherwise, the source is photos on Commons (Gold Coast, mostly of 2023 to 2025), one to six of each house. House numbers were matched by number of bays, widths, neighbours and numbers on doors.
 
@@ -46,14 +46,15 @@ Scores are my own, 0 to 10, for the likeness with the photo from the street. "Be
 | Mariano Park | photo and text | shelter, fountain, tables | 2 | 6 |
 | 19 towers: Lake Shore Drive 1000, 1010, 1110, 1120, 1150, 1200, 1212, 1240, 1242, 1300, 1350, 1360, 1400, 1418, 1430, 1440 and 1500, 1313 Ritchie Court, 1415 Dearborn | panorama from Oak Street Beach and photos from near by | pages: colour, kind and storeys; 1212 with cream end walls by hand | 4 | 6 to 7 |
 | East Lake Shore Drive 181, 199, 209, the Drake and the Drake Tower | one photo from Oak Street Beach, hazy | pages: colour, kind, storeys | 4 | 6 |
-| 1420 N Lake Shore Drive; 1555 N Astor | seen small in the panorama, 1555 not for certain | pages | 4 | 5 |
+| 1420 N Lake Shore Drive; 1555 N Astor | panorama; 1555 confirmed by the aerial photos | pages | 4 | 5 |
 | Ten towers behind the front row: 10 W and 4 E Elm, Viceroy, Astor Tower, 1260 and 1301 Astor, Canterbury Court, Constellation, 20 E Cedar, 1440 State | photos from the street | pages; the frame of Astor Tower on its open foot is not drawn | 4 | 6 |
 | 55 more towers between the Drive and Clark Street, from 1000 to 1555 North | three aerial photos from the Hancock tower (2004, 2012 and later) on Commons | the camera of each photo was worked out from towers that are known, then the addresses of the map were printed onto the photo; pages: colour, kind, storeys | 4 | 6 |
+| 1550 N State, the Sinclair (1201 LaSalle); 30 W Oak | a photo each from the street; words of the architects | pages; the curve of 30 W Oak is not drawn | 4 | 6, 30 W Oak 5 |
 | E Elm 64 and 72, beside the synagogue | no photo | pages, so that they are houses and not churches | 1 | 4 |
 
 ## Not done, and why
 
-- Of 125 buildings of 33 metres and more between North Avenue and Oak Street 98 have a page now, six of them in `oldtown.ts`. Without one: 1301, 1530 and 1540 State; 1325 and 1335 Astor; 1035, 1122, 1260 and 1340 Dearborn; 1165 Clark; 25, 33 and 70 E Cedar; 18, 73 E and 116 W Elm; 60 E Scott; 1244 Stone; 21 E Bellevue; 2 and 40 E, 30 and 66 W Oak; 1448 Lake Shore Drive. They are hidden on all photos that were found.
+- Of 125 buildings of 33 metres and more between North Avenue and Oak Street 99 have a page now, six of them in `oldtown.ts`. Without one: 1301, 1530 and 1540 State; 1325 and 1335 Astor; 1035, 1122, 1260 and 1340 Dearborn; 1165 Clark; 25, 33 and 70 E Cedar; 18, 73 E and 116 W Elm; 60 E Scott; 1244 Stone; 21 E Bellevue; 2 and 40 E and 66 W Oak; 1448 Lake Shore Drive. They are hidden or cannot be told for certain on the photos that were found.
 - 1550 N Lake Shore Drive is brown in the game and blue grey on every photo. A page would change that, but the place `fourteen` paints ten walls of its own in the colour of the house, and its test fails then. Both have to change together.
 - Newberry Plaza, 1030 N State: a white tower of 53 storeys, the biggest one west of State Street. The survey in the game has only its foot of 14 m. It has to be drawn by hand.
 - 1100 N Lake Shore Drive should be a tower of forty storeys. The survey in the game has only a foot of about 9 m there. The Drake Tower stands, but its page gives no storeys, because the survey counts its low foot as the main part. It has to be drawn by hand.
