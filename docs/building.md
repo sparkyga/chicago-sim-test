@@ -400,6 +400,8 @@ Every human figure has the skeleton of `src/anim/rig.ts`: +x ahead, +y up, +z to
 - `g.avatar.hand(0)` is the frame of the right hand: things hang along -y, the thumb is toward +x, the palm lies at (0, -0.064, -0.017).
 - Look at everything as a film strip before the browser (`tests/tools/strip.mjs`, below). The suites `figure` (joints, feet, jumps between any two things, slow frames, own eyes) and `steps` (the engine) run in half a minute.
 
+**Hands close up.** `Hand` in `src/landmarks/cards/hand.ts` is an arm from the shoulder down with five jointed fingers and nails, for whoever is looked at from half a metre. `Leopold` (`leopold.ts`) shows how to put two of them on somebody: `WEAR.own` folds away head, forearms and hands of a `Person`, the legs go on with a `Mover`, `reach` brings the wrists where the hands are wanted. `script.ts` runs moves as generators that get the seconds of every picture from `yield`. `Napkin` is a cloth of 15 by 15 points that hangs from hands and lies over round things; `Cards` in `deck.ts` draws many playing cards that bend, with their shadows, in two calls.
+
 ## The movement engine
 
 `Mover` (`src/anim/mover.ts`) walks, runs, stops, turns, jumps and lands for the player and for people close by. It can do that for figures of your own as well:

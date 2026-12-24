@@ -5,7 +5,7 @@ import { sway, tip } from '../anim/cut';
 import { DOING, Sketch } from '../anim/modes';
 import { Mover, type Beat } from '../anim/mover';
 import { B, Body, type Bone, type V3 } from '../anim/rig';
-import { Bend, bends, bent, PLAIN, SKIN } from '../anim/skin';
+import { Bend, bends, bent, J, PLAIN, SKIN } from '../anim/skin';
 import { between, cloth, fingers, head, nudge, pose, reach, type Pose, type Reach } from '../anim/solve';
 import { Held, handOf, type Prop } from './held';
 import { bentDepth, lambert, U, type Bending } from './materials';
@@ -15,7 +15,7 @@ import { hypot } from '../anim/quat';
 export const MODES = ['stand', 'walk', 'sit', 'cheer', 'wave', 'clap', 'point', 'shout', 'work', 'carry', 'phone', 'pitch', 'bat', 'lean', 'dance', 'crouch', 'toss'] as const;
 export type Mode = (typeof MODES)[number];
 /** Things a person may wear or carry. */
-export const WEAR = { cap: 1, longHair: 2, backpack: 4, coat: 8, beanie: 16, apron: 32, tray: 64, bag: 128, skirt: 256, vest: 512, shorts: 1024, barefoot: 2048 } as const;
+export const WEAR = { cap: 1, longHair: 2, backpack: 4, coat: 8, beanie: 16, apron: 32, tray: 64, bag: 128, skirt: 256, vest: 512, shorts: 1024, barefoot: 2048, /** Head, forearms and hands are drawn by somebody else. */ own: 4096 } as const;
 
 export interface Folk { skin: number; hair: number; top: number; low: number; /** Colour of the cap, apron, vest or bag. */ accent: number; wear: number }
 export interface Person {
@@ -310,6 +310,8 @@ class Actor {
 const SPARE = new THREE.Object3D(), M = new THREE.Matrix4(), V = new THREE.Vector3(), V2 = new THREE.Vector3(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
 
 // ----------------------------------------------------------------- drawing --
+/** What somebody with `WEAR.own` has of their own: it shrinks into the joint. */
+const OWNED = [B.head, B.foreR, B.foreL, B.handR, B.handL, J.fingersR, J.fingersL];
 const HEAD = /* glsl */ `${SKIN}
 attribute vec4 at;    // x, y, z, yaw
 attribute vec4 doing; // place of the bend, scale, what they wear
@@ -318,6 +320,7 @@ void person() {
   int s = int(doing.x + 0.5), o = int(rig.w + 0.5);
   skin(ivec2((s % ${WIDE}) * ${PLAIN * 2}, s / ${WIDE}));
   if (o != 0 && ((int(doing.z + 0.5) >> (o - 1)) & 1) == 0) pv = vec3(0.0);
+  if ((int(doing.z + 0.5) & ${WEAR.own}) != 0) { int j = int(rig.x + 0.5); if (${OWNED.map((j) => `j == ${j}`).join(' || ')}) pv = texelFetch(uBend, ivec2((s % ${WIDE}) * ${PLAIN * 2} + j * 2, s / ${WIDE}), 0).xyz; }
   float yw = at.w + 1.5707963, c = cos(yw), n = sin(yw);
   pv *= doing.y;
   pv = vec3(pv.x * c + pv.z * n, pv.y, -pv.x * n + pv.z * c) + at.xyz; nv = vec3(nv.x * c + nv.z * n, nv.y, -nv.x * n + nv.z * c);
