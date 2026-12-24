@@ -349,7 +349,7 @@ export const rounds = (g: Game, kit: Kit) => {
 export function minigolf(g: Game, kit: Kit) {
   clearCourse(g);
   const at = { x: HUT.x - 2.2, z: HUT.z, look: [HUT.x, HUT.z] as [number, number] };
-  g.games.add({ id: 'minigolf', name: 'Mini golf', low: true, say: (n) => `nine holes in ${n}`, medals: [24, 20, 16], top: 12, ...at, spots: [{ name: 'Diversey', ...at }, { name: 'Flat Iron, third floor', x: -2260.5, z: 1077.2, look: [-2257.5, 1073] }] });
+  g.games.add({ id: 'minigolf', name: 'Mini golf', low: true, say: (n) => `nine holes in ${n}`, medals: [24, 20, 16], top: 12, ...at, spots: [{ name: 'Diversey', ...at }, { name: 'Flat Iron, third floor', x: -2260.5, z: 1077.2, look: [-2257.5, 1073] }, { name: 'Beach house, for the stars', x: 2148, z: 757, look: [2138, 721] }] });
   g.sites.add({ id: 'minigolf', x: MID.x, z: MID.z, r: 210, build: () => buildCourse(g, kit) });
   rounds(g, kit).add({ id: 'diversey', site: 'minigolf', holes: HOLES, x: MID.x, z: MID.z, near: 60, leave: 78, rack: { x: HUT.x - 1.7, z: HUT.z, r: 1.9 }, take: 'Nine holes, par 24. Play them in any order.', left: 'You left the putter at the hut.', name: 'Nine holes', counts: true });
 }

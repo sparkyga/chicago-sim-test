@@ -1,5 +1,6 @@
 import type { Game } from '../game/game';
 import { bags } from './lawn/bags';
+import { deckgolf } from './lawn/deckgolf';
 import { flatiron } from './lawn/flatiron';
 import { minigolf } from './lawn/golf';
 import { Kit } from './lawn/kit';
@@ -14,6 +15,7 @@ export function lawn(g: Game) {
   bags(g, kit);
   minigolf(g, kit);
   flatiron(g, kit);
+  deckgolf(g, kit);
   range(g, kit);
   upperdeck(g, kit);
   ninth(g, kit);
