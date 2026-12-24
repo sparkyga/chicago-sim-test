@@ -101,6 +101,7 @@ export class Shop {
     const V = new Shape(); V.tube([[0.02, 0, 0], [0.028, -0.03, 0.017], [0.026, -0.10, 0.02], [0.02, -0.17, 0.0], [0.026, -0.10, -0.02], [0.028, -0.03, -0.017], [0.02, 0, 0]], [0.004, 0.005, 0.006, 0.006, 0.006, 0.005, 0.004], 5, 0x5a3322); V.cylZ(0.03, -0.17, 0, 0.02, 0.006, 12, 0xc9a24a, M.METAL); const watch = solid(V); watch.position.set(CLOCK.x, CLOCK.v, at(CLOCK.u)); watch.visible = this.clock === 2;
     // ---- all of it
     B.block([[-0.02, -W / 2], [D + 0.02, -W / 2], [D + 0.02, W / 2], [-0.02, W / 2]], down, H); B.block([[-0.02, -W / 2 - 0.12], [D + 0.22, -W / 2 - 0.12], [D + 0.22, W / 2 + 0.12], [-0.02, W / 2 + 0.12]], 3.42, H);
+    B.post(MAX.x, at(MAX.u), 0.27, 0, 1.8); // nobody gets in there, but if somebody does they do not walk through her
     const window = pressing(list.length ? list : [{ n: 1, what: 'sleeve', at: new THREE.Matrix4().makeScale(0, 0, 0) }]), see = new THREE.Mesh(geometry(pane.done()), PANE); see.renderOrder = 3;
     const spare = pressing([{ n: 8, what: 'record', at: new THREE.Matrix4().makeTranslation(PLATE.x, PLATE.v, at(PLATE.u)), spin: true }]); spare.mesh.visible = this.clock === 2;
     const [rx, , rz] = B.world(D / 2, 0, 0), extra: THREE.Object3D[] = [art.mesh(0.25), see, window.mesh, clock, watch, spare.mesh];
