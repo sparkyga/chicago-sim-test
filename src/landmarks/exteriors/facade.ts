@@ -81,7 +81,7 @@ export function canopy(p: Place, x: number, z: number, w: number, y: number, h: 
   const T = p.thin, a = z - w / 2, b = z + w / 2;
   T.quad([x + 0.03, y + h, b], [x + d, y, b], [x + d, y, a], [x + 0.03, y + h, a], color, M.FABRIC);
   T.quad([x + d, y - valance, b], [x + d, y - valance, a], [x + d, y, a], [x + d, y, b], dark, M.FABRIC);
-  for (const e of [a, b]) T.quad([x + 0.03, y + h, e], [x + 0.03, y, e], [x + d, y, e], [x + d, y, e], dark, M.FABRIC);
+  for (const e of [a, b]) { T.quad([x + 0.03, y + h, e], [x + 0.03, y, e], [x + d, y, e], [x + d, y, e], dark, M.FABRIC); T.quad([x + 0.03, y, e], [x + 0.03, y - valance, e], [x + d, y - valance, e], [x + d, y, e], dark, M.FABRIC); }
 }
 
 /** Glass wall with a grid: `cols` by `rows` panes in slim bars. Some panes are lit at night, a few always frosted. */
