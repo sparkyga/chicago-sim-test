@@ -12,11 +12,13 @@ import { SHIP } from '../../src/landmarks/beachhouse/plan';
 import { at, DECK_Y, fromHome, TIERS } from '../../src/landmarks/wrigley/plan';
 import { boardAt } from '../../src/landmarks/wrigley/outfield';
 import { rowS, rowY } from '../../src/landmarks/wrigley/seats';
+import { PLACES as NETS } from '../../src/landmarks/volley/court';
 import { pause } from './boot.mjs';
+import { Hand, PLAYERS, random } from './volleybot.mjs';
 
 const OPEN = [1246, -1500, 3.2], keys = (s, list, on = true) => { for (const k of list) s.input.set(k, on); };
 /** Third person, everything let go, nothing going on. */
-async function fresh(s, x, z, yaw = 0, y) {
+export async function fresh(s, x, z, yaw = 0, y) {
   s.input.clear?.();
   if (s.game.act) s.tap('KeyE');
   s.game.act?.cancel?.(); s.game.act = null; s.game.emote = null; s.garage.forget(); s.player.autoRun = false;
@@ -24,7 +26,7 @@ async function fresh(s, x, z, yaw = 0, y) {
   await s.put(x, z, yaw, y); s.run(0.4);
 }
 /** Look around x, z for the place where something is on offer, and take it. */
-async function take(s, label, x, z, { r = 3, y, answer } = {}) {
+export async function take(s, label, x, z, { r = 3, y, answer } = {}) {
   await fresh(s, x, z, 0, y);
   const P = s.player, offered = () => s.game.prompts.current?.label ?? '', seen = new Set();
   for (let q = 0; q <= r; q += 0.4) for (let i = 0; i < (q ? 12 : 1); i++) {
@@ -52,6 +54,14 @@ const local = (id, seconds = 3) => async (s) => {
   await fresh(s, l.x - Math.sin(l.yaw) * 7, l.z - Math.cos(l.yaw) * 7); s.run(3);
   const q = s.game.locals.figure(l); if (!q) throw new Error(`${id} is not there`);
   return { length: seconds, at: () => q, with: () => [s.game.locals.people.root, ...[...s.game.sites.live].filter(([k]) => k === id).map(([, b]) => b.root)] };
+};
+/** Beach volleyball with somebody good at the keys, from shortly before the player's next touch of a kind. */
+const volley = (kind, before = 0.9, length = 1.6) => async (s) => {
+  const p = NETS[0], c = Math.cos(p.a), n = Math.sin(p.a); s.store.data.counts['volley:taught'] = 1;
+  await take(s, 'Join in', p.x - 3.2 * c + 5.2 * n, p.z + 3.2 * n + 5.2 * c);
+  const V = s.game.sites.live.get('volley:north').root.userData.volley, hand = new Hand(V, s.input, PLAYERS.good, random(6)), each = () => hand.step();
+  s.run(120, () => { each(); const m = V.match, q = m.plan; return kind === 'serve' ? m.phase === 'toss' && m.serving.human : m.phase === 'rally' && q?.man.human && (q.kind === kind || q.move === kind) && q.at - m.t < before; });
+  return { length, each };
 };
 /** Through the player's own eyes, looking down by `pitch`: use it with --sides camera. */
 const eyes = (press, pitch, before) => async (s) => {
@@ -94,12 +104,17 @@ export const SCENES = {
   async swim(s) { await fresh(s, ...LAKE, 0.4); keys(s, ['KeyW']); s.run(1); return { length: 1.6 }; },
   async tread(s) { await fresh(s, ...LAKE, 0.4); s.run(1); return { length: 2 }; },
   async carry(s) { await take(s, 'Pick up the lawn chair', BLOWN.x, BLOWN.z); keys(s, ['KeyW']); s.run(0.5); return { length: 1 }; },
+  // at the net
+  volleyserve: volley('serve'), volleypass: volley('bump'), volleyset: volley('set'), volleyhit: volley('hit', 1.1, 1.8), volleydig: volley('dig'),
   // riding
   bike: ride('bike', ['KeyW']), scooter: ride('scooter', ['KeyW']), moped: ride('moped', ['KeyW']), goat: ride('goat', ['KeyW']), hotdog: ride('hotdog', ['KeyW']), hover: ride('hover', ['KeyW']),
   boat: ride('boat', ['KeyW'], 1.5, ...LAKE), swan: ride('swan', ['KeyW'], 1.5, ...LAKE), jetski: ride('jetski', ['KeyW'], 1.5, ...LAKE),
   jetpack: ride('jetpack', ['Space', 'KeyW'], 1.6), async hang(s) { await ride('jetpack', ['Space'], 1.2)(s); keys(s, ['Space'], false); s.run(0.8); return { length: 2 }; },
   // games
   async bat(s) { await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2 }); const G = s.stage.scene.children.find((o) => o.name === 'ballgame').userData.batting; s.run(20, () => G.phase === 'pitch' && G.t > 0.12); return { length: 0.9, each(t) { s.input.set('Space', t > 0.18 && t < 0.3); } }; },
+  /** The two longer games at the plate. They are only on offer after a first round of practice. */
+  async derby(s) { s.store.data.counts['rounds:homer'] ??= 1; await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2, answer: 2 }); s.run(6); return { length: 2.4 }; },
+  async nine(s) { s.store.data.counts['rounds:homer'] ??= 1; await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2, answer: 3 }); s.run(6); return { length: 2.4 }; },
   async batwait(s) { await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2 }); s.run(1); return { length: 2.4 }; },
   async hoops(s) { await take(s, 'Pick up the ball', 224.7, -167.2, { r: 9 }); s.run(1); let on = false; return { length: 2.4, each(t) { if (!on && t > 0.7) { s.input.set('Space', true); on = true; } if (t > 1.4) s.input.set('Space', false); } }; },
   async dribble(s) { await fresh(s, 224.7, -167.2); s.run(12); await take(s, 'Pick up the ball', 224.7, -167.2, { r: 9 }); s.player.yaw = 0; keys(s, ['KeyW']); s.run(0.4); return { length: 1.2 }; },
