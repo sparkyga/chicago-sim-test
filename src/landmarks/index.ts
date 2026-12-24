@@ -1,3 +1,4 @@
+import { brought } from '../anim/wardrobe';
 import type { Game } from '../game/game';
 import { animals } from './animals';
 import { beachhouse } from './beachhouse';
@@ -23,4 +24,7 @@ import { zoo } from './zoo';
 const ALL: ((g: Game) => void)[] = [wrigley, trains, zoo, conservatory, musicbox, elks, beachhouse, wieners, hunt, jobs, exteriors, skyline, street, animals, neighbors, ice, fishing, courts, lawn];
 
 /** One module failing must not take the rest of the city down with it. */
-export function landmarks(g: Game) { for (const f of ALL) try { f(g); } catch (e) { console.error(`landmark ${f.name}`, e); } }
+export function landmarks(g: Game) {
+  for (const f of ALL) try { f(g); } catch (e) { console.error(`landmark ${f.name}`, e); }
+  if (brought(g.store.data.look)) g.avatar.dress(g.store.data.look); // in something that one of them has brought
+}

@@ -7,15 +7,15 @@ export interface Need {
   fish?: string;
   /** A best result in a small game: at least `at`, or at most `at` where fewer is better. */
   best?: string; at?: number; low?: boolean;
-  /** Shown while it is locked. `???` hides the name as well, for what belongs to a secret. */
-  text: string;
+  /** Shown while it is locked. `???`, or nothing at all, hides the name as well, for what belongs to a secret. */
+  text?: string;
   /** For gestures: not on the wheel at all until it is earned. */
   hush?: boolean;
 }
 /** Has the player got there? */
 export const earned = (n: Need | undefined, d: Save) => !n || (n.hunt ? d.door : n.fish ? !!d.fish.got[n.fish] : n.quest ? !!d.quests[n.quest] : n.best ? (n.low ? (d.best[n.best] ?? 1e9) <= (n.at ?? 0) : (d.best[n.best] ?? 0) >= (n.at ?? 0)) : (n.xp ?? 0) <= d.xp);
 
-export interface Item { id: string; name: string; color: number; need?: Need; art?: 'flag' | 'ketchup' | 'dibs' | '606' | 'goat' | 'stripe' | 'goby' | 'golden' | 'bags'; sleeves?: 'long' }
+export interface Item { id: string; name: string; color: number; need?: Need; art?: 'flag' | 'ketchup' | 'dibs' | '606' | 'goat' | 'stripe' | 'goby' | 'golden' | 'bags' | /** Brought by a module, see anim/wardrobe.ts. */ 'own'; sleeves?: 'long' }
 
 export const SKIN: Item[] = [
   { id: 'porcelain', name: 'Skin tone 1', color: 0xf3cfb3 }, { id: 'light', name: 'Skin tone 2', color: 0xe3ad88 }, { id: 'tan', name: 'Skin tone 3', color: 0xc78a5f },
