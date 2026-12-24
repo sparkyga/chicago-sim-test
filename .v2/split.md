@@ -21,7 +21,7 @@ node tests/sim/run.mjs fishing nets animals bottle both free pins bloomingdale f
 ## Part 4
 
 ```
-node tests/sim/run.mjs meet over-wet seats houses hall golfbreaks river snowman recordsback rides border riding odds parks lawn dryer zoo-walls people walk flights zero july bagsladder barber ballpark echo zoo slips book beyond crossing saves
+node tests/sim/run.mjs bigpark meet over-wet seats houses hall golfbreaks river snowman recordsback rides border riding odds parks lawn dryer zoo-walls people walk flights zero july bagsladder barber ballpark echo zoo slips book beyond crossing saves
 ```
 
 ## Part 5
