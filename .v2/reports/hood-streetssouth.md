@@ -1,6 +1,6 @@
 # Main streets south of Fullerton Avenue
 
-Pages: 214 in `src/world/book/streetssouth.ts`. By hand: about 60 fronts and two painted walls in `src/landmarks/hoods/streetssouth.ts`, 29 groups with ids that start with `ss:`. The largest group, six fronts at Milwaukee and Honore, has 4,773 triangles; most have fewer than 2,600.
+Pages: 214 in `src/world/book/streetssouth.ts`. By hand: about 60 fronts and two painted walls in `src/landmarks/hoods/streetssouth.ts`, 29 groups with ids that start with `ss:`. The largest group, six fronts from 1520 to 1550 N Milwaukee, has 4,773 triangles; most have fewer than 2,600.
 
 Pictures: `hood-streetssouth-1.jpg` (Milwaukee, Damen and North avenues), `hood-streetssouth-2.jpg` (Division, Ashland, Lincoln, Clark, Orchard).
 
@@ -16,6 +16,8 @@ Sources: the city's landmark report on the Milwaukee Avenue District (2008) with
 | Wieboldt's department store, 1275 to 1295 N Milwaukee | report, 1 photo | red piers, white panels, green capitals, one front over four outlines of the map | 3 | 8 |
 | Krause's department store, 1327 to 1333 N Milwaukee | report, 1 photo | green pressed metal, twelve small pediments, brackets, four gables; ordinary shops below instead of the metal sheets of the photo | 3 | 8 |
 | 1521 N Milwaukee | report, 1 photo | white glazed brick, wide steel windows, two swinging parapets | 3 | 8 |
+| 1440 N Milwaukee | report, 1 photo | brick piers with stone caps, stepped stone hoods, grey cornice with small gables; the side wall is redder than in the photo | 4 | 8 |
+| 1302 N Milwaukee | report, 1 photo of a detail | stone panels with two flowers on the end piers; the rest is a page | 4 | 6 |
 | 1431 N Milwaukee | report, 1 photo of one window | broken pediments over the second floor; trees hide much of it | 4 | 6 |
 | 1439, 1524, 1540, 1550, 1560 N Milwaukee | report, 1 to 3 photos | metal bays, cast iron storefront and the year 1877, pediment and wide windows | 3 | 7 to 8 |
 | 1389 and 1391 N Milwaukee | 1 photo of 1997 | pointed limestone gable, flat metal bay; its pink may be another color today | 3 | 7 |
@@ -54,4 +56,4 @@ Sources: the city's landmark report on the Milwaukee Avenue District (2008) with
 
 ## Scores
 
-They are my own estimate by eye. "Before" was not photographed for every house: for the rows of pages it is the usual result of the rules on that street.
+They are my own estimate by eye. I did not take a picture of every house before the work; for the rows of pages the number stands for the street as a whole.
