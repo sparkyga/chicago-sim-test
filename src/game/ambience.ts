@@ -22,12 +22,14 @@ export class Ambience {
   private flash = 0;
   /** Where the next gull calls from, if one is about. Set by the animals. */
   caller: () => { x: number; z: number } | null = () => null;
+  /** 1: nothing is heard but the lake. For a moment that needs it; whoever sets it puts it back to 0. */
+  hush = 0;
   /** Levels of the running loops, for tests. */
   readonly level: Record<string, number> = {};
 
   constructor(private g: Game) {}
 
-  private loop(name: Parameters<typeof audio.loop>[0], v: number, pitch = 1) { this.level[name] = v; audio.loop(name, v, pitch); }
+  private loop(name: Parameters<typeof audio.loop>[0], v: number, pitch = 1) { if (name !== 'surf') v *= 1 - this.hush; this.level[name] = v; audio.loop(name, v, pitch); }
 
   update(dt: number) {
     if (!(dt > 0) || !audio.on) return;
@@ -51,7 +53,7 @@ export class Ambience {
     this.loop('cicadas', bugs * (day && sun < 38 && this.month >= 7 ? 1 : 0) * 0.022);
 
     this.thunder();
-    if (room && room.keep < 0.9) return;
+    if ((room && room.keep < 0.9) || this.hush > 0.5) return;
     // Birds: most at dawn, fewer in rain, a handful in winter.
     if ((this.bird -= dt * (0.15 + now.green * 1.5) * (sun > -5 && sun < 9 && this.hour < 12 ? 2.4 : 1)) < 0) {
       this.bird = rnd(3.5, 11);

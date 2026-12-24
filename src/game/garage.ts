@@ -324,6 +324,8 @@ export class Garage {
     }
   }
 
+  /** Switch the flashlight, or the lamp of a vehicle, on or off, as F does. */
+  lamp(on: boolean) { this.lampOn = on; this.lampAuto = false; }
   get lit() { return this.lampAuto ? this.riding && !!this.def!.lamp && U.uNight.value > 0.35 : this.lampOn; }
 
   private light() {

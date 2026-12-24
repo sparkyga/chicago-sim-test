@@ -95,8 +95,8 @@ function ketchup(c: C, r: () => number, x: number, y: number, s: number) {
 
 /** One stretch of handwriting on the lines, from line `from` down. Longer lines are squeezed in, as one does when the margin comes. Gives the line after the last.
  *  In the text, `{old|new}` is a word that was rubbed out and written over, and `_word_` is underlined. */
-export function script(c: C, text: string, from: number, seed: number, o: { size?: number; left?: number; wide?: number; color?: string } = {}) {
-  const r = dice(seed * 31 + 7), size = o.size ?? PAGE.size, left = o.left ?? PAGE.left, L = lines(text, o.wide), y = (i: number) => PAGE.top + (from + i) * PAGE.line - 5;
+export function script(c: C, text: string, from: number, seed: number, o: { size?: number; left?: number; right?: number; wide?: number; color?: string; /** No lines to write on: so many units up or down, and from line to line. */ bare?: number; step?: number } = {}) {
+  const r = dice(seed * 31 + 7), size = o.size ?? PAGE.size, left = o.left ?? PAGE.left, right = o.right ?? PAGE.right, L = lines(text, o.wide), y = (i: number) => PAGE.top + from * PAGE.line + i * (o.step ?? PAGE.line) - 5 + (o.bare ? o.bare * sin(i * 2.1) : 0);
   const plain = (s: string) => s.replace(/\{[^|]*\|([^}]*)\}/g, '$1').replace(/_/g, '');
   for (const l of L) if (!known(plain(l))) console.error('bottle: no pencil letter for', l);
   // The hand that writes lies on what it has written.
@@ -107,7 +107,7 @@ export function script(c: C, text: string, from: number, seed: number, o: { size
   lay(c, 'pencil', (q) => {
     q.fillStyle = o.color ?? GRAPHITE;
     L.forEach((l, i) => {
-      const w = (span(plain(l)) * size) / 100, room = PAGE.right - left, squeeze = min(1, max(0.86, room / w)), hand: Hand = { size, width: size * 0.083, r, slant: 0.02 };
+      const w = (span(plain(l)) * size) / 100, room = right - left, squeeze = min(1, max(0.86, room / w)), hand: Hand = { size, width: size * 0.083, r, slant: 0.02 };
       let x = left + r() * 6, from = -1;
       for (const part of l.split(/(\{[^}]*\}|_)/)) {
         if (part === '_') { if (from < 0) from = x; else { under.push([from, x - size * 0.2, y(i)]); from = -1; } continue; }
