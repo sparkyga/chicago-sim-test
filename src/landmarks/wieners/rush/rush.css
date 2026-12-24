@@ -16,7 +16,7 @@ body.rush .stick { display: none; }
 .rushtip kbd { margin: 0 3px; }
 .rushkey { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; background: #f7f5ee; color: var(--ink); font: 800 19px/1 var(--display); border-radius: 7px; padding: 8px 12px 6px; box-shadow: 0 3px 0 #17252f80; }
 .rushveil { position: fixed; inset: 0; background: #0b0908; opacity: 0; pointer-events: none; transition: opacity .16s; }
-.rushveil.on { opacity: 1; }
+.rushveil.on { opacity: 1; transition: none; } /* dark at once, light again slowly: what changes behind it is not seen */
 .bare :is(.rocalls, .rushtip, .rushkey), .under :is(.rocalls, .rushtip, .rushkey) { visibility: hidden; }
 .is-touch .rocalls { font-size: 25px; padding: 7px 13px 5px; gap: 0 9px; }
 .is-touch .rocalls b { font-size: 15px; }

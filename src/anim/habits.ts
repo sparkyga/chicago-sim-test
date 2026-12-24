@@ -10,14 +10,14 @@ import { B, type Body } from './rig';
 import { nudge } from './solve';
 
 const { sin, cos, max, PI } = Math, A = 0.075;
-type Fill = (s: Sketch) => void;
+export type Fill = (s: Sketch) => void;
 /** One pose on top of another. */
 const on = (f: Fill, more: Fill): Fill => (s) => { f(s); more(s); };
 /** The head: down, left, to the right side. */
 const gaze = (s: Sketch, look: number, face = 0, tilt = 0) => { s.p.look = look; s.p.face = face; s.p.tilt = tilt; };
 /** Everything a loop needs so that it lives: a breath and a wandering look, more of it where `free` says so. */
 const live = (k = 1, seed = 0.3, more?: (t: number, b: Body) => void) => (t: number, b: Body) => { alive(b, t, k, seed, true); more?.(t, b); };
-const loop = (stages: Stage[], top?: (t: number, b: Body) => void) => flow(stages, { back: 0, top: top ?? live() });
+const loop = (stages: Stage[], top?: (t: number, b: Body) => void) => flow(stages, { back: 0, loose: true, top: top ?? live() });
 
 // ---------------------------------------------------------------- something to drink --
 const cup: Fill = (s) => { s.hand(0, 0.27, 1.12, 0.13).bar(0, 0.04, 1, -0.06).bend(0, -0.45, -1, 0.7); s.p.grip[0] = 0.72; };
@@ -153,13 +153,13 @@ export const PLATES = flow([
   { t: 0, p: (s) => { s.hip(0.02, 0.9, 0).hand(0, 0.26, 1.08, 0.17).hand(1, 0.26, 1.08, -0.17).palm(0, 0, 0.1, -1).palm(1, 0, 0.1, 1).tips(0, 1, 0.12, 0).tips(1, 1, 0.12, 0); gaze(s, 0.45); s.p.lean = 0.05; s.p.grip[0] = s.p.grip[1] = 0.5; }, hold: 0.8 }, { t: 0.9, p: (s) => { s.hip(0.05, 0.915, 0).hand(0, 0.36, 1.66, 0.17).hand(1, 0.36, 1.66, -0.17).palm(0, 0, 0.1, -1).palm(1, 0, 0.1, 1).tips(0, 1, 0.12, 0).tips(1, 1, 0.12, 0).foot(0, 0.03, A + 0.02, 0.11, -0.25).foot(1, 0, A + 0.02, -0.11, -0.25); gaze(s, -0.45); s.p.lean = 0.06; s.p.grip[0] = s.p.grip[1] = 0.5; }, hold: 0.9 },
   { t: 1.5, p: (s) => { s.hip(0.03, 0.91, 0).hand(0, 0.38, 1.6, 0.1).palm(0, 1, 0, 0).tips(0, 0.1, 1, 0); gaze(s, -0.4); s.p.grip[0] = 0.08; }, hold: 0.7 }, { t: 2.3, p: (s) => { s.hip(-0.03, 0.905, 0.02).hand(0, 0.02, 1.0, 0.225).bend(0, -0.35, 0, 1).tips(0, 0.75, -0.45, -0.5).palm(0, 0, 0, -1).hand(1, 0.02, 1.0, -0.225).bend(1, -0.35, 0, -1).tips(1, 0.75, -0.45, 0.5).palm(1, 0, 0, 1).foot(0, -0.1, A, 0.13).foot(1, 0.02, A, -0.13); gaze(s, -0.3, 0.05, 0.12); s.p.lean = -0.04; }, hold: 3.6 },
   { t: 3.3, p: (s) => { s.hip(-0.12, 0.66, 0.06).hand(0, 0.34, 0.56, 0.3).hand(1, 0.36, 0.56, 0.0).palm(0, 0, 0.1, -1).palm(1, 0, 0.1, 1).tips(0, 1, 0.12, 0).tips(1, 1, 0.12, 0).foot(0, 0.03, A + 0.012, 0.17).foot(1, 0, A + 0.012, -0.12); s.p.lean = 0.72; s.p.twist = -0.3; gaze(s, 0.3, -0.2); s.p.grip[0] = s.p.grip[1] = 0.55; }, hold: 0.5 }, { t: 4.2, p: (s) => { s.hip(0.02, 0.9, 0).hand(0, 0.26, 1.08, 0.17).hand(1, 0.26, 1.08, -0.17).palm(0, 0, 0.1, -1).palm(1, 0, 0.1, 1).tips(0, 1, 0.12, 0).tips(1, 1, 0.12, 0); gaze(s, 0.45); s.p.lean = 0.05; s.p.grip[0] = s.p.grip[1] = 0.5; } },
-], { back: 0, top: live(0.7, 0.3, (t, b) => { const u = t % 10.7, p = bell(u, 3.4, 0.22) + bell(u, 3.75, 0.22), h = B.handR * 3; if (p) hand(b, 0, { at: [b.p[h] - 0.05 * p, b.p[h + 1], b.p[h + 2]] }); }) });
+], { back: 0, loose: true, top: live(0.7, 0.3, (t, b) => { const u = t % 10.7, p = bell(u, 3.4, 0.22) + bell(u, 3.75, 0.22), h = B.handR * 3; if (p) hand(b, 0, { at: [b.p[h] - 0.05 * p, b.p[h + 1], b.p[h + 2]] }); }) });
 /** In which part of a round there is a plate in the hands. */
 export const PLATE_THERE = (t: number) => { const u = t % 10.7; return u < 2.5 || u > 8.45; };
 
 // -------------------------------------------------------------------------------- sitting: WHOLE --
 /** On a chair or a bench whose seat is `h` metres above the floor; `f` fills in what the hands and the head do. */
-const seated = (h: number, f: Fill): Fill => (s) => { s.p.seat = true; s.hip(-0.02, h + 0.095, 0).foot(0, 0.4, A, 0.13, 0, 0.1).foot(1, 0.41, A, -0.13, 0, 0.1).hand(0, 0.27, h + 0.22, 0.135).hand(1, 0.28, h + 0.22, -0.13).palm(0, 0, -1, 0).palm(1, 0, -1, 0).tips(0, 1, -0.05, -0.25).tips(1, 1, -0.05, 0.25); s.p.lean = -0.05; s.p.hips[1] = -0.05; s.p.grip[0] = s.p.grip[1] = 0.22; f(s); };
+export const seated = (h: number, f: Fill): Fill => (s) => { s.p.seat = true; s.hip(-0.02, h + 0.095, 0).foot(0, 0.4, A, 0.13, 0, 0.1).foot(1, 0.41, A, -0.13, 0, 0.1).hand(0, 0.27, h + 0.22, 0.135).hand(1, 0.28, h + 0.22, -0.13).palm(0, 0, -1, 0).palm(1, 0, -1, 0).tips(0, 1, -0.05, -0.25).tips(1, 1, -0.05, 0.25); s.p.lean = -0.05; s.p.hips[1] = -0.05; s.p.grip[0] = s.p.grip[1] = 0.22; f(s); };
 /** Against oneself: chin on a fist, a hand that hovers, a move, and then the whole thing from the other side. The board is in front, `top` metres high. */
 export function chess(h: number, top: number) {
   const think: Fill = (s) => { s.p.lean = 0.32; s.hand(0, 0.25, h + 0.525, 0.045).palm(0, -0.9, -0.3, -0.3).tips(0, -0.35, 0.9, -0.25).bend(0, 0.3, -1, 0.5); s.p.grip[0] = 0.95; s.hand(1, 0.42, top + 0.03, -0.16).palm(1, 0, -1, 0).tips(1, 0.6, -0.05, 0.8); gaze(s, 0.4, 0.05, 0.07); };
@@ -167,7 +167,7 @@ export function chess(h: number, top: number) {
   return flow([
     { t: 0, p: seated(h, think), hold: 6 }, { t: 0.8, p: seated(h, over), hold: 1.2 }, { t: 1.1, p: seated(h, on(over, (s) => s.hand(0, 0.62, top + 0.085, 0.08))), hold: 0.25 }, { t: 1.45, p: seated(h, on(over, (s) => s.hand(0, 0.7, top + 0.17, -0.02))) }, { t: 1.8, p: seated(h, on(over, (s) => s.hand(0, 0.74, top + 0.09, -0.06))), hold: 0.3 },
     { t: 2.6, p: seated(h, (s) => { s.p.lean = -0.12; s.hand(0, 0.2, h + 0.25, 0.1).hand(1, 0.22, h + 0.25, -0.06); gaze(s, 0.25, 0.02, -0.06); }), hold: 3.5 }, { t: 3.5, p: seated(h, on(over, (s) => { s.p.twist = -0.1; s.p.chest[2] = 0.12; s.hand(0, 0.36, top + 0.03, 0.2).palm(0, 0, -1, 0).tips(0, 0.8, -0.05, -0.6); gaze(s, 0.5, 0.25, 0.2); })), hold: 4 }, { t: 4.5, p: seated(h, think) },
-  ], { back: 0, top: live(0.6, 0.2, (t, b) => { const u = t % 19.75, h2 = B.handR * 3, w = span(u, 6.9, 7.1, 7.8, 8); if (w) hand(b, 0, { at: [b.p[h2] + 0.03 * sin(t * 2.6) * w, b.p[h2 + 1], b.p[h2 + 2] + 0.05 * sin(t * 1.9) * w] }); tip(b, 0, 0, 0.03 * sin(t * 0.6)); }) });
+  ], { back: 0, loose: true, top: live(0.6, 0.2, (t, b) => { const u = t % 19.75, h2 = B.handR * 3, w = span(u, 6.9, 7.1, 7.8, 8); if (w) hand(b, 0, { at: [b.p[h2] + 0.03 * sin(t * 2.6) * w, b.p[h2 + 1], b.p[h2 + 2] + 0.05 * sin(t * 1.9) * w] }); tip(b, 0, 0, 0.03 * sin(t * 0.6)); }) });
 }
 /** On a bench by a playground: an eye on somebody small, the phone, and the eye again. */
 export function minding(h: number) {
@@ -175,7 +175,7 @@ export function minding(h: number) {
   return flow([
     { t: 0, p: seated(h, (s) => { gaze(s, 0.05, 0.4); }), hold: 5.5 }, { t: 0.8, p: seated(h, phone), hold: 5 }, { t: 1.2, p: seated(h, on(phone, (s) => { gaze(s, 0, -0.3); s.p.lean = 0; })), hold: 1.6 }, { t: 1.6, p: seated(h, phone), hold: 2.6 },
     { t: 2.3, p: seated(h, (s) => { s.p.lean = 0.12; s.hand(1, 0.16, h + 0.95, -0.3).palm(1, 1, 0, 0.1).tips(1, 0, 1, -0.1).bend(1, 0, -1, -0.6); s.p.grip[1] = 0.05; gaze(s, -0.02, 0.15); }), hold: 1.5 }, { t: 3.1, p: seated(h, (s) => { s.p.lean = -0.1; s.foot(0, 0.5, 0.17, -0.1, 0.25, -0.1).foot(1, 0.36, A, -0.1); s.p.knee[0] = -0.35; s.hand(0, 0.29, h + 0.27, 0.06).hand(1, 0.25, h + 0.28, -0.02).tips(0, 0.8, 0, -0.6).tips(1, 0.6, 0, 0.8); gaze(s, 0.02, 0.25, 0.06); }), hold: 6 }, { t: 4.1, p: seated(h, (s) => { gaze(s, 0.05, 0.4); }) },
-  ], { back: 0, top: live(0.9, 0.7, (t, b) => { const u = t % 26.3, w = span(u, 17, 17.2, 18.3, 18.5), h2 = B.handL * 3; if (w) hand(b, 1, { at: [b.p[h2], b.p[h2 + 1], b.p[h2 + 2] + 0.06 * sin(t * 11) * w], palm: [1, 0, 0.1], tips: [0, 1, -0.3 * sin(t * 11) * w] }); }) });
+  ], { back: 0, loose: true, top: live(0.9, 0.7, (t, b) => { const u = t % 26.3, w = span(u, 17, 17.2, 18.3, 18.5), h2 = B.handL * 3; if (w) hand(b, 1, { at: [b.p[h2], b.p[h2 + 1], b.p[h2 + 2] + 0.06 * sin(t * 11) * w], palm: [1, 0, 0.1], tips: [0, 1, -0.3 * sin(t * 11) * w] }); }) });
 }
 
 // ------------------------------------------------------------------- one person's own: OVER --
@@ -227,7 +227,7 @@ export const ROLL_STILL = loop([{ t: 0, p: (s) => { roll(s); gaze(s, 0); s.p.lea
 
 // ---------------------------------------------------- once in a while, with the arms and the head: OVER --
 const lax: Fill = (s) => { s.hand(0, 0.05, 0.87, 0.265).hand(1, 0.05, 0.87, -0.265); };
-const once = (keys: { t: number; p: Fill; hold?: number }[], top?: (t: number, b: Body) => void) => flow([{ t: 0, p: lax }, ...keys, { t: keys[keys.length - 1].t + 0.65, p: lax }], { top: top ? (t, b) => { top(t, b); b.solve(); } : undefined });
+const once = (keys: { t: number; p: Fill; hold?: number }[], top?: (t: number, b: Body) => void) => flow([{ t: 0, p: lax }, ...keys, { t: keys[keys.length - 1].t + 0.65, p: lax }], { loose: true, top: top ? (t, b) => { top(t, b); b.solve(); } : undefined });
 /** The sun is behind whoever they talk to: a flat hand over the eyes. */
 export const SHADE = once([{ t: 0.42, p: (s) => { s.hand(0, 0.135, 1.675, 0.075).palm(0, 0.05, -1, 0).tips(0, 0.4, 0.12, -1).bend(0, 0.25, -0.45, 1); s.p.grip[0] = 0.02; gaze(s, -0.05, 0, 0.05); s.p.lean = 0.04; }, hold: 2.6 }], (t, b) => tip(b, 0.05 * sin(t * 1.7), 0));
 /** The same with the head in the neck, for somebody in the air. */
