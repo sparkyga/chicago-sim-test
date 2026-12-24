@@ -24,7 +24,7 @@ export function floods(k: Kit, p: Place, pools: Pool[]) {
   if (!b) {
     all.set(k, (b = { pos: [], uv: [], col: [], idx: [], g: new THREE.BufferGeometry() }));
     const m = new THREE.Mesh(b.g, new THREE.MeshBasicMaterial({ map: texture(), vertexColors: true, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
-    m.visible = false; m.renderOrder = 2; k.extra.push(m); k.each.push(() => { const e = U.uNight.value; m.visible = e > 0.05; m.material.opacity = e; });
+    m.visible = false; m.renderOrder = 2; m.name = 'floods'; k.extra.push(m); k.each.push(() => { const e = U.uNight.value; m.visible = e > 0.05; m.material.opacity = e; });
   }
   for (const { x, y, z, w, h, a = 0, c = 0x8a6a42, up = false, round = false } of pools) {
     const s = Math.sin(a), q = Math.cos(a), o = b.pos.length / 3; tint.set(c);
