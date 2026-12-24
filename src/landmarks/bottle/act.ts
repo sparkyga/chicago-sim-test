@@ -82,7 +82,7 @@ export interface Letterbox {
   /** Goes on drawing the pages. */
   ahead(dt: number): void;
   thrown(n: number): void; put(): void;
-  splash(x: number, y: number, z: number, v: THREE.Vector3): void;
+  splash(x: number, y: number, z: number): void;
   /** Is there something in the neck, before the letter? And it has been taken out. */
   gift(n: number): boolean; given(): void;
 }
@@ -129,15 +129,15 @@ export function pickUp(o: Letterbox) {
       if (over || phase !== 'read') return;
       if (i === null) { shut(); return; }
       answer = list[i].i;
-      const s = reader.note(list[i].say);
-      jot(max(5, Math.round(list[i].say.length * 0.9)), 1.1); void s;
+      reader.note(list[i].say);
+      jot(max(5, Math.round(list[i].say.length * 0.9)), 1.1);
       go('note');
     });
   };
 
   const K = (code: string, name: string, label: string): Key => key(code, name, label);
   const act: Act = {
-    title: 'Bottle post', music: 'none', keys: [],
+    title: 'Bottle post', music: 'none', keys: [], own: 'own', // `show` keeps the neck under the eyes, before the bottle goes into the hand
     update: (dt) => {
       const I = g.input;
       t += dt;
@@ -196,7 +196,7 @@ export function pickUp(o: Letterbox) {
       vel.y -= 9.8 * k; vel.multiplyScalar(1 - 0.05 * k); p.addScaledVector(vel, k);
       F.root.quaternion.premultiply(Q0.setFromAxisAngle(spinAxis, -8.5 * k)); F.update(dt);
       const y = o.water(p.x, p.z) ?? W.surface(p.x, p.z).y;
-      if (p.y < y + 0.02 && vel.y < 0) { p.y = y; sunk = 0.001; o.splash(p.x, y, p.z, vel); }
+      if (p.y < y + 0.02 && vel.y < 0) { p.y = y; sunk = 0.001; o.splash(p.x, y, p.z); }
     } else if ((sunk += dt) > 1.9) { leave(false); return; }
     // The eyes go along. Seen from behind, the bottle would come down exactly behind the shoulder, so the view turns a little past it.
     const p = F.root.position, e = P.eyeY, d = hypot(p.x - P.x, p.z - P.z), k = lag(5, dt) * ease(t, 0.12, 0.5);

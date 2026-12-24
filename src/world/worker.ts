@@ -1,6 +1,7 @@
 import { inRing } from './collision';
 import { loadPack } from './format';
 import { HeightGrid, buildGround, docked, type Level } from './build/ground';
+import { buildBlocks, buildPlan, type BlockJob, type PlanJob } from './build/beyond';
 import { C, isWater, RAISE } from './classes';
 import { buildFar } from './build/buildings';
 import { buildModel } from './build/model';
@@ -18,7 +19,7 @@ export interface Straight { ring: Float32Array; line: number[]; y: number[][] }
 export interface FarJob { id: number; type: 'far'; url: string }
 /** The same tile cut from small blocks, for the model in the lantern. `coarse` for phones. */
 export interface ModelJob { id: number; type: 'model'; url: string; coarse: boolean }
-export type Job = NearJob | FarJob | ModelJob;
+export type Job = NearJob | FarJob | PlanJob | BlockJob | ModelJob;
 
 const buffers = (o: unknown, out: Set<ArrayBuffer>) => {
   if (ArrayBuffer.isView(o)) out.add(o.buffer as ArrayBuffer);
@@ -85,7 +86,7 @@ function sow(a: Record<string, any>, rings: Clearing[], size: number) {
 /** Drop platforms, footbridges and raised stairs, with their edges and railings. */
 function clearDecks(a: Record<string, any>, rings: Clearing[], size: number) {
   const q = size / 65535, R = rings.filter((c) => c.what & 16), hit = (x: number, z: number) => R.some((c) => inRing(c.ring, x * q, z * q)), own = rings.filter((c) => c.what & 128);
-  if (own.length && a.dek) { a.dek = a.dek.slice(); for (let i = 0; i < a.dek.length; i++) if (a.dek[i] === 1 && own.some((c) => inRing(c.ring, ((a.dex[i * 4] + a.dex[i * 4 + 2]) / 2) * q, ((a.dex[i * 4 + 1] + a.dex[i * 4 + 3]) / 2) * q))) a.dek[i] = 5; }
+  if (own.length && a.dek) { a.dek = a.dek.slice(); for (let i = 0; i < a.dek.length; i++) if (a.dek[i] === 1 && own.some((c) => inRing(c.ring, ((a.dex[i * 4] + a.dex[i * 4 + 2]) / 2) * q, ((a.dex[i * 4 + 1] + a.dex[i * 4 + 3]) / 2) * q))) a.dek[i] = 7; }
   // Where a module paves right down to the bed, raised scraps of a bridge that lie wholly inside go too, with their curbs and end faces.
   const W = rings.filter((c) => c.what & 512 && c.y! < 0), loose = (...p: number[]) => { for (let i = 0; i < p.length; i += 2) if (!W.some((c) => inRing(c.ring, p[i] * q, p[i + 1] * q))) return false; return W.length > 0; };
   if ((!R.length && !W.length) || !a.di) return;
@@ -152,6 +153,11 @@ class Stand extends HeightGrid {
 self.onmessage = async (e: MessageEvent<Job>) => {
   const j = e.data;
   try {
+    if (j.type === 'blocks' || j.type === 'plan') {
+      const res = j.type === 'blocks' ? await buildBlocks(j) : buildPlan(await loadPack(j.url), j.lite);
+      (self as unknown as Worker).postMessage({ id: j.id, res }, [...buffers(res, new Set())]);
+      return;
+    }
     const p = await loadPack(j.url, j.type === 'near' ? 1 : 4), a = p.a;
     let res: Record<string, unknown>;
     if (j.type === 'near') {
@@ -166,8 +172,8 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       flush(a, j.size);
       if (j.float?.length) lower(a, j.float);
       const docks = j.float?.length && a.cls ? docked(j.float) : undefined;
-      const t0 = performance.now(), H = docks ? new Stand(a.hgt as Int16Array, a.cls as Uint8Array, docks) : new HeightGrid(a.hgt as Int16Array), posts: number[] = [], steps: number[] = [];
-      const decks = buildDecks(p, j.size), ground = buildGround(p, j.size, decks && new DeckGrid(decks, 0, 0), docks), facades = a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts, steps);
+      const t0 = performance.now(), H = docks ? new Stand(a.hgt as Int16Array, a.cls as Uint8Array, docks) : new HeightGrid(a.hgt as Int16Array), posts: number[] = [], steps: number[] = [], doors: number[] = [];
+      const decks = buildDecks(p, j.size), ground = buildGround(p, j.size, decks && new DeckGrid(decks, 0, 0), docks), facades = a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts, steps, doors);
       const trees = buildTrees(p, j.size, H, posts, steps), cars = buildCars(p, j.size, H);
       const green = await grow(p, j, H, ground, trees, posts, steps); // before the posts are packed: sheds and grills are solid
       const keep: Record<string, unknown> = {};
@@ -176,7 +182,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       const banks: number[] = [], sk = a.sk, k = j.size / 65535;
       if (sk) for (let o = 0; o < sk.length; o += 6) if (isWater(sk[o + 5])) banks.push(sk[o] * k, sk[o + 1] * k, sk[o + 2] * k, sk[o + 3] * k);
       if (banks.length) keep.banks = new Float32Array(banks);
-      res = { ground, facades, props, trees, cars, decks, keep, posts: new Float32Array(posts), steps: new Float32Array(steps), ms: performance.now() - t0 };
+      res = { ground, facades, props, trees, cars, decks, keep, posts: new Float32Array(posts), steps: new Float32Array(steps), doors: new Float32Array(doors), ms: performance.now() - t0 };
       Object.assign(res, green);
     } else if (j.type === 'model') res = { ...buildModel(p, j.coarse), m: p.m };
     else {

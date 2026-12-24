@@ -136,7 +136,7 @@ export function buildGround(p: Pack, size: number, D: DeckGrid | null = null, le
   // Decks: top, underside, kerbs and edges.
   const dk = a.dk as Uint8Array | undefined, nd = dk ? dk.length : 0, di = a.di, dkb = a.dkbx ? a.dkbx.length / 4 : 0, de = a.dek ? a.dek.length : 0;
   let par = 0;
-  for (let i = 0; i < de; i++) if (a.dek[i] === 2) par++;
+  for (let i = 0; i < de; i++) if (a.dek[i] === 2 || a.dek[i] === 5) par++;
   const ends = curbEnds(ns < sk.length / 6 ? steps.flatMap((s) => Array.from(sk.subarray(s * 6, s * 6 + 6))) : sk, size), caps = ends.length / 6, banks = level ? quay(p, size, H, level) : [], nq = banks.length / 11;
   const V = nv + (ns + caps + nq) * 4 + kerbs * 4 + nd * 2 + (dkb + de + par * 2) * 4;
   const pos = new Float32Array(V * 3), nrm = new Int8Array(V * 4), cls = new Uint8Array(V);
@@ -225,9 +225,9 @@ export function buildGround(p: Pack, size: number, D: DeckGrid | null = null, le
     for (let i = 0; i < de; i++) {
       const [ax, az, bx, bz] = [dex[i * 4] * q, dex[i * 4 + 1] * q, dex[i * 4 + 2] * q, dex[i * 4 + 3] * q], ya = dez[i * 2] * 0.01, yb = dez[i * 2 + 1] * 0.01;
       if (dek[i] === 0 && ((ax === bx && (ax < 0.01 || ax > size - 0.01)) || (az === bz && (az < 0.01 || az > size - 0.01)))) continue; // the slab goes on in the next chunk
-      const l = Math.hypot(bx - ax, bz - az) || 1, th = dek[i] ? det[i] * 0.1 : 0.35, up = dek[i] === 2 ? 0.86 : CURB_H;
+      const wall = dek[i] === 2 || dek[i] === 5, l = Math.hypot(bx - ax, bz - az) || 1, th = dek[i] ? det[i] * 0.1 : 0.35, up = wall ? 0.86 : CURB_H; // 5 is the wall of a bank, 6 its side
       face(ax, az, bx, bz, ya - th, yb - th, ya + up, yb + up, 1, dek[i] === 4 ? C.DECK : C.WALL);
-      if (dek[i] !== 2) continue;
+      if (!wall) continue;
       const w = 0.24, ix = ((bz - az) / l) * w, iz = (-(bx - ax) / l) * w;
       face(ax + ix, az + iz, bx + ix, bz + iz, ya, yb, ya + up, yb + up, -1, C.WALL);
       put(0, ax, ya + up, az, 0, 1, 0, C.DECK); put(1, bx, yb + up, bz, 0, 1, 0, C.DECK); put(2, bx + ix, yb + up, bz + iz, 0, 1, 0, C.DECK); put(3, ax + ix, ya + up, az + iz, 0, 1, 0, C.DECK);

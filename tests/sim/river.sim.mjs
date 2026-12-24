@@ -8,7 +8,8 @@ import { long, spot, top } from '../../src/landmarks/exteriors/crossings';
 const t = suite('river'), s = await boot({ settings: { life: 0 } }), { player: P, world: W, game: G } = s, some = (a) => (a.length ? `: ${a.slice(0, 8).join('; ')}` : '');
 for (let i = 0; i < 400 && !G.street.net; i++) await new Promise((r) => setTimeout(r, 10));
 
-// Crossings, from street to street.
+// Crossings, from street to street. The parked cars go: their hoods would count as steps.
+W.clearing([[-6000, -6000], [6000, -6000], [6000, 6000], [-6000, 6000]], { trees: false, furniture: false });
 const steps = [], holes = [], low = [], shut = [], fell = []; let metres = 0;
 for (const [n, w] of Object.entries(WAY)) {
   const l = long(w), E = w.ends ?? [[], []], S = [...E[0].map((q) => [q[0], q[2], q[3]]).reverse(), [w.deck?.[0] ?? 0, ...w.road], [w.deck?.[1] ?? l, ...w.road], ...E[1].map((q) => [q[0], q[2], q[3]])], a = S[0][0] - 1.5, b = S[S.length - 1][0] + 1.5, curb = (d, j) => { let i = 0; while (i < S.length - 2 && S[i + 1][0] < d) i++; const f = Math.max(0, Math.min(1, (d - S[i][0]) / (S[i + 1][0] - S[i][0]))); return S[i][j] + (S[i + 1][j] - S[i][j]) * f; };
