@@ -250,7 +250,7 @@ function dearborn(k: Kit) {
   const c = 0xd6cdb9, l = 0xe2dac8, green = 0x4c5a4c, side = (w: [number, number, number, number], n: number) => {
     const [p, D, L, H] = front(k, w, 16.2), u = L / n, T = H - 0.1;
     slab(D, -L / 2, L / 2, 3.75, 4.35, 0.2, c); slab(D, -L / 2, L / 2, T - 1.75, T, 0.2, c);
-    for (let i = 0; i <= n; i++) { const z = L / 2 - u * i; slab(D, Math.max(-L / 2, z - 0.5), Math.min(L / 2, z + 0.5), i % n ? 0.4 : 0, T - 1.7, 0.26, c); if (i % n) { D.box(0.34, T - 1.25, z, 0.24, 0.9, 0.62, l, CUT, 'k'); knob(D, 0.46, T - 1.7, z, 0.24, 0.42, l, 6); } }
+    for (let i = 0; i <= n; i++) { const z = L / 2 - u * i; slab(D, Math.max(-L / 2, z - 0.5), Math.min(L / 2, z + 0.5), i % n ? 3.75 : 0, T - 1.7, 0.26, c); if (i % n) { D.box(0.34, T - 1.25, z, 0.24, 0.9, 0.62, l, CUT, 'k'); knob(D, 0.46, T - 1.7, z, 0.24, 0.42, l, 6); } }
     for (let i = 0; i < n; i++) { const z = L / 2 - u * (i + 0.5), h = u / 2 - 0.5;
       for (const [a, b] of [[4.35, 6.25], [6.95, T - 1.75]]) { const m = 3; for (let j = 0; j < m; j++) { const v = z - h + ((2 * h) * (j + 0.5)) / m; win(D, 0.05, a + 0.08, v, (2 * h) / m - 0.16, b - a - 0.16, { frame: 0x272b2c, cols: 2, rows: 2, sill: false, lit: (i * 3 + j) % 5 === 0 }); } }
       slab(D, z - h, z + h, 6.25, 6.95, 0.12, green, M.GLOSS); p.board(2 * h - 0.5, 0.55, fret(8, 1, '#4c5a4c', '#64745f'), 0.14, 6.6, z, { key: 'panel' }); slab(D, z - h + 0.25, z + h - 0.25, T - 1.35, T - 0.75, 0.24, l); }
@@ -300,7 +300,7 @@ function studios(k: Kit) {
 
 /** Fronts without a tree before them. */
 const OPEN = [[-2404.07, 1068.64, -2420.47, 1069.05], [-2214.98, 1136.45, -2220.65, 1131.24], [-2122.45, 1215.68, -2139.35, 1201.46], [-2168.62, 1176.42, -2174.23, 1171.65], [-2158.43, 1158.67, -2146.77, 1168.52], [-1996.82, 1323.64, -2002.73, 1318.56],
-  [-2037.54, 1288.72, -2042.68, 1283.96], [-2032.94, 1265.89, -2010.48, 1284.99], [-1968.91, 1320.66, -1963.3, 1324.98], [-1848.72, 1422.69, -1837.44, 1432.56], [-1691.74, 1556.97, -1686.44, 1561.58], [-1644.88, 1624.40, -1650.33, 1619.78]];
+  [-2037.54, 1288.72, -2042.68, 1283.96], [-2032.94, 1265.89, -2010.48, 1284.99], [-1968.91, 1320.66, -1963.3, 1324.98], [-1848.72, 1422.69, -1837.44, 1432.56], [-1691.74, 1556.97, -1686.44, 1561.58], [-1644.88, 1624.40, -1650.33, 1619.78], [1937.39, 1791.62, 1921.57, 1792.19]];
 
 /** Main streets south of Fullerton Avenue: what is added by hand, see world/book/streetssouth.ts for the walls themselves. */
 export function streetssouth(g: Game) {
