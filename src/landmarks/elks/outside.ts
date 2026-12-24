@@ -70,7 +70,7 @@ export function outside(g: Game, hidden: () => boolean): Built {
 export const BRONZES = new Ahead(function* () {
   const M = new Shape(), groups: THREE.BufferGeometry[] = [], poles: THREE.BufferGeometry[] = [];
   for (const s of [1, -1]) {
-    const S = new Shape(), G = new Shape(), t = -s * 10.2 * DEG; pedestal(M, ELK.x, s * ELK.z, ELK.hx, ELK.hz, ELK.foot, ELK.top); elk(M, ELK.x, ELK.top, s * ELK.z, -s, BRONZE, O.BRONZE, 0x7d6438); sconce(M, cos(t) * R.base, 12.25, sin(t) * R.base, t); yield;
+    const S = new Shape(), G = new Shape(), t = -s * 10.2 * DEG; pedestal(M, ELK.x, s * ELK.z, ELK.hx, ELK.hz, ELK.foot, ELK.top); elk(M, ELK.x, ELK.top, s * ELK.z, -s, BRONZE, O.BRONZE, s > 0 ? 0xb08a45 : 0x3d3a2c); sconce(M, cos(t) * R.base, 12.25, sin(t) * R.base, t); yield;
     group(G, NICHE.x - 0.95, 9.14, s * NICHE.z, s, BRONZE, O.BRONZE); yield; groups.push(kept(G)); yield;
     mast(S, 21.75, s > 0 ? 30.54 : -31.48); for (const q of [-3.15, 3.15]) globe(S, NICHE.x, 12.05, s * NICHE.z + q); if (s < 0) stoneSign(S); yield; poles.push(kept(S)); yield;
   }
@@ -101,7 +101,7 @@ function shade() {
   for (const s of [1, -1]) {
     S.box(-11.5, 10.8, s * 29.7, 27.8, 12.4, 11.6, 0); S.box(4.9, 10.8, s * 30.85, 6.2, 12.4, 9.3, 0); S.box(4.1, 17.4, s * 31, 7.3, 1.6, 7.9, 0); S.cyl(4.1, s * 31, 17.6, 20.8, 1.1, 1, 8, 0);
     S.box(-0.4, 13.8, s * 21, 4.4, 1.5, 10.4, 0); for (const z of [18.35, 20.3, 22.3, 24.25]) S.cyl(-2.1, s * z, Y.terrace, 13, 0.3, 0.26, 6, 0, 0, false); for (const [a, b] of PIERS) S.box(FRONT - 0.25, 10.6, s * (a + b) / 2, 0.5, 4.2, b - a, 0);
-    S.box(ELK.x, 8.9, s * ELK.z, 1.7, 1.2, 2.4, 0); elkShade(S, ELK.x, ELK.top, s * ELK.z, -s);
+    S.box(ELK.x, (ELK.foot + ELK.top) / 2, s * ELK.z, 1.7, ELK.top - ELK.foot - 0.3, 2.4, 0); elkShade(S, ELK.x, ELK.top, s * ELK.z, -s);
     { const z = s > 0 ? 30.54 : -31.48, t = -s * 10.2 * DEG; S.cyl(21.75, z, 6.4, 7.05, 1.7, 1.7, 8, 0); S.cyl(21.75, z, 7, 10, 0.62, 0.45, 6, 0); S.cyl(21.75, z, 10, 21.6, 0.17, 0.1, 5, 0); S.box(NICHE.x - 0.9, 10.6, s * NICHE.z, 0.6, 3.0, 1.7, 0); S.at(cos(t) * 16.66, 12.3, sin(t) * 16.66, -t); S.box(0, 0, 0, 0.34, 1.2, 0.34, 0); S.box(-0.25, -0.4, 0, 0.5, 0.08, 0.08, 0); S.at(0, 0, 0); for (const q of [-3.15, 3.15]) S.ball(NICHE.x + 0.5, 12.05, s * NICHE.z + q, 0.2, 0.24, 0.2, 6, 0); }
   }
   S.box(-19.6, 10.8, 0, 11.6, 12.4, 47.8, 0);
@@ -415,8 +415,8 @@ function* fences(S: Shape, T: Shape, g: Game) {
   for (const s of [1, -1]) {
     let q: number[] | null = null;
     for (let i = 0; i <= 18; i++) {
-      const z = s * (9.4 + i * 2.36), p = [X, y(z), z]; S.box(X, p[1] + 1.05, z, 0.1, 2.1, 0.1, FENCE, O.BRONZE, 'b'); S.box(X, p[1] + 2.13, z, 0.14, 0.06, 0.14, FENCE, O.BRONZE);
-      if (q) {
+      const z = s * (9.4 + i * 2.36), p = [X, y(z), z]; if (i !== 2 && i !== 3) { S.box(X, p[1] + 1.05, z, 0.1, 2.1, 0.1, FENCE, O.BRONZE, 'b'); S.box(X, p[1] + 2.13, z, 0.14, 0.06, 0.14, FENCE, O.BRONZE); }
+      if (q && i !== 3) { // the elk lies between the second post and the third
         for (const k of [0.42, 1.72]) S.beam([X, q[1] + k, q[2]], [X, p[1] + k, z], 0.05, FENCE, O.BRONZE);
         for (let j = 1; j < 15; j++) { const k = j / 15, h = q[1] + (p[1] - q[1]) * k, e = q[2] + (z - q[2]) * k; T.box(X, h + 1.16, e, 0.02, 1.56, 0.02, FENCE, O.BRONZE, 'tb'); T.beam([X, h + 1.94, e], [X + 0.24, h + 2.24, e], 0.02, FENCE, O.BRONZE); }
         if (i > 2) { const [a, b] = s > 0 ? [p, q] : [q, p]; S.quad([33.2, a[1] - 0.3, a[2]], [33.2, b[1] - 0.3, b[2]], [33.16, b[1] + 0.3, b[2]], [33.16, a[1] + 0.3, a[2]], TRIM); S.quad([33.16, a[1] + 0.3, a[2]], [33.16, b[1] + 0.3, b[2]], [32.7, b[1] + 0.34, b[2]], [32.7, a[1] + 0.34, a[2]], PALE); }
@@ -424,7 +424,7 @@ function* fences(S: Shape, T: Shape, g: Game) {
       q = p;
     }
     // The open leaf of the gate behind the fence, with its cross bars.
-    const a = s * 9.7, b = s * 14.0, ya = y(a) + 0.12, yb = y(b) + 0.12, x = 32.62; for (const [u, v] of [[0, 0], [1.75, 1.75], [0, 1.75], [1.75, 0], [0.9, 0.9]]) S.beam([x, ya + u, a], [x, yb + v, b], 0.06, FENCE, O.BRONZE); for (const [z, h] of [[a, ya], [b, yb], [(a + b) / 2, (ya + yb) / 2]]) S.beam([x, h, z], [x, h + 1.75, z], 0.06, FENCE, O.BRONZE);
+    const a = s * 9.7, b = s * 13.8, ya = y(a) + 0.12, yb = y(b) + 0.12, x = 32.62; for (const [u, v] of [[0, 0], [1.75, 1.75], [0, 1.75], [1.75, 0], [0.9, 0.9]]) S.beam([x, ya + u, a], [x, yb + v, b], 0.06, FENCE, O.BRONZE); for (const [z, h] of [[a, ya], [b, yb], [(a + b) / 2, (ya + yb) / 2]]) S.beam([x, h, z], [x, h + 1.75, z], 0.06, FENCE, O.BRONZE);
     yield;
   }
 }

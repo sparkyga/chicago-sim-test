@@ -66,14 +66,14 @@ const { open, suite } = require('./lib.cjs');
   t.ok(r.mid && r.gone && Math.abs(r.fov) < 0.01 && Math.abs(r.pitch) < 0.2, 'teleporting out of it leaves no trace');
 
   r = await p.evaluate(async () => {
-    const [x, z] = at(20, 5); await sim.teleport(x, z, 1.57); stand(20, 5.2, 8.6); sim.advance(1.2);
-    const o = []; for (let i = 0; i < 3; i++) { walk(18.75, 2.0, 0.5, 6); sim.advance(0.1); const pr = prompt(), a = xp(); tap('KeyE'); o.push([pr, xp() - a, said()]); }
+    const [x, z] = at(36, 6); await sim.teleport(x, z, 1.57); stand(34.3, 8, 5.7); sim.advance(1.2);
+    const o = []; for (let i = 0; i < 3; i++) { walk(33.7, 13.3, 0.5, 6); sim.advance(0.1); const pr = prompt(), a = xp(); tap('KeyE'); o.push([pr, xp() - a, said()]); }
     return o;
   });
   t.ok(r[0][0] === 'Pat the elk' && r[0][1] === 5 && r[1][1] === 0 && r[2][1] === 0, `patting the elk: +${r[0][1]} XP once, then ${r[1][1]} ("${r[0][2]}")`);
 
   r = await p.evaluate(() => {
-    walk(17, 0); walk(12, 0); walk(8.0, 4.0, 0.4); sim.advance(1.2);
+    walk(34.3, 7); walk(27, 0.2); walk(17, 0); walk(12, 0); walk(8.0, 4.0, 0.4); sim.advance(1.2);
     const out = [], l = G.locals.list.find((q) => q.id === 'elks-guide');
     for (let i = 0; i < 7; i++) { const a = xp(), pr = prompt(); tap('KeyE'); out.push([pr, xp() - a, said()]); sim.advance(4); }
     return { out, y: P.y, met: G.locals.heard(l), lines: l.lines.length };

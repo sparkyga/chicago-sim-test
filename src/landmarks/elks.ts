@@ -31,14 +31,14 @@ export function elks(g: Game) {
   const hidden = () => { const c = g.stage.camera.position, r = Math.hypot(c.x - HALL.x, c.z - HALL.z); return HALL_LIGHT.built && c.y > Y.floor && (c.y < 25.9 ? r < R.hall : Math.hypot(r, c.y - IN.dy) < IN.dome + 0.1 || r < 4.5 && c.y < 37.3); };
   g.sites.add({ id: 'elks', x: HALL.x, z: HALL.z, r: 'chunk', build: () => outside(g, hidden) }, { id: 'elks-details', x: HALL.x, z: HALL.z, r: 170, build: () => details(g, hidden) }, { id: 'elks-hall', x: HALL.x, z: HALL.z, r: 78, build: () => hall(hidden) });
 
-  const [nx, nz] = at(ELK.x + 0.36, ELK.z - 1.26), [sx, sz] = at(0, 0);
+  const noses = [1, -1].map((s) => at(ELK.x + 0.36, s * (ELK.z - 1.26))), [sx, sz] = at(0, 0);
   /** Standing on the floor of the hall. */
   const within = () => Math.hypot(P.x - HALL.x, P.z - HALL.z) < R.hall && P.y > Y.floor - 0.4 && P.y < 16;
   g.each.push(() => {
     if (Math.abs(P.x - HALL.x) > 60 || Math.abs(P.z - HALL.z) > 60 || !g.input.active || g.act || !g.garage.walking) return;
-    // The nose of the elk south of the door hangs over the edge of its plinth.
-    const d = Math.hypot(P.x - nx, P.z - nz);
-    if (d < 1.9 && Math.abs(P.y - Y.terrace) < 0.8) g.prompts.offer({ label: 'Pat the elk', dist: d, act: () => pat(g) });
+    // Their noses hang over the edge of the pedestals, on the side of the gate.
+    const d = Math.min(...noses.map(([x, z]) => Math.hypot(P.x - x, P.z - z)));
+    if (d < 1.9 && P.y < ELK.top) g.prompts.offer({ label: 'Pat the elk', dist: d, act: () => pat(g) });
     const c = Math.hypot(P.x - sx, P.z - sz);
     if (c < 1.9 && within()) g.prompts.offer({ label: 'Look up', dist: c, act: () => lookUp(g) });
   });
