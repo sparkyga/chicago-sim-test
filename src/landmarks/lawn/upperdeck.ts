@@ -100,7 +100,7 @@ export function upperdeck(g: Game, kit: Kit) {
     carpet.receiveShadow = true; carpet.name = 'golf-greens'; flags = blow;
     return lightByTowers(K.built({
       extra: [carpet, blow.mesh, art.mesh(0.35)],
-      update: (dt) => { carpet.visible = blow.mesh.visible = on || P.y > 17.5; if (carpet.visible) blow.update(dt, mild(g.stage.conditions.wind)); },
+      update: (dt) => { carpet.visible = blow.mesh.visible = on || P.y > 17.5; blow.update(dt, mild(g.stage.conditions.wind)); },
       dispose: () => { carpet.geometry.dispose(); if (flags === blow) flags = null; },
     }));
   }
