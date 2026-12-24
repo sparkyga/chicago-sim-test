@@ -10,7 +10,7 @@ export { ANKLE, HIP, stand, type Pose };
 export type Gait = 'stand' | 'air' | 'swim' | 'fly' | 'ride';
 export interface Extra {
   /** For `ride`: the pose, or a recorded or keyed movement and the time in it. */
-  pose?: Pose; motion?: { motion: Motion; t: number; grip?: number } | null;
+  pose?: Pose; motion?: { motion: Motion; t: number; /** How far the hands are closed, both or right and left. */ grip?: number | readonly [number, number] } | null;
   vy?: number; turn?: number; look?: number; slope?: number;
 }
 
@@ -78,7 +78,7 @@ export class Avatar {
     if (m) {
       this.turnTo(m.motion);
       m.motion.sample(m.t, this.body); this.body.solve();
-      const g = this.now; g.grip = this.both; this.both[0] = this.both[1] = m.grip ?? 0.35; g.point = undefined;
+      const g = this.now; g.grip = this.both; const h = m.grip ?? 0.35; this.both[0] = typeof h === 'number' ? h : h[0]; this.both[1] = typeof h === 'number' ? h : h[1]; g.point = undefined;
       this.blended(dt); this.display(dt);
       return;
     }

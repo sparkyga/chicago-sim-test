@@ -181,7 +181,7 @@ export interface Stroke {
 }
 /** Where and when somebody is going to meet the ball that is coming. */
 export interface Meet extends Point { t: number; back: boolean; volley: boolean; over: boolean; /** Step toward it, ahead. */ sx: number }
-interface Plan extends Meet { /** Where to stand for it. */ px: number; pz: number; need: number; can: boolean; from: number }
+interface Plan extends Meet { /** Where to stand for it. */ px: number; pz: number; need: number; can: boolean; from: number; /** A lob, a drop shot, or neither. */ soft: '' | 'lob' | 'drop' }
 export interface Player {
   /** +1 looks along x, from the near end. */
   face: 1 | -1;
@@ -345,6 +345,15 @@ export class Rally {
   /** Just hitting: the ball is dropped and played over, with one tap. */
   private feedOff() { const p = this.near; this.go('toss'); p.stroke = { ...this.blank(p, 'feed', this.t + 0.62), hit: true, y: 1.02 }; }
 
+  /** The far player drops the ball and plays an easy one to the near player's forehand: for a lesson. */
+  give() { const p = this.far; this.go('toss'); this.turn = 1; p.stroke = { ...this.blank(p, 'feed', this.t + 0.62), hit: true, y: 1.02 }; }
+  private given(s: Stroke) {
+    const K = this.K, g = K.L / L, T = 1.5 * g;
+    this.n = 0; s.hit = false; s.gone = true;
+    // Down in front, so that it comes up beside him at the height of the hips.
+    this.fly(-1, s, this.to(s, clamp(this.near.x, -K.L - 1, -K.L + 1) + 4.6 * g, this.near.z + K.beside * 0.75, T, 1));
+  }
+
   /** The ball goes up. */
   private lift(who: Player = this.near) {
     const K = this.K;
@@ -464,14 +473,14 @@ export class Rally {
   /** Where to run so that the ball comes to a good height beside the body, with the least hurry. */
   private think(p: Player, k: Skill): Plan {
     const P = this.path!, K = this.K, f = p.face, t1 = P.bounce(1), t2 = P.bounce(2), q = LOOK, wary = min(1, this.drops / 3) * (this.mode === 'points' ? 1 : 0), from = this.t + k.react * (0.85 + 0.3 * this.rnd()) * (1 - 0.3 * wary);
-    let best: Plan = { t: t2, x: p.x, y: 1, z: p.z, px: p.x, pz: p.z, back: false, volley: false, over: false, sx: 0, need: 9, can: false, from }, score = Infinity;
+    let best: Plan = { t: t2, x: p.x, y: 1, z: p.z, px: p.x, pz: p.z, back: false, volley: false, over: false, sx: 0, need: 9, can: false, from, soft: '' }, score = Infinity;
     if (P.net !== null) return best;
     const look = (t: number, volley: boolean) => {
       P.at(t, q);
       if (q.x * f > -0.7 || q.x * f < -K.L - 5.5 || (volley && (q.y < 0.45 || q.y > 2.3))) return;
       for (const back of [false, true]) {
         const over = q.y > K.high, side = over ? 0.3 : K.beside, x = q.x - K.ahead * f, z = q.z - (back ? -1 : 1) * side * f, d = max(0, hypot(x - p.x, z - p.z) - K.odds.reach), v = d / max(0.05, t - from - K.odds.start), s = v + abs(q.y - (K.id === 'pickle' ? 0.8 : 1)) * 1.4 + (back ? 0.35 : 0) + (volley ? 0.5 : 0) + (over && back ? 9 : 0);
-        if (s < score) { score = s; best = { t, x: q.x, y: q.y, z: q.z, px: x, pz: z, back, volley, over, sx: 0, need: v, can: true, from }; }
+        if (s < score) { score = s; best = { t, x: q.x, y: q.y, z: q.z, px: x, pz: z, back, volley, over, sx: 0, need: v, can: true, from, soft: '' }; }
       }
     };
     // Whoever is close to the net does not wait for the bounce.
@@ -479,7 +488,20 @@ export class Rally {
     for (let t = max(this.t + 0.3, t1 + 0.06); t < t2 - 0.03; t += 0.03) look(t, false);
     best.can = best.need <= k.v * (this.mode === 'points' ? 1 : 1.02);
     this.sent = hypot(best.px - p.x, best.pz - p.z);
+    if (this.mode === 'points' && !best.over) {
+      // Over somebody who has come to the net, or short to somebody who stands far back.
+      const o = p === this.far ? this.near : this.far, hurry = best.need / k.v, up = abs(o.x) < K.L * 0.62, r = this.rnd(), lob = up ? 0.3 + 2 * k.lob : k.lob * (hurry > 0.7 ? 2.5 : 1), drop = !up && abs(o.x) > K.L - 0.3 && hurry < 0.55 ? k.drop : 0;
+      best.soft = r < lob ? 'lob' : r < lob + drop ? 'drop' : '';
+    }
     return best;
+  }
+
+  /** A serve carries one into the court, and that takes a moment. */
+  private landing(p: Player, dt: number) {
+    const s = p.stroke, d = s ? this.t - s.at : 9;
+    if (s?.kind !== 'serve' || this.phase === 'toss' || d > 0.42 || this.K.id === 'pickle') return false;
+    p.vx = p.vz = 0; p.x += p.face * (d < 0.22 ? 1.9 : 0.5) * dt;
+    return true;
   }
 
   private step1(p: Player, x: number, z: number, v: number, dt: number) {
@@ -499,12 +521,13 @@ export class Rally {
       if (this.mode !== 'points' && this.phase === 'over' && this.t - this.since < 1.1 && d > 3.5) v = 3.6;
     }
     if (p.face * p.x > -0.4) { tz = sign(p.z || 1) * this.round; tx = abs(p.z) < this.round - 0.3 ? p.x : -p.face * 1.3; v = 4.8 * this.rush; } // on the wrong side of the net: around the post
+    if (this.landing(p, dt)) return;
     const s = p.stroke, held = s && this.t < s.at + 0.2 && this.t > s.at - 0.05 && s.kind !== 'serve' ? 0.25 : s?.kind === 'serve' && this.phase === 'toss' ? 0 : 1;
     this.step1(p, tx, tz, v * held, dt);
     if (!mine || !plan.can || !this.path || out) return;
     if (!s && this.t > plan.t - 0.3) {
       const q = this.path.at(plan.t);
-      p.stroke = { ...this.blank(p, plan.over ? 'over' : plan.back ? 'back' : 'fore', plan.t), from: plan.t - SWING, volley: plan.volley, hit: true, x: q.x, y: q.y, z: q.z, load: k.pace };
+      p.stroke = { ...this.blank(p, plan.over ? 'over' : plan.back ? 'back' : 'fore', plan.t), from: plan.t - SWING, volley: plan.volley, soft: plan.soft !== '', hit: true, x: q.x, y: q.y, z: q.z, load: k.pace };
     }
     const m = p.stroke;
     if (!m?.hit || this.t < m.at) return;
@@ -520,15 +543,14 @@ export class Rally {
   private answer(p: Player, s: Stroke, plan: Plan, k: Skill) {
     const K = this.K, o = this.near, f = p.face, hurry = min(1, plan.need / k.v), g = K.L / L, incoming = hypot(this.path!.legs[0].vx, this.path!.legs[0].vz) / (26 * (0.4 + 0.6 * g));
     const bad = this.rnd() < k.err * (1 + K.odds.tired * max(0, this.n - K.odds.calm)) * (0.35 + K.odds.hurry * hurry ** 2 + max(0, incoming - 0.62) + (s.y < 0.45 ? 0.5 : 0) - (s.kind === 'over' ? 0.2 : 0)), open = -sign(o.z || this.rnd() - 0.5), away = this.rnd() < k.aim ? open : 0;
-    const close = clamp((K.L - abs(p.x)) / K.L, 0, 1), up = o.x > -K.L * 0.62; // is the other one at the net?
+    const close = clamp((K.L - abs(p.x)) / K.L, 0, 1);
     let z = (away * (K.odds.wide + min(1, k.aim)) + (away ? 0 : this.gauss() * 0.9) + this.gauss() * (0.35 + 0.5 * hurry)) * (K.side / 3), x = f * (K.odds.deep + 1.4 * this.rnd()) * g, T = (K.slow + 0.08 - (K.fast + 0.03) * k.pace * (1 - 0.6 * hurry)) * (1 - 0.4 * close) * (s.volley ? 0.9 : 1);
     s.q = 1 - 0.45 * hurry ** 2; s.aim = [abs(x), z];
     if (bad && this.rnd() < 0.45) { s.q = 0.2; this.fly(f, s, this.low(s, f * 9 * g, z, T)); return; }
     if (bad) { s.q = 0.3; if (this.rnd() < 0.7) x = f * (K.L + 0.35 + this.rnd()); else z = sign(z || 1) * (K.W + 0.3 + 0.7 * this.rnd()); this.fly(f, s, this.to(s, x, z, T, 1)); return; }
     z = clamp(z, -K.W + 0.35, K.W - 0.35);
-    const r = this.rnd(), lob = up ? 0.3 + 2 * k.lob : k.lob * (hurry > 0.7 ? 2.5 : 1), drop = !up && o.x < -K.L + 0.3 && hurry < 0.55 ? k.drop : 0;
-    if (r < lob) { s.soft = true; this.fly(f, s, this.to(s, f * (K.L - 1.6 - this.rnd()), z * 0.6, arc(s.y, K.lob[0] - 0.8 * this.rnd(), K.r), 1, 0.4)); return; }
-    if (r < lob + drop) { s.soft = true; this.fly(f, s, this.to(s, f * (K.drop[1] + 0.5 + this.rnd()), z, arc(s.y, max(s.y + 0.2, K.drop[0]), K.r), 1, 0.08), { on: 0.4, up: K.up * 0.9 }); return; }
+    if (plan.soft === 'lob') { this.fly(f, s, this.to(s, f * (K.L - 1.6 - this.rnd()), z * 0.6, arc(s.y, K.lob[0] - 0.8 * this.rnd(), K.r), 1, 0.4)); return; }
+    if (plan.soft === 'drop') { this.fly(f, s, this.to(s, f * (K.drop[1] + 0.5 + this.rnd()), z, arc(s.y, max(s.y + 0.2, K.drop[0]), K.r), 1, 0.08), { on: 0.4, up: K.up * 0.9 }); return; }
     this.fly(f, s, this.to(s, x, z, T, 1));
   }
 
@@ -573,7 +595,8 @@ export class Rally {
     this.play(q, this.plan, this.skill, dt);
     if (this.mode !== 'both') p.meet = this.look();
     this.serving();
-    const s = p.stroke;
+    const s = p.stroke, o = q.stroke;
+    if (o?.kind === 'feed' && o.hit && this.t >= o.at) this.given(o);
     if (s?.hit && this.t >= s.at && (this.mode !== 'both' || s.kind === 'feed')) { s.hit = false; s.gone = true; if (s.kind === 'serve') this.serve(p, s); else this.reply(s); }
     this.hear();
     if (this.phase === 'live') this.judge(); else if (this.mode === 'both' && !this.wait && this.t - this.since > (this.phase === 'over' ? 2.6 : 1.4) && this.phase !== 'toss') { this.reset(); this.feedOff(); }
@@ -589,6 +612,7 @@ export class Rally {
       v *= SET; if (m && dz * goal < 0) dz *= 0.3; if (m) dx *= 0.5;
     }
     if (serves) v = 0;
+    if (this.landing(p, dt)) { this.keep(p); return; }
     // Between points he goes to his place by himself, and so he does when a rally is to begin from somewhere else.
     if ((this.eager && this.phase === 'ready') || (idle && this.mode === 'points' && !this.done && (this.phase === 'ready' || (this.phase === 'over' && this.t - this.since > 1.3)))) {
       const [x, z] = this.phase === 'over' ? this.spot(p) : this.place(p); this.step1(p, x, z, 3.4 * this.rush, dt); this.keep(p); return;
@@ -661,6 +685,8 @@ export class Rally {
   /** The ball is dead. `won` is who gets the point. */
   private end(why: Lost, won: 1 | -1) {
     this.near.load = null; this.plan = null;
+    // An arm that is on its way goes on, but it does not hit any more.
+    for (const p of [this.near, this.far]) if (p.stroke) p.stroke.hit = false;
     const serve = this.n === 1 && (why === 'net' || why === 'out');
     if (this.mode === 'points' && serve && !this.second) { // a fault
       this.second = true; this.lost = why; this.tell('fault', this.server, 0, 0, 0);

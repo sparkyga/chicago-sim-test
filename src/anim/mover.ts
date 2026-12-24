@@ -147,6 +147,14 @@ export class Mover {
   }
   /** End what was played, within `fade` seconds. */
   stop(fade?: number) { const a = this.act; if (a && !a.out) { a.out = true; if (fade !== undefined) a.o = { ...a.o, out: fade }; } }
+  /** Take over from somebody who has moved the body by himself: the figure is where `go` says, looks as in `b`, and stands on feet that are down at these places of the world.
+   *  Each is [east, south, turned to the left, heel up]: where the ankle would be if the foot lay level, right one first. What the body showed goes on into the first steps. */
+  adopt(b: Body, feet: readonly (readonly [number, number, number, number])[]) {
+    this.begin();
+    this.mode = 'stand'; this.still = 1; this.act = null;
+    this.last.set(b.q.subarray(0, TOP * 4)); this.before2.set(this.last); this.lastHips.set(b.hips);
+    feet.forEach(([X, Z, yaw, heel], i) => { const F = this.feet[i], n = F.now; spin(V3, 0, b.w, (i ? B.thighL : B.thighR) * 4, 0, 0, 1); n[9] = atan2(V3[0], V3[2]); n[3] = -max(0, heel); n[8] = toes(n[3]); F.X = X; F.Z = Z; F.yaw = yaw; F.Y = this.go.floor?.(X, Z) ?? this.go.y; F.tilt = 0; F.down = true; F.T = 0; F.since = 1; F.calm = -1; this.hold(F, null, 0); });
+  }
   /** Is a move being played? */
   get playing(): Motion | null { return this.act && !this.act.own ? this.act.m : null; }
 

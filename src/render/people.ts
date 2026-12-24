@@ -34,6 +34,9 @@ export interface Person {
   pose?: Pose | ((t: number) => Pose) | null;
   /** A point in the world they look at, as far as a neck turns. */
   look?: { x: number; y: number; z: number } | null;
+  /** Moves the body itself, every frame and as far as people are drawn, in place of mode and pose: for sports. The body is in the frame of the person, as if they were of
+   *  average height, and has to be solved. Gives how far the right and the left hand are closed. */
+  drive?: ((b: Body, dt: number) => readonly [number, number]) | null;
   /** Something in the right and the left hand. It gets the frame of the hand, which hangs along -y with the thumb toward +x, and is only seen close up. */
   holds?: [THREE.Object3D | null, THREE.Object3D | null];
 }
@@ -109,7 +112,7 @@ class Actor {
   take(p: Person, slot: number) { this.who = p; this.slot = slot; this.fade = 1; this.mode = ''; this.own = null; this.left = this.down = 0; this.wait = 0; this.x = p.x; this.y = p.y; this.z = p.z; this.grips.fill(0.27); }
 
   update(p: Person, dt: number, t: number) {
-    const own = p.pose ? 1 : 0, dx = p.x - this.x, dz = p.z - this.z, moved = Math.hypot(dx, p.y - this.y, dz), first = this.mode === '';
+    const own = p.drive ? 2 : p.pose ? 1 : 0, dx = p.x - this.x, dz = p.z - this.z, moved = Math.hypot(dx, p.y - this.y, dz), first = this.mode === '';
     if (moved > 1.3 && !first) { this.take(p, this.slot); this.update(p, dt, t); return; } // put somewhere else
     if (!first && (p.mode !== this.mode || own !== this.own)) {
       this.was.copy(this.body); this.fade = 0; this.over = p.mode === 'sit' || this.mode === 'sit' ? 0.55 : 0.32;
@@ -117,7 +120,7 @@ class Actor {
     }
     this.mode = p.mode; this.own = own; this.x = p.x; this.y = p.y; this.z = p.z;
     const b = this.body;
-    if (p.pose) { const q = typeof p.pose === 'function' ? p.pose(t) : p.pose; pose(b, q); this.close(q, dt); } else {
+    if (p.drive) { const g = p.drive(b, dt), k = 1 - Math.exp(-14 * dt); for (const i of [0, 1] as const) { this.grips[i] += (g[i] - this.grips[i]) * k; fingers(this.bend, i, this.grips[i], 0); } } else if (p.pose) { const q = typeof p.pose === 'function' ? p.pose(t) : p.pose; pose(b, q); this.close(q, dt); } else {
       if (p.mode === 'walk') { S.rest(); amble(S, p.phase + p.stride, p.speed); } else sketch(p.mode, t + p.phase * 60, p.phase, p.speed, p.seat);
       pose(b, S.p); this.close(S.p, dt);
     }
@@ -264,19 +267,19 @@ export class People {
       if (p.mode === 'walk') p.stride = (p.stride + (dt * p.speed) / (2 * (0.62 + p.speed * 0.19))) % 1;
       const d = (p.x - cam.x) ** 2 + (p.y - cam.y) ** 2 + (p.z - cam.z) ** 2;
       if (p.hidden || d > this.far * this.far) { this.leave(p); continue; }
-      let a = acts.get(p), close = d < (a ? OUT * OUT : IN * IN) || ((!!p.pose || !!p.holds) && d < this.split * this.split);
+      let a = acts.get(p), close = d < (a ? OUT * OUT : IN * IN) || ((!!p.pose || !!p.holds) && d < this.split * this.split) || !!p.drive;
       if (close && !a && POOL.free.length) { a = this.idle.pop() ?? new Actor(); a.take(p, POOL.free.pop()!); acts.set(p, a); a.wait = 1; }
       if (!close && a) { this.leave(p); a = undefined; }
       close = !!a;
       if (a) {
         // Twenty steps away nobody can tell whether a figure moves sixty times a second or twenty.
-        const every = d < 64 ? 1 : d < 169 ? 2 : 3;
+        const every = p.drive || d < 64 ? 1 : d < 169 ? 2 : 3;
         a.wait += dt;
         if (every === 1 || (this.frame + k) % every === 0 || a.wait >= 1) { a.update(p, Math.min(a.wait, 0.2), T); a.wait = 0; }
         if (p.holds) for (const i of [0, 1] as const) { const o = p.holds[i]; if (!o) continue; if (o.parent !== this.root) this.root.add(o); o.visible = true; a.hold(p, i, o); }
       }
       const slot = a ? a.slot : this.seen(p);
-      if (d < this.split * this.split && near.n < 60 && near.n < this.max) near.put(p, slot); else if (plain.n < this.max) plain.put(p, slot);
+      if (d < (p.drive ? 4 : 1) * this.split * this.split && near.n < 60 && near.n < this.max) near.put(p, slot); else if (plain.n < this.max) plain.put(p, slot);
     }
     near.end(); plain.end();
     POOL.send();

@@ -4,7 +4,9 @@ import type { Room } from '../render/rooms';
 import { U } from '../render/materials';
 import { LIT, withCourts, type Court, type Group } from './courts/data';
 import { Hoops } from './courts/hoops';
+import { settle } from './courts/hosts';
 import { furnish } from './courts/look';
+import { placeOf } from './courts/places';
 import { shine } from './courts/shade';
 import { Tennis } from './courts/tennis';
 
@@ -36,12 +38,15 @@ export function courts(g: Game) {
   const hoops = new Hoops(g), tennis = new Tennis(g);
   shine(g.stage.sun);
   withCourts((groups) => {
+    // The regulars wait beside the net, on the side away from the racket.
+    settle(g, (h) => { const c = groups.flatMap((q) => q.courts).find((q) => Math.hypot(q.x - h.x, q.z - h.z) < 6); if (!c) return null; const [x, z] = c.world(1.6, -c.side * (c.w - 0.6)); return { x, z, yaw: c.yaw(1) + 0.9 }; });
     for (const q of groups) {
+      const place = placeOf(q);
       for (const c of q.courts) g.world.clearing(corners(c, 0.5));
       // Some of the masts were taken for trees by the laser survey.
       for (const [x, z] of q.masts) g.world.clearing([0, 1, 2, 3, 4, 5].map((i) => [x + Math.cos(i * 1.047) * 2.2, z + Math.sin(i * 1.047) * 2.2]), { furniture: false, cars: false });
       g.sites.add({ id: `courts:${q.id}`, x: q.x, z: q.z, r: 'chunk', build() {
-        const l = furnish(q), root = new THREE.Group(), ball = hoops.open(q), rally = tennis.open(q), rooms = lights(q), cold = tennis.cold;
+        const l = furnish(q, place.floor === 'clay'), root = new THREE.Group(), ball = hoops.open(q), rally = tennis.open(q, place), rooms = lights(q), cold = tennis.cold;
         let on = false; // only a few boxes of light fit into the picture, so these are there only in the dark
         const lamps = (dark: boolean) => { if (dark === on) return; on = dark; if (dark) g.rooms.add(...rooms); else g.rooms.remove(...rooms); };
         root.add(l.near, l.far);
