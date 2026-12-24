@@ -2,7 +2,7 @@
 
 Files: `src/world/book/goldcoast.ts`, `src/landmarks/hoods/goldcoast.ts` and `goldcoast-*.ts`. Pictures: `hood-goldcoast-1.jpg`, `hood-goldcoast-2.jpg`.
 
-180 pages. 175 of them have a front laid by hand over the walls of the map, drawn from the outline of the house and a photo. Four houses are drawn whole. The map carries the porch up to the roof at 1449 and 1500 Astor and 1438 Dearborn, and it has 1221 Astor too low.
+201 pages. 175 of them have a front laid by hand over the walls of the map, drawn from the outline of the house and a photo. Four houses are drawn whole. The map carries the porch up to the roof at 1449 and 1500 Astor and 1438 Dearborn, and it has 1221 Astor too low.
 
 Scores are my own, 0 to 10, for the likeness with the photo from the street. "Before" is what the rules drew. Nobody else has checked them. Unless it says otherwise, the source is photos on Commons (Gold Coast, mostly of 2023 to 2025), one to six of each house. House numbers were matched by number of bays, widths, neighbours and numbers on doors.
 
@@ -44,8 +44,14 @@ Scores are my own, 0 to 10, for the likeness with the photo from the street. "Be
 | E Cedar 30, 42 to 54 | photos | red front with white stone; row of grey stone | 3 | 7 |
 | Goudy Square Park | Park District text, photos | turtle fountain, playground, fence, paths, sign | 2 | 6 |
 | Mariano Park | photo and text | shelter, fountain, tables | 2 | 6 |
+| 19 towers: Lake Shore Drive 1000, 1010, 1110, 1120, 1150, 1200, 1212, 1240, 1242, 1300, 1350, 1360, 1400, 1418, 1430, 1440 and 1500, 1313 Ritchie Court, 1415 Dearborn | panorama from Oak Street Beach and photos from near by | pages: colour, kind and storeys; 1212 with cream end walls by hand | 4 | 6 to 7 |
+| E Elm 64 and 72, beside the synagogue | no photo | pages, so that they are houses and not churches | 1 | 4 |
 
 ## Not done, and why
+
+- About 85 towers of the 107 between North Avenue and Oak Street have no page. The job came late: first the front row on the Drive, and of that only what the panorama shows clearly. Still without a page there: 1040, 1130, 1420, 1448, 1540, and East Lake Shore Drive with the Drake.
+- 1100 N Lake Shore Drive should be a tower of forty storeys. The survey in the game has only a foot of about 9 m there. It has to be drawn by hand.
+- No crowns or setbacks were made by hand.
 
 - Elm Street, the south side of Cedar and of Bellevue, State 1234 to 1252 and 1328 to 1336, 1347 to 1353, Astor 1214 to 1222, Dearborn 1421, 1435, 1446 to 1454: no photo found. They keep the look of the rules.
 - Ruth Page Center (1016 N Dearborn), the synagogue at 66 E Elm, the Elms Hotel: no photo or description that could be used.
@@ -63,9 +69,11 @@ Scores are my own, 0 to 10, for the likeness with the photo from the street. "Be
 - Mariano Park: number and place of the tables are a guess.
 - Four ladders out of light wells had lost their wall, since roofs are now as high as on the photos and lower than in the survey. Brick heads on those roofs bring the ladders back. A slit of half a metre behind 15 E Burton was closed.
 
+- Towers: colours come from one panorama on a cloudy day. The north end wall of 1212 is taken to be like the south one.
+
 ## Checks
 
-- On the last merge with the common branch: `tsc` clean, `book` 4/4, `fronts` 9/9, `free` 12/12, `playgrounds` 2/2. `houses` 3/4: it names walls beside hand-made pieces in other parts, none in this one. The other suites were not run.
-- `tests/tools/sweep.mjs` over the whole map, phases scan, flood, try and sum, with everything here in it but before the last merge: 19 places without a way out, 18 in enclosures, one at (1190, 323), which is not in this part. The phases `gaps` and `walk` were not run.
-- Triangles: at most about 78,000 in 15 calls from any of eleven spots on these streets. Over the guide of 6,000 for one building: the Three Arts Club (12,000, two long fronts), 1210 Astor (9,500), 10 E Schiller (9,700), the Racquet Club with 1355 beside it (8,800), 1500 Astor (8,300). The rest are groups of several houses.
+- On the final state: `tsc` clean, `book` 4/4, `fronts` 9/9. `houses` 3/4: it names walls beside hand-made pieces in other parts, none in this one. `free` 12/12 and `playgrounds` 2/2 passed just before the towers and Elm Street were added. The other suites were not run.
+- `tests/tools/sweep.mjs` over the whole map, phases scan, flood, try and sum, with everything here in it but before the last merge, the towers and the pages on Elm Street: 19 places without a way out, 18 in enclosures, one at (1190, 323), which is not in this part. The phases `gaps` and `walk` were not run.
+- Triangles: at most about 78,000 in 15 calls from any of eleven spots on these streets. Over the guide of 6,000 for one building: the Three Arts Club (10,000, two long fronts), 1210 Astor (9,500), 10 E Schiller (9,700), the Racquet Club with 1355 beside it (8,800), 1500 Astor (8,300). The rest are groups of several houses.
 - No page here stands on a building that another part has a page for.
