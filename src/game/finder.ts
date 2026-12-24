@@ -90,7 +90,7 @@ export class Finder {
         if (g.settled && !train && !R.seeks('way') && (this.lostT > 1 || this.way === 'air')) { this.lostT = 0; this.seek(w.x, w.z); }
       } else if (this.none && g.settled && !train && !R.seeks('way')) { const [x, z] = this.none.split(' ').map(Number); if (Math.hypot(P.x - x, P.z - z) > 250) { this.none = ''; this.seek(w.x, w.z); } }
     }
-    this.trail.show(g.settings.route === 'ground' && c && !train && this.way !== 'air' ? this.steps : null, c, P, g.world);
+    this.trail.show(g.settings.route === 'ground' && c && !train && this.way !== 'air' ? this.steps : null, c, P, g.world, this.way);
   }
   /** Where to turn to now, and the way from here as points one can walk between in straight lines. */
   private to: [number, number] = [0, 0];
@@ -264,36 +264,44 @@ export class Finder {
 }
 
 
-const DOTS = 44, GAP = 3.6;
-/** A quiet line of dots on the ground, along the next stretch of the route. */
+const DASHES = 44;
+/** Metres from one to the next, and how big they are. Whoever is faster, or sits higher up, needs larger ones. */
+const LAID: Record<Way, [number, number]> = { foot: [3.6, 1], bike: [4.8, 1.3], car: [10, 2.3], hover: [10, 2.3], water: [10, 2.3], air: [10, 2.3] };
+/** A quiet line of dashes on the ground, along the next stretch of the route. Seen from behind the figure they look short, as the lines on a street do. */
 export class Trail {
   readonly mesh: THREE.InstancedMesh;
-  private of: Stand[] | null = null; private m = new THREE.Matrix4();
+  private of: Stand[] | null = null; private o = new THREE.Object3D();
   constructor() {
     this.mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
       vertexShader: 'varying vec2 q; varying float far; void main() { q = uv * 2.0 - 1.0; vec4 p = modelViewMatrix * instanceMatrix * vec4(position, 1.0); far = -p.z; gl_Position = projectionMatrix * p; }',
-      // White with a dark rim, so that it shows on snow and sand as well as on asphalt.
-      fragmentShader: `varying vec2 q; varying float far; void main() { float r = length(q), a = 1.0 - smoothstep(0.86, 1.0, r); vec3 c = mix(vec3(0.62, 0.87, 0.98), vec3(0.03, 0.08, 0.12), smoothstep(0.58, 0.7, r)); gl_FragColor = vec4(c, a * 0.85 * (1.0 - smoothstep(70.0, 150.0, far)));
+      // White with a dark rim, so that it shows on snow and sand as well as on asphalt. Round at both ends.
+      fragmentShader: `varying vec2 q; varying float far; void main() { float r = length(vec2(q.x, max(abs(q.y) * 3.6 - 2.6, 0.0))), a = 1.0 - smoothstep(0.86, 1.0, r); vec3 c = mix(vec3(0.66, 0.89, 0.99), vec3(0.03, 0.08, 0.12), smoothstep(0.62, 0.72, r)); gl_FragColor = vec4(c, a * 0.9 * (1.0 - smoothstep(90.0, 190.0, far)));
         #include <colorspace_fragment>
       }`,
-    }), DOTS);
+    }), DASHES);
+    this.o.rotation.order = 'YXZ';
     this.mesh.frustumCulled = false; this.mesh.renderOrder = 4; this.mesh.visible = false; this.mesh.castShadow = this.mesh.receiveShadow = false;
   }
-  show(l: Stand[] | null, c: Course | null, P: { x: number; y: number; z: number }, W: Game['world']) {
+  show(l: Stand[] | null, c: Course | null, P: { x: number; y: number; z: number }, W: Game['world'], way: Way = 'foot') {
     this.mesh.visible = !!l && !!c;
     if (!l || !c) { this.of = null; return; }
     if (l === this.of) return;
     this.of = l;
+    const [gap, k] = LAID[way], half = 0.62 * k, level = (x: number, z: number, y: number) => { const s = W.surface(x, z); return s.water ? s.y + 0.28 : W.floor(x, z, y).y + 0.05; }; // above the waves, not at the bottom of the lake
     // Counted from the goal, so that they stay where they are while one walks toward them.
-    const p: [number, number][] = [[P.x, P.z], ...l.map((q) => [q[0], q[2]] as [number, number])], path = new Course(p), end = Math.min(path.total, DOTS * GAP);
+    const p: [number, number][] = [[P.x, P.z], ...l.map((q) => [q[0], q[2]] as [number, number])], path = new Course(p), end = Math.min(path.total, DASHES * gap), { o } = this;
     let y = P.y, n = 0;
-    for (let s = c.left % GAP; s < end && n < DOTS; s += GAP) {
-      if (s < 2.5) continue;
-      const [x, z] = path.point(s);
-      y = W.floor(x, z, y + 1.2).y;
-      this.m.makeScale(0.42, 1, 0.42).setPosition(x, y + 0.05, z);
-      this.mesh.setMatrixAt(n++, this.m);
+    for (let s = c.left % gap; s < end && n < DASHES; s += gap) {
+      if (s < 2.5 * k) continue;
+      const [x0, z0] = path.point(Math.max(0, s - half)), [x1, z1] = path.point(Math.min(path.total, s + half)), y0 = level(x0, z0, y + 1.2), y1 = level(x1, z1, y0 + 1.2), d = Math.hypot(x1 - x0, z1 - z0);
+      y = y1;
+      if (d < 0.2 || Math.abs(y1 - y0) > d * 0.7) continue; // across a step or a curb it would stand on end
+      o.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+      o.rotation.set(Math.atan2(y1 - y0, d), Math.atan2(x0 - x1, z0 - z1), 0);
+      o.scale.set(0.34 * k, 1, 2 * half);
+      o.updateMatrix();
+      this.mesh.setMatrixAt(n++, o.matrix);
     }
     this.mesh.count = n;
     this.mesh.instanceMatrix.needsUpdate = true;

@@ -119,7 +119,7 @@ async function boot() {
     // Whoever left the tutorial open but has been around since does not have to start over.
     const was = store.data.at, at = was && world.clampToPlay(was.x, was.z), known = store.data.tutorial || store.data.xp >= 100, back = !!at && known && Math.hypot(at[0] - was.x, at[1] - was.z) < 30, last = back ? { x: at[0], z: at[1], yaw: was.yaw } : SPAWN;
     /** A link to a spot, such as "…/#2436N-912W". It is used once: loading the page again goes on where one is. */
-    const linked = () => { const p = pair(decodeURIComponent(location.hash)); if (location.hash) history.replaceState(history.state, '', location.pathname + location.search); return p && world.clampToPlay(...p); };
+    const linked = () => { let p: [number, number] | null = null; try { p = pair(decodeURIComponent(location.hash)); } catch { /* a damaged link is no link */ } if (location.hash) history.replaceState(history.state, '', location.pathname + location.search); return p && world.clampToPlay(...p); };
     const link = linked(), first = link ? { x: link[0], z: link[1], yaw: 0 } : last;
     if (known) store.data.tutorial = true;
     [player.x, player.z] = [first.x, first.z];
