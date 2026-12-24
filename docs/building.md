@@ -227,6 +227,8 @@ export function lantern(g: Game) {
 }
 ```
 
+- `src/landmarks/thirteen/` is the clock tower that strikes thirteen. `Hang` (`hang.ts`) makes everything in the air ring while the world stands still: `begin()` after `g.hold(true)`, `update(dt)` every frame with the time of the player, `end()`. In snow and rain it finds the drops of `render/atmosphere.ts` by the same formula (`air.falling`), so who changes that formula changes both. People who go on in a still world need a crowd of their own with `people.clocked = () => seconds`, particles an `Fx` of their own. The clocks of the city, `present()` in `core/clock.ts`, go on after a hold where they stopped and catch up slowly. A gesture with `wait: () => 'In 4 minutes'` says on the wheel why not now.
+
 ### The lantern of The Robey
 
 `src/landmarks/table.ts` and `table/` are a room in a lantern of 1.2 m, and the city on a table in it. What others can use:
