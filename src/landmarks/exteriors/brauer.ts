@@ -94,8 +94,8 @@ export function globe(p: Place, x: number, z: number, banner?: string) {
   const y = p.under(x, z), D = p.draw; D.cyl(x, z, y - 0.2, y + 0.45, 0.25, 0.2, 8, 0xe2dfd4, CUT); D.cyl(x, z, y + 0.45, y + 3.35, 0.13, 0.09, 8, 0xe2dfd4); D.cyl(x, z, y + 3.3, y + 3.5, 0.13, 0.16, 8, 0x5e9d86); D.ball(x, y + 3.76, z, 0.28, 0.28, 0.28, 10, 0xfff3d6, M.LAMP); p.post(x, z, 0.2, y - 0.2, y + 3.9);
   if (banner) { D.beam([x, y + 3.0, z], [x, y + 3.0, z - 0.75], 0.035, DARK); D.beam([x, y + 1.72, z], [x, y + 1.72, z - 0.75], 0.035, DARK); p.board(0.6, 1.2, (q, w, h) => { box(q, 0, 0, w, h, '#7fae3f'); box(q, 0, h * 0.86, w, h * 0.14, '#4f7a2c'); q.save(); q.translate(w / 2, h * 0.43); q.rotate(-Math.PI / 2); write(q, banner, 0, 0, h * 0.72, w * 0.5, '#f7f6ea', { weight: 700 }); q.restore(); }, x, y + 2.36, z - 0.42, { both: true, px: 80, key: `ban${banner}` }); }
 }
-/** Low shrub: two or three heads of leaves. */
-export function shrub(p: Place, x: number, z: number, r: number, color = 0x5d8a3e) { const y = p.under(x, z), D = p.draw; for (const [u, v, k] of [[0, 0, 1], [0.75, 0.3, 0.72], [-0.55, 0.62, 0.66]]) D.ball(x + u * r, y + r * 0.55 * k, z + v * r, r * k, r * 0.85 * k, r * k, 8, color, M.FOLIAGE, -0.6, 1); p.post(x, z, r * 0.6, y - 0.2, y + r); }
+/** Low evergreen shrub: three heads of leaves. */
+function shrub(p: Place, x: number, z: number, r: number, color = 0x5d8a3e) { const y = p.under(x, z), D = p.draw; for (const [u, v, k] of [[0, 0, 1], [0.75, 0.3, 0.72], [-0.55, 0.62, 0.66]]) D.ball(x + u * r, y + r * 0.55 * k, z + v * r, r * k, r * 0.85 * k, r * k, 8, color, M.FOLIAGE, -0.6, 1); p.post(x, z, r * 0.6, y - 0.2, y + r); }
 
 // -------------------------------------------------------------- fronts ----
 /** Three windows in one frame: a broad one between two narrow ones. */
@@ -123,7 +123,7 @@ function street(k: Kit, y: number) {
 function bay(k: Kit, a: XZ, b: XZ, y: number, seed: number) {
   const w = k.wall(a[0], a[1], b[0], b[1], y), D = w.draw, t = w.under(1, 0); triple(D, 0.02, 3.95, 2.45, 3.9, true); triple(D, 0.02, t + 1.0, 2.15, 3.9, seed > 1); w.board(6.8, 1.75, bayFrieze, 0.06, FR, 0, { px: 60, key: 'bayfrieze' }); D.box(0.05, 3.1, 0, 0.1, 0.12, 4.1, TERRA, 0, 'k');
   for (const s of [1, -1]) D.beam([0.12, t, s * 3.75], [0.12, EAVES - 0.3, s * 3.75], 0.13, GUT);
-  for (const [x, z, r, c] of [[1.5, 2.4, 0.95, 0x8fae4a], [1.3, 0.4, 0.75, 0x5d8a3e], [1.6, -1.7, 0.9, 0x6f9a45]]) shrub(w, x, z, r, c);
+  for (const [x, z, r, c] of [[1.5, 2.4, 0.95, 0x6f8a46], [1.3, 0.4, 0.75, 0x4f7440], [1.6, -1.7, 0.9, 0x5d7d43]]) shrub(w, x, z, r, c);
 }
 
 /** The side on the pond: three tall windows over a balcony, and an awning over the tables. */

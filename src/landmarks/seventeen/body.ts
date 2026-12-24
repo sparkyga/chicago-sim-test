@@ -1,6 +1,6 @@
 import { ARM, SPINE, type LionBones } from '../../anim/sealion';
 import { row, sat, wide } from '../zoo/parts';
-import { COAT, Model, shade } from '../zoo/rig';
+import { COAT, coarse, Model, shade } from '../zoo/rig';
 
 /** What one looks like. `size` 1 is 2.1 m from nose to flippers. */
 export interface Look { size: number; hex: number; /** Wet fur is dark and shines. */ wet?: boolean; /** Old males have a bump on the forehead and a bull's neck, 0 to 1. */ bull?: number; /** Gray around the mouth, 0 to 1. */ gray?: number }
@@ -42,4 +42,6 @@ export function sealion(o: Look, fine = 1): { model: Model; bones: LionBones } {
   return { model: m, bones: { joints: m.joints, id: m.id } };
 }
 
-export const SEA = 0x6b4a35, SAND = 0x8d6a48;
+const KEPT = new Map<string, { near: ReturnType<typeof sealion>; far: Model }>();
+/** The skin of one, fine and coarse. Drawn once: nobody changes it afterwards. */
+export function skins(o: Look) { const k = JSON.stringify(o); let s = KEPT.get(k); if (!s) KEPT.set(k, (s = { near: sealion(o), far: coarse(0.55, () => sealion(o, 0.75)).model })); return s; }

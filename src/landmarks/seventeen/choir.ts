@@ -7,6 +7,7 @@ import type { Act, Game } from '../../game/game';
 import type { Built } from '../../game/sites';
 import { U } from '../../render/materials';
 import { Shape } from '../../world/build/shape';
+import { skins } from './body';
 import { Pack, type Lion } from './lion';
 import { BEAT, LAST, STRAYS, type XZ } from './plan';
 import { ork } from './voice';
@@ -27,6 +28,8 @@ const rnd = (i: number) => { const v = sin(i * 127.1) * 43758.5; return v - floo
 const SONG = STRAYS.map((s) => [s.on, s.n] as const);
 /** What the others hum on two and three, by bars of three beats: who has a note of the chord. */
 const CHORDS = [[12, 13, 17], [12, 6, 17], [7, 11, 13], [7, 4, 11], [5, 13, 12], [5, 6, 17], [7, 11, 4], [7, 13, 11], [5, 10, 14]];
+/** At home their coats are dry. */
+const dry = (n: number) => ({ look: { ...STRAYS[n - 1].look, wet: false }, midi: STRAYS[n - 1].midi });
 /** Heard and seen by the suite. */
 export const choirs: Choir[] = [];
 
@@ -39,6 +42,8 @@ export class Choir {
   constructor(readonly g: Game, readonly home: () => number[], private done: () => void) {
     choirs.push(this);
     g.sites.add({ id: 'seventeen-home', x: C[0], z: C[1] - 10, r: 150, build: () => this.build() });
+    // Their skins are drawn one at a time while somebody is on the way.
+    let i = 0; g.each.push(() => { if (i < 34 && hypot(g.player.x - C[0], g.player.z - C[1]) < 520 && i++ % 2 === 0) skins(dry(i / 2 + 0.5).look); });
   }
   /** Somebody has come home, or everything begins again. */
   changed() { if (this.g.sites.live.has('seventeen-home')) this.g.sites.drop('seventeen-home'); }
@@ -52,7 +57,7 @@ export class Choir {
     const plate = new THREE.PlaneGeometry(0.3, 0.2).rotateY(PI / 2), sheet = paint(17 * 96, 64, (c, w, h) => { c.fillStyle = '#c39a45'; c.fillRect(0, 0, w, h); c.font = `700 52px ${DISPLAY}`; c.textAlign = 'center'; c.textBaseline = 'middle'; for (let i = 0; i < 17; i++) { c.strokeStyle = '#8b6a2a'; c.lineWidth = 3; c.strokeRect(i * 96 + 5, 5, 86, h - 10); c.fillStyle = '#3a2a10'; c.fillText(String(i + 1), i * 96 + 48, h * 0.55); } }), all: number[] = [], uvs: number[] = [], nrm: number[] = [], idx: number[] = [];
     for (let n = 1; n <= 17; n++) { const p = place(n), r = front(p.back ? n - 9 : n - 1, p.back) + (p.back ? 0.065 : 0.15), y = this.y[p.back] - 0.14, base = all.length / 3, m = new THREE.Matrix4().makeRotationY(p.a).multiply(new THREE.Matrix4().makeRotationZ(p.back ? 0.2 : 0.75)).setPosition(sin(p.t) * r, y, -cos(p.t) * r), v = new THREE.Vector3(); for (let i = 0; i < 4; i++) { v.fromBufferAttribute(plate.attributes.position, i).applyMatrix4(m); all.push(v.x, v.y, v.z); uvs.push((n - 1 + plate.attributes.uv.getX(i)) / 17, plate.attributes.uv.getY(i)); nrm.push(cos(p.a), 0, -sin(p.a)); } idx.push(...[0, 2, 1, 2, 3, 1].map((i) => base + i)); }
     plate.dispose(); const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(all, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); G.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); G.setIndex(idx); const brass: THREE.Mesh = panel(sheet, 1, 1, 0.12); brass.geometry.dispose(); brass.geometry = G; at.add(brass, solid(S)); this.board(at);
-    this.lions.clear(); this.pack = home.length ? new Pack(g, home.map((n) => ({ look: { ...STRAYS[n - 1].look, wet: false }, midi: STRAYS[n - 1].midi })), C[0], L, C[1] - 10, 30) : null;
+    this.lions.clear(); this.pack = home.length ? new Pack(g, home.map(dry), C[0], L, C[1] - 10, 30) : null;
     if (this.pack) { root.add(this.pack.herd.mesh); home.forEach((n, i) => { const p = place(n), l = this.pack!.all[i]; l.put(p.x, this.y[p.back], p.z, p.a); l.hold(n % 3 ? 'proud' : 'stand', 3); l.pose(0.01); this.lions.set(n, l); }); }
     this.t = null; this.wait = 1.2; this.gaze = 0; this.due = [];
     return { root, update: (dt) => this.update(dt), dispose: () => { this.pack?.dispose(); this.pack = null; this.lions.clear(); this.t = null; } };
@@ -104,7 +109,7 @@ export class Choir {
     else if (near < 2.6) g.prompts.offer({ label: this.lions.size > 1 ? 'Ask them to sing' : 'Ask for a song', dist: near * 0.4 + 0.3, act: () => { this.wait = 70; this.sing(); } });
   }
   private on(dt: number) {
-    const t0 = this.t!, t = (this.t = t0 + dt), B = this.beat, lead = this.full ? 6 : 0, near = this.full ? 1 : audio.near(C[0], C[1] - 11, 80);
+    const t0 = this.t!, t = (this.t = t0 + dt), B = this.beat, lead = this.full ? 6 : 0, near = this.full ? 1 : audio.near(C[0], C[1] - 11, 80); if (near > 0.15) audio.own(); // no other music while they sing
     // The concert has two bars of waltz in front, and the others keep it going underneath.
     if (this.full) while (this.bar < (lead + 28) && t >= this.bar * B) { const k = this.bar++, bar = floor((k - lead) / 3), c = CHORDS[max(0, bar)] ?? CHORDS[0]; if (k % 3 === 0) { audio.hiss(210, 0.9, 0.34, 0.1, 0, 0.003, 'lowpass'); audio.tone(98, 0.1, 0.12, 'sine', 0, 0.003, 70); } else if (k < lead + 27) for (const n of c.slice(0, 2)) { const l = this.lions.get(n); if (l && !SONG.some(([on, m]) => m === n && Math.abs(on + lead - k) < 3)) { l.body.bark(0.1, 0.45); ork(l.midi, 0.24, { long: 0.07, size: l.look.size, clean: 0.8, side: (l.x - C[0]) / -9 }); } } }
     while (this.i < SONG.length && t >= (SONG[this.i][0] + lead) * B) { const [, n] = SONG[this.i++], l = this.lions.get(n), s = STRAYS[n - 1]; if (l) l.bark({ long: min(1.5, s.beats * B * 0.82), clean: this.full ? 0.7 : 0.6, level: this.full ? 1 : 0.8, reach: 80, side: ((l.x - C[0]) / -9) * 0.7 }); }

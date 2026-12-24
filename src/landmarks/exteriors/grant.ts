@@ -1,6 +1,6 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
-import { globe, shrub } from './brauer';
+import { globe } from './brauer';
 import { person } from './figures';
 import { box, SERIF, write, type Kit, type Place } from './kit';
 import { slab } from './monuments';
@@ -20,6 +20,8 @@ const out = (x: number, z: number): XZ => [AT[0] + x * Math.cos(TURN) + z * Math
 /** The stairs on both sides: from here to there along the wall, in metres from the middle of the arch, and their heights. */
 const STAIR = { z0: 6.3, z1: 16.32, y0: 0.35, x: 1.15, w: 2.5 };
 /** For the ground: the way through under the terrace lies level, where the survey only saw the lawn on top, and under the stairs it stays below them. */
+/** Low hawthorns at the ends of the terrace and at its foot: x, z, height and radius of the crown for `world.plant`. */
+export const THORNS = [[1575.9, 284.5, 3, 1.5], [1577.5, 286.5, 3, 1.6], [1571.5, 271.4, 3, 1.5], [1571.6, 268.6, 3, 1.55], [1604, 278.1, 3, 1.5], [1603.7, 280.9, 3, 1.8], [1598, 259.8, 3, 1.5], [1595.8, 257.6, 3, 1.75]] as const;
 export const PASSAGE = { path: [0, 2.2, -2.2].flatMap((z) => { const [a, b] = z ? [-15.5, -1.6] : [-19, 0]; return Array.from({ length: Math.floor(b - a) + 1 }, (_, i) => { const [x, w] = out(a + i, z); return [x, w, Y + PATH + 0.3, 0]; }); }), ring: [[-18.6, -2.7], [1.4, -2.7], [1.4, 2.7], [-18.6, 2.7]].map(([x, z]) => out(x, z)),
   stairs: [1, -1].map((s) => [0.4, 2].flatMap((x) => Array.from({ length: 11 }, (_, i) => { const t = i / 10, [X, Z] = out(x, s * (STAIR.z0 + (STAIR.z1 - STAIR.z0) * t)); return [X, Z, Y + STAIR.y0 + (TOP - STAIR.y0) * t - 0.12, 0]; }))), flanks: [1, -1].map((s) => [[-0.8, 4.6], [3.4, 4.6], [3.4, 17.6], [-0.8, 17.6]].map(([x, z]) => out(x, s * z))) };
 
@@ -152,6 +154,5 @@ export function grant(k: Kit) {
   for (const [x, z] of [[6.4, 6.4], [6.4, -6.4], [-8.6, 9.6], [-8.6, -9.6], [-21.5, 4.6], [-21.8, -4.4]]) globe(p, x, z);
   for (const s of [1, -1]) for (const [x, z, h, w] of [[4.3, 6.9, 0.95, 1.5], [4.9, 5.7, 0.6, 1.2]]) { const g = p.under(x, s * z); p.box(x, g + h / 2 - 0.3, s * z, 1.0, h + 0.6, w, [WALL, LITE][h > 0.8 ? 0 : 1], S, 'b'); D.box(x, g + h + 0.05, s * z, 1.14, 0.14, w + 0.14, LITE, R); }
   for (const [z, a] of [[8.4, -0.3], [2.9, 0], [-2.9, 0], [-7.4, 0.3]]) { p.frame(-13.6, TOP, z, a); for (const x of [0.13, -0.13]) D.box(x, 0.46, 0, 0.23, 0.06, 2.1, 0x9a7f5c, M.BOARDS); for (const y of [0.68, 0.86]) D.box(-0.3, y, 0, 0.05, 0.13, 2.1, 0x9a7f5c, M.BOARDS); for (const e of [-0.85, 0.85]) { D.box(-0.02, 0.21, e, 0.5, 0.44, 0.09, 0x3e4442); D.beam([-0.26, 0.42, e], [-0.33, 0.95, e], 0.06, 0x3e4442); } p.bump(-0.34, 0.26, -1.05, 1.05, 0, 0.48).seat(2.1, 0.49); p.frame(); }
-  for (const [x, z, r, c] of [[-20.6, 7.2, 1.15, 0x4f7f3c], [-19.6, 9.6, 1.3, 0x5f8f42], [-20.8, -6.6, 1.15, 0x5f8f42], [-19.8, -9.2, 1.3, 0x4f7f3c], [8.2, 9.6, 1.2, 0x5f8f42], [7.0, 12.2, 1.4, 0x4f7f3c], [8.0, -9.6, 1.2, 0x4f7f3c], [6.6, -12.4, 1.35, 0x5f8f42]]) shrub(p, x, z, r, c);
   lectern(p, -8.3, TOP, 1.5, Math.PI, 'ULYSSES S. GRANT', ['He had been dead for six years', 'when they unveiled this in 1891.']);
 }
