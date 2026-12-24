@@ -69,6 +69,6 @@ Pictures: `music-late-train.jpg`, `music-high-rise.jpg` and `music-right-on-red.
 ## What the lead should decide
 
 1. **Let a person listen**: Porch Light, Late Train, Side Street and Bucket Brigade, about eleven minutes. A change to an instrument reaches every song that uses it, but each of them then has to be rendered, checked and balanced again: cheap now, expensive later.
-2. **Size.** With set A there will be 33 songs and about 73 MB. The brief says 60 to 70, `tests/sim/music.sim.mjs` stops at 72. Nobody ever loads more than the song that plays, about 2 MB, so I would raise the limit to 80. The other way is to leave out one or two songs.
+2. **Size.** With set A there will be 33 songs and 73.9 MB. The brief says 60 to 70, `tests/sim/music.sim.mjs` stops at 72. Nobody ever loads more than the song that plays, about 2 MB, so I would raise the limit to 80. The other way is to leave out one or two songs.
 3. **Records.** Side B is the only one and needs a place: `g.music.unlock('side-b')`. The job "Day jobs" wants eight. Making records of songs that already play by chance would take them away from everybody who does not search. I would let the job hand out songs that one has not heard yet (`unlock` works for all of them) and keep Side B for its last record.
 4. If there is room for two more songs: a busy street by day, and the L by day.

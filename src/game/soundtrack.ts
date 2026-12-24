@@ -7,7 +7,7 @@ import type { Game } from './game';
 
 /** Streets with something going on, by the names on their signs. */
 const LIVELY = /\b(Clark|Belmont|Milwaukee|Halsted|North|Division|Damen|Lincoln|Armitage|Fullerton|Broadway|Addison|Southport|Wells|Chicago|Ashland|Diversey)\b/, WRIGLEY: [number, number] = [-520, -3120];
-const PLAYING = /hoops|tennis|batting|bags|stones|golf|milking|swing|locks|target/i;
+const PLAYING = /hoops|tennis|batting|bags|stones|golf|milking|swing|locks|target/i, ANGLING = /fish|smelt|hole of your own/i;
 /** Seconds the music steps back for these sounds. */
 const LOUD: Record<string, number> = { fanfare: 2.4, level: 1.6, found: 1.2, organ: 1.8, cheer: 2.6, thunder: 2.5 };
 /** Vehicles one can hardly hear a song beside: a boat at full speed is at -29 LUFS. */
@@ -144,7 +144,7 @@ export class Soundtrack {
     if (r && r.state !== 'over') return 'race';
     for (const f of this.ask) { const d = f(); if (d) return d; }
     if (act?.music && act.music !== 'none') return act.music;
-    if (act) return act.title === 'Fishing' ? 'fish' : this.train ? 'ride' : act.game || PLAYING.test(`${act.title} ${act.why}`) ? 'game' : 'walk';
+    if (act) return ANGLING.test(`${act.title} ${act.game}`) ? 'fish' : this.train ? 'ride' : act.game || PLAYING.test(`${act.title} ${act.why}`) ? 'game' : 'walk';
     return g.garage.riding && !g.garage.walking && Math.hypot(g.player.vx, g.player.vz) > 3 ? 'ride' : 'walk';
   }
 

@@ -104,8 +104,8 @@ const top = (o) => Object.entries(o.where).sort((a, b) => b[1] - a[1])[0][0], se
 for (const [name, x, z] of [['lake', 2150, 640], ['park', 1400, -400], ['home', -900, -900], ['busy', -520, -3040]]) { await s.go(x, z); s.run(0.5); const q = M.scene(); seen[name] = `${top(q)} ${JSON.stringify(Object.fromEntries(Object.entries(q.where).map(([k, v]) => [k, +v.toFixed(2)])))}`; }
 t.ok(Object.entries(seen).every(([k, v]) => v.startsWith(k)), `places are told apart: ${Object.entries(seen).map(([k, v]) => `${k} -> ${v}`).join('; ')}`);
 s.conditions.rain = 0.5; t.ok(M.scene().sky.rain === 1 && !M.scene().sky.clear, 'rain is rain'); s.conditions.rain = 0;
-G.act = { title: 'Fishing', update() {} }; const fish = M.scene().doing; G.act = { title: 'Shooting hoops', update() {} }; const hoops = M.scene().doing; G.act = { title: 'Boat', music: 'race', update() {} }; const race = M.scene().doing; G.act = null;
-t.ok(fish === 'fish' && hoops === 'game' && race === 'race' && M.scene().doing === 'walk', 'fishing, games and races are noticed');
+G.act = { title: 'Fishing', update() {} }; const fish = M.scene().doing; G.act = { title: 'Derby', game: 'fishderby', update() {} }; const derby = M.scene().doing; G.act = { title: 'Shooting hoops', update() {} }; const hoops = M.scene().doing; G.act = { title: 'Boat', music: 'race', update() {} }; const race = M.scene().doing; G.act = null;
+t.ok(fish === 'fish' && derby === 'fish' && hoops === 'game' && race === 'race' && M.scene().doing === 'walk', 'fishing, games and races are noticed');
 let ducked = 0; f.duck = (n) => { ducked = n; }; G.hud.line('Rosa', 'Hello.'); t.ok(ducked > 1, 'it steps back while somebody speaks');
 M.box.play(SONGS[0].id); s.run(1); f.at = 25; s.run(1);
 t.ok(M.found(SONGS[0].id) && G.pages.get('music').count() === `1 of ${SONGS.length}`, 'a song that was heard is kept');
