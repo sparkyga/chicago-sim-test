@@ -81,7 +81,7 @@ export class Sites {
   private enter(id: string, n: Built, d: number) {
     this.live.set(id, n);
     if (n.root) this.show(id, n);
-    if (n.solids) this.world.collision.add(full(n.solids));
+    if (n.solids) { const q = full(n.solids); for (const p of q.posts) p.soft ??= false; this.world.collision.add(q); } // set here by hand, often for a person: nobody squeezes past, as between a tree and a house
     if (n.floors) this.world.walks.add(n.floors);
     if (n.rooms) this.rooms.add(...n.rooms);
     try { n.update?.(0, d); } catch (e) { this.fail(id, e); }

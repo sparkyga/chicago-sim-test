@@ -96,7 +96,9 @@ vec3 fogged(vec3 c, vec3 wp) {
   d /= max(r, 0.001);
   d.y = max(d.y, 0.0) * 0.6;
   c += uTone * (c * (1.0 - min(c, 1.0))) * (1.0 - gDry);
-  return mix(c, linearToOutputTexel(vec4(skyAt(normalize(d + vec3(0.0, 1e-4, 0.0))), 1.0)).rgb, f);
+  // The first veil over what is halfway off takes the blue of the sky, only the far end melts into the horizon.
+  vec3 air = skyAt(normalize(d + vec3(0.0, 1e-4, 0.0)));
+  return mix(c, linearToOutputTexel(vec4(mix(air, uSkyMid * 0.94, 0.55 * (1.0 - f)), 1.0)).rgb, f);
 }
 `;
 
