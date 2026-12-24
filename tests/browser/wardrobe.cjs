@@ -11,7 +11,7 @@ const { open, suite } = require('./lib.cjs');
   });
   t.ok(r.off && !r.dye && !r.leak && r.low && r.cur === 'No hat', 'what belongs to a secret is ??? with no colour, the rest has its name');
   r = await run(() => { sim.menu.close(); said(); sim.game.quests.complete('dibs'); const news = said(); sim.menu.open('look'); find('Hat', 'Boater')[0].click(); find('Top', 'Zero tee')[0].click(); find('Bottom', 'Shorts and snow boots')[0].click(); sim.draw(); return { news, look: sim.store.data.look, on: find('Hat', 'Boater')[0].className }; });
-  t.ok(/New in Look: Dibs tee, Zero tee, Boater/.test(r.news) && r.look.hat === 'kit-hat' && r.look.top === 'kit-tee' && r.look.bottom === 'kit-low' && r.on === 'on', `after the quest: "${r.news}", and it can be worn`);
+  t.ok(/New in Look: ([^.|]*, )?Dibs tee, Zero tee, Boater/.test(r.news) && r.look.hat === 'kit-hat' && r.look.top === 'kit-tee' && r.look.bottom === 'kit-low' && r.on === 'on', `after the quest: "${r.news}", and it can be worn`);
   if (process.env.SHOT) { await p.waitForTimeout(200); await p.screenshot({ path: process.env.SHOT }); }
   t.end(errs); await b.close();
 })();

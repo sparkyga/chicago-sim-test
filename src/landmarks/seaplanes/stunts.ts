@@ -77,7 +77,7 @@ export function stunts(g: Game) {
       t += dt; judge.hold(dt, v);
       const left = Math.max(0, LENGTH - t), far = Judge.seen(v) < 0.55, h = judge.holding;
       if (left <= 10 && Math.ceil(left) !== Math.ceil(left + dt)) audio.tone(left < 0.02 ? 880 : 660, 0.08, 0.12, 'triangle');
-      S.board!.set(`0:${String(Math.ceil(left)).padStart(2, '0')}`, judge.score.toLocaleString('en-US'), judge.chain ? `×${judge.times.toFixed(1)}` : best ? `Best ${best.toLocaleString('en-US')}` : '', 1 - left / LENGTH);
+      S.board!.set(left > 59 ? '1:00' : `0:${String(Math.ceil(left)).padStart(2, '0')}`, judge.score.toLocaleString('en-US'), judge.chain ? `×${judge.times.toFixed(1)}` : best ? `Best ${best.toLocaleString('en-US')}` : '', 1 - left / LENGTH);
       S.board!.say(far ? 'Too far out, nobody sees it' : h ? `${h.k}, ${h.t.toFixed(1)} s` : t < 5 ? S.how('Tap Q to roll. Hold it to stay on edge.', 'Tap Trick to roll. Hold it to stay on edge.', 'Tap A to roll. Hold it to stay on edge.') : t < 11 ? S.how('With Space it loops, with C it goes on its back.', 'With the thumb up it loops, down it goes on its back.', 'Stick up with it loops, down goes on its back.') : t < tip ? S.how('Q once more at the top of a loop: half loop', 'Trick once more at the top of a loop: half loop', 'A once more at the top of a loop: half loop') : '', far);
       if (left > 0 || v.flight!.trick) return; // a loop that has begun may still be finished
       judge.finish(v); end = 0.01; S.over = true;

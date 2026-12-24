@@ -75,7 +75,7 @@ export function lobby(B: Builder, art: Prints, lit: Prints): THREE.Object3D[] {
   for (const [z, d] of [[Z0, 1], [Z1, -1]]) {
     const F = d > 0 ? new Face(S, x0, 0, z, 1, 0) : new Face(S, xe, 0, z, -1, 0), L = xe - x0, U = (x: number) => (d > 0 ? x - x0 : xe - x);
     F.rect(0, 0, L, H, 0, CREAM); F.bar(0, 0, L, 1.1, 0, 0.03, WOOD, M.BOARDS, 'lr'); F.bar(0, 1.1, L, 1.18, 0, 0.08, tone(WOOD, 1.25), 0, 'lr'); F.bar(0, H - 0.34, L, H - 0.2, 0, 0.1, GOLD, M.GLOSS, 'lr'); F.bar(0, H - 0.2, L, H, 0, 0.18, CREAM, 0, 'lr');
-    for (let x = 3.2; x < 16; x += 2.55) { const u = U(x); F.bar(u - 0.16, 1.18, u + 0.16, H - 0.34, 0, 0.07, tone(CREAM, 0.94)); F.bar(u - 0.2, H - 0.62, u + 0.2, H - 0.34, 0, 0.12, GOLD, M.GLOSS); const q = F.p(u, 0, 0.2); S.tube([[q[0], 2.2, z + d * 0.07], [q[0], 2.12, q[2]], [q[0], 2.26, q[2]]], [0.018, 0.018, 0.05], 6, GOLD, M.GLOSS); S.ball(q[0], 2.4, q[2], 0.08, 0.12, 0.08, 9, 0xffe0a0, M.LIT); }
+    for (let x = 3.2; x < 16; x += 2.55) { if (d > 0 && x > 15) continue; /* two doors there, see walk/set.ts */ const u = U(x); F.bar(u - 0.16, 1.18, u + 0.16, H - 0.34, 0, 0.07, tone(CREAM, 0.94)); F.bar(u - 0.2, H - 0.62, u + 0.2, H - 0.34, 0, 0.12, GOLD, M.GLOSS); const q = F.p(u, 0, 0.2); S.tube([[q[0], 2.2, z + d * 0.07], [q[0], 2.12, q[2]], [q[0], 2.26, q[2]]], [0.018, 0.018, 0.05], 6, GOLD, M.GLOSS); S.ball(q[0], 2.4, q[2], 0.08, 0.12, 0.08, 9, 0xffe0a0, M.LIT); }
   }
   // Posters on the quiet side.
   { const F = new Face(S, 0, 0, Z0, 1, 0); [[4.47, 0], [7.02, 1], [9.57, 2], [12.12, 3]].forEach(([x, i]) => { F.bar(x - 0.62, 1.3, x + 0.62, 3.0, 0, 0.05, GOLD, M.GLOSS); lit.on(F, P[i], x - 0.53, 1.39, x + 0.53, 2.91, 0.06); }); }

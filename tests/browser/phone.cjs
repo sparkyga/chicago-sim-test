@@ -71,6 +71,16 @@ const { devices } = require('playwright');
     await look('riding');
     await up(1);
     t.ok(r.id === 'bike' && r.v > 3 && /Get off/.test(r.keys) && /Bell/.test(r.keys), `${side}: rides a bike picked under Rides at ${r.v?.toFixed(1)} m/s (${r.keys})`);
+    // Words over the rider's back hid where one was going.
+    const hid = await run(() => {
+      for (let i = 0; i < 40; i++) sim.hud.tick(1);
+      const over = () => [...document.querySelectorAll('.note:not(.out), .task:not([hidden])')].map((e) => [e.className, e.getBoundingClientRect()]).filter(([, b]) => b.left < innerWidth / 2 && b.right > innerWidth / 2 && b.top < innerHeight * 0.62 && b.bottom > innerHeight * 0.45).map(([c, b]) => `${c} ${Math.round(b.top)} to ${Math.round(b.bottom)} of ${innerHeight}`), out = [];
+      sim.hud.waiting.length = 0; document.querySelector('.notes').replaceChildren();
+      sim.hud.setTask({ text: 'Open the map. Tap any spot to drop a pin, then teleport to it.', keys: [], i: 6, n: 7, p: 0 }); sim.hud.tick(0.1); out.push(...over()); sim.hud.setTask(null);
+      sim.hud.say('Unlocked: E-scooter. It is under Rides.'); out.push(...over());
+      sim.hud.setTask(null); document.querySelector('.notes').replaceChildren(); return out;
+    });
+    t.ok(!hid.length, `${side}: messages stay off the rider${hid.length ? ` (${hid.join(', ')})` : ''}`);
     await run(() => { sim.garage.current.speed = 0; }); await tap('.pads button', 'Get off'); await adv(0.8);
     const off = await run(() => !sim.garage.riding && document.querySelector('.prompt').textContent);
     await look('prompt'); await tap('.prompt'); await adv(0.3);
@@ -125,6 +135,16 @@ const { devices } = require('playwright');
     t.ok(await run(() => !document.querySelector('.corner .live').classList.contains('open')), `${side}: the clock card opens and closes`);
     await tap('.corner .live'); const wide = await wideNow(), v = p.viewportSize(); await p.touchscreen.tap(v.width / 2, v.height / 2);
     t.ok(wide && (await run(() => !document.querySelector('.corner .live').classList.contains('open'))), `${side}: a tap anywhere else closes the clock card`);
+
+    await tap('.mini'); const large = await run(() => sim.menu.isOpen && sim.menu.tab); await run(() => sim.menu.close());
+    t.ok(large === 'map', `${side}: a tap on the small map opens the large one`);
+
+    // What N does on a keyboard.
+    // The open card is in view even when a message and the tutorial want the same corner.
+    await run(() => { sim.hud.say('Unlocked: E-scooter. It is under Rides.'); sim.hud.setTask({ text: 'Open the map. Tap any spot to drop a pin, then teleport to it.', keys: [], i: 6, n: 7, p: 0 }); }); if (!(await wideNow())) await tap('.corner .live'); await adv(0.1); await p.waitForTimeout(300);
+    t.ok(await run(() => getComputedStyle(document.querySelector('.daylit')).visibility === 'visible'), `${side}: nothing pushes the open clock card away`); await run(() => { sim.hud.setTask(null); document.querySelector('.notes').replaceChildren(); });
+    if (!(await wideNow())) await tap('.corner .live'); const was = await run(() => sim.settings.time); await tap('.daylit'); const lit = await run(() => sim.settings.time); if (!(await wideNow())) await tap('.corner .live'); await tap('.daylit'); const back = await run(() => sim.settings.time);
+    t.ok(lit !== was && back !== lit && [lit, back].includes('live'), `${side}: the card of the clock has daylight (${was}, ${lit}, ${back})`); await run((q) => { sim.settings.time = q; document.querySelector('.corner .live').classList.remove('open'); }, was);
 
     // A long place name, a message and a task at the same time: they must not run into each other.
     const clash = await run(() => {

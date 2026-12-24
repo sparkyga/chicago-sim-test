@@ -4,7 +4,7 @@ import { climbPose } from '../player/pose';
 import * as THREE from 'three';
 import { audio } from '../core/audio';
 import { key, type Input, type Key } from '../core/input';
-import { atHour, worldTime } from '../core/clock';
+import { atHour, pass, present, worldTime } from '../core/clock';
 import { Lamps } from './lamps';
 import { Patch } from './patch';
 import { Spell } from './spell';
@@ -18,6 +18,9 @@ import { doorstep, front } from '../landmarks/exteriors/fronts';
 import { Rig } from '../player/camera';
 import { EYE, HEIGHT, OWN, Player, RADIUS } from '../player/player';
 import { Fx } from '../render/fx';
+import { Breakers, Breath } from './breakers';
+import { contactMaterial, quad } from '../render/contact';
+import { searchlight } from '../render/searchlight';
 import { U } from '../render/materials';
 import { People } from '../render/people';
 import { Rooms, type Room } from '../render/rooms';
@@ -100,6 +103,10 @@ export interface Act {
   cancel?: () => void;
   /** Calling a vehicle simply ends it. */
   easy?: boolean;
+  /** Keys that it wants although nobody is told: digits, which would call a vehicle. */
+  takes?: (code: string) => boolean;
+  /** The floor goes along, as in a train: a question is not taken back because of the way it makes. */
+  moves?: boolean;
   /** On phones: the left and the right half of the picture are these two keys, for whatever needs two fingers at once. They get no buttons then. */
   halves?: readonly [string, string];
   /** Walking and driving go on as usual, and `update` runs after them: a race. */
@@ -127,6 +134,10 @@ export class Game {
   readonly rig: Rig;
   readonly prompts = new Prompts();
   readonly fx = new Fx();
+  readonly breakers = new Breakers();
+  private breath = new Breath();
+  /** The soft dark under the feet of the player. */
+  private sole = new THREE.Mesh(quad(), contactMaterial('feet', 'dark = 0.7; p = (modelMatrix * vec4(q.x * 0.46, 0.03, q.y * 0.46, 1.0)).xyz;'));
   readonly explore: Explore;
   readonly progress: Progress;
   readonly quests: Quests;
@@ -186,6 +197,8 @@ export class Game {
   private coverT = 0; private coverAt = [0, 0];
   /** False while the ground around the player is still loading. */
   settled = false;
+  /** Seconds since the player last turned the view with their own hands. */
+  get quiet() { return this.still; }
   /** Radians the view has turned, for the tutorial. */
   looked = 0;
   mapOpened = false;
@@ -246,6 +259,7 @@ export class Game {
     this.avatar.onstep = (f, k, x, z) => this.garage.tread.step(f, k, x, z, this.player.y + 0.6, this.avatar.root.rotation.y - Math.PI / 2);
     this.aboard = new Rider(this.avatar);
     this.rig = new Rig(stage.camera, world);
+    this.sole.frustumCulled = false; this.sole.renderOrder = 1; stage.scene.add(this.sole, searchlight(2198, 166, 2247)); // the tower beside the Drake
     stage.scene.add(this.avatar.root, this.fx.points, this.fx.foam.mesh, this.beacon.mesh);
     this.progress = new Progress(store, hud);
     this.explore = new Explore(atlas, world, store, this.progress, hud);
@@ -264,6 +278,7 @@ export class Game {
     this.tutorial = new Tutorial(this);
     this.ambience = new Ambience(this);
     this.music = new Soundtrack(this);
+    hud.busy = () => !!this.act?.game || this.races?.on != null;
     this.progress.quiet = () => this.tutorial.running || !!this.act?.game; // news waits until a small game is over
     this.locals = new Locals(this);
     this.passing = new Passing(this);
@@ -366,12 +381,14 @@ export class Game {
     if (this.input.padded) this.question.step(1); // so that A takes the first one
     return new Promise((done) => { this.asking = { done, n: options.length, x: this.player.x, z: this.player.z }; });
   }
+  /** Whoever asked does not wait any longer: the question goes, as if the player had walked away. */
+  unask() { this.answer(null); }
   private answer(i: number | null) { const a = this.asking; this.asking = null; this.question.close(); if (a) { if (i !== null) audio.play('click'); a.done(i); } }
 
   /** What keeps a gesture from being used, or null. */
-  private locked(i: number) { const n = EMOTES[i].need; return !n || earned(n, this.store.data) ? null : n.text ?? '???'; }
+  private locked(i: number) { const n = EMOTES[i].need; return !n || earned(n, this.store.data) ? EMOTES[i].wait?.() ?? null : n.text ?? '???'; }
   /** Everything for the wheel: first what one can do, then what is locked. Some keep quiet until they are earned. */
-  private choices(): Choice[] { const l = EMOTES.map((e, i) => ({ i, e, locked: this.locked(i) })).filter((c) => c.locked === null || !c.e.need!.hush); return [...l.filter((c) => c.locked === null), ...l.filter((c) => c.locked !== null)]; }
+  private choices(): Choice[] { const l = EMOTES.map((e, i) => ({ i, e, locked: this.locked(i) })).filter((c) => c.locked === null || !c.e.need?.hush || earned(c.e.need, this.store.data)); return [...l.filter((c) => c.locked === null), ...l.filter((c) => c.locked !== null)]; }
   private unfold() { this.wheel.open(this.choices(), this.hud.touch ? '' : this.input.padded ? 'RB' : 'Tab'); }
 
   /** Make a gesture by its place in the list. */
@@ -495,7 +512,7 @@ export class Game {
     const { player: P, world: W, input, garage: G, settings, hud } = this;
     if (this.held && !this.holds()) this.hold(false);
     const world = this.held ? 0 : dt; // the time of the world, and that of the player
-    U.uTime.value += world;
+    U.uTime.value += world; pass(dt - world, world);
     audio.beat();
     // A fast plane sees the ground coming: load ahead of it.
     const ahead = G.riding && G.current!.flight ? Math.min(2.2, (0.35 * W.radius) / Math.max(1, Math.hypot(P.vx, P.vz))) : 0;
@@ -518,11 +535,11 @@ export class Game {
       const a = this.asking;
       for (let i = 0; i < a.n; i++) if (input.hit(`Digit${i + 1}`)) { input.eat(`Digit${i + 1}`); this.answer(i); break; }
       for (let i = 0; i < 10; i++) input.eat(`Digit${i}`); // a number that is not among the answers does not call a vehicle
-      if (this.asking === a && (input.hit('Backspace') || Math.hypot(P.x - a.x, P.z - a.z) > 3)) { input.eat('Backspace'); this.answer(null); }
+      if (this.asking === a && (input.hit('Backspace') || (!this.act?.moves && Math.hypot(P.x - a.x, P.z - a.z) > 3))) { input.eat('Backspace'); this.answer(null); }
     }
     this.races.keys(dt);
     this.emoting(dt, mx0, my0);
-    KEYS.forEach(([k], i) => { if (input.hit(k) && !this.act?.keys?.some((q) => q.code === k)) G.summon(VEHICLES[i].id); }); // a number that the act wants is not a vehicle
+    KEYS.forEach(([k], i) => { if (input.hit(k) && !this.act?.keys?.some((q) => q.code === k) && !this.act?.takes?.(k)) G.summon(VEHICLES[i].id); }); // a number that the act wants is not a vehicle
     if (this.tabs()) return;
     if (input.hit('KeyN')) this.daylight();
     if (input.hit('KeyK') && !this.act?.keys?.some((q) => q.code === 'KeyK')) this.photo(); // an act may have a picture of its own to save
@@ -568,7 +585,7 @@ export class Game {
     for (const f of this.posed) try { f(dt); } catch (e) { console.error(e); }
     this.view(dt, zoom);
     this.shelter(dt);
-    { const h = this.stage.renderer.domElement.height, v = G.riding ? G.current : null; if (v?.flight) G.pilot.effects(dt, v, this.stage.camera.position); G.pilot.always(world, h, this.stage.conditions.wind); this.fx.update(world, h); } this.garage.tread.update(dt);
+    { const h = this.stage.renderer.domElement.height, v = G.riding ? G.current : null; if (v?.flight) G.pilot.effects(dt, v, this.stage.camera.position); G.pilot.always(world, h, this.stage.conditions.wind); this.breakers.update(world, this.world, this.fx, this.stage.camera.position, this.stage.conditions.wind, this.stage.conditions.waves, U.uIce.value); { const P = this.player, q = this.stage.conditions; if ((U.uIce.value > 0.35 || q.snowCover > 0.2) && !this.first && !this.act && !G.riding && P.grounded && !P.swimming && !this.stage.air.sheltered) this.breath.update(world, this.fx, P, Math.hypot(P.vx, P.vz)); this.sole.visible = this.avatar.root.visible && !this.act && !G.riding && P.grounded && !P.swimming; this.sole.position.set(P.x, P.y, P.z); } this.fx.update(world, h); } this.garage.tread.update(dt);
     this.status();
     this.guide();
   }
@@ -651,8 +668,10 @@ export class Game {
     this.coverT = 0.12; this.coverAt = [c.x, c.z];
     this.inside = this.rooms.at(c.x, c.y, c.z);
     this.stage.air.sheltered = !!this.inside && this.inside.keep < 0.9;
-    this.stage.air.cover = this.inside || this.world.ceiling(c.x, c.z, c.y) < Infinity ? 5 : 0;
+    this.stage.air.cover = this.inside || this.world.ceiling(c.x, c.z, c.y) < Infinity ? 5 : this.roof;
   }
+  /** Metres around the eye that an umbrella keeps dry. */
+  roof = 0;
 
   /** Time, weather and season. */
   private outside(dt: number) {
@@ -686,7 +705,7 @@ export class Game {
     if ((this.clock -= dt) > 0) return;
     this.clock = 1;
     const d = this.live.data;
-    const h = this.races.on?.course.hour, now = new Date();
+    const h = this.races.on?.course.hour, now = present();
     this.real = conditions(h === undefined ? worldTime(now, this.settings) : atHour(worldTime(now, this.settings), h), this.live.age < 180 ? d.weather : null, d.waves, this.settings);
   }
 
@@ -960,6 +979,7 @@ export class Game {
   /** The direction nearest to `a` from which the whole avatar can be seen. */
   viewFrom(a: number) { const t = Array.from({ length: 13 }, (_, i) => a + Math.ceil(i / 2) * (i % 2 ? 0.45 : -0.45)); return t.find((q) => this.room(q, 5) >= 5) ?? t.reduce((m, q) => (this.room(q, 5) > this.room(m, 5) ? q : m)); }
 
+  private brow = new THREE.Vector3();
   /** Camera for the Look tab: in front of the avatar. */
   private portrait() {
     const cam = this.stage.camera, R = this.avatar.root, a = this.studio!, W = innerWidth, H = innerHeight, [bx, by, bw, bh] = this.studioBox();
@@ -967,7 +987,8 @@ export class Game {
     // Slide the picture so the figure stands in the part of the screen that the panel leaves free.
     cam.setViewOffset(W, H, W / 2 - bx - bw / 2, H / 2 - by - bh / 2, W, H);
     this.avatar.ghost('none');
-    const need = Math.max(2.15 * (H / Math.max(80, bh)), (1.5 * H) / Math.max(80, bw)), y = R.position.y + 1;
+    const up = Math.max(0, this.avatar.part('head').getWorldPosition(this.brow).y - R.position.y - 1.56); // on the goat the head is higher
+    const need = Math.max((2.15 + up) * (H / Math.max(80, bh)), (1.5 * H) / Math.max(80, bw)), y = R.position.y + 1 + up / 2;
     const r = Math.max(1.6, this.room(a, Math.min(11, need / 2 / Math.tan((34 * Math.PI) / 360))));
     cam.position.set(R.position.x + Math.sin(a) * r, y + 0.06, R.position.z + Math.cos(a) * r);
     cam.rotation.set(-0.02, a, 0);

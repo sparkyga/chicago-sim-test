@@ -38,8 +38,8 @@ export const preset = (s: Settings) => PRESETS.find((p) => SHOWN.every((q) => p.
 
 export const COLORS = ACCENTS;
 
-/** Who gives way when a window is too small for everything, the most important first: questions and what a game is about, what one has to press, pictures and hints, what is being said, then the rest. */
-const ORDER = ['.ring, .ask, .task, .job, .fishing, .result, .race > *, .racelights, .bases, .rocalls, .gapfeet, .lidsay div', '.prompt', '.pads button, .topkeys button', '.sight, .rushtip, .gaptip, .pinsay.on', '.note', '.live, .ride', '.arrive', '.mini', '.sign', '.way', '.area', '.xp', '.placeline', '.song, .gains > *', '.coord', '.hintline', '.strip'];
+/** Who gives way when a window is too small for everything, the most important first: the card of the clock while a tap holds it open, questions and what a game is about, what one has to press, pictures and hints, what is being said, then the rest. */
+const FIRST = '.live.open', ORDER = [FIRST, '.ring, .ask, .task, .job, .fishing, .result, .race > *, .racelights, .bases, .rocalls, .gapfeet, .lidsay div', '.prompt', '.pads button, .topkeys button', '.sight, .rushtip, .gaptip, .pinsay.on', '.note', '.live:not(.open), .ride', '.arrive', '.mini', '.sign', '.way', '.area', '.xp', '.placeline', '.song, .gains > *', '.coord', '.hintline', '.strip'];
 /** The groups whose height others have to know, and what it is called in the style sheet. */
 const GROUPS = { tl: '.tl', tr: '.tr', bl: '.bl', br: '.br', mid: '.mid', title: '.arrive' };
 
@@ -112,7 +112,7 @@ export class Screen {
       for (const e of root.querySelectorAll<HTMLElement>(q)) {
         if (!e.offsetWidth || getComputedStyle(e).visibility === 'hidden') continue;
         const l = q === '.arrive' ? words(e) : [e.getBoundingClientRect()];
-        if ((q !== ORDER[0] && l.some(out)) || l.some((a) => taken.some((b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1))) e.classList.add('stepped'); else here.push(...l);
+        if ((q !== FIRST && q !== ORDER[1] && l.some(out)) || l.some((a) => taken.some((b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1))) e.classList.add('stepped'); else here.push(...l);
       }
       taken.push(...here);
     }

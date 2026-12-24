@@ -77,7 +77,7 @@ export class MapView {
     this.ruleBtn = icon(RULER, 'Measure a distance', () => this.measure(), 'plain');
     this.panelBtn = icon(LAYERS, 'What the maps show', () => { this.panel.hidden = !this.panel.hidden; this.layers(); }, 'plain');
     const zoom = el('div', 'zoom', Z('+', 'Zoom in', () => this.zoom(1.6)), Z('−', 'Zoom out', () => this.zoom(1 / 1.6)), Z('Me', 'Center on me', () => this.center()), this.ruleBtn, this.panelBtn);
-    this.legend = el('div', 'legend', swatch('star on'), 'Visited', swatch('star'), 'Not yet', swatch('q'), 'Quest', swatch('l'), 'L station');
+    this.legend = el('div', 'legend', swatch('star on'), 'Visited', swatch('star'), 'Not yet', swatch('q'), 'Quest', swatch('flagged'), 'Race', swatch('l'), 'L station');
     const osm = el('a', 'osm', '© OpenStreetMap contributors');
     osm.href = 'https://www.openstreetmap.org/copyright'; osm.target = '_blank'; osm.rel = 'noopener noreferrer';
     this.el.append(this.cv, this.mid, this.top, zoom, this.card, this.rule, this.legend, this.here, osm, this.panel, el('div', 'find', this.find, this.mineBtn, this.list));
@@ -155,7 +155,9 @@ export class MapView {
     const mine = same(w, s) && F.course ? F.course.left : 0, [dir, time] = F.tell(s.x, s.z, mine || (this.way ? span(this.way) : 0));
     text(this.dir, dir); text(this.time, this.way === false && !mine && time ? 'No way there from here' : time);
     text(this.addr, gridAt(s.x, s.z).text);
-    show(this.ownBtn, !!s.mark?.act); text(this.ownBtn, s.mark?.act?.[0] ?? '');
+    // For a race the race comes first, the way there after it.
+    const own = !!s.mark?.act, lead = own ? this.ownBtn : this.goBtn; if (lead.parentElement!.firstElementChild !== lead) lead.parentElement!.prepend(lead); this.ownBtn.className = own ? 'go small' : 'plain'; this.goBtn.className = own ? 'plain' : 'go small';
+    show(this.ownBtn, own); text(this.ownBtn, s.mark?.act?.[0] ?? '');
     this.goBtn.disabled = !!no;
     text(this.goBtn, no ?? 'Teleport here');
     text(this.wayBtn, same(w, s) ? 'Clear waypoint' : 'Set waypoint');
@@ -310,7 +312,7 @@ export class MapView {
   }
   /** Why a search found nothing. */
   private outside(t: string) { const h = this.atlas.search(t, PLACES, () => true)[0]; return h ? `${h.label} is past the road works, where the map ends` : 'Nothing by that name on the map'; }
-  private take(h: Hit) { this.hidehits(); this.find.value = h.kind ? '' : h.label; this.select({ x: h.x, z: h.z, label: h.label, place: h.id }, 0.9); this.goBtn.focus({ preventScroll: true }); }
+  private take(h: Hit) { this.hidehits(); this.find.value = h.kind ? '' : h.label; this.select({ x: h.x, z: h.z, label: h.label, place: h.id }, 0.9); (this.sel?.mark?.act ? this.ownBtn : this.goBtn).focus({ preventScroll: true }); }
 
   // --------------------------------------------------------------- drawing --
   /** Redraw at the next frame. */

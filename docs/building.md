@@ -93,8 +93,8 @@ export function kiosk(g: Game) {
 - Draw everything still in as few meshes as possible. For repeated objects (seats, trees, lamps) use one merged `Shape` or an `InstancedMesh`.
 - Free what you make: meshes under `root` are disposed by `Sites`. Give materials of your own `userData.own = true`; never dispose a shared one. Remove anything added to the scene directly in `dispose`.
 
-- Trees, street furniture and parked cars come from the map data and may stand in the way. `g.world.clearing(ring, { trees, furniture, cars })` leaves them out inside a ring of `[x, z]` corners. With `buildings` or `decks` set it also drops mapped buildings (you draw them then) or platforms and footbridges. `g.world.cut(x, z, top)` lowers a building with a wrong height, `g.world.lower(box, top)` the ground: `top(x, z)` gives its greatest height, for walls and bridges that the survey took for hills. Call these when the module registers, not in `build()`.
-- A bridge on the map is a slab with railings, on posts. To give one a shape of its own, take the slab over with `claim()` from `src/landmarks/exteriors/crossings.ts`: `g.world.level` gives it an even height along a line, `clearing` with `rails` hides its railings (they still hold people) and with `raised` it takes slivers of curb and lawn out of the road before it. `pave()` lays the approaches from the slab to the street's own curbs and paints the lines from street to street. The slab stays the floor of traffic and walkers. `tests/sim/river.sim.mjs` walks over all of them.
+- Trees, street furniture and parked cars come from the map data and may stand in the way. `g.world.clearing(ring, { trees, furniture, cars })` leaves them out inside a ring of `[x, z]` corners. With `buildings` or `decks` set it also drops mapped buildings (you draw them then) or platforms and footbridges. `g.world.cut(x, z, top)` lowers a building with a wrong height, `g.world.lower(box, top)` the ground: `top(x, z)` gives its greatest height, for walls and bridges that the survey took for hills; `g.world.raise(box, low)` is the opposite. The ground is drawn in pieces of some metres, so cut a few metres wider than you need where something hides it, and never behind a wall that stays: that leaves a hollow. `g.world.hang(x, z, under, top)` lifts a mapped house over a street, for walkways between two buildings. Call these when the module registers, not in `build()`.
+- A bridge on the map is a slab with railings, on posts. To give one a shape of its own, take the slab over with `claim()` from `src/landmarks/exteriors/crossings.ts`: `g.world.level` gives it an even height along a line, and `clearing` with `rails` hides its railings, which still hold people. The slab stays the floor of traffic and walkers, and the streets before it, their curbs and their lines stay those of the map. `seams()` closes the pits between slab and street, `guard()` sets a parapet where a walk before the bridge ends above the water, `patch()` and `stripes()` mend a piece of road or sidewalk and add lines. A bridge that is wider or narrower than its slab, such as Cortland Street with its opening leaves, has `was` (cross-sections of the slab, which is pulled into shape) and `ends` (cross-sections of the street): then `pave()` draws the approaches. Their last section has to meet the curbs of the map to the centimetre, or strips of sidewalk are left in the road. `tests/sim/river.sim.mjs` drives and walks over all of them, the tools in `.v2/tools/join` and `.v2/tools/tester/crossings.sim.mjs` measure them after new street data.
 - A trail or a path that leaves a bridge in a step or at a railing gets a line in `src/world/landings.ts`: the ground then rises to the deck, and the railing across the way is left out.
 - `g.world.enclose(ring, [x, z, yaw])` marks a yard or a pond nobody is to be put into, and where people are let out of it. Teleports, R, vehicles that are called and getting off them keep to it. Only for places without a gate. Call it when the module registers.
 - `src/landmarks/ice.ts` freezes the harbor beside the old angler and North Pond from December 15 to March 5. The ice is a floor like any other (class `C.ICE`). `iceAt(x, z)` gives its height, or null where there is none now; `sweep(x, z, r)` keeps a round spot free of snow; `onIce` hears when a sheet forms or melts. Another sheet is one more outline in `SHEETS`.
@@ -121,7 +121,7 @@ A closed interior needs a `Room`: `{ x, z, a, hx, hz, y0, y1, color, level, keep
 ## Doing things
 
 - `g.prompts.offer({ label, dist, act, hold? })` every frame while something can be used. The nearest offer wins and shows as "E  Label". `hold` is seconds. Offer only within about 2.5 m, and only when `!g.act`.
-- `g.ask(who, line, ['One', 'Two'])` shows a small choice and gives the index, or null if the player walks away. Keep it to four answers.
+- `g.ask(who, line, ['One', 'Two'])` shows a small choice and gives the index, or null if the player walks away. Keep it to four answers. `g.unask()` takes it back.
 - `g.hud.line(who, text)` for speech, `g.hud.say(text)` for a short notice, `g.hud.announce(big, small, xp)` for a title card (rare). Title cards wait while a small game is played; `g.hud.entitle(big, small)` is one that belongs to the game itself, such as the name of a hole.
 - `g.act = { title, keys, note, why, update, view, pose, cancel }` takes over the player: a seat, a batter's box, a train. `update` replaces walking. `keys` lists the controls; **on phones each key in it becomes a button**, so everything an act needs must be in that list and nothing may depend on a mouse click alone. Always give a way out with E, and clean up in `cancel`, which also runs on teleport.
 - On a phone the button for getting off a vehicle has its own code, `Leave`, so that it never triggers what a prompt offers. A key that was taken away (a locked phone, a call, a menu) is not a key that was let go: ask `g.input.slipped(code)` before acting on a release.
@@ -179,12 +179,21 @@ Parts that shows, quests and small games share. The program says who builds what
 - **Small actors, very close.** `src/landmarks/wedding/` is a show at the height of a rat. `plot.ts` says where everybody is and what they do at any second and remembers nothing, so one can come in anywhere, a tool can draw any moment, and feet stay where they stand by construction (`Track` in `walk.ts`). `flesh.ts` puts the whole cast, their clothes and everything they hold into one mesh on bones, which is one draw call; `skin.ts` lights it with candles, which reach only what the show has drawn itself. `.v2/tools/wedding/look.cjs` takes pictures at any second.
 - `HUSHED.at = [x, z, r]` in `landmarks/animals/land.ts` keeps the animals of the city away from a place for as long as it is set, and `CLOSED.box` people and cars. `SHRINE` in `exteriors/parks.ts` puts out the candles beside the print on Roscoe Street. A `Room` may change its size, color and `keep` in every frame: the small warm light of the show and its darkness are the same room.
 - Every bench is a seat. `sitting(g)` from `landmarks/benches.ts` tells which one and for how long, `g.world.face(x, z, yaw)` turns one of the map, `bench(g, id, [[x, z, yaw]])` puts up another. A place where somebody already is, is not offered: `People.at(x, y, z, r)` finds whoever stands or sits at a spot.
+- Nine benches have a brass plate and something that comes by (`landmarks/plates.ts`, `plates/`). A tenth is one entry in `NOOKS` (`list.ts`) and one function that gets a `Stage` and gives a `Play`: `step(t, dt, sits)`, `length`, and `gift`, the second at which one has seen it. A play is not tied to whoever sits there: when they get up it runs on to its end, so nothing vanishes. `Stage` measures from the bench: `at(f, w)` is metres ahead and to the right, `side` the side where nobody looks, `person` somebody who takes part, `beasts` animals, `glance` leads the eye while the player does not turn the view, `narrow` a phone held upright. `track` is a way by time, `Once` runs a cue once.
+- `benchAt(x, z)` from `landmarks/benches.ts` is the bench at a spot with its height, `manner.upright` makes whoever sits there sit up straight. `KEPT` in `street/closed.ts` keeps passers-by off a bench, `HALTS` stops cars at a spot until it is taken out of the list, and `street.visitors` draws a `Car` that somebody else drives (`track` -1), such as a bus.
+- `U.uFlock` is the shadow of a great flock over everything that is lit: how much of the sun it takes, and the metres it has flown. `body.benched` lets the interface stand aside for as long as something is to be seen.
 - A secret has `secret: true`, no pin, and a `hint` that the journal shows after `g.quests.hint(id)`, once somebody has come close.
+- Many small things that move, come and go: `Things` in `landmarks/july/things.ts` is one mesh and one draw call for all of them. `put(k, x, y, z, a)`, `set(k, matrix)` and `hide(k)` as often as you like, `flush()` once a frame; only what has moved is worked out and sent. `people.bone(p, 'handR', m)` gives the matrix for what somebody holds.
+- `Habit` in `landmarks/july/sits.ts` is somebody's own quiet loop for `person.motion`, with what a group does together on top: `swat`, `wave`, `laugh`, `up` (eyes to the sky), `stop` (in the middle of whatever it is), `give` and `say` for hands while talking. The twelve ways to sit there are flows of `anim/flow.ts`; `strip.mjs --with src/landmarks/july/sits.ts move:FANSH` films them.
 - A film on a canvas: every scene is a function of the beat that draws one picture and remembers nothing. So a slow phone leaves out pictures and not sound, and a tool can draw any of them. `landmarks/dryer/film.ts` has 17 of them and a pen for cloth, thread and buttons (`cloth.ts`); what stays the same is drawn once (`kept`) or three times (`stamp`) and then laid down. Set `act.game` for as long as it runs: a phone then has its screen for the picture, and news waits.
 
+- A train with a car of its own: `line.flat(run, t)` says which car of a run is a flatcar (`trains/flatcar.ts`), `ride.deck` what one can do on it: where feet can be, seats, what E does between stops, a pose. What rides on it is a `Month` (`trains/flat/month.ts`), one file for each; put it into `MONTHS`. Everything in it is in the frame of the car: x ahead, z to the right, y up from the rails, planks at `FLOOR`. A `Scene` tells it in every frame how hard the curve throws (`curve`), the stops, the seconds since and until, and where the player is. What has to be the same when the train comes back into sight follows from `tr.t`, not from memory. `rides(S)` is the material for things on it, `Worn` puts clothes and instruments on bones and `Loose` moves small things, each in one draw call. `flatcar-months.sim.mjs` plays them.
 - A film made by the player: `landmarks/extra/` keeps only the keys that were down in every sixtieth of a second (`takes.ts`), and plays the take again on a stage of its own (`studio.ts`, `cinema.ts`) whenever it is shown. A scene there is a `Reel`: `step(keys)` decides everything and never looks at the picture, `pose` only shows it. After a change to the timing of a scene raise `VERSION`, or old films play wrong.
 - `g.stage.instead` draws the picture in place of the city, for a camera one looks through. Take it away in `cancel`.
 - `house` from `landmarks/musicbox.ts` is the theatre for another film: `house.guest` brings a `Bill` (length, picture, music, when to laugh, what happens when the lights come on), `house.board.say([title, left, right])` changes the letters over the door.
+- The hand-turned scoreboard at Wrigley Field is a stage: `PAINT_FACE.board` in `wrigley/faces.ts` paints all of it, `touch('board', (c) => …)` only a part, and says to the graphics card whether anything has changed. `Plates` in `wrigley/zero/plates.ts` hangs ten large plates and 240 small ones; `story.ts` beside it says what hangs there at each second and remembers nothing. `DOWN` in `wrigley/light.ts` turns the floodlights down, `GLOW` in `faces.ts` turns the board up. Whoever sets them sets them back.
+- A show that needs the whole picture puts the class `story` on `document.body`: everything of the interface but the keys fades out. With `still` as well the keys go too. Take both off in `done`.
+- `Hand` from `table/hand.ts` can be put up anywhere: `hand.big` is the mesh, `hand.lamp` its own light at night. Those of the scoreboard are 6.4 times as large as life.
 
 A whole one, with a goose. `tests/sim/kit.sim.mjs` plays it:
 
@@ -230,6 +239,11 @@ export function lantern(g: Game) {
 }
 ```
 
+- `src/landmarks/thirteen/` is the clock tower that strikes thirteen. `Hang` (`hang.ts`) makes everything in the air ring while the world stands still: `begin()` after `g.hold(true)`, `update(dt)` every frame with the time of the player, `end()`. In snow and rain it finds the drops of `render/atmosphere.ts` by the same formula (`air.falling`), so who changes that formula changes both. People who go on in a still world need a crowd of their own with `people.clocked = () => seconds`, particles an `Fx` of their own. The clocks of the city, `present()` in `core/clock.ts`, go on after a hold where they stopped and catch up slowly. A gesture with `wait: () => 'In 4 minutes'` says on the wheel why not now.
+- Somebody who comes along but is never seen moving: `landmarks/snowman/follow.ts`. `Crumbs` remembers where the player has walked, `behind(g, metres)` gives a place on that way where one can stand, that has a clear view of the player, and at which nobody looks; `around`, `shows` and `plain` do the rest. `snowman/along.ts` has a seat for a small passenger on every vehicle and on the L.
+- Something at the player's seat in a train is a `Guest` of the ride (`landmarks/trains/ride.ts`): its keys come after those of the ride, it may use the keys first, move the eyes and give the hands something to do. There is one, the fogged window (`trains/window.ts`). `words(text, x, y, size)` in `trains/window/hand.ts` writes in finger capitals, as strokes; only the letters that are needed so far are in it.
+- `g.roof` in metres keeps rain and snow off the eyes, for an umbrella. `act.takes(code)` keeps digits from calling a vehicle without listing nine keys.
+
 ### The lantern of The Robey
 
 `src/landmarks/table.ts` and `table/` are a room in a lantern of 1.2 m, and the city on a table in it. What others can use:
@@ -239,6 +253,15 @@ export function lantern(g: Game) {
 - **Something as large as a block.** `U.uOver` and `U.uOverD` lay the soft shadow of a hand on every surface. Whoever sets them sets `w` back to 0.
 - `Hand` (`table/hand.ts`) is a hand on sixteen bones that looks right at 9 cm and at 225 m. `Out` keeps what stands in the city: on roofs, solid from 20 m above the street, away while a race runs, in the save.
 - `g.ladders.put(l)` puts up a ladder that the module draws itself. An act that lists the key V with another label than `View` has it for itself.
+
+### The man from the walk light
+
+`src/landmarks/walk.ts` and `walk/` are a figure without thickness that walks along real walls. What others can use:
+
+- **Flat figures.** `figure(ink, body, turn)` in `walk/ink.ts` presses any body of the skeleton flat into about twenty strokes, with a dark line where one limb lies over another, so a hand in front of the chest can be read. `Flat` (`walk/flat.ts`) is the sheet on which a shader draws them, sharp from any distance; `lay` puts it on a wall, over the ground or anywhere. `Man` (`walk/man.ts`) walks with the engine of everybody else and has a head on a spring: `peek` moves it to where he looks. `node tests/tools/flat.mjs out.png walk hush offer` draws strips in two seconds.
+- **The walk lights.** The lamp under every traffic light is one sheet whose man and hand the shader draws. `U.uWalk` is how many figures there are, and x, z and radius of a corner where the lamp is lit and empty. The times of the lights are the ones in `street/net.ts`, as before.
+- **A story without an act.** `walk/tale.ts` is written as generators, one step a frame: `yield* this.along(S)`, `yield* this.play(COME())`. The player keeps every key; the figure waits, sits down or hurries. What has been reached is one number in `counts`.
+- The way along the fronts is a table (`FRONTS` in `walk/route.ts`). After a change to the houses between 3600 and 3740 N on the east side of Southport Avenue run the suite `walk`: it holds the table against the solid walls. No car parks and no tree stands where he needs the wall.
 
 ## Journal, settings and maps
 
@@ -356,7 +379,9 @@ From every place a player can get to, on foot, swimming or with a vehicle, there
 - **Climbing** (`src/player/climb.ts`) needs no marks. With Space, pushed against something: over railings and walls up to 1.2 m in one swing, up onto edges up to 2.4 m above the feet if a body fits there, and across thin walls of that height. Out of the water it goes by itself against any edge up to 2.7 m above it. On phones the button for jumping does it. It looks at what is solid (`solids`, buildings, the ground, floors), so anything built with `Builder` works at once.
 - What must not be climbed: a wall higher than 2.4 m, an enclosure (`enclose`: nobody climbs into one or onto its wall), or a barrier with `shut: true` in its `Seg`. An invisible barrier should be `shut`, or people climb thin air.
 - `player.climb` is what a figure needs: `kind`, `t` from 0 to 1, `from`, `to`, `edge`, `dir`, the places of `hands` and `feet` and how firmly each holds. `src/player/pose.ts` makes the pose. Look at it with `strip.mjs scene:vault`, `step`, `pull`, `over`, `out` and `ladder`.
-- **Ladders and doors** (`src/world/ladders.ts`). Along the river, the canal and the harbors ladders stand by rule wherever the wall is too high, 40 m apart. Courts and light wells whose walls nobody gets over have theirs in `public/data/ladders.bin`, and where a wall is higher than 16 m a door to the stairs, which leads to the street. A tool finds them and a player has climbed every one. A ladder whose wall is gone is left out by itself.
+- **Ladders and doors** (`src/world/ladders.ts`). Along the river, the canal and the harbors ladders stand by rule wherever the wall is too high, 40 m apart. Courts and light wells whose walls nobody gets over have theirs in `public/data/ladders.bin`, and where a wall is higher than 16 m a door to the stairs, which leads to the street. A tool finds them and a player has climbed every one. A ladder whose wall is gone is left out by itself, and so is one on a bank when a quay is built in front of it: then the quay has to bring its own way up, at least every 40 m.
+- **Gaps.** Nobody falls into a crack narrower than they are, as there are between many houses: the edges on both sides carry them. A trunk or post that closes a gap or the corner of a yard is not solid, one squeezes past it (`closes` in `src/world/collision.ts`); this needs nothing from whoever puts up the post.
+- **Edges at the water.** If a line stops swimmers in front of a wall or a bank (`fence`), the floor on top has to reach a little beyond that line. Otherwise whoever steps off slowly comes down between the two and is under the pavement.
 - **Water.** `g.world.float(line, r, y)` lifts a mapped pier to one level (the docks lie at 0.55 m), `g.world.abut(line, r, y)` gives a path level ground up to the wall. Call both when the module registers.
 - **Enclosures** let people out: a keeper does it after four seconds. Boats, cars and aircraft that are wedged look for room by themselves after two seconds of throttle.
 
@@ -366,11 +391,13 @@ After a change to buildings, ground, fences or a hand-built place:
 node tests/sim/run.mjs free
 ```
 
-It sends walkers, swimmers, boats, cars and aircraft to random places, others each time; `SIM_SEED=5` repeats a run. The whole map takes four minutes and has to end with 0 places outside enclosures. It writes a list and a map picture:
+It sends walkers, swimmers, boats, cars and aircraft to random places, others each time; `SIM_SEED=5` repeats a run. The whole map takes about 16 minutes on four cores and has to end with 0 places outside enclosures. It writes a list and a map picture:
 
 ```bash
-node tests/tools/sweep.mjs /tmp/sweep/a --phases scan,flood,try,sum
+node tests/tools/sweep.mjs /tmp/sweep/a --phases scan,flood,try,gaps,sum
 ```
+
+It looks at every level one can stand on in cells of half a metre, and then (`gaps`) at the spots between the middles of the cells, such as a gap that is hardly wider than a person. A second run with `--shift 0.25,0.25` moves the cells and has to come to the same result.
 
 If places are left that a ladder can solve, the first line adds them to the list, then run the sweep again:
 
@@ -388,6 +415,8 @@ Every human figure has the skeleton of `src/anim/rig.ts`: +x ahead, +y up, +z to
 - **On top of walking**: `g.avatar.carrying` for things in one or both hands, `g.avatar.adjust((p) => …)` after `update` for hands that follow a ball, `extra.look` and `extra.face` for the eyes. All of it fades in and out by itself. A gesture in `emotes.ts` with `walks: true` goes on with the upper body when the player starts to walk.
 - `g.avatar.hand(0)` is the frame of the right hand: things hang along -y, the thumb is toward +x, the palm lies at (0, -0.064, -0.017).
 - Look at everything as a film strip before the browser (`tests/tools/strip.mjs`, below). The suites `figure` (joints, feet, jumps between any two things, slow frames, own eyes) and `steps` (the engine) run in half a minute.
+
+**Hands close up.** `Hand` in `src/landmarks/cards/hand.ts` is an arm from the shoulder down with five jointed fingers and nails, for whoever is looked at from half a metre. `Leopold` (`leopold.ts`) shows how to put two of them on somebody: `WEAR.own` folds away head, forearms and hands of a `Person`, the legs go on with a `Mover`, `reach` brings the wrists where the hands are wanted. `script.ts` runs moves as generators that get the seconds of every picture from `yield`. `Napkin` is a cloth of 15 by 15 points that hangs from hands and lies over round things; `Cards` in `deck.ts` draws many playing cards that bend, with their shadows, in two calls.
 
 ## The movement engine
 
@@ -429,6 +458,7 @@ The suites `border` (what stands there, who gets past), `over-land`, `over-gates
 
 - City animals place themselves by ground, hour, season and weather. An outline in `SHUT` (`src/landmarks/animals/land.ts`) keeps them out of a place. A spot in `HAUNTS` (`census.ts`) makes sure a kind is found there.
 - `pipeline/network.py` is the one place that knows the streets: how wide they are, how lanes divide them, which junction has lights or stop signs, and which light belongs to which program. Paint (`paint_streets.py`), signs, lamps and parked cars (`build_curbs.py`) and traffic (`build_streets.py`) all ask it, so they cannot disagree. Lights are one byte: program and start. `light()` in `src/landmarks/street/net.ts`, code 14 in `src/render/materials.ts` and `tests/tools/streets.mjs` read it with the same table.
+- Two suites belong to every change of streets, bridges or houses beside them: `lanes` drives a point along the lanes (`SIM_ALL=1` for the whole map) and says where there is no road below, something solid in the way or no room for a bus, and walks through the underpasses; `ramps` watches whether anybody stands on an expressway ramp. Single faults of the map are mended in `src/landmarks/exteriors/mends.ts`, sidewalks under the railroad in `underpasses.ts`.
 - After a change to ground, bridges or street furniture, run `build_curbs.py`, `build_streets.py` and `write_chunks.py` again, in this order. `grade_streets.py` lays streets anew that would climb a bank; it reads `dem0.npy`, the ground as surveyed, and writes `dem.npy`, which everything after it uses.
 - Links of the network end 125 m past the line on both sides of it: `L["cars"]` says where traffic goes. Paint, signs and parked cars go on to the end of the map.
 - Bridges and landmarks are fitted to the ground by hand. After a run of the pipeline `.venv/bin/python -I tests/tools/moved.py COMMIT` lists what moved since a commit. Rules that came late hold only where they are needed: `PLACES` in `grade_streets.py`, `G["hand"]` in `build_ground.py`.
@@ -450,6 +480,7 @@ The suites `border` (what stands there, who gets past), `over-land`, `over-gates
 ## Trees, yards and snow
 
 - Front gardens, fences, back yards, tree pits and small plants (`src/world/build/yards.ts`, `sprigs.ts`) grow by rule on every lawn, bed, meadow and pond of the map, and mapped gardens come from `public/data/green.bin` (`pipeline/build_green.py`). They keep out of every ring that `clearing` empties of trees, furniture, buildings or doors, out of every `enclose`d yard and off the way to front doors, and small plants do not grow under a floor of `Floors`. So give a hand-made place on a lawn its `clearing`, or a hedge may run through it.
+- Yards, small plants and the blanket of snow come to a block when the player gets within 300 m of it (190 on phones), snow within 200 m and only when it lies. `chunk.has` says what is there (`WANT` in `src/world/build/grow.ts`). `world.isReady` waits for them close by.
 - Trees: `g.world.grove.kinds(key)` has the species of the trees of a block (`T` in `src/render/species.ts`), `tones(key)` a number of each tree's own; both come from the place and the measures of the tree and are the same for its distant stand-in. `boughs(kind, tone, n)` gives places on its limbs for lights or birds. Leaves, blossoms, fall colours and bare weeks of every tree and herb are rows of one table in `species.ts`: a date and what it looks like then.
 - Snow lies as a blanket over soft ground: `g.world.snow(x, z)` is how deep one stands in it. What you build flat on a lawn, such as a lane or a mat, gets buried: `clearing(ring, { trees: false, furniture: false, cars: false, swept: true })` keeps the blanket off a convex ring, `plants: true` instead of `swept` keeps yards and small plants off any ring. `U.uSnow` says how much is covered, `U.uDeep` how deep it is in metres, `U.uIce` how far the shore is frozen.
 
@@ -465,6 +496,7 @@ For the outsides in `src/landmarks/exteriors`, everything around one place taken
 
 - The kit helps: the pieces of a group are sorted by width when it is built, and what would be narrower than one and a half pixels is not drawn. Free bars (`beam`, thin `cyl` and `tube`) stay three times as far, because a railing without its posts looks broken. Signs go below four pixels. Nothing has to be done for that. Faces without area, and what lies inside a closed `volume`, are left out for good.
 - So detail is cheap from afar and costs only near by. What helps there: flat strips instead of boxes for bars in front of glass, and no `ball` or `cyl` for the smallest things (the smallest `ball` has 24 triangles, `bud` in `townhouses.ts` has 4).
+- The solid parts of all groups are drawn in one call, shadows included (`exteriors/bulk.ts`), so many small groups cost no more than a large one. A mesh of your own that never moves joins in with `mesh.userData.still = true` before it goes into `k.extra`. Plants do so with `k.patch(mesh, from, to)`, which also says from where to where one sees them: a fine patch close by, a plain one from there on. Material and attributes have to be the same as those of the others with that material.
 - Groups that stand close together go into one `quarter`: their signs share one sheet and one draw call. A group should not be longer than about 100 m, because its nearest part decides how much of all of it is drawn.
 
 ## Testing
@@ -511,6 +543,18 @@ node tests/tools/sketch.mjs /tmp/out.png --holes --cols 3 look:-590,10,-3010,-54
 
 ```bash
 node tests/tools/cost.mjs --by free:-566,-3230,1.7,1.57,0 cam:0,324,1033,3.14,-0.15
+```
+
+`tests/tools/measure.cjs` compares two versions of the whole game: 30 views at noon, some of them at night, in snow and with the settings of a phone, then loading, new places after a jump, and the longest frames on foot, on a bicycle and in the air. `--table` prints the results side by side. Give it a quiet computer.
+
+```bash
+URL=http://localhost:5181/ node tests/tools/measure.cjs /tmp/now.json noon phone
+```
+
+`tests/tools/blocks.mjs` times how long the blocks of the map take to build in the workers, without a browser. Whoever makes that faster can check that every block comes out as before, to the last byte: `--save` before, `--check` after.
+
+```bash
+node tests/tools/blocks.mjs --jobs /tmp/jobs.bin --save /tmp/before.json --parts 1
 ```
 
 `tests/tools/strip.mjs` draws film strips of people the same way, also in a few seconds: gestures, walking at any speed, the modes of `People`, riders, recorded movement, a `Pose` or bones turned by your own code, and moments from the game (`tests/sim/scenes.mjs`, add yours). Movement cannot be judged from one picture: look at a strip from the side and from three quarters, with `--trail` and `--curves`, before you call a move finished. Its first lines explain everything.

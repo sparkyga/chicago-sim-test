@@ -23,6 +23,8 @@ const { open, suite } = require('./lib.cjs');
     const rails = segs.map((s) => { const l = Math.hypot(s.bx - s.ax, s.bz - s.az), nx = -(s.bz - s.az) / l, nz = (s.bx - s.ax) / l, x = (s.ax + s.bx) / 2 - nx * 1.2, z = (s.az + s.bz) / 2 - nz * 1.2, f = W.floor(x, z, s.y1); return { x, z, nx, nz, f, on: f.kind === 'deck' && Math.abs(f.y - s.y0 - 0.4) <= 0.6 }; }).filter((r) => r.on);
     for (let i = 0; i < rails.length && out.tried < 60; i += Math.max(1, Math.floor(rails.length / 60))) {
       const { x, z, nx, nz, f } = rails[i];
+      // Some are hundreds of metres away, and what is far from the player is put away: wait until it is there again.
+      await sim.teleport(x, z);
       P.place(x, z, Math.atan2(-nx, -nz)); P.x = x; P.z = z; P.y = f.y; P.grounded = true;
       sim.input.set('KeyW', true); sim.advance(1.2); sim.input.set('KeyW', false);
       out.tried++;
@@ -46,9 +48,10 @@ const { open, suite } = require('./lib.cjs');
 
   const lake = await p.evaluate(async () => { // wade and swim out from North Avenue Beach, then back
     const W = sim.world, P = sim.player;
-    await sim.teleport(1700, 850, -Math.PI / 2);
-    let x = 1700; while (!W.surface(x, 850).water && x < 2400) x += 1;
-    await sim.teleport(x - 4, 850, -Math.PI / 2);
+    // On the sand: south of it, from z = 800 on, the shore is a wall of concrete.
+    await sim.teleport(2000, 600, -Math.PI / 2);
+    let x = 2000; while (!W.surface(x, 600).water && x < 2400) x += 1;
+    await sim.teleport(x - 4, 600, -Math.PI / 2);
     const y0 = P.y, log = [];
     sim.input.set('KeyW', true); sim.input.set('ShiftLeft', true);
     for (let i = 0; i < 40; i++) { sim.advance(1); log.push([P.x, P.y, P.swimming]); }

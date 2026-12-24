@@ -84,8 +84,13 @@ function look(W: World, x: number, y: number, z: number, dx: number, dz: number,
   while (room(W, x + dx * (s + 0.07), z + dz * (s + 0.07), y + low, TALL - low) && !ahead(W, x, z, y + low, dx, dz, s + 0.07)) if ((s += 0.07) > reach) return false;
   const cx = x + dx * s, cz = z + dz * s, hit = W.collision.resolve(cx + dx * 0.1, cz + dz * 0.1, y + low, y + TALL, R, 0), hl = Math.hypot(hit.hx, hit.hz);
   const [nx, nz] = hl > 1e-6 ? [hit.hx / hl, hit.hz / hl] : facing(W, cx, cz, y + low, dx, dz), dot = -(nx * dx + nz * dz);
-  if (dot < 0.45) return false; // only brushing along it
   const sea = wet ? W.surface(x, z).y : y;
+  if (dot < 0.45) {
+    // Only brushing along it, unless something stands right ahead as well: in a slot hardly wider than the body the walls on both sides push too, and say nothing about the way over the one in front.
+    const f = W.collision.resolve(cx + dx * (R + 0.05), cz + dz * (R + 0.05), y + low, y + TALL, 0.05, 0), l = Math.hypot(f.hx, f.hz);
+    if (!f.n) return false;
+    return (l > 0.5 ? cross(W, x, y, z, cx, cz, -f.hx / l, -f.hz / l, high, low, wet, sea) : null) ?? cross(W, x, y, z, cx, cz, dx, dz, high, low, wet, sea);
+  }
   // Square to the edge if that works out, else the way one was going: corners have no way of their own.
   return cross(W, x, y, z, cx, cz, -nx, -nz, high, low, wet, sea) ?? (dot < 0.98 ? cross(W, x, y, z, cx, cz, dx, dz, high, low, wet, sea) : null);
 }

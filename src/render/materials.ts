@@ -13,6 +13,8 @@ const v3 = (c: THREE.Color) => new THREE.Vector3(c.r, c.g, c.b);
 /** Uniforms shared by every material. Time and weather only ever touch these. */
 export const U = {
   uTime: { value: 0 },
+  /** The figures in the walk lights: how many there are, and x, z and radius of a corner where the lamp is lit and empty. See landmarks/walk.ts. */
+  uWalk: { value: new THREE.Vector4(1, 0, 0, 0) },
   /** 0 by day, 1 when lamps and windows are lit. */
   uNight: { value: 0 },
   /** Share of windows with a light on. */
@@ -44,6 +46,8 @@ export const U = {
   /** The horizon on the side of the sun, and which side that is, also when it is below the horizon. */
   uSkyWarm: { value: color(0xf2f0de) },
   uDawn: { value: new THREE.Vector2(1, 0) },
+  /** The lake over sand, what stands on the banks of ponds and shows in them, rain that falls on water and in puddles (0 to 1), and mist that lies on the water in the morning. */
+  uShoal: { value: color(0x86bcbc) }, uBank: { value: color(0x4a6b3a) }, uRain: { value: 0 }, uMist: { value: 0 },
   /** Last touch on the colours of everything outdoors: added to the middle tones, black and white stay as they are. */
   uTone: { value: new THREE.Vector3() },
   /** Fog start (m) and density (1/m). */
@@ -78,6 +82,8 @@ export const U = {
   /** Something as large as a block that hangs over the city, a hand (landmarks/table): its middle, x, height and z, and how dark its shadow is; which way it points, cosine and sine. */
   uOver: { value: new THREE.Vector4(0, 0, 0, 0) },
   uOverD: { value: new THREE.Vector2(1, 0) },
+  /** A flock that covers the sky, going west: how much of the sun it takes, and the metres it has flown. See landmarks/plates/flock.ts. */
+  uFlock: { value: new THREE.Vector2(0, 0) },
   /** A patch of another season, see patch.ts. */
   ...PATCH,
   /** What a show does to lamps and windows, see patch.ts. */
@@ -152,6 +158,7 @@ export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = 
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         reflectedLight.directDiffuse *= rm.a;
         if (uOver.w > 0.0) { float o = overhead(vWP); reflectedLight.directDiffuse *= 1.0 - o; reflectedLight.indirectDiffuse *= 1.0 - 0.22 * o; }
+        if (uFlock.x > 0.0) { float o = flocked(vWP); reflectedLight.directDiffuse *= 1.0 - o; reflectedLight.indirectDiffuse *= 1.0 - 0.3 * uFlock.x; }
         reflectedLight.indirectDiffuse = reflectedLight.indirectDiffuse * rm.a + diffuseColor.rgb * rm.rgb * (0.76 + 0.20 * n.y + 0.07 * n.x);
         reflectedLight.indirectDiffuse *= gSky; reflectedLight.directDiffuse *= 0.5 + 0.5 * gSky;`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance += glow + beam(diffuseColor.rgb, n);\n${p.glow ?? 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, max(vWP.y - 9.0, 0.0));'}`)
@@ -193,7 +200,16 @@ export function groundMaterial() {
         c = mix(c, uPal[14] * (0.45 + 0.4 * r.b), smoothstep(0.42, 0.62, r.g) * (0.25 + 0.45 * uGreen));
       } else c *= 0.92 + 0.1 * vnoise(vec2(w.x + w.y, vWP.y) * 1.7);
       gSky = skyOver(k, lies, wide);
+      bool hard_ = !soft(k) && k != 16 && k != 17; float shop = hard_ ? wide.z : 0.0; vec3 shine = vec3(0.0);
+      if (uWet > 0.02 && hard_ && n.y > 0.5 && gDry < 0.2) {
+        float low = nB.g * 0.55 + nA.b * 0.27 + nB.b * 0.18, pool = smoothstep(0.640, 0.655, low + (roadway(k) ? 0.06 * (1.0 - smoothstep(0.2, 1.4, lies.x)) : -0.015)) * smoothstep(0.35, 0.9, uWet) * (1.0 - uSnow);
+        vec2 tilt = vec2(nF.b - 0.5, nF.g - 0.5) * 0.10 * (1.0 - pool); float rings = 0.0;
+        if (uRain > 0.0 && px < 0.06) { vec2 r = rainRings(w, 0.36); rings = r.x * pool; tilt += r.y * 0.05 * pool; }
+        shine = mirrored(w, V, mix(0.30, 1.0, pool), shop, 0.35 + 0.65 * smoothstep(1.0, 9.0, lies.w), tilt) * uWet * (1.0 - 0.8 * uSnow) + uSkyLow * rings * 0.30;
+        c *= 1.0 - 0.45 * pool * uWet;
+      }
       diffuseColor.rgb = groundSnow(c, k, n, w, px, lies, wide, nA, nB, nF, hold, bump);`,
+    glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, max(vWP.y - 9.0, 0.0)) + shine + diffuseColor.rgb * SHOP * (shop * uNight * clamp(uLitP * 2.0, 0.2, 1.0) * (1.0 - gDry) * 0.85);',
   });
 }
 
@@ -273,22 +289,29 @@ vec2 rimIce(vec2 w, float sh, float wide, float dist) {
   }
   return vec2(lie, white);
 }
+uniform vec3 uShoal, uBank; uniform float uMist;
 vec2 gSlope = vec2(0.0); float gCrest = 0.0; // more slope and foam than the wind makes: rollers
 void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
   vec3 ax = k == 27 ? auxAt(w) : vec3(0.0);
   vec2 gu = (w - uGrid.xy) / (uGrid.z * uGrid.w);
   if (gu.x > 0.995 || gu.x < 0.005 || gu.y < 0.005 || gu.y > 0.995) ax.yz = vec2(60.0, 1.0); // past the map edge it is all open lake
-  float sp = length(uWind), open = ax.z, amp = k == 27 ? (uWaves < 0.0 ? clamp(0.25 + sp * 0.09, 0.25, 1.1) : clamp(0.28 + uWaves * 0.16, 0.28, 1.15)) * mix(0.42, 1.0, open) : 0.16 + sp * 0.02, t = uTime;
+  float sp = length(uWind), open = ax.z, amp = k == 27 ? (uWaves < 0.0 ? clamp(0.25 + sp * 0.09, 0.25, 1.1) : clamp(0.28 + uWaves * 0.16, 0.28, 1.15)) * mix(0.42, 1.0, open) : 0.10 + sp * 0.02, t = uTime;
   vec2 wd = uWind / max(sp, 0.01), sd = vec2(-wd.y, wd.x);
   vec2 q = vec2(dot(w, wd), dot(w, sd));
-  // Three wave trains; each fades out once it is finer than the pixels.
+  // Gusts run over the water: ruffled and darker where they are, smooth between them.
+  float ruffle = smoothstep(0.35, 0.72, vnoise(vec2(q.x * 0.013 - t * 0.10, q.y * 0.026)));
+  amp *= mix(0.62, 1.25, ruffle);
+  // Three wave trains; each fades out once it is finer than the pixels. The noise that bends one makes the crests of the next short, or they would be stripes from shore to shore.
   vec2 g = vec2(0.0);
-  float a1 = q.x * 0.42 - t * 1.5 + 1.6 * vnoise(q * 0.09), a2 = q.x * 1.25 + q.y * 0.5 - t * 2.6 + 2.0 * vnoise(q * 0.33 + 9.0), a3 = q.x * 3.1 - q.y * 1.9 - t * 4.2 + 2.0 * vnoise(q * 0.9);
+  float b1 = vnoise(q * vec2(0.10, 0.06)), b2 = vnoise(q * 0.31 + 9.0), b3 = vnoise(q * 0.9);
+  float a1 = q.x * 0.42 + q.y * 0.07 - t * 1.5 + 2.2 * b1, a2 = q.x * 1.15 + q.y * 0.66 - t * 2.6 + 2.4 * b2, a3 = q.x * 2.7 - q.y * 2.3 - t * 4.2 + 2.0 * b3;
   vec3 see = 1.0 - smoothstep(vec3(0.6), vec3(2.2), fwidth(vec3(a1, a2, a3))); // or they would draw rings on the lake
-  g += vec2(1.0, 0.18) * cos(a1) * 0.10 * see.x / (1.0 + dist * dist * 2e-6);
-  g += vec2(0.9, 0.4) * cos(a2) * 0.085 * see.y / (1.0 + dist * dist * 6e-5);
-  g += vec2(0.8, -0.6) * cos(a3) * 0.07 * see.z / (1.0 + dist * dist * 6e-4);
+  g += vec2(1.0, 0.18) * cos(a1) * 0.17 * b2 * see.x / (1.0 + dist * dist * 2e-6);
+  g += vec2(0.87, 0.5) * cos(a2) * 0.15 * b3 * see.y / (1.0 + dist * dist * 6e-5);
+  g += vec2(0.76, -0.65) * cos(a3) * 0.12 * b1 * see.z / (1.0 + dist * dist * 6e-4);
   g = (g.x * wd + g.y * sd) * amp + gSlope;
+  float rings = 0.0;
+  if (uRain > 0.0 && dist < 26.0) { vec2 r = rainRings(w, 0.62); rings = r.x * (1.0 - smoothstep(8.0, 26.0, dist)); g += r.y * 0.10; }
   vec3 N = normalize(vec3(-g.x, 1.0, -g.y));
   float fr = 0.03 + 0.97 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
   fr = min(fr, 0.72);
@@ -298,26 +321,57 @@ void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
   vec3 deep = c;
   if (k == 27) {
     float sh = ax.y, bed = gu.x > 0.995 || gu.x < 0.005 || gu.y < 0.005 || gu.y > 0.995 ? 63.0 : 63.75 * texture(uAux, gu).a;
-    deep = mix(c, vec3(0.23, 0.50, 0.50), max(1.0 - smoothstep(2.0, 40.0, bed), 0.3 * (1.0 - smoothstep(1.0, 9.0, sh)))); // pale means shallow, and a little the light along a wall
+    c *= 1.0 - 0.15 * ruffle * open; deep = mix(c, uShoal, max(1.0 - smoothstep(2.0, 40.0, bed), 0.3 * (1.0 - smoothstep(1.0, 9.0, sh)))); // pale means shallow, and a little the light along a wall
     c = deep * (0.92 + 0.14 * vnoise(w * 0.011 + 3.0));
-    float lace = vnoise(w * 1.4 + t * 0.2), edge = sh + 2.5 * vnoise(w * 0.12);
-    float run = fract(edge / 11.0 + t * 0.075);
-    float foam = ((1.0 - smoothstep(0.5, 1.8, sh)) * 0.7 + smoothstep(0.90, 1.0, run) * (1.0 - smoothstep(8.0, 30.0, sh)) * amp) * smoothstep(0.2, 0.8, open);
-    foam = clamp(foam * smoothstep(0.25, 0.7, lace + 0.15), 0.0, 1.0);
-    foam += open * smoothstep(6.5, 13.0, sp) * smoothstep(0.80, 0.93, vnoise(q * vec2(0.35, 0.1) - vec2(t * 0.5, 0.0))) * smoothstep(0.45, 0.8, lace) * 0.8 / (1.0 + dist * 0.002);
+    float foam = 0.0;
+    if (sh < 30.0) { // Lines of foam run up the beach, sharp in front and torn behind; the last one spreads and sinks into the sand. Less along a wall than on sand.
+      float lace = vnoise(w * 1.4 + t * 0.2), edge = sh + 2.5 * vnoise(w * 0.12), sand = 1.0 - smoothstep(14.0, 34.0, bed);
+      float run = fract(edge / 11.0 + t * 0.075), near = 1.0 - smoothstep(6.0, 26.0, sh), wash = (2.6 + 1.6 * sin(t * 0.47 + (edge - sh) * 3.0)) * mix(0.42, 1.0, sand);
+      foam = ((1.0 - smoothstep(wash, wash + 0.5, sh)) * mix(0.55, 1.0, smoothstep(wash - 1.4, wash, sh)) + smoothstep(0.80, 0.97, run) * smoothstep(1.0, 0.98, run) * near * min(1.0, amp * 1.5) * smoothstep(0.62, 1.0, run + 0.5 * lace)) * max(smoothstep(0.2, 0.8, open), 0.8 * sand);
+      lace = lace * 0.55 + 0.45 * vnoise(w * 4.3 - t * 0.3); foam = smoothstep(0.0, 0.16, foam * 1.25 - 0.95 * (1.0 - lace) + 0.12) * min(1.0, foam * 2.0) * 0.92; // torn, not see-through
+    }
+    if (sp > 6.5) foam += open * smoothstep(6.5, 13.0, sp) * smoothstep(0.80, 0.93, vnoise(q * vec2(0.35, 0.1) - vec2(t * 0.5, 0.0))) * smoothstep(0.45, 0.8, vnoise(w * 1.4 + t * 0.2)) * 0.8 / (1.0 + dist * 0.002);
     foam = max(foam, clamp(gCrest, 0.0, 1.0));
     c = mix(c, vec3(0.86, 0.90, 0.90), foam);
     fr *= 1.0 - foam;
   } else c *= 0.9 + 0.2 * vnoise(w * 0.05);
+  // What a pond or the river mirrors low down is not the bright horizon but the trees on the far bank.
+  vec3 sky = skyAt(R);
+  if (k != 27 && R.y < 0.40) {
+    vec2 a = normalize(R.xz + 1e-4);
+    #ifdef LITE
+      float top = 0.15 + 0.16 * vnoise(a * 4.0 + 9.0 + w * 0.004), tone = 0.95;
+    #else
+      float top = 0.13 + 0.16 * vnoise(a * 4.0 + 9.0 + w * 0.004) + 0.05 * vnoise(a * 17.0 + 40.0), tone = 0.7 + 0.5 * vnoise(a * 25.0 + 60.0 + R.y * 30.0);
+    #endif
+    sky = mix(sky, uBank * tone, 0.85 * smoothstep(top + 0.03, top - 0.03, R.y));
+  }
   float open_ = 1.0;
   if (uIce > 0.0 && k != 28) {
     float sh = k == 27 ? ax.y : texture(uAux, gu).g * 63.75;
     if (sh < 28.0) { vec2 ice = rimIce(w, sh, k == 27 ? mix(3.5, 11.0, open) : 4.2, dist); c = mix(c, mix(vec3(0.27, 0.36, 0.41), vec3(0.88, 0.92, 0.98), ice.y * (k == 27 ? 1.0 : smoothstep(3.4, 0.8, sh) * 0.75 + 0.25)), ice.x); open_ = 1.0 - ice.x; fr *= 1.0 - 0.85 * ice.x; }
   }
   c *= 1.0 - fr;
-  glow += skyAt(R) * fr;
+  glow += sky * fr;
   float s = max(dot(R, uSunDir), 0.0);
-  glow += uSunCol * (pow(s, 220.0) * 1.6 + pow(s, 24.0) * 0.10) * open_;
+  glow += uSunCol * (pow(s, 220.0) * 1.1 + pow(s, 24.0) * 0.10) * open_;
+  // Glitter toward the sun: single facets that flash up, as large as a few pixels at any distance.
+  if (uSunCol.r > 0.05 && uFog.y < 0.002) {
+    vec3 F = normalize(vec3(-V.x, V.y + 0.02, -V.z)); vec2 e = normalize(F.xz + 1e-4), u = uSunDir.xz / max(length(uSunDir.xz), 0.01);
+    float way = pow(max(dot(e, u), 0.0), 26.0) * smoothstep(0.75, 0.05, abs(F.y - uSunDir.y)) * open_;
+    if (way > 0.02) {
+      float px = max(length(fwidth(w)) * 0.7, 0.05), size = exp2(ceil(log2(px * 2.0))); vec2 c2 = vec2(dot(w, u) * 1.3, dot(w, vec2(-u.y, u.x)) * 0.8) / size, i = floor(c2), f = abs(fract(c2) - 0.5);
+      float r = h21(i), on = sin(t * (1.6 + 2.0 * r) + r * 90.0);
+      glow += uSunCol * 1.5 * smoothstep(0.99 - 0.45 * way * (0.15 + amp), 1.0, on) * way * smoothstep(0.5, 0.25, f.x + f.y);
+    }
+  }
+  glow += uSkyLow * rings * 0.40;
+  if (uMist > 0.0) { float m = uMist * smoothstep(0.35, 0.75, vnoise(w * 0.020 + vec2(t * 0.03, 0.0)) * 0.65 + vnoise(w * 0.07 - vec2(0.0, t * 0.05)) * 0.35) * smoothstep(6.0, 70.0, dist) * 0.75; c *= 1.0 - m; glow = mix(glow, mix(uSkyLow, uSkyWarm, 0.5) * 0.92, m); }
+  // The city draws strokes of light toward whoever is out on the lake.
+  if (uNight > 0.0 && k == 27 && V.y < 0.30) {
+    vec2 e = normalize(-V.xz + 1e-4); float town = smoothstep(-0.1, 0.7, dot(e, vec2(-0.87, 0.5)));
+    if (town > 0.0) { float a = atan(e.y, e.x) * 70.0 + 1.2 * g.x * 6.0, r = h11(floor(a) + 300.0), x = abs(fract(a) - 0.5); glow += mix(AMBER, vec3(0.95, 0.90, 0.80), fract(r * 7.0)) * uNight * uLitP * town * open_ * (1.0 - hazeTo(900.0)) * step(0.45, r) * r * smoothstep(0.42, 0.08, x) * smoothstep(0.02 + 0.28 * r * r, 0.0, V.y) * (0.35 + 0.65 * smoothstep(-0.3, 0.6, cos(a2 + 2.0 * b3))) * 0.55; }
+  }
   // Street lamps along the shore leave streaks in the water.
   if (uNight > 0.0) glow += LAMP * uNight * fr * 1.6 * auxAt(w - V.xz * (5.0 + 14.0 * mix(0.6, abs(sin(a2)), see.y))).x;
   if (blue_ > 0.0) glow += vec3(0.012, 0.045, 0.085) * uNight * blue_ * (0.7 + 0.6 * vnoise(w * 0.05 + uTime * 0.05)); // it glows a little by itself
@@ -411,6 +465,24 @@ export function farMaterial() {
 export interface Bending { name: string; head: string; call: string; uniforms: Record<string, { value: unknown }> }
 const bent = (b?: Bending) => (b ? { uniforms: b.uniforms, vNormal: `${b.call}\nvec3 objectNormal = nv;` } : {});
 
+/** The face of a walk light, drawn stroke by stroke so that it is sharp from any distance: `p` from -0.5 to 0.5, x to the right as one sees it. */
+const WALKER = /* glsl */ `
+float lineS(vec2 p, vec2 a, vec2 b, float r) { vec2 q = p - a, d = b - a; return length(q - d * clamp(dot(q, d) / dot(d, d), 0.0, 1.0)) - r; }
+float walkS(vec2 p, float s) { // s: 1 in full stride, 0 with the legs passing, -1 the other way round
+  float d = length(p - vec2(0.015, 0.355)) - 0.085, k = abs(s);
+  d = min(d, lineS(p, vec2(0.0, 0.175), vec2(-0.015, -0.03), 0.082));
+  d = min(d, lineS(p, vec2(0.02, 0.2), vec2(0.02 + 0.1 * k, 0.05), 0.036)); d = min(d, lineS(p, vec2(0.02 + 0.1 * k, 0.05), vec2(0.09 + 0.14 * k, 0.05 + 0.05 * k), 0.034));
+  d = min(d, lineS(p, vec2(-0.02, 0.2), vec2(-0.03 - 0.13 * k, 0.07), 0.036)); d = min(d, lineS(p, vec2(-0.03 - 0.13 * k, 0.07), vec2(0.03 - 0.13 * k, -0.05), 0.034));
+  d = min(d, lineS(p, vec2(0.0, -0.05), vec2(0.04 + 0.055 * k, -0.21), 0.05)); d = min(d, lineS(p, vec2(0.04 + 0.055 * k, -0.21), vec2(0.0 + 0.13 * k, -0.4), 0.041)); d = min(d, lineS(p, vec2(0.13 * k, -0.415), vec2(0.07 + 0.13 * k, -0.405), 0.032));
+  d = min(d, lineS(p, vec2(-0.01, -0.05), vec2(0.03 - 0.1 * k, -0.22), 0.05)); d = min(d, lineS(p, vec2(0.03 - 0.1 * k, -0.22), vec2(-0.05 - 0.15 * k, -0.38), 0.041)); d = min(d, lineS(p, vec2(-0.05 - 0.15 * k, -0.395), vec2(0.0 - 0.15 * k, -0.42), 0.032));
+  return d;
+}
+float handS(vec2 p) {
+  float d = lineS(p, vec2(-0.05, -0.14), vec2(0.05, -0.18), 0.165);
+  d = min(d, lineS(p, vec2(-0.155, -0.08), vec2(-0.17, 0.2), 0.042)); d = min(d, lineS(p, vec2(-0.055, -0.05), vec2(-0.06, 0.34), 0.044)); d = min(d, lineS(p, vec2(0.05, -0.05), vec2(0.055, 0.33), 0.044)); d = min(d, lineS(p, vec2(0.15, -0.1), vec2(0.165, 0.24), 0.042));
+  return min(d, lineS(p, vec2(0.14, -0.26), vec2(0.3, -0.02), 0.047));
+}`;
+
 /** Street furniture, rails and railings: vertex colours, with lights keyed by alpha. Snow settles on it, but not on a figure, which bends: in first person one would look at arms covered in snow. */
 export function propMaterial(double = false, bend?: Bending) {
   return lambert({
@@ -418,7 +490,7 @@ export function propMaterial(double = false, bend?: Bending) {
     ...bent(bend),
     vHead: `${bend?.head ?? ''}\nattribute vec4 pcol;\nvarying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;`,
     vBegin: `${bend ? 'transformed = pv;\n' : ''}vCol = pcol;\nvOP = position;\nvON = normal;`,
-    fHead: `varying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;\nuniform float uLeaf, uStill;\nuniform vec3 uLeafTint;\n${SURFACE}`,
+    fHead: `varying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;\nuniform float uLeaf, uStill;\nuniform vec3 uLeafTint;\nuniform vec4 uWalk;\n${SURFACE}${WALKER}`,
     color: `int k = int(vCol.a * 255.0 + 0.5);
       float hold = ${bend ? '0.0' : '0.9'};
       vec3 c = pow(vCol.rgb, vec3(2.2));
@@ -426,15 +498,33 @@ export function propMaterial(double = false, bend?: Bending) {
       else if (k == 14) { // lamps of a traffic light: red is the program of the light, green which lamp. The same rule as light() in landmarks/street/net.ts
         int b = int(vCol.r * 255.0 + 0.5), i = b & 7, l = int(vCol.g * 255.0 + 0.5);
         float g = i < 2 ? 25.0 : i < 5 ? 15.0 : i == 5 ? 33.0 : 17.0, t = mod(uTime - float(b >> 3) * 1.875 - (i == 1 ? 30.0 : i == 3 ? 20.0 : i == 4 ? 40.0 : i == 6 ? 38.0 : 0.0), 60.0);
-        float o = l < 3 ? float(l == (t < g ? 2 : t < g + 3.0 ? 1 : 0)) : l == 3 ? float(t < g - 7.0) : t < g - 7.0 ? 0.0 : t < g ? step(0.5, fract(t)) : 1.0;
-        c = l == 0 ? vec3(1.0, 0.044, 0.028) : l == 1 ? vec3(1.0, 0.56, 0.03) : l == 2 ? vec3(0.038, 0.74, 0.195) : l == 3 ? vec3(0.88, 0.9, 0.82) : vec3(1.0, 0.25, 0.023);
-        glow = c * o * 2.2;
-        c *= l < 3 ? 0.25 + 0.75 * o : o;
+        float o;
+        if (l < 60) {
+          o = float(l == (t < g ? 2 : t < g + 3.0 ? 1 : 0));
+          c = l == 0 ? vec3(1.0, 0.044, 0.028) : l == 1 ? vec3(1.0, 0.56, 0.03) : vec3(0.038, 0.74, 0.195);
+        } else { // the walk light: green from 100 to 200 is how high, blue how far to the right. White while one may start, then a hand that blinks, then the hand
+          vec2 p = vec2(vCol.b, (vCol.g * 255.0 - 100.0) * 0.01) - 0.5;
+          float e = max(fwidth(p.x), fwidth(p.y)) * 0.7, dark = distance(w, uWalk.yz) < uWalk.w ? 1.0 : 0.0, d = 1.0;
+          bool go = dark > 0.5 || t < g - 7.0;
+          if (dark < 0.5) {
+            if (!go) d = handS(p);
+            else if (uWalk.x < 1.5) d = walkS(p, 1.0);
+            else { float s = step(0.5, fract(t)); d = min(walkS((p - vec2(-0.215, -0.02)) / 0.86, s), walkS((p - vec2(0.225, -0.02)) / 0.86, 1.0 - s)) * 0.86; d = min(d, lineS(p, vec2(-0.12, 0.04), vec2(0.11, 0.04), 0.03)); }
+          }
+          float on = go ? 1.0 : t < g ? step(0.5, fract(t)) : 1.0, far = smoothstep(0.05, 0.4, e); // from far off only a spot of light is left of it
+          o = on * mix(smoothstep(e, -e, d), 0.3, far);
+          c = go ? vec3(0.88, 0.9, 0.82) : vec3(0.56, 0.085, 0.004); // a deep orange; brighter it burns out to yellow
+          if (dark > 0.5) { o = 0.0; float q = max(abs(p.x), abs(p.y)); glow = c * (0.1 + 0.16 * step(0.5, fract(p.x * 14.0)) * step(0.5, fract(p.y * 14.0))) * smoothstep(0.5, 0.44, q) * (0.6 + 1.6 * uNight); } // lit, and nobody in it
+        }
+        glow += c * o * 2.2;
+        c *= l < 60 ? 0.25 + 0.75 * o : o;
       } else if (k == 8) glow = c * (0.25 + 1.2 * uNight);
       else if (k == 9 || k == 10 || k == 15) { // glass, gloss paint, gloss paint with lamps on it at night
         float f = pow(1.0 - abs(dot(n, V)), 4.0);
         vec3 R = reflect(-V, n);
         glow = skyAt(R) * (k == 9 ? (0.10 + 0.75 * f) * open_(R, vWP.y) : 0.035 + 0.45 * f) + (k == 15 ? c * uNight * 0.3 : vec3(0.0));
+        // Dark panes of hand-built houses, all of one colour: somebody switches on the light when the ring of g.lamps.wake has passed.
+        if (k == 9 && uWake.w > 0.52 && uLitP >= uWake.w - 0.001 && abs(n.y) < 0.2 && distance(c, vec3(0.0210, 0.0315, 0.0400)) < 0.012 && h21(floor(vec2(vWP.x + vWP.z, vWP.y) / vec2(13.0, 3.5))) <= (uWake.w - 0.52) / 0.48) glow = mix(glow, vec3(0.62, 0.44, 0.22), uNight);
       } else if (k == 16) { // metal: sky, sun and the darker ground in it, all in its own colour
         vec3 r = reflect(-V, n), q = skyAt(vec3(r.x, abs(r.y), r.z));
         glow = c * (mix(vec3(dot(q, vec3(0.3, 0.5, 0.2))), q, 0.2) * mix(0.12, 1.15, smoothstep(-0.35, 0.45, r.y)) + uSunCol * (pow(max(dot(r, uSunDir), 0.0), 28.0) * 0.9 + pow(max(dot(r, uSunDir), 0.0), 5.0) * 0.16));
@@ -471,15 +561,15 @@ export function bentDepth(b: Bending) {
   return m;
 }
 
-/** Flat artwork: signs, flags, shirts. `lit` makes it glow at night. */
-export function decalMaterial(map: THREE.Texture, lit = 0, double = false, bend?: Bending) {
+/** Flat artwork: signs, flags, shirts. `lit` makes it glow at night; as an object it can change later. */
+export function decalMaterial(map: THREE.Texture, lit: number | { value: number } = 0, double = false, bend?: Bending) {
   map.colorSpace = THREE.SRGBColorSpace;
   return lambert({
-    name: `decal${lit > 0 ? 1 : 0}${bend ? `-${bend.name}` : ''}`,
+    name: `decal${typeof lit !== 'number' || lit > 0 ? 1 : 0}${bend ? `-${bend.name}` : ''}`,
     ...bent(bend),
     vHead: bend?.head,
     vBegin: bend && 'transformed = pv;',
-    uniforms: { uLit: { value: lit }, ...bend?.uniforms },
+    uniforms: { uLit: typeof lit === 'number' ? { value: lit } : lit, ...bend?.uniforms },
     fHead: 'uniform float uLit;',
     color: 'if (diffuseColor.a < 0.5) discard;\nglow = diffuseColor.rgb * uLit * (0.25 + 1.1 * uNight);',
   }, { map, side: double ? THREE.DoubleSide : THREE.FrontSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });

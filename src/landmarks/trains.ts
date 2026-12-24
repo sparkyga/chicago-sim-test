@@ -1,6 +1,7 @@
 import type { Game } from '../game/game';
 import { WEAR } from '../render/people';
 import { Crowd } from './trains/crowd';
+import { Flatcar } from './trains/flatcar';
 import { Fleet } from './trains/fleet';
 import { Guard } from './trains/guard';
 import { HEADWAY, Line } from './trains/line';
@@ -10,6 +11,7 @@ import { Presence } from './trains/presence';
 import { Ride } from './trains/ride';
 import { clearStation, forecourt, OWN, Station } from './trains/station';
 import { makeWay } from './trains/track';
+import { WindowSeat } from './trains/window';
 
 /** The L: trains, stations and riding. */
 export function trains(g: Game) {
@@ -19,7 +21,7 @@ export function trains(g: Game) {
   for (const l of lines) l.schedule(stations.filter((s) => s.tracks.has(l.index)).map((s) => ({ id: s.plan.id, name: s.plan.name, s: s.stopOf(l.index) })).sort((a, b) => a.s - b.s), [21, 21, 24, 24, 22, 22][l.index]);
   // The Brown Line to Kimball crosses both Red tracks north of Belmont on the level. These offsets keep trains from meeting there and spread their arrivals.
   [0, 10, 100, 125, 0, 0].forEach((p, i) => { lines[i].phase = p; });
-  const fleet = new Fleet(g, lines), ride = new Ride(g, fleet, (id) => byId.get(id)!), guard = new Guard(g, fleet, stations), crowd = new Crowd(g, fleet, stations), presence = new Presence(g, fleet);
+  const fleet = new Fleet(g, lines), ride = new Ride(g, fleet, (id) => byId.get(id)!), guard = new Guard(g, fleet, stations), crowd = new Crowd(g, fleet, stations), presence = new Presence(g, fleet), seat = new WindowSeat(g, fleet, ride, crowd, (id) => byId.get(id)!), flat = new Flatcar(g, fleet, stations, ride, crowd);
   ride.taken = (tr, car, seat) => crowd.seated(tr, car, seat);
   fleet.sideAt = (l, h) => byId.get(l.halts[h].id)!.sideOf(l.index);
   for (const st of stations) {
@@ -56,19 +58,21 @@ export function trains(g: Game) {
     crowd.mine = t;
     crowd.begin(d);
     fleet.update(d);
+    flat.update(d);
     crowd.end(d);
     ride.update(d);
+    seat.update(d);
     guard.update(d, t?.tr ?? null);
-    presence.update(d, ride.trip);
+    presence.update(d, ride.trip, t?.deck ? flat.noise : 0);
   });
   // The map puts visitors on the pavement in front of a station, not under the track.
   const go = g.goTo.bind(g);
   g.goTo = (x, z, o = {}) => {
     const st = stations.find((s) => { const [a, b] = s.local(x, z); return Math.abs(b) < 11 && s.plan.plats.some((p) => a > p.from - 12 && a < p.to + 12); });
     if (!st) { go(x, z, o); return; }
-    const [dx, dz] = st.world(...st.plan.door), [lx, lz] = st.world(...st.plan.look);
+    const [dx, dz] = st.world(...(st.plan.stand ?? st.plan.door)), [lx, lz] = st.world(...st.plan.look);
     go(dx, dz, { yaw: Math.atan2(dx - lx, dz - lz) });
     arrived = st;
   };
-  Object.assign(g, { trains: { fleet, lines, stations, ride, guard, crowd, presence, HEADWAY } });
+  Object.assign(g, { trains: { fleet, lines, stations, ride, guard, crowd, presence, seat, flat, HEADWAY } });
 }

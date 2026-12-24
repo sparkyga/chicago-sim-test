@@ -5,7 +5,7 @@ import { boot, dice } from './boot.mjs';
 import { answers, keys, off, ram, sail, Water } from './afloat.mjs';
 import { png } from './draw.mjs';
 import { budge, home, rush, WHEELS, WINGS } from './drivers.mjs';
-import { BEYOND, CELL, doorway, entered, enters, Field, follow, load, MORE, OUT, PEN, PLAY, REAL, rungs, search, slots, straight, STREET, VOID, Walker, WET } from './ways.mjs';
+import { BEYOND, CELL, doorway, entered, enters, fallsIn, Field, follow, load, MORE, OUT, PEN, PLAY, REAL, rungs, search, slots, straight, STREET, VOID, Walker, WET } from './ways.mjs';
 
 const [phase, file, part, parts, ...more] = process.argv.slice(2).map((a, i) => (i > 1 && a !== '' && !isNaN(a) ? Number(a) : a));
 /** The outline of the map, least x, greatest x, least z, greatest z. */
@@ -112,7 +112,7 @@ if (phase === 'try') {
         const c = [p]; F.mark(p, 3); let y0 = F.height(p);
         for (const m of r.nodes) { const i = F.find(m.x, m.y, m.z); if (i >= 0 && !F.state(i)) { F.mark(i, 3); c.push(i); } }
         for (let h = 0; h < c.length; h++) { const a = F.at(c[h]), y = F.height(c[h]); y0 = Math.min(y0, y); for (const d of D) for (const i of F.all(a + d)) if (!F.state(i) && F.flags(i) & REAL && F.height(i) - y < 0.5 && y - F.height(i) < 3) { F.mark(i, 3); c.push(i); } }
-        if (c.every((i) => i >= F.N) && !entered(F, w, c)) { sealed++; for (const i of c) F.mark(i, 8); continue; }
+        if (c.every((i) => i >= F.N) ? !entered(F, w, c) : c.length < 5 && !c.some((i) => fallsIn(w, F.x(F.at(i)), F.height(i), F.z(F.at(i))))) { sealed++; for (const i of c) F.mark(i, 8); continue; }
         const f = c.map((i) => F.flags(i)), X = c.map((i) => F.x(F.at(i))), Z = c.map((i) => F.z(F.at(i))), mid = (a) => a.reduce((m, v) => m + v, 0) / a.length, m = mid(X), o = mid(Z), near = c.reduce((b, i) => { const d = Math.hypot(F.x(F.at(i)) - m, F.z(F.at(i)) - o); return d < b[0] ? [d, i] : b; }, [1e9, p])[1];
         closed.push({ x: +F.x(F.at(near)).toFixed(2), z: +F.z(F.at(near)).toFixed(2), y: +F.height(near).toFixed(2), m2: +(c.length * CELL * CELL).toFixed(1), w: +(Math.max(...X) - Math.min(...X) + CELL).toFixed(1), d: +(Math.max(...Z) - Math.min(...Z) + CELL).toFixed(1), under: c.every((i) => i >= F.N), wet: f.filter((v) => v & WET).length > c.length / 2, pen: f.filter((v) => v & PEN).length > c.length / 2, out: f.filter((v) => v & OUT).length > c.length / 2, sure: !!r.all, cells: c.length > 4000 ? c.filter((_, i) => i % 9 === 0) : c });
       }
@@ -146,7 +146,7 @@ if (phase === 'gaps') {
       if (fine.some((q) => Math.hypot(q.x - e.x, q.z - e.z) < 1.3 && Math.abs(q.y - e.y) < 0.55 && straight(W, e, q))) { fine.push(e); continue; }
       const good = (q) => F.state(q) === 1 || !!(F.flags(q) & PEN), at = [e.x, e.y, e.z]; sum.tried++;
       let o = search(F, w, -1, 2500, good, at); if (!o.path) { await load(s, e.x, e.z, 120); away = true; o = search(F, w, -1, 2500, good, at); }
-      if (o.path) { fine.push(e, ...o.path); const name = [...new Set(o.path.map((m) => m.how).filter(Boolean))].sort().join('+') || 'on foot'; how[name] = (how[name] ?? 0) + 1; } else if (W.ceiling(e.x, e.z, e.y + 0.9) < 1e6 && !enters(F, w, at)) sum.sealed++; else closed.push({ x: +e.x.toFixed(3), z: +e.z.toFixed(3), y: +e.y.toFixed(2), m2: 0.1, w: 0.5, d: 0.5, gap: true, pen: false, out: !W.inPlay(e.x, e.z), wet: W.surface(e.x, e.z).water, sure: !!o.all, cells: [] });
+      if (o.path) { fine.push(e, ...o.path); const name = [...new Set(o.path.map((m) => m.how).filter(Boolean))].sort().join('+') || 'on foot'; how[name] = (how[name] ?? 0) + 1; } else if (W.ceiling(e.x, e.z, e.y + 0.9) < 1e6 ? !enters(F, w, at) : !fallsIn(w, ...at)) sum.sealed++; else closed.push({ x: +e.x.toFixed(3), z: +e.z.toFixed(3), y: +e.y.toFixed(2), m2: 0.1, w: 0.5, d: 0.5, gap: true, pen: false, out: !W.inPlay(e.x, e.z), wet: W.surface(e.x, e.z).water, sure: !!o.all, cells: [] });
       if (away) { away = false; await load(s, X0 + (c + 0.5) * T, Z0 + (r + 0.5) * T, T * 0.72); }
     }
   }

@@ -52,7 +52,7 @@ export function laflin(g: Game) {
     k.cast = 90; siblings(k); const p = k.at(k.x, k.z, 0, 0), near = g.world.lite ? 34 : 60;
     edge(k, p, BED);
     for (const [x, z] of LIGHTS) bollard(p, x - k.x, z - k.z);
-    for (const fine of [true, false]) { const P = new Meadow(k.x, k.y, k.z, 77, !fine); fill(k, BED, P, 4, HEDGE); const m = P.mesh(); k.extra.push(m); k.each.push((_, d) => { m.visible = d < near === fine; }); }
+    for (const fine of [true, false]) { const P = new Meadow(k.x, k.y, k.z, 77, !fine); fill(k, BED, P, 4, HEDGE); k.patch(P.mesh(), fine ? 0 : near, fine ? near : Infinity); }
     // What is left of a tower of the old City Hall, on the lawn to the north.
     const q = k.at(1152.05, 125.85, 0.35), D = q.draw, S = 0xc9bea6; q.box(0, 0.12, 0, 1.5, 0.5, 1.5, 0xb3a68f, M.STONE, 'b'); D.box(0, 0.48, 0, 1.22, 0.26, 1.22, S, M.CONCRETE); D.tube([[0, 0.6, 0], [0, 0.72, 0], [0, 0.95, 0], [0, 1.3, 0], [0, 1.55, 0], [0, 1.68, 0], [0, 1.8, 0], [0, 2.02, 0], [0, 2.2, 0]], [0.42, 0.34, 0.5, 0.6, 0.42, 0.26, 0.3, 0.22, 0.04], 10, S, M.CONCRETE); for (let i = 0; i < 8; i++) { const a = i * 0.7854, c = Math.cos(a), s = Math.sin(a); D.tube([[c * 0.42, 0.72, s * 0.42], [c * 0.62, 1.1, s * 0.62], [c * 0.66, 1.42, s * 0.66], [c * 0.78, 1.52, s * 0.78]], [0.1, 0.13, 0.1, 0.03], 5, 0xd6ccb6, M.CONCRETE); } q.post(0, 0, 0.7, -0.3, 2.1);
     { const y = q.under(1.25, 0); D.box(1.25, y + 0.3, 0, 0.05, 0.7, 0.05, 0x33443d, 0, 'b'); q.board(0.62, 0.36, (c, w, h) => { box(c, 0, 0, w, h, '#33443d'); write(c, 'City Hall relic', w / 2, h * 0.3, w * 0.86, h * 0.26, '#f3ecd8', { weight: 700 }); write(c, 'It used to have the better view.', w / 2, h * 0.68, w * 0.9, h * 0.16, '#d8dccf', { weight: 400 }); }, 1.29, y + 0.72, 0, { lean: 0.5, px: 190 }); }

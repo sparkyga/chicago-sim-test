@@ -49,15 +49,15 @@ export class Green {
     for (let i = 0; i * 4 < pos.length; i++) { const x = pos[i * 4] + cx, z = pos[i * 4 + 2] + cz, h = dat[i * 3], r = dat[i * 3 + 1]; dat[i * 3 + 2] = speciesAt(x, z, h, r, this.cls) + 0.9 * own(x, z, h, r)[2]; }
   }
 
-  /** A chunk has come: `group` holds what is drawn of it and goes with it. */
-  add(k: number, r: Grown & { trees: Instances; steps: Float32Array }, x0: number, z0: number, group: THREE.Group) {
-    if (r.drift) {
+  /** What of a chunk is only seen from close by: yards and small plants with the soil of their beds, or the blanket of snow. It may come with the chunk or later. */
+  near(k: number, r: Grown, x0: number, z0: number, group: THREE.Group) {
+    if (r.drift && !this.drifts.has(k)) {
       const g = new THREE.BufferGeometry(), D = r.drift, s = this.man.chunk;
       g.setAttribute('position', new THREE.BufferAttribute(D.pos, 3));
       g.setAttribute('normal', new THREE.BufferAttribute(D.nrm, 4, true));
       g.setAttribute('sn', new THREE.BufferAttribute(D.sn, 4, true));
       g.setIndex(new THREE.BufferAttribute(D.idx, 1));
-      g.computeBoundingSphere();
+      const b = r.balls?.[4]; if (b) g.boundingSphere = new THREE.Sphere(new THREE.Vector3(b[0], b[1], b[2]), b[3]); else g.computeBoundingSphere();
       const mesh = new THREE.Mesh(g, this.snow); mesh.receiveShadow = true; mesh.visible = false;
       mesh.scale.x = mesh.scale.z = 1 + 0.04 / s; mesh.position.x = mesh.position.z = -0.02; // two centimetres over the next chunk, like the ground
       group.add(mesh); this.drifts.set(k, { mesh, x: x0 + s / 2, z: z0 + s / 2 });
@@ -65,6 +65,13 @@ export class Green {
     if (r.yards.geo) this.yards.add(k, r.yards.geo, x0, z0);
     if (r.sprigs) this.sprigs.add(k, r.sprigs, x0, z0);
     if (r.cover) this.covers.add(k, r.cover);
+  }
+  /** What lies on the ground of a chunk, for a worker that goes on with it. */
+  cover(k: number) { return this.covers.page(k); }
+
+  /** A chunk has come: `group` holds what is drawn of it and goes with it. */
+  add(k: number, r: Grown & { trees: Instances; steps: Float32Array }, x0: number, z0: number, group: THREE.Group) {
+    this.near(k, r, x0, z0, group);
     const { m: M, n, home } = r.trees, kinds = new Uint8Array(n), tones = new Float32Array(n);
     for (let q = 0; q < n; q++) { const x = x0 + home![q * 2], z = z0 + home![q * 2 + 1], h = M[q * 16 + 5], R = Math.hypot(M[q * 16], M[q * 16 + 2]); kinds[q] = speciesAt(x, z, h, R, this.cls); tones[q] = own(x, z, h, R)[2];
       // Beside a door a spruce has no boughs near the ground. A thousandth more or less picks the other shape and shows nowhere else.
