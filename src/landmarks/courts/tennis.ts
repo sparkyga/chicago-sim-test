@@ -54,6 +54,8 @@ export interface Place {
   fence?: [number, number, number, number, number];
   /** The edge of a roof, in the same way. */
   edge?: [number, number, number, number];
+  /** Both hold for the court where the regular waits. This gives them for any court of the place. */
+  at?: (c: Court) => Pick<Place, 'fence' | 'edge'>;
   /** The wind moves the ball. */
   windy?: boolean;
   /** Indoors: no weather, and an echo. */
