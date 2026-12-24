@@ -55,7 +55,6 @@ Scores from 0 to 10 are my own, from comparing with the photos. A dash means tha
 
 ## Checks
 
-- `houses` 3/4 at 20:12 UTC: the 22 spots it names are all in other parts. `visit` 12/12 in the same run. After it came eight more pages, no more hand-made parts.
-- `free` 12/12 before the last 250 pages.
-- Full sweep for places nobody gets out of, with everything built by hand here except the door and awning at 1035 N Western, also before the last 250 pages: 20 places, none in this part. Of 79,528 spots in gaps between houses all have a way out.
-- On the state handed in: `tsc` clean, `book` 4/4, `fronts` 9/9.
+- On the state handed in: `tsc` clean, `book` 4/4, `fronts` 9/9, `free` 12/12. `houses` 3/4: the 22 spots it names are all in other parts.
+- `visit` 12/12 before the last eight pages.
+- Full sweep for places nobody gets out of, before the last 250 pages and before the door and awning at 1035 N Western: 20 places, none in this part. Of 79,528 spots in gaps between houses all have a way out.
