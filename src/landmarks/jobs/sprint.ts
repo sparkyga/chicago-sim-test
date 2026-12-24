@@ -67,7 +67,7 @@ export function sprint(g: Game) {
     if (R.current?.id === ID) R.stop();
     let t = 0, off = 0, lost = 0, prev: [number, number] = [g.player.x, g.player.z];
     const first = !g.quests.has(ID);
-    if (!R.start({ id: ID, name: NAME, tick(dt): Status | null {
+    if (!R.start({ id: ID, name: NAME, music: 'race', tick(dt): Status | null {
       const P = g.player, now: [number, number] = [P.x, P.z], on = g.garage.riding && g.garage.def!.id === 'bike', q = ROUTE.near(P.x, P.z), togo = ROUTE.length - q.s;
       t += dt;
       if (q.s > ROUTE.length - 40 && crossed(prev, now, END[0], END[1], IN, HALF + 3.5) === 1) {

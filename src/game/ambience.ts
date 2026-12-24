@@ -64,20 +64,27 @@ export class Ambience {
 
   /** What lies around, from the map of surfaces. */
   private sense(x: number, z: number) {
-    const W = this.g.world, t = this.g.stage.conditions.time;
-    let lake = 1e9, street = 0, fast = 0, green = 0, w = 0;
+    const t = this.g.stage.conditions.time, { lake, street, fast, green } = this.around(x, z);
+    this.to = { lake, street, fast, green };
+    this.hour = chicagoHour(t);
+    this.month = t.getUTCMonth() + 1;
+  }
+
+  /** Nearness of the open lake and of the river, share of streets, expressway, green and parks, all 0 to 1. The lawns of houses are green but no park. */
+  around(x: number, z: number) {
+    const W = this.g.world;
+    let lake = 1e9, river = 1e9, street = 0, fast = 0, green = 0, lawn = 0, w = 0;
     if (W.classAt(x, z) === C.LAKE && W.open(x, z) > 0.35) lake = 0;
     RINGS.forEach((r, j) => {
       for (let i = 0; i < AROUND; i++) {
         const a = ((i + j * 0.37) / AROUND) * Math.PI * 2, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r, c = W.classAt(px, pz), v = 1 / (1 + r / 60);
         if (c === C.LAKE && r < lake && W.open(px, pz) > 0.35) lake = r;
+        if (c === C.RIVER && r < river) river = r;
         w += v;
-        if (c === C.STREET || c === C.PAINT_WHITE || c === C.PAINT_YELLOW) street += v; else if (c === C.HIGHWAY) fast += v; else if (GREEN.has(c)) green += v;
+        if (c === C.STREET || c === C.PAINT_WHITE || c === C.PAINT_YELLOW) street += v; else if (c === C.HIGHWAY) fast += v; else if (GREEN.has(c)) { green += v; if (c === C.LAWN) lawn += v; }
       }
     });
-    this.to = { lake: Math.max(0, 1 - lake / 250), street: Math.min(1, (street / w) * 2.6), fast: Math.min(1, (fast / w) * 3), green: Math.min(1, (green / w) * 1.5) };
-    this.hour = chicagoHour(t);
-    this.month = t.getUTCMonth() + 1;
+    return { lake: Math.max(0, 1 - lake / 250), river: Math.max(0, 1 - river / 160), street: Math.min(1, (street / w) * 2.6), fast: Math.min(1, (fast / w) * 3), green: Math.min(1, (green / w) * 1.5), park: Math.min(1, ((green - lawn) / w) * 1.8) };
   }
 
   /** A few notes from somewhere nearby. */

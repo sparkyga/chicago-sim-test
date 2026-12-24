@@ -25,6 +25,8 @@ export interface Run {
   id: string; name: string;
   /** One frame. Give what to show, or null once it is over. */
   tick(dt: number): Status | null;
+  /** What the soundtrack should make of it. Against the clock it is a race. */
+  music?: 'race';
   /** Clean up, whatever ended it. */
   over?(): void;
 }
@@ -53,6 +55,7 @@ export class Runner {
     b.addEventListener('touchend', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
     g.hud.mid.insertBefore(this.root, g.hud.mid.lastElementChild);
     g.each.push((dt) => this.update(dt));
+    g.music.ask.push(() => this.current?.music);
   }
 
   /** Begin. During the tutorial only if the player asked for it, which ends the tutorial. */
