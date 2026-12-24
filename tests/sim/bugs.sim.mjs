@@ -19,6 +19,17 @@ const news = () => s.said.splice(0).join(' | ');
 }
 await pause();
 
+// With a wall at the back or at the shoulder the camera in third person stays out of the wall, and far enough from it that the picture is not cut open.
+{
+  const spots = [[-401.976, -1550.043], [-449.984, -1596.902], [-416.227, -1572.139]], C = stage.camera.position, bad = []; let n = 0;
+  await s.go(-426, -1578);
+  for (const [x, z] of spots) for (let i = 0; i < 16; i++) for (const pitch of [-0.3, 0.2]) {
+    game.arrive(x, z, i * 0.3927); Object.assign(P, { x, z, pitch }); s.run(0.4, () => { P.yaw = i * 0.3927; P.pitch = pitch; }, 1 / 30); n++;
+    if (W.collision.tight(C.x, C.z, C.y - 0.05, C.y + 0.05, 0.08)) bad.push(`${x.toFixed(0)},${z.toFixed(0)} looking ${i}`);
+  }
+  t.ok(!bad.length, `beside a wall the camera stays out of it in ${n - bad.length} of ${n} views${bad.length ? ` (${bad.slice(0, 5).join('; ')})` : ''}`);
+}
+
 // Saves with one to four things broken anywhere in them: the journal, the quests, the figure and the garage take what is left.
 // A vehicle that this version does not know kept the start card at "Loading map" for ever.
 {
