@@ -57,7 +57,11 @@ All three limits are met and none was raised: 217,222 at bat (limit 220,000), 26
 
 ## Poster of Extra wanted
 
-The 4 s are the shaders of the little stage, made by the processor. A browser that makes them in the background waits for them without standing still. The rest was one piece of work of about half a second here and is now done in several, with pictures of the city in between. Not timed in a real browser with a graphics chip.
+The critic of the quests saw the tab die after every full showing, when this poster was painted. That message reached me five minutes before the last push, so **I have neither repeated the crash nor looked for what holds the memory during the film** (1.1 to 1.7 GB there). What the code says: one stage and one set of targets (640 x 480) for the whole show, let go when the player is more than 120 m from the door, not when they get up.
+
+The poster no longer has a still out of the film: rays, a red half circle and the letters, painted on a canvas. No stage, no shader, no reading back, so that step cannot fail in this way any more. It is a commit of its own, if the still is wanted back. Looked at in a picture of the canvas, not in the lobby.
+
+The lamps and rows of the ride "flag": not checked whether all of it is gone afterwards.
 
 ## Tests
 
@@ -67,7 +71,7 @@ Browser:
 - Only before the first merge: skyline 8, places 5, stream 4, trains-clear 3, trains-cost 3. extra 11 of 11 ran right after it, on a server that may still have served some old files.
 - map 19 of 21: "legend on osm", the legend lies over the map credit in small windows. Not looked into whether it is older than my change to the tiles, which touches no layout.
 
-Headless, **not the full set**: 30 of 153 suites ran, on states between 14:35 and 15:35. The rest was stopped, because the machine ran out of memory beside the browsers. Green: forgets, stations (red at first with 27.9 ms on a busy machine, 6 of 6 on a quiet one), extra, freed, ballpark, hall, halls, batting, derby, beyond, zoogrounds, zero, barber, grounds, angling, made, kit, art, parks, lakeview, bottle, zoo, fronts, zoo-walls, courts, saves, seats, oldsaves. The full set should run once more before the release.
+Headless, **not the full set**: 31 of 153 suites ran, on states between 14:35 and 15:35. The rest was stopped, because the machine ran out of memory beside the browsers. Green: extraday (one check looked for "laboratory", the line says "lab" since the words were gone over; the check now asks for the new line), forgets, stations (red at first with 27.9 ms on a busy machine, 6 of 6 on a quiet one), extra, freed, ballpark, hall, halls, batting, derby, beyond, zoogrounds, zero, barber, grounds, angling, made, kit, art, parks, lakeview, bottle, zoo, fronts, zoo-walls, courts, saves, seats, oldsaves. The full set should run once more before the release.
 
 - `riders` wobbles: "nobody jumps" (somebody lands on a bench 3.4 to 3.8 m away) and "hands stay at the pole" fail now and then, on the common branch without my work as well. It depends on how busy the machine is, not on this branch. Not mended.
 - `soak`: 3 of 3 on a quiet machine; red once on a busy one, because it counts how many places it gets to in 45 seconds.
