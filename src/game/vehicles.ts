@@ -109,6 +109,8 @@ export class Vehicle {
   readonly hull: Hull | null;
   /** Held in its place, with the engine running: the grid of a race. */
   hold = false;
+  /** Somebody else drives: a race after the finish, a bot, a film. */
+  auto: Drive | null = null;
   /** Time that has not made a whole step yet, and how far the hull is shown ahead of its last step for it. */
   private rest = 0;
   private ahead: [number, number, number] = [0, 0, 0];
@@ -135,6 +137,12 @@ export class Vehicle {
   }
   /** Start the count of steps here, so that the green light of a race falls on one. */
   sync() { this.rest = 0; }
+  /** A shove forward, in m/s. */
+  push(dv: number) { this.vx -= Math.sin(this.yaw) * dv; this.vz -= Math.cos(this.yaw) * dv; this.speed += dv; }
+  /** A burst from the engine: 1 for a clean start. */
+  kick(k: number) { if (this.hull) this.hull.kick(k); else this.push(4 * k); }
+  /** Lose speed by running into something soft. */
+  slow(k: number) { this.vx *= k; this.vz *= k; this.speed *= k; }
 
   /** Could this vehicle stand here without touching anything? */
   fits(x: number, z: number, yaw: number, y0?: number): number | null {
@@ -166,6 +174,7 @@ export class Vehicle {
 
   update(dt: number, q: Drive) {
     if (!(dt > 0)) return; // two frames can share one timestamp
+    if (this.auto) q = this.auto;
     this.t += dt;
     this.age += dt;
     this.capped = false;

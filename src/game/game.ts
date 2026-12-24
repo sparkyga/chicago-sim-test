@@ -31,6 +31,7 @@ import { Garage } from './garage';
 import { Locals } from './locals';
 import { KEYS, Progress } from './progress';
 import { Quests } from './quests';
+import { Races } from './race';
 import { Sites } from './sites';
 import { Tutorial } from './tutorial';
 import { VEHICLES, type Def } from './vehicles';
@@ -63,6 +64,8 @@ export interface Act {
   cancel?: () => void;
   /** Calling a vehicle simply ends it. */
   easy?: boolean;
+  /** Walking and driving go on as usual, and `update` runs after them: a race. */
+  drives?: boolean;
 }
 
 /** Everything that happens in the world each frame. */
@@ -83,6 +86,8 @@ export class Game {
   readonly ambience: Ambience;
   /** People who will talk. */
   readonly locals: Locals;
+  /** Courses, records and ghosts. */
+  readonly races: Races;
   readonly beacon = new Beacon();
   /** Lit interiors of hand-built places. */
   readonly rooms = new Rooms();
@@ -118,7 +123,7 @@ export class Game {
   studio: number | null = null;
   /** Neighborhoods and places visited when the quests about them were last looked at. */
   private seen = -1;
-  private landing: { x: number; z: number; yaw: number | null; face: [number, number] | null; along: [number, number] | null; boat: boolean } | null = null;
+  private landing: { x: number; z: number; yaw: number | null; face: [number, number] | null; along: [number, number] | null; then: (() => void) | null } | null = null;
   private clock = 0;
   private trip = 0;
   private lastAt: [number, number] = [0, 0];
@@ -151,6 +156,7 @@ export class Game {
     this.ambience = new Ambience(this);
     this.progress.quiet = () => this.tutorial.running;
     this.locals = new Locals(this);
+    this.races = new Races(this);
     this.wheel.onPick = (i) => { this.wheel.close(); this.gesture(i); };
     this.question.onPick = (i) => this.answer(i);
     this.applySettings();
@@ -180,14 +186,14 @@ export class Game {
   get stuck(): string | null { return this.act?.why ?? null; }
 
   /** Teleport. The world freezes behind a veil until the ground there has loaded. */
-  goTo(x: number, z: number, o: { yaw?: number; face?: [number, number]; /** Land on the sidewalk of a street that runs this way. */ along?: [number, number] } = {}) {
+  goTo(x: number, z: number, o: { yaw?: number; face?: [number, number]; /** Land on the sidewalk of a street that runs this way. */ along?: [number, number]; /** Runs on arrival. */ then?: () => void } = {}) {
     this.leaveAct();
     if (!this.garage.parkedBy(x, z)) this.garage.forget();
     const P = this.player, W = this.world;
     [P.x, P.z] = W.clampToPlay(x, z);
     P.vx = P.vy = P.vz = 0;
     P.autoRun = false;
-    this.landing = { x: P.x, z: P.z, yaw: o.yaw ?? null, face: o.face ?? null, along: o.along ?? null, boat: false };
+    this.landing = { x: P.x, z: P.z, yaw: o.yaw ?? null, face: o.face ?? null, along: o.along ?? null, then: o.then ?? null };
     this.settled = false;
     this.onVeil(true);
   }
@@ -218,7 +224,7 @@ export class Game {
     this.store.data.at = { x: Math.round(at[0]), z: Math.round(at[1]), yaw: Math.round(yaw * 100) / 100 };
     this.store.touch();
     audio.play('pop');
-    if (wet && W.surface(l.x, l.z).water && W.depth(l.x, l.z, W.surface(l.x, l.z).cls) > 1) this.garage.summon('boat');
+    if (l.then) l.then(); else if (wet && W.surface(l.x, l.z).water && W.depth(l.x, l.z, W.surface(l.x, l.z).cls) > 1) this.garage.summon('boat');
     this.onVeil(false);
   }
 
@@ -366,6 +372,7 @@ export class Game {
       for (let i = 0; i < a.n; i++) if (input.hit(`Digit${i + 1}`)) { input.eat(`Digit${i + 1}`); this.answer(i); break; }
       if (this.asking === a && (input.hit('Backspace') || Math.hypot(P.x - a.x, P.z - a.z) > 3)) { input.eat('Backspace'); this.answer(null); }
     }
+    this.races.keys(dt);
     this.emoting(dt, mx0, my0);
     KEYS.forEach(([k], i) => { if (input.hit(k)) { G.summon(VEHICLES[i].id); this.rig.cut(); } });
     if (this.pages()) return;
@@ -383,11 +390,12 @@ export class Game {
       G.leave();
     }
 
-    if (this.act) { this.act.update(dt); audio.loop('wind', 0, 1); } else {
-      G.update(dt, input, this.prompts, Math.hypot(...this.stage.conditions.wind));
+    if (this.act && !this.act.drives) { this.act.update(dt); audio.loop('wind', 0, 1); } else {
+      G.update(dt, input, this.prompts, this.races.on?.course.sea ?? (this.races.on ? 3 : Math.hypot(...this.stage.conditions.wind)));
       if (G.walking) P.update(dt, input);
       if (P.stuck) { P.stuck = false; hud.say(hud.how('Stuck? R takes you to open ground.', 'Stuck? Menu, then Get unstuck.'), 5); }
       G.steps(dt);
+      this.act?.update(dt);
     }
     audio.listen(P.x, P.z);
     this.ambience.update(dt);
@@ -457,12 +465,12 @@ export class Game {
     if (d < 8) return;
     this.lastAt = [P.x, P.z];
     if (d > 60) return;
-    const k = this.act ? 'rail' : this.garage.walking ? 'foot' : this.garage.flying ? 'air' : this.garage.def!.kind === 'water' ? 'water' : 'wheels', S = this.store.data;
-    if (this.act && this.act.why !== 'You are on a train') return;
+    const rail = this.act && !this.act.drives, k = rail ? 'rail' : this.garage.walking ? 'foot' : this.garage.flying ? 'air' : this.garage.def!.kind === 'water' ? 'water' : 'wheels', S = this.store.data;
+    if (rail && this.act!.why !== 'You are on a train') return;
     S.far[k] = (S.far[k] ?? 0) + d;
     this.trip += (d / 1000) * PER_KM[k];
     if (this.trip >= 5) { const n = Math.floor(this.trip); this.trip -= n; this.progress.gain(n); }
-    if (!this.act) S.at = { x: Math.round(P.x), z: Math.round(P.z), yaw: Math.round(P.yaw * 100) / 100 };
+    if (!rail) S.at = { x: Math.round(P.x), z: Math.round(P.z), yaw: Math.round(P.yaw * 100) / 100 };
     this.store.touch();
   }
 
@@ -486,7 +494,7 @@ export class Game {
     A.root.visible = true;
     if (this.studio !== null) A.whole();
     if (this.act && this.studio !== null) { R.position.set(P.x, P.y, P.z); R.rotation.set(0, P.yaw + Math.PI / 2, 0); A.update(dt, 'stand', 0); return; } // to change clothes one stands up
-    if (this.act) { if (this.act.pose) this.act.pose(dt); else A.root.visible = false; return; }
+    if (this.act && !this.act.drives) { if (this.act.pose) this.act.pose(dt); else A.root.visible = false; return; }
     if (v && !pack) {
       const seat = v.riderPose();
       A.root.visible = !!seat && v.age > 0.1;
@@ -568,7 +576,7 @@ export class Game {
 
   private status() {
     const { garage: G, player: P, hud, act } = this, v = G.riding && !act ? G.current! : null;
-    if (act) { hud.setRide(act.title || act.keys ? { name: act.title ?? '', note: act.note, keys: act.keys ?? [] } : null); this.onKeys(act.keys ?? [], ''); return; }
+    if (act) { hud.setRide(act.title || act.keys ? { name: act.title ?? '', note: act.note, keys: act.keys ?? [], ...(act.drives ? { speed: Math.hypot(P.vx, P.vz) * MPH } : {}) } : null); this.onKeys(act.keys ?? [], ''); return; }
     if (!v) { hud.setRide(null); this.onKeys(P.swimming ? [VIEW] : [key('Space', 'Space', 'Jump'), VIEW], P.swimming ? '' : 'Run'); return; }
     const d = v.def, air = d.kind === 'air' || d.kind === 'pack', keys: Key[] = [];
     if (air) keys.push(key('Space', 'Space', 'Up'), key('KeyC', 'C', 'Down')); else if (d.jump) keys.push(key('Space', 'Space', 'Hop')); else if (d.kind === 'ground') keys.push(key('Space', 'Space', 'Brake'));

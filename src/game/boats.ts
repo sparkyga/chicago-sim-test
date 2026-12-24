@@ -11,6 +11,7 @@ export class Hull {
 
   /** Back to rest, after being put somewhere. */
   still() { this.tilt = 0; }
+  kick(k: number) { this.v.push(4 * k); }
 
   /** Throttle, rudder and grip: sets vx, vz and yaw. */
   drive(h: number, q: Drive) {
