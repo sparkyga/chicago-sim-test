@@ -45,7 +45,7 @@ function home(c: CanvasRenderingContext2D, k: number, row: number) {
 export class Panes {
   private mesh: THREE.InstancedMesh | null = null; private row!: THREE.InstancedBufferAttribute;
   private seen = new Float32Array(AT.length); private clock = 0;
-  constructor(private g: Game) {}
+  constructor(private g: Game, private root: THREE.Group) {}
 
   private make() {
     const map = paint(KINDS * CW, ROWS * CH, (c) => { for (let k = 0; k < KINDS; k++) for (let r = 0; r < ROWS; r++) { c.save(); c.translate(k * CW, r * CH); c.beginPath(); c.rect(0, 0, CW, CH); c.clip(); home(c, k, r); c.restore(); } });
@@ -59,7 +59,7 @@ export class Panes {
     this.row = new THREE.InstancedBufferAttribute(new Float32Array(AT.length * 2), 2); this.row.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('who', this.row);
     const mat = lambert({ name: 'flatcar-panes', vHead: 'attribute vec2 who; varying float vIn;', vBegin: `vIn = step(0.045, position.x) * step(position.x, 0.055) * step(0.5, normal.x);\nvMapUv = (vec2(who.x, ${ROWS - 1}.0 - who.y) + uv) / vec2(${KINDS}.0, ${ROWS}.0);`, fHead: 'varying float vIn;', color: 'glow = diffuseColor.rgb * vIn * (0.06 + 0.5 * uNight);' }, { map }), m = (this.mesh = new THREE.InstancedMesh(geo, mat, AT.length)), M = new THREE.Matrix4();
     AT.forEach(([x, y, z, a], i) => { m.setMatrixAt(i, M.makeRotationY(a).setPosition(x, y, z)); this.row.setXY(i, (i * 5 + (i >> 3)) % KINDS, 0); });
-    m.frustumCulled = false; m.receiveShadow = true; m.name = 'flatcar-panes'; this.g.stage.scene.add(m);
+    m.frustumCulled = false; m.receiveShadow = true; m.name = 'flatcar-panes'; this.root.add(m);
     return m;
   }
 

@@ -50,7 +50,7 @@ export class Flatcar {
 
   constructor(private g: Game, private fleet: Fleet, private stations: Station[], private ride: Ride, private crowd: Crowd) {
     const l = fleet.lines[ROUTE], self = this;
-    this.panes = new Panes(g);
+    this.panes = new Panes(g, fleet.root);
     this.s = { g, fleet, tr: null!, q: { x: 0, y: 0, z: 0, a: 0, p: 0 }, m: new THREE.Matrix4(), curve: 0, push: 0, halt: null, last: '', next: '', since: 0, until: 0, stood: -1, gone: -999, trip: null, me: { x: 0, y: -99, z: 0 }, out: 0, sit: (n) => ride.take(n) };
     this.clock();
     // By the hour at which it left: whoever sees it, sees it to the end of its run.
@@ -191,12 +191,12 @@ export class Flatcar {
     const { g } = this, month = MONTHS[this.month](g), group = new THREE.Group(), gates = new Gates(), bulbs = new Bulbs([...strings(), ...(month.bulbs ?? [])]);
     bulbs.tones(month.tones); bulbs.u.uWave.value = month.wave ?? 0.35;
     group.name = 'flatcar'; group.matrixAutoUpdate = false; group.add(rides(deck(month.hole)), gates.mesh, bulbs.points, month.root);
-    g.stage.scene.add(group, month.world);
+    this.fleet.root.add(group, month.world);
     return { month, group, gates, bulbs };
   }
   private drop() {
     const r = this.rig; if (!r) return; this.rig = null; this.key = -1;
-    this.g.stage.scene.remove(r.group, r.month.world); r.month.dispose(); r.bulbs.dispose(); this.crowd.hail = null; this.room.level = 0; this.room.x = 1e6;
+    this.fleet.root.remove(r.group, r.month.world); r.month.dispose(); r.bulbs.dispose(); this.crowd.hail = null; this.room.level = 0; this.room.x = 1e6;
     r.group.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); if ((o.material as THREE.Material).userData.own) { (o.material as THREE.MeshLambertMaterial).map?.dispose(); (o.material as THREE.Material).dispose(); } if (o instanceof THREE.InstancedMesh) o.dispose(); } });
   }
 
@@ -206,7 +206,7 @@ export class Flatcar {
     for (const tr of this.fleet.list) {
       if (tr.flat < 0 || (tr === near && this.rig && tr.near < NEAR + 90) || i > 1) continue;
       const s = Fleet.carAt(tr, tr.flat); if (s < tr.line.from || s > tr.line.till) continue;
-      const f = (this.far[i] ??= slab(this.g)), end = tr.line.halts[tr.line.halts.length - 1]; i++;
+      const f = (this.far[i] ??= slab(this.fleet)), end = tr.line.halts[tr.line.halts.length - 1]; i++;
       tr.line.car(s, Q); matrix(f.root.matrix.elements, 0, Q, 0); f.root.matrixWorldNeedsUpdate = true; f.root.visible = true;
       f.bulbs.tones(this.rig?.month.tones ?? TONES); f.bulbs.u.uH.value = this.g.stage.renderer.domElement.height || 800; f.bulbs.u.uOut.value = Math.max(0, Math.min(1.02, (tr.t - end.from - 3.5) / DARK));
     }
@@ -222,10 +222,10 @@ export class Flatcar {
 }
 const Q: Pose = { x: 0, y: 0, z: 0, a: 0, p: 0 }, TONES = [0xffc46a, 0xffc46a, 0xffb050, 0xffc46a, 0xffd48a];
 
-function slab(g: Game) {
+function slab(fleet: Fleet) {
   const S = new Shape(), root = new THREE.Group(), l: Bulb[] = strings().filter((_, i) => i % 2 === 0), bulbs = new Bulbs(l);
   S.box(0, FLOOR - 0.05, 0, 14.2, 0.2, 2.7, 0x4a3b2c); S.box(0, 0.66, 0, 13.2, 0.5, 2, 0x2d3133, 0, 't');
   const m = new THREE.Mesh(geometry(S.done()), RIDES); m.frustumCulled = false;
-  root.matrixAutoUpdate = false; root.add(m, bulbs.points); root.name = 'flatcar-far'; g.stage.scene.add(root);
+  root.matrixAutoUpdate = false; root.add(m, bulbs.points); root.name = 'flatcar-far'; fleet.root.add(root);
   return { root, bulbs };
 }

@@ -16,6 +16,6 @@ export const meet = async (h, after = 2) => {
   const c = Math.cos(q.a), n = Math.sin(q.a), z = 2.2 * tr.side; P.x = q.x + 3.55 * c + z * n; P.z = q.z - 3.55 * n + z * c; P.y = q.y + 1.12; P.vx = P.vy = P.vz = 0; P.yaw = q.a - Math.PI / 2 + (Math.PI / 2) * tr.side; g.prompts.only = null;
   s.run(0.1, undefined, dt); return tr;
 };
-export const ride = (sec) => s.run(sec, undefined, dt), left = () => { const w = flat.now.rig?.month.world, b = g.stage.scene.children.filter((o) => o.name === 'flatcar').length; return { b, w: !!w }; };
+export const ride = (sec) => s.run(sec, undefined, dt), left = () => { const w = flat.now.rig?.month.world, b = T.fleet.root.children.filter((o) => o.name === 'flatcar').length; return { b, w: !!w }; };
 export const onPlat = (id) => { const S = st(id), [x, z] = S.local(P.x, P.z), q = S.on(x, z); return !!q && Math.abs(P.y - S.height(q, x, z)) < 0.1; };
 
