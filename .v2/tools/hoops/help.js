@@ -4,7 +4,7 @@ Object.assign(window, {
   P: sim.player,
   part(id, k) { for (const m of sim.game.sites.live.get(`courts:${id}`)?.root.children ?? []) if (m.userData[k]) return m.userData[k]; return null; },
   /** Go to a court, by its group. `i` picks one of several. */
-  async go(id, i = 0) { const [x, z] = AT[id]; await sim.teleport(x, z, 0); sim.advance(0.3, 1 / 30); window.ID = id; window.H = part(id, 'hoops'); window.Y = part(id, 'yard'); window.I = i; window.C = Y.courts[i]; window.B = Y.balls[i]; },
+  async go(id, i = 0) { const [x, z] = AT[id]; await sim.teleport(x, z, 0); sim.advance(0.3, 1 / 30); window.ID = id; window.H = part(id, 'hoops'); window.Y = part(id, 'yard'); window.I = i; window.C = Y.courts[i]; window.B = Y.balls[i]; window.K = part(id, 'corner'); },
   stand(x, z, yaw = 0, pitch = 0) { P.x = x; P.z = z; P.y = sim.world.floor(x, z, C.y(0, 0) + 1).y; P.eyeY = P.y + 1.66; P.vx = P.vy = P.vz = 0; P.yaw = yaw; P.pitch = pitch; },
   key(k, s = 1 / 60) { sim.input.set(k, true); sim.advance(s, 1 / 60); sim.input.set(k, false); },
   run(s) { sim.advance(s, 1 / 60); },
@@ -19,5 +19,7 @@ Object.assign(window, {
   press(s) { sim.input.set('Space', true); run(s); }, up(s = 0) { sim.input.set('Space', false); if (s) run(s); },
   /** The ball back in the hands, wherever it is. */
   again() { up(); for (let i = 0; i < 400 && H.state !== 'hands'; i++) { if (i > 90) stand(H.ball.x, H.ball.z); run(1 / 30); } },
+  /** Five crates: begin and play so many balls with a good hand; stops `s` seconds into the next one. */
+  crates(n = 0, s = 0) { if (!K.crates || H.round !== K.crates) K.play(); for (let i = 0; i < 6000 && K.crates.phase !== 'card' && !(K.crates.n >= n && K.crates.phase === 'hands'); i++) { sim.input.set('Space', K.crates.phase !== 'tones' && (H.state === 'hands' || (H.state === 'load' && H.move.t < 0.69))); run(1 / 60); } sim.input.set('Space', false); if (s) run(s); },
   look(yaw, pitch) { P.yaw = yaw; if (pitch !== undefined) P.pitch = pitch; sim.game.rig.cut(); run(0.1); },
 });
