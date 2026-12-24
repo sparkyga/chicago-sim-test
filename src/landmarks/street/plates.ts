@@ -11,7 +11,6 @@ export function pave(g: Game, net: Net) {
   let mat: THREE.Material | null = null;
   net.plates.forEach((p, k) => {
     const n = p.y.length, mx = (p.x[0] + p.x[n * 2 - 1]) / 2, mz = (p.z[0] + p.z[n * 2 - 1]) / 2;
-    if (g.world.paved(mx, mz)) return; // a bridge with an approach of its own
     g.sites.add({ id: `plate${k}`, x: mx, z: mz, r: 'chunk', build: () => {
       const pos: number[] = [], cls: number[] = [], nrm: number[] = [], F = new Floors(), road = p.fast ? C.HIGHWAY : C.STREET, side = p.fast ? 0.6 : 3, low = 9;
       const quad = (a: number[], b: number[], c: number[], d: number[], k: number) => {

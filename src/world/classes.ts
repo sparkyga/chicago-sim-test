@@ -28,7 +28,8 @@ export const PALETTE: number[] = (() => {
 })();
 
 export const CURB_H = 0.12;
-const LOW = new Set<number>([C.STREET, C.HIGHWAY, C.PAINT_WHITE, C.PAINT_YELLOW, C.PAINT_GREEN]);
+/** On the ground, wall is the steep end of a road under a bridge: no higher than the road, or it would stick out of it. */
+const LOW = new Set<number>([C.STREET, C.HIGHWAY, C.PAINT_WHITE, C.PAINT_YELLOW, C.PAINT_GREEN, C.WALL]);
 /** Height of each class above the terrain grid. */
 export const RAISE = new Float32Array(256);
 for (let i = 0; i < 256; i++) RAISE[i] = LOW.has(i) ? 0 : CURB_H;

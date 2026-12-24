@@ -13,12 +13,9 @@ const G = M.STEEL, CUT = M.CONCRETE, Q = Math.PI / 2;
 
 /** A street over the water: its middle line from `a` to `b`, the height of the roadway at metres from `a`, how far the roadway reaches
  *  to the left (negative) and right of the line, and where the railings stand. In its frame x runs from `a` to `b`, z to the right,
- *  and y is the height above the lake. `deck` says where the slab is whole from side to side. `ends` are cross-sections of the
- *  street before and after it, from the slab outwards: [along, outer left, left curb, right curb, outer right]. `span` is how
- *  far loose strips of it reach, if further than that. */
-export interface Way { a: XZ; b: XZ; y: XZ[]; road: XZ; edge: XZ; deck?: XZ; ends?: [number[][], number[][]]; lines?: Line[]; span?: XZ }
-/** A line on the road through points [along, across]. `turn` is a yellow line with a dashed one beside it, `gap` metres to the right. */
-export interface Line { at: XZ[]; kind: 'double' | 'turn' | 'solid' | 'dash'; gap?: number }
+ *  and y is the height above the lake. `deck` says where the slab is whole from side to side, `span` how far strips of it reach, if
+ *  further than that. The streets on both sides, their curbs and their lines come from the map. */
+export interface Way { a: XZ; b: XZ; y: XZ[]; road: XZ; edge: XZ; deck?: XZ; span?: XZ }
 export const long = (w: Way) => Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]);
 export const turn = (w: Way) => Math.atan2(w.a[1] - w.b[1], w.b[0] - w.a[0]);
 /** Height of the roadway at a distance from `a`. */
@@ -29,18 +26,12 @@ export const over = (k: Kit, w: Way) => k.at(w.a[0], w.a[1], turn(w), 0);
 /** The same frame for what shows from far away. */
 export const aim = (S: Shape, w: Way) => S.at(w.a[0], 0, w.a[1], turn(w));
 
-/** How far the approaches lap over the slab, whose ends are not cut square. */
-const LAP = 3;
-/** Take over the look of a crossing: its slab follows the profile, and its posts, lamps, railings and painted lines are left to the module, as is
- *  the road that leads up to it. */
-export function claim(g: Game, w: Way, o: { to?: number; side?: number; level?: boolean } = {}) {
-  const [d0, d1] = w.deck ?? [0, long(w)], [e0, e1] = w.span ?? [0, long(w)], { to = e1 + 5, side = 1.6, level = true } = o, [l, r] = [w.edge[0] - side, w.edge[1] + side], ring = [spot(w, e0 - 5, l), spot(w, to, l), spot(w, to, r), spot(w, e0 - 5, r)];
-  g.world.clearing(ring, { trees: false, cars: false, rails: true });
-  if (level) g.world.level(ring, [w.a[0], w.a[1], w.b[0], w.b[1]], w.y);
-  w.ends?.forEach((E, i) => {
-    const t = i ? 1 : -1, s0 = i ? d1 : d0, cut = (S: number[][], y: number) => { const ring = (l: number, r: number, d: number) => [...S.map((c) => spot(w, c[0], c[l] + d)), ...[...S].reverse().map((c) => spot(w, c[0], c[r] - d))]; g.world.clearing(ring(2, 3, 0.12), { trees: false, raised: y }); g.world.clearing(ring(1, 4, 0), { trees: false, furniture: false, cars: false, raised: y, beside: true }); }, X = (s: number) => [s, w.edge[0], ...w.road, w.edge[1]];
-    cut([X(s0 - t * LAP), X(s0 - t * 0.5), ...E], -99); cut([X(s0 - t * 11), X(s0 - t * LAP)], Math.min(top(w, s0), top(w, s0 - t * 11)) - 1.1); // over the bank only what comes through the slab
-  });
+/** Take over the look of a crossing: its slab follows the profile, and its posts, lamps and railings are left to the module. The slab keeps its own
+ *  height where it meets the street, unless the profile says `join`. `to`: railings beyond that stay as the map draws them. */
+export function claim(g: Game, w: Way, o: { to?: number; side?: number; join?: boolean } = {}) {
+  const [d0, d1] = w.deck ?? [0, long(w)], [e0, e1] = w.span ?? [d0, d1], { to = e1 + 5, side = 1.6, join = false } = o, [l, r] = [w.edge[0] - side, w.edge[1] + side], ring = (s0: number, s1: number) => [spot(w, s0, l), spot(w, s1, l), spot(w, s1, r), spot(w, s0, r)];
+  g.world.clearing(ring(e0 - 5, to), { trees: false, cars: false, rails: true });
+  g.world.level(join ? ring(e0 - 2, e1 + 2) : ring(d0 + 3, d1 - 3), [w.a[0], w.a[1], w.b[0], w.b[1]], w.y);
 }
 
 // ------------------------------------------------------------- steel ----
@@ -265,53 +256,18 @@ export function paving(k: Kit) {
   };
   return { quad, done };
 }
-const at = (P: number[][], s: number, j: number) => { let i = 0; const up = P[P.length - 1][0] > P[0][0] ? 1 : -1; while (i < P.length - 2 && (P[i + 1][0] - s) * up < 0) i++; const [a, b] = [P[i], P[i + 1] ?? P[i]], f = Math.min(1, Math.max(0, (s - a[0]) / (b[0] - a[0] || 1))); return a[j] + (b[j] - a[j]) * f; };
-
-/** The road and its painted lines, from street to street. Beside the slabs the survey has gaps, loose curbs and strips of lawn: at each end lies one even
- *  piece that starts at the slab and widens or narrows until it meets the street's own curbs. Walls close it towards the river. */
-export function pave(k: Kit, w: Way, guard: Rail = parapet(0xc6bda9, 0.85)) {
-  const W = k.g.world, P = paving(k), L = paving(k), [d0, d1] = w.deck ?? [0, long(w)], ground = (s: number, o: number) => { const [x, z] = spot(w, s, o); k.look(x, z); const f = W.surface(x, z); return f.water ? -1 : f.y; }, bare = (s: number, o: number) => { const [x, z] = spot(w, s, o), f = W.surface(x, z); return f.water ? -1 : f.y - RAISE[f.cls]; };
-  const COL = [0, 0.16, 0.33, 0.5, 0.67, 0.84, 1], top3 = (s: number, o: number, y: number) => { const [x, z] = spot(w, s, o); return [x, y, z]; };
-  const solid = k.at(k.x, k.z, 0, 0), shut = (a: number[], b: number[], y0: number, y1: number) => { if (y1 > y0 + 0.5) solid.fence(a[0] - k.x, a[2] - k.z, b[0] - k.x, b[2] - k.z, y0, y1); }; // one cannot walk into the bank under the road
-  const seen = edges(k, over(k, w), w), fenced = (s: number, o: number) => seen.some((L) => L.some(([a, b]) => Math.abs(a - s) < 0.8 && Math.abs(b - o) < 2.2));
-  const heights = (w.ends ?? []).map((E, i) => {
-    const t = i ? 1 : -1, s0 = i ? d1 : d0, S = [[s0 - t * LAP, w.edge[0], ...w.road, w.edge[1]], [s0, w.edge[0], ...w.road, w.edge[1]], ...E], end = S[S.length - 1][0], reach = Math.abs(end - S[0][0]), n = Math.max(3, Math.ceil(reach / 1.5)), sec = (s: number) => [1, 2, 3, 4].map((j) => at(S, s, j));
-    const [, lc, rc] = sec(end), road = COL.map((c) => bare(end, lc + (rc - lc) * c)).sort((a, b) => a - b), y1 = road[3], line = (s: number) => top(w, s) + (y1 - top(w, end)) * Math.max(0, (s - s0) / (end - s0));
-    // Level across, just above whatever lies there already. The last row takes the camber of the street.
-    let Y = Array.from({ length: n + 1 }, (_, i) => { const s = S[0][0] + t * reach * (i / n), [, a, b] = sec(s); let y = line(s); if (i && i < n) for (const d of [-0.6, 0, 0.6]) for (const c of COL) { const h = bare(s + d, a + (b - a) * c); if (h > y && h < line(s) + 0.3) y = h; } return y; });
-    for (let r = 0; r < 2; r++) Y = Y.map((y, i) => (i && i < n ? Math.max(y, (Y[i - 1] + Y[i + 1]) / 2) : y));
-    const rows = Y.map((y, i) => { const s = S[0][0] + t * reach * (i / n), [lo, a, b, ro] = sec(s), O = COL.map((c) => a + (b - a) * c), f = Math.max(0, (i - n + 3) / 3), H = O.map((o) => { const h = f ? bare(s, o) : y; return y + (h < y + 0.35 && h > y - 0.9 ? (i === n ? h - y : Math.min(0, h - y) * f) : 0) + 0.018; }); return { s, O, H, lo, ro, l: 0, r: 0 }; });
-    // Where another street joins from the side the road leans down to it, and the rows beside it halfway.
-    for (const [j, e, y] of [[0, -1, 'lo'], [6, 1, 'ro']] as const) {
-      const d = rows.map((r, i) => { const [x, z] = spot(w, r.s, r.O[j] + e * 0.8), q = W.surface(x, z), h = r.H[j] - q.y - 0.018; return i && Math.abs(r[y] - r.O[j]) < 0.4 && q.cls === C.STREET && h > 0 && h < 0.8 ? h : 0; });
-      rows.forEach((r, i) => { const h = Math.max(d[i], i && i < n ? Math.max(d[i - 1], d[i + 1]) / 2 : 0); [1, 0.6, 0.25].forEach((f, q) => (r.H[j - e * q] -= h * f)); });
-    }
-    rows.forEach((r, i) => { const side = (o: number, h: number) => (i === n ? Math.min(h + 0.25, Math.max(h - 1.4, ground(r.s, o))) : h + CURB_H); r.l = side(r.lo, r.H[0]); r.r = side(r.ro, r.H[6]); });
-    for (let i = 0; i < n; i++) {
-      const A = rows[i], B = rows[i + 1], p = (r: typeof A, j: number, up = 0) => top3(r.s, r.O[j], r.H[j] + up);
-      for (let j = 0; j < 6; j++) { P.quad(p(A, j), p(A, j + 1), p(B, j + 1), p(B, j), C.STREET); k.floors.quad(p(A, j), p(A, j + 1), p(B, j + 1), p(B, j), 0.35, C.STREET); }
-      for (const [j, o, y] of [[0, 'lo', 'l'], [6, 'ro', 'r']] as const) {
-        const e = j ? 1 : -1, walk = Math.abs(A[o] - A.O[j]) > 0.4 && Math.abs(B[o] - B.O[j]) > 0.4 ? 1 : 0, q = (r: typeof A) => (walk ? top3(r.s, r[o], r[y]) : p(r, j)), c = (r: typeof A, d: number, up: number) => top3(r.s, r.O[j] + e * d, r.H[j] + CURB_H + up);
-        if (walk) { P.quad(c(A, 0, 0), c(B, 0, 0), q(B), q(A), C.SIDEWALK); k.floors.quad(c(A, 0, 0), c(B, 0, 0), q(B), q(A), 0.35, C.SIDEWALK); P.quad(p(A, j), p(B, j), c(B, 0, 0), c(A, 0, 0), C.CURB, true); P.quad(c(A, 0, 0.006), c(B, 0, 0.006), c(B, 0.16, 0.006), c(A, 0.16, 0.006), C.CURB); }
-        const dn = (v: number[], s: number, o: number) => [v[0], Math.min(v[1] - 0.2, Math.max(-1.4, ground(s, o) - 0.7)), v[2]], u = q(A), v = q(B), oo = (r: typeof A) => (walk ? r[o] : r.O[j]) + e * 0.6, [a, b] = [dn(u, A.s, oo(A)), dn(v, B.s, oo(B))]; P.quad(a, b, v, u, C.WALL, true); if (Math.min(u[1] - a[1], v[1] - b[1]) > 1.4) shut(u, v, Math.min(a[1], b[1]), Math.min(u[1], v[1]) - 0.35);
-      }
-    }
-    // Where the ground falls away beside the walk, and no railing of the slab stands there, a parapet keeps people up.
-    for (const [o, y, e] of [['lo', 'l', -1], ['ro', 'r', 1]] as const) {
-      const low = (r: (typeof rows)[0]) => ground(r.s, r[o] + e * 1.5) < r[y] - 1.3 && !fenced(r.s, r[o] + e * 0.2) && (r.s - s0) * t >= 0, open = rows.map(low), at = (r: (typeof rows)[0]) => [r.s, r[y], r[o] - e * 0.14];
-      for (let i = 0; i < n; i++) { let j = i; while (j < n && open[j] && open[j + 1]) j++; if (Math.abs(rows[j].s - rows[i].s) > 3.2) { const p = over(k, w); for (let q = i; q < j; q++) { const [a, b] = [at(rows[q]), at(rows[q + 1])]; guard(p.draw, ...((t > 0 ? [a, b] : [b, a]) as [number[], number[]]), e, q === i); p.fence(a[0], a[2], b[0], b[2], Math.min(a[1], b[1]) - 0.6, Math.max(a[1], b[1]) + 0.95); } } i = j; } // no stumps
-    }
-    { const r = rows[0], q = (o: number, y: number) => top3(r.s, o, y), m = Array.from({ length: 5 }, (_, j) => r.lo + ((r.ro - r.lo) * j) / 4); for (let j = 0; j < 4; j++) { const g = (o: number) => Math.max(-1.4, Math.min(ground(r.s, o), ground(r.s - t, o)) - 0.7), h = r.H[0] - 0.3; const [a, b] = [q(m[j], Math.min(h, g(m[j]))), q(m[j + 1], Math.min(h, g(m[j + 1])))]; P.quad(a, b, q(m[j + 1], h), q(m[j], h), C.WALL, true); shut(a, b, Math.min(a[1], b[1]), h - 0.4); } } // the wall under the end of the slab
-    return { t, s0: S[0][0], end, reach, n, rows };
-  });
-  // Height of the road under a line: the approach, else the slab as it is drawn.
-  const road = (s: number, o: number) => {
-    for (const { t, s0, end, reach, n, rows } of heights) if ((s - s0) * t >= 0 && (end - s) * t >= 0) { const f = Math.min(n - 1e-6, (Math.abs(s - s0) / reach) * n), i = Math.floor(f), h = (r: (typeof rows)[0]) => { const c = Math.min(5.999, Math.max(0, ((o - r.O[0]) / (r.O[6] - r.O[0])) * 6)), j = Math.floor(c); return r.H[j] + (r.H[j + 1] - r.H[j]) * (c - j); }; return h(rows[i]) + (h(rows[i + 1]) - h(rows[i])) * (f - i); }
-    const [x, z] = spot(w, s, o), T = top(w, s); let y: number | undefined; W.chunkAt(x, z)?.decks?.each(x, z, (h) => { if (Math.abs(h - T) < 0.5 && !(h < y!)) y = h; }); const b = bare(s, o); return Math.max(y ?? T, Math.abs(b - T) < 0.3 ? b : -9);
-  };
-  for (const { at: V, kind, gap = 0.28 } of w.lines ?? []) for (const [d, dash] of kind === 'double' ? [[-0.15, 0], [0.15, 0]] : kind === 'turn' ? [[0, 0], [gap, 1]] : [[0, kind === 'dash' ? 1 : 0]]) {
-    const col = kind === 'double' || kind === 'turn' ? C.PAINT_YELLOW : C.PAINT_WHITE, [s0, s1] = [V[0][0], V[V.length - 1][0]], [on, all] = dash ? [3, 9] : [1.6, 1.6];
-    for (let s = s0; s < s1 - 0.05; s += all) { const e = Math.min(s1, s + on), v = (s: number, u: number) => { const o = at(V, s, 1) + d + u; return top3(s, o, road(s, o) + 0.008); }; if (dash) { const m = (s + e) / 2; L.quad(v(s, -0.06), v(s, 0.06), v(m, 0.06), v(m, -0.06), col); L.quad(v(m, -0.06), v(m, 0.06), v(e, 0.06), v(e, -0.06), col); } else L.quad(v(s, -0.06), v(s, 0.06), v(e, 0.06), v(e, -0.06), col); }
-  }
-  P.done(); L.done(true);
+/** A piece of roadway or sidewalk laid over the map's: from s0 to s1 along, o0 to o1 across. A sidewalk covers whatever ledges lie there, a slab and
+ *  the ground beside it, say, and one walks on it. */
+export function patch(k: Kit, w: Way, s0: number, s1: number, o0: number, o1: number, kind: number = C.STREET) {
+  const P = paving(k), n = Math.ceil((s1 - s0) / 0.7), m = Math.ceil((o1 - o0) / 0.7), walk = kind === C.SIDEWALK, at = (s: number, o: number) => { const [x, z] = spot(w, s, o); return skin(k, x, z, top(w, s)); };
+  const H = Array.from({ length: (n + 1) * (m + 1) }, (_, q) => { const i = Math.floor(q / (m + 1)), j = q % (m + 1), s = s0 + ((s1 - s0) * i) / n, o = o0 + ((o1 - o0) * j) / m; return walk && j ? Math.max(...[-0.6, 0, 0.6].flatMap((a) => [-0.6, 0, j < m ? 0.6 : 0].map((b) => at(s + a, o + b)))) : at(s, o); });
+  const v = (i: number, j: number) => { const [x, z] = spot(w, s0 + ((s1 - s0) * i) / n, o0 + ((o1 - o0) * j) / m); return [x, H[i * (m + 1) + j] + 0.012, z]; };
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const q = [v(i, j), v(i, j + 1), v(i + 1, j + 1), v(i + 1, j)] as const; P.quad(...q, kind); if (walk) k.floors.quad(...q, 0.3, kind); }
+  P.done();
+}
+/** White line on the roadway, `o` metres beside its middle. */
+export function stripe(k: Kit, w: Way, o: number, s0: number, s1: number) {
+  const L = paving(k), n = Math.ceil((s1 - s0) / 1.6), v = (s: number, u: number) => { const [x, z] = spot(w, s, o + u); return [x, skin(k, x, z, top(w, s)) + 0.008, z]; };
+  for (let i = 0; i < n; i++) { const a = s0 + ((s1 - s0) * i) / n, b = s0 + ((s1 - s0) * (i + 1)) / n; L.quad(v(a, -0.06), v(a, 0.06), v(b, 0.06), v(b, -0.06), C.PAINT_WHITE); }
+  L.done(true);
 }

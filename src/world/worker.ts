@@ -11,8 +11,8 @@ import { buildDecks, DeckGrid } from './decks';
 import { grow } from './build/grow';
 import { flush, land } from './landings';
 
-/** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors, 64 everything on a wall, 128 the look of railings on bridges, 256 painted lines and slivers of raised ground in a roadway, 512 what is drawn of slivers beside it. The last two only above `y` metres. 1024 makes lawn of bare earth, 2048 posts under canopies, 4096 yards and small plants (`PEN`), 8192 the blanket of snow, in a convex ring. */
-export interface Clearing { ring: Float32Array; what: number; y?: number }
+/** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors, 64 everything on a wall, 128 the look of railings on bridges, 256 raised scraps in a road, 1024 makes lawn of bare earth, 2048 posts under canopies, 4096 yards and small plants (`PEN`), 8192 the blanket of snow, in a convex ring. */
+export interface Clearing { ring: Float32Array; what: number }
 export interface NearJob { id: number; type: 'near'; url: string; size: number; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][]; /** Corrected rails: points in chunk metres with height, 1 where raised, and the way to move them. */ grade?: { path: number[][]; under: number }[]; /** Bridges to straighten: a ring, a line and the heights along it. */ level?: Straight[]; /** Greatest height of the ground at each point of its grid, in centimetres. */ cap?: Int16Array; /** Benches to turn: x, z, yaw. */ face?: number[][]; /** Ends of bridges to put right, in chunk metres. */ land?: number[][]; /** Docks that lie on the water: a line in chunk metres, how far around it, and their height. */ float?: number[][] }
 export interface Straight { ring: Float32Array; line: number[]; y: number[][] }
 export interface FarJob { id: number; type: 'far'; url: string }
@@ -27,7 +27,7 @@ const buffers = (o: unknown, out: Set<ArrayBuffer>) => {
 /** Drop trees, furniture and cars where a hand-built place stands. */
 function clear(a: Record<string, any>, rings: Clearing[], size: number) {
   const q = size / 65535;
-  for (const [bit, X, Z, names] of [[1, 'tx', 'ty', ['tx', 'ty', 'th', 'tr']], [2, 'px', 'py', ['px', 'py', 'pt', 'pa', 'pv']], [4, 'cx', 'cy', ['cx', 'cy', 'ca', 'cv']]] as const) {
+  for (const [bit, X, Z, names] of [[1, 'tx', 'ty', ['tx', 'ty', 'th', 'tr']], [2, 'px', 'py', ['px', 'py', 'pt', 'pa', 'pv', 'ph']], [4, 'cx', 'cy', ['cx', 'cy', 'ca', 'cv']]] as const) {
     const R = rings.filter((c) => c.what & bit), x = a[X], z = a[Z];
     if (!R.length || !x) continue;
     const keep: number[] = [];
@@ -50,14 +50,13 @@ function clear(a: Record<string, any>, rings: Clearing[], size: number) {
     }
     if (at(8, x / n, z / n)) a.bflag[b] |= 4;
   }
-  const P = rings.filter((c) => c.what & 768);
-  if (P.length) {
-    const H = new HeightGrid(a.hgt), hit = (x: number, z: number, bit = 768) => P.some((c) => c.what & bit && inRing(c.ring, x, z) && H.at(x, z) > c.y!), tri: number[] = [], curb: number[] = [];
-    const inside = Array.from({ length: a.gk.length }, (_, i) => { const x = a.gxy[i * 2] * q, z = a.gxy[i * 2 + 1] * q, k = a.gk[i]; return !isWater(k) && (RAISE[k] > 0 ? hit(x, z) : (k === C.PAINT_WHITE || k === C.PAINT_YELLOW) && hit(x, z, 256)); });
-    for (let i = 0; i < a.gi.length; i += 3) if (!inside[a.gi[i]] || !inside[a.gi[i + 1]] || !inside[a.gi[i + 2]]) tri.push(a.gi[i], a.gi[i + 1], a.gi[i + 2]);
-    for (let i = 0; i < a.sk.length; i += 6) if (isWater(a.sk[i + 5]) || !hit(((a.sk[i] + a.sk[i + 2]) / 2) * q, ((a.sk[i + 1] + a.sk[i + 3]) / 2) * q)) for (let j = 0; j < 6; j++) curb.push(a.sk[i + j]);
+  const S = rings.filter((c) => c.what & 256), on = (x: number, z: number) => S.some((c) => inRing(c.ring, x, z)), up = (v: number) => RAISE[a.gk[v]] > 0 && !isWater(a.gk[v]) && on(a.gxy[v * 2] * q, a.gxy[v * 2 + 1] * q);
+  if (S.length) {
+    const tri: number[] = [], curb: number[] = [];
+    for (let i = 0; i < a.gi.length; i += 3) if (!up(a.gi[i]) || !up(a.gi[i + 1]) || !up(a.gi[i + 2])) tri.push(a.gi[i], a.gi[i + 1], a.gi[i + 2]);
+    for (let i = 0; i < a.sk.length; i += 6) if (!on(a.sk[i] * q, a.sk[i + 1] * q) || !on(a.sk[i + 2] * q, a.sk[i + 3] * q)) curb.push(...a.sk.subarray(i, i + 6));
     a.gi = a.gi.constructor.from(tri); a.sk = a.sk.constructor.from(curb); a.cls = a.cls.slice();
-    for (const { ring, what } of P) if (what & 256) { const X = [...ring].filter((_, i) => !(i % 2)), Z = [...ring].filter((_, i) => i % 2), lo = (v: number[]) => Math.max(0, Math.floor(Math.min(...v) * 2)), hi = (v: number[]) => Math.min(size * 2 - 1, Math.ceil(Math.max(...v) * 2)); for (let j = lo(Z); j <= hi(Z); j++) for (let i = lo(X); i <= hi(X); i++) { const o = j * size * 2 + i; if (RAISE[a.cls[o]] > 0 && !isWater(a.cls[o]) && hit(i / 2 + 0.25, j / 2 + 0.25, 256)) a.cls[o] = C.STREET; } }
+    for (let i = 0; i < a.cls.length; i++) if (RAISE[a.cls[i]] > 0 && !isWater(a.cls[i]) && on(((i % 512) + 0.5) / 2, (Math.floor(i / 512) + 0.5) / 2)) a.cls[i] = C.STREET;
   }
 }
 
@@ -68,7 +67,6 @@ function level(a: Record<string, any>, L: Straight[], size: number) {
     const l = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / l, uz = (z1 - z0) / l;
     const at = (x: number, z: number) => { const s = (x - x0) * ux + (z - z0) * uz; let i = 0; while (i < y.length - 2 && y[i + 1][0] < s) i++; const [a, b] = [y[i], y[i + 1]], f = Math.min(1, Math.max(0, (s - a[0]) / (b[0] - a[0]))); return Math.round((a[1] + (b[1] - a[1]) * f) * 100); };
     for (const [X, Y] of [['dxy', 'dz'], ['dex', 'dez'], ['dkbx', 'dkbz']]) if (a[X]) for (let i = 0; i < a[Y].length; i++) { const x = a[X][i * 2] * q, z = a[X][i * 2 + 1] * q; if (inRing(ring, x, z)) a[Y][i] = at(x, z); }
-    if (a.dk) for (let i = 0; i < a.dk.length; i++) if ((a.dk[i] === C.PAINT_WHITE || a.dk[i] === C.PAINT_YELLOW) && inRing(ring, a.dxy[i * 2] * q, a.dxy[i * 2 + 1] * q)) a.dk[i] = C.STREET; // the module paints its own lines
   }
 }
 
@@ -84,16 +82,15 @@ function sow(a: Record<string, any>, rings: Clearing[], size: number) {
 function clearDecks(a: Record<string, any>, rings: Clearing[], size: number) {
   const q = size / 65535, R = rings.filter((c) => c.what & 16), hit = (x: number, z: number) => R.some((c) => inRing(c.ring, x * q, z * q)), own = rings.filter((c) => c.what & 128);
   if (own.length && a.dek) { a.dek = a.dek.slice(); for (let i = 0; i < a.dek.length; i++) if (a.dek[i] === 1 && own.some((c) => inRing(c.ring, ((a.dex[i * 4] + a.dex[i * 4 + 2]) / 2) * q, ((a.dex[i * 4 + 1] + a.dex[i * 4 + 3]) / 2) * q))) a.dek[i] = 7; }
-  // Where a module paves right down to the bed, raised scraps of a bridge that lie wholly inside go too, with their curbs and end faces.
-  const W = rings.filter((c) => c.what & 512 && c.y! < 0), loose = (...p: number[]) => { for (let i = 0; i < p.length; i += 2) if (!W.some((c) => inRing(c.ring, p[i] * q, p[i + 1] * q))) return false; return W.length > 0; };
-  if ((!R.length && !W.length) || !a.di) return;
+  const S = rings.filter((c) => c.what & 256), bit = (x: number, z: number) => S.some((c) => inRing(c.ring, x * q, z * q));
+  if ((!R.length && !S.length) || !a.di) return;
   const tri: number[] = [], xy = a.dxy;
-  for (let i = 0; i < a.di.length; i += 3) { const [m, n, o] = [a.di[i], a.di[i + 1], a.di[i + 2]]; if (!hit((xy[m * 2] + xy[n * 2] + xy[o * 2]) / 3, (xy[m * 2 + 1] + xy[n * 2 + 1] + xy[o * 2 + 1]) / 3) && !(RAISE[a.dk[m]] > 0 && loose(xy[m * 2], xy[m * 2 + 1], xy[n * 2], xy[n * 2 + 1], xy[o * 2], xy[o * 2 + 1]))) tri.push(m, n, o); }
+  for (let i = 0; i < a.di.length; i += 3) { const [m, n, o] = [a.di[i], a.di[i + 1], a.di[i + 2]]; if (!hit((xy[m * 2] + xy[n * 2] + xy[o * 2]) / 3, (xy[m * 2 + 1] + xy[n * 2 + 1] + xy[o * 2 + 1]) / 3) && !(RAISE[a.dk[m]] > 0 && bit(xy[m * 2], xy[m * 2 + 1]) && bit(xy[n * 2], xy[n * 2 + 1]) && bit(xy[o * 2], xy[o * 2 + 1]))) tri.push(m, n, o); }
   a.di = a.di.constructor.from(tri);
   for (const [X, per] of [['dkbx', { dkbx: 4, dkbz: 2 }], ['dex', { dex: 4, dez: 2, dek: 1, det: 1 }]] as const) {
     if (!a[X]) continue;
     const keep: number[] = [];
-    for (let i = 0; i * 4 < a[X].length; i++) if (!hit((a[X][i * 4] + a[X][i * 4 + 2]) / 2, (a[X][i * 4 + 1] + a[X][i * 4 + 3]) / 2) && !((X === 'dkbx' || !a.dek[i]) && loose(a[X][i * 4], a[X][i * 4 + 1], a[X][i * 4 + 2], a[X][i * 4 + 3]))) keep.push(i);
+    for (let i = 0; i * 4 < a[X].length; i++) if (!hit((a[X][i * 4] + a[X][i * 4 + 2]) / 2, (a[X][i * 4 + 1] + a[X][i * 4 + 3]) / 2) && !(X === 'dkbx' && bit(a[X][i * 4], a[X][i * 4 + 1]) && bit(a[X][i * 4 + 2], a[X][i * 4 + 3]))) keep.push(i);
     for (const [n, k] of Object.entries(per)) a[n] = a[n].constructor.from(keep.flatMap((i) => Array.from({ length: k }, (_, e) => a[n][i * k + e])));
   }
 }
