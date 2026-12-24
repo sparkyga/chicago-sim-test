@@ -121,7 +121,7 @@ export class Bike extends Cycle {
     // A locked back wheel swings out to one side.
     const locks = f.brake > 0.6 && v > 1.2 && f.air < 0.02 && (this.skid > 0.05 || v > 4.2);
     if (locks && this.skid < 0.05) this.side = abs(f.hand) > 0.2 ? Math.sign(f.hand) : f.t % 2 < 1 ? 1 : -1;
-    this.skid += ((locks ? 1 : 0) - this.skid) * lag(dt, locks ? 0.11 : 0.09);
+    this.skid += ((locks ? 1 : 0) - this.skid) * lag(dt, locks ? 0.11 : 0.09); this.slip = this.skid;
     const out = this.yaw.to(this.side * 0.3 * (locks ? 1 : 0) * soft(1, 5, v), 1.7, 0.75, dt);
 
     const lift = this.nose.to(f.air > 0.02 ? clamp(f.vy * 0.045, -0.1, 0.24) : 0, 3.4, 0.6, dt), ready = this.foot ? -1 : 1;

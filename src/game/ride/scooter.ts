@@ -52,6 +52,7 @@ export class Scooter extends Cycle {
   reset(f: Feel) { super.reset(f); for (const s of [this.bob, this.fore, this.nose, this.side, this.crouch]) s.set(0); this.kick = 0; }
 
   move(f: Feel, dt: number, _V: Vehicle, _q: Drive) {
+    this.slip = f.air > 0.02 ? 0 : 0.6 * soft(0.7, 1, f.brake) * soft(4, 8, f.v);
     const R = this.model.root, v = f.v, a = abs(v), still = f.live && (this.slow(f) || this.walks(f)), leg = this.legs[this.foot], ds = this.foot ? -1 : 1;
     if (f.live) { if (still) leg.send(true, 0.22, 0.03, 0.05); else if (leg.down && f.air > 0.02) leg.send(false, 0.14, 0.03, 0.02); else if (leg.down && (f.gas > 0.1 ? v > 2.3 || f.going > 0.9 : v > 1.3)) leg.send(false, 0.28, 0.07, 0.03); }
     this.rest += ((still ? 1 : f.live ? 0 : 1) - this.rest) * lag(dt, still ? 0.13 : 0.14);

@@ -117,6 +117,8 @@ export const IN: Plan = {
 export abstract class Driver extends Craft {
   protected readonly bob = new Spring(); protected readonly fore = new Spring(); protected readonly side = new Spring(); protected foot = 0;
   constructor(m: Model, protected hands: Hands, protected springs: Sprung, protected lamps: Lamps) { super(m); }
+  /** Tyres that lose their hold: braking for all they are worth, or a bend as tight as they can. */
+  protected slides(f: Feel) { return f.air > 0.02 ? 0 : max(soft(0.7, 1, f.brake) * soft(4, 9, abs(f.v)) * 0.85, 0.45 * soft(7.2, 8.8, abs(f.c))); }
   reset(_f: Feel) { this.hands.reset(); this.springs.reset(); for (const s of [this.bob, this.fore, this.side]) s.set(0); }
   /** Far more on the wheel than on the road, but never more than two hands can do at once. */
   protected helm(steer: number, most = 2.7, half = 0.13) { return (most * steer) / (abs(steer) + half); }
@@ -145,7 +147,7 @@ export abstract class Driver extends Craft {
 }
 
 export class Cab extends Driver {
-  plan = IN; half: [number, number] = [2.6, 0.95];
+  plan = IN; hop = null; half: [number, number] = [2.6, 0.95]; pipe = [-2.62, 0.3, 0.52] as const;
   private readonly swing = new Spring(); private readonly sway = new Spring();
   constructor(m: Model, private o: { body: THREE.Object3D; doors: Door[]; helm: THREE.Object3D; tree: THREE.Object3D }, lamps: Lamps) {
     super(m, new Hands(WHEEL_AT), new Sprung(o.body, { dive: 0.0052, lean: 0.0068, hz: 1.45, firm: 0.34, room: 0.07, cy: 0.42 }), lamps);
@@ -154,7 +156,7 @@ export class Cab extends Driver {
   doorway(side: 1 | -1, open: boolean) { this.o.doors[side > 0 ? 0 : 1].open(open); }
   move(f: Feel, dt: number, _V: Vehicle, _q: Drive) {
     const { o } = this;
-    this.springs.update(f, dt); this.lamps.update(f, dt); for (const d of o.doors) d.update(dt);
+    this.springs.update(f, dt); this.lamps.update(f, dt); this.slip = this.slides(f); for (const d of o.doors) d.update(dt);
     if (f.live) o.body.position.y += 0.0008 * sin(f.t * 80) * (1 - soft(0, 3, abs(f.v)));
     this.hands.update(this.helm(f.steer), dt); o.helm.rotation.x = -this.hands.turn;
     o.tree.rotation.set(-this.sway.to(clamp(f.c * 0.09, -0.9, 0.9), 1.5, 0.09, dt), 0, this.swing.to(clamp(-f.a * 0.09, -0.9, 0.9), 1.5, 0.09, dt)); // always hangs straight down in what it feels

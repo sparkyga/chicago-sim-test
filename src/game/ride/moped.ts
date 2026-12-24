@@ -54,7 +54,7 @@ const ON: Plan = {
 
 /** A moped with a floor for the feet: one sits upright as on a chair, puts a foot down at the lights and feels the springs. */
 export class Moped extends Cycle {
-  plan = ON;
+  plan = ON; pipe = [-0.84, 0.29, 0.19] as const;
   private readonly springs: Sprung; private readonly bob = new Spring(); private readonly fore = new Spring(); private readonly side = new Spring(); private bend = 0;
 
   constructor(m: Model, private o: { body: THREE.Object3D; stand: THREE.Object3D; turns: THREE.Object3D[] }, private lamps: Lamps) { super(m); this.springs = new Sprung(o.body, { dive: 0.0062, lean: 0, hz: 2, firm: 0.42, room: 0.05, cy: 0.35 }); for (const l of this.legs) { l.back = -0.32; l.ahead = 0.3; l.pace = 0.2; } }
@@ -67,7 +67,7 @@ export class Moped extends Cycle {
     this.rest += ((still ? 1 : f.live ? 0 : 1) - this.rest) * lag(dt, 0.14); this.prop += ((f.live ? 0 : 1) - this.prop) * lag(dt, f.live ? 0.05 : 0.09);
     this.tilt = (this.foot ? -1 : 1) * 0.075 * leg.low * this.rest * (1 - 0.7 * other.low) - 0.1 * this.prop * (1 - leg.low);
     R.rotation.x += this.tilt;
-    this.springs.update(f, dt); this.lamps.update(f, dt);
+    this.springs.update(f, dt); this.lamps.update(f, dt); this.slip = f.air > 0.02 ? 0 : 0.8 * soft(0.7, 1, f.brake) * soft(4, 8, v);
     // An engine that idles makes everything tremble a little.
     if (f.live) this.o.body.position.y += 0.0012 * sin(f.t * 95) * (1 - soft(0, 3, abs(v)));
     this.frame.take(R).inner(this.o.body);

@@ -2,10 +2,10 @@ import * as THREE from 'three';
 import { Shape } from '../world/build/shape';
 import type { Craft } from './ride/craft';
 import type { Air } from './seaplane';
-import { drawFlag, paint, panel, sign, solid } from './art';
+import { drawFlag, paint, panel, solid } from './art';
 
 /** Alpha codes understood by the prop material. */
-const LAMP = 1, GLASS = 9, GLOSS = 10, TAIL = 11, GLOW = 12;
+const GLOSS = 10, GLOW = 12;
 const STEEL = 0xb9bec2, DARK = 0x2c3135, BLACK = 0x17191b, RED = 0xd31f36;
 
 export interface Model {
@@ -39,29 +39,10 @@ export function part(parent: THREE.Object3D, S: Shape, x = 0, y = 0, z = 0) {
 const put = (parent: THREE.Object3D, m: THREE.Object3D, x: number, y: number, z: number, ry = 0) => { m.position.set(x, y, z); m.rotation.y = ry; parent.add(m); return m; };
 
 
-/** Lower body from a side outline, extruded across z with the top edge pulled in. */
-function shell(S: Shape, prof: [number, number][], hw: number, h: number, code = GLOSS, tuck = 0) {
-  const n = prof.length, ys = prof.map((p) => p[1]), y0 = Math.min(...ys), y1 = Math.max(...ys), half = (y: number) => hw - (tuck * (y - y0)) / (y1 - y0);
-  for (let i = 0; i < n; i++) {
-    const [a, b] = [prof[i], prof[(i + 1) % n]];
-    S.quad([a[0], a[1], half(a[1])], [a[0], a[1], -half(a[1])], [b[0], b[1], -half(b[1])], [b[0], b[1], half(b[1])], h, code);
-  }
-  // Sides: fan from the middle works for these outlines.
-  const cx = prof.reduce((s, p) => s + p[0], 0) / n, cy = (y0 + y1) / 2;
-  for (let i = 0; i < n; i++) {
-    const [a, b] = [prof[i], prof[(i + 1) % n]];
-    for (const s of [1, -1]) { const p = [cx, cy, s * half(cy)], q = [a[0], a[1], s * half(a[1])], r = [b[0], b[1], s * half(b[1])]; if (s > 0) S.quad(p, q, r, p, h, code); else S.quad(p, r, q, p, h, code); }
-  }
-}
-
 export { bike } from './ride/bike';
-
 export { scooter } from './ride/scooter';
-
 export { moped } from './ride/moped';
-
 export { cab } from './ride/cab';
-
 export { hotdog } from './ride/hotdog';
 export { bus } from './ride/bus';
 
@@ -92,38 +73,9 @@ export const flagPole = (root: THREE.Object3D, x: number, y: number, z: number, 
 export { boat } from './ride/boat';
 export { jetski } from './ride/jetski';
 export { swan } from './ride/swan';
-
 export { hover } from './ride/hover';
 export { heli } from './ride/heli';
-
-/** Elevated train car, 14.6 m long, floor at y = 1. */
-export function trainCar(color: number, head: string, headBg = '#101214'): THREE.Group {
-  const g = new THREE.Group(), S = new Shape(), L = 7.3, hw = 1.42, SIL = 0xc3c9cd;
-  shell(S, [[-L, 0.85], [L, 0.85], [L, 3.25], [L - 0.25, 3.55], [-L + 0.25, 3.55], [-L, 3.25]], hw, SIL, GLOSS, 0.04);
-  for (const s of [1, -1]) {
-    const q = (x0: number, x1: number, y0: number, y1: number, h: number, c: number, o: number) => { const z = (y: number) => s * (hw + o - (0.04 * (y - 0.85)) / 2.7), p = [[x0, y0, z(y0)], [x1, y0, z(y0)], [x1, y1, z(y1)], [x0, y1, z(y1)]]; if (s < 0) p.reverse(); S.quad(p[0], p[1], p[2], p[3], h, c); };
-    q(-L, L, 2.86, 3.08, color, GLOSS, 0.008); for (const y of [1.05, 1.2, 1.35, 1.5]) q(-L, L, y, y + 0.04, 0xa4abb0, GLOSS, 0.01);
-    for (const x of [-3.6, 3.6]) { q(x - 0.68, x + 0.68, 0.95, 2.82, 0xaeb5ba, GLOSS, 0.014); for (const d of [-0.33, 0.33]) q(x + d - 0.24, x + d + 0.24, 1.75, 2.6, 0x1d2529, GLASS, 0.018); q(x - 0.01, x + 0.01, 0.95, 2.82, 0x3a4045, 0, 0.02); }
-    for (const x of [-5.75, -1.75, 0, 1.75, 5.75]) q(x - 0.72, x + 0.72, 1.75, 2.6, 0x1d2529, GLASS, 0.014);
-    const e = (z0: number, z1: number, y0: number, y1: number, h: number, c: number, o = 0.012) => { const x = s * (L + o), p = [[x, y0, z1], [x, y0, z0], [x, y1, z0], [x, y1, z1]]; if (s < 0) p.reverse(); S.quad(p[0], p[1], p[2], p[3], h, c); };
-    e(-1.15, -0.45, 1.75, 2.65, 0x1d2529, GLASS); e(0.45, 1.15, 1.75, 2.65, 0x1d2529, GLASS); e(-0.36, 0.36, 0.95, 2.65, 0xaeb5ba, GLOSS); e(-0.25, 0.25, 1.75, 2.55, 0x1d2529, GLASS, 0.016);
-    e(-1.35, 1.35, 1.1, 1.35, color, GLOSS); for (const z of [-0.95, 0.95]) S.box(s * (L + 0.03), 1.23, z, 0.06, 0.14, 0.26, s > 0 ? 0xfff5dc : 0xd01818, s > 0 ? LAMP : TAIL);
-    S.box(s * 4.9, 0.5, 0, 2.6, 0.5, 2.0, 0x34383b); for (const d of [-0.85, 0.85]) for (const z of [0.72, -0.72]) S.wheel(s * 4.9 + d, 0.36, z, 0.36, 0.12, 12, 0x54585b, 0x83898d);
-    S.box(s * (L + 0.14), 0.72, 0, 0.3, 0.2, 0.3, DARK);
-  }
-  S.box(0, 0.62, 0, 5, 0.4, 2.2, 0x3b4043); for (const x of [-3.2, 3.2]) S.box(x, 3.62, 0, 2.4, 0.2, 1.5, 0x9aa1a6);
-  g.add(solid(S));
-  for (const s of [1, -1]) { put(g, sign(head, 1.5, 0.27, '#ffffff', headBg, 1.1), s * (L + 0.02), 2.86, 0, s > 0 ? 0 : Math.PI); }
-  return g;
-}
-
-export function lcar(): Model {
-  const m = blank(), car = trainCar(0x009cda, 'ANYWHERE EXPRESS', '#0a5ea8'), S = new Shape();
-  m.root.add(car);
-  for (const s of [1, -1]) { S.box(s * 4.9, 0.12, 0, 2.2, 0.06, 1.6, 0x66e0ff, GLOW); S.box(0, 0.36, s * 1.1, 6, 0.06, 0.1, 0x66e0ff, GLOW); }
-  m.root.add(solid(S));
-  return m;
-}
+export { lcar } from './ride/lcar';
 
 export function goat(): Model {
   const m = blank(), S = new Shape(), F = 0xf0ebe0, D = 0x8d8273;

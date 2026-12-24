@@ -53,7 +53,7 @@ const IN: Plan = {
 };
 
 export class Heli extends Craft {
-  plan = IN; half: [number, number] = [1.6, 1.05];
+  plan = IN; hop = null; half: [number, number] = [1.6, 1.05];
   private rev = 0; private sx = 0; private sz = 0; private up = 0; private yaw2 = 0; private readonly lay = new Spring(); private readonly fore = new Spring(); private readonly side = new Spring();
   constructor(m: Model, private o: { head: THREE.Object3D; wing: THREE.Object3D[]; disc: THREE.Object3D; tail: THREE.Object3D; blur: THREE.Object3D; stick: THREE.Object3D; lift: THREE.Object3D; pedals: THREE.Object3D[] }) { super(m); }
   reset(_f: Feel) { for (const s of [this.lay, this.fore, this.side]) s.set(0); }

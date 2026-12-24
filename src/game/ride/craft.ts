@@ -107,8 +107,10 @@ export abstract class Craft {
   floor: number | null = null;
   /** Turned on top of what the driving gives: the vehicle leans on its stand or on a leg, rocks under somebody who stands on the pedals. Right side down. */
   tilt = 0;
-  /** How one gets on and off, what one does when it appears out of nothing, and half its length and width, if one has to walk around it. */
-  plan?: Plan; hop?: Plan; half?: [number, number];
+  /** How one gets on and off, what one does when it appears out of nothing (null: one is in it at once), and half its length and width, if one has to walk around it. */
+  plan?: Plan; hop?: Plan | null; half?: [number, number];
+  /** Wheels that slide, 0 to 1. Where the exhaust comes out: ahead, up, right. */
+  slip = 0; pipe?: readonly [number, number, number];
   /** It floats: one jumps in from a dock or climbs in out of the water, and there is no ground beside it. */
   wet = false;
   protected readonly nod = new Spring(); protected readonly turn = new Spring(); private wander = 0;

@@ -19,7 +19,8 @@ export class Rider {
   /** What they ride, or have just left. */
   private on: Vehicle | null = null;
   private phase: 'foot' | 'run' | 'up' | 'ride' | 'down' = 'foot';
-  private u = 1; private time = 0.5; private side: 1 | -1 = -1; private plan: Plan = HOP;
+  /** Seconds in which the figure goes over from what it did before. */
+  private blend = 0.2; private u = 1; private time = 0.5; private side: 1 | -1 = -1; private plan: Plan = HOP;
   private readonly from = new Standing();
   /** The run up to it: places in the frame of the vehicle. */
   private way: [number, number][] = []; private long = 0; private yaw0 = 0;
@@ -46,9 +47,9 @@ export class Rider {
       if (this.u > 0.86) c.doorway(this.side, false);
       if (this.u >= 1) this.phase = 'ride';
     }
-    R.visible = true; R.scale.setScalar(1); R.position.copy(F.p); R.quaternion.copy(F.q);
+    R.visible = true; R.scale.setScalar(c.hop === null && v.age < 0.5 ? v.model.root.scale.x : 1); R.position.copy(F.p); R.quaternion.copy(F.q);
     A.floor = this.phase === 'up' && this.u < 0.6 ? null : c.floor;
-    A.update(dt, 'ride', 0, { pose: this.s.p, exact: true, steady: true });
+    A.update(dt, 'ride', 0, { pose: this.s.p, exact: true, steady: this.blend });
     void first;
   }
 
@@ -56,11 +57,12 @@ export class Rider {
 
   /** From wherever the figure is now. */
   private begin(v: Vehicle, c: Craft) {
-    const A = this.A, R = A.root, F = c.frame, was = this.on, near = R.visible && R.position.distanceTo(F.p) < 7 && this.phase !== 'ride';
-    this.on = v; this.left = 0;
-    if (!near && was !== v) { this.phase = 'ride'; A.change(0.001); return; } // from far away, or from one vehicle to the next
+    const A = this.A, R = A.root, F = c.frame, was = this.on, near = R.visible && R.position.distanceTo(F.p) < 7 + (c.half?.[0] ?? 0) && this.phase !== 'ride';
+    this.on = v; this.left = 0; this.blend = 0.2;
+    if (!near && was !== v) { this.phase = 'ride'; this.blend = 0.001; return; } // from far away, or from one vehicle to the next
     const at = F.into(R.position.x, R.position.y, R.position.z, this.a), yaw = wrap(R.rotation.y - v.yaw - PI / 2);
     if (v.age < 0.2) { // it has just appeared: a hop, and one sits in it
+      if (c.hop === null) { this.phase = 'ride'; this.blend = 0.001; return; }
       this.side = -1; this.plan = c.hop ?? HOP; this.time = this.plan.time; this.start(c); return;
     }
     const P = (this.plan = c.plan ?? HOP), side = (this.side = P.only !== undefined ? (P.only ? -1 : 1) : at[2] > 0 ? 1 : -1), [bx, bz] = [P.beside[0], P.beside[1] * side], w = c.half;
@@ -71,7 +73,7 @@ export class Rider {
     this.long = 0; for (let i = 1; i < this.way.length; i++) this.long += hypot(this.way[i][0] - this.way[i - 1][0], this.way[i][1] - this.way[i - 1][1]);
     this.yaw0 = yaw;
     if (c.wet) { this.way = []; this.time = P.time + 0.07 * hypot(at[0] - bx, at[2] - bz); this.start(c); return; }
-    if (this.long > 5.5) { this.phase = 'ride'; A.change(0.001); return; } // too far around: they are simply in
+    if (this.long > 5.5) { this.phase = 'ride'; this.blend = 0.001; return; } // too far around: they are simply in
     if (this.long < 1) { this.time = P.time + 0.12 * this.long; this.start(c); return; }
     this.phase = 'run'; this.u = 0; this.time = min(LONG, 0.08 + this.long / RUN);
   }
@@ -110,8 +112,9 @@ export class Rider {
     if (this.phase === 'foot') { return false; }
     if (this.phase !== 'down') {
       const F = c?.frame;
-      if (!c || !F || first || hypot(F.p.x - x, F.p.z - z) > 6 || this.phase === 'run') { this.slip(x, y, z, first ? 0.3 : 0.25); return false; }
-      const at = F.into(x, y, z, this.a), P = (this.plan = v.leaving ? DROP : c.plan ?? DROP), s = (this.side = at[2] > 0 ? 1 : -1);
+      if (!c || !F || first || this.phase === 'run') { this.slip(x, y, z, first ? 0.3 : 0.25); return false; }
+      const at = F.into(x, y, z, this.a), P = (this.plan = v.leaving ? DROP : c.plan ?? DROP), s = (this.side = at[2] > 0 ? 1 : -1), D = v.leaving || c.wet ? null : P.land ?? P.beside;
+      if (D ? hypot(at[0] - D[0], abs(at[2]) - D[1]) > 4 : hypot(at[0], at[2]) > 6) { this.slip(x, y, z, 0.25); return false; } // let out somewhere else
       this.phase = 'down'; this.u = this.climbing ? this.u : 1; this.time = P.time * (P.down ?? 0.85);
       const L = P.land ?? P.beside, [bx, bo, turn] = v.leaving || c.wet ? [at[0], abs(at[2]), 0] as const : L, low = this.floors(c), n = s > 0 ? 0 : 1;
       this.from.at(F, bx, bo * s, s * turn, c.wet ? at[1] : low(bx, bo * s)); c.doorway(s, true);

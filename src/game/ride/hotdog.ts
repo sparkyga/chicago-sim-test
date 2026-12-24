@@ -69,13 +69,13 @@ const IN: Plan = {
 
 /** A hot dog on wheels. The sausage lies in its bun as loosely as a real one, and whoever drives sits in the sausage. */
 export class Hotdog extends Driver {
-  plan = IN; half: [number, number] = [2.4, 0.98];
+  plan = IN; hop = null; half: [number, number] = [2.4, 0.98]; pipe = [-1.7, 1.86, 0] as const; // the sausage steams
   private readonly jelly: Sprung; private hit = 0;
   constructor(m: Model, private o: { body: THREE.Object3D; dog: THREE.Object3D; helm: THREE.Object3D }, lamps: Lamps) { super(m, new Hands(WHEEL_AT, [0.25, PI - 0.25], 1.2, 0.16), new Sprung(o.body, { dive: 0.0045, lean: 0.0065, hz: 1.5, firm: 0.36, room: 0.07, cy: 0.45 }), lamps); this.jelly = new Sprung(o.dog, { dive: 0.0055, lean: 0.0085, hz: 2.6, firm: 0.13, room: 0.05, cy: 1.1 }); }
   reset(f: Feel) { super.reset(f); this.jelly.reset(); }
   move(f: Feel, dt: number, _V: Vehicle, _q: Drive) {
     const { o } = this;
-    this.springs.update(f, dt); this.jelly.update(f, dt); this.lamps.update(f, dt);
+    this.springs.update(f, dt); this.jelly.update(f, dt); this.lamps.update(f, dt); this.slip = this.slides(f);
     if (f.live) o.body.position.y += 0.001 * sin(f.t * 75) * (1 - soft(0, 3, abs(f.v)));
     this.hands.update(this.helm(f.steer, 2.6), dt); o.helm.rotation.x = -this.hands.turn;
     this.frame.take(this.model.root).inner(o.body).inner(o.dog);

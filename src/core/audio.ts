@@ -129,7 +129,7 @@ class Audio {
   }
 
   /** Continuous sound, adjusted every frame. Level 0 fades it out. */
-  loop(name: 'engine' | 'motor' | 'jet' | 'rotor' | 'hover' | 'water' | 'wind' | 'rain' | 'train' | 'crowd' | 'surf' | 'hum' | 'city' | 'breeze' | 'crickets' | 'cicadas' | 'prop', level: number, pitch = 1) {
+  loop(name: 'engine' | 'motor' | 'jet' | 'rotor' | 'hover' | 'water' | 'wind' | 'rain' | 'train' | 'crowd' | 'surf' | 'hum' | 'city' | 'breeze' | 'crickets' | 'cicadas' | 'prop' | 'skid', level: number, pitch = 1) {
     const l = this.loops.get(name);
     if (!this.ctx) return;
     if (l) l.set(level, pitch); else if (level > 0.001) { const n = this.make(name); this.loops.set(name, n); n.set(level, pitch); }
@@ -167,6 +167,7 @@ class Audio {
       case 'prop': osc(74, 'sawtooth', 0.3, 520); osc(37, 'square', 0.16, 260); osc(111.6, 'triangle', 0.12); air(240, 0.8, 0.42, 'bandpass', 37); break;
       case 'hover': air(260, 0.7, 0.6, 'bandpass', 23); osc(92, 'sawtooth', 0.12, 260); break;
       case 'water': air(900, 0.5, 0.4); break;
+      case 'skid': osc(705, 'sawtooth', 0.10, 1500); osc(738, 'sawtooth', 0.08, 1500); air(1650, 2.4, 0.9); break; // rubber on the street
       case 'wind': air(380, 0.8, 0.6); break;
       case 'rain': air(2600, 0.4, 0.3, 'highpass'); air(800, 0.5, 0.16); break;
       case 'train': air(210, 0.6, 0.7, 'bandpass', 4.6); osc(58, 'sawtooth', 0.12, 200); break;

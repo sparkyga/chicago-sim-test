@@ -3,10 +3,12 @@ import type { World } from '../world/world';
 import { ANKLE, type Pose } from './avatar';
 import { Hull } from './boats';
 import { Flight, V } from './flight';
-import { animate, EYE, pilot, plane } from './seaplane';
+import { animate, EYE, pilot } from './seaplane';
+import { plane } from './ride/cockpit';
 import * as M from './models';
 import type { Model } from './models';
 import { Feel } from './ride/feel';
+import { arrival, touches } from './ride/flair';
 import { RIDERS } from './riders';
 import { free } from './sites';
 
@@ -71,7 +73,7 @@ export const VEHICLES: Def[] = [
   { id: 'hover', name: 'Hovercraft', kind: 'hover', xp: 4000, blurb: 'Street, beach and lake without stopping. Slides in turns.', make: M.hover, top: 22, fast: 31, back: 5, accel: 6, brake: 5, base: 2.6, lock: 0.8, grip: 1.2, off: [1.3, 0, -1.3], r: 1.2, h: 2.4, step: 0.75, seat: sit([0.06, 1.12], 0, [0.4, 1.2, 0.16], [0.62, 0.7], -0.42), eye: [0.14, 1.8, -0.42], cam: [8.5, 1.9], horn: 'horn', sound: 'hover', lamp: [2.1, 0.85], soft: 1 },
   { id: 'plane', name: 'Seaplane', kind: 'plane', xp: 4800, blurb: 'Takes off from open water, and lands on it. Loops if you ask nicely.', make: plane, top: V.cruise, fast: V.boost, back: 2.6, accel: 8.6, brake: 6, base: 4.4, lock: 0, grip: 0, off: [2, 0, -2.2], r: 1.5, h: 3.2, step: 0.6, seat: sit([-1.55, 1.93], 0, [-1.2, 2.1, 0.1], [-0.8, 1.65], 0, 0.14), eye: EYE, cam: [12, 2.6], horn: '', sound: 'prop', lamp: [2.4, 1.6], soft: 1 },
   { id: 'heli', name: 'Helicopter', kind: 'air', xp: 5500, blurb: 'Space up, C down. Same ceiling as the jetpack.', make: M.heli, top: 32, fast: 50, back: 14, accel: 0.8, brake: 0, base: 1, lock: 0, grip: 0, off: [0.6, -1.6], r: 1.25, h: 3.2, step: 0.6, seat: sit([0.5, 1.19], 0, [0.86, 1.26, 0.05], [1.05, 0.87]), closed: true, eye: [0.66, 1.86, 0], cam: [13, 2.4], horn: 'horn', sound: 'rotor', lamp: [1.4, 0.8], soft: 1 },
-  { id: 'lcar', name: 'Flying L car', kind: 'air', xp: 8000, blurb: 'Anywhere express. No tracks, no transfers.', make: M.lcar, top: 40, fast: 62, back: 18, accel: 0.7, brake: 0, base: 1, lock: 0, grip: 0, off: [5.6, 2.8, 0, -2.8, -5.6], r: 1.45, h: 3.6, step: 0.6, seat: null, eye: [6.4, 2.3, 0], cam: [22, 3], horn: 'train-horn', sound: 'hum', lamp: [7.4, 1.3], soft: 1 },
+  { id: 'lcar', name: 'Flying L car', kind: 'air', xp: 8000, blurb: 'Anywhere express. No tracks, no transfers.', make: M.lcar, top: 40, fast: 62, back: 18, accel: 0.7, brake: 0, base: 1, lock: 0, grip: 0, off: [5.6, 2.8, 0, -2.8, -5.6], r: 1.45, h: 3.6, step: 0.6, seat: sit([6.33, 1.625], 0, [6.77, 1.89, 0.25], [6.72, 1.08], 0.72), closed: true, door: [6.3, 1], eye: [6.47, 2.3, 0.72], cam: [22, 3], horn: 'train-horn', sound: 'hum', lamp: [7.4, 1.3], soft: 1 },
   { id: 'goat', name: 'Goat', kind: 'ground', xp: 0, hunt: true, blurb: 'Climbs what it likes. Goes where it was not let in.', make: M.goat, top: 11, fast: 17, back: 2, accel: 9, brake: 14, base: 0.9, lock: 0.9, grip: 12, off: [0.4, -0.35], r: 0.36, h: 2, step: 1.7, jump: 11.5, seat: { hip: [-0.02, 1.2, 0], lean: 0.16, hands: [[0.44, 1.34, 0.1], [0.44, 1.34, -0.1]], feet: [[0.12, 0.5, 0.31], [0.12, 0.5, -0.31]], toe: [0.1, 0.1] }, eye: [0.15, 1.9, 0], cam: [4.8, 1.6], horn: 'bleat', sound: 'none', soft: 1 },
 ];
 export const byId = (id: string) => VEHICLES.find((v) => v.id === id)!;
@@ -82,6 +84,7 @@ const SOFT = new Set<number>([C.LAWN, C.GRASS, C.MEADOW, C.WOODS, C.FLOWERS, C.S
 export const STEP = 1 / 120;
 
 export interface Drive { fwd: number; side: number; up: number; boost: boolean; jump: boolean; brake: boolean; /** Camera heading, which aircraft follow. */ yaw: number; /** For the seaplane: how far the mouse has just turned the view (left, up), if it steers, and the key for tricks. */ look?: [number, number] | null; trick?: boolean }
+const COMES = { size: 1, lift: 0 };
 export const IDLE: Drive = { fwd: 0, side: 0, up: 0, boost: false, jump: false, brake: false, yaw: 0 };
 
 /** One vehicle in the world. Position is the ground point under its middle. */
@@ -106,8 +109,8 @@ export class Vehicle {
   /** At the height limit. */
   capped = false;
   throttle = 0;
-  /** Seconds since it was spawned, for the pop-in. */
-  age = 0;
+  /** Seconds since it was spawned. Until it stands it grows and comes down, or up out of the water; `aloft` it has been called up in the air. `landed` is true once, when it stands. */
+  age = 0; aloft = false; landed = false;
   leaving = false;
   private t = Math.random() * 10;
   private roll0 = 0;
@@ -138,6 +141,8 @@ export class Vehicle {
     this.hull = def.kind === 'water' ? new Hull(this, world) : null;
   }
 
+  /** It floats now. */
+  get wet() { return this.def.kind === 'water' || !!this.flight?.wet; }
   get kmh() { return Math.hypot(this.vx, this.vz) * 3.6; }
   forward(d: number, side = 0): [number, number] { const s = Math.sin(this.yaw), c = Math.cos(this.yaw); return [this.x - s * d + c * side, this.z - c * d - s * side]; }
   /** Last dry spot, for getting a rider back to shore. */
@@ -196,9 +201,10 @@ export class Vehicle {
     if (!(dt > 0)) return; // two frames can share one timestamp
     if (this.auto) q = this.auto;
     this.t += dt;
+    if (this.age < 0.6 && !this.aloft && touches(this.def, this.wet, this.age, this.age + dt)) this.landed = true;
     this.age += dt;
     this.capped = false;
-    if (this.flight) { this.flight.update(dt, this.hold ? IDLE : q, this.hold); this.throttle = Math.max(0, Math.min(1, (this.flight.lever - 20) / 48)); this.pose(dt); return; }
+    if (this.flight) { this.flight.update(dt, this.hold ? IDLE : q, this.hold); this.throttle = Math.max(0, Math.min(1, (this.flight.lever - 20) / 48)); this.pose(dt); this.felt(dt, q); return; }
     const { x, z, yaw } = this;
     if (this.def.kind === 'water') this.sail(dt, q); else {
       // By its own speed: a push out of a wall also shows in vx and vz, and would multiply the steps without end.
@@ -207,8 +213,13 @@ export class Vehicle {
     }
     if (this.hold) { this.x = x; this.z = z; this.yaw = yaw; this.vx = this.vz = this.speed = 0; this.ahead = [0, 0, 0]; }
     this.throttle += (Math.min(1, Math.abs(q.fwd) + Math.abs(q.up) + (this.def.kind === 'air' ? Math.abs(q.side) : 0)) * (q.boost ? 1 : 0.7) - this.throttle) * (1 - Math.exp(-6 * dt));
-    this.pose(dt);
-    this.feel.update(dt, this, q); this.model.craft?.move(this.feel, dt, this, q);
+    this.pose(dt); this.felt(dt, q);
+  }
+  /** What whoever rides it feels, and what moves on it. */
+  private felt(dt: number, q: Drive) {
+    const F = this.feel; F.update(dt, this, q);
+    if (this.landed && F.down > 0) { F.down = 0; F.hit = 2.6; } // out of nothing onto its springs
+    this.model.craft?.move(F, dt, this, q);
   }
 
   /** Boats: whole steps only. What is left of the frame is made up for by showing the hull a little ahead. */
@@ -397,9 +408,8 @@ export class Vehicle {
     this.roll0 = d.kind === 'ground' ? this.roll0 + (-lean - this.roll0) * (1 - Math.exp(-10 * dt)) : this.roll0;
     if (d.kind === 'ground') { this.pitch = this.slope; this.roll = this.roll0; }
     R.rotation.set(this.roll, this.yaw + Math.PI / 2, this.pitch);
-    // Pop in, shrink away.
-    const s = this.leaving ? Math.max(0.001, 1 - this.age / 0.25) : Math.min(1, 1 - Math.pow(1 - Math.min(1, this.age / 0.28), 3) * 0.9);
-    R.scale.setScalar(s);
+    // Out of nothing, and away again.
+    if (this.leaving) R.scale.setScalar(Math.max(0.001, 1 - this.age / 0.25)); else if (this.age < 0.6) { arrival(d, this.wet, this.aloft, this.age, COMES); R.scale.setScalar(COMES.size); R.position.y += COMES.lift; } else R.scale.setScalar(1);
     if (this.flight) { animate(m, this.flight, this, dt); return; }
     if (!dt) return;
     for (const w of m.wheels) w.o.rotation.z -= (this.speed * dt) / w.r;

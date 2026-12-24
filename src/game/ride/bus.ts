@@ -94,13 +94,13 @@ const IN: Plan = {
 };
 
 export class Bus extends Driver {
-  plan = IN; half: [number, number] = [6.1, 1.3];
+  plan = IN; hop = null; half: [number, number] = [6.1, 1.3]; pipe = [-6.08, 0.5, -0.95] as const;
   private k = 0; private want = 0; private knee = 0; private hit = 0;
   constructor(m: Model, private o: { body: THREE.Object3D; leaves: THREE.Object3D[][]; helm: THREE.Object3D }, lamps: Lamps) { super(m, new Hands(WHEEL_AT, [0.3, PI - 0.3], 1.25, 0.2), new Sprung(o.body, { dive: 0.0042, lean: 0.0085, hz: 1.05, firm: 0.32, room: 0.09, cy: 0.6 }), lamps); }
   doorway(_side: 1 | -1, open: boolean) { const w = open ? 1 : 0; if (w !== this.want) { this.want = w; audio.hiss(2600, 0.6, 0.14, 0.35, 0, 0.02, 'bandpass', 1400); } }
   move(f: Feel, dt: number, _V: Vehicle, _q: Drive) {
     const { o } = this;
-    this.springs.update(f, dt); this.lamps.update(f, dt);
+    this.springs.update(f, dt); this.lamps.update(f, dt); this.slip = this.slides(f) * 0.7;
     this.k += (this.want - this.k) * lag(dt, 0.09); this.knee += (this.want - this.knee) * lag(dt, 0.2); // it kneels to let people in
     o.body.position.y -= 0.055 * this.knee; o.body.rotation.x += 0.028 * this.knee;
     if (f.live) o.body.position.y += 0.0014 * sin(f.t * 62) * (1 - soft(0, 3, abs(f.v)));

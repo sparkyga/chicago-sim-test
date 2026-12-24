@@ -12,7 +12,7 @@ export async function fresh(s, x, z, yaw = 0, y) {
   const W = s.world, P = s.player, g = W.surface(x, z); if (y === undefined && !g.water) { P.y = W.floor(x, z, g.y + 0.3).y; P.eyeY = P.y + 1.66; } // on the street, not on a truck
   s.run(0.4);
 }
-export const spot = (id) => (WET.has(id) ? LAKE : id === 'lawn' ? LAWN : ROAD);
+export const spot = (id) => (WET.has(id) ? LAKE : id === 'lawn' || AIR.has(id) ? LAWN : ROAD);
 /** On it, and settled. */
 export async function aboard(s, id, at = spot(id)) { await fresh(s, ...at); if (!s.garage.summon(id)) throw new Error(`${id}: ${s.said.at(-1)}`); s.run(1); }
 const up = AIR;
@@ -32,6 +32,11 @@ const MOMENTS = {
   roll: (id) => ({ pre: [[0.55, GO(id)]], length: 3.2, keys: () => [] }),
   back: () => ({ pre: [[0.4, ['KeyS']]], length: 1.8, keys: () => ['KeyS'] }),
   hop: (id) => ({ pre: [[1.8, GO(id)]], length: 1.3, keys: (t) => (t > 0.1 && t < 0.2 ? [...GO(id), 'Space'] : GO(id)) }),
+  takeoff: () => ({ pre: [[0.3, []]], length: 1.4, keys: () => ['Space'], ground: true }),
+  land: (id) => ({ pre: [[0.2, [...GO(id), 'KeyC']]], length: 2.2, keys: (t) => (t < 1.5 ? [...GO(id), 'KeyC'] : []) }),
+  landrun: (id) => ({ pre: [[1.35, [...GO(id), 'KeyC']]], length: 1.8, keys: () => (id === 'jetpack' ? [...GO(id), 'KeyC'] : ['KeyC']) }),
+  swing: (id) => ({ pre: [[1.2, GO(id)]], length: 2.2, keys: () => GO(id), turn: 1.3 }),
+  descend: () => ({ pre: [], length: 2, keys: () => ['KeyC'] }),
   horn: (id) => ({ pre: [[1.8, GO(id)]], length: 1, keys: (t) => (t > 0.2 && t < 0.3 ? [...GO(id), 'KeyH'] : GO(id)) }),
   off: () => ({ pre: [[0.5, []]], length: 1.4, keys: (t) => (t < 0.05 ? ['KeyE'] : []), foot: true }),
   offgo: (id) => ({ pre: [[1, GO(id)]], length: 1.4, keys: (t) => (t < 0.05 ? ['KeyE', 'KeyW'] : ['KeyW']), foot: true }),
@@ -42,10 +47,10 @@ export async function moment(s, id, what, at) {
   const model = () => { const v = s.garage.current; return v ? [v.model.root] : []; };
   if (what === 'call') { await fresh(s, ...(at ?? spot(id))); s.garage.summon(id); return { length: 1.2, with: model }; }
   await aboard(s, id, at);
-  if (up.has(id) && !/^(on|off|idle)/.test(what)) { only(s, ['Space']); s.run(1.6); only(s, []); s.run(0.4); }
+  if (up.has(id) && !/^(on|off|idle|takeoff)/.test(what)) { only(s, ['Space']); s.run(1.6); only(s, []); s.run(0.4); }
   if (what === 'on' || what === 'ongo' || what === 'onfar') {
-    s.run(0.4); s.tap('KeyE'); s.run(1.2); const v = s.garage.current, P = s.player, q = what === 'onfar' ? v.forward(Math.min(...v.def.off) - v.def.r - 1.1, 0.5) : v.forward(v.def.seat?.hip[0] ?? 0, -v.def.r - 0.62);
-    P.x = q[0]; P.z = q[1]; P.yaw = v.yaw - 1.3; s.run(0.6);
+    s.run(0.4); s.tap('KeyE'); s.run(1.2); const v = s.garage.current, P = s.player, q = what === 'onfar' ? v.forward(Math.min(...v.def.off) - v.def.r - 1.1, 0.5) : v.forward(v.def.door?.[0] ?? v.def.seat?.hip[0] ?? 0, (v.def.door?.[1] ?? -1) * (v.def.r + 0.62));
+    P.x = q[0]; P.z = q[1]; P.yaw = v.yaw + 1.3 * (v.def.door?.[1] ?? -1); s.run(0.6);
     return { length: 1.4, with: model, at: () => ({ x: v.x, y: v.y, z: v.z, yaw: v.yaw }), self: true, each: (t) => only(s, t < 0.05 ? ['KeyE'] : what === 'ongo' ? ['KeyW'] : []) };
   }
   const m = MOMENTS[what]?.(id); if (!m) throw new Error(`No moment called ${what}. There are: ${WHATS.join(', ')}`);
@@ -53,5 +58,5 @@ export async function moment(s, id, what, at) {
   let over = false;
   const v = s.garage.current, flat = !up.has(id) && !WET.has(id);
   // Seen from a level place under the vehicle, so that one sees it lean and jump.
-  return { length: m.length, with: () => (v.model.root.parent ? [v.model.root] : []), at: () => ({ x: v.x, y: flat ? s.world.floor(v.x, v.z, v.y + 0.3).y : v.y, z: v.z, yaw: v.yaw }), self: true, each: (t) => { over ||= !!m.until?.(s); only(s, over ? [] : m.keys(t)); } };
+  return { length: m.length, with: () => (v.model.root.parent ? [v.model.root] : []), at: () => ({ x: v.x, y: flat ? s.world.floor(v.x, v.z, v.y + 0.3).y : v.y, z: v.z, yaw: v.yaw }), self: true, each: (t, dt = 1 / 60) => { over ||= !!m.until?.(s); if (m.turn) s.player.yaw += m.turn * dt; only(s, over ? [] : m.keys(t)); } };
 }
