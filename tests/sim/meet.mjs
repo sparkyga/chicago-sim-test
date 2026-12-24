@@ -9,8 +9,8 @@ export async function meet(title, all, radius = 200) {
   const s = await boot({ radius, save: { xp: 1e5, door: true, keys: ['beach', 'hamlin', 'walsh'] } }), { game: G, player: P, world: W, input, store, conditions } = s, scene = s.stage.scene;
   const HOME = [-1880, -640], calm = { ...conditions }, body = document.body.classList, log = (...a) => { if (process.env.SIM_LOG) console.log('     ', ...a); };
   const some = (l) => (l.length ? `: ${l.slice(0, 8).join('; ')}${l.length > 8 ? ` and ${l.length - 8} more` : ''}` : '');
-  /** A quiet street, with everything loaded that is there. */
-  const home = async () => { input.clear(); /* as the map does */ await s.go(...HOME); for (let i = 0; i < 400 && !W.isReady(...HOME, 150); i++) { s.frame(); await pause(); } s.run(0.5); };
+  /** A quiet street, with everything loaded and built that is there. */
+  const home = async () => { input.clear(); /* as the map does */ await s.go(...HOME); for (let i = 0; i < 400 && !(W.isReady(...HOME, 150) && G.sites.ready(P.x, P.z)); i++) { s.frame(); await pause(); } s.run(0.5); };
   const back = () => { for (const k of Object.keys(conditions)) delete conditions[k]; Object.assign(conditions, calm); };
 
   /** The ways to break off. Each one plays, then says what is wrong with it, if anything. */
@@ -41,8 +41,8 @@ export async function meet(title, all, radius = 200) {
       return G.act === a || !G.act ? null : 'another thing runs now';
     },
   };
-  /** Things in the scene, without the pieces of the map (`ext:…`), which come and go as their ground is loaded. */
-  const things = () => scene.children.filter((c) => !c.name.startsWith('ext:')).length;
+  /** What hangs in the scene and belongs to no place around: those come and go as one walks. */
+  const things = () => { const own = new Set([...G.sites.live.values()].map((b) => b.root)); return scene.children.filter((o) => !own.has(o) && !o.name.startsWith('ext:')); };
   /** What is left over when nothing should be. */
   const left = (kids) => {
     const l = [], f = W.floor(P.x, P.z, P.y + 0.6), q = [P.x, P.z, P.y];
@@ -54,7 +54,7 @@ export async function meet(title, all, radius = 200) {
     if (Math.abs(s.stage.zoom) > 0.5) l.push(`zoomed by ${s.stage.zoom.toFixed(1)}`);
     if (!G.avatar.root.visible) l.push('nobody there');
     if (G.avatar.carrying) l.push('something in the hands');
-    if (things() > kids) l.push(`${things() - kids} more things in the scene`);
+    const all = things(); if (all.length > kids) l.push(`${all.length - kids} more things in the scene (${all.slice(kids).map((o) => o.name || o.type).join(', ')})`);
     let best = 0;
     for (let i = 0; i < 4 && best < 0.5; i++) { [P.x, P.z, P.y] = q; P.vx = P.vy = P.vz = 0; P.yaw = i * 1.571; s.hold(['KeyW'], 0.7); best = Math.max(best, Math.hypot(P.x - q[0], P.z - q[1])); }
     if (best < 0.5) l.push(`cannot walk (${best.toFixed(1)} m)`);
@@ -75,7 +75,7 @@ export async function meet(title, all, radius = 200) {
         step = 'after'; await home();
         const l = left(kids);
         if (l.length) gone.push(`${name} after ${way}: ${l.join(', ')}`);
-        kids = Math.min(kids, things()); log(name, way, `${Date.now() - t0} ms`);
+        kids = Math.min(kids, things().length); log(name, way, `${Date.now() - t0} ms`);
       } catch (e) { fails.push(`${name}, ${way}, ${step}: ${e.message.slice(0, 160)}`); back(); await home(); }
     }
   }
