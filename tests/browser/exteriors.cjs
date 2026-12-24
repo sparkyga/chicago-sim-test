@@ -87,7 +87,7 @@ const { open, suite } = require('./lib.cjs');
 
   // Land on roofs.
   const roofs = await p.evaluate(async () => {
-    const r = {}; for (const [n, x, z] of [['stmichael', 763.2, 850], ['alphonsus', -1185, -1763], ['moody', 1440, 919], ['hideout', -1046, 679]]) { await go(x, z + 40, x, z); const g = sim.world.surface(x, z).y; r[n] = [+(sim.world.floor(x, z, 1e4).y - g).toFixed(1), +(sim.world.floor(x + 4, z + 4, 1e4).y - g).toFixed(1)]; } return r;
+    const r = {}; for (const [n, x, z] of [['stmichael', 763.2, 850], ['alphonsus', -1185, -1763], ['moody', 1440, 919], ['hideout', -1041, 688.2]]) { await go(x, z + 40, x, z); const g = sim.world.surface(x, z).y; r[n] = [+(sim.world.floor(x, z, 1e4).y - g).toFixed(1), +(sim.world.floor(x + 4, z + 4, 1e4).y - g).toFixed(1)]; } return r;
   });
   t.ok(roofs.stmichael[0] > 28 && roofs.stmichael[1] < roofs.stmichael[0] - 1 && roofs.alphonsus[0] > 26 && roofs.moody[0] > 24 && roofs.hideout[0] > 8, `roofs carry at their slope: ${JSON.stringify(roofs)}`);
 

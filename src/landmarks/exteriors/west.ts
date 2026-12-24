@@ -1,10 +1,10 @@
 import { M } from '../../game/art';
-import { awning, box, column, lamplight, SERIF, write, type Draw, type Kit } from './kit';
+import { box, column, lamplight, SERIF, write, type Draw, type Kit } from './kit';
 import { fascia, ground } from './lakeview';
 import { parkSign } from './northside';
-import { band, pitched, roofed, type XZ } from './roofs';
+import type { XZ } from './roofs';
 
-const G = M.GLOSS, B = M.BRICK, CUT = M.CONCRETE, Q = Math.PI / 2;
+const G = M.GLOSS, Q = Math.PI / 2;
 
 /** Shop window full of books, spines out. */
 const shelves: Draw = (c, W, H) => {
@@ -49,50 +49,6 @@ export function rainbo(k: Kit) {
   D.box(1.15, 7.6, z, 1.6, 6.2, 0.34, 0x1b1719); D.box(1.15, 10.76, z, 1.7, 0.12, 0.44, 0x8c2a26, G); D.box(1.15, 4.44, z, 1.7, 0.12, 0.44, 0x8c2a26, G);
   for (const s of [1, -1]) p.board(1.6, 6.2, art, 1.15, 7.6, z + s * 0.19, { a: -s * Q, key: 'rainbo', px: 110 });
   for (const y of [5, 10]) D.box(0.2, y, z, 0.42, 0.1, 0.1, 0x3a3a3a); D.beam([0.05, 11.9, z], [1.6, 10.8, z], 0.05, 0x3a3a3a); p.block([[0.4, z - 0.17], [1.95, z - 0.17], [1.95, z + 0.17], [0.4, z + 0.17]], 4.4, 10.8);
-}
-
-/** An umbrella in the rain, for a roof that sells salt. */
-function umbrella(c: CanvasRenderingContext2D, x: number, y: number, r: number) {
-  c.save(); c.translate(x, y); c.rotate(-0.3); c.fillStyle = '#f2c230'; c.beginPath(); c.arc(0, 0, r, Math.PI, 0); for (let i = 2; i >= 0; i--) c.arc((i - 1) * r * 0.667, 0, r * 0.333, 0, Math.PI, true); c.fill();
-  c.strokeStyle = '#f7f4ea'; c.lineWidth = r * 0.09; c.beginPath(); c.moveTo(0, -r * 1.12); c.lineTo(0, r * 0.75); c.arc(r * 0.16, r * 0.75, r * 0.16, Math.PI, 0, true); c.stroke(); c.restore();
-}
-
-/** The old salt works: one long roof with the painted sign of the company it was built for, a ventilation monitor along the
- *  ridge, a stub of the conveyor that came up from the river, and the brick stack. */
-export function saltShed(k: Kit) {
-  const y = k.ground(-768, 1437), p = k.at(-766.8, 1452, 0.016, y), e = 12.9 - y, H = 10.2, R = e + 5.8, blue = 0x35506e, css = '#35506e', L = 33.2;
-  roofed(p, [-L, 0], [L, 0], H, e, R, blue, M.CORRUGATED, { wall: 0xb9ae98, wallCode: M.CORRUGATED, over: 0.35 });
-  const lean = Math.atan2(H, R - e);
-  for (const s of [1, -1]) p.board(56, 7.6, (c, W, h) => { box(c, 0, 0, W, h, css); write(c, 'MORTON SALT', W * 0.57, h / 2, W * 0.82, h * 0.86, '#f7f4ea', { lit: true, weight: 900 }); umbrella(c, W * 0.075, h * 0.5, h * 0.42); }, 0, (e + R) / 2 + 0.07, s * (H / 2 + 0.04), { a: -s * Q, lean, px: 17 });
-  const D = p.draw;
-  // The monitor, and the conveyor bridge towards the river with its legs.
-  D.box(0, R + 0.35, 0, 26, 1.5, 2.6, 0xb9ae98, M.CORRUGATED, 'b'); for (const s of [1, -1]) for (let i = 0; i < 9; i++) D.box(-11.6 + i * 2.9, R + 0.5, s * 1.32, 1.9, 0.7, 0.06, 0x3a4348, M.LOUVER); pitched(D, [-13.3, 0], [13.3, 0], 1.7, R + 1.05, R + 1.95, blue, M.CORRUGATED, { wall: 0xb9ae98, wallCode: M.CORRUGATED, over: 0.2 }); p.block([[-13, -1.3], [13, -1.3], [13, 1.3], [-13, 1.3]], R - 0.5, R + 1.6);
-  D.beam([26, R + 1.2, 0], [L + 1, R + 1.2, 0], 2.2, 0x7d8a8c, M.CORRUGATED); D.box(L + 2, R + 1.2, 0, 2.6, 2.8, 2.8, 0x7d8a8c, M.CORRUGATED); D.box(L + 2, R + 2.7, 0, 3, 0.2, 3.2, 0x5b6668); for (const s of [1, -1]) { D.beam([29, R - 0.6, s * 0.9], [29, R + 0.2, s * 0.9], 0.18, 0x5b6668); D.beam([L - 0.8, e + 1, s * 2.6], [L - 0.8, R + 0.2, s * 0.9], 0.2, 0x5b6668); }
-  // Brick and steel doors at street level, where the map has shops.
-  for (const [w, doors] of [[[-733.3, 1440.5, -800.3, 1442.1], [-26, -13, 0, 13, 26]], [[-800.3, 1442.1, -800.2, 1458.1], [0]]] as [number[], number[]][]) {
-    const q = k.wall(w[0], w[1], w[2], w[3]), l = Math.hypot(w[2] - w[0], w[3] - w[1]), S = q.draw;
-    q.block([[0, -l / 2], [0.2, -l / 2], [0.2, l / 2], [0, l / 2]], -0.4, 4);
-    S.box(0.06, 2.1, 0, 0.12, 5.1, l, 0x9b6f5c, B, 'kb'); S.box(0.09, 0.2, 0, 0.18, 1, l + 0.04, 0xb0a48e, CUT, 'kb');
-    for (const z of doors) { S.box(0.12, 1.9, z, 0.12, 4, 5, 0xb0a48e, CUT, 'kb'); S.box(0.2, 1.75, z, 0.06, 3.6, 4.4, 0x3f5a74, M.CORRUGATED, 'kb'); }
-  }
-  // Sign over the gate on Elston Avenue.
-  fascia(k.wall(-800.3, 1442.1, -800.2, 1458.1), 'THE SALT SHED', 0, 6.1, 14, 1.9, '#f7f4ea', '#35506e', { lit: true, out: 0.35 }); awning(k.wall(-800.3, 1442.1, -800.2, 1458.1), 0, 8, 3.3, 1.8, 0x35506e);
-  // The stack, 32 m of brick.
-  const c = k.at(-797.4, 1476.5), S = c.draw, b = 0x9b5d4a; S.cyl(0, 0, -0.4, 2.2, 1.9, 1.85, 20, 0xb0a48e, CUT); S.cyl(0, 0, 2.2, 30.4, 1.65, 1.12, 20, b, B, false); band(S, 0, 0, 30.4, 31, 1.35, 1.4, 20, b, B); band(S, 0, 0, 31, 31.7, 1.55, 1.5, 20, 0xb0a48e, CUT); S.cyl(0, 0, 31.72, 31.74, 0.9, 0.9, 16, 0x1c1a19); for (const h of [8, 14, 20, 26]) S.cyl(0, 0, h, h + 0.12, 1.68 - (h - 2.2) * 0.0188, 1.68 - (h - 2.2) * 0.0188, 20, 0x3a3f41, G, false); c.post(0, 0, 1.85, -0.5, 6); c.post(0, 0, 1.4, 6, 31.7);
-}
-
-/** An old frame house among truck yards, with a sign from a beer company's better days. */
-export function hideout(k: Kit) {
-  const p = k.at(-1038.75, 692.15, Math.atan2(-0.88, 0.48), k.ground(-1037.5, 694.5)), D = p.draw, w = 0xdcd8cc, trim = 0x7a2a26, L = 30;
-  p.box(-L / 2, 2.9, 0, L, 6.6, 7.7, w, M.BOARDS, 'tb'); roofed(p, [0, 0], [-L, 0], 3.85, 6.2, 8.9, 0x6b625a, M.SHINGLE, { wall: w, wallCode: M.BOARDS, over: 0.35 });
-  D.box(-L / 2, 0.1, 0, L + 0.1, 0.8, 7.8, 0x9c9488, CUT, 'tb'); for (const s of [1, -1]) D.box(0.03, 3.1, s * 3.78, 0.12, 6.4, 0.22, trim);
-  const pane = (y: number, z: number, W: number, h: number, on = true) => { D.box(0.06, y + h / 2, z, 0.12, h + 0.3, W + 0.3, trim, 0, 'k'); p.board(W, h, (c, a, b) => { box(c, 0, 0, a, b, '#efe9da'); if (on) lamplight(c, a * 0.06, b * 0.04, a * 0.88, b * 0.92); else box(c, a * 0.06, b * 0.04, a * 0.88, b * 0.92, '#2b343b'); box(c, a * 0.47, 0, a * 0.06, b, '#efe9da'); box(c, 0, b * 0.48, a, b * 0.05, '#efe9da'); }, 0.135, y + h / 2, z, { key: `hd${W}${on}` }); };
-  for (const z of [-2.1, 0, 2.1]) pane(4.1, z, 0.95, 1.5, z !== 0); pane(6.9, 0, 0.8, 0.9, false); pane(1.1, 2.3, 1.5, 1.5); pane(1.1, -2.3, 1.5, 1.5); D.box(0.06, 1.15, 0, 0.12, 2.4, 1.3, trim); D.box(0.13, 1.1, 0, 0.06, 2.15, 1, 0x3a2a20, M.BOARDS); D.box(0.17, 1.55, 0, 0.04, 0.7, 0.6, 0x2b343b, M.GLASS);
-  for (const s of [1, -1]) for (const x of [-4, -9.5, -15, -21, -26]) { p.frame(x, 0, s * 3.85, -s * Q); D.box(0.05, 2.1, 0, 0.1, 1.9, 1.3, trim, 0, 'k'); D.box(0.11, 2.1, 0, 0.04, 1.6, 1, 0x2b343b, M.GLASS, 'k'); D.box(0.14, 2.1, 0, 0.03, 0.08, 1, trim, 0, 'k'); if (x > -16) { D.box(0.05, 4.9, 0, 0.1, 1.6, 1.1, trim, 0, 'k'); D.box(0.11, 4.9, 0, 0.04, 1.3, 0.8, 0x2b343b, M.GLASS, 'k'); } } p.frame();
-  D.quad([0.05, 3.5, 3.7], [1.7, 2.9, 3.7], [1.7, 2.9, -3.7], [0.05, 3.5, -3.7], 0x6b625a, M.SHINGLE, true); for (const z of [-3.6, 3.6]) { D.beam([1.6, 0, z], [1.6, 2.92, z], 0.12, trim); p.post(1.6, z, 0.1, 0, 2.9); }
-  // The sign hangs over the sidewalk; a string of lamps runs along the porch.
-  D.box(1.25, 4.9, 3.1, 2.1, 1.35, 0.3, 0xf4f1e8); D.box(0.1, 5.4, 3.1, 0.3, 0.1, 0.1, 0x24282a); for (const s of [1, -1]) p.board(2, 1.25, (c, W, H) => { box(c, 0, 0, W, H, '#8c1f22'); c.save(); c.globalAlpha = 1; c.clearRect(W * 0.03, H * 0.05, W * 0.94, H * 0.9); c.globalAlpha = 0.62; c.fillStyle = '#f7f2e4'; c.fillRect(W * 0.03, H * 0.05, W * 0.94, H * 0.9); c.restore(); write(c, 'THE', W / 2, H * 0.24, W * 0.4, H * 0.18, '#1f3f7a', { weight: 800 }); write(c, 'HIDEOUT', W / 2, H * 0.6, W * 0.86, H * 0.42, '#1f3f7a', { weight: 900 }); }, 1.25, 4.9, 3.1 + s * 0.165, { a: -s * Q, key: 'hide', px: 120 });
-  for (let i = 0; i < 15; i++) { const z = -3.6 + (i * 7.2) / 14, s = Math.abs(((i % 5) - 2.5) / 2.5), y = 2.72 + s * 0.12; D.ball(1.72, y, z, 0.07, 0.09, 0.07, 6, 0xffe2a6, M.LAMP); if (i < 14) D.beam([1.72, y + 0.08, z], [1.72, 2.8 + Math.abs((((i + 1) % 5) - 2.5) / 2.5) * 0.12, z + 7.2 / 14], 0.02, 0x24282a); }
 }
 
 // ------------------------------------------- Cortland, built in river.ts ----

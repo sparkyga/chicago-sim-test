@@ -54,14 +54,14 @@ const RIVER = [
 ];
 type Stop = { x: number; z: number; ux: number; uz: number; s: number };
 /** Points at even steps along a line, with the direction there. */
-function along(L: number[], step: number, from = 0, to = 1e9): Stop[] {
+export function along(L: number[], step: number, from = 0, to = 1e9): Stop[] {
   const out: Stop[] = []; let done = 0, next = from;
   for (let i = 0; i + 3 < L.length; i += 2) { const dx = L[i + 2] - L[i], dz = L[i + 3] - L[i + 1], l = Math.hypot(dx, dz); if (!l) continue; for (; next <= done + l && next <= to; next += step) { const f = (next - done) / l; out.push({ x: L[i] + dx * f, z: L[i + 1] + dz * f, ux: dx / l, uz: dz / l, s: next }); } done += l; }
   return out;
 }
-const span = (L: number[]) => { let l = 0; for (let i = 0; i + 3 < L.length; i += 2) l += Math.hypot(L[i + 2] - L[i], L[i + 3] - L[i + 1]); return l; };
-const dice = (seed: number) => { let q = (seed * 7919 + 13) % 2147483647; return () => (q = (q * 16807) % 2147483647) / 2147483647; };
-const pick = <T>(v: T[], r: number) => v[Math.min(v.length - 1, Math.floor(r * v.length))];
+export const span = (L: number[]) => { let l = 0; for (let i = 0; i + 3 < L.length; i += 2) l += Math.hypot(L[i + 2] - L[i], L[i + 3] - L[i + 1]); return l; };
+export const dice = (seed: number) => { let q = (seed * 7919 + 13) % 2147483647; return () => (q = (q * 16807) % 2147483647) / 2147483647; };
+export const pick = <T>(v: T[], r: number) => v[Math.min(v.length - 1, Math.floor(r * v.length))];
 
 /** How high a swimmer can climb out, a little less than the game allows. */
 const REACH = 1.22;
@@ -118,7 +118,7 @@ function quay(k: Kit, L: number[], from: number, to: number, kinds: string, seed
 }
 
 /** Boulder: an uneven ring of six corners, a smaller one above it, a flat top. */
-function stone(D: Shape, x: number, y: number, z: number, r: number, h: number, a: number, c: number) {
+export function stone(D: Shape, x: number, y: number, z: number, r: number, h: number, a: number, c: number) {
   const R = (k: number, u: number, s: number) => Array.from({ length: 6 }, (_, i) => { const b = a + (i * Math.PI) / 3 + 0.22 * Math.sin(i * 2.7 + a * 5 + s), q = r * k * (0.88 + 0.2 * Math.sin(i * 1.9 + a * 9 + s)); return [x + Math.cos(b) * q * 1.18, y + u * h * (1 + 0.12 * Math.sin(i * 2.3 + a * 7)), z - Math.sin(b) * q]; }), A = R(1, 0, 0), B = R(0.93, 0.55, 1), T = R(0.52, 0.95, 2);
   for (let i = 0; i < 6; i++) { const j = (i + 1) % 6; D.quad(A[i], A[j], B[j], B[i], c, M.ROCK); D.quad(B[i], B[j], T[j], T[i], c, M.ROCK); } D.quad(T[0], T[1], T[2], T[3], c, M.ROCK); D.quad(T[0], T[3], T[4], T[5], c, M.ROCK);
 }

@@ -18,7 +18,9 @@ import * as E from './exteriors/westside';
 import { damenSigns, stretch, trailClear, walshClear, walshSigns } from './exteriors/bloomingdale';
 import { endWalls, UNDER } from './exteriors/trail';
 import { banks } from './exteriors/banks';
+import { hideout, saltShed } from './exteriors/elston';
 import { crossings, riverMarks } from './exteriors/river';
+import { works } from './exteriors/works';
 import * as W from './exteriors/west';
 
 /** Signs, statues and small structures that make the places on the map recognisable from the street.
@@ -125,8 +127,10 @@ export function exteriors(g: Game) {
   group(g, 'myopic', -2226, 1126, 200, W.myopic);
   group(g, 'rainbo', -2271, 1908, 170, W.rainbo);
   group(g, 'chopin', -1396, 1863, 180, W6.chopin);
-  group(g, 'saltshed', -766, 1476, 'chunk', W.saltShed);
-  group(g, 'hideout', -1046, 679, 'chunk', W.hideout);
+  // The big shed and the stage behind it are drawn whole.
+  clear(g, -752, 1550, 12, { trees: false, furniture: false, buildings: true }); clear(g, -725.5, 1578, 6, { buildings: true }); clear(g, -727.9, 1535.6, 3, { buildings: true });
+  group(g, 'saltshed', -766, 1520, 'chunk', saltShed);
+  group(g, 'hideout', -1046, 679, 'chunk', hideout);
   // Nothing parks or grows in these, and the benches up on the trail do not belong on the road below.
   UNDER.forEach(([x, z, drive], i) => { const h = drive !== undefined ? 9 : i === 5 ? 14 : 5; g.world.clearing([[x - 15, z - h], [x - 15, z + h], [x + 15, z + h], [x + 15, z - h]]); });
   group(g, 'trail606', -2235, 652, 220, W.trail606, endWalls(5), endWalls(6));
@@ -163,8 +167,8 @@ export function exteriors(g: Game) {
   group(g, 'trinity', -1084, 1964, 'chunk', K.trinity);
   group(g, 'orthodox', -2638, 1996, 'chunk', K.orthodox);
   group(g, 'angels', -1832, 472, 'chunk', K.angels);
-  // The river: its bridges and banks.
-  crossings(g); banks(g);
+  // The river: its bridges and banks, and the works beside it.
+  crossings(g); banks(g); works(g);
   // Spires and domes show from much further away than that.
   const far = H.steeples(); K.polishSteeples(far); W6.crown(far); riverMarks(far);
   const s = shell(far);
