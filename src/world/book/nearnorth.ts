@@ -6,4 +6,5 @@ export const nearnorth: Page[] = [
   { at: [483, 1608], what: 'Stanton Park fieldhouse, 618 W Scott, gymnasium beside the pool: tan block and brick like the natatorium of 1964', kind: 'civic', is: 'other', wall: 0xc2af8b, side: 0xc2af8b, trim: 'cream', win: 'steel', head: 'none', flat: true, round: true, made: true },
   { at: [1077, 1950.5], what: 'Parish house against the bell tower of St. Joseph, Orleans Street: two floors of brick', made: true },
   { at: [708, 1941], what: 'Brick church on Cambridge Avenue at Elm Street with a steep dark roof, from a view from the air', kind: 'church', arch: 'pointed', wall: 0xa5805c, side: 0x7d5c4a, roof: 0x3a3d42 },
+  { at: [-146, 1270], what: 'iO Theater, 1501 N Kingsbury, an old warehouse: tan brick, two floors, a corbelled band under the roof, few dark windows under low arches', kind: 'brick', floors: 2, wall: 0xc3aa7e, side: 0xb99f76, roof: 0x8d8a82, flat: true, trim: 'cream', frame: 'black', win: 'small', head: 'arch', top: 'coping', edge: 'corbel', shop: false, bay: 'none', made: true },
 ];

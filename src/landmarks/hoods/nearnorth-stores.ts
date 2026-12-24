@@ -129,3 +129,9 @@ export function wholefoods(k: Kit) {
   for (let i = 0; i < 12; i++) { const x = -262 + (i % 6) * 5.2 + (i > 5 ? 13 : 0), z = 1246 + (i % 6) * 8.6 - (i > 5 ? 8 : 0), [u, , v] = p.local(x, 0, z); if (rnd(i) > 0.85) continue; p.frame(u, H - 0.7, v, 0.55); const col = [0xb9bcbf, 0x2f3a4a, 0x8c2f2c, 0xe6e6e2, 0x55595c][i % 5]; S.box(0, 0.62, 0, 4.4, 0.7, 1.8, col, M.GLOSS); S.box(-0.2, 1.2, 0, 2.3, 0.55, 1.55, 0x23292d, M.GLOSS); p.bump(-2.2, 2.2, -0.9, 0.9, 0, 1.4); } p.frame();
 }
 const at3 = (q: XZ): [number, number, number] => [q[0], 0, q[1]];
+
+/** The sign of the iO Theater on Kingsbury Street: a round board on an arm over the door, a canvas roof below. */
+export function io(k: Kit) {
+  const p = k.wall(-171.75, 1260.15, -148.04, 1297.79), S = p.draw; S.beam([0, 5.6, -6], [1.6, 5.6, -6], 0.12, 0x23262a); S.box(1, 4.7, -6, 1.7, 1.7, 0.22, 0x23262a, M.GLOSS); for (const s of [1, -1]) p.board(1.6, 1.6, (c, W, h) => { c.fillStyle = '#f2efe6'; c.fillRect(0, 0, W, h); c.fillStyle = '#23262a'; c.beginPath(); c.arc(W / 2, h / 2, W * 0.46, 0, 7); c.fill(); write(c, 'iO', W / 2, h * 0.44, W * 0.6, h * 0.4, '#f2efe6', { weight: 800 }); write(c, 'THEATER', W / 2, h * 0.74, W * 0.6, h * 0.12, '#f2efe6', { weight: 700 }); }, 1, 4.7, -6 + s * 0.125, { a: (-s * Math.PI) / 2, key: 'io' });
+  const T = p.thin; T.quad([0.05, 3.9, -4.2], [1.5, 3.1, -4.2], [1.5, 3.1, -7.8], [0.05, 3.9, -7.8], 0x2f5f9e, M.FABRIC); T.quad([1.5, 2.8, -4.2], [1.5, 2.8, -7.8], [1.5, 3.1, -7.8], [1.5, 3.1, -4.2], 0xe8e6de, M.FABRIC); strip(S, -6, 0.05, 1.9, 2.5, 2, { frame: 0x23262a, lit: 1, x: 0.03 });
+}
