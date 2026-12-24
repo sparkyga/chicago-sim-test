@@ -130,7 +130,7 @@ export const SCENES: Record<number, Scene> = {
   // ------------------------------------------------------------ 7: on top of the fountain in Wicker Park
   7: {
     call: 'The fountain in Wicker Park has one figure more than last week.',
-    posture: 'statue', asleep: 'statue', line: 'Nobody had noticed. Not even the pigeon.', first: true, reach: (o) => o.near < 10.5 && o.g.garage.walking,
+    posture: 'statue', asleep: 'statue', line: 'Nobody had noticed. Not even the pigeon.', reach: (o) => o.near < 10.5 && o.g.garage.walking,
     y: (o) => o.g.world.surface(o.s.at[0] + 7, o.s.at[1]).y + 3.35,
     ready: (o) => {
       o.L.body.still = true;
