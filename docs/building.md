@@ -47,6 +47,26 @@ These eight have no drawn walls near the player, so a module has to draw them co
 
 Far away the same eight are shown as plain boxes. Those go when the detailed chunk loads, so the outside of a custom building needs `r: 'chunk'` to appear at the same moment.
 
+## Ordinary houses
+
+All other buildings are dressed by rule, and a module that puts something on one of them has to say so.
+
+- `pipeline/build_houses.py` decides once for every building what it is: style, colours, which neighbours match, trade, number on the door. It writes `public/data/houses.bin` in a few seconds and leaves the chunks alone. Run it after every change of the chunks, or houses swap their clothes. `src/world/build/look.ts` turns that into windows, doors, bays, the edge of the roof and the porch.
+- Walls (`facades.ts`), steps, porches and roofs (`houseTrim.ts`) and the shader (`src/render/walls.ts`) share the measures of `floors()` and `frontOf()` in `look.ts`. Change them in all places at once, or a stair leads to a window.
+- Whoever hangs a sign, a door or a clock on a mapped building needs its walls to stay as they are. `src/world/hung.ts` lists these buildings: nothing sticks out of their walls, and they keep their colours and windows. The suite `houses` fails and names the place when one is missing. Then:
+
+```bash
+HUNG=1 node tests/sim/run.mjs houses && .venv/bin/python -I pipeline/build_houses.py
+```
+
+- Words on houses come from one picture, `src/render/signs.ts`: 24 rows of names, words and digits. The numbers in the shader (`letters`, `word`, `digits`) count its cells. All names are made up.
+- `Chunk.doors` lists every front door, of shops too, with four numbers each: x and z in chunk metres, the angle out, and how far one walks straight on. The gardens (`yards.ts`) keep clear of them, and begin before the porches, whose floors `buildProps` gives as `pads`.
+- `STOOP`, porches and walks look for the sidewalk in the ground classes of the chunk. Where there is no room, the door is at the level of the sidewalk.
+- The shader for walls comes in two programs: one for homes, garages, roofs and trim, and with `BIG` one for buildings with shops and for the big ones. Long programs take some computers seconds to get ready, so keep them short: draw brick, stone or a line of letters once and decide before that where it goes, read soft noise from `nz`, and put a new feature into the program that needs it. `world.warm` has them made while the map loads.
+- Phones (`world.lite`) get `LITE`, with less behind the windows, and cornices, awnings and porches only close by. `DECO` adds wreaths and lights around Christmas (`uDeco`; the lights in the gardens have `uFest`, pumpkins stand on the steps, see `yards.ts`).
+- Porches, balconies and fire escapes keep clear of rails and platforms. `houses.bin` marks the houses beside them, because a chunk does not know what lies in the next one.
+- After a change in the shader `PORT=5181 node tests/tools/shaders.cjs` says in a few seconds whether everything still compiles, also the walls for phones.
+
 ## A module
 
 ```ts
@@ -301,6 +321,15 @@ Which one to take for a movement:
 - **`move([...])`** (`src/anim/moves.ts`) for everything else. A key there only says what changes. `mirror` makes a left-hander, `wish` and `put` let a hand follow a ball on the way. `src/anim/made.ts` has a chair, climbing up and a laugh as examples.
 
 `Keyed` and `move` are the same code, and the top of `moves.ts` says all that a key can hold. A foot that gets a new place takes a step by itself, `late` makes a whip, `stop` holds a pose, `snap` goes straight through the moment of contact, `turn` bends single joints. `yours.faults()` names what the keys ask for and no body can do.
+
+People who only belong to the place should not stand like posts, and should not ask for attention either:
+
+- `does: 'coffee'` gives a local work and what they hold for it (`src/game/trades.ts`). `src/game/manners.ts` does the rest: eyes first, then the feet, a line with the hands, back to work.
+- `src/anim/company.ts` has quiet loops for everybody else. `sitting('book', 0.45, phase)` is a whole body for `person.motion`; `STANDS.wrist()` lies on top of standing legs as `person.over`, together with `lives: true`; `chatting(n, 0)` and `chatting(n, 1)` are two who take turns, given to both in the same frame. `popcorn`, `applause` and `chuckle` are for audiences.
+- `person.prop = 'phone'` puts a phone, a `book`, a `paper` or popcorn (`corn`) into the hand that belongs to it, all of one kind in a crowd in one draw call (`src/render/held.ts`). The mode `phone` has one by itself.
+- `person.led = { hand, at, bar }` holds a hand at a place, such as a pole. `person.on` with `fore` and `side` tips people who stand on a floor that brakes or turns.
+- `g.passing.mind(person, dt, sits)`, called every frame, gives what somebody looks at and does because of the player: a glance, a start, a look up, a wave back. It returns null nearly all the time.
+- `strip.mjs idle:doze idle:chat1 scene:riderup scene:audiencejoke` films them; the suites `company`, `riders` and `guests` check them.
 
 Keep both few. One or two locals per landmark, about fifteen in the whole city. Lines are one or two short sentences: something true about the place, a hint, a bit of dry humour. First names only, never a real person.
 

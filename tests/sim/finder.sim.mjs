@@ -94,6 +94,9 @@ await s.go(1493, -700, {}); s.run(0.3); let got; F.probe({ x: 3000, z: 0, label:
 const [min, mbike] = /^(\d+) min on foot, (\d+) min by bike$/.exec(F.tell(3000, 0)[1])?.slice(1).map(Number) ?? [0, 9];
 t.ok(got === null && /^\d+ blocks/.test(F.tell(3000, 0)[0]) && min > mbike && F.tell(P.x, P.z)[0] === 'You are here', `nobody walks out on the lake (${F.tell(3000, 0).join('; ')})`);
 
+// ---- a route to where one stands already has only one point
+{ await s.go(-459, -3018, {}); let bad = ''; try { F.seek(P.x + 0.5, P.z); for (let i = 0; i < 90 && F.router.busy; i++) F.router.work(20); s.run(0.3); } catch (e) { bad = String(e); } F.router.stop(); F.course = null; F.key = ''; t.ok(!bad, `a route to one's own feet does no harm${bad && `: ${bad}`}`); }
+
 // ---- pins, last places, the parked bike
 const D = s.store.data; for (const k of Object.keys(D.pins)) F.forget(k); F.forgetLast();
 const a = F.save({ x: 100, z: 200, label: 'Tacos' }), again = F.save({ x: 101, z: 200, label: 'Other' }), b = F.save({ x: -900, z: 40, label: 'x'.repeat(60) }, '#0a6fb3'); F.change(a.id, { label: '  Best tacos ', color: '#00693e' }); F.change(a.id, { label: '   ' });

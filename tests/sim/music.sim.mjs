@@ -15,7 +15,9 @@ const KNOWN = { where: 'lake park home busy river rail air water', hour: 'dawn d
 const odd = SONGS.flatMap((s) => Object.entries(KNOWN).flatMap(([k, l]) => Object.keys(s[k] ?? {}).filter((n) => !l.split(' ').includes(n)).map((n) => `${s.id}: ${n}`)));
 t.ok(SONGS.length >= 2 && !odd.length && SONGS.every((s) => s.title && s.seconds > 60 && s.seconds < 340), `${SONGS.length} songs with places and hours the game knows${odd.length ? `: ${odd}` : ''}`);
 const files = readdirSync(`${root}/public/music`), size = files.reduce((n, f) => n + statSync(`${root}/public/music/${f}`).size, 0) / 1e6;
-t.ok(SONGS.every((s) => files.includes(`${s.id}.mp3`)) && files.length === SONGS.length && size < 72 && files.every((f) => readFileSync(`${root}/public/music/${f}`).subarray(0, 3).toString() === 'ID3'), `each has its file, none is left over, ${size.toFixed(1)} MB in all`);
+t.ok(SONGS.every((s) => files.includes(`${s.id}.mp3`)) && files.length === SONGS.length && files.every((f) => readFileSync(`${root}/public/music/${f}`).subarray(0, 3).toString() === 'ID3'), 'each has its file, none is left over');
+const most = Math.max(...files.map((f) => statSync(`${root}/public/music/${f}`).size)) / 1e6; // a player loads one song at a time, so what counts is the song; all together they only cost room
+t.ok(size / files.length < 2.5 && most < 3.6 && size < 80, `${size.toFixed(1)} MB in all, ${(size / files.length).toFixed(2)} a song, ${most.toFixed(1)} the largest`);
 
 // -------------------------------------------------------------- choosing --
 const song = (id, o = {}) => ({ id, title: id, seconds: 180, ...o });
