@@ -174,7 +174,7 @@ export class Tennis {
     own.bones = y.mate.body.bones;
     if (local) local.then ??= () => { this.later = { l: local, t: 2.6 }; };
     for (const p of pairs) p.who.forEach((w, i) => { w.bones = p.bodies[i].bones; w.hidden = true; });
-    cast.mesh.userData.court = y; cast.mesh.userData.tennis = this; // for the tests
+    cast.mesh.userData.court = y; cast.mesh.userData.tennis = this; // for the hall, which lays a soft shadow under the partner, and for the tests
     this.yards.push(y);
     return y;
   }
