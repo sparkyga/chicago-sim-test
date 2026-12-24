@@ -21,10 +21,13 @@ const touch = (a, b) => {
   for (const c of [a, b]) for (const [ux, uz] of [[c.hx, c.hz], [-c.hz, c.hx]]) { const f = (Q) => { const d = Q.map(([x, z]) => x * ux + z * uz); return [Math.min(...d), Math.max(...d)]; }, [a0, a1] = f(A), [b0, b1] = f(B); if (a1 < b0 || b1 < a0) return false; }
   return true;
 };
+/** The player stands on the nearest sidewalk: cars stop for somebody in the street. */
+const kerb = (x, z) => { let best = [1e9, x, z]; for (const w of N.walksNear(x, z, 70, [])) { if (N.wk[w]) continue; const l = N.line(w); for (let i = 0; i < l.n; i++) { const d = Math.hypot(l.x[i] - x, l.z[i] - z); if (d < best[0]) best = [d, l.x[i], l.z[i]]; } } return [best[1], best[2]]; };
 const bad = { overlap: [], slide: [], spin: [], jump: [], brake: [], gone: [], stuck: [], red: 0 }, all = [];
 const at = (q) => `${Math.round(q.x)},${Math.round(q.z)}`;
 for (const [name, x, z] of SPOTS) {
-  await s.put(x, z, rnd() * 6.28);
+  const [px, pz] = kerb(x, z);
+  await s.put(px, pz, rnd() * 6.28);
   const was = new Map(), seen = new Set(), ms = [], red0 = T.faults.red, mean = { n: 0, cars: 0, fast: 0, v: 0, slow: 0, worst: 0, moved: 0, buses: 0, stops: 0 };
   let crawl = 0, k = 0;
   s.run(SECS, () => {
@@ -44,7 +47,7 @@ for (const [name, x, z] of SPOTS) {
         if (c.halt > 0 && !q.halt) mean[c.kind === 4 ? 'buses' : 'stops']++;
       }
       was.set(c.id, { rx, rz, hx: c.hx, hz: c.hz, v: c.v, x: c.x, y: c.y, z: c.z, halt: c.halt, whole: T.whole(c), end: c.move < 0 });
-      if (c.still > 110) bad.stuck.push(at(c));
+      if (c.still > 110) { bad.stuck.push(at(c)); c.still = 0; }
     }
     for (const [id, q] of was) if (!now.has(id)) { if (!q.end && Math.hypot(q.x - P.x, q.z - P.z) < 320 && !L.hidden(q.x, q.y, q.z)) bad.gone.push(at(q)); was.delete(id); }
     mean.fast += fn; mean.v += fn ? fv / fn : 0; crawl = fn > 8 && fv / fn < 2.5 ? crawl + DT : 0; mean.worst = Math.max(mean.worst, crawl);

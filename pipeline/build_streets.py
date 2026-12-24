@@ -401,6 +401,15 @@ for tr in tracks:  # a turn lane leaves the lane beside it some 50 m before the 
     L, (lo, hi), up = tr["L"], tr["s"], tr["d"] == 0
     base = next(q for q in of[L["i"], tr["d"]] if q["kind"] == "T" and q["base"] == tr["base"])
     back = min(hi - lo, tr["reach"], 52.0)  # from the bar back to where the lane is wide enough
+    if tr["kind"] == "L":  # a lane in the middle that both directions use for their left turns: half of it for each
+        m = L["len"] / 2
+        if any(q["kind"] == "L" and abs(float(offset(q["line"], m)) - float(offset(tr["line"], m))) < 2.2 for q in of[L["i"], 1 - tr["d"]]):
+            back = min(back, (hi - m if up else m - lo) - 1.5)
+            if back < 9:
+                of[L["i"], tr["d"]].remove(tr)
+                tr["on"] = None
+                short += 1
+                continue
     e = hi - back if up else lo + back
     t0 = float(offset(base["line"], e))
     gap, w = abs(float(offset(tr["line"], e)) - t0), min(16.0, 0.5 * back)
@@ -881,14 +890,16 @@ for na, nb, c, k, busy in walks:
     W["wa"].append(ids[na])
     W["wb"].append(ids[nb])
     W["wk"].append(k)
-    W["ww"].append(int(min(1, busy) * 255))
+    W["ww"].append(round(min(1, busy) * 255))
     q = np.vstack([[fx[ids[na]], fz[ids[na]]], np.stack([dm(c[1:-1, 0] - OX), dm(-c[1:-1, 1] + OZ)], 1)])  # steps from the first corner
     W["wx"].append(np.diff(q[:, 0]))
     W["wz"].append(np.diff(q[:, 1]))
     wv.append(len(c) - 2)
 arrays.update(fx=np.array(fx).astype(np.int16), fz=np.array(fz).astype(np.int16), wv=np.array(wv, np.uint8), wa=np.array(W["wa"], np.uint16), wb=np.array(W["wb"], np.uint16),
               wk=np.array(W["wk"], np.uint8), ww=np.array(W["ww"], np.uint8), wx=np.concatenate(W["wx"]).astype(np.int16), wz=np.concatenate(W["wz"]).astype(np.int16))
-blob = pack(arrays, {"links": len(used_links), "tracks": len(tracks), "joints": len(joint), "walks": len(walks), "ox": OX, "oz": OZ, "dstep": DSTEP})
+names = sorted({links[k]["name"] or "" for k in used_links})
+arrays["ln"] = np.array([names.index(links[k]["name"] or "") for k in used_links], np.uint16)
+blob = pack(arrays, {"names": names, "links": len(used_links), "tracks": len(tracks), "joints": len(joint), "walks": len(walks), "ox": OX, "oz": OZ, "dstep": DSTEP})
 (OUT / "streets.bin").write_bytes(blob)
 log(f"streets.bin {len(blob)/1024:.0f} kB, {len(used_links)} links, {len(tracks)} tracks, {sum(len(v) for v in by_track.values())} movements, {len(joint)} junctions, {len(ids)} corners, {time.time()-T0:.0f}s")
 

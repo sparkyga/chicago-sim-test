@@ -225,7 +225,10 @@ def section(r):
             middle = n in (3, 5, 7)
         else:
             middle = False
-        room = 2 * half - 2 * (3.8 if any(bikes) else 1.1 if f + b + middle > 2 else 0.4)
+        side = lambda k: 2 * (3.8 if any(bikes) else 1.1 if k > 2 else 0.4)  # noqa: E731  curb, parked cars and bicycles
+        while f + b > 2 and (2 * half - side(f + b + middle)) / (f + b + middle) < 2.5:  # more lanes on the map than there is room for
+            f, b = f - (f >= b and f > 1), b - (b >= f and b > 1)
+        room = 2 * half - side(f + b + middle)
         w = S["w"] = min(3.2, max(2.75, room / (f + b + middle)))
         c = 0.0 if middle else max(-1.0, min(1.0, (f - b) / 2)) * w  # the middle line moves over for a turn lane
         first = 1.55 if middle else 0.0

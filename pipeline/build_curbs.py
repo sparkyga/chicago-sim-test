@@ -294,7 +294,7 @@ for _i, x, y, t in osm["nodes"]:
         for a in (-1.7, -0.6, 0.6, 1.7):
             room.add(*(p + along * (2.6 if var == 1 else -2.6) + along * a), 0.9)
     stops.append((L["i"], d, v, float(p[0]), float(p[1]), var))
-    lo, hi = v - 26, v + 7  # room for a bus to come in to the curb and to get out again
+    lo, hi = v - 25, v + 9  # room for a bus to come in to the curb and to get out again
     taken[L["i"], side].append((lo, hi) if d == 0 else (l - hi, l - lo))
 
 # Bike docks: along the curb on the sidewalk where it is wide enough, else in the parking lane.

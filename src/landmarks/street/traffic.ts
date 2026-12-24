@@ -12,7 +12,7 @@ export interface Obstacle { x: number; z: number; y: number; r: number; vx: numb
 
 /** A stop on the way: a bus at its sign, a delivery in the second row, a taxi that lets someone out. */
 export interface Errand {
-  /** Where the middle of the vehicle comes to rest along its lane, how far to the right of its line, and where along the lane its rear axle
+  /** Where the middle of the vehicle comes to rest along its lane, how far to the right of its line, and where along the lane its front axle
    *  leaves the line, is over there, starts back and is back. */
   s: number; out: number; swing: [number, number, number, number];
   /** Seconds it stays, the bus stop, and whether it is on its way there (0), stands (1) or drives off (2). */
@@ -46,7 +46,9 @@ export class Car {
   bar = 1e9; stuck = 0;
   /** While it goes around such a thing: how far to the left, where along the lane it swings out, is out, comes back and is back, and the
    *  last of these as a point on the map. */
-  aside = 0; readonly swing = [0, 0, 0, 0]; bx = 0; bz = 0;
+  aside = 0; readonly swing = [0, 0, 0, 0]; bx = 0; bz = 0; /** The same along its way, and how far left it gets there. */ br = 0; bd = 0;
+  /** How far left of the line the rear axle is. The front axle goes where the driver wants it, and the rear one is pulled along. */
+  tail = 0;
   errand: Errand | null = null; /** Seconds it still stands there. */ halt = 0; /** Doors of a bus, 0 shut to 1 open. */ doors = 0;
   /** While it changes lanes: how far to the left of its new line it still is, and where along that lane this begins to shrink and ends. */
   slide = 0; readonly over = [0, 0]; settled = 0;
@@ -179,7 +181,7 @@ export class Traffic {
     for (let q = this.onWay[w]; q >= 0; q = this.nextWay[q]) {
       const o = this.cars[q];
       if (o === c || o.r < first - 3 || Math.abs(o.d - N.offset(out, o.r)) > c.hw + o.hw + 0.2) continue;
-      const g = o.r - o.len / 2 - first;
+      const g = o.r - o.len / 2 - first - (o.parked ? 5 : 0); // whoever waits behind that wants to swing out later
       if (g < free) { free = g; v = o.v; }
     }
     if (free > 60) return true;
@@ -280,12 +282,18 @@ export class Traffic {
       const o = this.cars[q], dr = o.r - c.r;
       if (o === c || dr < 0 || (dr === 0 && o.id < c.id) || dr > look + 9 || o.parked) continue;
       const l = (c.len + o.len) / 2, w = c.hw + o.hw + 0.22;
-      if (Math.abs(N.offset(c.track, o.r) - o.d) < w || Math.abs(N.offset(c.track, o.r - l) - o.d) < w) { this.behind(dr - l, o.v); if (!o.leave) first = false; if (dr - l < close) { close = dr - l; their = o.v; } }
+      if (Math.abs(N.offset(c.track, o.r) - o.d) < w || Math.abs(N.offset(c.track, o.r - l) - o.d) < w || (!quick && o.track !== c.track && !o.errand && dr < 25 && (N.base[o.track] !== N.base[c.track] || c.kind === CYCLE || o.kind === CYCLE) && this.meet(c.track, o.track, o.r, w))) { this.behind(dr - l, o.v); if (!o.leave) first = false; if (dr - l < close) { close = dr - l; their = o.v; } }
+      else if (o.kind === CYCLE && c.kind !== CYCLE && dr > l && Math.abs(N.offset(c.track, o.r) - o.d) < w + 0.45) this.least = Math.min(this.least, Math.max(-2, follow(v, this.v0, dr - l, o.v))); // too close to pass a bicycle
     }
     if (quick && !c.crossing && (c.settled += dt) > 5 && their < this.v0 - 1.2 && close < 14 + v * 1.7 && this.change(c, close, their)) c.settled = -4 * this.rnd();
     // Someone from another lane who is going around something.
     for (const o of this.around) {
       if (o === c || (!c.crossing && N.way[o.track] === way) || Math.abs(o.y - c.y) > 3) continue;
+      if (!c.crossing && N.way[o.track] === (way ^ 1)) { // it comes towards us: wait short of the place where it is back on its side
+        const l = N.length[way >> 1], g = l - o.br - c.r - c.len / 2;
+        if (l - o.r > c.r - (c.len + o.len) / 2 && N.offset(c.track, c.r) - c.hw - 0.4 < o.hw - o.bd) this.behind(g - 1, 0, 1);
+        continue;
+      }
       const dx = o.x - c.x, dz = o.z - c.z, f = dx * c.hx + dz * c.hz, w = c.hw + o.hw + 0.35;
       if (f < 0 || f > look + 60) continue;
       const back = (o.bx - c.x) * c.hx + (o.bz - c.z) * c.hz - c.len / 2, side = (o.bz - c.z) * c.hx - (o.bx - c.x) * c.hz; // where it is back in its lane
@@ -337,12 +345,15 @@ export class Traffic {
       const u = Math.max(0, o.vx * c.hx + o.vz * c.hz), room = 4.6 + 0.3 * c.len;
       this.behind(g - 0.6, u, o.gap ? o.gap + 0.3 * c.len : 1);
       if (o.you && g < bar) bar = g;
-      if (o.left && !c.aside) { wait = true; this.least = Math.min(this.least, Math.max(-4, follow(v, this.v0, Math.max(0.3, g - room), 0, 0.3))); } // far enough to swing out later
+      if (o.left && !c.aside) {
+        wait = true;
+        if (o.of && c.stuck > 16 && o.of.kind !== BUS && o.of.halt > 3) o.of.halt = 3; // nobody can get by: the driver comes back in a hurry
+ this.least = Math.min(this.least, Math.max(-4, follow(v, this.v0, Math.max(0.3, g - room), 0, 0.3))); } // far enough to swing out later
       else if (o.you && v < 1.2 && u < 1.5 && g < 7) you = true;
     }
     c.bar = bar;
     c.stuck = wait && v < 0.3 ? c.stuck + dt : 0;
-    if (c.aside && c.s - 0.3 * c.len > c.swing[3]) c.aside = 0;
+    if (c.aside && c.s + c.rear > c.swing[3]) c.aside = 0;
     if (you) c.held += dt; else if (v > 1.5) { c.held = 0; c.honked = false; }
     if (c.held > 3.2 && !c.honked) { c.honked = true; this.onHonk(c); }
     return Math.max(quick ? -6 : -8, this.least);
@@ -353,8 +364,12 @@ export class Traffic {
     const E = c.errand!;
     if (c.crossing) return false;
     if (E.state === 0) {
-      const gap = E.s - c.s;
+      const gap = E.s - c.s, turn = E.swing[0] - c.s - c.front;
       this.behind(gap + 0.25, 0, 0.3);
+      if (E.out > 0.5 && turn > -1 && turn < 26) { // let bicycles by before going over to the curb
+        const N = this.net, way = N.way[c.track];
+        for (const o of this.cars) if (o.kind === CYCLE && !o.crossing && N.way[o.track] === way && o.d > c.d && o.r > c.r - c.len / 2 - 4 - o.v * 2.5 && o.r < c.r + c.len / 2 + 3) { this.behind(Math.max(0.2, turn), 0, 0.3); break; }
+      }
       if (c.v < 0.12 && gap < 0.9) { E.state = 1; c.halt = E.stay; } else if (gap < -2) c.errand = null;
     } else if (E.state === 1) {
       c.halt -= dt;
@@ -362,7 +377,7 @@ export class Traffic {
       if (bus) c.doors = Math.max(0, Math.min(1, c.doors + (c.halt > 1.7 && c.halt < E.stay - 0.5 ? 1.3 : -1.3) * dt));
       if (c.halt > 0 || (c.halt > -14 && !this.behindClear(c))) return true;
       c.doors = 0; E.state = 2; c.leave = false;
-    } else if (c.s + c.rear > E.swing[3]) { c.errand = null; if (c.kind === BUS) this.halts(c, E.stop!); }
+    } else if (c.s + c.front > E.swing[3]) { c.errand = null; if (c.kind === BUS) this.halts(c, E.stop!); }
     return false;
   }
   /** Is nobody about to pass from behind? */
@@ -377,6 +392,10 @@ export class Traffic {
   }
   /** Distance along a lane at which it is r metres along its way. */
   private station(P: Path, r: number) { let i = 0; while (i < P.n - 2 && P.r[i + 1] < r) i++; return P.s[i] + (P.s[i + 1] - P.s[i]) * Math.max(0, Math.min(1, (r - P.r[i]) / (P.r[i + 1] - P.r[i] || 1))); }
+  /** Metres along its way at a distance along a lane. */
+  private ofWay(P: Path, s: number) { const i = piece(P, s); return P.r[i] + (P.r[i + 1] - P.r[i]) * Math.max(0, Math.min(1, (s - P.s[i]) / (P.s[i + 1] - P.s[i] || 1))); }
+  /** Do two lanes run into each other within the next metres: a bicycle lane into one for cars, or two where the street gets narrower? */
+  private meet(t: number, k: number, r: number, w: number) { for (const e of [5, 10, 16]) if (Math.abs(this.net.offset(t, r + e) - this.net.offset(k, r + e)) < w) return true; return false; }
   /** How far to the right of the middle of the street a lane is, s metres along it. */
   private side(P: Path, s: number) { const i = piece(P, s); return P.d[i] + (P.d[i + 1] - P.d[i]) * Math.max(0, Math.min(1, (s - P.s[i]) / (P.s[i + 1] - P.s[i] || 1))); }
   /** Leftmost place on the pavement beside a lane, to the right of the middle: further lanes of this direction, or those of the other one. */
@@ -391,7 +410,10 @@ export class Traffic {
   private halts(c: Car, after: BusStop | null = null) {
     const N = this.net, P = c.path, way = N.way[c.track], k = c.len / 2;
     c.errand = null;
-    const go = (s: number, side: number, stay: number, stop: BusStop | null) => { const a = s + c.rear - 0.4, l = Math.max(3, Math.min(Math.max(9, 6.6 * side), a - Math.max(0, c.s + c.rear))), out = side * 6.6 > l + 0.1 ? Math.min(side, l / 6.6) : side; c.errand = { s, out, stay, stop, state: 0, swing: [a - l, a, a + 0.7, a + 0.7 + l] }; };
+    const go = (s: number, side: number, stay: number, stop: BusStop | null) => {
+      const bus = c.kind === BUS, q = bus ? 5.5 : 6, a = s + c.front - (bus ? 7 : 1.5), l = Math.max(3, Math.min(Math.max(9, q * side), a - Math.max(0, c.s + c.front))), out = side * q > l + 0.1 ? Math.min(side, l / q) : side, b = s + c.front + 0.2;
+      c.errand = { s, out, stay, stop, state: 0, swing: [a - l, a, b, b + Math.max(9, q * out)] };
+    };
     if (c.kind === BUS) {
       if (N.sort[c.track] === TURN_L) return;
       for (const b of N.stops.get(way) ?? []) {
@@ -438,7 +460,7 @@ export class Traffic {
     if (close < 1.5 + (0.46 * L * (c.v - their)) / Math.max(1, c.v) || c.v < 1) return false; // no room to swing out
     this.plan(c, best);
     if (c.path !== P) return false;
-    c.s = s; c.i = piece(P, s); c.slide = this.side(P, s + c.rear) - d; c.over[0] = s + c.rear; c.over[1] = s + c.rear + L;
+    c.s = s; c.i = piece(P, s); c.slide = this.side(P, s + c.rear) - d; c.over[0] = s + c.front; c.over[1] = s + c.front + L; c.tail += c.slide;
     return true;
   }
 
@@ -501,8 +523,14 @@ export class Traffic {
     // Pavement: further lanes of this direction, or those of the other one.
     const r = c.r + (a + b) / 2 - c.s;
     if (N.offset(c.track, r) - out < this.leftmost(way, r, c.d) - 0.5) return false;
+    const L = N.length[way >> 1], back = this.ofWay(P, end);
     for (const o of this.cars) {
       if (o === c || Math.abs(o.y - c.y) > 3 || o.parked) continue;
+      if (!o.crossing && N.way[o.track] === (way ^ 1)) { // oncoming on the same street: could it still stop in time?
+        const at = L - o.r;
+        if (o.d - o.hw < out - N.offset(c.track, r) + c.hw + 0.4 && at > c.r - k - o.len / 2 && at - o.len / 2 < back + 4 + o.v * 0.9 + (o.v * o.v) / 4) return false;
+        continue;
+      }
       const dx = o.x - c.x, dz = o.z - c.z, f = dx * c.hx + dz * c.hz, side = dz * c.hx - dx * c.hz, same = o.hx * c.hx + o.hz * c.hz, l = k + o.len / 2;
       if (o.crossing && N.way[o.track] === (way ^ 1) && Math.hypot(dx, dz) < end - c.s + 25) return false; // about to turn in here
       if (Math.abs(side + out / 2) > out / 2 + c.hw + o.hw + 0.5) continue;
@@ -511,9 +539,9 @@ export class Traffic {
       else if (f - l < end - c.s + 2 && o.v < 5) return false;
     }
     const S = c.swing;
-    S[0] = Math.max(front, from - out * 3 - 3); S[1] = from; S[2] = to; S[3] = end;
+    S[1] = from + c.front - 0.2; S[0] = Math.max(c.s + c.front, S[1] - out * 3 - 3); S[2] = to; S[3] = end;
     at(P, end, this.p);
-    c.bx = this.p[0]; c.bz = this.p[1];
+    c.bx = this.p[0]; c.bz = this.p[1]; c.br = back; c.bd = N.offset(c.track, r) - out;
     c.aside = out;
     return true;
   }
@@ -586,7 +614,7 @@ export class Traffic {
       this.plan(c, N.out[c.move]);
     }
     if (c.crossing && c.s > c.curve!.len) { c.s -= c.curve!.len; c.crossing = false; c.i = 0; if (!c.errand) this.halts(c); }
-    if (c.slide && c.s + c.rear > c.over[1]) c.slide = 0;
+    if (c.slide && c.s + c.front > c.over[1]) c.slide = 0;
   }
 
   /** Pick the lane for the next stretch and what to do at its end. */
@@ -620,8 +648,8 @@ export class Traffic {
       const n = c.past < 0 ? null : c.crossing ? this.net.path(this.net.start[c.past]) : c.pastLine;
       if (n) { s += n.len; P = n; }
     }
-    const i = piece(P, s, P === c.path || P === c.curve ? c.i : 0), l = P.s[i + 1] - P.s[i] || 1, f = (s - P.s[i]) / l, q = this.shift(c, P, s) / l, dx = P.x[i + 1] - P.x[i], dz = P.z[i + 1] - P.z[i];
-    this.p[0] = P.x[i] + dx * f + dz * q; this.p[1] = P.z[i] + dz * f - dx * q;
+    const i = piece(P, s, P === c.path || P === c.curve ? c.i : 0), l = P.s[i + 1] - P.s[i] || 1, f = (s - P.s[i]) / l;
+    this.p[0] = P.x[i] + (P.x[i + 1] - P.x[i]) * f; this.p[1] = P.z[i] + (P.z[i + 1] - P.z[i]) * f;
     return this.p;
   }
 
@@ -631,20 +659,28 @@ export class Traffic {
     c.i = piece(P, c.s, c.i);
     const f = Math.max(0, Math.min(1, (c.s - P.s[c.i]) / (P.s[c.i + 1] - P.s[c.i] || 1)));
     c.r = P.r[c.i] + (P.r[c.i + 1] - P.r[c.i]) * f; c.d = P.d[c.i] + (P.d[c.i + 1] - P.d[c.i]) * f;
-    if (c.aside || c.errand || c.slide) { const a = this.shift(c, P, c.s + c.rear), b = this.shift(c, P, c.s + c.rear + 1); c.d -= a + (b - a) * -c.rear; }
-    let q = this.along(c, c.rear - 0.8);
+    const w = c.len > 8 ? 1.6 : 0.8, base = c.front - c.rear, ox = c.hx, oz = c.hz;
+    let q = this.along(c, c.rear - w);
     const ax = q[0], az = q[1];
-    q = this.along(c, c.rear + 0.8);
-    const ex = q[0], ez = q[1], l = Math.hypot(ex - ax, ez - az) || 1, ox = c.hx, oz = c.hz, base = c.front - c.rear;
+    q = this.along(c, c.rear + w);
+    const ex = q[0], ez = q[1], l = Math.hypot(ex - ax, ez - az) || 1;
     q = this.along(c, c.rear);
-    const bx = q[0] / 2 + (ax + ex) / 4, bz = q[1] / 2 + (az + ez) / 4, k = dt > 0 ? 1 - Math.exp(-7 * dt) : 1;
-    if (l > 0.3) { c.hx = (ex - ax) / l; c.hz = (ez - az) / l; }
+    let bx = q[0] / 2 + (ax + ex) / 4, bz = q[1] / 2 + (az + ez) / 4, tx = l > 0.3 ? (ex - ax) / l : c.hx, tz = l > 0.3 ? (ez - az) / l : c.hz, bent = 0;
+    const k = dt > 0 ? 1 - Math.exp(-7 * dt) : 1, side = c.crossing ? 0 : this.shift(c, P, c.s + c.front);
+    if (side || Math.abs(c.tail) > 1e-4) { // beside the line
+      c.tail = dt > 0 ? c.tail + (side - c.tail) * (1 - Math.exp((-c.v * dt) / base)) : side;
+      const t = (side - c.tail) / base, m = 1 / Math.hypot(1, t), hx = (tx + tz * t) * m, hz = (tz - tx * t) * m;
+      bx += tz * c.tail; bz -= tx * c.tail; tx = hx; tz = hz; bent = t;
+      c.d -= c.tail + t * -c.rear;
+    } else c.tail = 0;
+    c.hx = tx; c.hz = tz;
     const fx = bx + c.hx * base, fz = bz + c.hz * base;
     c.x = bx - c.hx * c.rear; c.z = bz - c.hz * c.rear;
     c.yaw = Math.atan2(-c.hx, -c.hz);
-    q = this.along(c, c.rear + 2.4);
-    const gx = q[0] - ex, gz = q[1] - ez, bend = Math.atan2(c.hx * gz - c.hz * gx, c.hx * gx + c.hz * gz) / 1.6; // to the right
-    c.steer += (Math.max(-0.62, Math.min(0.62, -Math.atan(bend * base))) - c.steer) * (dt > 0 ? 1 - Math.exp(-9 * dt * Math.min(1, c.v)) : 1);
+    q = this.along(c, c.rear + 2 * w + 0.8);
+    const gx = q[0] - ex, gz = q[1] - ez, lx = (ex - ax) / l, lz = (ez - az) / l, bend = Math.atan2(lx * gz - lz * gx, lx * gx + lz * gz) / (w + 0.8); // of the line, to the right
+    const want = side || bent ? (this.shift(c, P, c.s + c.front + 1) - side - bent) : 0; // and from it to the left
+    c.steer += (Math.max(-0.62, Math.min(0.62, -Math.atan(bend * base) + want)) - c.steer) * (dt > 0 ? 1 - Math.exp(-9 * dt * Math.min(1, c.v)) : 1);
     // Along bridges the height comes from the profile of the road: the ground next to their ends is rough.
     const up = this.deck(c, 0), near = up ?? this.edge, a = this.height(fx, fz, near, up === null), b = this.height(bx, bz, near, up === null), y = a + ((b - a) * c.front) / base;
     let rise = a - b;
@@ -712,7 +748,7 @@ export class Traffic {
     const stop = P.len - c.s - len / 2, ctl = N.ctrl[c.track];
     if (c.move >= 0 && ctl !== FREE && ctl !== MERGE && !(ctl === SIGNAL && light(this.time, N.sign[c.track]) === 0)) v = Math.min(v, Math.sqrt(Math.max(0, 3.4 * (stop - 1))));
     c.id = this.ids++; c.live = true;
-    c.crossing = false; c.past = -1; c.pastS = 0; c.pastLine = c.curve = null; c.held = 0; c.honked = false; c.still = 0; c.bar = 1e9; c.stuck = 0; c.age = 0; c.spin = this.rnd() * 6; c.a = 0; c.pitch = 0; c.roll = 0; c.route = 0; c.brake = 0; c.halt = 0; c.doors = 0; c.steer = 0; c.settled = this.rnd() * 5; c.slip = false; c.far = false;
+    c.crossing = false; c.past = -1; c.pastS = 0; c.pastLine = c.curve = null; c.held = 0; c.honked = false; c.still = 0; c.bar = 1e9; c.stuck = 0; c.age = 0; c.spin = this.rnd() * 6; c.a = 0; c.pitch = 0; c.roll = 0; c.route = 0; c.brake = 0; c.halt = 0; c.doors = 0; c.steer = 0; c.tail = 0; c.settled = this.rnd() * 5; c.slip = false; c.far = false;
     c.zeal = 0.9 + 0.17 * this.rnd();
     c.v = v; c.lift = null;
     this.halts(c);

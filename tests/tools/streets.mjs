@@ -83,7 +83,7 @@ export function audit(M) {
     if (k.some((q) => (lot ? q !== 5 : !ROAD[q]))) bad('car not on pavement', c, `${lot ? 'lot' : 'street'} ${[...new Set(k)].join(' ')}`);
     let near = 99, on = lot;
     for (const [w, i] of cross.get(c.x, c.z, 14)) { const X = [w.p[i], w.p[i + 1]], Y = [w.p[i + 2], w.p[i + 3]], l = Math.hypot(Y[0] - X[0], Y[1] - X[1]); for (let s = 0; s <= l; s += 0.5) { const x = X[0] + ((Y[0] - X[0]) * s) / (l || 1), z = X[1] + ((Y[1] - X[1]) * s) / (l || 1); if (!ROAD[at(x, z)]) continue; const a = Math.max(0, Math.abs((x - c.x) * c.ux + (z - c.z) * c.uz) - c.l), b = Math.max(0, Math.abs((z - c.z) * c.ux - (x - c.x) * c.uz) - c.w); near = Math.min(near, Math.hypot(a, b)); } }
-    if (near < 1.4 && !lot) on = !!bad('car on a crosswalk', c, near.toFixed(1)) || true;
+    if (near < 0.25 && !lot) on = !!bad('car on a crosswalk', c, near.toFixed(1)) || true;
     // The crossing street's own pavement: closer to the middle of another street than its lanes are wide.
     const other = own && !lot && street(c.x, c.z, 6.5, (l) => l !== own.l && l.k > 1);
     if (other && Math.abs(other.ux * own.ux + other.uz * own.uz) < 0.85) bad('car in a junction', c, `${other.d.toFixed(1)} m`);

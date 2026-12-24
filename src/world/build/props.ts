@@ -11,13 +11,14 @@ const STEEL = 0x77716a, DARK = 0x3f4645, WOOD = 0x9a7754, TIE = 0x6a5a4c, RAIL =
 /** Things near the ground that stop a walker: x, z, radius, bottom, top. */
 export type Posts = number[];
 
-/** `steps` gets x, z, angle, ground, height of the landing and number of risers of every flight up to a front door. */
-export function buildProps(p: Pack, size: number, H: HeightGrid, posts: Posts, steps: number[]): ShapeGeo {
+/** `steps` gets x, z, angle, ground, height of the landing and number of risers of every flight up to a front door; `doors` gets x, z, angle and
+ *  the metres one walks straight out of every door, of houses and of shops. */
+export function buildProps(p: Pack, size: number, H: HeightGrid, posts: Posts, steps: number[], doors: number[]): ShapeGeo {
   const a = p.a, S = new Shape();
   if (a.px) furniture(a, size, H, S, posts);
   if (a.txy) tracks(a, size, S);
   if (a.dek) railings(a, size, S);
-  if (a.bstyle) houseTrim(a, size, S, H, posts, steps);
+  if (a.bstyle) houseTrim(a, size, S, H, posts, steps, doors);
   return S.done();
 }
 
@@ -245,7 +246,7 @@ export function storeys(st: number, rec: number, H: number): number {
 export const doorU = (seed: number, L: number) => Math.min(Math.max(L * (0.2 + 0.15 * ((seed & 255) % 5)), 1.1), L - 1.1);
 
 /** Stoops, wooden back porches, posts under canopies and rooftop boxes. All placed by rule. */
-function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, posts: Posts, steps: number[]) {
+function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, posts: Posts, steps: number[], doors: number[]) {
   const { bp0, pr0, rv0, vxy, vf, pz1, bstyle, bseed, bflag, bfl, bgmed, proof } = a;
   const c = size / 2;
   const rings: { r: Float32Array; x0: number; x1: number; z0: number; z1: number }[] = [];
@@ -302,7 +303,14 @@ function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, posts: P
         S.at(X, y, Z, ang);
         S.box(STOOP.landing / 2, h0 / 2 - 0.2, 0, STOOP.landing, h0 + 0.36, STOOP.width, col, 0, 'bk');
         for (let k = 1; k < n; k++) { const h = h0 * (1 - k / n); S.box(STOOP.landing + (k - 0.5) * STOOP.tread, h / 2 - 0.2, 0, STOOP.tread, h + 0.4, STOOP.width - 0.2, col, 0, 'bk'); }
-        steps.push(X, Z, ang, y, h0, n);
+        steps.push(X, Z, ang, y, h0, n); doors.push(X, Z, ang, STOOP.landing + n * STOOP.tread + 0.5);
+      }
+      if (kind === 2 && bflag[b] & 1 && L > 3.4) { // the doors of shops, where the shader for walls draws them (render/glsl.ts, shopfront)
+        const m = Math.max(1, Math.floor(L / 6.5)), w = L / m;
+        for (let k = 1; k <= m && w > 3.4; k++) {
+          const X = c + ax + ux * (k * w - 1.1), Z = c + az + uz * (k * w - 1.1), o = (a.cls as Uint8Array | undefined)?.[Math.min(511, Math.max(0, Math.floor((Z + nz * 0.9) * 2))) * 512 + Math.min(511, Math.max(0, Math.floor((X + nx * 0.9) * 2)))] ?? 0;
+          if (o === 6 || o === 7 || o === 25) doors.push(X, Z, ang, 0.9);
+        }
       }
       if (kind === 3 && !porch && !(bflag[b] & 8) && lv >= 2 && L > 4.4 && proof[q] < 0 && (st === STYLE.BRICK || st === STYLE.GREYSTONE || st === STYLE.COURTYARD) && (sd * 37) % 10 < 7) {
         const w = Math.min(L - 0.8, 4.6), D = 1.9, mx = ax + dx / 2, mz = az + dz / 2;

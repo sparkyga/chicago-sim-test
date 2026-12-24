@@ -226,6 +226,13 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 F, v
     inside = mix(inside, pick(h21(gd * 1.7 + q), vec3(0.36, 0.12, 0.08), vec3(0.10, 0.22, 0.28), vec3(0.42, 0.34, 0.16), vec3(0.30, 0.30, 0.28)) * 0.7, sh);
     c = mix(pier, vec3(0.10, 0.10, 0.10), inb * band(v, 0.0, 3.05, pv));
     c = mix(c, mix(inside, refl, fres * 0.85), gl);
+    if (sw > 3.4) { // the door, at the right end; buildProps in world/build/props.ts knows where
+      float dx = us - sw + 1.1;
+      c = mix(c, mix(pier, sign, 0.6) * 0.5, band(dx, -0.6, 0.6, pu) * band(v, 0.0, 3.05, pv));
+      c = mix(c, mix(vec3(0.085, 0.08, 0.072), refl, fres * 0.8), band(dx, -0.45, 0.45, pu) * (band(v, 0.3, 2.14, pv) + band(v, 2.3, 2.94, pv)));
+      c = mix(c, vec3(0.62, 0.60, 0.54), band(dx, -0.4, -0.35, pu) * band(v, 0.85, 1.4, pv));
+      gl *= 1.0 - band(dx, -0.6, 0.6, pu) * 0.6;
+    }
     float sg = inb * band(v, 3.15, 3.85, pv);
     c = mix(c, sign, sg);
     c = mix(c, vec3(0.86, 0.83, 0.75), sg * band(v, 3.36, 3.64, pv) * band(us, sw * 0.5 - 1.5, sw * 0.5 + 1.5, pu) * step(0.42, fract(us * 2.6 + h21(q) * 3.0)) * 0.9);

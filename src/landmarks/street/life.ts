@@ -6,7 +6,7 @@ import type { Prism } from '../../world/collision';
 import { CARS, PAINT } from '../../world/palette';
 import { Fleet, RIDER } from './cars';
 import { cold, report } from './cold';
-import { BIKE, FAST, Net, THROUGH, WALK, at } from './net';
+import { BIKE, FAST, Net, THROUGH, WALK, at, type BusStop } from './net';
 import { pave } from './plates';
 import { BUS, CYCLE, SEDAN, SUV, TAXI, Traffic, VAN, type Car, type Obstacle } from './traffic';
 import { FAR, Walkers, type You } from './walkers';
@@ -45,6 +45,8 @@ export class StreetLife {
   private level = -1;
   private hour = 12; private cold = false;
   private boxes = new Map<Car, Prism>(); private solid = new Set<Prism>(); private bodies = new Set<Prism>();
+  /** The player has just come here: people may stand where they can be seen. */
+  private jumped = false;
   private quiet = 0;
   private rumble = 0;
   private passed = new WeakMap<Car, number>();
@@ -90,8 +92,10 @@ export class StreetLife {
     this.level = life;
     T.time = U.uTime.value;
     g.stage.camera.updateMatrixWorld();
+    this.jumped = changed;
+    if (jump) { T.clear(); F.clear(); this.boxes.clear(); }
     if ((this.sinceLook += dt) > 1 || changed || Math.hypot(P.x - this.at[0], P.z - this.at[1]) > 30) this.look();
-    if (changed) { if (jump) { T.clear(); F.clear(); this.boxes.clear(); } this.trim(true); while (F.all.length > this.few) F.remove(F.all[F.all.length - 1]); this.fill(); }
+    if (changed) { this.trim(true); while (F.strolling > this.few) F.remove(F.all[F.all.length - 1]); this.fill(); }
     const v = g.garage.riding ? g.garage.def! : null, you = this.you;
     you.x = P.x; you.y = P.y; you.z = P.z; you.r = v && v.kind !== 'pack' ? v.r + 0.3 : 0.34;
     if (dt > 0) {
@@ -186,8 +190,20 @@ export class StreetLife {
     }
     W.walk.length = W.sum.length = n;
     const awake = h < 5 ? 0.12 : h < 7 ? 0.5 : h < 21 ? 1 : h < 23 ? 0.6 : 0.35, frost = w && w.temp < 25 ? 0.6 : 1;
-    this.crowd = 7 * (1 - Math.exp(-Math.max(0, local - 55) / 640)) * (1 + (FAR - near) / near * 0.8) * awake * frost * (1 - 0.55 * C.rain) * (1 - 0.5 * C.snow) * (1 + 1.6 * this.game) * this.share;
-    this.walkers!.cold = this.cold;
+    this.crowd = (1.6 * Math.min(1, local / 90) + 14 * (1 - Math.exp(-Math.max(0, local - 55) / 800))) * (1 + (FAR - near) / near * 0.8) * awake * frost * (1 - 0.55 * C.rain) * (1 - 0.5 * C.snow) * (1 + 1.6 * this.game) * this.share;
+    const F2 = this.walkers!, calls: { b: BusStop; hx: number; hz: number }[] = [];
+    F2.cold = this.cold; F2.around = W.walk;
+    F2.mild = !this.cold && C.rain < 0.1 && h > 7 && h < 22;
+    F2.riders = (h < 5 ? 0.15 : h < 6.5 ? 0.6 : h < 9.5 ? 1.5 : h < 15 ? 0.9 : h < 19 ? 1.5 : h < 22 ? 0.8 : 0.4) * this.share;
+    F2.survey(P.x, P.z);
+    for (const l of this.near) for (const w of [l * 2, l * 2 + 1]) for (const b of N.stops.get(w) ?? []) {
+      if (Math.hypot(b.x - P.x, b.z - P.z) > FAR - 18) continue;
+      const Q = N.path(N.first(w)), s = Math.min(Q.len - 1, Math.max(1, b.r - Q.r[0]));
+      at(Q, s - 1, spot); const ax = spot[0], az = spot[1];
+      at(Q, s + 1, spot); const d = Math.hypot(spot[0] - ax, spot[1] - az) || 1;
+      calls.push({ b, hx: (spot[0] - ax) / d, hz: (spot[1] - az) / d });
+    }
+    F2.wait(P.x, P.z, U.uTime.value, calls, (x, z) => this.jumped || this.hidden(x, g.world.surface(x, z).y, z));
     this.walkers!.posts = g.locals.list.filter((l) => Math.abs(l.x - P.x) < FAR && Math.abs(l.z - P.z) < FAR && g.locals.figure(l));
   }
 
@@ -204,7 +220,7 @@ export class StreetLife {
       at(this.net!.path(q.track), s, spot);
       if (Math.hypot(spot[0] - P.x, spot[1] - P.z) > 12) this.dress(this.someone(q.track, s));
     }
-    for (let tries = 60; tries > 0 && this.walkers!.all.length < this.few; tries--) this.stroll(true);
+    for (let tries = 90; tries > 0 && this.walkers!.strolling < this.few; tries--) this.stroll(true);
   }
 
   /** Keep the numbers up, out of sight. Remove whoever is too far away. */
@@ -212,8 +228,8 @@ export class StreetLife {
     const T = this.traffic!, F = this.walkers!, P = this.g.player, R = this.reach, n = this.have();
     if ((this.moodT -= dt) < 0) { this.moodT = 25 + 30 * Math.random(); this.mood = 0.65 + 0.7 * Math.random(); this.luck = Math.random(); } // never quite the same number
     const some = this.few;
-    for (let i = F.all.length - 1; i >= 0; i--) { const w = F.all[i], d = Math.hypot(w.p.x - P.x, w.p.z - P.z); if (d > FAR || (F.all.length > some + 1 && Math.random() < 0.02 && d > 30 && !F.crossing(w) && this.hidden(w.p.x, w.p.y, w.p.z))) F.remove(w); }
-    if (F.all.length < some && Math.random() < 0.3) this.stroll(false);
+    for (let i = F.all.length - 1; i >= 0; i--) { const w = F.all[i], d = Math.hypot(w.p.x - P.x, w.p.z - P.z); if (d > FAR || (!w.way && F.strolling > some + 1 && Math.random() < 0.02 && d > 30 && !F.crossing(w) && this.hidden(w.p.x, w.p.y, w.p.z))) F.remove(w); }
+    if (F.strolling < some) { if (Math.random() < 0.5) { if (Math.random() < 0.25) F.leaveHouse(P.x, P.z, this.paths.walk, this.hour > 7 && this.hour < 22 && Math.random() < 0.75); } else if (Math.random() < 0.6) this.stroll(false); }
     const F1 = this.wide;
     for (let i = T.cars.length - 1; i >= 0; i--) {
       const c = T.cars[i], d = Math.hypot(c.x - P.x, c.z - P.z);
