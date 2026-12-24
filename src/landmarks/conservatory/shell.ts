@@ -1,25 +1,23 @@
 import { M } from '../../game/art';
 import { Shape } from '../../world/build/shape';
 import { lathe, type V3 } from '../halls/form';
-import { BASE, F, MID, X, YARD, Z0 } from './plan';
-import { run, Skin, WHITE } from './skin';
+import { BASE, F, MID, table, tent, VAULT, vaultAt, X, YARD, Z0 } from './plan';
+import { run, Skin } from './skin';
 import { G } from './glass';
+import { pavilion, wings } from './porch';
 
 const { sin, cos, min, max, PI, abs, sqrt, round } = Math;
 const clamp = (v: number, a: number, b: number) => min(b, max(a, v));
-/** Straight-line table: x to y. */
-const table = (T: [number, number][]) => (x: number) => { let i = 1; while (i < T.length - 1 && x > T[i][0]) i++; const [a, b] = [T[i - 1], T[i]]; return a[1] + ((b[1] - a[1]) * clamp((x - a[0]) / (b[0] - a[0]), 0, 1)); };
 const steps = (a: number, b: number, n: number) => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n);
-const STONE = 0xb8b0a0, CREAM = 0xd8d2c3, BRICK = 0x94604a, SLATE = 0x6d6a66;
+const STONE = 0xb8b0a0, GOLD = 0xa9824f, CREAM = 0xd8d2c3, BRICK = 0x94604a, SLATE = 0x6d6a66, COPPER = 0x86c4aa, SHADE = 0x3b4038;
 
 /** Palm house, from the plinth to the ridge: height, half length, half width, where the long side ends, half of the short end. */
 const RINGS: number[][] = [[BASE, 25.9, 11.62, 19.4, 4.6], [8.35, 25.9, 11.62, 19.4, 4.6], [9.75, 24.3, 10.3, 18.75, 4.0], [11.6, 24.2, 10.15, 18.7, 3.95], [12.9, 22.3, 8.9, 17.9, 3.3], [14.3, 19.6, 6.9, 16.9, 2.3], [15.6, 17.2, 4.3, 15.9, 1.3], [16.9, 15, 0, 15, 0]];
-const LANTERN = { x: 11.4, z: 6.35, y: 14.57, top: 18.15, tx: 10.75, tz: 5.5 };
-/** Height of the main roof at a distance from its middle line, and of the front vault at a distance from its own. */
-const roofAt = table([[0, 16.9], [4.3, 15.6], [6.9, 14.3], [8.9, 12.9], [10.15, 11.6]]), vaultAt = table([[0, 17], [2.05, 15.8], [4.1, 14.57], [4.6, 14.3], [6.9, 12.9], [7.6, 12.4]]);
-/** Vault over the front wing: height, half width, where it starts in the main roof, and where its round end comes to. */
-const VAULT: number[][] = [[12.4, 7.6, 9.6, 17.2], [12.9, 6.9, 9.12, 16.4], [14.3, 4.6, 7.12, 14.1], [14.57, 4.1, 6.57, 13.7], [15.8, 2.05, 6.57, 12.1], [17, 0, 6.57, 10.7]];
-const LOBBY: number[][] = [[10.5, 3.9, 17.2, 24.6], [11.05, 3.2, 17.2, 23.9], [12.25, 1.6, 16.6, 22.4], [13.3, 0, 15.75, 21.2]];
+const LANTERN = { x: 11.4, z: 6.35, y: 14.57 };
+/** Its glass above the dark band at its foot: height, half length, half width. Upright below, then it curls in to the ridge. */
+const LANTERN_UP: [number, number, number][] = [[15.25, 11.4, 6.35], [16.0, 11.35, 6.3], [16.75, 11.2, 6.15], [17.9, 10.6, 5.5], [19.1, 9.35, 4.25], [20.3, 7.75, 2.6], [21.5, 5.95, 0.75]];
+/** Height of the main roof at a distance from its middle line. */
+const roofAt = table([[0, 16.9], [4.3, 15.6], [6.9, 14.3], [8.9, 12.9], [10.15, 11.6]]);
 
 export function* palmHouse(S: Skin): Generator<void> {
   S.core = [0, 9, Z0];
@@ -38,55 +36,53 @@ export function* palmHouse(S: Skin): Generator<void> {
     const e = sx > 0 ? X.fernE : -X.orchidW;
     S.field(RINGS.slice(0, 3).map(([y, , b, l]) => [e, (e + 19.4) / 2, l].map((x): V3 => [sx * x, y, Z0 - b])), { dir: [1, 0, 0], w: W, rails: rail(0) });
     // Roof between the lantern and the front vault.
-    S.field([[9.75, 10.3, 7.6], [11.6, 10.15, 7.6], [12.4, 9.38, 7.6], [12.9, 8.9, 6.9], [14.3, 6.9, 4.6], [14.57, 6.35, 4.1]].map(([y, b, v]) => [11.4, 8.87, max(v, 6.33), v].map((x): V3 => [sx * x, y, Z0 + b])), { dir: [1, 0, 0], w: W, rails: (i) => [0.15, 0.13, 0, 0.07, 0.07, 0.14][i] });
+    S.field(VAULT.slice(0, 6).map(([y, v, a]) => [11.4, 8.87, max(v, 6.33), v].map((x): V3 => [sx * x, y, a])), { dir: [1, 0, 0], w: W, rails: (i) => [0.15, 0, 0.13, 0.07, 0.07, 0.14][i] });
     yield;
     frontWing(S, sx); yield;
   }
   const L = LANTERN, nine = steps(-L.x, L.x, 9), five = steps(-L.z, L.z, 5);
   S.field([[9.75, 10.3], [11.6, 10.15], [12.9, 8.9], [14.3, 6.9], [L.y, L.z]].map(([y, b]) => nine.map((x): V3 => [x, y, Z0 - b])), { dir: [1, 0, 0], w: W, rails: (i) => [0.15, 0.13, 0.07, 0.07, 0.14][i] });
   frontEnd(S); yield;
-  // Lantern: walls that stand on the roofs, then a hipped roof of its own.
-  const up: [number, number, number][] = [[L.top, L.tx, L.tz], [20.15, 8.15, 2.85], [22, 5.5, 0]];
+  // Lantern: a dark band of vents on the roofs, then glass that curls in to the ridge. Its second row is painted over, as is the row over the skirts.
+  const D = S.steel, foot = (x: number) => max(L.y, vaultAt(abs(x))), white = (i: number) => (i === 0 ? 0.55 : 0);
   for (const s of [1, -1]) {
-    S.field([nine.map((x): V3 => [x, s > 0 ? max(L.y, vaultAt(abs(x))) : L.y, Z0 + s * L.z]), nine.map((x): V3 => [(x * L.tx) / L.x, L.top, Z0 + s * L.tz])], { dir: [1, 0, 0], w: W, rails: () => 0.14 });
-    S.field(up.map(([y, a, b]) => nine.map((x): V3 => [clamp((x * L.tx) / L.x, -a, a), y, Z0 + s * b])), { dir: [1, 0, 0], w: W, rails: (i) => (i === 2 ? 0.16 : 0.07) });
-    S.field([five.map((z): V3 => [s * L.x, roofAt(abs(z)), Z0 + z]), five.map((z): V3 => [s * L.tx, L.top, Z0 + (z * L.tz) / L.z])], { dir: [0, 0, 1], w: W, rails: () => 0.14 });
-    S.field(up.map(([y, a, b]) => five.map((z): V3 => [s * a, y, Z0 + clamp((z * L.tz) / L.z, -b, b)])), { dir: [0, 0, 1], w: W });
+    const at = ([y, a, b]: [number, number, number], i: number) => nine.map((x): V3 => [(x * a) / L.x, s > 0 ? max(y, min(foot(x) + 0.12 * i, 21.5)) : y, Z0 + s * b]);
+    S.field(LANTERN_UP.map(at), { dir: [1, 0, 0], w: W, milk: white, rails: (i) => (i === 6 ? 0.12 : 0.07) });
+    S.field(LANTERN_UP.map(([y, a, b]) => five.map((z): V3 => [s * a, y, Z0 + (z * b) / L.z])), { dir: [0, 0, 1], w: W, milk: white, rails: () => 0.07 });
+    const dark = (a: V3, b: V3, ya: number, yb: number) => { D.quad([a[0], ya, a[2]], [b[0], yb, b[2]], b, a, SHADE, G.PAINT, true); D.quad([a[0] * 0.995, ya, Z0 + (a[2] - Z0) * 0.99], [b[0] * 0.995, yb, Z0 + (b[2] - Z0) * 0.99], [b[0] * 0.995, b[1], Z0 + (b[2] - Z0) * 0.99], [a[0] * 0.995, a[1], Z0 + (a[2] - Z0) * 0.99], 0x8aa197, G.PAINT, true); };
+    for (let j = 0; j < 9; j++) { const [a, b] = s > 0 ? [nine[j], nine[j + 1]] : [nine[j + 1], nine[j]]; if (s < 0 || min(abs(a), abs(b)) > 3.7) dark([a, 15.3, Z0 + s * L.z], [b, 15.3, Z0 + s * L.z], s > 0 ? foot(a) - 0.05 : L.y, s > 0 ? foot(b) - 0.05 : L.y); }
+    for (let j = 0; j < 5; j++) dark([s * L.x, 15.3, Z0 + five[j]], [s * L.x, 15.3, Z0 + five[j + 1]], roofAt(abs(five[j])) - 0.05, roofAt(abs(five[j + 1])) - 0.05);
+    // The gardeners' walk around it has a thin rail.
+    const R: V3[] = [[s * 4.9, 14.42, Z0 + 6.95], [s * 11.95, 14.42, Z0 + 6.95], [s * 11.95, 14.42, Z0 - 6.95], [0, 14.42, Z0 - 6.95]];
+    for (let j = 0; j < 3; j++) { const a = R[j], b = R[j + 1], n = round(Math.hypot(b[0] - a[0], b[2] - a[2]) / 1.75); for (const h of [0.45, 0.88]) D.beam([a[0], a[1] + h, a[2]], [b[0], b[1] + h, b[2]], 0.035, SHADE, G.PAINT); for (let k = 0; k <= n; k++) { const p: V3 = [a[0] + ((b[0] - a[0]) * k) / n, a[1] - 0.25, a[2] + ((b[2] - a[2]) * k) / n]; D.beam(p, [p[0], p[1] + 1.15, p[2]], 0.04, SHADE, G.PAINT); } }
   }
   yield;
-  // Vents along the ridges.
-  const D = S.steel;
-  D.box(0, 22.16, Z0, 11.4, 0.4, 0.62, WHITE, G.PAINT); D.box(0, 22.4, Z0, 11.6, 0.08, 0.86, WHITE, G.PAINT);
-  for (const s of [1, -1]) D.box(s * 13.3, 17.06, Z0, 3.4, 0.4, 0.55, WHITE, G.PAINT);
-  D.box(0, 17.16, 8.7, 0.55, 0.4, 3.8, WHITE, G.PAINT);
-  // Slim columns under the clerestory and under the corners of the lantern.
-  const post = (x: number, z: number, y: number, r = 0.06) => { D.cyl(x, z, F, y, r, r, 6, WHITE, G.PAINT, false); D.cyl(x, z, F, F + 0.3, r * 1.9, r * 1.5, 6, WHITE, G.PAINT, false); D.cyl(x, z, y - 0.35, y, r, r * 2, 6, WHITE, G.PAINT, false); };
-  for (const p of POSTS) post(p[0], p[1], p[2], p[3]);
+  // Copper caps along the ridges, with a slot to let the heat out.
+  cap(D, 0, Z0, 5.95, 0.85, 21.42, 22.15); cap(D, 13.3, Z0, 1.9, 0.34, 16.82, 17.4); cap(D, -13.3, Z0, 1.9, 0.34, 16.82, 17.4); cap(D, 0, 8.75, 0.34, 2.15, 16.9, 17.42);
+  D.cyl(0, 10.75, 16.72, 17.5, 0.62, 0.005, 4, COPPER, G.PAINT, false);
+  D.box(0, 21.62, Z0, 7.2, 0.2, 1.62, SHADE, G.PAINT, 'tb');
 }
-/** Steel columns indoors: x, z, top, radius. */
+/** Sheet of copper bent over a ridge: a low hipped box with its middle at (x, z). */
+function cap(D: Shape, x: number, z: number, hx: number, hz: number, y0: number, y1: number) {
+  const e = min(hx, hz) * 0.7, p = (u: number, v: number, y: number, k: number): V3 => [x + u * (hx - e * k), y, z + v * (hz - e * k)], C: [number, number][] = [[-1, 1], [1, 1], [1, -1], [-1, -1]];
+  C.forEach(([u, v], i) => { const [a, b] = C[(i + 1) % 4]; D.quad(p(u, v, y0, 0), p(a, b, y0, 0), p(a, b, y1, 1), p(u, v, y1, 1), COPPER, G.PAINT); D.quad(p(a, b, y0, 0), p(u, v, y0, 0), p(u, v, y0 - 0.1, 0), p(a, b, y0 - 0.1, 0), 0x5f9a85, G.PAINT, true); });
+  D.quad(p(-1, 1, y1, 1), p(1, 1, y1, 1), p(1, -1, y1, 1), p(-1, -1, y1, 1), COPPER, G.PAINT);
+}
+/** Steel columns indoors: x, z, top, radius. They are drawn with the rooms (scenery.ts). */
 export const POSTS: [number, number, number, number][] = [
-  ...[-1, 1].flatMap((s): [number, number, number, number][] => [[s * 11.4, Z0 - 6.2, 14.4, 0.1], [s * 11.4, Z0 + 6.75, 14.4, 0.1], [s * 7.7, 16.4, 12.3, 0.07], [s * 12.6, Z0 + 10.0, 9.7, 0.06], [s * 17.2, Z0 + 10.0, 9.7, 0.06], [s * 21.6, Z0 + 7.0, 9.7, 0.06], [s * 21.6, Z0 - 7.0, 9.7, 0.06], [s * 23.9, Z0 + 3.4, 9.7, 0.06], [s * 23.9, Z0 - 3.4, 9.7, 0.06], [s * 3.8, Z0 - 6.05, 14.4, 0.09]]),
+  ...[-1, 1].flatMap((s): [number, number, number, number][] => [[s * 11.4, Z0 - 6.2, 14.4, 0.1], [s * 11.4, Z0 + 6.75, 14.4, 0.1], [s * 7.25, 16.4, 11.45, 0.07], [s * 12.6, Z0 + 10.0, 9.7, 0.06], [s * 17.2, Z0 + 10.0, 9.7, 0.06], [s * 21.6, Z0 + 7.0, 9.7, 0.06], [s * 21.6, Z0 - 7.0, 9.7, 0.06], [s * 23.9, Z0 + 3.4, 9.7, 0.06], [s * 23.9, Z0 - 3.4, 9.7, 0.06], [s * 3.8, Z0 - 6.05, 14.4, 0.09]]),
 ];
 
 function frontWing(S: Skin, sx: number) {
   const zs = [12, 14.6];
   S.field([[BASE, 10.3, 11.84], [8.35, 10.3, 11.84], [9.75, 7.75, 10.52]].map(([y, x, z]) => [z, max(z, 11.84), 13.7, 15.6, 17.4].map((q): V3 => [sx * x, y, q])), { dir: [0, 0, 1], rails: (i) => [0.12, 0.13, 0.15][i] });
-  S.field([[9.75, 7.6, 10.52], [11.6, 7.6, 10.37], [12.4, 7.6, 9.6]].map(([y, x, z]) => [z, ...zs, 17.2].map((q): V3 => [sx * x, y, q])), { dir: [0, 0, 1], rails: (i) => [0.15, 0, 0.13][i] });
-  S.field(VAULT.map(([y, w, a, b]) => [a, clamp(9.4, a, b), ...zs.map((z) => clamp(z, a, b)), b].map((z): V3 => [sx * w, y, z])), { dir: [0, 0, 1], rails: (i) => (i === 5 ? 0.15 : i === 3 ? 0 : 0.07) });
-  // End wall above the flat blocks, then the lobby: glass above them and in front of them.
-  S.field([9.5, 12.4].map((y) => [3.9, 5.75, 7.6].map((x): V3 => [sx * x, y, 17.2])), { dir: [1, 0, 0] });
-  S.field([[10.5, 11.05, 12.25], [12.4, 12.4, 12.4]].map((h) => [3.9, 3.2, 1.6].map((x, j): V3 => [sx * x, h[j], 17.2])), { dir: [1, 0, 0], ribs: () => false });
-  S.field([9.5, 10.5].map((y) => [17.2, 19, 20.9, 22.7, 24.6].map((z): V3 => [sx * 3.9, y, z])), { dir: [0, 0, 1], rails: () => 0.12 });
-  S.field([BASE, 9.5].map((y) => [22.7, 24.6].map((z): V3 => [sx * 3.9, y, z])), { dir: [0, 0, 1] });
-  S.field(LOBBY.map(([y, w, a, b]) => [a, clamp(19, a, b), clamp(20.9, a, b), b].map((z): V3 => [sx * w, y, z])), { dir: [0, 0, 1], rails: (i) => (i === 3 ? 0.13 : i ? 0.07 : 0.12) });
+  S.field(VAULT.map(([y, w, a, b]) => [a, clamp(9.4, a, b), ...zs.map((z) => clamp(z, a, b)), b].map((z): V3 => [sx * w, y, z])), { dir: [0, 0, 1], rails: (i) => [0.14, 0, 0.07, 0.07, 0.07, 0, 0.07, 0.15][i] });
 }
 
 function frontEnd(S: Skin) {
-  S.field(VAULT.map(([y, w, , b]) => [-7.6, -5.07, -2.53, 0, 2.53, 5.07, 7.6].map((x): V3 => [clamp(x, -w, w), y, b])), { dir: [1, 0, 0], rails: (i) => (i === 3 ? 0 : i ? 0.07 : 0.13) });
-  S.field(LOBBY.map(([y, w, , b]) => [-3.9, -1.3, 1.3, 3.9].map((x): V3 => [clamp(x, -w, w), y, b])), { dir: [1, 0, 0] });
-  // Front of the lobby with the way in.
-  S.field([F + 0.05, 9.35, 10.5].map((y) => [-3.9, -2.6, -1.3, 1.3, 2.6, 3.9].map((x): V3 => [x, y, 24.6])), { dir: [1, 0, 0], w: 0.12, rails: () => 0.12, glass: (i, j) => i > 0 || j !== 2 });
-  for (const x of [-1.3, 1.3]) S.field([F + 0.06, 9.28].map((y) => [24.5, 23.3].map((z): V3 => [x, y, z])), { dir: [0, 0, 1], w: 0.07, shadow: false });
+  // The rounded end over the stone wings. Its lowest row is cut out where the tent of the entrance leans against it.
+  const xs = [-7.6, -5.6, -3.9, -2.52, -1.9, 0, 1.9, 2.52, 3.9, 5.6, 7.6];
+  S.field(VAULT.map(([y, w, , b], i) => xs.map((x): V3 => [clamp(x, -w, w), i ? y : max(y, min(abs(x) < 3.95 ? max(10.03, tent(x, 17.2)) : 9.95, 10.8)), b])), { dir: [1, 0, 0], ribs: (j) => j === 0 || j === 2 || j === 5 || j === 8 || j === 10, rails: (i) => (i ? 0.06 : 0.12) });
 }
 
 /** Glass wall between two rooms, straight along x at z, with doorways. */
@@ -107,7 +103,7 @@ export function* backHouses(S: Skin): Generator<void> {
   S.field([BASE, 8.4].map((y) => zs.map((z): V3 => [15.4, y, z])), { dir: [0, 0, 1], rails: () => 0.13 }); S.field([MID, 8.4].map((y) => zs.map((z): V3 => [-2, y, z])), { dir: [0, 0, 1], rails: () => 0.1 });
   S.field(ys.map((y) => zs.map((z): V3 => [e(y), y, clamp(z, b(y), a(y))])), { dir: [0, 0, 1], rails: strong }); S.field(ys.map((y) => zs.map((z): V3 => [w(y), y, clamp(z, b(y), a(y))])), { dir: [0, 0, 1], rails: strong });
   for (const f of [a, b]) S.field([8.4, 9.7, 11.6, 13.5].map((y) => xs.map((x): V3 => [clamp(x, w(y), e(y)), y, f(y)])), { dir: [1, 0, 0], glass: (i) => i > 0, rails: (i) => (i === 1 ? 0.12 : 0.07) });
-  S.steel.box(6.8, 13.66, -23.9, 0.5, 0.36, 20.6, WHITE, G.PAINT);
+  cap(S.steel, 6.8, -23.9, 0.32, 10.4, 13.46, 13.88);
   yield;
   // Orchid house: a low barrel.
   S.core = [-10.65, 8.5, -24];
@@ -118,7 +114,7 @@ export function* backHouses(S: Skin): Generator<void> {
   }
   S.core = [-10.65, 9, -20];
   S.field([[...arc.map(([, h]) => -h), ...arc.map(([, h]) => h).reverse().slice(1)].map((x): V3 => [-10.65 + x, 10, X.north]), [...arc.map(([y, h]): V3 => [-10.65 - h, y, X.north]), ...arc.map(([y, h]): V3 => [-10.65 + h, y, X.north]).reverse().slice(1)]], { dir: [1, 0, 0], w: 0.07 });
-  S.steel.box(-10.65, 12.75, -24, 0.7, 0.3, 28, WHITE, G.PAINT);
+  cap(S.steel, -10.65, -24, 0.42, 14.1, 12.58, 12.95);
   yield;
   show(S);
 }
@@ -132,7 +128,7 @@ function show(S: Skin) {
   for (const s of [1, -1]) S.field(g.map(([y, h]) => xs.map((x): V3 => [x, y, mid + s * h])), { dir: [1, 0, 0], rails: (i) => [0.13, 0.06, 0.07, 0.15][i] });
   const prof = [...g.map(([y, h]) => [y, -h]), ...g.map(([y, h]) => [y, h]).reverse().slice(1)];
   S.field([prof.map(([, h]): V3 => [15.6, BASE, mid + h]), prof.map(([, h]): V3 => [15.6, 10, mid + h]), prof.map(([y, h]): V3 => [15.6, y, mid + h])], { dir: [0, 0, 1] });
-  S.steel.box(1.6, 13.16, mid, 27.6, 0.36, 0.55, WHITE, G.PAINT);
+  cap(S.steel, 1.6, mid, 13.8, 0.36, 12.98, 13.4);
   // Round end.
   const c = [-17.6, -43.9], P: [number, number][] = [[BASE, 5.45], [10, 5.45], [11, 4.7], [12.6, 3.2], [13.8, 1.5], [14.3, 0]];
   S.core = [c[0], 9, c[1]];
@@ -184,7 +180,7 @@ export function* nursery(S: Skin, D: Shape): Generator<void> {
 }
 
 /** Low wall under glass: outside, top and inside. */
-export function foundation(D: Shape, P: V3[], top: number, bottom = 4.3) {
+export function foundation(D: Shape, P: V3[], top: number, bottom = 4.3, stone = STONE, code: number = M.STONE) {
   const n = P.length, W = 0.17, ring = n > 2 && abs(P[0][0] - P[n - 1][0]) + abs(P[0][2] - P[n - 1][2]) < 1e-6;
   /** Outwards from the run between two corners. */
   const out = (i: number) => { const a = P[i], b = P[i + 1], l = sqrt((b[0] - a[0]) ** 2 + (b[2] - a[2]) ** 2) || 1; return [(b[2] - a[2]) / l, -(b[0] - a[0]) / l]; };
@@ -193,29 +189,23 @@ export function foundation(D: Shape, P: V3[], top: number, bottom = 4.3) {
   const p = (i: number, s: number, y: number) => [P[i][0] + J[i][0] * s, y, P[i][2] + J[i][1] * s];
   for (let i = 0; i + 1 < n; i++) {
     const j = i + 1;
-    D.quad(p(j, 1, bottom), p(i, 1, bottom), p(i, 1, top), p(j, 1, top), STONE, M.STONE); D.quad(p(i, -1, bottom), p(j, -1, bottom), p(j, -1, top), p(i, -1, top), STONE, M.STONE);
+    D.quad(p(j, 1, bottom), p(i, 1, bottom), p(i, 1, top), p(j, 1, top), stone, code); D.quad(p(i, -1, bottom), p(j, -1, bottom), p(j, -1, top), p(i, -1, top), stone, code);
     D.quad(p(i, -1, top), p(j, -1, top), p(j, 1, top), p(i, 1, top), 0xc9c1b0, 0);
   }
-  if (!ring) { D.quad(p(0, 1, bottom), p(0, -1, bottom), p(0, -1, top), p(0, 1, top), STONE, M.STONE); D.quad(p(n - 1, -1, bottom), p(n - 1, 1, bottom), p(n - 1, 1, top), p(n - 1, -1, top), STONE, M.STONE); }
+  if (!ring) { D.quad(p(0, 1, bottom), p(0, -1, bottom), p(0, -1, top), p(0, 1, top), stone, code); D.quad(p(n - 1, -1, bottom), p(n - 1, 1, bottom), p(n - 1, 1, top), p(n - 1, -1, top), stone, code); }
 }
 
-/** Masonry round the visitor houses: plinths, the two flat blocks beside the lobby, the canopy and the service strip. */
-export function masonry(D: Shape, S: Shape) {
+/** Masonry round the visitor houses: plinths, the entrance with its two wings, and the service strip. */
+export function masonry(D: Shape, S: Skin) {
   const o = RINGS[0], q = (x: number, z: number): V3 => [x, 0, z];
   // One wall all the way round, from one side of the front to the other.
   foundation(D, [
     q(10.3, 17.4), q(10.3, Z0 + o[2]), q(o[3], Z0 + o[2]), q(o[1], Z0 + o[4]), q(o[1], Z0 - o[4]), q(o[3], Z0 - o[2]), q(X.fernE, Z0 - o[2]), q(X.fernE, X.north), q(15.6, X.north), q(15.6, X.showN), q(-12.5, X.showN), q(-12.5, -49.35), q(-17.6, -49.35),
     ...Array.from({ length: 10 }, (_, i): V3 => { const t = PI * 1.5 - (i / 9) * PI; return [-17.6 + cos(t) * 5.45, 0, -43.9 + sin(t) * 5.45]; }), q(X.orchidW, X.north), q(X.orchidW, Z0 - o[2]), q(-o[3], Z0 - o[2]), q(-o[1], Z0 - o[4]), q(-o[1], Z0 + o[4]), q(-o[3], Z0 + o[2]), q(-10.3, Z0 + o[2]), q(-10.3, 17.4),
-  ], BASE);
-  for (const s of [1, -1]) {
-    // The side towards the lobby has the sun almost along it, under an overhang: it goes with the steel, which takes no shadows.
-    D.box(s * 7.1, 7.1, 20.05, 6.4, 5.0, 5.3, CREAM, M.CONCRETE, s > 0 ? 'bk' : 'bf'); S.box(s * 3.95, 8.1, 20.05, 0.1, 2.6, 5.3, 0xd6cfbf, M.CONCRETE, s > 0 ? 'btflr' : 'btklr'); D.box(s * 7.1, 9.5, 20.05, 6.8, 0.26, 5.7, 0xe5e0d3); D.box(s * 7.1, 7.0, 22.74, 6.5, 0.5, 0.08, 0xb8b0a0, 0, 'b');
-    // Tall blind panels on the front, and a plain door on the lobby side.
-    for (const k of [-1.9, 0, 1.9]) { D.box(s * 7.1 + k, 8.2, 22.72, 1.3, 1.7, 0.06, 0xe5e0d3); D.box(s * 7.1 + k, 8.2, 22.76, 1.1, 1.5, 0.04, 0x4c5a56, M.GLASS); }
-    foundation(D, [q(s * 3.9, 22.7), q(s * 3.9, 24.6), q(s * 1.32, 24.6)], BASE);
-    D.beam([s * 3.2, 5.8, 26.05], [s * 3.2, 9.4, 26.05], 0.11, WHITE);
-  }
-  D.box(0, 9.6, 25.45, 7.2, 0.46, 1.8, WHITE); D.box(0, 9.34, 25.45, 7.0, 0.08, 1.6, 0xd9d9d2);
+  ], BASE, 4.3, GOLD, G.RUBBLE);
+  wings(D, S.steel); pavilion(S, D);
+  // Back of the rock wall behind the orchids, plastered.
+  D.quad([-5.33, MID - 0.2, X.back], [-5.33, MID - 0.2, X.north], [-5.33, 9.95, X.north], [-5.33, 9.95, X.back], 0x9a948a, 0);
   D.box(-3.7, (MID + 4.6) / 2, (X.back + X.north) / 2, 3.4, MID - 4.6, abs(X.north - X.back), 0x8f8a80, M.CONCRETE, 'b');
   // The gardeners' strip between the houses, open to the sky: a step up to it, pipes, a potting bench, soil and spare pots.
   D.box(-4.5, F + 0.098, X.back + 0.16, 1.6, 0.196, 0.32, 0xa79d8a);

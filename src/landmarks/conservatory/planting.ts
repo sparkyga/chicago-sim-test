@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import { inRing } from '../../world/collision';
-import { Ahead, kept } from '../halls/ahead';
+import { Ahead, kept, put } from '../halls/ahead';
 import { dice } from '../halls/form';
 import { BEDS } from './beds';
-import { aroid, banana, basket, boulder, bromeliad, cane, cushion, cycad, fanPalm, fernClump, fig, mound, mum, orchid, palm, Plant, poinsettia, row, treeFern, tulips } from './flora';
+import { aechmea, air, aroid, banana, basket, boulder, bromeliad, cane, citrus, croton, cushion, cycad, fanPalm, fernClump, fig, mound, mum, nest, oldCycad, orchid, palm, Plant, poinsettia, purple, row, strap, treeFern, tulips, vine } from './flora';
 import { LEAF, LEAF_SHADE, L } from './leaf';
-import { F, FERN, FIG, POOL, TRUNKS, VINE, X } from './plan';
+import { F, FERN, FIG, POOL, STUMPS, TRUNKS, VINE, X } from './plan';
 import { glass, press, together } from './envelope';
-import { fernEdges, fernGround, fernPath, orchidPath, TABLES } from './rooms';
+import { fernEdges, fernGround, fernPath, orchidPath } from './rooms';
+import { hill, wet } from './scenery';
 import { G, GROTTO } from './glass';
 import type { Season } from './season';
 import { Shape } from '../../world/build/shape';
@@ -21,6 +22,7 @@ const one = (f: (p: Plant) => void) => new Ahead(function* () { const p = new Pl
 export const KINDS = {
   fern: one((p) => fernClump(p)), aroid: one(aroid), cane: one(cane), bromeliad: one(bromeliad), cycad: one((p) => cycad(p)), orchid: one(orchid), basket: one(basket),
   tulips: one(tulips), mum: one(mum), poinsettia: one(poinsettia), cushion: one((p) => cushion(p)), row: one(row), mound: one(mound),
+  purple: one(purple), aechmea: one(aechmea), air: one(air), vine: one(vine), nest: one(nest), croton: one(croton), strap: one(strap),
   boulder: new Ahead(function* () { const S = new Shape(); boulder(S, 4, G.BANK); yield; return kept(S); }),
 };
 /** Trees that stand only once: the palms and the old fig, and the tree ferns of the shaded room. */
@@ -36,6 +38,7 @@ export const TREES = new Ahead(function* () {
   yield;
   for (const [x, z, H, s] of TRUNKS.bananas) under(p, x, z, () => banana(p, x, y, z, H, s));
   yield;
+  for (const [x, z, H, s] of TRUNKS.citrus) { under(p, x, z, () => citrus(p, x, y, z, H, s)); yield; }
   // Vanilla: a vine on its post in the orchid house.
   const vx = VINE.x, vz = VINE.z;
   p.trunk([[vx, y, vz], [vx, y + 2.1, vz]], [0.07, 0.06], 6, 0x6a5138, 3);
@@ -43,6 +46,7 @@ export const TREES = new Ahead(function* () {
   yield;
   const q = new Plant();
   for (const [x, z, H, s] of TRUNKS.ferns) under(q, x, z, () => treeFern(q, x, fernGround(x, z), z, H, s));
+  for (const [x, z, H, s] of TRUNKS.cycads) under(q, x, z, () => oldCycad(q, x, fernGround(x, z), z, H, s));
   yield;
   for (let i = 0; i < 26; i++) shade.card([-1.2 + Math.cos(i * 2.4) * (0.6 + i * 0.09), y + 4.6 + (i % 7) * 0.8, 6.3 + sin(i * 2.4) * (0.5 + i * 0.08)], [0, 1, 0], [1, 0, 0], 0.55, 0, L.PLAIN);
   return { palms: p.done(), ferns: q.done(), shade: shade.done() };
@@ -87,14 +91,34 @@ function fit(kind: keyof typeof KINDS, spot: Spot): Spot | null {
   return null;
 }
 const fitted = (kind: keyof typeof KINDS, l: Spot[]) => l.flatMap((q) => { const r = fit(kind, q); return r ? [r] : []; });
+/** Plants of several kinds melted into one shape, for those that stand only here and there. */
+type Mixed = [keyof typeof KINDS, Spot][];
+function bake(list: Mixed): THREE.BufferGeometry {
+  const G = list.map(([k]) => KINDS[k].get()), n = G.reduce((s, g) => s + g.getAttribute('position').count, 0), m = G.reduce((s, g) => s + g.index!.count, 0), pos = new Float32Array(n * 3), nrm = new Int8Array(n * 4), col = new Uint8Array(n * 4), uv = new Float32Array(n * 2), idx = new Uint32Array(m);
+  let v = 0, e = 0;
+  list.forEach(([, [x, y, z, t, s]], i) => {
+    const g = G[i], P = g.getAttribute('position').array, N = g.getAttribute('normal').array, I = g.index!.array, c = Math.cos(t), q = sin(t), k = g.getAttribute('position').count;
+    for (let j = 0; j < k; j++) { const a = P[j * 3], d = P[j * 3 + 2], o = v + j; pos[o * 3] = x + (a * c + d * q) * s; pos[o * 3 + 1] = y + P[j * 3 + 1] * s; pos[o * 3 + 2] = z + (d * c - a * q) * s; const u = N[j * 4], w = N[j * 4 + 2]; nrm[o * 4] = u * c + w * q; nrm[o * 4 + 1] = N[j * 4 + 1]; nrm[o * 4 + 2] = w * c - u * q; }
+    col.set(g.getAttribute('pcol').array as Uint8Array, v * 4); uv.set(g.getAttribute('leaf').array as Float32Array, v * 2);
+    for (let j = 0; j < I.length; j++) idx[e + j] = I[j] + v;
+    v += k; e += I.length;
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nrm, 4, true)); g.setAttribute('pcol', new THREE.BufferAttribute(col, 4, true)); g.setAttribute('leaf', new THREE.BufferAttribute(uv, 2)); g.setIndex(new THREE.BufferAttribute(idx, 1));
+  g.userData.shared = true; g.computeBoundingSphere();
+  return g;
+}
 
-/** What grows in the first three rooms. */
+/** What grows in the first three rooms: spots for each kind, and the rarer ones already melted together, a north and a south half for every room. */
 export const UNDERGROWTH = new Ahead(function* () {
-  const r = dice(1893), S: Record<string, Spot[]> = { fern: [], aroid: [], cane: [], bromeliad: [], fern2: [], aroid2: [], cycad: [], boulder: [], orchid: [], basket: [], fern3: [], aroid3: [] }, turn = () => r() * 6.283;
-  for (const b of BEDS.palm) { for (const [x, z, d, p] of grid(b, 1.38, 0.8, r)) {
-    if (d < 0.32 || hypot((x - POOL.x) / (POOL.a + 0.55), (z - POOL.z) / (POOL.b + 0.55)) < 1 || hypot(x - FIG.x, z - FIG.z) < 0.9 || (Math.abs(x) < 1.6 && z > 11.6)) continue;
+  const r = dice(1893), S: Record<string, Spot[]> = { fern: [], aroid: [], cane: [], bromeliad: [], fern2: [], aroid2: [], cycad: [], boulder: [], orchid: [], basket: [], fern3: [], aroid3: [] }, turn = () => r() * 6.283, mix: Record<'palm' | 'fern' | 'orchid', Mixed> = { palm: [], fern: [], orchid: [] };
+  const free = (x: number, z: number, l: [number, number][], d: number) => l.every((q) => hypot(q[0] - x, q[1] - z) > d);
+  for (const b of BEDS.palm) { for (const [x, z, d, p] of grid(b, 1.16, 0.7, r)) {
+    if (d < 0.36 || hypot((x - POOL.x) / (POOL.a + 0.55), (z - POOL.z) / (POOL.b + 0.55)) < 1 || hypot(x - FIG.x, z - FIG.z) < 0.9 || (Math.abs(x) < 1.6 && z > 11.6)) continue;
     const k = r(), s = 0.75 + r() * 0.45, y = F + 0.1;
-    if (p < 0.85) { if (k < 0.45) S.bromeliad.push([x, y, z, turn(), 0.9 + r() * 0.5]); else if (k < 0.85) S.fern.push([x, y, z, turn(), s * 0.72]); } else if (k < 0.55) S.fern.push([x, y, z, turn(), s * 1.35]); else if (k < 0.88) S.aroid.push([x, y, z, turn(), s * (1.0 + min(0.55, p * 0.2))]); else S.cane.push([x, y, z, turn(), 1.0 + r() * 1.1]);
+    // Low and colourful along the path, broad leaves behind, tall canes at the back.
+    if (p < 0.95) { if (k < 0.24) S.bromeliad.push([x, y, z, turn(), 0.9 + r() * 0.5]); else if (k < 0.40) S.fern.push([x, y, z, turn(), s * 0.72]); else if (k < 0.52) mix.palm.push(['purple', [x, y, z, turn(), 0.9 + r() * 0.4]]); else if (k < 0.72) mix.palm.push(['croton', [x, y, z, turn(), 0.8 + r() * 0.35]]); else if (k < 0.92) mix.palm.push(['strap', [x, y, z, turn(), 0.6 + r() * 0.25]]); }
+    else if (k < 0.32) S.fern.push([x, y, z, turn(), s * 1.35]); else if (k < 0.74) S.aroid.push([x, y, z, turn(), s * (1.0 + min(0.55, p * 0.2))]); else if (k < 0.86) S.cane.push([x, y, z, turn(), 1.0 + r() * 1.1]); else mix.palm.push([k < 0.93 ? 'nest' : 'croton', [x, y, z, turn(), 1.1 + r() * 0.5]]);
   } yield; }
   // Fern room. Boulders first, in a broken line along the path and a second row behind.
   const E = 0.05, set: [number, number][] = [];
@@ -103,26 +127,38 @@ export const UNDERGROWTH = new Ahead(function* () {
     for (const [o, h, s] of [[0.2, 0.05, 0.78], [0.72, 0.42, 0.7]]) { const px = x + (gx / l) * (o + r() * 0.12), pz = z + (gz / l) * (o + r() * 0.12); if ((o > 0.5 && r() < 0.35) || set.some((q) => hypot(q[0] - px, q[1] - pz) < 0.42) || fernPath(px, pz)[0] < o * 0.8) continue; set.push([px, pz]); S.boulder.push([px, y + h + r() * 0.08, pz, turn(), s * (0.85 + r() * 0.5)]); }
   }
   yield;
-  // Then ferns, thick on the banks.
-  for (let z = X.north + 0.7; z < X.back - 0.5; z += 0.80) { for (let x = -1.5; x < X.fernE - 0.4; x += 0.86) {
+  // Then ferns, thick on the banks, with bird's nest ferns between them.
+  for (let z = X.north + 0.7; z < X.back - 0.5; z += 0.76) { for (let x = -1.5; x < X.fernE - 0.4; x += 0.82) {
     const a = x + (r() - 0.5) * 0.6, c = z + (r() - 0.5) * 0.6, [d] = fernPath(a, c), y = fernGround(a, c), k = r();
     if (d < 0.42 || y < 5.9 || hypot(a - FERN.pool.x, c - FERN.pool.z) < FERN.pool.r + 0.5 || hypot(a - 5.95, c + 14.75) < 0.5) continue;
-    if (k < 0.74) S.fern2.push([a, y - 0.04, c, turn(), (d < 1.2 ? 0.8 : 1.15) + r() * 0.55]); else if (k < 0.86 && d > 1.3) S.aroid2.push([a, y - 0.05, c, turn(), 0.9 + r() * 0.6]);
+    if (k < 0.72) S.fern2.push([a, y - 0.04, c, turn(), (d < 1.2 ? 0.8 : 1.15) + r() * 0.55]); else if (k < 0.80 && d > 1.3) S.aroid2.push([a, y - 0.05, c, turn(), 0.9 + r() * 0.6]); else if (k < 0.93) mix.fern.push(['nest', [a, y - 0.03, c, turn(), (d < 1.1 ? 0.6 : 0.95) + r() * 0.45]]); else if (d > 0.8) mix.fern.push(['strap', [a, y - 0.03, c, turn(), 0.7 + r() * 0.3]]);
   } if (floor(z) % 4 === 0) yield; }
   for (const [x, z, s] of [[6.7, -15.9, 1.0], [4.2, -15.9, 0.85], [1.0, -22.6, 1.1], [0.6, -30.2, 1], [12.4, -17.2, 1.15], [8.0, -34.9, 0.8], [3.7, -34.9, 0.75], [10.9, -31.2, 0.9], [7.6, -26.0, 0.8]]) S.cycad.push([x, fernGround(x, z) - 0.05, z, turn(), s]);
   yield;
-  // Orchids: a table to a colour, or two.
-  const HUE = [0xf4f1ec, 0xc23a86, 0xe58ab0, 0xf0c53a, 0xe8853a, 0xa07ad0, 0xb7cf5a, 0x8e2646, 0xf6d9e4, 0xd2506a];
-  TABLES.forEach((t, i) => { const a = HUE[(i * 7 + 2) % 10], c = HUE[(i * 3 + 5) % 10]; for (let j = 0; j < 4; j++) S.orchid.push([t.x + (j % 2 ? 0.13 : -0.12) * t.s, t.y + 0.01, t.z - t.l / 2 + 0.32 + j * 0.6 + (r() - 0.5) * 0.1, turn(), 1.15 + r() * 0.35 + (t.low ? 0 : 0.2), j % 3 === 2 ? c : a]); });
-  for (const s of [-1, 1]) for (let i = 0; i < 11; i++) { const z = -11.8 - i * 2.45 - (s > 0 ? 1.1 : 0); if (z > -38) S.basket.push([orchidPath(z) + s * 1.35, 9.1, z, turn(), 1.15, HUE[(i * 5 + (s > 0 ? 3 : 0)) % 10]]); }
-  for (const b of BEDS.orchid) for (const [x, z, d, p] of grid(b, 1.15, 0.5, r)) { if (d < 0.25) continue; if (p > 1.75) (r() < 0.5 ? S.aroid3 : S.fern3).push([x, F + 0.1, z, turn(), 1.0 + r() * 0.5]); else if (p < 0.7 && r() < 0.35) S.fern3.push([x, F + 0.1, z, turn(), 0.42]); }
+  // Orchids: one or two on every stump, pots on the ledge under the rock wall, and baskets on rods over the beds.
+  const HUE = [0xf4f1ec, 0xc23a86, 0xe58ab0, 0xf0c53a, 0xe8853a, 0xa07ad0, 0xb7cf5a, 0x8e2646, 0xf6d9e4, 0xd2506a], at: [number, number][] = STUMPS.map(([x, z]) => [x, z]);
+  STUMPS.forEach(([x, z, h], i) => { const y = F + 0.055 + h, c = HUE[(i * 7 + 2) % 10]; if (i % 3) S.orchid.push([x, y, z, turn(), 1.7 + r() * 0.4, c]); else S.orchid.push([x - 0.09, y, z - 0.06, turn(), 1.45, c], [x + 0.1, y, z + 0.08, turn(), 1.3, HUE[(i * 3 + 5) % 10]]); });
+  for (let i = 0; i < 25; i++) { const z = -11.0 - i * 1.08, x = -6.42 - r() * 0.12, y = F + 0.60; if (i % 3 === 0) S.orchid.push([x, y, z, turn(), 1.5 + r() * 0.3, HUE[(i * 3 + 1) % 10]]); else mix.orchid.push([(['strap', 'aechmea', 'nest', 'purple'] as const)[floor(r() * 4)], [x, y, z, turn(), 0.62 + r() * 0.25]]); }
+  for (const s of [-1, 1]) for (let i = 0; i < 11; i++) { const z = -11.8 - i * 2.45 - (s > 0 ? 1.1 : 0), k = 1.2 + r() * 0.55; if (z > -37.4) S.basket.push([orchidPath(z) + s * 1.6, 10.1 - k, z, turn(), k, HUE[(i * 5 + (s > 0 ? 3 : 0)) % 10]]); }
+  // On the wall itself: grey air plants, ferns and strap leaves in the cracks.
+  for (let i = 0; i < 30; i++) { const z = -10.9 - i * 0.92, y = F + 1.15 + r() * 1.55; mix.orchid.push([(['air', 'air', 'strap', 'nest'] as const)[floor(r() * 4)], [-5.98, y, z, turn(), 0.65 + r() * 0.5]]); }
+  // Climbers down the plaster at the end.
+  for (const [x, s] of [[-15.1, 0.95], [-14.3, 1.15], [-13.5, 0.8], [-9.9, 1.1], [-8.9, 0.75], [-7.9, 1.2], [-6.8, 0.9]]) mix.orchid.push(['vine', [x, 9.62, X.north + 0.13, 0, s]]);
+  for (const b of BEDS.orchid) for (const [x, z, d, p] of grid(b, 0.68, 0.42, r)) {
+    if (d < 0.40 || wet(x, z) || x > -7.35 || !free(x, z, at, 0.42) || hypot(x - VINE.x, z - VINE.z) < 0.5) continue;
+    const k = r(), y = F + 0.1; if (k < 0.16) mix.orchid.push(['aechmea', [x, y, z, turn(), 0.85 + r() * 0.35]]); else if (k < 0.34) mix.orchid.push(['purple', [x, y, z, turn(), 0.9 + r() * 0.4]]); else if (k < 0.48) mix.orchid.push(['bromeliad', [x, y, z, turn(), 1.0 + r() * 0.4]]); else if (k < 0.58) mix.orchid.push(['strap', [x, y, z, turn(), 0.55 + r() * 0.25]]); else if (k < 0.80 && p > 0.8) (r() < 0.45 ? S.aroid3 : S.fern3).push([x, y, z, turn(), 0.75 + r() * 0.5]); else if (k < 0.88) S.fern3.push([x, y, z, turn(), 0.45]);
+  }
   for (const [k, kind] of [['fern', 'fern'], ['aroid', 'aroid'], ['cane', 'cane'], ['bromeliad', 'bromeliad'], ['fern2', 'fern'], ['aroid2', 'aroid'], ['cycad', 'cycad'], ['orchid', 'orchid'], ['basket', 'basket'], ['fern3', 'fern'], ['aroid3', 'aroid']] as const) { yield; S[k] = fitted(kind, S[k]); }
-  return S;
+  // The kinds that come in small numbers go into the melted shapes.
+  for (const [k, kind, room] of [['cane', 'cane', 'palm'], ['bromeliad', 'bromeliad', 'palm'], ['aroid2', 'aroid', 'fern'], ['cycad', 'cycad', 'fern'], ['fern3', 'fern', 'orchid'], ['aroid3', 'aroid', 'orchid']] as const) mix[room].push(...S[k].map((q): Mixed[number] => [kind, q]));
+  const M: Record<string, THREE.BufferGeometry> = {}, done = new Set<Spot>([...S.cane, ...S.bromeliad, ...S.aroid2, ...S.cycad, ...S.fern3, ...S.aroid3]);
+  for (const [room, mid] of [['palm', 0.6], ['fern', -24], ['orchid', -24]] as const) for (const n of [true, false]) { const l = mix[room].filter(([, q]) => q[2] < mid === n).flatMap(([k, q]): Mixed => { const w = done.has(q) || k === 'vine' || (room === 'orchid' && q[0] > -6.1) ? q : fit(k, q); return w ? [[k, w]] : []; }); yield; M[room + (n ? 'N' : 'S')] = bake(l); yield; }
+  return { S, M };
 });
 
 const FLOWERS: Record<Season, { kind: keyof typeof KINDS; step: number; size: number; /** Kept clear along the kerb. */ rim: number; hues: number[] }> = {
   spring: { kind: 'tulips', step: 0.54, size: 1.2, rim: 0.2, hues: [0xd63a3a, 0xf3c43c, 0xf1eee6, 0xe07aa6, 0x7d4a9a, 0xf0853c] },
-  summer: { kind: 'cushion', step: 0.60, size: 1.0, rim: 0.40, hues: [0xe0457a, 0xf2f0ea, 0x7a4fb8, 0xf0b63a, 0xe2553a, 0xf09ac0] },
+  summer: { kind: 'cushion', step: 0.46, size: 0.76, rim: 0.36, hues: [0xe0457a, 0xf2f0ea, 0x7a4fb8, 0xf0b63a, 0xe2553a, 0xf09ac0] },
   autumn: { kind: 'mum', step: 0.56, size: 0.72, rim: 0.36, hues: [0xd98a2e, 0xb8452f, 0xe9c24a, 0x8f2f45, 0xf1ead8, 0xc96a8f] },
   winter: { kind: 'poinsettia', step: 0.54, size: 1.32, rim: 0.30, hues: [0xc9202c, 0xc9202c, 0xf2e8d6, 0xd63a3a, 0xe88a94, 0xc9202c] },
 };
@@ -130,14 +166,14 @@ const FLOWERS: Record<Season, { kind: keyof typeof KINDS; step: number; size: nu
 /** Behind the flowers, where the beds are deep: red-leaved canes and broad leaves, all year. */
 export const BACKDROP = new Ahead(function* () {
   const r = dice(29), tall: Spot[] = [], low: Spot[] = [];
-  for (const b of BEDS.show) { for (const [x, z, d, p] of grid(b, 1.2, 0.55, r)) if (p > 2.55 && d > 0.3) (r() < 0.3 ? tall : low).push([x, F + 0.1, z, r() * 6.283, 0.95 + r() * 0.5]); yield; }
+  for (const b of BEDS.show) { for (const [x, z, d, p] of grid(b, 1.2, 0.55, r)) if (p > 2.55 && d > 0.3 && !wet(x, z)) (r() < 0.3 ? tall : low).push([x, F + 0.1 + hill(x, z), z, r() * 6.283, 0.95 + r() * 0.5]); yield; }
   return { tall: fitted('cane', tall), low: fitted('aroid', low) };
 });
 const show = (season: Season) => new Ahead(function* () {
   const o = FLOWERS[season], r = dice(7), spots: Spot[] = [];
   for (let i = 0; i < BEDS.show.length; i++) {
     const l: Spot[] = [];
-    for (const [x, z, d, p] of grid(BEDS.show[i], o.step, o.step * 0.22, r)) { if (d < o.rim || p > 2.5 || hypot(x + 11.7, z + 41.35) < 0.42 || (p > 1.4 && r() < 0.28)) continue; l.push([x, F + 0.11 + max(0, p - 0.9) * 0.10, z, r() * 6.283, o.size * (0.9 + 0.2 * r()), o.hues[(floor(p / 0.75) + i * 2) % o.hues.length]]); }
+    for (const [x, z, d, p] of grid(BEDS.show[i], o.step, o.step * 0.22, r)) { if (d < o.rim || p > 2.5 || wet(x, z) || hypot(x + 11.7, z + 41.35) < 0.42 || (p > 1.4 && r() < 0.28)) continue; l.push([x, F + 0.11 + max(hill(x, z), max(0, p - 0.9) * 0.10), z, r() * 6.283, o.size * (0.9 + 0.2 * r()), o.hues[(floor(p / 0.75) + i * 2) % o.hues.length]]); }
     yield;
     spots.push(...fitted(o.kind, l));
     yield;
@@ -156,9 +192,9 @@ export function plant(kind: keyof typeof KINDS, spots: Spot[], mat: THREE.Materi
 }
 /** The three rooms that stay the same. Each comes in a north and a south half, so that a look into the next house does not cost all of it. */
 export function greenery(): Record<'palmN' | 'palmS' | 'fernN' | 'fernS' | 'orchidN' | 'orchidS', THREE.Object3D[]> {
-  const S = UNDERGROWTH.get(), half = (kind: keyof typeof KINDS, l: Spot[], mat: THREE.Material, z: number, north: boolean) => plant(kind, l.filter((q) => q[2] < z === north), mat);
-  const palm = (n: boolean) => [half('fern', S.fern, LEAF, 0.6, n), half('aroid', S.aroid, LEAF, 0.6, n), half('cane', S.cane, LEAF, 0.6, n), half('bromeliad', S.bromeliad, LEAF, 0.6, n)];
-  const fern = (n: boolean) => [half('boulder', S.boulder, GROTTO, -24, n), half('fern', S.fern2, LEAF_SHADE, -24, n), half('aroid', S.aroid2, LEAF_SHADE, -24, n), half('cycad', S.cycad, LEAF_SHADE, -24, n)];
-  const orchid = (n: boolean) => [half('orchid', S.orchid, LEAF, -24, n), half('basket', S.basket, LEAF, -24, n), half('fern', S.fern3, LEAF, -24, n), half('aroid', S.aroid3, LEAF, -24, n)];
+  const { S, M } = UNDERGROWTH.get(), half = (kind: keyof typeof KINDS, l: Spot[], mat: THREE.Material, z: number, north: boolean) => plant(kind, l.filter((q) => q[2] < z === north), mat), rest = (k: string, n: boolean, mat: THREE.Material) => put(M[k + (n ? 'N' : 'S')], mat);
+  const palm = (n: boolean) => [half('fern', S.fern, LEAF, 0.6, n), half('aroid', S.aroid, LEAF, 0.6, n), rest('palm', n, LEAF)];
+  const fern = (n: boolean) => [half('boulder', S.boulder, GROTTO, -24, n), half('fern', S.fern2, LEAF_SHADE, -24, n), rest('fern', n, LEAF_SHADE)];
+  const orchid = (n: boolean) => [half('orchid', S.orchid, LEAF, -24, n), half('basket', S.basket, LEAF, -24, n), rest('orchid', n, LEAF)];
   return { palmN: palm(true), palmS: palm(false), fernN: fern(true), fernS: fern(false), orchidN: orchid(true), orchidS: orchid(false) };
 }
