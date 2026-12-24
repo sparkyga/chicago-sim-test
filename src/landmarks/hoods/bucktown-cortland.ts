@@ -80,3 +80,18 @@ const shards = (c: CanvasRenderingContext2D, W: number, H: number) => { box(c, 0
 
 /** The car dealer at 2501 N Elston, after the aerial picture of 2024: a front all of glass in white frames, three floors high. */
 export function dealer(k: Kit) { const p = k.wall(-2545.31, -831.63, -2502.99, -792.53, 4.8), l = 57.6, D = p.draw; glaze(D, 0.1, 0.4, 13.4, -l / 2 + 0.5, l / 2 - 0.5, 18, 5, { glass: 0x7d98a5, bar: 0xdfe2e1, lit: 0.55, seed: 9, wide: 0.34 }); D.box(0.35, 13.75, 0, 0.7, 0.7, l + 0.4, 0xdfe2e1, 0, 'k'); D.box(0.12, 0.2, 0, 0.24, 0.5, l, 0x8d8f8e, CUT, 'kb'); D.box(0.9, 4, 0, 1.8, 0.24, 9, 0xdfe2e1); }
+
+/** 1880 N Milwaukee, finished in 2026 on a lot that lies empty on the map: five floors in a frame of tan plaster, a grid of dark bronze with tall windows in it, loggias between, shops below. After the architects' picture. */
+const LOFTS: XZ[] = [[-2982, 506.9], [-2952.4, 530.5], [-2936, 511.6], [-2965.6, 488]];
+export function lofts(k: Kit) {
+  const Y = Math.min(...LOFTS.map(([x, z]) => k.ground(x, z))), q = k.at(-2959, 509, 0, Y), R = mine(q, LOFTS), H = 18.2, TAN = 0xb8a78a, DARK = 0x453e3a; volume(q, R, -0.6, H, TAN, CUT, { roof: 0x9b978c, parapet: 0.8 });
+  each(q, R, (S, l, i) => {
+    const glass = (z: number, y: number, u: number, h: number, seed: number) => { const r = rnd(seed); S.quad([0.09, y, z + u], [0.09, y, z - u], [0.09, y + h, z - u], [0.09, y + h, z + u], r > 0.5 ? 0x4f6672 : 0x3b4a53, r > 0.6 ? M.WINDOW : M.GLASS); };
+    if (i !== 2) { const n = Math.round(l / 3.8); if (i !== 1 && i !== 3 || l < 30) for (let j = 0; j < n; j++) for (let f = 1; f < 5; f++) glass(-l / 2 + (l * (j + 0.5)) / n, 1.6 + f * 3.3, 0.8, 1.8, j * 7 + f + i * 31); return; }
+    const W = l - 2.4; S.quad([0.04, 0, W / 2], [0.04, 0, -W / 2], [0.04, H - 1.3, -W / 2], [0.04, H - 1.3, W / 2], DARK); S.box(0.2, H - 1, 0, 0.4, 0.5, W + 0.4, 0x2b2725, 0, 'k'); S.box(0.35, 4.15, 0, 0.7, 0.4, W, 0x2b2725, 0, 'k');
+    // Loggia, two bays, loggia, two bays, loggia.
+    const bays = 'oggogogo'.split(''), w = W / 11, wide = bays.map((c) => (c === 'o' ? w : (w * 7) / 4)); let u = W / 2;
+    bays.forEach((c, j) => { const v = wide[j], z = u - v / 2; u -= v; for (let f = 0; f < 4; f++) { const y = 4.7 + f * 3.05; if (c === 'g') { glass(z + v / 4, y, v / 4 - 0.12, 2.5, j * 9 + f); glass(z - v / 4, y, v / 4 - 0.12, 2.5, j * 9 + f + 4); } else { S.quad([0.07, y - 0.1, z + v / 2 - 0.1], [0.07, y - 0.1, z - v / 2 + 0.1], [0.07, y + 2.6, z - v / 2 + 0.1], [0.07, y + 2.6, z + v / 2 - 0.1], 0x241f1d); glass(z, y, v * 0.28, 2.3, j * 9 + f); S.box(0.35, y - 0.2, z, 0.7, 0.14, v - 0.1, 0x2b2725); S.quad([0.68, y - 0.1, z + v / 2 - 0.1], [0.68, y - 0.1, z - v / 2 + 0.1], [0.68, y + 0.95, z - v / 2 + 0.1], [0.68, y + 0.95, z + v / 2 - 0.1], 0x8b9093, M.CHAINLINK, true); } } S.box(0.1, 10.5, u, 0.14, 12.3, 0.22, 0x2b2725, 0, 'kb'); });
+    glaze(S, 0.07, 0.4, 3.7, -W / 2 + 0.4, W / 2 - 4, 9, 1, { glass: 0x4d5f68, bar: 0x2b2725, lit: 0.8, seed: 6, wide: 0.14 }); S.box(0.1, 1.5, W / 2 - 1.9, 0.12, 2.8, 1.8, 0x1f1b1a, 0, 'kb');
+  });
+}
