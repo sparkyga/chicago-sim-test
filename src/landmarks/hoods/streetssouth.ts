@@ -231,6 +231,17 @@ function n1560d(k: Kit) {
   const [, D, w, H] = front(k, [-2288.04, 1117.67, -2287.9, 1103.38], 18.5), c = 0xcfc3a6; gable(D, -1.5, 3.6, H + 0.5, 2.2, -1.2, 0.35, 0xa39a86, M.BOARDS, 0x3a3c3e); D.box(-0.4, H + 0.42, -1.5, 1.6, 0.2, 3.9, c, 0);
   const n = Math.round(w / 0.62); for (let i = 0; i < n; i++) { const z = w / 2 - (w * (i + 0.5)) / n; D.tube([[0.1, H - 1.0, z], [0.32, H - 0.85, z], [0.26, H - 0.6, z], [0.55, H - 0.32, z]], [0.07, 0.11, 0.09, 0.12], 5, c, 0); } D.box(0.12, H - 1.12, 0, 0.24, 0.16, w, c, 0, 'k');
 }
+/** 853 W North: ledges in dark blue on a pale blue wall, and an arrow full of yellow bulbs that swings around and points at the door. */
+function arrow(k: Kit) {
+  const [p, D, w] = front(k, [-24.52, 1022.85, -51.41, 1023.0], 0), H = 6.95, dark = 0x3f4d70; for (const [y, h, d] of [[H - 0.1, 0.3, 0.5], [4.4, 0.25, 0.4]]) D.box(d / 2, y, 0, d, h, w + 0.1, dark, 0, 'k'); for (let i = 0; i <= 6; i++) { const z = w / 2 - 0.35 - ((w - 0.7) * i) / 6; D.box(0.14, 2.3, z, 0.28, 4.2, 0.5, 0x7d89ab, CUT, 'kb'); D.box(0.22, 4.15, z, 0.44, 0.4, 0.7, dark, 0, 'k'); }
+  const sign: Draw = (c, W, Y) => { // a bent band from the top left to a head that points down left
+    const line = (q: number): [number, number] => { const a = -1.25 + q * 2.35, r = 0.42; return [W * (0.2 + Math.cos(a) * r * 1.05), Y * (0.44 + Math.sin(a) * r * 0.93)]; }, P = Array.from({ length: 15 }, (_, i) => line(i / 14)), body = () => { c.beginPath(); P.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); }, head = () => { const [x, y] = P[14]; c.beginPath(); c.moveTo(x - W * 0.36, y + Y * 0.13); c.lineTo(x - W * 0.3, y - Y * 0.13); c.lineTo(x + W * 0.18, y + Y * 0.12); c.closePath(); };
+    c.lineJoin = 'miter'; for (const [col, t] of [['#8f6d14', 0.33], ['#e3b522', 0.29]] as [string, number][]) { c.strokeStyle = c.fillStyle = col; c.lineWidth = W * t; body(); c.stroke(); head(); c.fill(); c.lineWidth = W * (t - 0.27); c.stroke(); }
+    c.fillStyle = '#fff2b8'; for (let i = 0; i < 27; i++) for (const s of [-1, 0, 1]) { const [x, y] = line(i / 26), [u, v] = line(i / 26 + 0.01), l = Math.hypot(u - x, v - y) || 1; c.beginPath(); c.arc(x - ((v - y) / l) * s * W * 0.085, y + ((u - x) / l) * s * W * 0.085, W * 0.02, 0, 7); c.fill(); }
+    const [x, y] = P[14]; for (const [a, b] of [[-0.24, 0.06], [-0.2, 0.0], [-0.12, 0.06], [-0.1, 0.03], [0, 0.07]]) { c.beginPath(); c.arc(x + W * a, y + Y * b, W * 0.02, 0, 7); c.fill(); }
+  };
+  p.board(1.9, 2.9, sign, 1.25, 4.9, 5, { a: Math.PI / 2, both: true, cut: true, px: 90 }); for (const y of [5.9, 4.0]) D.beam([0, y, 5], [0.75, y, 5], 0.08, 0xb98f22);
+}
 /** The old ale house at 219 W North: a green wooden front with a door in the middle, an awning, a board on a rod; a stone bay above. */
 function alehouse(k: Kit) {
   const [p, D, w, H] = front(k, [1201.9, 996.87, 1194.15, 997.0], 21.3), g = 0x27402f, l = 0x365540; D.box(0.1, 1.75, 0, 0.2, 3.5, w - 0.1, g, 0, 'kb'); D.box(0.16, 3.5, 0, 0.32, 0.24, w, l, 0, 'k');
@@ -546,7 +557,7 @@ function studios(k: Kit) {
 
 /** Fronts without a tree before them. */
 const OPEN = [[-2404.07, 1068.64, -2420.47, 1069.05], [-2214.98, 1136.45, -2220.65, 1131.24], [-2122.45, 1215.68, -2139.35, 1201.46], [-2168.62, 1176.42, -2174.23, 1171.65], [-2158.43, 1158.67, -2146.77, 1168.52], [-1996.82, 1323.64, -2002.73, 1318.56],
-  [-2037.54, 1288.72, -2042.68, 1283.96], [-2032.94, 1265.89, -2010.48, 1284.99], [-1968.91, 1320.66, -1963.3, 1324.98], [-1848.72, 1422.69, -1837.44, 1432.56], [-1691.74, 1556.97, -1686.44, 1561.58], [-1644.88, 1624.40, -1650.33, 1619.78], [1937.39, 1791.62, 1921.57, 1792.19], [1888.78, 1792, 1842.73, 1794.5], [-2267.85, 967.14, -2267.49, 979.80], [1050.61, -69.73, 1067.51, -29.51], [-1438.8, 1700, -1438.08, 1742], [812.29, -548.73, 805.4, -564.61], [1215.25, 348.49, 1202, 320], [1201.9, 996.87, 1194.15, 997.0], [-1825.78, 1872.2, -1849.6, 1872], [-1849.6, 1872, -1848.6, 1892], [299.62, -383.12, 299.43, -397.29], [-1575.54, 1682.09, -1590.06, 1669.33], [-1607.33, 1655.94, -1613.23, 1650.86], [-1722.13, 1558.41, -1737.73, 1545.18], [-2186.69, 1160.77, -2197.69, 1151.65], [-2286.91, 1158, -2287.21, 1144.35]];
+  [-2037.54, 1288.72, -2042.68, 1283.96], [-2032.94, 1265.89, -2010.48, 1284.99], [-1968.91, 1320.66, -1963.3, 1324.98], [-1848.72, 1422.69, -1837.44, 1432.56], [-1691.74, 1556.97, -1686.44, 1561.58], [-1644.88, 1624.40, -1650.33, 1619.78], [1937.39, 1791.62, 1921.57, 1792.19], [1888.78, 1792, 1842.73, 1794.5], [-2267.85, 967.14, -2267.49, 979.80], [1050.61, -69.73, 1067.51, -29.51], [-1438.8, 1700, -1438.08, 1742], [812.29, -548.73, 805.4, -564.61], [1215.25, 348.49, 1202, 320], [1201.9, 996.87, 1194.15, 997.0], [-1825.78, 1872.2, -1849.6, 1872], [-1849.6, 1872, -1848.6, 1892], [299.62, -383.12, 299.43, -397.29], [-1575.54, 1682.09, -1590.06, 1669.33], [-1607.33, 1655.94, -1613.23, 1650.86], [-1722.13, 1558.41, -1737.73, 1545.18], [-2186.69, 1160.77, -2197.69, 1151.65], [-2286.91, 1158, -2287.21, 1144.35], [-28, 1022.85, -40, 1023]];
 
 /** Main streets south of Fullerton Avenue: what is added by hand, see world/book/streetssouth.ts for the walls themselves. */
 export function streetssouth(g: Game) {
@@ -562,6 +573,7 @@ export function streetssouth(g: Game) {
   ]);
   group(g, 'orchard2256', 299, -390, 200, orchard);
   group(g, 'divisionwood', -1842, 1880, 220, wood);
+  group(g, 'north853', -38, 1022, 180, arrow);
   group(g, 'alehouse', 1198, 996, 180, alehouse);
   group(g, 'clark2350', 809, -556, 200, n2350);
   quarter(g, 'polishtriangle', -1438, 1722, [['ashland1229', -1437, 1735, 220, bank1229], ['ashland1239', -1438, 1714, 220, n1237, n1239]]);
