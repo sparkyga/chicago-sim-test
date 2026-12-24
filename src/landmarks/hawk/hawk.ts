@@ -2,13 +2,14 @@ import * as THREE from 'three';
 import type { Motion } from '../../anim/clips';
 import { Sketch } from '../../anim/modes';
 import { Mover } from '../../anim/mover';
-import type { Body } from '../../anim/rig';
+import { B as J, type Body } from '../../anim/rig';
 import { head, pose, reach } from '../../anim/solve';
 import { audio } from '../../core/audio';
 import { chicagoHour } from '../../core/clock';
 import { key, type Key } from '../../core/input';
 import type { Act, Game } from '../../game/game';
 import type { Built } from '../../game/sites';
+import { paint } from '../../game/art';
 import { EYE } from '../../player/player';
 import { U } from '../../render/materials';
 import { People, WEAR, folk, type Folk, type Person } from '../../render/people';
@@ -33,7 +34,7 @@ const { hypot, min, max, abs, atan2, sin, cos, exp, floor, PI } = Math, D = PI /
 const clamp = (v: number, a = 0, b = 1) => min(b, max(a, v)), soft = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const REACH = key('Space', 'Space', 'Reach'), RUN = key('KeyW', 'W A S D', 'Run'), LEAVE = key('KeyE', 'E', 'Leave'), VIEW = key('KeyV', 'V', 'View'), THROW = key('Space', 'Space', 'Throw it back'), KEEP = key('KeyE', 'E', 'Keep it'), AGAIN = key('Space', 'Space', 'Again');
 /** Signs, in the order in which they are drawn. */
-const SHADE = 0, TARGET = 1, CLOSING = 2, GLARE = 3, LAMP = 4, SIGNS = ['shade', 'spot', 'spot', 'dot', 'dot', 'dot'] as const;
+const SHADE = 0, TARGET = 1, CLOSING = 2, LAMP = 3, SIGNS = ['shade', 'spot', 'spot', 'dot', 'dot'] as const;
 
 /** What the radio knows about whoever comes up. It is always right, but it does not say much. */
 const HINT: Record<Tip, readonly string[]> = {
@@ -49,7 +50,7 @@ const SAY = { fly: 'On the fly', hop: 'After one hop', pick: 'Picked up' } as co
 export class Hawk {
   private act: Act; on = false; private R: Round | null = null; private place!: Place;
   private live: { place: Place; people: People; mates: Person[]; rail: Person[]; bars: THREE.Mesh; glove: THREE.Object3D; root: THREE.Object3D; heap: THREE.Mesh | null } | null = null;
-  private group = new THREE.Group(); private white = ballShape(); private trail = new Trail(150); private signs = new Signs(SIGNS); /** Seen through trees. */ private hoop = new Signs(['dot', 'ring']); private words: Words; private radio: Radio; private mitt = glove();
+  private group = new THREE.Group(); private white = ballShape(); private trail = new Trail(150); private signs = new Signs(SIGNS); /** Seen through trees. */ private hoop = new Signs(['dot', 'ring']); private words: Words; private radio: Radio; private glare = sunburst(); private mitt = mitten();
   private eye: Eye; private first = false; private foot: 'first' | 'third' = 'third';
   private S = new Sketch(); private was: Doing | 'heave' | '' = 'run';
   private pressed = { t: -1e9 }; private last = { yaw: 0, pitch: 0 }; private clock = 0; private hush = 0; private over = 0; private seen = false; private glint = { from: 9, till: 9 };
@@ -59,7 +60,7 @@ export class Hawk {
 
   constructor(private g: Game) {
     this.eye = new Eye(PI); this.words = new Words(g, 3); this.radio = new Radio(g);
-    this.group.add(this.white, this.trail.mesh, this.signs.mesh, this.hoop.mesh); (this.hoop.mesh.material as THREE.Material).depthTest = false; this.group.visible = false; this.group.name = 'hawk';
+    this.group.add(this.white, this.trail.mesh, this.signs.mesh, this.hoop.mesh, this.glare); (this.hoop.mesh.material as THREE.Material).depthTest = false; this.group.visible = false; this.group.name = 'hawk';
     this.mover.onstep = (foot, force, x, z) => { const T = g.garage.tread, m = this.R?.me; if (this.on && m) { T.on = true; T.step(foot, force, x, z, m.y + 0.6, m.yaw); } }; // sound, dust and prints by the ground
     this.white.frustumCulled = false; this.white.receiveShadow = false;
     g.stage.scene.add(this.group);
@@ -72,13 +73,13 @@ export class Hawk {
 
   // -------------------------------------------------------------- the corner --
   build(p: Place): Built {
-    const { g } = this, w = g.world, B = corner(w, p), people = new People(p.rail.length + p.mates.length, 190, 62), sheet = bars(w, p), mitt = glove(), [x, z, yaw] = p.chair;
+    const { g } = this, w = g.world, B = corner(w, p), people = new People(p.rail.length + p.mates.length, 190, 62), sheet = bars(w, p), mitt = mitten(), [x, z, yaw] = p.chair;
     mitt.position.set(0.02, 0.50, 0.02); mitt.rotation.set(1.35, 0.5, 0.2);
     // The regulars stand about by the chair until something happens. One has a grey beard's worth of patience, both have a cap.
     const cold = this.cold, wear = (i: number): Folk => ({ skin: [0xe3ad88, 0x9a6038][i], hair: [0xa9a7a3, 0x2c1f18][i], top: [0x5a6b86, 0x8a6f58][i], low: [0x55606a, 0x6b5b4b][i], accent: [0x33486b, 0x4a5a44][i], wear: WEAR.cap | (cold ? WEAR.coat : i ? WEAR.vest : 0) });
-    const mates = p.mates.map((_, i) => { const a = yaw + (i ? -0.9 : 0.95), X = x - sin(a) * 1.5, Z = z - cos(a) * 1.5; return people.add({ x: X, z: Z, y: w.surface(X, Z).y, yaw: atan2(X - x + (i ? 0.6 : -0.6), Z - z), mode: 'stand', scale: [0.97, 1.03][i], phase: 0.17 + i * 0.4, folk: wear(i), holds: [null, glove()] }); });
+    const mates = p.mates.map((_, i) => { const a = yaw + (i ? -0.9 : 0.95), X = x - sin(a) * 1.5, Z = z - cos(a) * 1.5; return people.add({ x: X, z: Z, y: w.surface(X, Z).y, yaw: atan2(X - x + (i ? 0.6 : -0.6), Z - z), mode: 'stand', scale: [0.97, 1.03][i], phase: 0.17 + i * 0.4, folk: wear(i), holds: [null, mitten()] }); });
     g.stage.scene.add(people.root); people.root.name = 'hawk people';
-    const root = B.group(mitt);
+    const root = B.group(mitt); root.children[1].castShadow = false; // the webbing of the chair
     sheet.position.sub(root.position); sheet.position.applyAxisAngle(new THREE.Vector3(0, 1, 0), -root.rotation.y); sheet.rotation.y = -root.rotation.y; root.add(sheet);
     this.live = { place: p, people, mates, rail: [], bars: sheet, glove: mitt, root, heap: null };
     return { root, solids: B.solids, floors: B.floors, dispose: () => { if (this.on && this.place === p) this.leave(); people.dispose(); people.root.removeFromParent(); for (const m of mates) m.holds?.[1]?.removeFromParent(); if (this.live?.place === p) this.live = null; } };
@@ -156,7 +157,7 @@ export class Hawk {
     // Half a frame ago is the best guess for a controller, which is only read once a frame.
     this.ago = I.padded ? raw / 2 : clamp((performance.now() - this.pressed.t) / 1000, 0, raw);
     if (R.wind >= 0 && !hold && I.slipped('Space')) R.wind = -1; // taken away, not let go
-    const n = max(1, Math.ceil(raw * 55));
+    const n = max(1, Math.ceil(raw * 55)); R.view = this.eye.yaw;
     for (let i = 0; i < n && this.R === R; i++) { R.step(raw / n, { ...w, press: go && !i, ago: go && !i ? this.ago : 0, keep: keep && !i }); }
     this.stay(); this.sounds(raw); this.keys();
   }
@@ -280,9 +281,13 @@ export class Hawk {
     const glove_ = (x: number, y: number, z: number, k: number, grip = 0.1) => reach(b, 1, { at: [x, y, z], palm: [0.75, 0.45, 0.35], grip, k }), other = (x: number, y: number, z: number, k: number, grip = 0.2) => reach(b, 0, { at: [x, y, z], palm: [0.2, 0.1, -1], grip, k });
     if (!caught) { // up to where it will be, and at the very end exactly there
       const s = R.grab?.spot ?? m, f = -(s.x - m.x) * sin(m.yaw) - (s.z - m.z) * cos(m.yaw), r = (s.x - m.x) * cos(m.yaw) - (s.z - m.z) * sin(m.yaw), k = m.doing === 'catch' && R.grab ? soft(0.35, 0.08, left) : 0;
+      if (this.first) {
+        const B = R.ball, [nx, ny] = [b.p[J.neck * 3], b.p[J.neck * 3 + 1]], e = B ? clamp(atan2(B.y - m.y - 1.65, hypot(B.x - m.x, B.z - m.z)), -0.2, 1.35) : 0.8, q = soft(0.24, 0.03, left), u = this.up;
+        glove_(0.46 + (nx + 0.13 + 0.40 * cos(e) - 0.46) * q, 1.24 + 0.42 * u + (ny + 0.17 + 0.40 * sin(e) - 1.66) * q, -0.30 + 0.25 * q, u); other(0.40, 1.06 + 0.26 * u, 0.26, 0.85 * u); return;
+      }
       glove_(0.27 + (clamp(f, -0.2, 0.45) - 0.27) * k, 1.60 + 0.2 * this.up, -0.08 + (clamp(r, -0.4, 0.25) + 0.08) * k, this.up); other(0.27, 1.34 + 0.26 * this.up, 0.12, 0.85 * this.up); return;
     }
-    if (R.phase === 'throw' || (this.first && R.phase === 'mine')) { glove_(0.26, 1.12, -0.08, 1, 0.6); other(0.27, 1.14, 0.05, 1, 0.6); return; }
+    if (R.phase === 'throw' || (this.first && R.phase === 'mine')) { const e = this.first && R.phase === 'mine' ? 1 : 0; glove_(0.26 + 0.18 * e, 1.12 + 0.12 * e, -0.08 + 0.04 * e, 1, 0.6); other(0.27 + 0.17 * e, 1.14 + 0.13 * e, 0.05 + 0.03 * e, 1, 0.6); return; }
     // In to the chest, a look into it, then up with the ball for everybody to see.
     const k = soft(0, 0.24, t), h = soft(0.36, 0.62, t); glove_(0.26 - 0.04 * h, 1.78 - 0.62 * k - 0.08 * h, -0.06 - 0.14 * h, 1, 0.5);
     other(0.27 - 0.17 * h, 1.60 - 0.42 * k + 0.78 * h, 0.10 + 0.15 * h, 1, 0.6); head(b, -0.25 * h, 0.4 * k - 0.8 * h);
@@ -319,16 +324,16 @@ export class Hawk {
     const seen = !!b && (R.phase === 'air' || R.phase === 'loose') && !(R.T > this.glint.from && R.T < this.glint.till);
     // In sight as soon as nothing is between it and the eye.
     if (b && R.phase === 'air' && !this.seen && R.T > 1.4) this.seen = R.block.sees(C.x, C.y, C.z, b.x, b.y, b.z);
-    white.visible = false;
+    white.visible = this.glare.visible = false;
     if (b && (R.phase === 'air' || R.phase === 'loose')) {
       this.at.set(b.x, b.y, b.z);
       const left = R.left, take = left < 0.06 && !me.free ? soft(0.06, 0, left) : 0;
       if (take > 0) { g.avatar.root.updateMatrixWorld(true); this.palm(tmp); this.at.lerp(tmp, take * 0.9); }
       white.visible = seen; this.put(this.at, 3.4 * px * (touch ? 1.25 : 1), C);
-      if (b.state === 'fly' && seen) trail.add(b.x, b.y, b.z, 0.9);
+      if (b.state === 'fly' && seen && !(this.first && hypot(b.x - C.x, b.y - C.y, b.z - C.z) < 3)) trail.add(b.x, b.y, b.z, 0.9); // not across one's own nose
       const y = W.surface(b.x, b.z).y, h = max(0, b.y - y);
       if (R.phase === 'loose' || (R.block && b.z < this.place.zone[3])) S.put(SHADE, b.x, y + 0.04, b.z, 0.2 + h * 0.022, 0.55 / (1 + h * 0.03));
-      if (!seen && b) { const d = hypot(b.x - C.x, b.y - C.y, b.z - C.z); S.put(GLARE, b.x, b.y, b.z, d * 0.16, 0.85, [1, 0.97, 0.82]); }
+      if (!seen) { const d = hypot(b.x - C.x, b.y - C.y, b.z - C.z), G = this.glare, k = soft(0, 0.08, R.T - this.glint.from) * soft(0, 0.12, this.glint.till - R.T); G.visible = true; G.position.copy(this.at); G.scale.setScalar(d * (0.55 + 0.25 * k)); G.material.opacity = k; }
     } else if (R.phase === 'mine' || (R.phase === 'throw' && !R.flung)) { g.avatar.root.updateMatrixWorld(true); this.palm(this.at, R.phase === 'mine' && me.doing === 'run' ? R.since > 0.4 : R.phase === 'throw'); white.visible = true; white.position.copy(this.at); white.scale.setScalar(0.0375); }
     else if (R.flung) { const q = R.flung.way, p = q.pts, i = min(q.n - 1, floor(R.flung.t / 0.05)); this.at.set(p[i * 4], p[i * 4 + 1], p[i * 4 + 2]); white.visible = true; this.put(this.at, 3.4 * px, C); trail.add(this.at.x, this.at.y, this.at.z, 0.6); }
     else if (R.phase === 'theirs' && R.holder >= 0 && this.live) { this.live.people.hand(this.live.mates[R.holder], 1, this.at); white.visible = true; white.position.copy(this.at); white.scale.setScalar(0.0375); }
@@ -339,6 +344,11 @@ export class Hawk {
     const G = R.grab; if (G && (R.phase === 'air' || R.phase === 'loose')) {
       const q = G.ring(R.T), s = G.spot, y = this.lay(s.x, s.z), c = q.now ? GOLD : PALE, wide = hypot(s.x - C.x, s.z - C.z) * px * 2.2;
       if (q.a > 0) { S.put(TARGET, s.x, y, s.z, G.rules.near, 0.75 * q.a, c, 0, 0, max(1, wide / G.rules.near / 0.05)); S.put(CLOSING, s.x, y + 0.01, s.z, q.r, q.a, c, 0, 0, max(0.8, (1.5 * wide) / q.r / 0.05)); }
+    }
+    if (this.first && G && b && R.phase === 'air' && this.seen && R.left < G.rules.ring) {
+      // Whoever looks up does not see the street: the ring closes on the ball too, and its arrow says where to run.
+      const s = G.spot, q = G.ring(R.T), [mx, mz] = me.soon(max(0, R.left)), dx = s.x - mx, dz = s.z - mz, far = hypot(dx, dz), a = this.eye.yaw + this.eye.off, d = hypot(b.x - C.x, b.y - C.y, b.z - C.z), ok = far < G.rules.near, k = max(0, R.left) / G.rules.ring;
+      this.hoop.put(1, b.x, b.y, b.z, d * (0.03 + 0.17 * k), 0.95 * q.a, ok ? GOLD : PALE, atan2(-dx * sin(a) - dz * cos(a), dx * cos(a) - dz * sin(a)), ok ? 0 : min(1, 0.45 + far * 0.08), 1);
     }
     if (R.phase === 'throw' && !R.flung) {
       // Over the wall, straight ahead: a small ring that a large one closes on.
@@ -353,14 +363,25 @@ export class Hawk {
   private palm(o: THREE.Vector3, right = false) { const h = this.g.avatar.hand(right ? 0 : 1); return h.localToWorld(right ? o.set(0.01, -0.1, -0.035) : o.set(0.02, -0.12, 0.045)); }
   private put(p: THREE.Vector3, k: number, C: THREE.Vector3) { const w = this.white; w.position.copy(p); w.scale.setScalar(max(0.0375, hypot(p.x - C.x, p.y - C.y, p.z - C.z) * k)); w.rotation.set(this.clock * 17, 0, this.clock * 7); }
 
+  /** Where the neck of the figure is. */
+  private neck(o: THREE.Vector3) { const A = this.g.avatar; A.root.updateMatrixWorld(true); return A.root.localToWorld(o.fromArray(A.joint('neck'))); }
   private view(dt: number, cam: THREE.PerspectiveCamera) {
     const R = this.R; if (!R) return false;
-    const { g } = this, st = g.stage, base = (cam.fov * g.settings.fov) / (g.settings.fov + st.zoom), fov = this.eye.look(dt, R, cam, this.first, this.seen);
+    const { g } = this, st = g.stage, base = (cam.fov * g.settings.fov) / (g.settings.fov + st.zoom), fov = this.eye.look(dt, R, cam, this.first ? this.neck(tmp) : null, this.seen);
     st.zoom = (g.settings.fov * fov) / base - g.settings.fov; st.lens();
     return true;
   }
 }
 const tmp = new THREE.Vector3();
+/** What is left of a ball that crosses the sun: nothing but light. */
+function sunburst() {
+  const map = paint(128, 128, (c, w) => { const g = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); for (const [r, a] of [[0, 1], [0.16, 0.95], [0.34, 0.5], [0.62, 0.16], [1, 0]]) g.addColorStop(r, `rgba(255,246,214,${a})`); c.fillStyle = g; c.fillRect(0, 0, w, w); });
+  map.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, depthTest: false, fog: false, toneMapped: false, blending: THREE.AdditiveBlending })); s.visible = false; s.renderOrder = 14; s.name = 'glare';
+  return s;
+}
+/** A glove without a shadow of its own: next to that of a whole figure nobody would see it. */
+const mitten = () => { const m = glove(); m.castShadow = false; return m; };
 /** Somebody leans over the rail and shows where it goes: `down` radians below level, straight ahead. */
 function aimArm(S: Sketch, down: number, i: number) {
   S.rest(); const p = S.p, c = cos(down), s = sin(down), w = 0.02 * sin(U.uTime.value * 5 + i * 2);

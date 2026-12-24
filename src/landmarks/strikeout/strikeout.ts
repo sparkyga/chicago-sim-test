@@ -65,7 +65,7 @@ export class Strikeout {
     // Those who come up later wait by the wall. The smallest ones are first in line.
     const wait = [0, 1, 2].map((i) => { const u = 1.1 + 0.5 * (i % 2), v = QUEUE + 0.3 + i * 0.95; return people.add({ x: F.x(u, v), z: F.z(u, v), y: g.world.surface(F.x(u, v), F.z(u, v)).y, yaw: F.yaw(0.9, i * 0.2 - 0.5), mode: 'stand', scale: 0.74 + 0.06 * i, phase: 0.1 + i * 0.3, folk: folk(rnd, { cold: this.cold }) }); });
     g.stage.scene.add(people.root); people.root.name = 'strikeout people';
-    const root = drawn.B.group(...drawn.extra);
+    const root = drawn.B.group(...drawn.extra); root.children[1].castShadow = false; // the mesh over the windows
     this.live = { yard: y, F, drawn, people, wait, root };
     return { root, solids: drawn.B.solids, floors: drawn.B.floors, rooms: drawn.rooms, update: drawn.update, dispose: () => { if (this.on && this.yard === y) this.leave(); people.dispose(); people.root.removeFromParent(); if (this.live?.yard === y) this.live = null; } };
   }
@@ -101,7 +101,7 @@ export class Strikeout {
     if (!this.on) return;
     const { g, live } = this, P = g.player, st = g.stage; this.on = false; card(g).close(); document.body.classList.remove('pitching'); this.group.visible = false; this.trail.clear(); this.signs.clear(); this.low.clear(); this.words.clear();
     if (live) for (const b of this.batters) live.people.remove(b); this.batters = []; this.D = null; this.ball = null;
-    g.avatar.part('head').visible = true; g.avatar.change(0.2); st.zoom = 0; st.lens(); g.rig.cut(); g.store.data.camera.foot = this.foot;
+    g.avatar.change(0.2); st.zoom = 0; st.lens(); g.rig.cut(); g.store.data.camera.foot = this.foot;
     P.vx = P.vy = P.vz = 0; P.pitch = 0; P.autoRun = false; P.eyeY = P.y + EYE;
   }
 
@@ -177,7 +177,8 @@ export class Strikeout {
   private pose(dt: number) {
     const { g } = this, d = this.D!, A = g.avatar, a = this.at, W = g.world, F = d.frame, y = W.surface(a.x, a.z).y, throws = d.phase === 'wind' || (this.thrown < 0.62 && d.phase !== 'set'), scoops = d.phase === 'play' && d.play!.spot && d.play!.spot.up < 0.75 && d.coming < 0.4 && d.coming > -0.3, now = throws ? 'throw' : scoops ? 'scoop' : 'stand';
     if (now !== this.was) { if (this.was === 'throw') { a.x -= F.ox * this.lead; a.z -= F.oz * this.lead; } if (now === 'stand') this.mover.adopt(A.body); this.was = now; }
-    A.root.visible = !this.first || throws; A.root.position.set(a.x, y, a.z); A.root.rotation.set(0, a.yaw + PI / 2, 0);
+    A.root.visible = !this.first; A.root.position.set(a.x, y, a.z); // through this lens an arm would be a wall
+     A.root.rotation.set(0, a.yaw + PI / 2, 0);
     if (now === 'throw') {
       const t = d.phase === 'wind' ? min(-0.015, d.t - WIND) : this.thrown; this.lead = stride(this.P, t); // the long step ahead
       A.root.position.x -= F.ox * this.lead; A.root.position.z -= F.oz * this.lead; a.yaw = F.yaw(-1, 0); A.root.rotation.y = a.yaw + PI / 2; A.update(dt, 'ride', 0, { motion: { motion: this.shown('throw', (q) => { stride(this.P, q); }), t, grip: 0.55 } });
@@ -191,7 +192,7 @@ export class Strikeout {
       reach(b, 0, { at: [0.26 + 0.1 * k, mix(1.10, up, k), 0.055], palm: [0.15 * k, 0.2 * k, -1], grip: 0.5 }); reach(b, 1, { at: [0.27 + 0.1 * k, mix(1.08, up - 0.02, k), -0.065], palm: [0.15 * k, 0.2 * k, 1], grip: 0.4 });
       A.update(dt, 'ride', 0, { motion: { motion: this.gait, t: 0, grip: 0.5 } });
     }
-    A.part('head').visible = !this.first; this.bats(dt); this.live?.people.update(g.stage.camera.position); this.draw();
+    this.bats(dt); this.live?.people.update(g.stage.camera.position); this.draw();
   }
   /** Where in the swing the batter is, in seconds from the meeting of bat and ball, and how far they are back in their stance. */
   private bones = { body: new Body(), grip: undefined as [number, number] | undefined };
@@ -226,7 +227,7 @@ export class Strikeout {
     } else if (d.phase === 'over' || d.phase === 'next' || d.phase === 'set' || d.phase === 'wind' || d.phase === 'back') this.hold(p); else white.visible = false;
     if (d.phase === 'wind' && d.t < 0.05) trail.clear();
     white.position.copy(p); white.scale.setScalar(max(0.0365 * big, hypot(p.x - C.x, p.y - C.y, p.z - C.z) * (d.phase === 'play' ? 3.6 : 2.6) * px)); white.rotation.set(this.clock * 14, this.clock * 5, 0);
-    trail.color.setRGB(1, 0.72, 0.68); trail.draw(C, 4 * px, 0.03, d.phase === 'pitch' ? 0.6 : d.phase === 'play' && this.ball ? 0.75 : 0, d.phase === 'play' ? 0.35 : 0);
+    trail.color.setRGB(1, 0.72, 0.68); trail.draw(C, 4 * px, 0.03, d.phase === 'pitch' ? (this.first ? 0.3 : 0.6) : d.phase === 'play' && this.ball ? 0.75 : 0, d.phase === 'play' ? 0.35 : 0);
     // A chalk dot where it is meant to go, and the ring that closes on it.
     if (d.phase === 'set' || d.phase === 'wind' || d.phase === 'back' || d.phase === 'next') {
       const x = F.x(0.09, d.spot.x), z = F.z(0.09, d.spot.x), y = d.y + d.spot.y, left = WIND - d.t, w = d.phase === 'wind', now = w && abs(left) < 0.03; S.put(DOT, x, y, z, 0.045, w ? 1 : 0.85, now ? GOLD : PALE);
@@ -244,7 +245,8 @@ export class Strikeout {
     if (this.out && b) { // from over the windows beside the box: the ball flies over the pitcher, across the arcs
       const s = this.yard.view, k = soft(0.25, 1.1, d.t); to.set(F.x(0.7, s), y + 4.2, F.z(0.7, s)); aim.set(mix(this.at.x, b.x, 0.35 + 0.5 * k), mix(y + 1, max(y + 0.8, b.y), 0.4 + 0.4 * k), mix(this.at.z, b.z, 0.35 + 0.5 * k)); fov = tall ? 66 : 48;
     } else {
-      to.set(F.x(LINE + back, right), y + up, F.z(LINE + back, right)); aim.set(F.x(0, v), y + h, F.z(0, v));
+      const ahead = first ? 0.9 * soft(0, 0.35, this.thrown) * (1 - soft(1, 1.8, this.thrown)) : 0; to.set(F.x(LINE + back - ahead, right), y + up, F.z(LINE + back - ahead, right)); // the eyes go along with the throw
+      aim.set(F.x(0, v), y + h, F.z(0, v));
       if (b) { // one that comes back: pitcher, ball and the place where they meet stay in the picture, whatever the shape of the screen
         const s = d.play!.spot, L: THREE.Vector3[] = [a1.set(b.x, max(y + 0.4, b.y), b.z), ...(first ? [] : [a2.set(this.at.x, y + 0.9, this.at.z)]), ...(s ? [a3.set(s.x, max(y + 0.5, s.y), s.z)] : [])], at = first || !this.fresh ? eye : to;
         for (const q of L) q.sub(at).normalize(); aim.set(0, 0, 0); for (const q of L) aim.add(q); aim.normalize(); let wide = 0, high = 0;

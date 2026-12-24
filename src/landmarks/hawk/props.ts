@@ -54,6 +54,6 @@ export function bars(w: World, p: Place): THREE.Mesh {
       for (const h of [0.88, 0.52]) { const m = Math.round((2 * w0) / 0.28); for (let q = 0; q < m; q++) S.box(-w0 + ((q + 0.5) * 2 * w0) / m, h, h > 0.8 ? 0 : 0.13, (2 * w0) / m, 0.16, 0.03, (q + (h > 0.8 ? 0 : 1)) % 2 ? ORANGE : WHITE, M.SIGN); }
     }
   }
-  const m = solid(S); m.position.set(ox, y0, oz); m.name = 'sawhorses'; m.visible = false;
+  const m = solid(S); m.position.set(ox, y0, oz); m.name = 'sawhorses'; m.visible = m.castShadow = false;
   return m;
 }

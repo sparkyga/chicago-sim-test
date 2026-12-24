@@ -50,7 +50,8 @@ export class Mate {
   does: 'wait' | 'go' | 'catch' | 'tip' = 'wait'; since = 0;
   constructor(private world: World, private block: Block, public x: number, public z: number, readonly home: readonly [number, number]) { this.y = world.surface(x, z).y; }
   get speed() { return hypot(this.vx, this.vz); }
-  step(dt: number, look: { x: number; z: number }, me: { x: number; z: number }) {
+  /** `face` is the way whoever plays looks, at the ballpark: nobody stands right behind them, where the picture is taken from. */
+  step(dt: number, look: { x: number; z: number }, me: { x: number; z: number }, face: number) {
     this.since += dt;
     let tx = 0, tz = 0;
     if (this.goal) {
@@ -71,7 +72,8 @@ export class Mate {
     this.vx += (tx - this.vx) * k; this.vz += (tz - this.vz) * k;
     // They make room for whoever plays.
     const ax = this.x - me.x, az = this.z - me.z, away = hypot(ax, az) || 1, push = max(0, 0.75 - away) * 5;
-    const X = this.x + (this.vx + (ax / away) * push) * dt, Z = this.z + (this.vz + (az / away) * push) * dt, p = this.world.collision.resolve(X, Z, this.y, this.y + 1.7, 0.3, 0.5);
+    const back = ax * sin(face) + az * cos(face), side = ax * cos(face) - az * sin(face), aside = back > 0.2 && back < 7 && abs(side) < 1.5 ? (side < 0 ? -1 : 1) * min(3.4, (1.5 - abs(side)) * 6) : 0;
+    const X = this.x + (this.vx + (ax / away) * push + cos(face) * aside) * dt, Z = this.z + (this.vz + (az / away) * push - sin(face) * aside) * dt, p = this.world.collision.resolve(X, Z, this.y, this.y + 1.7, 0.3, 0.5);
     this.x = p.x; this.z = p.z; const y = this.world.surface(this.x, this.z).y; this.y += (y - this.y) * (1 - exp(-16 * dt));
     const s = this.speed, to = s > 0.5 ? atan2(-this.vx, -this.vz) : atan2(this.x - look.x, this.z - look.z);
     this.yaw = wrap(this.yaw + wrap(to - this.yaw) * (1 - exp(-7 * dt)));
@@ -102,7 +104,7 @@ export class Round {
   constructor(private world: World, readonly place: Place, wind: [number, number], private rnd: () => number = Math.random) {
     this.block = new Block(world, place, wind); this.live = new Block(world, place, wind);
     this.live.say = (e) => { if (e === 'hop' || e === 'roof') this.hopped++; this.say(e); };
-    const [x, z, yaw] = place.start;
+    const [x, z, yaw] = place.start; this.view = yaw;
     this.me = new Legs(world, this.block, x, z, yaw);
     this.mates = place.mates.map(([a, b]) => new Mate(world, this.block, a, b, [a, b]));
     this.last = [x, z];
@@ -311,8 +313,10 @@ export class Round {
       if (m.does !== 'wait') { m.does = 'wait'; m.plan = null; }
       if (!m.goal && hypot(m.x - m.home[0], m.z - m.home[1]) > 1.2) m.goal = [m.home[0], m.home[1]];
     }
-    for (const m of mates) m.step(dt, look, me);
+    for (const m of mates) m.step(dt, look, me, this.view);
   }
+  /** The way the picture looks, for the regulars: whoever draws it says so. */
+  view: number;
   /** Which of the regulars has the ball, or -1. */
   get holder() { return this.phase === 'theirs' ? this.mateHas : -1; }
 }

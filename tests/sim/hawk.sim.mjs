@@ -85,16 +85,18 @@ for (const p of PLACES) {
 // A round with keys: whoever runs to the ring gets something, it is kept, and Space plays again.
 {
   const p = PLACES[0], H = g.hawk, K = ['KeyW', 'KeyS', 'KeyA', 'KeyD'], old = Math.random; Math.random = dice(77); await s.put(p.chair[0] - 1.3, p.chair[1] - 0.6, 0); s.run(0.2); s.said.length = 0; s.tap('KeyE');
-  let time = 0, turn = 0, yaw = null, pic = [0, 0, 0]; const cam = g.stage.camera, v = cam.position.clone(), see = (x, y, z) => { v.set(x, y, z).project(cam); return v.z < 1 && abs(v.x) < 1 && abs(v.y) < 1; };
+  let time = 0, turn = 0, yaw = null, pic = [0, 0, 0], hid = [0, 0]; const cam = g.stage.camera, v = cam.position.clone(), see = (x, y, z) => { v.set(x, y, z).project(cam); return v.z < 1 && abs(v.x) < 1 && abs(v.y) < 1; };
   while (H.peek().round.phase !== 'over' && time < 160) {
     const R = H.peek().round, E = H.peek().eye, S = R.grab?.spot, to = R.phase === 'loose' && !S ? [R.ball.x, R.ball.z] : (R.phase === 'air' || R.phase === 'loose') && S && R.T > 1.8 ? [S.x, S.z] : R.phase === 'lull' ? p.start : null, on = [];
     if (to) { const dx = to[0] - R.me.x, dz = to[1] - R.me.z, d = hypot(dx, dz), a = E.yaw + E.off, f = -dx * Math.sin(a) - dz * cos(a), r = dx * cos(a) - dz * Math.sin(a); if (d > 0.45) { if (f > d * 0.38) on.push('KeyW'); if (f < -d * 0.38) on.push('KeyS'); if (r > d * 0.38) on.push('KeyD'); if (r < -d * 0.38) on.push('KeyA'); } }
     for (const k of K) I.set(k, on.includes(k)); I.set('Space', R.phase === 'throw' && R.since > 0.6 && !R.flung && R.wind < HEAVE.wind); s.frame(); time += 1 / 60;
+    if (R.phase === 'air') { const c = cam.position, ux = R.me.x - c.x, uz = R.me.z - c.z, l = hypot(ux, uz); hid[0]++; if (R.mates.some((m) => { const k = ((m.x - c.x) * ux + (m.z - c.z) * uz) / l; return k > 0.3 && k < l - 0.3 && abs((m.x - c.x) * uz - (m.z - c.z) * ux) / l < 0.3; })) hid[1]++; }
     const y = cam.rotation.y; if (R.phase === 'air') { if (yaw !== null) turn = max(turn, abs(Math.atan2(Math.sin(y - yaw), cos(y - yaw))) * 60 * 57.3); yaw = y; if (R.grab && R.left < 1.2 && R.left > 0.1) { cam.updateMatrixWorld(); pic[0]++; pic[1] += see(S.x, R.me.y, S.z); pic[2] += see(R.me.x, R.me.y + 1.2, R.me.z); } } else yaw = null;
   }
   for (const k of K) I.set(k, false); const R = H.peek().round, d = store.data; Math.random = old;
   t.ok(R.phase === 'over' && R.points > 10 && R.marks.length === BALLS && d.best.hawk === R.points, `with keys: ${R.points} points in ${time.toFixed(0)} s, ${R.marks.map((m) => m.how).join(' ')}`);
   t.ok(turn < 62 && pic[1] > pic[0] * 0.9 && pic[2] > pic[0] * 0.95, `the camera turns ${turn.toFixed(0)}° a second at most; ring and figure are in the picture ${((100 * pic[1]) / pic[0]).toFixed(0)}% and ${((100 * pic[2]) / pic[0]).toFixed(0)}% of the last second`);
+  t.ok(hid[1] < hid[0] * 0.04, `one of the regulars stands before the player in ${((100 * hid[1]) / hid[0]).toFixed(1)}% of the pictures`);
   const fly = R.marks.filter((m) => m.how === 'fly').length, back = R.marks.some((m) => m.back);
   t.ok(g.quests.has('glovework') === fly >= 5 && g.quests.has('sender') === back, `${fly} on the fly, ${back ? 'one thrown back' : 'none thrown back'}: the quests know`);
   s.run(1.2); s.tap('Space'); s.run(0.3); t.ok(H.peek().round.phase !== 'over' && H.peek().round.points === 0, 'Space plays again'); s.tap('KeyE');
