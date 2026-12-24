@@ -112,6 +112,7 @@ void turf(inout vec3 c, int k, vec2 w, float px, vec4 m, vec4 o, vec3 A, vec4 B,
     c = mix(c, c * mix(vec3(0.92, 0.98, 0.92), vec3(0.80, 0.94, 0.77), uGreen), max(lush * 0.7, shade * 0.6));
     c *= 1.0 + mid * (0.16 * (B.b - 0.5) + 0.13 * (B.a - 0.5)) + fine * (0.20 * (F.g - 0.5) + 0.34 * (F.b - 0.5) + 0.30 * (F.a - 0.5));
     if (k == 12 && o.x > 5.0) c *= 1.0 + 0.045 * uGreen * (1.0 - smoothstep(0.4, 1.6, px)) * sign(sin((w.x * 0.93 + w.y * 0.36) * 1.9)) * smoothstep(1.0, 3.0, m.x) * (1.0 - m.y) * (1.0 - meadow) * (1.0 - woods);
+    if (k == 19) { float e = max(px * 0.6, 0.06); vec2 q = abs(fract(vec2(w.x, w.y) / 11.0) - 0.5) * 11.0 - 2.75; c *= 1.0 + (0.035 + 0.05 * uGreen) * (smoothstep(-e, e, q.x) - 0.5) * 1.6 + 0.03 * uGreen * (smoothstep(-e, e, q.y) - 0.5); } // sports fields are mown in bands
     if (meadow > 0.0) c = mix(c, c * mix(vec3(0.76, 0.84, 0.76), vec3(1.18, 1.10, 0.96), B.g), meadow * (0.45 + 0.3 * mid));
     if (woods > 0.0) c = mix(c, mix(c, SOIL * 1.9, 0.42), woods * smoothstep(0.44, 0.66, B.g * 0.6 + 0.4 * A.b));
     if (k == 15) c = mix(SOIL * 1.25, c, smoothstep(0.42, 0.60, B.b));
