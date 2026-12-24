@@ -129,9 +129,3 @@ export function greenTurret(k: Kit) {
   for (const [y, h, o] of [[4, 0.3, 0.14], [7.7, 0.25, 0.12], [8.4, 0.2, 0.08], [9, 0.25, 0.12], [12.3, 0.2, 0.1], [13, 0.3, 0.3], [13.3, 0.5, 0.12]] as const) D.cyl(0, 0, y, y + h, r + o, r + o, 18, DV, G); for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; D.box(Math.cos(a) * (r + 0.1), 12.75, Math.sin(a) * (r + 0.1), 0.24, 0.4, 0.24, DV); }
   for (const a of [Math.PI, -Math.PI / 2, -Math.PI * 0.75]) for (const y of [4.9, 9.5]) { p.frame(Math.cos(a) * r, 0, -Math.sin(a) * r, a); win(D, 0.03, y, 0, 0.95, 2.2, { cols: 1, rows: 2, trim: DV, frame: 0x2b2826, surround: 0.12, bar: 0.08 }); p.frame(); } D.cyl(-1.1, 1.1, -0.2, 3.7, 0.1, 0.1, 8, DV, G); p.post(-1.1, 1.1, 0.13, 0, 3.7);
 }
-/** Engine Company 35, 1625 N Damen: two fronts of orange-brown brick, one with a pointed top and a round shield. */
-export function engine35(k: Kit) {
-  const p = k.wall(-2267.9, 965.1, -2267.9, 979.8), D = p.draw, R = 0xb5714f, S = 0x9c4f3c; p.frame(0.08, 0, 0); // the north part has the gable; +z is north
-  { const z = 2.9, w = 8.9; const n = 6; for (const s of [1, -1]) for (let i = 0; i < n; i++) { const f = (e: number) => 9.7 + 2.3 * e * e * (3 - 2 * e) * 0.8 + e * 0.35, a = i / n, b = (i + 1) / n, za = z + (s * w * (1 - a)) / 2, zb = z + (s * w * (1 - b)) / 2; D.quad([0.05, 9.4, za], [0.05, 9.4, zb], [0.05, f(b), zb], [0.05, f(a), za], R, B, true); D.beam([0.05, f(a), za], [0.05, f(b), zb], 0.26, S, CUT); } D.disc(0.1, 10.2, z, 0.85, 18, S, CUT); D.disc(0.14, 10.2, z, 0.62, 14, 0xb8694f, CUT); D.ball(0.1, 12.2, z, 0.2, 0.3, 0.2, 6, S, CUT); }
-  D.box(0.05, 4.9, 0, 0.14, 0.3, 14.6, S, CUT, 'k'); D.box(0.08, 9.3, -4.4, 0.26, 0.2, 5.8, S, CUT, 'k'); for (let i = 0; i < 8; i++) D.box(0.1, 8.9, -7 + i * 0.74, 0.24, 0.6, 0.3, S, B, 'k'); p.frame();
-}

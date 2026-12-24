@@ -1,6 +1,6 @@
 # Wicker Park
 
-54 pages in `src/world/book/wickerpark.ts`, hand-made pieces in `src/landmarks/hoods/wickerpark*.ts`. Pictures: `hood-wickerpark-schools-churches-banks.jpg`, `hood-wickerpark-mansions.jpg`. Scores are my own, from comparing pictures with photos.
+53 pages in `src/world/book/wickerpark.ts`, hand-made pieces in `src/landmarks/hoods/wickerpark*.ts`. Pictures: `hood-wickerpark-schools-churches-banks.jpg`, `hood-wickerpark-mansions.jpg`. Scores are my own, from comparing pictures with photos.
 
 | Building | Source | What was done | Before | After |
 |---|---|---|---|---|
@@ -27,7 +27,6 @@
 | 1564 N Damen (1889) | one photo | broken pediment, cornice; page | 4 | 7 |
 | 1444 N Milwaukee | one photo | blue oriel under a gable; page | 3 | 7 |
 | 1511 N Wood | one photo | green round turret; page | 3 | 7 |
-| Engine Company 35, 1625 N Damen | two photos | pointed top with a shield; page | 3 | 7 |
 | Phyllis' Musical Inn, 1531 N Damen | two photos each | glass blocks and signs, a yellow band; pages | 3 | 6 |
 | Hoyne: Rapp 1407, Plautz 1558, Grusendorf 1520, Arneson at Le Moyne, 1336, 1417, 1559, 1311 | one to five photos each | each drawn whole | 3 | 8 |
 | Caton: Thorp 2156, Gehrke 2146, Nelson 2142, Kirkeby 2138 | one to three photos each | each drawn whole | 3 | 8 |

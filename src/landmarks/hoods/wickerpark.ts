@@ -4,7 +4,7 @@ import { bethlehem, damenChurch, lutheran, stPaul } from './wickerpark-churches'
 import { burr, josephinum, pritzker, sabin } from './wickerpark-modern';
 import { dean, park529, walshTower } from './wickerpark-parks';
 import { deDiego } from './wickerpark-schools';
-import { aloysius, baths, bigStar, blueBay, damen1889, engine35, greenTurret, homeBank, kling, library, montessori, noel, phyllis, tiperith } from './wickerpark-streets';
+import { aloysius, baths, bigStar, blueBay, damen1889, greenTurret, homeBank, kling, library, montessori, noel, phyllis, tiperith } from './wickerpark-streets';
 import { arneson, brownstone, castle, cottage, gabled, gehrke, greenhouse, greystone, grusendorf, kirkeby, lookout, mustard, nelson, rapp, runge, sandstone, thorp, towerHouse, weinhardt } from './wickerpark-villas';
 
 /** Wicker Park: what is added by hand to schools, churches, parks and houses, see world/book/wickerpark.ts for the walls themselves. */
@@ -33,5 +33,5 @@ export function wickerpark(g: Game) {
   clearWall(g, -2890, 809.9, -2870, 809.4, 4); group(g, 'wp:kling', -2880, 806, 'chunk', kling); group(g, 'wp:damen1889', -2289, 1086, 200, damen1889); group(g, 'wp:bluebay', -2000, 1321, 160, blueBay);
   clear(g, -2537, 823, 5); group(g, 'wp:wplibrary', -2530, 826, 'chunk', library);
   clearWall(g, -2288, 1203, -2288, 1191, 4, { furniture: false }); group(g, 'wp:montessori', -2300, 1197, 'chunk', montessori); group(g, 'wp:bigstar', -2258, 1203, 160, bigStar);
-  clearWall(g, -2050.4, 1703.8, -2050.6, 1718.1, 3, { furniture: false }); group(g, 'wp:tiperith', -2044, 1711, 'chunk', tiperith); clear(g, -1860.3, 1206.1, 2.5, { furniture: false }); group(g, 'wp:greenturret', -1860, 1206, 220, greenTurret); group(g, 'wp:engine35', -2267, 972, 160, engine35);
+  clearWall(g, -2050.4, 1703.8, -2050.6, 1718.1, 3, { furniture: false }); group(g, 'wp:tiperith', -2044, 1711, 'chunk', tiperith); clear(g, -1860.3, 1206.1, 2.5, { furniture: false }); group(g, 'wp:greenturret', -1860, 1206, 220, greenTurret);
 }
