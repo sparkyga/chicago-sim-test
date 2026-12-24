@@ -13,6 +13,7 @@ export const MID = 1.9, SPAN = 4.25;
 /** How it answers: how fast a held key builds up and lets go (1/s), the share of the turn that a small push gives, how fast a turn begins and ends (1/s),
  *  steepest climb and dive for keys and thumbs in rad, and how far ahead it looks when it levels out (s). To be tuned with simulated pilots. */
 export const FEEL = { press: 3.4, release: 9, soft: 0.42, into: 5.2, out: 9, climb: 0.62, dive: 0.75, lead: 0.3 };
+const STEP = 1 / 120;
 const G = 9.81, PI = Math.PI, TAU = PI * 2;
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
@@ -64,7 +65,7 @@ export class Flight {
   private nod = false;
   private side = 1;
   private was = false;
-  private t = Math.random() * 20;
+  private t = 0;
   private away = 0;
   /** Last place where nothing touched it. */
   private free: [number, number, number] = [NaN, 0, 0];
@@ -74,7 +75,7 @@ export class Flight {
   /** Start over, on the water. */
   reset() {
     this.v = this.lever = this.turn = this.climb = this.heave = this.sag = this.load = this.nose = this.slip = this.hand = this.lever2 = this.dazed = this.away = this.over = 0;
-    this.aimYaw = this.aimPitch = null; this.trick = null; this.hold = this.m.y; this.was = false; this.fresh = true; this.stuck = 0; this.nod = false; this.free = [this.m.x, this.m.y, this.m.z]; this.news.length = 0;
+    this.aimYaw = this.aimPitch = null; this.trick = null; this.hold = this.m.y; this.was = false; this.fresh = true; this.stuck = 0; this.t = 0; this.rest = 0; this.ahead = [0, 0, 0]; this.nod = false; this.free = [this.m.x, this.m.y, this.m.z]; this.news.length = 0;
     Object.assign(this.stick, { roll: 0, pull: 0, yaw: 0 });
   }
 
@@ -84,7 +85,14 @@ export class Flight {
   /** Tightest turn at a speed, in rad/s. */
   static turnAt(v: number) { return Math.min(TURN, PULL / Math.max(1, v)) * clamp((v - 17) / 11, 0.2, 1); }
 
-  update(dt: number, q: Drive) {
+  /** Time that has not made a whole step yet, and how far the plane is shown ahead of its last step for it. */
+  private rest = 0; private ahead: [number, number, number] = [0, 0, 0];
+  sync() { this.rest = 0; }
+  /** A push forward in m/s. */
+  push(dv: number) { this.v += dv; if (!this.m.grounded) this.hold = this.m.y; }
+
+  /** `hold` keeps it in its place with the engine running. */
+  update(dt: number, q: Drive, hold = false) {
     const m = this.m;
     // The mouse says where to; a key or a thumb takes over from it.
     if (q.look && (q.look[0] || q.look[1]) && !this.trick) {
@@ -96,10 +104,16 @@ export class Flight {
     if (q.trick && !this.was && !m.grounded) this.start(q);
     if (this.trick && !q.trick) this.trick.held = false;
     this.was = !!q.trick;
-    const n = Math.min(26, Math.max(1, Math.ceil(dt * 119), Math.ceil((this.v * dt) / 0.4)));
-    for (let i = 0; i < n; i++) if (m.grounded) this.taxi(dt / n, q); else this.fly(dt / n, q);
+    // A fixed step, so that a course takes as long at 30 pictures a second as at 144. What is left of the time is only shown.
+    m.x -= this.ahead[0]; m.y -= this.ahead[1]; m.z -= this.ahead[2];
+    const x = m.x, y = m.y, z = m.z, yaw = m.yaw;
+    this.rest = Math.min(0.25, this.rest + dt);
+    for (; this.rest >= STEP - 1e-9; this.rest -= STEP) if (m.grounded) this.taxi(STEP, q); else this.fly(STEP, q);
+    if (hold) { m.x = x; m.y = m.grounded ? m.y : y; m.z = z; m.yaw = yaw; this.v = this.turn = this.climb = this.heave = this.sag = 0; if (!m.grounded) { m.pitch = m.roll = 0; this.nod = false; this.lever = V.cruise; this.hold = y; this.trick = null; this.news.length = 0; } }
     const s = Math.sin(m.yaw), c = Math.cos(m.yaw), cp = Math.cos(m.pitch), k = m.grounded ? 1 : cp;
     m.vx = -s * this.v * k; m.vz = -c * this.v * k; m.vy = m.grounded ? 0 : this.v * Math.sin(m.pitch) + this.heave;
+    const r = Math.max(0, this.rest);
+    this.ahead = [m.vx * r, m.vy * r, m.vz * r]; m.x += this.ahead[0]; m.y += this.ahead[1]; m.z += this.ahead[2];
     m.speed = this.v; m.steer = this.stick.yaw * 0.5;
   }
 

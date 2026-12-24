@@ -22,6 +22,8 @@ export interface Settings {
   auto: boolean;
   /** Draw at most 30 frames a second, which keeps phones and laptops cool. */
   calm: boolean;
+  /** The ghost in races: one's own best run, a run at gold pace, or none. */
+  raceAgainst: 'best' | 'gold' | 'off';
 }
 
 export const DEFAULTS: Settings = {
@@ -41,6 +43,7 @@ export const DEFAULTS: Settings = {
   hints: true,
   auto: true,
   calm: false,
+  raceAgainst: 'best',
 };
 
 /** A phone or tablet: fingers, and either no mouse at all or a small screen. */

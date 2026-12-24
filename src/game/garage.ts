@@ -98,6 +98,16 @@ export class Garage {
     this.fx.burst(x, y + 0.3, z, 10, 2.2, { color: 0xffffff, alpha: 0.5, life: 0.5, size: 0.3, grow: 0.8, fall: 0, up: 1.2 });
   }
 
+  /** Put the player on a vehicle at an exact spot, whether it is unlocked or not: a race lends it. */
+  board(id: string, x: number, z: number, yaw: number): Vehicle {
+    const W = this.world, w = W.surface(x, z), v = new Vehicle(byId(id), W);
+    this.retire(true);
+    this.take(v, x, w.water ? w.y : W.floor(x, z, w.y + 2).y, z, yaw);
+    if (v.def.kind === 'pack') this.avatar.wear(v.model.root); else this.scene.add(v.model.root);
+    this.player.yaw = yaw;
+    return v;
+  }
+
   /** Change from one aircraft to another without landing, if there is room for the new one. */
   private midair(d: Def, x: number, y: number, z: number, yaw: number): [number, number, number, number] | null {
     const W = this.world, tight = d.off.some((o) => { const px = x - Math.sin(yaw) * o, pz = z - Math.cos(yaw) * o, p = W.collision.resolve(px, pz, y, y + d.h, d.r, 0); return p.hx || p.hz || W.slab(px, pz, y, y + d.h); });

@@ -10,6 +10,8 @@ export class Prompts {
   progress = 0;
   /** For one frame: the only offer the key may take. */
   only: string | null = null;
+  /** Something else has the player's attention: nothing is offered. */
+  quiet = false;
   private held = 0;
   private heldLabel = '';
 
@@ -17,7 +19,7 @@ export class Prompts {
 
   /** Pick the winner and run it when its key is pressed. Call after all offers. */
   update(dt: number, input: Input) {
-    const o = (this.current = this.best), only = this.only;
+    const o = (this.current = this.quiet ? null : this.best), only = this.only;
     this.best = this.only = null;
     this.progress = 0;
     if (!o) { this.held = 0; return; }
