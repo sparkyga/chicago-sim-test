@@ -78,7 +78,7 @@ class Flag {
   /** Lamps that only shine while they are painted: they are what fills the stars. */
   private shed() {
     const { tex, more } = this.map!, n = more.length / 3, p = new Float32Array(n * 3), k = new Float32Array(n), w = this.g.world, q = new THREE.BufferGeometry(), mat = lampPoints();
-    for (let i = 0; i < n; i++) { const x = more[i * 3], z = more[i * 3 + 1]; p[i * 3] = x; p[i * 3 + 1] = w.roughHeight(x, z) + 7; p[i * 3 + 2] = z; k[i] = more[i * 3 + 2] === 3 ? 0.25 : 0.35; }
+    for (let i = 0; i < n; i++) { const x = more[i * 3], z = more[i * 3 + 1]; p[i * 3] = x; p[i * 3 + 1] = w.roughHeight(x, z) + 7; p[i * 3 + 2] = z; k[i] = [0, 0.15, 0.35, 0.25][more[i * 3 + 2]]; }
     q.setAttribute('position', new THREE.BufferAttribute(p, 3)); q.setAttribute('kind', new THREE.BufferAttribute(k, 1));
     const o = new THREE.Points(q, mat); o.name = 'flag-lamps'; o.frustumCulled = false; o.renderOrder = 4; o.visible = false; mat.uniforms.uUp.value = 5000;
     o.onBeforeRender = (r, _s, c) => { mat.uniforms.uScale.value = (r.getDrawingBufferSize(SCREEN).y / 2) * c.projectionMatrix.elements[5]; };

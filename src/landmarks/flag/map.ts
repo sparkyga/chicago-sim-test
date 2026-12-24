@@ -52,9 +52,9 @@ const soft = (a: number, b: number, x: number) => { const t = Math.min(1, Math.m
 const inside = (x: number, z: number) => soft(-3380, -2900, x) * soft(-4080, -3680, z) * soft(2640, 2120, z);
 
 /** Ground a lamp may stand on, the best first: behind the houses, along paths, then wherever there is room. */
-const STANDS = [C.ALLEY, C.SERVICE, C.PARKING, C.PATH, C.SIDEWALK, C.STREET, C.PLAZA, C.PAVED], EVERY = 34;
+const STANDS = [C.ALLEY, C.SERVICE, C.PARKING, C.PATH, C.SIDEWALK, C.STREET, C.PLAZA, C.PAVED];
 
-export interface FlagMap { /** For `g.lamps.paint`. */ tex: Uint8Array; /** More lamps, x, z and color (2, 3): street lamps alone are too few to draw a star, and along the river there are hardly any. */ more: number[] }
+export interface FlagMap { /** For `g.lamps.paint`. */ tex: Uint8Array; /** More lamps, x, z and color (1 white, 2 blue, 3 red): street lamps alone are too few to draw a star or to fill a field, and along the river there are hardly any. */ more: number[] }
 /** The flag as a picture for the lamps: white, the river and the shore of the lake light blue, a red star around each of `stars`. Made a little at a time: run it until it is done. */
 export function* flagMap(w: World, stars: readonly { x: number; z: number }[]): Generator<void, FlagMap> {
   const n = POINTS, M = w.man, side = M.chunk * M.nx, m = side / n, O = M.overview, out = new Uint8Array(n * n * 4), far = 1e10, at = (x: number, z: number) => w.overview[Math.floor((z - M.z0) / O.res) * O.w + Math.floor((x - M.x0) / O.res)];
@@ -94,7 +94,7 @@ export function* flagMap(w: World, stars: readonly { x: number; z: number }[]): 
     } }
   }
   // Every so many metres one more, where the best ground is.
-  function* sow(x0: number, z0: number, x1: number, z1: number, color: number, ok: (x: number, z: number) => boolean) {
+  function* sow(x0: number, z0: number, x1: number, z1: number, color: number, ok: (x: number, z: number) => boolean, EVERY = 34) {
     for (let u = x0; u < x1; u += EVERY) {
       for (let v = z0; v < z1; v += EVERY) {
         let best = 99, bx = 0, bz = 0;
@@ -111,5 +111,7 @@ export function* flagMap(w: World, stars: readonly { x: number; z: number }[]): 
   for (const s of stars) yield* sow(s.x - R, s.z - R, s.x + R, s.z + R, 3, (x, z) => inStar(x - s.x, z - s.z, R - 12));
   const river = (x: number, z: number) => wet[Math.floor((z - M.z0) / m) * n + Math.floor((x - M.x0) / m)] * m;
   yield* sow(-3200, -3900, 1500, 2500, 2, (x, z) => { const d = river(x, z); return d > 9 && d < RIVER - 25 && inside(x, z) > 0.3; });
+  // And between the streets, or the field would be a net and not white. Not in parks, on the tracks and on the water.
+  yield* sow(-3380, -4080, 2700, 2640, 1, (x, z) => out[(Math.floor((z - M.z0) / m) * n + Math.floor((x - M.x0) / m)) * 4] > 120 && STANDS.includes(at(x, z) as never), 46);
   return { tex: out, more };
 }

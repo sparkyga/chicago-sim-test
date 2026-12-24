@@ -158,7 +158,7 @@ export const lampPoints = () => points('beyond-lamps', `attribute float kind;
     float h = fract(sin(dot(w.xz, vec2(12.9898, 78.233))) * 43758.5);
     vec3 c = h < 0.72 ? vec3(1.0, 0.62, 0.30) : vec3(1.0, 0.84, 0.62);
     float wide = 1.5, soft = 0.0;
-    if (uTouched > 0.0 && kind < 0.5) { vec3 k = paintAt(w.xz); c = lampAt(c, k) * (1.0 - darkAt(w.xz)); wide += uShow.w * (k.z + 0.7 * k.y + 0.2 * k.x); soft = min(1.0, (k.y + k.z) * uShow.w * 0.1); if (kind > 0.1) c *= kind > 0.3 ? k.y : k.z; } // 0.25 and 0.35: lamps that are only there while they are red, or blue
+    if (uTouched > 0.0 && kind < 0.5) { vec3 k = paintAt(w.xz); c = lampAt(c, k) * (1.0 - darkAt(w.xz)); wide += uShow.w * (k.z + 0.7 * k.y + 1.1 * k.x); soft = min(1.0, (k.x + k.y + k.z) * uShow.w * 0.1); if (kind > 0.1) c *= kind > 0.3 ? k.y : kind > 0.2 ? k.z : k.x * min(1.0, uShow.w * 0.02); } // 0.15, 0.25 and 0.35: lamps that are only there while they are white, red or blue
     else if (kind > 0.1 && kind < 0.5) c = vec3(0.0);
     light(w.xyz, kind > 0.5 ? vec3(1.0, 0.06, 0.03) * (h < 0.5 ? 1.3 : 0.25 + 1.6 * pow(max(0.0, sin(uTime * 2.1 + h * 40.0)), 3.0)) : c, kind > 0.5 ? 2.6 : wide); vSoft = soft;
   }`);

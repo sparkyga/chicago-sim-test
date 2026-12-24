@@ -49,8 +49,8 @@ const calm = () => { const l = []; s.run(4); if (G.act) l.push('still busy'); if
   const { tex, more } = r.value, M = W.man, m = (M.chunk * M.nx) / POINTS, at = (x, z) => { const q = (Math.floor((z - M.z0) / m) * POINTS + Math.floor((x - M.x0) / m)) * 4; return [...tex.slice(q, q + 4)]; };
   t.ok(tex.length === POINTS * POINTS * 4 && steps > 200, `the map is made in ${steps} steps, ${sum.toFixed(0)} ms in all, the longest took ${slowest.toFixed(1)}`);
   t.ok(STARS.slice(0, 4).every((S) => at(S.x, S.z)[2] === 255 && at(S.x + V[0] * R * 0.85, S.z + V[1] * R * 0.85)[2] > 100 && at(S.x + U[0] * R * 0.85, S.z + U[1] * R * 0.85)[0] > 200), 'red around the four, one point toward the lake, white between the points');
-  const red = [], blue = []; for (let i = 0; i < more.length; i += 3) (more[i + 2] === 3 ? red : blue).push([more[i], more[i + 1]]);
-  t.ok(red.length > 700 && red.length < 1400 && red.every(([x, z]) => STARS.slice(0, 4).some((S) => inStar(x - S.x, z - S.z))) && blue.length > 500, `${red.length} more lamps in the stars, ${blue.length} along the river`);
+  const red = [], blue = [], white = []; for (let i = 0; i < more.length; i += 3) (more[i + 2] === 3 ? red : more[i + 2] === 2 ? blue : white).push([more[i], more[i + 1]]);
+  t.ok(red.length > 700 && red.length < 1400 && red.every(([x, z]) => STARS.slice(0, 4).some((S) => inStar(x - S.x, z - S.z))) && blue.length > 500 && white.length > 9000 && white.length < 16000 && !white.some(([x, z]) => STARS.slice(0, 4).some((S) => inStar(x - S.x, z - S.z, R - 20))), `${red.length} more lamps in the stars, ${blue.length} along the river, ${white.length} between the streets`);
   t.ok(at(1100, -1350)[0] + at(-1547, -3219)[0] > 400 && at(-1547, -3219)[2] === 0, 'the empty frame is not on it'); t.ok(tex.filter((_, i) => i % 4 === 1 && tex[i] > 200).length > 40000, 'river and shore are blue');
 }
 
