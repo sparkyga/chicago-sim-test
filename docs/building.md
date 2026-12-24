@@ -181,6 +181,16 @@ export function lantern(g: Game) {
 }
 ```
 
+### The lantern of The Robey
+
+`src/landmarks/table.ts` and `table/` are a room in a lantern of 1.2 m, and the city on a table in it. What others can use:
+
+- **Smaller outside than inside.** The room is one group in metres of its own, drawn at `TINY` for whoever stands outside. While the lens goes in, its panes fill the picture; in that moment the scale jumps to 1 and the lens steps back by as much. Walls and floor of the room exist only while somebody is in it. `cosy()` in `table/light.ts` makes materials whose light counts in metres of the room, so both look the same; `moves()` is for what is carried about.
+- **The whole city as small blocks.** The worker job `model` (`src/world/build/model.ts`) cuts a far tile into rows of houses. `Blocks.roof(x, z, r)` is the highest roof around a point anywhere on the map, also where no streets are loaded.
+- **Something as large as a block.** `U.uOver` and `U.uOverD` lay the soft shadow of a hand on every surface. Whoever sets them sets `w` back to 0.
+- `Hand` (`table/hand.ts`) is a hand on sixteen bones that looks right at 9 cm and at 225 m. `Out` keeps what stands in the city: on roofs, solid from 20 m above the street, away while a race runs, in the save.
+- `g.ladders.put(l)` puts up a ladder that the module draws itself. An act that lists the key V with another label than `View` has it for itself.
+
 ## Journal, settings and maps
 
 A module brings its own section of the journal, its own block of settings and its own marks on the maps. None of that needs a change in `src/ui/`.

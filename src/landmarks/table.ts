@@ -14,7 +14,7 @@ import { U } from '../render/materials';
 import { C } from '../world/classes';
 import { Shape } from '../world/build/shape';
 import { crown, FOOT } from './exteriors/robey';
-import { ease } from './shows/kit';
+import { ease, Prints, words } from './shows/kit';
 import { Blocks, board, Falling, ground, pin, rails, Threads, trees } from './table/city';
 import { draw, line } from './table/cards';
 import { L, moves, simple } from './table/light';
@@ -193,12 +193,13 @@ export class Lantern {
   /** What one can do in the room. */
   offer() {
     const g = this.g, P = g.player, u = P.x - AXIS[0], v = P.z - AXIS[1], [c, s] = side(SHELF.i), deep = INNER - SHELF.d - 0.18 - (u * c + v * s), l = -u * s + v * c;
+    // The lamp only for whoever looks at it: the shelf and the table are close by.
+    { const k = this.lamp.position, x = k.x - u, z = k.z - v, d = hypot(x, z); if (this.tour === null && !this.carry && d < 0.95 && (-sin(P.yaw) * x - cos(P.yaw) * z) / (d || 1) > 0.88) { g.prompts.offer({ label: 'Push the lamp on', dist: 0.1, act: () => this.push() }); return; } }
     if (deep > -0.1 && deep < 0.95 && Math.abs(l) < SHELF.w / 2 + 0.2) {
       if (this.carry) { const id = this.carry; g.prompts.offer({ label: `Put ${thing(id).a} back`, dist: deep, act: () => { this.carry = null; g.avatar.carrying = null; this.layout(); tock(); } }); return; }
       let best = -1, bd = 0.42; THINGS.forEach((t, i) => { const d = Math.abs((i - 2.5) * 0.3 - l); if (!this.out.has(t.id) && this.falling?.id !== t.id && d < bd) { bd = d; best = i; } });
       if (best >= 0) { const t = THINGS[best]; g.prompts.offer({ label: `Take ${t.a}`, dist: deep, act: () => { if (this.out.list.length >= MOST) { g.hud.say('Three are out already. Fetch one back first.', 3); audio.play('nope'); return; } this.carry = t.id; this.last = t.id; audio.play('pop', 0.4); } }); return; }
     }
-    const k = this.lamp.position; if (this.tour === null && !this.carry && hypot(u - k.x, v - k.z) < 0.8) { g.prompts.offer({ label: 'Push the lamp on', dist: 0.1, act: () => this.push() }); return; }
     const x = max(0, Math.abs(u) - BX - RIM), z = max(0, Math.abs(v) - BZ - RIM), d = hypot(x, z); if (d < 0.85) g.prompts.offer({ label: this.carry ? `Hold ${thing(this.carry).a} over the city` : 'Reach over the table', dist: d, act: () => { g.avatar.carrying = null; this.arm(this.carry); this.reach.start(); } });
   }
   /** Out of it at once, without a way: a teleport, or the ground was unloaded. */
@@ -238,8 +239,11 @@ export function table(g: Game) {
     for (let h = y - 0.12; h > DECK; h -= 0.3) S.beam(at(0.16, h, -0.21), at(0.16, h, 0.21), 0.033, IRON);
     const hoop = (k: number): [number, number] => { const a = (k / 10) * PI; return [0.16 + sin(a) * 0.72, cos(a) * 0.4]; };
     for (let h = DECK + 2.6; h < y + 0.9; h += 1.05) for (let k = 0; k < 10; k++) { const [u, v] = hoop(k), [u1, v1] = hoop(k + 1); S.beam(at(u, h, v), at(u1, h, v1), 0.03, IRON); } for (const k of [2, 4, 6, 8]) { const [u, v] = hoop(k); S.beam(at(u, DECK + 2.6, v), at(u, y + 0.75, v), 0.022, IRON); }
+    // A brass plate beside the way in from the street, among those of the hotel.
+    const sign = new Prints(512, 160), pl = sign.paint(496, 144, (c, w, h) => { const q = c.createLinearGradient(0, 0, w, h); q.addColorStop(0, '#caa257'); q.addColorStop(0.45, '#f1dc9c'); q.addColorStop(1, '#b38a3f'); c.fillStyle = q; c.fillRect(0, 0, w, h); c.strokeStyle = '#5b421a'; c.lineWidth = 4; c.strokeRect(7, 7, w - 14, h - 14); words(c, 'DEPARTMENT OF SMALL THINGS', w / 2, h * 0.38, w * 0.86, h * 0.3, '#3a2810', 800); words(c, 'ALL THE WAY UP, THEN A LADDER', w / 2, h * 0.7, w * 0.7, h * 0.2, '#3a2810', 700); }), sx = STREET[0] - ax + 2.62, sz = 1046.65 + 0.31 - az;
+    sign.quad(pl, [sx, 1.42, sz], [sx + 0.62, 1.42, sz], [sx + 0.62, 1.6, sz], [sx, 1.6, sz]);
     g.ladders.put(ladder);
-    const root = B.built({ dispose: () => { g.ladders.take(ladder); T.leave(); } }); T.around.add(root.root!); root.root = undefined;
+    const root = B.built({ extra: [sign.mesh(0.12)], dispose: () => { g.ladders.take(ladder); T.leave(); } }); T.around.add(root.root!); root.root = undefined;
     return { ...root, dispose: () => { root.dispose!(); for (const o of [...T.around.children]) if (o !== T.crown && o !== T.glow.root) { T.around.remove(o); free(o); } } };
   } });
   const all = new THREE.Group(); all.add(T.around, T.room); g.stage.scene.add(all, T.sky); all.visible = false;

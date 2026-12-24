@@ -89,7 +89,7 @@ export class Reach {
     // Once, by itself, the lens lifts and looks out.
     if (!g.store.data.counts['table.seen'] && this.t > 2.6 && !this.auto && !this.looked) { this.auto = 5.2; this.looked = 1; this.window = true; g.store.data.counts['table.seen'] = 1; g.store.touch(); }
     if (this.auto > 0 && (this.auto -= dt) <= 0) { this.auto = 0; this.window = false; }
-    if (I.hit('Space') && !this.busy) { I.eat('Space'); const [x, z] = inCity(this.x, this.z), id = this.over(); if (T.carry) { const why = T.out.why(x, z); if (why) { g.hud.say(why, 2); audio.play('nope'); } else { this.act = 'put'; this.busy = 0.001; this.done = false; } } else if (id) { this.act = 'take'; this.busy = 0.001; this.done = false; const p = T.out.get(id)!; [this.x, this.z] = onTable(p.x, p.z); } }
+    if (I.hit('Space') && !this.busy) { I.eat('Space'); const [x, z] = inCity(this.x, this.z), id = this.over(); if (T.carry) { const why = T.out.why(x, z, T.carry); if (why) { g.hud.say(why, 2); audio.play('nope'); } else { this.act = 'put'; this.busy = 0.001; this.done = false; } } else if (id) { this.act = 'take'; this.busy = 0.001; this.done = false; const p = T.out.get(id)!; [this.x, this.z] = onTable(p.x, p.z); } }
     if (this.busy) this.work(dt);
     // A finger over the tiny lantern: whoever does that wants to know what it is like in there.
     if (T.tipped > 0.85 && !this.window && !this.dimmed && (this.over1 += dt) > 0.7) { this.dimmed = true; this.window = true; this.auto = 5; } else if (T.tipped < 0.1) { this.dimmed = false; this.over1 = 0; }

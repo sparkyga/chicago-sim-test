@@ -27,10 +27,11 @@ export class Out {
   offshore(x: number, z: number) { const W = this.g.world; return isWater(W.classAt(x, z)) && W.shore(x, z) > 58 && this.dry(x, z); }
   private dry(x: number, z: number) { for (let i = 0; i < 8; i++) if (!isWater(this.g.world.classAt(x + cos(i * PI / 4) * 240, z + sin(i * PI / 4) * 240))) return false; return true; }
   /** Why it cannot stand at a point, or null. */
-  why(x: number, z: number): string | null {
+  why(x: number, z: number, id?: Id): string | null {
     const [x0, z0] = inCity(-BX + 0.012, -BZ + 0.012), [x1, z1] = inCity(BX - 0.012, BZ - 0.012);
     if (hypot(x - AXIS[0], z - AXIS[1]) < KEEP) return 'Not so close to the lantern';
     if (x < x0 || x > x1 || z < z0 || z > z1) return 'That is the edge of the table';
+    if (id && this.list.some((p) => p.id !== id && hypot(p.x - x, p.z - z) < thing(p.id).foot + thing(id).foot + 6)) return 'Something stands there already';
     return null;
   }
   /** Put it down. `roof` is the highest roof under its foot, over the ground. */
@@ -38,7 +39,7 @@ export class Out {
     this.take(id); x = round(x / 4) * 4; z = round(z / 4) * 4;
     const W = this.g.world, t = thing(id), wet = isWater(W.classAt(x, z)) && roof < 3, s = W.surface(x, z); let y = wet ? (t.floats ? -4.5 : -1.5) : W.roughHeight(x, z) + roof;
     // Where the streets are loaded their real roofs count.
-    if (!wet && W.chunkAt(x, z)) { let h = s.y; for (let i = 0; i < 25; i++) { const q = i ? t.foot * (i % 2 ? 0.55 : 1) : 0, f = W.collision.floor(x + cos(i) * q, z + sin(i) * q, 400); if (f.prism) h = max(h, f.y); } y = max(h, min(y, h + 2)); }
+    if (!wet && W.chunkAt(x, z)) { for (const p of this.list) this.soft(p); /* they are no roofs */ let h = s.y; for (let i = 0; i < 25; i++) { const q = i ? t.foot * (i % 2 ? 0.55 : 1) : 0, f = W.collision.floor(x + cos(i) * q, z + sin(i) * q, 400); if (f.prism) h = max(h, f.y); } y = max(h, min(y, h + 2)); if (!this.hidden) for (const p of this.list) this.harden(p); }
     const p: Placed = { id, x, y: round(y * 10) / 10, z, a, mesh: null, solids: null }, c = this.g.store.data.counts, n = `table.${id}`;
     c[n] = 1; c[`${n}.x`] = p.x; c[`${n}.y`] = p.y; c[`${n}.z`] = p.z; c[`${n}.a`] = round(a * 100); this.g.store.touch(); this.enter(p); return p;
   }
@@ -50,6 +51,7 @@ export class Out {
   private enter(p: Placed) { this.list.push(p); this.queue.push(p); if (!this.hidden) this.harden(p); }
   private soft(p: Placed) { if (p.solids) { this.g.world.collision.remove(p.solids); p.solids = null; } }
   private harden(p: Placed) {
+    if (p.solids) return;
     const t = thing(p.id), low = this.g.world.surface(p.x, p.z).y + FREE, prisms: Prism[] = [], c = cos(p.a), s = sin(p.a);
     for (const [y0, y1, x, z, rx, rz] of t.solid) {
       if (p.y + y1 <= low) continue;
