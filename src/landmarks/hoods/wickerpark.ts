@@ -24,7 +24,7 @@ export function wickerpark(g: Game) {
     clear(g, x, z, r, whole); clear(g, x, z, 13.5, { furniture: false, doors: true, trees: false }); group(g, `wp:villa:${id}`, x, z, 'chunk', f);
   }
   clear(g, -1544.6, 658.5, 4); group(g, 'wp:walshtower', -1544.6, 660, 160, walshTower);
-  clear(g, -1717.4, 1465.6, 9); clear(g, -1744.6, 1429.6, 2.5); group(g, 'wp:dean', -1722, 1450, 150, dean); clear(g, -2674.6, 851.6, 2.5); group(g, 'wp:park529', -2674.6, 851.6, 120, park529);
+  clear(g, -1717.4, 1465.6, 9); clear(g, -1744.6, 1429.6, 2.5); group(g, 'wp:dean', -1722, 1450, 150, dean); clear(g, -2672.5, 853.5, 2, { furniture: false }); group(g, 'wp:park529', -2672.5, 853.5, 120, park529);
   // Banks and others on the main streets.
   clear(g, -2299, 1017, 8, whole); clearWall(g, -2327, 1013.1, -2294, 1041, 3, { furniture: false }); group(g, 'wp:noel', -2300, 1020, 'chunk', noel);
   clear(g, -1489, 1817, 8, whole); clearWall(g, -1471, 1833.8, -1470.9, 1806.4, 3, { furniture: false }); group(g, 'wp:homebank', -1488, 1820, 'chunk', homeBank);
