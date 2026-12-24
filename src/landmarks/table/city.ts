@@ -122,7 +122,9 @@ const blockMaterial = () => cosy('blocks', {
       c *= mix(0.50, 1.0, smoothstep(0.0, 0.0085, y));
       vec2 t = normalize(vec2(-n.z, n.x) + 1e-5), q = vec2(dot(p.xz, t) / 0.0021, y / 0.0021); float w = max(fwidth(q.x), fwidth(q.y));
       vec2 f = fract(q); float hole = band(f.x, 0.28, 0.72, w) * band(f.y, 0.3, 0.8, w), on = step(1.0 - uLitP * 0.75, h21(floor(q) + seed)), far = smoothstep(0.5, 1.3, w);
-      c *= 1.0 - 0.35 * mix(hole, 0.22, far); glow = vec3(1.0, 0.68, 0.34) * uNight * mix(hole * on, 0.30 * uLitP, far) * 1.7 * smoothstep(0.0, 0.0012, y);
+      c *= 1.0 - 0.35 * mix(hole, 0.22, far); // Too far away for single windows, some patches of wall are lit and others are not.
+      float sc = exp2(ceil(log2(max(w, 0.02) * 1.3))), some = step(1.0 - uLitP * 0.34, h21(floor(q / max(sc, 1.0)) + seed * 1.7));
+      glow = vec3(1.0, 0.68, 0.34) * uNight * mix(hole * on, some * 0.62 + 0.03, far) * 2.2 * smoothstep(0.0, 0.0012, y);
     }
     ${SNOWY}`,
 });
@@ -132,10 +134,11 @@ export function board(map: { value: THREE.Texture | null }) {
   const w = (BX + RIM) * 2, h = (BZ + RIM) * 2, geo = new THREE.PlaneGeometry(w, h).rotateX(-Math.PI / 2), m = new THREE.Mesh(geo, cosy('board', {
     uniforms: { uMap: map }, vHead: 'varying vec2 vUv;', vertex: `vUv = uv; P.y += ${TABLE.toFixed(3)};`, fHead: 'varying vec2 vUv;\nuniform sampler2D uMap;',
     color: /* glsl */ `c = texture(uMap, vUv).rgb; bool rim = abs(p.x) > ${BX.toFixed(3)} || abs(p.z) > ${BZ.toFixed(3)};
-      float wet = rim ? 0.0 : smoothstep(0.0, 0.05, c.b - c.r);
+      float wet = rim ? 0.0 : smoothstep(0.0, 0.05, c.b - c.r); vec3 raw = c;
       if (wet < 0.5) { c *= 0.88 + 0.24 * vnoise(vec2(p.x * 22.0, p.z * 420.0)); gloss = rim ? 0.5 : 0.05; } else {
         float s = vnoise(p.xz * 26.0 + uTime * 0.05) * 0.6 + vnoise(p.xz * 61.0 - uTime * 0.07) * 0.4; c *= 0.82 + 0.4 * s; gloss = 0.9; n = normalize(n + 0.05 * vec3(s - 0.5, 0.0, vnoise(p.xz * 47.0) - 0.5)); if (uIce > 0.3) c = mix(c, vec3(0.62, 0.74, 0.80), 0.55 * uIce * smoothstep(0.45, 0.6, s)); }
-      if (!rim && wet < 0.5) { ${SNOWY} }`,
+      // By night the streets are lines of lamplight.
+      if (!rim && wet < 0.5) { ${SNOWY} glow = vec3(1.0, 0.56, 0.22) * uNight * 0.24 * smoothstep(0.66, 0.84, raw.r) * smoothstep(0.40, 0.62, raw.b) * (0.75 + 0.5 * vnoise(p.xz * 160.0)); }`,
   }));
   m.frustumCulled = false; return m;
 }

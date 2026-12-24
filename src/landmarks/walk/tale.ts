@@ -82,6 +82,8 @@ export class Tale {
     if (want && !this.on) { this.on = true; this.reset(); this.M.fade = 0; this.tale = this.story(); }
     if (!want && this.on && !this.finishing) { this.M.fade -= dt * 1.2; this.H.fade = this.N.fade = min(this.H.fade, max(0, this.M.fade)); if (this.M.fade <= 0) { this.on = false; this.reset(); } }
     else { if (this.tale?.next().done) this.tale = null; for (let i = this.also.length - 1; i >= 0; i--) if (this.also[i].next().done) this.also.splice(i, 1); }
+    // Whoever goes past him into the hall may watch a film. He waits.
+    if (this.M.show && this.M.at.mode === 'room' && !this.finishing) { const x = B0.local(P.x, P.y, P.z)[0]; if (x > 18) g.claims.give('musicbox', ID); else if (x < 16.5 && g.claims.free('musicbox', ID)) g.claims.take('musicbox', ID); }
     this.draw();
   }
   /** From the moment the two are through the velvet the evening ends as it should, whatever the sky does. */
@@ -319,7 +321,7 @@ export class Tale {
     const { man, M, she, he, g } = this, inside = () => { const [x, y, z] = B0.local(g.player.x, g.player.y, g.player.z); return x > 1.4 && x < 17 && z > -0.2 && z < 8.2 && abs(y) < 2.5; };
     this.now = 'inside'; while (!(inside() && g.claims.free('musicbox', ID))) yield;
     g.claims.take('musicbox', ID); this.lit = true; this.set('room', 3.4, this.us()); man.look.flower = 1; M.fade = 0; yield* this.appear(0.4); yield* this.play(X.COME()); man.play(X.CARRY(), { upper: true, hold: true });
-    man.face(0); yield* this.wait(0.3); yield* this.along(AT.stop - 1.5, 1.45); while (this.far() > 5.5) yield;
+    man.face(0); yield* this.wait(0.3); yield* this.along(AT.stop - 1.5, 1.45); while (this.far() > 5.5 || !inside()) yield;
     // The last steps are the hardest ones he has ever walked.
     this.now = 'doors'; man.proud = 0.15; man.go(0.55, 'careful'); while (this.S < AT.stop) yield; man.stop(); man.proud = 1; man.look.bow = 0.16; yield* this.wait(0.9);
     man.play(X.OFFER(), { hold: true, fade: 0.25 }); yield* this.wait(2.4); const lean = (m: Man, x: number, y = 0) => { m.peek[0] = x; m.peek[1] = y; };

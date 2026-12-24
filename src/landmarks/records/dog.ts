@@ -85,7 +85,7 @@ export function juno(g: Game & { animals?: Fauna }, book: Book, glint: Glint) {
     } else if (mind === 'chase') {
       if (at === 'air') {
         // She runs to where it will be, and jumps when it is low enough.
-        const k = min(1.1, 0.25 + hypot(pos.x - c.x, pos.z - c.z) / 11), [x, z] = inside(pos.x + vel.x * k, pos.z + vel.z * k), r = go(x, z, 8.2, dt, 0.2); c.mind = heading(pos.x - c.x, pos.z - c.z); void r;
+        const k = min(1.1, 0.25 + hypot(pos.x - c.x, pos.z - c.z) / 11), [x, z] = inside(pos.x + vel.x * k, pos.z + vel.z * k); go(x, z, 8.2, dt, 0.2); c.mind = heading(pos.x - c.x, pos.z - c.z);
         const q = hypot(pos.x - (c.x - sin(c.yaw) * 0.5), pos.z - (c.z - cos(c.yaw) * 0.5)), h = pos.y - c.y; if (q < 1.15 && h < 1.35 && t - thrown > 0.7) { caught = h > 0.35; if (caught) leap = 0.45; at = 'mouth'; mind = 'back'; audio.tone(420, 0.09 * audio.near(c.x, c.z, 45), 0.04, 'triangle', 0, 0.001, 240); audio.hiss(1500, 1.2, 0.12 * audio.near(c.x, c.z, 45), 0.03); }
       } else if (go(pos.x, pos.z, 7, dt, 0.5) < 0.6) { at = 'mouth'; mind = 'back'; }
     } else if (mind === 'tree') {

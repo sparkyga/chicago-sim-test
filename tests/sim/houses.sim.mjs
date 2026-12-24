@@ -67,6 +67,8 @@ for (const { r, n, ids: I, walls } of found.values()) {
   if (!ids.every(beside)) { if (n >= 12) list.push({ at: inside(r).map(round), n, ids, r }); }
   else for (const [c, k] of walls) if (k >= 4) { const a = (c + r.length - 2) % r.length; list.push({ at: [round((r[a] + r[c]) / 2), round((r[a + 1] + r[c + 1]) / 2), 1], n: k * 3, ids, r }); }
 }
+// What lies over a wall without being a site: the game on the windows of a tower (landmarks/arcade/wall.ts) counts on its windows.
+for (const [x, z, id] of [[1925, 1000, 'fourteen']]) list.push({ at: [x, z], n: 99, ids: [id], r: [x - 1, z - 1, x + 1, z - 1, x + 1, z + 1, x - 1, z + 1] });
 list.sort((a, b) => a.at[0] - b.at[0]);
 
 Worker.prototype.postMessage = post;

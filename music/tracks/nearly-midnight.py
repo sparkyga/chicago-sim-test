@@ -28,13 +28,13 @@ for q in CLOCKS:
 t.parts["far"].fx.append(tone(("bell", 988, -16, 6)))  # its own third would be out of the key
 
 WINDOW = sweep((0, 1900), (10.85, 1900), (11.0, 5000), (18.3, 5000), (18.55, 1700), (30, 1700))
-TUNE = line("f4:2 eb4:1 ab4:4 | f4:2 eb4:1 bb3:4 | c4:2 db4:1 f4:4 | eb4:7 | gb4:2 eb4:1 ab4:4 | gb4:2 eb4:1 db4:4 | db5:2 ab4:1 gb4:4 | eb4:7", meter=7)
+TUNE = line("f4:2 eb4:1 ab4:4 | f4:2 eb4:1 ab3:4 | c4:2 db4:1 f4:4 | eb4:7 | gb4:2 eb4:1 ab4:4 | gb4:2 eb4:1 db4:4 | db5:2 ab4:1 gb4:4 | eb4:7", meter=7)
 k = t.part("keys", "tines", level=0, room=-12, hall=-7, fx=[wander(0.25), tone(("high", 4500, -12)), WINDOW])
-k.play(3, "-:1 f4:2 eb4:1 ab4:3 | -:1 f4:2 eb4:1 bb3:3 | -:7 | -:1 f4:2 eb4:1 ab4:3 | -:1 f4:2 eb4:1 bb3:3 | -:1 db4:2 eb4:1 f4:3 | -:1 eb4:4 -:2 | -:1 gb4:2 eb4:1 ab4:3", v=(.4, .46, .42))
+k.play(3, "-:1 f4:2 eb4:1 ab4:3 | -:1 f4:2 eb4:1 ab3:3 | -:7 | -:1 f4:2 eb4:1 ab4:3 | -:1 f4:2 eb4:1 ab3:3 | -:1 db4:2 eb4:1 f4:3 | -:1 eb4:4 -:2 | -:1 gb4:2 eb4:1 ab4:3", v=(.4, .46, .42))
 k.play(11, TUNE, up=12, v=(.6, .66, .5))
 for bar, c in enumerate(("c4 eb4", "db4 f4", "c4 eb4", "ab3 db4", "db4 gb4", "bb3 f4", "bb3 db4", "bb3 gb4")):  # the left hand has found what lies under the long notes
     k.chord(11 + bar, c, 4, .44, roll=.03, beat=3 if bar not in (3, 7) else 1)
-k.play(19, "-:1 f4:2 eb4:1 ab4:3 | -:1 f4:2 eb4:1 bb3:3", v=(.42, .36))  # and once more from the start
+k.play(19, "-:1 f4:2 eb4:1 ab4:3 | -:1 f4:2 eb4:1 ab3:3", v=(.42, .36))  # and once more from the start
 k.ride((0, -6), (10.8, -6), (11, 0), (18.3, 0), (18.6, -6), (30, -6))
 
 a = t.part("night", "pad", level=-9, top=1000, a=1.2, d=3.5, hall=-5, sky=-10)

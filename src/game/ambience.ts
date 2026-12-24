@@ -18,6 +18,8 @@ export class Ambience {
   private now = { lake: 0, street: 0, fast: 0, green: 0 };
   private to = { lake: 0, street: 0, fast: 0, green: 0 };
   private hour = 12; private month = 6; private struck = -1; private at = 0;
+  /** The hour without any spell, for the bells. */
+  private true = 12;
   private bird = 4; private gull = 8; private horn = 200;
   private flash = 0;
   /** Where the next gull calls from, if one is about. Set by the animals. */
@@ -68,7 +70,7 @@ export class Ambience {
   private sense(x: number, z: number) {
     const t = this.g.stage.conditions.time, { lake, street, fast, green } = this.around(x, z);
     this.to = { lake, street, fast, green };
-    this.hour = chicagoHour(t);
+    this.hour = chicagoHour(t); this.true = this.g.truth === this.g.stage.conditions ? this.hour : chicagoHour(this.g.truth.time);
     this.month = t.getUTCMonth() + 1;
   }
 
@@ -124,7 +126,7 @@ export class Ambience {
 
   /** Bells on the hour, by the world's clock, from eight in the morning to nine at night. */
   private strike() {
-    const h = Math.floor(this.hour), t = this.g.stage.conditions.time.getTime(), ran = t - this.at;
+    const h = Math.floor(this.true), t = this.g.truth.time.getTime(), ran = t - this.at;
     this.at = t;
     if (h === this.struck) return;
     const turned = this.struck >= 0 && ran >= 0 && ran < 90000;

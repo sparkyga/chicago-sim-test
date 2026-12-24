@@ -1,10 +1,11 @@
 """Home Opener. The first game of the year, and the sun is out. The form is the game: nine innings of six bars, three outs for the visitors and three for the home
-side. A guitar plays for the visitors and asks; the organ belongs to the park and answers. The tune is what the peanut seller sings, two notes that fall. In the
+side. A guitar plays for the visitors and asks; the organ belongs to the park and answers. The tune is what the peanut seller sings, two notes that fall, and then the same two steps higher. In the
 fifth a cloud passes. In the seventh everybody stands up for two bars, and the organist comes back a step higher, as they do. There is no bottom of the ninth,
 because the home side is ahead: so it ends on a question."""
 from studio import *
 
 t = Track("Home Opener", bpm=104, key="A major", seed=1914, loud=-18, kind="groove", days="opening", hour="day gold night:.5", sky="clear cloud:.6", early=True, line="No bottom of the ninth, they were ahead")
+t.quality = 6
 TOP, BOTTOM = "| Amaj9 | F#m9 | Bm9 E9sus4 |", "| Dmaj9 | C#m7 F#m9 | Bm11 E9sus4 |"
 UP = dict(zip("Amaj9 F#m9 Bm9 E9sus4 Dmaj9 C#m7 Bm11".split(), "Bmaj9 G#m9 C#m9 F#9sus4 Emaj9 D#m7 C#m11".split()))
 higher = lambda s: " ".join(UP.get(w, w) for w in s.split())
@@ -24,8 +25,8 @@ t.chords(higher(TOP)), t.chords(higher(BOTTOM))
 t.section("9, top only", t.bars)
 t.chords(higher(TOP))
 
-ASK = line("-:.5 e5:1 c#5:.5 -:.5 e5:.5 f#5:1 | e5:.5 c#5:1 b4:.5 -:2 | -:.5 b4:.5 c#5:.5 e5:1 b4:1.5")
-AGAIN = line("-:.5 e5:1 c#5:.5 -:.5 e5:.5 g#5:.5 f#5:.5 | e5:.5 c#5:1 b4:.5 -:1 e4:.5 f#4 | a4:.5 b4 c#5 e5:1 b4:1.5")
+ASK = line("-:.5 e5:1 b4:.5 -:.5 c#5:.5 f#5:1 | e5:.5 a4:1 b4:.5 -:2 | -:.5 a4:.5 c#5:.5 f#5:1 e5:1.5")
+AGAIN = line("-:.5 e5:1 b4:.5 -:.5 c#5:.5 g#5:.5 f#5:.5 | e5:.5 a4:1 b4:.5 -:1 e4:.5 f#4 | a4:.5 b4 c#5 f#5:1 e5:1.5")
 CLOUD = line("-:.5 e5:1 c5:.5 -:2 | -:.5 e5:.5 g5:1 e5:.5 c5:1.5 | -:.5 b4:.5 d5:.5 e5:1 a4:1.5")
 SAY = line("-:.5 e5:1 c#5:.5 -:.5 e5:.5 a5:1 | g#5:.5 e5:1 c#5:.5 -:2 | -:.5 f#4:.5 a4:.5 c#5:1 b4:1.5")
 RUN = line("-:.5 e5+c#5:1 c#5+a4:.5 -:.5 e5+c#5:.5 a5+f#5:1 | g#5+e5:.5 e5+b4:1 c#5+g#4:.5 -:2 | -:.5 f#4:.25 a4 b4 c#5 e5 f#5 a5:1 b5:1")  # somebody scores
