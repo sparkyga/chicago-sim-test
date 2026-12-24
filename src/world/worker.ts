@@ -10,7 +10,7 @@ import { buildDecks, DeckGrid } from './decks';
 import { grow } from './build/grow';
 import { flush, land } from './landings';
 
-/** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors, 64 everything on a wall, 128 the look of railings on bridges, 256 painted lines and slivers of raised ground in a roadway, 512 what is drawn of slivers beside it. The last two only above `y` metres. 1024 makes lawn of bare earth. */
+/** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors, 64 everything on a wall, 128 the look of railings on bridges, 256 painted lines and slivers of raised ground in a roadway, 512 what is drawn of slivers beside it. The last two only above `y` metres. 1024 makes lawn of bare earth, 2048 posts under canopies, 4096 yards and small plants (`PEN`), 8192 the blanket of snow, in a convex ring. */
 export interface Clearing { ring: Float32Array; what: number; y?: number }
 export interface NearJob { id: number; type: 'near'; url: string; size: number; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][]; /** Corrected rails: points in chunk metres with height, 1 where raised, and the way to move them. */ grade?: { path: number[][]; under: number }[]; /** Bridges to straighten: a ring, a line and the heights along it. */ level?: Level[]; /** Greatest height of the ground at each point of its grid, in centimetres. */ cap?: Int16Array; /** Benches to turn: x, z, yaw. */ face?: number[][]; /** Ends of bridges to put right, in chunk metres. */ land?: number[][] }
 export interface Level { ring: Float32Array; line: number[]; y: number[][] }
@@ -33,6 +33,7 @@ function clear(a: Record<string, any>, rings: Clearing[], size: number) {
     for (let i = 0; i < x.length; i++) if (!R.some((c) => inRing(c.ring, x[i] * q, z[i] * q))) keep.push(i);
     if (keep.length < x.length) for (const n of names) if (a[n]) a[n] = a[n].constructor.from(keep, (i: number) => a[n][i]);
   }
+  a.bare = rings.filter((c) => c.what & 2048).map((c) => c.ring);
   // A building whose middle is in the ring gets the flag of the custom ones, which nothing here draws or makes solid.
   // Corners are in centimetres from the middle of the chunk.
   const B = rings.filter((c) => c.what & 104), at = (bit: number, x: number, z: number) => B.some((c) => c.what & bit && inRing(c.ring, x / 100 + size / 2, z / 100 + size / 2)), bare = B.some((c) => c.what & 64);

@@ -11,6 +11,8 @@ const B = M.BRICK, CLAY = 0xe9e4d4, LIP = 0xf3efe2, BLACK = 0x1b1c1f, Q = Math.P
 const IRON: XZ[] = [[-2263.98, 1067.47], [-2212.47, 1111.93], [-2188.29, 1085.29], [-2188.33, 1063.32], [-2264.07, 1065.26]];
 /** Middles of the piers along both streets, in metres from the narrow end. */
 const NORTH = [0.5, 8.8, 15.2, 21.35, 27.5, 33.35, 39.25, 45.5, 51.5, 58, 64.6, 70.1, 75.26], MILWAUKEE = [0.5, 5.75, 11.45, 17.5, 23.75, 31.1, 38.4, 45.6, 52.9, 60.2, 67.54];
+/** The third floor for whoever builds in there: outline of the house, where its ground is measured, floor and ceiling above that, metres from the narrow end to the middle of the studio doors on Milwaukee Avenue, and the piers on North Avenue. */
+export const LOFT = { outline: IRON, ground: [-2265.5, 1066] as XZ, floor: 8.2, top: 11.9, door: (MILWAUKEE[4] + MILWAUKEE[5]) / 2, north: NORTH };
 
 /** A pier of white glazed tile, `w` metres wide: a row of dark squares down each side and a wine-red band between them, broken by a lozenge at every floor. */
 const pierArt = (w: number): Draw => (c, W, H) => { // half its height, a lozenge in the middle: every pier has it twice
@@ -87,7 +89,10 @@ function pier(p: Place, z: number, w: number, crest = true) {
 
 export function flatIron(k: Kit) {
   const y = k.ground(-2265.5, 1066), c = k.at(-2230, 1080, 0, y), D = c.draw, R = IRON.map(([x, z]): XZ => [x + 2230, z - 1080]), len = (i: number) => { const a = IRON[i], b = IRON[(i + 1) % 5]; return Math.hypot(b[0] - a[0], b[1] - a[1]); }, side = (i: number) => { const a = IRON[i], b = IRON[(i + 1) % 5]; return k.wall(a[0], a[1], b[0], b[1], y); };
-  walls(D, R, -0.8, 13.3, CLAY); flat(D, R, 12.5, 0x8f8d86); c.block(R, -0.8, 12.5);
+  walls(D, R, -0.8, 13.3, CLAY); flat(D, R, 12.5, 0x8f8d86);
+  // Solid below and above. The third floor is hollow, with walls 35 cm thick: people play golf there (lawn/flatiron.ts).
+  c.block(R, -0.8, LOFT.floor); c.block(R, LOFT.top, 12.5);
+  R.forEach((a, i) => { const b = R[(i + 1) % 5], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n: XZ = [((b[1] - a[1]) / l) * 0.35, (-(b[0] - a[0]) / l) * 0.35], m: XZ = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], s = Math.sign((8 - m[0]) * n[0] + (2 - m[1]) * n[1]); c.block([a, b, [b[0] + n[0] * s, b[1] + n[1] * s], [a[0] + n[0] * s, a[1] + n[1] * s]], LOFT.floor, LOFT.top); });
   // Behind the parapet: a brick house over the stairs, fans and coolers beside it, a chimney at the far corner.
   R.forEach((a, i) => { const b = R[(i + 1) % 5], l = len(i); D.quad([b[0], 12.45, b[1]], [a[0], 12.45, a[1]], [a[0], 13.3, a[1]], [b[0], 13.3, b[1]], 0x9d9688, B); const h = Math.hypot(a[0], a[1]), q = 1 - 0.3 / h; c.block([a, b, [b[0] * q, b[1] * q], [a[0] * q, a[1] * q]], 12.4, l > 3 ? 13.5 : 13.5); });
   { const x0 = 5.5, z0 = -5.5, w = 14, d = 11; c.box(x0 + w / 2, 14.7, z0 + d / 2, w, 4.6, d, 0x8c8177, B, 'b'); D.box(x0 + w / 2, 17.05, z0 + d / 2, w + 0.2, 0.14, d + 0.2, 0xc9c2b2); c.frame(x0, 0, z0 + d / 2, Math.PI); for (const e of [3.6, -3.6]) { strip(D, 0.03, e - 0.35, e + 0.35, 14.6, 15.9, 0x35414a, M.WINDOW); arc(D, 0, 15.9, e, 0.35, 0.55, 0.08, 0xc9c2b2, 0, 0, Math.PI, 6); D.box(0.06, 14.52, e, 0.16, 0.12, 1, 0xc9c2b2, 0, 'k'); } D.box(0.05, 13.55, 0, 0.08, 2.1, 1, 0x4a4b4c, 0, 'k'); c.frame(); for (const [z, s] of [[-4.2, 1], [-2.6, 1], [2.4, 1.3], [4.4, 1]]) { c.box(x0 - 1.7, 12.5 + s * 0.5, z, 1.1, s, 1.1, 0x8f9394, M.LOUVER, 'b'); D.cyl(x0 - 1.7, z, 12.5 + s, 12.56 + s, 0.4, 0.4, 10, 0x3a3d3e); } }
