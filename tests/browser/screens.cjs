@@ -51,7 +51,10 @@ async function part(t, phone) {
   // A small game: on phones it has the screen to itself.
   await run(() => { round.close(); calm(); const k = (code, name, label) => ({ code, name, label }); sim.game.act = { title: 'Five crates', note: 'Crate 3 of 5, 11 so far, two of them worth two', keys: [k('Space', 'Space', 'Again'), k('KeyA', 'A', 'Left'), k('KeyD', 'D', 'Right'), k('KeyV', 'V', 'View'), k('KeyE', 'E', 'Leave')], game: 'crates', update() {}, cancel() {} }; sim.hud.say('Your best is 14 of 30.', 99); sim.hud.line('Noor', 'Your elbow comes in when you stop thinking about it.', 99); sim.advance(0.1); });
   await all('in a small game, with two messages');
-  await run(() => { sim.hud.announce('Peggy Notebaert Nature Museum', 'Known for its butterfly house.', '+100 XP'); sim.hud.tick(0.1); });
+  // With a bat in hand the messages stand at the side, see landmarks/baseball/frame.css.
+  await run(() => document.body.classList.add('atbat')); await all('at bat, with two messages'); await run(() => document.body.classList.remove('atbat'));
+  // Title cards wait until a game is over. One about something else can still be up when it begins.
+  await run(() => { sim.hud.hold(false); sim.hud.announce('Peggy Notebaert Nature Museum', 'Known for its butterfly house.', '+100 XP'); sim.hud.tick(0.1); });
   await all('the same with a title');
   await run(() => { sim.game.act = null; calm(); sim.advance(0.1); });
   t.all = [...(t.all ?? []), ...errs];
