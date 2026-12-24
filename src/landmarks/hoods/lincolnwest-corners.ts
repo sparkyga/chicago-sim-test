@@ -117,8 +117,8 @@ export function bank(k: Kit) {
   const R: XZ[] = [[95.5, 213], [95.8, 228.2], [114.6, 227.9], [114.4, 212.7]], y = 5.6, E = 8.6, p = k.at(105, 220.4, 0, y), D = p.draw, r = mine(p, R), brick = 0x90503f, st = 0xddd2b8, sl = 0x5d6461;
   const top = skirt(D, r, E + 0.1, E + 4.6, 3.1, sl, M.SHINGLE); flat(D, top, E + 4.6, 0x77776f); p.block(r, E, E + 2.4);
   for (const [a, b, m] of [[R[2], R[3], 0], [R[1], R[2], 1], [R[3], R[0], 2]] as [XZ, XZ, number][]) {
-    const w = k.wall(...a, ...b, y), S = w.draw, l = long(a, b), u = l / 2; cornice(S, 0, E - 0.5, 0, l, 0.5, 0.75, st, { ends: 0.3 }); S.box(0.06, 0.45, 0, 0.14, 1.1, l + 0.1, st, M.STONE, 'kb');
-    const bay = (z: number) => { win(S, 0.04, 1.1, z, 2.1, 3, { cols: 3, rows: 3, frame: DARK, trim: st, surround: 0.14, lit: true }); S.box(0.14, 4.4, z, 0.3, 0.42, 0.4, st); };
+    const w = k.wall(...a, ...b, y), S = w.draw, l = long(a, b), u = l / 2; cornice(S, 0, E - 0.5, 0, l, 0.5, 0.75, st, { ends: 0.3 }); S.box(0.05, 2.2, 0, 0.1, 4.7, l + 0.06, brick, M.BRICK, 'kb'); S.box(0.1, 0.45, 0, 0.16, 1.1, l + 0.1, st, M.STONE, 'kb'); S.box(0.1, 4.62, 0, 0.18, 0.2, l + 0.1, st, 0, 'k');
+    const bay = (z: number) => { win(S, 0.11, 1.1, z, 2.1, 3, { cols: 3, rows: 3, frame: DARK, trim: st, surround: 0.14, lit: true }); S.box(0.14, 4.4, z, 0.3, 0.42, 0.4, st); };
     if (m) { for (let i = 0, n = m === 1 ? 4 : 4; i < n; i++) bay(-u + (l * (i + 0.5)) / n); continue; }
     bay(u - 2.1); bay(-u + 2.1);
     // The gable: brick, with stone along its edge and a half-round window.
@@ -196,7 +196,7 @@ export function store(k: Kit) {
 export function seminary(k: Kit) {
   const o = { body: 0x6f3932, trim: 0x82483e, panel: 0x7a4138, frame: 0x3a2622, h: 2 }, y = 5.29; turret(k, -491.6, 203.8, y, { ...o, r: 2.15, n: 8, y0: 4.7, y1: 15.2, sills: [5.5, 8.7, 11.9], to: Q / 2, span: 1.8, bowl: 0.5, roof: 0x4b2a25 });
   bays(k, [-491, 202.1], [-491.6, 187], y, { ...o, w: 2.9, y0: 4.7, y1: 11.3, sills: [5.4, 8.4] }, [7]);
-  turret(k, -458.3, 224.7, 5.06, { body: 0xb98d5f, trim: 0xcdbf9f, frame: 0x4a4038, r: 2.9, y0: -0.4, y1: 12.9, sills: [1.9, 5.5, 9.1], h: 2, to: -Q / 2, span: 2, bowl: 0, code: M.BRICK, plain: true, crown: 'cone', top: 5.2, roof: 0x7f8c82, knob: 0xe9e6da });
+  turret(k, -458.3, 224.7, 5.06, { body: 0xb08c69, trim: 0xcdbf9f, frame: 0x4a4038, r: 2.9, y0: -0.4, y1: 12.9, sills: [1.9, 5.5, 9.1], h: 2, to: -Q / 2, span: 2, bowl: 0, code: M.BRICK, plain: true, crown: 'cone', top: 5.2, roof: 0x7f8c82, knob: 0xe9e6da });
 }
 /** 901 at Fremont: two bays in blue-grey metal. */
 export function n901(k: Kit) { const o = { body: 0x7e93a4, trim: 0x9aacb9, panel: 0x6f8495, frame: 0xdfe2e0, h: 2, y0: 4.7, y1: 12.5, sills: [5.4, 8.8] }; turret(k, -89.3, 216.5, 5.47, { ...o, r: 2.15, n: 8, to: -Q / 2, bowl: 0.6, roof: 0x5c6b77 }); bays(k, [-90.5, 216], [-96.3, 215.9], 5.47, { ...o, w: 2.7, y1: 11.8 }, [4.3]); }
@@ -222,4 +222,11 @@ export function crown(k: Kit) {
   win(D, 0.9, 1.5, z, 1.9, 2.3, { arch: true, cols: 2, rows: 2, frame: DARK, trim: 0xcbb99f, surround: 0.16 }); D.box(1, 4.45, z, 0.4, 0.3, w + 0.2, 0xcbb99f);
   D.box(x, y + 0.4, z, 0.95, 0.9, w, st, M.CONCRETE, 'b'); D.box(x + 0.05, y + 0.9, z, 1.15, 0.2, w + 0.25, 0xcbb99f); shellTop(D, x - 0.2, y + 1, z, 1.35, 0.6, 0xc0ac90, 0xa8957b, 0xcbb99f, 10);
   for (const s of [1, -1]) { D.box(x, y + 1.25, z + s * 1.5, 0.55, 0.5, 0.45, st, M.CONCRETE, 'b'); D.ball(x, y + 1.75, z + s * 1.5, 0.28, 0.3, 0.28, 8, 0xcbb99f); } D.cyl(x + 0.1, z, y + 2.3, y + 2.75, 0.24, 0.16, 8, 0xcbb99f); D.ball(x + 0.1, y + 2.95, z, 0.24, 0.26, 0.24, 8, 0xcbb99f);
+}
+
+/** 2149 to 2159 N Seminary: every pair of doors stands in a white wooden frame at the head of its own steps. */
+export function row2149(k: Kit) {
+  const a: XZ = [-479.9, -179], b: XZ = [-479, -141.2], p = k.wall(...a, ...b, 5.65), D = p.draw, l = long(a, b), n = 6, wh = 0xe8e5dc;
+  for (let i = 0; i < n; i++) { const z = -l / 2 + (l * (i + 0.5)) / n + (i % 2 ? 1.5 : -1.5), x = 0.75; D.box(x - 0.35, 2.55, z, 0.7, 3.3, 2.3, wh, 0, 'b'); D.box(x - 0.3, 4.35, z, 0.95, 0.3, 2.6, wh); for (const s of [1, -1]) { D.box(x + 0.03, 2.3, z + s * 0.48, 0.06, 2.5, 0.8, 0x26241f); win(D, x + 0.05, 1.6, z + s * 0.48, 0.55, 1.7, { cols: 1, rows: 1, frame: 0x26241f, sill: false, lit: i % 2 === 0 }); } for (const u of [-0.98, 0, 0.98]) D.box(x + 0.08, 2.4, z + u, 0.12, 2.9, 0.16, wh, 0, 'k');
+    D.box(0.5, 0.35, z, 1, 1.3, 2.2, 0x4a4743, M.CONCRETE, 'b'); for (let j = 0; j < 5; j++) D.box(1.15 + j * 0.28, (0.82 - j * 0.17) / 2 - 0.1, z, 0.3, 0.82 - j * 0.17 + 0.2, 1.9, 0x4a4743, M.CONCRETE, 'kb'); p.bump(0, 1, z - 1.1, z + 1.1, -0.3, 1); for (const s of [1, -1]) D.beam([0.95, 1.9, z + s * 0.95], [2.4, 0.95, z + s * 0.95], 0.05, DARK); }
 }
