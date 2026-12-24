@@ -21,19 +21,19 @@ Scores are my own, 0 to 10, for the likeness with the photo from the street. "Be
 | Lincoln Common, 2335 N Lincoln and 2350 N Orchard | aerial photo of the architects | the south tower and The Orchard, of which the survey knew only 8.5 m; steel trees on the square; pages for the shops, offices and the garage around | 1 | 7 |
 | Bellinger's Cottage, 2121 N Hudson | two photos (preservation society) | drawn whole | 1 | 8 |
 | Palace on the 1900 block of Burling | six photos in a listing | drawn whole, with fence and hedge | 2 | 7 |
-| Burling Place, 1725 N Burling | photo in a housing magazine | page, stone tips, two gables; its low arches are missing | 4 | 6 |
-| 440 W Belden | photo on Commons | page, two pointed roofs, chimneys; the arch over the door is missing | 3 | 6 |
+| Burling Place, 1725 N Burling | photo in a housing magazine | page, stone tips, two gables, flat arches over the windows | 4 | 6 |
+| 440 W Belden | photo on Commons | page, two pointed roofs, chimneys; an arch and a rail over the door | 3 | 7 |
 | 609 W Belden, 2348-2354 N Cleveland | photos in listings | pages, corner turrets | 4 | 7 |
 | Burling Row House District, ten houses | photo on Wikipedia | pages; which ones are of red brick is a guess | 4 | 7 |
 | Rows at 2121-2137 N Sedgwick, 433-439 W Webster, 1928-1936 N Lincoln | photos in listings, Commons | pages | 4 | 7 |
 | 30 single houses and flats on Burling, Orchard, Howe, Mohawk, Cleveland, Clark, Belden, Lincoln Park West | one photo each, in listings | pages | 3 to 5 | 6 to 7 |
+| The Shakespeare, 2230-2258, and the Brighton, 2322-2330 N Lincoln Park West | photos on brokers' pages | pages, wide flat eaves and a brown frieze; balustrade with urns and lamps before the court | 4 | 7 |
 | About 105 townhouses between Larrabee and Lincoln, 1970s | photos of two of them | pages | 2 | 6 |
 
 ## Not done, and why
 
 - The north and west wings of the high school, the parish house of St. Paul's, the St. Vincent center, Park West, the Kingdom Hall on Halsted Street, Webster Square's older part: no usable photo found. They keep the look of the rules.
 - Many houses on Cleveland, Mohawk, Howe and Orchard have no page: the sites with photos of them refuse automatic readers.
-- The Brighton and the Shakespeare have pages, but not the balustrade and the wide eaves of the photos.
 - 2345 N Lincoln belongs to `towerssouth`. It should get the look of its twin at 2335.
 
 ## Lines for LOG.md
