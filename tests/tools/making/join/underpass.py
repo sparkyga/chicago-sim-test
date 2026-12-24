@@ -23,7 +23,7 @@ for u in (u for f in sys.argv[1:] for u in json.load(open(f))):
     rows.append((u["side"], pts))
 rows.sort(key=lambda r: (round(r[1][0][0] / 80), r[1][0][1]))
 with open("src/landmarks/exteriors/underpasses.data.ts", "w") as f:
-    f.write("/** Made by .v2/tools/join/underpass.mjs and underpass.py from the walks of the street network, on a map without these corrections. Side of the street (1: to the left of the line, seen\n *  along it with north up), then points: x, z, height of the walk, height of the bank behind it, metres to the curb. */\n")
+    f.write("/** Made by tests/tools/making/join/underpass.mjs and underpass.py from the walks of the street network, on a map without these corrections. Side of the street (1: to the left of the line, seen\n *  along it with north up), then points: x, z, height of the walk, height of the bank behind it, metres to the curb. */\n")
     f.write("export const STRETCHES: [side: 1 | -1, line: [x: number, z: number, y: number, bank: number, curb: number][]][] = [\n")
     for s, p in rows:
         f.write(f"  [{s}, [{', '.join('[' + ', '.join(f'{v:g}' for v in q) + ']' for q in p)}]],\n")

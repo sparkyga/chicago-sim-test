@@ -1,6 +1,6 @@
-// The show in the game, at any second: node .v2/tools/wedding/look.cjs out.png --at 2,6,10 [--size 640x360] [--cols 4] [--weather clear] [--season summer] [--dt 0.5: lets it run that long before each picture] [--free s,q,y,s,q,y up the aisle, to the side, high instead of its own lens]
+// The show in the game, at any second: node tests/tools/making/wedding/look.cjs out.png --at 2,6,10 [--size 640x360] [--cols 4] [--weather clear] [--season summer] [--dt 0.5: lets it run that long before each picture] [--free s,q,y,s,q,y up the aisle, to the side, high instead of its own lens]
 const { writeFileSync } = require('fs'); if (!process.env.URL && process.env.PORT) process.env.URL = `http://localhost:${process.env.PORT}/`;
-const { open } = require('../../../tests/browser/lib.cjs');
+const { open } = require('../../../browser/lib.cjs');
 (async () => {
   const a = process.argv.slice(2), out = a.shift(), o = { size: '640x360', cols: 4, weather: 'clear', season: 'summer', time: 'night', dt: 0.4 }; for (let i = 0; i < a.length; i += 2) o[a[i].slice(2)] = a[i + 1];
   const [w, h] = o.size.split('x').map(Number), T = o.at.includes(':') ? (([f, t, s]) => { const l = []; for (let q = f; q <= t + 1e-6; q += s) l.push(+q.toFixed(3)); return l; })(o.at.split(':').map(Number)) : o.at.split(',').map(Number);
