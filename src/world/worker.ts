@@ -95,7 +95,7 @@ function level(a: Record<string, any>, L: Straight[], size: number) {
     }
     const at = (x: number, z: number) => { const s = (x - x0) * ux + (z - z0) * uz; let i = 0; while (i < y.length - 2 && y[i + 1][0] < s) i++; const [a, b] = [y[i], y[i + 1]], f = Math.min(1, Math.max(0, (s - a[0]) / (b[0] - a[0]))); return Math.round((a[1] + (b[1] - a[1]) * f) * 100); };
     for (const [X, Y] of [['dxy', 'dz'], ['dex', 'dez'], ['dkbx', 'dkbz']]) if (a[X]) for (let i = 0; i < a[Y].length; i++) { const x = a[X][i * 2] * q, z = a[X][i * 2 + 1] * q; if (inRing(ring, x, z)) a[Y][i] = at(x, z); }
-    if (a.dk) for (let i = 0; i < a.dk.length; i++) if ((a.dk[i] === C.PAINT_WHITE || a.dk[i] === C.PAINT_YELLOW) && inRing(ring, a.dxy[i * 2] * q, a.dxy[i * 2 + 1] * q)) a.dk[i] = C.STREET; // the module paints its own lines
+    if (to && a.dk) for (let i = 0; i < a.dk.length; i++) if ((a.dk[i] === C.PAINT_WHITE || a.dk[i] === C.PAINT_YELLOW) && inRing(ring, a.dxy[i * 2] * q, a.dxy[i * 2 + 1] * q)) a.dk[i] = C.STREET; // whoever moves the lines of the slab paints its own
   }
 }
 
@@ -236,7 +236,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       const t0 = performance.now(), H = docks ? new Stand(a.hgt as Int16Array, a.cls as Uint8Array, docks) : new HeightGrid(a.hgt as Int16Array), posts: number[] = [], steps: number[] = [], doors: number[] = [], pads: number[] = [];
       const decks = buildDecks(p, j.size), ground = buildGround(p, j.size, decks && new DeckGrid(decks, 0, 0), docks), facades = a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts, steps, doors, pads);
       const bare = (j.clear ?? []).filter((c) => c.what & 1), trees = buildTrees(p, j.size, H, posts, steps, (x, z) => bare.some((c) => inRing(c.ring, x, z))), cars = buildCars(p, j.size, H);
-      const green = await grow(p, j, H, ground, trees, posts, steps, doors, pads, decks?.tri); // before the posts are packed: sheds and grills are solid
+      const green = await grow(p, j, H, ground, trees, posts, steps, doors, pads, decks?.tri, facades); // before the posts are packed: sheds and grills are solid
       const keep: Record<string, unknown> = {};
       for (const k of ['cls', 'hgt', 'pl', 'vxy', 'rv0', 'pr0', 'pz0', 'pz1', 'proof', 'roof', 'bp0', 'bstyle', 'bflag', 'bbase', 'bgmed', 'px', 'py', 'pt', 'pa', 'pv', 't0', 'txy', 'tz', 'tf']) if (a[k]) keep[k] = a[k];
       // Edges of land over water, for ladders: ends in chunk metres, the water to the left of the way from one to the other.

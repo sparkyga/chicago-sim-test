@@ -28,7 +28,7 @@ export function buildProps(p: Pack, size: number, H: HeightGrid, posts: Posts, s
 const STOP_BARS: number[][] = [[0, [[0, 0.1, 0.055, 0.018], [0, 0, 0.055, 0.018], [0, -0.1, 0.055, 0.018], [-0.055, 0.05, 0.018, 0.05], [0.055, -0.05, 0.018, 0.05]]], [1, [[0, 0.1, 0.065, 0.018], [0, -0.01, 0.018, 0.108]]], [2, [[0, 0.1, 0.055, 0.018], [0, -0.1, 0.055, 0.018], [-0.055, 0, 0.018, 0.1], [0.055, 0, 0.018, 0.1]]], [3, [[-0.055, 0, 0.018, 0.118], [0, 0.1, 0.055, 0.018], [0, -0.005, 0.055, 0.018], [0.055, 0.048, 0.018, 0.05]]]]
   .flatMap(([i, bars]) => (bars as number[][]).map(([u, v, w, h]) => [((i as number) - 1.5) * 0.163 + u, v, w, h]));
 /** Variants of lamps: a short and a tall one, an arm on top of a signal mast, and the tall one with two arms in the middle of an expressway. */
-const LAMPS: [number, number, number][] = [[0, 7.4, 1.6], [0, 9.2, 2.4], [6.2, 8.9, 2.2], [0.8, 12.5, 3]];
+export const LAMPS: [number, number, number][] = [[0, 7.4, 1.6], [0, 9.2, 2.4], [6.2, 8.9, 2.2], [0.8, 12.5, 3]];
 
 function furniture(a: Pack['a'], size: number, H: HeightGrid, S: Shape, posts: Posts) {
   const q = size / 65535, cls = a.cls as Uint8Array | undefined, low = (x: number, z: number) => { const c = cls?.[Math.min(511, Math.floor(z * 2)) * 512 + Math.min(511, Math.floor(x * 2))] ?? 0; return c === 1 || c === 2; };

@@ -18,6 +18,9 @@ import { doorstep, front } from '../landmarks/exteriors/fronts';
 import { Rig } from '../player/camera';
 import { EYE, HEIGHT, OWN, Player, RADIUS } from '../player/player';
 import { Fx } from '../render/fx';
+import { Breakers, Breath } from './breakers';
+import { contactMaterial, quad } from '../render/contact';
+import { searchlight } from '../render/searchlight';
 import { U } from '../render/materials';
 import { People } from '../render/people';
 import { Rooms, type Room } from '../render/rooms';
@@ -127,6 +130,10 @@ export class Game {
   readonly rig: Rig;
   readonly prompts = new Prompts();
   readonly fx = new Fx();
+  readonly breakers = new Breakers();
+  private breath = new Breath();
+  /** The soft dark under the feet of the player. */
+  private sole = new THREE.Mesh(quad(), contactMaterial('feet', 'dark = 0.7; p = (modelMatrix * vec4(q.x * 0.46, 0.03, q.y * 0.46, 1.0)).xyz;'));
   readonly explore: Explore;
   readonly progress: Progress;
   readonly quests: Quests;
@@ -246,6 +253,7 @@ export class Game {
     this.avatar.onstep = (f, k, x, z) => this.garage.tread.step(f, k, x, z, this.player.y + 0.6, this.avatar.root.rotation.y - Math.PI / 2);
     this.aboard = new Rider(this.avatar);
     this.rig = new Rig(stage.camera, world);
+    this.sole.frustumCulled = false; this.sole.renderOrder = 1; stage.scene.add(this.sole, searchlight(2198, 166, 2247)); // the tower beside the Drake
     stage.scene.add(this.avatar.root, this.fx.points, this.fx.foam.mesh, this.beacon.mesh);
     this.progress = new Progress(store, hud);
     this.explore = new Explore(atlas, world, store, this.progress, hud);
@@ -568,7 +576,7 @@ export class Game {
     for (const f of this.posed) try { f(dt); } catch (e) { console.error(e); }
     this.view(dt, zoom);
     this.shelter(dt);
-    { const h = this.stage.renderer.domElement.height, v = G.riding ? G.current : null; if (v?.flight) G.pilot.effects(dt, v, this.stage.camera.position); G.pilot.always(world, h, this.stage.conditions.wind); this.fx.update(world, h); } this.garage.tread.update(dt);
+    { const h = this.stage.renderer.domElement.height, v = G.riding ? G.current : null; if (v?.flight) G.pilot.effects(dt, v, this.stage.camera.position); G.pilot.always(world, h, this.stage.conditions.wind); this.breakers.update(world, this.world, this.fx, this.stage.camera.position, this.stage.conditions.wind, this.stage.conditions.waves, U.uIce.value); { const P = this.player, q = this.stage.conditions; if ((U.uIce.value > 0.35 || q.snowCover > 0.2) && !this.first && !this.act && !G.riding && P.grounded && !P.swimming && !this.stage.air.sheltered) this.breath.update(world, this.fx, P, Math.hypot(P.vx, P.vz)); this.sole.visible = this.avatar.root.visible && !this.act && !G.riding && P.grounded && !P.swimming; this.sole.position.set(P.x, P.y, P.z); } this.fx.update(world, h); } this.garage.tread.update(dt);
     this.status();
     this.guide();
   }
