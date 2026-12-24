@@ -38,7 +38,7 @@ const { open, suite } = require('./lib.cjs');
     const far = await run(([x, z]) => Math.hypot(P.x - x, P.z - z), [r.x, r.z]);
     await up(1); await adv(0.4);
     t.ok(far > 2.4 && (await run(() => H.state === 'hands' && Math.hypot(B.x - P.x, B.z - P.z) < 1)), `${side}: the left thumb walks ${far.toFixed(1)} m with it`);
-    await run(() => { const h = Y.courts[0].hoops[1]; stand(h.x + h.dx * 3, h.z + h.dz * 3, Math.atan2(h.dx, h.dz)); sim.advance(0.2); });
+    await run(() => { const h = Y.courts[0].hoops[1]; stand(h.x + h.dx * 4.2, h.z + h.dz * 4.2, Math.atan2(h.dx, h.dz)); sim.advance(0.2); });
     r = await run(() => {
       window.inPicture = () => { const C = sim.stage.camera; C.updateMatrixWorld(); const h = Y.courts[0].hoops[1], q = (x, y, z) => { const v = C.position.clone().set(x, y, z).project(C); return [v.x * C.aspect, v.y]; }, b = q(B.x, B.y, B.z), r = q(h.x, h.y, h.z), d = Math.hypot(B.x - C.position.x, B.y - C.position.y, B.z - C.position.z), size = 0.12 / d / Math.tan((C.fov * Math.PI) / 360); return { ball: b, on: Math.abs(b[0]) < C.aspect - size * 0.5 && Math.abs(b[1]) < 1 - size * 0.3, clear: Math.hypot(b[0] - r[0], b[1] - r[1]) - size }; };
       P.pitch = 0.25; sim.advance(0.2); let seen = 0; for (let i = 0; i < 60; i++) { sim.advance(1 / 60); if (inPicture().on) seen++; }
@@ -51,11 +51,11 @@ const { open, suite } = require('./lib.cjs');
       const s = await at('.pads button', 'Shoot');
       await down(3, s[0], s[1]); await adv(0.735); await up(3); await adv(1.7);
       made += await run(() => (H.run ? 1 : 0));
-      await run(() => { for (let k = 0; k < 200 && H.state !== 'hands'; k++) { if (k > 60) stand(B.x, B.z); sim.advance(1 / 30); } const h = Y.courts[0].hoops[1]; stand(h.x + h.dx * 3, h.z + h.dz * 3, Math.atan2(h.dx, h.dz)); sim.advance(0.3); });
+      await run(() => { for (let k = 0; k < 200 && H.state !== 'hands'; k++) { if (k > 60) stand(B.x, B.z); sim.advance(1 / 30); } const h = Y.courts[0].hoops[1]; stand(h.x + h.dx * 4.2, h.z + h.dz * 4.2, Math.atan2(h.dx, h.dz)); sim.advance(0.3); });
     }
     t.ok(made > 0, `${side}: holding Shoot and letting go at the top scores ${made} of 2`);
     await tap('.pads button', 'Put down'); await adv(0.6);
-    t.ok(await run(() => !sim.game.act && sim.game.avatar.hidden === 'all'), `${side}: Put down gives the hands back`);
+    t.ok(await run(() => !sim.game.act && !H.arms.mesh.parent && sim.game.avatar.hidden === 'own'), `${side}: Put down gives the hands back`);
 
     // Tennis: stick and one button.
     await run(async () => { await sim.teleport(466, -28, 0); sim.advance(0.4); window.T = find('tennis').tennis; window.Y = find('tennis').court; const c = Y.mate.spot, [x, z] = c.world(-1.4, c.side * 5.6); stand(x, z, 0.3); sim.advance(0.4); });

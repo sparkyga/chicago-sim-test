@@ -13,7 +13,7 @@ import type { Hoops, Parts, Yard } from './hoops';
 import { quake } from './look';
 import { jacket, nook, type Nook, type Words } from './nook';
 import { LAY, on, PARKS, spot, type Park } from './parks';
-import { CRATES, Rack, RACK } from './rack';
+import { AFAR, CRATES, Rack, RACK } from './rack';
 import { beaten, Regular, REGULARS } from './regulars';
 import { Shooter, type Skill } from './shooter';
 
@@ -30,7 +30,7 @@ export function meet(g: Game, groups: Group[]) {
 }
 
 /** What a yard needs for one of the six courts: balls for whoever plays there, a jacket for the bench, and the crates. */
-export const needs = (p: Park): { balls: number; extra: Parts } => ({ balls: 1 + (p.others?.length ?? 0), extra: { parts: [jacket(REGULARS.find((w) => w.park === p.id)!.folk.top), ...(p.crates ? RACK.parts : [])], shades: p.crates ? RACK.shades.map(([i, f]) => [i + 1, f]) : [] } });
+export const needs = (p: Park): { balls: number; extra: Parts } => ({ balls: 1 + (p.others?.length ?? 0), extra: { parts: [jacket(REGULARS.find((w) => w.park === p.id)!.folk.top), ...(p.crates ? [...AFAR, ...RACK.parts] : [])], shades: p.crates ? RACK.shades.map(([i, f]) => [i + 1 + CRATES, f]) : [] } });
 /** The bench, the board and the fences of a park. */
 export const setting = (g: Game, p: Park, q: Group) => nook(g, p, q.courts[p.court], () => said(g, p));
 /** What its board says. */
@@ -72,7 +72,7 @@ export class Corner {
     this.goat = new Goat(H, yard, h, c, park.court, this.regular);
     yard.ground.walls = nook.walls;
     this.jacket = 2 + yard.balls.length;
-    this.rack = park.crates ? new Rack(H, yard, this.jacket + 1) : null;
+    this.rack = park.crates ? new Rack(H, yard, this.jacket + 1 + CRATES) : null;
     if (!this.rack) return;
     // In a row beside the bench, out of the way.
     this.posts = this.row().map((q) => ({ x: q.x, z: q.z, r: 0.33, y0: q.y - 0.3, y1: q.y + 0.75 }));
@@ -107,6 +107,7 @@ export class Corner {
       if (o.q) o.s.wear(o.q);
     }
     if (!near) return;
+    if (this.rack) { const [x, z] = spot(p, c, 'bench'), simple = !g.act && hypot(x - P.x, z - P.z) > (y.simple ? 21 : 24); if (simple !== !!y.simple) { y.simple = simple ? this.jacket + CRATES : 0; this.rack.afar(simple); } }
     if ((this.hour -= dt) <= 0) {
       this.hour = 1;
       // In winter the jacket is on, not on the bench. And the board knows the best result.

@@ -46,6 +46,8 @@ export interface Yard {
   /** One ball for every court, then those of the people who live here. */
   balls: Ball[]; turn: THREE.Quaternion[]; home: V3[]; ground: Ground;
   cast: Cast; cues: Cues;
+  /** The last part that has to be drawn while nobody is close, or 0 for all of them. */
+  simple?: number;
   /** Whoever plays here besides the player. They run before the balls do. */
   crew: { tick(dt: number): void }[];
   /** A train goes by: 0 to 1. */
@@ -549,10 +551,10 @@ export class Hoops {
   private count(s: Shot) {
     const { g } = this, best = g.games.best('hoops') ?? 0, best_ = best ? `, best ${best}` : '';
     if (!s.made) {
-      const n = this.run;
+      const n = this.run, ends = s.far >= CLOSE || s.kind === 'layup' || s.kind === 'dunk';
       this.note = abs(s.off) > 1 ? `${abs(s.off) > 2.2 ? 'Much too' : 'A little'} ${s.late < 0 ? 'early' : 'late'}` : abs(s.aside) > 0.045 ? `Too far to the ${s.aside > 0 ? 'right' : 'left'}` : 'Unlucky';
-      if (n > 1) this.note += `. That was ${n} in a row`;
-      if (s.far >= CLOSE || s.kind === 'layup' || s.kind === 'dunk') this.finish();
+      if (n > 1) this.note += ends ? `. That was ${n} in a row` : `. Still ${n} in a row`;
+      if (ends) this.finish();
       return;
     }
     if (s.far < FAR) { this.note = this.run ? `Still ${this.run} in a row${best_}` : s.kind === 'dunk' ? 'Eight feet is eight feet' : this.hinted ? 'In' : 'A run counts from the free throw line out'; this.hinted = true; return; }
@@ -580,7 +582,7 @@ export class Hoops {
       if (far) continue;
       for (const p of y.crew) p.tick(dt);
       const mine = on && y === this.yard, own = mine && this.ball && this.i >= 0 ? this.i : -1;
-      y.cast.range(mine ? 0 : y.cast.ends[1], y.cast.ends[y.cast.ends.length - 1]);
+      y.cast.range(mine ? 0 : y.cast.ends[1], y.cast.ends[y.simple || y.cast.ends.length - 1]);
       for (let i = 0; i < y.balls.length; i++) {
         const b = y.balls[i], my = i === own, free = !my || this.state === 'loose';
         if (this.led.has(b)) continue; // somebody holds it

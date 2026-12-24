@@ -27,6 +27,8 @@ const knob = (S: Shape) => { S.tube([[-0.006, 0, 0], [0.012, 0, 0]], [0.036, 0.0
 export const BED: [number, number, number][] = [[0, 0.615, 0], [0.122, 0.45, 0.122], [-0.122, 0.45, 0.122], [0.122, 0.45, -0.122], [-0.122, 0.45, -0.122]];
 const Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), X = new THREE.Vector3(1, 0, 0);
 
+/** The same crates from twenty steps away, where nobody can tell the slats apart: a box each, and the ball on top. */
+export const AFAR = COLORS.map((c) => (S: Shape) => { const d = [16, 8, 0].reduce((o, s) => o | (Math.round(((c >> s) & 255) * 0.84) << s), 0); S.box(0, TALL, 0, WIDE, TALL * 2, WIDE, d, 0, 'b'); S.box(0, TALL * 2 - 0.03, 0, WIDE + 0.01, 0.05, WIDE + 0.01, c, 0, 'b'); S.ball(0, 0.615, 0, 0.12, 0.12, 0.12, 8, 0xd0692b, 0, 0, 1); });
 /** What the crates, their balls and the timer look like, for the cast of a yard; and the simple shapes that throw their shadows. */
 export const RACK: { parts: ((S: Shape) => void)[]; shades: [number, (S: Shape) => void][] } = {
   parts: [...Array.from({ length: ALL }, (_, i) => (i % EACH === EACH - 1 ? cityball(12) : basketball(10))), ...COLORS.map((c) => (S: Shape) => { crate(S, 0, c, true); crate(S, TALL + 0.004, c, false); }), timer, knob],
@@ -52,8 +54,11 @@ export class Rack {
   set(at: Rack['at']) {
     this.at.splice(0, 9, ...at); this.loose.clear();
     at.forEach((c, i) => { this.cast.put(ALL + i, c.x, c.y, c.z, Q.setFromAxisAngle(UP, c.a)); for (let k = 0; k < EACH; k++) this.bed(i * EACH + k); });
-    this.dial(1);
+    this.dial(1); this.afar(this.simple);
   }
+  private simple = false;
+  /** Draw them from afar, or as they are. The parts for it lie just before those of the rack; whoever calls it leaves the others out of the picture. */
+  afar(yes: boolean) { this.simple = yes; this.at.forEach((c, i) => { if (yes) this.cast.put(i - CRATES, c.x, c.y, c.z, Q.setFromAxisAngle(UP, c.a)); else this.cast.hide(i - CRATES); }); }
   /** Where a ball lies in its crate. */
   home(i: number): [number, number, number] { const c = this.at[Math.floor(i / EACH)], [u, v, w] = BED[i % EACH], a = cos(c.a), b = sin(c.a); return [c.x + u * a + w * b, c.y + v, c.z - u * b + w * a]; }
   private bed(i: number) { const [x, y, z] = this.home(i), b = this.balls[i]; b.place(x, y, z); b.still = true; this.cast.put(i, x, y, z, this.turn[i]); }
