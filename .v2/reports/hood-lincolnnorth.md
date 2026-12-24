@@ -34,7 +34,7 @@ Left to the rules, because no photo turned up: the stores on Clybourn Avenue, Ho
 
 Triangles close by: St. Clement 14,000 and so over the 6,000 of the brief (dome, belfries and three roses), Deming Place north 8,000 for four houses, Theurer 7,800, Second Church 7,100, Prescott 6,300, St. Bonaventure 6,000, Alcott 5,500, all others below 5,000.
 
-Tests: TESTS
+Tests on the merged state of 19:55 UTC: `tsc` clean, `book` 4/4, `fronts` 9/9, `houses` 3/4 (24 spots without a page, none of them in this part). Before that merge: `odds` 36/36 and `green` 12/12, `derby` 17/17, `visit` 11/12 (East Village, not this part). A full `sweep` of 19:55 UTC, on the state before that merge, found no place without a way out in this part; it names four elsewhere: (1855, 1619), (1803, 1281), (1190, 323), (1697, 1187). Not run: the suites with pictures and the rest of the headless set.
 
 ## For LOG.md
 
