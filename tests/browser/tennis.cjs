@@ -108,6 +108,20 @@ const { open, suite } = require('./lib.cjs');
   r = await run(() => { tap('Space'); sim.advance(0.4); const o = { pts: T.rally.pts.join(), act: sim.game.act?.title }; tap('KeyE'); return o; });
   t.ok(r.pts === '0,0' && r.act === 'Tennis' && good(await clean()), 'Space begins another game, E ends it');
 
+  // A controller: A is the racket, B the soft one, the left stick runs and aims, X stops.
+  r = await run(async () => {
+    const B = Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })), G = { mapping: 'standard', connected: true, buttons: B, axes: [0, 0, 0, 0] }, old = navigator.getGamepads, set = (i, on) => { B[i].pressed = on; B[i].value = on ? 1 : 0; };
+    navigator.getGamepads = () => [G]; const o = {}, step = (s = 1 / 60) => sim.advance(s, 1 / 60);
+    { const c = Y.mate.spot, [x, z] = c.world(1.1, c.side * (c.w + 0.3)); for (let i = 0; i < 20 && Y.mate.lent; i++) sim.advance(1); stand(x, z, 0); step(0.4); }
+    set(2, true); step(0.05); set(2, false); step(0.05); await new Promise((r) => setTimeout(r, 30)); o.asked = !sim.game.question.root.hidden;
+    G.axes[1] = 0; set(13, true); step(0.05); set(13, false); step(0.05); set(0, true); step(0.05); set(0, false); await new Promise((r) => setTimeout(r, 30)); step(3); o.act = sim.game.act?.title;
+    const q = T.rally, h = new HM.Hand(HM.PEOPLE.good, Math.random), still = () => Object.create(q, { step: { value: () => {} } }); let best = 0, soft = false, tap = 0, now = false; // a tap lasts a few frames on any controller
+    for (let s = 0; s < 60 && best < 6; s += 1 / 60) { now = false; if (tap && !--tap) set(0, false); const [x, z] = h.act(still(), () => { set(0, true); now = true; }, () => { if (now) tap = 4; else set(0, false); }, 1 / 60); G.axes[0] = z; G.axes[1] = -x; step(); best = Math.max(best, q.n); }
+    set(0, false); for (let s = 0; s < 8 && !(q.phase === 'live' && q.turn === 1); s += 1 / 60) step(); set(1, true); step(0.05); soft = !!q.near.load?.soft; set(1, false); G.axes[0] = G.axes[1] = 0; step(0.05);
+    set(2, true); step(0.05); set(2, false); step(0.3); navigator.getGamepads = old; step(0.1); return { ...o, best, soft, off: !sim.game.act };
+  });
+  t.ok(r.asked && r.act === 'Tennis' && r.best >= 6 && r.soft && r.off, `with a controller: a rally of ${r.best}, B is the soft stroke, X stops ${JSON.stringify(r)}`);
+
   // Twenty strokes unlock the sweater.
   r = await run(() => { said(); delete sim.store.data.best.tennis; sim.store.data.known = sim.store.data.known.filter((k) => k !== 'top:sweater'); sim.game.games.result('tennis', 20); const m = said(); sim.menu.open('look'); const e = [...document.querySelectorAll('.opts button')].find((q) => /Tennis sweater/.test(q.textContent)), h = [...document.querySelectorAll('.opts button')].find((q) => /Headband/.test(q.textContent)); const o = { m, can: !e.disabled, locked: h.disabled && /10 baskets/.test(h.textContent) }; e.click(); o.on = sim.store.data.look.top; sim.menu.close(); return o; });
   t.ok(/Tennis sweater/.test(r.m) && r.can && r.locked && r.on === 'sweater', `a rally of 20: "${r.m}", and the headband stays locked with its hint`);

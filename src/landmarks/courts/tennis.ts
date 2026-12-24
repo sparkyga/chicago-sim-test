@@ -448,7 +448,7 @@ export class Tennis {
       this.said = true;
       const n = r.n, long = n === 1 ? 'one stroke' : `${n} strokes`, near = r.turn === 1, why = this.why(r);
       if (!points) { const best = g.games.best('tennis') ?? 0; this.note = this.lesson ? '' : `${why}, ${long}${n > best && best > 1 && y.kind === 'tennis' ? ', a new best' : ''}`; if (['early', 'late'].includes(r.lost)) this.say(r.lost, r.near.x + 1.6, r.near.z, -1); if (!this.lesson) { this.tally(y, n); this.count(); } } else {
-        this.note = r.won === 1 ? `Your point. ${why}` : why;
+        if (!r.done) this.note = r.won === 1 ? `Your point. ${why}` : why; // after the last one the score stands there
         if (near && ['early', 'late'].includes(r.lost)) this.say(r.lost, r.near.x + 1.6, r.near.z, -1); else if (r.lost === 'net' || r.lost === 'double') this.say(r.lost === 'net' ? 'net' : 'double fault', (r.turn === -1 ? -1 : 1) * 1.6, max(-r.K.W + 1, min(r.K.W - 1, r.path ? r.path.at(r.path.net ?? r.t).z : 0)), r.turn === -1 ? -1 : 1);
       }
     }

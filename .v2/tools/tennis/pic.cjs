@@ -1,16 +1,18 @@
 // Pictures of the courts from the player's camera: one browser, several moments, one sheet. Needs the game server (game-up).
-//   node .v2/tools/tennis/pic.cjs out.png [--phone | --side | --size 1280x720] [--cols 2] [--scale 1] [--when summer|winter|dusk] [--set '{}'] [--save '{}'] "name::js" ...
+//   node .v2/tools/tennis/pic.cjs out.png [--at 2026-12-08T20:05:00-06:00] [--phone | --side | --size 1280x720] [--cols 2] [--scale 1] [--when summer|winter|dusk] [--set '{}'] [--save '{}'] "name::js" ...
 // The code of a view may use everything in help.js: await go('irene'), await play('points'), bot(5), until('hit') …
 const path = require('path'), { readFileSync, writeFileSync } = require('fs'), ROOT = path.join(__dirname, '../../..');
 if (!process.env.URL && process.env.PORT) process.env.URL = `http://localhost:${process.env.PORT}/`;
 const { open } = require(path.join(ROOT, 'tests/browser/lib.cjs')), { devices } = require(path.join(ROOT, 'node_modules/playwright'));
-const WHEN = { summer: { time: 'noon', weather: 'clear', season: 'summer' }, winter: { time: 'night', weather: 'snow', season: 'winter' }, dusk: { time: 'sunset', weather: 'clear', season: 'autumn' }, snowday: { time: 'noon', weather: 'snow', season: 'winter' }, night: { time: 'night', weather: 'clear', season: 'summer' } };
+const WHEN = { summer: { time: 'live', weather: 'clear', season: 'summer' }, winter: { time: 'live', weather: 'snow', season: 'winter' }, dusk: { time: 'sunset', weather: 'clear', season: 'autumn' }, snowday: { time: 'noon', weather: 'snow', season: 'winter' }, night: { time: 'night', weather: 'clear', season: 'summer' } };
 (async () => {
   const a = process.argv.slice(2), out = a.shift(), o = { cols: 2, size: '1280x720', scale: 1, when: 'summer' }, views = [];
   for (let i = 0; i < a.length; i++) { const k = a[i]; if (['--phone', '--side'].includes(k)) o[k.slice(2)] = true; else if (k.startsWith('--')) o[k.slice(2)] = a[++i]; else views.push(k); }
   let [w, h] = o.size.split('x').map(Number), device;
   if (o.phone || o.side) { const { defaultBrowserType, ...d } = devices['iPhone 14 Pro']; [w, h] = o.side ? [844, 390] : [390, 844]; device = { ...d, viewport: { width: w, height: h }, deviceScaleFactor: 2 }; }
-  const { b, p, errs } = await open({ w, h, device, settings: { viewRadius: 320, ...WHEN[o.when], ...(device ? { shadows: false } : {}), ...JSON.parse(o.set || '{}') }, save: { tutorial: true, xp: 400, ...JSON.parse(o.save || '{}') } });
+  // The clock of the page: people keep hours. 8 pm on a day in December, or 3 pm in July.
+  const at = o.at || (/winter|snow/.test(o.when) ? '2026-12-08T20:05:00-06:00' : '2026-07-11T15:05:00-05:00'), before = (_c, page) => page.addInitScript((t) => { const D = Date, off = new D(t).getTime() - D.now(); window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + off); } static now() { return D.now() + off; } }; }, at);
+  const { b, p, errs } = await open({ w, h, device, before, settings: { viewRadius: 320, ...WHEN[o.when], ...(device ? { shadows: false } : {}), ...JSON.parse(o.set || '{}') }, save: { tutorial: true, xp: 400, ...JSON.parse(o.save || '{}') } });
   await p.evaluate(readFileSync(path.join(__dirname, 'help.js'), 'utf8'));
   const shots = [];
   for (const v of views) {
