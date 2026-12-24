@@ -12,16 +12,16 @@ On this branch are all 33 songs, 74 MB: eleven of mine (below), seven of compose
 
 | Song | Where and when | What happens | liking | making |
 | --- | --- | --- | --- | --- |
-| First Light | lake, dawn | three notes up, one that hangs, a late step down; a cello asks it in the sun | 7.23 | 7.87 |
+| First Light | lake, dawn | a question: two short notes that fall, a leap, one that hangs, a late step down; a cello asks it in the sun | 7.20 | 7.86 |
 | Side Street | houses, afternoon | a nylon guitar walks, a clarinet hums a tune five bars long | 7.37 | 8.22 |
-| Long Shadows | park, golden hour | the trailer's tune at half speed: three notes, a line, all of it once, a cloud, forgotten again | 7.51 | 8.24 |
+| Long Shadows | park, golden hour | the trailer's tune at half speed: three notes, a line, all of it once, a cloud, forgotten again | 7.51 | 8.25 |
 | Porch Light | houses, night | electric piano asks, guitar answers; somebody walks past and whistles both as one tune | 7.37 | 8.15 |
 | High Rise | lake and park, night | every chord is a tower of fifths, the tune sinks from floor to floor | 7.32 | 8.01 |
 | Late Train | the L, night | a muted guitar counts in sevens over wheels in fours, a far trumpet, a cello that falls by half steps | 7.53 | 8.10 |
-| Rain Delay | rain | one E flat drips from first to last bar while the chords under it wander to E major and back | 7.29 | 7.95 |
-| Lake Effect | snow | a tune that only falls over a piano that only climbs; choir and one violin in the middle | 7.06 | 7.83 |
-| No Wake | on the water | in six; at anchor the bass never moves, under way it goes down step by step | 7.37 | 7.91 |
-| Full Ahead | races, on water first | the trailer's band at 126, everybody from the first bar | 7.71 | 8.35 |
+| Rain Delay | rain | one E flat drips from first to last bar while the chords under it wander to E major and back | 7.28 | 7.95 |
+| Lake Effect | snow | a tune that only falls over a piano that only climbs; choir and one violin in the middle | 7.05 | 7.84 |
+| No Wake | on the water | in six; at anchor the bass never moves, under way it goes down step by step | 7.37 | 7.90 |
+| Full Ahead | races, on water first | the trailer's band at 126, everybody from the first bar | 7.72 | 8.35 |
 | Right on Red | races | the bass goes down four steps while the tune goes up four, each time twice as fast; a complete stop, a tunnel, two speeds at once | 7.72 | 8.25 |
 
 The marks are the ear's. Measured the same way: the trailer 7.7 and 8.4, the middle of ambient, soundtracks and classical by people 6.8 to 7.2 and 7.3 to 7.5, the best tenth of them 7.6 and 8.2. The first versions of First Light and Late Train had 6.1 and 7.1, 6.9 and 7.0; both are written again from the first bar.
@@ -51,6 +51,8 @@ Pictures: `music-late-train.jpg`, `music-high-rise.jpg` and `music-right-on-red.
 - **What fails in the same words on the common branch without my work:** `benches`, `hall`, `hawk`, `tinker` (at 444f462), and in the browser `jobs`: "there is a real gap between two parked cars", "carried back on foot and put between the cars" (at e14062df).
 - `wrigley` in the browser is a matter of luck since e14062df, with and without my work: the page sometimes grows to 6 GB and is killed. It is the suite and not the game. While somebody plays, memory stays at 1.4 GB (two minutes measured), and with a pause after each check the suite passes with 3.5 GB: it runs thousands of frames in one go.
 - `tsc` and the data tests pass. Every song passes every check of the studio. All 33 songs, also those of the composers, rendered with the present studio from an empty folder gave the same files byte for byte (16 minutes for all).
+- **Borrowed tunes.** Composer A had compared the tunes of set A with known melodies and asked for the same with the others. A reader who had written none of them did it for the other 26, from memory and against some 47,000 transcribed tunes. 17 places were close to a known tune, nine of them so close that a listener could notice, first of all the question of First Light ("Je te veux", "Edelweiss"). One or two notes of the figure are changed in 15 songs, also in those of composers B and C. The new figures were compared again, four of them changed once more. The marks of the ear are the same as before (0.03 at most). The list is in `music/README.md`, so that nobody brings them back.
+  Left as they are: a blues formula in Late Train, a falling scale in Leaf by Leaf, five notes of the violin in Lake Effect, three notes in Above Freezing. The tune of the trailer, which Long Shadows remembers, has its first five notes in common with "Secunda" from Skyrim and with "Uptown Girl". I left it alone. Nobody could compare Home Opener with "Go Cubs Go".
 - Two critics read along. One read the scores like a teacher of composition, in three rounds; what it found is corrected in the scores. In one point I did not follow: the fast version of the tune in Right on Red stays in even steps, because the exact halving stumbles. One read the player and found twelve faults; each is mended and has a check.
 
 ## Wrong or approximate (for LOG.md)

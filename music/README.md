@@ -81,6 +81,8 @@ Name two or three things at most. A track that wants dawn, fog, the lake and a f
 - Loudness: -20 LUFS for calm tracks, about -18 for a light groove, -16 for races. The game sets it beside footsteps and traffic: what is quieter than 12 LU below the rest is lost in a street.
 - Two to four minutes. No loops: bars that come back should come back changed.
 - No melody, title or progression that belongs to somebody. No voice that says words.
+- **A good figure of four notes is usually taken.** The 33 tunes here were compared with some ten thousands of known ones and read by somebody who knows many; about every second had a famous twin. So that nobody brings them back, in steps of the scale (`'` octave up, `,` down): 3 5 2' 1' ("Je te veux", "Edelweiss"), 1 b3 2 5, in three ("A Time for Us"), 1 3 5 | 6 5 ("See You Again"), 5 2' 1' ("Moon River"), 3 2 6, 1 (the title piece of the model), 5 5 | 5' 4' ("Let It Snow"), 5 b7 1' b7 5 ("Scarborough Fair"), 5 6 5 3 ("Silent Night"), 5 3 4 5 | 7 ("Basket Case"), 5, b7, 1 b3 4 ("Misty Mountains"), #2 3 1' ("Stormy Weather"), 5 3 5 6 5 3 2 ("L-O-V-E").
+  Often one other note is enough. Let somebody who has not written it look for the twin, with exactly that question.
 
 ## What the checks mean
 

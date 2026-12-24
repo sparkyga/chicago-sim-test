@@ -35,8 +35,10 @@ def worn(x, p):
     turn = y[a:a + L].copy()
     turn[:900] *= np.linspace(0, 1, 900).astype(F)
     turn[-900:] *= np.linspace(1, 0, 900).astype(F)
+    y[a - 400:a] *= np.linspace(1, 0, 400).astype(F)  # the needle leaves its groove, and further down it lands again: no cut through a wave
     for k in range(4):
         y[a + k * L:a + (k + 1) * L] = turn[:len(y[a + k * L:a + (k + 1) * L])]
+    y[a + 4 * L:a + 4 * L + 400] *= np.linspace(0, 1, len(y[a + 4 * L:a + 4 * L + 400])).astype(F)
     return np.array([y, y], F)
 
 
@@ -55,7 +57,7 @@ class Both:
         return self
 
 
-NOTES = "e4:2/3 f4:1/3 d#4:2/3 e4:1/3 c5:2 | d4:2/3 e4:1/3 c#4:2/3 d4:1/3 b4:2 | c4:2/3 d4:1/3 b3:2/3 c4:1/3 a4:2 | ab4:2 g4:1 f4:1 | g4:2/3 a4:1/3 f#4:2/3 g4:1/3 a4:2 | f4:2/3 g4:1/3 e4:2/3 f4:1/3 e4:2 | d4:1 g4:3"
+NOTES = "e4:2/3 f4:1/3 d4:2/3 e4:1/3 c5:2 | d4:2/3 e4:1/3 c#4:2/3 d4:1/3 b4:2 | c4:2/3 d4:1/3 b3:2/3 c4:1/3 a4:2 | ab4:2 g4:1 f4:1 | g4:2/3 a4:1/3 f#4:2/3 g4:1/3 a4:2 | f4:2/3 g4:1/3 e4:2/3 f4:1/3 e4:2 | d4:1 g4:3"
 TUNE = line(NOTES)
 ce = Both("singer", "cello", 0, pan=-0.12, mute=0.45)
 vl = Both("violin", "violin", -1.5, pan=0.22, mute=0.6, fx=[tone(("bell", 2400, -4.5, 0.9))])

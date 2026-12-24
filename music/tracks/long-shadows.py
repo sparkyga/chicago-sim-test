@@ -17,7 +17,7 @@ t.chords("| Bbmaj9 | Bbm6 | Am7 | Dm9 | Gm9 | C9sus4 | Bbmaj9 | C9sus4 |")
 t.section("three notes", 32)
 t.chords("| Fmaj9 | . | Dm9 | . | Bbmaj9 | . | Fmaj9 | . | Bbmaj9 | . |")
 
-TUNE = line("-:.5 c5 e5:.75 a5:1.25! g5:1 | e5:1.75 g5:.75 a5:.5 e5:1 | -:.5 c5 d5:.75 a5:1.25! f5:1 | d5:1.75 f5:.75 g5:1.5")
+TUNE = line("-:.5 c5 e5:.75 a5:1.25! g5:1 | e5:1.75 g5:.75 a5:.5 d5:1 | -:.5 c5 d5:.75 a5:1.25! f5:1 | d5:1.75 f5:.75 g5:1.5")  # not quite as it was: one remembers it, one does not play it
 p = t.part("pluck", level=0, pan=0.06, room=-14, hall=-6, echo=-8, ring=1.7)
 p.play(0, "-:.5 c5 e5:.75 a5:2.25 | -:4 | -:.5 c5 e5:.75 a5:1.25 g5:1 | e5:4 | -:.5 c5 d5:.75 a5:2.25 | -:4 | -:4 | d5:1.75 f5:.75 g5:1.5", v=(.42, .56, .5))
 p.play(8, TUNE.cut(0, 8), v=(.5, .56)).play(10, "-:.5 c5 d5:.75 a5:2.25 | -:4", v=.5)
@@ -53,7 +53,7 @@ a.play(32, "a3+c4+g4:8 a3+c4+a4 a3+d4+a4 a3+c4+g4 a3+d4", v=(.45, .3))
 h = t.part("horn", level=-3, far=0.7, hall=-2, sky=-9, pan=-0.18)
 c = t.part("cello", level=-3, mute=0.6, hall=-2, sky=-9, pan=-0.1)
 for one in (h, c):
-    one.play(16, "a3:4 | f3:3 -:1 | d4:4 | bb3:2 g3:1.5 -:.5 | c4:1 e4 a4:2 | g4:1 e4 c4:1.5 -:.5 | d4:4 | bb3:3 -:1", v=(.36, .54, .42))
+    one.play(16, "a3:4 | f3:3 -:1 | d4:4 | bb3:2 g3:1.5 -:.5 | c4:1 e4 a4:2 | e4:1 g4 c4:1.5 -:.5 | d4:4 | bb3:3 -:1", v=(.36, .54, .42))
     one.play(24, "f3:1 a3 d4:2 | db4:3 -:1 | c4:2 a3:1 g3 | a3:3 -:1 | bb3:1 d4 f4:2 | d4:3 -:1 | d4:2 c4:1 a3 | g3:3 -:1", v=(.5, .56, .42))
 t.excuse("doubled", "horn and cello are one voice")
 t.echo.update(beats=0.75, keep=0.45, times=5)

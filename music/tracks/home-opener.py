@@ -24,7 +24,7 @@ t.chords(higher(TOP)), t.chords(higher(BOTTOM))
 t.section("9, top only", t.bars)
 t.chords(higher(TOP))
 
-ASK = line("-:.5 e5:1 c#5:.5 -:.5 e5:.5 f#5:1 | e5:.5 c#5:1 b4:.5 -:2 | -:.5 b4:.5 c#5:.5 e5:1 b4:1.5")
+ASK = line("-:.5 e5:1 b4:.5 -:.5 e5:.5 f#5:1 | e5:.5 c#5:1 b4:.5 -:2 | -:.5 b4:.5 c#5:.5 e5:1 b4:1.5")
 AGAIN = line("-:.5 e5:1 c#5:.5 -:.5 e5:.5 g#5:.5 f#5:.5 | e5:.5 c#5:1 b4:.5 -:1 e4:.5 f#4 | a4:.5 b4 c#5 e5:1 b4:1.5")
 CLOUD = line("-:.5 e5:1 c5:.5 -:2 | -:.5 e5:.5 g5:1 e5:.5 c5:1.5 | -:.5 b4:.5 d5:.5 e5:1 a4:1.5")
 SAY = line("-:.5 e5:1 c#5:.5 -:.5 e5:.5 a5:1 | g#5:.5 e5:1 c#5:.5 -:2 | -:.5 f#4:.5 a4:.5 c#5:1 b4:1.5")
