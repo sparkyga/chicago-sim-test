@@ -5,6 +5,7 @@ import { clear, clearWall, group, quarter } from '../exteriors/kit';
 import { repave } from '../ground';
 import { Standins } from '../exteriors/standins';
 import { clemente, clementeBridge, clementeSign } from './ukrainian-clemente';
+import { dairy, haddon, tavern, tower } from './ukrainian-corners';
 import { ginsburg, ginsburgYard } from './ukrainian-ginsburg';
 import { andersen, cone, lasalleYard, mosaic } from './ukrainian-lasalle';
 import { temple, templeFar } from './ukrainian-temple';
@@ -30,4 +31,8 @@ export function ukrainian(g: Game) {
   // LaSalle II: the page keeps the long wing, the old school at the corner is drawn over its stump.
   repave(g, [[-2005, 1875.6], [-1965.6, 1875], [-1966, 1888], [-2005, 1888.6]], { [C.PLAZA]: C.LAWN, [C.PAVED]: C.LAWN }); g.world.clearing([[-2005, 1875], [-1979, 1875], [-1979, 1888], [-2005, 1888]], { cars: false }); clearWall(g, -2019.5, 1891.05, -2044.8, 1891.7, 5); clearWall(g, -1976.85, 1962, -1976.85, 1957.3, 6);
   quarter(g, 'lasalle', -2005, 1905, [['andersen', -2032, 1906, 420, andersen], ['mosaic', -1992, 1886, 300, mosaic, cone], ['lasalleyard', -1980, 1915, 260, lasalleYard]]);
+  // Four corners that people know. The first three are drawn whole, the tavern hangs on its mapped walls.
+  g.world.clearing([[-1501, 1864], [-1466.4, 1864], [-1466.4, 1898.6], [-1501, 1898.6]], { buildings: true, doors: true, cars: false, trees: false }); g.world.clearing([[-2202, 2224.5], [-2169.8, 2224.5], [-2169.8, 2259], [-2202, 2259]], { buildings: true, doors: true, cars: false }); g.world.clearing([[-2289.4, 1979.4], [-2271, 1979.4], [-2271, 1990], [-2289.4, 1990]], { buildings: true, doors: true, cars: false });
+  clearWall(g, -2044.33, 2074.3, -2044.2, 2082.5, 4); clearWall(g, -2030.3, 2074.08, -2044.33, 2074.3, 3);
+  group(g, 'division1611', -1482, 1882, 'chunk', tower); group(g, 'dairy', -2186, 2242, 'chunk', dairy); group(g, 'haddon', -2281, 1985, 'chunk', haddon); group(g, 'tavern', -2038, 2078, 240, tavern);
 }
