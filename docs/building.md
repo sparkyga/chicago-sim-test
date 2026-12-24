@@ -8,7 +8,7 @@ How to add a hand-built place, a person, a quest or a game. Read `src/landmarks/
 - No downloaded models, textures, sounds or fonts. Geometry and sound are made in code. Artwork is drawn on a canvas.
 - No logos. A name in plain lettering is fine. Do not copy lyrics, scripts or long quotes.
 - Real positions, sizes and heights wherever the map data has them. Write down whatever is guessed, for `LOG.md`.
-- Interface text is short and plain. Sentence case. No exclamation marks in a row, no sales talk.
+- Interface text is short and plain. Sentence case. No exclamation marks in a row, no sales talk. American English: `you`, never `one`. People of the city talk with contractions, the interface does without. The L, the Drive, around and not round.
 - A module may add to a shared file, but only small additions that leave existing behaviour alone.
 
 ## Coordinates

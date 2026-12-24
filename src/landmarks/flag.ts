@@ -136,7 +136,7 @@ export function flag(g: Game) {
   const F = new Flag(g), W = g.world; flags.push(F);
   g.quests.add(
     { id: 'flag', name: 'It was never a flag', secret: true, xp: 400, hint: 'Four red stars on four roofs. All in a row.', what: 'Lit the four stars at night and saw it from above.', count: () => (F.count ? `${F.count} of 4` : '') },
-    { id: 'five', name: 'Number five', secret: true, xp: 200, what: 'Found enough of what nobody talks about. The empty frame at Ashland and Waveland is not empty any more.' },
+    { id: 'five', name: 'Number five', secret: true, xp: 200, what: 'Found enough of what nobody talks about. The empty frame at Ashland and Waveland is not empty anymore.' },
   );
   g.news.add({ id: 'flag', ad: 'STARS, red, four, used once. Will not deliver. Roof access required.', head: 'CITY HAD MAP ALL ALONG.' });
   tee({ id: 'fivestars', name: 'Five star tee', color: 0xf4f3ee, need: { quest: 'five', text: '???' } }, (c, w, h) => {
