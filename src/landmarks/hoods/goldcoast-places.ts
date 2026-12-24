@@ -77,7 +77,7 @@ export function places(g: Game) {
 /** Brick heads on the roofs where the ladders out of the light wells arrive. Those ladders were measured for the taller roofs of the survey; these stand as high as they
  *  need, or a ladder finds no wall and nobody gets out. Foot of the wall (x, z), the way up over it as a yaw, roof, top, width and depth. */
 const HEADS: [number, number, number, number, number, number, number][] = [
-  [1696.74, 1186.58, 0.0245, 15.37, 17.3, 1.5, 1.4], [1801.34, 1280.71, 1.4545, 20.41, 24.4, 1.7, 1.7], [1856.89, 1618.77, -1.6485, 14.34, 15.4, 1.4, 1.3], [2068.74, 2005.37, 0.0168, 17.01, 18.4, 1.5, 0.7],
+  [1801.34, 1280.71, 1.4545, 20.41, 24.4, 1.7, 1.7], [1856.89, 1618.77, -1.6485, 14.34, 15.4, 1.4, 1.3], [2068.74, 2005.37, 0.0168, 17.01, 18.4, 1.5, 0.7],
 ];
 export const heads = HEADS.map(([x, z, yaw, roof, top, w, d]) => (k: Kit) => {
   {
@@ -86,3 +86,8 @@ export const heads = HEADS.map(([x, z, yaw, roof, top, w, d]) => (k: Kit) => {
     p.block(q, -0.3, h); const v = q.map(([a, b]) => p.world(a, h, b)); p.floors.quad(v[0], v[1], v[2], v[3], 0.2, 6);
   }
 });
+/** Half a metre of nothing between 15 East Burton Place and the flats behind it, walled up to the lower roof: whoever fell in could not get out again. */
+export function slit(k: Kit) {
+  const p = k.wall(1694.9, 1187.75, 1697.8, 1187.7, 6.1); p.draw.box(-0.62, 4.45, 0, 1.24, 9.6, 2.9, 0x7a5a4c, M.BRICK); p.block([[0, 1.45], [0, -1.45], [-1.24, -1.45], [-1.24, 1.45]], -0.4, 9.25);
+  const v = [[0, 1.45], [0, -1.45], [-1.24, -1.45], [-1.24, 1.45]].map(([a, b]) => p.world(a, 9.25, b)); p.floors.quad(v[0], v[1], v[2], v[3], 0.2, 6);
+}
