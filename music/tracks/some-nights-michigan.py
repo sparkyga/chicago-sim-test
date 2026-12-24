@@ -33,13 +33,17 @@ p.play(32, shore.cut(42, 49), v=.40).play(33, "-:2 d4:5", v=.34)
 q.play(32, image(shore).cut(42, 49), v=.38)
 
 # Lights on the water, up and down again, seven beats like everything here. Never a note that is next to one of the image.
-w = t.part("lights", "harp", level=-7, room=-14, hall=-8, pan=0.15, spread=0.3, fx=[tone(("bell", 3520, -6, 1.0))])
+w = t.part("lights", "harp", level=-7, room=-14, hall=-8, pan=0.15, spread=0.3, fx=[tone(("bell", 3520, -10, 2.0))])
 D, E, F, C, G, A, D13 = "a4 d5 f5 a5 c6", "a4 d5 g5 b5 d6", "c5 f5 g5 a5 c6", "g4 d5 e5 g5 a5", "b4 d5 f5 a5 b5", "g4 c5 e5 g5 b5", "a4 c5 e5 a5 d6"
 OPEN = "a4 d5 g5 a5 d6"
-for bar, what in enumerate((D, D, E, F, C, G, A, D13, OPEN, D, E, F, C, G, "g4 c5 g5 a5 c6", D13, OPEN, OPEN, OPEN, E, OPEN, "g4 d5 e5 g5 c6", "b4 d5 g5 a5 b5", "c5 e5 g5 a5 e6", OPEN, "a4 c5 g5 a5 d6")):
+for bar, what in enumerate((D, D, E, F, C, G, A, OPEN, OPEN, D, E, F, C, G, "g4 c5 g5 a5 c6", D13, OPEN, OPEN, OPEN, E, OPEN, "g4 d5 e5 g5 c6", "b4 d5 g5 a5 b5", "c5 e5 g5 a5 e6", OPEN, "a4 c5 g5 a5 d6")):
+    if bar < 9:  # calm water
+        for i, k in enumerate("0123432"):
+            w.note(bar, what.split()[int(k)], 2.6, (.38 + .006 * bar) * (1.1 if i == 0 else 1), i)
+        continue
     for i, k in enumerate("01232344323210"):
         w.note(bar, what.split()[int(k)], 1.6, (.34 + .005 * bar) * (1.12 if i == 0 else 1), i / 2)
-for bar in range(26, 33):  # calmer
+for bar in range(26, 33):  # and calm again
     for i, k in enumerate("0123210"):
         w.note(bar, OPEN.split()[int(k)], 2.6, .40 - .015 * (bar - 26), i)
 

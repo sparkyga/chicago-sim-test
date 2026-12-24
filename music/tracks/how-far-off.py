@@ -64,7 +64,7 @@ c.play(24, tune, v=(.48, .66, .42))
 # What hangs in the air: two notes over the cello that change only when the answer comes.
 s = t.part("strings", level=-7, a=1.4, d=1.6, hall=-5, spread=0.4, mute=0.7)
 s.play(0, "g4+c5+f5:20 bb4+eb5:14 ab4+f5:13 bb4+f5:8 db5+ab5:9 eb5+bb5:7 db5+f5:6 eb5+ab5:4 db5+gb5:3 d5+ab5:2.5", v=(.4, .5, .8))
-s.play(18, "ab4+eb5+f5:10 ab4+eb5:10 ab4+db5:5 ab4+db5:5", v=(.7, .5))
+s.play(18, "ab3+eb4+f4:10 ab3+c4+eb4:10 ab3+db4+f4:5 ab3+db4+f4:5", v=(.7, .5))
 s.play(24, "c5+g5:5 db5+f5:5 c5+f5:5 bb4+g5:5 c5+f5:5 c5+eb5:5 c5+f5:5 c5+f5:10", v=(.5, .62, .38))
 
 # The same tune upside down: it falls.

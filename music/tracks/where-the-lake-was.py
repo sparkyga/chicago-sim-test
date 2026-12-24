@@ -21,7 +21,7 @@ call = line("ab3:1.5 eb4:3 db4:4.5 -:3", meter=6)
 h = t.part("horn", level=0, far=1.0, hall=-3, sky=-7, pan=0.1)
 for bar, v in ((1, .38), (3, .42), (5, .48), (9, .50), (11, .47), (13, .54), (23, .42), (25, .38)):
     h.play(bar, call, v=v)
-h.play(15, "g#3:1.5 d#4:3 c#4:1.5 | b3:1.5 f#4:3 e4:1.5 | e4:1.5 g#4:3 b4:1.5 | c#5:3.5 b4:1.5 -:1 | g#4:3 f#4:1.5 e4:1.5 | c#4:3 -:3 | g#3:1.5 d#4:3 c#4:7 -:.5", v=(.48, .68, .44), far=0.6)
+h.play(15, "g#3:1.5 d#4:3 c#4:1.5 | b3:1.5 f#4:3 e4:1.5 | e4:1.5 g#4:3 b4:1.5 | c#5:3.5 b4:1.5 -:1 | g#4:3 f#4:1.5 e4:1.5 | c#4:3 -:3 | g#3:1.5 d#4:3 c#4:7 -:.5", v=(.48, .68, .44), far=0.35)
 t.allow(16, 17, "the horn leans on the fourth and falls into the next chord")
 h.play(27, "ab3:1.5 eb4:6", v=.34)
 
@@ -51,7 +51,7 @@ p.play(26, "-:1.5 e4:.5 b4:4", v=.4)
 p.play(28, "-:3 db5:3", v=.38)
 
 # While the horn climbs, the strings come down to meet it, and go up again when it falls.
-s = t.part("strings", level=-6, a=1.6, d=2.6, hall=-5, spread=0.4, pan=0.1)
+s = t.part("strings", level=-6, a=1.6, d=2.6, hall=-5, spread=0.4, pan=0.1, mute=0.2)
 s.play(15, "e3+b4+g#5:6 f#3+b4+f#5:6 e3+b4+e5:6 c#3+e4+d#5:6 e3+b4+e5:6 c#3+c#5+a5:6 e3+b4+g#5:6 e3+b4+d#5:5", v=(.4, .6, .36))
 
 # A bell on a buoy. It has a time of its own and knows nothing of the bars.
