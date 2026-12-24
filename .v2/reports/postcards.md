@@ -33,7 +33,24 @@ Branch `claude/v2-postcards`. New: `src/landmarks/postcards.ts` and `src/landmar
 
 ## Tests
 
-TESTS
+On the merged code (common branch of 12:43 UTC), unless it says otherwise:
+
+- `npx tsc --noEmit` clean, all 10 wall programs compile.
+- Headless: `postcards` 14 of 14 (1600 random poses; all eight held wrong, held right, delivered, ended; 9,177 spots, and nobody ends up in a house that comes back), `postcardsoff` 2 of 2 (six ways to break it off, at eight moments each), `houses`, `pages`, `free` pass. The three scenes passed in `meet-shows` two merges earlier.
+- Browser: `postcards.cjs all` 27 of 27. **Card and street are 0 pixels apart on all eight.** `postcards.cjs` 10 of 10, with a phone. `phone` 51, `stream` 4, `exteriors` 23, `gpu` 3, all passed before the last merge.
+- **The full headless set has not run to its end in one go.** Before the last merge 81 of 134 suites ran, 76 passed; after it REST.
+
+Red, and what I found out by running the same suites on the plain common branch:
+
+| suite | here | common branch |
+| --- | --- | --- |
+| `parade` | 7 checks fail | 15 fail |
+| `flatcar-months` | the pool on the flatcar | the same |
+| `finder` | not run after the merge; failed before it (slices longer than a frame) | the same check |
+| `photo` (browser) | "the page with the controls has a button for it" | the same |
+| `free` | passes now, failed before the merge | a ladder that ends too low |
+| `animals` | failed twice, each time another check (order of the carts; a goose that hisses) | passed once, 28 of 28. I think it is chance, but have not proved it |
+| `street` (browser) | 40,238 triangles where 40,000 are allowed; two vehicles overlap | did not finish there in time. The first one failed before the merge as well (40,148). I changed nothing in traffic |
 
 ## Weak spots, and for `LOG.md`
 
