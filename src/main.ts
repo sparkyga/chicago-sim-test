@@ -56,9 +56,14 @@ async function boot() {
     // The walls of the houses are begun early everywhere, while the map is still on its way.
     const tells = stage.renderer.getContext().getExtension('KHR_parallel_shader_compile'), warm = (o: Object3D) => stage.renderer.compileAsync(o, stage.camera, stage.scene);
     if (tells) game.sites.warm = world.warm = warm; else world.warm = async (o) => stage.renderer.compile(o, stage.camera, stage.scene);
+    // Asking costs nothing: only who wants to draw with a program has to wait for it.
+    stage.renderer.compile(stage.scene, stage.camera); stage.renderer.compile(world.samples(), stage.camera, stage.scene);
     world.onLoad = (share) => hud.loading(share);
     addEventListener('offline', () => hud.loading(null));
-    await world.init();
+    { // Where one was last: the city around there comes first.
+      let to: [number, number] | null = null; try { to = pair(decodeURIComponent(location.hash)); } catch { /* a damaged link is no link */ }
+      const p = store.data.at; await world.init(to ?? (p ? [p.x, p.z] : [SPAWN.x, SPAWN.z]));
+    }
     stage.before.push((cam) => world.see(cam.position));
 
     // Interface around the game.
@@ -158,6 +163,16 @@ async function boot() {
       if (any(12, 14)) Q.step(-1); else if (any(13, 15)) Q.step(1); else if (any(0)) Q.take(); else return;
       input.clear(); // not the garage, the journal or a jump
     };
+    /** The first picture. Drawn at once it would stand still for seconds: the graphics chip has to get dozens of programs ready, and three.js waits for every one of them. Asked for all together
+     *  beforehand they are made side by side, while the map goes on loading. Then one can start. */
+    let painted = false, ordered = false;
+    const paint = (then: () => void) => {
+      let done = false; const go = () => { if (done) return; done = true; painted = true; then(); };
+      setTimeout(go, 15000);
+      stage.ask();
+      if (painted || !tells) { go(); return; }
+      stage.renderer.compileAsync(stage.scene, stage.camera).then(go, go);
+    };
     const frame = (dt: number, render: boolean) => {
       input.poll(dt);
       if (booth.on) { pads.shoot(dt); booth.frame(dt); if (render) stage.render(0, stage.camera.position.y - world.surface(player.x, player.z).y); input.endFrame(); return; }
@@ -168,14 +183,18 @@ async function boot() {
         // Arrive as after a teleport. Whoever only looks at the link and goes away again has not moved.
         linkT = 1; const keep = store.data.at;
         game.goTo(link[0], link[1]); game.frame(0); store.data.at = keep; veil.classList.remove('on');
-        hud.ready(`Start at ${gridAt(...link).text}`, back ? `Continue in ${game.explore.areaAt(last.x, last.z).replace(/^The /, 'the ')}`.replace('in Lake Michigan', 'at Lake Michigan').replace('in the lakefront', 'at the lakefront') : 'Go to the beach');
+        const open = () => hud.ready(`Start at ${gridAt(...link).text}`, back ? `Continue in ${game.explore.areaAt(last.x, last.z).replace(/^The /, 'the ')}`.replace('in Lake Michigan', 'at Lake Michigan').replace('in the lakefront', 'at the lakefront') : 'Go to the beach');
+        paint(open);
       } else if (!link && !game.settled && !started && world.isReady(player.x, player.z) && game.sites.ready(player.x, player.z)) {
         const wet = world.surface(player.x, player.z).water, ride = back && !(store.data.ride === 'plane' && !wet) ? store.data.ride : '', up = back ? game.perch(player.x, player.z, was!.y) : null, spot = back && up === null && !(ride && wet) ? game.openSpot(player.x, player.z) : null;
         game.settled = true;
-        world.beyond.load().catch((e) => console.error('The city around the map did not load', e)); // from here on there is time for it
+        // The city around the map waits until the first picture and the blocks around the player are there, ten seconds at most: it is five megabytes, and one sees them first.
+        const t0 = performance.now(), later = () => { if (performance.now() - t0 < 10000 && !(painted && world.isReady(player.x, player.z, world.radius) && !world.pending)) { setTimeout(later, 200); return; } world.beyond.load().catch((e) => console.error('The city around the map did not load', e)); };
+        later();
         game.arrive(spot?.[0] ?? player.x, spot?.[1] ?? player.z, player.yaw, back ? 0 : -0.04, up);
         if (ride || (back && up === null && !spot && wet)) game.garage.summon(ride || 'boat'); // on the lake nobody should come back swimming
-        hud.ready(back ? `Continue in ${game.explore.areaAt(player.x, player.z).replace(/^The /, 'the ')}`.replace('in Lake Michigan', 'at Lake Michigan').replace('in the lakefront', 'at the lakefront') : 'Start', back ? 'Go to the beach' : '');
+        const open = () => hud.ready(back ? `Continue in ${game.explore.areaAt(player.x, player.z).replace(/^The /, 'the ')}`.replace('in Lake Michigan', 'at Lake Michigan').replace('in the lakefront', 'at the lakefront') : 'Start', back ? 'Go to the beach' : '');
+        paint(open);
       }
       hud.setPad(input.padded && !input.touch);
       hud.message(stage.gone && performance.now() - stage.gone > 2500 ? 'The picture is gone: the browser needed the graphics memory. If it does not come back, reload the page. Your progress is kept.' : started && (!game.settled || !world.isReady(player.x, player.z, 20)) ? !world.missing(player.x, player.z) ? 'Loading this block' : navigator.onLine === false ? 'No connection. This block comes as soon as there is one.' : `This block does not arrive. I keep trying. ${hud.how('M opens the map.', 'You can go elsewhere with Map.')}` : null);
@@ -187,8 +206,9 @@ async function boot() {
       if (started && !menu.isOpen) { if (settings.showCompass) aim(dt); screen.tick(dt); }
       mini.dim(U.uNight.value > 0.55);
       widget.update(present(), stage.conditions.time, live, settings);
-      // Behind the veil, or before the start, a picture now and then is enough. The time goes into loading.
-      if (render && (game.settled || ++unseen % 4 === 0)) stage.render(dt, stage.camera.position.y - world.surface(player.x, player.z).y);
+      // Behind the veil a picture now and then is enough. The time goes into loading. Before the first one everything waits for its shaders, see paint().
+      if (!painted && !ordered) { ordered = true; stage.ask(); } // people, animals, trees and walls: asked for now, done by the time the ground is there
+      if (render && painted && (game.settled || ++unseen % 4 === 0)) stage.render(dt, stage.camera.position.y - world.surface(player.x, player.z).y);
       if (hud.debugOpen) {
         const r = stage.renderer.info.render;
         hud.setDebug([

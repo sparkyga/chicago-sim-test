@@ -244,6 +244,16 @@ export function lantern(g: Game) {
 - Something at the player's seat in a train is a `Guest` of the ride (`landmarks/trains/ride.ts`): its keys come after those of the ride, it may use the keys first, move the eyes and give the hands something to do. There is one, the fogged window (`trains/window.ts`). `words(text, x, y, size)` in `trains/window/hand.ts` writes in finger capitals, as strokes; only the letters that are needed so far are in it.
 - `g.roof` in metres keeps rain and snow off the eyes, for an umbrella. `act.takes(code)` keeps digits from calling a vehicle without listing nine keys.
 
+### The postcards of 1909
+
+`src/landmarks/postcards.ts` and `postcards/` hold up a picture until it fits, and turn a circle of 130 m around it back to September 1, 1909. What others can use, and have to know:
+
+- **The pictures are photographs of the game.** After a change to anything on them (streets, houses, trees, the eight landmarks) run `node tests/tools/cards.cjs`, or `… cards.cjs tavern` for one of them. It writes `public/cards/<id>.jpg`. `node tests/browser/postcards.cjs all` measures whether card and street still lie on each other.
+- `Past` (`past.ts`) takes a chunk apart: houses younger than the card, the street furniture of today, and the rest. `prepare()` does that in small steps, `open()` changes over within a frame, `fall()` and `rise()` move the young houses. Which corners of the walls and props of a chunk belong to which house is in `chunk.own`. `ageless` says which houses are old; a card can name exceptions in `old` and `young`.
+- `U.uPast` (x, z, radius, size of the trees) lays brick, dirt and grass where the map has asphalt, and lowers every tower outside of the circle. `U.uAged` at 1 is the brown photograph over everything that ends its shader with `fogged`; a material of its own calls `aged(colour, uAged)` from `LIB`.
+- `g.world.cars.without([x, z, r])` leaves out parked cars, `People.away` hides people of today. Whoever sets them sets them back.
+- `Crowd` (`crowd.ts`) has the wardrobe of 1909, `things.ts` a streetcar on its rails, an ice wagon with a horse, rowboats, gas lamps and a photographer.
+
 ### The lantern of The Robey
 
 `src/landmarks/table.ts` and `table/` are a room in a lantern of 1.2 m, and the city on a table in it. What others can use:
@@ -612,6 +622,8 @@ node trailer/cut.cjs
 
 - A frame may have dt = 0. Return early.
 - The ground class under a custom building is PLAZA, and its height follows the ground outside. Read `g.world.surface(x, z).y`.
+- A program that is needed at once stops the page until it is made. `stage.ask()` asks for those of everything in the picture without drawing, `world.warm(object)` and `g.sites.warm(object)` say when they are done. Three.js makes another program for a mesh without normals, so whatever is asked for early, such as an empty `BatchedMesh`, needs a triangle with the right attributes.
+- Before the start only the far tiles within 1500 m are there. Whoever changes far houses while registering uses `world.lowerFar`, or also puts the change into `world.onFar`, which hears of every tile that comes later.
 - `quad` with a wrong winding is invisible from outside. Check both sides.
 - Shadows begin about 30 cm above the ground, so something low that lies there seems to hover. `shade()` from `landmarks/bottle/glass.ts` is a soft dark spot to put under it.
 - Snow settles on everything made with `solid`, also on what somebody holds in their hands. `SWEPT` from `landmarks/lawn/kit.ts` is the same material without it. The figure itself has none.

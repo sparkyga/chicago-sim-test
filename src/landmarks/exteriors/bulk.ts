@@ -31,13 +31,20 @@ export class Bulk {
     m.onBeforeShadow = (...a: Parameters<typeof draw>) => { only(true); draw(...a); };
     m.onAfterShadow = () => only(false);
     g.stage.before.push(() => this.look());
-    // Until its shader is there the groups draw themselves.
-    const go = () => { this.on = true; g.stage.scene.add(m); };
-    if (g.sites.warm) g.sites.warm(m).then(go, go); else go();
+    this.begin = (like) => {
+      this.begin = null;
+      // One triangle without size, or three.js would get the program ready for a mesh that has no normals yet.
+      const t = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(like.attributes)) t.setAttribute(k, new THREE.BufferAttribute(new (a.array.constructor as new (n: number) => THREE.TypedArray)(3 * a.itemSize), a.itemSize, a.normalized)); t.setIndex([0, 1, 2]);
+      m.addGeometry(t);
+      // Until its shader is there the groups draw themselves.
+      const go = () => { this.on = true; g.stage.scene.add(m); };
+      if (g.sites.warm) g.sites.warm(m).then(go, go); else go();
+    };
   }
+  private begin: ((like: THREE.BufferGeometry) => void) | null;
 
   /** Take over a mesh that belongs to a group: it goes when the group has been taken away. Its place in the group must not change any more. */
-  take(m: THREE.Mesh, root: THREE.Object3D) { this.items.push({ m, root, id: -1, inst: -1, from: 0, n: -1, dead: false, seen: false, cast: false }); m.userData.bulk = this.mesh.name; }
+  take(m: THREE.Mesh, root: THREE.Object3D) { this.begin?.(m.geometry); this.items.push({ m, root, id: -1, inst: -1, from: 0, n: -1, dead: false, seen: false, cast: false }); m.userData.bulk = this.mesh.name; }
   /** The group is given up. It may stay in the picture for a while until something new takes its place. */
   leave(root: THREE.Object3D) { for (const q of this.items) if (q.root === root) q.dead = true; }
 

@@ -79,6 +79,14 @@ export class Stage {
   /** `height` is the eye's height above the ground: shadows reach further from up high. */
   render(dt = 0, height = 2) {
     if (this.instead) { this.air.apply(this.conditions, this.camera.position, this.still ? 0 : dt, this.still); this.instead(this.renderer, this.camera.aspect); return; }
+    this.place(dt, height);
+    this.sun.shadow.autoUpdate = this.sun.intensity > 0.03; // no light, no shadows to draw
+    this.renderer.render(this.scene, this.camera);
+  }
+  /** Ask the graphics chip for the programs of everything that would be in the picture now, without drawing it. It works on them in the background; only who draws has to wait. */
+  ask(height = 2) { this.place(0, height); this.renderer.compile(this.scene, this.camera); }
+  /** Light, weather and season, and what is in sight from here. */
+  private place(dt: number, height: number) {
     const near = this.settings.viewRadius < 400 ? 230 : 340; // phones: sharper, and fewer things to draw twice
     let r = near;
     while (r < near + height * 2.6 && r < 1700) r *= 1.35; // steps, so shadows do not crawl
@@ -87,7 +95,5 @@ export class Stage {
     this.air.apply(this.conditions, this.camera.position, this.still ? 0 : dt, this.still);
     this.camera.updateMatrixWorld();
     for (const f of this.before) f(this.camera, r);
-    this.sun.shadow.autoUpdate = this.sun.intensity > 0.03; // no light, no shadows to draw
-    this.renderer.render(this.scene, this.camera);
   }
 }

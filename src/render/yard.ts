@@ -167,6 +167,9 @@ export class Yards {
     this.mesh = new THREE.BatchedMesh(1200, 160000, 320000, yardMaterial());
     const m = this.mesh; m.name = 'yards'; m.frustumCulled = false; m.sortObjects = false; m.receiveShadow = m.castShadow = true; m.matrixAutoUpdate = false; m.visible = false;
     m.customDepthMaterial = yardDepth();
+    { // One triangle without size, so that its program can be made before the first yard comes: for a mesh without normals it would be another one.
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(12), 4, true)); g.setAttribute('pcol', new THREE.BufferAttribute(new Uint8Array(12), 4, true)); g.setAttribute('ext', new THREE.BufferAttribute(new Uint8Array(12), 4, true)); g.setIndex([0, 1, 2]); m.setVisibleAt(m.addInstance(m.addGeometry(g)), false); // with an instance: pieces go by one number for both
+    }
     // Shadows only from what is near and large.
     const all = m.onBeforeShadow.bind(m);
     m.onBeforeShadow = (...a: Parameters<typeof all>) => { for (const l of this.lots.values()) if (l.up) for (const p of l.up) if (!p.near) m.setVisibleAt(p.id, false); all(...a); };
