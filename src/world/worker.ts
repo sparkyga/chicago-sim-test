@@ -13,7 +13,7 @@ import { flush, land } from './landings';
 
 /** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors, 64 everything on a wall, 128 the look of railings on bridges, 256 painted lines and slivers of raised ground in a roadway, 512 what is drawn of slivers beside it. The last two only above `y` metres. 1024 makes lawn of bare earth, 2048 posts under canopies, 4096 yards and small plants (`PEN`), 8192 the blanket of snow, in a convex ring. */
 export interface Clearing { ring: Float32Array; what: number; y?: number }
-export interface NearJob { id: number; type: 'near'; url: string; size: number; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][]; /** Corrected rails: points in chunk metres with height, 1 where raised, and the way to move them. */ grade?: { path: number[][]; under: number }[]; /** Bridges to straighten: a ring, a line and the heights along it. */ level?: Straight[]; /** Greatest height of the ground at each point of its grid, in centimetres. */ cap?: Int16Array; /** Benches to turn: x, z, yaw. */ face?: number[][]; /** Ends of bridges to put right, in chunk metres. */ land?: number[][]; /** Docks that lie on the water: a line in chunk metres, how far around it, and their height. */ float?: number[][] }
+export interface NearJob { id: number; type: 'near'; url: string; size: number; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][]; /** Corrected rails: points in chunk metres with height, 1 where raised, and the way to move them. */ grade?: { path: number[][]; under: number }[]; /** Bridges to straighten: a ring, a line and the heights along it. */ level?: Straight[]; /** Greatest height of the ground at each point of its grid, in centimetres. */ cap?: Int16Array; /** And its least height. */ lift?: Int16Array; /** Benches to turn: x, z, yaw. */ face?: number[][]; /** Ends of bridges to put right, in chunk metres. */ land?: number[][]; /** Docks that lie on the water: a line in chunk metres, how far around it, and their height. */ float?: number[][] }
 export interface Straight { ring: Float32Array; line: number[]; y: number[][]; /** Two cross-sections of the mapped slab, [along, outer left, left curb, right curb, outer right], and where these four lines belong. */ was?: number[][]; to?: number[] }
 export interface FarJob { id: number; type: 'far'; url: string }
 export type Job = NearJob | FarJob | PlanJob | BlockJob;
@@ -116,6 +116,7 @@ function cutDown(a: Record<string, any>, cuts: number[][], size: number) {
     if (on.some((k) => k[2] < 0)) a.bflag[b] |= 8; // no back porch
     if (!c) continue;
     if (!c[2]) { a.bflag[b] |= 4; continue; }
+    if (c[3] >= 0) { for (let p = a.bp0[b]; p < a.bp0[b + 1]; p++) { a.pz0[p] = Math.round(c[3] * 100); a.pz1[p] = Math.round(c[2] * 100); a.proof[p] = -1; } a.bflag[b] &= ~1; continue; }
     for (let p = a.bp0[b], top = Math.round(c[2] * 100); p < a.bp0[b + 1]; p++, top -= 5) if (a.pz1[p] > top) { a.pz1[p] = top; a.pz0[p] = Math.min(a.pz0[p], top); a.proof[p] = -1; }
   }
 }
@@ -173,6 +174,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       if (j.cut?.length) cutDown(a, j.cut, j.size);
       if (j.grade?.length) regrade(a, j.grade, j.size);
       if (j.cap && a.hgt) a.hgt = Int16Array.from(a.hgt as Int16Array, (h, i) => Math.min(h, j.cap![i]));
+      if (j.lift && a.hgt) a.hgt = Int16Array.from(a.hgt as Int16Array, (h, i) => Math.max(h, j.lift![i]));
       if (j.level?.length) level(a, j.level, j.size);
       // Benches that somebody has turned: x, z, and where one looks who sits there.
       for (const [x, z, yaw] of j.face ?? []) for (let i = 0; i < (a.pt?.length ?? 0); i++) if (a.pt[i] === P.BENCH && Math.hypot((a.px[i] * j.size) / 65535 - x, (a.py[i] * j.size) / 65535 - z) < 1.2) a.pa[i] = Math.round(((yaw + Math.PI / 2) / Math.PI) * 128) & 255;

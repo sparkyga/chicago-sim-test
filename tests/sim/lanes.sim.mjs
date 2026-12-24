@@ -1,0 +1,45 @@
+// Every lane and every turn of the traffic, driven by a point: road under the wheels, no step and no gap in the air, nothing solid in the way, room above for a bus.
+// By default the places that were mended and a random fifth of the map; SIM_ALL=1 looks at all of it (five minutes), SIM_SEED repeats a choice.
+import { boot, pause, suite } from './boot.mjs';
+
+const t = suite('lanes'), s = await boot({ settings: { life: 0 }, radius: 170 }), { world: W, game: G } = s, SIDE = 200, seed = Number(process.env.SIM_SEED ?? Date.now() % 100000); let r = seed || 1;
+const rnd = () => ((r = (r * 48271) % 2147483647) / 2147483647), some = (a) => (a.length ? `: ${a.slice(0, 8).join('; ')}` : '');
+for (let i = 0; i < 900 && !G.street.net; i++) await pause(10);
+const N = G.street.net, cells = new Map(), key = (x, z) => `${Math.floor(x / SIDE)},${Math.floor(z / SIDE)}`;
+/** Points every 1.5 m with the height that the traffic expects there, as in traffic.ts. */
+const add = (P, id, kind, up, rough) => { for (let i = 0; i + 1 < P.n; i++) { const l = P.s[i + 1] - P.s[i], n = Math.max(1, Math.ceil(l / 1.5)), h = Math.hypot(P.x[i + 1] - P.x[i], P.z[i + 1] - P.z[i]) || 1; for (let k = 0; k < n; k++) { const f = k / n, x = P.x[i] + (P.x[i + 1] - P.x[i]) * f, z = P.z[i] + (P.z[i + 1] - P.z[i]) * f, c = key(x, z); if (!cells.has(c)) cells.set(c, []); cells.get(c).push([x, z, (P.x[i + 1] - P.x[i]) / h, (P.z[i + 1] - P.z[i]) / h, id, kind, up(P, i, f), rough]); } } };
+for (let k = 0; k < N.tracks; k++) { const w = N.way[k]; if (N.sort[k] !== 3 && !N.shut[w] && !N.dead[k]) add(N.path(k), `lane ${k}`, N.kind[w >> 1], (P, i, f) => N.deck(w, P.r[i] + (P.r[i + 1] - P.r[i]) * f), false); }
+for (let m = 0; m < N.moves; m++) {
+  const a = N.start[m], b = N.out[m]; if (N.sort[a] === 3 || N.shut[N.way[a]] || N.shut[N.way[b]] || N.dead[b] || N.dead[a]) continue;
+  const p = N.path(a), from = N.deck(N.way[a], p.r[p.n - 1]), to = N.deck(N.way[b], N.path(b).r[0]);
+  add(N.curve(m), `turn ${m}`, N.kind[N.way[a] >> 1], (P, i, f) => (from !== null && to !== null ? from + ((to - from) * (P.s[i] + (P.s[i + 1] - P.s[i]) * f)) / P.len : from ?? to), from === null || to === null);
+}
+const height = (x, z, up, rough) => { const g = W.surface(x, z); if (up === null) return g.water ? 0 : g.y; const tol = rough ? 2.2 : 1.1; let top = !g.water && Math.abs(g.y - up) < tol ? g.y : -1e9; const take = (h) => { if (Math.abs(h - up) < tol && h > top) top = h; }; W.chunkAt(x, z)?.decks?.each(x, z, take); W.walks.each(x, z, take); return top > -1e8 ? top : rough && !g.water ? g.y : up; };
+
+// The tunnel to Belmont Harbor, the ramp in the trench, the two walkways over streets, Ashland and Elston Avenue, all crossings of the river, the railroad over North and Division.
+const ALWAYS = [[1161, -2041], [2178, 1940], [-3012, 1888], [995, -1566], [-1475, 352], [-1336, 244], [-2333, -895], [-565, 1022], [166, 2000], [-1535, -245], [-1482, -175], [-615, 1832], [44, 1820], [-2024, -563], [-2712, -1359], [-1185, 337], [-1155, 1033], [-867, 1839], [-1888, -848]].map(([x, z]) => key(x, z));
+const list = [...cells.keys()].filter((k) => process.env.SIM_ALL || ALWAYS.includes(k) || rnd() < 0.2).sort((a, b) => { const [i, j] = a.split(',').map(Number), [k, l] = b.split(',').map(Number); return i - k || (i % 2 ? l - j : j - l); });
+const wet = [], step = [], air = [], wall = [], low = []; let n = 0;
+for (const c of list) {
+  const [i, j] = c.split(',').map(Number), last = new Map(); await s.put((i + 0.5) * SIDE, (j + 0.5) * SIDE, 0, 30); s.run(0.1);
+  if (!W.inPlay((i + 0.5) * SIDE, (j + 0.5) * SIDE)) continue; // road works stand in the last lanes
+  for (const [x, z, ux, uz, id, kind, up, rough] of cells.get(c)) {
+    if (!W.isReady(x, z, 5) || !W.inPlay(x, z)) continue; n++;
+    const y = height(x, z, up, rough), was = last.get(id), at = `${id} at ${x.toFixed(0)}, ${z.toFixed(0)}`; last.set(id, [x, z, y]);
+    if (was && Math.hypot(x - was[0], z - was[1]) < 2.2 && Math.abs(y - was[2]) > 0.35) step.push(`${at} ${(y - was[2]).toFixed(2)} m`);
+    const f = W.floor(x, z, y + 0.6); if (f.kind === 'water') wet.push(at); else if (y - f.y > 0.25) air.push(`${at} ${(y - f.y).toFixed(2)} m`);
+    // Alleys are narrow: there a car keeps to the middle.
+    for (const o of kind < 4 ? [-0.8, 0, 0.8] : [0]) if (W.collision.blocked(x - uz * o, z + ux * o, y + 0.5, y + 1.6)) { wall.push(at); break; }
+    const h = W.ceiling(x, z, y + 1.2) - y; if (h < (kind < 4 ? 3.2 : 2.4)) low.push(`${at} ${h.toFixed(1)} m`);
+  }
+}
+const seeded = `(SIM_SEED=${seed})`;
+t.ok(n > 30000 && wet.length === 0, `${n} points in ${list.length} squares, all of them on a road ${seeded}${some(wet)}`);
+t.ok(step.length <= 2, `the road has no steps${some(step)}`); // a hairline where two pieces of the map meet can swallow a point
+t.ok(air.length <= 2, `nobody drives on air${some(air)}`);
+t.ok(!wall.length, `nothing solid stands in a lane${some(wall)}`);
+t.ok(!low.length, `a bus fits under everything on the streets, a car in the alleys${some(low)}`);
+
+// On foot and by eye through the tunnel under the Drive.
+{ const P = s.player, a = [1138, -2017.8], b = [1185, -2065.7]; await s.put(...a, 0); let under = 0; s.hold(['KeyW', 'ShiftLeft'], 20, () => { s.face(...b); if (W.ceiling(P.x, P.z, P.y + 1.8) - P.y < 4) under++; return Math.hypot(P.x - b[0], P.z - b[1]) < 1.5; }); t.ok(under > 300 && Math.hypot(P.x - b[0], P.z - b[1]) < 2 && P.y < 3.6, `one walks through the tunnel from the park to the harbor (${P.x.toFixed(0)}, ${P.z.toFixed(0)})`); }
+t.done();

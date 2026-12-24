@@ -62,7 +62,7 @@ export function buildFacades(p: Pack): FacadeGeo {
     const front = buildingColor(st, sd), side = sideColor(st, sd, front), back = side.map((v) => v * 0.88);
     const trim = st === STYLE.GREYSTONE ? [186, 181, 169] : [204, 194, 172];
     for (let q = bp0[b]; q < bp0[b + 1]; q++) {
-      const ground = q === bp0[b] || pz0[q] <= bgmed[b] + 40, roof = roofParams(a, q), top = roofColor(st, sd, !!roof);
+      const ground = pz0[q] <= bgmed[b] + (q === bp0[b] ? 200 : 40), roof = roofParams(a, q), top = roofColor(st, sd, !!roof);
       const lo = ground ? base : pz0[q] * 0.01, hi = pz1[q] * 0.01, canopy = st === STYLE.CANOPY, y0 = canopy ? hi - 0.5 : lo, o = ground ? g : lo;
       // Under a pitched roof the windows end at the lowest eave, or the roof would cut through them.
       const eave = roof ? eaveOf(a, q, roof) : hi;
@@ -151,7 +151,7 @@ export function buildFacades(p: Pack): FacadeGeo {
       };
       if (!roof) {
         cap(flat, hi, 1, top, ROOF, holes);
-        if (canopy) cap(flat, y0, -1, top.map((q) => q * 0.6), TRIM, holes);
+        if (canopy || !ground && q === bp0[b]) cap(flat, y0, -1, top.map((q) => q * 0.6), TRIM, holes);
         continue;
       }
       for (const { ring, n, tn, dn } of roofPlanes(holes.length ? flat.slice(0, holes[0] * 2) : flat, roof)) {

@@ -10,7 +10,7 @@ export function withHouses(p: Pack, size: number): Uint8Array | null {
   for (let b = 0; b < (bstyle?.length ?? 0); b++) {
     if (bstyle[b] === STYLE.CANOPY) continue;
     for (let q = bp0[b]; q < bp0[b + 1]; q++) {
-      if (q > bp0[b] && pz0[q] > bgmed[b] + 200) continue; // what hangs high over the ground leaves room below
+      if (pz0[q] > bgmed[b] + 200) continue; // what hangs high over the ground leaves room below
       const s = rv0[pr0[q]], e = rv0[pr0[q + 1]]; let lo = 1e9, hi = -1e9;
       for (let i = s; i < e; i++) { const z = mid + vxy[i * 2 + 1] * 0.01; if (z < lo) lo = z; if (z > hi) hi = z; }
       for (let j = Math.max(0, Math.ceil(lo * k - 0.5)), J = Math.min(N - 1, Math.floor(hi * k - 0.5)); j <= J; j++) {
