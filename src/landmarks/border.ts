@@ -11,7 +11,7 @@ import { Racket, talk, Waves, type Hand } from './border/life';
 import { close, OUT, point, survey, type Opening, type Side, type Stretch } from './border/line';
 import { Loose } from './border/loose';
 import { Zone, type Haul } from './border/parts';
-import { alley, fast, open, plan, rail, river, side, trail } from './border/zones';
+import { fast, open, plan, rail, river, side, trail } from './border/zones';
 import { Kit } from './exteriors/kit';
 import type { StreetLife } from './street/life';
 import type { Net } from './street/net';
@@ -68,7 +68,7 @@ function build(g: Game, st: Stretch, i: number, net: Net, loose: Loose, glow: Gl
   for (const o of st.list) {
     if (o.steep && !o.open) continue;
     const up = o.way === 'fast' || o.way === 'rail', Z = zone((o.s0 + o.s1) / 2, o.skew, up), half = (o.s1 - o.s0) / 2, m = o.i % 2 ? 1 : -1;
-    if (o.way === 'street') { if (o.open) open(Z, o, half, m, lanes(net, o, a, dir)); else side(Z, o, half, m); } else if (o.way === 'alley') alley(Z, o, half, m);
+    if (o.way === 'street') { if (o.open) open(Z, o, half, m, lanes(net, o, a, dir)); else side(Z, o, half, m); } else if (o.way === 'alley') side(Z, o, half, m);
     else if (o.way === 'fast') { if (half > 6) fast(Z, o, half, m, lanes(net, o, a, dir), GANTRY[o.i % GANTRY.length]); } else if (o.way === 'rail') rail(Z, o, half, !aloft(g, o)); else if (o.way === 'river') river(Z, o, half, m); else trail(Z, o, half, m);
   }
 

@@ -32,8 +32,11 @@ const t = suite('border'), s = await boot({ save: { xp: 1e6 } }), { game, garage
   let wet = 0, all = 0;
   sky?.traverse((o) => { const q = o.geometry?.getAttribute('position'), c = o.geometry?.getAttribute('cls'); if (!q || !c) return; for (let i = 0; i < q.count; i++) if (c.getX(i) === C.LAKE && q.getY(i) > 0.2) { all++; if (q.getX(i) > 2700 && W.past(q.getX(i), q.getZ(i))[0] < 100) wet++; } });
   t.ok(all > 3 && !wet, `the raised water of downtown begins outside the line (${wet} of ${all} corners inside)`);
-  const hit = (x, z) => { const q = W.collision.resolve(x, z, 0.2, 1, 0.5, 0); return !!(q.hx || q.hz); };
-  t.ok(hit(3300, 1899) && hit(3496.5, 1878) && !hit(3300, 1860) && !hit(3440, 1860), 'the breakwater and the harbor light are solid, the water beside them is not');
+  // Harbor walls are solid while somebody is near, and gone when not.
+  const hit = (x, z) => { const q = W.collision.resolve(x, z, 0.2, 1, 0.5, 0); return !!(q.hx || q.hz); }, far = hit(3300, 1899) || hit(3496.5, 1878);
+  await s.go(3400, 1850);
+  for (let i = 0; i < 200 && !hit(3300, 1899); i++) { s.frame(); await pause(5); }
+  t.ok(!far && hit(3300, 1899) && hit(3496.5, 1878) && !hit(3300, 1860) && !hit(3440, 1860), 'near them the breakwater and the harbor light are solid, the water beside them is not');
 }
 // ------------------------------------------------------- what stands there --
 {
@@ -44,7 +47,7 @@ const t = suite('border'), s = await boot({ save: { xp: 1e6 } }), { game, garage
   shut.forEach((o, i) => { const q = shut[i + 1]; if (q && (q.plan.name === o.plan.name || (q.plan.front === o.plan.front && q.plan.front))) near.push(`${o.name} and ${q.name}`); for (const r of shut.slice(i + 1)) if (r.plan.name === o.plan.name && Math.hypot(r.x - o.x, r.z - o.z) < 800) text.push(`${o.plan.name} at ${o.name} and ${r.name}`); });
   t.ok(!near.length, `no two neighbours look alike${near.length ? `, but ${near.join('; ')}` : ''}`);
   t.ok(!text.length, `nothing comes back within 800 m${text.length ? `, but ${text.join('; ')}` : ''}`);
-  const says = shut.map((o) => o.plan.text.join(' ')), twice = says.filter((q, i) => says.indexOf(q) !== i);
+  const nooks = openings.filter((o) => o.way === 'alley' && !o.steep), says = [...shut, ...nooks].map((o) => o.plan.text.join(' ')), twice = says.filter((q, i) => says.indexOf(q) !== i);
   t.ok(!twice.length && says.every((q) => !/!|undefined/.test(q)), `${says.length} signs, each with words of its own${twice.length ? `, but twice ${twice.join('; ')}` : ''}`);
   // Nobody drives into the works: every lane that leads out through a closed street is shut, and some still lead out.
   let open = 0, wrong = 0;
@@ -56,19 +59,20 @@ const t = suite('border'), s = await boot({ save: { xp: 1e6 } }), { game, garage
   const { openings } = game.border, bad = [], wide = [];
   for (const o of openings) {
     if (!o.plan) continue;
+    const who = o.name || `${o.way} ${o.i}`;
     const S = o.side, at = (u, d) => [S.x + S.ux * u + S.nx * (4 + d), S.z + S.uz * u + S.nz * (4 + d)];
-    if (!(await visit(s, o))) { bad.push(`${o.name} is not built`); continue; }
-    /** Does something `r` metres round get from 2 m before the row to 3 m behind it, stepping around whatever stands there? */
+    if (!(await visit(s, o))) { bad.push(`${who} is not built`); continue; }
+    /** Does something `r` metres round get from 2 m before the row to 3 m behind it, stepping around whatever stands there? What closes an alley is deeper. */
     const passes = (r) => {
-      const n = Math.ceil((o.s1 - o.s0 + 1) / 0.2), m = 25, ok = (i, j) => { const [x, z] = at(o.s0 - 0.5 + i * 0.2, -2 + j * 0.2), y = W.surface(x, z).y, q = W.collision.resolve(x, z, y, y + 1.7, r, 0.3); return !q.hx && !q.hz; }, seen = new Set(), go = [];
+      const n = Math.ceil((o.s1 - o.s0 + 1) / 0.2), m = o.way === 'alley' ? 37 : 25, ok = (i, j) => { const [x, z] = at(o.s0 - 0.5 + i * 0.2, -2 + j * 0.2), y = W.surface(x, z).y, q = W.collision.resolve(x, z, y, y + 1.7, r, 0.3); return !q.hx && !q.hz; }, seen = new Set(), go = [];
       for (let i = 0; i <= n; i++) if (ok(i, 0)) { seen.add(i); go.push([i, 0]); }
       while (go.length) { const [i, j] = go.pop(); if (j === m) return true; for (const [a, b] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) { const p = i + a, q = j + b, k = q * 1000 + p; if (p < 0 || p > n || q < 0 || seen.has(k)) continue; seen.add(k); if (ok(p, q)) go.push([p, q]); } }
       return false;
     };
-    if (!passes(0.36)) bad.push(`${o.name} (${o.plan.name}, ${o.plan.front})`);
-    if (passes(1.02)) wide.push(`${o.name} (${o.plan.front})`);
+    if (!passes(0.36)) bad.push(`${who} (${o.plan.name}, ${o.plan.front ?? 'no row'})`);
+    if (passes(1.02)) wide.push(`${who} (${o.plan.name}, ${o.plan.front ?? 'no row'})`);
   }
-  t.ok(!bad.length, `on foot one gets past every closed street${bad.length ? `, but not at ${bad.join('; ')}` : ''}`);
+  t.ok(!bad.length, `on foot one gets past every closed street and alley${bad.length ? `, but not at ${bad.join('; ')}` : ''}`);
   t.ok(!wide.length, `and a car past none${wide.length ? `, but at ${wide.join('; ')}` : ''}`);
 }
 // The sign says FLAGGER AHEAD, WAVE BACK.

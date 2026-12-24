@@ -31,12 +31,14 @@ export class Tilt {
  *  +z to their left, and everything behind the barricades has a negative x. Things are placed with `put` and drawn from there. */
 export class Zone {
   private at = [0, 0, 0, 0];
+  /** Moves everything sideways by this much. */
+  mid = 0;
   constructor(readonly k: Kit, readonly p: Place, readonly h: Haul, /** Sideways drift of the street for each metre outward. */ readonly skew = 0, /** Stands on what is highest there: a bridge or the tracks. */ private up = false) {}
   get S() { return this.k.S; }
   rnd(a = 0, b = 1) { return a + (b - a) * this.h.rnd(); }
   pick<T>(l: readonly T[]) { return l[Math.floor(this.h.rnd() * l.length)]; }
   /** Sideways position in the street at a depth. */
-  z(x: number, z: number) { return z + -x * this.skew; }
+  z(x: number, z: number) { return z + this.mid - x * this.skew; }
   under(x: number, z: number) { return this.low(x, this.z(x, z)); }
   private low(x: number, z: number) { if (!this.up) return this.p.under(x, z); const [X, , Z] = this.p.world(x, 0, z); return this.k.g.world.floor(X, Z, 1e4).y - this.p.y; }
   /** Set the drawing frame down on the ground, turned by `a`. */
@@ -52,6 +54,10 @@ export class Zone {
   home(x: number, y: number, z: number, a = 0) { this.at = [x, y, z, a]; this.p.frame(x, y, z, a); return this; }
   /** What the map has at a point: a class from `world/classes.ts`. */
   cls(x: number, z: number) { const [X, , Z] = this.out(x, z); return this.k.g.world.classAt(X, Z); }
+  /** The class of what one stands on there: on a bridge that of the bridge, not of the street below. */
+  top(x: number, z: number) { const [X, , Z] = this.out(x, z); return this.up ? this.k.g.world.floor(X, Z, 1e4).cls : this.k.g.world.classAt(X, Z); }
+  /** One surface for `l` metres each way along the street and `w` across: no wall in it, and no edge to hang over. */
+  even(x: number, z: number, l: number, w: number) { const y = this.under(x, z); return [-l, 0, l].every((a) => [-w, w].every((b) => Math.abs(this.under(x + a, z + b) - y) < 0.2 + l * 0.07)); }
   private out(x: number, z: number): [number, number, number] { const w = this.z(x, z); return this.p.world(x, this.low(x, w), w); }
 
   drum(x: number, z: number) { const [X, Y, Z] = this.out(x, z); this.h.bits.push({ kind: 1, x: X, y: Y, z: Z, a: this.rnd(0, 6) }); return this; }

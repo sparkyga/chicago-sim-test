@@ -2,13 +2,15 @@ import { M } from '../../game/art';
 import { C } from '../../world/classes';
 import type { Draw } from '../exteriors/kit';
 import * as A from './art';
-import { front, type Front } from './fronts';
+import { front, GAP, type Front } from './fronts';
 import { GATES, velvet } from './gates';
 import type { Opening } from './line';
 import { CONC, DARK, DIRT, FLASH, STEEL, TAR, WHITE, WOOD, YELLOW, type Zone } from './parts';
 
 /** What stands behind the row that closes a street. `h` is half its width, `m` is 1 or -1: which way round it is built. */
 type Design = (Z: Zone, h: number, m: number, i: number) => void;
+/** The same for an alley, with the words for its signs. */
+type Nook = (Z: Zone, h: number, m: number, i: number, words: string[][]) => void;
 
 const say = (o: Opening) => o.name || 'this street';
 const GOLD = 0xc9a24a;
@@ -164,42 +166,56 @@ export function plan(openings: Opening[]) {
     const D = STREETS[k], u = used.get(D.name) ?? 0; used.set(D.name, u + 1);
     const f = other(D.fronts, u, next); prev = f; o.plan = { name: D.name, text, front: f, build: (Z, w, m) => { D.build(Z, w, m, o.i); if (o.i % 3 === 0) rear(Z, w); } };
   });
+  // In an alley all of it stands to one side: a metre and a bit stays open on the other, as in the streets.
+  const kinds = Object.keys(ALLEYS);
+  openings.filter((o) => o.way === 'alley' && !o.steep).forEach((o, i) => { const name = nth(kinds, i), v = Math.floor(i / kinds.length), words = nth(A.ALLEY[name], v); o.plan = { name, text: words.flat(), front: null, build: (Z, h, m) => { Z.mid = (-m * GAP) / 2; ALLEYS[name](Z, h - GAP / 2, m, v, words); } }; });
 }
 /** Puts it there. */
 export function side(Z: Zone, o: Opening, h: number, m: number) { const p = o.plan; if (!p) return; if (p.front) front(Z, A.plate(p.text), h, m, p.front, 0, p.sign); p.build(Z, h, m); }
 
 // -------------------------------------------------------------- alleys --
 /** What people save their parking spots with after a snowfall, used as a road block. */
-const dibs: Design = (Z, h, m, i) => {
+const dibs: Nook = (Z, h, m, i, words) => {
   Z.kitchen(0, -h * 0.55, 0.2, nth([0xc9a26c, 0x8c4b38, 0xe0d9c6], i)); Z.kitchen(0.1, 0.1, -0.3, nth([0x8c4b38, 0x5f7f8f, 0xc9a26c], i)); const S = Z.put(0, -h * 0.2, 0.05).S; S.beam([0, 0.72, -0.9], [0, 0.72, 0.95], 0.05, 0xb9a06f);
   Z.chair(0, h * 0.55, 0.15, nth([0x3f8f7a, 0xc9573f, 0x3a5fa0], i)); Z.crate(-0.7, -h * 0.75); Z.crate(-0.75, -h * 0.72, 0xc9352f, 0.3);
   if (i % 2) { const T = Z.put(-0.8, h * 0.25, 0.1 * m).S; T.quad([-0.25, 0, 0.6], [-0.25, 0, -0.6], [0.1, 0.92, -0.6], [0.1, 0.92, 0.6], 0x9fb6c4, 0, true); T.beam([0.2, 0, 0.4], [0.05, 0.9, 0.4], 0.03, STEEL); } // an ironing board, folded
   else { const T = Z.put(-0.9, h * 0.3, 0.4 * m).S; T.box(0, 0.3, 0, 0.42, 0.6, 0.5, 0xe8e6de); T.box(0.22, 0.38, 0, 0.02, 0.3, 0.36, 0x26323a, M.GLASS); T.cyl(0, 0.1, 0.6, 1.25, 0.02, 0.02, 5, GOLD); T.cyl(0, 0.1, 1.2, 1.46, 0.2, 0.11, 9, 0xe6d3a2, 0, false); Z.bump(-0.22, 0.22, -0.25, 0.25, 0, 1); } // a television and a lamp
-  Z.sign(-1.6, 0, nth([A.card(['DIBS']), A.card(['DIBS', 'on the whole alley']), A.card(['I SHOVELED THIS', 'in January']), A.card(['DIBS', 'also in July'])], i), { w: 0.9, h: 0.55, y: 1.35 }); Z.barricade(-2.4, 0, h * 2 - 1, { lamps: 1 });
+  Z.sign(-1.6, 0, A.card(words[0]), { w: 0.9, h: 0.55, y: 1.35 }); Z.barricade(-2.4, 0, h * 2 - 0.1, { lamps: 1 });
 };
-const carts: Design = (Z, h, m) => {
-  const n = Math.max(3, Math.floor((h * 2 - 0.9) / 0.72)); for (let i = 0; i < n; i++) { const S = Z.put(-0.4 + 0.1 * (i % 2), (-h + 0.45 + i * 0.72) * m, Z.rnd(-0.15, 0.15)).S, k = i % 3 === 1 ? 0x2f63a8 : 0x26282b; S.box(0, 0.6, 0, 0.62, 1, 0.58, k); S.box(-0.03, 1.13, 0, 0.72, 0.07, 0.62, k); S.cylZ(-0.28, 0.12, 0, 0.12, 0.6, 8, 0x111111); Z.bump(-0.34, 0.34, -0.31, 0.31, 0, 1.6); }
-  Z.sign(-1.5, 0, A.plate(['ALLEY CLOSED', 'the carts are on a break']), { w: 1.3, h: 0.6, y: 1.65 }); Z.cone(0.5, -m * (h - 0.4)); Z.barricade(-3, 0, h * 2 - 1.2, { lamps: 2 });
+const carts: Nook = (Z, h, m, i, words) => {
+  const n = Math.max(3, Math.round((h * 2 - 0.2) / 0.72)); for (let e = 0; e < n; e++) {
+    const S = Z.put(-0.4 + 0.1 * (e % 2), (-h + 0.45 + e * 0.72) * m, Z.rnd(-0.15, 0.15)).S, k = (e + i) % 3 === 1 ? 0x2f63a8 : 0x26282b;
+    if (i % 2 && e === 1) { S.box(0.1, 0.33, 0, 1, 0.62, 0.58, k); S.box(-0.44, 0.33, 0, 0.07, 0.72, 0.62, k); S.cylZ(0.5, 0.08, 0, 0.12, 0.6, 8, 0x111111); Z.bump(-0.48, 0.62, -0.31, 0.31, 0, 1.2); continue; } // one that fell over
+    S.box(0, 0.6, 0, 0.62, 1, 0.58, k); S.box(-0.03, 1.13, 0, 0.72, 0.07, 0.62, k); S.cylZ(-0.28, 0.12, 0, 0.12, 0.6, 8, 0x111111); Z.bump(-0.34, 0.34, -0.31, 0.31, 0, 1.6);
+  }
+  Z.sign(-1.5, 0, A.plate(words[0]), { w: 1.3, h: 0.6, y: 1.65 }); Z.cone(0.5, -m * (h - 0.4)); Z.barricade(-3, 0, h * 2 - 0.1, { lamps: 2 });
 };
-const lane: Design = (Z, h, m, i) => { Z.barricade(0, m * -0.45, h * 2 - 1, { text: A.plate(nth([['ALLEY CLOSED', 'the other end too'], ['ALLEY CLOSED', 'ask the cat'], ['NO THRU ALLEY', 'nor any other'], ['ALLEY CLOSED', 'garages may stay']], i)) }); Z.heap(-5, m * (h - 1.1), 0.9); Z.plate(-3.4, 0, 2, 1.5); Z.compressor(-8.5, -m * (h - 0.9), 1.55); Z.man(-4.2, -m * (h - 0.8), Math.PI * 0.6 * m, 'lean'); Z.cone(-1.4, m * (h - 0.5)); Z.cone(-6.6, 0.2, true); };
-const mover: Design = (Z, h, m, i) => { const k = [0xe0b24a, 0x4f8f8a, 0xc9573f][i % 3], c = ['#e0b24a', '#4f8f8a', '#c9573f'][i % 3]; Z.truck(-5, m * Math.max(0, h - 1.75), Math.PI, { box: k, text: A.banner(['ALMOST THERE MOVING CO.', 'TWO SMALL MOVERS', 'IT WILL FIT, INC.'][i % 3], c, i % 3 ? '#f3f1ea' : '#3a2a20') }); Z.barricade(-0.2, -m * (h - 1.25), Math.min(1.5, h), { lamps: 1 }); Z.kitchen(-0.3, m * (h - 0.8), 0.5, 0x8c4b38); const S = Z.put(-0.6, m * 0.2, 0).S; S.box(0, 0.25, 0, 0.5, 0.5, 0.6, 0xc9a26c); S.box(0.05, 0.68, 0.05, 0.42, 0.36, 0.45, 0xb98d5c); Z.bump(-0.3, 0.3, -0.3, 0.3, 0, 0.86); };
-const couch: Design = (Z, h, m, i) => {
-  const S = Z.put(-0.3, m * -0.2, Z.rnd(-0.12, 0.12)).S, k = nth([0x7a5f3c, 0x7d4a55, 0x5a6f55], i), w = Math.min(2, h * 2 - 1.1); S.box(0, 0.26, 0, 0.86, 0.3, w, k, M.FABRIC); S.box(-0.36, 0.62, 0, 0.24, 0.6, w, k, M.FABRIC); for (const s of [1, -1]) { S.box(0.02, 0.44, s * (w / 2 - 0.1), 0.84, 0.36, 0.22, k, M.FABRIC); S.box(0.08, 0.46, s * w * 0.21, 0.62, 0.14, w * 0.38, 0xb79f77, M.FABRIC); } Z.bump(-0.5, 0.45, -w / 2, w / 2, 0, 0.75);
-  Z.put(-0.3, 0).S.box(0.16, 0.94, m * -0.2, 0.02, 0.32, 0.52, 0xc9a26c); Z.face(0.5, 0.3, A.card([nth(['FREE', 'FREE-ISH', 'STILL FREE'], i)], '#efe6cf'), 0.175, 0.94, m * -0.2, 0, { px: 120 });
-  { const L = Z.put(-0.9, m * (h - 0.7)).S; L.cyl(0, 0, 0, 0.04, 0.15, 0.14, 9, DARK); L.cyl(0, 0, 0.04, 1.5, 0.018, 0.018, 5, GOLD); L.cyl(0, 0, 1.42, 1.72, 0.23, 0.13, 10, 0xe6d3a2, M.LAMP, false); }
-  Z.barricade(-2.3, 0, h * 2 - 1, { text: A.plate(['ALLEY CLOSED', 'couch included']), lamps: 1 }); Z.crate(-0.4, -m * (h - 0.4), 0xc9352f); if (i % 2) Z.man(-3.8, m * 0.4, 0, 'phone');
+const lane: Nook = (Z, h, m, i, words) => { Z.barricade(0, 0, h * 2 - 0.1, { text: A.plate(words[0]) }); Z.heap(-5, m * (h - 1.1), 0.9); Z.plate(-3.4, 0, 2, 1.5); if (i % 3 === 1) Z.toilet(-8.2, -m * (h - 0.8), -m * 1.4); else if (i % 3) Z.spool(-7.8, -m * (h - 0.9), 0.7); else Z.compressor(-8.5, -m * (h - 0.9), 1.55); Z.man(-4.2, -m * (h - 0.8), Math.PI * 0.6 * m, 'lean'); Z.cone(-1.4, m * (h - 0.5)); Z.cone(-6.6, 0.2, true); };
+/** A removal van backed up to the street, open and full to the roof. */
+const mover: Nook = (Z, h, m, i, words) => {
+  const k = nth([0xe0b24a, 0x4f8f8a, 0xc9573f, 0x6a5a8c], i), c = nth(['#e0b24a', '#4f8f8a', '#c9573f', '#6a5a8c'], i), z = m * Math.max(0, h - 1.3), box = [0xc9a26c, 0xb98d5c, 0xd3b283], w = Math.min(1.5, h);
+  Z.truck(-6.6, z, Math.PI / 2, { box: k }); const S = Z.put(-3.18, z).S;
+  S.box(0, 1.83, 0, 0.04, 1.96, 2.1, 0x211f1c); Z.face(2.2, 0.38, A.banner(words[0][0], c, i % 4 ? '#f3f1ea' : '#3a2a20'), 0.03, 3.03, 0);
+  for (let r = 0; r < 3; r++) for (let e = 0; e < 3; e++) if (r * 3 + e !== 7) S.box(0.08, 1.12 + r * 0.56, -0.66 + e * 0.66, 0.16 + Z.rnd(0, 0.1), 0.48 + Z.rnd(-0.06, 0.03), 0.56 + Z.rnd(-0.06, 0.04), Z.pick(box)); S.ball(0.1, 2.35, 0, 0.12, 0.22, 0.24, 8, 0x4f8a4a); // a plant came along
+  S.quad([0.04, 0.84, m * 0.15 + 0.35], [1.6, 0.04, m * 0.15 + 0.35], [1.6, 0.04, m * 0.15 - 0.35], [0.04, 0.84, m * 0.15 - 0.35], 0xaeb2b5, 0, true); Z.bump(0, 1.1, m * 0.15 - 0.35, m * 0.15 + 0.35, 0, 0.55);
+  Z.barricade(-0.2, -m * (h - w / 2 - 0.05), w, { lamps: 1 }); Z.kitchen(-0.5, m * (h - 0.5), 0.5 * m, 0x8c4b38); { const S = Z.put(-0.9, m * (h - 1.15), 0.15).S; S.box(0, 0.25, 0, 0.5, 0.5, 0.6, 0xc9a26c); S.box(0.03, 0.68, 0.05, 0.42, 0.36, 0.45, 0xb98d5c); Z.bump(-0.27, 0.27, -0.32, 0.32, 0, 0.86); } if (i % 2) Z.man(-2.6, -m * (h - 0.4), 0.3 * m, 'lean', { folk: person(Z, 0x3f5f86) });
 };
-const sale: Design = (Z, h, m, i) => {
+const couch: Nook = (Z, h, m, i, words) => {
+  const S = Z.put(0.4, m * -0.2, Z.rnd(-0.12, 0.12)).S, k = nth([0x7a5f3c, 0x7d4a55, 0x5a6f55, 0x46607f], i), w = Math.min(2, h * 2 - 0.55); S.box(0, 0.26, 0, 0.86, 0.3, w, k, M.FABRIC); S.box(-0.36, 0.62, 0, 0.24, 0.6, w, k, M.FABRIC); for (const s of [1, -1]) { S.box(0.02, 0.44, s * (w / 2 - 0.1), 0.84, 0.36, 0.22, k, M.FABRIC); S.box(0.08, 0.46, s * w * 0.21, 0.62, 0.14, w * 0.38, 0xb79f77, M.FABRIC); } Z.bump(-0.5, 0.45, -w / 2, w / 2, 0, 0.75);
+  Z.put(0.4, 0).S.box(0.16, 0.94, m * -0.2, 0.02, 0.32, 0.52, 0xc9a26c); Z.face(0.5, 0.3, A.card(words[1], '#efe6cf'), 0.175, 0.94, m * -0.2, 0, { px: 120 });
+  { const L = Z.put(-0.1, m * (h - 0.15)).S; L.cyl(0, 0, 0, 0.04, 0.15, 0.14, 9, DARK); L.cyl(0, 0, 0.04, 1.5, 0.018, 0.018, 5, GOLD); L.cyl(0, 0, 1.42, 1.72, 0.23, 0.13, 10, 0xe6d3a2, M.LAMP, false); }
+  Z.barricade(-0.9, 0, h * 2 - 0.1, { text: A.plate(words[0]), lamps: 1 }); Z.crate(0.5, -m * (h - 0.15), 0xc9352f); if (i % 2) Z.man(-2.5, m * 0.4, 0, 'phone');
+};
+const sale: Nook = (Z, h, m, i, words) => {
   Z.table(-0.5, m * -0.3, Math.PI / 2 * 0); { const S = Z.put(-0.5, m * -0.3).S; S.box(0, 0.88, -0.6, 0.2, 0.22, 0.3, 0x5f7f8f); S.ball(0, 0.92, -0.15, 0.13, 0.13, 0.13, 8, 0x3f7fa8); S.cyl(0, 0.25, 0.77, 1.02, 0.05, 0.09, 8, 0xc9573f); S.box(0.05, 0.79, 0.62, 0.3, 0.06, 0.24, 0x8c4b38); S.box(0.03, 0.85, 0.62, 0.28, 0.06, 0.22, 0x2f5b43); }
-  Z.sign(-1.8, m * (h - 0.8), A.card(nth([['GARAGE SALE', 'garage not included'], ['YARD SALE', 'yard stays'], ['ALLEY SALE', 'as seen']], i)), { w: 1, h: 0.6, y: 1.5 }); Z.chair(-2.1, -m * 0.5, 0.1); Z.man(-2.13, -m * 0.5, 0.1, 'sit', { folk: person(Z, 0x8c5a7a), solid: false }); Z.kitchen(-1.7, -m * (h - 0.5), 0.6); Z.crate(0.3, m * (h - 0.6), 0x3f8f62); { const S = Z.put(-1.2, m * (h - 0.4), 0.3).S; for (const y of [0.3, 0.8, 1.3]) S.box(0, y, 0, 0.3, 0.03, 0.5, 0x9b744a); for (const s of [1, -1]) S.box(0, 0.7, s * 0.25, 0.3, 1.4, 0.03, 0x9b744a); for (let k = 0; k < 7; k++) S.box(0, 0.45 + (k % 2) * 0.5, -0.18 + (k % 4) * 0.1, 0.18, 0.24, 0.05, [0xc9352f, 0x2f64a6, 0x3f8f62, 0xe0b24a][k % 4]); Z.bump(-0.15, 0.15, -0.26, 0.26, 0, 1.4); }
-  Z.barricade(-3.4, 0, h * 2 - 1.1, { lamps: 1 });
+  Z.sign(-1.8, m * (h - 0.8), A.card(words[0]), { w: 1, h: 0.6, y: 1.5 }); Z.chair(-2.1, -m * 0.5, 0.1); Z.man(-2.13, -m * 0.5, 0.1, 'sit', { folk: person(Z, nth([0x8c5a7a, 0x3f6f8a, 0xb5743a, 0x5a7a4a], i)), solid: false }); Z.kitchen(-1.7, -m * (h - 0.5), 0.6); Z.crate(0.3, m * (h - 0.6), 0x3f8f62); { const S = Z.put(-1.2, m * (h - 0.4), 0.3).S; for (const y of [0.3, 0.8, 1.3]) S.box(0, y, 0, 0.3, 0.03, 0.5, 0x9b744a); for (const s of [1, -1]) S.box(0, 0.7, s * 0.25, 0.3, 1.4, 0.03, 0x9b744a); for (let k = 0; k < 7; k++) S.box(0, 0.45 + (k % 2) * 0.5, -0.18 + (k % 4) * 0.1, 0.18, 0.24, 0.05, [0xc9352f, 0x2f64a6, 0x3f8f62, 0xe0b24a][k % 4]); Z.bump(-0.15, 0.15, -0.26, 0.26, 0, 1.4); }
+  Z.barricade(-3.4, 0, h * 2 - 0.1, { lamps: 1 });
 };
-const hoop: Design = (Z, h, m, i) => {
+const hoop: Nook = (Z, h, m, i, words) => {
   const S = Z.put(-1.8, 0).S; S.box(-0.3, 0.14, 0, 1, 0.28, 0.8, 0x26282b); S.beam([-0.3, 0.2, 0], [0, 3.1, 0], 0.11, DARK); S.box(0.1, 3.35, 0, 0.05, 1.05, 1.7, 0xf3f1ea); for (const [y, w, t, z] of [[3.36, 0.6, 0.05, 0], [2.96, 0.6, 0.05, 0]]) S.box(0.13, y, z, 0.012, t, w, 0xe0572a); for (const s of [1, -1]) S.box(0.13, 3.16, s * 0.28, 0.012, 0.45, 0.05, 0xe0572a); S.tube(Array.from({ length: 13 }, (_, k) => [0.38 + 0.23 * Math.cos((k / 12) * Math.PI * 2), 3.02, 0.23 * Math.sin((k / 12) * Math.PI * 2)]), Array(13).fill(0.018), 5, 0xe0572a, 0, false); for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; S.beam([0.38 + 0.22 * Math.cos(a), 3.01, 0.22 * Math.sin(a)], [0.38 + 0.13 * Math.cos(a + 0.5), 2.62, 0.13 * Math.sin(a + 0.5)], 0.012, WHITE); } Z.bump(-0.8, 0.2, -0.4, 0.4, 0, 0.4);
-  { const B = Z.put(-0.4, m * 0.7).S; B.ball(0, 0.12, 0, 0.12, 0.12, 0.12, 9, 0xc9642a); } Z.easel(0.3, -m * (h - 0.6), A.card(nth([['HOME GAME', 'alley closed'], ['GAME DELAYED', 'by dinner']], i), '#efe6cf'), { w: 0.75, h: 0.95 }); Z.man(-3.4, m * 0.5, 0, i % 2 ? 'lean' : 'phone', { folk: person(Z, 0xc9573f) }); Z.barricade(-4.6, 0, h * 2 - 1, { lamps: 2, text: A.plate(['ALLEY CLOSED', 'out of bounds']) }); Z.cooler(-2.6, m * (h - 0.6), 0.2);
+  { const B = Z.put(-0.4, m * 0.7).S; B.ball(0, 0.12, 0, 0.12, 0.12, 0.12, 9, 0xc9642a); } Z.easel(1, -m * (h - 0.6), A.card(words[1], '#efe6cf'), { w: 0.75, h: 0.95 }); Z.man(-3.4, m * 0.5, 0, i % 2 ? 'lean' : 'phone', { folk: person(Z, 0xc9573f) }); Z.barricade(-0.1, 0, h * 2 - 0.1, { low: true }); Z.barricade(-4.6, 0, h * 2 - 0.1, { lamps: 2, text: A.plate(words[0]) }); Z.cooler(-2.6, m * (h - 0.6), 0.2);
 };
-const ALLEYS: Design[] = [dibs, lane, couch, carts, hoop, mover, sale];
-export const alley = (Z: Zone, o: Opening, h: number, m: number) => nth(ALLEYS, o.i)(Z, h, m, Math.floor(o.i / ALLEYS.length));
+const ALLEYS: Record<string, Nook> = { dibs, lane, couch, carts, hoop, mover, sale };
 
 // ----------------------------------------------------------- wide streets --
 /** A wide street without a story of its own: the full set, with the board that explains it all. `v` counts them. */
@@ -231,9 +247,9 @@ export function open(Z: Zone, o: Opening, h: number, m: number, free: (x: number
 }
 /** Express lanes and the Drive: always open, always under construction. */
 export function fast(Z: Zone, o: Opening, h: number, m: number, free: (x: number, z: number, r: number) => boolean, words: string[]) {
-  const paved = (x: number, z: number) => { const c = Z.cls(x, z); return c === C.HIGHWAY || c === C.STREET || c === C.PAVED || c === C.PAINT_WHITE; };
+  const paved = (x: number, z: number, l: number, w: number) => { const c = Z.top(x, z); return (c === C.HIGHWAY || c === C.STREET || c === C.PAVED || c === C.PAINT_WHITE) && Z.even(x, z, l, w); };
   // Along the shoulder, on its pavement: the outermost place that is no lane.
-  for (const s of [1, -1]) for (let x = 0; x > -46; x -= 4) for (let u = h + 0.5; u > h - 5; u -= 0.7) if (paved(x, s * u) && free(x, s * u, 1.45)) { Z.drum(x, s * u); break; }
+  for (const s of [1, -1]) for (let x = 0; x > -46; x -= 4) for (let u = h + 0.5; u > h - 5; u -= 0.7) if (paved(x, s * u, 0.5, 0.7) && free(x, s * u, 1.45)) { Z.drum(x, s * u); break; }
   for (let x = -2; x > -40; x -= 5) if (free(x, 0, 1.6)) Z.drum(x, 0);
   // A gantry over all lanes, on legs beside them.
   const leg = (s: number) => [h + 0.6, h + 1.4, h + 2.4, h + 3.4].find((z) => free(-6, s * z, 1.5)) ?? h + 3.4, z1 = leg(1), z0 = -leg(-1), y = Math.max(Z.under(-6, 0), Z.under(-6, z1), Z.under(-6, z0)) + 6.4, S = Z.k.S;
@@ -243,7 +259,7 @@ export function fast(Z: Zone, o: Opening, h: number, m: number, free: (x: number
   const mid = (a + b) / 2, w = Math.min(9, (b - a) * 0.5); S.box(-5.5, y + 0.45, mid, 0.25, 2.1, w, DARK); Z.p.board(w - 0.3, 1.9, A.message(words), -5.36, y + 0.45, mid, { px: 56 }); Z.home(-5.4, y + 1.75, mid);
   for (const e of [-1, 1]) Z.lamp(0, 0, e * w * 0.45, 0.14);
   // A truck with an arrow on its back and a cushion behind that, on the shoulder if there is one.
-  for (const s of [m, -m]) { let z = 0; for (let u = h + 0.4; u > h - 6 && !z; u -= 0.4) if ([-16, -19, -22, -25].every((x) => paved(x, s * u) && free(x, s * u, 2.35))) z = s * u; if (!z) continue; Z.truck(-22, z, Math.PI / 2, { color: 0xd8702a, box: 0xd8702a }); const T = Z.put(-18.1, z).S; T.box(0.5, 0.75, 0, 1.1, 0.9, 2.2, 0xf0c02c, M.CORRUGATED); T.box(0.1, 3.7, 0, 0.12, 1.15, 2.3, 0x1c1d1f); T.box(0, 3, 0, 0.1, 0.6, 0.1, STEEL); const dot = (u: number, v: number) => T.box(0.18, 3.7 + v, u * s, 0.05, 0.13, 0.13, 0xffa51f, FLASH); for (let i = -4; i <= 4; i++) dot(i * 0.2, 0); for (const [u, v] of [[0.62, 0.17], [0.62, -0.17], [0.44, 0.33], [0.44, -0.33]]) dot(u, v); Z.shine(0.2, 3.7, 0, 2.2); Z.bump(-0.1, 1.1, -1.1, 1.1, 0, 1.3); break; }
+  for (const s of [m, -m]) { let z = 0; for (let u = h + 0.4; u > h - 6 && !z; u -= 0.4) if ([-16, -19, -22, -25].every((x) => paved(x, s * u, 1.2, 1.7) && free(x, s * u, 2.35))) z = s * u; if (!z) continue; Z.truck(-22, z, Math.PI / 2, { color: 0xd8702a, box: 0xd8702a }); const T = Z.put(-18.1, z).S; T.box(0.5, 0.75, 0, 1.1, 0.9, 2.2, 0xf0c02c, M.CORRUGATED); T.box(0.1, 3.7, 0, 0.12, 1.15, 2.3, 0x1c1d1f); T.box(0, 3, 0, 0.1, 0.6, 0.1, STEEL); const dot = (u: number, v: number) => T.box(0.18, 3.7 + v, u * s, 0.05, 0.13, 0.13, 0xffa51f, FLASH); for (let i = -4; i <= 4; i++) dot(i * 0.2, 0); for (const [u, v] of [[0.62, 0.17], [0.62, -0.17], [0.44, 0.33], [0.44, -0.33]]) dot(u, v); Z.shine(0.2, 3.7, 0, 2.2); Z.bump(-0.1, 1.1, -1.1, 1.1, 0, 1.3); break; }
   void o;
 }
 /** Tracks: trains run through, slowly, past a sign that has been there for a while. */

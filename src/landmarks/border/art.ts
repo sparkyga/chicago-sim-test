@@ -113,6 +113,16 @@ const LOCAL: Record<string, string[]> = {
 export const closed = (name: string, end: number, i: number) => { const l = LOCAL[name]?.[end]; return l ? [`${name.toUpperCase()} CLOSED`, ...wrap(l)] : CLOSED[i % CLOSED.length]; };
 /** Break a long line at the space nearest to its middle, or nobody could read it from the curb. */
 const wrap = (t: string) => { if (t.length < 18) return [t]; const at = [...t].map((c, i) => (c === ' ' ? i : -1)).filter((i) => i > 0).sort((a, b) => Math.abs(a - t.length / 2) - Math.abs(b - t.length / 2))[0]; return at ? [t.slice(0, at), t.slice(at + 1)] : [t]; };
+/** What the alleys say, by what stands in them: the sign, and a second one where there are two. As many as the map has alleys of the kind. */
+export const ALLEY: Record<string, string[][][]> = {
+  dibs: [[['DIBS']], [['DIBS', 'on the whole alley']], [['I SHOVELED THIS', 'in January']], [['DIBS', 'also in July']], [['TAKEN', 'since the big snow']]],
+  lane: [[['ALLEY CLOSED', 'the other end too']], [['ALLEY CLOSED', 'ask the cat']], [['NO THRU ALLEY', 'nor any other']], [['ALLEY CLOSED', 'garages may stay']], [['ALLEY CLOSED', 'the rats were told']]],
+  couch: [[['ALLEY CLOSED', 'couch included'], ['FREE']], [['ALLEY CLOSED', 'please be seated'], ['FREE-ISH']], [['ALLEY CLOSED', 'it did not fit upstairs'], ['STILL FREE']], [['ALLEY CLOSED', 'third one this week'], ['FREE TOO']]],
+  carts: [[['ALLEY CLOSED', 'the carts are on a break']], [['ALLEY CLOSED', 'pickup was yesterday']], [['CARTS ONLY', 'no mixed materials']], [['ALLEY CLOSED', 'the blue ones go first']]],
+  hoop: [[['ALLEY CLOSED', 'out of bounds'], ['HOME GAME', 'alley closed']], [['ALLEY CLOSED', 'the game goes to 21'], ['GAME DELAYED', 'by dinner']], [['NO CARS', 'in the paint'], ['WE GOT NEXT', 'since May']], [['ALLEY CLOSED', 'call your own fouls'], ['THE SCORE', 'is disputed']]],
+  mover: [[['ALMOST THERE MOVING CO.']], [['TWO SMALL MOVERS']], [['IT WILL FIT, INC.']], [['WRONG FLOOR MOVERS']]],
+  sale: [[['GARAGE SALE', 'garage not included']], [['YARD SALE', 'yard stays']], [['ALLEY SALE', 'as seen']], [['MOVING SALE', 'we changed our minds']]],
+};
 /** Beside the works. Both sides of a street are always closed, and never with the same words. */
 export const WALKS: string[][] = [
   ['SIDEWALK CLOSED', 'use other side'], ['SIDEWALK CLOSED', 'use other side', '*it says the same there'], ['SIDEWALK CLOSED', 'use this side later'], ['NO SIDEWALK', 'walk elsewhere'], ['SIDEWALK CLOSED', 'cross here', 'then cross back'], ['SIDEWALK RESTS', 'please tiptoe'], ['SIDEWALK CLOSED', 'as discussed'],

@@ -39,7 +39,7 @@ export class Racket {
     this.wait = 1.5;
     if (g.inside) return;
     let best: Opening | null = null, bd = range;
-    for (const o of this.openings) { if (!o.plan) continue; const d = Math.hypot(o.x + o.side.nx * 9 - P.x, o.z + o.side.nz * 9 - P.z); if (d < bd) { bd = d; best = o; } }
+    for (const o of this.openings) { if (!o.plan || o.way === 'alley') continue; const d = Math.hypot(o.x + o.side.nx * 9 - P.x, o.z + o.side.nz * 9 - P.z); if (d < bd) { bd = d; best = o; } }
     if (!best) return;
     const n = best.plan!.name, L = audio.near(best.x + best.side.nx * 9, best.z + best.side.nz * 9, range), clang = (at: number, l: number) => { audio.tone(1240 + rnd() * 500, 0.05 * l, 0.35, 'triangle', at); audio.tone(2900 + rnd() * 600, 0.02 * l, 0.22, 'sine', at); audio.hiss(2400, 1.2, 0.05 * l, 0.03, at); };
     this.wait = 4 + rnd() * 9;
