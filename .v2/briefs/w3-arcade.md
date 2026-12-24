@@ -1,6 +1,5 @@
 # Builder "arcade": two small games with one button or four
 
-**Owner's wish, in our words:** more fun things to do, spread across the map.
 
 A game of snake on the windows of a tower, against somebody who cannot sleep, and a jump rope that teaches the street numbers. Start after `.v2/briefs/w3-kit.md`; the rope also after the new bodies and `acting`.
 Read `.v2/README.md`, `docs/building.md`, `.v2/briefs/w3-kit.md`, `src/ui/card.ts`, `src/game/games.ts`, `src/landmarks/musicbox/show.ts` (lens), `src/render/people.ts`, `fromGrid` and `toGrid` of `hud`.

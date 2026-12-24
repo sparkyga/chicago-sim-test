@@ -2,7 +2,9 @@
 // way there is, left and thrown out of. Afterwards the player can walk, the picture is as before, and nothing stays behind.
 //   SIM_ONLY=bags node tests/sim/run.mjs tinker      for the ones whose name has this in it
 import { boot, dice, suite, pause } from './boot.mjs';
+import { NINTH } from '../../src/landmarks/lawn/ninth';
 import { PILES } from '../../src/landmarks/lawn/piles';
+import { RANGE } from '../../src/landmarks/lawn/range';
 import { PLACES as COURTS } from '../../src/landmarks/volley/court';
 
 const t = suite('tinker'), s = await boot({ settings: { life: 0 }, save: { xp: 1e5, door: true, counts: {} } }), { game, garage: G, input: I, player: P, world: W, stage, store } = s, rnd = dice(7);
@@ -23,7 +25,9 @@ const THINGS = [
   ['Sit down', 500.4, -1123.51, 7.51],
   ['Order', 515.8, -1127.91, 7.61],
   ['Take a boat out', 1292.6, -2405.6, 3.05],
-  ['Hit ten balls', 1230.2, -1568.2, 3.06],
+  ['Long drive', 1230.2, -1568.2, 3.25],
+  ['Ten balls at the flags', ...RANGE.out(RANGE.bays[12], RANGE.tee - 0.4, -0.35), RANGE.deck],
+  ['The ninth', ...NINTH.from],
   ['Take a putter', 1247.4, -1538.4, 3.37],
   ['Play hole #', 1247.4, -1534, 3.39],
   ['Ride the deer', 1453.6, -169.2, 7.3],

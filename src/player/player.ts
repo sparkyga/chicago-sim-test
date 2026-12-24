@@ -3,8 +3,8 @@ import type { Floor, World } from '../world/world';
 
 export const RADIUS = 0.34, HEIGHT = 1.8, EYE = 1.66;
 /** Size of the player's own body in first person: the eyes of the figure are lower than the camera. */
-export const OWN = 1.045;
-const WALK = 3.6, RUN = 9, SWIM = 2.4, GRAVITY = 20, JUMP = 6.6, STEP = 0.55, CLIMB_OUT = 2.6;
+export const OWN = 1.045, WALK = 3.6;
+const RUN = 9, SWIM = 2.4, GRAVITY = 20, JUMP = 6.6, STEP = 0.55, CLIMB_OUT = 2.6;
 
 /** A walking person: vertical cylinder against walls, floors underfoot. */
 export class Player {
@@ -15,6 +15,8 @@ export class Player {
   swimming = false;
   autoRun = false;
   running = false;
+  /** How fast one walks: some ways to walk are slower. */
+  pace = WALK;
   /** What is underfoot. */
   on: Floor = { y: 0, cls: 0, kind: 'ground', prism: null };
   /** Smoothed eye height, so kerbs do not jolt the view. In the air it goes along with the body, or the neck would pass the camera at every take-off. */
@@ -48,7 +50,7 @@ export class Player {
     const turn = (input.held('ArrowLeft') ? 1 : 0) - (input.held('ArrowRight') ? 1 : 0);
     this.yaw += turn * 1.9 * dt;
     this.running = input.held('ShiftLeft', 'ShiftRight');
-    const speed = this.swimming ? SWIM : this.running ? RUN : WALK;
+    const speed = this.swimming ? SWIM : this.running ? RUN : this.pace;
     const l = Math.max(1, Math.hypot(f, r));
     const sin = Math.sin(this.yaw), cos = Math.cos(this.yaw);
     const wx = ((-sin * f + cos * r) / l) * speed, wz = ((-cos * f - sin * r) / l) * speed;

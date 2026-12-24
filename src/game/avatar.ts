@@ -29,7 +29,7 @@ export interface Extra {
   /** What they stand on, if that moves as a whole, such as a train: its place and turn. The feet go along with it. */
   on?: { x: number; y: number; z: number; a: number } | null;
   /** A gesture of the upper body on top of walking, and the time in it when it begins. */
-  over?: { motion: Motion; t: number } | null;
+  over?: { motion: Motion; t: number; fade?: number } | null;
   /** Metres down to the ground, for somebody who flies. */
   high?: number;
 }
@@ -118,7 +118,7 @@ export class Avatar {
     if (gait === 'ride' && m) {
       this.turnTo(m.motion);
       m.motion.sample(m.t, b); b.solve();
-      const c = m.motion.grips; this.free(); p.grip = this.both; this.both[0] = m.grip ?? c?.[0] ?? 0.35; this.both[1] = m.grip ?? c?.[1] ?? 0.35;
+      const c = m.motion.grips; this.free(); p.grip = this.both; this.both[0] = m.grip ?? c?.[0] ?? 0.35; this.both[1] = m.grip ?? c?.[1] ?? 0.35; p.point = m.motion.points && this.aimed(m.motion.points);
     } else if (gait === 'ride') {
       const q = extra.pose!;
       if (extra.steady) { if (this.doing !== 'steady') { if (this.doing) this.change(extra.steady === true ? 0.2 : extra.steady); this.doing = 'steady'; } ease(p, q, 1); this.posed(); return; }
@@ -142,6 +142,8 @@ export class Avatar {
     this.blended(dt); this.display(dt);
   }
   private both: [number, number] = [0.35, 0.35]; private step = 0;
+  private ends: [number, number] = [0, 0];
+  private aimed(p: readonly [number, number]) { this.ends[0] = p[0]; this.ends[1] = p[1]; return this.ends; }
   /** Nothing in the hands and nothing to point at, until somebody says so. */
   private free() { const p = this.now; for (const i of [0, 1] as const) { p.bend![i] = p.bar![i] = p.palm![i] = p.tips![i] = null; } p.grip = p.point = p.thumb = p.hold = undefined; p.seat = false; }
 
@@ -173,8 +175,8 @@ export class Avatar {
     if (extra.look === undefined && extra.face === undefined) g.look = null; else { g.look = this.sight; this.sight.pitch = -(extra.look ?? 0); this.sight.yaw = extra.face ?? 0; }
     if (landed) { g.ground = false; g.vy = min(-1.5, this.vyWas); m.update(1e-4); g.vy = 0; this.change(0.2); } // down from the air with the jetpack: knees give in
     this.vyWas = g.vy; g.ground = !air;
-    const over = extra.over?.motion ?? null;
-    if (over !== this.gesture) { if (over) m.play(over, { upper: true, from: extra.over!.t, fade: 0.16, out: 0.25 }); else m.stop(0.25); this.gesture = over; }
+    const over = extra.over ?? null;
+    if (over !== this.gesture) { if (over) m.play(over.motion, { upper: true, from: over.t, fade: over.fade ?? 0.16, out: 0.35 }); else m.stop(0.3); this.gesture = over; }
     m.update(dt);
     this.body.copy(m.body);
     if (!l && this.laden) { this.laden = 0; this.kept = 1; }
@@ -186,9 +188,11 @@ export class Avatar {
       this.body.solve();
     }
     this.grown = max(0, this.grown - dt / 0.12);
-    if (this.gesture) { this.now.grip = this.both; this.both[0] = this.gesture.grips?.[0] ?? 0.14; this.both[1] = this.gesture.grips?.[1] ?? 0.14; } else if (m.running) { this.now.grip = this.both; this.both[0] = this.held ? 0.85 : 0.72; this.both[1] = 0.72; } // loose fists
+    const G = this.gesture?.motion; // it has its own hands; whoever runs makes loose fists
+    if (G || m.running) { this.now.grip = this.both; for (const i of [0, 1] as const) this.both[i] = !i && this.held ? 0.85 : G ? G.grips?.[i] ?? 0.3 : 0.72; }
+    if (G?.points) this.now.point = this.aimed(G.points);
   }
-  private sight = { yaw: 0, pitch: 0 }; private gesture: Motion | null = null;
+  private sight = { yaw: 0, pitch: 0 }; private gesture: NonNullable<Extra['over']> | null = null;
 
   /** Hands around whatever is carried. */
   private laden = 0;

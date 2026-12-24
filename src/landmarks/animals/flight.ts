@@ -105,7 +105,7 @@ export function circuit(land: Land, a: Spot, to: Spot, o: { speed: number; away:
 /** A short hop in a low arc. */
 export function flutter(land: Land, a: Spot, b: Spot, speed: number, wide: number): Route | null {
   const d = Math.hypot(b.x - a.x, b.z - a.z), h = clamp(0.7 + d * 0.11, 0.8, 3.4), at = (f: number, up: number): V3 => [lerp(a.x, b.x, f), lerp(a.y, b.y, f) + up, lerp(a.z, b.z, f)];
-  const R = new Route([at(0, 0), at(0.12, h * 0.55), at(0.4, h), at(0.75, h * 0.7), at(0.93, h * 0.2), at(1, 0)], speed, true, 0.45);
+  const R = new Route([at(0, 0), at(0.12, h * 0.55), at(0.4, h), at(0.75, h * 0.7), at(0.93, Math.max(0.27, h * 0.2)), at(1, 0)], speed, true, 0.45); // the last bit straight down, or a short way would count as blocked by the ground
   return R.open(land, 0.3, wide, 0) || R.open(land, 0.3, wide * 0.4, -0.8) ? R : null;
 }
 
