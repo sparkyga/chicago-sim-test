@@ -1,6 +1,8 @@
 /** Turns as four numbers (x, y, z, w) inside flat arrays, without making objects. `o`, `a`, `b` are where in the array they start. */
 export type Nums = Float32Array | Float64Array | number[];
 const { sin, cos, sqrt, atan2, min, max, abs } = Math;
+/** Length of something. `Math.hypot` does the same, but makes garbage with every call and takes several times as long. */
+export const hypot = (x: number, y: number, z = 0, w = 0) => sqrt(x * x + y * y + z * z + w * w);
 
 /** out = a · b (first b, then a). */
 export function mul(out: Nums, o: number, A: Nums, a: number, B: Nums, b: number) {
