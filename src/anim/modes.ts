@@ -13,7 +13,7 @@ export const sides = (t: number, every: number, seed: number) => { const v = sin
 /** A pose that is filled again and again without making anything new. */
 export class Sketch {
   private readonly keep = Array.from({ length: 8 }, (): V3 => [0, 0, 0]);
-  readonly p = { hip: [0, HIP, 0], lean: 0, twist: 0, look: 0, face: 0, tilt: 0, hands: [[0, 0, 0], [0, 0, 0]], feet: [[0, 0, 0], [0, 0, 0]], toe: [0, 0], hips: [0, 0, 0], spine: [0, 0, 0], chest: [0, 0, 0], shrug: [[0, 0], [0, 0]], elbow: [0, 0], knee: [0, 0], out: [0, 0], edge: [0, 0], bend: [null, null], bar: [null, null], palm: [null, null], tips: [null, null], grip: [0.27, 0.27], point: [0, 0], seat: false } as unknown as Required<Pose>;
+  readonly p = { hip: [0, HIP, 0], lean: 0, twist: 0, look: 0, face: 0, tilt: 0, hands: [[0, 0, 0], [0, 0, 0]], feet: [[0, 0, 0], [0, 0, 0]], toe: [0, 0], hips: [0, 0, 0], spine: [0, 0, 0], chest: [0, 0, 0], shrug: [[0, 0], [0, 0]], elbow: [0, 0], knee: [0, 0], out: [0, 0], edge: [0, 0], bend: [null, null], bar: [null, null], palm: [null, null], tips: [null, null], grip: [0.27, 0.27], point: [0, 0], thumb: [0, 0], hold: [1, 1], seat: false } as unknown as Required<Pose>;
   constructor() { this.rest(); }
 
   /** Somebody who stands and lets the arms hang. */
@@ -22,8 +22,8 @@ export class Sketch {
     p.lean = 0.02; p.twist = p.look = p.face = p.tilt = 0; p.seat = false;
     set(p.hip, 0, HIP, 0); set(p.hands[0], 0.05, 0.865, 0.265); set(p.hands[1], 0.05, 0.865, -0.265); set(p.feet[0], 0.01, ANKLE, 0.105); set(p.feet[1], -0.015, ANKLE, -0.105);
     set(p.hips, 0, 0, 0); set(p.spine, 0, 0, 0); set(p.chest, 0, 0, 0);
-    for (const a of [p.toe, p.elbow, p.knee, p.out, p.edge, p.point, p.shrug[0], p.shrug[1]]) a[0] = a[1] = 0;
-    p.grip[0] = p.grip[1] = 0.27;
+    for (const a of [p.toe, p.elbow, p.knee, p.out, p.edge, p.point, p.thumb, p.shrug[0], p.shrug[1]]) a[0] = a[1] = 0;
+    p.grip[0] = p.grip[1] = 0.27; p.hold[0] = p.hold[1] = 1;
     for (const i of [0, 1] as const) p.bend[i] = p.bar[i] = p.palm[i] = p.tips[i] = null;
     return this;
   }
@@ -179,7 +179,7 @@ const pitch: Doing = (s, _t, _ph, v) => {
 
 const bat: Doing = (s, _t, ph, v) => {
   const p = s.p, c = clamp(v), k = ease(0.1, 0.75, c);
-  s.hip(0, 0.84, 0.03 - 0.1 * k); p.twist = mix(-0.55, 1.35, k) + 0; p.lean = 0.16; p.face = mix(1.25, 1.1, k); p.hips[0] = 0.5 * k; void ph;
+  s.hip(0, 0.84, 0.03 - 0.1 * k); p.twist = mix(-0.55, 1.35, k); p.lean = 0.16; p.face = mix(1.25, 1.1, k); p.hips[0] = 0.5 * k; void ph;
   s.foot(0, 0, ANKLE + 0.05 * k, 0.24, -0.7 * k, 0.1 - 0.6 * k).foot(1, 0.02, ANKLE, -0.26 - 0.08 * k, 0, 0.35 * k);
   const a = mix(0.9, -2.1, k); s.hand(0, 0.3 * cos(a) + 0.12, mix(1.33, 1.2, sin(k * PI)), 0.3 * sin(a)).hand(1, 0.3 * cos(a + 0.12) + 0.13, mix(1.26, 1.18, sin(k * PI)), 0.3 * sin(a + 0.12)); p.grip[0] = p.grip[1] = 0.95;
 };
@@ -273,20 +273,6 @@ export const sitDown: Doing = (s, t, ph) => {
   s.hand(0, k[5], k[6], k[7]).hand(1, k[8], k[9], k[10]).foot(0, k[11], k[12], k[13], k[17], 0.12 * still).foot(1, k[14], k[15], k[16], k[18], 0.05);
   if (t > 0.5) { s.palm(0, 0, -1, 0).tips(0, -0.8, 0, 0.6).bend(0, -1, 0.1, 0.55); p.grip[0] = 0.08; }
 };
-
-/** V1's way of walking, in the frame of the new body. `v` in metres per second, `ph` the place in the stride. */
-export function amble(s: Sketch, ph: number, v: number) {
-  const p = s.p, run = clamp((v - 2.2) / 1.6), stride = 0.62 + v * 0.19, plant = 0.62 - 0.27 * run, foot = (i: 0 | 1, f: number) => {
-    const u = ((f % 1) + 1) % 1, h = stride * plant;
-    if (u < plant) { const k = u / plant; s.foot(i, h * (0.5 - k), ANKLE + ease(0.62, 1, k) * 0.07, i ? -0.07 : 0.07, 0.22 * (1 - ease(0, 0.16, k)) - 0.75 * ease(0.6, 1, k)); return; }
-    const w = (u - plant) / (1 - plant), e = w * w * (3 - 2 * w);
-    s.foot(i, h * (e - 0.5), ANKLE + sin(w * PI) * (0.075 + 0.2 * run) + 0.07 * (1 - w), i ? -0.07 : 0.07, mix(-0.75, 0.22, e));
-  };
-  foot(0, ph); foot(1, ph + 0.5);
-  const a = sin(ph * TAU + 0.9), amp = 0.17 + 0.14 * run;
-  s.hip(0, HIP - 0.012 - 0.04 * run + abs(cos(ph * TAU)) * (0.018 + 0.05 * run), 0.02 * sin(ph * TAU + PI * 0.5)); p.lean = 0.035 + 0.16 * run; p.twist = a * (0.1 + 0.08 * run); p.hips[0] = -a * 0.17;
-  for (const i of [0, 1] as const) { const q = i ? a : -a, z = i ? -1 : 1; if (run > 0.3) s.hand(i, 0.12 + q * amp, 1.12 + q * 0.12, z * 0.24); else s.hand(i, 0.04 + q * amp, 0.88 + abs(q) * 0.03, z * 0.25); }
-}
 
 /** By the names of People's modes. Walking is not among them. */
 export const DOING: Record<string, Doing> = { stand, sit, cheer, wave, clap, point, shout, work, carry, phone, pitch, bat, lean, dance, crouch, toss };

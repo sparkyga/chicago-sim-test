@@ -1,4 +1,6 @@
+import { get } from '../../core/get';
 import { RIM, type Hoop } from './ball';
+import { on, PARKS } from './parks';
 
 /** Kinds of court, as written by pipeline/build_courts.py. */
 export const FULL = 0, HALF = 1, TENNIS = 2, PICKLE = 3;
@@ -9,7 +11,7 @@ interface RawGroup { x: number; z: number; r: number; masts: [number, number][] 
 
 /** One court. Its own frame has u along it and v to the right of that, both from the middle. */
 export class Court {
-  readonly kind: number; readonly x: number; readonly z: number; readonly a: number; readonly l: number; readonly w: number; readonly m: Raw['m']; readonly flags: number; readonly side: 1 | -1; readonly group: number;
+  readonly kind: number; readonly x: number; readonly z: number; readonly a: number; readonly l: number; readonly w: number; readonly m: Raw['m']; flags: number; readonly side: 1 | -1; readonly group: number;
   readonly hoops: Hoop[] = [];
   readonly nu: number; readonly nv: number;
   private readonly h: number[];
@@ -47,6 +49,9 @@ export class Court {
     return f > g ? this.node(i, j) * (1 - f) + this.node(i + 1, j) * (f - g) + this.node(i + 1, j + 1) * g : this.node(i, j) * (1 - g) + this.node(i, j + 1) * (g - f) + this.node(i + 1, j + 1) * f;
   }
   at(x: number, z: number) { return this.y(...this.local(x, z)); }
+  /** Half the width of the key, and is a place inside it? There no snow lies, as in the shader of the paving. */
+  get key() { return this.w > 7 ? 2.44 : 1.83; }
+  swept(x: number, z: number) { const [u, v] = this.local(x, z), a = this.kind === HALF ? u : Math.abs(u); return a > this.l - 5.79 && a < this.l && Math.abs(v) < this.key; }
 }
 
 /** How far from the ring the long arc is painted, as in the shader of the paving. Narrow courts have none. */
@@ -55,10 +60,17 @@ export const arcAt = (c: Court) => { const r = Math.min(c.l > 13 ? 6.75 : 6.02, 
 export interface Group { id: number; x: number; z: number; r: number; masts: [number, number][]; courts: Court[] }
 
 let groups: Group[] | null = null;
-const asked = fetch(`${import.meta.env.BASE_URL}data/courts.json`).then((r) => (r.ok ? (r.json() as Promise<{ courts: Raw[]; groups: RawGroup[] }>) : null)).then((j) => {
+const asked = get(`${import.meta.env.BASE_URL}data/courts.json`).then((r) => (r.ok ? (r.json() as Promise<{ courts: Raw[]; groups: RawGroup[] }>) : null)).then((j) => {
   if (!j) return;
   const all = j.courts.map((c, i) => new Court(c, i));
   groups = j.groups.map((g, id) => ({ id, ...g, courts: all.filter((c) => c.group === id) }));
+  // What the map does not know: rings that hang lower, and light where people play at night.
+  for (const p of PARKS) {
+    const g = groups[p.id], c = g?.courts[p.court];
+    if (!c) continue;
+    if (p.low) for (const h of c.hoops) h.y += p.low - RIM;
+    if (p.masts) { g.masts.push(...p.masts.map(([u, v]) => c.world(...on(p, u, v)))); for (const q of g.courts) q.flags |= LIT; }
+  }
 }).catch(() => { /* no courts then */ });
 
 /** Hand over the courts: at once if the file is here already, which it is by the time the map has loaded. */

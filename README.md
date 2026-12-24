@@ -97,10 +97,13 @@ games give XP. XP unlocks ten more vehicles and some clothes. The journal (J) ke
 - **Quests:** fifteen, from a home run at Wrigley Field to a ride along The 606.
 - **Small games:** batting practice, basketball, tennis, bags, mini golf, the driving range,
   skipping stones.
-- **Fishing:** stand at the edge of any water, or in a boat. What bites depends on the water, the hour,
-  the weather and the season.
+- **Fishing:** stand at the edge of any water, or in a boat, with a bobber or a lure. What bites depends
+  on the water, the hour, the weather and the season. In winter there are holes in the ice of Diversey
+  Harbor, and five boards along the water invite to a four-minute derby.
 - **People:** the ones with a speech mark over their heads have something to say.
 - **Animals:** eleven kinds live in the city, not counting the zoo. The journal says where to look.
+- **Music:** songs that come now and then, by place, hour and weather, and leave the city alone in between.
+  The journal keeps the ones you have heard and says where the others wait. Settings has the rest.
 - **Three empty slots** beside the XP bar want keys. That is all this file will tell you.
 
 The time and the weather are Chicago's own. N switches to daylight, Settings has the rest.
@@ -136,7 +139,8 @@ pipeline/build.sh
 ## Add to it
 
 [docs/building.md](docs/building.md) explains how places, people, quests and games are made, and how to
-film the trailer again.
+film the trailer again. [music/README.md](music/README.md) explains how the soundtrack is written: scores in Python,
+played by instruments made of numbers.
 
 ## What is wrong or approximate
 
@@ -156,4 +160,6 @@ coordinates.
 - Weather, air quality and waves: [Open-Meteo.com](https://open-meteo.com), CC BY 4.0, with the
   National Weather Service as a fallback
 - Scores: MLB Stats API
+- Instruments of the soundtrack: built after measurements of the Musical Instrument Samples of the University of Iowa
+  Electronic Music Studios. No recording is part of the game
 - Movement of people: Motion capture data from mocap.cs.cmu.edu, created with funding from NSF EIA-0196217.

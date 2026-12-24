@@ -1,11 +1,12 @@
 import type { Look } from '../core/save';
 import { typing } from '../core/input';
+import { cap, codeOf, onLayout } from '../core/keys';
 import { earned, SLOTS, type Item } from '../game/looks';
 import { KEYS } from '../game/progress';
 import { VEHICLES } from '../game/vehicles';
 import type { Game } from '../game/game';
 import { Binder } from './binder';
-import { button, el, show } from './dom';
+import { button, el, show, text } from './dom';
 import { journal } from './journal';
 import { MapView, type MapBase, type MapModel } from './map';
 import { kit, options } from './options';
@@ -43,7 +44,7 @@ export class Menu {
   constructor(host: HTMLElement, private game: Game, base: MapBase, model: MapModel) {
     this.map = new MapView(base, game.atlas, model);
     const bar = el('nav', 'tabs'), row = el('div', 'tabrow');
-    for (const [id, name, k] of TABS) { const b = button('', () => this.open(id)); b.append(name, el('kbd', '', k)); this.tabs.set(id, b); row.append(b); }
+    for (const [id, name, k] of TABS) { const b = button('', () => this.open(id)); const kbd = el('kbd', '', cap(k)); onLayout(() => text(kbd, cap(k))); b.append(name, kbd); this.tabs.set(id, b); row.append(b); }
     const back = button('', () => this.close(), 'go small back');
     back.append(el('span', 'long', 'Back to the street'), el('span', 'short', 'Close'));
     bar.append(row, back);
@@ -64,7 +65,7 @@ export class Menu {
       if (!this.isOpen || e.repeat) return;
       if (e.key === 'Escape') { this.close(); e.preventDefault(); return; }
       if (typing(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
-      const t = TABS.find(([, , k]) => `Key${k}` === e.code);
+      const t = TABS.find(([, , k]) => `Key${k}` === codeOf(e));
       if (t) { e.preventDefault(); if (t[0] === this.tab) this.close(); else this.open(t[0]); }
     });
   }
@@ -101,7 +102,7 @@ export class Menu {
       const im = el('img'); im.src = `${import.meta.env.BASE_URL}thumbs/${v.id}.png`; im.alt = ''; im.width = 320; im.height = 190; im.decoding = 'async';
       b.disabled = !open;
       if (hide) b.classList.add('secret');
-      b.append(el('div', 'pic', im), el('div', 'vrow', el('b', '', hide ? 'Something with horns' : v.name), el('kbd', '', KEYS[i][1])), el('span', 'vsub', open ? (now === v.id ? 'Out now. Press to put it away.' : parked === v.id ? 'Parked. Press to bring it here.' : `${Math.round(v.fast * 2.237)} mph${v.kind === 'water' ? ', water only' : v.kind === 'air' || v.kind === 'pack' ? ', flies' : v.kind === 'hover' ? ', land and water' : ''}`) : hide ? 'Behind a small locked door' : `Unlocks at ${v.xp.toLocaleString('en-US')} XP`));
+      b.append(el('div', 'pic', im), el('div', 'vrow', el('b', '', hide ? 'Something with horns' : v.name), el('kbd', '', cap(KEYS[i][1]))), el('span', 'vsub', open ? (now === v.id ? 'Out now. Press to put it away.' : parked === v.id ? 'Parked. Press to bring it here.' : `${Math.round(v.fast * 2.237)} mph${v.kind === 'water' ? ', water only' : v.kind === 'air' || v.kind === 'pack' ? ', flies' : v.kind === 'hover' ? ', land and water' : v.kind === 'plane' ? ', from water into the air' : ''}`) : hide ? 'Behind a small locked door' : `Unlocks at ${v.xp.toLocaleString('en-US')} XP`));
       if (!open && !hide) { const f = el('i', 'meter'); f.style.setProperty('--p', String(Math.min(1, xp / v.xp))); b.append(f); }
       return b;
     })));
@@ -146,6 +147,6 @@ export class Menu {
   }
 
   private help() {
-    this.panes.get('help')!.replaceChildren(el('div', 'cols three', ...(this.game.hud.touch ? FINGERS.map(([h, rows]) => el('section', '', el('h3', '', h), ...rows.map((t) => el('p', 'tip', t)))) : [...CONTROLS, ...(this.game.input.padded || this.game.input.sees ? [STICKS] : [])].map(([h, rows]) => el('section', '', el('h3', '', h), el('dl', 'keysdl', ...rows.flatMap(([k, t]) => [el('dt', '', ...k.map((q) => el('kbd', '', q))), el('dd', '', t)])))))), el('div', 'row', button('Back to the street', () => this.close(), 'go'), button('Run the tutorial', () => { this.close(); this.game.tutorial.begin(); }, 'plain'), button('Take a picture', () => { this.close(); setTimeout(() => this.game.photo(), 60); }, 'plain'), button('Get unstuck', () => { this.close(); this.game.unstick(); }, 'plain')));
+    this.panes.get('help')!.replaceChildren(el('div', 'cols three', ...(this.game.hud.touch ? FINGERS.map(([h, rows]) => el('section', '', el('h3', '', h), ...rows.map((t) => el('p', 'tip', t)))) : [...CONTROLS, ...(this.game.input.padded || this.game.input.sees ? [STICKS] : [])].map(([h, rows]) => el('section', '', el('h3', '', h), el('dl', 'keysdl', ...rows.flatMap(([k, t]) => [el('dt', '', ...k.map((q) => el('kbd', '', cap(q)))), el('dd', '', t)])))))), el('div', 'row', button('Back to the street', () => this.close(), 'go'), button('Run the tutorial', () => { this.close(); this.game.tutorial.begin(); }, 'plain'), button('Take a picture', () => { this.close(); setTimeout(() => this.game.photo(), 60); }, 'plain'), button('Get unstuck', () => { this.close(); this.game.unstick(); }, 'plain')));
   }
 }

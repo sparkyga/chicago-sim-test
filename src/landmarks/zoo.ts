@@ -1,3 +1,4 @@
+import { View } from '../anim/view';
 import { audio } from '../core/audio';
 import { chicagoHour } from '../core/clock';
 import type { Game } from '../game/game';
@@ -35,7 +36,7 @@ export function zoo(g: Game) { new Zoo(g); }
 
 class Zoo {
   readonly zones = new Map<string, Zone>();
-  readonly env: Env = { x: 0, y: 0, z: 0, still: 0, night: false, near: (x, z, r) => audio.near(x, z, r) };
+  readonly env: Env = { x: 0, y: 0, z: 0, still: 0, night: false, near: (x, z, r) => audio.near(x, z, r), view: new View(), few: false };
   private cold = false;
   private made = 0; private frames = 0;
   private clock = 0;
@@ -55,7 +56,7 @@ class Zoo {
     for (const [ring, out] of CLOSED) g.world.enclose(ring, out);
     for (const p of HIDDEN) g.world.clearing(spot(p, 2.5), { trees: false, furniture: false, cars: false, buildings: true });
     // A place waits until all the ground it stands on has loaded, or its fences would be at the wrong height.
-    const once = (id: string, x: number, z: number, r: number, make: () => Built) => (): Built => (g.world.isReady(x, z, r) ? make() : { update: () => { if (g.world.isReady(x, z, r)) g.sites.drop(id); } });
+    const once = (id: string, x: number, z: number, r: number, make: () => Built) => (): Built => (g.world.isReady(x, z, r) ? make() : { update: () => { if (g.world.isReady(x, z, r)) g.sites.drop(id); }, waits: () => g.world.awaits(x, z, r) });
     for (const p of ZONES) g.sites.add({ id: `zoo-${p.id}`, x: p.x, z: p.z, r: p.r, build: once(`zoo-${p.id}`, p.x, p.z, p.r * 0.85, () => {
       const z = new Zone(g, p.x, p.z);
       p.make(z);
@@ -96,7 +97,7 @@ class Zoo {
       }
     }
     const v = Math.hypot(P.vx, P.vz);
-    e.x = P.x; e.y = P.y; e.z = P.z;
+    e.x = P.x; e.y = P.y; e.z = P.z; e.view.look(g.stage.camera); e.few = g.input.touch || g.world.lite;
     e.still = v < 0.6 ? e.still + dt : Math.max(0, e.still - dt * 3);
     if ((this.clock -= dt) <= 0 || arrived) { this.clock = 0.5; this.roster(arrived); this.lights.update(true); }
     this.guests.update(dt, true, arrived);
@@ -141,7 +142,7 @@ class Zoo {
     if (!g.settled || !g.input.active) return;
     if ((this.roar -= dt) <= 0) {
       this.roar = (e.night ? 200 : 100) + Math.random() * 160;
-      const l = this.zones.get('lions')?.animals.find((q) => q.kind === 'lion' && !q.a.away && !q.a.asleep && q.a.body.breed.model.triangles > 2000)?.a;
+      const l = this.zones.get('lions')?.animals.find((q) => q.kind === 'lion' && !q.a.away && !q.a.asleep && q.a.body.model.triangles > 2000)?.a;
       if (l) l.greet(e); else VOICES.lion(audio.near(1360, -164, 700) * 0.8);
     }
     if (e.night || (this.murmur -= dt) > 0) return;

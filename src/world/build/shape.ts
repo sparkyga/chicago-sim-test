@@ -11,12 +11,16 @@ export class Shape {
   /** Angle is a compass-free heading: 0 faces east, quarter turn faces north. */
   at(x: number, y: number, z: number, a = 0) { this.ox = x; this.oy = y; this.oz = z; this.c = Math.cos(a); this.s = Math.sin(a); return this; }
 
-  private put(x: number, y: number, z: number, nx: number, ny: number, nz: number, h: number, m: number) {
+  /** One corner with its own normal, for whoever builds a surface by hand and adds to `idx`. */
+  put(x: number, y: number, z: number, nx: number, ny: number, nz: number, h: number, m: number) {
     this.pos.push(this.ox + x * this.c + z * this.s, this.oy + y, this.oz - x * this.s + z * this.c);
     this.nrm.push((nx * this.c + nz * this.s) * 127, ny * 127, (-nx * this.s + nz * this.c) * 127, 0);
     this.col.push((h >> 16) & 255, (h >> 8) & 255, h & 255, m);
     return this.v++;
   }
+
+  /** One corner of a grid that somebody connects through `idx`: where it is, which way it looks, colour and code. */
+  at0(p: number[], n: number[], h: number, m = 0) { return this.put(p[0], p[1], p[2], n[0], n[1], n[2], h, m); }
 
   /** Four corners, counter-clockwise from outside. */
   quad(a: number[], b: number[], c: number[], d: number[], h: number, m = 0, both = false) {
@@ -29,6 +33,13 @@ export class Shape {
     for (const p of [a, b, c, d]) this.put(p[0], p[1], p[2], nx, ny, nz, h, m);
     this.idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
     if (both) this.quad(d, c, b, a, h, m);
+  }
+
+  /** Three corners, counter-clockwise from outside. A quad with two equal corners looks the same and costs twice as much. */
+  tri(a: number[], b: number[], c: number[], h: number, m = 0) {
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], wx = c[0] - a[0], wy = c[1] - a[1], wz = c[2] - a[2], nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx, l = Math.hypot(nx, ny, nz) || 1, k = this.v;
+    for (const p of [a, b, c]) this.put(p[0], p[1], p[2], nx / l, ny / l, nz / l, h, m);
+    this.idx.push(k, k + 1, k + 2);
   }
 
   /** Box by centre and full size. `skip` may list faces to leave out: t b f k l r. */
@@ -94,8 +105,8 @@ export class Shape {
     for (let i = 0; i < 4; i++) { const [p, q] = [K[i], K[(i + 1) % 4]]; this.quad(c(a, q[0], q[1]), c(a, p[0], p[1]), c(b, p[0], p[1]), c(b, q[0], q[1]), h, m); }
   }
 
-  /** Round tube through points, with a radius at each (a number, or [across, up]). */
-  tube(pts: number[][], radii: (number | [number, number])[], n: number, h: number, m = 0, caps = true) {
+  /** Round tube through points, with a radius at each (a number, or [across, up]). With `arc` only that part of the way round, in radians: a trough. */
+  tube(pts: number[][], radii: (number | [number, number])[], n: number, h: number, m = 0, caps = true, arc: [number, number] = [0, Math.PI * 2]) {
     const k = this.v, N = pts.length, dirs: number[][] = [];
     for (let i = 0; i < N; i++) {
       const a = pts[Math.max(0, i - 1)], b = pts[Math.min(N - 1, i + 1)], d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(d[0], d[1], d[2]) || 1;
@@ -116,7 +127,7 @@ export class Shape {
       const [s, t] = frames[i], r = radii[i], [ra, rb] = typeof r === 'number' ? [r, r] : r, j = Math.min(N - 1, i + 1), p = Math.max(0, i - 1), q = radii[j], w = radii[p];
       const slope = -((typeof q === 'number' ? q : q[0]) - (typeof w === 'number' ? w : w[0])) / (Math.hypot(pts[j][0] - pts[p][0], pts[j][1] - pts[p][1], pts[j][2] - pts[p][2]) || 1);
       for (let e = 0; e <= n; e++) {
-        const a = (e / n) * Math.PI * 2, c = Math.cos(a), z = Math.sin(a), P = [0, 1, 2].map((v) => pts[i][v] + s[v] * c * ra + t[v] * z * rb), M = [0, 1, 2].map((v) => s[v] * c * rb + t[v] * z * ra + dirs[i][v] * slope * Math.min(ra, rb)), l = Math.hypot(M[0], M[1], M[2]) || 1;
+        const a = arc[0] + (e / n) * (arc[1] - arc[0]), c = Math.cos(a), z = Math.sin(a), P = [0, 1, 2].map((v) => pts[i][v] + s[v] * c * ra + t[v] * z * rb), M = [0, 1, 2].map((v) => s[v] * c * rb + t[v] * z * ra + dirs[i][v] * slope * Math.min(ra, rb)), l = Math.hypot(M[0], M[1], M[2]) || 1;
         this.put(P[0], P[1], P[2], M[0] / l, M[1] / l, M[2] / l, h, m);
         if (i && e) { const o = k + i * (n + 1) + e, b = o - n - 1; this.idx.push(b - 1, o - 1, o, b - 1, o, b); }
       }
@@ -153,6 +164,17 @@ export class Shape {
     }
     this.cylZ(cx, cy, cz, 0.03, 0.12, 6, rim);
   }
+
+  /** A grid of points with a normal for each: rows run to the right seen from outside, the next one above. `dir` -1 draws the back of it. */
+  patch(G: number[][][], N: number[][][], h: number, m = 0, dir = 1) {
+    const k = this.v, C = G[0].length;
+    G.forEach((r, i) => r.forEach((p, j) => { const n = N[i][j]; this.put(p[0], p[1], p[2], n[0] * dir, n[1] * dir, n[2] * dir, h, m); }));
+    for (let i = 1; i < G.length; i++) for (let j = 1; j < C; j++) { const a = k + (i - 1) * C + j - 1, b = a + 1, d = a + C, c = d + 1; if (dir > 0) this.idx.push(a, b, c, a, c, d); else this.idx.push(a, c, b, a, d, c); }
+  }
+  /** Part of a surface worked out elsewhere, in the local frame: points `a` to `b` of the lists, with three numbers each for place, normal and colour (0 to 255). */
+  points(pos: number[], nrm: number[], col: number[], m: number, a: number, b: number) { for (let i = a * 3; i < b * 3; i += 3) this.put(pos[i], pos[i + 1], pos[i + 2], nrm[i], nrm[i + 1], nrm[i + 2], (col[i] << 16) | (col[i + 1] << 8) | col[i + 2], m); }
+  /** Its faces `a` to `b`, three points each, counted from `base`. */
+  faces(idx: number[], base: number, a: number, b: number) { for (let i = a * 3; i < b * 3; i += 3) this.idx.push(base + idx[i], base + idx[i + 1], base + idx[i + 2]); }
 
   /** Short cylinder with its axis along local z. */
   cylZ(cx: number, cy: number, cz: number, r: number, w: number, n: number, h: number, m = 0) { this.tube([[cx, cy, cz - w / 2], [cx, cy, cz + w / 2]], [r, r], n, h, m); }

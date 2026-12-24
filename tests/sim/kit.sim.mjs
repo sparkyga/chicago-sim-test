@@ -63,7 +63,7 @@ const spot = [P.x, P.z], seat = () => ({ x: spot[0], y: W.surface(...spot).y, z:
   }
   cam.aspect = 16 / 9; await s.go(...spot); store.data.camera.foot = 'third';
   show(G, { ...seat(), length: 1e9, view: (_, c) => { lean(G, c, [spot[0], 6, spot[1] - 14], 4, 3, 1); return false; } }); s.run(2); t.ok(Math.abs(cam.fov - usual) < 0.1 && G.avatar.root.visible, 'behind the player the lens stays as it is, and one sees them sitting'); s.tap('KeyE');
-  store.data.camera.foot = 'first'; show(G, { ...seat(), length: 1e9 }); s.run(1); const hid = !G.avatar.root.visible && Math.hypot(cam.position.x - P.x, cam.position.y - P.eyeY, cam.position.z - P.z) < 0.01; s.tap('KeyV'); s.run(1); const out = G.avatar.root.visible && eye().distanceTo(new THREE.Vector3(P.x, P.eyeY, P.z)) > 1; t.ok(hid && out, 'V steps out of the sitter and back in');
+  store.data.camera.foot = 'first'; show(G, { ...seat(), length: 1e9 }); s.run(1); const hid = G.avatar.root.visible && G.avatar.hidden === 'own' && Math.hypot(cam.position.x - P.x, cam.position.y - P.eyeY, cam.position.z - P.z) < 0.01; s.tap('KeyV'); s.run(1); const out = G.avatar.root.visible && eye().distanceTo(new THREE.Vector3(P.x, P.eyeY, P.z)) > 1; t.ok(hid && out, 'V steps out of the sitter and back in');
   s.tap('KeyV'); s.tap('KeyE');
 }
 
@@ -177,8 +177,9 @@ const spot = [P.x, P.z], seat = () => ({ x: spot[0], y: W.surface(...spot).y, z:
 
 // ---------------------------------------------------------------- the paper, and "come back tonight"
 {
+  const had = G.news.list.length; // games of the city write there too
   G.news.add({ id: 'dibs', ad: 'Lost: one lawn chair, Newport Avenue.', head: 'CHAIR FOUND' }, { id: 'homer', ad: 'Batters wanted.', head: (d) => `BALL FLIES ${d.best.homer} FEET`, when: (d) => d.xp > 10 }); G.news.add({ id: 'dibs', ad: 'Still lost.', head: 'CHAIR FOUND' });
-  store.data.best.homer = 431; const [a, b] = G.news.list; t.ok(G.news.list.length === 2 && a.ad === 'Still lost.' && b.head(store.data) === 'BALL FLIES 431 FEET' && b.when(store.data), 'small ads and headlines, a new one with the same id replaces the old');
+  store.data.best.homer = 431; const [a, b] = G.news.list.slice(had); t.ok(G.news.list.length === had + 2 && a.ad === 'Still lost.' && b.head(store.data) === 'BALL FLIES 431 FEET' && b.when(store.data), 'small ads and headlines, a new one with the same id replaces the old');
   const asked = []; { const open = G.question.open.bind(G.question); G.question.open = (who, line, options, leave, k) => { asked.push([who, line, ...options, leave]); open(who, line, options, leave, k); }; }
   const answer = async (need, key, walk) => { let r; const n = asked.length; const p = later(G, 'Walt', 'It opens when it is dark.', need).then((v) => { r = v; }); s.frame(); if (key) s.tap(key); if (walk) { P.x += 5; s.frame(); } for (let i = 0; i < 20 && r === undefined; i++) { s.frame(); await pause(); } await p; return [r, asked.length - n]; };
   settings.time = 'live'; settings.weather = 'live'; stage.conditions.time = new Date('2026-06-21T15:40:00-05:00'); const l = G.each.length; said.length = 0;

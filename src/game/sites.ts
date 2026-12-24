@@ -16,6 +16,8 @@ export interface Built {
   /** Runs every frame while it exists. `dist` is the player's distance from the centre. */
   update?: (dt: number, dist: number) => void;
   dispose?: () => void;
+  /** Only a stand-in until more of the ground is there: a teleport close by waits for the real thing as long as this says so. */
+  waits?: () => boolean;
 }
 export interface Site {
   id: string; x: number; z: number;
@@ -24,6 +26,9 @@ export interface Site {
   r: number | 'chunk';
   build: () => Built;
 }
+
+/** Stand-ins farther away than this keep nobody waiting: what is missing there is hardly seen. */
+const NEAR = 160;
 
 export class Sites {
   private list: Site[] = [];
@@ -35,39 +40,68 @@ export class Sites {
   warm: ((o: THREE.Object3D) => Promise<unknown>) | null = null;
   /** Built, but not in the picture yet. */
   private warming = new Set<Built>();
+  /** What a new version still has to replace in the picture. */
+  private leaving = new Map<Built, THREE.Object3D>();
 
   constructor(private world: World, private scene: THREE.Object3D, private rooms: Rooms) {}
 
   /** Everything near the point has been built, or cannot be built yet because its ground is out of reach. */
-  ready(x: number, z: number) { return !this.warming.size && this.list.every((s) => this.live.has(s.id) || this.broken.has(s.id) || (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : Math.hypot(s.x - x, s.z - z) >= s.r || !this.world.isReady(s.x, s.z, 30))); }
+  ready(x: number, z: number) {
+    return !this.warming.size && this.list.every((s) => {
+      const b = this.live.get(s.id), u = s.x - x, v = s.z - z, d = Math.sqrt(u * u + v * v);
+      return b ? d > NEAR || !b.waits?.() : this.broken.has(s.id) || (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : d >= s.r || !this.world.isReady(s.x, s.z, 30));
+    });
+  }
 
   add(...s: Site[]) { this.list.push(...s); }
 
   update(dt: number, x: number, z: number) {
-    const t0 = performance.now();
+    // One at least is built in every frame, more as long as it takes under 12 ms. The clock is only asked when there is something to build: there are hundreds of places.
+    let t0 = 0;
     for (const s of this.list) {
-      const d = Math.hypot(s.x - x, s.z - z), b = this.live.get(s.id);
+      const u = s.x - x, v = s.z - z, d = Math.sqrt(u * u + v * v), b = this.live.get(s.id);
       if (b) {
         if (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : d > s.r + 90) this.drop(s.id); else try { b.update?.(dt, d); } catch (e) { this.fail(s.id, e); }
-      } else if (this.broken.has(s.id) || performance.now() - t0 > 12) continue; else if (s.r === 'chunk' ? this.world.chunkAt(s.x, s.z) : d < s.r && this.world.isReady(s.x, s.z, 30)) {
+      } else if (this.broken.has(s.id) || !(s.r === 'chunk' ? this.world.chunkAt(s.x, s.z) : d < s.r && this.world.isReady(s.x, s.z, 30))) continue; else if (!t0 || performance.now() - t0 < 12) {
+        t0 ||= performance.now();
         let n: Built;
         try { n = s.build(); } catch (e) { this.fail(s.id, e); continue; }
-        this.live.set(s.id, n);
-        if (n.root) this.show(s.id, n);
-        if (n.solids) this.world.collision.add(full(n.solids));
-        if (n.floors) this.world.walks.add(n.floors);
-        if (n.rooms) this.rooms.add(...n.rooms);
-        try { n.update?.(0, d); } catch (e) { this.fail(s.id, e); }
+        this.enter(s.id, n, d);
       }
     }
   }
 
+  private enter(id: string, n: Built, d: number) {
+    this.live.set(id, n);
+    if (n.root) this.show(id, n);
+    if (n.solids) this.world.collision.add(full(n.solids));
+    if (n.floors) this.world.walks.add(n.floors);
+    if (n.rooms) this.rooms.add(...n.rooms);
+    try { n.update?.(0, d); } catch (e) { this.fail(id, e); }
+  }
+
   private show(id: string, n: Built) {
-    if (!this.warm) { this.scene.add(n.root!); return; }
+    if (!this.warm) { this.scene.add(n.root!); this.relieve(n); return; }
     this.warming.add(n);
-    const go = () => { if (this.warming.delete(n) && this.live.get(id) === n) this.scene.add(n.root!); };
+    const go = () => { if (this.warming.delete(n) && this.live.get(id) === n) { this.scene.add(n.root!); this.relieve(n); } };
     this.warm(n.root!).then(go, go);
     setTimeout(go, 3000);
+  }
+
+  /** The new version is in the picture, or will never be: take out what it was to replace. */
+  private relieve(n: Built) { const o = this.leaving.get(n); if (o) { this.leaving.delete(n); this.scene.remove(o); free(o); } }
+
+  /** Build a site again in place of itself. What stood there stays in the picture until the new version is, so that
+   *  nobody sees a house blink out. */
+  renew(id: string) {
+    const s = this.list.find((q) => q.id === id), b = this.live.get(id);
+    if (!s || !b) return;
+    let n: Built;
+    try { n = s.build(); } catch (e) { this.fail(id, e); return; }
+    const old = b.root?.parent === this.scene ? b.root : this.leaving.get(b);
+    if (old && n.root) { this.leaving.delete(b); this.leaving.set(n, old); }
+    this.leave(id, b, old && n.root ? old : undefined);
+    this.enter(id, n, 0);
   }
 
   private fail(id: string, e: unknown) { console.error(`site ${id}`, e); this.broken.add(id); this.drop(id); }
@@ -75,27 +109,36 @@ export class Sites {
   /** Take a site away; it comes back by itself if the player is near. */
   drop(id: string) {
     const b = this.live.get(id);
-    if (!b) return;
+    if (b) this.leave(id, b);
+  }
+
+  /** `stays` is left in the picture for a new version to replace. */
+  private leave(id: string, b: Built, stays?: THREE.Object3D) {
     this.live.delete(id);
     this.warming.delete(b);
     b.dispose?.();
     if (b.solids) this.world.collision.remove(full(b.solids));
     if (b.floors) this.world.walks.remove(b.floors);
     if (b.rooms) this.rooms.remove(...b.rooms);
-    if (b.root) { this.scene.remove(b.root); free(b.root); }
+    if (b.root && b.root !== stays) { this.scene.remove(b.root); free(b.root); }
+    this.relieve(b);
   }
 }
 
 const full = (s: Partial<Solids>): Solids => ({ prisms: s.prisms ?? [], segs: s.segs ?? [], posts: s.posts ?? [] });
 
+/** Materials with a shader of their own, by that shader: one of each is kept. */
+const kept = new Map<string, THREE.Material>();
 /** Release geometry and textures made for one object. Materials are left alone: with the last one of its kind the
- *  compiled shader would go too, and the next sign or cab would have to wait for it. */
+ *  compiled shader would go too, and the next sign or cab would have to wait for it. Only those with a shader of their own
+ *  are let go but for one: three.js would hold on to every single one for ever. */
 export function free(o: THREE.Object3D) {
   o.traverse((c) => {
-    if (!(c instanceof THREE.Mesh)) return;
+    if (!(c instanceof THREE.Mesh || c instanceof THREE.Points || c instanceof THREE.Line)) return;
     if (c instanceof THREE.InstancedMesh) c.dispose();
     if (!c.geometry.userData.shared) c.geometry.dispose();
     const m = c.material as THREE.Material & { map?: THREE.Texture | null };
     if (m.userData.own && m.map && !m.map.userData.shared) m.map.dispose();
+    if (m.userData.own && m instanceof THREE.ShaderMaterial) { const k = m.vertexShader + m.fragmentShader; if (!kept.has(k)) kept.set(k, m); else if (kept.get(k) !== m) m.dispose(); }
   });
 }

@@ -33,8 +33,8 @@ hat({ id: 'visor', name: 'Dealer visor', color: 0x1c4a38, need: { quest: 'cards'
 - The nearest bench within 1.3 m offers "Sit down". The figure goes round to the front if need be, sits down, looks where the player looks. E, a step or Space gets up. Three places on each. A place is not offered with a trunk, a wall, a parked car or a person on it or in front of it.
 - `sitting(g)` gives `{ x, z, yaw, seconds }` or null. `bench(g, id, [[x, z, yaw]], up?)` puts up another one. `g.world.face(x, z, yaw)` turns one of the map.
 - 52 benches at ponds, harbors, lake and river looked at the street and look at the water now (`benches/water.ts`, worked out by the suite with `WRITE=1`). The river was not in the brief.
-- Seven benches of the map belong on bridges of The 606 and were left out by the pipeline, because the map puts them on the street below. They stand on the bridges now.
-- `Act.own: 'own'` is new: in first person one sees one's own lap, and no aiming dot. The field, its type and the lines in `avatar.ts` are word for word those of `claude/v2-hoops`, so that the two fall together.
+- Seven benches of the map belong on bridges of The 606. The map puts them on the street below, where `exteriors.ts` takes them out. They stand on the bridges now.
+- `Act.own: 'own'` is new: in first person one sees one's own lap, and no aiming dot. The field, its type and the lines in `avatar.ts` are word for word those of `claude/v2-hoops`, so that both merge without a conflict.
 - `People.at(x, y, z, r)` is new (`src/render/people.ts`): whoever stands or sits at a spot, from all crowds.
 
 ## 10. In print
@@ -56,10 +56,11 @@ What is taken in the moment an act begins now also belongs to that act if it end
 
 ## Tests
 
-On the last state, with the common branch at 012e0fd merged:
+On the last code, 2766269, with the common branch up to the planes (29bf27a) merged:
 
-RESULTS
-
+- `npx tsc --noEmit` clean, data tests 7 of 7, 49 headless suites with 820 of 821 checks. The one that failed is a goose in `animals`, see below; it passed when repeated. My own suites in it: `kit` 66 checks, `benches` 14, `wardrobe` 11.
+- Browser: `gestures` 26, `pad` 9, `phone` 47, `ui` 25, `jobs` 15, `neighbors` 37, `wardrobe` 4, `shows` 12, `glasshouse` 19, `beachhouse` 17, `hands` 9, `sound` 8, all passed. `figures` 5 of 6, see below.
+- One or two merges earlier: `murmur` 7, `halls` 15, `lawn` 13, `batting` 15, `wieners` 18, all passed.
 - Cost for each frame, nothing in use: benches 0.4 µs, claims 0.02 µs. `seen` takes 3 µs a call, 19 µs over 125 m.
 - Looked at: the wheel on keyboard, phone upright and sideways and two small phones; sitting down, getting up and walking off as film strips from two sides and through one's own eyes; benches at North Pond, the Swan Pond of the zoo, Belmont Harbor, on The 606 and past the road works; hats over five kinds of hair, boots with all bottoms.
 
@@ -81,8 +82,10 @@ Checks that were changed, and why:
 
 - **`figures` fails on the common branch, not only here**: a figure near by has 2352 triangles, the limit is 2300; far away 428, the limit is 420. Both numbers are the same at 0a393b5, the commit that set the limits. Somebody has to decide between the limit and 52 triangles.
 - **`neighbors` fails now and then on a machine with nothing else to do** (36 of 37), on the common branch as well: the suite talks faster than the screen shows lines. `claude/v2-hud` has the repair (c745913).
-- **Merging `claude/v2-street`** touches three spots here. I tried it in a scratch copy; all checks of `benches` pass there with solid benches.
+- **`animals` failed once in five full runs** ("spotting a goose") and passed when repeated. New flocks come by chance, and one came down in view while the player looked away. The suite and its code are those of V1.
+- **Merging `claude/v2-street`** touches three spots here. I tried it in a scratch copy, at 405d027: all bench checks pass there with solid benches. The suite still ends with 13 of 14, because the traffic of that branch throws errors until its street data are built.
   - `props.ts`: `case P.BENCH: drawBench(S); for (const k of [-0.55, 0, 0.55]) solid(0, k, 0.24, 0.48); break;` and keep the function `drawBench`.
   - `worker.ts`: keep the two lines about `j.face` in front of `const t0`, the rest from the street branch.
   - `walkers.ts`: `git apply .v2/reports/kit-street.patch`. Passers-by sit on benches there. If the player sits down first, they stop 80 cm in front of the player and stay there. With the patch they walk on.
+- `docs/building.md` on the common branch had merge marks in it since the merge of bags. They are taken out here.
 - When the street data is built anew and benches move, run `WRITE=1 node tests/sim/run.mjs benches` once. It works out again which ones look at the water. The numbers 281, 7 and 1 in that suite may have to follow.
