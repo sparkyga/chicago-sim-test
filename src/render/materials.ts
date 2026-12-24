@@ -5,6 +5,7 @@ import { G, YEAR } from './leaves';
 import { DRIFT_LIFT, DRIFT_V, FAR_SNOW, TURF, TURF_GLSL } from './turf';
 import { BEAM, GROUND, LIB, SPRAWL, SURFACE, UNDER } from './glsl';
 import { FACADE } from './walls';
+import { LIGHTS, PATCH, seasoned, within } from './patch';
 
 const color = (h: number) => new THREE.Color().setHex(h, THREE.SRGBColorSpace);
 const v3 = (c: THREE.Color) => new THREE.Vector3(c.r, c.g, c.b);
@@ -77,12 +78,20 @@ export const U = {
   /** Something as large as a block that hangs over the city, a hand (landmarks/table): its middle, x, height and z, and how dark its shadow is; which way it points, cosine and sine. */
   uOver: { value: new THREE.Vector4(0, 0, 0, 0) },
   uOverD: { value: new THREE.Vector2(1, 0) },
+  /** A patch of another season, see patch.ts. */
+  ...PATCH,
+  /** What a show does to lamps and windows, see patch.ts. */
+  ...LIGHTS,
 };
+
+/** How much snow covers the ground here, and how wet it is: for steps, tires and whatever else is no picture. Not `U.uSnow`, which knows nothing of a patch of another season. */
+export const snowAt = (x: number, z: number) => { const k = within(x, z); return U.uSnow.value * (1 - k) + PATCH.uIn.value[0].y * k; };
+export const wetAt = (x: number, z: number) => { const k = within(x, z); return U.uWet.value * (1 - k) + PATCH.uIn.value[0].x * k; };
 
 interface Patch {
   name: string;
   vHead?: string;
-  /** Runs after begin_vertex; may move `transformed`. */
+  /** Runs after begin_vertex; may move `transformed`. Whoever reads the season here calls `seasonNow(p)` with the place it is for, or the corner itself decides. */
   vBegin?: string;
   vNormal?: string;
   fHead?: string;
@@ -112,7 +121,7 @@ export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = 
     Object.assign(s.uniforms, U, p.uniforms);
     let v = s.vertexShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vWP;\nvarying vec3 vWN;\nuniform float uTime;\nuniform vec2 uWind;\nuniform vec4 uGrid;\nuniform sampler2D uMask;\n${p.vHead ?? ''}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${p.vBegin ?? ''}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${p.vBegin?.includes('seasonNow') ? '' : '//season//'}\n${p.vBegin ?? ''}`)
       .replace('#include <project_vertex>', `#include <project_vertex>
         { vec4 q = vec4(transformed, 1.0); vec3 m = objectNormal;
         #ifdef USE_INSTANCING
@@ -123,8 +132,10 @@ export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = 
         #endif
         vWP = (modelMatrix * q).xyz; vWN = normalize(mat3(modelMatrix) * m); }`);
     if (p.vNormal) v = v.replace('#include <beginnormal_vertex>', p.vNormal);
-    s.vertexShader = v;
-    s.fragmentShader = s.fragmentShader
+    const own = (k: string) => !!p.uniforms?.[k] && p.uniforms[k] !== (U as Record<string, unknown>)[k] && p.uniforms[k] !== (G as Record<string, unknown>)[k];
+    const V = seasoned(v, own);
+    s.vertexShader = V.code.replace('//season//', V.names.length ? 'seasonNow((modelMatrix * vec4(transformed, 1.0)).xyz);' : '');
+    const f = s.fragmentShader
       .replace('#include <shadowmap_pars_fragment>', SHADOWS)
       .replace('#include <common>', `#include <common>\nvarying vec3 vWP;\nvarying vec3 vWN;\n${LIB}${BEAM}${UNDER}\n${p.fHead ?? ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
@@ -133,6 +144,7 @@ export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = 
           if (!gl_FrontFacing) n = -n;
         #endif
         vec2 w = vWP.xz;
+        seasonNow(vWP);
         vec4 rm = roomAt(vWP);
         gDry = 1.0 - rm.a;
         ${p.color ?? ''}`)
@@ -144,6 +156,9 @@ export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = 
         reflectedLight.indirectDiffuse *= gSky; reflectedLight.directDiffuse *= 0.5 + 0.5 * gSky;`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance += glow + beam(diffuseColor.rgb, n);\n${p.glow ?? 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, max(vWP.y - 9.0, 0.0));'}`)
       .replace('#include <fog_fragment>', 'gl_FragColor.rgb = fogged(gl_FragColor.rgb, vWP);');
+    const F = seasoned(f, own);
+    s.fragmentShader = F.code;
+    for (const n of new Set([...V.names, ...F.names])) s.uniforms[`w_${n}`] = s.uniforms[n];
   };
   return m;
 }
@@ -188,7 +203,8 @@ export function driftMaterial() {
     name: 'drift', uniforms: TURF, normal: TILT,
     vHead: DRIFT_V, vBegin: DRIFT_LIFT,
     fHead: `varying vec2 vSide;\nvarying float vBank;\nuniform vec3 uPal[49];\n${TURF_GLSL}`,
-    color: `${LOOK}
+    color: `if (uDeep < 0.012) discard;
+      ${LOOK}
       vec3 c;
       if (vBank > 0.5) { // clean on top, grey where the plow and the cars have been
         float grey = (1.0 - vSide.y) * (0.35 + 0.9 * nB.g) * (1.0 - 0.6 * uFall);
@@ -304,6 +320,7 @@ void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
   glow += uSunCol * (pow(s, 220.0) * 1.6 + pow(s, 24.0) * 0.10) * open_;
   // Street lamps along the shore leave streaks in the water.
   if (uNight > 0.0) glow += LAMP * uNight * fr * 1.6 * auxAt(w - V.xz * (5.0 + 14.0 * mix(0.6, abs(sin(a2)), see.y))).x;
+  if (blue_ > 0.0) glow += vec3(0.012, 0.045, 0.085) * uNight * blue_ * (0.7 + 0.6 * vnoise(w * 0.05 + uTime * 0.05)); // it glows a little by itself
 }
 `;
 
@@ -490,7 +507,7 @@ export function farTreeMaterial() {
          float fir = step(9.5, sort), hi = step(0.5, position.y);
          wide *= mix(sort < 0.5 ? mix(0.72, 1.18, hi) : sort > 3.5 && sort < 5.5 ? mix(1.0, 0.7, hi) : 1.0, mix(1.0, sort > 10.5 ? 0.6 : 0.12, hi), fir);
          transformed = vec3(tpos.x + position.x * wide, tpos.y + (position.y - (sort > 9.5 && sort < 10.5 ? 0.24 * (1.0 - hi) : 0.0)) * tdat.x, tpos.z + position.z * wide);
-         vWear = wear(sort, sd, 0); { vec4 b = wear(sort, sd, 1); vWear.rgb = mix(mix(vec3(0.105, 0.088, 0.075), b.rgb, b.a * 0.5), vWear.rgb, vWear.a); }
+         seasonNow(tpos.xyz + modelMatrix[3].xyz); vWear = wear(sort, sd, 0); { vec4 b = wear(sort, sd, 1); vWear.rgb = mix(mix(vec3(0.105, 0.088, 0.075), b.rgb, b.a * 0.5), vWear.rgb, vWear.a); }
          vT = vec4(fir, sd, position.y, many);
          { int c = int(tpos.w + 0.5), n = int(uGrid.w); if (texelFetch(uMask, ivec2(c % n, c / n), 0).r > 0.5) transformed = vec3(0.0, -99999.0, 0.0); }`,
     fHead: 'varying vec4 vT;\nflat varying vec4 vWear;',

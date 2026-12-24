@@ -3,6 +3,7 @@ import { direction, moonAt, sunAt } from '../core/sun';
 import { LIB } from './glsl';
 import { U } from './materials';
 import { G } from './leaves';
+import { PATCH, PATCH_AT } from './patch';
 import { dressLand } from './turf';
 import { Clouds } from './clouds';
 import { NOISE, NOISE_GLSL, noise } from './noise';
@@ -60,7 +61,9 @@ function glide(a: ReturnType<typeof moonAt>, b: ReturnType<typeof moonAt>, k: nu
 export function season(day: number) {
   const leaf = smooth(100, 138, day) * (1 - smooth(296, 330, day)), autumn = smooth(268, 304, day) * (1 - smooth(330, 345, day)), spring = (1 - smooth(120, 165, day)) * smooth(95, 110, day);
   const dry = 1 - smooth(85, 125, day) * (1 - smooth(300, 340, day));
-  return { leaf, green: 1 - dry, tint: [1 + 2.1 * autumn + 0.25 * spring, 1 + 0.12 * autumn + 0.25 * spring, 1 - 0.45 * autumn], grass: [1 + 0.20 * dry, 1 - 0.21 * dry, 1 - 0.20 * dry] };
+  const fallen = Math.max(smooth(272, 312, day) * (1 - 0.8 * smooth(322, 350, day)), 0.2 * (1 - smooth(60, 100, day))), bloom = smooth(108, 124, day) * (1 - 0.75 * smooth(148, 175, day)) * (1 - smooth(250, 280, day));
+  const ice = day > 200 ? smooth(349, 370, day) : 1 - smooth(48, 68, day); // from the middle of December until the first week of March
+  return { leaf, fallen, bloom, ice, green: 1 - dry, tint: [1 + 2.1 * autumn + 0.25 * spring, 1 + 0.12 * autumn + 0.25 * spring, 1 - 0.45 * autumn], grass: [1 + 0.20 * dry, 1 - 0.21 * dry, 1 - 0.20 * dry] };
 }
 
 export class Atmosphere {
@@ -82,7 +85,8 @@ export class Atmosphere {
     uLid: { value: 0 }, uHigh: { value: 0 }, uCloudCol: { value: new THREE.Color() }, uCloudDark: { value: new THREE.Color() }, uMoonDir: { value: new THREE.Vector3() }, uMoonLit: { value: 1 }, uMoonSide: { value: 1 },
     uStars: { value: 0 }, uDrift: { value: new THREE.Vector2() }, uDisc: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3() }, uTown: { value: new THREE.Vector4() }, uBolt: { value: new THREE.Vector4(1, 0, 0, 0) },
   };
-  private dropU = { uKind: { value: 0 }, uAmt: { value: 0 }, uCam: { value: new THREE.Vector3() }, uCover: { value: 0 }, uTint: { value: new THREE.Color() } };
+  private dropU = { uKind: { value: 0 }, uAmt: { value: 0 }, uCam: { value: new THREE.Vector3() }, uCover: { value: 0 }, uTint: { value: new THREE.Color() }, uBlown: { value: new THREE.Vector2() } };
+  private blown = 0;
   private col = Array.from({ length: 7 }, () => new THREE.Color());
   readonly clouds = new Clouds();
   /** Fewer clouds, for phones. */
@@ -161,19 +165,20 @@ export class Atmosphere {
     g.setAttribute('seed', new THREE.InstancedBufferAttribute(seed, 3));
     this.drops = new THREE.Mesh(g, new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, side: THREE.DoubleSide,
-      uniforms: { uTime: U.uTime, uWind: U.uWind, ...this.dropU },
-      vertexShader: `attribute vec3 seed; uniform float uTime, uKind, uAmt, uCover; uniform vec2 uWind; uniform vec3 uCam; varying vec2 q; varying float fade;
+      uniforms: { uTime: U.uTime, uWind: U.uWind, ...PATCH, ...this.dropU },
+      vertexShader: `${PATCH_AT}
+        attribute vec3 seed; uniform float uTime, uKind, uAmt, uCover; uniform vec2 uWind, uBlown; uniform vec3 uCam; varying vec2 q; varying float fade;
         void main() {
           float snow = uKind, sp = mix(15.0, 1.5, snow) * (0.8 + 0.4 * seed.x), size = mix(26.0, 18.0, snow);
           vec3 vel = vec3(uWind.x * 0.8, -sp, uWind.y * 0.8);
-          vec3 p = seed * size + vel * uTime;
+          vec3 p = seed * size + vec3(uBlown.x, -sp * uTime, uBlown.y);
           if (snow > 0.5) p.xz += vec2(sin(uTime * 0.9 + seed.z * 40.0), cos(uTime * 0.7 + seed.x * 40.0)) * 0.35;
           p = mod(p - uCam, size) - size * 0.5 + uCam;
           vec3 view = normalize(cameraPosition - p), dir = snow > 0.5 ? vec3(0.0, 1.0, 0.0) : normalize(-vel), side = normalize(cross(dir, view));
           float len = mix(0.55, 0.055, snow), w = mix(0.006, 0.026, snow), dist = distance(cameraPosition, p);
           if (snow > 0.5) dir = cross(view, side);
           p += side * position.x * w * (1.0 + dist * 0.05) + dir * position.y * len * (1.0 + snow * dist * 0.05);
-          if (seed.y > uAmt) p = vec3(0.0, -1e5, 0.0);
+          if (seed.y > uAmt || uPatch.z > 0.0 && inPatch(vec3(p.x, uPatchE.x, p.z)) > 0.0) p = vec3(0.0, -1e5, 0.0);
           q = position.xy; fade = smoothstep(size * 0.5, size * 0.3, dist) * smoothstep(uCover + 0.4, uCover + 1.4, dist);
           gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
         }`,
@@ -213,7 +218,7 @@ export class Atmosphere {
   }
 
   /** Bring lights, sky, fog and surfaces in line with the conditions. */
-  apply(q: Conditions, cam: THREE.Vector3, dt: number) {
+  apply(q: Conditions, cam: THREE.Vector3, dt: number, still = false) {
     // Whole minutes: light that turns a little every second makes the edges of shadows twitch.
     const T = q.turning, at = T ? q.time : new Date(Math.floor(q.time.getTime() / 60000) * 60000), s = sunAt(at, LAT, LON), m = T ? glide(moonAt(T.from, LAT, LON), moonAt(T.to, LAT, LON), T.k) : moonAt(at, LAT, LON), el = (s.elevation * 180) / Math.PI;
     this.sunElevation = el;
@@ -258,7 +263,7 @@ export class Atmosphere {
     U.uNight.value = Math.max(night, smooth(0.6, 1, cloud) * smooth(16, 2, el) * 0.7);
     const hour = Number(HOUR.format(q.time));
     U.uLitP.value = hour >= 17 && hour < 22 ? 0.52 : hour === 22 ? 0.38 : hour === 23 ? 0.24 : hour < 5 ? 0.10 : hour < 8 ? 0.30 : 0.35;
-    U.uWet.value += (q.wet - U.uWet.value) * Math.min(1, dt * 0.5 + (dt === 0 ? 1 : 0));
+    U.uWet.value += (q.wet - U.uWet.value) * Math.min(1, dt * 0.5 + (dt === 0 && !still ? 1 : 0));
     U.uSnow.value = q.snowCover; U.uFall.value = Math.min(1, q.snow * 1.3);
     U.uDeep.value = Math.min(0.24, Math.max(0.03, q.snowDepth ?? q.snowCover * 0.11)) * smooth(0.28, 0.6, q.snowCover);
     U.uWind.value.set(...q.wind);
@@ -270,13 +275,13 @@ export class Atmosphere {
     const se = season(this.yearday);
     U.uLeaf.value = se.leaf;
     U.uLeafTint.value.setRGB(se.tint[0], se.tint[1], se.tint[2]);
-    { const d = this.yearday; U.uFallen.value = Math.max(smooth(272, 312, d) * (1 - 0.8 * smooth(322, 350, d)), 0.2 * (1 - smooth(60, 100, d))); U.uBloom.value = smooth(108, 124, d) * (1 - 0.75 * smooth(148, 175, d)) * (1 - smooth(250, 280, d)); }
+    U.uFallen.value = se.fallen; U.uBloom.value = se.bloom;
     // On the houses: pumpkins are gone from the walls, they stand on the steps now (yards.ts). Wreaths and lights hang as long as those in the gardens.
     U.uDeco.value = this.yearday > 324 || this.yearday < 5.5 ? 1 : 0;
     // Strings of lights from the end of November until the first days of January, switched on at dusk.
     G.uFest.value = this.yearday > 324 || this.yearday < 5.5 ? 0.10 + 0.90 * smooth(0.15, 0.6, U.uNight.value) : 0;
     U.uGreen.value = se.green;
-    { const d = this.yearday; U.uIce.value = d > 200 ? smooth(349, 370, d) : 1 - smooth(48, 68, d); } // from the middle of December until the first week of March
+    U.uIce.value = se.ice;
     if (Math.abs(this.yearday - this.dressed) > 0.2) dressLand(U.uPal.value, (this.dressed = this.yearday));
     U.uGrassTint.value.setRGB(se.grass[0], se.grass[1], se.grass[2]);
 
@@ -285,6 +290,8 @@ export class Atmosphere {
     D.uKind.value = q.snow > q.rain ? 1 : 0;
     D.uAmt.value = 0.12 + 0.88 * amt;
     D.uCam.value.copy(cam);
+    // Where the wind has carried them. Wind times time would send all of them flying whenever it turns.
+    { const t = U.uTime.value, s = t - this.blown; this.blown = t; if (s > 0 && s < 1) { D.uBlown.value.x += q.wind[0] * 0.8 * s; D.uBlown.value.y += q.wind[1] * 0.8 * s; } }
     D.uCover.value = this.cover;
     D.uTint.value.copy(low).multiplyScalar(q.snow > q.rain ? 1.1 : 0.9).addScalar(q.snow > q.rain ? 0.45 - 0.11 * day : 0.10); // snow at night is lit by the lamps, or it would fall in gray specks
 
