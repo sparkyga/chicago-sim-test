@@ -75,7 +75,7 @@ export class Field {
       if (close) push(o, p.z0, p.roof ? roofY(p.roof, px, pz) : p.z1, false);
     });
     for (const q of W.collision.segs.near(mx, mz, rad, [])) box(q.minX - R, q.minZ - R, q.maxX + R, q.maxZ + R, (o, x, z) => { const ex = q.bx - q.ax, ez = q.bz - q.az, t = Math.max(0, Math.min(1, ((x - q.ax) * ex + (z - q.az) * ez) / (ex * ex + ez * ez || 1))); if (Math.hypot(x - q.ax - ex * t, z - q.az - ez * t) < R) push(o, q.y0, q.y1, false); });
-    for (const q of W.collision.posts.near(mx, mz, rad, [])) box(q.x - q.r - R, q.z - q.r - R, q.x + q.r + R, q.z + q.r + R, (o, x, z) => { if (Math.hypot(x - q.x, z - q.z) < R + q.r) push(o, q.y0, Math.min(q.y1, 300), false); });
+    for (const q of W.collision.posts.near(mx, mz, rad, [])) if (!W.collision.closes?.(q)) box(q.x - q.r - R, q.z - q.r - R, q.x + q.r + R, q.z + q.r + R, (o, x, z) => { if (Math.hypot(x - q.x, z - q.z) < R + q.r) push(o, q.y0, Math.min(q.y1, 300), false); });
     const tri = (T, o, dx, dz, walk) => { // decks: x z y, floors of hand-built places: x y z
       const [a, b, c] = [0, 3, 6].map((k) => (walk ? [T[o + k] + dx, T[o + k + 1], T[o + k + 2] + dz] : [T[o + k] + dx, T[o + k + 2], T[o + k + 1] + dz])), th = T[o + 9], d = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]);
       if (Math.abs(d) < 1e-9) return;
@@ -374,4 +374,62 @@ export function doorway(F, W, places) {
     }
   }
   return best;
+}
+
+/** Room for the body near this point, under the open sky, though something is too close to the point itself: pushed out of the walls as the game does it. */
+export function roomy(W, x, z) {
+  const C = W.collision, level = (u, v, up) => { const f = W.floor(u, v, up); if (f.kind !== 'water') return f.y; const q = W.surface(u, v); return q.y - Math.min(1.3, W.depth(u, v, q.cls)); }, t = level(x, z, 1e4);
+  let c = null;
+  for (const [u, v] of [[0, 0], [0.16, 0.16], [-0.16, 0.16], [0.16, -0.16], [-0.16, -0.16]]) { c = { x: x + u, z: z + v }; for (let k = 0; k < 3; k++) { c = C.resolve(c.x, c.z, t, t + BODY, R, 0.55); if (c.n < 4) break; } if (c.n < 4 && Math.abs(c.x - x) < 0.5 && Math.abs(c.z - z) < 0.5) break; c = null; }
+  if (!c) return null;
+  const y = level(c.x, c.z, t + 0.55); if (Math.abs(y - t) > 0.02 && C.resolve(c.x, c.z, y, y + BODY, R, 0.55).n) return null;
+  return W.ceiling(c.x, c.z, y + 0.9) < y + BODY || W.slab(c.x, c.z, y + 0.6, y + BODY) ? null : { x: c.x, y, z: c.z };
+}
+/** Does the body pass on the straight line between two spots? */
+export function straight(W, a, b) {
+  const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.12);
+  for (let i = 1; i < n; i++) { const f = i / n, y = a.y + (b.y - a.y) * f; if (W.collision.resolve(a.x + (b.x - a.x) * f, a.z + (b.z - a.z) * f, y, y + BODY, R - 0.02, 0.55).n) return false; }
+  return true;
+}
+/** The gaps the cells miss because no middle of a cell has room in them, such as those between two houses that are hardly wider than a person. Gives spots about a metre apart, and only those
+ *  from which no straight step leads to a place the cells know: whether that one is open or not, the spot belongs to it. Cells from i0, j0 up to i1, j1. */
+export function slots(F, W, i0, j0, i1, j1) {
+  const { nx, bits, top } = F, out = [], side = [], sum = { cells: 0, room: 0 };
+  for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) if (Math.hypot(u, v) * CELL < 1.05) side.push([u, v]); side.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+  for (let j = Math.max(2, j0); j < Math.min(F.nz - 2, j1); j++) for (let i = Math.max(2, i0); i < Math.min(nx - 2, i1); i++) {
+    const a = j * nx + i, b = bits[a]; if (b & (REAL | PEN) || !(b & PLAY) || top[a] === VOID) continue;
+    sum.cells++; const s = roomy(W, F.x(a), F.z(a)); if (!s) continue;
+    sum.room++; let known = false;
+    for (const [u, v] of side) {
+      const e = a + v * nx + u; let y = null; if (bits[e] & REAL && Math.abs(top[e] / 100 - s.y) < 0.55) y = top[e] / 100; else if (bits[e] & MORE) for (const p of F.all(e)) if (F.flags(p) & REAL && Math.abs(F.height(p) - s.y) < 0.55) { y = F.height(p); break; }
+      if (y !== null && straight(W, s, { x: F.x(e), y, z: F.z(e) })) { known = true; break; }
+    }
+    if (!known && !out.some((q) => Math.hypot(q.x - s.x, q.z - s.z) < 1 && Math.abs(q.y - s.y) < 0.55 && straight(W, s, q))) out.push(s);
+  }
+  return Object.assign(out, sum);
+}
+
+/** Is there a gap between houses or walls at this point into which nobody fits? Then with the height of the lowest edge beside it. */
+export function crack(W, x, z) {
+  const g = W.floor(x, z, 90); if (g.kind !== 'ground' || W.surface(x, z).water || !W.collision.narrow(x, z, g.y + 0.3, g.y + 2.1, R - 0.04, 0.25)) return null;
+  const tops = W.collision.tops(x, z, 0.3, g.y + 2.4, 90); return tops.length ? { x, z, top: Math.min(...tops) } : null;
+}
+/** The player comes down on such a gap, as from a jump across the roofs, and then wants to get on. Empty when that works, otherwise where it ends. */
+export function drop(w, c) {
+  const { P } = w, go = (sec, a, stop = () => false) => { w.fwd = a === null ? 0 : 1; for (let t = 0; t < sec && !stop(); t += 1 / 60) { if (a !== null) P.yaw = a; P.update(1 / 60, w.input); } w.fwd = 1; };
+  w.put(c.x, c.top + 0.4, c.z); P.grounded = false; P.vx = P.vz = 0; P.vy = -0.5; go(3, null);
+  const at = [P.x, P.y, P.z], far = () => Math.hypot(P.x - at[0], P.z - at[2]) > 1.2; c.fell = P.y < c.top - 1.2;
+  for (let k = 0; k < 8; k++) { w.put(...at); P.grounded = true; go(2.5, (k * Math.PI) / 4, far); if (far()) return ''; }
+  return `${c.x.toFixed(2)}, ${c.z.toFixed(2)} from the edge at ${c.top.toFixed(1)}, ends at ${at.map((v) => v.toFixed(2)).join(', ')}`;
+}
+
+/** The same for a single spot under something, such as behind the wall of a bank: does anybody get to it from the open places around? */
+export function enters(F, w, [x, y, z]) {
+  const P = w.P, from = [];
+  for (let v = -8; v <= 8; v++) for (let u = -8; u <= 8; u++) if (Math.hypot(u, v) <= 8) for (const p of F.all(F.cell(x + u * CELL, z + v * CELL))) if (F.state(p) === 1 && F.flags(p) & REAL && F.height(p) > y - 2.4 && F.height(p) < y + 9) from.push(p);
+  for (const p of from) for (const run of [false, true]) {
+    w.put(F.x(F.at(p)), F.height(p), F.z(F.at(p))); w.slow = run ? 1 : 0;
+    for (let t = 0; t < 2.6; t += 1 / 30) { w.step(Math.atan2(P.x - x, P.z - z), run); if (w.firm && Math.hypot(P.x - x, P.z - z) < 0.45 && Math.abs(P.y - y) < 0.6) return true; }
+  }
+  return false;
 }

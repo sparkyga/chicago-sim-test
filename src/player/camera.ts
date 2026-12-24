@@ -13,6 +13,8 @@ export class Rig {
   private fresh = true;
   /** Somebody moves the third-person view to the right and up for a while, in metres, and back to 0 afterwards. */
   right = 0; up = 0;
+  /** And farther back. */
+  back = 0;
 
   constructor(private cam: PerspectiveCamera, private world: World) {}
 
@@ -50,7 +52,7 @@ export class Rig {
 
   third(dt: number, x: number, y: number, z: number, yaw: number, pitch: number, dist: number, side = 0, roll = 0) {
     [x, y, z, yaw] = this.ease(dt, x, y, z, yaw);
-    y += this.up;
+    y += this.up; dist += this.back;
     const c = Math.cos(yaw), s = Math.sin(yaw), cut = this.fresh;
     if (this.fresh) { this.fy = y; this.dist = dist; this.fresh = false; }
     this.fy += (y - this.fy) * (1 - Math.exp(-14 * dt));

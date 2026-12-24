@@ -2,6 +2,8 @@
  *  until the first click, which browsers require anyway. */
 type Loop = { set: (level: number, pitch: number) => void; stop: () => void; /** Frames since somebody last set it, and the pitch it had. */ idle: number; pitch: number };
 
+/** Loops that belong to what the player rides. */
+const OWN = new Set(['engine', 'motor', 'jet', 'rotor', 'hover', 'prop', 'skid']);
 class Audio {
   private ctx: AudioContext | null = null;
   private out!: GainNode;
@@ -45,6 +47,9 @@ class Audio {
   near(x: number, z: number, range: number) { const d = Math.hypot(x - this.ear[0], z - this.ear[1]); return d >= range ? 0 : (1 - d / range) ** 2; }
   /** Silence everything while paused. */
   private hushed = false;
+  /** Everything that lasts falls silent but the engine under the player, and single sounds go on: the world stands still (`g.hold`). */
+  private stood: GainNode | null = null; private held = false;
+  hold(on: boolean) { this.held = on; if (this.stood && this.ctx) { const g = this.stood.gain, t = this.ctx.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(on ? 0 : 1, t, on ? 0.035 : 0.12); } }
   hush(on: boolean) { this.hushed = on; if (this.ctx) this.out.gain.setTargetAtTime(on ? 0 : this.vol, this.ctx.currentTime, 0.08); }
   /** Stop the sound engine while the page is out of sight, such as a locked phone. */
   sleep(on: boolean) { if (!on) this.wake(); else void this.ctx?.suspend().catch(() => {}); }
@@ -159,7 +164,8 @@ class Audio {
   private make(name: string): Loop {
     const c = this.ctx!, g = c.createGain();
     g.gain.value = 0;
-    g.connect(this.out);
+    if (!this.stood) { this.stood = c.createGain(); this.stood.gain.value = this.held ? 0 : 1; this.stood.connect(this.out); }
+    g.connect(OWN.has(name) ? this.out : this.stood);
     const oscs: [OscillatorNode, number][] = [], filters: [BiquadFilterNode, number][] = [], srcs: AudioScheduledSourceNode[] = [];
     const osc = (f: number, type: OscillatorType, lv: number, lp = 0) => {
       const o = c.createOscillator(), a = c.createGain();

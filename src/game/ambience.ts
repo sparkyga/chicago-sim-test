@@ -50,9 +50,10 @@ export class Ambience {
     this.loop('city', (0.10 + 0.55 * now.street + 1.5 * now.fast) * awake * snow * (1 / (1 + up / 140)) * out * 0.25, dull);
     this.loop('breeze', Math.min(0.4, (0.01 + wind * 0.008 + Math.min(0.16, up / 1200)) * (0.55 + 0.45 * U.uLeaf.value)) * out, (0.8 + Math.min(0.9, wind / 16)) * dull);
     this.loop('rain', room && room.keep < 0.3 ? 0.05 * q.rain : (g.stage.air.sheltered ? 0.10 : 0.16) * Math.sqrt(q.rain) * low, room ? 0.3 : 1);
-    const warm = this.month >= 6 && this.month <= 9, bugs = warm && !q.rain ? now.green * low * out : 0;
+    // In a patch of another season one hears what belongs there.
+    const other = g.patch.on && g.patch.at(P.x, P.z) > 0.5 ? g.patch.on : null, warm = other ? other === 'summer' : this.month >= 6 && this.month <= 9, bugs = warm && (other || !q.rain) ? Math.max(now.green, other ? 0.6 : 0) * low * out : 0;
     this.loop('crickets', bugs * (sun < -2 ? 1 : 0) * 0.02);
-    this.loop('cicadas', bugs * (day && sun < 38 && this.month >= 7 ? 1 : 0) * 0.022);
+    this.loop('cicadas', bugs * (day && sun < 38 && (other || this.month >= 7) ? 1 : 0) * 0.022);
 
     this.thunder();
     if ((room && room.keep < 0.9) || this.hush > 0.5) return;
