@@ -616,3 +616,20 @@ def tines(m, v, s, r):
     x = x + 0.22 * v * np.sin(w + 1.3 * np.exp(-t / 0.2) * np.sin(9 * w)) * np.exp(-t / 0.45)
     x = x + 0.06 * v * noise(len(t), r, 250, 1800) * np.exp(-t / 0.007)
     return (np.array([x + 0.3 * one(-3.5), x + 0.3 * one(3.5)]) * gone(s, 0.45, 0.07) * soft(len(t), 0.0022, 0.08)).astype(F) * (0.35 + 0.65 * v)
+
+
+WALNUT = ((290, 8, 0.9), (430, 9, 0.8), (610, 10, 0.7), (880, 11, 0.55), (1270, 12, 0.45), (1900, 13, 0.35), (2700, 14, 0.25))
+
+
+@voice("note", 55, 100, 76)
+def cylinder(m, v, s, r, up=1.0, long=1.2):
+    """A music box of the better kind: two steel teeth for every note, never quite alike, on a case of walnut. Rounder than `musicbox`, and wide."""
+    q, n = dice("tooth", m), int((max(s, 1.6) + 0.7) * SR)
+    f = float(hz(m + q.normal(0, 2.0) / 100)) * np.array([1, 2.003, 3.01, 4.2, 6.27, 9.4, 17.5])  # a bar held at one end, and what the case adds to it
+    a = np.array([1, 0.18 * up, 0.12 * up, 0.06 * up, 0.03 * up, 0.008 * up, 0.006 * up]) * np.exp(q.normal(0, 0.25, 7))
+    t = long * 1.7 * 2 ** ((60 - m) / 28) * np.array([1, 0.55, 0.42, 0.30, 0.16, 0.09, 0.04])
+    apart = q.uniform(0.25, 0.65) * np.array([1, 1.7, 2.4, 3, 4, 5, 6])  # Hz: the two teeth beat slowly, the softer one more on the right
+    x = modes(np.r_[f - apart, f + apart], np.r_[t, t * q.uniform(0.85, 1.2, 7)], np.array([np.r_[a * 0.74, a * 0.14], np.r_[a * 0.66, a * 0.30]]), n, np.r_[np.zeros(7), q.uniform(-0.8, 0.8, 7)])
+    x *= (1 - np.exp(-np.arange(n) / SR / 0.0005)).astype(F)
+    x[:, :1400] += 0.05 * noise(1400, r, 1200, 7000, 1) * np.exp(-np.arange(1400) / SR / 0.0022).astype(F)  # the pin lets go
+    return through(x, box("walnut", WALNUT, 0.7)) * gone(max(s, 1.6), 0.7, 0.18) * v ** 1.1
