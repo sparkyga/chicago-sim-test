@@ -2,7 +2,7 @@
 
 Files: `src/world/book/goldcoast.ts`, `src/landmarks/hoods/goldcoast.ts` and `goldcoast-*.ts`. Pictures: `hood-goldcoast-1.jpg`, `hood-goldcoast-2.jpg`, and the towers in `hood-goldcoast-3.jpg`.
 
-277 pages. 175 of them have a front laid by hand over the walls of the map, drawn from the outline of the house and a photo. Four houses are drawn whole. The map carries the porch up to the roof at 1449 and 1500 Astor and 1438 Dearborn, and it has 1221 Astor too low.
+278 pages. 175 of them have a front laid by hand over the walls of the map, drawn from the outline of the house and a photo. Four houses are drawn whole. The map carries the porch up to the roof at 1449 and 1500 Astor and 1438 Dearborn, and it has 1221 Astor too low.
 
 Scores are my own, 0 to 10, for the likeness with the photo from the street. "Before" is what the rules drew. Nobody else has checked them. Unless it says otherwise, the source is photos on Commons (Gold Coast, mostly of 2023 to 2025), one to six of each house. House numbers were matched by number of bays, widths, neighbours and numbers on doors.
 
@@ -50,14 +50,14 @@ Scores are my own, 0 to 10, for the likeness with the photo from the street. "Be
 | Ten towers behind the front row: 10 W and 4 E Elm, Viceroy, Astor Tower, 1260 and 1301 Astor, Canterbury Court, Constellation, 20 E Cedar, 1440 State | photos from the street | pages; the frame of Astor Tower on its open foot is not drawn | 4 | 6 |
 | 55 more towers between the Drive and Clark Street, from 1000 to 1555 North | three aerial photos from the Hancock tower (2004, 2012 and later) on Commons | the camera of each photo was worked out from towers that are known, then the addresses of the map were printed onto the photo; pages: colour, kind, storeys | 4 | 6 |
 | 1550 N State, the Sinclair (1201 LaSalle); 30 W Oak | a photo each from the street; words of the architects | pages; the curve of 30 W Oak is not drawn | 4 | 6, 30 W Oak 5 |
+| Newberry Plaza, 1030 N State, and 1100 N Lake Shore Drive | aerial photos; heights from Wikipedia (169 m) and the Council on Tall Buildings (125 m) | the survey has only their feet. Drawn by hand in the material of the mapped houses, outline and roof worked out from the photos | 0 | 7 |
+| 1550 N Lake Shore Drive | aerial photos | blue grey, together with the walls that `arcade/wall.ts` draws once more | 3 | 6 |
 | E Elm 64 and 72, beside the synagogue | no photo | pages, so that they are houses and not churches | 1 | 4 |
 
 ## Not done, and why
 
-- Of 125 buildings of 33 metres and more between North Avenue and Oak Street 99 have a page now, six of them in `oldtown.ts`. Without one: 1301, 1530 and 1540 State; 1325 and 1335 Astor; 1035, 1122, 1260 and 1340 Dearborn; 1165 Clark; 25, 33 and 70 E Cedar; 18, 73 E and 116 W Elm; 60 E Scott; 1244 Stone; 21 E Bellevue; 2 and 40 E and 66 W Oak; 1448 Lake Shore Drive. They are hidden or cannot be told for certain on the photos that were found.
-- 1550 N Lake Shore Drive is brown in the game and blue grey on every photo. A page would change that, but the place `fourteen` paints ten walls of its own in the colour of the house, and its test fails then. Both have to change together.
-- Newberry Plaza, 1030 N State: a white tower of 53 storeys, the biggest one west of State Street. The survey in the game has only its foot of 14 m. It has to be drawn by hand.
-- 1100 N Lake Shore Drive should be a tower of forty storeys. The survey in the game has only a foot of about 9 m there. The Drake Tower stands, but its page gives no storeys, because the survey counts its low foot as the main part. It has to be drawn by hand.
+- Of 125 buildings of 33 metres and more between North Avenue and Oak Street 100 have a page now, six of them in `oldtown.ts`; 1100 N Lake Shore Drive is drawn by hand. Without one: 1301, 1530 and 1540 State; 1325 and 1335 Astor; 1035, 1122, 1260 and 1340 Dearborn; 1165 Clark; 25, 33 and 70 E Cedar; 18, 73 E and 116 W Elm; 60 E Scott; 1244 Stone; 21 E Bellevue; 2 and 40 E and 66 W Oak; 1448 Lake Shore Drive. They are hidden or cannot be told for certain on the photos that were found.
+- The Drake Tower stands, but its page gives no storeys, because the survey counts its low foot as the main part. It has to be drawn by hand.
 - No crowns or setbacks were made by hand.
 
 - Elm Street, the south side of Cedar and of Bellevue, State 1234 to 1252 and 1328 to 1336, 1347 to 1353, Astor 1214 to 1222, Dearborn 1421, 1435, 1446 to 1454: no photo found. They keep the look of the rules.
@@ -76,11 +76,12 @@ Scores are my own, 0 to 10, for the likeness with the photo from the street. "Be
 - Mariano Park: number and place of the tables are a guess.
 - Four ladders out of light wells had lost their wall, since roofs are now as high as on the photos and lower than in the survey. Brick heads on those roofs bring the ladders back. A slit of half a metre behind 15 E Burton was closed.
 
+- Newberry Plaza and 1100 N Lake Shore Drive: outlines are good to about 3 m, the houses on their roofs are simple boxes. Their feet are as the survey has them.
 - Towers: colours come from aerial photos, a panorama on a cloudy day and, for East Lake Shore Drive, a hazy photo. The aerial photos show mostly south and east walls; the other sides got the same colour. White concrete was made a little lighter than on the photos, because the game shows it grey. Which photo shows 1301 and which 1260 Astor was not settled, so both got the same look. The north end wall of 1212 is taken to be like the south one.
 
 ## Checks
 
-- On the last merge with the common branch: `tsc` clean, `book` 4/4, `houses` 4/4, `fronts` 9/9, `free` 12/12, `fourteen` 51/51. The other suites were not run on it.
-- `tests/tools/sweep.mjs` over the whole map, phases scan, flood, try and sum, with everything of this part in it but before the last merge: 18 places without a way out, 17 in enclosures, one at (-1527, -2109), none in this part. The phases `gaps` and `walk` were not run.
+- On the last merge with the common branch and with the two towers drawn by hand: `tsc` clean, `book` 4/4, `houses` 4/4, `fronts` 9/9, `fourteen` 51/51, `skyline` in the browser 8/8. `free` 12/12 before the towers by hand. The other suites were not run on it.
+- `tests/tools/sweep.mjs` over the whole map, phases scan, flood, try and sum, before that merge and without the two towers by hand: 18 places without a way out, none in this part. The phases `gaps` and `walk` were not run. On the two new roofs only this was tried: one stands on them, their walls are solid, their edges are open.
 - Triangles: at most about 78,000 in 15 calls from any of eleven spots on these streets. Over the guide of 6,000 for one building: the Three Arts Club (10,000, two long fronts), 1210 Astor (9,500), 10 E Schiller (9,700), the Racquet Club with 1355 beside it (8,800), 1500 Astor (8,300). The rest are groups of several houses.
 - No page here stands on a building that another part has a page for.
