@@ -57,9 +57,11 @@ export class Lion {
 
   /** Its note. `reach` metres is how far it carries. */
   bark(o: Bark & { level?: number; reach?: number } = {}) {
-    const near = audio.near(this.x, this.z, o.reach ?? 75), hard = 0.6 + 0.4 * (o.level ?? 1);
-    this.body.bark(o.long ?? 0.26, hard); heard.on?.(this.midi, near); ork(this.midi, near * (o.level ?? 1), { size: this.look.size, ...o });
+    const near = audio.near(this.x, this.z, o.reach ?? 115), hard = 0.6 + 0.4 * (o.level ?? 1);
+    this.body.bark(o.long ?? 0.26, hard); heard.on?.(this.midi, near); ork(this.midi, near * (o.level ?? 1), { size: this.look.size, side: this.side(), ...o });
   }
+  /** On which side of the player it is, -1 left to 1 right: one goes where the bark comes from. */
+  private side() { const P = this.g.player, dx = this.x - P.x, dz = this.z - P.z, d = hypot(dx, dz); return d < 1 ? 0 : (0.85 * min(1, d / 6) * (dx * cos(P.yaw) - dz * sin(P.yaw))) / d; }
   snore() { snore(this.midi, audio.near(this.x, this.z, 32)); }
 
   turnTo(a: number, dt: number, rate = 2.6) { const d = turnBy(this.a, a); this.a += max(-rate * dt, min(rate * dt, d)); return Math.abs(d) < 0.12; }

@@ -38,7 +38,7 @@ const { devices } = require('playwright');
   // ---------------------------------------------------------------- the journal
   if (part('desktop')) {
     const { p, shot } = all[0], run = (f, a) => p.evaluate(f, a); await run(() => { home([1, 4, 5]); delete sim.store.data.quests.seventeen; G.pages.open('seventeen'); }); await p.waitForTimeout(400); await shot('djournal');
-    const s = await run(() => document.body.innerText); t.ok(/3 of 17/.test(s) && s.includes('Still out: Bucktown'), 'the journal has a list of who is out'); await run(() => { document.querySelector('.menu .close, .close')?.click(); });
+    const s = await run(() => document.body.innerText); t.ok(/3 of 17/.test(s) && s.includes('Nobody has called from there yet'), 'the journal has a list of who is out'); await run(() => { document.querySelector('.menu .close, .close')?.click(); });
   }
   if (part('phone')) for (const [name, land] of [['upright', false], ['sideways', true]]) {
     const { p, shot } = await begin({ device: { ...i13, viewport: land ? { width: 750, height: 342 } : { width: 390, height: 664 }, screen: land ? { width: 844, height: 390 } : { width: 390, height: 844 } }, settings: { viewRadius: 260 } }), run = (f, a) => p.evaluate(f, a), bad = [];
@@ -52,7 +52,7 @@ const { devices } = require('playwright');
   if (part('lake')) {
     const { p, shot } = await begin({ w: 1100, h: 620, settings: { time: 'night' }, save: { xp: 9000, tutorial: true, quests: { seventeen: 1 } } }), run = (f, a) => p.evaluate(f, a);
     const l = await run(async () => { await sim.teleport(2140, 640, -Math.PI / 2, 0); sim.garage.board('boat', 2752, 644, -Math.PI / 2); for (let i = 0; i < 600 && (!G.sites.live.has('eighteen') || G.sites.warming.size); i++) { sim.advance(1 / 30); await new Promise((r) => setTimeout(r, 15)); } sim.advance(0.6, 1 / 30); sim.draw(); return [G.prompts.current?.label, G.prompts.current?.keyName]; }); await shot('dbuoy'); t.ok(l[0] === 'Say hello' && l[1] === 'C', `from a boat: "${l}"`);
-    const k = await run(() => cost((on) => { G.sites.live.get('eighteen').root.visible = on; })); t.ok(k[0] > 1500 && k[0] < 9000, `buoy and sea lion cost ${k[0]} triangles and ${k[1]} draw calls`);
+    const k = await run(() => { let n = 0, c = 0; G.sites.live.get('eighteen').root.traverseVisible((m) => { if (m.isMesh) { n += Math.min(m.geometry.drawRange.count, m.geometry.index.count) / 3; c++; } }); return [n, c]; }); t.ok(k[0] > 1500 && k[0] < 4000 && k[1] <= 5, `buoy and sea lion cost ${k[0]} triangles and ${k[1]} draw calls`);
   }
   t.end(all.flatMap((q) => q.errs)); for (const q of all) await q.b.close();
 })().catch((e) => { console.log(e.stack.slice(0, 900)); process.exit(1); });

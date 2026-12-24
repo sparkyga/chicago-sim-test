@@ -32,6 +32,7 @@ const month = (o: Outing) => o.g.stage.conditions.time.getUTCMonth();
 export const SCENES: Record<number, Scene> = {
   // ------------------------------------------------------------ 1: at the bus stop on Clark, first in line
   1: {
+    call: 'Somebody in a dark coat is waiting for the 22 on Clark. The coat is wet.',
     posture: 'proud', line: 'It lets every bus go by. They want exact change, and it has herring.',
     props: (S) => {
       // A paper bag with its fare.
@@ -44,6 +45,7 @@ export const SCENES: Record<number, Scene> = {
   },
   // ------------------------------------------------------------ 2: Music Box, row five, seat eleven
   2: {
+    call: 'The movie house on Southport has sold a ticket, and was paid in herring.',
     posture: 'chair', asleep: 'chair', first: true, line: 'Row five, seat eleven. It has seen this one.',
     y: () => HOUSE.y + floorAt(seatAt(...SEAT).z) + 0.44,
     ready: (o) => {
@@ -64,6 +66,7 @@ export const SCENES: Record<number, Scene> = {
   },
   // ------------------------------------------------------------ 3: first base at Wrigley Field, a step off the bag
   3: {
+    call: 'The ballpark says first base is taken.',
     posture: 'stand', line: 'It has been taking a lead since the second inning.',
     idle: (o, dt) => {
       const L = o.L, b = L.body, m = o.mind; o.free = L.shown = o.g.claims.free('wrigley', 'seventeen'); if (o.asleep || !L.shown) { L.v = 0; return; }
@@ -77,6 +80,7 @@ export const SCENES: Record<number, Scene> = {
   },
   // ------------------------------------------------------------ 4: the platform at Wellington
   4: {
+    call: 'A rider on the platform at Wellington has whiskers. Long ones.',
     posture: 'stand', line: 'In front of everybody, behind the blue strip.',
     y: (o) => o.g.world.floor(o.s.at[0], o.s.at[1], 14.4).y,
     ready: (o) => { thing(o, 'ticket', (S) => { S.box(1.2, -0.03, 0.02, 0.1, 0.004, 0.065, 0x4a90b8); S.box(1.2, -0.027, 0.02, 0.1, 0.002, 0.02, 0xf1efe8); }, { loose: true }); },
@@ -87,6 +91,7 @@ export const SCENES: Record<number, Scene> = {
   },
   // ------------------------------------------------------------ 5: the fish shack on Goose Island
   5: {
+    call: 'The line at the shrimp house on Division has not moved since morning.',
         posture: 'nose', asleep: 'lie', line: 'First in line since morning. It knows the menu by heart.', turn: 1.45,
     props: (S, _T, o) => {
       S.box(0.74, 1.85, -0.95, 0.06, 1.42, 1.5, 0x3a2c22, M.PLANKS); board(o, 1.4, 1.32, 0.705, 1.85, -0.95, PI, (c, w, h) => {
@@ -100,6 +105,7 @@ export const SCENES: Record<number, Scene> = {
   },
   // ------------------------------------------------------------ 6: laps at Hamlin Park
   6: {
+    call: 'One person in the pool at Hamlin Park, and it is not a person.',
     posture: 'swim', asleep: 'back', line: 'Nine hundred laps. It keeps to the right side of the lane.',
     ready: (o) => {
       o.mind.wet = month(o) >= 4 && month(o) <= 8 ? 1 : 0; thing(o, 'cap', (S) => { S.ball(0.95, 0.07, 0, 0.112, 0.092, 0.112, 12, 0xd8443a, M.GLOSS, 0, 1); S.box(0.95, 0.163, 0, 0.12, 0.012, 0.012, 0xf4f1e8); }, { loose: true });
@@ -123,6 +129,7 @@ export const SCENES: Record<number, Scene> = {
   },
   // ------------------------------------------------------------ 7: on top of the fountain in Wicker Park
   7: {
+    call: 'The fountain in Wicker Park has one figure more than last week.',
     posture: 'statue', asleep: 'statue', line: 'Nobody had noticed. Not even the pigeon.', first: true, reach: (o) => o.near < 10.5 && o.g.garage.walking,
     y: (o) => o.g.world.surface(o.s.at[0] + 7, o.s.at[1]).y + 3.35,
     ready: (o) => {
@@ -137,6 +144,7 @@ export const SCENES: Record<number, Scene> = {
   },
   // ------------------------------------------------------------ 8: outside the blues club on Halsted
   8: {
+    call: 'The blues club on Halsted has a guest outside who knows one note.',
     posture: 'proud', line: 'Always the right note. Always late.', turn: -1.35,
     props: (S) => { const x = -0.1, z = 0.95; S.cyl(x, z, 0, 0.16, 0.085, 0.085, 12, 0xb9b3a4, M.METAL, false); S.disc(x, 0.03, z, 0.08, 10, 0x6d6a62); for (let i = 0; i < 7; i++) S.box(x + cos(i * 2.4) * 0.045, 0.045 + i * 0.004, z + sin(i * 2.4) * 0.045, 0.024, 0.004, 0.024, i % 2 ? 0xb87a3a : 0xc9ccc8, M.METAL); S.tube([[x - 0.05, 0.09, z], [x + 0.02, 0.17, z + 0.01], [x + 0.08, 0.26, z + 0.03]], [0.02, 0.032, 0.012], 6, 0x8fa3ad, M.GLOSS); S.box(x + 0.095, 0.285, z + 0.035, 0.015, 0.05, 0.065, 0x7f939d, M.GLOSS); },
     idle: (o, dt) => {
@@ -148,6 +156,7 @@ export const SCENES: Record<number, Scene> = {
   },
   // ------------------------------------------------------------ 9: among the angels of Bucktown
   9: {
+    call: 'The church with the angels, on Hermitage. Please count them.',
     posture: 'fold', asleep: 'fold', line: 'Twenty-six stone angels up there, and one with whiskers.',
     y: () => 30.62,
     reach: (o) => o.near < 48 && lookingAt(o),
@@ -157,6 +166,7 @@ export const SCENES: Record<number, Scene> = {
   },
   // ------------------------------------------------------------ 10: at the violin maker's window
   10: {
+    call: 'The violin maker on Roscoe reports nose prints on the window.',
     posts: [[1.15, -0.8, 0.38, 2.6], [1.15, 0, 0.38, 2.6], [1.15, 0.8, 0.38, 2.6]],
     posture: 'proud', line: 'The violin in the window is tuned to it.',
     props: (S, _T, o) => {
@@ -174,6 +184,7 @@ export const SCENES: Record<number, Scene> = {
   },
   // ------------------------------------------------------------ 11: the book drop of the library
   11: {
+    call: 'The library on Belmont asks who will pay the late fee.',
     posts: [[1.55, 0, 0.42, 1.3]],
     posture: 'stand', line: 'Returned wet. It was due in 1889.',
     props: (S, _T, o) => {
@@ -189,12 +200,14 @@ export const SCENES: Record<number, Scene> = {
   },
   // ------------------------------------------------------------ 12: beside a certain fountain on Augusta
   12: {
+    call: 'Augusta and Wolcott, by that fountain. You know the one.',
     posture: 'proud', line: 'It saw nothing. It was looking the other way.',
     idle: (o, dt) => { const b = o.L.body; if ((o.mind.drip = (o.mind.drip ?? 0) - dt) < 0 && o.near < 30 && month(o) > 2 && month(o) < 11) { o.mind.drip = 0.07; b.P.at(b.k.id.n2, 0.62, 0.17, 0); o.g.fx.add(o.L.x + b.P.x + (random() - 0.5) * 0.2, o.L.y + b.P.y + 0.12, o.L.z + b.P.z + (random() - 0.5) * 0.2, (random() - 0.5) * 0.9, 0.7, (random() - 0.5) * 0.9, 0.5, 0.05, 0xd4e8f0, 0.7, 0, 8); }
       if (o.asleep) return; const P = o.g.player, L = o.L; if (o.near < 14) { L.watch(P.x, P.y + 1.5, P.z); const e = b.eye ?? 0, k = o.age % 7; if (k > 1.1) { b.eye = e > 0 ? -1.5 : 1.5; b.eyeUp = 0.35; } } else { b.eye = 0; b.eyeUp = 0.1; } return true; },
   },
   // ------------------------------------------------------------ 13: the wind tunnel on Halsted
   13: {
+    call: 'Halsted, below North Avenue: one is flying. Indoors.',
     posts: [-1.4, -0.7, 0, 0.7, 1.4].flatMap((x) => [-0.4, 0.4].map((z) => [x, z, 0.36, 6.4] as [number, number, number, number])),
     posture: 'swim', asleep: 'back', line: 'Indoor flying, by the half hour. It has been up there since Tuesday.',
     props: (S, _T, o) => {
@@ -211,6 +224,7 @@ export const SCENES: Record<number, Scene> = {
   },
   // ------------------------------------------------------------ 14: the helicopter pad of the hospital
   14: {
+    call: 'The hospital on Division has a passenger, and no flight.',
     props: (S, _T, o) => {
       // The pad: a round slab that follows the lawn, a ring, and the H that was missing.
       const W = o.g.world, up = (r: number, t: number, h: number) => { const x = cos(t) * r, z = sin(t) * r, [X, Z] = spot(o, x, z); return [x, W.surface(X, Z).y - o.y + h, z]; }, n = 40;
@@ -226,6 +240,7 @@ export const SCENES: Record<number, Scene> = {
   },
   // ------------------------------------------------------------ 15: the pool on the roof of the garage, four floors up under seventeen more
   15: {
+    call: 'There is a pool on a roof on Stone Street, and somebody in it.',
     posture: 'peer', asleep: 'back', line: 'It says it will take the elevator.',
     y: (o) => o.g.world.floor(1981, 1757, 30).y,
     reach: (o) => (o.g.player.y > o.y - 3 ? o.near < 16 : o.near < 30 && lookingAt(o)),
@@ -251,6 +266,7 @@ export const SCENES: Record<number, Scene> = {
   },
   // ------------------------------------------------------------ 16: Dog Beach
   16: {
+    call: 'Dog Beach at Belmont Harbor. The caller says it is not a dog.',
     posture: 'stand', line: 'It brings the stick back. Roughly.',
     ready: (o) => {
       thing(o, 'collar', (S) => { S.tube(Array.from({ length: 17 }, (_, i) => { const a = (i / 16) * TAU; return [0.62, 0.012 + cos(a) * 0.168, sin(a) * 0.162]; }), Array(17).fill(0.016), 5, 0xc8372d); S.disc(0.62, -0.18, 0, 0.03, 8, 0xe0b040, M.METAL); }, { loose: true });
@@ -272,6 +288,7 @@ export const SCENES: Record<number, Scene> = {
   },
   // ------------------------------------------------------------ 17: the Salt Shed
   17: {
+    call: 'The Salt Shed on Elston says somebody is eating the building.',
     posture: 'lick', line: 'The building tastes like home.',
     idle: (o) => { if (o.asleep) return; const b = o.L.body, k = o.age % 6.5; if (k < 4.8) { const u = (k % 1.2) / 1.2; b.eye = 0.12 * sin(o.age * 0.5); b.eyeUp = -0.3 + 0.85 * u; b.tongue = u < 0.82 ? min(1, u * 6) : 0; o.L.body.haste = 5; if (u < 0.1 && !o.mind.s) { o.mind.s = 1; audio.hiss(1700, 0.8, 0.07 * audio.near(o.L.x, o.L.z, 14), 0.5, 0, 0.12, 'bandpass', 900); } else if (u > 0.5) o.mind.s = 0; } else { b.tongue = 0; if (o.near < 7) o.L.watchPlayer(); else { b.eye = 0.9; b.eyeUp = 0.1; } } return true; },
     hello: (o) => { o.L.body.tongue = 0.9; }, off: (o) => { o.L.body.tongue = 0; },

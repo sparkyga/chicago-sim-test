@@ -13,10 +13,11 @@ import type { Stray, XZ } from './plan';
 
 const { hypot, random, max, min } = Math;
 /** How far a bark is heard, how far one sleeps through, and the speed of a sea lion that has somewhere to be. */
-export const EAR = 45, PACE = 1.6;
+export const EAR = 95, PACE = 1.6;
 
 /** What is special about one of them. All of it but the posture can be left out. */
 export interface Scene {
+  /** What somebody told the zoo on the phone: where to look. */ call: string;
   posture: PostureId;
   /** Asleep it lies down, unless the joke is that it does not. */ asleep?: PostureId;
   /** Things that belong to it, drawn around its place: x is the way it faces, z its right. `T` is seen from both sides. */
@@ -83,7 +84,7 @@ export class Outing {
     const own = C.idle?.(this, dt);
     // It has noticed somebody, but it has its dignity: a glance now and then.
     if (!own && !this.asleep) { if (this.near < 9 && Math.sin(this.age * 0.6) > -0.2) L.watchPlayer(); else L.idle(); } else if (this.asleep) { L.body.eye = 0; L.body.eyeUp = 0; }
-    if ((this.next -= dt) < 0) { this.next = this.asleep ? 4.2 + random() * 1.4 : 6 + random() * 3; if (this.near < (this.asleep ? 30 : EAR)) { if (this.asleep) L.snore(); else L.bark({ level: 0.75 }); } }
+    if ((this.next -= dt) < 0) { this.next = this.asleep ? 4.2 + random() * 1.4 : 6 + random() * 3; if (this.near < (this.asleep ? 34 : EAR)) { if (this.asleep) L.snore(); else L.bark({ level: 0.75 }); } }
     this.offer();
   }
   /** Also in a frame in which no time passes, or the button would flicker. */

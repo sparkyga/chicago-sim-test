@@ -18,12 +18,17 @@ const notes = []; heard.on = (m, l) => notes.push([m, l, G.clock ?? 0]);
   t.ok(!bad.length, `everybody has room${some(bad)}`);
   await out([]); await rail(); notes.length = 0; s.run(16, null, 1 / 30); t.ok(!choir.singers.length && !notes.length && !offered().includes('song'), 'with nobody home there are seventeen numbers and no song');
   for (let k = 0; k < 10; k++) {
-    const n = 1 + Math.floor(rnd() * 16), l = Array.from({ length: 17 }, (_, i) => i + 1).sort(() => rnd() - 0.5).slice(0, n).sort((a, b) => a - b); await out(l); await rail(); notes.length = 0; let time = 0, first = null, last = 0;
+    const n = 1 + Math.floor(rnd() * 16), l = Array.from({ length: 17 }, (_, i) => i + 1).sort(() => rnd() - 0.5).slice(0, n).sort((a, b) => a - b); await out(l); await rail(); if (k) choir.sing(); notes.length = 0; let time = 0, first = null, last = 0;
     while (time < 16 && (first === null || choir.singing)) { const c = notes.length; s.frame(1 / 30); time += 1 / 30; if (notes.length > c) { first ??= time; last = time; } }
     const want = l.map((i) => STRAYS[i - 1]), got = notes.map((q) => q[0]).join(), length = (want.at(-1).on - want[0].on) * BEAT; if (choir.singers.join() !== l.join()) bad.push(`${choir.singers} instead of ${l}`); if (got !== want.map((q) => q.midi).join()) bad.push(`${l}: ${got}`); if (Math.abs(last - first - length) > 0.15) bad.push(`${l}: ${(last - first).toFixed(2)} s, not ${length.toFixed(2)}`);
   }
   t.ok(!bad.length, `ten parties of any size sing in order, with a rest for everybody who is out${some(bad)}`);
   await out([1, 2, 3]); await rail(); s.run(15, null, 1 / 30); notes.length = 0; await s.put(RAIL[0], RAIL[1], PI); s.run(0.3); const l = offered(); for (let i = 0; i < 40 && offered() !== 'Ask them to sing'; i++) { await s.put(RAIL[0] + (i % 8) * 0.4 - 1.4, RAIL[1] + 0.2, PI); s.run(0.1); } const l2 = offered(); s.tap('KeyE'); s.run(3, null, 1 / 30); t.ok(l2 === 'Ask them to sing' && notes.length === 3, `one can ask for it again ("${l}", "${l2}", ${notes.length} notes)`);
+}
+// ---------------------------------------------------------------- the telephone
+{
+  await out([10]); D.hoods = ['Old Town']; await s.go(1700, 1300); for (const [x, z] of [[1354.2, -192.7], [1352.4, -191.4], [1356, -191.4], [1354.2, -189]]) { await s.go(x, z, Math.atan2(x - 1354.2, z + 190.9)); s.run(0.6); if (offered().includes('Inez')) break; } let at = s.said.length; s.tap('KeyE'); s.run(0.4); const said = s.said.slice(at).join(' | '), asks = !G.question.root.hidden; at = s.said.length; s.tap('Digit1'); await pause(5); s.run(0.3); const told = s.said.slice(at).join(' | '), known = Object.keys(C).filter((k) => k.startsWith('lioncall:'));
+  t.ok(said.includes('1 back') && asks && known.length === 1 && told.includes(STRAYS[+known[0].split(':')[1] - 1].hood), `Inez passes on a call: "${told}"`); for (const k of known) delete C[k];
 }
 // ---------------------------------------------------------------- the concert
 const ALL = Array.from({ length: 17 }, (_, i) => i + 1);

@@ -21,10 +21,12 @@ export function seventeen(g: Game) {
   const missing = () => { const o = out(); return o.length ? `Still out: ${o.join(', ')}.` : g.quests.has('seventeen') ? 'All home. The song still ends early.' : 'All home. They look as if they were waiting for something.'; };
   g.quests.add({
     id: 'seventeen', name: 'Party of seventeen', xp: 300, x: RAIL[0], z: RAIL[1], look: [1294, -167], count: () => `${home().length} of ${ALL}`,
-    get what() { const n = home().length; return !n ? 'Seventeen sea lions got out of the zoo. One latch. There is one in every other neighborhood, and it can be heard before it is seen.' : n < ALL ? `Seventeen sea lions got out of the zoo. Say hello, and they go home. ${missing()}` : 'All seventeen are home, on the rocks of the seal pool. Go and listen.'; },
+    get what() { const n = home().length; return !n ? 'Seventeen sea lions got out of the zoo. One latch. There is one in every other neighborhood, and it can be heard before it is seen. Who has seen one calls the zoo: see Finds.' : n < ALL ? `Seventeen sea lions got out of the zoo. Say hello, and they go home. ${missing()}` : 'All seventeen are home, on the rocks of the seal pool. Go and listen.'; },
   }, { id: 'eighteen', name: 'The eighteenth', secret: true, xp: 200, x: LAST.at[0], z: LAST.at[1], hint: 'Somebody barks out on the lake at night.', what: 'Never heard from again, the zoo said. Heard from once.' });
   g.news.add({ id: 'seventeen', ad: 'LOST: 17. Reward: 17 barks. Ask at the seal pool, not about the latch.', head: 'SEA LIONS HOME. SONG ENDS EARLY.' }, { id: 'eighteen', ad: 'HEARD: one bark, far out, after dark. It was not ours. The zoo.', head: 'AFTER 1889: A REPLY', when: (d) => !!d.quests.seventeen });
-  g.pages.add({ id: 'seventeen', title: 'Party of seventeen', into: 'finds', count: () => `${home().length} of ${ALL}`, build: () => rows(...STRAYS.map((s) => ({ name: isHome(s.n) ? s.hood : `Still out: ${s.hood}`, text: isHome(s.n) ? SCENES[s.n].line : '', done: isHome(s.n), side: isHome(s.n) ? 'Home' : '' })), ...(g.quests.has('eighteen') ? [{ name: 'Lake Michigan', text: 'It has a buoy. Nobody asks it to come home.', done: true, side: 'Heard from' }] : [])) });
+/** Somebody has called about it: from a neighborhood where the player has been, or Inez has passed it on. */
+  const called = (n: number) => g.store.data.hoods.includes(STRAYS[n - 1].hood) || !!c()[`lioncall:${n}`];
+  g.pages.add({ id: 'seventeen', title: 'Party of seventeen', into: 'finds', count: () => `${home().length} of ${ALL}`, build: () => rows(...STRAYS.map((s) => ({ name: s.hood, text: isHome(s.n) ? SCENES[s.n].line : called(s.n) ? SCENES[s.n].call : 'Out. Nobody has called from there yet. Go and have a look.', done: isHome(s.n), side: isHome(s.n) ? 'Home' : 'Out' })), ...(g.quests.has('eighteen') ? [{ name: 'Lake Michigan', text: 'It has a buoy. Nobody asks it to come home.', done: true, side: 'Heard from' }] : [])) });
 
   const choir = new Choir(g, home, () => { g.quests.complete('seventeen'); buoy.changed(); }), buoy = new Buoy(g, () => g.quests.has('seventeen'), () => g.quests.complete('eighteen'));
   const met = (n: number) => { if (isHome(n)) return; c()[`lion:${n}`] = 1; g.store.touch(); const k = home().length; g.progress.gain(XP, k === ALL ? 'All seventeen are on their way home' : `${k} of ${ALL} on the way home`); choir.changed(); if (k === 1) after = 6.5; };
@@ -40,7 +42,14 @@ export function seventeen(g: Game) {
   const inez = g.locals.list.find((l) => l.id === 'zoo-keeper');
   if (inez) {
     const { x, z, yaw, hours } = inez; let by = false;
-    inez.lines.unshift(() => { const n = home().length; return !n ? 'Seventeen. One latch. I do not want to talk about the latch.' : n < 9 ? `${n} back. They come in by themselves and act as if nothing had happened.` : n < ALL ? `${n} back. Listen to them go through it, with a rest for everybody who is out. It is almost something.` : g.quests.has('seventeen') ? 'They stop at the same place every time. I count one, two, three and there is nobody.' : 'All seventeen. They will not look at me. I think they want an audience.'; });
+    const news = () => { const n = home().length; return !n ? 'Seventeen. One latch. I do not want to talk about the latch.' : n < 9 ? `${n} back. They come in by themselves and act as if nothing had happened.` : n < ALL ? `${n} back. Listen to them go through it, with a rest for everybody who is out. It is almost something.` : g.quests.has('seventeen') ? 'They stop at the same place every time. I count one, two, three and there is nobody.' : 'All seventeen. They will not look at me. I think they want an audience.'; };
+    inez.lines.unshift(news); inez.lines.splice(2, 0, news); // the first line is said only once
+    // She has the telephone. The nearest one that is still out, and that nobody knows of.
+    const then = inez.then;
+    inez.then = () => {
+      then?.(g); const P = g.player, o = STRAYS.filter((s) => !isHome(s.n)), f = (l: typeof o) => l.sort((a, b) => hypot(a.at[0] - P.x, a.at[1] - P.z) - hypot(b.at[0] - P.x, b.at[1] - P.z))[0], q = f(o.filter((s) => !called(s.n))) ?? f(o); if (!q) return;
+      void g.ask('Inez', 'Somebody called about one of them. Do you want to hear it?', ['Please'], 'Not now').then((a) => { if (a !== 0) return; c()[`lioncall:${q.n}`] = 1; g.store.touch(); g.hud.line('Inez', `${q.hood}. ${SCENES[q.n].call}`, 7); });
+    };
     // For the concert she comes to the rail, whatever the hour.
     g.each.push(() => { const to = choir.ready || choir.show !== null; if (to === by) return; const P = g.player, near = Math.min(hypot(P.x - x, P.z - z), hypot(P.x - ASIDE[0], P.z - ASIDE[1])); if (choir.show !== null || near < 45) return; by = to; [inez.x, inez.z, inez.yaw] = to ? [ASIDE[0], ASIDE[1], PI] : [x, z, yaw]; inez.hours = to ? undefined : hours; });
   }
