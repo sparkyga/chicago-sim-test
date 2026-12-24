@@ -2,7 +2,8 @@ import type { Game } from '../../game/game';
 import { clear, group } from '../exteriors/kit';
 import { bonaventure, cabrini, presbyterian, saviour, second } from './lincolnnorth-churches';
 import { clement } from './lincolnnorth-clement';
-import { wrightwood } from './lincolnnorth-parks';
+import { burwood, deming, galway, hotel, rectory } from './lincolnnorth-houses';
+import { alcottPark, hartland, oval, parkWest, schaefer, supera, wrightwood, wrightwoodPark } from './lincolnnorth-parks';
 import { alcott, bonaventureSchool, clementSchool, prescott, theurer } from './lincolnnorth-schools';
 
 /** Lincoln Park north of Fullerton Avenue: what is added by hand to schools, churches, parks and houses, see world/book/lincolnnorth.ts for the walls themselves. */
@@ -24,4 +25,13 @@ export function lincolnnorth(g: Game) {
   clear(g, 272, -935, 9, whole); group(g, 'clementschool', 270, -940, 'chunk', clementSchool); clear(g, 285.5, -936, 3);
   group(g, 'bonaventureschool', -1699, -1343, 160, bonaventureSchool); clear(g, -1699, -1343, 7, { doors: true });
   clear(g, 874, -841, 4, whole); g.world.clearing([[861, -831], [866, -824], [888, -834], [882, -853], [876, -853]], { cars: false, doors: true }); group(g, 'theurer', 872, -841, 'chunk', theurer);
+  // Deming Place beside the church, the Wrightwood Hotel, two taverns, the rectory of Our Saviour.
+  for (const [x, z] of [[344.9, -907.2], [359, -905], [373.2, -905]]) clear(g, x, z, 3.5, whole); g.world.clearing([[339, -896], [378, -898], [378, -888], [339, -886]], { cars: false, doors: true }); group(g, 'deming', 358, -906, 'chunk', deming);
+  clear(g, 517.3, -1112.2, 6, whole); g.world.clearing([[520, -1105], [532, -1111], [526, -1127], [518, -1124]], { trees: false, furniture: false, cars: false, doors: true }); group(g, 'wrightwoodhotel', 516, -1113, 'chunk', hotel);
+  clear(g, 206.6, -1031, 4, whole); g.world.clearing([[201, -1036], [213, -1022], [213, -1017.5], [201, -1017.5]], { cars: false, furniture: false, doors: true }); group(g, 'burwood', 207, -1033, 'chunk', burwood);
+  clear(g, 709.2, -731.9, 4, whole); clear(g, 721, -737, 4, whole); g.world.clearing([[719, -729], [727, -732], [722, -744], [714, -741]], { cars: false, doors: true }); group(g, 'galway', 706, -731, 'chunk', galway);
+  clear(g, 595.4, -644, 5, whole); g.world.clearing([[592, -637], [599, -637], [599, -629.5], [592, -629.5]], { cars: false, doors: true, trees: false }); group(g, 'saviourrectory', 595.4, -647, 'chunk', rectory);
+  // Parks.
+  oval(g); g.world.clearing([[-1420, -884], [-1400, -884], [-1400, -866], [-1420, -866]], { cars: false }); clear(g, -1356, -951.5, 11); group(g, 'wrightwoodpark', -1375, -915, 260, wrightwoodPark);
+  clear(g, -744, -886, 7); group(g, 'supera', -735, -886, 160, supera); clear(g, -1583, -637.3, 10); group(g, 'schaefer', -1585, -637, 160, schaefer); group(g, 'parkwest', 155, -990, 160, parkWest); clear(g, -1849.2, -1263.4, 7); group(g, 'hartland', -1865, -1258, 160, hartland); clear(g, 308.5, -1101.5, 7); group(g, 'alcottpark', 308, -1122, 180, alcottPark);
 }

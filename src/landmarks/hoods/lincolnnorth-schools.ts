@@ -10,7 +10,7 @@ import { flat, walls, type XZ } from '../exteriors/roofs';
 const B = M.BRICK, CUT = M.CONCRETE, Q = Math.PI / 2;
 
 /** A sash of flat strips, a few triangles only: a school has two hundred of them. */
-function sash(S: Shape, x: number, y: number, z: number, w: number, h: number, frame: number, o: { sill?: number; head?: number; cols?: number; lit?: boolean; blind?: boolean } = {}) {
+export function sash(S: Shape, x: number, y: number, z: number, w: number, h: number, frame: number, o: { sill?: number; head?: number; cols?: number; lit?: boolean; blind?: boolean } = {}) {
   const { sill, head, cols = 1, lit = false, blind = false } = o, q = (d: number, z0: number, z1: number, y0: number, y1: number, c: number, m = 0) => S.quad([x + d, y0, z1], [x + d, y0, z0], [x + d, y1, z0], [x + d, y1, z1], c, m), a = z - w / 2, b = z + w / 2;
   q(0.02, a - 0.08, b + 0.08, y - 0.06, y + h + 0.08, frame); q(0.04, a, b, y, y + h, 0x38444c, lit ? M.WINDOW : M.GLASS); if (blind) q(0.05, a, b, y + h * 0.55, y + h, 0xd8d2c0); q(0.06, a, b, y + h / 2 - 0.05, y + h / 2 + 0.05, frame); for (let i = 1; i < cols; i++) q(0.06, a + (w * i) / cols - 0.05, a + (w * i) / cols + 0.05, y, y + h, frame);
   if (sill !== undefined) S.box(x + 0.07, y - 0.15, z, 0.18, 0.18, w + 0.3, sill, 0, 'k'); if (head !== undefined) S.box(x + 0.05, y + h + 0.2, z, 0.12, 0.26, w + 0.3, head, 0, 'k');
@@ -92,7 +92,7 @@ export function theurer(k: Kit) {
   const RING: XZ[] = [[858.19, -843.19], [864.03, -829.57], [864.64, -829.87], [865.09, -828.96], [868.45, -830.3], [869.05, -828.77], [875.78, -831.62], [875.48, -832.84], [885.42, -836.87], [883.49, -843.29], [881.39, -847.88], [879.44, -852.16], [871.34, -848.72], [870, -852.09], [863.03, -849.76], [865.22, -846.02]];
   const main: XZ[] = [...RING.slice(0, 5), [875.48, -832.84], ...RING.slice(8)], p = k.at(880.45, -834.85, -Q + 0.385, 5.85), D = p.draw, r = mine(p, main), brick = 0xab8468, terra = 0xbc9a7a, lime = 0xd5cfc1, glass = 0x23282b, crest = 0x6fa890, H = 13.4;
   walls(D, r, -0.6, H, brick, B); flat(D, r, H + 0.5, 0x8d7466, M.SHINGLE); p.block(r, -0.6, H + 0.5);
-  each(p, r, (S, l, i) => { S.box(0.12, 0.8, 0, 0.24, 2.8, l + 0.24, lime, CUT, 'kb'); S.box(0.18, 2.25, 0, 0.36, 0.2, l + 0.36, lime, CUT, 'k'); S.box(0.08, 6.45, 0, 0.2, 0.3, l + 0.2, terra, CUT, 'k'); S.box(0.07, 10.35, 0, 0.18, 0.3, l + 0.2, terra, CUT, 'k');
+  each(p, r, (S, l, i) => { if (i > 8) return; /* walls to the neighbors */ S.box(0.12, 0.8, 0, 0.24, 2.8, l + 0.24, lime, CUT, 'kb'); S.box(0.18, 2.25, 0, 0.36, 0.2, l + 0.36, lime, CUT, 'k'); S.box(0.08, 6.45, 0, 0.2, 0.3, l + 0.2, terra, CUT, 'k'); S.box(0.07, 10.35, 0, 0.18, 0.3, l + 0.2, terra, CUT, 'k');
     // Cornice: frieze of relief, teeth, brackets, a deep slab, the crest on it.
     S.box(0.06, H - 0.55, 0, 0.12, 0.5, l + 0.1, terra, CUT, 'k'); S.box(0.6, H + 0.42, 0, 1.2, 0.2, l + 1.2, terra, CUT); S.box(0.65, H + 0.6, 0, 1.3, 0.16, l + 1.3, 0xb7b09a); S.box(0.12, H - 0.15, 0, 0.24, 0.26, l + 0.24, terra, 0, 'k'); const n = Math.max(1, Math.round(l / 0.62)); for (let j = 0; j < n; j++) S.box(0.55, H + 0.16, -l / 2 + (l * (j + 0.5)) / n, 0.9, 0.3, 0.22, terra, 0, 'kt'); const m = Math.max(1, Math.round(l / 1.25)); for (let j = 0; j <= m; j++) S.box(1.2, H + 0.85, -l / 2 + (l * j) / m, 0.1, 0.4, 0.16, crest, 0, 'b'); if (l < 3) return;
     for (const s of [1, -1]) for (let j = 0; j < 17; j++) S.box(0.06, 2.65 + j * 0.62, s * (l / 2 - 0.55), 0.12, 0.42, 1.2, brick, B, 'k');
@@ -111,6 +111,6 @@ export function theurer(k: Kit) {
   // Chimneys, the fence with a gate on each street, evergreens behind it.
   p.frame(); for (const [X, Z] of [[866, -834.5], [873, -846]]) { const [x, z] = mine(p, [[X, Z]])[0]; p.box(x, H + 1.4, z, 1.5, 2.6, 0.9, brick, B, 'b'); D.box(x, H + 2.75, z, 1.8, 0.25, 1.2, terra, CUT); }
   const at = (a: XZ, b: XZ, t: number): XZ => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], g = k.at(872, -835, 0, p.y), loc = (q: XZ): XZ => [q[0] - 872, q[1] + 835];
-  const A: XZ = [863.6, -826.6], C: XZ = [886.3, -834.9], E: XZ = [881, -851.8]; for (const [a, b] of [[A, at(A, C, 0.33)], [at(A, C, 0.45), C], [C, at(C, E, 0.12)], [at(C, E, 0.24), E]] as [XZ, XZ][]) { railing(g, [loc(a), loc(b)], 1.5, 0x1f2224); g.fence(...loc(a), ...loc(b), -1, 1.9); }
-  for (const [a, b, n] of [[at(A, C, 0.5), at(A, C, 0.98), 8], [at(C, E, 0.28), at(C, E, 0.98), 9]] as [XZ, XZ, number][]) for (let i = 0; i < n; i++) { const c = loc(at(a, b, (i + 0.5) / n)), x = c[0] - 0.7, z = c[1] - 0.3, y = g.under(x, z); g.draw.tube([[x, y, z], [x, y + 0.5, z], [x, y + 1.8, z], [x, y + 3.2, z]], [0.3, 0.42, 0.34, 0.04], 6, 0x34553a, M.FOLIAGE); }
+  const A: XZ = [863.6, -826.6], C: XZ = [886.3, -834.9], E: XZ = [881, -851.8]; for (const [a, b] of [[A, at(A, C, 0.33)], [at(A, C, 0.45), C], [C, at(C, E, 0.12)], [at(C, E, 0.24), at(C, E, 0.7)]] as [XZ, XZ][]) { railing(g, [loc(a), loc(b)], 1.5, 0x1f2224); g.fence(...loc(a), ...loc(b), -1, 1.9); }
+  for (const [a, b, n] of [[at(A, C, 0.5), at(A, C, 0.98), 8], [at(C, E, 0.28), at(C, E, 0.68), 6]] as [XZ, XZ, number][]) for (let i = 0; i < n; i++) { const c = loc(at(a, b, (i + 0.5) / n)), x = c[0] - 0.7, z = c[1] - 0.3, y = g.under(x, z); g.draw.tube([[x, y, z], [x, y + 0.5, z], [x, y + 1.8, z], [x, y + 3.2, z]], [0.3, 0.42, 0.34, 0.04], 6, 0x34553a, M.FOLIAGE); }
 }
