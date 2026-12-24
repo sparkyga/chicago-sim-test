@@ -2,7 +2,7 @@
 import { boot, dice, suite } from './boot.mjs';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fit, Jukebox, SONGS } from '../../src/core/music';
-import { dayTags, hourTags, Soundtrack } from '../../src/game/soundtrack';
+import { dayTags, hint, hourTags, Soundtrack } from '../../src/game/soundtrack';
 import { chicago } from '../../src/core/clock';
 
 const t = suite('music'), root = process.env.SIM_ROOT;
@@ -24,6 +24,9 @@ t.ok(fit(song('a', { hour: { night: 1 } }), at(), 5, true) === 0 && fit(song('a'
 t.ok(!fit(song('a', { after: 60 }), at(), 59) && fit(song('a', { after: 60 }), at(), 61) > 0, 'some come only after an hour');
 t.ok(fit(song('a', { early: true }), at(), 5) > fit(song('a', { early: true }), at(), 45), 'the friendly ones come early');
 t.ok(!fit(song('a', { doing: { race: 1 } }), at(), 5) && !fit(song('a'), at({ doing: 'race' }), 5) && fit(song('a', { doing: { race: 1 }, where: { water: 1 } }), at({ doing: 'race' }), 5) > 0, 'races have their own songs, and only races');
+
+const by = Object.fromEntries(SONGS.map((s) => [s.id, hint(s)]));
+t.ok(by['first-light'] === 'By the lake, at dawn' && by['late-train'] === 'On the L, at night' && by['lake-effect'] === 'When it snows' && by['full-ahead'] === 'In a race, on the water' && hint(song('d', { disc: true })).startsWith('On a record'), `the journal says where to listen: ${Object.values(by).join('; ')}`);
 
 /** A library as large as the real one will be, and a day in the city. */
 const lib = [];

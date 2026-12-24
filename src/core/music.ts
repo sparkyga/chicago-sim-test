@@ -146,18 +146,22 @@ export class Jukebox {
 const SILENCE = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQIAAAAAAA==';
 
 /** Two players that can fade over each other. A song is streamed when it begins, and nothing is asked of the network before that.
- *  They have a way of their own to the loudspeaker, beside the other sounds, so they go on while the menu is open. */
+ *  They have a way of their own to the loudspeaker, beside the other sounds, so they go on while the menu is open.
+ *  Phones let a page play only what was first played inside a touch: `unlock` does that with a moment of silence. */
 export class Deck implements Player {
-  private slots: { el: HTMLAudioElement; g: GainNode; off: number; src: string }[] = [];
+  private slots: { el: HTMLAudioElement; g: GainNode; off: number; src: string; free: boolean }[] = [];
   private i = 0;
   private wall!: BiquadFilterNode; private low!: GainNode; private out!: GainNode;
   private c: AudioContext | null = null;
   private failed = false;
   private loud = 0; private until = 0; private dull = false;
+  /** Where the song was last seen moving on, and when. */
+  private seen = -1; private since = 0;
   /** For tests: what is going on. */
   get state() { const s = this.slots[this.i]; return { ready: !!this.c, src: s?.src ?? '', playing: !!s && !s.el.paused, time: s?.el.currentTime ?? 0, fade: s?.g.gain.value ?? 0, duck: this.low?.gain.value ?? 1, wall: this.wall?.frequency.value ?? 0, out: this.out?.gain.value ?? 0 }; }
 
-  constructor(private base: string) {
+  /** `wanted`: is there going to be music? Without it the page touches no player, and whatever else the phone is playing goes on. */
+  constructor(private base: string, private wanted: () => boolean) {
     if (typeof AudioContext === 'undefined' || typeof HTMLAudioElement === 'undefined') return;
     audio.onStart.push((c) => this.open(c)); // inside the click on Start, which phones insist on
     document.addEventListener('visibilitychange', () => { const s = this.slots[this.i]; if (!s?.src) return; if (document.hidden) for (const q of this.slots) q.el.pause(); else if (!s.off) void s.el.play().catch(() => {}); });
@@ -165,20 +169,27 @@ export class Deck implements Player {
 
   private open(c: AudioContext) {
     this.c = c;
+    // On an iPhone: play beside the music of other apps instead of stopping it, and keep to the switch that silences the phone.
+    const phone = (navigator as { audioSession?: { type: string } }).audioSession;
+    if (phone) phone.type = 'ambient';
     this.wall = c.createBiquadFilter(); this.wall.type = 'lowpass'; this.wall.frequency.value = 20000; this.wall.Q.value = 0.5;
     this.low = c.createGain(); this.out = c.createGain();
     this.out.gain.value = this.loud;
     this.wall.connect(this.low).connect(this.out).connect(c.destination);
     for (let i = 0; i < 2; i++) {
-      const el = new Audio(), g = c.createGain(), s = { el, g, off: 0, src: '' };
+      const el = new Audio(), g = c.createGain(), s = { el, g, off: 0, src: '', free: false };
       el.preload = 'none';
-      el.src = SILENCE;
-      void el.play().catch(() => {});
       c.createMediaElementSource(el).connect(g).connect(this.wall);
       el.onerror = () => { if (s.src && this.slots[this.i] === s) this.failed = true; };
+      // Paused by somebody else: a key on the headset, the lock screen, a phone call. Then the song is over, or everybody would wait for it.
+      el.onpause = () => { if (s.src && !s.off && !el.ended && !document.hidden && this.slots[this.i] === s) this.failed = true; };
       this.slots.push(s);
     }
+    if (this.wanted()) this.unlock();
   }
+
+  /** Call from a click. */
+  unlock() { for (const q of this.slots) if (!q.free) { q.free = true; if (!q.src) { q.el.src = SILENCE; void q.el.play().catch(() => {}); } } }
 
   play(s: Song) {
     this.failed = false;
@@ -189,6 +200,8 @@ export class Deck implements Player {
     q.g.gain.cancelScheduledValues(t); q.g.gain.setValueAtTime(1, t);
     q.src = `${this.base}music/${s.id}.mp3`;
     q.el.src = q.src;
+    this.seen = -1; this.since = t;
+    if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: s.title, artist: document.title });
     q.el.play().catch((e: unknown) => { if ((e as Error)?.name !== 'AbortError' && this.slots[this.i] === q) this.failed = true; });
   }
 
@@ -212,8 +225,10 @@ export class Deck implements Player {
 
   /** Every frame. `room`: behind a wall, as when one has gone indoors. */
   update(room: boolean) {
-    const c = this.c;
+    const c = this.c, s = this.slots[this.i];
     if (!c) return;
+    // A connection that is gone without saying so.
+    if (s.src && !s.off && s.el.currentTime === this.seen) { if (c.currentTime - this.since > 25) this.failed = true; } else { this.seen = s.el.currentTime; this.since = c.currentTime; }
     const want = (c.currentTime < this.until ? 0.56 : 1) * (room ? 0.63 : 1);
     if (want !== this.want) { this.low.gain.setTargetAtTime(want, c.currentTime, want < this.want ? 0.12 : 0.7); this.want = want; }
     if (room !== this.dull) { this.dull = room; this.wall.frequency.setTargetAtTime(room ? 900 : 20000, c.currentTime, 0.35); }

@@ -33,6 +33,18 @@ export function dayTags(t: Date, snowing: boolean): Tags {
   return o;
 }
 
+const WHERE: Record<string, string> = { lake: 'by the lake', park: 'in the park', home: 'among the houses', busy: 'in a busy street', river: 'by the river', rail: 'on the L', air: 'high up in the air', water: 'on the water' };
+const WHEN: Record<string, string> = { dawn: 'at dawn', day: 'by day', gold: 'before sunset', night: 'at night', late: 'long after midnight', rain: 'in the rain', snow: 'when it snows', storm: 'in a thunderstorm', fog: 'in fog', heat: 'on a very hot day', holidays: 'around the holidays', firstsnow: 'in the first snow', opening: 'around opening day' };
+const DOING: Record<string, string> = { race: 'in a race', fish: 'while fishing', game: 'in the middle of a game' };
+/** Where one may hear a song: a hint for those that were not heard yet. */
+export function hint(s: Song): string {
+  if (s.disc) return 'On a record, somewhere in the city';
+  const top = (t?: Tags) => (t ? Object.keys(t).reduce((a, b) => (t[b] > t[a] ? b : a)) : ''), only = Object.keys(s.doing ?? {});
+  const sky = s.sky && !s.sky.clear && !s.sky.cloud ? top(s.sky) : '', days = top(s.days), when = [sky, days, top(s.hour)].find((n) => WHEN[n]) ?? '';
+  const l = [only.length === 1 ? DOING[only[0]] : '', WHERE[top(s.where)], WHEN[when], (s.after ?? 0) >= 40 ? 'after a long time outside' : ''].filter(Boolean).slice(0, 3).join(', ');
+  return l ? l[0].toUpperCase() + l.slice(1) : 'Anywhere, some day';
+}
+
 /** The soundtrack in the game: looks at where one is, and has the settings and the page in the journal. */
 export class Soundtrack {
   readonly songs = SONGS;
@@ -43,7 +55,7 @@ export class Soundtrack {
   private from = false;
 
   constructor(private g: Game, deck?: Player, rnd?: () => number) {
-    const real = deck ? null : new Deck(import.meta.env.BASE_URL);
+    const real = deck ? null : new Deck(import.meta.env.BASE_URL, () => this.box.on);
     this.deck = deck ?? real!;
     this.box = new Jukebox(SONGS, this.deck, (s) => this.found(s.id), rnd);
     this.box.onStart = (s) => { this.from = this.indoors; if (g.settings.musicTitle) this.title(s); g.pages.refresh('music'); };
@@ -55,11 +67,14 @@ export class Soundtrack {
     const line = g.hud.line.bind(g.hud);
     g.hud.line = (who: string, t: string, seconds = 4) => { this.deck.duck?.(Math.min(6, seconds)); line(who, t, seconds); };
     // At the usual settings a calm song lies about 7 dB above one's own footsteps and 12 above birds and far traffic (measured: -35, -42 and -47 LUFS).
-    const set = () => { const s = g.settings, B = this.box; B.on = s.music; if (B.often !== s.musicOften) { B.often = s.musicOften; B.wait = B.now ? B.wait : -1; } this.deck.volume = s.musicVolume ** 2 * s.volume; };
+    const set = () => { const s = g.settings, B = this.box; B.on = s.music && s.musicVolume > 0 && s.volume > 0 && !this.thrifty; if (B.on) this.deck.unlock?.(); if (B.often !== s.musicOften) { B.often = s.musicOften; B.wait = B.now ? B.wait : -1; } this.deck.volume = s.musicVolume ** 2 * s.volume; };
     set(); g.onSettings.push(set);
     g.each.push((dt) => this.update(dt));
     this.pages();
   }
+
+  /** The device asks to save data. Then only what somebody picks in the journal is loaded. */
+  private get thrifty() { return (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true; }
 
   /** Records that have to be found in the city, for whoever puts them there. */
   get discs(): Song[] { return SONGS.filter((s) => s.disc); }
@@ -118,19 +133,19 @@ export class Soundtrack {
   private pages() {
     const g = this.g, B = this.box;
     g.options.add({ id: 'music', title: 'Music', build: (k) => el('div', '',
-      k.toggle('music', 'Music'),
+      k.toggle('music', 'Music', this.thrifty ? 'Your device saves data, so only songs you pick in the journal are loaded' : ''),
       ...(g.settings.music ? [
         k.slide('musicVolume', 'Music volume', 0, 1, 0.05, (v) => `${Math.round(v * 100)}%`, 'Goes with the main volume'),
         k.pick('musicOften', 'How often', [['rare', 'Now and then'], ['often', 'Often'], ['always', 'Always']], 'With a while of only the city in between'),
         k.toggle('musicTitle', 'Show title', 'For a few seconds when a song begins')] : [])) });
     g.pages.add({ id: 'music', title: 'Music', count: () => `${SONGS.filter((s) => this.found(s.id)).length} of ${SONGS.length}`, build: (d) => {
-      const now = B.now, acts = (s: Song): Row['acts'] => (s === now ? [['Stop', () => { B.stop(this.scene()); d.again(); }]] : [['Play', () => { B.play(s.id); d.again(); }]]);
+      const now = B.now, go = (f: () => unknown) => () => { this.deck.unlock?.(); f(); d.again(); }, acts = (s: Song): Row['acts'] => (s === now ? [['Stop', go(() => B.stop(this.scene()))]] : [['Play', go(() => B.play(s.id))]]);
       const len = (s: Song) => `${Math.floor(s.seconds / 60)}:${String(Math.round(s.seconds % 60)).padStart(2, '0')}`, known = SONGS.filter((s) => this.found(s.id) && s !== now), rest = SONGS.filter((s) => !this.found(s.id) && s !== now);
       const off = !g.settings.music && el('p', 'fine', 'Music is off. Songs you pick here still play.');
       return el('div', '', off || null,
-        part('Now', now ? rows({ name: now.title, text: now.line, side: len(now), acts: [['Next', () => { B.next(this.scene()); d.again(); }], ...acts(now)!] }) : empty(g.settings.music ? 'Only the city. The next song comes by itself.' : 'Only the city.')),
+        part('Now', now ? rows({ name: now.title, text: now.line, side: len(now), acts: [['Next', go(() => B.next(this.scene()))], ...acts(now)!] }) : empty(g.settings.music ? 'Only the city. The next song comes by itself.' : 'Only the city.')),
         known.length ? part('Heard', rows(...known.map((s) => ({ name: s.title, text: s.line, side: len(s), acts: acts(s) })))) : null,
-        rest.length ? part('Not yet', rows(...rest.map((s) => ({ name: '???', text: s.disc ? 'On a record, somewhere in the city' : s.after && s.after >= 40 ? 'For whoever stays out long' : 'Not heard yet' })))) : null);
+        rest.length ? part('Not yet', rows(...rest.map((s) => ({ name: '???', text: hint(s) })))) : null);
     } });
   }
 }

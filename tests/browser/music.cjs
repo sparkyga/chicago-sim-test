@@ -44,11 +44,15 @@ const { open, suite } = require('./lib.cjs');
   t.ok(mid > 0.05 && mid < 0.95 && !s.src && !s.playing, `Stop fades it out (${mid.toFixed(2)} on the way) and lets go of the file`);
   await p.evaluate(() => { sim.menu.open('settings'); }); await nap(300);
   if (process.env.OUT) await p.screenshot({ path: `${process.env.OUT}/music-settings.png` });
-  await p.evaluate(() => { sim.menu.close(); }); t.end(errs.filter((e) => !/requestfailed.*music.*ERR_ABORTED/.test(e))); await b.close();
+  await p.evaluate(() => { sim.menu.close(); });
+  // Somebody presses pause on the headset or the lock screen.
+  await p.evaluate((id) => { sim.game.music.box.play(id); }, first); await p.waitForFunction(() => sim.game.music.deck.state.time > 0.3, null, { timeout: 20000 });
+  await p.evaluate(() => { const D = sim.game.music.deck; D.slots[D.i].el.pause(); }); await nap(300); await p.evaluate(() => sim.advance(0.2)); t.ok(await p.evaluate(() => sim.game.music.box.now === null), 'a pause from outside ends the song instead of holding everything up');
+  t.end(errs.filter((e) => !/requestfailed.*music.*ERR_ABORTED/.test(e))); await b.close();
 
   const n = asked.length, off = await open({ w: 480, h: 270, settings: { ...small, music: false }, before: watch });
   await off.p.mouse.click(5, 5);
   await off.p.evaluate(() => { sim.game.music.box.wait = 1; sim.advance(200, 0.25); });
-  const quiet = await off.p.evaluate(() => sim.game.music.box.now === null);
-  const u = suite('music off'); u.ok(asked.length === n && quiet, 'nothing is downloaded when music is off'); u.end(off.errs); await off.b.close();
+  const quiet = await off.p.evaluate(() => sim.game.music.box.now === null), idle = await off.p.evaluate(() => sim.game.music.deck.slots.every((s) => !s.free && !s.el.currentSrc));
+  const u = suite('music off'); u.ok(asked.length === n && quiet, 'nothing is downloaded when music is off'); u.ok(idle, 'and no player is touched, so the music of other apps goes on'); u.end(off.errs); await off.b.close();
 })();

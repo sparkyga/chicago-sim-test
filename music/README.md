@@ -73,6 +73,7 @@ Name two or three things at most. A track that wants dawn, fog, the lake and a f
 - Warm and dark on top. Major sevenths, ninths, sus chords, modes. Few dominant sevenths that want to go home.
 - Every register has one owner. Two or three layers at a time, that come and go. Two parts in the same octave are one part too many: move one, or take it out. If a part can go, it goes.
 - The game makes the sounds of the city itself: lake, rain, wind, crickets, trains. A track does not repeat them. Hiss, crackle and waves cost more than they give; use one for a few bars at most.
+- The game rings on top of it: the gates of a race are C D E G A, a find is C E G, a fanfare C major. Races therefore live in A minor, D dorian, C, F or G; elsewhere the music only steps back for a second.
 - No drums, or a brush and a tick. Tracks with a beat are for races, games and riding, and are `kind="groove"`. What the trailer does against its plucked tune (0): kick +4, bass and piano +2.5, clap -1, electric piano -2, pad -3.5, congas -5, hats -7.5.
 - Loudness: -20 LUFS for calm tracks, about -18 for a light groove, -16 for races. The game sets it beside footsteps and traffic: what is quieter than 12 LU below the rest is lost in a street.
 - Two to four minutes. No loops: bars that come back should come back changed.
