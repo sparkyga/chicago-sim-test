@@ -45,6 +45,7 @@ const { open } = require('../browser/lib.cjs');
       if (kind === 'free') see(x, sim.world.floor(x, z, 1e4).y * 0 + sim.world.surface(x, z).y + (n[2] ?? 1.7), z, n[3] || 0, n[4] || 0);
       else if (kind === 'cam') see(x, n[1], z, n[3] || 0, n[4] || 0);
       else { const d = [n[3] - n[0], n[4] - n[1], n[5] - n[2]]; see(n[0], n[1], n[2], Math.atan2(-d[0], -d[2]), Math.atan2(d[1], Math.hypot(d[0], d[2]))); }
+      for (let i = 0; i < 600; i++) { sim.world.see(c.position); if (sim.world.beyond.settled()) break; await new Promise((r) => setTimeout(r, 20)); } // what stands around the map
       sim.stage.render(0, c.position.y - sim.world.surface(x, z).y);
     }, [kind, body, n, Number(o.wait)]);
     shots.push((await p.screenshot()).toString('base64'));

@@ -15,7 +15,7 @@ import type { Desk, Kit } from './pages';
 export type Tab = 'map' | 'garage' | 'journal' | 'look' | 'settings' | 'help';
 const TABS: [Tab, string, string][] = [['map', 'Map', 'M'], ['garage', 'Garage', 'G'], ['journal', 'Journal', 'J'], ['look', 'Look', 'L'], ['settings', 'Settings', 'O'], ['help', 'Controls', 'Esc']];
 const CONTROLS: [string, [string[], string][]][] = [
-  ['On foot', [[['W', 'A', 'S', 'D'], 'Walk'], [['Mouse'], 'Look around'], [['Shift'], 'Run'], [['Space'], 'Jump'], [['E'], 'Use what is in front of you'], [['T'], 'Gestures'], [['X'], 'Walk by itself'], [['Z'], 'Zoom in']]],
+  ['On foot', [[['W', 'A', 'S', 'D'], 'Walk'], [['Mouse'], 'Look around'], [['Shift'], 'Run'], [['Space'], 'Jump, or climb what is in the way'], [['E'], 'Use what is in front of you'], [['T'], 'Gestures'], [['X'], 'Walk by itself'], [['Z'], 'Zoom in']]],
   ['Riding', [[['1'], 'Bike'], [['2'], 'Jetpack'], [['3'], 'Boat, near water'], [['G'], 'All vehicles'], [['E'], 'Get on or off'], [['Space'], 'Hop, brake or climb'], [['C'], 'Descend'], [['H'], 'Horn or bell'], [['F'], 'Light']]],
   ['Finding your way', [[['M'], 'Map, search and teleport'], [['J'], 'Journal and quests'], [['L'], 'Change your look'], [['V'], 'First or third person'], [['R'], 'Get unstuck'], [['N'], 'Daylight on or off'], [['K'], 'Take a picture'], [['P'], 'Hide the interface']]],
 ];
@@ -119,7 +119,7 @@ export class Menu {
   private look() {
     const g = this.game, P = this.panes.get('look')!, L = g.store.data.look;
     const open = (i: Item) => earned(i.need, g.store.data);
-    const set = (slot: keyof Look, id: string) => { L[slot] = id; g.store.touch(); g.avatar.dress(L); this.again('look', () => this.look()); };
+    const set = (slot: keyof Look, id: string) => { L[slot] = id; g.store.touch(); if (slot === 'walk') g.parade(); else g.avatar.dress(L); this.again('look', () => this.look()); };
     const top = P.querySelector('.scroll')?.scrollTop ?? 0;
     const row = ([slot, name, items]: (typeof SLOTS)[number]) => {
       const cur = items.find((i) => i.id === L[slot]) ?? items[0], swatches = slot === 'skin' || slot === 'hairColor';
@@ -128,11 +128,11 @@ export class Menu {
         if (i.color && slot !== 'hair' && !secret) { const c = el('i', 'dye'); c.style.background = `#${i.color.toString(16).padStart(6, '0')}`; b.prepend(c); }
         b.setAttribute('aria-pressed', String(i.id === cur.id));
         if (swatches) b.setAttribute('aria-label', i.name);
-        if (!ok) { b.disabled = true; if (!secret) b.append(el('small', '', i.need!.text!)); }
+        if (!ok) { b.disabled = true; if (!secret) b.append(el('small', '', i.need!.text!)); } else if (i.pace) b.append(el('small', '', `${Math.round(i.pace * 2.237)} mph`));
         return b;
-      })));
+      })), ...(slot === 'walk' ? [el('p', 'tip under', 'Running is as fast as ever.')] : []));
     };
-    const mix = button('Surprise me', () => { for (const [slot, , items] of SLOTS) { const l = items.filter(open); L[slot] = l[Math.floor(Math.random() * l.length)].id; } g.store.touch(); g.avatar.dress(L); this.again('look', () => this.look()); }, 'plain');
+    const mix = button('Surprise me', () => { for (const [slot, , items] of SLOTS) { if (slot === 'walk') continue; const l = items.filter(open); L[slot] = l[Math.floor(Math.random() * l.length)].id; } g.store.touch(); g.avatar.dress(L); this.again('look', () => this.look()); }, 'plain');
     // The scroller sits inside the panel: a scroller with its own background makes Chromium skip the picture behind it.
     const box = el('div', 'scroll', ...SLOTS.map(row), mix);
     P.replaceChildren(el('div', 'panel', box), el('p', 'drag', 'Drag to turn'));

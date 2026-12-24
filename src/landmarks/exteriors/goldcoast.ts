@@ -3,10 +3,11 @@ import type { Shape } from '../../world/build/shape';
 import { fill, lantern, opening, path, Q, ring } from './arches';
 import { person } from './figures';
 import { floods } from './floods';
-import { box, front, label, plinth, railing, SERIF, write, type Kit, type Place } from './kit';
+import { warm, box, front, label, plinth, railing, SERIF, write, type Kit, type Place } from './kit';
 import { bar, flat, inset, pitched, skirt, walls, type XZ } from './roofs';
 import { skin } from './stages';
 import { cut } from './statues';
+import { redMaple } from './trees';
 
 const G = M.GLOSS, B = M.BRICK, ST = M.STONE, CUT = M.CONCRETE, ROOF = M.SHINGLE, IRON = 0x1d2420;
 const mine = (p: Place, ring: XZ[]) => ring.map(([x, z]): XZ => { const [u, , v] = p.local(x, 0, z); return [u, v]; });
@@ -54,8 +55,8 @@ export function playboy(k: Kit) {
   path(p, 3.0, 6.2, -1.3, 1.3, 0xb98a74, B);
   // Garden behind the iron fence: clipped bushes, a red maple, tulips, an open gate between two iron posts.
   const X = 4.6; for (const s of [1, -1]) { railing(p, [[X, s * 12.6], [X, s * 2.0]], 1.65, IRON); const y = p.under(X, s * 1.85); for (const [a, b] of [[0.2, 0.2], [0.2, -0.2], [-0.2, 0.2], [-0.2, -0.2]]) D.box(X + a, y + 1.05, s * 1.85 + b, 0.05, 2.1, 0.05, IRON); for (let i = 0; i < 6; i++) D.box(X, y + 0.3 + i * 0.34, s * 1.85, 0.42, 0.04, 0.42, IRON); D.box(X, y + 2.16, s * 1.85, 0.54, 0.08, 0.54, IRON); D.ball(X, y + 2.36, s * 1.85, 0.14, 0.18, 0.14, 8, IRON); p.post(X, s * 1.85, 0.26, y, y + 2.2); railing(p, [[X, s * 1.6], [X - 1.4, s * 1.75]], 1.5, IRON);
-    for (let i = 0; i < 7; i++) { const z = s * (3.3 + i * 1.4), g = p.under(2.6, z); D.ball(2.7 + (i % 2) * 0.5, g + 0.42, z, 0.75, 0.62, 0.78, 9, i % 2 ? 0x6f9a45 : 0x5c8a42, M.FOLIAGE); } for (let i = 0; i < 16; i++) { const z = s * (2.7 + i * 0.6); D.ball(X - 0.55, p.under(X - 0.55, z) + 0.26, z, 0.1, 0.13, 0.1, 5, i % 3 ? 0xe8923a : 0xd9503c, M.FOLIAGE); } }
-  const m = p.under(2.4, 7.6); D.tube([[2.4, m - 0.1, 7.6], [2.45, m + 0.9, 7.5], [2.35, m + 1.6, 7.3]], [0.09, 0.07, 0.04], 6, 0x5a4236); for (const [x, y, z, r] of [[2.4, 2.1, 7.4, 0.95], [2.7, 1.7, 8.4, 0.75], [2.2, 1.75, 6.5, 0.8], [2.6, 2.6, 7.8, 0.6]]) D.ball(x, m + y, z, r, r * 0.55, r, 8, 0xb4506a, M.FOLIAGE); p.post(2.4, 7.6, 0.15, m, m + 2);
+    for (let i = 0; i < 7; i++) { const z = s * (3.3 + i * 1.4), g = p.under(2.6, z); D.ball(2.7 + (i % 2) * 0.5, g + 0.42, z, 0.75, 0.62, 0.78, 9, i % 2 ? 0x6f9a45 : 0x5c8a42, M.FOLIAGE); } if (warm()) for (let i = 0; i < 16; i++) { const z = s * (2.7 + i * 0.6); D.ball(X - 0.55, p.under(X - 0.55, z) + 0.26, z, 0.1, 0.13, 0.1, 5, i % 3 ? 0xe8923a : 0xd9503c, M.FOLIAGE); } }
+  redMaple(p, 2.5, 7.6, 0.86, [0xb4506a, 0xa04660]);
 }
 
 /** A copy of the Petit Trianon on Lake Shore Drive: fluted pilasters over a plain stone foot, a rail against the sky, and a board with the hours. */

@@ -3,7 +3,8 @@ import type { Pose } from '../../anim/solve';
 import type { Model } from '../models';
 import { pilot, plane as seaplane } from '../seaplane';
 import type { Drive, Vehicle } from '../vehicles';
-import { Craft } from './craft';
+import type { V3 } from '../../anim/rig';
+import { ball, Craft } from './craft';
 import { clamp, type Feel, Spring } from './feel';
 import type { Plan } from './transit';
 
@@ -30,6 +31,8 @@ export function trace(s: Sketch, a: Pose) {
   return p;
 }
 
+const FOOT: V3 = [0, 0, 0];
+
 export class Cockpit extends Craft {
   plan = IN; hop = null; half: [number, number] = [3.2, 1.6]; wet = true;
   private v: Vehicle | null = null; private readonly lay = new Spring();
@@ -39,6 +42,7 @@ export class Cockpit extends Craft {
     const v = this.v; s.rest();
     if (v?.flight) trace(s, pilot(v.flight, v.throttle, v.roll));
     const give = clamp(this.lay.to(0, 2, 0.5, dt), -0.025, 0.025); s.p.hip[1] += Math.max(0, give) * 0.6; s.p.lean -= give; // afloat, waves come up through the seat
-    this.floor = null;
+    const pedals = this.model.air?.pedals; if (pedals) for (const i of [0, 1] as const) { const q = pedals[i].position; ball(FOOT, q.x - 0.012, q.y - 0.02, q.z, 0.5); s.foot(i, FOOT[0], FOOT[1], FOOT[2], 0.5, s.p.out[i]); }
+    s.p.twist -= 0.1 * Math.max(0, v?.throttle ?? 0); this.floor = null; this.holds(s, 0.54, s.p.lean + 0.12, dt);
   }
 }

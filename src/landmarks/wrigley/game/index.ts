@@ -28,6 +28,8 @@ export function ballgame(g: Game) {
   g.games.add({ id: 'homer', name: 'Batting practice', say: (n) => `${n} ft`, medals: [380, 420, 445], ...spot });
   g.games.add({ id: 'derby', name: 'Home run derby', say: (n) => `${n} ${n === 1 ? 'home run' : 'home runs'}`, medals: [4, 9, 18], ...spot });
   g.games.add({ id: 'nine', name: 'Nine at-bats', say: (n) => `${n} ${n === 1 ? 'base' : 'bases'}`, medals: [6, 13, 20], ...spot });
+  g.news.add({ id: 'derby', ad: 'The ballpark lends its field to anybody with a bat. Ten outs, then somebody else.', head: (d) => (d.best.derby > 1 ? `${d.best.derby} HOME RUNS IN ONE DERBY, WAVELAND AVENUE KEEPS THE BALLS` : 'DERBY HELD, WINDOWS FINE') },
+    { id: 'nine', ad: 'Nine pitchers seek one batter for an afternoon. Bring patience.', head: (d) => `NINE PITCHERS, ONE BATTER, ${d.best.nine ?? 0} BASES` });
   // Two groups, which take two draw calls each: the seller and the quiet people in the seats, and everybody on the field, who are looked at through a long lens.
   const people = new People(MOST + 4, 240, 15), field = new People(12, 260, 60), d = { x: HOME.x, z: HOME.z, aim: AIM, y: diamondY }, crew = new Crew(d, field, TEAM), crowd = new Crowd(g, people), scores = new Scores(g), stands = new Stands(), hawks = new Hawks(field, g.world);
   const net = screen(d, 16.35), S = g.store.data, wall = fence(0).d;
@@ -42,7 +44,7 @@ export function ballgame(g: Game) {
   const lunch = new Carry(g, [OX, OZ], 190), counter = new Counter(g, people, (i) => { if (i === 0) lunch.give('mustard'); });
   const seats = new Seats(g, (x, z) => crowd.fans.some((f) => Math.hypot(f.x - x, f.z - z) < 0.42), lunch);
   people.root.visible = false; people.root.name = 'ballgame'; people.root.userData = { batting, crew, crowd, scores, stands, hawks, counter, seats, lunch }; // for the tests
-  people.root.add(field.root, stands.mesh, net);
+  field.root.name = 'ballplayers'; people.root.add(field.root, stands.mesh, net);
   g.stage.scene.add(people.root);
   g.sites.add({ id: 'wrigley:loft', x: BOARD.x, z: BOARD.z, r: 75, build: loft });
   g.sites.add({ id: 'wrigley:goods', x: counter.at.x, z: counter.at.z, r: 32, build: () => goods(counter.at) });
