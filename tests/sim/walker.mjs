@@ -1,7 +1,7 @@
 // Someone who is led along a path the way the game leads its player: for looking at and measuring src/anim/mover.ts without the game.
-import { ready } from '../../src/anim/clips';
+import { clip, ready } from '../../src/anim/clips';
 import { Mover } from '../../src/anim/mover';
-import { B } from '../../src/anim/rig';
+import { B, Body } from '../../src/anim/rig';
 
 export { ready };
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -32,6 +32,7 @@ export class Walker {
     this.yaw += wrap(aim - this.yaw) * (1 - Math.exp(-12 * dt));
     const g = this.m.go;
     Object.assign(g, { x: this.x, y: this.y, z: this.z, yaw: this.yaw, vx: this.vx, vy: this.vy, vz: this.vz, ground: this.ground, look: d.gaze ?? null, hands: d.hands ?? [0, 0] });
+    if (d.adopt && !this.took?.has(d.adopt)) { (this.took ??= new Set()).add(d.adopt); this.m.adopt(typeof d.adopt === 'function' ? d.adopt() : d.adopt); }
     if (d.play && !this.played?.has(d.play)) { (this.played ??= new Set()).add(d.play); this.m.play(...d.play); }
     const t0 = performance.now(); this.m.update(dt); this.cost = (this.cost ?? 0) + performance.now() - t0;
     this.t += dt;
@@ -42,6 +43,7 @@ export class Walker {
   joint(name) { const i = B[name] * 3, p = this.m.body.p; return this.world(p[i], p[i + 1], p[i + 2]); }
 }
 
+const pose = (name, t) => () => { const b = new Body(); clip(name).sample(t, b); return b.solve(); }, deep = pose('squats', 0.75), kick = pose('kick', 0.7);
 const G = (a, b, v) => (t) => (t >= a && t < b ? v : 0);
 /** Things to look at. Each is a way to drive, and what else the walker needs. */
 export const PATHS = {
@@ -61,6 +63,19 @@ export const PATHS = {
   faster: [(t) => ({ f: Math.min(9.5, t * 1.6) }), { instant: true }],
   stairs: [(t) => ({ f: G(0.4, 4, 1.4)(t) }), { floor: (x, z) => Math.max(0, Math.min(12, Math.floor((-z - 0.9) / 0.3) + 1)) * 0.17, ramp: (x, z) => Math.max(0, Math.min(12, (-z - 0.75) / 0.3)) * 0.17 }],
   downstairs: [(t) => ({ f: G(0.4, 4, 1.4)(t) }), { floor: (x, z) => -Math.max(0, Math.min(12, Math.floor((-z - 0.9) / 0.3) + 1)) * 0.17, ramp: (x, z) => -Math.max(0, Math.min(12, (-z - 0.75) / 0.3)) * 0.17 }],
+  // As in the game: the slope runs from floor to floor, so a step lies up to one riser above it.
+  gamestairs: [(t) => ({ f: G(0.4, 4, 1.4)(t) }), { floor: (x, z) => Math.max(0, Math.min(12, Math.floor((-z - 0.9) / 0.3) + 1)) * 0.17, ramp: (x, z) => Math.max(0, Math.min(12, (-z - 0.9) / 0.3)) * 0.17 }],
+  gamedown: [(t) => ({ f: G(0.4, 4, 1.4)(t) }), { floor: (x, z) => -Math.max(0, Math.min(12, Math.floor((-z - 0.9) / 0.3))) * 0.17, ramp: (x, z) => -Math.max(0, Math.min(12, (-z - 0.9) / 0.3)) * 0.17 }],
+  curb: [(t) => ({ f: G(0.4, 4, 1.4)(t) }), { floor: (x, z) => (-z > 1.5 && -z < 3.2 ? 0.15 : 0) }],
+  jogstairs: [(t) => ({ f: G(0.4, 2, 3.6)(t) }), { floor: (x, z) => Math.max(0, Math.min(20, Math.floor((-z - 0.9) / 0.3) + 1)) * 0.17, ramp: (x, z) => Math.max(0, Math.min(20, (-z - 0.9) / 0.3)) * 0.17 }],
   uphill: [(t) => ({ f: G(0.4, 4, 2.0)(t) }), { floor: (x, z) => -z * 0.25 }],
+  // Out of a pose the Mover does not know, into walking and into standing.
+  taken: [(t) => ({ f: t < 0.3 ? 0 : 1.35, adopt: t >= 0.3 ? deep : null }), {}],
+  takenstand: [(t) => ({ adopt: t >= 0.3 ? kick : null }), {}],
+  busy: [(t) => ({ f: t < 0.4 ? 0 : t < 1.6 ? 1.35 : 3.6, hands: [1, 0] }), {}],
+  gazing: [(t) => ({ f: t < 1.2 ? 0 : 1.35, gaze: t < 0.3 ? null : t < 1.7 ? { yaw: 1.3, pitch: 0.35 } : { yaw: -0.9, pitch: -0.4 } }), {}],
+  drop: [(t) => ({ f: 1 }), { floor: (x, z) => (-z > 1 ? -7 : 0) }],
+  // One foot over the edge of something higher.
+  ledge: [(t) => ({}), { floor: (x, z) => (x > 0.06 ? 0.5 : 0), ramp: () => 0 }],
   fall: [(t) => ({ f: 1 }), { floor: (x, z) => (-z > 1 ? -22 : 0) }],
 };
