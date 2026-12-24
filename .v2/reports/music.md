@@ -50,7 +50,7 @@ Pictures: `music-late-train.jpg`, `music-high-rise.jpg` and `music-right-on-red.
 - All 82 headless suites ran on the state before that (444f462): 77 pass in one go. `green` failed once beside other work and passes alone, three times of three.
 - **What fails in the same words on the common branch without my work:** `benches`, `hall`, `hawk`, `tinker` (at 444f462), and in the browser `jobs`: "there is a real gap between two parked cars", "carried back on foot and put between the cars" (at e14062df).
 - `wrigley` in the browser is a matter of luck since e14062df, with and without my work: the page sometimes grows to 6 GB and is killed. It is the suite and not the game. While somebody plays, memory stays at 1.4 GB (two minutes measured), and with a pause after each check the suite passes with 3.5 GB: it runs thousands of frames in one go.
-- `tsc` and the data tests pass. Every song passes every check of the studio. 26 songs, all but set A, rendered with the present studio from an empty folder gave the same files byte for byte (12 minutes for all).
+- `tsc` and the data tests pass. Every song passes every check of the studio. All 33 songs, also those of the composers, rendered with the present studio from an empty folder gave the same files byte for byte (16 minutes for all).
 - Two critics read along. One read the scores like a teacher of composition, in three rounds; what it found is corrected in the scores. In one point I did not follow: the fast version of the tune in Right on Red stays in even steps, because the exact halving stumbles. One read the player and found twelve faults; each is mended and has a check.
 
 ## Wrong or approximate (for LOG.md)
