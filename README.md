@@ -102,6 +102,19 @@ can do at the moment.
 - **On screen**, in the settings, has five ready-made sets from everything to nothing, a switch for every
   part, the size, and how solid the boxes are.
 
+## New in version 2
+
+- **People** have bodies with joints and walk from recorded movement. Animals have joints too.
+- **The city:** houses dressed one by one, trees by kind, yards, streets at their real width, landmarks after photos,
+  bridges and underpasses one can use. Past the edge of the map it goes on to the horizon.
+- **Light and weather:** clouds that drift with the real wind, a lake that changes with season and sky, wet streets, lamps, snow on the move.
+- **More to play:** races on the water and in the air, more courts and fields, pickleball, beach volleyball, softball, fielding.
+- **More to find:** about forty new quests and secrets. The journal lists those that are not secret.
+- **Finding your way:** coordinates like the street signs, addresses, routes, pins, links to a spot, photo mode.
+- **On screen:** choose what is shown, how large and how solid.
+- **Music:** 35 songs with a journal of their own, and settings for how often they play.
+- **Nobody gets stuck:** ladders, docks and climbing along the river and the harbors.
+
 ## What there is to do
 
 You start at North Avenue Beach with a bike, a jetpack and a motorboat. New places, quests and small
@@ -122,6 +135,7 @@ games give XP. XP unlocks more vehicles and some clothes. The journal (J) keeps 
 - **People:** the ones with a speech mark over their heads have something to say.
 - **Animals:** the journal says where to look for those that live in the city, not counting the zoo.
 - **Benches:** sit down. At some of them it is worth staying.
+- **The North Side Echo:** a newspaper in coin boxes. It prints what you did, and now and then what you have not found.
 - **Music:** 35 songs that come now and then, by place, hour and weather, and leave the city alone in between.
   The journal keeps the ones you have heard and says where the others wait. Settings has the rest: how loud, how often, or never.
 - **Three empty slots** beside the XP bar want keys. That is all this file will tell you.

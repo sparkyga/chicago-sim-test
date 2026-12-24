@@ -1,4 +1,4 @@
-/** Made by .v2/tools/join/underpass.mjs and underpass.py from the walks of the street network, on a map without these corrections. Side of the street (1: to the left of the line, seen
+/** Made by tests/tools/making/join/underpass.mjs and underpass.py from the walks of the street network, on a map without these corrections. Side of the street (1: to the left of the line, seen
  *  along it with north up), then points: x, z, height of the walk, height of the bank behind it, metres to the curb. */
 export const STRETCHES: [side: 1 | -1, line: [x: number, z: number, y: number, bank: number, curb: number][]][] = [
   [-1, [[-2593.3, -543.7, 3.78, 8.8, 3], [-2590.3, -543.8, 3.74, 8.8, 3], [-2587.2, -543.8, 3.69, 8.7, 2.5], [-2584.2, -543.9, 3.64, 8.7, 2.5]]],

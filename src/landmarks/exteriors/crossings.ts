@@ -16,7 +16,7 @@ const G = M.STEEL, CUT = M.CONCRETE, Q = Math.PI / 2;
  *  and y is the height above the lake. `deck` says where the slab is whole from side to side. `ends` are cross-sections of the
  *  street before and after it, from the slab outwards: [along, outer left, left curb, right curb, outer right]. `span` is how
  *  far loose strips of it reach, if further than that. `was` is the slab as the map has it: two cross-sections, [along, outer left, left curb, right
- *  curb, outer right]. It is pulled into shape by that, so new curbs on the map need new numbers here (`.v2/tools/tester/crossings.sim.mjs`). */
+ *  curb, outer right]. It is pulled into shape by that, so new curbs on the map need new numbers here (`tests/tools/making/crossings.mjs`). */
 export interface Way { a: XZ; b: XZ; y: XZ[]; road: XZ; edge: XZ; deck?: XZ; ends?: [number[][], number[][]]; lines?: Line[]; span?: XZ; was?: number[][] }
 /** A line on the road through points [along, across]. `turn` is a yellow line with a dashed one beside it, `gap` metres to the right. */
 export interface Line { at: XZ[]; kind: 'double' | 'turn' | 'solid' | 'dash'; gap?: number }

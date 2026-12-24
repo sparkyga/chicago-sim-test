@@ -35,7 +35,12 @@ Pictures: `echo-pages.jpg` (eight front pages), `echo-boxes.jpg` (day, corner, n
 - `echo` (browser, 90 s): the longest headline is 85 points high on a sheet and 24 on a phone of 360. A page takes 5.5 ms, a column 4.5, a window 1.0, in software and with nothing else running; three to eight times as long on a busy machine. Pages at 1280 by 720, 360 by 740, 412 by 860 and 800 by 360 can be read to the last line.
 - `meet-shows` has five moments: taking a paper, reading, and the start, the middle and the card of the round.
 - `sidewalk` 14/14, `booth` 8/8. `street` 19/20, `rides` 8/10 and `phone` 54/55 fail in the same checks on the common branch at 66438f9f without this work: triangles of the traffic, the time of the lakefront sprint, and the tap on the clock upright.
-FULL
+- The headless set, in two parts because one run hit its time limit (84 suites, then the others after another merge). Not run in full: `meet-shows`, only its five moments of this job. Still failing, and in the same checks on the common branch at b1652d3b without this work: `falls`, `flatcar-months`, `memorials` (Lily Pool, 49,077 triangles), `parade`; `light` on an earlier one. Failed once on the busy machine and passed when run again: `city`, `hawk`, `net` (on the common branch), `tennis`. `freed` found that the boxes kept their picture; now they give it back, and it passes.
+- After the last merge: `echo` 30/30, `papers` 33/33, `tennis` 9/9, the five moments 5/5, `echo` in the browser 14/14.
+
+## Which jobs are in the paper
+
+In, with a line of their own in `g.news`, a story and a picture: flatcar, cards, benches, window and snowman (company), walk, july, thirteen, zero and siren (wrigley), postcards. Since the last merge flag as well, and the fifth star, whose ad and headline are in `lines.ts`.
 
 ## Weak spots, for `LOG.md`
 

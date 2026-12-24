@@ -1,4 +1,4 @@
-// A way off for every sea lion of src/landmarks/seventeen: along walks, round the first corner that hides it from where one said hello.   node .v2/tools/go.mjs .v2/tools/ways.mjs [numbers]
+// A way off for every sea lion of src/landmarks/seventeen: along walks, round the first corner that hides it from where one said hello.   node tests/tools/making/go.mjs tests/tools/making/ways-home.mjs [numbers]
 import { boot } from '/tests/sim/boot.mjs';
 import { STRAYS } from '/src/landmarks/seventeen/plan';
 import { C } from '/src/world/classes';
