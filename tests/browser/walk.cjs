@@ -29,7 +29,9 @@ const { open, suite } = require('./lib.cjs');
   const edge = await p.evaluate(async () => {
     const r = {};
     for (const [n, x, z, yaw] of [['west', -3080, 600, Math.PI / 2], ['east', 2872, 1200, -Math.PI / 2], ['south', 900, 2190, Math.PI], ['north', -1000, -3790, 0]]) {
-      await sim.teleport(x, z, yaw);
+      // From a dozen metres before the line, wherever that is: the lake reaches a long way out.
+      const dx = -Math.sin(yaw), dz = -Math.cos(yaw); let d = 0; while (d < 6000 && sim.world.inPlay(x + dx * (d + 1), z + dz * (d + 1))) d++;
+      await sim.teleport(x + dx * (d - 12), z + dz * (d - 12), yaw);
       sim.input.set('KeyW', true); sim.input.set('ShiftLeft', true); sim.advance(12); sim.input.set('KeyW', false); sim.input.set('ShiftLeft', false);
       const c = sim.world.clampToPlay(sim.player.x, sim.player.z);
       const q = sim.player.yaw, on = sim.world.inPlay(sim.player.x - Math.sin(q), sim.player.z - Math.cos(q)); // a step further has to be outside

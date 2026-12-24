@@ -68,8 +68,10 @@ const { open, suite } = require('./lib.cjs');
   const heap = await run(() => { const o = sim.game.sites.live.get('stones:lagoon').root.position; return [o.x, o.z]; });
   l = await thumbTo(...heap, 'Skip a stone'); await tap('.prompt'); await adv(0.8); await look('stones');
   await down(1, 86, H - 92); await move(1, 86, H - 36); await adv(0.35); await up(1);
-  await press('Throw', 62); r = await run(() => { for (let i = 0; i < 400 && peek().phase !== 'end'; i++) sim.advance(1 / 30); return peek(); });
-  t.ok(l === 'Skip a stone' && r?.hops >= 1 && r.lean < 0.6, `stones: ${r?.hops} skips with two thumbs`);
+  // One throw in ten sinks at once, as real ones do: whoever throws all out has a wobbly stone. Three such in a row would be a fault.
+  const skips = [];
+  for (let k = 0; k < 3 && !skips.some((n) => n >= 1); k++) { await press('Throw', 62); r = await run(() => { for (let i = 0; i < 400 && peek().phase !== 'end'; i++) sim.advance(1 / 30); const q = { ...peek() }; for (let i = 0; i < 60 && peek().phase !== 'aim'; i++) sim.advance(1 / 30); return q; }); skips.push(r?.hops); }
+  t.ok(l === 'Skip a stone' && skips.some((n) => n >= 1) && r.lean < 0.6, `stones: ${skips.join(', then ')} skips with two thumbs`);
   await tap('.pads button', 'Leave'); await adv(0.2);
   t.ok(await run(() => !sim.game.act) && !probs.length, `buttons are big enough, on screen and apart in all four${probs.length ? `:\n     ${probs.join('\n     ')}` : ''}`);
 

@@ -1,6 +1,6 @@
 /** All sound is synthesised here, so there are no audio files. Nothing plays
  *  until the first click, which browsers require anyway. */
-type Loop = { set: (level: number, pitch: number) => void; stop: () => void };
+type Loop = { set: (level: number, pitch: number) => void; stop: () => void; /** Frames since somebody last set it, and the pitch it had. */ idle: number; pitch: number };
 
 class Audio {
   private ctx: AudioContext | null = null;
@@ -11,9 +11,11 @@ class Audio {
 
   /** Call from a click. */
   start() {
-    if (this.ctx) { void this.ctx.resume(); return; }
+    if (this.ctx) { this.wake(); return; }
     if (typeof AudioContext === 'undefined') return;
     const c = (this.ctx = new AudioContext());
+    // A phone call or another app takes the sound away, and some phones give it back only after the next touch.
+    for (const t of ['pointerup', 'touchend', 'keydown'] as const) addEventListener(t, () => { if (c.state !== 'running' && !document.hidden) this.wake(); }, { capture: true, passive: true });
     const squash = c.createDynamicsCompressor();
     this.out = c.createGain();
     this.out.gain.value = this.vol;
@@ -34,7 +36,8 @@ class Audio {
   private hushed = false;
   hush(on: boolean) { this.hushed = on; if (this.ctx) this.out.gain.setTargetAtTime(on ? 0 : this.vol, this.ctx.currentTime, 0.08); }
   /** Stop the sound engine while the page is out of sight, such as a locked phone. */
-  sleep(on: boolean) { if (this.ctx) void (on ? this.ctx.suspend() : this.ctx.resume()); }
+  sleep(on: boolean) { if (!on) this.wake(); else void this.ctx?.suspend().catch(() => {}); }
+  private wake() { void this.ctx?.resume().catch(() => {}); } // refused until the next touch
 
   /** Is anybody listening? */
   get on() { return !!this.ctx && !this.hushed && this.vol > 0; }
@@ -123,8 +126,11 @@ class Audio {
   loop(name: 'engine' | 'motor' | 'jet' | 'rotor' | 'hover' | 'water' | 'wind' | 'rain' | 'train' | 'crowd' | 'surf' | 'hum' | 'city' | 'breeze' | 'crickets' | 'cicadas', level: number, pitch = 1) {
     const l = this.loops.get(name);
     if (!this.ctx) return;
-    if (l) l.set(level, pitch); else if (level > 0.001) { const n = this.make(name); this.loops.set(name, n); n.set(level, pitch); }
+    if (l) { l.idle = 0; l.set(level, (l.pitch = pitch)); } else if (level > 0.001) { const n = this.make(name); this.loops.set(name, n); n.set(level, pitch); }
   }
+  /** Once per frame. A continuous sound that nobody looks after any more fades out: its place is gone, or the world stands still behind the
+   *  veil of a teleport, and the helicopter would be heard until the new place has loaded. */
+  beat() { for (const l of this.loops.values()) if (++l.idle > 15) l.set(0, l.pitch); }
 
   private make(name: string): Loop {
     const c = this.ctx!, g = c.createGain();
@@ -170,6 +176,7 @@ class Audio {
     }
     let quiet = 0;
     const loop: Loop = {
+      idle: 0, pitch: 1,
       set: (level, pitch) => {
         const t = c.currentTime;
         g.gain.setTargetAtTime(level, t, 0.09);

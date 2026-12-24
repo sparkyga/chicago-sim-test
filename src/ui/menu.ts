@@ -1,12 +1,12 @@
 import type { Look } from '../core/save';
 import { typing } from '../core/input';
-import { cap, codeOf } from '../core/keys';
+import { cap, codeOf, onLayout } from '../core/keys';
 import { earned, SLOTS, type Item } from '../game/looks';
 import { KEYS } from '../game/progress';
 import { VEHICLES } from '../game/vehicles';
 import type { Game } from '../game/game';
 import { Binder } from './binder';
-import { button, el, show } from './dom';
+import { button, el, show, text } from './dom';
 import { journal } from './journal';
 import { MapView, type MapBase, type MapModel } from './map';
 import { kit, options } from './options';
@@ -44,7 +44,7 @@ export class Menu {
   constructor(host: HTMLElement, private game: Game, base: MapBase, model: MapModel) {
     this.map = new MapView(base, game.atlas, model);
     const bar = el('nav', 'tabs'), row = el('div', 'tabrow');
-    for (const [id, name, k] of TABS) { const b = button('', () => this.open(id)); b.append(name, el('kbd', '', k)); this.tabs.set(id, b); row.append(b); }
+    for (const [id, name, k] of TABS) { const b = button('', () => this.open(id)); const kbd = el('kbd', '', cap(k)); onLayout(() => text(kbd, cap(k))); b.append(name, kbd); this.tabs.set(id, b); row.append(b); }
     const back = button('', () => this.close(), 'go small back');
     back.append(el('span', 'long', 'Back to the street'), el('span', 'short', 'Close'));
     bar.append(row, back);

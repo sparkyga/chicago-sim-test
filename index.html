@@ -12,9 +12,36 @@
     <link rel="apple-touch-icon" href="/icons/180.png" />
     <title>Chicago walk sim</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23b3ddf2'/%3E%3Cpath d='M16 5l2.6 6.1 6.6-.8-4 5.3 4 5.3-6.6-.8L16 26.200000000000003l-2.6-6.1-6.6.8 4-5.3-4-5.3 6.6.8z' fill='%23e4002b'/%3E%3C/svg%3E" />
+    <style>
+      /* The start card as it is until the program has arrived. src/ui/hud.ts takes it away. */
+      #boot { position: fixed; inset: 0; display: grid; align-items: center; padding: clamp(16px, 4vw, 56px); background: #cfe3ea; color: #17252f; font: 400 16px/1.45 Overpass, system-ui, sans-serif; }
+      #boot div { box-sizing: border-box; width: min(440px, 100%); background: #f7f5ee; border-radius: 6px; padding: 28px 28px 24px; box-shadow: 0 18px 50px #17252f40; }
+      #boot h1 { font: 800 56px/0.92 'Big Shoulders Variable', Impact, 'Arial Narrow', sans-serif; margin: 0 0 10px; letter-spacing: -0.01em; }
+      #boot p { margin: 0 0 18px; }
+      #boot button { appearance: none; border: 0; border-radius: 4px; background: #7e8a90; color: #fff; font: 700 18px/1.45 Overpass, system-ui, sans-serif; padding: 13px 22px 11px; }
+      #boot button.on { background: #e4002b; cursor: pointer; }
+    </style>
+    <script>
+      // Old words only: this has to run where the program does not.
+      function boot(t) {
+        var c = document.getElementById('boot'), b = c && c.getElementsByTagName('button')[0];
+        if (!c) return;
+        c.getElementsByTagName('p')[0].textContent = t;
+        b.textContent = 'Try again'; b.className = 'on'; b.disabled = false; b.onclick = function () { location.reload(); };
+      }
+      addEventListener('error', function (e) {
+        var l = e.target;
+        if (l && l.src) boot('The program did not arrive. Check the connection.');
+        else if (l && l.rel === 'stylesheet') setTimeout(function () { var n = l.cloneNode(); n.href = l.href.replace(/[?].*/, '') + '?' + Date.now(); document.head.appendChild(n); }, 2000);
+        else boot('This browser cannot run it. Use a current Chrome, Edge, Firefox or Safari.');
+      }, true);
+      setTimeout(function () { boot('This takes longer than usual. It goes on loading. If nothing happens, try again.'); }, 40000);
+    </script>
   </head>
   <body>
     <div id="app"></div>
+    <div id="boot"><div><h1>Chicago walk sim</h1><p>Western Avenue to the lake, Irving Park Road to Oak Street. Built from OpenStreetMap, city footprints and LiDAR.</p><button type="button" disabled>Loading</button><noscript><p>JavaScript is switched off in this browser. It needs that.</p></noscript></div></div>
+    <script nomodule>boot('This browser is too old for it. Use a current Chrome, Edge, Firefox or Safari.');</script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

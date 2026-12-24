@@ -68,8 +68,9 @@ export class Input {
     addEventListener('keydown', (e) => {
       if (typing(e.target)) return;
       if (e.metaKey || e.altKey || (e.ctrlKey && e.code !== 'ControlLeft')) return;
-      if (this.active && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
-      const code = codeOf(e);
+      if ((this.active && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) || e.code === 'F3') e.preventDefault(); // F3 would open the search of the browser, which takes the keyboard away
+      const code = codeOf(e), was = this.as.get(e.code);
+      if (was && was !== code) this.down.delete(was); // the layout was changed while it was held
       this.as.set(e.code, code);
       this.padded = false;
       if (!e.repeat) this.edge.add(code);
@@ -96,6 +97,8 @@ export class Input {
       if (!this.locked) { this.dragging = true; this.lock(); } else if (e.button === 0) this.edge.add('Mouse0');
     });
     addEventListener('mouseup', () => { this.dragging = false; });
+    // The buttons at the side of a mouse mean back and forward, which would leave the game.
+    for (const t of ['mousedown', 'mouseup', 'auxclick'] as const) addEventListener(t, (e) => { if (e.button > 2) e.preventDefault(); }, true);
     el.addEventListener('wheel', (e) => { if (this.active) this.wheel += e.deltaY; }, { passive: true });
     document.addEventListener('pointerlockchange', () => {
       // The browser can grant the mouse late, when a menu is already open again.

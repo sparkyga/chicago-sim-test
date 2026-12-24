@@ -12,7 +12,9 @@ export interface Where { street: string; block: string; area: string; place: str
 export interface RideInfo { name: string; speed?: number; altitude?: number | null; capped?: boolean; note?: string; keys: Key[] }
 
 /** What the keys are called on a controller. The mapping itself is in core/input.ts. */
-const PADS: Record<string, string> = { Space: 'A', KeyC: 'B', KeyE: 'X', KeyV: 'Y', KeyH: 'LB', KeyF: 'RB', KeyM: 'Back', KeyG: 'Up', KeyJ: 'Down', KeyL: 'Left', KeyT: 'Right', KeyR: 'R3', Backspace: 'B' };
+const PADS: Record<string, string> = { Space: 'A', KeyC: 'B', KeyE: 'X', KeyV: 'Y', KeyH: 'LB', KeyF: 'RB', KeyM: 'Back', KeyG: 'Up', KeyJ: 'Down', KeyL: 'Left', KeyT: 'Right', KeyR: 'R3', KeyW: 'Stick', KeyA: 'Stick', KeyS: 'Stick', KeyD: 'Stick', ShiftLeft: 'L3', Escape: 'Start', Backspace: 'B' };
+/** Names of keys in the middle of a sentence. A and I are words, and "the L" is a train. */
+const NAMED = /\b(Space|Shift|Backspace|Esc|[B-HJ-Z])\b/g, CODES: Record<string, string> = { Shift: 'ShiftLeft', Esc: 'Escape', Space: 'Space', Backspace: 'Backspace' };
 const hints = (pad: boolean) => [['KeyM', 'M', 'Map'], ['KeyG', 'G', 'Garage'], ['KeyJ', 'J', 'Journal'], ['KeyL', 'L', 'Look'], ['KeyN', 'N', 'Daylight']].filter(([c]) => !pad || PADS[c]).map(([c, k, t]) => el('span', '', el('kbd', '', pad ? PADS[c] : cap(k)), t));
 
 /** Everything drawn over the world while playing. */
@@ -57,6 +59,7 @@ export class Hud {
   onStart: (fresh: boolean) => void = () => {};
 
   constructor(host: HTMLElement) {
+    document.getElementById('boot')?.remove(); // the card in index.html, which was there before the program
     this.lead = el('p', '', 'Western Avenue to the lake, Irving Park Road to Oak Street. Built from OpenStreetMap, city footprints and LiDAR.');
     this.go = button('Loading map', () => this.onStart(false), 'go');
     this.go.disabled = true;
@@ -86,12 +89,16 @@ export class Hud {
   hints = true;
   /** Fingers instead of keys: no key names. */
   touch = false;
-  /** How to do something, for the way the player is playing. */
-  how(keys: string, fingers: string) { return this.touch ? fingers : keys; }
+  /** How to do something, for the way the player is playing. Keys named in `keys` are put as this keyboard prints them, or as the buttons
+   *  of a controller, for which there can also be a sentence of its own. */
+  how(keys: string, fingers: string, pad?: string) { return this.touch ? fingers : this.pad && pad !== undefined ? pad : keys.replace(NAMED, (n, _, at) => (/\bthe $/i.test(keys.slice(0, at)) ? n : this.name(CODES[n] ?? `Key${n}`, n))); }
   /** The aiming dot only helps in first person. */
   dot(on: boolean) { show(this.aim, on); }
   ready(label = 'Start', again = false) { this.go.disabled = false; text(this.go, label); show(this.again, again); this.go.focus(); }
-  fail(t: string) { this.go.disabled = true; text(this.go, 'Could not load'); text(this.lead, t); text(this.again, 'Try again'); this.again.onclick = () => location.reload(); show(this.again, true); show(this.root, false); show(this.start, true); }
+  private failed = false;
+  /** How much of the map has arrived, 0 to 1. Null while there is no connection. */
+  loading(share: number | null) { if (this.go.disabled && !this.failed) text(this.go, share === null ? 'Waiting for a connection' : `Loading map, ${Math.min(99, Math.floor(share * 100))}%`); }
+  fail(t: string) { this.failed = true; this.go.disabled = true; text(this.go, 'Could not load'); text(this.lead, t); text(this.again, 'Try again'); this.again.onclick = () => location.reload(); show(this.again, true); show(this.root, false); show(this.start, true); }
   showStart(on: boolean) { show(this.start, on); show(this.root, !on); }
   toggleDebug() { this.debug.hidden = !this.debug.hidden; }
   get debugOpen() { return !this.debug.hidden; }

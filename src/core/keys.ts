@@ -8,9 +8,16 @@ const heard: (() => void)[] = [];
 /** Runs when another layout has shown itself, so that names on the screen can be written again. */
 export const onLayout = (f: () => void) => { heard.push(f); };
 
+/** What common keyboards have printed on the keys that are called A to Z here. Browsers that do not tell are found out by the first keys. */
+const KNOWN = ['qbcdefghijkl,noparstuvzxyw' /* AZERTY */, "axje.uidchtnmbrl'poygk,qf;" /* Dvorak */, 'abcsftdhuneimky;qprglvwxjz' /* Colemak */], LETTER = (i: number) => `Key${String.fromCharCode(65 + i)}`;
+
 function learn(code: string, name: string) {
-  if (!US(code) || [...name].length !== 1 || (printed.get(code) ?? US(code)) === name) return false;
+  // Greek, Cyrillic and other keyboards have the Latin letters as well, and those are what the game can name.
+  if ((!US(code) && !/^[a-z]$/.test(name)) || !/^[\p{Script=Latin}\p{P}\p{S}\d]$/u.test(name) || (printed.get(code) ?? US(code)) === name) return false;
   printed.set(code, name);
+  const like = HOME.includes(code) && KNOWN.find((k) => HOME.every((c) => !printed.has(c) || printed.get(c) === k[c.charCodeAt(3) - 65]));
+  if (like) for (let i = 0; i < 26; i++) if (!printed.has(LETTER(i)) && like[i] !== US(LETTER(i))) printed.set(LETTER(i), like[i]);
+  if (like && !like.includes('m')) printed.set('Semicolon', 'm');
   // Dvorak and the like have other letters of the game where the hand walks. There every key keeps its place.
   physical = HOME.some((c) => !'wasdzq'.includes(printed.get(c) ?? US(c)) && /[a-z]/.test(printed.get(c) ?? ''));
   return true;

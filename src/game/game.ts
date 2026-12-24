@@ -159,7 +159,8 @@ export class Game {
       say: (t) => hud.say(t),
       unlocked: (d) => this.unlocked(d),
       busy: () => { if (this.act?.easy) this.leaveAct(); return this.act ? this.act.why ?? 'Not right now' : null; },
-      indoors: () => !!this.inside && this.inside.keep < 0.5,
+      // The player and not the camera, which is still inside when one has just stepped out of the door.
+      indoors: () => { const P = this.player, r = this.rooms.at(P.x, P.y + 1, P.z); return !!r && r.keep < 0.5; },
     });
     this.tutorial = new Tutorial(this);
     this.ambience = new Ambience(this);
@@ -303,6 +304,7 @@ export class Game {
     this.player.pitch = pitch;
     this.faceYaw = yaw;
     this.rig.cut();
+    this.coverT = 0; // under a roof or not: look at once
   }
 
   /** Nearest open spot at street level with a way out on foot, or null. From an enclosure it is the spot where people are let out. */
@@ -366,6 +368,7 @@ export class Game {
   frame(dt: number) {
     const { player: P, world: W, input, garage: G, settings, hud } = this;
     U.uTime.value += dt;
+    audio.beat();
     W.update(P.x, P.z);
     this.outside(dt);
     if (!this.settled && this.landing && W.isReady(P.x, P.z) && this.sites.ready(P.x, P.z)) this.land();
@@ -381,6 +384,7 @@ export class Game {
     if (this.asking) {
       const a = this.asking;
       for (let i = 0; i < a.n; i++) if (input.hit(`Digit${i + 1}`)) { input.eat(`Digit${i + 1}`); this.answer(i); break; }
+      for (let i = 0; i < 10; i++) input.eat(`Digit${i}`); // a number that is not among the answers does not call a vehicle
       if (this.asking === a && (input.hit('Backspace') || Math.hypot(P.x - a.x, P.z - a.z) > 3)) { input.eat('Backspace'); this.answer(null); }
     }
     this.emoting(dt, mx0, my0);
@@ -388,10 +392,10 @@ export class Game {
     if (this.tabs()) return;
     if (input.hit('KeyN')) this.daylight();
     if (input.hit('KeyK')) this.photo();
-    if (input.hit('KeyP')) { document.body.classList.toggle('bare'); if (document.body.classList.contains('bare')) setTimeout(() => hud.say('P shows it again', 2, true), 0); }
+    if (input.hit('KeyP')) { document.body.classList.toggle('bare'); if (document.body.classList.contains('bare')) setTimeout(() => hud.say(hud.how('P shows it again', 'P shows it again'), 2, true), 0); }
     if (input.hit('KeyV')) { const k = this.cam, c = this.store.data.camera; c[k] = c[k] === 'first' ? 'third' : 'first'; this.store.touch(); }
     if (input.hit('KeyR')) this.unstick();
-    if (!this.act && input.hit('KeyX')) { P.autoRun = !P.autoRun; hud.say(P.autoRun ? 'Auto-walk on. X or S to stop.' : 'Auto-walk off', 2); }
+    if (!this.act && input.hit('KeyX')) { P.autoRun = !P.autoRun; hud.say(P.autoRun ? hud.how('Auto-walk on. X or S to stop.', 'Auto-walk on') : 'Auto-walk off', 2); }
     // With the jetpack on, E also does what the prompt says, but nothing that is only on offer because the jetpack is off.
     // Phones have a button of its own for getting off.
     if (G.riding && !this.act && (input.hit('Leave') || input.hit('KeyE'))) {

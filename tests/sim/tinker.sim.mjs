@@ -39,7 +39,8 @@ const begin = async ([name, x, z, y]) => {
   if (Math.hypot(P.x - x, P.z - z) < 60 && name === 'Pick up the ball') await s.go(2067, 655); // the ball lies where it fell
   I.clear(); I.active = true; G.forget(); game.rig.cut();
   if (Math.hypot(P.x - x, P.z - z) > 60) await s.go(x, z);
-  for (let k = 0; k < 4 && !game.act; k++) {
+  for (let k = 0; k < 8 && !game.act; k++) {
+    if (k === 4) s.run(14); // a carousel turns to its end before anybody gets on again
     game.arrive(x, z, k * 1.57); P.y = y; P.eyeY = y + 1.66; P.grounded = true;
     s.run(name === 'Fish here' ? 1.6 : 0.3);
     if (!game.prompts.current?.label.replace(/\d+/g, '#').replace('Go on with', 'Play').replace(/^Ride the .*/, 'Ride the deer').startsWith(name)) continue;

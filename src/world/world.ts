@@ -42,6 +42,7 @@ interface NearResult {
 
 const RAS = 512; // class raster cells per chunk side
 const KEEP = 110; // chunks linger this far past the load radius
+const OVER = 0.42; // the overview's part of the bytes of the distant layer
 /** Outer edges of the detail bands in metres. */
 const FULL = { trees: [70, 190, 1e6], cars: [70, 400] }, LITE = { trees: [38, 110, 1e6], cars: [40, 260] };
 
@@ -101,9 +102,11 @@ export class World {
     return [Math.floor((x - this.man.x0) / this.man.chunk), Math.floor((z - this.man.z0) / this.man.chunk)];
   }
 
+  /** Hears how much of the distant layer has arrived, 0 to 1. */
+  onLoad: (share: number) => void = () => {};
   /** Load the always-present distant layer. */
   async init() {
-    const ov = await loadPack(`${this.base}/overview.bin`);
+    const ov = await loadPack(`${this.base}/overview.bin`, 4, (k) => this.onLoad(k * OVER));
     this.overview = ov.a.cls as Uint8Array;
     this.aux = ov.a.aux as Uint8Array;
     this.rough = ov.a.hgt as Int16Array;
@@ -159,10 +162,12 @@ export class World {
   }
 
   private async loadFar() {
-    const todo = [...this.man.fars];
+    const todo = [...this.man.fars], all = todo.length;
+    let n = 0;
     const one = async () => {
       for (let f = todo.shift(); f; f = todo.shift()) {
         const r = await this.pool.run<{ boxes: BoxGeo; trees: { pos?: Float32Array; dat?: Float32Array }; m: Record<string, number> }>({ type: 'far', url: this.abs(`far/${f[0]}_${f[1]}.bin`) }).catch((e) => { console.error(`far ${f[0]},${f[1]}:`, e); return null; });
+        this.onLoad(OVER + ((1 - OVER) * ++n) / all);
         if (!r) continue; // a gap on the horizon is better than no game
         const g = new THREE.BufferGeometry(), b = r.boxes;
         g.setAttribute('position', new THREE.BufferAttribute(b.pos, 3));
