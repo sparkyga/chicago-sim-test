@@ -67,7 +67,7 @@ Pictures: `landmarks-lakeview.jpg` (each place before V2 and now, same camera), 
 On the state handed in, with the common branch at `227cec2` merged:
 
 - Type check clean, data tests 9 of 9, headless 61 of 62 suites without a fault.
-- New `lakeview`, 22 of 22: thirteen ways over porches, terraces, bridge, birdwalk and beach, up and back; four modelled statues are finished more than 60 m before one gets there; nothing vanishes after ten jumps; cost of 31 groups. The heaviest has 66,000 triangles, the slowest builds in 12 ms in the browser, none needs more than 5 draw calls.
+- New `lakeview`, 22 of 22: thirteen ways over porches, terraces, bridge, birdwalk and beach, up and back; three modelled statues are finished more than 60 m before one gets there; nothing vanishes after ten jumps; cost of 30 groups. In the browser the heaviest has 66,000 triangles, the slowest (a part of Lathrop) builds in 17 ms at best and 27 ms in the middle of 14 tries on this busy machine, none needs more than 5 draw calls.
 - New `stations`, 6 of 6: nothing drawn in the way of trains or people, every platform reached on foot, pedestrians get past both fronts.
 - Browser, 15 of 16 suites without a fault: halls 18, exteriors 20, places 5, trains 7, trains-way 9, trains-clear 3, trains-cost 3 (both stations added), trains-brown 5, neighbors 37, fit 23, wieners 18, walls 2, stream 4, gpu 3, phone 47.
 - `benches` fails 2 of 14, on the common branch alone as well: the bench at (-314.4, -383.5) goes with the clearing for the DePaul student center.
