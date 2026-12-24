@@ -16,6 +16,8 @@ export const ukrainian: Page[] = [
   { at: [-3004, 2310], what: 'Saint Helen School, Augusta and Western, about 1914, after an old postcard', kind: 'civic', is: 'school', floors: 3, wall: 0x7a4438, round: true, trim: 'limestone', frame: 'white', win: 'triple', head: 'full', top: 'stone', edge: 'band', marks: ['belt', 'garden'], made: true },
   { at: [-2957, 2316], what: 'Newer half of Saint Helen School, long rows of white windows', kind: 'civic', is: 'school', floors: 3, wall: 0x7d4a3c, round: true, trim: 'limestone', frame: 'white', win: 'class', head: 'none', top: 'coping', edge: 'none', marks: ['belt'], made: true },
   { at: [-2779, 1931], what: 'Saint Mary of Nazareth Hospital, 2233 W Division, 1975: the two floors at the foot; the tower is in hoods/ukrainian-hospital.ts', kind: 'modern', floors: 2, high: 9.2, flat: true, wall: 0xd3cab6, side: 0xd3cab6, round: true, trim: 'grey', frame: 'black', win: 'wide', head: 'none', top: 'coping', edge: 'none', marks: [], shop: false, made: true },
+  { at: [-1870.9, 1885.7], what: 'Tavern built for a brewery, 1801 W Division, 1900 by Fritz Lang, drawn whole in hoods/ukrainian-tiedhouse.ts', kind: 'brick', floors: 2, wall: 0xcaa873, side: 0xcaa873, round: true, made: true },
+  { at: [-2315, 2302], what: 'Saint Stephen King of Hungary, 2015 W Augusta, 1901 by Theodore Duesing, drawn whole in hoods/ukrainian-tiedhouse.ts', kind: 'church', arch: 'pointed', wall: 0x9a5644, made: true },
   // By page alone.
   { at: [-2129, 2254], what: 'Kasama, 1001 N Winchester, 1915: brick painted dark blue-grey, teeth of brick under the edge', kind: 'brick', floors: 2, wall: 0x3f464e, side: 0x3f464e, round: true, flat: true, trim: 'dark', frame: 'white', win: 'pair', head: 'none', top: 'coping', edge: 'corbel', marks: [], bay: 'none', porch: 'none', shop: false },
   { at: [-1481, 1980], what: 'Store building of 1919, 1120 N Ashland (Dusty Groove): red paint on brick, three wide windows a floor', kind: 'store', floors: 3, wall: 0x9c4236, side: 0x9c4236, round: true, flat: true, trim: 'red', frame: 'cream', win: 'triple', head: 'none', top: 'step', edge: 'none', marks: ['belt'], bay: 'none', shop: true },
@@ -118,9 +120,7 @@ export const ukrainian: Page[] = [
   { at: [-2133.2, 2052.7], what: '1101 N Winchester, two-flat of brick, 1889', kind: 'brick', wall: 0x8a4b3d },
   { at: [-2180.6, 1988.0], what: '1122 N Winchester, three-flat of brick, 1909', kind: 'brick', wall: 0xa05a46 },
   { at: [-2177.0, 1979.8], what: '1124 N Winchester, two-flat of brick, 1891', floors: 2 },
-  { at: [-2200.3, 1972.6], what: '1128 N Winchester, three-flat of brick, 1897', floors: 3 },
   { at: [-2138.5, 1971.1], what: '1129 N Winchester, three-flat of brick, 1893', kind: 'brick', wall: 0x9c5643 },
-  { at: [-2177.0, 1964.2], what: '1130 N Winchester, two-flat of brick, 1888', floors: 2 },
   { at: [-2136.9, 1956.0], what: '1133 N Winchester, three-flat of brick, 1914', kind: 'brick', wall: 0x7f493c },
   { at: [-2179.6, 1948.5], what: '1136 N Winchester, two-flat of brick, 1887', kind: 'brick', wall: 0x8a4b3d },
   { at: [-2181.5, 1941.0], what: '1138 N Winchester, three-flat of brick, 1905', kind: 'brick', wall: 0x7f493c },
