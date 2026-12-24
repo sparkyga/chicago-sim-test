@@ -1,11 +1,13 @@
-// Batting practice: the flight of the ball against known numbers, the odds of a home run in the real park, and the round itself.
+// Bat and ball at Wrigley Field: the flight against known numbers, what a swing is worth, the odds of made-up players, and whether bat, ball, hands and camera are where they should be.
+// The rounds themselves are in atbat.sim.mjs.
 import { boot, dice, suite, THREE } from './boot.mjs';
-import { FEET, MPH, STEP, carry, launch, step, tamed } from '../../src/landmarks/wrigley/game/flight';
+import { ballgame, rest, step as stepUp, swing, until } from './bat.mjs';
+import { FEET, MPH, STEP, carry, launch, step, tamed } from '../../src/landmarks/baseball/flight';
+import { LENGTH } from '../../src/landmarks/baseball/moves';
+import { MARK, SPEED, contact, off, say, verdict } from '../../src/landmarks/baseball/swing';
 import { Park } from '../../src/landmarks/wrigley/game/park';
-import { SWING } from '../../src/landmarks/wrigley/game/stance';
-import { LENGTH } from '../../src/landmarks/wrigley/game/draw';
-import { LOFT, RIGHT, contact, off, round, verdict } from '../../src/landmarks/wrigley/game/swing';
-import { AIM, HOME, YAW_OUT, fence, fieldY, fromHome } from '../../src/landmarks/wrigley/plan';
+import { Derby, Practice } from '../../src/landmarks/wrigley/game/rounds';
+import { AIM, HOME, YAW_OUT, diamondY, fence, fieldY, fromHome } from '../../src/landmarks/wrigley/plan';
 
 const t = suite('batting'), D = Math.PI / 180, rnd = dice(20261), gauss = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
 const out = (mph) => [Math.sin(AIM) * mph * MPH, -Math.cos(AIM) * mph * MPH], share = (a, n) => `${((100 * a) / n).toFixed(1)}%`;
@@ -21,7 +23,7 @@ const s = await boot(), { game, player: P, store } = s;
 s.conditions.wind = [0, 0];
 await s.put(...fromHome(-1.4, 1.3), YAW_OUT);
 s.run(0.6);
-const G = s.stage.scene.children.find((o) => o.name === 'ballgame').userData, B = G.batting, park = new Park(s.world);
+const G = ballgame(s), B = G.batting, park = new Park(s.world);
 /** Hit it and follow it in the real park. */
 const follow = (b, wind) => { park.reset(); park.wind = wind; for (let i = 0; i < 13 / STEP && b.state !== 'rest'; i++) step(b, park); return park; };
 const hit = (mph, deg, side, wind = [0, 0]) => { const [x, z] = fromHome(0.75, 0); return follow(launch(x, fieldY(x, z) + 0.9, z, AIM, mph * MPH, deg * D, side * D, 230), wind); };
@@ -34,81 +36,63 @@ const nets = []; for (let v = 90; v < 100; v += 0.15) { const p = hit(v, 28, -25
 t.ok(nets.length > 0 && nets.length < 25, `some drop into the basket (${nets.length} of 67 speeds around the edge)`);
 { let lost = 0; for (let i = 0; i < 260; i++) { const [x, z] = fromHome(0.75, 0), b = launch(x, fieldY(x, z) + 0.9, z, AIM, (40 + rnd() * 75) * MPH, (-10 + rnd() * 75) * D, (-95 + rnd() * 190) * D, 200 * rnd()); follow(b, out(20 * rnd() - 10)); if (!Number.isFinite(b.x + b.y + b.z) || b.y < s.world.surface(b.x, b.z).y - 0.3) lost++; } t.ok(!lost, `260 hits in all directions end on something solid${lost ? `, ${lost} do not` : ''}`); }
 
-// Odds. Somebody new is about 65 ms off, somebody who has the timing 32.
-const odds = (sigma, n, wind, help) => { let homers = 0, fouls = 0, miss = 0; for (let i = 0; i < n; i++) { const p = round(rnd, false)[Math.floor(rnd() * 10)], h = contact(sigma * gauss(), { up: LOFT.start, side: 0 }, p, help, rnd); if (!h) { miss++; continue; } if (Math.abs(h.side) > 60 * D) { fouls++; continue; } const b = off(h, p); if (carry(b, 5.95, wind).d * FEET < 325) { if (Math.abs(h.side) > 45 * D) fouls++; continue; } const q = follow(b, wind); if (q.homer) homers++; else if (q.ruling === 'foul') fouls++; } return { homers: homers / n, fouls: fouls / n, miss: miss / n }; };
-const good = odds(0.032, 700, [0, 0], 0), fresh = odds(0.065, 900, [0, 0], 0.03), two = 1 - (1 - fresh.homers) ** 20;
-t.ok(good.homers > 1 / 9 && good.homers < 1 / 4, `with the timing 1 swing in ${(1 / good.homers).toFixed(1)} is a home run, ${share(good.fouls, 1)} are foul`);
-t.ok(two > 0.8 && fresh.miss < 0.12, `somebody new hits one within two rounds ${share(two, 1)} of the time and misses ${share(fresh.miss, 1)} of the pitches`);
-const face = odds(0.032, 500, tamed(out(-15)), 0.04), back = odds(0.032, 500, tamed(out(15)), 0);
-t.ok(face.homers > 1 / 16 && back.homers < 0.4 && back.homers > face.homers, `at 15 mph: 1 in ${(1 / face.homers).toFixed(1)} against the wind, 1 in ${(1 / back.homers).toFixed(1)} with it`);
+// What a swing is worth: 50 ms for a home run with the bat in the right place, nothing beyond 135, and left-handers get the mirror image.
+const over = (h, p = { y: 0.84, r: 0 }, wind = [0, 0]) => { if (!h || Math.abs(h.side) > 45) return false; const [x, z] = fromHome(0.75, p.r); return follow(off(h, x, fieldY(x, z) + p.y, z, AIM), wind).homer; };
+{ const at = (late, dy = 0.03) => { let n = 0; for (let i = 0; i < 40; i++) if (over(contact(late, 0, dy, 0, SPEED, rnd))) n++; return n / 40; }, L = [0, 0.012, 0.022, 0.035, 0.05, 0.07].map((q) => [q, (at(q) + at(-q)) / 2]);
+  t.ok(L[0][1] > 0.95 && L[2][1] > 0.6 && L[4][1] < 0.35 && L[5][1] === 0 && !contact(0.14, 0, 0.03, 0, SPEED, rnd) && !!contact(-0.13, 0, 0.03, 0, SPEED, rnd), `home runs by timing: ${L.map(([q, v]) => `${Math.round(q * 1000)} ms ${Math.round(100 * v)}%`).join(', ')}; none beyond 135`);
+  const H = [-0.06, -0.02, 0.01, 0.03, 0.05, 0.08].map((q) => [q, at(0, q)]);
+  t.ok(H[0][1] === 0 && H[3][1] > 0.95 && H[5][1] === 0, `home runs by height, ball over bat: ${H.map(([q, v]) => `${Math.round(q * 100)} cm ${Math.round(100 * v)}%`).join(', ')}`);
+  const mean = (side, late, r) => { let q = 0; for (let i = 0; i < 60; i++) q += contact(late, 0, 0.03, r, SPEED, rnd, 'hard', side).side; return q / 60; };
+  t.ok(mean(1, -0.03, 0) < mean(1, 0, 0) - 10 && Math.abs(mean(1, -0.03, 0.1) + mean(-1, -0.03, -0.1)) < 2.5, `early pulls: ${mean(1, -0.03, 0).toFixed(0)}° against ${mean(1, 0, 0).toFixed(0)}° right-handed, ${mean(-1, -0.03, 0).toFixed(0)}° left-handed`); }
 
-// The word about a swing fits what becomes of it.
-{ let gone = 0; const n = 160, p = { kind: 'fastball', time: 0.66, y: 0.85, r: 0 }; for (let i = 0; i < n; i++) { const h = contact(RIGHT * (2 * rnd() - 1), { up: LOFT.start, side: 0 }, p, 0, rnd); if (follow(off(h, p), [0, 0]).homer) gone++; }
-  t.ok(gone > n * 0.8 && verdict(0.003) === 'Right on it' && verdict(-0.01) === 'A hair early' && verdict(0.06) === 'Too late', `"Right on it" is a home run ${share(gone, n)} of the time`); }
+// Odds: made-up players with the timing (s), the habit of aiming (share) and the hand (m) they have, in the game's own rounds.
+{ const WHO = { new: [0.060, 0, 0], okay: [0.037, 0.7, 0.08], good: [0.025, 0.88, 0.055], ace: [0.017, 0.97, 0.04] }, stub = { games: { best: () => 0 } }, field = new Park(null), HAND = [17.2, 1.62, -0.45];
+  const gone = (h, p) => { const [x, z] = fromHome(0.75, p.r), b = off(h, x, fieldY(x, z) + p.y, z, AIM); if (Math.abs(h.side) > 45) return [false, 0]; const d = carry(b, 5.95, [0, 0]).d * FEET; if (d < 320) return [false, d]; field.reset(); field.wind = [0, 0]; for (let i = 0; i < 9 / STEP && b.state !== 'rest' && !field.gone; i++) step(b, field); return [field.homer, d]; };
+  const play = ([ms, aims, hand], make) => { const d = make(); for (let k = 0; !d.over && k < 200; k++) { if (d.mode === 'derby') d.golden = d.outs >= 9; const p = d.next(HAND), on = rnd() < aims, A = d.assist, tough = d.mode === 'derby' ? 1 + 0.5 * Math.min(1, d.t.homers / 25) : 1, x = on ? p.r + hand * gauss() : MARK.x, y = on ? p.y - 0.05 + hand * gauss() : MARK.y, h = contact(ms * tough * gauss(), (p.r - x) * (1 - A), (p.y - y) * (1 - A), p.r, SPEED, rnd); if (!h) { d.idle({ kind: 'miss', pitch: p }, true); continue; } const [ok, ft] = gone(h, p); d.landed({ mark: ok ? 'homer' : 'hit', bases: ok ? 4 : 1, feet: ft, mph: h.v, up: h.up, caught: false, f: 0, r: 0, gold: !!p.gold }); } return d; };
+  const mid = (L) => L.sort((x, y) => x - y)[Math.floor(L.length / 2)], R = Object.fromEntries(Object.entries(WHO).map(([n, w]) => [n, { derby: mid(Array.from({ length: 71 }, () => play(w, () => new Derby(stub, rnd)).score)), long: mid(Array.from({ length: 41 }, () => play(w, () => new Practice(stub, rnd, false, true)).score)) }]));
+  t.ok(R.new.derby <= 2 && R.okay.derby >= 2 && R.okay.derby <= 4 && R.good.derby >= 6 && R.good.derby <= 10 && R.ace.derby >= 13 && R.ace.derby <= 23, `home runs in a derby: ${Object.entries(R).map(([n, v]) => `${n} ${v.derby}`).join(', ')}`);
+  t.ok(R.new.long > 370 && R.new.long < R.good.long && R.ace.long > 425 && R.ace.long < 460, `longest of ten in practice: ${Object.entries(R).map(([n, v]) => `${n} ${Math.round(v.long)} ft`).join(', ')}`); }
 
-// A round as a player has it. The bot presses when the ring closes, more or less.
-s.said.length = 0;
-t.ok(game.prompts.current?.label === 'Step up to the plate', 'at the plate one is asked to step up');
-const swing = (late) => { let n = 0; while (B.peek().phase !== 'pitch' && n++ < 400) s.frame(); const q = B.peek().pitch; n = 0; while (B.peek().phase === 'pitch' && B.peek().t < q.time - SWING + 0.02 + late - 1 / 120 && n++ < 200) s.frame(); s.tap('Space'); n = 0; const k = B.peek().n; while (B.peek().n === k && n++ < 1200) s.frame(); return B.peek(); };
-s.tap('KeyE');
-t.ok(game.act?.title === 'Batting practice' && game.act.keys.some((k) => k.code === 'Space') && game.act.keys.some((k) => k.code === 'KeyE') && !!game.avatar.root.children.find((o) => o.name === 'bat'), 'the bat is in the hands, Swing and Leave are on the buttons');
-s.conditions.wind = out(12);
-for (let i = 0; i < 10; i++) swing([0, 0.03, -0.04, 0, 0.2, 0.005, -0.03, 0.05, 0, 0.02][i]);
-let q = B.peek();
-t.ok(q.phase === 'over' && q.score.marks.length === 10 && q.score.marks[4] === 'miss' && q.score.hits > 2, `ten pitches: ${q.score.marks.join(' ')}, ${game.act.note}`);
-t.ok(s.said.filter((m) => /wind/i.test(m)).length === 1 && /blows out at 12 mph/.test(s.said.join()), 'one line about the wind, once');
-t.ok(store.data.best.homer === q.score.longest && store.data.counts['rounds:homer'] === 1, `the longest hit is kept (${store.data.best.homer} ft)`);
-t.ok(game.quests.has('homerun') === q.score.homers > 0, `the quest is done with a home run (${q.score.homers})`);
-const xp = store.data.xp;
-s.run(1); s.tap('Space'); s.run(0.2);
-t.ok(B.peek().phase !== 'over' && B.peek().n === 0, 'Space starts another round');
-for (let i = 0; i < 10; i++) swing(0.4); // never swings at the right moment
-t.ok(store.data.xp === xp && B.peek().score.hits === 0, 'ten misses give nothing');
-s.tap('KeyE');
-const a0 = new THREE.Vector3(), gone = () => !game.act && !game.avatar.root.children.find((o) => o.name === 'bat') && s.stage.scene.children.find((o) => o.name === 'batting').visible === false && s.stage.zoom === 0;
-t.ok(gone() && Math.hypot(P.x - HOME.x, P.z - HOME.z) < 1.5, 'E puts everything away');
-s.run(0.5); const x0 = P.x; s.hold('KeyW', 1);
-t.ok(Math.hypot(P.x - x0) > 1, 'and one walks on');
+// The words about a swing fit it.
+{ const w = (late, dx, dy) => say(verdict(late, dx, dy, contact(late, dx, dy, 0, SPEED, rnd))), L = [w(0, 0, 0.02), w(-0.02, 0, 0.08), w(0.05, 0, -0.04), w(0.2, 0, 0), w(0, 0.3, 0), w(0.008, 0, 0.03)];
+  t.ok(L.join('|') === 'Flush|A hair early, under it|A little late, on top of it|Way too late|On time, out of reach|On time', `words: ${L.join(' / ')}`); }
 
-// Bat and ball touch, early or late, high or low. The camera follows without a jolt and does not lose the ball.
-{
-  await s.put(...fromHome(-1.4, 1.3), YAW_OUT); s.run(0.4); s.tap('KeyE');
-  const cam = s.stage.camera, a = new THREE.Vector3(), b = new THREE.Vector3(), q = new THREE.Vector3(), was = new THREE.Quaternion(), far = [], turn = []; let lost = 0, all = 0;
-  for (const [kind, time, y, late] of [['fastball', 0.66, 0.85, 0], ['fastball', 0.66, 1.1, -0.07], ['fastball', 0.66, 0.6, 0.07], ['curveball', 0.97, 0.7, 0.09], ['changeup', 0.85, 0.9, -0.1], ['fastball', 0.66, 0.85, 0.004]]) {
-    while (B.peek().phase !== 'pitch') s.frame();
-    const n = B.peek().n; Object.assign(B.peek().pitch, { kind, time, y, r: 0 });
-    while (B.peek().t < time - SWING + 0.02 + late - 1 / 200) s.frame(1 / 240);
-    s.input.set('Space', true); s.frame(1 / 240); s.input.set('Space', false);
-    while (B.peek().phase === 'pitch') s.frame(1 / 240);
+// Bat and ball touch, early or late, high or low, from both sides; the pitch begins in the hand; the camera follows without a jolt and does not lose the ball.
+for (const left of [0, 1]) {
+  s.store.data.counts['bat:left'] = left;
+  await stepUp(s, 'practice', 77 + left);
+  const cam = s.stage.camera, a = new THREE.Vector3(), b = new THREE.Vector3(), q = new THREE.Vector3(), was = new THREE.Quaternion(), far = [], hand = [], turn = [], R = left ? -1 : 1; let lost = 0, all = 0, feet = 0;
+  for (const [kind, time, y, r, late] of [['fastball', 0.66, 0.85, 0, 0], ['fastball', 0.66, 1.05, 0.1, -0.07], ['fastball', 0.66, 0.6, -0.1, 0.07], ['curveball', 0.97, 0.7, 0.05, 0.05], ['changeup', 0.85, 0.9, 0.12, -0.05], ['fastball', 0.66, 0.85, 0, 0.004]]) {
+    // The ball in the hand, just before it lets go.
+    until(s, () => G.crew.arm !== null && G.crew.arm > -0.02, 30, 1 / 120); until(s, () => G.crew.arm > -0.001, 1, 1 / 2000);
+    const white = G.crew.white; white.updateWorldMatrix(true, false); white.getWorldPosition(a);
+    until(s, () => B.phase === 'pitch', 2, 1 / 240); { const f = B.plate.pitch.from, [x, z] = fromHome(f[0], f[2]); hand.push(Math.hypot(a.x - x, a.y - diamondY(x, z) - f[1], a.z - z)); }
+    swing(s, B, { late, dy: 0.02, pitch: { kind, time, y, r: r * R }, dt: 1 / 240 });
+    until(s, () => B.phase !== 'pitch', 2, 1 / 240);
+    if (B.phase !== 'play') { rest(s, B); continue; }
     const bat = game.avatar.root.children.find((o) => o.name === 'bat'), ball = B.peek().ball; game.avatar.root.updateMatrixWorld(true);
     a.set(0, 0, 0).applyMatrix4(bat.matrixWorld); b.set(0, LENGTH, 0).applyMatrix4(bat.matrixWorld).sub(a); q.set(ball.x, ball.y, ball.z).sub(a);
     far.push(q.distanceTo(b.clone().multiplyScalar(Math.min(1, Math.max(0, q.dot(b) / b.lengthSq())))));
     let w0 = 0; was.copy(cam.quaternion);
-    while (B.peek().n === n) { s.frame(); if (B.peek().n !== n) break; const w = (was.angleTo(cam.quaternion) / D) * 60; turn.push([w, Math.abs(w - w0) * 60]); w0 = w; was.copy(cam.quaternion); const k = B.peek().ball; if (k) { all++; cam.updateMatrixWorld(); a.set(k.x, k.y, k.z).sub(cam.position).normalize(); cam.getWorldDirection(b); if (a.angleTo(b) > 26 * D) lost++; } }
+    while (B.phase === 'play') { const cut = B.peek().cut; s.frame(); if (B.phase !== 'play') break; if (B.peek().cut !== cut) { was.copy(cam.quaternion); w0 = 0; continue; } const w = (was.angleTo(cam.quaternion) / D) * 60; turn.push([w, Math.abs(w - w0) * 60]); w0 = w; was.copy(cam.quaternion); const k = B.peek().ball; if (k && !B.peek().fly.held) { all++; cam.updateMatrixWorld(); a.set(k.x, k.y, k.z).sub(cam.position).normalize(); cam.getWorldDirection(q); if (a.angleTo(q) > 32 * D) lost++; } }
+    rest(s, B); feet++;
   }
   s.tap('KeyE');
-  const most = (i) => Math.max(...turn.map((v) => v[i]));
-  t.ok(Math.max(...far) < 0.13, `the bat meets the ball, at most ${(100 * Math.max(...far)).toFixed(0)} cm off`);
-  t.ok(most(0) < 170 && most(1) < 1400 && lost < all * 0.03, `the camera turns at most ${most(0).toFixed(0)}° a second, its hardest start is ${most(1).toFixed(0)}°/s², and it has the ball ${share(all - lost, all)} of the time`);
+  const most = (i) => Math.max(...turn.map((v) => v[i])), side = left ? 'left' : 'right';
+  t.ok(hand.length === 6 && Math.max(...hand) < 0.04, `${side}: the pitch begins in the hand, at most ${(100 * Math.max(...hand)).toFixed(0)} cm beside the ball in it`);
+  t.ok(far.length > 4 && Math.max(...far) < 0.10, `${side}: the bat meets the ball ${far.length} times, at most ${(100 * Math.max(...far)).toFixed(0)} cm from its middle line`);
+  t.ok(most(0) < 170 && most(1) < 1500 && lost < all * 0.03, `${side}: the camera turns at most ${most(0).toFixed(0)}° a second, its hardest start is ${most(1).toFixed(0)}°/s², and it has the ball ${share(all - lost, all)} of the time`);
 }
+s.store.data.counts['bat:left'] = 0;
 
-// Leaving at any moment puts everything away.
-{ const at = { ready: () => s.run(0.3), windup: () => { while (B.peek().phase !== 'windup') s.frame(); s.run(0.4); }, pitch: () => { while (B.peek().phase !== 'pitch') s.frame(); s.run(0.3); }, swing: () => { while (B.peek().phase !== 'pitch') s.frame(); while (B.peek().t < B.peek().pitch.time - SWING) s.frame(); s.tap('Space'); }, flight: () => { at.swing(); s.run(1.4); }, view: () => { s.tap('KeyV'); s.run(0.4); } }, left = [];
-  for (const m of Object.keys(at)) for (const way of ['E', 'map']) { await s.put(...fromHome(-1.4, 1.3), YAW_OUT); s.run(0.4); s.tap('KeyE'); at[m](); if (way === 'E') s.tap('KeyE'); else await s.go(-470, -3120); s.run(0.3); if (!gone() || G.scores.score || !game.avatar.part('head').visible || s.stage.camera.position.distanceTo(a0.set(P.x, P.y + 1.6, P.z)) > 4.2) left.push(`${m} by ${way}`); }
-  t.ok(!left.length, `one can leave at any moment, with E or by the map${left.length ? `, but not ${left.join(', ')}` : ''}`); }
-
-// In the middle of things: a menu, a vehicle, a teleport.
-await s.put(...fromHome(-1.4, 1.3), YAW_OUT); s.run(0.3); s.tap('KeyE');
-while (B.peek().phase !== 'pitch') s.frame();
-s.run(0.2); s.input.active = false; s.run(1); s.input.active = true; s.frame(); s.frame();
-t.ok(B.peek().phase === 'ready' && B.peek().n === 0, 'a menu during a pitch: he throws it again');
-s.tap('Digit1'); t.ok(!s.garage.riding && game.act?.title === 'Batting practice', 'no bicycle in the batter\'s box');
-swing(0); while (B.peek().phase !== 'pitch') s.frame(); s.run(0.1); s.tap('Space');
-await s.go(-620, -3060);
-t.ok(gone() && !game.act, 'a teleport in the middle of a swing leaves nothing behind');
-s.run(3);
-await s.put(...fromHome(-1.4, 1.3), YAW_OUT); s.run(0.4); s.tap('KeyE'); s.run(0.5);
-s.hold('KeyS', 2); const low = B.peek().aim.up; s.hold('KeyW', 3); const high = B.peek().aim.up;
-t.ok(low < 0 && high > 38 * D, `the direction keys move the aim from ${(low / D).toFixed(0)} to ${(high / D).toFixed(0)} degrees`);
-s.tap('KeyV'); s.run(0.3); t.ok(B.peek().first && store.data.camera.foot === 'first', 'V changes the view here only'); s.tap('KeyE');
+// Fielders are where the ball is when it is caught, and a grounder is thrown to first.
+{ await stepUp(s, 'practice', 5); const at = [], ends = {}, a = new THREE.Vector3(); let n = 0;
+  while (B.on && B.phase !== 'over' && n++ < 10) {
+    if (!swing(s, B, { late: 0.02 * gauss(), dy: [-0.05, -0.03, 0.05, 0.06, -0.04, 0.045, 0.0, 0.055, -0.045, 0.01][n - 1] })) break;
+    until(s, () => B.phase === 'play' || B.phase === 'ready', 3); const f = B.peek().fly;
+    if (f?.got && f.on) { until(s, () => f.held || !f.on, 8); if (f.held) { s.frame(); G.crew.people.hand(f.got.who.p, 1, a); at.push(Math.hypot(a.x - f.got.met.x, a.y - (f.got.met.up + fieldY(f.got.met.x, f.got.met.z)), a.z - f.got.met.z)); } }
+    rest(s, B); const m = B.round.marks.at(-1); ends[m] = (ends[m] ?? 0) + 1;
+  }
+  s.tap('KeyE');
+  t.ok(at.length >= 4 && Math.max(...at) < 0.25, `${at.length} balls end in a glove, at most ${(100 * Math.max(...at)).toFixed(0)} cm from the hand; ${Object.entries(ends).map(([k, v]) => `${v} ${k}`).join(', ')}`); }
 t.done();

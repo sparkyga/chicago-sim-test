@@ -1,14 +1,143 @@
-// Moments from the game with the player's figure in them, for film strips: strip.mjs scene:name. Each is the code of `game:`, "setup;;each".
-// `setup` gets s from boot.mjs and may return { length: seconds, with: () => [objects to draw as well] }.
-const third = "s.store.data.camera.foot = 'third'; s.store.data.camera.ride = 'third';";
-const ride = (id, keys, more = '') => `${third} await s.put(${id === 'boat' || id === 'swan' || id === 'jetski' ? '900, -300' : '-520, -3040'}, 0.4); s.garage.summon('${id}'); s.run(1); ${more} for (const k of ${JSON.stringify(keys)}) s.input.set(k, true); s.run(1.5); return { length: 1.5, with: () => (s.garage.current ? [s.garage.current.model.root] : []) };`;
+// Moments from the game with the player's figure in them, for film strips: strip.mjs scene:name.
+// Each gets s from boot.mjs, brings the player into the moment, and may return { length: seconds, each(t, dt): runs before every frame, with(): more objects to draw }.
+import { LANES } from '../../src/landmarks/lawn/bags';
+import { HOLES, toWorld } from '../../src/landmarks/lawn/course';
+import { RANGE } from '../../src/landmarks/lawn/range';
+import { PILES } from '../../src/landmarks/lawn/stones';
+import { CAROUSEL } from '../../src/landmarks/zoo/carousel';
+import { AT as STAND } from '../../src/landmarks/wieners/stand';
+import { CHAIRS, TOWELS } from '../../src/landmarks/beachhouse/sand';
+import { BLOWN } from '../../src/landmarks/jobs/dibs';
+import { SHIP } from '../../src/landmarks/beachhouse/plan';
+import { at, DECK_Y, fromHome, TIERS } from '../../src/landmarks/wrigley/plan';
+import { boardAt } from '../../src/landmarks/wrigley/outfield';
+import { rowS, rowY } from '../../src/landmarks/wrigley/seats';
+import * as THREE from 'three';
+import { pause } from './boot.mjs';
+
+const OPEN = [1246, -1500, 3.2], keys = (s, list, on = true) => { for (const k of list) s.input.set(k, on); };
+/** Third person, everything let go, nothing going on. */
+async function fresh(s, x, z, yaw = 0, y) {
+  s.input.clear?.();
+  if (s.game.act) s.tap('KeyE');
+  s.game.act?.cancel?.(); s.game.act = null; s.game.emote = null; s.garage.forget(); s.player.autoRun = false;
+  s.store.data.camera.foot = s.store.data.camera.ride = 'third';
+  await s.put(x, z, yaw, y); s.run(0.4);
+}
+/** Look around x, z for the place where something is on offer, and take it. */
+async function take(s, label, x, z, { r = 3, y, answer } = {}) {
+  await fresh(s, x, z, 0, y);
+  const P = s.player, offered = () => s.game.prompts.current?.label ?? '', seen = new Set();
+  for (let q = 0; q <= r; q += 0.4) for (let i = 0; i < (q ? 12 : 1); i++) {
+    const X = x + Math.cos(i * 0.5236) * q, Z = z + Math.sin(i * 0.5236) * q, f = s.world.floor(X, Z, (y ?? P.y) + 0.6);
+    Object.assign(P, { x: X, z: Z, y: f.y, eyeY: f.y + 1.66, vx: 0, vy: 0, vz: 0, grounded: true }); s.run(0.05);
+    seen.add(offered());
+    if (!offered().startsWith(label)) continue;
+    s.tap('KeyE'); await pause(5); s.run(0.05);
+    if (answer) { s.tap(`Digit${answer}`); await pause(5); s.run(0.05); }
+    return;
+  }
+  throw new Error(`Nobody offers "${label}" near ${x}, ${z}, only: ${[...seen].join(', ')}`);
+}
+const ride = (id, press, secs = 1.5, x, z) => async (s) => {
+  await fresh(s, ...(x === undefined ? OPEN : [x, z, 0.4]));
+  s.garage.summon(id); s.run(0.6); keys(s, press); s.run(secs);
+  return { length: 1.2, with: () => (s.garage.current && s.garage.def.kind !== 'pack' ? [s.garage.current.model.root] : []) };
+};
+const LAKE = [2300, 300];
+const seat = (row = 6) => { const T = TIERS[0]; return [...at(27.3, rowS(T, row) + 0.25), rowY(T, row, 27.3)]; };
+
+/** Somebody who can be talked to, with what they hold: seen from their own place, a few steps away. */
+const local = (id, seconds = 3) => async (s) => {
+  const l = s.game.locals.list.find((q) => q.id === id); l.hours = undefined;
+  await fresh(s, l.x - Math.sin(l.yaw) * 7, l.z - Math.cos(l.yaw) * 7); s.run(3);
+  const q = s.game.locals.figure(l); if (!q) throw new Error(`${id} is not there`);
+  return { length: seconds, at: () => q, with: () => [s.game.locals.people.root, ...[...s.game.sites.live].filter(([k]) => k === id).map(([, b]) => b.root)] };
+};
+/** Through the player's own eyes, looking down by `pitch`: use it with --sides camera. */
+const eyes = (press, pitch, before) => async (s) => {
+  await fresh(s, ...OPEN); s.store.data.camera.foot = s.store.data.camera.ride = 'first'; s.player.pitch = pitch;
+  if (before) await before(s);
+  keys(s, press); s.run(1); return { length: 1.1 };
+};
+/** Both ends of a flight of stairs at a station: a step before it, looking along it. */
+async function flight(s) {
+  const st = s.game.trains.stations.find((q) => q.plan.stairs.some((f) => f.up.length === 1 && !f.moving)) ?? s.game.trains.stations[0], f = st.plan.stairs.find((q) => q.up.length === 1 && !q.moving).up[0], G = st.plan.floor ?? 0;
+  const [ax, az] = st.world(f[0], f[1]), [bx, bz] = st.world(f[3], f[4]), l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, yaw = Math.atan2(-ux, -uz);
+  await s.put(ax - ux, az - uz, yaw); const y0 = s.world.surface(ax - ux, az - uz).y; void G;
+  return [{ x: ax - ux * 1.2, z: az - uz * 1.2, y: y0, yaw }, { x: bx + ux * 0.9, z: bz + uz * 0.9, y: y0 + 8, yaw: yaw + Math.PI }];
+}
+/** Toward something `h` metres high and `d` deep, and up onto it or across. The wall is made for the picture and stays, so film one of these at a time. */
+const over = (h, d, run = 1.1) => async (s) => {
+  await fresh(s, 1185, -1290, 0.4);
+  const P = s.player, x = P.x, z = P.z, y = P.y, f = (a, b) => [x - Math.sin(0.4) * a + Math.cos(0.4) * b, z - Math.cos(0.4) * a - Math.sin(0.4) * b], c = [f(3, -2), f(3, 2), f(3 + d, 2), f(3 + d, -2)], X = c.map((q) => q[0]), Z = c.map((q) => q[1]), m = new THREE.Mesh(new THREE.BoxGeometry(d, h, 4), new THREE.MeshLambertMaterial({ color: 0xb08a78 })), [mx, mz] = f(3 + d / 2, 0);
+  s.world.collision.add({ prisms: [{ minX: Math.min(...X), maxX: Math.max(...X), minZ: Math.min(...Z), maxZ: Math.max(...Z), z0: y - 1, z1: y + h, rings: [new Float32Array(c.flat())], style: -1 }], segs: [], posts: [] });
+  m.position.set(mx, y + h / 2, mz); m.rotation.y = 0.4 + Math.PI / 2;
+  keys(s, ['KeyW']); s.run(run); keys(s, ['Space']); for (let k = 0; !P.climb && k < 60; k++) s.frame(); keys(s, ['Space'], false);
+  return { length: (P.climb?.time ?? 0.9) + 0.3, with: () => [m] };
+};
+/** Swimming at an edge or a ladder until the hands are on it. */
+const grab = (s) => { keys(s, ['KeyW']); for (let k = 0; !s.player.climb && k < 400; k++) s.frame(); };
 export const SCENES = {
-  walk: `${third} await s.put(-520, -3040, 0.4); s.input.set('KeyW', true); s.run(1); return { length: 1 };`,
-  start: `${third} await s.put(-520, -3040, 0.4); s.run(0.5); s.input.set('KeyW', true); return { length: 0.8 };`,
-  jump: `${third} await s.put(-520, -3040, 0.4); s.run(0.5); s.input.set('Space', true); s.frame(); s.input.set('Space', false); return { length: 0.9 };`,
-  // Getting over and up: a fence of 1.1 m, a wall of 2.2 m to stand on, one of 2.2 m to get across, out of the harbor, up a ladder.
-  ...Object.fromEntries([['vault', 1.0, 0.1], ['step', 0.9, 3], ['pull', 2.2, 3], ['over', 2.2, 0.1]].map(([n, h, d]) => [n, `${third} await s.put(1185, -1290, 0.4); s.run(0.3); const P = s.player, W = s.world, x = P.x, z = P.z, f = (a, b) => [x - Math.sin(0.4) * a + Math.cos(0.4) * b, z - Math.cos(0.4) * a - Math.sin(0.4) * b], y = P.y, c = [f(3, -2), f(3, 2), f(3 + ${d}, 2), f(3 + ${d}, -2)], X = c.map((q) => q[0]), Z = c.map((q) => q[1]), wall = { minX: Math.min(...X), maxX: Math.max(...X), minZ: Math.min(...Z), maxZ: Math.max(...Z), z0: y - 1, z1: y + ${h}, rings: [new Float32Array(c.flat())], style: -1 }; W.collision.add({ prisms: [wall], segs: [], posts: [] }); const m = new THREE.Mesh(new THREE.BoxGeometry(${d}, ${h}, 4), new THREE.MeshLambertMaterial({ color: 0xb08a78 })); const [mx, mz] = f(3 + ${d} / 2, 0); m.position.set(mx, y + ${h} / 2, mz); m.rotation.y = 0.4 + Math.PI / 2; s.input.set('KeyW', true); s.run(${n === 'vault' ? 0.72 : 1.1}); s.input.set('Space', true); let k = 0; while (!P.climb && k++ < 60) s.frame(); s.input.set('Space', false); return { length: P.climb ? P.climb.time + 0.25 : 1, with: () => [m], };`])),
-  out: `${third} await s.put(1240, -1311, 1.57); s.player.y = -1.3; s.player.yaw = 1.57; s.input.set('KeyW', true); let k = 0; while (!s.player.climb && k++ < 400) s.frame(); return { length: 1.3 };`,
-  ladder: `${third} await s.put(-629, 920, 0); const l = s.game.ladders.around(-629, 920)[0], P = s.player; P.x = l.x + Math.sin(l.yaw) * 0.6; P.z = l.z + Math.cos(l.yaw) * 0.6; P.y = -1.3; P.yaw = l.yaw; s.input.set('KeyW', true); let k = 0; while (!P.climb && k++ < 400) s.frame(); return { length: 2.6 };`,
-  bike: ride('bike', ['KeyW']), jetpack: ride('jetpack', ['Space', 'KeyW']),
+  // Over a railing, up a step, up onto a wall, across a fence, out of the harbor onto a dock, up a ladder out of the river.
+  vault: over(1, 0.1, 0.72), step: over(0.9, 3), pull: over(2.2, 3), over: over(2.2, 0.1),
+  async out(s) { await fresh(s, 1240, -1311, 1.57); s.player.y = -1.3; grab(s); return { length: 1.4 }; },
+  async ladder(s) { await fresh(s, -629, 920); const P = s.player, l = s.game.ladders.around(-629, 920)[0]; Object.assign(P, { x: l.x + Math.sin(l.yaw) * 0.6, z: l.z + Math.cos(l.yaw) * 0.6, y: -1.3, yaw: l.yaw }); grab(s); return { length: 2.6 }; },
+  /** Carrying the lawn chair, seen from inside. */
+  async eyescarry(s) { await take(s, 'Pick up the lawn chair', BLOWN.x, BLOWN.z); s.store.data.camera.foot = 'first'; s.player.pitch = -0.35; keys(s, ['KeyW']); s.run(0.5); return { length: 1 }; },
+  async eyeswieners(s) { await SCENES.wieners(s); s.store.data.camera.foot = 'first'; s.player.pitch = -0.2; s.run(0.8); return { length: 1.5 }; },
+  async putter(s) { await take(s, 'Take a putter', 1246.2, -1537.2, { r: 2 }); keys(s, ['KeyS']); s.run(0.8); return { length: 1 }; },
+  eyestand: eyes([], -0.95), eyeswalk: eyes(['KeyW'], -0.75), eyesrun: eyes(['KeyW', 'ShiftLeft'], -0.5), eyesdown: eyes(['KeyW'], -1.5), eyesaside: eyes(['KeyD'], -1.1), eyeslevel: eyes(['KeyW', 'ShiftLeft'], -0.05),
+  eyesfly: eyes(['KeyW'], -0.9, async (s) => { s.garage.summon('jetpack'); s.run(0.4); keys(s, ['Space']); s.run(1.2); keys(s, ['Space'], false); }),
+  ...Object.fromEntries(['bike', 'scooter', 'moped', 'jetski', 'boat', 'swan', 'hotdog', 'hover', 'goat'].map((id) => [`eyes${id}`, async (s) => { const wet = ['jetski', 'boat', 'swan'].includes(id); await fresh(s, ...(wet ? [...LAKE, 0.4] : OPEN)); s.store.data.camera.ride = 'first'; s.garage.summon(id); s.run(0.6); s.player.pitch = -0.45; keys(s, ['KeyW']); s.run(1); return { length: 1, with: () => [s.garage.current.model.root] }; }])),
+  // on foot
+  async idle(s) { await fresh(s, ...OPEN); s.run(1); return { length: 4 }; },
+  async walk(s) { await fresh(s, ...OPEN); keys(s, ['KeyW']); s.run(1); return { length: 1 }; },
+  async run(s) { await fresh(s, ...OPEN); keys(s, ['KeyW', 'ShiftLeft']); s.run(1); return { length: 0.8 }; },
+  async start(s) { await fresh(s, ...OPEN); keys(s, ['KeyW']); return { length: 0.8 }; },
+  async stop(s) { await fresh(s, ...OPEN); keys(s, ['KeyW']); s.run(1); keys(s, ['KeyW'], false); return { length: 0.8 }; },
+  async sprintstop(s) { await fresh(s, ...OPEN); keys(s, ['KeyW', 'ShiftLeft']); s.run(1); keys(s, ['KeyW', 'ShiftLeft'], false); return { length: 0.9 }; },
+  async about(s) { await fresh(s, ...OPEN); keys(s, ['KeyW']); s.run(1); keys(s, ['KeyW'], false); keys(s, ['KeyS']); return { length: 0.9 }; },
+  async turn(s) { await fresh(s, ...OPEN); s.store.data.camera.foot = 'first'; s.run(0.3); return { length: 1.2, each: (t, dt) => { s.player.yaw += 1.9 * dt; } }; },
+  async aside(s) { await fresh(s, ...OPEN); s.store.data.camera.foot = 'first'; keys(s, ['KeyD']); s.run(0.6); return { length: 1 }; },
+  async backward(s) { await fresh(s, ...OPEN); s.store.data.camera.foot = 'first'; keys(s, ['KeyS']); s.run(0.6); return { length: 1 }; },
+  async jump(s) { await fresh(s, ...OPEN); s.tap('Space'); return { length: 0.9 }; },
+  async runjump(s) { await fresh(s, ...OPEN); keys(s, ['KeyW', 'ShiftLeft']); s.run(0.8); s.tap('Space'); return { length: 0.9 }; },
+  /** Up and down the stairs of a station. */
+  async stairs(s) { const [a] = await flight(s); await fresh(s, a.x, a.z, a.yaw, a.y + 0.3); keys(s, ['KeyW']); return { length: 2.4 }; },
+  async downstairs(s) { const [, b] = await flight(s); await fresh(s, b.x, b.z, b.yaw, b.y + 0.3); keys(s, ['KeyW']); return { length: 2.4 }; },
+  async drop(s) { await fresh(s, ...OPEN); s.player.y += 7; s.player.grounded = false; return { length: 1.4 }; },
+  async swim(s) { await fresh(s, ...LAKE, 0.4); keys(s, ['KeyW']); s.run(1); return { length: 1.6 }; },
+  async tread(s) { await fresh(s, ...LAKE, 0.4); s.run(1); return { length: 2 }; },
+  async carry(s) { await take(s, 'Pick up the lawn chair', BLOWN.x, BLOWN.z); keys(s, ['KeyW']); s.run(0.5); return { length: 1 }; },
+  // riding
+  bike: ride('bike', ['KeyW']), scooter: ride('scooter', ['KeyW']), moped: ride('moped', ['KeyW']), goat: ride('goat', ['KeyW']), hotdog: ride('hotdog', ['KeyW']), hover: ride('hover', ['KeyW']),
+  boat: ride('boat', ['KeyW'], 1.5, ...LAKE), swan: ride('swan', ['KeyW'], 1.5, ...LAKE), jetski: ride('jetski', ['KeyW'], 1.5, ...LAKE),
+  jetpack: ride('jetpack', ['Space', 'KeyW'], 1.6), async hang(s) { await ride('jetpack', ['Space'], 1.2)(s); keys(s, ['Space'], false); s.run(0.8); return { length: 2 }; },
+  // games
+  async bat(s) { await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2 }); const G = s.stage.scene.children.find((o) => o.name === 'ballgame').userData.batting; s.run(20, () => G.phase === 'pitch' && G.t > 0.12); return { length: 0.9, each(t) { s.input.set('Space', t > 0.18 && t < 0.3); } }; },
+  async batwait(s) { await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2 }); s.run(1); return { length: 2.4 }; },
+  async hoops(s) { await take(s, 'Pick up the ball', 224.7, -167.2, { r: 9 }); s.run(1); let on = false; return { length: 2.4, each(t) { if (!on && t > 0.7) { s.input.set('Space', true); on = true; } if (t > 1.4) s.input.set('Space', false); } }; },
+  async dribble(s) { await fresh(s, 224.7, -167.2); s.run(12); await take(s, 'Pick up the ball', 224.7, -167.2, { r: 9 }); s.player.yaw = 0; keys(s, ['KeyW']); s.run(0.4); return { length: 1.2 }; },
+  async tennis(s) { await take(s, 'Take the racket', 588.8, -3379, { r: 9 }); s.run(1.2); let on = 0; return { length: 1.6, each(t) { s.input.set('Space', t > 0.3 && !on++); } }; },
+  async bags(s) { const l = LANES[4], c = Math.cos(l.a), n = Math.sin(l.a); await take(s, 'Play bags', l.x - 4.6 * c, l.z + 4.6 * n, { r: 2, answer: 1 }); s.run(12, () => s.game.act?.peek?.()?.phase === 'aim'); s.run(0.4); return { length: 2.2, each(t) { s.input.set('Space', t > 0.2 && t < 0.98); } }; },
+  async putt(s) { await take(s, 'Take a putter', 1246.2, -1537.2, { r: 2 }); await take(s, 'Play hole 1', ...toWorld(HOLES[0], -0.75, 0), { r: 2 }); s.run(2); return { length: 2, each(t) { s.input.set('Space', t > 0.2 && t < 0.8); } }; },
+  async drive(s) { { const b = RANGE.bays[4]; await take(s, 'Hit ten balls', ...RANGE.out(b, RANGE.tee - 0.4, -0.35), { r: 3 }); } s.run(2); return { length: 2.4, each(t) { s.input.set('Space', t > 0.2 && t < 1.1); } }; },
+  async skip(s) { await take(s, 'Skip a stone', PILES[2].x, PILES[2].z, { r: 3 }); s.run(1.5); return { length: 2, each(t) { s.input.set('Space', t > 0.2 && t < 1.0); } }; },
+  async fish(s) { await fresh(s, 1640, 120, -Math.PI / 2); const P = s.player; for (let i = 0; i < 60 && !s.world.surface(P.x + 1.8, P.z).water; i++) s.hold(['KeyW'], 0.1); s.run(3, () => s.game.prompts.current?.label === 'Fish here'); if (s.game.prompts.current?.label !== 'Fish here') throw new Error(`no fishing at ${P.x.toFixed(1)}, ${P.z.toFixed(1)}: ${s.game.prompts.current?.label}`); s.tap('KeyE'); s.run(1.5); return { length: 3, each(t) { s.input.set('Space', t > 0.3 && t < 1.2); } }; },
+  // people one can talk to
+  lorna: local('lorna', 9), bruno: local('bruno'), paula: local('paula'), walt: local('walt'), casimir: local('casimir'), marta: local('marta'), vern: local('vern'),
+  // seats and the like
+  async seat(s) { const [x, z, y] = seat(); await take(s, 'Take a seat', x, z, { y: y + 0.3, r: 1.5 }); s.run(1.2); return { length: 2 }; },
+  async loft(s) { const [x, z] = boardAt(3.7, -2.3); await take(s, 'Climb into the scoreboard', x, z, { y: DECK_Y + 0.3 }); s.run(1); return { length: 1.6 }; },
+  async wieners(s) { const c = Math.cos(STAND.a), n = Math.sin(STAND.a), [x, z] = [1.4, -8]; await take(s, 'Order', STAND.x + x * c + z * n, STAND.z - x * n + z * c, { r: 2, answer: 3 }); for (let i = 0; i < 4 && !s.game.avatar.held; i++) { s.tap('Digit1'); await pause(5); s.run(0.1); } s.run(1); return { length: 2 }; },
+  async swing(s) { await take(s, 'Sit on the swing', -1550.5, 662, { r: 2.5 }); keys(s, ['KeyW']); s.run(4); return { length: 2.4 }; },
+  async slide(s) { const g = s.world.surface(-1551.4, 674.4).y; await take(s, 'Slide down', -1550.9, 674.4, { y: g + 2.2, r: 1.2 }); return { length: 2 }; },
+  async towel(s) { const [x, z] = TOWELS[0]; await take(s, 'Sit on the towel', x, z); s.run(0.6); return { length: 1.5 }; },
+  async guard(s) { const [x, z] = CHAIRS[0]; await take(s, 'Climb the lifeguard chair', x, z, { r: 2 }); s.run(0.6); return { length: 1.5 }; },
+  async lounger(s) { await take(s, 'Lie back', SHIP.x, SHIP.z, { y: SHIP.y + 5.5, r: 30 }); s.run(0.6); return { length: 1.5 }; },
+  async stool(s) { await take(s, 'Sit down', SHIP.x, SHIP.z, { y: SHIP.y + 5.5, r: 30 }); s.run(0.6); return { length: 1.5 }; },
+  async helm(s) { await take(s, 'Take the wheel', SHIP.x + 29.5 * Math.cos(SHIP.a), SHIP.z - 29.5 * Math.sin(SHIP.a), { y: SHIP.y + 6, r: 4 }); keys(s, ['KeyA']); s.run(0.5); return { length: 2 }; },
+  async milk(s) { await fresh(s, 1358, 262); s.run(1); await take(s, 'Milk the cow', 1358.7, 252.6, { y: 6.1, r: 2.5 }); s.run(0.8); return { length: 1.6, each(t) { s.input.set('KeyA', t % 0.8 < 0.1); s.input.set('KeyD', t % 0.8 > 0.4 && t % 0.8 < 0.5); } }; },
+  async carousel(s) { await take(s, 'Ride the', CAROUSEL.x, CAROUSEL.z, { y: CAROUSEL.y + 0.5, r: 8.5 }); s.run(2); return { length: 1.5 }; },
 };

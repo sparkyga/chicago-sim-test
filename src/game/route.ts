@@ -1,0 +1,241 @@
+import type { Net } from '../landmarks/street/net';
+import { C } from '../world/classes';
+import type { World } from '../world/world';
+import type { Atlas } from './atlas';
+
+/** How one travels, which decides where a route may run. */
+export type Way = 'foot' | 'bike' | 'car' | 'water' | 'hover' | 'air';
+export type Line = readonly (readonly [number, number])[];
+
+/** Metres of a square, and how many squares of the 2 m overview fit along its side. */
+const RES = 6, SUB = 3;
+/** Cost of ten metres on each class of ground. What is not named here is in the way: buildings, tracks, water. */
+const COST: Record<'foot' | 'bike' | 'car', [number, ...number[]][]> = {
+  foot: [[10, C.SIDEWALK, C.PLAZA, C.PATH, C.TRAIL, C.BOARDWALK], [11, C.STREET, C.STEPS], [12, C.ALLEY, C.SERVICE, C.DECK], [14, C.PARKING, C.PIER, C.TRACK], [16, C.LAWN, C.PITCH, C.INFIELD, C.SAND], [19, C.GRASS, C.DIRT, C.COURT, C.PLAYGROUND, C.PAVED], [24, C.MEADOW, C.ROCK, C.WOODS, C.FLOWERS], [70, C.NONE]],
+  bike: [[10, C.STREET, C.TRAIL], [11, C.PATH, C.BOARDWALK], [13, C.SIDEWALK, C.PLAZA, C.ALLEY, C.SERVICE, C.DECK], [16, C.PARKING, C.PIER, C.TRACK], [24, C.LAWN, C.GRASS, C.PITCH, C.INFIELD, C.DIRT, C.COURT, C.PLAYGROUND, C.PAVED], [40, C.MEADOW, C.SAND, C.WOODS, C.ROCK, C.FLOWERS, C.STEPS], [90, C.NONE]],
+  car: [[10, C.STREET, C.HIGHWAY], [15, C.ALLEY, C.SERVICE, C.PARKING], [30, C.PATH, C.TRAIL, C.PLAZA, C.SIDEWALK, C.BOARDWALK, C.DECK], [45, C.LAWN, C.GRASS, C.PITCH, C.INFIELD, C.DIRT, C.PAVED, C.SAND, C.TRACK, C.COURT, C.PLAYGROUND], [90, C.MEADOW, C.NONE, C.WOODS]],
+};
+const PAINT = [C.PAINT_WHITE, C.PAINT_YELLOW, C.PAINT_GREEN];
+const DX = [1, 1, 0, -1, -1, -1, 0, 1], DZ = [0, 1, 1, 1, 0, -1, -1, -1];
+
+interface Job { way: Way; from: [number, number]; to: [number, number]; run: Generator<void, Line | null>; done: (l: Line | null) => void }
+
+/** Finds ways over the ground: along streets, sidewalks and park paths on foot and on wheels, over open water in a boat.
+ *  It works on the 2 m map of the ground that is always in memory, with streets and mapped walks laid over it so that bridges and
+ *  underpasses connect. All of it runs in small slices, so nothing ever waits for it. */
+export class Router {
+  private w: number; private h: number;
+  private maps = new Map<string, Uint8Array>();
+  private g: Float32Array | null = null; private back!: Uint8Array; private mark!: Uint16Array; private turn = 0;
+  private job: Job | null = null;
+  /** Longest slice so far, for the tests. */
+  worst = 0;
+
+  constructor(private world: World, private atlas: Atlas, /** Sidewalks and crossings, once they are loaded. */ private net: () => Net | null) {
+    const o = world.man.overview;
+    this.w = Math.ceil(o.w / SUB); this.h = Math.ceil(o.h / SUB);
+  }
+
+  get busy() { return !!this.job; }
+  /** Look for a way. A new wish replaces one that is still being worked on. */
+  ask(way: Way, from: [number, number], to: [number, number], done: (l: Line | null) => void) { this.job = { way, from, to, done, run: this.find(way, from, to) }; }
+  stop() { this.job = null; }
+  /** Work on it for some milliseconds. */
+  work(ms: number) {
+    const j = this.job;
+    if (!j) return;
+    const t0 = performance.now();
+    let r: IteratorResult<void, Line | null>;
+    do r = j.run.next(); while (!r.done && performance.now() - t0 < ms);
+    this.worst = Math.max(this.worst, performance.now() - t0);
+    if (r.done && this.job === j) { this.job = null; j.done(r.value); }
+  }
+  /** All at once, for tests. */
+  now(way: Way, from: [number, number], to: [number, number]): Line | null { const r = this.find(way, from, to); let s = r.next(); while (!s.done) s = r.next(); return s.value; }
+
+  private i(x: number) { return Math.max(0, Math.min(this.w - 1, Math.floor((x - this.world.man.x0) / RES))); }
+  private j(z: number) { return Math.max(0, Math.min(this.h - 1, Math.floor((z - this.world.man.z0) / RES))); }
+  private x(i: number) { return this.world.man.x0 + (i + 0.5) * RES; }
+  private z(j: number) { return this.world.man.z0 + (j + 0.5) * RES; }
+
+  // --------------------------------------------------------------- the map --
+  /** Cost of every square, 0 where there is no way. */
+  private *map(way: Way): Generator<void, Uint8Array> {
+    const net = this.net(), id = way === 'water' || way === 'hover' ? way : `${way}${net ? '+' : ''}`, have = this.maps.get(id);
+    if (have) return have;
+    const { w, h } = this, M = new Uint8Array(w * h), o = this.world.overview, { w: ow, h: oh } = this.world.man.overview, O = this.world.outer, wet = way === 'water' || way === 'hover', cost = new Uint8Array(256);
+    if (way !== 'water') for (const [c, ...k] of COST[way === 'foot' ? 'foot' : way === 'bike' ? 'bike' : 'car']) for (const q of k) cost[q] = c;
+    for (const q of PAINT) cost[q] = cost[C.STREET];
+    if (way === 'hover') for (const q of [C.SAND, C.LAWN, C.GRASS, C.PATH, C.TRAIL]) cost[q] = 12;
+    if (wet) for (const q of [C.LAKE, C.RIVER, C.POND]) cost[q] = 10;
+    const lake = (i: number, j: number) => { const a = Math.floor((this.x(i) + O.half) / O.res), b = Math.floor((this.z(j) + O.half) / O.res); return O.cls[b * O.n + a] === C.LAKE; };
+    for (let j = 0; j < h; j++) {
+      for (let i = 0; i < w; i++) {
+        let best = 0, dry = 0;
+        for (let v = j * SUB; v < Math.min(oh, j * SUB + SUB); v++) for (let u = i * SUB; u < Math.min(ow, i * SUB + SUB); u++) {
+          let k = o[v * ow + u];
+          if (!k && lake(i, j)) k = C.LAKE;
+          const c = cost[k];
+          if (!c) dry++; else if (!best || c < best) best = c;
+        }
+        M[j * w + i] = way === 'water' ? (dry > 5 ? 0 : dry ? 24 + dry * 4 : 10) : dry > 5 ? 0 : best && best + dry * 3; // well away from walls and moorings
+      }
+      if (j % 6 === 5) yield;
+    }
+    if (way === 'water') yield* this.arches(M);
+    else {
+      // The 606 lies on a bank with few ways up: on the ground it is something to cross under a street, not to turn onto.
+      for (const l of this.atlas.lines) if (/606|Bloomingdale Trail/.test(this.atlas.names[l[0]])) this.draw(l, (k) => { if (M[k] && M[k] < 45) M[k] = 45; }, 1);
+      let n = 0;
+      const lay = (p: ArrayLike<number>, c: number) => this.draw(p, (k) => { if (!M[k] || M[k] > c + 6) M[k] = c + 6; }); // a little dearer, since much of such a square is wall
+      for (const l of this.atlas.lines) { const name = this.atlas.names[l[0]]; if (/606|Bloomingdale Trail/.test(name) || (way !== 'car' && way !== 'hover' && /Expressway|Lake Shore D/.test(name))) continue; lay(l, /Trail/.test(name) ? cost[C.TRAIL] : cost[C.STREET]); if (++n % 60 === 0) yield; }
+      if (net && (way === 'foot' || way === 'bike')) for (let q = 0; q < net.walks; q++) { net.trace(q, flat); lay(flat, way === 'foot' ? 10 : 13); if (q % 400 === 399) yield; }
+    }
+    // Nobody can leave the playable area.
+    const P = this.world.play;
+    for (let j = 0; j < h; j++) {
+      const z = this.z(j), X: number[] = [];
+      for (let a = 0, b = P.length - 2; a < P.length; b = a, a += 2) if (P[a + 1] > z !== P[b + 1] > z) X.push(P[a] + ((z - P[a + 1]) * (P[b] - P[a])) / (P[b + 1] - P[a + 1]));
+      X.sort((a, b) => a - b);
+      let k = 0;
+      for (let i = 0; i < w; i++) { const x = this.x(i); while (k < X.length && X[k] < x) k++; if (k % 2 === 0) M[j * w + i] = 0; }
+      if (j % 60 === 59) yield;
+    }
+    if (way === 'foot' || way === 'bike') this.maps.delete(way); // made without the walks
+    if (this.maps.size > 1) this.maps.delete(this.maps.keys().next().value!);
+    this.maps.set(id, M);
+    return M;
+  }
+
+  /** Squares along a line of x, z pairs. Atlas lines have the street's number first. */
+  private draw(p: ArrayLike<number>, f: (k: number) => void, wide = 0) {
+    for (let a = p.length % 2; a + 3 < p.length; a += 2) {
+      const dx = p[a + 2] - p[a], dz = p[a + 3] - p[a + 1], n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / (RES / 2)));
+      for (let s = 0; s <= n; s++) { const x = p[a] + (dx * s) / n, z = p[a + 1] + (dz * s) / n; for (let u = -wide; u <= wide; u++) for (let v = -wide; v <= wide; v++) f(this.j(z + v * RES) * this.w + this.i(x + u * RES)); }
+    }
+  }
+
+  /** Boats pass under bridges: what is narrow, carries a road or tracks and has water on both sides is open. */
+  private *arches(M: Uint8Array): Generator<void> {
+    const { w, h } = this, o = this.world.overview, ow = this.world.man.overview.w, road = new Set<number>([C.STREET, C.HIGHWAY, C.SIDEWALK, C.BALLAST, C.TIES, C.DECK, C.TRAIL, C.PATH, ...PAINT]), found: number[] = [];
+    for (let j = 1; j < h - 1; j++) {
+      for (let i = 1; i < w - 1; i++) {
+        const k = j * w + i;
+        if (M[k] || !road.has(o[(j * SUB + 1) * ow + i * SUB + 1])) continue;
+        for (const d of [1, w, w + 1, w - 1]) { let a = 1, b = 1; while (a < 9 && !M[k + a * d]) a++; while (b < 9 && !M[k - b * d]) b++; if (a + b < 10 && k - b * d >= 0 && M[k + a * d] && M[k - b * d]) { found.push(k); break; } }
+      }
+      if (j % 40 === 39) yield;
+    }
+    for (const k of found) M[k] = 14;
+  }
+
+  // ------------------------------------------------------------- the search --
+  /** Nearest open square, at most 240 m off. */
+  private open(M: Uint8Array, x: number, z: number): number {
+    const i0 = this.i(x), j0 = this.j(z);
+    let best = -1, bd = Infinity;
+    for (let r = 0; r <= 40; r++) {
+      for (let a = -r; a <= r; a++) for (const [i, j] of [[i0 + a, j0 - r], [i0 + a, j0 + r], [i0 - r, j0 + a], [i0 + r, j0 + a]]) {
+        if (i < 0 || j < 0 || i >= this.w || j >= this.h) continue;
+        const c = M[j * this.w + i], d = Math.hypot(i - i0, j - j0) + (c > 60 ? 6 : 0);
+        if (c && d < bd) { bd = d; best = j * this.w + i; }
+      }
+      if (best >= 0 && bd <= r) break;
+    }
+    return best;
+  }
+
+  private *find(way: Way, from: [number, number], to: [number, number]): Generator<void, Line | null> {
+    if (way === 'air') return [from, to];
+    const M = yield* this.map(way), { w } = this, n = w * this.h;
+    if (!this.g) { this.g = new Float32Array(n); this.back = new Uint8Array(n); this.mark = new Uint16Array(n); yield; }
+    if (this.turn > 65000) { this.mark.fill(0); this.turn = 0; }
+    const { back, mark } = this, g = this.g, a = this.open(M, ...from), b = this.open(M, ...to), seen = ++this.turn * 1;
+    if (a < 0 || b < 0) return null;
+    const bi = b % w, bj = (b / w) | 0, guess = (k: number) => { const u = Math.abs((k % w) - bi), v = Math.abs(((k / w) | 0) - bj); return (Math.max(u, v) + 0.4142 * Math.min(u, v)) * 10.6; };
+    // A heap of squares, the most promising one first.
+    const K: number[] = [], F: number[] = [];
+    const push = (k: number, f: number) => { let i = K.length; K.push(k); F.push(f); while (i) { const p = (i - 1) >> 1; if (F[p] <= f) break; K[i] = K[p]; F[i] = F[p]; i = p; } K[i] = k; F[i] = f; };
+    const pop = () => { const k = K[0], lk = K.pop()!, lf = F.pop()!, m = K.length; if (m) { let i = 0; for (;;) { let c = i * 2 + 1; if (c >= m) break; if (c + 1 < m && F[c + 1] < F[c]) c++; if (F[c] >= lf) break; K[i] = K[c]; F[i] = F[c]; i = c; } K[i] = lk; F[i] = lf; } return k; };
+    g[a] = 0; mark[a] = seen; back[a] = 8; push(a, guess(a));
+    let count = 0, hit = false;
+    while (K.length) {
+      const f = F[0], k = pop();
+      if (k === b) { hit = true; break; }
+      if (f > g[k] + guess(k) + 0.01) continue; // a better way here was found since
+      const i = k % w, j = (k / w) | 0;
+      for (let d = 0; d < 8; d++) {
+        const u = i + DX[d], v = j + DZ[d], q = v * w + u;
+        if (u < 0 || v < 0 || u >= w || v >= this.h || !M[q]) continue;
+        if (d & 1 && (!M[j * w + u] || !M[v * w + i])) continue; // not between two corners
+        const c = g[k] + ((M[k] + M[q]) / 2) * (d & 1 ? 1.4142 : 1);
+        if (mark[q] === seen && c >= g[q] - 1e-3) continue;
+        mark[q] = seen; g[q] = c; back[q] = d; push(q, c + guess(q));
+      }
+      if (++count % 200 === 0) yield;
+    }
+    if (!hit) return null;
+    const way0: number[] = [];
+    for (let k = b; ; k -= DX[back[k]] + DZ[back[k]] * w) { way0.push(k); if (back[k] === 8) break; }
+    way0.reverse();
+    yield;
+    // Pull it straight: from each point on to the farthest one that can be reached directly at the same cost.
+    const direct = (p: number, q: number) => {
+      const u = p % w, v = (p / w) | 0, du = (q % w) - u, dv = ((q / w) | 0) - v, m = Math.max(Math.abs(du), Math.abs(dv)) * 2, step = Math.hypot(du, dv) / m;
+      let c = 0;
+      for (let s = 0; s < m; s++) { const e = M[Math.round(v + (dv * (s + 0.5)) / m) * w + Math.round(u + (du * (s + 0.5)) / m)]; if (!e) return Infinity; c += e * step; }
+      return c;
+    };
+    const out: [number, number][] = [];
+    for (let i = 0; i < way0.length - 1;) {
+      out.push([this.x(way0[i] % w), this.z((way0[i] / w) | 0)]);
+      let j = i + 1;
+      for (let s = 2; s > 0 && i + s < way0.length; s = Math.min(s + 2, s * 1.5 | 0)) { if (direct(way0[i], way0[i + s]) <= (g[way0[i + s]] - g[way0[i]]) * 1.015 + 2) j = i + s; else if (s > (j - i) * 1.6 + 6) break; }
+      i = j;
+      yield;
+    }
+    out.push([this.x(way0[way0.length - 1] % w), this.z((way0[way0.length - 1] / w) | 0)]);
+    // It begins and ends where one really is and wants to go: inside a building the way starts at the nearest street.
+    const near = (p: [number, number], q: [number, number]) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 7;
+    if (near(from, out[0])) out[0] = from; else out.unshift(from);
+    if (near(to, out[out.length - 1])) out[out.length - 1] = to; else out.push(to);
+    return out;
+  }
+}
+const flat: number[] = [];
+
+/** Length of a line in metres. */
+export const span = (l: Line) => { let s = 0; for (let i = 1; i < l.length; i++) s += Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]); return s; };
+
+/** A line one travels along: where one is on it, how far off, and what is left. */
+export class Course {
+  /** Metres from the start to each point. */
+  private s: number[] = [0];
+  private at = 0;
+  /** Metres along it and beside it. */
+  gone = 0; off = 0;
+  constructor(readonly line: Line) { for (let i = 1; i < line.length; i++) this.s.push(this.s[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1])); }
+  get total() { return this.s[this.s.length - 1]; }
+  get left() { return Math.max(0, this.total - this.gone) + this.off; }
+
+  follow(x: number, z: number) {
+    const L = this.line;
+    let bd = Infinity;
+    for (let i = Math.max(0, this.at - 2); i < L.length - 1 && (i < this.at + 12 || this.s[i] < this.gone + 250); i++) {
+      const [ax, az] = L[i], ex = L[i + 1][0] - ax, ez = L[i + 1][1] - az, t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1))), d = Math.hypot(x - ax - ex * t, z - az - ez * t);
+      if (d < bd - 0.01) { bd = d; this.at = i; this.gone = this.s[i] + (this.s[i + 1] - this.s[i]) * t; }
+    }
+    this.off = bd === Infinity ? 0 : bd;
+  }
+  /** Point after so many metres. */
+  point(m: number): [number, number] {
+    const L = this.line, S = this.s;
+    let i = Math.min(this.at, L.length - 2);
+    if (S[i] > m) i = 0;
+    while (i < L.length - 2 && S[i + 1] < m) i++;
+    const t = Math.max(0, Math.min(1, (m - S[i]) / (S[i + 1] - S[i] || 1)));
+    return [L[i][0] + (L[i + 1][0] - L[i][0]) * t, L[i][1] + (L[i + 1][1] - L[i][1]) * t];
+  }
+  /** What still lies ahead, for the maps. */
+  rest(): [number, number][] { return [this.point(this.gone), ...this.line.slice(this.at + 1).map((p) => [p[0], p[1]] as [number, number])]; }
+}

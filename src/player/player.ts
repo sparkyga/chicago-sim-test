@@ -231,7 +231,7 @@ export class Player {
         const hl = Math.hypot(p.hx, p.hz) || 1, nx = p.hx / hl, nz = p.hz / hl, d = this.vx * nx + this.vz * nz;
         if (d < 0) { this.vx -= d * nx; this.vz -= d * nz; }
       }
-      [this.x, this.z] = W.clampToPlay(p.x, p.z);
+      [this.x, this.z] = W.fence(p.x, p.z);
     }
     const from = this.y;
     this.y += this.vy * h;

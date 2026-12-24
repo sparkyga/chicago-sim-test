@@ -4,6 +4,7 @@ import { ANKLE, type Pose } from './avatar';
 import { Hull } from './boats';
 import * as M from './models';
 import type { Model } from './models';
+import { RIDERS } from './riders';
 import { free } from './sites';
 
 export type Kind = 'ground' | 'water' | 'hover' | 'air' | 'pack';
@@ -57,13 +58,13 @@ export const VEHICLES: Def[] = [
   { id: 'swan', name: 'Swan boat', kind: 'water', xp: 350, blurb: 'Slow and pedal-powered. Fits in the park lagoons.', make: M.swan, top: 3.6, fast: 5.2, back: 1.6, accel: 1.6, brake: 2, base: 2.2, lock: 0.8, grip: 1.8, off: [0.8, -0.7], r: 0.95, h: 1.7, step: 0.2, seat: sit([-0.36, 0.78], -0.05, [-0.05, 0.82, 0.14], [0.42, 0.5], -0.27), eye: [-0.3, 1.46, -0.27], cam: [6.5, 1.5], horn: 'honk', sound: 'water', soft: 1 },
   { id: 'moped', name: 'Moped', kind: 'ground', xp: 600, blurb: 'Steady city speed for longer rides.', make: M.moped, top: 14, fast: 17, back: 2, accel: 5.5, brake: 11, base: 1.2, lock: 0.7, grip: 9, off: [0.5, -0.5], r: 0.36, h: 1.8, step: 0.35, seat: sit([-0.3, 0.97], 0.16, [0.24, 1.12, 0.3], [0.12, 0.31], 0, 0.12), eye: [-0.16, 1.62, 0], cam: [4.8, 1.35], horn: 'beep', sound: 'motor', lamp: [0.55, 1.1], soft: 0.65 },
   { id: 'cab', name: 'Checker cab', kind: 'ground', xp: 1000, blurb: 'A 1960s cab. Off duty.', make: M.cab, top: 20, fast: 27, back: 6, accel: 6, brake: 13, base: 3.1, lock: 0.6, grip: 8.5, off: [1.55, 0, -1.55], r: 0.98, h: 1.6, step: 0.4, seat: null, eye: [0.02, 1.38, -0.38], cam: [8, 1.7], horn: 'horn', sound: 'engine', lamp: [2.6, 0.7], soft: 0.7 },
-  { id: 'jetski', name: 'Jet ski', kind: 'water', xp: 1500, blurb: 'Fast, and it jumps the waves.', make: M.jetski, top: 20, fast: 28, back: 3, accel: 9, brake: 7, base: 2.2, lock: 0.85, grip: 2.4, off: [0.7, -0.7], r: 0.6, h: 1.6, step: 0.2, jump: 4, seat: sit([-0.38, 0.86], 0.36, [0.38, 1.06, 0.33], [-0.02, 0.32], 0, 0.3), eye: [-0.1, 1.46, 0], cam: [6.4, 1.4], horn: 'beep', sound: 'engine', lamp: [1.4, 0.6], soft: 1 },
+  { id: 'jetski', name: 'Jet ski', kind: 'water', xp: 1500, blurb: 'Fast, and it jumps the waves.', make: M.jetski, top: 20, fast: 28, back: 3, accel: 9, brake: 7, base: 2.2, lock: 0.85, grip: 2.4, off: [0.7, -0.7], r: 0.6, h: 1.6, step: 0.2, jump: 4, seat: sit([-0.38, 0.86], 0.36, [0.38, 1.06, 0.33], [-0.02, 0.32], 0, 0.3), eye: [-0.12, 1.54, 0], cam: [6.4, 1.4], horn: 'beep', sound: 'engine', lamp: [1.4, 0.6], soft: 1 },
   { id: 'hotdog', name: 'Hot dog car', kind: 'ground', xp: 2200, blurb: 'Dragged through the garden. No ketchup.', make: M.hotdog, top: 21, fast: 29, back: 6, accel: 6.5, brake: 12, base: 3, lock: 0.6, grip: 8, off: [2.2, 0.8, -0.8, -2.2], r: 0.95, h: 2.1, step: 0.4, seat: { hip: [-0.28, 1.5, 0], lean: 0.05, hands: [[0.2, 1.95, 0.12], [0.2, 1.95, -0.12]], feet: [[0.3, 1.45, 0.1], [0.3, 1.45, -0.1]], toe: [0, 0] }, eye: [-0.2, 2.24, 0], cam: [9, 2], horn: 'jingle', sound: 'engine', lamp: [2.4, 1], soft: 0.75 },
   { id: 'bus', name: 'City bus', kind: 'ground', xp: 3000, blurb: 'The 151, on whatever route you like.', make: M.bus, top: 17, fast: 22, back: 4, accel: 3.4, brake: 8, base: 6.4, lock: 0.75, grip: 6, off: [4.8, 2.4, 0, -2.4, -4.8], r: 1.27, h: 3.1, step: 0.4, seat: null, eye: [5.2, 2.15, -0.6], cam: [15, 2.6], horn: 'bus-horn', sound: 'engine', lamp: [6.2, 0.8], soft: 0.6 },
   { id: 'hover', name: 'Hovercraft', kind: 'hover', xp: 4000, blurb: 'Street, beach and lake without stopping. Slides in turns.', make: M.hover, top: 22, fast: 31, back: 5, accel: 6, brake: 5, base: 2.6, lock: 0.8, grip: 1.2, off: [1.3, 0, -1.3], r: 1.2, h: 2.4, step: 0.75, seat: sit([0.06, 1.12], 0, [0.4, 1.2, 0.16], [0.62, 0.7], -0.42), eye: [0.14, 1.8, -0.42], cam: [8.5, 1.9], horn: 'horn', sound: 'hover', lamp: [2.1, 0.85], soft: 1 },
   { id: 'heli', name: 'Helicopter', kind: 'air', xp: 5500, blurb: 'Space up, C down. Same ceiling as the jetpack.', make: M.heli, top: 32, fast: 50, back: 14, accel: 0.8, brake: 0, base: 1, lock: 0, grip: 0, off: [0.6, -1.6], r: 1.25, h: 3.2, step: 0.6, seat: null, eye: [1.1, 1.75, 0], cam: [13, 2.4], horn: 'horn', sound: 'rotor', lamp: [1.4, 0.8], soft: 1 },
   { id: 'lcar', name: 'Flying L car', kind: 'air', xp: 8000, blurb: 'Anywhere express. No tracks, no transfers.', make: M.lcar, top: 40, fast: 62, back: 18, accel: 0.7, brake: 0, base: 1, lock: 0, grip: 0, off: [5.6, 2.8, 0, -2.8, -5.6], r: 1.45, h: 3.6, step: 0.6, seat: null, eye: [6.4, 2.3, 0], cam: [22, 3], horn: 'train-horn', sound: 'hum', lamp: [7.4, 1.3], soft: 1 },
-  { id: 'goat', name: 'Goat', kind: 'ground', xp: 0, hunt: true, blurb: 'Climbs what it likes. Goes where it was not let in.', make: M.goat, top: 11, fast: 17, back: 2, accel: 9, brake: 14, base: 0.9, lock: 0.9, grip: 12, off: [0.4, -0.35], r: 0.36, h: 2, step: 1.7, jump: 11.5, seat: { hip: [-0.02, 1.2, 0], lean: 0.16, hands: [[0.44, 1.34, 0.1], [0.44, 1.34, -0.1]], feet: [[0.12, 0.5, 0.31], [0.12, 0.5, -0.31]], toe: [0.1, 0.1] }, eye: [0.05, 1.86, 0], cam: [4.8, 1.6], horn: 'bleat', sound: 'none', soft: 1 },
+  { id: 'goat', name: 'Goat', kind: 'ground', xp: 0, hunt: true, blurb: 'Climbs what it likes. Goes where it was not let in.', make: M.goat, top: 11, fast: 17, back: 2, accel: 9, brake: 14, base: 0.9, lock: 0.9, grip: 12, off: [0.4, -0.35], r: 0.36, h: 2, step: 1.7, jump: 11.5, seat: { hip: [-0.02, 1.2, 0], lean: 0.16, hands: [[0.44, 1.34, 0.1], [0.44, 1.34, -0.1]], feet: [[0.12, 0.5, 0.31], [0.12, 0.5, -0.31]], toe: [0.1, 0.1] }, eye: [0.15, 1.9, 0], cam: [4.8, 1.6], horn: 'bleat', sound: 'none', soft: 1 },
 ];
 export const byId = (id: string) => VEHICLES.find((v) => v.id === id)!;
 
@@ -140,7 +141,7 @@ export class Vehicle {
   /** Could this vehicle stand here without touching anything? */
   fits(x: number, z: number, yaw: number, y0?: number): number | null {
     const W = this.world, d = this.def, s = Math.sin(yaw), c = Math.cos(yaw);
-    if (!W.inPlay(x, z)) return null;
+    if (!W.within(x, z, 70)) return null;
     const water = d.kind === 'water', here = W.surface(x, z), y = y0 ?? (water ? here.y : W.floor(x, z, here.y + 0.7).y);
     for (const o of d.off.includes(0) ? d.off : [0, ...d.off]) {
       const px = x - s * o, pz = z - c * o;
@@ -426,13 +427,12 @@ export class Vehicle {
       if (d.kind === 'ground') { if (v * n < 0) { this.hit(v, Math.abs(n)); this.speed *= Math.abs(n) > 0.75 ? -0.12 : 1 - Math.abs(n) * 0.5; } } else { const dot = (this.vx * sx + this.vz * sz) / l; if (dot < 0) { this.hit(dot, 1); this.vx -= (1.15 * dot * sx) / l; this.vz -= (1.15 * dot * sz) / l; } }
       if (d.kind !== 'water' || tq * this.helm >= 0) this.yaw += Math.max(-1.6 * h, Math.min(1.6 * h, tq * 0.6));
     }
-    const [cx, cz] = W.clampToPlay(this.x, this.z);
-    if (cx !== this.x || cz !== this.z) { this.x = cx; this.z = cz; this.speed *= 0.9; this.edge = 1; }
+    [this.x, this.z] = W.fence(this.x, this.z);
     this.spot = [this.x, this.z, this.yaw];
   }
   /** Where it stood when nothing was in the way: x, z and yaw. */
   private spot: [number, number, number] = [NaN, NaN, 0];
-  /** Counts down after touching the edge of the map. */
+  /** Set to 1 by a craft that turns back at the edge of the map by itself, and counts down: then `game/edge.ts` does not turn it as well. */
   edge = 0;
 
   private hit(v: number, n: number) { this.bump = Math.max(this.bump, Math.min(1, (Math.abs(v) * n) / 14)); }
@@ -442,6 +442,7 @@ export class Vehicle {
     const m = this.model, R = m.root, d = this.def;
     this.edge = Math.max(0, this.edge - dt);
     for (const f of m.flames) { const p = 0.18 + this.throttle * 0.95; f.visible = this.live && !this.grounded; f.scale.set(1, p * (0.85 + Math.random() * 0.3), 1); }
+    for (const a of m.grips) a.rotation.z += ((this.live && !this.grounded ? 0 : -1.5) - a.rotation.z) * (dt ? 1 - Math.exp(-11 * dt) : 1);
     if (d.kind === 'pack') return; // worn: the avatar carries the model
     R.position.set(this.x, this.y, this.z);
     const lean = d.kind === 'ground' && d.r < 0.4 ? Math.atan((this.speed * this.speed * Math.tan(this.steer)) / (d.base * 9.8)) * 0.8 : d.kind === 'ground' ? -this.steer * Math.min(1, this.speed / 14) * 0.09 : 0;
@@ -457,6 +458,7 @@ export class Vehicle {
     const power = d.kind === 'air' ? (this.live ? 1 : 0) : d.kind === 'hover' ? 0.15 + this.throttle : 1;
     this.spin += (power - this.spin) * (1 - Math.exp(-1.6 * dt));
     for (const r of m.spin) r.o.rotation[r.axis] += r.rate * this.spin * dt;
+    if (m.helm) m.helm.rotation.x = -this.steer * 1.8;
     if (m.crank) { if (Math.abs(this.throttle) > 0.05 || d.kind === 'water') this.crank += (this.speed / (d.kind === 'water' ? 0.8 : 0.95)) * dt; m.crank.rotation.z = -this.crank; }
     if (m.legs.length) {
       const v = Math.abs(this.speed), gallop = Math.min(1, v / 9);
@@ -469,13 +471,10 @@ export class Vehicle {
   live = false;
   private spin = 0;
 
-  /** Rider pose, with feet on the pedals. */
+  /** The rider now: see riders.ts. A vehicle without an entry there has somebody who sits still. */
   riderPose(): Pose | null {
-    const p = this.def.seat;
-    if (!p) return null;
-    if (this.def.id !== 'bike' && this.def.id !== 'swan') return p;
-    const [cx, cy, r, z] = this.def.id === 'bike' ? [-0.08, 0.31, 0.17, 0] : [0.42, 0.62, 0.15, -0.27], a = -this.crank;
-    return { ...p, feet: [[cx + Math.cos(a) * r, cy + Math.sin(a) * r + 0.1, z + 0.14], [cx - Math.cos(a) * r, cy - Math.sin(a) * r + 0.1, z - 0.14]] };
+    const p = this.def.seat, f = RIDERS[this.def.id];
+    return p && (f ? f({ steer: this.steer, speed: this.speed, roll: this.roll, pitch: this.pitch, grounded: this.grounded, vy: this.vy, throttle: this.throttle, crank: this.crank, legs: this.legs, t: this.t }) : p);
   }
 
   takeBump() { const b = this.bump; this.bump = 0; return b; }

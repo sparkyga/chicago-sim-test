@@ -213,12 +213,17 @@ export function farMaterial() {
   }, { vertexColors: true });
 }
 
+/** A material for something that bends: shader code that fills pv and nv with the place and the normal of a corner. See anim/skin.ts. */
+export interface Bending { name: string; head: string; call: string; uniforms: Record<string, { value: unknown }> }
+const bent = (b?: Bending) => (b ? { uniforms: b.uniforms, vNormal: `${b.call}\nvec3 objectNormal = nv;` } : {});
+
 /** Street furniture, rails and railings: vertex colours, with lights keyed by alpha. */
-export function propMaterial(double = false) {
+export function propMaterial(double = false, bend?: Bending) {
   return lambert({
-    name: double ? 'prop2' : 'prop',
-    vHead: 'attribute vec4 pcol;\nvarying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;',
-    vBegin: 'vCol = pcol;\nvOP = position;\nvON = normal;',
+    name: `${double ? 'prop2' : 'prop'}${bend ? `-${bend.name}` : ''}`,
+    ...bent(bend),
+    vHead: `${bend?.head ?? ''}\nattribute vec4 pcol;\nvarying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;`,
+    vBegin: `${bend ? 'transformed = pv;\n' : ''}vCol = pcol;\nvOP = position;\nvON = normal;`,
     fHead: `varying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;\nuniform float uLeaf;\nuniform vec3 uLeafTint;\n${SURFACE}`,
     color: `int k = int(vCol.a * 255.0 + 0.5);
       float hold = 0.9;
@@ -236,6 +241,7 @@ export function propMaterial(double = false) {
         glow = skyAt(reflect(-V, n)) * (k == 9 ? 0.10 + 0.75 * f : 0.035 + 0.45 * f);
       } else if (k == 11) glow = c * (0.06 + 1.3 * uNight); // tail light
       else if (k == 12) glow = c * 1.5; // always lit
+      else if (k == 14) { float f = step(fract(uTime * 0.85 + dot(floor(w * 0.7), vec2(0.37, 0.61))), 0.42); glow = c * f * (1.2 + 1.6 * uNight); c *= 0.45 + 0.55 * f; } // amber lamp that blinks
       else if (k == 13) glow = mix(skyAt(reflect(-V, n)) * (0.10 + 0.75 * pow(1.0 - abs(dot(n, V)), 4.0)), vec3(0.62, 0.44, 0.22), uNight); // a window, lit at night
       else if (k >= 20) surface(c, glow, k, vOP, normalize(vON), n, V, max(length(fwidth(vOP)) * 0.6, 1e-4), hold);
       diffuseColor.rgb = weathered(c, n, w, k == 9 ? 0.3 : hold);`,
@@ -254,12 +260,26 @@ export function thinDepth() {
   return m;
 }
 
+/** Shadows of something that bends. */
+export function bentDepth(b: Bending) {
+  const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  m.customProgramCacheKey = () => `depth-${b.name}`;
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, b.uniforms);
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${b.head}`).replace('#include <begin_vertex>', `${b.call}\nvec3 transformed = pv;`);
+  };
+  return m;
+}
+
 /** Flat artwork: signs, flags, shirts. `lit` makes it glow at night. */
-export function decalMaterial(map: THREE.Texture, lit = 0, double = false) {
+export function decalMaterial(map: THREE.Texture, lit = 0, double = false, bend?: Bending) {
   map.colorSpace = THREE.SRGBColorSpace;
   return lambert({
-    name: `decal${lit > 0 ? 1 : 0}`,
-    uniforms: { uLit: { value: lit } },
+    name: `decal${lit > 0 ? 1 : 0}${bend ? `-${bend.name}` : ''}`,
+    ...bent(bend),
+    vHead: bend?.head,
+    vBegin: bend && 'transformed = pv;',
+    uniforms: { uLit: { value: lit }, ...bend?.uniforms },
     fHead: 'uniform float uLit;',
     color: 'if (diffuseColor.a < 0.5) discard;\nglow = diffuseColor.rgb * uLit * (0.25 + 1.1 * uNight);',
   }, { map, side: double ? THREE.DoubleSide : THREE.FrontSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });

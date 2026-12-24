@@ -17,6 +17,10 @@ export interface Local {
   /** Direction they face when nobody is talking to them. 0 is north, positive turns left. */
   yaw: number;
   mode?: Mode;
+  /** For `sit`: height of the seat above the floor. */
+  seat?: number;
+  /** What they do while nobody talks to them, in place of the mode: a pose, or one for the time in seconds. See anim/solve.ts and anim/modes.ts. */
+  pose?: Person['pose'];
   folk: Folk;
   scale?: number;
   /** What they say, one line per visit, then again from the second. A function can react to the moment. */
@@ -74,6 +78,10 @@ export class Locals {
 
   /** Nobody walks or parks through them. */
   private bodies = new Map<Local, Post>();
+  /** Where the player's face is. */
+  private eye = { x: 0, y: 0, z: 0 };
+  /** Where somebody's palm is right now: 0 is the right one. */
+  hand(l: Local, i: 0 | 1, out: THREE.Vector3) { const q = this.shown.get(l); return q ? this.people.hand(q, i, out) : null; }
   private body(l: Local, y: number | null) {
     const W = this.g.world.collision, was = this.bodies.get(l), all = (p: Post) => ({ prisms: [], segs: [], posts: [p] });
     if (y === null) { if (was) { W.remove(all(was)); this.bodies.delete(l); } return; }
@@ -92,13 +100,14 @@ export class Locals {
         if (on) {
           const y = W.floor(l.x, l.z, l.y === undefined ? W.surface(l.x, l.z).y + 0.25 : l.y + 0.6).y; // on paving, but not on top of the bench they sit on
           if (q) q.y = y; // the floor of a hand-built place can come a moment after them
-          else this.shown.set(l, this.people.add({ x: l.x, y, z: l.z, yaw: l.yaw, mode: l.mode ?? 'stand', scale: l.scale ?? 1, folk: l.folk }));
+          else this.shown.set(l, this.people.add({ x: l.x, y, z: l.z, yaw: l.yaw, mode: l.mode ?? 'stand', seat: l.seat, pose: l.pose, scale: l.scale ?? 1, folk: l.folk }));
           this.body(l, y);
         } else if (q && busy?.l !== l) { this.people.remove(q); this.shown.delete(l); this.body(l, null); }
       }
     }
     if (busy && (busy.t -= dt) <= 0) this.busy = null;
     const near: [number, Local, Person][] = [];
+    this.eye.x = P.x; this.eye.y = P.y + 1.55; this.eye.z = P.z;
     for (const [l, q] of this.shown) {
       const d = Math.hypot(l.x - P.x, l.z - P.z), close = d < 4.5 && Math.abs(P.y - q.y) < 2.5, talking = this.busy?.l === l;
       if (d < MARK && Math.abs(P.y - q.y) < 6) near.push([d, l, q]);
@@ -107,7 +116,8 @@ export class Locals {
       let t = (to - q.yaw) % (Math.PI * 2);
       if (t > Math.PI) t -= Math.PI * 2; else if (t < -Math.PI) t += Math.PI * 2;
       if (l.mode !== 'sit') q.yaw += t * (1 - Math.exp(-6 * dt));
-      if (!talking) q.mode = l.mode ?? 'stand';
+      if (!talking) { q.mode = l.mode ?? 'stand'; q.pose = l.pose; } else if (l.mode !== 'sit') q.pose = null;
+      q.look = close || talking ? this.eye : null;
       if (close && d < TALK && g.garage.walking && !g.act && !talking) g.prompts.offer({ label: `Talk to ${l.name}, ${l.job}`, dist: d + 0.4, act: () => this.talk(l, q) });
     }
     near.sort((a, b) => a[0] - b[0]);
