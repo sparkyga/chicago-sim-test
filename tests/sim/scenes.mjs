@@ -1,5 +1,6 @@
 // Moments from the game with the player's figure in them, for film strips: strip.mjs scene:name.
 // Each gets s from boot.mjs, brings the player into the moment, and may return { length: seconds, each(t, dt): runs before every frame, with(): more objects to draw }.
+import { SPOTS as REC } from '../../src/landmarks/records/spots';
 import { at as onLane, LANES } from '../../src/landmarks/lawn/lanes';
 import { HOLES, toWorld } from '../../src/landmarks/lawn/course';
 import { RANGE } from '../../src/landmarks/lawn/range';
@@ -87,6 +88,8 @@ export async function take(s, label, x, z, { r = 3, y, answer } = {}) {
   }
   throw new Error(`Nobody offers "${label}" near ${x}, ${z}, only: ${[...seen].join(', ')}`);
 }
+/** Day jobs from the start, but with these records back already, and a hubcap. */
+const jobs = async (s, ...n) => { const c = s.store.data.counts; for (const k of Object.keys(c)) if (k.startsWith('record:') || k === 'step:records') delete c[k]; delete s.store.data.quests.records; for (const k of ['hubcap', 'cap', ...n]) c[`record:${k}`] = 1; for (const id of [...s.game.sites.live.keys()]) if (id.startsWith('records')) s.game.sites.drop(id); };
 const ride = (id, press, secs = 1.5, x, z) => async (s) => {
   await fresh(s, ...(x === undefined ? OPEN : [x, z, 0.4]));
   s.garage.summon(id); s.run(0.6); keys(s, press); s.run(secs);
@@ -365,6 +368,14 @@ export const SCENES = {
   async putt(s) { await take(s, 'Take a putter', 1246.2, -1537.2, { r: 2 }); await take(s, 'Play hole 1', ...toWorld(HOLES[0], -0.75, 0), { r: 2 }); s.tap('Space'); s.run(1.6); return { length: 1.9, each(t) { s.input.set('Space', t > 0.2 && t < 0.8); } }; },
   // `drive`: from the lower deck, as far as it goes; `flags`: an iron from the upper tier. The second press is the tap at the ball.
   drive: teeing('Long drive, five balls', false), flags: teeing('Ten balls at the flags', true),
+  // Day jobs: the record in the hands, the table, the dog, the pool, the drummer, the ladder, and Maxine who counts.
+  async recordtake(s) { await jobs(s, 7); s.store.data.counts['record:birds'] = 1; await take(s, 'Take the record', REC.birds.x, REC.birds.z); return { length: 6.2 }; },
+  async recordtable(s) { await jobs(s); await take(s, 'Take the record', REC.table.x + 0.6, REC.table.z - 1); s.run(2.4); return { length: 3, each(t) { s.input.set('KeyA', t > 0.6 && t < 1.4); s.input.set('KeyD', t > 2.2); } }; },
+  async recordthrow(s) { await jobs(s); await fresh(s, REC.dog.x + 3, REC.dog.z + 5, 0.4); for (let i = 0; i < 1500 && s.game.prompts.current?.label !== 'Throw it'; i++) s.frame(); s.tap('KeyE'); s.run(0.4); return { length: 2.2, each(t) { s.input.set('Space', t > 0.1 && t < 0.9); } }; },
+  async recordpool(s) { await jobs(s); await take(s, 'Sit down', REC.pool.x + 0.4, REC.pool.z); return { length: 3 }; },
+  async recorddrum(s) { await jobs(s, 3); await take(s, 'Give Dez the hubcap', REC.drum.x + 1.9, REC.drum.z + 0.3); return { length: 3 }; },
+  async recordladder(s) { await jobs(s); const q = REC.ladder; await fresh(s, q.x - q.nx * 0.9, q.z - q.nz * 0.9); for (let i = 0; i < 900 && s.game.prompts.current?.label !== 'Climb up'; i++) { s.frame(); await pause(2); } s.tap('KeyE'); s.run(0.6); return { length: 2 }; },
+  async recordcount(s) { await jobs(s, 1, 2, 3, 4, 5, 6, 7); await take(s, 'Count them with Maxine', REC.shop.x + 0.5, REC.shop.z + REC.shop.deep + 1.2); return { length: 4 }; },
   /** A game with Ruth, the hen: her answer to a lamp. */
   async ruth(s) { s.conditions.time = new Date('2026-07-10T13:00:00-05:00'); await s.go(1340.8, 306.0); s.run(1.5); await take(s, 'Challenge Ruth', 1339.8, 307.2, { r: 2 }); s.run(5); s.tap('KeyD'); s.tap('Space'); return { length: 2 }; },
   /** On a bale in the dairy barn at night, eyes shut in the middle of a talk. */

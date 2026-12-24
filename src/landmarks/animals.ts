@@ -29,6 +29,8 @@ const SPAN: Partial<Record<KindId, number>> = { pigeon: 0.33, gull: 0.56, goose:
 
 export class Fauna implements Draw {
   readonly bands: Band[] = [];
+  /** Animals that belong to a quest. Whoever puts them here moves them; they are drawn at every setting of life. */
+  readonly guests: { draw(d: Draw, land: Land): void }[] = [];
   readonly land: Land;
   readonly voices: Voices;
   /** Dogs on a leash, with the people on the sidewalks. */ readonly dogs: Dogs; private folk: Scene['folk'] = [];
@@ -77,13 +79,13 @@ export class Fauna implements Draw {
 
   update(dt: number) {
     const { g, scene: s } = this, P = g.player, t0 = performance.now(), life = g.settings.life;
-    this.root.visible = life > 0 || this.dogs.all.length > 0;
+    this.root.visible = life > 0 || this.dogs.all.length + this.guests.length > 0;
     // The carts in the alleys belong to the city, not to the animals.
     if (g.settled) this.land.survey(P.x, P.z, this.fresh || this.arriving ? 1e5 : 700);
     if (g.settled && g.sites.ready(P.x, P.z)) this.land.carts.update(P.x, P.z, this.few ? 90 : 150, this.fresh || this.arriving ? 4 : 0.4);
     if (!life) { // nobody is about but a dog that belongs to somebody
       if (this.level) this.clear(); this.level = 0;
-      if (this.dogs.all.length) { this.see(dt); this.dogs.update(s, none, 0, () => null); this.tick++; this.draw(); }
+      if (this.dogs.all.length + this.guests.length) { this.see(dt); this.dogs.update(s, none, 0, () => null); this.tick++; this.draw(); }
       this.ms = performance.now() - t0; return;
     }
     if (!g.settled) { this.fresh = true; return; }
@@ -234,7 +236,7 @@ export class Fauna implements Draw {
     this.view.look(this.g.stage.camera); this.zoom = this.view.zoom;
     fowl.begin(); beasts.begin(); shades.begin(); this.posed = 0;
     for (const b of this.bands) { this.swell = Math.min(1, b.age / 1.5); b.draw(this, this.land); }
-    this.swell = 1; this.dogs.draw(this, this.g.stage.camera.position);
+    this.swell = 1; for (const q of this.guests) q.draw(this, this.land); this.dogs.draw(this, this.g.stage.camera.position);
     fowl.end(); beasts.end(); shades.end();
   }
   /** Newcomers do not pop up at full size. */
