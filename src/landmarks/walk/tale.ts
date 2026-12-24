@@ -4,7 +4,7 @@ import { audio } from '../../core/audio';
 import type { Game } from '../../game/game';
 import { dark } from '../../game/news';
 import { U } from '../../render/materials';
-import { BACK, builder, floorAt, MID } from '../musicbox/plan';
+import { BACK, builder, floorAt, MID, PITCH, ROW0 } from '../musicbox/plan';
 import { Flat } from './flat';
 import { digit, Hand, racer } from './hand';
 import { between, Ink, letterA } from './ink';
@@ -16,14 +16,16 @@ import { SET } from './set';
 export const ID = 'walk';
 type Beat = Generator<void, void, void>;
 const { min, max, abs, hypot, PI, exp } = Math, B0 = builder();
+/** Between two free seats beside the west aisle. */
+const SEATS = MID - 5 * 0.54;
 /** What he has reached: 0 nobody has met him, 1 on the first wall, 2 at the long wall, 3 past the bar, 4 over Waveland Avenue, 5 with a daisy. */
 const STAGE = 'walk:at';
-const WHITE = [0.93, 0.97, 1] as const, NEON = [1, 0.3, 0.2] as const, ORANGE = [1, 0.36, 0.06] as const;
+const WHITE = [0.93, 0.97, 1] as const, NEON = [1, 0.13, 0.07] as const, ORANGE = [1, 0.21, 0.02] as const;
 
 /** Somebody flat: a body or a hand, its sheet, and where that is. */
 class Actor {
   readonly flat: Flat; readonly at: Place; fade = 1; show = false;
-  constructor(g: Game, base: Base, shine: number, order = 0, cols = 8) { this.flat = new Flat(shine, cols); this.at = new Place(g, base); for (const o of this.flat.root.children) o.renderOrder += order; }
+  constructor(g: Game, base: Base, shine: number, order = 0, cols = 8) { this.flat = new Flat(shine, cols); this.at = new Place(g, base); this.flat.root.children[0].renderOrder += order; }
   tint(c: readonly number[]) { this.flat.color.set(c[0], c[1], c[2], this.flat.color.w); }
   lay(s: number) { this.flat.color.w = this.fade; this.flat.lay((h, v, o) => this.at.put(s, h, v, o)); }
 }
@@ -40,7 +42,7 @@ export class Tale {
 
   constructor(private readonly g: Game) {
     this.base = new Base(g);
-    this.M = new Actor(g, this.base, 1.25, 4); this.H = new Actor(g, this.base, 2.4, 2, 12); this.N = new Actor(g, this.base, 0.9, 0); this.R = new Actor(g, this.base, 0, 3, 6); this.SHE = new Actor(g, this.base, 0, 2); this.HE = new Actor(g, this.base, 0, 0); this.ROW = new Actor(g, this.base, 0, 0);
+    this.M = new Actor(g, this.base, 1.25, 4); this.H = new Actor(g, this.base, 2.4, 2, 12); this.N = new Actor(g, this.base, 0.9, 0); this.R = new Actor(g, this.base, 0, 3, 6); this.SHE = new Actor(g, this.base, 0, 2); this.HE = new Actor(g, this.base, 0, 0); this.ROW = new Actor(g, this.base, 1.1, 0);
     this.H.tint(ORANGE); this.N.tint(ORANGE);
     for (const a of [this.M, this.H, this.N, this.R, this.SHE, this.HE, this.ROW]) this.root.add(a.flat.root);
     this.root.name = 'walk'; this.root.visible = false;
@@ -108,12 +110,12 @@ export class Tale {
     } else { this.HE.flat.hide(); this.SHE.flat.hide(); }
     if (this.ROW.show) this.seats(); else this.ROW.flat.hide();
   }
-  /** Two flat heads in the front row, seen from behind. */
+  /** Two flat heads in the seventh row, seen from behind. In the front row, twenty-six metres away, they were two dots. */
   private seats() {
     this.row += this.dt; const k = this.ROW.flat.ink.clear(), t = this.row, near = min(1, max(0, (t - 2.2) / 1.2)), a = 0.012 * Math.sin(t * 1.3);
     for (const [e, up] of [[1, 0.04], [-1, 0]] as const) { const x = e * (0.27 - 0.045 * near), y = 0.98 + up; k.limb().line(x + 0.11 * e, y - 0.02, x - 0.12 * e, y, 0.075, 0.075, 0, 0.02); k.limb().dot(x - e * 0.07 * near, y + 0.27 + a * e - 0.02 * near, 0.148, 0.02); }
-    const y = floorAt(28.7); this.ROW.flat.color.set(0.93, 0.97, 1, 1); this.ROW.fade = min(1, t * 2) * max(0, min(1, (26 - t) / 3)); this.ROW.flat.color.w = this.ROW.fade;
-    this.ROW.flat.lay((h, v, o) => { const [X_, Y_, Z_] = B0.world(MID - h, y + v, 28.46); o[0] = X_; o[1] = Y_; o[2] = Z_; });
+    const z = ROW0 + 6 * PITCH, y = floorAt(z); this.ROW.flat.color.set(0.93, 0.97, 1, 1); this.ROW.flat.gain.value = 0.6; this.ROW.fade = min(1, t * 2) * max(0, min(1, (26 - t) / 3)); this.ROW.flat.color.w = this.ROW.fade;
+    this.ROW.flat.lay((h, v, o) => { const [X_, Y_, Z_] = B0.world(SEATS - h, y + v, z - 0.26); o[0] = X_; o[1] = Y_; o[2] = Z_; });
     if (t > 26) this.ROW.show = false;
   }
 
@@ -131,7 +133,7 @@ export class Tale {
   private *wait(s: number): Beat { for (let t = 0; t < s; t += this.dt) yield; }
   private *play(m: ReturnType<typeof X.HUSH>, o = {}): Beat { this.man.play(m, o); yield* this.wait(m.length); }
   private *turn(a: number): Beat { this.man.stop(); this.man.face(a); yield* this.wait(0.34); }
-  private set(mode: 'wall' | 'room', S: number, turn = 0) { const a = this.M.at; a.mode = mode; this.man.put(0, turn); a.off = S; this.man.side = mode === 'room' ? -1 : 1; this.M.show = true; }
+  private set(mode: 'wall' | 'room', S: number, turn = 0) { const a = this.M.at; a.mode = mode; this.man.put(0, turn); a.off = S; this.man.side = mode === 'room' ? -1 : 1; this.M.show = true; this.M.flat.gain.value = mode === 'room' ? 0.45 : 0.55; }
   private *appear(s = 0.5): Beat { this.M.show = true; while (this.M.fade < 1) { this.M.fade = min(1, this.M.fade + this.dt / s); yield; } }
   /** From a seat of this height onto the ground. */
   private *hop(h: number): Beat { const m = X.HOP(h / SIZE), { man } = this; man.rise(m); this.perch = 0; yield* this.wait(m.length - 0.02); man.S += 0.36 * SIZE; man.M.stop(0); man.M.reset(); man.floor && (man.y = man.floor(man.S)); }
@@ -178,11 +180,11 @@ export class Tale {
       }
       // Down: the picture tips over his feet, from the wall onto the ground.
       man.M.stop(0.1); this.now = 'steps down'; man.go(1.3); const w = face(edge) - OUT; while (this.S < edge + 0.5) yield;
-      a.x = w; a.z = -this.S; a.th = 0; a.fold = 0; a.y = this.base.at(this.S); a.mode = 'free'; this.edge = 0; let was = man.S; audio.tone(340, 0.05, 0.2, 'sine', 0, 0.02, 190);
+      a.x = w; a.z = -this.S; a.th = 0; a.fold = 0; a.up = PI / 2; a.y = this.base.at(this.S); a.mode = 'free'; this.edge = 0; let was = man.S; audio.tone(340, 0.05, 0.2, 'sine', 0, 0.02, 190);
       let lost = 0, held: Beat | null = null;
       for (;;) {
-        this.now = 'in the light';
-        a.fold = min(1, a.fold + this.dt * 2.1); a.move(man.S - was); was = man.S;
+        if (!held) this.now = 'in the light';
+        a.fold = min(1, a.fold + this.dt * 2.1); this.tall(a, this.dt); a.move(man.S - was); was = man.S;
         const L = this.light(), ux = -Math.sin(a.th), uz = -Math.cos(a.th), dx = L ? L[0] - a.x + uz * 0.9 : 0, dz = L ? L[1] - a.z - ux * 0.9 : 0, ok = !!L && hypot(dx, dz) < 7.8;
         if (!held && pause) held = pause();
         if (held) { man.stop(); if (held.next().done) held = null; } else if (a.fold < 1) man.go(1.3);
@@ -200,6 +202,11 @@ export class Tale {
       audio.tone(190, 0.06, 0.16, 'sine', 0, 0.01, 120); this.now = 'gone'; yield* this.wait(0.5); this.set('wall', edge, this.us(1.4)); yield* this.appear(0.3); man.play(X.CROSS(), { to: 2.4 }); yield* this.wait(1.4);
     }
   }
+  /** On the ground his head lies away from the player, and he is as long as it takes to look upright from there, like chalk on a pavement. Somebody right behind him sees him slanted. */
+  private tall(p: Place, dt: number, square = false) {
+    const e = this.g.player, dx = p.x - e.x, dz = p.z - e.z, d = hypot(dx, dz) || 1, ux = -Math.sin(p.th), uz = -Math.cos(p.th), a = Math.atan2(-dx * uz + dz * ux, dx * ux + dz * uz), k = max(1.15, min(2.9, (d + 0.8) / 1.9));
+    const want = square ? PI / 2 : a < -PI / 2 ? 2.2 : max(0.94, min(2.2, a)), e2 = 1 - exp(-dt * 3); p.up += (want - p.up) * e2; p.long += (1.15 + (k - 1.15) * Math.cos(min(1.4, abs(a - p.up))) ** 2 - p.long) * e2;
+  }
   private light() { return spot(this.g, U.uBeamP.value, U.uBeamD.value); }
 
   // ------------------------------------------------------------------ the story
@@ -209,7 +216,7 @@ export class Tale {
     else { // He is where one left him, and has sat down.
       this.set('wall', [0, 0, AT.rest, 3151.2, AT.over + 1.2, AT.daisy + 1.2][n], 0.35); this.perch = 0.46; man.sit(0.46, X.DANGLE(), 0.35); if (n === 5) man.look.flower = 1; yield* this.appear(); this.now = 'sits'; while (this.far() > 9) yield; yield* this.hop(0.46);
     }
-    if (n < 2) { yield* this.dark(AT.edge, 3045.25, () => hypot(M.at.x - AT.blue[0], M.at.z - AT.blue[1]) < 6 || M.at.z < -3069); yield* this.lap(); this.reach(2); }
+    if (n < 2) { yield* this.dark(AT.edge, 3044.86, () => hypot(M.at.x - AT.blue[0], M.at.z - AT.blue[1]) < 6 || M.at.z < -3069); yield* this.lap(); this.reach(2); }
     if (n < 3) { yield* this.chase(); this.reach(3); }
     if (n < 4) { yield* this.along(AT.corner); let been = false; yield* this.dark(AT.corner, 3196.95, () => M.at.z < -3219.4, () => (been || M.at.z > -AT.curb ? null : ((been = true), this.curb()))); yield* this.climbOn(AT.over); this.reach(4); }
     if (n < 5) { yield* this.flower(); }
@@ -232,12 +239,12 @@ export class Tale {
     // The last steps he finds by himself: there is somebody bright to go to.
     this.also.push((function* (t: Tale): Beat { for (let s = 0; s < 2.4; s += t.dt) { r.wave = min(1, s * 4, (2.4 - s) * 4); yield; } r.wave = 0; })(this));
     let was = man.S, n = 0; man.go(1.8);
-    while (a.z > bz + 0.35 && (n += this.dt) < 9) { yield; const d = man.S - was; was = man.S; a.move(d); a.th += (0 - a.th) * (1 - exp(-this.dt * 2)); a.x += (bx - a.x) * min(1, d * 0.6 + this.dt * 0.4); man.go(a.z > bz ? 1.8 : -1.2); }
+    while (a.z > bz + 0.35 && (n += this.dt) < 9) { yield; this.tall(a, this.dt, true); const d = man.S - was; was = man.S; a.move(d); a.th += (0 - a.th) * (1 - exp(-this.dt * 2)); a.x += (bx - a.x) * min(1, d * 0.6 + this.dt * 0.4); man.go(a.z > bz ? 1.8 : -1.2); }
     man.stop(); yield* this.wait(0.35);
-    const lapS = 0.6; a.x = bx; a.z = bz; a.long = R.at.long; a.th = 0; man.put(man.S, 0); man.sit(lapS, X.SEATED(), 0); yield* this.wait(0.7);
+    const lapS = 0.6; a.x = bx; a.z = bz; R.at.long = a.long; r.on = true; r.d = 0; R.at.mode = 'free'; a.th = 0; man.put(man.S, 0); man.sit(lapS, X.SEATED(), 0); yield* this.wait(0.7);
     // Go.
     const x1 = face(AT.wall) - OUT, z1 = -AT.wall, D = hypot(x1 - bx, z1 - bz), th = Math.atan2(-(x1 - bx), -(z1 - bz)), far = D + AT.rest - AT.wall; let v = 0; man.sit(lapS, X.WHEE(), 0); r.on = true; audio.tone(220, 0.07, 0.5, 'sawtooth', 0, 0.05, 520, [900, 1]);
-    const place = (p: Place, s: number) => { if (r.d < D) { p.mode = 'free'; p.fold = min(1, (D - r.d) / 1.5); p.x = bx + ((x1 - bx) * r.d) / D; p.z = bz + ((z1 - bz) * r.d) / D; p.th = th * min(1, r.d) * min(1, (D - r.d) / 2); p.y = this.base.at(AT.wall); p.long = 1.3; } else { p.mode = 'wall'; p.off = AT.wall + r.d - D - s; } };
+    const place = (p: Place, s: number) => { if (r.d < D) { p.mode = 'free'; p.fold = min(1, (D - r.d) / 1.5); p.x = bx + ((x1 - bx) * r.d) / D; p.z = bz + ((z1 - bz) * r.d) / D; p.th = th * min(1, r.d) * min(1, (D - r.d) / 2); p.y = this.base.at(AT.wall); if (p === R.at) this.tall(p, this.dt, true); else { p.long = R.at.long; p.up = R.at.up; } } else { p.mode = 'wall'; p.off = AT.wall + r.d - D - s; } };
     this.now = 'ride'; let left = D, whir = 0;
     while (left > 0.02) { left = far - r.d; const top = min(11.5, Math.sqrt(2 * 13 * left)); v = min(top, v + 15 * this.dt); r.d = min(far, r.d + max(0.05, v * this.dt)); r.lean = min(1, v / 4) * (left < 5 ? 0.2 : 1); place(R.at, 0); place(a, man.S); man.update(this.dt); if ((whir += v * this.dt) > 0.9) { whir = 0; const [x, z] = this.where(R, 0); audio.tone(300 + v * 45, 0.03 * audio.near(x, z, 60), 0.05, 'triangle'); } yield; }
     r.lean = 0; r.on = true; yield* this.wait(0.25);
@@ -261,7 +268,7 @@ export class Tale {
       if (slow) { if (!tread) { man.stop(); man.play(X.TREAD(), { hold: true, fade: 0.15 }); } tread += this.dt; } else { if (tread) { tread = 0; man.M.stop(0.15); } man.go(1.95, 'hurried'); if (Math.random() < this.dt * 0.35) this.also.push(this.glance()); }
       // It closes when somebody shines at it. The second time it only shows its palm, and from then on it does not care.
       cool -= this.dt; if (fist > 0) { if ((fist -= this.dt) <= 0) hand.mode = 'walk'; hand.v = 0; } else {
-        const gap = 6.8 - 3 * p, to = this.S - gap; hand.v = max(-0.4, min(slow ? 0.35 : 2.7, (to - hand.S) * 1.4)); if (slow && this.S - hand.S < gap - 0.6) hand.v = 0;
+        const gap = 5.6 - 2.5 * p, to = this.S - gap; hand.v = max(-0.4, min(slow ? 0.35 : 2.7, (to - hand.S) * 1.4)); if (slow && this.S - hand.S < gap - 0.4) hand.v = 0;
         if (looked < 2 && cool <= 0 && U_.w > 0) { const [hx, hz] = this.where(H, hand.S), q = U.uBeamD.value, b = this.beam.set(hx - U_.x, this.base.at(hand.S) + 1.3 - U_.y, hz - U_.z), l = b.length(); if (l < 24 && b.dot(this.beam2.set(q.x, q.y, q.z)) / l > max(0.95, q.w)) { looked++; cool = 3; hand.mode = looked === 1 ? 'fist' : 'halt'; fist = looked === 1 ? 2 : 1.3; audio.tone(130, 0.09, 0.4, 'sawtooth', 0, 0.01, 60, [300, 1]); } }
       }
       yield;
@@ -296,7 +303,7 @@ export class Tale {
   /** From the ground up onto a wall that begins at S. */
   private *climbOn(S: number): Beat {
     const { man, M } = this, a = M.at; let was = man.S; a.y = this.base.at(S); this.now = 'climbs';
-    while (-a.z < S + 0.6) { man.go(1.6); yield; const d = man.S - was; was = man.S; a.move(d); const left = max(0, S + 0.6 + a.z); a.th += (0 - a.th) * (1 - exp(-this.dt * 4)); a.x += (face(S + 0.6) - OUT - a.x) * min(1, d / (left + d + 1e-3)); a.fold = min(a.fold, max(0, (left - 0.2) / 1.6)); }
+    while (-a.z < S + 0.6) { man.go(1.6); yield; this.tall(a, this.dt * 2, true); const d = man.S - was; was = man.S; a.move(d); const left = max(0, S + 0.6 + a.z); a.th += (0 - a.th) * (1 - exp(-this.dt * 4)); a.x += (face(S + 0.6) - OUT - a.x) * min(1, d / (left + d + 1e-3)); a.fold = min(a.fold, max(0, (left - 0.2) / 1.6)); }
     a.off = -a.z - man.S; a.mode = 'wall'; a.fold = 1; this.back = 0;
   }
 
@@ -326,7 +333,7 @@ export class Tale {
     she.M.stop(0.3); she.look.flower = 1;
     this.edge = AT.velvet; let gone = 0; this.finishing = true; while (this.S < AT.velvet + 0.8 && (gone += this.dt) < 12) { man.go(0.95); she.go(0.95); hold(); lean(he, max(-0.1, min(0.1, (this.S - AT.him) * 0.2))); if (gone > 2.4 && gone - this.dt <= 2.4) he.play(X.WAVE(), { fade: 0.2 }); yield; }
     M.show = false; man.held = she.held = null; she.stop(); man.stop(); lean(he, 0); he.play(X.STAND(), { hold: true, fade: 0.4 }); this.edge = 0;
-    // For a moment two flat heads sit in the front row.
+    // For a moment two flat heads sit in the seventh row, and the rest of the house has not noticed.
     this.now = 'row'; const hall = () => { const [x, , z] = B0.local(g.player.x, g.player.y, g.player.z); return x > 17 && x < 36 && z > 0 && z < 36; };
     for (let t = 0; t < 22 && !hall(); t += this.dt) yield; if (hall()) { this.row = 0; this.ROW.show = true; yield* this.wait(4.5); }
     g.claims.give('musicbox', ID); g.quests.complete(ID); this.finishing = false; this.lit = false; SET.out = true; this.on = false; this.now = 'done';

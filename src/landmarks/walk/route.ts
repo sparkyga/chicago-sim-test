@@ -4,20 +4,24 @@ import { builder } from '../musicbox/plan';
 
 /** Outermost line of the fronts: from S and x to S and x. The suite holds it against the solid walls. Between them there is nothing. */
 export const FRONTS: readonly (readonly [number, number, number, number])[] = [
-  [3019.6, -1149.8, 3045.2, -1150.35], [3100.8, -1152.02, 3159.3, -1153.22], [3159.3, -1153.25, 3166.6, -1153.32], [3166.6, -1153.82, 3174.4, -1153.82], [3174.4, -1153.52, 3181.3, -1153.62], [3183.4, -1153.42, 3196.9, -1153.72],
+  [3019.5, -1149.78, 3044.87, -1150.27], [3100.8, -1152.02, 3158.6, -1153.22], [3159.3, -1153.25, 3166.6, -1153.32], [3166.6, -1153.82, 3174.4, -1153.82], [3174.4, -1153.52, 3181.3, -1153.62], [3183.4, -1153.42, 3196.9, -1153.72],
   [3221.6, -1155.0, 3222.8, -1155.05], [3222.8, -1155.75, 3226.3, -1155.75], [3226.3, -1154.8, 3231.4, -1154.8], [3231.4, -1154.72, 3246.3, -1154.88], [3246.3, -1154.88, 3261.2, -1155.05], [3261.2, -1154.55, 3312.6, -1155.76],
 ];
+/** What stands out from them, as drawn: from S to S, metres. A dentist with a front like a box, the board and the door of the bar, a bulkhead under the shop windows. */
+const BUMPS = [[3135.7, 3145.7, 0.5], [3145.7, 3150.6, 0.14], [3258.9, 3259.9, 0.06], [3261.5, 3312.8, 0.2]] as const;
 /** Where he stops or starts: the ends of the walls, and everything that happens on the way. */
 export const AT = {
-  sign: 3028.2, edge: 3044.7, blue: [-1148.6, -3071.4] as const, wall: 3101, rest: 3106.6, chase: 3109, door: 3146.2, jump: 3146.5, ledge: [3146.95, 3150.35] as const, R: 3147.52, A: 3148.62, B: 3149.72, high: 0.72,
+  sign: 3028.2, edge: 3044.2, blue: [-1148.6, -3071.4] as const, wall: 3101, rest: 3106.6, chase: 3109, door: 3146.2, jump: 3146.5, ledge: [3146.95, 3150.35] as const, R: 3147.52, A: 3148.62, B: 3149.72, high: 0.72,
   gap: [3181.4, 3183.3] as const, corner: 3196.5, curb: 3203.2, over: 3221.8, daisy: 3283.3, turn: 3312.6, light: [-1161.4, -3006.6] as const,
-  /** In the frame of the Music Box: the panelled wall, the two doors, the velvet, the front row. */
+  /** In the frame of the Music Box: the panelled wall, the two doors, the velvet. */
   panel: 0.3, him: 14.9, her: 15.88, stop: 13.7, velvet: 16.5,
 } as const;
 /** Metres he floats in front of the walls. Sills and frames stand out a little. */
 export const OUT = 0.09;
 
-const at = (S: number) => { let x = 0; for (const [a, p, b, q] of FRONTS) if (S >= a - 0.001 && S <= b + 0.001) x = Math.min(x, p + ((q - p) * (S - a)) / (b - a)); return x; };
+/** x of the bare wall at S, or 0 where there is none. */
+export const wall = (S: number) => { let x = 0; for (const [a, p, b, q] of FRONTS) if (S >= a - 0.001 && S <= b + 0.001) x = Math.min(x, p + ((q - p) * (S - a)) / (b - a)); return x; };
+const at = (S: number) => { let x = wall(S); if (x) for (const [a, b, d] of BUMPS) if (S >= a && S <= b) x -= d; return x; };
 /** x of the wall at S, bent softly around what stands out. Past the end of a wall it goes on as it was. */
 export function face(S: number) {
   let x = 0; for (const d of [-0.3, -0.15, 0, 0.15, 0.3]) x = Math.min(x, at(S + d));
@@ -45,14 +49,14 @@ export class Place {
   /** Added to the metres he has walked to get S, or x in the lobby. */
   off = 0;
   /** Free: where the feet are, which way the picture walks (0 north, positive to the left), how far it has come down from the wall (0 to 1), how long it is drawn on the ground. */
-  x = 0; z = 0; th = 0; fold = 1; long = 1.55; y = 0;
+  x = 0; z = 0; th = 0; fold = 1; long = 1.55; y = 0; /** Which way his head lies, counted from the way he walks, to the right. Not always square: he is slanted like a long shadow, and his feet stay where they stand all the same. */ up = Math.PI / 2;
   constructor(private g: Game, private base: Base) {}
   /** The world point `h` along and `v` up from somebody who has walked `s`. */
   put(s: number, h: number, v: number, o: number[]) {
     if (this.mode === 'wall') { const S = s + this.off + h; o[0] = face(S) - OUT; o[1] = this.base.at(S) + v; o[2] = -S; return; }
     if (this.mode === 'room') { const [x, y, z] = B0.world(s + this.off + h, v, AT.panel + 0.14); o[0] = x; o[1] = y; o[2] = z; return; }
-    const a = this.fold * Math.PI / 2, c = Math.cos(a), n = Math.sin(a), ux = -Math.sin(this.th), uz = -Math.cos(this.th), r = v * n * (1 + (this.long - 1) * this.fold);
-    o[0] = this.x + ux * h - uz * r; o[2] = this.z + uz * h + ux * r;
+    const a = this.fold * Math.PI / 2, c = Math.cos(a), n = Math.sin(a), ux = -Math.sin(this.th), uz = -Math.cos(this.th), r = v * n * (1 + (this.long - 1) * this.fold), ca = Math.cos(this.up), sa = Math.sin(this.up), rx = ux * ca - uz * sa, rz = uz * ca + ux * sa;
+    o[0] = this.x + ux * h + rx * r; o[2] = this.z + uz * h + rz * r;
     const w = this.g.world, q = w.surface(o[0], o[2]).y + w.snow(o[0], o[2]) + 0.045; o[1] = this.fold >= 1 ? q : Math.max(q, this.y + v * c);
   }
   /** Walked `d` along. */

@@ -36,13 +36,13 @@ void main() {
 const SHINE = /* glsl */ `
 varying vec2 vP;
 uniform vec4 uSpine, uInk, uHole;
-uniform float uWide;
+uniform float uWide, uGain;
 void main() {
   if (vP.x > uHole.x && vP.x < uHole.y || vP.x > uHole.z && vP.x < uHole.w) discard;
   vec2 q = vP - uSpine.xy, d = uSpine.zw - uSpine.xy;
   float s = length(q - d * clamp(dot(q, d) / (dot(d, d) + 1e-6), 0.0, 1.0)) / uWide;
   float h = exp(-s * s * 5.0) * smoothstep(1.0, 0.7, s);
-  gl_FragColor = vec4(uInk.rgb * h * 0.95 * uInk.a, 1.0);
+  gl_FragColor = vec4(uInk.rgb * h * 0.95 * uGain * uInk.a, 1.0);
 }`;
 
 /** Where a point of the picture lies in the world: along the wall, up. */
@@ -61,20 +61,21 @@ export class Flat {
   readonly root = new THREE.Group(); readonly ink = new Ink();
   private readonly mesh: THREE.Mesh; private readonly glow: THREE.Mesh | null = null;
   readonly color = new THREE.Vector4(0.93, 0.97, 1, 1); /** Two stretches along the wall where there is none. */ readonly hole = new THREE.Vector4(9e3, 9e3, 9e3, 9e3); private readonly spine = new THREE.Vector4(); private readonly n = { value: 0 };
-  /** Room around the strokes, and how far the light goes. */
+  /** How bright what is behind it gets: less indoors. */ readonly gain = { value: 1 };
+  /** `shine` is how far its light goes, 0 for none. */
   constructor(shine = 1.15, private readonly cols = 8, private readonly rows = 4) {
     const own = (m: THREE.ShaderMaterial) => { m.userData.own = true; return m; }, uInk = { value: this.color }, uHole = { value: this.hole };
     const base = { transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8, vertexShader: `attribute vec2 at;\n${HEAD}` };
     this.mesh = new THREE.Mesh(sheet(cols, rows), own(new THREE.ShaderMaterial({ ...base, name: 'walk-ink', fragmentShader: DRAW, uniforms: { uAt: { value: this.ink.at }, uR: { value: this.ink.r }, uN: this.n, uInk, uHole } })));
     this.mesh.renderOrder = 6; this.mesh.frustumCulled = false; this.root.add(this.mesh);
     if (shine > 0) {
-      this.glow = new THREE.Mesh(sheet(cols, rows), own(new THREE.ShaderMaterial({ ...base, name: 'walk-shine', fragmentShader: SHINE, uniforms: { uSpine: { value: this.spine }, uWide: { value: shine }, uInk, uHole }, blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.OneFactor })));
+      this.glow = new THREE.Mesh(sheet(cols, rows), own(new THREE.ShaderMaterial({ ...base, name: 'walk-shine', fragmentShader: SHINE, uniforms: { uSpine: { value: this.spine }, uWide: { value: shine }, uGain: this.gain, uInk, uHole }, blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.OneFactor })));
       this.glow.renderOrder = 5; this.glow.frustumCulled = false; this.root.add(this.glow);
     }
     this.root.visible = false; this.shine = shine;
   }
   private readonly shine: number;
-  /** After the strokes have changed: put the sheet where they are. `far` is what `lay` counts from, added to `h` for the holes. */
+  /** After the strokes have changed: put the sheet where they are. */
   lay(f: Lay) {
     const { ink } = this; let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
     for (let i = 0; i < ink.n * 4; i += 4) {

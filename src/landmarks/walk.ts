@@ -20,6 +20,9 @@ export function walk(g: Game) {
   // No parked car between him and whoever comes along, nor on the way he takes over the lot.
   g.world.clearing([[-1157.9, -3022], [-1160.6, -3022], [-1163.4, -3318], [-1160.3, -3318]], { trees: false, furniture: false, cars: true });
   g.world.clearing([[-1157, -3046], [-1157, -3100], [-1145.5, -3100], [-1145.5, -3046]], { trees: false, furniture: false, cars: true });
+  // The first piece of the lot has a garden fence on the map, and four crowns hang down to eye height in front of the long wall.
+  g.world.clearing([[-1155, -3044.9], [-1155, -3069], [-1141, -3069], [-1141, -3044.9]], { trees: true, furniture: false, cars: false, plants: true });
+  g.world.clearing([[-1158.4, -3101], [-1158.4, -3151], [-1153.4, -3151], [-1152.2, -3101]], { trees: true, furniture: false, cars: false });
   g.sites.add({ id: 'walk-street', x: -1152, z: -3165, r: 200, build() { const y = [AT.sign, 3074, AT.R, AT.daisy].every((s) => g.world.isReady(-1152, -s, 6)); if (!y) return { update: () => { if ([AT.sign, 3074, AT.R, AT.daisy].every((s) => g.world.isReady(-1152, -s, 6))) g.sites.drop('walk-street'); } }; T.base.clear(); return streetSet(g, T.base); } });
   g.sites.add({ id: 'walk-doors', x: HOUSE.x + 9, z: HOUSE.z + 4, r: 60, build: () => doorSet() });
   const lamp = U.uWalk.value; let near = 0;
