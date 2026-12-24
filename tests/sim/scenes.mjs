@@ -15,6 +15,7 @@ import { ahead } from '../../src/landmarks/baseball/plate';
 import { diamond, FIELDS } from '../../src/landmarks/fields/plan';
 import { BOOTH, HOUSE, MID } from '../../src/landmarks/musicbox/plan';
 import { rowS, rowY } from '../../src/landmarks/wrigley/seats';
+import { kind } from '../../src/landmarks/fishing/kinds';
 import { LINCOLN, WAVELAND } from '../../src/landmarks/hawk/places';
 import { U } from '../../src/render/materials';
 import { Frame, YARDS } from '../../src/landmarks/strikeout/places';
@@ -33,6 +34,30 @@ export async function fresh(s, x, z, yaw = 0, y) {
   s.store.data.camera.foot = s.store.data.camera.ride = 'third';
   await s.put(x, z, yaw, y); s.run(0.4);
 }
+/** A fish wears a picture, and strips draw none: the same shape in one color. */
+const plain = (o) => { if (!o?.visible) return null; const m = o.clone(); o.updateWorldMatrix(true, false); m.traverse((q) => { if (q.isMesh) { q.material = q.material.clone(); q.material.map = null; q.material.color.set(0x7f9ca8); q.material.side = 2; } }); m.matrixAutoUpdate = false; m.matrix.copy(o.matrixWorld); return m; };
+/** At the edge of a groyne with a rod in the hands. `prep` gets the angler and helpers; `each` runs before every frame. The strip is seen from where the feet were at its start. */
+const angling = (length, prep, each) => async (s) => {
+  await fresh(s, 1893.9, 214.5, -2.75); s.run(2.6); if (s.game.prompts.current?.label !== 'Fish here') throw new Error(`no fishing: ${s.game.prompts.current?.label}`);
+  const F = s.game.fishing, P = s.player, L = s.store.data.fish, d = dice(5), hold = (on) => s.input.set('Space', on), until = (f, m = 20) => { for (let i = 0; i < m * 60 && !f(); i++) s.frame(); };
+  L.got.five = 1; L.rod = 'spin'; L.tackle = 'bobber'; F.shoal.who = () => null; s.tap('KeyE'); s.run(1.6);
+  const a = F.angler, h = { F, a, s, hold, until, d,
+    cast(p = 0.6) { hold(true); until(() => a.phase === 'load' && a.power >= p, 3); hold(false); until(() => a.phase === 'wait' || a.phase === 'swim', 4); },
+    hook(id, big = 1) { const q = kind(id); a.o.rnd = d; a.plan = { what: { kind: q, junk: null, len: q.len[1] * big, lb: q.lb * big ** 3 }, at: a.t + 0.3, nibbles: [], window: 2, again: false }; until(() => a.biting, 3); s.run(0.2); hold(true); until(() => a.phase === 'fight', 1); a.fish.slips = 1e9; },
+    play() { const f = a.fish; if (!f) { hold(false); for (const k of ['KeyA', 'KeyD']) s.input.set(k, false); return; } hold(a.tension < a.limit * 0.84 && f.move.name !== 'jump'); s.input.set('KeyA', f.dir > 0); s.input.set('KeyD', f.dir < 0); },
+    land() { a.fish.energy = 0; a.fish.stamina = 0.1; until(() => { h.play(); return a.phase === 'land'; }, 30); h.play(); } };
+  prep?.(h);
+  const at = { x: P.x, y: P.y, z: P.z, yaw: F.aim };
+  return { length, at: () => at, with: () => [s.game.avatar.root, plain(F.fish), F.crate, F.fall?.o].filter((o) => o?.visible), each: (t, dt) => each?.(t, h, dt) };
+};
+/** On the ice, at the middle one of the open holes: `bites` brings somebody who takes the jig. For the strip this needs a winter: STRIP_TIME=2026-12-20T18:00:00-06:00. */
+const icing = (length, prep, each) => async (s) => {
+  s.conditions.time = new Date('2026-12-20T18:00:00-06:00'); await fresh(s, 1308.5, -1073.2, 0.1, 0.18); s.run(1.5); const F = s.game.fishing, H0 = F.ice.holes[1]; if (!H0) throw new Error('no ice');
+  const at = { x: H0.x + Math.sin(H0.yaw) * 0.62, y: H0.y, z: H0.z + Math.cos(H0.yaw) * 0.62, yaw: H0.yaw }, until = (f, m = 20) => { for (let i = 0; i < m * 60 && !f(); i++) s.frame(); }, hold = (on) => s.input.set('Space', on), d = dice(5);
+  const h = { F, s, hold, until, sit() { s.tap('KeyE'); until(() => F.down > 1.2, 6); }, bites(id, big = 1) { const q = kind(id), H = F.angler.hole; F.angler.o.rnd = d; H.marks = [{ d: 3, m: 1, t: 20, v: 0, what: { kind: q, junk: null, len: q.len[1] * big, lb: q.lb * big ** 3 } }]; H.y = 3; H.next = 90; until(() => H.bite, 2); s.run(0.25); hold(true); s.run(0.05); F.angler.fish.slips = 1e9; }, play() { const a = F.angler; hold(!!a?.fish && a.tension < a.limit * 0.84); } };
+  prep?.(h);
+  return { length, at: () => at, with: () => [s.game.avatar.root, plain(F.fish), F.fall?.o, ...s.game.sites.live.get('icefield').root.children.slice(0, 3)].filter((o) => o?.visible), each: (t) => each?.(t, h) };
+};
 /** Look around x, z for the place where something is on offer, and take it. */
 export async function take(s, label, x, z, { r = 3, y, answer } = {}) {
   await fresh(s, x, z, 0, y);
@@ -253,6 +278,24 @@ export const SCENES = {
 // `skip`: the throw and what follows; `skippick`: down for a stone; `skipaway`: over the shoulder with it; `skipglad`: a good one, from the last hop on; `skipturn`: aiming to the left and to the right
   skip: skipping('lagoon'), skippick: skipping('lagoon', 'pick'), skipaway: skipping('lagoon', 'away'), skipglad: skipping('lagoon', 'glad'), skipturn: skipping('lagoon', 'turn'),
   async fish(s) { await fresh(s, 1640, 120, -Math.PI / 2); const P = s.player; for (let i = 0; i < 60 && !s.world.surface(P.x + 1.8, P.z).water; i++) s.hold(['KeyW'], 0.1); s.run(3, () => s.game.prompts.current?.label === 'Fish here'); if (s.game.prompts.current?.label !== 'Fish here') throw new Error(`no fishing at ${P.x.toFixed(1)}, ${P.z.toFixed(1)}: ${s.game.prompts.current?.label}`); s.tap('KeyE'); s.run(1.5); return { length: 3, each(t) { s.input.set('Space', t > 0.3 && t < 1.2); } }; },
+  fishcast: angling(3, null, (t, h) => h.hold(t > 0.2 && t < 1.3)),
+  fishsit: angling(6, (h) => { h.cast(); h.a.plan.at = h.a.t + 4.2; h.a.plan.nibbles = []; h.F.dull = 16; h.a.t = 3; h.a.plan.at = 7.4; }, (t, h) => h.hold(h.a.biting && h.a.t > h.a.plan.at + 0.3)),
+  fishheavy: angling(7, (h) => { h.cast(0.8); h.hook('chinook'); }, (t, h) => h.play()),
+  fishjump: angling(2.6, (h) => { h.cast(0.8); h.hook('coho', 1.2); h.until(() => { h.play(); return h.a.fish?.move.name === 'run'; }); }, (t, h) => { if (t > 0.9 && t < 0.92 && h.a.fish) h.a.fish.left = 0; h.a.o.rnd = t > 0.85 && t < 0.95 ? () => 0.1 : h.d; h.play(); }),
+  fishland: angling(5.4, (h) => { h.cast(0.5); h.hook('coho', 1.1); h.land(); }, () => {}),
+  fishhand: angling(5, (h) => { h.cast(0.5); h.hook('coho', 1.1); h.land(); h.s.run(2.4); }, (t, h) => { if (t > 0.1 && t < 0.13) h.s.tap('KeyC'); }),
+  fishsmall: angling(5, (h) => { h.cast(0.4); h.hook('perch'); }, (t, h) => h.play()),
+  fishround: angling(2.6, (h) => { h.s.store.data.fish.tackle = 'lure'; h.s.run(0.1); h.cast(0.4); const q = kind('pike'), w = h.a.swim; w.who = { what: { kind: q, junk: null, len: 26, lb: 4.2 }, taste: 'stop', keen: 0.1 }; w.at = 0; w.f = 0.7; w.d = 3.4; h.hold(true); h.until(() => h.a.phase === 'round', 5); h.hold(false); h.a.o.rnd = () => 0.2; }, (t, h) => { const k = h.a.phase === 'round' ? Math.floor(t / 0.3) % 2 : -1; h.s.input.set('KeyA', k === 0); h.s.input.set('KeyD', k === 1); if (h.a.fish) h.play(); }),
+  icesit: icing(4, null, (t, h) => { h.s.input.set('KeyE', t > 0.1 && t < 0.2 && !h.F.angler); }),
+  icejig: icing(2.4, (h) => h.sit(), (t, h) => h.hold([0.3, 1.2].some((k) => t > k && t < k + 0.06))),
+  iceperch: icing(4.6, (h) => { h.sit(); h.bites('perch'); h.F.angler.fish.energy = 0; h.until(() => { h.play(); return h.F.angler.phase === 'land'; }); }, (t, h) => h.play()),
+  icetrout: icing(4.6, (h) => { h.sit(); h.bites('brown'); h.F.angler.fish.energy = 0; h.until(() => { h.play(); return h.F.angler.phase === 'land'; }); }, (t, h) => h.play()),
+  /** Half way through the ice with the hand auger. */
+  async icedrill(s) { s.conditions.time = new Date('2026-12-20T18:00:00-06:00'); await fresh(s, 1290, -1069.5, -1.2, 0.18); s.run(1.5); s.tap('KeyE'); s.input.set('Space', true); s.run(1.4); s.input.set('Space', false); s.run(0.2); },
+  /** A derby at the lake wall, the first line in the water. */
+  async fishderby(s) { await fresh(s, 1578.5, -1096, -1.57); s.run(2.6); s.tap('KeyE'); s.run(1.6); s.input.set('Space', true); s.run(0.8); s.input.set('Space', false); s.run(2.5); },
+  /** The smelt in April, the net on its way up. */
+  async smelt(s) { s.conditions.time = new Date('2027-04-22T21:10:00-05:00'); await fresh(s, 1578.9, -1104, -1.57); s.run(1.6); s.tap('KeyE'); s.run(0.4); s.input.set('Space', true); s.run(0.6); s.input.set('Space', false); },
   /** A few seconds into the first laps, in a borrowed motorboat. */
   async race(s) { await fresh(s, 1500, 520); s.game.races.begin('oval', false); for (let i = 0; i < 4000 && s.game.races.on?.state !== 'run'; i++) { s.frame(1 / 30); if (i % 10 === 0) await pause(); } keys(s, ['KeyW']); s.run(2.5); return { length: 2 }; },
   /** In a lent seaplane, from the mechanic at the jetty: the first flight, down on the star, sixty seconds of tricks. */

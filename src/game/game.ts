@@ -72,8 +72,8 @@ export interface Act {
   why?: string;
   /** Runs instead of walking. */
   update: (dt: number) => void;
-  /** Place the camera. Return false to use the normal walking camera. */
-  view?: (dt: number, cam: THREE.PerspectiveCamera) => boolean | 'own';
+  /** Place the camera. Return false to use the normal walking camera, `own` when it is at the figure's eyes, `all` to draw nothing of the figure. */
+  view?: (dt: number, cam: THREE.PerspectiveCamera) => boolean | 'own' | 'all';
   /** In first person the player sees their own body if it is about where the camera is. Not in an act that draws arms of its own: there the figure only throws its shadow. */
   arms?: boolean;
   /** Avatar pose while it runs. Null hides the avatar. */
@@ -722,7 +722,7 @@ export class Game {
     const near = this.closer;
     near.k = 0;
     const seen = this.act?.view?.(dt, this.stage.camera);
-    if (seen) { if (near.k || this.leant) this.lean(dt); this.hud.dot(false); this.avatar.ghost(seen === 'own' ? 'own' : 'none'); return; }
+    if (seen) { if (near.k || this.leant) this.lean(dt); this.hud.dot(false); this.avatar.ghost(seen === true ? 'none' : seen); return; }
     const { player: P, garage: G, rig, stage, world: W } = this, v = G.riding ? G.current! : null, pack = v?.def.kind === 'pack', first = this.first;
     const gaze = v?.model.craft?.gaze ?? -0.05;
     if (v !== this.rode) { this.rig.glide(); this.rode = v; this.lower = v && !pack && first && !v.flight ? 0.9 : 0; }

@@ -36,7 +36,7 @@ for (const [q, x, z, want] of [[harbor, 1306, -1074, OVER], [pond, 1060, -930, 0
     if (!G.riding) { bad.push(`no ${id}`); continue; }
     const v = G.current; v.place(v.x, v.y, v.z, Math.atan2(v.x - 1330, v.z + 1087)); P.yaw = v.yaw;
     s.hold(['KeyW', 'ShiftLeft'], 6, () => { if (inRing(harbor.ring, v.x, v.z)) bad.push(`${id} is on the ice`); }); hits++;
-    const x0 = v.x, z0 = v.z; s.hold('KeyS', 4); if (Math.hypot(v.x - x0, v.z - z0) < 2) bad.push(`${id} does not get away from it (${Math.hypot(v.x - x0, v.z - z0).toFixed(1)} m)`);
+    s.hold('KeyS', 2); const x0 = v.x, z0 = v.z; s.hold('KeyS', 3); if (Math.hypot(v.x - x0, v.z - z0) < 2) bad.push(`${id} does not get away from it (${Math.hypot(v.x - x0, v.z - z0).toFixed(1)} m)`); // two seconds to stop sliding along the edge
     G.forget();
   }
   t.ok(hits === 4 && !bad.length, `boats at full speed stop at its edge and get away again${bad.length ? `, but ${[...new Set(bad)].join('; ')}` : ''}`);
@@ -56,6 +56,14 @@ await s.go(1306, -1074); s.run(1); t.ok(!P.swimming && (on() ? Math.abs(P.y - OV
     day(WINTER); const c = G.current, out = !c || (!inRing(harbor.ring, c.x, c.z) && c.fits(c.x, c.z, c.yaw) !== null), x0 = c?.x, z0 = c?.z; if (!parked && c) { P.yaw = c.yaw; s.hold('KeyW', 3); s.hold('KeyS', 4); }
     t.ok(inside && out && (parked || !c || (G.riding && Math.hypot(c.x - x0, c.z - z0) + Math.hypot(c.vx, c.vz) > 0.5)), `a ${parked ? 'parked ' : ''}boat in the slip is ${c ? 'out in open water' : 'put away'} when it forms`); G.forget(); day(SUMMER);
   }
+  // Found by a tester: it lay with its bow against the ice and full throttle did nothing.
+  const slow = [], ran = [], had = s.store.data.xp; s.store.data.xp = 30000;
+  for (const [x, z, yaw] of [[1306, -1074, 0], [1306, -1074, 1.57], [1300, -1068, 3.1], [1325, -1080, -1.9], [1334, -1082, 0.6]]) for (const id of ['boat', 'jetski']) {
+    await s.put(x, z, yaw); P.y = -1.2; s.run(0.3); G.summon(id); s.run(0.6); if (!G.current || !inRing(harbor.ring, G.current.x, G.current.z)) { G.forget(); continue; }
+    day(WINTER); const c = G.current; if (!c || !G.riding) { slow.push(`${id} at ${x}, ${z} was taken away`); G.forget(); day(SUMMER); continue; }
+    P.yaw = c.yaw; const x0 = c.x, z0 = c.z; s.hold('KeyW', 3); const d = Math.hypot(c.x - x0, c.z - z0); ran.push(d); if (d < 6) slow.push(`${id} at ${x}, ${z}: ${d.toFixed(1)} m`); G.forget(); day(SUMMER);
+  }
+  s.store.data.xp = had; t.ok(ran.length > 5 && !slow.length, `and full throttle takes it away from there, ${Math.min(...ran).toFixed(0)} to ${Math.max(...ran).toFixed(0)} m in 3 s (${ran.length} tried)${slow.length ? `, but ${slow.join('; ')}` : ''}`);
   day(WINTER);
 }
 { // far away nothing happens to anybody
