@@ -2,7 +2,8 @@
 import { boot, pause, suite } from './boot.mjs';
 import { always } from '../../src/game/game';
 import { U } from '../../src/render/materials';
-import { PATCH, seasoned } from '../../src/render/patch';
+import { POINTS } from '../../src/game/lamps';
+import { LIGHTS, PATCH, seasoned } from '../../src/render/patch';
 import { chicagoHour } from '../../src/core/clock';
 import { blend } from '../../src/game/spell';
 import { sunAt } from '../../src/core/sun';
@@ -95,6 +96,22 @@ for (const [where, x, z] of [['a crossing', -1115, -3309], ['the beach', 2067, 6
   const act = (o) => { g.act = { update() {}, ...o }; return g.hold(true); };
   ok(!act({ game: 'bags' }) && !act({ why: 'You are on a train' }) && !act({ music: 'race' }) && !g.holding, 'small games, races and a train ride refuse'); ok(act({ title: 'A bench' }), 'a bench does not');
   g.act = { update() {}, game: 'bags' }; s.frame(); ok(!g.holding, 'a game that begins lets go'); g.act = null; g.hold(true); await s.go(-1041, -2650); ok(!g.holding, 'and so does a teleport');
+}
+
+// --- Lamps ---
+{
+  const L = LIGHTS, l = g.lamps, tex = new Uint8Array(POINTS * POINTS); tex[5 * POINTS + 7] = 3; tex[0] = 1; tex[1] = 2;
+  ok(!L.uTouched.value, 'as long as nobody touches the lamps no shader looks');
+  l.paint(tex, 0.5); const d = L.uPaint.value.image.data; ok(L.uTouched.value === 1 && L.uPaintE.value.x === 0.5 && d[(5 * POINTS + 7) * 4 + 2] === 255 && d[0] === 255 && d[5] === 255 && !d[4], 'white, light blue and red');
+  const t = L.uPaint.value; l.paint(tex, 0.8); ok(L.uPaint.value === t && L.uPaintE.value.x === 0.8, 'the same picture is not sent twice');
+  l.from([[0, 0], [10, 10], [1, 1], [2, 2], [3, 3], [4, 4]], 500); ok(L.uPaintE.value.z === 5 && L.uPaintE.value.y === 500 && L.uPaintP.value[1].x === 10, 'from five points at most'); l.from(null); ok(!L.uPaintE.value.z, 'or everywhere');
+  let threw = false; try { l.paint(new Uint8Array(9)); } catch { threw = true; } ok(threw, 'a picture of the wrong size is refused'); l.paint(null); ok(!L.uTouched.value && !L.uPaint.value, 'and gone');
+  l.wake(-541, -3238, 90); s.run(2); ok(Math.abs(l.ring - 180) < 4 && L.uWake.value.w === 1, 'after two seconds the ring is 180 m wide');
+  g.hold(true); s.run(1); ok(Math.abs(l.ring - 180) < 4, 'it stands still with everything else'); g.hold(false);
+  U.uLitP.value = 0.24; l.sleep(4); let w = 1, only = true; s.run(3, () => { only &&= L.uWake.value.w <= w; w = L.uWake.value.w; }); ok(only && w > 0.24 && w < 0.5, 'then windows go out one by one'); s.run(1.2); ok(!l.ring && !L.uTouched.value, 'until it is as the hour wants it');
+  l.dark(0, 0, 300, 0.8); ok(L.uTouched.value === 1 && L.uDark.value.w === 0.8, 'a dark place'); l.dark(0, 0, 300, 0); ok(!L.uTouched.value, 'and light again');
+  l.paint(tex); l.wake(0, 0); l.dark(0, 0, 9); await s.go(-1041, -2700); ok(!L.uTouched.value && !l.ring && !L.uPaintE.value.x, 'a teleport takes all of it away');
+  const q = seasoned('uniform float uTime, uNight, uLitP;\nconst vec3 LAMP = vec3(1.0);\nvoid main() { x = LAMP * uNight * uLitP; }', () => false); ok(/[^t] vec3 LAMP|^vec3 LAMP|\nvec3 LAMP/.test(q.code) && q.names.join() === 'uNight,uLitP' && /uTouched > 0\.0/.test(q.code), 'shaders ask for the lamps of the place');
 }
 ok(JSON.stringify(s.store.data).indexOf('july') < 0, 'nothing of it is in the save');
 T.done();

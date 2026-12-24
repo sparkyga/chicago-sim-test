@@ -5,7 +5,7 @@ import { G, YEAR } from './leaves';
 import { DRIFT_LIFT, DRIFT_V, FAR_SNOW, TURF, TURF_GLSL } from './turf';
 import { BEAM, GROUND, LIB, SPRAWL, SURFACE, UNDER } from './glsl';
 import { FACADE } from './walls';
-import { PATCH, seasoned } from './patch';
+import { LIGHTS, PATCH, seasoned } from './patch';
 
 const color = (h: number) => new THREE.Color().setHex(h, THREE.SRGBColorSpace);
 const v3 = (c: THREE.Color) => new THREE.Vector3(c.r, c.g, c.b);
@@ -75,6 +75,8 @@ export const U = {
   uOverD: { value: new THREE.Vector2(1, 0) },
   /** A patch of another season, see patch.ts. */
   ...PATCH,
+  /** What a show does to lamps and windows, see patch.ts. */
+  ...LIGHTS,
 };
 
 interface Patch {
@@ -307,6 +309,7 @@ void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
   glow += uSunCol * (pow(s, 220.0) * 1.6 + pow(s, 24.0) * 0.10) * open_;
   // Street lamps along the shore leave streaks in the water.
   if (uNight > 0.0) glow += LAMP * uNight * fr * 1.6 * auxAt(w - V.xz * (5.0 + 14.0 * mix(0.6, abs(sin(a2)), see.y))).x;
+  if (blue_ > 0.0) glow += vec3(0.012, 0.045, 0.085) * uNight * blue_ * (0.7 + 0.6 * vnoise(w * 0.05 + uTime * 0.05)); // it glows a little by itself
 }
 `;
 

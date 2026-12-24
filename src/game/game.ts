@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { audio } from '../core/audio';
 import { key, type Input, type Key } from '../core/input';
 import { atHour, worldTime } from '../core/clock';
+import { Lamps } from './lamps';
 import { Patch } from './patch';
 import { Spell } from './spell';
 import type { Conditions } from '../render/atmosphere';
@@ -296,7 +297,7 @@ export class Game {
   /** Teleport. The world freezes behind a veil until the ground there has loaded. */
   goTo(x: number, z: number, o: { yaw?: number; face?: [number, number]; /** Land on the sidewalk of a street that runs this way. */ along?: [number, number]; /** Bring this vehicle along. */ ride?: string; /** Runs on arrival, instead of getting onto anything. */ then?: () => void } = {}) {
     this.leaveAct();
-    this.spell.drop(); this.patch.clear(); this.hold(false);
+    this.spell.drop(); this.patch.clear(); this.lamps.off(); this.hold(false);
     if (!this.garage.parkedBy(x, z)) this.garage.forget();
     const P = this.player, W = this.world;
     [P.x, P.z] = W.clampToPlay(x, z);
@@ -495,7 +496,7 @@ export class Game {
     W.update(P.x + P.vx * ahead, P.z + P.vz * ahead);
     this.ladders.update(P.x, P.z);
     if (!this.held || this.chosen !== this.asSet) this.outside(world);
-    this.patch.update(dt);
+    this.patch.update(dt); this.lamps.update(world);
     if (!this.settled && this.landing && W.isReady(P.x, P.z) && this.sites.ready(P.x, P.z)) this.land();
     const [mx0, my0] = input.look(), turn = this.wheel.on && !input.touch ? 0 : 1, mx = mx0 * turn, my = my0 * turn, zoom = input.held('KeyZ'), s = 0.0021 * settings.sensitivity * (zoom ? 0.35 : 1);
     P.yaw -= mx * s;
@@ -658,6 +659,8 @@ export class Game {
 
   /** A round patch of July or January: `g.patch.set({ x, z, r, to })`, `g.patch.clear(seconds)`, `g.patch.at(x, z)`. */
   readonly patch: Patch;
+  /** Lamps and windows: `g.lamps.paint(tex, k)`, `from`, `wake`, `sleep`, `dark`. */
+  readonly lamps = new Lamps();
   /** Another hour, weather or season for a while: `g.spell.cast({ id, hour, weather, season }, { seconds, fade })`. */
   readonly spell = new Spell(() => (this.live.age < 180 ? this.live.data : { weather: null, waves: null }));
   /** Settings a spell was cast under. Whoever turns them, with N or in the menu, wants to see what they have chosen. */
