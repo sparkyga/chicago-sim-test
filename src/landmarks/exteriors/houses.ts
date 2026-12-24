@@ -1,0 +1,61 @@
+import { M } from '../../game/art';
+import type { Shape } from '../../world/build/shape';
+import { each, mine, win, type Win } from './facade';
+import { box, write, type Draw, type Kit, type Place } from './kit';
+import { flat, type XZ } from './roofs';
+
+/** Parts for whole houses: a body from the mapped outline, fronts with openings in them, rails, steps, lettering, bunting. In the frame of a wall +x points out of
+ *  it and z runs to the reader's left. The shell of a group is seen from both sides, so no face needs to be drawn twice. */
+const B = M.BRICK, CUT = M.CONCRETE, G = M.GLASS;
+export const LIME = 0xd2c7ae, IRON = 0x23262a, DARK = 0x2a2624, COMMON = 0x9b8676;
+export const rnd = (n: number) => { const v = Math.sin(n * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); };
+
+export interface House { ring: XZ[]; y: number; h: number; wall: number; side?: number; code?: number; parapet?: number; roof?: number; /** Which way the streets are. */ to: XZ | XZ[]; coping?: number }
+/** A house from its outline: plain brick with a few windows at the sides and the back, `front` for every wall that looks at the street. The roof is a floor, the parapet a fence. */
+export function house(k: Kit, o: House, front: (S: Shape, l: number, i: number, p: Place) => void) {
+  const { ring, h, wall, side = COMMON, code = B, parapet = 0.9, roof = 0x9d978b, coping = LIME } = o, to = (typeof o.to[0] === 'number' ? [o.to] : o.to) as XZ[], n = ring.length;
+  const p = k.at(ring.reduce((s, q) => s + q[0], 0) / n, ring.reduce((s, q) => s + q[1], 0) / n, 0, o.y), r = mine(p, ring), T = h - parapet;
+  each(p, r, (S, l, i) => {
+    const a = ring[i], b = ring[(i + 1) % n], street = to.some((t) => (-(b[1] - a[1]) * t[0] + (b[0] - a[0]) * t[1]) / l > 0.6), q = (x: number, lo: number, hi: number, c: number, m: number, s = 1) => S.quad([x, lo, (l / 2) * s], [x, lo, (-l / 2) * s], [x, hi, (-l / 2) * s], [x, hi, (l / 2) * s], c, m);
+    if (street) front(S, l, i, p); else { q(0, -1, h, side, B); const m = Math.floor(l / 5.5); for (let j = 0; j < 3; j++) for (let e = 0; e < m; e++) if (3.6 + j * 3.4 < h && rnd(i * 31 + j * 7 + e) > 0.25) plain(S, 1.3 + j * 3.4, -l / 2 + (l * (e + 0.5)) / m, 0.95, 1.6, rnd(i + j + e * 3) > 0.55); }
+    q(-0.24, T, h, street ? wall : side, code, -1); S.box(-0.12, h + 0.04, 0, 0.36, 0.1, l, coping, CUT);
+    p.fence(...edge(r, i), T - 0.2, h + 0.05);
+  });
+  flat(p.draw, r, T, roof, CUT); p.block(r, -1, T);
+  return { p, r, T };
+}
+/** A window for walls nobody comes close to: flat, ten triangles. */
+export function plain(S: Shape, y: number, z: number, w: number, h: number, lit: boolean) { const q = (x: number, a: number, b: number, lo: number, hi: number, c: number, m = 0) => S.quad([x, lo, z + b], [x, lo, z + a], [x, hi, z + a], [x, hi, z + b], c, m), r = w / 2; q(0.02, -r - 0.07, r + 0.07, y - 0.05, y + h + 0.05, DARK); q(0.035, -r, r, y, y + h, 0x2c353b, lit ? M.WINDOW : G); q(0.05, -r, r, y + h * 0.5, y + h * 0.5 + 0.06, DARK); q(0.03, -r - 0.15, r + 0.15, y - 0.25, y - 0.05, LIME, CUT); q(0.03, -r - 0.15, r + 0.15, y + h + 0.05, y + h + 0.28, LIME, CUT); }
+export const edge = (r: XZ[], i: number): [number, number, number, number] => { const a = r[i], b = r[(i + 1) % r.length]; return [a[0], a[1], b[0], b[1]]; };
+
+/** An opening in a front: from z0 to z1 and from y0 to y1, `d` deep. `back` draws what is at its end, in the plane x = -d. */
+export interface Hole { z: [number, number]; y: [number, number]; d: number; floor?: number; inner?: number; back?: (x: number) => void }
+/** Front wall with openings one can look into. */
+export function pierced(S: Shape, l: number, y0: number, y1: number, color: number, code: number, holes: Hole[], x = 0) {
+  const ys = [...new Set([y0, y1, ...holes.flatMap((h) => h.y)])].filter((v) => v >= y0 && v <= y1).sort((a, b) => a - b), face = (a: number, b: number, lo: number, hi: number) => { if (b - a > 0.005) S.quad([x, lo, b], [x, lo, a], [x, hi, a], [x, hi, b], color, code); };
+  for (let i = 0; i + 1 < ys.length; i++) { const m = (ys[i] + ys[i + 1]) / 2; let at = -l / 2; for (const h of holes.filter((e) => e.y[0] < m && e.y[1] > m).sort((a, b) => a.z[0] - b.z[0])) { face(at, h.z[0], ys[i], ys[i + 1]); at = h.z[1]; } face(at, l / 2, ys[i], ys[i + 1]); }
+  for (const { z: [a, b], y: [lo, hi], d, floor = 0x8d867a, inner = color, back } of holes) {
+    const e = x - d; S.quad([e, lo, b], [x, lo, b], [x, lo, a], [e, lo, a], floor, CUT); S.quad([e, hi, a], [x, hi, a], [x, hi, b], [e, hi, b], 0xbdb5a4);
+    S.quad([x, lo, a], [e, lo, a], [e, hi, a], [x, hi, a], inner, code); S.quad([e, lo, b], [x, lo, b], [x, hi, b], [e, hi, b], inner, code); S.quad([e, lo, b], [e, lo, a], [e, hi, a], [e, hi, b], inner, code);
+    back?.(e);
+  }
+}
+/** Iron rail along z, standing on y: two rails and flat bars. */
+export function iron(S: Shape, x: number, a: number, b: number, y: number, h = 1, color = IRON, step = 0.19) {
+  const l = b - a, m = (a + b) / 2, n = Math.max(1, Math.round(l / step)); for (const e of [h, 0.12]) S.box(x, y + e, m, 0.05, e === h ? 0.06 : 0.04, l, color);
+  for (let i = 0; i <= n; i++) { const z = a + (l * i) / n; S.quad([x, y + 0.1, z + 0.014], [x, y + 0.1, z - 0.014], [x, y + h, z - 0.014], [x, y + h, z + 0.014], color, 0); }
+}
+/** Glass doors in a row, for the back of a loggia. */
+export const doors = (S: Shape, z: number, w: number, y: number, h: number, n: number, frame = DARK, lit = true) => (x: number) => win(S, x, y + 0.04, z, w, h, { cols: n, rows: 3, frame, sill: false, lit });
+export const sash = (S: Shape, y: number, z: number, w: number, h: number, seed: number, o: Win = {}) => win(S, 0, y, z, w, h, { cols: 1, rows: 2, trim: LIME, frame: DARK, head: 0.24, lit: rnd(seed) > 0.45, ...o });
+/** Raised letters or a board in the frame of a front. */
+export const words = (p: Place, t: string, x: number, y: number, z: number, w: number, h: number, fg: string, bg: string, o: { font?: string; weight?: number; lit?: boolean; size?: number } = {}) => p.board(w, h, (c, W, H) => { box(c, 0, 0, W, H, bg); write(c, t, W / 2, H / 2, W * 0.94, H * (o.size ?? 0.7), fg, { lit: true, ...o }); }, x, y, z, { on: true, px: Math.min(120, 760 / w) });
+/** Half a rosette in red, white and blue, as they hang on opening day. */
+const FAN: Draw = (c, W, H) => { c.clearRect(0, 0, W, H); const R = Math.min(W / 2, H) - 1; for (const [r, col] of [[1, '#b3262e'], [0.7, '#f3efe4'], [0.42, '#274a86']] as const) { c.fillStyle = col; c.beginPath(); c.arc(W / 2, 0, R * r, 0, Math.PI); c.fill(); } c.strokeStyle = 'rgba(30,20,20,.22)'; c.lineWidth = 1; for (let i = 1; i < 9; i++) { const a = (Math.PI * i) / 9; c.beginPath(); c.moveTo(W / 2, 0); c.lineTo(W / 2 + Math.cos(a) * R, Math.sin(a) * R); c.stroke(); } };
+export function fans(p: Place, x: number, y: number, a: number, b: number, n: number) { const w = (b - a) / n; for (let i = 0; i < n; i++) p.board(w * 0.94, w * 0.47, FAN, x, y - w * 0.235, a + w * (i + 0.5), { on: true, key: 'fan', cut: true, px: 64 }); }
+
+/** Go to the front edge of a stand or any edge of an outline: +x points away from it. */
+export function edgeOf(p: Place, q: XZ[], i = 0) { const r = mine(p, q), a = r[i], b = r[(i + 1) % r.length]; p.frame((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, Math.atan2(-(b[0] - a[0]), -(b[1] - a[1]))); return Math.hypot(b[0] - a[0], b[1] - a[1]); }
+
+/** Stone steps up to a door, from the street wall outwards. */
+export function stoop(p: Place, S: Shape, z: number, w: number, y: number, color = LIME, x = 0) { const n = Math.round(y / 0.18); for (let i = 0; i < n; i++) { const h = y - (i * y) / n; S.box(x + 0.3 + i * 0.28 + (i ? 0.16 : 0), h / 2 - 0.2, z, i ? 0.28 : 0.6, h + 0.4, w, color, CUT, 'kb'); } p.bump(x, x + 0.6, z - w / 2, z + w / 2, -0.5, y); }

@@ -18,6 +18,7 @@ import * as S from './exteriors/statues';
 import { endWalls, UNDER } from './exteriors/trail';
 import * as W from './exteriors/west';
 import { corner, sheffield, waveland } from './exteriors/rooftops';
+import { clarkAddison, clarkNorth } from './exteriors/taverns';
 import { lowerFar, offices, plazaSigns, sportsbook, zachary } from './exteriors/wrigleyville';
 
 /** Signs, statues and small structures that make the places on the map recognisable from the street.
@@ -61,6 +62,11 @@ export function exteriors(g: Game) {
   group(g, 'sportsbook', -400, -3045, 'chunk', sportsbook);
   group(g, 'gallagherway', -580, -3125, 200, plazaSigns);
   group(g, 'murphys', -340, -3211, 'chunk', R.murphys);
+  // Bars: the corner across from the marquee and the row north of the hotel, without the trees that hide them.
+  for (const [x, z] of [[-551, -2993], [-572, -2990], [-508, -3005], [-480, -3005], [-440, -2990], [-338, -3047], [-661, -3165], [-665, -3176], [-668, -3184], [-674, -3188], [-672, -3199], [-704, -3335]]) g.world.cut(x, z);
+  for (const r of [[[-572, -3015], [-540, -3014], [-530, -2997], [-536, -2990], [-546, -3008], [-572, -3007.5]], [[-655, -3212], [-645, -3190], [-652, -3184], [-663, -3205], [-684, -3207], [-684, -3213]], [[-524, -3016], [-512, -2994], [-520, -2994], [-527, -3010]], [[-357, -3058], [-347, -3058], [-347, -3036], [-330, -3036], [-330, -3030], [-357, -3030]], [[-723, -3343], [-713, -3324], [-705, -3329], [-712, -3347]], [[-731, -3337], [-737, -3333], [-748, -3351], [-742, -3355]]] as [number, number][][]) g.world.clearing(r, { furniture: false, cars: false });
+  group(g, 'clarkaddison', -505, -3000, 'chunk', clarkAddison);
+  group(g, 'clarknorth', -680, -3215, 'chunk', clarkNorth);
   // The houses with stands on their roofs, the firehouse and the caretaker's house. Trees stay out of the empty lot and from under the stands.
   for (const [x, z] of [[-549, -3197], [-541, -3250], [-531, -3253], [-524, -3253], [-516.5, -3254], [-505, -3248], [-493.5, -3255], [-485.5, -3243], [-478.5, -3243], [-395, -3243], [-339, -3066], [-332, -3085], [-332, -3095], [-335, -3109], [-330, -3150], [-330, -3160], [-333, -3172], [-333, -3186]]) g.world.cut(x, z);
   g.world.clearing([[-347.5, -3117.4], [-347.5, -3145.4], [-313, -3145.8], [-313, -3117.2]], { trees: true, furniture: true, cars: true });
