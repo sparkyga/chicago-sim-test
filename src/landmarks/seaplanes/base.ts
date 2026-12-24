@@ -2,7 +2,10 @@ import * as THREE from 'three';
 import { DISPLAY, M, paint, panel, sign, solid } from '../../game/art';
 import { Builder } from '../../game/builder';
 import type { Game } from '../../game/game';
+import { lamps } from '../../game/seaplane';
 import { byId } from '../../game/vehicles';
+import { U } from '../../render/materials';
+import type { Room } from '../../render/rooms';
 import { Shape } from '../../world/build/shape';
 import { C } from '../../world/classes';
 import { JETTY } from './sortie';
@@ -63,8 +66,19 @@ export function base(g: Game) {
     // The sock on its pole, by the gangway.
     const px = -1.6, pz = -3.2, py = W.surface(JETTY.x + px, JETTY.z + pz).y - y, S = sock(), wind = new THREE.Group();
     D.tube([[px, py - 0.2, pz], [px, py + 5.6, pz]], [0.07, 0.045], 9, 0xe6e8e6, M.GLOSS); D.ball(px, py + 5.66, pz, 0.08, 0.08, 0.08, 8, 0xff5340, M.SIGN); B.post(px, pz, 0.12, py - 0.2, py + 2.4); wind.position.set(px, py + 5.35, pz); wind.add(S.arm); extra.push(wind);
-    let t = 0;
-    return B.built({ extra, update(dt, dist) {
+    // Bulbs along the rails, on the posts of the float and under the shutter, for whoever comes in after dark.
+    const L: [number, number, number][] = [];
+    for (const [i, u] of [5, 7.6, 10.2, 14.6, 17, 19.2].entries()) L.push([u, (u < from ? 0.06 : down(u)) + 1.03, i % 2 ? 0.9 : -0.9]);
+    for (const [u, v] of [[x0 + 0.5, 2.3], [x0 + 0.5, -2.3], [x1 - 0.5, 2.3], [x1 - 0.5, -2.3]]) L.push([u, top + 1.38, v]);
+    for (let i = 0; i < 6; i++) L.push([hx - 1.44 + i * 0.45, hy + 2.22 - 0.05 * Math.sin((i / 5) * Math.PI), hz - d - 0.99]);
+    for (const [u, v, w2] of L) D.ball(u, v, w2, 0.05, 0.05, 0.05, 7, 0xffe2a8, M.LAMP);
+    extra.push(lamps(L, L.map(() => 0xffb860), L.map(() => 0)));
+    // What they light up. Only a few boxes of light fit into the picture, so these are there only in the dark.
+    const glow: Room[] = [{ x: HUT.x, z: HUT.z - 3.4, a: 0, hx: 5.2, hz: 5.6, y0: y + hy - 1, y1: y + hy + 5, color: 0xffd79a, level: 0, keep: 1, soft: 2.8 }, { x: JETTY.x + 15.5, z: JETTY.z, a: 0, hx: 16, hz: 5, y0: -1.5, y1: y + 4.5, color: 0xffd79a, level: 0, keep: 1, soft: 2.8 }];
+    let t = 0, lit = false;
+    const dark = (on: boolean) => { if (on === lit) return; lit = on; if (on) g.rooms.add(...glow); else g.rooms.remove(...glow); };
+    return B.built({ extra, dispose: () => dark(false), update(dt, dist) {
+      const n = U.uNight.value; dark(n > 0.02 && dist < 200); if (lit) { glow[0].level = 0.42 * n; glow[1].level = 0.34 * n; }
       if (dist > 200) return;
       t += dt;
       const [wx, wz] = g.stage.conditions.wind, v = Math.hypot(wx, wz), droop = Math.max(0, 1 - v / 9);

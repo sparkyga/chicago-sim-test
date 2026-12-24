@@ -4,6 +4,7 @@ import { key } from '../../core/input';
 import type { News } from '../../game/flight';
 import type { Act, Game } from '../../game/game';
 import type { Vehicle } from '../../game/vehicles';
+import { card } from '../../ui/card';
 import { Board } from './board';
 
 /** The jetty: its shore end, the deck of the float, and where the plane is tied up behind it. */
@@ -27,20 +28,23 @@ interface Plan {
   view?: (dt: number, cam: THREE.PerspectiveCamera) => boolean;
   /** A clock or a score at the top, with a list of what there is to do. */
   board?: string[];
+  /** Id of the small game this is. */
+  game?: string;
 }
 
 /** A short flight in a plane that is lent, whether it is unlocked or not: a lesson, a landing, a minute of tricks. */
 export class Sortie {
-  readonly v: Vehicle; readonly board: Board | null = null; private act: Act; private held = 0; private fresh = '';
-  over = false;
+  readonly v: Vehicle; readonly board: Board | null = null; private act: Act; private held = 0; private fresh = ''; private keys: Key[]; private done = false;
   constructor(private g: Game, title: string, at: From, private o: Plan) {
     const G = g.garage, W = g.world, y = W.surface(at.x, at.z).y;
     this.v = G.board('plane', at.x, at.z, at.yaw);
     this.put(at, y);
     const keys: Key[] = g.hud.touch ? [key('KeyQ', 'Q', 'Trick'), key('KeyS', 'S', 'Slower')] : [key('Space', 'Space', 'Up'), key('KeyC', 'C', 'Down, land'), key('KeyQ', 'Q', 'Trick')];
     if (o.again) keys.push(key('KeyR', 'R', 'Again'));
-    keys.push(key('KeyH', 'H', 'Smoke'), key('KeyE', 'E', 'Leave'), key('KeyV', 'V', 'View'));
-    this.act = { title, keys, drives: true, run: 'Faster', why: 'You are flying', update: (dt) => this.update(dt), view: (dt, cam) => this.o.view?.(dt, cam) ?? false, cancel: () => this.stop() };
+    if (!o.game) keys.push(key('KeyH', 'H', 'Smoke'));
+    keys.push(key('KeyE', 'E', 'Leave'), key('KeyV', 'V', 'View'));
+    this.keys = keys;
+    this.act = { title, keys, drives: true, run: 'Faster', why: 'You are flying', ...(o.game ? { game: o.game } : {}), update: (dt) => this.update(dt), view: (dt, cam) => this.o.view?.(dt, cam) ?? false, cancel: () => this.stop() };
     if (o.board) this.board = new Board(g.hud.root, o.board);
     if (o.news) G.pilot.onNews.push(o.news);
     document.body.classList.add('sortie');
@@ -53,6 +57,9 @@ export class Sortie {
     [P.x, P.y, P.z] = [v.x, v.y, v.z]; P.yaw = at.yaw; P.vx = P.vy = P.vz = 0; P.autoRun = false;
     this.g.explore.reset(); this.g.rig.cut();
   }
+  /** The round is over. Only what one needs now stays on the screen: again, leave, look. The plane still flies. */
+  get over() { return this.done; }
+  set over(on: boolean) { this.done = on; this.act.keys = on ? this.keys.filter((k) => ['KeyR', 'KeyE', 'KeyV'].includes(k.code)) : this.keys; this.act.run = on ? '' : 'Faster'; }
   get on() { return this.g.act === this.act && this.g.garage.current === this.v; }
   /** How to do something, for the way the player is playing. */
   how(keys: string, touch: string, pad: string) { return this.g.hud.touch ? touch : this.g.input.padded ? pad : keys; }
@@ -74,7 +81,7 @@ export class Sortie {
     const { g, o } = this, l = g.garage.pilot.onNews, k = o.news ? l.indexOf(o.news) : -1;
     if (g.act === this.act) g.act = null;
     if (k >= 0) l.splice(k, 1);
-    this.board?.dispose(); g.hud.setTask(null);
+    this.board?.dispose(); g.hud.setTask(null); card(g).close();
     document.body.classList.remove('sortie');
     const f = o.end; o.end = undefined; f?.();
   }

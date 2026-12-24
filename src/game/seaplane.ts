@@ -95,16 +95,17 @@ const board = () => paint(768, 384, (c, w) => {
   c.fillStyle = '#d8cfae'; c.fillRect(X(-0.15), Y(2.165), 0.3 * s, 30); c.fillStyle = '#2a2018'; c.font = `650 22px ${DISPLAY}`; c.fillText('BOTH FEET, ONE STICK', X(0), Y(2.165) + 16);
 });
 
-/** Lamps after dark: red on the left, green on the right, white behind, and one on the fin that flashes. */
-function lamps(at: [number, number, number][], color: number[], flash: number[]) {
+/** Lamps that shine after dark, each with a color, and whether it flashes. On the plane: red on the left, green on the right, white behind, and one on the fin that flashes. */
+export function lamps(at: [number, number, number][], color: number[], flash: number[]) {
   const g = new THREE.BufferGeometry(), u = { uNight: U.uNight, uTime: U.uTime, uH: { value: 800 } }, size = new THREE.Vector2();
   g.setAttribute('position', new THREE.Float32BufferAttribute(at.flat(), 3)); g.setAttribute('col', new THREE.Float32BufferAttribute(color.flatMap((c) => new THREE.Color(c).toArray()), 3)); g.setAttribute('flash', new THREE.Float32BufferAttribute(flash, 1));
   const m = new THREE.ShaderMaterial({
     name: 'planelamps', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: u,
     vertexShader: `attribute vec3 col; attribute float flash; uniform float uNight, uTime, uH; varying vec3 c; void main() { vec4 p = modelViewMatrix * vec4(position, 1.0); float d = max(0.5, -p.z), t = fract(uTime * 0.8), on = flash > 0.5 ? smoothstep(0.0, 0.02, t) * smoothstep(0.16, 0.03, t) * 1.7 : 1.0;
       c = col * on * smoothstep(0.15, 0.6, uNight); p.xyz -= normalize(p.xyz) * min(0.35, d * 0.3); gl_Position = projectionMatrix * p; gl_PointSize = d < 1.6 ? 0.0 : clamp(uH * projectionMatrix[1][1] * 0.42 / d, 6.0, 90.0); }`,
-    fragmentShader: `varying vec3 c; void main() { float d = length(gl_PointCoord - 0.5) * 2.0, a = pow(max(0.0, 1.0 - d), 2.6) + 0.9 * smoothstep(0.2, 0.08, d); if (a * (c.r + c.g + c.b) < 0.012) discard; gl_FragColor = vec4(c * a, 1.0);
+    fragmentShader: `varying vec3 c; void main() { float d = length(gl_PointCoord - 0.5) * 2.0, a = 0.85 * pow(max(0.0, 1.0 - d), 2.2) + 0.9 * smoothstep(0.2, 0.08, d); if (a * (c.r + c.g + c.b) < 0.012) discard; gl_FragColor = vec4(c, 1.0);
       #include <colorspace_fragment>
+      gl_FragColor.rgb *= a; // after that line, or the rim would be a hard edge
     }`,
   });
   m.userData.own = true;

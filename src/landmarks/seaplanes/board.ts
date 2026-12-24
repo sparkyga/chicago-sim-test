@@ -27,9 +27,11 @@ export class Board {
     this.pops.append(e); this.live.push({ e, t: 2.3 });
     while (this.live.length > 3) this.live.shift()!.e.remove();
   }
+  /** Out of the way while a card says how it went. */
+  away(on: boolean) { show(this.root, !on); }
   /** Light up one of the list. */
   mark(i: number, on = true) { (this.items.children[i] as HTMLElement | undefined)?.classList.toggle('on', on); }
-  clear() { for (const p of this.live.splice(0)) p.e.remove(); for (const e of [...this.items.children]) (e as HTMLElement).classList.toggle('on', false); this.say(''); }
+  clear() { this.away(false); for (const p of this.live.splice(0)) p.e.remove(); for (const e of [...this.items.children]) (e as HTMLElement).classList.toggle('on', false); this.say(''); }
   update(dt: number) { for (const p of this.live) { p.t -= dt; if (p.t < 0.3) p.e.classList.add('out'); if (p.t <= 0) p.e.remove(); } this.live = this.live.filter((p) => p.t > 0); }
   dispose() { this.root.remove(); }
 }

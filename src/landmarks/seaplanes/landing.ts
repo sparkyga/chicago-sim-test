@@ -4,6 +4,7 @@ import { M, solid } from '../../game/art';
 import type { News } from '../../game/flight';
 import type { Game } from '../../game/game';
 import { Beams } from '../../game/race/marks';
+import { card, judge } from '../../ui/card';
 import { Shape } from '../../world/build/shape';
 import { Judges } from './judges';
 import { near, Sortie } from './sortie';
@@ -56,11 +57,11 @@ export function landing(g: Game) {
       const d = MARK.z - S.v.z;
       if (n.what === 'skip' || n.what === 'down') { if (!touch) { touch = { d, off: S.v.x - MARK.x }; const k = grade(0, 0, d, touch.off, 0); S.board!.pop(d > ZONE[0] ? 'Down early' : d < ZONE[1] ? 'Down late' : 'Down in the orange', `+${k.down + k.line}`, k.down > 12); audio.play(k.down > 20 ? 'ching' : 'pop', 0.7); } if (n.what === 'skip') { bumps++; S.board!.pop('Bounce', '−6', false); } } else if (n.what === 'splash' || n.what === 'thump' || n.what === 'wall') { bumps += 2; S.board!.pop('Ouch', '−12', false); }
     };
-    const begin = () => { bumps = pushed = t = end = 0; touch = null; tell = ''; S.over = false; judges.hide(); g.stage.lens(); S.board!.clear(); S.put(FROM); };
+    const begin = () => { bumps = pushed = t = end = 0; touch = null; tell = ''; S.over = false; judges.hide(); card(g).close(); g.stage.lens(); S.board!.clear(); S.put(FROM); };
     const S: Sortie = new Sortie(g, 'Down on the star', FROM, {
-      board: [], again: begin, news, end: () => { root.removeFromParent(); (root.children[0] as THREE.Mesh).geometry.dispose(); beams.mesh.removeFromParent(); beams.dispose(); judges.dispose(); g.stage.lens(); },
-      // The judges, from close by, for as long as they hold up their cards.
-      view: (_dt, cam) => { const k = judges.since; if (k < 0.15 || k > 3.1) { if (k > 3.1 && k < 3.3) g.stage.lens(); return false; } cam.position.set(raft.x + 3.5, y + 1.25, raft.z + 1.3); cam.lookAt(raft.x + 0.2, y + 0.98, raft.z); if (cam.fov !== 48) { cam.fov = 48; cam.updateProjectionMatrix(); } return true; },
+      game: LANDING, board: [], again: begin, news, end: () => { root.removeFromParent(); (root.children[0] as THREE.Mesh).geometry.dispose(); beams.mesh.removeFromParent(); beams.dispose(); judges.dispose(); g.stage.lens(); },
+      // The judges, from close by, for as long as they hold up their cards. Beside the result, or above it on a phone held upright.
+      view: (_dt, cam) => { const k = judges.since; if (k < 0.15 || k > 3.1) { if (k > 3.1 && k < 3.3) g.stage.lens(); return false; } { const q = Math.max(g.hud.touch ? 1.12 : 1, 1.12 / cam.aspect), wide = q > 1.2 ? -0.22 : g.hud.touch ? -1.15 : 0.55; cam.position.set(raft.x + 3.6 * q, y + 0.85 + 0.4 * q, raft.z + 1.3 * q - wide); cam.lookAt(raft.x + 0.2, y + 1.53 - 0.55 * q, raft.z - wide); } if (cam.fov !== 48) { cam.fov = 48; cam.updateProjectionMatrix(); } return true; },
       update: (dt) => {
         const v = S.v, f = v.flight!, d = MARK.z - v.z, c = (a: number, z: number, h: number, q: THREE.Color, k: number) => beams.add(MARK.x + a, y + h, z, 26, q, k); t += dt;
         judges.update(dt, y);
@@ -70,13 +71,13 @@ export function landing(g: Game) {
         say(touch ? S.how('S brakes. Stop on the star, without the engine.', 'Slower brakes. Stop on the star, without the engine.', 'LT brakes. Stop on the star, without the engine.') : d > ENTRY + 30 ? 'Down starts at the blue gate' : d > ZONE[0] ? S.how('Hold C and S. Touch down in the orange.', 'Thumb down and Slower. Touch down in the orange.', 'Stick down and LT. Touch down in the orange.') : d > 0 ? 'Down now' : 'Past the star');
         if (touch && v.grounded && f.lever > 14) pushed += dt;
         if (v.grounded && f.wet && Math.abs(f.v) < 0.5 && touch) {
-          const r = grade(d, v.x - MARK.x, touch.d, touch.off, bumps, pushed), record = g.games.result(LANDING, r.all), feet = Math.round(Math.hypot(d, v.x - MARK.x) * FT), m = g.games.medal(LANDING, r.all);
+          const r = grade(d, v.x - MARK.x, touch.d, touch.off, bumps, pushed), feet = Math.round(Math.hypot(d, v.x - MARK.x) * FT), q = judge(g, LANDING, r.all), less: [string, string][] = [];
           end = 0.01; S.over = true; score = r.all;
-          S.board!.set(`${feet} ft off`, `${r.all}`, `Best ${g.games.best(LANDING) ?? 0}`, r.all / 100); S.board!.pop(feet < 8 ? 'On the star' : 'Stopped', `+${r.stop}`, r.stop > 25); if (r.engine) S.board!.pop('Engine', `−${r.engine}`, false);
-          say(`${m ? `${['', 'Bronze', 'Silver', 'Gold'][m]}. ` : ''}${bumps ? `${bumps} ${bumps > 1 ? 'bounces' : 'bounce'}. ` : ''}${S.how('R flies it again.', 'Again flies it once more.', 'R3 flies it again.')}`);
-          audio.play(record ? 'level' : r.all > 60 ? 'found' : 'pop');
-          g.hud.say(r.all >= 95 ? 'The gulls have nothing to add.' : `${feet} ft from the star.`, 5);
-        } else if (d < -330 || t > 120) { end = 0.01; S.over = true; score = -1; S.board!.set('', 'Missed', ''); say(`That was the scenic way. ${S.how('R flies it again.', 'Again flies it once more.', 'R3 flies it again.')}`); g.hud.say('That was the scenic way.', 4); }
+          if (bumps) less.push([bumps > 1 ? 'Bounces' : 'A bounce', `−${6 * bumps}`]); if (r.engine) less.push(['Engine on the water', `−${r.engine}`]);
+          S.board!.away(true);
+          card(g).show({ title: 'Down on the star', big: `${r.all}`, unit: 'of 100', ...q, facts: [[feet < 8 ? 'On the star' : `${feet} ft from the star`, `${r.stop} of 60`], [touch.d > ZONE[0] ? 'Down early' : touch.d < ZONE[1] ? 'Down late' : 'Down in the orange', `${r.down} of 25`], ['Middle of the lane', `${r.line} of 15`], ...less], ...(r.all >= 95 ? { who: 'The gulls', says: 'have nothing to add.' } : {}) }, 40);
+          audio.play(q.record ? 'level' : r.all > 60 ? 'found' : 'pop');
+        } else if (d < -330 || t > 120) { end = 0.01; S.over = true; score = -1; S.board!.set('', 'Missed', ''); say(`That was the scenic way. ${S.how('R flies it again.', 'Again flies it once more.', 'R3 flies it again.')}`); }
       },
     });
     let score = -1;
