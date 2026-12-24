@@ -164,4 +164,35 @@ export function kostkaSchool(k: Kit) {
   wing(E2, 7.4, [2, 3]); wing(N2, 7, [0, 2, 3]);
 }
 
-/* ---- Rowe Elementary, 1424 N Cleaver, built as the Kosciuszko School ---- */
+/* ---- Rowe Elementary, 1424 N Cleaver, built in 1906 as the Kosciuszko School ---- */
+export const ROWE_OLD: XZ[] = [[-1249.61, 1346.06], [-1249.32, 1366.63], [-1237.28, 1366.42], [-1237.26, 1365.05], [-1224, 1364.85], [-1223.62, 1392.44], [-1201.06, 1392], [-1201.13, 1381.95], [-1199.61, 1381.96], [-1199.7, 1374.5], [-1201.37, 1374.48], [-1202.14, 1336.22], [-1200.77, 1336.23], [-1200.87, 1329.83], [-1202.23, 1329.81], [-1202.46, 1319.15], [-1224.71, 1319.58], [-1224.17, 1347.02], [-1237.89, 1347.21], [-1237.87, 1345.99]];
+/** By Dwight Perkins: brown brick between tall piers with caps of stone, dark panels between the windows, a parapet that steps up and down, and a gabled porch with a low arch. */
+export function roweOld(k: Kit) {
+  const BROWN = 0x92604f, STONE = 0xd0c8b4, PANEL = 0x55585c, FRAME = 0x4a4d50, H = 17;
+  house(k, { ring: ROWE_OLD, y: 5.4, h: H, wall: BROWN, side: BROWN, to: ALL, parapet: 1, coping: STONE }, (S, l, i, p) => {
+    wall(S, l, -1, H, BROWN); band(S, l, 3.45, 0.2, 0.1, STONE); band(S, l, -0.3, 0.55, 0.08, STONE); if (l < 3) return;
+    const front = i === 10, half = l / 2, door = front ? 3.4 : 0, spans: [number, number][] = front ? [[door, half], [-half, -door]] : [[-half, half]];
+    for (const [a, b] of spans) {
+      const n = Math.max(1, Math.round((b - a) / 7.6)), s = (b - a) / n; for (let j = 0; j < n; j++) bay(S, a + s * (j + 0.5), s, i * 5 + j);
+      for (let j = 0; j <= n; j++) { const z = a + s * j; S.box(0.24, 6, z, 0.48, 13.4, 0.95, BROWN, B, 'kb'); S.box(0.27, 12.75, z, 0.6, 0.35, 1.1, STONE, CUT, 'k'); S.box(0.15, 14.4, z, 0.3, 3.2, 0.95, BROWN, B, 'kb'); S.box(0.17, 16.05, z, 0.42, 0.32, 1.1, STONE, CUT, 'k'); S.box(-0.05, H + 0.35, z, 0.5, 0.8, 1.5, BROWN, B, 'b'); S.box(-0.05, H + 0.8, z, 0.62, 0.18, 1.7, STONE, CUT); }
+    }
+    if (front) porch(S, p, BROWN, STONE);
+  });
+  /** One bay: two pairs of sashes on every floor, small windows of the basement under them. */
+  function bay(S: Shape, z: number, s: number, seed: number) {
+    const w = Math.min(3, (s - 1.5) / 2), off = w / 2 + 0.14; for (const e of [off, -off]) { S.box(0.03, 7.6, z + e, 0.06, 1.15, w, PANEL, 0, 'k'); for (const [f, y] of [4.15, 8.2, 12.05].entries()) group(S, z + e, y, 2, w / 2 - 0.11, 2.75, { trim: f === 1 ? PANEL : STONE, frame: FRAME, seed: seed + f * 3 + e }); for (const q of [-0.25, 0.25]) win(S, 0.02, 0.9, z + e + q * w, 1, 1.6, { cols: 1, rows: 2, frame: FRAME, trim: STONE, lit: rnd(seed + e + q) > 0.6 }); }
+    S.box(0.08, 14.95, z, 0.18, 0.28, s - 0.9, STONE, CUT, 'k'); S.box(0.08, 11.2, z, 0.18, 0.24, s - 0.9, STONE, CUT, 'k');
+  }
+}
+function porch(S: Shape, p: Place, BROWN: number, STONE: number) {
+  const d = 3.4, w = 3.35, e = 8.6, x = d; p.bump(0, d, 1.95, w + 0.7, -1, e); p.bump(0, d, -w - 0.7, -1.95, -1, e); p.bump(0, d, -w, w, 6.6, e + 1.4); p.bump(0, 1.4, -w, w, -1, 6);
+  // The wall with its low arch: jambs, the brick over them, and the gable with raised shoulders.
+  const spring = 5.1, r = 1.9, N = 10, top = (t: number) => spring + 1.15 * Math.pow(1 - Math.min(1, Math.abs(t)), 0.55); for (const s of [1, -1]) { S.quad([x, -1, s > 0 ? w : -r], [x, -1, s > 0 ? r : -w], [x, spring, s > 0 ? r : -w], [x, spring, s > 0 ? w : -r], BROWN, B); S.quad([0, -1, s * w], [x, -1, s * w], [x, e, s * w], [0, e, s * w], BROWN, B, true); S.quad([1.3, -1, s * r], [x, -1, s * r], [x, spring, s * r], [1.3, spring, s * r], STONE, CUT, true); S.quad([x, spring, s > 0 ? w : -r], [x, spring, s > 0 ? r : -w], [x, e, s > 0 ? r : -w], [x, e, s > 0 ? w : -r], BROWN, B); }
+  for (let j = 0; j < N; j++) { const a = -1 + (2 * j) / N, b = a + 2 / N; S.quad([x, top(b), b * r], [x, top(a), a * r], [x, e, a * r], [x, e, b * r], BROWN, B); S.quad([1.3, top(a), a * r], [x, top(a), a * r], [x, top(b), b * r], [1.3, top(b), b * r], STONE, CUT, true); S.quad([x + 0.08, top(b), b * r], [x + 0.08, top(a), a * r], [x + 0.08, top(a) + 0.42, a * (r + 0.4)], [x + 0.08, top(b) + 0.42, b * (r + 0.4)], STONE, CUT, true); } for (const s of [1, -1]) S.box(x + 0.04, spring / 2, s * (r + 0.2), 0.12, spring + 0.9, 0.42, STONE, CUT, 'k');
+  const g: [number, number][] = [[w, e], [w, e + 0.35], [w - 0.7, e + 0.35], [1.6, e + 1.05], [0.5, e + 1.75], [0, e + 1.75]]; for (const s of [1, -1]) for (let j = 1; j + 1 < g.length; j++) { const [a, b] = [g[j], g[j + 1]]; S.quad([x, e, s * a[0]], [x, e, s * b[0]], [x, b[1], s * b[0]], [x, a[1], s * a[0]], BROWN, B, true); S.quad([0, a[1], s * a[0]], [x + 0.2, a[1], s * a[0]], [x + 0.2, b[1], s * b[0]], [0, b[1], s * b[0]], STONE, CUT, true); S.quad([x + 0.2, a[1] - 0.26, s * a[0]], [x + 0.2, a[1], s * a[0]], [x + 0.2, b[1], s * b[0]], [x + 0.2, b[1] - 0.26, s * b[0]], STONE, CUT, true); }
+  S.box(x + 0.08, 7.65, 0, 0.18, 0.2, 5, STONE, CUT, 'k'); S.ball(x + 0.02, 8.95, 0, 0.1, 0.55, 0.55, 12, 0xb4543a); S.ball(x + 0.05, 8.95, 0, 0.1, 0.38, 0.38, 10, 0xd8b48a);
+  for (const s of [1, -1]) { S.box(x - 0.25, 2.6, s * (w + 0.35), 1.1, 7.2, 0.8, BROWN, B, 'kb'); S.box(x - 0.25, 6.3, s * (w + 0.35), 1.3, 0.34, 1, STONE, CUT); S.box(x + 0.2, 1, s * (w + 0.35), 0.8, 4, 1, BROWN, B, 'kb'); S.box(x + 0.2, 3.1, s * (w + 0.35), 1, 0.3, 1.2, STONE, CUT); }
+  S.quad([1.3, -0.5, r], [1.3, -0.5, -r], [1.3, 6.4, -r], [1.3, 6.4, r], 0x3a3f45, M.GLASS); for (const z of [-1.2, 0, 1.2]) { S.box(1.36, 1.15, z, 0.08, 2.3, 1.08, 0x4b5666); S.box(1.41, 1.6, z, 0.02, 0.9, 0.34, 0x20262b, M.GLASS); } S.box(1.4, 2.4, 0, 0.2, 0.2, r * 2, 0x4b5666); for (const z of [-0.65, 0.65]) S.box(1.4, 4.4, z, 0.12, 3.6, 0.1, 0x4b5666);
+  S.box(x - 0.3, 3.35, 0, 0.12, 0.95, r * 2, 0xb0472f); p.board(3.5, 0.6, (c, W, h) => { c.clearRect(0, 0, W, h); write(c, 'Rowe Elementary School', W / 2, h / 2, W * 0.96, h * 0.7, '#f4efe2', { weight: 700 }); }, x - 0.22, 3.4, 0, { on: true, cut: true, px: 60 }); letters(p, '1424', x - 0.7, 2.75, 0, 0.9, 0.34, '#e8e2d0');
+  for (const z of [-3.9, 3.9]) { S.cyl(x + 1.6, z, -0.1, 0.65, 0.4, 0.55, 10, 0x2e3134); S.ball(x + 1.6, 0.9, z, 0.6, 0.4, 0.6, 7, 0x4f8a43, M.FOLIAGE); p.bump(x + 1.2, x + 2, z - 0.4, z + 0.4, -1, 0.7); }
+}

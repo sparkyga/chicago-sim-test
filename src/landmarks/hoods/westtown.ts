@@ -19,6 +19,8 @@ export function westtown(g: Game) {
   gone(H.SETTLEMENT); group(g, 'settlement', -1068, 2215, 'chunk', H.settlement);
   gone(H.PLACE); gone(H.RED); gone(H.LEWIS); group(g, 'lewistowers', -1330, 1916, 'chunk', H.wickerPlace, H.redHouse, H.lewis);
   gone(H.HADDON); group(g, 'haddon1521', -1341, 1977, 'chunk', H.haddon);
+  gone(S.ROWE_OLD); group(g, 'roweold', -1212, 1356, 'chunk', S.roweOld);
+  gone(H.ENGINE); group(g, 'engine30', -1422, 1964, 'chunk', H.engine30);
   // In the photographs nothing stands before these doors.
-  for (const [a, b, c, d, deep] of [[-1110, 1449.6, -1128, 1450, 7], [-1049, 2227.7, -1072, 2228.2, 7], [-1169, 1859.3, -1197, 1859.8, 6], [-1203, 2234.6, -1176, 2233.8, 7], [-1196, 1827.2, -1159, 1826.6, 5]]) clearWall(g, a, b, c, d, deep, { furniture: false });
+  for (const [a, b, c, d, deep] of [[-1201.4, 1391, -1202, 1320, 14], [-1434, 1961, -1433.9, 1968, 5], [-1110, 1449.6, -1128, 1450, 7], [-1068, 2228.1, -1053, 2227.7, 13], [-1169, 1859.3, -1197, 1859.8, 6], [-1203, 2234.6, -1176, 2233.8, 7], [-1196, 1827.2, -1159, 1826.6, 5]]) clearWall(g, a, b, c, d, deep, { furniture: false });
 }

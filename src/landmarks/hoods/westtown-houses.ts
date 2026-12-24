@@ -85,3 +85,17 @@ export function haddon(k: Kit) {
     for (const z of [l / 2 - 3.6, -l / 2 + 3.6]) { const N = 10; for (let j = 0; j < N; j++) { const t = (a: number) => [Math.cos(a) * 2.6, H + Math.sin(a) * 1.1], [u, v] = t((Math.PI * j) / N), [q, w] = t((Math.PI * (j + 1)) / N); S.quad([0.02, H - 0.1, z + u], [0.02, H - 0.1, z + q], [0.02, w, z + q], [0.02, v, z + u], Y, B, true); S.beam([0, v, z + u], [0, w, z + q], 0.2, STONE); } } S.box(0.9, 3.1, 0, 1.6, 0.16, 3, IRON);
   });
 }
+
+/* ---- Engine Company 30, 1125 N Ashland ---- */
+export const ENGINE: XZ[] = [[-1434.04, 1961.22], [-1433.91, 1968.02], [-1409.04, 1967.56], [-1409.1, 1964.03], [-1412.08, 1964.08], [-1412.13, 1960.82]];
+/** The oldest firehouse still at work in the city, from 1881: one gate, a broad window over it and the word in stone between the two, a red door at the right. */
+export function engine30(k: Kit) {
+  const RED = 0x9a4543, STONE = 0xc4b8a3, GATE = 0xb12a2a, H = 9.1; house(k, { ring: ENGINE, y: 5.35, h: H, wall: RED, side: 0x94605a, to: [-1, 0], parapet: 0.6, coping: STONE }, (S, l, _i, p) => {
+    wall(S, l, -1, H, RED); band(S, l, H - 0.12, 0.2, 0.12, STONE); for (const s of [1, -0.62]) S.box(0.05, H + 0.16, s * (l / 2 - 0.9), 0.4, 0.34, 0.5, STONE, CUT); band(S, l, -0.3, 0.75, 0.1, STONE);
+    win(S, 0.02, 4.9, 0, 2.9, 2.2, { cols: 3, rows: 2, frame: 0x1f2123, trim: STONE, lit: true }); for (const z of [-0.95, 0, 0.95]) S.quad([0.04, 6.0, z + 0.42], [0.04, 6.0, z - 0.42], [0.04, 7.0, z - 0.42], [0.04, 7.0, z + 0.42], 0xe2e0d8);
+    S.box(0.05, 4.05, 0, 0.1, 0.55, 2.6, STONE, CUT, 'k'); letters(p, 'FIRE DEPARTMENT', 0.12, 4.05, 0, 2.4, 0.36, '#6f6552'); // the gate is up by a hand, one sees the chrome behind it
+    S.quad([0.03, 0, 1.55], [0.03, 0, -1.55], [0.03, 3.3, -1.55], [0.03, 3.3, 1.55], 0x191a1b); for (let j = 0; j < 5; j++) { S.box(0.06, 0.95 + j * 0.58, 0, 0.06, 0.54, 3.06, GATE, 0, 'k'); if (j === 2) for (const z of [-1.05, -0.35, 0.35, 1.05]) S.quad([0.1, 1.95, z + 0.27], [0.1, 1.95, z - 0.27], [0.1, 2.3, z - 0.27], [0.1, 2.3, z + 0.27], 0x2b3136, M.WINDOW); } S.box(0.05, 0.35, 0, 0.05, 0.5, 2.5, 0xc7cbce, M.METAL, 'k');
+    win(S, 0.02, 1.2, 2.45, 0.8, 2.1, { cols: 1, rows: 2, frame: 0x1f2123, trim: STONE, lit: true }); S.box(0.05, 1.05, -2.45, 0.08, 2.4, 0.95, GATE, 0, 'k'); S.box(0.05, 2.75, -2.45, 0.08, 0.9, 0.95, 0xc23a36, 0, 'k'); for (const [z, c] of [[1.95, 0x57c06a], [-1.85, 0xe0453a]]) S.ball(0.14, 2.5, z, 0.1, 0.12, 0.1, 6, c, M.LAMP);
+    S.box(0.45, 0.42, 2.5, 0.45, 0.07, 1.5, 0x6a5a48, M.BOARDS); for (const z of [1.9, 3.1]) S.box(0.45, 0.2, z, 0.4, 0.4, 0.07, DARK, 0, 'b'); p.bump(0.2, 0.7, 1.75, 3.25, 0, 0.45);
+  });
+}
