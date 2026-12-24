@@ -11,10 +11,10 @@ import type { Built } from '../game/sites';
 import { card, judge } from '../ui/card';
 import { Trail } from './baseball/cues';
 import { warm } from './shows/kit';
-import { dress, dye, PLACES, Score, volleyball, type Frame, type Place, type Yard } from './volley/court';
+import { dress, dye, PLACES, Score, TOWEL, volleyball, type Frame, type Place, type Yard } from './volley/court';
 import { Body, brush, dressed, fist, friend, how, joss, PAIRS, tired, type Pair } from './volley/crew';
 import { GESTURES } from './volley/figure';
-import { LEAD, Match, NET, R, RING, RUN, SNOW, WIDE, type News, type P3 } from './volley/match';
+import { LEAD, Match, NET, R, RING, RUN, SNOW, WIDE, type Man, type News, type P3 } from './volley/match';
 import { cradled } from './volley/moves';
 import { GOLD, GREY, PALE, Signs } from './volley/signs';
 import { sound } from './volley/sounds';
@@ -102,17 +102,15 @@ export class Volley {
   private build(p: Place): Built {
     const { g } = this, cold = !warm(g), id = `volley:${p.id}`;
     if (cold && !p.winter) return { update: () => { if (warm(g)) g.sites.drop(id); } };
-    const yard = dress(g, p, cold), people = new People(26, 150, 60), root = new THREE.Group(), signs = new Signs(['shade', 'land', 'aim', 'line', 'ring', 'ring']), score = new Score(), trail = new Trail(26), ball = volleyball(), order = shuffle(PAIRS.length), pair = PAIRS[order[0]];
+    const yard = dress(g, p, cold), people = new People(26, 150, 60, 19.5), root = new THREE.Group(), signs = new Signs(['shade', 'land', 'aim', 'line', 'ring', 'ring']), score = new Score(), trail = new Trail(26), ball = volleyball(), order = shuffle(PAIRS.length), pair = PAIRS[order[0]];
     dye(ball, cold);
-    const body = (folk: Parameters<People['add']>[0]['folk'], size = 1) => { const b = new Body(people, folk!); b.size = size; b.A.onstep = (x, z, k) => this.step(l, x, z, k); return b; }, f = yard.frame;
+    const body = (folk: Parameters<People['add']>[0]['folk'], size = 1) => { const b = new Body(people, folk!).cool(cold); b.size = size; b.A.onstep = (x, z, k) => this.step(l, x, z, k); return b; }, f = yard.frame;
     const l: Live = { p, yard, f, people, ball, score, signs, trail, flame: null, cold, m: new Match(Math.random, false, p.half, [0.42, 0.5, FRIENDS, FRIENDS]), joss: body(joss(cold)), friend: body(friend(cold)), them: [body(dressed(pair, 0, cold, 0), pair.size[0]), body(dressed(pair, 1, cold, 1), pair.size[1])], next: null, pair, coming: null, rest: [], watch: [], busy: [], idle: 'play', since: 0, order, turn: 0, lit: false, spark: 0, seen: seen() };
     l.them.forEach((b, i) => { b.A.left = pair.left === i; });
-    const [bx, bz, ba] = p.bench, c = cos(ba), s = sin(ba), seat = (v: number): [number, number] => [bx + 0.02 * c + v * s, bz - 0.02 * s + v * c];
     for (let i = 0; i < p.watch; i++) { // a few who only watch, along the far side
-      const b = body(dressed(PAIRS[order[5 + (i % 5)]], (i % 2) as 0 | 1, cold, i + 2), 0.96 + 0.02 * i), x = -5.2 + i * 2.6 + sin(i * 9) * 0.6, z = -WIDE - 2.6 - 0.5 * (i % 2); b.put(x, z, -PI / 2 + sin(i * 5) * 0.3); b.rests = i % 3 === 1 || cold ? 'stand' : 'sand'; l.watch.push(b);
+      const b = body(dressed(PAIRS[order[5 + (i % 5)]], (i % 2) as 0 | 1, cold, i + 2), 0.96 + 0.02 * i), x = (p.watch === 1 ? -7 : -6.8 + i * 2.6) + sin(i * 9) * 0.5, z = p.side - 0.45 * (i % 2); b.put(x, z, -PI / 2 + sin(i * 5) * 0.3); b.rests = i % 3 === 1 || cold ? 'stand' : 'sand'; if (cold && p.fire) b.put(p.fire[0] - 1.0, p.fire[1] + 0.55, -0.5); l.watch.push(b);
     }
     if (cold && p.fire) { l.flame = flames(); root.add(l.flame); }
-    void seat;
     // Others play on the nets beside this one.
     if (!cold) for (const [x, z] of p.busy) {
       const m = new Match(Math.random, false, 8, [0.3, 0.45, 0.35, 0.4]), k = l.busy.length, b = [0, 1, 2, 3].map((i) => { const q = PAIRS[order[7 + ((k + (i >> 1)) % 3)]]; return body(dressed(q, (i % 2) as 0 | 1, false, i), q.size[i % 2]); }), o = volleyball(); m.start(); root.add(o);
@@ -149,8 +147,10 @@ export class Volley {
     for (const b of [l.friend, l.joss, ...l.them]) b.man = null;
     l.joss.send(...JOSS_AT(l.p), faceOf(l.p), 'stand');
     l.them.forEach((b, i) => { const v = i ? 0.45 : -0.45; b.send(bx + 0.34 * c + v * s, bz - 0.34 * s + v * c, ba, 'bench'); });
-    l.friend.send(...TOWEL(l.p), ba + 0.2, 'sand');
+    this.aside(l, 1.55);
   }
+  /** The friend goes to her towel, in winter to the fire. */
+  private aside(l: Live, v: number) { const f = l.p.fire; if (l.cold && f) l.friend.send(f[0] + 1.0, f[1] + 0.75, PI + 0.64, 'stand', v); else l.friend.send(TOWEL, l.p.side, -PI / 2, 'sand', v); }
   /** Joss stands about and has time to talk. */
   private resting() { const l = this.near; return !!l && l !== this.on && l.idle === 'break' && !l.joss.goal && l.since > 1; }
   /** The place the player is nearest to. */
@@ -166,7 +166,7 @@ export class Volley {
     // The friend sits down for the player, Joss and the others stay.
     if (l.idle === 'break' && g.locals.figure(this.local)) l.joss.put(...JOSS_AT(l.p), faceOf(l.p));
     const [x, z] = l.f.local(P.x, P.z), q = m.men;
-    l.friend.man = null; l.friend.send(...TOWEL(l.p), l.p.bench[2] + 0.2, 'sand', 1.7);
+    l.friend.man = null; this.aside(l, 1.7);
     this.me.put(clamp(x, -l.p.half - 3, -0.6), clamp(z, -WIDE - 3, WIDE + 3), P.yaw + PI / 2 - l.p.a); this.me.A.onstep = (u, v, k) => this.step(l, u, v, k);
     [this.me, l.joss, ...l.them].forEach((b, i) => { b.man = q[i]; b.goal = null; q[i].x = b.x; q[i].z = b.z; q[i].face = b.face; });
     for (const b of l.them) if (b.x < 0.5) { b.man!.x = 1; }
@@ -182,32 +182,35 @@ export class Volley {
     const l = this.on!, m = this.match;
     this.go('game'); m.start(server); m.run = U.uSnow.value > 0.35 ? SNOW : RUN;
     this.note = this.row ? `${this.row} in a row` : 'First to five';
-    l.score.mesh.visible = true; l.score.write(0, 0, this.row, l.p.id === 'field');
+    this.written(l); l.score.mesh.visible = true; l.score.write(0, 0, this.row, l.p.id === 'field');
     this.call(l);
   }
   /** The next pair turns up and waits by the bench. */
   private call(l: Live) {
     if (l.next) return;
     const p = PAIRS[l.order[(l.turn = (l.turn + 1) % l.order.length)]]; if (p === l.pair) { this.call(l); return; }
-    const [bx, bz, ba] = l.p.bench, c = cos(ba), s = sin(ba), far = bx > 0 ? 1 : -1;
+    const [bx, bz, ba] = l.p.bench, c = cos(ba), s = sin(ba), [from, ...via] = l.p.way; // around the bench to its front
     l.coming = p;
     l.next = [0, 1].map((i) => {
-      const b = new Body(l.people, dressed(p, i as 0 | 1, l.cold, l.turn * 2 + i)); b.size = p.size[i]; b.A.left = p.left === i; b.A.onstep = (x, z, k) => this.step(l, x, z, k);
-      b.put(bx + far * (13 + i), bz - 9 - i * 0.7, 0); const v = i ? 0.45 : -0.45; b.send(bx + 0.34 * c + v * s, bz - 0.34 * s + v * c, ba, 'bench', 1.7);
+      const b = new Body(l.people, dressed(p, i as 0 | 1, l.cold, l.turn * 2 + i)).cool(l.cold); b.size = p.size[i]; b.A.left = p.left === i; b.A.onstep = (x, z, k) => this.step(l, x, z, k);
+      b.put(from[0] + i * 1.1, from[1], PI); const v = i ? 0.45 : -0.45; b.send(bx + 0.34 * c + v * s, bz - 0.34 * s + v * c, ba, 'bench', 1.7, [...via.slice(0, 1), [bx + 1.1 * c + v * s, bz - 1.1 * s + v * c]]);
       return b;
     }) as [Body, Body];
   }
   /** Whoever lost goes to the side and claps, the next two come on. */
   private change(l: Live) {
     const off = l.them, on = l.next, m = this.match;
-    off.forEach((b, i) => { b.man = null; b.send(b.x * 0.5 + 1.6 + i * 1.1, -WIDE - 1.9 - i * 0.3, -PI / 2, 'stand', 2.1); l.rest.push(b); });
-    // Only a few stay to watch.
-    while (l.rest.length > 4) { const b = l.rest.shift()!; b.send(l.p.bench[0] + sign(l.p.bench[0]) * 16, -13, 0, 'gone', 1.9); b.act(null); l.watch.push(b); }
+    off.forEach((b, i) => { b.man = null; b.send(5.4 + i, -5.1 - i * 0.2, -PI / 2 + 0.3, 'stand', 1.7); l.rest.push(b); });
+    // Whoever lost before them goes home.
+    while (l.rest.length > 2) this.off(l, l.rest.shift()!);
     if (!on) { this.call(l); return; }
     l.pair = l.coming!; l.them = on; l.next = null;
     on.forEach((b, i) => { const q = m.men[2 + i]; q.x = b.x; q.z = b.z; q.face = b.face; q.vx = q.vz = 0; q.doing = null; q.busy = 0; b.rests = 'stand'; b.goal = null; b.man = q; });
     this.strong(l); this.call(l);
   }
+
+  /** Away along the path, and out of the world where nobody looks. */
+  private off(l: Live, b: Body) { const [to, ...via] = l.p.way; b.man = null; b.act(null); b.send(to[0], to[1], 0, 'gone', 1.6, [...via].reverse()); l.watch.push(b); }
 
   // --------------------------------------------------------------------- leaving --
   /** Everything back as it was. `gone`: the player was taken away. */
@@ -230,8 +233,7 @@ export class Volley {
     if (abs(l.f.local(P.x, P.z)[0]) < 0.5) { [P.x, P.z] = l.f.world(-1, l.f.local(P.x, P.z)[1]); } // never under the net
     this.me.man = null;
     // The people who stay have a break.
-    for (const b of [...l.rest, ...l.watch.splice(l.p.watch)]) { b.send(l.p.bench[0] + sign(l.p.bench[0]) * 18, -14, 0, 'gone', 1.8); l.watch.push(b); } l.rest = [];
-    if (l.next) { for (const b of l.next) { b.send(l.p.bench[0] + sign(l.p.bench[0]) * 18, -12, 0, 'gone', 1.8); l.watch.push(b); } l.next = null; }
+    for (const b of [...l.rest, ...(l.next ?? [])]) this.off(l, b); l.rest = []; l.next = null;
     this.pause(l);
   }
 
@@ -260,8 +262,8 @@ export class Volley {
     // The player is where the figure is, for the map and for what comes after.
     const me = m.men[0], P = g.player; [P.x, P.z] = l.f.world(me.x, me.z); P.y = l.f.y(me.x, me.z); P.vx = P.vy = P.vz = 0; P.grounded = true; P.eyeY = P.y + EYE; P.yaw = l.f.yaw(me.face);
   }
-  /** The score lies where the picture has room for it: in front of our half, or behind our own line. */
-  private written(l: Live) { if (this.cam.side) l.score.lay(l.f, -2.2, WIDE + 2.4, 2.9, 2.9, PI / 2); else l.score.lay(l.f, -l.p.half - 1.9, 0, 2.5, 2.1, 0); }
+  /** The score lies where the picture has room for it: in front of our half; from behind beside the court, or on a narrow screen behind our own line. */
+  private written(l: Live) { if (this.cam.side) l.score.lay(l.f, -2.2, WIDE + 2.4, 2.9, 2.9, PI / 2); else if (this.g.stage.camera.aspect > 1.2) l.score.lay(l.f, -2.6, WIDE + 2.3, 2.7, 3.2, 0); else l.score.lay(l.f, -l.p.half - 1.9, 0, 2.5, 2.1, 0); }
   /** Space and C are the same button, but C makes it soft. */
   private button(input: Game['input']) {
     const m = this.match, now = input.held('Space') ? 'Space' : input.held('KeyC') ? 'KeyC' : '', lag = input.touch ? 0.045 : 0.015;
@@ -431,8 +433,8 @@ export class Volley {
   private get talking() { const P = this.g.player; return !!this.g.locals.figure(this.local) && hypot(P.x - this.local.x, P.z - this.local.z) < 4; }
 
   private bodies(l: Live, dt: number, playing: boolean) {
-    const m = playing ? this.match : l.m, b = m.where(B), t = m.t, live = m.phase === 'rally' || m.phase === 'toss' || m.phase === 'lesson', ready = live ? 1 : 0.35, look = (q: Body) => (playing || l.idle === 'play' ? b : null) && q.rests !== 'gone' ? b : null;
-    for (const q of playing ? [this.me, l.joss, ...l.them] : [l.friend, l.joss, ...l.them]) q.holds = !!q.man && m.holds(q.man);
+    const m = playing ? this.match : l.m, b = m.where(B), t = m.t, ready = waits(m) ? 1 : 0.35, look = (q: Body) => (playing || l.idle === 'play' ? b : null) && q.rests !== 'gone' ? b : null;
+    for (const q of playing ? [this.me, l.joss, ...l.them] : [l.friend, l.joss, ...l.them]) if (q.man) { q.holds = m.holds(q.man); q.calm = eases(m, q.man); } else q.holds = false;
     if (playing) this.me.update(dt, l.f, t, b, ready);
     for (const q of [l.friend, l.joss, ...l.them, ...(l.next ?? []), ...l.rest, ...l.watch]) q.update(dt, l.f, t, look(q), ready);
     // Joss himself is there while he can be talked to.
@@ -440,7 +442,7 @@ export class Volley {
     if (this.near === l && !here) { [this.local.x, this.local.z] = l.f.world(...JOSS_AT(l.p)); this.local.yaw = l.f.yaw(faceOf(l.p)); this.local.folk = joss(l.cold); }
     l.joss.hide(!!real && here && !l.joss.man && !l.joss.goal);
     for (let i = l.watch.length - 1; i >= 0; i--) if (l.watch[i].rests === 'gone') { l.watch[i].leave(); l.watch.splice(i, 1); }
-    for (const c of l.busy) { const e = c.m.where(E); c.b.forEach((q, i) => { const n = c.m.men[i]; Q.x = n.x; Q.z = n.z; q.man = n; q.holds = c.m.holds(n); q.update(dt, off(l.f, c.at), c.m.t, e, c.m.phase === 'rally' ? 1 : 0.4); }); this.inHands(c.m, c.b, e); this.place(c.ball, off(l.f, c.at), this.follow(c.seen, e, c.m, dt), 1.3, null, dt); }
+    for (const c of l.busy) { const e = c.m.where(E); c.b.forEach((q, i) => { const n = c.m.men[i]; Q.x = n.x; Q.z = n.z; q.man = n; q.holds = c.m.holds(n); q.calm = eases(c.m, n); q.update(dt, off(l.f, c.at), c.m.t, e, waits(c.m) ? 1 : 0.35); }); this.inHands(c.m, c.b, e); this.place(c.ball, off(l.f, c.at), this.follow(c.seen, e, c.m, dt), 1.3, null, dt); }
     l.people.update(this.g.stage.camera.position);
   }
   private place(o: THREE.Mesh, f: { world(x: number, z: number): [number, number]; y(x: number, z: number): number; y0: number }, b: P3, big: number, spin: THREE.Vector3 | null, dt: number) {
@@ -501,9 +503,12 @@ export class Volley {
     sound.fire(audio.near(X, Z, 24));
   }
 }
+/** Does everybody stand ready: is the ball in play, or about to be? */
+const waits = (m: Match) => m.phase === 'rally' || m.phase === 'toss' || m.phase === 'lesson' || (m.phase === 'ready' && m.holds(m.serving));
+/** Has this one nothing to do but walk and stand about? Whoever serves walks to the line, and Joss throws the balls of the lesson without hurry. */
+const eases = (m: Match, k: Man) => (m.phase === 'lesson' ? k.id > 0 : !waits(m) || (m.phase === 'ready' && k === m.serving));
 /** Where Joss stands in a break: beside the post on the far side. */
-const JOSS_AT = (p: Place): [number, number] => (p.id === 'field' ? [-1.8, -WIDE - 1.5] : [-1.6, -WIDE - 1.7]), faceOf = (_p: Place) => -PI / 2 + 0.25;
-const TOWEL = (p: Place): [number, number] => { const [x, z, a] = p.bench, c = cos(a), s = sin(a); return [x + 1.2 * c - 1.9 * s, z - 1.2 * s - 1.9 * c]; };
+const JOSS_AT = (p: Place): [number, number] => [-1.7, p.side - 0.1], faceOf = (_p: Place) => -PI / 2 + 0.25;
 const SAYS = [['They were good. Or we were cold. Again?', 'Everybody starts with zero. Again?'], ['The wind did that. Again?', 'My knees say sit down. I say again.'], ['That was a proper row. Again?', 'People stopped to watch. Two, I think.'], ['I will tell this one at home.', 'Nobody here has seen that before. Well, I have.']];
 /** The frame of a net beside the court. */
 const off = (f: Frame, at: [number, number]): Frame => { NEAR.world = (x: number, z: number) => f.world(x + at[0], z + at[1]); NEAR.y = (x: number, z: number) => f.y(x + at[0], z + at[1]); NEAR.y0 = f.y0; NEAR.yaw = (h: number) => f.yaw(h); return NEAR as unknown as Frame; };

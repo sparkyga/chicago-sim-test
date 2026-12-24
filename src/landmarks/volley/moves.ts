@@ -17,7 +17,7 @@ interface Table { t: number[]; v: Float64Array[]; /** Slopes. */ m: Float64Array
 
 const put3 = (o: Float64Array, at: number, v: readonly number[] | undefined) => { if (v) for (let e = 0; e < v.length; e++) o[at + e] = v[e]; };
 /** Which way fingers and palm of a hand look on a solved body. */
-function reads(b: Body, i: 0 | 1): [V, V] { const o = (i ? B.handL : B.handR) * 4, [x, y, z, w] = [b.w[o], b.w[o + 1], b.w[o + 2], b.w[o + 3]], s = i ? -1 : 1; return [[-2 * (x * y - w * z), -(1 - 2 * (x * x + z * z)), -2 * (y * z + w * x)], [-s * 2 * (x * z + w * y), -s * 2 * (y * z - w * x), -s * (1 - 2 * (x * x + y * y))]]; }
+export function reads(b: Body, i: 0 | 1): [V, V] { const o = (i ? B.handL : B.handR) * 4, [x, y, z, w] = [b.w[o], b.w[o + 1], b.w[o + 2], b.w[o + 3]], s = i ? -1 : 1; return [[-2 * (x * y - w * z), -(1 - 2 * (x * x + z * z)), -2 * (y * z + w * x)], [-s * 2 * (x * z + w * y), -s * 2 * (y * z - w * x), -s * (1 - 2 * (x * x + y * y))]]; }
 
 function compile(K: Key[]): Table {
   const v = K.map((k) => {

@@ -62,35 +62,41 @@ export class Body {
   /** Plays as this man. */
   man: Man | null = null;
   /** On the way there, and what to do then. */
-  goal: { x: number; z: number; face: number; v: number; then: 'stand' | 'bench' | 'sand' | 'gone' } | null = null;
+  goal: { x: number; z: number; face: number; v: number; then: 'stand' | 'bench' | 'sand' | 'gone'; /** Places to pass on the way. */ via: [number, number][] } | null = null;
   rests: 'stand' | 'bench' | 'sand' | 'gone' = 'stand';
   size = 1;
   /** Has the ball in his hands, or gets it in a moment. */
   holds = false;
+  /** Between the points: walks and stands like anybody. */
+  calm = false;
+  /** How he walks and stands then: one of the styles in anim/gait.ts. */
+  style = 'plain'; stands = 'plain';
   /** Seconds without anything new to do. */
   idle = 0;
   constructor(private people: People | null, folk: Folk | null, readonly ph = Math.random()) {
     this.A = new Athlete(ph); this.lounge = onSand(ph);
     this.person = people && folk ? people.add({ x: 0, y: 0, z: 0, folk, phase: ph, quick: true, pose: () => this.A.S.p }) : null;
   }
+  /** In the cold they hug themselves while they stand; in the summer some have their hands on the hips. */
+  cool(cold: boolean) { this.style = cold ? 'cold' : 'plain'; this.stands = cold ? 'cold' : this.ph < 0.4 ? 'tired' : 'plain'; return this; }
   put(x: number, z: number, face: number) { this.x = x; this.z = z; this.face = face; this.vx = this.vz = 0; this.A.reset(); return this; }
   dress(f: Folk) { if (this.person) this.person.folk = f; return this; }
   hide(on: boolean) { if (this.person) this.person.hidden = on; }
   act(a: Act | null) { this.A.act = a; }
-  send(x: number, z: number, face: number, then: 'stand' | 'bench' | 'sand' | 'gone' = 'stand', v = 1.55) { this.goal = { x, z, face, v, then }; this.rests = 'stand'; }
+  send(x: number, z: number, face: number, then: 'stand' | 'bench' | 'sand' | 'gone' = 'stand', v = 1.55, via: [number, number][] = []) { this.goal = { x, z, face, v, then, via }; this.rests = 'stand'; }
   leave() { if (this.person && this.people) this.people.remove(this.person); this.person = null; }
 
   /** One frame. `look` is what everybody's eyes are on. */
   update(dt: number, f: Frame, t: number, look: P3 | null, ready: number) {
     const m = this.man, p = this.person;
     if (m) { this.x = m.x; this.z = m.z; this.vx = m.vx; this.vz = m.vz; this.face = m.face; this.rests = 'stand'; this.goal = null; } else if (this.goal) {
-      const g = this.goal, dx = g.x - this.x, dz = g.z - this.z, d = hypot(dx, dz), v = min(g.v, d * 3), k = 1 - exp(-5 * dt);
+      const g = this.goal, on = g.via[0], dx = (on ? on[0] : g.x) - this.x, dz = (on ? on[1] : g.z) - this.z, d = hypot(dx, dz), v = on ? g.v : min(g.v, d * 3), k = 1 - exp(-5 * dt);
       this.vx += ((d ? dx / d : 0) * v - this.vx) * k; this.vz += ((d ? dz / d : 0) * v - this.vz) * k; this.x += this.vx * dt; this.z += this.vz * dt;
-      this.turn(d > 0.35 ? atan2(-dz, dx) : g.face, dt);
-      if (d < 0.08) { this.x = g.x; this.z = g.z; this.vx = this.vz = 0; this.rests = g.then; this.face = g.face; this.goal = null; }
+      this.turn(on || d > 0.35 ? atan2(-dz, dx) : g.face, dt);
+      if (on) { if (d < 0.7) g.via = g.via.slice(1); } else if (d < 0.08) { this.x = g.x; this.z = g.z; this.vx = this.vz = 0; this.rests = g.then; this.face = g.face; this.goal = null; }
     } else { this.vx = this.vz = 0; this.idle += dt; }
     const sits = !m && (this.rests === 'bench' || this.rests === 'sand') && !this.goal;
-    if (!sits || !p) this.A.update(dt, { x: this.x, z: this.z, vx: this.vx, vz: this.vz, face: this.face, doing: m?.doing ?? null, t, look: this.holds && !m?.doing ? null : look, ready: m ? ready * (this.holds ? 0.3 : 1) : 0, holds: this.holds });
+    if (!sits || !p) this.A.update(dt, { x: this.x, z: this.z, vx: this.vx, vz: this.vz, face: this.face, doing: m?.doing ?? null, t, look: this.holds && !m?.doing ? null : look, ready: m ? ready * (this.holds ? 0.3 : 1) : 0, holds: this.holds, calm: !m || this.calm, style: hypot(this.vx, this.vz) > 0.2 || m ? this.style : this.stands });
     if (!p) return;
     const [X, Z] = f.world(this.x, this.z); p.x = X; p.z = Z; p.scale = this.size; p.hidden = this.rests === 'gone' && !m;
     p.y = f.y(this.x, this.z) - 0.02 * (sits ? 0 : 1); p.yaw = f.yaw(this.face);

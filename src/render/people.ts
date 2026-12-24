@@ -233,7 +233,8 @@ export class People {
   private then = 0; private frame = 0;
   private acts = new Map<Person, Actor>(); private idle: Actor[] = [];
 
-  constructor(readonly max: number, private far = 170, private split = 26) {
+  /** `split`: up to there they are detailed and have poses of their own. With `detail` the detailed ones end sooner than the poses, for many people at play. */
+  constructor(readonly max: number, private far = 170, private split = 26, private detail = split) {
     const p = parts();
     this.near = new Batch(Math.min(max, 60), p.near, p.mat, p.depth, true);
     this.plain = new Batch(max, p.far, p.mat, p.depth, true);
@@ -281,7 +282,7 @@ export class People {
         if (p.holds) for (const i of [0, 1] as const) { const o = p.holds[i]; if (!o) continue; if (o.parent !== this.root) this.root.add(o); o.visible = true; a.hold(p, i, o); }
       }
       const slot = a ? a.slot : this.seen(p);
-      if (d < this.split * this.split && near.n < 60 && near.n < this.max) near.put(p, slot); else if (plain.n < this.max) plain.put(p, slot);
+      if (d < this.detail * this.detail && near.n < 60 && near.n < this.max) near.put(p, slot); else if (plain.n < this.max) plain.put(p, slot);
     }
     near.end(); plain.end();
     POOL.send();

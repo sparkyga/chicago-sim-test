@@ -553,7 +553,7 @@ export class Match {
         const m = this.serving, l = this.line(m), there = this.keeper === m && hypot(m.x - l.x, m.z - l.z) < 0.3 && this.men.every((q) => q.busy <= T);
         if (there && m.human) return this.eager ? [max(T, this.got + 0.25), () => { this.eager = false; this.toss(m); }] : never;
         if (there) return [max(T, this.got + 0.35, this.since + 0.4), () => this.toss(m)];
-        return T - this.since > 14 ? [T, () => { m.x = l.x; m.z = l.z; }] : never;
+        return T - this.since > 14 && !m.human ? [T, () => { m.x = l.x; m.z = l.z; }] : never; // the player may take all the time he wants
       }
       case 'toss': {
         const m = this.serving, wait = m.human && this.off === null && this.hold ? 0.04 : 0;
@@ -584,7 +584,7 @@ export class Match {
       if (p.kind === 'hit' && !this.jumped) add(p.at + 0.07 - 0.36, () => this.rise());
     }
     const o = a.over;
-    if (o < Infinity) { const h = a.at(o, Q); if (h.y < NET + R * 0.6 && abs(h.z) < WIDE + 0.7) add(o, () => this.caught()); }
+    if (o < Infinity) { const h = a.at(o, Q); if (h.y < NET + R * 0.6 && abs(h.z) < WIDE + 0.7) add(max(T, o - R / abs(a.vx)), () => this.caught()); }
     add(a.down(R), () => this.bounce());
     return out;
   }
@@ -608,7 +608,7 @@ export class Match {
   private stop(m: Man, d: number, k = 10) { const e = exp(-k * d); m.vx *= e; m.vz *= e; m.x += m.vx * d; m.z += m.vz * d; }
   /** One man for one moment. */
   private lead(m: Man, d: number) {
-    const T = this.t, g = m.doing;
+    const T = this.t, g = m.doing, x0 = m.x, z0 = m.z;
     if (g) {
       const S = SPAN[g.move], t = T - g.at;
       if (g.move === 'pick' && t > 0 && this.wants !== m) { const s = this.wants; g.face += wrap(toward(m.x, m.z, s.x, s.z) - g.face) * (1 - exp(-9 * d)); } // comes up and turns to whoever serves
@@ -617,14 +617,16 @@ export class Match {
         const [x, z] = fwd(g.face, GO[g.move](t)), v = m.human ? this.run : m.skill.run;
         if (t < 0 && T < m.wakes) this.stop(m, d); // has not seen it yet
         else this.to(m, g.x + x, g.z + z, t < 0 ? v * (g.move === 'dig' ? 1.3 : 1.05) : 7, d, t < 0 && g.move !== 'spike' ? 13 : 30);
+        m.x = m.side ? max(0.38, m.x) : min(-0.38, m.x);
         m.face += wrap(g.face - m.face) * (1 - exp(-16 * d)); return;
       } else if (t > S.from) { this.stop(m, d); m.face = g.face; return; }
     }
     if (m.busy > T) { this.stop(m, d); return; }
     if (m.human) this.steer(m, d); else this.play(m, d);
-    this.clampIn(m);
+    this.clampIn(m, x0, z0);
   }
-  private clampIn(m: Man) { const n = 0.4, L = this.half + 2.4, W = WIDE + 2.2; m.x = m.side ? clamp(m.x, n, L) : clamp(m.x, -L, -n); m.z = clamp(m.z, -W, W); }
+  /** Nobody goes under the net, or farther out than this; who comes from farther out walks in. */
+  private clampIn(m: Man, x: number, z: number) { const n = 0.4, out = (edge: number, v: number) => (abs(v) > edge + 0.2 ? abs(v) : edge), L = out(this.half + 2.4, x), W = out(WIDE + 2.2, z); m.x = m.side ? clamp(m.x, n, L) : clamp(m.x, -L, -n); m.z = clamp(m.z, -W, W); }
   /** To the ball in the sand, so that it lies before the feet. */
   private fetch(m: Man, d: number) { const b = this.where(P), l = hypot(b.x - m.x, b.z - m.z) || 1, k = 0.42 / l; this.to(m, b.x - (b.x - m.x) * k, b.z - (b.z - m.z) * k, 4.2, d); this.turn(m, null, d); }
   /** Where the body of a plan has to be now: on the way into its move. */
@@ -681,10 +683,11 @@ export class Match {
       const [x, z] = this.along(p), dist = hypot(x - m.x, z - m.z), left = p.at - T + S.plant[0] * (p.kind === 'hit' ? 0 : 1);
       if (p.kind === 'hit' || dist < 1 || p.move === 'dig') { this.to(m, x, z, clamp(dist / max(0.05, left), 1.4, v), d); this.turn(m, p, d); return; }
     }
+    // Wants to serve: he goes to the line by himself, and the stick already aims.
+    if (this.eager && this.phase === 'ready' && this.keeper === m) { const l = this.line(m); this.to(m, l.x, l.z, 3.2, d); this.turn(m, null, d); return; }
     if (stick > 0.12) { // running; far enough the last step still comes by itself
       const l = max(1, stick), e = 1 - exp(-13 * d);
       m.vx += ((this.pad.x / l) * v - m.vx) * e; m.vz += ((this.pad.z / l) * v - m.vz) * e; m.x += m.vx * d; m.z += m.vz * d;
-      if (this.phase === 'ready' && this.serving === m) m.x = max(m.x, -this.half - 1.4);
       this.turn(m, p, d); return;
     }
     if (p) { this.stop(m, d); this.turn(m, p, d); return; }
@@ -698,7 +701,7 @@ export class Match {
   private caught() {
     const a = this.arc!, t = this.t, b = a.at(t), v = a.speed, by = this.last!;
     this.tell({ what: 'net', ball: b, v });
-    this.arc = new Arc(t, b.x - sign(a.vx) * 0.16, b.y, b.z, -a.vx * 0.04, min(0, a.vy) * 0.25, a.vz * 0.1); this.cradle = null;
+    this.arc = new Arc(t, b.x, b.y, b.z, -a.vx * 0.04, min(0, a.vy) * 0.25, a.vz * 0.1); this.cradle = null;
     this.award((1 - by.side) as 0 | 1, this.then === 'fault' || (by.doing?.move === 'float') ? 'fault' : 'net', by);
   }
   private bounce() {

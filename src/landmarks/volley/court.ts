@@ -24,8 +24,10 @@ export interface Place {
   flood: boolean;
   /** Other nets of this place, which are ours to put up, and those on which other people play: x and z in the frame of the court. */
   nets: [number, number][]; busy: [number, number][];
-  /** A bench beside the court for whoever waits, and which way it faces; the fire in winter. */
+  /** A bench on the other pair's half for whoever waits, and which way it faces; the fire in winter. */
   bench: [number, number, number]; fire: [number, number] | null;
+  /** Along this line on the far side people stand and sit who only watch; and the way in from far away, around other nets, to behind the other pair's line. Whoever leaves goes the same way back, from its last place on. */
+  side: number; way: [number, number][];
   /** How many just watch. */
   watch: number;
   /** What the map says about it. */
@@ -33,11 +35,14 @@ export interface Place {
 }
 /** The frame of every court has +z toward the camera of the game: the lake for the first three, the land at the quiet end. Our own half is at -x. */
 export const PLACES: Place[] = [
-  { id: 'north', name: 'North Avenue Beach', x: 2234.0, z: 707.8, a: 2.612, half: 8, winter: true, flood: false, nets: [], busy: [[0.25, -9.9], [0.2, -20.2]], bench: [11, -3.4, Math.PI], fire: [-4.6, -7.4], watch: 1, look: [2215, 712] },
-  { id: 'oak', name: 'Oak Street Beach', x: 2236, z: 1893, a: 2.6, half: 8, winter: false, flood: true, nets: [[0, -12]], busy: [[0, -12]], bench: [-10.9, -3.4, 0], fire: null, watch: 5, look: [2222, 1912] },
-  { id: 'field', name: 'South Field', x: 1655.3, z: 412.9, a: 1.866, half: 7, winter: false, flood: false, nets: [], busy: [], bench: [2.4, -6.3, -Math.PI / 2], fire: null, watch: 0, look: [1640, 418] },
-  { id: 'quiet', name: 'The quiet end', x: 1814.9, z: 237.5, a: 2.183 + Math.PI, half: 8, winter: false, flood: false, nets: [[0, -11.5], [19.5, 0.5], [19.5, -11]], busy: [], bench: [-10.9, -2.6, 0], fire: null, watch: 0, look: [1838, 222] },
+  { id: 'north', name: 'North Avenue Beach', x: 2234.0, z: 707.8, a: 2.612, half: 8, winter: true, flood: false, nets: [], busy: [[0.25, -9.9], [0.2, -20.2]], bench: [11, -3.4, Math.PI], fire: [-4.6, -7.4], side: -5.05, way: [[30, 6.6], [13.2, 5.6], [12.8, -4.9]], watch: 1, look: [2215, 712] },
+  { id: 'oak', name: 'Oak Street Beach', x: 2236, z: 1893, a: 2.6, half: 8, winter: false, flood: true, nets: [[0, -12]], busy: [[0, -12]], bench: [10.9, -3.4, Math.PI], fire: null, side: -6.5, way: [[29, -5.4], [14, -5.1], [12.6, -5.1]], watch: 5, look: [2222, 1912] },
+  { id: 'field', name: 'South Field', x: 1655.3, z: 412.9, a: 1.866, half: 7, winter: false, flood: false, nets: [], busy: [], bench: [2.4, -6.3, -Math.PI / 2], fire: null, side: -5.5, way: [[27, -8], [9, -6]], watch: 0, look: [1640, 418] },
+  { id: 'quiet', name: 'The quiet end', x: 1814.9, z: 237.5, a: 2.183 + Math.PI, half: 8, winter: false, flood: false, nets: [[0, -11.5], [19.5, 0.5], [19.5, -11]], busy: [], bench: [3.2, -6.5, -Math.PI / 2], fire: null, side: -5.6, way: [[28, -5.25], [11, -5.25]], watch: 0, look: [1838, 222] },
 ];
+
+/** Along the far side on our half: where the friend sits down. */
+export const TOWEL = -4.6;
 
 /** From the frame of a court into the world and back. */
 export class Frame {
@@ -119,8 +124,8 @@ export function dress(g: Game, p: Place, cold: boolean): Yard {
   for (const n of nets) extra.push(n.mesh);
   const [bx, bz, ba] = p.bench, bc = Math.cos(ba), bs = Math.sin(ba);
   bench(B, bx, y(bx, bz), bz, ba); { const [gx, gz] = [bx - 0.1 * bc + 1.65 * bs, bz + 0.1 * bs + 1.65 * bc]; gear(B, gx, y(gx, gz), gz, ba + 1.3, cold); }
-  // Towels where our friends sit down, on the side the sun does not blind them.
-  if (!cold) for (const [x, z, a, c] of [[bx + 1.2 * bc - 1.9 * bs, bz - 1.2 * bs - 1.9 * bc, ba + 0.2, 0xe05a3a], [bx + 1.1 * bc - 3.1 * bs, bz - 1.1 * bs - 3.1 * bc, ba - 0.15, 0x3f8fd0]] as const) {
+  // Two towels: one where the friend sits down who makes room for the player, one beside the bench.
+  if (!cold) for (const [x, z, a, c] of [[TOWEL, p.side + 0.12, 0.06, 0xe05a3a], [bx + 1.1 * bc - 2.6 * bs, bz - 1.1 * bs - 2.6 * bc, ba - 0.15, 0x3f8fd0]] as const) {
     const ca = Math.cos(a), sa = Math.sin(a), q = (u: number, v: number): P3 => { const X = x + u * ca + v * sa, Z = z - u * sa + v * ca; return [X, y(X, Z) + 0.03, Z]; };
     for (let i = 0; i < 5; i++) for (let k = 0; k < 2; k++) facing(D, q(-0.9 + i * 0.36, -0.42 + k * 0.42), q(-0.54 + i * 0.36, -0.42 + k * 0.42), q(-0.54 + i * 0.36, k * 0.42), q(-0.9 + i * 0.36, k * 0.42), [0, 1, 0], i % 2 ? WHITE : c, M.FABRIC);
   }

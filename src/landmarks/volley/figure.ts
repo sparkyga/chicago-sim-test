@@ -1,11 +1,17 @@
+import { clipsReady } from '../../anim/clips';
 import { DOING, drift, Sketch, type Doing as Sketched } from '../../anim/modes';
-import { ANKLE } from '../../anim/solve';
+import { Mover } from '../../anim/mover';
+import { B, Body } from '../../anim/rig';
+import { ANKLE, pose, read } from '../../anim/solve';
 import { SPAN, type V } from './keys';
 import { fwd, type Doing, type P3 } from './match';
-import { ease, mix, play, sole } from './moves';
+import { ease, mix, play, reads, sole } from './moves';
 
 /** A body on the sand between and during its touches. The match says where it stands, how fast it goes and what it does; here it gets legs that stay where they
- *  are put, arms that are ready, and eyes on the ball. Everything is written into a Sketch, which the player's figure and people alike can show. */
+ *  are put, arms that are ready, and eyes on the ball. Everything is written into a Sketch, which the player's figure and people alike can show.
+ *
+ *  While the ball is in play the steps are made here: low, out of bent knees, with quick starts and stops, as sand wants them. Between the points, and for everybody
+ *  who only walks and stands about, it is the walking engine (anim/mover.ts), and one goes over into the other. */
 
 const { sin, cos, min, max, hypot, exp, abs, atan2, PI } = Math;
 const clamp = (v: number, a = 0, b = 1) => min(b, max(a, v)), wrap = (a: number) => atan2(sin(a), cos(a));
@@ -18,6 +24,8 @@ export interface Stage {
   look: P3 | null; ready: number;
   /** Has the ball in both hands, or gets it in a moment. */
   holds?: boolean;
+  /** Nothing is at stake: walks and stands like anybody, in one of the styles of the walking engine. */
+  calm?: boolean; style?: string;
 }
 /** Something to do with the hands while nothing is played: a gesture of modes.ts. */
 export interface Act { f: Sketched; t: number; long: number; /** Also what the legs do. */ whole?: boolean }
@@ -29,7 +37,9 @@ const foot = (): Foot => ({ x: 0, z: 0, turn: 0, k: 1, x0: 0, z0: 0, turn0: 0, x
 export class Athlete {
   /** The pose to show, in the frame of the body: x ahead, z to its right. */
   readonly S = new Sketch();
-  private L = new Sketch(); private M = new Sketch();
+  private L = new Sketch(); private M = new Sketch(); private W = new Sketch();
+  /** The walking engine, its share, and whether a move has had the body since. */
+  private mover: Mover | null = null; private calm = 0; private moved = false; private fast = false;
   private feet: [Foot, Foot] = [foot(), foot()];
   private fresh = true; private side = 0; private phase = Math.random(); private clock = Math.random() * 40;
   /** Leaning and turning with a delay. */
@@ -53,17 +63,19 @@ export class Athlete {
     this.clock += dt;
     // The move, and how much of the body belongs to it.
     const d = q.doing, m = d ? this.timing(d, q.t) : null, w = m ? m.w : 0;
-    this.walk(dt, q, w);
+    if (this.calm < 1) this.walk(dt, q, w);
     this.settle(dt, q);
+    this.stroll(dt, q, w);
+    this.carry(dt, q);
     if (this.act) this.gesture(dt);
-    if (!d || !m || w <= 0) { this.copy(S, this.L); this.hold(dt, q); this.watch(dt, q, S, 0); return S; }
+    if (!d || !m || w <= 0) { this.copy(S, this.L); if (this.calm > 0.98) this.adopt(q); this.hold(dt, q); this.watch(dt, q, S, 0); return S; }
     const b = d.ball, h = d.face, z = b.z - q.z, x = b.x - q.x, ahead = cos(h) * x - sin(h) * z, right = sin(h) * x + cos(h) * z, v = hypot(q.vx, q.vz);
     play(this.M, { move: d.move, t: m.t, ball: [ahead, b.y, right] as V, lift: d.lift, left: this.left });
     this.turnBy(this.M, wrap(h - q.face));
     // Somebody who still runs when he takes the ball does it with the trunk and the arms, and the legs run on.
     const on = d.move === 'bump' || d.move === 'push' || d.move === 'set' || d.move === 'highfive' ? 1 - ease(0.5, 1.6, v) : 1;
     this.copy(S, this.L); mixIn(S, this.M, w, 0.05, on);
-    if (w * on > 0.98) this.adopt(q);
+    if (w * on > 0.98 || this.calm > 0.98) this.adopt(q);
     this.hold(dt, q);
     this.watch(dt, q, S, w);
     return S;
@@ -78,7 +90,10 @@ export class Athlete {
   }
 
   private begin(q: Stage) {
-    this.fresh = false; this.pvx = this.pvz = 0;
+    this.fresh = false; this.pvx = this.pvz = 0; this.hug = q.holds ? 1 : 0;
+    // Whoever appears strolling does so at once.
+    this.mover = null; this.moved = false; this.calm = 0;
+    if (q.calm && clipsReady()) { this.calm = 1; this.mover = this.walker(); this.S.rest(); }
     for (const i of [0, 1] as const) { const [x, z] = this.rest(q, i, 0); Object.assign(this.feet[i], { x, z, turn: q.face, k: 1, since: 1 }); }
   }
   /** Where a foot stands when nobody moves: a little apart, the left one ahead. */
@@ -150,13 +165,40 @@ export class Athlete {
       const R = [mix(0.06, 0.36, c) + sway2, mix(0.87, 0.83, c) + 0.01 * breath, s * mix(0.265, 0.215, c)], N = [0.13 + 0.25 * sw, 1.03 + 0.1 * sw, s * (0.265 - 0.05 * max(0, sw))];
       S.hand(i, mix(R[0], N[0], run), mix(R[1], N[1], run), mix(R[2], N[2], run)); S.bend(i, mix(mix(-0.5, -0.8, c), -0.9, run), mix(mix(-0.8, -0.35, c), -0.35, run), s * mix(mix(0.45, 0.6, c), 0.35, run)); p.grip[i] = mix(0.22, 0.55, run);
     }
-    // The ball before the belly, a hand on either side.
+  }
+  /** The ball before the belly, a hand on either side. */
+  private carry(dt: number, q: Stage) {
+    const S = this.L, p = S.p;
     this.hug += ((q.holds ? 1 : 0) - this.hug) * (1 - exp(-13 * dt));
     if (this.hug > 0.01) for (const i of [0, 1] as const) {
       const s = i ? -1 : 1, h = p.hands[i], k = this.hug; S.hand(i, mix(h[0], 0.32, k), mix(h[1], 1.0, k), mix(h[2], s * 0.15, k)); p.grip[i] = mix(p.grip[i], 0.16, k);
-      if (k > 0.5) S.tips(i, 0.95, 0.25, -s * 0.05).palm(i, 0, 0.1, -s);
+      S.bend(i, -0.6, -0.6, s * 0.5); if (k > 0.5) S.tips(i, 0.95, 0.25, -s * 0.05).palm(i, 0, 0.1, -s);
     }
   }
+  /** Between the points legs, trunk and arms are those of the walking engine. It starts from the pose that is shown, so that no foot jumps. */
+  private stroll(dt: number, q: Stage, busy: number) {
+    // In a rally it only takes over in a run straight ahead; how to get going and how to stop in sand is done here.
+    const v = hypot(q.vx, q.vz), [fx, fz] = fwd(q.face, 1), ahead = fx * q.vx + fz * q.vz;
+    this.fast = ahead > (this.fast ? 2.5 : 3.1) && ahead > 0.85 * v;
+    const on = (!!q.calm || this.fast) && clipsReady();
+    if (!on && this.calm <= 0) return;
+    const M = (this.mover ??= this.walker()), g = M.go;
+    g.x = q.x; g.y = 0; g.z = q.z; g.yaw = q.face - PI / 2; g.vx = q.vx; g.vy = 0; g.vz = q.vz; g.ground = true; g.style = q.style ?? 'plain';
+    if (busy > 0.98) this.moved = true;
+    else if (this.moved || this.calm <= 0) { this.moved = false; pose(NOW, this.S.p); M.adopt(NOW); }
+    M.update(dt);
+    this.calm = clamp(this.calm + (on ? dt / (q.calm ? 0.35 : 0.22) : -dt / 0.2));
+    written(this.W, M.body);
+    mixIn(this.L, this.W, ease(0, 1, this.calm), 0, 1);
+  }
+  private walker() {
+    const M = new Mover(Math.floor(this.ph * 1e6) + 1);
+    // One frame ahead first: the engine knows no gait yet if it has to begin backwards with a foot in the air, and stumbles over that.
+    M.go.vz = -1; M.update(1 / 60); M.go.vz = 0; M.reset();
+    M.onstep = (_f, k, x, z) => { if (this.calm > 0.5) this.onstep?.(x, z, 0.5 * k); };
+    return M;
+  }
+
   /** One foot as the solver wants it: on the ground it rolls over its ball before it leaves, in the air the heel comes up behind. */
   private leg(S: Sketch, q: Stage, i: 0 | 1, at: [number, number], v: number) {
     const f = this.feet[i], turn = wrap(f.turn - q.face), run = clamp((v - 1.5) / 2.2);
@@ -190,14 +232,22 @@ export class Athlete {
     mixIn(S, M, w, 0, 1);
   }
 
-  /** While a move has the whole body, the feet are where it puts them; afterwards they go on from there. */
-  private adopt(q: Stage) { for (const i of [0, 1] as const) { const f = this.S.p.feet[i], [x, z] = fwd(q.face, f[0] + 0.057, f[2]), g = this.feet[i]; g.x = q.x + x; g.z = q.z + z; g.turn = q.face + (i ? 1 : -1) * (this.S.p.out[i] + 0.1); g.k = 1; g.since = 1; } this.phase = 0.6; }
+  /** While a move or the walking engine has the whole body, the feet are where it puts them; afterwards they go on from there: one in the air is on its way to its next place. */
+  private adopt(q: Stage) {
+    const p = this.S.p, v = hypot(q.vx, q.vz), beat = mix(0.35, 0.235, clamp(v / 4)), air = 2 * beat * (1 - this.duty(v)), high = [0, 1].map((i) => { const e = -p.toe[i]; return p.feet[i][1] - 0.115 * sin(e) - 0.045 * cos(e); });
+    for (const i of [0, 1] as const) {
+      const f = p.feet[i], g = this.feet[i], [x, z] = fwd(q.face, f[0] + 0.057, f[2]);
+      g.x = q.x + x; g.z = q.z + z; g.turn = q.face + (i ? 1 : -1) * (p.out[i] + 0.1); g.k = 1; g.since = 1;
+      if (v > 0.6 && high[i] > 0.05) { this.lift(q, g, i, v, beat, air * (high[i] > high[1 - i] ? 0.62 : 0.9)); if (high[i] > high[1 - i]) this.side = i; }
+    }
+    this.phase = 0.6;
+  }
 
-  /** A foot that carries does not slide: it stays where it came down until the pose lifts it, or until it is too far away; then it takes a small step. */
+  /** A foot that carries does not slide: its ball stays where it came down until the pose lifts it, or until it is too far away; then it takes a small step. */
   private hold(dt: number, q: Stage) {
     const p = this.S.p;
     for (const i of [0, 1] as const) {
-      const f = p.feet[i], K = this.keep[i], e = -p.toe[i], ball = f[1] - 0.115 * sin(e) - 0.045 * cos(e), [wx, wz] = fwd(q.face, f[0], f[2]), X = q.x + wx, Z = q.z + wz, lies = p.hip[1] < 0.5;
+      const f = p.feet[i], K = this.keep[i], e = -p.toe[i], ball = f[1] - 0.115 * sin(e) - 0.045 * cos(e), l = 0.115 * cos(e) - 0.045 * sin(e), turn = (i ? 1 : -1) * (p.out[i] + 0.1), [wx, wz] = fwd(q.face, f[0] + l * cos(turn), f[2] - l * sin(turn)), X = q.x + wx, Z = q.z + wz, lies = p.hip[1] < 0.5;
       if (K.step > 0) { const u = 1 - K.step / 0.17; K.step = max(0, K.step - dt); const k = exp(-dt * 16); K.x *= k; K.z *= k; f[1] += 0.05 * sin(clamp(u) * PI); K.down = false; }
       else if (ball < 0.036 && !lies) {
         if (!K.down) { K.down = true; K.X = X + K.x; K.Z = Z + K.z; }
@@ -218,6 +268,27 @@ export class Athlete {
   private copy(a: Sketch, b: Sketch) { a.rest(); mixIn(a, b, 1, 0, 1); }
   /** Where the hands of the body are, for what it holds: ahead, up, right. */
   hand(i: 0 | 1) { return this.S.p.hands[i]; }
+}
+
+const NOW = new Body(), AX = [0, 0, 0], RT = [0, 0, 0];
+/** An axis of a solved bone. */
+const axis = (b: Body, i: number, x: number, y: number, z: number, o: number[]) => { const k = i * 4, [X, Y, Z, W] = [b.w[k], b.w[k + 1], b.w[k + 2], b.w[k + 3]], tx = 2 * (Y * z - Z * y), ty = 2 * (Z * x - X * z), tz = 2 * (X * y - Y * x); o[0] = x + W * tx + Y * tz - Z * ty; o[1] = y + W * ty + Z * tx - X * tz; o[2] = z + W * tz + X * ty - Y * tx; return o; };
+/** A solved body as a sketch, so that it can be mixed with everything else: turns of hips, back and chest, feet, elbows and hands. */
+function written(S: Sketch, b: Body) {
+  const p = S.rest().p; read(b, p);
+  const bow = (i: number): [number, number, number] => { axis(b, i, 0, 1, 0, AX); axis(b, i, 0, 0, 1, RT); return [atan2(RT[0], RT[2]), Math.asin(clamp(AX[0], -1, 1)), atan2(AX[2], AX[1])]; }, H = bow(B.hips), P = bow(B.spine), C = bow(B.chest), tw = p.twist, a = p.lean, h = a < 0 ? 0.3 : 0.5, k = a < 0 ? 0.62 : 0.74;
+  // The same shares of the trunk as `trunk` in anim/solve.ts gives them, the other way round.
+  p.hips[0] = H[0] - tw * 0.42; p.hips[1] = H[1] - a * h; p.hips[2] = H[2];
+  p.spine[0] = P[0] - tw * 0.68 - p.hips[0]; p.spine[1] = P[1] - a * k - p.hips[1] * 0.5; p.spine[2] = P[2] - p.hips[2] * 0.15;
+  p.chest[0] = -p.spine[0]; p.chest[1] = -p.spine[1]; p.chest[2] = C[2] - p.spine[2];
+  for (const i of [0, 1] as const) {
+    // The turn of a foot from its side axis: the heel of a runner comes up so far that the toes point backwards.
+    const o = i ? B.footL : B.footR; axis(b, o, 1, 0, 0, AX); axis(b, o, 0, 0, 1, RT); const turn = atan2(RT[0], RT[2]); p.out[i] = (i ? turn : -turn) - 0.1; p.toe[i] = atan2(AX[1], AX[0] * cos(turn) - AX[2] * sin(turn));
+    const u = (i ? B.upperL : B.upperR) * 3, e = (i ? B.foreL : B.foreR) * 3, w = (i ? B.handL : B.handR) * 3, n = p.hands[i], [tips, palm] = reads(b, i);
+    S.bend(i, b.p[e] - (b.p[u] + b.p[w]) / 2, b.p[e + 1] - (b.p[u + 1] + b.p[w + 1]) / 2, b.p[e + 2] - (b.p[u + 2] + b.p[w + 2]) / 2);
+    for (let c = 0; c < 3; c++) n[c] += tips[c] * 0.029 + palm[c] * 0.017;
+    S.tips(i, tips[0], tips[1], tips[2]).palm(i, palm[0], palm[1], palm[2]);
+  }
 }
 
 /** Part of the way from one sketch to another, written into the first. Feet that move are lifted a little. `legs` is the share of the legs in it. */
