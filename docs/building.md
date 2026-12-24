@@ -80,6 +80,12 @@ HUNG=1 node tests/sim/run.mjs houses && .venv/bin/python -I pipeline/build_house
 - `round` is for buildings that stand free. Every wall then has the windows and the cornice of the front. Public buildings without neighbors have it by rule, and schools get rows of classroom windows.
 - `win: 'class'` exists for kind `civic` only.
 - What a page cannot say, such as a tower, a portal, a name over the door or a fence, is built in `src/landmarks/hoods/` with the parts of `exteriors/kit.ts`, on top of the walls that the page gives. Then the page says `made: true`, and the rules leave these walls flat. (`src/world/hung.ts` is the older list for the same purpose. A page counts for its buildings too.)
+- Ready-made portals, steeples, school and park signs, fences, playgrounds, field houses and more: [parts.md](parts.md), one call each.
+- Before you draw a house, look for its place in `src/world/book/*.ts` and `src/landmarks/hoods/*.ts`. A house can have one page, and two hand-made fronts on one wall flicker.
+- Places need names (ids) that are unique in the whole city. Two with the same name throw each other out in every frame: holes in the street, and jumps that take ten seconds. Every part has a prefix, such as `gc-` or `ss:`. The suite `fronts` names doubles.
+- A page can move the front door. `papers` looks doors up, so run it too, and `free` after anything solid.
+- What a page says in `what` is for readers of the code. The build leaves it out (`vite.config.ts`).
+- Wood or brick of ordinary homes comes from the records of the county: `pipeline/homes.py` fetches them into `pipeline/homes.json`, `build_houses.py` uses them.
 - The suite `book` checks that every page finds its house and that its storeys have a height people can live with.
 
 ## A module
