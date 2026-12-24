@@ -5,6 +5,7 @@ import { C as CLASS } from '../../world/classes';
 import { person } from './figures';
 import { box, SERIF, write, type Kit, type Place } from './kit';
 import { endgame, slab } from './monuments';
+import { lectern } from './outdoors';
 
 const G = M.GLOSS, PI = Math.PI;
 type P2 = [number, number];
@@ -144,7 +145,7 @@ export function lincoln(k: Kit) {
   }
   // Clipped yews behind the bench, and a board at the steps.
   for (let i = 1; i < 12; i++) { const a = PI * (0.62 + (0.76 * i) / 12), x = x0 + Math.cos(a) * (R + 1.75), z = Math.sin(a) * (R + 1.75), y = p.under(x, z); D.ball(x, y + 0.42, z, 0.78, 0.62, 0.78, 8, i % 2 ? 0x3f6b35 : 0x4a7a3b, M.FOLIAGE, -0.7, 1); p.post(x, z, 0.6, y - 0.2, y + 0.9); }
-  { const x = 8.9, z = -3.4, y = p.under(x, z); D.box(x, y + 0.45, z, 0.08, 1.0, 0.08, 0x39423d); p.post(x, z, 0.1, y - 0.2, y + 1); D.box(x - 0.02, y + 0.99, z, 0.1, 0.05, 0.9, 0x39423d); p.board(1.0, 0.56, (c, w, h) => { box(c, 0, 0, w, h, '#2f3b36'); write(c, 'ABRAHAM LINCOLN', w / 2, h * 0.25, w * 0.84, h * 0.18, '#e8dfc6', { font: SERIF, weight: 700 }); ['He has just stood up to speak.', 'That was in 1887.'].forEach((t, i) => write(c, t, w / 2, h * (0.55 + i * 0.22), w * 0.84, h * 0.14, '#e8dfc6', { font: SERIF, weight: 400 })); }, x + 0.03, y + 1.05, z, { lean: 0.75, px: 260 }); }
+  lectern(p, 8.9, p.under(8.9, -3.4), -3.4, 0, 'ABRAHAM LINCOLN', ['He has just stood up to speak.', 'That was in 1887.']);
 }
 
 const squares = (c: CanvasRenderingContext2D, W: number, H: number) => { box(c, 0, 0, W, H, '#c9c2b3'); const s = W / 10; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) box(c, s * (i + 1), s * (j + 1), s, s, (i + j) % 2 ? '#3f3c38' : '#e9e4d8'); };
@@ -216,5 +217,5 @@ export function chess(k: Kit) {
     }
     p.block([[X - 0.5, z - 0.5], [X + 0.5, z - 0.5], [X + 0.5, z + 0.5], [X - 0.5, z + 0.5]], -0.5, 3);
   }
-  tables(k, p);
+  tables(k, p); lectern(p, 7, p.under(7, -14.2), -14.2, 0, 'CHESS PAVILION, 1957', ['Paid for by a man who made', 'electric organs and liked chess.']);
 }

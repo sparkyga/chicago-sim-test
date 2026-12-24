@@ -1,7 +1,7 @@
 import { M } from '../../game/art';
 import type { Builder } from '../../game/builder';
 import { dice } from '../shows/kit';
-import type { Place } from './kit';
+import { box, SERIF, write, type Place } from './kit';
 
 /** Things that stand around outside: palms in boxes, pots of flowers, tables, racks for bikes. All take the frame of a place, heights included. */
 type P3 = [number, number, number];
@@ -77,4 +77,11 @@ export function bicycle(p: Place, x: number, y: number, z: number, a: number, co
 /** Bench of planks without a back, `l` metres long along the turn `a`. */
 export function plankBench(p: Place, x: number, z: number, a: number, l: number, color = 0x9a7f5b, legs = 0x4a6f6a) {
   const y = p.under(x, z), D = p.draw; p.frame(x, y, z, a); for (const s of [0.11, -0.11]) D.box(0, 0.45, s, l, 0.05, 0.19, color, M.BOARDS); for (const u of [-l * 0.38, l * 0.38]) D.box(u, 0.2, 0, 0.1, 0.46, 0.34, legs); p.bump(-l / 2, l / 2, -0.21, 0.21, -0.2, 0.47); p.frame();
+}
+
+/** Slanted board on a post, read by somebody who stands on the side `a` points to: a title, and a sentence in one or two lines. */
+export function lectern(p: Place, x: number, y: number, z: number, a: number, title: string, lines: string[]) {
+  const D = p.draw, W = 1.06, H = 0.6, t = 0.75, e = Math.sin(t), c = Math.cos(t), q = (u: number, v: number) => [-e * u * (H / 2 + 0.03) - c * 0.02, 1.06 + c * u * (H / 2 + 0.03) - e * 0.02, v * (W / 2 + 0.03)];
+  p.frame(x, y, z, a); D.box(-0.03, 0.48, 0, 0.08, 1.06, 0.08, 0x39423d); D.quad(q(-1, 1), q(-1, -1), q(1, -1), q(1, 1), 0x39423d); p.frame(); p.post(x, z, 0.12, y - 0.2, y + 1.1);
+  p.board(W, H, (k, w, h) => { box(k, 0, 0, w, h, '#2f3b36'); write(k, title, w / 2, h * 0.24, w * 0.86, h * 0.17, '#e8dfc6', { font: SERIF, weight: 700 }); let size = h * 0.17; k.font = `400 ${size}px ${SERIF}`; size *= Math.min(1, (w * 0.86) / Math.max(...lines.map((l) => k.measureText(l).width))); lines.forEach((l, i) => write(k, l, w / 2, h * ((lines.length > 1 ? 0.55 : 0.64) + i * 0.21), w, h * 0.3, '#e8dfc6', { font: SERIF, weight: 400, size })); }, x, y + 1.06, z, { a, lean: t, px: 260 });
 }
