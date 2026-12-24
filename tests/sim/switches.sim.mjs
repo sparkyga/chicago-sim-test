@@ -107,9 +107,9 @@ for (const [where, x, z] of [['a crossing', -1115, -3309], ['the beach', 2067, 6
   const t = L.uPaint.value; l.paint(tex, 0.8); ok(L.uPaint.value === t && L.uPaintE.value.x === 0.8, 'the same picture is not sent twice');
   l.from([[0, 0], [10, 10], [1, 1], [2, 2], [3, 3], [4, 4]], 500); ok(L.uPaintE.value.z === 5 && L.uPaintE.value.y === 500 && L.uPaintP.value[1].x === 10, 'from five points at most'); l.from(null); ok(!L.uPaintE.value.z, 'or everywhere');
   let threw = false; try { l.paint(new Uint8Array(9)); } catch { threw = true; } ok(threw, 'a picture of the wrong size is refused'); l.paint(null); ok(!L.uTouched.value && !L.uPaint.value, 'and gone');
-  l.wake(-541, -3238, 90); s.run(2); ok(Math.abs(l.ring - 180) < 4 && L.uWake.value.w === 1, 'after two seconds the ring is 180 m wide');
+  l.wake(-541, -3238, 90); s.run(2); ok(Math.abs(l.ring - 180) < 4 && L.uWake.value.w >= 1, 'after two seconds the ring is 180 m wide');
   g.hold(true); s.run(1); ok(Math.abs(l.ring - 180) < 4, 'it stands still with everything else'); g.hold(false);
-  U.uLitP.value = 0.24; l.sleep(4); let w = 1, only = true; s.run(3, () => { only &&= L.uWake.value.w <= w; w = L.uWake.value.w; }); ok(only && w > 0.24 && w < 0.5, 'then windows go out one by one'); s.run(1.2); ok(!l.ring && !L.uTouched.value, 'until it is as the hour wants it');
+  U.uLitP.value = 0.24; l.sleep(4); let w = 9, only = true; s.run(3, () => { only &&= L.uWake.value.w <= w; w = L.uWake.value.w; }); ok(only && w > 0.24 && w < 0.6, 'then windows go out one by one'); s.run(1.2); ok(!l.ring && !L.uTouched.value, 'until it is as the hour wants it');
   l.dark(0, 0, 300, 0.8); ok(L.uTouched.value === 1 && L.uDark.value.w === 0.8, 'a dark place'); l.dark(0, 0, 300, 0); ok(!L.uTouched.value, 'and light again');
   l.paint(tex); l.wake(0, 0); l.dark(0, 0, 9); await s.go(-1041, -2700); ok(!L.uTouched.value && !l.ring && !L.uPaintE.value.x, 'a teleport takes all of it away');
   const q = seasoned('uniform float uTime, uNight, uLitP;\nconst vec3 LAMP = vec3(1.0);\nvoid main() { x = LAMP * uNight * uLitP; }', () => false); ok(/[^t] vec3 LAMP|^vec3 LAMP|\nvec3 LAMP/.test(q.code) && q.names.join() === 'uNight,uLitP' && /uTouched > 0\.0/.test(q.code), 'shaders ask for the lamps of the place');

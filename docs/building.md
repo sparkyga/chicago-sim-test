@@ -139,6 +139,14 @@ A closed interior needs a `Room`: `{ x, z, a, hx, hz, y0, y1, color, level, keep
 - Mini golf can stand anywhere: `rounds(g, kit).add({ id, site, holes, … })` in `src/landmarks/lawn/golf.ts` gives tees, putter, the line on the felt, a look at each hole, card and stars; holes are made like those in `artgolf.ts` or `deckgolf.ts`. A full swing with any club: `pins(g, kit, stand)` in `pins.ts` is the whole game from any tee at any flags, `teeOf(g, kit)` only the swing with its camera.
 - `g.fx.burst(...)`, `g.fx.add(...)` for particles. `audio.play(name, level)`, `audio.loop(name, level)`, `audio.tone(...)`, `audio.hiss(...)`; multiply by `audio.near(x, z, range)` for sounds that belong to a place. Set a loop in every frame in which it should be heard: one that nobody has set for a quarter of a second fades out.
 - Time and weather: `g.stage.conditions` (time, cloud, rain, snow, wind, wet), `U.uNight.value` from 0 to 1, `g.live.data.cubs`.
+- Switches for shows, one owner at a time. A teleport takes all of them back; whoever turns one also turns it back in `cancel`. In the debug view (`F3`) `[ ] \ ; ' /` try them anywhere; the names are in `src/game/{spell,patch,lamps}.ts`.
+  - Another hour, weather or season: `g.spell.cast({ id, hour, weather, season }, { seconds, fade })`, `g.spell.end(id, fade)`. Everything that asks `g.stage.conditions` sees it. `land: false` changes the sky only. `N`, a change in the settings and a race end it.
+  - `g.truth` is the same without a spell: for opening hours, bells and whatever goes into the save.
+  - A round patch of July or January: `g.patch.set({ x, z, r, to: 'summer' })`, every frame if you like, up to 120 m; `g.patch.clear(4)`; `g.patch.at(x, z)` from 0 to 1. Code asks `snowAt(x, z)` and `wetAt(x, z)` from `materials.ts`, not `U.uSnow`.
+  - Shaders made with `lambert` need nothing for that: `uSnow`, `uWet`, `uLeaf`, `uDay`, `uPal[k]` and the like already are those of the spot. In `vBegin` they are those of the corner; call `seasonNow(p)` first if a whole plant or tree should decide at one place `p`.
+  - Everything stands still: `g.hold(true)`, `g.hold(false)`. The player, their vehicle, the running act and the prompts go on. False comes back in a race, a small game and on a train. What must go on says so: `g.each.push(always((dt) => …))`, a site with `always: true`. Move things by `dt` or `U.uTime`, never by `performance.now()`.
+  - Street lamps of another color: `g.lamps.paint(tex, k)`, a `Uint8Array` of 832 by 832 points of 8 m (0 as always, 1 white, 2 light blue, 3 red), `g.lamps.from([[x, z]], reach)` to let it run outward.
+  - Windows: `g.lamps.wake(x, z, speed)` lights every one behind a ring, `g.lamps.sleep(seconds)` puts them out one by one. `g.lamps.dark(x, z, r, k)` dims lamps and windows, `g.lamps.off()` ends it all. `LAMP` in a shader is the color of the street lamps at that spot; for a lamp on a house write its color out.
 - `g.each.push((dt) => …)` runs every frame, everywhere, also behind the start screen and while loading. Return early when the player is far away.
 
 ### Ball games
@@ -487,6 +495,8 @@ node tests/sim/run.mjs pins people
 ```bash
 node tests/tools/sketch.mjs /tmp/out.png --holes --cols 3 look:-590,10,-3010,-545,16,-3075 me:2067,655,-2.95,0
 ```
+
+`tests/tools/same.cjs` compares twelve pictures of two versions pixel by pixel, for changes to shaders that must not show. It needs two servers, one on a checkout of the older version. From the air a few hundred pixels differ even between two runs of the same version.
 
 `tests/tools/cost.mjs` counts what a view costs, also without a browser: triangles and draw calls, with `--by` for each material, with `--near 320` as on a phone. Compare a few views before and after a change to anything that is drawn everywhere.
 
