@@ -74,8 +74,8 @@ export class Afloat {
       const h = this.at;
       this.from(b, B.chest, o[2], 0.17 + o[1], z * (0.19 + o[3]), this.pole);
       h[0] = mix(0.33 + 0.05 * cos(w), this.pole[0], k); h[1] = mix(1.1 + 0.035 * sin(2 * w), this.pole[1], k); h[2] = mix(z * (0.36 + 0.15 * sin(w)), this.pole[2], k);
-      this.from(b, B.chest, -1, 0.12, z * 0.75, this.pole, true);
-      this.pole[0] = mix(-0.7, this.pole[0], k); this.pole[1] = mix(-0.7, this.pole[1], k); this.pole[2] = mix(z, this.pole[2], k);
+      // Elbows: down and out, or up and out over the water. Seen from the chest that is not far apart.
+      this.from(b, B.chest, mix(-0.65, -1, k), mix(-0.8, 0.12, k), z * mix(0.8, 0.75, k), this.pole, true);
       A.bend = this.pole; A.palm = null; A.tips = null; A.grip = 0; A.bar = null; A.up = 0.05 * k; A.fore = 0;
       if (k < 0.5) { this.bar[0] = 0.1; this.bar[1] = -1; this.bar[2] = z * 0.35 * cos(w); A.palm = this.bar; }
       reach(b, i, A);

@@ -120,7 +120,7 @@ export class Avatar {
       this.track(dt, extra);
       const kind = gait === 'air' ? 'stand' : gait, landed = kind === 'stand' && this.doing === 'fly';
       // The engine takes over the body in whatever pose it is; into the water and into the air it is faded.
-      if (kind !== this.doing) { if (kind === 'stand') { if (this.doing && this.doing !== 'swim') { this.mover.adopt(b); this.fade = 1; } else { this.mover.reset(); if (this.doing) this.change(0.4); } this.doing = kind; } else { this.turnTo(kind); this.float.reset(); } }
+      if (kind !== this.doing) { if (kind === 'stand') { if (this.doing && this.doing !== 'swim') { this.mover.adopt(b); this.fade = 1; } else { this.mover.reset(); if (this.doing) this.change(0.4); } this.doing = kind; } else { this.turnTo(kind); if (kind === 'swim') this.over = 0.35; this.float.reset(); } }
       this.free(); void speed;
       if (kind === 'stand') this.walk(dt, gait === 'air', extra, landed);
       else {
@@ -159,9 +159,9 @@ export class Avatar {
     const m = this.mover, g = m.go, l = this.carrying;
     g.x = this.X; g.y = this.Y; g.z = this.Z; g.yaw = this.yaw; g.vx = this.vx; g.vz = this.vz; g.vy = extra.vy ?? 0; g.style = extra.style ?? 'plain'; g.floor = this.base ? null : this.terrain;
     const at = l && !Array.isArray(l) ? l.hands : l;
-    g.hands[1] = at?.[1] ? 1 : 0; g.hands[0] = at?.[0] ? 1 : this.held ? 0.55 : 0;
+    const e = 1 - exp(-13 * dt); g.hands[1] += ((at?.[1] ? 1 : 0) - g.hands[1]) * e; g.hands[0] += ((at?.[0] ? 1 : this.held ? 0.55 : 0) - g.hands[0]) * e;
     if (extra.look === undefined && extra.face === undefined) g.look = null; else { g.look = this.sight; this.sight.pitch = -(extra.look ?? 0); this.sight.yaw = extra.face ?? 0; }
-    if (landed) { g.ground = false; g.vy = min(-1.5, this.vyWas); m.update(1e-4); g.vy = 0; } // down from the air with the jetpack: knees give in
+    if (landed) { g.ground = false; g.vy = min(-1.5, this.vyWas); m.update(1e-4); g.vy = 0; this.change(0.2); } // down from the air with the jetpack: knees give in
     this.vyWas = g.vy; g.ground = !air;
     m.update(dt);
     this.body.copy(m.body);
@@ -238,14 +238,14 @@ export class Avatar {
   /** Change the pose for this frame, on top of whatever the body is doing: hands, elbows, how it leans and turns, how low it is. Only what `f` changes counts. */
   adjust(f: (p: Pose) => void) {
     const b = this.body, p = this.now, o = this.asked;
-    if (this.mixed && this.fade >= 1) { b.copy(this.mover.body); this.mixed = false; } // the way back is only for hands that nobody guides any more
+    if (this.mixed) { b.copy(this.mover.body); if (this.fade < 1) between(this.was, b, b, this.fade * this.fade * (3 - 2 * this.fade)); this.mixed = false; } // the way back is only for hands that nobody guides any more
     p.hands = [[0, 0, 0], [0, 0, 0]]; p.feet = [[0, 0, 0], [0, 0, 0]]; p.hip = [0, 0, 0]; this.free();
     read(b, p);
     o.lean = p.lean; o.twist = p.twist!; o.look = p.look!; o.face = p.face!;
     for (let i = 0; i < 3; i++) { o.hip[i] = p.hip[i]; for (const k of [0, 1]) { o.hands[k][i] = p.hands[k][i]; o.feet[k][i] = p.feet[k][i]; } }
     f(p);
     this.grown = min(1, this.grown + (2 * this.step) / 0.12); // some of it has just been taken away in `walk`
-    const on = this.grown * this.grown * (3 - 2 * this.grown);
+    const on = this.grown * this.grown * (3 - 2 * this.grown) * (this.fade < 1 ? this.fade : 1);
     const bow = (p.lean - o.lean) * on, turn = (p.twist! - o.twist) * on, down = (p.look! - o.look) * on, left = (p.face! - o.face) * on, off = (a: V3, c: V3) => abs(a[0] - c[0]) + abs(a[1] - c[1]) + abs(a[2] - c[2]) > 1e-4, moved = off(p.hip, o.hip), feet = off(p.feet[0], o.feet[0]) || off(p.feet[1], o.feet[1]);
     if (moved || feet || abs(bow) + abs(turn) + abs(down) + abs(left) > 1e-4) {
       for (const i of [0, 1]) FEET[i].set(b.w.subarray((i ? B.footL : B.footR) * 4, (i ? B.footL : B.footR) * 4 + 4));

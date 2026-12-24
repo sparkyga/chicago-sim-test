@@ -176,7 +176,9 @@ class Actor {
       }
       this.does = does; this.time = 0;
       // The engine takes them over in whatever pose they are; whoever comes near walking goes on at the same part of the stride.
-      if (roams) { const M = (this.mover ??= new Mover(Math.floor(p.phase * 1e6) + 1)); if (first) { M.reset(); M.phase = (p.phase + p.stride) % 1; } else M.adopt(this.was); this.acts = ''; }
+      if (roams) { const M = (this.mover ??= new Mover(Math.floor(p.phase * 1e6) + 1)); if (first) { M.reset(); M.phase = (p.phase + p.stride) % 1; } else M.adopt(this.was); this.acts = '';
+        if (!first && Math.max(this.was.p[B.footR * 3 + 1], this.was.p[B.footL * 3 + 1]) > 0.13) { this.fade = 0; this.over = 0.32; } // legs that were crossed come down before they walk
+      }
     }
     this.time += dt; this.roams = roams;
     // Whoever comes near walking goes on walking.

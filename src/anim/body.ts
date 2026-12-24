@@ -228,7 +228,8 @@ export function dress(look: Look): { geometry: THREE.BufferGeometry; print: Prin
   if (bare) legs(S, skin, look.bottom === 'skirt' ? 0.14 : 0.25);
   if (waders) shoes(S, 0x2f3329, 0x1f221c, 0, false, 1); else shoes(S, 0xf1efe9, 0xd8d4ca, 0xc4c0b6, bare);
   arms(S, skin, c.long ? 0.43 : 0.1);
-  S.piece('torso', skin, 0, () => { S.bands([[0.585, 0.045, 0.045, 0.012], [0.555, 0.0455, 0.045, 0.009], [0.53, 0.046, 0.0455, 0.007], [0.508, 0.0485, 0.0495, 0.004], [0.488, 0.053, 0.0565, 0.002], [0.47, 0.055, 0.059, 0]].map(([y, a, b, x]) => S.ring(around(12, [x, HIPS + y, 0], [1, 0, 0], [0, 0, 1], a, b), NECK))); });
+  // The neck goes with the head: through one's own eyes both are gone.
+  S.piece('head', skin, 0, () => { S.bands([[0.585, 0.045, 0.045, 0.012], [0.555, 0.0455, 0.045, 0.009], [0.53, 0.046, 0.0455, 0.007], [0.508, 0.0485, 0.0495, 0.004], [0.488, 0.053, 0.0565, 0.002], [0.47, 0.055, 0.059, 0]].map(([y, a, b, x]) => S.ring(around(12, [x, HIPS + y, 0], [1, 0, 0], [0, 0, 1], a, b), NECK))); });
   // Trunk decorations are drawn in the frame of the hips.
   const T = new Shape().at(0, HIPS, 0);
   extras(T, look, made.trunk); trim('torso', T, look, (y, a, out) => surface(made.trunk, y, a, out));
