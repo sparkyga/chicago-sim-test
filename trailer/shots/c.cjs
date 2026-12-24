@@ -284,8 +284,8 @@ module.exports = [
     place(t, dt = 0) { const v = sim.garage.current, e = (a) => Math.atan2(Math.sin(a), Math.cos(a)), a = dt ? this.a_ ?? v.yaw : (this.a_ = (this.a_ ?? v.yaw) + e(v.yaw - (this.a_ ?? v.yaw)) * 0.15), f = [-Math.sin(a), -Math.cos(a)], r = [-f[1], f[0]], y = sim.player.y, s = this.side, x = v.x + v.vx * dt, z = v.z + v.vz * dt; return (u, w, h) => [x + f[0] * u + r[0] * w * s, y + h, z + f[1] * u + r[1] * w * s]; },
     lensAt(t) { return [2.1 - 0.5 * t, 2.1 - 0.15 * t, 1.0 + 0.1 * t]; },
     bend(t) {
-      const f = this.Q.street.flying.filter((q) => q.state === 'air').at(-1); if (!f || f.t > 0.85) return; const T = f.t + 1 / 30, k = Math.min(1, T / 0.9), u = T / 0.6, p = this.place(t, 1 / 30), h = [0.15, 0.45, 1.45], l = this.lensAt(t), to = [l[0] - 0.42, l[1] - 0.1, l[2] + 0.3];
-      const [x, y, z] = p(...h.map((v, i) => v + (to[i] - v) * u)), up = y + 0.35 * Math.sin(Math.PI * Math.min(1, u)) - 4 * (f.far ? 1.35 : 0.95) * k * (1 - k); f.from.set(x, up, z); f.to.set(x, up, z);
+      const f = this.Q.street.flying.filter((q) => q.state === 'air').at(-1); if (!f || f.t > 0.85) return; const T = f.t + 1 / 30, k = Math.min(1, T / 0.9), u = T / 0.6, p = this.place(t, 1 / 30), h = [0.15, 0.45, 1.45], l = this.lensAt(t), to = [l[0] - 0.36, l[1] - 0.12, l[2] + 0.04];
+      const [x, y, z] = p(...h.map((v, i) => v + (to[i] - v) * u)), up = y + 0.1 * Math.sin(Math.PI * Math.min(1, u)) - 4 * (f.far ? 1.35 : 0.95) * k * (1 - k); f.from.set(x, up, z); f.to.set(x, up, z);
     },
     camera(t) { const p = this.place(t); this.see(p(...this.lensAt(t)), p(-0.1, 0.15, 1.3), 58); } },
 
