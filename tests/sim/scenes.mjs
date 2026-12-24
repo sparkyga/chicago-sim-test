@@ -38,6 +38,14 @@ const angling = (length, prep, each) => async (s) => {
   const at = { x: P.x, y: P.y, z: P.z, yaw: F.aim };
   return { length, at: () => at, with: () => [s.game.avatar.root, F.fish, F.crate, F.fall?.o].filter((o) => o?.visible), each: (t, dt) => each?.(t, h, dt) };
 };
+/** On the ice, at the middle one of the open holes: `bites` brings somebody who takes the jig. For the strip this needs a winter: STRIP_TIME=2026-12-20T18:00:00-06:00. */
+const icing = (length, prep, each) => async (s) => {
+  s.conditions.time = new Date('2026-12-20T18:00:00-06:00'); await fresh(s, 1308.5, -1073.2, 0.1, 0.18); s.run(1.5); const F = s.game.fishing, H0 = F.ice.holes[1]; if (!H0) throw new Error('no ice');
+  const at = { x: H0.x + Math.sin(H0.yaw) * 0.62, y: H0.y, z: H0.z + Math.cos(H0.yaw) * 0.62, yaw: H0.yaw }, until = (f, m = 20) => { for (let i = 0; i < m * 60 && !f(); i++) s.frame(); }, hold = (on) => s.input.set('Space', on), d = dice(5);
+  const h = { F, s, hold, until, sit() { s.tap('KeyE'); until(() => F.down > 1.2, 6); }, bites(id, big = 1) { const q = kind(id), H = F.angler.hole; F.angler.o.rnd = d; H.marks = [{ d: 3, m: 1, t: 20, v: 0, what: { kind: q, junk: null, len: q.len[1] * big, lb: q.lb * big ** 3 } }]; H.y = 3; H.next = 90; until(() => H.bite, 2); s.run(0.25); hold(true); s.run(0.05); F.angler.fish.slips = 1e9; }, play() { const a = F.angler; hold(!!a?.fish && a.tension < a.limit * 0.84); } };
+  prep?.(h);
+  return { length, at: () => at, with: () => [s.game.avatar.root, F.fish, F.fall?.o, ...s.game.sites.live.get('icefield').root.children.slice(0, 3)].filter((o) => o?.visible), each: (t) => each?.(t, h) };
+};
 /** Look around x, z for the place where something is on offer, and take it. */
 async function take(s, label, x, z, { r = 3, y, answer } = {}) {
   await fresh(s, x, z, 0, y);
@@ -109,6 +117,10 @@ export const SCENES = {
   fishhand: angling(5, (h) => { h.cast(0.5); h.hook('coho', 1.1); h.land(); h.s.run(2.4); }, (t, h) => { if (t > 0.1 && t < 0.13) h.s.tap('KeyC'); }),
   fishsmall: angling(5, (h) => { h.cast(0.4); h.hook('perch'); }, (t, h) => h.play()),
   fishround: angling(2.6, (h) => { h.s.store.data.fish.tackle = 'lure'; h.s.run(0.1); h.cast(0.4); const q = kind('pike'), w = h.a.swim; w.who = { what: { kind: q, junk: null, len: 26, lb: 4.2 }, taste: 'stop', keen: 0.1 }; w.at = 0; w.f = 0.7; w.d = 3.4; h.hold(true); h.until(() => h.a.phase === 'round', 5); h.hold(false); h.a.o.rnd = () => 0.2; }, (t, h) => { const k = h.a.phase === 'round' ? Math.floor(t / 0.3) % 2 : -1; h.s.input.set('KeyA', k === 0); h.s.input.set('KeyD', k === 1); if (h.a.fish) h.play(); }),
+  icesit: icing(4, null, (t, h) => { h.s.input.set('KeyE', t > 0.1 && t < 0.2 && !h.F.angler); }),
+  icejig: icing(2.4, (h) => h.sit(), (t, h) => h.hold([0.3, 1.2].some((k) => t > k && t < k + 0.06))),
+  iceperch: icing(4.6, (h) => { h.sit(); h.bites('perch'); h.F.angler.fish.energy = 0; h.until(() => { h.play(); return h.F.angler.phase === 'land'; }); }, (t, h) => h.play()),
+  icetrout: icing(4.6, (h) => { h.sit(); h.bites('brown'); h.F.angler.fish.energy = 0; h.until(() => { h.play(); return h.F.angler.phase === 'land'; }); }, (t, h) => h.play()),
   // people one can talk to
   lorna: local('lorna', 9), bruno: local('bruno'), paula: local('paula'), walt: local('walt'), casimir: local('casimir'), marta: local('marta'), vern: local('vern'),
   // seats and the like

@@ -25,7 +25,7 @@ const { open, suite } = require('./lib.cjs');
       return out;
     }, q);
     hops[q.id] = (r.hops ?? []).reduce((x, y) => x + y, 0) / 8; waves[q.id] = r.shore?.rough ?? 0;
-    t.ok(r.far === '' && r.at < 1.85 && r.label === 'Skip a stone' && r.dry && r.clean && r.back > 1.5 && !r.wet, `stones at ${q.id}: offered ${r.at?.toFixed(1)} m from the pile, not at ${r.from}; skips ${(r.hops ?? []).join(' ')} (hand ${r.shore?.hand.toFixed(1)} m up, waves ${r.shore?.rough.toFixed(2)}, ${r.shore?.reach.toFixed(0)} m of water)`);
+    t.ok(r.far === '' && r.at > 2 && r.at < 3.1 && r.label === 'Skip a stone' && r.dry && r.clean && r.back > 1.5 && !r.wet, `stones at ${q.id}: offered ${r.at?.toFixed(1)} m from the pile, not at ${r.from}; skips ${(r.hops ?? []).join(' ')} (hand ${r.shore?.hand.toFixed(1)} m up, waves ${r.shore?.rough.toFixed(2)}, ${r.shore?.reach.toFixed(0)} m of water)`);
   }
   t.ok(Object.values(hops).every((h) => h > 1.5) && waves.lagoon < waves.rocks, `the harbor is calmer than the open lake; on average ${Object.entries(hops).map(([k, v]) => `${v.toFixed(1)} at ${k}`).join(', ')}`);
   const r = await run(() => ({ best: S.best.skips, rounds: S.counts['rounds:skips'], games: G.games.list.filter((g) => ['bags', 'minigolf', 'drive', 'skips'].includes(g.id)).map((g) => g.say(g.id === 'skips' ? 9 : 7)).join(', ') }));

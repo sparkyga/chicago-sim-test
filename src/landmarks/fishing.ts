@@ -233,7 +233,7 @@ class Fishing {
   /** Round the hole to the bucket behind it, not through the water. */
   private toHole(h: Lair) {
     const P = this.g.player, f = [-sin(h.yaw), -cos(h.yaw)], r = [cos(h.yaw), -sin(h.yaw)], at = (u: number, v: number): [number, number] => [h.x + f[0] * u + r[0] * v, h.z + f[1] * u + r[1] * v], u = (P.x - h.x) * f[0] + (P.z - h.z) * f[1], v = (P.x - h.x) * r[0] + (P.z - h.z) * r[1], side = v < 0 ? -1 : 1;
-    this.way = [...(u > -0.2 && abs(v) < 0.55 ? [at(max(u, 0), 0.62 * side)] : []), ...(u > -0.35 ? [at(-0.44, 0.55 * side)] : []), at(-0.44, 0)];
+    this.way = [...(u < -0.5 && abs(v) < 0.44 ? [at(-0.72, 0.48 * side)] : []), ...(u > -0.2 && abs(v) < 0.55 ? [at(max(u, 0), 0.62 * side)] : []), ...(u > -0.35 ? [at(-0.44, 0.55 * side)] : []), at(-0.44, 0)];
     this.down = -1;
   }
   /** On the way there, and down onto it. True once one sits. */
