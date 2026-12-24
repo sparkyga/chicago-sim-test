@@ -650,9 +650,9 @@ body:not(.is-touch) .w1360:has(.ride:not([hidden])) .mid { bottom: calc(142px * 
 .is-touch .hud:has(.ask:not([hidden])) :is(.pads, .topkeys) { visibility: hidden; }
 .hud:has(.ask:not([hidden])) .arrive { visibility: hidden; }
 .is-touch .wheel { pointer-events: auto; }
-.short { display: none; }
-.is-touch .short { display: inline; }
-.is-touch .long { display: none; }
+.back .short { display: none; }
+.is-touch .back .short { display: inline; }
+.is-touch .back .long { display: none; }
 /* Very wide and very low: a phone on its side. */
 @media (orientation: landscape) {
   /* Between the small map and the buttons at the top. */

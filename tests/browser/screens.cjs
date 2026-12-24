@@ -14,7 +14,7 @@ async function part(t, phone) {
     window.two = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     window.clash = () => {
       const seen = (e) => { for (let q = e; q && q !== document.body; q = q.parentElement) { const s = getComputedStyle(q); if (s.visibility === 'hidden' || s.display === 'none') return false; } const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2; };
-      const L = [...document.querySelectorAll('.hud :is(.sign, .coord, .area, .placeline, .way, .strip, .live, .mini, .xp, .hintline, .ride, .note, .prompt, .task, .job, .ask, .gains > div, .pads button, .topkeys button)')].filter(seen).map((e) => [e.className.split(' ')[0] || e.textContent.slice(0, 16), e.getBoundingClientRect()]);
+      const L = [...document.querySelectorAll('.hud :is(.result, .sign, .coord, .area, .placeline, .way, .strip, .live, .mini, .xp, .hintline, .ride, .note, .prompt, .task, .job, .ask, .gains > div, .pads button, .topkeys button)')].filter(seen).map((e) => [e.className.split(' ')[0] || e.textContent.slice(0, 16), e.getBoundingClientRect()]);
       // Words have their own width, not that of their line.
       for (const e of document.querySelectorAll('.arrive > *')) if (seen(e)) { const r = document.createRange(); r.selectNodeContents(e); for (const q of r.getClientRects()) L.push([`title ${e.tagName.toLowerCase()}`, q]); }
       const out = L.filter(([, r]) => r.right > innerWidth + 1 || r.left < -1 || r.bottom > innerHeight + 1 || r.top < -1).map(([n]) => `${n} sticks out`);
@@ -46,6 +46,9 @@ async function part(t, phone) {
   await all('arriving at a place with a long name');
   await run(async () => { calm(); await sim.teleport(1493, -1330, 0); sim.advance(1, 1 / 20); calm(); sim.game.waypoint = null; });
   await all('at a street with a long name');
+  await run(async () => { calm(); const { card } = await import('/src/ui/card.ts'); window.round = card(sim.game); sim.hud.say('New in Look: City flag tee.', 99); round.show({ title: 'Five crates', big: '17', unit: 'of 30', medal: 2, note: 'New best, 3 more than before', good: true, next: 'Gold at 21 of 30', dots: [[1, 0, 1, 1, 2], [1, 1, 0, 0, 1], [0, 1, 1, 1, 0], [1, 0, 0, 1, 1], [1, 1, 0, 1, 2]], who: 'Noor', says: 'Your elbow comes in when you stop thinking about it.' }, 1e9); });
+  await all('with the card at the end of a round');
+  await run(() => { round.close(); calm(); });
   t.all = [...(t.all ?? []), ...errs];
 
   // Every switch takes its part away, and only that.
