@@ -55,31 +55,61 @@ const { open, suite } = require('./lib.cjs');
     }
     t.ok(made > 0, `${side}: holding Shoot and letting go at the top scores ${made} of 2`);
     await tap('.pads button', 'Put down'); await adv(0.6);
-    t.ok(await run(() => !sim.game.act && sim.game.avatar.hidden === 'all'), `${side}: Put down gives the hands back`);
+    t.ok(await run(() => !sim.game.act && !H.arms.mesh.parent && sim.game.avatar.hidden === 'own'), `${side}: Put down gives the hands back`);
 
-    // Tennis: stick and one button.
-    await run(async () => { await sim.teleport(466, -28, 0); sim.advance(0.4); window.T = find('tennis').tennis; window.Y = find('tennis').court; const c = Y.mate.spot, [x, z] = c.world(-1.4, c.side * 5.6); stand(x, z, 0.3); sim.advance(0.4); });
-    await tap('.prompt'); await adv(2.6);
+    // Tennis: the stick, a big button that is held and let go, and a second one for soft strokes.
+    await run(async () => { window.HM = await import('/tests/sim/rackets.mjs'); window.court = (id) => { for (const [k, s] of sim.game.sites.live) if (k.startsWith(id)) for (const m of s.root.children) if (m.userData.tennis && m.userData.court.kind === 'tennis') return m.userData; }; await sim.teleport(466, -28, 0); sim.advance(0.4); window.T = court('courts').tennis; window.Y = court('courts').court; const c = Y.mate.spot, [x, z] = c.world(-1.4, c.side * 5.6); stand(x, z, 0.3); sim.advance(0.4); });
+    await tap('.prompt'); await adv(2.8);
     bad.push(await layout());
     r = await run(() => ({ act: sim.game.act?.title, keys: [...document.querySelectorAll('.pads button')].map((e) => e.textContent.trim()), note: sim.game.act?.note, seen: (() => { const C = sim.stage.camera; C.updateMatrixWorld(); const q = sim.game.avatar.root.position.clone().project(C); return Math.abs(q.x) < 0.7 && Math.abs(q.y) < 0.95; })() }));
     t.ok(r.act === 'Tennis' && r.keys.includes('Serve') && r.keys.includes('Stop') && !r.keys.includes('Jump') && r.seen, `${side}: racket in hand, buttons ${r.keys.join(', ')} ("${r.note}")`);
+    // Until the ball comes, to where it can be hit, and then until the rings have `left` seconds to go.
+    const come = async (left) => {
+      const w = await run(() => { const q = T.rally; for (let s = 0; s < 240 && q.phase === 'live' && q.turn !== 1; s++) sim.advance(1 / 60); if (q.phase !== 'live') return null; const p = new HM.Hand({ ...HM.PEOPLE['very good'], aim: 0, load: 0 }, Math.random).read(q); return p ? [p.x - q.near.x, p.z - q.near.z, q.cue?.left ?? 1] : null; });
+      if (!w) return false;
+      const d = Math.hypot(w[0], w[1]);
+      if (d > 0.25) { await down(1, sx, sy); await move(1, sx + (w[1] / d) * 56, sy - (w[0] / d) * 56); await adv(Math.max(0.05, Math.min(w[2] - left - 0.1, d / 5))); await up(1); }
+      const wait = await run((left) => (T.rally.cue?.left ?? 0) - left, left);
+      if (wait > 0) await adv(wait);
+      return true;
+    };
     let best = 0;
     for (let k = 0; k < 4 && best < 6; k++) {
-      await tap('.pads button', 'Serve'); await adv(0.7);
-      for (let i = 0; i < 9; i++) {
-        const w = await run(() => { const q = T.rally; for (let s = 0; s < 240 && q.phase === 'live' && q.turn !== 1; s++) sim.advance(1 / 60); if (q.phase !== 'live') return null; const m = q.near, due = q.path.when(m.x + 0.35); if (due === null) return null; const b = q.path.at(due); return [due - 0.13 - q.t, b.z - (b.z > m.z ? 1 : -1) * 0.75 - m.z]; });
-        if (!w) break;
-        if (Math.abs(w[1]) > 0.25) { await down(1, sx, sy); await move(1, sx + Math.sign(w[1]) * 56, sy); await adv(Math.max(0.05, Math.min(w[0] - 0.12, Math.abs(w[1]) / 5))); await up(1); }
-        const left = await run(() => { const q = T.rally, d = q.path.when(q.near.x + 0.35); return d === null ? 0 : d - 0.13 - q.t; });
-        if (left > 0) await adv(left);
-        await tap('.pads button', 'Swing'); await adv(0.3);
-      }
+      await tap('.pads button', 'Serve'); await adv(0.8);
+      for (let i = 0; i < 9 && (await come(0)); i++) { await tap('.pads button', 'Swing'); await adv(0.3); }
       best = Math.max(best, await run(() => Math.max(T.rally.n, sim.store.data.best.tennis ?? 0)));
       await run(() => { for (let s = 0; s < 400 && T.rally.phase === 'live'; s++) sim.advance(1 / 60); sim.advance(0.6); });
     }
     t.ok(best >= 5, `${side}: a rally of ${best} with thumb stick and button`);
+    // Held, with the other thumb to the right: it is sent to the right.
+    let sent = null;
+    for (let k = 0; k < 5 && !sent; k++) {
+      await tap('.pads button', 'Serve'); await adv(0.8);
+      if (!(await come(0.36))) continue;
+      const s = await at('.pads button', 'Swing'); await down(3, s[0], s[1]); await adv(0.05); await down(1, sx, sy); await move(1, sx + 56, sy);
+      await adv(Math.max(0.05, await run(() => T.rally.cue?.left ?? 0.3))); const n = await run(() => T.rally.n), aim = await run(() => T.rally.aim()?.[1] ?? 0); await up(3); await up(1); await adv(0.3);
+      sent = await run(([n, aim]) => { const q = T.rally; return q.n > n && q.path.net === null ? { aim, z: q.path.at(q.path.bounce(1)).z, load: +(q.near.stroke?.load ?? 0).toFixed(2) } : null; }, [n, aim]);
+      await run(() => { for (let s = 0; s < 400 && T.rally.phase === 'live'; s++) sim.advance(1 / 60); sim.advance(0.6); });
+    }
+    t.ok(sent && sent.aim > 2 && sent.z > 0.8 && sent.load > 0.4, `${side}: held with the stick to the right, the ball goes there ${JSON.stringify(sent)}`);
+    bad.push(await layout());
     await tap('.pads button', 'Stop'); await adv(0.5);
     t.ok(await run(() => !sim.game.act && sim.stage.camera.near === 0.12 && [...document.querySelectorAll('.pads button')].some((e) => e.textContent.trim() === 'Jump')), `${side}: Stop goes back to walking`);
+    // A regular: the question with its answers, the card at the end, and its two buttons.
+    r = await run(async () => { const h = sim.game.locals.list.find((l) => l.id === 'irene'); await sim.teleport(h.x, h.z, 0); sim.advance(1.4); window.T = court('courts:29').tennis; window.Y = court('courts:29').court; const c = Y.mate.spot, [x, z] = c.world(1.1, c.side * (c.w + 0.3)); stand(x, z, 0); sim.advance(0.4); return document.querySelector('.prompt')?.textContent; });
+    await tap('.prompt'); await adv(0.1);
+    const answers = await run(() => [...document.querySelectorAll('.ask .answers button')].filter((e) => e.offsetParent).map((e) => { const q = e.getBoundingClientRect(); return [e.textContent, q.height >= 38 && q.left >= 0 && q.right <= innerWidth && q.bottom <= innerHeight]; }));
+    const points = await at('.ask .answers button:nth-child(2)'); if (points) { await down(9, points[0], points[1]); await up(9); await p.waitForTimeout(80); }
+    await adv(3.6);
+    const now = await run(() => ({ act: sim.game.act?.title, mode: T.rally.mode, keys: [...document.querySelectorAll('.pads button')].map((e) => e.textContent.trim()).join() }));
+    t.ok(/Irene/.test(r) && answers.length === 3 && answers.every((q) => q[1]) && now.act === 'Tennis' && now.mode === 'points', `${side}: "${r}", then ${answers.map((q) => q[0]).join(' / ')}, buttons ${now.keys}`);
+    bad.push(await layout());
+    await run(() => { const q = T.rally; q.pts = [6, 3]; q.phase = 'live'; q.n = 9; q.turn = -1; q.end('wide', 1); sim.advance(1.4); });
+    const end = await run(() => { const c = document.querySelector('.result:not([hidden])'), q = c?.textContent.includes('7 : 3') ? c.getBoundingClientRect() : null, pads = [...document.querySelectorAll('.pads button')].filter((e) => e.offsetParent).map((e) => [e.textContent.trim(), e.getBoundingClientRect()]); return { keys: pads.map((b) => b[0]).join(), inside: !!q && q.left >= -1 && q.right <= innerWidth + 1 && q.top >= -1 && q.bottom <= innerHeight + 1, over: q ? pads.filter(([, b]) => b.left < q.right - 1 && q.left < b.right - 1 && b.top < q.bottom - 1 && q.top < b.bottom - 1).map((b) => b[0]).join() : 'no card' }; });
+    t.ok(/Again/.test(end.keys) && /Leave/.test(end.keys) && end.inside && !end.over, `${side}: the card after a game fits and leaves its buttons free ${JSON.stringify(end)}`);
+    bad.push(await layout());
+    await tap('.pads button', 'Leave'); await adv(0.5);
+    t.ok(await run(() => !sim.game.act), `${side}: Leave ends it`);
     t.ok(!bad.filter(Boolean).length, `${side}: the buttons are large enough and clear of each other ${bad.filter(Boolean).join('; ')}`);
     all.push(...errs);
     await b.close();

@@ -56,7 +56,7 @@ const kinds = {
     const f = code('b, t, dt, B, rig, X, F', s), b = new Body(), F = new Figure(), D = opt.doll ? doll(look) : null;
     F.dress(look);
     let t = 0, go = 0;
-    return { name: 'body', length: 2, get go() { return go; }, step(dt) { const r = f(b, t, dt, B, rig, X, F); b.solve(); if (typeof r === 'number') go = r; t += dt; }, shot() { if (D) D.place(b); else F.set(b); return { T: triangles((D ?? F).root), J: bones(b) }; } };
+    return { name: 'body', length: 2, get go() { return go; }, step(dt) { const r = f(b, t, dt, B, rig, X, F); b.solve(); if (typeof r === 'number') go = r; t += dt; }, shot() { if (D) D.place(b); else F.set(b); const T = triangles((D ?? F).root); for (const o of X.things?.(b, s, t) ?? []) triangles(o, undefined, T); return { T, J: bones(b) }; } };
   },
   /** A move made of key poses that the module given with --with exports, such as THROW. Times are those of the keys. A dark ball shows `ball`, a stick `tool`. */
   move(id) {
@@ -95,10 +95,12 @@ const kinds = {
           cam = { C: new THREE.Matrix4().multiplyMatrices(c.matrixWorldInverse, M.clone().invert()), fov: c.fov, T: triangles(A.root, M) }; for (const o of extra.with?.() ?? []) triangles(o, M, cam.T); nearby(sim.stage.scene, M, Number(opt.near ?? 2.5), [A.root], cam.T);
         }
         A.ghost('none'); /* also what the player's own eyes do not see */
-        const T = w ? { V: [], N: [], C: [], both: [] } : triangles(A.root, M); for (const o of extra.with?.() ?? []) triangles(o, M, T); if (opt.near) nearby(sim.stage.scene, M, Number(opt.near), [A.root], T); return { T, cam, J: joints(A) }; },
+        const T = w && !extra.self ? { V: [], N: [], C: [], both: [] } : triangles(A.root, M); for (const o of extra.with?.() ?? []) triangles(o, M, T); if (opt.near) nearby(sim.stage.scene, M, Number(opt.near), [A.root], T); return { T, cam, J: joints(A) }; },
     };
   },
   async scene(id) { SCENES ??= (await import('./scenes.mjs')).SCENES; const q = SCENES[id]; if (!q) { console.log(`No scene called ${id}. There are: ${Object.keys(SCENES).join(', ')}`); process.exit(1); } return kinds.game(q, `scene:${id}`); },
+  /** A moment of a ride, seen from the vehicle: ride:bike:start; names in riding.mjs. */
+  async ride(s) { const { moment, WHATS } = await import('./riding.mjs'), [id, what = 'ride'] = s.split(':'); if (!WHATS.includes(what)) { console.log(`No moment called ${what}. There are: ${WHATS.join(', ')}`); process.exit(1); } return kinds.game((q) => moment(q, id, what), `ride:${id}:${what}`); },
   async clip(name) {
     await ready;
     const c = clip(of(clipNames(), name, 'clip')), b = new Body(), F = new Figure(), w = [0, 0, 0];

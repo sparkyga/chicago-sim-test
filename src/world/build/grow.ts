@@ -1,0 +1,37 @@
+import type { Pack } from '../format';
+import { loadPack } from '../format';
+import type { Clearing, NearJob } from '../worker';
+import { buildCover } from './cover';
+import { buildDrift, type DriftGeo } from './drift';
+import { Laid, type GroundGeo, type HeightGrid } from './ground';
+import type { Instances } from './plants';
+import type { PlotGeo } from './plot';
+import type { Posts } from './props';
+import { withHouses } from './plan';
+import { buildSprigs, type SprigGeo } from './sprigs';
+import { buildYards, greensOf } from './yards';
+
+/** What grows on a chunk, what people put into their yards, and the snow on it. */
+export interface Grown {
+  cover: Uint8Array | null; drift: DriftGeo | null; sprigs: SprigGeo | null;
+  /** `segs`: fences one cannot walk through, two ends, bottom, top. */
+  yards: { geo: PlotGeo | null; segs: Float32Array };
+}
+
+/** What a clearing says of a pen (`world.enclose`): only yards and small plants stay out. */
+export const PEN = 4096;
+
+/** Gardens and hedges of the whole map, read once. The file also says where on the world the first chunk begins. */
+let greens: Promise<Pack | null> | null = null;
+const greensFrom = (url: string) => (greens ??= loadPack(url).catch((e) => { console.warn(e); greens = null; return null; }));
+
+/** Comes after everything else, because it stays out of its way. Adds what is solid in yards to `posts`. */
+export async function grow(p: Pack, j: NearJob, H: HeightGrid, ground: GroundGeo, trees: Instances, posts: Posts, steps: number[]): Promise<Grown> {
+  const [, u, v] = /(\d+)_(\d+)\.bin/.exec(j.url) ?? [], map = await greensFrom(j.url.replace(/c\/[^/]*$/, 'green.bin')), size = j.size, plan = withHouses(p, size);
+  if (!map) return { cover: plan && buildCover(plan, trees, size), drift: buildDrift(p, size, H, ground, []), sprigs: null, yards: { geo: null, segs: new Float32Array(0) } };
+  const x0 = map.m.x0 + Number(u) * size, z0 = map.m.z0 + Number(v) * size, G = greensOf(map.a, size, x0, z0);
+  // Places that only leave out platforms or parked cars do not mind a garden.
+  const free = (j.clear ?? []).filter((c: Clearing) => c.what & ~20), laid = new Laid(ground, p.a.gi?.length ?? 0, H), yards = buildYards(p, plan, size, laid, trees, posts, steps, free, G, x0, z0);
+  const cover = plan && buildCover(plan, trees, size, yards.beds), drift = buildDrift(p, size, H, ground, yards.walks);
+  return { cover, drift, sprigs: buildSprigs(p, plan, size, laid, cover, yards.walks, free, G, yards.sown, x0, z0), yards: { geo: yards.geo, segs: new Float32Array(yards.segs) } };
+}

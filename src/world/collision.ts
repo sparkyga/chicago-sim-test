@@ -149,6 +149,19 @@ export class CollisionWorld {
     return false;
   }
 
+  /** Is a building closer than r to the point, between y0 and y1? For a camera, which needs a little room to all sides. */
+  tight(x: number, z: number, y0: number, y1: number, r: number): boolean {
+    for (const p of this.near(x, z, r, this.tmp)) {
+      if (p.z0 >= y1 || topAt(p, x, z) <= y0) continue;
+      if (inPrism(p, x, z)) return true;
+      for (const g of p.rings) for (let i = 0, j = g.length - 2; i < g.length; j = i, i += 2) {
+        const ax = g[j], az = g[j + 1], ex = g[i] - ax, ez = g[i + 1] - az, t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1)));
+        if ((x - ax - ex * t) ** 2 + (z - az - ez * t) ** 2 < r * r) return true;
+      }
+    }
+    return false;
+  }
+
   /** Is a building, a wall or a roof between two points? What contains the second point does not count: that is the thing one looks at. */
   between(ax: number, ay: number, az: number, bx: number, by: number, bz: number): boolean {
     this.line[0] = ax; this.line[1] = ay; this.line[2] = az; this.line[3] = bx; this.line[4] = by; this.line[5] = bz;
