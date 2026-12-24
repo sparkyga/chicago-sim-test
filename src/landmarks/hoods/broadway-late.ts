@@ -50,3 +50,18 @@ export function cottage(k: Kit) {
   for (const s of [1, -1]) { const a = [x + 0.4, 8.35, s * (w + 0.3)], b = [-26.5, 8.35, s * (w + 0.3)], c = [-26.5, 12.35, 0], d = [x + 0.4, 12.35, 0]; if (s > 0) D.quad(a, b, c, d, 0x5b4a43, M.SHINGLE); else D.quad(b, a, d, c, 0x5b4a43, M.SHINGLE); const e = [x + 0.42, 8.1, s * (w + 0.3)], f = [x + 0.42, 12.1, 0], g = [x + 0.42, 12.35, 0], h = [x + 0.42, 8.35, s * (w + 0.3)]; if (s > 0) D.quad(e, f, g, h, 0x6e3f35); else D.quad(f, e, h, g, 0x6e3f35); }
   D.quad([-26.4, 8.6, -w], [-26.4, 8.6, w], [-26.4, 12.2, 0], [-26.4, 12.2, 0], gr);
 }
+
+/** 614 Surf Street, 1886: a round bay of black pressed metal that hangs on the narrow stone front, with a drum on top. */
+export function blackbay(k: Kit) {
+  const p = k.wall(418.6, -1662.3, 424.1, -1662.5), D = p.draw, z = 1.15, x = 0.25, r = 1.2, bk = 0x35332f, lt = 0x57534b, N = 10;
+  D.cyl(x, z, 1.1, 2, 0.5, r, N, bk, 0, false); for (const [a, b] of [[2, 2.7], [5.1, 6.2], [8.6, 9.3]]) D.cyl(x, z, a, b, r, r, N, bk, 0, false); D.cyl(x, z, 2.7, 5.1, r - 0.08, r - 0.08, N, 0x2b363c, M.GLASS, false); D.cyl(x, z, 6.2, 8.6, r - 0.08, r - 0.08, N, 0x2b363c, M.GLASS, false);
+  for (const y of [2, 2.65, 5.1, 5.65, 6.15, 8.6]) D.cyl(x, z, y - 0.05, y + 0.08, r + 0.09, r + 0.09, N, lt, 0); for (let i = 0; i < N; i++) { const a = (Math.PI * 2 * i) / N; if (Math.cos(a) > -0.35) for (const y of [2.7, 6.2]) D.box(x + Math.cos(a) * (r - 0.03), y + 1.2, z + Math.sin(a) * (r - 0.03), 0.13, 2.4, 0.13, bk, 0, 'kb'); }
+  D.cyl(x, z, 9.3, 9.5, r + 0.1, r + 0.34, N, lt, 0); D.cyl(x, z, 9.5, 10.4, r + 0.16, r + 0.16, N, bk, 0, false); D.cyl(x, z, 10.4, 10.65, r + 0.2, r + 0.42, N, lt, 0, true); p.bump(0, x + r, z - r, z + r, 1.6, 10.4);
+  win(D, 0, 1.5, -1.5, 1, 2.2, { trim: 0xb7ae98 }); win(D, 0, 5.4, -1.3, 1.1, 2, { trim: 0xb7ae98 });
+}
+/** 434 Oakdale Avenue, 1891: the round greystone bay, which goes on above the cornice. */
+export function roundbay(k: Kit) {
+  const p = k.wall(755.8, -1744, 764.1, -1744.7), D = p.draw, z = 2, x = -0.6, r = 2.35, st = 0xc4beb0, N = 12, H = 12.4;
+  D.cyl(x, z, -0.4, H, r, r, N, st, M.HEWN, false); for (const y of [0.9, 4.6, 8.2]) D.cyl(x, z, y - 0.1, y + 0.1, r + 0.08, r + 0.08, N, 0xd2ccbe, CUT); D.cyl(x, z, H - 0.6, H - 0.3, r + 0.05, r + 0.22, N, 0xd2ccbe, CUT); D.cyl(x, z, H - 0.3, H + 0.15, r + 0.3, r + 0.3, N, 0xd2ccbe, CUT, true);
+  for (const a of [-0.8, 0, 0.8]) { p.frame(x, 0, z, a); for (const y of [1.6, 5.3, 8.9]) win(p.draw, r - 0.03, y, 0, 1, 2.1, { cols: 1, rows: 2, trim: 0xd2ccbe, head: 0.22 }); } p.frame(); p.bump(-0.5, x + r, z - r, z + r, -0.4, H);
+}
