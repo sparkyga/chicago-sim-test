@@ -97,6 +97,8 @@ export function playingFields(g: Game) {
   group(g, 'soccersouth', 1731, 472, 220, (k) => { for (const [a, b] of [S[1], [S[1][1], S[1][0]]] as [XZ, XZ][]) { const t = toward(a, b); goal(k.at(a[0] + cos(t) * 3, a[1] - sin(t) * 3, t)); } });
   group(g, 'southstands', 1668, 645, 200, (k) => { stand(k.at(1681, 633, -PI / 2), 9.6, 4); stand(k.at(1653.6, 663, 0.08), 9.6, 4); });
   for (const [[x, z]] of SOUTH) clear(g, x, z, 1.5);
+  // The floodlit field shines at night.
+  g.world.lamps([0.1, 0.3, 0.5, 0.7, 0.9].flatMap((u) => [0.2, 0.5, 0.8].map((v): XZ => [1671.7 + 83.7 * u + 35.4 * v, 471.4 + 55.5 * u - 53.4 * v])), 0.9);
   g.world.clearing([[869, -2988], [922, -2980], [943, -3111], [894, -3121]], { cars: false });
   group(g, 'archery', 906, -3053, 210, archery);
   group(g, 'mastssouth', 1740, 480, 380, (k) => { k.cast = 60; for (const [q, to] of SOUTH.slice(0, 4)) mast(k.at(...q, toward(q, to)), 19); });
