@@ -46,4 +46,6 @@ export const depaul: Page[] = [
   { at: [-229, -881], what: 'Apollo Theater, 2540 N Lincoln, 1978: tan stucco with stepped lines, a lobby of glass under a letter board', kind: 'modern', floors: 3, wall: 0xb3a184, round: true, flat: true, made: true },
   { at: [-346, -1143], what: 'Sampson Apartments, 2640 N Sheffield, 1968: eleven storeys of brown brick for elderly people, one plain grid of windows', kind: 'modern', floors: 11, wall: 0x7b5f54, round: true, trim: 'grey', frame: 'white', win: 'pair', head: 'none', top: 'coping', edge: 'none', marks: [], bay: 'none', porch: 'canopy', flat: true },
   { at: [-349, -1288], what: 'Sampson Apartments, 2720 N Sheffield: the second tower, like the first', kind: 'modern', floors: 10, wall: 0x7b5f54, round: true, trim: 'grey', frame: 'white', win: 'pair', head: 'none', top: 'coping', edge: 'none', marks: [], bay: 'none', porch: 'canopy', flat: true },
+  // Garages in the yard of the row houses on Fullerton, which touch them.
+  { at: [-181, -566], what: 'Garages behind 923 W Fullerton', made: true }, { at: [-168, -567], what: 'Garages behind 919 W Fullerton', made: true },
 ];

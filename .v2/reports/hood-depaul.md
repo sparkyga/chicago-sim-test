@@ -51,3 +51,9 @@ Left to the rules, because I found neither photo nor description: Holy Covenant 
 - Mayer School: year, storeys and materials from the survey of the school board, colour of the brick guessed.
 - The mural on McCabe Hall, the figures in St. Vincent's Circle and the tops of the Eagle Columns are designs of our own.
 - The rows on Belden and Fullerton follow the plan of those on Chalmers Place, which are the ones in the photos.
+
+## Checks
+
+- Sweep over the whole map with the state of 18:36: 0 places without a way out outside the enclosures. Added after that and not swept: the Apollo Theater, Sanctuary Townhomes, the entrance of the welcome center, the door of University Hall and the walk before St. Vincent. All but the walk are solid blocks on mapped outlines or on walls.
+- Drawn around the fullest place of the campus, all groups together: 54,000 triangles in a picture 720 pixels high (budget 150,000).
+- Over 6,000 triangles by themselves: St. Vincent 10,500, Sanctuary Hall 7,700, the library 7,400, Arts and Letters 6,400.

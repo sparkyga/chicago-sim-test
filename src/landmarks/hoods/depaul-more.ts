@@ -93,7 +93,7 @@ export function ozanam(k: Kit) {
   const y = k.ground(-612, -582), p = k.at(-615.4, -575.4, Math.PI / 4, y), S = p.draw, c = 0xc9bfa8; S.cyl(0, 0, 22.6, 24.6, 4.1, 4.1, 8, c, CUT); S.cyl(0, 0, 24.6, 24.95, 4.6, 4.9, 8, 0xd8d0bb, CUT); S.cyl(0, 0, 22.4, 22.8, 4.7, 4.7, 8, 0xd8d0bb, CUT); p.block([[-3.4, -3.4], [3.4, -3.4], [3.4, 3.4], [-3.4, 3.4]], 22, 25.4);
 }
 export function deck(k: Kit) {
-  const p = k.at(-610.2, -546.6, 0, k.ground(-607, -548)), S = p.draw, H = 19.4; p.box(0, H / 2 - 0.5, 0, 6.2, H + 1, 6.2, 0x2f3a40, 0, 'b'); for (let i = 0; i < 4; i++) { p.frame(Math.cos(i * Math.PI / 2) * 3.12, 0, -Math.sin(i * Math.PI / 2) * 3.12, i * Math.PI / 2); if (i !== 2) glaze(S, 0.02, 0.2, H - 0.2, -3, 3, 6, 18, { glass: 0x51686f, bar: 0x2a3034, lit: 0.45, seed: i }); } p.frame(); S.box(0, H + 0.1, 0, 6.8, 0.3, 6.8, 0x8d9192, CUT);
+  const p = k.at(-610.2, -544.6, 0, k.ground(-607, -548)), S = p.draw, H = 19.4; p.box(0, H / 2 - 0.5, 0, 6.2, H + 1, 6.2, 0x2f3a40, 0, 'b'); for (let i = 0; i < 4; i++) { p.frame(Math.cos(i * Math.PI / 2) * 3.12, 0, -Math.sin(i * Math.PI / 2) * 3.12, i * Math.PI / 2); if (i !== 2) glaze(S, 0.02, 0.2, H - 0.2, -3, 3, 6, 18, { glass: 0x51686f, bar: 0x2a3034, lit: 0.45, seed: i }); } p.frame(); S.box(0, H + 0.1, 0, 6.8, 0.3, 6.8, 0x8d9192, CUT);
 }
 
 /** Corcoran Hall: four low storeys of tan brick in long level bands, dark windows between white boards, a flat dark porch on posts toward the field. */
@@ -120,7 +120,7 @@ function parking(k: Kit, R: XZ[], y: number, H: number, levels: number, way: (i:
   });
 }
 export const garage = (k: Kit) => parking(k, [[-288.31, -551.6], [-286.85, -480.1], [-248.6, -480.8], [-250, -552.3]], k.ground(-291, -516), 9.8, 2, (i, z) => i === 0 && z < -26 && z > -33);
-export function clifton(k: Kit) { parking(k, [[-647.63, -547.36], [-645.73, -469.99], [-607.77, -470.48], [-610.95, -548.33]], k.ground(-606, -510), 16.2, 4, (i, z) => i === 2 && z > 8 && z < 21); deck(k); }
+export function clifton(k: Kit) { parking(k, [[-647.55, -545.3], [-645.73, -469.99], [-607.77, -470.48], [-610.9, -546.9]], k.ground(-606, -510), 16.2, 4, (i, z) => i === 2 && z > 8 && z < 21); deck(k); }
 
 /** The older half of the School of Music: upright strips of brick and dark glass between fins of concrete, a dark band under the roof. */
 export function strips(k: Kit) {
