@@ -13,12 +13,30 @@ One section per round, the newest first. Faults that belong to a builder who is 
 - Volleyball was played through a cab parked on the court. It is put away now, as at bags, golf and the plate.
 - While a game, a ride or a flight had the player, the open tutorial kept its box in the picture; on a phone it covered the player's own figure at volleyball. It waits now and goes on afterwards.
 - On short phones the thumb stick lay over the "Start" button of a race.
+- Skipping stones went on when the season was changed in the settings in the middle: over ice as if it were water, and the other way round. The round ends now, with a line that says why.
 - The list of places (now about 300) asked the clock and made garbage for every one of them in every frame. On a machine where the updates alone take 12 ms no place was ever built; now one is in every frame.
 
 ### Suites
 
 - `meet` also breaks off races, the three flights from the jetty, the derby, the nine at-bats and volleyball.
 - `both` also closes the page in a lent vehicle.
+
+### Results
+
+On 29bf27a with my changes: types clean, data tests 8 of 8, headless 46 of 47. `kit` failed on its stopwatch check ("8.0 µs a time, 102.4 µs over 125 m") because the machine was busy; the newer version of that check, merged since, takes the quickest of several runs.
+The site is 56 MB. The browser run was stopped after 23 of 62 suites for the handover: 19 pass, 4 fail.
+
+| Suite that failed | What it says | What is known |
+| --- | --- | --- |
+| `courts-phone` 17 of 19 | "Put down gives the hands back", upright and sideways | own body in first person, repaired on branch `hoops` |
+| `figures` 5 of 6 | 2,352 triangles near, 428 far | the new figure is in the common branch since; not counted again |
+| `courts` 25 of 29 | the ghost of the body, as in round 1, and three new ones: arms only in first person, ten in a row, coming back to the page in the middle of a run | **not cleared up.** The machine had a load of 15 then. Nobody has run it alone since |
+| `fishing` 32 of 33 | "V changes the view for fishing, leaves the walking view alone, and the head comes back" | **not cleared up.** The check on branch `fishing` prints the distance of the camera, which says which part fails |
+
+### An hour of play
+
+Sixty minutes in the browser with everything at random (seed 3: 35 rides, 23 menus, 21 changes of weather, 12 races, 8 times fishing and the rest): no error in the console. Memory went from 51 to 73 MB and levelled off after 44 minutes, elements of the page
+stay at about 1,470 after 28 minutes. It was measured wherever the player happened to be, so the 73 MB hold different places than the 51. `.v2/tools/bugs/hour.cjs` can tell a leak from a cache; that has not been done with the parts of this round.
 
 ### What a frame costs, against version 1
 
@@ -46,7 +64,7 @@ A step of the game takes 0.5 to 1.6 ms (0.5 to 2.5), makes 6 to 118 KB of garbag
 
 - hoops, tennis: a cab or a bus parked on the court stays there and one plays through it. Call `g.garage.makeRoom((x, z) => metres to the court)` where the game begins (new in `src/game/garage.ts`, taken over from the lawn games, volleyball uses it), then add the scene to the list in `tests/sim/both.sim.mjs` ("a cab parked on the ground of a game"). To see it: cab onto a court, E, begin the game.
 - animals: about once in fifty arrivals a squirrel sits at the edge of a road (-2246, 1258) or a pigeon stands in a wall of a station (-316, -2204). That is why `animals` fails now and then. I look again once your branch is merged.
-- vehicles: the picture of the jetpack in the garage and the figure in the air have flat yellow flames.
+- riding: the flames of the jetpack are flat yellow cones over the thighs, in the garage and in the air (`tester-jetpack.jpg`, details under round 1).
 
 ## Round 1, common branch at 3baba82, then 012e0fd
 
@@ -80,7 +98,7 @@ Three saves made with the code of version 1 (`early`, `mid`, `late`) and one afl
 
 - animals: `animals` fails by chance about once in a few runs ("squirrel in the road", "a rabbit runs 0 m away" when no rabbit is near). Your branch changes this suite; I will measure it again once it is merged.
 - hud: on the common branch nine pins have no route at all, because they lie behind walls (home plate, "Catch the L", both harbors, South Pond, Pequod's). Your branch finds one to all 109. Nothing to do but to merge it.
-- fishing and free: a boat left in the slip that freezes comes back beside the ice with its bow against it, and stands still at full throttle. `findWater` of "free" turns the bow to open water, `clearOff` in `ice.ts` does not. To see it: save with `ride: 'boat'`, `at: { x: 1306, z: -1074 }`, season winter.
+- fishing and free: a boat left in the slip that freezes comes back beside the ice with its bow against it, and stands still at full throttle. `findWater` of "free" turns the bow to open water, `clearOff` in `ice.ts` does not. To see it: `node .v2/tools/tester/slip.cjs`, or a save with `ride: 'boat'`, `at: { x: 1306, z: -1074 }`, season winter (`tester-slip.jpg`: "driving off" at 0 mph).
 - look: in the motorboat the windshield hides half of the figure in the Look tab.
 - figure: a passer-by far away has exactly 420 triangles on your branch, `figures` wants fewer than 420.
 - riding: the flames of the jetpack are flat yellow cones over the thighs. From behind they look like yellow trousers (as in version 1). Farther out, thinner or see-through would help. To see it: jetpack, third person, hold Space.
