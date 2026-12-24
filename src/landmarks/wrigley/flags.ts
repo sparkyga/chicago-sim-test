@@ -9,8 +9,8 @@ type Draw = (c: CanvasRenderingContext2D, w: number, h: number) => void;
 
 const COLS = 10, ROWS = 3;
 /** Flags in one draw call. They stream with the real wind and sag when there is none. `arts` draws each picture on its cell of a
- *  4 by 4 sheet, 256 by 160 pixels; everything outside the picture must stay clear. `lamp`: how much light falls on them by night. */
-export function flagMesh(flags: Flag[], arts: Record<string, Draw>, lamp = 0.1): THREE.Mesh {
+ *  4 by 4 sheet, 256 by 160 pixels; everything outside the picture must stay clear. */
+export function flagMesh(flags: Flag[], arts: Record<string, Draw>): THREE.Mesh {
   const names = Object.keys(arts), cv = document.createElement('canvas'), CW = 256, CH = 160;
   cv.width = 1024; cv.height = 640;
   const c = cv.getContext('2d')!;
@@ -31,7 +31,7 @@ export function flagMesh(flags: Flag[], arts: Record<string, Draw>, lamp = 0.1):
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setAttribute('base', new THREE.Float32BufferAttribute(base, 4)); g.setAttribute('dim', new THREE.Float32BufferAttribute(size, 3)); g.setIndex(idx);
   const m = lambert({
-    name: `wrigley-flags${lamp === 0.1 ? '' : lamp}`,
+    name: 'wrigley-flags',
     vHead: 'attribute vec4 base;\nattribute vec3 dim;',
     vNormal: `float fl = length(uWind), pull = min(1.0, (1.0 - dim.z) * smoothstep(0.3, 6.5, fl)), u = position.x, ph = uTime * (3.0 + fl * 0.9) + base.w * 4.0;
       vec2 wd = fl > 0.05 ? uWind / fl : vec2(1.0, 0.0), sd = vec2(-wd.y, wd.x);
@@ -40,7 +40,7 @@ export function flagMesh(flags: Flag[], arts: Record<string, Draw>, lamp = 0.1):
     vBegin: `{ float out_ = u * dim.x * mix(0.16, 0.97, pull), fall = u * dim.x * (1.0 - pull) * 0.95;
       vec2 h = wd * out_ + sd * sin(u * 7.0 - ph) * wave;
       transformed = base.xyz + vec3(h.x, position.y * dim.y - fall + sin(u * 5.0 - ph * 0.7) * 0.03 * dim.x * u, h.y); }`,
-    color: 'if (diffuseColor.a < 0.5) discard;\nglow = diffuseColor.rgb * '.concat(lamp.toFixed(2), ' * uNight;'),
+    color: 'if (diffuseColor.a < 0.5) discard;\nglow = diffuseColor.rgb * 0.10 * uNight;',
   }, { map, side: THREE.DoubleSide });
   m.userData.own = true;
   const mesh = new THREE.Mesh(g, m);

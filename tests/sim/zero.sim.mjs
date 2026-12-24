@@ -46,7 +46,7 @@ const sit = async () => { await chair(); s.tap('KeyE'); await pause(2); s.run(0.
 const calm = () => {
   s.run(2.2, null, 1 / 30); const l = [];
   if (G.act) l.push('still busy'); if (Z().t !== null || Z().closing) l.push('the story runs on'); if (DOWN.value) l.push('the floodlights are down'); if (GLOW.value !== glow) l.push(`the board glows by ${GLOW.value}`);
-  if (document.body.classList.contains('story')) l.push('no interface'); if (G.claims.by('wrigley')) l.push(`${G.claims.by('wrigley')} has the park`);
+  if (document.body.classList.contains('story') || document.body.classList.contains('still')) l.push('no interface'); if (G.claims.by('wrigley')) l.push(`${G.claims.by('wrigley')} has the park`);
   const C = Z().cast; if (C && (C.mast.visible || C.root.children.some((o) => o.visible))) l.push('hands or a flag are out'); if (Math.abs(stage.zoom) > 0.5) l.push(`the lens is at ${stage.zoom.toFixed(1)}`);
   const f = W.floor(P.x, P.z, P.y + 0.6); if (Math.abs(P.y - f.y) > 0.3 || Math.abs(P.eyeY - P.y - 1.66) > 0.05) l.push('off the ground');
   const q = [P.x, P.z]; let far = 0; for (let k = 0; k < 4 && far < 0.5; k++) { [P.x, P.z] = q; P.yaw = k * 1.571; s.hold(['KeyW'], 0.5); far = Math.max(far, Math.hypot(P.x - q[0], P.z - q[1])); } if (far < 0.5) l.push('cannot walk'); [P.x, P.z] = q; s.run(0.05);

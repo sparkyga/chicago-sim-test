@@ -104,7 +104,7 @@ export function cast(t: number): Actor[] {
     // The last figure turns over with every year, the others when they have to.
     if (out > 0) for (let i = 0; i < 4; i++) put(actor(s[i], 4 + i, { flip: s[i] === was[i] ? 1 : min(1, since / min(TURN, 0.045 + (YEAR[n + 1] ?? 99) - YEAR[n])), down: t > 61.7 ? smooth((t - 61.7 - i * 0.05) / 0.4) : 0, rot: n > 38 && t < YEARS_END ? 0.012 * sin(t * 61 + i * 2) : 0 }));
   }
-  if (t >= AT.sevens + 0.3 && t < 70.6) for (let i = 0; i < 7; i++) { const up = AT.sevens + 0.35 + i * 0.09, L = lean(t - i * 0.02); put(actor('7', i + 1, { rot: 0.115 * L, y: BASE - 5 * abs(L) * sin(min(1, abs(L)) * PI), face: L, down: visit(t, up, 69.55 + i * 0.05) })); }
+  if (t >= AT.sevens + 0.3 && t < 70.6) for (let i = 0; i < 7; i++) { const up = AT.sevens + 0.35 + i * 0.09, L = lean(t - i * 0.02); put(actor('7', i + 1, { rot: 0.095 * L, y: BASE - 5 * abs(L) * sin(min(1, abs(L)) * PI), face: L, down: visit(t, up, 69.55 + i * 0.05) })); }
   const z = zero(t);
   if (t >= M.rise && t < WAVES.ten[0]) {
     const w = walk(t, 1, STEPS), stop = t > 92.7 && t < 95 ? 1 : 0;

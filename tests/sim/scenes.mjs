@@ -1,5 +1,6 @@
 // Moments from the game with the player's figure in them, for film strips: strip.mjs scene:name.
 // Each gets s from boot.mjs, brings the player into the moment, and may return { length: seconds, each(t, dt): runs before every frame, with(): more objects to draw }.
+import { CHAIR } from '../../src/landmarks/wrigley/zero/chair';
 import { SPOTS as REC } from '../../src/landmarks/records/spots';
 import { at as onLane, LANES } from '../../src/landmarks/lawn/lanes';
 import { HOLES, toWorld } from '../../src/landmarks/lawn/course';
@@ -264,6 +265,8 @@ const over = (h, d, run = 1.1) => async (s) => {
 };
 /** Swimming at an edge or a ladder until the hands are on it. */
 const grab = (s) => { keys(s, ['KeyW']); for (let k = 0; !s.player.climb && k < 400; k++) s.frame(); };
+/** Sit down in center field at night, and go on to second `at`. */
+async function zero(s, at) { s.conditions.time = new Date('2026-06-21T23:00:00-05:00'); await take(s, 'Sit down', CHAIR.x + 0.6, CHAIR.z + 0.4, { r: 1.6 }); await pause(3); s.run(0.2); if (!s.game.act?.cues) throw new Error('nobody sits'); s.game.act.cues.skip(at); s.run(0.4); return { length: 3 }; }
 export const SCENES = {
   // double Dutch in Stanton Park, and somebody on the 14th floor
   async ropewait(s) { await atRopes(s); return { length: 2.5, with: cords }; },
@@ -454,6 +457,8 @@ export const SCENES = {
   async milk(s) { await fresh(s, 1358, 262); s.run(1); await take(s, 'Milk the cow', 1358.7, 252.6, { y: 6.1, r: 2.5 }); s.run(0.8); return { length: 1.6, each(t) { s.input.set('KeyA', t % 0.8 < 0.1); s.input.set('KeyD', t % 0.8 > 0.4 && t % 0.8 < 0.5); } }; },
   async carousel(s) { await take(s, 'Ride the', CAROUSEL.x, CAROUSEL.z, { y: CAROUSEL.y + 0.5, r: 8.5 }); s.run(2); return { length: 1.5 }; },
   // Begun and played for a moment, for the suites that break things off.
+  /** The chair in center field: the blanket goes up; the years; the rain; the flag. */
+  async zero(s) { return zero(s, 2.2); }, async zeroyears(s) { return zero(s, 55); }, async zerorain(s) { return zero(s, 78); }, async zeroflag(s) { return zero(s, 102); },
   async ninth(s) { await take(s, 'The ninth', 536, -3847, { r: 2 }); s.run(3); return { length: 2 }; },
   async upperdeck(s) { const [x, z] = at(PLATFORM.k, 0.5); await take(s, 'Ten balls at the flags', x, z, { y: PLATFORM.y + 0.1, r: 2 }); s.run(3); return { length: 2 }; },
   async nightshift(s) { s.conditions.time = new Date('2026-06-21T01:00:00-05:00'); const [x, , z] = HUT.world(1.35, 0, -8.95); await fresh(s, x, z); s.run(1); await take(s, 'Put on the paper hat', x, z, { r: 1.2 }); s.run(5); return { length: 2 }; },

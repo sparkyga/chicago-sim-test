@@ -64,7 +64,9 @@ export function zero(g: Game, house: House): Zero {
     if (!(await later(g, 'A tag on the chair', 'After dark.', { night: true })) || g.act || !free() || !g.claims.take('wrigley', ID)) return;
     hush(); rewind(); document.body.classList.add('story'); cold = U.uSnow.value > 0.05 || U.uLeaf.value < 0.3 ? 1 : 0; t = 0; closing = null; reply = -1; hit = -9; plates.rest();
     touch('board', (c) => { plates.keep(c.canvas); return false; }); repaint('left'); repaint('right'); lamps(false);
-    let last = 0; const y = g.world.surface(CHAIR.x, CHAIR.z).y, touchy = g.hud.touch, step = touchy ? 1 / 31 : 0; let due = 0, tipped = 0, turned = 0;
+    let last = 0; const y = g.world.surface(CHAIR.x, CHAIR.z).y, touchy = g.hud.touch, step = touchy ? 1 / 31 : 0; let due = 0, tipped = 0, turned = 0, look = 0, moved = -9; const body = document.body.classList;
+    /** The flag of a real day makes room for the one of the story. */
+    const real = (on: boolean) => { const r = g.sites.live.get('wrigley:flag')?.root; if (r) r.visible = on; };
     // Whoever gets up stands in front of the chair, not on it.
     { const dx = -Math.sin(CHAIR.yaw), dz = -Math.cos(CHAIR.yaw); P.x = CHAIR.x + dx * 0.75; P.z = CHAIR.z + dz * 0.75; P.y = g.world.surface(P.x, P.z).y; }
     /** How much of the look goes up to the flag. */
@@ -75,7 +77,9 @@ export function zero(g: Game, house: House): Zero {
       update: (dt, s) => {
         t = s; DOWN.value = 0.86 * ease(s, 0.1, 0.5); GLOW.value = bright + 0.42 * ease(s, 0.1, 0.9);
         if (g.input.hit('Space')) { g.input.eat('Space'); if (s - hit > 0.26) { hit = s; clap(); if (s > MOMENTS.swap + 0.9 && reply < 0) reply = 1.15; } }
-        cast?.ready(); cast?.pose(s); hear(last, s); last = s; if (props) { props.lap.visible = cold > 0; props.blanket.visible = !cold; const k = pulled(s, cold); props.bib.visible = k > 0.03; props.bib.scale.y = 0.05 + 0.95 * k; }
+        // The keys go too, until somebody moves or it is over. Buttons on a phone stay.
+        const at = P.yaw * 7 + P.pitch - tipped - turned * 7; if (Math.abs(at - look) > 0.01) { look = at; moved = s; } body.toggle('still', !touchy && s > 9 && s < LENGTH - 4 && s - moved > 4 && s - hit > 3); real(s < AT.flag - 0.5);
+        cast?.ready(); cast?.pose(s); hear(last, s); last = s; if (props) { props.lap.visible = cold > 0; props.blanket.visible = !cold; const k = pulled(s, cold) * (1 - 0.65 * clapping(s - hit)); props.bib.visible = k > 0.03; props.bib.scale.y = 0.05 + 0.95 * k; }
         if ((due -= dt) <= 0) { due = step; touch('board', (c) => plates.paint(c, s)); }
       },
       view: (_dt, cam, s) => {
@@ -93,7 +97,7 @@ export function zero(g: Game, house: House): Zero {
       },
       done: (full) => {
         const was = t; t = null; if (was === null) return;
-        document.body.classList.remove('story'); DOWN.value = 0; GLOW.value = bright; lamps(true); cast?.pose(-1); if (props) { props.lap.visible = props.bib.visible = false; props.blanket.visible = true; }
+        body.remove('story', 'still'); real(true); DOWN.value = 0; GLOW.value = bright; lamps(true); cast?.pose(-1); if (props) { props.lap.visible = props.bib.visible = false; props.blanket.visible = true; }
         repaint('left'); repaint('right'); closing = touch('board', (c) => { plates.close(c.canvas, (q) => { plain(q, 1280, 480); }); return false; }) ? 0 : null;
         if (full) { thanks = g.quests.has(ID) ? 1.2 : 4.5; g.quests.complete(ID); }
       },
@@ -120,11 +124,13 @@ export function zero(g: Game, house: House): Zero {
 
 /** How far the blanket is pulled up: once at the beginning, and again when it rains. */
 const pulled = (s: number, cold: number) => (cold ? ease(s, 3.0, 4.1) * (1 - 0.45 * ease(s, 24, 25.4)) + 0.45 * ease(s, 71.5, 72.6) : 0);
+const clapping = (since: number) => (since < 0.75 ? ease(since, -0.1, 0.03) * (1 - ease(since, 0.4, 0.75)) : 0);
 /** On the chair: hands on the lap, or at the edge of the blanket, or together for a clap. */
 function pose(s: number, since: number, cold: number): Pose {
   const p = seated(0.45, 0.02), k = pulled(s, cold), move = cold ? Math.max(ease(s, 2.3, 2.9) * (1 - ease(s, 5.2, 6.0)), ease(s, 71.0, 71.5) * (1 - ease(s, 74, 75))) : 0;
   p.look = 0.30; const hold: [number, number, number][] = [1, -1].map((q) => [0.20 + 0.02 * k, 0.72 + 0.34 * k, 0.15 * q]);
-  const c = since < 0.55 ? 1 - ease(since, 0.3, 0.55) : 0, apart = 0.035 + 0.15 * Math.min(1, Math.max(0, since - 0.05) / 0.2), hands = [1, -1].map((q): [number, number, number] => [0.36, 1.02, apart * q]);
+  const c = clapping(since), apart = 0.035 + 0.15 * Math.min(1, Math.max(0, since - 0.05) / 0.2), hands = [1, -1].map((q): [number, number, number] => [0.38, 1.04, apart * q]);
   p.hands = p.hands!.map((h, i) => (h ? [0, 1, 2].map((j) => { const a = h[j] + (hold[i][j] - h[j]) * move; return a + (hands[i][j] - a) * c; }) as [number, number, number] : h)) as Pose['hands'];
+  if (c > 0.35) { p.bar = undefined; p.palm = [[0, 0, -1], [0, 0, 1]]; p.tips = [[0.7, 0.7, 0], [0.7, 0.7, 0]]; }
   return p;
 }

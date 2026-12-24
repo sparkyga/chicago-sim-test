@@ -134,13 +134,13 @@ export class Scores {
 }
 
 /** White with a blue W after a win at home, blue with a white L after a loss. Sewn so that both sides read the right way. */
-export function banner(k: 'W' | 'L', lamp = 0.1): THREE.Group {
+function banner(k: 'W' | 'L'): THREE.Group {
   const art = (mirror: boolean) => (c: Pen, w: number, h: number) => {
     c.fillStyle = k === 'W' ? '#f7f5ee' : '#1f4590'; c.fillRect(0, 0, w, h);
     if (mirror) { c.translate(w, 0); c.scale(-1, 1); }
     write(c, k, w / 2, h * 0.53, h * 1.02, k === 'W' ? '#1f4590' : '#f7f5ee', w, 850);
   }, g = new THREE.Group(), at = [{ x: MAST.x, y: MAST.y1 - 2.1, z: MAST.z, w: 3.7, h: 2.3, art: 'f', hang: -1.3 }]; // under the flag of the country
-  for (const [side, m] of k === 'W' ? [[THREE.DoubleSide, false]] as const : [[THREE.FrontSide, false], [THREE.BackSide, true]] as const) { const f = flagMesh(at, { f: art(m) }, lamp); (f.material as THREE.Material).side = side; g.add(f); }
+  for (const [side, m] of k === 'W' ? [[THREE.DoubleSide, false]] as const : [[THREE.FrontSide, false], [THREE.BackSide, true]] as const) { const f = flagMesh(at, { f: art(m) }); (f.material as THREE.Material).side = side; g.add(f); }
   g.position.set(OX, 0, OZ);
   return g;
 }

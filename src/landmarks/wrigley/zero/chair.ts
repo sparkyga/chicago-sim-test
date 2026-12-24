@@ -3,6 +3,7 @@ import { M, paint, solid } from '../../../game/art';
 import { Builder } from '../../../game/builder';
 import { decalMaterial } from '../../../render/materials';
 import { Shape } from '../../../world/build/shape';
+import { SWEPT } from '../../lawn/kit';
 import { words } from '../../shows/kit';
 import { FENCE, BOARD, fieldY } from '../plan';
 
@@ -41,8 +42,9 @@ export function standing(y: number) {
   const F = new Shape(), L = new Shape(), C = new Shape();
   woven(F, along([[-0.36, 0.40], [-0.325, 0.62], [-0.292, 0.875], [-0.262, 0.888], [-0.215, 0.70], [-0.165, 0.50]], 12), 0.40, 0.0, 10);
   woven(L, along([[0.10, 0.70], [0.22, 0.675], [0.44, 0.655], [0.545, 0.60], [0.585, 0.44], [0.575, 0.20]], 13), 0.66, 0.13);
-  woven(C, along([[0, 0], [0.012, 0.12], [0.0, 0.25], [-0.03, 0.36]], 6), 0.56, 0.03, 12);
+  woven(C, along([[0, 0], [0.012, 0.12], [0.0, 0.25], [-0.03, 0.36]], 6), 0.46, 0.03, 12);
   const props: Props = { blanket: solid(F), lap: solid(L), bib: solid(C), tag: tag() };
+  props.lap.material = props.bib.material = SWEPT; // no snow on somebody's knees
   props.bib.position.set(0.16, 0.69, 0); props.lap.visible = props.bib.visible = false;
   return { built: B.built({ extra: [props.blanket, props.lap, props.bib, props.tag] }), props };
 }
