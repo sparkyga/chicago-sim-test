@@ -30,7 +30,12 @@ Pictures: `echo-pages.jpg` (eight front pages), `echo-boxes.jpg` (day, corner, n
 
 ## Numbers
 
-NUMBERS
+- `echo` (headless, 20 s): 200 made-up saves, each on five days: no empty field, no line too long, three different ads, none for what is done or missing, ads from within 1.5 km first, one for a secret as long as there is one left. 157 different headlines turned up. One edition takes 0.9 ms to work out.
+- `papers` (headless, 60 s): every mat can be hit from three lanes at 5, 8 and 12 m/s; the right moment lasts 0.13 to 0.32 s. Bots: a perfect hand $7.50, 60 ms of scatter $4.35 and $6.35, 120 ms $4.45 and $4.10. So gold, silver to gold, bronze to just below silver.
+- `echo` (browser, 90 s): the longest headline is 85 points high on a sheet and 24 on a phone of 360. A page takes 5.5 ms, a column 4.5, a window 1.0, in software and with nothing else running; three to eight times as long on a busy machine. Pages at 1280 by 720, 360 by 740, 412 by 860 and 800 by 360 can be read to the last line.
+- `meet-shows` has five moments: taking a paper, reading, and the start, the middle and the card of the round.
+- `sidewalk` 14/14, `booth` 8/8. `street` 19/20, `rides` 8/10 and `phone` 54/55 fail in the same checks on the common branch at 66438f9f without this work: triangles of the traffic, the time of the lakefront sprint, and the tap on the clock upright.
+FULL
 
 ## Weak spots, for `LOG.md`
 

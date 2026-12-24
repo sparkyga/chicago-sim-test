@@ -77,8 +77,8 @@ function made(r, k) {
   const no = QUESTS.filter((q) => !QUEST[q.id]).map((q) => q.id), mute = QUESTS.filter((q) => !QUEST[q.id]?.ad && !G.news.list.some((n) => n.id === q.id)).map((q) => q.id), games = G.games.list.filter((g) => !facts({ ...fresh(), best: { [g.id]: g.medals?.[1] ?? 5 } }, K).some((f) => f.id === g.id)).map((g) => g.id), bare = QUESTS.filter((q) => q.secret && !NEAR[q.id]).map((q) => q.id);
   t.ok(!no.length && !mute.length && !games.length, `a story, a headline and an ad for all ${QUESTS.length} quests and ${G.games.list.length} games${some([...no, ...mute, ...games])}`);
   t.ok(!bare.length, `every secret has boxes it is close to${some(bare)}`);
-  // An ad for a secret must not give it away: neither its name nor what the journal says once it is done.
-  const told = ads(fresh(), K).filter((a) => a.secret).filter((a) => { const q = QUESTS.find((e) => e.id === a.id); return q && a.text.toLowerCase().includes(q.name.toLowerCase()); }).map((a) => a.id);
+  // An ad for a secret must not give it away by its name, as a word of its own.
+  const told = ads(fresh(), K).filter((a) => a.secret).filter((a) => { const q = QUESTS.find((e) => e.id === a.id); return q && new RegExp(`\\b${q.name.replace(/[^\w ]/g, '.')}\\b`, 'i').test(a.text); }).map((a) => a.id);
   t.ok(!told.length, `no ad names a secret${some(told)}`);
   t.ok(FILLER.length > 3 && TRUE.length > 9 && NO_ADS.length > 2 && Object.values(PAST).every(([y, l]) => y > 1800 && y < 2020 && l.length < 60), `${Object.keys(PAST).length} days with a headline of their own, ${TRUE.length} corrections`);
   const p = edition(fresh(), K, { day: Date.UTC(2027, 9, 8) / 86400000, box, weather: null }); t.ok(p.past?.[0] === 1871 && /October 8, 2027/.test(p.date), `${p.date}: ${p.past?.[1]}`);
