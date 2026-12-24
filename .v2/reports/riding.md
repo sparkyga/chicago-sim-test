@@ -37,18 +37,18 @@ Branch `claude/v2-riding`. Pictures beside this file: `riding-strips.jpg` (bike,
 
 ## Tested
 
-Suite `riding`, 17 checks, all pass on the merged state d81a9afd. Numbers from it:
+Suite `riding`, 17 checks, all pass, on d81a9afd in one run and on the final merge a1566f32 in two halves at the same time. Browser suite `ride` again on the final merge: 21/21. Numbers from the final one, except the last row:
 
 | | |
 |---|---|
-| Hands from what they hold, feet from what they stand on, at most, over start, bends, sprint, hop, braking and backing | 1.7 cm (helicopter), 1.9 cm (moped, goat) |
+| Hands from what they hold, feet from what they stand on, at most, over start, bends, sprint, hop, braking and backing | 1.7 cm (helicopter), 1.9 cm (goat; the moped had 1.9 in an earlier run) |
 | Pedals of the bike | 66 to 91 turns a minute |
 | Wheels against the way covered | off by 0.0 % |
 | A foot on the ground at a stop | moves 0.0 cm |
 | On / off, with the few steps to it | 0.48 to 0.93 s / 0.35 to 0.72 s; the plans themselves take 0.4 to 0.9 s |
-| Out of the water: fastest rise of the hips | boat 4.7, jet ski 4.6, swan 5.6, seaplane 7.2 m/s |
+| Out of the water: fastest rise of the hips | boat 5.3, jet ski 4.3, swan 5.5, seaplane 7.2 m/s |
 | Own eyes from the own body / the vehicle | at least 13 cm / 21 cm |
-| Rider and moving parts | 0.08 to 0.23 ms a frame |
+| Rider and moving parts | 0.14 to 0.38 ms a frame with three suites running at once, 0.08 to 0.23 with less going on; the limit of the check is 0.6 |
 | People in the traffic, same picture with and without them, 844 x 390, software rendering | street 0.3 %, a car close by 1.9 %, a car that fills the picture 4.8 % |
 
 New checks: out of the water one pulls oneself up with a hand on the vehicle and does not leap; the kick stand rests on the ground (within 1.5 cm).
@@ -67,6 +67,6 @@ The full headless set ran once, 98 suites, in two parts because it takes about a
 - Into the seaplane out of the water: 3.3 m up in 0.93 s with the way to it. The hips rise with up to 7.2 m/s. That is quicker than a person; slower would break the limit of the brief.
 - A climb is made for the still vehicle. If one drives off at once, the hands stay with the vehicle and the figure is carried along while it still climbs.
 - People in the traffic are drawn by the shader and only within 30 to 46 m; farther away the glass is dark. They do not get in or out.
-- Moped and bike lean about the middle of the wheels, so in a hard bend the edge of a tyre goes 1 to 2 cm into the ground.
+- Moped and bike lean about the middle of the wheels, so in a hard bend the edge of a tyre goes a little into the ground (seen in strips, not measured).
 - `strip.mjs` draws the goat turned by a quarter, because its body is an instanced mesh on a mount. In the game it is right; look at it with `pic.cjs`.
 - All timings come from software rendering and a desktop CPU. Nothing was measured on a real phone.
