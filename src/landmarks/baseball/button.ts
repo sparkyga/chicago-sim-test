@@ -3,8 +3,8 @@ import type { Game } from '../../game/game';
 /** The one big button of a game with a bat or a glove, and when exactly it went down. A picture lasts up to 33 ms, and 10 ms decide between a home run and a fly ball.
  *  Keys, mouse and fingers bring the time with them. A controller does not: it is looked at once a picture, so half a picture is the best guess. */
 const CODES = ['Space', 'Enter', 'Mouse0'] as const;
-/** What the hand and the screen take on top: seconds that a press comes later than it was meant. */
-const SLOW = { keys: 0.02, touch: 0.045, pad: 0.02 };
+/** What the screen and the keyboard take on top: seconds that a press comes later than it was meant, because one has seen a picture that was already old. */
+export const SLOW = { keys: 0.03, touch: 0.05, pad: 0.03 };
 const { min, max } = Math;
 
 export class Button {
@@ -32,4 +32,8 @@ export class Button {
   }
   /** Forget what was pressed: between two games, or while something else listens. */
   clear() { this.tapped = false; }
+}
+/** The controller shakes, if it can. `q` from 0 to 1 is how well the ball was hit. */
+export function rumble(q: number) {
+  try { const p = navigator.getGamepads?.().find((g) => g?.connected) as (Gamepad & { vibrationActuator?: { playEffect?: (t: string, o: object) => Promise<unknown> } }) | undefined; void p?.vibrationActuator?.playEffect?.('dual-rumble', { duration: 60 + 90 * q, strongMagnitude: 0.25 + 0.7 * q, weakMagnitude: 0.6 })?.catch(() => {}); } catch { /* not every one can */ }
 }

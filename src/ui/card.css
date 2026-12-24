@@ -1,0 +1,39 @@
+/* The card at the end of a round, the same for every small game, and what is hidden while one is played. */
+.result { width: min(470px, 92vw); gap: 10px; }
+.result .top { display: flex; align-items: center; gap: 14px; }
+.result .top .medal { flex: none; }
+.result .top > div { display: grid; min-width: 0; }
+.result .top small { font: 700 18px/1.1 var(--display); opacity: .92; }
+.result .top strong { font: 800 58px/0.92 var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.result .top strong i { font: 700 25px/1 var(--display); margin-left: 9px; }
+.result .top em { margin-left: auto; align-self: start; background: #ffd98a; color: var(--ink); border-radius: 4px; padding: 4px 9px 2px; font: 700 15px/1.2 var(--body); white-space: nowrap; }
+.result .say { font-weight: 600; text-wrap: balance; }
+.result .body { display: flex; gap: 14px; align-items: center; }
+.result canvas { flex: none; width: 168px; height: 126px; border-radius: 4px; }
+.result dl { flex: 1; display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; margin: 0; font-size: 15px; }
+.result dt { opacity: .9; }
+.result dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.result .xp2 { color: #ffd98a; font-weight: 700; }
+.result .answers button.go2 { background: var(--flag-red); }
+.result .answers button.go2:hover { background: #ff1f45; }
+/* Where there is room it stands at the side, clear of what one has been looking at. */
+@media (min-width: 900px) { body:not(.is-touch) .hud:has(.result:not([hidden])) .mid { left: auto; right: clamp(18px, 5vw, 96px); bottom: 50%; transform: translateY(50%); width: 470px; } }
+@media (orientation: landscape) and (max-height: 480px) {
+  .result { grid-template-columns: 1fr auto; gap: 6px 14px; width: auto; max-width: none; }
+  .result .top, .result .say, .result .answers { grid-column: 1; }
+  .result .body { grid-column: 2; grid-row: 1 / 5; flex-direction: column; }
+  .result .top strong { font-size: 40px; }
+  .result .top strong i { font-size: 19px; }
+  .result .top .medal { height: 40px; width: auto; }
+}
+@media (max-width: 480px) { .result .top strong { font-size: 46px; } .result canvas { width: 132px; height: 99px; } .result dl { font-size: 14px; } }
+
+/* It says all there is to say. */
+.hud:has(.result:not([hidden])) :is(.ride, .stick) { display: none; }
+.is-touch .hud:has(.result:not([hidden])) .notes { display: none; }
+
+/* While a small game is played only what belongs to it is on the screen. */
+.playing :is(.tl, .tr, .mini, .xp, .gains, .hintline, .dot) { display: none !important; }
+/* Messages stand at the side, not on the ball. */
+body.playing:not(.is-touch) .hud:not(:has(.ask:not([hidden]))) .mid { left: 18px; bottom: 18px; transform: none; justify-items: start; width: min(420px, 40vw); }
+.is-touch.playing .topkeys > :not(:last-child) { display: none; }

@@ -25,8 +25,8 @@ export const back = (d: Diamond, x: number, z: number): [number, number] => { co
 export const BOX = { f: 0.51, r: 1.053 };
 /** How the ball is drawn on its way to the plate: so many times its size. */
 export const BIGGER = { hard: 1.5, big: 1.2 };
-/** Where a pitch that nobody hits ends: the mattress, or the fence behind the plate. */
-const PAD = -2.5;
+/** Metres in front of the plate where a pitch that nobody hit has gone by for certain, and where it ends: past the camera, at the wall behind. */
+const PAST = -2.5, WALL = -16;
 
 /** What became of a pitch. `dx`, `dy` are ball minus bat after the assist, `late` seconds. */
 export interface Outcome { kind: 'hit' | 'miss' | 'take'; late: number; dx: number; dy: number; hit: Hit | null; ball: Ball | null; word: string; pitch: Pitch }
@@ -48,13 +48,16 @@ export class Plate {
   readonly mark: { x: number; y: number } = { x: MARK.x, y: MARK.y };
   /** Share of the way to the ball that the bat takes by itself, exit speed in mph, and how much of its way a pitch has gone when the ring comes. */
   assist = 0.6; speed = SPEED; blind = 0;
+  /** Every kind of pitch comes off the bat equally hard. */
+  even = true;
   /** Through the batter's own eyes. */
   first = false;
   rnd: () => number = Math.random;
 
   /** The pitch on its way, and seconds since the hand let it go. */
   pitch: Pitch | null = null; t = 0;
-  private asked = false; private began = 0; private due = 0; private made: Omit<Outcome, 'ball' | 'pitch'> | null = null; private gone = false;
+  /** The swing: whether there was one, when it began and when it is over the plate, in seconds of the pitch, and what those were at the press. */
+  private asked = false; private began = 0; private due = 0; private base = 0; private made: Omit<Outcome, 'ball' | 'pitch'> | null = null; private gone = false;
   private moved = 9; private free = false; private want = { x: MARK.x, y: MARK.y };
 
   private doing: Doing = 'wait'; private age = 0; private from = -0.95; private meets: V3 = [0, 0, 0]; private aimed = false;
@@ -64,7 +67,9 @@ export class Plate {
   /** A bat that has been let go. */
   private falls: { v: THREE.Vector3; spin: number; y: number } | null = null;
   readonly bat = batShape(); private white: THREE.Mesh; private trail = new Trail(64);
-  private at = new THREE.Vector3();
+  /** One that has gone by, and how long it has been on its way. */
+  private stray: { p: Pitch; t: number } | null = null;
+  private at = new THREE.Vector3(); private head = new THREE.Vector3();
 
   constructor(private g: Game, readonly d: Diamond, o: Options = {}) {
     this.make = o.make ?? 'hard';
@@ -79,14 +84,15 @@ export class Plate {
   enter() {
     const { g } = this;
     this.side = g.store.data.counts['bat:left'] ? -1 : 1;
-    this.pitch = null; this.falls = null; this.made = null; this.since = 0; this.moved = 0; this.free = false; this.want.x = this.mark.x = MARK.x; this.want.y = this.mark.y = MARK.y;
+    this.pitch = this.stray = null; this.falls = null; this.made = null; this.since = 0; this.moved = 0; this.free = false; this.want.x = this.mark.x = MARK.x; this.want.y = this.mark.y = MARK.y;
     g.avatar.root.add(this.bat); this.bat.visible = false; this.group.visible = true;
     copy(this.S, standing());
+    { const [x, z] = ahead(this.d, BOX.f, -BOX.r * this.side); this.head.set(x, this.d.y(x, z) + 1.45, z); }
     this.go('wait', 0.55, 0.05);
   }
   /** Everything back as it was. */
   leave() {
-    this.pitch = null; this.falls = null; this.bat.removeFromParent(); this.group.visible = false; this.white.visible = false; this.trail.clear(); this.signs.clear();
+    this.pitch = this.stray = null; this.falls = null; this.bat.removeFromParent(); this.group.visible = false; this.white.visible = false; this.trail.clear(); this.signs.clear();
     this.g.avatar.part('head').visible = true;
   }
   /** Is the batter ready, or nearly? */
@@ -98,12 +104,12 @@ export class Plate {
   // -------------------------------------------------------------- the pitch --
   /** A pitch leaves the hand now. `t` is how long ago that was. */
   throw(p: Pitch, t = 0) {
-    this.pitch = p; this.t = t; this.asked = this.gone = false; this.made = null;
+    this.pitch = p; this.t = t; this.asked = this.gone = false; this.made = null; this.stray = null;
     this.trail.clear(); dye(this.white, !!p.gold);
     if (this.doing === 'wait' || this.doing === 'load') this.go('load', 0.12);
   }
   /** Take a pitch back that has not been hit: a menu was opened. */
-  drop() { this.pitch = null; this.trail.clear(); if (this.doing === 'load') this.go('wait', 0.3, 0.03); }
+  drop() { this.pitch = this.stray = null; this.trail.clear(); if (this.doing === 'load') this.go('wait', 0.3, 0.03); }
 
   /** Keys, stick or mouse move the mark. Keys and stick put it somewhere and let it go back; the mouse leaves it where it is. */
   steer(dt: number) {
@@ -118,17 +124,17 @@ export class Plate {
     P.yaw = yaw; P.pitch = 0;
   }
 
-  /** The button, `ago` seconds before this picture. Without a pitch it is a swing at the air. */
+  /** The button went down `ago` seconds before this picture. Call it after `update`. Without a pitch it is a swing at the air. */
   press(ago: number) {
     const p = this.pitch;
-    if (!p || this.gone) { if (this.doing !== 'swing' && this.doing !== 'cross' && this.doing !== 'trot') { this.from = this.param(); this.began = 0; this.due = SWING; this.aimed = false; this.asked = true; this.go('swing', 0.07); this.whoosh(0.7); } return; }
+    if (!p || this.gone) { if (this.doing !== 'swing' && this.doing !== 'cross' && this.doing !== 'trot') { this.from = this.param(); this.base = this.began = 0; this.due = SWING; this.aimed = false; this.asked = true; this.go('swing', 0.07); this.whoosh(0.7); } return; }
     if (this.asked) return; // one swing for each
     this.asked = true;
     const { mark, side, make } = this, at = max(0, this.t - ago), late = at + SWING - p.time, A = this.assist, dx = (p.r - mark.x) * (1 - A), dy = (p.y - mark.y) * (1 - A);
-    const hit = contact(late, dx, dy, p.r, this.speed * styleOf(p).speed, this.rnd, make, side), v = verdict(late, dx, dy, hit, make, side);
+    const hit = contact(late, dx, dy, p.r, this.speed * (this.even ? 1 : styleOf(p).speed), this.rnd, make, side), v = verdict(late, dx, dy, hit, make, side);
     this.made = { kind: hit ? 'hit' : 'miss', late, dx, dy, hit, word: say(v) };
     // The bat waits for the ball after an early swing, and hurries after a late one. Early ones are met a little farther in front, late ones deeper.
-    this.began = at; this.due = hit ? max(p.time + 0.09 * min(0, late), at + 0.05) : at + SWING;
+    this.base = this.t; this.began = at; this.due = hit ? max(p.time + 0.09 * min(0, late), at + 0.05) : at + SWING;
     const q = this.seen(p, hit ? this.due : p.time), n = 0.7 * (STUFF[make].r + 0.033);
     // Where the best place of the barrel has to be: beside the ball by as much as the swing was off.
     const y = max(0.38, q[1] - (hit ? clamp(dy, -n, n) : dy)), x = q[2] - (hit ? clamp(side * dx, -0.2, 0.12) * side : dx);
@@ -146,7 +152,8 @@ export class Plate {
   update(dt: number, raw: number): Outcome | null {
     this.since += raw; this.clock += dt; this.age += dt; this.fade = min(1, this.fade + dt / this.over);
     this.act();
-    const p = this.pitch;
+    const p = this.pitch, q = this.stray;
+    if (q && along(q.p, (q.t += dt), this.way)[0] < WALL) { this.stray = null; audio.hiss(230, 0.8, 0.13, 0.09); audio.tone(88, 0.08, 0.08, 'sine', 0, 0.002, 60); }
     if (!p || this.gone) return null;
     this.t += dt;
     const m = this.made;
@@ -157,10 +164,8 @@ export class Plate {
       this.trail.clear(); this.white.visible = false;
       return { ...m, ball: b, pitch: p };
     }
-    along(p, this.t, this.way);
-    if (this.way[0] > PAD) return null;
-    this.gone = true; this.white.visible = false;
-    audio.hiss(230, 0.8, 0.16, 0.09); audio.tone(88, 0.10, 0.08, 'sine', 0, 0.002, 60); // into the pad
+    if (along(p, this.t, this.way)[0] > PAST) return null;
+    this.gone = true; this.stray = { p, t: this.t };
     return m ? { ...m, ball: null, pitch: p } : { kind: 'take', late: 0, dx: 0, dy: 0, hit: null, word: '', ball: null, pitch: p };
   }
   /** Is this pitch over the plate, between the knees and the chest? */
@@ -179,7 +184,7 @@ export class Plate {
     return -0.95 + 0.80 * clamp((this.t - begin) / (end - begin));
   }
   /** Where the swing is: up to the ball in the time there is, then as it comes. */
-  private get swing() { const t = this.pitch && this.asked && this.began !== 0 ? this.t : this.age; return t < this.due ? this.from * (1 - clamp((t - this.began) / max(0.02, this.due - this.began))) : t - this.due; }
+  private get swing() { const t = this.base + this.age; return t < this.due ? this.from * (1 - clamp((t - this.began) / max(0.02, this.due - this.began))) : t - this.due; }
   /** One movement ends in the next. */
   private act() {
     const { doing, age, made: m } = this;
@@ -200,7 +205,7 @@ export class Plate {
   trot() { if (this.doing === 'watch') this.go('trot', 0); }
   /** Ready for the next one. With `cut` nobody saw what happened in between. */
   again(cut = false) {
-    this.holds = false; this.falls = null; this.pitch = null; this.asked = false; this.made = null; this.trail.clear();
+    this.holds = false; this.falls = null; this.pitch = null; this.asked = false; this.made = null; if (cut) this.stray = null; if (!this.stray) this.trail.clear();
     if (cut) { this.go('wait', 0); this.bat.visible = true; if (this.bat.parent !== this.g.avatar.root) this.g.avatar.root.add(this.bat); } else if (this.doing === 'watch' || this.doing === 'trot') this.go('wait', 0.5, 0.05);
   }
   /** To the other side of the plate. It is remembered. */
@@ -231,7 +236,7 @@ export class Plate {
     if (s < 0) { copy(T, S); mirror(T.p); }
     const [x, z] = ahead(d, f, r);
     R.visible = true; R.position.set(x, d.y(x, z), z); R.rotation.set(0, yaw, 0);
-    A.snap(s < 0 ? T.p : S.p);
+    A.snap(s < 0 ? T.p : S.p); A.part('head').getWorldPosition(this.head);
     this.hang(b, s, dt);
   }
   /** The bat in the hands, or on its way to the ground. */
@@ -264,7 +269,7 @@ export class Plate {
     else { const v = 3.1 * soft(0, 0.5, age), l = 3.1 * (age < 0.5 ? 2 * age ** 3 - 2 * age ** 4 : age - 0.25); f += 0.3 * 0 + l * 0.707; r += 0.30 * s + l * 0.707; vf = v * 0.707; vr = v * 0.707; }
     const [x, z] = ahead(d, f, r), h = d.aim + atan2(vr, vf), old = R.rotation.y, to = PI / 2 - h, turn = atan2(sin(to - old), cos(to - old));
     R.position.set(x, d.y(x, z), z); R.rotation.set(0, old + turn * (1 - exp(-14 * dt)), 0);
-    A.update(dt, 'stand', hypot(vf, vr));
+    A.update(dt, 'stand', hypot(vf, vr)); A.part('head').getWorldPosition(this.head);
     if (doing === 'cross') { this.bat.visible = true; const h = A.hand(0); if (this.bat.parent !== h) h.add(this.bat); this.bat.position.set(-0.09, -0.066, -0.02); this.bat.quaternion.setFromUnitVectors(UP, V.set(0.75, -0.6, 0.1).normalize()); } else this.hang(null, 1, dt);
   }
 
@@ -274,12 +279,18 @@ export class Plate {
     const { signs: S, own: O, trail, white, d, pitch: p } = this, C = cam.position, px = (2 * Math.tan((cam.fov * D) / 2)) / innerHeight;
     for (let i = 0; i < 4; i++) S.hide(O + i);
     white.visible = false;
-    const on = !!p && !this.gone;
-    let pull = 0;
+    const on = !!p && !this.gone, late = this.stray;
+    let pull = 0, faint = 0.55;
+    if (!on && late) { // on past the camera
+      const w = along(late.p, late.t, this.way), [x, z] = ahead(d, w[0], w[2]), g0 = d.y(x, z), k = soft(-9.5, -6, w[0]);
+      white.visible = true; white.position.set(x, g0 + w[1], z); white.scale.setScalar(STUFF[this.make].r * BIGGER[this.make]); this.spinning(late.p, styleOf(late.p).turn);
+      if (k > 0) { trail.add(x, g0 + w[1], z, 0.25); S.put(O, x, g0 + 0.03, z, 0.14, 0.45 * k); }
+      faint *= soft(-7, -1, w[0]);
+    }
     if (on) {
-      const w = this.seen(p, this.t), q = styleOf(p), [x, z] = ahead(d, w[0], w[2]), g0 = d.y(x, z), y = g0 + max(0.05, w[1]), size = STUFF[this.make].r * BIGGER[this.make], tint = p.gold ? GOLD : q.tint, left = p.time - SWING - this.t;
+      const w = this.seen(p, this.t), q = styleOf(p), [x, z] = ahead(d, w[0], w[2]), g0 = d.y(x, z), y = g0 + max(0.05, w[1]), size = STUFF[this.make].r * BIGGER[this.make], tint = q.tint, tail = p.gold ? GOLD : tint, left = p.time - SWING - this.t;
       white.visible = true; white.position.set(x, y, z); white.scale.setScalar(size); this.spinning(p, q.turn);
-      trail.color.setRGB(tint[0], tint[1], tint[2]); trail.add(x, y, z, 0.25);
+      trail.color.setRGB(tail[0], tail[1], tail[2]); trail.add(x, y, z, 0.25);
       S.put(O, x, g0 + 0.03, z, size * 2.6, 0.45);
       const show = this.blind * p.time;
       if (this.t > show) {
@@ -293,7 +304,7 @@ export class Plate {
         }
       }
     }
-    trail.draw(C, 5 * px, 0.03, on ? 0.55 : 0);
+    trail.draw(C, 7 * px, 0.045, on || late ? faint : 0);
     if (quiet || this.first || this.doing === 'cross') return;
     // The mark: clear while one moves it, faint while one waits. With a pitch on its way it goes along as far as the assist takes it.
     const X = this.mark.x + (p ? (p.r - this.mark.x) * pull : 0), Y = this.mark.y + (p ? (p.y - this.mark.y) * pull : 0), [x, z] = ahead(d, MEET, X), a = (this.asked ? 0.7 * (1 - soft(0, 0.3, this.age)) : max(on ? 0.62 : 0.34, 0.95 * (1 - soft(0.7, 1.5, this.moved)))) * soft(0.4, 1, this.since);
@@ -304,8 +315,14 @@ export class Plate {
     const n = hypot(a, b, c), s = sin(this.d.aim), q = cos(this.d.aim); // right is (q, s), toward home is (-s, q)
     this.white.quaternion.setFromAxisAngle(V.set(q * a - s * c, b, s * a + q * c).normalize(), n * 2 * PI * this.t + (p.seed ?? 0));
   }
-  /** Where the eyes of the batter are, for the first person. */
-  eyes() { const s = this.side, [x, z] = ahead(this.d, BOX.f + 0.12, -(BOX.r - 0.13) * s); return this.at.set(x, this.d.y(x, z) + 1.53, z); }
+  /** Where the eyes of the batter are, for the first person: in the head, wherever that is. */
+  eyes() { const s = this.head, l = 0.11; return this.at.set(s.x + sin(this.d.aim) * l, s.y + 0.10, s.z - cos(this.d.aim) * l); }
+  /** Where bat and ball meet, and how much the eyes go there: from the moment the bat moves until it is through. */
+  gaze() {
+    if (this.doing !== 'swing' || !this.aimed) return null;
+    const t = this.swing, k = soft(-0.12, -0.02, t) * (1 - soft(0.05, 0.22, t)), [x, z] = ahead(this.d, BOX.f - this.meets[2], (this.meets[0] - BOX.r) * this.side);
+    return k > 0.01 ? { x, y: this.d.y(x, z) + this.meets[1], z, k } : null;
+  }
   /** Keep the player in the box, whatever keys are held. */
   stay() { const P = this.g.player, [x, z] = ahead(this.d, BOX.f, -BOX.r * this.side); P.x = x; P.z = z; P.y = this.d.y(x, z); P.vx = P.vy = P.vz = 0; P.grounded = true; P.eyeY = P.y + EYE; }
 

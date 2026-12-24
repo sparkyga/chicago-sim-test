@@ -122,6 +122,16 @@ export const MOVES = {
     { t: 0.48, hip: [1.14, 0.80, 0.02], hy: 4, cy: 14, cl: 24, look: [0, 2], R: [1.46, 0.86, 0.14], L: [1.46, 0.92, -0.16], eR: [-0.8, -0.4, 0.5], eL: [-0.8, -0.4, -0.5], gR: 0.3, gL: 0.5, rf: [1.314, 0.276, -8, 0], lf: [1.274, -0.172, 6, 0] },
     { t: 0.90, hip: [1.16, 0.89, 0.03], hy: 0, cy: 0, cl: 4, look: [0, 2], R: [1.24, 0.90, 0.26], L: [1.26, 0.96, -0.24], eR: [-1, -0.3, 0.3], eL: [-1, -0.3, -0.3], gR: 0.25, gL: 0.4, rf: [1.314, 0.236, -8, 0], lf: [1.254, -0.146, 8, 0] },
   ],
+  /** From the end of `overhand` back to the rubber, three small steps, and set for the next one. Ends where `overhand` begins. */
+  stepback: [
+    { t: 0, hip: [1.16, 0.89, 0.03], hy: 0, cy: 0, cl: 4, look: [0, 2], R: [1.24, 0.90, 0.26], L: [1.26, 0.96, -0.24], eR: [-1, -0.3, 0.3], eL: [-1, -0.3, -0.3], gR: 0.25, gL: 0.4, rf: [1.314, 0.236, -8, 0], lf: [1.254, -0.146, 8, 0] },
+    { t: 0.22, hip: [1.00, 0.875, -0.02], hy: -4, cy: -2, cl: 5, look: [0, 2], R: [1.06, 0.89, 0.27], L: [1.14, 0.95, -0.28], rf: [0.98, 0.22, -12, 14, 0.07], lf: [1.254, -0.146, 8, 0] },
+    { t: 0.42, hip: [0.80, 0.875, 0.05], hy: -14, cy: -8, cl: 4, look: [0, 2], R: [0.84, 0.90, 0.33], L: [0.98, 0.97, -0.20], rf: [0.62, 0.20, -26, 0], lf: [1.254, -0.146, 0, 20] },
+    { t: 0.64, hip: [0.58, 0.87, 0.10], hy: -38, cy: -30, cl: 3, look: [-2, 2], R: [0.56, 0.95, 0.38], L: [0.78, 1.02, 0.0], rf: [0.62, 0.20, -40, 0], lf: [0.70, -0.04, -34, 14, 0.06] },
+    { t: 0.84, hip: [0.34, 0.875, 0.06], hy: -60, cy: -56, cl: 3, look: [-6, 2], R: [0.32, 1.02, 0.34], L: [0.44, 1.07, 0.20], eR: [-0.7, -1, 0.1], eL: [0.6, -1, 0], pL: [0.2, 0, 1], gR: 0.6, gL: 0.5, rf: [0.62, 0.20, -58, 22], lf: [0.259, 0.078, -58, 0] },
+    { t: 1.04, hip: [0.14, 0.88, -0.01], hy: -74, cy: -72, cl: 2, look: [-8, 2], R: [0.14, 1.07, 0.29], L: [0.22, 1.10, 0.27], rf: [0.28, 0.12, -78, 14, 0.06], lf: [0.259, 0.078, -70, 0] },
+    { t: 1.24, hip: [0.0, 0.89, 0.0], hy: -80, cy: -76, cl: 2, look: [-8, 2], R: [0.03, 1.10, 0.29], L: [0.11, 1.12, 0.28], eR: [-0.7, -1, 0.1], eL: [0.7, -1, 0.1], pL: [0.2, 0, 1], gR: 0.7, gL: 0.6, rf: [0.008, 0.115, -86, 0], lf: [0.259, 0.078, -70, 0] },
+  ],
   /** Underhand, for the big slow ball: one step, a long arm. A fake is the same up to 0, then the hand keeps the ball and comes back down. */
   underhand: [
     { t: -1.00, hip: [0, 0.90, 0], cl: 3, look: [0, 4], R: [0.30, 1.04, 0.09], L: [0.30, 1.04, -0.07], pR: [0, 0.3, -1], pL: [0, 0.3, 1], gR: 0.3, gL: 0.3, rf: [0.134, 0.126, -8, 0], lf: [0.094, -0.126, 8, 0] },
@@ -271,6 +281,8 @@ export interface How {
   left?: boolean;
   /** Where the bat has to be at t = 0. */
   meet?: Meet | null;
+  /** Where the ball is at t = 0, for somebody who catches it: the glove goes there. */
+  grab?: { x: number; y: number; z: number } | null;
   /** Seconds on a clock, for somebody who waits: the bat makes small circles, and they breathe. `calm` from 0 to 1 is how much. */
   clock?: number; calm?: number;
 }
@@ -309,6 +321,12 @@ export function play(S: Sketch, name: Move | Key[], t: number, how: How = {}): B
     if (has.has('pR')) S.palm(0, V[AT.pR], V[AT.pR + 1], V[AT.pR + 2]);
     if (has.has('pL')) S.palm(1, V[AT.pL], V[AT.pL + 1], V[AT.pL + 2]);
     p.grip[0] = V[AT.gR]; p.grip[1] = V[AT.gL];
+    if (how.grab) {
+      // The glove goes to the ball and gives with it; the other hand comes along halfway, the trunk a little.
+      const k = t < 0 ? ease(-0.30, -0.03, t) : 1 - ease(0.06, 0.36, t), g = how.grab, L = T.tracks.find((q) => q.at === AT.L)!, i = max(0, L.t.indexOf(0)) * 3, dx = (g.x - L.v[i]) * k, dy = (g.y - L.v[i + 1]) * k, dz = (g.z - L.v[i + 2]) * k;
+      const l = p.hands[1], r = p.hands[0]; l[0] += dx; l[1] += dy; l[2] += dz; r[0] += dx * 0.5; r[1] += dy * 0.5; r[2] += dz * 0.35;
+      p.lean += clamp(0.35 * dx - 0.30 * dy, -0.2, 0.45); p.chest[2] += clamp(0.4 * dz, -0.4, 0.4); p.hip[0] += clamp(0.2 * dx, -0.12, 0.12); p.hip[1] += clamp(0.42 * dy, -0.30, 0.02);
+    }
   }
   if (how.left) { mirror(p); if (b) { b.knob[2] *= -1; b.way[2] *= -1; } }
   return b;

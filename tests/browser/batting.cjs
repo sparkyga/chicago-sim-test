@@ -1,13 +1,13 @@
-// What there is to do in the ballpark, with keys, as it is drawn: batting practice, the boards, the crowd, the scoreboard from inside.
-// The flight of the ball, the odds and the rules are in tests/sim/batting.sim.mjs.
+// What there is to do in the ballpark, with keys, as it is drawn: batting practice, a derby with full seats, the card at the end, the boards, the crowd, the scoreboard from inside.
+// The flight of the ball, the odds and the rules are in tests/sim/batting.sim.mjs, atbat.sim.mjs and derby.sim.mjs.
 const { open, suite } = require('./lib.cjs');
 
 (async () => {
   const { b, p, errs } = await open({ w: 640, h: 360, save: { tutorial: true } }), t = suite('batting');
   const run = (f, a) => p.evaluate(f, a);
   await run(async () => {
-    const at = '/src/landmarks/wrigley/', [plan, stance, loft, out, crowd] = await Promise.all([import(at + 'plan.ts'), import(at + 'game/stance.ts'), import(at + 'game/loft.ts'), import(at + 'outfield.ts'), import(at + 'game/crowd.ts')]);
-    Object.assign(window, { plan, stance, loft, out, crowd, P: sim.player, S: (k, s, y) => [...plan.at(k, s), y] });
+    const at = '/src/landmarks/wrigley/', [plan, sw, loft, out, crowd] = await Promise.all([import(at + 'plan.ts'), import('/src/landmarks/baseball/swing.ts'), import(at + 'game/loft.ts'), import(at + 'outfield.ts'), import(at + 'game/crowd.ts')]);
+    Object.assign(window, { plan, sw, loft, out, crowd, P: sim.player, S: (k, s, y) => [...plan.at(k, s), y] });
     /** Walk through points: look at the next one, hold W. Gives 'ok' or where it went wrong. */
     window.trip = (pts) => {
       const done = (s) => { sim.input.set('KeyW', false); sim.input.set('ShiftLeft', false); return s; };
@@ -20,16 +20,16 @@ const { open, suite } = require('./lib.cjs');
       }
       return done('ok');
     };
-    /** Wait for the next pitch and swing `late` seconds after the right moment. Gives the score when it is over. */
-    window.swing = (late) => {
-      let n = 0; const B = G.batting;
-      while (B.peek().phase !== 'pitch' && n++ < 500) sim.advance(1 / 60);
-      const q = B.peek(), k = q.n; n = 0;
-      while (B.peek().t < q.pitch.time - stance.SWING + 0.02 + late - 1 / 240 && n++ < 400) sim.advance(1 / 120, 1 / 120);
-      sim.input.set('Space', true); sim.advance(1 / 120, 1 / 120); sim.input.set('Space', false); n = 0;
-      while (B.peek().n === k && n++ < 1500) sim.advance(1 / 60);
-      return B.peek().score;
+    /** Wait for the next pitch and swing `late` seconds after the right moment, with the bat where a home run needs it. Gives the round when that ball is done. */
+    window.swing = (late, dy = 0.03) => {
+      const B = G.batting, Q = B.plate; let n = 0;
+      while (!(Q.pitch && !Q.gone && !Q.asked) && n++ < 900) sim.advance(1 / 60);
+      const q = Q.pitch, T = q.time - sw.SWING + 0.03 + late; Q.free = true; Q.want.x = Q.mark.x = q.r; Q.want.y = Q.mark.y = q.y - dy / (1 - Q.assist);
+      while (Q.t < T - 1e-5) { const d = Math.min(1 / 60, T - Q.t); sim.advance(d, d); }
+      B.button.fake = 0; sim.input.set('Space', true); sim.advance(1e-4, 1e-4); sim.input.set('Space', false);
+      return B.round;
     };
+    window.done = () => { let n = 0; while (!['ready', 'over'].includes(G.batting.peek().phase) && n++ < 1500) sim.advance(1 / 60); return G.batting.round; };
     /** What is being drawn: meshes of the park and of what happens in it. */
     window.cost = () => {
       const r = { park: 0, all: 0, seen: 0, calls: 0, own: 0, mine: 0 }, on = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
@@ -49,20 +49,36 @@ const { open, suite } = require('./lib.cjs');
   t.ok(await run(() => G.crowd.fans.length > 10 && G.crowd.fans.length <= crowd.MOST), `${await run(() => G.crowd.fans.length)} people in the seats`);
 
   // Batting.
-  r = await run(() => { tap('KeyE'); sim.advance(1.2); const s = said(); sim.draw(); return { act: sim.game.act?.title, ride: document.querySelector('.ride').textContent, bat: !!sim.game.avatar.root.children.find((o) => o.name === 'bat'), said: s }; });
-  t.ok(r.act === 'Batting practice' && /Pitch 1 of 10/.test(r.ride) && /Swing/.test(r.ride) && /Leave/.test(r.ride) && r.bat && /ring closes/.test(r.said), `at bat: ${r.ride} "${r.said}"`);
+  r = await run(() => { tap('KeyE'); sim.advance(1.2); const s = said(); sim.draw(); const seen = (q) => [...document.querySelectorAll(q)].some((e) => e.offsetParent !== null); return { act: sim.game.act?.title, ride: document.querySelector('.ride').textContent, bat: !!sim.game.avatar.root.children.find((o) => o.name === 'bat'), said: s, over: ['.mini', '.xp', '.hintline'].filter(seen) }; });
+  t.ok(r.act === 'Batting practice' && /Pitch 1 of 10/.test(r.ride) && /Swing/.test(r.ride) && /Leave/.test(r.ride) && r.bat && /ring closes/.test(r.said) && !r.over.length, `at bat: ${r.ride} "${r.said}"; map, XP and hints make room ${r.over}`);
   await run(() => { while (G.batting.peek().phase !== 'pitch') sim.advance(1 / 60); sim.advance(0.3); sim.draw(); });
-  const c = await run(() => cost());
+  let c = await run(() => cost());
   t.ok(c.all < 220000 && c.calls <= 60, `with the player at bat ${c.seen} triangles in ${c.calls} draw calls (${c.mine} in ${c.own} are the game), ${c.all} in all`);
-  r = await run(() => { const s = [0, 0.02, -0.03].map((l) => swing(l)); sim.draw(); return { s: s.at(-1), ride: document.querySelector('.ridenote').textContent, words: [...document.querySelectorAll('.hud > div')].filter((e) => /^\d+ ft$|^Caught|^Off the ivy|^Foul$|\bearly$|\blate$|on it$/.test(e.textContent)).map((e) => e.textContent) }; });
-  t.ok(r.s.marks.length === 3 && r.s.hits + r.s.homers > 0 && /longest \d+ ft/.test(r.ride) && r.words.length > 1, `three swings: ${r.s.marks.join(', ')}; "${r.ride}", ${r.words.join(', ')}`);
-  r = await run(() => { tap('KeyV'); sim.advance(0.3); sim.draw(); const f = G.batting.peek().first, y = sim.stage.camera.position.y - P.y; tap('KeyV'); sim.advance(0.3); sim.draw(); return { f, y, foot: sim.store.data.camera.foot }; });
-  t.ok(r.f && r.y > 1.3 && r.y < 1.8, `V looks through the batter's eyes (${r.y.toFixed(2)} m up)`);
-  // Through the batter's eyes the word about the swing stands in the middle, not at a plate out of sight.
-  r = await run(() => { tap('KeyV'); sim.advance(0.2); let n = 0; while (G.batting.peek().phase !== 'pitch' && n++ < 900) sim.advance(1 / 60); const q = G.batting.peek().pitch; while (G.batting.peek().t < q.time - stance.SWING + 0.05) sim.advance(1 / 120, 1 / 120); sim.input.set('Space', true); sim.advance(1 / 120, 1 / 120); sim.input.set('Space', false); sim.advance(0.5); sim.draw(); const e = [...document.querySelectorAll('.hud > div')].find((k) => !k.hidden && /early$|late$|on it$/.test(k.textContent) && k.getBoundingClientRect().width < 300 && !k.classList.length), b = e?.getBoundingClientRect(); tap('KeyV'); return b && { text: e.textContent, x: (b.x + b.width / 2) / innerWidth, y: (b.y + b.height / 2) / innerHeight }; });
-  t.ok(r && Math.abs(r.x - 0.5) < 0.05 && r.y > 0.25 && r.y < 0.5, `in first person "${r?.text}" stands at ${(100 * r?.x).toFixed(0)}/${(100 * r?.y).toFixed(0)}% of the screen`);
-  r = await run(() => { const before = sim.stage.zoom; tap('KeyE'); sim.advance(0.3); sim.draw(); return { before, act: sim.game.act, zoom: sim.stage.zoom, ride: document.querySelector('.ride').hidden, left: sim.stage.scene.children.find((q) => q.name === 'batting').visible, bat: sim.game.avatar.root.children.some((o) => o.name === 'bat'), words: [...document.querySelectorAll('.hud > div')].filter((e) => / ft$|\bearly$|\blate$/.test(e.textContent) && !e.hidden).length }; });
-  t.ok(r.before < -5 && !r.act && Math.abs(r.zoom) < 1 && r.ride && !r.left && !r.bat && !r.words, `E puts bat, ball, words and camera back ${JSON.stringify(r)}`);
+  r = await run(() => {
+    const words = () => [...document.querySelectorAll('.hud > div')].filter((e) => e.offsetParent !== null && !e.children.length && Number(e.style.opacity || 1) > 0.3 && /^\d+ ft$|^Caught|^Off the ivy|^Home run$|^Flush|early|late|^On time/.test(e.textContent)).map((e) => e.textContent), seen = new Set();
+    for (const l of [0, 0.02, -0.05]) { swing(l); for (let i = 0; i < 260 && G.batting.peek().phase !== 'ready'; i++) { sim.advance(1 / 20); if (i % 3 === 0) for (const w of words()) seen.add(w); } done(); }
+    sim.draw(); const q = G.batting.round; return { marks: q.marks, hits: q.t.hits, homers: q.t.homers, ride: document.querySelector('.ridenote').textContent, words: [...seen] };
+  });
+  t.ok(r.marks.length === 3 && r.homers > 0 && /longest \d+ ft/.test(r.ride) && r.words.length > 2 && r.words.includes('Home run'), `three swings: ${r.marks.join(', ')}; "${r.ride}", ${r.words.join(', ')}`);
+  // Through the batter's eyes: arms and a bat, no head, and the word about the swing in the lower half, clear of the panel.
+  r = await run(() => {
+    tap('KeyV'); sim.advance(0.3); sim.draw(); const B = G.batting, f = B.peek().first, y = sim.stage.camera.position.y - P.y, head = sim.game.avatar.part('head').visible; swing(0.05, 0.02); sim.advance(0.14); sim.draw();
+    const e = [...document.querySelectorAll('.hud > div')].find((q) => q.offsetParent !== null && /late|early|time|Flush/.test(q.textContent) && !q.children.length), a = e?.getBoundingClientRect(), b = document.querySelector('.ride').getBoundingClientRect(); const o = { f, y, head, text: e?.textContent, clear: a && (a.bottom < b.top || a.right < b.left), at: a && a.top / innerHeight };
+    done(); tap('KeyV'); sim.advance(0.3); sim.draw(); return { ...o, foot: sim.store.data.camera.foot };
+  });
+  t.ok(r.f && r.y > 1.2 && r.y < 1.8 && !r.head && r.text && r.clear && r.at > 0.5, `V looks through the batter's eyes (${r.y.toFixed(2)} m up); "${r.text}" stands clear of the panel${r.f && !r.head && r.clear && r.at > 0.5 ? '' : JSON.stringify(r)}`);
+  // The card at the end: number, medal, a dot for every ball, and what one can do next.
+  r = await run(() => {
+    const B = G.batting; for (let i = 0; i < 12 && B.peek().phase !== 'over'; i++) { swing(i % 2 ? 0.17 : 0); done(); }
+    sim.advance(1); sim.draw(); const e = document.querySelector('.result'), k = e.querySelector('canvas'), d = k.getContext('2d').getImageData(0, 0, k.width, k.height).data, col = new Set(); for (let i = 0; i < d.length; i += 16) col.add((d[i] >> 5) * 64 + (d[i + 1] >> 5) * 8 + (d[i + 2] >> 5));
+    const b = e.getBoundingClientRect(); return { on: !e.hidden && e.offsetParent !== null, text: e.textContent, big: e.querySelector('strong').textContent, best: sim.store.data.best.homer, medal: !!e.querySelector('.medal'), colors: col.size, inside: b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight, acts: [...e.querySelectorAll('button')].map((q) => q.textContent), ride: document.querySelector('.ride').offsetParent !== null };
+  });
+  t.ok(r.on && r.big === `${r.best}ft` && r.medal && r.colors > 5 && r.inside && r.acts.length === 4 && !r.ride, `the card: ${r.text}${r.inside && r.colors > 5 && r.medal ? '' : JSON.stringify(r)}`);
+  // A derby with full seats, and what that costs.
+  r = await run(() => { tap('Digit2'); sim.advance(4); let n = 0; while (!G.batting.plate.pitch && n++ < 500) sim.advance(1 / 60); swing(0); sim.advance(1.2); sim.draw(); return { mode: G.batting.round?.mode, stands: G.stands.count, ride: document.querySelector('.ride').textContent, ...cost() }; });
+  t.ok(r.mode === 'derby' && r.stands >= 600 && r.all < 270000 && r.calls <= 66, `a derby in front of ${r.stands} people: ${r.seen} triangles in ${r.calls} draw calls, ${r.all} in all`);
+  r = await run(() => { tap('KeyE'); sim.advance(0.3); sim.draw(); const seen = (q) => [...document.querySelectorAll(q)].some((e) => e.offsetParent !== null); return { act: sim.game.act, zoom: sim.stage.zoom, ride: document.querySelector('.ride').hidden, left: sim.stage.scene.children.filter((q) => ['batting', 'plate'].includes(q.name) && q.visible).length, bat: sim.game.avatar.root.children.some((o) => o.name === 'bat'), words: [...document.querySelectorAll('.hud > div')].some((e) => e.offsetParent !== null && /^\d+ ft$|late$|early$/.test(e.textContent)), mini: seen('.mini') }; });
+  t.ok(!r.act && Math.abs(r.zoom) < 1 && r.ride && !r.left && !r.bat && !r.words && r.mini, `E puts bat, ball, words, camera and map back ${JSON.stringify(r)}`);
 
   // Boards and flag follow the news.
   r = await run(async () => {

@@ -14,6 +14,7 @@ import { U } from '../render/materials';
 import { Rooms, type Room } from '../render/rooms';
 import type { Stage } from '../render/stage';
 import { Ask } from '../ui/ask';
+import { inPlay } from '../ui/card';
 import type { Hud } from '../ui/hud';
 import type { Layer, Pin } from '../ui/map';
 import type { Tab } from '../ui/menu';
@@ -164,7 +165,7 @@ export class Game {
     });
     this.tutorial = new Tutorial(this);
     this.ambience = new Ambience(this);
-    this.progress.quiet = () => this.tutorial.running;
+    this.progress.quiet = () => this.tutorial.running || inPlay();
     this.locals = new Locals(this);
     this.finder = new Finder(this);
     this.wheel.onPick = (i) => { this.wheel.close(); this.gesture(i); };

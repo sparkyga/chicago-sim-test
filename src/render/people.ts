@@ -30,6 +30,8 @@ export interface Person {
   hidden?: boolean;
   /** Somebody the camera looks at through a long lens: in full detail and with a pose for every picture, however far away. Few of them. */
   keen?: boolean;
+  /** The simple body, a fifth of the triangles, though they have a pose of their own or something in their hands: for somebody who only waits in the distance. */
+  simple?: boolean;
   /** Height of the seat above y, for `sit`. */
   seat?: number;
   /** A pose of their own in place of what the mode does: one that stays, or one for the time in seconds. In their own frame, as if they were of average height. */
@@ -278,7 +280,7 @@ export class People {
         if (p.holds) for (const i of [0, 1] as const) { const o = p.holds[i]; if (!o) continue; if (o.parent !== this.root) this.root.add(o); o.visible = true; a.hold(p, i, o); }
       }
       const slot = a ? a.slot : this.seen(p);
-      if ((p.keen || d < this.split * this.split) && near.n < 60 && near.n < this.max) near.put(p, slot); else if (plain.n < this.max) plain.put(p, slot);
+      if (!p.simple && (p.keen || d < this.split * this.split) && near.n < 60 && near.n < this.max) near.put(p, slot); else if (plain.n < this.max) plain.put(p, slot);
     }
     near.end(); plain.end();
     POOL.send();
