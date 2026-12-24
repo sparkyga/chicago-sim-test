@@ -73,7 +73,7 @@ export function zell(k: Kit) {
   // The wall round the lot; cars and people go in on Broadway and from Grace Street.
   for (const [a, b, gates] of [[[75.4, -3393.9], [48.6, -3456.2], [9.5]], [[48.6, -3456.2], [85, -3469.4], [36]]] as [XZ, XZ, number[]][]) {
     const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(l / 3.6), at = (s: number): XZ => [a[0] + ((b[0] - a[0]) * s) / l, a[1] + ((b[1] - a[1]) * s) / l];
-    for (let i = 0; i < n; i++) { const s0 = (l * i) / n, s1 = (l * (i + 1)) / n; if (gates.some((g) => s1 > g - 2.6 && s0 < g + 2.6)) continue; const p = k.wall(...at(s0), ...at(s1)), D = p.draw, w = s1 - s0; p.box(0, 0.95, 0, 0.3, 2.3, w - 0.5, 0xa37d66, B, 'b'); D.box(0, 2.14, 0, 0.42, 0.1, w - 0.45, 0xb9ad98, CUT); p.box(0, 1.05, w / 2, 0.44, 2.5, 0.5, 0x4a3a34, B, 'b'); }
+    for (let i = 0; i < n; i++) { const s0 = (l * i) / n, s1 = (l * (i + 1)) / n; if (gates.some((g) => s1 > g - 2.6 && s0 < g + 2.6)) continue; const p = k.wall(...at(s0), ...at(s1)), D = p.draw, w = s1 - s0; p.box(0, 0.95, 0, 0.3, 2.3, w - 0.5, 0xb8917a, B, 'b'); D.box(0, 2.14, 0, 0.42, 0.1, w - 0.45, 0xb9ad98, CUT); p.box(0, 1.05, w / 2, 0.44, 2.5, 0.5, 0x4a3a34, B, 'b'); }
   }
 }
 /** The hall on Grace Street that Faith Tabernacle used: blind windows under flat arches in cream panels, between piers of brown brick. */
