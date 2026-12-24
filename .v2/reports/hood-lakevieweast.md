@@ -1,6 +1,6 @@
 # Lake View between Southport Avenue and Broadway
 
-Branch `claude/v2-hood-lakevieweast`. 600 pages, 29 groups made by hand. Pictures: `hood-lakevieweast-schools-churches.jpg`, `hood-lakevieweast-parks-houses.jpg`.
+Branch `claude/v2-hood-lakevieweast`. 603 pages, 29 groups made by hand. Pictures: `hood-lakevieweast-schools-churches.jpg`, `hood-lakevieweast-parks-houses.jpg`.
 Scores are my own, from 1 to 10, ours beside the photo. "Before" is what the rules had drawn.
 
 Two tools came out of it: `.v2/bin/street` (360-degree street photos of 2022, aimed at any point of the map; until 20:13 UTC it showed the wrong side of the street for one drive, 6193289, see below) and `.v2/bin/flickr` (photos of single buildings; one photographer titles them with the address).
@@ -40,7 +40,7 @@ Two tools came out of it: `.v2/bin/street` (360-degree street photos of 2022, ai
 | Addison Street, Wilton to Halsted (24 houses, with the police station) | wide street photos of 2022, along the street | pages | 3 | 6 |
 | Grace Street, Racine to Broadway (36 houses) | wide street photos of 2022, along the street | pages. The camera looks down the street, so fronts are seen at an angle | 3 | 6 |
 | Roscoe Street, both sides, Halsted to Clark (27 more) | street photos | pages. The south side is against the sun | 3 | 5 to 6 |
-| Wellington Avenue, south side, and what was left on Halsted, Clark, Sheffield, Broadway, Lakewood, with a few corners elsewhere (109 houses) | street photos | pages | 3 | 5 to 6 |
+| Wellington Avenue, south side, and what was left on Halsted, Clark, Sheffield, Broadway, Lakewood, with a few corners elsewhere (112 houses) | street photos | pages | 3 | 5 to 6 |
 | Pancake house, Broadway and Halsted | 3 photos | drawn completely: steep blue roof, wooden gables. The name is left out | 1 | 8 |
 | Parking deck, 808 W Addison | street photo | page, two stone blocks, brick decks | 2 | 6 |
 
