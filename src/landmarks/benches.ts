@@ -119,7 +119,7 @@ export function benches(g: Game) {
       p.vx = p.vy = p.vz = 0;
     };
     const act: Act = {
-      title: 'Bench', keys: [E('Stand up'), VIEW], easy: true, own: true,
+      title: 'Bench', keys: [E('Stand up'), VIEW], easy: true, own: 'own',
       update: (dt) => {
         const I = g.input, step = hypot(...I.move()) > 0.3 || I.hit('Space');
         // The view turns along on the way down, until the player looks somewhere themselves.

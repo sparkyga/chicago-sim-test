@@ -34,7 +34,7 @@ hat({ id: 'visor', name: 'Dealer visor', color: 0x1c4a38, need: { quest: 'cards'
 - `sitting(g)` gives `{ x, z, yaw, seconds }` or null. `bench(g, id, [[x, z, yaw]], up?)` puts up another one. `g.world.face(x, z, yaw)` turns one of the map.
 - 52 benches at ponds, harbors, lake and river looked at the street and look at the water now (`benches/water.ts`, worked out by the suite with `WRITE=1`). The river was not in the brief.
 - Seven benches of the map belong on bridges of The 606 and were left out by the pipeline, because the map puts them on the street below. They stand on the bridges now.
-- `Act.own` is new: in first person one sees one's own lap, and no aiming dot.
+- `Act.own: 'own'` is new: in first person one sees one's own lap, and no aiming dot. The field, its type and the lines in `avatar.ts` are word for word those of `claude/v2-hoops`, so that the two fall together.
 - `People.at(x, y, z, r)` is new (`src/render/people.ts`): whoever stands or sits at a spot, from all crowds.
 
 ## 10. In print
