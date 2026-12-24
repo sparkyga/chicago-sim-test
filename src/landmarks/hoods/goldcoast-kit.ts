@@ -172,7 +172,7 @@ export function off(L: XZ[], d: number): XZ[] {
 const zoned = (z: ([number, number] | [number, number, number])[], y = -0.6): Zone[] => z.map(([top, c, code = M.BRICK]) => { const q: Zone = [y, top, mute(c), code]; y = top; return q; });
 /** A front on the corners `pts` of the map. The place has its origin at the street before the middle, +x out of the house. */
 export function front(k: Kit, pts: XZ[], y1: number, zones: ([number, number] | [number, number, number])[], ground?: number) {
-  const a = pts[0], b = pts[pts.length - 1], p = k.wall(a[0], a[1], b[0], b[1], ground); return new Front(p, mine(p, pts), -0.6, y1, zoned(zones));
+  const a = pts[0], b = pts[pts.length - 1], p = k.wall(a[0], a[1], b[0], b[1], ground); return new Front(p, mine(p, pts), -0.6, y1, zones.length ? zoned(zones) : [[-0.6, -0.6, 0, 0]]);
 }
 
 /** A round bay through three corners of the map, in `n` flat sides. */
