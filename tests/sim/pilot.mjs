@@ -1,11 +1,13 @@
 // Drives any boat course: along a smooth line through the gates, by eye, hand and a feeling for the next corner. Used for medal times, for the runs that
 // ship with the game and as the test that every course can be finished. `line` holds what a search has found: an offset per gate and a few habits.
+// It may only do what a player can: full throttle or part of it, the wheel, and Space, which slides a boat and makes a jet ski hop.
 import { layout } from '../../src/game/race';
 import { IDLE } from '../../src/game/vehicles';
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-/** Metres to the right of the middle, for the plain line: close to a single buoy, the middle of a pair. */
-export const plain = (c) => ({ at: layout(c).map((l) => (l.mark === 'left' ? 6 : l.mark === 'right' ? -6 : 0)), ahead: 0.62, sharp: 3, corner: 1, slew: 9 });
+/** Metres to the right of the middle, for the plain line: close to a single buoy, the middle of a pair. The habits: how many seconds ahead one looks, how hard
+ *  one steers toward it, how fast one trusts a corner, and from which angle and speed on the stern is swung round. */
+export const plain = (c) => ({ at: layout(c).map((l) => (l.mark === 'left' ? 6 : l.mark === 'right' ? -6 : 0)), ahead: 0.62, sharp: 3, corner: 1, slew: 9, big: 1.1 });
 
 /** Points every metre or so along all laps. A gate is passed in its own direction, more or less. */
 export function path(c, line) {
@@ -26,7 +28,7 @@ export function path(c, line) {
 
 /** Whoever sits at the wheel. `human` adds late reactions, a hand that is not steady and lines that are not quite right. */
 export class Pilot {
-  constructor(course, line = plain(course), human = null, rnd = Math.random) { this.p = path(course, line); this.line = line; this.i = 0; this.h = human; this.rnd = rnd; this.late = []; this.t = 0; this.off = 0; this.aimOff = 0; }
+  constructor(course, line = plain(course), human = null, rnd = Math.random) { this.c = course; this.p = path(course, line); this.line = { ...plain(course), ...line }; this.i = 0; this.h = human; this.rnd = rnd; this.late = []; this.t = 0; this.off = 0; this.aimOff = 0; }
   /** Once a frame: what to do now. */
   drive(v, dt, next = -1) {
     const { p, line: L, h } = this, sp = Math.max(4, Math.hypot(v.vx, v.vz));
@@ -43,14 +45,18 @@ export class Pilot {
     // How sharp does it get within the distance it takes to slow down?
     let need = 0;
     for (let k = 0; k < 4 + sp * 1.1; k += 4) { const a = p[Math.min(p.length - 1, at + k)], b = p[Math.min(p.length - 1, at + k + 6)], c = p[Math.min(p.length - 1, at + k + 12)], t = Math.abs(wrap(Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]))) / Math.max(1, Math.hypot(b[0] - a[0], b[1] - a[1])); need = Math.max(need, t); }
-    const most = (v.hull.feel.turn / Math.max(0.004, need)) * 1.12 * L.corner * (h ? h.care : 1);
-    const o = { ...IDLE, fwd: 1, boost: sp < most, side: clamp(e * L.sharp, -1, 1), brake: sp > most * 1.35 && Math.abs(e) > 0.25 && sp > L.slew, yaw: v.yaw };
-    if (sp > most * 1.15 && !o.brake) o.fwd = sp > most * 1.6 ? -1 : 0.4;
-    if (Math.abs(e) > 1.5 && sp > 7) o.brake = true;
-    if (h) { if (h.keys) { o.side = Math.abs(o.side) < 0.3 ? 0 : Math.sign(o.side); if (o.fwd > 0) o.fwd = 1; } this.late.push([this.t, o]); while (this.late.length > 1 && this.late[1][0] <= this.t - h.late) this.late.shift(); return this.late[0][0] <= this.t - h.late ? this.late[0][1] : { ...IDLE, fwd: 1, yaw: v.yaw }; }
+    const most = (v.hull.feel.turn / Math.max(0.004, need)) * 1.12 * L.corner * (h ? h.care : 1), hop = !!v.def.jump, slide = !hop && Math.abs(e) > L.big * (this.sliding ? 0.55 : 1) && sp > L.slew * (this.sliding ? 0.5 : 1);
+    this.sliding = slide;
+    const o = { ...IDLE, fwd: 1, boost: true, side: slide ? Math.sign(e) : clamp(e * L.sharp, -1, 1), brake: slide, jump: false, yaw: v.yaw };
+    if (sp > most * 1.15 && !slide) o.fwd = sp > most * 1.6 ? -1 : sp > most * 1.3 ? 0 : 0.5;
+    // A boom ahead: hop over it.
+    if (hop) for (const b of this.c.over?.booms ?? []) { const s = Math.sin(b.yaw), c = Math.cos(b.yaw), u = s * (v.x - b.x) + c * (v.z - b.z), w = Math.abs(c * (v.x - b.x) - s * (v.z - b.z)); if (u > 1 && u < sp * 0.42 && w < b.w / 2 + 2 && Math.cos(v.yaw - b.yaw) > 0.5) o.jump = true; }
+    if (h) { if (h.keys) { o.side = Math.abs(o.side) < 0.3 ? 0 : Math.sign(o.side); if (o.fwd > 0) o.fwd = 1; } this.late.push([this.t, o]); while (this.late.length > 1 && this.late[1][0] <= this.t - h.late) this.late.shift(); return this.late[0][0] <= this.t - h.late ? this.late[0][1] : { ...IDLE, fwd: 1, boost: true, yaw: v.yaw }; }
     return o;
   }
 }
+/** What a drive looks like on a keyboard. */
+export const keys = (o, v) => [...(o.fwd > 0.45 ? ['KeyW'] : o.fwd < -0.3 ? ['KeyS'] : []), ...(o.side > 0.3 ? ['KeyA'] : o.side < -0.3 ? ['KeyD'] : []), ...((v.def.jump ? o.jump : o.brake) ? ['Space'] : [])];
 /** Three kinds of people. */
 export const PEOPLE = { careful: { late: 0.42, wobble: 0.2, care: 0.7, keys: true }, decent: { late: 0.3, wobble: 0.11, care: 0.86, keys: true }, good: { late: 0.2, wobble: 0.05, care: 0.97, keys: true } };
 
@@ -62,8 +68,8 @@ export async function race(s, id, pilot, { most = 700, fps = 60, each } = {}) {
   const r = R.on; let bumps = 0;
   for (let i = 0; i < 4000 && !g.world.isReady(r.course.start.x, r.course.start.z, 150); i++) { s.frame(); await new Promise((q) => setImmediate(q)); }
   if (r.state === 'lights') r.again();
-  s.run(12, () => { if (r.state === 'lights' && r.lamps === 3 && r.clock > 0.7 + 0.8 * 3 - 0.15) I.set('KeyW', true); return r.state !== 'lights'; }, 1 / fps);
-  for (let n = 0; n < most * fps && r.state === 'run' && R.on === r; n++) { r.v.auto = pilot.drive(r.v, 1 / fps, r.next); const b = g.garage.current?.bump ?? 0; s.frame(1 / fps); if (r.v.bumped) bumps++; each?.(r); if (n % 15 === 14) await new Promise((q) => setImmediate(q)); /* or no new ground would ever arrive */ }
+  s.run(12, () => { if (r.state === 'lights' && r.left < 0.15) I.set('KeyW', true); return r.state !== 'lights'; }, 1 / fps);
+  for (let n = 0; n < most * fps && r.state === 'run' && R.on === r; n++) { r.v.auto = pilot.drive(r.v, 1 / fps, r.next); s.frame(1 / fps); if (r.v.bumped) bumps++; each?.(r); if (n % 15 === 14) await new Promise((q) => setImmediate(q)); /* or no new ground would ever arrive */ }
   I.set('KeyW', false);
   return r.result ? { ...r.result, at: r.next } : null;
 }

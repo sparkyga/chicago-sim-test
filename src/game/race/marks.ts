@@ -29,7 +29,7 @@ function pylon(h: number, color: number) {
   const S = new Shape(), n = 7, r = (k: number) => 1.9 * (1 - k) + 0.25;
   S.cyl(0, 0, -0.5, 0.5, 2.6, 2.4, 16, 0x2b3236);
   for (let i = 0; i < n; i++) S.tube([[0, 0.5 + ((h - 0.5) * i) / n, 0], [0, 0.5 + ((h - 0.5) * (i + 1)) / n, 0]], [r(i / n), r((i + 1) / n)], 14, i % 2 ? WHITE : color, M.GLOSS, i === n - 1);
-  S.ball(0, h + 0.2, 0, 0.3, 0.3, 0.3, 10, color === RED ? 0xff6a50 : 0x59ff9a, M.SIGN);
+  S.ball(0, h + 0.2, 0, 0.3, 0.3, 0.3, 10, color === GREEN ? 0x59ff9a : color === RED ? 0xff6a50 : color, M.SIGN);
   return S;
 }
 function hoop(r: number) { const S = new Shape(), n = 40; S.tube(Array.from({ length: n + 1 }, (_, i) => [0, Math.sin((i / n) * 6.28319) * r, Math.cos((i / n) * 6.28319) * r]), Array(n + 1).fill(Math.max(0.24, r * 0.045)), 9, GOLD, M.LIT, false); return S; }
@@ -79,13 +79,6 @@ function pointer(color: number) {
   for (let i = 0; i < o.length; i++) S.quad(p(o[i], t), p(o[(i + 1) % o.length], t), p(o[(i + 1) % o.length], -t), p(o[i], -t), 0xffffff, M.LIT, true);
   return S;
 }
-/** Two arrowheads one behind the other, pointing along +x and lying at a slant so that they show from behind. */
-function chevrons() {
-  const S = new Shape();
-  for (const x of [-0.85, 0.35]) for (const s of [1, -1]) { const a = [x, 0, s * 1.15], b = [x + 0.95, 0.32, 0], c = [x + 0.38, 0.32, 0], d = [x - 0.57, 0, s * 1.15]; S.quad(a, b, c, d, GOLD, M.LIT, true); }
-  return S;
-}
-
 /** Up to six upright beams of light in one draw, turned toward the eye. */
 class Beams {
   readonly mesh: THREE.Mesh;
@@ -95,10 +88,10 @@ class Beams {
     const g = this.g;
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('at', this.at); g.setAttribute('col', this.col);
     this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uTime: U.uTime },
+      transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uTime: U.uTime, uNight: U.uNight }, // by day they are solid colour, or a bright sky would swallow them
       vertexShader: `attribute vec4 at, col; varying vec2 q; varying vec4 c; void main() { q = position.xy; vec3 d = cameraPosition - at.xyz; float l = length(d.xz); vec2 s = vec2(d.z, -d.x) / max(l, 0.01);
-        c = col; c.a *= smoothstep(4.0, 16.0, l); float w = max(0.5, l * 0.012); vec3 p = at.xyz + vec3(s.x, 0.0, s.y) * position.x * w + vec3(0.0, position.y * at.w * (1.0 + l * 0.004), 0.0); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`,
-      fragmentShader: `uniform float uTime; varying vec2 q; varying vec4 c; void main() { float x = abs(q.x), a = (1.0 - smoothstep(0.0, 1.0, x)) * pow(1.0 - q.y, 1.3) * c.a * (0.82 + 0.18 * sin(q.y * 26.0 - uTime * 7.0)); if (a < 0.01) discard; gl_FragColor = vec4(mix(c.rgb, vec3(1.0), smoothstep(0.35, 0.0, x) * 0.3), a);
+        c = col; c.a *= smoothstep(4.0, 16.0, l); float w = max(0.42, l * 0.0095); vec3 p = at.xyz + vec3(s.x, 0.0, s.y) * position.x * w + vec3(0.0, position.y * at.w * (1.0 + l * 0.004), 0.0); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`,
+      fragmentShader: `uniform float uTime, uNight; varying vec2 q; varying vec4 c; void main() { float x = abs(q.x), a = (1.0 - smoothstep(mix(0.45, 0.0, uNight), 1.0, x)) * pow(1.0 - q.y, mix(0.75, 1.3, uNight)) * c.a * (0.86 + 0.14 * sin(q.y * 26.0 - uTime * 7.0)); if (a < 0.01) discard; gl_FragColor = vec4(mix(c.rgb, vec3(1.0), smoothstep(0.35, 0.0, x) * 0.35 * uNight), a);
         #include <colorspace_fragment>
       }`,
     }));
@@ -107,6 +100,36 @@ class Beams {
   clear() { this.n = 0; }
   add(x: number, y: number, z: number, h: number, color: THREE.Color, a: number) { if (this.n > 5) return; this.at.setXYZW(this.n, x, y, z, h); this.col.setXYZW(this.n++, color.r, color.g, color.b, a); }
   done() { this.g.instanceCount = this.n; this.mesh.visible = this.n > 0; this.at.needsUpdate = this.col.needsUpdate = true; }
+  dispose() { this.g.dispose(); (this.mesh.material as THREE.Material).dispose(); }
+}
+
+/** Curtains of light that stand in the openings: from one mark to the other, or from a single buoy to the side it is passed on, with arrows that run
+ *  that way. They grow with the distance and get out of the way close by. One that has been driven through goes up in a flash. */
+class Curtains {
+  readonly mesh: THREE.Mesh;
+  private a = new THREE.InstancedBufferAttribute(new Float32Array(16), 4); private b = new THREE.InstancedBufferAttribute(new Float32Array(16), 4); private col = new THREE.InstancedBufferAttribute(new Float32Array(16), 4);
+  private g = new THREE.InstancedBufferGeometry(); private n = 0;
+  constructor() {
+    const g = this.g;
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('a', this.a); g.setAttribute('b', this.b); g.setAttribute('col', this.col);
+    this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uTime: U.uTime, uNight: U.uNight },
+      // a: one end and the height. b: the other end (x, z), 1 for a single buoy, 0 to 1 for a flash.
+      vertexShader: `attribute vec4 a, b, col; varying vec3 q; varying vec4 c; varying vec2 k; void main() { vec3 p = vec3(mix(a.x, b.x, position.x), a.y + position.y * a.w, mix(a.z, b.y, position.x)); float len = distance(a.xz, b.xy); vec2 n = vec2(b.y - a.z, a.x - b.x) / max(len, 0.01);
+        q = vec3(position.x * len, position.y, len); c = col; c.a *= mix(smoothstep(2.0, 20.0, abs(dot(cameraPosition.xz - a.xz, n))), 1.0, step(0.001, b.w)); k = b.zw; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`,
+      fragmentShader: `uniform float uTime, uNight; varying vec3 q; varying vec4 c; varying vec2 k; void main() {
+        float y = q.y, a = 0.62 * pow(1.0 - y, 1.7) + 0.55 * smoothstep(0.11, 0.05, y);
+        if (k.x > 0.5) { float u = q.x * 0.42 + abs(y - 0.30) * 1.5 - uTime * 1.5, v = abs(fract(u) - 0.5) * 2.0; a = (a * 0.55 + 0.75 * smoothstep(0.52, 0.62, v) * smoothstep(0.62, 0.5, y)) * smoothstep(1.0, 0.25, q.x / q.z); }
+        else a *= 0.8 + 0.2 * smoothstep(0.3, 1.0, sin(q.x * 0.9 + y * 5.0 - uTime * 3.0));
+        a = mix(a, pow(1.0 - y, 2.0) * (1.0 - k.y) * (1.0 - k.y), step(0.001, k.y)) * c.a * mix(1.0, 0.72, uNight); if (a < 0.01) discard; gl_FragColor = vec4(c.rgb, a);
+        #include <colorspace_fragment>
+      }`,
+    }));
+    this.mesh.frustumCulled = false; this.mesh.renderOrder = 12;
+  }
+  clear() { this.n = 0; }
+  add(x0: number, y: number, z0: number, x1: number, z1: number, h: number, single: boolean, color: THREE.Color, alpha: number, flash = 0) { const i = this.n; if (i > 3) return; this.n++; this.a.setXYZW(i, x0, y, z0, h); this.b.setXYZW(i, x1, z1, single ? 1 : 0, flash); this.col.setXYZW(i, color.r, color.g, color.b, alpha); }
+  done() { this.g.instanceCount = this.n; this.mesh.visible = this.n > 0; this.a.needsUpdate = this.b.needsUpdate = this.col.needsUpdate = true; }
   dispose() { this.g.dispose(); (this.mesh.material as THREE.Material).dispose(); }
 }
 
@@ -121,8 +144,9 @@ class Halos {
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: this.u,
       vertexShader: `attribute vec3 col; attribute float i; uniform float uTime, uNight, uNow, uH; varying vec3 c; void main() { vec4 p = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * p; float d = max(1.0, -p.z), k = pow(max(0.0, sin((uTime * 0.55 - i * 0.09) * 6.28318)), 6.0), on = i < uNow - 0.5 ? 0.25 : 1.0;
         c = col * uNight * on * (0.45 + 0.9 * k); gl_PointSize = clamp(uH * projectionMatrix[1][1] * 1.5 / d, 7.0, 90.0); }`,
-      fragmentShader: `varying vec3 c; void main() { float d = length(gl_PointCoord - 0.5) * 2.0, a = pow(max(0.0, 1.0 - d), 2.4); if (a * (c.r + c.g + c.b) < 0.01) discard; gl_FragColor = vec4(c * a, 1.0);
+      fragmentShader: `varying vec3 c; void main() { float d = length(gl_PointCoord - 0.5) * 2.0, a = pow(max(0.0, 1.0 - d), 2.2); gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>
+        gl_FragColor.rgb *= a; // after that line, or the rim would be a hard edge
       }`,
     }));
     this.points.frustumCulled = false; this.points.renderOrder = 13;
@@ -132,7 +156,7 @@ class Halos {
 }
 
 interface Post { x: number; z: number; y: number; side: 1 | -1; gate: number; tip: number; tx: number; tz: number; flat: boolean }
-const C_RED = new THREE.Color(0xff5a40), C_GREEN = new THREE.Color(0x35e07e), C_GOLD = new THREE.Color(0xffc83a), DARK = new THREE.Color(0xff5a40);
+const C_RED = new THREE.Color(0xff5a40), C_GREEN = new THREE.Color(0x35e07e), C_GOLD = new THREE.Color(0xffc83a), DAY_RED = new THREE.Color(0xf0220f), DAY_GREEN = new THREE.Color(0x00a552);
 
 /** Everything that marks a course while it is on. */
 export class Marks {
@@ -142,9 +166,13 @@ export class Marks {
   private sets: { m: THREE.InstancedMesh; l: Post[] }[] = [];
   private arches: { o: THREE.Object3D; y: number; x: number; z: number }[] = [];
   private rings: { o: THREE.Object3D; gate: number }[] = [];
-  private beams = new Beams(); private halos: Halos | null = null;
-  private left = solid(pointer(0x35d47e)); private right = solid(pointer(0xff6a55)); private ahead = solid(chevrons());
+  private beams = new Beams(); private curtains = new Curtains(); private halos: Halos | null = null;
+  private left = solid(pointer(0x12b864)); private right = solid(pointer(0xf5402c));
+  /** The gate that was last driven through or missed, and how long ago. */
+  private gone: { l: Line; t: number; ok: boolean } | null = null;
   private t = 0;
+  /** How high waves lift what floats at a point, on courses that have them. */
+  lift: (x: number, z: number) => number = () => 0;
 
   constructor(private W: World, private plan: Line[], name: string, private wet: boolean, laps = 1) {
     this.root.name = 'race';
@@ -154,22 +182,33 @@ export class Marks {
       if (l.mark === 'pair') { post(...at(l.a), -1, l.i, 'can'); post(...at(l.b), 1, l.i, 'cone'); }
       else if (l.mark === 'left') post(l.x, l.z, -1, l.i, 'can');
       else if (l.mark === 'right') post(l.x, l.z, 1, l.i, 'cone');
-      else if (l.mark === 'pylons') { const h = Math.round(Math.min(30, l.hi)); post(...at(l.a), -1, l.i, `g${h}`); post(...at(l.b), 1, l.i, `r${h}`); }
+      else if (l.mark === 'pylons') { const h = Math.round(Math.min(30, l.hi)); const c = l.g.tint, of = (d: number) => `${c === undefined ? d : c}/${h}`; post(...at(l.a), -1, l.i, of(GREEN)); post(...at(l.b), 1, l.i, of(RED)); }
       else if (l.mark === 'arch') { const o = arch((l.b - l.a) / 2, 6.6, name, l.last ? (laps > 1 ? 'START AND FINISH' : 'FINISH') : ''), y = W.surface(l.x, l.z).y, [x, z] = at((l.a + l.b) / 2); o.position.set(x, y, z); o.rotation.y = turn; this.root.add(o); this.arches.push({ o, y, x, z }); }
       else if (l.mark === 'line') this.root.add(stripe(W, l));
       else if (l.mark === 'ring') { const o = solid(hoop((l.b - l.a) / 2)); o.castShadow = false; o.position.set(l.x, W.surface(l.x, l.z).y + (l.lo + l.hi) / 2, l.z); o.rotation.y = turn; this.root.add(o); this.rings.push({ o, gate: l.i }); }
     }
     for (const [k, l] of Object.entries(by)) {
-      const S = k === 'can' ? can() : k === 'cone' ? cone() : pylon(Number(k.slice(1)), k[0] === 'g' ? GREEN : RED), m = new THREE.InstancedMesh(geometry(S.done()), PROP, l.length);
+      const S = k === 'can' ? can() : k === 'cone' ? cone() : pylon(Number(k.split('/')[1]), Number(k.split('/')[0])), m = new THREE.InstancedMesh(geometry(S.done()), PROP, l.length);
       m.castShadow = m.receiveShadow = true; m.frustumCulled = false; this.root.add(m); this.sets.push({ m, l });
     }
-    if (this.posts.length) this.halos = new Halos(this.posts.flatMap((p) => [p.x, p.y + 2.4, p.z]), this.posts.flatMap((p) => (p.side < 0 ? C_GREEN : DARK).toArray()), this.posts.map((p) => p.gate));
-    for (const a of [this.left, this.right, this.ahead]) { a.visible = false; a.castShadow = false; }
-    this.root.add(this.beams.mesh, this.left, this.right, this.ahead);
+    if (this.posts.length) this.halos = new Halos(this.posts.flatMap((p) => [p.x, p.y + 2.4, p.z]), this.posts.flatMap((p) => (p.side < 0 ? C_GREEN : C_RED).toArray()), this.posts.map((p) => p.gate));
+    for (const a of [this.left, this.right]) { a.visible = false; a.castShadow = false; }
+    this.root.add(this.beams.mesh, this.curtains.mesh, this.left, this.right);
     if (this.halos) this.root.add(this.halos.points);
   }
 
-  private m4 = new THREE.Matrix4(); private q = new THREE.Quaternion(); private e = new THREE.Euler(); private v = new THREE.Vector3(); private one = new THREE.Vector3(1, 1, 1);
+  /** Somebody went through a gate, or past it. */
+  pass(l: Line, ok: boolean) { this.gone = { l, t: 0, ok }; }
+
+  /** The opening of a gate as a curtain. */
+  private curtain(l: Line, y: number, eye: THREE.Vector3, color: THREE.Color, alpha: number, flash = 0) {
+    if (l.mark === 'ring' || l.mark === 'pylons' || l.mark === 'none') return;
+    const one = l.mark === 'left' || l.mark === 'right', a = one ? 0 : l.a, b = l.mark === 'left' ? Math.min(l.b, 24) : l.mark === 'right' ? -Math.min(-l.a, 24) : l.b, far = Math.hypot(l.x - eye.x, l.z - eye.z), h = (this.wet ? 1 : 0.7) * Math.max(2.4, Math.min(9, 1.6 + far * 0.03)) * (1 + flash * 1.4);
+    this.curtains.add(l.x + l.rx * a, y + 0.06, l.z + l.rz * a, l.x + l.rx * b, l.z + l.rz * b, h, one && !flash, color, alpha, flash);
+  }
+
+  private day = [new THREE.Color(), new THREE.Color()];
+  private tint = new THREE.Color(); private m4 = new THREE.Matrix4(); private q = new THREE.Quaternion(); private e = new THREE.Euler(); private v = new THREE.Vector3(); private one = new THREE.Vector3(1, 1, 1);
   /** `next` counts gates within a lap, `after` is the one behind it or -1. `rise` grows from 0 to 1 while the marks come up. */
   update(dt: number, next: number, after: number, rise: number, wind: number, height: number, eye: THREE.Vector3) {
     this.t += dt;
@@ -177,7 +216,7 @@ export class Marks {
     for (const { m, l } of this.sets) {
       l.forEach((p, i) => {
         p.tip *= Math.exp(-2.2 * dt);
-        const k = p.tip * Math.cos(p.tip * 9), h = A * (Math.sin(t * 1.5 + p.x * 0.12) + 0.5 * Math.sin(t * 2.3 + p.z * 0.2));
+        const k = p.tip * Math.cos(p.tip * 9), h = A * (Math.sin(t * 1.5 + p.x * 0.12) + 0.5 * Math.sin(t * 2.3 + p.z * 0.2)) + this.lift(p.x, p.z);
         m.setMatrixAt(i, this.m4.compose(this.v.set(p.x, p.y + h + down, p.z), this.q.setFromEuler(this.e.set(Math.sin(t * 1.3 + p.x) * 0.5 * A + p.tz * k, 0, Math.sin(t * 1.1 + p.z) * 0.5 * A - p.tx * k)), this.one));
       });
       m.instanceMatrix.needsUpdate = true;
@@ -185,18 +224,23 @@ export class Marks {
     for (const a of this.arches) a.o.position.y = a.y + down * 2.4 + A * 0.5 * Math.sin(t * 1.4 + a.x);
     for (const r of this.rings) { r.o.visible = r.gate === next || r.gate === after; r.o.scale.setScalar(r.gate === next ? 1 + 0.03 * Math.sin(t * 4.5) : 0.9); }
     // The next two gates are lit up, the nearer one more.
-    this.beams.clear();
-    this.left.visible = this.right.visible = this.ahead.visible = false;
-    if (rise > 0.6) for (const [i, a] of [[after, 0.3], [next, 0.95]] as const) {
+    const night = U.uNight.value, green = this.day[0].lerpColors(DAY_GREEN, C_GREEN, night), red = this.day[1].lerpColors(DAY_RED, C_RED, night);
+    this.beams.clear(); this.curtains.clear();
+    this.left.visible = this.right.visible = false;
+    if (this.gone && (this.gone.t += dt) > 0.36) this.gone = null;
+    if (this.gone) { const { l, ok, t: age } = this.gone; this.curtain(l, W.surface(l.x, l.z).y, eye, ok ? C_GOLD : red, 0.7, Math.max(0.001, age / 0.36)); }
+    if (rise > 0.6) for (const [i, a] of [[after, 0.4], [next, 1]] as const) {
       const l = this.plan[i];
       if (!l) continue;
-      const y = W.surface(l.x, l.z).y, H = this.wet ? 13 : 9, foot = l.mark === 'pylons' ? Math.min(30, l.hi) : 1.5, side = (k: number, c: THREE.Color) => this.beams.add(l.x + l.rx * k, y + foot, l.z + l.rz * k, H, c, a), wide = l.mark === 'pair' || l.mark === 'arch' || l.mark === 'pylons' || l.mark === 'line';
-      if (wide) { side(l.a, C_GREEN); side(l.b, C_RED); } else if (l.mark === 'left') side(0, C_GREEN); else if (l.mark === 'right') side(0, C_RED); else if (l.mark === 'none') side((l.a + l.b) / 2, C_GOLD);
+      const y = W.surface(l.x, l.z).y + this.lift(l.x, l.z), H = this.wet ? 14 : 9, foot = l.mark === 'pylons' ? Math.min(30, l.hi) : 1.5, side = (k: number, c: THREE.Color) => this.beams.add(l.x + l.rx * k, y + foot, l.z + l.rz * k, H, c, a), wide = l.mark === 'pair' || l.mark === 'arch' || l.mark === 'pylons' || l.mark === 'line';
+      if (wide) { const c = l.g.tint === undefined ? null : this.tint.set(l.g.tint); side(l.a, c ?? green); side(l.b, c ?? red); } else if (l.mark === 'left') side(0, green); else if (l.mark === 'right') side(0, red); else if (l.mark === 'none') side((l.a + l.b) / 2, C_GOLD);
+      this.curtain(l, y, eye, l.mark === 'left' ? green : l.mark === 'right' ? red : C_GOLD, i === next ? 1 : 0.3);
       if (i !== next) continue;
       // Grows with the distance, so that it can be read from the gate before.
-      const turn = Math.atan2(-l.nz, l.nx), size = Math.max(1, Math.min(5, Math.hypot(l.x - eye.x, l.z - eye.z) / 45)), up = Math.sin(t * 3.2) * 0.16 + (size - 1) * 1.1;
-      if (l.mark === 'left' || l.mark === 'right') { const s = l.mark === 'left' ? 1 : -1, o = s > 0 ? this.left : this.right; o.visible = true; o.position.set(l.x + l.rx * s * 2.2 * size, y + 3 + up, l.z + l.rz * s * 2.2 * size); o.scale.setScalar(size); o.rotation.y = turn + (s > 0 ? 0 : Math.PI); } else if (l.mark !== 'ring') { const k = (l.a + l.b) / 2; this.ahead.visible = true; this.ahead.position.set(l.x + l.rx * k, y + (l.mark === 'arch' ? 3 : Math.max(2.6, (l.lo + Math.min(l.hi, 40)) / 2)) + up, l.z + l.rz * k); this.ahead.rotation.y = turn; this.ahead.scale.setScalar((this.wet ? 1.25 : 1) * size); }
+      const turn = Math.atan2(-l.nz, l.nx), size = Math.max(1, Math.min(5, Math.hypot(l.x - eye.x, l.z - eye.z) / 38)), up = Math.sin(t * 3.2) * 0.16 + (size - 1) * 1.3;
+      if (l.mark === 'left' || l.mark === 'right') { const s = l.mark === 'left' ? 1 : -1, o = s > 0 ? this.left : this.right; o.visible = true; o.position.set(l.x + l.rx * s * 2.2 * size, y + 3.2 + up, l.z + l.rz * s * 2.2 * size); o.scale.setScalar(size); o.rotation.y = turn + (s > 0 ? 0 : Math.PI); }
     }
+    this.curtains.done();
     this.beams.done();
     this.halos?.update(next, height);
   }
@@ -208,7 +252,7 @@ export class Marks {
 
   dispose() {
     this.root.removeFromParent();
-    this.beams.dispose(); this.halos?.dispose();
+    this.beams.dispose(); this.curtains.dispose(); this.halos?.dispose();
     free(this.root);
   }
 }

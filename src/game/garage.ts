@@ -3,7 +3,6 @@ import { audio } from '../core/audio';
 import type { Input } from '../core/input';
 import type { Prompts } from '../core/prompts';
 import type { Fx } from '../render/fx';
-import { Wake } from '../render/wake';
 import { U } from '../render/materials';
 import { HEIGHT, RADIUS, type Player } from '../player/player';
 import { C } from '../world/classes';
@@ -11,6 +10,7 @@ import type { Prism } from '../world/collision';
 import type { World } from '../world/world';
 import type { Avatar } from './avatar';
 import { byId, IDLE, Vehicle, type Def, type Drive } from './vehicles';
+import { Wash } from './wash';
 
 const SOFT = new Set<number>([C.LAWN, C.GRASS, C.SAND, C.MEADOW, C.WOODS, C.FLOWERS, C.PITCH, C.INFIELD, C.DIRT]);
 
@@ -19,6 +19,18 @@ export const FORGET = 180;
 
 /** Thumb-stick feel for driving: a dead zone, then a quick rise, so a tilted thumb does not cost speed. */
 const steer = (v: number, dead: number) => (Math.abs(v) < dead ? 0 : Math.sign(v) * Math.min(1, ((Math.abs(v) - dead) / (1 - dead)) * 1.35));
+
+/** Throttle, rudder to the right, and the key for sliding and hopping, for whoever is at the wheel of a boat. On foot, going diagonally is no faster than
+ *  going straight; here the throttle stays open in a turn. A thumb or a stick gives gas by how far it is pushed, whatever the direction, and
+ *  backs up when it points down. On a controller the right trigger is a throttle, too, and the left one brakes. */
+function helm(input: Input): [number, number, boolean] {
+  const on = (...k: string[]) => (input.held(...k) ? 1 : 0), [tx, ty] = input.stick, [px, py] = input.active ? input.sticks : [0, 0], rt = input.padded && input.active ? input.trigger(7) : 0, lt = input.padded && input.active ? input.trigger(6) : 0;
+  let f = on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown'), r = on('KeyD') - on('KeyA'), space = input.held('Space');
+  for (const [x, y] of [[tx, ty], [px, py]]) { const m = Math.hypot(x, y); if (m < 0.12 || !input.active) continue; r += steer(x, 0.12); if (!(rt || lt)) f += y > -0.45 * m ? Math.min(1, m * 1.3) : -Math.min(1, m * 1.2); }
+  if (rt || lt) { f += rt > 0.04 ? Math.min(1, rt * 1.1) : lt > 0.04 ? -lt : 0; space = input.trigger(0) > 0.4; }
+  const lim = (v: number) => Math.max(-1, Math.min(1, v));
+  return [lim(f), lim(r), space];
+}
 
 interface Hooks {
   /** Short message at the bottom of the screen. */
@@ -42,9 +54,9 @@ export class Garage {
   private edgeSaid = 0;
   private spray = 0;
   private stepT = 0;
-  private wake = new Wake(); private had = 0; private stir = 0;
+  private wash: Wash;
 
-  constructor(private world: World, private scene: THREE.Object3D, private player: Player, private avatar: Avatar, private fx: Fx, private hooks: Hooks) { scene.add(this.wake.mesh); }
+  constructor(private world: World, private scene: THREE.Object3D, private player: Player, private avatar: Avatar, private fx: Fx, private hooks: Hooks) { this.wash = new Wash(scene, world, fx); }
 
   get def(): Def | null { return this.riding ? this.current!.def : null; }
   /** Wearing the jetpack but standing on something. */
@@ -257,15 +269,15 @@ export class Garage {
         }
       } else this.drive(dt, input, v);
     }
-    this.wash(dt);
+    this.wash.update(dt, this.riding ? this.current : null);
     this.light();
     this.sounds();
   }
 
   private drive(dt: number, input: Input, v: Vehicle) {
     const P = this.player, d = v.def, aim = d.kind === 'air' || d.kind === 'pack';
-    let [fwd, right] = input.move();
-    if (!aim && (input.stick[0] || input.stick[1])) { fwd = steer(fwd, 0.22); right = steer(right, 0.12); }
+    let [fwd, right] = input.move(), space = input.held('Space');
+    if (v.hull) [fwd, right, space] = helm(input); else if (!aim && (input.stick[0] || input.stick[1])) { fwd = steer(fwd, 0.22); right = steer(right, 0.12); }
     if (fwd < -0.4) P.autoRun = false;
     if (P.autoRun) fwd = 1;
     const side = -right + (aim ? 0 : (input.held('ArrowLeft') ? 1 : 0) - (input.held('ArrowRight') ? 1 : 0));
@@ -277,7 +289,7 @@ export class Garage {
       v.yaw = P.yaw;
       if (input.held('Space') || (P.vy < -9 && !P.grounded)) { v.grounded = false; v.vy = Math.max(5, v.vy); v.y += 0.05; audio.play('pop', 0.5); } else { v.pose(dt); if (P.swimming) v.grounded = true; return; }
     }
-    const q: Drive = { fwd, side: Math.max(-1, Math.min(1, side)), up: (input.held('Space') ? 1 : 0) - (input.held('KeyC') ? 1 : 0), boost: input.held('ShiftLeft', 'ShiftRight'), jump: input.held('Space'), brake: input.held('Space') && !d.jump, yaw: P.yaw };
+    const q: Drive = { fwd, side: Math.max(-1, Math.min(1, side)), up: (input.held('Space') ? 1 : 0) - (input.held('KeyC') ? 1 : 0), boost: input.held('ShiftLeft', 'ShiftRight') || (v.flat && fwd > 0), jump: space, brake: space && !d.jump, yaw: P.yaw };
     const yaw0 = v.yaw, was = v.grounded;
     v.update(dt, q);
     if (!aim) P.yaw += v.yaw - yaw0; // the view turns with the vehicle
@@ -304,46 +316,14 @@ export class Garage {
     this.trail(dt, v);
   }
 
-  /** What a boat does to the water and what that sounds like, apart from the spray. */
-  private wash(dt: number) {
-    const v = this.riding ? this.current : null, H = v?.hull;
-    if (!v || !H) { this.wake.update(dt); this.had = 0; return; }
-    const d = v.def, s = Math.abs(v.speed), y = this.world.surface(v.x, v.z).y + 0.045, k = (this.stir += ((v.grounded ? Math.max(0, Math.min(1, (s - 1) / 13)) * (d.id === 'swan' ? 0.7 : 1) : 0.15) - this.stir) * (1 - Math.exp(-7 * dt))), [bx, bz] = v.forward((Math.min(...d.off) - d.r * 0.6) * (s > 0 && v.speed < 0 ? -1 : 1));
-    this.wake.update(dt, bx, y, bz, Math.atan2(-v.vx, -v.vz) * (s > 2 ? 1 : 0) + (s > 2 ? 0 : v.yaw), d.r * (0.55 + 0.25 * k), s > 1 ? 0.12 + 0.88 * k : 0);
-    if (H.slap > 0.08) {
-      audio.play('splash', Math.min(0.5, 0.1 + H.slap * 0.6));
-      for (let i = 0; i < 4 + H.slap * 16; i++) { const q = i % 2 ? 1 : -1, [px, pz] = v.forward(Math.max(...d.off) * (0.9 - Math.random()), q * d.r); this.fx.add(px, y + 0.1, pz, Math.cos(v.yaw) * q * (2 + 3 * H.slap) + v.vx * 0.6, 1 + Math.random() * 3.5 * H.slap, -Math.sin(v.yaw) * q * (2 + 3 * H.slap) + v.vz * 0.6, 0.5, 0.1 + 0.12 * Math.random(), 0xf6fbfd, 0.6, 0.3, 8); }
-    }
-    H.slap = 0;
-    // The whip: a breath of air and a kick from behind.
-    if (H.whip > this.had + 0.05) { audio.hiss(620, 0.12 + 0.16 * H.whip, 0.5 + 0.3 * H.whip, 0.6, 0, 0.03, 'bandpass', 1900); for (let i = 0; i < 14 * H.whip; i++) { const [px, pz] = v.forward(Math.min(...d.off) - 0.6, (Math.random() - 0.5) * d.r); this.fx.add(px, y + 0.15, pz, v.vx * 0.3 + (Math.random() - 0.5) * 3, 2 + Math.random() * 3, v.vz * 0.3 + (Math.random() - 0.5) * 3, 0.7, 0.2, 0xffffff, 0.4, 1.2, 6); } }
-    this.had = H.whip;
-  }
-
-  /** Spray, dust and smoke. */
+  /** Dust and smoke. What boats do to the water is in wash.ts. */
   private trail(dt: number, v: Vehicle) {
     this.spray += dt;
     const d = v.def, s = Math.abs(v.speed), fx = this.fx;
     if (this.spray < 0.03) return;
     this.spray = 0;
     const r = () => Math.random() - 0.5;
-    if (v.hull) {
-      const H = v.hull, y = this.world.surface(v.x, v.z).y + 0.05, big = Math.min(1, s / 15), lean = Math.min(1, Math.abs(H.w) / H.feel.turn) * Math.min(1, s / 9), out = H.w > 0 ? 1 : -1;
-      if (!v.grounded || s < 1.5) return;
-      for (const k of [1, -1]) {
-        // The side that leans into the water throws up more of it, and most of all when the hull is loaded.
-        const f = big * (0.45 + (k === out ? 1.1 * lean + 0.7 * H.load : -0.3 * lean)), n = f > 0.9 ? 3 : f > 0.4 ? 2 : 1, cx = Math.cos(v.yaw) * k, cz = -Math.sin(v.yaw) * k;
-        if (s < 4 || f < 0.12) continue;
-        for (let i = 0; i < n; i++) {
-          const [px, pz] = v.forward(Math.max(...d.off) * (0.55 - Math.random() * 1.1), k * d.r * 0.85), o = 1.6 + 3.4 * f * Math.random();
-          fx.add(px, y + 0.1, pz, cx * o + v.vx * 0.5, 0.8 + 2.4 * f * Math.random(), cz * o + v.vz * 0.5, 0.35 + 0.35 * f, 0.07 + 0.09 * Math.random() * f, 0xf6fbfd, 0.7, 0.05, 8);
-        }
-        fx.add(...v.forward(r() * 1.2, k * d.r * 0.9).reduce((q, p, i) => (i ? [q[0], y + 0.12, p] : [p, 0, 0]), [0, 0, 0]) as [number, number, number], cx * 1.6 + v.vx * 0.55, 0.5 + 0.9 * f, cz * 1.6 + v.vz * 0.55, 0.5 + 0.3 * f, 0.26 + 0.3 * f, 0xf4fafc, 0.12 + 0.2 * f, 1.3, 2.5);
-      }
-      // Behind a jet or an outboard at speed: a low plume, higher while it whips out of a turn.
-      const p = big * (d.id === 'jetski' ? 1 : 0.45) + H.whip * 0.9;
-      if (s > 7 && p > 0.3) { const [bx, bz] = v.forward(Math.min(...d.off) - d.r * 0.7, r() * d.r * 0.5); fx.add(bx, y + 0.1, bz, v.vx * 0.35 + r() * 1.4, 1.6 + 2.2 * p, v.vz * 0.35 + r() * 1.4, 0.45, 0.08 + 0.1 * p, 0xf6fbfd, 0.2 + 0.2 * p, 0.7, 8); }
-    } else if (d.kind === 'hover' && s + v.throttle * 3 > 2) {
+    if (d.kind === 'hover' && s + v.throttle * 3 > 2) {
       const wet = this.world.surface(v.x, v.z).water, [px, pz] = v.forward(r() * 3.4, (Math.random() < 0.5 ? 1 : -1) * 1.3);
       if (wet) fx.foam.add(px, this.world.surface(px, pz).y + 0.05, pz, 0.6, 1.8, 0.8, 0.6);
       fx.add(px, v.y + 0.25, pz, r() * 2, 0.9, r() * 2, 0.8, 0.3, wet ? 0xeaf5f8 : 0xcdbf9f, wet ? 0.4 : 0.24, 1.2, 1);

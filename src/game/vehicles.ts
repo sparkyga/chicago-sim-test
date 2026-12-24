@@ -111,6 +111,8 @@ export class Vehicle {
   hold = false;
   /** Somebody else drives: a race after the finish, a bot, a film. */
   auto: Drive | null = null;
+  /** Full throttle is flat out, without holding Shift: a race. */
+  flat = false;
   /** Time that has not made a whole step yet, and how far the hull is shown ahead of its last step for it. */
   private rest = 0;
   private ahead: [number, number, number] = [0, 0, 0];

@@ -43,6 +43,8 @@ const MPH = 2.23694, FT = 3.28084;
 const PER_KM = { foot: 25, wheels: 10, water: 10, air: 4, rail: 8 };
 
 const VIEW = key('KeyV', 'V', 'View');
+/** Whoever has asked the system for less movement gets a level horizon. */
+const STILL = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Squares for finding a way out on foot, in metres. */
 const GRID = 0.6, cell = (x: number, z: number) => (Math.round(x / GRID) + 8192) * 16384 + Math.round(z / GRID) + 8192;
@@ -68,6 +70,8 @@ export interface Act {
   easy?: boolean;
   /** Walking and driving go on as usual, and `update` runs after them: a race. */
   drives?: boolean;
+  /** On phones: the button that goes faster, if there is one. */
+  run?: string;
   /** Id of the small game it belongs to: the journal then opens at the games. */
   game?: string;
 }
@@ -545,6 +549,8 @@ export class Game {
     A.update(dt, gait, sp, { vy: P.vy, look: this.first ? 0 : Math.max(-0.5, Math.min(0.5, -P.pitch * 0.5)) });
   }
 
+  /** How far the view behind a boat hangs back in a turn, and how much it leans. */
+  private sway = 0; private heel = 0;
   private view(dt: number, zoom: boolean) {
     if (this.studio !== null) { this.portrait(); return; }
     if (this.act?.view?.(dt, this.stage.camera)) { this.hud.dot(false); this.avatar.ghost('none'); return; }
@@ -565,8 +571,12 @@ export class Game {
         this.eye.set(...v.def.eye).applyQuaternion(v.model.root.quaternion).add(v.model.root.position);
         rig.first(this.eye.x, this.eye.y, this.eye.z, P.yaw, P.pitch, v.def.kind === 'ground' ? -v.roll * 0.35 : -v.roll * 0.6);
       } else rig.first(P.x, P.eyeY, P.z, P.yaw, P.pitch);
-    } else if (v?.hull) rig.third(dt, v.x, v.y * 0.4 + W.surface(v.x, v.z).y * 0.6 + v.def.cam[1], v.z, P.yaw, P.pitch, v.def.cam[0] * (0.92 + 0.3 * Math.min(1.1, Math.abs(v.speed) / v.def.fast))); // steadier than the hull, and farther back with speed
-    else if (v && !pack) rig.third(dt, v.x, v.y + v.def.cam[1], v.z, P.yaw, P.pitch, v.def.cam[0]);
+    } else if (v?.hull) {
+      // Steadier than the hull and farther back with speed. It comes round a moment after the boat and leans a little with it, so that one sees the boat turn and not the world.
+      const H = v.hull, k = 1 - Math.exp(-6 * dt), D = v.def;
+      this.sway += (Math.max(-0.2, Math.min(0.2, H.w * 0.15)) - this.sway) * k; this.heel += ((STILL ? 0 : -v.roll * 0.09) - this.heel) * k;
+      rig.third(dt, v.x, v.y * 0.4 + W.surface(v.x, v.z).y * 0.6 + D.cam[1], v.z, P.yaw - this.sway, P.pitch, D.cam[0] * (0.92 + 0.3 * Math.min(1.1, Math.abs(v.speed) / D.fast)), 0, this.heel);
+    } else if (v && !pack) rig.third(dt, v.x, v.y + v.def.cam[1], v.z, P.yaw, P.pitch, v.def.cam[0]);
     else rig.third(dt, P.x, P.eyeY - EYE + 1.55, P.z, P.yaw, P.pitch, pack ? 4.8 : 3.4, 0.32);
   }
 
@@ -598,10 +608,10 @@ export class Game {
 
   private status() {
     const { garage: G, player: P, hud, act } = this, v = G.riding && !act ? G.current! : null;
-    if (act) { hud.setRide(act.title || act.keys ? { name: act.title ?? '', note: act.note, keys: act.keys ?? [], ...(act.drives ? { speed: Math.hypot(P.vx, P.vz) * MPH } : {}) } : null); this.onKeys(act.keys ?? [], ''); return; }
+    if (act) { hud.setRide(act.title || act.keys ? { name: act.title ?? '', note: act.note, keys: act.keys ?? [], ...(act.drives ? { speed: Math.hypot(P.vx, P.vz) * MPH } : {}) } : null); this.onKeys(act.keys ?? [], act.run ?? ''); return; }
     if (!v) { hud.setRide(null); this.onKeys(P.swimming ? [VIEW] : [key('Space', 'Space', 'Jump'), VIEW], P.swimming ? '' : 'Run'); return; }
     const d = v.def, air = d.kind === 'air' || d.kind === 'pack', keys: Key[] = [];
-    if (air) keys.push(key('Space', 'Space', 'Up'), key('KeyC', 'C', 'Down')); else if (d.jump) keys.push(key('Space', 'Space', 'Hop')); else if (d.kind === 'ground' || d.kind === 'water') keys.push(key('Space', 'Space', 'Brake'));
+    if (air) keys.push(key('Space', 'Space', 'Up'), key('KeyC', 'C', 'Down')); else if (d.jump) keys.push(key('Space', 'Space', 'Hop')); else if (d.kind === 'ground' || d.kind === 'water') keys.push(key('Space', 'Space', d.kind === 'water' ? 'Slide' : 'Brake'));
     keys.push(key(hud.touch ? 'Leave' : 'KeyE', 'E', d.kind === 'pack' ? 'Put away' : 'Get off'), VIEW, key('KeyH', 'H', d.horn === 'bell' ? 'Bell' : d.horn === 'bleat' ? 'Bleat' : 'Horn'));
     hud.setRide({ name: d.name, speed: Math.hypot(P.vx, P.vz) * MPH, altitude: air ? Math.max(0, v.y - this.world.surface(v.x, v.z).y) * FT : null, capped: v.capped, keys });
     this.onKeys(keys, 'Faster');
