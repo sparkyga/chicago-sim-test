@@ -69,11 +69,14 @@ export class Rush {
     // A car in front of the window goes away: people stand there.
     g.garage.makeRoom((x, z) => { const [a, , b] = HUT.local(x, HUT.y, z); return Math.max(Math.abs(a - 2.2) - 2.2, Math.abs(b + 7.6) - 3.8); });
     this.act = g.act = { title: 'Night shift', keys: [], note: '', game: ID, music: 'none', update: (dt) => this.update(dt), view: (_dt, cam) => this.view(cam), cancel: () => this.leave() };
-    document.body.classList.add('rush'); this.veil.classList.add('on'); setTimeout(() => this.veil.classList.remove('on'), 230);
+    document.body.classList.add('rush'); this.cut(170);
     this.hatch(true); g.rooms.add(GLOW);
     this.round(this.first ? 2.6 : 1.7);
     this.say('Finally. Wash your hands.', this.first ? 2.3 : 1.5, false);
   }
+  /** Dark for so many milliseconds, instead of a picture that jumps. */
+  private cut(ms: number) { this.veil.classList.add('on'); clearTimeout(this.dark); this.dark = window.setTimeout(() => this.veil.classList.remove('on'), ms); }
+  private dark = 0;
   /** A new shift; the first call comes in `lead` seconds. */
   private round(lead: number) {
     const { g, T } = this, s = this.scene!, n = this.shift = new Shift(new Chart(this.rnd, this.first), this.ear, T + lead, this.first);
@@ -96,7 +99,7 @@ export class Rush {
     for (const e of [this.says, this.tip, this.cap]) show(e, false);
     document.body.classList.remove('rush'); this.scene?.rest(); this.scene?.crowd.end(); this.hatch(false); g.rooms.remove(GLOW);
     this.ro.pose = null; this.ro.look = null; this.ro.holds = undefined; if (this.tongs) this.tongs.visible = false; this.home();
-    [g.player.yaw, g.player.pitch] = this.eyes; g.stage.lens(); g.rig.cut();
+    [g.player.yaw, g.player.pitch] = this.eyes; g.stage.lens(); g.rig.cut(); this.cut(60);
   }
   /** Ro goes back to where she was. Set by the hut. */
   home: () => void = () => {};
@@ -116,7 +119,7 @@ export class Rush {
     const T = this.T, pressed = this.button.read(dt), B = this.band;
     B.tick(T);
     if (B.lost && !this.patient) this.away = true;
-    if (pressed !== null) { if (!s.over) s.press(T - pressed); else if (T > this.ended + CARD + 0.6) { this.first = false; this.round(0.35); return; } }
+    if (pressed !== null) { if (!s.over) s.press(T - pressed); else if (T > this.ended + CARD + 0.6) { this.first = false; this.cut(100); this.round(0.4); return; } }
     if (!s.over) s.to(T - (g.input.padded ? SLOW.pad : g.hud.touch ? SLOW.touch : SLOW.keys));
     for (const e of s.news.splice(0)) this.hear(e);
     if (!s.over) { this.calling(dt); B.plan(this.bars); }
@@ -137,14 +140,17 @@ export class Rush {
   /** The menu stops everything: `update` is not called then. */
   paused() { if (this.on) this.away = true; }
 
+  /** In the hands: a controller shakes, and so do those phones that can. */
+  private feel(q: number) { rumble(q); if (this.g.hud.touch) navigator.vibrate?.(q > 0.5 ? 60 : 9); }
+
   private hear(e: News) {
     const { T, band: B } = this, S = this.scene!, s = this.shift!;
     switch (e.what) {
-      case 'put': S.put(e.bar, e.i, T); B.top(e.i, e.off, e.right); if (e.right) { this.rights++; rumble(0.12); } else { S.wrong(T); this.note(`No ${TUBS[e.i]}`, e.i, e.bar); } break;
+      case 'put': S.put(e.bar, e.i, T); B.top(e.i, e.off, e.right); if (e.right) { this.rights++; this.feel(0.12); } else { S.wrong(T); this.note(`No ${TUBS[e.i]}`, e.i, e.bar); } break;
       case 'twice': S.nothing(T); audio.play('click', 0.5); break;
       case 'beside': { S.nothing(T); if (e.bar) { S.beside(e.at, T); B.beside(); this.stray = { t: T, off: e.at - Math.round(e.at) }; } break; }
       case 'missed': { B.missed(); S.wrong(T); const near = T - this.stray.t < e.bar.beat * 0.9; this.note(near ? (this.stray.off > 0 ? 'Too late' : 'Too early') : `${TUBS[e.i][0].toUpperCase()}${TUBS[e.i].slice(1)}?`, e.i, e.bar); break; }
-      case 'red': S.touched(e.bar, T); if (e.right) B.top(3, 0, true); else { this.silent = 1.9; B.fresh(); B.hush = true; B.scratch(); S.wrong(T); rumble(1); this.say('Not in this city.', 2, true); this.backs(e.bar, 2, T + 0.75, true); } break;
+      case 'red': S.touched(e.bar, T); if (e.right) B.top(3, 0, true); else { this.silent = 1.9; B.fresh(); B.hush = true; B.scratch(); S.wrong(T); this.feel(1); this.say('Not in this city.', 2, true); this.backs(e.bar, 2, T + 0.75, true); } break;
       case 'wrap': this.wrapped(e.bar, e.right); break;
       case 'join': B.layers = e.n >= 30 ? 3 : e.n >= 20 ? 2 : 1; break;
       case 'over': this.ended = T; this.keys(); break;
