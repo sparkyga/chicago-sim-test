@@ -63,15 +63,19 @@ const MURALS: ((p: Pen, c: C) => void)[] = [
 
 const OLIVE = '#6d7050', SMOKE = '#8f8a78', DUSK = '#56616b', PINK = '#a98488', PALE = '#cfc6a8', STEEL = '#647987';
 /** Mosaics over the arches: muted stone colours, the figures drawn in pale outline. The four wide ones show weather and sea, the narrow ones a guardian lying on an altar. */
-const WIDE: ((p: Pen, w: number) => void)[] = [
-  // Harbor.
-  (p) => { p.waves(120, 700, 176, 26, [DUSK, STEEL, '#8197a0'], 2); for (const [x, a] of [[250, -0.1], [560, 0.12]]) { p.tube([[x, 190], [x + a * 200, 20]], [4, 3], '#8a7350'); p.tube([[x + 6, 46], [x + 70, 74], [x + 84, 134]], [8, 34, 10], PINK, { folds: 4 }); } p.cloud(170, 60, 130, 50, DUSK, 3); p.person(360, 140, 15, 'sit', { skin: PALE, robe: SMOKE, hair: '#4b4238' }); p.person(452, 142, 15, 'kneel', { skin: PALE, robe: STEEL, hair: '#5a4a3a' }, -1); p.wreath(406, 62, 26, 8, '#8d9a72'); p.bird(648, 62, 14, PALE, -1); p.person(650, 146, 14, 'give', { skin: PALE, robe: PINK, hair: '#4b4238' }, -1); },
+const WIDE: ((p: Pen) => void)[] = [
+  // Harbor: friends between two boats that have come in.
+  (p) => { p.cloud(112, 56, 150, 50, DUSK, 3); p.cloud(700, 52, 130, 44, DUSK, 6); for (const [x, a, f] of [[196, 0.16, 1], [600, -0.14, -1]]) { p.tube([[x, 190], [x + a * 200, 18]], [5, 3], '#8a7350'); p.tube([[x + a * 150 + f * 4, 40], [x + f * 62, 96], [x + f * 58, 160]], [8, 34, 12], f > 0 ? PINK : SMOKE, { folds: 5 }); } p.wreath(372, 58, 24, 8, '#8d9a72'); p.bird(480, 50, 15, PALE, -1);
+    p.person(326, 150, 18, 'sit', { skin: PALE, robe: SMOKE, hair: '#4b4238' }); p.person(424, 147, 18, 'kneel', { skin: PALE, robe: STEEL, hair: '#5a4a3a' }, -1); p.person(500, 114, 18, 'give', { skin: PALE, robe: PINK, hair: '#4b4238' }, -1); p.person(556, 116, 17, 'sway', { skin: '#b79f7c', robe: '#7e8a6a', bare: true, hair: '#352c26' }, -1); p.waves(140, 670, 182, 26, [DUSK, STEEL, '#8197a0'], 2); },
   // Sun after rain.
-  (p) => { p.ball(236, 48, 30, PINK); p.rays(236, 48, 36, 92, 18, '#cfa345', 0, PI * 1.05); p.cloud(420, 60, 250, 54, PINK, 5); p.cloud(600, 36, 150, 40, DUSK, 8); for (let i = 0; i < 4; i++) p.tube([[170 + i * 44, 200], [230 + i * 40, 150 - (i % 2) * 14]], [12, 6], i % 2 ? STEEL : SMOKE); p.person(420, 142, 15, 'reach', { skin: PALE, robe: '#7e8a6a', hair: '#4b4238' }, -1); p.person(500, 142, 16, 'stride', { skin: PALE, robe: SMOKE, short: true, hair: '#5a4a3a' }, -1); p.person(566, 146, 15, 'reach', { skin: PALE, robe: STEEL, hair: '#4b4238' }); p.branch([[620, 190], [660, 150], [690, 100]], 12, '#8d9a72'); },
-  // Searchlights.
-  (p) => { for (const [a, b] of [[200, 330], [470, 300], [520, 640], [300, 560]]) p.tube([[a, 214], [b, -6]], [7, 9], '#cda545'); p.cloud(280, 120, 170, 70, SMOKE, 4); p.cloud(610, 110, 170, 74, PINK, 9); p.cloud(430, 40, 200, 34, DUSK, 6); p.person(386, 146, 15, 'stride', { skin: PALE, robe: STEEL, short: true, hair: '#3f3830' }); p.person(470, 148, 15, 'bow', { skin: PALE, robe: '#7e8a6a', hair: '#4b4238' }, -1); p.ball(566, 156, 25, STEEL); p.ball(566, 156, 15, PALE); p.ball(566, 156, 7, PINK); p.waves(150, 690, 196, 26, [DUSK, '#7a7f68'], 1); },
+  (p) => { p.ball(222, 50, 30, PINK); p.rays(222, 50, 37, 96, 18, '#cfa345', 0, PI * 1.05); p.cloud(410, 46, 250, 50, PINK, 5); p.cloud(610, 40, 210, 42, DUSK, 8); for (let i = 0; i < 4; i++) p.tube([[170 + i * 34, 204], [236 + i * 30, 146 - (i % 2) * 14]], [12, 6], i % 2 ? STEEL : SMOKE);
+    p.person(356, 114, 18, 'reach', { skin: PALE, robe: '#7e8a6a', hair: '#4b4238' }, -1); p.person(440, 118, 18, 'stride', { skin: PALE, robe: SMOKE, short: true, bare: true, hair: '#5a4a3a' }, -1); p.person(524, 114, 18, 'walk', { skin: '#a98a66', robe: STEEL, hair: '#352c26' }, -1); p.person(592, 146, 17, 'kneel', { skin: PALE, robe: PINK, hair: '#4b4238' }, -1); p.lamb(646, 178, 15, -1); },
+  // Searchlights over those who watch.
+  (p) => { for (const [a, b] of [[190, 330], [450, 280], [500, 640], [300, 540]]) p.tube([[a, 214], [b, -6]], [8, 11], '#cda545'); p.cloud(180, 80, 170, 66, SMOKE, 4); p.cloud(640, 72, 170, 66, PINK, 9); p.cloud(410, 36, 220, 36, DUSK, 6);
+    p.person(276, 116, 18, 'stride', { skin: PALE, robe: STEEL, short: true, hair: '#3f3830' }); p.person(356, 114, 18, 'give', { skin: PALE, robe: PINK, hair: '#5a4a3a' }); p.person(462, 148, 18, 'kneel', { skin: '#a98a66', robe: '#7e8a6a', hair: '#352c26' }, -1); p.person(534, 116, 18, 'stand', { skin: PALE, robe: SMOKE, hair: '#4b4238' }, -1); p.ball(602, 152, 27, STEEL); p.ball(602, 152, 16, PALE); p.ball(602, 152, 7, PINK); p.waves(150, 660, 194, 26, [DUSK, '#7a7f68'], 1); },
   // At the wheel.
-  (p, w) => { p.waves(130, 700, 170, 30, [DUSK, STEEL, '#93a29a'], 3); for (const [x, y] of [[300, 60], [352, 96], [404, 44], [250, 104]]) p.bird(x, y, 12, PALE); p.cloud(190, 70, 110, 60, SMOKE, 2); const X = w * 0.68; for (let i = 0; i < 8; i++) p.tube([[X, 104], [X + cos((i * PI) / 4) * 52, 104 + sin((i * PI) / 4) * 52]], [4, 4], '#8f4a3c'); p.c.strokeStyle = '#8f4a3c'; p.c.lineWidth = 8; p.c.beginPath(); p.c.arc(X, 104, 38, 0, 7); p.c.stroke(); p.person(X - 74, 144, 16, 'stride', { skin: PALE, robe: SMOKE, short: true, bare: true, hair: '#4b4238' }); p.person(X + 78, 144, 16, 'reach', { skin: PALE, robe: STEEL, hair: '#5a4a3a' }, -1); },
+  (p) => { for (const [x, y] of [[232, 46], [300, 72], [566, 44], [634, 66]]) p.bird(x, y, 13, PALE, x > 400 ? -1 : 1); p.cloud(130, 62, 150, 54, SMOKE, 2); const X = 408; for (let i = 0; i < 8; i++) p.tube([[X, 108], [X + cos((i * PI) / 4) * 66, 108 + sin((i * PI) / 4) * 66]], [5, 4], '#8f4a3c'); p.c.strokeStyle = '#8f4a3c'; p.c.lineWidth = 9; p.c.beginPath(); p.c.arc(X, 108, 48, 0, 7); p.c.stroke(); p.ball(X, 108, 10, '#b88a4a');
+    p.person(304, 118, 18, 'stride', { skin: PALE, robe: SMOKE, short: true, bare: true, hair: '#4b4238' }); p.person(224, 116, 17, 'stand', { skin: '#a98a66', robe: STEEL, hair: '#352c26' }); p.person(500, 116, 18, 'reach', { skin: PALE, robe: PINK, hair: '#5a4a3a' }, -1); p.person(590, 150, 17, 'sit', { skin: PALE, robe: '#7e8a6a', hair: '#4b4238' }, -1); p.waves(130, 680, 180, 30, [DUSK, STEEL, '#93a29a'], 2); },
 ];
 function guardian(p: Pen, w: number, i: number) {
   const f = i % 2 ? -1 : 1, X = w / 2; for (const s of [-1, 1]) { p.tree(X + s * 66, 204, 118, DARKLEAF, 3 + i * 2 + s, 0.34); p.cloud(X + s * 126, 56, 110, 40, DUSK, 4 + i + s); }
@@ -89,7 +93,7 @@ function border(c: C, w: number, h: number, top: number) {
 }
 
 /** Draw a height map in this cell and light it. */
-export function* carve(c: C, r: number[], lo: number[], hi: number[], draw: (p: Pen, w: number, h: number) => void, o: { k?: number; wrap?: boolean; lw?: number } = {}): Generator<void> { const p = new Pen(c, true, '', o.lw ?? 1), g = round(p.floor * 255); c.fillStyle = `rgb(${g},${g},${g})`; c.fillRect(0, 0, r[2], r[3]); draw(p, r[2], r[3]); yield; yield* emboss(c, r[0], r[1], r[2], r[3], { lo, hi, ...o }); }
+export function* carve(c: C, r: number[], lo: number[], hi: number[], draw: (p: Pen, w: number, h: number) => void | Generator<void>, o: { k?: number; wrap?: boolean; lw?: number } = {}): Generator<void> { const p = new Pen(c, true, '', o.lw ?? 1), g = round(p.floor * 255); c.fillStyle = `rgb(${g},${g},${g})`; c.fillRect(0, 0, r[2], r[3]); const d = draw(p, r[2], r[3]); if (d) yield* d; yield; yield* emboss(c, r[0], r[1], r[2], r[3], { lo, hi, ...o }); }
 const STONE: [number[], number[]] = [[116, 113, 104], [236, 233, 222]];
 
 /** Black iron grille with white and coloured glass behind it. */
@@ -125,7 +129,7 @@ function coffer(c: C, w: number) {
 /** The rose hanging in each coffer: two rings of petals round a boss. */
 function rose(c: C, w: number) {
   const m = w / 2, p = (n: number, d: number, r: number, q: number, col: string, a0 = 0, sh = 0) => { for (let i = 0; i < n; i++) { const a = (i / n) * PI * 2 + a0; c.save(); c.translate(m + cos(a) * d * w - sh, m + sin(a) * d * w - sh); c.rotate(a); c.fillStyle = col; c.beginPath(); c.ellipse(0, 0, r * w, q * w, 0, 0, 7); c.fill(); c.restore(); } };
-  p(8, 0.104, 0.07, 0.046, '#1a1305'); p(8, 0.102, 0.062, 0.038, '#7a5a1e'); p(8, 0.1, 0.054, 0.029, '#a37f36', 0, 1); p(8, 0.095, 0.034, 0.012, '#ecd28a', 0, 2); p(8, 0.062, 0.036, 0.024, '#5a4012', PI / 8); p(8, 0.06, 0.029, 0.017, '#c39c4a', PI / 8, 1);
+  p(8, 0.104, 0.07, 0.046, '#1a1305'); p(8, 0.102, 0.062, 0.038, '#7a5a1e'); p(8, 0.1, 0.054, 0.029, '#876a30', 0, 1); p(8, 0.095, 0.032, 0.010, '#d2b670', 0, 2); p(8, 0.062, 0.036, 0.024, '#5a4012', PI / 8); p(8, 0.06, 0.029, 0.017, '#a5843e', PI / 8, 1);
   for (const [r, col] of [[0.036, '#3f2c0a'], [0.029, '#b98f3c'], [0.017, '#fbe8a8']] as const) { c.fillStyle = col; c.beginPath(); c.arc(m - 1, m - 1, r * w, 0, 7); c.fill(); }
 }
 
@@ -134,7 +138,7 @@ const text = (c: C, t: string, x: number, y: number, px: number, col: string, wi
 /** Draws one cell, in its own corner of the sheet. A little spills over the edge so that small copies of the picture stay clean. */
 type Draw = (c: C, w: number, h: number, r: number[]) => void | Generator<void>;
 const DRAW: [Cell, Draw][] = [
-  ...MURALS.map((f, i): [Cell, (c: C, w: number, h: number) => void] => [`m${i}` as Cell, (c, w, h) => { gilt(c, w, h, 7 + i * 5, ...([['#8a7326', '#b98a2c', '#cf6a22'], ['#6f6a22', '#a98a2c', '#c0701f'], ['#93701f', '#bf7f22', '#c9551b'], ['#7c7424', '#a9812a', '#c76a22'], ['#7a5a1c', '#a8641c', '#b9461a'], ['#8a6a20', '#b5601c', '#a83c18']][i % 6] as [string, string, string])); c.save(); c.translate(w / 2, h * 0.54); c.scale(1.24, 1.24); c.translate(-w / 2, -h * 0.54); f(new Pen(c, false, '#4a2f1c', 1.0), c); c.restore(); }]),
+  ...MURALS.map((f, i): [Cell, Draw] => [`m${i}` as Cell, function* (c, w, h) { gilt(c, w, h, 7 + i * 5, ...([['#8a7326', '#b98a2c', '#cf6a22'], ['#6f6a22', '#a98a2c', '#c0701f'], ['#93701f', '#bf7f22', '#c9551b'], ['#7c7424', '#a9812a', '#c76a22'], ['#7a5a1c', '#a8641c', '#b9461a'], ['#8a6a20', '#b5601c', '#a83c18']][i % 6] as [string, string, string])); yield; c.save(); c.translate(w / 2, h * 0.54); c.scale(1.24, 1.24); c.translate(-w / 2, -h * 0.54); f(new Pen(c, false, '#4a2f1c', 1.0), c); c.restore(); }]),
   ['window', stained], ['coffer', (c, w) => { coffer(c, w); rose(c, w); }],
   ['medal', (c, w, h) => { // a gilt roundel between garlands, on yellow plaster
     c.fillStyle = '#cdb983'; c.fillRect(-2, -2, w + 4, h + 4); const p = new Pen(c, false, '#6a4a14', 1), m = w / 2, y = h * 0.52;
@@ -153,7 +157,7 @@ const DRAW: [Cell, Draw][] = [
     // The outermost edge belongs to the dome and is gilt.
     const q = dice(5); c.fillStyle = '#5b4716'; c.fillRect(0, 0, w, h - 216); for (let i = 0; i < 420; i++) { c.fillStyle = ['#d8b659', '#a98430', '#f0dc92', '#7c6120', '#3f3210'][floor(q() * 5)]; c.beginPath(); c.ellipse(q() * w, q() * (h - 218), 2 + q() * 3.6, 1.4 + q() * 2, q() * 3.1, 0, 7); c.fill(); } c.fillStyle = '#ece5cb'; c.fillRect(0, 0, w, 7); c.fillRect(0, h - 222, w, 8);
   }],
-  ['swag', (c, w, h, r) => carve(c, r, [92, 89, 82], [240, 237, 228], (p) => { // a garland hung between ribbons, a rose over it
+  ['swag', (c, w, h, r) => carve(c, r, [164, 161, 153], [252, 250, 244], (p) => { // a garland hung between ribbons, a rose over it
     p.floor = 0.3; c.fillStyle = 'rgb(77,77,77)'; c.fillRect(0, 0, w, h); const at = (k: number): P => [w * k, 26 + sin(k * PI) * 56];
     for (const x of [0, w]) { p.tube([[x - 3, 12], [x - 7, 60], [x + 5, 112]], [6, 9, 3], '', { folds: 1, high: 0.62 }); p.tube([[x + 3, 12], [x + 8, 50], [x - 3, 86]], [5, 7, 2], '', { high: 0.55 }); p.ball(x, 18, 12, '', 10); }
     for (let i = 1; i < 21; i++) { const k = i / 21, [x, y] = at(k), e = 5 + sin(k * PI) * 13; for (const d of [-0.75, 0.75, 0]) p.ball(x + (i % 2) * 3, y + d * e, 6 + sin(k * PI) * 3.2, '', undefined, 0, d ? 0.72 : 0.98); }
@@ -168,8 +172,8 @@ const DRAW: [Cell, Draw][] = [
   ['label', (c, w, h) => { c.fillStyle = '#17181a'; c.fillRect(-2, -2, w + 4, h + 4); c.fillStyle = '#ece9e0'; c.fillRect(3, 3, w - 6, h - 6); c.fillStyle = '#55524b'; for (let i = 0; i < 5; i++) c.fillRect(12, 16 + i * 8, w - 24 - ((i * 13) % 22), 2.4); }],
   ['lace', (c, w, h) => { // pale scrolls on the yellow vault of the lobbies
     c.fillStyle = '#cf9a35'; c.fillRect(-2, -2, w + 4, h + 4); c.strokeStyle = 'rgba(246,226,170,.75)'; c.lineWidth = 2; for (let i = 0; i < 4; i++) { const x = (i + 0.5) * (w / 4), s = i % 2 ? 1 : -1; c.beginPath(); c.ellipse(x, 60, 20, 24, 0, 0, 7); c.stroke(); c.beginPath(); c.arc(x, 60, 9, s, s + 5); c.stroke(); c.beginPath(); c.arc(x + 27, 44, 7, 0, 5); c.stroke(); c.beginPath(); c.arc(x + 27, 74, 7, 2, 7); c.stroke(); } for (const y of [100, 114, 14]) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); } for (let x = 6; x < w; x += 12) { c.beginPath(); c.arc(x, 107, 4, PI, 0); c.stroke(); } }],
-  ...WIDE.map((f, i): [Cell, (c: C, w: number, h: number) => void] => [`w${i}` as Cell, (c, w, h) => { mosaicGround(c, w, h, 40 + i); c.save(); c.translate(w / 2, 192); c.scale(1.3, 1.3); c.translate(-w / 2, -192); f(new Pen(c, false, '#d2c9ab', 0.7), w); c.restore(); border(c, w, h, 0); }]),
-  ...[0, 1, 2, 3].map((i): [Cell, (c: C, w: number, h: number) => void] => [`n${i}` as Cell, (c, w, h) => { mosaicGround(c, w, h, 60 + i); guardian(new Pen(c, false, '#d2c9ab', 0.9), w, i); border(c, w, h, 0); }]),
+  ...WIDE.map((f, i): [Cell, Draw] => [`w${i}` as Cell, function* (c, w, h) { mosaicGround(c, w, h, 40 + i); yield; f(new Pen(c, false, '#d2c9ab', 0.9)); yield; border(c, w, h, 0); }]),
+  ...[0, 1, 2, 3].map((i): [Cell, Draw] => [`n${i}` as Cell, function* (c, w, h) { mosaicGround(c, w, h, 60 + i); yield; guardian(new Pen(c, false, '#d2c9ab', 0.9), w, i); yield; border(c, w, h, 0); }]),
   ['altar', (c, w, h) => { // the large painting at the end of the passage: people round an altar under a light
     const g = c.createRadialGradient(w / 2, 120, 10, w / 2, 170, 300); g.addColorStop(0, '#fbeebc'); g.addColorStop(0.35, '#c9bd9c'); g.addColorStop(0.75, '#75808c'); g.addColorStop(1, '#3f4a52'); c.fillStyle = g; c.fillRect(-2, -2, w + 4, h + 4); const p = new Pen(c, false, '#4a3c38', 0.9);
     p.cloud(60, 130, 150, 60, '#8d95a4', 3); p.cloud(214, 150, 130, 60, '#8d95a4', 7); p.person(134, 138, 21, 'reach', { skin: '#ecd9b6', robe: '#f3ead0', hair: '#a4672f', halo: '#f2d98c' }); p.branch([[162, 62], [172, 40], [190, 26]], 9, '#8fa35e', 5);
@@ -179,7 +183,7 @@ const DRAW: [Cell, Draw][] = [
   ['flag', (c, w, h) => { for (let i = 0; i < 13; i++) { c.fillStyle = i % 2 ? '#e9e4d8' : '#9d1f2e'; c.fillRect(-2, (h * i) / 13, w + 4, h / 13 + 1); } c.fillStyle = '#252f57'; c.fillRect(-2, -2, w * 0.42, (h * 7) / 13 + 2); c.fillStyle = '#e9e4d8'; for (let i = 0; i < 20; i++) c.fillRect(5 + (i % 5) * 12, 6 + floor(i / 5) * 12, 4, 4); }],
   ['flag2', (c, w, h) => { c.fillStyle = '#efe9dc'; c.fillRect(-2, -2, w + 4, h + 4); c.fillStyle = '#8fbfe0'; c.fillRect(-2, h / 6, w + 4, h / 6); c.fillRect(-2, (h * 4) / 6, w + 4, h / 6); c.fillStyle = '#c4243a'; for (let i = 0; i < 4; i++) { c.beginPath(); for (let k = 0; k < 12; k++) { const a = (k / 12) * PI * 2, q = k % 2 ? 5 : 11; c.lineTo(w * (0.2 + 0.2 * i) + cos(a) * q, h / 2 + sin(a) * q); } c.fill(); } }],
   ['words', (c, w, h) => { c.fillStyle = '#d3cba6'; c.fillRect(-2, -2, w + 4, h + 4); for (const [d, col] of [[1.2, '#f3ecd0'], [0, '#8a6a26']] as const) text(c, 'CHARITY  ·  JUSTICE  ·  BROTHERLY LOVE  ·  FIDELITY  ·', w / 2 + d, h * 0.54 + d, 31, col, 0.62, w - 20); }],
-  ...(['charity', 'brothers', 'fidelity', 'justice'] as const).map((n, i): [Cell, (c: C, w: number, h: number) => void] => [n, (c, w, h) => { c.fillStyle = '#3d1a1a'; c.fillRect(-2, -2, w + 4, h + 4); const r = dice(9 + i); for (let k = 0; k < 9; k++) { c.strokeStyle = 'rgba(190,150,140,.28)'; c.lineWidth = 0.8 + r(); const x = r() * w; c.beginPath(); c.moveTo(x, -2); c.lineTo(x + (r() - 0.5) * 40, h / 2); c.lineTo(x + (r() - 0.5) * 70, h + 2); c.stroke(); } text(c, ['CHARITY', 'BROTHERLY LOVE', 'FIDELITY', 'JUSTICE'][i], w / 2, h * 0.55, i === 1 ? 31 : 36, '#dcc48a', i === 1 ? 0.08 : 0.2, w * 0.94); }]),
+  ...(['charity', 'brothers', 'fidelity', 'justice'] as const).map((n, i): [Cell, (c: C, w: number, h: number) => void] => [n, (c, w, h) => { c.fillStyle = '#4b2422'; c.fillRect(-2, -2, w + 4, h + 4); const r = dice(9 + i); for (let k = 0; k < 9; k++) { c.strokeStyle = 'rgba(190,150,140,.28)'; c.lineWidth = 0.8 + r(); const x = r() * w; c.beginPath(); c.moveTo(x, -2); c.lineTo(x + (r() - 0.5) * 40, h / 2); c.lineTo(x + (r() - 0.5) * 70, h + 2); c.stroke(); } text(c, ['CHARITY', 'BROTHERLY LOVE', 'FIDELITY', 'JUSTICE'][i], w / 2, h * 0.55, i === 1 ? 33 : 40, '#dcc48a', i === 1 ? 0.06 : 0.16, w * 0.94); }]),
   ['sun', (c, w) => { // glass of the skylight: a sunburst round a gilt boss
     const m = w / 2, g = c.createRadialGradient(m, m, 20, m, m, m); g.addColorStop(0, '#ffffff'); g.addColorStop(0.45, '#eef6fb'); g.addColorStop(0.75, '#c3dbea'); g.addColorStop(1, '#a9c6da'); c.fillStyle = g; c.fillRect(-2, -2, w + 4, w + 4);
     for (let i = 0; i < 24; i++) { const a = (i / 24) * PI * 2; c.fillStyle = i % 2 ? 'rgba(255,255,255,.85)' : 'rgba(140,176,204,.35)'; c.beginPath(); c.moveTo(m, m); c.lineTo(m + cos(a - 0.05) * m * 0.92, m + sin(a - 0.05) * m * 0.92); c.lineTo(m + cos(a + 0.05) * m * 0.92, m + sin(a + 0.05) * m * 0.92); c.fill(); }
@@ -194,7 +198,9 @@ function mosaicGround(c: C, w: number, h: number, seed: number) { const g = c.cr
 export const sheet = (w: number, h: number, list: [number[], Draw][]) => new Ahead(function* () {
   const e = document.createElement('canvas'); e.width = w; e.height = h;
   const c = e.getContext('2d', { willReadFrequently: true })!;
-  for (const [r, f] of list) { yield; c.save(); c.beginPath(); c.rect(r[0], r[1], r[2], r[3]); c.clip(); c.translate(r[0], r[1]); const g = f(c, r[2], r[3], r); if (g) yield* g; c.restore(); c.getImageData(r[0], r[1], 1, 1); /* or all of it would be drawn at once, at the end */ }
+  /** Have it drawn now, or all of it would be drawn at once at the end. */
+  const flush = (r: number[]) => { c.getImageData(r[0], r[1], 1, 1); };
+  for (const [r, f] of list) { yield; c.save(); c.beginPath(); c.rect(r[0], r[1], r[2], r[3]); c.clip(); c.translate(r[0], r[1]); const g = f(c, r[2], r[3], r); if (g) for (const _ of g) { flush(r); yield; } c.restore(); flush(r); }
   const t = new THREE.CanvasTexture(e); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.userData.shared = true;
   return t;
 });

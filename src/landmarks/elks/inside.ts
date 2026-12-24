@@ -9,7 +9,7 @@ import { eagle, virtue, type Virtue } from './statues';
 
 const { sin, cos, sqrt, PI, max, min, round, abs } = Math;
 /** Marbles and paints. */
-const PALE = 0xe2ded4, CREAM = 0xe9e2cf, RED = 0x5a2b28, ROSE = 0x96695c, GREY = 0xc9ccc4, GOLD = 0xdcb35c, OLD = 0x9c7430, IRON = 0x2b2620, HONEY = 0xd9a748, PEACH = 0xf0cda0, WOOD = 0x40210f, LEATHER = 0x47181b;
+const PALE = 0xe2ded4, CREAM = 0xe9e2cf, RED = 0x4e2523, ROSE = 0x96695c, GREY = 0xc9ccc4, GOLD = 0xdcb35c, OLD = 0x9c7430, IRON = 0x2b2620, HONEY = 0xd9a748, PEACH = 0xf0cda0, WOOD = 0x40210f, LEATHER = 0x47181b;
 /** White marble in small changes of tone, so that the stones of an arch can be told apart. */
 const TONES = [0xe4e0d6, 0xd9d4c6, 0xe8e5dc, 0xd2ccbb, 0xdfdbd2];
 const VAULT = [0xe2ddd0, 0xdbd5c6, 0xe5e0d4, 0xdfd9cb];
@@ -60,9 +60,9 @@ function post(S: Shape, x: number, z: number, y0: number, y1: number, r: number,
 /** Mouldings of the lower order over a stretch of wall: lintel, dark red band, cornice in three steps. */
 function order(S: Shape, f: Face, s0: number, s1: number, o: number, n = 1, g0 = 0, g1 = g0, ends = !!(g0 || g1)) {
   /** Front and underside, ends if they are seen. */
-  const lip = (a: number, b: number, y0: number, y1: number, p: number, q: number) => { plate(S, f, a, b, y0, y1, q, PALE, H.WHITE, n); for (let i = 0; i < n; i++) { const u = a + ((b - a) * i) / n, v = a + ((b - a) * (i + 1)) / n; S.quad(f(u, y0, p), f(v, y0, p), f(v, y0, q), f(u, y0, q), PALE, H.WHITE); } if (ends) { S.quad(f(a, y0, 0), f(a, y0, q), f(a, y1, q), f(a, y1, 0), PALE, H.WHITE); S.quad(f(b, y0, q), f(b, y0, 0), f(b, y1, 0), f(b, y1, q), PALE, H.WHITE); } };
+  const lip = (a: number, b: number, y0: number, y1: number, p: number, q: number, a1 = a, b1 = b) => { if (a1 > a) S.quad(f(a, y0, 0), f(a1, y0, 0), f(a1, y0, p), f(a, y0, p), PALE, H.WHITE); if (b1 < b) S.quad(f(b1, y0, 0), f(b, y0, 0), f(b, y0, p), f(b1, y0, p), PALE, H.WHITE); plate(S, f, a, b, y0, y1, q, PALE, H.WHITE, n); for (let i = 0; i < n; i++) { const u = a + ((b - a) * i) / n, v = a + ((b - a) * (i + 1)) / n; S.quad(f(u, y0, p), f(v, y0, p), f(v, y0, q), f(u, y0, q), PALE, H.WHITE); } if (ends) { S.quad(f(a, y0, 0), f(a, y0, q), f(a, y1, q), f(a, y1, 0), PALE, H.WHITE); S.quad(f(b, y0, q), f(b, y0, 0), f(b, y1, 0), f(b, y1, q), PALE, H.WHITE); } };
   lip(s0, s1, 11.98, 12.22, -0.02, o + 0.03); plate(S, f, s0, s1, 12.22, 12.5, o, RED, H.ROSSO, n); if (ends) { S.quad(f(s0, 12.22, 0), f(s0, 12.22, o), f(s0, 12.5, o), f(s0, 12.5, 0), RED, H.ROSSO); S.quad(f(s1, 12.22, o), f(s1, 12.22, 0), f(s1, 12.5, 0), f(s1, 12.5, o), RED, H.ROSSO); }
-  let p = o; for (const [y0, y1, d] of [[12.5, 12.58, 0.05], [12.58, 12.7, 0.15], [12.7, 12.82, 0.27]]) { lip(s0 - g0 * d, s1 + g1 * d, y0, y1, p, o + d); p = o + d; }
+  let p = o, e = 0; for (const [y0, y1, d] of [[12.5, 12.58, 0.05], [12.58, 12.7, 0.15], [12.7, 12.82, 0.27]]) { lip(s0 - g0 * d, s1 + g1 * d, y0, y1, p, o + d, s0 - g0 * e, s1 + g1 * e); p = o + d; e = d; }
   for (let i = 0; i < n; i++) { const a = s0 - g0 * 0.27, b = s1 + g1 * 0.27, u = a + ((b - a) * i) / n, v = a + ((b - a) * (i + 1)) / n; S.quad(f(u, 12.82, o + 0.27), f(v, 12.82, o + 0.27), f(v, 12.82, -0.02), f(u, 12.82, -0.02), PALE, H.WHITE); }
 }
 
@@ -71,17 +71,17 @@ function pier(S: Shape, t0: number, t1: number, i: number) {
   const tc = (t0 + t1) / 2, h = ((t1 - t0) / 2) * F, f = innerFace(F, tc), wide = h > 4, w = h - 1.91, e = h - 1.39, n = wide ? 6 : 3;
   // Foot, dado of streaked marble, wall.
   bar(S, f, -w, w, Y.floor, 9.0, 0, 0.05, PALE, H.WHITE, n); plate(S, f, -w, w, 9.0, 9.42, 0.012, GREY, H.CIPOLLINO, n); if (wide) { for (const d of [-1, 1]) plate(S, f, d > 0 ? 0.66 : -w, d > 0 ? w : -0.66, 9.42, 11.98, 0, PALE, H.WALL, 3); } else plate(S, f, -w, w, 9.42, 11.98, 0, PALE, H.WALL, n);
-  if (wide) { for (const d of [-1, 1]) order(S, f, d > 0 ? 1.0 : -e, d > 0 ? e : -1.0, 0.02, 3); } else order(S, f, -e, e, 0.02, n);
+  if (wide) { for (const d of [-1, 1]) order(S, f, d > 0 ? 0.66 : -e, d > 0 ? e : -0.66, 0.02, 3); } else order(S, f, -e, e, 0.02, n);
   for (const d of [-1, 1]) {
     // The order breaks forward over the columns and turns into the passage; a wreath on each block.
     const a = d > 0 ? e - 0.6 : -e, ta = d > 0 ? t1 : t0, g = jamb(ta, -d, 1.39, F - 0.1, IN.back + 0.1), l = IN.back + 0.2 - F, p = frame(ta);
     order(S, f, a, a + 0.6, 0.09, 1, 0.4); order(S, g, 0, l, 0, 1, d > 0 ? 1 : 0.2, d > 0 ? 0.2 : 1);
     pic(S, [f(a + 0.17, 12.23, 0.1), f(a + 0.43, 12.23, 0.1), f(a + 0.43, 12.49, 0.1), f(a + 0.17, 12.49, 0.1)], 'wreath'); for (const s of [0.36, l - 0.36]) pic(S, [g(s - 0.13, 12.23, 0.012), g(s + 0.13, 12.23, 0.012), g(s + 0.13, 12.49, 0.012), g(s - 0.13, 12.49, 0.012)], 'wreath');
-    { const q = [p(F - 0.06, 11.98, -d * 1.38), p(IN.back + 0.1, 11.98, -d * 1.38), p(IN.back + 0.1, 11.98, -d * 1.95), p(F - 0.06, 11.98, -d * 1.95)]; if (d > 0) S.quad(q[0], q[1], q[2], q[3], PALE, H.WHITE); else S.quad(q[3], q[2], q[1], q[0], PALE, H.WHITE); }
+    { const u = (v: number) => sqrt((F + 0.01) ** 2 - v * v), q = [p(u(1.36), 11.98, -d * 1.36), p(IN.back + 0.1, 11.98, -d * 1.36), p(IN.back + 0.1, 11.98, -d * 1.99), p(u(1.99), 11.98, -d * 1.99)]; if (d > 0) S.quad(q[3], q[2], q[1], q[0], PALE, H.WHITE); else S.quad(q[0], q[1], q[2], q[3], PALE, H.WHITE); }
     // End of the wall behind the columns.
-    const k = jamb(ta, -d, 1.885, 9.48, IN.back + 0.02), m = IN.back + 0.02 - 9.48; plate(S, k, 0, m, Y.floor, 9.0, 0.02, PALE, H.WHITE); plate(S, k, 0, m, 9.0, 9.42, 0.01, GREY, H.CIPOLLINO); plate(S, k, 0, m, 9.42, 12.0, 0, PALE, H.WALL);
+    const e0 = 1.91 / F, k = jamb(ta, -d, F * sin(e0), F * cos(e0), IN.back + 0.02), m = IN.back + 0.02 - F * cos(e0); plate(S, k, 0, m, Y.floor, 9.0, 0.02, PALE, H.WHITE); plate(S, k, 0, m, 9.0, 9.42, 0.01, GREY, H.CIPOLLINO); plate(S, k, 0, m, 9.42, 12.0, 0, PALE, H.WALL);
     const kind = [H.CIPOLLINO, H.BRECCIA, H.BRECCIA, H.CIPOLLINO, H.BRECCIA, H.CIPOLLINO, H.BRECCIA, H.BRECCIA][d > 0 ? (i + 1) % 8 : i];
-    for (const u of [F + 0.3, IN.back - 0.28]) { const [x, , z] = p(u, 0, -d * 1.575); post(S, x, z, Y.floor, 11.98, 0.265, PALE, kind, ta, { n: 14 }); }
+    for (const u of [F + 0.3, IN.back - 0.28]) { const [x, , z] = p(u, 0, -d * 1.575); post(S, x, z, Y.floor, 11.98, 0.265, PALE, kind, ta, { n: 12 }); }
   }
   // Wall over the order, cut out round the arches.
   const Q = 2.42, X: number[] = []; for (let k = 0; k <= 7; k++) X.push(-h + Q * sin((k / 7) * PI / 2)); for (let k = 1; k < (wide ? 5 : 2); k++) X.push(-h + Q + ((2 * h - 2 * Q) * k) / (wide ? 5 : 2)); for (let k = 7; k >= 0; k--) X.push(h - Q * sin((k / 7) * PI / 2));
@@ -122,15 +122,15 @@ function arch(S: Shape, t: number, i: number) {
 function behind(S: Shape, t: number, i: number) {
   const p = frame(t), u0 = IN.back, v = i ? 1.95 : 1.62, u1 = i ? 14.15 : GATE.x, m = (u0 + u1) / 2, um = i ? m : 12.9;
   // The wall over the arch as seen from behind.
-  const back: Face = (s, y, o) => p(u0 + o, y, -s); for (let k = 0; k < 10; k++) { const a = PI * (1 - k / 10), b = PI * (1 - (k + 1) / 10); S.quad(back(cos(a) * A, S0 + sin(a) * A, 0), back(cos(b) * A, S0 + sin(b) * A, 0), back(cos(b) * A, 15.4, 0), back(cos(a) * A, 15.4, 0), PALE, H.WHITE); } for (const d of [-1, 1]) plate(S, back, d > 0 ? A : -v, d > 0 ? v : -A, S0, 15.4, 0, PALE, H.WHITE);
+  const back: Face = (s, y, o) => p(u0 + o, y, -s); for (let k = 0; k < 26; k++) { const a = PI * (1 - k / 26), b = PI * (1 - (k + 1) / 26); S.quad(back(cos(a) * A, S0 + sin(a) * A, 0), back(cos(b) * A, S0 + sin(b) * A, 0), back(cos(b) * A, 15.4, 0), back(cos(a) * A, 15.4, 0), PALE, H.WHITE); } for (const d of [-1, 1]) plate(S, back, d > 0 ? A : -v, d > 0 ? v : -A, S0, 15.4, 0, PALE, H.WHITE);
   // Side walls with the order running on, and a column in each far corner.
   for (const d of [-1, 1]) {
     const g = jamb(t, d, v, u0, u1), l = u1 - u0;
     plate(S, g, 0, l, Y.floor, 9.0, 0.03, PALE, H.WHITE); plate(S, g, 0, l, 9.0, 9.42, 0.01, GREY, H.CIPOLLINO); plate(S, g, 0, l, 9.42, 11.98, 0, PALE, H.WALL); order(S, g, 0, l, 0.02);
-    for (const u of i ? [u1 - 0.36] : [12.2, 14.4]) { const q = p(u, 0, d * (v - (i ? 0.34 : 0.10))); post(S, q[0], q[2], Y.floor, 11.98, 0.265, PALE, i === 4 ? H.BRECCIA : i === 2 || i === 6 ? H.BRECCIA : H.CIPOLLINO, t); const h: Face = (s, y, o) => g(d > 0 ? s + u1 - u : s + u - u0, y, o + (i ? 0.34 : 0.10) - 0.02); order(S, h, -0.32, 0.32, 0.32); pic(S, [h(-0.13, 12.23, 0.33), h(0.13, 12.23, 0.33), h(0.13, 12.49, 0.33), h(-0.13, 12.49, 0.33)], 'wreath'); }
+    for (const u of i ? [u1 - 0.36] : [12.2, 14.4]) { const q = p(u, 0, d * (v - (i ? 0.34 : 0.10))); post(S, q[0], q[2], Y.floor, 11.98, 0.265, PALE, i === 4 ? H.BRECCIA : i === 2 || i === 6 ? H.BRECCIA : H.CIPOLLINO, t); const m = d > 0 ? u1 - u : u - u0, o = i ? 0.64 : 0.4; order(S, g, m - 0.32, m + 0.32, o, 1, 1); pic(S, [g(m - 0.13, 12.23, o + 0.01), g(m + 0.13, 12.23, o + 0.01), g(m + 0.13, 12.49, o + 0.01), g(m - 0.13, 12.49, o + 0.01)], 'wreath'); }
   }
   if (!i) { // the way in: a round vault up to the bronze door
-    const n = 12; for (let k = 0; k < n; k++) for (let j = 0; j < 4; j++) { const a = PI * (1 - k / n), b = PI * (1 - (k + 1) / n), x0 = u0 + ((u1 - u0) * j) / 4, x1 = u0 + ((u1 - u0) * (j + 1)) / 4, q = (u: number, e: number) => p(u, S0 + sin(e) * v * 0.98, cos(e) * v); S.quad(q(x1, a), q(x0, a), q(x0, b), q(x1, b), VAULT[(k + j * 2) % 4], H.WHITE); }
+    const n = 12; for (let k = 0; k < n; k++) for (let j = 0; j < 4; j++) { const a = PI * (1 - k / n), b = PI * (1 - (k + 1) / n), x0 = u0 + ((u1 - u0) * j) / 4, x1 = u0 + ((u1 - u0) * (j + 1)) / 4, q = (u: number, e: number) => p(u, S0 + sin(e) * v * 0.98, cos(e) * v); S.quad(q(x0, a), q(x1, a), q(x1, b), q(x0, b), VAULT[(k + j * 2) % 4], H.WHITE); }
     gate(S, p); lantern(S, p, um, 14.4); return;
   }
   // Shallow dome resting on four arches.
@@ -202,14 +202,14 @@ function shrine(S: Shape, t: number, who: Virtue) {
   for (const d of [-1, 1]) plate(S, f, d > 0 ? a : -w, d > 0 ? w : -a, foot, y1, o, PALE, H.WHITE); for (let i = 0; i < T; i++) S.quad(f(P[i][0], P[i][1], o), f(P[i + 1][0], P[i + 1][1], o), f(P[i + 1][0], y1, o), f(P[i][0], y1, o), PALE, H.WHITE);
   for (const d of [-1, 1]) { S.quad(...(d > 0 ? [f(w, foot, o), f(w, foot, 0), f(w, y1, 0), f(w, y1, o)] : [f(-w, foot, 0), f(-w, foot, o), f(-w, y1, o), f(-w, y1, 0)]) as [V, V, V, V], PALE, H.WHITE); bar(S, f, d > 0 ? a - 0.02 : -w, d > 0 ? w : -a + 0.02, 11.42, 11.5, o, o + 0.05, PALE, H.WHITE); }
   for (let i = 0; i < T; i++) { const g = (k: number, r: number, q: number) => f((P[k][0] / a) * r, sp + ((P[k][1] - sp) / a) * r, q); S.quad(g(i, a, o + 0.05), g(i + 1, a, o + 0.05), g(i + 1, a + 0.1, o + 0.05), g(i, a + 0.1, o + 0.05), PALE, H.WHITE); S.quad(g(i, a + 0.1, o + 0.05), g(i + 1, a + 0.1, o + 0.05), g(i + 1, a + 0.13, o), g(i, a + 0.13, o), PALE, H.WHITE); S.quad(g(i, a, -0.03), g(i + 1, a, -0.03), g(i + 1, a, o + 0.05), g(i, a, o + 0.05), PALE, H.WHITE); }
-  for (const d of [-1, 1]) { const q = [f(d * a, foot, -0.03), f(d * a, foot, o + 0.05), f(d * a, sp, o + 0.05), f(d * a, sp, -0.03)] as [V, V, V, V]; if (d > 0) S.quad(q[1], q[0], q[3], q[2], PALE, H.WHITE); else S.quad(...q, PALE, H.WHITE); }
+  for (const d of [-1, 1]) { const q = [f(d * a, foot, -0.03), f(d * a, foot, o + 0.05), f(d * a, sp, o + 0.05), f(d * a, sp, -0.03)] as [V, V, V, V]; if (d > 0) S.quad(...q, PALE, H.WHITE); else S.quad(q[1], q[0], q[3], q[2], PALE, H.WHITE); }
   niche(S, f, a, foot, sp, 0, 0xeae0c8, H.PLAIN, 0xeae0c8, H.PLAIN);
   { const rim = Array.from({ length: 13 }, (_, k) => f(-cos((k / 12) * PI) * a, foot, -sin((k / 12) * PI) * a * 0.86)); for (let i = 1; i < rim.length; i++) face3(S, f(0, foot, 0.02), rim[i], rim[i - 1], PALE, H.WHITE); }
   // Garland over the arch.
   for (const d of [-1, 1]) for (let i = 0; i < 4; i++) S.ball(...(f(d * (0.08 + i * 0.13), 12.15 - i * i * 0.004, o + 0.05) as [number, number, number]), 0.085 - i * 0.008, 0.045, 0.05, 6, PALE, H.WHITE);
   const dark = who === 'charity' || who === 'justice', shaft = dark ? H.BLACK : H.ROSSO, col = who === 'brothers' ? 0x4c2422 : ROSE;
   for (const d of [-1, 1]) { const [x, , z] = f(d * 0.875, 0, 0.33), T = { n: 14, cx: x, cz: z }; post(S, x, z, foot, 12.04, 0.178, col, shaft, t, { base: 0.17, cap: 0, plinth: 0.06, n: 14 }); lathe(S, [[0.155, 12.0], [0.17, 12.03], [0.155, 12.05], [0.165, 12.1], [0.2, 12.14]], GOLD, H.GOLD, T); ionic(S, f, d * 0.875, 0.33); disc(S, f, d * 0.98, 12.36, 0.56, 0.115); }
-  bar(S, f, -1.13, 1.13, y1, 12.5, 0, 0.545, RED, H.ROSSO, 1); { const w = who === 'brothers' ? 0.86 : 0.74; pics(S, f, -w, w, 12.25, 12.47, 0.553, who, H.ART, 1, who === 'brothers' ? [0.04, 0.06, 0.96, 0.94] : [0.14, 0.06, 0.86, 0.94]); }
+  bar(S, f, -1.13, 1.13, y1, 12.5, 0, 0.545, RED, H.ROSSO, 1); pics(S, f, -0.86, 0.86, 12.235, 12.485, 0.553, who, H.ART, 1, [0.02, 0, 0.98, 1]);
   bar(S, f, -1.16, 1.16, 12.5, 12.6, 0, 0.60, PALE, H.WHITE, 1); pics(S, f, -1.16, 1.16, 12.505, 12.6, 0.607, 'egg', H.ART, 2, [0, 0, 1, 1]); bar(S, f, -1.21, 1.21, 12.6, 12.71, 0, 0.70, PALE, H.WHITE, 1); bar(S, f, -1.27, 1.27, 12.71, 12.82, 0, 0.78, PALE, H.WHITE, 1);
   // Pediment: a recessed field between two raking cornices.
   const ap = 13.27; S.quad(f(-1.1, 12.82, 0.55), f(1.1, 12.82, 0.55), f(0, ap - 0.1, 0.55), f(0, ap - 0.1, 0.55), PALE, H.WHITE);
@@ -228,10 +228,15 @@ function ionic(S: Shape, f: Face, s: number, o: number) {
 function disc(S: Shape, f: Face, s: number, y: number, o: number, r: number, h = CREAM, m: number = H.WHITE, th = 0.03) {
   const n = r < 0.05 ? 8 : 12, q = (k: number, e: number) => f(s + cos((k / n) * TAU) * r, y + sin((k / n) * TAU) * r, e), c = f(s, y, o); for (let k = 0; k < n; k++) { face3(S, c, q(k, o), q(k + 1, o), h, m); if (th) S.quad(q(k, o - th), q(k + 1, o - th), q(k + 1, o), q(k, o), h, m); }
 }
+/** Square stick with closed ends. */
+function stick(S: Shape, a: V, b: V, w: number, h: number, m: number) {
+  S.beam(a, b, w, h, m); const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(d[0], d[1], d[2]), u = d.map((e) => e / l), k = Math.hypot(u[0], u[2]), s = k < 0.05 ? [1, 0, 0] : [-u[2] / k, 0, u[0] / k], t = [s[1] * u[2] - s[2] * u[1], s[2] * u[0] - s[0] * u[2], s[0] * u[1] - s[1] * u[0]], c = (p: V, i: number, j: number) => p.map((e, n) => e + ((s[n] * i + t[n] * j) * w) / 2);
+  S.quad(c(a, -1, -1), c(a, 1, -1), c(a, 1, 1), c(a, -1, 1), h, m); S.quad(c(b, -1, 1), c(b, 1, 1), c(b, 1, -1), c(b, -1, -1), h, m);
+}
 /** Wooden armchair with a leather seat, its back to the wall. */
 function chair(S: Shape, f: Face, s: number) {
-  const q = (a: number, y: number, o: number) => f(s + a, Y.floor + y, 0.34 + o); for (const [a, o, h] of [[-0.24, 0.02, 0.86], [0.24, 0.02, 0.86], [-0.25, 0.46, 0.64], [0.25, 0.46, 0.64]]) S.beam(q(a, 0, o), q(a, h, o), 0.045, WOOD, H.PLAIN);
-  bar(S, (a, y, o) => q(a, y, o), -0.25, 0.25, 0.42, 0.48, 0.02, 0.48, LEATHER, H.CLOTH); for (const a of [-0.25, 0.25]) S.beam(q(a, 0.64, 0.02), q(a, 0.64, 0.5), 0.05, WOOD, H.PLAIN); bar(S, (a, y, o) => q(a, y, o), -0.24, 0.24, 0.56, 0.90, 0.0, 0.05, LEATHER, H.CLOTH); S.beam(q(-0.27, 0.91, 0.02), q(0.27, 0.91, 0.02), 0.06, WOOD, H.PLAIN); S.beam(q(-0.24, 0.16, 0.24), q(0.24, 0.16, 0.24), 0.03, WOOD, H.PLAIN);
+  const q = (a: number, y: number, o: number) => f(s + a, Y.floor + y, 0.34 + o); for (const [a, o, h] of [[-0.24, 0.02, 0.86], [0.24, 0.02, 0.86], [-0.25, 0.46, 0.64], [0.25, 0.46, 0.64]]) stick(S, q(a, 0, o), q(a, h, o), 0.045, WOOD, H.PLAIN);
+  bar(S, (a, y, o) => q(a, y, o), -0.25, 0.25, 0.42, 0.48, 0.02, 0.48, LEATHER, H.CLOTH); for (const a of [-0.25, 0.25]) stick(S, q(a, 0.64, 0.02), q(a, 0.64, 0.5), 0.05, WOOD, H.PLAIN); bar(S, (a, y, o) => q(a, y, o), -0.24, 0.24, 0.56, 0.90, 0.0, 0.05, LEATHER, H.CLOTH); stick(S, q(-0.27, 0.91, 0.02), q(0.27, 0.91, 0.02), 0.06, WOOD, H.PLAIN); stick(S, q(-0.24, 0.16, 0.24), q(0.24, 0.16, 0.24), 0.03, WOOD, H.PLAIN);
 }
 
 /** Garlands all round, the ledge over them. */
@@ -245,7 +250,7 @@ const RANK = 'RVBRBPBOGBSRRSOBGPBBOGRR';
 /** One twenty-fourth of the upper wall: a column, and beside it a window or a painting. */
 function upper(S: Shape, i: number) {
   const tc = (i * 15 + 7.5) * DEG, x = cos(tc) * IN.cols, z = sin(tc) * IN.cols, k = RANK[i], y0 = IN.ledge, [h, m] = ({ R: [0x4a2220, H.ROSSO], O: [ROSE, H.ROSSO], P: [0x3a201f, H.ROSSO], B: [0, H.BLACK], V: [0, H.VERDE], S: [0, H.VERDE], G: [0, H.VERDE] } as Record<string, [number, number]>)[k];
-  post(S, x, z, y0, 22.74, 0.36, h, m, tc, { base: 0.27, cap: 0, plinth: 0, n: 16 }); corinth(S, x, z, 22.72, IN.beam, 0.31, tc);
+  post(S, x, z, y0, 22.74, 0.36, h, m, tc, { base: 0.27, cap: 0, plinth: 0, n: 14 }); corinth(S, x, z, 22.72, IN.beam, 0.31, tc);
   const t = i * 15 * DEG, U = IN.up, f = innerFace(U, t), e = 7.5 * DEG * U, w = 1.02, hi = 21.05;
   // Strips of marble behind the columns, plain lintel, a carved band and beads.
   for (const d of [-1, 1]) { plate(S, f, d > 0 ? w : -e, d > 0 ? e : -w, y0, 21.5, 0, PALE, H.WHITE); bar(S, f, d > 0 ? w + 0.03 : -w - 0.14, d > 0 ? w + 0.14 : -w - 0.03, y0, 21.5, 0, 0.07, PALE, H.WHITE); }
@@ -293,7 +298,7 @@ function* dome(S: Shape) {
     const E = oct(0.5), a = oct(0.408); band(E, a, 0, 0); for (const [x, y] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const q = [[x, y], [x ? 1 : 0, y ? 0.7071 : 0.2929], [x ? 0.7071 : 0.2929, y ? 1 : 0]]; const s = (x === y) ? [q[0], q[2], q[1]] : [q[0], q[1], q[2]]; spot(S, [...s, s[2]].map(([u, v]) => at(u, v)), [...s, s[2]], 'coffer', H.DOME); }
     band(a, oct(0.326), 0, 0.17); band(oct(0.326), oct(0.243), 0.17, 0.17); band(oct(0.243), oct(0.225), 0.17, 0.34); { const b = oct(0.225); for (const q of [[0, 1, 2, 3], [0, 3, 4, 7], [4, 5, 6, 7]]) spot(S, q.map((j) => at(b[j][0], b[j][1], 0.34)), q.map((j) => b[j]), 'coffer', H.DOME); }
     // The rose hangs free in front of the ground.
-    for (let j = 0; j < 8; j++) { const g = (e: number, q: number, d: number) => at(0.5 + cos(e) * q, 0.5 + sin(e) * q, d), e = (j * PI) / 4 + PI / 8, w = PI / 8; S.quad(g(e, 0.02, 0.10), g(e + w, 0.085, 0.24), g(e, 0.135, 0.20), g(e - w, 0.085, 0.24), j % 2 ? 0x9a7836 : 0x7f6128, H.GOLD); }
+    for (let j = 0; j < 8; j++) { const g = (e: number, q: number, d: number) => at(0.5 + cos(e) * q, 0.5 + sin(e) * q, d), e = (j * PI) / 4 + PI / 8, w = PI / 8; S.quad(g(e, 0.02, 0.10), g(e + w, 0.085, 0.24), g(e, 0.135, 0.20), g(e - w, 0.085, 0.24), j % 2 ? 0x7d6230 : 0x664f25, H.GOLD); }
   }
   // Dark green moulding with gilt edges, the pale ring, the gilt hoop, the sunburst, its boss.
   const o = { n: 48, flip: true }, e = ROWS[5] * DEG, r0 = cos(e) * D, y0 = IN.dy + sin(e) * D;

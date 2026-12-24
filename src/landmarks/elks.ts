@@ -3,14 +3,16 @@ import { audio } from '../core/audio';
 import { key } from '../core/input';
 import type { Game } from '../game/game';
 import { U } from '../render/materials';
+import { geometry } from '../render/models';
 import { WEAR } from '../render/people';
+import { Shape } from '../world/build/shape';
 import { put } from './halls/ahead';
 import { ring } from './halls/post';
 import { hallRooms, ROTUNDA } from './elks/inside';
 import { SHEET } from './elks/paint';
 import { RELIEF } from './elks/frieze';
 import { BODY, BRONZES, details, MASS, outside } from './elks/outside';
-import { ELK, HALL, R, Y } from './elks/plan';
+import { ELK, HALL, IN, R, Y } from './elks/plan';
 import { HALL_LIGHT, INSIDE } from './elks/stone';
 
 const C = Math.cos(HALL.a), S = Math.sin(HALL.a);
@@ -22,8 +24,8 @@ export function elks(g: Game) {
   // Trees that the laser saw in the courts, in the doorway and on the two flagpoles.
   g.world.clearing([at(-27.5, -37), at(14, -37), at(14, -26), at(24, -21), at(33, -14), at(33, 14), at(24, 21), at(14, 26), at(14, 37), at(-27.5, 37)]);
   for (const z of [30.54, -31.48]) g.world.clearing(ring(...at(21.75, z), 3.4));
-  /** The eye is in the round hall, which has no windows. */
-  const hidden = () => { const c = g.stage.camera.position; return c.y > Y.floor && c.y < 39 && Math.hypot(c.x - HALL.x, c.z - HALL.z) < R.hall && HALL_LIGHT.built; };
+  /** The eye is in the round hall, whose windows show no view. Above the columns the room is the dome: whoever stands on top of it from outside has to see the outside. */
+  const hidden = () => { const c = g.stage.camera.position, r = Math.hypot(c.x - HALL.x, c.z - HALL.z); return HALL_LIGHT.built && c.y > Y.floor && (c.y < 25.9 ? r < R.hall : Math.hypot(r, c.y - IN.dy) < IN.dome + 0.1 || r < 4.5 && c.y < 37.3); };
   g.sites.add({ id: 'elks', x: HALL.x, z: HALL.z, r: 'chunk', build: () => outside(g, hidden) }, { id: 'elks-details', x: HALL.x, z: HALL.z, r: 170, build: () => details(g, hidden) }, { id: 'elks-hall', x: HALL.x, z: HALL.z, r: 78, build: hall });
 
   const [nx, nz] = at(ELK.x + 0.36, ELK.z - 1.26), [sx, sz] = at(0, 0);
@@ -111,11 +113,14 @@ function steps(g: Game, within: () => boolean) {
 }
 
 function hall() {
-  const G = new THREE.Group(), rooms = hallRooms();
+  const G = new THREE.Group(), rooms = hallRooms(), S = new Shape();
+  // One tiny triangle in the hall's material: the graphics chip gets ready for it in the background, long before the hall itself is there.
+  S.quad([0, 9, 0], [0.001, 9, 0], [0.001, 9.001, 0], [0, 9.001, 0], 0); const seed = new THREE.Mesh(geometry(S.done()), INSIDE);
+  G.add(seed);
   G.position.set(HALL.x, 0, HALL.z); G.rotation.y = HALL.a;
   const update = () => {
     // The room appears once its pictures are painted and its stone is cut.
-    if (!HALL_LIGHT.built) { if (!SHEET.work(8) || !ROTUNDA.work(6)) return; HALL_LIGHT.art.value = SHEET.get(); G.add(put(ROTUNDA.get(), INSIDE)); HALL_LIGHT.built = true; }
+    if (!HALL_LIGHT.built) { if (!SHEET.work(8) || !ROTUNDA.work(6)) return; HALL_LIGHT.art.value = SHEET.get(); G.add(put(ROTUNDA.get(), INSIDE)); seed.visible = false; HALL_LIGHT.built = true; }
     // Lamps come up as the daylight goes.
     const n = U.uNight.value, l = 0.92 + 0.14 * n;
     HALL_LIGHT.lamp.value.set(l, l * 0.83, l * 0.62, 1);

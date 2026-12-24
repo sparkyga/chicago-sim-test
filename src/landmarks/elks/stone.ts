@@ -25,7 +25,7 @@ export const OUTSIDE = lambert({
       c *= 0.90 + 0.12 * vnoise(q * vec2(0.5, 0.8) + 7.0) + 0.05 * vnoise(q * vec2(1.1, 6.0)) + near * 0.04 * vnoise(q * 14.0);
       if (!cut) return c;
       float r = floor(q.y / 0.52), l = 1.35 + 0.5 * h11(r + 2.0), u = q.x / l + r * 0.47, k = h21(vec2(floor(u), r)); vec2 e = vec2(fract(u) * l, fract(q.y / 0.52) * 0.52);
-      c *= 1.0 + mid * 0.17 * (k - 0.5); c = mix(c, c * vec3(1.03, 0.97, 0.88), mid * step(0.7, h21(vec2(r, floor(u) + 4.0))));
+      c *= 1.0 + mid * 0.17 * (k - 0.5); c = mix(c, c * vec3(1.02, 0.985, 0.93), mid * step(0.7, h21(vec2(r, floor(u) + 4.0))));
       float j = max(1.0 - smoothstep(0.004, 0.004 + max(px, 0.006), min(e.x, l - e.x)), 1.0 - smoothstep(0.004, 0.004 + max(px, 0.006), min(e.y, 0.52 - e.y)));
       return c * (1.0 - 0.22 * mid * j * min(1.0, 0.02 / max(px, 0.006)));
     }
@@ -42,7 +42,8 @@ export const OUTSIDE = lambert({
       if (abs(m.y) < 0.6) { float d = rad < 17.2 && abs(vOP.z) < 17.0 ? 0.55 * runs(q, 16.1, 0.5) + 0.45 * runs(q, 30.3, 1.1) + 0.35 * runs(q, 33.0, 1.6) : 0.55 * runs(q, 16.85, 1.3) + 0.4 * runs(q, 13.5, 1.0) + 0.3 * runs(q, 8.3, 0.8); c *= 1.0 - min(d, 0.6) * vec3(0.72, 0.75, 0.8); }
       else c *= mix(1.0, 0.80 + 0.25 * vnoise(vOP.xz * 1.3), step(0.6, m.y));
     } else if (k == 3) { float f = pow(1.0 - abs(dot(n, V)), 4.0); glow = mix(skyAt(reflect(-V, n)) * (0.13 + 0.70 * f), vec3(0.42, 0.29, 0.14), uNight); hold = 0.3; }
-    else if (k == 4 || k == 41) { float f = pow(1.0 - max(dot(n, V), 0.0), 3.0); vec3 R = reflect(-V, n); glow = skyAt(vec3(R.x, max(R.y, 0.0), R.z)) * (0.05 + 0.32 * f) * smoothstep(-0.5, 0.4, R.y) * (k == 41 ? 0.35 + 2.2 * c.g : 1.0) + uSunCol * 0.22 * pow(max(dot(R, uSunDir), 0.0), 18.0); }
+    else if (k == 4 || k == 41) { float f = pow(1.0 - max(dot(n, V), 0.0), 3.0), z = 1.0 - smoothstep(0.004, 0.03, px); // cast bronze is never quite smooth
+      vec3 R = normalize(reflect(-V, n) + 0.34 * z * (vec3(vnoise3(vOP * vec3(24.0, 11.0, 24.0)), vnoise3(vOP * vec3(24.0, 11.0, 24.0) + 5.0), vnoise3(vOP * vec3(24.0, 11.0, 24.0) + 9.0)) - 0.5)); c *= 0.8 + 0.4 * vnoise3(vOP * vec3(9.0, 4.0, 9.0)) * z + 0.2 * (1.0 - z); glow = mix(vec3(dot(skyAt(vec3(R.x, max(R.y, 0.0), R.z)), vec3(0.3, 0.5, 0.2))), skyAt(vec3(R.x, max(R.y, 0.0), R.z)), 0.45) * (0.035 + 0.24 * f) * smoothstep(-0.5, 0.4, R.y) * (k == 41 ? 0.3 + 2.0 * c.g : 1.0) + uSunCol * 0.14 * pow(max(dot(R, uSunDir), 0.0), 14.0); }
     else if (k == 5) glow = c * (0.10 + 1.7 * uNight);
     else if (k >= 20 && k < 40) surface(c, glow, k, vOP, m, n, V, px, hold);
     diffuseColor.rgb = weathered(c, n, w, k == 3 ? 0.3 : hold);
@@ -76,12 +77,13 @@ float archAt(float t) { float q = abs(t); return sign(t) * (q < 0.32725 ? 0.0 : 
 /** Metres along the wall to the axis of the nearest niche. */
 float nicheAt(float t, float r) { float q = abs(t); return abs((q < 1.5707963 ? q : 3.1415927 - q) - 1.11265) * r; }
 /** Light of the sky through milky glass: hardly blue any more. */
-vec3 daylight() { vec3 d = uSkyMid * 0.72 + uSkyTop * 0.28; return mix(d, vec3(0.97, 1.0, 1.04) * dot(d, vec3(0.3, 0.5, 0.2)), 0.75); }
+vec3 daylight() { vec3 d = uSkyMid * 0.72 + uSkyTop * 0.28; return mix(d, vec3(0.98, 1.0, 1.02) * dot(d, vec3(0.3, 0.5, 0.2)), 0.85); }
 vec3 hallLight(vec3 p, vec3 m) {
   float r = length(p.xz), t = atan(p.z, p.x), face = dot(m.xz, -p.xz) / max(r, 0.01), up = m.y;
   vec3 day = daylight(), warm = uLamp.rgb, L;
   if (p.y > 23.2 && r < 10.9 || p.y > 25.0) { // ring, cove and dome
     float cove = smoothstep(9.75, 10.2, r) * step(p.y, 25.0), k = max(dot(m, normalize(vec3(0.0, 13.0, 0.0) - p)), 0.0);
+    warm *= vec3(1.0, 1.16, 1.40); // up here the lamps look nearly white
     L = warm * mix(0.24 + 0.60 * k, 0.66 + 0.22 * max(-up, 0.0), cove) + day * (0.05 + 0.13 * k);
     L *= mix(1.0, 0.86, smoothstep(30.0, 35.0, p.y));
   } else if (p.y > 16.5 && r > 9.6) { // behind the columns: lamps above, windows beside
@@ -89,7 +91,7 @@ vec3 hallLight(vec3 p, vec3 m) {
     L = warm * (0.26 + 0.52 * w) * (0.56 + 0.40 * max(face, 0.0) + 0.24 * up) + day * (0.16 + 0.20 * smoothstep(0.7, 0.2, b)) * (0.8 + 0.3 * max(up, 0.0));
     float o = abs(fract(k) - 0.5) * 2.87; L *= 1.0 - 0.38 * smoothstep(10.55, 10.95, r) * exp(-o * o * 5.0); // in the shade of the column
   } else { // the floor, the lower wall
-    L = (day * 0.27 + warm * 0.25) * (0.56 + 0.26 * max(face, 0.0) + 0.22 * up) * (1.0 - 0.45 * step(0.6, up) * step(p.y, 9.0));
+    float hi = smoothstep(11.0, 15.0, p.y); L = (day * mix(0.27, 0.32, hi) + warm * mix(0.24, 0.15, hi)) * (0.56 + 0.26 * max(face, 0.0) + 0.22 * up) * (1.0 - 0.45 * step(0.6, up) * step(p.y, 9.0));
     L *= 1.0 - 0.32 * exp(-max(11.98 - p.y, 0.0) * 4.5) * step(p.y, 11.99) * step(9.6, r) - 0.22 * exp(-max(15.95 - p.y, 0.0) * 6.0) * step(p.y, 15.96);
     L *= 1.0 - 0.22 * exp(-(p.y - 8.7) * 1.8) * (1.0 - step(0.6, up)) - 0.12 * smoothstep(5.0, 9.4, r) * step(0.6, up);
     float s = nicheAt(t, r);
@@ -101,7 +103,7 @@ vec3 hallLight(vec3 p, vec3 m) {
   if (p.y < 15.6 && r > 9.72) { // under the arches and behind them
     float a = archAt(t), k = smoothstep(9.72, 11.3, r);
     vec3 d = vec3(cos(a) * ${f(IN.spot)}, 12.35, sin(a) * ${f(IN.spot)}) - p; float q = dot(d, d);
-    vec3 B = warm * (0.13 + 1.75 * (0.32 + 0.68 * max(dot(m, d / sqrt(q)), 0.0)) / (1.0 + 0.42 * q)) + day * 0.05;
+    vec3 B = warm * vec3(1.0, 0.84, 0.62) * (0.07 + 0.95 * (0.32 + 0.68 * max(dot(m, d / sqrt(q)), 0.0)) / (1.0 + 0.42 * q)) + day * 0.03;
     if (abs(a) < 0.1) B += day * 0.75 * smoothstep(12.2, 15.4, r) * (0.5 + 0.5 * max(m.x, 0.0)); // the open door
     if (abs(abs(a) - 1.5707963) < 0.1) B += day * 0.42 * smoothstep(11.0, 14.0, r);
     L = mix(L, B, k);
@@ -152,7 +154,7 @@ vec3 paving(vec3 p, float px) {
   else if (r > 11.4) { float a = archAt(atan(p.z, p.x)); vec2 q = p.xz - vec2(cos(a), sin(a)) * ${f(IN.spot)}; d = length(q) - 0.52; h = 0.7; }
   if (d < 0.1) {
     m = h < 0.34 ? verde(p * 1.1) * 1.25 : h < 0.52 ? black(p * 1.3) + vec3(0.010, 0.018, 0.014) : h < 0.66 ? rosso(vec3(0.115, 0.045, 0.036), p * 1.6) : h < 0.82 ? mix(vec3(0.13, 0.035, 0.035), vec3(0.62, 0.55, 0.52), 0.8 * smoothstep(0.48, 0.64, vnoise3(p * 11.0) * 0.6 + 0.4 * vnoise3(p * 23.0))) : cipollino(p * 1.4) * 0.42;
-    c = mix(c, m * 0.75, 1.0 - smoothstep(-e, e, d));
+    c = mix(c * 1.05, m * 0.5, 1.0 - smoothstep(-e, e, d));
   }
   if (r < 0.6) { vec2 q = points(p.xz, 5.0, 3.14159265, 0.40, 0.155, e); c = mix(c, vec3(0.66, 0.44, 0.13) * (q.y > 0.5 ? 1.15 : 0.62), q.x); }
   return c;
@@ -222,13 +224,13 @@ export const INSIDE = lambert({
       vec3 e = surroundings(normalize(R + 0.10 * (vec3(vnoise3(vOP * 9.0), vnoise3(vOP * 9.0 + 7.0), vnoise3(vOP * 9.0 + 13.0)) - 0.5)), vOP);
       glow = c * e * e * (0.5 + 3.4 * L) + c * pow(max(dot(R, normalize(vec3(-vOP.x * 0.09, 0.8, -vOP.z * 0.09))), 0.0), 10.0) * L * 1.5;
       c *= 0.30;
-    } else if (k == 3) { c = paving(vOP, px); vec3 e = R + 0.012 * vec3(vnoise(vOP.xz * 2.3) - 0.5, 0.0, vnoise(vOP.xz * 2.3 + 9.0) - 0.5); glow = mirrored(vOP, normalize(e)) * (0.045 + 0.95 * fr); c *= 1.0 - 0.6 * fr; }
+    } else if (k == 3) { c = paving(vOP, px); vec3 e = R + 0.012 * vec3(vnoise(vOP.xz * 2.3) - 0.5, 0.0, vnoise(vOP.xz * 2.3 + 9.0) - 0.5); e = mirrored(vOP, normalize(e)); float y = dot(e, vec3(0.333)); glow = e * (0.15 + 1.35 * smoothstep(0.0, 0.5, y)) * (0.035 + 0.78 * fr); c *= 1.0 - 0.6 * fr; } // dark things hardly show in it, lamps and windows do
     else if (k == 4) { glow = c * surroundings(R, vOP) * 0.9 + surroundings(R, vOP) * 0.10 * fr; c *= 0.7; }
     else if (k == 12) glow = c * 1.25;
-    else if (k == 13) { float a = atan(vOP.z, vOP.x); glow = daylight() * vec3(1.02, 1.05, 1.06) * (0.86 + 0.10 * vnoise(vec2(a * 9.0, rad * 26.0)) + 0.10 * vnoise(vec2(a * 40.0, rad * 3.0))) + uLamp.rgb * 0.05; c *= 0.0; }
+    else if (k == 13) { float a = atan(vOP.z, vOP.x); glow = daylight() * vec3(1.30, 1.31, 1.30) * (0.86 + 0.10 * vnoise(vec2(a * 9.0, rad * 26.0)) + 0.10 * vnoise(vec2(a * 40.0, rad * 3.0))) + uLamp.rgb * 0.05; c *= 0.0; }
     else if (k == 41) { vec2 q = vec2(atan(vOP.z, vOP.x) * ${f(IN.wall)}, vOP.y) / 0.022; float s = 1.0 - smoothstep(0.004, 0.016, px); vec2 e = abs(fract(q) - 0.5); c *= 1.0 + s * (0.22 * (h21(floor(q)) - 0.5) - 0.35 * smoothstep(0.40, 0.5, max(e.x, e.y))); glow = c * surroundings(R, vOP) * (0.10 + 0.5 * fr); }
-    else if (k == 42) { glow = c * (daylight() * 0.98 + uLamp.rgb * 0.035); c *= 0.10; }
-    else if (k == 43) { glow = c * (daylight() * 1.12 + uLamp.rgb * 0.05); c *= 0.0; }
+    else if (k == 42) { glow = c * (daylight() * 1.42 + uLamp.rgb * 0.035); c *= 0.10; }
+    else if (k == 43) { glow = c * (daylight() * 1.34 + uLamp.rgb * 0.05); c *= 0.0; }
     else if (k == 44) { float s = smoothstep(0.35, 0.75, c.r) * step(c.b * 1.9, c.r); glow = c * surroundings(R, vOP) * 0.55 * s * L * 1.6; }
     // The hall brings its own light instead of the flat light of a room.
     rm = vec4(L, 0.0);

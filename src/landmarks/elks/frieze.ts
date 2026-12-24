@@ -15,34 +15,34 @@ const NAMES = Object.keys(RECTS) as Cut[];
 export const cut = (n: Cut) => NAMES.indexOf(n);
 export const CUTS = cells(RECTS, W, H);
 
-const LO = [104, 93, 74], HI = [238, 226, 200], FOOT = 252;
+const LO = [132, 124, 108], HI = [250, 244, 230], FOOT = 252;
 /** How high the hips are in each pose, in heads. */
 const HIP: Record<PoseName, number> = { stand: 3.95, sway: 3.85, reach: 3.95, give: 3.95, walk: 3.75, stride: 3.6, kneel: 2.1, bow: 1.75, sit: 1.95, lie: 0.55, fly: 5, soar: 4.6 };
 type One = [x: number, pose: PoseName, flip?: number, look?: Look, s?: number];
 /** People standing on the lower edge, one row behind the other. */
-const crowd = (p: Pen, L: One[], lift: number, s = 27) => { p.lift = lift; for (const [x, pose, flip = 1, look = {}, k = s] of L) p.person(x, FOOT - HIP[pose] * k, k, pose, look, flip); p.lift = 1; };
+function* crowd(p: Pen, L: One[], lift: number, s = 27): Generator<void> { for (let i = 0; i < L.length; i++) { const [x, pose, flip = 1, look = {}, k = s] = L[i]; p.lift = lift; p.person(x, FOOT - HIP[pose] * k, k, pose, look, flip); p.lift = 1; if (i % 3 === 2) yield; } yield; }
 const spear = (p: Pen, x: number, a: number) => p.tube([[x - sin(a) * 120, 250], [x + sin(a) * 110, 14]], [3, 3], '', { high: 0.7 });
 const shield = (p: Pen, x: number, y: number, r = 34) => { p.ball(x, y, r, '', r * 1.12, 0.1, 0.85); p.ball(x, y, r * 0.35, '', undefined, 0, 1); };
 const N: Look = { bare: true, short: true }, G: Look = {}, T: Look = { short: true }, WING: Look = { bare: true, wings: ['', ''] };
 
 /** The triumphs of war on the right of the door, those of peace on the left: people of no time in particular. */
-const SCENES: ((p: Pen) => void)[] = [
+const SCENES: ((p: Pen) => Generator<void>)[] = [
   // Beside the door: a winged mourner with a sword laid down, the fallen, the ones who go on.
-  (p) => { crowd(p, [[330, 'walk', 1, G], [520, 'reach', 1, G], [700, 'stride', 1, T], [880, 'reach', -1, G]], 0.6, 25); p.tube([[34, 40], [60, 150], [70, 244]], [5, 9, 3], '', { high: 0.95 }); p.tube([[34, 84], [82, 70]], [5, 5], ''); crowd(p, [[150, 'sit', -1, WING, 30], [318, 'lie', 1, N], [452, 'kneel', -1, G], [590, 'stride', 1, N], [742, 'bow', 1, N], [900, 'stride', 1, T], [1000, 'kneel', -1, N]], 1); shield(p, 650, 150); spear(p, 660, 0.25); spear(p, 850, 0.32); shield(p, 960, 140, 30); },
+  function* (p) { yield* crowd(p, [[330, 'walk', 1, G], [520, 'reach', 1, G], [700, 'stride', 1, T], [880, 'reach', -1, G]], 0.6, 25); p.tube([[34, 40], [60, 150], [70, 244]], [5, 9, 3], '', { high: 0.95 }); p.tube([[34, 84], [82, 70]], [5, 5], ''); yield* crowd(p, [[150, 'sit', -1, WING, 30], [318, 'lie', 1, N], [452, 'kneel', -1, G], [590, 'stride', 1, N], [742, 'bow', 1, N], [900, 'stride', 1, T], [1000, 'kneel', -1, N]], 1); shield(p, 650, 150); spear(p, 660, 0.25); spear(p, 850, 0.32); shield(p, 960, 140, 30); },
   // Horses.
-  (p) => { crowd(p, [[120, 'stride', 1, T], [470, 'reach', -1, G], [800, 'stride', 1, T]], 0.6, 25); for (const [x, r, l] of [[330, 0.3, 0.7], [250, 0.18, 1], [660, 0.34, 0.75], [590, 0.2, 1]] as const) { p.lift = l; p.horse(x, 138, 34, '', 1, r); } p.lift = 1; p.person(236, 74, 21, 'sit', N, 1); p.person(570, 72, 21, 'sit', T, 1); spear(p, 300, 0.5); spear(p, 640, 0.52); crowd(p, [[60, 'stride', 1, N], [420, 'lie', -1, N], [800, 'lie', 1, N], [880, 'stride', 1, N], [990, 'bow', -1, G]], 1); shield(p, 936, 128); },
+  function* (p) { yield* crowd(p, [[120, 'stride', 1, T], [470, 'reach', -1, G], [800, 'stride', 1, T]], 0.6, 25); for (const [x, r, l] of [[330, 0.3, 0.7], [250, 0.18, 1], [660, 0.34, 0.75], [590, 0.2, 1]] as const) { p.lift = l; p.horse(x, 138, 34, '', 1, r); } p.lift = 1; p.person(236, 74, 21, 'sit', N, 1); p.person(570, 72, 21, 'sit', T, 1); spear(p, 300, 0.5); spear(p, 640, 0.52); yield* crowd(p, [[60, 'stride', 1, N], [420, 'lie', -1, N], [800, 'lie', 1, N], [880, 'stride', 1, N], [990, 'bow', -1, G]], 1); shield(p, 936, 128); },
   // Those who march.
-  (p) => { crowd(p, Array.from({ length: 8 }, (_, i): One => [70 + i * 128, 'walk', 1, T]), 0.6, 25); for (let i = 0; i < 8; i++) spear(p, 90 + i * 128, 0.16); crowd(p, [[20, 'walk', 1, T], [150, 'walk', 1, N], [285, 'stride', 1, T], [430, 'walk', 1, N], [560, 'bow', 1, G], [690, 'give', -1, G], [840, 'walk', 1, T], [975, 'stride', 1, N]], 1); shield(p, 330, 136); shield(p, 880, 140); },
+  function* (p) { yield* crowd(p, Array.from({ length: 8 }, (_, i): One => [70 + i * 128, 'walk', 1, T]), 0.6, 25); for (let i = 0; i < 8; i++) spear(p, 90 + i * 128, 0.16); yield* crowd(p, [[20, 'walk', 1, T], [150, 'walk', 1, N], [285, 'stride', 1, T], [430, 'walk', 1, N], [560, 'bow', 1, G], [690, 'give', -1, G], [840, 'walk', 1, T], [975, 'stride', 1, N]], 1); shield(p, 330, 136); shield(p, 880, 140); },
   // Those who are left.
-  (p) => { p.lift = 0.6; p.cloud(300, 60, 360, 90, '', 3); p.cloud(760, 50, 380, 80, '', 8); p.poly([[470, 250], [470, 90], [520, 70], [528, 250]], '', 0.55); p.poly([[560, 250], [560, 170], [620, 140], [640, 250]], '', 0.5); p.lift = 1; crowd(p, [[150, 'walk', 1, G], [380, 'give', 1, G], [860, 'reach', -1, G]], 0.65, 25); crowd(p, [[60, 'bow', 1, G], [240, 'walk', 1, G], [318, 'walk', 1, T, 17], [440, 'sit', 1, G], [560, 'kneel', -1, G], [700, 'lie', 1, N], [800, 'kneel', -1, G], [950, 'stand', -1, G]], 1); },
+  function* (p) { p.lift = 0.6; p.cloud(300, 60, 360, 90, '', 3); p.cloud(760, 50, 380, 80, '', 8); p.poly([[470, 250], [470, 90], [520, 70], [528, 250]], '', 0.55); p.poly([[560, 250], [560, 170], [620, 140], [640, 250]], '', 0.5); p.lift = 1; yield* crowd(p, [[150, 'walk', 1, G], [380, 'give', 1, G], [860, 'reach', -1, G]], 0.65, 25); yield* crowd(p, [[60, 'bow', 1, G], [240, 'walk', 1, G], [318, 'walk', 1, T, 17], [440, 'sit', 1, G], [560, 'kneel', -1, G], [700, 'lie', 1, N], [800, 'kneel', -1, G], [950, 'stand', -1, G]], 1); },
   // Beside the door again: a winged guest lets a dove go, a child looks on.
-  (p) => { p.lift = 0.5; p.rays(1000, 60, 30, 170, 15, '', PI * 0.55, PI * 1.45); p.lift = 1; p.bird(962, 56, 22, '', 1); crowd(p, [[130, 'sway', 1, G], [330, 'reach', 1, G], [560, 'give', 1, G]], 0.6, 25); crowd(p, [[860, 'sit', 1, WING, 30], [716, 'kneel', 1, T, 19], [600, 'reach', 1, G], [490, 'sway', -1, G], [390, 'sway', 1, G], [230, 'walk', 1, G], [130, 'walk', 1, T, 18], [40, 'stride', 1, N]], 1); p.branch([[640, 40], [676, 74], [690, 130]], 11, ''); },
+  function* (p) { p.lift = 0.5; p.rays(1000, 60, 30, 170, 15, '', PI * 0.55, PI * 1.45); p.lift = 1; p.bird(962, 56, 22, '', 1); yield* crowd(p, [[130, 'sway', 1, G], [330, 'reach', 1, G], [560, 'give', 1, G]], 0.6, 25); yield* crowd(p, [[860, 'sit', 1, WING, 30], [716, 'kneel', 1, T, 19], [600, 'reach', 1, G], [490, 'sway', -1, G], [390, 'sway', 1, G], [230, 'walk', 1, G], [130, 'walk', 1, T, 18], [40, 'stride', 1, N]], 1); p.branch([[640, 40], [676, 74], [690, 130]], 11, ''); },
   // Harvest.
-  (p) => { p.lift = 0.7; p.tree(150, 250, 240, [''], 5, 0.4); p.tree(870, 250, 230, [''], 9, 0.42); p.lift = 1; crowd(p, [[420, 'reach', 1, G], [660, 'walk', -1, G]], 0.62, 25); for (const x of [520, 580]) for (let i = -5; i <= 5; i++) p.tube([[x + i * 2, 250], [x + i * 1.4, 170], [x + i * 9, 96 + (i % 2) * 10]], [4, 5, 7], '', { high: 0.75 }); p.horse(300, 146, 32, '', 1, 0); crowd(p, [[70, 'kneel', 1, G], [420, 'stride', -1, N], [680, 'bow', -1, N], [790, 'give', -1, G], [950, 'reach', -1, G]], 1); p.ball(752, 124, 24, '', 12); for (let i = 0; i < 6; i++) p.ball(734 + i * 7, 112 - (i % 2) * 7, 8, ''); },
+  function* (p) { p.lift = 0.7; p.tree(150, 250, 240, [''], 5, 0.4); p.tree(870, 250, 230, [''], 9, 0.42); p.lift = 1; yield* crowd(p, [[420, 'reach', 1, G], [660, 'walk', -1, G]], 0.62, 25); for (const x of [520, 580]) for (let i = -5; i <= 5; i++) p.tube([[x + i * 2, 250], [x + i * 1.4, 170], [x + i * 9, 96 + (i % 2) * 10]], [4, 5, 7], '', { high: 0.75 }); p.horse(300, 146, 32, '', 1, 0); yield* crowd(p, [[70, 'kneel', 1, G], [420, 'stride', -1, N], [680, 'bow', -1, N], [790, 'give', -1, G], [950, 'reach', -1, G]], 1); p.ball(752, 124, 24, '', 12); for (let i = 0; i < 6; i++) p.ball(734 + i * 7, 112 - (i % 2) * 7, 8, ''); },
   // Song and dance.
-  (p) => { crowd(p, [[90, 'sway', 1, G], [300, 'sway', -1, G], [500, 'sway', 1, G], [900, 'stand', -1, G]], 0.62, 25); crowd(p, [[40, 'sit', 1, G], [190, 'reach', -1, G], [300, 'stride', 1, G], [410, 'reach', 1, G], [520, 'stride', -1, G], [640, 'sway', 1, N], [780, 'sit', -1, N], [950, 'walk', -1, G]], 1); p.lamb(872, 224, 24, -1); p.tube([[716, 90], [700, 140], [716, 190]], [5, 7, 5], ''); p.tube([[716, 90], [752, 82], [760, 176], [716, 190]], [4, 5, 5, 4], ''); },
+  function* (p) { yield* crowd(p, [[90, 'sway', 1, G], [300, 'sway', -1, G], [500, 'sway', 1, G], [900, 'stand', -1, G]], 0.62, 25); yield* crowd(p, [[40, 'sit', 1, G], [190, 'reach', -1, G], [300, 'stride', 1, G], [410, 'reach', 1, G], [520, 'stride', -1, G], [640, 'sway', 1, N], [780, 'sit', -1, N], [950, 'walk', -1, G]], 1); p.lamb(872, 224, 24, -1); p.tube([[716, 90], [700, 140], [716, 190]], [5, 7, 5], ''); p.tube([[716, 90], [752, 82], [760, 176], [716, 190]], [4, 5, 5, 4], ''); },
   // Builders and readers.
-  (p) => { p.lift = 0.6; for (const [x, y, w, h] of [[420, 170, 90, 80], [512, 170, 90, 80], [466, 88, 92, 80], [560, 88, 70, 80]]) p.poly([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], '', 0.6); p.poly([[820, 250], [820, 40], [900, 40], [900, 250]], '', 0.5); p.lift = 1; crowd(p, [[180, 'reach', 1, G], [700, 'give', -1, T]], 0.65, 25); crowd(p, [[70, 'sit', 1, G], [250, 'give', 1, G], [370, 'stride', 1, N], [640, 'stride', -1, N], [760, 'kneel', 1, N], [900, 'stand', -1, G], [990, 'sit', -1, G]], 1); p.poly([[118, 150], [160, 140], [164, 180], [122, 188]], '', 0.9); },
+  function* (p) { p.lift = 0.6; for (const [x, y, w, h] of [[420, 170, 90, 80], [512, 170, 90, 80], [466, 88, 92, 80], [560, 88, 70, 80]]) p.poly([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], '', 0.6); p.poly([[820, 250], [820, 40], [900, 40], [900, 250]], '', 0.5); p.lift = 1; yield* crowd(p, [[180, 'reach', 1, G], [700, 'give', -1, T]], 0.65, 25); yield* crowd(p, [[70, 'sit', 1, G], [250, 'give', 1, G], [370, 'stride', 1, N], [640, 'stride', -1, N], [760, 'kneel', 1, N], [900, 'stand', -1, G], [990, 'sit', -1, G]], 1); p.poly([[118, 150], [160, 140], [164, 180], [122, 188]], '', 0.9); },
 ];
 
 /** Seated figures in the square panels under the eaves. */
@@ -52,7 +52,7 @@ const SEATED: ((p: Pen) => void)[] = [
   (p) => { p.person(136, 176, 29, 'sit', G, -1); p.tube([[52, 70], [36, 130], [58, 190]], [6, 8, 6], ''); p.tube([[52, 70], [92, 62], [94, 176], [58, 190]], [5, 6, 6, 5], ''); for (const x of [66, 76, 86]) p.line([[x, 76], [x, 182]], 'rgb(200,200,200)', 2); },
   (p) => { p.poly([[178, 226], [178, 60], [214, 60], [214, 226]], '', 0.5); p.person(100, 176, 29, 'sit', { beard: true }, 1); p.poly([[146, 128], [186, 116], [192, 146], [152, 158]], '', 0.95); },
 ];
-const BLACK = [2, 3, 2], CAST = [98, 102, 90];
+const BLACK = [3, 4, 3], CAST = [68, 71, 64];
 /** Bronze ornament: a rod frame, a chain of rings along it, flowers, scrolls. */
 const rod = (p: Pen, a: P, b: P, w = 5) => p.tube([a, b], [w, w], '', { high: 0.95, ends: false });
 const chain = (p: Pen, a: P, b: P, n: number, r: number) => { const h = Math.abs(b[0] - a[0]) > Math.abs(b[1] - a[1]); for (let i = 0; i < n; i++) { const k = (i + 0.5) / n, x = a[0] + (b[0] - a[0]) * k, y = a[1] + (b[1] - a[1]) * k; p.ball(x, y, h ? r * 1.7 : r, '', h ? r : r * 1.7, 0, 0.7); p.ball(x, y, h ? r * 0.9 : r * 0.45, '', h ? r * 0.45 : r * 0.9, 0, 0.12); } };
@@ -62,7 +62,7 @@ const urn = (p: Pen, x: number, y: number, s: number) => { p.tube([[x, y + s], [
 
 /** Letters cut into limestone: dark in the groove, light on the lower edge. */
 const cutText = (c: C, w: number, h: number, t: string, px: number, wide: number, bg = '#d2c6aa') => { c.fillStyle = bg; c.fillRect(-2, -2, w + 4, h + 4); for (const [d, col] of [[1.4, '#efe5cd'], [0, '#7a6c52']] as const) text(c, t, w / 2 + d, h * 0.54 + d, px, col, wide, w - 12); };
-const stone = (draw: (p: Pen, w: number, h: number) => void, o: { k?: number; wrap?: boolean } = {}): Draw => (c, _w, _h, r) => carve(c, r, LO, HI, draw, { k: 3.2, ...o });
+const stone = (draw: (p: Pen, w: number, h: number) => void | Generator<void>, o: { k?: number; wrap?: boolean } = {}): Draw => (c, _w, _h, r) => carve(c, r, LO, HI, draw, { k: 3.2, ...o });
 const bronze = (draw: (p: Pen, w: number, h: number) => void): Draw => (c, _w, _h, r) => carve(c, r, BLACK, CAST, (p, w, h) => { p.floor = 0.04; c.fillStyle = 'rgb(8,8,8)'; c.fillRect(0, 0, w, h); draw(p, w, h); }, { k: 2.6 });
 
 const DRAW: [Cut, Draw][] = [

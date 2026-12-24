@@ -14,7 +14,7 @@ import { elk, group } from './statues';
 import { CARVED, GRASS, HALL_LIGHT, O, OUTSIDE } from './stone';
 
 /** Limestone, its paler mouldings, tops black with weather; bronze and iron. */
-const LIME = 0xd8cbb1, TRIM = 0xe0d5be, PALE = 0xe6dcc7, SOOT = 0x857c6b, JOINT = 0x91866f, STEP = 0xd0c8b7, RISE = 0xb0a897, ROOF = 0x9a958a, DOME = 0xc9c1ae, IRON = 0x24251f, BRONZE = 0x23271f, GREEN = 0x37452f, LAMP = 0xffdca8;
+const LIME = 0xd3c9b8, TRIM = 0xdcd4c5, PALE = 0xe2dacb, SOOT = 0x7f776a, JOINT = 0x8d8475, STEP = 0xcdc6b9, RISE = 0xada698, ROOF = 0x98938a, DOME = 0xc2baac, IRON = 0x24251f, FENCE = 0x3b332a, BRONZE = 0x2a2c26, GREEN = 0x3a4237, LAMP = 0xffdca8;
 const ORDER: Order = { shaft: PALE, shaftCode: 0, stone: TRIM, stoneCode: 0, cap: PALE, capCode: 0, n: 10, plain: true };
 const { PI, sin, cos, asin, sqrt, max, min, ceil } = Math;
 
@@ -75,9 +75,11 @@ export const BRONZES = new Ahead(function* () {
 /** What only matters close by: the bronzes, fence, shrubs and flags. */
 export function details(g: Game, hidden: () => boolean): Built {
   const S = new Shape(), T = new Shape(); fences(S, T, g); shrubs(S, g);
-  const mesh = (q: Shape) => { const o = put(kept(q), OUTSIDE); o.geometry.userData.shared = false; return o; }, bars = mesh(T), all = [put(BRONZES.get(), OUTSIDE, true), mesh(S), bars, ...flags()], root = framed(new THREE.Group());
+  const mesh = (q: Shape) => { const o = put(kept(q), OUTSIDE); o.geometry.userData.shared = false; return o; }, bars = mesh(T), all: THREE.Object3D[] = [mesh(S), bars, ...flags()], root = framed(new THREE.Group());
   root.add(...all);
+  let cast = false;
   return { root, update: (_dt, dist) => {
+    if (!cast && BRONZES.work(8)) { const o = put(BRONZES.get(), OUTSIDE, true); cast = true; all.push(o); root.add(o); }
     // From the middle of the hall nothing of this can be seen through the door.
     const c = g.stage.camera.position, v = !hidden() || Math.hypot(c.x - HALL.x, c.z - HALL.z) > 10.4; for (const o of all) o.visible = v;
     bars.visible = v && dist < 80; // thinner than a pixel from further away
@@ -127,7 +129,7 @@ function terrace(B: Builder) {
     for (const [r, y] of [[29.6, 7.35], [30.6, 7.0], [31.6, 6.65], [32.4, 6.3]] as const) { const [x, z] = p(r); D.at(x, 0, z, -t); D.box(0, (y + 5.2) / 2, 0, 1.02, y - 5.2, 0.5, LIME, 0, 'b'); }
     D.at(0, 0, 0);
     B.block([[p(29.1)[0], p(29.1)[1] - 0.25 * s], [p(32.9)[0], p(32.9)[1] - 0.25 * s], [p(32.9)[0], p(32.9)[1] + 0.25 * s], [p(29.1)[0], p(29.1)[1] + 0.25 * s]], 5, 7.35);
-    rail(D, 24.6, Y.land, 19.6, Y.terrace, s * 3.3); rail(D, 32.2, 5.95, 28.9, Y.land, s * 3.3); B.fence(24.6, s * 3.3, 19.3, s * 3.3, Y.land - 0.3, Y.terrace + 0.95); B.fence(32.2, s * 3.3, 28.9, s * 3.3, 5.6, Y.land + 0.95);
+    rail(D, 24.6, Y.land, 19.9, Y.terrace, s * 3.3); rail(D, 32.2, 5.95, 28.9, Y.land, s * 3.3); B.fence(24.6, s * 3.3, 19.6, s * 3.3, Y.land - 0.3, Y.terrace + 0.95); B.fence(32.2, s * 3.3, 28.9, s * 3.3, 5.6, Y.land + 0.95);
   }
   ring(B, ARC.land - 0.5, ARC.land, 5, Y.land, { t0: ARC.open, t1: T }); ring(B, ARC.land - 0.5, ARC.land, 5, Y.land, { t0: -T, t1: -ARC.open });
 }
@@ -182,14 +184,14 @@ function* base(D: Shape) {
       const m = (i * 4 + (j % 2) * 2) * DEG, u0 = max(d1, m - 2 * DEG), u1 = min(END, m + 2 * DEG); if (u1 - u0 < 0.012) continue;
       for (const [p, q] of j ? left(u0, u1, s) : [s > 0 ? [u0, u1] : [-u1, -u0]]) {
         if (q - p < 0.012) continue;
-        const a = p + 0.0013, b = q - 0.0013, lo = y0 + j * c + 0.02, up = y0 + (j + 1) * c - 0.02, P = (t: number, y: number, r: number) => [cos(t) * r, y, sin(t) * r], e = 0.0016, r1 = R.base + 0.015, h = [0xd8cbb1, 0xdccfb6, 0xd2c5aa, 0xd9cdb6][(i * 7 + j * 3 + (s > 0 ? 1 : 0)) % 4];
+        const a = p + 0.0013, b = q - 0.0013, lo = y0 + j * c + 0.02, up = y0 + (j + 1) * c - 0.02, P = (t: number, y: number, r: number) => [cos(t) * r, y, sin(t) * r], e = 0.0016, r1 = R.base + 0.015, h = [0xd3c9b8, 0xd8cebd, 0xccc2b0, 0xd5cbbc][(i * 7 + j * 3 + (s > 0 ? 1 : 0)) % 4];
         const o = [P(b, lo, back), P(a, lo, back), P(a, up, back), P(b, up, back)], k = [P(b - e, lo + 0.025, r1), P(a + e, lo + 0.025, r1), P(a + e, up - 0.025, r1), P(b - e, up - 0.025, r1)];
         D.quad(k[0], k[1], k[2], k[3], h); for (let n = 0; n < 4; n++) { const v = (n + 1) % 4; D.quad(o[n], o[v], k[v], k[n], h); }
       }
     }
     yield; for (const w of PANES) pane(D, outerFace(R.base, s * w * DEG), 0.53, y0 + c, 12.95, 0.32, []);
   }
-  const d2 = 3.13 / R.base; lathe(D, [[R.base, 12.95], [R.base, 13.85]], LIME, O.ROUND, { n: 70, t0: d2, t1: TAU - d2 });
+  const d2 = 3.13 / R.base; lathe(D, [[R.base, 12.95], [R.base, 13.85]], LIME, O.ROUND, { n: 70, t0: d2, t1: TAU - d2 }); lathe(D, [[back - 0.01, 12.95], [R.base, 12.95]], JOINT, 0, { n: 72, t0: d1, t1: TAU - d1 }); lathe(D, [[R.base, y0], [back - 0.01, y0]], JOINT, 0, { n: 72, t0: d1, t1: TAU - d1 });
   // The carved band starts where the arch over the door leaves off: war to the right, peace to the left.
   const f = outerFace(R.base, 0), L = 6.2, S0 = 2.05, END2 = PI * R.base, near = (y: number) => sqrt(3.2 ** 2 - (y - GATE.spring) ** 2), ya = 13.85, yb = 15.42;
   for (const s of [1, -1]) for (let k = 0; k < 8; k++) for (let i = 0; i < 6; i++) {
@@ -216,17 +218,17 @@ function* drum(D: Shape) {
     const t = k * 30 * DEG, f = outerFace(r, t), hi = 21.6; lathe(D, [[r, 16.8], [r, hi]], LIME, O.ROUND, { n: 5, t0: t + hw, t1: t + 30 * DEG - hw }); plate(D, f, -w, w, 16.8, 17.0, 0, LIME); pane(D, f, w, 17.0, hi, 0.38, [18.55, 20.08]);
     for (const d of [-1, 1]) bar(D, f, d > 0 ? w : -w - 0.36, d > 0 ? w + 0.36 : -w, 16.9, 21.95, -0.02, 0.07, TRIM); bar(D, f, -w, w, hi, 21.95, -0.02, 0.07, TRIM); bar(D, f, -w - 0.4, w + 0.4, 21.95, 22.03, -0.02, 0.11, PALE);
   }
-  yield; lathe(D, [[r, 21.6], [r, 22.32]], LIME, O.ROUND, all);
+  yield; lathe(D, [[r, 21.6], [r, 22.32], [13.51, 22.32]], LIME, O.ROUND, all);
   for (let k = 0; k < 24; k++) {
     const t = k * 15 * DEG, f = outerFace(13.5, t), h = 7.5 * DEG * 13.5; pics(D, f, -h, h, 22.32, 23.08, 0, cut('discs'), O.RELIEF, 3);
     pics(D, f, -0.86, 0.86, 23.95, 25.65, 0.03, cut(`p${(k * 3) % 4}` as Cut), O.RELIEF, 2); for (const [a, b, y, z] of [[-0.99, 0.99, 23.82, 23.95], [-0.99, 0.99, 25.65, 25.78], [-0.99, -0.86, 23.95, 25.65], [0.86, 0.99, 23.95, 25.65]]) bar(D, f, a, b, y, z, 0, 0.09, TRIM); pics(D, outerFace(13.5, t + 7.5 * DEG), -0.34, 0.34, 23.95, 25.65, 0.03, cut('palm'), O.RELIEF, 1);
     // Ceiling between the columns: a rose in a sunk square, a long panel under the beam.
-    const q = (p: number, s: number, y: number) => [cos(t) * p + sin(t) * s, y, sin(t) * p - cos(t) * s]; pic(D, [q(13.96, -0.45, 26.49), q(13.96, 0.45, 26.49), q(14.86, 0.45, 26.49), q(14.86, -0.45, 26.49)], cut('soffit'), O.RELIEF); D.quad(q(15.12, -1.05, 26.59), q(15.12, 1.05, 26.59), q(15.68, 1.05, 26.59), q(15.68, -1.05, 26.59), 0xb5a98f);
+    const q = (p: number, s: number, y: number) => [cos(t) * p + sin(t) * s, y, sin(t) * p - cos(t) * s]; pic(D, [q(13.96, -0.45, 26.94), q(13.96, 0.45, 26.94), q(14.86, 0.45, 26.94), q(14.86, -0.45, 26.94)], cut('soffit'), O.RELIEF); { const u = t + 7.5 * DEG; D.at(cos(u) * 14.4, 26.78, sin(u) * 14.4, -u); D.box(0, 0, 0, 1.0, 0.34, 0.7, TRIM, 0, 'tfk'); D.at(0, 0, 0); } D.quad(q(15.12, -1.05, 26.59), q(15.12, 1.05, 26.59), q(15.68, 1.05, 26.59), q(15.68, -1.05, 26.59), 0xb5a98f);
   }
   yield;
-  lathe(D, [[13.5, 23.08], [13.64, 23.14], [13.72, 23.28], [13.72, 23.36], [13.58, 23.44], [13.5, 23.46]], TRIM, 0, all); lathe(D, [[13.5, 23.46], [13.5, 26.02]], LIME, 0, all); lathe(D, [[13.5, 26.02], [13.62, 26.06], [13.68, 26.2], [13.92, 26.36], [13.92, 26.5]], TRIM, 0, all);
-  const low = { n: 72, flip: true }; lathe(D, [[14.9, 26.5], [13.9, 26.5]], LIME, 0, low); lathe(D, [[14.9, 26.5], [14.9, 26.6]], TRIM, 0, low); lathe(D, [[15.9, 26.6], [14.9, 26.6]], TRIM, 0, low);
-  lathe(D, [[15.9, 26.6], [15.9, 26.95], [15.95, 26.97], [15.95, 27.32], [16.03, 27.37], [16.03, 27.43], [15.92, 27.47]], TRIM, 0, all); lathe(D, [[15.92, 27.47], [15.92, 28.36]], 0xd9ccb2, 0, all);
+  lathe(D, [[13.5, 23.08], [13.64, 23.14], [13.72, 23.28], [13.72, 23.36], [13.58, 23.44], [13.5, 23.46]], TRIM, 0, all); lathe(D, [[13.5, 23.46], [13.5, 26.02]], LIME, 0, all); lathe(D, [[13.5, 26.02], [13.62, 26.06], [13.68, 26.2], [13.92, 26.36], [13.92, 26.96]], TRIM, 0, all);
+  const low = { n: 72, flip: true }; lathe(D, [[14.92, 26.95], [13.9, 26.95]], 0xc6baa1, 0, low); lathe(D, [[14.9, 26.6], [14.9, 26.96]], TRIM, 0, low); lathe(D, [[15.9, 26.6], [14.9, 26.6]], TRIM, 0, low);
+  lathe(D, [[15.9, 26.6], [15.9, 26.95], [15.95, 26.97], [15.95, 27.32], [16.03, 27.37], [16.03, 27.43], [15.92, 27.47]], TRIM, 0, all); lathe(D, [[15.92, 27.47], [15.92, 28.36]], 0xd2c6b2, 0, all);
   for (const [n, a] of [['words0', 69.5], ['words1', -13.5]] as [Cut, number][]) for (let i = 0; i < 24; i++) { const h = (83 / 48) * DEG * 15.93; pics(D, outerFace(15.93, (a - ((i + 0.5) * 83) / 24) * DEG), -h, h, 27.55, 28.27, 0.01, cut(n), O.RELIEF, 1, [i / 24, 0, (i + 1) / 24, 1]); }
   lathe(D, [[15.92, 28.36], [16.06, 28.42], [16.06, 28.5], [16.1, 28.5], [16.1, 28.76], [16.36, 28.78]], TRIM, 0, all); for (let i = 0; i < 260; i++) { const t = (i - 129.5) * 0.9 * DEG; D.at(cos(t) * 16.2, 28.63, sin(t) * 16.2, -t); D.box(0, 0, 0, 0.22, 0.24, 0.15, PALE, 0, 'tk'); } D.at(0, 0, 0);
   lathe(D, [[16.36, 28.78], [16.46, 28.84], [16.86, 28.92], [16.95, 29.02]], TRIM, 0, all); lathe(D, [[16.95, 29.02], [16.98, 29.14], [16.86, Y.eave - 0.02], [16.2, Y.eave + 0.04]], SOOT, 0, all); yield;
@@ -237,7 +239,7 @@ function crown(D: Shape) {
   const all = { n: 72 }, S = 13.3, cy = 26.72;
   lathe(D, [[16.2, Y.eave], [16.2, 30.18]], LIME, O.ROUND, all); lathe(D, [[16.2, 30.18], [16.16, 30.25], [14.95, 30.25], [14.95, 30.08], [15.05, 30.05], [15.05, 29.3]], SOOT, 0, all); lathe(D, [[15.05, 29.3], [13.6, 29.3]], ROOF, 0, all);
   lathe(D, [[13.62, 29.3], [13.62, 32.36]], LIME, O.ROUND, all); lathe(D, [[13.62, 32.36], [13.7, 32.42], [13.76, 32.6], [13.9, 32.74], [13.92, 32.94]], TRIM, 0, all); lathe(D, [[13.92, 32.94], [13.85, 33.14], [12.45, 33.2]], SOOT, 0, all);
-  for (const [r, a, b] of [[12.45, 33.2, 34.1], [11.65, 34.1, 34.75], [10.95, 34.75, 35.4]]) { lathe(D, [[r, a], [r, b - 0.04]], LIME, O.ROUND, all); lathe(D, [[r, b - 0.04], [r - 0.05, b], [r - 0.8, b]], 0xb3aa97, 0, all); }
+  for (const [r, a, b] of [[12.45, 33.2, 34.1], [11.65, 34.1, 34.75], [10.95, 34.75, 35.4]]) { lathe(D, [[r, a], [r, b - 0.04]], 0xb0a795, O.ROUND, all); lathe(D, [[r, b - 0.04], [r - 0.05, b], [r - 0.8, b]], 0x9a907d, 0, all); }
   lathe(D, Array.from({ length: 9 }, (_, i): [number, number] => { const r = 10.15 - (i / 8) * 7.1; return [r, cy + sqrt(S * S - r * r)]; }), DOME, O.ROUND, { n: 72, smooth: true });
   lathe(D, [[3.05, 39.55], [3.05, 40.1], [2.75, 40.1]], TRIM, 0, { n: 36 });
 }
@@ -260,6 +262,9 @@ function wing(D: Shape, s: number) {
   for (let i = 0; i < N; i++) { const p = PI - e0 - ((PI - 2 * e0) * i) / N, q = PI - e0 - ((PI - 2 * e0) * (i + 1)) / N; for (const [r0, r1, o0, o1, c] of [[2.2, 2.32, 0, 0.1, TRIM], [2.32, 2.41, 0.1, 0.16, SOOT]]) { D.quad(g(r0, p, o1), g(r0, q, o1), g(r1, q, o1), g(r1, p, o1), c); D.quad(g(r0, p, o0), g(r0, q, o0), g(r0, q, o1), g(r0, p, o1), c); if (r1 > 2.4) D.quad(g(r1, p, o1), g(r1, q, o1), g(r1, q, 0), g(r1, p, 0), c); } }
   for (const d of [-1, 1]) { const u = (p: number, q: number): [number, number] => (d > 0 ? [p, q] : [-q, -p]); for (const [y, z, o, c] of [[13.42, 13.54, 0.1, TRIM], [13.54, 13.63, 0.16, SOOT]]) bar(D, face, ...u(2.24, half), y, z, 0, o, c); bar(D, face, ...u(a - 0.02, 2.36), 12.74, 12.88, -0.25, 0.1, TRIM); bar(D, face, ...u(a - 0.05, 2.4), 12.88, 12.97, -0.25, 0.15, PALE); }
   coping(D, face, -half, half);
+  // It stands on a plinth with a band of running waves along the top; steps lead up to it from the terrace.
+  for (const d of [-1, 1]) { const u = (p: number, q: number): [number, number] => (d > 0 ? [p, q] : [-q, -p]), [a0, a1] = u(2.15, half + 0.12); bar(D, face, a0, a1, 5, 8.14, 0, 0.12, LIME, O.FLAT, 1); bar(D, face, a0, a1, 8.14, 8.6, 0, 0.14, TRIM); for (let k = 0; k < 2; k++) pics(D, face, a0 + ((a1 - a0) * k) / 2, a0 + ((a1 - a0) * (k + 1)) / 2, 8.2, 8.54, 0.15, cut('scroll'), O.RELIEF, 1); }
+  { const out = flatFace(s > 0 ? x0 : x1, s * z1, s > 0 ? 0 : PI), from = s > 0 ? L - 12 : 0; bar(D, out, from, from + 12, 5, 8.6, 0, 0.12, LIME, O.FLAT, 2); for (let k = 0; k < 4; k++) pics(D, out, from + k * 3, from + k * 3 + 3, 8.2, 8.54, 0.13, cut('scroll'), O.RELIEF, 1); }
   // Granite under the bronze, a pedestal with wreaths before it, a round bench at its foot.
   D.box(x1 - 0.7, 8.88, cz, 1.46, 0.52, a * 2, 0x5f4b48, 0, 'bk'); D.box(x1 + 0.2, 7.7, cz, 0.62, 1.84, 4.0, TRIM, 0, 'bk'); D.box(x1 + 0.22, 8.57, cz, 0.74, 0.1, 4.1, PALE, 0, 'bk'); const w: Face = (q, y, o) => [x1 + 0.52 + o, y, cz - q]; for (const q of [-1.6, 1.6]) pics(D, w, q - 0.23, q + 0.23, 7.95, 8.41, 0, cut('wreath'), O.RELIEF, 1);
   D.box(x1 + 0.85, 6.96, cz, 0.7, 0.14, 4.9, TRIM, 0, 'b'); D.tube([[x1 + 0.8, 7.22, cz - 2.3], [x1 + 0.8, 7.22, cz + 2.3]], [0.22, 0.22], 10, PALE);
@@ -314,7 +319,8 @@ function gallery(D: Shape, s: number) {
   D.quad([x + 0.02, 12.66, s * za], [x + 0.02, 12.66, s * zb], [x - 0.5, 12.66, s * zb], [x - 0.5, 12.66, s * za], TRIM, 0, true); D.quad([x - 0.5, 12.6, s * za], [x - 0.5, 12.6, s * zb], [x - 0.5, 14.36, s * zb], [x - 0.5, 14.36, s * za], LIME, 0, true);
   for (const z of [18.35, 20.3, 22.3, 24.25]) column(D, -2.1, s * z, Y.terrace, 12.9, 0.3, ORDER);
   D.box(-2.1, 13.3, s * m, 0.72, 0.8, l, TRIM); D.box(-2.22, 13.78, s * m, 1.0, 0.16, l, PALE); D.box(-2.1, 14.1, s * m, 0.5, 0.52, l, LIME); D.box(-0.38, 13.7, s * m, 3.4, 0.35, l, ROOF); D.box(-0.38, 8.35, s * m, 4.3, 0.5, l, STEP, M.CONCRETE, 'b');
-  // Low wall on the court side.
+  // Low wall and glass on the court side.
+  D.quad([-2.06, 9.55, s > 0 ? zb : -za], [-2.06, 9.55, s > 0 ? za : -zb], [-2.06, 12.92, s > 0 ? za : -zb], [-2.06, 12.92, s > 0 ? zb : -za], 0x1c2a30, O.GLASS, true); for (let i = 0; i <= 10; i++) D.box(-2.06, 11.2, s * (za + (l * i) / 10), 0.08, 3.4, 0.06, IRON, O.BRONZE, 'tb'); D.box(-2.06, 11.16, s * m, 0.08, 0.1, l, IRON, O.BRONZE);
   D.box(-2.1, 9.05, s * m, 0.24, 0.9, l, LIME); D.box(-2.1, 9.55, s * m, 0.36, 0.1, l, PALE);
 }
 
@@ -377,7 +383,7 @@ function globe(S: Shape, x: number, y: number, z: number) {
 }
 /** Flagpole on a tall green bronze foot: a white eight-sided plinth, a drum with little eagles, a vase with leaves. */
 function mast(S: Shape, x: number, z: number) {
-  const m = O.BRONZE, L = 0x4a563c, T = { n: 16, cx: x, cz: z }, o8: Turn = { n: 8, t0: PI / 8, t1: TAU + PI / 8, cx: x, cz: z }; lathe(S, [[3.05, 5.2], [3.05, 6.3], [2.98, 6.38], [0.5, 6.38]], 0xe4e0d4, 0, o8);
+  const m = O.BRONZE, L = 0x4a5142, T = { n: 16, cx: x, cz: z }, o8: Turn = { n: 8, t0: PI / 8, t1: TAU + PI / 8, cx: x, cz: z }; lathe(S, [[3.05, 5.2], [3.05, 6.3], [2.98, 6.38], [0.5, 6.38]], 0xe4e0d4, 0, o8);
   lathe(S, [[2.05, 6.38], [2.0, 6.46], [1.75, 6.5], [1.62, 6.56], [1.62, 6.92], [1.74, 6.96], [1.74, 7.04], [0.9, 7.08]], GREEN, m, o8); lathe(S, [[0.85, 7.04], [0.85, 7.34], [0.74, 7.4], [0.74, 7.48], [0.5, 7.54]], GREEN, m, T);
   lathe(S, [[0.42, 7.5], [0.38, 7.62], [0.46, 7.72], [0.6, 7.95], [0.66, 8.25], [0.65, 8.6], [0.56, 8.8], [0.42, 8.9]], GREEN, m, { ...T, smooth: true }); lathe(S, [[0.42, 8.9], [0.5, 8.94], [0.5, 9.0], [0.36, 9.05], [0.4, 9.14], [0.58, 9.3], [0.6, 9.42], [0.44, 9.5], [0.36, 9.56], [0.36, 9.9], [0.4, 9.96], [0.4, 10.02], [0.2, 10.06]], GREEN, m, T);
   for (let i = 0; i < 8; i++) {
@@ -399,16 +405,16 @@ function fences(S: Shape, T: Shape, g: Game) {
   for (const s of [1, -1]) {
     let q: number[] | null = null;
     for (let i = 0; i <= 18; i++) {
-      const z = s * (9.4 + i * 2.36), p = [X, y(z), z]; S.box(X, p[1] + 1.05, z, 0.1, 2.1, 0.1, IRON, O.BRONZE, 'b'); S.box(X, p[1] + 2.13, z, 0.14, 0.06, 0.14, IRON, O.BRONZE);
+      const z = s * (9.4 + i * 2.36), p = [X, y(z), z]; S.box(X, p[1] + 1.05, z, 0.1, 2.1, 0.1, FENCE, O.BRONZE, 'b'); S.box(X, p[1] + 2.13, z, 0.14, 0.06, 0.14, FENCE, O.BRONZE);
       if (q) {
-        for (const k of [0.42, 1.72]) S.beam([X, q[1] + k, q[2]], [X, p[1] + k, z], 0.05, IRON, O.BRONZE);
-        for (let j = 1; j < 15; j++) { const k = j / 15, h = q[1] + (p[1] - q[1]) * k, e = q[2] + (z - q[2]) * k; T.box(X, h + 1.16, e, 0.024, 1.56, 0.024, IRON, O.BRONZE, 'tb'); T.beam([X, h + 1.94, e], [X + 0.24, h + 2.24, e], 0.024, IRON, O.BRONZE); }
+        for (const k of [0.42, 1.72]) S.beam([X, q[1] + k, q[2]], [X, p[1] + k, z], 0.05, FENCE, O.BRONZE);
+        for (let j = 1; j < 15; j++) { const k = j / 15, h = q[1] + (p[1] - q[1]) * k, e = q[2] + (z - q[2]) * k; T.box(X, h + 1.16, e, 0.02, 1.56, 0.02, FENCE, O.BRONZE, 'tb'); T.beam([X, h + 1.94, e], [X + 0.24, h + 2.24, e], 0.02, FENCE, O.BRONZE); }
         if (i > 2) { const [a, b] = s > 0 ? [p, q] : [q, p]; S.quad([33.2, a[1] - 0.3, a[2]], [33.2, b[1] - 0.3, b[2]], [33.16, b[1] + 0.3, b[2]], [33.16, a[1] + 0.3, a[2]], TRIM); S.quad([33.16, a[1] + 0.3, a[2]], [33.16, b[1] + 0.3, b[2]], [32.7, b[1] + 0.34, b[2]], [32.7, a[1] + 0.34, a[2]], PALE); }
       }
       q = p;
     }
     // The open leaf of the gate behind the fence, with its cross bars.
-    const a = s * 9.7, b = s * 14.0, ya = y(a) + 0.12, yb = y(b) + 0.12, x = 32.62; for (const [u, v] of [[0, 0], [1.75, 1.75], [0, 1.75], [1.75, 0], [0.9, 0.9]]) S.beam([x, ya + u, a], [x, yb + v, b], 0.06, IRON, O.BRONZE); for (const [z, h] of [[a, ya], [b, yb], [(a + b) / 2, (ya + yb) / 2]]) S.beam([x, h, z], [x, h + 1.75, z], 0.06, IRON, O.BRONZE);
+    const a = s * 9.7, b = s * 14.0, ya = y(a) + 0.12, yb = y(b) + 0.12, x = 32.62; for (const [u, v] of [[0, 0], [1.75, 1.75], [0, 1.75], [1.75, 0], [0.9, 0.9]]) S.beam([x, ya + u, a], [x, yb + v, b], 0.06, FENCE, O.BRONZE); for (const [z, h] of [[a, ya], [b, yb], [(a + b) / 2, (ya + yb) / 2]]) S.beam([x, h, z], [x, h + 1.75, z], 0.06, FENCE, O.BRONZE);
   }
 }
 /** Low shrubs along the foot of the landing, round bushes at the sign. */
@@ -431,7 +437,7 @@ function walls(B: Builder) {
     // Pedestal and bench in front of the niche; the pieces of wall between the openings of the gallery, the columns and the low wall behind it, its roof; the court.
     B.block([[NICHE.x, s * 28.4], [NICHE.x + 1.1, s * 28.4], [NICHE.x + 1.1, s * 33.3], [NICHE.x, s * 33.3]], 5, 7.4); B.block([[NICHE.x, s * 28.85], [NICHE.x + 0.52, s * 28.85], [NICHE.x + 0.52, s * 32.85], [NICHE.x, s * 32.85]], 5, NICHE.foot);
     for (const [a, b] of PIERS) B.block([[FRONT - 0.5, s * a], [FRONT, s * a], [FRONT, s * b], [FRONT - 0.5, s * b]], 8, 13); for (const z of [18.35, 20.3, 22.3, 24.25]) B.post(-2.1, s * z, 0.36, Y.terrace, 13);
-    B.block([[-2.22, s * 15.9], [-1.98, s * 15.9], [-1.98, s * 26.2], [-2.22, s * 26.2]], 8.5, 9.6); B.block([[-2.6, s * 15.9], [1.9, s * 15.9], [1.9, s * 26.2], [-2.6, s * 26.2]], 12.9, 14.55); B.block([[-13.8, s * 7.8], [-2.5, s * 12], [-2.5, s * 23.9], [-13.8, s * 23.9]], 5, 7.4);
+    B.block([[-2.22, s * 15.9], [-1.98, s * 15.9], [-1.98, s * 26.2], [-2.22, s * 26.2]], 8.5, 13); B.block([[-2.6, s * 15.9], [1.9, s * 15.9], [1.9, s * 26.2], [-2.6, s * 26.2]], 12.9, 14.55); B.block([[-13.8, s * 7.8], [-2.5, s * 12], [-2.5, s * 23.9], [-13.8, s * 23.9]], 5, 7.4);
     B.fence(32.9, s * 9.4, 32.9, s * 52, 5, 7.8);
   }
   B.block([[R.hall - 0.1, -h - 0.05], [R.base, -h - 0.05], [R.base, h + 0.05], [R.hall - 0.1, h + 0.05]], WAY.top, Y.walk);

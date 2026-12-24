@@ -68,7 +68,7 @@ function head(b: Block, q: number[], yaw: number, nod: number, hair: 'short' | '
   // Hair as a lumpy cap, higher in front, down to the nape behind.
   b.cloth(26, 7, (a, v) => { const f = 0.5 + 0.5 * cos(a), y = mix(mix(-0.085, 0.062, smooth(0.32, 0.8, f)), 0.137, sin(v * PI / 2)), r = (v > 0.99 ? 0.001 : Math.sqrt(max(0, 1 - ((y - 0.022) / 0.118) ** 2))) * (1.1 + 0.055 * pleat(a * 7 + v * 5) * (1 - v)); return g(-0.012 + cos(a) * 0.1 * r, y, sin(a) * 0.09 * r); });
   if (hair === 'bun') { e(-0.125, -0.012, 0, 0.05, 0.045, 0.048, 9); }
-  if (leaves) for (let i = 0; i < 9; i++) for (const d of [-1, 1]) { const a = d * (0.18 + i * 0.29), r = 0.112, p0 = g(cos(a) * r - 0.01, 0.078 - 0.012 * i * 0.4, sin(a) * r * 0.92), p1 = g(cos(a + d * 0.05) * (r + 0.03) - 0.01, 0.118 - 0.012 * i * 0.4, sin(a + d * 0.05) * (r + 0.03) * 0.92); b.tube([{ p: p0, a: 0.004 }, { p: p0.map((v, j) => mix(v, p1[j], 0.5)), a: 0.017, b: 0.006 }, { p: p1, a: 0.002 }], 5); }
+  if (leaves) for (let i = 0; i < 9; i++) for (const d of [-1, 1]) { const a = d * (0.18 + i * 0.29), r = 0.112, p0 = g(cos(a) * r - 0.01, 0.078 - 0.012 * i * 0.4, sin(a) * r * 0.92), p1 = g(cos(a - d * 0.30) * (r + 0.012) - 0.01, 0.100 - 0.012 * i * 0.4, sin(a - d * 0.30) * (r + 0.012) * 0.92); b.tube([{ p: p0, a: 0.004 }, { p: p0.map((v, j) => mix(v, p1[j], 0.5)), a: 0.017, b: 0.006 }, { p: p1, a: 0.002 }], 5); }
 }
 /** Bare chest and belly. */
 function chest(b: Block) { b.cloth(26, 13, (e, v) => { const y = mix(0.84, 1.545, v), m = 0.016 * (bump(e, y, 0.5, 1.345, 0.42, 0.06) + bump(e, y, -0.5, 1.345, 0.42, 0.06)) - 0.012 * bump(e, y, 0, 1.2, 0.14, 0.2) + 0.007 * (bump(e, y, 0.22, 1.13, 0.2, 0.035) + bump(e, y, -0.22, 1.13, 0.2, 0.035) + bump(e, y, 0.22, 1.21, 0.2, 0.03) + bump(e, y, -0.22, 1.21, 0.2, 0.03)) - 0.014 * bump(e, y, PI, 1.25, 0.2, 0.25); return skin(BODY.torso, e, y, m); }); b.tube([{ p: [0, 1.5, 0], a: 0.056 }, { p: [0.012, 1.63, 0], a: 0.05 }], 11); }
@@ -80,7 +80,7 @@ const cloak = (b: Block, e0 = 1.15, hem = 0.1, wide = 0.12) => b.cloth(30, 14, (
 const gown = (b: Block, o: { bust?: boolean; hem?: number; n?: number } = {}) => b.cloth(o.n ?? 40, 24, (e, v) => {
   const y = mix(o.hem ?? 0.02, 1.54, v), low = smooth(0.95, 0.1, y), up = y > 1.0 ? 1 : 0;
   let r = (0.005 + 0.030 * low) * pleat(e * 5 + 0.8 * sin(y * 3.2) + 0.3) * (1 - 0.75 * bump(e, y, -0.42, 0.6, 0.42, 0.3)) + 0.045 * bump(e, y, -0.42, 0.56, 0.4, 0.24);
-  if (o.bust !== false && up) r += 0.036 * (bump(e, y, 0.62, 1.325, 0.36, 0.062) + bump(e, y, -0.62, 1.325, 0.36, 0.062)) + 0.006 * pleat(e * 7 + (y - 1.1) * 14) * smooth(1.05, 1.15, y) * (1 - smooth(1.36, 1.5, y));
+  if (o.bust !== false && up) r += 0.036 * (bump(e, y, 0.62, 1.325, 0.36, 0.062) + bump(e, y, -0.62, 1.325, 0.36, 0.062)) + 0.011 * pleat(e * 6 + (y - 1.1) * 14) * smooth(1.05, 1.15, y) * (1 - smooth(1.36, 1.5, y));
   return skin(BODY.gown, e, y, r);
 });
 /** Mantle wound round the hips, hanging in curved folds from one side to the other. */
@@ -91,7 +91,7 @@ const foot = (b: Block) => { b.box([0, -0.068, 0], 0.5, 0.045, 0.56); b.box([0, 
 export type Virtue = 'charity' | 'justice' | 'brothers' | 'fidelity';
 /** Gilded figure for a niche inside, about 2 m tall, facing the middle. */
 export function virtue(S: Shape, kind: Virtue, x: number, y: number, z: number, t: number, h: number, m: number) {
-  const b = new Block(S, x, y + 0.1, z, t, 1.12, h, m, 0.76);
+  const b = new Block(S, x, y + 0.1, z, t, 1.12, h, m, 0.66);
   foot(b);
   if (kind === 'charity') {
     // A bowl of fruit on one arm, the other hand open.
@@ -124,21 +124,27 @@ export function virtue(S: Shape, kind: Virtue, x: number, y: number, z: number, 
 
 /** Bronze group in the front niche of a wing, 4 m high: friends under one tree to the south, home and country to the north. */
 export function group(S: Shape, x: number, y: number, z: number, s: number, h: number, m: number) {
-  const b = new Block(S, x, y, z, 0, 1.92, h, m, 0.62), r = (i: number) => (((i * 7919) % 97) / 97);
-  const crown = (cy: number, rx: number, n: number) => { for (let i = 0; i < n; i++) { const a = (i / n) * PI * 1.15 - 0.08 * PI, d = rx * (0.72 + 0.3 * r(i)); b.ball([-0.18 + 0.2 * r(i + 3), cy + sin(a) * 0.17 + 0.04 * r(i + 5), cos(a) * d], 0.10, 0.075 + 0.03 * r(i), 0.13, 8); } };
+  const b = new Block(S, x, y, z, 0, 2.12, h, m, 0.62);
+  /** Carved backdrop behind the figures: a lumpy mass of leaves with a ragged top, `top` high at each place across (-1 to 1), curling forward by `lean` at the edge. */
+  const wood = (top: (u: number) => number, lean: number) => {
+    const n = 22, rows = Array.from({ length: 19 }, (_, j) => Array.from({ length: n + 1 }, (_, i) => {
+      const u = (i / n) * 2 - 1, v = j / 18, e = smooth(0.55, 1, v), leaf = 0.5 + 0.5 * sin(u * 13 + v * 9 + sin(v * 21 + u * 3)) * sin(v * 26 - u * 7 + sin(u * 17)), y = v * (top(u) + 0.05 * sin(u * 8 + 1) + 0.025 * sin(u * 15 + 2));
+      return b.p([-0.30 + 0.12 * leaf * smooth(0.1, 0.4, v) + lean * e * e * (1 - u * u * 0.4), y, u * 0.62 * (1 + 0.05 * sin(v * 17 + u * 2)) * (1 - 0.10 * e * u * u)]);
+    }));
+    sheet(b.S, rows, b.h, b.m); sheet(b.S, rows, b.h, b.m, { flip: true });
+  };
   if (s > 0) {
     // A tall hooded friend with an arm round each of two others, in front of a trunk whose crown shelters them.
-    for (const d of [-0.36, 0.36]) b.tube([{ p: [-0.2, 0, d * 0.9], a: 0.08 }, { p: [-0.22, 0.9, d], a: 0.06 }, { p: [-0.2, 1.6, d * 0.85], a: 0.05 }, { p: [-0.15, 1.92, d * 0.4], a: 0.04 }], 7);
-    crown(1.88, 0.42, 11); b.box([-0.26, 0.9, 0], 0.05, 1.8, 0.74);
+    wood((u) => 1.98 - 0.22 * u * u, 0.30);
     chest(b); gown(b, { n: 30, bust: false }); cloak(b, 0.75, 0.05, 0.1); head(b, [0.02, 1.68, 0], 0, 0.18, 'none'); b.cloth(20, 6, (e, v) => { const y = mix(1.5, 1.86, v), q = v > 0.98 ? 0.001 : mix(0.15, 0.125, v) * Math.sqrt(max(0.001, 1 - max(0, (y - 1.66) / 0.2) ** 2)); return [-0.02 + cos(e) * q * 1.15, y, sin(e) * q]; }, { e0: 0.8, e1: TAU - 0.8 });
-    for (const d of [-1, 1]) { arm(b, [0, 1.42, d * 0.18], [0.1, 1.24, d * 0.32], [0.24, 1.16, d * 0.36], 1); hand(b, [0.25, 1.16, d * 0.37], [0.7, -0.4, d * 0.5], [0, 0.6, -d], 0.8); const c = b.part([0.24, 0.0, d * 0.30], -d * 0.5, 0.74); if (d > 0) { chest(c); kilt(c, 0.5); leg(c, [0, 0.9, 0.09], [0.04, 0.48, 0.1], [0, 0.08, 0.1], 0.2); leg(c, [0, 0.9, -0.09], [0.1, 0.48, -0.1], [0.06, 0.08, -0.1], -0.2); } else gown(c, { n: 28 }); head(c, [0.02, 1.69, 0], d * 0.5, 0.12, d > 0 ? 'short' : 'bun'); arm(c, [0, 1.42, 0.18], [0.12, 1.15, 0.24], [0.26, 1.2, 0.06]); hand(c, [0.27, 1.2, 0.05], [0.3, 0.3, -0.9], [0.5, 0.6, 0.2], 1); arm(c, [0, 1.42, -0.18], [0.1, 1.15, -0.26], [0.2, 0.96, -0.2]); hand(c, [0.2, 0.95, -0.2], [0.4, -0.8, 0.1], [0.3, 0, -0.8], 0.7); }
+    for (const d of [-1, 1]) { arm(b, [0, 1.42, d * 0.18], [0.1, 1.26, d * 0.34], [0.24, 1.2, d * 0.42], 1); hand(b, [0.25, 1.2, d * 0.43], [0.7, -0.4, d * 0.5], [0, 0.6, -d], 0.8); const c = b.part([0.22, 0.0, d * 0.36], -d * 0.5, 0.82); if (d > 0) { chest(c); kilt(c, 0.5); leg(c, [0, 0.9, 0.09], [0.04, 0.48, 0.1], [0, 0.08, 0.1], 0.2); leg(c, [0, 0.9, -0.09], [0.1, 0.48, -0.1], [0.06, 0.08, -0.1], -0.2); } else gown(c, { n: 28 }); head(c, [0.02, 1.69, 0], d * 0.5, 0.12, d > 0 ? 'short' : 'bun'); arm(c, [0, 1.42, 0.18], [0.12, 1.15, 0.24], [0.26, 1.2, 0.06]); hand(c, [0.27, 1.2, 0.05], [0.3, 0.3, -0.9], [0.5, 0.6, 0.2], 1); arm(c, [0, 1.42, -0.18], [0.1, 1.15, -0.26], [0.2, 0.96, -0.2]); hand(c, [0.2, 0.95, -0.2], [0.4, -0.8, 0.1], [0.3, 0, -0.8], 0.7); }
   } else {
     // A crowned figure with a torch; one stands guard, one kneels.
-    b.tube([{ p: [-0.2, 0, -0.36], a: 0.07 }, { p: [-0.22, 1.1, -0.38], a: 0.055 }, { p: [-0.16, 1.7, -0.3], a: 0.04 }], 7); crown(1.72, 0.44, 12); b.box([-0.26, 0.85, 0], 0.05, 1.7, 0.74);
+    wood((u) => 1.62 + 0.24 * abs(u + 0.15), 0.08);
     gown(b, { n: 30 }); mantle(b, -1); cloak(b, 1.1, 0.05, 0.13); head(b, [0.02, 1.69, 0], 0.1, 0, 'bun', true); arm(b, [0, 1.42, 0.18], [0.14, 1.32, 0.28], [0.18, 1.58, 0.28]); hand(b, [0.18, 1.6, 0.28], [0, 1, 0], [0.6, 0, -0.6], 1.5); b.tube([{ p: [0.2, 1.35, 0.28], a: 0.022 }, { p: [0.2, 1.72, 0.28], a: 0.03 }, { p: [0.2, 1.78, 0.28], a: 0.055 }, { p: [0.19, 1.86, 0.28], a: 0.05 }, { p: [0.21, 1.95, 0.27], a: 0.012 }], 8);
     arm(b, [0, 1.42, -0.18], [0.1, 1.22, -0.34], [0.26, 1.28, -0.38]); hand(b, [0.27, 1.28, -0.38], [0.9, 0.1, -0.2], [0, 0.3, 0.9], 0.6);
-    { const c = b.part([0.24, 0, -0.34], 0.35, 0.8); chest(c); kilt(c, 0.66); head(c, [0.02, 1.69, 0], -0.5, -0.12, 'short'); leg(c, [0, 0.9, 0.09], [0.04, 0.48, 0.1], [0, 0.08, 0.1], 0.2); leg(c, [0, 0.9, -0.09], [0.1, 0.48, -0.12], [0.05, 0.08, -0.13], -0.3); arm(c, [0, 1.42, 0.19], [0.03, 1.13, 0.27], [0.1, 0.87, 0.28], 1.05); hand(c, [0.1, 0.86, 0.28], [0.2, -1, 0], [0.7, 0, -0.5], 1); arm(c, [0, 1.42, -0.19], [0.0, 1.15, -0.32], [0.2, 1.22, -0.24], 1.05); hand(c, [0.21, 1.23, -0.23], [0.3, 0.6, 0.5], [0, 0.4, 0.7], 1); c.cloth(16, 10, (e, v) => { const q = mix(0.25, 1.46, v), f = 1 - v; return skin(BODY.gown, e, q, 0.03 + 0.08 * f + 0.02 * pleat(e * 5 + v)); }, { e0: PI * 1.05, e1: PI * 1.6 }); }
-    { const c = b.part([0.30, -0.34, 0.24], -0.5, 0.78); c.cloth(28, 12, (e, v) => { const q = mix(0.44, 1.1, v), f = 1 - v; const o = skin(BODY.gown, e, max(0.96, q), 0.02 + 0.17 * f + 0.03 * f * pleat(e * 5)); return [o[0] + 0.10 * f * cos(e) + 0.05 * f, q, o[2]]; }); b.q; c.cloth(26, 9, (e, v) => skin(BODY.gown, e, mix(1.0, 1.54, v), 0.006 * pleat(e * 7 + v * 6) + 0.034 * (bump(e, mix(1, 1.54, v), 0.62, 1.325, 0.36, 0.062) + bump(e, mix(1, 1.54, v), -0.62, 1.325, 0.36, 0.062)))); c.tube([{ p: [0, 1.5, 0], a: 0.05 }, { p: [0.012, 1.63, 0], a: 0.046 }], 9); head(c, [0.02, 1.69, 0], -0.3, -0.35, 'bun'); arm(c, [0, 1.42, 0.17], [0.16, 1.2, 0.2], [0.27, 1.38, 0.05], 0.9); hand(c, [0.28, 1.4, 0.04], [0.2, 0.9, -0.2], [0.4, 0, -0.8], 0.8); arm(c, [0, 1.42, -0.17], [0.14, 1.18, -0.24], [0.28, 1.3, -0.08], 0.9); hand(c, [0.29, 1.32, -0.07], [0.2, 0.9, 0.2], [0.4, 0, 0.8], 0.8); }
+    { const c = b.part([0.22, 0, -0.40], 0.35, 0.86); chest(c); kilt(c, 0.66); head(c, [0.02, 1.69, 0], -0.5, -0.12, 'short'); leg(c, [0, 0.9, 0.09], [0.04, 0.48, 0.1], [0, 0.08, 0.1], 0.2); leg(c, [0, 0.9, -0.09], [0.1, 0.48, -0.12], [0.05, 0.08, -0.13], -0.3); arm(c, [0, 1.42, 0.19], [0.03, 1.13, 0.27], [0.1, 0.87, 0.28], 1.05); hand(c, [0.1, 0.86, 0.28], [0.2, -1, 0], [0.7, 0, -0.5], 1); arm(c, [0, 1.42, -0.19], [0.0, 1.15, -0.32], [0.2, 1.22, -0.24], 1.05); hand(c, [0.21, 1.23, -0.23], [0.3, 0.6, 0.5], [0, 0.4, 0.7], 1); c.cloth(16, 10, (e, v) => { const q = mix(0.25, 1.46, v), f = 1 - v; return skin(BODY.gown, e, q, 0.03 + 0.08 * f + 0.02 * pleat(e * 5 + v)); }, { e0: PI * 1.05, e1: PI * 1.6 }); }
+    { const c = b.part([0.30, -0.34, 0.33], -0.5, 0.84); c.cloth(28, 12, (e, v) => { const q = mix(0.44, 1.1, v), f = 1 - v; const o = skin(BODY.gown, e, max(0.96, q), 0.02 + 0.17 * f + 0.03 * f * pleat(e * 5)); return [o[0] + 0.10 * f * cos(e) + 0.05 * f, q, o[2]]; }); b.q; c.cloth(26, 9, (e, v) => skin(BODY.gown, e, mix(1.0, 1.54, v), 0.006 * pleat(e * 7 + v * 6) + 0.034 * (bump(e, mix(1, 1.54, v), 0.62, 1.325, 0.36, 0.062) + bump(e, mix(1, 1.54, v), -0.62, 1.325, 0.36, 0.062)))); c.tube([{ p: [0, 1.5, 0], a: 0.05 }, { p: [0.012, 1.63, 0], a: 0.046 }], 9); head(c, [0.02, 1.69, 0], -0.3, -0.35, 'bun'); arm(c, [0, 1.42, 0.17], [0.16, 1.2, 0.2], [0.27, 1.38, 0.05], 0.9); hand(c, [0.28, 1.4, 0.04], [0.2, 0.9, -0.2], [0.4, 0, -0.8], 0.8); arm(c, [0, 1.42, -0.17], [0.14, 1.18, -0.24], [0.28, 1.3, -0.08], 0.9); hand(c, [0.29, 1.32, -0.07], [0.2, 0.9, 0.2], [0.4, 0, 0.8], 0.8); }
   }
 }
 
@@ -166,14 +172,14 @@ export function elk(S: Shape, x: number, top: number, z: number, s: number, h: n
     b.tube(beam.map(([p, a]) => ({ p: f([p[0], p[1], p[2] * e]), a })), 9);
     for (const [p, q, r, w] of [[[0.9, 1.6, 0.09], [1.08, 1.64, 0.15], [1.24, 1.76, 0.17], 0.03], [[0.86, 1.66, 0.13], [1.02, 1.76, 0.23], [1.14, 1.93, 0.27], 0.029], [[0.68, 1.88, 0.3], [0.79, 2.02, 0.42], [0.84, 2.22, 0.46], 0.028], [[0.4, 2.12, 0.46], [0.46, 2.28, 0.54], [0.45, 2.45, 0.56], 0.027], [[0.26, 2.27, 0.47], [0.1, 2.32, 0.54], [-0.04, 2.42, 0.56], 0.024]] as [number[], number[], number[], number][]) { const g = (v: number[]) => f([v[0], v[1], v[2] * e]); b.tube([{ p: g(p), a: w }, { p: g(q), a: w * 0.8 }, { p: g(r), a: 0.005 }], 7); }
     // Haunch and hind leg folded beside the body.
-    b.ball([-0.6, 0.33, e * 0.24], 0.36, 0.33, 0.15, 13);
+    b.ball([-0.58, 0.31, e * 0.21], 0.38, 0.32, 0.17, 14);
     b.tube([{ p: [-0.36, 0.2, e * 0.34], a: 0.1 }, { p: [-0.12, 0.09, e * 0.4], a: 0.07 }, { p: [-0.45, 0.07, e * 0.45], a: 0.05 }, { p: [-0.68, 0.06, e * 0.45], a: 0.044 }, { p: [-0.8, 0.04, e * 0.44], a: 0.038, b: 0.03 }], 9);
     b.ball([0.36, 0.42, e * 0.2], 0.24, 0.3, 0.14, 11);
   }
   // Forelegs: one folded under, one stretched out.
   b.tube([{ p: [0.42, 0.3, s * -0.24], a: 0.11, b: 0.13 }, { p: [0.74, 0.17, s * -0.32], a: 0.07 }, { p: [0.4, 0.07, s * -0.37], a: 0.048 }, { p: [0.2, 0.05, s * -0.37], a: 0.045 }], 9);
   b.tube([{ p: [0.42, 0.3, s * 0.24], a: 0.11, b: 0.13 }, { p: [0.72, 0.2, s * 0.3], a: 0.07 }, { p: [0.92, 0.08, s * 0.29], a: 0.048 }, { p: [1.03, 0.055, s * 0.28], a: 0.05 }, { p: [1.12, 0.035, s * 0.28], a: 0.03 }], 9);
-  b.tube([{ p: [-0.98, 0.42, 0], a: 0.055 }, { p: [-1.08, 0.3, 0], a: 0.028 }], 7);
+  b.tube([{ p: [-0.94, 0.44, 0], a: 0.05 }, { p: [-1.0, 0.34, 0], a: 0.045 }, { p: [-1.01, 0.24, 0], a: 0.012 }], 7);
 }
 
 /** Eagle with its wings half open, looking to one side. */
