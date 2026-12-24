@@ -5,9 +5,9 @@ import { Flesh, METAL, PLAIN, CLOTH, SKIN, FUR, type V3 } from './flesh';
 import { BRIDE, GROOM, LOOKS, SIZE } from './plot';
 import { Body, BONES, rat, ry, rz, mul, type Pose } from './rat';
 import { GLOW, Skin } from './skin';
-import { at, DOWNWARD, during, ease, lerp, near, Track, UPWARD } from './walk';
+import { DOWNWARD, during, lerp, near, Track } from './walk';
 
-const { sin, cos, max, min, PI } = Math;
+const { sin, cos, max, min } = Math;
 /** Half a walnut on four buttons, a handle bent from a hairpin, and in it somebody new. */
 function shell(S: Flesh, b: number, wheel: number) {
   S.base = 0; const on: [number, number, number] = [b, b, 0], R = (x: number, w: number, d: number) => ({ at: [x, 5.0 - d * 0.0, 0] as V3, w: 0, d: 0, u: [0, d, 0] as V3, v: [0, 0, w] as V3, on });
@@ -35,7 +35,7 @@ export class Pram {
     this.T.forEach((T, i) => { const p = T.pose(t); poses.push(p); p.y = level(p.x, p.z); const a = Math.atan2(-(pz - p.z), px - p.x), d = near(0, a - p.yaw, 1), k = during(t, 15.6, 23.4, 0.5); p.head = [lerp(p.head[0], 0.32, k) - 0.55 * nod, lerp(p.head[1], max(-1.2, min(1.2, d)), k), 0]; p.lean += 0.12 * nod; p.sniff = t * 6 + i; if ((t * 0.9 + i) % 2.7 < 0.13) p.eyes = 0.1; if (i === 0) p.paws = [{ c: [4.4, 7.6, 1.1] }, { c: [4.4, 7.6, -0.3] }]; else p.paws = [{ c: [2.4, 7.2, 1.0] }, { c: [1.4, 8.4, -3.2] }]; this.B[i].put(p); });
     const p = poses[0], k = 0.01, x = p.x + cos(p.yaw) * 0.105 + sin(p.yaw) * 0.004, z = p.z - sin(p.yaw) * 0.105 + cos(p.yaw) * 0.004, y = level(x, z), rock = 0.05 * sin(t * 4) * during(t, 15.5, 23.5), R = mul(ry(p.yaw), rz(rock)); K.thing(2 * BONES, R, x, y, z, k);
     [[-1.9, 1], [-1.9, -1], [1.9, 1], [1.9, -1]].forEach(([u, s], i) => { const v = s * 1.7; K.thing(2 * BONES + 1 + i, mul(ry(p.yaw), rz(-((p.way * 2 * 0.05) / 0.012))), x + (cos(p.yaw) * u + sin(p.yaw) * v) * k, y + 0.012, z + (-sin(p.yaw) * u + cos(p.yaw) * v) * k); });
-    GLOW.uDim.value = 1; GLOW.uCold.value = 0.32; K.flush(); void ease; void UPWARD; void PI;
+    GLOW.uDim.value = 1; GLOW.uCold.value = 0.32; K.flush();
   }
   dispose() { this.K?.tex.dispose(); this.K = null; this.t = -1; }
 }

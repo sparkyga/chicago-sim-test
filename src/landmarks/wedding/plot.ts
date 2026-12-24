@@ -16,7 +16,7 @@ export const SIZE = [1.14, 1.02, 0.96, 0.9, 0.62, 0.6, 0.53, ...Array.from({ len
 const brown = { fur: 0x7a5f49, belly: 0xd9c7ae }, gray = { fur: 0x74726f, belly: 0xd9d6cf }, dark = { fur: 0x40362f, belly: 0xa8957e }, cream = { fur: 0xc2a884, belly: 0xf0e6d2 }, red = { fur: 0x94603c, belly: 0xe6cfae };
 export const LOOKS: Dress[] = [
   { ...brown, wears: ['tails', 'bow'] }, { ...cream, wears: ['veil'] }, { ...gray, old: true, wears: ['cap', 'glasses', 'shawl'], tint: 0x5b3f86 }, { fur: 0x8a6a4c, belly: 0xe2d0b2, wears: ['scarf'], tint: 0xb7433a },
-  { ...brown, wears: ['ribbon'] }, { ...gray, wears: ['bow'], tint: 0x3f6fa8 }, { ...red, ear: 0xc79a80 },
+  { ...brown, wears: ['ribbon'], plain: true }, { ...gray, wears: ['bow'], tint: 0x3f6fa8, plain: true }, { ...red, ear: 0xc79a80 },
   // The guests by pairs, from the print up to the gangway: left, right.
   { ...gray, fat: 1.12, wears: ['apron', 'ribbon'], tint: 0xd9a03c, plain: true }, { ...brown, fat: 1.08, wears: ['vest', 'hat'], tint: 0x2f5a48, plain: true }, { ...red, wears: ['bonnet'], tint: 0x6f93b8, plain: true }, { ...dark, wears: ['medals', 'button'], tint: 0x3a5f3f, plain: true },
   { ...dark, wears: ['bow'], tint: 0xd8d2c2, plain: true }, { ...cream, wears: ['flower', 'beads'], plain: true }, { ...brown, wears: ['shawl'], tint: 0x9a3f4a, plain: true }, { ...gray, wears: ['scarf'], tint: 0x3f7fb0, plain: true },
@@ -42,6 +42,8 @@ export const PRINT = { yaw: 0.42 };
 // -------------------------------------------------------------- who walks where --
 const inward = (side: number) => near(side < 0 ? EASTWARD : WESTWARD, DOWNWARD, 0.42);
 const tracks: Track[] = [];
+/** Whoever stands nearest to the gangway goes first, as soon as the couple and the train are through. */
+export const leaving = (j: number) => T.leave + 4.3 + 0.16 * (6 - (j >> 1)) + (j % 2 ? 0.3 : 0) + (BEARER.includes(j) ? 1.3 : 0);
 const add = (i: number, from: [number, number], yaw: number, marks: Mark[]) => { tracks[i] = new Track(SIZE[i], from, yaw, marks); };
 /** Up the gangway and out of sight. */
 const OUT = 3.7;
@@ -50,17 +52,17 @@ const OUT = 3.7;
   add(GROOM, [3.4, 0], DOWNWARD, [{ t: 21.6, to: [[2, 0], [0.24, 0]], by: 30.6 }, { t: 32.4, to: [[0.12, -0.06], [-lie, 0]], by: 33.4 }, { t: 33.5, face: PRINT.yaw }, { t: 39.2, face: UPWARD - 0.5 }, { t: 41.7, to: [[0.02, -0.15], [0.2, -0.062]], by: 43.2 }, { t: 43.4, face: UPWARD }, { t: 53.6, face: DOWNWARD - 0.25 }, { t: T.ring + 1.2, face: UPWARD - 0.35 }, { t: T.dance - 1.5, to: [[COIN.s, -0.02]], by: T.dance - 0.9, step: 3 }, { t: 108.6, to: [[0.36, -0.062]], by: 109.3, step: 3 }, { t: T.leave, to: [[1.2, -0.045], [2.6, -0.045], [OUT, -0.045]], by: T.leave + 11.5 }]);
   add(BRIDE, [2.6, 0], DOWNWARD, [{ t: T.bride, to: [[2, 0], [0.5, 0.02], [0.2, 0.062]], by: 53.4 }, { t: 53.6, face: DOWNWARD + 0.25 }, { t: T.ring + 1.4, face: UPWARD + 0.35 }, { t: T.dance - 1.5, to: [[COIN.s, 0.02]], by: T.dance - 0.9, step: 3 }, { t: 108.6, to: [[0.36, 0.062]], by: 109.3, step: 3 }, { t: T.leave, to: [[1.2, 0.045], [2.6, 0.045], [OUT, 0.045]], by: T.leave + 11.5 }]);
   add(PRIEST, [0.05, -1.5], EASTWARD, [{ t: 44, to: [[-0.12, -0.7], [-0.17, -0.02]], by: 55.4, step: 3.2 }, { t: 55.5, face: UPWARD }, { t: T.leave + 4.4, to: [[-0.05, -0.1], [0.4, 0], [OUT, 0]], by: T.leave + 18 }]);
-  add(ORGANIST, [2.2, 0.7], DOWNWARD, [{ t: 12.6, to: [[0.95, 0.62], [key(0) - 0.045, HARP.q]], by: 16.0 }, { t: 16.05, face: UPWARD }, { t: T.leave + 5.4, to: [[0.6, 0.36], [1.8, 0.33], [2.2, 0.05], [OUT, 0]], by: T.leave + 17.4 }]);
+  add(ORGANIST, [2.2, 0.7], DOWNWARD, [{ t: 12.6, to: [[0.95, 0.62], [key(0) - 0.045, HARP.q]], by: 16.0 }, { t: 16.05, face: UPWARD }, { t: T.leave + 5.4, to: [[0.6, 0.36], [1.8, 0.33], [2.2, 0.05], [OUT, 0]], by: T.leave + 18.6 }]);
   for (let k = 0; k < 3; k++) {
     const b = [0.135, 0.20, 0.27][k], q = [0.03, -0.03, 0.0][k];
-    add(PUP + k, [2.6 + b, q], DOWNWARD, [{ t: T.bride, to: [[2 + b, q], [0.5 + b, q + 0.02 * (k < 2 ? 1 : 0)], [0.2 + b, 0.062 + q]], by: 53.4, step: 4.5 }, ...(k < 2 ? [{ t: 57.4, to: [[0.28, [-0.10, -0.12][k]], [[0.24, 0.13][k], -0.205]] as [number, number][], by: 59 }, { t: 59.1, face: near(EASTWARD, UPWARD, 0.25) }] : [{ t: 57.8, to: [[0.34, -0.09], [0.10, -0.14], [0.03, -0.225]] as [number, number][], by: 59.6 }, { t: 59.7, face: near(EASTWARD, UPWARD, 0.25) }]), { t: T.leave + 1.0 + k * 0.45, to: k < 2 ? [[0.36, 0.06], [1.4, 0], [OUT, 0]] : [[0.36, 0.06], [1.5, 0], [1.95, 0.25]], by: k < 2 ? T.leave + 12.6 + k * 0.4 : T.shoe - 1.2 }, ...(k === 2 ? [{ t: T.shoe - 0.6, to: [[1.6, 0.9], [SHOE.s + 0.06, SHOE.q - 0.26], [SHOE.s - 0.01, SHOE.q - 0.175]] as [number, number][], by: T.shoe + 3.0 }, { t: T.shoe + 3.1, face: near(EASTWARD, DOWNWARD, 0.12) }, { t: T.shoe + 7.0, to: [[1.75, 1.0], [2.2, 0.3], [3.4, 0.05]] as [number, number][], by: T.end + 1.5 }] : [])]);
+    add(PUP + k, [2.6 + b, q], DOWNWARD, [{ t: T.bride, to: [[2 + b, q], [0.5 + b, q + 0.02 * (k < 2 ? 1 : 0)], [0.2 + b, 0.062 + q]], by: 53.4, step: 4.5 }, ...(k < 2 ? [{ t: 57.4, to: [[0.28, [-0.10, -0.12][k]], [[0.24, 0.13][k], -0.205]] as [number, number][], by: 59 }, { t: 59.1, face: near(EASTWARD, UPWARD, 0.25) }] : [{ t: 57.8, to: [[0.34, -0.09], [0.10, -0.14], [0.03, -0.225]] as [number, number][], by: 59.6 }, { t: 59.7, face: near(EASTWARD, UPWARD, 0.25) }]), { t: k < 2 ? T.leave + 1.0 + k * 0.5 : T.shoe - 1.5, to: k < 2 ? [[0.36, 0.0], [1.4, 0], [OUT, 0]] : [[-0.12, 0.05], [0.10, 0.60], [0.70, 1.15], [SHOE.s - 0.04, SHOE.q - 0.36], [SHOE.s - 0.01, SHOE.q - 0.175]], by: k < 2 ? T.leave + 12.6 + k * 0.5 : T.shoe + 3.0 }, ...(k === 2 ? [{ t: T.shoe + 3.1, face: near(EASTWARD, DOWNWARD, 0.12) }, { t: T.shoe + 7.0, to: [[1.75, 1.0], [2.2, 0.3], [3.4, 0.05]] as [number, number][], by: T.end + 1.5 }] : [])]);
   }
   for (let j = 0; j < GUESTS; j++) {
     const i = j >> 1, s = pairS(i), m = j % 2 ? 1 : -1, home: [number, number] = [s, m * SIDE], late = [0, 0.05, 0, 0.09, 0.02, 0.12, 0][i] * (m > 0 ? 1 : 0.5), M: Mark[] = [{ t: T.in + late, to: [[s + 0.35, m * 0.075], [s + 0.06, m * 0.15], home], by: T.there + late }, { t: T.there + 0.1 + late, face: inward(m) }];
     if (USHER.includes(j)) M.push({ t: T.ribbon - 0.8, to: [[1.3, m * 0.2], [RIB + 0.075, m * 0.036]], by: T.ribbon - 0.1 }, { t: T.ribbon - 0.05, face: DOWNWARD }, { t: T.ribbon + 0.1, to: [[0.262 + 0.062, m * 0.036]], by: T.flat, step: 6 }, { t: T.flat + 1.5, to: [[0.27, m * 0.30], [1.1, m * 0.34], home], by: 20.4, step: 6 }, { t: 20.5, face: inward(m) });
-    if (BEARER.includes(j)) M.push({ t: 62.4, to: [[s + 0.08, m * 0.3], [2.2, m * 0.2], [2.45, m * 0.045]], by: 67 }, { t: 67.1, face: DOWNWARD }, { t: 68.0, to: [[COIN.s + 0.075, m * 0.045]], by: T.think }, { t: T.think + 0.15, to: [[COIN.s + 0.01, m * 0.098]], by: T.think + 0.75, step: 3 }, { t: T.think + 0.8, face: near(m < 0 ? EASTWARD : WESTWARD, UPWARD, 0.16) }, { t: T.dance + 0.6, to: [[COIN.s + 0.05, m * 0.17]], by: T.dance + 1.4, step: 3 }, { t: T.dance + 1.45, face: near(m < 0 ? EASTWARD : WESTWARD, DOWNWARD, 0.1) });
-    if (FLED.includes(j)) M.push({ t: T.eyes + 1.4 + i * 0.12, to: [[s - 0.06, 0.30], [0.02 - i * 0.07, 0.36 + i * 0.03]], by: T.eyes + 2.9 + i * 0.3, step: 7 }, { t: T.eyes + 3.3 + i * 0.3, face: UPWARD }, { t: T.gone - 0.2 + i * 0.3, to: [[0.10, 0.34], home], by: T.gone + 1.4 + i * 0.3, step: 6 }, { t: T.gone + 1.5 + i * 0.3, face: inward(m) });
-    const at0 = BEARER.includes(j) ? 0.37 : s, go = T.leave + 2.9 + (at0 - 0.36) / 0.3 + (m > 0 ? 0.35 : 0);
+    if (BEARER.includes(j)) M.push({ t: 62.4, to: [[s + 0.08, m * 0.3], [2.2, m * 0.2], [2.45, m * 0.045]], by: 67 }, { t: 67.1, face: DOWNWARD }, { t: 68.0, to: [[COIN.s + 0.075, m * 0.045]], by: T.think }, { t: T.think + 0.15, to: [[COIN.s + 0.01, m * 0.098]], by: T.think + 0.75, step: 3 }, { t: T.think + 0.8, face: near(m < 0 ? EASTWARD : WESTWARD, UPWARD, 0.16) }, { t: T.dance + 0.6, to: [[COIN.s - 0.01, m * 0.172]], by: T.dance + 1.4, step: 3 }, { t: T.dance + 1.45, face: near(m < 0 ? EASTWARD : WESTWARD, DOWNWARD, 0.1) });
+    if (FLED.includes(j)) M.push({ t: T.eyes + 1.4 + i * 0.12, to: [[s - 0.06, 0.30], [-0.12 + i * 0.07, 0.42 - i * 0.03]], by: T.eyes + 2.9 + i * 0.3, step: 7 }, { t: T.eyes + 3.3 + i * 0.3, face: UPWARD }, { t: T.gone - 0.2 + (2 - i) * 0.3, to: [[0.16, 0.34], [s - 0.02, 0.30], home], by: T.gone + 1.4 + (2 - i) * 0.3, step: 6 }, { t: T.gone + 1.5 + (2 - i) * 0.3, face: inward(m) });
+    const at0 = BEARER.includes(j) ? COIN.s : s, go = leaving(j);
     M.push({ t: go, to: [[at0 + 0.12, m * 0.06], [OUT, m * 0.05]], by: go + (OUT - at0) / 0.3 });
     add(GUEST + j, [s + 2.75, m * 0.075], DOWNWARD, M);
   }
@@ -118,7 +120,7 @@ const p_size = SIZE[ORGANIST];
 
 const candleHand = (p: Pose, k: number) => { paw(p, 0, [3.2, 9.0, 0.35], k); paw(p, 1, [3.2, 8.2, -0.35], k); };
 /** Seconds when somebody puts a candle down, and takes it up again to go. */
-const down = (j: number) => T.there + 0.55 + (j % 5) * 0.09, relit = (j: number) => T.light + 0.15 * (j >> 1) + (j % 2) * 0.07, off = (j: number) => { const i = j >> 1, s = BEARER.includes(j) ? 0.37 : pairS(i); return T.leave + 2.9 + (s - 0.36) / 0.3 + (j % 2 ? 0.35 : 0) - 0.75; };
+const down = (j: number) => T.there + 0.55 + (j % 5) * 0.09, relit = (j: number) => T.light + 0.15 * (j >> 1) + (j % 2) * 0.07, off = (j: number) => leaving(j) - 0.75;
 const quiet = (t: number) => during(t, T.eyes, T.gone - 0.2, 0.12, 0.5);
 
 /** Everything at one second: the poses into `P`, the rest comes back. */
@@ -158,10 +160,11 @@ export function play(t: number, P: Pose[]): Props {
     if (t > T.ring && t < T.eyes) { lookAt(p, COIN.s, 0, -0.05, 1); p.roll += swing * 0.09; } }
   // ---- the organist
   { const p = pose[ORGANIST], u = t - T.organ, v = t - (T.bride + 0.15);
-    const on = (t > 16.0 && t < 16.6) || (t >= T.organ && t < T.leave + 5.35);
+    const on = t > 16.0 && t < T.leave + 5.35, back = ease(t, T.leave + 4.8, T.leave + 5.3);
     if (on) { // on the harmonica from now on, 3 cm up
       const [x, z] = at(key(0), HARP.q); p.x = x; p.z = z; p.y = HARP.tall; p.yaw = UPWARD;
-      if (u >= -0.6 && u < 0) { const k = ease(u, -0.6, 0), [x0, z0] = at(key(0) - 0.045, HARP.q); p.x = lerp(x0, x, k); p.z = lerp(z0, z, k); p.y = HARP.tall * ease(u, -0.6, -0.25) + 0.03 * sin(k * PI); p.feet = [null, null]; both(p, [2, 12.5, 2.6], 1 - k); }
+      if (back > 0) { const [x0, z0] = at(key(0) - 0.045, HARP.q); p.x = lerp(x, x0, back); p.z = lerp(z, z0, back); p.y = HARP.tall * (1 - ease(back, 0.4, 1)) + 0.015 * sin(back * PI); p.feet = [null, null]; }
+      else if (u >= -0.6 && u < 0) { const k = ease(u, -0.6, 0), [x0, z0] = at(key(0) - 0.045, HARP.q); p.x = lerp(x0, x, k); p.z = lerp(z0, z, k); p.y = HARP.tall * ease(u, -0.6, -0.25) + 0.03 * sin(k * PI); p.feet = [null, null]; both(p, [2, 12.5, 2.6], 1 - k); }
       else if (u < LONG + 0.3) organ(p, max(0, u), MARCH, t);
       else if (v >= -0.2 && v < LONG + 0.2) organ(p, max(0, v), AGAIN, t);
       else { // out of breath, hands on his knees; then he listens like everybody else
@@ -216,7 +219,7 @@ export function play(t: number, P: Pose[]): Props {
     } }
   // ---- the dance: on the coin, closed, and the coin turns them
   if (t > T.dance - 0.95 && t < 108.8) {
-    const k = ease(t, T.dance - 0.95, T.dance - 0.5), u = t - T.dance, a = out.coin.turn, [cx, cz] = at(COIN.s, 0), w = pace(u), half = 0.017, sway = u > 0 && t < T.eyes ? sin((W * PI) / 1.5) : 0, bob = u > 0 && t < T.eyes ? abs(sin((W * PI) / 3)) : 0, dip = during(t, T.dance + 11.4, T.dance + 14.6, 0.9, 1.0), out1 = during(t, T.dance + 5.0, T.dance + 7.2, 0.5, 0.6);
+    const k = ease(t, T.dance - 0.95, T.dance - 0.5) * (1 - ease(t, 108.1, 108.6)), u = t - T.dance, a = out.coin.turn, [cx, cz] = at(COIN.s, 0), w = pace(u), half = 0.017, sway = u > 0 && t < T.eyes ? sin((W * PI) / 1.5) : 0, bob = u > 0 && t < T.eyes ? abs(sin((W * PI) / 3)) : 0, dip = during(t, T.dance + 11.4, T.dance + 14.6, 0.9, 1.0), out1 = during(t, T.dance + 5.0, T.dance + 7.2, 0.5, 0.6);
     for (const [i, m] of [[GROOM, -1], [BRIDE, 1]] as const) {
       const p = pose[i], h = EASTWARD + PI / 2 + a, dx = -m * sin(h), dz = -m * cos(h), sz = SIZE[i] * 0.01, r = half + 0.006 * (i ? 1 : 0), twirl = i ? ease(u, 5.3, 6.9) * 2 * PI : 0;
       // `h` points along the coin; one stands on either side of its middle, and they face each other.
@@ -241,7 +244,7 @@ export function play(t: number, P: Pose[]): Props {
     out.rice.push({ x: lerp(hx, ex, k), z: lerp(hz, ez, k), y: k < 1 ? lerp(y0, 0.002, k) + 0.52 * k * (1 - k) : 0.002 + hop, spin: u * 13 + j, on: u > 0 });
   }
   // ---- the smallest one comes back
-  { const p = pose[PUP + 2], a = T.shoe + 3.4; if (t > T.leave + 0.8) { const carry = t < a ? 1 : 0, [x, z] = at(SHOE.s - 0.015, SHOE.q - 0.108); if (t > T.shoe - 1.5) { if (carry) both(p, [3.2, 8.4, 1.0], 1); const k = during(t, a - 0.4, a + 0.5, 0.35); p.lean += 0.55 * k; p.hip -= 0.8 * k; both(p, [4.2, 6.4, 0.9], k); if (t > a + 0.4) { p.head[0] = lerp(p.head[0], 0.75, during(t, a + 0.5, a + 2.7, 0.3)); bow(p, during(t, a + 1.7, a + 2.6, 0.3)); p.jaw = talk(t, a + 0.9, a + 1.25); } } out.cap = { on: t > T.shoe - 1.5, x: carry ? p.x + cos(p.yaw) * 0.028 : x, y: carry ? lerp(0.042, 0.0, ease(t, a - 0.4, a)) : 0, z: carry ? p.z - sin(p.yaw) * 0.028 : z }; if (carry) { const k = ease(t, a - 0.35, a); out.cap.x = lerp(out.cap.x, x, k); out.cap.z = lerp(out.cap.z, z, k); } } }
+  { const p = pose[PUP + 2], a = T.shoe + 3.4; if (t > T.shoe - 5) { p.head[0] += 0.1; paw(p, 0, [1.6, 13.2 + sin(t * 9) * 0.6, 2.6], during(t, T.shoe - 4.4, T.shoe - 1.9, 0.25)); lookAt(p, 2.6, 0, 0.1, during(t, T.shoe - 5, T.shoe - 1.6, 0.3)); const carry = t < a ? 1 : 0, [x, z] = at(SHOE.s - 0.015, SHOE.q - 0.108); if (t > T.shoe - 1.5) { if (carry) both(p, [3.2, 8.4, 1.0], 1); const k = during(t, a - 0.4, a + 0.5, 0.35); p.lean += 0.55 * k; p.hip -= 0.8 * k; both(p, [4.2, 6.4, 0.9], k); if (t > a + 0.4) { p.head[0] = lerp(p.head[0], 0.75, during(t, a + 0.5, a + 2.7, 0.3)); bow(p, during(t, a + 1.7, a + 2.6, 0.3)); p.jaw = talk(t, a + 0.9, a + 1.25); } } out.cap = { on: t > T.shoe - 1.5, x: carry ? p.x + cos(p.yaw) * 0.028 : x, y: carry ? lerp(0.042, 0.0, ease(t, a - 0.4, a)) : 0, z: carry ? p.z - sin(p.yaw) * 0.028 : z }; if (carry) { const k = ease(t, a - 0.35, a); out.cap.x = lerp(out.cap.x, x, k); out.cap.z = lerp(out.cap.z, z, k); } } }
 
   for (let i = 0; i < CAST; i++) { const wave = pose[i].tail.wave; alive(P[i], i, t, still); if (pose[i].pace > 0.5) P[i].tail.wave = wave; }
   return out;

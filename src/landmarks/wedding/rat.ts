@@ -30,7 +30,7 @@ for (let i = B.HEAD; i <= B.EYES; i++) J[i] = seat(J[i]);
 /** Puts one rat into the flesh, all of it on bones from `base` on. */
 export function rat(S: Flesh, base: number, d: Dress) {
   S.base = base; const first = S.v;
-  const fat = d.fat ?? 1, n = (k: number) => (d.plain ? Math.max(5, k - 2) : k), on = (b: number): Hang => [b, b, 0], pale = d.belly, skin = 0xd9988c, dark = mix(d.fur, 0x15100d, 0.35);
+  const fat = d.fat ?? 1, n = (k: number) => (d.plain ? Math.max(5, k - 3) : k), on = (b: number): Hang => [b, b, 0], pale = d.belly, skin = 0xd9988c, dark = mix(d.fur, 0x15100d, 0.35);
   S.loft(TRUNK.map(([y, x, w, dd], i) => (i && w ? around(y, fat) : { at: [x, y, 0], w, d: dd, on: spine(y) })), n(10), (p, n) => mix(mix(d.fur, dark, max(0, -n[0]) * 0.5), pale, max(0, min(1, (n[0] - 0.25 - 0.1 * max(0, p[1] - 9)) * 2.4))), FUR);
   // Head: a wedge with cheeks. Nose, teeth, eyes, ears, whiskers.
   S.loft(SKULL.map(([x, y, w, h]) => ({ at: [x, y, 0], w, d: h, on: x > 2.5 ? [B.HEAD, B.SNOUT, 1] : x > 1.6 ? [B.HEAD, B.SNOUT, 0.5] : on(B.HEAD) } as Ring)), n(10), (p, n) => mix(mix(d.fur, dark, max(0, n[1] - 0.3) * 0.7), d.old ? 0xe9e4da : pale, max(0, min(1, max(-n[1] * 1.3 - 0.1, (p[0] - (d.old ? 0.9 : 2.0)) * (d.old ? 0.8 : 0.5))))), FUR, { along: 'x' });
@@ -46,7 +46,7 @@ export function rat(S: Flesh, base: number, d: Dress) {
       const rim = Array.from({ length: 9 }, (_, k) => S.corner(P(o, k, deep), [deep > 0 ? 0.75 : -0.7, 0.3 + 0.4 * cos((k / 9) * 2 * PI), s * 0.4], hex, code, on(e)));
       for (let k = 0; k < 9; k++) { const a = rim[k], b = rim[(k + 1) % 9], fwd = (deep > 0) === (s > 0); if (fwd) S.idx.push(mid, a, b); else S.idx.push(mid, b, a); }
     }
-    for (let k = 0; k < 4; k++) { const y = 13.65 - k * 0.12, a = (k - 1.4) * 0.28; S.flat([[3.0 - k * 0.12, y + 0.025, s * 0.6], [3.0 - k * 0.12, y - 0.025, s * 0.6], [2.7 + sin(a) * -0.3 - k * 0.35, y - 0.3 + a * -0.9 - 0.01, s * 3.0], [2.7 + sin(a) * -0.3 - k * 0.35, y - 0.3 + a * -0.9, s * 3.0]], 0xe8e0d4, HAIR, on(B.SNOUT)); }
+    for (let k = d.plain ? 1 : 0; k < (d.plain ? 3 : 4); k++) { const y = 13.65 - k * 0.12, a = (k - 1.4) * 0.28; S.flat([[3.0 - k * 0.12, y + 0.025, s * 0.6], [3.0 - k * 0.12, y - 0.025, s * 0.6], [2.7 + sin(a) * -0.3 - k * 0.35, y - 0.3 + a * -0.9 - 0.01, s * 3.0], [2.7 + sin(a) * -0.3 - k * 0.35, y - 0.3 + a * -0.9, s * 3.0]], 0xe8e0d4, HAIR, on(B.SNOUT)); }
   }
   // Arms hang straight down; paws with four fingers and a thumb of sorts.
   const sleeve = d.wears?.includes('tails') || d.wears?.includes('vest');

@@ -19,7 +19,7 @@ export function props(S: Flesh) {
   S.base = 0;
   for (let j = 0; j < GUESTS; j++) { // a birthday candle with a spiral on it, in a drop of its own wax
     const b = only(BONE.candle + j), c = [0xf0a3b4, 0x8fbfe0, 0xf6d97a, 0xa9d49a, 0xf3efe6][j % 5];
-    S.loft([[0, 0.62], [0.12, 0.45], [0.2, 0.27], [2, 0.25], [4, 0.25], [6.2, 0.25], [6.4, 0.18]].map(([y, w]) => ({ at: [0, y, 0] as V3, w, d: w, on: b })), 7, (p, _m, _i, a) => (((a * 7 + p[1] * 1.6) % 3.5) < 1.2 && p[1] > 0.25 ? 0xfdfaf2 : c), WAX); S.box([0, 6.6, 0], [0.09, 0.5, 0.09], 0x2a1c14, PLAIN, b); S.box([0, 6.9, 0], [0.1, 0.12, 0.1], 0xff7a2a, WICK, b);
+    S.loft([[0, 0.62], [0.12, 0.45], [0.2, 0.27], [2, 0.25], [4, 0.25], [6.2, 0.25], [6.4, 0.18]].map(([y, w]) => ({ at: [0, y, 0] as V3, w, d: w, on: b })), 5, (p, _m, _i, a) => (((a * 5 + p[1] * 1.6) % 3.5) < 1.2 && p[1] > 0.25 ? 0xfdfaf2 : c), WAX); S.box([0, 6.6, 0], [0.09, 0.5, 0.09], 0x2a1c14, PLAIN, b); S.box([0, 6.9, 0], [0.1, 0.12, 0.1], 0xff7a2a, WICK, b);
   }
   for (const i of [0, 1]) bottleCap(S, BONE.cap + i); bottleCap(S, BONE.gift);
   { // the harmonica: ten holes each way, a brass comb between two covers that shine
@@ -29,7 +29,7 @@ export function props(S: Flesh) {
   }
   { // your coin, polished: a rim with notches, a rat's head on the one side and a star on the other
     const b = only(BONE.coin), r = COIN.r * 100, h = COIN.thick * 100, g = 0xe9c25a; S.loft([[-0.5, 0], [-0.5, 0.9], [-0.42, 1], [0.42, 1], [0.5, 0.9], [0.5, 0]].map(([y, w]) => ({ at: [0, y * h, 0] as V3, w: w * r, d: w * r, on: b })), 30, (_p, m, _i, a) => (abs(m[1]) < 0.5 && Math.floor(a * 60) % 2 ? 0xb88a30 : g), METAL);
-    for (let k = 0; k < 24; k++) { const a = (k / 24) * 2 * PI; S.box([cos(a) * r * 0.86, h * 0.5, sin(a) * r * 0.86], [0.1, 0.07, 0.1], 0xc79a3a, METAL, b, -a); }
+    for (let k = 0; k < 12; k++) { const a = (k / 12) * 2 * PI; S.box([cos(a) * r * 0.86, h * 0.5, sin(a) * r * 0.86], [0.1, 0.07, 0.1], 0xc79a3a, METAL, b, -a); }
     S.ball([-0.2, h * 0.5, 0], [0.95, 0.10, 0.75], 10, 2, 0xd3a646, METAL, b); S.ball([0.75, h * 0.5, 0.1], [0.62, 0.09, 0.4], 8, 2, 0xd3a646, METAL, b); S.ball([-0.75, h * 0.5, -0.62], [0.5, 0.08, 0.5], 8, 2, 0xc79a3a, METAL, b);
   }
   { // the parcel: brown paper, a bow, and in it a rind of cheese

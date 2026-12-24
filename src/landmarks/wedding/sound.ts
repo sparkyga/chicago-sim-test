@@ -6,11 +6,11 @@ import { catAt } from './stage';
 const { max, min, random, floor, PI } = Math;
 /** A reed: a little breath, two tones that are not quite one, and it dies as soon as he is off it. */
 function reed(f: number, s: number, v: number, at: number) {
-  const L = 0.034 * v; for (const [k, q] of [[1, 1], [1.004, 0.7]] as const) { audio.tone(f * k, L * q, s * 0.9, 'sawtooth', at, 0.03, f * k, [f * 2.4, 0.9]); audio.tone(f * k, L * q * 0.55, max(0.08, s * 0.35), 'square', at, max(0.03, s * 0.55), f * k * 0.996, [f * 3.1, 1.1]); }
+  const L = 0.054 * v; for (const [k, q] of [[1, 1], [1.004, 0.7]] as const) { audio.tone(f * k, L * q, s * 0.9, 'sawtooth', at, 0.03, f * k, [f * 2.4, 0.9]); audio.tone(f * k, L * q * 0.55, max(0.08, s * 0.35), 'square', at, max(0.03, s * 0.55), f * k * 0.996, [f * 3.1, 1.1]); }
   audio.hiss(f * 3, 1.2, 0.006 * v, s * 0.5, at, 0.02);
 }
 /** A comb of steel: the tooth and its overtone, that is all. */
-function tooth(f: number, v: number, at: number) { audio.tone(f, 0.050 * v, 1.5, 'sine', at, 0.002); audio.tone(f * 3.98, 0.016 * v, 0.35, 'sine', at, 0.001); audio.tone(f * 8.6, 0.006 * v, 0.07, 'sine', at, 0.001); }
+function tooth(f: number, v: number, at: number) { audio.tone(f, 0.033 * v, 1.5, 'sine', at, 0.002); audio.tone(f * 3.98, 0.011 * v, 0.35, 'sine', at, 0.001); audio.tone(f * 8.6, 0.006 * v, 0.07, 'sine', at, 0.001); }
 /** Said by a rat. `to` above 1 asks. */
 export function squeak(f: number, s: number, to: number, v = 1, at = 0) { audio.tone(f, 0.030 * v, s, 'triangle', at, 0.018, f * to, [f * 1.4, 1.3]); audio.tone(f * 1.99, 0.010 * v, s * 0.7, 'sine', at, 0.014, f * 1.99 * to); audio.hiss(f * 1.8, 3, 0.006 * v, s * 0.5, at, 0.01); }
 
@@ -34,7 +34,7 @@ export class Sound {
     if (was(TRIP + 0.05)) { squeak(3300, 0.2, 0.6, 1.3); audio.hiss(1500, 0.8, 0.02, 0.35, 0.15, 0.05); } if (was(55.2)) squeak(3100, 0.12, 1.3);
     // Squeak. Squeak? Squeak.
     if (was(57.15)) { squeak(1500, 0.16, 1.05, 1.2); squeak(1560, 0.34, 0.74, 1.2, 0.2); } if (was(58.75)) { squeak(1480, 0.14, 1.04, 1.1); squeak(1560, 0.4, 1.5, 1.1, 0.18); } if (was(64)) { squeak(1520, 0.2, 1.1, 1.3); squeak(1620, 0.22, 1.05, 1.3, 0.26); squeak(1580, 0.55, 0.62, 1.3, 0.52); }
-    if (t > T.tears && t < T.ring - 0.8 && floor(t * 4.6) !== floor(a * 4.6)) { const f = 2300 + random() * 1500; squeak(f, 0.09 + random() * 0.12, 0.8, 0.30 + random() * 0.3); if (random() < 0.12) audio.hiss(1200, 0.7, 0.014, 0.2, 0.05, 0.02, 'bandpass', 500); }
+    if (t > T.tears && t < T.ring - 0.8 && floor(t * 4.6) !== floor(a * 4.6)) { const f = 2300 + random() * 1500; squeak(f, 0.09 + random() * 0.12, 0.8, 0.5 + random() * 0.45); if (random() < 0.12) audio.hiss(1200, 0.7, 0.014, 0.2, 0.05, 0.02, 'bandpass', 500); }
     // The ring comes on its edge, falls, and sings on its rim until it lies.
     if (t > T.ring - 0.4 && t < T.think) { const p = whereIs(GUEST + BEARER[0], t), q = whereIs(GUEST + BEARER[0], a); this.rolled += Math.hypot(p.x - q.x, p.z - q.z); if (this.rolled > 0.018) { this.rolled = 0; audio.tone(5200 + random() * 500, 0.006, 0.03); audio.hiss(4200, 2.4, 0.007, 0.03); } }
     if (was(T.think + 3.32)) for (let i = 0, s = 0; i < 26; i++) { audio.tone(4180 + i * 14, 0.030 * 0.93 ** i, 0.09, 'sine', s, 0.002); audio.tone(6350, 0.014 * 0.92 ** i, 0.05, 'sine', s, 0.001); s += 0.095 * 0.89 ** i + 0.012; }

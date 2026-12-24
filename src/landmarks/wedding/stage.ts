@@ -8,7 +8,7 @@ import { RAT } from '../exteriors/parks';
 import { Flesh, type V3 } from './flesh';
 import { ALL, BONE, Cloths, props, slab, Sparks } from './props';
 import { Body, BONES, rat, ry, rx, rz, mul, turn, type Pose } from './rat';
-import { BEARER, BRIDE, CAST, COIN, GIFT, GROOM, GUEST, GUESTS, HARP, LOOKS, ORGANIST, pairS, play, PRIEST, PUP, SHOE, SIZE, T, TRIP, type Props } from './plot';
+import { BRIDE, CAST, COIN, GIFT, GROOM, GUEST, GUESTS, HARP, leaving, LOOKS, ORGANIST, play, PRIEST, PUP, SHOE, SIZE, T, TRIP, type Props } from './plot';
 import { GLOW, Skin } from './skin';
 import { at, AISLE, DOWNWARD, during, EASTWARD, ease, lerp, UPWARD } from './walk';
 
@@ -40,14 +40,14 @@ export class Stage {
 
   constructor(private g: Game & { animals?: Fauna }) {
     const y = g.world.surface(RAT[0], RAT[1]).y; this.at = [RAT[0], y, RAT[1]]; this.root.position.set(RAT[0], y, RAT[1]); this.root.name = 'wedding';
-    this.level = (x, z) => g.world.surface(RAT[0] + x, RAT[1] + z).y - y + 0.026 + 0.032 * ease(x, 0.35, 0.55) * ease(-z, 1.0, 1.2) + g.world.snow(RAT[0] + x, RAT[1] + z); // the walk to the door is a little higher
+    this.level = (x, z) => g.world.surface(RAT[0] + x, RAT[1] + z).y - y + 0.026 + 0.032 * ease(x, 0.1, 0.55) * ease(-z, 0.7, 1.2) + g.world.snow(RAT[0] + x, RAT[1] + z); // the walk to the door is a little higher
   }
   /** Bit by bit, on the way there. */
   *making(): Generator<void, void> {
     const S = new Flesh(); for (let i = 0; i < CAST; i++) { rat(S, i * BONES, LOOKS[i]); yield; }
     props(S); yield;
     this.skin = new Skin(S, ALL); for (let i = 0; i < CAST; i++) this.bodies.push(new Body(this.skin.table, i * BONES, SIZE[i]));
-    this.skin.thing(BONE.one, [1, 0, 0, 0, 1, 0, 0, 0, 1], 0, 0, 0); this.cloths = new Cloths(this.skin); yield; this.patch = slab(this.level, [-1.5, -1.72, 2.0, 0.92]); yield;
+    this.skin.thing(BONE.one, [1, 0, 0, 0, 1, 0, 0, 0, 1], 0, 0, 0); this.cloths = new Cloths(this.skin); yield; this.patch = slab(this.level, [-1.5, -1.72, 2.3, 0.92]); yield;
     this.root.add(this.patch.mesh, this.shades.mesh, this.skin.mesh, this.cloths.mesh, this.flames.mesh);
     this.triangles = S.triangles + 15 * 13 * 2 + 30 * 3 * 2 + 14 * 6 * 4 + 80;
   }
@@ -82,7 +82,7 @@ export class Stage {
 
     // The harmonica, the ribbon and its roll, bottle caps.
     { const [x, z] = at(HARP.s, HARP.q), y = flat(x, z); K.thing(BONE.harp, ry(UPWARD), x, y - 0.0035, z); D.put(...this.put(at(HARP.s + HARP.long / 2, HARP.q), 0.001), HARP.long * 0.56, 0.85, 0.22, UPWARD); }
-    const R = N.ribbon, cx = -AISLE.gz, cz = AISLE.gx; { const lay: V3[] = []; for (let i = 0; i <= 30; i++) { const s = lerp(R.from, R.to, i / 30), [x, z] = at(s, 0); lay.push([x, flat(x, z) + 0.0025, z]); } this.cloths.ribbon(lay, [cx, cz]); }
+    const R = N.ribbon, cx = -AISLE.gz, cz = AISLE.gx; { const lay: V3[] = []; for (let i = 0; i <= 30; i++) { const s = lerp(R.from, R.to, i / 30), [x, z] = at(s, 0); lay.push([x, t < T.ribbon ? -1 : flat(x, z) + 0.0025, z]); } this.cloths.ribbon(lay, [cx, cz]); }
     if (t > T.there && t < T.flat + 0.15) { const [x, z] = at(R.to, 0), r = 0.7 + 1.9 * Math.sqrt(R.roll), spin = R.spin; K.thing(BONE.roll, mul(ry(DOWNWARD), rz(-spin)), x, flat(x, z) + r * 0.01, z, 0.01); this.scale(BONE.roll, r); } else K.gone(BONE.roll);
     N.caps.forEach((c, i) => { const j = GUEST + 12 + i, h = bodies[j].skull, a = c[3], top = turn(h.r, [-0.35, 5.0, 0]), up = flat(c[0], c[2]); if (t > T.leave + 14) { K.gone(BONE.cap + i); return; } const k = SIZE[12 + GUEST] * 0.01, x = lerp(h.at[0] + top[0] * k, c[0], a), y = lerp(h.at[1] + top[1] * k, up, a) + sin(a * PI) * 0.01, z = lerp(h.at[2] + top[2] * k, c[2], a); K.thing(BONE.cap + i, a < 1 ? mul(h.r, [1, 0, 0, 0, 1, 0, 0, 0, 1]) : [1, 0, 0, 0, 1, 0, 0, 0, 1], x, y, z); });
     // The coin: on its edge it rolls, then it lies and turns.
@@ -96,7 +96,7 @@ export class Stage {
   /** Where the sitter's eyes are, on the plan. */ eye: V3 = [2.2, 0.9, -1.8];
   private put([x, z]: [number, number], up: number): [number, number, number] { return [x, this.level(x, z) + up, z]; }
   private down(j: number) { return T.there + 0.55 + (j % 5) * 0.09; }
-  private up(j: number) { const s = BEARER.includes(j) ? 0.37 : pairS(j >> 1); return T.leave + 2.9 + (s - 0.36) / 0.3 + (j % 2 ? 0.35 : 0) - 0.75; }
+  private up(j: number) { return leaving(j) - 0.75; }
   /** Thicker across, as long as before. */
   private scale(b: number, r: number) { const T0 = this.skin.table, o = b * 16; for (const e of [0, 4, 8]) { T0[o + e] *= r; T0[o + e + 1] *= r; } }
 

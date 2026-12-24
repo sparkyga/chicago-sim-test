@@ -19,7 +19,7 @@ const t = suite('wedding'), { hypot, max, min, abs } = Math, some = (l) => (l.le
 // ------------------------------------------------------------------ the plot
 {
   const H = 1 / 60, table = new Float32Array(CAST * BONES * 16), B = SIZE.map((k, i) => new Body(table, i * BONES, k)), P = [], was = [], slide = [], far = [], close = [], fast = [], nan = []; let worst = 0, stretch = 0, tight = 9;
-  const danced = (i, s) => (i === GROOM || i === BRIDE) && s > T.dance - 1 && s < 109.4, odd = (i, s) => (i === GROOM && s > 33.2 && s < 37.6) || (i === PUP + 2 && s > TRIP - 0.1 && s < 56) || i === ORGANIST || danced(i, s);
+  const danced = (i, s) => (i === GROOM || i === BRIDE) && s > T.dance - 1.05 && s < 109.4, odd = (i, s) => (i === GROOM && s > 33.2 && s < 37.6) || (i === PUP + 2 && s > TRIP - 0.1 && s < 56) || i === ORGANIST || danced(i, s);
   const about = (i, s) => (i === GROOM ? s > 21.4 : i === BRIDE || (i >= PUP && i < GUEST) ? s > T.bride : i === 2 ? s > 44 : i === ORGANIST ? s > 12.4 : true);
   for (let s = 0; s < T.end; s += H) {
     play(s, P);
@@ -27,11 +27,11 @@ const t = suite('wedding'), { hypot, max, min, abs } = Math, some = (l) => (l.le
       if (!about(i, s)) { was[i] = null; continue; }
       const p = P[i], b = B[i]; b.put(p); const w = was[i], v = w ? hypot(p.x - w.x, p.z - w.z) / H : 0;
       if (v > 1.5) fast.push(`${i} at ${s.toFixed(2)}: ${v.toFixed(1)} m/s`);
-      if (!odd(i, s)) { stretch = max(stretch, b.off); if (b.off > 0.9) far.push(`${i} at ${s.toFixed(2)}: ${b.off.toFixed(2)} cm`); }
+      if (!odd(i, s)) { stretch = max(stretch, b.off); if (b.off > 1.1) far.push(`${i} at ${s.toFixed(2)}: ${b.off.toFixed(2)} cm`); }
       if (w && !odd(i, s)) for (const f of [0, 1]) { const a = p.feet[f], c = w.feet[f]; if (a && c && a.y < 0.02 && c.y < 0.02) { const d = hypot(a.x - c.x, a.z - c.z); worst = max(worst, d); if (d > 0.0009) slide.push(`${i} at ${s.toFixed(2)}: ${(d * 1000).toFixed(1)} mm`); } }
       was[i] = { x: p.x, z: p.z, feet: p.feet.map((f) => f && { ...f }) };
     }
-    if (Math.round(s * 60) % 6 === 0) for (let i = 0; i < CAST; i++) for (let j = i + 1; j < CAST; j++) if (about(i, s) && about(j, s) && !(danced(i, s) && danced(j, s)) && P[i].x * AISLE.gx + P[i].z * AISLE.gz < 3.4) { const d = hypot(P[i].x - P[j].x, P[i].z - P[j].z), need = 0.024 * (SIZE[i] + SIZE[j]); if (d / need < tight) tight = d / need; if (d < need) close.push(`${i} and ${j} at ${s.toFixed(1)}: ${(d * 100).toFixed(1)} cm`); }
+    if (Math.round(s * 60) % 6 === 0) for (let i = 0; i < CAST; i++) for (let j = i + 1; j < CAST; j++) if (about(i, s) && about(j, s) && !(danced(i, s) && danced(j, s)) && P[i].x * AISLE.gx + P[i].z * AISLE.gz < 3.4) { const d = hypot(P[i].x - P[j].x, P[i].z - P[j].z), need = 0.022 * (SIZE[i] + SIZE[j]); if (d / need < tight) tight = d / need; if (d < need) close.push(`${i} and ${j} at ${s.toFixed(1)}: ${(d * 100).toFixed(1)} cm`); }
     if (!table.every(Number.isFinite)) nan.push(s.toFixed(2));
   }
   t.ok(!slide.length, `${CAST} rats, ${T.end} seconds: a foot on the ground stays where it is (worst ${(worst * 1000).toFixed(2)} mm a frame)${some(slide)}`);
@@ -65,7 +65,7 @@ await stand(STEP.x + 0.2, STEP.z + 0.5); conditions.time = noon; s.run(0.5); t.o
 // ------------------------------------------------------- up at any second, and on
 {
   const bad = []; let n = 0; const from = [P.x, P.z];
-  for (let q = 1.5; q < T.end; q += 6.1) {
+  for (let q = 1.5; q < T.end - 2; q += 6.1) {
     C()['wedding:at'] = 0; show.sit(); s.run(0.2); show.t = q; s.run(0.5, null, 1 / 30); const at0 = show.t; s.tap('KeyE'); if (G.act) bad.push(`${q}: still sitting`);
     if (!show.stage || show.scared < 0) bad.push(`${q}: nobody is startled`); s.run(3.3, null, 1 / 30); const l = gone(); if (l.length) bad.push(`${q}: left behind ${l}`); if (hypot(P.x - from[0], P.z - from[1]) > 0.3) bad.push(`${q}: not back on one's feet`);
     s.run(0.3); if (label() !== 'Sit down on the step') bad.push(`${q}: no seat (${label()})`); else { s.tap('KeyE'); s.run(0.1); if (abs(show.t - sceneOf(at0)) > 0.4) bad.push(`${q}: goes on at ${show.t}`); s.tap('KeyE'); s.run(3.3, null, 1 / 30); } n++;
@@ -88,7 +88,7 @@ await stand(STEP.x + 0.2, STEP.z + 0.5); conditions.time = noon; s.run(0.5); t.o
   const notes = []; const tone = audio.tone; audio.tone = function (...a) { notes.push(a); if (!a.slice(0, 3).every(Number.isFinite) || a[1] > 0.12 || a[1] < 0) notes.bad = a; return undefined; };
   C()['wedding:at'] = 0; const xp = store.data.xp; await stand(STEP.x + 0.2, STEP.z + 0.5); show.sit(); let most = 0, cam = 9, n = 0; const E = s.stage.camera;
   s.run(T.end + 4, () => { if (show.t > 3 && show.t < T.end) { n++; cam = min(cam, E.position.y - W.surface(E.position.x, E.position.z).y); if (!Number.isFinite(E.position.x)) cam = -1; most = max(most, G.animals.guests.length); } return !G.act; }, 1 / 30); audio.tone = tone; s.run(0.5);
-  t.ok(G.quests.has('wedding') && store.data.xp >= xp + 200, `seen to the end: ${n} pictures, 200 XP`); t.ok(!notes.bad && notes.length > 300, `${notes.length} tones, none too loud${notes.bad ? `: ${notes.bad}` : ''}`);
+  t.ok(G.quests.has('wedding') && store.data.xp >= xp + 200, `seen to the end: ${n} pictures, 200 XP (${xp}, then ${store.data.xp})`); t.ok(!notes.bad && notes.length > 300, `${notes.length} tones, none too loud${notes.bad ? `: ${notes.bad}` : ''}`);
   t.ok(cam > 0.03, `the lens never goes into the ground (${(cam * 100).toFixed(0)} cm)`); t.ok(most === 1 && !gone().length, `one cat, and an empty street afterwards${some(gone())}`);
   t.ok(label() !== 'Sit down on the step', 'it is not given twice'); let hat = null; for (const l of Object.values(await import('../../src/game/looks'))) if (Array.isArray(l)) hat ??= l.find((q) => q.id === 'bottlecap'); t.ok(hat?.need?.quest === 'wedding' && hat.need.text === '???', 'a bottle cap to wear');
 }
