@@ -1,0 +1,20 @@
+// The big park: everything made for it is there, one gets out of every playground and off every deck in it, and nothing stands on the ways.
+import { boot, suite } from './boot.mjs';
+import { C } from '../../src/world/classes';
+
+const s = await boot({ radius: 200, settings: { life: 0 } }), { game: g, player: P, world: W } = s, t = suite('bigpark');
+const R = 0.3, free = (x, z, y) => !W.collision.blocked(x, z, y + 0.35, y + 1.7) && !W.collision.blocked(x + R, z, y + 0.35, y + 1.7) && !W.collision.blocked(x - R, z, y + 0.35, y + 1.7) && !W.collision.blocked(x, z + R, y + 0.35, y + 1.7) && !W.collision.blocked(x, z - R, y + 0.35, y + 1.7);
+/** Everywhere one gets to over the ground from a place, in steps of half a metre: does it lead `far` metres away? */
+const out = (x0, z0, far) => { const q = [[0, 0]], been = new Set(['0,0']); while (q.length) { const [i, j] = q.pop(); if (Math.hypot(i, j) * 0.5 > far) return true; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = `${i + a},${j + b}`; if (been.has(k)) continue; been.add(k); const x = x0 + (i + a) * 0.5, z = z0 + (j + b) * 0.5; if (free(x, z, W.surface(x, z).y)) q.push([i + a, j + b]); } } return false; };
+const PLAY = { mages: [522, -3686], roscoe: [914, -2555], telscer: [1073, -2025], diversey: [1322, -1552], sunshine: [1012, -1203], cummings: [1156, -110] };
+for (const [n, [x, z]] of Object.entries(PLAY)) { await s.go(x, z); s.run(1); t.ok(g.sites.live.has(`ext:play${n}`) && out(x, z, 70), `${n}: one gets in and out through its gates`); }
+// Statues, fields and the rest are built where one comes near.
+const bad = [], miss = [], own = g.sites.list.filter((q) => /^ext:(diamond|archery|soccer|masts|southstands|altgeld|schiller|shakespeare|franklin|lasalle|garibaldi|gvblack|dreamlady|andersen|swedenborg|sheridan|curve|chevron|lostbird|lemontree|starlight|parklions|firerelic|finial|kennison|grove|kiosk|mile|bubbler|hide|parkname|gym|crane|shoreline)/.test(q.id));
+for (const q of own) { await s.go(q.x + 6, q.z + 6); s.run(0.4); if (!g.sites.live.has(q.id)) miss.push(q.id); if (!out(P.x, P.z, 40)) bad.push(q.id); }
+t.ok(own.length > 70 && !miss.length, `${own.length} places of the park are built when one comes near${miss.length ? `: not ${miss.join(', ')}` : ''}`);
+t.ok(!bad.length, `one gets away from each of them${bad.length ? `: not from ${bad.join(', ')}` : ''}`);
+t.ok(new Set(g.sites.list.map((q) => q.id)).size === g.sites.list.length, 'no two places have the same name');
+// Nothing on streets.
+const road = own.filter((q) => { const c = W.chunkAt(q.x, q.z) ? W.classAt(q.x, q.z) : 0; return c === C.STREET || c === C.HIGHWAY || c === C.LAKE; }).map((q) => q.id);
+t.ok(!road.length, `none of them stands on a street or in the lake${road.length ? `: ${road.join(', ')}` : ''}`);
+t.done();
