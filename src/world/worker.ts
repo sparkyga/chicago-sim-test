@@ -35,7 +35,7 @@ const looksOf = (url: string) => (looks ??= loadPack(url).then((p) => p.a, (e) =
 /** Drop trees, furniture and cars where a hand-built place stands. */
 function clear(a: Record<string, any>, rings: Clearing[], size: number) {
   const q = size / 65535;
-  for (const [bit, X, Z, names] of [[1, 'tx', 'ty', ['tx', 'ty', 'th', 'tr']], [2, 'px', 'py', ['px', 'py', 'pt', 'pa', 'pv']], [4, 'cx', 'cy', ['cx', 'cy', 'ca', 'cv']]] as const) {
+  for (const [bit, X, Z, names] of [[1, 'tx', 'ty', ['tx', 'ty', 'th', 'tr']], [2, 'px', 'py', ['px', 'py', 'pt', 'pa', 'pv', 'ph']], [4, 'cx', 'cy', ['cx', 'cy', 'ca', 'cv']]] as const) {
     const R = rings.filter((c) => c.what & bit), x = a[X], z = a[Z];
     if (!R.length || !x) continue;
     const keep: number[] = [];

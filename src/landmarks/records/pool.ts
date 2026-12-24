@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { DOING, sitDown, Sketch } from '../../anim/modes';
+import { sitDown, Sketch } from '../../anim/modes';
 import { audio } from '../../core/audio';
 import { M, solid } from '../../game/art';
 import type { Game } from '../../game/game';
@@ -99,7 +99,7 @@ export function pool(g: Game & { animals?: Fauna }, book: Book, glint: Glint) {
     if (waits) cues.push([T.tell, () => g.hud.say(quack ? 'A mallard sits on it. It looks like something a mallard would sit on.' : 'It turns. Once every 33⅓ seconds, if one counts.', 5)], [T.off, () => { if (dive < 0) dive = 0; if (quack) audio.play('honk', 0.12); }], [T.drift, () => { gone = max(gone, 0.001); if (quack) audio.hiss(2600, 0.8, 0.07, 0.9, 0, 0.1, 'bandpass', 1500); }]);
     show(g, {
       x: S.x, y, z: S.z, yaw, h: 0.10, title: 'The Lily Pool', length: waits ? T.over : 600, cues, leave: 'Get up',
-      pose: (q) => { K.rest(); sitDown(K, q + 2, 0.021, 0); void DOING; return K.p; },
+      pose: (q) => { K.rest(); sitDown(K, q + 2, 0.021, 0); return K.p; },
       update: (_dt, q) => {
         sat = q; const u = s.turtle; if (!u || !waits) return;
         u.stretch = ease(q, T.stretch, T.stretch + 1.4) * (1 - ease(q, T.look - 0.6, T.look + 0.2)); u.out = 0.4 + 0.6 * ease(q, T.stretch + 0.3, T.stretch + 1.8);

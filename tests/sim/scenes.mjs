@@ -18,6 +18,9 @@ import { ahead } from '../../src/landmarks/baseball/plate';
 import { diamond, FIELDS } from '../../src/landmarks/fields/plan';
 import { BOOTH, builder, CONSOLE, floorAt, FRONT_Y, HOUSE, MID, seatAt } from '../../src/landmarks/musicbox/plan';
 import { TAKEN } from '../../src/landmarks/musicbox/show';
+import { house as cinema } from '../../src/landmarks/musicbox';
+import { HIRE } from '../../src/landmarks/extra/lot';
+import { ORDER, pack, VERSION } from '../../src/landmarks/extra/takes';
 import { rowS, rowY } from '../../src/landmarks/wrigley/seats';
 import { kind } from '../../src/landmarks/fishing/kinds';
 import { LINCOLN, WAVELAND } from '../../src/landmarks/hawk/places';
@@ -32,6 +35,8 @@ import { ropes } from '../../src/landmarks/arcade/rope';
 import { SLAPS } from '../../src/landmarks/arcade/rope/rules';
 import { Hand, PLAYERS, random } from './volleybot.mjs';
 
+/** Cleo asks two questions, and then the camera runs. */
+async function hired(s) { s.store.data.film = ''; await take(s, 'Talk to Cleo', HIRE.x, HIRE.z, { r: 2.5 }); for (let i = 0; i < 2; i++) { for (let k = 0; k < 40 && s.game.question.root.hidden; k++) { s.run(0.1); await pause(); } s.tap('Digit1'); await pause(3); } s.run(0.1); }
 /** Beside the plate of a ball field in a park. */
 const onField = (id, s) => ahead(diamond(FIELDS.find((p) => p.id === id), s.world), -1.3, 1.4);
 const OPEN = [1246, -1500, 3.2], keys = (s, list, on = true) => { for (const k of list) s.input.set(k, on); };
@@ -287,6 +292,10 @@ export const SCENES = {
   async waitchat(s) { return rider(s, (w) => w?.state === 'wait' && w.mate && w.over, 14, false); }, async waitbench(s) { return rider(s, (w) => w?.act === 'down', 3, false); }, async waitup(s) { return rider(s, (w) => w?.bench && w.act === 'up' && w.at < 0.1, 6, false); },
   /** In front of dryer No. 7, in the middle of the second turn of the film. */
   async dryer(s) { const [x, y, z] = laundry().world(SHELL.x - 0.7, 0, SHELLS[3]); await take(s, 'Sit down', x, z, { r: 1, y }); s.run(16, null, 1 / 30); return { length: 3 }; },
+  /** Hired on the lot at Byron and Western: in the middle of the second scene. */
+  async extra(s) { await hired(s); s.run(38, null, 1 / 30); return { length: 3 }; },
+  /** In the Music Box, when the lights come on after one's own film. */
+  async extrabow(s) { const B = builder(), look = { ...s.store.data.look }; s.store.data.film = pack({ v: VERSION, look, snow: 0, takes: ORDER.map((id) => ({ id, keys: '02' })) }); const [x, y, z] = B.world(MID, 0.4, 17); await fresh(s, x, z, 0, y); s.run(1.5); cinema.show.start(13, 13, cinema.guest.bill()); cinema.show.t = 25.2 + cinema.show.bill.length - 0.5; s.run(3); s.tap('KeyE'); return { length: 4 }; },
   /** The gesture of dryer No. 7: a sock on one hand that has a mind of its own. */
   async sock(s) { await fresh(s, 1246, -1500, 0.4); s.store.data.quests.dryer = 1; s.game.gesture(EMOTES.findIndex((e) => e.id === 'sock')); s.run(1 / 60); return { length: 8.2 }; },
   // Over a railing, up a step, up onto a wall, across a fence, out of the harbor onto a dock, up a ladder out of the river.
