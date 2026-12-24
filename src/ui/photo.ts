@@ -118,6 +118,7 @@ export class Booth {
     show(this.root, false);
     hud.root.classList.remove('shooting');
     input.loose = false; input.clear();
+    stage.air.apply(w.q, stage.camera.position, 0); this.g.hold(0, true); // or streets would stay wet for a while, and lamps lit
     this.g.rig.cut();
     this.onClose();
   }

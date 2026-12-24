@@ -28,6 +28,7 @@ export class Preview {
 
   constructor(private m: Mirror, private s: Settings) {
     this.el.setAttribute('aria-hidden', 'true');
+    this.el.inert = true; // its buttons are only a picture of buttons
     this.el.append(this.street);
     new ResizeObserver(() => this.draw()).observe(this.el);
   }

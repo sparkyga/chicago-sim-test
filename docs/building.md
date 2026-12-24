@@ -108,6 +108,24 @@ g.marks.push({ id: 'races', title: 'Races', pins: () => list, line: () => course
 - `pins` and `line` are asked up to 20 times a second: return lists that are kept. A pin has `name`, `sub`, `what`, `icon: 'flag'` or a dot with `color`, `medal` and one button `act`. In a line, `dots` are gates, the next one first.
 - A secret quest shows ??? in the journal. `g.quests.hint(id)` shows its `hint` from then on: call it when the player has come close.
 
+## On the screen
+
+Everything over the picture belongs to `src/ui/hud.ts` and stands in one of five groups: `.tl` (sign, coordinates, neighborhood, waypoint), `.tr` (clock), `.bl` (XP, small map), `.br` (vehicle or game panel, key hints), `.mid` (messages, questions, prompt). `src/ui/screen.ts` puts the player's choices on it: switches, size, how solid the boxes are.
+
+- A new box over the picture: background `rgb(23 37 47 / calc(.9 * var(--back, 1)))` so that it follows the setting, `scale: var(--ui, 1)` with a `transform-origin` at the edge it hangs on. Sizes in `vw` have to be divided by `var(--ui)`. Words without a box take `text-shadow: var(--glow)`: snow and sand are bright.
+- Nothing may lie on anything else, in any window and at any size. The style sheet does the placing. It knows how high the groups are (`--tl`, `--tr`, `--bl`, `--br`, `--mid`, `--title`, in pixels before scaling) and how much room there is (classes `w1360`, `w820`, `h640`, `h560`, `h480` on `.hud`, measured in the size things have now). What still collides after that steps back, the less important part first: add the class of a new box to `ORDER` in `screen.ts`, and
+  to the lists in `tests/browser/screens.cjs`, which goes through 18 windows at three sizes.
+- A part that players may want to switch off is one line in `SHOWN` (`screen.ts`), one field in `Settings` and one selector `.no-<key>` in `style.css`. The ready-made sets follow by themselves.
+- On touch screens a button over the picture uses `press()` or `noClick()` from `src/ui/dom.ts`, never `onclick`: a second finger gets no click, and neither does the first tap after a drag on the picture.
+- Photo mode (`src/ui/photo.ts`) stops the world: `game.frame` does not run, only `game.hold`. Something that glows by the hour should read `U.uNight` in its `update`, then it follows the slider.
+
+## Addresses and routes
+
+- `src/game/grid.ts`: `gridAt(x, z).text` is "2436 N, 912 W", `fromGrid(2436, 'N', 912, 'W')` goes back, `code(x, z)` is what stands behind the `#` of a link.
+- `g.finder` knows the way. Set `g.waypoint = { x, z, label }` and the route, the arrow, the line on both maps and the dashes on the ground follow, for whatever the player travels with. `probe(spot, done)` looks for a way without setting anything, `tell(x, z)` gives "6 blocks north, 3 west" and "9 min on foot, 4 min by bike", `save()` keeps a pin, `due(station)` the next trains.
+- Routes (`src/game/route.ts`) run on squares of 6 m. Which of them one can stand on, and between which there is a fence or a wall, has been felt out for the whole map in advance and lies in `public/data/ways.bin`. **After a change to ground, buildings, bridges, fences or hand-built places run `node tests/tools/ways.mjs`** (three to five minutes, four processes). Without it routes still work, but may lead against a new wall until the player comes near.
+- A place whose door is not where its pin is needs a line in `FRONTS` (`src/landmarks/exteriors/fronts.ts`): routes end on the ground in front of it.
+
 ## People
 
 There are two kinds, and neither may be mistaken for a player's avatar. The game is for one player now, but avatars should stay recognisable.
@@ -160,6 +178,8 @@ npm run test:sim
 ```bash
 node tests/sim/run.mjs pins people
 ```
+
+`tests/sim/finder.sim.mjs` has a walker who only does what the arrow says. Whoever changes streets, paths or entrances finds out there whether one still gets through.
 
 `tests/tools/sketch.mjs` draws shapes without a browser, about a second a picture: flat colours, no textures, weather or windows. With `--holes` it paints magenta where one looks through a wall from behind. Use it to check shapes, gaps, heights and stray objects, and `shot.cjs` for how things really look.
 

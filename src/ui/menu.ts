@@ -26,6 +26,9 @@ const FINGERS: [string, string[]][] = [
 ];
 const STICKS: [string, [string[], string][]] = ['Controller', [[['Left stick'], 'Walk, ride. Press it to run'], [['Right stick'], 'Look around'], [['A'], 'Jump, hop or climb'], [['X'], 'Use what is in front of you'], [['Y'], 'First or third person'], [['B'], 'Descend, stop, close'], [['LB', 'RB'], 'Horn, light'], [['Up'], 'Garage'], [['Down'], 'Journal'], [['Left'], 'Look'], [['Right'], 'Gestures'], [['Back'], 'Map'], [['Start'], 'This page']]];
 
+/** For whoever does not know the city: how it is laid out. Below "Finding your way". */
+const LAID = 'The lake is always east. The numbers under the street sign count from State and Madison, 800 to a mile, so 2400 N is three miles north.';
+
 /** Full-screen menu with one tab per hotkey. */
 export class Menu {
   readonly root = el('div', 'menu');
@@ -149,6 +152,11 @@ export class Menu {
   }
 
   private help() {
-    this.panes.get('help')!.replaceChildren(el('div', 'cols three', ...(this.game.hud.touch ? FINGERS.map(([h, rows]) => el('section', '', el('h3', '', h), ...rows.map((t) => el('p', 'tip', t)))) : [...CONTROLS, ...(this.game.input.padded || this.game.input.sees ? [STICKS] : [])].map(([h, rows]) => el('section', '', el('h3', '', h), el('dl', 'keysdl', ...rows.flatMap(([k, t]) => [el('dt', '', ...k.map((q) => el('kbd', '', q))), el('dd', '', t)])))))), el('div', 'row', button('Back to the street', () => this.close(), 'go'), button('Run the tutorial', () => { this.close(); this.game.tutorial.begin(); }, 'plain'), button('Take a picture', () => { this.close(); setTimeout(() => this.game.photo(), 60); }, 'plain'), button('Get unstuck', () => { this.close(); this.game.unstick(); }, 'plain')));
+    const g = this.game, tip = (h: string, cls: string) => (h === 'Finding your way' ? el('p', cls, LAID) : null);
+    const fingers = () => FINGERS.map(([h, rows]) => el('section', '', el('h3', '', h), ...rows.map((t) => el('p', 'tip', t)), tip(h, 'tip')));
+    const keys = () => [...CONTROLS, ...(g.input.padded || g.input.sees ? [STICKS] : [])].map(([h, rows]) => el('section', '', el('h3', '', h), el('dl', 'keysdl', ...rows.flatMap(([k, t]) => [el('dt', '', ...k.map((q) => el('kbd', '', q))), el('dd', '', t)])), tip(h, 'tip laid')));
+    this.panes.get('help')!.replaceChildren(el('div', 'cols three', ...(g.hud.touch ? fingers() : keys())), el('div', 'row',
+      button('Back to the street', () => this.close(), 'go'), button('Run the tutorial', () => { this.close(); g.tutorial.begin(); }, 'plain'),
+      button('Take a picture', () => { this.close(); setTimeout(() => g.photo(), 60); }, 'plain'), button('Get unstuck', () => { this.close(); g.unstick(); }, 'plain')));
   }
 }

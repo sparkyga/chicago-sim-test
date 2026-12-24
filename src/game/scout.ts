@@ -3,8 +3,8 @@ import type { World } from '../world/world';
 
 /** Eight ways to go from a square, clockwise on the map, beginning in the east. */
 export const DX = [1, 1, 0, -1, -1, -1, 0, 1], DZ = [0, 1, 1, 1, 0, -1, -1, -1];
-/** How high one steps up, how far one lets oneself drop, and how far around the player it looks, in metres. */
-const STEP = 0.55, DROP = 1.4, REACH = 96;
+/** How high one steps up, how far one lets oneself drop, and how far around the player it looks, in metres: less where the survey has been already. */
+const STEP = 0.55, DROP = 1.4, REACH = 96, SURE = 48;
 /** Metres to the side at which it looks for a gate. */
 const ASIDE = [1.3, -1.3, 2.5, -2.5];
 export type Stand = [number, number, number];
@@ -43,20 +43,26 @@ export class Scout {
   /** Begin somewhere: one stands there. */
   begin(s: Stand) { const k = this.at(s[0], s[2]); if (k >= 0 && !this.spots.has(k)) { this.spots.set(k, s); this.queue.push(k); } }
   /** Go on for some milliseconds, around the player or wherever `near` says. `stands`: the player is on firm ground. Gives true while there is something left to try. */
-  work(ms: number, P: { x: number; y: number; z: number }, stands: boolean, dt: number, near = (k: number) => Math.hypot(this.x(k) - P.x, this.z(k) - P.z) < REACH) {
+  work(ms: number, P: { x: number; y: number; z: number }, stands: boolean, dt: number, near = (k: number) => Math.hypot(this.x(k) - P.x, this.z(k) - P.z) < (this.base ? SURE : REACH)) {
     const t0 = performance.now();
     if (stands) this.begin([P.x, P.y, P.z]);
     if ((this.lookT -= dt) < 0) { this.lookT = 0.4; const r = this.rim; this.rim = []; for (const k of r) (near(k) ? this.queue : this.rim).push(k); }
-    if (this.next >= this.queue.length) { this.queue.length = this.next = 0; return false; }
+    if (!this.busy && this.next >= this.queue.length) { this.queue.length = this.next = 0; return false; }
     const M = this.W.collision.moving, cars = M.splice(0); // traffic does not close a street
-    while (this.next < this.queue.length && performance.now() - t0 < ms) { const k = this.queue[this.next++]; if (near(k)) this.look(k); else this.rim.push(k); }
+    while (performance.now() - t0 < ms) {
+      if (this.busy) { if (this.busy.next().done) this.busy = null; continue; }
+      if (this.next >= this.queue.length) break;
+      const k = this.queue[this.next++]; if (near(k)) this.busy = this.look(k); else this.rim.push(k);
+    }
     M.push(...cars);
     if (this.next > 4000) { this.queue.splice(0, this.next); this.next = 0; }
-    return this.next < this.queue.length;
+    return !!this.busy || this.next < this.queue.length;
   }
 
-  /** Try all ways out of a square. */
-  private look(k: number) {
+  /** The square it is busy with. */
+  private busy: Generator<void, void> | null = null;
+  /** Try all ways out of a square. It can pause after every walk, since a dozen of them through a building take their time. */
+  private *look(k: number): Generator<void, void> {
     const s = this.spots.get(k)!;
     if (!this.W.surface(s[0], s[2]).loaded) { this.rim.push(k); return; }
     for (let d = 0; d < 8; d++) {
@@ -66,13 +72,15 @@ export class Scout {
       // Where somebody has stood already one has to come to that very spot, or a fence between the two would go unnoticed. Else any place in the square will do.
       const x = this.x(q), z = this.z(q), there = this.spots.get(q), near = there ? 0.35 : 2.4;
       let end = there ? this.walk(s, there[0], there[2], near) : this.walk(s, x, z, near);
+      yield;
       if (end && there && Math.abs(end[1] - there[1]) > 1.5) { this.note(k, d, false); continue; } // that one is on another level, above or below a bridge
       // Not straight? Perhaps a little to the side, through a gate, or the other way round, down a step.
       const l = Math.hypot(DX[d], DZ[d]), nx = -DZ[d] / l, nz = DX[d] / l;
-      for (const o of ASIDE) { if (end) break; const a = this.walk(s, s[0] + nx * o, s[2] + nz * o, 0.5); if (!a) continue; const b = this.walk(a, x + nx * o, z + nz * o, 0.5); if (b && (end = there ? this.walk(b, there[0], there[2], near) : b)) this.bends.set(k * 8 + d, o); }
+      for (const o of ASIDE) { if (end) break; const a = this.walk(s, s[0] + nx * o, s[2] + nz * o, 0.5); yield; if (!a) continue; const b = this.walk(a, x + nx * o, z + nz * o, 0.5); if (b && (end = there ? this.walk(b, there[0], there[2], near) : b)) this.bends.set(k * 8 + d, o); }
       if (!end) { const y = this.W.floor(x, z, s[1] + 1.2).y, from: Stand = there ?? [x, y, z], p = there ? null : this.W.collision.resolve(x, z, y, y + HEIGHT, RADIUS, STEP); if (Math.abs(from[1] - s[1]) < 1.6 && !(p && (p.hx || p.hz)) && this.walk(from, s[0], s[2], 0.35)) end = from; }
       this.note(k, d, !!end);
       if (end && !there) { this.spots.set(q, end); this.queue.push(q); }
+      yield;
     }
   }
 

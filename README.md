@@ -67,7 +67,7 @@ directory to `dist`.
 | E | Use what is in front of you, get on or off |
 | 1, 2, 3 | Bike, jetpack, boat |
 | G | All vehicles |
-| M | Map: search, teleport, set a waypoint |
+| M | Map: search, teleport, routes, your own pins |
 | J | Journal: quests, places, records |
 | L | Change your look |
 | T | Gestures: hold it and push the mouse, or tap it |
@@ -78,13 +78,28 @@ directory to `dist`.
 | X | Walk by itself |
 | Z | Zoom in |
 | R | Get unstuck |
-| K, P | Take a picture, hide the interface |
+| K, P | Photo mode, hide the interface |
 | C | Come down when flying |
 | Esc | Menu with all controls |
 
 A controller works too, also in the menus. The Controls page lists its buttons.
 On a phone, the left thumb walks, the right side looks around, and buttons appear for whatever you
 can do at the moment.
+
+## Finding your way
+
+- **Addresses:** Chicago numbers its streets from State and Madison, 800 to a mile. The numbers under the
+  street sign, such as 2436 N, 912 W, say where you are on that grid, on the lake too.
+- **The map** (M) understands places, corners such as "Clark and Belmont", addresses, and pairs of numbers.
+  Set a waypoint and a route follows streets and paths, or the water if you are in a boat. Save pins with
+  names and colors of your own; the ribbon beside the search lists them, with the last places you
+  went to and the next train nearby. The ruler measures, the layers choose what both maps show.
+- **Links:** "Copy this spot" makes a link that starts there. Any address works by hand, too: put
+  `#2436N-912W` behind the address of the page.
+- **Photo mode** (K) stops the world. Move the camera around, choose hour and weather for the picture,
+  then press K again.
+- **On screen**, in the settings, has five ready-made sets from everything to nothing, a switch for every
+  part, the size, and how solid the boxes are.
 
 ## What there is to do
 

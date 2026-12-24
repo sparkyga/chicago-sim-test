@@ -19,7 +19,7 @@ export class PadMenu {
   }
 
   private get root(): HTMLElement { return this.booth.on ? this.booth.panel : this.menu.isOpen ? this.menu.root : this.hud.start; }
-  private items() { return [...this.root.querySelectorAll<HTMLElement>('button:not(:disabled), input, canvas[tabindex]')].filter((e) => e.getClientRects().length && !e.closest('[hidden]')); }
+  private items() { return [...this.root.querySelectorAll<HTMLElement>('button:not(:disabled), input, canvas[tabindex]')].filter((e) => e.getClientRects().length && !e.closest('[hidden], [inert]')); }
   private get at(): HTMLElement | null { const a = document.activeElement; return a instanceof HTMLElement && this.root.contains(a) && a.getClientRects().length ? a : null; }
 
   private focus(e?: HTMLElement) {

@@ -102,32 +102,33 @@ export class Router {
     const lake = (i: number, j: number) => { const a = Math.floor((this.x(i) + O.half) / O.res), b = Math.floor((this.z(j) + O.half) / O.res); return O.cls[b * O.n + a] === C.LAKE; };
     for (let j = 0; j < h; j++) {
       for (let i = 0; i < w; i++) {
-        let best = 0, dry = 0;
+        let best = 0, dry = 0, far = -1;
         for (let v = j * SUB; v < Math.min(oh, j * SUB + SUB); v++) for (let u = i * SUB; u < Math.min(ow, i * SUB + SUB); u++) {
           let k = o[v * ow + u];
-          if (!k && lake(i, j)) k = C.LAKE;
+          if (!k && (far < 0 ? (far = lake(i, j) ? 1 : 0) : far)) k = C.LAKE; // beyond the map: asked once a square
           const c = cost[k];
           if (!c) dry++; else if (!best || c < best) best = c;
         }
         M[j * w + i] = way === 'water' ? (dry > 5 ? 0 : dry ? 24 + dry * 4 : 10) : dry > 5 ? 0 : best && best + dry * 3; // well away from walls and moorings
       }
-      if (j % 6 === 5) yield;
+      if (j % 4 === 3) yield;
     }
     if (way === 'water') yield* this.arches(M);
     else {
       // The 606 lies on a bank with few ways up: on the ground it is something to cross under a street, not to turn onto.
       for (const l of this.atlas.lines) if (/606|Bloomingdale Trail/.test(this.atlas.names[l[0]])) this.draw(l, (k) => { if (M[k] && M[k] < 45) M[k] = 45; }, 1);
+      yield;
       // Nobody walks up a ramp of the expressway or the Drive.
-      if (net && (way === 'foot' || way === 'bike')) { for (let q = 0; q < net.links; q++) if (net.kind[q] <= RAMP) { net.street(q, flat); this.draw(flat, (k) => { M[k] = 0; }); if (q % 400 === 399) yield; } yield; }
+      if (net && (way === 'foot' || way === 'bike')) { for (let q = 0; q < net.links; q++) if (net.kind[q] <= RAMP) { net.street(q, flat); this.draw(flat, (k) => { M[k] = 0; }); if (q % 150 === 149) yield; } yield; }
       let n = 0;
       const lay = (p: ArrayLike<number>, c: number) => this.draw(p, (k) => { if (!M[k] || M[k] > c + 6) M[k] = c + 6; }); // a little dearer, since much of such a square is wall
       for (const l of this.atlas.lines) { const name = this.atlas.names[l[0]]; if (/606|Bloomingdale Trail/.test(name) || (way !== 'car' && way !== 'hover' && /Expressway|Lake Shore D/.test(name))) continue; lay(l, /Trail/.test(name) ? cost[C.TRAIL] : cost[C.STREET]); if (++n % 60 === 0) yield; }
       if (net && !this.seats) {
         const S = { walk: new Int8Array(2 * w * h), street: new Int8Array(2 * w * h) }, near = new Uint8Array(w * h);
         yield;
-        for (let q = 0; q < net.links; q++) { if (net.kind[q] > RAMP) { net.street(q, flat); this.sit(flat, S.street, near); } if (q % 150 === 149) yield; }
+        for (let q = 0; q < net.links; q++) { if (net.kind[q] > RAMP) { net.street(q, flat); this.sit(flat, S.street, near); } if (q % 60 === 59) yield; }
         near.fill(0); yield;
-        for (let q = 0; q < net.walks; q++) { net.trace(q, flat); this.sit(flat, S.walk, near); if (q % 250 === 249) yield; }
+        for (let q = 0; q < net.walks; q++) { net.trace(q, flat); this.sit(flat, S.walk, near); if (q % 70 === 69) yield; }
         this.seats = S;
       }
       // Main streets are a little better: easier to follow, and one stays on them. On wheels one keeps to the middle, away from doors and parked cars.
@@ -153,7 +154,7 @@ export class Router {
       X.sort((a, b) => a - b);
       let k = 0;
       for (let i = 0; i < w; i++) { const x = this.x(i); while (k < X.length && X[k] < x) k++; if (k % 2 === 0) M[j * w + i] = 0; }
-      if (j % 9 === 8) yield;
+      if (j % 3 === 2) yield;
     }
     // Only where somebody has stood. The map of the ground knows neither footbridges nor what lies below a bridge. Nothing keeps one from walking
     // across the Drive itself, but that is only for where there is no other way within half a mile.
@@ -162,6 +163,7 @@ export class Router {
     const seen = new Uint8Array(w * h), stack: number[] = [], isle: number[] = [];
     let busy = 0;
     for (let k = 0; k < w * h; k++) {
+      if (k % 60000 === 59999) yield;
       if (!M[k] || seen[k]) continue;
       stack.push(k); seen[k] = 1; isle.length = 0;
       let n = 0;
@@ -226,7 +228,7 @@ export class Router {
   private *find(way: Way, from: [number, number], to: [number, number]): Generator<void, Line | null> {
     if (way === 'air') return [from, to];
     const M = yield* this.map(way), { w } = this, n = w * this.h;
-    if (!this.g) { this.g = new Float32Array(2 * n); this.back = new Uint8Array(2 * n); this.head = new Uint8Array(2 * n); this.mark = new Uint16Array(2 * n); yield; }
+    if (!this.g) { const g = new Float32Array(2 * n); yield; this.back = new Uint8Array(2 * n); yield; this.head = new Uint8Array(2 * n); yield; this.mark = new Uint16Array(2 * n); this.g = g; yield; }
     if (this.turn > 65000) { this.mark.fill(0); this.turn = 0; }
     // A place is a square times two, plus one if it was reached going east or west. `back` is the last step, 8 more if the place before it was of that second kind, and 16 more once
     // it has been worked off: it is not opened again for a slightly better way, or tiny gains at the corners would go round for seconds.

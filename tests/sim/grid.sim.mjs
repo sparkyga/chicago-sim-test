@@ -6,7 +6,8 @@ import { code, fromGrid, gridAt, numbers, pair, point } from '../../src/game/gri
 import { PLACES } from '../../src/game/places';
 
 const t = suite('grid'), A = new Atlas(JSON.parse(readFileSync('public/data/names.json', 'utf8'))), at = (id) => PLACES.find((p) => p.id === id);
-// Address books, not our map: number, side and street of forty places. Only the number along the street counts, the other one is the street's.
+// Number, side and street of forty places, written down from memory. 34 of them are also tagged so in OpenStreetMap, the others lie between tagged neighbors or are
+// historic. The game's own positions were made without them. Only the number along the street counts, the other one is the street's.
 const REAL = { wrigley: '1060 W Addison', musicbox: '3733 N Southport', mercury: '3745 N Southport', metro: '3730 N Clark', murphys: '3649 N Sheffield', sluggers: '3540 N Clark', vic: '3145 N Sheffield', schubas: '3159 N Southport', briar: '3133 N Halsted', center: '3656 N Halsted', townhall: '3600 N Halsted', nettelhorst: '3252 N Broadway', alphonsus: '1429 W Wellington', athenaeum: '2936 N Southport', biograph: '2433 N Lincoln', lincolnhall: '2424 N Lincoln', kingston: '2548 N Halsted', wieners: '2622 N Clark', elks: '2750 N Lakeview', secondcity: '1616 N Wells', zanies: '1548 N Wells', moody: '1630 N Clark', steppenwolf: '1650 N Halsted', oldtownschool: '909 W Armitage', pequods: '2207 N Clybourn', stmichael: '1633 N Cleveland', massacre: '2122 N Clark', robey: '2018 W North', flatiron: '1579 N Milwaukee', myopic: '1564 N Milwaukee', rainbo: '1150 N Damen', angels: '1850 N Hermitage', hideout: '1354 W Wabansia', saltshed: '1357 N Elston', chopin: '1543 W Division', orthodox: '1121 N Leavitt', charnley: '1365 N Astor', ambassador: '1301 N State', playboy: '1340 N State', esquire: '58 E Oak' };
 const inPlay = () => true, off = [];
 for (const [id, text] of Object.entries(REAL)) {
