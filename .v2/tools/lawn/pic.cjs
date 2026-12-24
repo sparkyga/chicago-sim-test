@@ -1,5 +1,5 @@
 // Pictures of bags and stones from the player's camera: one browser, several moments, one sheet. Needs the game server (game-up).
-//   node .v2/tools/lawn/pic.cjs out.png [--phone | --side | --size 1280x720] [--cols 2] [--scale 1] [--when summer|winter|dusk] [--set '{}'] [--save '{}'] "name::js" ...
+//   node .v2/tools/lawn/pic.cjs out.png (or out.jpg --quality 76) [--phone | --side | --size 1280x720] [--cols 2] [--scale 1] [--when summer|winter|dusk] [--set '{}'] [--save '{}'] "name::js" ...
 // The code of a view may use everything in help.js: await lane('beach'), await game(1), throwAt(u, w), run(seconds), clean() …
 const path = require('path'), { readFileSync, writeFileSync } = require('fs'), ROOT = path.join(__dirname, '../../..');
 if (!process.env.URL && process.env.PORT) process.env.URL = `http://localhost:${process.env.PORT}/`;
@@ -23,7 +23,7 @@ const WHEN = { summer: { time: 'noon', weather: 'clear', season: 'summer' }, win
   }
   const s = Number(o.scale), W = Math.round(w * s), H = Math.round(h * s), cols = Math.min(Number(o.cols), shots.length), rows = Math.ceil(shots.length / cols), q = await b.newPage({ viewport: { width: cols * (W + 4), height: rows * (H + 4) } });
   await q.setContent(`<style>body{margin:0;background:#888;display:grid;grid-template-columns:repeat(${cols},${W + 4}px);font:600 13px sans-serif}div{position:relative;width:${W + 4}px;height:${H + 4}px}img{display:block;width:${W}px;height:${H}px}span{position:absolute;left:0;bottom:4px;background:#000b;color:#fff;padding:1px 6px}</style>${shots.map(([n, d]) => `<div><img src="data:image/png;base64,${d}"><span>${n}</span></div>`).join('')}`);
-  writeFileSync(out, await q.screenshot());
+  writeFileSync(out, await q.screenshot(/\.jpg$/.test(out) ? { type: 'jpeg', quality: Number(o.quality ?? 76) } : {}));
   console.log(`${out}${errs.length ? `\n${errs.join('\n').slice(0, 3000)}` : ', no console errors'}`);
   await b.close();
 })();
