@@ -77,6 +77,7 @@ const post = (w = () => null) => {
 
 // ----------------------------------------------------------- in the city --
 const s = await boot({ radius: 220, time: '2026-07-10T22:40:00-05:00' }), { game: g, world: W, player: P, store, said, conditions: sky, stage } = s, c = () => store.data.counts, prompt = () => g.prompts.current?.label ?? '';
+let dogs = 0;
 const home = () => stage.scene.getObjectByName('bottle'), flask = () => home().children[0], things = () => stage.scene.children.filter((o) => /^bottle/.test(o.name)).length + home().children.length, spot = () => flask().position;
 const forget = () => { for (const k of Object.keys(c())) if (/bottle/.test(k)) delete c()[k]; delete store.data.quests.bottle; };
 const goTo = async (d = 1.0) => { await s.go(2146, 601); s.run(0.4); const p = spot(); await s.put(p.x - d, p.z + 0.1, -1.4); s.run(0.2); };
@@ -126,7 +127,7 @@ const answer = async (i, hold = 0.7) => { s.tap('KeyE'); s.run(3.4); let turned 
 // The dog: there while Winnie asks about the shoe, seen or not.
 {
   forget(); Object.assign(c(), { 'bottle:n': 3, 'bottle:read': 2, 'bottle:a2': 1, 'step:bottle': 1, 'bottle:told': 3 }); await s.go(2141, 616); s.run(2.5); const d = stage.scene.getObjectByName('bottle-dog'), at = d?.position;
-  t.ok(!!d && !c()[DOG === 'bottle:dog' ? 'nothing' : DOG], 'a dog has the shoe'); await s.put(at.x + 1.4, at.z + 1.3); s.face(at.x, at.z); P.pitch = -0.5; s.run(1.6); const saw = !!c()[DOG], ask = prompt(); said.length = 0; s.tap('KeyE'); s.run(0.2);
+  const shoe = d?.getObjectByName('shoe'); d?.traverse((o) => { if (o.geometry) dogs += o.geometry.getIndex().count / 3; }); t.ok(!!shoe && shoe.visible && shoe.getWorldPosition(new THREE.Vector3()).distanceTo(at) < 0.8, 'a dog has the shoe'); await s.put(at.x + 1.4, at.z + 1.3); s.face(at.x, at.z); P.pitch = -0.5; s.run(1.6); const saw = !!c()[DOG], ask = prompt(); said.length = 0; s.tap('KeyE'); s.run(0.2);
   t.ok(saw && ask === 'Take the shoe' && said.join() === "It is the dog's shoe now.", 'it is seen, and it keeps the shoe'); await s.put(at.x + 1.5, at.z); s.face(at.x, at.z); s.hold('KeyW', 2); t.ok(Math.hypot(P.x - at.x, P.z - at.z) > 0.4, 'nobody walks through it');
   await goTo(); s.tap('KeyE'); s.run(4.6); const n = g.question.root.children[2].children.length; await press('Digit1'); s.run(3.4); s.hold('Space', 0.6); s.run(9); t.ok(n === 4 && c()['bottle:a3'] === 1, 'whoever has seen it can say so'); await s.go(1500, -200); await s.go(2141, 616); s.run(2); t.ok(!stage.scene.getObjectByName('bottle-dog'), 'and once that is answered it is gone');
 }
@@ -181,7 +182,7 @@ const answer = async (i, hold = 0.7) => { s.tap('KeyE'); s.run(3.4); let turned 
 {
   let tris = 0, calls = 0; for (const o of [home(), ...stage.scene.children.filter((q) => q.name === 'bottle-ice')]) o.traverse((m) => { if (m instanceof THREE.Mesh && m.visible) { calls++; tris += (m.geometry.getIndex()?.count ?? m.geometry.getAttribute('position').count) / 3; } });
   Object.assign(sky, { time: new Date('2027-01-20T14:00:00-06:00') }); s.run(3); let ice = 0; for (const [id, b] of g.sites.live) if (id === 'bottle-ice' && b.root) b.root.traverse((m) => { if (m instanceof THREE.Mesh) ice += m.geometry.getIndex().count / 3; });
-  t.ok(tris < 6000 && tris / 2 + ice < 6000 && ice > 500, `two bottles and the swash ${Math.round(tris)} triangles in ${calls} meshes, the ice ${Math.round(ice)}`);
+  t.ok(ice > 500 && dogs > 500 && tris + ice <= 6000 && tris / 2 + ice + dogs <= 6000, `two bottles and the swash ${Math.round(tris)} triangles in ${calls} meshes, the ice ${Math.round(ice)}, the dog ${dogs}: never more than ${Math.round(Math.max(tris + ice, tris / 2 + ice + dogs))} at once`);
   await goTo(); let e = spot().x; while (!W.surface(e, 601).water) e += 0.1; const y = W.floor(e + 0.3, 601, 5).y; await s.put(e + 0.2, 601); t.ok(y > 0.15 && Math.abs(P.y - W.floor(P.x, P.z, P.y + 0.6).y) < 0.05, `one stands on the ice, ${y.toFixed(2)} m over the lake`);
   const N = 4000, t0 = performance.now(); for (let i = 0; i < N; i++) g.sites.live.get('bottle').update(1 / 60); const ms = (performance.now() - t0) / N; t.ok(ms < 0.12, `${(ms * 1000).toFixed(0)} microseconds a frame`);
 }

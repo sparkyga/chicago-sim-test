@@ -8,7 +8,7 @@ import type { Post } from './shore';
 
 const { sin, min, max, hypot } = Math;
 /** How far the shelf reaches along the shore and out over the water, and how high it stands. */
-const HALF = 12, NA = 72, NU = 14, HIGH = 0.34;
+const HALF = 12, NA = 48, NU = 12, HIGH = 0.34;
 const smooth = (a: number, b: number, v: number) => { const t = min(1, max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** The same bumps on every visit. */
 const hash = (i: number, j: number) => { const q = sin(i * 127.1 + j * 311.7) * 43758.5453; return q - Math.floor(q); };
