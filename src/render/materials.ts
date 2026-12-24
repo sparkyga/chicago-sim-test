@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { PALETTE } from '../world/classes';
+import { signs } from './signs';
 import { BEAM, FACADE, GROUND, LIB, SPRAWL, SURFACE } from './glsl';
 
 const color = (h: number) => new THREE.Color().setHex(h, THREE.SRGBColorSpace);
@@ -178,11 +179,12 @@ void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
 export function facadeMaterial() {
   return lambert({
     name: 'facade',
-    vHead: 'attribute vec4 wuv;\nattribute vec4 inf;\nvarying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;',
-    vBegin: 'vF = wuv.xy * 0.01;\nvLH = wuv.zw * 0.01;\nvInf = inf;',
-    fHead: `varying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;\n${FACADE}`,
-    color: `vec3 c = diffuseColor.rgb;
-      facade(c, glow, n, V, vInf, vec4(vF, vLH), vWP, max(fwidth(vF.x), 1e-4), max(fwidth(vF.y), 1e-4));
+    uniforms: { uSigns: { value: signs() } },
+    vHead: 'attribute vec4 wuv;\nattribute vec4 inf;\nattribute vec4 lk;\nvarying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;\nflat varying vec4 vLk;',
+    vBegin: 'vF = wuv.xy * 0.01;\nvLH = wuv.zw * 0.01;\nvInf = inf;\nvLk = lk;',
+    fHead: `varying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;\nflat varying vec4 vLk;\n${FACADE}`,
+    color: `vec3 c = pow(diffuseColor.rgb, vec3(2.2));
+      facade(c, glow, n, V, vInf, vLk, vec4(vF, vLH), vWP, max(fwidth(vF.x), 1e-4), max(fwidth(vF.y), 1e-4));
       diffuseColor.rgb = weathered(c, n, w, 1.0);`,
     glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w + n.xz * 1.5, abs(n.y) > 0.5 ? max(vWP.y - 5.0, 0.0) : max(vF.y, 0.0));',
   }, { vertexColors: true });
@@ -195,14 +197,14 @@ export function farMaterial() {
     vHead: 'attribute float ch;\nattribute vec2 fst;\nflat varying vec2 vSt;',
     vBegin: `vSt = fst;\n${HIDE}`,
     fHead: 'flat varying vec2 vSt;',
-    color: `vec3 c = diffuseColor.rgb;
+    color: `vec3 c = pow(diffuseColor.rgb, vec3(2.2));
       if (n.y < 0.5) {
         float st = vSt.x, cw = st > 11.5 && st < 12.5 ? 1.6 : 3.1, u = dot(w, vec2(-n.z, n.x)) / cw, v = vWP.y / 3.25;
         float px = max(fwidth(u), fwidth(v)), on = st < 0.5 || st > 13.5 ? 0.0 : 1.0;
         vec2 id = floor(vec2(u, v));
         float b = band(fract(u), 0.24, 0.76, fwidth(u)) * band(fract(v), 0.25, 0.8, fwidth(v)), k = smoothstep(0.35, 1.0, px);
         float fr = 0.12 + 0.6 * pow(1.0 - max(dot(n, V), 0.0), 3.0);
-        vec3 gl = mix(vec3(0.07, 0.085, 0.10), skyAt(reflect(-V, n)), st > 11.5 && st < 12.5 ? 0.55 : fr);
+        vec3 gl = mix(vec3(0.045, 0.055, 0.065), skyAt(reflect(-V, n)), st > 11.5 && st < 12.5 ? 0.55 : fr);
         c = mix(c, gl, mix(b, 0.29, k) * on * 0.9);
         float lit = step(1.0 - uLitP, h21(id + vSt.y));
         float sc = exp2(ceil(log2(max(px, 0.02) * 1.4))), lit2 = step(1.0 - uLitP * 0.42, h21(floor(vec2(u, v) / max(sc, 1.0)) + vSt.y * 1.7)); // coarser sparkle far away
@@ -249,7 +251,7 @@ export function thinDepth() {
   m.customProgramCacheKey = () => 'thin-depth';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 pcol;\nvarying float vCode;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCode = pcol.a * 255.0;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCode;').replace('#include <clipping_planes_fragment>', 'if (abs(vCode - 27.0) < 0.5) discard;\n#include <clipping_planes_fragment>');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCode;').replace('#include <clipping_planes_fragment>', 'if (abs(vCode - 27.0) < 0.5 || abs(vCode - 40.0) < 0.5) discard;\n#include <clipping_planes_fragment>');
   };
   return m;
 }

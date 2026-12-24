@@ -1,16 +1,17 @@
 import { inRing } from './collision';
-import { loadPack } from './format';
+import { loadPack, type Pack } from './format';
 import { HeightGrid, buildGround } from './build/ground';
 import { buildFar } from './build/buildings';
-import { buildFacades } from './build/facades';
+import { PLAIN, buildFacades } from './build/facades';
+import { dress } from './build/look';
 import { buildProps, P } from './build/props';
 import { buildCars, buildTrees } from './build/plants';
 import { buildDecks } from './decks';
 
 /** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors. */
 export interface Clearing { ring: Float32Array; what: number }
-export interface NearJob { id: number; type: 'near'; url: string; size: number; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][]; /** Corrected rails: points in chunk metres with height, 1 where raised, and the way to move them. */ grade?: { path: number[][]; under: number }[] }
-export interface FarJob { id: number; type: 'far'; url: string }
+export interface NearJob { id: number; type: 'near'; url: string; size: number; /** Number of the chunk, and the file that says how its houses are dressed. */ chunk: number; looks: string; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][]; /** Corrected rails: points in chunk metres with height, 1 where raised, and the way to move them. */ grade?: { path: number[][]; under: number }[] }
+export interface FarJob { id: number; type: 'far'; url: string; looks: string }
 export type Job = NearJob | FarJob;
 
 const buffers = (o: unknown, out: Set<ArrayBuffer>) => {
@@ -18,6 +19,10 @@ const buffers = (o: unknown, out: Set<ArrayBuffer>) => {
   else if (o && typeof o === 'object') for (const v of Object.values(o)) buffers(v, out);
   return out;
 };
+
+/** How the houses are dressed. Without the file they still get clothes, by lottery. */
+let looks: Promise<Pack['a'] | null> | null = null;
+const looksOf = (url: string) => (looks ??= loadPack(url).then((p) => p.a, (e) => { console.warn(e); looks = null; return null; }));
 
 /** Drop trees, furniture and cars where a hand-built place stands. */
 function clear(a: Record<string, any>, rings: Clearing[], size: number) {
@@ -32,6 +37,7 @@ function clear(a: Record<string, any>, rings: Clearing[], size: number) {
   // A building whose middle is in the ring gets the flag of the custom ones, which nothing here draws or makes solid.
   // Corners are in centimetres from the middle of the chunk.
   const B = rings.filter((c) => c.what & 40), at = (bit: number, x: number, z: number) => B.some((c) => c.what & bit && inRing(c.ring, x / 100 + size / 2, z / 100 + size / 2));
+  const hung = rings.filter((c) => c.what & 32);
   if (B.length && a.bstyle) for (let b = 0; b < a.bstyle.length; b++) {
     const r = a.pr0[a.bp0[b]], s = a.rv0[r], n = a.rv0[r + 1] - s;
     let x = 0, z = 0;
@@ -39,6 +45,7 @@ function clear(a: Record<string, any>, rings: Clearing[], size: number) {
       const j = i + 1 < s + n ? i + 1 : s;
       x += a.vxy[i * 2]; z += a.vxy[i * 2 + 1];
       if (a.vf[i] & 4 && at(32, (a.vxy[i * 2] + a.vxy[j * 2]) / 2, (a.vxy[i * 2 + 1] + a.vxy[j * 2 + 1]) / 2)) a.vf[i] &= ~4; // a wall with a front door
+      if (hung.length && [0.08, 0.3, 0.5, 0.7, 0.92].some((t) => { const x = (a.vxy[i * 2] * (1 - t) + a.vxy[j * 2] * t) / 100 + size / 2, z = (a.vxy[i * 2 + 1] * (1 - t) + a.vxy[j * 2 + 1] * t) / 100 + size / 2; return hung.some((c) => inRing(c.ring, x, z)); })) a.vf[i] |= PLAIN;
     }
     if (at(8, x / n, z / n)) a.bflag[b] |= 4;
   }
@@ -90,6 +97,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
   try {
     const p = await loadPack(j.url), a = p.a;
     let res: Record<string, unknown>;
+    if (a.bstyle) dress(a, await looksOf(j.looks), j.type === 'near' ? j.chunk : -1);
     if (j.type === 'near') {
       if (j.clear?.length) { clear(a, j.clear, j.size); clearDecks(a, j.clear, j.size); }
       if (j.cut?.length) cutDown(a, j.cut, j.size);

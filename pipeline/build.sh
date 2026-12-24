@@ -46,3 +46,4 @@ if [ "$step" = all ] || [ "$step" = process ] || [ "$step" = geometry ]; then
   wait $a; wait $b; wait $c
 fi
 run write_chunks
+run build_houses
