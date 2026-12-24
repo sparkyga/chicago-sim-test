@@ -150,6 +150,56 @@ export function play(L: Lane, b: Ball, t: number, limit = 30) {
   return k * STEP;
 }
 
+/** How far a ball rolls on level felt with nothing in the way. */
+export function range(strength: number) { const v = speed(strength); return v / DRAG - (FRICTION / DRAG ** 2) * Math.log(1 + (DRAG * v) / FRICTION); }
+
+/** The way of a ball that is hit like this, if the felt were level: points of [x, z, how clearly one knows it] up to where it would stop. The first wall turns it, and what comes after that is
+ *  only a hint; the second one, a drop and a tunnel end it. Nothing that moves is in it, and no slope. */
+export function trace(L: Lane, x: number, z: number, dir: number, strength: number, out: Float32Array, t = 0, most = 2.4): number {
+  const n = out.length / 3, D = 0.06;
+  let v = speed(strength), dx = Math.cos(dir), dz = Math.sin(dir), k = 0, gone = 0, turned = -1, last = 0;
+  const put = (a: number) => { if (k < n) { out[k * 3] = x; out[k * 3 + 1] = z; out[k * 3 + 2] = a; k++; } };
+  put(1);
+  while (k < n) {
+    const w = v * v - 2 * (FRICTION + DRAG * v) * D;
+    // The last piece is as long as it still goes.
+    const d = w > 0 ? D : (v * v) / (2 * (FRICTION + DRAG * v));
+    v = w > 0 ? Math.sqrt(w) : 0;
+    const x1 = x + dx * d, z1 = z + dz * d;
+    let hit: [number, number, number, number] | null = null, near = 1;
+    const wall = (ax: number, az: number, bx: number, bz: number, e: number) => {
+      const ex = bx - ax, ez = bz - az, l = Math.hypot(ex, ez) || 1;
+      let nx = -ez / l, nz = ex / l, s0 = (x - ax) * nx + (z - az) * nz;
+      if (s0 < 0) { nx = -nx; nz = -nz; s0 = -s0; }
+      const s1 = (x1 - ax) * nx + (z1 - az) * nz;
+      if (s1 >= R || s1 >= s0) return;
+      const f = s0 <= R ? 0 : (s0 - R) / (s0 - s1), u = ((x + (x1 - x) * f - ax) * ex + (z + (z1 - z) * f - az) * ez) / l;
+      if (u < -R * 0.6 || u > l + R * 0.6 || f >= near) return;
+      near = f; hit = [nx, nz, e, f];
+    };
+    for (const s of L.walls) wall(s.ax, s.az, s.bx, s.bz, s.e);
+    for (const c of L.discs ?? []) { const px = x1 - c.x, pz = z1 - c.z, q = Math.hypot(px, pz); if (q < c.r + R && Math.hypot(x - c.x, z - c.z) >= c.r + R) { near = 0; hit = [px / q, pz / q, c.e, 0]; } }
+    gone += d; last += d;
+    if (hit) {
+      const [nx, nz, e, f] = hit as [number, number, number, number], c = dx * nx + dz * nz;
+      x += (x1 - x) * f; z += (z1 - z) * f;
+      if (turned >= 0) { put(0.3); break; }
+      put(1); put(0.42);
+      const tx = dx - c * nx, tz = dz - c * nz, along = Math.max(0, Math.hypot(tx, tz) - 0.1 * -c) / (Math.hypot(tx, tz) || 1), vx = (tx * along - c * e * nx) * v, vz = (tz * along - c * e * nz) * v;
+      v = Math.hypot(vx, vz); dx = vx / (v || 1); dz = vz / (v || 1); turned = gone; last = 0;
+      continue;
+    }
+    if (L.h(x1, z1, t) === null) break;
+    let tunnel = false;
+    for (const p of L.pipes ?? []) if (x < p.x && x1 >= p.x - R && dx > 0 && Math.abs(z1 - p.z) < p.w) tunnel = true;
+    x = x1; z = z1;
+    const far = turned < 0 ? 1 : 0.42 * Math.max(0, 1 - (gone - turned) / most);
+    if (last > (k < 14 ? 0.11 : 0.23) || !v || tunnel || far <= 0) { last = 0; put(far); }
+    if (!v || tunnel || far <= 0) break;
+  }
+  return k;
+}
+
 /** Closed or open line of wall pieces through points. */
 export function kerb(p: P2[], e = 0.62, loop = false): Seg[] {
   const o: Seg[] = [];

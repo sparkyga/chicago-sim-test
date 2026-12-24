@@ -1,4 +1,5 @@
 import type { Pack } from '../format';
+import type { DeckGrid } from '../decks';
 import { C, CURB_H, RAISE, isWater } from '../classes';
 import { packIndex } from './mesh';
 
@@ -70,22 +71,32 @@ export function curbEnds(sk: ArrayLike<number>, size: number): number[] {
   return out;
 }
 
-export function buildGround(p: Pack, size: number): GroundGeo {
+/** `D` are the bridges over this ground. Where a road runs onto one, neither a curb nor the lip of the slab may cross it. */
+export function buildGround(p: Pack, size: number, D: DeckGrid | null = null): GroundGeo {
   const a = p.a;
   const gxy = a.gxy as Uint16Array, gk = a.gk as Uint8Array, gi = a.gi, sk = a.sk as Uint16Array;
   const wxy = a.wxy as Uint16Array, wk = a.wk as Uint8Array, wi = a.wi;
   const wy = a.wy as Int16Array | undefined;
   const H = new HeightGrid(a.hgt as Int16Array);
   const q = size / 65535;
-  const nv = gk.length, ns = sk.length / 6;
+  const nv = gk.length;
+  /** How high the bridge surface lies above its slab at a point near height y: 0 for its roadway, a curb for its sidewalks, -1 where there is none. */
+  let hit = -1;
+  const rise = (x: number, z: number, y: number) => { hit = -1; D?.each(x, z, (h, _t, c) => { if (Math.abs(h - y) < 0.45 && (hit < 0 || RAISE[c] < hit)) hit = RAISE[c]; }); return hit; };
+  const steps: number[] = [];
+  for (let s = 0; s < sk.length / 6; s++) {
+    if (D && !isWater(sk[s * 6 + 5])) { const x = (sk[s * 6] + sk[s * 6 + 2]) * q / 2, z = (sk[s * 6 + 1] + sk[s * 6 + 3]) * q / 2, y = H.at(x, z) + RAISE[sk[s * 6 + 4]]; if ([[0, 0], [0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]].some(([a, b]) => rise(x + a, z + b, y) === 0)) continue; }
+    steps.push(s);
+  }
+  const ns = steps.length;
   // Each height step adds a vertical face, kerbs also a light top strip.
   let kerbs = 0;
-  for (let s = 0; s < ns; s++) if (!isWater(sk[s * 6 + 5])) kerbs++;
+  for (const s of steps) if (!isWater(sk[s * 6 + 5])) kerbs++;
   // Decks: top, underside, kerbs and edges.
   const dk = a.dk as Uint8Array | undefined, nd = dk ? dk.length : 0, di = a.di, dkb = a.dkbx ? a.dkbx.length / 4 : 0, de = a.dek ? a.dek.length : 0;
   let par = 0;
   for (let i = 0; i < de; i++) if (a.dek[i] === 2) par++;
-  const ends = curbEnds(sk, size), caps = ends.length / 6;
+  const ends = curbEnds(ns < sk.length / 6 ? steps.flatMap((s) => Array.from(sk.subarray(s * 6, s * 6 + 6))) : sk, size), caps = ends.length / 6;
   const V = nv + (ns + caps) * 4 + kerbs * 4 + nd * 2 + (dkb + de + par * 2) * 4;
   const pos = new Float32Array(V * 3), nrm = new Int8Array(V * 4), cls = new Uint8Array(V);
   const idx = new Uint32Array(gi.length + (ns + caps + kerbs) * 6 + (nd ? di.length * 2 : 0) + (dkb + de + par * 2) * 6);
@@ -114,7 +125,7 @@ export function buildGround(p: Pack, size: number): GroundGeo {
     cls[i] = c;
   };
   for (let s = 0; s < ns + caps; s++) {
-    const cap = s >= ns, o = (cap ? s - ns : s) * 6, S = cap ? ends : sk, k0 = cap ? 1 : q;
+    const cap = s >= ns, o = (cap ? s - ns : steps[s]) * 6, S = cap ? ends : sk, k0 = cap ? 1 : q;
     const ax = S[o] * k0, az = S[o + 1] * k0, bx = S[o + 2] * k0, bz = S[o + 3] * k0;
     const hi = S[o + 4], lo = S[o + 5];
     const ya = H.at(ax, az) + RAISE[hi], yb = H.at(bx, bz) + RAISE[hi];
@@ -166,10 +177,11 @@ export function buildGround(p: Pack, size: number): GroundGeo {
     }
     for (let i = 0; i < de; i++) {
       const [ax, az, bx, bz] = [dex[i * 4] * q, dex[i * 4 + 1] * q, dex[i * 4 + 2] * q, dex[i * 4 + 3] * q], ya = dez[i * 2] * 0.01, yb = dez[i * 2 + 1] * 0.01;
-      const th = dek[i] ? det[i] * 0.1 : 0.35, up = dek[i] === 2 ? 0.86 : CURB_H;
+      if (dek[i] === 0 && ((ax === bx && (ax < 0.01 || ax > size - 0.01)) || (az === bz && (az < 0.01 || az > size - 0.01)))) continue; // the slab goes on in the next chunk
+      const l = Math.hypot(bx - ax, bz - az) || 1, th = dek[i] ? det[i] * 0.1 : 0.35, up = dek[i] === 2 ? 0.86 : CURB_H;
       face(ax, az, bx, bz, ya - th, yb - th, ya + up, yb + up, 1, dek[i] === 4 ? C.DECK : C.WALL);
       if (dek[i] !== 2) continue;
-      const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1, w = 0.24, ix = (dz / l) * w, iz = (-dx / l) * w;
+      const w = 0.24, ix = ((bz - az) / l) * w, iz = (-(bx - ax) / l) * w;
       face(ax + ix, az + iz, bx + ix, bz + iz, ya, yb, ya + up, yb + up, -1, C.WALL);
       put(0, ax, ya + up, az, 0, 1, 0, C.DECK); put(1, bx, yb + up, bz, 0, 1, 0, C.DECK); put(2, bx + ix, yb + up, bz + iz, 0, 1, 0, C.DECK); put(3, ax + ix, ya + up, az + iz, 0, 1, 0, C.DECK);
       quad();

@@ -156,8 +156,8 @@ for (const p of PLACES) {
   const [x, z] = fromHome(2.1, 0), at = async (dark, range) => { U.uNight.value = dark ? 1 : 0; if (range) store.data.counts['rounds:drive'] = 1; else delete store.data.counts['rounds:drive']; await s.put(x + 0.3, z + 0.3, 0); s.run(0.2); return g.prompts.current?.label; };
   const by = [await at(false, true), await at(true, false), await at(true, true)]; t.ok(by[0] !== 'Tee it up' && by[1] !== 'Tee it up' && by[2] === 'Tee it up', `at home plate one can tee up a golf ball, but not by day (${by[0] ?? 'nothing'}) and not without the driving range (${by[1] ?? 'nothing'})`);
   s.stage.conditions.wind = [0, 0]; s.tap('KeyE'); const Q = () => g.act.peek(), mid = Math.atan2(x - BOARD.x, z - BOARD.z);
-  const had = [], hits = [[0.2, 0], [0, -0.3], [0, 0.0]].map(([off, early]) => { let hit = false; while (Q().phase !== 'aim') s.frame(); P.yaw = mid + off; s.hold('Space', 1.05 + early); for (let i = 0; i < 60 * 14 && (i < 30 || Q().phase !== 'aim'); i++) { s.frame(); hit ||= Q().hit; } had.push(g.quests.has('smallball')); return hit; });
-  t.ok(hits.join() === 'false,false,true' && had.join() === 'false,false,true', `beside it and too early it flies by, a clean drive hits the scoreboard: ${hits.join(', ')}`);
+  const had = [], hits = [[0.2, 0], [0, -0.16], [0, 0]].map(([off, early]) => { let hit = false; while (Q().phase !== 'aim') s.frame(); P.yaw = mid + off; s.hold('Space', 0.95); const n = Math.round((0.34 + early) * 60) - 1; for (let i = 0; i < n; i++) s.frame(); s.tap('Space'); for (let i = 0; i < 60 * 14 && (i < 30 || Q().phase !== 'aim'); i++) { s.frame(); hit ||= Q().hit; } had.push(g.quests.has('smallball')); return hit; });
+  t.ok(hits.join() === 'false,false,true' && had.join() === 'false,false,true', `beside it and tapped too early it flies by, a clean drive hits the scoreboard: ${hits.join(', ')}`);
   s.tap('KeyE'); s.run(0.2); t.ok(!g.act && g.claims.free('wrigley', 'batting') && !g.stage.scene.children.some((o) => o.name === 'tee-club'), 'and E gives the ballpark back'); U.uNight.value = 0;
 }
 t.done();

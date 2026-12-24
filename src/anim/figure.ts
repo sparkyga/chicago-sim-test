@@ -23,6 +23,8 @@ export class Figure {
   private uHide = { value: 0 }; private uGone = { value: 0 };
   private skin: THREE.Mesh; private print: THREE.Mesh | null = null;
   private how: Bending;
+  /** Everything of the figure is in here, wherever it sits in its frame: a bus driver is five metres ahead of the middle of the bus. */
+  private readonly around = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 1.5);
   readonly depth: THREE.Material;
 
   constructor() {
@@ -45,7 +47,7 @@ export class Figure {
 
   /** Put on other clothes. */
   dress(look: Look) {
-    const { geometry, print } = dress(look), around = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 1.5);
+    const { geometry, print } = dress(look), { around } = this;
     this.skin.geometry.dispose(); this.skin.geometry = geometry; geometry.boundingSphere = around;
     if (this.print) { this.print.removeFromParent(); this.print.geometry.dispose(); (this.print.material as THREE.Material).dispose(); this.print = null; }
     if (print) { print.geometry.boundingSphere = around; this.print = this.mesh(print.geometry, decalMaterial(print.map, 0, false, this.how)); }
@@ -53,7 +55,7 @@ export class Figure {
 
   /** Take over a solved body. Fingers and flaps have been set in `bend` before. */
   set(b: Body) {
-    this.bend.set(b);
+    this.bend.set(b); this.around.center.fromArray(b.p, 0);
     this.tex.needsUpdate = true;
     for (const [n, i] of SOCKETS) { const s = this.sockets[n]; s.position.fromArray(b.p, i * 3); s.quaternion.fromArray(b.w, i * 4); }
     // The trunk as a whole, from the hips to the neck, for whoever draws it stiff.
