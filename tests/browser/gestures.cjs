@@ -4,18 +4,19 @@ const { writeFileSync } = require('fs');
 const { devices } = require('playwright');
 const { open, suite } = require('./lib.cjs');
 const shots = [], snap = async (p, name) => { await p.evaluate(() => sim.draw()); shots.push([name, (await p.screenshot()).toString('base64'), p.viewportSize()]); };
-/** The ten that the game began with and sixteen more, some of them locked, one a secret, one that keeps quiet until it is earned. Gestures that quests bring along stay out of it, or every new one would move the pages. */
+/** This suite is about the wheel, and digits and pages depend on what is on it. So it always has the same: the ten that the game began with. */
+const ten = (p) => p.evaluate(async () => { (await import('/src/game/emotes.ts')).EMOTES.length = 10; });
+/** Sixteen more, some of them locked, one a secret, one that keeps quiet until it is earned. */
 const more = async (p) => p.evaluate(async () => {
   const { EMOTES } = await import('/src/game/emotes.ts'), names = ['Stretch', 'Bow', 'Facepalm', 'Lean back', 'Push-ups', 'Jumping jacks', 'Air guitar', 'Zombie', 'Look at the phone', 'Salsa', 'Point at the sky', 'Laugh'];
-  EMOTES.length = 10;
-  names.forEach((name, i) => EMOTES.splice(8, 0, { id: `x${i}`, name, icon: EMOTES[(i * 3 + 1) % 8].icon, pose: EMOTES[i % 8].pose, length: 1 }));
-  EMOTES.splice(3, 0, { id: 'sock', name: 'Sock', icon: EMOTES[1].icon, pose: EMOTES[0].pose, need: { quest: 'dibs', text: 'Respect the lawn chair' } }, { id: 'hold', name: 'Hold it', icon: EMOTES[2].icon, pose: EMOTES[0].pose, need: { quest: 'movie', hush: true } }, { id: 'ork', name: 'Ork', icon: EMOTES[4].icon, pose: EMOTES[0].pose, need: { quest: 'zoo', text: '???' } }, { id: 'last', name: 'Last', icon: EMOTES[5].icon, pose: EMOTES[0].pose, need: { xp: 1e6, text: 'A million XP' } });
+  names.forEach((name, i) => EMOTES.splice(8, 0, { id: `x${i}`, name, icon: EMOTES[(i * 3 + 1) % 8].icon, pose: EMOTES[i % 8].pose, motion: EMOTES[i % 8].motion, length: 1 }));
+  EMOTES.splice(3, 0, { id: 'sock', name: 'Sock', icon: EMOTES[1].icon, pose: EMOTES[0].pose, motion: EMOTES[0].motion, need: { quest: 'dibs', text: 'Respect the lawn chair' } }, { id: 'hold', name: 'Hold it', icon: EMOTES[2].icon, pose: EMOTES[0].pose, motion: EMOTES[0].motion, need: { quest: 'movie', hush: true } }, { id: 'ork', name: 'Ork', icon: EMOTES[4].icon, pose: EMOTES[0].pose, motion: EMOTES[0].motion, need: { quest: 'zoo', text: '???' } }, { id: 'last', name: 'Last', icon: EMOTES[5].icon, pose: EMOTES[0].pose, motion: EMOTES[0].motion, need: { xp: 1e6, text: 'A million XP' } });
   window.W = sim.game.wheel; window.hub = () => document.querySelector('.hub').textContent; window.onRing = () => [...document.querySelectorAll('.ring button:not(.turn):not([hidden])')].map((b) => b.getAttribute('aria-label'));
   window.shut = () => { W.close(); sim.game.emote = null; sim.advance(0.05); };
   return EMOTES.length;
 });
 (async () => {
-  const t = suite('gestures'), { b, p, errs } = await open({ settings: { viewRadius: 320, shadows: false } }), run = (f, a) => p.evaluate(f, a);
+  const t = suite('gestures'), { b, p, errs } = await open({ settings: { viewRadius: 320, shadows: false } }), run = (f, a) => p.evaluate(f, a); await ten(p);
   let r = await run(() => { const o = {}; sim.input.set('KeyT', true); sim.advance(0.1); o.open = sim.game.wheel.on; const yaw = sim.player.yaw; sim.input.turn(0, -60); sim.advance(0.05); o.pick = document.querySelector('.hub').textContent; o.still = sim.player.yaw === yaw && sim.player.pitch < 0.2; sim.input.set('KeyT', false); sim.advance(0.1); o.id = sim.game.emote?.e.id; o.closed = !sim.game.wheel.on; o.third = !sim.game.first; o.seen = sim.game.avatar.root.visible; return o; });
   t.ok(r.open && r.pick === 'Wave' && r.still && r.id === 'wave' && r.closed, `hold T, push up, let go: ${r.pick}. The view does not turn meanwhile`);
   t.ok(r.third && r.seen, 'the view steps back so the player can see it');
@@ -58,7 +59,7 @@ const more = async (p) => p.evaluate(async () => {
   // ---- phones
   for (const [name, w, h] of [['upright', 390, 844], ['small, upright', 360, 600], ['sideways', 844, 390], ['small, sideways, with the bars of a browser', 740, 300]]) {
     const { defaultBrowserType, ...d } = devices['iPhone 14 Pro'], q = await open({ device: { ...d, viewport: { width: w, height: h }, deviceScaleFactor: 1 }, settings: { viewRadius: 320, renderScale: 0.6, shadows: false }, save: { xp: 700 } }), P = q.p;
-    await more(P);
+    await ten(P); await more(P);
     const tap = async (sel, i = 0) => { const c = await P.evaluate(([s, k]) => { const e = [...document.querySelectorAll(s)].filter((x) => x.getClientRects().length)[k]?.getBoundingClientRect(); return e && [e.x + e.width / 2, e.y + e.height / 2]; }, [sel, i]); if (!c) return false; await P.touchscreen.tap(...c); await P.evaluate(() => sim.advance(0.1)); return true; };
     await tap('.topkeys button', 2); await P.waitForTimeout(250); // it opens with a small movement
     const a = await P.evaluate(() => { const box = (e) => e.getBoundingClientRect(), T = [...document.querySelectorAll('.ring .turn')].map(box), S = [...document.querySelectorAll('.ring button:not(.turn)')].map(box), near = (m, n) => Math.hypot(m.x + m.width / 2 - n.x - n.width / 2, m.y + m.height / 2 - n.y - n.height / 2) - (m.width + n.width) / 2; return { on: W.on, page: W.page, key: !!document.querySelector('.leaves kbd'), size: Math.min(...T.map((e) => e.width)), inside: [...T, ...S].every((e) => e.x >= 0 && e.y >= 0 && e.right <= innerWidth && e.bottom <= innerHeight), gap: Math.min(...T.flatMap((m) => S.map((n) => near(m, n)))) }; });
