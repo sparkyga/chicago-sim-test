@@ -1,6 +1,6 @@
 # Ukrainian Village and East Village
 
-240 pages in `src/world/book/ukrainian.ts`: 18 for buildings with parts made by hand (`src/landmarks/hoods/ukrainian-*.ts`), 222 by page alone. Saint Nicholas has no page, because it stands past the edge of the map. Pictures: `hood-ukrainian-schools-churches.jpg`, `hood-ukrainian-houses-corners.jpg`.
+488 pages in `src/world/book/ukrainian.ts`: 19 for buildings with parts made by hand (`src/landmarks/hoods/ukrainian-*.ts`), 469 by page alone. Saint Nicholas has no page, because it stands past the edge of the map. Pictures: `hood-ukrainian-schools-churches.jpg`, `hood-ukrainian-houses-corners.jpg`.
 
 Scores from 0 to 10 are my own, from comparing with the photos. A dash means that I kept no picture from before, so there is nothing to score.
 
@@ -27,12 +27,17 @@ Scores from 0 to 10 are my own, from comparing with the photos. A dash means tha
 | 87 workers cottages | landmark catalogs: type, material, year | pages: brick, gable to the street, stairs | - | 5 |
 | 81 flats west of Leavitt | catalog of 2006: floors, year; photos of the rows | pages: dark brick, slanted bays, stepped edges, porches | - | 5 |
 | Other flats of the district | the same catalogs | pages, floors or material put right | - | 5 |
+| 235 more buildings of both districts: flats, houses, corner stores, a loft, 14 of recent years | catalogs of 2002, 2005 and 2006: type or floors, year, in East Village the material | pages in bulk, styled by decade after the photographed houses | - | 4 |
+| Music bar, 1035 N Western | written description | page, door, maroon awning without the name | - | 5 |
+| Parish school beside the cathedral, 2250 W Cortez, 1910 | catalog of 2006 | page | - | 4 |
+| San Marco Church, 2032 W Augusta | one line in the report of 2002 | page: brick church | - | 3 |
 | 1042 N Damen, former synagogue of 1902 | text only | page: hall with round windows | - | 3 |
 | 1137, 1139, 1141 N Leavitt | article of 2014 about the plan | pages: new brick condominiums where a church stood | - | 3 |
 
-## Left to the rules
+## Without a photo
 
-- No photo found that surely shows the building: San Marco Church (2032 W Augusta), Bear Stewart, Fatpour, Wicker Park Athletic Club, Wendy's, 1707 W Division, 1010 N Ashland, Sylvia, the garage at Augusta and Paulina, 1005 N Western, and most of the rows on Division Street.
+- No photo was found that surely shows these: San Marco Church, the shops at 2027, 2005 and 1707 W Division, the bakery works at 1011 N Damen, the club at 1635 and the restaurant at 1623 W Division, 1010 N Ashland, 1000 N Oakley, the garage at Augusta and Paulina, 1005 N Western. Their pages take use, floors and year from the survey; score 3.
+- Left to the rules, because none of the reports lists them: Paulina, Hermitage, Marshfield, most of Division, Ashland and Augusta, and Thomas and Haddon west of Leavitt except for the hospital.
 - Chicago Avenue lies 400 m past the edge of the map. Nothing was made there.
 
 ## For LOG.md: what is guessed
@@ -42,12 +47,14 @@ Scores from 0 to 10 are my own, from comparing with the photos. A dash means tha
 - Ginsburg: the new name on the front. The photo of June 2024 still shows the old one.
 - Saint Nicholas: the proportions of the domes. Hospital: the rhythm of windows on the health center. 1801 W Division: the rear half.
 - Cottages and flats: the shade of the brick, the kind of porch and the edge of the roof of each single house. The catalogs give only type, floors, material and year.
+- The 235 pages in bulk: windows, porch, cornice and shade of each house. Only type, floors and year come from a source.
+- 1035 N Western: how many windows, and where the door is.
 - 1112 N Damen and 1103 N Hoyne: that the photos show these addresses.
 - 1042 N Damen: everything but its use and age. 1137 to 1141 N Leavitt: the whole look.
 - All mosaics and murals are own designs, not copies.
 
 ## Checks
 
-- On the state handed in: `tsc` clean, `book` 4/4, `fronts` 9/9. `houses` 3/4: the 24 spots it names are all in other parts.
-- Before the last merges: `free` 12/12, `visit` 12/12. `visit` also ran before three pages were moved to the right houses.
-- Full sweep for places nobody gets out of, with everything built by hand here, but before those three pages were moved: 20 places, none in this part. Of 79,528 spots in gaps between houses all have a way out.
+- On the state handed in: `tsc` clean, `book` 4/4, `fronts` 9/9, `free` 12/12. `houses` 3/4: the 22 spots it names are all in other parts.
+- `visit` 12/12 before the last eight pages.
+- Full sweep for places nobody gets out of, before the last 250 pages and before the door and awning at 1035 N Western: 20 places, none in this part. Of 79,528 spots in gaps between houses all have a way out.

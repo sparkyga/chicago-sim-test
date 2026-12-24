@@ -37,12 +37,13 @@ export function steps(p: Place, x: number, z: number, w: number, y: number, deep
 }
 
 // ------------------------------------------------ Our Lady of Mount Carmel ----
-/** 690 W Belmont, 1913: English Gothic in grey limestone. Two towers of different height, three deep doors between them, three tall windows over the doors. */
+/** 690 W Belmont, 1913: English Gothic in grey limestone. Two tall towers, three deep doors between them, three tall windows over the doors. */
 export function carmel(k: Kit) {
   const p = k.at(245.7, -2237.9, -Q, 4.8), D = p.draw, st = 0xcdc3b0, trim = 0xdbd2c0, dark = 0xb3a994, slate = 0x5d6468;
   volume(p, rect(-45.7, -3.4, -10.5, 10.4), -0.6, 12.2, st, ST, { parapet: 0.3 }); volume(p, rect(-45.5, -28.9, 10.4, 16.3), -0.6, 8.6, st, ST);
   roofed(p, [-1.2, -0.05], [-45.5, -0.05], 10.3, 12.1, 19.6, slate, TILE, { wall: st, wallCode: ST });
   D.box(-24.5, 12.1, 0, 42.6, 0.5, 21.6, trim, CUT, 'b');
+  p.box(-32.2, 5.4, -10.85, 5.3, 12, 0.8, st, ST); // closes the crack to the rectory, which is narrower than a person
   // Buttressed bays along both sides.
   for (const s of [1, -1]) for (let i = 0; i < 7; i++) {
     const x = -8.4 - i * 5.5, low = s > 0 && i > 2; p.frame(x, 0, s > 0 ? 10.4 : -10.5, -s * Q);
@@ -62,8 +63,8 @@ export function carmel(k: Kit) {
   for (const [z, w, h] of [[0, 2.6, 5.7], [3.55, 2.3, 5.1], [-3.55, 2.3, 5.1]]) door(p, z, Y, w, h, trim, dark);
   for (const s of [1, -1]) for (const e of [0.9, 3.4]) D.beam([e, Y + 0.95 - (e > 1 ? 0.8 : 0), s * 6.1], [e, Y - (e > 1 ? 1 : 0), s * 6.1], 0.06, IRON);
   for (const s of [1, -1]) D.beam([0.4, Y + 0.95, s * 6.1], [3.6, Y + 0.05, s * 6.1], 0.06, IRON);
-  // Towers: the west one a storey higher.
-  tower(p, 8.05, 2.62, 30.2, st, trim, dark); tower(p, -7.95, 2.55, 25.6, st, trim, dark);
+  // Two towers alike. In photographs the nearer one always looks taller.
+  for (const z of [8.05, -7.95]) tower(p, z, 2.6, 28.2, st, trim, dark);
   for (const s of [1, -1]) D.box(1.4, 0.35, s * 8.05, 0.1, 0.02, 0.1, st);
   notice(p, 5.2, 8.6, 0, ['OUR LADY OF', 'MOUNT CARMEL', 'ROMAN CATHOLIC', 'CHURCH'], '#234a32', '#efe9d0');
 }

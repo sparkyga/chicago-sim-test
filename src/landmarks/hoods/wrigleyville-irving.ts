@@ -1,11 +1,11 @@
 import { M } from '../../game/art';
 import { curtain, each, mine, volume, win } from '../exteriors/facade';
 import { box, write, type Kit } from '../exteriors/kit';
-import type { XZ } from '../exteriors/roofs';
+import { stage, type XZ } from '../exteriors/roofs';
 import type { Shape } from '../../world/build/shape';
 import { pole } from './wrigleyville-civic';
 
-const B = M.BRICK, Q = Math.PI / 2;
+const B = M.BRICK, CUT = M.CONCRETE, Q = Math.PI / 2;
 export const YOUTH: XZ[] = [[-460.25, -3816.13], [-459.44, -3775.3], [-450.77, -3775.43], [-451.79, -3816.33]];
 export const STAND: XZ[] = [[-443.08, -3817.85], [-442.71, -3809.53], [-437.94, -3809.62], [-438.22, -3816.23], [-439.25, -3818.02]];
 
@@ -55,4 +55,32 @@ export function byrons(k: Kit) {
   // Tables beside it, one under a blue parasol.
   for (const [x, z, sun] of [[4.6, -1.6, 1], [4.8, 1.8, 0]]) { const y = p.under(x, z), t = 0x9a7a54; p.box(x, y + 0.74, z, 0.75, 0.07, 1.8, t, M.BOARDS); for (const s of [1, -1]) { D.box(x + s * 0.68, y + 0.45, z, 0.28, 0.06, 1.8, t, M.BOARDS); for (const e of [0.65, -0.65]) D.beam([x + s * 0.55, y, z + e], [x + s * 0.12, y + 0.72, z + e], 0.07, 0x6e5840); } if (sun) { D.cyl(x, z, y, y + 2.5, 0.03, 0.03, 6, 0xd8d8d0); D.cyl(x, z, y + 2.1, y + 2.6, 1.25, 0.05, 8, 0x4f9ad0, M.FABRIC); } }
   pole(p, 3.4, -3.7, 5.2, Q);
+}
+
+export const CORNER: XZ[] = [[-712.7, -3233.7], [-711.3, -3231.4], [-698.4, -3231.6], [-698.2, -3229.5], [-683.9, -3229.4], [-683.8, -3231.2], [-679.5, -3231.4], [-678.3, -3232.8], [-687.6, -3248.5], [-688.6, -3248.2], [-692.5, -3245.5], [-694.9, -3243.4], [-695.4, -3244.1]];
+const BODY: XZ[] = [CORNER[0], CORNER[1], ...CORNER.slice(6)];
+/** 3700 N Clark, on the corner of Waveland, 1910, after a photograph of 2008: golden brick, a small tower with a slate cap on the corner, yellow teeth under the parapet, red awnings all around. */
+export function wavelandCorner(k: Kit) {
+  const y = 8.25, p = k.at(-693, -3238, 0, y), D = p.draw, gold = 0xa08d6c, tooth = 0xc4a766, H = 8.4, red = 0x9e2b33, dark = 0x2b2826, R = mine(p, BODY);
+  volume(p, R, -0.8, H, gold, B, { parapet: 0.7, roof: 0x8d8980 });
+  /** Window with a flat pointed head of brick. */
+  const pane = (S: Shape, z: number, w: number, blind = false) => { const v = 4.95, h = 2; if (blind) S.box(0.03, v + h / 2, z, 0.05, h, w, 0x96794f, B, 'k'); else win(S, 0.01, v, z, w, h, { cols: w > 1.2 ? 2 : 1, rows: w > 1.2 ? 1 : 2, frame: dark, trim: 0xb9ab90 }); for (const s of [1, -1]) S.quad([0.1, v + h, z + (s > 0 ? w / 2 + 0.12 : 0)], [0.1, v + h, z - (s > 0 ? 0 : w / 2 + 0.12)], [0.1, v + h + (s > 0 ? 0.34 : 0.14), z - (s > 0 ? 0 : w / 2 + 0.12)], [0.1, v + h + (s > 0 ? 0.14 : 0.34), z + (s > 0 ? w / 2 + 0.12 : 0)], tooth, 0); };
+  const cloth = (S: Shape, a: number, b: number, d = 1.5, top = 3.9) => { const e = 2.75; S.quad([d, e, b], [d, e, a], [0.05, top, a], [0.05, top, b], red, M.FABRIC, true); S.quad([d, e - 0.32, b], [d, e - 0.32, a], [d, e, a], [d, e, b], red, M.FABRIC, true); for (const z of [a, b]) S.quad([0.05, top, z], [0.05, top, z], [d, e, z], [0.05, e, z], red, M.FABRIC, true); };
+  each(p, R, (S, l, i) => {
+    if (i !== 1 && i !== 3) return; const at = (m: number) => (i === 1 ? -l / 2 + m : l / 2 - m); // m counts from the tower
+    for (const [m, w] of i === 1 ? [[4.4, -0.95], [6.9, 0.95], [9.8, 2.2], [12.8, 0.95], [15.4, 0.95], [18.5, 2.2], [21.6, 0.95], [24.4, 0.95], [27.6, 2.2]] : [[4.4, 1.7], [7, 0.8], [9.6, 0.8], [12.4, 1.7], [15.4, 0.8]]) pane(S, at(m), Math.abs(w), w < 0);
+    const n = Math.round(l / 0.55); for (let j = 0; j < n; j++) { const z = -l / 2 + ((j + 0.5) * l) / n; S.box(0.09, 7.42 - (j % 2) * 0.12, z, 0.18, j % 2 ? 0.75 : 0.5, 0.2, gold, 0, 'kt'); S.box(0.11, 7.1 - (j % 2) * 0.24, z, 0.24, 0.16, 0.24, tooth, 0, 'k'); } S.box(0.1, 7.85, 0, 0.22, 0.36, l, gold, B, 'k'); S.box(0.02, H + 0.03, 0, 0.34, 0.1, l, 0x8a7a5e, CUT); S.box(0.06, 4.15, 0, 0.16, 0.2, l, 0xb9ab90, CUT, 'k');
+    // Ground floor: glass between brick piers, lamps behind it.
+    const c = Math.round(l / 3.6); for (let j = 0; j < c; j++) curtain(S, 0.06, 0.6, 2.9, -l / 2 + (l * j) / c + 0.35, -l / 2 + (l * (j + 1)) / c - 0.35, 3, 1, { seed: i * 5 + j, lit: 0.9, glass: 0x3b3f3c, bar: dark });
+    if (i === 1) cloth(S, at(20) < at(29) ? at(20.2) : at(29), at(20) < at(29) ? at(31) : at(20.2)); else cloth(S, Math.min(at(3.2), at(17)), Math.max(at(3.2), at(17)));
+  });
+  p.frame();
+  // The room with the long awning that stands out into Waveland Avenue.
+  { const [x0, , z0] = p.local(-698.2, 0, -3231.4), [x1, , z1] = p.local(-683.9, 0, -3229.4); p.block([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], -0.6, 3); p.frame((x0 + x1) / 2, 0, z1, -Q); const l = x1 - x0; D.box(-1, 0.2, 0, 2, 1.2, l, gold, B, 'b'); curtain(D, 0.02, 0.8, 2.75, -l / 2, l / 2, 9, 1, { seed: 2, lit: 0.95, glass: 0x3b3f3c, bar: dark }); D.quad([0.5, 2.7, l / 2 + 0.2], [0.5, 2.7, -l / 2 - 0.2], [-2, 4, -l / 2 - 0.2], [-2, 4, l / 2 + 0.2], red, M.FABRIC, true); D.quad([0.5, 2.36, l / 2 + 0.2], [0.5, 2.36, -l / 2 - 0.2], [0.5, 2.7, -l / 2 - 0.2], [0.5, 2.7, l / 2 + 0.2], red, M.FABRIC, true); for (const s of [1, -1]) { D.quad([0.5, 2.7, s * (l / 2 + 0.2)], [0.5, 2.36, s * (l / 2 + 0.2)], [-2, 2.36, s * (l / 2 + 0.2)], [-2, 4, s * (l / 2 + 0.2)], red, M.FABRIC, true); D.box(-1, 1.7, s * (l / 2 - 0.05), 2, 2, 0.1, 0x3b3f3c, M.GLASS); } p.frame(); }
+  // Tower.
+  const [tx, , tz] = p.local(-680.7, 0, -3233.6), r = 2.05, f = Math.PI / 8, q = r / Math.cos(f); stage(D, tx, tz, -0.8, 11.1, q, q, 8, gold, B, { turn: f }); stage(D, tx, tz, 4.05, 4.3, q + 0.1, q + 0.1, 8, 0xb9ab90, CUT, { turn: f }); stage(D, tx, tz, 11, 11.25, q + 0.45, q + 0.5, 8, 0x5f5a55, 0, { turn: f }); stage(D, tx, tz, 11.25, 13.6, q + 0.5, 0.06, 8, 0x4a4f55, M.SHINGLE, { turn: f });
+  p.block(Array.from({ length: 8 }, (_, i): XZ => [tx + Math.cos(f + (i * Math.PI) / 4) * q, tz + Math.sin(f + (i * Math.PI) / 4) * q]), -0.8, 11.2); p.post(tx, tz, 0.9, 11.2, 13);
+  for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; p.frame(tx, 0, tz, a); for (const e of [-0.42, 0, 0.42]) { D.box(r + 0.03, 9.1, e, 0.05, 1.9, 0.2, 0x7f6844, 0, 'k'); D.box(r + 0.06, 8.05, e, 0.12, 0.14, 0.24, tooth, 0, 'k'); } if (i === 0 || i === 6 || i === 7) { p.frame(tx + Math.cos(a) * r, 0, tz - Math.sin(a) * r, a); pane(D, 0, 1.05); } }
+  p.frame(tx + Math.cos(-Q / 2) * r, 0, tz - Math.sin(-Q / 2) * r, -Q / 2); cloth(D, -1.9, 1.9, 1.7); D.box(0.03, 1.5, 0, 0.1, 2.6, 1.3, dark, 0, 'k'); win(D, 0.08, 0.4, 0, 1, 2.1, { cols: 2, rows: 1, frame: dark, sill: false, lit: true });
+  p.board(2.4, 0.3, (c, w, h) => { box(c, 0, 0, w, h, '#9e2b33'); write(c, 'CLARK & WAVELAND', w / 2, h / 2, w * 0.92, h * 0.7, '#f1e9dc'); }, 1.73, 2.59, 0, { on: true, px: 64 }); p.frame();
 }

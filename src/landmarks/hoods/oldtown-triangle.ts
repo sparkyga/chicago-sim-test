@@ -1,7 +1,8 @@
 import { M } from '../../game/art';
 import { win } from '../exteriors/facade';
-import type { Kit, Place } from '../exteriors/kit';
+import { write, type Kit, type Place } from '../exteriors/kit';
 import { roofed, stage } from '../exteriors/roofs';
+import { nameStone, portal } from './parts';
 
 const CUT = M.CONCRETE, B = M.BRICK;
 
@@ -101,3 +102,33 @@ export function gables(k: Kit) {
   };
   one(1125.5, 571.6, 1125.3, 562.2, 15, 7.05, 10.6, 0x5f6d66, true); one(1182.6, 643.6, 1189.4, 643.5, 17, 6.8, 9.7, 0xc9bfa8, false);
 }
+
+/** The Crilly apartments: over every door the name of one of the builder's children in stone, at the two ends Eugenie and Florimond, as the streets were called. */
+export function names(k: Kit) {
+  k.cast = 0; const OLD = 0xd8c9a4;
+  for (const [z0, z1, x, n] of [[730.8, 722.8, 1187.9, 'EDGAR'], [746.5, 739, 1188.3, 'ERMINIE'], [762.6, 754.7, 1188.8, 'OLIVER'], [778.6, 770.8, 1189.05, 'ISABELLE']] as const) { const p = k.wall(x, z1, x, z0); portal(p, { doors: 1, w: 1.15, h: 2.5, arch: 'round', name: n, steps: 0.3, lamps: false, d: 0.4, trim: OLD, door: 0x3a2a20 }); }
+  portal(k.wall(1191, 782.6, 1200.4, 782.25), { doors: 1, w: 1.2, h: 2.5, arch: 'round', name: 'EUGENIE', steps: 0.3, lamps: true, d: 0.4, trim: OLD, door: 0x3a2a20 });
+  nameStone(k.wall(1213.4, 718.3, 1203.6, 718.4), 'FLORIMOND', { y: 3.35, h: 0.26, z: -0.2, plate: OLD });
+}
+/** Dates and names on the fronts of Sedgwick and Willow streets, as the National Register lists them. */
+export function dates(k: Kit) {
+  k.cast = 0; const ST = 0xcfc4aa;
+  { const p = k.wall(946.5, 606.1, 946.8, 615.7), S = p.draw, y = 14.9, r = 1.9; for (let i = 0; i < 10; i++) { const a = (Math.PI * i) / 10, b = (Math.PI * (i + 1)) / 10, q = (t: number, e: number, x: number) => [x, y + Math.sin(t) * e, Math.cos(t) * e]; S.quad(q(a, 0, 0.3), q(a, 0, 0.3), q(b, r, 0.3), q(a, r, 0.3), 0x8f5a48, B); S.quad(q(a, r, 0.36), q(a, r + 0.24, 0.36), q(b, r + 0.24, 0.36), q(b, r, 0.36), ST, CUT); S.quad(q(a, r + 0.24, 0.36), q(a, r + 0.24, 0), q(b, r + 0.24, 0), q(b, r + 0.24, 0.36), ST, CUT); S.quad(q(b, 0, 0), q(b, 0, 0), q(a, r + 0.24, 0), q(b, r + 0.24, 0), ST, CUT); } S.box(0.18, y - 0.1, 0, 0.42, 0.22, 4.6, ST, CUT);
+    p.board(2.9, 1.25, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, '1881', w / 2, h * 0.27, w * 0.4, h * 0.32, '#e8dfc8'); write(c, 'DEPPE', w / 2, h * 0.72, w * 0.78, h * 0.4, '#e8dfc8'); }, 0.33, y + 0.78, 0, { cut: true, key: 'deppe' }); }
+  { const p = k.wall(1167.5, 643.2, 1173.9, 643.1); nameStone(p, 'J. SOMMER 1887', { y: 10.7, h: 0.34, plate: ST }); }
+  { const p = k.wall(930.1, 696.5, 929.8, 688.4), S = p.draw, y = 6.1; for (let i = -2; i < 14; i++) { const a = (Math.PI * i) / 11.5, b = (Math.PI * (i + 0.9)) / 11.5, q = (t: number, e: number) => [0.1, y + Math.sin(t) * e, 1.8 + Math.cos(t) * e]; S.quad(q(a, 1.25), q(a, 1.7), q(b, 1.7), q(b, 1.25), i % 2 ? 0x7a4636 : ST, i % 2 ? B : CUT); } } // the horseshoe
+  { const p = k.wall(1108, 646.1, 1113.7, 646), S = p.draw; S.quad([0.95, 7.5, 2.1], [0.95, 7.5, -2.1], [0.95, 9.7, 0], [0.95, 9.7, 0], 0x8d4f42, B, true); for (const s of [1, -1]) { S.beam([1, 7.45, s * 2.25], [1, 9.8, 0], 0.18, ST); S.quad([0, 7.45, s * 2.25], [1, 7.45, s * 2.25], [1, 9.75, 0], [0, 9.75, 0], 0x5a5550, M.SHINGLE, true); }
+    p.board(1.7, 0.85, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#cfc4aa'; c.beginPath(); c.arc(w / 2, h, w * 0.48, Math.PI, 0); c.fill(); write(c, '1891', w / 2, h * 0.68, w * 0.6, h * 0.42, '#5a4a3a'); }, 1.0, 8.1, 0, { cut: true, key: '1891' }); p.board(3.2, 0.42, (c, w, h) => { c.fillStyle = '#24513c'; c.fillRect(0, 0, w, h); write(c, 'MENOMONEE CLUB', w / 2, h / 2, w * 0.92, h * 0.66, '#f3eedc'); }, 0.95, 3.35, 0, { key: 'club' }); }
+}
+
+/** Garden walls of the fifties after photos: at Eugenie and Fern Court pale stones below and reused brick above, on Lincoln Park West behind the houses of Lincoln Avenue
+ *  rubble in all colours. Each has a gap to walk through. */
+export const gardenwalls = (fern: boolean) => (k: Kit) => {
+  k.cast = 0; const rnd = (n: number) => { const v = Math.sin(n * 12.9898 + 4.1) * 43758.5; return v - Math.floor(v); };
+  const run = (ax: number, az: number, bx: number, bz: number, h: number, rough: number, tones: number[], brick: number) => {
+    const p = k.wall(ax, az, bx, bz), S = p.draw, l = Math.hypot(bx - ax, bz - az); p.box(-0.16, h / 2 - 0.15, 0, 0.32, h + 0.3, l, brick, B, 'b'); S.box(-0.16, h + 0.04, 0, 0.4, 0.1, l + 0.04, 0x8a705c, B);
+    for (let r = 0, y = 0.02; y < rough - 0.1; r++) { const t = 0.2 + rnd(r * 7 + l) * 0.14; for (let z = -l / 2 + 0.02, i = 0; z < l / 2 - 0.1; i++) { const w = Math.min(l / 2 - 0.02 - z, 0.26 + rnd(r * 31 + i * 3 + l) * 0.5); for (const s of [1, -1]) { const x = s > 0 ? 0.03 : -0.35, a = z + 0.015, b = z + w - 0.015; if (s > 0) S.quad([x, y, b], [x, y, a], [x, y + t - 0.03, a], [x, y + t - 0.03, b], tones[Math.floor(rnd(r * 13 + i * 5) * tones.length)], M.STONE); else S.quad([x, y, a], [x, y, b], [x, y + t - 0.03, b], [x, y + t - 0.03, a], tones[Math.floor(rnd(r * 17 + i * 5) * tones.length)], M.STONE); } z += w; } y += t; }
+  };
+  if (fern) { const PALE = [0xd9cdb0, 0xcfc0a0, 0xc4b594, 0xe0d6be, 0xb9a988]; run(867, 780.6, 877.7, 780.4, 2, 1.05, PALE, 0xa58a72); run(877.7, 780.4, 877.75, 772.6, 2, 1.05, PALE, 0xa58a72); return; }
+  const MIX = [0x9a9389, 0x7d756c, 0xb3a68f, 0x8f7a68, 0xc2b8a4, 0x6d6a68]; run(1145.3, 423.4, 1145.6, 431.4, 1.7, 1.65, MIX, 0x857a70); run(1145.7, 433.2, 1146, 443.5, 1.7, 1.65, MIX, 0x857a70);
+};

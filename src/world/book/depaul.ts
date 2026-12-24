@@ -39,13 +39,30 @@ export const depaul: Page[] = [
   { at: [-451, -557], what: 'Richardson Library, 2350 N Kenmore, 1992: red brick, a tower at the corner of the quad', kind: 'civic', is: 'college', floors: 4, high: 16.6, wall: 0x7b4e45, round: true, flat: true, made: true },
   { at: [-370, -231], what: 'Byrne Hall, 2219 N Kenmore, 1907: grey stone, curved gables', kind: 'civic', is: 'college', floors: 5, base: 1.2, high: 21.2, wall: 0xaca696, round: true, made: true },
   { at: [-324, -245], what: 'St. Vincent de Paul Church, 1010 W Webster, 1897: grey stone, two towers', kind: 'church', arch: 'round', wall: 0xaca696, made: true },
-  { at: [-286, -1236], what: 'St. George, 2701 N Sheffield: dark brick, a steep roof of slate, gables with round windows', kind: 'church', arch: 'round', high: 14, wall: 0x6f4a3e, round: true, made: true },
+  { at: [-286, -1236], what: 'St. George, 2701 N Sheffield: dark brick, a steep roof of slate, gables with round windows', kind: 'church', arch: 'round', high: 14, wall: 0x84503f, round: true, made: true },
   { at: [-619, -324], what: 'Oscar Mayer School, 2250 N Clifton, 1959: two storeys of brick and wide aluminium windows, after the survey of the school board; the colour of the brick is a guess', kind: 'civic', is: 'school', floors: 2, base: 0.4, wall: 0x8d5a40, round: true, trim: 'limestone', frame: 'grey', win: 'class', head: 'none', top: 'stone', edge: 'none', marks: ['belt'], made: true, flat: true },
   // Lincoln Avenue. The rest of the row at Montana is in the file for the main streets.
   { at: [0, -661], what: '2428 N Lincoln: grey stone with dark painted bays', kind: 'greystone', floors: 3, wall: 0x9c9382, trim: 'brown', frame: 'brown', bay: 'square', top: 'metal', metal: 'brown', shop: true },
   { at: [-229, -881], what: 'Apollo Theater, 2540 N Lincoln, 1978: tan stucco with stepped lines, a lobby of glass under a letter board', kind: 'modern', floors: 3, wall: 0xb3a184, round: true, flat: true, made: true },
-  { at: [-346, -1143], what: 'Sampson Apartments, 2640 N Sheffield, 1968: eleven storeys of brown brick for elderly people, one plain grid of windows', kind: 'modern', floors: 11, wall: 0x7b5f54, round: true, trim: 'grey', frame: 'white', win: 'pair', head: 'none', top: 'coping', edge: 'none', marks: [], bay: 'none', porch: 'canopy', flat: true },
-  { at: [-349, -1288], what: 'Sampson Apartments, 2720 N Sheffield: the second tower, like the first', kind: 'modern', floors: 10, wall: 0x7b5f54, round: true, trim: 'grey', frame: 'white', win: 'pair', head: 'none', top: 'coping', edge: 'none', marks: [], bay: 'none', porch: 'canopy', flat: true },
+  { at: [-346, -1143], what: 'Sampson Apartments, 2640 N Sheffield, 1965: eleven storeys of brown red brick', kind: 'modern', floors: 11, wall: 0x634841, round: true, flat: true, made: true },
+  { at: [-349, -1288], what: 'Sampson Apartments, 2720 N Sheffield, 1965: the second tower', kind: 'modern', wall: 0x634841, round: true, flat: true, made: true },
+  { at: [-351, -1222], what: 'Sheffield of Lincoln Park, 2700 N Sheffield, 2023: six white storeys between the two towers; newer than the survey', kind: 'modern', wall: 0xdfe1df, round: true, flat: true, made: true },
   // Garages in the yard of the row houses on Fullerton, which touch them.
   { at: [-181, -566], what: 'Garages behind 923 W Fullerton', made: true }, { at: [-168, -567], what: 'Garages behind 919 W Fullerton', made: true },
+  { at: [-199, -845], what: 'Elevate, 2518 N Lincoln, 2017: ten storeys, a grid of red panels and glass round a court', kind: 'modern', floors: 10, high: 35.4, wall: 0x93493c, round: true, flat: true, made: true },
+  // Racine Avenue: offices of the university in old houses.
+  { at: [-676, -537], what: '2347 N Racine: orange brick with stone bands', kind: 'brick', floors: 2, wall: 0x8f5238, made: true },
+  { at: [-678, -531], what: '2343 N Racine: black brown brick, a white bay', kind: 'brick', floors: 2, wall: 0x43332f, made: true },
+  { at: [-676, -515], what: '2339 to 2341 N Racine: red brick for two families', kind: 'brick', floors: 2, wall: 0x893f34, made: true },
+  { at: [-676, -497], what: '2333 to 2335 N Racine: yellow brick', kind: 'brick', floors: 2, wall: 0x937a55, made: true },
+  // From the National Register: what they were built for and when. No pictures, so colours stay those of the rules.
+  { at: [-473, -632], what: 'Factory at 2401 N Seminary, about 1909', kind: 'industrial', floors: 2, round: true, flat: true },
+  { at: [-272, -735], what: 'Common Sense Novelty Company, 2435 N Sheffield, 1909, flats today', kind: 'industrial', flat: true },
+  // Lincoln Avenue around Elevate, seen in the pictures of its architects.
+  { at: [-153, -827], what: '2506 to 2516 N Lincoln: three storeys of yellow brown brick, shops under black awnings', kind: 'store', floors: 3, wall: 0x86684a, trim: 'limestone', frame: 'white', win: 'pair', head: 'none', top: 'coping', set: 1, bay: 'none', shop: true, made: true },
+  { at: [-144, -868], what: '2519 N Lincoln: tan plaster in steps with terraces over a floor of brick', kind: 'modern', floors: 4, wall: 0xbba98a, round: true, trim: 'brown', frame: 'brown', win: 'wide', head: 'none', top: 'coping', shop: true },
+  { at: [-203, -1386], what: 'Holy Covenant Church, 925 W Diversey: red brick, a corner tower, a low steep roof, a painted wall on Wilton', kind: 'church', arch: 'pointed', high: 11, wall: 0x87493c, round: true, made: true },
+  { at: [80, -650], what: 'The Porter, 2411 N Lincoln, 2023: five storeys of orange red brick in a triangle; newer than the survey, which has 8.5 metres', kind: 'modern', wall: 0x91503c, round: true, flat: true, made: true },
+  { at: [40, -628], what: '2400 N Lincoln, at Fullerton: two storeys of brown brick, a small house on the roof at the point', kind: 'store', wall: 0x6d5241, flat: true, made: true },
+  { at: [126, -653], what: '750 W Fullerton, at Halsted: two storeys of red brown brick, a band of stone, wide shop windows', kind: 'store', floors: 2, wall: 0x7f4c3a, round: true, trim: 'limestone', frame: 'black', win: 'pair', head: 'none', top: 'coping', edge: 'band', marks: ['belt'], shop: true, bay: 'none', flat: true },
 ];

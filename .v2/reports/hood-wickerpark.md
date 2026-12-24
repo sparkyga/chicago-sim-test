@@ -1,6 +1,6 @@
 # Wicker Park
 
-53 pages in `src/world/book/wickerpark.ts`, hand-made pieces in `src/landmarks/hoods/wickerpark*.ts`. Pictures: `hood-wickerpark-schools-churches-banks.jpg`, `hood-wickerpark-mansions.jpg`. Scores are my own, from comparing pictures with photos.
+161 pages in `src/world/book/wickerpark.ts`, hand-made pieces in `src/landmarks/hoods/wickerpark*.ts`. Pictures: `hood-wickerpark-schools-churches-banks.jpg`, `hood-wickerpark-mansions.jpg`, `hood-wickerpark-old-houses.jpg`. Scores are my own, from comparing pictures with photos.
 
 | Building | Source | What was done | Before | After |
 |---|---|---|---|---|
@@ -33,10 +33,18 @@
 | Pierce: Runge 2138, Weinhardt 2137, 2118, 2124, 2146, 2024 | one to six photos each | each drawn whole | 3 | 8 |
 | 2115 W Evergreen | four photos | drawn whole: round tower, stone porch, checkered dormer | 3 | 8 |
 | 1408 N Milwaukee, 2046, 2119, 2156, 2200, 2201 and 2204 W North, 1414 N Damen, 2020 W Schiller, 1958 W Evergreen, 1250, 1259 and 1528 N Wood, 1238, 1240 and 1266 N Wolcott, 1430 and 1526 N Hoyne, 2123, 2127, 2131 and 2133 W Le Moyne | one photo each | pages only | 3 | 6 |
+| Schiller Street opposite the park, 1913 to 1957, 13 houses | twelve photos | pages only; no towers on 1941 and 1951, the fronts are too narrow for the rule that draws them | 3 | 6 |
+| Hoyne 1421, 1513, 1524; Leavitt 1452, 1456, 1501, 1504; 2129 W Le Moyne | one photo each | pages only | 3 | 7 |
+| Evergreen, 14 houses from 1829 to 2143 | one photo each | pages only | 3 | 6 |
+| Oakley 1303 to 1524, 10 houses | one photo each, by address | pages only | 3 | 7 |
+| Claremont, Bell, Potomac, Wolcott, Damen, Honore, Elk Grove, Le Moyne, Crystal, Hermitage, Marshfield, Winchester, Wood, Wabansia: some 45 houses | one photo each | pages only | 3 | 6 |
+| Corners: North and Bell, Division and Wood, Division and Wolcott, Damen and Potomac | one or two photos each | pages only | 4 | 6 |
+| Drum factory at 1728 N Damen, 2130, 2150 and 2052 W North, 1640 W Division, 1400 N Honore | one photo each | pages only | 3 | 6 |
 
 Clemente High School, St. Mary of Nazareth Hospital and the other houses on Milwaukee Avenue are the work of other parts (`ukrainian`, `streetssouth`). Clemente's gym has its page here.
 
 Not touched for lack of a photo that surely shows the building: Annunciation School, Puerto Rican High School (moved away long ago), Miracle Healing Temple, Church of the Comforter, Rehoboth Christian Church, The Den Theatre, Comedy Clubhouse, Centrum Bucktown, The Cloisters, the clinics, and most shops of one floor.
+Still open from the list of 19:55 for the same reason: The Linden House, 2222 W Division, the banks and shops of one floor, 2155 W Pierce.
 
 ## For LOG.md: what is guessed
 
@@ -49,10 +57,14 @@ Not touched for lack of a photo that surely shows the building: Annunciation Sch
 - Lines on boards such as WELCOME, OPEN HOUSE and service hours are made up. The paintings at Pritzker are my own.
 - Dean Playground: kind and place of everything.
 - 1336 N Hoyne, 2115 W Evergreen, 2146 W Pierce, 2133 W Le Moyne and the pair 2123 and 2127 were matched with their photos by the position given for the picture and by outline, not by a number on the door.
+- Houses without an address on their photo were matched by the photographer's position, the neighbors and the outline: all of Schiller and Evergreen, 1265 and 1241 N Wolcott, 1220 and 1222 N Damen, the four corners, 2052 and 2147 W North. Least sure: 2025 or 2023 W Evergreen for the mansard with the spire, 2052 or 2060 W North for the grey wall with round windows.
+- 2147 W North has a flat roof here because the survey says so; the real one has a great gable. 2143 W Evergreen: the photo shows only the porch.
 
 ## Checks
 
-- `book` 4 of 4. `houses`: nothing of this part is named any more; the spot at 1437 N Milwaukee belongs to `streetssouth`, the others are elsewhere.
-- Full sweep before the last merge (scan, flood, try, gaps): 0 places without a way out outside the enclosures of the zoo. The houses at 2115 W Evergreen, 2146 W Pierce, 1336 and 1417 N Hoyne came after it.
-- `fronts` failed after the merge, because two builders had both called a site `montessori`: they threw each other out in every frame and no jump to that corner ended. All sites of this part now begin with `wp:`.
-- Triangles from 18 m away in a picture 720 pixels high: churches 3,000 to 7,900, houses 1,100 to 5,100, De Diego 11,500 on 180 m, Noel and Home Bank 5,300. Wicker Park Lutheran and De Diego are above the budget for one building.
+All on 2d71eda4, the last state of the code.
+
+- `book` 4 of 4, `fronts` 9 of 9, `tsc` clean. `houses` 3 of 4: hand-made things on houses of other parts, none in this one.
+- Full sweep (scan, flood, try, gaps): no place without a way out in this part, no closed gap anywhere. Four small places elsewhere: (1855, 1619), (1803, 1281), (1190, 323), (1697, 1187).
+- Not run to an end: `visit` and `parts`.
+- Triangles from 18 m away in a picture 720 pixels high: churches 3,000 to 7,900, houses 1,100 to 5,100, De Diego 11,500 on 180 m before its east windows were added, Noel and Home Bank 5,300. Wicker Park Lutheran and De Diego are above the budget for one building.

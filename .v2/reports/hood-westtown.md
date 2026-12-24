@@ -1,6 +1,6 @@
 # West Town
 
-16 buildings by page in `src/world/book/westtown.ts`, 39 drawn whole in `src/landmarks/hoods/westtown-*.ts`, grounds in `westtown-grounds.ts`. Pictures: `hood-westtown-schools-park.jpg`, `hood-westtown-streets.jpg`. Scores are my own, from comparing with the photos.
+81 buildings by page in `src/world/book/westtown.ts`, 42 drawn whole in `src/landmarks/hoods/westtown-*.ts`, grounds in `westtown-grounds.ts`. Pictures: `hood-westtown-schools-park.jpg`, `hood-westtown-streets.jpg`. Scores are my own, from comparing with the photos.
 
 | Building | Source | What was done | Before | After |
 |---|---|---|---|---|
@@ -30,14 +30,19 @@
 | Painted loft with the flag tank, 1735 N Ashland | one photo, text of the architects | drawn whole, murals of our own | 3 | 8 |
 | Two showrooms on North Avenue | three photos | drawn whole, without names | 2 | 7 |
 | Drive-in, 1333 W North | one photo at night | drawn whole | 2 | 7 |
+| Houses on Bosworth, Greenview, Cleaver, Noble, Thomas, Cortez, Augusta, Haddon, Ashland, Elston, about fifty | one photo each, titled with its address, placed by the house numbers of the map | page: storeys, brick, lintels, roof edge, door | 3 | 6 |
+| Corners at Thomas and Milwaukee, Haddon and Milwaukee, Blackhawk and Noble, three houses on Blackhawk | one photo each | page | 3 | 6 |
+| Hamburger stand of 1937, 1141 N Ashland | one photo | drawn whole, round top with the price | 2 | 8 |
+| Tiled hot-dog corner, Ashland and Wabansia | two photos | drawn whole, checks and blue band, without its name | 2 | 7 |
+| The Frontier, tire shop and fish restaurant on Ashland | a detail or one photo each | page | 3 | 5 |
 | Hotel at Ashland and North | a drawing of its architects | page | 4 | 5 |
 | Playgrounds: Montessori, Cleaver, Park 536; Goose Island Overlook | map only | equipment, fence, benches, signs | 2 | 5 |
 
 Were there already and untouched: Holy Trinity Church, St. Stanislaus Kostka Church, Chopin Theatre, Polish Triangle, Salt Shed, Hideout.
 
-Left to the rules, no photo that surely shows them: The Frontier, Mott St, The Ace on Ashland, Home Depot, Ally, the car dealers on Elston, the filling stations.
+Left to the rules, no photo that surely shows them: Mott St, The Ace on Ashland, Home Depot, Ally, the car dealers and works on Elston, the stores on North Avenue and Willow Street, the filling stations. The Fairgrounds of the Salt Shed are a yard, not a building.
 
-Checks: `book`, `fronts` and `parts` pass. `houses` names no building of this part; it fails on 16 places of other parts and on `edge:124`, the works at the edge of the map along Augusta. After the last merge `tsc` reports two unused names in `streetssouth.ts`, which is not part of this work. On foot (a test of our own with the parts of `free`, not `free` itself): 28 blocks of 160 m around everything new, every doubtful place tried, nobody stuck. Over the 6,000 triangles of the brief: Montessori (three mapped buildings) 11,800, Rowe Elementary 10,400, the fieldhouse 9,600, the settlement house 9,400, Holy Trinity High 8,700, the parish hall with the rectory 8,100.
+Checks: `book`, `fronts` and `parts` pass. `houses` names no building of this part; it fails on places of other parts and on `edge:124`, the works at the edge of the map along Augusta. `tsc` is clean. On foot (a test of our own with the parts of `free`, not `free` itself): 28 blocks of 160 m around everything new, every doubtful place tried, nobody stuck. Over the 6,000 triangles of the brief: Montessori (three mapped buildings) 11,800, Rowe Elementary 10,400, the fieldhouse 9,600, the settlement house 9,400, Holy Trinity High 8,700, the parish hall with the rectory 8,100.
 
 ## Lines for LOG.md
 

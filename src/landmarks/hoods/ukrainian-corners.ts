@@ -3,7 +3,7 @@ import type { Shape } from '../../world/build/shape';
 import { apron } from '../exteriors/arches';
 import { rect } from '../exteriors/churches';
 import { each, mine, win } from '../exteriors/facade';
-import { type Kit, type Place } from '../exteriors/kit';
+import { awning, box, write, type Kit, type Place } from '../exteriors/kit';
 import { arc, fan, run, strip, type ZY } from '../exteriors/masonry';
 import { bar, flat, pitched, roofed, walls, type XZ } from '../exteriors/roofs';
 
@@ -82,4 +82,11 @@ export function haddon(k: Kit) {
   D.quad([0.75, 3.75, W + 0.5], [0.75, 3.75, 0.95], [-2.6, 5.5, 0.95], [-2.6, 5.5, W + 0.5], ROOF, SH, true); for (const z of [0.95, W + 0.5]) bar(D, [0.75, 3.72, z], [-2.6, 5.46, z], 0.14, 0x6e5547); p.fence(0.3, 2.7, 0.3, 4.6, 1.1, 2.2); p.stairs(2, 0.02, 1.95, 0.4, 1.2, 1.95, 1.25, 0xb5bab8, 0);
   p.frame(-2.6, 0, 2.6, 0); D.box(0.05, 2.35, -0.6, 0.1, 2.2, 1, 0x6b4a34, M.PLANKS, 'k'); strip(D, 0.11, -0.9, -0.3, 2.3, 3.2, 0x3f4a50, M.WINDOW); win(D, 0, 2, 1.1, 0.9, 1.7, { cols: 1, rows: 2, frame: BLUE, trim: BLUE }); p.frame();
   for (const [x, z] of [[-3, 3.6], [-9, -2.6]]) { D.box(x, 8.7, z, 0.8, 2.6, 0.7, RED, B, 'b'); D.box(x, 10.05, z, 0.98, 0.2, 0.88, STONE, CUT); }
+}
+
+/** Music bar at Western and Cortez, after a written description: yellow brick with few and small windows, a maroon awning that promises dancing. Its name is left out. */
+export function musicBar(k: Kit) {
+  const p = k.wall(-3052.8, 2159, -3052.3, 2176.6, 6.24), D = p.draw, M0 = 0x6a2430;
+  D.box(0.08, 1.15, -3.4, 0.12, 2.3, 1.9, 0x2a211e, 0, 'k'); for (const s of [-0.47, 0.47]) { strip(D, 0.15, -3.4 + s - 0.36, -3.4 + s + 0.36, 1, 2, 0x34302a, M.WINDOW); D.ball(0.18, 1.02, -3.4 + s * 0.2, 0.04, 0.04, 0.04, 6, 0xc9a24a, G); }
+  awning(p, -3.4, 6.6, 2.75, 1.3, M0); p.board(6.5, 0.46, (c, w, h) => { box(c, 0, 0, w, h, '#6a2430'); write(c, 'MUSIC  FRIENDLY  DANCING', w / 2, h / 2, w * 0.86, h * 0.62, '#efe6d2'); }, 1.32, 2.6, -3.4);
 }

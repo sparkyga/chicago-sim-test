@@ -23,6 +23,9 @@ Branch `claude/v2-hood-parks`. Code: `src/landmarks/hoods/parks*.ts`, `src/world
 | Small houses | map | names, doors, hatches at eight houses; eight pages | 3 | 6 (no photos) |
 | Small sculptures | map, short texts | Curve XXII, Chevron, passenger pigeon, lemon tree, Starlight, mountain lions, relic of the fire, finial, Kennison's boulder | 0 | 6 (only hinted at; most without a photo) |
 | Golf course, bird sanctuary, harbor | map | pins and tees, hides, two cranes, four plates on the old shoreline | 3 | 6 |
+| Charitas | text | woman with two children on a round base (second round, 20:00 UTC) | 0 | 6 (no photo; base guessed) |
+| Bird sanctuary, Diversey Natural Area, Grandmother's Garden, North Pond | map, city's nature plan | fence on its real line with three gates, five boards, three names, a low rail | 3 | 7 |
+| Steelroots, bison, market, pizza window, driving range | map, short text | roots of brown steel, bronze bison, eight tents from spring to autumn, hatch, name | 0 | 6 (posture of the bison and tents guessed) |
 
 ## For LOG.md: what is guessed
 
@@ -31,22 +34,14 @@ Branch `claude/v2-hood-parks`. Code: `src/landmarks/hoods/parks*.ts`, `src/world
 - Spacing and shape of the lamps and benches along the paths. The map has only 36 lamps in the whole park.
 - Shape and colours of the playground towers; what the taco, bicycle and cafe hatches offer.
 - Mileposts: the map gives a number for six of 18, the others follow from the street grid. Two that the map calls 2800 N stand at about 2600 N and say so.
-- Left out: "Dragon" on the South Field, Steel Roots and the bison at the museum. No picture was found.
+- The gates of the bird sanctuary stand open here; in reality they are locked but for guided walks.
+- Base of Charitas, posture of the bison, number and place of the market tents (they stand every day of the warm months, not only on market days).
+- Left out: "Dragon" on the South Field, Rites of Spring, the plates for Meeker and Reva Logan. No picture or description was found.
 
 ## Tests
 
-Passed on this branch: `pins`, `visit`, `parks`, `memorials`, `free`, `finder`, `races`, `courses`, `softball`, `hawk`, `volley`, `lawn`, `golf`, `street`, `people`, all before the last merge of the common branch. `finder` missed its time limit twice on a busy machine and passed alone. After the merge of 18:58 UTC only `bigpark`, `book`, `fronts`, `houses` and `benches` were run again:
-
-- `bigpark` (new) 16/17. It walks out of the playgrounds, up the steps and down the slides, looks for things in water or on streets, and counts triangles. Red: two place ids are used twice, `ext:terracotta` (hoods/lincolnnorth.ts and exteriors.ts) and `ext:gables` (hoods/southport-rows.ts and hoods/oldtown.ts). None is from the park.
-- `book` 4/4.
-- `fronts` 7/8: jumps to mercury, musicbox and terracotta do not end where they should. The same with the park switched off.
-- `benches` 13/14: 13 benches of the map are left out, 8 are expected. None of the new ones is in the park (the three at 1437.8,224.6, 1523.3,262.7 and 1470.4,387.2 were among those left out before).
-- `houses` 3/4: names buildings of many parts that miss `made: true` or a line in `hung.ts`; the clash named in the next lines is the only one the park has to do with.
-
-`houses` on the first hand-in: "1558,1092.2 grounds:clark", the tennis courts on the roof at Clark Street, are not in `src/world/hung.ts`. It passes without the park's places. The same courts with the same geometry stand there without them, so I take it that the order in which the suite visits places changed and shows an old gap; that is likely, not proven. The line for `hung.ts` would be `[1558, 1092.2], // grounds:clark`.
+State of 20:07 UTC, with the common branch of 19:57 merged: `bigpark` 18/18 (new suite: ways out of the playgrounds, steps and slides, nothing in water or on streets, the bike lane free from Irving Park Road to Fullerton, names used once, triangles), `book` 4/4, `fronts` 9/9, `skyline` 8/8 (147,058 triangles at the south pond, 146,808 before the park was worked on). Also passed then: `pins`, `visit`, `free`, `races`. `benches` 13/14: five benches of the map are missing outside the park (-2675.1,851.2, -1145.4,-2837.0, -1137.5,-2830.7, -1128.4,-2830.7, -610.0,-201.6), a clearing in another part takes them away. `courses`, `softball`, `hawk`, `volley`, `golf`, `lawn`, `street`, `people`, `finder` passed at 18:45 and were not repeated. `houses` was last run at 19:06 and named buildings of many parts; the only spot near the park is 1558,1092.2 grounds:clark, probably an old gap in `src/world/hung.ts`.
 
 Cost: 4,000 to about 40,000 triangles of the park's own things loaded at once at eight busy places. A statue has 6,000 to 16,000 (Franklin with the beds 20,000), more than the 6,000 the brief allows for a place people come to see; the older bronzes have 29,000 to 63,000.
-
-Suite `skyline` 8/8. The most triangles together are around the south pond, where 150,000 are allowed; it counts 147,058 there, 146,808 before the park was worked on.
 
 Pictures: `hood-parks-1.jpg` (monuments), `hood-parks-2.jpg` (fields, playgrounds, trail).

@@ -115,6 +115,10 @@ can do at the moment.
 - **Music:** 35 songs with a journal of their own, and settings for how often they play.
 - **Nobody gets stuck:** ladders, docks and climbing along the river and the harbors.
 
+## Buildings after photographs
+
+More than 4,000 buildings follow photographs, landmark reports or public records: how many storeys, which brick, which windows, how the roof ends. Several hundred schools, churches, park buildings, towers and corner houses also have their own entrances, towers and signs, and the parks their playgrounds, fields and fences. The rest of the city follows rules. [LOG.md](LOG.md) says for every part of the city what is guessed.
+
 ## What there is to do
 
 You start at North Avenue Beach with a bike, a jetpack and a motorboat. New places, quests and small
@@ -193,6 +197,7 @@ coordinates.
 
 - Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, ODbL 1.0
 - Building footprints and neighborhoods: City of Chicago Data Portal
+- Wood or brick of homes: Cook County Assessor, Cook County Open Data
 - Elevation and LiDAR: U.S. Geological Survey 3D Elevation Program, Cook County 2017
 - Weather, air quality and waves: [Open-Meteo.com](https://open-meteo.com), CC BY 4.0, with the
   National Weather Service as a fallback

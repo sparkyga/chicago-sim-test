@@ -78,8 +78,15 @@ export function triangle(k: Kit) {
 /** Shards of green between thin lines on a pale ground: our own drawing in the spirit of the wall. */
 const shards = (c: CanvasRenderingContext2D, W: number, H: number) => { box(c, 0, 0, W, H, '#c9cccd'); const G_ = ['#2f6b55', '#8fbf3a', '#b9d36a', '#9aa7a0', '#3f8a5f']; for (let i = 0; i < 15; i++) { const y = H * (0.02 + i * 0.062), r = (n: number) => rnd(i * 9.7 + n), s = i % 2 ? 1 : -1, x = W * (0.5 + s * 0.12); c.fillStyle = G_[i % 5]; c.beginPath(); c.moveTo(x - s * W * (0.3 + r(1) * 0.15), y + H * 0.02); c.lineTo(x + s * W * (0.28 + r(2) * 0.2), y - H * 0.03 + r(3) * H * 0.02); c.lineTo(x + s * W * r(4) * 0.12, y + H * (0.06 + r(5) * 0.06)); c.closePath(); c.fill(); c.strokeStyle = '#7f8b86'; c.lineWidth = 1; c.stroke(); } };
 
-/** The car dealer at 2501 N Elston, after the aerial picture of 2024: a front all of glass in white frames, three floors high. */
-export function dealer(k: Kit) { const p = k.wall(-2545.31, -831.63, -2502.99, -792.53, 4.8), l = 57.6, D = p.draw; glaze(D, 0.1, 0.4, 13.4, -l / 2 + 0.5, l / 2 - 0.5, 18, 5, { glass: 0x7d98a5, bar: 0xdfe2e1, lit: 0.55, seed: 9, wide: 0.34 }); D.box(0.35, 13.75, 0, 0.7, 0.7, l + 0.4, 0xdfe2e1, 0, 'k'); D.box(0.12, 0.2, 0, 0.24, 0.5, l, 0x8d8f8e, CUT, 'kb'); D.box(0.9, 4, 0, 1.8, 0.24, 9, 0xdfe2e1); }
+/** The car dealer at 2501 N Elston, 2015, after a photograph from the avenue: a hall of green glass three floors high in dark bars, a broad band of silver panels that turns the corner over the show windows, and a white slab standing up through the roof. */
+export function dealer(k: Kit) {
+  const p = k.wall(-2545.31, -831.63, -2502.99, -792.53, 4.8), l = 57.6, D = p.draw, SILVER = 0xc8cdd0, BAR = 0x3c4448; glaze(D, 0.1, 7, 13.6, -l / 2 + 0.5, l / 2 - 0.5, 18, 2, { glass: 0x7f9c98, bar: BAR, lit: 0.55, seed: 9, wide: 0.3 }); glaze(D, 0.1, 0.4, 5.2, -l / 2 + 0.5, l / 2 - 0.5, 14, 1, { glass: 0x5f7a7a, bar: BAR, lit: 0.8, seed: 4, wide: 0.3 });
+  p.box(0.7, 6.1, 0, 1.4, 1.7, l + 0.6, SILVER); for (let i = 1; i < 16; i++) D.box(1.41, 6.1, -l / 2 + (l * i) / 16, 0.03, 1.7, 0.06, 0x9aa1a5, 0, 'k'); D.box(0.4, 14, 0, 0.8, 0.6, l + 0.4, 0x2b3033, 0, 'k'); D.box(0.12, 0.2, 0, 0.24, 0.5, l, 0x8d8f8e, CUT, 'kb'); p.box(0.2, 8.6, -l / 2 + 2.2, 1.6, 17.2, 3, 0xe3e5e4); p.box(1.2, 2.6, l / 2 - 15, 1.2, 5.4, 2.6, SILVER);
+}
+/** Red letters over a yellow foot on the taqueria at Western and Moffat. */
+export function delgados(k: Kit) {
+  for (const [a, b, c, d] of [[-3082.75, 546.73, -3082.38, 557.7], [-3082.38, 557.7, -3074.46, 557.46]]) { const p = k.wall(a, b, c, d), l = Math.hypot(c - a, d - b); p.draw.box(0.05, 0.5, 0, 0.1, 1.1, l, 0xe3c51f, 0, 'kb'); p.board(6.4, 0.75, (c2, W, H) => { box(c2, 0, 0, W, H, '#ece9e0'); write(c2, 'DELGADO’S', W / 2, H / 2, W * 0.95, H * 0.86, '#c4302c', { weight: 900 }); }, 0.1, 3.5, 0, { px: 56, key: 'delgado' }); }
+}
 
 /** 1880 N Milwaukee, finished in 2026 on a lot that lies empty on the map: five floors in a frame of tan plaster, a grid of dark bronze with tall windows in it, loggias between, shops below. After the architects' picture. */
 const LOFTS: XZ[] = [[-2982, 506.9], [-2952.4, 530.5], [-2936, 511.6], [-2965.6, 488]];
