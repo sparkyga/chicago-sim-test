@@ -219,7 +219,9 @@ export function pickUp(o: Letterbox) {
     else {
       const down = phase === 'lift' ? sin(PI * min(1, t / LIFT)) ** 1.3 : 0, sides = held() ? 1 : phase === 'stow' ? 1 - ease(t, 0, 0.12) : 0;
       pose = holding(down, phase === 'lift' ? HELP : along(LEFT[phase === 'cork' || phase === 'gift' || phase === 'draw' || phase === 'stow' ? phase : 'ready'], t), sides);
-      V.update(dt, 'ride', 0, { pose, look: undefined });
+      // The way to the bottle is walked, already on the way down: nobody slides there in a crouch.
+      if (phase === 'lift' && t < 0.36 && hypot(stand.x - from.x, stand.z - from.z) > 0.15) { V.update(dt, 'stand', 0); V.adjust((p) => { p.hip[1] -= 0.24 * down; p.lean += 0.5 * down; }); }
+      else V.update(dt, 'ride', 0, { pose, look: undefined });
     }
     R.updateMatrixWorld(true);
     if (phase === 'fly') { return; }
