@@ -41,6 +41,10 @@ export function streetsnorth(g: Game) {
   group(g, 'ivanhoe', 148, -1856, 280, ivanhoe);
   group(g, 'belmont1362', -1134, -2212, 260, belport);
   group(g, 'belmont800', 45, -2236, 240, brackets);
+  group(g, 'broadwaybelmont', 447, -2208, 280, turrets);
+  group(g, 'clark3301', -168, -2430, 240, greenbay);
+  group(g, 'halsted3441', 58, -2764, 220, olive);
+  group(g, 'clark2754', 405, -1394, 240, blocks);
   group(g, 'broadway3418', 389, -2655, 240, balls);
 }
 
@@ -477,4 +481,54 @@ function brackets(k: Kit) {
     S.box(0.16, 4.1, 0, 0.36, 0.62, l + 0.06, RED_, 0, 'k'); S.box(0.34, 4.5, 0, 0.74, 0.16, l + 0.4, RED_); for (let i = 0; i <= Math.max(1, Math.round(l / 3)); i++) S.box(0.4, 4.1, l / 2 - 0.15 - ((l - 0.3) * i) / Math.max(1, Math.round(l / 3)), 0.3, 0.72, 0.24, CREAM, CUT, 'k');
     if (l > 10) for (let i = 0; i < Math.round(l / 3); i++) { const z = l / 2 - (l * (i + 0.5)) / Math.round(l / 3); S.box(0.35, 4.12, z, 0.04, 0.3, 1.9, CREAM); S.box(0.37, 4.12, z, 0.03, 0.2, 1.78, RED_); }
   }
+}
+
+/** A round bay of pressed metal that hangs on a corner: a bowl under it, windows toward `at`, bands, and a cone or a flat top. */
+function roundBay(k: Kit, x: number, z: number, y: number, o: { r: number; y0: number; floors: number; unit: number; skin: number; trim: number; at: number[]; cone?: number; roof?: number; n?: number; w?: number }) {
+  const { r, y0, floors, unit, skin, trim, at, cone = 0, roof = 0x5b5650, n = 14, w = 0.95 } = o, t = k.at(x, z, 0, y), S = t.draw, end = y0 + floors * unit, ring = (v: number, h: number, e: number, c: number) => stage(S, 0, 0, v, v + h, r + e, r + e, n, c, 0, { cap: true });
+  S.tube([[0, y0 - 0.95, 0], [0, y0 - 0.5, 0], [0, y0, 0]], [r * 0.5, r * 0.86, r], n, skin); stage(S, 0, 0, y0, end + 0.75, r, r, n, skin, 0, { cap: true });
+  for (let f = 0; f < floors; f++) { const v = y0 + f * unit; ring(v, 0.16, 0.1, trim); ring(v + 0.72, 0.1, 0.06, trim); for (const a of at) { t.frame(Math.cos(a) * r, 0, -Math.sin(a) * r, a); win(t.draw, 0, v + 0.86, 0, w, unit - 1.2, { cols: 1, rows: 2, frame: 0xd8d4c8, trim, sill: false, lit: lit(a * 3 + f) }); t.draw.box(0.03, v + 0.44, 0, 0.08, 0.36, w * 0.8, trim, 0, 'k'); } } t.frame();
+  ring(end + 0.05, 0.12, 0.08, trim); for (let i = 0; i < 18; i++) { const a = (i * Math.PI) / 9; S.box(Math.cos(a) * (r + 0.06), end + 0.44, Math.sin(a) * (r + 0.06), 0.14, 0.28, 0.14, trim); } ring(end + 0.66, 0.2, 0.28, skin);
+  if (cone) { stage(S, 0, 0, end + 0.86, end + 0.86 + cone, r + 0.3, 0.05, n, roof, M.SHINGLE); S.tube([[0, end + 0.8 + cone, 0], [0, end + 1.3 + cone, 0]], [0.08, 0.02], 5, 0x3a3a3a); }
+}
+
+/** Broadway and Belmont, about 1890: three pointed bays of dark metal, a slate roof, a gable with round windows on Broadway, and a stone arch at the west end. */
+function turrets(k: Kit) {
+  const Y = 5.06, SK = 0x3b4148, TR = 0x59616a, SLATE = 0x585c60, RED_ = 0x86452f, LIME = 0xb9a78c;
+  roundBay(k, 454, -2215.5, Y, { r: 1.75, y0: 4.7, floors: 2, unit: 3.15, skin: SK, trim: TR, at: [-0.5, 0.2, 0.9, 1.6, 2.3], cone: 4.7, roof: 0x8b8378 });
+  const E: AB = [455, -2193.7, 454.7, -2214.1], N: AB = [452.3, -2216.4, 435.6, -2216.4];
+  for (const [q, e] of [[E, true], [N, false]] as [AB, boolean][]) {
+    const [p, l] = face(k, q, Y), S = p.draw; S.box(0.12, 11.2, 0, 0.34, 0.4, l, SK, 0, 'k');
+    S.quad([0.3, 11.4, l / 2], [0.3, 11.4, -l / 2], [-1.5, 13.6, -l / 2 + 0.6], [-1.5, 13.6, l / 2 - 0.6], SLATE, M.SHINGLE, true); S.quad([-1.5, 13.6, l / 2 - 0.6], [-1.5, 13.6, 0.6 - l / 2], [-5, 13.7, 0.6 - l / 2], [-5, 13.7, l / 2 - 0.6], SLATE, M.CONCRETE, true); for (const s of [1, -1]) S.quad([0.3, 11.4, (s * l) / 2], [-1.5, 13.6, s * (l / 2 - 0.6)], [-5, 13.7, s * (l / 2 - 0.6)], [-5, 11.4, (s * l) / 2], SLATE, M.SHINGLE, true);
+    // A bay with a pyramid of its own.
+    const b = e ? l / 2 - 3.4 : -1.2, w = 1.15, side = (D: Shape) => { for (const v of [4.9, 8.05]) { win(D, 0.02, v + 0.75, 0, 1, 1.95, { cols: 1, rows: 2, frame: 0xd8d4c8, sill: false, trim: TR, lit: lit(v + b) }); D.box(0.03, v + 0.4, 0, 0.08, 0.4, 1, TR, 0, 'k'); } };
+    const pts: [number, number][] = [[0, b + w + 0.65], [1, b + w], [1, b - w], [0, b - w - 0.65]];
+    for (let i = 0; i < 3; i++) { const [xa, za] = pts[i], [xb, zb] = pts[i + 1], m = Math.hypot(xb - xa, zb - za); p.frame((xa + xb) / 2, 0, (za + zb) / 2, Math.atan2(xa - xb, za - zb)); const D = p.draw; D.quad([0, 4.6, m / 2], [0, 4.6, -m / 2], [0, 11.4, -m / 2], [0, 11.4, m / 2], SK); for (const v of [4.7, 7.95, 11.1]) D.box(0.06, v, 0, 0.16, 0.2, m + 0.1, TR); side(D); p.frame(); const top = [0.1, 14.6, b]; S.quad([xa * 1.12, 11.4, b + (za - b) * 1.12], [xb * 1.12, 11.4, b + (zb - b) * 1.12], top, top, 0x4c5054, M.SHINGLE, true); }
+    S.quad([0, 4.6, pts[3][1]], [1, 4.6, pts[2][1]], [1, 4.6, pts[1][1]], [0, 4.6, pts[0][1]], SK, 0, true);
+    if (e) { // the brick gable with two round windows
+      const z = l / 2 - 8.6, h = 1.9; S.box(0.12, 11.3, z, 0.3, 3, h * 2, RED_, M.BRICK, 'k'); S.box(0.12, 12.95, z, 0.4, 0.2, h * 2 + 0.2, LIME, CUT); for (const s of [0.75, -0.75]) win(S, 0.28, 9.2, z + s, 0.95, 2.1, { cols: 1, rows: 2, arch: true, surround: 0.16, trim: 0x9c5a44, frame: 0xd8d4c8, lit: lit(s) }); S.box(0.2, 12.1, z, 0.2, 0.5, 2.2, 0x9c5a44, CUT, 'k');
+      S.box(0.1, 13.2, -l / 2 + 4.4, 0.7, 4.4, 0.8, RED_, M.BRICK); S.box(0.1, 15.4, -l / 2 + 4.4, 0.9, 0.2, 1, LIME, CUT);
+    } else { // chimneys, and the gable over the stone arch
+      for (const z of [l / 2 - 3, 1.5]) { S.box(0.1, 13, z, 0.7, 4, 0.8, RED_, M.BRICK); S.box(0.1, 15.1, z, 0.9, 0.2, 1, LIME, CUT); }
+      const z = -l / 2 + 1.7; S.box(0.14, 6.2, z, 0.3, 12.4, 2.9, RED_, M.BRICK, 'k'); S.quad([0.3, 12.4, z + 1.45], [0.3, 12.4, z - 1.45], [0.3, 15, z], [0.3, 15, z], RED_, M.BRICK); S.quad([0.34, 12.35, z + 1.6], [-0.6, 12.35, z + 1.6], [-0.6, 15.2, z], [0.34, 15.2, z], LIME, CUT, true); S.quad([0.34, 12.35, z - 1.6], [-0.6, 12.35, z - 1.6], [-0.6, 15.2, z], [0.34, 15.2, z], LIME, CUT, true); S.box(0.1, 15.5, z, 0.3, 0.7, 0.3, LIME, CUT);
+      win(S, 0.3, 0.05, z, 1.5, 3, { cols: 2, rows: 2, arch: true, surround: 0.5, trim: LIME, frame: 0x2a2423, sill: false, lit: true }); for (const v of [5.2, 8.4]) win(S, 0.3, v, z, 1.1, 2.1, { cols: 1, rows: 2, surround: 0.2, trim: LIME, frame: 0xd8d4c8, lit: lit(v) });
+    }
+  }
+}
+
+/** 3301 North Clark: the round green bay at the corner of School Street and a square one beside it. */
+function greenbay(k: Kit) {
+  roundBay(k, -170.7, -2428, 8.66, { r: 1.55, y0: 4.7, floors: 2, unit: 3.3, skin: 0x2f5a4c, trim: 0x47796a, at: [-3.0, -2.25, -1.5, -0.75], cone: 0, w: 0.9 });
+  metalBay(k, [[-165.2, -2427.88], [-164.6, -2427.1], [-162.9, -2427.1], [-162.3, -2427.95]], 8.66, { y0: 4.5, floors: 2, unit: 3.4, skin: 0x2f5a4c, trim: 0x47796a, top: 0.7, frame: 0xd8d4c8 });
+}
+
+/** 3441 North Halsted: cream bays with green and red panels. */
+function olive(k: Kit) {
+  const panel: Draw = (c, W, H) => { box(c, 0, 0, W, H, '#c9bf98'); box(c, W * 0.07, H * 0.14, W * 0.86, H * 0.72, '#7a3a34'); box(c, W * 0.12, H * 0.22, W * 0.76, H * 0.56, '#3f6b52'); c.strokeStyle = '#7fa287'; c.lineWidth = 3; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(W * (0.22 + i * 0.19), H * 0.5, H * 0.16, 0, 5); c.stroke(); } };
+  for (const q of [[[58.4, -2770.4], [57.3, -2769.4], [57.4, -2767.6], [58.3, -2766.6]], [[58.4, -2761.3], [57.4, -2760.4], [57.5, -2758.7], [58.2, -2757.6]]]) metalBay(k, q, 4.79, { y0: 4.5, floors: 2, unit: 3.15, skin: 0xc9bf98, trim: 0xd9d0ac, panel, key: 'olv', top: 0.8, frame: 0x5a3630 });
+}
+
+/** 2742 to 2754 North Clark: grey blocks standing up along the edge of the roof, higher at the corner. */
+function blocks(k: Kit) {
+  const GREY = 0xa8a295; for (const q of [[414.7, -1402.2, 413.9, -1411.7], [417.8, -1382.8, 414.7, -1402.2], [413.9, -1411.7, 374.4, -1410.5]] as AB[]) { const [p, l] = face(k, q, 7.28), S = p.draw; S.box(0.12, 7.2, 0, 0.3, 0.24, l + 0.1, 0xb8b2a4, CUT, 'k'); S.box(0.1, 4.25, 0, 0.26, 0.3, l + 0.1, 0xb8b2a4, CUT, 'k'); for (let i = 0, n = Math.max(1, Math.round(l / 6)); i <= n; i++) { const z = l / 2 - 0.5 - ((l - 1) * i) / n; S.box(0, 8.5, z, 0.5, 0.9, 0.95, GREY, CUT); S.box(0, 8.98, z, 0.6, 0.14, 1.1, 0xb8b2a4, CUT); S.box(0.1, 7.75, z, 0.24, 0.7, 0.5, 0xb8b2a4, CUT, 'k'); } }
 }
