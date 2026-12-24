@@ -11,12 +11,16 @@ export interface Model {
   wheels: { o: THREE.Object3D; r: number }[];
   /** Turns with the steering. */
   steer: THREE.Object3D[];
+  /** A steering wheel: turns about its own x. */
+  helm?: THREE.Object3D;
   spin: { o: THREE.Object3D; axis: 'x' | 'y' | 'z'; rate: number }[];
   crank?: THREE.Object3D;
   flames: THREE.Object3D[];
   legs: THREE.Object3D[];
+  /** Arms of the jetpack, which fold down on the ground. */
+  grips: THREE.Object3D[];
 }
-const blank = (): Model => ({ root: new THREE.Group(), wheels: [], steer: [], spin: [], flames: [], legs: [] });
+const blank = (): Model => ({ root: new THREE.Group(), wheels: [], steer: [], spin: [], flames: [], legs: [], grips: [] });
 
 /** Put a finished shape into a pivot at (x, y, z). Shape points are relative to the pivot. */
 function part(parent: THREE.Object3D, S: Shape, x = 0, y = 0, z = 0) {
@@ -206,7 +210,7 @@ export function boat(): Model {
   S.tube([[-2.5, 0.66, -0.9], [-2.5, 1.35, -0.9]], [0.015, 0.015], 5, STEEL); S.ball(-2.5, 1.38, -0.9, 0.05, 0.05, 0.05, 8, 0xffffff, LAMP);
   m.root.add(solid(S));
   const W = new Shape(); W.tube(Array.from({ length: 13 }, (_, i) => [0, Math.sin(i * 0.5236) * 0.17, Math.cos(i * 0.5236) * 0.17]), Array(13).fill(0.016), 6, BLACK, 0, false); W.beam([0, -0.16, 0], [0, 0.16, 0], 0.03, BLACK);
-  const g = part(m.root, W, 0.72, 0.86, 0.42); g.rotation.z = 0.5;
+  m.helm = part(m.root, W, 0.72, 0.86, 0.42); m.helm.rotation.set(0, 0, 0.5, 'ZYX');
   flagPole(m.root, -2.62, 0.6, 0.55);
   return m;
 }
@@ -245,6 +249,9 @@ export function hover(): Model {
   const B = new Shape(); for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2, c = Math.cos(a), s = Math.sin(a); B.quad([0.04, s * 0.05, c * 0.05], [-0.04, s * 0.94 - c * 0.1, c * 0.94 + s * 0.1], [0.04, s * 0.94 + c * 0.1, c * 0.94 - s * 0.1], [0.04, s * 0.05, c * 0.05], 0x2a2e31, 0, true); }
   B.tube([[-0.08, 0, 0], [0.12, 0, 0]], [0.1, 0.05], 10, RED, GLOSS);
   m.spin.push({ o: part(m.root, B, -1.75, 1.72), axis: 'x', rate: 38 });
+  const H = new Shape(); H.tube(Array.from({ length: 13 }, (_, i) => [0, Math.sin(i * 0.5236) * 0.15, Math.cos(i * 0.5236) * 0.15]), Array(13).fill(0.016), 6, BLACK, 0, false); H.beam([0, -0.14, 0], [0, 0.14, 0], 0.028, BLACK);
+  m.helm = part(m.root, H, 0.52, 1.36, -0.42); m.helm.rotation.set(0, 0, 0.55, 'ZYX');
+  const C = new Shape(); C.beam([0.78, 0.68, -0.42], [0.54, 1.35, -0.42], 0.045, DARK); m.root.add(solid(C));
   return m;
 }
 
@@ -321,5 +328,10 @@ export function jetpack(): Model {
   }
   S.box(-0.1, 0.02, 0, 0.1, 0.36, 0.2, DARK); S.box(-0.22, 0.14, 0, 0.05, 0.05, 0.05, 0x66e0ff, GLOW);
   m.root.add(solid(S));
+  // An arm on each side with a grip to steer by. On the ground they fold down.
+  for (const s of [1, -1]) {
+    const H = new Shape(), z = 0.092 * s; H.tube([[0, 0, 0], [0.09, -0.012, z * 0.8], [0.3, -0.03, z]], [0.02, 0.018, 0.016], 6, 0x3a3f42); H.beam([0.318, -0.045, z], [0.352, 0.09, z], 0.036, BLACK); H.ball(0.354, 0.1, z, 0.022, 0.018, 0.022, 7, RED);
+    m.grips.push(part(m.root, H, -0.08, -0.27, 0.17 * s));
+  }
   return m;
 }
