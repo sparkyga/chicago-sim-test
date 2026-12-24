@@ -143,3 +143,6 @@ export function fifteenFifty(k: Kit) {
   p.block([q(E - B0, S0), en, ne, q(W, N + B0), q(W, S0)], -0.6, SOF); p.block([q(E, S0), q(E, N + r), ...Array.from({ length: 5 }, (_, i) => arc((Q * i) / 4)), q(W, N), q(W, S0)], SOF, TOP); p.block([q(IN, S0), q(W, S0), q(W, FAR), q(IN, FAR)], -0.6, TOP); p.block(hat, TOP, HAT); const inn = (e: number) => f.to(-1.0, U(e)); p.block([f.to(0, f.h), f.to(0, U(7.87)), inn(7.87), inn(12.74), f.to(0, U(12.74)), f.to(0, -f.h), q(IN, S0), q(IN, FAR)], -0.6, 3.4); p.block([f.to(0, f.h), f.to(0, -f.h), q(IN, S0), q(IN, FAR)], 3.4, low); f.block(-0.4, 0.3, -f.h, f.h, low, 9.0);
   floods(k, p, [...[3.7, 0.1, -3.5].map((m) => fe.pool(0.2, 1.9, m - 1.8, 1.5, 3.2, { c: 0x5a4a30 })), ...[15.8, 10.6, 5.4, 0.2, -5, -10.2, -15.4].map((m) => fn.pool(0.2, 1.9, m, 1.5, 3.2, { c: 0x5a4a30 }))]);
 }
+
+/** The same building from far away, where the map still has three low houses. It stands inside the walls of the near one. */
+export function parkFar(S: Shape) { for (const [x0, x1, z0, z1] of [[1464.8, 1507.6, 994, 1006.4], [1464.8, 1484, 1006.4, 1024]]) { S.box((x0 + x1) / 2, 23.2, (z0 + z1) / 2, x1 - x0, 33.6, z1 - z0, PARK.lime, 0, 'b'); S.box((x0 + x1) / 2, 41.9, (z0 + z1) / 2, x1 - x0 - 0.6, 3.8, z1 - z0 - 0.6, PARK.metal, 0, 'b'); } }

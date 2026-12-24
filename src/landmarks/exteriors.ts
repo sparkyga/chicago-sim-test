@@ -205,7 +205,7 @@ export function exteriors(g: Game) {
   group(g, 'orthodox', -2638, 1996, 'chunk', H.orthodox);
   group(g, 'angels', -1832, 472, 'chunk', H.angels);
   // Spires and domes show from much further away than that.
-  const far = H.steeples(); C.hotelTop(far);
+  const far = H.steeples(); C.hotelTop(far); K.parkFar(far);
   const s = shell(far);
   s.castShadow = false; s.name = 'steeples';
   g.stage.scene.add(s);
