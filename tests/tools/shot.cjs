@@ -4,6 +4,7 @@
 //   free:x,z,up,yaw,pitch      camera `up` metres above the ground there (chunks around it are loaded first)
 //   cam:x,y,z,yaw,pitch        camera at an exact height, for interiors
 //   look:x,y,z,tx,ty,tz        camera at one point looking at another
+//   eye:x,z,up,tx,tz,tup     the same with heights above the ground at each of the two points
 //   me:x,z,yaw,pitch           the player's own view with the interface, standing there
 //   third:x,z,yaw,pitch        the same in third person
 //   js:code                    run code, then picture whatever the game shows (sim.* is available)
@@ -39,10 +40,11 @@ const { open } = require('../browser/lib.cjs');
       if (kind === 'js') { ui(true); await (0, eval)(`(async () => { ${body} })()`); step(); sim.draw(); return; }
       if (kind === 'me' || kind === 'third') { ui(true); foot.foot = kind === 'me' ? 'first' : 'third'; await sim.teleport(n[0], n[1], n[2] || 0, n[3] || 0); step(); sim.hud.tick(20); sim.hud.tick(20); document.querySelector('.notes').replaceChildren(); sim.draw(); return; }
       ui(false);
-      const [x, z] = kind === 'free' ? [n[0], n[1]] : [n[0], n[2]];
+      const [x, z] = kind === 'free' || kind === 'eye' ? [n[0], n[1]] : [n[0], n[2]];
       const at = sim.world.clampToPlay(x, z);
       await sim.teleport(at[0], at[1], 0, 0); sim.game.avatar.root.visible = false; step(); sim.game.avatar.root.visible = false;
       if (kind === 'free') see(x, sim.world.floor(x, z, 1e4).y * 0 + sim.world.surface(x, z).y + (n[2] ?? 1.7), z, n[3] || 0, n[4] || 0);
+      else if (kind === 'eye') { const y = sim.world.surface(x, z).y + n[2], d = [n[3] - x, (sim.world.chunkAt(n[3], n[4]) ? sim.world.surface(n[3], n[4]).y : y - n[2]) + n[5] - y, n[4] - z]; see(x, y, z, Math.atan2(-d[0], -d[2]), Math.atan2(d[1], Math.hypot(d[0], d[2]))); }
       else if (kind === 'cam') see(x, n[1], z, n[3] || 0, n[4] || 0);
       else { const d = [n[3] - n[0], n[4] - n[1], n[5] - n[2]]; see(n[0], n[1], n[2], Math.atan2(-d[0], -d[2]), Math.atan2(d[1], Math.hypot(d[0], d[2]))); }
       sim.stage.render(0, c.position.y - sim.world.surface(x, z).y);

@@ -1,6 +1,10 @@
 import type { Game } from '../game/game';
 import { acts } from './exteriors/acts';
+import { altaLamps, altaVista, clearRow } from './exteriors/altavista';
 import * as H from './exteriors/churches';
+import * as R from './exteriors/clarkstreet';
+import { clockTower, hamlinHouse } from './exteriors/fieldhouses';
+import { centerOnHalsted, townHall } from './exteriors/halsted';
 import { BELMONT, boats, DIVERSEY } from './exteriors/harbors';
 import { honeycomb } from './exteriors/honeycomb';
 import { clear, clearWall, group, shell } from './exteriors/kit';
@@ -44,9 +48,11 @@ export function exteriors(g: Game) {
 
   // Lake View: theatres and taverns.
   for (const w of [[-724.2, -3308, -735.8, -3326.6], [-507.3, -2946.7, -519.2, -2965.9], [-1157.6, -3366, -1157.3, -3354], [-330, -2176, -329.4, -2160], [73.4, -2110.3, 73.9, -2087.4], [-1118, -2186.2, -1132.2, -2185.9], [-1153.6, -1714.4, -1153.8, -1724.1], [-340, -3215, -351.9, -3214.9], [-351.9, -3214.9, -351.8, -3206.4]]) clearWall(g, w[0], w[1], w[2], w[3]);
-  group(g, 'metro', -730, -3317, 190, L.metro);
-  group(g, 'murphys', -340, -3211, 190, L.murphys);
-  group(g, 'sluggers', -513, -2956, 180, L.sluggers);
+  g.world.cut(-742, -3311, 24.4); g.world.cut(-525, -2945, 17); // to the cornices the fronts below stop at
+  group(g, 'metro', -730, -3317, 210, R.metro);
+  clear(g, -333, -3208, 10, { trees: false, furniture: false, buildings: true });
+  group(g, 'murphys', -340, -3211, 'chunk', R.murphys);
+  group(g, 'sluggers', -513, -2956, 200, R.sluggers);
   group(g, 'southport', -1157, -3360, 180, L.mercury);
   group(g, 'vic', -330, -2168, 180, L.vic);
   group(g, 'briar', 74, -2099, 190, L.briar);
@@ -54,12 +60,18 @@ export function exteriors(g: Game) {
   group(g, 'athenaeum', -1155, -1720, 200, L.athenaeum);
   for (const [x, z] of O.PYLONS) clear(g, x, z, 2.2, { cars: true });
   clearWall(g, 25.8, -3212, 25.6, -3222.4); clearWall(g, 27, -3047.8, 26.8, -3063.4, 5); clear(g, 446.5, -2365, 3); clear(g, 845, -3221, 6); clear(g, 789.4, -2803.5, 4); clear(g, -966, -3757, 8);
-  group(g, 'halsted1', 38, -3270, 210, O.pylons(-3420, -3150), O.centerOnHalsted);
-  group(g, 'halsted2', 42, -3000, 210, O.pylons(-3150, -2850), O.townHall);
+  group(g, 'halsted1', 38, -3270, 210, O.pylons(-3420, -3150));
+  clear(g, 5, -3174, 8, { trees: false, furniture: false, buildings: true }); clear(g, 12, -3055, 7, { trees: false, furniture: false, buildings: true });
+  group(g, 'center', 5, -3174, 'chunk', centerOnHalsted);
+  group(g, 'townhall', 12, -3055, 'chunk', townHall);
+  group(g, 'halsted2', 42, -3000, 210, O.pylons(-3150, -2850));
   group(g, 'halsted3', 52, -2620, 220, O.pylons(-2850, -2450));
   group(g, 'halsted4', 60, -2250, 220, O.pylons(-2450, -2050));
   group(g, 'nettelhorst', 440, -2362, 150, O.fabric);
-  group(g, 'altavista', -540, -3540, 190, O.altaVista);
+  clearRow(g);
+  group(g, 'altavista1', -540, -3500, 'chunk', altaVista(0, 10));
+  group(g, 'altavista2', -541, -3575, 'chunk', altaVista(10, 20));
+  group(g, 'altavista', -540, -3540, 190, altaLamps);
   group(g, 'wunders1', -716, -3700, 190, O.wunders(0, 10));
   group(g, 'wunders2', -664, -3700, 190, O.wunders(10, 26));
   group(g, 'wundersgate', -966, -3757, 160, O.wundersGate);
@@ -90,7 +102,10 @@ export function exteriors(g: Game) {
   group(g, 'theateronthelake', 1605, -788, 'chunk', A.onTheLake);
   group(g, 'brauer', 1332, 97, 'chunk', A.brauer);
   group(g, 'lilygate', 1386, -471, 150, A.lilyGate);
-  group(g, 'clocktower', 730, -3547, 'chunk', A.clockTower);
+  clear(g, 736, -3541, 9, { trees: false, furniture: false, buildings: true });
+  group(g, 'clocktower', 730, -3547, 'chunk', clockTower);
+  clear(g, -2487, -1918, 14, { trees: false, furniture: false, buildings: true });
+  group(g, 'hamlinhouse', -2487, -1918, 'chunk', hamlinHouse);
 
   // Old Town and the Gold Coast.
   for (const w of [[1253.4, 936, 1253.2, 915], [1257.6, 1054.7, 1257.5, 1047.7], [1573.9, 902.1, 1563.4, 879.5], [1744.8, 1443.4, 1744.4, 1418.9], [1948.4, 1085.5, 1948.6, 1067.4], [1779.5, 1541, 1779.7, 1557], [1974.7, 2121.5, 2011.2, 2121.1]]) clearWall(g, w[0], w[1], w[2], w[3], 6);
