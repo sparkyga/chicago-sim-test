@@ -12,7 +12,7 @@ const sheet = (S: Shape, x: number, a: number, b: number, lo: number, hi: number
 
 /** Josephinum Academy, 1959, after photos of 2023: buff brick, bands of glass and pale panels along Le Moyne, and on Oakley a box of glass and stone that stands on blue-grey round columns. */
 export function josephinum(k: Kit) {
-  const BUFF = 0xc3a688, PANEL = 0xaebcbd, FR = 0xd8d8d2;
+  const BUFF = 0xc7a27a, PANEL = 0xaebcbd, FR = 0xd8d8d2;
   { // The glass box on Oakley.
     const p = k.wall(-2866.77, 1231.82, -2866.42, 1245.69), D = p.draw, l = 13.9, Y = 3.7, H = 14.5; D.box(1, (Y + H) / 2, 0, 2.2, H - Y, l + 0.3, 0xb7b3a8, CUT, 'k'); p.block([[0, -l / 2], [2.1, -l / 2], [2.1, l / 2], [0, l / 2]], Y, H); D.box(1.1, Y - 0.1, 0, 2.5, 0.35, l + 0.4, 0xcac6ba, CUT);
     sheet(D, 0.06, -l / 2, l / 2, -0.4, Y, 0xb3aea1, CUT); for (let i = 0; i < 9; i++) for (let j = 0; j < 4; j++) { const z = -l / 2 + 0.75 + i * 1.45; if (Math.abs(z - 0.4) < 2.4) continue; D.box(0.1, 0.35 + j * 0.65, z, 0.06, 0.55, 1.3, 0xc4bfb1, CUT, 'k'); } sheet(D, 0.1, -l / 2 + 0.3, l / 2 - 0.3, 2.9, 3.5, 0x2f383c, M.GLASS);

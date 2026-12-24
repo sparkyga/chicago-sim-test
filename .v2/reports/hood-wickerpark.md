@@ -53,4 +53,7 @@ Not touched for lack of a photo that surely shows the building: Annunciation Sch
 
 ## Checks
 
-sweep
+- `book` 4 of 4. `houses`: nothing of this part is named any more; the spot at 1437 N Milwaukee belongs to `streetssouth`, the others are elsewhere.
+- Full sweep before the last merge (scan, flood, try, gaps): 0 places without a way out outside the enclosures of the zoo. The houses at 2115 W Evergreen, 2146 W Pierce, 1336 and 1417 N Hoyne came after it.
+- `fronts` failed after the merge, because two builders had both called a site `montessori`: they threw each other out in every frame and no jump to that corner ended. All sites of this part now begin with `wp:`.
+- Triangles from 18 m away in a picture 720 pixels high: churches 3,000 to 7,900, houses 1,100 to 5,100, De Diego 11,500 on 180 m, Noel and Home Bank 5,300. Wicker Park Lutheran and De Diego are above the budget for one building.
