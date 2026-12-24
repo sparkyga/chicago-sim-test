@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { Motion } from '../anim/clips';
 import { CODE, closeUp, distant } from '../anim/folk';
 import { amble, DOING, Sketch } from '../anim/modes';
 import { B, Body } from '../anim/rig';
@@ -32,6 +33,8 @@ export interface Person {
   seat?: number;
   /** A pose of their own in place of what the mode does: one that stays, or one for the time in seconds. In their own frame, as if they were of average height. */
   pose?: Pose | ((t: number) => Pose) | null;
+  /** Or a recorded or keyed movement and the time in it, which is up to the caller. It comes before pose and mode. */
+  move?: { motion: Motion; t: number } | null;
   /** A point in the world they look at, as far as a neck turns. */
   look?: { x: number; y: number; z: number } | null;
   /** Moves the body itself, every frame and as far as people are drawn, in place of mode and pose: for sports. The body is in the frame of the person, as if they were of
@@ -112,7 +115,7 @@ class Actor {
   take(p: Person, slot: number) { this.who = p; this.slot = slot; this.fade = 1; this.mode = ''; this.own = null; this.left = this.down = 0; this.wait = 0; this.x = p.x; this.y = p.y; this.z = p.z; this.grips.fill(0.27); }
 
   update(p: Person, dt: number, t: number) {
-    const own = p.drive ? 2 : p.pose ? 1 : 0, dx = p.x - this.x, dz = p.z - this.z, moved = Math.hypot(dx, p.y - this.y, dz), first = this.mode === '';
+    const own = p.drive ? 2 : p.move?.motion ?? (p.pose ? 1 : 0), dx = p.x - this.x, dz = p.z - this.z, moved = Math.hypot(dx, p.y - this.y, dz), first = this.mode === '';
     if (moved > 1.3 && !first) { this.take(p, this.slot); this.update(p, dt, t); return; } // put somewhere else
     if (!first && (p.mode !== this.mode || own !== this.own)) {
       this.was.copy(this.body); this.fade = 0; this.over = p.mode === 'sit' || this.mode === 'sit' ? 0.55 : 0.32;
@@ -120,7 +123,7 @@ class Actor {
     }
     this.mode = p.mode; this.own = own; this.x = p.x; this.y = p.y; this.z = p.z;
     const b = this.body;
-    if (p.drive) { const g = p.drive(b, dt), k = 1 - Math.exp(-14 * dt); for (const i of [0, 1] as const) { this.grips[i] += (g[i] - this.grips[i]) * k; fingers(this.bend, i, this.grips[i], 0); } } else if (p.pose) { const q = typeof p.pose === 'function' ? p.pose(t) : p.pose; pose(b, q); this.close(q, dt); } else {
+    if (p.drive) { const g = p.drive(b, dt), k = 1 - Math.exp(-14 * dt); for (const i of [0, 1] as const) { this.grips[i] += (g[i] - this.grips[i]) * k; fingers(this.bend, i, this.grips[i], 0); } } else if (p.move) { const m = p.move.motion; m.sample(p.move.t, b); b.solve(); HOLD.grip = m.grips as [number, number] | undefined; this.close(HOLD, dt); } else if (p.pose) { const q = typeof p.pose === 'function' ? p.pose(t) : p.pose; pose(b, q); this.close(q, dt); } else {
       if (p.mode === 'walk') { S.rest(); amble(S, p.phase + p.stride, p.speed); } else sketch(p.mode, t + p.phase * 60, p.phase, p.speed, p.seat);
       pose(b, S.p); this.close(S.p, dt);
     }
@@ -130,7 +133,7 @@ class Actor {
     this.bend.at(this.slot * SIZE).set(b);
     POOL.touch(this.slot);
   }
-  private close(q: Pose, dt: number) { const k = 1 - Math.exp(-14 * dt); for (const i of [0, 1] as const) { const g = q.grip?.[i] ?? (q.bar?.[i] ? 0.92 : q.palm?.[i] ? 0.1 : 0.27); this.grips[i] += (g - this.grips[i]) * k; fingers(this.bend, i, this.grips[i], q.point?.[i] ?? 0); } }
+  private close(q: Pick<Pose, 'grip' | 'bar' | 'palm' | 'point'>, dt: number) { const k = 1 - Math.exp(-14 * dt); for (const i of [0, 1] as const) { const g = q.grip?.[i] ?? (q.bar?.[i] ? 0.92 : q.palm?.[i] ? 0.1 : 0.27); this.grips[i] += (g - this.grips[i]) * k; fingers(this.bend, i, this.grips[i], q.point?.[i] ?? 0); } }
 
   /** Turn head and shoulders toward what they look at, and back. */
   private watch(p: Person, dt: number) {
@@ -156,7 +159,7 @@ class Actor {
     o.position.fromArray(b.p, j * 3).applyMatrix4(M); o.quaternion.copy(Q.multiply(Q2.fromArray(b.w, j * 4))); o.scale.setScalar(p.scale);
   }
 }
-const M = new THREE.Matrix4(), V = new THREE.Vector3(), V2 = new THREE.Vector3(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
+const HOLD: Pick<Pose, 'grip'> = {}, M = new THREE.Matrix4(), V = new THREE.Vector3(), V2 = new THREE.Vector3(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
 
 // ----------------------------------------------------------------- drawing --
 const HEAD = /* glsl */ `${SKIN}
@@ -267,7 +270,7 @@ export class People {
       if (p.mode === 'walk') p.stride = (p.stride + (dt * p.speed) / (2 * (0.62 + p.speed * 0.19))) % 1;
       const d = (p.x - cam.x) ** 2 + (p.y - cam.y) ** 2 + (p.z - cam.z) ** 2;
       if (p.hidden || d > this.far * this.far) { this.leave(p); continue; }
-      let a = acts.get(p), close = d < (a ? OUT * OUT : IN * IN) || ((!!p.pose || !!p.holds) && d < this.split * this.split) || !!p.drive;
+      let a = acts.get(p), close = d < (a ? OUT * OUT : IN * IN) || ((!!p.pose || !!p.move || !!p.holds) && d < this.split * this.split) || !!p.drive;
       if (close && !a && POOL.free.length) { a = this.idle.pop() ?? new Actor(); a.take(p, POOL.free.pop()!); acts.set(p, a); a.wait = 1; }
       if (!close && a) { this.leave(p); a = undefined; }
       close = !!a;

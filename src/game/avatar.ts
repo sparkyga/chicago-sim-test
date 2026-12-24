@@ -78,7 +78,7 @@ export class Avatar {
     if (m) {
       this.turnTo(m.motion);
       m.motion.sample(m.t, this.body); this.body.solve();
-      const g = this.now; g.grip = this.both; const h = m.grip ?? 0.35; this.both[0] = typeof h === 'number' ? h : h[0]; this.both[1] = typeof h === 'number' ? h : h[1]; g.point = undefined;
+      const g = this.now, c = m.motion.grips, h = m.grip; g.grip = this.both; for (const i of [0, 1] as const) this.both[i] = (typeof h === 'number' ? h : h?.[i]) ?? c?.[i] ?? 0.35; g.point = undefined;
       this.blended(dt); this.display(dt);
       return;
     }
