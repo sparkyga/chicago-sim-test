@@ -3,16 +3,9 @@ import { DISPLAY } from '../../../game/art';
 import type { Game } from '../../../game/game';
 import { NEWS, PAINT_FACE, SCOREBOARD, repaint } from '../faces';
 import { flagMesh } from '../flags';
+import type { Mark, View } from '../../baseball/rounds';
 import { MAST, OX, OZ } from '../plan';
 import { cutWindows } from './openings';
-
-/** What a pitch has come to. */
-export type Mark = 'homer' | 'hit' | 'out' | 'foul' | 'miss' | 'take';
-/** What the boards show of a round. `last` is one word about the last pitch. */
-export type View =
-  | { mode: 'practice'; marks: Mark[]; hits: number; homers: number; longest: number; last: string }
-  | { mode: 'derby'; homers: number; outs: number; longest: number; best: number; last: string }
-  | { mode: 'nine'; /** Bases by inning, for those that are over. */ innings: number[]; inning: number; balls: number; strikes: number; bases: number; pitcher: string; last: string };
 
 /** Everything in the park that tells how it stands: the hand-turned scoreboard, the video boards, and the flag over it all. */
 type Pen = CanvasRenderingContext2D;

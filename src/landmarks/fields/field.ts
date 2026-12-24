@@ -2,19 +2,18 @@ import * as THREE from 'three';
 import { M, solid } from '../../game/art';
 import { Builder } from '../../game/builder';
 import type { Built } from '../../game/sites';
+import type { Room } from '../../render/rooms';
 import { lambert, U } from '../../render/materials';
 import { Shape } from '../../world/build/shape';
 import { C } from '../../world/classes';
 import type { World } from '../../world/world';
-import { bags, diamond, LIFT, lineSpot, type Field } from './plan';
+import { bags, CHAIRS, diamond, LAMPS, LIFT, lineSpot, type Field } from './plan';
 
 /** A ball field in a park: dirt over the sand of the map, chalk, bags, a backstop, two benches, and a string of pennants where a fence would be. About 9,000 triangles.
  *  In snow somebody has shoveled the infield. */
 const { abs, cos, hypot, max, min, PI, sin } = Math, D = PI / 180, q2 = Math.SQRT1_2;
 type P2 = [number, number];
 const POSTS = 0x4d5a55, STEEL = 0xaeb4b2, WOOD = 0xa9825a, CLOTH = [0x7fc4e6, 0xf3f1ea, 0xd3243b];
-/** Where the backstop stands, in metres behind the plate. */
-export const BACK = 8.4;
 
 /** A mesh in the making: places, what lies there, corners. */
 interface Layer { pos: number[]; lay: number[]; idx: number[] }
@@ -43,7 +42,7 @@ function dirt(p: Field, plain = false) {
         d = min(d, max(max(abs(lo) - 0.9, hi - B), -hi));
         d = min(d, max(min(length(vec2(a - B, b - B)), length(vec2(hi - B, lo))) - 3.6, -1.9 - lo));
       } else d = min(home, max(disc, -2.6 - lo));
-      d = uMore.w > 0.5 ? 9.0 : d + nz;
+      d = uMore.w > 0.5 ? 9.0 : d + nz * (uMore.x > 0.5 ? 0.45 : 1.0);
       float line = step(8.5, vL.z), cover = max(COVER(d), smoothstep(0.10, 0.22, vL.z + 0.06 * nz) * (1.0 - line));
       // Chalk: the lines, two boxes, the circle of the pitcher. Where people stand it is half gone.
       float chalk = 0.0, worn = 0.55 + 0.45 * smoothstep(0.30, 0.62, vnoise(w * 3.1) * 0.6 + vnoise(w * 0.7) * 0.4);
@@ -113,7 +112,7 @@ export function ballfield(W: World, p: Field): Built {
   S.box(p.mound - 0.08, on(p.mound, 0, 0.02), 0, 0.15, 0.06, 0.61, WHITE);
   // ---------------------------------------------------------------- backstop --
   {
-    const X = -BACK, mid = 3.0, wing = 5.2, a = 40 * D, H = 4.6, h = 3.4, pts: P2[] = [[X + wing * sin(a), -mid - wing * cos(a)], [X, -mid], [X, mid], [X + wing * sin(a), mid + wing * cos(a)]];
+    const X = -p.back, mid = 3.0, wing = 5.2, a = 40 * D, H = 4.6, h = 3.4, pts: P2[] = [[X + wing * sin(a), -mid - wing * cos(a)], [X, -mid], [X, mid], [X + wing * sin(a), mid + wing * cos(a)]];
     pts.forEach((v, i) => { const w = pts[i + 1], top = i === 1 ? H : h; if (!w) return; const n = i === 1 ? 2 : 2, g0 = min(on(...v, 0), on(...w, 0));
       for (let k = 0; k <= n; k++) { const u = k / n, f = v[0] + (w[0] - v[0]) * u, r = v[1] + (w[1] - v[1]) * u; if (i && !k) { S.beam([f, on(f, r, -0.1), r], [f, g0 + (i === 1 || k ? top : H), r], 0.09, POSTS); continue; } S.beam([f, on(f, r, -0.1), r], [f, g0 + top, r], 0.09, POSTS); }
       T.quad([v[0], g0 + 0.9, v[1]], [w[0], g0 + 0.9, w[1]], [w[0], g0 + top, w[1]], [v[0], g0 + top, v[1]], STEEL, M.CHAINLINK);
@@ -148,6 +147,19 @@ export function ballfield(W: World, p: Field): Built {
       was = v;
     }
   }
+  // ------------------------------------------------------------------- lights --
+  const rooms: Room[] = [];
+  if (p.lights) {
+    for (const [f, r] of LAMPS) {
+      const g = on(f, r, 0), H = 17, a = Math.atan2(-r, 34 - f), ux = cos(a), uz = sin(a); // they look at the infield
+      S.tube([[f, g - 0.3, r], [f, g + H, r]], [0.17, 0.10], 9, STEEL, M.GLOSS, false); S.beam([f + uz * 1.7, g + H, r - ux * 1.7], [f - uz * 1.7, g + H, r + ux * 1.7], 0.10, STEEL); S.beam([f + uz * 1.7, g + H - 0.95, r - ux * 1.7], [f - uz * 1.7, g + H - 0.95, r + ux * 1.7], 0.10, STEEL);
+      for (const e of [-1.35, -0.45, 0.45, 1.35]) for (const y of [0.05, -0.9]) { const x = f - uz * e, z = r + ux * e, q = g + H + y, w = (k: number, o: number, v: number) => [x + ux * o - uz * k, q + v, z + uz * o + ux * k]; S.beam([x, q, z], [x + ux * 0.16, q, z + uz * 0.16], 0.42, 0x3b4146); S.quad(w(-0.24, 0.2, -0.26), w(0.24, 0.2, -0.26), w(0.24, 0.12, 0.22), w(-0.24, 0.12, 0.22), 0xfff6e0, M.LAMP, true); }
+      B.block([[f - 0.2, r - 0.2], [f + 0.2, r - 0.2], [f + 0.2, r + 0.2], [f - 0.2, r + 0.2]], g - 0.5, g + 3);
+    }
+    const [cx, , cz] = B.world(38, 0, 0); rooms.push({ x: cx, z: cz, a: PI / 2 - d.aim, hx: 62, hz: 66, y0: y0 - 4, y1: y0 + 34, level: 0, keep: 1, soft: 20, color: 0xf3f2ea });
+    // A folding chair: tubes and a strip of cloth.
+    CHAIRS.forEach(([f, r], i) => { const g = on(f, r, 0), a = Math.atan2(-r, 6 - f), ux = cos(a), uz = sin(a), at = (u: number, v: number, y: number) => [f + ux * u - uz * v, g + y, r + uz * u + ux * v], c = [0x3f6b8c, 0x8f3a30, 0x4b6f63, 0xc08a3a][i % 4]; for (const v of [-0.25, 0.25]) { S.beam(at(0.24, v, 0), at(-0.24, v, 0.80), 0.025, STEEL); S.beam(at(-0.24, v, 0), at(0.24, v, 0.42), 0.025, STEEL); } T.quad(at(0.22, -0.24, 0.41), at(0.22, 0.24, 0.41), at(-0.20, 0.24, 0.38), at(-0.20, -0.24, 0.38), c, M.FABRIC); T.quad(at(-0.17, -0.24, 0.52), at(-0.17, 0.24, 0.52), at(-0.25, 0.24, 0.82), at(-0.25, -0.24, 0.82), c, M.FABRIC); });
+  }
   // ------------------------------------------------------- what the shovel left --
   const bank = new Shape(), cf = p.base * q2, Rb = p.base * 0.98;
   for (let i = 0; i < 60; i++) {
@@ -160,7 +172,7 @@ export function ballfield(W: World, p: Field): Built {
 
   const main = solid(S), thin = solid(T, true); main.castShadow = true; thin.castShadow = false;
   const box = new THREE.Group(); box.add(main, thin, piles, ...root.children); box.position.set(p.x, y0, p.z); box.rotation.y = PI / 2 - d.aim; box.name = `field:${p.id}`;
-  return { root: box, solids: B.solids, floors: B.floors, update: () => { piles.visible = U.uSnow.value > 0.35; } };
+  return { root: box, solids: B.solids, floors: B.floors, rooms, update: () => { piles.visible = U.uSnow.value > 0.35; for (const r of rooms) r.level = 0.95 * U.uNight.value; } };
 }
 /** A bag, turned along the lines. */
 function bag(S: Shape, f: number, r: number, y: number, color: number) {

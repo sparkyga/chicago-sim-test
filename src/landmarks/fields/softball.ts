@@ -21,7 +21,8 @@ import { ASSIST, lobbed, type Pitch } from '../baseball/swing';
 import { Bases } from './bases';
 import { FOUR, Inning, LEGS, NEXT, reaches, rule, THROW, type Play } from './inning';
 import { bags, diamond, lineAt, type Field } from './plan';
-import { Yard, type Heard } from './yard';
+import { Yard } from './yard';
+import type { Event } from '../baseball/venue';
 
 /** 16-inch softball in the parks: one inning, three outs, a pitcher who may fake, four fielders without gloves, ghosts on the bases. The rules are in inning.ts; here is what one sees and does.
  *  There is one of these for all fields: it moves to the one the player is near. */
@@ -242,7 +243,7 @@ export class Softball {
   private get arrives() { const f = this.what!, m = this.got!.met, B = bags(this.field)[max(0, f.to - 1)], [F, R] = back(this.d, m.x, m.z); return this.dared >= 0 ? f.dare!.comes : f.pick + 0.85 + hypot(B[0] - F, B[1] - R) / THROW; }
   private carried() {
     const w = this.got!.who, b = this.ball!, q = this.hand, f = this.what!;
-    if (w.holding || !f.to) { this.crew.people.hand(w.p, 1, q); b.x = q.x; b.y = q.y; b.z = q.z; this.landed = this.since; return; }
+    if (w.holding || !f.to) { this.crew.people.hand(w.p, w.side, q); b.x = q.x; b.y = q.y; b.z = q.z; this.landed = this.since; return; }
     if (!this.thrown) { this.thrown = true; this.trail.clear(); audio.hiss(800, 0.8, 0.12 * audio.near(q.x, q.z, 90), 0.14, 0, 0.02, 'bandpass', 1500); }
     const [x, z] = ahead(this.d, ...bags(this.field)[f.to - 1]), l = hypot(x - q.x, z - q.z), k = clamp((this.since - this.landed) / max(0.05, this.arrives - this.landed)), y = this.d.y(x, z) + 1.1;
     if (k >= 1 && b.hits !== 99) { b.hits = 99; audio.hiss(360, 0.9, 0.4 * audio.near(x, z, 120), 0.06, 0, 0.001); }
@@ -286,7 +287,7 @@ export class Softball {
     else if (this.dared >= 0) { I.dared++; if (this.arrival(this.goal) < f.dare!.comes) I.safe(this.goal); else I.tagged(this.goal); } else I.safe(this.goal);
     this.next(0.7, true);
   }
-  heard(e: Heard, b: Ball) {
+  heard(e: Event, b: Ball) {
     const near = audio.near(b.x, b.z, 180);
     if (e === 'fair' || e === 'foul') audio.hiss(200, 0.8, 0.5 * near, 0.09);
     if (e === 'thud') audio.hiss(260, 0.8, 0.45 * near, 0.12);

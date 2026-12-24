@@ -1,15 +1,15 @@
-import type { World } from '../../../world/world';
-import { both, type Shot } from '../../baseball/eye';
-import type { Side } from '../../baseball/swing';
-import { HOME, fieldY, fromHome, toHome } from '../plan';
 import type { Fly } from './batting';
+import { both, type Shot } from './eye';
+import { ahead, back } from './plate';
+import type { Side } from './swing';
+import type { Venue } from './venue';
 
-/** Where the camera is at every moment of a round at Wrigley Field. Only places and lenses; the springs are in baseball/eye.ts. */
-const { min, max, abs, hypot } = Math, clamp = (v: number) => min(1, max(0, v)), soft = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a: number, b: number, k: number) => a + (b - a) * k;
+/** Where the camera is at every moment of a round. Only places and lenses; the springs are in eye.ts. */
+const { min, max, hypot } = Math, clamp = (v: number) => min(1, max(0, v)), soft = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a: number, b: number, k: number) => a + (b - a) * k;
 type V = { x: number; y: number; z: number };
 const between = (a: V, b: V, k: number): V => ({ x: mix(a.x, b.x, k), y: mix(a.y, b.y, k), z: mix(a.z, b.z, k) });
 /** A place on the field: metres toward centre, to the right, and up. */
-const spot = (f: number, r: number, up: number): V => { const [x, z] = fromHome(f, r); return { x, y: fieldY(HOME.x, HOME.z) + up, z }; };
+const spots = (v: Venue) => { const y = v.flat(v.d.x, v.d.z); return (f: number, r: number, up: number): V => { const [x, z] = ahead(v.d, f, r); return { x, y: y + up, z }; }; };
 
 export interface Scene {
   phase: string; t: number; side: Side; first: boolean; eyes: V; /** Where bat and ball meet, while they do. */ gaze: (V & { k: number }) | null; fly: Fly | null; cut: Shot | null;
@@ -17,14 +17,16 @@ export interface Scene {
   small: boolean;
 }
 /** The batter from behind, the pitcher large in front of both boards. */
-export function atBat(s: Side, aspect: number, small: boolean): Shot {
+export function atBat(v: Venue, s: Side, aspect: number, small: boolean): Shot {
+  const spot = spots(v);
   // The board is on the left whichever side one bats from.
   return aspect < 0.9 ? { eye: spot(-10, 0.3 * s, 2.2), at: spot(18, -0.5 * s, small ? -1.25 : -0.4), fov: 28, rate: 5, turn: 8 } : { eye: spot(-9.5, s > 0 ? 0.5 : 0.3, 1.75), at: spot(18, s > 0 ? -0.7 : -0.6, small ? 1 : 1.45), fov: 25 * wide(aspect), rate: 5, turn: 8 };
 }
 /** A window that is not as wide as usual gets more height. */
 const wide = (a: number) => min(1.35, max(1, 1.6 / a));
 
-export function shot({ phase, t, side: s, first, eyes, gaze: g, fly: f, cut, small }: Scene, aspect: number): Shot {
+export function shot(v: Venue, { phase, t, side: s, first, eyes, gaze: g, fly: f, cut, small }: Scene, aspect: number): Shot {
+  const spot = spots(v), HOME = v.d, fieldY = v.flat;
   const tall = aspect < 0.9, w = wide(aspect), b = f?.ball;
   if (phase === 'title') { const k = soft(2.4, 4, t); return { eye: spot(mix(-6.5, tall ? -10 : -9.5, k), mix(9, 0.4, k) * s, mix(5.2, tall ? 2.2 : 1.75, k)), at: spot(mix(60, 18, k), mix(-14, -0.7, k) * s, mix(tall ? 9 : 12, tall ? -0.4 : 1.45, k)), fov: tall ? mix(60, 28, k) : mix(46, 25, k) * w, rate: 6, turn: 9 }; } // the boards low enough for the title above them
   if (phase === 'hero') return tall ? { eye: spot(6.4, -2.6 * s, 1.15), at: spot(0.5, -0.9 * s, 1.05), fov: 44, rate: 3 } : { eye: spot(5.5, -2.6 * s, 1.1), at: spot(0.4, -0.75 * s, 1.35), fov: 34 * w, rate: 3 };
@@ -38,7 +40,7 @@ export function shot({ phase, t, side: s, first, eyes, gaze: g, fly: f, cut, sma
     const q = f.long ? both(e, b, { x: f.x, y: fieldY(f.x, f.z) + (f.homer ? 4 : 1), z: f.z }, aspect, tall ? 34 : 24, tall ? 72 : 58) : { at: { x: b.x, y: max(b.y, fieldY(b.x, b.z) + 0.4), z: b.z }, fov: max(tall ? 34 : 24, lens * min(1, 40 / max(1, near))) };
     return { eye: e, at: between(at, q.at, k), fov: mix(lens, q.fov, k), rate: 16, turn: 12, lens: 6 };
   }
-  const bat = atBat(s, aspect, small);
+  const bat = atBat(v, s, aspect, small);
   if (!f || !b) return bat;
   const y0 = fieldY(b.x, b.z);
   if (phase === 'run') { // the camera only leans, and is back for the next pitch
@@ -48,31 +50,10 @@ export function shot({ phase, t, side: s, first, eyes, gaze: g, fly: f, cut, sma
   if (cut) return { ...cut, at: between(cut.at, b, 0.45) };
   if (f.long) {
     // Up and to the side opposite the ball, where its whole arc stands against the sky.
-    const [, R] = toHome(f.x, f.z), eye = between(bat.eye, spot(-7, R > 0 ? -16.5 : 16.5, 10.3), soft(0, 1.2, f.t)), q = both(eye, b, { x: f.x, y: fieldY(f.x, f.z) + (f.homer ? 4 : 1), z: f.z }, aspect, tall ? 26 : 17 * w, tall ? 68 : 50);
+    const [, R] = back(HOME, f.x, f.z), eye = between(bat.eye, spot(-7, R > 0 ? -16.5 : 16.5, 10.3), soft(0, 1.2, f.t)), q = both(eye, b, { x: f.x, y: fieldY(f.x, f.z) + (f.homer ? 4 : 1), z: f.z }, aspect, tall ? 26 : 17 * w, tall ? 68 : 50);
     return { eye, at: q.at, fov: mix(bat.fov, q.fov, soft(0, 0.35, f.t)), rate: 6, turn: mix(6, 11, soft(0, 0.6, f.t)), lens: 8 };
   }
   // On the ground: stay, and turn after it.
   const d = hypot(b.x - HOME.x, b.z - HOME.z);
   return { eye: { ...bat.eye, y: bat.eye.y + 1.1 * soft(0.1, 1, f.t) }, at: between(bat.at, { x: b.x, y: max(y0 + 0.6, b.y), z: b.z }, soft(0.05, 0.4, f.t)), fov: max(tall ? 18 : 13, (tall ? 34 : 30) * min(1, 26 / max(1, d + 6))), rate: 4, turn: mix(6, 10, soft(0, 0.5, f.t)), lens: 5 };
-}
-
-/** Corners outside the park to look at it from: x, z, a point on the wall (x, y, z), and the lens. The first two were tried in pictures. */
-const CORNERS: readonly (readonly [number, number, number, number, number, number])[] = [
-  [-463, -3246, -463, 17, -3221, 58], [-355, -3096, -364, 13, -3140, 52],
-  [-506, -3231, -486, 16, -3218, 56], [-428, -3232.5, -446, 16, -3218, 56], [-468, -3270, -466, 17, -3221, 44],
-  [-352.5, -3180, -366, 14, -3160, 56], [-352.5, -3128, -366, 14, -3148, 56], [-392, -3233.5, -402, 17, -3218, 58],
-];
-/** The street where a ball is going to come down: the corner from which one sees both the wall and the place, or null if there is none. */
-export function corner(W: World, X: number, Z: number): Shot | null {
-  let best: Shot | null = null, cost = 55;
-  const ground = W.surface(X, Z).y;
-  for (const [x, z, tx, ty, tz, fov] of CORNERS) {
-    const dx = X - x, dz = Z - z, d = hypot(dx, dz), y = W.surface(x, z).y + 2.6;
-    if (d < 7 || d > 55) continue;
-    let clear = true;
-    for (let k = 0.15; k < 0.95 && clear; k += 0.1) clear = !W.collision.blocked(x + dx * k, z + dz * k, y - 0.6, y + 0.4);
-    const c = abs(d - 20) + (clear ? 0 : 60);
-    if (c < cost) { cost = c; best = { eye: { x, y, z }, at: between({ x: tx, y: ty, z: tz }, { x: X, y: ground + 5, z: Z }, 0.5), fov, rate: 1, turn: 5, lens: 3 }; }
-  }
-  return best;
 }

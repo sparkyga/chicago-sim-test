@@ -1,6 +1,7 @@
 import type { Game } from '../game/game';
 import { ahead } from './baseball/plate';
 import { ballfield } from './fields/field';
+import { Ground } from './fields/hard';
 import { diamond, FIELDS } from './fields/plan';
 import { Softball } from './fields/softball';
 
@@ -18,12 +19,20 @@ export function fields(g: Game) {
   g.games.add({ id: 'sixteen', name: '16-inch softball', say: (n) => `${n} ${n === 1 ? 'run' : 'runs'}`, medals: [3, 6, 11], ...stand(parks[0]), spots: parks.map((p) => ({ name: p.name, ...stand(p) })) });
   g.quests.add({ id: 'shorthanded', name: 'Short-handed', what: 'Bat an inning of 16-inch softball in three parks. They are always short.', xp: 300, ...stand(parks[0]), count: () => `${Math.min(3, parks.filter((p) => g.store.data.counts[`sixteen:${p.id}`]).length)} of 3` });
 
+  // Practice and derby have one record each, wherever they are played.
+  for (const id of ['homer', 'derby'] as const) { const q = g.games.list.find((k) => k.id === id); if (q?.x !== undefined) q.spots = [{ name: 'Wrigley Field', x: q.x, z: q.z!, look: q.look }, ...FIELDS.filter((p) => p.games.includes(id === 'homer' ? 'practice' : 'derby')).map((p) => ({ name: p.name, ...stand(p) }))]; }
+
   // One team for all the parks: it is wherever the player is.
-  let ball: Softball | null = null, here: (typeof FIELDS)[number] | null = null;
+  const made = new Map<string, Ground>();
+  let ball: Softball | null = null, ground: Ground | null = null, here: (typeof FIELDS)[number] | null = null;
   g.each.push((dt) => {
-    const P = g.player, near = parks.find((p) => Math.hypot(P.x - p.x, P.z - p.z) < 150 && g.sites.live.has(`field:${p.id}`)) ?? null;
-    if (near !== here) { here = near; if (near) ball ??= new Softball(g); ball?.move(near); }
-    if (!near || !ball) return;
-    ball.offer(); ball.idle(dt);
+    const P = g.player, near = FIELDS.find((p) => Math.hypot(P.x - p.x, P.z - p.z) < 150 && g.sites.live.has(`field:${p.id}`)) ?? null, soft = !!near?.games.includes('sixteen');
+    if (near !== here) {
+      here = near; if (soft) ball ??= new Softball(g); ball?.move(soft ? near : null);
+      if (ground && ground.p !== near) ground.show(false);
+      if (near && !soft) { if (ground?.p !== near) ground = made.get(near.id) ?? null; if (!ground) made.set(near.id, (ground = new Ground(g, near))); ground.show(true); }
+    }
+    if (!near) return;
+    if (soft) { ball!.offer(); ball!.idle(dt); } else ground!.update(dt);
   });
 }

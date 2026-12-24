@@ -1,10 +1,17 @@
-import type { Game } from '../../../game/game';
-import { WEAR, type Folk } from '../../../render/people';
-import type { Outcome } from '../../baseball/plate';
-import { ASSIST, KINDS, pitch, type Kind, type Pitch } from '../../baseball/swing';
-import type { Mark, View } from './board';
+import type { Game } from '../../game/game';
+import { WEAR, type Folk } from '../../render/people';
+import type { Outcome } from './plate';
+import { ASSIST, KINDS, pitch, type Kind, type Pitch } from './swing';
 
-/** Three ways to bat at Wrigley Field. A round says which pitch comes next, counts, and knows when it is over; everything one sees and hears is in batting.ts. */
+/** What a pitch has come to. */
+export type Mark = 'homer' | 'hit' | 'out' | 'foul' | 'miss' | 'take';
+/** What the boards show of a round. `last` is one word about the last pitch. */
+export type View =
+  | { mode: 'practice'; marks: Mark[]; hits: number; homers: number; longest: number; last: string }
+  | { mode: 'derby'; homers: number; outs: number; longest: number; best: number; last: string }
+  | { mode: 'nine'; /** Bases by inning, for those that are over. */ innings: number[]; inning: number; balls: number; strikes: number; bases: number; pitcher: string; last: string };
+
+/** Three ways to bat. A round says which pitch comes next, counts, and knows when it is over; everything one sees and hears is in batting.ts. */
 export type Mode = 'practice' | 'derby' | 'nine';
 /** What a ball in play has come to. `feet` is its length, 0 for one that did not count, `mph` and `up` how it left the bat. */
 export interface Result { mark: Mark; bases: number; feet: number; mph: number; up: number; caught: boolean; f: number; r: number; gold: boolean }

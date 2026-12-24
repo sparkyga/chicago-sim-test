@@ -7,7 +7,7 @@ import type { Folk, People, Person } from '../../render/people';
 import { meet, type Met, type Way } from './catch';
 import { ball as ballShape, dye, glove as gloveShape } from './cues';
 import { STUFF } from './flight';
-import { AHEAD, play, span, type Move } from './moves';
+import { AHEAD, blend, copy, play, span, type Move } from './moves';
 import { ahead, back, BIGGER, type Diamond } from './plate';
 
 /** Everybody on the field but the batter: a pitcher and whoever fetches the ball. They stand, get ready, run to where the ball will be, take it the way it comes, and throw.
@@ -34,7 +34,7 @@ type Doing = 'stand' | 'ready' | 'run' | 'move' | 'throw' | 'look';
 interface Job { at: Met; move: Move; grab: V3; x: number; z: number; yaw: number; drops: boolean; to: [number, number] | null; got: boolean; let: boolean }
 
 export class Fielder {
-  readonly p: Person; readonly S = new Sketch();
+  readonly p: Person; readonly S = new Sketch(); private F = new Sketch();
   doing: Doing = 'stand'; t = 0;
   private job: Job | null = null; private goal: [number, number] | null = null; private wait = 0;
   constructor(readonly post: Post, private crew: Crew, people: People, who?: Person) {
@@ -78,6 +78,9 @@ export class Fielder {
   /** Has it, and has not thrown it yet. */
   get holding() { return !!this.job && this.job.got && !this.job.let && !this.job.drops; }
 
+  /** The hand that has the ball: the left one catches, the right one throws. */
+  get side(): 0 | 1 { return this.doing === 'throw' && this.t > 0.1 ? 0 : 1; }
+
   /** `clock` seconds since the ball was hit, or -1; `eye` is what they look at. */
   update(dt: number, clock: number, eye: { x: number; y: number; z: number } | null) {
     const p = this.p, j = this.job;
@@ -95,11 +98,12 @@ export class Fielder {
       play(this.S, j.move, t, { grab: { x: j.grab[0], y: j.grab[1], z: j.grab[2] } });
       p.pose = this.own; p.mode = 'stand'; p.speed = 0;
       if (t > 0.25 && j.move !== 'dive') p.look = null;
-      if (t >= to) { if (j.to && !j.drops) { this.doing = 'throw'; this.t = 0; } else if (t > to + (j.move === 'dive' ? 0.4 : 0.5)) { this.doing = 'stand'; this.t = 0; p.pose = null; this.goal = null; this.job = j.got && clock >= 0 ? j : null; } }
+      if (t >= to) { if (j.to && !j.drops) { this.doing = 'throw'; this.t = 0; copy(this.F, this.S); } else if (t > to + (j.move === 'dive' ? 0.4 : 0.5)) { this.doing = 'stand'; this.t = 0; p.pose = null; this.goal = null; this.job = j.got && clock >= 0 ? j : null; } }
     } else if (this.doing === 'throw' && j?.to) {
       const t = -0.46 + this.t, yaw = this.toward(j.to[0], j.to[1]);
       p.yaw += turnTo(p.yaw, yaw) * (1 - exp(-18 * dt));
       play(this.S, 'overhand', t); p.pose = this.own; p.look = null;
+      if (this.t < 0.2) { copy(T, this.S); copy(this.S, this.F); const k = this.t / 0.2; blend(this.S, T, k * k * (3 - 2 * k), 0.06); } // out of the scoop
       if (t >= 0) j.let = true;
       if (t > 0.86) { const a = p.yaw + PI / 2, l = AHEAD.overhand * p.scale; p.x += cos(a) * l; p.z -= sin(a) * l; this.doing = 'stand'; p.pose = null; this.t = 0; this.job = null; this.goal = null; }
     } else if (this.goal && (this.wait -= dt) <= 0) {
@@ -120,6 +124,8 @@ export class Fielder {
   grabs(clock: number) { const j = this.job; if (!j || j.got || clock < j.at.t) return false; j.got = true; return true; }
   get drop() { return this.job?.drops ?? false; }
 }
+/** For passing. */
+const T = new Sketch();
 /** Where the glove hand is at the catch in each move, by the tables. */
 const GLOVE = { leap: [0.24, 2.30, -0.16], catchHigh: [0.26, 1.86, -0.03], catchBig: [0.38, 1.16, 0], scoop: [0.48, 0.12, -0.10], stretch: [0.32, 1.14, -0.98], backhand: [0.50, 0.58, 0.72], dive: [0.98, 0.44, -0.10] } as Record<Move, V3>;
 
