@@ -163,7 +163,7 @@ export function snowman(g: Game) {
     if (t && T) {
       if (trip !== t) { trip = t; sat = -2; seat = -1; }
       if (t.seat !== sat) { // the view jumps to the seat, and there it is, across the aisle
-        const down = t.seat >= 0; sat = t.seat;
+        const down = t.seat >= 0 && !(t as { deck?: unknown }).deck /* the open car has other seats */; sat = t.seat;
         if (down && seat < 0) { const j = across(t.seat); T.crowd.vacate(t.tr, t.car, j); if (j % 16 < 10) T.crowd.vacate(t.tr, t.car, j ^ 1); seat = j; body ??= make(); body.look('ride', { ticket: true }); body.root.visible = true; trail?.hide(); }
       }
       if (seat >= 0) { const e = aboard(t, seat, T.fleet.clock, body!.root.matrix).elements; body!.root.matrixWorldNeedsUpdate = true; here = { x: e[12], y: e[13], z: e[14], yaw: 0, k: 1 }; } else if (here && !shows(g, here)) hide();

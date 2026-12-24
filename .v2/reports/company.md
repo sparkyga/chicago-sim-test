@@ -47,6 +47,17 @@ All of the brief is in. It is solid, leaves a groove, and gets on a vehicle at t
 - `tests/sim/meet.mjs`: a scene can say `rail: true`. Nobody can leave a train with E between two stations, so there a teleport stands in for it.
 - `docs/building.md`: three entries under "Shows and secrets".
 
+## Merging with `claude/v2-flatcar` (tried at 3340859b)
+
+Five files conflict, and everywhere both sides stay:
+
+- `game.ts`: keep `takes` and `moves`. `trains.ts`: create `seat` and `flat`, and name both in `Object.assign`. `crowd.ts`: keep `vacate` and `hail`. `meet-shows.sim.mjs`: both lists.
+- `ride.ts`, the act: title and `moves` of theirs, and at the end `takes: (c) => !!this.guest?.takes(c)`.
+- `ride.ts`, `words`: `does` of theirs and `more` of mine, both in `id`. Keys: `[E(does?.label ?? 'Get off'), ...(more.some((k) => k.code === 'Space') ? [] : [SPACE(t.seat >= 0 ? 'Stand' : t.deck?.sits ?? 'Sit')]), V(…), ...more]`.
+- `ride.ts`, `pose`: their line, with `this.guest?.pose(SIT) ?? SIT` in place of `SIT`.
+
+Window and snowman already leave a trip with a `deck` alone: no glass there, and other seats. `claude/v2-acting` merges without a conflict.
+
 ## Tests
 
 RESULTS

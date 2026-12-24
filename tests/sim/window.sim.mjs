@@ -82,6 +82,8 @@ const keys = () => G.act?.keys?.map((k) => `${k.name} ${k.label}`).join(', ');
   t.ok(seat.rules.field[sq] === 2 && seat.rings.size === 1, 'a ring drawn with the finger counts, and stays the way it was drawn');
   s.run(3); s.tap('KeyF'); s.run(1); seat.fx = 1.2; seat.fy = 0.1; input.set('Mouse0', true); for (let i = 0; i < 20; i++) { seat.fx = 1.2 - i * 0.01; s.frame(); } input.set('Mouse0', false); s.run(0.1);
   t.ok(seat.drawn.get(seat.at)?.l.length === 1, 'and one may simply draw');
+  // With a controller: the right stick turns the view, here that moves the finger, and A draws.
+  s.run(3); s.tap('KeyF'); s.run(1.2); { const f = [seat.fx, seat.fy], y = P.yaw, n = seat.drawn.get(seat.at)?.l.length ?? 0; input.set('Space', true); for (let i = 0; i < 20; i++) { P.yaw += 0.012; P.pitch -= 0.004; s.frame(); } input.set('Space', false); s.run(0.1); t.ok(seat.on && ride.trip.seat === 24 && Math.abs(seat.fx - f[0]) > 0.08 && seat.fy < f[1] - 0.02 && Math.abs(P.yaw - y) < 0.05 && seat.drawn.get(seat.at).l.length === n + 1, `the right stick moves the finger and not the view, and A draws (${(seat.fx - f[0]).toFixed(2)} m)`); s.hold(['KeyA'], 0.3); t.ok(!seat.on && ride.trip.seat === 24, 'a step ends it, and nobody stands up by accident'); s.run(0.3); s.tap('KeyF'); s.run(1); }
   // Away in the middle of a stroke.
   input.set('Mouse0', true); s.run(0.3); await s.go(-307, -3000); input.set('Mouse0', false); s.run(0.5);
   t.ok(!G.act && !seat.on && !seat.mist.mesh.visible, 'a teleport with the finger on the glass leaves nothing behind');

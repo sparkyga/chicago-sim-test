@@ -64,7 +64,7 @@ export class WindowSeat {
 
   // ---------------------------------------------------------- where one is --
   /** Seats by the window: those that look ahead. */
-  private seated(t: Trip | null): t is Trip { return !!t && t.seat >= 0 && SEATS[t.seat][2] === 0 && abs(SEATS[t.seat][1]) > 1; }
+  private seated(t: Trip | null): t is Trip { return !!t && !(t as { deck?: unknown }).deck /* an open car has no windows */ && t.seat >= 0 && SEATS[t.seat][2] === 0 && abs(SEATS[t.seat][1]) > 1; }
   private settle(t: Trip) {
     const [x, z] = SEATS[t.seat]; this.s = z > 0 ? 1 : -1;
     this.crowd.vacate(t.tr, t.car, t.seat ^ 1); // one has to lean over there to see the glass
