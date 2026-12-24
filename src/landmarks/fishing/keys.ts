@@ -170,8 +170,8 @@ export class Soles {
   private fresh = true; private rest = 0;
   /** How far a foot may be off before it steps, in metres and radians; how long a step takes; how high it goes. */
   near = 0.09; turn = 0.3; time = 0.27; high = 0.055;
-  /** A foot has come down: 0 right, 1 left. */
-  onstep: ((foot: 0 | 1) => void) | null = null;
+  /** A foot has come down: 0 right, 1 left, and where in the world. */
+  onstep: ((foot: 0 | 1, x: number, z: number) => void) | null = null;
   reset() { this.fresh = true; }
   get busy() { return this.f[0].t < 1 || this.f[1].t < 1; }
   /** `r` is changed: its feet become those on the ground. The figure stands at x, z and is turned by `yaw` (0 north, as for the player). `rise` is how much higher than at x, z the ground is somewhere. */
@@ -185,7 +185,7 @@ export class Soles {
       if (f.t < 1) { // on its way: it follows the place it is going to
         f.t = min(1, f.t + dt / this.time);
         const k = f.t * f.t * (3 - 2 * f.t); f.x = f.x0 + (wx - f.x0) * k; f.z = f.z0 + (wz - f.z0) * k; f.a = f.a0 + wrap(wa - f.a0) * k;
-        if (f.t >= 1) { this.rest = 0.05; this.onstep?.(i); }
+        if (f.t >= 1) { this.rest = 0.05; this.onstep?.(i, f.x, f.z); }
       } else { const over = wrap(wa - f.a); if (abs(over) > 0.6) f.a += over - 0.6 * Math.sign(over); // a foot that stays turns on its ball before the knee has to
         const off = max(hypot(wx - f.x, wz - f.z) / this.near, abs(wrap(wa - f.a)) / this.turn); if (off > by) { by = off; worst = i; } }
     }

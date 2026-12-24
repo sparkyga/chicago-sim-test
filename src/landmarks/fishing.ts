@@ -138,6 +138,7 @@ class Fishing {
     this.shoal.onLeap = (x, z, s) => this.leaps(x, z, s);
     this.gear.add(this.line.mesh, this.float, this.metal, this.signs.mesh, this.crate, this.flask, ...this.rulers); this.flask.visible = false; for (const r of this.rulers) r.visible = false;
     this.act = { title: 'Fishing', game: 'fishing', why: 'Pack up the rod first', keys: [], update: (dt) => this.update(dt), view: (dt) => this.view(dt), pose: (dt) => this.pose(dt), cancel: () => this.clean() };
+    this.actor.soles.onstep = (foot, x, z) => { if (!this.boat) { g.garage.tread.on = true; g.garage.tread.step(foot, 0.3, x, z, g.player.y + 0.6, this.face); } };
     g.each.push((dt) => this.each(dt));
     addEventListener('mousedown', (e) => { if (this.angler && e.button === 0 && g.input.locked && !g.wheel.on) this.mouse = true; });
     addEventListener('mouseup', () => { this.mouse = false; });
@@ -354,6 +355,7 @@ class Fishing {
     for (const l of ['water', 'drag', 'line', 'wind'] as const) audio.loop(l, 0);
     this.mouse = false;
     this.still = -1.5; // do not offer it again at once
+    g.player.pitch = clamp(g.player.pitch, -0.3, 0.3); // the view was led to the water or into the hole
     g.player.autoRun = false;
     // Someone standing in third person goes on facing the way they fished.
     if (!this.boat) (g as unknown as { faceYaw: number }).faceYaw = this.face;
