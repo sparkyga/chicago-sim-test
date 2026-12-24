@@ -4,7 +4,7 @@ import { carmel, lakeView, methodist, swedish, trinity } from './wrigleyville-ch
 import { manor, MUMFORD, mumford } from './wrigleyville-manor';
 import { ends, garden as beds, LAMPS, play, walk, wallOf } from './wrigleyville-park';
 import { CLINIC, clinic, optima, OPTIMA } from './wrigleyville-new';
-import { byrons, STAND, YOUTH, youth } from './wrigleyville-irving';
+import { byrons, CORNER, STAND, wavelandCorner, YOUTH, youth } from './wrigleyville-irving';
 import { academy, merlo, terrace } from './wrigleyville-civic';
 
 /** Wrigleyville and Northalsted: what is added by hand to schools, churches, parks and houses, see world/book/wrigleyville.ts for the walls themselves. */
@@ -26,6 +26,7 @@ export function wrigleyville(g: Game) {
   for (const r of [YOUTH, STAND]) g.world.clearing(r, { trees: false, cars: false, buildings: true });
   group(g, 'w:youth', -455.5, -3796, 'chunk', youth); group(g, 'w:byrons', -440.5, -3814, 'chunk', byrons); clear(g, -452, -3820, 5, { furniture: false }); clear(g, -438, -3820.5, 3.5, { furniture: false });
   group(g, 'w:beds', -541, -3801, 170, beds); g.world.clearing([[-551, -3817], [-531, -3817], [-531, -3785], [-551, -3785]], { trees: false, cars: false });
+  g.world.clearing(CORNER, { trees: false, cars: false, buildings: true }); group(g, 'w:corner', -693, -3238, 'chunk', wavelandCorner); clear(g, -680, -3227, 7, { furniture: false }); clear(g, -691, -3226.5, 5, { furniture: false });
   // John Kelly Park.
   clear(g, -580, -3726, 8, { furniture: false }); clear(g, -580, -3717, 7, { furniture: false });
   group(g, 'w:kellyplay', -579, -3720, 200, play); group(g, 'w:kellynorth', -576, -3790, 200, ends, (k) => walk(k, -3820, -3735), (k) => wallOf(k, -3816, -3762), (k) => wallOf(k, -3757, -3735)); group(g, 'w:kellymid', -576, -3680, 200, (k) => walk(k, -3712, -3630), (k) => wallOf(k, -3735, -3696), (k) => wallOf(k, -3691, -3631)); group(g, 'w:kellysouth', -576, -3545, 200, (k) => walk(k, -3625, -3466));
