@@ -32,7 +32,7 @@ The street closures, the small ads, the weather lines of the Echo, the plates on
 - `tsc` clean, `tests/data.test.mjs` passed.
 - Browser: `screens` 51/51, `bottle` 24/24, `cards` 16/16, `load` 7/7, `tennis` 22/22, `rush` 11/11. The 28 menu pages at 375 x 667: nothing runs out of its box.
 - Headless: 48 suites that touch the texts, 46 green. Not the full set. `barber` and `july` were red in the common branch for a short while, because they compared the old words of Sal and Eddie; mended here.
-- `stations` 5/6: "the slowest station is built in" has a limit of 25 ms and took 47.9, 34.5 and 26.8 ms, less each time as the machine got quieter, and a different station each time. I changed no geometry, but I have not seen it green.
-- `meet-shows`: MEETSHOWS
+- `stations` 5/6: "the slowest station is built in" has a limit of 25 ms and took 47.9, 34.5, 26.8 and, on a nearly quiet machine, 26.9 ms, a different station each time. I changed no geometry and did not run it on the code from before my changes, so whether it was red before is open.
+- `meet-shows`: no result. It did not finish in 17 minutes beside other suites, nor in 14 minutes on its own at the end; I stopped it. It printed nothing, so I cannot say whether it hangs or is only slow. Somebody should run it on a quiet machine.
 - `cardsout`, `walk`, `finder` and `hoops` failed once under load or before the last merge, and passed when run again.
 - Most suites ran before the last merges of the common branch, not after.
