@@ -2,12 +2,16 @@
 // The rounds themselves are in atbat.sim.mjs.
 import { boot, dice, suite, THREE } from './boot.mjs';
 import { ballgame, rest, step as stepUp, swing, until } from './bat.mjs';
-import { FEET, MPH, STEP, carry, launch, step, tamed } from '../../src/landmarks/baseball/flight';
-import { LENGTH } from '../../src/landmarks/baseball/moves';
+import { FEET, MPH, STEP, carry, halved, launch, step, tamed } from '../../src/landmarks/baseball/flight';
+import { LENGTH, MOVES, play as pose, span } from '../../src/landmarks/baseball/moves';
+import { Body, B as BONE } from '../../src/anim/rig';
+import { pose as solve } from '../../src/anim/solve';
+import { Sketch } from '../../src/anim/modes';
 import { MARK, SPEED, contact, off, say, verdict } from '../../src/landmarks/baseball/swing';
 import { Park } from '../../src/landmarks/wrigley/game/park';
-import { Derby, Practice } from '../../src/landmarks/wrigley/game/rounds';
-import { AIM, HOME, YAW_OUT, diamondY, fence, fieldY, fromHome } from '../../src/landmarks/wrigley/plan';
+import { corner } from '../../src/landmarks/wrigley/game/corners';
+import { Derby, Practice } from '../../src/landmarks/baseball/rounds';
+import { AIM, HOME, SHEFFIELD_X, YAW_OUT, diamondY, fence, fieldY, fromHome } from '../../src/landmarks/wrigley/plan';
 
 const t = suite('batting'), D = Math.PI / 180, rnd = dice(20261), gauss = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
 const out = (mph) => [Math.sin(AIM) * mph * MPH, -Math.cos(AIM) * mph * MPH], share = (a, n) => `${((100 * a) / n).toFixed(1)}%`;
@@ -32,6 +36,20 @@ const hit = (mph, deg, side, wind = [0, 0]) => { const [x, z] = fromHome(0.75, 0
 const least = [-40, -25, 0, 25, 40].map((a) => { let v = 85; while (v < 125 && !hit(v, 28, a).homer) v++; return [a, v, fence(a * D).d * FEET, far(v, 28)]; });
 t.ok(least.every(([, v]) => v > 88 && v < 106) && least[2][1] > least[1][1] + 4, `out of the park from ${least.map(([a, v, f, d]) => `${v} mph at ${a}° (wall ${f.toFixed(0)} ft, carries ${d.toFixed(0)})`).join(', ')}`);
 t.ok(hit(108, 28, -32).street && !hit(97, 28, -32).street, 'a very good one to left lands on Waveland Avenue, an ordinary home run does not');
+// The camera on the street: for every ball that comes down there a place outside the park, near enough, that sees it land and has no wall in the way.
+{ let n = 0, none = 0, bad = 0, roofs = 0; const near = [];
+  for (let side = -44; side <= 44; side += 4) for (const v of [106, 111, 116]) for (const up of [26, 32]) {
+    const [x, z] = fromHome(0.75, 0), b = launch(x, fieldY(x, z) + 0.9, z, AIM, v * MPH, up * D, side * D, 230), way = []; park.reset(); park.wind = [0, 0];
+    for (let i = 0; i < 9 / STEP && b.state === 'fly' && !b.hits; i++) { if (i % Math.round(0.05 / STEP) === 0) way.push({ x: b.x, y: b.y, z: b.z }); step(b, park); }
+    if (!park.street) continue;
+    if (b.y - s.world.surface(b.x, b.z).y > 4.5) { roofs++; if (corner(s.world, way)) bad++; continue; } // nobody in the street sees that
+    n++; const c = corner(s.world, way);
+    if (!c) { none++; continue; }
+    const e = way.at(-1), l = Math.hypot(e.x - c.eye.x, e.z - c.eye.z); near.push(l); let wall = false;
+    for (let k = 0.05; k < 1 - 1.4 / l; k += 0.05) wall ||= s.world.collision.blocked(c.eye.x + (e.x - c.eye.x) * k, c.eye.z + (e.z - c.eye.z) * k, c.eye.y + (e.y + 0.6 - c.eye.y) * k - 0.05, c.eye.y + (e.y + 0.6 - c.eye.y) * k + 0.05);
+    if (e.y - s.world.surface(e.x, e.z).y < 2 && wall || (c.eye.z > -3221 && c.eye.x < SHEFFIELD_X + 0.5)) bad++;
+  }
+  t.ok(n > 25 && none < n * 0.12 && !bad && Math.max(...near) < 33, `the camera finds a place on the street for ${n - none} of ${n} balls, ${Math.min(...near).toFixed(0)} to ${Math.max(...near).toFixed(0)} m from where they land; ${roofs} more hit a house${bad ? `, but ${bad} with something in the way` : ''}`); }
 const nets = []; for (let v = 90; v < 100; v += 0.15) { const p = hit(v, 28, -25); if (p.homer && !p.gone) nets.push(v); }
 t.ok(nets.length > 0 && nets.length < 25, `some drop into the basket (${nets.length} of 67 speeds around the edge)`);
 { let lost = 0; for (let i = 0; i < 260; i++) { const [x, z] = fromHome(0.75, 0), b = launch(x, fieldY(x, z) + 0.9, z, AIM, (40 + rnd() * 75) * MPH, (-10 + rnd() * 75) * D, (-95 + rnd() * 190) * D, 200 * rnd()); follow(b, out(20 * rnd() - 10)); if (!Number.isFinite(b.x + b.y + b.z) || b.y < s.world.surface(b.x, b.z).y - 0.3) lost++; } t.ok(!lost, `260 hits in all directions end on something solid${lost ? `, ${lost} do not` : ''}`); }
@@ -46,12 +64,17 @@ const over = (h, p = { y: 0.84, r: 0 }, wind = [0, 0]) => { if (!h || Math.abs(h
   t.ok(mean(1, -0.03, 0) < mean(1, 0, 0) - 10 && Math.abs(mean(1, -0.03, 0.1) + mean(-1, -0.03, -0.1)) < 2.5, `early pulls: ${mean(1, -0.03, 0).toFixed(0)}° against ${mean(1, 0, 0).toFixed(0)}° right-handed, ${mean(-1, -0.03, 0).toFixed(0)}° left-handed`); }
 
 // Odds: made-up players with the timing (s), the habit of aiming (share) and the hand (m) they have, in the game's own rounds.
-{ const WHO = { new: [0.060, 0, 0], okay: [0.037, 0.7, 0.08], good: [0.025, 0.88, 0.055], ace: [0.017, 0.97, 0.04] }, stub = { games: { best: () => 0 } }, field = new Park(null), HAND = [17.2, 1.62, -0.45];
-  const gone = (h, p) => { const [x, z] = fromHome(0.75, p.r), b = off(h, x, fieldY(x, z) + p.y, z, AIM); if (Math.abs(h.side) > 45) return [false, 0]; const d = carry(b, 5.95, [0, 0]).d * FEET; if (d < 320) return [false, d]; field.reset(); field.wind = [0, 0]; for (let i = 0; i < 9 / STEP && b.state !== 'rest' && !field.gone; i++) step(b, field); return [field.homer, d]; };
+{ const WHO = { new: [0.060, 0, 0], okay: [0.037, 0.7, 0.08], good: [0.025, 0.88, 0.055], ace: [0.017, 0.97, 0.04] }, stub = { games: { best: () => 0 } }, field = new Park(null), HAND = [17.2, 1.62, -0.45]; let air = [0, 0];
+  const gone = (h, p) => { const [x, z] = fromHome(0.75, p.r), b = off(h, x, fieldY(x, z) + p.y, z, AIM); if (Math.abs(h.side) > 45) return [false, 0]; const d = carry(b, 5.95, air).d * FEET; if (d < 320) return [false, d]; field.reset(); field.wind = air; for (let i = 0; i < 9 / STEP && b.state !== 'rest' && !field.gone; i++) step(b, field); return [field.homer, d]; };
   const play = ([ms, aims, hand], make) => { const d = make(); for (let k = 0; !d.over && k < 200; k++) { if (d.mode === 'derby') d.golden = d.outs >= 9; const p = d.next(HAND), on = rnd() < aims, A = d.assist, tough = d.mode === 'derby' ? 1 + 0.5 * Math.min(1, d.t.homers / 25) : 1, x = on ? p.r + hand * gauss() : MARK.x, y = on ? p.y - 0.05 + hand * gauss() : MARK.y, h = contact(ms * tough * gauss(), (p.r - x) * (1 - A), (p.y - y) * (1 - A), p.r, SPEED, rnd); if (!h) { d.idle({ kind: 'miss', pitch: p }, true); continue; } const [ok, ft] = gone(h, p); d.landed({ mark: ok ? 'homer' : 'hit', bases: ok ? 4 : 1, feet: ft, mph: h.v, up: h.up, caught: false, f: 0, r: 0, gold: !!p.gold }); } return d; };
   const mid = (L) => L.sort((x, y) => x - y)[Math.floor(L.length / 2)], R = Object.fromEntries(Object.entries(WHO).map(([n, w]) => [n, { derby: mid(Array.from({ length: 71 }, () => play(w, () => new Derby(stub, rnd)).score)), long: mid(Array.from({ length: 41 }, () => play(w, () => new Practice(stub, rnd, false, true)).score)) }]));
   t.ok(R.new.derby <= 2 && R.okay.derby >= 2 && R.okay.derby <= 4 && R.good.derby >= 6 && R.good.derby <= 10 && R.ace.derby >= 13 && R.ace.derby <= 23, `home runs in a derby: ${Object.entries(R).map(([n, v]) => `${n} ${v.derby}`).join(', ')}`);
-  t.ok(R.new.long > 370 && R.new.long < R.good.long && R.ace.long > 425 && R.ace.long < 460, `longest of ten in practice: ${Object.entries(R).map(([n, v]) => `${n} ${Math.round(v.long)} ft`).join(', ')}`); }
+  t.ok(R.new.long > 370 && R.new.long < R.good.long && R.ace.long > 425 && R.ace.long < 460, `longest of ten in practice: ${Object.entries(R).map(([n, v]) => `${n} ${Math.round(v.long)} ft`).join(', ')}`);
+  // Somebody new gets the quest soon, and the wind matters without deciding everything: against the batter only half of it counts.
+  { const fresh = () => new Practice(stub, rnd, true, false), N = 160; let one = 0, miss = 0, n = 0; for (let i = 0; i < N; i++) { const a = play(WHO.new, fresh), b = play(WHO.new, fresh); if (a.t.homers + b.t.homers) one++; for (const q of [a, b]) for (const m of q.marks) { n++; if (m === 'miss') miss++; } }
+    const share15 = (mph) => { air = halved(out(mph), AIM); let q = 0; for (let i = 0; i < 60; i++) q += play(WHO.good, () => new Practice(stub, rnd, false, true)).t.homers; air = [0, 0]; return q / 600; }, still = share15(0), face = share15(-15), back = share15(15);
+    t.ok(one / N > 0.8 && miss / n < 0.12, `somebody new hits one within two rounds ${share(one, N)} of the time and misses ${share(miss, n)} of the pitches`);
+    t.ok(face > still * 0.4 && face < still && back > still && back < 0.8, `a good player hits ${share(still, 1)} of the pitches out in still air, ${share(face, 1)} at 15 mph against the wind, ${share(back, 1)} with it`); } }
 
 // The words about a swing fit it.
 { const w = (late, dx, dy) => say(verdict(late, dx, dy, contact(late, dx, dy, 0, SPEED, rnd))), L = [w(0, 0, 0.02), w(-0.02, 0, 0.08), w(0.05, 0, -0.04), w(0.2, 0, 0), w(0, 0.3, 0), w(0.008, 0, 0.03)];
@@ -95,4 +118,13 @@ s.store.data.counts['bat:left'] = 0;
   }
   s.tap('KeyE');
   t.ok(at.length >= 4 && Math.max(...at) < 0.25, `${at.length} balls end in a glove, at most ${(100 * Math.max(...at)).toFixed(0)} cm from the hand; ${Object.entries(ends).map(([k, v]) => `${v} ${k}`).join(', ')}`); }
+
+// Every movement, picture by picture: nothing snaps round, nothing goes through the ground, a foot that carries weight stays where it is.
+{ const S = new Sketch(), b = new Body(), was = new Body(), bones = Object.keys(BONE).filter((n) => /^(upper|fore|hand|thigh|shin|foot|chest|head)/.test(n)), snap = [0, ''], slip = [0, ''], low = [0, ''], most = (q, v, n) => { if (v > q[0]) { q[0] = v; q[1] = n; } }, names = Object.keys(MOVES);
+  for (const n of names) for (const left of [false, true]) { const [a, z] = span(n), feet = []; let first = true;
+    for (let k = 0; a + k / 60 <= z; k++) { pose(S, n, a + k / 60, { left }); solve(b, S.p);
+      for (const q of bones) { let d = 0; const i = BONE[q] * 4; for (let e = 0; e < 4; e++) d += b.q[i + e] * was.q[i + e]; if (!first) most(snap, 2 * Math.acos(Math.min(1, Math.abs(d))) / D, `${n} ${q} at ${(a + k / 60).toFixed(2)}`); }
+      for (const j of [BONE.toeR, BONE.toeL]) { const p = [...b.p.slice(j * 3, j * 3 + 3)], q = feet[j]; most(low, -p[1], n); if (q && p[1] < 0.042 && q[1] < 0.042) most(slip, Math.hypot(p[0] - q[0], p[2] - q[2]), n); feet[j] = p; }
+      was.copy(b); first = false; } }
+  t.ok(snap[0] < 60 && slip[0] < 0.07 && low[0] < 0.02, `${names.length} movements on both sides: no bone turns by more than ${snap[0].toFixed(0)}° in a picture (${snap[1]}), feet slip ${(100 * slip[0]).toFixed(1)} cm at most (${slip[1]}), toes ${(100 * low[0]).toFixed(1)} cm under the ground`); }
 t.done();

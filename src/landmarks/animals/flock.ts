@@ -3,7 +3,6 @@ import { circuit, depart, flutter, Route, spread, steps, Trip, type V3 } from '.
 import { BUILDS, LOOKS } from './kinds';
 import { HARD, SOFT, type Land, type Spot } from './land';
 import { Bird, heading, TAU, type Act } from './moves';
-import { B } from './skin';
 
 const pick = <T,>(l: T[], rnd: () => number) => l[Math.floor(rnd() * l.length)];
 const ANY = new Set([...HARD, ...SOFT]);
@@ -28,7 +27,7 @@ export class Flock extends Band {
   private lured = false;
   private habits: Habits;
   private floor = new Map<Member, number>();
-  get flying() { return this.all.some((m) => m.trip); }
+  get flying() { return this.all.some((m) => m.trip && !m.alone); }
 
   constructor(readonly kind: 'pigeon' | 'sparrow', land: Land, spots: Spot[], n: number, rnd: () => number, ledge = false) {
     super(kind);
@@ -45,8 +44,10 @@ export class Flock extends Band {
     const { all, way: w, habits: h } = this, { dt, land } = s;
     this.shine(s);
     this.middle();
+    const fly = (m: Member, t: Trip, soar: number) => { if (t.t < 0) { m.bird.act = 'alert'; m.bird.ground(dt); } t.step(m.bird, dt, soar); if (t.done) { m.trip = null; m.alone = false; m.bird.act = 'stand'; m.left = 0.3 + Math.random() * 1.2; this.floor.set(m, m.at.y); } };
+    for (const m of all) if (m.trip && m.alone) fly(m, m.trip, 0);
     if (this.flying) {
-      for (const m of all) { const t = m.trip; if (!t) { m.bird.ground(dt); continue; } if (t.t < 0) { m.bird.act = 'alert'; m.bird.ground(dt); } t.step(m.bird, dt, w.rounds ? 0.28 : 0); if (t.done) { m.trip = null; m.bird.act = 'stand'; m.left = 0.3 + Math.random() * 1.2; this.floor.set(m, m.at.y); } }
+      for (const m of all) if (m.trip) { if (!m.alone) fly(m, m.trip, w.rounds ? 0.28 : 0); } else m.bird.ground(dt);
       if (!this.flying) { if (this.leaving) this.gone = true; this.rest = 30 + Math.random() * 50; this.lured = false; }
       return;
     }
@@ -55,16 +56,20 @@ export class Flock extends Band {
     if (d < 70) this.scout(s);
     if (near) {
       const lim = nerve(s, w.brave);
-      for (const m of all) { const b = m.bird, q = Math.hypot(s.x - b.x, s.y - b.y > 2.5 ? s.y - b.y - 1 : 0, s.z - b.z); if (q < lim) { this.burst(s, ...trouble(s, this.x, this.z)); return; } if (!this.perched && !m.haste && q < lim * 1.75 && s.v > 0.5) dodge(m, ...trouble(s, b.x, b.z), h); }
+      for (const m of all) { const b = m.bird, q = Math.hypot(s.x - b.x, s.y - b.y > 2.5 ? s.y - b.y - 1 : 0, s.z - b.z); if (q < lim) { this.burst(s, ...trouble(s, this.x, this.z)); return; } if (!this.perched && !m.haste && !m.trip && q < lim * 1.75 && s.v > 0.5) dodge(m, ...trouble(s, b.x, b.z), h); }
       // Somebody who stands still for a while might have a sandwich.
       if (!this.perched && !this.lured && s.still > 5 && d < 8) { this.lured = true; h.spots.push(...land.patch(s.x, s.z, 2.4, 7, 0.42, w.on, Math.random).filter((q) => Math.hypot(q.x - s.x, q.z - s.z) > 0.95)); }
     }
-    for (const m of all) if (run_over(s, m.bird.x, m.bird.y, m.bird.z)) { this.burst(s, m.bird.x + 1, m.bird.z); return; }
-    if (!this.perched) for (const f of s.folk) { const ex = f.p.x - this.x, ez = f.p.z - this.z; if (ex * ex + ez * ez > 60) continue; for (const m of all) { const q = Math.hypot(f.p.x - m.bird.x, f.p.z - m.bird.z); if (q < 1.25 && !m.haste && !dodge(m, f.p.x, f.p.z, h) && q < 0.4) { this.burst(s, f.p.x, f.p.z); return; } } }
+    for (const m of all) if (!m.trip && run_over(s, m.bird.x, m.bird.y, m.bird.z)) { this.burst(s, m.bird.x + 1, m.bird.z); return; }
+    if (!this.perched) for (const f of s.folk) { const ex = f.p.x - this.x, ez = f.p.z - this.z; if (ex * ex + ez * ez > 60) continue; for (const m of all) {
+      const b = m.bird, q = Math.hypot(f.p.x - b.x, f.p.z - b.z); if (m.trip || q > 1.25) continue; if (!m.haste) dodge(m, f.p.x, f.p.z, h);
+      // Too slow on foot, or no way out: up at the last moment, and down again a few steps off.
+      if (q < 0.62 && (b.x - f.p.x) * f.vx + (b.z - f.p.z) * f.vz > 0) { if (scatter(s.land, [m], f.p.x, f.p.z, 2, 5, 6, (x, z) => s.land.free(x, z, 0.16, w.on), 0.01)) { m.alone = true; s.voices.wings(b.x, b.z, 1, !w.rounds); } else { this.burst(s, f.p.x, f.p.z); return; } }
+    } }
     if (this.perched && (this.rest -= dt) < 0 && !s.night) { this.rest = 20; if (this.safe.some((q) => !q.ledge)) { this.burst(s, this.x + (Math.random() - 0.5), this.z, false); return; } }
     const mind = near && d < 9 ? heading(dx, dz) : null;
     for (const m of all) {
-      const b = m.bird;
+      const b = m.bird; if (m.trip) continue;
       if (this.perched) { b.pace = 0; if ((m.left -= dt) < 0) { const r = Math.random(); b.act = s.night ? 'sleep' : r < 0.2 ? 'preen' : r < 0.35 ? 'alert' : r < 0.5 ? 'stand' : 'sit'; m.left = 3 + Math.random() * 7; } b.turn(m.at.yaw!, 3, dt); b.ground(dt, mind); b.put(b.x, m.at.y - b.low, b.z); } else { potter(m, s, h); b.ground(dt, b.act === 'stand' && !b.pace ? mind : null); this.floor.set(m, settle(b, land, this.floor.get(m) ?? m.at.y, dt)); }
     }
   }
@@ -191,7 +196,7 @@ export class Gulls extends Band {
     all.forEach((m, i) => {
       const b = m.bird, call = (this.cry.get(m) ?? 0) - dt;
       this.cry.set(m, call);
-      if (m.trip) { m.trip.step(b, dt, 0.86); if (call > 0) b.p[B.JAW] = 0.38; if (m.trip.done) { m.trip = null; b.act = 'stand'; m.left = 1 + Math.random() * 2; this.floor.set(m, m.at.y); this.fly.set(m, 14 + Math.random() * 55); } return; }
+      if (m.trip) { m.trip.step(b, dt, 0.86); if (call > 0) b.cry = 0.1; if (m.trip.done) { m.trip = null; b.act = 'stand'; m.left = 1 + Math.random() * 2; this.floor.set(m, m.at.y); this.fly.set(m, 14 + Math.random() * 55); } return; }
       const up = m.at.yaw !== undefined, q = Math.hypot(s.x - b.x, s.y - b.y > 2.5 ? s.y - b.y - 1 : Math.max(0, b.y - s.y - 1.5), s.z - b.z);
       if (close && (q < lim || run_over(s, b.x, b.y, b.z)) && this.lift(m, s, 0.3)) return;
       if (close && !up && !m.haste && q < lim * 1.6 && s.v > 0.4) dodge(m, s.x, s.z, h);
@@ -201,7 +206,7 @@ export class Gulls extends Band {
       const mind = q < 11 ? heading(s.x - b.x, s.z - b.z) : null;
       if (s.night && !m.goal && i % 4) b.act = 'sleep'; else if (b.act === 'sleep') b.act = 'stand';
       if (up) { b.pace = 0; if (!s.night && (m.left -= dt) < 0) { b.act = Math.random() < 0.25 ? 'preen' : 'stand'; m.left = 4 + Math.random() * 8; } if (wind !== null) b.turn(wind, 1.5, dt); b.ground(dt, mind); b.put(b.x, m.at.y - b.low, b.z); } else { if (!s.night || m.goal) potter(m, s, { ...h, face: wind === null ? null : wind + (i % 5) * 0.09 - 0.18 }); b.ground(dt, mind); this.floor.set(m, settle(b, land, this.floor.get(m) ?? m.at.y, dt)); }
-      if (call > 0) { b.p[B.JAW] = 0.42; b.p[B.HEAD] = 0.5 * Math.min(1, call); }
+      if (call > 0) b.cry = 0.1;
     });
   }
 

@@ -3,8 +3,8 @@ import type { Way } from './art';
 import * as Z from './beasts';
 import type { Kit } from './kit';
 import type { P2 } from './life';
-import { apply, Body, rest } from './motion';
-import { Beast, COAT, freeze } from './rig';
+import { stride } from './body';
+import { COAT, freeze } from './rig';
 
 const BRICK = 0x8c5745, CAP = 0xc9bfa9, IRON = 0x2f3a36;
 
@@ -65,9 +65,8 @@ export function eastGate(k: Kit) {
 
 /** A lion on a plinth. */
 function statue(k: Kit, x: number, z: number, a: number) {
-  const S = k.S, y = k.y(x, z), X = x - k.x0, Z = z - k.z0, b = Z_LION(), q = new Body(b), beast = new Beast(b.model, 0), H = 1.15, bronze = 0x7c6440;
+  const S = k.S, y = k.y(x, z), X = x - k.x0, Z = z - k.z0, { beast } = stride('lion', Z_LION(), 1, 0.18, { neck: 0.16, head: 0.2 }), H = 1.15, bronze = 0x7c6440;
   S.at(X, y, Z, a); S.box(0, 0.12, 0, 2.7, 0.72, 1.3, CAP, M.STONE, 'b'); S.box(0, 0.8, 0, 2.4, 0.66, 1.02, 0xb7ab93, M.STONE, 'b'); S.box(0, H - 0.02, 0, 2.52, 0.1, 1.14, CAP, M.STONE); S.at(0, 0, 0, 0);
-  apply(beast, q, { ...rest(), neck: 0.16, head: 0.06, tail: -0.35, tyaw: 0.3, nyaw: 0.3 }, { phase: 0.18, amp: 0.7, t: 2 });
   const m = freeze(beast, 1.12, 0), c = Math.cos(a), s = Math.sin(a), k0 = S.v;
   for (let i = 0; i < m.v; i++) {
     const [px, py, pz, nx, ny, nz] = [m.pos[i * 3], m.pos[i * 3 + 1], m.pos[i * 3 + 2], m.nrm[i * 3], m.nrm[i * 3 + 1], m.nrm[i * 3 + 2]], dark = m.col[i * 4 + 3] === COAT.EYE || m.col[i * 4] < 120 ? 0.72 : 1;

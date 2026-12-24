@@ -1,6 +1,5 @@
 # Builder "records": Day jobs
 
-**Owner's wish, in our words:** a soundtrack in the manner of Minecraft; more fun things to do, spread across the map, like the treasure hunt but easier.
 
 Eight records of the soundtrack are out in the city, and each has found other work: as a bird table, a chimney lid, a patch on the street. Whoever brings a job somebody else to do it may take the record, and from then on that song belongs to the player. Start after `.v2/briefs/w3-kit.md` and when the first songs with `disc: true` are in the common branch.
 Read `.v2/README.md`, `docs/building.md`, `.v2/briefs/w3-kit.md`, `src/game/soundtrack.ts` (`discs`, `unlock`, `found`), `src/core/music.ts`, `music/README.md`, `src/landmarks/neighbors.ts` and its files, `src/landmarks/animals/`, `src/landmarks/street/life.ts`.

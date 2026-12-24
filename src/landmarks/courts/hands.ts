@@ -111,17 +111,32 @@ const GUIDE = { palm: [0.12, 0.02, 1] as V, tips: [0.3, 0.95, -0.02] as V }, FLI
 /** Out of the picture, and open for a ball that comes to `at`. */
 const rest = (s: number): Grip => ({ at: [0.28, -0.78, 0.34 * s], palm: [0.3, 0.1, -s], tips: [0.9, 0.4, 0] }), open = (at: V, s: number): Grip => ({ at: [at[0] - 0.02, at[1], at[2] + 0.035 * s], palm: [0.42, 0.12, -0.9 * s], tips: [0.45, 0.88, 0.1 * s] });
 
+/** How the ball goes up in first person: a jump shot, from between the knees, round the side, one hand under it, over a low ring. */
+export type Path = 'jump' | 'under' | 'hook' | 'layup' | 'dunk';
+/** Both hands at the sides of the ball, low and then high; one hand under it with a long arm; one hand on top. */
+const SIDE_LOW = { palm: [0.15, 0.35, -0.92] as V, tips: [0.9, -0.4, 0.05] as V }, SIDE_HIGH = { palm: [0.1, 0.3, -0.95] as V, tips: [0.55, 0.82, 0.1] as V }, UNDER = { palm: [0.25, 0.96, -0.1] as V, tips: [0.55, -0.1, 0.8] as V }, OVER = { palm: [0.75, -0.62, -0.1] as V, tips: [0.6, 0.78, 0] as V };
+/** The same for the left hand. */
+const twin = (g: { palm: V; tips: V }): { palm: V; tips: V } => ({ palm: [g.palm[0], g.palm[1], -g.palm[2]], tips: [g.tips[0], g.tips[1], -g.tips[2]] });
+const LEAVES: Record<Path, { palm: V; tips: V }> = { jump: SET, under: SIDE_HIGH, hook: SET, layup: SET, dunk: OVER };
+
 /** Both hands for every moment of the game. `ball` is where it is, seen from the eye. */
 export const grips = {
-  /** The right hand rides on the ball, down to `low` and up again, the left one is out of the picture. */
-  dribble: (low: V): [Grip, Grip] => [{ at: low, ...DRIBBLE }, rest(-1)],
+  /** One hand rides on the ball, down to `low` and up again, the other one is out of the picture. `hand` is 1 for the right one. */
+  dribble: (low: V, hand: 1 | -1 = 1): [Grip, Grip] => (hand > 0 ? [{ at: low, ...DRIBBLE }, rest(-1)] : [rest(1), { at: low, ...twin(DRIBBLE) }]),
   /** Up with both hands; `k` is how far up they are. */
-  lift: (ball: V, k: number): [Grip, Grip] => [between({ at: ball, ...POCKET }, { at: ball, ...SET }, k), { at: ball, ...GUIDE }],
+  lift(path: Path, ball: V, k: number): [Grip, Grip] {
+    if (path === 'under') return [between({ at: ball, ...SIDE_LOW }, { at: ball, ...SIDE_HIGH }, k), between({ at: ball, ...twin(SIDE_LOW) }, { at: ball, ...twin(SIDE_HIGH) }, k)];
+    const guide: Grip = { at: ball, ...GUIDE };
+    if (path === 'jump') return [between({ at: ball, ...POCKET }, { at: ball, ...SET }, k), guide];
+    const mid: Grip = { at: ball, ...(path === 'hook' ? UNDER : SET) }, end: Grip = { at: ball, ...LEAVES[path] };
+    return [k < 0.5 ? between({ at: ball, ...POCKET }, mid, k * 2) : between(mid, end, k * 2 - 1), between(guide, rest(-1), min(1, max(0, (k - 0.35) * 3)))]; // one hand does the rest
+  },
   /** The wrist snaps, stays for a moment and comes down again. `t` seconds after letting go at `ball`. */
-  follow(ball: V, t: number): [Grip, Grip] {
+  follow(path: Path, ball: V, t: number): [Grip, Grip] {
+    if (path === 'under') { const u = min(1, t / 0.3), d = min(1, max(0, (t - 0.3) / 0.35)), k = d * d * (3 - 2 * d), up: V = [ball[0], ball[1] + 0.16 * u, ball[2]], o = (g: Grip, s: number): Grip => between({ ...g, at: [up[0], up[1], up[2] + 0.06 * u * s] }, rest(s), k); return [o({ at: up, ...SIDE_HIGH }, 1), o({ at: up, ...twin(SIDE_HIGH) }, -1)]; }
     const snap = min(1, t / 0.12), down = min(1, max(0, (t - 0.3) / 0.35)), k = down * down * (3 - 2 * down), up: V = [ball[0] + 0.03 * snap, ball[1] - 0.08 * snap, ball[2]];
     const flick = snap < 0.5 ? between({ at: up, ...SET }, { at: up, palm: [1, 0.05, 0], tips: [-0.05, 1, 0] }, snap * 2) : between({ at: up, palm: [1, 0.05, 0], tips: [-0.05, 1, 0] }, { at: up, ...FLICK }, snap * 2 - 1);
-    return [between(flick, rest(1), k), between({ at: [ball[0], ball[1] - 0.02 * snap, ball[2] - 0.06 * snap], ...GUIDE }, rest(-1), min(1, t / 0.3) ** 2)];
+    return [between(flick, rest(1), k), path === 'jump' ? between({ at: [ball[0], ball[1] - 0.02 * snap, ball[2] - 0.06 * snap], ...GUIDE }, rest(-1), min(1, t / 0.3) ** 2) : rest(-1)];
   },
   /** Nothing to do, or a ball on its way to `at`: `k` is how far the hands have come up for it. */
   wait: (at: V, k: number): [Grip, Grip] => [between(rest(1), open(at, 1), k), between(rest(-1), open(at, -1), k)],
@@ -129,12 +144,12 @@ export const grips = {
 
 /** Where things are held: up and right of the middle of the picture (radians) and how far away. The top of the dribble,
  *  the start and the top of a shot, where a ball is caught, and the side of the ball that the arc is on. */
-interface Hold { low: V; from: V; top: V; got: V; arc: 1 | -1 }
-const WIDE: Hold = { low: [-0.41, 0.31, 0.72], from: [-0.38, 0.29, 0.6], top: [0.23, 0.32, 0.62], got: [-0.2, 0.05, 0.6], arc: 1 };
+interface Hold { low: V; from: V; top: V; got: V; arc: 1 | -1; /** How much of what lies to the sides fits into the picture. */ wide: number }
+const WIDE: Hold = { low: [-0.41, 0.31, 0.72], from: [-0.38, 0.29, 0.6], top: [0.23, 0.32, 0.62], got: [-0.2, 0.05, 0.6], arc: 1, wide: 1 };
 /** A phone held upright shows little to the sides, and its buttons cover the lower right. */
-const TALL: Hold = { low: [-0.3, 0.13, 0.86], from: [-0.32, 0.17, 0.8], top: [0.09, 0.25, 0.86], got: [-0.16, 0.04, 0.8], arc: -1 };
+const TALL: Hold = { low: [-0.3, 0.13, 0.86], from: [-0.32, 0.17, 0.8], top: [0.09, 0.25, 0.86], got: [-0.16, 0.04, 0.8], arc: -1, wide: 0.45 };
 /** Held sideways it shows little above and below, like any very wide window, and the top is full of buttons. */
-const LOW: Hold = { low: [-0.31, 0.22, 0.74], from: [-0.32, 0.32, 0.62], top: [-0.08, 0.38, 0.62], got: [-0.16, 0.08, 0.6], arc: -1 };
+const LOW: Hold = { low: [-0.31, 0.22, 0.74], from: [-0.32, 0.32, 0.62], top: [-0.08, 0.38, 0.62], got: [-0.16, 0.08, 0.6], arc: -1, wide: 1 };
 
 /** The player's own eyes: what is held is held where it shows. */
 export class Sight {
@@ -147,6 +162,13 @@ export class Sight {
     this.hold = aspect < 0.9 ? TALL : aspect > 1.95 ? LOW : WIDE;
     this.eye.set(x, y, z);
     this.view.setFromRotationMatrix(M.makeBasis(X.set(-s * a, b, -c * a), Y.set(s * b, a, c * b), Z.set(c, 0, -s)));
+  }
+  /** Where the ball leaves the hands, as in Hold. */
+  top(p: Path): V { const h = this.hold, w = h.wide; return p === 'jump' ? h.top : p === 'under' ? [0.13, max(0.3 * w, 0.19), h.top[2] + 0.08] : p === 'hook' ? [0.36, 0.42 * w, h.top[2] + 0.02] : p === 'layup' ? [0.32, 0.26 * w, h.top[2] + 0.04] : [0.42, 0.2 * w, h.top[2]]; }
+  /** The way up there: 0 where it begins, 1 at the top. */
+  way(p: Path, k: number): V {
+    const h = this.hold, w = h.wide, a: V = p === 'under' ? [-0.72, 0.02, h.from[2] + 0.02] : h.from, c = this.top(p), b: V = p === 'under' ? [-0.4, 0.5 * c[1], c[2] + 0.06] : p === 'hook' ? [-0.02, 1.05 * w, h.from[2] + 0.06] : [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2 + 0.16 * w, (a[2] + c[2]) / 2]; // past the face on the right, so that the hoop stays in view
+    return this.at([0, 1, 2].map((e) => (1 - k) * ((1 - k) * a[e] + k * b[e]) + k * ((1 - k) * b[e] + k * c[e])) as V);
   }
   /** Ahead, up and right of the eye, for a point given as in Hold. */
   at([up, right, far]: V): V { return [far * cos(up) * cos(right), far * sin(up), far * cos(up) * sin(right)]; }

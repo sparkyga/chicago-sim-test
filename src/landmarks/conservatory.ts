@@ -29,7 +29,7 @@ export function conservatory(g: Game) {
 
   const [gx, gz] = at(-2.9, 15.4);
   g.locals.add({
-    id: 'conservatory-gardener', name: 'Odalys', job: 'gardener', x: gx, y: F, z: gz, yaw: yaw(Math.PI), mode: 'work', scale: 0.97,
+    id: 'conservatory-gardener', name: 'Odalys', job: 'gardener', x: gx, y: F, z: gz, yaw: yaw(Math.PI), does: 'leaves', scale: 0.97,
     folk: { skin: 0x9a6038, hair: 0x1f1a19, top: 0x6d7d5e, low: 0x55524a, accent: 0x8f7a55, wear: WEAR.apron | WEAR.longHair },
     lines: [
       'Come in, it is warm. It is warm in January too, that is the whole idea.',

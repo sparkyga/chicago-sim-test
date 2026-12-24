@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><title>pinball table</title><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="module">
+import '/src/ui/style.css';
+import * as THREE from '/node_modules/three/build/three.module.js';
+import { Machine, POWER, HIGH } from '/src/landmarks/pinball/cabinet.ts';
+import { Round } from '/src/landmarks/pinball/rules.ts';
+import { STEP } from '/src/landmarks/pinball/ball.ts';
+import { Player, SKILL } from '/tests/sim/pinbot.mjs';
+import { Rooms } from '/src/render/rooms.ts';
+import { U } from '/src/render/materials.ts';
+const q = new URLSearchParams(location.search), num = (k, d) => Number(q.get(k) ?? d);
+await Promise.all(['600', '700', '800', '900'].map((w) => document.fonts.load(`${w} 40px "Big Shoulders Variable"`)));
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); r.setPixelRatio(num('dpr', 1)); document.body.append(r.domElement); r.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(num('fov', 50), innerWidth / innerHeight, 0.05, 100); cam.rotation.order = 'YXZ';
+U.uNight.value = 1; const rooms = new Rooms(); rooms.add({ x: 0, z: 0, hx: 5, hz: 5, y0: -1, y1: 4, level: num('room', 0.16), color: 0xffd9a8, keep: 0 });
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 8).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x1a120c })); scene.add(floor);
+const M = new Machine(q.has('low')); scene.add(M.root);
+const seed = num('seed', 4), R = new Round(seed), P = new Player(R, SKILL[q.get('who') ?? 'good'], seed); const tell = R.tell; R.tell = (n) => { tell(n); M.heard(n); };
+const eye = new THREE.Vector3(num('ex', -0.42), num('ey', 1.62), num('ez', 0)), look = num('pitch', -45) * Math.PI / 180;
+window.M = M; window.R = R; window.cam = cam; window.THREE = THREE; window.POWER = POWER;
+window.view = (x, y, z, pitch, yaw = 0, fov = cam.fov) => { cam.position.set(x, y, z); cam.rotation.set(pitch * Math.PI / 180, -Math.PI / 2 + yaw * Math.PI / 180, 0); cam.fov = fov; cam.updateProjectionMatrix(); };
+window.view(eye.x, eye.y, eye.z, num('pitch', -45), num('yaw', 0));
+window.frame = (free) => { const f = Machine.frame(innerWidth / innerHeight, free); window.view(f.x, f.y, 0, f.pitch * 57.29578, 0, f.fov); };
+if (q.has('frame')) window.frame();
+window.run = (s) => { for (let i = 0; i < Math.round(s / STEP); i++) { P.press(); R.step(); if (i % 16 === 0) M.update(1 / 60, R, cam.position); } };
+window.draw = () => { scene.updateMatrixWorld(); M.update(0, R, cam.position); rooms.update(cam.position); r.render(scene, cam); return r.info.render; };
+window.shot = () => { window.draw(); return r.domElement.toDataURL('image/png'); };
+if (q.has('idle')) { for (let i = 0; i < 60; i++) M.update(1 / 60, null, cam.position); } else window.run(num('t', 6));
+const info = window.draw(); console.log('calls', info.calls, 'triangles', info.triangles); window.done = true;
+</script>

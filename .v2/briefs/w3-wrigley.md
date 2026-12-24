@@ -1,6 +1,5 @@
 # Builder "wrigley": Nothing to nothing, and a lever
 
-**Owner's wish, in our words:** a few secret quests that show ??? and are found by just playing.
 
 A love story between two numbers, told at night by the hand-turned scoreboard, and next door a lever that says do not. Start after `.v2/briefs/w3-kit.md`, `.v2/briefs/w3-switches.md` (the ring of lit windows), "baseball" and "ballhawk" (both use the same park and the same street), and `landmarks-north` (the firehouse).
 Read `.v2/README.md`, `docs/building.md`, those two briefs, `src/landmarks/wrigley/{faces,plan}.ts`, `wrigley/game/{board,openings,crowd,folks}.ts` in their newest version, `src/landmarks/musicbox/show.ts` (lean), `firehouse` in `src/landmarks/exteriors/rooftops.ts`.

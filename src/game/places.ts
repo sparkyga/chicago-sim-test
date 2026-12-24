@@ -92,6 +92,7 @@ export const PLACES: Place[] = [
   // Wicker Park, Bucktown and west
   p('trail606', 'The 606', -2287, -656, 60, 'A freight line that became a park in the air. 2.7 miles long.', { alt: 'Bloomingdale Trail' }),
   p('walsh', 'Walsh Park', -1531, -700, 55, 'The east end of The 606. Playground and dog park.'),
+  p('indoor', 'Indoor tennis', -2333.6, 724, 24, 'Three courts in a brick hall from 1946. It has never snowed in here.', { big: true, alt: 'courts hall winter Damen Elston' }),
   p('holstein', 'Holstein Park', -2911, 158, 60, 'Named for the German farm village that was here.'),
   p('flatiron', 'Flat Iron Arts Building', -2214, -1099, 20, 'Studios at the six corners.'),
   p('robey', 'The Robey', -2339, -1035, 24, 'An Art Deco office tower from 1929, now a hotel.', { alt: 'Northwest Tower Coyote hotel' }),
@@ -100,6 +101,9 @@ export const PLACES: Place[] = [
   p('rainbo', 'Rainbo Club', -2274, -1908, 16, 'Nelson Algren drank here. Liz Phair took an album cover in the photo booth.', { alt: 'bar Exile in Guyville' }),
   p('angels', 'St. Mary of the Angels', -1832, -474, 34, 'The dome is modeled on St. Peter’s in Rome.', { alt: 'church' }),
   p('cortland', 'Cortland Street Drawbridge', -1185, -337, 28, 'The first Chicago-type bascule bridge, 1902.', { alt: 'bridge' }),
+  p('damenbridge', 'Damen Avenue Bridge', -2333, 895, 34, 'Two red steel arches carry the road. It opened in 1999.', { alt: 'bridge arch river' }),
+  p('northbridge', 'North Avenue Bridge', -566, -1023, 45, 'Half suspension bridge, half cable-stayed. It opened in 2008.', { alt: 'bridge cable river' }),
+  p('cherrybridge', 'Cherry Avenue Bridge', -458, -1077, 30, 'Trains have crossed here since 1902. The block of concrete weighs 140 tons.', { alt: 'swing bridge railroad Goose Island' }),
   p('hideout', 'The Hideout', -1048, -675, 20, 'A music room in an old house among truck yards.', { alt: 'bar music' }),
   p('saltshed', 'The Salt Shed', -764, -1473, 45, 'Morton Salt’s sheds, now a concert hall.', { alt: 'Morton Salt' }),
   p('polishtriangle', 'Polish Triangle', -1430, -1816, 24, 'The Nelson Algren Fountain and the Blue Line stairs.', { alt: 'Algren fountain Division' }),

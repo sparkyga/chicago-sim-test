@@ -57,7 +57,7 @@ export abstract class Band {
 }
 
 /** One bird of a flock. */
-export interface Member { bird: Bird; at: Spot; goal: Spot | null; left: number; trip: Trip | null; haste: number }
+export interface Member { bird: Bird; at: Spot; goal: Spot | null; left: number; trip: Trip | null; haste: number; /** Up by itself for a moment, while the others go on. */ alone?: boolean }
 export const member = (bird: Bird, at: Spot): Member => { bird.put(at.x, at.y, at.z, at.yaw ?? Math.random() * 6.28); return { bird, at, goal: null, left: Math.random() * 5, trip: null, haste: 0 }; };
 
 /** How close somebody may come before birds of a certain nerve take off, in metres. */
@@ -90,19 +90,21 @@ export function potter(m: Member, s: Scene, o: Habits) {
   if (m.goal) {
     const dx = m.goal.x - b.x, dz = m.goal.z - b.z, d = Math.hypot(dx, dz);
     if (d < 0.05 * (1 + k.long * 3) + 0.02) { m.at = m.goal; m.goal = null; m.left = 0.4 + Math.random(); b.act = 'stand'; } else {
-      const left = b.turn(heading(dx, dz), b.afloat ? 1.8 + 2 * m.haste : (m.haste ? 11 : 6) * Math.min(1, Math.sqrt(0.08 / k.hip)), dt), v = Math.min(k.walk * (m.haste ? (b.afloat ? 4.5 : 2.6) : 1) * b.size, d * 4 + 0.05) * (left > 0.9 ? 0.15 : 1);
+      const left = b.turn(heading(dx, dz), b.afloat ? 1.8 + 2 * m.haste : (m.haste ? 11 : 6) * Math.min(1, Math.sqrt(0.25 / k.tall)), dt), v = Math.min(k.walk * (m.haste ? (b.afloat ? 4.5 : 2.6) : 1) * b.size, d * 4 + 0.05) * (left > 0.9 ? 0.15 : 1);
       // Wait for whoever is right in front.
       let stop = false;
       if (!m.haste) for (const o2 of o.all) { if (o2 === m) continue; const ex = o2.bird.x - b.x, ez = o2.bird.z - b.z, q = Math.hypot(ex, ez); if (q < o.gap && ex * dx + ez * dz > 0.6 * q * d) { stop = true; break; } }
       if (stop && (m.left -= dt) < 0) { m.goal = null; m.left = 0.5 + Math.random(); }
       b.pace += ((stop ? 0 : v) - b.pace) * gain(8, dt);
-      const ux = -Math.sin(b.yaw), uz = -Math.cos(b.yaw), ahead = b.pace * dt + 0.08;
-      if (o.on && !o.on.has(s.land.cls(b.x + ux * ahead, b.z + uz * ahead)) && o.on.has(s.land.cls(b.x, b.z))) b.pace = 0; else b.put(b.x + ux * b.pace * dt, b.y, b.z + uz * b.pace * dt);
+      const ux = -Math.sin(b.yaw), uz = -Math.cos(b.yaw), ahead = b.pace * dt + 0.08, px = b.x + ux * ahead, pz = b.z + uz * ahead;
+      // The straight way was clear, but whoever starts in the wrong direction swings wide. Rather turn on the spot than go through a wall.
+      const wall = !b.afloat && b.pace > 0.02 && s.land.solid(px, b.y + 0.13, pz);
+      if (wall || (o.on && !o.on.has(s.land.cls(px, pz)) && o.on.has(s.land.cls(b.x, b.z)))) { b.pace = 0; if (wall && left < 0.1) { m.goal = null; m.left = 0.3 + Math.random(); } } else b.put(b.x + ux * b.pace * dt, b.y, b.z + uz * b.pace * dt);
       if (b.act !== 'alert') b.act = 'stand';
     }
   } else {
     // The last step is taken to its end, and who swims glides on for a bit.
-    if (b.pace) { b.pace -= b.pace * gain(b.afloat ? 1.8 : 12, dt); if (b.pace < 0.03) b.pace = 0; else b.put(b.x - Math.sin(b.yaw) * b.pace * dt, b.y, b.z - Math.cos(b.yaw) * b.pace * dt); }
+    if (b.pace) { b.pace -= b.pace * gain(b.afloat ? 1.8 : 12, dt); if (b.pace < 0.03 || (!b.afloat && s.land.solid(b.x - Math.sin(b.yaw) * (b.pace * dt + 0.05), b.y + 0.13, b.z - Math.cos(b.yaw) * (b.pace * dt + 0.05)))) b.pace = 0; else b.put(b.x - Math.sin(b.yaw) * b.pace * dt, b.y, b.z - Math.cos(b.yaw) * b.pace * dt); }
     if (o.face !== undefined && o.face !== null) b.turn(o.face, 1.6, dt);
     if ((m.left -= dt) <= 0) {
       if (Math.random() < o.roam && o.spots.length > 1) {
@@ -142,11 +144,11 @@ export function wave(b: Bird, s: Scene) {
   if (s.land.wet(x, z, 0.3)) b.put(x, b.y, z);
 }
 /** Keep feet on the ground. */
-export function settle(b: Bird, land: Land, y: number, dt: number) { const g = land.foot(b, y), p = b.y + b.low - b.hop, n = p + clamp(g - p, -4 * dt, 4 * dt); b.put(b.x, n - b.low + b.hop, b.z); return g; }
+export function settle(b: Bird, land: Land, y: number, dt: number) { const g = land.foot(b, y), p = b.y + b.low, n = p + clamp(g - p, -4 * dt, 4 * dt); b.put(b.x, n - b.low, b.z); return g; }
 
 /** Take off together. Those closest to the trouble go first. */
 export function launch(land: Land, list: Member[], route: Route, to: (Spot | null)[], offs: [number, number, number][], fromX: number, fromZ: number, quick: number) {
-  list.forEach((m, i) => { const b = m.bird, d = Math.hypot(b.x - fromX, b.z - fromZ), at = { x: b.x, y: b.y, z: b.z }; m.goal = null; b.pace = 0; m.trip = new Trip(route, Math.min(1.1, d * quick) + Math.random() * 0.12, offs[i], at, to[i], b).thread(land); if (to[i]) m.at = to[i]!; });
+  list.forEach((m, i) => { const b = m.bird, d = Math.hypot(b.x - fromX, b.z - fromZ), at = { x: b.x, y: b.y, z: b.z }; m.goal = null; m.alone = false; b.pace = 0; m.trip = new Trip(route, Math.min(1.1, d * quick) + 0.12 + Math.random() * 0.12, offs[i], at, to[i], b).thread(land); if (to[i]) m.at = to[i]!; });
 }
 /** Each for itself: a short flight to somewhere else, for when there is no way out for all of them together. Gives how many got away. */
 export function scatter(land: Land, list: Member[], x: number, z: number, near: number, far: number, speed: number, ok: (x: number, z: number) => boolean, quick = 0.04) {

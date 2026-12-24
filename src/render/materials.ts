@@ -43,6 +43,8 @@ export const U = {
   /** One texel per chunk: 1 where the full-detail chunk is on screen. */
   uMask: { value: null as THREE.DataTexture | null },
   uGrid: { value: new THREE.Vector4() }, // x0, z0, chunk size, columns
+  /** At 1 the amber lamps that blink are dark: for a moment that belongs to one light. */
+  uStill: { value: 0 },
   /** Width of far trees, wider when fewer are drawn. */
   uThin: { value: 1 },
   /** Headlight or flashlight: position + brightness, direction + cosine of the edge. */
@@ -253,8 +255,8 @@ void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
   R = normalize(R);
   vec3 deep = c;
   if (k == 27) {
-    float sh = ax.y;
-    deep = mix(c, vec3(0.23, 0.50, 0.50), 1.0 - smoothstep(2.0, 45.0, sh));
+    float sh = ax.y, bed = gu.x > 0.995 || gu.x < 0.005 || gu.y < 0.005 || gu.y > 0.995 ? 63.0 : 63.75 * texture(uAux, gu).a;
+    deep = mix(c, vec3(0.23, 0.50, 0.50), max(1.0 - smoothstep(2.0, 40.0, bed), 0.3 * (1.0 - smoothstep(1.0, 9.0, sh)))); // pale means shallow, and a little the light along a wall
     c = deep * (0.92 + 0.14 * vnoise(w * 0.011 + 3.0));
     float lace = vnoise(w * 1.4 + t * 0.2), edge = sh + 2.5 * vnoise(w * 0.12);
     float run = fract(edge / 11.0 + t * 0.075);
@@ -322,16 +324,16 @@ export function farMaterial() {
 export interface Bending { name: string; head: string; call: string; uniforms: Record<string, { value: unknown }> }
 const bent = (b?: Bending) => (b ? { uniforms: b.uniforms, vNormal: `${b.call}\nvec3 objectNormal = nv;` } : {});
 
-/** Street furniture, rails and railings: vertex colours, with lights keyed by alpha. */
+/** Street furniture, rails and railings: vertex colours, with lights keyed by alpha. Snow settles on it, but not on a figure, which bends: in first person one would look at arms covered in snow. */
 export function propMaterial(double = false, bend?: Bending) {
   return lambert({
     name: `${double ? 'prop2' : 'prop'}${bend ? `-${bend.name}` : ''}`,
     ...bent(bend),
     vHead: `${bend?.head ?? ''}\nattribute vec4 pcol;\nvarying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;`,
     vBegin: `${bend ? 'transformed = pv;\n' : ''}vCol = pcol;\nvOP = position;\nvON = normal;`,
-    fHead: `varying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;\nuniform float uLeaf;\nuniform vec3 uLeafTint;\n${SURFACE}`,
+    fHead: `varying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;\nuniform float uLeaf, uStill;\nuniform vec3 uLeafTint;\n${SURFACE}`,
     color: `int k = int(vCol.a * 255.0 + 0.5);
-      float hold = 0.9;
+      float hold = ${bend ? '0.0' : '0.9'};
       vec3 c = pow(vCol.rgb, vec3(2.2));
       if (k == 1) glow = LAMP * 3.0 * uNight;
       else if (k >= 2 && k <= 7) { // signals: 2-4 north-south, 5-7 east-west (red, yellow, green)
@@ -350,7 +352,7 @@ export function propMaterial(double = false, bend?: Bending) {
         c *= 0.62;
       } else if (k == 11) glow = c * (0.06 + 1.3 * uNight); // tail light
       else if (k == 12) glow = c * 1.5; // always lit
-      else if (k == 14) { float f = step(fract(uTime * 0.85 + dot(floor(w * 0.7), vec2(0.37, 0.61))), 0.42); glow = c * f * (1.2 + 1.6 * uNight); c *= 0.45 + 0.55 * f; } // amber lamp that blinks
+      else if (k == 14) { float f = step(fract(uTime * 0.85 + dot(floor(w * 0.7), vec2(0.37, 0.61))), 0.42) * (1.0 - uStill); glow = c * f * (1.2 + 1.6 * uNight); c *= 0.45 + 0.55 * f; } // amber lamp that blinks
       else if (k == 13) glow = mix(skyAt(reflect(-V, n)) * (0.10 + 0.75 * pow(1.0 - abs(dot(n, V)), 4.0)), vec3(0.62, 0.44, 0.22), uNight); // a window, lit at night
       else if (k >= 20) surface(c, glow, k, vOP, normalize(vON), n, V, max(length(fwidth(vOP)) * 0.6, 1e-4), hold);
       diffuseColor.rgb = weathered(c, n, w, k == 9 ? 0.3 : hold);`,
@@ -364,7 +366,7 @@ export function thinDepth() {
   m.customProgramCacheKey = () => 'thin-depth';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 pcol;\nvarying float vCode;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCode = pcol.a * 255.0;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCode;').replace('#include <clipping_planes_fragment>', 'if (abs(vCode - 27.0) < 0.5 || abs(vCode - 41.0) < 0.5) discard;\n#include <clipping_planes_fragment>');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCode;').replace('#include <clipping_planes_fragment>', 'if (abs(vCode - 27.0) < 0.5 || abs(vCode - 41.0) < 0.5 || abs(vCode - 46.0) < 0.5) discard;\n#include <clipping_planes_fragment>');
   };
   return m;
 }

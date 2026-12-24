@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { M, PANE } from '../../game/art';
+import { M, PANE, solid } from '../../game/art';
 import { Builder } from '../../game/builder';
 import type { Game } from '../../game/game';
 import type { Built } from '../../game/sites';
@@ -44,8 +44,10 @@ export function stand(g: Game): Built {
     for (let i = 1; i < mull; i++) { const u = o.u0 + ((o.u1 - o.u0) * i) / mull; both(f, u - 0.025, o.v0, u + 0.025, o.v1, -0.12, -0.05); }
     if (mull) { const G = new Face(pane, f.x, f.y, f.z, f.rx, f.rz); G.rect(o.u0, o.v0, o.u1, o.v1, -0.09, 0xffffff); }
   }
-  // One sliding pane stands half open in the order window.
-  new Face(pane, F.x, F.y, F.z, F.rx, F.rz).rect(6.35, order.v0, order.u1, order.v1, -0.12, 0xffffff); both(F, 6.31, order.v0, 6.36, order.v1, -0.15, -0.09);
+  // One sliding pane stands half open in the order window. It is a thing of its own: whoever works there pushes it up, see rush.ts.
+  const hatch = new THREE.Group(), slide = new Shape(), edge = new Shape(), E = new Face(edge, F.x, F.y, F.z, F.rx, F.rz);
+  new Face(slide, F.x, F.y, F.z, F.rx, F.rz).rect(6.35, order.v0, order.u1, order.v1, -0.12, 0xffffff); E.bar(6.31, order.v0, 6.36, order.v1, -0.15, -0.09, TRIM); E.back(6.31, order.v0, 6.36, order.v1, -0.15, TRIM);
+  { const q = new THREE.Mesh(geometry(slide.done()), PANE); q.renderOrder = 3; hatch.name = 'hatch'; hatch.add(q, solid(edge)); }
   // Door frame, and the leaf folded back against the inside of the south wall.
   both(F, door.u0 - 0.07, 0, door.u0 + 0.02, 2.19, -0.12, 0.045); both(F, door.u1 - 0.02, 0, door.u1 + 0.07, 2.19, -0.12, 0.045); both(F, door.u0, 2.1, door.u1, 2.19, -0.12, 0.045);
   D.box(-0.8, 1.05, S0 - 0.33, 1.02, 2.06, 0.045, TRIM); D.box(-0.8, 1.45, S0 - 0.357, 0.66, 0.85, 0.012, 0x32414a, M.GLASS); D.box(-1.2, 1.02, S0 - 0.39, 0.03, 0.26, 0.05, STEEL);
@@ -103,7 +105,7 @@ export function stand(g: Game): Built {
   // The light outside fades out over the last steps instead of ending in a line on the pavement.
   const patio = { x: px, z: pz, a: AT.a, hx: 4.4, hz: 8.2, y0: AT.y - 0.6, y1: AT.y + 4.8, color: 0xffdf9e, level: 0, keep: 1, soft: 2.6 }, garden = { x: yx, z: yz, a: AT.a, hx: 5.6, hz: 8.6, y0: AT.y - 0.6, y1: AT.y + 5.8, color: 0xffcf8a, level: 0, keep: 1, soft: 2.8 };
   return B.built({
-    extra: [lit.mesh(1), dull.mesh(), glass],
+    extra: [lit.mesh(1), dull.mesh(), glass, hatch],
     rooms: [{ x: rx, z: rz, a: AT.a, hx: 4.17, hz: 3.92, y0: AT.y - 0.05, y1: AT.y + CEIL + 0.02, color: 0xfff1d6, level: 0.92, keep: 0.2 }, patio, garden],
     update: () => { const n = U.uNight.value; patio.level = n * 0.42; garden.level = n * 0.24; if (g.stage.conditions.rain > 0.9) garden.level *= 0.6; },
   });
@@ -138,10 +140,10 @@ function inside(B: Builder, dull: Prints, nk: Print) {
   D.quad([-7.2, 1.72, -4.25], [-7.2, 1.72, -6.95], [-7.7, 2.6, -6.6], [-7.7, 2.6, -4.6], STEEL); D.quad([-8.15, 1.72, -4.25], [-7.2, 1.72, -4.25], [-7.7, 2.6, -4.6], [-8.15, 2.6, -4.6], STEEL); D.quad([-7.2, 1.72, -6.95], [-8.15, 1.72, -6.95], [-8.15, 2.6, -6.6], [-7.7, 2.6, -6.6], STEEL); D.quad([-8.15, 1.74, -6.95], [-7.2, 1.74, -6.95], [-7.2, 1.74, -4.25], [-8.15, 1.74, -4.25], 0x55595b); D.box(-7.6, 1.725, -5.6, 0.12, 0.03, 1.6, 0xffe2b0, M.LIT); D.box(-7.19, 1.76, -5.6, 0.02, 0.1, 2.72, tone(STEEL, 0.8));
   // Fryer.
   D.box(-7.78, 0.45, -7.75, 0.72, 0.9, 1.2, 0xc3c9cb); for (const z of [-8.0, -7.5]) { D.box(-7.74, 0.905, z, 0.42, 0.02, 0.36, 0xb98324, M.GLOSS); D.box(-7.74, 0.98, z, 0.36, 0.14, 0.3, 0x8b9194); for (let i = 0; i < 9; i++) D.box(-7.74 + (r() - 0.5) * 0.28, 1.055, z + (r() - 0.5) * 0.22, 0.07, 0.012, 0.012, 0xefc565); D.beam([-7.56, 1.02, z], [-7.26, 1.12, z], 0.025, DARK); }
-  // The seven toppings, in the order they go on.
+  // Along the north wall: trays of buns with poppy seeds, and boxes. The seven toppings are where they are needed, under the order window (rush/kitchen.ts).
   D.box(-4.7, 0.45, -9.22, 4.4, 0.9, 0.62, STEEL); D.box(-4.7, 0.915, -9.2, 4.44, 0.03, 0.68, tone(STEEL, 1.1)); B.block([[-7.4, -9.55], [-2.5, -9.55], [-2.5, -8.88], [-7.4, -8.88]], 0, 0.95);
-  [0xf2c010, 0x2fa84a, 0xf6f2e6, 0xcf3a2a, 0x7f9a35, 0x6fae3a, 0x8b8a5a].forEach((c, i) => { const x = -6.55 + i * 0.44; D.box(x, 0.97, -9.2, 0.36, 0.09, 0.42, 0xd7dcde, 0, 't'); D.box(x, 0.975, -9.2, 0.31, 0.07, 0.37, c, i < 2 ? M.GLOSS : 0); for (let k = 0; k < 7; k++) D.box(x + (r() - 0.5) * 0.24, 1.013, -9.2 + (r() - 0.5) * 0.3, 0.05, 0.02, 0.05, tone(c, 0.8 + r() * 0.35)); });
-  for (let i = 0; i < 5; i++) for (let k = 0; k < 2; k++) D.box(-3.25 + (i % 5) * 0.13, 0.965 + k * 0.07, -9.2, 0.115, 0.065, 0.2, k ? 0xe0aa5e : 0xd59a50);
+  for (let t = 0; t < 4; t++) { const x = -6.3 + t * 0.72; D.box(x, 0.955, -9.2, 0.62, 0.05, 0.5, 0x9a6b45, M.BOARDS); for (let k = 0; k < (t === 2 ? 1 : 2); k++) for (let i = 0; i < 4; i++) for (const z of [-0.12, 0.12]) D.box(x - 0.21 + i * 0.14, 1.012 + k * 0.062, -9.2 + z, 0.118, 0.058, 0.215, (i + k) % 3 ? 0xd59a50 : 0xe0aa5e); }
+  D.box(-3.2, 1.06, -9.24, 0.5, 0.26, 0.4, 0xb98d5c); D.box(-3.2, 1.195, -9.24, 0.06, 0.006, 0.4, 0xd9c49a); D.box(-2.78, 1.0, -9.2, 0.26, 0.14, 0.26, 0xf4efe4);
   // Cooler with a lit front, shelves with cups.
   D.box(-7.75, 1.0, -2.75, 0.78, 2.0, 0.9, 0xc4261a); D.box(-7.355, 1.1, -2.75, 0.02, 1.6, 0.78, 0xdfeef2, M.SIGN); for (let i = 0; i < 4; i++) for (let k = 0; k < 6; k++) D.cyl(-7.4 + 0.075, -3.05 + k * 0.12, 0.4 + i * 0.38, 0.58 + i * 0.38, 0.035, 0.03, 6, [0xf6d63c, 0xd8432f, 0x3f8f5b, 0x8b5a2b][(i + k) % 4]); B.block([[BACK, -3.2], [-7.36, -3.2], [-7.36, S0 - TH], [BACK, S0 - TH]], 0, 2);
   D.box(-4.4, 1.62, -9.4, 3.6, 0.035, 0.3, STEEL); for (let i = 0; i < 16; i++) D.cyl(-6.0 + i * 0.22, -9.4, 1.64, 1.64 + 0.14 + (i % 3) * 0.05, 0.036, 0.045, 7, i % 4 ? 0xfaf6ea : 0xd8432f);

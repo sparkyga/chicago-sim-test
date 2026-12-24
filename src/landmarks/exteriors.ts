@@ -1,5 +1,6 @@
 import type { Game } from '../game/game';
 import { acts } from './exteriors/acts';
+import { angels, angelsFar, angelsFront, angelsTop } from './exteriors/angels';
 import * as H from './exteriors/churches';
 import * as E from './exteriors/depaul';
 import { oldTownSchool } from './exteriors/aldine';
@@ -9,20 +10,27 @@ import { charnley } from './exteriors/charnley';
 import * as J from './exteriors/dearborn';
 import { esquire } from './exteriors/esquire';
 import * as Z from './exteriors/bronzes';
-import { BELMONT, boats, DIVERSEY } from './exteriors/harbors';
+import { afloat, BELMONT, boats, DIVERSEY, docks } from './exteriors/harbors';
 import { dewes } from './exteriors/dewes';
 import { garden } from './exteriors/garden';
 import { honeycomb } from './exteriors/honeycomb';
+import { Standins } from './exteriors/standins';
 import * as K from './exteriors/germania';
 import * as C from './exteriors/goldcoast';
 import * as Y from './exteriors/latin';
 import * as D from './exteriors/houses';
-import { clear, clearWall, group, shell } from './exteriors/kit';
+import { clear, clearWall, group } from './exteriors/kit';
 import * as L from './exteriors/lakeview';
 import { birds, club, dogBeach, station } from './exteriors/lakeside';
 import { arcades, lathrop, play } from './exteriors/lathrop';
 import * as A from './exteriors/lincolnpark';
 import * as N from './exteriors/monuments';
+import { kostka, kostkaFar, kostkaFront, kostkaTop } from './exteriors/kostka';
+import { orthodox, orthodoxFar, orthodoxTop } from './exteriors/orthodox';
+import { chopin } from './exteriors/chopin';
+import { flatIron } from './exteriors/flatiron';
+import { robey, robeyFar } from './exteriors/robey';
+import { trinity, trinityFar, trinityFront, trinityTop } from './exteriors/trinity';
 import * as O from './exteriors/northside';
 import * as F from './exteriors/facades';
 import * as T from './exteriors/oldtown';
@@ -36,7 +44,14 @@ import * as Q from './exteriors/shore';
 import { schubas, tiedHouse } from './exteriors/schubas';
 import * as S from './exteriors/statues';
 import { onTheLake } from './exteriors/totl';
+import * as WS from './exteriors/westside';
+import * as WF from './exteriors/fountains';
+import { bloomingdale } from './exteriors/bloomingdale';
 import { endWalls, UNDER } from './exteriors/trail';
+import { banks } from './exteriors/banks';
+import { hideout, saltShed } from './exteriors/elston';
+import { crossings, riverMarks } from './exteriors/river';
+import { works } from './exteriors/works';
 import * as U from './exteriors/subway';
 import * as V from './exteriors/wells';
 import * as W from './exteriors/west';
@@ -67,9 +82,13 @@ export function exteriors(g: Game) {
   group(g, 'lincoln', 1665, 840, 200, S.lincoln, S.fountainGirl);
   for (const [x, z, r] of [[489.6, -193.1, 4], [466.4, -160.3, 4], [505.7, -21.9, 4], [306.2, -189.3, 4], [-2251.4, 1330.8, 3.5], [-2217.6, 1366.2, 8], [-1425.2, 1824.5, 5], [-2043.6, 2252.7, 2.5], [-2229, -2590.4, 2]]) clear(g, x, z, r);
   group(g, 'oz', 440, -140, 230, P.tinMan, P.scarecrow, P.cowardlyLion, P.dorothy);
-  group(g, 'wickerpark', -2235, 1348, 180, P.wicker, P.gurgoyle);
-  group(g, 'triangle', -1425, 1824, 170, P.algren);
-  group(g, 'coil', -2043, 2252, 120, P.coil);
+  group(g, 'wickerpark', -2235, 1348, 180, P.wicker, WF.gurgoyle, WS.wickerHouse);
+  group(g, 'triangle', -1425, 1824, 170, WS.triangle, WF.algren, WS.subway(-1437.7, 1821.8, -1), WS.subway(-1468.2, 1790.5, 1));
+  // Park lamps throw a small round light: at the fountain in Wicker Park, on the Triangle, at Holstein's door, on the ways up to The 606.
+  for (const [x, z] of [...[0.985, 2.556, 4.127, 5.698].map((a) => [-2217.6 + Math.cos(a) * 9.6, 1366.2 + Math.sin(a) * 9.6]), [-1438.6, 1804.2], [-1438.4, 1832.6], [-1429.2, 1826.9], [-1420.9, 1821.4], [-1399.4, 1835.6], [-2914.6, -175.1], [-2907.4, -175.1], [-2729.8, 641.6], [-2726.4, 647.6], [-2720.4, 652.2], [-2709.2, 646.8], [-2725.4, 631.2], [-2305, 629.6], [-2322, 630.2], [-2339, 630.7], [-2265.6, 604], [-2265.3, 621], [-2265.4, 635.9], [-2250, 646.4]]) g.world.lamp(x, z, 15, 130);
+  clear(g, -1421.8, 1834.7, 1.5, { trees: false, furniture: false, buildings: true }); // a bus shelter that the map takes for a house
+  for (const [x, z] of [[-1437.7, 1821.8], [-1468.2, 1790.5]]) { clear(g, x, z, 1.5, { trees: false, furniture: false, buildings: true }); clear(g, x, z, 4.5); }
+  group(g, 'coil', -2043, 2252, 120, WF.coil);
   group(g, 'rat', -2229, -2590, 110, P.rat);
 
   // Lake View: theatres and taverns.
@@ -118,8 +137,9 @@ export function exteriors(g: Game) {
   group(g, 'harborhouses', 1080, -2782, 260, Q.belmontClub);
   group(g, 'comfort', 876, -2599, 180, Q.comfort);
   g.world.cut(1310, -917); g.world.clearing([[1311.4, -936.6], [1321.2, -938.6], [1328.7, -903.4], [1318.9, -901.3]], { furniture: false, cars: false }); group(g, 'diverseyclub', 1310, -917, 'chunk', club);
-  group(g, 'belmontharbor', 1005, -2715, 330, boats(BELMONT, 0.5));
-  group(g, 'diverseyharbor', 1340, -1120, 340, boats(DIVERSEY, 0.5));
+  afloat(g);
+  group(g, 'belmontharbor', 1005, -2715, 330, docks(BELMONT), boats(BELMONT, 0.5));
+  group(g, 'diverseyharbor', 1340, -1120, 340, docks(DIVERSEY), boats(DIVERSEY, 0.5));
 
   // Lincoln Park: theatres, taverns, mansions and the buildings in the park.
   for (const w of [[128.1, 834, 127.4, 806], [701, -1164.2, 691.2, -1160], [689.9, -1438.5, 704.4, -1439], [1639.6, -766.6, 1595.1, -827.9], [1319.9, 83.5, 1314.7, 104.2], [1211.3, -694.2, 1258.8, -700.6]]) clearWall(g, w[0], w[1], w[2], w[3], 6);
@@ -146,6 +166,7 @@ export function exteriors(g: Game) {
   group(g, 'northclybourn', 86, 1028, 'chunk', U.northClybourn);
   for (const [x, z] of U.HOLES) clear(g, x, z, 4);
   group(g, 'clarkdivision', 1539, 1787, 180, U.clarkDivision);
+  g.world.clearing([[1002.8, -123.9], [1018.1, -89.8], [986.0, -75.3], [971.1, -108.5], [981.0, -113.0], [985.0, -104.0], [1000.3, -110.9], [995.8, -120.7]], { trees: false, furniture: false, cars: false, doors: true }); // the lawn and the parking lot behind it: by the rules for yards they would get fences and a shed
   group(g, 'massacre', 1005, -100, 'chunk', E.massacre);
   for (const [x, z, r] of [[697, -1462, 7], [702, -1153, 6]]) clear(g, x, z, r, { trees: false, furniture: false, buildings: true, doors: true }); // drawn in houses.ts
   for (const [x, z] of [[1235, -710], [1220, -760], [1262, -710], [1225, -704], [1200, -795], [1250, -730]]) g.world.cut(x, z);
@@ -214,26 +235,25 @@ export function exteriors(g: Game) {
   for (const w of [[-2220.6, 1131.2, -2232.4, 1121.5], [-2351.3, 1047.1, -2323, 1046.2], [-2270.7, 1912, -2270.9, 1903], [-1388.5, 1863.3, -1402.8, 1863.6], [-800.3, 1442.1, -800.2, 1458.1]]) clearWall(g, w[0], w[1], w[2], w[3], 6);
   clear(g, -1046, 679, 5, { trees: false, furniture: false, buildings: true });
   for (const [x, z, r] of [[-1037, 695, 5], [-797.4, 1476.5, 3], [-2264.5, 1066.5, 4], [-1172.1, 320.2, 2], [-1564.5, 719, 3], [-2937.2, -84.8, 3]]) clear(g, x, z, r);
-  group(g, 'sixcorners', -2265, 1090, 220, W.flatIron, W.robey, W.myopic);
+  clear(g, -2223.4, 1078.7, 5, { trees: false, furniture: false, buildings: true }); clear(g, -2337.7, 1041.4, 4, { trees: false, furniture: false, buildings: true });
+  group(g, 'flatiron', -2234, 1083, 'chunk', flatIron);
+  group(g, 'myopic', -2226, 1126, 200, W.myopic);
   group(g, 'rainbo', -2271, 1908, 170, W.rainbo);
-  group(g, 'chopin', -1396, 1863, 180, W.chopin);
-  group(g, 'saltshed', -766, 1476, 'chunk', W.saltShed);
-  group(g, 'hideout', -1046, 679, 'chunk', W.hideout);
-  group(g, 'cortland', -1185, 337, 'chunk', W.cortland);
+  group(g, 'chopin', -1395, 1870, 'chunk', chopin); clear(g, -1395, 1888, 6, { trees: false, furniture: false, buildings: true });
+  // The big shed and the stage behind it are drawn whole.
+  clear(g, -752, 1550, 12, { trees: false, furniture: false, buildings: true }); clear(g, -725.5, 1578, 6, { buildings: true }); clear(g, -727.9, 1535.6, 3, { buildings: true });
+  group(g, 'saltshed', -766, 1520, 'chunk', saltShed);
+  group(g, 'hideout', -1046, 679, 'chunk', hideout);
+  g.world.lamp(-1036.5, 693.5, 22, 120); g.world.lamp(-1031, 689, 22, 100); for (let i = 0; i < 8; i++) g.world.lamp(-785.5 + i * 1.45, 1520 + i * 10.8, 22, 90); // its strings of lamps, and those under the eaves of the shed
   // Nothing parks or grows in these, and the benches up on the trail do not belong on the road below.
   UNDER.forEach(([x, z, drive], i) => { const h = drive !== undefined ? 9 : i === 5 ? 14 : 5; g.world.clearing([[x - 15, z - h], [x - 15, z + h], [x + 15, z + h], [x + 15, z - h]]); });
-  group(g, 'trail606', -2235, 652, 220, W.trail606, endWalls(5), endWalls(6));
-  group(g, 'trail1', -3096, 675, 160, endWalls(0));
-  group(g, 'trail2', -2790, 665, 220, endWalls(1), endWalls(2), endWalls(3));
-  group(g, 'trail3', -2488, 637, 160, endWalls(4));
-  group(g, 'trail4', -2033, 649, 210, endWalls(7), endWalls(8));
-  group(g, 'trail5', -1830, 645, 210, endWalls(9), endWalls(10));
-  group(g, 'trail6', -1628, 639, 210, endWalls(11), endWalls(12));
+  bloomingdale(g);
   group(g, 'drive1', 1554, -680, 220, endWalls(13));
   group(g, 'drive2', 966, -2275, 220, endWalls(14));
   group(g, 'drive3', 1962, 781, 220, endWalls(15));
-  group(g, 'walsh', -1564, 719, 130, W.walshSign);
-  group(g, 'holstein', -2938, -84, 130, W.holsteinSign);
+  group(g, 'walsh', -1564, 719, 130, W.walshSign); group(g, 'dogrun', -1503, 662, 150, WS.dogRun);
+  clear(g, -2911, -171.5, 6.5, { furniture: false, cars: false }); // trees before the door
+  group(g, 'holstein', -2920, -140, 190, W.holsteinSign, WS.holsteinHouse, WS.holsteinWalk); group(g, 'holsteinpool', -2912, -218, 170, WS.holsteinPool);
 
   // Churches: the map has them as stepped blocks, so near the player they are built from scratch.
   clear(g, 770, 846.7, 13, { trees: false, furniture: false, buildings: true }); // its corners average in the next chunk
@@ -251,14 +271,21 @@ export function exteriors(g: Game) {
   group(g, 'stmichael', 765, 842, 'chunk', H.stMichael);
   g.world.clearing([[-1147, -1781], [-1140, -1781], [-1140, -1746], [-1147, -1746]], { furniture: false, cars: false }); // two street trees stood right before the doors
   group(g, 'alphonsus', -1192, -1763, 'chunk', H.alphonsus);
-  group(g, 'kostka', -1009, 1559, 'chunk', H.kostka);
-  group(g, 'trinity', -1084, 1964, 'chunk', H.trinity);
-  group(g, 'orthodox', -2638, 1996, 'chunk', H.orthodox);
-  group(g, 'angels', -1832, 472, 'chunk', H.angels);
+  group(g, 'kostka', -1009, 1559, 'chunk', kostka);
+  group(g, 'trinity', -1084, 1964, 'chunk', trinity);
+  clear(g, -2631, 2012, 6, { trees: false, furniture: false, buildings: true }); // the rectory
+  group(g, 'orthodox', -2638, 1996, 'chunk', orthodox);
+  group(g, 'angels', -1832, 472, 'chunk', angels);
+  // The river: its bridges and banks, and the works beside it.
+  crossings(g); banks(g); works(g);
   // Spires and domes show from much further away than that.
-  const far = H.steeples(); C.hotelTop(far); K.parkFar(far);
-  const s = shell(far);
-  s.castShadow = false; s.name = 'steeples';
-  g.stage.scene.add(s);
+  const S0 = H.steeples(); C.hotelTop(S0); K.parkFar(S0); riverMarks(S0);
+  const far = new Standins(g, S0);
+  far.add('angelsfront', -1804, 472, [-1832, 472, 38, 29.7], angelsFar, angelsFront, angelsTop);
+  far.add('kostkafront', -1036, 1559, [-1008, 1559, 32, 27.6], kostkaFar, kostkaFront, kostkaTop);
+  far.add('trinityfront', -1057, 1963, [-1083, 1963, 31, 25.2], trinityFar, trinityFront, trinityTop);
+  far.add('orthodoxtower', -2650, 1997, [-2638, 1996.5, 17, 15.7], orthodoxFar, orthodoxTop);
+  far.add('robey', -2338, 1040, [-2337, 1037.7, 15.5, 6.5, 40], robeyFar, robey);
+  g.stage.scene.add(far.mesh());
   acts(g);
 }

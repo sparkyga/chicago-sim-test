@@ -21,7 +21,9 @@ export const isSoft = (c: number) => SOFT[c] === 1;
 type P3 = [number, number, number];
 const dice = (x: number, z: number) => { const v = Math.sin(Math.round(x * 4) * 12.9898 + Math.round(z * 4) * 78.233) * 43758.5453; return v - Math.floor(v); };
 
-export function buildDrift(p: Pack, size: number, H: HeightGrid, G: GroundGeo, clear: Clear[]): DriftGeo | null {
+/** `clear` are the walks of front gardens, `swept` convex outlines of any number of corners where somebody keeps the ground free of snow. */
+export function buildDrift(p: Pack, size: number, H: HeightGrid, G: GroundGeo, walks: Clear[], swept: Clear[] = []): DriftGeo | null {
+  const clear = [...walks, ...swept];
   const base = G.pos, a = p.a, gxy = a.gxy as Uint16Array, gk = a.gk as Uint8Array, gi = a.gi, sk = a.sk as Uint16Array, cls = a.cls as Uint8Array | undefined, q = size / 65535;
   if (!cls) return null;
   const pos: number[] = [], nrm: number[] = [], sn: number[] = [], idx: number[] = [];
@@ -74,12 +76,19 @@ export function buildDrift(p: Pack, size: number, H: HeightGrid, G: GroundGeo, c
     for (const [s, t] of runs) wall(ax + (bx - ax) * s, ya + (yb - ya) * s, az + (bz - az) * s, ax + (bx - ax) * t, ya + (yb - ya) * t, az + (bz - az) * t, nx, nz);
   }
   const ground = (x: number, z: number) => H.at(x, z) + CURB_H;
-  for (const r of clear) for (const s of [0, 2]) {
+  for (const r of walks) for (const s of [0, 2]) {
     const [ax, az] = r[s], [bx, bz] = r[s + 1], l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(l / 1.5)), mx = (r[0][0] + r[2][0]) / 2, mz = (r[0][1] + r[2][1]) / 2;
     let nx = (bz - az) / l, nz = -(bx - ax) / l;
     if ((mx - ax) * nx + (mz - az) * nz < 0) { nx = -nx; nz = -nz; } // toward the walk
     for (let i = 0; i < n; i++) { const e = (t: number): [number, number] => [ax + ((bx - ax) * t) / n, az + ((bz - az) * t) / n], [ux, uz] = e(i), [vx, vz] = e(i + 1); if (SOFT[kind((ux + vx) / 2 - nx * 0.4, (uz + vz) / 2 - nz * 0.4)]) wall(ux, ground(ux, uz) - 0.02, uz, vx, ground(vx, vz) - 0.02, vz, nx, nz); }
   }
+  // Round what is swept there is a side everywhere, but not where the next swept piece begins.
+  const has = (r: Clear, x: number, z: number) => r.reduce((on, [ax, az], i) => { const [bx, bz] = r[(i + 1) % r.length]; return (az > z) !== (bz > z) && x < ((bx - ax) * (z - az)) / (bz - az) + ax ? !on : on; }, false);
+  for (const r of swept) { const cx = r.reduce((v, c) => v + c[0], 0) / r.length, cz = r.reduce((v, c) => v + c[1], 0) / r.length; r.forEach(([ax, az], s) => {
+    const [bx, bz] = r[(s + 1) % r.length], l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(l / 1.5)); if (l < 0.02) return;
+    let nx = (bz - az) / l, nz = -(bx - ax) / l; if ((cx - ax) * nx + (cz - az) * nz < 0) { nx = -nx; nz = -nz; }
+    for (let i = 0; i < n; i++) { const ux = ax + ((bx - ax) * i) / n, uz = az + ((bz - az) * i) / n, vx = ax + ((bx - ax) * (i + 1)) / n, vz = az + ((bz - az) * (i + 1)) / n, x = (ux + vx) / 2 - nx * 0.12, z = (uz + vz) / 2 - nz * 0.12; if (SOFT[kind(x, z)] && !swept.some((o) => o !== r && has(o, x, z))) wall(ux, ground(ux, uz) - 0.02, uz, vx, ground(vx, vz) - 0.02, vz, nx, nz); }
+  }); }
 
   // The banks: what the plow pushed against the curb, not in front of alleys and crosswalks.
   const ends = new Map<number, [number, number]>(), key = (x: number, z: number) => x * 65536 + z, runs: number[] = [];
