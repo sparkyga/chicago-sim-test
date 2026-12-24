@@ -99,7 +99,7 @@ export function terrace(k: Kit) {
 export function schiff(k: Kit) {
   const p = k.at(732.5, 1705.7, Math.atan2(-39.39, 41.33), 5.4), D = p.draw, L = 28.55, W = 7.66, H = 16.6, R = 2.6, c = 0x8f857e, N = 5; // +x to the south-east
   const prof: XZ[] = [[W, -0.8], [W, H - R], ...Array.from({ length: N }, (_, i): XZ => { const a = ((i + 1) / N) * (Math.PI / 2); return [W - R + Math.cos(a) * R, H - R + Math.sin(a) * R]; })];
-  for (const s of [1, -1]) for (let i = 0; i + 1 < prof.length; i++) { const [z0, y0] = prof[i], [z1, y1] = prof[i + 1], a = [-L * s, y0, z0 * s], b = [L * s, y0, z0 * s], e = [L * s, y1, z1 * s], f = [-L * s, y1, z1 * s]; D.quad(a, b, e, f, c, i ? M.GLOSS : M.LOUVER); }
+  for (const s of [1, -1]) for (let i = 0; i + 1 < prof.length; i++) { const [z0, y0] = prof[i], [z1, y1] = prof[i + 1], a = [-L * s, y0, z0 * s], b = [L * s, y0, z0 * s], e = [L * s, y1, z1 * s], f = [-L * s, y1, z1 * s]; D.quad(a, b, e, f, c, M.GLOSS); if (!i) for (let y = 0.6; y < H - R; y += 0.62) D.quad([-L * s, y, (W + 0.02) * s], [L * s, y, (W + 0.02) * s], [L * s, y + 0.1, (W + 0.02) * s], [-L * s, y + 0.1, (W + 0.02) * s], 0x6f665f); }
   D.quad([-L, H, W - R], [L, H, W - R], [L, H, R - W], [-L, H, R - W], 0x9b9a94, CUT); p.block([[-L, -W], [L, -W], [L, W], [-L, W]], -0.5, H - 1);
   // Ends: glass to the south-east, steel to the north-west, both with the round outline.
   const end = (x: number, col: number, m: number) => { const q = [...prof.map(([z, y]) => [x, y, z]), ...[...prof].reverse().map(([z, y]) => [x, y, -z])], mid = [x, 7, 0]; for (let i = 0; i + 1 < q.length; i++) if (x > 0) D.tri(mid, q[i + 1], q[i], col, m); else D.tri(mid, q[i], q[i + 1], col, m); D.tri(mid, x > 0 ? q[0] : q[q.length - 1], x > 0 ? q[q.length - 1] : q[0], col, m); };
