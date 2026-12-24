@@ -20,9 +20,9 @@ export const LEAVES = 0.22;
 const GHOST = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
 /** What one sees of oneself: everything but the head. */
 const OWN = PARTS.filter((p) => p !== 'head' && p !== 'eyes' && p !== 'lids');
-/** Seen from inside, the head is in the way. For acts that place the camera at the eyes themselves; the game shows the whole figure again after each of their views. */
-export function behead(A: Avatar, on: boolean) {
-  A.figure.only(on ? OWN : null);
+/** Seen from inside, the head is in the way. For acts that place the camera at the eyes themselves; the game shows the whole figure again after each of their views. `turned` is the angle between the view and the body: over the shoulder one would look into an empty collar, so there is nothing at all. */
+export function behead(A: Avatar, on: boolean, turned = 0) {
+  A.figure.only(on ? (Math.cos(turned) < 0.2 ? [] : OWN) : null);
   A.part('head').traverse((o) => { if (o instanceof THREE.Mesh) { o.userData.mat ??= o.material; o.material = on ? GHOST : o.userData.mat; } });
 }
 

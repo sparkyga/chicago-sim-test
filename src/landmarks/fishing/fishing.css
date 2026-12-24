@@ -50,6 +50,7 @@
 @media (orientation: portrait) {
   .is-touch .fishing.arc:not(:has(p:not(:empty))) { left: 66%; } /* beside the legs, not across them; with words below it stays in the middle */
   .is-touch .fishing { bottom: calc(158px + env(safe-area-inset-bottom)); }
+  .is-touch .hud:has(.pads > :nth-child(4)) .fishing { bottom: calc(188px + env(safe-area-inset-bottom)); } /* above the second row of buttons */
   /* A title card, or the angler's face behind a catch, needs the room of the panel for a moment. */
   .is-touch .hud:has(.fishing:not([hidden])):has(.arrive:not([hidden]), .catch:not([hidden])) .br { visibility: hidden; }
 }

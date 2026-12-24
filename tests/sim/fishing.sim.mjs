@@ -83,7 +83,7 @@ t.ok(!A() && !game.act, 'walking on ends it');
 // ----------------------------------------------------------- leaving at every moment --
 {
   const bad = [], paid = [], kids = () => [...s.stage.scene.children, ...game.avatar.root.children];
-  const plan = (id, at) => { const q = K.kind(id), a = A(); a.plan = { what: { kind: q, junk: null, len: q.len[1], lb: q.lb }, at: a.t + at, nibbles: [], window: 1.2, again: false }; };
+  const plan = (id, at) => { const q = K.kind(id), a = A(); a.o.rnd = dice(5); a.plan = { what: { kind: q, junk: null, len: q.len[1], lb: q.lb }, at: a.t + at, nibbles: [], window: 1.2, again: false }; };
   const bring = { ready() {}, load() { input.set('Space', true); s.run(0.5); }, fly() { this.load(); input.set('Space', false); until(() => A().phase === 'fly', 2); }, wait() { this.fly(); until(() => A().phase === 'wait', 5); s.run(0.4); },
     fight() { this.wait(); plan('perch', 0.4); until(() => A().biting, 3); s.run(0.2); input.set('Space', true); until(() => A().phase === 'fight', 1); }, land() { this.fight(); A().fish.energy = 0; A().fish.slips = 1e9; until(() => { input.set('Space', A().tension < A().limit * 0.6); return A().phase === 'land'; }, 60); s.run(0.4); }, back() { this.wait(); plan('perch', 0.2); until(() => A().phase === 'back', 6); } };
   F.shoal.who = () => null;

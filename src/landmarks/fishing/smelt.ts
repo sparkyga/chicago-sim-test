@@ -138,7 +138,7 @@ export function smelt(g: Game) {
       g.act = {
         title: 'Smelt', note: 'Wait for the silver, then hold', why: 'Let go of the rope first', easy: true, keys: [key('Space', 'Space', 'Lift'), key('KeyE', 'E', 'Leave'), key('KeyV', 'V', 'View')],
         update: () => { if (g.input.hit('KeyE')) { g.input.eat('KeyE'); g.act = null; clean(); } },
-        view: (dt) => { if (first() !== seen) { seen = first(); P.yaw = -PI / 2 - (seen ? 0 : 0.62); P.pitch = seen ? -0.5 : -0.4; g.rig.cut(); } behead(g.avatar, seen); if (seen) { g.rig.first(P.x, P.eyeY, P.z, P.yaw, P.pitch); return true; } const tall = innerHeight > innerWidth; g.rig.third(dt, P.x + (tall ? 1.1 : 1.35), P.y + 0.55, P.z, P.yaw, P.pitch, tall ? 5.4 : 4.5, 0); return true; }, // from the left, so that one sees over the edge into the light
+        view: (dt) => { if (first() !== seen) { seen = first(); P.yaw = -PI / 2 - (seen ? 0 : 0.62); P.pitch = seen ? -0.5 : -0.4; g.rig.cut(); } behead(g.avatar, seen, P.yaw + PI / 2); if (seen) { g.rig.first(P.x, P.eyeY, P.z, P.yaw, P.pitch); return true; } const tall = innerHeight > innerWidth; g.rig.third(dt, P.x + (tall ? 1.1 : 1.35), P.y + 0.55, P.z, P.yaw, P.pitch, tall ? 5.4 : 4.5, 0); return true; }, // from the left, so that one sees over the edge into the light
         pose: (dt) => {
           const lifting = dip.up > 0 && dip.hang < 0 && dip.up > wind, id2 = bite >= 0 ? 'bite' : lifting ? 'haul' : 'rest';
           if (lifting) hold += dt; if (bite >= 0 && (bite += dt) > 1.15) bite = -1;

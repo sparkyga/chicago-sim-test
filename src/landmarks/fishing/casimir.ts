@@ -6,6 +6,7 @@ import { WEAR } from '../../render/people';
 import { DOING, Sketch } from '../../anim/modes';
 import { iceAt } from '../ice';
 import { finished, LAST, news } from './dares';
+import { run } from './smelt';
 import { table } from './odds';
 import { waterAt } from './water';
 import { outside } from '../fishing';
@@ -51,6 +52,10 @@ export function oldAngler(g: Game) {
       lately,
       'A shadow in the water is one certain fish. Big shadow, big fish. Cast right beside it. Nothing else around here is that honest.',
       () => (iceAt(1306, -1074) === null ? 'In winter this is all ice, and there are holes in it for anybody who brings a coat.' : 'The ice is fine. I am not. The holes are free, the shelter never is. Look at the little round window, tap gently, and wait for the tip to nod.'),
+      () => { // the smelt: now, this evening, or some day
+        const t = g.stage.conditions.time, soon = [2, 4, 6, 8, 10, 12].some((h) => run(new Date(t.getTime() + h * 3600000)));
+        return run(t) ? 'The smelt are in. Straight east of here, at the lake wall. Look for the lantern.' : soon ? 'The smelt are running. After seven in the evening, straight east of here, at the lake wall. Look for the lantern.' : 'In April, at night, the smelt come to the lake wall. Some people there have a net for it, and a tradition. I will not say which one.';
+      },
       'A lure is a promise. Salmon want it kept at an even pace. A bass likes it interrupted. A pike wants it nervous. Watch how close the shadow comes, it tells you what it thinks.',
       'Rings mean small ones at breakfast. The big ones stay farther out, so throw it far when you mean it.',
       'When one swims by, give the line a small tug. It turns round to look. Do it five times and it leaves, like anybody would.',

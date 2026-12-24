@@ -153,7 +153,7 @@ export class IceField {
         if (done >= 0 && (done += dt) > 0.75) { g.act = null; clean(); this.open(h); this.sit(h); }
       },
       view: (dt) => { // from the side, low enough to see the bit go in
-        const first = g.store.data.camera.foot === 'first'; behead(A, first);
+        const first = g.store.data.camera.foot === 'first'; behead(A, first, P.yaw - face);
         if (seen !== (first ? 1 : 2)) { seen = first ? 1 : 2; P.pitch = first ? -1.12 : -0.3; P.yaw = first ? face : face + 0.85; g.rig.cut(); }
         if (first) { eye.lerp(eyes(b, now), 1 - Math.exp(-6 * dt)); g.rig.first(P.x + eye.x * cf + eye.z * sf, P.y + eye.y, P.z - eye.x * sf + eye.z * cf, P.yaw, P.pitch); return true; }
         g.rig.third(dt, P.x, P.y + 0.95, P.z, P.yaw, P.pitch, 2.9, 0); return true;

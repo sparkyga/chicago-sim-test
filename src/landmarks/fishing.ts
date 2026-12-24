@@ -91,7 +91,7 @@ class Fishing {
   private hole: Lair | null = null; private way: [number, number][] = []; private down = 0; private stood: [number, number] = [0, 0];
   /** A derby, its clock at the top of the screen, and the ruler for short ones and for long ones. `entered` waits for somebody to sit down at a hole. */
   derby: Derby | null = null; private news: string[] = []; private tally: Tally; private rulers = [ruler(24), ruler(54)]; private entered = '';
-  private sounder: Sounder; private bit = false; private puff = 0; private glance = false;
+  private sounder: Sounder; private bit = false; private may = false; private puff = 0; private glance = false;
   readonly ice: IceField;
   /** For Casimir's list: the worst moment of the line in this fight, and what the last casts brought. */
   private joy = false; private worst = 0; private row: string[] = [];
@@ -459,6 +459,7 @@ class Fishing {
     if (next && next !== this.what && !this.fall) this.prepare(next);
     this.rest(dt, a);
     if (this.hole && this.bit !== a.biting) { this.bit = a.biting; this.keys(); } // the button says so as well
+    if (this.kneels(a) !== this.may) { this.may = !this.may; this.keys(); } // By hand: only while the fish is held up
 
     const [x, , z] = this.base();
     if (!this.hole) this.shoal.update(dt, x, z, a.phase === 'ready' || a.phase === 'load' ? P.yaw : this.aim, this.near, rod(this.holding).cast, WEEDS[this.water] * (0.12 + 0.88 * U.uLeaf.value));
@@ -590,7 +591,7 @@ class Fishing {
       case 'plop': this.shoal.lure(x, z); this.splash(x, z, 0.12); audio.tone(this.metals ? 700 : 520, 0.07, 0.1, 'sine', 0, 0.004, this.metals ? 330 : 210); audio.hiss(1500, 0.7, 0.05, 0.13); break;
       case 'nibble': this.shoal.ring(x, z, 0.45, 0.9); audio.tone(760, 0.05, 0.05, 'sine', 0, 0.003, 480); audio.hiss(1900, 1.5, 0.05, 0.03, 0, 0.002); break;
       case 'bite': this.splash(x, z, 0.1); this.shoal.ring(x, z, 1.1); audio.tone(400, 0.17, 0.17, 'sine', 0, 0.004, 120); audio.hiss(900, 0.8, 0.09, 0.2); navigator.vibrate?.(30); if (L.landed < 5 || (this.hole && (g.store.data.counts['fish:iced'] ?? 0) < 6)) gauge.say(L.landed < 2 ? (g.hud.touch ? (this.hole ? 'Tap Jig' : 'Tap Strike') : 'Press Space') : 'Now', 0.9); break;
-      case 'hook': gauge.hush(); this.guest = null; this.worst = 0; if (a.last) this.deed({ feet: true }); if (a.fish && a.fish.hook === 1) audio.tone(1180, 0.05, 0.1, 'triangle', 0.02, 0.002, 1500); this.splash(x, z, 0.25); audio.hiss(2600, 2, 0.09, 0.14, 0, 0.004, 'bandpass', 4200); audio.play('splash', 0.16); break;
+      case 'hook': gauge.hush(); this.guest = null; this.worst = 0; if (a.last) this.deed({ feet: true }); if (a.fish && a.fish.hook === 1) audio.tone(1180, 0.09, 0.1, 'triangle', 0.02, 0.002, 1500); this.splash(x, z, 0.25); audio.hiss(2600, 2, 0.26, 0.14, 0, 0.004, 'bandpass', 4200); audio.play('splash', 0.34); break;
       case 'early': gauge.say('Too early'); this.actor.tug(1.1); this.bounce = { t: 1, k: 2 }; audio.hiss(1400, 1, 0.07, 0.14, 0, 0.004, 'bandpass', 2600); audio.tone(560, 0.05, 0.06, 'sine', 0, 0.003, 300); this.splash(x, z, 0.08); break;
       case 'late': this.row = []; gauge.say('Too late'); this.shy(); this.shoal.ring(x, z, 0.8); audio.tone(300, 0.05, 0.16, 'sine', 0, 0.01, 200); break;
       case 'twitch': this.actor.tug(); this.bounce = { t: 1, k: 0.8 }; this.shoal.lure(x, z); this.shoal.ring(x, z, 0.8); audio.hiss(2200, 2, 0.05, 0.06, 0, 0.003, 'bandpass', 3000); audio.tone(680, 0.035, 0.05, 'sine', 0.03, 0.003, 420); break;
@@ -600,7 +601,7 @@ class Fishing {
       case 'burst': this.splash(x, z, 0.5 + 0.4 * k); audio.play('splash', 0.35); audio.hiss(3200, 3, 0.18, 0.7, 0, 0.02); navigator.vibrate?.(20); break;
       case 'jump': this.hop = { t: 0, h: 0.4 + 0.55 * this.long }; this.splash(x, z, 0.4 + 0.5 * k); audio.play('splash', 0.3 + 0.25 * k); break;
       case 'turn': if (a.fish && a.fish.what.lb > 0.8) this.shoal.ring(x, z, 0.8 + k); break;
-      case 'snap': this.row = []; if (this.what && this.what.lb > 2) this.actor.say('no'); L.lost++; g.store.touch(); gauge.say('Line snapped', 2); this.away(x, z); this.splash(x, z, 0.3); audio.hiss(4200, 1.2, 0.2, 0.05, 0, 0.001); audio.tone(900, 0.06, 0.12, 'triangle', 0, 0.002, 260); this.drop(); break;
+      case 'snap': this.row = []; if (this.what && this.what.lb > 2) this.actor.say('no'); L.lost++; g.store.touch(); gauge.say('Line snapped', 2); this.away(x, z); this.splash(x, z, 0.3); audio.hiss(4200, 1.2, 0.62, 0.05, 0, 0.001); audio.tone(900, 0.16, 0.12, 'triangle', 0, 0.002, 260); this.drop(); break;
       case 'free': this.row = []; if (this.what && this.what.lb > 2) this.actor.say('no'); L.lost++; g.store.touch(); gauge.say('Got away', 2); this.away(x, z); this.splash(x, z, 0.25); audio.tone(420, 0.04, 0.2, 'sine', 0, 0.01, 300); this.drop(); break;
       case 'mark': audio.tone(1320, 0.018, 0.05, 'sine', 0, 0.002, 1180); break;
       case 'tap': this.actor.tug(0); audio.hiss(2400, 2, 0.05, 0.03, 0, 0.001); break;
@@ -744,7 +745,7 @@ class Fishing {
     // Closer to a bobber or a fish far out, so that one sees it go under: a long lens while nothing happens, a wider one for the fight.
     const far = a.dist - this.near, want = look ? 24 : a.phase === 'fight' && !this.hole ? fov - clamp((far - 3) * 1.8, 0, first ? 10 : 20) : a.phase === 'wait' || a.phase === 'swim' ? fov + ((first ? 42 : 34) - fov) * clamp((far - 1) / 5, 0, 1) : a.phase === 'round' ? fov * 0.75 : a.phase === 'land' && this.met && this.what!.junk ? 34 : this.hole ? (first ? fov * 0.9 : fov * 0.72) : fov, zoom = want - fov;
     if (abs(S.zoom - zoom) > 0.05) { S.zoom += (zoom - S.zoom) * (1 - exp(-(look || S.zoom < 24 - fov + 4 ? 9 : zoom < S.zoom && a.phase !== 'fight' ? 1.6 : 3) * dt)); S.lens(); }
-    behead(g.avatar, first);
+    behead(g.avatar, first, P.yaw - this.face);
     // Nobody lifts a snapping turtle. This one is met at eye level, from the water.
     if (a.phase === 'land' && this.what?.kind?.id === 'snapper' && this.fish) {
       const o = this.fish.position, s = sin(this.aim), c = cos(this.aim), cx = o.x - s * 1.02 + c * 0.48, cz = o.z - c * 1.02 - s * 0.48;

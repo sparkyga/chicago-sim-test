@@ -16,7 +16,7 @@ export const BOARDS: { id: string; name: string; stand: [number, number, number]
   { id: 'harbor', name: 'Diversey Harbor', stand: [1283.5, -1052, -0.79] },
   { id: 'hook', name: 'The hook', stand: [2441, 578, -2.36] },
   { id: 'mile', name: 'Wild Mile', stand: [-151.9, 1484.5, -2.36] },
-  { id: 'pond', name: 'South Pond', stand: [1554.1, 316.9, 1.57] },
+  { id: 'pond', name: 'South Pond', stand: [1555.4, 322.5, 1.57] },
   { id: 'wall', name: 'Lake wall', stand: [1578.5, -1096, -1.57] },
 ];
 const { sin, cos, abs, hypot, floor, ceil, max, min, PI } = Math;
