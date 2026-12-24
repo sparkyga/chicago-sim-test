@@ -15,8 +15,8 @@ import { flush, land } from './landings';
 
 /** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors, 64 everything on a wall, 128 the look of railings on bridges, 256 painted lines and slivers of raised ground in a roadway, 512 what is drawn of slivers beside it. The last two only above `y` metres. 1024 makes lawn of bare earth, 2048 posts under canopies, 4096 yards and small plants (`PEN`), 8192 the blanket of snow, in a convex ring. */
 export interface Clearing { ring: Float32Array; what: number; y?: number }
-export interface NearJob { id: number; type: 'near'; url: string; size: number; /** Number of the chunk, and the file that says how its houses are dressed. */ chunk: number; looks: string; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][]; /** Spots in chunk metres in buildings that carry hand-made things (see hung.ts). */ hung?: number[][]; /** Corrected rails: points in chunk metres with height, 1 where raised, and the way to move them. */ grade?: { path: number[][]; under: number }[]; /** Bridges to straighten: a ring, a line and the heights along it. */ level?: Straight[]; /** Greatest height of the ground at each point of its grid, in centimetres. */ cap?: Int16Array; /** Benches to turn: x, z, yaw. */ face?: number[][]; /** Ends of bridges to put right, in chunk metres. */ land?: number[][]; /** Docks that lie on the water: a line in chunk metres, how far around it, and their height. */ float?: number[][]; /** Trees of modules: place in chunk metres, height, radius of the crown. */ plant?: number[][] }
-export interface Straight { ring: Float32Array; line: number[]; y: number[][] }
+export interface NearJob { id: number; type: 'near'; url: string; size: number; /** Number of the chunk, and the file that says how its houses are dressed. */ chunk: number; looks: string; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][]; /** Spots in chunk metres in buildings that carry hand-made things (see hung.ts). */ hung?: number[][]; /** Corrected rails: points in chunk metres with height, 1 where raised, and the way to move them. */ grade?: { path: number[][]; under: number }[]; /** Bridges to straighten: a ring, a line and the heights along it. */ level?: Straight[]; /** Greatest height of the ground at each point of its grid, in centimetres. */ cap?: Int16Array; /** And its least height. */ lift?: Int16Array; /** Benches to turn: x, z, yaw. */ face?: number[][]; /** Ends of bridges to put right, in chunk metres. */ land?: number[][]; /** Docks that lie on the water: a line in chunk metres, how far around it, and their height. */ float?: number[][]; /** Trees of modules: place in chunk metres, height, radius of the crown. */ plant?: number[][] }
+export interface Straight { ring: Float32Array; line: number[]; y: number[][]; /** Two cross-sections of the mapped slab, [along, outer left, left curb, right curb, outer right], and where these four lines belong. */ was?: number[][]; to?: number[] }
 export interface FarJob { id: number; type: 'far'; url: string; /** Not for what lies beyond the map: nothing is written down about the houses there. */ looks?: string }
 /** The same tile cut from small blocks, for the model in the lantern. `coarse` for phones. */
 export interface ModelJob { id: number; type: 'model'; url: string; looks: string; coarse: boolean }
@@ -80,8 +80,19 @@ function plant(a: Record<string, any>, trees: number[][], size: number) {
 /** Give the bridge deck inside a ring its height from a profile along a line. The laser took trusses and arches for road. */
 function level(a: Record<string, any>, L: Straight[], size: number) {
   const q = size / 65535;
-  for (const { ring, line: [x0, z0, x1, z1], y } of L) {
+  for (const { ring, line: [x0, z0, x1, z1], y, was, to } of L) {
     const l = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / l, uz = (z1 - z0) / l;
+    // Across: every point between two of the four lines keeps its share of the way between them. Towards the ends of the slab it fades out.
+    if (was && to) for (const X of ['dxy', 'dex', 'dkbx']) if (a[X]) {
+      const P = (a[X] = Int32Array.from(a[X] as ArrayLike<number>)) /* may reach over the border */, [A, B] = was;
+      for (let i = 0; i < P.length; i += 2) {
+        const x = P[i] * q, z = P[i + 1] * q, s = (x - x0) * ux + (z - z0) * uz, o = (z - z0) * ux - (x - x0) * uz, k = Math.min(1, (Math.min(s - A[0], B[0] - s) + 14) / 5); if (k <= 0 || !inRing(ring, x, z)) continue;
+        const f = (s - A[0]) / (B[0] - A[0]), E = [1, 2, 3, 4].map((j) => A[j] + (B[j] - A[j]) * f); let j = 0; while (j < 2 && E[j + 1] < o) j++;
+        let h = Math.max(0, Math.min(1, (o - E[j]) / (E[j + 1] - E[j]))); if (j === 0) h = Math.max(0, 1 - (1 - h) / 0.72); else if (j === 2) h = Math.min(1, h / 0.72); // steps in the edge become straight
+        const d = to[j] + (to[j + 1] - to[j]) * h - Math.max(E[0], Math.min(E[3], o));
+        P[i] = Math.round((x - uz * d * k) / q); P[i + 1] = Math.round((z + ux * d * k) / q);
+      }
+    }
     const at = (x: number, z: number) => { const s = (x - x0) * ux + (z - z0) * uz; let i = 0; while (i < y.length - 2 && y[i + 1][0] < s) i++; const [a, b] = [y[i], y[i + 1]], f = Math.min(1, Math.max(0, (s - a[0]) / (b[0] - a[0]))); return Math.round((a[1] + (b[1] - a[1]) * f) * 100); };
     for (const [X, Y] of [['dxy', 'dz'], ['dex', 'dez'], ['dkbx', 'dkbz']]) if (a[X]) for (let i = 0; i < a[Y].length; i++) { const x = a[X][i * 2] * q, z = a[X][i * 2 + 1] * q; if (inRing(ring, x, z)) a[Y][i] = at(x, z); }
     if (a.dk) for (let i = 0; i < a.dk.length; i++) if ((a.dk[i] === C.PAINT_WHITE || a.dk[i] === C.PAINT_YELLOW) && inRing(ring, a.dxy[i * 2] * q, a.dxy[i * 2 + 1] * q)) a.dk[i] = C.STREET; // the module paints its own lines
@@ -130,6 +141,7 @@ function cutDown(a: Record<string, any>, cuts: number[][], size: number) {
     if (on.some((k) => k[2] < 0)) a.bflag[b] |= 8; // no back porch
     if (!c) continue;
     if (!c[2]) { a.bflag[b] |= 4; continue; }
+    if (c[3] >= 0) { for (let p = a.bp0[b]; p < a.bp0[b + 1]; p++) { a.pz0[p] = Math.round(c[3] * 100); a.pz1[p] = Math.round(c[2] * 100); a.proof[p] = -1; } a.bflag[b] &= ~1; continue; }
     for (let p = a.bp0[b], top = Math.round(c[2] * 100); p < a.bp0[b + 1]; p++, top -= 5) if (a.pz1[p] > top) { a.pz1[p] = top; a.pz0[p] = Math.min(a.pz0[p], top); a.proof[p] = -1; }
   }
 }
@@ -190,6 +202,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       if (j.hung?.length) keepFlat(a, j.hung, j.size);
       if (j.grade?.length) regrade(a, j.grade, j.size);
       if (j.cap && a.hgt) a.hgt = Int16Array.from(a.hgt as Int16Array, (h, i) => Math.min(h, j.cap![i]));
+      if (j.lift && a.hgt) a.hgt = Int16Array.from(a.hgt as Int16Array, (h, i) => Math.max(h, j.lift![i]));
       if (j.level?.length) level(a, j.level, j.size);
       // Benches that somebody has turned: x, z, and where one looks who sits there.
       for (const [x, z, yaw] of j.face ?? []) for (let i = 0; i < (a.pt?.length ?? 0); i++) if (a.pt[i] === P.BENCH && Math.hypot((a.px[i] * j.size) / 65535 - x, (a.py[i] * j.size) / 65535 - z) < 1.2) a.pa[i] = Math.round(((yaw + Math.PI / 2) / Math.PI) * 128) & 255;

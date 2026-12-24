@@ -174,7 +174,7 @@ function tracks(a: Pack['a'], size: number, S: Shape) {
   S.at(size / 2, 0, size / 2);
   for (let i = 0; i < (a.pt?.length ?? 0); i++) if (a.pt[i] === P.COLUMN) legs.push((a.px[i] / 65535 - 0.5) * size, (a.py[i] / 65535 - 0.5) * size);
   for (let l = 0; l + 1 < t0.length; l++) {
-    let run = 0.4, beam = 3;
+    let run = 0.4, beam = 3, rib = 0.5;
     const laid: number[] = []; // middles of the cross-beams
     for (let i = t0[l]; i + 1 < t0[l + 1]; i++) {
       const ax = txy[i * 2] * 0.01, az = txy[i * 2 + 1] * 0.01, ay = tz[i] * 0.01, bx = txy[i * 2 + 2] * 0.01, bz = txy[i * 2 + 3] * 0.01, by = tz[i + 1] * 0.01;
@@ -198,7 +198,17 @@ function tracks(a: Pack['a'], size: number, S: Shape) {
         S.quad(at(run - hw, -hl, y - 0.2), at(run + hw, -hl, y - 0.2), at(run + hw, hl, y - 0.2), at(run - hw, hl, y - 0.2), 0x55483d);
       }
       run -= L;
-      if (up) {
+      // Over streets the railroad lies between two plate girders as high as a table, on a thin floor: there is little room above the trucks.
+      if (up && metra) {
+        const y0 = -0.7, y1 = 0.85, w = 0.09;
+        S.quad(at(0, -2, y0), at(L, -2, y0), at(L, 2, y0), at(0, 2, y0), GIRDER); S.quad(at(0, 2, -0.36), at(L, 2, -0.36), at(L, -2, -0.36), at(0, -2, -0.36), GIRDER);
+        for (const o of [-2.08, 2.08]) {
+          S.quad(at(0, o + w, y0), at(L, o + w, y0), at(L, o + w, y1), at(0, o + w, y1), GIRDER); S.quad(at(L, o - w, y0), at(0, o - w, y0), at(0, o - w, y1), at(L, o - w, y1), GIRDER);
+          for (const [e, d] of [[y1, 1], [y0 + 0.05, -1]]) { const b = 0.2, q = [at(0, o + b, e), at(L, o + b, e), at(L, o - b, e), at(0, o - b, e)]; if (d < 0) q.reverse(); S.quad(q[0], q[1], q[2], q[3], GIRDER); }
+          for (let e = rib; e < L; e += 1.9) for (const k of [-0.17, 0.17]) S.quad(at(e, o + k, y0), at(e, o, y0), at(e, o, y1), at(e, o + k, y1), GIRDER, 0, true);
+        }
+        rib += Math.ceil((L - rib) / 1.9) * 1.9 - L;
+      } else if (up) {
         for (const o of [-0.95, 0.95]) {
           const y0 = -1.5, y1 = -0.35;
           S.quad(at(0, o, y0), at(L, o, y0), at(L, o, y1), at(0, o, y1), GIRDER, 0, true);

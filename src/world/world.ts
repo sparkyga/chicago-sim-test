@@ -340,6 +340,8 @@ export class World {
   /** Lower the mapped building that stands on a spot to `top` metres above the lake, or leave it out when `top` is 0.
    *  For wrong heights and for buildings that are gone. Call it while the module registers. */
   cut(x: number, z: number, top = 0) { this.cuts.push([x, z, top]); }
+  /** The mapped building at a spot is a walkway between two houses: it hangs over the street, from `under` to `top`. The map builds everything from the ground. */
+  hang(x: number, z: number, under: number, top: number) { this.cuts.push([x, z, top, under]); }
   private pens: { ring: Float32Array; box: number[]; out: [number, number, number] }[] = [];
   /** An enclosure nobody is put into, such as a yard of animals: its outline as world [x, z] corners, and where people are let out
    *  of it (x, z, yaw). Teleports, R and vehicles that are called stay out. Call it while the module registers. */
@@ -372,10 +374,15 @@ export class World {
   /** Cut the ground down to `top(x, z)` metres wherever it is higher inside a box of world x0, z0, x1, z1, before streets, trees, cars and lamps
    *  are put on it. The survey knows a height every two metres, which turns upright walls into slopes and bridges into hills. Call it while the module registers. */
   lower(box: [number, number, number, number], top: (x: number, z: number) => number) { this.caps.push({ box, top }); }
-  private levels: { ring: [number, number][]; line: [number, number, number, number]; y: [number, number][] }[] = [];
+  private lifts: { box: [number, number, number, number]; low: (x: number, z: number) => number }[] = [];
+  /** The opposite of `lower`: fill the ground up to `low(x, z)` metres where it is deeper inside a box of world x0, z0, x1, z1. For streets that the survey let sink into a trench or a
+   *  tunnel beside them. After `lower`, so that both may be asked for at one place. */
+  raise(box: [number, number, number, number], low: (x: number, z: number) => number) { this.lifts.push({ box, low }); }
+  private levels: { ring: [number, number][]; line: [number, number, number, number]; y: [number, number][]; was?: number[][]; to?: number[] }[] = [];
   /** Straighten the mapped bridge deck inside a ring: its height follows a profile, given as [metres, height] along a line from
-   *  (x0, z0) to (x1, z1). Where the survey took a truss or an arch for the road. Call it while the module registers. */
-  level(ring: [number, number][], line: [number, number, number, number], y: [number, number][]) { this.levels.push({ ring, line, y }); }
+   *  (x0, z0) to (x1, z1). Where the survey took a truss or an arch for the road. `was` is what the slab measures on the map, two cross-sections of
+   *  [along, outer left, left curb, right curb, outer right], and `to` where these four lines belong. Call it while the module registers. */
+  level(ring: [number, number][], line: [number, number, number, number], y: [number, number][], was?: number[][], to?: number[]) { this.levels.push({ ring, line, y, was, to }); }
   private saplings: number[][] = [];
   /** A tree of a module's own, with its height and the radius of its crown. Its species follows from place and measures like that of a mapped one (`speciesAt` in
    *  render/species.ts): most broad ones under 6.5 m are crab apples. `clearing` does not touch it. Call it while the module registers. */
@@ -396,7 +403,7 @@ export class World {
     const s = this.man.chunk, x0 = this.man.x0 + i * s, z0 = this.man.z0 + j * s;
     const clear = this.clearings.filter((c) => c.box[0] < x0 + s && c.box[1] > x0 && c.box[2] < z0 + s && c.box[3] > z0).map((c) => ({ what: c.what, y: c.y, ring: new Float32Array(c.ring.flatMap(([x, z]) => [x - x0, z - z0])) }));
     for (const p of this.pens) if (p.box[0] < x0 + s && p.box[1] > x0 && p.box[2] < z0 + s && p.box[3] > z0) clear.push({ what: PEN, y: undefined, ring: p.ring.map((v, i) => v - (i % 2 ? z0 : x0)) }); // pens have a ground of their own
-    const cut = this.cuts.filter((c) => c[0] > x0 - 90 && c[0] < x0 + s + 90 && c[1] > z0 - 90 && c[1] < z0 + s + 90).map((c) => [c[0] - x0, c[1] - z0, c[2]]);
+    const cut = this.cuts.filter((c) => c[0] > x0 - 90 && c[0] < x0 + s + 90 && c[1] > z0 - 90 && c[1] < z0 + s + 90).map((c) => [c[0] - x0, c[1] - z0, c[2], c[3] ?? -1]);
     const hung = HUNG.filter((c) => c[0] > x0 - 90 && c[0] < x0 + s + 90 && c[1] > z0 - 90 && c[1] < z0 + s + 90).map((c) => [c[0] - x0, c[1] - z0, c[2] ?? 0]);
     const grade = this.grades.map((g) => ({ under: g.under, path: g.path.filter((q) => q[0] > x0 - 5 && q[0] < x0 + s + 5 && q[1] > z0 - 5 && q[1] < z0 + s + 5).map((q) => [q[0] - x0, q[1] - z0, ...q.slice(2)]) })).filter((g) => g.path.length);
     const float = this.afloat(x0, z0), plant = this.saplings.filter(([x, z]) => x >= x0 && x < x0 + s && z >= z0 && z < z0 + s).map(([x, z, h, r]) => [x - x0, z - z0, h, r]);
@@ -407,8 +414,13 @@ export class World {
       cap ??= new Int16Array(129 * 129).fill(32767);
       for (let v = Math.max(0, Math.ceil((b[1] - z0) / 2)); v <= Math.min(128, (b[3] - z0) / 2); v++) for (let u = Math.max(0, Math.ceil((b[0] - x0) / 2)); u <= Math.min(128, (b[2] - x0) / 2); u++) cap[v * 129 + u] = Math.min(cap[v * 129 + u], top(x0 + u * 2, z0 + v * 2) * 100);
     }
-    const level = this.levels.filter((c) => c.ring.some(([x, z]) => x > x0 - 90 && x < x0 + s + 90 && z > z0 - 90 && z < z0 + s + 90)).map((c) => ({ y: c.y, line: c.line.map((v, n) => v - (n % 2 ? z0 : x0)), ring: new Float32Array(c.ring.flatMap(([x, z]) => [x - x0, z - z0])) }));
-    this.pool.run<NearResult>({ type: 'near', url: this.abs(`c/${i}_${j}.bin`), chunk: k, looks: this.abs('houses.bin'), size: s, clear, cut, hung, grade, level, cap, face, land, float, plant })
+    let lift: Int16Array | undefined;
+    for (const { box: b, low } of this.lifts) if (b[0] < x0 + s && b[2] > x0 && b[1] < z0 + s && b[3] > z0) {
+      lift ??= new Int16Array(129 * 129).fill(-32768);
+      for (let v = Math.max(0, Math.ceil((b[1] - z0) / 2)); v <= Math.min(128, (b[3] - z0) / 2); v++) for (let u = Math.max(0, Math.ceil((b[0] - x0) / 2)); u <= Math.min(128, (b[2] - x0) / 2); u++) lift[v * 129 + u] = Math.max(lift[v * 129 + u], low(x0 + u * 2, z0 + v * 2) * 100);
+    }
+    const level = this.levels.filter((c) => c.ring.some(([x, z]) => x > x0 - 90 && x < x0 + s + 90 && z > z0 - 90 && z < z0 + s + 90)).map((c) => ({ y: c.y, was: c.was, to: c.to, line: c.line.map((v, n) => v - (n % 2 ? z0 : x0)), ring: new Float32Array(c.ring.flatMap(([x, z]) => [x - x0, z - z0])) }));
+    this.pool.run<NearResult>({ type: 'near', url: this.abs(`c/${i}_${j}.bin`), chunk: k, looks: this.abs('houses.bin'), size: s, clear, cut, hung, grade, level, cap, lift, face, land, float, plant })
       .then((r) => this.ready.push({ k, r }))
       .catch((e) => {
         this.loading.delete(k);
@@ -805,7 +817,7 @@ function makePrisms(a: Record<string, Arr>, cx: number, cz: number): Prism[] {
         rings.push(f);
       }
       // On a slope the wall goes down to the lowest ground, as it is drawn.
-      const z1 = pz1[q] * 0.01, canopy = bstyle[b] === 15, foot = q === bp0[b] || pz0[q] <= bgmed[b] + 40 ? Math.min(bbase[b], bgmed[b]) * 0.01 - 0.5 : pz0[q] * 0.01;
+      const z1 = pz1[q] * 0.01, canopy = bstyle[b] === 15, foot = pz0[q] <= bgmed[b] + (q === bp0[b] ? 200 : 40) ? Math.min(bbase[b], bgmed[b]) * 0.01 - 0.5 : pz0[q] * 0.01;
       out.push({ minX, minZ, maxX, maxZ, z0: canopy ? z1 - 0.5 : foot, z1, rings, roof: roofParams(a as never, q, cx, cz), style: bstyle[b] });
     }
   }
