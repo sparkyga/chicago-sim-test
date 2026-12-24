@@ -307,7 +307,7 @@ export class Ride {
     this.on = i; this.left = TAU; this.beat = this.next = 0;
     audio.play('mount');
     const y = m.seat, x = m.pole - 0.24;
-    this.pose = { hip: [x, y + 0.09, 0], lean: 0.05, hands: [[m.pole - 0.02, y + 0.5, 0.05], [m.pole - 0.02, y + 0.66, -0.05]], feet: [[x + 0.16, y - 0.56 + ANKLE, 0.29], [x + 0.16, y - 0.56 + ANKLE, -0.29]], toe: [0.05, 0.05] };
+    this.pose = { hip: [x, y + 0.09, 0], lean: 0.05, hands: [[m.pole, y + 0.44, 0], [m.pole, y + 0.56, 0]], bar: [[0, 1, 0], [0, 1, 0]], seat: true, feet: [[x + 0.16, y - 0.56 + ANKLE, 0.29], [x + 0.16, y - 0.56 + ANKLE, -0.29]], toe: [0.05, 0.05] };
     P.yaw = s.a + this.angle; P.pitch = 0; P.vx = P.vy = P.vz = 0;
     this.sit();
     g.rig.cut();
