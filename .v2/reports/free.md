@@ -4,17 +4,17 @@ From every place of the map one can stand or swim at, a way leads back to the st
 
 ## Before and after
 
-The same tool for all three (`tests/tools/sweep.mjs`): every level to stand on in half-metre cells, and the real `Player` sent to look for a way out of everything that is not certain. "Now" is the merged map with the new houses, with 60 m beyond the line of the map.
+The same tool for all three (`tests/tools/sweep.mjs`): every level to stand on in half-metre cells, and the real `Player` sent to look for a way out of everything that is not certain. "Now" is the common branch as merged at the very end, with the new houses, with 60 m beyond the line of the map.
 
 | | places without a way out | area | in animal pens |
 |---|---|---|---|
 | V1 | 1,497 | 46,034 m² | 31 |
 | the state I took over | 1,322 | 41,001 m² | 21 |
-| now | **0** | 0 | 18, a keeper lets one out after 4 s |
+| now | **0** | 0 | 16, a keeper lets one out after 4 s |
 
-142,712,099 places are in play. All but 456,209 lead home for certain; the rest hangs together in 8,842 pieces, and the real player got out of every one of them: 8,999 times on foot, 1,323 by a ladder, 1,173 pulling up, 494 over a wall, 484 out of the water, 105 by a step, 62 by a vault, 62 by a door.
+142,716,765 places are in play. All but 455,859 lead home for certain; the rest hangs together in 8,829 pieces, and the real player got out of every one of them: 8,972 times on foot, 1,321 by a ladder, 1,150 pulling up, 494 over a wall, 487 out of the water, 101 by a step, 75 by a vault, 62 by a door.
 
-**The cells miss something, and that is found now too.** A gap between two houses that is hardly wider than a person can lie between two rows of cells. A run with the cells moved by a quarter of a metre found 35 more places. So the sweep has a further part (`gaps`): wherever the middle of a cell has no room for the body, it is pushed out of the walls as the game does it, and the real player starts from there. On the final map that were 78,509 spots and 48,098 searches. 95 gaps had no way out when I first looked, now none. The run with moved cells afterwards found none that this part had not found. The numbers for V1 and for the state I took over are without `gaps`; with it they would be higher.
+**The cells miss something, and that is found now too.** A gap between two houses that is hardly wider than a person can lie between two rows of cells. A run with the cells moved by a quarter of a metre found 35 more places. So the sweep has a further part (`gaps`): wherever the middle of a cell has no room for the body, it is pushed out of the walls as the game does it, and the real player starts from there. On the final map that were 78,498 spots and 48,091 searches. 95 gaps had no way out when I first looked, now none. The run with moved cells afterwards found none that this part had not found. The numbers for V1 and for the state I took over are without `gaps`; with it they would be higher.
 
 | | V1 | now |
 |---|---|---|
