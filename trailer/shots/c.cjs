@@ -55,8 +55,11 @@ module.exports = [
     },
     camera(t) {
       const b = this.F.ball, [x, y, z] = this.soft([b.x, b.y, b.z], t ? 0.75 : 1), [dx, dy, dz, ax, ay, az] = this.way([[0, -2.5, 1.2, 9, 2.5, -3, -12], [1.2, -3.2, 2.6, 7.5, 2, -5, -10], [2.4, -3.6, 3.6, 6, 1.5, -5.5, -9]], t);
-      this.see([x + dx, y + dy, z + dz], [x + ax, y + ay, z + az], 56);
-    } },
+      // Well over the people in the bleachers, who are only made for the distance, and down again behind the fence.
+      const up = this.UP * R.ease((t - 0.35) / 0.75) * (1 - R.ease((t - 1.6) / 0.55)), c = [x + dx, y + dy + up, z + dz];
+      this.see(c, [x + ax, y + ay + up * 0.15, z + az], 56);
+    },
+    UP: 8 },
 
   { ...play, id: '603-glove', date: '2026-06-20T18:30:00-05:00', weather: OUT,
     /** Runs to where the ball comes down, late enough to arrive with it. */
