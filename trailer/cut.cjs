@@ -32,7 +32,7 @@ async function piece(c) {
   const S = cut.reduce((n, c) => n + c.seconds, 0); console.log(`${cut.length} shots, ${S} s${gone.length ? `\nno clip yet (${gone.length}): ${gone.join(' ')}` : ''}`);
   if (gone.length && !draft) process.exit(1);
   const list = path.join(seg, 'list.txt'); fs.writeFileSync(list, files.map((f) => `file '${f}'`).join('\n'));
-  const sound = fs.existsSync(track) && !only.length ? ['-i', track, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '224k', '-ar', '48000'] : [], put = ['-f', 'concat', '-safe', '0', '-i', list];
+  const sound = fs.existsSync(track) && !only.length ? ['-i', track, '-map', '0:v', '-map', '1:a', ...(/\.m4a$/.test(track) ? ['-c:a', 'copy'] : ['-c:a', 'aac', '-b:a', '224k', '-ar', '48000'])] : [], put = ['-f', 'concat', '-safe', '0', '-i', list];
   const colour = ['-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709'];
   if (draft || a.includes('--join')) await run([...put, ...sound, '-c:v', 'copy', '-movflags', '+faststart', film]);
   else { // in two passes, as good as the size allows
