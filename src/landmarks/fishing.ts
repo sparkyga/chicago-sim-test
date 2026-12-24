@@ -94,7 +94,7 @@ class Fishing {
   private hole: Lair | null = null; private way: [number, number][] = []; private down = 0; private stood: [number, number] = [0, 0];
   /** A derby, its clock at the top of the screen, and the ruler for short ones and for long ones. `entered` waits for somebody to sit down at a hole. */
   derby: Derby | null = null; private news: string[] = []; private tally: Tally; private rulers = [ruler(24), ruler(54)]; private entered = '';
-  private sounder: Sounder; private puff = 0; private glance = false;
+  private sounder: Sounder; private bit = false; private puff = 0; private glance = false;
   readonly ice: IceField;
   /** For Casimir's list: the worst moment of the line in this fight, and what the last casts brought. */
   private joy = false; private worst = 0; private row: string[] = [];
@@ -459,6 +459,7 @@ class Fishing {
     const next = a.plan?.what ?? a.swim?.who?.what ?? a.fish?.what ?? a.hole?.bite?.k.what;
     if (next && next !== this.what && !this.fall) this.prepare(next);
     this.rest(dt, a);
+    if (this.hole && this.bit !== a.biting) { this.bit = a.biting; this.keys(); } // the button says so as well
 
     const [x, , z] = this.base();
     if (!this.hole) this.shoal.update(dt, x, z, a.phase === 'ready' || a.phase === 'load' ? P.yaw : this.aim, this.near, rod(this.holding).cast, WEEDS[this.water] * (0.12 + 0.88 * U.uLeaf.value));
@@ -609,7 +610,7 @@ class Fishing {
       case 'follow': { const n = this.g.store.data.counts; n['fish:followed'] = (n['fish:followed'] ?? 0) + 1; g.store.touch(); audio.tone(240, 0.05, 0.3, 'sine', 0, 0.06, 180); break; }
       case 'knock': this.splash(x, z, 0.22 + 0.2 * k); audio.tone(300, 0.2, 0.12, 'triangle', 0, 0.002, 120); audio.hiss(900, 0.8, 0.12, 0.16); navigator.vibrate?.(40); if (L.landed < 40 && a.phase === 'swim') gauge.say('Hold', 0.7); break;
       case 'gone': this.row = []; gauge.say('Thought better of it', 1.4); this.shy(); audio.tone(260, 0.04, 0.24, 'sine', 0, 0.02, 170); break;
-      case 'around': gauge.say('Once around', LURE.around); audio.tone(330, 0.05, 0.16, 'triangle', 0, 0.01, 440); this.keys(); break;
+      case 'around': { const n = g.store.data.counts, k = (n['fish:around'] = (n['fish:around'] ?? 0) + 1); gauge.say(k > 4 ? 'Once around' : g.hud.touch ? 'Once around: left, right, left, right' : 'Once around: A, D, A, D', LURE.around); } audio.tone(330, 0.05, 0.16, 'triangle', 0, 0.01, 440); this.keys(); break;
       case 'half': this.shoal.ring(x, z, 0.7, 0.8); audio.hiss(1300, 0.8, 0.08, 0.2, 0, 0.05, 'bandpass', 700); break;
       case 'land': this.landed(a); break;
       case 'toss': if (this.release < 0) gauge.done(); if (this.release < 0) audio.hiss(800, 1, 0.1, 0.3, 0, 0.08, 'bandpass', 1600); this.pay(); if (this.fish && this.what?.kind?.id === 'snapper') this.splash(this.fish.position.x, this.fish.position.z, 0.2); break;
