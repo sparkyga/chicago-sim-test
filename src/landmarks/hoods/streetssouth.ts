@@ -3,7 +3,7 @@ import type { Game } from '../../game/game';
 import type { Shape } from '../../world/build/shape';
 import { dentils } from '../exteriors/facades';
 import { cornice, glaze, shellTop, win } from '../exteriors/facade';
-import { awning, blade, box, group, quarter, SANS, SERIF, write, type Draw, type Kit, type Place } from '../exteriors/kit';
+import { blade, box, group, quarter, SERIF, write, type Draw, type Kit, type Place } from '../exteriors/kit';
 import { arc, fan, knob, run, strip, type ZY } from '../exteriors/masonry';
 import type { XZ } from '../exteriors/roofs';
 import { paintedWall } from './parts';

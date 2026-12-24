@@ -185,3 +185,28 @@ export function jenner(k: Kit) {
   { const q = k.at(744, 1948.2, Math.PI, y); q.board(7.6, 0.62, (c, W, h) => { c.clearRect(0, 0, W, h); write(c, 'OGDEN JENNER CAMPUS', W / 2, h / 2, W * 0.98, h * 0.86, '#31507a', { weight: 700 }); }, -0.95, 4.35, 0, { cut: true }); }
   pole(k.at(745.2, 2011.5, 0), -0.6, 0, 8.5);
 }
+
+// ------------------------------------------------------------ Salazar School ----
+/** 160 West Wendell, built in 1883 as North Division High School by Julius Ender, after photos: red brick on a foot of limestone, tall sashes in twos and threes under hoods of cream stone,
+ *  three round arches over the doors, a wide cornice of painted metal with a pediment in the middle. */
+export function salazar(k: Kit) {
+  const RED = 0xad5439, CR = 0xe4d8ba, ME = 0xcfc3a4, FT = 0xcbbf9f, H = 16.6, ring: XZ[] = [[1319.4, 2036.6], [1319.6, 2060.6], [1331.4, 2060.5], [1331.4, 2061.9], [1346.8, 2061.7], [1346.8, 2060.3], [1357.3, 2060.2], [1357.05, 2036.2]], F = [2.5, 7.1, 11.7];
+  const sash = (S: Shape, z: number, y: number, h: number, s: number) => { sheet(S, z - 0.62, z + 0.62, y, y + h, 0xe9e6da, 0, 0.02); sheet(S, z - 0.52, z + 0.52, y + 0.08, y + h - 0.08, 0x44606c, rnd(s + z + y) > 0.6 ? M.WINDOW : M.GLASS, 0.035); sheet(S, z - 0.52, z + 0.52, y + h * 0.5 - 0.04, y + h * 0.5 + 0.04, 0xe9e6da, 0, 0.05); sheet(S, z - 0.025, z + 0.025, y, y + h, 0xe9e6da, 0, 0.045); if (rnd(s * 3 + z) > 0.8) S.box(0.22, y + 0.3, z, 0.42, 0.42, 0.7, 0xcac9bf); };
+  /** `m` windows side by side with one hood over all of them, its ends hanging down, and a sill. */
+  const set = (S: Shape, z: number, m: number, f: number) => { const y = F[f], h = f ? 3 : 3.2, w = m * 1.5; for (let i = 0; i < m; i++) sash(S, z - w / 2 + 1.5 * (i + 0.5), y, h, f * 7 + m); S.box(0.09, y - 0.12, z, 0.24, 0.22, w + 0.3, CR, CUT, 'k'); S.box(0.1, y + h + 0.22, z, 0.24, 0.42, w + 0.3, CR, CUT, 'k'); S.box(0.1, y + h + 0.48, z, 0.2, 0.2, w - 0.5, CR, CUT, 'k'); for (const s of [1, -1]) S.box(0.09, y + h - 0.28, z + s * (w / 2 + 0.05), 0.2, 0.62, 0.26, CR, CUT, 'k'); };
+  whole(k, { ring, y: 5.35, h: H, wall: RED, coping: ME, parapet: 0.5 }, (S, l, i, q) => {
+    const L = l / 2; sheet(S, -L, L, 1.7, H, RED, B); sheet(S, -L, L, -1, 1.7, FT, M.STONE, 0.05); S.box(0.09, 1.75, 0, 0.26, 0.2, l + 0.1, CR, CUT, 'k'); for (const y of [6.55, 11.15]) S.box(0.06, y, 0, 0.16, 0.2, l + 0.06, CR, CUT, 'k');
+    // Cornice: a frieze, brackets, a slab that reaches out.
+    S.box(0.08, H - 1.25, 0, 0.22, 0.3, l + 0.1, ME, 0, 'k'); S.box(0.24, H - 0.72, 0, 0.5, 0.24, l + 0.5, ME, 0, 'k'); S.box(0.42, H - 0.3, 0, 0.9, 0.34, l + 0.9, 0xe6dcc2, 0, 'k'); S.box(0.5, H - 0.05, 0, 1.06, 0.18, l + 1.1, ME, 0, 'k'); if (l > 3) { const n = Math.round(l / 0.9); for (const z of parts(-L, L, n)) S.box(0.28, H - 0.55, z, 0.5, 0.34, 0.2, 0xe6dcc2, 0, 'kt'); }
+    if (l < 3) return;
+    if (i === 3) { // the middle of the front
+      for (const f of [0, 1, 2]) { for (const s of [1, -1]) set(S, s * 5.6, 2, f); if (f) set(S, 0, 3, f); }
+      for (const z of [-1.95, 0, 1.95]) { win3(S, z); } S.box(0.3, 6.75, 0, 0.7, 0.3, 7.6, CR, CUT, 'k'); S.box(0.24, 7.0, 0, 0.5, 0.24, 7.2, CR, CUT, 'k'); q.board(5.6, 0.42, (c, W, h) => { c.fillStyle = '#e4d8ba'; c.fillRect(0, 0, W, h); write(c, 'NORTH DIVISION HIGH SCHOOL', W / 2, h / 2, W * 0.96, h * 0.72, '#6a5a40', { weight: 700 }); }, 0.2, 6.35, 0, { on: true });
+      for (let j = 0; j < 4; j++) S.box(0.5 + j * 0.3, 0.5 - j * 0.17, 0, 1, 0.4, 6.4, FT, CUT, 'kb'); q.bump(0, 1, -3.2, 3.2, -0.4, 0.68);
+      S.box(0.3, H + 0.5, 0, 0.7, 1, 9, ME, 0, 'b'); S.box(0.36, H + 1.02, 0, 0.9, 0.16, 9.4, 0xe6dcc2); S.quad([0.72, H + 1.1, 3.4], [0.72, H + 1.1, -3.4], [0.72, H + 2.3, 0], [0.72, H + 2.3, 0], ME, 0, true); S.disc(0.74, H + 1.55, 0, 0.42, 12, 0xe6dcc2); S.box(0.4, H + 2.45, 0, 0.5, 0.4, 0.6, 0xe6dcc2);
+    } else { const groups = l < 13 ? [2, 3] : l < 26 ? [3, 2, 2, 3] : [3, 2, 3, 2, 3, 2, 3], total = groups.reduce((s, m) => s + m * 1.5, 0), gap = (l - total) / (groups.length + 1); let z = L - gap; for (const m of groups) { for (const f of [0, 1, 2]) set(S, z - m * 0.75, m, f); strip(S, z - m * 0.75, 0.35, m * 1.1, 0.95, m, { frame: 0xe9e6da }); z -= m * 1.5 + gap; } }
+    function win3(T: Shape, z: number) { sheet(T, z - 0.75, z + 0.75, 0.75, 4.4, 0x2c3338, 0, 0.03); strip(T, z, 0.8, 1.3, 2.7, 2, { frame: 0xe9e6da, lit: 1, x: 0.04 }); const N = 8; for (let j = 0; j < N; j++) { const a = (Math.PI * j) / N, b = (Math.PI * (j + 1)) / N, P = (t: number, r: number, x: number) => [x, 4.4 + Math.sin(t) * r, z + Math.cos(t) * r]; T.quad([0.04, 4.4, z], [0.04, 4.4, z], P(b, 0.78, 0.04), P(a, 0.78, 0.04), 0x44606c, M.WINDOW); T.quad(P(a, 0.78, 0.2), P(a, 1.22, 0.2), P(b, 1.22, 0.2), P(b, 0.78, 0.2), j % 2 ? CR : 0xd6c9a8, CUT); T.quad(P(a, 1.22, 0.2), P(a, 1.22, 0), P(b, 1.22, 0), P(b, 1.22, 0.2), CR, CUT); } for (const s of [1, -1]) T.box(0.12, 2.55, z + s * 0.97, 0.3, 3.7, 0.4, CR, CUT, 'kb'); }
+  });
+  // Sign on two posts in the corner of the yard, and the iron fence along Wendell Street with its gate at the doors.
+  const s = k.at(1314.5, 2061.5, -Q), D = s.draw; for (const z of [-1.1, 1.1]) D.box(0, 1.6, z, 0.16, 3.4, 0.16, 0x33383c); D.box(0, 2.7, 0, 0.3, 1.5, 2.8, 0x33383c); s.bump(-0.2, 0.2, -1.4, 1.4, -0.3, 3.4); for (const a of [0, Math.PI]) s.board(2.6, 1.3, (c, W, h) => { box(c, 0, 0, W, h, '#f2efe4'); box(c, 0, 0, W, h * 0.34, '#8c2f33'); write(c, 'SALAZAR SCHOOL', W / 2, h * 0.17, W * 0.9, h * 0.2, '#ffffff', { weight: 700 }); write(c, 'WELCOME', W / 2, h * 0.56, W * 0.6, h * 0.18, '#2b2b2b', { weight: 700 }); write(c, 'BIENVENIDOS', W / 2, h * 0.8, W * 0.7, h * 0.16, '#2b2b2b', { weight: 700 }); }, a ? -0.17 : 0.17, 2.7, 0, { a, key: 'slz' });
+}
