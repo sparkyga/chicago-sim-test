@@ -131,7 +131,7 @@ export class Batting {
     this.act.title = r.title; this.act.game = r.id;
     this.drop(); V.boards.show(r.view()); this.field(mode); this.crew.reset(); this.words.clear();
     if (mode === 'practice') V.stands.close(); else V.stands.open(small || g.settings.viewRadius < 400, V.crowd.fans);
-    this.plate.assist = r.assist; this.plate.blind = 0; this.plate.even = r.even; this.plate.speed = V.speed;
+    this.plate.assist = r.assist; this.plate.blind = 0; this.plate.even = r.even; this.plate.speed = V.speed; this.plate.brisk = mode === 'derby';
     if (mode === 'practice') { this.go('ready'); this.wait = fresh ? 1.2 : 0.7; if (!fresh) this.eye.cut(); } else { this.go('title'); this.eye.cut(); this.headline(1, r.title, r.under, 0.12, 3); }
     V.begin?.(mode, this.white);
     // Once through the numbers now, so that the first hit does not have to wait for them.
