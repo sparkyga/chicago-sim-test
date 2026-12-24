@@ -1,1 +1,1 @@
-{"title": "Nothing Biting", "seconds": 166, "line": "Waiting is most of it", "where": {"lake": 1.0, "park": 0.7, "river": 0.6, "water": 0.6}, "doing": {"fish": 1.0}}
+{"title": "Nothing Biting", "seconds": 166, "line": "Waiting is most of it", "where": {"lake": 1.0, "park": 0.7, "river": 0.6, "water": 0.6}, "hour": {"day": 1.0, "gold": 1.0, "dawn": 0.6, "night": 0.6, "late": 0.5}, "doing": {"fish": 1.0}}

@@ -64,8 +64,10 @@ for x in (LOW2, LOW3):
 # Near: sixteenths. In a dive the ground comes up: the same figure twice as fast, and twice as fast again.
 near = t.part("near", "guitar", level=-1.5, mute=.55, hall=-10, echo=-12, pan=0.1, spread=0.5, loose=5, fx=OPEN + [ducks(0.15)])
 RIFF = UP.slow(.25) + DOWN.slow(.25)
-for a, b in ((0, LOW1), *LOW):
-    near.play(a, RIFF * (b - a), v=.62, up=-12, long=.85)
+CLIMB, TOP, OVER = HIGHER.slow(.25) + BACK.slow(.25), PEAK.cut(0, 16).slow(.25), PEAK.cut(16, 32).slow(.25)
+for a, some in ((0, (RIFF,)), (LOW1, (RIFF, RIFF, RIFF, CLIMB)), (LOW2, (RIFF, RIFF, CLIMB, RIFF, TOP, OVER)), (LOW3, (CLIMB, RIFF, TOP, OVER))):  # it goes where the strings go, four times as fast
+    for i, r in enumerate(some):
+        near.play(a + 4 * i, r * int(16 / r.long), v=.62, up=-12, long=.85)
 for d in (DIVE1, DIVE2):
     near.play(d, UP, v=.5, up=-12).play(d + 2, UP.slow(.5), v=.58, up=-12).play(d + 3, RIFF, v=(.62, .74), up=-12)
 for u in (UP1, UP2):
