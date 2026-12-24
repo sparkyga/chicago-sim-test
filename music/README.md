@@ -17,7 +17,7 @@ About 40 to 60 seconds; parts that did not change are not played again. `music/e
 3. **Chords and form first**, then the lead, then the bass, then what lies between. `python music/check.py` reads all scores in a few seconds without playing them: mend rubs, low intervals and strangers there.
 4. **Render**, read the checks, look at the picture, write down three things that a strict teacher would say, change them. At least three rounds. `--only felt pad` plays parts by themselves.
    Then ask the ear for every ten seconds (`ear.py --long`) and look at what falls behind.
-5. Commit the score, the MP3 and the JSON together. Each track has its own three files, so composers never touch the same one.
+5. Commit the score, the MP3 and the JSON together. All songs together may take 72 MB; `t.quality = 6` in a score makes its MP3 about an eighth smaller than the usual 5. Each track has its own three files, so composers never touch the same one.
 
 ```python
 """Name. One or two sentences: where, when, what happens."""
@@ -80,7 +80,7 @@ Name two or three things at most. A track that wants dawn, fog, the lake and a f
 - No drums, or a brush and a tick. Tracks with a beat are for races, games and riding, and are `kind="groove"`. What the trailer does against its plucked tune (0): kick +4, bass and piano +2.5, clap -1, electric piano -2, pad -3.5, congas -5, hats -7.5.
 - Loudness: -20 LUFS for calm tracks, about -18 for a light groove, -16 for races. The game sets it beside footsteps and traffic: what is quieter than 12 LU below the rest is lost in a street.
 - Two to four minutes. No loops: bars that come back should come back changed.
-- No melody, title or progression that belongs to somebody. No voice that says words.
+- No melody, title or progression that belongs to somebody. No voice that says words. Let somebody who did not write a tune compare it with known ones, in steps of the scale and in other meters: the first 33 songs had about twenty places that were too close, and none of the composers had noticed.
 
 ## What the checks mean
 
