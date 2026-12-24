@@ -94,8 +94,8 @@ export class Kit extends Builder {
 
   /** Draw something that needs no shadow of its own: thin things, and tops, since only faces turned away from the light throw one. */
   fine(f: () => void) { if (this.inFine) { f(); return; } const a = this.draw.idx.n; this.inFine = true; f(); this.inFine = false; this.soft.push([a, this.draw.idx.n]); }
-  private inFine = false;
-  private soft: [number, number][] = [];
+  protected inFine = false;
+  protected soft: [number, number][] = [];
 
   /** Shadow passes draw only the first part of the triangles, so the fine ones go last. */
   override group(...extra: THREE.Object3D[]) {
@@ -112,6 +112,9 @@ export class Kit extends Builder {
     m.onAfterShadow = () => { m.geometry.setDrawRange(0, Infinity); };
     return g;
   }
+
+  /** After `group`: something that leaves out small parts when seen from `d` metres away, or null. */
+  lod(): ((d: number) => void) | null { return null; }
 
   /** Remember the open side of a floor. It gets a railing in `guard()` unless a stair arrives there. */
   edge(ax: number, ay: number, az: number, bx: number, by: number, bz: number) { if (Math.hypot(bx - ax, bz - az) > 0.12) this.edges.push([[ax, ay, az], [bx, by, bz]]); }

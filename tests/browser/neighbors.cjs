@@ -10,7 +10,7 @@ const { open, suite } = require('./lib.cjs');
     window.who = (id) => g.locals.list.find((l) => l.id === id);
     window.spoken = () => [...document.querySelectorAll('.notes .speech'), ...sim.hud.waiting.map((w) => w.n).filter((e) => e.classList.contains('speech'))].pop()?.textContent ?? '';
     /** Talk once: press E next to them and wait until they are done. */
-    window.talk = () => { sim.advance(4, 1 / 30); const l = g.prompts.current?.label ?? ''; const xp = sim.store.data.xp; tap('KeyE'); return { l, xp: sim.store.data.xp - xp }; };
+    window.talk = () => { sim.advance(4, 1 / 30); sim.hud.waiting.length = 0; /* real time is too short here to show it all, and a tenth message in the queue is dropped */ const l = g.prompts.current?.label ?? ''; const xp = sim.store.data.xp; tap('KeyE'); return { l, xp: sim.store.data.xp - xp }; };
   });
   const ids = ['lorna', 'walt', 'bruno', 'paula', 'nadia'], front = { lorna: [-1.7, 0.4], walt: [-1.75, 0.6], bruno: [1.7, 0.3], paula: [-1.7, -0.5], nadia: [1.1, -1.3] };
 

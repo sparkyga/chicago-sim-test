@@ -1,0 +1,5 @@
+/* Ballhawk: the figure stands low in the picture and the eyes are on the top of the wall, so that is where the radio is heard. */
+.hawking:not(.is-touch) .mid { left: 0; right: 0; margin: 0 auto; transform: none; } /* or a fixed place would be counted from the column */
+.hawking .notes { position: fixed; left: 50%; top: 84px; transform: translateX(-50%); width: max-content; max-width: min(560px, 92vw); }
+@media (orientation: portrait) { .hawking.is-touch .notes { top: calc(150px + env(safe-area-inset-top)); max-width: calc(100vw - 28px); } }
+@media (orientation: landscape) and (max-height: 480px) { .hawking.is-touch .notes { top: calc(12px + env(safe-area-inset-top)); max-width: 46vw; } }

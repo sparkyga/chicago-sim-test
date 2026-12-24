@@ -93,8 +93,8 @@ const look = () => (material ??= lambert({
         float d = vnoise(q * vec2(0.075, 0.30)) * 0.58 + vnoise(q * vec2(0.31, 1.15) + 7.0) * 0.30 + vnoise(q * vec2(1.3, 3.1) + 3.0) * 0.12, t = mix(0.60, 0.34, uSnow);
         snow = smoothstep(t, t + 0.09, d);
         float foot = 0.0, wet = 0.0;
-        for (int i = 0; i < ${SPOTS}; i++) { vec4 s = uSwept[i]; if (s.z <= 0.0) continue; float o = distance(w, s.xy) + 0.35 * (b - 0.5); snow *= smoothstep(s.z * 0.78, s.z * 1.02, o); foot = max(foot, smoothstep(s.z * 0.80, s.z * 0.98, o) * smoothstep(s.z * 1.38, s.z * 1.08, o)); if (s.w > 0.0) wet = max(wet, smoothstep(s.w * 3.4, s.w * 1.2, distance(w, s.xy))); }
-        snow = max(snow, foot); // what was swept away lies around it
+        for (int i = 0; i < ${SPOTS}; i++) { vec4 s = uSwept[i]; if (s.z <= 0.0) continue; float o0 = distance(w, s.xy), lump = vnoise(w * 2.6 + 31.0), o = o0 + 0.35 * (b - 0.5) + 0.42 * (lump - 0.5); snow *= smoothstep(s.z * 0.78, s.z * 1.02, o); float side = smoothstep(-0.25, 0.75, dot(w - s.xy, vec2(0.83, 0.56)) / max(o0, 0.05) + 1.3 * (vnoise(w * 0.9 + 5.0) - 0.5)); foot = max(foot, smoothstep(s.z * 0.80, s.z * 0.98, o) * smoothstep(s.z * (1.12 + 0.34 * side), s.z * 1.04, o) * side * smoothstep(0.18, 0.46, lump + 0.35 * side)); if (s.w > 0.0) wet = max(wet, smoothstep(s.w * 3.4, s.w * 1.2, distance(w, s.xy))); }
+        snow = max(snow, foot); // what was shoveled away lies on one side, in lumps
         c = mix(c, vec3(0.30, 0.38, 0.42), 0.5 * wet);
         bare = 1.0 - snow;
         c = mix(c, vec3(0.80, 0.85, 0.92) * (0.88 + 0.12 * smoothstep(t, t + 0.35, d) + 0.05 * (fine - 0.5)), snow * 0.96);
@@ -159,11 +159,13 @@ function clearOff(g: Game, s: Sheet, forms: boolean) {
   if (v && on(v.x, v.z, v.y)) {
     const wet = v.def.kind === 'water';
     if (forms === wet) { // a boat in the freezing slip, or a bike on the melting one
-      let to: [number, number, number, number] | null = null;
-      for (let r = 4; r < 80 && !to; r += 2) for (let i = 0; i < 24 && !to; i++) {
+      // A boat gets a place with a free way ahead of its bow, so that full throttle leads somewhere. Docks lie low between: it has to fit all along.
+      const CLEAR = 16, way = (x: number, z: number, yaw: number) => { let d = 2; for (; d < CLEAR; d += 2) { const a = x - Math.sin(yaw) * d, b = z - Math.cos(yaw) * d; if (!W.surface(a, b).water || inRing(s.ring, a - Math.sin(yaw) * 3, b - Math.cos(yaw) * 3) || v.fits(a, b, yaw) === null) break; } return d; };
+      let to: [number, number, number, number] | null = null, far = 0;
+      for (let r = 4; r < 80 && far < (wet ? CLEAR : 1); r += 2) for (let i = 0; i < 24 && far < (wet ? CLEAR : 1); i++) {
         const x = v.x + Math.cos(i * 0.2618) * r, z = v.z + Math.sin(i * 0.2618) * r;
         if (inRing(s.ring, x, z) || W.surface(x, z).cls === C.PIER || (forms && [0, 1, 2, 3, 4, 5].some((k) => inRing(s.ring, x + Math.cos(k) * 3.5, z + Math.sin(k) * 3.5)))) continue;
-        for (const t of [0, 0.8, 1.6, 2.4]) { const h = v.fits(x, z, v.yaw + t); if (h !== null) { to = [x, h, z, v.yaw + t]; break; } }
+        for (let t = 0; t < 6.2 && far < (wet ? CLEAR : 1); t += 0.785) { const h = v.fits(x, z, v.yaw + t); if (h === null) continue; const n = wet ? way(x, z, v.yaw + t) : 1; if (n > far) { to = [x, h, z, v.yaw + t]; far = n; } }
       }
       if (to) { v.place(...to); if (G.riding) { P.x = v.x; P.y = v.y; P.z = v.z; P.yaw = v.yaw; } } else { if (G.riding) G.leave(true); G.retire(true); }
       if (G.riding) { g.rig.cut(); return; }

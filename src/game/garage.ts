@@ -11,6 +11,7 @@ import type { World } from '../world/world';
 import type { Avatar } from './avatar';
 import { helm, steer } from './helm';
 import { Pilot, type Steering } from './pilot';
+import { Flair } from './ride/flair';
 import { Tread } from './tread';
 import { byId, IDLE, Vehicle, type Def, type Drive } from './vehicles';
 import { Wash } from './wash';
@@ -42,11 +43,13 @@ export class Garage {
   private lampOn = false;
   private spray = 0;
   private wash: Wash;
+  /** Dust, tracks, smoke. */
+  readonly flair: Flair;
   readonly tread: Tread;
   /** Flies the seaplane. */
   readonly pilot: Pilot;
 
-  constructor(private world: World, private scene: THREE.Object3D, private player: Player, private avatar: Avatar, private fx: Fx, private hooks: Hooks) { this.wash = new Wash(scene, world, fx); this.tread = new Tread(world, fx, scene, () => hooks.indoors()); this.pilot = new Pilot(world, scene, fx, hooks.say); }
+  constructor(private world: World, private scene: THREE.Object3D, private player: Player, private avatar: Avatar, private fx: Fx, private hooks: Hooks) { this.wash = new Wash(scene, world, fx); this.flair = new Flair(scene, world, fx); this.tread = new Tread(world, fx, scene, () => hooks.indoors()); this.pilot = new Pilot(world, scene, fx, hooks.say); }
 
   get def(): Def | null { return this.riding ? this.current!.def : null; }
   /** Wearing the jetpack but standing on something. */
@@ -80,7 +83,7 @@ export class Garage {
     const swap = this.flying && air, spot = swap ? this.midair(d, x, y, z, P.yaw) : d.kind === 'water' ? this.findWater(d, x, z) : d.kind === 'plane' ? this.findWater(d, x, z, 90, 240, 110) : this.findSpot(d, x, y, z, P.yaw);
     if (!spot) return no(d.kind === 'water' ? 'No open water close by. Try the lake, a harbor or a lagoon.' : d.kind === 'plane' ? 'It needs a stretch of open water. The lake has plenty.' : this.world.surface(x, z).water ? 'Get to shore first' : `No room for the ${d.name.toLowerCase()} here`);
     this.retire();
-    this.take(new Vehicle(d, this.world), spot[0], swap ? y : spot[1], spot[2], spot[3]);
+    this.take(new Vehicle(d, this.world), spot[0], swap ? y : spot[1], spot[2], spot[3], swap);
     if (swap) { this.current!.grounded = false; this.current!.flight?.launch(Math.max(36, Math.min(60, Math.hypot(P.vx, P.vz)))); }
     this.scene.add(this.current!.model.root);
     P.yaw = spot[3];
@@ -89,13 +92,13 @@ export class Garage {
 
   private isAloft(x: number, y: number, z: number) { return y - this.world.floor(x, z, y + 0.3).y > 0.8; }
 
-  private take(v: Vehicle, x: number, y: number, z: number, yaw: number) {
+  private take(v: Vehicle, x: number, y: number, z: number, yaw: number, aloft = false) {
     this.current = v;
     this.riding = true;
+    v.aloft = aloft;
     v.place(x, y, z, yaw);
     v.live = true;
-    audio.play('pop');
-    this.fx.burst(x, y + 0.3, z, 10, 2.2, { color: 0xffffff, alpha: 0.5, life: 0.5, size: 0.3, grow: 0.8, fall: 0, up: 1.2 });
+    this.flair.arrive(v, aloft);
   }
 
   /** Put the player on a vehicle at an exact spot, whether it is unlocked or not: a race lends it. */
@@ -199,7 +202,7 @@ export class Garage {
     };
     let water: [number, number, number] | null = null;
     const seat = d.seat?.hip[0] ?? d.eye[0], side = d.r + RADIUS + 0.25, end = Math.max(...d.off) + d.r + 0.6;
-    const spots: [number, number][] = [[seat, -side], [seat, side], [0, -side], [0, side], [-end, 0], [end, 0], [-end, -side], [-end, side], [end, -side], [end, side]];
+    const spots: [number, number][] = [...(d.door ? [[d.door[0], d.door[1] * side] as [number, number]] : []), [seat, -side], [seat, side], [0, -side], [0, side], [-end, 0], [end, 0], [-end, -side], [-end, side], [end, -side], [end, side]];
     if (wet) for (let r = 1; r < 4; r++) for (let i = 0; i < 16; i++) spots.push([Math.cos(i * 0.3927) * (end + r), Math.sin(i * 0.3927) * (side + r)]);
     for (const [f, s] of spots) {
       const [x, z] = v.forward(f, s), q = free(x, z);
@@ -267,6 +270,7 @@ export class Garage {
       } else this.drive(dt, input, v);
     }
     this.wash.update(dt, this.riding ? this.current : null);
+    this.flair.update(dt, this.current, this.riding);
     this.light();
     this.sounds();
   }
@@ -280,7 +284,7 @@ export class Garage {
     if (P.autoRun) fwd = 1;
     const side = -right + (aim ? 0 : (input.held('ArrowLeft') ? 1 : 0) - (input.held('ArrowRight') ? 1 : 0));
     if (aim) P.yaw += ((input.held('ArrowLeft') ? 1 : 0) - (input.held('ArrowRight') ? 1 : 0)) * 1.9 * dt;
-    if (input.active && input.hit('KeyH')) audio.play(d.horn);
+    if (input.active && input.hit('KeyH')) { audio.play(d.horn); v.feel.horn = 0; }
     if (d.kind === 'pack' && v.grounded) {
       // Walking with the pack on. Space takes off.
       v.x = P.x; v.y = P.y; v.z = P.z; v.vx = P.vx; v.vz = P.vz;

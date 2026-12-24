@@ -1,3 +1,4 @@
+import { C } from './classes';
 import { inRing } from './collision';
 import { loadPack } from './format';
 import { HeightGrid, buildGround } from './build/ground';
@@ -9,7 +10,7 @@ import { grow } from './build/grow';
 import { buildDecks } from './decks';
 import { flush, land } from './landings';
 
-/** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors, 64 everything on a wall. */
+/** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors, 64 everything on a wall; 128 makes lawn of bare earth. */
 export interface Clearing { ring: Float32Array; what: number }
 export interface NearJob { id: number; type: 'near'; url: string; size: number; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][]; /** Corrected rails: points in chunk metres with height, 1 where raised, and the way to move them. */ grade?: { path: number[][]; under: number }[]; /** Benches to turn: x, z, yaw. */ face?: number[][]; /** Ends of bridges to put right, in chunk metres. */ land?: number[][] }
 export interface FarJob { id: number; type: 'far'; url: string }
@@ -46,6 +47,14 @@ function clear(a: Record<string, any>, rings: Clearing[], size: number) {
     }
     if (at(8, x / n, z / n)) a.bflag[b] |= 4;
   }
+}
+
+/** Lawn instead of bare earth: the triangles, and the raster that footsteps and other modules read. */
+function sow(a: Record<string, any>, rings: Clearing[], size: number) {
+  const R = rings.filter((c) => c.what & 128), hit = (x: number, z: number) => R.some((c) => inRing(c.ring, x, z)), q = size / 65535, n = Math.round(Math.sqrt(a.cls?.length ?? 0)), u = size / n;
+  if (!R.length) return;
+  for (let i = 0; i < a.gk.length; i++) if (a.gk[i] === C.DIRT && hit(a.gxy[i * 2] * q, a.gxy[i * 2 + 1] * q)) a.gk[i] = C.LAWN;
+  for (let i = 0; i < n * n; i++) if (a.cls[i] === C.DIRT && hit(((i % n) + 0.5) * u, (Math.floor(i / n) + 0.5) * u)) a.cls[i] = C.LAWN;
 }
 
 /** Drop platforms, footbridges and raised stairs, with their edges and railings. */
@@ -95,7 +104,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
     const p = await loadPack(j.url, j.type === 'near' ? 1 : 4), a = p.a;
     let res: Record<string, unknown>;
     if (j.type === 'near') {
-      if (j.clear?.length) { clear(a, j.clear, j.size); clearDecks(a, j.clear, j.size); }
+      if (j.clear?.length) { clear(a, j.clear, j.size); clearDecks(a, j.clear, j.size); sow(a, j.clear, j.size); }
       if (j.cut?.length) cutDown(a, j.cut, j.size);
       if (j.grade?.length) regrade(a, j.grade, j.size);
       // Benches that somebody has turned: x, z, and where one looks who sits there.

@@ -30,7 +30,7 @@ export async function grow(p: Pack, j: NearJob, H: HeightGrid, ground: GroundGeo
   const [, u, v] = /(\d+)_(\d+)\.bin/.exec(j.url) ?? [], map = await greensFrom(j.url.replace(/c\/[^/]*$/, 'green.bin')), size = j.size, plan = withHouses(p, size);
   if (!map) return { cover: plan && buildCover(plan, trees, size), drift: buildDrift(p, size, H, ground, []), sprigs: null, yards: { geo: null, segs: new Float32Array(0) } };
   const x0 = map.m.x0 + Number(u) * size, z0 = map.m.z0 + Number(v) * size, G = greensOf(map.a, size, x0, z0);
-  // Places that only leave out platforms or parked cars do not mind a garden.
+  // Places that only leave out platforms or parked cars do not mind a garden. Lawn laid over bare earth is common ground: no yards, no fences.
   const free = (j.clear ?? []).filter((c: Clearing) => c.what & ~20), laid = new Laid(ground, p.a.gi?.length ?? 0, H), yards = buildYards(p, plan, size, laid, trees, posts, steps, free, G, x0, z0);
   const cover = plan && buildCover(plan, trees, size, yards.beds), drift = buildDrift(p, size, H, ground, yards.walks);
   return { cover, drift, sprigs: buildSprigs(p, plan, size, laid, cover, yards.walks, free, G, yards.sown, x0, z0), yards: { geo: yards.geo, segs: new Float32Array(yards.segs) } };

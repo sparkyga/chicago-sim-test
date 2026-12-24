@@ -21,6 +21,7 @@ export const M = {
   /** Bright at any hour. */ LIT: 12,
   /** Gloss paint that small lamps light up at night. */ SHOW: 15,
   /** Amber warning lamp that blinks. */ FLASH: 14,
+  /** Bronze, copper, gold: what is mirrored in it takes its colour. */ METAL: 16,
   BRICK: 20, STONE: 21, BOARDS: 22, CONCRETE: 23, TILE: 24,
   /** Follows the season. */ IVY: 25,
   FABRIC: 26,
@@ -31,6 +32,8 @@ export const M = {
   /** Rock-faced stone blocks in courses. */ HEWN: 38,
   /** Sheet metal with rows of square holes. */ PUNCHED: 39,
   /** Milky sheet over somebody's head: the day shines through. */ MILKY: 40,
+  /** Square wire mesh, see-through like CHAINLINK. */ MESH: 41,
+  /** Boards along z where BOARDS run along x. */ PLANKS: 42,
 } as const;
 
 export function solid(S: Shape, both = false) {

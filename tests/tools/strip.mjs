@@ -8,8 +8,10 @@
 //   clip:walk               a recorded movement (src/anim/clips.ts)
 //   seat:bike               the rider of a vehicle (src/game/vehicles.ts)
 //   scene:bat               a moment from the game with the player in it, or scene:lorna, somebody who lives there: names in tests/sim/scenes.mjs
+//   ride:bike:start         a moment of a ride, with the vehicle: names in tests/sim/riding.mjs
 //   pose:{ hip: ... }       a Pose, or a function of the time that gives one: "pose:(t) => ({ ...stand(), lean: 0.1 * t })"
-//   body:code               code that turns the bones of a Body (src/anim/rig.ts); runs every frame with b, t, dt, B, rig, X
+//   body:code               code that turns the bones of a Body (src/anim/rig.ts); runs every frame with b, t, dt, B, rig, X. The module of --with may export
+//                           title(code), length(code) and things(b, code, t): objects in the frame of the figure, such as what the hands hold
 //   move:THROW              a move made of key poses (src/anim/keys.ts) that the module given with --with exports, with whatever is in the hand; --from and --to count from its first key
 //   js:code                 code that runs every frame with A (an Avatar), t, dt, X
 //   game:setup;;each        the whole game without drawing: `setup` runs once and gets s from tests/sim/boot.mjs, `each` before every frame gets t, dt, s
@@ -21,7 +23,7 @@
 //   --focus wristR --zoom 4     close up: hips, head, neck, shoulderR, elbowR, wristR, hipR, kneeR, ankleR, toeR
 //   --go                    the figure moves along the ground instead of the ground under it       --curves knee,elbow,hip,...  angles below ("all" for all)
 //   --near 1.2              in the game: also what is within that many metres, such as the bench, the wheel, the club
-//   --look '{"top":"hoodie"}'   clothes of the player     --with file.ts  a module of yours, given to the code as X     --cols 2  rows side by side     --numbers  prints the angles
+//   --look '{"top":"hoodie"}'   clothes of the player     --with file.ts  a module of yours, given to the code as X (it may export things(), title(code), length(code))     --cols 2  rows side by side     --numbers  prints the angles
 // What is under the floor is magenta. The marks on the ground move with it, 25 cm apart: a foot that carries weight keeps its mark.
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';

@@ -23,7 +23,7 @@ await s.put(222, -168.7);
   s.tap('KeyE'); s.run(0.3);
 }
 // Fishing.
-await s.put(1893, 214, -1.57); s.run(2.5);
+await s.put(1893.9, 214.5, -2.75); s.run(2.5); // at the edge: fishing is offered within 2.2 m of the water
 const offered = game.prompts.current?.label; s.tap('KeyE'); s.run(1);
 I.set('Space', true); s.run(0.5); I.cancel('Space'); s.run(0.2);
 const keys = () => game.act?.keys.map((k) => k.label).join() ?? '', kept = keys();
