@@ -27,6 +27,8 @@ export interface Settings {
   auto: boolean;
   /** Draw at most 30 frames a second, which keeps phones and laptops cool. */
   calm: boolean;
+  /** The ghost in races: one's own best run, a run at gold pace, or none. */
+  raceAgainst: 'best' | 'gold' | 'off';
   /** How much the view goes with the steps, through one's own eyes. */
   sway: 'off' | 'gentle' | 'full';
 }
@@ -52,6 +54,7 @@ export const DEFAULTS: Settings = {
   hints: true,
   auto: true,
   calm: false,
+  raceAgainst: 'best',
   sway: 'gentle',
 };
 

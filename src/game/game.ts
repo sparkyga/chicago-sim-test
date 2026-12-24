@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { audio } from '../core/audio';
 import { key, type Input, type Key } from '../core/input';
-import { worldTime } from '../core/clock';
+import { atHour, worldTime } from '../core/clock';
 import { conditions, type Live } from '../core/live';
 import { Prompts } from '../core/prompts';
 import type { Store } from '../core/save';
@@ -38,6 +38,8 @@ import { Locals } from './locals';
 import { Paper } from './news';
 import { KEYS, Progress } from './progress';
 import { Quests } from './quests';
+import { Races } from './race';
+import { ramp } from './race/bumps';
 import { Sites } from './sites';
 import { Soundtrack } from './soundtrack';
 import { Tutorial } from './tutorial';
@@ -50,6 +52,8 @@ const MPH = 2.23694, FT = 3.28084;
 const PER_KM = { foot: 25, wheels: 10, water: 10, air: 4, rail: 8 };
 
 const VIEW = key('KeyV', 'V', 'View');
+/** Whoever has asked the system for less movement gets a level horizon. */
+const STILL = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Squares for finding a way out on foot, in metres. */
 const GRID = 0.6, cell = (x: number, z: number) => (Math.round(x / GRID) + 8192) * 16384 + Math.round(z / GRID) + 8192;
@@ -73,6 +77,10 @@ export interface Act {
   cancel?: () => void;
   /** Calling a vehicle simply ends it. */
   easy?: boolean;
+  /** Walking and driving go on as usual, and `update` runs after them: a race. */
+  drives?: boolean;
+  /** On phones: the button that goes faster, if there is one. */
+  run?: string;
   /** What the soundtrack should know: a small game, fishing, a race, or `none` for silence. */
   music?: 'none' | 'walk' | 'ride' | 'fish' | 'game' | 'race';
   /** Id of the small game it belongs to: the journal then opens at the games, news about unlocked things waits until it is over, and on a phone the small map and
@@ -102,6 +110,8 @@ export class Game {
   readonly music: Soundtrack;
   /** People who will talk. */
   readonly locals: Locals;
+  /** Courses, records and ghosts. */
+  readonly races: Races;
   /** Who is using a place right now, and what may call for attention. */
   readonly claims: Claims;
   /** Small ads and headlines. */
@@ -160,7 +170,7 @@ export class Game {
   studio: number | null = null;
   /** Neighborhoods and places visited when the quests about them were last looked at. */
   private seen = -1;
-  private landing: { x: number; z: number; yaw: number | null; face: [number, number] | null; along: [number, number] | null; boat: boolean; ride?: string } | null = null;
+  private landing: { x: number; z: number; yaw: number | null; face: [number, number] | null; along: [number, number] | null; boat: boolean; ride?: string; then: (() => void) | null } | null = null;
   private clock = 0;
   private trip = 0;
   private lastAt: [number, number] = [0, 0];
@@ -204,6 +214,7 @@ export class Game {
     this.progress.quiet = () => this.tutorial.running || !!this.act?.game; // news waits until a small game is over
     this.locals = new Locals(this);
     this.finder = new Finder(this);
+    this.races = new Races(this);
     this.claims = new Claims(this);
     this.wheel.onPick = (i) => { this.wheel.close(); this.gesture(i); };
     this.question.onPick = (i) => this.answer(i);
@@ -235,14 +246,14 @@ export class Game {
   get stuck(): string | null { return this.act?.why ?? null; }
 
   /** Teleport. The world freezes behind a veil until the ground there has loaded. */
-  goTo(x: number, z: number, o: { yaw?: number; face?: [number, number]; /** Land on the sidewalk of a street that runs this way. */ along?: [number, number]; /** Bring this vehicle along. */ ride?: string } = {}) {
+  goTo(x: number, z: number, o: { yaw?: number; face?: [number, number]; /** Land on the sidewalk of a street that runs this way. */ along?: [number, number]; /** Bring this vehicle along. */ ride?: string; /** Runs on arrival, instead of getting onto anything. */ then?: () => void } = {}) {
     this.leaveAct();
     if (!this.garage.parkedBy(x, z)) this.garage.forget();
     const P = this.player, W = this.world;
     [P.x, P.z] = W.clampToPlay(x, z);
     P.vx = P.vy = P.vz = 0;
     P.autoRun = false;
-    this.landing = { x: P.x, z: P.z, yaw: o.yaw ?? null, face: o.face ?? null, along: o.along ?? null, boat: false, ride: o.ride };
+    this.landing = { x: P.x, z: P.z, yaw: o.yaw ?? null, face: o.face ?? null, along: o.along ?? null, boat: false, ride: o.ride, then: o.then ?? null };
     this.settled = false;
     this.onVeil(true);
   }
@@ -273,7 +284,7 @@ export class Game {
     this.store.data.at = { x: Math.round(at[0]), z: Math.round(at[1]), yaw: Math.round(yaw * 100) / 100 };
     this.store.touch();
     audio.play('pop');
-    if (wet && W.surface(l.x, l.z).water && W.depth(l.x, l.z, W.surface(l.x, l.z).cls) > 1) this.garage.summon('boat'); else if (l.ride) this.garage.summon(l.ride);
+    if (l.then) l.then(); else if (wet && W.surface(l.x, l.z).water && W.depth(l.x, l.z, W.surface(l.x, l.z).cls) > 1) this.garage.summon('boat'); else if (l.ride) this.garage.summon(l.ride);
     this.onVeil(false);
   }
 
@@ -422,6 +433,7 @@ export class Game {
       for (let i = 0; i < a.n; i++) if (input.hit(`Digit${i + 1}`)) { input.eat(`Digit${i + 1}`); this.answer(i); break; }
       if (this.asking === a && (input.hit('Backspace') || Math.hypot(P.x - a.x, P.z - a.z) > 3)) { input.eat('Backspace'); this.answer(null); }
     }
+    this.races.keys(dt);
     this.emoting(dt, mx0, my0);
     KEYS.forEach(([k], i) => { if (input.hit(k) && !this.act?.keys?.some((q) => q.code === k)) { G.summon(VEHICLES[i].id); this.rig.cut(); } }); // a number that the act wants is not a vehicle
     if (this.tabs()) return;
@@ -439,12 +451,13 @@ export class Game {
       G.leave();
     }
 
-    if (this.act) { this.act.update(dt); audio.loop('wind', 0, 1); } else {
-      G.update(dt, input, this.prompts, Math.hypot(...this.stage.conditions.wind));
+    if (this.act && !this.act.drives) { this.act.update(dt); audio.loop('wind', 0, 1); } else {
+      G.update(dt, input, this.prompts, this.races.on?.course.sea ?? (this.races.on ? 3 : Math.hypot(...this.stage.conditions.wind)));
       if (G.walking) P.update(dt, input);
       this.edge.update(dt);
       if (P.stuck) { P.stuck = false; hud.say(hud.how('Stuck? R takes you to open ground.', 'Stuck? Menu, then Get unstuck.'), 5); }
       G.steps(dt);
+      this.act?.update(dt);
     }
     audio.listen(P.x, P.z);
     this.ambience.update(dt);
@@ -495,9 +508,12 @@ export class Game {
     if ((this.clock -= dt) > 0) return;
     this.clock = 1;
     const d = this.live.data;
-    this.stage.conditions = conditions(worldTime(new Date(), this.settings), this.live.age < 180 ? d.weather : null, d.waves, this.settings);
+    const h = this.races.on?.course.hour, now = new Date();
+    this.stage.conditions = conditions(h === undefined ? worldTime(now, this.settings) : atHour(worldTime(now, this.settings), h), this.live.age < 180 ? d.weather : null, d.waves, this.settings);
   }
 
+  /** Look at the time and the weather now, not within the next second. */
+  relight() { this.clock = 0; }
   /** Another hour or weather from the next frame on: a change of the settings. */
   outdoors(o: Partial<Pick<Settings, 'time' | 'weather'>>) { Object.assign(this.settings, o); saveSettings(this.settings); this.clock = 0; }
   /** Weather that `later` (news.ts) has set, and what was set before, for N. */
@@ -518,8 +534,8 @@ export class Game {
     if (d < 8) return;
     this.lastAt = [P.x, P.z];
     if (d > 60) return;
-    const k = this.act ? 'rail' : this.garage.walking ? 'foot' : this.garage.flying ? 'air' : this.garage.def!.kind === 'water' ? 'water' : 'wheels', S = this.store.data;
-    if (this.act && this.act.why !== 'You are on a train') return;
+    const rail = this.act && !this.act.drives, k = rail ? 'rail' : this.garage.walking ? 'foot' : this.garage.flying ? 'air' : this.garage.def!.kind === 'water' ? 'water' : 'wheels', S = this.store.data;
+    if (rail && this.act!.why !== 'You are on a train') return;
     S.far[k] = (S.far[k] ?? 0) + d;
     this.trip += (d / 1000) * PER_KM[k];
     if (this.trip >= 5) { const n = Math.floor(this.trip); this.trip -= n; this.progress.gain(n); }
@@ -548,7 +564,7 @@ export class Game {
     A.root.visible = true; R.scale.setScalar(1);
     if (this.studio !== null) A.whole();
     if (this.act && this.studio !== null) { R.position.set(P.x, P.y, P.z); R.rotation.set(0, P.yaw + Math.PI / 2, 0); A.update(dt, 'stand', 0); return; } // to change clothes one stands up
-    if (this.act) { if (this.act.pose) this.act.pose(dt); else A.root.visible = false; return; }
+    if (this.act && !this.act.drives) { if (this.act.pose) this.act.pose(dt); else A.root.visible = false; return; }
     if (v && !pack) {
       const seat = v.riderPose();
       A.root.visible = !!seat && v.age > 0.1;
@@ -600,13 +616,15 @@ export class Game {
     return n;
   }
 
+  /** How far the view behind a boat hangs back in a turn, and how much it leans. */
+  private sway = 0; private heel = 0; private hoist = 0;
   private view(dt: number, zoom: boolean) {
     if (this.studio !== null) { this.portrait(); return; }
     const near = this.closer;
     near.k = 0;
     const seen = this.act?.view?.(dt, this.stage.camera);
     if (seen) { if (near.k || this.leant) this.lean(dt); this.hud.dot(false); this.avatar.ghost(seen === 'own' ? 'own' : 'none'); return; }
-    const { player: P, garage: G, rig, stage } = this, v = G.riding ? G.current! : null, pack = v?.def.kind === 'pack', first = this.first;
+    const { player: P, garage: G, rig, stage, world: W } = this, v = G.riding ? G.current! : null, pack = v?.def.kind === 'pack', first = this.first;
     if (v && !pack && v.def.kind !== 'air' && this.still > 1.3 && Math.abs(v.speed) > 2) {
       // Ease the view back behind the vehicle once the mouse has rested.
       let d = (v.yaw + (v.speed < 0 ? Math.PI : 0) - P.yaw) % (Math.PI * 2);
@@ -614,7 +632,7 @@ export class Game {
       const k = 1 - Math.exp(-2.2 * dt);
       P.yaw += d * k; P.pitch += ((first ? -0.05 : -0.17) - P.pitch) * k * 0.6;
     }
-    const fast = Math.min(1, Math.hypot(P.vx, P.vz) / 45) * (v ? 14 : 4), want = zoom ? 24 - this.settings.fov : fast;
+    const fast = Math.min(1, Math.hypot(P.vx, P.vz) / 45) * (v ? 14 : 4) + (v?.hull ? v.hull.whip * 5 : 0), want = zoom ? 24 - this.settings.fov : fast;
     if (first && near.k && !zoom) this.lean(dt); else if (this.leant = false, Math.abs(stage.zoom - want) > 0.05) { stage.zoom += (want - stage.zoom) * (1 - Math.exp(-9 * dt)); stage.lens(); }
     this.avatar.ghost(first ? (v && !pack || this.own ? 'own' : 'all') : rig.dist && rig.dist < 0.9 ? 'all' : 'none');
     this.hud.dot(first || (pack && !v!.grounded) || zoom);
@@ -635,6 +653,12 @@ export class Game {
         const s = this.swaying(dt), t = Math.min(1, Math.max(0, (-P.pitch - 0.3) / 1.1)), d = this.own ? t * t * (3 - 2 * t) : 0, sin = Math.sin(P.yaw), cos = Math.cos(P.yaw);
         rig.first(P.x - sin * 0.1 * d + cos * s.x, P.eyeY - 0.05 * d + s.y, P.z - cos * 0.1 * d - sin * s.x, P.yaw, P.pitch);
       }
+    } else if (v?.hull) {
+      // Steadier than the hull and farther back with speed. It comes round a moment after the boat and leans a little with it, so that one sees the boat turn and not the world.
+      const H = v.hull, k = 1 - Math.exp(-6 * dt), D = v.def;
+      this.sway += (Math.max(-0.2, Math.min(0.2, H.w * 0.15)) - this.sway) * k; this.heel += ((STILL ? 0 : -v.roll * 0.09) - this.heel) * k;
+      rig.third(dt, v.x, v.y * 0.4 + W.surface(v.x, v.z).y * 0.6 + D.cam[1], v.z, P.yaw - this.sway, P.pitch, D.cam[0] * (0.92 + 0.3 * Math.min(1.1, Math.abs(v.speed) / D.fast)), 0, this.heel);
+      if (H.over) { const c = stage.camera.position, up = W.surface(c.x, c.z).y + ramp(H.over, c.x, c.z)[0] + 1.1 - c.y; this.hoist = Math.max(up, this.hoist * Math.exp(-3 * dt), 0); c.y += this.hoist; } // over a ramp, not through it
     } else if (v && !pack) rig.third(dt, v.x, v.y + v.def.cam[1], v.z, P.yaw, P.pitch, v.def.cam[0]);
     else rig.third(dt, P.x, P.eyeY - EYE + 1.55, P.z, P.yaw, P.pitch, pack ? 4.8 : 3.4, 0.32);
   }
@@ -678,10 +702,10 @@ export class Game {
   private status() {
     const { garage: G, player: P, hud, act } = this, v = G.riding && !act ? G.current! : null;
     if (!!act?.game !== this.playing) { this.playing = !!act?.game; document.body.classList.toggle('playing', this.playing); hud.hold(this.playing); if (!this.playing) this.progress.check(); }
-    if (act) { hud.setRide(act.title || act.keys ? { name: act.title ?? '', note: act.note, keys: act.keys ?? [] } : null); this.onKeys(act.keys ?? [], ''); return; }
+    if (act) { hud.setRide(act.title || act.keys ? { name: act.title ?? '', note: act.note, keys: act.keys ?? [], ...(act.drives ? { speed: Math.hypot(P.vx, P.vz) * MPH } : {}) } : null); this.onKeys(act.keys ?? [], act.run ?? ''); return; }
     if (!v) { hud.setRide(null); this.onKeys(P.swimming ? [VIEW] : [key('Space', 'Space', 'Jump'), VIEW], P.swimming ? '' : 'Run'); return; }
     const d = v.def, air = d.kind === 'air' || d.kind === 'pack', keys: Key[] = [];
-    if (air) keys.push(key('Space', 'Space', 'Up'), key('KeyC', 'C', 'Down')); else if (d.jump) keys.push(key('Space', 'Space', 'Hop')); else if (d.kind === 'ground') keys.push(key('Space', 'Space', 'Brake'));
+    if (air) keys.push(key('Space', 'Space', 'Up'), key('KeyC', 'C', 'Down')); else if (d.jump) keys.push(key('Space', 'Space', 'Hop')); else if (d.kind === 'ground' || d.kind === 'water') keys.push(key('Space', 'Space', d.kind === 'water' ? 'Slide' : 'Brake'));
     keys.push(key(hud.touch ? 'Leave' : 'KeyE', 'E', d.kind === 'pack' ? 'Put away' : 'Get off'), VIEW, key('KeyH', 'H', d.horn === 'bell' ? 'Bell' : d.horn === 'bleat' ? 'Bleat' : 'Horn'));
     hud.setRide({ name: d.name, speed: Math.hypot(P.vx, P.vz) * MPH, altitude: air ? Math.max(0, v.y - this.world.surface(v.x, v.z).y) * FT : null, capped: v.capped, keys });
     this.onKeys(keys, 'Faster');
