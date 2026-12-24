@@ -238,8 +238,8 @@ async function boot() {
     const show = (on: boolean) => { hud.root.classList.toggle('under', on); if (on && menu.tab === 'map') game.mapOpened = true; };
     store.onLost = () => hud.say('This browser does not keep your progress: its storage is full or switched off. A code under Settings, Move to another device, saves it.', 9);
     input.onRefused = () => hud.say('Click to look around', 5);
-    // Losing the mouse, as with Escape, opens the menu. Notices can come late, so look again a moment later.
-    input.onLockChange = (on) => { if (!on) setTimeout(() => { if (!input.locked && started && input.active && !menu.isOpen && !booth.on) menu.open('help'); }, 90); };
+    // Losing the mouse, as with Escape, opens the menu. Notices can come late, so look again a moment later. Whoever plays with a controller has Start for that.
+    input.onLockChange = (on) => { if (!on && !input.padded) setTimeout(() => { if (!input.locked && started && input.active && !menu.isOpen && !booth.on) menu.open('help'); }, 90); };
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.repeat && started && input.active && !menu.isOpen) { e.stopImmediatePropagation(); if (booth.on) booth.close(); else menu.open('help'); } }, true);
     // Turn the avatar in the Look tab.
     let turning = -1, turnX = 0;
