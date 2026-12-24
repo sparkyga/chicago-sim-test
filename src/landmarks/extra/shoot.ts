@@ -1,3 +1,4 @@
+import './extra.css';
 import { audio } from '../../core/audio';
 import { talk, type Voice } from '../../core/murmur';
 import type { Act, Game } from '../../game/game';
@@ -50,7 +51,7 @@ export class Shoot {
       pose: (dt) => { const R = g.avatar.root; R.visible = true; R.position.set(from[0], from[1], from[2]); g.avatar.update(dt, 'stand', 0); },
       cancel: () => this.end(null),
     };
-    frame(true); g.stage.instead = (r, aspect) => { this.picture(r); this.studio.project(r, aspect); };
+    frame(true); document.body.classList.add('filming'); g.stage.instead = (r, aspect) => { this.picture(r); this.studio.project(r, aspect); };
     this.slate();
   }
   private get scene() { return SCENES[ORDER[this.n]]; }
@@ -81,5 +82,5 @@ export class Shoot {
     if (R && !card) { S.aim(R.lens(), R); S.settle(R); } S.take(r);
   }
   private stop(full = false) { const p: Print | null = full ? { v: VERSION, look: this.look, snow: this.snow, takes: this.takes } : null; if (this.g.act === this.act) this.g.act = null; this.end(p); }
-  private end(p: Print | null) { if (this.over) return; this.over = true; frame(false); this.g.stage.instead = null; this.studio.dispose(); void this.at0; this.done(p); }
+  private end(p: Print | null) { if (this.over) return; this.over = true; frame(false); document.body.classList.remove('filming'); this.g.stage.instead = null; this.studio.dispose(); void this.at0; this.done(p); }
 }
