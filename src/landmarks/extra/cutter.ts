@@ -31,7 +31,7 @@ export function cut(p: Print): Cut {
     } else if (take.id === 'house') {
       const d = when('down') ?? reel.t - 5, fits = (reel as HouseReel).fits;
       card(2.0, ['Moving day.'], [], 50);
-      roll(i, 0.4, 2.3, 'wide', { opens: true }); roll(i, 3.4, 5.1); roll(i, 7.9, 9.3); roll(i, 9.3, 10.2, 'star'); roll(i, 10.2, d + 1.35); roll(i, d + 1.35, d + 2.5, 'joiner');
+      roll(i, 0.7, 2.2, 'wide', { opens: true }); roll(i, 3.4, 4.8); roll(i, 8.0, 9.3); roll(i, 9.3, 10.2, 'star'); roll(i, 10.2, d + 1.35); roll(i, d + 1.35, d + 2.5, 'joiner');
       if (fits) { roll(i, d + 2.5, d + 3.25, 'star'); roll(i, d + 3.25, d + 7.1, 'wide', { shuts: true }); card(2.6, ['It fit perfectly.'], [], 48); }
       else { roll(i, d + 2.5, d + 5.6); roll(i, d + 5.6, d + 6.7, 'hole'); roll(i, d + 6.7, d + 8.1, 'star', { shuts: true }); card(2.8, ['Rooms to let.', 'Now with two windows.']); }
     } else if (take.id === 'africa') {
@@ -43,7 +43,7 @@ export function cut(p: Print): Cut {
       card(2.8, scares.length ? ['It had been fed', 'at four.'] : ['The lion is on loan.', 'Due back by five.']);
     }
   });
-  card(4.0, ['The End'], ['made at Byron Street and Western Avenue'], 58);
+  card(3.5, ['The End'], ['made at Byron Street and Western Avenue'], 58);
   // What the pit has to play, and when somebody may laugh.
   const noises: Cut['noises'] = [], jokes: Cut['jokes'] = [];
   for (const s of shots) if (s.take !== undefined) { const a = s.from!, b = a + s.s * PACE; for (const e of seen[s.take].log as Happening[]) if (e[0] >= a && e[0] < b) { const at = s.at + (e[0] - a) / PACE; noises.push([at, e[1], e[2]]); const f = FUN[e[1]]; if (f && !(e[1] === 'down' && !e[2])) jokes.push([at + f[0], f[1]]); else if (f) jokes.push([at + 0.5, 0.95]); } } else if (s.at > 6 && s.s > 1.6 && s.s < 3.5) jokes.push([s.at + 1.2, 0.35]);

@@ -55,7 +55,7 @@ class Dust {
   at(t: number, x: number, y: number, z: number, k = 1) {
     const on = t >= 0 && t < 3.4; this.points.visible = on; if (!on) return; const a = this.pos.array as Float32Array, u = 1 - Math.exp(-t * 2.6);
     for (let i = 0, n = a.length / 3; i < n; i++) { const o = i * 6, f = this.from; a[i * 3] = x + f[o] + f[o + 3] * u * k; a[i * 3 + 1] = y + f[o + 1] + f[o + 4] * u * k; a[i * 3 + 2] = z + f[o + 2] + f[o + 5] * u * k; }
-    this.pos.needsUpdate = true; this.mat.size = (0.8 + 1.5 * u) * k; this.mat.opacity = Math.min(1, t * 12) * Math.max(0, 1 - t / 3.4) ** 1.5 * (k < 1 ? 0.4 : 0.8);
+    this.pos.needsUpdate = true; this.mat.size = (1.0 + 2.1 * u) * k; this.mat.opacity = Math.min(1, t * 12) * Math.max(0, 1 - t / 3.4) ** 1.5 * (k < 1 ? 0.35 : 0.5);
   }
   dispose() { this.points.geometry.dispose(); this.mat.map?.dispose(); this.mat.dispose(); this.points.removeFromParent(); }
 }
@@ -69,7 +69,7 @@ export class Studio {
   private raw: THREE.WebGLRenderTarget; private out: THREE.WebGLRenderTarget;
   private quad: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>; private flat = new THREE.Scene(); private eye = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private show: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>; private last = new THREE.Scene();
-  private words: THREE.CanvasTexture; private written = ''; private dust = [new Dust(46, 6, 5, 11), new Dust(26, 1.3, 0.8, 5)]; private rest: { dispose(): void }[] = [];
+  private words: THREE.CanvasTexture; private written = ''; private dust = [new Dust(120, 6.4, 7.5, 11), new Dust(26, 1.3, 0.8, 5)]; private rest: { dispose(): void }[] = [];
 
   constructor(look: Look) {
     const { scene } = this, g = new THREE.Group(); scene.add(g); scene.background = new THREE.Color(0xdfe6ea); this.cast = new Company(g, look);
@@ -111,7 +111,7 @@ export class Studio {
   /** Dust, by what the reel has written down. */
   settle(reel: Reel | null) {
     const at = (w: string) => { if (!reel) return -1; for (let i = reel.log.length - 1; i >= 0; i--) if (reel.log[i][1] === w && reel.t >= reel.log[i][0]) return reel.t - reel.log[i][0]; return -1; }, S = this.cast.star;
-    this.dust[0].at(at('down'), 1.2, 0, 0, 1); const th = at('thud'); this.dust[1].at(th < 0 ? -1 : th * 1.6, S.x - (reel?.id === 'house' ? -0.6 : 0), 0, S.z, 0.55);
+    this.dust[0].at(at('down'), 0.6, 0, 0, 1); const th = at('thud'); this.dust[1].at(th < 0 ? -1 : th * 1.6, S.x - (reel?.id === 'house' ? -0.6 : 0), 0, S.z, 0.55);
   }
 
   /** Take one picture. The world outside keeps its own light: everything that the shaders share is put back. */
