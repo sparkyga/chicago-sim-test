@@ -34,7 +34,7 @@ q.play(9, image(shore), v=(.38, .50, .30)).play(21, image(near).up(12), v=(.50, 
 
 # The left hand. Two, one and a half, one and a half, two: it goes up and comes back.
 d = t.part("left hand", "piano", level=-7, pedal=True, room=-15, hall=-10, spread=0, pan=0.12, low=28, fx=[width(0.35)])
-HAND = "d2 a2 f3 a2", "e2 b2 g3 b2", "f2 c3 a3 c3", "e2 c3 g3 c3", "g2 d3 b3 d3", "a2 e3 c4 e3", "d2 a2 f3 a2", "d2 a2 d3 a2"
+HAND = "d2 a2 f3 a2", "e2 b2 e3 b2", "f2 c3 f3 c3", "e2 c3 e3 c3", "g2 d3 f3 d3", "a2 e3 g3 e3", "d2 a2 f3 a2", "d2 a2 d3 a2"
 for bar in list(range(16)) + list(range(17, 34)):
     i, v = (bar if bar < 16 else bar - 17 + 4 if bar < 21 else bar - 21) % 8, .44 if bar < 17 else .36 if bar < 21 else .52 if bar < 29 else .40
     for j, ((beat, long), n) in enumerate(zip(((0, 2), (2, 1.5), (3.5, 1.5), (5, 2)), HAND[i].split())):
