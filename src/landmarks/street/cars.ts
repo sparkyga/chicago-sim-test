@@ -1,80 +1,20 @@
 import * as THREE from 'three';
 import { DISPLAY, paint } from '../../game/art';
-import { cabin, CABIN_V, COACH, crew, type Cabin } from '../../render/cabin';
+import { bodies, BODY as LOOKUP, bodyUniform, CABINS, CODE, HUB_Y } from '../../render/bodies';
+import { cabin, CABIN_V, COACH, crew } from '../../render/cabin';
 import { lambert, U } from '../../render/materials';
 import { Shape } from '../../world/build/shape';
 import { BUS, CYCLE, TAXI, type Car } from './traffic';
-import { LEFT, type Net } from './net';
+import type { Net } from './net';
 
 /** Alpha codes of the vertex colours in this file. */
-const PAINT = 255, HEAD = 1, TAIL = 2, GLASS = 5, SIGN = 6, ROUTE = 8, TOP = 10, LOW = 11, SKIN = 12;
-const TYRE = 0x2b2b2d, HUB = 0xa9abad, DARK = 0x1c2429, TRIM = 0x33373a, WHITE = 0xffffff;
+const { PAINT, HEAD, TAIL, LEFT: BLINK_L, RIGHT: BLINK_R, GLASS, SIGN } = CODE, ROUTE = 8, TOP = 10, LOW = 11, SKIN = 12, INSIDE = 13;
+const TYRE = 0x2b2b2d, DARK = 0x1c2429, WHITE = 0xffffff;
 /** Height of a row in the picture of the bus signs, in pixels, and the routes in the order of the rows. */
 const ROW = 72;
-const ROUTES: [number, string][] = [[8, 'Halsted'], [9, 'Ashland'], [22, 'Clark'], [36, 'Broadway'], [49, 'Western'], [50, 'Damen'], [56, 'Milwaukee'], [70, 'Division'], [72, 'North'], [73, 'Armitage'], [74, 'Fullerton'], [76, 'Diversey'], [77, 'Belmont'], [80, 'Irving Park'], [152, 'Addison']];
+const ROUTES: [number, string][] = [[8, 'Halsted'], [9, 'Ashland'], [11, 'Lincoln'], [22, 'Clark'], [36, 'Broadway'], [49, 'Western'], [50, 'Damen'], [56, 'Milwaukee'], [70, 'Division'], [72, 'North'], [73, 'Armitage'], [74, 'Fullerton'], [76, 'Diversey'], [77, 'Belmont'], [80, 'Irving Park'], [151, 'Sheridan'], [152, 'Addison'], [156, 'LaSalle']];
 
 type Geo = { S: Shape; wheel: number[] };
-
-/** One of three car bodies. All three make the same calls in the same order, so one mesh can turn into any of them. */
-function car(type: number, near: boolean): Geo {
-  const S = new Shape(), wheel: number[] = [], W = type === 2 ? 1.94 : 1.82, hw = W / 2, len = [4.6, 4.65, 5][type], roof = [1.43, 1.72, 2.05][type], belt = [0.92, 1.05, 1.15][type];
-  const mark = (w: number, f: () => void) => { const a = S.v; f(); for (let i = a; i < S.v; i++) wheel[i] = w; };
-  const x0 = -len / 2, x1 = len / 2, cab = [[x0 + 0.75, x0 + 1.35, x1 - 1.95, x1 - 1.2], [x0 + 0.1, x0 + 0.45, x1 - 1.85, x1 - 1.15], [x0 + 0.03, x0 + 0.12, x1 - 1.35, x1 - 0.7]][type];
-  const prof = [[x0, 0.42, belt * 0.92], [cab[0], 0.3, belt], [cab[3], 0.3, belt], [x1 - 0.12, 0.34, belt * 0.8], [x1, 0.42, belt * 0.66]], P = WHITE, m = PAINT, tuck = near ? 0.05 : 0;
-  mark(0, () => {
-    // Sides in two bands with a soft shoulder, then bonnet and boot.
-    for (let i = 0; i + 1 < prof.length; i++) {
-      const [a, al, ah] = prof[i], [b, bl, bh] = prof[i + 1], am = al + (ah - al) * 0.72, bm = bl + (bh - bl) * 0.72;
-      for (const s of [1, -1]) {
-        const q = (p: number[][]) => { if (s < 0) p.reverse(); S.quad(p[0], p[1], p[2], p[3], P, m); };
-        if (near) { q([[a, al, s * hw], [b, bl, s * hw], [b, bm, s * hw], [a, am, s * hw]]); q([[a, am, s * hw], [b, bm, s * hw], [b, bh, s * (hw - tuck)], [a, ah, s * (hw - tuck)]]); } else q([[a, al, s * hw], [b, bl, s * hw], [b, bh, s * hw], [a, ah, s * hw]]);
-      }
-      S.quad([a, ah, hw - tuck], [b, bh, hw - tuck], [b, bh, tuck - hw], [a, ah, tuck - hw], P, m);
-    }
-    S.quad([x0, 0.42, -hw], [x0, 0.42, hw], [x0, belt * 0.92, hw - tuck], [x0, belt * 0.92, tuck - hw], P, m);
-    S.quad([x1, 0.42, hw], [x1, 0.42, -hw], [x1, belt * 0.66, tuck - hw], [x1, belt * 0.66, hw - tuck], P, m);
-    const iw = hw - 0.17, [a, b, c, d] = cab, t = roof, o = hw - 0.06;
-    S.quad([a, belt, -o], [a, belt, o], [b, t, iw], [b, t, -iw], DARK, GLASS); S.quad([d, belt, o], [d, belt, -o], [c, t, -iw], [c, t, iw], DARK, GLASS);
-    S.quad([b, t, iw], [c, t, iw], [c, t, -iw], [b, t, -iw], P, m);
-    S.quad([a, belt, o], [d, belt, o], [c, t, iw], [b, t, iw], DARK, GLASS); S.quad([d, belt, -o], [a, belt, -o], [b, t, -iw], [c, t, -iw], DARK, GLASS);
-    // Lamps: in front, behind, and the amber corners.
-    for (const s of [1, -1]) {
-      const z = s * (hw - 0.3), w = 0.17, ly = belt * 0.6, ty = belt * 0.76;
-      S.quad([x1 + 0.012, ly - 0.075, z + w], [x1 + 0.012, ly - 0.075, z - w], [x1 + 0.012, ly + 0.075, z - w], [x1 + 0.012, ly + 0.075, z + w], 0xf4f3ea, HEAD);
-      S.quad([x0 - 0.012, ty - 0.085, z - w], [x0 - 0.012, ty - 0.085, z + w], [x0 - 0.012, ty + 0.085, z + w], [x0 - 0.012, ty + 0.085, z - w], 0xb01c1c, TAIL);
-      const y = s > 0 ? 4 : 3, e = s * (hw - 0.07), f = 0.05;
-      S.quad([x1 + 0.014, ly - 0.07, e + f], [x1 + 0.014, ly - 0.07, e - f], [x1 + 0.014, ly + 0.07, e - f], [x1 + 0.014, ly + 0.07, e + f], 0xd98a1e, y); S.quad([x0 - 0.014, ty - 0.08, e - f], [x0 - 0.014, ty - 0.08, e + f], [x0 - 0.014, ty + 0.08, e + f], [x0 - 0.014, ty + 0.08, e - f], 0xc9731a, y);
-    }
-    if (near) {
-      const px = (b + c) / 2 + 0.05, r = 0.375, cx = [x0 + 0.85, x1 - 0.85];
-      for (const s of [1, -1]) {
-        S.box(px, (belt + t) / 2, s * (hw - 0.115), 0.09, t - belt, 0.06, P, m, 'tbfk'); // pillar
-        S.box(d - 0.15, belt + 0.06, s * (hw + 0.07), 0.12, 0.13, 0.18, P, m);
-        for (const q of cx) for (let i = 0; i < 6; i++) { // wheel arches
-          const e = (k: number): number[] => [q + Math.cos((k / 6) * Math.PI) * r, 0.33 + Math.sin((k / 6) * Math.PI) * r, s * (hw + 0.004)], p = [q, 0.33, s * (hw + 0.004)];
-          if (s > 0) S.quad(p, e(i), e(i + 1), p, 0x121314); else S.quad(p, e(i + 1), e(i), p, 0x121314);
-        }
-        for (const q of [px, d - 0.35]) { const z = s * (hw + 0.003), l = [[q - 0.006, 0.36, z], [q + 0.006, 0.36, z], [q + 0.006, belt * 0.86, z], [q - 0.006, belt * 0.86, z]]; if (s < 0) l.reverse(); S.quad(l[0], l[1], l[2], l[3], TRIM); } // door gaps
-        S.box(px + 0.22, belt * 0.8, s * (hw + 0.005), 0.16, 0.025, 0.03, 0x8d9093, 0, s > 0 ? 'l' : 'r');
-      }
-      S.box(x1 + 0.02, 0.44, 0, 0.13, 0.2, W - 0.06, TRIM); S.box(x0 - 0.02, 0.44, 0, 0.13, 0.2, W - 0.06, TRIM);
-      S.quad([x0 - 0.09, 0.5, -0.16], [x0 - 0.09, 0.5, 0.16], [x0 - 0.09, 0.62, 0.16], [x0 - 0.09, 0.62, -0.16], 0xe4e9ee);
-      S.quad([x1 + 0.013, belt * 0.42 + 0.12, 0.34], [x1 + 0.013, belt * 0.42 + 0.12, -0.34], [x1 + 0.013, belt * 0.62, -0.34], [x1 + 0.013, belt * 0.62, 0.34], 0x1a1c1e);
-    }
-    S.quad([x0, 0.36, hw - 0.02], [x0, 0.36, 0.02 - hw], [x1, 0.36, 0.02 - hw], [x1, 0.36, hw - 0.02], 0x17181a); // underside, which also casts the shadow
-    S.box((b + c) / 2, t + 0.08, 0, 0.2, 0.15, 0.62, 0xfff0b8, SIGN, 'b'); // roof light, taxis only
-  });
-  if (near) for (const [x, k] of [[x0 + 0.85, -1], [x1 - 0.85, 1]]) for (const s of [1, -1]) mark(k, () => {
-    const z = s * (hw - 0.1);
-    S.wheel(x, 0.33, z, 0.33, 0.24, 12, TYRE, HUB);
-    for (let i = 0; i < 5; i++) { // openings in the rim, so that the turning shows
-      const u = (i / 5) * 6.2832, e = 0.3, o = z + s * 0.136, q = (r: number, v: number) => [x + Math.cos(v) * r, 0.33 + Math.sin(v) * r, o], l = [q(0.07, u), q(0.165, u - e), q(0.165, u + e), q(0.07, u)];
-      if (s < 0) l.reverse();
-      S.quad(l[0], l[1], l[2], l[3], 0x3a3d40);
-    }
-  }); else mark(0, () => { for (const x of [x0 + 0.85, x1 - 0.85]) S.box(x, 0.33, 0, 0.62, 0.62, W - 0.06, TYRE, 0, 'tb'); });
-  return { S, wheel };
-}
 
 /** City bus, 12 m long, in the colours of the one in the garage. */
 function bus(): Geo & { uv: number[] } {
@@ -88,7 +28,7 @@ function bus(): Geo & { uv: number[] } {
       const q = (x0: number, x1: number, y0: number, y1: number, c: number, m: number, o = 0.014) => { const p = [[x0, y0, s * (z(y0) + o)], [x1, y0, s * (z(y0) + o)], [x1, y1, s * (z(y1) + o)], [x0, y1, s * (z(y1) + o)]]; if (s < 0) p.reverse(); S.quad(p[0], p[1], p[2], p[3], c, m); };
       q(-5.8, 5.75, 0.62, 0.86, 0x1f62a8, 0); q(-5.8, 5.75, 0.88, 0.95, 0xc8102e, 0);
       for (let i = 0; i < 7; i++) if (!(s > 0 && (i === 6 || i === 3))) q(-5.6 + i * 1.6, -4.12 + i * 1.6, 1.25, 2.35, DARK, GLASS);
-      if (s > 0) for (const x of [4.05, -0.75]) { q(x, x + 1.25, 0.42, 2.45, DARK, GLASS, 0.018); q(x + 0.6, x + 0.65, 0.42, 2.45, 0x55606a, 0, 0.024); }
+      if (s > 0) for (const x of [4.05, -0.75]) q(x, x + 1.25, 0.42, 2.45, 0x5b5648, INSIDE, 0.012);
       for (const x of [3.35, -3.1]) for (let i = 0; i < 6; i++) { const e = (k: number): number[] => { const y = 0.48 + Math.sin((k / 6) * Math.PI) * 0.6; return [x + Math.cos((k / 6) * Math.PI) * 0.6, y, s * (z(y) + 0.01)]; }, p = [x, 0.48, s * (z(0.48) + 0.01)]; if (s > 0) S.quad(p, e(i), e(i + 1), p, 0x121314); else S.quad(p, e(i + 1), e(i), p, 0x121314); }
       S.quad(...([[L + 0.075, 0.55, s * 0.9 + 0.17], [L + 0.075, 0.55, s * 0.9 - 0.17], [L + 0.075, 0.76, s * 0.9 - 0.17], [L + 0.075, 0.76, s * 0.9 + 0.17]] as [number[], number[], number[], number[]]), 0xfff5dc, HEAD);
       S.quad(...([[-L - 0.02, 0.8, s * 1.05 - 0.08], [-L - 0.02, 0.8, s * 1.05 + 0.08], [-L - 0.02, 1.15, s * 1.05 + 0.08], [-L - 0.02, 1.15, s * 1.05 - 0.08]] as [number[], number[], number[], number[]]), 0xc31818, TAIL);
@@ -98,6 +38,8 @@ function bus(): Geo & { uv: number[] } {
     S.quad([-L - 0.012, 1.5, -1], [-L - 0.012, 1.5, 1], [-L - 0.012, 2.4, 1], [-L - 0.012, 2.4, -1], DARK, GLASS);
     S.box(-1.5, 3.08, 0, 3.4, 0.24, 1.8, 0xe5e6e3, 0, 'b'); S.box(L + 0.05, 0.45, 0, 0.16, 0.24, 2.4, 0x3a4045); S.box(-L - 0.04, 0.45, 0, 0.1, 0.24, 2.4, 0x3a4045);
   });
+  // Two doors of two leaves each. In the shader 3 slides back and 4 slides on.
+  for (const x of [4.05, -0.75]) for (const [k, a] of [[3, x], [4, x + 0.625]]) mark(k, () => { const f = (x0: number, x1: number, y0: number, y1: number, c: number, m: number, o: number) => S.quad([x0, y0, z(y0) + o], [x1, y0, z(y0) + o], [x1, y1, z(y1) + o], [x0, y1, z(y1) + o], c, m); f(a, a + 0.625, 0.42, 2.45, 0x55606a, 0, 0.02); f(a + 0.05, a + 0.575, 0.52, 2.38, DARK, GLASS, 0.028); });
   // Signs: route and street in front, the number at the door side, the driver side and behind.
   const sign = (a: number[], b: number[], c: number[], d: number[], u: number) => mark(0, () => { const v = S.v; S.quad(a, b, c, d, 0x101214, ROUTE); [[0, 0], [u, 0], [u, 1], [0, 1]].forEach(([p, q], i) => { uv[(v + i) * 2] = p; uv[(v + i) * 2 + 1] = q; }); });
   sign([L + 0.065, 2.4, 0.95], [L + 0.065, 2.4, -0.95], [L + 0.05, 2.67, -0.95], [L + 0.05, 2.67, 0.95], 1);
@@ -135,17 +77,17 @@ function cycle(): Geo & { limb: number[] } {
 }
 
 const GLSL = /* glsl */ `
-attribute vec4 pcol;
-attribute float wh;
 attribute vec4 at;   // x, y, z, yaw
 attribute vec4 mo;   // pitch, roll, distance rolled, size
-attribute vec4 kd;   // body, brake, blinker, row of the bus sign
+attribute vec4 kd;   // body and 8 more for a taxi, brake, blinker (2 for both), angle of the front wheels. Bus: that angle, or 10 and how far the doors are open; ... ; row of the sign
 attribute vec3 tint;
 varying vec4 vCol;
 varying vec3 vTint;
 flat varying vec4 vKd;
-vec3 cp, cn, raw;
+vec3 raw;
 void turnXY(vec2 o, float a) { float c = cos(a), s = sin(a); vec2 d = cp.xy - o; cp.xy = o + vec2(d.x * c - d.y * s, d.x * s + d.y * c); cn.xy = vec2(cn.x * c - cn.y * s, cn.x * s + cn.y * c); }
+/** Front wheels: o is the hub, a the angle to the left. */
+void steer(vec2 o, float a) { float c = cos(a), s = sin(a); vec2 d = cp.xz - o; cp.xz = o + vec2(d.x * c + d.y * s, d.y * c - d.x * s); cn.xz = vec2(cn.x * c + cn.z * s, cn.z * c - cn.x * s); }
 void stand() {
   raw = cp; // before it is turned into the world
   cp *= mo.w;
@@ -156,17 +98,23 @@ void stand() {
   cp = vec3(cp.x * c + cp.z * s, cp.y, -cp.x * s + cp.z * c) + at.xyz; cn = vec3(cn.x * c + cn.z * s, cn.y, -cn.x * s + cn.z * c);
 }
 `;
+const OWN = 'attribute vec4 pcol;\nattribute float wh;\nvec3 cp, cn;\n';
+const HEADER: Record<string, string> = { car: LOOKUP, bus: OWN, cycle: OWN };
 const BODY: Record<string, string> = {
-  car: `attribute vec3 p1, p2, n1, n2;
-    void body() {
-      int k = int(kd.x + 0.5), t = k == 3 ? 0 : k;
-      cp = t == 0 ? position : t == 1 ? p1 : p2; cn = t == 0 ? normal : t == 1 ? n1 : n2;
-      if (wh != 0.0) turnXY(vec2(sign(wh) * ((t == 0 ? 2.3 : t == 1 ? 2.325 : 2.5) - 0.85), 0.33), -mo.z / 0.33);
-      if (int(pcol.a * 255.0 + 0.5) == ${SIGN} && k != 3) cp = vec3(0.0, 1.0, 0.0);
+  car: `void body() {
+      int k = int(kd.x + 0.5);
+      part(k & 7);
+      if (wh != 0.0 && position.y < 0.5) { turnXY(vec2(hub, ${HUB_Y}), -mo.z / ${HUB_Y}); if (abs(wh) < 5.0) steer(vec2(hub, wh), kd.w); }
+      if (abs(pcol.a - ${SIGN}.0) < 0.5 && k < 8) cp = vec3(0.0, 1.0, 0.0);
       stand();
     }`,
   bus: `attribute vec2 suv; varying vec2 vS;
-    void body() { cp = position; cn = normal; vS = suv; if (wh != 0.0) turnXY(vec2(wh < 0.0 ? -3.1 : 3.35, 0.48), -mo.z / 0.48); stand(); }`,
+    void body() {
+      cp = position; cn = normal; vS = suv;
+      if (wh > 2.5) { float o = max(0.0, kd.x - 10.0); cp.x += (wh < 3.5 ? -0.56 : 0.56) * o; cp.z += 0.07 * min(1.0, o * 4.0); }
+      else if (wh != 0.0) { turnXY(vec2(wh < 0.0 ? -3.1 : 3.35, 0.48), -mo.z / 0.48); if (wh > 0.0 && kd.x < 5.0) steer(vec2(3.35, sign(cp.z) * 1.1), kd.x); }
+      stand();
+    }`,
   cycle: `attribute float limb;
     void body() {
       cp = position; cn = normal;
@@ -182,29 +130,30 @@ const BODY: Record<string, string> = {
     }`,
 };
 
-/** Where people sit in the three bodies. */
-const CABINS: Cabin[] = [[4.6, 1.82, 1.43, 0.92, 0.75, 1.35, 1.95, 1.2], [4.65, 1.82, 1.72, 1.05, 0.1, 0.45, 1.85, 1.15], [5, 1.94, 2.05, 1.15, 0.03, 0.12, 1.35, 0.7]].map(([l, w, roof, belt, a, b, c, d]) => ({ x: [a - l / 2, b - l / 2, l / 2 - c, l / 2 - d], belt, roof, half: w / 2 }));
+/** Bodies without a back seat: pickup and delivery van. */
+const ALONE = new Set([3, 5]);
 
 function material(name: 'car' | 'bus' | 'cycle', signs?: THREE.Texture) {
   const inside = name !== 'cycle';
   const m = lambert({
     name: `street-${name}`,
-    vHead: `${GLSL}${BODY[name]}${inside ? CABIN_V : ''}`,
+    vHead: `${HEADER[name]}${GLSL}${BODY[name]}${inside ? CABIN_V : ''}`,
     vNormal: `body();${inside ? ' vIn = raw; vEye = homeward(cameraPosition, at, mo.x, mo.y, mo.w); vWho = who;' : ''}\nvec3 objectNormal = cn;`,
     vBegin: 'transformed = cp;\nvCol = pcol; vTint = tint; vKd = kd;',
-    uniforms: signs ? { uSigns: { value: signs } } : {},
+    uniforms: { ...(signs ? { uSigns: { value: signs } } : {}), ...(name === 'car' ? { uBody: bodyUniform } : {}) },
     fHead: `varying vec4 vCol;\nvarying vec3 vTint;\nflat varying vec4 vKd;\n${signs ? 'uniform sampler2D uSigns;\nvarying vec2 vS;' : ''}${name === 'cycle' ? 'uniform float uNone;' : ''}${inside ? cabin(CABINS) : ''}${name === 'bus' ? COACH : ''}`,
-    color: `int k = int(vCol.a * 255.0 + 0.5);
+    color: `int k = int(vCol.a${name === 'car' ? '' : ' * 255.0'} + 0.5);
       vec3 c = pow(vCol.rgb, vec3(2.2));
       float blink = step(0.5, fract(uTime * 1.35));
       if (k == ${PAINT}) { c *= vTint; float f = 0.05 + 0.7 * pow(1.0 - max(dot(n, V), 0.0), 4.0); glow = skyAt(reflect(-V, n)) * f * 0.55; }
-      else if (k == ${GLASS}) { float f = 0.05 + 0.6 * pow(1.0 - max(dot(n, V), 0.0), 4.0); glow = skyAt(reflect(-V, n)) * f; ${name === 'car' ? 'int b = int(vKd.x + 0.5); vec4 q = cabin(b == 3 ? 0 : b, distance(vWP, cameraPosition));' : name === 'bus' ? 'vec4 q = coach(distance(vWP, cameraPosition));' : 'vec4 q = vec4(0.0);'} c *= 1.0 - q.a; glow += q.rgb * q.a * (1.0 - f) * vec3(0.86, 0.9, 0.88); }
+      else if (k == ${GLASS}) { float f = 0.05 + 0.6 * pow(1.0 - max(dot(n, V), 0.0), 4.0); glow = skyAt(reflect(-V, n)) * f; ${name === 'car' ? 'int b = int(vKd.x + 0.5); vec4 q = cabin(b % 8, distance(vWP, cameraPosition));' : name === 'bus' ? 'vec4 q = coach(distance(vWP, cameraPosition));' : 'vec4 q = vec4(0.0);'} c *= 1.0 - q.a; glow += q.rgb * q.a * (1.0 - f) * vec3(0.86, 0.9, 0.88); }
       else if (k == ${HEAD}) glow = vec3(1.0, 0.95, 0.84) * (0.06 + 3.0 * uNight);
       else if (k == ${TAIL}) glow = c * (0.05 + 1.5 * uNight + 2.4 * vKd.y);
-      else if (k == 3) glow = c * 2.6 * step(vKd.z, -0.5) * blink;
-      else if (k == 4) glow = c * 2.6 * step(0.5, vKd.z) * blink;
+      else if (k == ${BLINK_L}) glow = c * 2.6 * step(0.5, max(-vKd.z, vKd.z - 1.0)) * blink;
+      else if (k == ${BLINK_R}) glow = c * 2.6 * step(0.5, vKd.z) * blink;
       else if (k == ${SIGN}) glow = c * (0.25 + 1.3 * uNight);
       ${signs ? `else if (k == ${ROUTE}) { vec3 t = texture2D(uSigns, vec2(vS.x, 1.0 - (vKd.w + 1.0 - vS.y) / ${ROUTES.length}.0)).rgb; c = t * 0.15 + 0.004; glow = t * 1.15; }` : ''}
+      ${name === 'bus' ? `else if (k == ${INSIDE}) glow = c * (0.25 + 0.9 * uNight);` : ''}
       ${name === 'cycle' ? `else if (k == ${TOP}) c = tintOf(vKd.x); else if (k == ${LOW}) c = vec3(0.045, 0.055, 0.075); else if (k == ${SKIN}) c = tintOf(vKd.w);` : ''}
       diffuseColor.rgb = weathered(c, n, w, 0.95);`,
   });
@@ -216,7 +165,7 @@ function material(name: 'car' | 'bus' | 'cycle', signs?: THREE.Texture) {
 function shade(name: 'car' | 'bus' | 'cycle') {
   const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   m.customProgramCacheKey = () => `street-${name}-depth`;
-  m.onBeforeCompile = (s) => { s.uniforms.uTime = U.uTime; s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime;\n${GLSL}${BODY[name]}`).replace('#include <begin_vertex>', 'body();\nvec3 transformed = cp;'); };
+  m.onBeforeCompile = (s) => { s.uniforms.uTime = U.uTime; s.uniforms.uBody = bodyUniform; s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime;\n${HEADER[name]}${GLSL}${BODY[name]}`).replace('#include <begin_vertex>', 'body();\nvec3 transformed = cp;'); };
   return m;
 }
 
@@ -236,11 +185,11 @@ class Batch {
     g.boundingSphere = new THREE.Sphere();
   }
   start() { this.n = 0; this.box.makeEmpty(); }
-  put(c: Car, size: number, body: number, blink: number, row: number) {
+  put(c: Car, size: number, body: number, blink: number, last: number) {
     if (this.n >= this.max) return;
     const i = this.n++, A = this.a;
-    A.at.setXYZW(i, c.x, c.y, c.z, c.yaw); A.mo.setXYZW(i, c.pitch, c.roll, c.spin, size); A.kd.setXYZW(i, body, c.brake, blink, row);
-    attend(c); const [seed, also] = crew(c.id, c.kind === TAXI); A.who.setXYZW(i, seed, c.eyes.turn, c.eyes.fore, also);
+    A.at.setXYZW(i, c.x, c.y, c.z, c.yaw); A.mo.setXYZW(i, c.pitch, c.roll, c.spin, size); A.kd.setXYZW(i, body, c.brake, blink, last);
+    attend(c); const [seed, also] = crew(c.id, c.kind === TAXI); A.who.setXYZW(i, seed, c.eyes.turn, c.eyes.fore, c.kind !== BUS && ALONE.has(body & 7) ? also & 1 : also);
     tint.setHex(c.tint, THREE.SRGBColorSpace); A.tint.setXYZ(i, tint.r, tint.g, tint.b);
     this.box.expandByPoint(this.at.set(c.x, c.y, c.z));
   }
@@ -271,16 +220,6 @@ function geometry(g: Geo, more: Record<string, [ArrayLike<number>, number]> = {}
   for (const [k, [a, n]] of Object.entries(more)) I.setAttribute(k, new THREE.BufferAttribute(new Float32Array(a), n));
   return I;
 }
-function cars(near: boolean) {
-  const g = [0, 1, 2].map((t) => car(t, near)), I = geometry(g[0]);
-  for (const t of [1, 2]) {
-    const s = g[t].S.done();
-    if (s.pos.length !== I.getAttribute('position').array.length) throw new Error('car bodies differ in structure');
-    I.setAttribute(`p${t}`, new THREE.BufferAttribute(s.pos, 3)); I.setAttribute(`n${t}`, new THREE.BufferAttribute(s.nrm, 4, true));
-  }
-  return I;
-}
-
 const SKINS = [0xf3cfb3, 0xc78a5f, 0x9a6038, 0x4b2c1c], SHIRTS = [0x8a4a46, 0x4b5f7d, 0x5f7a64, 0x9a8a55, 0x6b6f76, 0xb7b1a4];
 /** Palette of the riders: shirts first, then skins. */
 export const RIDER = { shirts: SHIRTS.length, skins: SKINS.length };
@@ -305,9 +244,9 @@ export class Fleet {
     const rider = material('cycle'), base = rider.onBeforeCompile;
     rider.onBeforeCompile = (s, r) => { base.call(rider, s, r); s.fragmentShader = s.fragmentShader.replace('uniform float uNone;', `const vec3 PAL[${pals.length}] = vec3[](${pals.join(', ')});\nvec3 tintOf(float i) { return PAL[int(i + 0.5)]; }`); };
     const paintJob = material('car'), dark = shade('car');
-    this.near = new Batch(48, cars(true), paintJob, dark);
+    this.near = new Batch(48, bodies(new THREE.InstancedBufferGeometry(), 0), paintJob, dark);
     this.near.mesh.castShadow = false; // the simple cars do that for them
-    this.far = new Batch(220, cars(false), paintJob, dark);
+    this.far = new Batch(420, bodies(new THREE.InstancedBufferGeometry(), 1), paintJob, dark);
     const b = bus(), y = cycle();
     this.buses = new Batch(8, geometry(b, { suv: [b.uv, 2] }), material('bus', map), shade('bus'));
     this.bikes = new Batch(16, geometry(y, { limb: [y.limb, 1] }), rider, shade('cycle'));
@@ -327,14 +266,14 @@ export class Fleet {
       if (dx * fx + dy * fy + dz * fz < -16) continue; // behind the camera
       const size = fade(c);
       if (size < 0.02) continue;
-      const cornering = c.crossing ? N.turn[c.past] : 0, soon = c.crossing ? 99 : c.path.len - c.s, side = c.aside && c.s < c.swing[1] ? -1 : cornering ? (cornering === LEFT ? -1 : 1) : c.blink && soon < 38 ? Math.sign(c.blink) : 0;
-      if (c.kind === BUS) { buses.put(c, size, 0, side, Math.max(0, ROUTES.findIndex((r) => r[0] === c.route))); bus = Math.min(bus, d2); }
+      const side = c.lamps(N), body = c.kind === TAXI ? 8 : c.body;
+      if (c.kind === BUS) { buses.put(c, size, c.doors > 0 ? 10 + c.doors : c.steer, side, Math.max(0, ROUTES.findIndex((r) => r[0] === c.route))); bus = Math.min(bus, d2); }
       else if (c.kind === CYCLE) { bikes.put(c, size, c.bodyTint, 0, c.skin); bike = Math.min(bike, d2); }
-      else if (d2 < 46 * 46 && near.n < near.max) { near.put(c, size, c.kind === TAXI ? 3 : c.kind, side, 0); this.close.push(c); } else far.put(c, size, c.kind === TAXI ? 3 : c.kind, side, 0);
+      else if (d2 < 46 * 46 && near.n < near.max) { near.put(c, size, body, side, c.steer); this.close.push(c); } else far.put(c, size, body, side, 0);
       if (night && d2 < 260 * 260) glow.put(c, size);
     }
     const seen = far.n;
-    for (const c of this.close) far.put(c, fade(c), c.kind === TAXI ? 3 : c.kind, 0, 0);
+    for (const c of this.close) far.put(c, fade(c), c.kind === TAXI ? 8 : c.body, 0, 0);
     near.end(); far.end(seen); buses.end(); bikes.end(); glow.end();
     // Shadows cost as much as the things themselves: only for what is close, and not for everything at once.
     buses.mesh.castShadow = bus < 150 * 150;
@@ -345,10 +284,11 @@ export class Fleet {
   dispose() { for (const m of this.root.children as THREE.Mesh[]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } }
 }
 
+const GLOWS = 260;
 /** Light on the road in front of each car, and a halo around its lamps. */
 class Glow {
   readonly mesh: THREE.Mesh;
-  private at = new THREE.InstancedBufferAttribute(new Float32Array(160 * 4), 4); private mo = new THREE.InstancedBufferAttribute(new Float32Array(160 * 4), 4);
+  private at = new THREE.InstancedBufferAttribute(new Float32Array(GLOWS * 4), 4); private mo = new THREE.InstancedBufferAttribute(new Float32Array(GLOWS * 4), 4);
   n = 0;
   constructor() {
     const g = new THREE.InstancedBufferGeometry(), pos: number[] = [], kind: number[] = [], idx: number[] = [];
@@ -391,7 +331,7 @@ class Glow {
     this.mesh.visible = false;
   }
   put(c: Car, size: number) {
-    if (this.n >= 160 || size < 0.6) return;
+    if (this.n >= GLOWS || size < 0.6) return;
     const i = this.n++;
     this.at.setXYZW(i, c.x, c.y, c.z, c.yaw); this.mo.setXYZW(i, c.pitch, c.len, c.hw, c.kind === CYCLE ? 1 : c.kind === BUS ? 2 : 0);
   }

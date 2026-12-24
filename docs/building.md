@@ -31,6 +31,16 @@ Look up real shapes with the map tool (Python in `.venv`, data in `data/work`, w
 
 `name REGEX` finds by name, `ground X Z` gives the bare ground height.
 
+## Past the edge
+
+The city goes on past the line, to be seen and not reached:
+
+- The first 370 m are the map itself, in full detail: streets, houses, trees, parked cars, traffic (`CONTENT_MARGIN` in `pipeline/common.py`).
+- Then comes `World.beyond` (`src/world/beyond.ts`, data in `public/data/beyond`, made by `pipeline/build_beyond.py`): single houses near the map, rows of houses and clumps of trees farther out, and in the distance only what is tall. How far each goes depends on the height of the eye, see `FULL` and `LITE` at the top of the file. It loads after the first picture and nothing in it is solid. The map draws its own far side with the same rows, clumps and lamps, so both sides of the line look alike.
+- Downtown towers are in `skyline.bin`. The ones with a shape of their own are listed in `HAND` (`pipeline/common.py`), so that nothing else draws them.
+- When the map grows, chunks and streets get other numbers and tracks begin elsewhere. Give places in world metres, or in metres from a station, never as a number of a chunk or a street or as metres from the start of a track.
+- The order of the steps is in `pipeline/build.sh`. After a change to ground, houses or trees near the edge: `beyond_houses.py`, `build_skyline.py`, `build_beyond.py`, `write_chunks.py`. For ground alone `build_beyond.py plan` and `write_chunks.py` will do.
+
 ## Custom buildings
 
 These eight have no drawn walls near the player, so a module has to draw them completely, roof included: `r17238872` Wrigley Field, `w209908896` Music Box, `r2826708` Elks Memorial, `w23986733` Conservatory, `w210686223` Kovler Lion House, `w417380833` North Avenue Beach House, `w210321765` The Wieners Circle, `w186667195` the Honeycomb. The list is `CUSTOM` in `pipeline/common.py`. All other buildings are drawn from data; give them signs and details on top, and keep additions at least 3 cm off the wall.
@@ -90,7 +100,7 @@ A closed interior needs a `Room`: `{ x, z, a, hx, hz, y0, y1, color, level, keep
 - Input: `g.input.hit('Space')`, `held`, `eat`, `move()` for the direction keys or thumb stick, `key(code, name, label)` for the list. Left and right arrow turn the view and are not in `move()`: an act steered with A and D asks for them too. A press is seen in the next frame. Whatever goes by time subtracts `g.input.late(code)`, the seconds between the press or the release and that frame: at 30 frames a second it is up to 33 ms.
 - A sentence that names a key goes through `g.hud.how('E gets you off', 'Tap Off', 'X gets you off')`: keys, fingers, and a controller if its sentence is a different one. It puts in the letters printed on the player's keyboard and the buttons of a controller.
 - `g.quests.complete(id)`, `has(id)`; `g.progress.gain(n, 'why')`; `g.store.data.counts[k]` and `best[k]` for anything to remember, then `g.store.touch()`.
-- An act with `easy: true` ends by itself when the player calls a vehicle. In first person the player sees their own body without its head, also on a seat of an act that leaves the camera alone. An act that poses the figure itself and puts the camera where its eyes are ends its `view` with `return g.under(dt, cam.position)`: that brings the body under the camera and leaves out the head. An act that draws arms of its own (`landmarks/courts/hands.ts`) says `arms: true`, then the figure only throws its shadow. `own: 'own'` (without the head) or `own: 'legs'` (without head and arms) settles it by hand; the neck then belongs 13 cm behind the camera and 17 cm below.
+- An act with `easy: true` ends by itself when the player calls a vehicle. In first person the player sees their own body without its head, also on a seat of an act that leaves the camera alone. An act that poses the figure itself and puts the camera where its eyes are ends its `view` with `return g.under(dt, cam.position)`: that brings the body under the camera and leaves out the head. An act that draws arms of its own (`landmarks/courts/hands.ts`) says `arms: true`, then the figure only throws its shadow. `own: 'own'` (without the head) or `own: 'legs'` (without head and arms) settles it by hand; the neck then belongs 13 cm behind the camera and 17 cm below. Whoever places something in the hands of the figure in world coordinates during `pose` needs that: otherwise the game moves the figure a few centimetres afterwards, and the thing hangs beside the hand.
 - An act with `game: '<id>'` is a small game: unlock messages wait until it is over, and on a phone the small map, the street sign and the buttons at the top make room for it.
 - When a game begins call `g.garage.makeRoom((x, z) => metres to its ground)`: a car parked there is put away. Otherwise people play through it.
 - A small game with a best result: `g.games.add({ id, name, say, low?, x, z, look?, spots?, medals?, top? })` when the module registers, `g.games.result(id, value)` at the end of a round. It handles records, XP (20 for the first round, 10 for a new best, three times a day at most; 30, 50 and 80 for each medal, once) and the journal. `top` is a fourth medal, 100 XP, that nobody hears of before reaching it.
@@ -237,7 +247,7 @@ There are two kinds, and neither may be mistaken for a player's avatar. The game
 - `People` (`src/render/people.ts`) draws many plain figures in two draw calls: fans, passengers, visitors, staff. Moving them is up to the caller. `folk(rnd)` makes up someone in dull, single-colour clothes. No prints, no names. `WEAR.shorts` and `WEAR.barefoot` are for the beach.
 - `Locals` (`src/game/locals.ts`) are people the player can talk to: `g.locals.add({ id, name, job, x, z, yaw, mode, folk, lines })`. They stand still, carry a small speech mark, say one line per visit and give 20 XP the first time, 5 for each new line and 5 for waving back. They never call out, follow or block the way. Nobody can walk through them; that comes by itself.
 - A local who moves about has `led: (person, dt, doing) => …`. It runs every frame while they are around and has the last word about place, direction, mode, pose and clothes; `doing` is `'talk'`, `'wave'` or null. Keep `x` and `z` of the local where the figure is, and keep the player from walking through. `then` runs after they have spoken: a prompt that begins something, such as a game. People who only belong to the picture come with `g.locals.extra({ x, y, z, folk })` and go with `dismiss`; they cost no draw call of their own. `landmarks/courts/shooter.ts` is an example of both.
-- Close up everybody walks, turns and stops with the same engine as the player. A `Person` can also get a `seat` height, a `pose` of its own (one, or one for the time), a `move` with the time in it or a `motion` that plays by itself, `bones` worked out by a game, a `style` of walking, a point to `look` at, things it `holds`, and `on` for a floor that moves. `people.hand(p, 0)` is the palm of the right hand in the world, `people.bone(p, 'chest', m)` the frame of a bone, for something they wear.
+- Close up everybody walks, turns and stops with the same engine as the player. A `Person` can also get a `seat` height, a `pose` of its own (one, or one for the time), a `move` with the time in it or a `motion` that plays by itself, `bones` worked out by a game, a `style` of walking, a hand that something outside has hold of (`led`, such as by a leash) while the rest of them walks and stands as ever, a point to `look` at, things it `holds`, and `on` for a floor that moves. `people.hand(p, 0)` is the palm of the right hand in the world, `people.bone(p, 'chest', m)` the frame of a bone, for something they wear.
 
 A move made by hand is a few key poses and a smooth way through them: `const THROW = new Keyed([{ t: -1, hip, R, L, rf, lf, … }, …])`, with 0 as the moment that counts (`src/anim/keys.ts`, examples in `src/landmarks/lawn/moves.ts`). The player and people play the same one: `avatar.update(dt, 'ride', 0, { motion: { motion: THROW, t: THROW.at(T) } })`, `person.move = { motion: THROW, t: THROW.at(T) }`. Whoever plays it decides how `T` runs: held back while a button is down, fast on the way through. Feet with the same place in neighbouring keys do not slide, and `THROW.feet` keeps them on the ground while the figure turns. `node tests/tools/strip.mjs out.png --with src/landmarks/lawn/moves.ts move:STONE` films it, and the suite `moves` checks joints and feet.
 
@@ -328,11 +338,16 @@ The suites `border` (what stands there, who gets past), `over-land`, `over-gates
 ## Animals and traffic
 
 - City animals place themselves by ground, hour, season and weather. An outline in `SHUT` (`src/landmarks/animals/land.ts`) keeps them out of a place. A spot in `HAUNTS` (`census.ts`) makes sure a kind is found there.
+- `pipeline/network.py` is the one place that knows the streets: how wide they are, how lanes divide them, which junction has lights or stop signs, and which light belongs to which program. Paint (`paint_streets.py`), signs, lamps and parked cars (`build_curbs.py`) and traffic (`build_streets.py`) all ask it, so they cannot disagree. Lights are one byte: program and start. `light()` in `src/landmarks/street/net.ts`, code 14 in `src/render/materials.ts` and `tests/tools/streets.mjs` read it with the same table.
+- After a change to ground, bridges or street furniture, run `build_curbs.py`, `build_streets.py` and `write_chunks.py` again, in this order. `grade_streets.py` lays streets anew that would climb a bank; it reads `dem0.npy`, the ground as surveyed, and writes `dem.npy`, which everything after it uses.
+- `node tests/tools/streets.mjs --max 20` looks for things that stand where they should not, over the whole map, in ten seconds: parked cars on ramps, crosswalks or in walls, signs in the roadway, streets without lamps, lights that give two streets green. `npm test` runs it too.
+- `node tests/tools/tour.cjs spots.json outdir` takes pictures from a list of places, on contact sheets, to compare before and after.
+- `SIM_SECS=600 SIM_SPOTS=20 node tests/sim/run.mjs traffic` watches the traffic for ten minutes at each of twenty places: nothing may touch, slide sideways, turn on the spot, vanish in view or stand still for ever.
+- Someone or something that stands in a street stops the traffic there. A vehicle that shall be driven around goes into `street.traffic.obstacles` as `left`.
 - Every animal moves on bones from `src/anim`. `Steps` puts the feet down and leaves them there, `Quad` (four legs), `Fowl` (birds) and `Seal` carry the body over them. Nothing is played back: you say where the animal is, what it does and what it looks at, and the body follows. A new kind needs a drawn `Model` with named joints (`zoo/furred.ts`, `hoofed.ts`, `feathered.ts`), a line in `zoo/kinds.ts` and, if it does not walk like a horse of its size, one in `zoo/manners.ts`. City animals have theirs in `animals/kinds.ts`.
 - What an animal holds is a `Stance` (four legs) or a `Bearing` (birds): a few named numbers, 0 is standing as drawn. Postures for the zoo are in `zoo/stances.ts`, for birds in `anim/poise.ts`.
 - Bones are worked out every frame close by, less often farther off, and now and then out of the picture (`src/anim/view.ts`). Keep it that way: a phone cannot pose forty animals sixty times a second.
 - A dog belongs to somebody who walks by (`animals/dogs.ts`). `Dogs.post()` gives one to a local who stands in a place.
-- Cars and pedestrians follow `public/data/streets.bin`. After a change to ground, bridges or street furniture, run `pipeline/build_streets.py` again, then `pipeline/write_chunks.py`.
 - `CLOSED.box = [x0, x1, z0, z1]` (`src/landmarks/street/closed.ts`) closes a piece of street for a game or a party. Cars and strollers in it are gone at once, so do it behind a cut of the camera; nobody turns into it until the box is `null` again.
 - Things that move and are solid go into `g.world.collision.moving`. Add and remove only your own.
 
@@ -384,6 +399,12 @@ node tests/sim/run.mjs pins people
 
 ```bash
 node tests/tools/sketch.mjs /tmp/out.png --holes --cols 3 look:-590,10,-3010,-545,16,-3075 me:2067,655,-2.95,0
+```
+
+`tests/tools/cost.mjs` counts what a view costs, also without a browser: triangles and draw calls, with `--by` for each material, with `--near 320` as on a phone. Compare a few views before and after a change to anything that is drawn everywhere.
+
+```bash
+node tests/tools/cost.mjs --by free:-566,-3230,1.7,1.57,0 cam:0,324,1033,3.14,-0.15
 ```
 
 `tests/tools/strip.mjs` draws film strips of people the same way, also in a few seconds: gestures, walking at any speed, the modes of `People`, riders, recorded movement, a `Pose` or bones turned by your own code, and moments from the game (`tests/sim/scenes.mjs`, add yours). Movement cannot be judged from one picture: look at a strip from the side and from three quarters, with `--trail` and `--curves`, before you call a move finished. Its first lines explain everything.

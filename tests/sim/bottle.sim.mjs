@@ -90,13 +90,14 @@ const answer = async (i, hold = 0.7) => { s.tap('KeyE'); s.run(3.4); let turned 
   sky.time = new Date('2026-07-10T13:40:00-05:00');
   await s.go(2067, 655); s.run(3); const early = [...said];
   await goTo(); const p = spot().clone(); t.ok(W.surface(p.x + 1.3, p.z).water && !W.surface(p.x - 1.2, p.z).water && prompt() === 'Pick up the bottle', `it lies at the water's edge at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}`);
-  t.ok(!early.some((l) => /glints/.test(l)), 'a new game is not told about it'); const q = g.quests.text({ ...s.game.quests, id: 'bottle' }); void q;
+  t.ok(!early.some((l) => /glints/.test(l)), 'a new game is not told about it');
   let y0 = 9, y1 = -9, x0 = 1e9, x1 = -1e9; s.run(40, () => { const a = spot(); y0 = Math.min(y0, a.y - W.floor(a.x, a.z, 5).y); y1 = Math.max(y1, a.y - W.floor(a.x, a.z, 5).y); x0 = Math.min(x0, a.x); x1 = Math.max(x1, a.x); }); t.ok(y0 > 0.02 && y1 < 0.09 && x1 - x0 > 0.03 && x1 - x0 < 0.9, `the swash rolls it about by ${(x1 - x0).toFixed(2)} m, and it neither sinks in nor flies (${y0.toFixed(3)} to ${y1.toFixed(3)} m)`);
 }
 
 // The glint: from the path along the beach, over the crest of the sand, and from close by at the bottle itself; never before a new game is 90 seconds old.
 {
   const star = () => stage.scene.children.find((o) => o.material?.uniforms?.uTurn && o.material.uniforms.uK), look = async (x, z) => { await s.go(x, z); s.run(0.3); let up = null; s.run(8.4, () => { const m = star(); if (m?.visible && m.material.uniforms.uK.value > 0.5) { up = m.position.y - spot().y; return true; } }); return up; };
+  g.claims.answer('fourteen'); // that one goes first at the beach, wherever it is in the game
   const young = g.claims.played < 90 ? await look(2140, 604) : null; s.run(95, null, 1 / 10); const from = []; for (const q of [[2098, 668], [2110, 700], [2085, 601], [2121, 612], [2140, 604]]) from.push(await look(...q));
   t.ok(young === null && from.slice(0, 2).every((h) => h === 0.7) && from.slice(2).every((h) => h !== null && h < 0.03), `it glints, seen from the path half a metre over the sand that hides it (${from.map((h) => h?.toFixed(2) ?? 'not at all').join(', ')})`);
 }
@@ -162,7 +163,6 @@ const answer = async (i, hold = 0.7) => { s.tap('KeyE'); s.run(3.4); let turned 
   const by = []; for (let k = 0; k <= 10; k++) by.push((await at({ cloud: k / 10 })) === 'Blink three times'); t.ok(by.join() === [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0].map(Boolean).join(), `clouds: yes up to ${by.lastIndexOf(true) * 10} percent`);
   const near = []; for (const z of [555, 562, 601, 655, 668]) { let x = 2110; while (!W.surface(x + 0.5, z).water) x += 0.5; Object.assign(sky, { cloud: 0.1 }); await s.put(x - 0.5, z, -Math.PI / 2); s.run(0.4); near.push(prompt()); } t.ok(near.join('|') === '|Blink three times|Blink three times|Blink three times|'.replace(/^\|/, near[0] === '' ? '|' : near[0] + '|') || (near[1] === near[3] && near[2] === 'Blink three times' && near[0] !== near[2] && near[4] !== near[2]), `from z 560 to 660, and not beyond (${near.join(', ')})`);
   t.ok((await at({ visibility: 9000 })) !== 'Blink three times' && (await at({ time: new Date('2026-07-10T21:05:00-05:00') })) !== 'Blink three times' && (await at({}, 601, Math.PI / 2)) !== 'Blink three times', 'not in haze, not at dusk, not with one\'s back to the lake');
-  const say = g.quests; const text = () => say.text({ id: 'bottle', get steps() { return []; }, what: '' }); void text;
   // Somebody comes by day: it says so, and offers the night.
   said.length = 0; (await at({ time: new Date('2026-07-10T13:00:00-05:00') })); const day = prompt(); s.tap('KeyE'); await pause(); const asked = !!g.asking; await press('Digit1'); s.run(0.2); await pause(); t.ok(day === 'Look across the lake' && asked && s.settings.time === 'night', `by day it offers a clear night (${day}, ${asked}, ${s.settings.time}, ${s.settings.weather})`); Object.assign(s.settings, { time: 'live', weather: 'live' });
   // Leaving in the middle costs nothing.
