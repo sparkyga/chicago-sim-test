@@ -87,15 +87,15 @@ export class Locals {
   get met() { return this.list.filter((l) => this.heard(l)).length; }
   /** The figure of someone who is around right now, for things they hold. */
   figure(l: Local): Person | undefined { return this.shown.get(l); }
+  /** Somebody who does not talk, drawn along with the locals: no mark, not in the journal. Whoever adds them moves them, and takes them away with `dismiss`. */
+  extra(p: Partial<Person> & { x: number; y: number; z: number }) { return this.people.add(p); }
+  dismiss(q: Person) { this.people.remove(q); }
 
   private around(l: Local) {
     const h = l.hours;
     return (!h || (h[0] < h[1] ? this.hour >= h[0] && this.hour < h[1] : this.hour >= h[0] || this.hour < h[1])) && (!l.when || l.when());
   }
 
-  /** Somebody who does not talk, drawn along with the locals: no mark, not in the journal. Whoever adds them moves them, and takes them away with `dismiss`. */
-  extra(p: Partial<Person> & { x: number; y: number; z: number }) { return this.people.add(p); }
-  dismiss(q: Person) { this.people.remove(q); }
   /** Let somebody else move this one for a while, for a game: no mark, no talk, nobody bumps into the place where they stood, and their hands are empty. Gives the figure, or null when they are not around.
    *  `back` puts an end to it: they stand where they belong again. */
   lend(l: Local): Person | null {

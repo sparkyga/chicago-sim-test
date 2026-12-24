@@ -4,9 +4,9 @@ import { CODE, closeUp, distant } from '../anim/folk';
 import { tip } from '../anim/cut';
 import { DOING, Sketch } from '../anim/modes';
 import { Mover } from '../anim/mover';
-import { B, Body } from '../anim/rig';
+import { B, Body, type V3 } from '../anim/rig';
 import { Bend, bends, bent, PLAIN, SKIN } from '../anim/skin';
-import { between, cloth, fingers, head, pose, type Pose } from '../anim/solve';
+import { between, cloth, fingers, head, pose, reach, type Pose, type Reach } from '../anim/solve';
 import { bentDepth, lambert, U, type Bending } from './materials';
 import { hypot } from '../anim/quat';
 
@@ -58,6 +58,9 @@ export interface Person {
   on?: { x: number; y: number; z: number; a: number } | null;
   /** A point in the world they look at, as far as a neck turns. */
   look?: { x: number; y: number; z: number } | null;
+  /** A hand that something outside has hold of, such as a leash, while the rest of them goes on as ever. `at` says where its palm is, in their own frame as if they were of average height; it is
+   *  told where that hand would be by itself. Null lets go. Seen only close up. */
+  led?: { hand: 0 | 1; at: (own: V3) => V3 | null } | null;
   /** Something in the right and the left hand. It gets the frame of the hand, which hangs along -y with the thumb toward +x, and is only seen close up. */
   holds?: [THREE.Object3D | null, THREE.Object3D | null];
 }
@@ -168,7 +171,7 @@ class Actor {
   /** Begin with somebody else. */
   take(p: Person, slot: number) {
     if (this.who !== p) this.mover = null;
-    this.who = p; this.slot = slot; this.fade = 1; this.does = null; this.left = this.down = 0; this.wait = 0; this.grips.fill(0.27); this.roams = false; this.calm = 9; this.acts = ''; this.topped = null;
+    this.who = p; this.slot = slot; this.fade = 1; this.does = null; this.left = this.down = 0; this.wait = 0; this.grips.fill(0.27); this.roams = false; this.calm = 9; this.acts = ''; this.topped = null; this.pull = 0;
   }
 
   /** `close` is for those whose feet can be seen: they step on the ground as it is. */
@@ -205,6 +208,7 @@ class Actor {
     else if (p.bones) { b.copy(p.bones.body); for (const i of [0, 1] as const) this.grasp(i, p.bones.grip?.[i] ?? 0.27, 0, dt); }
     else if (m) { m.sample(p.move ? p.move.t : this.time, b); b.solve(); for (const i of [0, 1] as const) this.grasp(i, m.grips?.[i] ?? 0.35, m.points?.[i] ?? 0, dt); if (!p.move && !m.loop && this.time >= m.length) p.motion = null; }
     else if (p.pose) { const q = typeof p.pose === 'function' ? p.pose(t) : p.pose; pose(b, q); this.close(q, dt); } else { sketch(p.mode, t + p.phase * 60, p.phase, p.speed, p.seat); pose(b, S.p); this.close(S.p, dt); }
+    if (p.led || this.pull > 0.01) this.lead(p, first ? 1 : dt, !p.bones && !m && !p.pose);
     this.x = x; this.y = y; this.z = z; this.yaw = yaw; this.on = !!o;
     if ((!roams || this.topped) && (p.look || Math.abs(this.left) + Math.abs(this.down) > 0.01)) this.watch(p, dt);
     if (p.nod) tip(b, p.nod[0], p.nod[1], p.nod[2]);
@@ -243,7 +247,15 @@ class Actor {
   private gesture: Motion = { length: 1, loop: true, sample: (_, o) => { const p = this.who!; sketch(this.last, this.now, p.phase, p.speed); pose(W2, S.p); o.hips.set(W2.hips); o.q.set(W2.q); } };
 
   private close(q: Pose, dt: number) { for (const i of [0, 1] as const) this.grasp(i, q.grip?.[i] ?? (q.bar?.[i] ? 0.92 : q.palm?.[i] ? 0.1 : 0.27), q.point?.[i] ?? 0, dt); }
-  private grasp(i: 0 | 1, g: number, point: number, dt: number) { this.grips[i] += (g - this.grips[i]) * (1 - Math.exp(-14 * dt)); fingers(this.bend, i, this.grips[i], point); }
+  /** The hand that is held from outside, on top of everything else. */
+  private pull = 0; private side: 0 | 1 = 0; private goal: Reach = { at: [0, 0, 0], grip: 0.95, k: 0 }; private own: V3 = [0, 0, 0];
+  private lead(p: Person, dt: number, free: boolean) {
+    const b = this.body, g = this.goal, w = this.own; if (p.led) this.side = p.led.hand;
+    const i = this.side, j = (i ? B.handL : B.handR) * 3; w[0] = b.p[j]; w[1] = b.p[j + 1]; w[2] = b.p[j + 2];
+    const at = p.led && free ? p.led.at(w) : null; if (at) { g.at[0] = at[0]; g.at[1] = at[1]; g.at[2] = at[2]; }
+    this.pull += ((at ? 1 : 0) - this.pull) * (1 - Math.exp(-9 * dt)); g.k = this.pull; if (g.k > 0.01) reach(b, i, g);
+  }
+  private grasp(i: 0 | 1, g: number, point: number, dt: number) { if (this.pull > 0.5 && i === this.side) { g = 0.95; point = 0; } this.grips[i] += (g - this.grips[i]) * (1 - Math.exp(-14 * dt)); fingers(this.bend, i, this.grips[i], point); }
 
   /** How far they would have to turn their eyes to the left and down. */
   private toL = 0; private toD = 0;

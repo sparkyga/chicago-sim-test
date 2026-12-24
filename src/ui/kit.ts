@@ -19,8 +19,8 @@ export interface Row {
   more?: Node | null;
 }
 
-/** "3 of 10" as a share of one, or null. */
-export const share = (t: string) => { const m = /(\d[\d,]*) of (\d[\d,]*)/.exec(t); return m ? Math.min(1, +m[1].replace(/,/g, '') / Math.max(1, +m[2].replace(/,/g, ''))) : null; };
+/** "3 of 10" or "Step 2 of 4" as a share of one, or null. The text has to begin with it: "Bronze at 50 of 100" is a goal and not how far one is. */
+export const share = (t: string) => { const m = /^(?:Step )?(\d[\d,]*) of (\d[\d,]*)/.exec(t); return m ? Math.min(1, +m[1].replace(/,/g, '') / Math.max(1, +m[2].replace(/,/g, ''))) : null; };
 /** A thin bar, 0 to 1. */
 export function meter(p: number) { const i = el('i', 'gauge'); i.style.setProperty('--p', String(Math.max(0, Math.min(1, p)))); return i; }
 

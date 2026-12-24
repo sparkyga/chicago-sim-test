@@ -6,6 +6,9 @@ import { WEAR } from '../../render/people';
 import { span } from '../../anim/cut';
 import { drawn } from '../../anim/gestures';
 import { DOING } from '../../anim/modes';
+import { iceAt } from '../ice';
+import { finished, LAST, news } from './dares';
+import { run } from './smelt';
 import { table } from './odds';
 import { waterAt } from './water';
 import { outside } from '../fishing';
@@ -20,8 +23,12 @@ function lately(g: Game) {
 }
 
 /** Whatever his next line is: to someone who has just caught the golden fish he says something else first. */
-const aware = (line: string | ((g: Game) => string)) => (g: Game) => {
-  const { fish, counts } = g.store.data;
+const aware = (line: string | ((g: Game) => string)) => (g: Game): string => {
+  const { fish, counts } = g.store.data, done = news(fish)[0];
+  if (done) { // one at a time, each with a word about it
+    fish.struck.push(done.id); g.store.touch(); g.progress.gain(done.xp, 'Struck off the list');
+    return finished(fish) ? `${done.word} ${LAST}` : done.word;
+  }
   if (fish.kinds.golden && !counts['casimir:golden']) { counts['casimir:golden'] = 1; return 'Somebody caught the golden one, I hear, and let it go again. You have glitter on your sleeve. I ask no questions.'; }
   return typeof line === 'string' ? line : line(g);
 };
@@ -42,8 +49,15 @@ export function oldAngler(g: Game) {
     folk: { skin: 0xd9a984, hair: 0xb9b6b0, top: 0x6b6f5e, low: 0x4d4a42, accent: 0x5a5444, wear: WEAR.cap | WEAR.vest },
     lines: [
       'Wait until the bobber goes all the way under. Before that it is only a goby reading the menu.',
+      'I keep a list. Ten things, any order. I am too old for half of it, so I put it in your log. Come by when you have done one, I strike it out.',
       lately,
       'A shadow in the water is one certain fish. Big shadow, big fish. Cast right beside it. Nothing else around here is that honest.',
+      () => (iceAt(1306, -1074) === null ? 'In winter this is all ice, and there are holes in it for anybody who brings a coat.' : 'The ice is fine. I am not. The holes are free, the shelter never is. Look at the little round window, tap gently, and wait for the tip to nod.'),
+      () => { // the smelt: now, this evening, or some day
+        const t = g.stage.conditions.time, soon = [2, 4, 6, 8, 10, 12].some((h) => run(new Date(t.getTime() + h * 3600000)));
+        return run(t) ? 'The smelt are in. Straight east of here, at the lake wall. Look for the lantern.' : soon ? 'The smelt are running. After seven in the evening, straight east of here, at the lake wall. Look for the lantern.' : 'In April, at night, the smelt come to the lake wall. Some people there have a net for it, and a tradition. I will not say which one.';
+      },
+      'A lure is a promise. Salmon want it kept at an even pace. A bass likes it interrupted. A pike wants it nervous. Watch how close the shadow comes, it tells you what it thinks.',
       'Rings mean small ones at breakfast. The big ones stay farther out, so throw it far when you mean it.',
       'When one swims by, give the line a small tug. It turns round to look. Do it five times and it leaves, like anybody would.',
       'When a big one runs, let it. When it stops, reel. That is all there is to it, and it took me forty years.',

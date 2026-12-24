@@ -59,6 +59,7 @@ export function kiosk(g: Game) {
 - `Builder` works in its own turned frame and keeps drawing, collision and walkable floors together: `box`, `wall` (with gaps for doors and windows), `floor`, `stairs`, `rail`, `column`, `block` (solid, not drawn), `fence` and `post` (invisible barriers), `draw` and `thin` for things nobody bumps into (`thin` is drawn from both sides). `world()` and `local()` convert, `yaw()` turns a local direction into a yaw. Pass extra meshes, such as signs and glass, through `extra`; they are in the local frame.
 - `Floors` (`src/world/walk.ts`) has `flat`, `quad`, `poly` and `ramp` in world coordinates for free shapes such as a seating bowl. Stairs are walked as a slope: give `ramp` the number of steps as its last argument and feet are put on them. Steps up to 0.55 m are climbed, so a seating bowl can be one sloped floor per section.
 - `Shape` (`src/world/build/shape.ts`): `box`, `quad`, `cyl`, `tube`, `ball`, `beam`, `disc`, `wheel`, and so on. Quad corners run counter-clockwise seen from outside. The last two arguments are colour and surface code.
+- `Clay` (`src/landmarks/exteriors/clay.ts`) models statues: `bar`, `egg`, `limb`, `stone` and `cloth` flow into each other and get one smooth skin, darker in its hollows; `body` and `face` give a figure to dress. It takes 50 to 150 ms, so run it with `Kit.slow(key, place, function* …)`, which works a little at a time while the player is on the way and keeps the result.
 - Draw everything still in as few meshes as possible. For repeated objects (seats, trees, lamps) use one merged `Shape` or an `InstancedMesh`.
 - Free what you make: meshes under `root` are disposed by `Sites`. Give materials of your own `userData.own = true`; never dispose a shared one. Remove anything added to the scene directly in `dispose`.
 
@@ -66,12 +67,13 @@ export function kiosk(g: Game) {
 - A trail or a path that leaves a bridge in a step or at a railing gets a line in `src/world/landings.ts`: the ground then rises to the deck, and the railing across the way is left out.
 - `g.world.enclose(ring, [x, z, yaw])` marks a yard or a pond nobody is to be put into, and where people are let out of it. Teleports, R, vehicles that are called and getting off them keep to it. Only for places without a gate. Call it when the module registers.
 - `src/landmarks/ice.ts` freezes the harbor beside the old angler and North Pond from December 15 to March 5. The ice is a floor like any other (class `C.ICE`). `iceAt(x, z)` gives its height, or null where there is none now; `sweep(x, z, r)` keeps a round spot free of snow; `onIce` hears when a sheet forms or melts. Another sheet is one more outline in `SHEETS`.
+- Fishing is in `src/landmarks/fishing.ts` and `src/landmarks/fishing/`. A place that is known for certain fish is a line in `KNOWN` (`odds.ts`) and in `spotAt` (`places.ts`); another derby board is a line in `BOARDS` (`derby.ts`), another open hole in the ice one in `OPEN` (`icefield.ts`). The rules (`angler.ts`, `lure.ts`, `hole.ts`, `derby.ts`) know nothing about graphics: `tests/sim/anglers.mjs` plays them with made-up people. After a change of any number run `tests/sim/angling.sim.mjs` and `tests/browser/fishing-odds.cjs`.
 - Positions that two modules share are in `src/landmarks/spots.ts`.
 - A place on the map goes into `src/game/places.ts`. Where a jump to it ends, and what the player looks at from there, goes into `FRONTS` in `src/landmarks/exteriors/fronts.ts`. The suite `fronts` checks that nothing stands in the way. For the pin of a quest or a game, `look: [x, z]` is what the player faces on arrival; the suite `visit` checks it.
 
 ### Surfaces
 
-`M` in `src/game/art.ts` is the last argument of drawing calls: BRICK, STONE, BOARDS, CONCRETE, TILE, IVY (follows the season), FABRIC, CHAINLINK (use `solid(S, true)`), CORRUGATED, LOUVER, CHECKER, POOL, FOLIAGE, SHINGLE, ROCK, MOWN; LAMP and SIGN glow at night, LIT is bright at any hour, GLASS is dark reflecting glass, GLOSS is shiny, SHOW is shiny too and stays readable at night, for what has to be seen from far away. `PANE` is the shared see-through glass material. `sign()`, `paint()` and `panel()` make lettering and artwork.
+`M` in `src/game/art.ts` is the last argument of drawing calls: BRICK, STONE, BOARDS, CONCRETE, TILE, IVY (follows the season), FABRIC, CHAINLINK (use `solid(S, true)`), METAL (gold and bronze: what it mirrors takes its colour), CORRUGATED, LOUVER, CHECKER, POOL, FOLIAGE, SHINGLE, ROCK, MOWN, MESH (square wire, see-through like CHAINLINK), PLANKS (boards along z, BOARDS run along x); LAMP and SIGN glow at night, LIT is bright at any hour, GLASS is dark reflecting glass, GLOSS is shiny, SHOW is shiny too and stays readable at night, for what has to be seen from far away. `PANE` is the shared see-through glass material. `sign()`, `paint()` and `panel()` make lettering and artwork.
 
 ### Light indoors
 
@@ -89,11 +91,23 @@ A closed interior needs a `Room`: `{ x, z, a, hx, hz, y0, y1, color, level, keep
 - `g.quests.complete(id)`, `has(id)`; `g.progress.gain(n, 'why')`; `g.store.data.counts[k]` and `best[k]` for anything to remember, then `g.store.touch()`.
 - An act with `easy: true` ends by itself when the player calls a vehicle. In first person the player sees their own body without its head, also on a seat of an act that leaves the camera alone. An act that poses the figure itself and puts the camera where its eyes are ends its `view` with `return g.under(dt, cam.position)`: that brings the body under the camera and leaves out the head. An act that draws arms of its own (`landmarks/courts/hands.ts`) says `arms: true`, then the figure only throws its shadow. `own: 'own'` (without the head) or `own: 'legs'` (without head and arms) settles it by hand; the neck then belongs 13 cm behind the camera and 17 cm below.
 - An act with `game: '<id>'` is a small game: unlock messages wait until it is over, and on a phone the small map, the street sign and the buttons at the top make room for it.
+- When a game begins call `g.garage.makeRoom((x, z) => metres to its ground)`: a car parked there is put away. Otherwise people play through it.
 - A small game with a best result: `g.games.add({ id, name, say, low?, x, z, look?, spots?, medals?, top? })` when the module registers, `g.games.result(id, value)` at the end of a round. It handles records, XP (20 for the first round, 10 for a new best, three times a day at most; 30, 50 and 80 for each medal, once) and the journal. `top` is a fourth medal, 100 XP, that nobody hears of before reaching it.
 - At the end of a round every small game shows the same card: `card(g).show({ title, big: '17', unit: 'of 30', ...judge(g, id, 17), dots, facts, who, says })` from `src/ui/card.ts`. `judge` hands the result to `g.games` and gives the medal, the difference to the best and what the next medal asks for. The card goes away after 8 seconds or with `close()`; its keys (Space "Again", E "Leave") belong into the `keys` of the act. `art` draws a little picture of the round. A number in the `keys` of an act belongs to the act, not to the vehicles.
 - `g.fx.burst(...)`, `g.fx.add(...)` for particles. `audio.play(name, level)`, `audio.loop(name, level)`, `audio.tone(...)`, `audio.hiss(...)`; multiply by `audio.near(x, z, range)` for sounds that belong to a place. Set a loop in every frame in which it should be heard: one that nobody has set for a quarter of a second fades out.
 - Time and weather: `g.stage.conditions` (time, cloud, rain, snow, wind, wet), `U.uNight.value` from 0 to 1, `g.live.data.cubs`.
 - `g.each.push((dt) => …)` runs every frame, everywhere, also behind the start screen and while loading. Return early when the player is far away.
+
+### Ball games
+
+`src/landmarks/baseball/` has the parts of every game with a bat, a glove or a ball that flies. Nothing in there knows a place.
+
+- `flight.ts` moves a ball (`hard`, `big`, `rubber`) through whatever stops it, `catch.ts` follows it ahead of time and says who can have it where, `swing.ts` has the six pitches and what a swing makes of them. All of it is plain numbers and runs in a suite.
+- `plate.ts` is somebody at bat: the mark, the ring, the button to the millisecond, the swing and its body. `crew.ts` is everybody on the field: a pitcher whose hand holds the ball that comes out of it, fielders who run, scoop, dive, catch and throw. `moves.ts` has their movements as tables of keys; look at them with `tests/tools/strip.mjs`.
+- `cues.ts` (bat, ball, glove, trails, signs, words), `eye.ts` (a camera on springs; `both` keeps a fly ball and the place where it comes down in one picture), `button.ts`, `radio.ts`, `sounds.ts`, `picture.ts` (a field from above for the card), `frame.ts` (clears the screen).
+- `batting.ts` is practice, derby and nine at-bats for any place that `venue.ts` can describe: Wrigley Field, Clemente field, Hamlin Park. Another field is one more entry in `src/landmarks/fields/plan.ts`; `fields/field.ts` draws it, `fields/yard.ts` is what a ball bounces off there.
+- `src/landmarks/hawk/` catches home runs outside the wall, `src/landmarks/strikeout/` pitches to a box on a school wall. Another street or yard is one more entry in their `places.ts`, and their suites play it. `hawk/block.ts` is what a ball meets in a real street (house fronts, car roofs, crowns, lamp posts), `hawk/legs.ts` a figure that runs after it and goes over cars and round trunks.
+- `Person.keen` in `People` gives somebody full detail and a pose in every picture however far away, for a camera with a long lens; `simple` the opposite.
 
 ## Shows and secrets
 
@@ -217,6 +231,7 @@ There are two kinds, and neither may be mistaken for a player's avatar. The game
 
 - `People` (`src/render/people.ts`) draws many plain figures in two draw calls: fans, passengers, visitors, staff. Moving them is up to the caller. `folk(rnd)` makes up someone in dull, single-colour clothes. No prints, no names. `WEAR.shorts` and `WEAR.barefoot` are for the beach.
 - `Locals` (`src/game/locals.ts`) are people the player can talk to: `g.locals.add({ id, name, job, x, z, yaw, mode, folk, lines })`. They stand still, carry a small speech mark, say one line per visit and give 20 XP the first time, 5 for each new line and 5 for waving back. They never call out, follow or block the way. Nobody can walk through them; that comes by itself.
+- A local who moves about has `led: (person, dt, doing) => …`. It runs every frame while they are around and has the last word about place, direction, mode, pose and clothes; `doing` is `'talk'`, `'wave'` or null. Keep `x` and `z` of the local where the figure is, and keep the player from walking through. `then` runs after they have spoken: a prompt that begins something, such as a game. People who only belong to the picture come with `g.locals.extra({ x, y, z, folk })` and go with `dismiss`; they cost no draw call of their own. `landmarks/courts/shooter.ts` is an example of both.
 - Close up everybody walks, turns and stops with the same engine as the player. A `Person` can also get a `seat` height, a `pose` of its own (one, or one for the time), a `move` with the time in it or a `motion` that plays by itself, `bones` worked out by a game, a `style` of walking, a point to `look` at, things it `holds`, and `on` for a floor that moves. `people.hand(p, 0)` is the palm of the right hand in the world.
 
 A move made by hand is a few key poses and a smooth way through them: `const THROW = new Keyed([{ t: -1, hip, R, L, rf, lf, … }, …])`, with 0 as the moment that counts (`src/anim/keys.ts`, examples in `src/landmarks/lawn/moves.ts`). The player and people play the same one: `avatar.update(dt, 'ride', 0, { motion: { motion: THROW, t: THROW.at(T) } })`, `person.move = { motion: THROW, t: THROW.at(T) }`. Whoever plays it decides how `T` runs: held back while a button is down, fast on the way through. Feet with the same place in neighbouring keys do not slide, and `THROW.feet` keeps them on the ground while the figure turns. `node tests/tools/strip.mjs out.png --with src/landmarks/lawn/moves.ts move:STONE` films it, and the suite `moves` checks joints and feet.
@@ -279,7 +294,12 @@ The suites `border` (what stands there, who gets past), `over-land`, `over-gates
 ## Animals and traffic
 
 - City animals place themselves by ground, hour, season and weather. An outline in `SHUT` (`src/landmarks/animals/land.ts`) keeps them out of a place. A spot in `HAUNTS` (`census.ts`) makes sure a kind is found there.
+- Every animal moves on bones from `src/anim`. `Steps` puts the feet down and leaves them there, `Quad` (four legs), `Fowl` (birds) and `Seal` carry the body over them. Nothing is played back: you say where the animal is, what it does and what it looks at, and the body follows. A new kind needs a drawn `Model` with named joints (`zoo/furred.ts`, `hoofed.ts`, `feathered.ts`), a line in `zoo/kinds.ts` and, if it does not walk like a horse of its size, one in `zoo/manners.ts`. City animals have theirs in `animals/kinds.ts`.
+- What an animal holds is a `Stance` (four legs) or a `Bearing` (birds): a few named numbers, 0 is standing as drawn. Postures for the zoo are in `zoo/stances.ts`, for birds in `anim/poise.ts`.
+- Bones are worked out every frame close by, less often farther off, and now and then out of the picture (`src/anim/view.ts`). Keep it that way: a phone cannot pose forty animals sixty times a second.
+- A dog belongs to somebody who walks by (`animals/dogs.ts`). `Dogs.post()` gives one to a local who stands in a place.
 - Cars and pedestrians follow `public/data/streets.bin`. After a change to ground, bridges or street furniture, run `pipeline/build_streets.py` again, then `pipeline/write_chunks.py`.
+- `CLOSED.box = [x0, x1, z0, z1]` (`src/landmarks/street/closed.ts`) closes a piece of street for a game or a party. Cars and strollers in it are gone at once, so do it behind a cut of the camera; nobody turns into it until the box is `null` again.
 - Things that move and are solid go into `g.world.collision.moving`. Add and remove only your own.
 
 ## Trees, yards and snow
@@ -336,6 +356,12 @@ node tests/tools/sketch.mjs /tmp/out.png --holes --cols 3 look:-590,10,-3010,-54
 
 ```bash
 node tests/tools/strip.mjs /tmp/out.png --trail --curves knee,elbow gait:stand@1.4 emote:wave "pose:(t) => ({ ...stand(), lean: 0.2 * t })"
+```
+
+`tests/tools/creatures.mjs` does the same for animals, in every gait and posture, with the slide of each foot and the order in which they land. The suite `gaits` holds every kind to that: feet stay where they land, land in the order of the gait, joints bend the right way, nothing goes into the ground. `dogs` looks after the leash.
+
+```bash
+node tests/tools/creatures.mjs /tmp/out.png zebra:walk@1.05 "lion:>lie" "goose:=stand,peck,sleep" squirrel:climb@2.3
 ```
 
 ```bash
