@@ -5,6 +5,7 @@ import { PLACES, within } from '../../src/landmarks/hawk/places';
 import { BALLS, HEAVE, MEDALS, MOST, Round } from '../../src/landmarks/hawk/round';
 import { CLOSED, shutIn } from '../../src/landmarks/street/closed';
 import { BOARD, fromHome } from '../../src/landmarks/wrigley/plan';
+import { FIELDS } from '../../src/landmarks/fields/plan';
 import { U } from '../../src/render/materials';
 
 const t = suite('hawk'), rnd = dice(2026), { hypot, max, min, sqrt, log, cos, floor, abs } = Math, gauss = () => sqrt(-2 * log(1 - rnd())) * cos(6.2832 * rnd()), mid = (L, q = 0.5) => [...L].sort((a, b) => a - b)[min(L.length - 1, floor(q * L.length))], f1 = (v) => v.toFixed(1);
@@ -83,6 +84,16 @@ for (const p of PLACES) {
   }
   t.ok(!bad, `left ${seen.length} times, in ${[...new Set(seen)].join(', ')}: nothing stays behind`);
   const x = P.x, z = P.z; s.hold('KeyW', 1); t.ok(hypot(P.x - x, P.z - z) > 0.8, 'and one walks on');
+}
+
+// Nobody else begins anything where one plays: each place is taken for the round. On the diamond in Lincoln Park that is softball, and its team goes home meanwhile.
+{
+  const say = []; let bad = 0; const names = PLACES.map((p) => p.claim ?? p.id), team = () => !!g.stage.scene.children.find((o) => o.name === 'softball-people')?.visible;
+  for (const [i, p] of PLACES.entries()) {
+    await s.put(p.chair[0] - 1.3, p.chair[1] - 0.6, 0); s.run(0.2); const before = g.claims.free(names[i], 'sixteen'); s.tap('KeyE'); s.run(0.2); const on = !!g.act, during = g.claims.free(names[i], 'sixteen'), players = team(); s.tap('KeyE'); s.run(0.3); const after = g.claims.free(names[i], 'sixteen');
+    say.push(names[i]); if (!before || !on || during || !after || (p.park && (players || !team()))) bad++;
+  }
+  t.ok(!bad && FIELDS.some((f) => names.includes(`field:${f.id}`) && hypot(f.x - PLACES[2].bat[0], f.z - PLACES[2].bat[2]) < 1), `a place is taken for a round and given back: ${say.join(', ')}`);
 }
 
 // Rounds with keys, seen through the real lens, on a wide and on an upright screen: whoever runs to the ring gets something, it is kept, and Space plays again.

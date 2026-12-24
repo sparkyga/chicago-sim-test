@@ -104,7 +104,7 @@ export class Hawk {
     for (const live of this.all.values()) {
       const [x, z] = live.place.chair, d = hypot(P.x - x, P.z - z);
       if (!this.on) {
-        if (!g.act && g.garage.walking && !P.swimming && d < 2.4 && abs(P.y - live.root.position.y) < 1.2 && g.claims.free(live.place.id, 'hawk')) g.prompts.offer({ label: live.place.park ? 'Play center field' : 'Pick up the glove', dist: d * 0.7, act: () => this.start(live.place) });
+        if (!g.act && g.garage.walking && !P.swimming && d < 2.4 && abs(P.y - live.root.position.y) < 1.2 && g.claims.free(live.place.claim ?? live.place.id, 'hawk')) g.prompts.offer({ label: live.place.park ? 'Play center field' : 'Pick up the glove', dist: d * 0.7, act: () => this.start(live.place) });
         for (const m of live.mates) { m.look = d < 7 ? { x: P.x, y: P.y + 1.55, z: P.z } : null; const ax = m.x - P.x, az = m.z - P.z, l = hypot(ax, az); if (l < 0.62 && l > 0.01) { m.x += (ax / l) * (0.62 - l); m.z += (az / l) * (0.62 - l); } }
         near = max(near, audio.near(x, z, 14));
       }
@@ -116,7 +116,7 @@ export class Hawk {
   // --------------------------------------------------------------- the round --
   start(p: Place) {
     const { g } = this, P = g.player, how = g.store.data.counts['how:hawk'] ?? 0;
-    if (!g.claims.take(p.id, 'hawk')) return; // the street is busy with something else
+    if (!g.claims.take(p.claim ?? p.id, 'hawk')) return; // the street is busy with something else
     g.garage.forget(); // no bicycle in the street
     this.place = p; this.on = true; this.foot = g.store.data.camera.foot; this.first = false; this.rounds = 0; this.clock = 0;
     this.white.visible = false; this.white = this.balls[p.park ? 'big' : 'hard']; this.r = STUFF[p.park ? 'big' : 'hard'].r; this.stick.visible = !!p.park;
@@ -153,7 +153,7 @@ export class Hawk {
   private clean() {
     if (!this.on) return;
     const { g, live } = this, P = g.player, m = this.R!.me, st = g.stage;
-    this.on = false; CLOSED.box = null; g.claims.give(this.place.id, 'hawk'); card(g).close(); document.body.classList.remove('hawking');
+    this.on = false; CLOSED.box = null; g.claims.give(this.place.claim ?? this.place.id, 'hawk'); card(g).close(); document.body.classList.remove('hawking');
     this.mitt.removeFromParent(); this.team(false); this.group.visible = false; this.trail.clear(); this.signs.clear(); this.hoop.clear(); this.words.clear();
     if (live) { live.bars.visible = false; live.glove.visible = !live.place.park; this.pile(0); for (const q of live.rail) live.people.remove(q); live.rail = []; const [x, z, yaw] = live.place.chair; live.mates.forEach((q, i) => { const a = yaw + (i ? -0.9 : 0.95); q.x = x - sin(a) * 1.5; q.z = z - cos(a) * 1.5; q.y = g.world.surface(q.x, q.z).y; q.mode = 'stand'; q.speed = 0; q.pose = null; q.yaw = atan2(q.x - x, q.z - z); q.look = null; }); }
     g.avatar.part('head').visible = true; g.avatar.change(0.2);

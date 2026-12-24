@@ -7,6 +7,8 @@ export type Tip = 'west' | 'east' | 'north' | 'south' | 'deep' | 'short';
 
 export interface Place {
   id: string; name: string;
+  /** What `g.claims` calls it, if somebody else plays there too. Left out, it is the id. */
+  claim?: string;
   /** The folding chair with radio and glove, and the way it faces. */
   chair: readonly [x: number, z: number, yaw: number];
   /** Where a round begins, and the way one looks there: at the wall over which they come. */
@@ -66,7 +68,7 @@ export const SHEFFIELD: Place = {
 };
 /** Center field of the first diamond in Lincoln Park, where nobody has ever worn a glove. The field itself is in ../fields/. */
 export const LINCOLN: Place = {
-  id: 'lincoln', name: 'Lincoln Park',
+  id: 'lincoln', name: 'Lincoln Park', claim: 'field:clock',
   chair: [601.6, -3464.2, 2.3], start: [586, -3465, 2.607],
   zone: [562, 610, -3489, -3441],
   field: [[548, 626, -3504, -3430]],
