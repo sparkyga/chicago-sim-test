@@ -54,6 +54,8 @@ export function exteriors(g: Game) {
   group(g, 'oz', 440, -140, 230, P.tinMan, P.scarecrow, P.cowardlyLion, P.dorothy);
   group(g, 'wickerpark', -2235, 1348, 180, P.wicker, WF.gurgoyle, E.wickerHouse);
   group(g, 'triangle', -1425, 1824, 170, E.triangle, WF.algren, E.subway(-1437.7, 1821.8, -1), E.subway(-1468.2, 1790.5, 1));
+  // Park lamps throw a small round light: at the fountain in Wicker Park, on the Triangle, at Holstein's door, on the ways up to The 606.
+  for (const [x, z] of [...[0.985, 2.556, 4.127, 5.698].map((a) => [-2217.6 + Math.cos(a) * 9.6, 1366.2 + Math.sin(a) * 9.6]), [-1438.6, 1804.2], [-1438.4, 1832.6], [-1429.2, 1826.9], [-1420.9, 1821.4], [-1399.4, 1835.6], [-2914.6, -175.1], [-2907.4, -175.1], [-2729.8, 641.6], [-2726.4, 647.6], [-2720.4, 652.2], [-2709.2, 646.8], [-2725.4, 631.2], [-2305, 629.6], [-2322, 630.2], [-2339, 630.7], [-2265.6, 604], [-2265.3, 621], [-2265.4, 635.9], [-2250, 646.4]]) g.world.lamp(x, z, 15, 130);
   clear(g, -1421.8, 1834.7, 1.5, { trees: false, furniture: false, buildings: true }); // a bus shelter that the map takes for a house
   for (const [x, z] of [[-1437.7, 1821.8], [-1468.2, 1790.5]]) { clear(g, x, z, 1.5, { trees: false, furniture: false, buildings: true }); clear(g, x, z, 4.5); }
   group(g, 'coil', -2043, 2252, 120, WF.coil);
@@ -137,7 +139,7 @@ export function exteriors(g: Game) {
   clear(g, -752, 1550, 12, { trees: false, furniture: false, buildings: true }); clear(g, -725.5, 1578, 6, { buildings: true }); clear(g, -727.9, 1535.6, 3, { buildings: true });
   group(g, 'saltshed', -766, 1520, 'chunk', saltShed);
   group(g, 'hideout', -1046, 679, 'chunk', hideout);
-  g.world.shine(-1036.5, 693.5, 0.6); g.world.shine(-1031, 689, 0.5); for (let i = 0; i < 8; i++) g.world.shine(-785.5 + i * 1.45, 1520 + i * 10.8, 0.45); // its strings of lamps, and those under the eaves of the shed
+  g.world.lamp(-1036.5, 693.5, 22, 120); g.world.lamp(-1031, 689, 22, 100); for (let i = 0; i < 8; i++) g.world.lamp(-785.5 + i * 1.45, 1520 + i * 10.8, 22, 90); // its strings of lamps, and those under the eaves of the shed
   // Nothing parks or grows in these, and the benches up on the trail do not belong on the road below.
   UNDER.forEach(([x, z, drive], i) => { const h = drive !== undefined ? 9 : i === 5 ? 14 : 5; g.world.clearing([[x - 15, z - h], [x - 15, z + h], [x + 15, z + h], [x + 15, z - h]]); });
   bloomingdale(g);

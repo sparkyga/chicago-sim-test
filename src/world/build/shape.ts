@@ -35,6 +35,13 @@ export class Shape {
     if (both) this.quad(d, c, b, a, h, m);
   }
 
+  /** Three corners, counter-clockwise from outside. A quad with two equal corners looks the same and costs twice as much. */
+  tri(a: number[], b: number[], c: number[], h: number, m = 0) {
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], wx = c[0] - a[0], wy = c[1] - a[1], wz = c[2] - a[2], nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx, l = Math.hypot(nx, ny, nz) || 1, k = this.v;
+    for (const p of [a, b, c]) this.put(p[0], p[1], p[2], nx / l, ny / l, nz / l, h, m);
+    this.idx.push(k, k + 1, k + 2);
+  }
+
   /** Box by centre and full size. `skip` may list faces to leave out: t b f k l r. */
   box(cx: number, cy: number, cz: number, sx: number, sy: number, sz: number, h: number, m = 0, skip = '') {
     const x0 = cx - sx / 2, x1 = cx + sx / 2, y0 = cy - sy / 2, y1 = cy + sy / 2, z0 = cz - sz / 2, z1 = cz + sz / 2;

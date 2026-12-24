@@ -15,7 +15,7 @@ export const dice = (seed: number): Rnd => { let r = (Math.abs(Math.round(seed))
 /** One faceted lump, uneven like the crowns of the trees: a point on top and two rings below it. */
 export function lump(D: Shape, x: number, y: number, z: number, w: number, h: number, r: Rnd, c: number, code: number) {
   const n = 6, a0 = r() * 6.3, ring = (t: number, q: number, y1: number) => Array.from({ length: n }, (_, i) => { const a = a0 + ((i + t) / n) * 6.2832, e = q * w * (0.86 + r() * 0.3); return [x + Math.cos(a) * e, y + y1 * h * (0.93 + r() * 0.14), z + Math.sin(a) * e]; }), A = ring(0, 0.72, 0.8), B = ring(0.5, 1, 0.34), C = ring(0, 0.7, 0), T = [x + (r() - 0.5) * w * 0.4, y + h, z + (r() - 0.5) * w * 0.4];
-  for (let i = 0; i < n; i++) { const j = (i + 1) % n; D.quad(A[j], A[i], T, T, c, code); D.quad(B[i], A[i], A[j], A[j], c, code); D.quad(B[j], B[i], A[j], A[j], c, code); D.quad(C[j], C[i], B[i], B[i], c, code); D.quad(C[j], B[i], B[j], B[j], c, code); }
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n; D.tri(A[j], A[i], T, c, code); D.tri(B[i], A[i], A[j], c, code); D.tri(B[j], B[i], A[j], c, code); D.tri(C[j], C[i], B[i], c, code); D.tri(C[j], B[i], B[j], c, code); }
 }
 /** A bush of one to three lumps, about `h` high. */
 export function bush(D: Shape, x: number, y: number, z: number, h: number, r: Rnd, code: number = M.IVY, tint?: number) {
@@ -29,11 +29,11 @@ export function strand(D: Shape, P: (u: number, y: number, o: number) => number[
 /** The same bush without its leaves: twigs that fan out from the ground. */
 export function twigs(D: Shape, x: number, y: number, z: number, h: number, r: Rnd) {
   const n = 7 + Math.round(h * 5), a0 = r() * 6.3, c = [0x6d5140, 0x7c5f49, 0x5d4a3e][Math.floor(r() * 3)];
-  for (let i = 0; i < n; i++) { const a = a0 + i * 2.4, l = h * (0.1 + ((i * 7) % 6) * 0.075), t = h * (0.7 + ((i * 5) % 4) * 0.1), s = Math.sin(a) * 0.016, q = Math.cos(a) * 0.016, m = [x + Math.cos(a) * l * 0.35, y + t * 0.5, z + Math.sin(a) * l * 0.35]; D.quad([x + s, y - 0.05, z - q], [x - s, y - 0.05, z + q], [m[0] - s, m[1], m[2] + q], [m[0] + s, m[1], m[2] - q], c, M.FABRIC, true); for (const e of [0, 0.9, -0.8]) { const b = a + e; D.quad([m[0] + s, m[1], m[2] - q], [m[0] - s, m[1], m[2] + q], [x + Math.cos(b) * l * (e ? 1.15 : 1), y + t * (e ? 0.86 : 1), z + Math.sin(b) * l * (e ? 1.15 : 1)], [x + Math.cos(b) * l * (e ? 1.15 : 1), y + t * (e ? 0.86 : 1), z + Math.sin(b) * l * (e ? 1.15 : 1)], c, M.FABRIC, true); } }
+  for (let i = 0; i < n; i++) { const a = a0 + i * 2.4, l = h * (0.1 + ((i * 7) % 6) * 0.075), t = h * (0.7 + ((i * 5) % 4) * 0.1), s = Math.sin(a) * 0.016, q = Math.cos(a) * 0.016, m = [x + Math.cos(a) * l * 0.35, y + t * 0.5, z + Math.sin(a) * l * 0.35]; D.quad([x + s, y - 0.05, z - q], [x - s, y - 0.05, z + q], [m[0] - s, m[1], m[2] + q], [m[0] + s, m[1], m[2] - q], c, M.FABRIC, true); for (const e of [0, 0.9, -0.8]) { const b = a + e; D.tri([m[0] + s, m[1], m[2] - q], [m[0] - s, m[1], m[2] + q], [x + Math.cos(b) * l * (e ? 1.15 : 1), y + t * (e ? 0.86 : 1), z + Math.sin(b) * l * (e ? 1.15 : 1)], c, M.FABRIC); D.tri([x + Math.cos(b) * l * (e ? 1.15 : 1), y + t * (e ? 0.86 : 1), z + Math.sin(b) * l * (e ? 1.15 : 1)], [m[0] - s, m[1], m[2] + q], [m[0] + s, m[1], m[2] - q], c, M.FABRIC); } }
 }
 /** A clump of grass, blades leaning out from the middle. */
 export function tuft(D: Shape, x: number, y: number, z: number, h: number, r: Rnd, c = REED[Math.floor(r() * REED.length)], n = 9) {
-  const a0 = r() * 6.3; for (let i = 0; i < n; i++) { const a = a0 + i * 2.4, l = h * (0.12 + ((i * 7) % 5) * 0.09), t = h * (0.72 + ((i * 3) % 5) * 0.08), s = Math.sin(a) * 0.035, q = Math.cos(a) * 0.035; D.quad([x + s, y - 0.05, z - q], [x - s, y - 0.05, z + q], [x + Math.cos(a) * l, y + t, z + Math.sin(a) * l], [x + Math.cos(a) * l, y + t, z + Math.sin(a) * l], c, M.FABRIC, true); }
+  const a0 = r() * 6.3; for (let i = 0; i < n; i++) { const a = a0 + i * 2.4, l = h * (0.12 + ((i * 7) % 5) * 0.09), t = h * (0.72 + ((i * 3) % 5) * 0.08), s = Math.sin(a) * 0.035, q = Math.cos(a) * 0.035; D.tri([x + s, y - 0.05, z - q], [x - s, y - 0.05, z + q], [x + Math.cos(a) * l, y + t, z + Math.sin(a) * l], c, M.FABRIC); D.tri([x + Math.cos(a) * l, y + t, z + Math.sin(a) * l], [x - s, y - 0.05, z + q], [x + s, y - 0.05, z - q], c, M.FABRIC); }
 }
 /** Flowers of one kind, a few heads on thin stems over leaves near the ground. */
 export function flowers(D: Shape, x: number, y: number, z: number, h: number, r: Rnd, on: boolean) {
