@@ -171,6 +171,10 @@ Parts that shows, quests and small games share. The program says who builds what
 - A secret has `secret: true`, no pin, and a `hint` that the journal shows after `g.quests.hint(id)`, once somebody has come close.
 - A film on a canvas: every scene is a function of the beat that draws one picture and remembers nothing. So a slow phone leaves out pictures and not sound, and a tool can draw any of them. `landmarks/dryer/film.ts` has 17 of them and a pen for cloth, thread and buttons (`cloth.ts`); what stays the same is drawn once (`kept`) or three times (`stamp`) and then laid down. Set `act.game` for as long as it runs: a phone then has its screen for the picture, and news waits.
 
+- A film made by the player: `landmarks/extra/` keeps only the keys that were down in every sixtieth of a second (`takes.ts`), and plays the take again on a stage of its own (`studio.ts`, `cinema.ts`) whenever it is shown. A scene there is a `Reel`: `step(keys)` decides everything and never looks at the picture, `pose` only shows it. After a change to the timing of a scene raise `VERSION`, or old films play wrong.
+- `g.stage.instead` draws the picture in place of the city, for a camera one looks through. Take it away in `cancel`.
+- `house` from `landmarks/musicbox.ts` is the theatre for another film: `house.guest` brings a `Bill` (length, picture, music, when to laugh, what happens when the lights come on), `house.board.say([title, left, right])` changes the letters over the door.
+
 A whole one, with a goose. `tests/sim/kit.sim.mjs` plays it:
 
 ```ts

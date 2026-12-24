@@ -7,7 +7,8 @@ export async function get(url: string, tries = 4, got: (share: number) => void =
   for (let i = 1, quiet = 20000; ; i++) {
     const stop = new AbortController();
     let r: Response | null = null, why: unknown = null, silent = false, timer: ReturnType<typeof setTimeout> | undefined;
-    const wake = () => { clearTimeout(timer); timer = setTimeout(() => { silent = true; stop.abort(); }, quiet); };
+    // A page that was asleep itself, as a tab in the background is, hears its clock first and what has arrived meanwhile a moment later.
+    const wake = () => { clearTimeout(timer); timer = setTimeout(() => { timer = setTimeout(() => { silent = true; stop.abort(); }, 1500); }, quiet); };
     try {
       wake();
       r = await fetch(url, { signal: stop.signal });

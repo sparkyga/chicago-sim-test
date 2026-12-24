@@ -787,7 +787,7 @@ function byteTexture(a: Uint8Array, w: number, h: number) {
 }
 
 /** A parked car as it is drawn (render/bodies.ts): its body up to the windows, and the cabin on top of it. One can stand on either. */
-function carPrisms(x: number, z: number, a: number, y: number, type: number): Prism[] {
+export function carPrisms(x: number, z: number, a: number, y: number, type: number): Prism[] {
   const c = Math.cos(a), s = Math.sin(a), { x: X, belt, roof, half } = CABINS[type], l = CARS[type][0] / 2, box = (x0: number, x1: number, w: number, z0: number, z1: number): Prism => {
     const r = new Float32Array(8);
     [[x1, w], [x1, -w], [x0, -w], [x0, w]].forEach(([p, q], i) => { r[i * 2] = x + p * c + q * s; r[i * 2 + 1] = z - p * s + q * c; });
