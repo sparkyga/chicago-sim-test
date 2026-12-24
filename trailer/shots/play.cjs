@@ -80,21 +80,22 @@ module.exports = [
     frame(t) { this.ride(t); } },
 
   // Batting practice at Wrigley Field. The swing comes at the right moment, the rest is the game's own.
-  { ...hands, id: 'batting', seconds: 5, take: 369, up: 12, hud: true, date: '2026-06-20T17:50:00-05:00', save: { xp: 1310, camera: third, quests: { homerun: 1 }, counts: { 'how:bat': 9 }, places: ['wrigley'] }, weather: { temp: 78, feels: 78, wind: 8, from: 215 },
+  { ...hands, id: 'batting', seconds: 5, hud: true, date: '2026-06-20T17:50:00-05:00', save: { xp: 1310, camera: third, quests: { homerun: 1 }, counts: { 'how:bat': 9 }, places: ['wrigley'] }, weather: { temp: 78, feels: 78, wind: 8, from: 215 },
     caption: { text: 'Step up to the plate', at: 'high', from: 0.8, to: 2.8 },
     async setup() {
-      const { fromHome, YAW_OUT } = await import('/src/landmarks/wrigley/plan.ts'), { SWING } = await import('/src/landmarks/wrigley/game/stance.ts'); this.SWING = SWING;
+      const { fromHome, YAW_OUT } = await import('/src/landmarks/wrigley/plan.ts'), { SWING } = await import('/src/landmarks/baseball/swing.ts'); this.SWING = SWING;
       await R.go(...fromHome(-1.2, 1.5), YAW_OUT); await this.luck(14); await this.run(0.6);
       const B = (this.B = sim.stage.scene.children.find((c) => c.name === 'ballgame').userData.batting);
-      B.rnd = this.dice(1); R.tap('KeyE'); await this.run(0.1);
-      B.aim.up = this.up * Math.PI / 180; B.told = true; // as with W and S; and the word about the wind has been said
+      sim.store.data.counts['rounds:homer'] = 0; B.rnd = B.plate.rnd = this.dice(1); R.tap('KeyE'); await this.run(0.1);
+      B.told = true; // the word about the wind has been said
       while (B.peek().phase !== 'pitch' || B.peek().t < 0.185) await this.run(1 / 30);
       this.tidy();
     },
     // A press may lie anywhere between two pictures. This one comes when the ring has just closed.
     frame(t, dt) {
-      const B = this.B, q = B.peek(), late = q.phase === 'pitch' ? q.t + dt - (q.pitch.time - this.SWING + 0.021) : -1;
-      if (late >= 0 && !this.swung) { this.swung = true; B.rnd = this.dice(this.take); B.pressed.t = performance.now() - late * 1000; R.tap('Space'); }
+      const B = this.B, P = B.plate, q = P.pitch, late = q && B.peek().phase === 'pitch' ? P.t + dt - (q.time - this.SWING + 0.03) : -1;
+      if (q) { P.free = true; P.want.x = q.r; P.want.y = q.y - 0.07; } // as with W A S D
+      if (late >= 0 && !this.swung) { this.swung = true; B.button.fake = late; R.tap('Space'); }
     } },
 
   // The Brown Line between Armitage and Sedgwick.

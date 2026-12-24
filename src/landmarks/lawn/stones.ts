@@ -247,17 +247,17 @@ export function stones(g: Game, kit: Kit) {
 
     // ---- the camera ----
     const O = new THREE.Vector3(), T = new THREE.Vector3(), now = new THREE.Vector3(), seen = new THREE.Vector3(), V2 = new THREE.Vector3();
-    const look = (dt: number, cam: THREE.PerspectiveCamera) => {
+    const look = (dt: number, cam: THREE.PerspectiveCamera): true | 'own' => {
       const tall = cam.aspect < 1, eye = !eyes && st !== 'over', away = !!stone && ((st === 'fly' && since > WHIP + LATE * 0.7) || st === 'end'), y0 = Y;
       const spot = (v: THREE.Vector3, u: number, w: number, y: number) => v.set(p.x - sin(dir) * u + cos(dir) * w, y, p.z - cos(dir) * u - sin(dir) * w);
       let want = 45, soft = 9, turn = 9;
       if (eye) {
         // Through one's own eyes: the head goes down for a stone, and turns after the one that is gone.
-        const A = g.avatar, h = A.body.p, o = 4 * 3; A.root.updateMatrixWorld(true); O.set(h[o] * 0.6 + 0.1, 1.62 + (h[o + 1] - 1.5) * 0.5, h[o + 2] * 0.5).applyMatrix4(A.root.matrixWorld); soft = 20;
+        const A = g.avatar, n = A.joint('neck'); A.root.updateMatrixWorld(true); O.set(n[0] + 0.13, n[1] + 0.17, n[2]).applyMatrix4(A.root.matrixWorld); soft = 26;
         if (away) { const [x, y, z] = stone!.done && sunk ? sunk : where(stone!); T.set(x, y + 0.2, z); want = mix(46, 22, clamp((stone!.x - 4) / 38)); } else {
           // Ahead, and in between down to the heap and at the stone in the hand.
-          const t = him.mode === 'pick' ? him.time : 9, heapward = ease((t - 0.1) / 0.3) * ease((1.0 - t) / 0.25), handward = ease((t - 0.8) / 0.25) * ease((1.75 - t) / 0.3), e = max(heapward, handward), n = Math.tan(P.pitch - 0.14);
-          T.set(-sin(P.yaw), n, -cos(P.yaw)).normalize();
+          const t = him.mode === 'pick' ? him.time : 9, heapward = ease((t - 0.1) / 0.3) * ease((1.0 - t) / 0.25), handward = ease((t - 0.8) / 0.25) * ease((1.75 - t) / 0.3), e = max(heapward, handward);
+          T.set(-sin(P.yaw), Math.tan(P.pitch - 0.14), -cos(P.yaw)).normalize();
           if (e > 0.001) { const [hx, hy, hz] = kit.near(p.x, Y, p.z, P.yaw, [0.12, 0.1, 0.6]), h = held(); V2.set(mix(hx, h.x, handward), mix(hy, h.y, handward), mix(hz, h.z, handward)).sub(O).normalize(); T.lerp(V2, e * 0.86).normalize(); }
           T.multiplyScalar(10).add(O); want = mix(46, 40, handward);
         }
@@ -280,8 +280,7 @@ export function stones(g: Game, kit: Kit) {
       cam.position.copy(now); cam.rotation.set(Math.atan2(seen.y - now.y, hypot(seen.x - now.x, seen.z - now.z)), yawTo(now.x, now.z, seen.x, seen.z), 0);
       const sg = g.stage, across = 2 * Math.atan(Math.tan((lens * D) / 2) * cam.aspect), v = across < 24 * D ? (2 * Math.atan(Math.tan(12 * D) / cam.aspect)) / D : lens;
       sg.zoom = 0; sg.lens(); sg.zoom = g.settings.fov * (v / cam.fov - 1); sg.lens();
-      a.limbs = eye;
-      return true;
+      return eye ? 'own' : true;
     };
 
     P.yaw = mid; P.pitch = 0;
