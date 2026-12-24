@@ -22,3 +22,9 @@
 @media (max-height: 460px) { .motherslip { width: min(250px, 34vw); bottom: 14px; } }
 @media (max-width: 520px) { .motherslip { bottom: max(30vh, 220px); } }
 @media (prefers-reduced-motion: reduce) { .motherslip { animation: none; } }
+
+/* While something comes by the interface stands aside. */
+.hud :is(.tl, .tr, .bl, .br, .dot) { transition: opacity .9s; }
+.benched .hud :is(.tl, .tr, .bl, .dot) { opacity: 0; }
+.benched .hud .br { opacity: .55; }
+.is-touch.benched .topkeys { opacity: 0; pointer-events: none; }

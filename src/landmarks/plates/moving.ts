@@ -27,7 +27,7 @@ const tub = (S: Shape) => {
   S.tube([[0.93, 0.56, 0.05], [0.93, 0.74, 0.05], [0.80, 0.76, 0.05], [0.78, 0.70, 0.05]], [0.018, 0.018, 0.018, 0.02], 7, 0xb9bec2, M.METAL); for (const s of [1, -1]) S.ball(0.93, 0.62, 0.05 + s * 0.09, 0.03, 0.03, 0.03, 6, 0xb9bec2, M.METAL);
 };
 const frontdoor = (S: Shape) => {
-  const c = 0x285243, y0 = -0.1; S.box(0, y0 + 1.02, 0, 0.05, 2.04, 0.9, c, M.GLOSS); for (const s of [1, -1]) S.box(0, y0 + 1.04, s * 0.49, 0.13, 2.16, 0.08, 0xf0ece2); S.box(0, y0 + 2.12, 0, 0.13, 0.09, 1.06, 0xf0ece2); S.box(0.02, y0 + 0.02, 0, 0.3, 0.05, 1.12, 0x9a958c, M.STONE);
+  const c = 0x285243, y0 = -0.1; S.box(0, y0 + 1.04, 0, 0.05, 2.08, 0.92, c, M.GLOSS); for (const s of [1, -1]) S.box(0, y0 + 1.04, s * 0.49, 0.13, 2.16, 0.08, 0xf0ece2); S.box(0, y0 + 2.12, 0, 0.13, 0.09, 1.06, 0xf0ece2); S.box(0.02, y0 + 0.02, 0, 0.3, 0.05, 1.12, 0x9a958c, M.STONE);
   for (const d of [1, -1]) { for (const [y, h] of [[0.45, 0.6], [1.15, 0.5]]) for (const s of [1, -1]) S.box(d * 0.026, y0 + y, s * 0.2, 0.012, h, 0.28, 0x31614f, M.GLOSS); S.box(d * 0.028, y0 + 1.72, 0, 0.012, 0.32, 0.62, 0xffdf9c, M.LIT); S.box(d * 0.034, y0 + 0.82, 0, 0.012, 0.05, 0.24, 0xc7a24a, M.METAL); S.ball(d * 0.06, y0 + 1.0, 0.36, 0.034, 0.034, 0.034, 8, 0xc7a24a, M.METAL); }
   S.box(0.2, y0 + 0.055, 0, 0.36, 0.02, 0.62, 0x8a6a42, M.FABRIC);
 };
@@ -64,6 +64,7 @@ export function moving(s: Stage): Play {
         once.at(clock, Math.floor(clock / 2.6) * 2.6 + 0.4, () => { const L = s.near(x, z, 60); audio.hiss(900, 0.5, 0.09 * L, 0.5, 0, 0.12, 'bandpass', 420); s.g.fx.foam.add(x + (side * e) * 0.8, 0.05, z + side * c * 0.8, 0.5, 1.6, 1, 0.6); s.hush(); });
       }
     });
+    if (s.narrow) { const q = things.filter((e) => e.o.visible && t > e.at + 5).at(-1); if (q) s.glance(q.o.position.x, 1.2, q.o.position.z, dt, 1); }
     once.at(t, 33.4, () => { const [x, z] = [rower.x, rower.z]; talk(s.g, 'Somebody in a bathtub', 'Morning.', { hz: 132, quick: 0.8 }, [P.x + (x - P.x) * 0.25, P.z + (z - P.z) * 0.25]); });
     once.at(t, 52.2, () => { for (const a of [0, 0.22, 0.44]) { const L = s.near(things[4].o.position.x, things[4].o.position.z, 60); audio.tone(170, 0.16 * L, 0.07, 'triangle', a, 0.002, 120); audio.hiss(700, 1, 0.10 * L, 0.03, a); s.hush(); } });
   } };

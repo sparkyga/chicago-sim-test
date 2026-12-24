@@ -44,7 +44,7 @@ export function hat(s: Stage): Play {
     F.set(...axis(s, -1, 0)).addScaledVector(axisV(s, 0, m), 0.12 * sin(roll)).normalize();
     A.copy(F).multiplyScalar(1 - tip).addScaledVector(UP, tip + 0.02).addScaledVector(F, bow * 0.75).normalize(); h.quaternion.copy(Q.setFromUnitVectors(UP, A)); h.rotateY(roll * (1 - tip));
     h.position.set(x, y + 0.004 + (1 - tip) * R * SIZE + hop + air + 0.17 * bow, z);
-    if (Math.abs(w) < 3.2 && ((t > 2 && t < 9.4) || (t > 28.4 && t < 35))) s.look(LINE + 0.8, w * 0.75, 0.55, dt, 0.9);
+    if (Math.abs(w) < 3.2 && ((t > 2 && t < 9.4) || (t > 28.4 && t < 35))) s.look(LINE + 0.8, w * 0.75, 0.55, dt, 0.9); else if (t > 12 && t < 27) s.look(LINE + 1, s.narrow && t > 21 && t < 24.6 ? m * track(HOME, t) * 0.8 : 0, 1.0, dt, 0.6);
     h.visible = t < 12.4 || (t > 25 && t < 39.4);
     // ---------------------------------------------------------------- man --
     const home = t > 18, u = m * track(home ? HOME : MAN, t); man.hidden = home ? t < 20.5 || t > 26.9 : t < 3.6 || t > 13.7;

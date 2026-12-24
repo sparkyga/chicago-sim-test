@@ -68,9 +68,9 @@ export function basket(s: Stage): Play {
     if (knock > 0.98 && sits) { const n = Math.floor(((since - 7) * 5.2) / (2 * PI)); once.at(since, 100 + n - 200, () => { audio.tone(240, 0.12, 0.05, 'triangle', 0, 0.002, 180); audio.hiss(900, 1, 0.12, 0.04); nudge = 0.10; }); }
     { nudge *= 1 - min(1, dt * 5); if (sits) P.eyeY -= nudge * 0.18; }
     // The eye goes up the pole and comes down with the basket.
-    if (sits) { if (t > 0.5 && t < 3.6) s.look(tip + 0.4, w, UP, dt, 1.4); else if (state === 'down') s.look(1.4, w, max(1.05, h + 0.12), dt, 1.6); else if (state === 'taken' && since > 5.8 && since < 9) s.look(2.2, w, h + 0.3, dt, 1); }
+    if (sits) { if (t > 0.5 && t < 3.6) s.look(tip + 0.4, w, UP, dt, 1.4); else if (state === 'down') s.look(1.4, w, max(1.05, h + 0.12), dt, 1.6); else if (state === 'taken' && since > 5.8 && since < 7.6) s.look(2.2, w, h + 0.3, dt, 1); }
     // ------------------------------------------------------------------ food --
-    if (!mine) { food.position.copy(box.position); food.position.y += 0.05; food.rotation.set(0, a, 0); food.visible = box.visible; } else {
+    if (!mine) { food.position.copy(box.position); food.position.y += say.cold ? 0.07 : 0.095; food.rotation.set(0, a, 0); food.visible = box.visible; } else {
       const k = ease(since, 0, 0.7), [x, z] = s.at(0.20, w + 0.02), to = V.set(x, s.y + 0.48 + 0.185, z); if (since < 0.7) food.position.lerp(to, k); else food.position.copy(to);
       // It does not get cold. Four bites, from the third second on.
       const n = min(4, Math.floor(max(0, since - 3.4) / 1.35)); if (n > bites && sits) { bites = n; if (say.cold) audio.hiss(700, 3, 0.09, 0.4, 0, 0.1, 'bandpass', 1100); else { audio.hiss(1500, 0.9, 0.08, 0.05); audio.hiss(900, 0.9, 0.06, 0.07, 0.16); } } const e = 1 - 0.25 * bites; food.children[0].scale.set(1, say.cold ? 1 : 0.45 + 0.55 * e, 0.4 + 0.6 * e); food.visible = sits && bites < 4;

@@ -68,14 +68,16 @@ export function plates(g: City) {
   } });
   const give = (id: NookId) => {
     if (has(id)) return;
-    S.data.counts[key(id)] = 1; S.touch(); list(); g.progress.gain(10, NOOKS.find((n) => n.id === id)!.name);
+    S.data.counts[key(id)] = 1; S.touch(); list(); owed.push(NOOKS.find((n) => n.id === id)!.name);
     if (found() === NOOKS.length) late = 5;
   };
+  /** XP is counted when the interface is back. */
+  const owed: string[] = [];
   /** After the ninth one waits a little before anybody makes a noise about it. */
   let late = -1;
 
   // ------------------------------------------------------------------ plays --
-  let sat: Act | null = null, read = -1, id: NookId | null = null;
+  let still = false, sat: Act | null = null, read = -1, id: NookId | null = null;
   const end = () => { const n = playing.now; if (!n) return; playing.now = null; manner.upright = 0; try { n.play.dispose?.(); } catch (e) { console.error(`bench ${n.id}`, e); } n.stage.dispose(); };
   g.each.push((dt) => {
     const P = g.player, q = sitting(g);
@@ -93,6 +95,9 @@ export function plates(g: City) {
       }
     }
     if (q) { if (read >= 0 && (read += dt) > READ) reader.fade(); if (read > READ + 1) { reader.close(); read = -1; } if (!id) mine.step(dt); }
+    // Nothing on the screen but what comes by.
+    const calm = !!q && !!playing.now && playing.now.t > -0.6 && playing.now.t < playing.now.play.length - 0.5 && !g.asks; if (calm !== still) { still = calm; document.body.classList.toggle('benched', calm); }
+    if (!calm) while (owed.length) g.progress.gain(10, owed.shift()!);
     const now = playing.now;
     if (!now || !(dt > 0)) return;
     if (hypot(P.x - now.stage.x, P.z - now.stage.z) > 170 || !g.settled) { end(); return; }

@@ -60,6 +60,7 @@ export function geese(s: Stage): Play {
       if (!lies) { if (b.tip > 0.01) b.pace = 0; b.ground(dt, mind); } else { b.body.shake = 0; b.ground(dt * (hits < 0.8 ? 1 : 0.3), null); }
       if (t > rise(i) + 0.7) { const k = 100 + i; once.at(t, rise(i) + 0.7 + k * 1e-4, () => { b.body.shake = 0.8; s.near(b.x, b.z, 30); audio.hiss(1700, 0.8, 0.05 * audio.near(b.x, b.z, 30), 0.35, 0, 0.05); s.hush(); }); }
     });
+    if (s.narrow) { const w = t < STOP + 1.4 ? all : null, lead = m * -2.4, mid = m * -0.1; s.look(LINE, w ? m * max(-1.2, -2.9 + FAST * max(0, STOP - t)) : counted >= 0 ? lead + m * min(7, counted) * GAP * 0.8 : t > STOP + 7 && t < HIT - 3.4 ? lead : t > HIT - 3.4 && t < HIT + 0.4 ? m * 2.4 : mid, 0.6, dt, 1.3); }
     // Feathers.
     for (let i = 0; i < N; i++) once.at(t, fell(i) + 0.05 + i * 1e-3, () => {
       const b = all[i]; s.near(b.x, b.z, 45); const L = audio.near(b.x, b.z, 45); audio.hiss(260, 0.8, 0.30 * L, 0.10); audio.hiss(1300, 0.7, 0.13 * L, 0.16); audio.tone(430 - i * 24, 0.07 * L, 0.08, 'sawtooth', 0.03, 0.01, 300); s.hush();

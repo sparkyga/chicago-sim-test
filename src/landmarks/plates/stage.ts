@@ -69,6 +69,8 @@ export class Stage {
     const dx = x - P.x, dz = z - P.z, a = turnBy(P.yaw, atan2(-dx, -dz)), b = atan2(y - P.eyeY, hypot(dx, dz)) - P.pitch; this.speed = min(k, this.speed + dt * k * 1.5); const q = 1 - Math.exp(-1.8 * this.speed * dt); P.yaw += a * q; P.pitch += b * q;
   }
   private speed = 0;
+  /** A phone held upright shows only a slice of all this: there the eye has to follow whoever matters. */
+  get narrow() { return this.g.stage.camera.aspect < 0.95; }
   /** The same for a spot seen from the bench. */
   look(f: number, w: number, h: number, dt: number, k = 1) { const [x, z] = this.at(f, w); this.glance(x, this.y + h, z, dt, k); }
 

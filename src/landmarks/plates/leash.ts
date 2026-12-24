@@ -19,10 +19,10 @@ export function leash(s: Stage): Play {
   s.beasts((d) => { for (const c of dogs) if (c.shown > 0.01 && c.p[0]) d.beast(c, 'terrier', c.y, 0.8); });
   /** Somebody with a bag who has to cross it, and has to cross it again. Metres along the walk, and ahead. */
   const who = s.person({ style: 'plain' }, { wear: WEAR.bag | WEAR.coat, top: 0x4f6272, low: 0x3b3a40, hair: 0x6b4a32 });
-  const A: [number, number][] = [[4.6, -12], [12.8, -1.9], [13.6, -1.35], [16.3, -1.35], [17.5, -0.55], [18.4, 0.3], [25, 10]], AF: [number, number][] = [[4.6, 8.6], [12.8, 4.65], [13.6, 4.3], [16.3, 4.3], [17.5, 2.7], [18.4, 2.1], [25, 1.9]];
-  const C: [number, number][] = [[24.4, 10], [29.6, 2.0], [30.4, 1.45], [32.2, 1.45], [33.4, 0.6], [34.3, -0.3], [42, -12]], CF: [number, number][] = [[24.4, 1.9], [29.6, 2.35], [30.4, 2.65], [32.2, 2.65], [33.4, 4.3], [34.3, 4.85], [42, 8.8]];
+  const A: [number, number][] = [[0.3, -18], [12.8, -1.9], [13.6, -1.35], [16.45, -1.35], [17.15, -0.6], [18.2, 0.3], [22, 7.6]], AF: [number, number][] = [[0.3, 10.3], [12.8, 4.65], [13.6, 4.3], [16.45, 4.3], [17.15, 2.65], [18.2, 2.1], [22, 1.9]];
+  const C: [number, number][] = [[22.1, 9], [26.1, 2.0], [26.9, 1.45], [28.6, 1.45], [29.3, 0.7], [30.4, -0.3], [44.6, -19.5]], CF: [number, number][] = [[22.1, 1.9], [26.1, 2.35], [26.9, 2.65], [28.6, 2.65], [29.3, 4.3], [30.4, 4.85], [44.6, 10.6]];
   const tail = (t: number) => m * (FROM - PACE * t);
-  return { length: 42.5, gift: 34, step(t, dt) {
+  return { length: 44.8, gift: 33, step(t, dt) {
     const head = tail(t), w2 = head + m * LONG;
     dogs.forEach((c, i) => {
       const w = i ? w2 : head, [x, z] = s.at(f(w), w), y = s.ground(x, z), on = Math.abs(w) < FROM + 1.2, dw = 0.1, a = s.way((f(w - m * dw) - f(w)), -m * dw);
@@ -42,14 +42,15 @@ export function leash(s: Stage): Play {
       rope.geometry.getAttribute('position').needsUpdate = true;
     }
     // --------------------------------------------------------------- walker --
-    const back = t > 24.7, on = back ? t < 42 : t > 4.6 && t < 24.4; who.hidden = !on;
+    const back = t > 22.1, on = back ? t < 44.6 : t > 0.3 && t < 22; who.hidden = !on;
     if (on) {
-      const w = m * track(back ? C : A, t), d = track(back ? CF : AF, t), hop = back ? t > 30.3 && t < 33.9 : t > 13.5 && t < 18;
+      const w = m * track(back ? C : A, t), d = track(back ? CF : AF, t), hop = back ? t > 26.8 && t < 30.1 : t > 13.5 && t < 18;
       s.walk(who, d, w, dt, hop ? s.way(back ? 1 : -1, m * (back ? -0.5 : 0.5)) : null, 6);
       // Stands there, looks where it comes from, looks where it goes, and gets over it.
-      const v = back ? ease(t, 30.4, 30.6) - ease(t, 31.9, 32.1) : ease(t, 13.7, 13.9) - ease(t, 16, 16.2), left = back ? t < 31.3 : t < 14.9, q = s.at(f(0), (left ? -6 : 6) * (back ? 1 : -1) * m); who.look = v > 0.5 ? { x: q[0], y: who.y + 0.1, z: q[1] } : null;
+      const v = back ? ease(t, 26.9, 27.1) - ease(t, 28.2, 28.4) : ease(t, 13.7, 13.9) - ease(t, 16, 16.2), left = back ? t < 27.6 : t < 14.9, q = s.at(f(0), (left ? -6 : 6) * (back ? 1 : -1) * m); who.look = v > 0.5 ? { x: q[0], y: who.y + 0.1, z: q[1] } : null;
     }
-    once.at(t, 16.25, () => { who.motion = clip('leap'); }); once.at(t, 32.15, () => { who.motion = clip('leap'); });
+    if (s.narrow) { const w = t < 9 ? head : t < 19 ? m * track(A, t) : t < 27 ? m * 1.5 : w2; if (Math.abs(w) < 6) s.look(LINE, w, 0.6, dt, 1.2); }
+    once.at(t, 16.25, () => { who.motion = clip('leap'); }); once.at(t, 28.4, () => { who.motion = clip('leap'); });
   } };
   function jingle(c: Critter) { if (c.shown < 0.5) return; const L = s.near(c.x, c.z, 24); for (const [q, a] of [[4200, 0], [5100, 0.05]]) audio.tone(q + 200 * s.rnd(), 0.012 * L, 0.06, 'triangle', a, 0.003); s.hush(); }
 }
