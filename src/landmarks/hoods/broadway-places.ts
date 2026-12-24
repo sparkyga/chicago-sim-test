@@ -114,8 +114,8 @@ export function evergreen(k: Kit) {
 /** The store and gym at 3030 N Broadway: panels of white metal over a storey of glass, ribbons of windows set at different lengths, a thin red line of light. */
 export function market(k: Kit) {
   const wh = 0xe2e4e2, gy = 0xb9bfc1, H = 26.8;
-  for (const [e, n] of [[[460.8, -1959.4, 463.1, -1874], 0], [[463.1, -1874, 431.8, -1872.9], 1], [[442.3, -1961.3, 460.8, -1959.4], 2]] as const) {
-    if (n === 2) continue; const p = k.wall(e[2], e[3], e[0], e[1], 4.8), q = p.world(1, 0, 0), inside = n === 0 ? q[0] < 462 : q[2] < -1873.4, f = inside ? k.wall(...e, 4.8) : p, D = f.draw, l = Math.hypot(e[2] - e[0], e[3] - e[1]) - 0.2;
+  for (const [e, n] of [[[463.1, -1874, 460.8, -1959.4], 0], [[431.8, -1872.9, 463.1, -1874], 1]] as const) {
+    const f = k.wall(e[0], e[1], e[2], e[3], 4.8), D = f.draw, l = Math.hypot(e[2] - e[0], e[3] - e[1]) - 0.2;
     D.box(0.12, (H + 5.4) / 2, 0, 0.36, H - 5.4, l, wh, G, 'k'); D.box(0.2, H + 0.1, 0, 0.6, 0.3, l + 0.2, gy, G); D.box(0.36, 5.55, 0, 0.7, 0.34, l + 0.1, gy, G, 'k'); D.box(0.72, 5.3, 0, 0.06, 0.14, l, 0xd8362e, M.LAMP); for (let y = 9.6; y < H - 1; y += 4.25) D.box(0.31, y, 0, 0.03, 0.08, l, gy, 0, 'k'); for (let i = 1; i < l / 7.1; i++) D.box(0.31, (H + 5.4) / 2, -l / 2 + i * 7.1, 0.03, H - 5.6, 0.06, gy, 0, 'k');
     for (let r = 0; r < 4; r++) { let z = -l / 2 + 2 + ((r * 3) % 5); while (z < l / 2 - 5) { const w = Math.min(l / 2 - 2 - z, 7 + ((r * 7 + Math.round(Math.abs(z))) % 4) * 4); win(D, 0.3, 6.7 + r * 4.9 + (r > 1 ? 0.3 : 0), z + w / 2, w, 2.3, { cols: Math.round(w / 1.8), rows: 1, frame: 0x4a5156, trim: gy, sill: false, glass: 0x33434d, lit: r === 3 }); z += w + 2.6 + (r % 2) * 2; } }
     const m = Math.round(l / 5.2); for (let i = 0; i < m; i++) { const z = -l / 2 + (l * (i + 0.5)) / m, w = l / m - 0.7; D.box(0.1, 2.5, z, 0.12, 5, w, 0x2b3840, i % 4 === 1 ? M.GLASS : M.WINDOW, 'kb'); D.box(0.18, 2.4, z + l / m / 2, 0.36, 5.4, 0.6, gy, G, 'kb'); for (const s of [-0.25, 0.25]) D.box(0.18, 2.5, z + s * w, 0.06, 5, 0.07, 0x4a5156, 0, 'kb'); D.box(0.18, 3.4, z, 0.06, 0.08, w, 0x4a5156, 0, 'k'); }
