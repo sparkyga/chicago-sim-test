@@ -1,5 +1,5 @@
 import type { Game } from '../../game/game';
-import { belharbour, belmonttower, blackbay, cottage, roundbay, wedge } from './broadway-late';
+import { belharbour, belmonttower, blackbay, cottage, paintedwall, roundbay, wedge, wellingtoncorner } from './broadway-late';
 import { clear, clearWall, group, quarter } from '../exteriors/kit';
 import { chesterfield } from './broadway-homes';
 import { apfel, armour, bennett, mayer, meeker, quigley, starck } from './broadway-meekerville';
@@ -24,7 +24,7 @@ export function broadway(g: Game) {
   quarter(g, 'clarkbroadway', 400, -1470, [['versey', 403, -1433, 'chunk', versey], ['clarkpoint', 415, -1465, 'chunk', point], ['century', 366, -1497, 'chunk', century]]);
   group(g, 'majestic', 486, -3047, 'chunk', majestic); group(g, 'lakeshoretheatre', 475, -2193, 'chunk', lakeshore);
   clearWall(g, 433.8, -1820.9, 415.3, -1820.4, 6, { trees: false, furniture: false }); group(g, 'wellingtonchurch', 424, -1810, 'chunk', wellington);
-  group(g, 'belharbour', 794, -2250, 'chunk', belharbour); group(g, 'belmonttower', 601, -2243, 'chunk', belmonttower); group(g, 'clarkwedge', 323, -1568, 'chunk', wedge); group(g, 'broadwaycottage', 480, -2133, 'chunk', cottage); group(g, 'surf614', 420, -1660, 'chunk', blackbay); group(g, 'oakdale434', 759, -1742, 'chunk', roundbay);
+  group(g, 'belharbour', 794, -2250, 'chunk', belharbour); group(g, 'belmonttower', 601, -2243, 'chunk', belmonttower); group(g, 'clarkwedge', 323, -1568, 'chunk', wedge); group(g, 'broadwaycottage', 480, -2133, 'chunk', cottage); group(g, 'surf614', 420, -1660, 'chunk', blackbay); group(g, 'oakdale434', 759, -1742, 'chunk', roundbay); group(g, 'wellingtoncorner', 484, -1805, 'chunk', wellingtoncorner); group(g, 'surfwall', 302, -1656, 'chunk', paintedwall);
   group(g, 'chesterfield', 495, -1700, 'chunk', chesterfield);
   quarter(g, 'meekerville', 965, -1840, [['meekerville1', 935, -1840, 'chunk', apfel, bennett], ['meekerville2', 985, -1840, 'chunk', armour, mayer, starck], ['meekerville3', 1018, -1956, 'chunk', meeker], ['meekerville4', 950, -1750, 'chunk', quigley]]);
   group(g, 'briarsheridan', 850, -2080, 'chunk', briar); group(g, 'martin', 445, -2163, 'chunk', martin); group(g, 'barry500', 650, -1981, 'chunk', barry); group(g, 'surf610', 431, -1660, 'chunk', surf610); group(g, 'oakdale506', 648, -1742, 'chunk', oakdale); group(g, 'roscoe537', 530, -2581, 'chunk', roscoe); group(g, 'wellington649', 320, -1815, 'chunk', wellington649);

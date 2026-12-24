@@ -1,5 +1,6 @@
 import { M } from '../../game/art';
-import type { Kit, Place } from '../exteriors/kit';
+import type { Shape } from '../../world/build/shape';
+import { box, type Kit, type Place } from '../exteriors/kit';
 import { win } from './broadway-win';
 import { plainArch } from './broadway-worship';
 
@@ -64,4 +65,31 @@ export function roundbay(k: Kit) {
   const p = k.wall(755.8, -1744, 764.1, -1744.7), D = p.draw, z = 2, x = -0.6, r = 2.35, st = 0xc4beb0, N = 12, H = 12.4;
   D.cyl(x, z, -0.4, H, r, r, N, st, M.HEWN, false); for (const y of [0.9, 4.6, 8.2]) D.cyl(x, z, y - 0.1, y + 0.1, r + 0.08, r + 0.08, N, 0xd2ccbe, CUT); D.cyl(x, z, H - 0.6, H - 0.3, r + 0.05, r + 0.22, N, 0xd2ccbe, CUT); D.cyl(x, z, H - 0.3, H + 0.15, r + 0.3, r + 0.3, N, 0xd2ccbe, CUT, true);
   for (const a of [-0.8, 0, 0.8]) { p.frame(x, 0, z, a); for (const y of [1.6, 5.3, 8.9]) win(p.draw, r - 0.03, y, 0, 1, 2.1, { cols: 1, rows: 2, trim: 0xd2ccbe, head: 0.22 }); } p.frame(); p.bump(-0.5, x + r, z - r, z + r, -0.4, H);
+}
+
+/** A round-headed crest of terra cotta, `r` wide to each side, that stands on the edge of a roof. */
+function crest(D: Shape, x: number, y: number, z: number, r: number, color: number, inner: number) {
+  const N = 10, P = (e: number, i: number, d: number) => { const a = (Math.PI * i) / N; return [x + d, y + 0.5 + Math.sin(a) * e, z + Math.cos(a) * e]; };
+  D.box(x, y + 0.2, z, 0.6, 0.6, r * 2 + 0.5, color, CUT); for (let i = 0; i < N; i++) { D.quad([x + 0.12, y + 0.5, z], [x + 0.12, y + 0.5, z], P(r - 0.35, i + 1, 0.12), P(r - 0.35, i, 0.12), inner, CUT); D.quad(P(r - 0.4, i, 0.26), P(r, i, 0.26), P(r, i + 1, 0.26), P(r - 0.4, i + 1, 0.26), color, CUT); D.quad(P(r, i, 0.26), P(r, i, -0.25), P(r, i + 1, -0.25), P(r, i + 1, 0.26), color, CUT); D.quad([x - 0.25, y + 0.5, z], [x - 0.25, y + 0.5, z], P(r, i, -0.25), P(r, i + 1, -0.25), color, CUT); }
+  D.ball(x + 0.16, y + 0.5 + r * 0.42, z, 0.16, r * 0.24, r * 0.24, 8, color, CUT);
+}
+/** Broadway and Wellington, 1911: the round bay on the corner and the crests over it and over the middle of the long front. */
+export function wellingtoncorner(k: Kit) {
+  const p = k.wall(484.7, -1822.2, 485.9, -1781.8), D = p.draw, cr = 0xd2c8b0, lt = 0xe0d8c4, H = 11.1, [x, , z] = p.local(486.6, 0, -1822.2), r = 2.1, N = 12;
+  D.cyl(x, z, 4.1, H + 0.3, r, r, N, cr, CUT, false); D.cyl(x, z, 3.5, 4.1, r - 0.7, r, N, lt, CUT, false); for (const y of [4.1, 7.6, H - 0.2]) D.cyl(x, z, y - 0.1, y + 0.12, r + 0.1, r + 0.1, N, lt, CUT); D.cyl(x, z, H + 0.2, H + 0.5, r + 0.15, r + 0.25, N, lt, CUT, true);
+  for (const a of [-0.35, 0.79, 1.93]) { p.frame(x, 0, z, a); for (const y of [4.8, 8.2]) win(p.draw, r - 0.05, y, 0, 1.15, 2.1, { cols: 1, rows: 2, frame: 0xe8e4da, trim: lt, sill: false }); D.box(r - 0.02, 7.35, 0, 0.1, 0.5, 1.1, lt, CUT, 'k'); }
+  p.frame(x, 0, z, 0.79); crest(p.draw, r - 0.55, H + 0.4, 0, 1.75, lt, cr); p.frame(); p.bump(-0.5, x + r, z - r, z + r, 3.5, H);
+  crest(D, 0.1, H - 0.2, -4, 2.3, lt, cr); for (const s of [1, -1]) D.box(0.05, 7.6, -4 + s * 1.9, 0.1, 5, 0.14, lt, CUT, 'k'); for (const y of [5.1, 10.1]) D.box(0.05, y, -4, 0.1, 0.14, 3.94, lt, CUT, 'k');
+}
+/** Clark and Surf: a painted wall in turquoise, rose and black. The pattern is our own. */
+export function paintedwall(k: Kit) {
+  const p = k.wall(293, -1658.2, 311, -1658.8), D = p.draw, W = 16.6, H = 6.7;
+  p.board(W, H, (c, w, h) => {
+    box(c, 0, 0, w, h, '#2f9f9c'); const u = w / 10, C = ['#e79aa0', '#25364a', '#f1cf86', '#7fd0c4', '#8a78b8'];
+    for (let i = 0; i < 10; i++) { box(c, i * u, h * 0.42, u, h * 0.09, i % 2 ? '#25364a' : '#f1e6d2'); c.fillStyle = i % 2 ? C[0] : C[2]; c.beginPath(); c.moveTo((i + 0.15) * u, h * 0.42); c.lineTo((i + 0.85) * u, h * 0.42); c.lineTo((i + 0.5) * u, h * 0.51); c.fill(); }
+    for (let i = 0; i < 5; i++) { const x = (i * 2 + 1) * u, y = h * 0.8; box(c, x - u, h * 0.51, u * 2, h * 0.49, i % 2 ? '#e79aa0' : '#2f9f9c'); for (let j = 4; j > 0; j--) { c.fillStyle = C[(i + j) % 5]; c.beginPath(); c.arc(x, h, (u * 0.95 * j) / 4, Math.PI, 0); c.fill(); }
+      for (let j = 0; j < 7; j++) { const a = Math.PI * (1.12 + (j * 0.76) / 6); c.strokeStyle = '#25364a'; c.lineWidth = h * 0.012; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * u * 0.8, y + Math.sin(a) * h * 0.22); c.stroke(); c.fillStyle = C[(j + 2) % 5]; c.beginPath(); c.arc(x + Math.cos(a) * u * 0.8, y + Math.sin(a) * h * 0.22, h * 0.022, 0, 7); c.fill(); } }
+    for (let i = 0; i < 10; i++) { box(c, i * u, 0, u, h * 0.42, i % 2 ? '#e79aa0' : '#56b8b0'); c.fillStyle = C[(i + 1) % 5]; c.beginPath(); c.moveTo((i + 0.5) * u, h * 0.05); c.lineTo((i + 0.9) * u, h * 0.21); c.lineTo((i + 0.5) * u, h * 0.37); c.lineTo((i + 0.1) * u, h * 0.21); c.fill(); }
+  }, 0.12, 3.75, 0, { px: 32 });
+  for (const z of [-6, -2, 2, 6]) win(D, 0.13, 4.75, z, 1.7, 1.55, { cols: 2, rows: 2, frame: 0x24282b, trim: 0x25364a }); D.box(0.1, 7.25, 0, 0.3, 0.3, 17.8, 0xcfc5ae, CUT, 'k');
 }
