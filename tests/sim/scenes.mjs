@@ -1,5 +1,6 @@
 // Moments from the game with the player's figure in them, for film strips: strip.mjs scene:name.
 // Each gets s from boot.mjs, brings the player into the moment, and may return { length: seconds, each(t, dt): runs before every frame, with(): more objects to draw }.
+import { CHAIR } from '../../src/landmarks/wrigley/zero/chair';
 import { SPOTS as REC } from '../../src/landmarks/records/spots';
 import { at as onLane, LANES } from '../../src/landmarks/lawn/lanes';
 import { HOLES, toWorld } from '../../src/landmarks/lawn/course';
@@ -303,6 +304,8 @@ const over = (h, d, run = 1.1) => async (s) => {
 };
 /** Swimming at an edge or a ladder until the hands are on it. */
 const grab = (s) => { keys(s, ['KeyW']); for (let k = 0; !s.player.climb && k < 400; k++) s.frame(); };
+/** Sit down in center field at night, and go on to second `at`. */
+async function zero(s, at) { s.conditions.time = new Date('2026-06-21T23:00:00-05:00'); await take(s, 'Sit down', CHAIR.x + 0.6, CHAIR.z + 0.4, { r: 1.6 }); await pause(3); s.run(0.2); if (!s.game.act?.cues) throw new Error('nobody sits'); s.game.act.cues.skip(at); s.run(0.4); return { length: 3 }; }
 export const SCENES = {
   /** Not in service: the sleigh in December, the rod in January, the air mattress in July, the triangle in October, dinner in November, the lawn in May, a wedding in June. */
   flatcar: onFlatcar('2026-12-10T19:00:00-06:00', { seat: 0 }), flatcarrod: onFlatcar('2026-01-20T19:00:00-06:00', { seat: 0 }), flatcarpool: onFlatcar('2026-07-01T21:00:00-05:00', { seat: 0 }),
@@ -529,6 +532,8 @@ export const SCENES = {
   async paradetalk(s) { await concert(s); s.run(6); return { length: 3 }; },
   async paradelake(s) { await concert(s); s.run(22); return { length: 4 }; }, async paradehome(s) { await concert(s); for (let i = 0; i < 80 && s.game.parade.state !== 'home'; i++) s.run(1); s.run(4); return { length: 4 }; },
   // Begun and played for a moment, for the suites that break things off.
+  /** The chair in center field: the blanket goes up; the years; the rain; the flag. */
+  async zero(s) { return zero(s, 2.2); }, async zeroyears(s) { return zero(s, 55); }, async zerorain(s) { return zero(s, 78); }, async zeroflag(s) { return zero(s, 102); },
   async ninth(s) { await take(s, 'The ninth', 536, -3847, { r: 2 }); s.run(3); return { length: 2 }; },
   async upperdeck(s) { const [x, z] = at(PLATFORM.k, 0.5); await take(s, 'Ten balls at the flags', x, z, { y: PLATFORM.y + 0.1, r: 2 }); s.run(3); return { length: 2 }; },
   async nightshift(s) { s.conditions.time = new Date('2026-06-21T01:00:00-05:00'); const [x, , z] = HUT.world(1.35, 0, -8.95); await fresh(s, x, z); s.run(1); await take(s, 'Put on the paper hat', x, z, { r: 1.2 }); s.run(5); return { length: 2 }; },
