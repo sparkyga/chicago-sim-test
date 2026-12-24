@@ -23,7 +23,10 @@ async function piece(c) {
     : `[0:v]${tone}scale=${Math.round((W * z) / 2) * 2}:${Math.round((H * z) / 2) * 2}:flags=lanczos,crop=${W}:${H}`;
   const pad = `fps=${FPS},tpad=stop_mode=clone:stop_duration=2`;
   const card = have ? '' : `,drawtext=text='${c.shot}':fontcolor=white@0.6:fontsize=${H / 12}:x=(w-tw)/2:y=h*0.3`;
-  await run([...src, ...(said ? ['-framerate', String(FPS), '-i', path.join(words, '%05d.png')] : []), '-filter_complex', `${base},${pad}${card}[a]${said ? `;[1:v]scale=${W}:${H}:in_range=full:out_range=tv:out_color_matrix=bt709,format=yuva444p[w];[a][w]overlay=0:0:format=yuv420[o]` : ''}`, '-map', said ? '[o]' : '[a]', '-frames:v', String(N), '-an', '-r', String(FPS), '-video_track_timescale', '15360', '-c:v', 'libx264', '-preset', draft ? 'ultrafast' : 'fast', '-crf', draft ? '26' : '12', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', file]);
+  await run([...src, ...(said ? ['-framerate', String(FPS), '-i', path.join(words, '%05d.png')] : []), '-filter_complex', `${base},${pad}${card}[a]${said ? `;[1:v]scale=${W}:${H}:in_range=full:out_range=tv:out_color_matrix=bt709,format=yuva444p[w];[a][w]overlay=0:0:format=yuv420[o]` : ''}`, '-map', said ? '[o]' : '[a]', '-frames:v', String(N), '-an', '-r', String(FPS), '-video_track_timescale', '15360', '-c:v', 'libx264', '-preset', draft ? 'ultrafast' : 'fast', '-crf', draft ? '26' : '12', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-f', 'mp4', `${file}.part`]);
+  // A run that is stopped halfway must not leave a piece that looks finished, and a clip that is too short must not move everything after it.
+  const n = Number(spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=nb_frames', '-of', 'csv=p=0', `${file}.part`]).stdout); if (n !== N) throw new Error(`${c.shot} has ${n} pictures instead of ${N}`);
+  fs.renameSync(`${file}.part`, file);
   return file;
 }
 (async () => {
