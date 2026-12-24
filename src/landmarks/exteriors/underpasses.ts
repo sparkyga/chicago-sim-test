@@ -29,7 +29,7 @@ function ends(side: number, L: Line, e: -1 | 1): [number, number][] {
 }
 
 function wall(k: Kit, side: number, L: Line) {
-  const P = paving(k), solid = k.at(k.x, k.z, 0, 0), A = beside(side, L, WALL), B = beside(side, L, WALL + 0.35), D = beside(side, L, WALL + BEHIND + 0.6), W = k.g.world;
+  const P = paving(k, 240), solid = k.at(k.x, k.z, 0, 0), A = beside(side, L, WALL), B = beside(side, L, WALL + 0.35), D = beside(side, L, WALL + BEHIND + 0.6), W = k.g.world;
   // It sinks to nothing at both ends, where the bank does.
   const top = L.map((p, i) => { const e = min(i, L.length - 1 - i); return max(p[2], e ? p[3] + 0.12 : min(p[3], p[2] + 0.5)); });
   for (let i = 0; i + 1 < L.length; i++) {

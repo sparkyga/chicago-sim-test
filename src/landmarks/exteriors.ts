@@ -265,6 +265,8 @@ export function exteriors(g: Game) {
   // One surface of paving between the Chess Pavilion and the new edge at the water, where the map has slivers of lawn and gravel. Lawn around the Couch Tomb, up to its fence and inside.
   repave(g, [[2078.4, 948], [2081.8, 948], [2083.2, 975], [2083.2, 996], [2078.4, 996]], { [C.PATH]: C.PAVED });
   repave(g, [[2081.2, 964.2], [2085.5, 963.2], [2092.8, 956.2], [2096.2, 958.4], [2090.6, 965], [2088.5, 978.5], [2081.2, 978.5]], { [C.GRASS]: C.PAVED, [C.PATH]: C.PAVED, [C.ROCK]: C.PAVED });
+  // The Lakefront Trail goes around the seats of the pavilion on the side of the lake.
+  repave(g, [[2080.6, 965], [2083.8, 965], [2083.8, 952], [2081.9, 941], [2080.6, 941]], { [C.GRASS]: C.PAVED, [C.PATH]: C.PAVED, [C.ROCK]: C.PAVED });
   repave(g, [[2088, 958.4], [2094, 951], [2103, 940], [2107, 948], [2104, 958.4]], { [C.PLAZA]: C.PAVED }); repave(g, [[2086.4, 957.8], [2096.6, 945.4], [2099.8, 945.4], [2090.4, 957.8]], { [C.ROCK]: C.GRASS });
   repave(g, Array.from({ length: 16 }, (_, i): [number, number] => [1541.2 + Math.cos(i * 0.3927) * 9.6, 785.4 + Math.sin(i * 0.3927) * 9.6]), { [C.PLAZA]: C.GRASS, [C.PATH]: C.GRASS });
   clear(g, PAVILION[0], PAVILION[1], 7); clear(g, COUNCIL[0], COUNCIL[1], 5.5); clear(g, 1306, -601, 3);
