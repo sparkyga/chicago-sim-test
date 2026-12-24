@@ -142,6 +142,21 @@ There are two kinds, and neither may be mistaken for a player's avatar. The game
 
 Keep both few. One or two locals per landmark, about fifteen in the whole city. Lines are one or two short sentences: something true about the place, a hint, a bit of dry humour. First names only, never a real person.
 
+## The edge of the map
+
+`World.play` is the outline. There is no wall on it: road works stand 4 m outside, and past them one gets up to 90 m farther before being led home.
+
+- `src/game/edge.ts` runs after every step of the player, on foot or in any vehicle. On land it slows the way out from 55 m on, turns people around on the side with more room and leads them back along the way they came, cars in the lane for it, until they steer themselves. A bus backs out. Whoever is wedged, or keeps pushing for 18 seconds without getting anywhere, is fetched with a veil, vehicle and all. On the lake a current runs home from the buoys, in the air the wind turns the nose from 150 m before the line on.
+- `World.past(x, z)` gives the metres outside, negative inside, and the direction that leads out. `within(x, z, m)` is the test to use where a thing may lie a little outside, `inPlay` where it may not. Nobody passes `FENCE`, 100 m.
+- A craft that turns back by itself sets `vehicle.edge = 1` every frame while it does. It then gets the wind, but nobody turns it a second time.
+- `src/landmarks/border/line.ts` finds every street, alley, track, river and trail that leads out, from the map's own data, so it stays right when the map is rebuilt. A street stays open only if a lane of the traffic leads through it. `zones.ts` decides what closes the others: `plan()` deals out the rows of `fronts.ts` and the designs so that neighbours differ, and the alleys theirs. A big street gets something of its own by an entry in `GATES` (`gates.ts`), named after the street and the side it leaves by: `n`, `s` or `w`.
+- A design is a function `(Z, h, m)` that draws behind the row with the parts of `parts.ts`: +x points into the city, `h` is half the width of the street, `m` is 1 or -1 for the way round. Keep the first two metres behind the row free, one gets past it on the side of `m`.
+- Words are in `art.ts`. `LOCAL` has the line for each street by name, and a second one for its other end; `ALLEY` has those of the alleys. No sign says what another one says. Two short lines, dry, no exclamation marks.
+- `close()` in `line.ts` tells the traffic: `net.shut` marks closed roadways, `net.dead` single lanes from which every move leads into one. Nobody takes either, so check both when choosing a way for a car. A turn into a dead lane goes into the lane beside it. Outside the line cars may turn into a closed street, and are gone 30 m behind the corner.
+- `Zone.lamp` and `Zone.flasher` blink by themselves and glow at night. `g.world.lamp(x, z, r, level)` puts one more pool of lamplight on the ground, for every surface; call it while the game starts.
+
+The suites `border` (what stands there, who gets past), `over-land`, `over-gates` and `over-wet` (trips over the line) cover all of it. `SPOTS=300 WHY=1` makes the trips more and talkative.
+
 ## Animals and traffic
 
 - City animals place themselves by ground, hour, season and weather. An outline in `SHUT` (`src/landmarks/animals/land.ts`) keeps them out of a place. A spot in `HAUNTS` (`census.ts`) makes sure a kind is found there.

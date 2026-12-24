@@ -37,7 +37,6 @@ export class Garage {
   private solid: Prism | null = null;
   private lampAuto = true;
   private lampOn = false;
-  private edgeSaid = 0;
   private spray = 0;
   readonly tread: Tread;
   private wash: Wash;
@@ -184,7 +183,7 @@ export class Garage {
   /** A free spot beside the vehicle. Boats prefer dry land or a dock. */
   private exit(v: Vehicle): [number, number, number] | null {
     const W = this.world, d = v.def, wet = d.kind === 'water', free = (x: number, z: number): [number, number, number] | null => {
-      if (!W.inPlay(x, z) || this.intoPen(v.x, v.z, x, z)) return null;
+      if (!W.within(x, z, 95) || this.intoPen(v.x, v.z, x, z)) return null;
       const f = W.floor(x, z, v.y + 2.3), s = W.surface(x, z), y = f.kind === 'water' ? s.y - 1.2 : f.y;
       if (f.kind !== 'water' && Math.abs(f.y - v.y) > (wet ? 2.3 : 1.3)) return null;
       const p = W.collision.resolve(x, z, y, y + HEIGHT, RADIUS + 0.03, 0.5);
@@ -239,7 +238,6 @@ export class Garage {
     this.ghosts = this.ghosts.filter((g) => g.age <= 0.25);
     if (input.active && input.hit('KeyF')) { this.lampOn = !this.lit; this.lampAuto = false; audio.play('click'); }
     const v = this.current, P = this.player;
-    this.edgeSaid = Math.max(0, this.edgeSaid - dt);
     if (v) {
       v.wind = wind;
       if (!this.riding) {
@@ -285,7 +283,6 @@ export class Garage {
     if (d.kind === 'pack' && v.grounded && !was) { P.grounded = true; P.vy = 0; audio.play('land', 0.5); this.fx.burst(v.x, v.y + 0.1, v.z, 8, 2.4, { color: 0xcfc7b8, alpha: 0.4, life: 0.6, size: 0.3, grow: 1, fall: 0, up: 0.3 }); }
     const b = v.takeBump();
     if (b > 0.12) audio.play(d.kind === 'water' ? 'splash' : 'bump', b);
-    if (v.edge && !this.edgeSaid) { this.edgeSaid = 6; this.hooks.say('Edge of the map'); }
     if (v.sunk) {
       this.fx.foam.add(v.x, this.world.surface(v.x, v.z).y + 0.05, v.z, 1.2, 2, 1.4, 0.9);
       this.fx.burst(v.x, this.world.surface(v.x, v.z).y + 0.2, v.z, 26, 3.2, { color: 0xe8f4f8, life: 0.9, size: 0.3, up: 4 });

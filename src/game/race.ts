@@ -291,7 +291,7 @@ export class Race {
     const hop = course.rides.map(byId).find((d) => d.jump), keys: Key[] = [];
     if (course.rides[0] === 'plane') { if (g.hud.touch) keys.push(key('KeyQ', 'Q', 'Trick'), key('KeyS', 'S', 'Slower')); else keys.push(key('Space', 'Space', 'Up'), key('KeyC', 'C', 'Down'), key('KeyQ', 'Q', 'On edge')); } else if (course.kind === 'air') keys.push(key('Space', 'Space', 'Up'), key('KeyC', 'C', 'Down')); else if (course.kind !== 'foot') keys.push(key('Space', 'Space', hop ? 'Hop' : course.kind === 'water' ? 'Slide' : 'Brake'));
     keys.push(key('KeyR', 'R', 'Restart'), key('KeyE', 'E', 'Leave'), key('KeyV', 'V', 'View'));
-    this.act = { title: course.name, keys, drives: true, run: course.kind === 'air' ? 'Faster' : course.kind === 'foot' ? 'Run' : '', update: (dt) => this.step(dt), view: (dt, cam) => this.view(dt, cam), cancel: () => this.stop() };
+    this.act = { title: course.name, keys, drives: true, music: 'race', run: course.kind === 'air' ? 'Faster' : course.kind === 'foot' ? 'Run' : '', update: (dt) => this.step(dt), view: (dt, cam) => this.view(dt, cam), cancel: () => this.stop() };
     this.bar = { title: course.name, keys };
   }
 

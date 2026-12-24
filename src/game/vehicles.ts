@@ -150,7 +150,7 @@ export class Vehicle {
   /** Could this vehicle stand here without touching anything? */
   fits(x: number, z: number, yaw: number, y0?: number): number | null {
     const W = this.world, d = this.def, s = Math.sin(yaw), c = Math.cos(yaw);
-    if (!W.inPlay(x, z)) return null;
+    if (!W.within(x, z, 70)) return null;
     const water = d.kind === 'water', here = W.surface(x, z), y = y0 ?? (water ? here.y : W.floor(x, z, here.y + 0.7).y);
     for (const o of d.off.includes(0) ? d.off : [0, ...d.off]) {
       const px = x - s * o, pz = z - c * o;
@@ -356,13 +356,12 @@ export class Vehicle {
       if (d.kind === 'ground') { if (v * n < 0) { this.hit(v, Math.abs(n)); this.speed *= Math.abs(n) > 0.75 ? -0.12 : 1 - Math.abs(n) * 0.5; } } else { const dot = (this.vx * sx + this.vz * sz) / l; if (dot < 0) { this.hit(dot, 1); this.vx -= (1.15 * dot * sx) / l; this.vz -= (1.15 * dot * sz) / l; } }
       this.yaw += Math.max(-1.6 * h, Math.min(1.6 * h, tq * 0.6));
     }
-    const [cx, cz] = W.clampToPlay(this.x, this.z);
-    if (cx !== this.x || cz !== this.z) { this.x = cx; this.z = cz; this.speed *= 0.9; this.edge = 1; }
+    [this.x, this.z] = W.fence(this.x, this.z);
     this.spot = [this.x, this.z, this.yaw];
   }
   /** Where it stood when nothing was in the way: x, z and yaw. */
   private spot: [number, number, number] = [NaN, NaN, 0];
-  /** Counts down after touching the edge of the map. */
+  /** Set to 1 by a craft that turns back at the edge of the map by itself, and counts down: then `game/edge.ts` does not turn it as well. */
   edge = 0;
 
   private hit(v: number, n: number) { this.bump = Math.max(this.bump, Math.min(1, (Math.abs(v) * n) / 14)); }
