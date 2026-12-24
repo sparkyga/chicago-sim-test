@@ -26,6 +26,7 @@ t.ok(boots.ok && boots.n > shorts.n && long.n === jeans.n, `bottoms: long as jea
 const print = made({ top: 'kit-tee' }), first = drawn, print2 = made({ top: 'kit-tee' }), kept = drawn, v = print.map.version; again(); t.ok(first === 1 && kept === 1 && print2.map === print.map && drawn === 2 && print.map.version > v && !!made({ top: 'flag' }).map && !made({}).map, 'the picture on a shirt is painted once, and again when asked');
 t.ok(brought({ ...plain, hat: 'kit-ring' }) && brought({ ...plain, top: 'kit-tee' }) && !brought({ ...plain, hat: 'cap', top: 'bags', bottom: 'waders', hair: 'curly' }) && made({ hat: 'gone', top: 'gone', bottom: 'gone', hair: 'gone' }).ok, 'something from a module that is not there any more: the figure wears the first of the list');
 
+EMOTES.length = 10; // the ten that the game began with: those that quests bring along would stand in the order of the wheel
 EMOTES.push({ ...EMOTES[0], id: 'kit-a', name: 'Sock', need: { quest: 'dibs', hush: true } }, { ...EMOTES[0], id: 'kit-b', name: 'Bow', need: { quest: 'dibs', text: 'x' } });
 const quiet = G.choices().map((c) => c.e.name); said.length = 0; G.quests.complete('dibs'); const now = G.choices();
 t.ok(said.some((l) => /^New in Look: Dibs tee, Counting tee, Boots, Cone\./.test(l)) && said.some((l) => /^New gesture: Sock, Bow\./.test(l)), `done: "${said.filter((l) => /^New/.test(l)).join('" "')}"`);

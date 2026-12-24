@@ -109,6 +109,7 @@ Parts that shows, quests and small games share. The program says who builds what
 - Clothes come with their quest: `hat`, `hair`, `tee` and `bottom` from `anim/wardrobe.ts`. Gestures: push one into `EMOTES`. Both take `need: { quest, text }`; `text: '???'` hides the name, `hush: true` keeps a gesture off the wheel until it is earned. `g.quests.complete` announces them.
 - Every bench is a seat. `sitting(g)` from `landmarks/benches.ts` tells which one and for how long, `g.world.face(x, z, yaw)` turns one of the map, `bench(g, id, [[x, z, yaw]])` puts up another. A place where somebody already is, is not offered: `People.at(x, y, z, r)` finds whoever stands or sits at a spot.
 - A secret has `secret: true`, no pin, and a `hint` that the journal shows after `g.quests.hint(id)`, once somebody has come close.
+- A film on a canvas: every scene is a function of the beat that draws one picture and remembers nothing. So a slow phone leaves out pictures and not sound, and a tool can draw any of them. `landmarks/dryer/film.ts` has 17 of them and a pen for cloth, thread and buttons (`cloth.ts`); what stays the same is drawn once (`kept`) or three times (`stamp`) and then laid down. Set `act.game` for as long as it runs: a phone then has its screen for the picture, and news waits.
 
 A whole one, with a goose. `tests/sim/kit.sim.mjs` plays it:
 
@@ -347,6 +348,13 @@ node tests/tools/strip.mjs /tmp/out.png --trail --curves knee,elbow gait:stand@1
 
 ```bash
 node tests/tools/creatures.mjs /tmp/out.png zebra:walk@1.05 "lion:>lie" "goose:=stand,peck,sleep" squirrel:climb@2.3
+```
+
+`tests/tools/reel.cjs` draws contact sheets of a film on a canvas, without the game around it: every picture of a scene, both sides of every cut, or whatever `--js` puts on the sheet. It needs the dev server. Errors of movement hide between samples, so look at all pictures of a scene once.
+
+```bash
+node tests/tools/reel.cjs /tmp/out.png --turns 13 --per 64 --cols 11 --size 180
+node tests/tools/reel.cjs /tmp/out.png --cuts 1-16
 ```
 
 ```bash

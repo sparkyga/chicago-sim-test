@@ -57,7 +57,10 @@ export class Film {
   outline: HTMLCanvasElement | null = null;
   private last = -1;
 
-  constructor(px = 512) { this.pen = new Pen(px); this.canvas = this.pen.canvas; this.map = new THREE.CanvasTexture(this.canvas); this.map.colorSpace = THREE.SRGBColorSpace; this.map.generateMipmaps = false; this.map.minFilter = THREE.LinearFilter; }
+  constructor(px = 512) { this.pen = new Pen(px); this.canvas = this.pen.canvas; this.map = new THREE.CanvasTexture(this.canvas); this.map.colorSpace = THREE.SRGBColorSpace; this.near(false); }
+
+  /** Is it as large on the screen as on the canvas? Then it stays sharp. From across the room it needs smaller copies of itself, or it would glitter. Holds from the next picture on. */
+  near(on: boolean) { this.map.generateMipmaps = !on; this.map.minFilter = on ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter; }
 
   /** Show the film at so many turns of the drum. Does nothing until the next picture is due. */
   show(turns: number) { const f = min(TURNS * PER - 1, floor(turns * PER + 1e-6)); if (f !== this.last) this.picture(f); }
