@@ -20,7 +20,7 @@ export interface Manner extends Style {
   /** How the tail hangs or stands, and how much it swishes by itself. */ tail: number; swish: number;
   /** How it lies: like a cat with its forearms ahead, or like a cow with everything folded under. */ lies: 'paws' | 'folded';
   /** Which end gets up first. Horses and dogs begin in front, cattle, deer and camels behind. */ first: 'front' | 'hind';
-  /** Sits like a dog, or upright on its bottom like a bear or an ape. */ sits: 'dog' | 'up';
+  /** Sits like a dog, like one with its neck stretched forward, or upright on its bottom like a bear or an ape. */ sits: 'dog' | 'low' | 'up';
   /** How busy its head is: 1 is a dog, 3 a squirrel, 0.4 a cow. */ busy: number;
   /** How gladly it rests one hind foot on its tip while it stands about, as horses do: 0 never, 1 half of the time. */ slack: number;
   /** Shoulders come down by this much at most when the neck alone does not reach the ground, and what share of its length the neck goes down before they do. */ stoop: number; dive: number;

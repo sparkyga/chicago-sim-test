@@ -1,7 +1,7 @@
 // Pictures of animals in the game, close up: node .v2/tools/animals-look.cjs out.png x,z,time kind[:n] ...   (kind in the city, or zoo:kind)
 const { open } = require('../../tests/browser/lib.cjs'), { writeFileSync } = require('fs');
 (async () => {
-  const [out, place, ...want] = process.argv.slice(2), [x, z, time] = place.split(','), { b, p, errs } = await open({ w: 900, h: 560, settings: { time: time ?? 'noon' }, save: { tutorial: true } }), shots = [];
+  const [out, place, ...want] = process.argv.slice(2), [x, z, time] = place.split(','), { b, p, errs } = await open({ w: 900, h: 560, settings: { time: time ?? 'noon', life: 1 }, save: { tutorial: true } }), shots = [];
   await p.evaluate(async ([x, z]) => { await sim.teleport(+x, +z, 0, 0); sim.advance(4, 1 / 30); }, [x, z]);
   for (const w of want) {
     const info = await p.evaluate(async (w) => {

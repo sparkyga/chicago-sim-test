@@ -27,7 +27,7 @@ export function stance(way: Way, act: Act, k: Skeleton, t = 0, sits: Manner['sit
     case 'prowler':
       if (act === 'graze') return { dip: 1, mouth: 0.05 + 0.02 * Math.sin(t * 5.3), head: -0.7, nyaw: 0.38 * Math.sin(t * 0.8), sho: 0.2 }; // nose along the ground
       if (act === 'sit' && sits === 'up') return { hip: 0.75, seat: 1, up: 1, pitch: 0.95, bx: -0.12, neck: -0.55, head: 0.02, hr: 1, hl: 1, hx: 0.24, hy: -0.60, hz: -0.02 };
-      if (act === 'sit') return { hip: 0.75, seat: 1, th: 1, sho: 0.04, bx: -0.12, neck: 0.45, head: 0, tail: 0.35 };
+      if (act === 'sit') return { hip: 0.75, seat: 1, th: 1, sho: 0.04, bx: -0.12, neck: sits === 'low' ? -0.05 : 0.45, head: 0, tail: 0.35 };
       if (act === 'lie') return { hip: 1, sho: 0.8, tf: 1, th: 1, roll: 0.08, neck: 0.12, tail: 0.15 };
       if (act === 'sleep') return { hip: 1, sho: 1, tf: 1, th: 1, roll: 0.16, dip: 1, mouth: 0.05, head: -0.1, nyaw: 0.4, tail: 0.15 };
       return {};

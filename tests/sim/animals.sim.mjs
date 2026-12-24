@@ -150,7 +150,7 @@ await go(-1430, 1816, NOON);
 // ------------------------------------------------------ squirrel and rabbit --
 {
   await go(959, -1275, NOON);
-  let up = false, down = false, long = 0, sunk = 0;
+  let up = false, down = false, long = 0, sunk = -9;
   /** Legs that are drawn out to the ground, or hips in the lawn: what goes wrong when it takes hold of the bark or lets go. At a dead run a joint may give by a centimetre. */
   const whole = (b) => { const c = b.c, P = c.body.P, k = c.body.k; for (const l of k.legs) { const d = (i, j) => Math.hypot(...[0, 1, 2].map((e) => l.p[i][e] - l.p[j][e])), A = P.at(l.j[1], ...l.p[1]), a = [A.x, A.y, A.z], B = P.at(l.j[4], ...l.p[4]); long = Math.max(long, Math.hypot(B.x - a[0], B.y - a[1], B.z - a[2]) / (P.size * (d(1, 2) + d(2, 3) + d(3, 4)))); } if (b.state === 'ground') sunk = Math.max(sunk, L.ground(c.x, c.z, c.y + 0.1) - (c.y + P.at(k.body, ...k.hip).y)); };
   for (const b of of('squirrel').slice(0, 4)) {

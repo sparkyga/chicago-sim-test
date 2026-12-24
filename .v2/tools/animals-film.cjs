@@ -1,7 +1,7 @@
 // A film strip of an animal in the game: node .v2/tools/animals-film.cjs out.png x,z,time kind[:n] step count [stop]   (dog: with its person, seen from the side; stop: the person stands still)
 const { open } = require('../../tests/browser/lib.cjs'), { writeFileSync } = require('fs');
 (async () => {
-  const [out, place, want, step = '0.12', count = '8', mode = ''] = process.argv.slice(2), [x, z, time] = place.split(','), [kind, n = 0] = want.split(':'), { b, p, errs } = await open({ w: 640, h: 470, settings: { time: time ?? 'noon' }, save: { tutorial: true } }), shots = [];
+  const [out, place, want, step = '0.12', count = '8', mode = ''] = process.argv.slice(2), [x, z, time] = place.split(','), [kind, n = 0] = want.split(':'), { b, p, errs } = await open({ w: 640, h: 470, settings: { time: time ?? 'noon', life: 1 }, save: { tutorial: true } }), shots = [];
   await p.evaluate(async ([x, z]) => { await sim.teleport(+x, +z, 0, 0); sim.advance(6, 1 / 30); }, [x, z]);
   for (let i = 0; i < +count; i++) {
     const say = await p.evaluate(([kind, n, step, mode, i]) => {
