@@ -22,15 +22,40 @@ One swing for all of golf: `swing.ts` (`Meter` on the ground, `Swing`), rules in
 - **Third floor of the Flat Iron.** The elevator is at 1579 Milwaukee Avenue, as the plan says. The green arch of the plan is on North Avenue in the measured house, so the doors with the red marquee are the way in. The room is only built while somebody is up there; the outside of the house is hidden from in there, because its walls are drawn from both sides and would hang in the windows. The windows stand between the real piers.
 - **The ninth has no driver.** With one, 81 % of the best players needed three strokes. The board at the tee says why there is none.
 - **Pins: the yards on the ring are for the tee one stands on.** From the upper deck of the ballpark a ball flies farther; the clubs know that (`Bag(drop)`).
-- **Long drive without wind and without the net.** What counts is where the ball would end on an empty field in still air, so every bay and every day are worth the same. The old record of 257 stays comparable: a clean drive goes 232 to 236 yards, all one has 256 to 259.
+- **Long drive without wind and without the net.** What counts is where the ball would end on an empty field in still air, so every bay and every day are worth the same. The old record of 257 stays comparable: a clean drive goes 230 to 235 yards, all one has 256 to 259.
 - **A lost ball** goes back to where it was hit from, or just before the bridge when the bridge has opened there.
+- **Signs dissolve** when the camera of a golfer comes closer than two metres, or they would stand before a ball that lies just past the tee.
 - **Deck golf counts only for the stars** and has a card of its own. The lanes roll, the house does not.
 - **The players on the field of Wrigley Field** take a break while somebody plays from the upper deck.
 - Two steamer chairs of the beach house moved to the lake side, a few seats behind home plate made room for the platform, trees that grew through the windows on North Avenue are gone.
 
 ## Numbers
 
-NUMBERS
+Players of the plan on the real code, medians or means (plan in brackets):
+
+| | Beginner | Casual | Good | Expert |
+| --- | --- | --- | --- | --- |
+| Flags, no wind, of 100 | 39 (42) | 62 (62) | 84 (84) | 96 (95) |
+| Flags, 4 m/s | 31 (32) | 58 (57) | 83 (81) | 94 (94) |
+| The ninth, strokes | 5.4 (5.5) | 4.5 (4.6) | 4.1 (4.2) | 3.5 (4.0) |
+
+| Nine holes | First time | With practice |
+| --- | --- | --- |
+| Diversey | 27.8 (27.9) | 20.4 (20.0) |
+| Flat Iron | 31.5 (29.4) | 17.8 (17.3) |
+| Beach house, three lanes, par 8 | 10.9 | 5.7 |
+
+- No hole is an ace every time any more. The most frequent ones with practice: "Diner, late" 75 %, "Two people and a fork" 58 %.
+- 84,000 strokes of beginners on Diversey: every ball comes to rest, none gets stuck.
+- From hit to next ball 5.4 to 6.0 s without touching anything; ten balls in a hurry take 26 to 32 s.
+- Holding and tapping count from the moment of the event: 24, 30, 60, 75 and 144 pictures a second give the same ball within 2 yards, the tap within half a thousandth of a second. A tap within 20 ms is pure; 60 ms off costs 15 of 192 yards with the wood and bends the ball by 9.
+- 253 interruptions (E, teleport, bike, menu, a call; at 5 to 9 stages of every game) and a ride up and down with four kinds of trouble: nothing stays behind, nobody is stuck. Random keys: 60 s and more at every place.
+- An old save with bags 12, mini golf 18, drive 257 and skips 14 keeps all four, also after poorer rounds.
+- To draw, by night in winter: Diversey 6 calls and 25,700 triangles, range 8 and 19,700, ninth 4 and 4,500, beach house 5 and 5,700, Flat Iron 4 and 45,300. By day the shadows come on top, 9 to 15 calls in all.
+
+Suites, all green: headless `golf` 20, `swing` 19, `art` 15, `nine` 11, `deck` 10, `golfbreaks` 10, and the 42 others; browser `golf` 13, `range` 11, `lawnbots` 10, `lawnphone` 18, `lawn`, `stones`, `pad`, `ui`, `beachhouse`, `exteriors`. `wrigley` is 22 of 23: "a bike rides in through the service gate onto the field" also fails on the common branch without my work. `kit` measures microseconds and fails when the machine is busy; alone it passes.
+
+The old browser suites for golf, range, players and phone tested version 1 (ten balls, dots, a card as a list) and now play the new games; what they checked is still checked. Changed on purpose: a ball that lies on the drawbridge is followed until the bridge has moved, and the triangle limit is 30,000 a place, as in the brief, not 44,000 for two.
 
 ## Changed in shared files
 
@@ -40,18 +65,17 @@ NUMBERS
 - `src/landmarks/exteriors/flatiron.ts`: exports `LOFT`; the third floor is hollow, with solid walls, floor and roof.
 - `src/landmarks/wrigley/plan.ts` (`PLATFORM`), `seats.ts`; `wrigley/game/index.ts` names the group of players `ballplayers`.
 - `src/landmarks/beachhouse/season.ts`: the two chairs.
-- `src/landmarks/lawn/kit.ts`: the aiming dots, `swingPose` and `layClub` of version 1 are gone; nobody used them any more.
+- `src/landmarks/lawn/kit.ts`: `shy(material)` and `GAP` for the signs; the aiming dots, `swingPose` and `layClub` of version 1 are gone; nobody used them any more.
 
 ## For others
 
 - **The golf shot from home plate** (secrets): `teeOf(g, kit)` in `pins.ts` gives swing, camera, trail and words; `pins(g, kit, stand)` is a whole game from any tee with any flags. `Swing.update(dt, ball, yaw, field, lie)` alone gives `'hit'` in the frame of the contact, then `shot` flies through the `Field` one hands in (ground, wind, net, `touch`).
-- **More mini golf**: a `Nine` for `rounds(g, kit).add(…)`, holes made with `make` as in `artgolf.ts`, ids that nobody has (used: 1 to 9, 11 to 19, 21 to 23), a site that calls `course.base` as in `deckgolf.ts`. The stars, the card, the look at a hole and the way to the next tee come by themselves.
+- **More mini golf**: a `Nine` for `rounds(g, kit).add(…)`, holes made like those in `artgolf.ts`, ids that nobody has (used: 1 to 9, 11 to 19, 21 to 23; `course.clock` in `greens.ts` ends at 23), a site that calls `course.base` as in `deckgolf.ts`. The stars, the card, the look at a hole and the way to the next tee come by themselves.
 - Pictures: `.v2/tools/golf/pic.cjs` with the helpers of `help.js` (`tee`, `bay`, `loft`, `easel`, `ship`, `nine`, `deck`), strips: `scene:putt`, `scene:drive`, `scene:flags`, `scene:putter`.
 
 ## Weak points, for `LOG.md`
 
 - The ninth is easier for the best players than planned: 62 % need three strokes or fewer (plan about 25 %). A putt with the real button is more even than in the plan's model. Median and medals fit.
-- From some places on a green or a lane the sign of the hole fills the right edge of the picture, when the ball lies one or two metres past it.
 - A golfer whose ball lies farther than 2.4 m away comes in from outside the picture instead of walking all the way.
 - Other people do not play. The lanes, the bays and the ninth are empty but for the keeper and the ball picker.
 - The pictures on the walls of the Flat Iron are our own jokes about kinds of art; no real work, no name.

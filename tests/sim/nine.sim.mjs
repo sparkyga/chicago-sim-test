@@ -6,6 +6,7 @@ import { ball, hit, play, speed } from '../../src/landmarks/lawn/putt';
 import { card } from '../../src/ui/card';
 
 const t = suite('nine'), s = await boot({ radius: 420, save: { xp: 5000 }, settings: { life: 0 } }), { game: g, player: P, world: W, input: I, store, stage } = s, S = store.data, rnd = dice(Number(process.env.SIM_SEED ?? 5)), C = card(g), D = Math.hypot, [px, pz] = NINTH.pin;
+Math.random = dice(Number(process.env.SIM_SEED ?? 5) + 1); // the luck of the game is the same in every run
 const peek = () => g.act?.peek?.() ?? null, label = () => g.prompts.current?.label ?? '', clamp = (v, a, b) => Math.min(b, Math.max(a, v)), frames = (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) s.frame(dt); }, until = (f, limit = 30, dt = 1 / 60) => { let n = 0; while (n * dt < limit && !f()) { s.frame(dt); n++; } return n * dt; };
 const traces = () => [g.act && 'a game', ...stage.scene.children.filter((o) => /^(lawn-(swing|yards|golfball|putt|line|ball)|trail)$/.test(o.name) && o.visible).map((o) => o.name), Math.abs(stage.zoom) > 0.3 && 'zoom', C.on && 'a card', g.avatar.root.getObjectByName('lawn-club') && 'a club', g.avatar.root.getObjectByName('lawn-putter') && 'a putter', document.body.classList.contains('playing') && 'an empty screen'].filter(Boolean).join();
 const walk = (x, z, near = 0.4, stop) => { for (let i = 0; i < 1500 && D(x - P.x, z - P.z) > near && !stop?.test(label()); i++) { s.face(x, z); I.set('KeyW', true); s.frame(); } I.set('KeyW', false); s.frame(); };
