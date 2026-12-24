@@ -1,0 +1,7 @@
+// count.mjs folder port   Serves a built site as a real host does, text packed, and counts what goes out: GET /__count gives [files, bytes, the biggest] since the last time.
+import { createServer } from 'node:http'; import { existsSync, readFileSync, statSync } from 'node:fs'; import { gzipSync } from 'node:zlib'; import { extname, join } from 'node:path';
+const [dir, port] = process.argv.slice(2), T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/json' }, kept = new Map(); let files = 0, bytes = 0, all = new Map();
+createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); if (u === '/__count') { r.end(JSON.stringify([files, bytes, [...all].sort((a, b) => b[1] - a[1]).slice(0, 6)])); files = bytes = 0; all = new Map(); return; }
+  const f = join(dir, u === '/' ? 'index.html' : u); if (!existsSync(f) || !statSync(f).isFile()) { r.statusCode = 404; r.end(); return; }
+  if (!kept.has(f)) { const raw = readFileSync(f), pack = /\.(html|js|css|json|webmanifest)$/.test(f); kept.set(f, pack ? [gzipSync(raw), true] : [raw, false]); } const [b, z] = kept.get(f);
+  r.setHeader('content-type', T[extname(f)] ?? 'application/octet-stream'); if (z) r.setHeader('content-encoding', 'gzip'); r.setHeader('content-length', b.length); files++; bytes += b.length; all.set(u.split('/').pop(), b.length); r.end(b); }).listen(Number(port));
