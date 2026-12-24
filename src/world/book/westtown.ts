@@ -15,5 +15,7 @@ export const westtown: Page[] = [
   { at: [-1436, 1067], what: 'The hotel at Ashland and North, 1551 W North, eight storeys of grey panels, 2020; after a drawing by its architects', kind: 'modern', floors: 8, high: 26, flat: true, wall: 0x8b8f91, side: 0x7a7e80, round: true, trim: 'grey', frame: 'black', win: 'wide', head: 'none', top: 'coping', edge: 'none' },
   { at: [-1295.3, 1814.7], what: 'Apartments of dark red brick with black balconies beside the Alliance building, 1510 W Division, four storeys', kind: 'modern', floors: 4, flat: true, wall: 0x7d463d, trim: 'dark', frame: 'black', win: 'wide', head: 'none', top: 'coping', edge: 'none', made: true },
   { at: [-1414.7, 2224.5], what: 'Low brick house behind the corner of Ashland and Augusta', kind: 'brick', wall: 0x8f5a48, trim: 'limestone', made: true },
+  { at: [-1177, 1463.9], what: 'Low house beside the red gable at Cleaver and Blackhawk', flat: true, wall: 0xcfc8b8, made: true },
+  { at: [-1175.8, 1662], what: 'Red brick flats beside the corner of Cleaver and Potomac, 1254 N Cleaver, three storeys with a bay', kind: 'brick', floors: 3, wall: 0x8f4539, trim: 'limestone', bay: 'slant', top: 'metal', made: true },
   { at: [-1315, 1985], what: 'Wicker Park Lofts, 1515 W Haddon, six storeys of grey brick with white panels beside the windows, 2016', kind: 'modern', floors: 6, high: 19.8, flat: true, wall: 0x77797c, side: 0x77797c, trim: 'white', frame: 'grey', win: 'wide', head: 'none', top: 'coping', edge: 'none' },
 ];
