@@ -1,0 +1,25 @@
+import type { Pack } from '../format';
+import { C } from '../classes';
+import { STYLE } from '../palette';
+
+/** The ground of a chunk with the houses drawn in, half a metre to a cell. The raster of the map only says what the ground under a house is. */
+export function withHouses(p: Pack, size: number): Uint8Array | null {
+  const a = p.a, cls = a.cls as Uint8Array | undefined;
+  if (!cls) return null;
+  const out = cls.slice(), N = Math.round(Math.sqrt(cls.length)), k = N / size, mid = size / 2, { bp0, pr0, rv0, vxy, pz0, bgmed, bstyle } = a, X = new Float64Array(256);
+  for (let b = 0; b < (bstyle?.length ?? 0); b++) {
+    if (bstyle[b] === STYLE.CANOPY) continue;
+    for (let q = bp0[b]; q < bp0[b + 1]; q++) {
+      if (q > bp0[b] && pz0[q] > bgmed[b] + 200) continue; // what hangs high over the ground leaves room below
+      const s = rv0[pr0[q]], e = rv0[pr0[q + 1]]; let lo = 1e9, hi = -1e9;
+      for (let i = s; i < e; i++) { const z = mid + vxy[i * 2 + 1] * 0.01; if (z < lo) lo = z; if (z > hi) hi = z; }
+      for (let j = Math.max(0, Math.ceil(lo * k - 0.5)), J = Math.min(N - 1, Math.floor(hi * k - 0.5)); j <= J; j++) {
+        const z = (j + 0.5) / k; let n = 0;
+        for (let r = pr0[q]; r < pr0[q + 1]; r++) for (let i = rv0[r], l = rv0[r + 1], h = l - 1; i < l; h = i++) { const zi = mid + vxy[i * 2 + 1] * 0.01, zh = mid + vxy[h * 2 + 1] * 0.01; if (zi > z !== zh > z && n < 256) X[n++] = mid + (vxy[i * 2] + ((vxy[h * 2] - vxy[i * 2]) * (z - zi)) / (zh - zi)) * 0.01; }
+        const row = X.subarray(0, n).sort();
+        for (let c = 0; c + 1 < n; c += 2) out.fill(C.BUILDING, j * N + Math.max(0, Math.ceil(row[c] * k - 0.5)), j * N + Math.min(N, Math.floor(row[c + 1] * k - 0.5) + 1));
+      }
+    }
+  }
+  return out;
+}

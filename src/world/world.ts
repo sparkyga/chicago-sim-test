@@ -6,15 +6,17 @@ import type { Manifest } from './manifest';
 import { Pool } from './pool';
 import { DeckGrid, type DeckPack } from './decks';
 import { treadAt, Walks } from './walk';
+import { Green } from './green';
+import { PEN, type Grown } from './build/grow';
 import { HeightGrid, type GroundGeo } from './build/ground';
 import type { BoxGeo } from './build/buildings';
 import type { FacadeGeo } from './build/facades';
 import type { Instances } from './build/plants';
 import type { ShapeGeo } from './build/shape';
 import { roofParams } from './build/roofs';
-import { bareTreeGeometry, carGeometry, farTreeGeometry, geometry, treeGeometry } from '../render/models';
+import { carGeometry, farTreeGeometry, geometry } from '../render/models';
 import { Spread } from '../render/spread';
-import { U, carMaterial, facadeMaterial, farDeckMaterial, farGroundMaterial, farMaterial, groundMaterial, propMaterial, treeMaterial, waterMaterial } from '../render/materials';
+import { U, carMaterial, facadeMaterial, farDeckMaterial, farGroundMaterial, farMaterial, farTreeMaterial, groundMaterial, propMaterial, waterMaterial } from '../render/materials';
 
 export interface Chunk {
   i: number; j: number; x0: number; z0: number;
@@ -28,7 +30,7 @@ export interface Chunk {
   raw: Record<string, Arr>;
   /** Street furniture, rails and railings: hidden far away, and without shadows at a middle distance. */
   props: THREE.Mesh | null;
-  /** One matrix per tree, column-major, in chunk metres. `onChunk` callbacks may still change them. */
+  /** One matrix per tree, column-major, in chunk metres. `onChunk` callbacks may still change them. Species: `world.grove.kinds(world.key(i, j))`. */
   trees: Float32Array;
 }
 
@@ -39,13 +41,14 @@ interface NearResult {
   ground: GroundGeo; facades: FacadeGeo | null; props: ShapeGeo; trees: Instances; cars: { sets: Instances[]; box: Float32Array };
   decks: DeckPack | null; keep: Record<string, Arr>; posts: Float32Array; steps: Float32Array; ms: number;
 }
+interface NearResult extends Grown {}
 
 const RAS = 512; // class raster cells per chunk side
 /** Metres past the line where even the last scenery is about to end. */
 export const FENCE = 100;
 const KEEP = 110; // chunks linger this far past the load radius
 /** Outer edges of the detail bands in metres. */
-const FULL = { trees: [70, 190, 1e6], cars: [70, 400] }, LITE = { trees: [38, 110, 1e6], cars: [40, 260] };
+const FULL = { cars: [70, 400] }, LITE = { cars: [40, 260] };
 
 export class World {
   readonly root = new THREE.Group();
@@ -63,12 +66,13 @@ export class World {
   readonly play: Float32Array;
   /** How far the playable area reaches: least x, greatest x, least z, greatest z. */
   readonly span: [number, number, number, number];
-  private mat = { ground: groundMaterial(), water: waterMaterial(), facade: facadeMaterial(), prop: propMaterial(), tree: treeMaterial(), trunk: treeMaterial(), car: carMaterial(), far: farMaterial(), farTree: treeMaterial(true), farDeck: farDeckMaterial() };
+  private mat = { ground: groundMaterial(), water: waterMaterial(), facade: facadeMaterial(), prop: propMaterial(), car: carMaterial(), far: farMaterial(), farTree: farTreeMaterial(), farDeck: farDeckMaterial() };
   private farTree = farTreeGeometry();
-  private trees = new Spread([
-    { lod: [treeGeometry(1), treeGeometry(0), treeGeometry(0)], mat: this.mat.tree, show: () => U.uLeaf.value > 0.03 },
-    { lod: [bareTreeGeometry(1), bareTreeGeometry(0), bareTreeGeometry(2)], mat: this.mat.trunk, show: () => U.uLeaf.value < 0.95 },
-  ], false, [70, 190, 1e6], 3);
+  /** Trees, yards, small plants and the snow on them. */
+  readonly green: Green;
+  get grove() { return this.green.grove; }
+  get yards() { return this.green.yards; }
+  get sprigs() { return this.green.sprigs; }
   private cars = [0, 1, 2].map((t) => new Spread([{ lod: [carGeometry(t, true), carGeometry(t, false)], mat: this.mat.car }], true, [70, 400], 1));
   /** Trees of the distant layer, thinned out with distance. */
   private farTrees: { g: THREE.InstancedBufferGeometry; n: number; x: number; z: number }[] = [];
@@ -91,7 +95,9 @@ export class World {
     this.play = new Float32Array(man.play.flat());
     { const X = man.play.map((p) => p[0]), Z = man.play.map((p) => p[1]); this.span = [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)]; }
     addEventListener('online', () => this.failed.clear());
-    this.root.add(this.trees.root, ...this.cars.map((c) => c.root));
+    this.root.add(...this.cars.map((c) => c.root));
+    this.green = new Green(man, this.walks, (x, z) => this.mapped(x, z));
+    this.root.add(this.green.root);
     U.uMask.value = byteTexture(new Uint8Array(man.nx * man.nz), man.nx, man.nz);
     U.uGrid.value.set(man.x0, man.z0, man.chunk, man.nx);
   }
@@ -107,6 +113,7 @@ export class World {
     this.overview = ov.a.cls as Uint8Array;
     this.aux = ov.a.aux as Uint8Array;
     this.rough = ov.a.hgt as Int16Array;
+    this.green.banks(this.overview, this.aux);
     const n = this.man.nx * 64, t = new THREE.DataTexture(this.aux, n, n, THREE.RGBAFormat);
     t.minFilter = t.magFilter = THREE.LinearFilter;
     t.needsUpdate = true;
@@ -175,6 +182,7 @@ export class World {
         this.root.add(mesh);
         this.fars.push({ g, tall: b.tall, all: b.idx.length, x: r.m.cx, z: r.m.cz });
         if (r.trees.pos) {
+          this.green.name(r.trees.pos, r.trees.dat!, r.m.cx, r.m.cz);
           const t = new THREE.InstancedBufferGeometry();
           for (const k of ['position', 'normal']) t.setAttribute(k, this.farTree.getAttribute(k));
           t.setIndex(this.farTree.getIndex());
@@ -202,15 +210,11 @@ export class World {
     if (done) this.attach(done.k, done.r);
     const out = this.radius + KEEP, thin = U.uLeaf.value < 0.97;
     if (this.mat.farTree.alphaToCoverage !== thin) { this.mat.farTree.alphaToCoverage = thin; this.mat.farTree.needsUpdate = true; }
-    const part = thin && U.uLeaf.value > 0.03, T = this.mat.tree; // holes in the crowns cost time, so only in the weeks they are for
-    if (part !== !!T.defines?.THIN) { T.defines = part ? { ...T.defines, THIN: 1 } : (({ THIN: _, ...d }) => d)(T.defines ?? {}); T.needsUpdate = true; }
     for (const [k, c] of this.chunks) {
       const d = this.dist(c.i, c.j);
       if (d > out) this.detach(k); else if (c.props) { c.props.visible = d < (this.lite ? 260 : 520); c.props.castShadow = d < (this.lite ? 30 : 90); }
     }
     U.uThin.value = this.lite ? 1.25 : 1;
-    this.trees.set(this.lite ? LITE.trees : FULL.trees, this.lite ? 2 : 3);
-    this.trees.update(x, z);
     for (const c of this.cars) { c.set(this.lite ? LITE.cars : FULL.cars, 1); c.update(x, z); }
     // Houses far away are left out, sooner on phones: from the street other buildings hide them, from the air the painted ground stands in for them.
     for (const t of this.fars) t.g.setDrawRange(0, Math.hypot(t.x - x, t.z - z) > (this.lite ? 1500 : 3400) ? t.tall : t.all);
@@ -232,6 +236,9 @@ export class World {
       for (const [, i, j] of want.slice(0, this.pool.free)) this.request(i, j);
     }
   }
+
+  /** What depends on the camera: trees, yards, small plants and snow. Once before every picture. */
+  view(cam: THREE.PerspectiveCamera, day: number, reach: number, height: number) { this.green.view(cam, day, this.lite, reach, height); }
 
   private dist(i: number, j: number) {
     const s = this.man.chunk, x0 = this.man.x0 + i * s, z0 = this.man.z0 + j * s;
@@ -273,6 +280,7 @@ export class World {
     this.loading.add(k);
     const s = this.man.chunk, x0 = this.man.x0 + i * s, z0 = this.man.z0 + j * s;
     const clear = this.clearings.filter((c) => c.box[0] < x0 + s && c.box[1] > x0 && c.box[2] < z0 + s && c.box[3] > z0).map((c) => ({ what: c.what, ring: new Float32Array(c.ring.flatMap(([x, z]) => [x - x0, z - z0])) }));
+    for (const p of this.pens) if (p.box[0] < x0 + s && p.box[1] > x0 && p.box[2] < z0 + s && p.box[3] > z0) clear.push({ what: PEN, ring: p.ring.map((v, i) => v - (i % 2 ? z0 : x0)) }); // pens have a ground of their own
     const cut = this.cuts.filter((c) => c[0] > x0 - 90 && c[0] < x0 + s + 90 && c[1] > z0 - 90 && c[1] < z0 + s + 90).map((c) => [c[0] - x0, c[1] - z0, c[2]]);
     const grade = this.grades.map((g) => ({ under: g.under, path: g.path.filter((q) => q[0] > x0 - 5 && q[0] < x0 + s + 5 && q[1] > z0 - 5 && q[1] < z0 + s + 5).map((q) => [q[0] - x0, q[1] - z0, ...q.slice(2)]) })).filter((g) => g.path.length);
     const face = this.faces.filter((c) => c[0] > x0 - 2 && c[0] < x0 + s + 2 && c[1] > z0 - 2 && c[1] < z0 + s + 2).map((c) => [c[0] - x0, c[1] - z0, c[2]]);
@@ -330,7 +338,7 @@ export class World {
       own(g, this.mat.facade, true).position.set(s / 2, 0, s / 2);
     }
     const props = r.props.idx.length ? own(geometry(r.props), this.mat.prop, true) : null;
-    this.trees.add(k, r.trees, x0, z0);
+    this.green.add(k, r, x0, z0, group);
     r.cars.sets.forEach((t, q) => this.cars[q].add(k, t, x0, z0));
     this.root.add(group);
 
@@ -343,6 +351,7 @@ export class World {
       const ax = x0 + g[q], az = z0 + g[q + 1], bx = x0 + g[q + 2], bz = z0 + g[q + 3];
       solids.segs.push({ ax, az, bx, bz, y0: g[q + 4], y1: g[q + 5], minX: Math.min(ax, bx), maxX: Math.max(ax, bx), minZ: Math.min(az, bz), maxZ: Math.max(az, bz) } as Seg);
     }
+    for (let q = 0, g = r.yards.segs; q < g.length; q += 6) { const ax = x0 + g[q], az = z0 + g[q + 1], bx = x0 + g[q + 2], bz = z0 + g[q + 3]; solids.segs.push({ ax, az, bx, bz, y0: g[q + 4], y1: g[q + 5], minX: Math.min(ax, bx), maxX: Math.max(ax, bx), minZ: Math.min(az, bz), maxZ: Math.max(az, bz) } as Seg); }
     this.collision.add(solids);
     const c: Chunk = {
       i, j, x0, z0, group, solids, props, trees: r.trees.m, raw: r.keep, buildings: r.keep.bstyle?.length ?? 0,
@@ -361,7 +370,7 @@ export class World {
     for (const f of this.onChunk) f(c, false);
     this.root.remove(c.group);
     c.group.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
-    this.trees.remove(k);
+    this.green.remove(k);
     for (const s of this.cars) s.remove(k);
     this.collision.remove(c.solids);
     this.chunks.delete(k);
@@ -460,6 +469,9 @@ export class World {
     if (isWater(cls)) return { y: this.waterLevel(x, z, cls), cls, water: true, loaded: !!c };
     return { y: (c ? c.H.at(x - c.x0, z - c.z0) : this.roughHeight(x, z)) + RAISE[cls], cls, water: false, loaded: !!c };
   }
+
+  /** How high the snow lies on soft ground at a spot, as it is drawn close by. People sink into it, birds stand on it. */
+  snow(x: number, z: number) { return this.green.depth(x, z, this.classAt(x, z)); }
 
   waterLevel(x: number, z: number, cls: number) {
     if (cls !== C.POND) return 0;
