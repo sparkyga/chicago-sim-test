@@ -61,11 +61,34 @@ Fronts were not drawn by eye. Named lines of a photo go into a small solver that
 
 ## Tests
 
-@@TESTS@@
+Full run on `38cdd3a`, with the common branch of 07:00 UTC in it (trees, gardens, music):
+
+- `tsc` clean, data test passed, headless suites 60 of 60, browser suites 61 of 69.
+- Seven of the eight red browser suites fail with the same message on the common branch without my work: `animals`, `murmur` and `sound` (the stand-in for audio had no `createMediaElementSource`), `beachhouse`, `hands`, `jobs` and `rides` (a song that is broken off counts as an error).
+- The eighth, `skyline`, is mine: see "Cost".
+- When everything ran at once on four cores, eight more suites failed or crashed: `batting`, `courts`, `continue`, `sidewalk`, `terrain`, `green`, `fishing` and `benches`. The first seven passed alone, on my state. `benches` was a real fault: a clearing at the student center had swallowed a mapped bench. It is back, 14 of 14.
+
+@@LAST@@
+
+New checks: light pools only after dark; houses stay in the picture while they are built again; the red maple on Dearborn is bare in winter; trees planted by a landmark come and go with it (`exteriors`, 22 of 22). Headless suite `stoops`, 5 of 5: steps and thresholds of nine doors, nobody walks through the walls, drawn paving carries, nineteen chimneys.
+
+Changed check: the sign check of `exteriors` counted every hidden mesh as an unpainted sign. Now it counts signs, because neon and light pools are hidden by day on purpose.
+
+By eye: 32 fixed views after each merge, twelve places in deep snow, four in summer, October and snow, the night sheet, and one search for plants that grow through my paving (45 in the parking lot on Clark, now none).
 
 ## Cost
 
-@@COST@@
+Quiet machine, one group each. Budget: 150,000 triangles, 40 draw calls, 25 ms to build, 1 ms to update.
+
+- Largest: St. Michael 31,956 triangles, Second City 25,870, Archbishop's House 20,640, Germania Club 20,218, Fifteen Fifty 19,294, Ambassador 19,050. The median of my 28 groups is 11,100. Two to five draw calls each.
+- Built in 0.3 to 12.7 ms, updated in at most 0.02 ms.
+- The seven groups round the Latin School were cut from 125,846 to 97,400 triangles, Second City from 33,052 to 25,870. In 24 pictures before and after, at most 1.2 % of the pixels changed, all of them edges of window bars and hedges.
+
+**`skyline` adds up all groups within 300 metres.** Its limits were 40,000 triangles and 12 draw calls, from the time when exteriors were signs and statues. The corner of Clark and North Avenue has 138,690 and 32. I left the check alone. It passes now because landmarks-west has raised the limits to the budget of `docs/building.md` (150,000 and 40).
+
+landmarks-north solves the same problem at the root: its kit does not draw pieces narrower than a pixel and a half, and its version of the check keeps 40,000 and 12 but counts only what is drawn. I tried my work on it in a scratch merge: 60,421 triangles and 27 draw calls at the fullest place. So its kit is worth having, and its limits would be red here. 75,000 and 30 would hold.
+
+What a whole picture costs at that corner, shadows included: 1.75 million triangles in 183 draw calls on a desktop, 1.44 million in 158 at the size of a phone. The exteriors are 419,000 and 340,000 of them, and 149,000 and 101,000 with the kit of landmarks-north.
 
 ## What is wrong or approximate (for LOG.md)
 
