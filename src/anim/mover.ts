@@ -9,6 +9,8 @@
  *  How it works: hips, trunk and arms come from the recordings, mixed by speed at the same part of the stride. The feet are kept apart. A foot that lands is nailed to
  *  the ground of the world and stays there, rolling over heel and ball, until the stride lifts it; the leg is solved to reach it. So nothing slides, whatever the
  *  figure is doing above. Changes never wait: the new movement starts at once, and what the body did before dies away as an offset on top of it.
+ *  A stride goes on with the way that is covered, so it cannot end by itself when there is no more way. That is why the engine looks where a speed leads: whoever comes to a stop
+ *  stands at once, with single steps that take their own time to where the figure will come to rest (`foresee`, `change`, `standing`).
  *
  *  Nothing here keeps state in `m.body`: whoever wants may bend it further after `update`. */
 import { clip, type Motion } from './clips';

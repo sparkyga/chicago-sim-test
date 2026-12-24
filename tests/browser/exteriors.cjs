@@ -93,13 +93,33 @@ const { open, suite } = require('./lib.cjs');
 
   // Signs that come into being far away are painted over the next frames, those near a landing at once.
   const signs = await p.evaluate(async () => {
-    const hidden = () => { let n = 0; const s = sim.game.sites.live.get('ext:lincolnave'); s?.root.traverse((o) => { if (o.isMesh && !o.visible) n++; }); return s ? n : -1; };
+    const hidden = () => { let n = 0; const s = sim.game.sites.live.get('ext:lincolnave'); s?.root.traverse((o) => { if (o.isMesh && o.material.name === 'board' && !o.visible) n++; }); return s ? n : -1; };
     await go(-150, -640, 0, -700); sim.advance(5, 1 / 30); const far = hidden();
     await sim.teleport(1790, 214, 0); sim.advance(0.5); const G = sim.game, gone = hidden();
     G.goTo(-7, -698, { face: [4, -713] }); for (let i = 0; i < 2000 && !G.settled; i++) { sim.advance(0.05); await new Promise((r) => setTimeout(r, 4)); }
     return { far, gone, landed: G.settled, near: hidden() };
   });
   t.ok(signs.far === 0 && signs.gone === -1 && signs.landed && signs.near === 0, `signs are painted on the way (${signs.far} missing) and before a landing (${signs.near} missing)`);
+
+  // A group that is built before the map next to it has arrived is built again a moment later. Nobody may see it blink.
+  const steady = await p.evaluate(async () => {
+    const r = [], own = (id) => sim.stage.scene.children.filter((o) => o.name === id).length;
+    for (const [id, from, to] of [['ext:latin', [1552, 1800], [1528.6, 962.3]], ['ext:dearborn', [1645, 700], [1643, 1027]], ['ext:latinmiddle', [1645, 700], [1650, 1000]]]) {
+      await sim.teleport(...from); sim.advance(0.5); await sim.teleport(...to); const first = sim.game.sites.live.get(id); let least = 9, most = 0;
+      for (let i = 0; i < 50; i++) { sim.advance(0.04, 0.04); await new Promise((f) => setTimeout(f, 2)); const n = own(id); least = Math.min(least, n); most = Math.max(most, n); }
+      r.push([id.slice(4), least, most, sim.game.sites.live.get(id) !== first]);
+    }
+    return r;
+  });
+  t.ok(steady.every(([, least, most]) => least === 1 && most === 1), `houses stay in the picture while they are built again (${steady.map(([n, a, b, again]) => `${n} ${a} to ${b}${again ? ', built twice' : ''}`).join('; ')})`);
+
+  // What lamps throw on the walls is there after dark and left out by day, one mesh for each group.
+  const pools = await p.evaluate(async () => {
+    const state = () => ['ext:secondcity', 'ext:wells'].flatMap((id) => { const m = []; sim.game.sites.live.get(id)?.root.traverse((o) => { if (o.name === 'floods') m.push(o.visible); }); return m; });
+    const at = async (time) => { sim.game.settings.time = time; sim.game.applySettings(); sim.advance(0.5); sim.draw(); sim.advance(0.5); return state(); };
+    await go(1274, 985, 1253, 936); return { day: await at('noon'), night: await at('night'), again: await at('noon') };
+  });
+  t.ok(pools.day.length === 2 && pools.night.every((v) => v) && ![...pools.day, ...pools.again].some((v) => v), `light on the walls after dark only (noon ${pools.day}, night ${pools.night})`);
 
   // In winter the harbors are empty and the fountains are off.
   const winter = await p.evaluate(async () => {

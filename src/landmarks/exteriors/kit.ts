@@ -142,7 +142,7 @@ export class Kit {
   private boards = new Boards();
   readonly each: ((dt: number, dist: number) => void)[] = [];
   readonly extra: THREE.Object3D[] = [];
-  /** Runs when the group is taken away. */
+  /** Runs when the group goes: for what it put outside its own root. */
   readonly ends: (() => void)[] = [];
   /** Has a parent as soon as it is in the picture. */
   readonly root = new THREE.Group();
@@ -185,10 +185,10 @@ export function group(g: Game, id: string, x: number, z: number, r: number | 'ch
     const k = new Kit(g, x, z);
     asked = false;
     for (const f of parts) f(k);
-    if (asked) { const w = warm(); k.each.push(() => { if (warm() !== w) g.sites.drop(name); }); }
+    if (asked) { const w = warm(); k.each.push(() => { if (warm() !== w) g.sites.renew(name); }); }
     let t = 0;
-    if (k.early.size) k.each.push((dt) => { if ((t += dt) < 0.5) return; t = 0; const here = [...k.early.values()].filter(([a, b]) => g.world.chunkAt(a, b)).length; if (here === k.early.size || (here && !g.world.pending)) g.sites.drop(name); });
-    return k.built();
+    if (k.early.size) k.each.push((dt) => { if ((t += dt) < 0.5) return; t = 0; const here = [...k.early.values()].filter(([a, b]) => g.world.chunkAt(a, b)).length; if (here === k.early.size || (here && !g.world.pending)) g.sites.renew(name); });
+    const b = k.built(); b.root!.name = name; return b;
   } });
 }
 

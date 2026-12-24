@@ -1,7 +1,7 @@
 /** Shader code shared by every material: hashes, sky colour, weather on
  *  surfaces, street-lamp light and fog. */
 export const LIB = /* glsl */ `
-uniform float uTime, uNight, uWet, uSnow, uLitP;
+uniform float uTime, uNight, uWet, uSnow, uIce, uLitP;
 uniform vec3 uSunDir, uSunCol, uSkyTop, uSkyMid, uSkyLow;
 uniform vec2 uFog;
 uniform sampler2D uAux;
@@ -45,7 +45,7 @@ vec3 weathered(vec3 c, vec3 n, vec2 w, float hold) {
   c *= 1.0 - uWet * (0.12 + 0.26 * up);
   if (uSnow > 0.0) {
     float k = vnoise(w * 0.22) * 0.55 + vnoise(w * 1.3) * 0.45;
-    c = mix(c, vec3(0.80, 0.85, 0.92), up * smoothstep(1.02 - uSnow * hold, 1.22 - uSnow * hold, k + 0.18));
+    c = mix(c, vec3(0.94, 0.97, 1.015), up * smoothstep(1.02 - uSnow * hold, 1.22 - uSnow * hold, k + 0.18));
   }
   return c;
 }
@@ -373,6 +373,13 @@ void surface(inout vec3 c, inout vec3 glow, int k, vec3 p, vec3 m, vec3 n, vec3 
     c *= 0.90 + 0.13 * n1 + mid * 0.14 * (vnoise(vec2(q.x * 7.0, q.y * 0.9)) - 0.5) + near * 0.06 * (h21(floor(q * 70.0)) - 0.5);
     c = mix(c, vec3(0.16, 0.07, 0.035), mid * 0.5 * smoothstep(0.66, 0.86, vnoise(q * vec2(3.4, 2.2) + 11.0)) * smoothstep(0.45, 0.8, vnoise(q * 0.6 + 5.0)));
     glow = skyAt(R) * max(R.y, 0.0) * (0.02 + 0.22 * pow(1.0 - abs(dot(n, V)), 4.0));
+  } else if (k == 38) { // rock-faced blocks in courses: light on the upper half of each stone, a shadow under its belly
+    float h = 0.32, r = floor(q.y / h), w = 0.62 + 0.34 * h11(r * 3.1 + 1.0), u = q.x / w + h11(r + 5.0) * 7.0, v = fract(q.y / h), b = h21(vec2(floor(u), r)), e = vnoise(q * vec2(5.0, 9.0) + b * 40.0);
+    c *= 0.93 + 0.08 * n1 + mid * (0.20 * (b - 0.5) + 0.22 * (e - 0.5) + 0.16 * smoothstep(0.35, 0.8, v + 0.25 * (e - 0.5)) - 0.12);
+    c *= 1.0 - 0.34 * mid * max(1.0 - band(v, 0.09, 1.2, px / h), 0.7 * (1.0 - band(fract(u), 0.035, 1.2, px / w)));
+  } else if (k == 40) { glow = c * vec3(0.94, 0.98, 1.0) * 0.42 * (1.0 - uNight); // milky sheet with the day behind it
+  } else if (k == 39) { // sheet metal with rows of square holes
+    vec2 g = fract(q / vec2(0.1, 0.125)); c *= 0.84 + mid * (0.16 - 0.56 * band(g.x, 0.24, 0.76, px / 0.1) * band(g.y, 0.22, 0.78, px / 0.125));
   }
 }
 `;
