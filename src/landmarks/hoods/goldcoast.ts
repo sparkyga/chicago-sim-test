@@ -33,6 +33,7 @@ export function goldcoast(g: Game) {
     ['gc-state1356', 1744, 1386, 230, T.state1356, T.state1364, T.state1350],
   ]);
   clear(g, 1620.3, 1236.7, 2, { trees: false, furniture: false, buildings: true }); // 1438 Dearborn, the same with its porch
+  g.world.clearing([[1671, 1649], [1678, 1649], [1678, 1671], [1671, 1671]], { furniture: false, cars: false }); // a fir that hid the row of three
   quarter(g, 'gc-dearborn', 1652, 1300, [
     ['gc-dearborn1527', 1662, 1100, 230, D.dearborn1527, D.dearborn1525, D.dearborn1523, D.dearborn1519, D.dearborn1517, D.dearborn1515],
     ['gc-dearborn1511', 1663, 1140, 230, D.dearborn1511, D.dearborn1507, D.dearborn1505, D.burton20],

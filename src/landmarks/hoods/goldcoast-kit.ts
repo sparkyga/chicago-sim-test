@@ -35,7 +35,7 @@ export class Panel {
   wins(u0: number, u1: number, n: number, y: number, w: number, h: number, o: W = {}) { for (let i = 0; i < n; i++) this.win(u0 + ((u1 - u0) * (i + 0.5)) / n, y, w, h, { ...o, on: o.on ?? (i * 7 + Math.round(y * 3)) % 5 === 1 }); return this; }
   /** Windows over one another: the middles across, then foot and height of every storey. */
   grid(us: number[], rows: [number, number][], w: number, o: W = {}) { for (const [j, [y, h]] of rows.entries()) for (const [i, u] of us.entries()) this.win(u, y, w, h, { ...o, on: o.on ?? (i * 5 + j * 3 + us.length) % 6 === 1 }); return this; }
-  box(u: number, y: number, w: number, h: number, d: number, color: number, code: number = CUT, x = 0) { this.go().box(x + d / 2, y + h / 2, this.l / 2 - u, d, h, w, color, code, x ? '' : 'k'); return this; }
+  box(u: number, y: number, w: number, h: number, d: number, color: number, code: number = CUT, x = 0) { color = mute(color); this.go().box(x + d / 2, y + h / 2, this.l / 2 - u, d, h, w, color, code, x ? '' : 'k'); return this; }
   /** Upright strip with foot and head: a pilaster. */
   pilaster(u: number, y0: number, y1: number, w: number, color: number, d = 0.14) { this.box(u, y0, w, y1 - y0, d, color); this.box(u, y0, w + 0.14, 0.25, d + 0.06, color); this.box(u, y1 - 0.3, w + 0.16, 0.3, d + 0.09, color); return this; }
   /** A free column with its load on top left to others. */
@@ -100,7 +100,7 @@ export class Panel {
       for (let i = 0; i + 1 < us.length; i++) { const m = (us[i] + us[i + 1]) / 2, w = [y0]; for (const q of deep.filter((q) => q.a < m && q.b > m && q.y1 > y0 && q.y0 < y1).sort((a, b) => a.y0 - b.y0)) w.push(Math.max(q.y0, y0), Math.min(q.y1, y1)); w.push(y1); const k = w.join(); if (k !== was) { if (was) put(from, us[i], v); from = us[i]; was = k; v = w; } } put(from, this.l, v); }
     const at = (y: number) => zones.find((q) => y >= q[0] && y < q[1]) ?? zones[zones.length - 1];
     for (const q of this.holes) {
-      const { a, b, y0, y1, w } = q, m = z((a + b) / 2), r = (b - a) / 2, X = w.on_ ? 0.02 : -DEEP, [, , c, code] = at(y1 - 0.05), rise = w.arch === 'round' ? r : w.arch === 'seg' ? r * 0.34 : 0, ys = y1 - rise, N = w.arch === 'round' ? 10 : 6, T = w.trim ?? C.lime, P = (i: number, e = 0, x = 0): number[] => { const t = (Math.PI * i) / N; return [x, ys + Math.sin(t) * (rise + e), m + Math.cos(t) * (r + e)]; };
+      const { a, b, y0, y1, w } = q, m = z((a + b) / 2), r = (b - a) / 2, X = w.on_ ? 0.02 : -DEEP, [, , c, code] = at(y1 - 0.05), rise = w.arch === 'round' ? r : w.arch === 'seg' ? r * 0.34 : 0, ys = y1 - rise, N = w.arch === 'round' ? 10 : 6, T = mute(w.trim ?? C.lime), P = (i: number, e = 0, x = 0): number[] => { const t = (Math.PI * i) / N; return [x, ys + Math.sin(t) * (rise + e), m + Math.cos(t) * (r + e)]; };
       if (!w.on_) { S.quad([X, y0, m + r], [0, y0, m + r], [0, ys, m + r], [X, ys, m + r].slice() as number[], c, code, true); S.quad([0, y0, m - r], [X, y0, m - r], [X, ys, m - r], [0, ys, m - r], c, code, true); S.quad([X, y0, m + r], [0, y0, m + r], [0, y0, m - r], [X, y0, m - r], T, CUT, true); if (!rise) S.quad([X, y1, m - r], [0, y1, m - r], [0, y1, m + r], [X, y1, m + r], c, code, true); }
       if (rise && !w.on_) for (let i = 0; i < N; i++) { const p = P(i), s = P(i + 1); S.quad([0, y1, p[2]], p, s, [0, y1, s[2]], c, code, true); S.quad(P(i, 0, X), P(i), P(i + 1), P(i + 1, 0, X), c, code, true); }
       pane(S, X, m, y0, r * 2, y1 - y0, { ...w, on: w.on, rise });
@@ -143,13 +143,13 @@ export class Front {
   }
   /** A band along the whole front from y0 to y1 that stands `d` out, closed above and below. `from` and `to` are panels, if it does not run through. */
   course(y0: number, y1: number, d: number, color: number, from = 0, to = this.panels.length, d0 = d) {
-    this.p.frame(); const S = this.p.draw, L = this.line.slice(from, to + 1), O = off(L, d), I = off(L, d0), n = L.length - 1, v = (q: XZ, y: number) => [q[0], y, q[1]];
+    color = mute(color); this.p.frame(); const S = this.p.draw, L = this.line.slice(from, to + 1), O = off(L, d), I = off(L, d0), n = L.length - 1, v = (q: XZ, y: number) => [q[0], y, q[1]];
     for (let i = 0; i < n; i++) { S.quad(v(I[i], y0), v(I[i + 1], y0), v(O[i + 1], y1), v(O[i], y1), color, CUT); S.quad(v(L[i], y1), v(O[i], y1), v(O[i + 1], y1), v(L[i + 1], y1), color, CUT); if (y0 > 2) S.quad(v(L[i + 1], y0), v(I[i + 1], y0), v(I[i], y0), v(L[i], y0), color, CUT); }
     S.quad(v(L[0], y0), v(I[0], y0), v(O[0], y1), v(L[0], y1), color, CUT, true); S.quad(v(I[n], y0), v(L[n], y0), v(L[n], y1), v(O[n], y1), color, CUT, true); return this;
   }
   /** Cornice: a bed, brackets or teeth `step` metres apart, a slab `d` out. */
   cornice(y: number, h: number, d: number, color: number, step = 0, from = 0, to = this.panels.length) {
-    this.course(y, y + h * 0.5, d * 0.25, color, from, to); this.course(y + h * 0.62, y + h, d, color, from, to, d * 0.8); if (step) for (const q of this.panels.slice(from, to)) { const n = Math.max(1, Math.round(q.l / step)), S = q.go(); for (let i = 0; i < n; i++) S.box(d * 0.4, y + h * 0.42, q.l / 2 - (q.l * (i + 0.5)) / n, d * 0.8, h * 0.42, Math.min(0.2, step * 0.45), color, 0, 'kt'); } return this;
+    color = mute(color); this.course(y, y + h * 0.5, d * 0.25, color, from, to); this.course(y + h * 0.62, y + h, d, color, from, to, d * 0.8); if (step) for (const q of this.panels.slice(from, to)) { const n = Math.max(1, Math.round(q.l / step)), S = q.go(); for (let i = 0; i < n; i++) S.box(d * 0.4, y + h * 0.42, q.l / 2 - (q.l * (i + 0.5)) / n, d * 0.8, h * 0.42, Math.min(0.2, step * 0.45), color, 0, 'kt'); } return this;
   }
   /** Walls and windows, and what closes the skin at its ends and on top. */
   done(ends = true) {
