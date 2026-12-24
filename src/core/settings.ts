@@ -33,6 +33,8 @@ export interface Settings {
   auto: boolean;
   /** Draw at most 30 frames a second, which keeps phones and laptops cool. */
   calm: boolean;
+  /** How much the view goes with the steps, through one's own eyes. */
+  sway: 'off' | 'gentle' | 'full';
 }
 
 export const DEFAULTS: Settings = {
@@ -58,6 +60,7 @@ export const DEFAULTS: Settings = {
   uiScale: 1, uiBack: 0.85, uiColor: '#b3ddf2',
   auto: true,
   calm: false,
+  sway: 'gentle',
 };
 
 /** A phone or tablet: fingers, and either no mouse at all or a small screen. */
@@ -73,6 +76,7 @@ export function loadSettings(): Settings {
     const s = { ...DEFAULTS, ...(handheld() ? PHONE : {}) };
     for (const k of Object.keys(DEFAULTS) as (keyof Settings)[])
       if (typeof raw[k] === typeof DEFAULTS[k]) (s as Record<string, unknown>)[k] = raw[k];
+    if (raw.sway === undefined && matchMedia('(prefers-reduced-motion: reduce)').matches) s.sway = 'off';
     return s;
   } catch {
     return { ...DEFAULTS };

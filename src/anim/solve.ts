@@ -32,7 +32,8 @@ export interface Pose {
   shrug?: [[number, number], [number, number]];
   /** What a hand holds runs this way, from the little finger to the thumb: the grip of a bat, a handlebar, a rope. It closes the fist. */
   bar?: [V3 | null, V3 | null];
-  /** Or: where the palm faces, and where the fingers point. One of them is enough. */
+  /** Or: where the palm faces, and where the fingers point. One of them is enough. With a `bar`, `tips` says which way the fingers lie around it: wrists that roll need that, because
+   *  otherwise they follow the forearm and turn over at once when the bar passes its line. */
   palm?: [V3 | null, V3 | null]; tips?: [V3 | null, V3 | null];
   /** 0 flat hand, 0.25 relaxed, 1 fist. And 1 for a finger that points. */
   grip?: [number, number]; point?: [number, number];
@@ -108,15 +109,24 @@ function hang(o: A3, d: A3) {
   for (const [a, p] of HANG) { const w = max(0, a[0] * d[0] + a[1] * d[1] + a[2] * d[2]), k = w * w; o[0] += p[0] * k; o[1] += p[1] * k; o[2] += p[2] * k; }
 }
 
+/** Where the elbow of a relaxed arm points when the hand is at a place, in the frame of the figure. The trunk has to be solved. */
+export function loose(o: A3, b: Body, side: 0 | 1, at: A3) {
+  const s = side ? -1 : 1, ch = B.chest * 4;
+  spin(T1, b.w, ch, 0, 0.17, s * ARM.half);
+  unspin(T2, b.w, ch, at[0] - b.p[B.chest * 3] - T1[0], at[1] - b.p[B.chest * 3 + 1] - T1[1], at[2] - b.p[B.chest * 3 + 2] - T1[2]);
+  unit(T2); T2[2] *= s; hang(T1, T2);
+  return spin(o, b.w, ch, T1[0], T1[1], T1[2] * s);
+}
+
 /** Wishes for one hand. */
-export interface Reach { at: A3; bend?: A3 | null; swivel?: number; bar?: A3 | null; palm?: A3 | null; tips?: A3 | null; grip?: number; up?: number; fore?: number; /** 0..1 how much of the wish counts. */ k?: number }
+export interface Reach { at: A3; bend?: A3 | null; swivel?: number; bar?: A3 | null; palm?: A3 | null; tips?: A3 | null; grip?: number; up?: number; fore?: number; /** 0..1 how much of the wish counts. */ k?: number; /** `at` is the wrist itself, however the hand is turned. */ wrist?: boolean }
 /** From the wrist to the middle of the palm: down the hand, and out of the palm. */
 const PALM = 0.064, DEEP = 0.017, HOLD = 0.032, OLD = 0.035;
 const G = { q: new Float64Array(16) };
 
 /** Bring a hand to a place. Trunk and head have to be solved; the bones of this arm are left solved. Side 0 is the right one. */
 export function reach(b: Body, side: 0 | 1, r: Reach) {
-  const s = side ? -1 : 1, C = side ? B.collarL : B.collarR, U = C + 1, F = C + 2, H = C + 3, ch = B.chest * 4, k = r.k ?? 1, grips = (r.grip ?? (r.bar ? 0.9 : 0)) > 0.45 || !!r.palm;
+  const s = side ? -1 : 1, C = side ? B.collarL : B.collarR, U = C + 1, F = C + 2, H = C + 3, ch = B.chest * 4, k = r.k ?? 1, grips = !r.wrist && ((r.grip ?? (r.bar ? 0.9 : 0)) > 0.45 || !!r.palm);
   if (k < 1) G.q.set(b.q.subarray(C * 4, H * 4 + 4));
   // The collar bone goes along when the hand is high or far, and with a shrug.
   spin(T1, b.w, ch, 0, 0.17, s * ARM.half);
@@ -162,7 +172,8 @@ function hand(o: Q4, f: Q4, side: 0 | 1, r: Reach, b: Body) {
     XC[0] = r.bar[0]; XC[1] = r.bar[1]; XC[2] = r.bar[2]; unit(XC);
     let d = dot(XD, XC);
     if (abs(d) > 0.78) { const q = d - Math.sign(d) * 0.78; for (let i = 0; i < 3; i++) XC[i] -= XD[i] * q * 1.3; unit(XC); d = dot(XD, XC); } // a wrist only bends so far
-    for (let i = 0; i < 3; i++) XA[i] = -(XD[i] - XC[i] * d);
+    const w = r.tips ?? XD, e = r.tips ? dot(w, XC) : d;
+    for (let i = 0; i < 3; i++) XA[i] = -(w[i] - XC[i] * e);
     if (unit(XA) < 0.05) spin(XA, f, 0, 0, 1, 0);
     cross(XB, XC, XA); unit(XB);
     return basis(o, XC, XA, XB);
@@ -223,9 +234,15 @@ export function plant(b: Body, side: 0 | 1, at: A3, q: ArrayLike<number>) {
   axes(QC, VA, T1); face(b, T, QC); part(b, S, false);
   axes(QC, VB, T1); face(b, S, QC); part(b, F, false); face(b, F, QD); part(b, O);
 }
-/** A body part of the way from `a` to `b`, written into `o` (which may be one of them) and solved. Feet go straight from where they were to where they will be. */
+/** A body part of the way from `a` to `b`, written into `o` (which may be one of them) and solved. Feet that stand in both take a step, one after the other; others go straight there. */
 export function between(a: Body, b: Body, o: Body, k: number) {
-  for (const i of [0, 1] as const) { const f = i ? B.footL : B.footR; for (let e = 0; e < 3; e++) FEET[i][e] = a.p[f * 3 + e] + (b.p[f * 3 + e] - a.p[f * 3 + e]) * k; toward(TURN[i], a.w, b.w, k, f * 4, f * 4); }
+  const R = B.footR * 3, L = B.footL * 3, on = LEG.ankle + 0.035, far = (f: number) => hypot(b.p[f] - a.p[f], b.p[f + 2] - a.p[f + 2]), r = far(R), l = far(L), first = r >= l ? 0 : 1;
+  for (let i = 0; i < 2; i++) {
+    const f = i ? B.footL : B.footR, O = f * 3, d = i ? l : r, steps = d > 0.012 && a.p[O + 1] < on && b.p[O + 1] < on, t = steps ? clamp((k - (i === first ? 0 : 0.42)) / 0.58, 0, 1) : k, u = steps ? t * t * (3 - 2 * t) : t;
+    for (let e = 0; e < 3; e++) FEET[i][e] = a.p[O + e] + (b.p[O + e] - a.p[O + e]) * u;
+    if (steps) FEET[i][1] += sin(PI * t) * min(0.07, 0.02 + d * 0.22);
+    toward(TURN[i], a.w, b.w, u, f * 4, f * 4);
+  }
   for (let i = 0; i < 3; i++) o.hips[i] = a.hips[i] + (b.hips[i] - a.hips[i]) * k;
   for (let i = 0; i < N * 4; i += 4) toward(o.q, a.q, b.q, k, i, i, i);
   o.solve();
@@ -255,8 +272,14 @@ function bow(o: Q4, y: number, z: number, x: number) { about(QA, 0, 0, 1, -z); a
 
 /** Turn the head in the frame of the figure: to the left, down, to the right. The neck takes its share, and neither goes farther than a neck can. */
 export function head(b: Body, left: number, down: number, tip = 0) {
-  part(b, B.neck, false);
   about(QA, 0, 1, 0, left); about(QB, 0, 0, 1, -down); mul(QC, QA, QB); if (tip) { about(QA, 1, 0, 0, tip); mul(QB, QC, QA); QC.set(QB); }
+  bear(b);
+}
+/** The same, but the last number turns the head about the neck: to the left for somebody who lies on their belly and looks down. */
+export function gaze(b: Body, left: number, down: number, about_ = 0) { about(QA, 0, 1, 0, left); about(QB, 0, 0, 1, -down); mul(QC, QA, QB); if (about_) { about(QA, 0, 1, 0, about_); mul(QB, QC, QA); QC.set(QB); } bear(b); }
+/** Give the head the turn in QC. */
+function bear(b: Body) {
+  part(b, B.neck, false);
   const c = B.chest * 4, d = clamp(abs(b.w[c] * QC[0] + b.w[c + 1] * QC[1] + b.w[c + 2] * QC[2] + b.w[c + 3] * QC[3]), 0, 1), a = 2 * acos(d), most = 1.35;
   if (a > most) { toward(QD, b.w, QC, most / a, c); QC.set(QD); }
   toward(QE, b.w, QC, 0.42, c); face(b, B.neck, QE); part(b, B.head, false); face(b, B.head, QC);

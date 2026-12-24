@@ -9,7 +9,7 @@ export interface Result {
   title: string;
   /** The result, large: "17", "7 : 5". And what it counts, beside it: "of 30". */
   big: string; unit?: string;
-  /** Medal of this round: 1 bronze, 2 silver, 3 gold. */
+  /** Medal of this round: 1 bronze, 2 silver, 3 gold, 4 the dark one. */
   medal?: number;
   /** How it compares to the best so far, green when that is good news. And what comes next: "Silver at 16 of 30". `judge` fills in all three. */
   note?: string; good?: boolean; next?: string;
