@@ -1,8 +1,9 @@
 import { M } from '../../game/art';
 import { C } from '../../world/classes';
+import { barge } from '../exteriors/works';
 import { box, write, type Kit, type Place } from '../exteriors/kit';
 import { glaze } from '../exteriors/facade';
-import { stage, type XZ } from '../exteriors/roofs';
+import { pitched, stage, type XZ } from '../exteriors/roofs';
 
 /** What a boat passes at Goose Island: the lantern of the laboratory at the bend, an old factory with offices in it, and the two yards for sand and stone at the
  *  south end. Belts, walls and bins lie where the map has them; the rest is after photographs. */
@@ -60,10 +61,21 @@ function heap(k: Kit, x: number, z: number, rx: number, rz: number, h: number, c
   for (const [a, b, c] of [[1, 0, 9], [4, 3, 2], [4, 2, 1], [6, 5, 4], [9, 8, 7], [9, 7, 6]]) { D.tri(t[a], t[b], t[c], color, M.ROCK); p.floors.tri3(w(t[a]), w(t[b]), w(t[c]), 0.4, C.DIRT); }
 }
 
+/** A river tug at its ropes: flat bow with rubber knees to push with, two decks of white cabins with red stripes, two stacks, a pilot house of glass. */
+function tug(k: Kit, x: number, z: number, a: number) {
+  const p = k.at(x, z, a, 0), D = p.draw, HULL = 0x25292c, WHITE = 0xe9e7df, RED = 0xa8322c, w = 3.1, e = 8.6, d = 1.25;
+  const o: XZ[] = [[-e, -w], [-e, w], [e - 1, w], [e, w - 0.8], [e, 0.8 - w], [e - 1, -w]]; o.forEach((q, i) => { const r = o[(i + 1) % o.length]; D.quad([q[0], -0.7, q[1]], [r[0], -0.7, r[1]], [r[0], d, r[1]], [q[0], d, q[1]], HULL, G, true); }); D.quad([-e, d, w], [e - 1, d, w], [e - 1, d, -w], [-e, d, -w], 0x5a5f61, G); D.quad([e - 1, d, w], [e, d, w - 0.8], [e, d, 0.8 - w], [e - 1, d, -w], 0x5a5f61, G);
+  p.block(o as [number, number][], -0.8, d); for (const s of [1, -1]) { D.box(e + 0.15, 1.3, s * 1.5, 0.4, 2.6, 0.5, 0x1b1d1e); for (let i = 0; i < 5; i++) D.cylZ(-6.8 + i * 3.2, 0.55, s * (w + 0.1), 0.36, 0.2, 10, 0x1b1d1e); }
+  p.box(-1.6, d + 1.15, 0, 11, 2.3, 4.4, WHITE, M.GLOSS, 'b'); D.box(-1.6, d + 2.36, 0, 11.6, 0.12, 5.2, 0xc9c9c2, 0); p.box(2, d + 3.45, 0, 3.4, 2.1, 3.4, WHITE, M.GLOSS, 'b'); D.box(2, d + 4.56, 0, 4.1, 0.14, 4, RED, M.GLOSS);
+  for (const y of [d + 0.35, d + 2.05]) D.box(-1.6, y, 0, 11.06, 0.2, 4.46, RED, M.GLOSS, 'tb'); D.box(2, d + 3.75, 0, 3.46, 0.95, 3.46, 0x2b353b, M.GLASS, 'tb'); for (let i = 0; i < 5; i++) for (const s of [1, -1]) D.box(-5.8 + i * 2, d + 1.3, s * 2.23, 0.7, 0.6, 0.06, 0x2b353b, M.GLASS);
+  for (const s of [1, -1]) { D.cyl(-3.6, s * 1.1, d + 2.4, d + 4.1, 0.38, 0.34, 10, 0x2b2e2f); D.cyl(-3.6, s * 1.1, d + 3.3, d + 3.6, 0.4, 0.4, 10, RED); for (let i = 0; i < 6; i++) D.beam([-6.9 + i * 1.6, d + 2.4, s * 2.5], [-6.9 + i * 1.6, d + 3.3, s * 2.5], 0.05, 0xc9c9c2); D.beam([-6.9, d + 3.3, s * 2.5], [1.1, d + 3.3, s * 2.5], 0.05, 0xc9c9c2); } D.beam([2, d + 4.6, 0], [2, d + 6.6, 0], 0.09, 0xc9c9c2); D.box(2, d + 5.6, 0, 0.1, 0.1, 1.5, 0xc9c9c2);
+}
+
 /** The stone yard under the Halsted bridge: pale gravel in rows of cones along the wall, and the long belt that throws them up. */
 export function yard32(k: Kit) {
   piles(k, [[166, 2468.4], [107, 2454], [47.6, 2439.5], [27.9, 2425.9], [15.4, 2412.1]]);
   const line: XZ[] = [[22, 2432], [42, 2447.5], [66, 2456], [90, 2461.5], [114, 2467], [138, 2472.6], [156, 2477]];
+  barge(k, 79.8, 2436.4, Math.atan2(14.5, -59.4), 38, 0x7a3431, 0xc8c2b1); { const q = k.at(79.8, 2436.4, Math.atan2(14.5, -59.4), 0); pitched(q.draw, [-15.6, 0], [15.6, 0], 3.4, 2, 3.75, 0xc8c2b1, M.ROCK, { hipA: 6, hipB: 6 }); } barge(k, 131, 2448.8, Math.atan2(14.4, -59), 36, 0x4a4743); tug(k, 42.8, 2423.6, Math.atan2(13.6, -19.7));
   line.forEach(([x, z], i) => { const a = i < 2 ? -0.66 : -0.24; heap(k, x, z, 8.5, 6.4, 5.4, i % 2 ? 0xccc6b6 : 0xd3cdbd, a, i * 3 + 1); if (i > 1) { heap(k, x - 10.5, z + 6.5, 9, 6.6, 6.4, 0xc8c2b1, a, i * 5 + 2); if (i % 2) heap(k, x + 3, z + 12, 8.5, 6.2, 5.6, 0xd0cab9, a, i * 2); } });
   heap(k, 82, 2492.5, 12.5, 11, 6.6, 0xb9ab90, 0.3, 4); // where the map had a tower, there is no ground
   belt(k, [108, 2482], [20, 2462], 0.8, 13.5, 0x5a4136, 1, 4, 1.9); belt(k, [-4, 2478], [24, 2464], 1, 11.5, 0x35302d, 0.8, 2);
