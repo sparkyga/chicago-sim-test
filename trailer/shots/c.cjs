@@ -182,12 +182,13 @@ module.exports = [
       // From where nothing stands between the runner and the lens, and as little as possible behind the runner.
       const free = (x, z) => { const y = W.surface(x, z).y, k = W.collision.resolve(x, z, y, y + 1.8, 0.35, 0.55); return Math.hypot(k.x - x, k.z - z) < 0.02 && Math.abs(y - W.surface(q.x, q.z).y) < 0.6; }; let best = [-1, 0];
       for (let i = 0; i < 24; i++) { const a = (i * Math.PI) / 12, f = [-Math.sin(a), -Math.cos(a)]; let n = 0; for (let u = 4; u > -40; u -= 0.5) { if (!free(q.x + f[0] * u, q.z + f[1] * u)) break; n++; } if (n > best[0]) best = [n, a]; } this.note(best);
-      const a = (this.a = best[1]), x = q.x + 12.8 * Math.sin(a), z = q.z + 12.8 * Math.cos(a); this.stand(x, z, a); this.y = W.surface(q.x, q.z).y;
-      // The one that stands nearest to the lens is large in front.
-      const f = [-Math.sin(a), -Math.cos(a)], uv = q.l.map(([X, , Z]) => [(X - q.x) * f[0] + (Z - q.z) * f[1], -(X - q.x) * f[1] + (Z - q.z) * f[0]]).sort((m, n) => n[0] - m[0]); this.near1 = uv[0]; R.keys('KeyW', 'ShiftLeft'); await this.run(0.15);
+      // Four more flocks of the same birds on the plaza, one behind the other: they go up in a wave as the runner comes. The lens lies in the last one.
+      const { Flock } = await import('/src/landmarks/animals/flock.ts'), { HARD } = await import('/src/landmarks/animals/land.ts'), a = (this.a = best[1]), f = [-Math.sin(a), -Math.cos(a)], rnd = this.dice(5), on = new Set([...HARD, 11, 12, 20, 22]), at = (u, v) => [q.x + f[0] * u - f[1] * v, q.z + f[1] * u + f[0] * v];
+      for (const [u, v, n] of [[-5, 0.4, 11], [-2.6, -1.2, 11], [-0.8, 1.3, 11], [0.9, -0.2, 10]]) { const [X1, Z1] = at(u, v), l = A.land.patch(X1, Z1, 2.6, n + 6, 0.34, on, rnd); if (l.length > 3) A.bands.push(new Flock('pigeon', A.land, l, n, rnd)); this.note('flock', u, l.length); }
+      const [x, z] = at(-17, 0); this.stand(x, z, a); this.y = W.surface(q.x, q.z).y; await this.run(0.4, () => this.stand(x, z, a)); R.keys('KeyW', 'ShiftLeft'); await this.run(0.1);
     },
     frame(t) { R.keys('KeyW', 'ShiftLeft'); this.aim(this.a, 0); },
-    camera(t) { const q = this.q, a = this.a, f = [-Math.sin(a), -Math.cos(a)], r = [-f[1], f[0]], p = (u, v, h) => [q.x + f[0] * u + r[0] * v, this.y + h, q.z + f[1] * u + r[1] * v]; const [u, v] = this.near1; this.see(p(u + 0.95 + 0.25 * t, v + 0.3, 0.26), p(u - 4.5, v * 0.3, 0.8 + 0.75 * R.ease((t - 0.45) / 0.8)), 62); } },
+    camera(t) { const q = this.q, a = this.a, f = [-Math.sin(a), -Math.cos(a)], r = [-f[1], f[0]], p = (u, v, h) => [q.x + f[0] * u + r[0] * v, this.y + h, q.z + f[1] * u + r[1] * v]; this.see(p(2.6 + 0.3 * t, 0.35, 0.3 + 0.1 * t), p(-3, 0, 0.7 + 2.6 * R.ease((t - 0.5) / 1.1)), 66); } },
 
   // The giraffes, not the lions: those were in the first film.
   { ...play, id: '507-lions', date: '2026-06-20T18:10:00-05:00', empty: true,
@@ -271,13 +272,15 @@ module.exports = [
       // Half a second before the hand opens, at the next door that looks at this street.
       await this.till(() => {
         const v = S.garage.current, sp = Math.hypot(v.vx, v.vz), hx = -Math.sin(v.yaw), hz = -Math.cos(v.yaw); if (sp < 7) return false;
-        return Q.street.doors.some((d) => { if (Math.abs(d.nx * hx + d.nz * hz) > 0.35 || Q.s < d.s - 26) return false; const [mx, mz] = X.matOf(d), e = (mx - v.x) * hx + (mz - v.z) * hz, w = (mx - v.x) * -hz + (mz - v.z) * hx, t = e / sp - X.AIR - (Math.abs(w) > X.NEAR_MOST + 0.3 ? 0.24 : 0.05); if (t < 0.4 || t > 0.5) return false; this.side = Math.sign(w) || 1; const i = Q.street.doors.indexOf(d); this.mat = [mx, Q.street.y[i], mz]; this.h = [hx, hz]; this.out = [d.nx, d.nz]; this.note(e, w, t, d); return true; });
+        return Q.street.doors.some((d) => { if (Math.abs(d.nx * hx + d.nz * hz) > 0.35 || Q.s < d.s - 26) return false; const [mx, mz] = X.matOf(d), e = (mx - v.x) * hx + (mz - v.z) * hz, w = (mx - v.x) * -hz + (mz - v.z) * hx, t = e / sp - X.AIR - (Math.abs(w) > X.NEAR_MOST + 0.3 ? 0.24 : 0.05); if (t < 0.4 || t > 0.5) return false; this.side = Math.sign(w) || 1; const i = Q.street.doors.indexOf(d); this.mat = [mx, Q.street.y[i], mz]; this.h = [hx, hz]; this.out = [d.nx, d.nz]; 
+          // Where the paper will fly: from the hand as it opens to the mat. The lens stands beside that way, over the roofs of the cars, where two thirds of it are done.
+          const T = t + 0.05, from = [v.x + v.vx * T, v.z + v.vz * T], k = 0.66, gx = mx - from[0], gz = mz - from[1], gl = Math.hypot(gx, gz), y0 = sim.player.y; this.lens = [from[0] + gx * k - (gz / gl) * 0.42, y0 + 1.72, from[1] + gz * k + (gx / gl) * 0.42]; this.note(e, w, t); return true; });
       }, () => this.pedal(), 40); this.note(n, Q.throws.length, Q.s, this.side);
     },
     pedal() { this.go((this.clock += 1 / 30)); this.down = sim.input.held('Mouse0'); },
     frame(t) { this.pedal(); const n = this.Q.throws.length; if (n !== this.n) { this.n = n; this.note('throws', n, t); } },
-    // Riding along on the side to which the hand throws: the paper leaves the hand and flies past the lens.
-    camera(t) { const v = sim.garage.current, e = (a) => Math.atan2(Math.sin(a), Math.cos(a)), a = (this.a_ = (this.a_ ?? v.yaw) + e(v.yaw - (this.a_ ?? v.yaw)) * 0.15), f = [-Math.sin(a), -Math.cos(a)], r = [-f[1], f[0]], y = sim.player.y, s = this.side, p = (u, w, h) => [v.x + f[0] * u + r[0] * w * s, y + h, v.z + f[1] * u + r[1] * w * s]; this.see(p(2.1 - 0.5 * t, 2.1 - 0.15 * t, 1.0 + 0.1 * t), p(-0.1, 0.15, 1.3), 58); } },
+    // Beside the way of the paper: it leaves the hand, comes nearer, turning, and goes past the lens to the door.
+    camera(t) { const v = sim.garage.current, l = this.lens, q = this.soft([v.x, sim.player.y + 1.25, v.z], 0.5); this.see([l[0], l[1] + 0.05 * t, l[2]], q, 46); } },
 
   { ...play, ...plate, id: '618-best', date: '2026-06-20T19:35:00-05:00', weather: OUT, save: { xp: 1310, camera: { foot: 'third', ride: 'third' }, best: { homer: 398, derby: 11 }, counts: { 'rounds:homer': 7, 'medal:homer': 1, 'rounds:derby': 5, 'medal:derby': 2 } }, hud: true,
     // A whole derby in front of full seats: eighteen over the wall, then ten swings at nothing.
