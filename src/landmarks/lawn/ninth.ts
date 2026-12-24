@@ -101,7 +101,7 @@ export function ninth(g: Game, kit: Kit) {
     const rest = () => { at = [b.x, top(W, b.x, b.z) + R, b.z]; lie = lieAt(W, b.x, b.z); beside = null; if (count >= MOST) end(MOST + 1, 'Picked up'); else next(); };
 
     const a: Play = {
-      title: '', keys: [], game: 'ninth', why: g.hud.how('Finish the hole first, or leave with E', 'Finish the hole first, or tap Leave'),
+      title: '', keys: [], game: 'ninth', music: 'game', why: g.hud.how('Finish the hole first, or leave with E', 'Finish the hole first, or tap Leave'),
       peek: () => ({ game: 'ninth', phase, strokes: count, putts, lie: lie.name, keep: lie.keep, hard: lie.hard, left, yards: left / YARD, club: CLUBS[sw.club].id, full: sw.full, swing: sw.phase, e: sw.e, cut, ball: at, x: phase === 'fly' || phase === 'told' ? sw.shot?.x : b.x, y: b.y, z: phase === 'fly' || phase === 'told' ? sw.shot?.z : b.z, state: /putt|stroke|roll|end|card/.test(phase) ? b.state : sw.shot?.state ?? 'rest', yaw, wind: F.wind }),
       update: (dt) => {
         const I = g.input, putting = phase === 'putt' || phase === 'stroke' || phase === 'roll';

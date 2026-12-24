@@ -2,6 +2,8 @@ import type { Input } from '../core/input';
 import type { Floor, World } from '../world/world';
 
 export const RADIUS = 0.34, HEIGHT = 1.8, EYE = 1.66;
+/** Size of the player's own body in first person: the eyes of the figure are lower than the camera. */
+export const OWN = 1.045;
 const WALK = 3.6, RUN = 9, SWIM = 2.4, GRAVITY = 20, JUMP = 6.6, STEP = 0.55, CLIMB_OUT = 2.6;
 
 /** A walking person: vertical cylinder against walls, floors underfoot. */
@@ -15,8 +17,10 @@ export class Player {
   running = false;
   /** What is underfoot. */
   on: Floor = { y: 0, cls: 0, kind: 'ground', prism: null };
-  /** Smoothed eye height, so kerbs do not jolt the view. */
+  /** Smoothed eye height, so kerbs do not jolt the view. In the air it goes along with the body, or the neck would pass the camera at every take-off. */
   eyeY = EYE;
+  /** How far a camera behind the player is late in a jump: it looks as if the figure went ahead of it. */
+  late = 0;
   /** Where one stood in the last few metres on foot, to step back to out of a gap that has no way out. */
   private trail: [number, number, number][] = [];
   private pushing = 0;
@@ -50,10 +54,14 @@ export class Player {
     const wx = ((-sin * f + cos * r) / l) * speed, wz = ((-cos * f - sin * r) / l) * speed;
     const n = Math.max(1, Math.ceil(dt / (1 / 90)));
     if (Math.hypot(this.x - this.was.x, this.y - this.was.y, this.z - this.was.z) > 0.01) this.trail.length = this.pushing = 0; // carried or put somewhere since
+    const y0 = this.y;
     for (let i = 0; i < n; i++) this.step(dt / n, wx, wz, input);
     this.remember(dt, !!(f || r));
+    const k = 1 - Math.exp(-18 * dt);
+    if (!this.grounded && !this.swimming) { this.eyeY += this.y - y0; this.late -= this.y - y0; }
     this.was = { x: this.x, y: this.y, z: this.z };
-    this.eyeY += (this.y + EYE - this.eyeY) * (1 - Math.exp(-18 * dt));
+    this.eyeY += (this.y + EYE - this.eyeY) * k;
+    this.late = Math.max(-0.7, Math.min(0.7, this.late * (1 - k)));
     if (Math.abs(this.eyeY - this.y - EYE) > 0.7) this.eyeY = this.y + EYE + Math.sign(this.eyeY - this.y - EYE) * 0.7;
   }
 

@@ -118,7 +118,7 @@ export function range(g: Game, kit: Kit) {
       if (yards >= longest) audio.play('ching', 0.6);
     };
     const a: Play = {
-      title: 'Long drive', keys: [], game: 'drive', why: g.hud.how('Finish the five balls first, or leave with E', 'Finish the five balls first, or tap Leave'),
+      title: 'Long drive', keys: [], game: 'drive', music: 'game', why: g.hud.how('Finish the five balls first, or leave with E', 'Finish the five balls first, or tap Leave'),
       peek: () => ({ game: 'drive', phase, left, longest, yards, club: CLUBS[sw.club].id, full: sw.full, swing: sw.phase, e: sw.e, clock, cut, x: sw.shot?.x, y: sw.shot?.y, z: sw.shot?.z, state: sw.shot?.state ?? 'tee', net: !!sw.shot?.net, yaw: mid }),
       update: (dt) => {
         const I = g.input;

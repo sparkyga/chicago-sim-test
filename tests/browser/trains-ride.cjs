@@ -18,7 +18,7 @@ const { readFileSync } = require('fs');
     out.level = Math.abs(P.y - (tr.line.car(T.fleet.constructor.carAt(tr, T.ride.trip.car), {}).y + 1.1)) < 0.06;
     // Seat and views.
     tap('Space'); const eye0 = P.eyeY - P.y, seat = T.ride.trip.seat; hold(['KeyW'], 0.1); out.sat = seat >= 0 && eye0 < 1.3 && T.ride.trip.seat < 0;
-    const cam = sim.store.data.camera.foot, c = sim.stage.camera.position; tap('KeyV'); go(1); out.outside = Math.hypot(c.x - P.x, c.z - P.z) > 3 && sim.game.avatar.root.visible; tap('KeyV'); go(0.3); out.inside = Math.hypot(c.x - P.x, c.z - P.z) < 0.3 && !sim.game.avatar.root.visible && sim.store.data.camera.foot === cam;
+    const cam = sim.store.data.camera.foot, c = sim.stage.camera.position; tap('KeyV'); go(1); out.outside = Math.hypot(c.x - P.x, c.z - P.z) > 3 && sim.game.avatar.root.visible; tap('KeyV'); go(0.3); out.inside = Math.hypot(c.x - P.x, c.z - P.z) < 0.3 && sim.game.avatar.hidden === 'own' && sim.store.data.camera.foot === cam;
     out.heard = await until(() => tr.halt < 0 && tr.v > 9, 40);
     // Between stops E explains itself, and nobody walks out of the car.
     tap('KeyE'); out.not = said(); const Q = T.ride.trip;

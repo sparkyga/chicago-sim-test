@@ -199,7 +199,7 @@ export class Rounds {
     };
 
     const a: Play = {
-      title: '', keys: [], game: 'minigolf', why: g.hud.how('Finish the hole first, or leave it with E', 'Finish the hole first, or tap Leave'),
+      title: '', keys: [], game: 'minigolf', music: 'game', why: g.hud.how('Finish the hole first, or leave it with E', 'Finish the hole first, or tap Leave'),
       peek: () => ({ hole: h.id, phase, strokes: count, x: b.x, y: b.y, z: b.z, state: b.state, card: Object.fromEntries(this.book), close: !!close }),
       update: (real) => {
         const I = g.input, T = course.clock[h.id], rate = h.id === 3 ? 0.72 + min(1, hypot(...g.stage.conditions.wind) / 14) * 0.65 : 1;

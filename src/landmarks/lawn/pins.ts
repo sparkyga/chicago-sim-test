@@ -174,7 +174,7 @@ export function pins(g: Game, kit: Kit, o: Stand) {
     card(g).show({ title: o.name, big: String(sum), unit: 'of 100', ...r, boxes: got.map(([i, n]) => ({ over: String(Math.round(far[i] / YARD)), n, how: n >= 8 ? 1 : n ? 0 : -1 })), facts: best < 1e8 ? [['Closest', feet(best)]] : [] }, Infinity);
   }
   const a: Play = {
-    title: '', keys: [], game: 'pins', why: g.hud.how('Finish the ten balls first, or leave with E', 'Finish the ten balls first, or tap Leave'),
+    title: '', keys: [], game: 'pins', music: 'game', why: g.hud.how('Finish the ten balls first, or leave with E', 'Finish the ten balls first, or tap Leave'),
     peek: () => ({ game: 'pins', phase, left, points: sum, last, pin: now, yards: now < 0 ? 0 : far[now] / YARD, club: CLUBS[sw.club].id, full: sw.full, swing: sw.phase, e: sw.e, clock, cut, x: sw.shot?.x, y: sw.shot?.y, z: sw.shot?.z, state: sw.shot?.state ?? 'tee', yaw, word, tee: o.tee, drop: o.drop, to: o.pins[max(0, now)], wind }),
     update: (dt) => {
       const I = g.input;

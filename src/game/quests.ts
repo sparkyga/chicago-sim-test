@@ -2,7 +2,8 @@ import { audio } from '../core/audio';
 import type { Store } from '../core/save';
 import type { Hud } from '../ui/hud';
 import type { Atlas } from './atlas';
-import { TOPS } from './looks';
+import { EMOTES } from './emotes';
+import { SLOTS } from './looks';
 import { PLACES } from './places';
 import type { Progress } from './progress';
 
@@ -83,8 +84,10 @@ export class Quests {
     this.hud.announce(q.name, q.secret ? 'Secret quest done' : 'Quest done', `+${q.xp} XP`);
     audio.play('fanfare');
     this.progress.gain(q.xp);
-    const tee = TOPS.find((t) => t.need?.quest === id);
-    if (tee) this.hud.say(`New in Look: ${tee.name}.${this.hud.how(' Press L.', '')}`, 7);
+    // Whatever it unlocks, in every slot of the Look tab and on the wheel.
+    const got = SLOTS.flatMap(([, , items]) => items).filter((i) => i.need?.quest === id), moves = EMOTES.filter((e) => e.need?.quest === id), names = (l: { name: string }[]) => l.map((i) => i.name).join(', ');
+    if (got.length) this.hud.say(`New in Look: ${names(got)}.${this.hud.how(' Press L.', '')}`, 7);
+    if (moves.length) this.hud.say(`New gesture: ${names(moves)}.${this.hud.how(' Hold T.', '')}`, 7);
   }
 
   /** Quests that follow from the visited lists. */

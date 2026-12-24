@@ -4,21 +4,22 @@ import { STOOP } from '../collision';
 import type { HeightGrid } from './ground';
 import type { Posts } from './props';
 
-export interface Instances { m: Float32Array; c?: Float32Array; n: number }
+export interface Instances { m: Float32Array; c?: Float32Array; n: number; /** Trees: where the map has them, x and z. Some step aside for a flight of steps. */ home?: Float32Array }
 
 /** Column-major matrices that place, turn and scale one tree each. `steps` as in buildProps: no trunk stands on the way to a door. */
 export function buildTrees(p: Pack, size: number, H: HeightGrid, posts: Posts, steps: number[]): Instances {
-  /** The first flight of steps that a trunk of radius r stands on or right before: which one, and how far to its left or right. */
+  /** The first flight of steps that a trunk of radius r stands on or before: which one, and how far to its left or right. */
   const on = (x: number, z: number, r: number): [number, number] | null => {
     for (let k = 0; k < steps.length; k += 6) {
       const dx = x - steps[k], dz = z - steps[k + 1];
       if (Math.abs(dx) + Math.abs(dz) > 8) continue;
       const c = Math.cos(steps[k + 2]), s = Math.sin(steps[k + 2]), d = dx * c - dz * s, w = dx * s + dz * c;
-      if (d > 0 && d < STOOP.landing + (steps[k + 5] - 1) * STOOP.tread + 0.7 + r && Math.abs(w) < STOOP.width / 2 + r + 0.1) return [k, w];
+      const foot = STOOP.landing + (steps[k + 5] - 1) * STOOP.tread + 0.7 + r;
+      if (d > 0 && (d < foot && Math.abs(w) < STOOP.width / 2 + r + 0.1 || d < 5.5 && Math.abs(w) < 0.65 + r)) return [k, w]; // the steps, and the walk that leads to them
     }
     return null;
   };
-  const { tx, ty, th, tr } = p.a, n = tx ? tx.length : 0, m = new Float32Array(n * 16), q = size / 65535;
+  const { tx, ty, th, tr } = p.a, n = tx ? tx.length : 0, m = new Float32Array(n * 16), home = new Float32Array(n * 2), q = size / 65535;
   let k = 0;
   for (let i = 0; i < n; i++) {
     let x = tx[i] * q, z = ty[i] * q;
@@ -29,10 +30,10 @@ export function buildTrees(p: Pack, size: number, H: HeightGrid, posts: Posts, s
       [x, z] = free;
     }
     const y = H.at(x, z);
-    m.set([c, 0, -s, 0, 0, h, 0, 0, s, 0, c, 0, x, y, z, 1], k++ * 16);
+    home.set([tx[i] * q, ty[i] * q], k * 2); m.set([c, 0, -s, 0, 0, h, 0, 0, s, 0, c, 0, x, y, z, 1], k++ * 16);
     posts.push(x, z, trunk, y, y + h * 0.5);
   }
-  return { m: k < n ? m.slice(0, k * 16) : m, n: k };
+  return { m: k < n ? m.slice(0, k * 16) : m, n: k, home };
 }
 
 export const srgb = (v: number) => { const c = v / 255; return c < 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
