@@ -11,7 +11,7 @@ import { cutCorners, dress, settle } from './build/look';
 import { buildProps, P } from './build/props';
 import { buildCars, buildTrees } from './build/plants';
 import { buildDecks, DeckGrid } from './decks';
-import { BANKS, WANT, grow } from './build/grow';
+import { BANKS, ROOFS, WANT, grow } from './build/grow';
 import { flush, land } from './landings';
 
 /** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors, 64 everything on a wall, 128 the look of railings on bridges, 256 painted lines and slivers of raised ground in a roadway, 512 what is drawn of slivers beside it. The last two only above `y` metres. 1024 makes lawn of bare earth, 2048 posts under canopies, 4096 yards and small plants (`PEN`), 8192 the blanket of snow, in a convex ring. */
@@ -44,6 +44,7 @@ function clear(a: Record<string, any>, rings: Clearing[], size: number) {
     if (keep.length < x.length) for (const n of names) if (a[n]) a[n] = a[n].constructor.from(keep, (i: number) => a[n][i]);
   }
   a.bare = rings.filter((c) => c.what & 2048).map((c) => c.ring);
+  a.tops = rings.filter((c) => c.what & ROOFS).map((c) => c.ring);
   // A building whose middle is in the ring gets the flag of the custom ones, which nothing here draws or makes solid.
   // Corners are in centimetres from the middle of the chunk.
   const B = rings.filter((c) => c.what & 104), at = (bit: number, x: number, z: number) => B.some((c) => c.what & bit && inRing(c.ring, x / 100 + size / 2, z / 100 + size / 2)), bare = B.some((c) => c.what & 64);
@@ -243,7 +244,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
         return;
       }
       const keep: Record<string, unknown> = {};
-      for (const k of ['cls', 'hgt', 'pl', 'vxy', 'rv0', 'pr0', 'pz0', 'pz1', 'proof', 'roof', 'bp0', 'bstyle', 'bflag', 'bbase', 'bgmed', 'px', 'py', 'pt', 'pa', 'pv', 't0', 'txy', 'tz', 'tf']) if (a[k]) keep[k] = a[k];
+      for (const k of ['cls', 'hgt', 'pl', 'vxy', 'rv0', 'pr0', 'pz0', 'pz1', 'proof', 'roof', 'bp0', 'bstyle', 'bflag', 'byear', 'bbase', 'bgmed', 'px', 'py', 'pt', 'pa', 'pv', 't0', 'txy', 'tz', 'tf']) if (a[k]) keep[k] = a[k];
       // Edges of land over water, for ladders: ends in chunk metres, the water to the left of the way from one to the other.
       const banks: number[] = [], sk = a.sk, k = j.size / 65535;
       if (sk) for (let o = 0; o < sk.length; o += 6) if (isWater(sk[o + 5])) banks.push(sk[o] * k, sk[o + 1] * k, sk[o + 2] * k, sk[o + 3] * k);

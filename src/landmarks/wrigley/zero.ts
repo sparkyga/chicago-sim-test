@@ -37,7 +37,7 @@ export interface Zero {
 export function zero(g: Game, house: House): Zero {
   const P = g.player, plates = new Plates(), eye = CHAIR.y + 0.45 + 0.74, far = Math.hypot(BOARD.x - CHAIR.x, BOARD.z - CHAIR.z), up = Math.atan2(MID[1] - eye, far);
   let t: number | null = null, cast: Cast | null = null, props: Props | null = null, state: Zero['state'] = null, closing: number | null = null, reply = -1, thanks = -1, idle = 2, hit = -9, cold = 0, bright = GLOW.value, alone = false;
-  g.quests.add({ id: ID, name: 'Nothing to nothing', xp: 150, x: CHAIR.x, z: CHAIR.z + 2, look: [Math.round(BOARD.x), Math.round(BOARD.z)], what: 'There is a chair in center field at Wrigley, and it faces the wrong way.' });
+  g.quests.add({ id: ID, name: 'Nothing to nothing', xp: 150, x: CHAIR.x + Math.sin(CHAIR.yaw) * 1.7, z: CHAIR.z + Math.cos(CHAIR.yaw) * 1.7, look: [CHAIR.x, CHAIR.z], what: 'There is a chair in center field at Wrigley, and it faces the wrong way.' });
   g.news.add({ id: ID, ad: 'ZERO, tenth inning, seeks same or better.', head: 'ONE AND ZERO SEEN TOGETHER. THAT MAKES TEN.' });
   tee({ id: ID, name: 'Zero tee', color: 0x1f4d38, need: { quest: ID, text: 'Nothing to nothing' } }, (c, w, h) => { c.fillStyle = '#ffd23a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `850 ${h * 0.66}px ${DISPLAY}`; c.fillText('0', w / 2, h * 0.47); });
 

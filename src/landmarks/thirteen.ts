@@ -31,7 +31,7 @@ export const peek = { flock: null as Flock | null, ansel: null as Ansel | null, 
 /** At night the clock by the golf course strikes once too often, and the whole city stands still except the player. */
 export function thirteen(g: Game) {
   const P = g.player, W = g.world, hang = new Hang(g), minute = new Minute(g, hang);
-  g.quests.add({ id: ID, name: 'Thirteen', secret: true, xp: 300, hint: 'The clock tower counts wrong after dark.', what: 'Heard the clock strike thirteen and helped to wind it.', steps: ['The clock struck thirteen, and everything stopped.', "The winder's key is in the beak of a gull."] });
+  g.quests.add({ id: ID, name: 'Thirteen', secret: true, xp: 300, hint: 'The clock tower counts wrong after dark.', what: 'Heard the clock strike thirteen and helped to wind it.', get steps() { return show ? ['The clock struck thirteen, and everything stopped.', "The winder's key is in the beak of a gull."] : Array(2).fill('The clock struck thirteen and went on. Sit down below the tower after dark, and wait.'); } });
   g.news.add({ id: ID, ad: 'WANTED: tall person, for a minute.', head: 'NIGHT ONE MINUTE LONGER THAN USUAL. NOBODY NOTICES.' });
   g.ambience.onBell = (x, z) => { if (x === TOWER.x && hypot(P.x - x, P.z - z) < 60) g.quests.hint(ID); };
 

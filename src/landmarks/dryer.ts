@@ -24,7 +24,7 @@ export function dryer(g: Game) {
   g.world.clearing(ring([[-0.4, -0.4], [ROW.deep + 0.5, -0.4], [ROW.deep + 0.5, ROW.long + 0.4], [-0.4, ROW.long + 0.4]]), { trees: true, furniture: true, cars: false, buildings: true, doors: true });
   g.world.clearing(ring([[-4, 25], [-0.4, 25], [-0.4, 46], [-4, 46]]), { trees: true, furniture: true, cars: false }); // three trees in front of the doors: their crowns would come in through the glass
   g.world.clearing(ring([[-7, 30], [-0.4, 30], [-0.4, 43], [-7, 43]]), { trees: false, furniture: false, cars: true }); // and the car in front of the only lit window
-  g.quests.add({ id: 'dryer', name: 'Dryer No. 7', xp: 150, x: 345.5, z: -2793.6, look: [349, -2793.6], what: 'The laundry on Broadway is open all night, and nobody is there. Dryer number 7 is running.' });
+  g.quests.add({ id: 'dryer', name: 'Dryer No. 7', xp: 150, x: 345.5, z: -2793.6, look: [349, -2793.6], what: 'The laundry on Broadway is open all night, and nobody is there. Dryer number 7 is running.', done: 'Both socks have been picked up. Dryer number 7 is running anyway.' });
   g.news.add({ id: 'dryer', ad: 'LOST: one sock, red stripe. Has a family.', head: 'PAIR REUNITED ON BROADWAY. BOTH WASHED.' });
 
   const middle = at(7, 0, ROW.long / 2), hall = at((ROOM.x0 + ROOM.x1) / 2, 0, (Z0 + Z1) / 2);

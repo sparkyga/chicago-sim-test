@@ -12,6 +12,7 @@ import { CHAIRS, TOWELS } from '../../src/landmarks/beachhouse/sand';
 import { BLOWN, SPOT as CURB } from '../../src/landmarks/jobs/dibs';
 import { live as evening } from '../../src/landmarks/july';
 import { SHIP } from '../../src/landmarks/beachhouse/plan';
+import { STARS } from '../../src/landmarks/flag/map';
 import { CHAIR as SHELL, CHAIRS as SHELLS, builder as laundry } from '../../src/landmarks/dryer/plan';
 import { NOOKS } from '../../src/landmarks/plates/list';
 import { playing as plays } from '../../src/landmarks/plates';
@@ -39,12 +40,18 @@ import { PLACES as NETS } from '../../src/landmarks/volley/court';
 import { HUT } from '../../src/landmarks/wieners/rush/place';
 import { PLATFORM } from '../../src/landmarks/wrigley/plan';
 import { dice, pause, THREE } from './boot.mjs';
+import { BOXES } from '../../src/landmarks/echo/box';
+import { BUNDLE } from '../../src/landmarks/echo/street';
+import { ride as deliver } from './paperboy.mjs';
 import { peek as clock13 } from '../../src/landmarks/thirteen';
 import { HEADING as UPWARD, spot as onBacks } from '../../src/landmarks/thirteen/plan';
 import { seat as fourteen } from '../../src/landmarks/arcade/fourteen';
 import { ropes } from '../../src/landmarks/arcade/rope';
 import { SLAPS } from '../../src/landmarks/arcade/rope/rules';
 import { Hand, PLAYERS, random } from './volleybot.mjs';
+
+/** On the paper round in Old Town, so many metres along. */
+const papers = async (s, m) => { const c = s.store.data.counts; s.conditions.time = new Date('2026-10-06T07:20:00-05:00'); await s.go(1060, 690); c['echo:note'] = 1; c['echo:mail'] = 2; await take(s, 'Take the round', BUNDLE.x - 0.5, BUNDLE.z + 1.1, { r: 0.6 }); if (m) { deliver(s, { speed: 9, rnd: () => 0.5, each: (_t, R) => R.s >= m }); } s.run(0.1); };
 
 /** On the stool of the photo booth, with the story this far; so many flashes. */
 const booth = async (s, at, what = 'Sit down', z = 0.46) => { const c = s.store.data.counts, [x, , Z] = stool().world(1.6, 0, z); for (const k of Object.keys(c)) if (/booth/.test(k)) delete c[k]; delete s.store.data.quests.booth; Object.assign(c, { 'booth:at': at, 'booth:n': at }); await take(s, what, x, Z, { r: 1.2 }); };
@@ -444,6 +451,11 @@ export const SCENES = {
   drive: teeing('Long drive, five balls', false), flags: teeing('Ten balls at the flags', true),
   // Day jobs: the record in the hands, the table, the dog, the pool, the drummer, the ladder, and Maxine who counts.
   async recordtake(s) { await jobs(s, 7); s.store.data.counts['record:birds'] = 1; await take(s, 'Take the record', REC.birds.x, REC.birds.z); return { length: 6.2 }; },
+  async echotake(s) { await take(s, 'Take a paper', BOXES[0].x, BOXES[0].z + 1, { r: 1 }); s.run(0.2); return { length: 2 }; },
+  async echoread(s) { await take(s, 'Take a paper', BOXES[0].x, BOXES[0].z + 1, { r: 1 }); s.run(1.6); return { length: 2 }; },
+  async echostart(s) { await papers(s, 0); return { length: 3 }; },
+  async echoride(s) { await papers(s, 230); return { length: 3, each(t) { s.input.set('KeyW', true); s.input.set('Mouse2', t > 0.5 && t < 0.6); s.input.set('Mouse0', t > 1.4 && t < 1.7); } }; },
+  async echocard(s) { await papers(s, 1e4); s.run(0.6); return { length: 3 }; },
   async recordtable(s) { await jobs(s); await take(s, 'Take the record', REC.table.x + 0.6, REC.table.z - 1); s.run(2.4); return { length: 3, each(t) { s.input.set('KeyA', t > 0.6 && t < 1.4); s.input.set('KeyD', t > 2.2); } }; },
   async recordthrow(s) { await jobs(s); await fresh(s, REC.dog.x + 3, REC.dog.z + 5, 0.4); for (let i = 0; i < 1500 && s.game.prompts.current?.label !== 'Throw it'; i++) s.frame(); s.tap('KeyE'); s.run(0.4); return { length: 2.2, each(t) { s.input.set('Space', t > 0.1 && t < 0.9); } }; },
   async recordpool(s) { await jobs(s); await take(s, 'Sit down', REC.pool.x + 0.4, REC.pool.z); return { length: 3 }; },
@@ -463,11 +475,18 @@ export const SCENES = {
   async moo(s) { s.conditions.time = new Date('2026-07-10T23:00:00-05:00'); await s.go(1358.3, 266.5); s.run(2); const f = 5.8; await fresh(s, 1358.2, 263.9, 0, f + 0.3); s.run(0.4); if (s.game.prompts.current?.label === 'Slide the door open') { s.tap('KeyE'); s.run(1.6); } await take(s, 'Sit down', 1357.6, 257.2, { y: f + 0.3 }); s.input.set('Space', true); s.run(6); return { length: 2 }; },
 /** The concert of the seventeen sea lions, some seconds into the song; and the gesture that one gets for it. */
   /** On the step at Roscoe Street, in the middle of the dance, and when the cat comes. */
+  /** Over the red stars: on the way up, and when the line has come. */
+  async flagup(s, at = 8) { for (let i = 1; i <= 4; i++) s.store.data.counts[`flag:${i}`] = i; s.conditions.time = new Date('2026-06-22T00:30:00-05:00'); const { x, z } = STARS[3]; await take(s, s.store.data.quests.flag ? 'Look from above' : 'Stand in the middle', x, z, { r: 1, y: 40 }); s.run(at, null, 1 / 30); return { length: 4 }; },
+  async flagtop(s) { return SCENES.flagup(s, 26); },
   async wedding(s) { Object.assign(s.store.data.counts, { 'ext:coin': 1, 'wedding:due': 0, 'wedding:read': 1, 'wedding:at': 0 }); delete s.store.data.quests.wedding; s.conditions.time = new Date('2026-06-21T23:30:00-05:00'); await take(s, 'Sit down on the step', -2227.0, -2591.7, { r: 1 }); s.game.wedding.t = 80; s.run(1, null, 1 / 30); return { length: 4 }; },
   async weddingcat(s) { await SCENES.wedding(s); s.game.wedding.t = 101; s.run(1, null, 1 / 30); return { length: 4 }; },
   async weddingcard(s) { Object.assign(s.store.data.counts, { 'ext:coin': 1, 'wedding:due': 0 }); delete s.store.data.counts['wedding:read']; delete s.store.data.quests.wedding; s.conditions.time = new Date('2026-06-21T23:30:00-05:00'); await take(s, 'Open the tiny envelope', -2229, -2589.6, { r: 1 }); return { length: 2 }; },
   async sealions(s) { for (let i = 1; i <= 17; i++) s.store.data.counts[`lion:${i}`] = 1; delete s.store.data.quests.seventeen; await s.go(1700, 1300); s.run(0.4); await s.go(1294.5, -184.2, Math.PI); s.run(0.4); if (s.game.prompts.current?.label !== 'Listen') throw new Error(`no concert: ${s.game.prompts.current?.label}`); s.tap('KeyE'); s.run(5); return { length: 4 }; },
   async ork(s) { await fresh(s, 1246, -1500, 0.4); s.store.data.quests.seventeen = 1; s.game.gesture(EMOTES.findIndex((e) => e.id === 'ork')); s.run(1 / 60); return { length: 2.4 }; },
+  /** A postcard of 1909: in the hand; with the brown running over the street; and in the middle of the afternoon. */
+  async postcard(s) { await fresh(s, 1411.5, 126.4, 1.33); const P = s.game.postcards; P.take(P.cards.find((c) => c.id === 'cafe')); s.run(1); return { length: 3 }; },
+  async postcardspill(s) { await SCENES.postcard(s); Object.assign(s.player, { yaw: 1.33, pitch: 0 }); s.tap('Space'); s.run(1.6); return { length: 3 }; },
+  async postcardday(s) { await SCENES.postcardspill(s); s.run(8, () => s.game.postcards.now?.phase === 'free'); s.run(2); return { length: 6 }; },
   /** In the lawn chair on Newport Avenue: as July goes out from it, over a burger among the twelve, and as January comes back. */
   async july(s) { await newport(s, 8.4); return { length: 4 }; },
   async julyeat(s) { await newport(s, 58); return { length: 6 }; },

@@ -69,7 +69,8 @@ export class Flatcar {
     const home = stations.find((q) => q.plan.id === 'diversey')!;
     g.quests.add({
       id: 'flatcar', name: 'Not in service', xp: 100, x: DIVERSEY.x, z: DIVERSEY.z, look: home.world(...home.plan.look),
-      what: 'Some evenings the board at the Brown Line says NOT IN SERVICE. It stops anyway.', steps: ['Ride it to Sedgwick.'],
+      what: 'Some evenings the board at the Brown Line says NOT IN SERVICE. It stops anyway.', steps: ['Some evenings it stops at Diversey. Stay on it to Sedgwick.'],
+      get done() { return `Some evenings a train that is not in service stops anyway, with something else on it every month. ${self.seen()} of ${Object.keys(MONTHS).length} seen.`; },
       count: () => { const n = this.seen(); return n ? `${n} of ${Object.keys(MONTHS).length} months` : ''; },
     });
     g.news.add({ id: 'flatcar', ad: 'RIDERS WANTED for train that is not in service.', head: () => HEADS[this.month] });

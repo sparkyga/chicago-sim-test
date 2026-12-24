@@ -14,7 +14,8 @@ const { open, suite } = require('./lib.cjs');
   const seen = await p.evaluate(() => seen), n = seen.map((e) => Number(/, (\d+)%/.exec(e.s)?.[1] ?? -1)).filter((v) => v >= 0), start = seen.at(-1);
   t.ok(seen[0].s === 'boot Loading' && seen.some((e) => !/^boot/.test(e.s)), `a card is there before the program is (${[...new Set(seen.map((e) => e.s))].slice(0, 5).join(' > ')} ...)`);
   t.ok(seen.every((e) => Math.abs(e.at[0] - start.at[0]) < 2 && Math.abs(e.at[2] - start.at[2]) < 2), `it does not jump when the program takes over (${JSON.stringify(seen[0].at)}, ${JSON.stringify(start.at)})`);
-  t.ok(n.length > 5 && n.every((v, i) => !i || v > n[i - 1]) && n.at(-1) === 99 && start.s === 'Start', `the map counts up while it loads (${n.join(' ')})`);
+  // It waits for the far tiles around the start only, so the last step is some percent wide.
+  t.ok(n.length > 5 && n.every((v, i) => !i || v > n[i - 1]) && n.at(-1) > 90 && seen.findLastIndex((e) => /%/.test(e.s)) < seen.findIndex((e) => e.s === 'Building the city') && start.s === 'Start', `the map counts up while it loads (${n.join(' ')})`);
 
   // The program itself does not arrive: that is said, and one press tries again.
   errs.length = 0;

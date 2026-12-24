@@ -17,6 +17,8 @@ export interface Quest {
   secret?: boolean;
   /** For a secret one: a short line in the journal below the ???, from the moment the player has come close to it. See `Quests.hint`. */
   hint?: string;
+  /** What the journal says once it is done, where `what` would no longer be true. */
+  done?: string;
   /** What the journal says at each stage, for a quest with more than one. The first one replaces `what` as soon as it has begun. */
   steps?: string[];
   /** Progress in words, such as "3 of 8". */
@@ -56,12 +58,14 @@ export class Quests {
   /** Go on to a stage. Never back. */
   step(id: string, n = this.at(id) + 1) { if (n <= this.at(id) || this.has(id)) return; this.store.data.counts[`step:${id}`] = n; this.store.touch(); }
   /** What the journal says about a quest right now. */
-  text(q: Quest) { return q.secret && !this.has(q.id) ? '???' : q.steps?.[this.at(q.id) - 1] && !this.has(q.id) ? q.steps[this.at(q.id) - 1] : q.what; }
+  text(q: Quest) { return this.has(q.id) ? q.done ?? q.what : q.secret ? '???' : q.steps?.[this.at(q.id) - 1] ?? q.what; }
 
   /** Somebody came close to a secret without finding it: from now on the journal shows its `hint`. */
   hint(id: string) { const c = this.store.data.counts, k = `hint:${id}`; if (c[k] || this.has(id)) return; c[k] = 1; this.store.touch(); }
   /** Does the journal show the hint of this one? */
   hinted(q: Quest) { return !!q.hint && !!this.store.data.counts[`hint:${q.id}`]; }
+  /** The line below the ??? of a secret one: its hint, and once it has begun what comes next. Nothing before the player has come close. */
+  clue(q: Quest) { return q.steps?.[this.at(q.id) - 1] ?? (this.hinted(q) ? q.hint! : ''); }
   /** Has the player begun with it? Either it has reached a stage, or there is something to count already. */
   begun(q: Quest) { return !this.has(q.id) && (this.at(q.id) > 0 || /^[1-9]/.test(this.count(q.id))); }
 
@@ -85,9 +89,8 @@ export class Quests {
     audio.play('fanfare');
     this.progress.gain(q.xp);
     // Whatever it unlocks, in every slot of the Look tab and on the wheel.
-    const got = SLOTS.flatMap(([, , items]) => items).filter((i) => i.need?.quest === id), moves = EMOTES.filter((e) => e.need?.quest === id), names = (l: { name: string }[]) => l.map((i) => i.name).join(', ');
-    if (got.length) this.hud.say(`New in Look: ${names(got)}.${this.hud.how(' Press L.', '')}`, 7);
-    if (moves.length) this.hud.say(`New gesture: ${names(moves)}.${this.hud.how(' Hold T.', '')}`, 7);
+    const got = SLOTS.flatMap(([, , items]) => items).filter((i) => i.need?.quest === id), moves = EMOTES.filter((e) => e.need?.quest === id);
+    this.hud.news('look', got.map((i) => i.name)); this.hud.news('move', moves.map((e) => e.name));
   }
 
   /** Quests that follow from the visited lists. */
