@@ -84,7 +84,7 @@ export function lincoln(k: Kit) {
   D.box(0, 2.27, 0, 2.04, 1.7, 2.04, pink, M.STONE, 'tb'); D.box(0, 3.16, 0, 2.1, 0.1, 2.1, 0xc7bbad, M.CONCRETE); D.box(0, 3.27, 0, 2.0, 0.12, 2.0, B, G);
   for (let i = 0; i < 6; i++) D.ball(1.03, 3.0, -0.8 + i * 0.32, 0.045, 0.045, 0.045, 6, BD, G);
   p.block([[-1.05, -1.05], [1.05, -1.05], [1.05, 1.05], [-1.05, 1.05]], 1, 3.33);
-  cut(p, 'ABRAHAM LINCOLN', 2.3, 0.26, 1.365, 0.83, 0, '#b7a99c');
+  cut(p, 'THE GIFT OF ELI BATES', 2.3, 0.22, 1.365, 0.83, 0, '#b7a99c');
   p.frame(0.38, 3.33, 0);
   person(D, { k: 1.93, chest: [0.03, 1.46, 0], look: [0.05, 0.36], rh: [-0.19, 0.98, 0.09], re: [-0.6, 0, 1], lh: [0.19, 1.34, -0.09], le: [0, -0.5, -1], lf: [0.2, 0, -0.1], rf: [-0.04, 0, 0.11] }, { skin: B, cloth: B, hair: BD, shoe: BD, code: G, beard: true });
   // His long coat, open over the waistcoat.
@@ -112,9 +112,8 @@ export function lincoln(k: Kit) {
     const a = PI * (1 + s * 0.415), x = x0 + Math.cos(a) * R, z = Math.sin(a) * R;
     p.frame(x, 0.16, z, -a + PI); D.box(0, 0.24, 0, 1.5, 0.5, 0.72, st, M.STONE, 'b'); p.bump(-0.75, 0.75, -0.36, 0.36, -0.3, 2.2); p.frame(x, 0.62, z, -a + PI); wing(D, 0xcbc2b4);
     p.frame(); // The two bronze globes stand beside the steps.
-    const gx = 7.3, gz = s * 5.4; p.box(gx, 0.42, gz, 0.95, 0.6, 0.95, st, M.STONE, 'b'); D.box(gx, 0.76, gz, 1.08, 0.1, 1.08, 0xd0c7b8, M.CONCRETE); D.cyl(gx, gz, 0.8, 0.95, 0.3, 0.22, 12, BD, G); D.ball(gx, 1.36, gz, 0.46, 0.46, 0.46, 14, B, G); for (const y of [-0.16, 0.1, 0.28]) D.box(gx, 1.36 + y, gz, 2 * Math.sqrt(0.2116 - y * y) + 0.012, 0.03, 0.4, BD, G); p.post(gx, gz, 0.48, 0.5, 1.85);
+    const gx = 7.3, gz = s * 5.4; p.box(gx, 0.42, gz, 0.95, 0.6, 0.95, st, M.STONE, 'b'); D.box(gx, 0.76, gz, 1.08, 0.1, 1.08, 0xd0c7b8, M.CONCRETE); D.cyl(gx, gz, 0.8, 0.95, 0.3, 0.22, 12, BD, G); D.ball(gx, 1.36, gz, 0.46, 0.46, 0.46, 14, B, G); for (const [y, h] of [[-0.17, 0.03], [0.1, 0.03]]) { const e = Math.sqrt(0.2116 - y * y); D.cyl(gx, gz, 1.36 + y, 1.36 + y + h, e + 0.012, e + 0.012, 14, BD, G); } p.post(gx, gz, 0.48, 0.5, 1.85);
   }
-  cut(p, 'ERECTED 1887', 1.5, 0.16, 1.035, 1.9, 0, '#b7a99c');
 }
 
 const squares = (c: CanvasRenderingContext2D, W: number, H: number) => { box(c, 0, 0, W, H, '#c9c2b3'); const s = W / 10; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) box(c, s * (i + 1), s * (j + 1), s, s, (i + j) % 2 ? '#3f3c38' : '#e9e4d8'); };

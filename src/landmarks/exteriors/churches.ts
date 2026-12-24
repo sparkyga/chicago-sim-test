@@ -315,18 +315,38 @@ export function angels(k: Kit) {
 
 /** Moody Church: a brick hall that seats thousands, square at LaSalle Street and round at Clark, under a tile roof. */
 export function moody(k: Kit) {
-  const p = k.at(1457, 919.2, 0.022, 6.5), D = p.draw, b = 0x9b5e4b, st = 0xe0d2b4, tile = 0x8d5340, R = 19.6, W = 21.3;
+  const p = k.at(1457, 919.2, 0.022, 6.5), D = p.draw, b = 0x945040, st = 0xa8654e, pale = 0xc08a68, tile = 0xa05a42, R = 19.6, W = 21.3;
   // The hall and its round end, with a low passage wrapped round it.
   p.box(-15, 9.2, 0, 30, 19.8, R * 2, b, B, 'tb'); stage(D, 0, 0, -0.7, 19.1, R, R, 24, b, B); roofed(p, [-30, 0], [0, 0], R + 0.6, 19, 25.3, tile, M.TILE, { wall: b, wallCode: B }); stage(D, 0, 0, 19, 25.3, R + 0.6, 0.05, 24, tile, M.TILE);
   p.block(Array.from({ length: 24 }, (_, i): [number, number] => [Math.cos((i / 24) * Math.PI * 2) * W, Math.sin((i / 24) * Math.PI * 2) * W]), -0.6, 6.4); p.block(Array.from({ length: 24 }, (_, i): [number, number] => [Math.cos((i / 24) * Math.PI * 2) * R, Math.sin((i / 24) * Math.PI * 2) * R]), 6, 21);
   stage(D, 0, 0, -0.7, 6.2, W, W, 24, b, B); stage(D, 0, 0, 6.2, 7.4, W + 0.3, R, 24, tile, M.TILE); stage(D, 0, 0, 5.9, 6.3, W + 0.35, W + 0.35, 24, st, CUT); stage(D, 0, 0, -0.5, 0.9, W + 0.12, W + 0.12, 24, st, CUT); stage(D, 0, 0, 18.5, 19.1, R + 0.7, R + 0.7, 24, st, CUT); D.box(-15, 18.8, 0, 30.4, 0.6, R * 2 + 1.4, st, CUT, 't');
-  for (let i = -5; i <= 5; i++) { const a = (i / 12) * Math.PI, q = Math.cos(Math.PI / 24); p.frame(Math.cos(a) * R * q, 0, -Math.sin(a) * R * q, a); light(D, 0, 8.4, 0, 3, 8.6, { trim: st, tone: i + 6 }); for (const z of [-2.3, 2.3]) D.box(0.1, 13, z, 0.3, 11, 0.45, st, CUT, 'kbt'); p.frame(Math.cos(a) * W * q, 0, -Math.sin(a) * W * q, a); if (Math.abs(i) === 1 || i === 0) portal(p, 0, 0, 2.2, 4.3, st, { d: 0.35 }); else light(D, 0, 1.7, 0, 1.9, 3.3, { trim: st, tone: i + 6 }); }
-  p.frame(-15, 0, R, -Q); for (const z of [-11, -5.5, 0, 5.5, 11]) { light(D, 0, 8.4, z, 3, 8.6, { trim: st, tone: 3 }); light(D, 0, 2, z, 1.9, 3.3, { trim: st }); D.box(0.1, 9, z + 2.75, 0.3, 18, 0.5, st, CUT, 'kb'); } p.frame();
+  // Drum and long sides: threes of round windows under a small rose, buttresses with a gabled niche between them, a corbel table under the eaves.
+  const arches = (y: number, w: number, n: number, x = 0.12) => { const u = w / n; for (let i = 0; i < n; i++) { const z = -w / 2 + u * (i + 0.5); D.box(x / 2, y - 0.3, z - u / 2, x, 1.1, u * 0.3, b, B, 'k'); for (let j = 0; j < 4; j++) { const A = (Math.PI * j) / 4, C = (Math.PI * (j + 1)) / 4, r = u * 0.35, q = (t: number): [number, number] => [y + Math.sin(t) * r, z + Math.cos(t) * r], [ya, za] = q(A), [yb, zb] = q(C); D.quad([x, yb, zb], [x, ya, za], [x, y + 0.62, za], [x, y + 0.62, zb], b, B); D.quad([0, yb, zb], [0, ya, za], [x, ya, za], [x, yb, zb], 0x6f3a2e); } } D.quad([x, y + 0.62, w / 2], [x, y + 0.62, -w / 2], [0, y + 0.62, -w / 2], [0, y + 0.62, w / 2], b); };
+  const bay = (l: number, odd: boolean, tone: number) => {
+    arches(17.3, l, 6, 0.26); for (const z of [-l / 2, -l / 6, l / 6]) D.box(0.1, 15.3, z, 0.2, 3.6, 0.34, st, B, 'kbt'); D.box(0.12, 13.4, 0, 0.24, 0.16, l, pale, CUT, 'k');
+    if (odd) {
+      D.box(0.4, 10.2, 0, 0.8, 5.6, 2.5, b, B, 'k'); pitched(D, [0, 0], [0.86, 0], 1.3, 13, 13.8, tile, M.TILE, { wall: b, wallCode: B, over: 0.18 });
+      for (const z of [-0.72, 0, 0.72]) light(D, 0.8, 10.6, z, 0.42, 1.9 + (z ? 0 : 0.35), { trim: st, plain: 0x4c2a22 }); D.box(0.42, 7.5, 0, 0.9, 0.2, 2.7, pale, CUT, 'k');
+    } else {
+      light(D, 0, 8.4, 0, 1.25, 3.7, { trim: st, tone }); for (const s of [1, -1]) light(D, 0, 8.4, s * 1.62, 1.15, 3.3, { trim: st, tone: tone + s }); rose(D, -0.05, 12.75, 0, 0.42, st);
+      for (let j = 0; j < 9; j++) { const A = (Math.PI * j) / 9, C = (Math.PI * (j + 1)) / 9, q = (t: number, r: number, x: number) => [x, 11.55 + Math.sin(t) * r, Math.cos(t) * r * 1.06]; D.quad(q(C, 2.1, 0.12), q(C, 2.36, 0.12), q(A, 2.36, 0.12), q(A, 2.1, 0.12), pale, CUT); }
+    }
+  };
+  /** Ground floor: pairs of doors or windows under a wide arch. */
+  const low = (l: number, door: boolean, tone: number) => {
+    arches(5.1, l, 7, 0.14);
+    for (const s of [1, -1]) if (door) portal(p, 0, s * 0.98, 1.55, 3.7, st, { d: 0.28 }); else light(D, 0, 1.5, s * 0.9, 1.25, 2.9, { trim: st, tone: tone + s });
+    D.box(0.12, 2.4, l / 2, 0.24, 4.6, 0.5, st, B, 'kbt');
+  };
+  for (let i = -6; i < 6; i++) { const a = ((i + 0.5) / 12) * Math.PI, q = Math.cos(Math.PI / 24), l = 2 * R * Math.sin(Math.PI / 24), l2 = 2 * W * Math.sin(Math.PI / 24); p.frame(Math.cos(a) * R * q, 0, -Math.sin(a) * R * q, a); bay(l, !!(i & 1), i + 7); p.frame(Math.cos(a) * W * q, 0, -Math.sin(a) * W * q, a); low(l2, i === -1 || i === 0, i + 7); }
+  // The sign that hangs over the doors, and iron rails down the steps.
+  p.frame(W * 0.995, 0, 0, 0); D.box(0.55, 6.55, 0, 0.2, 1.25, 9.4, 0x2a2d30); p.board(9.1, 1.0, (c, w, h) => { box(c, 0, 0, w, h, '#2a2d30'); write(c, 'THE MOODY CHURCH', w / 2, h / 2, w * 0.94, h * 0.74, '#fff3d8', { lit: true, weight: 700 }); }, W * 0.995 + 0.665, 6.55, 0, { px: 70 }); for (const s of [1, -1]) { D.beam([0.1, 6.2, s * 4], [0.5, 6.2, s * 4], 0.1, 0x2a2d30); D.beam([0.1, 6.9, s * 4], [0.5, 6.9, s * 4], 0.1, 0x2a2d30); }
+  p.frame(-15, 0, R, -Q); for (const [i, z] of [-11, -5.5, 0, 5.5, 11].entries()) { p.frame(-15 + z, 0, R, -Q); bay(5.5, !!(i & 1), i + 2); light(D, 0, 2, 0, 1.9, 3.3, { trim: st }); } p.frame();
   core(D, -43.4, 0, R - 0.6, 13.8); core(D, -29.6, 0, R - 0.6, 18.8);
   // The LaSalle Street front, and the school wing to the north.
   p.box(-37, 6.9, 0, 14, 15.2, 43, b, B, 'tb'); flat(D, rect(-43.7, -30, -21.2, 21.2).reverse(), 14.67, 0x77766f); D.box(-37, 14.3, 0, 14.6, 0.7, 43.6, st, CUT, 'b'); D.box(-37, 0.3, 0, 14.3, 1.4, 43.3, st, CUT, 'tb');
-  p.frame(-44, 0, 0, Math.PI); D.box(0.35, 5.2, 0, 0.7, 11.4, 15, st, CUT, 'kb'); D.box(0.4, 11, 0, 1.2, 0.5, 15.6, 0xeee3cb); for (const z of [-4.8, 0, 4.8]) portal(p, 0.7, z, 2.6, 5.6, st, { d: 0.3 }); for (const z of [-18, -13.5, 13.5, 18]) { light(D, 0, 2, z, 1.8, 3.4, { trim: st }); light(D, 0, 7.4, z, 1.8, 5, { trim: st, tone: 2 }); }
-  p.frame(); p.board(13.4, 1.5, (c, w, h) => { box(c, 0, 0, w, h, '#e0d2b4'); write(c, 'THE MOODY CHURCH', w / 2, h / 2, w * 0.92, h * 0.8, '#5c3a2c', { font: SERIF, weight: 700 }); }, -44.715, 8.8, 0, { a: Math.PI, px: 80 });
+  p.frame(-44, 0, 0, Math.PI); D.box(0.35, 5.2, 0, 0.7, 11.4, 15, st, CUT, 'kb'); D.box(0.4, 11, 0, 1.2, 0.5, 15.6, pale); for (const z of [-4.8, 0, 4.8]) portal(p, 0.7, z, 2.6, 5.6, st, { d: 0.3 }); for (const z of [-18, -13.5, 13.5, 18]) { light(D, 0, 2, z, 1.8, 3.4, { trim: st }); light(D, 0, 7.4, z, 1.8, 5, { trim: st, tone: 2 }); }
+  p.frame(); p.board(13.4, 1.5, (c, w, h) => { box(c, 0, 0, w, h, '#a8654e'); write(c, 'THE MOODY CHURCH', w / 2, h / 2, w * 0.92, h * 0.8, '#f0dcc0', { font: SERIF, weight: 700 }); }, -44.715, 8.8, 0, { a: Math.PI, px: 80 });
   foot(p, -44, -30, -21.5, 21.5, 0.15); p.bump(-44.7, -44, -7.5, 7.5, -0.4, 10.9); foot(p, -30, 0, -R, R, 0.25);
   const wing = ([[1412.9, 845.5], [1413.9, 898.5], [1461.6, 899.5], [1461.4, 886.4], [1464.2, 884.7], [1441.3, 836.2], [1425.5, 843.1], [1425.6, 845.5]] as XZ[]).map(([x, z]): XZ => { const [u, , v] = p.local(x, 0, z); return [u, v]; });
   walls(D, wing, -0.7, 14.6, b, B); flat(D, wing, 14.6, 0x77766f); p.block(wing, -0.6, 14.6);
