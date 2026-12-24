@@ -12,16 +12,16 @@ const calm = { temp: 68, feels: 68, wind: 6, gust: 8 };
 
 /** The corner of Armitage and Sheffield, the L behind it. All its shots are one walk of ten seconds and more over the crossing, one way of the camera. */
 const corner = (id, n, date, weather, more = {}) => ({
-  ...kit, id, n, date, weather, settings: { life: 2 }, save: { camera: { foot: 'third', ride: 'third' } }, ...more,
+  ...kit, id, n, date, weather, settings: { life: 2 }, save: { xp: 1240, camera: { foot: 'third', ride: 'third' } }, ...more,
   async setup() {
     const P = sim.player, G = sim.game, T = 1.5 + 2 * this.n;
     await R.go(-292.4, 199, Math.PI); await this.dice(61); this.y = sim.world.surface(-300, 212).y; sim.advance(5, 1 / 15);
-    this.stand(-292.4, 199.6, Math.PI); P.pace = 1.45; P.pitch = 0;
+    this.stand(-292.4, 202.9, Math.PI); P.pitch = 0;
     await this.run(T, () => this.walk()); await this.ready?.();
   },
-  walk() { sim.player.pace = 1.45; R.keys('KeyW'); this.aim(Math.PI, 0); },
+  walk() { sim.input.stick = [0, 0.275]; this.aim(Math.PI, 0); }, // a stroll: the stick, not all the way
   frame(t) { if (!t) this.camera(0); this.walk(); this.each?.(t); },
-  camera(t) { const k = 2 * this.n + t; R.look([-301.5 + 0.22 * k, this.y + 2.55 - 0.03 * k, 211.6 - 0.05 * k], [-225, this.y + 6.2, 206], 46); },
+  camera(t) { const k = 2 * this.n + t; R.look([-299.4 + 0.12 * k, this.y + 3.3 - 0.03 * k, 208.6 - 0.02 * k], [-225, this.y + 3.4, 206.8], 50); },
 });
 
 module.exports = [
@@ -48,30 +48,35 @@ module.exports = [
   // --------------------------------------------------------- first steps --
   // Down at the feet, up, and round from the lake to the beach house.
   { ...kit, id: '201-sand', date: '2026-06-20T07:20:00-05:00', weather: calm, settings: { life: 2 }, save: { camera: { foot: 'first', ride: 'third' } },
-    async setup() { await R.go(2163, 611.5, -1.2); await this.dice(35); await this.run(1, () => this.aim(-1.05, -1.1)); },
-    frame(t) { const [y, p] = R.at([[0, -1.05, -1.1], [0.45, -1.05, -1.1], [1.35, -1.25, 0.06], [3.3, -2.3, 0.05]], t); this.aim(y, p); } },
+    async setup() { await R.go(2163, 611.5, -1.2); await this.dice(35); await this.run(1, () => this.aim(-0.95, -0.72)); },
+    frame(t) { const [y, p] = R.at([[0, -0.95, -0.72], [0.4, -0.95, -0.7], [1.5, -1.3, 0.07], [3.3, -2.42, 0.05]], t); this.aim(y, p); } },
   // From a walk to a run along the trail, the city behind.
   { ...kit, id: '203-run', date: '2026-06-20T07:30:00-05:00', weather: calm, settings: { life: 2 }, save: { camera: { foot: 'third', ride: 'third' } },
     line: [[2041.44, 1190.54], [2047.67, 1260.45], [2052.76, 1299.91], [2069.44, 1392.22]],
     head() { const P = sim.player, L = this.line, z = P.z + 5; let i = 1; while (i < L.length - 1 && L[i][1] < z) i++; const [ax, az] = L[i - 1], [bx, bz] = L[i], k = (z - az) / (bz - az); return this.to(ax + (bx - ax) * k, z); },
     async setup() { await R.go(2042.3, 1200, Math.PI); await this.dice(36); await this.run(1.4, () => { R.keys('KeyW'); this.aim(this.head(), 0); }); },
     frame(t) { if (!t) this.camera(0); if (t < 0.5) R.keys('KeyW'); else R.keys('KeyW', 'ShiftLeft'); this.aim(this.head(), 0); },
-    camera(t) { const P = sim.player; this.s ??= [P.x, P.z]; const [ahead, side, h] = this.way([[0, 3.5, 6.4, 0.9], [1.2, 3.0, 6.0, 0.95], [2.35, 1.0, 5.6, 1.05]], t); R.look([P.x + side, P.y + h, P.z + ahead], [P.x - 0.4, P.y + 1.12, P.z + 0.5], 40); } },
+    camera(t) { const P = sim.player, [back, side, h] = this.way([[0, 3.6, -3.0, 1.0], [1.2, 3.9, -2.8, 1.0], [2.35, 5.2, -2.4, 1.05]], t); R.look([P.x + side, P.y + h, P.z + back - 7.2], [P.x + 0.2, P.y + 1.25, P.z + 0.4], 40); } },
+  // Over the low wall onto the trail. The camera lies on the asphalt.
+  { ...kit, id: '204-jump', date: '2026-06-20T07:30:00-05:00', weather: calm, settings: { life: 2 }, save: { camera: { foot: 'third', ride: 'third' } },
+    async setup() { await R.go(2028.4, 1216, -1.6); await this.dice(42); this.yaw = -1.7; await this.run(0.62, () => { R.keys('KeyW', 'ShiftLeft'); this.aim(this.yaw, 0); }); },
+    frame(t) { if (!t) this.camera(0); R.keys('KeyW', 'ShiftLeft'); this.aim(this.yaw, 0); if (sim.player.x > 2038.05 && !this.j) { this.j = true; R.tap('Space'); } },
+    camera(t) { const y = sim.world.surface(2043, 1218).y, [x, h, z, a, b, c] = this.way([[0, 2044.8, 0.42, 1214.4, 2036, 1.7, 1217.4], [1.85, 2045.8, 0.5, 1213.6, 2039, 1.6, 1218.6]], t); R.look([x, y + h, z], [a, y + b, c], 58); } },
   // Up the lifeguard's chair.
   { ...kit, id: '205-chair', date: '2026-06-20T07:05:00-05:00', weather: calm, settings: { life: 2 }, save: { camera: { foot: 'third', ride: 'third' } },
-    async setup() { await R.go(2155.6, 644.2, -0.7); await this.dice(37); await this.run(0.35, () => { R.keys('KeyW'); this.aim(this.to(2158, 641), 0); }); },
-    frame(t) { if (!t) this.camera(0); if (t < 0.3) { R.keys('KeyW'); this.aim(this.to(2158, 641), 0); } else R.keys(); if (t >= 0.33 && !this.up) { this.up = true; R.tap('KeyE'); } },
-    camera(t) { const [x, h, z, a, b, c] = this.way([[0, 2152.2, 0.9, 645.4, 2158.5, 1.7, 640.5], [1, 2152.6, 2.2, 646.0, 2159, 2.4, 640], [2.35, 2153.6, 3.9, 646.4, 2160, 3.0, 639]], t), y = sim.world.surface(2158, 641).y; R.look([x, y + h, z], [a, y + b, c], 50); } },
+    async setup() { await R.go(2155.2, 643.4, -0.9); await this.dice(37); await this.run(0.3, () => { R.keys('KeyW'); this.aim(this.to(2158, 641), 0); }); },
+    frame(t) { if (!t) this.camera(0); if (t < 0.2) { R.keys('KeyW'); this.aim(this.to(2158, 641), 0); } else R.keys(); if (t >= 0.24 && !this.up) { this.up = true; R.tap('KeyE'); } },
+    camera(t) { const [x, h, z, a, b, c] = this.way([[0, 2151.6, 0.9, 645.0, 2158.6, 1.7, 640.5], [1, 2152.3, 2.3, 645.4, 2159, 2.6, 640], [2.35, 2153.6, 3.9, 645.6, 2160, 3.3, 639]], t), y = sim.world.surface(2158, 641).y; R.look([x, y + h, z], [a, y + b, c], 50); } },
   // Off the corner of the pier, the sun behind. From the water.
   { ...kit, id: '206-dive', date: '2026-06-20T07:15:00-05:00', weather: calm, save: { camera: { foot: 'third', ride: 'third' } },
-    async setup() { await R.go(1977, 359); await this.dice(38); this.yaw = -0.8; this.stand(1976.6, 358.9, this.yaw); await this.run(0.3, () => { R.keys('KeyW', 'ShiftLeft'); this.aim(this.yaw, 0); }); },
-    frame(t) { if (!t) this.camera(0); const P = sim.player; if (P.swimming || this.wet) { this.wet = true; R.keys(); } else R.keys('KeyW', 'ShiftLeft'); if (t >= 0.3 && !this.j) { this.j = true; R.tap('Space'); } this.aim(this.yaw, 0); },
-    camera(t) { const [x, y, z, a, b, c] = this.way([[0, 1977.6, 0.55, 349.8, 1982.5, 3.4, 352.6], [0.8, 1977.8, 0.5, 349.7, 1984.5, 3.0, 349.6], [1.85, 1978.0, 0.42, 349.6, 1985.5, 1.4, 347.8]], t); R.look([x, y, z], [a, b, c], 58); } },
+    async setup() { await R.go(1979, 360); await this.dice(38); this.yaw = -0.12; this.stand(1978.6, 361.2, this.yaw); await this.run(0.45, () => { R.keys('KeyW', 'ShiftLeft'); this.aim(this.yaw, 0); }); },
+    frame(t) { if (!t) this.camera(0); const P = sim.player; if (P.swimming || this.wet) { this.wet = true; R.keys(); } else R.keys('KeyW', 'ShiftLeft'); if (P.z < 355.6 && !this.j) { this.j = true; R.tap('Space'); } this.aim(this.yaw, 0); },
+    camera(t) { const [x, y, z, a, b, c] = this.way([[0, 1975.4, 0.6, 348.6, 1981, 3.4, 352.0], [0.8, 1975.5, 0.52, 348.4, 1982.5, 3.0, 349.4], [1.85, 1975.6, 0.42, 348.3, 1983.5, 1.2, 347.0]], t); R.look([x, y, z], [a, b, c], 60); } },
   // Swimming, the city behind.
   { ...kit, id: '207-swim', date: '2026-06-20T07:40:00-05:00', weather: calm, save: { camera: { foot: 'third', ride: 'third' } },
-    async setup() { await R.go(2008, 366, 0.75); await this.dice(39); await this.run(1.5, () => { R.keys('KeyW'); this.aim(0.75, 0); }); },
-    frame(t) { if (!t) this.camera(0); R.keys('KeyW'); this.aim(0.75, 0); },
-    camera(t) { const P = sim.player; this.s ??= [P.x, P.z]; const [x, z] = this.s, u = 1.75 * t; R.look([x - 3.6 - 0.68 * u, 0.42 + 0.04 * t, z - 3.4 - 0.73 * u], [x + 0.4 - 0.68 * u, 0.75, z + 0.6 - 0.73 * u], 44); } },
+    async setup() { await R.go(2024, 384, 0.12); await this.dice(39); await this.run(1.5, () => { R.keys('KeyW'); this.aim(0.12, 0); }); },
+    frame(t) { if (!t) this.camera(0); R.keys('KeyW'); this.aim(0.12, 0); },
+    camera(t) { const P = sim.player; this.s ??= [P.x, P.z]; const [x, z] = this.s, u = 1.9 * t; R.look([x - 1.5 - 0.12 * u, 0.5 + 0.05 * t, z - 3.7 - u], [x + 0.1 - 0.12 * u, 0.95, z - u], 40); } },
   // Up a ladder. The camera stands on the wall.
   { ...kit, id: '208-ladder', date: '2026-06-20T07:42:00-05:00', weather: calm, save: { camera: { foot: 'third', ride: 'third' } },
     async setup() { await R.go(1719.5, 336.0, 1.9); await this.dice(40); sim.advance(6, 1 / 15); Object.assign(sim.player, { x: 1718.6, z: 335.6 }); for (let i = 0; i < 400 && !(sim.player.climb?.ladder && sim.player.y > 0.15); i++) await this.run(1 / 30, () => { R.keys('KeyW'); this.aim(1.9, 0); }); },
@@ -79,10 +84,9 @@ module.exports = [
     camera(t) { const [x, h, z, a, b, c] = this.way([[0, 1715.0, 3.05, 332.9, 1717.6, 2.2, 335.4], [1.85, 1714.4, 3.45, 332.7, 1717.2, 2.9, 335.2]], t); R.look([x, h, z], [a, b, c], 52); } },
   // A seat by the water.
   { ...kit, id: '209-bench', date: '2026-06-20T07:50:00-05:00', weather: calm, settings: { life: 2 }, save: { camera: { foot: 'third', ride: 'third' } },
-    async setup() { await R.go(1524.0, 261.2, 2.83); await this.dice(41); await this.run(0.4); },
-    frame(t) { if (!t) this.camera(0); if (t >= 0.1 && !this.e) { this.e = true; R.tap('KeyE'); } },
-    camera(t) { const y = sim.world.surface(1523.3, 262.7).y, [x, h, z, a, b, c] = this.way([[0, 1521.6, 1.5, 260.6, 1526.5, 1.5, 275], [1.85, 1521.0, 1.75, 259.4, 1526.5, 1.7, 275]], t); R.look([x, y + h, z], [a, y + b, c], 50); } },
-
+    async setup() { await R.go(1483.4, 275.6, -2.48); await this.dice(41); await this.run(0.5); },
+    frame(t) { if (!t) this.camera(0); if (t >= 0.03 && !this.e) { this.e = true; R.tap('KeyE'); } },
+    camera(t) { const y = sim.world.floor(1481, 273, 8).y, [x, h, z, a, b, c] = this.way([[0, 1480.7, 1.75, 274.3, 1494.7, 2.1, 291.4], [1.85, 1479.9, 1.95, 273.5, 1494.7, 1.9, 291.4]], t); R.look([x, y + h, z], [a, y + b, c], 48); } },
   // ------------------------------------------- one corner through the year --
   corner('901-summer', 0, '2026-06-20T08:00:00-05:00', { temp: 71, feels: 71, wind: 6 }),
   corner('902-rain', 1, '2026-06-20T17:00:00-05:00', { kind: 'rain', text: 'Rain', cloud: 1, rain: 0.9, visibility: 6000, wind: 11, temp: 63, feels: 62 }),
@@ -90,22 +94,36 @@ module.exports = [
   corner('904-snow', 3, '2026-01-20T16:00:00-06:00', { kind: 'snow', text: 'Snow', cloud: 1, snow: 0.85, depth: 4, visibility: 4500, wind: 7, temp: 24, feels: 15 }),
   corner('905-night', 4, '2026-01-20T19:00:00-06:00', { kind: 'snow', text: 'Snow', cloud: 1, snow: 0.6, depth: 4, visibility: 6000, wind: 6, temp: 21, feels: 13 }),
 
+  // The same corner, the interface on: the clock comes close.
+  corner('906-now', 5, '2026-01-20T19:00:00-06:00', { kind: 'snow', text: 'Snow', cloud: 1, snow: 0.6, depth: 4, visibility: 6000, wind: 6, temp: 21, feels: 13 }, {
+    hud: true, settings: { life: 2, minimap: true },
+    ready() { this.tidy(); this.style('.hud .corner:not(.tr), .hud .topkeys { visibility: hidden !important; } .tr { transform-origin: 100% 0; }'); },
+    each(t) { const k = R.ease(t / 0.9), q = 0.03 * t; document.querySelector('.hud .tr').style.transform = `translate(${-330 * k}px, ${196 * k}px) scale(${1 + 1.3 * k + q})`; },
+  }),
+
   // --------------------------------------------------------------- night --
-  // The Brown Line over Armitage Avenue.
+  // The L over Webster Avenue.
   { ...kit, id: '1101-train', alone: true, date: '2026-06-20T22:30:00-05:00', weather: { cloud: 0.2, ...calm }, settings: { life: 2 },
     async setup() {
-      await R.go(-190, 214); await this.dice(51); sim.advance(5, 1 / 15);
-      const T = sim.game.trains, l = T.lines[0], h = l.halts.find((k) => k.id === 'armitage'), s = l.nearest(-226, 208).s - 45; let t = h.from - 60; while (l.pos(t) < s) t += 0.02;
+      await R.go(-196, -188); await this.dice(51); sim.advance(5, 1 / 15);
+      // One that does not stop here. Its head is at the edge of the picture when the shot begins.
+      const T = sim.game.trains, l = T.lines[this.line ?? 3], n = l.nearest(-226, -194), v = l.pos(200) < l.pos(201) ? 1 : -1; let t = 0; while (t < 4000 && (l.pos(t) - n.s) * v < -30) t += 0.05;
       T.fleet.clock = l.phase + 200 * T.HEADWAY + t - 2; sim.advance(2, 1 / 30);
     },
-    camera(t) { const y = sim.world.surface(-184, 210).y, [x, h, z, a, b, c] = this.way([[0, -180, 1.5, 213.6, -240, 4.2, 207], [1.3, -183, 1.9, 213, -240, 6.2, 207], [2.85, -187, 2.7, 212.2, -240, 7.8, 207]], t); R.look([x, y + h, z], [a, y + b, c], 48); } },
+    camera(t) { const y = sim.world.surface(-190, -192).y, [x, h, z, a, b, c] = this.way([[0, -186, 1.4, -191.6, -226, 3.6, -195], [1.3, -188.5, 1.75, -192, -226, 5.4, -195], [2.85, -192, 2.4, -192.4, -226, 6.8, -195]], t); R.look([x, y + h, z], [a, y + b, c], 46); } },
   // The city at night, over the water.
   { ...kit, id: '1102-title', alone: true, date: '2026-06-20T22:40:00-05:00', weather: { cloud: 0.15, ...calm },
     async setup() { await R.go(2330, 1500); await this.dice(52); },
     camera(t) { const [x, y, z] = this.way([[0, 3180, 9, 980], [1.9, 3145, 10.5, 1040], [3.85, 3105, 12.5, 1105]], t); R.look([x, y, z], [x - 469.5, y + 215, z + 882.9], 42); } },
   // Here the city ends.
   { ...kit, id: '1103-edge', date: '2026-06-20T22:50:00-05:00', weather: calm, save: { camera: { foot: 'third', ride: 'third' } },
-    async setup() { await R.go(2125.6, 2146.2, Math.PI); await this.dice(53); sim.advance(3, 1 / 15); await this.run(0.6, () => { R.keys('KeyW'); this.aim(Math.PI, 0); }); },
-    frame(t) { if (!t) this.camera(0); if (t < 0.7) { R.keys('KeyW'); this.aim(Math.PI, 0); } else R.keys(); },
-    camera(t) { const y = sim.world.surface(2124, 2143).y; R.look([2123.6, y + 1.45, 2145.4 + 0.02 * t], [2127, y + 1.75, 2156], 46); } },
+    async setup() {
+      await R.go(2124.7, 2145.9, Math.PI); await this.dice(53); sim.advance(3, 1 / 15); this.yaw = -2.9; await this.run(0.7, () => { R.keys('KeyW'); this.aim(this.yaw, 0); });
+      let near = 9; sim.stage.scene.traverse((o) => { if (o.name !== 'pole') return; const d = Math.hypot(o.matrixWorld.elements[12] - 2127.3, o.matrixWorld.elements[14] - 2153.3); if (d < near) { near = d; this.pole = o.parent; } });
+    },
+    frame(t) { if (!t) this.camera(0); if (t < 0.35) { R.keys('KeyW'); this.aim(this.yaw, 0); } else R.keys(); },
+    camera(t) {
+      const y = sim.world.surface(2124, 2146).y, p = this.pole; R.look([2125.9, y + 1.5, 2146.7 + 0.03 * t], [2126.5, y + 1.95, 2156], 42);
+      if (p) { const a = Math.PI * R.ease((t - 1.0) / 0.4), m = p.children[0].geometry.boundingBox ?? (p.children[0].geometry.computeBoundingBox(), p.children[0].geometry.boundingBox), b = (m.min.y + m.max.y) / 2, c = (m.min.z + m.max.z) / 2; p.rotation.x = a; p.position.y = b - (b * Math.cos(a) - c * Math.sin(a)); p.position.z = c - (b * Math.sin(a) + c * Math.cos(a)); } // the other side says the same
+    } },
 ];
