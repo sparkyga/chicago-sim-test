@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import './table/table.css';
 import { audio } from '../core/audio';
+import { pick, SKIN } from '../game/looks';
 import { chicagoHour } from '../core/clock';
 import { M, solid } from '../game/art';
 import { Builder } from '../game/builder';
@@ -15,11 +16,19 @@ import { Shape } from '../world/build/shape';
 import { crown, FOOT } from './exteriors/robey';
 import { ease } from './shows/kit';
 import { Blocks, board, ground, rails, Threads, trees } from './table/city';
+import { draw, line } from './table/cards';
 import { L, moves, simple } from './table/light';
-import { AXIS, BX, BZ, DECK, DOOR, FLOOR, GALLERY, GLASS, HIGH, INNER, LIFT, R, RIM, RUNG, RY, side, STREET, TABLE, TINY, TURN } from './table/plan';
-import { BULB, CHAIR, DESK, furnished, lampShape, pane, setClock, SHELF, swing, type Furnished } from './table/room';
+import { boom, Dust, tock } from './table/noise';
+import { MOST, Out } from './table/out';
+import { Reach } from './table/reach';
+import { fingertip } from './table/finger';
+import { carve, outside, thing, THINGS, toy, type Id } from './table/things';
+import { Visitor } from './table/visitor';
+import { AXIS, BX, BZ, DECK, DOOR, FLOOR, GALLERY, GLASS, HIGH, INNER, LIFT, R, RIM, RUNG, RY, SCALE, side, STREET, TABLE, TALL, TINY, TURN, onTable } from './table/plan';
+import { BULB, CHAIR, DESK, furnished, lampShape, pane, setClock, SHELF, slot, swing, type Furnished } from './table/room';
 
 type XZ = [number, number];
+const A = new THREE.Vector3();
 const { cos, sin, PI, hypot, min, max } = Math;
 
 /** Back in ten minutes: a room in the lantern of The Robey, and the city on a table. */
@@ -31,11 +40,19 @@ export class Lantern {
   readonly map = { value: null as THREE.Texture | null };
   inside = false;
   things!: Furnished; lamp!: THREE.Mesh; blocks!: Blocks; threads!: Threads;
-  private slow: Generator<void> | null = null; private built = false; private ajar = 0.55; private want = 0.55; private clockT = 0; readonly crown: THREE.Mesh;
+  private slow: Generator<void> | null = null; private built = false; private ajar = 0.55; want = 0.55; private clockT = 0; readonly crown: THREE.Mesh;
   readonly card: THREE.CanvasTexture;
+  /** What hangs over the city: hands. */
+  readonly sky = new THREE.Group();
+  readonly out: Out; readonly reach = new Reach(this); readonly dust = new Dust(); readonly visitor: Visitor;
+  /** The small things, wherever they are, and the one in the player's hand. */
+  readonly toys = new Map<Id, THREE.Mesh>(); carry: Id | null = null; last: Id | null = null; bigHeld: THREE.Mesh | null = null;
+  /** How much darker it is while somebody reaches, how close a finger is to the tiny lantern, and how the room trembles. */
+  dark = 0; tipped = 0; shake = 0; private tip: THREE.Mesh | null = null; private falling: { id: Id; x: number; z: number; a: number; t: number } | null = null; private text = '';
   private walls = new Builder(AXIS[0], FLOOR, AXIS[1], 0); private light: Room = { x: AXIS[0], z: AXIS[1], a: 0, hx: INNER, hz: INNER, y0: FLOOR - 0.1, y1: FLOOR + HIGH + 1.6, color: 0xffd9a0, level: 0.4, keep: 0.45 };
 
   constructor(readonly g: Game) {
+    this.out = new Out(g); this.visitor = new Visitor(this); this.sky.add(this.out.root, this.dust.mesh);
     const e = document.createElement('canvas'); e.width = 384; e.height = 256; this.card = new THREE.CanvasTexture(e); this.card.colorSpace = THREE.SRGBColorSpace; this.card.anisotropy = 8;
     const S = new Shape(); S.at(...FOOT, 0); crown(S, true); this.crown = solid(S); this.around.add(this.crown);
     this.room.position.set(AXIS[0], FLOOR, AXIS[1]); this.room.scale.setScalar(TINY);
@@ -58,17 +75,43 @@ export class Lantern {
     this.room.add(board(this.map)); yield;
     const tr = trees(g, lite); for (;;) { const r = tr.next(); if (r.done) { this.room.add(r.value); break; } yield; }
     const F = (g as unknown as { trains?: { fleet: never; lines: never[] } }).trains; if (F) this.room.add(rails(F.lines)); this.threads = new Threads(() => F); this.room.add(this.threads.mesh); yield;
+    for (const t of THINGS) { const it = carve(t.id); for (;;) { const r = it.next(); if (r.done) { const m = toy(r.value); m.scale.setScalar(1 / SCALE); this.toys.set(t.id, m); this.room.add(moves(m, this.room)); break; } yield; } }
+    this.tip = fingertip(pick(SKIN, g.store.data.look.skin).color); this.room.add(this.tip); this.layout(); this.write(); yield;
   }
   get ready() { return this.built && this.blocks.done; }
 
+  get held() { return this.carry ? this.toys.get(this.carry)! : null; }
+  /** Every small thing in its place: on the shelf, or where it stands in the city. */
+  layout() {
+    THINGS.forEach((t, i) => {
+      const m = this.toys.get(t.id), p = this.out.get(t.id) ?? (this.falling?.id === t.id ? this.falling : null); if (!m || this.carry === t.id) return;
+      if (p) { const [x, z] = onTable(p.x, p.z); m.position.set(x, TABLE + this.blocks.roof(p.x, p.z, t.foot) * TALL, z); m.rotation.y = p.a; } else { const [x, y, z] = slot(i); m.position.set(x, y, z); m.rotation.y = side(SHELF.i)[0] > 0 ? 2.2 : 2.6; }
+    });
+  }
+  /** Let go of something over a point of the city. A second later it is there. */
+  drop(id: Id, x: number, z: number, a: number) { tock(); this.last = id; this.falling = { id, x: Math.round(x / 4) * 4, z: Math.round(z / 4) * 4, a, t: 0.92 }; this.carry = null; this.layout(); }
+  lift(id: Id) { this.last = id; this.out.take(id); audio.tone(300, 0.08, 0.05, 'triangle', 0, 0.002, 520); this.arm(id); }
+  /** The large one in the large hand. */
+  arm(id: Id | null) { if (this.bigHeld) { this.sky.remove(this.bigHeld); this.bigHeld = null; } if (id) { const it = carve(id); let r = it.next(); while (!r.done) r = it.next(); this.bigHeld = outside(r.value); this.sky.add(this.bigHeld); } }
+  private land() {
+    const f = this.falling!, g = this.g, c = g.store.data.counts; this.falling = null; const wet = !thing(f.id).floats && this.out.offshore(f.x, f.z), p = this.out.put(f.id, f.x, f.z, f.a, this.blocks?.roof(f.x, f.z, thing(f.id).foot) ?? 0); this.out.hurry(); this.arm(null); if (this.built) this.layout();
+    const d = hypot(f.x - g.player.x, f.z - g.player.z); boom(d, this.inside ? 1 : 0); this.dust.go(p.x, max(p.y, 0), p.z, thing(f.id).foot * 1.25); this.shake = this.inside ? 1 : 0;
+    c['table.boom'] = (c['table.boom'] ?? 0) + 1; c['table.last'] = THINGS.findIndex((t) => t.id === f.id) + 1; if (wet) c[`table.wet.${f.id}`] = 1; else delete c[`table.wet.${f.id}`]; g.store.touch(); g.quests.step('table', 2);
+    if (wet) g.hud.say('That does not float. It will be back on the shelf.', 4);
+  }
+  /** A new card for every visit. */
+  write(count = false) { const g = this.g, l = line(g, this.out, count); this.text = l; const c = (this.card.image as HTMLCanvasElement).getContext('2d')!; draw(c, l); this.card.needsUpdate = true; }
+
   update(dt: number, d: number) {
-    const g = this.g;
+    const g = this.g; this.out.update(dt); this.dust.update(dt); this.visitor.update(dt); this.shake = max(0, this.shake - dt * 0.55);
+    if (this.falling && (this.falling.t -= dt) <= 0) this.land();
     if (!this.built && d < 90) { this.slow ??= this.make(); const t0 = performance.now(); do { if (this.slow!.next().done) { this.built = true; this.slow = null; this.place(0); } } while (!this.built && performance.now() - t0 < 4); }
     if (!this.built) return;
     this.blocks.update();
     this.room.visible = this.inside || d < 90;
     if (!this.room.visible) return;
-    this.shine();
+    this.shine(dt);
+    if (this.carry && !this.reach.on) { const h = g.avatar.hand(0), m = this.held!; g.avatar.carrying = { hands: [[0.34, 1.12, 0.16], null] }; A.set(0.012, -0.10, -0.03).applyMatrix4(h.matrixWorld).sub(this.room.position); m.position.copy(A); m.rotation.y = g.player.yaw; }
     if (this.inside || d < 30) this.threads.update(dt);
     // Whoever has gone by map, by vehicle or through a wall is not in it any more.
     if (this.inside && !g.act && (hypot(g.player.x - AXIS[0], g.player.z - AXIS[1]) > R + 0.6 || g.player.y < FLOOR - 1 || g.player.y > FLOOR + HIGH + 3)) { this.swap(false); return; }
@@ -86,7 +129,8 @@ export class Lantern {
   }
 
   dim = 1;
-  private shine() {
+  private shine(dt: number) {
+    this.dim += ((1 - 0.34 * this.dark) * (1 - 0.86 * this.tipped) - this.dim) * (1 - Math.exp(-5 * dt)); if (this.tip) { this.tip.visible = this.tipped > 0.01; (this.tip.material as THREE.ShaderMaterial).uniforms.uClose.value = this.tipped; }
     const n = U.uNight.value, day = 1 - n, c = this.g.stage.conditions.cloud ?? 0;
     L.uSky.value.copy(U.uSkyMid.value).multiplyScalar(0.55 * day + 0.10); L.uSky.value.r += 0.014 * n; L.uSky.value.g += 0.017 * n; L.uSky.value.b += 0.03 * n; L.uSky.value.multiplyScalar(0.5 + 0.5 * this.dim);
     L.uSunC.value.copy(U.uSunCol.value).multiplyScalar(1.15 * day * (1 - 0.85 * c) * max(0, min(1, U.uSunDir.value.y * 6)) * this.dim); L.uLamp.value.w = (0.55 + 0.6 * n) * this.dim;
@@ -122,14 +166,24 @@ export class Lantern {
   }
   /** Put the player somewhere in the frame of the lantern. */
   private stand(P: Game['player'], x: number, z: number, y: number, yaw: number) { P.place(AXIS[0] + x, AXIS[1] + z, yaw); P.y = y; P.eyeY = y + 1.66; P.pitch = 0; P.grounded = true; }
-  private entered() { /* filled in below */ }
+  private entered() { const g = this.g, c = g.store.data.counts; for (const t of THINGS) if (c[`table.wet.${t.id}`]) { delete c[`table.wet.${t.id}`]; this.out.take(t.id); } c['table.visits'] = (c['table.visits'] ?? 0) + 1; g.store.touch(); this.layout(); g.quests.step('table', 1); g.hud.line('Card on a string', this.text); }
+  /** What one can do in the room. */
+  offer() {
+    const g = this.g, P = g.player, u = P.x - AXIS[0], v = P.z - AXIS[1], [c, s] = side(SHELF.i), deep = INNER - SHELF.d - 0.18 - (u * c + v * s), l = -u * s + v * c;
+    if (deep > -0.1 && deep < 0.95 && Math.abs(l) < SHELF.w / 2 + 0.2) {
+      if (this.carry) { const id = this.carry; g.prompts.offer({ label: `Put ${thing(id).a} back`, dist: deep, act: () => { this.carry = null; g.avatar.carrying = null; this.layout(); tock(); } }); return; }
+      let best = -1, bd = 0.42; THINGS.forEach((t, i) => { const d = Math.abs((i - 2.5) * 0.3 - l); if (!this.out.has(t.id) && this.falling?.id !== t.id && d < bd) { bd = d; best = i; } });
+      if (best >= 0) { const t = THINGS[best]; g.prompts.offer({ label: `Take ${t.a}`, dist: deep, act: () => { if (this.out.list.length >= MOST) { g.hud.say('Three are out already. Fetch one back first.', 3); audio.play('nope'); return; } this.carry = t.id; this.last = t.id; audio.play('pop', 0.4); } }); return; }
+    }
+    const x = max(0, Math.abs(u) - BX - RIM), z = max(0, Math.abs(v) - BZ - RIM), d = hypot(x, z); if (d < 0.85) g.prompts.offer({ label: this.carry ? `Hold ${thing(this.carry).a} over the city` : 'Reach over the table', dist: d, act: () => { g.avatar.carrying = null; this.arm(this.carry); this.reach.start(); } });
+  }
   /** Out of it at once, without a way: a teleport, or the ground was unloaded. */
   leave() { if (this.inside) this.swap(false); }
 
   /** The room takes the place of the lantern, or the other way round. */
   swap(on: boolean) {
     if (on === this.inside) return;
-    const W = this.g.world, B = this.walls; this.inside = on;
+    const W = this.g.world, B = this.walls; this.inside = on; if (on) this.write(true); else { if (this.carry) { this.carry = null; this.g.avatar.carrying = null; this.layout(); } this.tipped = 0; }
     this.room.scale.setScalar(on ? 1 : TINY); this.around.visible = !on;
     if (on) { W.collision.add(B.solids); W.walks.add(B.floors); this.g.rooms.add(this.light); } else { W.collision.remove(B.solids); W.walks.remove(B.floors); this.g.rooms.remove(this.light); }
   }
@@ -140,6 +194,9 @@ export let lantern: Lantern;
 export function table(g: Game) {
   const T = (lantern = new Lantern(g)), P = g.player, [ax, az] = AXIS, [dx, dz] = side(DOOR), IRON = 0x3c4644, { y, r0, r1 } = GALLERY, ladder: Ladder = { x: ax + dx * RUNG, z: az + dz * RUNG, y0: RY + DECK, y1: RY + y, yaw: Math.atan2(dx, dz) };
   Object.assign(g, { table: T });
+  g.quests.add({ id: 'table', name: 'Back in ten minutes', xp: 400, x: STREET[0], z: STREET[1] + 1, look: [STREET[0], STREET[1] - 3], what: 'Somebody works late in the lantern on top of The Robey. Go up and see.',
+    steps: ['The Department of Small Things. The city is on the table. Touch nothing.', 'Something large now stands in the city. Go and look at it from the street.'] });
+  g.news.add({ id: 'table', ad: 'DEPT. OF SMALL THINGS will be back in ten minutes.', head: () => { const p = T.out.list[T.out.list.length - 1]; if (!p) return 'CITY REPORTS NOTHING UNUSUAL ON ITS ROOFS'; const l = g.atlas.near(p.x, p.z, 400)[0]; return `${thing(p.id).caps}, ${Math.round((thing(p.id).high * 3.281) / 10) * 10} FEET, APPEARS ${l ? `ON ${g.atlas.label(l.s, p.x, p.z).name.replace(/^[NSEW] /, '').toUpperCase()}` : 'OUT ON THE LAKE'}. RESIDENTS CALM.`; } });
   g.sites.add({ id: 'table', x: ax, z: az, r: 'chunk', build() {
     const B = new Builder(ax, RY, az, 0), S = B.draw, n = 24, p = (i: number, r: number, h: number) => { const a = TURN + (i / n) * 2 * PI; return [cos(a) * r, h, sin(a) * r]; }, face = Math.atan2(dz, dx), gap = (i: number) => Math.abs(Math.sin((TURN + (i / n) * 2 * PI - face) / 2)) < 0.145;
     // The gallery: iron grating around the foot of the lantern, on brackets, with a railing that is open where the ladder comes up.
@@ -159,7 +216,7 @@ export function table(g: Game) {
     const root = B.built({ dispose: () => { g.ladders.take(ladder); T.leave(); } }); T.around.add(root.root!); root.root = undefined;
     return { ...root, dispose: () => { root.dispose!(); for (const o of [...T.around.children]) if (o !== T.crown) { T.around.remove(o); free(o); } } };
   } });
-  const all = new THREE.Group(); all.add(T.around, T.room); g.stage.scene.add(all); all.visible = false;
+  const all = new THREE.Group(); all.add(T.around, T.room); g.stage.scene.add(all, T.sky); all.visible = false;
 
   const lift = (to: [number, number, number], h: number) => {
     let t = 0, gone = false; const veil = el('div', 'liftveil'); document.body.append(veil); requestAnimationFrame(() => veil.classList.add('on')); audio.play('door', 0.6);
@@ -177,7 +234,7 @@ export function table(g: Game) {
     const near = (x: number, z: number, h: number) => (Math.abs(P.y - h) < 1.2 ? hypot(P.x - x, P.z - z) : 99);
     let q = near(STREET[0], STREET[1] - 0.8, RY); if (q < 2.2) g.prompts.offer({ label: 'Elevator to the roof', dist: q, act: () => lift(LIFT, RY + DECK) });
     q = near(LIFT[0] - 0.8, LIFT[1], RY + DECK); if (q < 1.6) g.prompts.offer({ label: 'Elevator to the street', dist: q, act: () => lift([STREET[0], STREET[1], PI], g.world.surface(STREET[0], STREET[1]).y) });
-    if (T.inside) { q = near(ax + dx * INNER, az + dz * INNER, FLOOR); if (q < 1.15) g.prompts.offer({ label: 'Go out', dist: q, act: () => T.go(false) }); return; }
+    if (T.inside) { q = near(ax + dx * INNER, az + dz * INNER, FLOOR); if (q < 1.15) g.prompts.offer({ label: 'Go out', dist: q, act: () => T.go(false) }); T.offer(); return; }
     q = near(ax + dx * 1.2, az + dz * 1.2, RY + y); if (q < 1.1 && T.ready) g.prompts.offer({ label: 'Go in', dist: q, act: () => T.go(true) });
   });
 }

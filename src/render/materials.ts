@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { PALETTE } from '../world/classes';
 import { G, YEAR } from './leaves';
 import { DRIFT_LIFT, DRIFT_V, FAR_SNOW, TURF, TURF_GLSL } from './turf';
-import { BEAM, FACADE, GROUND, LIB, SPRAWL, SURFACE } from './glsl';
+import { BEAM, FACADE, GROUND, LIB, SPRAWL, SURFACE, UNDER } from './glsl';
 
 const color = (h: number) => new THREE.Color().setHex(h, THREE.SRGBColorSpace);
 const v3 = (c: THREE.Color) => new THREE.Vector3(c.r, c.g, c.b);
@@ -63,6 +63,9 @@ export const U = {
   /** The open boat somebody is driving: from the world into its hull, and 1 while there is one. The lake is left out inside of it, or it would stand in the cockpit whenever the stern goes down. */
   uHull: { value: new THREE.Matrix4() },
   uAfloat: { value: 0 },
+  /** Something as large as a block that hangs over the city, a hand (landmarks/table): its middle, x, height and z, and how dark its shadow is; which way it points, cosine and sine. */
+  uOver: { value: new THREE.Vector4(0, 0, 0, 0) },
+  uOverD: { value: new THREE.Vector2(1, 0) },
 };
 
 interface Patch {
@@ -103,7 +106,7 @@ export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = 
     if (p.vNormal) v = v.replace('#include <beginnormal_vertex>', p.vNormal);
     s.vertexShader = v;
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vWP;\nvarying vec3 vWN;\n${LIB}${BEAM}\n${p.fHead ?? ''}`)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vWP;\nvarying vec3 vWN;\n${LIB}${BEAM}${UNDER}\n${p.fHead ?? ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 n = normalize(vWN), V = normalize(cameraPosition - vWP), glow = vec3(0.0);
         #ifdef DOUBLE_SIDED
@@ -116,6 +119,7 @@ export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = 
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${p.normal ?? ''}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         reflectedLight.directDiffuse *= rm.a;
+        if (uOver.w > 0.0) { float o = overhead(vWP); reflectedLight.directDiffuse *= 1.0 - o; reflectedLight.indirectDiffuse *= 1.0 - 0.22 * o; }
         reflectedLight.indirectDiffuse = reflectedLight.indirectDiffuse * rm.a + diffuseColor.rgb * rm.rgb * (0.76 + 0.20 * n.y + 0.07 * n.x);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance += glow + beam(diffuseColor.rgb, n);\n${p.glow ?? 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, max(vWP.y - 9.0, 0.0));'}`)
       .replace('#include <fog_fragment>', 'gl_FragColor.rgb = fogged(gl_FragColor.rgb, vWP);');

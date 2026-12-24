@@ -19,8 +19,8 @@ const WOOD = (() => {
   return c;
 })();
 
-/** Names along the rim: where the street is on the board, and what it is called. */
-const NORTH: [number, string][] = [[1075, 'NORTH AV'], [-140, 'ARMITAGE'], [-560, 'FULLERTON'], [-1370, 'DIVERSEY'], [-2180, 'BELMONT'], [-2990, 'ADDISON'], [-3795, 'IRVING PARK']], EAST: [number, string][] = [[-3150, 'WESTERN AV'], [-2300, 'DAMEN'], [-1500, 'ASHLAND'], [-690, 'RACINE'], [130, 'HALSTED'], [1240, 'CLARK']];
+/** Names along the rim: where the street is, by Western Avenue or by Fullerton, and what it is called. The grid is turned by a degree and a half against north. */
+const NORTH: [number, string][] = [[1070, 'NORTH AV'], [263, 'ARMITAGE'], [-545, 'FULLERTON'], [-1353, 'DIVERSEY'], [-2158, 'BELMONT'], [-2972, 'ADDISON'], [-3780, 'IRVING PARK']], EAST: [number, string][] = [[-3123, 'WESTERN'], [-2314, 'DAMEN'], [-1506, 'ASHLAND'], [-702, 'RACINE'], [102, 'HALSTED']];
 
 /** The board: streets inlaid in light wood, parks in felt, the lake in resin, and a soft shadow around every block. Works a little at a time. */
 export function* ground(g: Game, lite: boolean): Generator<void, THREE.Texture> {
@@ -49,7 +49,7 @@ export function* ground(g: Game, lite: boolean): Generator<void, THREE.Texture> 
   c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `700 ${r * 0.42}px ${DISPLAY}`;
   const name = (t: string, x: number, y: number, a: number) => { c.save(); c.translate(x, y); c.rotate(a); c.fillText(t, 0, r * 0.03); c.restore(); }, T = (x: number, z: number) => { const [u, v] = onTable(x, z); return [(u + HX) * M, (v + HZ) * M]; };
   for (const [z, t] of NORTH) { const y = T(0, z)[1]; name(t, r * 0.45, y, -Math.PI / 2); c.fillRect(r * 0.78, y - 1, r * 0.22, 2); }
-  for (const [x, t] of EAST) for (const y of [r * 0.45, nz - r * 0.45]) name(t, T(x, 0)[0], y, 0);
+  for (const [x, t] of EAST) for (const [y, z] of [[r * 0.45, CZ - BZ * SCALE], [nz - r * 0.45, CZ + BZ * SCALE]]) name(t, T(x + (z + 600) * 0.0248, 0)[0], y, 0);
   { const [x, y] = T(2330, -3150), s = M * 0.001; c.save(); c.translate(x, y); c.scale(s, s); const pl = c.createLinearGradient(-150, -60, 150, 60); pl.addColorStop(0, '#d9b96a'); pl.addColorStop(0.5, '#f0d995'); pl.addColorStop(1, '#b8924a'); c.fillStyle = pl; c.fillRect(-150, -62, 300, 124); c.strokeStyle = '#6a4d20'; c.lineWidth = 3; c.strokeRect(-141, -53, 282, 106);
     c.fillStyle = '#3d2b12'; c.font = `800 46px ${DISPLAY}`; c.fillText('CHICAGO', 0, -22); c.font = `600 21px ${DISPLAY}`; c.fillText('1 : 2,500    ONE OF ONE', 0, 14); c.font = `600 17px ${DISPLAY}`; c.fillText('DEPARTMENT OF SMALL THINGS', 0, 37); c.restore(); }
   yield;
@@ -57,6 +57,7 @@ export function* ground(g: Game, lite: boolean): Generator<void, THREE.Texture> 
   return t;
 }
 
+const CW = Math.ceil((BX * 2 * SCALE) / 10), CH = Math.ceil((BZ * 2 * SCALE) / 10);
 /** The blocks, tile by tile, from the workers. */
 export class Blocks {
   readonly mesh: THREE.Mesh; private parts: { m: Record<string, number>; g: ModelGeo }[] = []; private todo: [number, number][]; private asked = 0; done = false;
@@ -74,6 +75,19 @@ export class Blocks {
     }
     if (!this.todo.length && !this.asked) { this.done = true; this.join(); }
   }
+  /** Highest roof in every cell of ten metres, over the ground: for what is put down on them, and for a hand that goes round the towers. */
+  private tops = new Uint8Array(CW * CH);
+  /** Highest roof within `r` metres of a point of the city, in metres over the ground there. */
+  roof(x: number, z: number, r: number) {
+    const u = (x - CX) / 10 + CW / 2, v = (z - CZ) / 10 + CH / 2, q = r / 10; let h = 0;
+    for (let j = max(0, Math.floor(v - q)); j <= min(CH - 1, v + q); j++) for (let i = max(0, Math.floor(u - q)); i <= min(CW - 1, u + q); i++) if ((i + 0.5 - u) ** 2 + (j + 0.5 - v) ** 2 <= (q + 0.7) ** 2) h = max(h, this.tops[j * CW + i]);
+    return h;
+  }
+  private raise(a: number, b: number, c: number, pos: Int16Array) {
+    const S = (1.5 * SCALE) / 32767 / 10, U = [a, b, c].map((o) => pos[o] * S + CW / 2), V = [a, b, c].map((o) => pos[o + 2] * S + CH / 2), h = min(255, Math.ceil((pos[a + 1] / 32767) * 1.5 / TALL)), put = (i: number, j: number) => { const o = j * CW + i; if (i >= 0 && j >= 0 && i < CW && j < CH && this.tops[o] < h) this.tops[o] = h; };
+    // Along its edges and through its middle: cells are small enough for that.
+    for (let e = 0; e < 3; e++) { const f = (e + 1) % 3, g = (e + 2) % 3, n = Math.ceil(hypot(U[f] - U[e], V[f] - V[e]) * 1.5) + 1; for (let t = 0; t <= n; t++) { const x = U[e] + ((U[f] - U[e]) * t) / n, y = V[e] + ((V[f] - V[e]) * t) / n, m = Math.ceil(hypot(U[g] - x, V[g] - y) * (e ? 0 : 1.5)); for (let k = 0; k <= m; k++) put(Math.floor(x + ((U[g] - x) * k) / (m || 1)), Math.floor(y + ((V[g] - y) * k) / (m || 1))); } }
+  }
   get triangles() { return (this.mesh.geometry.index?.count ?? 0) / 3; }
   private join() {
     let n = 0, t = 0; for (const { g } of this.parts) { n += g.h.length; t += g.idx.length; }
@@ -83,7 +97,7 @@ export class Blocks {
       for (let i = 0; i < g.h.length; i++) { const o = (v + i) * 4; pos[o] = (ox + g.xz[i * 2] / 20 / SCALE) * S; pos[o + 1] = g.h[i] * 0.01 * TALL * S; pos[o + 2] = (oz + g.xz[i * 2 + 1] / 20 / SCALE) * S; }
       k.set(g.k, v * 4);
       // What lies beyond the board is sawn off.
-      for (let i = 0; i < g.idx.length; i += 3) { const a = (v + g.idx[i]) * 4, b = (v + g.idx[i + 1]) * 4, c = (v + g.idx[i + 2]) * 4, out = (o: number) => Math.abs(pos[o]) > BX * S || Math.abs(pos[o + 2]) > BZ * S; if (out(a) || out(b) || out(c)) continue; idx[q++] = a / 4; idx[q++] = b / 4; idx[q++] = c / 4; }
+      for (let i = 0; i < g.idx.length; i += 3) { const a = (v + g.idx[i]) * 4, b = (v + g.idx[i + 1]) * 4, c = (v + g.idx[i + 2]) * 4, out = (o: number) => Math.abs(pos[o]) > BX * S || Math.abs(pos[o + 2]) > BZ * S; if (out(a) || out(b) || out(c)) continue; idx[q++] = a / 4; idx[q++] = b / 4; idx[q++] = c / 4; if (g.k[g.idx[i] * 4] && g.k[g.idx[i + 1] * 4] && g.k[g.idx[i + 2] * 4]) this.raise(a, b, c, pos); }
       v += g.h.length;
     }
     this.parts = [];
