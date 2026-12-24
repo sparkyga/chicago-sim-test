@@ -27,7 +27,7 @@ async function build(g: Game) {
   await breath();
   lamps.push(...towers(m));
   pier(m, lamps);
-  quays(g.world, p, lamps);
+  quays(g, p, lamps);
   await breath();
   const add = (q: THREE.BufferGeometry, mat: THREE.Material) => { const o = new THREE.Mesh(q, mat); root.add(o); return o; };
   add(m.done(), towerMaterial());
@@ -66,20 +66,21 @@ function boxes(m: Massing, { a, m: q }: Pack) {
   }
 }
 
-/** The harbor walls and lights that a boat can get to: solid, and a place to climb out on. Narrow walls are among the outlines, broad ones
- *  among the pieces of land. */
-function quays(world: World, { a, m: q }: Pack, lamps: Lamp[]) {
-  const near = (x: number, z: number) => world.within(x, z, 110), prisms: Solids['prisms'] = [], posts: Solids['posts'] = [];
+/** The harbor walls and lights that a boat can get to: solid while somebody is near, and a place to climb out on. Narrow walls are among the
+ *  outlines, broad ones among the pieces of land. */
+function quays({ world, sites }: Game, { a, m: q }: Pack, lamps: Lamp[]) {
+  const near = (x: number, z: number) => world.within(x, z, 110);
+  let n = 0;
+  const put = (x: number, z: number, r: number, solids: Partial<Solids>) => sites.add({ id: `quay-${n++}`, x, z, r: 200 + r, build: () => ({ solids }) });
   const wall = (list: ArrayLike<number>, o: number, n: number, z0: number, z1: number) => {
     const r = new Float32Array(n * 2), b = [1e9, -1e9, 1e9, -1e9];
     for (let k = 0; k < n; k++) { const x = (r[k * 2] = list[(o + k) * 2] * q.unit + q.cx), z = (r[k * 2 + 1] = list[(o + k) * 2 + 1] * q.unit + q.cz); b[0] = Math.min(b[0], x); b[1] = Math.max(b[1], x); b[2] = Math.min(b[2], z); b[3] = Math.max(b[3], z); }
     // Its corners may all be out of reach, and its middle not.
-    for (let k = 0; k < r.length; k += 2) for (let f = 0; f < 1; f += 0.1) if (near(r[k] + (r[(k + 2) % r.length] - r[k]) * f, r[k + 1] + (r[(k + 3) % r.length] - r[k + 1]) * f)) { prisms.push({ minX: b[0], maxX: b[1], minZ: b[2], maxZ: b[3], z0, z1, rings: [r], style: -1 }); return; }
+    for (let k = 0; k < r.length; k += 2) for (let f = 0; f < 1; f += 0.1) if (near(r[k] + (r[(k + 2) % r.length] - r[k]) * f, r[k + 1] + (r[(k + 3) % r.length] - r[k + 1]) * f)) { put((b[0] + b[1]) / 2, (b[2] + b[3]) / 2, Math.hypot(b[1] - b[0], b[3] - b[2]) / 2, { prisms: [{ minX: b[0], maxX: b[1], minZ: b[2], maxZ: b[3], z0, z1, rings: [r], style: -1 }] }); return; }
   };
   for (let i = 0, o = 0; i < a.rn.length; o += a.rn[i], i++) if (a.y1[i] < 0) wall(a.xy, o, a.rn[i], q.y + a.y0[i] / 10, q.y + a.y1[i] / 10);
   for (let i = 0, o = 0; i < a.ln.length; o += a.ln[i], i++) if (!a.lk[i]) wall(a.lx, o, a.ln[i], -2, 2.95);
-  for (const [x, y, z] of lamps) if (y < 30 && near(x, z) && world.surface(x, z).water) posts.push({ x, z, r: 3.1, y0: -3, y1: 3.2 }, { x, z, r: 1.7, y0: 3, y1: y });
-  world.collision.add({ prisms, segs: [], posts });
+  for (const [x, y, z] of lamps) if (y < 30 && near(x, z) && world.surface(x, z).water) put(x, z, 0, { posts: [{ x, z, r: 3.1, y0: -3, y1: 3.2 }, { x, z, r: 1.7, y0: 3, y1: y }] });
 }
 
 /** Land and water of the ground map. The land follows the terrain where the real map ends, and is level farther south. */

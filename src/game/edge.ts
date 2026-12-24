@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { audio } from '../core/audio';
+import { U } from '../render/materials';
 import { C } from '../world/classes';
 import type { Game } from './game';
 
@@ -11,7 +12,7 @@ type Way = 'land' | 'water' | 'air';
 export const TURN = 55, END = 90;
 /** How fast a heading comes round on land, in radians a second. Long vehicles have no room for it: they back out. */
 const LAND = { foot: 3.8, narrow: 2.4, wide: 1.5 };
-const STREAKS = 26;
+const STREAKS = 46;
 
 /** One of these when somebody goes past the line, and one more when they are turned around. */
 const LINES = {
@@ -42,7 +43,7 @@ export class Edge {
   private lost = 0; private lx = 0; private lz = 0; private bx = 0; private bz = 0;
   /** A bus on its way out backwards, the next beep, and seconds without getting anywhere. */
   private backing = false; private beep = 0; private jam = 0;
-  private streaks: THREE.LineSegments | null = null;
+  private streaks: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial> | null = null;
   private drops = new Float32Array(0);
 
   constructor(private g: Game) {}
@@ -126,8 +127,10 @@ export class Edge {
     if (sp > 0.3) {
       if (!this.turned && out > 0) { this.turned = true; this.free = false; this.looked = 0; this.side = this.room(dx / (sp * dt), dz / (sp * dt)); this.say(LINES.back); }
       if (long) { if (out / dt > -0.9 * sp) { this.backing = T.length > 3; this.jam = 0; v!.speed *= Math.exp(-4 * dt); } } else {
-        this.homeward(dx, dz, nx, nz, (v ? (v.def.r < 0.5 ? LAND.narrow : LAND.wide) : LAND.foot) * (0.25 + 0.75 * ease(TURN - 6, TURN + 14, d)) * dt);
-        if (v) v.speed -= Math.sign(v.speed) * Math.max(0, Math.abs(v.speed) - 4.5) * (1 - Math.exp(-2.4 * dt));
+        // A car brakes first and turns then, or it would swing across the sidewalk. Whoever strolls turns at a stroll.
+        const rate = !v ? Math.max(1.2, Math.min(LAND.foot, sp / 2.3)) : v.def.r < 0.5 ? LAND.narrow : LAND.wide * Math.max(0.12, 1 - Math.max(0, Math.abs(v.speed) - 5.5) / 5);
+        this.homeward(dx, dz, nx, nz, rate * (0.25 + 0.75 * ease(TURN - 6, TURN + 14, d)) * dt);
+        if (v) v.speed -= Math.sign(v.speed) * Math.max(0, Math.abs(v.speed) - 4.5) * (1 - Math.exp(-(v.def.r < 0.5 ? 2.4 : 3.4) * dt));
       }
     }
     this.yaw = P.yaw;
@@ -219,27 +222,35 @@ export class Edge {
     const w = this.wind, L = this.streaks, c = this.g.stage.camera.position;
     if (w < 0.04) { if (L) L.visible = false; return; }
     audio.loop('wind', 0.05 + 0.26 * w, 0.75 + 0.5 * w);
-    const R = 15;
+    const R = 17;
     if (!L) {
-      const q = new THREE.BufferGeometry();
-      q.setAttribute('position', new THREE.BufferAttribute(new Float32Array(STREAKS * 6), 3).setUsage(THREE.DynamicDrawUsage));
+      // Each streak is a ribbon of three cross-sections, solid in the middle and nothing at its ends.
+      const q = new THREE.BufferGeometry(), idx: number[] = [], col = new Float32Array(STREAKS * 24).fill(1);
+      for (let i = 0; i < STREAKS; i++) { const k = i * 6; idx.push(k, k + 1, k + 3, k, k + 3, k + 2, k + 2, k + 3, k + 5, k + 2, k + 5, k + 4); for (const e of [0, 1, 4, 5]) col[(k + e) * 4 + 3] = 0; }
+      q.setAttribute('position', new THREE.BufferAttribute(new Float32Array(STREAKS * 18), 3).setUsage(THREE.DynamicDrawUsage)); q.setAttribute('color', new THREE.BufferAttribute(col, 4)); q.setIndex(idx);
       this.drops = new Float32Array(STREAKS * 4).map(() => Math.random());
-      this.streaks = new THREE.LineSegments(q, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }));
+      this.streaks = new THREE.Mesh(q, new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, fog: false }));
       this.streaks.frustumCulled = false;
       this.g.stage.scene.add(this.streaks);
       return;
     }
     L.visible = true;
-    (L.material as THREE.LineBasicMaterial).opacity = 0.42 * w;
+    L.material.opacity = Math.min(0.62, 0.06 + 0.95 * w) * (1 - 0.55 * U.uNight.value);
     L.position.copy(c);
-    const p = L.geometry.getAttribute('position') as THREE.BufferAttribute, D = this.drops, v = 18 + 22 * w;
+    const p = L.geometry.getAttribute('position') as THREE.BufferAttribute, D = this.drops, v = 20 + 30 * w;
     for (let i = 0; i < STREAKS; i++) {
       const o = i * 4;
       D[o] += (v * (0.8 + 0.4 * D[o + 3]) * dt) / (2 * R);
       if (D[o] > 1) { D[o] %= 1; D[o + 1] = Math.random(); D[o + 2] = Math.random(); }
-      // From far out (0) to behind the player (1), spread sideways and up; each a little wavy.
-      const a = R - D[o] * 2 * R, s = (D[o + 1] - 0.5) * 24, y = (D[o + 2] - 0.5) * 14 + 0.5 * Math.sin(D[o] * 9 + i), l = (1.1 + 1.6 * D[o + 3]) * (0.5 + w), x = nx * a - nz * s, z = nz * a + nx * s;
-      p.setXYZ(i * 2, x, y, z); p.setXYZ(i * 2 + 1, x + nx * l, y + 0.08, z + nz * l);
+      // From far out (0) to behind the player (1), spread sideways and up, each a little wavy, and only the first few in a light wind.
+      const on = i < STREAKS * (0.25 + 1.6 * w) ? 1 : 0, a = R - D[o] * 2 * R, y = (D[o + 2] - 0.5) * 17, s = (D[o + 1] - 0.5) * 30, l = (2 + 3.4 * D[o + 3]) * (0.55 + w);
+      const near = Math.hypot(s, y) < 1.6 ? 0 : 1, wide = 0.011 * (0.7 + D[o + 3]) * Math.max(1, Math.hypot(a, s, y) * 0.22) * on * near;
+      for (let e = 0; e < 3; e++) {
+        const f = a + (e - 1) * l * 0.5, h = y + 0.3 * Math.sin((D[o] * 7 + i) + e * 0.5), x = nx * f - nz * s, z = nz * f + nx * s;
+        // The width runs across the streak and across the line of sight.
+        let ux = nz * h, uy = nx * z - nz * x, uz = -nx * h; const m = (wide * (e === 1 ? 1 : 0.4)) / (Math.hypot(ux, uy, uz) || 1); ux *= m; uy *= m; uz *= m;
+        p.setXYZ(i * 6 + e * 2, x + ux, h + uy, z + uz); p.setXYZ(i * 6 + e * 2 + 1, x - ux, h - uy, z - uz);
+      }
     }
     p.needsUpdate = true;
   }
