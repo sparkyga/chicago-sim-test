@@ -9,7 +9,7 @@ import { U } from '../render/materials';
 import type { Prism } from '../world/collision';
 import { left, right } from './double/boot';
 import { Second } from './double/figure';
-import { CLAP, GIVE, type Kind, lengthOf, mine, OUT_L, OUT_R, PAIR, PALM, SHOWN, AWAY, PITY, theirs, FULL } from './double/meet';
+import { CLAP, GIVE, type Kind, lengthOf, mine, OUT_L, OUT_R, PAIR, PALM, SHOWN, AWAY, PITY, theirs, FULL, KEEP } from './double/meet';
 import { E, VIEW } from './shows/kit';
 
 /** The point around which the street is turned: every house here has its double diagonally across, at the other end. */
@@ -101,7 +101,7 @@ export class Double {
     const { g } = this, H = this.him!, P = g.player, [tx, tz] = this.target(), ok = this.free(tx, tz), d = hypot(tx - this.x, tz - this.z), far = hypot(P.x - tx, P.z - tz);
     if (this.mode === 'wave') { this.yaw = this.toward(P.x, P.z); if (this.T > WAVE.length) this.go('walk'); return; }
     if (g.quests.has('double') && !this.waved && this.there > 0.9 && far < 45 && this.mode === 'same') { this.waved = true; this.go('wave'); H.change(0.25); return; }
-    if (this.mode === 'same') { if (ok && d < 1.6 + 12 * dt) { this.x = tx; this.z = tz; this.yaw = yaw; } else { this.go('stay'); H.change(0.22); } }
+    if (this.mode === 'same') { if (ok && d < 0.05 + 15 * dt) { this.x = tx; this.z = tz; this.yaw = yaw; } else { this.go('stay'); H.change(0.22); } }
     if (this.mode === 'stay' && ok) { if (d < 0.05) { this.x = tx; this.z = tz; this.back(); } else this.go('walk'); }
     if (this.mode !== 'walk') return;
     // They have something to catch up on, and go around what stood in the way.
@@ -167,14 +167,17 @@ export class Double {
   /** Boots: in the hand of whoever has them at the moment. They come from behind the back. */
   private gear() {
     const m = this.meeting!, { g } = this, t = m.t, H = this.him!; if (m.kind === 'only') return;
-    const show = t > SHOWN - 0.62 && (m.kind === 'full' || t < AWAY), hold = (o: THREE.Object3D, A: Second | Game['avatar'], i: 0 | 1) => { const p = A.joint(i ? 'handL' : 'handR'); if (o.parent !== A.root) A.root.add(o); o.position.set(p[0] + 0.075, p[1] - 0.035, p[2]); o.rotation.set(0, 0, 0.1); };
+    const show = t > SHOWN - 0.62 && (m.kind === 'full' || t < AWAY), hold = (o: THREE.Object3D, A: Second | Game['avatar'], i: 0 | 1) => { const p = A.joint(i ? 'handL' : 'handR'); if (o.parent !== A.root) A.root.add(o); o.position.set(p[0] + 0.085, p[1] - 0.012, p[2]); o.rotation.set(0, 0, 0.1); };
     if (show && !m.other) m.other = right(); if (m.other) { m.other.visible = show; if (m.kind === 'full' && t > GIVE) hold(m.other, g.avatar, 0); else hold(m.other, H, 0); }
     if (m.kind === 'full' && t > PAIR - 0.72) { m.own ??= left(); hold(m.own, g.avatar, 1); }
   }
   private view(dt: number, cam: THREE.PerspectiveCamera): boolean | 'own' {
-    const { g } = this, P = g.player, m = this.meeting!; if (g.first) { const a = Math.atan2(sin(m.yaw - P.yaw), cos(m.yaw - P.yaw)), k = 1 - exp(-(m.t < 1 ? 7 : 0.8) * dt); P.yaw += a * k; P.pitch += (-0.05 - 0.16 * (m.t > SHOWN && m.kind !== 'only' ? 1 : 0) - P.pitch) * (1 - exp(-2.5 * dt)); g.rig.first(P.x, P.eyeY, P.z, P.yaw, P.pitch); return g.under(dt, cam.position); }
+    const { g } = this, P = g.player, m = this.meeting!; if (g.first) {
+      // Eyes on their eyes, and later on what they hold. The camera is a little ahead of the neck, or the hands would not reach each other.
+      const boot = m.kind !== 'only' && m.t > SHOWN - 0.5 && !(m.kind === 'short' && m.t > PITY - 0.7) && !(m.kind === 'full' && m.t > KEEP + 0.3), to = this.toward(P.x, P.z) + PI, k = 1 - exp(-(m.t < 1 ? 7 : 3) * dt);
+      P.yaw += Math.atan2(sin(to - P.yaw), cos(to - P.yaw)) * k; P.pitch += ((boot ? -0.58 : m.t < 1.4 ? -0.08 : -0.04) - P.pitch) * (1 - exp(-3.2 * dt)); g.rig.first(P.x - sin(m.yaw) * 0.13, P.eyeY, P.z - cos(m.yaw) * 0.13, P.yaw, P.pitch); return g.under(dt, cam.position); }
     // From the side, a little to the player's back.
-    const s = sin(m.yaw), c = cos(m.yaw), y = this.y + 1.42, x = MIDDLE.x + c * 2.5 + s * 1.0, z = MIDDLE.z - s * 2.5 + c * 1.0; cam.position.set(x, y + 0.1, z); cam.rotation.set(-0.1, Math.atan2(-(MIDDLE.x - x), -(MIDDLE.z - z)), 0); return true;
+    const s = sin(m.yaw), c = cos(m.yaw), y = this.y + 1.5, x = MIDDLE.x + c * 2.05 + s * 0.75, z = MIDDLE.z - s * 2.05 + c * 0.75; cam.position.set(x, y, z); cam.rotation.set(-0.13, Math.atan2(-(MIDDLE.x - x), -(MIDDLE.z - z)), 0); return true;
   }
   private end() { const { g } = this; if (this.meeting && g.act === this.meeting.act) g.act = null; this.part(); }
   /** However it ends: boots away, everybody on their own feet. */

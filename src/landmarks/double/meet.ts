@@ -11,7 +11,7 @@ export const PAIR = 4.9, GIVE = 6.1, KEEP = 6.9, NOD = 7.4, FULL = 8.8, PITY = 5
 /** Where the palm of the right hand is when they meet, ahead and to the right: the middle of the street lies between two of them. */
 export const PALM: V3 = [0.43, 1.46, 0.13];
 /** A boot held out by its rim. */
-export const OUT_R: V3 = [0.4, 1.14, 0.12], OUT_L: V3 = [0.36, 1.12, -0.12];
+export const OUT_R: V3 = [0.38, 1.24, 0.1], OUT_L: V3 = [0.33, 1.2, -0.14];
 const BACK_R: V3 = [-0.17, 1.0, 0.2], BACK_L: V3 = [-0.17, 1.0, -0.2], SIDE = (k: number): V3 => [0.05, 0.86, 0.26 * k];
 
 const mix = (a: V3, b: V3, k: number): V3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
@@ -21,7 +21,7 @@ function way(t: number, i: 0 | 1, l: readonly (readonly [number, number, V3])[])
 /** The one gesture both of them make. */
 function five(p: Pose, t: number) {
   const up = ease(t, 0.05, 0.42) * (1 - ease(t, 1.05, 1.65)); if (up <= 0) return;
-  const back = ease(t, 0.12, 0.42) * (1 - ease(t, 0.42, CLAP - 0.07)), wrist: V3 = [PALM[0] - 0.045 - 0.27 * back - 0.05 * ease(t, CLAP + 0.08, CLAP + 0.26), PALM[1] - 0.085 + 0.03 * back, PALM[2] + 0.12 * back];
+  const back = ease(t, 0.12, 0.42) * (1 - ease(t, 0.42, CLAP - 0.07)), wrist: V3 = [PALM[0] - 0.03 - 0.27 * back - 0.05 * ease(t, CLAP + 0.08, CLAP + 0.26), PALM[1] - 0.085 + 0.03 * back, PALM[2] + 0.12 * back];
   p.hands[0] = mix(SIDE(1), wrist, up); if (up > 0.35) { p.palm = [[1, 0.05, 0], null]; p.tips = [[0.02, 1, 0.1], null]; p.grip = [0.02, 0.27]; }
   p.twist = 0.12 * up - 0.3 * back; p.lean = 0.05 * up - 0.03 * back; p.shrug = [[0.2 * up, 0.08 * up], [0, 0]];
 }
@@ -48,7 +48,7 @@ export function theirs(t: number, kind: Kind, sway: number): Pose {
   if (kind === 'only' || t < BOOT) return mine(t, 'only', sway);
   const p = stand(); p.hip = [0, HIP, 0]; p.feet = [[0.03, ANKLE, 0.11], [-0.03, ANKLE, -0.11]]; p.tilt = -0.015 * sway;
   const away = kind === 'full' ? GIVE + 0.35 : AWAY;
-  p.hands[0] = way(t, 0, kind === 'full' ? [[SHOWN - 0.6, 0.55, BACK_R], [SHOWN, 0.55, OUT_R], [PAIR, 0.4, [0.44, 1.14, 0.1]], [away + 0.4, 0.6, SIDE(1)]] : [[SHOWN - 0.6, 0.55, BACK_R], [SHOWN, 0.55, OUT_R], [PITY, 0.5, [0.27, 1.02, 0.24]], [away, 0.6, BACK_R], [away + 0.6, 0.5, SIDE(1)]]);
+  p.hands[0] = way(t, 0, kind === 'full' ? [[SHOWN - 0.6, 0.55, BACK_R], [SHOWN, 0.55, OUT_R], [PAIR, 0.4, [0.42, 1.22, 0.08]], [away + 0.4, 0.6, SIDE(1)]] : [[SHOWN - 0.6, 0.55, BACK_R], [SHOWN, 0.55, OUT_R], [PITY, 0.5, [0.27, 1.02, 0.24]], [away, 0.6, BACK_R], [away + 0.6, 0.5, SIDE(1)]]);
   if (t > SHOWN - 0.6 && t < (kind === 'full' ? GIVE : away + 0.1)) { p.bar = [[0, 0, 1], null]; p.grip = [0.9, 0.27]; }
   p.twist = -0.22 * (ease(t, BOOT, SHOWN - 0.6) - ease(t, SHOWN - 0.6, SHOWN));
   if (kind === 'full') p.look = 0.3 * ease(t, PAIR - 0.3, PAIR + 0.2) * (1 - ease(t, KEEP - 0.2, KEEP + 0.2)) + 0.32 * Math.sin(Math.PI * ease(t, NOD, NOD + 0.6));
