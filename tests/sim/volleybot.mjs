@@ -7,7 +7,8 @@ export const PLAYERS = {
 export const random = (seed) => { let a = seed >>> 0; const f = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; f.gauss = () => Math.sqrt(-2 * Math.log(1 - f() * 0.999999)) * Math.cos(6.283185 * f()); return f; };
 
 export class Bot {
-  constructor(m, who, rnd) { this.m = m; this.who = who; this.r = rnd; this.ball = null; this.let = null; this.seen = 0; this.aim = { x: 0, z: 0 }; }
+  /** `lag`: how late the match hears of the button, half a picture on average. The game takes that out, so it is told here too. */
+  constructor(m, who, rnd, lag = 0) { this.lag = lag; this.m = m; this.who = who; this.r = rnd; this.ball = null; this.let = null; this.seen = 0; this.aim = { x: 0, z: 0 }; }
   /** Before every step. */
   step() {
     const { m, who, r } = this, me = m.men[0], p = m.plan?.man === me ? m.plan : null, due = m.due, T = m.t, key = m.arc ?? m.phase;
@@ -18,11 +19,11 @@ export class Bot {
       this.aim = smart ? this.corner() : { x: r() * 2 - 1, z: (r() * 2 - 1) * 0.8 };
     }
     const pad = m.pad; pad.x = pad.z = 0;
-    if (m.phase === 'ready' && m.serving === me) { if (!m.hold && T - m.since > 1.2) { m.press(); this.held = T; } return; }
+    if (m.phase === 'ready' && m.serving === me) { if (!m.hold && T - m.since > 1.2) { m.press(this.lag); this.held = T; } return; }
     if (m.phase === 'toss' && m.serving === me) {
       if (this.let === null && due !== null) this.let = due + r.gauss() * who.sd;
       pad.x = 0.6 * this.aim.x; pad.z = this.aim.z;
-      if (m.hold && this.let !== null && T >= this.let) m.let(false);
+      if (m.hold && this.let !== null && T >= this.let) m.let(false, this.lag);
       return;
     }
     if (T < this.seen) return;
@@ -30,9 +31,9 @@ export class Bot {
       // Run to where the ball comes down, hold in time, let go when the rings meet, more or less.
       this.let ??= due + r.gauss() * who.sd * (p.kind === 'set' ? 0.8 : 1);
       const dx = p.x - me.x, dz = p.z - me.z, d = Math.hypot(dx, dz), hit = p.kind === 'hit';
-      if (hit) { if (!m.hold && due - T < 1.0 + 0.16) m.press(); } else if (!m.hold && (d < 0.8 || due - T < 0.35)) m.press();
+      if (hit) { if (!m.hold && due - T < 1.0 + 0.16) m.press(this.lag); } else if (!m.hold && (d < 0.8 || due - T < 0.35)) m.press(this.lag);
       if (m.hold && (hit || d < 1)) { pad.x = this.aim.x; pad.z = this.aim.z; if (p.kind === 'pass') pad.x = pad.z = 0; } else if (d > 0.25) { const k = Math.min(1, d * 2) / d; pad.x = dx * k; pad.z = dz * k; }
-      if (m.hold && T >= this.let) m.let(false);
+      if (m.hold && T >= this.let) m.let(false, this.lag);
       return;
     }
     if (m.hold) m.drop();
@@ -47,7 +48,7 @@ export class Bot {
 
 /** Plays pairs until one of them wins, each a step better. Gives how many were beaten, and why points ended. */
 export function row(Match, who, seed, { foe = 0.05, step = 0.09, most = 30, dt = 1 / 60, half } = {}) {
-  const r = random(seed), m = new Match(r, true, half, [0.5, 0.5, foe, foe]), bot = new Bot(m, who, r), why = {}, cross = [];
+  const r = random(seed), m = new Match(r, true, half, [0.5, 0.5, foe, foe]), bot = new Bot(m, who, r, dt / 2), why = {}, cross = [];
   let n = 0, time = 0;
   for (; n < most; n++) {
     m.setLevel(1, Math.min(1.25, foe + step * n)); m.start(r() < 0.5 ? 0 : 1);

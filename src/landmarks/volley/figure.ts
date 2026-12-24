@@ -39,6 +39,7 @@ export class Athlete {
   readonly S = new Sketch();
   private L = new Sketch(); private M = new Sketch(); private W = new Sketch();
   /** The walking engine, its share, and whether a move has had the body since. */
+  private what: Doing | null = null; private since = 0;
   private mover: Mover | null = null; private calm = 0; private moved = false; private fast = false;
   private feet: [Foot, Foot] = [foot(), foot()];
   private fresh = true; private side = 0; private phase = Math.random(); private clock = Math.random() * 40;
@@ -64,7 +65,8 @@ export class Athlete {
     dt = min(dt, 0.1);
     this.clock += dt;
     // The move, and how much of the body belongs to it.
-    const d = q.doing, m = d ? this.timing(d, q.t) : null, w = m ? m.w : 0;
+    if (q.doing !== this.what) { this.what = q.doing; this.since = 0; } this.since += dt;
+    const d = q.doing, m = d ? this.timing(d, q.t) : null, w = m ? m.w * ease(0, 0.12, this.since) : 0; // one that begins late comes in quickly, not at once
     if (this.calm < 1) this.walk(dt, q, w);
     this.settle(dt, q);
     this.stroll(dt, q, w);

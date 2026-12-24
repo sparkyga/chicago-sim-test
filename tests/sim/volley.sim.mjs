@@ -154,7 +154,7 @@ t.ok(weight.every(([, n, c]) => n <= 40000 && c <= 12), `triangles and draw call
   const five = s.run(200, () => { hand.step(); see(); if (v.mode === 'game' && v.match.phase === 'point' && v.match.won === null) v.match.pts = [4, 0]; return v.mode === 'five'; }, 1 / 30);
   s.run(2.5, () => { see(); }); const keys = v.act.keys.map((k) => k.label ?? k[2]).join(); s.tap('KeyE'); s.run(3.5, () => { see(); }); const after = v.mode;
   t.ok(five && g.quests.has('kings') && after === 'game' && v.row === 5, `five in a row: the quest is done (${S.xp - xp} XP), Joss gets a high five (${keys || 'E'}), and it goes on (${after})`);
-  v.match.pts = [0, 4]; input.stick = [0, 0]; const card = s.run(120, () => { if (v.mode === 'game' && v.match.phase === 'ready' && v.match.serving.human && v.match.inHand) s.tap('Space'); see(); return v.mode === 'card'; }, 1 / 30);
+  v.match.pts = [0, 4]; v.match.setLevel(1, 1.3); input.stick = [0, 0]; const card = s.run(120, () => { if (v.mode === 'game' && v.match.phase === 'ready' && v.match.serving.human && v.match.inHand) s.tap('Space'); see(); return v.mode === 'card'; }, 1 / 30);
   s.run(1); const best = S.best.volley; s.tap('Space'); s.run(4, () => { see(); }); const again = v.mode, rows = v.row; s.tap('KeyE'); s.run(0.3); clean('after the card', bad);
   t.ok(card && best === 5 && again === 'game' && rows === 0 && S.counts['volley:row'] === 0, `a lost game brings the card (best ${best}), Space a new row (${again})`);
   // The lesson, once.

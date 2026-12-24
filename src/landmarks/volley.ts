@@ -254,7 +254,7 @@ export class Volley {
     // The stick means what one sees.
     let [up, right] = input.move(); right = clamp(right + (input.held('ArrowRight') ? 1 : 0) - (input.held('ArrowLeft') ? 1 : 0), -1, 1);
     if (this.cam.side) { m.pad.x = right; m.pad.z = -up; } else { m.pad.x = up; m.pad.z = right; }
-    if (this.mode === 'card') { m.pad.x = m.pad.z = 0; if (input.hit('Space') && this.modeT > 0.8) { input.eat('Space'); card(g).close(); this.again(l); } } else this.button(input);
+    if (this.mode === 'card') { m.pad.x = m.pad.z = 0; if (input.hit('Space') && this.modeT > 0.8) { input.eat('Space'); card(g).close(); this.again(l); } } else this.button(input, dt);
     m.step(min(dt, 0.1)); for (const n of m.news.splice(0)) this.hear(l, m, n, 1);
     if (this.mode === 'game' && m.phase === 'over' && this.modeT > 0.2) this.won(l);
     if (this.mode === 'change') this.between(l);
@@ -267,8 +267,8 @@ export class Volley {
   /** The score lies where the picture has room for it: in front of our half, or from behind beside the court. A narrow screen has none, there the panel says it. */
   private written(l: Live) { if (this.cam.side) l.score.lay(l.f, -2.2, WIDE + 2.4, 2.9, 2.9, PI / 2); else l.score.lay(l.f, -2.6, WIDE + 2.3, 2.7, 3.2, 0); l.score.mesh.visible = this.cam.side || this.g.stage.camera.aspect > 1.2; }
   /** Space and C are the same button, but C makes it soft. */
-  private button(input: Game['input']) {
-    const m = this.match, now = input.held('Space') ? 'Space' : input.held('KeyC') ? 'KeyC' : '', lag = input.touch ? 0.045 : 0.015;
+  private button(input: Game['input'], dt: number) {
+    const m = this.match, now = input.held('Space') ? 'Space' : input.held('KeyC') ? 'KeyC' : '', lag = 0.5 * min(dt, 0.1) + (input.touch ? 0.037 : 0.007); // a picture hears of the button half its own length late, whatever that is
     if (this.down && !input.held(this.down)) {
       const was = this.down; this.down = '';
       if (input.slipped(was)) m.drop(); else { const due = m.due; m.let(was === 'KeyC', lag); if (due !== null && m.due !== due) this.froze(due); }

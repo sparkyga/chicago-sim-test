@@ -369,8 +369,8 @@ export class Match {
   }
   /** From below: later, and from farther away. */
   private dig(m: Man, a: Arc, spot: P3, kind: Kind): Plan {
-    const t = min(a.down(LOW), a.over - 0.12), b = a.at(t), S = this.stand(b, 'bump', toward(b.x, b.z, spot.x, spot.z)), p: Plan = { man: m, kind, move: 'bump', at: t, ball: b, ...S, out: false, hard: 0.25, aim: null };
-    if (this.takes(m, S.x, S.z) + 0.15 > t - this.t) this.stretch(p, 0.15);
+    const t = min(a.down(LOW), a.over - 0.12), b = a.at(t), move: Move = b.y > 1.5 ? 'set' : 'bump', S = this.stand(b, move, toward(b.x, b.z, spot.x, spot.z)), p: Plan = { man: m, kind, move, at: t, /* about to cross the net while it is still high: with the fingers */ ball: b, ...S, out: false, hard: 0.25, aim: null };
+    if (move === 'bump' && this.takes(m, S.x, S.z) + 0.15 > t - this.t) this.stretch(p, 0.15);
     return p;
   }
   /** Where somebody wants the ball for a hit: on his side of the setter, so that nobody runs into the other. */
@@ -411,7 +411,7 @@ export class Match {
       const e = this.off ?? (this.hold ? WINDOW * 0.93 : null); // still held: the ball hits stiff arms
       if (this.off === null) Object.assign(this.aim, this.pad);
       if (e === null) { this.plan = null; return; }
-      const d = hypot(p.x - m.x, p.z - m.z), arm = p.kind === 'hit' ? clamp(1 - (d - 0.6) / 1.1) : p.move === 'dig' ? (d < 0.75 ? 0.6 : 0) : d < 0.45 ? 1 : d < REACH ? 0.85 : 0;
+      const d = hypot(p.x - m.x, p.z - m.z), arm = p.kind === 'hit' ? clamp(1 - (d - 0.5) / 0.6) : p.move === 'dig' ? 0.6 * clamp((0.98 - d) / 0.25) : d < 0.45 ? 1 : d < REACH ? 0.85 : 0; // as far as the hands of the figure get
       if (!arm) { this.plan = null; return; }
       this.touch(p, quality(e, p.hard) * arm, e, this.soft);
       return;
@@ -637,6 +637,7 @@ export class Match {
   /** A computer player. */
   private play(m: Man, d: number) {
     const p = this.plan, T = this.t, v = m.skill.run;
+    if (p?.man === m && !m.doing && p.at - T > 0.1) m.doing = this.doing(p); // he was still down or in the air when this ball became his
     if (p?.man === m && (this.phase === 'rally' || this.phase === 'lesson')) { if (T < m.wakes) this.stop(m, d); else { const [x, z] = this.along(p); this.to(m, x, z, v, d); } this.turn(m, p, d); return; }
     if (m.goal) { this.to(m, m.goal.x, m.goal.z, m.goal.v, d); this.turn(m, null, d); return; }
     if (m === this.getter && this.rolling) { this.fetch(m, d); return; }
