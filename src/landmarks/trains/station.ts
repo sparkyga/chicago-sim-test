@@ -179,6 +179,8 @@ export class Station {
     const extra = B.meshes(S), root = B.group(...extra), lod = B.lod();
     return { root, rooms: pads, update: (_, d) => { lod?.(d); const n = U.uNight.value; pads.forEach((r, i) => { r.level = i ? 0.22 + 0.42 * n : 0.62 * n; }); for (const m of extra) m.visible = d < 260; } };
   }
+  /** Places on the benches of each platform, as soon as they stand there. */
+  readonly benches: [number, number, number, number][][] = [];
   private hard: Pick<Kit, 'solids' | 'floors'> | null = null;
 
   /** Floors, walls and everything small, for when the player is close. */
@@ -186,7 +188,7 @@ export class Station {
     if (!this.hard) this.shell();
     const { plan, own } = this, B = this.kit(), G = plan.floor, hard = this.hard!, H = plan.house, f = H.face, [x0, x1, z0, z1] = H.box, fx = f > 0 ? x1 : x0, bx = f > 0 ? x0 : x1, zc = (z0 + z1) / 2, color = this.lines[[...this.tracks.keys()][0]].route.color;
     const warm = plan.plats.map((p) => own?.warm(this, p) ?? new Warm(this, p)), boards = new Boards(this, this.lines), P = g.player;
-    plan.plats.forEach((p) => { if (own) own.furnish(B as LakeKit, this, p); else furnish(B, this, p); });
+    plan.plats.forEach((p, i) => { const n = B.seats.length; if (own) own.furnish(B as LakeKit, this, p); else furnish(B, this, p); this.benches[i] = B.seats.slice(n); });
     for (const w of warm) w.build(B);
     // Station house: gates, machines, and at Belmont a booth.
     for (const q of plan.gates ?? []) fareGates(B, q, G);

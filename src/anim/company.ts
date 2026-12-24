@@ -10,6 +10,7 @@ import { seated, type Fill } from './habits';
 import { B, Body } from './rig';
 import { ANKLE, nudge } from './solve';
 import { speech, type Speech } from './speech';
+import type { Prop } from '../render/held';
 
 const { sin, max, min, abs } = Math;
 /** Stages that say how long the way to them takes, and not when they are reached. */
@@ -42,8 +43,7 @@ const gaze = (look: number, face = 0, tilt = 0): Fill => (s) => { s.p.look = loo
 
 /** Somebody on a seat `h` metres high, their own legs by `seed` from 0 to 1. The same few loops serve everybody: `Person.phase` says where in it they are. */
 export function sitting(way: Sit, h: number, seed: number): Motion {
-  const leg = Math.floor(seed * LEGS.length) % LEGS.length;
-  return once(`${way}${h.toFixed(2)}${leg}`, () => {
+  const leg = Math.floor(seed * LEGS.length) % LEGS.length, m = once(`${way}${h.toFixed(2)}${leg}`, () => {
     const at = (t: number, hold: number, ...f: Fill[]): Stage => ({ t, hold, p: seated(h, (s) => { LEGS[leg](s); for (const g of f) g(s); }) });
     const loop = (stages: Stage[], top?: (t: number, b: Body) => void) => flow(stages, { back: 0, top: (t, b) => { alive(b, t, 0.8, 0.13 + leg * 0.19, true); top?.(t, b); } });
     const L = onLap(h);
@@ -80,7 +80,11 @@ export function sitting(way: Sit, h: number, seed: number): Motion {
     if (way === 'folded') { const C = crossed(h); return loop([at(0, 8, C, gaze(0.08)), at(0.9, 3, C, gaze(0, 0.7)), at(1, 7, C, gaze(0.25, -0.05, 0.06)), at(0.9, 2.5, C, gaze(-0.18, -0.4)), at(1, 0, C, gaze(0.08))]); }
     return loop([at(0, 7, L, gaze(0.06)), at(0.9, 2.8, L, gaze(0, 0.6)), at(1.1, 6, gaze(0.12, 0.05), (s) => { s.p.lean = -0.09; }), at(0.8, 3, gaze(0.02, -0.5), (s) => { s.p.lean = -0.09; }), at(0.9, 5, L, gaze(0.35, 0.03)), at(0.9, 0, L, gaze(0.06))]);
   });
+  if (way === 'phone' || way === 'book') HOLDS.set(m, way);
+  return m;
 }
+/** What belongs into the hands of whoever does that. */
+export const HOLDS = new Map<Motion, Prop>();
 
 // ----------------------------------------------------------------- talking --
 /** What they talk about is nobody's business; the hands only need the words. */
