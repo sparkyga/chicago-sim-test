@@ -36,7 +36,7 @@ export function lincolnnorth(g: Game) {
   oval(g); g.world.clearing([[-1420, -884], [-1400, -884], [-1400, -866], [-1420, -866]], { cars: false }); clear(g, -1356, -951.5, 11); group(g, 'wrightwoodpark', -1375, -915, 260, wrightwoodPark);
   clear(g, -744, -886, 7); group(g, 'supera', -735, -886, 160, supera); clear(g, -1583, -637.3, 10); group(g, 'schaefer', -1585, -637, 160, schaefer); group(g, 'parkwest', 155, -990, 160, parkWest); clear(g, -1849.2, -1263.4, 7); group(g, 'hartland', -1865, -1258, 160, hartland); clear(g, 308.5, -1101.5, 7); group(g, 'alcottpark', 308, -1122, 180, alcottPark);
   // The office of the terra cotta works, and the two houses by Tadao Ando on Wrightwood Avenue.
-  clear(g, -1793.8, -852.1, 5, whole); group(g, 'terracotta', -1798, -856, 'chunk', terraCotta);
+  clear(g, -1793.8, -852.1, 5, whole); group(g, 'nwterracotta', -1798, -856, 'chunk', terraCotta);
   clear(g, 411.8, -982.7, 6, whole); g.world.clearing([[402, -1006], [418, -1006], [418, -1012], [402, -1012]], { cars: false, trees: false, doors: true }); group(g, 'wrightwood659', 411, -985, 'chunk', gallery);
   clear(g, 396.5, -980, 5, whole); g.world.clearing([[381, -998], [401, -998], [401, -1005], [381, -1005]], { cars: false, trees: false, doors: true }); group(g, 'andohouse', 394, -982, 'chunk', andoHouse);
 }
