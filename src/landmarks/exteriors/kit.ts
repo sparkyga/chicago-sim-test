@@ -196,9 +196,12 @@ export function group(g: Game, id: string, x: number, z: number, r: number | 'ch
     asked = false;
     for (const f of parts) f(k);
     if (asked) { const w = warm(); k.each.push(() => { if (warm() !== w) g.sites.drop(name); }); }
-    let t = 0;
-    if (k.early.size) k.each.push((dt) => { if ((t += dt) < 0.5) return; t = 0; const here = [...k.early.values()].filter(([a, b]) => g.world.chunkAt(a, b)).length; if (here === k.early.size || (here && !g.world.pending)) g.sites.drop(name); });
-    return k.built();
+    // Built before all of its ground had arrived: it is built again as soon as the rest is there, or as much of it as can be loaded from here. A landing waits for
+    // that, or the place would vanish for a moment in front of the player. No clock while landing: time stands still then.
+    const ground = [...k.early.values()], here = () => ground.some(([a, c]) => g.world.chunkAt(a, c)), coming = () => ground.some(([a, c]) => g.world.awaits(a, c, 1)); let t = 0;
+    if (ground.length) k.each.push((dt) => { if (dt && g.settled && (t += dt) < 0.5) return; t = 0; if (here() && !coming()) g.sites.drop(name); });
+    const b = k.built(); if (ground.length) b.waits = () => here() || coming();
+    return b;
   } });
 }
 

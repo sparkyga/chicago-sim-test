@@ -1,6 +1,7 @@
 // The landmarks of Lake View and of the park beside it: what they cost, that the statues are finished before one stands in front of them, and that every
 // porch, terrace, bridge and beach built by hand can be walked, up and down again.
 import { boot, pause, suite, work } from './boot.mjs';
+import { FRONTS } from '../../src/landmarks/exteriors/fronts';
 
 const t = suite('lakeview'), s = await boot({ settings: { life: 0 } }), { player: P, world: W, game: g, input } = s, f = (v) => +v.toFixed(1), some = (l) => (l.length ? `: ${l.slice(0, 6).join('; ')}` : '');
 const settle = () => s.run(0.3, undefined, 1 / 30);
@@ -55,6 +56,16 @@ for (const id of ids.filter((i) => !gone.includes(i))) {
 t.ok(!gone.length && !g.sites.broken.size, `${ids.length} landmarks stand${some([...gone, ...g.sites.broken])}`);
 t.ok(!heavy.length && !many.length, `none has more than 90,000 triangles or 12 draw calls, ${Math.round(sum / ids.length / 1000)}k triangles on average${some([...heavy, ...many])}`);
 t.ok(!slow.length, `none takes longer than 40 ms to build, even here${some(slow)}`);
+
+// --------------------------------------------------------------- arriving ----
+// A jump ends in front of finished buildings: nothing near the player is taken away and built again while they look at it.
+const twice = [], never = []; let looked = 0;
+for (const id of ['notebaert', 'northpond', 'lathrop', 'dewes', 'athenaeum', 'schubas', 'totl', 'diverseyharbor', 'terracotta', 'dogbeach']) {
+  await s.go(1793, 214); s.run(0.2); g.goTo(FRONTS[id][0], FRONTS[id][1]); let n0 = 0; for (; n0 < 3000 && !g.settled; n0++) { g.frame(0); await pause(1); } if (n0 === 3000) never.push(id); // time stands still on the way, as in the game
+  const was = sites.filter((q) => q.id.startsWith('ext:') && Math.hypot(q.x - P.x, q.z - P.z) < 150).map((q) => [q.id, g.sites.live.get(q.id)]); looked += was.length;
+  for (let n = 0; n < 60; n++) { s.frame(1 / 30); await pause(4); } for (const [k, b] of was) if (b && g.sites.live.get(k) !== b) twice.push(`${k.slice(4)}, seen from ${id}`);
+}
+t.ok(looked > 15 && !twice.length && !never.length, `after a jump ${looked} groups near ten arrivals stay as they are${some([...twice, ...never.map((i) => `no landing at ${i}`)])}`);
 
 // --------------------------------------------------------------- Lathrop Homes ----
 await s.put(-2430, -1165, 0); let earth = 0; for (let x = -2520; x <= -2362; x += 2) for (let z = -1345; z <= -985; z += 2) if (W.chunkAt(x, z) && W.classAt(x, z) === 24) earth++;
