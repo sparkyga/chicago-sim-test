@@ -1,4 +1,5 @@
 import type { Game } from '../game/game';
+import { bates } from './conservatory/fountain';
 import { acts } from './exteriors/acts';
 import * as H from './exteriors/churches';
 import { BELMONT, boats, DIVERSEY } from './exteriors/harbors';
@@ -43,7 +44,7 @@ export function exteriors(g: Game) {
   group(g, 'alarm', 1449, -1806, 200, S.alarm);
   group(g, 'signal', 1542, -1465, 200, S.signal);
   group(g, 'goethe', 950, -1350, 220, S.goethe, S.hamilton);
-  group(g, 'storks', 1226, -307, 180, S.storks);
+  group(g, 'storks', 1226, -307, 180, bates);
   group(g, 'lincoln', 1665, 840, 200, I.lincoln, S.fountainGirl);
   for (const [x, z, r] of [[489.6, -193.1, 4], [466.4, -160.3, 4], [505.7, -21.9, 4], [306.2, -189.3, 4], [-2251.4, 1330.8, 3.5], [-2217.6, 1366.2, 8], [-1425.2, 1824.5, 5], [-2043.6, 2252.7, 2.5], [-2229, -2590.4, 2]]) clear(g, x, z, r);
   group(g, 'oz', 440, -140, 230, P.tinMan, P.scarecrow, P.cowardlyLion, P.dorothy);

@@ -3,7 +3,7 @@ import { inRing } from '../../world/collision';
 import { Ahead, kept, put } from '../halls/ahead';
 import { dice } from '../halls/form';
 import { BEDS } from './beds';
-import { aechmea, air, aroid, banana, basket, boulder, bromeliad, cane, citrus, croton, cushion, cycad, fanPalm, fernClump, fig, mound, mum, nest, oldCycad, orchid, palm, Plant, poinsettia, purple, row, strap, treeFern, tulips, vine } from './flora';
+import { aechmea, agave, air, aroid, banana, basket, boulder, bromeliad, bush, cane, citrus, croton, cushion, cycad, fanPalm, fernClump, fig, kale, mound, mum, nest, oldCycad, orchid, palm, Plant, plume, poinsettia, purple, redCanna, row, salvia, silver, strap, treeFern, tulips, vine } from './flora';
 import { LEAF, LEAF_SHADE, L } from './leaf';
 import { F, FERN, FIG, POOL, STUMPS, TRUNKS, VINE, X } from './plan';
 import { glass, press, together } from './envelope';
@@ -15,7 +15,7 @@ import { Shape } from '../../world/build/shape';
 
 const { hypot, floor, min, max, sin } = Math;
 /** x, y, z, turn, size and colour. */
-type Spot = [number, number, number, number, number, number?];
+export type Spot = [number, number, number, number, number, number?];
 
 const one = (f: (p: Plant) => void) => new Ahead(function* () { const p = new Plant(); f(p); yield; return p.done(); });
 /** Plants that are set out many times. */
@@ -23,6 +23,7 @@ export const KINDS = {
   fern: one((p) => fernClump(p)), aroid: one(aroid), cane: one(cane), bromeliad: one(bromeliad), cycad: one((p) => cycad(p)), orchid: one(orchid), basket: one(basket),
   tulips: one(tulips), mum: one(mum), poinsettia: one(poinsettia), cushion: one((p) => cushion(p)), row: one(row), mound: one(mound),
   purple: one(purple), aechmea: one(aechmea), air: one(air), vine: one(vine), nest: one(nest), croton: one(croton), strap: one(strap),
+  bush: one((p) => bush(p)), pad: one((p) => bush(p, L.LACE, 0.26, 0xc9d2cb)), silver: one(silver), salvia: one(salvia), plume: one((p) => plume(p)), straw: one((p) => plume(p, true)), agave: one(agave), canna: one(redCanna), kale: one(kale),
   boulder: new Ahead(function* () { const S = new Shape(); boulder(S, 4, G.BANK); yield; return kept(S); }),
 };
 /** Trees that stand only once: the palms and the old fig, and the tree ferns of the shaded room. */
@@ -60,7 +61,7 @@ function edges(b: { ring: [number, number][]; edge: string }, x: number, z: numb
   return [d, p];
 }
 /** Points in a loose honeycomb inside a bed. */
-function* grid(b: { ring: [number, number][]; edge: string }, step: number, loose: number, r: () => number): Generator<[number, number, number, number]> {
+export function* grid(b: { ring: [number, number][]; edge: string }, step: number, loose: number, r: () => number): Generator<[number, number, number, number]> {
   const R = flat(b.ring), xs = b.ring.map((p) => p[0]), zs = b.ring.map((p) => p[1]), z1 = max(...zs);
   for (let j = 0, z = min(...zs); z < z1; j++, z += step * 0.866) for (let x = min(...xs) + (j % 2) * step * 0.5; x < max(...xs); x += step) { const a = x + (r() - 0.5) * loose, c = z + (r() - 0.5) * loose; if (inRing(R, a, c)) { const [d, p] = edges(b, a, c); yield [a, c, d, p]; } }
 }
@@ -92,14 +93,15 @@ function fit(kind: keyof typeof KINDS, spot: Spot): Spot | null {
 }
 const fitted = (kind: keyof typeof KINDS, l: Spot[]) => l.flatMap((q) => { const r = fit(kind, q); return r ? [r] : []; });
 /** Plants of several kinds melted into one shape, for those that stand only here and there. */
-type Mixed = [keyof typeof KINDS, Spot][];
-function bake(list: Mixed): THREE.BufferGeometry {
+export type Mixed = [keyof typeof KINDS, Spot][];
+export function bake(list: Mixed): THREE.BufferGeometry {
   const G = list.map(([k]) => KINDS[k].get()), n = G.reduce((s, g) => s + g.getAttribute('position').count, 0), m = G.reduce((s, g) => s + g.index!.count, 0), pos = new Float32Array(n * 3), nrm = new Int8Array(n * 4), col = new Uint8Array(n * 4), uv = new Float32Array(n * 2), idx = new Uint32Array(m);
   let v = 0, e = 0;
-  list.forEach(([, [x, y, z, t, s]], i) => {
+  list.forEach(([, [x, y, z, t, s, hue]], i) => {
     const g = G[i], P = g.getAttribute('position').array, N = g.getAttribute('normal').array, I = g.index!.array, c = Math.cos(t), q = sin(t), k = g.getAttribute('position').count;
     for (let j = 0; j < k; j++) { const a = P[j * 3], d = P[j * 3 + 2], o = v + j; pos[o * 3] = x + (a * c + d * q) * s; pos[o * 3 + 1] = y + P[j * 3 + 1] * s; pos[o * 3 + 2] = z + (d * c - a * q) * s; const u = N[j * 4], w = N[j * 4 + 2]; nrm[o * 4] = u * c + w * q; nrm[o * 4 + 1] = N[j * 4 + 1]; nrm[o * 4 + 2] = w * c - u * q; }
     col.set(g.getAttribute('pcol').array as Uint8Array, v * 4); uv.set(g.getAttribute('leaf').array as Float32Array, v * 2);
+    if (hue !== undefined) for (let j = v * 4; j < (v + k) * 4; j += 4) if (col[j + 3] === L.BUSH) { col[j] = hue >> 16; col[j + 1] = (hue >> 8) & 255; col[j + 2] = hue & 255; }
     for (let j = 0; j < I.length; j++) idx[e + j] = I[j] + v;
     v += k; e += I.length;
   });

@@ -19,6 +19,8 @@ export const L = {
   /** Sheet of small flowers in the colour of its corners; coordinates in metres. */ CARPET: 12,
   /** Upright card with a tulip per unit along, 0 to 1 up. */ ROW: 13,
   /** Slats of a wooden basket; first coordinate counts them. */ SLAT: 14,
+  /** Bush covered in small flowers of its own colour; coordinates in metres. */ BUSH: 15,
+  /** Cushion of finely cut leaves, in its own colour. */ LACE: 16,
 } as const;
 
 const leaf = (light: { value: THREE.Vector4 } | null) => lambert({
@@ -38,6 +40,7 @@ const leaf = (light: { value: THREE.Vector4 } | null) => lambert({
     vec2 q = vL.xy;
     float px = max(max(W.x, W.y), 1e-4), y = abs(q.y), thin = 1.0 - smoothstep(0.25, 0.7, W.x);
     if (k == 0) { c *= 0.70 + 0.3 * vnoise(vec2(q.x * 0.7, q.y * 3.0)) + 0.16 * thin * step(0.72, fract(q.x)); }
+    else if (k == 16) { float a = vnoise(q * 21.0), b = vnoise(q * 47.0 + 3.0); c *= mix(0.86, 0.34 + 0.75 * smoothstep(0.28, 0.72, a) + 0.25 * b, 1.0 - smoothstep(0.02, 0.09, px)); }
     else if (k == 14) { c *= (0.8 + 0.4 * h21(vec2(floor(q.x), floor(q.y * 6.0)))) * (fract(q.x) > 0.62 ? mix(1.0, 0.22, thin) : 1.0) * mix(0.8, 1.0, thin); }
     else if (k == 1) { // leaflets swept towards the tip, shorter and thinner outwards
       float f = fract(q.x - y * 0.9), gap = mix(0.90, 0.30, y * y);
@@ -68,8 +71,8 @@ const leaf = (light: { value: THREE.Vector4 } | null) => lambert({
       bool cup = abs(u) < cw, green = t < 0.7 && (abs(u) < 0.035 + 0.5 * px || abs(abs(u) - 0.30 * t) < 0.11 * (1.0 - smoothstep(0.1, 0.68, t)));
       if (!cup && !green) discard;
       c = cup ? tint * (0.62 + 0.55 * (t - 0.6) * 2.4) * (0.88 + 0.12 * step(0.0, sin(u * 42.0))) : c * (0.5 + 0.7 * t);
-    } else if (k == 6) { // many flower heads over green
-      float full = 0.80;
+    } else if (k == 6 || k == 15) { // many flower heads over green
+      float full = 0.80; if (k == 15) { full = 0.92; tint *= c; c = vec3(0.045, 0.125, 0.03); }
       vec2 g = q / 0.085, i = floor(g), f = fract(g) - 0.5, o = (vec2(h21(i), h21(i + 9.0)) - 0.5) * 0.35;
       float r = length(f - o), a = atan(f.y - o.y, f.x - o.x), h = h21(i + 3.0), pet = 0.42 + 0.08 * cos(a * 5.0 + h * 6.0), on = step(h, full) * (1.0 - smoothstep(pet, pet + px * 9.0, r));
       vec3 fl = tint * (0.74 + 0.4 * h21(i + 5.0)) * (0.7 + 0.8 * min(r * 2.4, 0.6));

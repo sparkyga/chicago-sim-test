@@ -205,3 +205,23 @@ export function canna(p: Plant, x: number, y: number, z: number, h: number, seed
 }
 /** Red dogwood twigs stuck into a tub for the winter. */
 export function twigs(p: Plant, x: number, y: number, z: number, h: number, seed: number) { const r = dice(seed * 53 + 3); for (let i = 0; i < 26; i++) { const a = i * 2.4, d = 0.04 + r() * 0.12, u = 0.25 + r() * 0.35, e: V3 = [x + cos(a) * (d + u * 0.7), y + h * (0.6 + r() * 0.4), z + sin(a) * (d + u * 0.7)]; p.strip([x + cos(a) * d, y, z + sin(a) * d], e, 0.008, [0xa03a34, 0x8a2f30, 0xb4483c][i % 3], 0.06); p.strip([(x + e[0]) / 2, (y + e[1]) / 2, (z + e[2]) / 2], [e[0] + (r() - 0.5) * 0.3, e[1] - 0.1, e[2] + (r() - 0.5) * 0.3], 0.005, 0xa03a34, 0.02); } }
+
+// ---- the beds in the park ----
+/** Low bush in flower; it takes its colour from where it is set. With `code` LACE it is a cushion of cut leaves instead. */
+export const bush = (p: Plant, code: number = L.BUSH, h = 0.34, hue = 0xffffff) => { const N = 7, R = 2, r0 = dice(code * 7 + 3), ring: number[][] = []; for (let i = 0; i <= R; i++) { const f = (i / R) * (PI / 2) * 0.96, r = cos(f) * 0.5, y = sin(f) * h; ring.push(Array.from({ length: N }, (_, j) => { const a = (j / N) * TAU + i * 0.4, k = 0.9 + 0.24 * r0(), e = i === R ? 0 : (r0() - 0.4) * 0.05; return p.v([cos(a) * r * k, y - 0.03 + e, sin(a) * r * k], [cos(a) * r * 2, y * 1.6 + 0.3, sin(a) * r * 2], hue, code, cos(a) * (0.62 - i * 0.24), sin(a) * (0.62 - i * 0.24)); })); } for (let i = 1; i <= R; i++) for (let j = 0; j < N; j++) { const k = (j + 1) % N; p.tri(ring[i - 1][j], ring[i][j], ring[i][k]); p.tri(ring[i - 1][j], ring[i][k], ring[i - 1][k]); } };
+/** Dusty miller: a low cushion of silver leaves with a few that stand up. */
+export const silver = (p: Plant) => { const r = dice(211); bush(p, L.LACE, 0.26, 0xc9d2cb); for (let i = 0; i < 6; i++) p.frond([cos(i * 2.4) * 0.12, 0.13, sin(i * 2.4) * 0.12], i * 2.4 + r() * 0.3, 0.9, 0.17 + r() * 0.06, 0.4, 0.05, 1, [0xd3dbd4, 0xbcc8c0][i % 2], L.PLAIN, { cuts: 0, fold: 0.25, base: 0.5, tip: 0.2 }); };
+/** Salvia: a tuft of fine upright violet spikes. */
+export const salvia = (p: Plant) => {
+  const r = dice(223), spike = (a: V3, b: V3, w: number, h: number) => { for (const [u, v] of [[w, 0], [0, w]]) { const n = [v, 0.5, u], q = [p.v([a[0] - u, a[1], a[2] - v], n, h, L.PLAIN), p.v([a[0] + u, a[1], a[2] + v], n, h, L.PLAIN), p.v(b, n, h, L.PLAIN)]; p.tri(q[0], q[1], q[2]); } };
+  for (let i = 0; i < 17; i++) { const a = i * 2.4, d = 0.03 + 0.048 * Math.sqrt(i), x = cos(a) * d, z = sin(a) * d, h = 0.34 + r() * 0.26, m: V3 = [x * 1.25, h * 0.45, z * 1.25]; spike([x, 0, z], [m[0], m[1] + 0.08, m[2]], 0.016, 0x5f8a4a); spike(m, [x * 1.55, h, z * 1.55], 0.021, [0x6a55b8, 0x8669cc, 0x5546a6, 0x9a7fd2][i % 4]); }
+  for (let i = 0; i < 5; i++) p.frond([0, 0.03, 0], i * 1.26, 0.6, 0.26, 0.3, 0.06, 1, 0x55803f, L.BLADE, { cuts: 0, base: 0.4 });
+};
+/** Purple fountain grass: a dome of arching blades with tan tails that nod over them. `straw` is what is left of it in the fall. */
+export const plume = (p: Plant, straw = false) => { const r = dice(227), G = straw ? [0xb08a55, 0xc29a60, 0x9a744a] : [0x7a4a48, 0x8f5f4c, 0x6d7a45]; for (let i = 0; i < 15; i++) p.frond([cos(i * 2.4) * 0.07, 0, sin(i * 2.4) * 0.07], i * 2.4 + r() * 0.4, mix(0.65, 1.4, i / 15), 0.8 + r() * 0.3, 0.7, 0.03, 2, G[i % 3], L.PLAIN, { cuts: 0, fold: 0.1, base: 0.9, tip: 0.1 }); for (let i = 0; i < 12; i++) { const a = i * 2.4 + 0.5, u = 0.14 + 0.03 * i + r() * 0.1, h = 0.62 + r() * 0.26, q: V3 = [cos(a) * u, h, sin(a) * u], w = [-sin(a) * 0.007, cos(a) * 0.007], n = [cos(a), 0.6, sin(a)], S = [p.v([-w[0], 0.1, -w[1]], n, 0xa98f62, L.PLAIN), p.v([w[0], 0.1, w[1]], n, 0xa98f62, L.PLAIN), p.v(q, n, 0xc2a676, L.PLAIN)]; p.tri(S[0], S[1], S[2]); p.frond([q[0] * 0.92, h - 0.05, q[2] * 0.92], a, 1.0, 0.36, 0.95, 0.034, 3, [0xdcbd8c, 0xc9a273, 0xe6cda2][i % 3], L.PLAIN, { cuts: 0, fold: 0.35, base: 0.75, round: 0.5, tip: 0.1 }); } };
+/** Agave: a big rosette of stiff, pointed blades. */
+export const agave = (p: Plant) => { for (let i = 0; i < 24; i++) p.frond([0, 0.04, 0], i * 2.4, mix(0.12, 1.42, i / 24), 0.86 - 0.012 * i, 0.12, 0.055, 1, [0x7fa294, 0x93b3a2, 0x6b9082][i % 3], L.PLAIN, { cuts: 0, fold: -0.45, base: 1, round: 0.5, tip: 0.02 }); };
+/** Canna for the beds: dark red leaves, red flowers. */
+export const redCanna = (p: Plant) => canna(p, 0, 0, 0, 1, 7, 1, 3);
+/** Ornamental cabbage of the fall. */
+export const kale = (p: Plant) => { for (let i = 0; i < 11; i++) p.frond([0, 0.05, 0], i * 2.4, mix(0.2, 1.3, i / 11), 0.17, 0.1, 0.085, 1, i > 4 ? [0xb48ab0, 0xd9c3d2, 0x9a6f9e][i % 3] : 0x6f8f6a, L.PLAIN, { cuts: 0, fold: -0.3, base: 0.6, tip: 0.6 }); };
