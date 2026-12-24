@@ -120,7 +120,7 @@ if (!only) {
   // The very first picture may show anybody doing anything: any way of walking, any direction, any speed, on the ground, rising, falling. After a third of a second whoever is in the air lands.
   { let n = 0; const bad = [];
     for (const style of Object.keys(STYLES)) for (const v of [0, 0.2, 0.5, 1.35, 3.6, 9]) for (let a = 0; a < 8; a++) for (const vy of [null, 6, -6]) for (const given of [false, true]) {
-      const m = new Mover(3), g = m.go; g.style = style; g.vx = v * Math.sin((a * Math.PI) / 4); g.vz = -v * Math.cos((a * Math.PI) / 4); g.ground = vy === null; g.vy = vy ?? 0; n++;
+      const m = new Mover(1 + (n % 8)), g = m.go; g.style = style; g.vx = v * Math.sin((a * Math.PI) / 4); g.vz = -v * Math.cos((a * Math.PI) / 4); g.ground = vy === null; g.vy = vy ?? 0; n++;
       try { if (given) { const b = new Body(); b.solve(); m.adopt(b); } for (let i = 0; i < 30; i++) { if (i === 20) { g.ground = true; g.vy = 0; } m.update(1 / 60); if (![...m.body.q, ...m.body.hips].every(Number.isFinite)) throw new Error('not a number'); g.x += g.vx / 60; g.z += g.vz / 60; } } catch (e) { bad.push(`${style} ${v} m/s to ${a * 45} degrees: ${e.message}`); }
     }
     ok(!bad.length, `${n} ways to begin${bad.length ? `, ${bad.length} fail: ${bad.slice(0, 3).join('; ')}` : ' all work'}`); }
@@ -161,8 +161,6 @@ if (!only) {
   for (let i = 0; i < 60; i++) m.update(1 / 60);
   const f = at(m.body, 'head', 1, 0), yaw = Math.atan2(-(f[2] - m.body.p[B.head * 3 + 2]), f[0] - m.body.p[B.head * 3]);
   ok(yaw > 0.7 && yaw < 1.3, `looks to the left when asked to (${(yaw * D).toFixed(0)} of 69 degrees)`);
-  // Somebody may be on the way already in the very first frame, in any direction.
-  { const bad = []; for (let i = 0; i < 8; i++) for (const v of [0.4, 1.3, 5]) { const M = new Mover(i + 1), a = i * 0.785; M.go.vx = Math.cos(a) * v; M.go.vz = Math.sin(a) * v; try { for (let k = 0; k < 30; k++) M.update(1 / 60); if (!M.body.p.every(Number.isFinite)) bad.push(`${(a * D).toFixed(0)}° at ${v}`); } catch (e) { bad.push(`${(a * D).toFixed(0)}° at ${v}: ${e.message.slice(0, 60)}`); } } ok(!bad.length, `the first frame may be a step in any direction${bad.length ? `: ${bad.join('; ')}` : ''}`); }
   // Sixty of them, as a crowd near the player.
   const all = Array.from({ length: 60 }, (_, i) => new Walker(() => ({ f: 0.9 + (i % 10) * 0.35 }), { seed: i + 1 }));
   for (const w of all) for (let i = 0; i < 90; i++) w.step(1 / 60);
