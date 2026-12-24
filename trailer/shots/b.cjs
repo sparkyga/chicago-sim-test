@@ -120,8 +120,8 @@ module.exports = [
   // Under the tracks at Webster Avenue, with a train on them.
   { ...hands, id: '405-cab', date: day('09:40'), save: { xp, camera: third },
     async setup() {
-      await R.go(-262, -194.5, -Math.PI / 2); await this.luck(45); this.line = [[-310, -194.4], [40, -194.4]]; this.v = this.mount('cab', -284, -194.4, -Math.PI / 2, 14); await this.warm(1.6, () => this.go()); R.keys();
-      const T = sim.game.trains, l = T.lines[1], s = l.nearest(-229, -196).s; let t = 0; while (l.pos(t) < s + 20) t += 0.05; T.fleet.clock = l.phase + 200 * T.HEADWAY + t; this.y = this.v.y;
+      await R.go(-262, -194.5, -Math.PI / 2); await this.luck(45); this.line = [[-310, -194.4], [40, -194.4]]; this.v = this.mount('cab', -291, -194.4, -Math.PI / 2, 14); await this.warm(1.6, () => this.go()); R.keys();
+      const T = sim.game.trains, l = T.lines[1], s = l.nearest(-229, -196).s; let t = 0; while (l.pos(t) < s + 20) t += 0.05; T.fleet.clock = l.phase + 200 * T.HEADWAY + t - 0.4; this.y = this.v.y;
     },
     go() { this.clear(-310, -120, -199.4, -190); this.stick(0.6, this.follow(this.v, this.line, 12)); },
     frame(t) { if (!t) this.camera(0); this.go(); R.keys(...(t > 0.2 ? ['ShiftLeft'] : [])); this.note = [this.v.x, this.v.speed]; },
@@ -163,12 +163,12 @@ module.exports = [
     async setup() {
       const T = sim.game.trains, [m, l] = T.lines; await R.go(1000, 1072, 0); await this.luck(49);
       const when = (l, x, z, a) => { const s = l.nearest(x, z).s; let t = 0; while (l.pos(t) < s + a) t += 0.03; return t; };
-      T.fleet.clock = this.c0 = l.phase + 200 * T.HEADWAY + when(l, 1020, 1078, 0); m.phase = this.c0 - 1.3 - 200 * T.HEADWAY - when(m, 1046, 1096, 0); this.l = l; T.fleet.update(0); this.camera(0); await R.ready(); await this.warm(1);
+      T.fleet.clock = this.c0 = l.phase + 201 * T.HEADWAY + when(l, 1050, 1126, 7.5); m.phase = this.c0 - 1.6 - 200 * T.HEADWAY - when(m, 1053, 1126, 0); this.l = l; T.fleet.update(0); this.camera(0); await R.ready(); await this.warm(1);
       T.fleet.clock = this.c0;
     },
     camera(t) {
-      const T = sim.game.trains.fleet, tr = (this.tr ??= T.list.find((k) => k.line === this.l && k.run === 200)); if (!tr) return; const q = (this.q ??= {}), s = tr.s; tr.line.car(s + ((tr.cars - 1) / 2 - 1) * 14.95, q);
-      const at = (f, r, h) => [q.x + Math.cos(q.a) * f + Math.sin(q.a) * r, q.y + 1.1 + h + Math.sin(q.p) * f, q.z - Math.sin(q.a) * f + Math.cos(q.a) * r], [f, r, h, a, b, k] = this.way([[0, -2.6, 0.85, 1.5, 1.6, -1.6, 1.35], [2.33, -2.1, 0.5, 1.42, 2.2, -1.5, 1.4]], t); R.look(at(f, r, h), at(a, b, k), 64); this.note = [q.x, q.z, q.a, tr.v]; } },
+      const T = sim.game.trains.fleet, tr = (this.tr ??= T.list.find((k) => k.line === this.l && k.run === 201 /* a full one */)); if (!tr) return; const q = (this.q ??= {}), s = tr.s; tr.line.car(s + ((tr.cars - 1) / 2 - 3) * 14.95, q);
+      const at = (f, r, h) => [q.x + Math.cos(q.a) * f + Math.sin(q.a) * r, q.y + 1.1 + h + Math.sin(q.p) * f, q.z - Math.sin(q.a) * f + Math.cos(q.a) * r], [f, r, h, a, b, k] = this.way([[0, -2.4, 0.22, 1.6, 1.5, -1.5, 1.25], [2.33, -2.15, 0.0, 1.55, 1.9, -1.6, 1.3]], t); R.look(at(f, r, h), at(a, b, k), 64); this.note = [q.x, q.z, q.a, tr.v]; } },
 
   // From the paving over the sand into the lake, Oak Street Beach.
   { ...hands, id: '410-hover', date: day('18:20'), save: { xp: 5000, camera: third },
@@ -250,7 +250,7 @@ module.exports = [
 
   // Two rings between the towers of the Gold Coast.
   { ...hands, id: '706-towers', date: day('19:30'), save: { xp: 5000, camera: third },
-    async setup() { await R.go(2440, 1012, 1.5); await this.luck(44); await this.race('towers'); await this.until(12.1); this.shift(0.55); this.tidy(); },
+    async setup() { await R.go(2440, 1012, 1.5); await this.luck(44); await this.race('towers'); await this.until(12.1); this.shift(1.1, 12); this.tidy(); },
     frame() { this.wheel(); const r = this.r; this.note = [r.next, r.t, r.v.x, r.v.z, r.v.y]; } },
 
   // From a pylon: it comes, stands on its wing, and is gone.
