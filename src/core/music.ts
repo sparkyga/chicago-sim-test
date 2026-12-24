@@ -30,6 +30,8 @@ const GAPS: Record<Often, [number, number]> = { rare: [240, 600], often: [60, 30
 /** Nothing in the first minute or two. */
 const FIRST: Record<Often, [number, number]> = { rare: [120, 240], often: [70, 130], always: [3, 6] };
 const LAST = 8;
+/** Seconds to go on waiting when everything that fits is among the latest eight. Then the one from longest ago may come again, though never one of the last two. */
+const PATIENCE = 240;
 
 /** How well a song goes with a moment. 0 is not at all. Whatever a song does not name does not matter; whatever it names and is true makes it
  *  likelier, the more so the fewer things it names. `loose` forgives the wrong place. */
@@ -94,27 +96,30 @@ export class Jukebox {
     if (this.now) { if (wrong(this.now, at.doing)) this.cut(at.doing === 'race' ? 1.8 : 4, at.doing === 'race' ? 1.2 : 60); return; }
     if (at.doing === 'race') this.wait = Math.min(this.wait, 1.2);
     if (this.wait > 0) return;
-    const s = this.pick(at);
-    if (s) this.start(s, false); else this.wait = 30;
+    const s = this.pick(at, this.dry >= PATIENCE);
+    if (s) this.start(s, false); else { this.wait = 30; this.dry += 30; }
   }
   private tick = 0;
+  /** Seconds waited for a song that fits and was not heard lately. */
+  private dry = 0;
 
   private gap(at: Scene) { return this.often === 'always' ? this.span(GAPS.always) : this.span(GAPS[this.often], Math.max(at.hour.night ?? 0, at.hour.late ?? 0)); }
 
-  /** By chance, but the fitting ones more often. */
-  pick(at: Scene): Song | null {
+  /** By chance, but the fitting ones more often. `again`: rather one that was heard lately than nothing. */
+  pick(at: Scene, again = false): Song | null {
     const all = this.songs.filter((s) => this.has(s) || !s.disc), some = (loose: boolean, late: string[]) => all.map((s) => [s, late.includes(s.id) ? 0 : fit(s, at, this.played / 60, loose)] as const).filter(([, w]) => w > 0);
     let l = some(false, this.recent);
     if (!l.length) l = some(true, this.recent);
-    // Whoever wants music all the time, or is racing, gets the one that was longest ago.
-    if (!l.length && (at.doing === 'race' || this.often === 'always')) { l = some(true, []); const o = Math.min(...l.map(([s]) => this.recent.lastIndexOf(s.id))); l = l.filter(([s]) => this.recent.lastIndexOf(s.id) === o); }
+    // Whoever wants music all the time, or is racing, does not wait for it.
+    const now = at.doing === 'race' || this.often === 'always';
+    if (!l.length && (again || now)) { l = some(true, now ? [] : this.recent.slice(-2)); const o = Math.min(...l.map(([s]) => this.recent.lastIndexOf(s.id))); l = l.filter(([s]) => this.recent.lastIndexOf(s.id) === o); }
     let r = this.rnd() * l.reduce((n, [, w]) => n + w, 0);
     for (const [s, w] of l) if ((r -= w) <= 0) return s;
     return l.at(-1)?.[0] ?? null;
   }
 
   private start(s: Song, chosen: boolean) {
-    this.now = s; this.chosen = chosen; this.told = false; this.tick = 0;
+    this.now = s; this.chosen = chosen; this.told = false; this.tick = this.dry = 0;
     this.recent = [...this.recent.filter((q) => q !== s.id), s.id].slice(-LAST);
     this.deck.play(s);
     this.onStart(s);

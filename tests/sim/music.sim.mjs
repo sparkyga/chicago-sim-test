@@ -44,6 +44,12 @@ t.ok(day.gaps.slice(1).every((s) => s >= 55 && s < 520) && day.share > 0.35 && d
 const night = day.starts.slice(day.starts.length / 2);
 t.ok(!day.starts.some((s) => /^(race|disc|rain|snow|late)/.test(s)) && day.starts.slice(0, 5).every((s) => !/night/.test(s)) && night.some((s) => /night/.test(s)), 'no races, no rain, no records that were not found, night songs at night');
 t.ok(day.starts.filter((s) => s === 'odd').length < day.starts.filter((s) => s === 'any1').length, 'a rare one is rare');
+{ // Two hours at a place where only three songs fit: never silent for good, never one of the last two.
+  const own = [song('n1', { hour: { night: 1 } }), song('n2', { hour: { night: 1 } }), song('n3', { hour: { night: 1 } }), song('d1', { hour: { day: 1 } })], f = new Fake(), B = new Jukebox(own, f, () => true, dice(5)), l = []; let quiet = 0, most = 0;
+  B.onStart = (s) => l.push(s.id);
+  for (let i = 0; i < 4 * 7200; i++) { f.tick(0.25); B.update(0.25, () => at({ hour: { night: 1 } })); if (B.now) quiet = 0; else most = Math.max(most, quiet += 0.25); }
+  t.ok(l.length > 9 && near(l, 2) && !l.includes('d1') && most < 780, `where only three songs fit they come round after a longer silence (${l.length} in two hours, ${Math.round(most)} s quiet at most)`);
+}
 const few = play(24, roam, { set: { often: 'rare' } }), much = play(6, roam, { set: { often: 'always' } });
 t.ok(few.share < day.share - 0.1 && much.share > 0.9, `now and then ${(few.share * 100).toFixed(0)} %, always ${(much.share * 100).toFixed(0)} %`);
 t.ok(play(3, roam, { set: { on: false } }).starts.length === 0, 'off is off');
@@ -77,6 +83,6 @@ t.ok(M.found(SONGS[0].id) && G.pages.get('music').count() === `1 of ${SONGS.leng
 t.ok(!M.unlock(SONGS[0].id) && !M.unlock('nothing') && M.unlock(SONGS[1].id) && M.box.now.id === SONGS[1].id, 'a record can be found once, and plays');
 const desk = { again() {}, show() {}, close() {}, toggle: () => null, slide: () => null, pick: () => null, line: () => null }; G.pages.get('music').build(desk); G.options.get('music').build(desk);
 G.settings.music = false; G.applySettings(); M.box.stop(M.scene()); s.run(200, null, 0.5); t.ok(!M.box.now, 'no music when it is switched off'); G.settings.music = true; G.applySettings();
-// A real walk with the songs there are now: nothing breaks and something plays.
-{ let n = 0; const was = M.box.onStart; M.box.onStart = (q) => { n++; was(q); }; for (let i = 0; i < 2400; i++) { f.tick(1); M.box.update(1, () => M.scene()); } t.ok(n > 0, `${n} of the ${SONGS.length} real songs in 40 minutes beside Wrigley Field`); }
+// A real walk with the songs there are now, none heard yet: nothing breaks and something plays.
+{ let n = 0; M.box.recent = []; const was = M.box.onStart; M.box.onStart = (q) => { n++; was(q); }; for (let i = 0; i < 2400; i++) { f.tick(1); M.box.update(1, () => M.scene()); } t.ok(n > 0, `${n} of the ${SONGS.length} real songs in 40 minutes beside Wrigley Field`); }
 t.done();
