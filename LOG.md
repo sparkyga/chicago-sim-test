@@ -328,6 +328,8 @@ After version 2, 23 parts of the city were gone through with photographs, landma
 - 6,184 buildings have a page of their own in `src/world/book`. Several hundred carry something built by hand (`src/landmarks/hoods`): portals, towers, signs, fences, playgrounds, or stand there drawn whole. All other buildings follow the rules.
 - A page can rest on a photo, on a written description, or only on a year and a number of storeys. What it is says `what`; pages without a photo mostly have guessed colours.
 - Wood or brick: for 17,507 homes the records of the Cook County Assessor (2025) say it, `pipeline/homes.py`. Before, lots were drawn, and about one in three was wrong. Homes without a number on the map and condominiums are still by lot. Siding over wood is not known.
+- `flat` in a page only works together with `high`. 873 pages say `flat` without it and still show the roof of the survey, often a gable.
+- Of the pages of the last round, made from catalogs and photos in bulk, one in two to one in five was looked at in the game, and about 90 were corrected. The others can still hold such mistakes: a loud colour, a shop front too many, a new house on the outline of an old one.
 - The draw of colours, porches and bays stays with the rules wherever no page says otherwise.
 - Backs, and sides that no photo shows, are guessed nearly everywhere. Photos are from 1910 to 2026, so a shop or a coat of paint can be older or newer than its neighbor's.
 - Where two people had drawn the same house, the one who had the neighborhood was kept.
