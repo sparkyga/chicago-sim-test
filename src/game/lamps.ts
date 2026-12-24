@@ -15,7 +15,7 @@ export class Lamps {
   private speed = 0; private sleepy: [number, number] | null = null;
 
   /** Another colour for street lamps, their heads and their light: a byte for each of 832 by 832 points, row by row from the northwest, 0 as always, 1 white, 2 light blue, 3 red.
-   *  Four bytes for each point are the shares of white, light blue and red, for soft edges; the fourth is not used.
+   *  Four bytes for each point are the shares of white, light blue and red, for soft edges, and when blue and red come: see `clock`.
    *  `k` says how much of it shows. The same picture may come every frame with another `k`; a changed one has to be a new array. Null takes it away. */
   paint(tex: Uint8Array | null, k = 1) {
     if (tex && tex !== this.tex) {
@@ -37,6 +37,11 @@ export class Lamps {
   /** For whoever looks from high above: how much brighter painted lamps are, white, light blue and red, how many metres wider their points of light, and how much darker (0 to 1) all the others. */
   show(white: number, blue: number, red: number, wide: number, rest: number) { L.uShow.value.set(white, blue, red, wide); L.uPaintE.value.w = Math.min(1, Math.max(0, rest)); }
 
+  /** The colors come one after another: at so many seconds each point has its own as soon as its fourth byte, 25 to the second, has passed; until then it is white. Null: all of them are there. */
+  clock(t: number | null) { L.uPaintT.value.x = t === null ? -1 : Math.max(0, t); }
+  /** Painted lamps swell and sink in a gust that has come `at` metres along the direction x, z. Strength 0: none. */
+  gust(at: number, k: number, x = 0, z = 1) { L.uPaintT.value.y = at; L.uPaintT.value.z = Math.max(0, k); L.uPaintU.value.set(x, z); }
+
   /** From here a ring runs outward at so many metres a second. Behind it there is a light in every window. */
   wake(x: number, z: number, speed = 90) { L.uWake.value.set(x, z, 0.01, WOKEN); this.speed = speed; this.sleepy = null; this.touch(); }
   /** The lights go out again one by one within so many seconds, each when it likes, until as many are left as the hour wants. */
@@ -48,7 +53,7 @@ export class Lamps {
   dark(x: number, z: number, r: number, k = 1) { L.uDark.value.set(x, z, Math.max(0.01, r), Math.min(1, Math.max(0, k))); this.touch(); }
 
   /** Everything as always. */
-  off() { this.paint(null); this.from(null); this.show(0, 0, 0, 0, 0); L.uWake.value.set(0, 0, 0, 0); this.speed = 0; this.sleepy = null; this.dark(0, 0, 0, 0); }
+  off() { this.paint(null); this.from(null); this.show(0, 0, 0, 0, 0); this.clock(null); this.gust(0, 0); L.uWake.value.set(0, 0, 0, 0); this.speed = 0; this.sleepy = null; this.dark(0, 0, 0, 0); }
 
   update(dt: number) {
     const W = L.uWake.value;

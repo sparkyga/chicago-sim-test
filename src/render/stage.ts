@@ -82,7 +82,7 @@ export class Stage {
     this.air.apply(this.conditions, this.camera.position, this.still ? 0 : dt, this.still);
     this.camera.updateMatrixWorld();
     for (const f of this.before) f(this.camera, r);
-    this.sun.shadow.autoUpdate = this.sun.intensity > 0.03; // no light, no shadows to draw
+    this.sun.shadow.autoUpdate = this.sun.intensity > 0.03 && height < 1700; // no light, no shadows to draw, nor from where they do not reach the ground
     this.renderer.render(this.scene, this.camera);
   }
 }

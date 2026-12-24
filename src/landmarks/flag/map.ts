@@ -2,20 +2,24 @@ import { POINTS } from '../../game/lamps';
 import { C } from '../../world/classes';
 import type { World } from '../../world/world';
 
-/** The four roofs with a star: middle, the angle of nothing in particular, and what stands on the switch box. All in one line, 1.4 km apart, halfway between river and lake. */
-export const STARS = [
-  { x: -766, z: -1917, corner: 'Nelson and Racine' },
-  { x: -121, z: -626, corner: 'Fullerton and Fremont' },
-  { x: 611, z: 641, corner: 'Menomonee and Mohawk' },
-  { x: 1318, z: 1875, corner: 'Elm and Wells' },
-  { x: -1547, z: -3219, corner: 'Ashland and Waveland' },
-] as const;
+export interface Star { x: number; z: number; corner: string; plate: readonly string[] }
+/** The four roofs with a star, all in one line, 1.4 km apart, halfway between river and lake, and what stands on each switch box. The fifth is the empty one. */
+export const STARS: readonly Star[] = [
+  { x: -766, z: -1917, corner: 'Nelson and Racine', plate: ['1812.', 'THE FORT.', 'BURNED DOWN.'] },
+  { x: -121, z: -626, corner: 'Fullerton and Fremont', plate: ['1871.', 'THE FIRE.', 'BURNED DOWN.'] },
+  { x: 611, z: 641, corner: 'Menomonee and Mohawk', plate: ['1893.', 'THE FAIR.', 'BURNED DOWN.'] },
+  { x: 1318, z: 1875, corner: 'Elm and Wells', plate: ['1933.', 'THE OTHER FAIR.', 'MADE MONEY.'] },
+  { x: -1547, z: -3219, corner: 'Ashland and Waveland', plate: ['NUMBER FIVE.', 'TO BE', 'ANNOUNCED.'] },
+];
 /** The row from the first to the fourth, and across it toward the lake. */
 const L = Math.hypot(STARS[3].x - STARS[0].x, STARS[3].z - STARS[0].z);
 export const U = [(STARS[3].x - STARS[0].x) / L, (STARS[3].z - STARS[0].z) / L] as const, V = [U[1], -U[0]] as const;
 
 /** Radius of a star of lamps, how far from the river the lamps are blue, how far from the shore the lake is, and the ball that rolls along the shore: where it does not fit in there are no bays. */
 export const R = 430;
+/** Seconds on the clock of the lamps (`g.lamps.clock`): the river from Goose Island up to Belmont, the lake back down along the shore, and all stars at once. */
+export const RIVER_AT = [0.4, 3.4] as const, LAKE_AT = [3.0, 6.2] as const, RED_AT = 7;
+const byte = (t: number) => Math.round(Math.min(10, Math.max(0, t)) * 25);
 const RIVER = 95, LAKE = 340, BALL = 900, P30 = Math.PI / 6;
 
 /** Inside a star with six points around (0, 0), one of them toward the lake? */
@@ -39,7 +43,7 @@ function line(f: Float32Array, n: number, d: Float32Array, v: Int32Array, z: Flo
 /** Distance in points to the nearest 0 of `g`, in place. */
 function* distance(g: Float32Array, n: number) {
   const f = new Float32Array(n), d = new Float32Array(n), v = new Int32Array(n), z = new Float32Array(n + 1);
-  for (let i = 0; i < n; i++) { for (let j = 0; j < n; j++) f[j] = g[j * n + i]; line(f, n, d, v, z); for (let j = 0; j < n; j++) g[j * n + i] = d[j]; if (i % 8 === 7) yield; }
+  for (let i = 0; i < n; i++) { for (let j = 0; j < n; j++) f[j] = g[j * n + i]; line(f, n, d, v, z); for (let j = 0; j < n; j++) g[j * n + i] = d[j]; if (i % 4 === 3) yield; }
   for (let j = 0; j < n; j++) { f.set(g.subarray(j * n, j * n + n)); line(f, n, d, v, z); for (let i = 0; i < n; i++) g[j * n + i] = Math.sqrt(d[i]); if (j % 8 === 7) yield; }
 }
 
@@ -57,28 +61,27 @@ export function* flagMap(w: World, stars: readonly { x: number; z: number }[]): 
   const wet = new Float32Array(n * n), dry = new Float32Array(n * n);
   for (let j = 0; j < n; j++) {
     for (let i = 0; i < n; i++) { const c = at(M.x0 + (i + 0.5) * m, M.z0 + (j + 0.5) * m), q = j * n + i; wet[q] = c === C.RIVER ? 0 : far; dry[q] = c === C.LAKE || c === C.NONE ? far : 1; }
-    if (j % 16 === 15) yield;
+    if (j % 8 === 7) yield;
   }
   // Only the mainland counts, not the breakwaters.
   const todo = [Math.floor((STARS[0].z - M.z0) / m) * n + Math.floor((STARS[0].x - M.x0) / m)]; dry[todo[0]] = 0;
   for (let k = 0; todo.length; k++) {
     const q = todo.pop()!, i = q % n;
     for (const o of [i > 0 ? q - 1 : q, i < n - 1 ? q + 1 : q, q - n, q + n]) if (dry[o] === 1) { dry[o] = 0; todo.push(o); }
-    if (k % 20000 === 19999) yield;
+    if (k % 6000 === 5999) yield;
   }
   const lake = new Uint8Array(n * n), open = new Float32Array(n * n);
-  for (let q = 0; q < n * n; q++) { lake[q] = dry[q] === far ? 1 : 0; if (dry[q]) dry[q] = far; }
-  yield;
+  for (let j = 0; j < n; j++) { for (let q = j * n; q < j * n + n; q++) { lake[q] = dry[q] === far ? 1 : 0; if (dry[q]) dry[q] = far; } if (j % 64 === 63) yield; }
   yield* distance(wet, n); yield* distance(dry, n);
-  for (let q = 0; q < n * n; q++) open[q] = dry[q] * m >= BALL ? 0 : far;
+  for (let j = 0; j < n; j++) { for (let q = j * n; q < j * n + n; q++) open[q] = dry[q] * m >= BALL ? 0 : far; if (j % 64 === 63) yield; }
   yield* distance(open, n);
   for (let j = 0; j < n; j++) {
     const z = M.z0 + (j + 0.5) * m;
     for (let i = 0; i < n; i++) {
-      const q = j * n + i, x = M.x0 + (i + 0.5) * m, k = 255 * inside(x, z);
-      if (lake[q]) { out[q * 4 + 1] = k * soft(BALL - LAKE, BALL - LAKE + 80, open[q] * m); continue; }
+      const q = j * n + i, x = M.x0 + (i + 0.5) * m, k = 255 * inside(x, z), north = Math.min(1, Math.max(0, (2300 - z) / 6200));
+      if (lake[q]) { out[q * 4 + 3] = byte(LAKE_AT[1] + (LAKE_AT[0] - LAKE_AT[1]) * north); out[q * 4 + 1] = k * soft(BALL - LAKE, BALL - LAKE + 80, open[q] * m); continue; }
       const blue = soft(RIVER, RIVER - 30, wet[q] * m);
-      out[q * 4] = k * (1 - blue); out[q * 4 + 1] = k * blue;
+      out[q * 4] = k * (1 - blue); out[q * 4 + 1] = k * blue; out[q * 4 + 3] = byte(RIVER_AT[0] + (RIVER_AT[1] - RIVER_AT[0]) * north);
     }
     if (j % 8 === 7) yield;
   }
@@ -87,7 +90,7 @@ export function* flagMap(w: World, stars: readonly { x: number; z: number }[]): 
     const a = (v: number, o: number) => Math.floor((v - o) / m);
     for (let j = a(s.z - R, M.z0); j <= a(s.z + R, M.z0); j++) for (let i = a(s.x - R, M.x0); i <= a(s.x + R, M.x0); i++) {
       let k = 0; for (const p of [0.25, 0.75]) for (const o of [0.25, 0.75]) if (inStar(M.x0 + (i + p) * m - s.x, M.z0 + (j + o) * m - s.z)) k += 0.25;
-      if (k > 0) { const q = (j * n + i) * 4; out[q] *= 1 - k; out[q + 1] *= 1 - k; out[q + 2] = 255 * k; }
+      if (k > 0) { const q = (j * n + i) * 4; out[q] *= 1 - k; out[q + 1] *= 1 - k; out[q + 2] = 255 * k; out[q + 3] = byte(RED_AT + 0.6 * Math.hypot(M.x0 + (i + 0.5) * m - s.x, M.z0 + (j + 0.5) * m - s.z) / R); }
     }
   }
   // Every so many metres one more, where the best ground is.

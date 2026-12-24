@@ -728,6 +728,13 @@ body:not(.is-touch) .w1360.aloft:not(:has(.ask:not([hidden]))) .mid { bottom: au
 
 /* ---- photo mode ---- */
 .hud.shooting > :not(.touch), .hud.shooting .topkeys { visibility: hidden !important; }
+/* The ride over the red stars: nothing but the way down, and one line. */
+.hud.adrift > :not(.br, .touch, .mapline), .hud.adrift .topkeys, .hud.adrift .stick { visibility: hidden !important; }
+.mapline { position: absolute; left: 0; right: 0; bottom: calc(5% + env(safe-area-inset-bottom)); padding: 0 24px; text-align: center; font: 700 clamp(30px, calc(4.2vw / var(--ui)), 58px)/1.05 var(--display); color: #fff; text-shadow: 0 0 3px #04101cd0, 0 2px 22px #04101c, 0 0 60px #04101c; animation: mapline .9s; transition: opacity .9s; }
+.mapline span { display: inline-block; }
+@media (orientation: portrait) { .mapline { bottom: auto; top: calc(9% + env(safe-area-inset-top)); } }
+.mapline.out { opacity: 0; }
+@keyframes mapline { from { opacity: 0; } }
 .photo { position: fixed; inset: 0; pointer-events: none; color: var(--paper); }
 .photo[hidden] { display: none; }
 .booth { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 36px); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 18px; background: #17252feb; border-radius: 8px; padding: 11px 14px 10px 17px; pointer-events: auto; user-select: none; -webkit-user-select: none; }

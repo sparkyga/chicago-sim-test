@@ -167,7 +167,7 @@ export class Booth {
     this.keys(I.padded && !I.touch);
     // Look. A long lens turns slower.
     const [mx, my] = I.look(), s = 0.0021 * g.settings.sensitivity * Math.min(1.2, Number(this.lens.value) / 72);
-    this.yaw -= mx * s; this.pitch = Math.max(-1.5, Math.min(1.5, this.pitch + (g.settings.invertY ? my : -my) * s));
+    this.yaw -= mx * s; this.pitch = Math.max(-Math.PI / 2, Math.min(1.5, this.pitch + (g.settings.invertY ? my : -my) * s));
     cam.rotation.set(this.pitch, this.yaw, 0);
     const wide = I.wheel * 0.0009 + ((I.held('KeyF') ? 1 : 0) - (I.held('KeyH') ? 1 : 0)) * dt * 0.9;
     if (wide) { const v = Math.max(16, Math.min(110, Number(this.lens.value) * Math.exp(wide))); this.lens.step = 'any'; this.lens.value = String(v); this.lens.step = '1'; this.angle(v); }

@@ -23,6 +23,8 @@ export interface Grown {
 export const PEN = 4096;
 /** Mark of a clearing without the walls and slabs that the map has in the banks beside streets. */
 export const BANKS = 16384;
+/** Mark of a clearing up on the roofs: chimneys, vents and coolers stay out of it. */
+export const ROOFS = 32768;
 
 /** Gardens and hedges of the whole map, read once. The file also says where on the world the first chunk begins. */
 let greens: Promise<Pack | null> | null = null;
@@ -46,7 +48,7 @@ export async function grow(p: Pack, j: NearJob, H: HeightGrid, ground: GroundGeo
   if (!map) return { cover: plan && buildCover(plan, trees, size, [], over, shops), drift: buildDrift(p, size, H, ground, [], swept), sprigs: null, yards: { geo: null, segs: new Float32Array(0) } };
   const x0 = map.m.x0 + Number(u) * size, z0 = map.m.z0 + Number(v) * size, G = greensOf(map.a, size, x0, z0);
   // Places that only leave out platforms or parked cars do not mind a garden. Lawn laid over bare earth is common ground: no yards, no fences.
-  const free = (j.clear ?? []).filter((c: Clearing) => c.what & ~20), laid = new Laid(ground, p.a.gi?.length ?? 0, H), yards = buildYards(p, plan, size, laid, trees, posts, steps, doors, free, G, x0, z0);
+  const free = (j.clear ?? []).filter((c: Clearing) => c.what & ~(20 | ROOFS)), laid = new Laid(ground, p.a.gi?.length ?? 0, H), yards = buildYards(p, plan, size, laid, trees, posts, steps, doors, free, G, x0, z0);
   const cover = plan && buildCover(plan, trees, size, yards.beds, over, shops), drift = buildDrift(p, size, H, ground, yards.walks, swept);
   return { cover, drift, sprigs: buildSprigs(p, plan, size, laid, cover, yards.walks, free, G, yards.sown, x0, z0), yards: { geo: yards.geo, segs: new Float32Array(yards.segs) } };
 }
