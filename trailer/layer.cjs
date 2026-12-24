@@ -42,7 +42,7 @@ const LAYER = (css) => {
       for (const k of S.keys) if (!four || !'WASD'.includes(k)) cap(k, row);
     }
     if (S.chapter && S.chapterName !== false) {
-      const a = S.chapterFrom ?? 0.1, b = Math.min(S.chapterTo ?? 1.9, end); if (t >= a && t <= b) { const e = div('chapter'); e.style.opacity = fades(a, b, 0.25, 0.25); e.style.transform = `translate(${px((1 - ease((t - a) / 0.35)) * -16)}, -50%)`; e.innerHTML = `<svg viewBox="0 0 24 24"><polygon points="${STAR}" fill="#e4002b"/></svg>`; e.append(S.chapter); }
+      const a = S.chapterFrom ?? 0.1, b = Math.min(S.chapterTo ?? 1.9, end); if (t >= a && t <= b) { const e = div('chapter'); e.style.opacity = fades(a, b, 0.25, 0.25); e.style.transform = `translate(${px((1 - ease((t - a) / 0.35)) * -16)}, -50%)`; if (S.chapterTop) e.style.top = S.chapterTop; e.innerHTML = `<svg viewBox="0 0 24 24"><polygon points="${STAR}" fill="#e4002b"/></svg>`; e.append(S.chapter); }
     }
     for (const c of [S.caption ?? []].flat()) {
       const a = c.from ?? (end <= 1.5 ? 0 : 0.2), b = c.to ?? end, quick = end <= 1.5; if (t < a || t > b) continue;
