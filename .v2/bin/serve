@@ -1,0 +1,13 @@
+#!/bin/bash
+# serve   Starts the game server on $URL if it is not running (no reload when files change; reload the page) and waits for it. `unserve` stops it.
+[ -n "$PORT" ] || { echo "first: . .v2/setup"; exit 2; }
+curl -s -m 5 -o /dev/null http://localhost:$PORT/ && { echo "running on $PORT"; exit 0; }
+R=$(git rev-parse --show-toplevel); cd $R
+cat > $OUT/serve.config.mjs <<X
+import { mergeConfig } from '$R/node_modules/vite/dist/node/index.js';
+import base from '$R/vite.config.ts';
+export default mergeConfig(base, { root: '$R', cacheDir: '$VITE_CACHE', server: { port: $PORT, strictPort: true, hmr: false } });
+X
+setsid nohup node node_modules/vite/bin/vite.js --config $OUT/serve.config.mjs > $OUT/serve.log 2>&1 < /dev/null &
+echo $! > $OUT/serve.pid
+for i in $(seq 1 60); do curl -s -m 5 -o /dev/null http://localhost:$PORT/ && { echo "running on $PORT"; exit 0; }; sleep 0.5; done; tail -5 $OUT/serve.log; exit 1
