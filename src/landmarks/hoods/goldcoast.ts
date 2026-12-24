@@ -1,5 +1,5 @@
 import type { Game } from '../../game/game';
-import { clear, quarter } from '../exteriors/kit';
+import { clear, group, quarter } from '../exteriors/kit';
 import * as A from './goldcoast-astor';
 import * as E from './goldcoast-astor2';
 import * as S from './goldcoast-state';
@@ -7,6 +7,10 @@ import * as T from './goldcoast-state2';
 import * as D from './goldcoast-dearborn';
 import * as W from './goldcoast-dearborn2';
 import * as R from './goldcoast-rows';
+import { astor1210 } from './goldcoast-astor1210';
+import * as Q from './goldcoast-places';
+import * as X from './goldcoast-astor3';
+import * as Y from './goldcoast-dearborn3';
 
 /** Gold Coast: what is added by hand to schools, churches, parks and houses, see world/book/goldcoast.ts for the walls themselves. */
 export function goldcoast(g: Game) {
@@ -34,6 +38,7 @@ export function goldcoast(g: Game) {
     ['gc-state1356', 1744, 1386, 230, T.state1356, T.state1364, T.state1350],
   ]);
   clear(g, 1620.3, 1236.7, 2, { trees: false, furniture: false, buildings: true }); // 1438 Dearborn, the same with its porch
+  for (const [x, z] of [[1742.9, 1271.7], [1740.5, 1259.5], [1744.5, 1389.5], [1660.8, 1092.4], [1660.5, 1118.5], [1669.7, 1466.7], [1669.7, 1483.7], [1627.8, 1101.8], [1640.5, 1691.5], [1846.5, 1583.5], [1868.5, 1670.5], [1864.5, 1532.5]]) clear(g, x, z, 0.8, { furniture: false }); // trees that stood in front steps
   g.world.clearing([[1671, 1649], [1678, 1649], [1678, 1671], [1671, 1671]], { furniture: false, cars: false }); // a fir that hid the row of three
   quarter(g, 'gc-dearborn', 1652, 1300, [
     ['gc-dearborn1527', 1662, 1100, 230, D.dearborn1527, D.dearborn1525, D.dearborn1523, D.dearborn1519, D.dearborn1517, D.dearborn1515],
@@ -45,6 +50,8 @@ export function goldcoast(g: Game) {
     ['gc-dearborn1245', 1676, 1652, 230, W.gormully, W.dearborn1239],
     ['gc-dearborn1524', 1626, 1112, 230, W.dearborn1524, W.dearborn1522, W.dearborn1518, W.dearborn1510, W.dearborn1504],
     ['gc-dearborn1442', 1631, 1240, 230, W.dearborn1442, W.dearborn1440, W.dearborn1438, W.dearborn1434, W.dearborn1430],
+    ['gc-dearborn1312', 1636, 1522, 230, Y.dearborn1312],
+    ['gc-dearborn1320', 1636, 1502, 230, Y.dearborn1320],
     ['gc-dearborn1358', 1635, 1404, 230, W.dearborn1350, W.dearborn1358],
     ['gc-threearts', 1632, 1554, 230, W.threeArts],
     ['gc-dearborn1240', 1640, 1682, 230, W.dearborn1240, W.dearborn1236, W.dearborn1234, W.dearborn1230, W.dearborn1224, W.dearborn1216],
@@ -56,6 +63,35 @@ export function goldcoast(g: Game) {
   ]);
   quarter(g, 'gc-rows2', 1910, 1985, [
     ['gc-bellevue', 1896, 2028, 230, R.bellevue24, R.bellevue28, R.bellevue32, R.bellevue34],
+    ['gc-fortnightly', 2068, 2025, 230, R.fortnightly],
+    ['gc-state1448', 1738, 1198, 230, Y.state1448],
+    ['gc-dearborn1117', 1676, 1946, 260, Y.dearborn1117],
+    ['gc-bellevue33', 1912, 2058, 260, Y.bellevue33],
+    ['gc-goethe20', 1832, 1565, 240, Y.goethe20],
+    ['gc-waller', 1650, 2106, 230, Y.waller],
     ['gc-cedar', 1945, 1940, 230, R.cedar30, R.cedar42],
+  ]);
+  group(g, 'gc-astor1210', 1904, 1758, 260, astor1210);
+  group(g, 'gc-drive1212', 2034, 1715, 900, Y.drive1212);
+  Q.places(g);
+  quarter(g, 'gc-places', 1760, 1650, [
+    ['gc-chrysostom', 1630, 1285, 240, Q.chrysostom],
+    ['gc-goudy', 1921, 1602, 190, Q.goudy],
+    ['gc-slit', 1696, 1187, 260, Q.slit],
+    ['gc-head2', 1801, 1281, 260, Q.heads[0]],
+    ['gc-head3', 1857, 1619, 260, Q.heads[1]],
+    ['gc-head4', 2069, 2005, 260, Q.heads[2]],
+    ['gc-head5', 1921, 2080, 260, Q.heads[3]],
+    ['gc-mariano', 1811, 2022, 190, Q.mariano],
+  ]);
+  clear(g, 1930.6, 1703.9, 2, { trees: false, furniture: false, buildings: true }); // 1221 Astor: lower in the survey than it is
+  quarter(g, 'gc-more', 1860, 1450, [
+    ['gc-astor1308', 1862, 1532, 230, X.astor1308],
+    ['gc-astor1416', 1847, 1303, 230, X.astor1416, X.astor1415],
+    ['gc-astor1518', 1842, 1094, 230, X.astor1518, X.astor1511],
+    ['gc-astor1223', 1919, 1698, 230, X.astor1223],
+    ['gc-scott52', 1912, 1655, 230, X.scott52],
+    ['gc-schiller10', 1778, 1332, 230, X.schiller10],
+    ['gc-fisher', 1778, 1746, 200, X.fisher],
   ]);
 }
