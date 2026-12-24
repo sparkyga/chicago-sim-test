@@ -68,6 +68,15 @@ export async function court(s, id, d = 4.2, deg = 0, { hoop = 0, style } = {}) {
   const x = h.x + Math.cos(a) * d, z = h.z + Math.sin(a) * d; stand(x, z, Math.atan2(x - h.x, z - h.z)); H.face = P.yaw; H.doll.was = ''; s.run(0.5);
   return { H, Y, c, h, stand, with: () => { const q = H.ball ?? b; orange.position.set(q.x, q.y, q.z); return [orange]; } };
 }
+/** One of the people who play at court `id` every day, a few steps away from the player. `get` waits for the moment, given who they are and what their body is doing. */
+const regular = (id, get, length = 2.4) => async (s) => {
+  await fresh(s, ...HOOPS[id]);
+  let K; for (const m of s.game.sites.live.get(`courts:${id}`).root.children) if (m.userData.corner) K = m.userData.corner;
+  const r = K.regular, c = r.court, P = s.player, [x, z] = c.world(c.l > 6 ? -6 : -c.l, c.w + 1.5); Object.assign(P, { x, z, y: s.world.floor(x, z, c.y(0, 0) + 1).y, vx: 0, vz: 0 }); P.yaw = Math.atan2(P.x - r.x, P.z - r.z);
+  s.run(1); s.run(40, () => get(r));
+  const q = s.game.locals.figure(r.local); if (!q) throw new Error(`nobody at ${id}`);
+  return { length, at: () => q, with: () => { orange.position.set(r.ball.x, r.ball.y, r.ball.z); return [s.game.locals.people.root, orange]; } };
+};
 /** Press Space at `from` and let go at the best moment of that kind of shot. */
 const shot = (id, d, deg, rise, o, length = 2.2, keep = []) => async (s) => { const c = await court(s, id, d, deg, o); keys(s, keep); if (keep.length) s.run(o.run ?? 0.35); return { length, with: c.with, each(t) { s.input.set('Space', t > 0.1 && t < 0.1 + rise); if (t > 0.3) keys(s, keep, false); } }; };
 export const SCENES = {
@@ -104,6 +113,12 @@ export const SCENES = {
   async cross(s) { const c = await court(s, 21, 11, 0); keys(s, ['KeyW']); s.run(0.9); return { length: 1.3, with: c.with, each(t, dt) { if (t > 0.1 && t < 0.6) s.player.yaw -= 3.4 * dt; } }; },
   async crates(s) { const c = await court(s, 35, 8, 0), { H } = c; s.tap('KeyE'); let K; for (const m of s.game.sites.live.get('courts:35').root.children) if (m.userData.corner) K = m.userData.corner; K.play(); s.run(4, () => K.crates.phase === 'hands'); return { length: 2.6, with: c.with, each() { s.input.set('Space', H.state === 'hands' || (H.state === 'load' && H.move.t < 0.69)); } }; },
   async cratesjog(s) { const c = await court(s, 35, 8, 0), { H } = c; s.tap('KeyE'); let K; for (const m of s.game.sites.live.get('courts:35').root.children) if (m.userData.corner) K = m.userData.corner; K.play(); const each = () => { s.input.set('Space', H.state === 'hands' || (H.state === 'load' && H.move.t < 0.69)); }; s.run(12, () => { each(); return K.crates.n === 5; }); return { length: 2.2, with: c.with, each }; },
+  regular: regular(21, (r) => r.swing && r.swing.t < 0.05),
+  regularwalk: regular(35, (r) => r.has && r.v > 1.2),
+  regularfetch: regular(21, (r) => !r.has && !r.swing, 2.6),
+  regularscoop: regular(21, (r) => !r.has && Math.hypot(r.ball.x - r.x, r.ball.z - r.z) < 1.3 && r.ball.y - r.y < 0.4, 1.4),
+  regularlayup: regular(7, (r) => r.has && r.v > 2.6, 2.4),
+  regularback: regular(20, (r) => r.swing?.kind === 'back' && r.swing.t < 0.05),
   async hip(s) { const c = await court(s, 21, 5, 0); s.run(4); return { length: 1.6, with: c.with }; },
   async stopshoot(s) { const c = await court(s, 21, 7, 0); keys(s, ['KeyW']); s.run(0.6); return { length: 2, with: c.with, each(t) { if (t > 0.1) keys(s, ['KeyW'], false); s.input.set('Space', t > 0.12 && t < 0.82); } }; },
   async tennis(s) { await take(s, 'Take the racket', 588.8, -3379, { r: 9 }); s.run(1.2); let on = 0; return { length: 1.6, each(t) { s.input.set('Space', t > 0.3 && !on++); } }; },

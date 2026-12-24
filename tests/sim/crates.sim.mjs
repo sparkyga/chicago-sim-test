@@ -15,7 +15,7 @@ function play(corner, sd, bias, dither, dt = 1 / 60, each) {
   const more = () => { want = bias + sd * gauss(); wait = dither * (0.2 + 0.4 * rnd()); };
   more();
   for (; time < 75 && C.phase !== 'card'; time += dt) {
-    if (H.state === 'load' && H.move) { if (pressed && H.move.t + dt >= H.move.rise + 0.01 + dt / 2 + want) { input.set('Space', false); pressed = false; more(); } } else if (H.state === 'hands' && C.ready) { if ((wait -= dt) <= 0 && !pressed) { input.set('Space', true); pressed = true; } }
+    if (H.state === 'load' && H.move) { if (pressed && H.move.t + dt >= H.move.rise + 0.01 + want) { input.set('Space', false); pressed = false; more(); } } else if (H.state === 'hands' && C.ready) { if ((wait -= dt) <= 0 && !pressed) { input.set('Space', true); pressed = true; } }
     s.frame(dt); each?.(C, time);
   }
   input.set('Space', false);

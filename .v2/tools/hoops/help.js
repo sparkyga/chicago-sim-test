@@ -21,5 +21,23 @@ Object.assign(window, {
   again() { up(); for (let i = 0; i < 400 && H.state !== 'hands'; i++) { if (i > 90) stand(H.ball.x, H.ball.z); run(1 / 30); } },
   /** Five crates: begin and play so many balls with a good hand; stops `s` seconds into the next one. */
   crates(n = 0, s = 0) { if (!K.crates || H.round !== K.crates) K.play(); for (let i = 0; i < 6000 && K.crates.phase !== 'card' && !(K.crates.n >= n && K.crates.phase === 'hands'); i++) { sim.input.set('Space', K.crates.phase !== 'tones' && (H.state === 'hands' || (H.state === 'load' && H.move.t < 0.69))); run(1 / 60); } sim.input.set('Space', false); if (s) run(s); },
+  /** Go on until something is true, 40 seconds at most. */
+  until(f, max = 40) { for (let t = 0; t < max && !f(); t += 1 / 30) run(1 / 30); return !!f(); },
+  /** Where the map puts somebody who wants to play here, looking the way they would. */
+  arrive(id = ID) { const g = sim.game, q = g.games.list.find((e) => e.id === 'hoops').spots, near = q.reduce((a, b) => (Math.hypot(a.x - AT[id][0], a.z - AT[id][1]) < Math.hypot(b.x - AT[id][0], b.z - AT[id][1]) ? a : b)); stand(near.x, near.z, Math.atan2(near.x - near.look[0], near.z - near.look[1]), 0.02); g.rig.cut(); run(0.4); },
+  /** Walk up to whoever plays here, `d` metres away and `turn` degrees round. */
+  meet(d = 2, turn = 0) { const r = K.regular, a = Math.atan2(P.z - r.z, P.x - r.x) + turn * Math.PI / 180; until(() => r.has && !r.swing, 12); stand(r.x + Math.cos(a) * d, r.z + Math.sin(a) * d); P.yaw = Math.atan2(P.x - r.x, P.z - r.z); sim.game.rig.cut(); run(1); P.yaw = Math.atan2(P.x - r.x, P.z - r.z); run(0.5); },
+  /** Goat: begin, or go on until the regular (`theirs`), or the player (`answer`, `call`) is on, or it is over (`card`). The player shoots with a good hand. */
+  goat(phase = 'theirs', calls = 0) {
+    const G = K.goat; if (H.round !== G) G.begin();
+    for (let i = 0; i < 9000 && !(G.phase === phase && G.calls >= calls); i++) {
+      const c = G.called, act = G.phase === 'answer' || G.phase === 'call', h = G.hoop;
+      if (act && H.state === 'hands' && !G.ready) { if (c && G.style !== 'layup' && G.style !== 'dunk') { P.x = c.x; P.z = c.z; } P.yaw = Math.atan2(P.x - h.x, P.z - h.z); }
+      sim.input.set('KeyW', act && /layup|dunk/.test(G.style ?? '') && H.state === 'hands');
+      if (H.state === 'load') { if (H.move.t > H.move.rise - 0.01) sim.input.set('Space', false); } else if (act && H.state === 'hands' && G.ready) sim.input.set('Space', true);
+      run(1 / 60);
+    }
+    sim.input.set('Space', false); sim.input.set('KeyW', false); return G.phase;
+  },
   look(yaw, pitch) { P.yaw = yaw; if (pitch !== undefined) P.pitch = pitch; sim.game.rig.cut(); run(0.1); },
 });

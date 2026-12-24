@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { Game } from '../game/game';
 import type { Room } from '../render/rooms';
 import { U } from '../render/materials';
-import { Corner } from './courts/corner';
+import { Corner, meet } from './courts/corner';
 import { LIT, withCourts, type Court, type Group } from './courts/data';
 import { Hoops } from './courts/hoops';
 import { furnish } from './courts/look';
@@ -40,19 +40,21 @@ export function courts(g: Game) {
   withCourts((groups) => {
     const spots = PARKS.map((p) => pin(p, groups[p.id].courts[p.court])), [{ x, z, look }] = spots;
     g.games.add({ id: 'hoops', name: 'Shooting hoops', say: (n) => `${n} in a row`, medals: [4, 8, 14], x, z, look, spots });
-    { const s = spots.filter((_, i) => PARKS[i].crates); g.games.add({ id: 'crates', name: 'Five crates', say: (n) => `${n} of 30`, medals: [10, 16, 22], x: s[1].x, z: s[1].z, look: s[1].look, spots: s }); }
+    { const s = spots.filter((_, i) => PARKS[i].crates); g.games.add({ id: 'crates', name: 'Five crates', say: (n) => `${n} of 30`, medals: [10, 16, 22], top: 27, x: s[1].x, z: s[1].z, look: s[1].look, spots: s }); }
+    g.games.add({ id: 'goat', name: 'Goat', say: (n) => `${n} of 6 regulars beaten`, medals: [1, 3, 6], x, z, look, spots });
+    meet(g, groups);
     for (const q of groups) {
       for (const c of q.courts) g.world.clearing(corners(c, 0.5));
       // Some of the masts were taken for trees by the laser survey.
       for (const [x, z] of q.masts) g.world.clearing([0, 1, 2, 3, 4, 5].map((i) => [x + Math.cos(i * 1.047) * 2.2, z + Math.sin(i * 1.047) * 2.2]), { furniture: false, cars: false });
       g.sites.add({ id: `courts:${q.id}`, x: q.x, z: q.z, r: 'chunk', build() {
-        const park = PARKS.find((p) => p.id === q.id), l = furnish(q), root = new THREE.Group(), ball = hoops.open(q), corner = park && ball ? new Corner(hoops, ball.yard, park) : null, rally = tennis.open(q), rooms = lights(q), cold = tennis.cold;
+        const park = PARKS.find((p) => p.id === q.id), l = furnish(q), root = new THREE.Group(), ball = hoops.open(q, park ? 1 : 0), corner = park && ball ? new Corner(hoops, ball.yard, park) : null, rally = tennis.open(q), rooms = lights(q), cold = tennis.cold;
         let on = false; // only a few boxes of light fit into the picture, so these are there only in the dark
         const lamps = (dark: boolean) => { if (dark === on) return; on = dark; if (dark) g.rooms.add(...rooms); else g.rooms.remove(...rooms); };
         root.add(l.near, l.far);
         if (l.nets) root.add(l.nets);
         if (ball) root.add(...ball.meshes);
-        if (corner) root.add(...corner.meshes);
+        if (corner?.meshes.length) root.add(...corner.meshes);
         if (rally) root.add(...rally.meshes);
         return {
           root, solids: l.solids, floors: l.floors,

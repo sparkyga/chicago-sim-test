@@ -48,6 +48,9 @@ export class Court {
     return f > g ? this.node(i, j) * (1 - f) + this.node(i + 1, j) * (f - g) + this.node(i + 1, j + 1) * g : this.node(i, j) * (1 - g) + this.node(i, j + 1) * (g - f) + this.node(i + 1, j + 1) * f;
   }
   at(x: number, z: number) { return this.y(...this.local(x, z)); }
+  /** Half the width of the key, and is a place inside it? There no snow lies, as in the shader of the paving. */
+  get key() { return this.w > 7 ? 2.44 : 1.83; }
+  swept(x: number, z: number) { const [u, v] = this.local(x, z), a = this.kind === HALF ? u : Math.abs(u); return a > this.l - 5.79 && a < this.l && Math.abs(v) < this.key; }
 }
 
 /** How far from the ring the long arc is painted, as in the shader of the paving. Narrow courts have none. */

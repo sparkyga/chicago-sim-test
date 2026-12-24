@@ -17,7 +17,7 @@ export const sound = {
   /** Rubber on dry paving. */
   squeak(n = 1) { const f = 1750 + r() * 500; audio.tone(f, 0.035 * n, 0.07, 'sawtooth', 0, 0.008, f * 1.22); audio.tone(f * 1.5, 0.016 * n, 0.06, 'triangle', 0.01, 0.008, f * 1.7); audio.hiss(2600, 2.2, 0.06 * n, 0.06, 0, 0.006); },
   /** A hand on the ring, and the whole basket behind it. */
-  dunk(good: boolean) { audio.tone(196, 0.24, 0.5, 'triangle', 0, 0.001, 150); audio.tone(418, 0.14, 0.6, 'triangle', 0.01, 0.001); audio.hiss(500, 0.8, good ? 0.4 : 0.25, 0.12, 0, 0.001); if (!good) audio.tone(612, 0.10, 0.3, 'triangle', 0.02, 0.001); },
+  dunk(good: boolean, n = 1) { audio.tone(196, 0.24 * n, 0.5, 'triangle', 0, 0.001, 150); audio.tone(418, 0.14 * n, 0.6, 'triangle', 0.01, 0.001); audio.hiss(500, 0.8, (good ? 0.4 : 0.25) * n, 0.12, 0, 0.001); if (!good) audio.tone(612, 0.10 * n, 0.3, 'triangle', 0.02, 0.001); },
   /** Plastic crate: a ball taken out of it, or the crate set down. */
   crate(n = 1) { audio.tone(265 + r() * 40, 0.09 * n, 0.05, 'triangle', 0, 0.001, 190); audio.hiss(1500, 1.4, 0.16 * n, 0.035, 0, 0.001); audio.hiss(820, 1.2, 0.12 * n, 0.05, 0.03, 0.001); },
   tick(n = 1) { audio.hiss(3400, 4, 0.10 * n, 0.018, 0, 0.001); audio.tone(1900, 0.022 * n, 0.02, 'square', 0, 0.001); },

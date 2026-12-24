@@ -3,7 +3,8 @@ import { blink } from '../../ui/blink';
 import { card, judge } from '../../ui/card';
 import type { Hoop } from './ball';
 import type { Court } from './data';
-import { CUE, type Hoops, type Round, type Yard } from './hoops';
+import { chalk, CUE, type Hoops, type Round, type Yard } from './hoops';
+import { motion } from './motion';
 import { at, mix, row, take, type Row } from './moves';
 import { ALL, CRATES, EACH, place, type Rack } from './rack';
 import type { Kind, Shot } from './shots';
@@ -45,12 +46,12 @@ export class Crates implements Round {
     card(H.g).close();
     this.off = blink(H.g, () => {
       this.off = null;
-      const P = H.g.player, s = place(this.hoop, 0), y = this.y;
+      const s = place(this.hoop, 0), y = this.y;
       this.began();
       this.rack.set(Array.from({ length: CRATES }, (_, i) => { const q = place(this.hoop, i), f = [-sin(q.yaw), -cos(q.yaw)], r = [cos(q.yaw), -sin(q.yaw)], x = q.x + f[0] * BESIDE[0] + r[0] * BESIDE[1], z = q.z + f[1] * BESIDE[0] + r[1] * BESIDE[1]; return { x, y: this.court.at(x, z), z, a: q.yaw + PI / 2 }; }));
-      for (let i = 0; i < CRATES; i++) { const q = place(this.hoop, i, 6.55); y.cues.show(CUE.SPOT + i, q.x, this.court.at(q.x, q.z) + 0.02, q.z, 0.2, 0.75, i + 1, 0, q.yaw); }
-      H.move = null; H.ball = null; H.state = 'none'; H.shots.length = 0;
-      P.x = s.x; P.z = s.z; P.yaw = s.yaw; P.pitch = max(-0.05, min(0.25, P.pitch)); P.vx = P.vz = 0; H.face = s.yaw; H.doll.begin(); H.g.rig.cut();
+      for (let i = 0; i < CRATES; i++) { const q = place(this.hoop, i, 6.55); y.cues.show(CUE.SPOT + i, q.x, this.court.at(q.x, q.z) + 0.02, q.z, 0.2, 0.75, i + 1, chalk(this.court, q.x, q.z), q.yaw); }
+      H.move = null; H.ball = null; H.state = 'none'; H.forget();
+      H.stand(s.x, s.z, s.yaw);
       this.hand();
       this.go('tones');
       sound.crate();
@@ -81,7 +82,7 @@ export class Crates implements Round {
     }
     if (this.phase === 'over') {
       // A ball in the air still counts.
-      if (this.t > 0.5 && (H.shots.every((s) => s.done) || this.t > 3)) this.end();
+      if (this.t > 0.5 && (H.shots.every((s) => s.done || s.by) || this.t > 3)) this.end();
     } else if (this.phase === 'card') {
       if (this.t > 0.6 && input.hit('Space')) { input.eat('Space'); this.begin(); } else if (!card(H.g).on && this.t > 0.6) this.quit();
     } else if (this.phase !== 'tones') {
@@ -91,7 +92,7 @@ export class Crates implements Round {
     }
     const s = max(0, ceil(this.clock));
     rack.dial(max(0, this.clock) / SECONDS, this.phase === 'over' && this.t < 0.75 && this.clock <= 0 ? sin(this.t * 90) : 0);
-    this.note = this.phase === 'card' ? `${this.points} of 30` : `0:${String(s).padStart(2, '0')}   ${this.points} ${this.points === 1 ? 'point' : 'points'}`;
+    this.note = this.phase === 'card' ? `${this.points} of 30` : `0:${String(s).padStart(2, '0')}, ${this.points} ${this.points === 1 ? 'point' : 'points'}`;
   }
   private shown = 0;
   /** The bell, or the last ball has gone. */
@@ -134,14 +135,14 @@ export class Crates implements Round {
     if (this.phase === 'tones' || (this.phase === 'hands' && H.state === 'hands')) { take('hold', 0, r); return 'hold'; }
     if (this.phase === 'fetch' && m) {
       // Landing and bending down are one movement.
-      H.motion(m, r); take('crate', min(0.42, 0.06 + max(0, t - 0.14) * (0.36 / (STAY + FETCH - 0.14))), this.r1);
+      motion(m, r); take('crate', min(0.42, 0.06 + max(0, t - 0.14) * (0.36 / (STAY + FETCH - 0.14))), this.r1);
       mix(r, this.r1, smooth(0.1, 0.25, t), r);
       this.lead(0.06 + max(0, t - 0.14) * (0.36 / (STAY + FETCH - 0.14)));
       return `shot${m.kind}`;
     }
     if (this.phase === 'go') {
       const u = t - STAY - JOG;
-      if (t < 0.24 && m) { H.motion(m, r); return `shot${m.kind}`; }
+      if (t < 0.24 && m) { motion(m, r); return `shot${m.kind}`; }
       if (u > -0.06) { const c = 0.1 + max(0, u) * (0.32 / FETCH); take('crate', c, r); this.lead(c); return 'crate'; }
       H.move = null;
       return null;

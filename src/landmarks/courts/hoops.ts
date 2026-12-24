@@ -3,22 +3,23 @@ import type { V3 } from '../../anim/rig';
 import { audio } from '../../core/audio';
 import { key, type Input, type Key } from '../../core/input';
 import type { Prompts } from '../../core/prompts';
-import type { Pose } from '../../game/avatar';
 import type { Act, Game } from '../../game/game';
 import { EYE, HEIGHT, RADIUS } from '../../player/player';
 import { U } from '../../render/materials';
-import { Ball, bank, glass, helped, kindly, R, rebound, shoot, window as timing, type Bank, type Ground, type Hoop } from './ball';
+import { Ball, bank, helped, kindly, R, rebound, type Bank, type Ground, type Hoop } from './ball';
 import { basketball, Cast, cityball } from './cast';
 import { Cues, PULL, WORDS, type Word } from './cue';
 import { arcAt, CHAIN, HALF, type Court, type Group } from './data';
 import { PARKS, spot as parkSpot } from './parks';
 import { Beat, Doll, toLocal, toWorld, type Spot } from './doll';
-import { along, drive, nail, type Drive } from './drive';
+import { along, drive, type Drive } from './drive';
 import { Arms, grips, Sight, type Path } from './hands';
 import { marks, NETS, shake, still } from './look';
-import { at, bounce, follow, handed, HIT, mirror, mix, row, span, take, type Row } from './moves';
+import { moment, motion, type Swing } from './motion';
+import { arm, at, bounce, carried, follow, handed, HIT, mirror, row, take, type Row } from './moves';
 import { golden, HOW, STYLES, type Kind, type Shot } from './shots';
 import { sound } from './sounds';
+import { launch, slam } from './throw';
 
 const { sin, cos, PI, min, max, hypot, atan2, abs, exp, sign } = Math;
 const smooth = (a: number, b: number, x: number) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -44,12 +45,16 @@ export interface Yard {
   /** One ball for every court, then those of the people who live here. */
   balls: Ball[]; turn: THREE.Quaternion[]; home: V3[]; ground: Ground;
   cast: Cast; cues: Cues;
+  /** Whoever plays here besides the player. They run before the balls do. */
+  crew: { tick(dt: number): void }[];
   /** A train goes by: 0 to 1. */
   rumble: () => number;
 }
 /** Which sign is which in the cues of a yard. Later ones lie on top. */
-export const CUE = { X: 0, SPOT: 1, LETTER: 6, SHADE: 14, ARC: 15, TALLY: 16, WORD: 17 } as const;
-const SIGNS = [7, 5, 5, 5, 5, 5, 7, 7, 7, 7, 7, 7, 7, 7, 1, 0, 4, 6];
+export const CUE = { X: 0, SPOT: 1, LETTER: 6, NAME: 14, SHADE: 24, ARC: 25, TALLY: 26, WORD: 27 } as const;
+const SIGNS = [7, 5, 5, 5, 5, 5, ...new Array<number>(18).fill(7), 1, 0, 4, 6];
+/** Chalk does not show on snow. There one scrapes down to the asphalt, and the sign is dark. For the colour of a sign that is chalked at a place. */
+export const chalk = (c: Court, x: number, z: number) => (U.uSnow.value > 0.3 && !c.swept(x, z) ? -1 : 0);
 
 /** A game with a beginning and an end that uses the ball, the shots and the signs: five crates, or Goat. */
 export interface Round {
@@ -73,22 +78,17 @@ export interface Round {
   stop(): void;
   /** Should the view stay beside the shoulder? */
   aside?: boolean;
+  /** Somebody else whose shots matter here: the word at the ring is said for them too, and `over` hears of them. */
+  watch?: Shot['by'];
   /** What the body does while the round moves it: fills the row and says what to call it, or gives null to leave it alone. */
   body?(r: Row): string | null;
 }
 
-/** A shot from the press to the end of the follow-through. */
-interface Move {
-  kind: Kind; rise: number; gold: number; far: number; hoop: Hoop | null; court: Court;
+/** A shot of the player, with everything that belongs to it. */
+interface Move extends Swing {
+  gold: number; far: number; hoop: Hoop | null; court: Court;
   /** Where the feet are. */
   spot: Spot;
-  t: number;
-  /** Seconds since the ball left, or -1, and the place in the motion of the arms at that moment. */
-  out: number; from: number;
-  /** What came of it: 1, -1, or 0 while nobody knows, and for how long it has been known. */
-  end: number; since: number;
-  /** On the way to the ring. */
-  drive: Drive | null;
   /** For a shot off the glass: the throw, and where the ball is when it leaves for it. */
   bank: Bank | null; at: V3;
 }
@@ -145,7 +145,7 @@ export class Hoops {
   readonly act: Act;
   private legs: Input;
   private spin = new THREE.Vector3(); private q = new THREE.Quaternion();
-  private r1 = row(); private r2 = row(); private r3 = row();
+  private r1 = row(); private r3 = row();
   /** Runs when a shot has come to something, for quests. */
   readonly onShot: ((s: Shot, y: Yard) => void)[] = [];
 
@@ -158,9 +158,6 @@ export class Hoops {
     this.act = { title: 'Shooting hoops', keys: [], easy: true, game: 'hoops', update: (dt) => this.update(dt), pose: (dt) => this.pose(dt), view: (dt) => this.view(dt), cancel: () => this.end() };
     this.doll = new Doll(g.avatar);
     g.each.push((dt) => this.each(dt));
-    // What gets unlocked is told when the ball is put down: on a phone the message would lie over the game.
-    const quiet = g.progress.quiet;
-    g.progress.quiet = () => g.act === this.act || quiet();
     // A run that is still going when the page is closed must not be lost. If the player comes back, it goes on as if nothing had been.
     let was: number | null = null;
     const keep = () => { const { best } = g.store.data, b = best.hoops ?? 0; if (this.run <= b) return; was = b; best.hoops = this.run; g.store.touch(); g.store.flush(); };
@@ -181,8 +178,8 @@ export class Hoops {
     // Left lying near the middle, where it shows from every side.
     const home = balls.map((_, i): V3 => { const c = courts[min(i, courts.length - 1)], p = PARKS.find((q) => q.id === group.id && q.court === i), [x, z] = p ? parkSpot(p, c, 'ball') : c.world(c.kind === HALF ? -0.4 * c.l : 0.9, i % 2 ? 1.7 : -1.4); return [x, c.at(x, z) + R, z]; });
     const y: Yard = {
-      id: group.id, group, courts, hoops, balls, home, ground, rumble, turn: balls.map((_, i) => new THREE.Quaternion().setFromEuler(new THREE.Euler(i * 1.7 + 0.5, i * 2.3, 0.4))),
-      cast: new Cast([basketball(28), cityball(28), ...balls.map(() => basketball(12))], group.x, group.z, [0, 1, ...balls.map((_, i) => i + 2)].map((i) => [i, basketball(6)])), cues: new Cues(SIGNS),
+      id: group.id, group, courts, hoops, balls, home, ground, rumble, crew: [], turn: balls.map((_, i) => new THREE.Quaternion().setFromEuler(new THREE.Euler(i * 1.7 + 0.5, i * 2.3, 0.4))),
+      cast: new Cast([basketball(28), cityball(28), ...balls.map((_, i) => basketball(i < courts.length ? 12 : 18, i < courts.length ? undefined : WORN[i % WORN.length]))], group.x, group.z, [0, 1, ...balls.map((_, i) => i + 2)].map((i) => [i, basketball(6)])), cues: new Cues(SIGNS),
     };
     high = y.courts[0].y(0, 0) + 1;
     balls.forEach((b, i) => { b.place(...home[i]); b.still = true; if (i < courts.length) y.cast.put(i + 2, ...home[i], y.turn[i]); else y.cast.hide(i + 2); });
@@ -191,7 +188,7 @@ export class Hoops {
     if (!this.arms) this.dress(group.x, group.z);
     y.cast.mesh.userData.yard = y; y.cast.mesh.userData.hoops = this; // for the tests
     this.yards.push(y);
-    return { yard: y, meshes: [y.cast.mesh, y.cues.mesh], close: () => { if (this.yard === y) { if (this.g.act === this.act) this.g.act = null; this.end(); this.yard = null; } this.yards.splice(this.yards.indexOf(y), 1); y.cast.dispose(); } };
+    return { yard: y, meshes: [y.cast.mesh, y.cues.mesh], close: () => { for (let i = this.shots.length - 1; i >= 0; i--) if (y.hoops.includes(this.shots[i].hoop)) this.shots.splice(i, 1); if (this.yard === y) { if (this.g.act === this.act) this.g.act = null; this.end(); this.yard = null; } this.yards.splice(this.yards.indexOf(y), 1); y.cast.dispose(); } };
   }
 
   private off(y: Yard, x: number, z: number) { let d = 1e9; for (const c of y.courts) d = min(d, c.off(x, z)); return d; }
@@ -228,7 +225,7 @@ export class Hoops {
     this.yard = y;
     this.dress(y.group.x, y.group.z);
     g.stage.scene.add(this.arms!.mesh);
-    this.reach = 0; this.tally.t = this.word.t = this.mark.t = 9; this.calm = 0; this.eager = false; this.move = null; this.ball = null; this.shots.length = 0; this.hand = 1; this.cross = 0;
+    this.reach = 0; this.tally.t = this.word.t = this.mark.t = 9; this.calm = 0; this.eager = false; this.move = null; this.ball = null; this.forget(); this.hand = 1; this.cross = 0;
     this.face = P.yaw;
     this.run = this.tries = 0;
     this.state = 'none'; this.t = 0;
@@ -243,6 +240,12 @@ export class Hoops {
     marks.over(y.courts[i]);
     this.note = g.games.rounds('hoops') ? (best ? `Best run ${best}` : '') : g.hud.how('Hold Space, let go in the gold', 'Hold Shoot, let go in the gold');
     this.give(y.balls[i], i);
+  }
+  /** Stand somewhere else at once, behind a moment of black. */
+  stand(x: number, z: number, yaw: number) {
+    const { g } = this, P = g.player;
+    P.x = x; P.z = z; P.y = g.world.floor(x, z, P.y + 0.6).y; P.eyeY = P.y + EYE; P.yaw = yaw; P.pitch = max(-0.05, min(0.25, P.pitch)); P.vx = P.vy = P.vz = 0; P.grounded = true;
+    this.face = yaw; this.doll.begin(); g.rig.cut();
   }
   /** Put a ball into the hands. */
   give(b: Ball, i = -1) { this.ball = b; this.i = i; this.grab(); }
@@ -271,12 +274,13 @@ export class Hoops {
     }
     this.arms?.mesh.removeFromParent();
     this.finish();
-    this.ball = null; this.state = 'none'; this.move = null; this.aim = null; this.shots.length = 0; this.eager = false;
+    this.ball = null; this.state = 'none'; this.move = null; this.aim = null; this.forget(); this.eager = false;
     this.mark.t = this.word.t = this.tally.t = 9;
     this.g.rig.right = this.g.rig.up = this.aside = 0;
     marks.over(null);
-    this.g.progress.check(); // what came to light in the meantime
   }
+  /** The player's shots do not count any more. Those of others go on. */
+  forget() { for (let i = this.shots.length - 1; i >= 0; i--) if (!this.shots[i].by) this.shots.splice(i, 1); }
   private finish() { const n = this.run; this.run = 0; if (n > 0) this.g.games.result('hoops', n); }
   /** Put the ball down in front of the feet and walk on. */
   leave() { this.g.act = null; this.end(); }
@@ -419,26 +423,6 @@ export class Hoops {
   /** The shot is off: the ball stays in the hands. */
   private unhand() { const m = this.move; if (m?.drive) { this.g.player.vx *= 0.4; this.g.player.vz *= 0.4; } this.move = null; this.eager = false; const b = this.ball!; b.vx = b.vy = b.vz = 0; this.grab(); }
 
-  /** Seconds in the motion for the arms (they stay up when nobody lets go, and hurry when somebody does so early) and for the legs. */
-  private moment(m: Move): [number, number] {
-    const legs = m.t - m.rise, over = max(0, legs);
-    if (m.out < 0) return [legs < 0 ? (m.kind === 'catch' ? legs * (0.62 / 0.52) : legs) : -0.27 * smooth(0.25, 0.6, over), legs < 0 && m.kind === 'catch' ? legs * (0.62 / 0.52) : legs];
-    const u = min(0.1, m.out) / 0.1;
-    return [m.out >= 0.1 ? m.out : m.from + (0.1 - m.from) * u, legs];
-  }
-  /** What the body does right now in the middle of a shot. */
-  motion(m: Move, out: Row): Row {
-    const how = HOW[m.kind], [arms, legs] = this.moment(m), last = span(how.move)[1], up = how.move === 'back' || how.move === 'dunk' ? last : 0.62;
-    // The arm stays up until it is known what comes of it. Then it comes down, after a miss with the shoulders.
-    take(how.move, m.out < 0 ? arms : min(up, arms), out, legs);
-    if (m.end && m.out > up && up < last) {
-      take(how.move, min(last, up + m.since * 0.8), this.r3);
-      if (m.end < 0 && how.move !== 'layup') mix(this.r3, take('sag', m.since, this.r2), 1, this.r3);
-      mix(out, this.r3, smooth(0, 0.12, m.since), out);
-    }
-    if (m.drive) nail(m.drive, m.t, out);
-    return out;
-  }
   /** How far the eyes go up and down with a shot. */
   private lifted(m: Move) { const h = at.hip(take(HOW[m.kind].move, m.t - m.rise, this.r3)) - 0.9; return h > 0 ? h * 0.75 : h * 0.4; }
 
@@ -452,8 +436,8 @@ export class Hoops {
   }
   /** Where the ball is while it is dribbled, ahead, up and right of the feet, and where the hand is that does it. */
   private bounced(speed: number): { ball: V3; palm: V3; other: V3 | null } {
-    const first = this.seen, S = this.sight, s = this.hand, u = this.beat.b, k = this.cross ? smooth(0.06, 0.74, u) : 0, side = s * (1 - 2 * k), still = 1 - smooth(0.2, 1.4, speed), hold: V3 = first ? this.shown(S.at(S.hold.low)) : [0, 0, 0];
-    const o: V3 = first ? [hold[0], hold[1], hold[2] * side] : [0.4 + (min(7, speed) * 0.014 - 0.03) * (1 - still), 0.8 + 0.13 * (1 - still), (0.31 - 0.02 * (1 - still)) * side];
+    const first = this.seen, S = this.sight, s = this.hand, u = this.beat.b, k = this.cross ? smooth(0.06, 0.74, u) : 0, side = s * (1 - 2 * k), o: V3 = first ? this.shown(S.at(S.hold.low)) : carried(speed);
+    o[2] *= side;
     if (k) { o[0] += 0.05 * sin(PI * k); o[1] -= 0.12 * sin(PI * k); } // low, in front of the knees
     const [x, , z] = toWorld(this.here, [o[0], 0, o[2]]), low = this.ball!.ground.y(x, z) + R - this.here.y, top = o[1], h = follow(u), ball: V3 = [o[0], low + (top - low) * bounce(u), o[2]];
     // The old hand stays behind when the ball goes over to the other side.
@@ -487,7 +471,7 @@ export class Hoops {
       const S = this.sight, p = PATH[m.kind];
       o = toLocal(m.spot, ...S.world(S.way(p, this.risen(m))));
       // Close to the ring the ball has to start beside it.
-    } else o = at.ball(this.motion(m, this.r1));
+    } else o = at.ball(motion(m, this.r1));
     this.place(dt, m.spot, o, smooth(0, 0.17, m.t), 0);
   }
   /** How far up the ball is: 0 to 1, and down again if nobody lets go. */
@@ -507,15 +491,14 @@ export class Hoops {
     this.tries++;
     const T = m.rise + m.gold;
     this.mark = { t: 0, x: b.x, y: b.y, z: b.z, eye: this.sight.see(b.x, b.y, b.z), full: min(1.02, m.t / T), from: (m.rise - m.gold) / T, at: h ? min(1, max(0, (late + m.rise) / T)) : -1, path: PATH[m.kind] };
-    m.from = this.moment(m)[0]; m.out = 0;
+    m.from = moment(m)[0]; m.out = 0;
     b.touches.length = 0; b.still = false; b.made = null;
     if (h) {
       const side = m.drive ? 0 : helped(this.aim?.hoop === h ? this.aim.off : 0);
       b.y = max(b.y, P.y + 1.1);
-      if (m.kind === 'dunk') this.slam(b, h, off);
-      else if (m.bank) glass(b, (hypot(b.x - m.at[0], b.y - m.at[1], b.z - m.at[2]) > 0.03 ? bank(h, b.x, b.y, b.z) : null) ?? m.bank, off, side); // a ball that leaves somewhere else needs another throw
-      else shoot(b, h, { late: (late * timing(m.far)) / m.gold, aside: side, feet: 0, steep: HOW[m.kind].steep });
-      const s: Shot = { ball: b, hoop: h, court: m.court, kind: m.kind, far: m.far, late, off, aside: side, t: 0, glass: false, iron: false, done: false, made: false, down: false };
+      if (m.kind === 'dunk') slam(b, h, m.spot, abs(off) < 1 + 0.12 * (Math.random() - 0.5));
+      else launch(b, h, m.kind, m.far, off, side, m.bank && ((hypot(b.x - m.at[0], b.y - m.at[1], b.z - m.at[2]) > 0.03 ? bank(h, b.x, b.y, b.z) : null) ?? m.bank)); // a ball that leaves somewhere else needs another throw
+      const s: Shot = { ball: b, hoop: h, court: m.court, kind: m.kind, far: m.far, late, off, aside: side, t: 0, glass: false, iron: false, done: false, made: false, down: false, by: null };
       this.shots.push(s);
       this.last = m; this.lastShot = s;
       this.go('loose');
@@ -529,14 +512,8 @@ export class Hoops {
     this.home = 0;
     sound.whoosh(0.7);
   }
-  private last: Move | null = null; private lastShot: Shot | null = null;
-  /** Through a low ring from above, or against the back of it. */
-  private slam(b: Ball, h: Hoop, off: number) {
-    const good = abs(off) < 1 + 0.12 * (Math.random() - 0.5), s = this.move!.spot, dx = -sin(s.yaw), dz = -cos(s.yaw);
-    b.x = h.x + (good ? 0 : dx * 0.2); b.z = h.z + (good ? 0 : dz * 0.2); b.y = h.y + (good ? 0.1 : 0.16);
-    b.vx = good ? 0 : dx * 1.5; b.vz = good ? 0 : dz * 1.5; b.vy = good ? -4.2 : -5; b.wx = b.wy = b.wz = 0;
-    shake(h, good ? 1 : 0.6); sound.dunk(good);
-  }
+  /** The player's last shot: the body's part of it, and the ball's. */
+  last: Move | null = null; private lastShot: Shot | null = null;
 
   /** Someone throws the ball back in. */
   back(T?: number) {
@@ -559,11 +536,12 @@ export class Hoops {
     if (s.done) return;
     s.done = true; s.made = made;
     const y = this.yard!;
+    if (s.by) { s.by.over(s); if (this.round?.watch !== s.by) return; }
     if (this.lastShot === s && this.last) this.last.end = made ? 1 : -1;
     const word: Word = made ? (s.kind === 'dunk' ? 'Dunk' : s.iron ? 'Rattled in' : s.glass ? 'Glass' : 'Swish') : s.kind === 'dunk' ? 'Off the rim' : abs(s.aside) > 0.045 && abs(s.off) < 1.3 ? 'Wide' : abs(s.off) < 0.8 && s.iron ? 'Off the rim' : s.late < 0 ? 'Short' : 'Long';
     this.word = { t: 0, hoop: s.hoop, i: WORDS.indexOf(word), gold: made && !s.iron };
     if (this.round) this.round.over(s); else this.count(s);
-    for (const f of this.onShot) f(s, y);
+    if (!s.by) for (const f of this.onShot) f(s, y);
   }
   private count(s: Shot) {
     const { g } = this, best = g.games.best('hoops') ?? 0, best_ = best ? `, best ${best}` : '';
@@ -597,6 +575,7 @@ export class Hoops {
       const far = hypot(y.group.x - P.x, y.group.z - P.z) - y.group.r > 150;
       y.cast.mesh.visible = !far;
       if (far) continue;
+      for (const p of y.crew) p.tick(dt);
       const mine = on && y === this.yard, own = mine && this.ball && this.i >= 0 ? this.i : -1;
       y.cast.range(mine ? 0 : y.cast.ends[1], y.cast.ends[y.balls.length + 1]);
       for (let i = 0; i < y.balls.length; i++) {
@@ -613,7 +592,6 @@ export class Hoops {
       const b = this.ball, held = b && (this.i >= 0 || this.state !== 'loose');
       if (held) { const t = this.i >= 0 ? y.turn[this.i] : this.turn; this.roll(t, b, dt); y.cast.put(this.city ? 1 : 0, b.x, b.y, b.z, t); y.cast.hide(this.city ? 0 : 1); } else { y.cast.hide(0); y.cast.hide(1); }
     }
-    if (!on) return;
     for (let i = this.shots.length - 1; i >= 0; i--) {
       const s = this.shots[i], b = s.ball;
       s.t += dt;
@@ -621,7 +599,7 @@ export class Hoops {
       if (!s.done && s.t > 0.25 && b.vy < 0 && b.y < s.hoop.y - 0.42 && !b.made) this.over(s, false);
       if (s.done && s.t > 4) this.shots.splice(i, 1);
     }
-    this.signs(dt);
+    if (on) this.signs(dt);
   }
   private turn = new THREE.Quaternion();
   /** The ball in the hands is the one with the colours of the city. */
@@ -640,7 +618,7 @@ export class Hoops {
 
   /** What a ball has touched since the last time: sounds, nets, marks, and for the player's shots what came of them. */
   hear(y: Yard, b: Ball, my: boolean) {
-    const s = my || this.round ? this.shots.find((q) => q.ball === b && !q.done) : undefined;
+    const s = this.shots.find((q) => q.ball === b && !q.done);
     for (const q of b.touches) {
       const n = audio.near(b.x, b.z, 45);
       if (q.what === 'floor') { sound.bounce(q.speed, n); if (q.speed > 1.2) marks.add(b.x, b.z, 0.13); if (s) this.over(s, false); if (my) { const P = this.g.player, l = this.lastShot; if (l && l.ball === b && !l.down) { l.down = true; if (!l.made) rebound(b, P.x, P.z); } if (this.home > 0) kindly(b, P.x, P.z); } }
@@ -651,7 +629,7 @@ export class Hoops {
     }
     b.touches.length = 0;
     const h = b.made;
-    if (h && b.y < h.y - 0.42) { b.made = null; if (my && this.state === 'loose') { kindly(b, this.g.player.x, this.g.player.z); this.home = 2.6; } }
+    if (h && b.y < h.y - 0.42) { b.made = null; const by = this.shots.find((q) => q.ball === b)?.by; if (by) kindly(b, by.x, by.z); if (my && this.state === 'loose') { kindly(b, this.g.player.x, this.g.player.z); this.home = 2.6; } }
   }
 
   /** The arc beside the ball, the number over the board, the word at the ring, and on a picture without shadows a soft one under the ball. */
@@ -690,7 +668,7 @@ export class Hoops {
     if (!(has && this.waiting)) this.waited = null;
     const own = this.round?.body?.(this.r1);
     if (own) doll.play(dt, here, own, this.r1, b && this.state !== 'loose' ? local(here) : null, 0.16);
-    else if (m) doll.play(dt, { ...m.spot, y: m.spot.y }, `shot${m.kind}`, this.motion(m, this.r1), b && m.out < 0 ? local(m.spot) : null, 0.16);
+    else if (m) doll.play(dt, { ...m.spot, y: m.spot.y }, `shot${m.kind}`, motion(m, this.r1), b && m.out < 0 ? local(m.spot) : null, 0.16);
     else if (sp > 0.35 || !P.grounded) {
       const gait = P.grounded || (P.vy > -2 && P.vy <= 0) ? 'stand' : 'air', d = has ? this.bounced(sp) : null, i = this.hand > 0 ? 0 : 1, o = 1 - i, easing = smooth(0, 0.18, this.t);
       if (d) {
@@ -731,13 +709,13 @@ export class Hoops {
     return true;
   }
 }
-/** An arm that reaches down onto the ball. */
-function arm(p: Pose, i: 0 | 1, palm: V3) { const s = i ? -1 : 1; p.hands[i] = [palm[0], palm[1], palm[2]]; p.palm![i] = [0.08, -1, 0]; p.tips![i] = [0.96, 0.04, -0.12 * s]; p.bend![i] = [-0.95, 0.15, 0.5 * s]; const g: [number, number] = [p.grip?.[0] ?? 0.3, p.grip?.[1] ?? 0.3]; g[i] = 0.1; p.grip = g; }
 /** Places of the feet in a solved body: ahead. */
 const FOOT_R = 15 * 3, FOOT_L = 19 * 3;
 /** How the ball goes up as the player sees it. */
 const PATH: Record<Kind, Path> = { jump: 'jump', catch: 'jump', glass: 'jump', under: 'under', hook: 'hook', back: 'jump', layup: 'layup', dunk: 'dunk' };
 /** Said once when a style is chosen. */
 const ABOUT: Partial<Record<Kind, string>> = { jump: 'Jump shot', under: 'Slow, high, and easier up close', hook: 'Quick, and good up close', back: 'Not looking. Good luck' };
+/** The people who play here every day bring a ball of their own, older than the ones that lie about. */
+const WORN = [0xa85a2e, 0x9a4f2c, 0xb5703a];
 /** The bike parked beside the court makes no offers while the hands are full. */
 const MUTE = { offer() { /* nothing */ } } as unknown as Prompts;

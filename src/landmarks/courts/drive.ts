@@ -30,13 +30,13 @@ export function along(d: Drive, t: number) {
   return u * (v0 + u * (3 * d.l - 2 * v0 - v1 + u * (v0 + v1 - 2 * d.l)));
 }
 /** Each foot stays where it came down until it leaves the ground again: right, left, and up. */
-export function nail(d: Drive, t: number, r: Row) {
+export function nail(d: Drive, t: number, r: Row, size = 1) {
   const T = t - d.rise, s = along(d, t);
   for (const [foot, a, b] of d.kind === 'dunk' ? DUNK : LAYUP) {
     const k = smooth(a - 0.05, a + 0.02, T) * (1 - smooth(b, b + 0.07, T));
     if (k <= 0) continue;
     const f = at.feet(r, foot);
-    at.foot(r, foot, f[0] + (along(d, d.rise + (a + b) / 2) - s - 0.02 - f[0]) * k, f[2]);
+    at.foot(r, foot, f[0] + ((along(d, d.rise + (a + b) / 2) - s) / size - 0.02 - f[0]) * k, f[2]);
   }
 }
 const LAYUP: [0 | 1, number, number][] = [[0, -0.76, -0.45], [1, -0.44, -0.23]], DUNK: [0 | 1, number, number][] = [[0, -0.74, -0.52], [1, -0.5, -0.32]];

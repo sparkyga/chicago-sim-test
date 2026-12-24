@@ -92,6 +92,6 @@ export class Cast {
 }
 
 /** A basketball around the origin, rounder for the hands than for lying about. */
-export const basketball = (n: number) => (S: Shape) => S.ball(0, 0, 0, 0.12, 0.12, 0.12, n, 0xd0692b, SEAMS);
+export const basketball = (n: number, color = 0xd0692b) => (S: Shape) => S.ball(0, 0, 0, 0.12, 0.12, 0.12, n, color, SEAMS);
 /** One that counts two. */
 export const cityball = (n: number) => (S: Shape) => S.ball(0, 0, 0, 0.12, 0.12, 0.12, n, 0xffffff, CITY);

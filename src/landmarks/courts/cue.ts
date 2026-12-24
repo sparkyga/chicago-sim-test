@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { DISPLAY, paint } from '../../game/art';
 
-/** Everything that can be chalked, side by side: the ten digits, then X and the letters of a game of Goat. */
-const SIGNS = '0123456789XGOAT', MANY = SIGNS.length;
+/** Everything that can be chalked, side by side: the ten digits, then X, the letters of a game of Goat and those of the names of whoever plays it. */
+const SIGNS = '0123456789XGOATYUCRISNEHML', MANY = SIGNS.length;
 /** Place of a letter among them, for `show` of kind 7. */
 export const letter = (c: string) => SIGNS.indexOf(c);
 /** What can be said at a ring, one below the other. */
@@ -57,10 +57,10 @@ export class Cues {
           gl_Position = v.w > 0.0 ? projectionMatrix * e : vec4(2.0, 2.0, 2.0, 1.0);
         }`,
       // Arc: v.x how full, v.y from where it is right, v.z where it was let go (or -1), v.w strength.
-      // Ring: v.x how thick, v.y how golden. Number, word, letter: v.x which one, v.y how golden, or below 0 for a dark one, v.z which way it lies.
+      // Ring: v.x how thick, v.y how golden. Number, word, letter: v.x which one, v.y how golden, or below 0 for one that is scraped into the snow, v.z which way it lies.
       fragmentShader: `varying vec2 q; varying float k; varying vec4 v; uniform sampler2D uFont, uWords;
         void main() {
-          const vec3 gold = vec3(1.0, 0.66, 0.13), dark = vec3(0.05, 0.08, 0.10);
+          const vec3 gold = vec3(1.0, 0.66, 0.13), dark = vec3(0.05, 0.08, 0.10), asphalt = vec3(0.085, 0.083, 0.088);
           float d = length(q), e = max(fwidth(d), 1e-4), a = 0.0; vec3 c = vec3(0.97, 0.96, 0.92);
           if (k < 0.5) {
             float t = atan(q.y, q.x) / 2.3 + 0.5, w = clamp(e * 2.0, 0.020, 0.07), r = 0.84, x = abs(d - r); // t: 0 at the lower end, 1 at the upper one
@@ -79,13 +79,13 @@ export class Cues {
             vec2 t = texture2D(uWords, vec2(q.x * 0.5 + 0.5, 1.0 - (v.x + 0.5 - q.y * 0.49) / ${WORDS.length}.0)).rg;
             c = mix(dark, mix(c, gold, v.y), t.r); a = max(t.g * 0.62, t.r);
           } else if (k > 6.5) {
-            a = texture2D(uFont, vec2((v.x + q.x * 0.49 + 0.5) / ${MANY}.0, q.y * 0.5 + 0.5)).r; c = v.y < 0.0 ? dark * 2.0 : mix(c, gold, v.y);
+            a = texture2D(uFont, vec2((v.x + q.x * 0.49 + 0.5) / ${MANY}.0, q.y * 0.5 + 0.5)).r; c = v.y < 0.0 ? asphalt : mix(c, gold, v.y);
           } else {
             float m = v.x > 99.5 ? 3.0 : v.x > 9.5 ? 2.0 : 1.0, at = q.x * 1.6 / 1.04 + m * 0.5, i = floor(at);
             if (i < 0.0 || i >= m) discard;
             float n = mod(floor(v.x / pow(10.0, m - 1.0 - i) + 0.001), 10.0);
             vec2 t = texture2D(uFont, vec2((n + clamp(at - i, 0.01, 0.99)) / ${MANY}.0, q.y * 0.5 + 0.5)).rg;
-            c = v.y < 0.0 ? dark * 2.0 : mix(c, gold, v.y);
+            c = v.y < 0.0 ? asphalt : mix(c, gold, v.y);
             if (k < 4.5) { c = mix(dark, c, t.r); a = max(t.g * 0.5, t.r); } else a = t.r;
           }
           a *= v.w;

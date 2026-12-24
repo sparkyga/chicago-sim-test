@@ -120,6 +120,25 @@ const SAG: Key[] = [
 ];
 /** The dribble of somebody who stands: low, the other arm in front. The hand itself is put on the ball by `bounce`. */
 const LOW: Key[] = [{ t: 0, hip: [-0.05, 0.8, 0], h: [-4, 15, 0], c: [-8, 22, 0], look: [0, 8], rf: [-0.05, 0.22, -12, 0], lf: [0.19, -0.2, 6, 0], ball: [0.4, 0.8, 0.31], R: on([0, -1, 0], [0.95, 0.05, -0.1], [-0.9, 0.1, 0.5], 0.1), L: free([0.32, 1.02, -0.25], [0, -0.5, 0.85], [0.75, 0.55, 0.3], [-0.6, -0.5, -0.7]) }];
+/** Down to a ball on the ground and up with it, in both hands. Starts at 0. */
+const SIDE_R = on([-0.14, 0.3, -0.94], [0.72, -0.69, 0], [-0.35, 0.35, 0.9], 0.2), SIDE_L = on([-0.14, 0.3, 0.94], [0.72, -0.69, 0], [-0.35, 0.35, -0.9], 0.2);
+const SCOOP: Key[] = [
+  { t: 0, hip: [0, 0.88, 0], h: [0, 6, 0], c: [0, 12, 0], look: [0, -30], rf: [0.17, 0.14, -8, 0], lf: [-0.16, -0.14, 10, 14], R: free([0.28, 0.82, 0.2], [-0.2, -0.3, -0.9], [0.6, -0.8, 0], [-0.8, -0.2, 0.55]), L: free([0.28, 0.82, -0.2], [-0.2, -0.3, 0.9], [0.6, -0.8, 0], [-0.8, -0.2, -0.55]) },
+  { t: 0.2, hip: [-0.12, 0.5, 0], h: [0, 34, 0], c: [0, 62, 0], look: [0, -34], rf: [0.17, 0.14, -8, 0], lf: [-0.2, -0.14, 10, 46], ball: [0.4, 0.13, 0.02], R: SIDE_R, L: SIDE_L },
+  { t: 0.27, hip: [-0.11, 0.54, 0], h: [0, 32, 0], c: [0, 56, 0], look: [0, -26], rf: [0.17, 0.14, -8, 0], lf: [-0.2, -0.14, 10, 44], ball: [0.4, 0.24, 0.02], R: SIDE_R, L: SIDE_L },
+  { t: 0.52, hip: [0, 0.875, 0], h: [-2, 6, 0], c: [-5, 11, 0], look: [0, 4], rf: [0.17, 0.14, -8, 0], lf: [-0.1, -0.14, 10, 8], ball: [0.32, 1.02, 0.06], R: BOTH_R, L: BOTH_L },
+];
+/** Down on one knee, the ball held against the left hip, and two strokes of chalk. Starts at 0. */
+const HIP_L = on([-0.1, -0.35, 0.93], [0.88, -0.4, -0.05], [-0.95, 0.1, -0.45]), CHALKED = (x: number, y: number, z: number): Hand => free([x, y + 0.075, z], [0.1, -0.98, -0.1], [0.94, -0.3, 0.1], [-0.3, 0.55, 0.8], 0.6);
+const KNEEL = { h: [-6, 32, 0] as V3, c: [-14, 54, 0] as V3, rf: [0.24, 0.17, -6, 0], lf: [-0.36, -0.11, 4, 64], L: HIP_L };
+const CHALK: Key[] = [
+  { t: 0, hip: [0, 0.905, 0.03], h: [-3, 0, 5], c: [-2, 1, -3], look: [0, -8], rf: [0.08, 0.13, -8, 0], lf: [-0.04, -0.14, 12, 0], ball: [0.05, 1.04, -0.32], L: HIP_L, R: DOWN_R },
+  { t: 0.3, hip: [-0.1, 0.5, 0], look: [0, -36], ball: [0.0, 0.58, -0.32], R: CHALKED(0.36, 0.02, 0.12), ...KNEEL },
+  { t: 0.42, hip: [-0.08, 0.49, 0], look: [4, -34], ball: [0.0, 0.58, -0.32], R: CHALKED(0.55, 0.02, -0.06), ...KNEEL },
+  { t: 0.52, hip: [-0.08, 0.495, 0], look: [-4, -34], ball: [0.0, 0.58, -0.32], R: CHALKED(0.55, 0.06, 0.13), ...KNEEL },
+  { t: 0.66, hip: [-0.1, 0.495, 0], look: [2, -36], ball: [0.0, 0.58, -0.32], R: CHALKED(0.36, 0.02, -0.04), ...KNEEL },
+  { t: 1, hip: [0, 0.905, 0.03], h: [-3, 0, 5], c: [-2, 1, -3], look: [0, 4], rf: [0.08, 0.13, -8, 0], lf: [-0.04, -0.14, 12, 0], ball: [0.05, 1.04, -0.32], L: HIP_L, R: DOWN_R },
+];
 
 // ---------------------------------------------------------------- rows of numbers --
 /** Where things are in a row. */
@@ -163,7 +182,7 @@ function rows(K: Key[]): Row[] {
   });
 }
 
-const ALL = { jump: rows(JUMP), layup: rows(LAYUP), dunk: rows(DUNK), under: rows(UNDER), hook: rows(HOOK), back: rows(BACK), crate: rows(CRATE), hold: rows([...HOLD, { ...HOLD[0], t: 1 }]), hip: rows([...HIP, { ...HIP[0], t: 1 }]), reach: rows(REACH), sag: rows(SAG), low: rows([...LOW, { ...LOW[0], t: 1 }]) };
+const ALL = { jump: rows(JUMP), layup: rows(LAYUP), dunk: rows(DUNK), under: rows(UNDER), hook: rows(HOOK), back: rows(BACK), crate: rows(CRATE), hold: rows([...HOLD, { ...HOLD[0], t: 1 }]), hip: rows([...HIP, { ...HIP[0], t: 1 }]), reach: rows(REACH), sag: rows(SAG), low: rows([...LOW, { ...LOW[0], t: 1 }]), scoop: rows(SCOOP), chalk: rows(CHALK) };
 export type Move = keyof typeof ALL;
 /** Seconds of a move: when it begins, counted from letting go, and when it is over. */
 export const span = (m: Move): [number, number] => [ALL[m][0][0], ALL[m][ALL[m].length - 1][0]];
@@ -211,6 +230,8 @@ export const at = {
   look(r: Row, left: number, down: number) { r[FACE] = left; r[LOOK] = down; },
   /** Take a hand off the ball and put its palm there instead. */
   palm(r: Row, i: 0 | 1, p: V3) { const o = HANDS + i * WIDE; for (let e = 0; e < 3; e++) r[o + PALM + e] = p[e]; r[o + ON] = 0; },
+  /** The same with everything about it: the way the palm faces, the fingers and the elbow point, how far it is closed. */
+  hand(r: Row, i: 0 | 1, p: V3, n: V3, f: V3, e: V3, g: number) { const o = HANDS + i * WIDE; at.palm(r, i, p); for (let j = 0; j < 3; j++) { r[o + FACES + j] = n[j]; r[o + TIPS + j] = f[j]; r[o + ELBOW + j] = e[j]; } r[o + GRIP] = g; },
   /** Is this hand on the ball? 0 to 1. */
   on: (r: Row, i: 0 | 1) => r[HANDS + i * WIDE + ON],
 };
@@ -248,13 +269,15 @@ function lay(p: Pose, i: 0 | 1, r: Row, ball: V3 | null) {
   for (let e = 0; e < 3; e++) { const b = ball ? ball[e] : r[BALL + e]; w[e] = r[o + PALM + e] + k * (b - (r[o + FACES + e] / l) * R - r[o + PALM + e]); h[e] = w[e]; }
 }
 /** `solve` puts the hand near the place it is given; a palm on a ball has to be there to the millimetre. */
-function touch(p: Pose) {
-  for (const i of [0, 1] as const) for (let pass = 0; pass < 2; pass++) {
-    const q = palm(TRY, i), h = p.hands[i], w = WANT[i];
+function touch(p: Pose) { for (const i of [0, 1] as const) lead(TRY, p, i, WANT[i]); }
+/** Bring the palm of a solved body to a place, and the pose with it. */
+export function lead(b: Body, p: Pose, i: 0 | 1, w: V3) {
+  for (let pass = 0; pass < 2; pass++) {
+    const q = palm(b, i), h = p.hands[i];
     let off = 0;
     for (let e = 0; e < 3; e++) { const d = w[e] - q[e]; h[e] += d; off = max(off, Math.abs(d)); }
     if (off < 0.001) break;
-    reach(TRY, i, grab(WISH, p, i));
+    reach(b, i, grab(WISH, p, i));
   }
 }
 const Q: V3 = [0, 0, 0];
@@ -278,6 +301,10 @@ export function bounce(b: number) {
   if (u < MEET) { const k = (u - DOWN) / (MEET - DOWN); return meet * k * (1.55 - 0.55 * k); }
   const k = (u - MEET) / (1 - MEET); return meet + (1 - meet) * k * (2 - k);
 }
+/** An arm that reaches down onto the ball. */
+export function arm(p: Pose, i: 0 | 1, palm: V3) { const s = i ? -1 : 1; p.hands[i] = [palm[0], palm[1], palm[2]]; p.palm![i] = [0.08, -1, 0]; p.tips![i] = [0.96, 0.04, -0.12 * s]; p.bend![i] = [-0.95, 0.15, 0.5 * s]; const g: [number, number] = [p.grip?.[0] ?? 0.3, p.grip?.[1] ?? 0.3]; g[i] = 0.1; p.grip = g; }
+/** Where somebody dribbles, in front of the feet and to the side of the hand: ahead, height of the top, right. The faster, the higher and the farther ahead. */
+export function carried(speed: number): V3 { const k = max(0, min(1, (speed - 0.2) / 1.2)), go = k * k * (3 - 2 * k); return [0.4 + (min(7, speed) * 0.014 - 0.03) * go, 0.8 + 0.13 * go, 0.31 - 0.02 * go]; }
 /** Is a hand on it? 1 while it pushes or takes the ball in; in between the hand waits a little above. */
 export const handed = (b: number) => { const u = b - Math.floor(b); return u < PUSH_TO || u > MEET ? 1 : 0; };
 /** The moment of a bounce at which the ball hits the ground. */

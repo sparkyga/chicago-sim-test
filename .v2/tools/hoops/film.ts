@@ -9,7 +9,7 @@ let seen = false;
 export const said: string[] = [];
 export function move(m: Move, t: number, left = false) {
   const [a] = span(m), T = a + t; take(m, T, r); if (left) mirror(r, r);
-  const b = at.ball(r); seen = m === 'crate' ? T >= 0.12 : m === 'hold' || m === 'hip' || m === 'low' || (m !== 'reach' && m !== 'sag' && T <= (m === 'dunk' ? 0.02 : 0.001)); ball.position.set(...b);
+  const b = at.ball(r); seen = m === 'crate' ? T >= 0.12 : m === 'scoop' ? T >= 0.18 : m === 'chalk' || m === 'hold' || m === 'hip' || m === 'low' || (m !== 'reach' && m !== 'sag' && T <= (m === 'dunk' ? 0.02 : 0.001)); ball.position.set(...b);
   const p = fill(S, r, seen ? b : null);
   // How far the palms are from the ball that they hold.
   if (seen) { pose(W, p); for (const i of [0, 1] as const) if (at.on(r, i) > 0.99) { const q = palm(W, i), d = Math.hypot(q[0] - b[0], q[1] - b[1], q[2] - b[2]) - 0.12; if (Math.abs(d) > 0.012) said.push(`${m} ${T.toFixed(2)} ${i ? 'left' : 'right'} palm ${(d * 100).toFixed(1)} cm off`); } }

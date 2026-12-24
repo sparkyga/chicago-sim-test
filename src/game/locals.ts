@@ -31,6 +31,9 @@ export interface Local {
   when?: () => boolean;
   /** Runs after they have spoken: a menu, a favour, a waypoint. */
   then?: (g: Game) => void;
+  /** Somebody else moves them. Runs every frame while they are around and has the last word about place, direction, mode, pose and clothes; `doing` says whether they speak
+   *  with the player or wave back. Keep `x` and `z` of the local where the figure is. There is no post in their place then: whoever moves them keeps the player from walking through. */
+  led?: (q: Person, dt: number, doing: 'talk' | 'wave' | null) => void;
 }
 
 /** XP for the first talk, for each new line after that, and for the first wave. */
@@ -42,7 +45,7 @@ export class Locals {
   private people = new People(24, 90, 30);
   private shown = new Map<Local, Person>();
   private marks: THREE.Sprite[] = [];
-  private busy: { l: Local; t: number } | null = null;
+  private busy: { l: Local; t: number; wave: boolean } | null = null;
   private hour = 12;
   private clock = 0;
 
@@ -70,6 +73,9 @@ export class Locals {
   get met() { return this.list.filter((l) => this.heard(l)).length; }
   /** The figure of someone who is around right now, for things they hold. */
   figure(l: Local): Person | undefined { return this.shown.get(l); }
+  /** Somebody who does not talk, drawn along with the locals: no mark, not in the journal. Whoever adds them moves them, and takes them away with `dismiss`. */
+  extra(p: Partial<Person> & { x: number; y: number; z: number }) { return this.people.add(p); }
+  dismiss(q: Person) { this.people.remove(q); }
 
   private around(l: Local) {
     const h = l.hours;
@@ -101,7 +107,7 @@ export class Locals {
           const y = W.floor(l.x, l.z, l.y === undefined ? W.surface(l.x, l.z).y + 0.25 : l.y + 0.6).y; // on paving, but not on top of the bench they sit on
           if (q) q.y = y; // the floor of a hand-built place can come a moment after them
           else this.shown.set(l, this.people.add({ x: l.x, y, z: l.z, yaw: l.yaw, mode: l.mode ?? 'stand', seat: l.seat, pose: l.pose, scale: l.scale ?? 1, folk: l.folk }));
-          this.body(l, y);
+          if (!l.led) this.body(l, y);
         } else if (q && busy?.l !== l) { this.people.remove(q); this.shown.delete(l); this.body(l, null); }
       }
     }
@@ -111,13 +117,15 @@ export class Locals {
     for (const [l, q] of this.shown) {
       const d = Math.hypot(l.x - P.x, l.z - P.z), close = d < 4.5 && Math.abs(P.y - q.y) < 2.5, talking = this.busy?.l === l;
       if (d < MARK && Math.abs(P.y - q.y) < 6) near.push([d, l, q]);
-      // Look at whoever comes close, then go back to what they were doing.
-      const to = close || talking ? Math.atan2(l.x - P.x, l.z - P.z) : l.yaw;
-      let t = (to - q.yaw) % (Math.PI * 2);
-      if (t > Math.PI) t -= Math.PI * 2; else if (t < -Math.PI) t += Math.PI * 2;
-      if (l.mode !== 'sit') q.yaw += t * (1 - Math.exp(-6 * dt));
-      if (!talking) { q.mode = l.mode ?? 'stand'; q.pose = l.pose; } else if (l.mode !== 'sit') q.pose = null;
-      q.look = close || talking ? this.eye : null;
+      if (l.led) l.led(q, dt, talking ? (this.busy!.wave ? 'wave' : 'talk') : null); else {
+        // Look at whoever comes close, then go back to what they were doing.
+        const to = close || talking ? Math.atan2(l.x - P.x, l.z - P.z) : l.yaw;
+        let t = (to - q.yaw) % (Math.PI * 2);
+        if (t > Math.PI) t -= Math.PI * 2; else if (t < -Math.PI) t += Math.PI * 2;
+        if (l.mode !== 'sit') q.yaw += t * (1 - Math.exp(-6 * dt));
+        if (!talking) { q.mode = l.mode ?? 'stand'; q.pose = l.pose; } else if (l.mode !== 'sit') q.pose = null;
+        q.look = close || talking ? this.eye : null;
+      }
       if (close && d < TALK && g.garage.walking && !g.act && !talking) g.prompts.offer({ label: `Talk to ${l.name}, ${l.job}`, dist: d + 0.4, act: () => this.talk(l, q) });
     }
     near.sort((a, b) => a[0] - b[0]);
@@ -134,8 +142,8 @@ export class Locals {
 
   private talk(l: Local, q: Person) {
     const { g } = this, n = this.heard(l), k = l.lines.length, i = n < k ? n : k > 1 ? 1 + ((n - 1) % (k - 1)) : 0, s = l.lines[i];
-    this.busy = { l, t: 3.5 };
-    q.mode = l.mode === 'sit' ? 'sit' : n ? 'stand' : 'wave';
+    this.busy = { l, t: 3.5, wave: !n };
+    if (!l.led) q.mode = l.mode === 'sit' ? 'sit' : n ? 'stand' : 'wave';
     g.hud.line(l.name, typeof s === 'function' ? s(g) : s, 5.5);
     g.store.data.counts[`met:${l.id}`] = n + 1;
     g.store.touch();
@@ -151,8 +159,8 @@ export class Locals {
     for (const [l, q] of this.shown) { const d = Math.hypot(l.x - P.x, l.z - P.z); if (d < 10 && (!best || d < best[0])) best = [d, l, q]; }
     if (!best) return;
     const [, l, q] = best, k = `hi:${l.id}`;
-    this.busy = { l, t: 2.4 };
-    q.mode = l.mode === 'sit' ? 'sit' : 'wave';
+    this.busy = { l, t: 2.4, wave: true };
+    if (!l.led) q.mode = l.mode === 'sit' ? 'sit' : 'wave';
     if (g.store.data.counts[k]) return;
     g.store.data.counts[k] = 1;
     g.store.touch();

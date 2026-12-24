@@ -44,4 +44,6 @@ export interface Shot {
   glass: boolean; iron: boolean;
   /** It is known what came of it, and what. And the ball has been on the ground since. */
   done: boolean; made: boolean; down: boolean;
+  /** Who threw it, if it was not the player: hears of it first. */
+  by: { x: number; z: number; over(s: Shot): void } | null;
 }
