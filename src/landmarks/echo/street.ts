@@ -148,12 +148,10 @@ export class Street {
     const m = solid(s); m.material = SWEPT; m.castShadow = false; this.root.add(m); this.ice = { x, z, r: r + 0.4 };
   }
 
-  /** A pane with a hole in it, and the light behind it that goes on. */
+  /** Glass on the way down. Which window it was only the house knows: the walls are drawn by rule. */
   broken(t: Throw) {
-    const d = this.doors[t.door], y = this.y[t.door], seed = dice(1 + this.used * 7), art = paint(200, 260, (c, w, h) => {
-      c.fillStyle = '#e6dfcf'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffd685'; c.fillRect(12, 12, w - 24, h - 24); c.fillStyle = '#f0b75c'; c.fillRect(12, h * 0.6, w - 24, h * 0.4 - 12); c.fillStyle = '#e6dfcf'; c.fillRect(12, h / 2 - 5, w - 24, 10);
-      const x = w * 0.5, Y = h * 0.28; c.fillStyle = '#21170f'; c.beginPath(); for (let i = 0; i < 18; i++) { const a = (i / 18) * 6.283, k = i % 2 ? 13 + seed() * 10 : 30 + seed() * 24; c.lineTo(x + cos(a) * k, Y + sin(a) * k * 0.9); } c.fill(); c.strokeStyle = '#fff8e8'; c.lineWidth = 1.6; for (let i = 0; i < 9; i++) { const a = i * 0.7 + seed(); c.beginPath(); c.moveTo(x + cos(a) * 26, Y + sin(a) * 24); c.lineTo(x + cos(a) * 92, Y + sin(a) * 66); c.stroke(); }
-    }), p = panel(art, 0.92, 1.2, 1); p.position.set(d.x + d.nx * 0.09 - d.nz * t.off, y + 1.5, d.z + d.nz * 0.09 + d.nx * t.off); p.rotation.y = atan2(-d.nz, d.nx); this.root.add(p);
+    const d = this.doors[t.door], y = this.y[t.door] + 1.9, x = t.x + d.nx * 0.12, z = t.z + d.nz * 0.12, r = dice(1 + this.used * 7);
+    for (let i = 0; i < 26; i++) this.g.fx.add(x + (r() - 0.5) * 0.7, y + (r() - 0.4) * 0.6, z + (r() - 0.5) * 0.7, d.nx * r() * 1.8 + (r() - 0.5), r() * 1.4, d.nz * r() * 1.8 + (r() - 0.5), 0.7 + r() * 0.4, 0.05 + r() * 0.07, i % 3 ? 0xe6f3f8 : 0xfff0c0, 0.95, 0, 9);
   }
 
   /** A paper leaves the hand. `land` runs when it comes down. */

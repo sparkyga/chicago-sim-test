@@ -166,7 +166,7 @@ export function round(g: Game) {
     S.ball(-0.005, 0.135, 0, 0.136, 0.141, 0.126, 18, 0xd99a1e, 0, 0.08, 1); S.box(0.165, 0.15, 0, 0.13, 0.012, 0.17, 0x1d1a17); S.ball(-0.005, 0.276, 0, 0.014, 0.008, 0.014, 6, 0x1d1a17);
     // ECHO across the front, five squares high, bent around the cap.
     const L = ['111100110100110', '011100100100011', '101101111101101', '010101101101010'], px = 0.0074;
-    L.forEach((l, k) => { for (let i = 0; i < 15; i++) if (l[i] === '1') { const z = ((k * 4 + (i % 3)) - 7) * px, y = 0.212 - Math.floor(i / 3) * px, f = Math.sqrt(max(0, 1 - ((y - 0.135) / 0.141) ** 2 - (z / 0.126) ** 2)); S.box(-0.005 + 0.136 * f, y, z, 0.006, px * 1.02, px * 1.02, 0x1d1a17); } });
+    L.forEach((l, k) => { for (let i = 0; i < 15; i++) if (l[i] === '1') { const z = (7 - (k * 4 + (i % 3))) * px, /* read from the front, where the right hand is on the left */ y = 0.212 - Math.floor(i / 3) * px, f = Math.sqrt(max(0, 1 - ((y - 0.135) / 0.141) ** 2 - (z / 0.126) ** 2)); S.box(-0.005 + 0.136 * f, y, z, 0.006, px * 1.02, px * 1.02, 0x1d1a17); } });
   }, { hair: 'under' });
   W.clearing([[949, 784.8], [956, 784.8], [956, 789], [949, 789]], { cars: false });
 
@@ -176,7 +176,7 @@ export function round(g: Game) {
     b.root.position.set(BIKE.x, by + 0.005, BIKE.z); b.root.rotation.set(0.05, 0, 0); root.add(b.root); const full = load(PAPERS); (b.steer?.[0] ?? b.root).add(full); b.root.add(note);
     return { root, solids: { posts: [{ x: BUNDLE.x, z: BUNDLE.z, r: 0.24, y0: y - 0.1, y1: y + 0.36 }, { x: BIKE.x - 0.4, z: BIKE.z, r: 0.22, y0: by - 0.1, y1: by + 1 }, { x: BIKE.x + 0.45, z: BIKE.z, r: 0.22, y0: by - 0.1, y1: by + 1 }] }, update(_dt, dist) {
       const on = issue(hourOf(g.truth.time)), out = !!now; tied.visible = !on; loose.visible = !!on; b.root.visible = !out; full.visible = !!on;
-      if (dist > 12 || g.act || !g.garage.walking || g.player.swimming) return;
+      if (dist > 12 || g.act || !g.question.root.hidden || !g.garage.walking || g.player.swimming) return;
       const P = g.player, e = min(hypot(P.x - BUNDLE.x, P.z - BUNDLE.z), hypot(P.x - BIKE.x, P.z - BIKE.z)); if (e > 2.1 || abs(P.y - y) > 1.2) return;
       const c = g.store.data.counts, mail = c['echo:mail'] === 1, fresh = !c['echo:note'];
       if (!on) { g.prompts.offer({ label: 'Look at the bundle', dist: e, act: () => { void wait(); } }); return; }
