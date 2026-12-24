@@ -10,7 +10,7 @@ Object.assign(c, { snowCover: 0.9, snow: 0.2, cloud: 0.8 });
 const counts = s.store.data.counts, dist = () => (S.here ? Math.hypot(S.here.x - P.x, S.here.z - P.z) : 1e9), wrong = [], where = [];
 const BAD = new Set([C.STREET, C.HIGHWAY, C.ALLEY, C.PARKING, C.LAKE, C.RIVER, C.POND, C.TIES, C.BUILDING]);
 /** Every frame: whatever has changed its place was out of sight before and is out of sight now. */
-let stage0 = -1, was = null, moves = 0, lastP = [0, 0], quietFor = 0;
+let way = -1, stage0 = -1, was = null, moves = 0, lastP = [0, 0], quietFor = 0;
 const watch = () => {
   if (Math.hypot(P.x - lastP[0], P.z - lastP[1]) > 25 || !G.settled) quietFor = 60; lastP = [P.x, P.z]; // a jump: no picture of before
   if (S.stage !== stage0) { stage0 = S.stage; if (stage0 === 2) quietFor = 1; } // the second one becomes the only one, where it stands
@@ -18,7 +18,7 @@ const watch = () => {
   if (quietFor-- > 0) { was = h; return; }
   if (h && was && Math.hypot(h.x - was.x, h.z - was.z) > 0.02 || !!h !== !!was) {
     moves++;
-    for (const [q, n] of [[was, 'left'], [h, 'came']]) if (q && Math.hypot(q.x - eye[0], q.z - eye[2]) < 60 && at(() => seen(G, q.x, q.y + 0.75, q.z, 0.75))) wrong.push(`${n} in sight, ${Math.hypot(q.x - eye[0], q.z - eye[2]).toFixed(0)} m off, stage ${S.stage}`);
+    for (const [q, n] of [[was, 'left'], [h, 'came']]) if (q && Math.hypot(q.x - eye[0], q.z - eye[2]) < 60 && at(() => seen(G, q.x, q.y + 0.75, q.z, 0.75))) wrong.push(`${n} in sight, ${Math.hypot(q.x - eye[0], q.z - eye[2]).toFixed(0)} m off, stage ${S.stage}, way ${way}`);
     if (h) { const f = W.floor(h.x, h.z, h.y + 0.4); if (BAD.has(f.cls) || f.kind === 'water') where.push(`on ${f.cls}`); const p = W.collision.resolve(h.x, h.z, h.y + 0.1, h.y + 1.3, 0.3, 0.3); if (p.hx || p.hz) where.push(`in a wall at ${h.x.toFixed(0)}, ${h.z.toFixed(0)}`); if (Math.abs(f.y - h.y) > 0.6) where.push(`${(h.y - f.y).toFixed(1)} m off the ground`); }
   }
   was = h;
@@ -88,6 +88,7 @@ const A = S.PAIRS[0][0], Z = S.PAIRS[0][1];
 { // ---------------------------------------------------------------- random ways
   const spots = Number(process.env.SPOTS ?? 14), n0 = moves; let close = 1e9, met = 0, sec = 0;
   for (let i = 0; i < spots; i++) {
+    way = i;
     let p = null; while (!p) { const x = -3000 + d() * 5000, z = -3000 + d() * 5000; if (W.inPlay(x, z) && !W.surface(x, z).water) p = [x, z]; }
     s.store.data.camera.foot = i % 2 ? 'third' : 'first'; counts['snowman:stage'] = i % 3 ? 3 : 2; counts['snowman:looks'] = i % 3 === 0 ? 0 : 2; was = null; delete s.store.data.quests.snowman;
     await s.go(...p); await load(); was = null; let rate = 0;

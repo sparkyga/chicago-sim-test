@@ -20,8 +20,8 @@ export function stands(g: Game, x: number, z: number, near: number, r = 0.42): n
   if (f.kind === 'deck') for (let i = 0; i < 6; i++) if (abs(W.floor(x + cos(i * PI / 3) * 0.9, z + sin(i * PI / 3) * 0.9, f.y + 0.5).y - f.y) > 0.35) return null; // not at an edge
   return f.y + (f.kind === 'ground' ? W.snow(x, z) * 0.75 : 0);
 }
-/** Can one see it, or will one in a moment? Generous: nothing of it may show. */
-export const shows = (g: Game, p: Spot) => { const c = g.stage.camera.position; return hypot(p.x - c.x, p.z - c.z) < FAR && seen(g, p.x, p.y + 0.72, p.z, 0.95); };
+/** Can one see it, or will one in a moment? Generous: nothing of it may show. In three sizes, because `seen` looks past a corner only at the rim of its ball, and a large one can miss the gap that a small one finds. */
+export const shows = (g: Game, p: Spot) => { const c = g.stage.camera.position; return hypot(p.x - c.x, p.z - c.z) < FAR && (seen(g, p.x, p.y + 0.72, p.z, 0.95) || seen(g, p.x, p.y + 0.75, p.z, 0.7) || seen(g, p.x, p.y + 0.8, p.z, 0.4)); };
 /** Has one noticed it? Its middle has to be in the picture and not too far off. */
 export const plain = (g: Game, p: Spot, far = 30) => { const c = g.stage.camera.position; return hypot(p.x - c.x, p.z - c.z) < far && seen(g, p.x, p.y + 0.9, p.z, 0.16); };
 
