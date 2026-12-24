@@ -10,6 +10,7 @@ const { open } = require('../../../tests/browser/lib.cjs'); const { writeFileSyn
     window.at = (x, z) => { const q = B.world(x, 0, z); return [q[0], q[2]]; };
     window.stand = (x, z, dx = 1, dz = 0) => { const [X, Z] = at(x, z), Q = g.player; Q.x = X; Q.z = Z; Q.y = x > 0 ? plan.SHOP.y : sim.world.surface(X, Z).y; Q.eyeY = Q.y + 1.66; Q.yaw = B.yaw(dx, dz); Q.pitch = 0; Q.vx = Q.vz = 0; g.rig.cut?.(); };
     window.run = (s, dt = 1 / 30) => sim.advance(s, dt);
+    window.go = async (s) => { for (let i = 0; i < s * 2; i++) { sim.advance(0.5, 1 / 30); await new Promise((q) => setTimeout(q)); } }; // for whatever waits for somebody to finish speaking
     window.tap = (c) => { sim.game.input.set(c, true); sim.advance(1 / 30, 1 / 30); sim.game.input.set(c, false); sim.advance(1 / 30, 1 / 30); };
     window.play = (s, who = 'good') => { const r = m.parlor.play.round; if (!window.bot || window.bot.r !== r) window.bot = new bot.Player(r, bot.SKILL[who], 7, (k, d) => sim.game.input.set({ L: 'KeyA', R: 'KeyD', P: 'Space' }[k], d)); const step = r.step.bind(r); r.step = () => { window.bot.press(); step(); }; sim.advance(s, 1 / 30); r.step = step; };
     window.begin = () => { stand(14.25, 3.66); run(0.3); tap('KeyE'); };

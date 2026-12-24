@@ -18,8 +18,8 @@ import * as sound from './sounds';
 export const MEDALS: [number, number, number] = [20000, 60000, 150000], TOP = 250000;
 export const points = (n: number) => `${n.toLocaleString('en-US')} points`;
 const LEAVE = key('KeyE', 'E', 'Leave'), AGAIN = key('Space', 'Space', 'Again'), FLIPS = [key('KeyA', 'A', 'Left flipper'), key('KeyD', 'D', 'Right flipper')], HALVES = ['KeyA', 'KeyD'] as const;
-/** Every key for each of the two buttons. */
-const CODES = [['KeyA', 'ArrowLeft', 'Mouse0', 'ShiftLeft'], ['KeyD', 'ArrowRight', 'Mouse2', 'ShiftRight']] as const, PADS = [[4, 6], [5, 7]] as const;
+/** Every key for each of the two buttons. Not Shift: five times of that and Windows asks whether one needs help. */
+const CODES = [['KeyA', 'ArrowLeft', 'Mouse0'], ['KeyD', 'ArrowRight', 'Mouse2']] as const, PADS = [[4, 6], [5, 7]] as const;
 const mix = (a: number, b: number, k: number) => a + (b - a) * k, ease = (a: number, b: number, t: number) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
 
 /** What the room gives to the game. */

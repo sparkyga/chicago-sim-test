@@ -85,7 +85,9 @@ export function pinball(g: Game) {
   };
   play.onOver = (s) => { known(); d.counts['pinball:l'] = Math.max(d.counts['pinball:l'] ?? 0, play.round?.trips ?? 0); void s; g.quests.complete('haircut'); };
   play.onLeave = () => { mirror?.(); };
-  let mirror: (() => void) | null = null;
+  let mirror: (() => void) | null = null, mach: Machine | null = null, dim: Den['lamp'] | null = null;
+  /** One can play as soon as machine and people are there. */
+  const join = () => { den = mach && crew && dim ? { machine: mach, crew, lamp: dim } : null; };
 
   const mid = at(SHOP.deep / 2, SHOP.wide / 2), hall = at(9, SHOP.wide / 2);
   g.sites.add({ id: 'pinball-front', x: mid[0], z: mid[1], r: 'chunk', build() {
@@ -106,15 +108,15 @@ export function pinball(g: Game) {
   [shop.x, shop.z] = at((IN.part + 0.2) / 2, SHOP.wide / 2); [den0.x, den0.z] = at((IN.part + IN.x1) / 2, SHOP.wide / 2);
   g.sites.add({ id: 'pinball-rooms', x: hall[0], z: hall[1], r: 44, build() {
     const B = builder(), art = new Prints(1100, 620); rooms(B, art);
-    const L = lamp(), A = new Curtain(-1), Z = new Curtain(1), low = g.hud.touch, chalkMap = document.createElement('canvas'); chalkMap.width = 460; chalkMap.height = 300; const tex = new THREE.CanvasTexture(chalkMap), write = () => { chalk(d.best.pinball)(chalkMap.getContext('2d')!, 460, 300); tex.needsUpdate = true; }; write(); mirror = write;
+    const L = lamp(), A = new Curtain(-1), Z = new Curtain(1), chalkMap = document.createElement('canvas'); chalkMap.width = 460; chalkMap.height = 300; const tex = new THREE.CanvasTexture(chalkMap), write = () => { chalk(d.best.pinball)(chalkMap.getContext('2d')!, 460, 300); tex.needsUpdate = true; }; write(); mirror = write;
     const soap = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 0.88), decalMaterial(tex, 0.12)); (soap.material as THREE.Material).userData.own = true; soap.position.set(2.35, 1.74, IN.z1 - 0.045); soap.rotation.y = Math.PI;
-    const mach = new Machine(low); mach.root.position.set(RIG.x, 0, RIG.z); B.block([[RIG.x - 0.06, RIG.z - 0.29], [RIG.x + 1.32, RIG.z - 0.29], [RIG.x + 1.32, RIG.z + 0.29], [RIG.x - 0.06, RIG.z + 0.29]], 0, 1.9);
-    const c = (crew = new Crew(g, B0)); L.pool.userData.k = 1; den = { machine: mach, crew: c, lamp: (k, torch) => { L.bulb.visible = L.pool.visible = k > 0.5; den0.level = 0.06 + 0.24 * k + 0.17 * torch; } }; den.lamp(1, 0);
+    B.block([[RIG.x - 0.06, RIG.z - 0.29], [RIG.x + 1.32, RIG.z - 0.29], [RIG.x + 1.32, RIG.z + 0.29], [RIG.x - 0.06, RIG.z + 0.29]], 0, 1.9);
+    const c = (crew = new Crew(g, B0)); dim = (k, torch) => { L.bulb.visible = L.pool.visible = k > 0.5; den0.level = 0.06 + 0.24 * k + 0.17 * torch; }; dim(1, 0); join();
     // By day somebody sits in the second chair, under a cloth.
     const cape = new Shape(); cape.tube([[0, 1.18, 0], [0, 1.08, 0], [0.1, 0.8, 0], [0.24, 0.62, 0], [0.34, 0.5, 0], [0.36, 0.3, 0]], [[0.08, 0.08], [0.17, 0.24], [0.27, 0.31], [0.36, 0.33], [0.32, 0.33], [0.32, 0.34]], 18, 0xe9e4d4); const sheet = solid(cape, true), q = CHAIRS[1]; sheet.position.set(q.x, 0, q.z); sheet.rotation.y = 2.0; const [ux, uz] = at(q.x, q.z), client = g.locals.extra({ x: ux, y: SHOP.y, z: uz, yaw: SHOP.a + 2.0 - Math.PI / 2, mode: 'sit', seat: 0.54, folk: { skin: 0xc58f6c, hair: 0x5a4636, top: 0x46607a, low: 0x39424a, accent: 0, wear: 0 }, phase: 0.42 });
-    const eye = new THREE.Vector3(); let was: Mode | null = null;
+    let was: Mode | null = null;
     return B.built({
-      extra: [art.mesh(), A.mesh, Z.mesh, soap, L.pool, L.bulb, mach.root, sheet, c.torchlight], rooms: [shop, den0],
+      extra: [art.mesh(), A.mesh, Z.mesh, soap, L.pool, L.bulb, sheet, c.torchlight], rooms: [shop, den0],
       update: (dt) => {
         const [x, z] = here(), day = mode === 'day', late = mode === 'late'; freeze = Math.max(0, freeze - dt);
         if (mode !== was) { // who is there, and where
@@ -126,12 +128,17 @@ export function pinball(g: Game) {
         const [sx, , sz] = B0.local(c.sal.x, 0, c.sal.z), free = late || x > IN.part - 0.05, ask = free && (Math.hypot(x - IN.part, z - CURTAIN.z) < 1.5 || (c.walking && Math.hypot(sx - IN.part, sz - CURTAIN.z) < 1.0)) || (play.on && c.shine > 0.05); hang(!free);
         const old = drape; drape += Math.max(-dt * 1.5, Math.min(dt * 2.4, (ask ? 1 : 0) - drape)); if (old === 0 && drape > 0) sound.draught(audio.near(c.sal.x, c.sal.z, 14) || 0.5); const k = drape * drape * (3 - 2 * drape), sway = Math.sin(drape * Math.PI) * 0.25; A.set(k, sway); Z.set(k, sway);
         c.update(dt, play.on ? play.good : 0, play.on ? play.looks : null, freeze > 0);
-        if (x > 5 || play.on) mach.update(dt, play.round, eye.copy(g.stage.camera.position));
         if (late && x > 0) { const [rx, rz] = at(15.15, SHOP.wide - 0.4); sound.radio(dt, (x > IN.part ? 1 : 0.3) * audio.near(rx, rz, 18) * (play.on ? 0.45 : 1) * (freeze > 0 ? 0.03 : 1)); } else sound.radio(dt, 0);
         if (visit && late && x > IN.back + 0.8 && !busy) { visit = false; if (d.counts['pinball:in'] === 1) { busy = true; void wait(0.4).then(() => wait(sal('Three balls. If you hear a whistle, you are here for a haircut.'))).then(() => { busy = false; }); } }
       },
-      dispose: () => { if (play.on) g.leaveAct(); mach.dispose(); c.leave(); g.locals.dismiss(client); crew = null; den = null; mirror = null; hang(false); drape = 0; },
+      dispose: () => { if (play.on) g.leaveAct(); c.leave(); g.locals.dismiss(client); crew = dim = null; join(); mirror = null; hang(false); drape = 0; },
     });
+  } });
+
+  // A place of its own, so that room and machine are not made in the same picture.
+  g.sites.add({ id: 'pinball-machine', x: hall[0], z: hall[1], r: 42, build() {
+    const B = builder(), m = (mach = new Machine(g.hud.touch)), eye = new THREE.Vector3(); m.root.position.set(RIG.x, 0, RIG.z); join();
+    return B.built({ extra: [m.root], update: (dt) => { if (here()[0] > 5 || play.on) m.update(dt, play.round, eye.copy(g.stage.camera.position)); }, dispose: () => { if (play.on) g.leaveAct(); m.dispose(); mach = null; join(); } });
   } });
 
   /** The hour decides, but nobody is thrown out: whoever is inside at three may stay. */
