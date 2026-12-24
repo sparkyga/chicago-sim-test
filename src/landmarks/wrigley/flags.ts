@@ -62,3 +62,5 @@ export const number = (n: string): Draw => (c, w, h) => {
   c.fillStyle = '#f4f2ea'; c.fillRect(w * 0.26, h * 0.1, w * 0.48, h * 0.8);
   c.fillStyle = '#24478f'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 ${h * 0.82}px ${DISPLAY}`; c.fillText(n, w / 2, h * 0.54);
 };
+/** Blue flag with a year on it. */
+export const year = (n: string): Draw => (c, w, h) => { c.fillStyle = '#2a55b5'; c.fillRect(0, 0, w, h); c.strokeStyle = '#f4f2ea'; c.lineWidth = 5; c.strokeRect(9, 9, w - 18, h - 18); c.fillStyle = '#f4f2ea'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 ${h * 0.6}px ${DISPLAY}`; c.fillText(n, w / 2, h * 0.54); };

@@ -158,17 +158,18 @@ function carve(g: THREE.BufferGeometry, ring: P2[]) {
   g.setIndex(new THREE.BufferAttribute(n0 + cls.length < 65536 ? new Uint16Array(idx) : new Uint32Array(idx), 1));
 }
 
-/** Mapped footpaths are drawn as gravel, also where they cross the plaza or run along the sidewalks of the block. There they get the paving they lie on. */
-const PLAZA: P2[] = [[-609.5, -3152.4], [-571, -3087.5], [-547, -3087.5], [-547, -3168], [-584, -3168], [-603, -3161]], BLOCK = [-612, -358, -3233, -3018];
+/** The whole block of the ballpark is paved with brick, from the walls to the curbs and across the plaza. The map has it as sidewalk, plaza and gravel path. */
+const BLOCK: P2[] = [[-543.5, -3026.3], [-358.6, -3021.7], [-361.5, -3227], [-663.5, -3227]], [BX0, BX1, BZ0, BZ1] = xs(BLOCK), BRICK = new Set<number>([C.PATH, C.PLAZA, C.SIDEWALK, C.PAVED]);
 function repave(c: Chunk) {
-  if (c.x0 > BLOCK[1] || c.x0 + 256 < BLOCK[0] || c.z0 > BLOCK[3] || c.z0 + 256 < BLOCK[2]) return;
-  const paving = (x: number, z: number) => (x < BLOCK[0] || x > BLOCK[1] || z < BLOCK[2] || z > BLOCK[3] ? C.PATH : inside(PLAZA, x, z) ? C.PLAZA : C.SIDEWALK);
+  if (c.x0 > BX1 || c.x0 + 256 < BX0 || c.z0 > BZ1 || c.z0 + 256 < BZ0) return;
+  const here = (x: number, z: number) => x > BX0 && x < BX1 && z > BZ0 && z < BZ1 && inside(BLOCK, x, z);
   for (const o of c.group.children) if (o instanceof THREE.Mesh && !(o instanceof THREE.InstancedMesh) && o.geometry.getAttribute('cls') && o.geometry.getAttribute('normal')) {
-    const P = o.geometry.getAttribute('position'), K = o.geometry.getAttribute('cls') as THREE.BufferAttribute;
-    for (let i = 0; i < K.count; i++) if (K.getX(i) === C.PATH) K.setX(i, paving(P.getX(i) + c.x0, P.getZ(i) + c.z0));
+    const P = o.geometry.getAttribute('position'), K = o.geometry.getAttribute('cls') as THREE.BufferAttribute, I = o.geometry.index!;
+    // By triangle: a corner may be shared with a piece that stays as it is.
+    for (let t = 0; t < I.count; t += 3) { const v = [I.getX(t), I.getX(t + 1), I.getX(t + 2)]; if (BRICK.has(K.getX(v[0])) && here((P.getX(v[0]) + P.getX(v[1]) + P.getX(v[2])) / 3 + c.x0, (P.getZ(v[0]) + P.getZ(v[1]) + P.getZ(v[2])) / 3 + c.z0)) for (const i of v) K.setX(i, C.BRICKS); }
     K.needsUpdate = true;
   }
-  if (c.cls) for (let i = 0; i < c.cls.length; i++) if (c.cls[i] === C.PATH) c.cls[i] = paving(c.x0 + ((i % 512) + 0.5) / 2, c.z0 + (Math.floor(i / 512) + 0.5) / 2);
+  if (c.cls) for (let i = 0; i < c.cls.length; i++) if (BRICK.has(c.cls[i]) && here(c.x0 + ((i % 512) + 0.5) / 2, c.z0 + (Math.floor(i / 512) + 0.5) / 2)) c.cls[i] = C.BRICKS;
 }
 
 function regrade(c: Chunk) {

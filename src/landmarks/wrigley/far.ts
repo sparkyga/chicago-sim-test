@@ -13,8 +13,8 @@ const LIFT = 11;
 
 export function distant(): Kit {
   const K = new Kit(), D = K.draw, F = FRAMES, green = shade(PAINT.steel, 0.95), cream = shade(PAINT.cream, 0.95), seats = 0x3c6a50, low = (k: number) => street(k) - 1.5;
-  // Street side: brick, cream, the open gallery, the eave; then both roofs and the back of the upper deck.
-  K.face(0, F, S_WALL, low, 10.9, PAINT.brick, 0, true).face(0, F, S_WALL, 10.9, 16.9, cream, 0, true).face(0, F, S_WALL, 16.9, 20.8, 0x2f3029, M.TAIL, true).face(0, F, S_WALL, 20.8, 22.2, green, 0, true);
+  // Street side: stucco with the tiles and the brick band, steel, the open gallery, the pale band under the eave; then both roofs and the back of the upper deck.
+  K.face(0, F, S_WALL, low, 11.4, 0xcdc6b4, 0, true).face(0, F, S_WALL + 0.4, 11.4, 12.3, 0x9a4a3a, 0, true).face(0, F, S_WALL, 12.3, 15.2, 0xcdc6b4, 0, true).face(0, F, S_WALL, 15.2, 15.8, PAINT.brick, 0, true).face(0, F, S_WALL, 15.8, 17.4, green, 0, true).face(0, F, S_WALL, 17.4, 20.7, 0x2f3029, M.TAIL, true).face(0, F, S_WALL + 0.4, 20.7, 21.8, 0xe3dfd2, 0, true).face(0, F, S_WALL + 0.4, 21.8, 22.2, green, 0, true);
   K.sheet(0, F, S_BACK, LOWROOF[1][0], lowRoofY, PAINT.roof).face(0, F, 18.2, 23.6, 32.4, green, 0, true);
   for (const [a, b] of [[ROOF[0], ROOF[1]], [ROOF[1], ROOF[2]]]) K.sheet(0, F, a[0], b[0], roofY, PAINT.roof);
   // Field side: the lower deck, the front of the upper deck with its windows, and the seats above it in the shade of the roof.
@@ -29,7 +29,7 @@ export function distant(): Kit {
   field(K); outfield(K); boards(K); towers(K);
   // The offices on Gallagher Way and the red sign over the main gate.
   for (const [y0, y1, c] of [[7, 11, PAINT.brick], [11, 17, cream]] as const) D.box(-553.5 - OX, (y0 + y1) / 2, -3133.5 - OZ, 8.6, y1 - y0, 41, c, 0, 'b');
-  { const p = K.p(25.5, S_WALL + 2.4, 13.6), [ax, az] = at(25, S_WALL), [bx, bz] = at(26, S_WALL); D.at(p[0], 0, p[2], Math.atan2(-(bz - az), bx - ax)); D.box(0, 14.2, 0, 9.7, 6, 1, PAINT.red, M.SIGN, 'b'); D.at(0, 0, 0, 0); }
+  { const p = K.p(26, S_WALL + 1, 13.6), [ax, az] = at(25.5, S_WALL), [bx, bz] = at(26.5, S_WALL); D.at(p[0], 0, p[2], Math.atan2(-(bz - az), bx - ax)); D.box(0, 17.2, 0, 10.6, 6.4, 1, 0xc5322f, M.SIGN, 'b'); D.at(0, 0, 0, 0); }
   return K;
 }
 
@@ -84,7 +84,7 @@ function boards(K: Kit) {
 
 /** Light towers: posts, two walkways, and one bright band for the three rows of lamps. */
 function towers(K: Kit) {
-  const c = shade(PAINT.steel, 0.9);
+  const c = 0xcfd2cc;
   for (const [a, b] of TOWERS) {
     for (let k = a; k <= b; k++) { K.strip(K.p(k, 10.1, 34.4), K.p(k, 10.1, 43), 0.42, face(k), c); K.strip(K.p(k, 10.7, 42.5), K.p(k, 17.6, 34), 0.3, UP, c); }
     for (const y of [36.9, 39.5, 42.4]) for (const [p, q] of pairs(a, b)) K.strip(K.p(p, 10.2, y), K.p(q, 10.2, y), y > 42 ? 0.3 : 0.22, face(p), c);

@@ -2,6 +2,7 @@ import type { Game } from '../game/game';
 import type { Built } from '../game/sites';
 import { dimLow, dimUp, foulGround, frontDeck, lowerDeck, upperDeck } from './wrigley/bowl';
 import { chicagoHour } from '../core/clock';
+import { U } from '../render/materials';
 import { clearings } from './wrigley/clear';
 import { pennant } from './wrigley/corner';
 import { concessions, concourse, plugs } from './wrigley/concourse';
@@ -12,13 +13,14 @@ import { annex, marquee } from './wrigley/front';
 import { prepareGround } from './wrigley/ground';
 import { Kit, Signs } from './wrigley/kit';
 import { SHELL, bleachers, boards, outfieldWall } from './wrigley/outfield';
-import { facade, gallery } from './wrigley/ring';
+import { gallery } from './wrigley/ring';
 import { FLOOD_ROOMS, concourseRooms, daylight, floodlights, lampsBehind, lightByTowers, lightInside } from './wrigley/light';
 import { ballgame } from './wrigley/game';
 import { flags, roofs } from './wrigley/roof';
 import { ROOF_GROUPS, announcer, market, plaza, rooftops } from './wrigley/plaza';
 import { seatDetail, seatMesh } from './wrigley/seats';
 import { sight } from './wrigley/sight';
+import { facade } from './wrigley/street';
 import { yards } from './wrigley/yards';
 
 /** Beyond this distance from the middle of the park nobody looks into the concourse or at the backs of the seats. */
@@ -50,7 +52,7 @@ export function wrigley(g: Game) {
   site('street', () => { const { S, K } = front ?? (() => { const T = new Signs(), F = facade(T); return { S: T, K: F.street }; })(); front = null; return outside(K.built({ extra: S.meshes() })); });
   site('gallery', () => { const S = new Signs(), K = gallery(S); return lightByTowers(K.built({ extra: S.meshes() }), 'gallery'); });
   site('annex', () => { const S = new Signs(); return annex(S).built({ extra: S.meshes() }); });
-  site('marquee', () => { const { K, extra } = marquee(); let t = 0; return K.built({ extra, update: (dt) => { if ((t += dt) > 7) { t = 0; nextMessage(); } } }); });
+  site('marquee', () => { const { K, extra, night } = marquee(); let t = 0; return K.built({ extra, update: (dt) => { night(U.uNight.value > 0.35); if ((t += dt) > 7) { t = 0; nextMessage(); } } }); });
   // The concourse is drawn only where one can look into it; elsewhere dark panels close its openings. Its lamps light people only
   // while it is drawn, because the shader has room for three boxes and the floodlights need them.
   const lamps = concourseRooms(), open_ = (d: number) => d < NEAR && (!here.bowl || here.mouth), noShadow = (b: Built) => { b.root!.traverse((o) => { o.castShadow = false; }); return b; };

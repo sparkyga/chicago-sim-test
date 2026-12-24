@@ -303,6 +303,13 @@ void groundDetail(inout vec3 c, int k, vec2 w, float px, inout float hold) {
   }
   else if (k == 30 || k == 31 || k == 38) { c *= 0.92 + 0.10 * n2 - 0.12 * mid * step(0.8, vnoise(w * 5.0)); hold = 0.72; }
   else if (k == 21) { c *= 0.95 + 0.06 * n2; }
+  else if (k == 44) { // brick pavers, with a pale band every few metres
+    float r = floor(w.y / 0.115), u = w.x / 0.23 + r * 0.5, t = h21(vec2(floor(u), r));
+    c *= 0.93 + 0.08 * n1 + 0.06 * n2; c = mix(c, c * mix(vec3(0.74, 0.76, 0.80), vec3(1.16, 1.04, 0.98), t), 0.25 + 0.75 * fine);
+    c *= 1.0 - 0.20 * fine * max(1.0 - band(fract(w.y / 0.115), 0.07, 1.2, px / 0.115), 1.0 - band(fract(u), 0.035, 1.2, px / 0.23));
+    vec2 b = abs(fract((w + 1.3) / 5.6) - 0.5) * 5.6; c = mix(c, vec3(0.60, 0.44, 0.31), 0.75 * (1.0 - smoothstep(0.25, 0.9, px)) * (1.0 - clamp((min(b.x, b.y) - 0.12) / px + 0.5, 0.0, 1.0)));
+    hold = 0.86;
+  }
 }
 `;
 
