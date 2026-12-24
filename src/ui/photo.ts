@@ -118,7 +118,7 @@ export class Booth {
     show(this.root, false);
     hud.root.classList.remove('shooting');
     input.loose = false; input.clear();
-    stage.air.apply(w.q, stage.camera.position, 0); this.g.hold(0, true); // or streets would stay wet for a while, and lamps lit
+    stage.air.apply(w.q, stage.camera.position, 0); this.g.frozen(0, true); // or streets would stay wet for a while, and lamps lit
     this.g.rig.cut();
     this.onClose();
   }
@@ -161,7 +161,7 @@ export class Booth {
     const { g } = this, { input: I, stage } = g, cam = stage.camera, p = cam.position, R = g.avatar.root.position, C = g.player, own = this.panel.contains(document.activeElement);
     if (I.hit('Backspace') || I.pressed.has(1)) { this.close(); return; }
     if (I.hit('KeyK') || (!own && I.hit('Enter'))) void this.take();
-    g.hold(dt, this.stale); this.stale = false;
+    g.frozen(dt, this.stale); this.stale = false;
     g.onKeys(ROUND, ''); // with fingers the thumbs keep their places
     this.keys(I.padded && !I.touch);
     // Look. A long lens turns slower.

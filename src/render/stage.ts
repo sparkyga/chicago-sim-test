@@ -18,6 +18,8 @@ export class Stage {
   /** Since when nothing can be drawn because the browser has taken the graphics memory back, or 0. Phones do so while another app is in front;
    *  most return it, and three.js then builds everything again. */
   gone = 0;
+  /** Everything stands still (`g.hold`): the sky as well. */
+  still = false;
   private reach = 0;
 
   constructor(host: HTMLElement, private settings: Settings) {
@@ -73,7 +75,7 @@ export class Stage {
     let r = near;
     while (r < near + height * 2.6 && r < 1700) r *= 1.35; // steps, so shadows do not crawl
     if (r !== this.reach) { this.reach = r; this.sun.shadow.camera.far = r; this.sun.shadow.normalBias = 0.12 * Math.min(3, r / 340); }
-    this.air.apply(this.conditions, this.camera.position, dt);
+    this.air.apply(this.conditions, this.camera.position, this.still ? 0 : dt, this.still);
     this.camera.updateMatrixWorld();
     for (const f of this.before) f(this.camera, r);
     this.sun.shadow.autoUpdate = this.sun.intensity > 0.03; // no light, no shadows to draw
