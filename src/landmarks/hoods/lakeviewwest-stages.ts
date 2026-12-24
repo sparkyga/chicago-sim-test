@@ -1,0 +1,74 @@
+import { M } from '../../game/art';
+import type { Shape } from '../../world/build/shape';
+import { volume, win } from '../exteriors/facade';
+import { blade, write, type Kit } from '../exteriors/kit';
+import * as P from './parts';
+
+/** Around the crossing of Lincoln, Ashland and Belmont, after photos: what is left of two theaters, a tower of brick, and a corner of glass. */
+const B = M.BRICK, CUT = M.CONCRETE, G = M.GLASS, DARK = 0x2b2927, TERRA = 0xd3c7ac, SHADE = 0xb5a686;
+const face = (S: Shape, x: number, z0: number, z1: number, y0: number, y1: number, c: number, m = 0) => S.quad([x, y0, z1], [x, y0, z0], [x, y1, z0], [x, y1, z1], c, m);
+const urn = (S: Shape, x: number, y: number, z: number, h: number) => { S.box(x, y + h * 0.12, z, h * 0.34, h * 0.24, h * 0.34, TERRA, CUT, 'b'); S.cyl(x, z, y + h * 0.24, y + h * 0.6, h * 0.08, h * 0.19, 8, TERRA, CUT); S.ball(x, y + h * 0.66, z, h * 0.17, h * 0.13, h * 0.17, 7, SHADE, CUT); S.cyl(x, z, y + h * 0.74, y + h, h * 0.07, h * 0.02, 6, TERRA, CUT); };
+
+/** The front of the Belmont Theatre, 1635 West Belmont Avenue, Walter W. Ahlschlager, 1925: cream terracotta, twisted columns before three rows of windows, a tall blind arch under a crest at each end,
+ *  urns along the balustrade. The house behind it was built in 1996. */
+export function belmont(k: Kit) {
+  const p = k.wall(-1644.01, -2176.02, -1686.65, -2175.11), S = p.draw, L = 21.3, foot = 4.7, sp = 15.2, H = 17.3, pav = 7;
+  // Ground floor: pale stone, shops, a dark canopy.
+  face(S, 0.08, -L, L, -1, foot, 0xc6bda8, CUT); for (let i = 0; i < 9; i++) { const z = -L + 2.4 + i * 4.72; if (i === 5) { P.canopy(p, { z, w: 3.8, d: 1.6, y: 2.9 }); win(S, 0.1, 0.1, z, 2.6, 2.7, { cols: 2, rows: 2, frame: DARK, sill: false, lit: true }); } else win(S, 0.1, 0.65, z, 3.5, 2.9, { cols: 3, rows: 2, frame: DARK, sill: false, lit: i % 3 > 0 }); }
+  S.box(0.25, foot, 0, 0.5, 0.36, L * 2, TERRA, CUT, 'k'); S.box(0.16, foot - 0.4, 0, 0.32, 0.2, L * 2, SHADE, CUT, 'k');
+  const m = L - pav, n = 8, w = (m * 2) / n; face(S, 0.06, -m, m, foot, sp, 0x4a4742, CUT);
+  for (let i = 0; i < n; i++) { const z = -m + w * (i + 0.5); for (let f = 0; f < 3; f++) { win(S, 0.08, foot + 0.55 + f * 3.4, z, w - 0.9, 2.75, { cols: 2, rows: 2, frame: 0x2a2d30, sill: false, lit: (i * 3 + f) % 5 > 1 }); if (f) S.disc(0.11, foot + 0.05 + f * 3.4, z, 0.36, 10, TERRA, CUT); } }
+  for (let i = 0; i <= n; i++) { const z = -m + w * i, x = 0.5; S.box(x, foot + 0.5, z, 1, 0.7, 1, TERRA, CUT, 'b'); S.cyl(x, z, foot + 0.85, sp - 0.9, 0.36, 0.33, 9, TERRA, CUT, false); for (let j = 0; j < 11; j++) { const y = foot + 1.1 + j * 0.8, a = j * 0.9; S.beam([x + Math.cos(a) * 0.36, y, z + Math.sin(a) * 0.36], [x + Math.cos(a + 1.5) * 0.36, y + 0.62, z + Math.sin(a + 1.5) * 0.36], 0.13, SHADE, CUT); S.beam([x + Math.cos(a + 3.1) * 0.36, y, z + Math.sin(a + 3.1) * 0.36], [x + Math.cos(a + 4.6) * 0.36, y + 0.62, z + Math.sin(a + 4.6) * 0.36], 0.13, SHADE, CUT); } S.cyl(x, z, sp - 0.95, sp - 0.35, 0.27, 0.46, 9, 0xc9a77a, CUT); S.box(x, sp - 0.2, z, 0.85, 0.3, 0.85, TERRA, CUT); urn(S, 0.5, H + 0.75, z, 1.7); }
+  for (const s of [1, -1]) { const z = s * (L - pav / 2), r = 1.75, y0 = foot + 1, ys = 10.1, N = 10, q = (t: number, e: number, d: number) => [d, ys + Math.sin(t) * e, z + Math.cos(t) * e]; S.box(0.12, (foot + sp) / 2, z, 0.5, sp - foot, pav, 0xb7a382, B, 'k'); for (const e of [1, -1]) for (let j = 0; j < 13; j++) S.box(0.2, foot + 0.6 + j * 0.8, z + e * (pav / 2 - 0.45), 0.42, 0.66, j % 2 ? 0.95 : 0.65, TERRA, CUT, 'k');
+    // The arch: a lattice of cream in a carved frame, a crest over it, a balcony on brackets below.
+    face(S, 0.4, z - r, z + r, y0, ys, 0xb9ab8c, CUT); for (let i = 0; i < N; i++) { const a = (Math.PI * i) / N, b = (Math.PI * (i + 1)) / N, c = [0.4, ys, z]; S.quad(c, c, q(b, r, 0.4), q(a, r, 0.4), 0xb9ab8c, CUT); S.quad(q(a, r, 0.56), q(a, r + 0.55, 0.56), q(b, r + 0.55, 0.56), q(b, r, 0.56), TERRA, CUT); S.quad(q(a, r + 0.55, 0.56), q(a, r + 0.55, 0.36), q(b, r + 0.55, 0.36), q(b, r + 0.55, 0.56), TERRA, CUT); }
+    for (let i = -2; i <= 2; i++) S.box(0.44, (y0 + ys) / 2 + 0.5 * (2 - Math.abs(i)), z + i * 0.58, 0.07, ys - y0 + (2 - Math.abs(i)), 0.13, 0xe0d6bf, CUT, 'k'); for (let j = 0; j < 7; j++) S.box(0.43, y0 + 0.5 + j * 0.72, z, 0.06, 0.12, r * 2, 0xe0d6bf, CUT, 'k');
+    for (const e of [1, -1]) { S.box(0.5, (y0 + ys) / 2, z + e * (r + 0.32), 0.36, ys - y0, 0.6, TERRA, CUT, 'k'); for (let j = 0; j < 6; j++) S.box(0.7, y0 + 0.5 + j * 0.8, z + e * (r + 0.32), 0.1, 0.4, 0.4, SHADE, CUT, 'k'); }
+    S.box(0.62, y0 - 0.1, z, 0.9, 0.24, 5, TERRA, CUT, 'k'); for (const e of [1.9, 0.65, -0.65, -1.9]) S.box(0.5, y0 - 0.45, z + e, 0.6, 0.5, 0.3, SHADE, CUT, 'k');
+    S.ball(0.42, 13.4, z, 0.3, 1.05, 0.85, 9, TERRA, CUT); S.ball(0.6, 13.4, z, 0.22, 0.65, 0.5, 8, SHADE, CUT); for (const e of [1, -1]) { S.ball(0.4, 12.8, z + e * 1.05, 0.22, 0.42, 0.5, 7, TERRA, CUT); S.ball(0.4, 14.1, z + e * 0.8, 0.2, 0.35, 0.36, 7, TERRA, CUT); } for (const e of [-2.9, -1, 1, 2.9]) urn(S, 0.5, H + 0.75, z + e, Math.abs(e) > 2 ? 2.6 : 1.9); }
+  // Entablature, cornice, balustrade.
+  S.box(0.35, sp + 0.35, 0, 0.7, 0.7, L * 2, TERRA, CUT, 'k'); S.box(0.3, sp + 1, 0, 0.6, 0.6, L * 2, SHADE, CUT, 'k'); S.box(0.6, H - 0.65, 0, 1.2, 0.4, L * 2 + 0.3, TERRA, CUT, 'k'); S.box(0.5, H - 0.25, 0, 0.8, 0.5, L * 2, TERRA, CUT, 'k'); S.box(0.5, H + 0.72, 0, 0.34, 0.16, L * 2, TERRA, CUT); for (let i = 0; i < 76; i++) { const z = -L + 0.3 + i * 0.56; S.quad([0.5, H, z + 0.12], [0.5, H, z - 0.12], [0.5, H + 0.66, z - 0.12], [0.5, H + 0.66, z + 0.12], TERRA, CUT, true); }
+  // The upper floors of the new house stand back from the front.
+  { const q = [[-1682, -2162], [-1680.4, -2096], [-1645, -2097], [-1646.4, -2163]].map(([x, z]) => { const [u, , v] = p.local(x, 0, z); return [u, v] as [number, number]; }).reverse(); volume(p, q, 16.6, 23.6, 0xb8ab92, 0); }
+}
+
+/** The Lincoln Theatre building of 1912 at the point between Lincoln and Ashland: new floors on its roof, stairs of iron on the Ashland side, a tall sign on Lincoln. The walls come from the book. */
+export function lincoln(k: Kit) {
+  const p = k.wall(-1531.91, -2147, -1530.14, -2084.04), S = p.draw, c = 0xc6bda6, x = 0.04; // toward Ashland: +z is the end at the corner
+  for (const y of [5.4, 9, 12.4]) { S.box(0.65, y, 19.5, 1.2, 0.07, 6, c); for (const h of [0.5, 1]) S.box(1.24, y + h, 19.5, 0.05, 0.05, 6, c); for (const e of [16.5, 22.5]) S.box(0.65, y + 1, e, 1.2, 0.05, 0.05, c); } for (const [a, b, u, v] of [[5.4, 9, 17.2, 21.8], [9, 12.4, 21.8, 17.2]]) for (const d of [0.5, 1.1]) S.beam([d, a, u], [d, b, v], 0.12, c); for (const [a, b, u, v] of [[5.4, 9, 17.2, 21.8], [9, 12.4, 21.8, 17.2]]) for (let j = 1; j < 11; j++) S.box(0.8, a + ((b - a) * j) / 11, u + ((v - u) * j) / 11, 0.6, 0.04, 0.24, c);
+  p.bump(0, 1.25, 16.5, 22.5, 5.2, 5.45);
+  // The hall of the theater: tall piers of stone with glass between them.
+  const n = 8, a = 11, w = 4.7; face(S, x, a - n * w - 0.6, a + 0.6, 4.7, 14.2, 0x3a3f42, G); for (let j = 0; j <= n; j++) S.box(0.22, 9.4, a - j * w, 0.44, 9.6, 1.5, 0xbcb39f, CUT, 'k'); for (const y of [7.6, 10.8]) S.box(0.1, y, a - (n * w) / 2, 0.14, 0.5, n * w, 0x5b5247, 0, 'k');
+  // New floors, set back.
+  const at = (q: number[][]) => q.map(([X, Z]) => { const [u, , v] = p.local(X, 0, Z); return [u, v] as [number, number]; }); volume(p, at([[-1527, -2137], [-1525.6, -2093], [-1514, -2093.5], [-1499, -2108], [-1521, -2137]]), 14.6, 18.2, 0xc9c5b8, 0, { parapet: 0.2 }); volume(p, at([[-1526.7, -2136], [-1526.2, -2122], [-1512, -2122], [-1519, -2136]]), 18, 21.2, 0xc9c5b8, 0, { parapet: 0.2 });
+  const s = k.wall(-1488.6, -2113.58, -1526.11, -2149.38); blade(s, 'LOFTS', { z: 14, y: 5.6, h: 5.4, d: 1.9, body: 0x2a2724, css: '#efe9da', color: '#8c2420' });
+}
+
+/** The loft building north of School Street with its tower of brick: windows in pairs, a band of stone, a blind arch on every side under a curved edge. */
+export function tower(k: Kit) {
+  const p = k.wall(-1621.6, -2349.18, -1566.72, -2349.97), S = p.draw, z = -6.6, w = 4.3, x0 = -8.2, x1 = 0.45, R = 31, T = 43.4, TOP = 49.6, BR = 0x9a7d5c, STONE = 0xc9bda2, cx = (x0 + x1) / 2;
+  p.box(cx, T / 2, z, x1 - x0, T, w * 2, BR, B, 'tb'); p.block([[x0, z - w], [x1, z - w], [x1, z + w], [x0, z + w]], T, TOP);
+  for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2, r = i % 2 ? w : (x1 - x0) / 2, l = i % 2 ? (x1 - x0) / 2 : w; p.frame(cx + Math.cos(a) * r, 0, z - Math.sin(a) * r, a);
+    if (i === 0) for (let f = 0; f < 7; f++) for (const u of [-1.35, 1.35]) win(S, 0.02, 1.3 + f * 4.4, u, 2, 2.6, { cols: 2, rows: 2, frame: 0xd8d2c2, trim: STONE, head: 0.2, lit: (f + u) % 2 > 0 });
+    for (let f = 0; f < 3; f++) for (const u of [-1, 1]) win(S, 0.02, R + 1.4 + f * 3.8, u, 1.15, 1.9, { cols: 1, rows: 2, frame: DARK, trim: STONE, head: 0.2, lit: f === 1 }); for (const e of [1, -1]) S.box(0.12, (R + T) / 2, e * (l - 0.55), 0.24, T - R, 1.1, BR, B, 'k');
+    S.box(0.25, T, 0, 0.6, 0.55, l * 2 + 0.7, STONE, CUT, 'k'); S.box(0.12, T - 0.7, 0, 0.3, 0.3, l * 2 + 0.3, STONE, CUT, 'k');
+    // The head: a wall whose edge rises in a bow, and a sunk arch in it.
+    const N = 12, m = l - 0.25, e = (u: number) => TOP - 1.1 + 1.1 * Math.max(0, 1 - ((u / (m * 0.72)) ** 2)), ar = m * 0.66, ay = T + 2.1; for (let j = 0; j < N; j++) { const u0 = -m + (m * 2 * j) / N, u1 = -m + (m * 2 * (j + 1)) / N; S.quad([-0.2, T, u1], [-0.2, T, u0], [-0.2, e(u0), u0], [-0.2, e(u1), u1], BR, B); S.quad([-0.75, e(u0), u0], [-0.75, e(u1), u1], [0.02, e(u1) + 0.02, u1], [0.02, e(u0) + 0.02, u0], STONE, CUT, true); S.quad([-0.75, T, u0], [-0.75, T, u1], [-0.75, e(u1), u1], [-0.75, e(u0), u0], BR, B); S.quad([0.02, e(u1) - 0.25, u1], [0.02, e(u1), u1], [0.02, e(u0), u0], [0.02, e(u0) - 0.25, u0], STONE, CUT, true);
+      const t0 = (Math.PI * j) / N, t1 = (Math.PI * (j + 1)) / N, q = (t: number, r2: number, d: number) => [d, ay + Math.sin(t) * r2, Math.cos(t) * r2], c = [-0.17, ay, 0]; S.quad(c, c, q(t1, ar, -0.17), q(t0, ar, -0.17), 0x7c6047, B); S.quad(q(t0, ar, 0), q(t0, ar + 0.4, 0), q(t1, ar + 0.4, 0), q(t1, ar, 0), 0xb0926c, B); S.quad(q(t0, ar + 0.4, 0), q(t0, ar + 0.4, -0.2), q(t1, ar + 0.4, -0.2), q(t1, ar + 0.4, 0), 0xb0926c, B); }
+    face(S, -0.17, -ar, ar, T + 0.3, ay, 0x7c6047, B); for (const s of [1, -1]) S.box(-0.1, T + 1.2, s * (ar + 0.2), 0.2, 1.8, 0.4, 0xb0926c, B, 'k'); }
+  p.frame(); S.quad([x0, TOP - 1.6, z + w], [x1, TOP - 1.6, z + w], [x1, TOP - 1.6, z - w], [x0, TOP - 1.6, z - w], 0x6f675b, CUT);
+  // Balconies of black iron on the side toward Belmont.
+  for (let f = 1; f < 6; f++) for (const u of [-25, -19.5, -14, 1.5, 7, 13, 19, 25]) { if (Math.abs(u - z) < w + 1.4) continue; const y = 1.2 + f * 4.4; S.box(0.6, y, u, 1.2, 0.12, 2.8, 0x24282a); S.box(1.17, y + 1, u, 0.05, 0.06, 2.8, 0x24282a); for (let j = 0; j < 9; j++) S.quad([1.17, y, u - 1.38 + j * 0.345 + 0.02], [1.17, y, u - 1.38 + j * 0.345 - 0.02], [1.17, y + 1, u - 1.38 + j * 0.345 - 0.02], [1.17, y + 1, u - 1.38 + j * 0.345 + 0.02], 0x24282a, 0, true); for (const e of [-1.38, 1.38]) S.box(0.6, y + 1, u + e, 1.15, 0.05, 0.05, 0x24282a); win(S, 0.03, y + 0.15, u, 2.2, 2.7, { cols: 2, rows: 1, frame: DARK, sill: false, lit: (f + u) % 3 > 1 }); }
+}
+
+/** Whole Foods at Belmont and Ashland, 2017: the corner is glass from the ground to the roof, the doors stand in a dark frame, the name over them. */
+export function wholefoods(k: Kit) {
+  for (const [a, b, c, d, door] of [[-1533.91, -2228.23, -1533.03, -2216.03, 0], [-1533.03, -2216.03, -1524.11, -2198.99, 1], [-1524.11, -2198.99, -1516.71, -2203.11, 0], [-1516.11, -2199.84, -1497, -2200.1, 0]]) {
+    const p = k.wall(a, b, c, d), S = p.draw, l = Math.hypot(c - a, d - b), H = 12.7, n = Math.max(2, Math.round(l / 2.1)); p.box(0.1, H / 2, 0, 0.3, H, l + 0.15, 0x6f8787, G); for (let i = 0; i <= n; i++) S.box(0.3, H / 2, -l / 2 + (l * i) / n, 0.12, H, 0.07, 0xb7bfc0, 0, 'ktb'); for (let j = 0; j <= 6; j++) S.box(0.29, (H * j) / 6, 0, 0.1, 0.08, l, 0xb7bfc0, 0, 'k'); S.box(0.2, H + 0.1, 0, 0.6, 0.34, l + 0.3, 0xd5d8d6);
+    if (door) { p.box(0.75, 1.9, -2.6, 1.3, 3.8, 7, 0x2f3436, 0, 'b'); win(S, 1.42, 0.1, -2.6, 5.4, 2.9, { cols: 5, rows: 1, frame: 0xa7aeb0, sill: false, lit: true }); p.board(9.6, 4.2, (g, w, h) => { g.clearRect(0, 0, w, h); write(g, 'WHOLE', w / 2, h * 0.36, w * 0.94, h * 0.42, '#eef0ec', { lit: true, weight: 800, outline: '#6f7a78' }); write(g, 'FOODS', w / 2, h * 0.74, w * 0.94, h * 0.42, '#eef0ec', { lit: true, weight: 800, outline: '#6f7a78' }); }, 0.62, 8.2, -1.2, { cut: true, px: 60 }); } }
+}
+/** The YMCA on Marshfield Avenue: a stone portal and the upright sign. Target: the wall toward its parking lot. */
+export function yandstore(k: Kit) {
+  const y = k.wall(-1645.46, -2528.14, -1644, -2462.9); P.portal(y, { doors: 2, z: 4, name: 'YMCA', trim: P.SAND, arch: 'round', steps: 0.4 }); blade(y, 'YMCA', { z: 27.5, y: 6.2, h: 6.4, d: 1.7, body: 0x9e2a26, css: '#a82c27', color: '#fff4e4', edge: 0xd9d2c2 });
+  const t = k.wall(-1643.18, -2399.5, -1600.83, -2400.03); t.board(16, 1.5, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'Welcome to Lake View', w / 2, h / 2, w * 0.96, h * 0.8, '#4a4d50', { italic: true, font: 'Georgia, serif', weight: 700 }); }, 0.05, 9.2, 7, { cut: true, px: 50 }); t.board(7, 1.3, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'TARGET', w / 2, h / 2, w * 0.96, h * 0.86, '#b3201f', { lit: true, weight: 900 }); }, 0.05, 6, -10, { cut: true, px: 60 });
+}

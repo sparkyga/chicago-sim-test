@@ -1,8 +1,11 @@
 import type { Game } from '../../game/game';
-import { clear, group } from '../exteriors/kit';
+import { clear, clearWall, group } from '../exteriors/kit';
 import { burley } from './lakeviewwest-burley';
 import { bank, bindery, diner, library, market } from './lakeviewwest-lincoln';
 import { luke } from './lakeviewwest-luke';
+import { andrew, hamilton, klein, merryman, wang, wieboldt } from './lakeviewwest-parks';
+import { belmont, lincoln, tower, wholefoods, yandstore } from './lakeviewwest-stages';
+import * as P from './parts';
 
 /** Lake View west of Southport Avenue: what is added by hand to schools, churches, parks and houses, see world/book/lakeviewwest.ts for the walls themselves. */
 export function lakeviewwest(g: Game) {
@@ -18,4 +21,13 @@ export function lakeviewwest(g: Game) {
   g.world.clearing([[-1706, -3791], [-1688, -3791], [-1688, -3801], [-1706, -3801]], { furniture: false, cars: false }); group(g, 'dinergrill', -1698, -3787, 'chunk', diner);
   g.world.clearing([[-1862, -2816], [-1854, -2816], [-1846, -2800], [-1846, -2794], [-1862, -2794]], { furniture: false, cars: false }); group(g, 'paulinamarket', -1840, -2812, 'chunk', market);
   g.world.clearing([[-1743, -2274], [-1696, -2274], [-1696, -2284], [-1743, -2284]], { cars: false }); group(g, 'lincolnbelmont', -1720, -2262, 'chunk', library);
+  // Parks and school yards. Trees go only where something stands now.
+  for (const [x, z, r] of [[-1949.3, -2912, 9], [-1954.5, -2941.5, 3.5], [-1710.6, -3331.6, 6], [-1690.9, -3331.4, 4], [-1899.6, -1839.3, 8], [-1899, -1467.2, 9], [-1890.5, -1470.5, 2.5], [-1904, -1462.5, 2], [-1677.2, -2834.2, 6.5], [-1677.4, -2815.8, 6.5]]) clear(g, x, z, r);
+  for (const [x, z] of [[-1950.4, -2949], [-1683, -3329.8], [-1902, -1865.6], [-1869.4, -1479.5], [-1683.5, -2805.6], [-1690.5, -2806.2], [-1793.5, -3003.4], [-1775, -2985.5]]) clear(g, x, z, 3);
+  group(g, 'kleinpark', -1949, -2920, 200, klein); group(g, 'merrymanpark', -1701, -3331, 200, merryman); group(g, 'wieboldtpark', -1901, -1846, 200, wieboldt); group(g, 'wangpark', -1892, -1470, 220, wang);
+  clearWall(g, -1716.5, -2814, -1706.5, -2814.1, 6); group(g, 'hamiltonschool', -1712, -2832, 260, hamilton); clearWall(g, -1818, -3009.1, -1810, -3009.2, 5); group(g, 'standrew', -1805, -3000, 260, andrew);
+  // Theaters, the tower and the corner of glass around Lincoln, Ashland and Belmont.
+  clearWall(g, -1644, -2176, -1686.6, -2175.1, 6); group(g, 'belmonttheatre', -1665, -2176, 'chunk', belmont); clearWall(g, -1531.9, -2147, -1530.2, -2086, 5); group(g, 'lincolntheatre', -1526, -2125, 'chunk', lincoln);
+  g.world.lowerFar([[-1639, -2383], [-1639, -2347], [-1565, -2347], [-1565, -2383]], 37.4); clearWall(g, -1621.6, -2349.2, -1566.7, -2350, 4, { doors: false }); group(g, 'lofttower', -1590, -2354, 1500, tower); clearWall(g, -1534, -2228, -1524.1, -2199, 5); group(g, 'wholefoods', -1524, -2210, 'chunk', wholefoods); clearWall(g, -1645.4, -2505, -1644.6, -2489, 5); group(g, 'lakeviewy', -1640, -2450, 260, yandstore);
+  group(g, 'zentemple', -1804, -2802, 180, (k) => { const p = k.wall(-1810.32, -2801.65, -1798.28, -2801.86); P.portal(p, { trim: P.CREAM, arch: 'flat', steps: 0.4, name: 'ZEN BUDDHIST TEMPLE' }); });
 }
