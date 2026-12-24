@@ -38,7 +38,7 @@ const chimney = (p: Place, x: number, z: number, y0: number, y1: number, c: numb
 const wall = (k: Kit, e: E, y: number) => k.wall(...e, y);
 
 /** 538: yellow brick, a long hipped roof, a low wide dormer, a deep porch. */
-export function h538(k: Kit) { const p = wall(k, [580, -2745.3, 593.9, -2749.4], 4.4), w = 14.4; hipped(p, w, 25, 7.2, 11.6, 1.25, 0x5d5147, 0x6b4a2e); dormer(p.draw, -2.6, 0, 4.6, 8.2, 9.8, 4, { wall: 0xb88a48, roof: 0x5d5147, trim: 0x2f6a5c, n: 4, hip: true }); porch(p, { w: 13.4, d: 3, post: 0xb88a48, brick: 0xb88a48, roof: 0x5d5147, trim: 0x6b4a2e, n: 4, step: 3.4 }); chimney(p, -9, w / 2 - 0.7, 7, 13, 0xb88a48, 1.3); chimney(p, -9, -w / 2 + 0.7, 7, 13, 0xb88a48, 1.3); }
+export function h538(k: Kit) { const p = wall(k, [580, -2745.3, 593.9, -2749.4], 4.4), w = 14.4; hipped(p, w, 25, 7.2, 11.6, 1.25, 0x5d5147, 0x6b4a2e); dormer(p.draw, -2.6, 0, 4.6, 8.2, 9.8, 4, { wall: 0xb08d5a, roof: 0x5d5147, trim: 0x2f6a5c, n: 4, hip: true }); porch(p, { w: 13.4, d: 3, post: 0xb08d5a, brick: 0xb08d5a, roof: 0x5d5147, trim: 0x6b4a2e, n: 4, step: 3.4 }); chimney(p, -9, w / 2 - 0.7, 7, 13, 0xb08d5a, 1.3); chimney(p, -9, -w / 2 + 0.7, 7, 13, 0xb08d5a, 1.3); }
 /** 546: red brick and stone bands; a gable with a round-headed window in the middle, a wider one to the right, white columns at the door. */
 export function h546(k: Kit) {
   const p = wall(k, [546.4, -2741.4, 559.2, -2744.2], 4.3), D = p.draw, r = 0xa04a35, st = 0xcabd9f, sl = 0x55585a; hipped(p, 13, 16.4, 8.6, 13.4, 0.5, sl, st);
@@ -76,7 +76,7 @@ export function h567(k: Kit) {
 }
 /** Daniel O. Hill House on Barry Avenue: orange Roman brick, eaves two metres wide, piers with carved capitals, broad steps between urns, a dormer of carved stone. */
 export function hill(k: Kit) {
-  const p = wall(k, [707.1, -1982.8, 720.5, -1983.2], 5.5), D = p.draw, o = 0xc08a5e, st = 0xcfc6b2, rf = 0x8a8680, br = 0x6b4a38; hipped(p, 13.4, 22, 8.2, 12.2, 1.5, rf, br); chimney(p, -6, 6.2, 8, 13.8, 0xb06a48, 1.6, 0.9); chimney(p, -6, -6.2, 8, 13.8, 0xb06a48, 1.6, 0.9);
+  const p = wall(k, [707.1, -1982.8, 720.5, -1983.2], 5.5), D = p.draw, o = 0xb98d68, st = 0xcfc6b2, rf = 0x8a8680, br = 0x6b4a38; hipped(p, 13.4, 22, 8.2, 13, 1.5, rf, br); chimney(p, -6, 6.2, 8, 13.8, 0xb06a48, 1.6, 0.9); chimney(p, -6, -6.2, 8, 13.8, 0xb06a48, 1.6, 0.9);
   const d = 3.6, y = 1.2, h = 4.3, w = 15.2; p.floor(0.02, -w / 2, d, w / 2, y, 0xbab2a2, CUT, 0.16); D.box(d - 0.14, y / 2 - 0.3, 0, 0.2, y + 0.55, w, o, B, 'b'); for (const s of [1, -1]) D.box(d / 2, y / 2 - 0.3, s * (w / 2 - 0.1), d, y + 0.55, 0.2, o, B, 'b');
   for (const z of [-7.2, -2.7, 2.7, 7.2]) { p.box(d - 0.5, (y + h) / 2, z, 0.9, h - y, 0.95, o, B, 'b'); D.box(d - 0.5, h - 0.35, z, 1.1, 0.7, 1.15, st, CUT); D.box(d + 0.02, h - 0.75, z, 0.3, 0.9, 0.6, st, CUT); D.ball(d + 0.18, h - 0.45, z, 0.2, 0.26, 0.3, 7, st); }
   for (const s of [1, -1]) { D.box(d - 0.3, y + 0.42, s * 4.95, 0.34, 0.85, 3.6, o, B, 'b'); D.box(d - 0.3, y + 0.9, s * 4.95, 0.5, 0.14, 3.7, st, CUT); p.fence(d - 0.3, s * 3.1, d - 0.3, s * 6.8, y - 0.2, y + 0.95); D.box(d / 2, y + 0.42, s * 7.4, d - 0.9, 0.85, 0.34, o, B, 'b'); D.box(d / 2, y + 0.9, s * 7.4, d - 0.8, 0.14, 0.5, st, CUT); p.fence(0, s * 7.4, d, s * 7.4, y - 0.2, y + 0.95); p.box(d + 1.1, 0.6, s * 2.5, 2.2, 1.7, 0.9, o, B, 'b'); D.box(d + 1.1, 1.52, s * 2.5, 2.4, 0.16, 1.1, st, CUT); D.cyl(d + 1.3, s * 2.5, 1.6, 1.8, 0.2, 0.15, 10, st, CUT); D.cyl(d + 1.3, s * 2.5, 1.8, 2.25, 0.18, 0.48, 12, st, CUT); D.ball(d + 1.3, 2.35, s * 2.5, 0.42, 0.3, 0.42, 8, 0x5b7a45, M.FOLIAGE); }

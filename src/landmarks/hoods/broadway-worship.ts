@@ -22,16 +22,16 @@ function ogive(S: Shape, x: number, y: number, z: number, w: number, h: number, 
 /** Temple Sholom on Lake Shore Drive, after photos of 1930: a low ring of dressed stone with the doors in it, an octagon with three tall arches to a side, a second
  *  one set back with small arches in threes, and a roof of eight slopes. */
 export function temple(k: Kit) {
-  const p = k.at(613, -2920.5, 0.435, 4.32), D = p.draw, st = 0xb9ab90, lt = 0xcfc3a8, dk = 0xa89a80, roof = 0x6f6c66, LOW = 6.2, MID = 18.5, TOP = 25.2;
+  const p = k.at(613, -2920.5, 0.435, 4.32), D = p.draw, st = 0xc9bda2, lt = 0xd9ceb5, dk = 0xb5a88d, roof = 0x6f6c66, LOW = 6.2, MID = 18.5, TOP = 25.2;
   const foot = mine(p, [[588.19, -2934.32], [607.22, -2893.47], [612.41, -2895.12], [613.77, -2892.82], [631.21, -2901.22], [632.29, -2902.57], [630.05, -2908.69], [633.64, -2918.87], [637.15, -2920.82], [628.47, -2939.95], [624.8, -2938.45], [614.16, -2942.19], [611.61, -2947.54], [610.24, -2947.71], [591.12, -2938.72], [592.32, -2936.27]]);
   // The ring at the street: courses of stone over the walls of the map.
   each(p, foot, (S, l, i) => {
-    S.box(0.02, LOW / 2 - 0.4, 0, 0.12, LOW + 0.8, l + 0.12, st, ST, 'kb'); S.box(0.1, LOW, 0, 0.36, 0.34, l + 0.3, lt, CUT, 'k'); S.box(0.1, 0.3, 0, 0.24, 1, l + 0.2, dk, CUT, 'k');
+    S.box(0.1, LOW / 2 - 0.4, 0, 0.3, LOW + 0.8, l + 0.12, st, ST, 'kb'); S.box(0.16, LOW, 0, 0.5, 0.34, l + 0.3, lt, CUT, 'k'); S.box(0.16, 0.3, 0, 0.34, 1, l + 0.2, dk, CUT, 'k');
     if (i === 8) { // three doors to the lake, a row of corbels over each
       S.box(0.5, 0.05, 0, 3.2, 0.24, 17, 0xc9c0ac, CUT, 'k');
-      for (const z of [-5.6, 0, 5.6]) { S.box(0.16, 1.9, z, 0.3, 4, 3.2, lt, CUT, 'kb'); S.box(0.3, 1.65, z, 0.1, 3.1, 2.1, 0x3d2c20, M.BOARDS, 'kb'); S.box(0.36, 1.65, z, 0.05, 3.1, 0.06, 0x20160f); for (const e of [-0.2, 0.2]) S.box(0.4, 1.5, z + e, 0.06, 0.5, 0.05, 0xb08d4a, M.METAL); corbels(S, 0.08, 4.75, z - 1.8, z + 1.8, lt, CUT, { step: 0.6, h: 0.5, d: 0.3 }); }
-    } else if (i === 0) for (const z of [-15, -5, 5, 15]) arches(S, 2, z, 4, 4.4, 2.2, lt, 0.08);
-    else if (l > 9) { const n = l > 15 ? 7 : 2, w = l > 15 ? 9 : 2.6; if (l > 15) { arches(S, 1.7, -1.5, n, w, 2.7, lt, 0.08); S.box(0.3, 1.7, l / 2 - 2.6, 0.5, 4, 3.2, lt, CUT, 'kb'); lancet(S, 0.56, 0, l / 2 - 2.6, 1.9, 3.3, { trim: dk, glass: 0x3d2c20 }); } else { for (const e of [-0.75, 0.75]) win(S, 0.08, 0.3, e, 1.15, 3.1, { arch: true, cols: 2, rows: 3, frame: 0x3d2c20, trim: lt, sill: false, surround: 0.22 }); arches(S, 4.3, 0, 5, 2.2, 0.8, lt, 0.08); S.box(0.1, 2, -l / 2 + 1.8, 0.05, 1.6, 0.4, 0x23282c, M.GLASS, 'k'); } }
+      for (const z of [-5.6, 0, 5.6]) { S.box(0.3, 1.9, z, 0.3, 4, 3.2, lt, CUT, 'kb'); S.box(0.44, 1.65, z, 0.1, 3.1, 2.1, 0x3d2c20, M.BOARDS, 'kb'); S.box(0.5, 1.65, z, 0.05, 3.1, 0.06, 0x20160f); for (const e of [-0.2, 0.2]) S.box(0.54, 1.5, z + e, 0.06, 0.5, 0.05, 0xb08d4a, M.METAL); corbels(S, 0.25, 4.75, z - 1.8, z + 1.8, lt, CUT, { step: 0.6, h: 0.5, d: 0.3 }); }
+    } else if (i === 0) for (const z of [-15, -5, 5, 15]) arches(S, 2, z, 4, 4.4, 2.2, lt, 0.25);
+    else if (l > 9) { const n = l > 15 ? 7 : 2, w = l > 15 ? 9 : 2.6; if (l > 15) { arches(S, 1.7, -1.5, n, w, 2.7, lt, 0.25); S.box(0.3, 1.7, l / 2 - 2.6, 0.5, 4, 3.2, lt, CUT, 'kb'); lancet(S, 0.56, 0, l / 2 - 2.6, 1.9, 3.3, { trim: dk, glass: 0x3d2c20 }); } else { for (const e of [-0.75, 0.75]) win(S, 0.25, 0.3, e, 1.15, 3.1, { arch: true, cols: 2, rows: 3, frame: 0x3d2c20, trim: lt, sill: false, surround: 0.22 }); arches(S, 4.3, 0, 5, 2.2, 0.8, lt, 0.25); S.box(0.26, 2, -l / 2 + 1.8, 0.05, 1.6, 0.4, 0x23282c, M.GLASS, 'k'); } }
   });
   // The great octagon. Toward the alley its corners are square.
   const oct: XZ[] = [[-16.6, -18.8], [-16.6, 18.8], [10.2, 18.8], [18.2, 10.6], [18.2, -10.6], [10.2, -18.8]], up = (h: number) => h;
@@ -66,14 +66,15 @@ export function anshe(k: Kit) {
   D.box(gx - 0.05, y0 + 1.15, z0, 0.1, 2.4, W - 1.4, 0x3a2a20, 0, 'kb'); for (const z of [-1.95, -0.66, 0.66, 1.95]) { D.box(gx + 0.02, y0 + 1.12, z0 + z, 0.1, 2.24, 1.2, 0x4a3528, M.BOARDS, 'kb'); for (const y of [0.45, 1.1, 1.75]) D.box(gx + 0.08, y0 + y, z0 + z, 0.05, 0.46, 0.86, 0x35251b, 0, 'k'); D.box(gx + 0.12, y0 + 1.1, z0 + z + (z > 0 === Math.abs(z) > 1 ? -0.48 : 0.48), 0.06, 0.34, 0.05, 0xb9a06a, M.METAL); } p.bump(-0.2, gx + 0.1, z0 - half, z0 + half, -0.3, H - 1);
   // Platform, three steps and rails.
   p.floor(0.2, z0 - half - 0.4, 3.6, z0 + half + 0.4, y0, 0xbdb6a8, CUT, y0 + 0.4); p.stairs(4.8, 0, z0 - 0.5, 3.55, y0, z0 - 0.5, 4.6, 0xbdb6a8, CUT); for (const z of [z0 - 2.9, z0 + 1.9]) { p.fence(3.6, z, 4.8, z, 0, y0 + 0.9); for (const [x, y] of [[3.6, y0], [4.8, 0]]) D.beam([x, y, z], [x, y + 0.95, z], 0.06, 0x23272a); D.beam([3.6, y0 + 0.95, z], [4.8, 0.95, z], 0.06, 0x23272a); }
-  // The name in bronze letters on a band to the right, windows below it.
-  D.box(0.08, 3.75, -6, 0.2, 0.7, 11, wh, CUT, 'k'); p.board(9.6, 0.5, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, "ANSHE SHOLOM B'NAI ISRAEL", w / 2, h / 2, w * 0.98, h * 0.86, '#3b2f22', { weight: 700 }); }, 0.21, 3.75, -6, { px: 60, cut: true });
-  for (const z of [-2.6, -5.4, -8.2, -10.6]) win(D, 0.08, 1.2, z, 1.7, 1.9, { cols: 2, rows: 2, frame: 0xe4e0d4, trim: wh }); D.box(0.07, 4.35, 9.2, 0.2, 0.3, 5.4, wh, CUT, 'k'); D.quad([0.04, -0.4, 12], [0.04, -0.4, z0 + half], [0.04, 4.2, z0 + half], [0.04, 4.2, 12], br, B);
+  // The wall to the right in one piece, the name in bronze letters on a band, windows below it.
+  D.box(0.1, 2.05, -6, 0.3, 4.7, 11.4, br, B, 'kb'); D.box(0.12, 4.42, -6, 0.44, 0.18, 11.5, wh, CUT, 'k');
+  D.box(0.2, 3.72, -6, 0.2, 0.72, 11.4, wh, CUT, 'k'); p.board(9.6, 0.5, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, "ANSHE SHOLOM B'NAI ISRAEL", w / 2, h / 2, w * 0.98, h * 0.86, '#3b2f22', { weight: 700 }); }, 0.32, 3.72, -6, { px: 60, cut: true });
+  for (const z of [-2.6, -5.4, -8.2, -10.6]) win(D, 0.25, 1.2, z, 1.7, 1.9, { cols: 2, rows: 2, frame: 0xe4e0d4, trim: wh }); D.box(0.07, 4.35, 9.2, 0.2, 0.3, 5.4, wh, CUT, 'k'); D.box(0.1, 2.05, (12 + z0 + half) / 2, 0.3, 4.7, 12 - z0 - half, br, B, 'kb');
 }
 
 /** St. Peter's Episcopal Church on Belmont Avenue: a square tower with battlements, a low porch with two red doors, a wide window in the gable behind it. */
 export function peter(k: Kit) {
-  const p = k.wall(410.55, -2215.63, 404.14, -2215.39, 5), D = p.draw, st = 0x9b917c, lt = 0xb8ad96, dk = 0x857b68, red = 0xa8201c, T = 11.2, w = 6.5;
+  const p = k.wall(410.55, -2215.63, 404.14, -2215.39, 5), D = p.draw, st = 0xa89e88, lt = 0xc2b8a2, dk = 0x857b68, red = 0xa8201c, T = 11.2, w = 6.5;
   const R: XZ[] = [[0.12, w / 2], [0.12, -w / 2], [-w, -w / 2], [-w, w / 2]];
   walls(D, R, -0.6, T, st, ST); flat(D, R, T - 0.2, 0x6d6a63); p.block(R, -0.5, T);
   each(p, R, (S, l, i) => {
