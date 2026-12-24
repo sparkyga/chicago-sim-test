@@ -43,10 +43,14 @@ Each has one idea that is also its form. In four of them one can see it in the p
 - The two wishes I have: let the player start `nearly-midnight` at 23:58:43 on 24 and 31 December, if music is on and nothing is playing. Its five clocks then meet at midnight exactly. And if a bridge over the river ever goes up, `one-sailboat` is its music.
 
 ## Tests
-- `npx tsc --noEmit` clean; `tests/data.test.mjs` 7 of 7; all 38 headless suites pass, `music` 44 of 44.
+On the state with the common branch as of `29bf27a`:
+- `npx tsc --noEmit` clean; `tests/data.test.mjs` 7 of 7; 47 of 48 headless suites pass in one go, `music` 44 of 44. The one is `animals`: a pigeon in a wall. Run alone it passes twice here, and on the common branch without my work another check of it failed once (a goose 0.3 cm off the ground). It depends on chance, not on the songs.
 - All seven files play in Chromium through an `<audio>` element and decode to the length in their JSON; first sound after 0.3 s.
 - `tests/browser/music.cjs` does **not** get through on this machine: three checks pass, then the page runs out of memory (one Chrome process at 9.7 GB). The music branch without my work (`e00ca28`) crashes at the same place, so it is not the songs; I did not look further.
-- Merging the common branch gave one conflict, `src/landmarks/wrigley/game/crowd.ts`: I kept both the new loudness of the crowd and the line that keeps other music out of the ballpark.
+
+Merging, and what I decided there:
+- `src/landmarks/wrigley/game/crowd.ts`: both the new loudness of the crowd and the line that keeps other music out of the ballpark.
+- `docs/building.md`: both new chapters, Music and Races. The common branch also has an old unresolved conflict in that file (lines 88 to 92, one line twice, with its markers); it is mended in my branch.
 
 ## Approximate, for LOG.md
 The bells are one model of a bronze bowl at five pitches, not recordings of real churches. Real drawbridges on this river open by radio and schedule, the horn signal is the one in the federal rules. Real clocks strike faster than one stroke in 4.5 to 10 seconds.
