@@ -3,7 +3,7 @@ import { audio } from '../core/audio';
 import { chicagoHour } from '../core/clock';
 import { since, stamp } from '../core/days';
 import { sunAt } from '../core/sun';
-import type { Game } from '../game/game';
+import { always, type Game } from '../game/game';
 import { seen } from '../game/seen';
 import { LAT, LON } from '../render/atmosphere';
 import type { Room } from '../render/rooms';
@@ -15,7 +15,7 @@ import { Hang } from './thirteen/hang';
 import { Minute } from './thirteen/minute';
 import { along, at, BENCHES, DOOR, END, EVERY, GAP, GEESE, HALF, HEADING, ID, LAST, line, NEXT, RISE, SIT, spot, STROKES, TEN, THROAT, TOWER, WAY } from './thirteen/plan';
 import { hinge, honk, stroke, throat, tick, wake, wind } from './thirteen/sound';
-import { always, go, stands, stop, tock } from './thirteen/still';
+import { go, stands, stop } from './thirteen/still';
 
 const { min, max, hypot, floor, abs, PI } = Math;
 const HOOO = ['Hooooo.', 'Hoooooo.', 'Hooooooo.', 'Hoooo.'];
@@ -65,7 +65,7 @@ export function thirteen(g: Game) {
   const finish = () => { if (!g.quests.has(ID)) g.quests.complete(ID); };
   let lit = false;
   const light = (k: number) => {
-    const on = k > 0.01; if (on !== lit) { lit = on; if (on) { const y = W.surface(...at(1.5, 0)).y; warm.y0 = y - 1.4; warm.y1 = y + 4.2; cool.y0 = flock!.base - 1; cool.y1 = flock!.base + 14; g.rooms.add(warm, cool); } else g.rooms.remove(warm, cool); }
+    const on = k > 0.01; if (on !== lit) { lit = on; if (on) { const y = W.surface(...at(1.5, 0)).y; warm.y0 = y - 1.4; warm.y1 = y + 4.2; cool.y0 = flock!.base + 1.75; cool.y1 = flock!.base + 14; g.rooms.add(warm, cool); } else g.rooms.remove(warm, cool); }
     warm.level = 0.5 * k; cool.level = 0.34 * min(1, 2 * k);
   };
 
@@ -164,7 +164,7 @@ export function thirteen(g: Game) {
 
   // ------------------------------------------------------------- every picture --
   const every = (dt: number) => {
-    tock(); if (!(dt > 0)) return;
+    if (!(dt > 0)) return;
     step(dt); peek.flock = flock; peek.ansel = ansel; peek.hang = hang; peek.minute = minute; peek.clock = clock; peek.count = count; peek.stage = show?.s ?? null;
   };
   const step = (dt: number) => {

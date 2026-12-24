@@ -3,8 +3,11 @@ import { climbPose } from '../player/pose';
 import * as THREE from 'three';
 import { audio } from '../core/audio';
 import { key, type Input, type Key } from '../core/input';
-import { atHour, worldTime } from '../core/clock';
+import { atHour, pass, present, worldTime } from '../core/clock';
+import { Lamps } from './lamps';
+import { Patch } from './patch';
 import { Spell } from './spell';
+import { tryout } from './tryout';
 import type { Conditions } from '../render/atmosphere';
 import { conditions, type Live } from '../core/live';
 import { Prompts } from '../core/prompts';
@@ -68,6 +71,10 @@ const STILL = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-m
 
 /** Squares for finding a way out on foot, in metres. */
 const GRID = 0.6, cell = (x: number, z: number) => (Math.round(x / GRID) + 8192) * 16384 + Math.round(z / GRID) + 8192;
+
+type Timed = ((dt: number) => void) & { always?: boolean };
+/** For `g.each`: this one's time goes on while everything else stands still (`g.hold`). */
+export const always = (f: (dt: number) => void): ((dt: number) => void) => { (f as Timed).always = true; return f; };
 
 /** Lets a landmark take over the player: a train seat, a batter's box, a theatre seat. */
 export interface Act {
@@ -223,6 +230,7 @@ export class Game {
 
   constructor(readonly world: World, readonly atlas: Atlas, readonly live: Live, readonly stage: Stage, readonly input: Input, readonly hud: Hud, readonly settings: Settings, readonly store: Store) {
     this.player = new Player(world);
+    this.patch = new Patch(world);
     this.ladders = new Ladders(world);
     this.player.ladders = this.ladders.around;
     this.avatar = new Avatar(store.data.look);
@@ -290,7 +298,7 @@ export class Game {
   /** Teleport. The world freezes behind a veil until the ground there has loaded. */
   goTo(x: number, z: number, o: { yaw?: number; face?: [number, number]; /** Land on the sidewalk of a street that runs this way. */ along?: [number, number]; /** Bring this vehicle along. */ ride?: string; /** Runs on arrival, instead of getting onto anything. */ then?: () => void } = {}) {
     this.leaveAct();
-    this.spell.drop();
+    this.spell.drop(); this.patch.clear(); this.lamps.off(); this.hold(false);
     if (!this.garage.parkedBy(x, z)) this.garage.forget();
     const P = this.player, W = this.world;
     [P.x, P.z] = W.clampToPlay(x, z);
@@ -480,13 +488,16 @@ export class Game {
 
   frame(dt: number) {
     const { player: P, world: W, input, garage: G, settings, hud } = this;
-    U.uTime.value += dt;
+    if (this.held && !this.holds()) this.hold(false);
+    const world = this.held ? 0 : dt; // the time of the world, and that of the player
+    U.uTime.value += world; pass(dt - world, world);
     audio.beat();
     // A fast plane sees the ground coming: load ahead of it.
     const ahead = G.riding && G.current!.flight ? Math.min(2.2, (0.35 * W.radius) / Math.max(1, Math.hypot(P.vx, P.vz))) : 0;
     W.update(P.x + P.vx * ahead, P.z + P.vz * ahead);
     this.ladders.update(P.x, P.z);
-    this.outside(dt);
+    if (!this.held || this.chosen !== this.asSet) this.outside(world);
+    this.patch.update(dt); this.lamps.update(world);
     if (!this.settled && this.landing && W.isReady(P.x, P.z) && this.sites.ready(P.x, P.z)) this.land();
     const [mx0, my0] = input.look(), turn = this.wheel.on && !input.touch ? 0 : 1, mx = mx0 * turn, my = my0 * turn, zoom = input.held('KeyZ'), s = 0.0021 * settings.sensitivity * (zoom ? 0.35 : 1);
     P.yaw -= mx * s;
@@ -494,8 +505,9 @@ export class Game {
     this.still = mx || my ? 0 : this.still + dt;
     if (input.active) this.looked += (Math.abs(mx) + Math.abs(my)) * s + (G.walking && input.held('ArrowLeft') !== input.held('ArrowRight') ? 1.9 * dt : 0);
     if (input.hit('F3') || input.hit('Backquote')) hud.toggleDebug();
+    if (hud.debugOpen === true && this.settled) tryout(this);
     if (!this.settled && this.tabs()) return;
-    if (!this.settled || !input.active) { this.wheel.close(); if (this.settled && this.studio !== null) this.pose(dt); this.view(dt, zoom); this.shelter(dt); this.sites.update(dt, P.x, P.z); this.others(dt); return; }
+    if (!this.settled || !input.active) { this.wheel.close(); if (this.settled && this.studio !== null) this.pose(dt); this.view(dt, zoom); this.shelter(dt); this.sites.update(world, P.x, P.z, dt); this.others(world, dt); return; }
 
     if (this.asking) {
       const a = this.asking;
@@ -538,9 +550,9 @@ export class Game {
       this.act?.update(dt);
     }
     audio.listen(P.x, P.z);
-    this.ambience.update(dt);
-    this.sites.update(dt, P.x, P.z);
-    this.others(dt);
+    this.ambience.update(world);
+    this.sites.update(world, P.x, P.z, dt);
+    this.others(world, dt);
     this.explore.update(dt, P.x, P.y, P.z, Math.hypot(P.vx, P.vz), this.tutorial.early);
     { const d = this.store.data, n = d.hoods.length + d.places.length; if (n !== this.seen) { this.seen = n; this.quests.check(); } }
     this.travel(dt);
@@ -550,7 +562,7 @@ export class Game {
     this.pose(dt);
     this.view(dt, zoom);
     this.shelter(dt);
-    { const h = this.stage.renderer.domElement.height, v = G.riding ? G.current : null; if (v?.flight) G.pilot.effects(dt, v, this.stage.camera.position); G.pilot.always(dt, h, this.stage.conditions.wind); this.fx.update(dt, h); } this.garage.tread.update(dt);
+    { const h = this.stage.renderer.domElement.height, v = G.riding ? G.current : null; if (v?.flight) G.pilot.effects(dt, v, this.stage.camera.position); G.pilot.always(world, h, this.stage.conditions.wind); this.fx.update(world, h); } this.garage.tread.update(dt);
     this.status();
     this.guide();
   }
@@ -592,10 +604,10 @@ export class Game {
 
   private faults = new Map<(dt: number) => void, number>();
   /** Everything landmarks do each frame. One that keeps failing is left out, so the rest goes on. */
-  private others(dt: number) {
+  private others(dt: number, own = dt) {
     for (let i = 0; i < this.each.length; i++) {
       const f = this.each[i];
-      try { f(dt); } catch (e) {
+      try { f((f as Timed).always ? own : dt); } catch (e) {
         console.error(e);
         const n = (this.faults.get(f) ?? 0) + 1;
         this.faults.set(f, n);
@@ -604,8 +616,20 @@ export class Game {
     }
   }
 
+  private held = false;
+  /** Everything stands still: water, trains, traffic, people, animals, what falls, the sky and a spell. The player, what they ride, the running act, prompts and the
+   *  interface go on, and so does whatever says so: `g.each.push(always((dt) => …))`, a site with `always: true`. False if it cannot be now: in a race, a small game or on a train. */
+  hold(on: boolean): boolean {
+    if (on && !this.holds()) return false;
+    if (on !== this.held) { this.held = this.stage.still = on; audio.hold(on); }
+    return true;
+  }
+  get holding() { return this.held; }
+  /** Nothing is going on that needs the time of the world. */
+  private holds() { const a = this.act; return !this.races.on && !(a && (a.game || a.music === 'game' || a.music === 'race' || a.why === 'You are on a train')); }
+
   /** Photo mode: nothing moves on. Only what depends on the camera follows, and with `fresh` lamps and windows too, after the hour or the weather has changed. */
-  hold(dt: number, fresh: boolean) {
+  frozen(dt: number, fresh: boolean) {
     const P = this.player;
     this.world.update(P.x, P.z);
     this.shelter(dt);
@@ -635,6 +659,10 @@ export class Game {
   /** Time, weather and season without any spell: what has to do with the real day goes by it, such as shop hours, bells and whatever is written into the save. */
   get truth(): Conditions { return this.real ?? this.stage.conditions; }
 
+  /** A round patch of July or January: `g.patch.set({ x, z, r, to })`, `g.patch.clear(seconds)`, `g.patch.at(x, z)`. */
+  readonly patch: Patch;
+  /** Lamps and windows: `g.lamps.paint(tex, k)`, `from`, `wake`, `sleep`, `dark`. */
+  readonly lamps = new Lamps();
   /** Another hour, weather or season for a while: `g.spell.cast({ id, hour, weather, season }, { seconds, fade })`. */
   readonly spell = new Spell(() => (this.live.age < 180 ? this.live.data : { weather: null, waves: null }));
   /** Settings a spell was cast under. Whoever turns them, with N or in the menu, wants to see what they have chosen. */
@@ -652,7 +680,7 @@ export class Game {
     if ((this.clock -= dt) > 0) return;
     this.clock = 1;
     const d = this.live.data;
-    const h = this.races.on?.course.hour, now = new Date();
+    const h = this.races.on?.course.hour, now = present();
     this.real = conditions(h === undefined ? worldTime(now, this.settings) : atHour(worldTime(now, this.settings), h), this.live.age < 180 ? d.weather : null, d.waves, this.settings);
   }
 

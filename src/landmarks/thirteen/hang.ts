@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Game } from '../../game/game';
+import { Fx } from '../../render/fx';
 import { U } from '../../render/materials';
 import { glass } from './sound';
 
@@ -22,6 +23,9 @@ export class Hang {
   on = false; kind: Bits = 'frost';
   /** How many have rung, and the last note, for tests. */
   rung = 0; note = -1;
+
+  /** Dust falls while everything else stands, so it has a clock of its own. */
+  private fx: Fx | null = null; private rest = 0;
 
   constructor(private g: Game) {}
 
@@ -47,6 +51,7 @@ export class Hang {
   private bare() { if (!this.mesh) return; this.mesh.removeFromParent(); this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose(); this.mesh = null; this.seed = null; this.attr = null; }
 
   update(dt: number) {
+    if (this.fx) { this.fx.update(dt, this.g.stage.renderer.domElement.height); if (!this.on && (this.rest += dt) > 2) { this.fx.points.removeFromParent(); this.fx.points.geometry.dispose(); (this.fx.points.material as THREE.Material).dispose(); this.fx = null; } }
     if (this.mesh) {
       this.u.uCam.value.copy(this.g.stage.camera.position);
       if (this.on) this.u.uK.value = min(1, this.u.uK.value + dt / 0.9); else { this.u.uGone.value += dt; if ((this.u.uK.value -= dt / 2.2) <= 0) this.bare(); }
@@ -70,7 +75,7 @@ export class Hang {
   private touch(ax: number, ay: number, az: number, bx: number, by: number, bz: number, r: number) {
     const got: [small: number, x: number, y: number, z: number][] = [], own = this.seed, f = own ? null : this.falling(), S = own ?? (f?.seed.array as Float32Array | undefined);
     if (!S) return got;
-    const snow = own ? 1 : f!.u.uKind.value, amt = own ? 2 : f!.u.uAmt.value, t = own ? 0 : U.uTime.value, size = own || snow > 0.5 ? SIZE : 26, wx = own ? 0 : U.uWind.value.x * 0.8 * t, wz = own ? 0 : U.uWind.value.y * 0.8 * t;
+    const snow = own ? 1 : f!.u.uKind.value, amt = own ? 2 : f!.u.uAmt.value, t = own ? 0 : U.uTime.value, size = own || snow > 0.5 ? SIZE : 26, wx = f?.u.uBlown.value.x ?? 0, wz = f?.u.uBlown.value.y ?? 0;
     const dx = bx - ax, dz = bz - az, L = dx * dx + dz * dz, reach = r + Math.sqrt(L) + 0.01, low = min(ay, by) + (own || snow > 0.5 ? 0.05 : -0.45), high = max(ay, by) + TALL, wrap = (v: number) => v - size * floor(v / size + 0.5);
     for (let i = 0; i < S.length; i += 3) {
       const sx = S[i], sy = S[i + 1], sz = S[i + 2]; if (sy > amt || sy < 0) continue;
@@ -87,8 +92,9 @@ export class Hang {
   }
 
   private dust(x: number, y: number, z: number) {
-    const c = this.mesh ? KINDS[this.kind].dust : 0xf4f8ff, n = this.kind === 'leaf' && this.mesh ? 7 : 5;
-    for (let i = 0; i < n; i++) this.g.fx.add(x + (random() - 0.5) * 0.04, y + (random() - 0.5) * 0.04, z + (random() - 0.5) * 0.04, (random() - 0.5) * 0.35, 0.15 * random(), (random() - 0.5) * 0.35, 0.7 + random() * 0.6, 0.016 + random() * 0.014, c, 0.85, 0, 0.9);
+    if (!this.fx) { this.fx = new Fx(); this.g.stage.scene.add(this.fx.points); }
+    this.rest = 0; const c = this.mesh ? KINDS[this.kind].dust : 0xf4f8ff, n = this.kind === 'leaf' && this.mesh ? 7 : 5;
+    for (let i = 0; i < n; i++) this.fx.add(x + (random() - 0.5) * 0.04, y + (random() - 0.5) * 0.04, z + (random() - 0.5) * 0.04, (random() - 0.5) * 0.35, 0.15 * random(), (random() - 0.5) * 0.35, 0.7 + random() * 0.6, 0.016 + random() * 0.014, c, 0.85, 0, 0.9);
   }
   dispose() { this.end(); this.bare(); }
 }

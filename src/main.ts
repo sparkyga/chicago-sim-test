@@ -1,6 +1,8 @@
+import { TRY } from './game/tryout';
 import { type Object3D, Vector3 } from 'three';
 import './ui/style.css';
 import { audio } from './core/audio';
+import { present } from './core/clock';
 import { Input, typing } from './core/input';
 import { readLayout } from './core/keys';
 import { Live } from './core/live';
@@ -181,7 +183,7 @@ async function boot() {
       mini.el.hidden = !settings.minimap;
       if (started && settings.showCompass && !menu.isOpen) aim(dt);
       mini.dim(U.uNight.value > 0.55);
-      widget.update(new Date(), stage.conditions.time, live, settings);
+      widget.update(present(), stage.conditions.time, live, settings);
       // Behind the veil, or before the start, a picture now and then is enough. The time goes into loading.
       if (render && (game.settled || ++unseen % 4 === 0)) stage.render(dt, stage.camera.position.y - world.surface(player.x, player.z).y);
       if (hud.debugOpen) {
@@ -190,6 +192,7 @@ async function boot() {
           `${fps.toFixed(0)} fps, ${r.calls} draw calls, ${(r.triangles / 1e6).toFixed(2)} M triangles`,
           `x ${player.x.toFixed(1)}  z ${player.z.toFixed(1)}  y ${player.y.toFixed(2)}`,
           `chunks ${world.chunks.size} loaded, ${world.pending} pending, ${world.collision.count} solids`,
+          TRY,
         ].join('\n'));
       }
       input.endFrame();

@@ -14,7 +14,7 @@ import { clack } from './sound';
 
 const { sin, cos, min, max, PI, hypot, atan2, exp, random, floor } = Math, TAU = PI * 2;
 /** Top of a back above the place of a goose in the air, and the eye of the gull above its own. */
-const LOIN = 0.405, SEES = 0.20;
+const LOIN = 0.405, SEES = 0.20, /** It looks at you with one eye. */ ASIDE = 0.62;
 const wrap = (a: number) => atan2(sin(a), cos(a)), ease = (u: number) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
 
 /** `lawn`: asleep, grazing. `up`: on their way into the line. `still`: in it. `look`: round, and what was that. `off`: away. */
@@ -61,7 +61,7 @@ export class Flock {
         // Never with the wings straight up: somebody has to get past them.
         beat: [2.2, 3.6, 1.5, 4.6, 2.9, 1.75, 4.2, 3.2, 1.6, 2.5, 4.75, 3.9, 1.9, 3.0, 4.4, 2.35, 1.55, 3.4][i], x: x0, y: y0, z: z0, a: a0, v: 0, bank: 0, wait: rnd() * 0.4, prints: false });
     }
-    { const [x1, z1] = spot(END + 0.36), [x0, z0] = spot(END + 24, 7), y1 = this.base + back(GEESE - 1) + 1.66 - SEES; this.gull = { f: new Fowl(q.bones as never, fowlManner(BUILDS.gull.how), 1), p: new Float32Array(NUMS), act: 'stand', t: 0, left: 0, side: 1, x0, z0, y0: y1 + 5, a0: HEADING + PI, x1, z1, y1, long: 3.4, beat: 5.45, x: x0, y: y1 + 5, z: z0, a: HEADING + PI, v: 0, bank: 0, wait: 0.1, prints: false }; }
+    { const [x1, z1] = spot(END + 0.40, -0.10), [x0, z0] = spot(END + 24, 7), y1 = this.base + back(GEESE - 1) + 1.66 - SEES; this.gull = { f: new Fowl(q.bones as never, fowlManner(BUILDS.gull.how), 1), p: new Float32Array(NUMS), act: 'stand', t: 0, left: 0, side: 1, x0, z0, y0: y1 + 5, a0: HEADING + PI, x1, z1, y1, long: 3.4, beat: 5.45, x: x0, y: y1 + 5, z: z0, a: HEADING + PI, v: 0, bank: 0, wait: 0.1, prints: false }; }
     for (const [i, b] of [...this.all, this.gull].entries()) { b.p[LOOK] = i < GEESE ? 0 : 1; b.p[SIZE] = 1; b.p[WHO] = (i * 0.37) % 1; b.f.place(0, 0, 0, b.a); }
     // Two soft webbed prints on a back.
     const F = new Shape(); for (const [x, z] of [[-0.05, 0.05], [0.06, -0.045]]) { F.disc(0, 0, 0, 0.01, 3, 0); const c = [x, 0, z]; for (let e = 0; e < 12; e++) { const r = (h: number) => { const a = (h / 12) * TAU; return [x + cos(a) * 0.062, 0, z + sin(a) * 0.026]; }; F.tri(c, r(e + 1), r(e), 0xe9edf2); } }
@@ -117,7 +117,7 @@ export class Flock {
 
   /** On the way to its place in the line, `u` from 0 to 1. The wings are at the right point of their beat when it gets there. */
   private climb(b: Goose, dt: number, u: number, left: number) {
-    const gull = b === this.gull, e = gull ? 1 - (1 - u) ** 1.35 : u ** 1.55, h = gull ? 1 - (1 - u) ** 1.7 : u ** 1.45, dx = b.x1 - b.x0, dz = b.z1 - b.z0, way = gull ? HEADING + PI : HEADING, a = way + wrap(atan2(-dz, dx) - way) * (1 - ease(u));
+    const gull = b === this.gull, e = gull ? 1 - (1 - u) ** 1.35 : u ** 1.55, h = gull ? 1 - (1 - u) ** 1.7 : u ** 1.45, dx = b.x1 - b.x0, dz = b.z1 - b.z0, way = gull ? HEADING + PI + ASIDE : HEADING, a = way + wrap(atan2(-dz, dx) - way) * (1 - ease(u));
     b.x = b.x0 + dx * e; b.z = b.z0 + dz * e; b.y = b.y0 + (b.y1 - b.y0) * h; b.a += wrap(a - b.a) * (1 - exp(-7 * dt)); if (u >= 1) b.a = way;
     const hz = b.f.m.beat * 1.12, end = b.beat - left * TAU * hz; b.f.wingAt = end - TAU * floor(end / TAU) - (dt * TAU * hz); b.f.eye = null;
     if (gull) { b.f.want = { jaw: 0.16 }; b.f.q.jaw = 0.16; }
@@ -154,7 +154,7 @@ export class Flock {
     T.end(); this.prints.count = n; this.prints.visible = n > 0; if (n) this.prints.instanceMatrix.needsUpdate = true;
     // The key lies across the beak.
     const b = this.gull, J = b.f.P, K = b.f.k; this.key.visible = this.held && this.part !== 'lawn' && this.part !== 'gone';
-    if (this.key.visible) { J.at(K.head, K.mouth[0] - 0.014, K.mouth[1] - 0.004, 0); this.key.position.set(b.x + J.x, b.y + J.y, b.z + J.z); this.key.rotation.set(0.15, b.a + PI / 2, 0.06); }
+    if (this.key.visible) { J.at(K.head, K.mouth[0] - 0.012, K.mouth[1] - 0.003, 0); this.key.position.set(b.x + J.x, b.y + J.y - 0.082, b.z + J.z); this.key.rotation.set(0, b.a + 0.9, -PI / 2 - 0.05); }
   }
   private f = new Float32Array(16);
   /** Frame of a body, moved to the top of its back. */

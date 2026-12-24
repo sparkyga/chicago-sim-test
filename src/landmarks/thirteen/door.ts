@@ -22,6 +22,8 @@ function inside(c: CanvasRenderingContext2D, W: number, H1: number) {
   for (const [x, y] of [[0.12, 0.62], [0.24, 0.40]]) { c.strokeStyle = '#2b1d12'; c.lineWidth = W * 0.012; c.beginPath(); c.moveTo(W * x, 0); c.lineTo(W * x, H1 * y); c.stroke(); c.fillStyle = '#3a322c'; c.fillRect(W * (x - 0.045), H1 * y, W * 0.09, H1 * 0.17); c.fillStyle = 'rgba(255,220,150,0.35)'; c.fillRect(W * (x + 0.015), H1 * y, W * 0.02, H1 * 0.17); }
   c.fillStyle = '#4a2f1a'; c.fillRect(W * 0.34, H1 * 0.60, W * 0.28, H1 * 0.016); for (const [x, w, h] of [[0.36, 0.05, 0.05], [0.44, 0.07, 0.035], [0.54, 0.045, 0.06]]) { c.fillStyle = '#7d5b22'; c.fillRect(W * x, H1 * (0.60 - h), W * w, H1 * h); }
   c.fillStyle = '#2b1d12'; c.fillRect(W * 0.336, 0, W * 0.008, H1 * 0.22); c.fillStyle = '#fff3cf'; c.beginPath(); c.ellipse(W * 0.34, H1 * 0.255, W * 0.05, H1 * 0.034, 0, 0, 7); c.fill();
+  // Boards glow at night where their picture is thinner.
+  c.globalCompositeOperation = 'destination-out'; c.globalAlpha = 0.38; c.fillRect(0, 0, W, H1); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
 }
 
 /** The doorway at the foot of the tower, in the frame of its wall: x out of it, z to the north. Its northern half opens. `x`, `z` and `a` are the frame's own place in `p`. */
