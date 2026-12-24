@@ -15,6 +15,26 @@ const t = suite('rackets'), many = (n, f) => Array.from({ length: n }, (_, i) =>
   const p = many(16, (i) => row('first time', i + 1, { K: PICKLE })), q = many(16, (i) => row('ordinary', i + 1, { K: PICKLE })), r = many(12, (i) => row('very good', i + 1, { K: PICKLE }));
   t.ok(median(p) <= 3 && median(q) >= 4 && median(q) <= 13 && median(r) > median(q), `pickleball, wins in a row: first time ${median(p)}, ordinary ${median(q)}, very good ${median(r)}`);
 }
+{ // "Hold Space, let go when the rings meet", followed word for word: the button that has started a rally, or went down during a serve, counts for the ball that comes.
+  const go = (mode, down) => { const rnd = dice(9), r = new Rally(rnd, mode, TENNIS); r.skill = skill(0.3); if (mode === 'points') r.begin(-1); else r.reset(); let hit = 0, balls = 0, on = false, was = 0;
+    for (let i = 0; i < 60 * 240 && balls < 20; i++) {
+      // Runs to the ball, and thinks of nothing but the rings.
+      if (!on && down(r)) { r.press(); on = true; }
+      const c = r.cue; if (on && r.phase === 'toss' && c && c.left <= 0) { r.release(); on = false; }
+      if (on && r.phase === 'live' && r.turn === 1 && c && c.left <= 0) { r.release(); on = false; balls++; if (r.near.stroke?.hit) hit++; }
+      const z = r.tip ? Math.sign(r.tip.z - r.near.z) * Math.min(1, Math.abs(r.tip.z - r.near.z) * 3) : 0, x = r.tip ? Math.sign(r.tip.x - r.near.x) * Math.min(1, Math.abs(r.tip.x - r.near.x) * 3) : 0; r.hints = true; r.step(1 / 60, x, z); r.events.length = 0;
+      if (r.phase === 'over' && was !== 'over' && on) { r.release(); on = false; } was = r.phase;
+      if (mode === 'points' && r.done) r.begin(-1);
+    }
+    return [hit, balls]; };
+  const [a, n] = go('hit', (r) => r.phase === 'ready' || (r.phase === 'over' && r.t - r.since > 0.6) || (r.phase === 'live' && r.turn === -1)), [b, m] = go('points', (r) => (r.phase === 'toss' && r.server === -1) || (r.phase === 'ready' && r.server === 1 && r.t - r.since > 1.2) || (r.phase === 'live' && r.turn === -1));
+  t.ok(n > 15 && a / n > 0.9 && m > 15 && b / m > 0.85, `a button held from the start hits: just hitting ${a} of ${n}, serves and what follows ${b} of ${m}`);
+}
+{ // Where one aims matters: whoever always plays to the same side is found out.
+  class Always extends Hand { read(r) { const p = super.read(r); if (p) { p.side = this.me.where === 'open' ? -Math.sign(r.far.z || 1) : 1; p.soft = false; p.tap = false; } return p; } }
+  const wins = (where) => share(many(40, (i) => { const rnd = dice(i * 13 + 5), r = new Rally(rnd, 'points'), h = new Always({ ...PEOPLE.ordinary, where }, rnd); r.skill = skill(1); r.begin(i & 1 ? 1 : -1); for (let u = 0; u < 900 && !r.done; u += 1 / 60) { const [x, z] = h.act(r, (q) => r.press(q), () => r.release(), 1 / 60); r.step(1 / 60, x, z); r.events.length = 0; } return r.won === 1; }), Boolean), open = wins('open'), same = wins('same');
+  t.ok(open - same > 0.2, `always to the same side wins ${pc(same)} against strength 1, to the open side ${pc(open)}`);
+}
 { // The others come forward too. A ball low at their feet comes back softer than one they can take high.
   const seen = {}, low = [], high = [];
   for (const [K, who] of [[TENNIS, 'good'], [PICKLE, 'good']]) {

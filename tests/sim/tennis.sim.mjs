@@ -93,6 +93,36 @@ t.ok(store.data.best.tennis === 31 && Object.keys(C).some((k) => k.startsWith('b
   t.ok(!out.length && lobs > 12, `${lobs} lobs stay in the picture${out.length ? `: ${out.join('; ')}` : ''}`);
 }
 
+{ // Somebody who has never held a racket, at the first court they come to: the regular offers three balls, hints stay until it works, soles show where to stand, and Stop does not lie in wait.
+  const id = 'courts:29', h = g.locals.list.find((l) => l.name === 'Irene'), bad = [], kept = { ...C }, best = { ...store.data.best };
+  for (const k of Object.keys(C)) if (/^tennis:|^row:/.test(k)) delete C[k];
+  delete store.data.best.tennis; s.garage.forget(); await s.put(h.x, h.z, 0); s.run(1.2);
+  const Y = part(id, 'court', 'tennis'), T = part(id, 'tennis', 'tennis'), S = T.yard?.signs ?? Y.signs, r = () => T.rally, key = new Keys(s, 'good', dice(8)), card = () => [...document.querySelectorAll('.result, .card')].some((c) => !c.hidden && c.textContent);
+  for (let i = 0; i < 30 && Y.mate.lent; i++) s.run(1);
+  beside(Y.mate.spot);
+  if (!(await begin('Just hitting')) || !/Three balls/.test(asked[0] ?? '')) bad.push(`offered: ${asked.join(', ')}`);
+  const hints = new Set(); let soles = 0, seen = 0;
+  for (let i = 0; i < 60 * 40 && !C['tennis:stands']; i++) { key.frame(T); s.frame(); if (r().phase === 'live' && g.act.note) hints.add(g.act.note); if (r().phase === 'live' && r().turn === 1) { seen++; if (r().tip) soles++; } }
+  key.clear(); void S; void card;
+  if (![...hints][0]?.startsWith('Hold')) bad.push(`the first note is "${[...hints][0]}"`); if (![...hints].some((n) => /^Rally/.test(n))) bad.push('the hint stays for ever');
+  if (!C['tennis:stands'] || soles < seen * 0.5) bad.push(`soles in ${soles} of ${seen} pictures, ${C['tennis:hits']} hits`);
+  s.tap('KeyE'); s.run(1);
+  for (let i = 0; i < 30 && Y.mate.lent; i++) s.run(1);
+  beside(Y.mate.spot); C['row:tennis'] = 0; if (!(await begin('Points'))) bad.push('no points');
+  // The own serve: thrown up and not hit, it says what to do.
+  for (let i = 0; i < 60 * 60 && !(r().server === 1 && r().phase === 'ready' && r().t - r().since > 1.4 && r().set !== false); i++) { if (r().server !== 1 || r().phase !== 'ready') key.frame(T); s.frame(); }
+  key.clear(); s.tap('Space'); s.run(0.5); if (!/^Space again/.test(g.act?.note ?? '')) bad.push(`at the serve it says "${g.act?.note}"`); s.run(1.6); if (r().phase !== 'ready' || !/^Space throws/.test(g.act?.note ?? '')) bad.push(`after the catch it says "${g.act?.note}" (${r().phase})`);
+  // A point is over: E and walking off do nothing now, and with wins at stake there is a question.
+  C['row:tennis'] = 3; const over = () => { for (let i = 0; i < 60 * 90 && r().phase !== 'over'; i++) { key.frame(T); s.frame(); } key.clear(); };
+  over(); s.tap('KeyE'); s.run(0.2); if (!g.act) bad.push('E right after a point stops the game');
+  s.hold('KeyS', 2.2); if (!g.act) bad.push('walking back stops the game');
+  r().pts = [1, 4]; s.run(1); asked = []; s.tap('KeyE'); await pause(2); s.run(0.05); if (!g.act || asked[0] !== 'Play on') bad.push(`with 3 wins at stake: ${asked.join()}`);
+  s.tap('Digit1'); await pause(2); s.run(0.3); if (!g.act || C['row:tennis'] !== 3) bad.push('Play on does not go on');
+  s.tap('KeyE'); await pause(2); s.run(0.05); s.tap('Backspace'); await pause(2); s.run(0.3); if (g.act || C['row:tennis']) bad.push(`leaving: ${g.act ? 'still there' : ''} ${C['row:tennis']}`);
+  Object.assign(C, kept); store.data.best = best;
+  t.ok(!bad.length, `a beginner at Irene's court: hints ${[...hints].slice(0, 2).join(' > ')}, soles until five in a row${bad.length ? ` | ${bad.join('; ')}` : ''}`);
+}
+
 { // Dana's three balls: hold, aim, let go. Afterwards the pastimes know the place, and the hunt still has its basket.
   const h = g.locals.list.find((l) => l.name === 'Dana'); s.garage.forget(); await s.put(h.x, h.z, 0); s.run(1.2);
   const Y = part('courts:5', 'court', 'tennis'), T = part('courts:5', 'tennis', 'tennis'); delete C['tennis:lesson'];
