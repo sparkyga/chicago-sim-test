@@ -94,7 +94,7 @@ export function garden(g: Game, now: () => Date, within: (x: number, z: number) 
       } else {
         const near: Mixed = [], far: Mixed = [];
         let j = 0;
-        for (const [x, z, d] of grid(shape, 0.70, 0.26, r)) {
+        for (const [x, z, d] of grid(shape, THEME[i] === 'a' ? 0.76 : 0.72, 0.28, r)) {
           if (d < 0.2) continue;
           const k = r(), q = choose(i, b, x, z, d, k); if (!q) continue;
           const [kind, size, col] = q, low = kind === 'bush' || kind === 'silver' || kind === 'kale';

@@ -40,7 +40,7 @@ const leaf = (light: { value: THREE.Vector4 } | null) => lambert({
     vec2 q = vL.xy;
     float px = max(max(W.x, W.y), 1e-4), y = abs(q.y), thin = 1.0 - smoothstep(0.25, 0.7, W.x);
     if (k == 0) { c *= 0.70 + 0.3 * vnoise(vec2(q.x * 0.7, q.y * 3.0)) + 0.16 * thin * step(0.72, fract(q.x)); }
-    else if (k == 16) { float a = vnoise(q * 21.0), b = vnoise(q * 47.0 + 3.0); c *= mix(0.86, 0.34 + 0.75 * smoothstep(0.28, 0.72, a) + 0.25 * b, 1.0 - smoothstep(0.02, 0.09, px)); }
+    else if (k == 16) { float a = vnoise(q * vec2(33.0, 27.0)), b = vnoise(q * 71.0 + 3.0); c *= mix(0.88, 0.55 + 0.42 * smoothstep(0.25, 0.70, a) + 0.24 * b, 1.0 - smoothstep(0.015, 0.07, px)); }
     else if (k == 14) { c *= (0.8 + 0.4 * h21(vec2(floor(q.x), floor(q.y * 6.0)))) * (fract(q.x) > 0.62 ? mix(1.0, 0.22, thin) : 1.0) * mix(0.8, 1.0, thin); }
     else if (k == 1) { // leaflets swept towards the tip, shorter and thinner outwards
       float f = fract(q.x - y * 0.9), gap = mix(0.90, 0.30, y * y);

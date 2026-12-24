@@ -23,7 +23,7 @@ export const KINDS = {
   fern: one((p) => fernClump(p)), aroid: one(aroid), cane: one(cane), bromeliad: one(bromeliad), cycad: one((p) => cycad(p)), orchid: one(orchid), basket: one(basket),
   tulips: one(tulips), mum: one(mum), poinsettia: one(poinsettia), cushion: one((p) => cushion(p)), row: one(row), mound: one(mound),
   purple: one(purple), aechmea: one(aechmea), air: one(air), vine: one(vine), nest: one(nest), croton: one(croton), strap: one(strap),
-  bush: one((p) => bush(p)), pad: one((p) => bush(p, L.LACE, 0.26, 0xc9d2cb)), silver: one(silver), salvia: one(salvia), plume: one((p) => plume(p)), straw: one((p) => plume(p, true)), agave: one(agave), canna: one(redCanna), kale: one(kale),
+  bush: one((p) => bush(p)), pad: one((p) => bush(p, L.LACE, 0.24, 0xb5c2b9)), silver: one(silver), salvia: one(salvia), plume: one((p) => plume(p)), straw: one((p) => plume(p, true)), agave: one(agave), canna: one(redCanna), kale: one(kale),
   boulder: new Ahead(function* () { const S = new Shape(); boulder(S, 4, G.BANK); yield; return kept(S); }),
 };
 /** Trees that stand only once: the palms and the old fig, and the tree ferns of the shaded room. */
