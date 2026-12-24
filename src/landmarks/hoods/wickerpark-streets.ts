@@ -3,11 +3,11 @@ import type { Shape } from '../../world/build/shape';
 import { clocks, dial } from '../exteriors/clock';
 import { win } from '../exteriors/facade';
 import { box, write, type Kit, type Place } from '../exteriors/kit';
-import { cross, type XZ } from '../exteriors/roofs';
+import { cross, roofed, type XZ } from '../exteriors/roofs';
 import { house, rnd, words } from '../exteriors/townhouses';
 
 /** Banks, the bath house and others on the streets around the park, after photographs. */
-const B = M.BRICK, CUT = M.CONCRETE, G = M.GLOSS;
+const B = M.BRICK, CUT = M.CONCRETE, G = M.GLOSS, ROOF = M.SHINGLE;
 const sheet = (S: Shape, x: number, a: number, b: number, lo: number, hi: number, c: number, m = 0) => S.quad([x, lo, b], [x, lo, a], [x, hi, a], [x, hi, b], c, m);
 /** Round opening of glass under stones; springs at y. */
 function arched(S: Shape, x: number, foot: number, y: number, z: number, r: number, c: number, t = 0.35, lit = false) {
@@ -78,7 +78,7 @@ export function kling(k: Kit) {
   for (const z of [-2.4, -0.95, 0.95, 2.4]) { D.box(0.16, 1.8, z, 0.34, 4, 0.36, W, CUT, 'kb'); } for (let i = 0; i < 9; i++) D.disc(0.3, 3.75, -2.2 + i * 0.55, 0.24, 8, W, CUT); D.box(0.1, 3.85, 0, 0.3, 0.3, 5.2, W, CUT); sheet(D, 0.03, -2.3, 2.3, -0.2, 3.7, 0x23282b, M.GLASS); D.box(0.06, 1.2, 0, 0.08, 2.5, 1.5, 0x17191b, 0, 'kb'); for (const s of [1, -1]) { D.box(0.08, 2.6, s * 4, 0.16, 2, 0.5, W, CUT, 'k'); D.box(0.1, 2.6, s * 4, 0.16, 1.6, 0.24, R, B, 'k'); }
   for (let f = 0; f < 3; f++) { const y = 5.8 + f * 3.25; win(D, 0.02, y, 0, 2.3, 2.3, { cols: 1, rows: 2, frame: 0x24282b, trim: W, lit: f === 1, bar: 0.1 }); for (const s of [1, -1]) win(D, 0.02, y, s * 2, 1, 2.3, { cols: 1, rows: 2, frame: 0x24282b, trim: W, bar: 0.1, lit: f === 2 }); for (const s of [1, -1]) D.box(0.06, y - 0.55, s * 2.9, 0.12, 0.5, 0.4, W, CUT, 'k'); }
   // The top: a pointed gable, checkers on the corners, the clock.
-  for (const s of [1, -1]) { D.quad([0.12, 19.6, s > 0 ? 3.1 : 0], [0.12, 19.6, s > 0 ? 0 : -3.1], [0.12, 21.3, 0], [0.12, s > 0 ? 20.2 : 21.3, s > 0 ? 3.1 : 0], W, CUT, true); D.box(-0.1, 19.95, s * 4.4, 0.6, 1.2, 2.6, R, B, 'b'); D.box(-0.05, 20.6, s * 4.4, 0.75, 0.3, 2.8, W, CUT); D.beam([0.1, 20.1, s * 3.2], [0.1, 21.45, 0], 0.4, W, CUT); for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) if ((i + j) % 2) sheet(D, 0.05, s * 4.3 - 0.75 + j * 0.5, s * 4.3 - 0.25 + j * 0.5, 15.9 + i * 0.5, 16.4 + i * 0.5, W, CUT); D.ball(0.14, 19.6, s * 4.4, 0.18, 0.4, 0.36, 7, W, CUT); win(D, 0.05, 15.9, s * 2.2, 0.9, 1.2, { cols: 1, rows: 1, frame: 0x24282b, trim: W, head: 0.4 }); }
+  for (const s of [1, -1]) { D.quad([0.12, 19.6, s * 3.1], [0.12, 19.6, 0], [0.12, 21.3, 0], [0.12, 20.2, s * 3.1], W, CUT, true); D.box(-0.1, 19.95, s * 4.4, 0.6, 1.2, 2.6, R, B, 'b'); D.box(-0.05, 20.6, s * 4.4, 0.75, 0.3, 2.8, W, CUT); D.beam([0.1, 20.1, s * 3.2], [0.1, 21.45, 0], 0.4, W, CUT); for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) if ((i + j) % 2) sheet(D, 0.05, s * 4.3 - 0.75 + j * 0.5, s * 4.3 - 0.25 + j * 0.5, 15.9 + i * 0.5, 16.4 + i * 0.5, W, CUT); D.ball(0.14, 19.6, s * 4.4, 0.18, 0.4, 0.36, 7, W, CUT); win(D, 0.05, 15.9, s * 2.2, 0.9, 1.2, { cols: 1, rows: 1, frame: 0x24282b, trim: W, head: 0.4 }); }
   D.box(0.02, 18.2, 0, 0.2, 3.4, 6.2, R, B, 'k'); D.tube([[0.05, 18, 0], [0.26, 18, 0]], [1.62, 1.62], 22, W); p.board(2.9, 2.9, dial(true, '#f3f0e6'), 0.3, 18, 0, { on: true, px: 64, cut: true, key: 'kling' }); const [X, Y, Z] = p.world(0.42 + 0.34, 18, 0); clocks(k, [{ x: X, y: Y, z: Z, a: p.a, r: 1.36 }]); p.frame(); D.box(-3.2, H + 0.3, 0, 6.6, 0.4, l - 0.6, 0x8b857a, CUT); for (const s of [1, -1]) D.box(-3.4, H + 0.3, s * (l / 2 - 0.1), 6.8, 0.9, 0.3, R, B); p.block([[-6.8, -5.7], [0.4, -5.7], [0.4, 5.7], [-6.8, 5.7]], H, H + 0.6);
 }
 /** 1564 to 1572 N Damen, 1889: the broken pediment with a shell in it over a cornice of terra cotta. */
@@ -94,3 +94,39 @@ export function blueBay(k: Kit) {
   D.quad([0.02, 4.2, z + w / 2], [0.02, 3.7, z], [1, 4.2, z - 0.5], [1, 4.2, z + 0.5], DB, 0, true); D.box(0.5, 12.15, z, 1.2, 0.2, w + 0.4, BL); D.quad([0.12, 12, z + 1.75], [0.12, 12, z - 1.75], [0.12, 16, z], [0.12, 16, z], R, B, true); for (const s of [1, -1]) D.beam([0.14, 12, z + s * 1.8], [0.14, 16.1, z], 0.24, BL); for (const s of [1, -1]) D.beam([1.1, 12.2, z + s * 0.9], [1.1, 12.9, z], 0.14, Y);
   D.box(0.14, 13.3, 1.9, 0.4, 0.3, l / 2 + 0.2, BL); for (let i = 0; i < 9; i++) D.box(0.18, 13, 0.2 + i * 0.42, 0.3, 0.22, 0.16, 0xd8ddd6); for (const y of [5, 8.7]) win(D, 0.02, y, 2, 1.3, 2.4, { cols: 1, rows: 2, trim: 0xa8674f, frame: 0xe4e0d4, bar: 0.09, head: 0.4 }); D.box(0.06, 7.95, 2, 0.12, 0.6, 1.4, 0x7d4a3a, CUT, 'k'); { const n = 8, P = (i: number, e: number) => { const a = (Math.PI * i) / n; return [0.16, 2.6 + Math.sin(a) * e, 2.7 + Math.cos(a) * e]; }; for (let i = 0; i < n; i++) D.quad(P(i, 0.75), P(i, 1.15), P(i + 1, 1.15), P(i + 1, 0.75), 0xa8674f, CUT); D.box(0.08, 1.2, 2.7, 0.12, 2.7, 1.4, 0x8c2f2a, 0, 'kb'); D.box(0.15, 1.2, 2.7, 0.05, 2.1, 0.8, 0x6b4a2a, M.BOARDS, 'k'); } p.frame();
 }
+
+/** St. Mary of Nazareth, 1975, after photos: a tower of rounded concrete fins with slits of windows between them, held up on legs over the low part, blunt hoods for the air under it, a round
+ *  stair tower on one corner and a flat shaft on another. */
+export function nazareth(k: Kit) {
+  const p = k.at(-2779.6, 1931, 0.024, 7.4), D = p.draw, C = 0xc4b9a4, SH = 0xa89d89, HX = 20.9, HZ = 17.6, Y = 19, T = 66.4; D.box(0, 40, 0, HX * 2 - 0.2, 53.4, HZ * 2 - 0.2, 0xd3cab8, CUT, 'tb'); D.box(0, T - 0.5, 0, HX * 2 + 3, 0.5, HZ * 2 + 3, 0x9b958a, CUT, 'b'); D.box(2, T + 3, 2, 22, 7, 16, C, CUT, 'b');
+  for (const [x, z, a, l, n] of [[HX, 0, 0, HZ * 2, 6], [-HX, 0, Math.PI, HZ * 2, 6], [0, HZ, -Math.PI / 2, HX * 2, 7], [0, -HZ, Math.PI / 2, HX * 2, 7]]) {
+    p.frame(x, 0, z, a); const s = l / n; sheet(D, 0.1, -l / 2, l / 2, 13.4, Y + 1, 0x4a4740); sheet(D, 0.12, -l / 2, l / 2, Y, T - 0.6, 0xd3cab8, CUT);
+    for (let i = 0; i < n; i++) {
+      const c = -l / 2 + s * (i + 0.5), w = s * 0.64, h = w / 2, d = 1.9, pr: XZ[] = [[0.1, h], [d * 0.72, h], [d, h * 0.62], [d, -h * 0.62], [d * 0.72, -h], [0.1, -h]];
+      for (let j = 0; j < 5; j++) { const [x0, z0] = pr[j], [x1, z1] = pr[j + 1]; D.quad([x0, Y + 1.6, c + z0], [x1, Y + 1.6, c + z1], [x1, T, c + z1], [x0, T, c + z0], C, CUT); D.quad([x0 * 0.35, Y, c + z0 * 0.8], [x1 * 0.35, Y, c + z1 * 0.8], [x1, Y + 1.6, c + z1], [x0, Y + 1.6, c + z0], C, CUT); } D.quad([d, T, c + h * 0.62], [d, T, c - h * 0.62], [0.1, T, c - h], [0.1, T, c + h], C, CUT); sheet(D, d + 0.03, c - h * 0.42, c + h * 0.42, T - 1.9, T - 0.7, 0x2f2d29);
+      if (i) { const g = c - s / 2, q = (s - w) / 2; for (let f = 0; f < 12; f++) { const y = Y + 2 + f * 3.75; sheet(D, 0.2, g - q * 0.82, g + q * 0.82, y, y + 2.1, 0x2c353b, rnd(i * 5 + f * 3 + a) > 0.6 ? M.WINDOW : M.GLASS); sheet(D, 0.24, g - 0.09, g + 0.09, y, y + 2.1, 0xd3cab8); } D.box(1, 16.2, g, 1.1, 6, 0.9, C, CUT, 'tb'); }
+      if (i % 3 === 1) { const a0 = c - 2.6, b0 = c + 2.6; D.quad([3.4, 14.4, b0 - 0.6], [3.4, 14.4, a0 + 0.6], [3.4, 17, a0 + 0.6], [3.4, 17, b0 - 0.6], 0x3a3732); D.quad([0.1, 18.4, b0], [3.4, 17.2, b0 - 0.4], [3.4, 17.2, a0 + 0.4], [0.1, 18.4, a0], C, CUT, true); D.quad([0.1, 13.6, a0], [3.4, 14.2, a0 + 0.4], [3.4, 14.2, b0 - 0.4], [0.1, 13.6, b0], SH, CUT, true); for (const e of [1, -1]) { const z0 = c + e * 2.6, z1 = c + e * 2.2; D.quad([0.1, 13.6, z0], [3.4, 14.2, z1], [3.4, 17.2, z1], [0.1, 18.4, z0], C, CUT, true); } }
+    }
+    p.frame();
+  }
+  D.cyl(-HX + 1.6, -HZ + 1.6, 13.4, 69, 5.2, 5.2, 24, C, CUT); for (let y = 18; y < 68; y += 7.5) D.cyl(-HX + 1.6, -HZ + 1.6, y, y + 0.1, 5.24, 5.24, 24, SH, 0, false); D.box(HX - 1.5, 41, -HZ + 1.5, 6.6, 56, 6.6, C, CUT, 'b'); D.box(HX - 1.5, 69.4, -HZ + 1.5, 6, 1.2, 6, SH, CUT, 'b'); p.block([[-HX, -HZ], [HX, -HZ], [HX, HZ], [-HX, HZ]], 12, Y); p.block([[-HX - 2, -HZ - 2], [HX + 2, -HZ - 2], [HX + 2, HZ + 2], [-HX - 2, HZ + 2]], Y, T);
+}
+/** The library's corner toward Milwaukee and Wabansia: a round bay of glass under a curved burgundy roof, the doors below it, the name on the brick beside them. */
+export function library(k: Kit) {
+  const y0 = k.ground(-2540, 825), p = k.at(-2532.2, 822.2, Math.PI + 0.12, y0), D = p.draw, V = 0x7d2f3c, R = 4.6, n = 14; p.block(Array.from({ length: 12 }, (_, i): XZ => [Math.cos(-(i / 12) * Math.PI * 2) * R, Math.sin(-(i / 12) * Math.PI * 2) * R]), -0.4, 9.7); D.cyl(0, 0, -0.4, 0.9, R + 0.12, R + 0.12, 20, 0xcfc4ae, CUT);
+  for (let i = 0; i < n; i++) { const a = (-0.5 + (i + 0.5) / n) * Math.PI * 1.7, w = 2 * R * Math.tan((Math.PI * 1.7) / n / 2); p.frame(Math.cos(a) * R, 0, -Math.sin(a) * R, a); const door = i === 6 || i === 7; if (!door) for (let f = 0; f < 4; f++) sheet(D, 0, -w / 2, w / 2, 0.9 + f * 2.05, 2.95 + f * 2.05, f % 2 ? 0x55707c : 0x3f535c, (i + f) % 3 ? M.GLASS : M.WINDOW); else sheet(D, 0, -w / 2, w / 2, 3.2, 9.1, 0x55707c, M.WINDOW); sheet(D, 0.05, w / 2 - 0.08, w / 2, 0.9, 9.1, V); sheet(D, 0.05, -w / 2, -w / 2 + 0.08, 0.9, 9.1, V); for (let f = 1; f < 5; f++) sheet(D, 0.05, -w / 2, w / 2, 0.86 + f * 2.05, 1 + f * 2.05, V); p.frame(); }
+  D.cyl(0, 0, 9.1, 9.5, R + 0.9, R + 1, 20, V, G); D.cyl(0, 0, 9.5, 10.1, R + 0.7, 1, 20, 0x64242f, G); p.frame(R + 0.1, 0, 0); D.box(0.1, 1.5, 0, 0.5, 3.3, 2.7, V, 0, 'b'); for (const s of [1, -1]) for (let i = 0; i < 2; i++) for (let j = 0; j < 4; j++) sheet(D, 0.37, s * 0.6 - 0.45 + i * 0.47, s * 0.6 - 0.02 + i * 0.47, 0.3 + j * 0.6, 0.8 + j * 0.6, 0x9fb0b0, M.WINDOW); D.box(0.9, 3.3, 0, 2.2, 0.3, 3.8, V, G); p.frame();
+  { const w = k.wall(-2536.47, 824.89, -2525.05, 834.7, y0); w.board(7, 0.62, (c, W, h) => { box(c, 0, 0, W, h, '#cfc4ae'); write(c, 'CHICAGO PUBLIC LIBRARY', W / 2, h / 2, W * 0.94, h * 0.66, '#3a2420', { weight: 800 }); }, 0.24, 5, -2.6, { px: 60 }); w.draw.box(0.1, 5, -2.6, 0.24, 0.74, 7.2, 0xcfc4ae, CUT); }
+}
+/** The school at Damen and Wicker Park Avenue, 1904, after a photo of 2025: brick with bands of stone under a hipped roof of grey-green slate, a canted corner, red doors. */
+export function montessori(k: Kit) {
+  const p = k.at(-2304, 1197, 0.024, k.ground(-2284, 1197)), D = p.draw, SL = 0x66716c, R = 0xb06f5c, S = 0xd3c7ad; roofed(p, [-14.8, 0], [15.4, 0], 7.4, 8.1, 11.6, SL, ROOF, { hipA: 5.5, hipB: 5.5, over: 0.7 }); D.box(0.3, 7.95, 0, 31.4, 0.3, 15.8, S, CUT);
+  for (const x of [-7, 3]) for (const s of [1, -1]) { p.frame(x, 0, s * 7.5, (-s * Math.PI) / 2); D.quad([0.1, 8, 2], [0.1, 8, -2], [0.1, 10.6, 0], [0.1, 10.6, 0], R, B); for (const e of [1, -1]) D.beam([0.15, 8, e * 2.1], [0.15, 10.75, 0], 0.26, S, CUT); D.quad([0.1, 10.7, 0], [0.1, 8, 2.1], [-4, 9.8, 0], [-4, 9.8, 0], SL, ROOF, true); D.quad([0.1, 8, -2.1], [0.1, 10.7, 0], [-4, 9.8, 0], [-4, 9.8, 0], SL, ROOF, true); win(D, 0.12, 8.5, 0, 0.8, 0.9, { cols: 1, rows: 1, trim: S }); p.frame(); }
+  p.frame(16.05, 0, 0.4); D.box(0.2, 1.4, 0, 0.5, 3.2, 3.1, S, CUT, 'kb'); D.box(0.46, 1.2, 0, 0.1, 2.6, 2.2, 0xb3262c, 0, 'kb'); for (const s of [1, -1]) D.box(0.53, 1.5, s * 0.5, 0.04, 1.3, 0.6, 0x3a464c, M.WINDOW, 'k'); D.box(0.4, 3.1, 0, 0.9, 0.3, 3.5, S, CUT); p.frame();
+}
+/** What is left of the furniture store in the frieze over the shops at 1459 N Milwaukee. */
+export function niederman(k: Kit) {
+  const p = k.wall(-2021.2, 1274.8, -2010.5, 1285), D = p.draw, C = 0xcfc3a8; p.frame(0.1, 0, 0); D.box(0.1, 4.35, 0, 0.3, 0.7, 14.6, C, CUT, 'k'); D.box(0.16, 4.8, 0, 0.44, 0.2, 14.8, C, CUT); words(p, 'NIEDERMAN FURNITURE AND CARPET COMPANY', 0.27, 4.35, 0, 11, 0.46, '#7d735c', '#cfc3a8', { weight: 700 }); for (const s of [1, -1]) { D.disc(0.27, 4.35, s * 6.4, 0.26, 10, 0xb3a789, CUT); D.box(0.12, 2.1, s * 7.1, 0.3, 4.6, 0.4, C, CUT, 'kb'); } p.frame();
+}
+/** The band of yellow corrugated steel round the old service station at 1531 N Damen. */
+export function bigStar(k: Kit) { for (const [a, b, c, d] of [[-2259.5, 1194.7, -2259.2, 1209.4], [-2259.2, 1209.4, -2254.3, 1209.3]]) { const p = k.wall(a, b, c, d), l = Math.hypot(c - a, d - b); p.draw.box(0.16, 3.7, 0, 0.36, 1.2, l + 0.5, 0xd9b54a, M.CORRUGATED); p.draw.box(0.16, 4.34, 0, 0.42, 0.12, l + 0.6, 0xb8923a); } }
