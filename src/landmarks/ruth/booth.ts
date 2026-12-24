@@ -27,7 +27,7 @@ export class Booth {
   constructor(readonly y: number, last: string) {
     const B = (this.B = frame(y)), S = B.draw, T = B.thin, art = new Prints(1024, 768), quad = (a: P3, b: P3, c: P3, d: P3, h: number, m = 0, S1 = S) => S1.quad(a, b, c, d, h, m), box = (u: number, yy: number, x: number, su: number, sy: number, sx: number, h: number, m = 0, skip = '') => S.box(x, yy, -u, sx, sy, su, h, m, skip);
     // The chest it stands on, down into the ground, with a skirting board and a shelf in front.
-    box(0, (Y0 - 0.09) / 2 - 0.2, 0, 2 * W, Y0 - 0.09 + 0.4, F - K, RED, M.SHOW); box(0, 0.05, 0, 2 * W + 0.06, 0.5, F - K + 0.06, DEEP, M.SHOW); box(0, Y0 - 0.045, 0.02, 2 * W + 0.08, 0.09, F - K + 0.12, CREAM, M.SHOW);
+    const mid = (F + K) / 2; box(0, (Y0 - 0.09) / 2 - 0.2, mid, 2 * W, Y0 - 0.09 + 0.4, F - K, RED, M.SHOW); box(0, 0.05, mid, 2 * W + 0.06, 0.5, F - K + 0.06, DEEP, M.SHOW); box(0, Y0 - 0.045, mid + 0.02, 2 * W + 0.08, 0.09, F - K + 0.12, CREAM, M.SHOW);
     // Four posts, a ceiling, walls of planks, and the hatch at the back.
     for (const u of [-W + 0.035, W - 0.035]) for (const x of [F - 0.035, K + 0.035]) box(u, (Y0 + Y1) / 2, x, 0.07, Y1 - Y0, 0.07, CREAM, M.SHOW, 'tb');
     box(0, Y1 + 0.025, -0.01, 2 * W + 0.1, 0.05, F - K + 0.1, DEEP, M.SHOW); quad(p(-W, Y1 - 0.002, K), p(W, Y1 - 0.002, K), p(W, Y1 - 0.002, F), p(-W, Y1 - 0.002, F), WOOD, M.BOARDS);
@@ -78,7 +78,7 @@ export class Booth {
     const canvas = (w: number, h: number) => { const e = document.createElement('canvas'); e.width = w; e.height = h; return new THREE.CanvasTexture(e); }, plate = (t: THREE.Texture, u0: number, v0: number, u1: number, v1: number, x1: number, m: THREE.Material) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([p(u0, v0, x1), p(u1, v0, x1), p(u1, v1, x1), p(u0, v1, x1)].flat(), 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); g.setIndex([0, 1, 2, 0, 2, 3]); t.colorSpace = THREE.SRGBColorSpace; if (m !== PANE) m.userData.own = true; return new THREE.Mesh(g, m); };
     this.lamps = canvas(384, 384); this.strip = canvas(COLS * 8, ROWS * 8 + 8); this.numbers = canvas(512, 220); this.note = canvas(384, 384);
     const L = plate(this.lamps, g0[0] - d, g0[1] - d, g1[0] + d, g1[1] + d, F - 0.02, new THREE.MeshBasicMaterial({ map: this.lamps, transparent: true, depthWrite: false })); L.renderOrder = 2;
-    const U = plate(this.strip, -STRIP.w, STRIP.y0, STRIP.w, STRIP.y1, STRIP.x, new THREE.MeshBasicMaterial({ map: this.strip })), N = plate(this.numbers, -0.005, HEAD.y0 + 0.155, HEAD.w - 0.10, HEAD.y1 - 0.075, HEAD.x + 0.006, decalMaterial(this.numbers, 0.25));
+    const U = plate(this.strip, -STRIP.w, STRIP.y0, STRIP.w, STRIP.y1, STRIP.x, new THREE.MeshBasicMaterial({ map: this.strip })), N = plate(this.numbers, -0.005, HEAD.y0 + 0.155, HEAD.w - 0.13, HEAD.y1 - 0.075, HEAD.x + 0.006, decalMaterial(this.numbers, 1.1));
     this.blind = plate(this.note, -W + 0.06, Y0 + 0.02, mull - 0.02, Y1 - 0.02, F - 0.028, decalMaterial(this.note, 0.35));
     const glass = plate(this.lamps, -W + 0.07, Y0 + 0.01, W - 0.07, Y1 - 0.01, F - 0.004, PANE); glass.renderOrder = 4;
     const R = new Shape(), rs = LAMPS.size / 2 + 0.012; for (const [a, b] of [[[-rs, -rs], [rs, -rs]], [[rs, -rs], [rs, rs]], [[rs, rs], [-rs, rs]], [[-rs, rs], [-rs, -rs]]]) R.beam(p(a[0], a[1], 0), p(b[0], b[1], 0), 0.017, 0xffd76a, M.LIT); this.ring = solid(R); this.ring.castShadow = false; this.ring.visible = false;
@@ -88,7 +88,7 @@ export class Booth {
 
     // Nobody walks through it.
     B.block([[K, -W], [F + 0.05, -W], [F + 0.05, W + 0.1], [K, W + 0.1]], -0.6, 2.5);
-    const print = art.mesh(0); print.castShadow = false;
+    const print = art.mesh(1.1); // it stands with its face to the north, and lamps shine on what it says print.castShadow = false;
     this.root = B.group(print, ...this.bulbs, U, N, L, this.blind, glass, this.ring, this.egg, this.grain, this.heat);
     this.board('.........', null, false); this.say(last); this.count(0, 0);
   }
@@ -99,8 +99,9 @@ export class Booth {
     const c = (this.lamps.image as HTMLCanvasElement).getContext('2d')!, S = 128; c.clearRect(0, 0, 384, 384);
     for (let i = 0; i < 9; i++) {
       const x = (i % 3) * S, y = Math.floor(i / 3) * S, v = b[i], off = dim && !!line?.includes(i), m = (S - (S * LAMPS.size) / LAMPS.step) / 2, on = v !== '.' && !off;
-      const g = c.createRadialGradient(x + S / 2, y + S / 2, 4, x + S / 2, y + S / 2, S * 0.62), t = v === 'X' ? ['#fff0c0', '#ff8a3a', '#b8301c'] : ['#e9fff6', '#55c6b8', '#176a78']; if (on) { g.addColorStop(0, t[0]); g.addColorStop(0.45, t[1]); g.addColorStop(1, t[2]); } else { g.addColorStop(0, 'rgba(250,244,226,0.26)'); g.addColorStop(1, 'rgba(226,214,186,0.52)'); }
+      const g = c.createRadialGradient(x + S / 2, y + S / 2, 4, x + S / 2, y + S / 2, S * 0.62), t = v === 'X' ? ['#fff0c0', '#ff8a3a', '#b8301c'] : ['#e9fff6', '#55c6b8', '#176a78']; if (on) { g.addColorStop(0, t[0]); g.addColorStop(0.45, t[1]); g.addColorStop(1, t[2]); } else { g.addColorStop(0, 'rgba(52,46,54,0.30)'); g.addColorStop(1, 'rgba(38,32,40,0.58)'); }
       c.fillStyle = g; c.beginPath(); c.roundRect(x + m, y + m, S - 2 * m, S - 2 * m, 14); c.fill();
+      if (!on) { c.strokeStyle = 'rgba(255,250,235,0.55)'; c.lineWidth = 3; c.beginPath(); c.moveTo(x + m + 12, y + m + 8); c.lineTo(x + S - m - 34, y + m + 8); c.stroke(); }
       if (v === '.') continue;
       c.lineCap = 'round'; for (const [w, h] of [[24, off ? 'rgba(80,60,50,0.55)' : v === 'X' ? '#7c1710' : '#0c4450'], [13, off ? 'rgba(160,140,120,0.7)' : '#fffdf2']] as const) { c.lineWidth = w; c.strokeStyle = h; c.beginPath(); const e = 36; if (v === 'X') { c.moveTo(x + e, y + e); c.lineTo(x + S - e, y + S - e); c.moveTo(x + S - e, y + e); c.lineTo(x + e, y + S - e); } else c.arc(x + S / 2, y + S / 2, 29, 0, 7); c.stroke(); }
     }
@@ -126,7 +127,7 @@ export class Booth {
         c.save(); c.beginPath(); c.roundRect(x, y, w, h, 6); c.clip(); c.fillStyle = '#221c1a'; c.fillRect(x, y, w, h);
         for (const [e, o] of [[d, 0], [(d + 1) % 10, 1]]) { c.fillStyle = '#fbf3dc'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 ${h * 0.92}px ${DISPLAY}`; c.fillText(String(e), x + w / 2, y + h * (0.54 + o - r)); }
         const s = c.createLinearGradient(0, y, 0, y + h); s.addColorStop(0, 'rgba(0,0,0,0.6)'); s.addColorStop(0.25, 'rgba(0,0,0,0)'); s.addColorStop(0.75, 'rgba(0,0,0,0)'); s.addColorStop(1, 'rgba(0,0,0,0.6)'); c.fillStyle = s; c.fillRect(x, y, w, h); c.restore();
-        x += w + 5; if (i && i % 3 === 0) { c.fillStyle = '#6b2a18'; c.font = `900 ${h}px ${DISPLAY}`; c.fillText(',', x + 6, y + h * 0.55); x += 18; }
+        x += w + 5; if (i && i % 3 === 0) { c.fillStyle = '#6b2a18'; c.font = `900 ${h}px ${DISPLAY}`; c.textAlign = 'center'; c.fillText(',', x + 6, y + h * 0.62); x += 20; }
       }
     };
     row(hers, 4, 116, 5, 6); row(theirs, 136, 80, 1, 6); this.numbers.needsUpdate = true;

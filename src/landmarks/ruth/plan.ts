@@ -16,5 +16,5 @@ export const frame = (y = 0) => new Builder(BOOTH.x, y, BOOTH.z, BOOTH.a);
 export const lampAt = (i: number): [u: number, y: number] => [LAMPS.u - (2 - (i % 3)) * LAMPS.step, LAMPS.low + (2 - Math.floor(i / 3)) * LAMPS.step];
 
 /** The cow behind the booth. Seen from in front her head is in the hatch: `d` metres behind the glass, `u` to the right. */
-export const COW = { d: 5.6, u: 1.05, turn: BOOTH.a - 2.05 };
+export const COW = { d: 5.4, u: 0.80, turn: BOOTH.a - 2.05 };
 export function cowAt(): [number, number] { const p = frame().world(-COW.d, 0, -COW.u); return [p[0] - Math.cos(COW.turn) * 1.2, p[2] + Math.sin(COW.turn) * 1.2]; }

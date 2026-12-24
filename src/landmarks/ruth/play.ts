@@ -34,6 +34,7 @@ export class Play {
   /** For the suites: fixed luck. */ rnd: () => number = Math.random;
   /** Is it day, so that she works? Set from outside. */ awake = true;
   cursor = 4;
+  /** The first game ever: the panel says how it goes. */ private fresh = false;
   private act: Act | null = null; private step: 'think' | 'go' | 'aim' | 'peck' | 'cow' | 'blind' = 'think'; private s = 0; private pick = -1;
   private tune: { t: Tuned; at: number; sick?: boolean } | null = null; private shown = { hers: 0, theirs: 0 }; private roll: { from: number; who: 'hers' | 'theirs'; to: number } | null = null;
   private eyes: [number, number] = [0, 0]; private slip = [0, 0]; private stuck = 0; private ray = new THREE.Raycaster(); private tapped: [number, number] | null = null;
@@ -65,7 +66,7 @@ export class Play {
     P.x = X; P.z = Z; P.y = g.world.floor(X, Z, P.y + 0.6).y; P.vx = P.vy = P.vz = 0; P.yaw = F.yaw(-1, 0); P.pitch = 0; P.eyeY = P.y + 1.66; P.grounded = true; P.autoRun = false; this.eyes = [P.yaw, 0];
     g.garage.makeRoom((x, z) => hypot(x - BOOTH.x, z - BOOTH.z) - 4);
     this.act = g.act = { title: 'Ruth', keys: [], note: '', game: ID, music: 'none', update: (dt) => this.update(dt), view: (dt, cam) => this.view(dt, cam), pose: (dt) => this.stand(dt), cancel: () => this.leave() };
-    if (!g.games.rounds(ID)) g.hud.say(g.hud.how('WASD or the arrows choose a lamp, Space sets it.', 'Tap a lamp.', 'The stick chooses a lamp, A sets it.'), 5);
+    this.fresh = !g.games.rounds(ID);
     this.game();
   }
 
@@ -107,7 +108,7 @@ export class Play {
     if (this.phase === 'over') { this.done += dt; if (this.last >= 0) this.finale(dt); else this.after(); }
     this.sing(dt); this.turn();
     const { booth: B } = this; B!.mark(this.phase === 'ours' ? this.cursor : null, this.T); this.lights();
-    if (this.act) this.act.note = this.phase === 'over' ? (this.last >= 0 ? '' : this.b.includes('.') || winner(this.b) ? 'Bird wins' : 'Nobody wins') : this.phase === 'hers' ? 'Her turn' : this.row ? `Your turn. ${this.row} in a row without losing` : 'Your turn. Take your time';
+    if (this.act) this.act.note = this.phase === 'over' ? (this.last >= 0 ? '' : this.b.includes('.') || winner(this.b) ? 'Bird wins' : 'Nobody wins') : this.phase === 'hers' ? 'Her turn' : this.row ? `Your turn. ${this.row} in a row without losing` : this.fresh && this.pecks < 3 ? g.hud.how('WASD chooses, Space sets', 'Tap a lamp', 'The stick chooses, A sets') : 'Your turn. Take your time';
   }
 
   /** Which lamp was tapped, or null. */
@@ -256,9 +257,9 @@ export class Play {
   /** Straight in front, so near that head board and glass fill the screen, whatever its shape. For the end one steps back. */
   private view(_dt: number, cam: THREE.PerspectiveCamera) {
     const B = this.booth; if (!B) return false; const tall = cam.aspect < 1, t = this.last, wide = t >= 7.6 && t < 100, close = t >= 12.0 && t < 14.9;
-    const fov = tall ? 60 : 44, v = Math.tan((fov * PI) / 360), h = v * cam.aspect, [w, y0, y1] = close ? [0.62, CASE.floor - 0.06, CASE.top] : [2.12, 0.93, 2.98], d = max(w / 2 / h, (y1 - y0) / 2 / v), k = wide && !close ? 1 : 0;
+    const fov = tall ? 60 : 44, v = Math.tan((fov * PI) / 360), h = v * cam.aspect, [w, y0, y1] = close ? [0.62, CASE.floor - 0.06, CASE.top] : [2.12, 0.95, 2.72], d = max(w / 2 / h, (y1 - y0) / 2 / v), k = wide && !close ? 1 : 0;
     const u = close ? 0.32 : k ? -0.62 : 0, y = k ? 1.42 : (y0 + y1) / 2 - (tall && !close ? 0.15 : 0), dist = CASE.front + (k ? max(3.0, 1.75 / h) : d), side = k ? 0.35 : 0;
-    const [X, Y, Z] = B.B.world(dist, y + (close ? 0.05 : 0), -(u + side)), [tx, ty, tz] = B.B.world(0, y, -u); cam.position.set(X, Y, Z); cam.lookAt(tx, ty, tz); if (Math.abs(cam.fov - fov) > 0.01) { cam.fov = fov; cam.updateProjectionMatrix(); }
+    const low = close ? y + 0.05 : k ? y : 1.47, by = k || close ? 0 : tall ? 0 : 0.09, [X, Y, Z] = B.B.world(dist, low, -(u + side + by)), [tx, ty, tz] = B.B.world(0, y, -(u + by)); cam.position.set(X, Y, Z); cam.lookAt(tx, ty, tz); if (Math.abs(cam.fov - fov) > 0.01) { cam.fov = fov; cam.updateProjectionMatrix(); }
     return 'all' as const;
   }
   private stand(dt: number) { const { g } = this, A = g.avatar, P = g.player; A.root.position.set(P.x, P.y, P.z); A.root.rotation.set(0, P.yaw + PI / 2, 0); A.update(dt, 'stand', 0); }
