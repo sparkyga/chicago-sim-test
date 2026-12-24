@@ -6,13 +6,13 @@ import { cafe, chair, turned, umbrella } from '../shows/furniture';
 import { Bunting, facing, Prints, rod, tone, words } from '../shows/kit';
 import { BLUE, RED } from './hull';
 import { inner, MAIN } from './plan';
-import { BAR, MAST, RAIL } from './topside';
+import { AWNING, BAR, MAST, RAIL } from './topside';
 
 /** A place to sit on the ship: local x, floor, z, the way the sitter looks, seat height, and what it is. */
 export interface Spot { x: number; y: number; z: number; dx: number; dz: number; h: number; kind: 'chair' | 'lounger' | 'stool' }
 
 /** Tables on the raised deck: along, across, and whether they need an umbrella. */
-const TABLES: [number, number, boolean][] = [[11.4, 5.2, true], [15.9, 2.9, true], [16.2, -4.4, true], [20.6, 3.4, true], [20.6, -2.6, true], [24.1, 0.4, true], [12.4, -6.2, true], [34.4, -1.0, true], [38.0, 1.1, true], [41.6, -0.4, true], [-35.4, 3.4, true], [-35.4, -3.6, true], [-17.4, 2.5, false], [-13.3, 2.7, false], [-9.2, 2.5, false], [-17.6, -6.5, false], [-12.5, -6.5, false], [-7.4, -6.5, false]];
+const TABLES: [number, number, boolean][] = [[11.4, 5.2, true], [15.9, 2.9, true], [16.2, -4.4, true], [20.6, 3.4, true], [20.6, -2.6, true], [24.1, 0.4, true], [12.4, -6.2, true], [34.4, -1.0, true], [38.0, 1.1, true], [41.6, -0.4, true], [-35.4, 3.4, true], [-35.4, -3.6, true], [-17.4, 2.5, false], [-13.3, 2.7, false], [-9.2, 2.5, false], [-18.3, -5.9, false], [-14.6, -5.9, false], [-10.9, -5.9, false], [-7.2, -5.9, false]];
 
 /** Tables, umbrellas, loungers and flags. They come out in June and go back in at the end of September. */
 export function summer(B: Builder): Spot[] {
@@ -45,7 +45,9 @@ export function summer(B: Builder): Spot[] {
   D.box(BAR[1] - 0.8, MAIN + 1.22, -2.05, 0.4, 0.22, 0.34, 0x2f3437);
   // Palms in boxes, brought in for the season, and flowers at the bar.
   for (const [x, z, h] of [[-36.6, 6.0, 3.3], [-36.6, -6.0, 3.0], [-19.2, 6.9, 3.4], [-3.4, -6.9, 3.2], [12.9, 7.1, 3.5], [22.6, 5.6, 3.2], [22.4, -5.5, 3.4], [43.6, 1.5, 2.8]]) { crate(B, x, MAIN, z, 0.9, 0.62, 0xb08a5c); palm(B, x, MAIN + 0.6, z, h, Math.round(x * 3 + 200), { fronds: 11, len: 1.6 }); blooms(B, x, MAIN + 0.6, z + 0.28, 0.2, 0.16, [0xe0527d, 0xf2c83a, 0xf7f5ee], Math.round(x + 60), 7); }
-  for (const [i, x] of [-19.2, -16.5, -13.8, -11.1, -8.4, -5.8].entries()) for (const s of [1, -1]) basket(B, x + 0.7, MAIN + 2.0, s * 4.85, [0xe0527d, 0xd2332f, 0xf2c83a, 0xf7f5ee], i * 2 + (s > 0 ? 1 : 2));
+  for (const [i, x] of [-19, -15.4, -11.8, -8.2].entries()) for (const s of [1, -1]) basket(B, x, MAIN + 1.75, s * (AWNING - 0.06), [0xe0527d, 0xd2332f, 0xf2c83a, 0xf7f5ee], i * 2 + (s > 0 ? 1 : 2));
+  // Half baskets of flowers on the railing.
+  for (const [i, x] of [-35.6, -27.5, -20.6, -4.2, 1.8, 8.6, 11.2, 17.0, 23.4, 26.4].entries()) for (const s of [1, -1]) { if (s > 0 && x > RAIL[0] - 0.5 && x < RAIL[1] + 0.5) continue; const z = s * (inner(x) - 0.12); D.ball(x, MAIN + 0.72, z, 0.34, 0.26, 0.2, 7, 0x8a6a3e, M.BOARDS, -1, 0.1); blooms(B, x, MAIN + 0.7, z, 0.34, 0.2, [0xd2332f, 0xf2c83a, 0xe0527d], i * 3 + s + 7, 10); }
   return out;
 }
 

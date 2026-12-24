@@ -13,7 +13,7 @@ import { CHAIRS, LADDER, PARK_COURT, park, sand, TOWELS } from './beachhouse/san
 import { flags, type Spot, summer, winter } from './beachhouse/season';
 import { topside } from './beachhouse/topside';
 import { repave } from './ground';
-import { GLAZE, Prints, roomy, seated, sit, warm } from './shows/kit';
+import { Prints, roomy, seated, sit, warm } from './shows/kit';
 
 const WALLS = litWall();
 /** Sitting on the ground with the legs out. */
@@ -39,12 +39,12 @@ export function beachhouse(g: Game) {
     walls.castShadow = walls.receiveShadow = true;
     return B.built({ extra: [walls, art.mesh()] });
   } }, { id: 'beachhouse-top', x: SHIP.x, z: SHIP.z, r: 'chunk', build() {
-    const B = builder(), glass = new Shape(), art = new Prints(1100, 340);
+    const B = builder(), art = new Prints(1100, 340);
     roomy(B.draw, 30000);
-    topside(B, glass, art); pedestal(B);
+    topside(B, art); pedestal(B);
     const w = (turning = wheel()), [x, , z] = B.world(-7.6, 0, 0);
     const bar = { x, z, a: SHIP.a, hx: 12.3, hz: 4.62, y0: SHIP.y + 3.5, y1: SHIP.y + 7.9, color: 0xffe2ae, level: 0.3, keep: 0.62 };
-    return B.built({ extra: [new THREE.Mesh(geometry(glass.done()), GLAZE), art.mesh(), w], rooms: [bar], update: (dt) => { helm.update(dt, w); bar.level = 0.12 + 0.4 * U.uNight.value; }, dispose: () => { turning = null; } });
+    return B.built({ extra: [art.mesh(), w], rooms: [bar], update: (dt) => { helm.update(dt, w); bar.level = 0.12 + 0.4 * U.uNight.value; }, dispose: () => { turning = null; } });
   } });
 
   // Ground floor, with or without its stock.

@@ -6,7 +6,7 @@ import { C } from '../../world/classes';
 import { Face, facing, type P3, type Prints, words } from '../shows/kit';
 import { AFT, BACK, CEIL, CHANGE, type Edge, FORE, FUNNELS, GATES, gate, half, HALL, HEAD, inner, loop, low, MAIN, R0, R1, rim, SHOP, STAIR, stations, STEM, STERN, TOP, under, wall } from './plan';
 
-export const BLUE = 0x3a7fc0, WHITE = 0xf4f3ec, RED = 0xc42e2b, DEEP = 0x234f85, TEAK = 0xb08a5c, PALE = 0xd1cbbd;
+export const BLUE = 0x3a7fc0, WHITE = 0xfbf9f1, RED = 0xc42e2b, DEEP = 0x234f85, TEAK = 0xb08a5c, PALE = 0xd1cbbd;
 const WALK = 0xc4beb1, BLACK = 0x26282b, TAU = 6.283185, LAMPS = 2.7;
 
 /** Paint under the overhanging deck. At night lamps in its ceiling, one every few metres, light up the white walls below. */
@@ -85,12 +85,14 @@ export function front(B: Builder, lit: Shape, art: Prints, ground: (x: number, z
   }
 }
 
+/** Heights of the pipes and of the wires between them, as parts of the whole railing. */
+const RAILS = [1, 0.6, 0.2], WIRES = [0.8, 0.4];
 /** Blue pipe railing through points on the floor. */
 export function pipes(B: Builder, pts: P3[], h = 1.08) {
   const D = B.draw;
   for (let i = 0; i + 1 < pts.length; i++) {
     const a = pts[i], b = pts[i + 1], l = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.max(1, Math.round(l / 1.9)), at = (k: number, y: number): P3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k + y, a[2] + (b[2] - a[2]) * k];
-    for (let j = 0; j < n + (i + 2 === pts.length ? 1 : 0); j++) D.beam(at(j / n, -0.02), at(j / n, h), 0.045, BLUE); for (const k of [1, 0.72, 0.44]) D.beam(at(0, h * k), at(1, h * k), k === 1 ? 0.052 : 0.032, BLUE);
+    for (let j = 0; j < n + (i + 2 === pts.length ? 1 : 0); j++) D.beam(at(j / n, -0.02), at(j / n, h), 0.055, BLUE); for (const k of RAILS) D.beam(at(0, h * k), at(1, h * k), 0.055, BLUE); for (const k of WIRES) D.beam(at(0, h * k), at(1, h * k), 0.014, 0x8f989e);
     B.fence(a[0], a[2], b[0], b[2], Math.min(a[1], b[1]) - 0.3, Math.max(a[1], b[1]) + h);
   }
 }
@@ -113,22 +115,21 @@ export function decks(B: Builder) {
     if (!main) continue;
     const th = rooms ? MAIN - CEIL : 0.3, y0 = MAIN; const floor = (a0: number, b0: number, a1: number, b1: number) => plank(x0, y0, a0, b0, x1, y0, a1, b1, th, 0xdad5c9, M.CONCRETE, rooms ? [a0, b0, a1, b1] : null);
     if (hole) for (const s of [1, -1]) floor(s * R0, s * i0, s * R0, s * i1); else floor(-i0, i0, -i1, i1);
-    // The parapet: a white wall, blue at its foot and along its top, and one pipe over it as far as guests get.
+    // The parapet: a white band, blue at its foot and along its top, and on it a pipe railing as far as guests get.
     const way = mid > gap[0] && mid < gap[1];
     for (const s of [1, -1]) {
       const p = (x: number, y: number, d: number): P3 => [x, y, s * ((x === x0 ? i0 : i1) + d)], strip = (lo: (x: number) => number, hi: (x: number) => number, d: number, n: number, h: number) => facing(D, p(x0, lo(x0), d), p(x1, lo(x1), d), p(x1, hi(x1), d), p(x0, hi(x0), d), [0, 0, s * n], h);
       if (way) { strip((x) => low(x) - 0.02, () => MAIN, 0, 1, WHITE); continue; }
       strip((x) => low(x) - 0.02, rim, 0, 1, WHITE); strip((x) => low(x), (x) => low(x) + 0.13, 0.05, 1, BLUE); strip(() => MAIN, rim, -0.17, -1, WHITE);
-      strip((x) => rim(x) - 0.13, (x) => rim(x) + 0.05, 0.06, 1, BLUE); strip((x) => rim(x) - 0.1, (x) => rim(x) + 0.05, -0.22, -1, BLUE); facing(D, p(x0, rim(x0) + 0.05, -0.22), p(x1, rim(x1) + 0.05, -0.22), p(x1, rim(x1) + 0.05, 0.06), p(x0, rim(x0) + 0.05, 0.06), up, BLUE);
+      strip((x) => rim(x) - 0.2, (x) => rim(x) + 0.05, 0.06, 1, BLUE); strip((x) => Math.max(MAIN, rim(x) - 0.1), (x) => rim(x) + 0.05, -0.22, -1, BLUE); facing(D, p(x0, rim(x0) + 0.05, -0.22), p(x1, rim(x1) + 0.05, -0.22), p(x1, rim(x1) + 0.05, 0.06), p(x0, rim(x0) + 0.05, 0.06), up, BLUE);
       B.fence(x0, s * (i0 - 0.05), x1, s * (i1 - 0.05), MAIN - 0.6, Math.max(MAIN + 1.12, rim(mid)));
-      const k = MAIN + 1.12; if (mid > BACK && k - rim(mid) > 0.12) { D.beam(p(x0, k, -0.08), p(x1, k, -0.08), 0.052, BLUE); D.beam(p(x0, rim(x0), -0.08), p(x0, k, -0.08), 0.045, BLUE); }
-      for (let j = 0; j < 2; j++) { const x = x0 + ((x1 - x0) * (j + 0.5)) / 2, z = i0 + (i1 - i0) * ((j + 0.5) / 2); D.box(x, rim(x) - 0.2, s * (z + 0.05), 0.07, 0.09, 0.1, 0x59636c, 0, 'b'); }
+      if (mid > BACK) { const free = (h: number) => MAIN + h > rim(mid) + 0.1, h = 1.1; for (const k of RAILS) if (free(h * k)) D.beam(p(x0, MAIN + h * k, -0.08), p(x1, MAIN + h * k, -0.08), 0.055, BLUE); for (const k of WIRES) if (free(h * k)) D.beam(p(x0, MAIN + h * k, -0.08), p(x1, MAIN + h * k, -0.08), 0.014, 0x8f989e); if (free(h)) D.beam(p(x0, rim(x0), -0.08), p(x0, MAIN + h, -0.08), 0.06, BLUE); }
     }
   }
   for (const s of [1, -1]) for (const x of gap) { const i = inner(x), e = (y: number, d: number): P3 => [x, y, s * (i + d)]; facing(D, e(MAIN - 0.7, -0.17), e(MAIN - 0.7, 0), e(rim(x), 0), e(rim(x), -0.17), [STAIR.deck - x, 0, 0], WHITE); }
   for (const [x, d] of [[AFT, -1], [FORE, 1]]) {
     const v = inner(x), r = rim(x), q = (y: number, z: number, e = 0): P3 => [x + d * e, y, z], strip = (y0: number, y1: number, e: number, n: number, h: number) => facing(D, q(y0, -v, e), q(y0, v, e), q(y1, v, e), q(y1, -v, e), [d * n, 0, 0], h);
-    strip(low(x) - 0.02, r, 0, 1, WHITE); strip(low(x), low(x) + 0.13, 0.05, 1, BLUE); strip(MAIN, r, -0.17, -1, WHITE); strip(r - 0.13, r + 0.05, 0.06, 1, BLUE); strip(r - 0.1, r + 0.05, -0.22, -1, BLUE); facing(D, q(r + 0.05, -v, -0.22), q(r + 0.05, v, -0.22), q(r + 0.05, v, 0.06), q(r + 0.05, -v, 0.06), up, BLUE); B.fence(x - d * 0.05, -v, x - d * 0.05, v, MAIN - 0.6, MAIN + 1.12);
+    strip(low(x) - 0.02, r, 0, 1, WHITE); strip(low(x), low(x) + 0.13, 0.05, 1, BLUE); strip(MAIN, r, -0.17, -1, WHITE); strip(r - 0.2, r + 0.05, 0.06, 1, BLUE); strip(r - 0.1, r + 0.05, -0.22, -1, BLUE); facing(D, q(r + 0.05, -v, -0.22), q(r + 0.05, v, -0.22), q(r + 0.05, v, 0.06), q(r + 0.05, -v, 0.06), up, BLUE); B.fence(x - d * 0.05, -v, x - d * 0.05, v, MAIN - 0.6, MAIN + 1.12);
   }
   // Blue edge of the roof, all the way round.
   const R = loop(); R.forEach((a, i) => { const b = R[(i + 1) % R.length], p = (e: Edge, y: number, d: number): P3 => [e.x + e.nx * d, low(e.x) + y, e.z + e.nz * d]; D.quad(p(a, -0.25, 0.04), p(b, -0.25, 0.04), p(b, 0.05, 0.04), p(a, 0.05, 0.04), BLUE); D.quad(p(a, 0.05, 0.04), p(b, 0.05, 0.04), p(b, 0.05, -0.22), p(a, 0.05, -0.22), WHITE); D.quad(p(b, 0.0, -0.22), p(a, 0.0, -0.22), p(a, 0.05, -0.22), p(b, 0.05, -0.22), WHITE); facing(D, p(a, -0.25, 0.04), p(b, -0.25, 0.04), p(b, -0.25, -0.05), p(a, -0.25, -0.05), down, BLUE); });

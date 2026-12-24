@@ -27,8 +27,8 @@ export const MAIN = 3.6, AFT = -47.4, FORE = 47.2;
 const DECK: [number, number][] = [[-47.4, 4.6], [-44, 5.0], [-41, 5.7], [-38, 6.7], [-34, 7.6], [-29, 8.1], [16, 8.1], [19, 7.4], [23, 6.5], [28, 6.0], [33, 5.3], [37, 4.3], [41, 3.3], [44, 2.6], [47.2, 1.6]];
 export const inner = (x: number) => (x < AFT - 1e-6 || x > FORE + 1e-6 ? 0 : at(DECK, x));
 
-/** Top of the white parapet around the raised deck. It rises from stern to bow. */
-const RIM: [number, number][] = [[-47.4, 4.16], [-38, 4.22], [-20, 4.38], [0, 4.54], [20, 4.7], [35, 4.84], [47.2, 4.98]];
+/** Top of the white band around the raised deck: level with its floor amidships, a little higher at the stern, a bulwark at the bow. */
+const RIM: [number, number][] = [[-47.4, 4.02], [-38, 3.84], [-28, 3.7], [14, 3.7], [20, 3.78], [28, 4.05], [36, 4.45], [47.2, 4.95]];
 export const rim = (x: number) => at(RIM, x);
 /** The railing across the stern. Behind it is only roof. */
 export const BACK = -38;
