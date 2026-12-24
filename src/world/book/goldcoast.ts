@@ -291,7 +291,7 @@ export const goldcoast: Page[] = [
   { at: [1981, 1803], what: '71 E Division, 1974: grey, dark balconies', kind: 'towerConcrete', floors: 19, wall: 0xa8a49c, side: 0xa8a49c, round: true, win: 'slider', frame: 'black' },
   { at: [1863, 1838], what: '30 E Elm, 1962: grey glass and dark steel', kind: 'towerConcrete', floors: 21, wall: 0x8f9192, side: 0x8f9192, round: true, win: 'wide', frame: 'black' },
   { at: [1916, 1911], what: '40 E Cedar, 1968: cream brick', kind: 'towerConcrete', wall: 0xb9a687, side: 0xb9a687, round: true, win: 'pair', frame: 'white' },
-  { at: [2099, 1998], what: '1040 N Lake Shore Drive, the Carlyle, 1967: beige stone, rounded balconies', kind: 'towerConcrete', floors: 40, wall: 0xaa9d87, side: 0xaa9d87, round: true, win: 'slider', frame: 'black' },
+  { at: [2099, 1998], what: '1040 N Lake Shore Drive, the Carlyle, 1967: olive beige, rounded balconies', kind: 'towerConcrete', floors: 40, wall: 0xa39a7e, side: 0xa39a7e, round: true, win: 'slider', frame: 'black' },
   { at: [1722, 1845], what: '14 W Elm, 1931: brown grey brick', kind: 'towerOld', floors: 19, wall: 0x8b7768, side: 0x8b7768, round: true, trim: 'cream' },
   { at: [1688, 1838], what: '1151 N Dearborn, Elm Tower, 2002: cream, stepped back at the top', kind: 'towerOld', floors: 16, wall: 0xd0c8ad, side: 0xd0c8ad, round: true, trim: 'cream' },
   { at: [1725, 1809], what: '11 W Division, 1930: cream walls', kind: 'towerOld', floors: 13, wall: 0xcdc5ab, side: 0xcdc5ab, round: true, trim: 'cream' },
@@ -301,6 +301,19 @@ export const goldcoast: Page[] = [
   { at: [2019, 2009], what: '100 E Bellevue, 1971: cream concrete', kind: 'towerConcrete', floors: 31, wall: 0xcfcab9, side: 0xcfcab9, round: true, win: 'wide', frame: 'black' },
   // At the edge of the same photo
   { at: [1700, 1907], what: '1133 N Dearborn, 1988: brown red walls with rounded balconies', kind: 'towerConcrete', wall: 0x8e6a58, side: 0x8e6a58, round: true, win: 'slider', frame: 'black' },
+  // Beside the Viceroy, after photos from State Street
+  { at: [1706, 1979], what: '1111 N Dearborn, 1981: light grey concrete with balconies', kind: 'towerConcrete', wall: 0xa9a9a5, side: 0xa9a9a5, round: true, win: 'slider', frame: 'black' },
+  // West of State Street, after aerial photos of 2004 and later from the Hancock tower
+  { at: [1626, 1897], what: '1130 N Dearborn, Elm Street Plaza, 1974: dark brown', kind: 'towerConcrete', floors: 34, wall: 0x63584d, side: 0x63584d, round: true, win: 'slider', frame: 'black' },
+  { at: [1934, 2010], what: '50 E Bellevue, 1979: dark glass between thin white piers', kind: 'towerConcrete', floors: 27, wall: 0x5a5c5d, side: 0x5a5c5d, round: true, win: 'wide', frame: 'white', trim: 'white' },
+  { at: [1509, 2083], what: '1030 N Clark, 1989: cream concrete', kind: 'towerConcrete', wall: 0xd6cfba, side: 0xd6cfba, round: true, win: 'slider', frame: 'black' },
+  { at: [1507, 1929], what: '1100 N Clark, the Elm at Clark, 1988: cream with balconies', kind: 'towerConcrete', floors: 39, wall: 0xd2ccb2, side: 0xd2ccb2, round: true, win: 'slider', frame: 'black' },
+  { at: [1632, 2046], what: '1030 N Dearborn, 1932: tan brown brick', kind: 'towerOld', floors: 15, wall: 0x97805f, side: 0x97805f, round: true, trim: 'cream' },
+  { at: [1631, 2033], what: '1036 N Dearborn, 1929: tan brown brick', kind: 'towerOld', floors: 10, wall: 0x97805f, side: 0x97805f, round: true, trim: 'cream' },
+  { at: [1644, 1992], what: '1100 N Dearborn, 1937: orange brown brick', kind: 'towerConcrete', floors: 21, wall: 0xa7774f, side: 0xa7774f, round: true, win: 'pair', frame: 'white' },
+  // After photos from the street
+  { at: [1723, 1001], what: '1550 N State, by Benjamin Marshall, 1912: cream white stone with round corners', kind: 'towerOld', floors: 12, wall: 0xd9d3c3, side: 0xd9d3c3, round: true, trim: 'cream' },
+  { at: [1502, 1717], what: 'The Sinclair, 1201 N LaSalle: pale blue glass', kind: 'towerGlass', wall: 0xa9bccb, side: 0xa9bccb, round: true, frame: 'grey', win: 'wide' },
   // Beside the synagogue on Elm Street: the map takes these two for churches
   { at: [1966, 1836], what: '64 E Elm, an ordinary house of brick beside the synagogue', kind: 'brick', floors: 4, flat: true, wall: 0x8c6a5a, side: 0x8c6a5a },
   { at: [1993, 1835], what: '72 E Elm, flats of brick beside the synagogue', kind: 'brick', floors: 5, flat: true, wall: 0x9a8069, side: 0x8f7766 },
