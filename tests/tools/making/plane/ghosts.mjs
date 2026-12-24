@@ -1,5 +1,5 @@
 // Lets the bot fly every air course in the game itself and keeps the runs as the fast ghosts that come with it.
-//   node .v2/tools/plane/run.mjs .v2/tools/plane/ghosts.mjs          writes src/landmarks/races/airghosts.json
+//   node tests/tools/making/plane/run.mjs tests/tools/making/plane/ghosts.mjs          writes src/landmarks/races/airghosts.json
 import { writeFileSync } from 'node:fs';
 import { boot } from '@/tests/sim/boot.mjs';
 import { AIR } from '@/src/landmarks/races/air';

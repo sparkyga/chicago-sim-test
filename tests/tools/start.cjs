@@ -5,8 +5,8 @@ process.env.PLAYWRIGHT_BROWSERS_PATH ??= '0';
 const { chromium } = require('playwright'), T = Number(process.env.KHR ?? 400);
 (async () => {
   for (let run = 0; run < Number(process.env.RUNS ?? 1); run++) {
-    const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), ctx = await b.newContext({ viewport: { width: 640, height: 360 } }), p = await ctx.newPage(); let bytes = 0;
-    p.setDefaultTimeout(100000); p.on('pageerror', (e) => console.log('page error', e.message)); p.on('response', (r) => { bytes += Number(r.headers()['content-length'] ?? 0); });
+    const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), ctx = await b.newContext({ viewport: { width: 640, height: 360 } }), p = await ctx.newPage();
+    p.setDefaultTimeout(100000); p.on('pageerror', (e) => console.log('page error', e.message));
     await ctx.route((u) => !['localhost', '127.0.0.1'].includes(u.hostname) && u.protocol.startsWith('http'), (r) => r.abort());
     await p.addInitScript((T) => {
       const G = WebGL2RenderingContext.prototype, { getExtension, linkProgram, getProgramParameter, getProgramInfoLog } = G, lanes = [0, 0, 0, 0], done = new WeakMap(); window.wait = { links: 0, held: 0, long: 0 };
@@ -19,6 +19,6 @@ const { chromium } = require('playwright'), T = Number(process.env.KHR ?? 400);
       G.getProgramInfoLog = function (q) { hold(q); return getProgramInfoLog.call(this, q); };
     }, T);
     const t0 = Date.now(); await p.goto(process.env.URL); await p.waitForFunction(() => document.querySelector('.go') && !document.querySelector('.go').disabled, null, { polling: 20 });
-    const ms = Date.now() - t0, w = await p.evaluate(() => wait); console.log(`start button after ${(ms / 1000).toFixed(1)} s and ${(bytes / 1e6).toFixed(1)} MB; ${w.links} programs, the page stood still for them ${(w.held / 1000).toFixed(1)} s; all long tasks ${(w.long / 1000).toFixed(1)} s`); await b.close();
+    const ms = Date.now() - t0, w = await p.evaluate(() => wait); console.log(`start button after ${(ms / 1000).toFixed(1)} s; ${w.links} programs, the page stood still for them ${(w.held / 1000).toFixed(1)} s; all long tasks ${(w.long / 1000).toFixed(1)} s`); await b.close();
   }
 })();

@@ -1,5 +1,5 @@
 // Finds sidewalks that the survey's banks swallow where something passes over the street, and writes the line and the height they should have:
-//   node .v2/tools/go.mjs .v2/tools/join/underpass.mjs OUT.json      PART OF      (one of OF parts; empty STRETCHES in src/landmarks/exteriors/underpasses.data.ts before)
+//   node tests/tools/making/go.mjs tests/tools/making/join/underpass.mjs OUT.json      PART OF      (one of OF parts; empty STRETCHES in src/landmarks/exteriors/underpasses.data.ts before)
 import { boot, pause } from '/tests/sim/boot.mjs'; import { writeFileSync } from 'node:fs';
 const part = +(process.argv[3] ?? 0), of = +(process.argv[4] ?? 1), s = await boot({ settings: { life: 0 }, radius: 170 }), { world: W, game: G } = s; for (let i = 0; i < 900 && !G.street.net; i++) await pause(10);
 const N = G.street.net, SLOPE = 0.07, out = [], list = [];

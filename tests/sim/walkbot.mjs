@@ -1,4 +1,4 @@
-// Somebody who walks beside the man from the lamp, for tests/sim/walk.sim.mjs and .v2/tools/walk.cjs. `s` has frame(dt), player, garage, world and quests.
+// Somebody who walks beside the man from the lamp, for tests/sim/walk.sim.mjs and tests/tools/making/walk.cjs. `s` has frame(dt), player, garage, world and quests.
 import { builder } from '../../src/landmarks/musicbox/plan';
 import { face } from '../../src/landmarks/walk/route';
 

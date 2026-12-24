@@ -16,7 +16,7 @@ const G = M.STEEL, CUT = M.CONCRETE, Q = Math.PI / 2;
  *  and y is the height above the lake. `deck` says where the slab is whole from side to side. `ends` are cross-sections of the
  *  street before and after it, from the slab outwards: [along, outer left, left curb, right curb, outer right]. `span` is how
  *  far loose strips of it reach, if further than that. `was` is the slab as the map has it: two cross-sections, [along, outer left, left curb, right
- *  curb, outer right]. It is pulled into shape by that, so new curbs on the map need new numbers here (`.v2/tools/tester/crossings.sim.mjs`). */
+ *  curb, outer right]. It is pulled into shape by that, so new curbs on the map need new numbers here (`tests/tools/making/crossings.mjs`). */
 export interface Way { a: XZ; b: XZ; y: XZ[]; road: XZ; edge: XZ; deck?: XZ; ends?: [number[][], number[][]]; lines?: Line[]; span?: XZ; was?: number[][] }
 /** A line on the road through points [along, across]. `turn` is a yellow line with a dashed one beside it, `gap` metres to the right. */
 export interface Line { at: XZ[]; kind: 'double' | 'turn' | 'solid' | 'dash'; gap?: number }
@@ -254,10 +254,11 @@ export function nameplate(p: Place, s: number, y: number, o: number, side: 1 | -
 
 // --------------------------------------------------------- pavement ----
 /** What has been paved in a group so far, and its lines: one mesh each, however many pieces there are. */
-const laid = new WeakMap<Kit, { mesh: THREE.Mesh; pos: number[]; nrm: number[]; cls: number[] }[]>();
+const laid = new WeakMap<Kit, { mesh: THREE.Mesh; pos: number[]; nrm: number[]; cls: number[]; far: boolean }[]>();
 let asphalt: THREE.Material | null = null, paint: THREE.Material | null = null;
-/** Surfaces of the same stuff as the streets, in one mesh. World corners [x, y, z], anticlockwise from above; faces both ways if `both`. */
-export function paving(k: Kit) {
+/** Surfaces of the same stuff as the streets, in one mesh. World corners [x, y, z], anticlockwise from above; faces both ways if `both`.
+ *  `reach`: how far off it is still drawn, for patches on ground that looks the same. Without it always, as for roads that carry something. */
+export function paving(k: Kit, reach = 0) {
   const pos: number[] = [], nrm: number[] = [], cls: number[] = [];
   const quad = (a: number[], b: number[], c: number[], d: number[], kind: number, both = false) => {
     const u = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], w = [d[0] - b[0], d[1] - b[1], d[2] - b[2]], n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = Math.hypot(n[0], n[1], n[2]) || 1, lie = Math.abs(n[1] / l) > 0.5;
@@ -266,16 +267,17 @@ export function paving(k: Kit) {
   const done = (lines = false) => {
     if (!cls.length) return; if (lines && !paint) { paint = groundMaterial(); paint.polygonOffset = true; paint.polygonOffsetFactor = paint.polygonOffsetUnits = -3; }
     const two = laid.get(k) ?? []; laid.set(k, two); let b = two[+lines];
-    if (!b || !k.extra.includes(b.mesh)) { const m = new THREE.Mesh(new THREE.BufferGeometry(), lines ? paint! : (asphalt ??= groundMaterial())); m.receiveShadow = true; k.extra.push(m); b = two[+lines] = { mesh: m, pos: [], nrm: [], cls: [] }; }
+    if (!b || !k.extra.includes(b.mesh)) { const m = new THREE.Mesh(new THREE.BufferGeometry(), lines ? paint! : (asphalt ??= groundMaterial())); m.receiveShadow = true; k.extra.push(m); b = two[+lines] = { mesh: m, pos: [], nrm: [], cls: [], far: false }; }
     for (const [to, from] of [[b.pos, pos], [b.nrm, nrm], [b.cls, cls]]) for (const v of from) to.push(v);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.nrm, 3)); g.setAttribute('cls', new THREE.Float32BufferAttribute(b.cls, 1)); g.computeBoundingSphere(); b.mesh.geometry.dispose(); b.mesh.geometry = g;
+    b.far ||= !lines && !reach; b.mesh.userData.reach = lines ? 300 : b.far ? 0 : Math.max(reach, b.mesh.userData.reach ?? 0);
   };
   return { quad, done };
 }
 /** A piece of roadway or sidewalk laid over the map's: from s0 to s1 along, o0 to o1 across. A sidewalk covers whatever ledges lie there, a slab and
  *  the ground beside it, say, and one walks on it. */
 export function patch(k: Kit, w: Way, s0: number, s1: number, o0: number, o1: number, kind: number = C.STREET) {
-  const P = paving(k), n = Math.ceil((s1 - s0) / 0.7), m = Math.ceil((o1 - o0) / 0.7), walk = kind === C.SIDEWALK, at = (s: number, o: number) => { const [x, z] = spot(w, s, o); return skin(k, x, z, top(w, s)); };
+  const P = paving(k, 240), n = Math.ceil((s1 - s0) / 0.7), m = Math.ceil((o1 - o0) / 0.7), walk = kind === C.SIDEWALK, at = (s: number, o: number) => { const [x, z] = spot(w, s, o); return skin(k, x, z, top(w, s)); };
   const H = Array.from({ length: (n + 1) * (m + 1) }, (_, q) => { const i = Math.floor(q / (m + 1)), j = q % (m + 1), s = s0 + ((s1 - s0) * i) / n, o = o0 + ((o1 - o0) * j) / m; return walk && j ? Math.max(...[-0.6, 0, 0.6].flatMap((a) => [-0.6, 0, j < m ? 0.6 : 0].map((b) => at(s + a, o + b)))) : at(s, o); });
   const v = (i: number, j: number) => { const [x, z] = spot(w, s0 + ((s1 - s0) * i) / n, o0 + ((o1 - o0) * j) / m); return [x, H[i * (m + 1) + j] + 0.012, z]; };
   for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const q = [v(i, j), v(i, j + 1), v(i + 1, j + 1), v(i + 1, j)] as const; P.quad(...q, kind); if (walk) k.floors.quad(...q, 0.3, kind); }
@@ -293,7 +295,7 @@ export function stripes(k: Kit, w: Way, list: [o: number | XZ, s0: number, s1: n
 /** Between the end of a slab and the street the map leaves pits across the road. Each is closed by a strip from s0 to s1, level between the two and a
  *  hair below what lies right already. Lines go on over it: distance from the middle at both ends, and 1 for a yellow one. */
 export function seams(k: Kit, w: Way, list: [s0: number, s1: number, lines: [number, number, 0 | 1][]][]) {
-  const P = paving(k), L = paving(k), a = w.road[0] - 0.1, b = w.road[1] + 0.1, m = Math.ceil(b - a);
+  const P = paving(k, 240), L = paving(k), a = w.road[0] - 0.1, b = w.road[1] + 0.1, m = Math.ceil(b - a);
   for (const [s0, s1, lines] of list) {
     const n = Math.max(2, Math.ceil((s1 - s0) / 0.6)), row = (s: number) => { const h = Array.from({ length: m + 1 }, (_, j) => { const q = [-0.3, 0, 0.3].map((d) => { const [x, z] = spot(w, s, Math.max(a + 0.6, Math.min(b - 0.6, a + ((b - a) * j) / m + d))); return skin(k, x, z, top(w, s)); }).sort((u, v) => u - v); return q[1]; }); return h; }, H = [row(s0), row(s1)];
     const y = (i: number, o: number) => { const f = Math.max(0, Math.min(m - 1e-6, ((o - a) / (b - a)) * m)), j = Math.floor(f), h = H.map((r) => r[j] + (r[j + 1] - r[j]) * (f - j)); return h[0] + ((h[1] - h[0]) * i) / n - 0.012; };

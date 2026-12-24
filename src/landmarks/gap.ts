@@ -145,7 +145,7 @@ export function gap(g: Game) {
     const says = W.verdict(o, rounds + (landed ? 0 : (C()['gap:wet'] ?? 0)), cab && landed ? done!.medal ?? 0 : 0, id), R = done && landed && cab ? done : { note: best() ? `Your best is ${best()} ft` : '' }, wait: [string, string] = ['Waited', `${o.wait.toFixed(1)} s`];
     card(g).show({ title: landed ? 'Feet of air' : o.end === 'back' ? 'Not over the top' : 'In the river', big: landed ? `${o.feet}` : o.end === 'back' ? 'Back down' : 'Splash', ...(landed ? { unit: 'ft' } : {}), ...R, facts: [wait, ['Slope', `${Math.round(o.end === 'back' ? angle(D.T) / DEG : o.slope)}°`], ...(landed ? [['Nose', abs(o.miss) < 4 ? 'dead on' : `${Math.round(abs(o.miss))}° ${o.miss < 0 ? 'low' : 'high'}`] as [string, string]] : o.end === 'back' ? [] : [['Air', `${o.air} ft`] as [string, string]])], who: W.NAME, says }, Infinity);
     murmur(says, W.STOSH, 0.7); done = null;
-    if (landed) g.quests.complete(ID); if (landed && id === 'bus') g.quests.complete('gapbus');
+    if (landed) { g.quests.complete(ID); if (id === 'bus') g.quests.complete('gapbus'); else g.quests.hint('gapbus'); }
   };
   /** Out of the cab: it is on its line again, and the player beside it. */
   const left = () => {

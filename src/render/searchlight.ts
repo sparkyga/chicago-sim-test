@@ -16,7 +16,7 @@ export function searchlight(x: number, y: number, z: number): THREE.Mesh {
         vec3 d = vec3(cos(a), 0.045, sin(a)) * position.z; d.y = 0.045; vec3 c = uAt + d * (t * far), v = normalize(cameraPosition - c), s = normalize(cross(d, v) + 1e-4);
         vec3 w = c + s * position.y * (1.6 + t * far * 0.036);
         float off = max(distance(w, cameraPosition) - uFog.x, 0.0) * uFog.y;
-        vB = vec3(position.y, t, smoothstep(0.55, 1.0, uNight) * exp(-pow(off, 1.2)) * (position.z > 0.0 ? 0.24 : 0.10) * smoothstep(0.0, 0.12, length(cross(normalize(d), v))));
+        vB = vec3(position.y, t, smoothstep(0.55, 1.0, uNight) * exp(-pow(off, 1.2)) * (position.z > 0.0 ? 0.24 : 0.10) * smoothstep(0.0, 0.12, length(cross(normalize(d), v))) * (1.0 - smoothstep(900.0, 2400.0, cameraPosition.y))); // not across the flag, see landmarks/flag
         gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
       }`,
     fragmentShader: `varying vec3 vB; void main() { float e = 1.0 - abs(vB.x); gl_FragColor = vec4(vec3(0.92, 0.95, 1.0) * (vB.z * e * e * pow(1.0 - vB.y, 1.5)), 1.0);

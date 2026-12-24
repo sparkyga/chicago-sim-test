@@ -38,13 +38,21 @@ Branch `claude/v2-hud`. All five points of the brief are built. How modules add 
 
 ## Tested
 
-On the state handed in, with the common branch merged up to `COMMON`:
+On the state handed in, with the common branch merged up to `211b3035`. The survey was made at `034b2e9c`; no block of the map has changed since, some hand-built places have.
 
 - `npx tsc --noEmit` clean, data tests 15 of 15.
-- `finder` FINDERNUM. It follows every street and sidewalk of the map through the survey: STREETNUM. The rest are named in the suite with the reason. Twenty random ways across the river are at most RIVERNUM times the straight line.
-- Random trips between places by made-up people who go where the arrow points and look where they are going: TRIPNUM
-- Headless: HEADNUM
-- Browser: UINUM
+- Headless: `finder` 30 of 30, `grid` 8, `fronts` 8, `bugs` 10. `finder` follows every street and sidewalk of the map through the survey: 2,561 of 2,562 streets and 8,350 of 8,351 sidewalks from end to end, the other two are named in the suite with the reason. Twenty random ways across the river are at most 1.5 times the straight line.
+- Browser: `screens` 51, `phone` 57, `ui` 27 and `map` 21 checks, all passed.
+
+One merge earlier (up to `81d6cde1`, my own code the same):
+
+- 96 random trips between places, 48 on foot and 48 by bike, by made-up people who go where the arrow points and look where they are going: all 96 arrive. On foot nobody is held up, by bike 16 of 48 are at least once, by a post or a parked car.
+- Browser: `start` 15, `links` 11, `pad` 15, `photo` 18.
+
+On the state up to `034b2e9c`:
+
+- Headless, 21 suites that a time limit had cut off before: all passed except `tennis` (8 of 9 in about every second run, on the common branch too) and `visit` (11 of 12, known: Maxine).
+- Browser, suites whose layout I touched: `gap` 9, `pinball` 26, `rush` 11, `lawnphone` 18, `races` 26, `batting-phone` 19, `softball` 18, `hawk-phone` 25, `live` 13, `fit` 23. `courts-phone` 25 of 27, the same without my work: right after a point tennis ignores Stop for 0.6 seconds, on purpose, and the suite presses it just then.
 
 On the state before (merged up to `e14062df`):
 
@@ -58,7 +66,8 @@ Old checks that were changed, and why:
 - `neighbors`: reads what was said and not what is on the screen; more than nine waiting messages are dropped, as before.
 - `bugs`: the first step of the tutorial says "Walk a little" and not "Walk down the path", because whoever begins from a link may stand anywhere.
 - `grid.sim`: only a comment.
-- `finder`: the longest slice of work may not be longer than a frame more than four times in the whole run. Before that a single pause of the garbage collector made the check fail.
+- `screens`: the games in it have their real keys and their real `game` name now. Before that it looked at a layout that nobody ever sees, and missed that buttons disappeared on phones held sideways. Three rules more: every button stays, no text runs out of its box, and at the usual size what a player needs is there.
+- `finder`: walkers wait until the ground is loaded, since in the suite they are thirty times faster than anybody. The longest slice of work may not be longer than a frame more than four times in the whole run. Before that a single pause of the garbage collector made the check fail.
 
 New: `finder`, `screens`, `photo`, `links`, `map`, and a check of `ways.bin` among the data tests.
 
@@ -68,7 +77,7 @@ New: `finder`, `screens`, `photo`, `links`, `map`, and a check of `ways.bin` amo
 - The forty test addresses are written from memory; 34 of them are also tagged so in OpenStreetMap.
 - Routes know no one-way streets, no traffic, no stairs as such, and nothing about ice. A pedestrian is led across the Drive itself only where there is no other way within half a mile. From an enclosed spot, such as a roof, the first metres can be wrong.
 - Somebody who does what the arrow says and looks where they are going gets there (numbers above). Parked cars, posts and banks are not on the squares of 6 m: the line on the map can run through a parked car, and by bike the route changes when one comes near such a place.
-- The arrow takes up to some milliseconds five times a second (TIMENUM).
+- The arrow looks for its way five times a second: 0.3 ms in the middle, 99 of 100 times under 4 ms, now and then 10. The first line comes 15 to 30 frames after the waypoint is set, if the game has had some seconds of rest since the start. Right after the start it takes 157 frames here, and 416 when the scout is made four times slower. I have no weak phone to try it on.
 - Minutes start from a guess for each way of travel and then learn how fast this player really is.
 - Photo mode freezes water, flags and rain as well. The dates on the pictures are those of the game: with another season set, that is a day of that season.
 - In windows under about 1000 pixels, or at 140 %, parts such as the clock, coordinates or XP step back while a card, a title or three messages are up.
