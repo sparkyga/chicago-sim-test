@@ -33,12 +33,18 @@ if [ "$step" = all ] || [ "$step" = process ]; then
 fi
 if [ "$step" = all ] || [ "$step" = process ] || [ "$step" = geometry ]; then
   run prepare_dem
-  { run measure_roads; run build_layers; run build_decks; } & a=$!
+  run measure_roads
+  run paint_streets & a=$!
+  run build_layers
+  wait $a
+  run grade_streets
+  run build_decks & a=$!
   run build_buildings & b=$!
   wait $a; wait $b
   run build_facades
   run build_ground
   run build_props
+  run build_curbs
   run build_names
   run build_streets & a=$!
   run build_skyline & b=$!

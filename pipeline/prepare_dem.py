@@ -1,8 +1,9 @@
 """Resample the USGS 1 m DEM into the local frame and smooth it for rendering.
 
 dem_raw.npy   1 m, metres above the lake surface, NaN outside the survey
-dem.npy       1 m, smoothed on flat ground (removes curb steps and car noise),
-              left sharp where the ground is steep (embankments, revetments)
+dem0.npy      1 m, smoothed on flat ground (removes curb steps and car noise),
+              left sharp where the ground is steep (embankments, revetments).
+              grade_streets.py makes dem.npy from it.
 """
 import sys
 import time
@@ -61,7 +62,7 @@ w = np.clip((relief - 0.45) / 0.55, 0, 1)
 w = w * w * (3 - 2 * w)
 dem = soft * (1 - w) + fine * w
 dem[nod & (cv2.GaussianBlur(k, (0, 0), 0.8) < 0.02)] = 0.0  # open lake
-np.save(WORK / "dem.npy", dem.astype(np.float32))
+np.save(WORK / "dem0.npy", dem.astype(np.float32))
 np.save(WORK / "dem_meta.npy", np.array([X0, Y1, RES]))
 log("dem", dem.shape, "nodata", float(nod.mean()), "pct", np.nanpercentile(raw, [0, 1, 5, 25, 50, 75, 95, 99, 100]).round(2),
     f"steep share {(w > 0.5).mean():.3f}", f"{time.time()-t0:.0f}s")

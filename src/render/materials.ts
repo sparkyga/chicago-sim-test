@@ -224,12 +224,13 @@ export function propMaterial(double = false) {
       float hold = 0.9;
       vec3 c = pow(vCol.rgb, vec3(2.2));
       if (k == 1) glow = LAMP * 3.0 * uNight;
-      else if (k >= 2 && k <= 7) { // signals: 2-4 north-south, 5-7 east-west (red, yellow, green)
-        float t = mod(uTime + (k > 4 ? 30.0 : 0.0), 60.0);
-        int s = t < 25.0 ? 2 : t < 28.0 ? 1 : 0;
-        float o = float((k - 2) % 3 == s);
+      else if (k == 14) { // lamps of a traffic light: red is the program of the light, green which lamp. The same rule as light() in landmarks/street/net.ts
+        int b = int(vCol.r * 255.0 + 0.5), i = b & 7, l = int(vCol.g * 255.0 + 0.5);
+        float g = i < 2 ? 25.0 : i < 5 ? 15.0 : i == 5 ? 33.0 : 17.0, t = mod(uTime - float(b >> 3) * 1.875 - (i == 1 ? 30.0 : i == 3 ? 20.0 : i == 4 ? 40.0 : i == 6 ? 38.0 : 0.0), 60.0);
+        float o = l < 3 ? float(l == (t < g ? 2 : t < g + 3.0 ? 1 : 0)) : l == 3 ? float(t < g - 7.0) : t < g - 7.0 ? 0.0 : t < g ? step(0.5, fract(t)) : 1.0;
+        c = l == 0 ? vec3(1.0, 0.044, 0.028) : l == 1 ? vec3(1.0, 0.56, 0.03) : l == 2 ? vec3(0.038, 0.74, 0.195) : l == 3 ? vec3(0.88, 0.9, 0.82) : vec3(1.0, 0.25, 0.023);
         glow = c * o * 2.2;
-        c *= 0.25 + 0.75 * o;
+        c *= l < 3 ? 0.25 + 0.75 * o : o;
       } else if (k == 8) glow = c * (0.25 + 1.2 * uNight);
       else if (k == 9 || k == 10) { // glass, gloss paint
         float f = pow(1.0 - abs(dot(n, V)), 4.0);

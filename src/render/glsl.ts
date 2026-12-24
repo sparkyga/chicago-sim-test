@@ -303,6 +303,7 @@ void groundDetail(inout vec3 c, int k, vec2 w, float px, inout float hold) {
   }
   else if (k == 30 || k == 31 || k == 38) { c *= 0.92 + 0.10 * n2 - 0.12 * mid * step(0.8, vnoise(w * 5.0)); hold = 0.72; }
   else if (k == 21) { c *= 0.95 + 0.06 * n2; }
+  else if (k == 44) { vec2 f = fract(w / 0.07) - 0.5; c *= 0.9 + 0.1 * n2 + (1.0 - smoothstep(0.01, 0.03, px)) * 0.3 * (0.4 - smoothstep(0.02, 0.09, dot(f, f))); } // ribbed plate at a crosswalk
 }
 `;
 

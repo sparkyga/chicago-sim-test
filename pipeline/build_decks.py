@@ -26,13 +26,18 @@ STEP = 2.0  # spacing of the deck height lattice
 EXT = 7.0  # how far decks run onto the approaches
 
 
-def init():
+def rasters():
     ras = WORK / "ras"
     G.update(json.loads((ras / "grid.json").read_text()))
     for k in ("omax", "gsum", "gcnt"):
         G[k] = np.load(ras / f"{k}.npy", mmap_mode="r")
+
+
+def init():
+    rasters()
     x0, y1, res = np.load(WORK / "dem_meta.npy")
     G["dem"] = Grid(np.load(WORK / "dem.npy", mmap_mode="r"), x0, y1, res)
+    G["bank"] = Grid(np.load(WORK / "dem0.npy", mmap_mode="r"), x0, y1, res)  # before the streets were cut through
 
 
 def cells(x, y):
@@ -241,7 +246,6 @@ def main():
     init()
     osm = pickle.loads((WORK / "osm.pkl").read_bytes())
     roads = pickle.loads((WORK / "roads2.pkl").read_bytes())
-    lay = pickle.loads((WORK / "layers.pkl").read_bytes())
     region = content_polygon()
     shapely.prepare(region)
     # Which nodes touch ordinary ground ways: decks run on past those.
@@ -312,7 +316,7 @@ def main():
             groups[k][0].append({q: v for q, v in feats[i].items() if q != "line"})
         else:
             groups[k][1].append(allg[i])
-    dp = lay["deck_paint"]
+    dp = pickle.loads((WORK / "paint.pkl").read_bytes())["deck"]
     ptree = shapely.STRtree([p for _k, p in dp])
     jobs = []
     for n, (fs, ps) in enumerate(groups.values()):
@@ -337,7 +341,8 @@ def main():
             p = shapely.get_coordinates(shapely.line_interpolate_point(m, s))
             near = bt.query_nearest(shapely.points(p), all_matches=False)[1]
             el = np.array([L[k][1] for k in near])
-            dem = G["dem"].bilinear(p[:, 0], p[:, 1])
+            dem, bank = G["dem"].bilinear(p[:, 0], p[:, 1]), G["bank"].bilinear(p[:, 0], p[:, 1])
+            el |= bank - dem > 1.2  # a street passes below, whatever the map says
             ob, og = observations(p[:, 0], p[:, 1], 2.5)
             z = np.full(n, np.nan)
             for q in range(n):

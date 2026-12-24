@@ -53,7 +53,7 @@ def init(flat):
         for k, p, _ in d["layers"]:
             prio[k] = min(p, prio.get(k, 99))
         d["layers"] = [*d["layers"], *((k, prio.get(k, 9), g) for k, g in ends["flat"])]
-        d["paint"] = [*d["paint"], *ends["fpaint"]]
+        d["paint"] = [*d["paint"], *pickle.loads((WORK / "paint.pkl").read_bytes())["paint"], *ends["fpaint"]]
         d["layers"] += [(K.SIDEWALK, 0, g) for g in pickle.loads((WORK / "strips.pkl").read_bytes())]
     d["layers"].sort(key=lambda t: t[1])
     G["lc"] = np.array([k for k, _, _ in d["layers"]])
@@ -176,13 +176,13 @@ def chunk(job):
     pi = G["pt"].query(ebox, predicate="intersects")
     if len(pi):
         on_street = np.isin(G["pc"][pi], (K.PAINT_WHITE, K.PAINT_YELLOW, K.PAINT_GREEN))
-        for sel, mask in ((pi[on_street], street), (pi[~on_street], None)):
+        for sel, mask in ((pi[~on_street], None), (pi[on_street], street)):
             if not len(sel):
                 continue
             for k in np.unique(G["pc"][sel]):
                 u = solid(shapely.union_all(G["pg"][sel[G["pc"][sel] == k]], grid_size=GRIDS))
                 if mask is None:
-                    want = (K.PARKING,) if k == K.LOT_PAINT else (K.COURT, K.PITCH)
+                    want = (K.PARKING,) if k == K.LOT_PAINT else (K.SIDEWALK, K.PLAZA, K.PAVED) if k == K.TACTILE else (K.COURT, K.PITCH)
                     m = shapely.union_all([p for p, q in zip(cls_p, cls_k) if q in want] or [shapely.Polygon()])
                 else:
                     m = mask
@@ -217,8 +217,8 @@ def chunk(job):
         kind[a] = np.array(pk, np.uint8)[b]
     # Coverage raster (0.5 m) for surface lookups and the overview map, before hidden faces go.
     ras = np.zeros((512, 512), np.uint8)
-    order = np.argsort(np.isin(kind, (K.PAINT_WHITE, K.PAINT_YELLOW, K.LOT_PAINT, K.COURT_PAINT)))
-    flat = {K.PAINT_WHITE: K.STREET, K.PAINT_YELLOW: K.STREET, K.PAINT_GREEN: K.STREET, K.LOT_PAINT: K.PARKING, K.COURT_PAINT: K.COURT}
+    order = np.argsort(np.isin(kind, (K.PAINT_WHITE, K.PAINT_YELLOW, K.LOT_PAINT, K.COURT_PAINT, K.TACTILE)))
+    flat = {K.PAINT_WHITE: K.STREET, K.PAINT_YELLOW: K.STREET, K.PAINT_GREEN: K.STREET, K.LOT_PAINT: K.PARKING, K.COURT_PAINT: K.COURT, K.TACTILE: K.SIDEWALK}
     for f in order[::-1]:
         c = shapely.get_coordinates(faces[f].exterior)
         q = np.stack([(c[:, 0] - x0), (y1 - c[:, 1])], 1) * 2
@@ -237,15 +237,17 @@ def chunk(job):
     area = (c[:, 1, 0] - c[:, 0, 0]) * (c[:, 2, 1] - c[:, 0, 1]) - (c[:, 2, 0] - c[:, 0, 0]) * (c[:, 1, 1] - c[:, 0, 1])
     ok = np.abs(area) > 1e-6
     c, own, area = c[ok], own[ok], area[ok]
+    area2 = np.abs(area)
     c[area < 0] = c[area < 0][:, ::-1]  # counter-clockwise seen from above
     q = np.stack([(c[..., 0] - x0), (y1 - c[..., 1])], -1) * (65535 / CHUNK)
     q = np.clip(np.round(q), 0, 65535).astype(np.uint32)
     tk = kind[own]
-    if not G["flat"]:  # no road is this steep: what looks like one is the bank beside it, so make that concrete
+    if not G["flat"]:  # a bank as steep as a wall is one: concrete. The same for what looks like a road that climbs a bank
         h = G["dem"].bilinear(c[..., 0], c[..., 1])
         u, v = np.concatenate([c[:, 1] - c[:, 0], (h[:, 1] - h[:, 0])[:, None]], 1), np.concatenate([c[:, 2] - c[:, 0], (h[:, 2] - h[:, 0])[:, None]], 1)
         n = np.cross(u, v)
-        tk = np.where((np.hypot(n[:, 0], n[:, 1]) > 0.42 * np.abs(n[:, 2])) & np.isin(tk, (K.STREET, K.HIGHWAY, K.PAINT_WHITE, K.PAINT_YELLOW, K.PAINT_GREEN)), K.PAVED, tk).astype(np.uint8)
+        steep = np.hypot(n[:, 0], n[:, 1]) / np.maximum(np.abs(n[:, 2]), 1e-9)
+        tk = np.where((steep > 0.42) & np.isin(tk, (K.STREET, K.HIGHWAY, K.PAINT_WHITE, K.PAINT_YELLOW, K.PAINT_GREEN)) | (steep > 0.95) & (area2 > 0.02) & ~np.isin(tk, (*K.WATER, K.ROCK, K.SAND, K.STEPS, K.PIER)), K.WALL, tk).astype(np.uint8)
     # Edges where the surface height jumps: kerbs and water banks.
     code = (q[..., 0].astype(np.uint64) << np.uint64(16)) | q[..., 1].astype(np.uint64)
     e0 = code[:, [0, 1, 2]].ravel()

@@ -1,15 +1,11 @@
-"""Trees, street furniture, parked cars and viaduct columns.
+"""Trees, from the canopy height of the LiDAR and from OSM.
 
-Trees come from LiDAR canopy height. Signals, stop signs, benches, bus stops,
-bike docks and hydrants come from OSM. Street lamps between mapped ones and
-all parked cars are placed by rule, not surveyed.
-Output: data/work/props.pkl
+Output: data/work/props.pkl {trees}. build_curbs.py adds what stands along the streets.
 """
 import json
 import pickle
 import sys
 import time
-from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -19,7 +15,6 @@ import numpy as np
 import shapely
 from common import CHUNK, CX0, CY1, LAKE_Z, NCX, NCY, WORK, Grid, content_polygon, log
 
-LAMP, SIGNAL, STOP, BENCH, BUS, HYDRANT, DIVVY, BIKERACK, BIN, COLUMN, SHELTER, FLAG, BUOY, PIER = range(14)
 rng = np.random.default_rng(606)
 t0 = time.time()
 W1, H1 = NCX * 256, NCY * 256
@@ -136,260 +131,6 @@ T = np.vstack([T, np.column_stack([ex, rng.uniform(5, 8, len(ex)), rng.uniform(1
 T = T[np.argsort(-T[:, 2])]
 log("trees", len(T), "from OSM only", len(ex), "height pct", np.percentile(T[:, 2], [5, 50, 95]).round(1), "crown radius pct", np.percentile(T[:, 3], [5, 50, 95]).round(1), f"{time.time()-t0:.0f}s")
 
-# --------------------------------------------------------- street furniture --
-props = []  # x, y, type, heading (radians, direction the front faces), variant
-
-
-def put(x, y, kind, ang=0.0, var=0):
-    props.append((float(x), float(y), kind, float(ang) % (2 * np.pi), int(var)))
-
-
-roads = pickle.loads((WORK / "roads2.pkl").read_bytes())
-main = [r for r in roads if r["hw"] != "service" and not r["bridge"] and region.intersects(r["geom"])]
-lines = np.array([r["geom"] for r in main], object)
-rtree = shapely.STRtree(lines)
-nodes = {}
-deg = Counter()
-for r in main:
-    cc = shapely.get_coordinates(r["geom"])
-    if len(cc) != len(r["refs"]):
-        continue
-    for k, n in enumerate(r["refs"]):
-        nodes[n] = cc[k]
-        deg[n] += 1 if k in (0, len(cc) - 1) else 2
-xing = {n for n, d in deg.items() if d >= 3}
-
-
-def frame(r, s):
-    g = r["geom"]
-    p, q = (shapely.get_coordinates(g.interpolate(v))[0] for v in (max(0, s - 0.5), min(g.length, s + 0.5)))
-    d = (q - p) / max(np.hypot(*(q - p)), 1e-6)
-    return shapely.get_coordinates(g.interpolate(s))[0], d, np.array([-d[1], d[0]])
-
-
-def cutouts(r, pad):
-    cc = shapely.get_coordinates(r["geom"])
-    if len(cc) != len(r["refs"]):
-        return [(0, pad), (r["geom"].length - pad, r["geom"].length)]
-    sd = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(cc, axis=0).T))])
-    out = [(0, pad * 0.6), (sd[-1] - pad * 0.6, sd[-1])]
-    for k, n in enumerate(r["refs"]):
-        if n in xing:
-            out.append((sd[k] - pad, sd[k] + pad))
-    return out
-
-
-cnt = Counter()
-mapped = []
-for _i, x, y, t in osm["nodes"]:
-    if not region.contains(shapely.Point(x, y)):
-        continue
-    hw, am = t.get("highway"), t.get("amenity")
-    kind = LAMP if hw == "street_lamp" else BUS if hw == "bus_stop" else BENCH if am == "bench" else HYDRANT if t.get("emergency") == "fire_hydrant" else \
-        DIVVY if am == "bicycle_rental" else BIKERACK if am == "bicycle_parking" else BIN if am in ("waste_basket", "recycling") else None
-    if kind is None:
-        continue
-    q = shapely.Point(x, y)
-    k = rtree.nearest(q)
-    r = main[k]
-    s = r["geom"].project(q)
-    p, d, n = frame(r, s)
-    off = np.dot(np.array([x, y]) - p, n)
-    face = np.arctan2(*(-np.sign(off or 1) * n)[::-1])
-    if kind in (LAMP, BUS, HYDRANT) and at(road, x, y):  # mapped on the roadway: push to the kerb
-        x, y = p + n * np.sign(off or 1) * ((r["wl"] if off > 0 else r["wr"]) + 0.8)
-    if kind == BENCH and str(t.get("direction", "")).replace(".", "").isdigit():
-        face = np.pi / 2 - np.radians(float(t["direction"]))
-    if at(bmask, x, y):
-        continue
-    if kind == LAMP:
-        mapped.append((x, y))
-    var = 0
-    if kind == BUS and t.get("shelter") == "yes":
-        var = 1
-    if kind == DIVVY:
-        try:
-            var = min(40, int(float(t.get("capacity", 15))))
-        except ValueError:
-            var = 15
-    put(x, y, kind, face, var)
-    cnt[kind] += 1
-
-# Stop signs: right-hand kerb, facing the driver who must stop.
-for _i, x, y, t in osm["nodes"]:
-    if t.get("highway") not in ("stop", "give_way") or not region.contains(shapely.Point(x, y)):
-        continue
-    q = shapely.Point(x, y)
-    k = rtree.nearest(q)
-    r = main[k]
-    s = r["geom"].project(q)
-    if r["geom"].distance(q) > 2:
-        continue
-    p, d, n = frame(r, s)
-    fwd = t.get("direction") != "backward"
-    if t.get("direction") not in ("forward", "backward"):
-        fwd = s > r["geom"].length / 2
-    if r["oneway"]:
-        fwd = True
-    dv = d if fwd else -d
-    side = -n if fwd else n
-    px, py = p + side * ((r["wr"] if fwd else r["wl"]) + 0.7)
-    if at(road, px, py) or at(bmask, px, py):
-        continue
-    put(px, py, STOP, np.arctan2(-dv[1], -dv[0]))
-    cnt[STOP] += 1
-
-# Traffic signals: one mast per corner between neighbouring arms.
-sig = np.array([(x, y) for _i, x, y, t in osm["nodes"] if t.get("highway") == "traffic_signals" and region.contains(shapely.Point(x, y))])
-done = np.zeros(len(sig), bool)
-xy = {n: nodes[n] for n in xing}
-xn = np.array(list(xy.values()))
-xtree = shapely.STRtree(shapely.points(xn))
-used = set()
-for q in sig:
-    near = xtree.query(shapely.Point(q), predicate="dwithin", distance=28)
-    if not len(near):
-        continue
-    k = near[np.hypot(*(xn[near] - q).T).argmin()]
-    if any(np.hypot(*(xn[k] - xn[u])) < 26 for u in used):
-        continue
-    used.add(k)
-    p = xn[k]
-    hit = rtree.query(shapely.Point(p), predicate="dwithin", distance=16)
-    arms = []
-    ring = shapely.Point(p).buffer(19).exterior
-    for i in hit:
-        z = lines[i].intersection(ring)
-        for w in getattr(z, "geoms", [z]):
-            if w.geom_type == "Point":
-                a = np.arctan2(w.y - p[1], w.x - p[0])
-                if not any(abs((a - b + np.pi) % (2 * np.pi) - np.pi) < 0.35 for b in arms):
-                    arms.append(a)
-    arms.sort()
-    if len(arms) < 3:
-        continue
-    for a, b in zip(arms, arms[1:] + [arms[0] + 2 * np.pi]):
-        gap = b - a
-        if gap < 0.5 or gap > 2.6:
-            continue
-        m = (a + b) / 2
-        for dd in np.arange(6, 26, 0.5):  # first dry spot along the corner bisector
-            px, py = p[0] + dd * np.cos(m), p[1] + dd * np.sin(m)
-            if not at(road, px, py):
-                if not at(bmask, px, py):
-                    put(px + 0.5 * np.cos(m), py + 0.5 * np.sin(m), SIGNAL, m + np.pi)
-                    cnt[SIGNAL] += 1
-                break
-
-# Lamps between the mapped ones.
-mt = shapely.STRtree(shapely.points(mapped)) if mapped else None
-SPC = {"primary": 34, "secondary": 34, "tertiary": 40, "residential": 46, "unclassified": 46, "living_street": 46, "motorway": 55, "trunk": 50, "motorway_link": 50}
-for r in main:
-    sp = SPC.get(r["hw"])
-    if not sp or r["geom"].length < 12:
-        continue
-    cut = cutouts(r, 9)
-    s, side = sp * 0.35, 1
-    both = r["hw"] in ("primary", "secondary")
-    while s < r["geom"].length:
-        if not any(a < s < b for a, b in cut):
-            p, dd, n = frame(r, s)
-            for sg in ((1, -1) if both else (side,)):
-                w = (r["wl"] if sg > 0 else r["wr"]) + 0.75
-                px, py = p + n * sg * w
-                if not at(hard, px, py) and not (mt is not None and len(mt.query(shapely.Point(px, py), predicate="dwithin", distance=sp * 0.55))):
-                    put(px, py, LAMP, np.arctan2(*(-sg * n)[::-1]), 1 if both else 0)
-                    cnt["lamps by rule"] += 1
-        side = -side
-        s += sp
-
-# ------------------------------------------------------------- parked cars --
-hy = np.array([(p[0], p[1]) for p in props if p[2] in (HYDRANT, BUS, DIVVY, STOP)])
-hyt = shapely.STRtree(shapely.points(hy))
-cars = []
-strips = shapely.STRtree(pickle.loads((WORK / "strips.pkl").read_bytes()))  # sidewalk laid by build_ground.py: no parking
-for r in main:
-    if r["hw"] not in ("residential", "tertiary", "secondary", "unclassified", "living_street") or r["geom"].length < 20:
-        continue
-    t = r["tags"]
-    tot = r["wl"] + r["wr"]
-    if tot < 7.0:
-        continue
-    fill = {"residential": 0.66, "living_street": 0.4}.get(r["hw"], 0.42)
-    cut = cutouts(r, 13 if r["hw"] == "residential" else 19)
-    for sg in (1, -1):
-        if tot < 8.2 and sg == -1:
-            continue
-        w = r["wl"] if sg > 0 else r["wr"]
-        s = rng.uniform(2, 6)
-        while s < r["geom"].length - 3:
-            if rng.random() < fill and not any(a < s < b for a, b in cut):
-                p, dd, n = frame(r, s)
-                px, py = p + n * sg * (w - 1.12)
-                edge = p + n * sg * (w + 0.5)
-                spot = shapely.Point(px, py)
-                laid = len(strips.query(spot, predicate="dwithin", distance=1.0)) > 0
-                if (laid or at(road, px, py)) and at(walk, *edge) and not len(hyt.query(spot, predicate="dwithin", distance=5.2)):
-                    al, look = dd if (sg < 0 or r["oneway"]) else -dd, rng.integers(0, 256)
-                    if not laid:
-                        cars.append((px, py, np.arctan2(al[1], al[0]) % (2 * np.pi), look))
-            s += rng.uniform(5.6, 7.4)
-cars = np.array(cars)
-log("parked cars", len(cars), f"{time.time()-t0:.0f}s")
-
-# ------------------------------------------------------- viaduct columns ----
-D = pickle.loads((WORK / "decks.pkl").read_bytes())
-road1 = mask(ROAD + (K.SERVICE, K.TRAIL)) | (bmask > 0)
-rail = [r for r in D["rails"] if r["el"].any()]
-colp = []
-for r in rail:
-    xy, z, el, dm = r["xy"], r["z"], r["el"], r["dem"]
-    d = np.gradient(xy, axis=0)
-    d /= np.maximum(np.hypot(d[:, 0], d[:, 1]), 1e-6)[:, None]
-    n = np.stack([-d[:, 1], d[:, 0]], 1)
-    for k in range(1, len(xy) - 1, 3):
-        if not el[k] or z[k] - dm[k] < 3.6:
-            continue
-        for sg in (1, -1):
-            q = xy[k] + n[k] * sg * 1.9
-            if at(road1, *q) or not region.contains(shapely.Point(q)):
-                continue
-            colp.append((*q, min(25.5, z[k] - 1.3 - float(dem.bilinear(*q))), np.arctan2(d[k, 1], d[k, 0])))
-# Piers under road bridges, every 20 m, kept off the lanes below.
-dv = np.vstack([np.column_stack([d["tri"].reshape(-1, 2), d["z"].ravel()]) for d in D["decks"] if d["kind"] in ("road", "motorway")])
-dvt = shapely.STRtree(shapely.points(dv[:, :2]))
-npier = 0
-for r in roads:
-    if not r["bridge"] or r["geom"].length < 14 or not region.intersects(r["geom"]):
-        continue
-    for s in np.arange(6, r["geom"].length - 4, 20):
-        p, dd, n = frame(r, s)
-        for o in np.arange(-r["wr"] + 1.2, r["wl"], 6.5):
-            q = p + n * o
-            near = dvt.query(shapely.Point(q), predicate="dwithin", distance=6)
-            if not len(near) or at(road1, *q):
-                continue
-            h = float(np.median(dv[near, 2])) - 1.0 - float(dem.bilinear(*q))
-            if h > 2.4:
-                put(q[0], q[1], PIER, np.arctan2(dd[1], dd[0]), min(250, int(h * 10)))
-                npier += 1
-log("bridge piers", npier)
-colp = np.array(colp)
-# Two tracks share columns: thin out near-duplicates and drop those standing in the neighbouring track's way.
-keep, tr = [], None
-order = np.argsort(colp[:, 0])
-cell = set()
-for k in order:
-    q = (round(colp[k, 0] / 2.6), round(colp[k, 1] / 2.6))
-    if any((q[0] + a, q[1] + b) in cell for a in (-1, 0, 1) for b in (-1, 0, 1)):
-        continue
-    cell.add(q)
-    keep.append(k)
-colp = colp[keep]
-for q in colp:
-    put(q[0], q[1], COLUMN, q[3], int(q[2] * 10))
-log("columns", len(colp), {("lamp signal stop bench bus hydrant divvy bikerack bin column shelter flag buoy pier".split()[k] if isinstance(k, int) else k): v for k, v in cnt.items()}, f"{time.time()-t0:.0f}s")
-
 ROADS = (K.STREET, K.HIGHWAY, K.PAINT_WHITE, K.PAINT_YELLOW, K.PAINT_GREEN)
 WET = (K.RIVER, K.POND, K.LAKE)
 
@@ -423,10 +164,12 @@ def off_road(XY, ras, bad, wanted):
     return XY, moved, keep
 
 
+D = pickle.loads((WORK / "decks.pkl").read_bytes())
+
+
 def settle(P):
     """The laser finds the top of a crown, which often hangs over the road or stops at a roof: its trunk belongs on the
-    nearest lawn or curb, clear of the walls. Trees with none close by are left out, such as gantries over an expressway.
-    The same for lamps, signs and bike racks that the map puts into a lane or a wall. Bike docks, columns and buoys may stand there."""
+    nearest lawn or curb, clear of the walls. Trees with none close by are left out, such as gantries over an expressway."""
     decks = shapely.union_all([shapely.Polygon(t) for d in D["decks"] if d["kind"] in ("road", "motorway") for t in d["tri"]]).buffer(0.5)
     P["trees"] = P["trees"][~shapely.contains_xy(decks, P["trees"][:, 0], P["trees"][:, 1])]  # none on a bridge or below it
     ras = np.zeros((NCY * 512, NCX * 512), np.uint8)
@@ -444,8 +187,9 @@ def settle(P):
     ras[house > 0] = K.BUILDING
     T = P["trees"].copy()
     cell = lambda q: ras[((CY1 - q[:, 1]) * 2).astype(int).clip(0, ras.shape[0] - 1), ((q[:, 0] - CX0) * 2).astype(int).clip(0, ras.shape[1] - 1)]
-    fine = ~np.isin(cell(T), (*ROADS, K.TRAIL, *WET, K.BUILDING))  # only too close to a wall: better there than not at all
-    T[:, :2], moved, keep = off_road(T[:, :2], by, (*ROADS, K.TRAIL, *WET, K.BUILDING), [(soft, 5.4), (firm, 3.4)])
+    lanes = (*ROADS, K.ALLEY, K.SERVICE, K.TRAIL)
+    fine = ~np.isin(cell(T), (*lanes, *WET, K.BUILDING))  # only too close to a wall: better there than not at all
+    T[:, :2], moved, keep = off_road(T[:, :2], by, (*lanes, *WET, K.BUILDING), [(soft, 5.4), (firm, 3.4)])
     log("trees moved off roads and away from walls", int(moved.sum()), "left out", int((~(keep | fine)).sum()), "in narrow gaps", int((fine & ~keep).sum()))
     T = T[keep | fine]
     a, b = shapely.STRtree(shapely.points(T[:, :2])).query(shapely.points(T[:, :2]), predicate="dwithin", distance=1.8)
@@ -455,18 +199,9 @@ def settle(P):
     roofs = shapely.STRtree([b["poly"] for b in B if b["style"] == 15])  # canopies: nothing grows through them
     below = lambda q, d: np.isin(np.arange(len(q)), roofs.query(shapely.points(q[:, :2]), predicate="dwithin", distance=d)[0])
     P["trees"] = T[~below(T, 0.6)]
-    Q = P["props"].copy()
-    kind = Q[:, 2].astype(int)
-    fixed = np.isin(kind, (DIVVY, COLUMN, BUOY, PIER))
-    Q[:, :2], moved, keep = off_road(Q[:, :2], ras, (*ROADS, K.BUILDING), [((*firm, *soft), 5.4)])
-    Q[fixed, :2] = P["props"][fixed, :2]
-    keep |= fixed
-    log("lamps and signs moved", int((moved & ~fixed).sum()), "left out", int((~keep).sum()))
-    keep &= ~((kind == LAMP) & below(Q, 0.4))
-    log("under canopies: trees", len(T) - len(P["trees"]), "street lamps", int(((kind == LAMP) & below(Q, 0.4)).sum()))
-    P["props"] = Q[keep]
+    log("under canopies", len(T) - len(P["trees"]))
 
 
-P = dict(trees=T, props=np.array(props), cars=cars)
+P = dict(trees=T)
 settle(P)
 (WORK / "props.pkl").write_bytes(pickle.dumps(P, protocol=5))

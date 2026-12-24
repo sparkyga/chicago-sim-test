@@ -233,6 +233,8 @@ def near(job):
         Q = X.get("props")
         if Q is not None and len(Q):
             A.update(px=u16(Q[:, 0], x0), py=u16(y1 - Q[:, 1], 0), pt=Q[:, 2].astype(np.uint8), pa=np.round(Q[:, 3] / (2 * np.pi) * 256).astype(int).astype(np.uint8), pv=np.clip(Q[:, 4], 0, 255).astype(np.uint8))
+            if np.isfinite(Q[:, 5]).any():  # what stands on a bridge
+                A["ph"] = np.where(np.isfinite(Q[:, 5]), cm(np.nan_to_num(Q[:, 5])), -32768).astype(np.int16)
     A.update(pack_buildings(bs, (x0 + x1) / 2, (y0 + y1) / 2, flat))
     blob = pack(A, {"i": i, "j": j})
     (OUT / "c" / f"{i}_{j}.bin").write_bytes(blob)
@@ -280,6 +282,7 @@ def split_extras():
                 X.setdefault((int(ti[s]), int(tj[s])), {}).setdefault("rails", []).append((xy[s: q + 1], z[s: q + 1], np.append(f[s:q], f[q - 1])))
                 s = q
     P = pickle.loads((WORK / "props.pkl").read_bytes())
+    P["props"] = np.column_stack([P["props"], P["high"]])
     for name in ("trees", "cars", "props"):
         a = P[name]
         ti, tj = by_chunk(a[:, 0], a[:, 1])

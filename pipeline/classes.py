@@ -14,4 +14,6 @@ BOARDWALK, LOT_PAINT, COURT_PAINT = 37, 38, 39
 WATER = (LAKE, RIVER, POND)
 LOW = (STREET, HIGHWAY, PAINT_WHITE, PAINT_YELLOW, PAINT_GREEN)  # 12 cm below the kerb
 CURB = 0.12
+WALL = 41  # bare concrete, as on the sides of a bridge
 TIES, PLATFORM = 42, 43  # rail deck and station platform
+TACTILE = 44  # ribbed plate in the sidewalk at a crosswalk
