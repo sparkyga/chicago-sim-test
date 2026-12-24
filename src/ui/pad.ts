@@ -1,6 +1,7 @@
 import type { Input } from '../core/input';
 import type { Hud } from './hud';
 import type { Menu, Tab } from './menu';
+import type { Booth } from './photo';
 
 const ORDER: Tab[] = ['map', 'garage', 'journal', 'look', 'settings', 'help'];
 
@@ -11,13 +12,14 @@ export class PadMenu {
   private rest = 0;
   private was = false;
 
-  constructor(private menu: Menu, private hud: Hud, private input: Input) {
+  /** `booth`: photo mode, whose panel is reached with the cross alone while the sticks move the camera. */
+  constructor(private menu: Menu, private hud: Hud, private input: Input, private booth: Booth) {
     // A mouse or a key takes over again.
     for (const t of ['pointerdown', 'keydown'] as const) addEventListener(t, () => document.body.classList.remove('pad'), true);
   }
 
-  private get root(): HTMLElement { return this.menu.isOpen ? this.menu.root : this.hud.start; }
-  private items() { return [...this.root.querySelectorAll<HTMLElement>('button:not(:disabled), input, canvas[tabindex]')].filter((e) => e.getClientRects().length && !e.closest('[hidden]')); }
+  private get root(): HTMLElement { return this.booth.on ? this.booth.panel : this.menu.isOpen ? this.menu.root : this.hud.start; }
+  private items() { return [...this.root.querySelectorAll<HTMLElement>('button:not(:disabled), input, canvas[tabindex]')].filter((e) => e.getClientRects().length && !e.closest('[hidden], [inert]')); }
   private get at(): HTMLElement | null { const a = document.activeElement; return a instanceof HTMLElement && this.root.contains(a) && a.getClientRects().length ? a : null; }
 
   private focus(e?: HTMLElement) {
@@ -50,6 +52,19 @@ export class PadMenu {
     if (!this.menu.isOpen) return all[0];
     if (this.menu.tab === 'map') return all.find((e) => e instanceof HTMLCanvasElement);
     return all.find((e) => e.matches('.sections .on')) ?? all.find((e) => !e.closest('.tabs')) ?? all[0];
+  }
+
+  /** Photo mode, where the sticks move the camera: the cross goes through the panel from side to side, up and down change a slider, faster when held. A presses. */
+  shoot(dt: number) {
+    const I = this.input, on = (b: number) => (I.pressed.has(b) ? 1 : 0), x = on(15) - on(14), held = (I.trigger(12) > 0.5 ? 1 : 0) - (I.trigger(13) > 0.5 ? 1 : 0);
+    if (!I.padded) return;
+    if (!this.at) this.focus(this.booth.shutter);
+    const a = this.at, all = this.items();
+    if (x && a) this.focus(all[(all.indexOf(a) + x + all.length) % all.length]); else if (on(0)) a?.click();
+    if (!held) { this.rest = 0.4; return; }
+    if (!(on(12) || on(13)) && (this.rest -= dt) > 0) return;
+    if (this.rest <= 0) this.rest = 0.05;
+    if (a instanceof HTMLInputElement) { if (held > 0) a.stepUp(); else a.stepDown(); a.dispatchEvent(new Event('input', { bubbles: true })); }
   }
 
   /** One frame. Returns true if the controller belongs to the menu or the start card right now. */

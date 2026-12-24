@@ -32,13 +32,16 @@ const SHUT: Fence[] = [
   fence([[1243, -1536], [1250, -1524], [1275, -1520], [1310, -1542], [1312, -1562], [1285, -1566], [1258, -1556], [1243, -1546]]),
 ];
 
+/** A place where something goes on that no pigeon should walk through, for as long as it does: x, z and how far around. Whoever sets it takes it away again. */
+export const HUSHED: { at: [x: number, z: number, r: number] | null } = { at: null };
+
 /** How far the walls of flat roofs rise above the roof as they are drawn: the same numbers as in world/build/facades.ts. */
 const PARAPET: Record<number, number> = {
   [STYLE.BRICK]: 0.5, [STYLE.GREYSTONE]: 0.55, [STYLE.COURTYARD]: 0.55, [STYLE.STORE]: 0.7, [STYLE.MODERN]: 0.45, [STYLE.INDUSTRIAL]: 0.5,
   [STYLE.BIGBOX]: 0.6, [STYLE.CIVIC]: 0.6, [STYLE.TOWER_OLD]: 1, [STYLE.TOWER_CONCRETE]: 1, [STYLE.TOWER_GLASS]: 1, [STYLE.DECK]: 1, [STYLE.CHURCH]: 0.3,
 };
 
-export const SOFT = new Set<number>([C.LAWN, C.GRASS, C.MEADOW, C.PITCH, C.FLOWERS]), HARD = new Set<number>([C.SIDEWALK, C.PLAZA, C.PATH, C.PAVED, C.ALLEY]);
+export const SOFT = new Set<number>([C.LAWN, C.GRASS, C.MEADOW, C.PITCH, C.FLOWERS]), HARD = new Set<number>([C.SIDEWALK, C.PLAZA, C.PATH, C.PAVED, C.ALLEY, C.BRICKS]);
 
 /** What animals want to know about the city: where there is room, water, a tree to climb, open sky. */
 export class Land {
@@ -120,7 +123,7 @@ export class Land {
     return o.y;
   }
   /** Not inside an enclosure, the ballpark, or a building somebody made by hand. */
-  wild(x: number, z: number) { for (const { ring, box: b } of SHUT) if (x > b[0] && x < b[1] && z > b[2] && z < b[3] && inRing(ring, x, z)) return false; return true; }
+  wild(x: number, z: number) { const h = HUSHED.at; if (h && Math.hypot(x - h[0], z - h[1]) < h[2]) return false; for (const { ring, box: b } of SHUT) if (x > b[0] && x < b[1] && z > b[2] && z < b[3] && inRing(ring, x, z)) return false; return true; }
   /** Room for something of radius r on the ground, on one of the wanted surfaces. */
   free(x: number, z: number, r: number, on: Set<number> | null = null): boolean {
     const { g } = this, W = g.world, k = W.classAt(x, z);

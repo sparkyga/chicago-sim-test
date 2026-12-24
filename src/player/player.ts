@@ -18,6 +18,8 @@ export class Player {
   running = false;
   /** How fast one walks: some ways to walk are slower. */
   pace = WALK;
+  /** Somebody walks behind and has to keep up: metres a second at a walk and in a hurry. Whoever sets it takes it away again. */
+  keeps: [number, number] | null = null;
   /** What is underfoot. */
   on: Floor = { y: 0, cls: 0, kind: 'ground', prism: null };
   /** Smoothed eye height, so kerbs do not jolt the view. In the air it goes along with the body, or the neck would pass the camera at every take-off. */
@@ -68,7 +70,7 @@ export class Player {
     const turn = (input.held('ArrowLeft') ? 1 : 0) - (input.held('ArrowRight') ? 1 : 0);
     this.yaw += turn * 1.9 * dt;
     this.running = input.held('ShiftLeft', 'ShiftRight');
-    const speed = this.swimming ? (this.running ? CRAWL : SWIM) : this.running ? RUN : this.pace;
+    const speed = this.swimming ? (this.running ? CRAWL : SWIM) : this.running ? this.keeps?.[1] ?? RUN : this.keeps?.[0] ?? this.pace;
     const l = Math.max(1, Math.hypot(f, r));
     const sin = Math.sin(this.yaw), cos = Math.cos(this.yaw);
     const wx = ((-sin * f + cos * r) / l) * speed, wz = ((-cos * f - sin * r) / l) * speed;

@@ -88,22 +88,32 @@ export function wicker(k: Kit) {
 
 /** The print in the sidewalk on Roscoe Street, lying in front of number 1918, and what people leave beside it. */
 export const RAT: [number, number] = [-2229, -2590.4];
+/** For one night the candles there go out with the others, and the coin is needed elsewhere (landmarks/wedding). */
+export const SHRINE = { dark: 0, busy: false, /** Where the player's coin lies, in the world. */ coin: [0, 0, 0] };
 export function rat(k: Kit) {
   const p = k.at(RAT[0], RAT[1], 0.3), y = p.under(0, 0), D = p.draw;
-  p.board(0.95, 0.7, (c, W, H) => { // a rat with its legs spread, seen from above, pressed into the cement
+  p.board(0.42, 0.308, (c, W, H) => { // a rat with its legs spread, seen from above, pressed into the cement
     c.clearRect(0, 0, W, H);
-    const draw = (col: string, s: number) => {
-      c.save(); c.translate(W * 0.44, H / 2); c.scale(s, s); c.fillStyle = c.strokeStyle = col; c.lineCap = 'round';
-      c.beginPath(); c.ellipse(0, 0, W * 0.2, H * 0.16, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(W * 0.22, 0, W * 0.1, H * 0.11, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(W * 0.27, -H * 0.08); c.lineTo(W * 0.37, 0); c.lineTo(W * 0.27, H * 0.08); c.fill();
-      for (const e of [1, -1]) { c.beginPath(); c.arc(W * 0.2, e * H * 0.12, W * 0.035, 0, 7); c.fill(); c.lineWidth = W * 0.035; c.beginPath(); c.moveTo(W * 0.1, e * H * 0.1); c.lineTo(W * 0.16, e * H * 0.31); c.moveTo(-W * 0.12, e * H * 0.1); c.lineTo(-W * 0.2, e * H * 0.32); c.stroke(); c.lineWidth = W * 0.014; for (const f of [-1, 0, 1]) { c.beginPath(); c.moveTo(W * 0.16, e * H * 0.31); c.lineTo(W * (0.17 + f * 0.025), e * H * 0.38); c.moveTo(-W * 0.2, e * H * 0.32); c.lineTo(-W * (0.2 + f * 0.025), e * H * 0.39); c.stroke(); } }
-      c.lineWidth = W * 0.022; c.beginPath(); c.moveTo(-W * 0.18, 0); c.bezierCurveTo(-W * 0.3, -H * 0.12, -W * 0.34, H * 0.16, -W * 0.42, 0); c.stroke(); c.restore();
+    const draw = (col: string, s: number, d = 0) => {
+      c.save(); c.translate(W * 0.44 + d, H / 2 + d); c.scale(s, s); c.fillStyle = c.strokeStyle = col; c.lineCap = 'round';
+      c.beginPath(); c.ellipse(-W * 0.02, 0, W * 0.21, H * 0.215, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(W * 0.2, 0, W * 0.12, H * 0.145, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(W * 0.25, -H * 0.12); c.quadraticCurveTo(W * 0.36, -H * 0.06, W * 0.375, 0); c.quadraticCurveTo(W * 0.36, H * 0.06, W * 0.25, H * 0.12); c.fill();
+      for (const e of [1, -1]) { c.beginPath(); c.arc(W * 0.2, e * H * 0.12, W * 0.035, 0, 7); c.fill(); c.lineWidth = W * 0.06; c.beginPath(); c.moveTo(W * 0.1, e * H * 0.12); c.lineTo(W * 0.15, e * H * 0.3); c.moveTo(-W * 0.12, e * H * 0.12); c.lineTo(-W * 0.18, e * H * 0.31); c.stroke(); c.lineWidth = W * 0.02; for (const f of [-1, 0, 1]) { c.beginPath(); c.moveTo(W * 0.16, e * H * 0.31); c.lineTo(W * (0.17 + f * 0.025), e * H * 0.38); c.moveTo(-W * 0.2, e * H * 0.32); c.lineTo(-W * (0.2 + f * 0.025), e * H * 0.39); c.stroke(); } }
+      c.lineWidth = W * 0.034; c.beginPath(); c.moveTo(-W * 0.18, 0); c.bezierCurveTo(-W * 0.3, -H * 0.12, -W * 0.34, H * 0.16, -W * 0.42, 0); c.stroke(); c.restore();
     };
-    draw('#efe8db', 1.05); draw('#8d857a', 1);
-  }, 0, y + 0.025, 0, { lean: Math.PI / 2, px: 260, cut: true });
+    draw('#efe7d5', 1.05, W * 0.01); draw('#3f392f', 1.01, 0); draw('#847b6c', 0.9, W * 0.016); // the far rim in the light, the wall toward the sun in shadow, a floor darker than the pavement
+  }, 0, y + 0.02, 0, { lean: Math.PI / 2, px: 600, cut: true });
   // The coin the player leaves, and what others left: more coins, two candles, a plastic flower.
-  const own = new Shape(); own.cyl(0, 0, 0, 0.009, 0.024, 0.024, 12, 0xe2b84f, G); const coin = solid(own), [cx, cy, cz] = p.world(-0.05, y + 0.03, 0.02); coin.position.set(cx - k.x, cy - k.y, cz - k.z); k.extra.push(coin); k.each.push(() => { coin.visible = !!k.g.store.data.counts['ext:coin']; });
-  for (let i = 0; i < 11; i++) { const a = i * 2.1, r = 0.36 + 0.1 * ((i * 3) % 4) / 4; D.cyl(Math.cos(a) * r * 1.25, Math.sin(a) * r, y + 0.005, y + 0.014, 0.021, 0.021, 9, i % 3 ? 0xb9bcbd : 0xb87333, G); }
-  for (const [x, z, h] of [[-0.62, -0.36, 0.16], [-0.72, -0.2, 0.11]]) { D.cyl(x, z, y, y + h, 0.035, 0.035, 9, 0xb53a3a, G); D.ball(x, y + h + 0.03, z, 0.012, 0.024, 0.012, 6, 0xffc45a, M.LAMP); }
-  D.tube([[-0.6, y, 0.34], [-0.58, y + 0.16, 0.36]], [0.006, 0.005], 4, 0x3f7a44); D.ball(-0.58, y + 0.18, 0.36, 0.03, 0.02, 0.03, 7, 0xe2607f);
+  const own = new Shape(); own.cyl(0, 0, 0, 0.009, 0.024, 0.024, 12, 0xe2b84f, G); const coin = solid(own), [cx, cy, cz] = p.world(-0.05, y + 0.03, 0.02); coin.position.set(cx - k.x, cy - k.y, cz - k.z); SHRINE.coin = [cx, cy, cz]; k.extra.push(coin); k.each.push(() => { coin.visible = !!k.g.store.data.counts['ext:coin'] && !SHRINE.busy; });
+  for (let i = 0; i < 11; i++) { const a = i * 2.1, r = 0.27 + 0.1 * ((i * 3) % 4) / 4; D.cyl(Math.cos(a) * r * 1.25, Math.sin(a) * r, y + 0.005, y + 0.014, 0.021, 0.021, 9, i % 3 ? 0xb9bcbd : 0xb87333, G); }
+  const fire = new Shape(); for (const [x, z, h, c] of [[-0.62, -0.36, 0.16, 0xb53a3a], [-0.74, -0.2, 0.11, 0xb53a3a], [-0.86, 0.3, 0.2, 0xe9e2d0], [-0.98, 0.16, 0.2, 0x3a6fb0], [-0.5, -0.56, 0.12, 0xe9e2d0]]) { D.cyl(x, z, y, y + h, 0.037, 0.037, 9, c, G); const [fx, fy, fz] = p.world(x, y + h + 0.03, z); fire.ball(fx - k.x, fy - k.y, fz - k.z, 0.012, 0.024, 0.012, 6, 0xffc45a, M.LAMP); }
+  const flames = solid(fire); k.extra.push(flames); k.each.push(() => { flames.visible = SHRINE.dark < 0.5; });
+  // Two bunches of flowers in paper, a heart on a stick, a yellow duck, playing cards, somebody's glasses, a note.
+  for (const [x, z, t, m] of [[-0.95, -0.2, 0.5, 0], [-0.78, 0.62, -0.4, 3]] as const) { const cx = Math.cos(t), sz = Math.sin(t), q = (u: number, h: number, v: number) => [x + u * cx - v * sz, y + h, z + u * sz + v * cx]; D.quad(q(0, 0.015, 0.05), q(0.42, 0.03, 0.2), q(0.42, 0.13, 0), q(0, 0.05, 0), 0xe8d9b8, M.FABRIC, true); D.quad(q(0, 0.05, 0), q(0.42, 0.13, 0), q(0.42, 0.03, -0.2), q(0, 0.015, -0.05), 0xdccca8, M.FABRIC, true); D.tube([q(-0.14, 0.03, 0), q(0.1, 0.05, 0)], [0.022, 0.03], 6, 0x4f8a43); for (let i = 0; i < 9; i++) { const u = 0.4 + ((i * 0.31) % 1) * 0.12, v = -0.15 + ((i * 0.618) % 1) * 0.3, b = q(u, 0.11 + ((i * 0.43) % 1) * 0.05, v); D.ball(b[0], b[1], b[2], 0.042, 0.036, 0.042, 6, [0xd2334a, 0xe887a8, 0x8f6cc0, 0xf0c23a, 0xf1ede0][(i + m) % 5]); if (i % 2) { const l = q(u - 0.08, 0.1, v * 1.2); D.ball(l[0], l[1], l[2], 0.05, 0.025, 0.05, 5, 0x5f9a4b, M.FOLIAGE); } } }
+  { const x = -1.02, z = 0.42; D.beam([x, y, z], [x - 0.05, y + 0.72, z + 0.03], 0.012, 0xe9e4da); for (const s of [1, -1]) D.ball(x - 0.05, y + 0.86, z + 0.03 + s * 0.075, 0.045, 0.1, 0.1, 9, 0xd2263a, G); D.cyl(x - 0.05, z + 0.03, y + 0.69, y + 0.82, 0.01, 0.135, 8, 0xd2263a, G); }
+  { const x = -0.5, z = 0.5; D.ball(x, y + 0.06, z, 0.085, 0.06, 0.065, 9, 0xf4c62e, G); D.ball(x + 0.055, y + 0.14, z, 0.05, 0.05, 0.05, 9, 0xf4c62e, G); D.box(x + 0.11, y + 0.135, z, 0.04, 0.014, 0.05, 0xe8792a); for (const s of [1, -1]) D.ball(x + 0.09, y + 0.155, z + s * 0.025, 0.009, 0.009, 0.009, 4, 0x1c1c1c); }
+  for (let i = 0; i < 5; i++) { const a = i * 1.7, x = -0.72 + Math.cos(a) * 0.13, z = 0.13 + Math.sin(a) * 0.1, c = Math.cos(a) * 0.045, d = Math.sin(a) * 0.045, h = y + 0.008 + i * 0.002; D.quad([x - c - d, h, z - d + c], [x + c - d, h, z + d + c], [x + c + d, h, z + d - c], [x - c + d, h, z - d - c], [0xf4f0e4, 0xc8453a, 0xf4f0e4, 0x3a6fb0, 0x5fa04b][i]); }
+  p.board(0.34, 0.24, (c, W, H) => { box(c, 0, 0, W, H, '#f3ead2'); c.strokeStyle = '#8a7a5c'; c.lineWidth = 3; c.strokeRect(4, 4, W - 8, H - 8); ['A RAT FELL HERE.', 'EXPERTS SAY', 'IT WAS A SQUIRREL.'].forEach((t, i) => write(c, t, W / 2, H * (0.26 + i * 0.25), W * 0.84, H * 0.17, '#3a322a', { weight: 700 })); }, -0.9, y + 0.13, -0.02, { lean: 0.35, px: 420 }); D.box(-0.93, y + 0.1, -0.02, 0.03, 0.2, 0.05, 0x6d5a42);
+  // A low iron border along the grass by the curb, as in front of half the houses here.
+  { const q = k.at(RAT[0], RAT[1]), E = q.draw, z = 1.12, iron = 0x1f2224; for (let i = 0; i < 8; i++) { const x = -2.3 + i * 0.4, g = q.under(x, z), e = q.under(x + 0.4, z); E.beam([x, g, z], [x, g + 0.42, z], 0.025, iron); if (i === 7) E.beam([x + 0.4, e, z], [x + 0.4, e + 0.42, z], 0.025, iron); E.tube(Array.from({ length: 6 }, (_, j) => { const f = j / 5; return [x + 0.4 * f, g + (e - g) * f + 0.18 + Math.sin(f * Math.PI) * 0.16, z]; }), Array(6).fill(0.009), 4, iron); E.beam([x, g + 0.12, z], [x + 0.4, e + 0.12, z], 0.018, iron); } }
 }
 

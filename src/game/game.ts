@@ -1,17 +1,24 @@
+import type { Beat } from '../anim/mover';
 import { Ladders } from '../world/ladders';
 import { climbPose } from '../player/pose';
 import * as THREE from 'three';
 import { audio } from '../core/audio';
 import { key, type Input, type Key } from '../core/input';
 import { atHour, worldTime } from '../core/clock';
+import { Lamps } from './lamps';
+import { Patch } from './patch';
+import { Spell } from './spell';
+import { tryout } from './tryout';
+import type { Conditions } from '../render/atmosphere';
 import { conditions, type Live } from '../core/live';
 import { Prompts } from '../core/prompts';
 import type { Store } from '../core/save';
 import { saveSettings, type Settings } from '../core/settings';
-import { front } from '../landmarks/exteriors/fronts';
+import { doorstep, front } from '../landmarks/exteriors/fronts';
 import { Rig } from '../player/camera';
 import { EYE, HEIGHT, OWN, Player, RADIUS } from '../player/player';
 import { Fx } from '../render/fx';
+import { Breakers } from './breakers';
 import { U } from '../render/materials';
 import { People } from '../render/people';
 import { Rooms, type Room } from '../render/rooms';
@@ -20,6 +27,7 @@ import { Ask } from '../ui/ask';
 import type { Hud } from '../ui/hud';
 import type { Layer, Pin } from '../ui/map';
 import type { Tab } from '../ui/menu';
+import type { Mirror } from '../ui/preview';
 import { journalSections, settingSections } from '../ui/pages';
 import { Wheel, type Choice } from '../ui/wheel';
 import { C } from '../world/classes';
@@ -37,8 +45,10 @@ import type { Gear } from './gear';
 import { Explore } from './explore';
 import { far, Finder, minutes } from './finder';
 import { Games } from './games';
+import { gridAt } from './grid';
 import { Garage } from './garage';
 import { Locals } from './locals';
+import { Passing } from './passing';
 import { controls } from './pilot';
 import { Paper } from './news';
 import { earned, pick, WALKS } from './looks';
@@ -64,6 +74,10 @@ const STILL = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-m
 /** Squares for finding a way out on foot, in metres. */
 const GRID = 0.6, cell = (x: number, z: number) => (Math.round(x / GRID) + 8192) * 16384 + Math.round(z / GRID) + 8192;
 
+type Timed = ((dt: number) => void) & { always?: boolean };
+/** For `g.each`: this one's time goes on while everything else stands still (`g.hold`). */
+export const always = (f: (dt: number) => void): ((dt: number) => void) => { (f as Timed).always = true; return f; };
+
 /** Lets a landmark take over the player: a train seat, a batter's box, a theatre seat. */
 export interface Act {
   /** Heading and controls for the panel at the bottom right. On phones the controls become buttons. */
@@ -87,6 +101,8 @@ export interface Act {
   cancel?: () => void;
   /** Calling a vehicle simply ends it. */
   easy?: boolean;
+  /** On phones: the left and the right half of the picture are these two keys, for whatever needs two fingers at once. They get no buttons then. */
+  halves?: readonly [string, string];
   /** Walking and driving go on as usual, and `update` runs after them: a race. */
   drives?: boolean;
   /** On phones: the button that goes faster, if there is one. */
@@ -112,6 +128,7 @@ export class Game {
   readonly rig: Rig;
   readonly prompts = new Prompts();
   readonly fx = new Fx();
+  readonly breakers = new Breakers();
   readonly explore: Explore;
   readonly progress: Progress;
   readonly quests: Quests;
@@ -126,6 +143,7 @@ export class Game {
   readonly music: Soundtrack;
   /** People who will talk. */
   readonly locals: Locals;
+  readonly passing: Passing;
   /** Courses, records and ghosts. */
   readonly races: Races;
   /** Who is using a place right now, and what may call for attention. */
@@ -147,6 +165,8 @@ export class Game {
   readonly options = settingSections();
   /** Runs after every change of a setting. When a module registers it reads `g.settings` itself. */
   readonly onSettings: ((s: Settings) => void)[] = [];
+  /** Music the player walks to, while there is any: see `Beat` in anim/mover.ts. */
+  beat: Beat | null = null;
   /** What modules draw on both maps: pins, and one line such as a race course. */
   readonly marks: Layer[] = [];
   /** The gesture being made. */
@@ -165,7 +185,7 @@ export class Game {
   /** A question is on the screen, and somebody waits for the answer. */
   get asks() { return !!this.asking; }
   private asking: { done: (i: number | null) => void; n: number; x: number; z: number } | null = null;
-  private coverT = 0;
+  private coverT = 0; private coverAt = [0, 0];
   /** False while the ground around the player is still loading. */
   settled = false;
   /** Radians the view has turned, for the tutorial. */
@@ -186,6 +206,10 @@ export class Game {
   private doing: Act | null = null;
   /** Called every frame after the player has moved. Landmarks add themselves here. */
   readonly each: ((dt: number) => void)[] = [];
+  /** The same, once the player's figure has its place and its pose for this picture, for whatever follows them without a frame of delay. */
+  readonly posed: ((dt: number) => void)[] = [];
+  /** For the small copy of the screen in the settings. Set by main. */
+  mirror: Mirror | null = null;
   /** Save a picture of the view. Set by main. */
   photo: () => void = () => {};
   /** Opens a menu tab, and in the journal or the settings one of the sections. Set by main. */
@@ -213,6 +237,7 @@ export class Game {
 
   constructor(readonly world: World, readonly atlas: Atlas, readonly live: Live, readonly stage: Stage, readonly input: Input, readonly hud: Hud, readonly settings: Settings, readonly store: Store) {
     this.player = new Player(world);
+    this.patch = new Patch(world);
     this.ladders = new Ladders(world);
     this.player.ladders = this.ladders.around;
     this.avatar = new Avatar(store.data.look);
@@ -243,6 +268,7 @@ export class Game {
     this.music = new Soundtrack(this);
     this.progress.quiet = () => this.tutorial.running || !!this.act?.game; // news waits until a small game is over
     this.locals = new Locals(this);
+    this.passing = new Passing(this);
     this.finder = new Finder(this);
     this.races = new Races(this);
     this.claims = new Claims(this);
@@ -279,6 +305,7 @@ export class Game {
   /** Teleport. The world freezes behind a veil until the ground there has loaded. */
   goTo(x: number, z: number, o: { yaw?: number; face?: [number, number]; /** Land on the sidewalk of a street that runs this way. */ along?: [number, number]; /** Bring this vehicle along. */ ride?: string; /** Runs on arrival, instead of getting onto anything. */ then?: () => void } = {}) {
     this.leaveAct();
+    this.spell.drop(); this.patch.clear(); this.lamps.off(); this.hold(false);
     if (!this.garage.parkedBy(x, z)) this.garage.forget();
     const P = this.player, W = this.world;
     [P.x, P.z] = W.clampToPlay(x, z);
@@ -300,7 +327,8 @@ export class Game {
       let far = 0;
       find: for (const k of [0, 8, -8, 17, -17, 28, -28]) for (const s of [1, -1]) for (let r = 5; r < 17; r++) {
         const u = l.x + dx * k - dz * r * s, v = l.z + dz * k + dx * r * s;
-        if (W.surface(u, v).cls !== C.SIDEWALK) continue;
+        const on = W.surface(u, v).cls;
+        if (on !== C.SIDEWALK && on !== C.BRICKS) continue;
         const o = this.openSpot(u, v);
         if (!o || Math.hypot(o[0] - u, o[1] - v) > 2) continue;
         for (const a of to) { const d = this.open(o[0], o[1], a); if (d > far + 2) { far = d; at[0] = o[0]; at[1] = o[1]; l.yaw = a; } }
@@ -467,13 +495,16 @@ export class Game {
 
   frame(dt: number) {
     const { player: P, world: W, input, garage: G, settings, hud } = this;
-    U.uTime.value += dt;
+    if (this.held && !this.holds()) this.hold(false);
+    const world = this.held ? 0 : dt; // the time of the world, and that of the player
+    U.uTime.value += world;
     audio.beat();
     // A fast plane sees the ground coming: load ahead of it.
     const ahead = G.riding && G.current!.flight ? Math.min(2.2, (0.35 * W.radius) / Math.max(1, Math.hypot(P.vx, P.vz))) : 0;
     W.update(P.x + P.vx * ahead, P.z + P.vz * ahead);
     this.ladders.update(P.x, P.z);
-    this.outside(dt);
+    if (!this.held || this.chosen !== this.asSet) this.outside(world);
+    this.patch.update(dt); this.lamps.update(world);
     if (!this.settled && this.landing && W.isReady(P.x, P.z) && this.sites.ready(P.x, P.z)) this.land();
     const [mx0, my0] = input.look(), turn = this.wheel.on && !input.touch ? 0 : 1, mx = mx0 * turn, my = my0 * turn, zoom = input.held('KeyZ'), s = 0.0021 * settings.sensitivity * (zoom ? 0.35 : 1);
     P.yaw -= mx * s;
@@ -481,8 +512,9 @@ export class Game {
     this.still = mx || my ? 0 : this.still + dt;
     if (input.active) this.looked += (Math.abs(mx) + Math.abs(my)) * s + (G.walking && input.held('ArrowLeft') !== input.held('ArrowRight') ? 1.9 * dt : 0);
     if (input.hit('F3') || input.hit('Backquote')) hud.toggleDebug();
+    if (hud.debugOpen === true && this.settled) tryout(this);
     if (!this.settled && this.tabs()) return;
-    if (!this.settled || !input.active) { this.wheel.close(); if (this.settled && this.studio !== null) this.pose(dt); this.view(dt, zoom); this.shelter(dt); this.sites.update(dt, P.x, P.z); this.others(dt); return; }
+    if (!this.settled || !input.active) { this.wheel.close(); if (this.settled && this.studio !== null) this.pose(dt); this.view(dt, zoom); this.shelter(dt); this.sites.update(world, P.x, P.z, dt); this.others(world, dt); return; }
 
     if (this.asking) {
       const a = this.asking;
@@ -495,9 +527,9 @@ export class Game {
     KEYS.forEach(([k], i) => { if (input.hit(k) && !this.act?.keys?.some((q) => q.code === k)) G.summon(VEHICLES[i].id); }); // a number that the act wants is not a vehicle
     if (this.tabs()) return;
     if (input.hit('KeyN')) this.daylight();
-    if (input.hit('KeyK')) this.photo();
+    if (input.hit('KeyK') && !this.act?.keys?.some((q) => q.code === 'KeyK')) this.photo(); // an act may have a picture of its own to save
     if (input.hit('KeyP')) { document.body.classList.toggle('bare'); if (document.body.classList.contains('bare')) setTimeout(() => hud.say(hud.how('P shows it again', 'P shows it again'), 2, true), 0); }
-    if (input.hit('KeyV')) { const k = this.cam, c = this.store.data.camera; c[k] = c[k] === 'first' ? 'third' : 'first'; this.store.touch(); }
+    if (input.hit('KeyV') && !this.act?.keys?.some((q) => q.code === 'KeyV' && q.label !== 'View')) { const k = this.cam, c = this.store.data.camera; c[k] = c[k] === 'first' ? 'third' : 'first'; this.store.touch(); }
     if (input.hit('KeyR')) this.unstick();
     if (!this.act && input.hit('KeyX')) { P.autoRun = !P.autoRun; hud.say(P.autoRun ? hud.how('Auto-walk on. X or S to stop.', 'Auto-walk on') : 'Auto-walk off', 2); }
     // With the jetpack on, E also does what the prompt says, but nothing that is only on offer because the jetpack is off.
@@ -525,9 +557,9 @@ export class Game {
       this.act?.update(dt);
     }
     audio.listen(P.x, P.z);
-    this.ambience.update(dt);
-    this.sites.update(dt, P.x, P.z);
-    this.others(dt);
+    this.ambience.update(world);
+    this.sites.update(world, P.x, P.z, dt);
+    this.others(world, dt);
     this.explore.update(dt, P.x, P.y, P.z, Math.hypot(P.vx, P.vz), this.tutorial.early);
     { const d = this.store.data, n = d.hoods.length + d.places.length; if (n !== this.seen) { this.seen = n; this.quests.check(); } }
     this.travel(dt);
@@ -535,9 +567,10 @@ export class Game {
     this.prompts.update(dt, input);
     hud.setPrompt(this.prompts.current, this.prompts.progress);
     this.pose(dt);
+    for (const f of this.posed) try { f(dt); } catch (e) { console.error(e); }
     this.view(dt, zoom);
     this.shelter(dt);
-    { const h = this.stage.renderer.domElement.height, v = G.riding ? G.current : null; if (v?.flight) G.pilot.effects(dt, v, this.stage.camera.position); G.pilot.always(dt, h, this.stage.conditions.wind); this.fx.update(dt, h); } this.garage.tread.update(dt);
+    { const h = this.stage.renderer.domElement.height, v = G.riding ? G.current : null; if (v?.flight) G.pilot.effects(dt, v, this.stage.camera.position); G.pilot.always(world, h, this.stage.conditions.wind); this.breakers.update(world, this.world, this.fx, this.stage.camera.position, this.stage.conditions.wind, this.stage.conditions.waves, U.uIce.value); this.fx.update(world, h); } this.garage.tread.update(dt);
     this.status();
     this.guide();
   }
@@ -579,10 +612,10 @@ export class Game {
 
   private faults = new Map<(dt: number) => void, number>();
   /** Everything landmarks do each frame. One that keeps failing is left out, so the rest goes on. */
-  private others(dt: number) {
+  private others(dt: number, own = dt) {
     for (let i = 0; i < this.each.length; i++) {
       const f = this.each[i];
-      try { f(dt); } catch (e) {
+      try { f((f as Timed).always ? own : dt); } catch (e) {
         console.error(e);
         const n = (this.faults.get(f) ?? 0) + 1;
         this.faults.set(f, n);
@@ -591,12 +624,33 @@ export class Game {
     }
   }
 
+  private held = false;
+  /** Everything stands still: water, trains, traffic, people, animals, what falls, the sky and a spell. The player, what they ride, the running act, prompts and the
+   *  interface go on, and so does whatever says so: `g.each.push(always((dt) => …))`, a site with `always: true`. False if it cannot be now: in a race, a small game or on a train. */
+  hold(on: boolean): boolean {
+    if (on && !this.holds()) return false;
+    if (on !== this.held) { this.held = this.stage.still = on; audio.hold(on); }
+    return true;
+  }
+  get holding() { return this.held; }
+  /** Nothing is going on that needs the time of the world. */
+  private holds() { const a = this.act; return !this.races.on && !(a && (a.game || a.music === 'game' || a.music === 'race' || a.why === 'You are on a train')); }
+
+  /** Photo mode: nothing moves on. Only what depends on the camera follows, and with `fresh` lamps and windows too, after the hour or the weather has changed. */
+  frozen(dt: number, fresh: boolean) {
+    const P = this.player;
+    this.world.update(P.x, P.z);
+    this.shelter(dt);
+    if (fresh) { this.sites.update(0, P.x, P.z); this.others(0); }
+  }
+
   /** Is there a roof over the camera? */
   private shelter(dt: number) {
     const c = this.stage.camera.position;
     this.rooms.update(c);
-    if ((this.coverT -= dt) > 0) return;
-    this.coverT = 0.12;
+    const far = Math.hypot(c.x - this.coverAt[0], c.z - this.coverAt[1]) > 5; // after a jump the last answer is worth nothing
+    if ((this.coverT -= dt) > 0 && !far) return;
+    this.coverT = 0.12; this.coverAt = [c.x, c.z];
     this.inside = this.rooms.at(c.x, c.y, c.z);
     this.stage.air.sheltered = !!this.inside && this.inside.keep < 0.9;
     this.stage.air.cover = this.inside || this.world.ceiling(c.x, c.z, c.y) < Infinity ? 5 : 0;
@@ -605,11 +659,37 @@ export class Game {
   /** Time, weather and season. */
   private outside(dt: number) {
     this.live.tick();
+    if (this.chosen !== this.asSet) this.clock = 0;
+    this.look(dt);
+    this.stage.conditions = this.charm(dt);
+  }
+  private real: Conditions | null = null;
+  /** Time, weather and season without any spell: what has to do with the real day goes by it, such as shop hours, bells and whatever is written into the save. */
+  get truth(): Conditions { return this.real ?? this.stage.conditions; }
+
+  /** A round patch of July or January: `g.patch.set({ x, z, r, to })`, `g.patch.clear(seconds)`, `g.patch.at(x, z)`. */
+  readonly patch: Patch;
+  /** Lamps and windows: `g.lamps.paint(tex, k)`, `from`, `wake`, `sleep`, `dark`. */
+  readonly lamps = new Lamps();
+  /** Another hour, weather or season for a while: `g.spell.cast({ id, hour, weather, season }, { seconds, fade })`. */
+  readonly spell = new Spell(() => (this.live.age < 180 ? this.live.data : { weather: null, waves: null }));
+  /** Settings a spell was cast under. Whoever turns them, with N or in the menu, wants to see what they have chosen. */
+  private asSet = '';
+  private get chosen() { const s = this.settings; return s.time + s.weather + s.season; }
+  /** The truth with the spell over it. */
+  private charm(dt: number): Conditions {
+    if (this.chosen !== this.asSet || this.races.on) { this.asSet = this.chosen; this.spell.drop(); } // a course has its own hour
+    this.spell.update(dt);
+    return this.spell.over(this.truth);
+  }
+
+  /** Ask the clock and the forecast, once a second. */
+  private look(dt: number) {
     if ((this.clock -= dt) > 0) return;
     this.clock = 1;
     const d = this.live.data;
     const h = this.races.on?.course.hour, now = new Date();
-    this.stage.conditions = conditions(h === undefined ? worldTime(now, this.settings) : atHour(worldTime(now, this.settings), h), this.live.age < 180 ? d.weather : null, d.waves, this.settings);
+    this.real = conditions(h === undefined ? worldTime(now, this.settings) : atHour(worldTime(now, this.settings), h), this.live.age < 180 ? d.weather : null, d.waves, this.settings);
   }
 
   /** Look at the time and the weather now, not within the next second. */
@@ -671,16 +751,18 @@ export class Game {
   /** Street sign, waypoint and XP bar. */
   private guide() {
     const { player: P, hud, explore: E, store } = this, l = E.street >= 0 ? this.atlas.label(E.street, P.x, P.z) : null;
-    hud.setWhere({ street: l?.name ?? '', block: l?.number ? `${Math.floor(l.number / 100) * 100} ${l.side}` : '', area: E.area, place: E.place?.n ?? '' });
+    hud.setWhere({ street: l?.name ?? '', block: l?.number ? `${Math.floor(l.number / 100) * 100} ${l.side}` : '', grid: gridAt(P.x, P.z).text, area: E.area, place: E.place?.n ?? this.finder.here() });
     const n = this.progress.next;
     hud.setXp(store.data.xp, n?.from ?? 0, n?.def.xp ?? null, n ? `${n.def.name} at ${n.def.xp.toLocaleString('en-US')}` : store.data.door ? 'Every ride unlocked' : 'One ride is left', store.data.door ? 3 : store.data.keys.length);
     const w = front(this.waypoint);
     this.beacon.show(w, w ? this.world.surface(w.x, w.z).y : 0, this.stage.camera.position);
     if (!w) { hud.setWay(null); return; }
     const d = Math.hypot(w.x - P.x, w.z - P.z);
-    if (d < 14) { this.waypoint = null; hud.say(`You are at ${w.label.replace(/^Your /, 'your ')}`); audio.play('found', 0.6); return; }
+    const step = doorstep(this.waypoint)!;
+    // The middle of a harbor lies in the water: there one has arrived where the ground ends.
+    if (d < 14 || Math.hypot(step.x - P.x, step.z - P.z) < 6 || (!!w.place && E.place?.id === w.place && this.finder.course?.ended)) { this.waypoint = null; hud.say(`You are at ${w.label.replace(/^Your /, 'your ')}`); audio.play('found', 0.6); return; }
     const { left, to } = this.finder.ahead(w.x, w.z); // along the route, if there is one
-    hud.setWay(`${w.label}, ${far(left)}${left > 400 ? `, ${minutes(this.finder.eta(left))}` : ''}`, P.yaw - Math.atan2(P.x - to[0], P.z - to[1]));
+    hud.setWay(w.label, `${far(left)}${left > 400 ? `, ${minutes(this.finder.eta(left))}` : ''}`, P.yaw - Math.atan2(P.x - to[0], P.z - to[1]));
   }
 
   /** Place and animate the avatar. */
@@ -734,7 +816,7 @@ export class Game {
     if (m && !m.over) { A.update(dt, 'ride', 0, m.m ? { motion: { motion: m.m.motion, t: m.t + (m.m.from ?? 0) } } : { pose: m.e.pose!(m.t) }); m.gear?.update(m.t, dt); return; }
     // The head turns to where the player looks, as far as a neck goes. After a while without the mouse the figure looks around by itself.
     const side = Math.atan2(Math.sin(P.yaw - this.faceYaw), Math.cos(P.yaw - this.faceYaw)), eyes = this.first ? { look: Math.max(-0.7, Math.min(0.9, -P.pitch)), face: side } : this.still < 4 && Math.abs(side) < 1.3 ? { look: Math.max(-0.5, Math.min(0.5, -(P.pitch + 0.17) * 0.7)), face: side } : {};
-    A.update(dt, gait, sp, { vy: P.vy, high: gait === 'fly' ? P.y - this.world.floor(P.x, P.z, P.y).y : undefined, over: m?.over ?? null, style: this.gaitNow.id, ...eyes });
+    A.update(dt, gait, sp, { vy: P.vy, high: gait === 'fly' ? P.y - this.world.floor(P.x, P.z, P.y).y : undefined, over: m?.over ?? null, style: this.gaitNow.id, beat: this.beat, ...eyes });
     m?.gear?.update(m.t, dt);
   }
   /** Walk on the spot in front of the mirror: the ground runs away under the feet. */
@@ -898,6 +980,7 @@ export class Game {
     const { garage: G, player: P, hud, act } = this, v = G.riding && !act ? G.current! : null;
     hud.aloft(G.riding && !!G.current!.flight && !G.current!.grounded);
     if (!!act?.game !== this.playing) { this.playing = !!act?.game; document.body.classList.toggle('playing', this.playing); hud.hold(this.playing); if (!this.playing) this.progress.check(); }
+    this.input.halves = act?.halves ?? null;
     if (act) { hud.setRide(act.title || act.keys ? { name: act.title ?? '', note: act.note, keys: act.keys ?? [], ...(act.drives ? { speed: Math.hypot(P.vx, P.vz) * MPH } : {}) } : null); this.onKeys(act.keys ?? [], act.run ?? ''); return; }
     if (!v) { hud.setRide(P.climb?.ladder && !hud.touch ? { name: 'Ladder', keys: [key('KeyW', 'W', 'Up'), key('KeyS', 'S', 'Down'), key('Space', 'Space', 'Let go')] } : null); this.onKeys(P.climb?.ladder ? [key('Space', 'Space', 'Let go'), VIEW] : P.swimming ? [key('Space', 'Space', 'Climb out'), VIEW] : [key('Space', 'Space', P.ahead ? 'Climb' : 'Jump'), VIEW], P.swimming ? 'Faster' : 'Run'); return; }
     const d = v.def, air = d.kind === 'air' || d.kind === 'pack', keys: Key[] = [];

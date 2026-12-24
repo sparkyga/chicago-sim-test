@@ -122,7 +122,7 @@ export class Locals {
     if (y === null) { if (was) { W.remove(all(was)); this.bodies.delete(l); } return; }
     if (was && Math.abs(was.x - x) + Math.abs(was.z - z) < 0.02) { was.y0 = y - 0.1; was.y1 = y + 1.7; return; }
     if (was) W.remove(all(was));
-    const p = { x, z, r: 0.24, y0: y - 0.1, y1: y + 1.7 };
+    const p: Post = { x, z, r: 0.24, y0: y - 0.1, y1: y + 1.7, soft: false }; // nobody squeezes through a person, they step aside
     this.bodies.set(l, p); W.add(all(p));
   }
   /** They take up what they do. */
@@ -163,12 +163,12 @@ export class Locals {
         w.M.update(dt, eye, l.yaw, talking && g.asks); w.quiet -= dt;
         if (l.mode !== 'sit' && !w.T?.whole) this.aside(l, q, w, dt, d);
       }
-      if (close && d < TALK && g.garage.walking && !g.act && (!talking || this.busy!.wave) && !w?.M.speaking) g.prompts.offer({ label: `Talk to ${l.name}, ${l.job}`, dist: d + 0.4, act: () => this.talk(l) });
+      if (close && d < TALK && g.garage.walking && !g.act && (!talking || this.busy!.wave)) g.prompts.offer({ label: `Talk to ${l.name}, ${l.job}`, dist: d + 0.4, act: () => this.talk(l) });
     }
     near.sort((a, b) => a[0] - b[0]);
     this.marks.forEach((s, i) => {
       const n = near[i];
-      s.visible = !!n && !document.body.classList.contains('bare') && !g.act?.game; // nobody talks to them in the middle of a game
+      s.visible = !!n && !document.body.classList.contains('bare') && !g.act?.game && g.act?.music !== 'none'; // nobody talks to them in the middle of a game or a show
       if (!n) return;
       const [d, l, q] = n;
       s.position.set(q.x, q.y + (l.mode === 'sit' ? 1.4 : 1.94) * q.scale, q.z);
@@ -191,8 +191,9 @@ export class Locals {
   }
 
   private talk(l: Local) {
-    const { g } = this, n = this.heard(l), k = l.lines.length, i = n < k ? n : k > 1 ? 1 + ((n - 1) % (k - 1)) : 0, s = l.lines[i], line = typeof s === 'function' ? s(g) : s, long = this.ways.get(l)?.M.speak(line) ?? 3.5;
-    this.busy = { l, t: Math.max(3.5, long), wave: !n && !!l.led };
+    const { g } = this, n = this.heard(l), k = l.lines.length, i = n < k ? n : k > 1 ? 1 + ((n - 1) % (k - 1)) : 0, s = l.lines[i], line = typeof s === 'function' ? s(g) : s; this.ways.get(l)?.M.speak(line);
+    // Whoever has read it need not wait until the hands are done.
+    this.busy = { l, t: 3.5, wave: !n && !!l.led };
     g.hud.line(l.name, line, 5.5);
     g.store.data.counts[`met:${l.id}`] = n + 1;
     g.store.touch();

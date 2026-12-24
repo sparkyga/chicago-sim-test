@@ -5,7 +5,7 @@ import { turned } from '../shows/furniture';
 import { dice, Face, facing, type P3, type Prints, rod, tone, words } from '../shows/kit';
 import { shell } from '../shows/shell';
 import { BLUE, DEEP, RED, WHITE } from './hull';
-import { CEIL, CHANGE, half, HALL, SHOP } from './plan';
+import { CEIL, CHANGE, HALL, SHOP, wall as line } from './plan';
 
 const TOP = CEIL + 0.03, EDGE = 8.1;
 type C2 = CanvasRenderingContext2D;
@@ -23,7 +23,7 @@ function bike(S: Shape, x: number, y: number, z: number, a: number, c: number) {
 
 /** Ground floor between the openings: hall with a snack window, changing rooms, and the rental shop. */
 export function rooms(B: Builder, art: Prints, warm: boolean) {
-  const D = B.draw, r = dice(31), wall = { h: WHITE }, side = (x: number) => half(x) - 0.42;
+  const D = B.draw, r = dice(31), wall = { h: WHITE }, side = (x: number) => line(x) - 0.2;
   /** Cross wall at x from one z to another, and lengthwise wall at z, seen from both sides. */
   const cross = (x: number, a: number, b: number, holes: { u0: number; u1: number; v0: number; v1: number }[] = [], th = 0.16) => shell(B, [x - th / 2, a], [x - th / 2, b], 0, TOP, th, wall, wall, holes.map((h) => ({ ...h, u0: h.u0 - a, u1: h.u1 - a })));
   const long = (z: number, x0: number, x1: number, th = 0.16) => shell(B, [x0, z + th / 2], [x1, z + th / 2], 0, TOP, th, wall, wall);
@@ -41,9 +41,9 @@ export function rooms(B: Builder, art: Prints, warm: boolean) {
   for (const z of [4.24, 7.96]) D.box(aft + 0.1, 1.61, z, 0.06, 1.3, 0.1, BLUE); D.box(aft + 0.1, 2.24, 6.1, 0.06, 0.1, 3.86, BLUE);
   if (warm) {
     for (let i = 0; i < 10; i++) facing(B.thin, [aft + 0.1, 2.52, 4.2 + i * 0.38], [aft + 0.85, 2.3, 4.2 + i * 0.38], [aft + 0.85, 2.3, 4.2 + (i + 1) * 0.38], [aft + 0.1, 2.52, 4.2 + (i + 1) * 0.38], [0, 1, 0], i % 2 ? 0xf7f5ee : RED, M.FABRIC);
-    D.box(-3.4, 1.0, 11.6, 5.6, 2.0, 1.0, 0xd6dadb); for (let i = 0; i < 4; i++) D.box(-5.5 + i * 1.4, 1.15, 11.085, 1.2, 1.5, 0.02, 0xcfe6ef, M.SIGN); // fridges at the back
+    D.box(-3.0, 1.0, 10.0, 5.2, 2.0, 1.0, 0xd6dadb); for (let i = 0; i < 4; i++) D.box(-4.95 + i * 1.3, 1.15, 9.485, 1.12, 1.5, 0.02, 0xcfe6ef, M.SIGN); // fridges at the back
     D.box(-5.4, 0.5, 6.2, 0.7, 1.0, 5.0, 0xb4babd); for (let i = 0; i < 6; i++) { D.cyl(-5.4, 4.3 + i * 0.75, 1.0, 1.28, 0.13, 0.16, 10, [0xf6d63c, 0xd8432f, 0x3f8f5b, 0xf7f5ee, 0xe08bab, 0x8fcbe8][i], M.GLOSS); D.cyl(-5.4, 4.3 + i * 0.75, 1.28, 1.36, 0.17, 0.05, 10, 0x8b9195); }
-    D.box(-1.0, 1.0, 9.4, 1.5, 0.95, 0.8, 0xf7f5ee, M.GLOSS); for (let i = 0; i < 3; i++) D.box(-1.4 + i * 0.42, 1.485, 9.4, 0.36, 0.03, 0.6, 0xbfd8e2, M.GLASS);
+    D.box(-1.0, 0.95, 8.55, 1.5, 0.95, 0.8, 0xf7f5ee, M.GLOSS); for (let i = 0; i < 3; i++) D.box(-1.4 + i * 0.42, 1.435, 8.55, 0.36, 0.03, 0.6, 0xbfd8e2, M.GLASS);
     cross(-5.85, 2.7, side(-5.85)); long(2.7, -5.9, aft - 0.08);
     art.quad(art.paint(330, 210, board('#16365f', [['ICE CREAM', 0.16, 0.2, '#f7c81e'], ['COLD DRINKS', 0.37, 0.17, '#f7f5ee'], ['CHIPS', 0.56, 0.17, '#f7f5ee'], ['SAND: NO CHARGE', 0.8, 0.14, '#8fcbe8']])), [-5.76, 1.45, 7.3], [-5.76, 1.45, 5.1], [-5.76, 2.55, 5.1], [-5.76, 2.55, 7.3]);
     D.box(aft + 0.3, 1.16, 7.35, 0.02, 0.2, 0.42, 0xf7f5ee); art.quad(art.paint(150, 72, board('#f7f5ee', [['BACK IN 5 MINUTES', 0.32, 0.32, '#16365f'], ['(SINCE MAY)', 0.72, 0.26, '#c02c22']])), [aft + 0.312, 1.065, 7.55], [aft + 0.312, 1.065, 7.15], [aft + 0.312, 1.255, 7.15], [aft + 0.312, 1.255, 7.55]);
@@ -69,13 +69,13 @@ export function rooms(B: Builder, art: Prints, warm: boolean) {
   D.box(14.1, 1.1, 0, 0.1, 2.2, 3.9, BLUE); D.box(14.1, 2.22, 0, 0.16, 0.06, 4.0, WHITE); B.block([[14.04, -1.95], [14.16, -1.95], [14.16, 1.95], [14.04, 1.95]], 0, 2.3);
   for (const s of [1, -1]) {
     const z0 = s * (zc - 1.35), n = 6, w = 1.2, a = x1 - 0.3 - n * w;
-    for (let i = 0; i <= n; i++) { const x = a + i * w, zz = s * (half(x) - 0.45); D.box(x, 1.12, (z0 + zz) / 2, 0.045, 1.9, Math.abs(zz - z0), 0xdfe6ea); B.block([[x - 0.03, Math.min(z0, zz)], [x + 0.03, Math.min(z0, zz)], [x + 0.03, Math.max(z0, zz)], [x - 0.03, Math.max(z0, zz)]], 0, 2.1); }
-    for (let i = 0; i < n; i++) { const x = a + i * w, open = (i * 5 + (s > 0 ? 1 : 3)) % 4 === 0; if (open) { D.box(x + 0.09, 1.12, z0 + s * 0.52, 0.035, 1.9, 1.0, BLUE); D.box(x + w / 2, 0.45, s * (half(x) - 0.75), 1.0, 0.05, 0.38, 0xb08a5c, M.BOARDS); } else { D.box(x + w / 2, 1.12, z0, w - 0.1, 1.9, 0.035, BLUE); D.box(x + w - 0.2, 1.15, z0 - s * 0.03, 0.03, 0.14, 0.03, 0xd8b24a); B.block([[x, z0 - 0.04], [x + w, z0 - 0.04], [x + w, z0 + 0.04], [x, z0 + 0.04]], 0, 2.1); } }
+    for (let i = 0; i <= n; i++) { const x = a + i * w, zz = s * (line(x) - 0.22); D.box(x, 1.12, (z0 + zz) / 2, 0.045, 1.9, Math.abs(zz - z0), 0xdfe6ea); B.block([[x - 0.03, Math.min(z0, zz)], [x + 0.03, Math.min(z0, zz)], [x + 0.03, Math.max(z0, zz)], [x - 0.03, Math.max(z0, zz)]], 0, 2.1); }
+    for (let i = 0; i < n; i++) { const x = a + i * w, open = (i * 5 + (s > 0 ? 1 : 3)) % 4 === 0; if (open) { D.box(x + 0.09, 1.12, z0 + s * 0.52, 0.035, 1.9, 1.0, BLUE); D.box(x + w / 2, 0.45, s * (line(x + w) - 0.5), 1.0, 0.05, 0.38, 0xb08a5c, M.BOARDS); } else { D.box(x + w / 2, 1.12, z0, w - 0.1, 1.9, 0.035, BLUE); D.box(x + w - 0.2, 1.15, z0 - s * 0.03, 0.03, 0.14, 0.03, 0xd8b24a); B.block([[x, z0 - 0.04], [x + w, z0 - 0.04], [x + w, z0 + 0.04], [x, z0 + 0.04]], 0, 2.1); } }
     // Lockers against the wall toward the hall.
     for (let i = 0; i < 9; i++) for (let k = 0; k < 2; k++) { const z = s * (2.6 + i * 0.52); D.box(fore + 0.36, 0.5 + k * 0.92, z, 0.46, 0.9, 0.5, tone([RED, 0xf4efe2, BLUE, 0x8fcbe8][(i + k * 2) % 4], 1)); D.box(fore + 0.6, 0.62 + k * 0.92, z + 0.16, 0.02, 0.09, 0.03, 0x8b9195); for (let q = 0; q < 3; q++) D.box(fore + 0.595, 0.76 + k * 0.92 + q * 0.05, z, 0.01, 0.014, 0.26, 0x33414a); }
     B.block([[fore + 0.08, s > 0 ? 2.3 : -7.1], [fore + 0.6, s > 0 ? 2.3 : -7.1], [fore + 0.6, s > 0 ? 7.1 : -2.3], [fore + 0.08, s > 0 ? 7.1 : -2.3]], 0, 1.9);
     D.box(18.0, 0.44, s * 3.0, 3.4, 0.05, 0.42, 0xb08a5c, M.BOARDS); for (const k of [-1.3, 0, 1.3]) D.box(18.0 + k, 0.21, s * 3.0, 0.06, 0.42, 0.34, DEEP); B.block([[16.3, s * 3.0 - 0.21], [19.7, s * 3.0 - 0.21], [19.7, s * 3.0 + 0.21], [16.3, s * 3.0 + 0.21]], 0, 0.6);
-    D.box(17.2, CEIL - 0.03, s * 8.6, 3.4, 0.05, 0.16, 0xfff6e2, M.LIT); D.box(17.6, CEIL - 0.03, s * 3.4, 3.8, 0.05, 0.16, 0xfff6e2, M.LIT);
+    D.box(17.2, CEIL - 0.03, s * 7.9, 3.4, 0.05, 0.16, 0xfff6e2, M.LIT); D.box(17.6, CEIL - 0.03, s * 3.4, 3.8, 0.05, 0.16, 0xfff6e2, M.LIT);
   }
   // Somebody forgot a towel and a pair of flip-flops.
   D.box(17.2, 0.475, 3.0, 0.5, 0.03, 0.44, 0xf2b84b, M.FABRIC); D.box(17.2, 0.36, 3.225, 0.5, 0.22, 0.02, 0xf2b84b, M.FABRIC); for (const k of [0, 0.13]) D.box(18.9 + k, 0.02, 2.5, 0.09, 0.03, 0.26, 0xe05a9b);
@@ -98,16 +98,8 @@ export function rooms(B: Builder, art: Prints, warm: boolean) {
   // Vests and paddles on the wall.
   for (let i = 0; i < 5; i++) { const z = 7.0 + i * 0.75; if (warm) { D.box(sa + 0.17, 1.45, z, 0.12, 0.6, 0.44, i % 2 ? 0xe8742a : 0xf2c83a, M.FABRIC); D.box(sa + 0.235, 1.5, z, 0.012, 0.05, 0.42, 0x2b3338); D.box(sa + 0.235, 1.32, z, 0.012, 0.05, 0.42, 0x2b3338); } D.box(sa + 0.12, 1.85, z, 0.1, 0.03, 0.03, 0x8b9195); }
   for (let i = 0; i < 3; i++) { const x = -19.4 + i * 0.5; rod(D, [[x, 0.6, z0 + 0.16], [x, 2.2, z0 + 0.16]], 0.018, 0xc69a63); for (const y of [0.45, 2.3]) D.box(x, y, z0 + 0.16, 0.18, 0.42, 0.03, i % 2 ? RED : 0xf2c83a); }
-  for (const x of [-17.0, -12.0]) for (const z of [1.0, 7.5]) D.box(x, CEIL - 0.03, z, 2.6, 0.05, 0.16, 0xfff6e2, M.LIT); for (const z of [-10, -4.5, 4.5, 10]) D.box(6.4, CEIL - 0.03, z, 3.0, 0.05, 0.16, 0xfff6e2, M.LIT);
+  for (const x of [-17.0, -12.0]) for (const z of [1.0, 7.5]) D.box(x, CEIL - 0.03, z, 2.6, 0.05, 0.16, 0xfff6e2, M.LIT); for (const z of [-9, -4.5, 4.5, 9]) D.box(6.4, CEIL - 0.03, z, 3.0, 0.05, 0.16, 0xfff6e2, M.LIT);
 
-  // Way in from both sides.
-  const S1 = 7.4, g = 0xcfc9bc;
-  B.stairs(S1, -0.86, half(S1) + 1.35, S1, 0, half(S1) - 0.12, 7.3, g, M.CONCRETE);
-  B.stairs(-14.4, -0.52, half(-14.4) + 0.72, -14.4, 0, half(-14.4) - 0.12, 6.1, g, M.CONCRETE);
-  const zr = -half(S1); D.quad([S1 - 3.65, -0.42, zr - 3.0], [S1 - 3.65, 0, zr + 0.14], [S1 + 3.65, 0, zr + 0.14], [S1 + 3.65, -0.42, zr - 3.0], g, M.CONCRETE);
-  for (const s of [1, -1]) facing(D, [S1 + s * 3.65, -0.9, zr - 3.0], [S1 + s * 3.65, -0.9, zr + 0.14], [S1 + s * 3.65, 0, zr + 0.14], [S1 + s * 3.65, -0.42, zr - 3.0], [s, 0, 0], g, M.CONCRETE);
-  facing(D, [S1 - 3.65, -0.9, zr - 3.0], [S1 + 3.65, -0.9, zr - 3.0], [S1 + 3.65, -0.42, zr - 3.0], [S1 - 3.65, -0.42, zr - 3.0], [0, 0, -1], g, M.CONCRETE);
-  const w = (x: number, y: number, z: number) => B.world(x, y, z); B.floors.quad(w(S1 - 3.65, -0.42, zr - 3.0), w(S1 - 3.65, 0, zr + 0.3), w(S1 + 3.65, 0, zr + 0.3), w(S1 + 3.65, -0.42, zr - 3.0), 0.3);
   // Names over the openings.
-  for (const [x, s, t, len] of [[7.4, 1, 'CHANGING ROOMS   SNACKS   UPPER DECK', 6.4], [7.4, -1, 'CHANGING ROOMS   SNACKS   UPPER DECK', 6.4], [-14.4, 1, 'BIKES + VOLLEYBALLS', 4.2]] as const) { const f = new Face(D, 0, 0, s * (half(x) + 0.03), s, 0); plate(f, s * x, 2.53, len, 0.4, '#f7f5ee', '#c02c22', t); }
+  for (const [x, s, t, len] of [[7.4, 1, 'CHANGING ROOMS   SNACKS   UPPER DECK', 6.4], [7.4, -1, 'CHANGING ROOMS   SNACKS   UPPER DECK', 6.4], [-14.4, 1, 'BIKES + VOLLEYBALLS', 4.2]] as const) { const f = new Face(D, 0, 0, s * (line(x) + 0.03), s, 0); plate(f, s * x, 2.52, len, 0.22, '#f7f5ee', '#1f4379', t, 0.08); }
 }

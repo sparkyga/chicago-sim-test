@@ -42,6 +42,12 @@ export const topAt = (p: Prism, x: number, z: number) => (p.roof ? roofY(p.roof,
 
 /** How far the landing before a front door reaches out, how wide it is, and how deep a step is. */
 export const STOOP = { landing: 1, width: 1.9, tread: 0.28 };
+/** A turned box: from u0 to u1 out along its heading `a`, from w0 to w1 to the right of it. */
+export function slab(x: number, z: number, a: number, u0: number, u1: number, w0: number, w1: number, z0: number, z1: number): Prism {
+  const c = Math.cos(a), s = Math.sin(a), r = new Float32Array(8), X: number[] = [], Z: number[] = [];
+  [[u0, w1], [u0, w0], [u1, w0], [u1, w1]].forEach(([p, q], i) => { X.push((r[i * 2] = x + p * c + q * s)); Z.push((r[i * 2 + 1] = z - p * s + q * c)); });
+  return { minX: Math.min(...X), maxX: Math.max(...X), minZ: Math.min(...Z), maxZ: Math.max(...Z), z0, z1, rings: [r], style: 16 /* like a building, so animals go round it */ };
+}
 /** The stoop of a house as a block and a slope over the steps. x, z: on the wall; a: the way out of the door; g: ground; h: height of the landing over it; n: risers. */
 export function stoop(x: number, z: number, a: number, g: number, h: number, n: number): Prism[] {
   const c = Math.cos(a), s = Math.sin(a), { landing: L, width, tread } = STOOP;
@@ -127,6 +133,8 @@ export class CollisionWorld {
 
   /** Poles and trunks within r metres of a point. */
   columns(x: number, z: number, r: number): Post[] { return this.posts.near(x, z, r, []); }
+  /** Fences and thin walls within r metres of a point. */
+  fences(x: number, z: number, r: number): Seg[] { return this.segs.near(x, z, r, []); }
 
   /** Highest building surface at (x, z) that is not above `maxY`. */
   floor(x: number, z: number, maxY: number): { y: number; prism: Prism | null } {

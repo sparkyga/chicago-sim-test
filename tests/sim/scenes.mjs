@@ -1,5 +1,6 @@
 // Moments from the game with the player's figure in them, for film strips: strip.mjs scene:name.
 // Each gets s from boot.mjs, brings the player into the moment, and may return { length: seconds, each(t, dt): runs before every frame, with(): more objects to draw }.
+import { SPOTS as REC } from '../../src/landmarks/records/spots';
 import { at as onLane, LANES } from '../../src/landmarks/lawn/lanes';
 import { HOLES, toWorld } from '../../src/landmarks/lawn/course';
 import { RANGE } from '../../src/landmarks/lawn/range';
@@ -9,21 +10,40 @@ import { AT as STAND } from '../../src/landmarks/wieners/stand';
 import { CHAIRS, TOWELS } from '../../src/landmarks/beachhouse/sand';
 import { BLOWN } from '../../src/landmarks/jobs/dibs';
 import { SHIP } from '../../src/landmarks/beachhouse/plan';
+import { CHAIR as SHELL, CHAIRS as SHELLS, builder as laundry } from '../../src/landmarks/dryer/plan';
+import { builder as stool } from '../../src/landmarks/booth/plan';
+import { doubles, MIDDLE } from '../../src/landmarks/double';
 import { EMOTES } from '../../src/game/emotes';
 import { at, DECK_Y, fromHome, TIERS } from '../../src/landmarks/wrigley/plan';
 import { boardAt } from '../../src/landmarks/wrigley/outfield';
 import { ahead } from '../../src/landmarks/baseball/plate';
 import { diamond, FIELDS } from '../../src/landmarks/fields/plan';
-import { BOOTH, HOUSE, MID } from '../../src/landmarks/musicbox/plan';
+import { BOOTH, builder, CONSOLE, floorAt, FRONT_Y, HOUSE, MID, seatAt } from '../../src/landmarks/musicbox/plan';
+import { TAKEN } from '../../src/landmarks/musicbox/show';
+import { house as cinema } from '../../src/landmarks/musicbox';
+import { HIRE } from '../../src/landmarks/extra/lot';
+import { ORDER, pack, VERSION } from '../../src/landmarks/extra/takes';
 import { rowS, rowY } from '../../src/landmarks/wrigley/seats';
 import { kind } from '../../src/landmarks/fishing/kinds';
 import { LINCOLN, WAVELAND } from '../../src/landmarks/hawk/places';
 import { U } from '../../src/render/materials';
 import { Frame, YARDS } from '../../src/landmarks/strikeout/places';
 import { PLACES as NETS } from '../../src/landmarks/volley/court';
+import { HUT } from '../../src/landmarks/wieners/rush/place';
+import { PLATFORM } from '../../src/landmarks/wrigley/plan';
 import { dice, pause, THREE } from './boot.mjs';
+import { seat as fourteen } from '../../src/landmarks/arcade/fourteen';
+import { ropes } from '../../src/landmarks/arcade/rope';
+import { SLAPS } from '../../src/landmarks/arcade/rope/rules';
 import { Hand, PLAYERS, random } from './volleybot.mjs';
 
+/** On the stool of the photo booth, with the story this far; so many flashes. */
+const booth = async (s, at, what = 'Sit down', z = 0.46) => { const c = s.store.data.counts, [x, , Z] = stool().world(1.6, 0, z); for (const k of Object.keys(c)) if (/booth/.test(k)) delete c[k]; delete s.store.data.quests.booth; Object.assign(c, { 'booth:at': at, 'booth:n': at }); await take(s, what, x, Z, { r: 1.2 }); };
+const shots = (s, n) => { s.run(1.4); for (let i = 0; i < n; i++) { s.run(0.3); s.tap('Space'); s.run(i < 3 ? 0.95 : 1.4); } };
+/** In the middle of Alta Vista Terrace at night, hand in hand. */
+const doubled = async (s, boot = false) => { s.conditions.time = new Date('2026-07-10T23:10:00-05:00'); delete s.store.data.quests.double; if (boot) s.store.data.fish.junk.boot = 1; else delete s.store.data.fish.junk.boot; await fresh(s, MIDDLE.x, MIDDLE.z + 3, 0); s.run(1); s.hold(['KeyW'], 2); if (s.game.prompts.current?.label !== 'High five') throw new Error(`nobody there: ${s.game.prompts.current?.label}`); s.tap('KeyE'); s.run(0.1); };
+/** Cleo asks two questions, and then the camera runs. */
+async function hired(s) { s.store.data.film = ''; await take(s, 'Talk to Cleo', HIRE.x, HIRE.z, { r: 2.5 }); for (let i = 0; i < 2; i++) { for (let k = 0; k < 40 && s.game.question.root.hidden; k++) { s.run(0.1); await pause(); } s.tap('Digit1'); await pause(3); } s.run(0.1); }
 /** Beside the plate of a ball field in a park. */
 const onField = (id, s) => ahead(diamond(FIELDS.find((p) => p.id === id), s.world), -1.3, 1.4);
 const OPEN = [1246, -1500, 3.2], keys = (s, list, on = true) => { for (const k of list) s.input.set(k, on); };
@@ -35,6 +55,12 @@ export async function fresh(s, x, z, yaw = 0, y) {
   s.store.data.camera.foot = s.store.data.camera.ride = 'third';
   await s.put(x, z, yaw, y); s.run(0.4);
 }
+/** In the lantern of The Robey, at the table, with something from the shelf in the hand or nothing. */
+const inLantern = async (s, carry = null) => {
+  await s.go(-2337.8, 1049.5); const T = s.game.table, P = s.player; for (let i = 0; i < 900 && !T.ready; i++) { s.frame(); await pause(2); } if (!T.ready) throw new Error('no room in the lantern');
+  s.game.act?.cancel?.(); s.game.act = null; T.swap(true); T.stand(P, -1.78, 0.1, 62.7, -Math.PI / 2); T.carry = carry; T.layout(); s.run(0.2); return T;
+};
+const atTable = async (s, carry) => { const T = await inLantern(s, carry); s.tap('KeyE'); if (s.game.act?.title !== 'The whole city') throw new Error(`no table: ${s.game.prompts.current?.label}`); s.run(1.4); return T; };
 /** A fish wears a picture, and strips draw none: the same shape in one color. */
 const plain = (o) => { if (!o?.visible) return null; const m = o.clone(); o.updateWorldMatrix(true, false); m.traverse((q) => { if (q.isMesh) { q.material = q.material.clone(); q.material.map = null; q.material.color.set(0x7f9ca8); q.material.side = 2; } }); m.matrixAutoUpdate = false; m.matrix.copy(o.matrixWorld); return m; };
 /** At the edge of a groyne with a rod in the hands. `prep` gets the angler and helpers; `each` runs before every frame. The strip is seen from where the feet were at its start. */
@@ -60,6 +86,12 @@ const icing = (length, prep, each) => async (s) => {
   return { length, at: () => at, with: () => [s.game.avatar.root, plain(F.fish), F.fall?.o, ...s.game.sites.live.get('icefield').root.children.slice(0, 3)].filter((o) => o?.visible), each: (t) => each?.(t, h) };
 };
 /** Look around x, z for the place where something is on offer, and take it. */
+/** Scenes in which the player stays free to go. */
+export const FREE = new Set(['parade', 'parademark', 'paradetalk', 'paradelake', 'paradehome']);
+/** In front of the band at its corner, and off with it. */
+async function band(s, go = true) { const R = s.game.parade; await fresh(s, 1157, -611.4, -Math.PI / 2); delete s.store.data.quests.parade; s.run(0.5); if (!go) return; s.player.x = 1156.8; s.player.z = -611.4; s.player.yaw = -1.5; s.run(2.4); keys(s, ['KeyW']); s.run(5); if (R.state !== 'follow') throw new Error('they do not follow'); }
+/** At the lake, with the band in its half circle. */
+async function concert(s) { const R = s.game.parade; await fresh(s, 1650, -790); delete s.store.data.quests.parade; s.run(0.5); R.make({ x: 1652, z: -776, yaw: 3, sign: -1 }); s.run(0.2); R.begin(); s.player.x = 1654; s.player.z = -799; s.run(0.2); R.arrive(); }
 export async function take(s, label, x, z, { r = 3, y, answer } = {}) {
   await fresh(s, x, z, 0, y);
   const P = s.player, offered = () => s.game.prompts.current?.label ?? '', seen = new Set();
@@ -74,6 +106,8 @@ export async function take(s, label, x, z, { r = 3, y, answer } = {}) {
   }
   throw new Error(`Nobody offers "${label}" near ${x}, ${z}, only: ${[...seen].join(', ')}`);
 }
+/** Day jobs from the start, but with these records back already, and a hubcap. */
+const jobs = async (s, ...n) => { const c = s.store.data.counts; for (const k of Object.keys(c)) if (k.startsWith('record:') || k === 'step:records') delete c[k]; delete s.store.data.quests.records; for (const k of ['hubcap', 'cap', ...n]) c[`record:${k}`] = 1; for (const id of [...s.game.sites.live.keys()]) if (id.startsWith('records')) s.game.sites.drop(id); };
 const ride = (id, press, secs = 1.5, x, z) => async (s) => {
   await fresh(s, ...(x === undefined ? OPEN : [x, z, 0.4]));
   s.garage.summon(id); s.run(0.6); keys(s, press); s.run(secs);
@@ -188,8 +222,50 @@ async function flight(s) {
   await s.put(ax - ux, az - uz, yaw); const y0 = s.world.surface(ax - ux, az - uz).y; void G;
   return [{ x: ax - ux * 1.2, z: az - uz * 1.2, y: y0, yaw }, { x: bx + ux * 0.9, z: bz + uz * 0.9, y: y0 + 8, yaw: yaw + Math.PI }];
 }
+async function rider(s, want, length = 6, aboard = true) {
+  const T = s.game.trains, C = T.crowd, P = s.player, st = T.stations.find((q) => q.plan.id === 'belmont'), dt = 1 / 30; s.game.settings.life = 2;
+  await s.go(...st.world(...st.plan.door)); s.run(1);
+  const p = st.plan.plats[0], x = (p.from + p.to) / 2 + 9, [a, b] = st.span(p, x), [wx, wz] = st.world(x, (a + b) / 2); P.x = wx; P.z = wz; P.y = st.height(p, x, (a + b) / 2) + 0.05; s.run(1);
+  if (aboard) { let tr; for (let i = 0; i < 12000 && !tr; i++) { s.frame(dt); tr = T.fleet.list.find((q) => q.halt >= 0 && q.halt < q.line.halts.length - 5 && q.open > 0.95 && q.line.halts[q.halt].id === 'belmont'); } T.ride.board(tr, 3, 3.55, 0); }
+  let me = null;
+  for (let i = 0; i < 9000 && !me; i++) { if (i % 20 === 0) await pause(1); s.frame(dt); for (const [k, c] of C.cast) if (C.people.acts.has(c.p) && (!aboard || i > 200) && want(C.walkers.find((w) => -w.who === k) ?? null, c.p)) { me = c.p; break; } }
+  return { length, at: () => ({ x: me.x, y: me.y, z: me.z, yaw: me.yaw }), with: () => [C.people.root] };
+}
+async function guest(s, want, length = 8, sky = {}) {
+  s.game.settings.life = 2;
+  Object.assign(s.game.stage.conditions, sky); await s.go(1330, 60); for (let i = 0; i < 40; i++) { s.frame(1 / 30); await pause(5); } const G = s.game.zoo.guests; let me = null;
+  for (let i = 0; i < 9000 && !me; i++) { if (i % 20 === 0) await pause(1); s.frame(1 / 30); Object.assign(s.game.stage.conditions, sky); if (i > 60) me = G.all.find((o) => G.people.acts.has(o.q) && want(o)) ?? null; if (!me && i % 200 === 199) { const o = G.all.find((q) => q.mate && !q.boss) ?? G.all[0]; if (o) { s.player.x = o.q.x + 3; s.player.z = o.q.z + 3; } } }
+  if (!me) throw new Error('nobody does that'); s.player.x = me.q.x + 5; s.player.z = me.q.z + 5;
+  return { length, at: () => ({ x: me.q.x, y: me.q.y, z: me.q.z, yaw: me.q.yaw }), with: () => [G.people.root], each: () => Object.assign(s.game.stage.conditions, sky) };
+}
+async function house(s, who, at, length) {
+  if (at) await SCENES.cinema(s); else { await take(s, 'Buy a ticket', HOUSE.x + BOOTH.x, HOUSE.z + BOOTH.z, { y: HOUSE.y, r: 3 }).catch(() => {}); s.player.x = HOUSE.x + MID; s.player.z = HOUSE.z + 18; s.player.y = HOUSE.y + 0.4; await pause(20); s.run(1); await pause(20); s.run(2); }
+  const B = builder(), [row, k] = TAKEN[Math.max(0, who)], q = seatAt(row, k), [x, y, z] = who < 0 ? B.world(CONSOLE.x, FRONT_Y, CONSOLE.z + 0.14) : B.world(q.x, floorAt(q.z), q.z - 0.04);
+  if (at) s.run(at - 1.2);
+  return { length, at: () => ({ x, y, z, yaw: B.yaw(0, 1) }), with: () => [s.stage.scene.getObjectByName('musicbox-crowd')] };
+}
 /** A full swing from a bay of the range, tapped in time. */
 const teeing = (label, up) => async (s) => { const [x, z] = RANGE.out(RANGE.bays[up ? 12 : 4], RANGE.tee - 0.4, -0.35); await take(s, label, x, z, { r: 2, y: (up ? RANGE.deck : RANGE.floor) + 0.2 }); s.run(1.4); const on = (t, a, b) => t > a && t < b; return { length: 3, each(t) { s.input.set('Space', on(t, 0.2, 1.15) || on(t, 1.485, 1.52)); } }; };
+/** Two ropes in Stanton Park: waiting in front of them. */
+const atRopes = async (s, x = 402, z = 1584) => { await take(s, 'Jump in', x, z, { r: 2.5 }); const R = ropes.it; for (let i = 0; i < 900 && R.stage !== 'wait'; i++) s.frame(); s.run(1); R.button.fake = 0; return R; };
+const press = (s) => { ropes.it.button.fake = 0; s.input.set('Space', true); s.frame(); s.input.set('Space', false); };
+/** In with the near rope, and up to that number: every press this many seconds off. */
+export async function rope(s, to = 0, off = 0) {
+  const R = await atRopes(s); for (let i = 0; i < 400 && R.stage === 'wait'; i++) { const q = R.turn() / 2; if (Math.abs(q - Math.round(q)) < 0.012) press(s); else s.frame(); }
+  if (to) hops(s, to, off); return R;
+}
+const hops = (s, to, off = 0, most = 9000) => { const R = ropes.it; for (let i = 0; i < most && (R.stage === 'in' || R.stage === 'jump'); i++) { const K = R.skip; if (K && K.address >= to) break; if (K && R.stage === 'jump' && !K.over && R.t + 1 / 60 >= SLAPS[K.i].t + off + 0.03) press(s); else s.frame(); if (i % 90 === 0) void 0; } };
+const jumping = (s, off = 0) => () => { const R = ropes.it, K = R.skip; if (K && !K.over && R.stage === 'jump' && R.t + 1 / 60 >= SLAPS[K.i].t + off + 0.03) { R.button.fake = 0; s.input.set('Space', true); } else s.input.set('Space', false); };
+const cords = () => { const R = ropes.it; return R.cords ? [R.cords.root] : []; };
+
+/** At the line before the Cortland Street bridge: into the cab, and on, if wanted, to where `until` is true after waiting so long. */
+function driving(wait, until) {
+  return async (s) => {
+    await fresh(s, -1238, 371); s.game.gap.known(); s.run(0.4); const D = s.game.gap.drive, [x, z] = D.car.forward(0.2, -1.7); await fresh(s, x, z); s.tap('KeyE'); await pause(); s.run(wait ? 1 : 0.05); if (!D.act) throw new Error('not in the cab');
+    if (wait) { const there = until(); D.press(0); for (let i = 0; i < 4000 && !there(D); i++) { if (D.phase === 'wait' && D.T >= wait) D.press(0); s.frame(1 / 60); } }
+    return { length: 2.4 };
+  };
+}
 /** Toward something `h` metres high and `d` deep, and up onto it or across. The wall is made for the picture and stays, so film one of these at a time. */
 const over = (h, d, run = 1.1) => async (s) => {
   await fresh(s, 1185, -1290, 0.4);
@@ -202,6 +278,24 @@ const over = (h, d, run = 1.1) => async (s) => {
 /** Swimming at an edge or a ladder until the hands are on it. */
 const grab = (s) => { keys(s, ['KeyW']); for (let k = 0; !s.player.climb && k < 400; k++) s.frame(); };
 export const SCENES = {
+  // double Dutch in Stanton Park, and somebody on the 14th floor
+  async ropewait(s) { await atRopes(s); return { length: 2.5, with: cords }; },
+  async ropein(s) { await rope(s); return { length: 1.3, with: cords, each: jumping(s) }; },
+  async rope(s) { await rope(s, 1300); return { length: 1.3, with: cords, each: jumping(s) }; },
+  async ropelate(s) { await rope(s, 1300, 0.09); return { length: 1.3, with: cords, each: jumping(s, 0.09) }; },
+  async ropefast(s) { await rope(s, 4600); return { length: 0.8, with: cords, each: jumping(s) }; },
+  async ropetrip(s) { await rope(s, 1500); s.run(0.45); return { length: 2.4, with: cords }; },
+  async fourteen(s) { s.conditions.time = new Date('2026-06-21T23:30:00-05:00'); s.game.claims.answer('fourteen'); fourteen.it.rest = 0; await take(s, 'Blink back', 2067, 655, { r: 2 }).catch(() => {}); s.player.yaw = 2.72; s.player.pitch = 0.1; for (let i = 0; i < 900 && !s.game.act; i++) { if (s.game.prompts.current?.label === 'Blink back') s.tap('KeyE'); s.frame(); } return { length: 1.8 }; },
+  // Somebody in a train or on a platform of the L: who holds on to a pole, sits, gets up for the stop, comes in and sits down; two who talk, somebody who waits, a bench.
+  async riderhold(s) { return rider(s, (w, p) => p.led && !w); }, async ridersit(s) { return rider(s, (w, p) => p.mode === 'sit' && !w); }, async riderup(s) { return rider(s, (w) => w?.state === 'ride' && w.act === 'up' && w.at < 0.1, 5); }, async riderdown(s) { return rider(s, (w) => w?.state === 'ride' && w.seat >= 0 && !w.act && w.via.length > 1, 7); },
+  async zoochat(s) { return guest(s, (o) => o.wait && !o.boss && o.act && o.mate?.act && o.long > 8, 9); }, async zoowalk(s) { return guest(s, (o) => !o.wait && !o.boss && o.mate && !o.mate.kid, 9); }, async zookid(s) { return guest(s, (o) => o.wait > 6 && o.mate?.kid && o.q.speed === 0, 9); }, async zoorain(s) { return guest(s, (o) => o.q.prop === 'paper' && !o.wait, 3, { rain: 0.8 }); },
+  async waitchat(s) { return rider(s, (w) => w?.state === 'wait' && w.mate && w.over, 14, false); }, async waitbench(s) { return rider(s, (w) => w?.act === 'down', 3, false); }, async waitup(s) { return rider(s, (w) => w?.bench && w.act === 'up' && w.at < 0.1, 6, false); },
+  /** In front of dryer No. 7, in the middle of the second turn of the film. */
+  async dryer(s) { const [x, y, z] = laundry().world(SHELL.x - 0.7, 0, SHELLS[3]); await take(s, 'Sit down', x, z, { r: 1, y }); s.run(16, null, 1 / 30); return { length: 3 }; },
+  /** Hired on the lot at Byron and Western: in the middle of the second scene. */
+  async extra(s) { await hired(s); s.run(38, null, 1 / 30); return { length: 3 }; },
+  /** In the Music Box, when the lights come on after one's own film. */
+  async extrabow(s) { const B = builder(), look = { ...s.store.data.look }; s.store.data.film = pack({ v: VERSION, look, snow: 0, takes: ORDER.map((id) => ({ id, keys: '02' })) }); const [x, y, z] = B.world(MID, 0.4, 17); await fresh(s, x, z, 0, y); s.run(1.5); cinema.show.start(13, 13, cinema.guest.bill()); cinema.show.t = 25.2 + cinema.show.bill.length - 0.5; s.run(3); s.tap('KeyE'); return { length: 4 }; },
   /** The gesture of dryer No. 7: a sock on one hand that has a mind of its own. */
   async sock(s) { await fresh(s, 1246, -1500, 0.4); s.store.data.quests.dryer = 1; s.game.gesture(EMOTES.findIndex((e) => e.id === 'sock')); s.run(1 / 60); return { length: 8.2 }; },
   // Over a railing, up a step, up onto a wall, across a fence, out of the harbor onto a dock, up a ladder out of the river.
@@ -296,9 +390,37 @@ export const SCENES = {
   async putt(s) { await take(s, 'Take a putter', 1246.2, -1537.2, { r: 2 }); await take(s, 'Play hole 1', ...toWorld(HOLES[0], -0.75, 0), { r: 2 }); s.tap('Space'); s.run(1.6); return { length: 1.9, each(t) { s.input.set('Space', t > 0.2 && t < 0.8); } }; },
   // `drive`: from the lower deck, as far as it goes; `flags`: an iron from the upper tier. The second press is the tap at the ball.
   drive: teeing('Long drive, five balls', false), flags: teeing('Ten balls at the flags', true),
+  // Day jobs: the record in the hands, the table, the dog, the pool, the drummer, the ladder, and Maxine who counts.
+  async recordtake(s) { await jobs(s, 7); s.store.data.counts['record:birds'] = 1; await take(s, 'Take the record', REC.birds.x, REC.birds.z); return { length: 6.2 }; },
+  async recordtable(s) { await jobs(s); await take(s, 'Take the record', REC.table.x + 0.6, REC.table.z - 1); s.run(2.4); return { length: 3, each(t) { s.input.set('KeyA', t > 0.6 && t < 1.4); s.input.set('KeyD', t > 2.2); } }; },
+  async recordthrow(s) { await jobs(s); await fresh(s, REC.dog.x + 3, REC.dog.z + 5, 0.4); for (let i = 0; i < 1500 && s.game.prompts.current?.label !== 'Throw it'; i++) s.frame(); s.tap('KeyE'); s.run(0.4); return { length: 2.2, each(t) { s.input.set('Space', t > 0.1 && t < 0.9); } }; },
+  async recordpool(s) { await jobs(s); await take(s, 'Sit down', REC.pool.x + 0.4, REC.pool.z); return { length: 3 }; },
+  async recorddrum(s) { await jobs(s, 3); await take(s, 'Give Dez the hubcap', REC.drum.x + 1.9, REC.drum.z + 0.3); return { length: 3 }; },
+  async recordladder(s) { await jobs(s); const q = REC.ladder; await fresh(s, q.x - q.nx * 0.9, q.z - q.nz * 0.9); for (let i = 0; i < 900 && s.game.prompts.current?.label !== 'Climb up'; i++) { s.frame(); await pause(2); } s.tap('KeyE'); s.run(0.6); return { length: 2 }; },
+  async recordcount(s) { await jobs(s, 1, 2, 3, 4, 5, 6, 7); await take(s, 'Count them with Maxine', REC.shop.x + 0.5, REC.shop.z + REC.shop.deep + 1.2); return { length: 4 }; },
+  /** A game with Ruth, the hen: her answer to a lamp. */
+  async boothsit(s) { await booth(s, 0); s.run(3); return { length: 2 }; },
+  async boothcard(s) { await booth(s, 4); shots(s, 3); s.run(1.2); return { length: 3 }; },
+  async boothwork(s) { await booth(s, 2); shots(s, 4); s.run(1.6); return { length: 2 }; },
+  async boothstrip(s) { await booth(s, 1); shots(s, 4); s.run(8); return { length: 2 }; },
+  async boothframe(s) { await booth(s, 6, 'Look at the frame', -0.585); s.run(3); return { length: 2 }; },
+  async doublefive(s) { await doubled(s); return { length: 1.9, with: () => [doubles.at(-1).him.root] }; },
+  async doubleboot(s) { await doubled(s, true); s.run(1.6); return { length: 6.4, with: () => [doubles.at(-1).him.root] }; },
+  async ruth(s) { s.conditions.time = new Date('2026-07-10T13:00:00-05:00'); await s.go(1340.8, 306.0); s.run(1.5); await take(s, 'Challenge Ruth', 1339.8, 307.2, { r: 2 }); s.run(5); s.tap('KeyD'); s.tap('Space'); return { length: 2 }; },
+  /** On a bale in the dairy barn at night, eyes shut in the middle of a talk. */
+  async moo(s) { s.conditions.time = new Date('2026-07-10T23:00:00-05:00'); await s.go(1358.3, 266.5); s.run(2); const f = 5.8; await fresh(s, 1358.2, 263.9, 0, f + 0.3); s.run(0.4); if (s.game.prompts.current?.label === 'Slide the door open') { s.tap('KeyE'); s.run(1.6); } await take(s, 'Sit down', 1357.6, 257.2, { y: f + 0.3 }); s.input.set('Space', true); s.run(6); return { length: 2 }; },
+/** The concert of the seventeen sea lions, some seconds into the song; and the gesture that one gets for it. */
+  /** On the step at Roscoe Street, in the middle of the dance, and when the cat comes. */
+  async wedding(s) { Object.assign(s.store.data.counts, { 'ext:coin': 1, 'wedding:due': 0, 'wedding:read': 1, 'wedding:at': 0 }); delete s.store.data.quests.wedding; s.conditions.time = new Date('2026-06-21T23:30:00-05:00'); await take(s, 'Sit down on the step', -2227.0, -2591.7, { r: 1 }); s.game.wedding.t = 80; s.run(1, null, 1 / 30); return { length: 4 }; },
+  async weddingcat(s) { await SCENES.wedding(s); s.game.wedding.t = 101; s.run(1, null, 1 / 30); return { length: 4 }; },
+  async weddingcard(s) { Object.assign(s.store.data.counts, { 'ext:coin': 1, 'wedding:due': 0 }); delete s.store.data.counts['wedding:read']; delete s.store.data.quests.wedding; s.conditions.time = new Date('2026-06-21T23:30:00-05:00'); await take(s, 'Open the tiny envelope', -2229, -2589.6, { r: 1 }); return { length: 2 }; },
+  async sealions(s) { for (let i = 1; i <= 17; i++) s.store.data.counts[`lion:${i}`] = 1; delete s.store.data.quests.seventeen; await s.go(1700, 1300); s.run(0.4); await s.go(1294.5, -184.2, Math.PI); s.run(0.4); if (s.game.prompts.current?.label !== 'Listen') throw new Error(`no concert: ${s.game.prompts.current?.label}`); s.tap('KeyE'); s.run(5); return { length: 4 }; },
+  async ork(s) { await fresh(s, 1246, -1500, 0.4); s.store.data.quests.seventeen = 1; s.game.gesture(EMOTES.findIndex((e) => e.id === 'ork')); s.run(1 / 60); return { length: 2.4 }; },
   async bottle(s) { await s.go(2146, 601); s.run(4.5); await take(s, 'Pick up the bottle', 2151, 601, { r: 2 }); return { length: 2.5 }; },
   /** The last night at the water, three times with the flashlight. Only for the suites: a strip has nothing to show here. */
   async bottleblink(s) { const c = s.conditions; Object.assign(c, { time: new Date('2026-07-10T23:10:00-05:00'), cloud: 0.1, visibility: 16000, rain: 0, wet: 0, wind: [2, 0] }); Object.assign(s.store.data.counts, { 'bottle:n': 6, 'bottle:read': 6, 'bottle:hat': 1 }); await s.go(2146, 601); s.run(4.5); await fresh(s, 2151.4, 601, -Math.PI / 2); s.run(0.4); const l = s.game.prompts.current?.label; if (l !== 'Blink three times') throw new Error(`no light at the water, only: ${l}`); s.tap('KeyE'); s.run(3.6); return { length: 2 }; },
+  /** In the cab at the Cortland Street bridge: getting in, in the air over the river, and in the river. */
+  gap: driving(), gapair: driving(12, () => (D) => D.leap?.part === 'air' && D.leap.air > 0.2), gapwet: driving(18.5, () => (D) => D.phase === 'wet'),
   async bottlethrow(s) { await s.go(2146, 601); s.run(4.5); await take(s, 'Pick up the bottle', 2151, 601, { r: 2 }); s.run(4.7); s.tap('Digit1'); await pause(5); s.run(3.4); return { length: 2.4, each(t) { s.input.set('Space', t > 0.2 && t < 1.05); } }; },
 // `skip`: the throw and what follows; `skippick`: down for a stone; `skipaway`: over the shoulder with it; `skipglad`: a good one, from the last hop on; `skipturn`: aiming to the left and to the right
   skip: skipping('lagoon'), skippick: skipping('lagoon', 'pick'), skipaway: skipping('lagoon', 'away'), skipglad: skipping('lagoon', 'glad'), skipturn: skipping('lagoon', 'turn'),
@@ -344,8 +466,23 @@ export const SCENES = {
   async guard(s) { const [x, z] = CHAIRS[0]; await take(s, 'Climb the lifeguard chair', x, z, { r: 2 }); s.run(0.6); return { length: 1.5 }; },
   async lounger(s) { await take(s, 'Lie back', SHIP.x, SHIP.z, { y: SHIP.y + 5.5, r: 30 }); s.run(0.6); return { length: 1.5 }; },
   async stool(s) { await take(s, 'Sit down', SHIP.x, SHIP.z, { y: SHIP.y + 5.5, r: 30 }); s.run(0.6); return { length: 1.5 }; },
+  /** The lift of The Robey, the little door of its lantern, a hand over the city, and something it puts down there. */
+  async tablelift(s) { await take(s, 'Elevator to the roof', -2337.8, 1048.4, { y: 6.2, r: 1.2 }); s.run(0.4); return { length: 1.2 }; },
+  async tabledoor(s) { const T = await inLantern(s); T.swap(false); T.stand(s.player, -1.45, -0.5, 61.35, -1.2); s.run(0.2); s.tap('KeyE'); if (!s.game.act) throw new Error('no way in'); s.run(1.6); return { length: 1.6 }; },
+  async tablereach(s) { await atTable(s, null); s.input.set('KeyW', true); s.run(1); s.input.set('KeyW', false); return { length: 3 }; },
+  async tableput(s) { await atTable(s, 'duck'); s.input.set('KeyW', true); s.run(1.2); s.input.set('KeyW', false); s.run(0.3); s.tap('Space'); s.run(0.9); return { length: 1.4 }; },
   async helm(s) { await take(s, 'Take the wheel', SHIP.x + 29.5 * Math.cos(SHIP.a), SHIP.z - 29.5 * Math.sin(SHIP.a), { y: SHIP.y + 6, r: 4 }); keys(s, ['KeyA']); s.run(0.5); return { length: 2 }; },
+  // The audience of the Music Box: two who came together, before the film, at a joke and at the end; and the organist.
+  async audience(s) { return house(s, 0, 0, 8); }, async audiencejoke(s) { return house(s, 0, 40.0, 4); }, async audienceclap(s) { return house(s, 0, 19.6, 6); }, async corn(s) { return house(s, 2, 30, 6); }, async organist(s) { return house(s, -1, 9, 5); },
   async cinema(s) { await take(s, 'Buy a ticket', HOUSE.x + BOOTH.x, HOUSE.z + BOOTH.z, { y: HOUSE.y, r: 3 }).catch(() => { /* has one */ }); s.run(25); await pause(20); await take(s, 'Take a seat', HOUSE.x + MID, HOUSE.z + 18, { y: HOUSE.y, r: 2.5 }); s.run(1); return { length: 2 }; },
   async milk(s) { await fresh(s, 1358, 262); s.run(1); await take(s, 'Milk the cow', 1358.7, 252.6, { y: 6.1, r: 2.5 }); s.run(0.8); return { length: 1.6, each(t) { s.input.set('KeyA', t % 0.8 < 0.1); s.input.set('KeyD', t % 0.8 > 0.4 && t % 0.8 < 0.5); } }; },
   async carousel(s) { await take(s, 'Ride the', CAROUSEL.x, CAROUSEL.z, { y: CAROUSEL.y + 0.5, r: 8.5 }); s.run(2); return { length: 1.5 }; },
+  // The band that waits at the light on Fullerton, on its way, in a ring, at the lake, and on its way home.
+  async paradewait(s) { await band(s, false); return { length: 3 }; }, async parade(s) { await band(s); return { length: 3 }; }, async parademark(s) { await band(s); s.input.clear(); s.run(2.5); return { length: 3 }; },
+  async paradetalk(s) { await concert(s); s.run(6); return { length: 3 }; },
+  async paradelake(s) { await concert(s); s.run(22); return { length: 4 }; }, async paradehome(s) { await concert(s); for (let i = 0; i < 80 && s.game.parade.state !== 'home'; i++) s.run(1); s.run(4); return { length: 4 }; },
+  // Begun and played for a moment, for the suites that break things off.
+  async ninth(s) { await take(s, 'The ninth', 536, -3847, { r: 2 }); s.run(3); return { length: 2 }; },
+  async upperdeck(s) { const [x, z] = at(PLATFORM.k, 0.5); await take(s, 'Ten balls at the flags', x, z, { y: PLATFORM.y + 0.1, r: 2 }); s.run(3); return { length: 2 }; },
+  async nightshift(s) { s.conditions.time = new Date('2026-06-21T01:00:00-05:00'); const [x, , z] = HUT.world(1.35, 0, -8.95); await fresh(s, x, z); s.run(1); await take(s, 'Put on the paper hat', x, z, { r: 1.2 }); s.run(5); return { length: 2 }; },
 };

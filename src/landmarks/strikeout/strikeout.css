@@ -1,3 +1,5 @@
-/* Strikeout on a phone: the pitcher stands low in the picture, so what is said belongs on the bricks above the box. */
-@media (orientation: portrait) { .pitching.is-touch .notes { position: fixed; left: 50%; top: calc(70px + env(safe-area-inset-top)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 28px); } }
-@media (orientation: landscape) and (max-height: 480px) { .pitching.is-touch .notes { position: fixed; left: 50%; top: calc(12px + env(safe-area-inset-top)); transform: translateX(-50%); width: max-content; max-width: 46vw; } }
+/* Strikeout on a phone: the pitcher stands low in the picture, so what is said belongs on the bricks above the box. Nothing around a fixed place may be scaled or moved,
+   so the size of the interface goes onto the messages themselves. */
+.pitching.is-touch .mid { scale: none; transform: none; left: 14px; right: 14px; width: auto; }
+@media (orientation: portrait) { .pitching.is-touch .notes { scale: var(--ui, 1); transform-origin: 0 0; position: fixed; left: 50%; top: calc(70px + env(safe-area-inset-top)); transform: translateX(-50%); width: max-content; max-width: calc((100vw - 28px) / var(--ui, 1)); } }
+@media (orientation: landscape) and (max-height: 480px) { .pitching.is-touch .notes { scale: var(--ui, 1); transform-origin: 0 0; position: fixed; left: 50%; top: calc(12px + env(safe-area-inset-top)); transform: translateX(-50%); width: max-content; max-width: calc(46vw / var(--ui, 1)); } }

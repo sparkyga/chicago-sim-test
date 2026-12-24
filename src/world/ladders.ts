@@ -87,11 +87,16 @@ export class Ladders {
     this.drawn.set(c, [...(this.drawn.get(c) ?? []), m]);
   }
 
+  private own: Ladder[] = [];
+  /** Ladders of a hand-built place, which draws them itself. They are there from now on, or until `take`. */
+  put(...l: Ladder[]) { this.own.push(...l); this.at[0] = NaN; }
+  take(...l: Ladder[]) { this.own = this.own.filter((q) => !l.includes(q)); this.at[0] = NaN; }
+
   /** All within some 60 m of a point. The list is kept until one has moved on. */
   readonly around = (x: number, z: number): readonly Ladder[] => {
     if (Math.hypot(x - this.at[0], z - this.at[1]) < 15) return this.near;
     this.at = [x, z];
-    this.near = [];
+    this.near = this.own.filter((l) => Math.hypot(l.x - x, l.z - z) < 75);
     for (const c of this.W.chunks.values()) for (const l of this.byChunk.get(`${c.i},${c.j}`) ?? []) if (Math.hypot(l.x - x, l.z - z) < 75) this.near.push(l);
     return this.near;
   };

@@ -30,6 +30,7 @@ function play(yard, plan, ms, fps = 60, r = rnd) {
 for (const y of YARDS) {
   const F = new Frame(y); await s.put(F.x(LINE + 2, 0), F.z(LINE + 2, 0));
   const L = {}, all = []; for (const [k, n, ms] of [['middle', 9, 20], ['corners', 15, 30], ['thinking', 15, 30]]) { L[k] = Array.from({ length: n }, () => { const q = play(y, k, ms); all.push(q); return q.d.ks.length; }); }
+  const own = all[0].d.block.cars.filter((c) => y.cars.some(([u, v]) => hypot(c.x - F.x(u, v), c.z - F.z(u, v)) < 0.1 && c.cabin)).length; t.ok(own === y.cars.length, `${y.name}: ${own} of ${y.cars.length} cars that a ball can hit`);
   const N = all.reduce((a, q) => a + q.d.thrown, 0), T = all.reduce((a, q) => a + q.time, 0), C = all.reduce((a, q) => a + q.chances, 0), H = all.reduce((a, q) => a + q.hits, 0);
   t.ok(mid(L.middle) <= 1 && mid(L.corners) >= 2 && mid(L.corners) <= 5 && mid(L.thinking) >= 5 && mid(L.thinking) <= 9 && mid(L.corners) < mid(L.thinking), `${y.name}: strikeouts in the middle of all games: ${mid(L.middle)} for heaters down the middle, ${mid(L.corners)} for anything to the corners, ${mid(L.thinking)} for who thinks (medals ${MEDALS.join(', ')}; the best game had ${max(...L.thinking)})`);
   t.ok(T / N > 3 && T / N < 5.6 && C / H > 0.08 && C / H < 0.5, `${f1(T / N)} s a pitch, ${((100 * C) / H).toFixed(0)}% of the balls in play can be caught`);
@@ -76,8 +77,8 @@ function thinker(hold, spot, change) {
   t.ok(d.runs === RUNS && d.ks.length > 1 && store.data.best.strikeout === d.ks.length, `with keys: ${d.ks.length} strikeouts, ${d.n + 1} batters, ${d.thrown} pitches in ${time.toFixed(0)} s, and it is kept`);
   s.run(1.2); s.tap('Space'); s.run(0.3); t.ok(S_.peek().duel.phase !== 'over' && !S_.peek().duel.thrown, 'Space plays again');
   // On, until enough balls came back to the pitcher.
-  for (let i = 0; T.far.length < 5 && i < 60 * 900; i++) { const e = S_.peek().duel; if (e.phase === 'set') e.runs = 0; T(); s.frame(); if (e.phase === 'wind' && e.t > 0.1) away = max(away, hypot(P.x - x, P.z - z)); }
-  for (const k of [...K, 'Space']) I.set(k, false); t.ok(away < 0.15 && T.far.length >= 5 && T.far.every((v) => v < 0.75), `the pitcher is back at the line for every pitch, and where the ball comes down for ${T.far.length} of them (${f1(max(0, ...T.far))} m off at most)`); s.tap('KeyE'); s.run(0.2); t.ok(!g.act && !S_.peek().duel, 'E ends it');
+  for (let i = 0; T.far.length < 5 && i < 60 * 900; i++) { const e = S_.peek().duel; if (e.phase === 'over') { I.set('Space', false); s.run(1.2); s.tap('Space'); s.run(0.2); continue; } if (e.phase === 'set') e.runs = 0; T(); s.frame(); if (e.phase === 'wind' && e.t > 0.1) away = max(away, hypot(P.x - x, P.z - z)); }
+  for (const k of [...K, 'Space']) I.set(k, false); t.ok(away < 0.15 && T.far.length >= 5 && T.far.every((v) => v <= 1.05), `the pitcher is back at the line for every pitch, and within reach of the ball for ${T.far.length} that came back (${f1(max(0, ...T.far))} m off at most, arms reach 1.05)`); s.tap('KeyE'); s.run(0.2); t.ok(!g.act && !S_.peek().duel, 'E ends it');
 }
 // With a controller: the left stick is the spot, A pitches, RB changes the pitch, X leaves. The mouse moves the spot, and it stays there.
 {

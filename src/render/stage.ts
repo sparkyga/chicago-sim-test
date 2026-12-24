@@ -18,6 +18,10 @@ export class Stage {
   /** Since when nothing can be drawn because the browser has taken the graphics memory back, or 0. Phones do so while another app is in front;
    *  most return it, and three.js then builds everything again. */
   gone = 0;
+  /** Everything stands still (`g.hold`): the sky as well. */
+  still = false;
+  /** Somebody else draws the picture in place of the city: a film camera one looks through. Whoever sets it takes it away again. */
+  instead: ((r: THREE.WebGLRenderer, aspect: number) => void) | null = null;
   private reach = 0;
 
   constructor(host: HTMLElement, private settings: Settings) {
@@ -36,7 +40,7 @@ export class Stage {
     this.sun.shadow.camera.near = 1;
     this.sun.shadow.normalBias = 0.12;
     this.sun.shadow.bias = -0.0002;
-    this.scene.add(this.sun, this.air.hemi, this.air.sky, this.air.drops);
+    this.scene.add(this.sun, this.air.hemi, this.air.sky, this.air.clouds.mesh, this.air.drops);
     addEventListener('resize', () => this.resize());
     this.apply();
   }
@@ -69,11 +73,13 @@ export class Stage {
 
   /** `height` is the eye's height above the ground: shadows reach further from up high. */
   render(dt = 0, height = 2) {
+    if (this.instead) { this.air.apply(this.conditions, this.camera.position, this.still ? 0 : dt, this.still); this.instead(this.renderer, this.camera.aspect); return; }
     const near = this.settings.viewRadius < 400 ? 230 : 340; // phones: sharper, and fewer things to draw twice
     let r = near;
     while (r < near + height * 2.6 && r < 1700) r *= 1.35; // steps, so shadows do not crawl
     if (r !== this.reach) { this.reach = r; this.sun.shadow.camera.far = r; this.sun.shadow.normalBias = 0.12 * Math.min(3, r / 340); }
-    this.air.apply(this.conditions, this.camera.position, dt);
+    this.air.lite = this.settings.viewRadius < 400;
+    this.air.apply(this.conditions, this.camera.position, this.still ? 0 : dt, this.still);
     this.camera.updateMatrixWorld();
     for (const f of this.before) f(this.camera, r);
     this.sun.shadow.autoUpdate = this.sun.intensity > 0.03; // no light, no shadows to draw

@@ -2,7 +2,7 @@
 import { boot, dice, suite } from './boot.mjs';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fit, Jukebox, SONGS } from '../../src/core/music';
-import { dayTags, hint, hourTags, Soundtrack } from '../../src/game/soundtrack';
+import { dayTags, eve, hint, hourTags, Soundtrack } from '../../src/game/soundtrack';
 import { chicago } from '../../src/core/clock';
 
 const t = suite('music'), root = process.env.SIM_ROOT;
@@ -15,7 +15,9 @@ const KNOWN = { where: 'lake park home busy river rail air water', hour: 'dawn d
 const odd = SONGS.flatMap((s) => Object.entries(KNOWN).flatMap(([k, l]) => Object.keys(s[k] ?? {}).filter((n) => !l.split(' ').includes(n)).map((n) => `${s.id}: ${n}`)));
 t.ok(SONGS.length >= 2 && !odd.length && SONGS.every((s) => s.title && s.seconds > 60 && s.seconds < 340), `${SONGS.length} songs with places and hours the game knows${odd.length ? `: ${odd}` : ''}`);
 const files = readdirSync(`${root}/public/music`), size = files.reduce((n, f) => n + statSync(`${root}/public/music/${f}`).size, 0) / 1e6;
-t.ok(SONGS.every((s) => files.includes(`${s.id}.mp3`)) && files.length === SONGS.length && size < 72 && files.every((f) => readFileSync(`${root}/public/music/${f}`).subarray(0, 3).toString() === 'ID3'), `each has its file, none is left over, ${size.toFixed(1)} MB in all`);
+t.ok(SONGS.every((s) => files.includes(`${s.id}.mp3`)) && files.length === SONGS.length && files.every((f) => readFileSync(`${root}/public/music/${f}`).subarray(0, 3).toString() === 'ID3'), 'each has its file, none is left over');
+const most = Math.max(...files.map((f) => statSync(`${root}/public/music/${f}`).size)) / 1e6; // a player loads one song at a time, and a repository all of them
+t.ok(size / files.length < 2.5 && most < 3.6 && size < 72, `${size.toFixed(1)} MB in all, ${(size / files.length).toFixed(2)} a song, ${most.toFixed(1)} the largest`);
 
 // -------------------------------------------------------------- choosing --
 const song = (id, o = {}) => ({ id, title: id, seconds: 180, ...o });
@@ -78,6 +80,11 @@ const few = play(24, roam, { set: { often: 'rare' } }), much = play(6, roam, { s
 t.ok(few.share < day.share - 0.1 && much.share > 0.9, `now and then ${(few.share * 100).toFixed(0)} %, always ${(much.share * 100).toFixed(0)} %`);
 t.ok(play(3, roam, { set: { on: false } }).starts.length === 0, 'off is off');
 t.ok(play(24, roam, { found: ['disc'] }).starts.includes('disc'), 'a record that was found joins in');
+{ // Whoever races for half an hour hears the songs for it in turn, without a wait between them.
+  const f = new Fake(), B = new Jukebox(SONGS, f, () => false, dice(5)), l = []; let quiet = 0, most = 0; B.onStart = (q) => l.push(q.id);
+  for (let i = 0; i < 3600; i++) { f.tick(0.5); B.update(0.5, () => at({ where: { water: 1 }, doing: 'race' })); quiet = B.now ? 0 : quiet + 0.5; most = Math.max(most, quiet); }
+  const own = SONGS.filter((q) => q.doing?.race).length; t.ok(own > 1 && new Set(l).size === own && l.every((q, i) => q !== l[i - 1]) && most < 3, `half an hour of races: ${own} songs take turns, ${l.length} in all, ${most} s between them at most`);
+}
 { // A race begins two minutes into a song and lasts four minutes.
   const r = play(0.5, (h) => at({ where: { water: 1 }, doing: h > 0.12 && h < 0.18 ? 'race' : 'walk' }), { set: { often: 'always' } }), i = r.f.log.findIndex((s) => /^race/.test(s));
   t.ok(i > 0 && /^stop/.test(r.f.log[i - 1]) && r.starts.filter((s) => /^race/.test(s)).length >= 1 && /^stop/.test(r.f.log[r.f.log.findLastIndex((s) => /^race/.test(s)) + 1]), `a race cuts in and its song leaves with it (${r.f.log.join(', ')})`);
@@ -99,8 +106,8 @@ const top = (o) => Object.entries(o.where).sort((a, b) => b[1] - a[1])[0][0], se
 for (const [name, x, z] of [['lake', 2150, 640], ['park', 1400, -400], ['home', -900, -900], ['busy', -520, -3040]]) { await s.go(x, z); s.run(0.5); const q = M.scene(); seen[name] = `${top(q)} ${JSON.stringify(Object.fromEntries(Object.entries(q.where).map(([k, v]) => [k, +v.toFixed(2)])))}`; }
 t.ok(Object.entries(seen).every(([k, v]) => v.startsWith(k)), `places are told apart: ${Object.entries(seen).map(([k, v]) => `${k} -> ${v}`).join('; ')}`);
 s.conditions.rain = 0.5; t.ok(M.scene().sky.rain === 1 && !M.scene().sky.clear, 'rain is rain'); s.conditions.rain = 0;
-G.act = { title: 'Fishing', update() {} }; const fish = M.scene().doing; G.act = { title: 'Shooting hoops', update() {} }; const hoops = M.scene().doing; G.act = { title: 'Boat', music: 'race', update() {} }; const race = M.scene().doing; G.act = null;
-t.ok(fish === 'fish' && hoops === 'game' && race === 'race' && M.scene().doing === 'walk', 'fishing, games and races are noticed');
+G.act = { title: 'Fishing', update() {} }; const fish = M.scene().doing; G.act = { title: 'Derby', game: 'fishderby', update() {} }; const derby = M.scene().doing; G.act = { title: 'Shooting hoops', update() {} }; const hoops = M.scene().doing; G.act = { title: 'Boat', music: 'race', update() {} }; const race = M.scene().doing; G.act = null;
+t.ok(fish === 'fish' && derby === 'fish' && hoops === 'game' && race === 'race' && M.scene().doing === 'walk', 'fishing, games and races are noticed');
 let ducked = 0; f.duck = (n) => { ducked = n; }; G.hud.line('Rosa', 'Hello.'); t.ok(ducked > 1, 'it steps back while somebody speaks');
 M.box.play(SONGS[0].id); s.run(1); f.at = 25; s.run(1);
 t.ok(M.found(SONGS[0].id) && G.pages.get('music').count() === `1 of ${SONGS.length}`, 'a song that was heard is kept');
@@ -112,6 +119,23 @@ t.ok(!M.unlock(SONGS[0].id) && !M.unlock('nothing') && M.unlock(SONGS[1].id) && 
   let on = 'race'; M.ask.push(() => on); const run = M.scene().doing; on = null; t.ok(run === 'race' && M.scene().doing === 'walk', 'a run against the clock counts as a race');
   const sign = M.sign; M.box.play(SONGS[2].id); f.at = 0; M.update(0.1); const early = sign.childElementCount ?? sign.children.length; f.at = 1; M.update(0.1); const shown = sign.children.length; t.ok(!early && shown === 1, 'the title waits for the first sound');
   G.settings.music = false; G.applySettings(); M.update(0.1); const off = !M.box.now; G.settings.music = true; G.applySettings(); t.ok(off, 'switching music off also ends a song that was picked by hand');
+}
+{ // A real race: its song comes with the flight over the start, goes on through a restart and the card at the end, and leaves with the race.
+  const R = G.races, id = 'oval', calm = SONGS.find((q) => !q.doing?.race).id, land = async () => { for (let i = 0; i < 4000 && (!G.settled || !R.on); i++) { s.frame(); await new Promise((r) => setImmediate(r)); } };
+  M.box.play(calm); M.box.chosen = false; s.run(0.2); f.log.length = 0; R.begin(id); await land(); s.run(6, () => M.box.now?.doing?.race);
+  const r = R.on, first = M.box.now, fly = r.state; s.run(30, () => r.state === 'run'); s.run(3); r.again(); s.run(8); const again = r.state, same = M.box.now === first && f.log.filter((q) => q === first?.id).length === 1;
+  s.run(8, () => r.state === 'run'); r.finish(70); s.run(6); const card = r.state === 'over' && M.box.now === first; R.leave(); s.run(2); const gone = !M.box.now && f.log.at(-1) === 'stop 4';
+  t.ok(first?.doing?.race && fly === 'fly' && same && card && gone, `a real race: ${first?.title} comes with the ${fly === 'fly' ? 'flight over the start' : fly}, goes on through a restart (${again}) and the card, and leaves with the race (${f.log.join(', ')})`);
+  for (let i = 0; i < 4000 && !G.settled; i++) { s.frame(); await new Promise((q) => setImmediate(q)); }
+}
+{ // Christmas Eve and New Year's Eve: five clocks that meet at midnight, if nothing is in the way.
+  const M12 = (y, m, d) => +chicago(y, m, d) - 77000, n = Date.UTC(2026, 11, 24, 7), song = 'nearly-midnight', was = M.clock;
+  t.ok(eve(n) === M12(2026, 12, 25) && eve(M12(2026, 12, 25) + 5000) === M12(2027, 1, 1) && eve(M12(2027, 1, 1) + 5000) === M12(2027, 12, 25) && eve(+chicago(2027, 1, 1) + 60000) === M12(2027, 12, 25), 'two nights a year have an appointment');
+  /** From `from` seconds before midnight on, at ten frames a second. Gives what began, and how many seconds before midnight. */
+  const night = (from, day, set = () => {}) => { const end = +chicago(2026, 12, day), log = []; let at = end - from * 1000; M.date = 0; M.clock = () => at; B.recent = []; B.now = null; B.chosen = false; f.s = null; f.over = false; B.wait = 5; B.often = 'always'; const on = B.onStart; B.onStart = (q) => { log.push([q.id, (end - at) / 1000]); on(q); }; set(); for (; at < end + 5000; at += 100) { f.tick(0.1); M.update(0.1); } B.onStart = on; return log; };
+  const B = M.box, a = night(900, 25), late = a.filter(([id, s]) => s < 377 && id !== song), hit = a.find(([id]) => id === song && a.length), b = night(400, 26), c = night(200, 25, () => { B.play('late-train'); }), d = night(400, 25, () => { M.ask.push(() => 'race'); }); M.ask.pop();
+  const e = night(400, 25, () => { G.settings.season = 'summer'; }); G.settings.season = 'live'; M.clock = was; B.stop(M.scene()); B.often = 'often';
+  t.ok(Math.abs(hit?.[1] - 77) < 0.2 && B && !late.length && !b.some(([id, s]) => id === song && Math.abs(s - 77) < 1) && c.every(([id]) => id !== song) && d.every(([id]) => SONGS.find((q) => q.id === id).doing?.race) && !e.some(([id, s]) => id === song && Math.abs(s - 77) < 1), `it begins ${hit?.[1].toFixed(1)} s before midnight on December 24, not a day later, not over a song that was picked, not in a race and not in a summer that is only set (${a.map(([id, s]) => `${id} ${Math.round(s)}`).join(', ')})`);
 }
 const desk = { again() {}, show() {}, close() {}, toggle: () => null, slide: () => null, pick: () => null, line: () => null }; G.pages.get('music').build(desk); G.options.get('music').build(desk);
 G.settings.music = false; G.applySettings(); M.box.stop(M.scene()); s.run(200, null, 0.5); t.ok(!M.box.now, 'no music when it is switched off'); G.settings.music = true; G.applySettings();

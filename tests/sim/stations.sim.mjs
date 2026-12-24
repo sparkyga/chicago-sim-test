@@ -1,6 +1,8 @@
 // The stations of the L: what they draw stays out of the trains, off the half metre along the edge of a platform and off the way in; people walk up and back
 // down again; pedestrians get past the fronts at Diversey and Wellington; the legs of the elevated track still stand there; and a station is
 // built within a frame.
+import { loadPack } from '../../src/world/format';
+import { P as PROP } from '../../src/world/build/props';
 import { boot, suite, work } from './boot.mjs';
 
 const t = suite('stations'), s = await boot({ settings: { life: 0 } }), { player: P, world: W, game: g, input } = s, T = g.trains, C = W.collision, f = (v) => +v.toFixed(2);
@@ -70,14 +72,18 @@ slow.sort((a, b) => b[0] - a[0]);
 t.ok(slow[0][0] < 25, `the slowest station is built in ${slow[0][0].toFixed(1)} ms (${slow[0][1]})`);
 
 // Sidewalks past the two fronts that reach out to the kerb: walkers of the street, sent along both ways. And the legs of the track beside them.
-const L = g.street, LEGS = { diversey: [[31.57, 4.13], [31.69, -6.92], [35.43, 4.2]], wellington: [[-9.99, -0.11], [-26.01, -3.83], [-25.99, -0.03]] }, held = [], gone = [];
+const L = g.street, held = [], gone = [];
 s.settings.life = 1;
-let past = 0;
+let past = 0, legs = 0;
 for (const [id, side] of [['diversey', 8.6], ['wellington', -24.4], ['wellington', -7]]) {
   const st = T.stations.find((k) => k.plan.id === id);
   await s.put(...st.world(side, 34), 0);
   for (let i = 0; i < 800 && !L.ready; i++) { s.frame(); await new Promise((r) => setTimeout(r, 5)); }
-  for (const [x, z] of LEGS[id]) { const [X, Z] = st.world(x, z); if (![...W.chunks.values()].some((c) => c.solids.posts.some((p) => Math.hypot(p.x - X, p.z - Z) < 0.1))) gone.push(`${id} ${x}, ${z}`); }
+  // Every leg that the map has under the tracks, wherever a new map puts it.
+  for (const c of W.chunks.values()) {
+    const { a } = await loadPack(`data/c/${c.i ?? Math.round((c.x0 - W.man.x0) / W.man.chunk)}_${c.j ?? Math.round((c.z0 - W.man.z0) / W.man.chunk)}.bin`), k = W.man.chunk / 65535;
+    for (let i = 0; i < (a.pt?.length ?? 0); i++) { if (a.pt[i] !== PROP.COLUMN) continue; const X = c.x0 + a.px[i] * k, Z = c.z0 + a.py[i] * k, [x, z] = st.local(X, Z); if (Math.abs(x) > 45 || Math.abs(z) > 12) continue; legs++; if (!c.solids.posts.some((p) => Math.hypot(p.x - X, p.z - Z) < 0.1)) gone.push(`${id} ${f(x)}, ${f(z)}`); }
+  }
   const N = L.net, at = (l, u) => { let i = 0, a = 0; for (;;) { const d = Math.hypot(l.x[i + 1] - l.x[i], l.z[i + 1] - l.z[i]) || 1e-6; if (a + d >= u || i + 2 >= l.n) { const k = Math.min(1, (u - a) / d); return st.local(l.x[i] + (l.x[i + 1] - l.x[i]) * k, l.z[i] + (l.z[i + 1] - l.z[i]) * k); } a += d; i++; } };
   for (let w = 0; w < N.walks; w++) {
     const l = N.line(w), [u0] = st.world(side, 0); if (Math.abs(l.x[0] - u0) > 260) continue;
@@ -95,5 +101,5 @@ for (const [id, side] of [['diversey', 8.6], ['wellington', -24.4], ['wellington
   }
 }
 t.ok(past === 6 && !held.length, `${past} pedestrians get past the fronts at Diversey and Wellington${held.length ? `; not ${held.slice(0, 5).join('; ')}` : ''}`);
-t.ok(!gone.length, `the legs of the elevated track beside them stand${gone.length ? `; not ${gone.join('; ')}` : ''}`);
+t.ok(legs > 60 && !gone.length, `${legs} legs of the elevated track beside them stand${gone.length ? `; not ${gone.join('; ')}` : ''}`);
 t.done();

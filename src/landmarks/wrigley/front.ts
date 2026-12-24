@@ -1,65 +1,72 @@
 import * as THREE from 'three';
-import { DISPLAY, M } from '../../game/art';
+import { M } from '../../game/art';
 import { decalMaterial } from '../../render/materials';
 import { C } from '../../world/classes';
 import { Bay } from './bay';
 import { face } from './faces';
 import { Kit, PAINT, Signs, UP, readK, shade } from './kit';
 import { GALLERY_Y, S_WALL, at, out, type P2 } from './plan';
-import { MARQUEE_K, TERRACE_BAYS } from './ring';
+import { MARQUEE_K, SLANTS, TERRACE_BAYS, lower } from './street';
 import { bayWidth } from './seats';
 
 /** The red marquee over the main gate and the building at the Gallagher Way gate. */
 
-/** Outline of the marquee, metres from the middle of its foot, right half from the bottom up. */
-const HALF: P2[] = (() => { const r: P2[] = [[4.85, 0], [4.85, 3.2]]; for (let i = 1; i <= 5; i++) { const a = (i / 5) * Math.PI / 2; r.push([4.85 - 0.75 * Math.sin(a), 3.2 + 0.75 * (1 - Math.cos(a))]); } r.push([4.1, 5]); for (let i = 1; i <= 6; i++) { const a = (i / 6) * Math.PI / 2; r.push([4.1 - 0.95 * (1 - Math.cos(a)), 5 + 0.95 * Math.sin(a)]); } return r; })();
-const OUTLINE: P2[] = [...HALF, ...[...HALF].reverse().map(([x, y]): P2 => [-x, y])];
-const FOOT = 11.95, OUT0 = S_WALL + 0.25, OUT1 = S_WALL + 1.55;
+/** Outline of the marquee, metres from the middle of its foot, right half from the bottom up: a wide box, two steps, and an arch that swings up from small shoulders. */
+const HALF: P2[] = [[5.3, 0], [5.3, 3.98], [4.97, 3.98], [4.97, 4.55], [4.78, 4.72], [4.78, 5.02], [4.56, 5.02], [4.56, 6.02], [4.42, 6.02], ...Array.from({ length: 9 }, (_, i): P2 => { const x = 4.3 * (1 - i / 8); return [x, 5.88 + 0.92 * Math.cos((x / 4.3) * Math.PI / 2) ** 2]; })];
+const OUTLINE: P2[] = [...HALF, ...HALF.slice(0, -1).reverse().map(([x, y]): P2 => [-x, y])];
+const FOOT = 13.92, OUT0 = S_WALL + 0.78, OUT1 = S_WALL + 1.36, TOP = 6.8, PX = 90;
 
-export function marquee(): { K: Kit; extra: THREE.Object3D[] } {
-  const K = new Kit(), D = K.draw, k = MARQUEE_K, R = readK(k, true), [nx, nz] = out(k), P = (x: number, y: number, s: number) => { const p = K.p(k, s, FOOT + y); return [p[0] + R[0] * x, p[1], p[2] + R[2] * x]; }, red = 0xb3232a;
-  for (let i = 0; i < OUTLINE.length; i++) { const a = OUTLINE[i], b = OUTLINE[(i + 1) % OUTLINE.length]; D.quad(P(a[0], a[1], OUT1), P(a[0], a[1], OUT0), P(b[0], b[1], OUT0), P(b[0], b[1], OUT1), red); }
-  const mid = P(0, 2.5, OUT0); for (let i = 0; i < OUTLINE.length; i++) { const a = OUTLINE[i], b = OUTLINE[(i + 1) % OUTLINE.length]; D.quad(mid, P(b[0], b[1], OUT0), P(a[0], a[1], OUT0), P(a[0], a[1], OUT0), shade(red, 0.6)); }
-  for (const x of [-3.6, 3.6]) for (const y of [0.5, 4.4]) K.bar(P(x, y, OUT0 + 0.1), P(x, y, S_WALL - 0.1), 0.16, PAINT.steel);
-  K.block([[-4.85, OUT0], [4.85, OUT0], [4.85, OUT1], [-4.85, OUT1]].map(([x, s]): [number, number] => { const p = P(x, 0, s); return [p[0], p[2]]; }), FOOT, FOOT + 5.95);
-  // Lamps along the foot.
-  for (let i = 0; i < 13; i++) { const x = -4.5 + i * 0.75; D.quad(P(x - 0.09, -0.01, OUT1 - 0.55), P(x + 0.09, -0.01, OUT1 - 0.55), P(x + 0.09, -0.01, OUT1 - 0.73), P(x - 0.09, -0.01, OUT1 - 0.73), 0xffe2b0, M.LAMP, true); }
-  // Front, drawn once on a sheet of its own.
-  const w = 970, h = 595, e = document.createElement('canvas'); e.width = w; e.height = h;
-  const c = e.getContext('2d')!, X = (x: number) => w / 2 + x * 100, Y = (y: number) => h - y * 100, path = (in_: number) => { c.beginPath(); OUTLINE.forEach(([x, y], i) => { const q: P2 = [X(x - Math.sign(x) * in_), Y(Math.min(5.95 - in_, Math.max(in_, y)))]; if (i) c.lineTo(...q); else c.moveTo(...q); }); c.closePath(); };
-  c.fillStyle = '#bb252c'; c.fillRect(0, 0, w, h);
-  c.lineJoin = 'round'; c.strokeStyle = '#f7f1e4'; c.lineWidth = 8; path(0.14); c.stroke(); c.lineWidth = 3; path(0.27); c.stroke();
-  const line = (s: string, y: number, px: number, max: number, weight = 800) => { c.fillStyle = '#fbf6ea'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `${weight} ${px}px ${DISPLAY}`; const l = c.measureText(s).width; c.save(); c.translate(w / 2, Y(y)); c.scale(Math.min(1.35, max / l), 1); c.fillText(s, 0, px * 0.04); c.restore(); };
-  line('WRIGLEY FIELD', 4.82, 150, 690); line('HOME OF', 3.72, 66, 260, 700); line('CHICAGO CUBS', 2.5, 178, 880);
-  c.fillStyle = '#16120e'; c.fillRect(X(-4.45), Y(1.42), 890, 104);
-  const map = new THREE.CanvasTexture(e); map.anisotropy = 4;
-  const shape = new THREE.Shape(OUTLINE.map(([x, y]) => new THREE.Vector2(x, y))), g = new THREE.ShapeGeometry(shape), uv = g.getAttribute('uv') as THREE.BufferAttribute, p = g.getAttribute('position');
-  for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 + (p.getX(i) * 100) / w, (p.getY(i) * 100) / h);
-  const mat = decalMaterial(map, 0.95); mat.userData.own = true;
-  const front = new THREE.Mesh(g, mat), strip = face('strip', 8.8, 0.88, 1.6), box = new THREE.Group(), o = P(0, 0, OUT1);
-  strip.position.set(0, 0.9, 0.04); box.add(front, strip); box.position.set(o[0], o[1], o[2]); box.rotation.y = Math.atan2(nx, nz);
-  return { K, extra: [box] };
+/** The red board over the main gate. By day white letters, at night outlined in neon; the letter board below them changes. */
+export function marquee(): { K: Kit; extra: THREE.Object3D[]; night: (on: boolean) => void } {
+  const K = new Kit(), D = K.draw, k = MARQUEE_K, R = readK(k, true), [nx, nz] = out(k), P = (x: number, y: number, s: number) => { const p = K.p(k, s, FOOT + y); return [p[0] + R[0] * x, p[1], p[2] + R[2] * x]; }, edge = 0xcfc9bc, n = OUTLINE.length;
+  for (let i = 0; i < n; i++) { const a = OUTLINE[i], b = OUTLINE[(i + 1) % n]; D.quad(P(a[0], a[1], OUT1), P(a[0], a[1], OUT0), P(b[0], b[1], OUT0), P(b[0], b[1], OUT1), edge); }
+  const mid = P(0, 2.5, OUT0); for (let i = 0; i < n; i++) { const a = OUTLINE[i], b = OUTLINE[(i + 1) % n]; D.quad(mid, P(b[0], b[1], OUT0), P(a[0], a[1], OUT0), P(a[0], a[1], OUT0), 0x8b8b80); }
+  // Steel behind it: a post at each end with rungs out to the column of the wall, and arms back to the beam.
+  for (const s of [1, -1]) { K.bar(P(s * 5.12, 0.2, OUT0 - 0.12), P(s * 5.12, 5.3, OUT0 - 0.12), 0.16, PAINT.steel); for (let i = 0; i < 8; i++) K.bar(P(s * 4.7, 0.6 + i * 0.66, OUT0 - 0.24), P(s * 5.95, 0.6 + i * 0.66, OUT0 - 0.24), 0.11, PAINT.steel, 0, 3); for (const y of [0.5, 2.3, 4.6]) K.bar(P(s * 4.6, y, OUT0 + 0.02), P(s * 4.6, y, S_WALL + 0.2), 0.13, PAINT.steel); }
+  K.block([[-5.3, OUT0], [5.3, OUT0], [5.3, OUT1], [-5.3, OUT1]].map(([x, s]): [number, number] => { const p = P(x, 0, s); return [p[0], p[2]]; }), FOOT, FOOT + 6);
+  for (const x of [-3.9, -1.3, 1.3, 3.9]) { const y = -0.14; K.bar(P(x, 0, OUT0 + 0.12), P(x, y - 0.12, OUT0 + 0.12), 0.07, PAINT.steel); D.quad(P(x - 0.2, y, OUT0 - 0.02), P(x + 0.2, y, OUT0 - 0.02), P(x + 0.2, y - 0.22, OUT0 + 0.24), P(x - 0.2, y - 0.22, OUT0 + 0.24), 0xffe2b0, M.LAMP, true); } // small floodlights on the wall below
+  // Slanted poles left and right; their flags fly with the others on the roof.
+  for (const { foot: f, top: t } of SLANTS) { const a = K.w(f[0], f[2], f[1]), b = K.w(t[0], t[2], t[1]); K.bar(a, b, 0.09, 0xe6e2d6); D.box(a[0], a[1] - 0.05, a[2], 0.3, 0.42, 0.3, PAINT.steel); D.ball(b[0], b[1] + 0.05, b[2], 0.1, 0.1, 0.1, 6, PAINT.brass); }
+  // Front, drawn on a sheet of its own; the neon on a second one that shows after dark.
+  const w = Math.round(10.6 * PX), h = Math.round(TOP * PX), X = (x: number) => w / 2 + x * PX, Y = (y: number) => h - y * PX;
+  const sheet = (draw: (c: CanvasRenderingContext2D) => void, lit: number) => {
+    const e = document.createElement('canvas'); e.width = w; e.height = h; draw(e.getContext('2d')!);
+    const map = new THREE.CanvasTexture(e); map.anisotropy = 4;
+    const g = new THREE.ShapeGeometry(new THREE.Shape(OUTLINE.map(([x, y]) => new THREE.Vector2(x, y)))), uv = g.getAttribute('uv') as THREE.BufferAttribute, p = g.getAttribute('position');
+    for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 + (p.getX(i) * PX) / w, (p.getY(i) * PX) / h);
+    const mat = decalMaterial(map, lit); mat.userData.own = true; return new THREE.Mesh(g, mat);
+  };
+  // Letters stand one by one on an arch: `bend` is how much lower its ends are than its middle.
+  const line = (c: CanvasRenderingContext2D, t: string, y: number, px: number, width: number, bend: number, pen: (q: string) => void) => {
+    c.font = `800 ${px}px Overpass, Arial, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    const l = [...t].map((q) => (q === ' ' ? px * 0.42 : c.measureText(q).width + px * 0.07)), f = width / l.reduce((a, b) => a + b, 0); let x = -width / 2;
+    [...t].forEach((q, i) => { const m = x + (l[i] * f) / 2, e = m / (width / 2); x += l[i] * f; c.save(); c.translate(w / 2 + m, Y(y) + bend * (1 - Math.cos(e * Math.PI / 2) ** 2)); c.rotate(Math.atan((bend * Math.sin(e * Math.PI) * Math.PI) / width)); c.scale(f, 1); pen(q); c.restore(); });
+  };
+  const words = (c: CanvasRenderingContext2D, pen: (px: number) => (q: string) => void) => { line(c, 'WRIGLEY FIELD', 5.72, 100, 745, 76, pen(100)); line(c, 'HOME OF', 4.83, 56, 335, 0, pen(56)); line(c, 'CHICAGO CUBS', 3.76, 97, 750, 0, pen(97)); };
+  // White lines along the shoulders, with a curl on each step like a fiddlehead.
+  const trim = (c: CanvasRenderingContext2D, color: string, lw: number) => {
+    c.strokeStyle = color; c.lineWidth = lw; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); for (let i = 0; i <= 32; i++) { const x = -4.3 + (8.6 * i) / 32, q: P2 = [X(x), Y(5.76 + 0.92 * Math.cos((x / 4.3) * Math.PI / 2) ** 2)]; if (i) c.lineTo(...q); else c.moveTo(...q); } c.stroke();
+    for (const s of [1, -1]) { c.beginPath(); c.moveTo(X(s * 4.3), Y(5.76)); c.lineTo(X(s * 4.3), Y(4.28)); c.moveTo(X(s * 4.43), Y(4.28)); c.lineTo(X(s * 4.43), Y(4.98)); c.moveTo(X(s * 4.62), Y(4.28)); c.lineTo(X(s * 4.62), Y(4.42)); c.stroke(); for (const [cx, cy] of [[4.56, 4.95], [4.75, 4.44]]) { c.beginPath(); c.arc(X(s * cx), Y(cy), 11, 0, 7); c.stroke(); } for (const y of [4.18, 4.02, 3.86]) { c.beginPath(); c.moveTo(X(s * (4.43 + (4.18 - y) * 0.5)), Y(y - 0.1)); c.lineTo(X(s * 5.2), Y(y - 0.1)); c.stroke(); } }
+    for (const y of [1.45, 1.3]) { c.beginPath(); c.moveTo(X(-5.2), Y(y)); c.lineTo(X(5.2), Y(y)); c.stroke(); }
+  };
+  const day = sheet((c) => {
+    c.fillStyle = '#d63a30'; c.fillRect(0, 0, w, h); c.fillStyle = '#cc332c'; c.fillRect(0, Y(4.05), w, h); c.fillStyle = '#dc4135'; c.fillRect(0, Y(1.2), w, h);
+    c.fillStyle = 'rgba(120,16,18,.35)'; for (const y of [5.25, 4.5]) c.fillRect(0, Y(y), w, 2); for (let x = 1; x < 6; x++) c.fillRect((w * x) / 6, 0, 2, Y(3.4)); // seams of the sheet metal
+    trim(c, '#f6e9df', 4); c.fillStyle = '#14110f'; c.fillRect(X(-4.55), Y(3.18), 9.1 * PX, 1.56 * PX);
+    words(c, (px) => (q) => { c.fillStyle = '#7f1719'; c.fillText(q, 3, px * 0.05 + 4); c.fillStyle = '#fbf4e8'; c.fillText(q, 0, px * 0.05); c.strokeStyle = '#e3a79c'; c.lineWidth = px * 0.035; c.strokeText(q, 0, px * 0.05); });
+  }, 0.3);
+  const neon = sheet((c) => { trim(c, '#ff7a55', 7); words(c, (px) => (q) => { c.fillStyle = '#ffb596'; c.fillText(q, 0, px * 0.05); c.strokeStyle = '#ff4a26'; c.lineWidth = px * 0.075; c.strokeText(q, 0, px * 0.05); }); }, 1.5);
+  const strip = face('strip', 9.05, 1.51, 1.5), box = new THREE.Group(), o = P(0, 0, OUT1);
+  strip.position.set(0, 2.4, 0.03); neon.position.z = 0.025; neon.visible = false; box.add(day, neon, strip); box.position.set(o[0], o[1], o[2]); box.rotation.y = Math.atan2(nx, nz);
+  return { K, extra: [box], night: (on) => { neon.visible = on; } };
 }
 
 /** Two storeys in front of the stands at the Gallagher Way gate, with a terrace on top that belongs to the gallery. */
 export function annex(signs: Signs): Kit {
-  const K = new Kit(), D = K.draw, cream = shade(PAINT.cream, 0.97), lo = 7.6, Y0 = 11.45, T = GALLERY_Y, P1 = 17.1, onWall = (z: number): P2 => { let a = 8, b = 18; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (at(m, S_WALL)[1] < z) a = m; else b = m; } return [at(a, S_WALL)[0] + 0.05, z]; }, W: P2[] = [onWall(-3151.4), [-556.95, -3151.6], [-557.18, -3138.2], [-557.32, -3129.3], [-556.6, -3116.2], onWall(-3116.25)], kinds = ['side', 'wall', 'gate', 'wall', 'side'];
-  for (let i = 0; i < 5; i++) {
-    const B = Bay.world(K, W[i], W[i + 1]), w = B.w, m = w / 2, gate = kinds[i] === 'gate', hw = 3.6, n = kinds[i] === 'side' ? 1 : 2, g = 8.2;
-    if (gate) { B.wall(0, w, lo, Y0, -0.35, 0, PAINT.brick, M.BRICK, [[m - hw, m + hw, lo, 11.2]]); B.solid(0, m - hw, 7, P1, -0.35, 0.1).solid(m + hw, w, 7, P1, -0.35, 0.1).solid(m - hw, m + hw, 11.2, P1, -0.35, 0); } else {
-      const cells: [number, number, number, number][] = Array.from({ length: n }, (_, j) => { const c = (w * (j + 0.5)) / n, h = Math.min(2, w / n / 2 - 0.7); return [c - h, c + h, g + 0.9, g + 2.75]; });
-      B.skin(0, w, lo, Y0, 0, 0.2, PAINT.brick, M.BRICK, cells); for (const [a, b, y0, y1] of cells) { B.rect(a, b, y0, y1, -0.18, 0x2a3a3c, M.GLASS); for (let j = 0; j <= 4; j++) B.strip(a + ((b - a) * j) / 4, y0, a + ((b - a) * j) / 4, y1, -0.15, 0.07, PAINT.steel); B.strip(a, y0 + 1.2, b, y0 + 1.2, -0.145, 0.07, PAINT.steel); B.box(a - 0.1, b + 0.1, y0 - 0.15, y0, 0, 0.12, cream, M.CONCRETE); }
-      B.solid(0, w, 7, P1, -0.35, 0.1);
-    }
-    for (const [u0, u1] of [[i ? -0.012 : 0, 0.5], [w - 0.5, i < 4 ? w + 0.012 : w]]) B.box(u0, u1, lo, T, 0, 0.18, cream, M.CONCRETE, 'kbt'); // the two halves overlap at the corners
-    // Canopy, windows with grilles, parapet.
-    { const d = 1.2, bend = 0.045, a = i === 1 || i === 4 ? -d : i === 3 ? -bend : 0, b = i === 0 || i === 3 ? w + d : i === 2 ? w + bend : w; // round the corners, and across the slight bend beside the gate
-       D.quad(B.p(a, Y0 + 0.12, d), B.p(b, Y0 + 0.12, d), B.p(w, 12.2, 0), B.p(0, 12.2, 0), PAINT.tile, M.SHINGLE); B.rect(a, b, Y0 - 0.03, Y0 + 0.12, d, PAINT.steel); D.quad(B.p(0, Y0 - 0.03, 0), B.p(w, Y0 - 0.03, 0), B.p(b, Y0 - 0.03, d), B.p(a, Y0 - 0.03, d), cream, M.BOARDS); }
-    const nn = Math.max(1, Math.round(w / 4.6)), holes: [number, number, number, number][] = Array.from({ length: nn }, (_, j) => { const c = (w * (j + 0.5)) / nn, h = w / nn / 2 - 0.65; return [c - h, c + h, 12.7, 15.3]; });
-    B.rect(0, w, Y0, 12.2, 0, cream, M.CONCRETE).skin(0, w, 12.2, T - 0.3, 0, 0.3, cream, M.CONCRETE, holes); for (const [a, b, y0, y1] of holes) { B.rect(a, b, y0, y1, -0.28, 0x273636, M.GLASS).sunburst(a, b, y0, y1, 0.03, PAINT.grille); }
-    B.box(-0.02, w + 0.02, T - 0.3, T + 0.05, 0, 0.26, cream, M.CONCRETE).wall(0, w, T + 0.05, P1, -0.24, 0, cream, M.CONCRETE).box(-0.05, w + 0.05, P1, P1 + 0.1, -0.3, 0.06, PAINT.steel, 0, '').back(0, w, T, T + 0.05, -0.24, cream);
-    if (gate) { const wide = 7; B.box(m - wide / 2 - 0.1, m + wide / 2 + 0.1, T + 0.12, T + 1.32, 0.06, 0.2, PAINT.steel, 0, ''); signs.put(signs.text('GALLAGHER WAY', wide / 1.02, '#f4efe0', '#234a39', 100, { edge: '#5d8c75' }), B.p(m, T + 0.72, 0.23), B.right, UP, wide, 1.02, true); for (const u of [m - 2.2, m, m + 2.2]) B.level(u - 0.2, u + 0.2, 0.4, 0.8, Y0 - 0.05, 0xfff2d8, M.LAMP, true); }
-  }
+  const K = new Kit(), D = K.draw, lo = 7.6, T = GALLERY_Y, onWall = (z: number): P2 => { let a = 8, b = 18; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (at(m, S_WALL)[1] < z) a = m; else b = m; } return [at(a, S_WALL)[0] + 0.05, z]; }, W: P2[] = [onWall(-3151.4), [-556.95, -3151.6], [-557.18, -3138.2], [-557.32, -3129.3], [-556.6, -3116.2], onWall(-3116.25)];
+  // The same bays as in the wall behind it, two on each side of the gate and one at each end.
+  const half = (a: P2, b: P2): P2 => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], line = [W[0], W[1], half(W[1], W[2]), W[2], W[3], half(W[3], W[4]), W[4], W[5]].map(([x, z]): P2 => [x - K.x, z - K.z]);
+  for (let i = 0; i + 1 < line.length; i++) { const B = Bay.chain(K, line, i), gate = i === 3; lower(B, B, signs, { kind: gate ? 'gate' : 'wall', g: 8.42, i: i + (i > 3 ? 1 : 0), deep: gate, ends: i === 2 ? 'r' : i === 4 ? 'l' : '' }); if (gate) { const wide = 6.4; B.box(B.w / 2 - wide / 2 - 0.08, B.w / 2 + wide / 2 + 0.08, 16.6, 17.62, 0.02, 0.14, PAINT.steel, 0, ''); signs.put(signs.text('GALLAGHER WAY', wide / 0.94, '#f4f1e6', '#2f5b45', 96, { weight: 800 }), B.p(B.w / 2, 17.11, 0.16), B.right, UP, wide, 0.94, true); for (const u of [0.28, 0.72]) B.level(B.w * u - 0.2, B.w * u + 0.2, 0.4, 0.8, 11.34, 0xfff2d8, M.LAMP, true); } }
   // Passage: both walls and the ceiling. The floor is the pavement of the plaza.
   const wall = shade(PAINT.cream, 0.85);
   for (const [z, s] of [[-3140.7, 1], [-3127.8, -1]] as const) { const a: P2 = [-556.9, z], b: P2 = [-548.9, z], B = s > 0 ? Bay.world(K, a, b) : Bay.world(K, b, a); B.rect(0, B.w, lo, 11.3, 0, wall, M.BRICK).solid(0, B.w, 7, 11.4, -0.3, 0); }

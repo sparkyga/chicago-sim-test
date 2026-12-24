@@ -1,4 +1,30 @@
-# Animals: handover 2 (branch `claude/v2-animals`)
+# Animals: handover 3 (branch `claude/v2-animals`)
+
+State: **finished**. Everything but the last commits to this folder is in the common branch; nothing is half done, nothing is left as a patch. The whole story with numbers is in `animals.md`, how to add an animal in `docs/building.md`.
+
+## Done and tested
+- All animals on real bones, dogs on a leash, the goat ridden and free, birds that flutter up by themselves, squirrels that keep off the road.
+- Last state (`a14ac970`): `tsc`, data tests, headless `animals`, `dogs`, `gaits`, `zoo`, `zoo-walls`, `rides`, `steps`, `figure`, `kit`, browser `animals`, `hunt`, `ride` (all but a bike in the lake, which fails on the common branch too). The full headless set ran one merge earlier. After that commit only this file changed.
+
+## Open, most important first
+1. Never tried on a real phone, only in the phone suites. City animals cost about three times what they did in version 1; on a phone at most 8 bodies a frame are posed beyond the closest ones (`due` in `animals.ts`).
+2. Zoo triangles come to 119,193 of 120,000 at the worst spot. The guests make the peaks, not the animals.
+3. A leaf of skin at the shoulder for about a second when hoofed animals get up; flat haunches on lying cattle and horses; nobody sleeps on its side.
+4. The factors of the step rate curves in `gaits` are from memory (Heglund and Taylor 1988, table 2). Only the powers were looked up.
+
+## Decisions worth knowing
+- Feet decide, the body follows (`steps.ts`, `quad.ts`). Whoever writes behavior says where the animal is, what it does and what it looks at, nothing about legs.
+- People with a dog have `Person.led`, not a pose: a pose takes them out of the walking engine. Nobody with `led` goes on an errand.
+
+## Traps
+- One seed proves little: `SEED=n node tests/sim/run.mjs dogs`. The streets differ from run to run even with the same seed.
+- People close to the player are solid, so "in a wall" can mean "under a passer-by".
+- After a big merge restart the game server, or it may serve old modules.
+- Judge movement in strips (`tests/tools/creatures.mjs`), not by the suites alone.
+
+---
+
+# Out of date: handover 2, from the first session
 
 State: the new engine drives all city animals and all 27 zoo kinds, in the game. `tsc` passes. **Not finished**: dogs, Biscuit, cat, raccoon and both goats are still V1, there is no suite for gaits yet, and no browser suite has been run. Judge everything below again by strips; I looked at most strips only on large, scaled-down pages.
 

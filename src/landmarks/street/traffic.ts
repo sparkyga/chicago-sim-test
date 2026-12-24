@@ -1,7 +1,7 @@
 import type { World } from '../../world/world';
 import { AXLES } from '../../render/bodies';
 import { CARS } from '../../world/palette';
-import { AHEAD, BIKE, DRIVE, FAST, FREE, LEFT, MAIN, MERGE, MINOR, RAMP, RIGHT, SIDE, SIGNAL, STOP, THROUGH, TURN_L, at, light, pace, piece, type BusStop, type Net, type Path } from './net';
+import { AHEAD, BIKE, DRIVE, FAST, LEFT, MAIN, MERGE, MINOR, RAMP, RIGHT, SIDE, SIGNAL, STOP, THROUGH, TURN_L, at, light, pace, piece, type BusStop, type Net, type Path } from './net';
 
 export const SEDAN = 0, SUV = 1, VAN = 2, TAXI = 3, BUS = 4, CYCLE = 5;
 /** Length, half width and axles of a vehicle. */
@@ -90,7 +90,7 @@ const LURE = [3, 0.35, 1, 0.6, 0.25, 0.09];
 /** 0 outside, 1 between the second and the third place, eased in between. */
 const bump = (S: ArrayLike<number>, s: number) => { const t = Math.max(0, Math.min(1, s < S[1] ? (s - S[0]) / (S[1] - S[0] || 1) : (S[3] - s) / (S[3] - S[2] || 1))); return t * t * (3 - 2 * t); };
 
-interface Conflict { a0: number; a1: number; b0: number; b1: number }
+interface Conflict { a0: number; a1: number; b0: number; b1: number; /** Two lanes side by side that come closer together on the way. */ tight: boolean }
 
 /** Cars, buses and bicycles around one point. They follow lanes, keep their distance, obey lights and stop signs and
  *  give way at junctions. Every junction gives leave to cross; whoever got it later waits short of the paths of
@@ -147,10 +147,11 @@ export class Traffic {
         }
         if (s >= P.len) break;
       }
-      c = min < touch ? { a0, a1, b0, b1 } : null;
+      const d0 = Math.hypot(P.x[0] - Q.x[0], P.z[0] - Q.z[0]);
+      c = min < touch ? { a0, a1, b0, b1, tight: d0 < 6 && min < d0 - 0.45 } : null;
       this.clashes.set(id, c);
     }
-    return c && m > k ? { a0: c.b0, a1: c.b1, b0: c.a0, b1: c.a1 } : c;
+    return c && m > k ? { a0: c.b0, a1: c.b1, b0: c.a0, b1: c.a1, tight: c.tight } : c;
   }
 
   /** How far two movements from the same way run together before they part; far below 0 if they start in different lanes. */
@@ -179,6 +180,25 @@ export class Traffic {
 
   /** Distance from the middle of a car to the start of the junction ahead. */
   private ahead(c: Car) { return c.crossing ? c.curve!.len - c.s + c.path.len : c.path.len - c.s; }
+
+  private backs = new Map<number, number>();
+  /** Metres that cars wait farther from the junction than the line says, because a bus that comes into the other half of their street needs the room. */
+  private setback(track: number) {
+    let b = this.backs.get(track);
+    if (b !== undefined) return b;
+    const N = this.net, P = N.path(track), J = N.joint(N.way[track]), back = N.way[track] ^ 1, near: [number, number][] = [];
+    if (J !== 65535 && N.first(back) >= 0) for (let m = 0; m < N.moves; m++) if (N.way[N.out[m]] === back && N.same[m] && N.turn[m] === AHEAD && N.sort[N.start[m]] !== BIKE) {
+      for (const [Q, s0, s1] of [[N.curve(m), Math.max(0, N.curve(m).len - 12), N.curve(m).len], [N.path(N.out[m]), 0, 8]] as [Path, number, number][]) for (let s = s0; s <= s1; s += 1) near.push([...at(Q, s, this.p)]); // buses go straight on
+    }
+    for (b = 0; b < 4; b += 0.5) {
+      let free = true;
+      for (let s = 0; s < 5 && free; s += 1) { const [x, z] = at(P, P.len - b - s, this.p); free = near.every(([u, v]) => Math.hypot(u - x, v - z) > 2.6); }
+      if (free) break;
+    }
+    if (b >= 4) b = 0; // no use: the street is as narrow as that all along
+    this.backs.set(track, b);
+    return b;
+  }
 
   /** Is there room for the car on the far side? */
   private room(c: Car, J: number) {
@@ -231,6 +251,7 @@ export class Traffic {
       const theirs = this.right(k);
       if (theirs < 0) continue;
       if (theirs > mine) {
+        if (c.waited > 35) continue; // after a whole round of the lights somebody lets them go: whoever has no leave yet can still stop
         const far = z.a1 + c.len / 2 + D, need = c.v > 6 ? far / c.v : (-c.v + Math.sqrt(c.v * c.v + 2 * 1.7 * far)) / 1.7, come = (z.b0 - o.len / 2 - at) / Math.max(3.5, o.v);
         if (come < need + (c.waited > 20 ? 0.5 : 1.3) && !(o.v < 0.3 && o.still > 2)) return false;
       } else if (theirs === mine && !mine && o.waited > 0.3 && o.since < c.since) return false;
@@ -260,7 +281,7 @@ export class Traffic {
   }
 
   // What the car being looked at may do: least acceleration so far, free distance ahead of its bumper and the speed of what is there, speed, wanted speed.
-  private least = 0; private free = 0; private lead = 0; private v = 0; private v0 = 0;
+  private least = 0; private free = 0; private lead = 0; private sharp = false; private v = 0; private v0 = 0;
   private behind(gap: number, u: number, s0 = GAP) { const q = follow(this.v, this.v0, gap, u, s0); if (gap >= -0.8 && q < this.least) this.least = q; if (gap < -0.8) this.least = Math.min(Math.max(q, -5), this.least); else if (gap < this.free) { this.free = gap; this.lead = u; } } // someone beside us who drifts into this lane: fall back
 
   /** Acceleration a car wants. Also sets `free`. */
@@ -276,7 +297,7 @@ export class Traffic {
     if (c.aside) v0 = Math.min(v0, Math.sqrt(25 + 3.4 * Math.max(0, c.swing[0] - c.s)));
     if (c.kind === CYCLE) v0 = Math.min(v0, 5.6 * c.zeal); else if (c.kind === BUS) v0 = Math.min(v0 * 0.88, 11.5);
     this.v0 = Math.max(0.6, v0);
-    this.free = 1e9; this.lead = 0;
+    this.free = 1e9; this.lead = 0; this.sharp = false;
     this.least = A * (1 - (v / this.v0) ** 4);
     const look = (v * v) / 6 + 18;
 
@@ -316,6 +337,10 @@ export class Traffic {
         if (same && inside && near + there > 0 && (k === m || there - o.len / 2 < this.together(m, k))) this.behind(near + there - (c.len + o.len) / 2, o.v);
         else if (k !== m && merge && same && N.way[N.out[k]] !== N.way[out]) this.abreast(c, m, -near, o, k, there);
         else if (k !== m && (merge || (same && (inside || o.leave) && N.way[N.out[k]] === N.way[out]))) this.zip(c, m, -near, o, k, !!inside, there, line.len);
+        else if (k !== m && inside && !same && N.out[k] === out) { // from another street into the lane we want, and already where the two paths are one: it is ahead of us now
+          const z = this.clash(m, k), d = near + line.len - (N.curve(k).len - there);
+          if (z && d > 0 && there + o.len / 2 > z.b0 + (o.v > 2.5 ? -5 : 0.5)) this.behind(d - (c.len + o.len) / 2, o.v);
+        }
       }
       if (near + line.len < look + 9) {
         const w = N.way[out], base = near + line.len - N.path(out).r[0];
@@ -328,13 +353,13 @@ export class Traffic {
 
     // The junction ahead: ask for leave in time, give it back when the light changes, else stop at the line.
     if (J !== 65535) {
-      const D = this.ahead(c), stop = D - c.len / 2, ctl = N.ctrl[c.track];
+      const D = this.ahead(c), stop = D - c.len / 2 - (c.kind === CYCLE ? 0 : this.setback(c.track)), ctl = N.ctrl[c.track];
       if (v < 0.35 && stop < 2.6) { if (!c.waited) c.since = this.time; c.waited += dt; } else if (v > 1.2) c.waited = 0;
       if (c.leave && ctl === SIGNAL && stop > 0 && !c.slip) {
         const col = light(this.time, N.sign[c.track]);
         if ((col === 1 && stop > (v * v) / 6.4 + 0.5 && !(N.turn[c.move] === LEFT && stop < 2.4)) || (col === 2 && stop > (v * v) / 16)) c.leave = false;
       }
-      if (c.leave && c.bar < stop - 1 && v < 1) c.leave = false; // not going anywhere
+      if (c.leave && ((c.bar < stop - 1 && v < 1) || (c.still > 6 && stop > -0.4))) c.leave = false; // not going anywhere: others need not wait for it
       if (!c.leave && first && !(c.errand && c.errand.state < 2) && c.bar > stop - 1 && stop < (ctl === MERGE ? 5 * Math.max(4, v) : (v * v) / 3.6 + 9) && this.ask(c, J, stop)) { c.leave = true; c.rank = this.order++; }
       if (!c.leave) this.behind(stop - 0.05, 0, 0.3); else if (stop < look && ctl !== MERGE) this.wait(c, c.move, -D, c.rank, J);
     }
@@ -351,6 +376,7 @@ export class Traffic {
       if (g > 1e8) continue;
       const u = Math.max(0, o.vx * c.hx + o.vz * c.hz), room = 4.6 + 0.3 * c.len;
       this.behind(g - 0.6, u, o.gap ? o.gap + 0.3 * c.len : 1);
+      if (g - 0.6 <= this.free) this.sharp = true; // for somebody on foot no brake is too hard
       if (o.you && g < bar) bar = g;
       if (o.left && !c.aside) {
         wait = true;
@@ -488,7 +514,7 @@ export class Traffic {
    *  other one follows. */
   private abreast(c: Car, m: number, at: number, o: Car, k: number, s: number) {
     const z = this.clash(m, k, c.kind === BUS || o.kind === BUS);
-    if (!z || s - o.len / 2 > z.b1 || (z.a0 < 1.5 && (c.kind === CYCLE) === (o.kind === CYCLE))) return;
+    if (!z || s - o.len / 2 > z.b1 || (z.a0 < 1.5 && !z.tight && (c.kind === CYCLE) === (o.kind === CYCLE) && c.kind !== BUS && o.kind !== BUS)) return;
     const d = s - z.b0 - (at - z.a0);
     if (d > 0 || (d === 0 && o.id < c.id)) this.behind(d - (c.len + o.len) / 2, o.v, 1);
   }
@@ -581,7 +607,7 @@ export class Traffic {
   private blocked(c: Car, o: Obstacle, reach: number) {
     const need = c.hw + o.r + 0.42, half = c.len / 2, dx = o.x - c.x, dz = o.z - c.z, f0 = dx * c.hx + dz * c.hz, l0 = Math.abs(dz * c.hx - dx * c.hz);
     if (o.left && f0 < half + 0.3 && l0 > c.hw + o.r - 0.1) return 1e9; // it stands beside the car, and stays there
-    if (f0 > -half - o.r && f0 < half + o.r && l0 < c.hw + o.r + 0.12) return 0; // beside the car, or on it
+    if (f0 > -half - o.r && f0 < half + o.r && l0 < c.hw + o.r + 0.12) return c.still > 4 && !o.you && !o.left && f0 < half ? 1e9 : 0; // beside the car, or on it. Somebody on foot who waits at its side for it to go must not hold it for good
     if (f0 < 0) return 1e9;
     const v = Math.max(c.v, 2.5);
     let k = 0, P = this.lineAt(c, 0)!, s = c.s, i = c.i, gone = 0;
@@ -611,14 +637,15 @@ export class Traffic {
       c.v = Math.max(0, Math.min(c.v + c.a * dt, 34));
       // Whatever happens, never into the one ahead.
       const most = Math.max(0, this.free - 0.12) / Math.max(dt, 1e-3) + this.lead;
-      if (c.v > most) c.v = most;
+      // A little too fast is taken off within a hand's breadth, not from one picture to the next.
+      if (c.v > most) { const over = Math.max(0, was - this.lead), hard = this.sharp ? 1e9 : this.free < -0.25 ? 0 : (over * over) / (2 * (Math.max(0, this.free) + 0.2)); c.v = Math.max(most, Math.min(c.v, was - Math.max(11, hard) * dt)); }
       if (c.v < 0.05 && c.a <= 0.02) c.v = 0;
       c.still = c.v < 0.1 ? c.still + dt : 0;
       const go = c.v * dt;
       c.s += go; c.spin += go; c.age += dt;
       if (c.past >= 0) { c.pastS += go; if (!c.crossing && c.pastS - c.len / 2 > c.pastLine!.len + 0.4) c.past = -1; }
       c.brake = c.v < 0.2 || (c.a < -0.55 && was > c.v) ? 1 : 0;
-      if (stop > 0 && stop - go <= 0) { if (this.net.ctrl[c.track] === SIGNAL && !c.slip && light(this.time - 0.6, this.net.sign[c.track]) === 2) this.faults.red++; }
+      if (stop > 0 && stop - go <= 0) { if (this.net.ctrl[c.track] === SIGNAL && !c.slip && c.path.len > c.len + 4 /* between two halves of one junction nobody could stop */ && light(this.time - 0.6, this.net.sign[c.track]) === 2) this.faults.red++; }
       this.next(c);
       if (!c.crossing && c.s > GONE && this.net.shut[this.net.way[c.track]]) c.live = false;
       this.pose(c, dt);
@@ -699,6 +726,10 @@ export class Traffic {
       bx += tz * c.tail; bz -= tx * c.tail; tx = hx; tz = hz; bent = t;
       c.d -= c.tail + t * -c.rear;
     } else c.tail = 0;
+    if (dt > 0) { // at a kink of its line a long body would slide: it turns in a little sooner
+      const mx = bx - c.x - ox * c.rear, mz = bz - c.z - oz * c.rear, m = Math.hypot(mx, mz), off = m > 0.03 && m < 2 ? (mx * (tz + oz) - mz * (tx + ox)) / (2 * m) : 0, turn = Math.max(-0.1, Math.min(0.1, 2 * (off - Math.max(-0.08, Math.min(0.08, off)))));
+      if (turn) { const hx = tx - tz * -turn, hz = tz + tx * -turn, q = Math.hypot(hx, hz); tx = hx / q; tz = hz / q; }
+    }
     c.hx = tx; c.hz = tz;
     const fx = bx + c.hx * base, fz = bz + c.hz * base;
     c.x = bx - c.hx * c.rear; c.z = bz - c.hz * c.rear;
@@ -750,6 +781,7 @@ export class Traffic {
   // ------------------------------------------------------------- population --
   /** Make room for a new car on a track at distance s. Null if something is in the way. */
   put(track: number, s: number, kind: number, body = 0): Car | null {
+    if (this.around.some((o) => o.live && this.net.way[o.track] >> 1 === this.net.way[track] >> 1)) return null; // somebody is on the other side of that street just now
     const N = this.net, [len, hw, rear, front] = size(kind, body), c = this.pool.pop() ?? new Car(), no = () => { this.pool.push(c); return null; };
     c.kind = kind; c.body = body; c.len = len; c.hw = hw; c.rear = rear; c.front = front;
     const at = N.path(track), i0 = piece(at, s), r = at.r[i0] + ((at.r[i0 + 1] - at.r[i0]) * (s - at.s[i0])) / (at.s[i0 + 1] - at.s[i0] || 1), w = N.way[track];
@@ -771,8 +803,8 @@ export class Traffic {
         if (o.r > r) v = Math.min(v, Math.sqrt(o.v * o.v + 3 * (g - 3)));
       } else if (Math.abs(o.x - x) < 16 && Math.abs(o.z - z) < 16 && Math.abs(o.y - c.y) < 40) { if (o.crossing ? c.s < 22 || P.len - c.s < 22 : Math.hypot(o.x - x, o.z - z) < (len + o.len) / 2 && Math.abs(o.hx) < 2 && !this.beside(o, x, z)) return no(); }
     }
-    const stop = P.len - c.s - len / 2, ctl = N.ctrl[c.track];
-    if (c.move >= 0 && ctl !== FREE && ctl !== MERGE && !(ctl === SIGNAL && light(this.time, N.sign[c.track]) === 0)) v = Math.min(v, Math.sqrt(Math.max(0, 3.4 * (stop - 1))));
+    const stop = P.len - c.s - len / 2; // it may have to wait there, even at a green light
+    if (c.move >= 0 && N.ctrl[c.track] !== MERGE) v = Math.min(v, Math.sqrt(Math.max(0, 3.4 * (stop - 1))));
     c.id = this.ids++; c.live = true;
     c.crossing = false; c.past = -1; c.pastS = 0; c.pastLine = c.curve = null; c.held = 0; c.honked = false; c.still = 0; c.bar = 1e9; c.stuck = 0; c.age = 0; c.spin = this.rnd() * 6; c.a = 0; c.pitch = 0; c.roll = 0; c.route = 0; c.brake = 0; c.halt = 0; c.doors = 0; c.steer = 0; c.tail = 0; c.settled = this.rnd() * 5; c.slip = false; c.far = false;
     c.zeal = 0.9 + 0.17 * this.rnd();

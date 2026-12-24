@@ -1,6 +1,6 @@
 import { M } from '../../game/art';
 import { Shape } from '../../world/build/shape';
-import { box, SERIF, write, type Kit, type Place } from './kit';
+import type { Kit, Place } from './kit';
 import { path } from './arches';
 import { clocks, dial } from './clock';
 import { floods, type Pool } from './floods';
@@ -146,25 +146,4 @@ export function alphonsus(k: Kit) {
   }
   const rows = 44; for (let i = 0; i < rows; i++) { const z = -W0 + (2 * W0 * (i + 0.5)) / rows; if (i % 11 === 5) { p.box(T - 0.16, UP + 0.55, z, 0.52, 1.1, 0.7, trim, CUT, 'b'); D.box(T - 0.16, UP + 1.16, z, 0.66, 0.14, 0.84, trim); } else D.cyl(T - 0.16, z, UP + 0.08, UP + 0.94, 0.12, 0.08, 7, trim, 0, false); } D.box(T - 0.16, UP + 1.0, 0, 0.36, 0.18, W0 * 2, trim, CUT); p.fence(T - 0.16, -W0, T - 0.16, W0, UP - 0.3, UP + 1.15);
   for (const s of [1, -1]) for (let i = 0; i < 4; i++) { const q = k.at(-1148.9, -1762.95 + s * (4 + i * 2.7), i); q.draw.ball(0, 0.42, 0, 0.75, 0.6, 0.7, 8, i % 2 ? 0x4f7040 : 0x5f8046, M.FOLIAGE); }
-}
-
-/** Moody Church: a brick hall that seats thousands, square at LaSalle Street and round at Clark, under a tile roof. */
-export function moody(k: Kit) {
-  const p = k.at(1457, 919.2, 0.022, 6.5), D = p.draw, b = 0x9b5e4b, st = 0xe0d2b4, tile = 0x8d5340, R = 19.6, W = 21.3;
-  // The hall and its round end, with a low passage wrapped round it.
-  p.box(-15, 9.2, 0, 30, 19.8, R * 2, b, B, 'tb'); stage(D, 0, 0, -0.7, 19.1, R, R, 24, b, B); roofed(p, [-30, 0], [0, 0], R + 0.6, 19, 25.3, tile, M.TILE, { wall: b, wallCode: B }); stage(D, 0, 0, 19, 25.3, R + 0.6, 0.05, 24, tile, M.TILE);
-  p.block(Array.from({ length: 24 }, (_, i): [number, number] => [Math.cos((i / 24) * Math.PI * 2) * W, Math.sin((i / 24) * Math.PI * 2) * W]), -0.6, 6.4); p.block(Array.from({ length: 24 }, (_, i): [number, number] => [Math.cos((i / 24) * Math.PI * 2) * R, Math.sin((i / 24) * Math.PI * 2) * R]), 6, 21);
-  stage(D, 0, 0, -0.7, 6.2, W, W, 24, b, B); stage(D, 0, 0, 6.2, 7.4, W + 0.3, R, 24, tile, M.TILE); stage(D, 0, 0, 5.9, 6.3, W + 0.35, W + 0.35, 24, st, CUT); stage(D, 0, 0, -0.5, 0.9, W + 0.12, W + 0.12, 24, st, CUT); stage(D, 0, 0, 18.5, 19.1, R + 0.7, R + 0.7, 24, st, CUT); D.box(-15, 18.8, 0, 30.4, 0.6, R * 2 + 1.4, st, CUT, 't');
-  for (let i = -5; i <= 5; i++) { const a = (i / 12) * Math.PI, q = Math.cos(Math.PI / 24); p.frame(Math.cos(a) * R * q, 0, -Math.sin(a) * R * q, a); light(D, 0, 8.4, 0, 3, 8.6, { trim: st, tone: i + 6 }); for (const z of [-2.3, 2.3]) D.box(0.1, 13, z, 0.3, 11, 0.45, st, CUT, 'kbt'); p.frame(Math.cos(a) * W * q, 0, -Math.sin(a) * W * q, a); if (Math.abs(i) === 1 || i === 0) portal(p, 0, 0, 2.2, 4.3, st, { d: 0.35 }); else light(D, 0, 1.7, 0, 1.9, 3.3, { trim: st, tone: i + 6 }); }
-  p.frame(-15, 0, R, -Q); for (const z of [-11, -5.5, 0, 5.5, 11]) { light(D, 0, 8.4, z, 3, 8.6, { trim: st, tone: 3 }); light(D, 0, 2, z, 1.9, 3.3, { trim: st }); D.box(0.1, 9, z + 2.75, 0.3, 18, 0.5, st, CUT, 'kb'); } p.frame();
-  core(D, -43.4, 0, R - 0.6, 13.8); core(D, -29.6, 0, R - 0.6, 18.8);
-  // The LaSalle Street front, and the school wing to the north.
-  p.box(-37, 6.9, 0, 14, 15.2, 43, b, B, 'tb'); flat(D, rect(-43.7, -30, -21.2, 21.2).reverse(), 14.67, 0x77766f); D.box(-37, 14.3, 0, 14.6, 0.7, 43.6, st, CUT, 'b'); D.box(-37, 0.3, 0, 14.3, 1.4, 43.3, st, CUT, 'tb');
-  p.frame(-44, 0, 0, Math.PI); D.box(0.35, 5.2, 0, 0.7, 11.4, 15, st, CUT, 'kb'); D.box(0.4, 11, 0, 1.2, 0.5, 15.6, 0xeee3cb); for (const z of [-4.8, 0, 4.8]) portal(p, 0.7, z, 2.6, 5.6, st, { d: 0.3 }); for (const z of [-18, -13.5, 13.5, 18]) { light(D, 0, 2, z, 1.8, 3.4, { trim: st }); light(D, 0, 7.4, z, 1.8, 5, { trim: st, tone: 2 }); }
-  p.frame(); p.board(13.4, 1.5, (c, w, h) => { box(c, 0, 0, w, h, '#e0d2b4'); write(c, 'THE MOODY CHURCH', w / 2, h / 2, w * 0.92, h * 0.8, '#5c3a2c', { font: SERIF, weight: 700 }); }, -44.715, 8.8, 0, { a: Math.PI, px: 80 });
-  foot(p, -44, -30, -21.5, 21.5, 0.15); p.bump(-44.7, -44, -7.5, 7.5, -0.4, 10.9); foot(p, -30, 0, -R, R, 0.25);
-  const wing = ([[1412.9, 845.5], [1413.9, 898.5], [1461.6, 899.5], [1461.4, 886.4], [1464.2, 884.7], [1441.3, 836.2], [1425.5, 843.1], [1425.6, 845.5]] as XZ[]).map(([x, z]): XZ => { const [u, , v] = p.local(x, 0, z); return [u, v]; });
-  walls(D, wing, -0.7, 14.6, b, B); flat(D, wing, 14.6, 0x77766f); p.block(wing, -0.6, 14.6);
-  wing.forEach((q, i) => { const r = wing[(i + 1) % wing.length], l = Math.hypot(r[0] - q[0], r[1] - q[1]); if (l < 9 || i === 1) return; p.frame((q[0] + r[0]) / 2, 0, (q[1] + r[1]) / 2, Math.atan2(-(r[0] - q[0]), -(r[1] - q[1]))); const n = Math.round(l / 3.4), out = i === 0 ? 31 : l; D.box(0.1, 14.4, 0, 0.5, 0.6, l + 0.3, st, CUT); D.box(0.07, 0.3, 0, 0.14, 1.4, l, st, CUT, 'kb'); for (let j = 0; j < n; j++) { const z = -l / 2 + (l * (j + 0.5)) / n; if (i === 0 && l / 2 - z > out) continue; for (const y of [2, 5.6]) sash(D, 0, y, z, 1.5, 2.2, st, (j * 3 + y) % 4 < 1); light(D, 0, 9.2, z, 1.5, 3.4, { trim: st, tone: j }); } });
-  p.frame(-20.8, 0, -53, 0.42); D.box(0, 17.4, 0, 14, 6.6, 20, b, B, 'b'); D.box(0, 20.6, 0, 14.6, 0.6, 20.6, st, CUT); for (const z of [-7.5, -4.5, -1.5, 1.5, 4.5, 7.5]) light(D, 7, 15.6, z, 1.4, 3.6, { trim: st, tone: 1 }); p.frame();
 }

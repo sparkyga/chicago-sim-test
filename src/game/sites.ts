@@ -15,6 +15,8 @@ export interface Built {
   rooms?: Room[];
   /** Runs every frame while it exists. `dist` is the player's distance from the centre. */
   update?: (dt: number, dist: number) => void;
+  /** Its time goes on while everything else stands still (`g.hold`). */
+  always?: boolean;
   dispose?: () => void;
   /** Only a stand-in until more of the ground is there: a teleport close by waits for the real thing as long as this says so. */
   waits?: () => boolean;
@@ -25,6 +27,8 @@ export interface Site {
    *  which is what the outside of a building needs: the far view shows a plain box until then. */
   r: number | 'chunk';
   build: () => Built;
+  /** Only to look at, such as grass: nothing in it stands in anybody's way. */
+  soft?: boolean;
 }
 
 /** Stand-ins farther away than this keep nobody waiting: what is missing there is hardly seen. */
@@ -45,23 +49,26 @@ export class Sites {
 
   constructor(private world: World, private scene: THREE.Object3D, private rooms: Rooms) {}
 
-  /** Everything near the point has been built, or cannot be built yet because its ground is out of reach. */
-  ready(x: number, z: number) {
-    return !this.warming.size && this.list.every((s) => {
+  /** Everything near the point has been built, or cannot be built yet because its ground is out of reach. With `near` only what may stand in somebody's
+   *  way counts: solid things within so many metres. */
+  ready(x: number, z: number, near = 0) {
+    return (near > 0 || !this.warming.size) && this.list.every((s) => {
       const b = this.live.get(s.id), u = s.x - x, v = s.z - z, d = Math.sqrt(u * u + v * v);
+      if (near && (s.soft || d > near)) return true;
       return b ? d > NEAR || !b.waits?.() : this.broken.has(s.id) || (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : d >= s.r || !this.world.isReady(s.x, s.z, 30));
     });
   }
 
   add(...s: Site[]) { this.list.push(...s); }
 
-  update(dt: number, x: number, z: number) {
+  /** `own` is the time for those that never stand still. */
+  update(dt: number, x: number, z: number, own = dt) {
     // One at least is built in every frame, more as long as it takes under 12 ms. The clock is only asked when there is something to build: there are hundreds of places.
     let t0 = 0;
     for (const s of this.list) {
       const u = s.x - x, v = s.z - z, d = Math.sqrt(u * u + v * v), b = this.live.get(s.id);
       if (b) {
-        if (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : d > s.r + 90) this.drop(s.id); else try { b.update?.(dt, d); } catch (e) { this.fail(s.id, e); }
+        if (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : d > s.r + 90) this.drop(s.id); else try { b.update?.(b.always ? own : dt, d); } catch (e) { this.fail(s.id, e); }
       } else if (this.broken.has(s.id) || !(s.r === 'chunk' ? this.world.chunkAt(s.x, s.z) : d < s.r && this.world.isReady(s.x, s.z, 30))) continue; else if (!t0 || performance.now() - t0 < 12) {
         t0 ||= performance.now();
         let n: Built;

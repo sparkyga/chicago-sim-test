@@ -3,7 +3,7 @@ import { audio } from '../core/audio';
 import type { Input } from '../core/input';
 import type { Prompts } from '../core/prompts';
 import type { Fx } from '../render/fx';
-import { U } from '../render/materials';
+import { snowAt, U, wetAt } from '../render/materials';
 import { HEIGHT, RADIUS, type Player } from '../player/player';
 import { C } from '../world/classes';
 import type { Prism } from '../world/collision';
@@ -419,10 +419,10 @@ export class Garage {
       fx.add(px, v.y + 0.75, pz, v.vx * 0.5 + r(), -4 + v.vy * 0.5, v.vz * 0.5 + r(), 0.7, 0.16, 0xf0ece4, 0.3 * (0.4 + v.throttle), 0.9, 0);
       const g = this.world.floor(v.x, v.z, v.y).y;
       if (v.y - g < 3) fx.add(v.x + r(), g + 0.1, v.z + r(), r() * 5, 0.5, r() * 5, 0.7, 0.3, 0xcfc7b8, 0.25, 1.4, 0);
-    } else if (d.kind === 'ground' && v.grounded && s > 5 && (v.cls === C.SAND || v.cls === C.DIRT || v.cls === C.INFIELD || U.uSnow.value > 0.3)) {
+    } else if (d.kind === 'ground' && v.grounded && s > 5 && (v.cls === C.SAND || v.cls === C.DIRT || v.cls === C.INFIELD || snowAt(v.x, v.z) > 0.3)) {
       const [px, pz] = v.forward(-d.base / 2);
-      fx.add(px + r() * d.r, v.y + 0.1, pz + r() * d.r, r(), 1.1, r(), 0.8, 0.3, U.uSnow.value > 0.3 ? 0xf2f6fa : 0xdcc797, 0.35, 0.9, 1);
-    } else if (d.kind === 'ground' && v.grounded && s > 5 && U.uWet.value > 0.4) {
+      fx.add(px + r() * d.r, v.y + 0.1, pz + r() * d.r, r(), 1.1, r(), 0.8, 0.3, snowAt(v.x, v.z) > 0.3 ? 0xf2f6fa : 0xdcc797, 0.35, 0.9, 1);
+    } else if (d.kind === 'ground' && v.grounded && s > 5 && wetAt(v.x, v.z) > 0.4) {
       const [px, pz] = v.forward(-d.base / 2 - 0.3);
       fx.add(px + r() * d.r, v.y + 0.1, pz + r() * d.r, r(), 1.3, r(), 0.5, 0.18, 0xdfe8ec, 0.3, 0.5, 5);
     }

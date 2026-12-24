@@ -8,6 +8,9 @@ import { Shape } from '../../world/build/shape';
 /** x0, x1, z0, z1 in the station's frame. */
 export type Box = [number, number, number, number];
 export const IRON = 0x4d5956, BEAM = 0x6d7a76, CONCRETE = 0xb8b3a7, PLANK = 0x9b866b, BLUE = 0x2f64ae;
+/** Colours of a station: steel frames, rails, roof from above and below, the plates between the posts of a railing (0 for bars), planks, the strip along the edge, bins. */
+export interface Steel { beam: number; iron: number; top: number; under: number; panel: number; plank: number; strip: number; bin: number; /** Daylight comes through the roof. */ milk?: boolean }
+export const STEEL: Steel = { beam: BEAM, iron: IRON, top: 0xc9cec9, under: 0xdfe1da, panel: 0, plank: PLANK, strip: BLUE, bin: 0x3f6b57 };
 
 /** Artwork for one station on one canvas, so all its signs are one draw call. */
 export class Sheet {
@@ -82,10 +85,14 @@ export class Kit extends Builder {
   steel = BEAM; bars = IRON; panels = false;
   /** Places where a stair meets a floor: no railing there. */
   readonly mouths: Box[] = [];
+  /** Places to sit on benches: x, y, z in the world and the way one faces. */
+  readonly seats: [number, number, number, number][] = [];
   private edges: [number[], number[]][] = [];
   /** Another make of railing for level pieces. Gives false for those that stay as usual. */
   plates: ((a: number[], b: number[], h: number) => boolean) | null = null;
 
+  /** The rest of what a station wears: roofs, plates in the railings, planks, strip, bins. */
+  look: Steel = STEEL;
   constructor(x: number, z: number, a: number) { super(x, 0, z, a); }
 
   /** See-through pane that nobody walks through. */
@@ -140,12 +147,16 @@ export class Kit extends Builder {
     this.edges.length = 0;
   }
 
-  /** Posts and four rails. Level or sloped; the barrier follows the slope. `last` is false when another piece follows on. */
+  /** Posts and four rails, or two rails with plates between them. Level or sloped; the barrier follows the slope. `last` is false when another piece follows on. */
   railing(ax: number, ay: number, az: number, bx: number, by: number, bz: number, h = 1.07, step = 1.9, last = true) {
-    const l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / step)), D = this.draw, p = (f: number, y: number) => [ax + (bx - ax) * f, ay + (by - ay) * f + y, az + (bz - az) * f];
-    for (let i = 0; i < n + (last ? 1 : 0); i++) D.beam(p(i / n, 0), p(i / n, h), 0.05, this.bars);
+    const l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / step)), D = this.draw, { panel } = this.look, p = (f: number, y: number) => [ax + (bx - ax) * f, ay + (by - ay) * f + y, az + (bz - az) * f];
+    for (let i = 0; i < n + (last ? 1 : 0); i++) { const [x, y, z] = p(i / n, h / 2); D.box(x, y, z, 0.05, h, 0.05, this.bars, 0, 'tb'); }
     D.beam(p(0, h), p(1, h), 0.06, this.bars);
-    if (this.panels && h > 1 && Math.abs(by - ay) < 0.05 && l > 0.6) this.sieve(p, l, h); else this.fine(() => { for (const y of [0.16, 0.46, 0.76]) D.beam(p(0, y), p(1, y), 0.028, this.bars); });
+    if (this.panels && h > 1 && Math.abs(by - ay) < 0.05 && l > 0.6) this.sieve(p, l, h);
+    else this.fine(() => {
+      for (const y of panel ? [0.14] : [0.16, 0.46, 0.76]) { const t = panel ? 0.022 : 0.014; D.quad(p(0, y - t), p(1, y - t), p(1, y + t), p(0, y + t), this.bars, 0, true); } // flat strips: a beam would cost three times as much and look the same
+      if (panel) for (let i = 0; i < n * 2; i++) { const a = (i + (i % 2 ? 0.05 : 0.1)) / (n * 2), b = (i + (i % 2 ? 0.9 : 0.95)) / (n * 2); D.quad(p(a, 0.2), p(b, 0.2), p(b, 0.95), p(a, 0.95), panel, M.TILE, true); } // two pierced plates between posts
+    });
     const k = Math.abs(by - ay) < 0.05 ? 1 : Math.max(1, Math.ceil(Math.abs(by - ay) / 0.5));
     for (let i = 0; i < k; i++) { const q = p(i / k, 0), r = p((i + 1) / k, 0); this.fence(q[0], q[2], r[0], r[2], Math.min(q[1], r[1]) - 0.12, Math.max(q[1], r[1]) + h); }
   }
@@ -209,11 +220,12 @@ export class Kit extends Builder {
 
   /** Thin roof panel between four corners in order around it (seen from above, clockwise or not). `rim` says which of its sides,
    *  counted from a to b, are open; the others meet another panel. */
-  sheet(a: number[], b: number[], c: number[], d: number[], rim = [true, true, true, true], top = 0xc9cec9, under = 0xdfe1da) {
+  sheet(a: number[], b: number[], c: number[], d: number[], rim = [true, true, true, true], top = this.look.top, under = this.look.under) {
+    const { milk } = this.look, beam = this.steel;
     const up = (v: number[]) => [v[0], v[1] + 0.06, v[2]], dn = (v: number[]) => [v[0], v[1] - 0.05, v[2]], D = this.draw, same = (c[2] - a[2]) * (d[0] - b[0]) - (c[0] - a[0]) * (d[2] - b[2]) > 0;
     const [A, B, E, F] = same ? [a, b, c, d] : [d, c, b, a], open = same ? rim : [rim[2], rim[1], rim[0], rim[3]];
-    D.quad(dn(F), dn(E), dn(B), dn(A), under);
-    this.fine(() => { D.quad(up(A), up(B), up(E), up(F), top, M.CORRUGATED); [[A, B], [B, E], [E, F], [F, A]].forEach(([m, n], i) => { if (open[i]) D.quad(dn(m), dn(n), up(n), up(m), this.steel); }); });
+    D.quad(dn(F), dn(E), dn(B), dn(A), under, milk ? M.MILKY : 0);
+    this.fine(() => { D.quad(up(A), up(B), up(E), up(F), top, M.CORRUGATED); [[A, B], [B, E], [E, F], [F, A]].forEach(([m, n], i) => { if (open[i]) D.quad(dn(m), dn(n), up(n), up(m), beam); }); });
   }
 
   /** Level or gently sloped floor between two sections. `h` gives the height at a point. */
