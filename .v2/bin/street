@@ -32,7 +32,8 @@ if sys.argv[1] == 'near':
     for s, P in A.items(): n = [p for p in P if math.hypot(p[0] - x, p[1] - z) < r]; print(s, len(n), 'here', [(p[0], p[1]) for p in n[::max(1, len(n) // 6)]])
     sys.exit()
 for s in ('6174217', '6193289'): load(s)
-W, H, TH = 640, 480, math.radians(float(os.environ.get('TILT', '18'))); P = [p for l in A.values() for p in l]; T = []
+BACK = {'6193289'}  # drives whose camera is mounted the other way round: found out by house numbers on both sides of Halsted Street
+W, H, TH = 640, 480, math.radians(float(os.environ.get('TILT', '18'))); P = [[p[0], p[1], p[2] + (180 if s in BACK else 0), *p[3:]] for s, l in A.items() for p in l]; T = []
 def crop(im, yaw, pitch, fov):
     a = np.asarray(im); h, w = a.shape[:2]; f = (W / 2) / math.tan(math.radians(fov) / 2); X, Y = np.meshgrid(np.arange(W) - W / 2 + .5, np.arange(H) - H / 2 + .5); Z = np.full_like(X, f)
     c, s = math.cos(pitch), math.sin(pitch); y, z = Y * c - Z * s, Y * s + Z * c

@@ -3,7 +3,7 @@ import { glaze } from '../exteriors/facade';
 import { write, type Kit, type Place } from '../exteriors/kit';
 import { own } from '../exteriors/house';
 import { strip } from '../exteriors/masonry';
-import { flat, walls, type XZ } from '../exteriors/roofs';
+import { bar, flat, roofed, walls, type XZ } from '../exteriors/roofs';
 import { rnd } from '../exteriors/townhouses';
 import type { Shape } from '../../world/build/shape';
 import { cornerTurret } from './parts';
@@ -86,4 +86,20 @@ export function advancedCare(k: Kit) {
   const R: XZ[] = [[-154.12, -1997.09], [-159.83, -1997.81], [-164.74, -1997.46], [-171.01, -1996.26], [-174.56, -1996.02], [-179.21, -1996.94]]; const H = 6.6;
   for (let i = 0; i + 1 < R.length; i++) { const p = k.wall(...R[i], ...R[i + 1]), D = p.draw, l = Math.hypot(R[i + 1][0] - R[i][0], R[i + 1][1] - R[i][1]); wall(D, 0.06, -l / 2, l / 2, -0.4, H, 0x5d6b70, G); glaze(D, 0.1, 0.3, H - 0.3, -l / 2, l / 2, Math.max(2, Math.round(l / 1.5)), 5, { glass: 0x6f93a6, bar: 0xd3d8da, seed: i + 4, lit: 0.6 }); D.box(0.35, H, 0, 0.9, 0.24, l + 0.4, 0xd9dcdc, 0, 'k'); D.box(0.1, 0.15, 0, 0.3, 0.6, l + 0.1, 0xb9b4a8, CUT, 'k'); }
   const p = k.wall(-137.69, -1982.87, -151, -1982.4), D = p.draw; for (let j = 0; j < 5; j++) pane(D, 0.07, 7.4, -5.2 + j * 2.6, 0.8, 3.6, 0xd3d8da, 0x55707c, j % 2 > 0);
+}
+
+/** The pancake house between Broadway and Halsted, after photos: one steep roof the whole length of the lot, a second one across it, boards in the gables. */
+export const PANCAKES: XZ[] = [[-10.97, -3452.32], [-10.8, -3444.88], [0.98, -3445.14], [1.01, -3443.5], [13.4, -3443.79], [13.36, -3445.69], [20.4, -3445.85], [20.23, -3453.03]];
+export function pancakes(k: Kit) {
+  const p = k.at(4.7, -3449.1, 0.013), D = p.draw, BLUE = 0x4b8fc0, REDW = 0xa8392c, WOOD = 0x7a4a30, GREY = 0xb4b6b8, R = own(p, PANCAKES); walls(D, R, -0.6, 2.7, GREY, CUT); p.block(R, -0.6, 2.7);
+  R.forEach((a, i) => { const b = R[(i + 1) % R.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 3) return; p.frame((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, Math.atan2(-(b[0] - a[0]), -(b[1] - a[1]))); D.box(0.12, 0.25, 0, 0.26, 1.2, l + 0.1, 0x9a7f6c, M.ROCK, 'kb'); const n = Math.max(1, Math.round(l / 2.6)); for (let j = 0; j < n; j++) pane(D, 0.05, 1.1, -l / 2 + (l * (j + 0.5)) / n, 1.7, 1.15, 0x26282a, 0x4a5a62, true); }); p.frame();
+  roofed(p, [-15.6, 0], [15.4, 0], 3.7, 2.65, 9.4, BLUE, M.SHINGLE, { wall: WOOD, wallCode: M.BOARDS, over: 0.45 }); roofed(p, [2.2, 6.1], [2.2, -0.5], 3.4, 2.65, 7.9, BLUE, M.SHINGLE, { wall: WOOD, wallCode: M.BOARDS, over: 0.4 });
+  for (const x of [15.85, -16.05]) for (const s of [1, -1]) bar(D, [x, 1.9, s * 4.15], [x, 9.55, 0], 0.32, REDW); for (const s of [1, -1]) bar(D, [2.2 + s * 3.8, 2.05, 6.5], [2.2, 8.05, 6.5], 0.3, REDW);
+  D.box(6.9, 1.1, 5.52, 1.5, 2.4, 0.1, 0x24282a, G, 'b'); p.board(3, 0.8, (c, W, H) => { c.fillStyle = '#a8392c'; c.fillRect(0, 0, W, H); write(c, 'PANCAKES', W / 2, H / 2, W * 0.88, H * 0.6, '#fff6e2', { lit: true }); }, 2.2, 4, 6.2, { a: -Math.PI / 2, px: 64 }); p.board(3, 0.8, (c, W, H) => { c.fillStyle = '#a8392c'; c.fillRect(0, 0, W, H); write(c, 'PANCAKES', W / 2, H / 2, W * 0.88, H * 0.6, '#fff6e2', { lit: true }); }, 15.55, 4.2, 0, { px: 64 });
+}
+
+/** Parking deck at 808 W Addison, after street photos: three decks behind brick, and at both ends a block of pale stone that stands up over them. */
+export function deck808(k: Kit) {
+  const p = k.wall(-47.6, -3044.4, -9.6, -3044.9), D = p.draw, ST = 0xc9c6bf, l = 38; for (const s of [1, -1]) { p.box(-1.9, 6, s * (l / 2 - 2.6), 5, 13.4, 5.2, ST, CUT, 'b'); D.box(-1.9, 12.75, s * (l / 2 - 2.6), 5.15, 0.14, 5.35, 0xaaa7a0, CUT); }
+  for (const y of [0.2, 3.5, 6.8]) { D.box(0.12, y + 0.55, 0, 0.3, 1.15, l - 10.4, 0xa0533f, B, 'k'); D.box(0.16, y + 1.18, 0, 0.36, 0.12, l - 10.4, ST, 0, 'k'); for (let j = 0; j <= 6; j++) D.box(0.14, y + 2.1, (j / 6 - 0.5) * (l - 10.8), 0.3, 2, 0.5, 0xa0533f, B, 'k'); }
 }

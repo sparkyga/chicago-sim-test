@@ -1,9 +1,9 @@
 # Lake View between Southport Avenue and Broadway
 
-Branch `claude/v2-hood-lakevieweast`. 212 pages, 27 groups made by hand. Pictures: `hood-lakevieweast-schools-churches.jpg`, `hood-lakevieweast-parks-houses.jpg`.
+Branch `claude/v2-hood-lakevieweast`. 404 pages, 29 groups made by hand. Pictures: `hood-lakevieweast-schools-churches.jpg`, `hood-lakevieweast-parks-houses.jpg`.
 Scores are my own, from 1 to 10, ours beside the photo. "Before" is what the rules had drawn.
 
-Two tools came out of it: `.v2/bin/street` (360-degree street photos of 2022, aimed at any point of the map) and `.v2/bin/flickr` (photos of single buildings; one photographer titles them with the address).
+Two tools came out of it: `.v2/bin/street` (360-degree street photos of 2022, aimed at any point of the map; until 20:13 UTC it showed the wrong side of the street for one drive, 6193289, see below) and `.v2/bin/flickr` (photos of single buildings; one photographer titles them with the address).
 
 | Building | Source | What was done | Before | After |
 |---|---|---|---|---|
@@ -32,9 +32,18 @@ Two tools came out of it: `.v2/bin/street` (360-degree street photos of 2022, ai
 | Sheffield Avenue, Wellington to Newport (67 houses) | street photos | pages | 3 | 6 to 7 |
 | Wellington Avenue, Sheffield to Lakewood (about 60 houses) | street photos | pages. Many trees in the way: here and there a house may have the look of its neighbor | 3 | 5 to 7 |
 | About 45 single houses on Newport, Clifton, Racine, Wolfram, George, Barry, Aldine, Melrose, Kenmore, Cornelia | photos with the address | pages | 3 | 6 to 7 |
+| Halsted Street, Diversey to Addison (about 75 houses) | street photos | pages, among them the Mandel Brothers stables, the round bay flats at George, 3411 with its red bay | 3 | 6 to 7 |
+| Clark Street, Belmont to Eddy (about 35 houses) | street photos | pages | 3 | 6 to 7 |
+| Roscoe Street, Clark to Dayton (about 25 houses) | street photos | pages | 3 | 6 |
+| Lakewood Avenue, George to Wellington (16 houses) | street photos | pages | 3 | 6 |
+| About 30 more single houses (Buckingham, Eddy, Patterson, Newport, Aldine, Wolfram, Belmont and others) | photos with the address | pages | 3 | 6 to 7 |
+| Pancake house, Broadway and Halsted | 3 photos | drawn completely: steep blue roof, wooden gables. The name is left out | 1 | 8 |
+| Parking deck, 808 W Addison | street photo | page, two stone blocks, brick decks | 2 | 6 |
 
-Not done, because no photo was found: the police station at 850 W Addison, North Side Baptist Church, the mosque on Roscoe Street, Warren Barr, Lakeview Landing. They stay with the rules.
-Getting out: the sweep over the whole map (`sweep.mjs`, phases scan, flood, try, sum, 19:24 to 19:38 UTC) found no place in this part that a player cannot leave. Its phase `gaps` (cracks narrower than half a metre) was not run.
+Not done, because no photo was found: the police station at 850 W Addison (what one sees in the street photos is the parking deck beside it), North Side Baptist Church, the mosque on Roscoe Street, New Bethel, the two Korean churches on Eddy Street, the Islamic center on Sheridan Road, the houses on Lincoln Avenue around the Discovery Center, Warren Barr, Lakeview Landing, the small shops and filling stations of the list. They stay with the rules.
+
+The reversed drive: 3224-3244 N Halsted had been given the face of the house across the street and is corrected. The other pages along Halsted Street that I made before that were compared with the corrected pictures and are right.
+Getting out: the sweep over the whole map (`sweep.mjs`, phases scan, flood, try, sum, 19:24 to 19:38 UTC) found no place in this part that a player cannot leave. Its phase `gaps` (cracks narrower than half a metre) was not run. The pancake house and the stone blocks of the parking deck came after the sweep; both are closed blocks without a yard.
 
 ## Lines for LOG.md
 
