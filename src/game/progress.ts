@@ -42,10 +42,10 @@ export class Progress {
     this.store.touch();
   }
 
-  /** Somebody comes back with progress from version 1: say once that there is more now, and hand over in one message what their XP already pays for. */
-  welcome() {
+  /** Somebody comes back with progress from version 1: say once that there is more now. Gives a second line for a moment later, about what their XP already pays for: a phone has room for one. */
+  welcome(): string {
     const d = this.store.data;
-    if (!d.counts[GROWN] || this.quiet()) return;
+    if (!d.counts[GROWN] || this.quiet()) return '';
     delete d.counts[GROWN]; this.store.touch();
     const got: Record<'ride' | 'look' | 'move', string[]> = { ride: [], look: [], move: [] }, { hud } = this;
     this.check(got);
@@ -54,7 +54,7 @@ export class Progress {
     got.move.push(...EMOTES.filter((e) => e.need?.quest && d.quests[e.need.quest]).map((e) => e.name));
     hud.say(`The city has grown. New quests, games and races are in the journal.${hud.how(' Press J.', '')}`, 8);
     const n = (l: string[], one: string) => (l.length ? [`${l.length} ${one}${l.length > 1 ? 's' : ''}`] : []), l = [...got.ride, ...n(got.look, 'new look'), ...n(got.move, 'new gesture')];
-    if (l.length) hud.say(`Already yours: ${l.join(', ')}.`, 8);
+    return l.length ? `Already yours: ${l.join(', ')}.` : '';
   }
 
   /** Announce whatever has just been unlocked, or only put the names into `got`. */

@@ -46,6 +46,7 @@ function play(seed, fps, { slow = 0, wrong = 0, wild = false, most = 1e9 } = {})
 }
 // ---- the wall
 const s = await boot({ settings: { life: 0 }, time: '2026-06-21T23:40:00-05:00' }), { game: G, player: P, store, conditions: C, input: I } = s, F = seat.it, night = C.time, noon = new Date('2026-06-21T13:00:00-05:00');
+const named = () => s.game.games.list.some((q) => q.id === 'loop'); t.ok(!named() && !s.store.data.quests.fourteen, 'nobody finds the secret in the list of games');
 await s.put(1930, 965, 0);
 {
   const found = [], root = s.world.root; root.updateMatrixWorld(true);
@@ -98,4 +99,5 @@ t.ok(!wide.length, `every page fits on the wall${wide.length ? `, but not ${wide
 await visit(); await until(() => F.stage === 'play', 40); const L = F.game; s.tap('ArrowRight'); t.ok(L.way === 1, 'arrow keys steer'); s.tap('KeyW'); s.run(0.25); t.ok(L.way === 0, 'letters too'); I.stick = [-0.9, 0.1]; s.run(0.25); I.stick = [0, 0]; s.run(0.05); t.ok(L.way === 3, 'and the thumb stick'); I.touch = true; I.turn(4, 90); s.run(0.25); t.ok(L.way === 2 && Math.abs(P.yaw - F.yaw) < 1e-9, 'and a swipe, which does not turn the view'); I.touch = false; G.leaveAct();
 // first person
 await stand(); store.data.camera.foot = 'first'; rest(); await until(offer, 12); s.tap('KeyE'); await until(() => F.stage === 'play', 40); s.tap('KeyE'); s.run(0.5); t.ok(clean(), 'through one\'s own eyes as well');
+t.ok(named(), 'whoever has played it has it there, with the best result');
 t.done();

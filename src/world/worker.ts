@@ -165,6 +165,24 @@ function regrade(a: Record<string, any>, grades: NonNullable<NearJob['grade']>, 
   for (let i = 0; i < (a.pt?.length ?? 0); i++) if (a.pt[i] === P.COLUMN) { const x = a.px[i] * k0, z = a.py[i] * k0; a.pv[i] = Math.min(255, a.pv[i] + Math.round((was.at(x, z) - now.at(x, z)) * 10)); } // legs still reach the girders
 }
 
+/** Where a sidewalk goes level under the railroad, the bridge reaches as far as the wall behind the walk: rails with nothing below them get its floor and girders. */
+function span(a: Record<string, any>, size: number) {
+  const { t0, txy, tz, tf } = a; if (!t0?.length || !a.hgt) return;
+  const H = new HeightGrid(a.hgt), T0 = [0], XY: number[] = [], Z: number[] = [], F: number[] = []; let more = false;
+  for (let l = 0; l + 1 < t0.length; l++) {
+    for (let i = t0[l]; i < t0[l + 1]; i++) {
+      const put = (f: number, up: number) => { XY.push(Math.round(txy[i * 2] + (f ? (txy[i * 2 + 2] - txy[i * 2]) * f : 0)), Math.round(txy[i * 2 + 1] + (f ? (txy[i * 2 + 3] - txy[i * 2 + 1]) * f : 0))); Z.push(Math.round(tz[i] + (f ? (tz[i + 1] - tz[i]) * f : 0))); F.push((tf[i] & ~1) | up); };
+      put(0, tf[i] & 1); if (tf[i] & 1 || !(tf[i] & 2) || i + 1 >= t0[l + 1]) continue;
+      const L = Math.hypot(txy[i * 2 + 2] - txy[i * 2], txy[i * 2 + 3] - txy[i * 2 + 1]) * 0.01, n = Math.ceil(L / 0.5); if (!n) continue;
+      const deep = Array.from({ length: n }, (_, k) => { const f = (k + 0.5) / n, x = size / 2 + (txy[i * 2] + (txy[i * 2 + 2] - txy[i * 2]) * f) * 0.01, z = size / 2 + (txy[i * 2 + 1] + (txy[i * 2 + 3] - txy[i * 2 + 1]) * f) * 0.01; return x > 0 && z > 0 && x < size && z < size && (tz[i] + (tz[i + 1] - tz[i]) * f) * 0.01 - H.at(x, z) > 0.9 ? 1 : 0; });
+      F[F.length - 1] = (tf[i] & ~1) | deep[0]; more ||= !!deep[0];
+      for (let k = 1; k < n; k++) if (deep[k] !== deep[k - 1]) { put(k / n, deep[k]); more = true; }
+    }
+    T0.push(Z.length);
+  }
+  if (more) { a.t0 = t0.constructor.from(T0); a.txy = txy.constructor.from(XY); a.tz = tz.constructor.from(Z); a.tf = tf.constructor.from(F); }
+}
+
 /** Bring docks down to the water. The heights between them and under the water do not show, so all go down; those beside land stay. */
 function lower(a: Record<string, any>, docks: number[][]) {
   if (!a.cls || !a.hgt) return;
@@ -208,6 +226,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       if (j.cap && a.hgt) a.hgt = Int16Array.from(a.hgt as Int16Array, (h, i) => Math.min(h, j.cap![i]));
       if (j.lift && a.hgt) a.hgt = Int16Array.from(a.hgt as Int16Array, (h, i) => Math.max(h, j.lift![i]));
       if (j.level?.length) level(a, j.level, j.size);
+      span(a, j.size);
       // Benches that somebody has turned: x, z, and where one looks who sits there.
       for (const [x, z, yaw] of j.face ?? []) for (let i = 0; i < (a.pt?.length ?? 0); i++) if (a.pt[i] === P.BENCH && Math.hypot((a.px[i] * j.size) / 65535 - x, (a.py[i] * j.size) / 65535 - z) < 1.2) a.pa[i] = Math.round(((yaw + Math.PI / 2) / Math.PI) * 128) & 255;
       if (j.land?.length) land(a, j.land, j.size);

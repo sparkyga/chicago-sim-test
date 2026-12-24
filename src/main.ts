@@ -162,7 +162,7 @@ async function boot() {
       input.poll(dt);
       if (booth.on) { pads.shoot(dt); booth.frame(dt); if (render) stage.render(0, stage.camera.position.y - world.surface(player.x, player.z).y); input.endFrame(); return; }
       pad(dt);
-      game.frame(dt);
+      game.frame(dt); touch.tick(dt);
       if (booth.asked) booth.open();
       if (link && !game.settled && !started && !linkT && world.isReady(player.x, player.z) && game.sites.ready(player.x, player.z)) {
         // Arrive as after a teleport. Whoever only looks at the link and goes away again has not moved.
@@ -231,7 +231,7 @@ async function boot() {
       started = true;
       if (fresh) { const to = link && back ? last : SPAWN; game.goTo(to.x, to.z, { yaw: to.yaw }); }
       play();
-      if (!store.data.tutorial) game.tutorial.begin(); else game.progress.welcome();
+      if (!store.data.tutorial) game.tutorial.begin(); else { const more = game.progress.welcome(); if (more) setTimeout(() => hud.say(more, 6), 5000); }
     };
     game.menu = (t, section) => { menu.open(t, section); };
     game.photo = () => { booth.asked = true; };
@@ -244,8 +244,8 @@ async function boot() {
     const show = (on: boolean) => { hud.root.classList.toggle('under', on); if (on && menu.tab === 'map') game.mapOpened = true; };
     store.onLost = () => hud.say('This browser does not keep your progress: its storage is full or switched off. A code under Settings, Move to another device, saves it.', 9);
     input.onRefused = () => hud.say('Click to look around', 5);
-    // Losing the mouse, as with Escape, opens the menu. Notices can come late, so look again a moment later.
-    input.onLockChange = (on) => { if (!on) setTimeout(() => { if (!input.locked && started && input.active && !menu.isOpen && !booth.on) menu.open('help'); }, 90); };
+    // Losing the mouse, as with Escape, opens the menu. Notices can come late, so look again a moment later. Whoever plays with a controller has Start for that.
+    input.onLockChange = (on) => { if (!on && !input.padded) setTimeout(() => { if (!input.locked && started && input.active && !menu.isOpen && !booth.on) menu.open('help'); }, 90); };
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.repeat && started && input.active && !menu.isOpen) { e.stopImmediatePropagation(); if (booth.on) booth.close(); else menu.open('help'); } }, true);
     // Turn the avatar in the Look tab.
     let turning = -1, turnX = 0;

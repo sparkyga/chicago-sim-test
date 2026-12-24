@@ -5,6 +5,10 @@ import type { World } from '../world/world';
 export const DX = [1, 1, 0, -1, -1, -1, 0, 1], DZ = [0, 1, 1, 1, 0, -1, -1, -1];
 /** How high one steps up on foot and on wheels, how far one lets oneself drop, and how far around the player it looks, in metres: less where the survey has been already. */
 const STEP = 0.55, CURB = 0.4, DROP = 1.4, REACH = 96, SURE = 48;
+/** A bike stops where the ground this far ahead lies this much higher: see `stepGround` in vehicles.ts. So it does not get up a bank of 45 degrees, and somebody on foot does. */
+const WHEEL = 0.675, RISE = 0.43;
+/** So much room to both sides makes a way a clear one, on foot and on wheels. Nobody walks along a wall to the centimetre, or turns into the gap between two parked cars on a bike. */
+const ROOM = 0.12, TURN = 0.27;
 /** Nobody has set foot on the way yet. */
 const BESIDE = -2;
 /** Metres to the side at which it looks for a gate. */
@@ -112,8 +116,9 @@ export class Scout {
     if (end && there && Math.abs(end[1] - there[1]) > 1.5) { this.note(k, d, false); return; } // that one is on another level, above or below a bridge
     // Not straight? Perhaps a little to the side, through a gate, or the other way round, down a step.
     const l = Math.hypot(DX[d], DZ[d]), nx = -DZ[d] / l, nz = DX[d] / l;
-    for (const o of ASIDE) { if (end) break; const a = this.walk(s, s[0] + nx * o, s[2] + nz * o, 0.5); yield; if (!a) continue; const b = this.walk(a, x + nx * o, z + nz * o, 0.5); if (b && (end = there ? this.walk(b, there[0], there[2], near) : b)) this.bends.set(k * 8 + d, o); }
-    if (!end) { const y = this.W.floor(x, z, s[1] + 1.2).y, from: Stand = there ?? [x, y, z], p = there ? null : this.W.collision.resolve(x, z, y, y + HEIGHT, RADIUS, this.step); if (Math.abs(from[1] - s[1]) < 1.6 && !(p && (p.hx || p.hz)) && this.walk(from, s[0], s[2], 0.35)) end = from; }
+    for (const o of ASIDE) { if (end) break; const a = this.walk(s, s[0] + nx * o, s[2] + nz * o, 0.5); yield; if (!a) continue; const b = this.walk(a, x + nx * o, z + nz * o, 0.5); if (b && !(this.brushed && this.step < STEP) && (end = there ? this.walk(b, there[0], there[2], near) : b)) this.bends.set(k * 8 + d, o); }
+    // What one can only roll down is no way for wheels, since nobody knows yet from which side one will come.
+    if (!end && this.step === STEP) { const y = this.W.floor(x, z, s[1] + 1.2).y, from: Stand = there ?? [x, y, z], p = there ? null : this.W.collision.resolve(x, z, y, y + HEIGHT, RADIUS, this.step); if (Math.abs(from[1] - s[1]) < 1.6 && !(p && (p.hx || p.hz)) && this.walk(from, s[0], s[2], 0.35)) end = from; }
     this.note(k, d, !!end);
     if (end && !there) { this.spots.set(q, end); this.queue.push(q); }
   }
@@ -131,26 +136,38 @@ export class Scout {
     return out;
   }
 
-  /** Can one simply walk there? */
-  straight(s: Readonly<Stand>, x: number, z: number, y?: number) { const e = this.walk(s, x, z, 0.45, 230); return !!e && (y === undefined || Math.abs(e[1] - y) < 1.5); }
-  /** A step to the side or back from which one can walk on to one of these places: out of a niche between a stoop and a tree. */
+  /** Can one simply walk there? 0 is no, 1 yes, but close by something on the way, 2 yes. */
+  straight(s: Readonly<Stand>, x: number, z: number, y = NaN): 0 | 1 | 2 { const e = this.walk(s, x, z, 0.45, 230); return !e || Math.abs(e[1] - y) >= 1.5 ? 0 : this.brushed ? 1 : 2; }
+  /** A step back or to the side from which there is a way on to one of these places, a clear one if possible: out of a niche between a stoop and a
+   *  tree. Forward only if nothing else helps, since this one squeezes through gaps in which a player gets stuck. Null also when it has not found
+   *  one yet: then it goes on with the next call, so that no frame takes long. */
   aside(s: Readonly<Stand>, goals: Stand[]): Stand | null {
-    for (const r of [1.6, 3, 5]) for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2, p = this.walk(s, s[0] + Math.cos(a) * r, s[2] + Math.sin(a) * r, 0.4); if (p && goals.some((g) => this.straight(p, g[0], g[2], g[1]))) return p; }
+    if (!goals.length) return null;
+    const back = Math.atan2(s[2] - goals[0][2], s[0] - goals[0][0]);
+    for (const t0 = performance.now(); this.ring < 72; this.ring++) {
+      if (performance.now() - t0 > 3) return null;
+      const b = this.ring < 42, m = b ? 7 : 5, q = (b ? this.ring : this.ring - 42) % (m * 3), n = (q % m) + (b ? 0 : 7), r = [1.6, 3, 5][(q / m) | 0], a = back + ((n + 1) >> 1) * (n & 1 ? 1 : -1) * (Math.PI / 6), p = this.walk(s, s[0] + Math.cos(a) * r, s[2] + Math.sin(a) * r, 0.4);
+      if (p && goals.some((g) => this.straight(p, g[0], g[2], g[1]) >= (this.ring < 21 || (this.ring > 41 && this.ring < 57) ? 2 : 1))) { this.ring = 0; return p; }
+    }
+    this.ring = 0;
     return null;
   }
+  private ring = 0;
 
-  /** Walk straight to a point, sliding along whatever stands there. Gives the place one gets to, or null if it is not at least this close. */
+  /** Walk straight to a point, sliding along whatever stands there. `brushed` says whether something was that close. Gives the place one gets to, or null if it is not at least this close. */
   private walk(s: Readonly<Stand>, tx: number, tz: number, close: number, most = 80): Stand | null {
-    const W = this.W;
+    const W = this.W; this.brushed = false;
     let [x, y, z] = s, best = Infinity, idle = 0;
     for (let i = 0; i < most; i++) {
       const dx = tx - x, dz = tz - z, d = Math.hypot(dx, dz);
       if (d < 0.3) return [x, y, z];
       if (d > best - 0.02) { if (++idle > 5) return d < close ? [x, y, z] : null; } else { idle = 0; best = d; }
+      if (this.step < STEP) { const e = Math.min(WHEEL, d) / d, g = W.surface(x + dx * e, z + dz * e); if (!g.water && g.y > y + RISE) return d < close ? [x, y, z] : null; }
       const k = Math.min(0.21, d) / d, x0 = x, z0 = z, free = (u: number, v: number) => { const g = W.surface(u, v), top = g.water ? y : Math.max(y, g.y); return !((!g.water && g.y > y + this.step) || W.slab(u, v, top + this.step, top + HEIGHT - 0.1)); };
       if (free(x + dx * k, z)) x += dx * k;
       if (free(x, z + dz * k)) z += dz * k;
-      const p = W.collision.resolve(x, z, y, y + HEIGHT, RADIUS, this.step);
+      let p = W.collision.resolve(x, z, y, y + HEIGHT, RADIUS + (this.step < STEP ? TURN : ROOM), this.step);
+      if (p.hx || p.hz) { this.brushed = true; p = W.collision.resolve(x, z, y, y + HEIGHT, RADIUS, this.step); }
       if (Math.hypot(p.x - x, p.z - z) > 0.6) return null;
       // Pushed out on the far side of a thin thing, or still wedged in after that, as between a stoop and a tree: one does not get through there.
       // And whoever rides does not slide along a wall or past the end of a fence, but stops there.
@@ -163,4 +180,5 @@ export class Scout {
     }
     return Math.hypot(tx - x, tz - z) < close ? [x, y, z] : null;
   }
+  private brushed = false;
 }
