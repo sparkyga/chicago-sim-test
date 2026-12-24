@@ -61,6 +61,8 @@ export interface Act {
   view?: (dt: number, cam: THREE.PerspectiveCamera) => boolean;
   /** Avatar pose while it runs. Null hides the avatar. */
   pose?: (dt: number) => void;
+  /** The view is from the player's own eyes: of the figure only arms and legs are drawn. */
+  limbs?: boolean;
   /** Called when a teleport or a restart ends it. */
   cancel?: () => void;
   /** Calling a vehicle simply ends it. */
@@ -537,7 +539,7 @@ export class Game {
 
   private view(dt: number, zoom: boolean) {
     if (this.studio !== null) { this.portrait(); return; }
-    if (this.act?.view?.(dt, this.stage.camera)) { this.hud.dot(false); this.avatar.ghost('none'); return; }
+    if (this.act?.view?.(dt, this.stage.camera)) { this.hud.dot(false); this.avatar.ghost(this.act.limbs ? 'limbs' : 'none'); return; }
     const { player: P, garage: G, rig, stage } = this, v = G.riding ? G.current! : null, pack = v?.def.kind === 'pack', first = this.first;
     if (v && !pack && v.def.kind !== 'air' && this.still > 1.3 && Math.abs(v.speed) > 2) {
       // Ease the view back behind the vehicle once the mouse has rested.

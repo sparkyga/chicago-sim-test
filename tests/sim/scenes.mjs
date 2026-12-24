@@ -1,6 +1,6 @@
 // Moments from the game with the player's figure in them, for film strips: strip.mjs scene:name.
 // Each gets s from boot.mjs, brings the player into the moment, and may return { length: seconds, each(t, dt): runs before every frame, with(): more objects to draw }.
-import { LANES } from '../../src/landmarks/lawn/bags';
+import { at as onLane, LANES } from '../../src/landmarks/lawn/lanes';
 import { HOLES, toWorld } from '../../src/landmarks/lawn/course';
 import { RANGE } from '../../src/landmarks/lawn/range';
 import { PILES } from '../../src/landmarks/lawn/stones';
@@ -46,6 +46,18 @@ const ride = (id, press, secs = 1.5, x, z) => async (s) => {
 const LAKE = [2300, 300];
 const seat = (row = 6) => { const T = TIERS[0]; return [...at(27.3, rowS(T, row) + 0.25), rowY(T, row, 27.3)]; };
 
+/** A throw at the boards of a lane, by the player or by the regular, with all the bags. */
+const tossing = (id, { air = false, them = false, answer = 1, more = 1.7 } = {}) => async (s) => {
+  const l = LANES.find((q) => q.id === id), peek = () => s.game.act?.peek?.(), all = () => { const o = []; s.stage.scene.traverse((m) => { if (m.isInstancedMesh && m.geometry.attributes.tile) { m.userData.tints = Array.from({ length: 8 }, (_, i) => (i < 4 ? [207, 34, 57] : [63, 147, 198])); o.push(m); } }); return o; };
+  for (const q of LANES) if (l.last && !q.last) s.store.data.counts[`bags:won:${q.id}`] = 1;
+  await take(s, l.who ? 'Play bags' : 'Throw', ...onLane(l, -5.2, 0.8), { r: 2, answer }); s.run(0.5);
+  if (air) { s.tap('KeyW'); s.run(0.1); }
+  let folk = null; s.stage.scene.traverse((o) => { if (o.userData.people) folk = o; });
+  const person = () => folk.userData.people.all.find((p) => Math.hypot(p.x - l.x, p.z - l.z) < 9);
+  if (them) { s.hold(['Space'], 0.9); s.run(20, () => peek().phase === 'them' && !peek().thrown.some((b) => b.at === 'air' || b.at === 'board' || b.at === 'grass')); s.run(0.25); return { length: 2.6, at: person, with: () => [folk, ...all()] }; }
+  return { length: 1.2 + more, each(t) { s.input.set('Space', t > 0.15 && t < 1.1); }, with: all };
+};
+
 /** Somebody who can be talked to, with what they hold: seen from their own place, a few steps away. */
 const local = (id, seconds = 3) => async (s) => {
   const l = s.game.locals.list.find((q) => q.id === id); l.hours = undefined;
@@ -81,7 +93,8 @@ export const SCENES = {
   async hoops(s) { await take(s, 'Pick up the ball', 224.7, -167.2, { r: 9 }); s.run(1); let on = false; return { length: 2.4, each(t) { if (!on && t > 0.7) { s.input.set('Space', true); on = true; } if (t > 1.4) s.input.set('Space', false); } }; },
   async dribble(s) { await fresh(s, 224.7, -167.2); s.run(12); await take(s, 'Pick up the ball', 224.7, -167.2, { r: 9 }); s.player.yaw = 0; keys(s, ['KeyW']); s.run(0.4); return { length: 1.2 }; },
   async tennis(s) { await take(s, 'Take the racket', 588.8, -3379, { r: 9 }); s.run(1.2); let on = 0; return { length: 1.6, each(t) { s.input.set('Space', t > 0.3 && !on++); } }; },
-  async bags(s) { const l = LANES[4], c = Math.cos(l.a), n = Math.sin(l.a); await take(s, 'Play bags', l.x - 4.6 * c, l.z + 4.6 * n, { r: 2, answer: 1 }); s.run(12, () => s.game.act?.peek?.()?.phase === 'aim'); s.run(0.4); return { length: 2.2, each(t) { s.input.set('Space', t > 0.2 && t < 0.98); } }; },
+  // `bags`, `airmail`: the player's throw and what follows; `ray` to `mavis`: a regular's, seen from their own place
+  bags: tossing('gallagher'), airmail: tossing('gallagher', { air: true }), bagsalone: tossing('beach', { answer: 2, more: 3 }), ...Object.fromEntries(LANES.map((l) => [l.who.name.toLowerCase(), tossing(l.id, { them: true })])),
   async putt(s) { await take(s, 'Take a putter', 1246.2, -1537.2, { r: 2 }); await take(s, 'Play hole 1', ...toWorld(HOLES[0], -0.75, 0), { r: 2 }); s.run(2); return { length: 2, each(t) { s.input.set('Space', t > 0.2 && t < 0.8); } }; },
   async drive(s) { { const b = RANGE.bays[4]; await take(s, 'Hit ten balls', ...RANGE.out(b, RANGE.tee - 0.4, -0.35), { r: 3 }); } s.run(2); return { length: 2.4, each(t) { s.input.set('Space', t > 0.2 && t < 1.1); } }; },
   async skip(s) { await take(s, 'Skip a stone', PILES[2].x, PILES[2].z, { r: 3 }); s.run(1.5); return { length: 2, each(t) { s.input.set('Space', t > 0.2 && t < 1.0); } }; },

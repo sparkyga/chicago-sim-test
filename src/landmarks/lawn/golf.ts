@@ -8,7 +8,7 @@ import { Golfer, golferOf, LONG, type Doing } from './golfer';
 import { golf as sound } from './golfsounds';
 import { buildCourse, clearCourse, course, HUT, MID } from './greens';
 import { audio, clamp, clubShape, cos, D, Hold, hypot, type Kit, type Play, lag, max, min, mix, PI, sin, turnTo, type V3, yawTo } from './kit';
-import { Ball3, Line } from './marks';
+import { Ball3, Line } from './golfmarks';
 import { ball, hit, play, R, STEP, step, trace, type Heard, type P2 } from './putt';
 
 /** Seconds from nothing to full strength. */

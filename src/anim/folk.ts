@@ -60,7 +60,7 @@ function hands(S: Skin) {
     const X = k > 0 ? 'R' : 'L', up = J[`upper${X}`], fo = J[`fore${X}`], ha = J[`hand${X}`], fi = J[`fingers${X}`];
     S.flip = k < 0;
     const ring = (s: number, a: number, b: number, w: Weight) => S.ring(around(n, arm(k, s), [1, 0, 0], [0, V[1], k * V[2]], a, b), () => w);
-    S.piece('torso', W, SKIN, () => { S.bands([ring(0.12, 0.042, 0.042, [up, 1]), ring(0.225, 0.0385, 0.038, [fo, 0.1])]); });
+    S.piece('torso', W, FORE, () => { S.bands([ring(0.12, 0.042, 0.042, [up, 1]), ring(0.225, 0.0385, 0.038, [fo, 0.1])]); });
     S.piece('torso', W, FORE, () => { S.bands([ring(0.225, 0.0385, 0.038, [fo, 0.1]), ring(0.272, 0.0375, 0.0365, [fo, 0.5]), ring(0.325, 0.0405, 0.0375, [fo, 0.95]), ring(0.43, 0.034, 0.029, [fo, 1]), ring(0.505, 0.029, 0.0235, [ha, 0.15])]); });
     // A hand: the palm, four fingers in one, and a thumb.
     S.piece('torso', W, SKIN, () => {

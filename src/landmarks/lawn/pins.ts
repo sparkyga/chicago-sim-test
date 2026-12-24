@@ -9,7 +9,7 @@ import { GOLD, PALE, Trail, Words } from '../baseball/cues';
 import { Bag, CLUBS, fly, mild, points, YARD, type Field, type Shot } from './drive';
 import { golf as sound } from './golfsounds';
 import { audio, clamp, D, hypot, type Kit, type Play, lag, max, min, mix, PI, snowy, sin, cos, turnTo, type V3, yawTo } from './kit';
-import { Ball3 } from './marks';
+import { Ball3 } from './golfmarks';
 import { Swing } from './swing';
 
 // ------------------------------------------------------------------- flags --

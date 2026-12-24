@@ -1,91 +1,58 @@
 import * as THREE from 'three';
-import { lambert, U } from '../../render/materials';
+import { U } from '../../render/materials';
 import type { V3 } from './kit';
 
-const { min, max, hypot } = Math;
+/** Signs that lie on grass, felt, board or water, in one draw call. Kinds: 0 a ring, 1 a dent in the snow, 2 a soft light, 3 a soft shadow. The gold patch is a mesh of its own. */
+export class Marks {
+  readonly root = new THREE.Group();
+  private pos: THREE.BufferAttribute; private tone: THREE.BufferAttribute; private mesh: THREE.Mesh;
+  private patch: THREE.Mesh; private gpos: THREE.BufferAttribute; private uGold = { value: 0 };
+  static readonly RING = 0; static readonly DENT = 1; static readonly GLOW = 2; static readonly SHADE = 3;
 
-/** A pale line that lies on the ground, with a head at its end. It is laid anew whenever it changes; there is room for `most` points. */
-export class Line {
-  readonly mesh: THREE.Mesh;
-  private pos: Float32Array; private edge: Float32Array;
-  constructor(private most = 110, name = 'lawn-line') {
-    const n = most + 3, g = new THREE.BufferGeometry(), idx: number[] = [];
-    this.pos = new Float32Array(n * 6); this.edge = new Float32Array(n * 4);
-    for (let i = 0; i < n; i++) { this.edge[i * 4] = -1; this.edge[i * 4 + 2] = 1; if (i) idx.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2, i * 2 - 1, i * 2 + 1); }
-    g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('edge', new THREE.BufferAttribute(this.edge, 2).setUsage(THREE.DynamicDrawUsage)); g.setIndex(idx);
-    const m = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6, uniforms: { uNight: U.uNight },
-      vertexShader: 'attribute vec2 edge; varying vec2 e; void main() { e = edge; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      // Pale with a thin dark edge, so that it shows on green felt, on a white floor and in the snow.
-      fragmentShader: `uniform float uNight; varying vec2 e;
+  constructor(readonly n: number, readonly rows = 48) {
+    const g = new THREE.BufferGeometry(), q = new Float32Array(n * 8), idx: number[] = [];
+    for (let i = 0; i < n; i++) { q.set([-1, -1, 1, -1, 1, 1, -1, 1], i * 8); const k = i * 4; idx.push(k, k + 1, k + 2, k, k + 2, k + 3); }
+    this.pos = new THREE.BufferAttribute(new Float32Array(n * 12), 3); this.tone = new THREE.BufferAttribute(new Float32Array(n * 16), 4);
+    g.setAttribute('position', this.pos); g.setAttribute('q', new THREE.BufferAttribute(q, 2)); g.setAttribute('tone', this.tone); g.setIndex(idx);
+    // tone: kind, how golden, strength, width of the line.
+    this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -10, uniforms: { uNight: U.uNight },
+      vertexShader: 'attribute vec2 q; attribute vec4 tone; varying vec2 p; varying vec4 t; void main() { p = q; t = tone; gl_Position = tone.z > 0.0 ? projectionMatrix * viewMatrix * vec4(position, 1.0) : vec4(2.0, 2.0, 2.0, 1.0); }',
+      fragmentShader: `uniform float uNight; varying vec2 p; varying vec4 t;
         void main() {
-          float x = abs(e.x), f = max(fwidth(x), 1e-4), core = clamp((0.66 - x) / f + 0.5, 0.0, 1.0), rim = clamp((1.0 - x) / f, 0.0, 1.0);
-          vec3 c = mix(vec3(0.03, 0.07, 0.06), vec3(0.97, 0.96, 0.92) * (1.0 - 0.18 * uNight), core);
-          float a = max(core * 0.92, rim * 0.34) * e.y;
-          if (a < 0.01) discard;
-          gl_FragColor = vec4(c, a);
+          const vec3 gold = vec3(1.0, 0.62, 0.10), dark = vec3(0.05, 0.08, 0.10); float d = length(p), e = max(fwidth(d), 1e-4), a = 0.0; vec3 c = vec3(0.97, 0.96, 0.92);
+          if (t.x < 0.5) { float x = abs(d - 0.78), h = t.w, line = clamp((h - x) / e + 0.5, 0.0, 1.0), rim = clamp((h + max(e * 1.3, 0.05) - x) / e + 0.5, 0.0, 1.0); c = mix(dark, mix(c, gold, t.y), line); a = mix(rim * 0.55, 1.0, line); }
+          else if (t.x < 1.5) { vec2 b = abs(p); float k = max(b.x, b.y); a = 0.55 * smoothstep(1.0, 0.62, k); c = vec3(0.30, 0.38, 0.48) * (1.0 - 0.75 * uNight); }
+          else if (t.x < 2.5) { a = exp(-d * d * 3.2) - 0.04; c = mix(vec3(1.0, 0.95, 0.85), gold, t.y); }
+          else { a = 0.5 * smoothstep(1.0, 0.2, d); c = vec3(0.02, 0.03, 0.05); }
+          a *= t.z; if (a < 0.01) discard; gl_FragColor = vec4(c, a);
           #include <colorspace_fragment>
         }`,
-    });
-    this.mesh = new THREE.Mesh(g, m);
-    this.mesh.frustumCulled = false; this.mesh.renderOrder = 11; this.mesh.visible = false; this.mesh.name = name;
+    }));
+    this.mesh.frustumCulled = false; this.mesh.renderOrder = 6;
+    const h = new THREE.BufferGeometry(), gi: number[] = []; this.gpos = new THREE.BufferAttribute(new Float32Array(rows * 6), 3); h.setAttribute('position', this.gpos);
+    for (let i = 0; i + 1 < rows; i++) { const k = i * 2; gi.push(k, k + 2, k + 3, k, k + 3, k + 1); } h.setIndex(gi); h.setDrawRange(0, 0);
+    this.patch = new THREE.Mesh(h, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -8, uniforms: { uGold: this.uGold }, vertexShader: 'void main() { gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }', fragmentShader: `uniform float uGold; void main() { gl_FragColor = vec4(1.0, 0.62, 0.10, uGold);
+      #include <colorspace_fragment>
+      }` }));
+    this.patch.frustumCulled = false; this.patch.renderOrder = 5;
+    this.root.name = 'lawn-marks'; this.root.add(this.patch, this.mesh); this.clear();
   }
-
-  /** `n` points of [x, z, strength] as `trace` in putt.ts gives them; `at` puts one of them on the ground of the world. `eye` keeps it from getting too thin far away. */
-  lay(p: Float32Array, n: number, at: (x: number, z: number, o: V3) => void, eye: { x: number; y: number; z: number }) {
-    const { pos, edge } = this;
-    let q = 0, W = 0;
-    const row = (i: number, x: number, z: number, wide: number, a: number) => {
-      const j = min(i + 1, n - 1), k = max(0, min(i, n - 2)), dx = p[j * 3] - p[k * 3], dz = p[j * 3 + 1] - p[k * 3 + 1], l = hypot(dx, dz) || 1;
-      at(x, z, C); W = max(0.011, 0.0042 * hypot(C[0] - eye.x, C[1] - eye.y, C[2] - eye.z)) * wide;
-      for (const s of [-1, 1]) { const e = q * 4 + (s < 0 ? 0 : 2), o = q * 6 + (s < 0 ? 0 : 3); at(x - (dz / l) * s * W, z + (dx / l) * s * W, C); pos[o] = C[0]; pos[o + 1] = C[1]; pos[o + 2] = C[2]; edge[e + 1] = a; }
-      q++;
-    };
-    if (n < 2) { this.hide(); return; }
-    // The head: as long as the line allows, three times as wide.
-    let long = 0; const last = p[(n - 1) * 3 + 2], head = (at(p[(n - 1) * 3], p[(n - 1) * 3 + 1], C), max(0.07, 0.026 * hypot(C[0] - eye.x, C[1] - eye.y, C[2] - eye.z)));
-    let from = n - 1, f = 0;
-    while (from > 0) { const d = hypot(p[from * 3] - p[from * 3 - 3], p[from * 3 + 1] - p[from * 3 - 2]); if (long + d >= head) { f = (head - long) / d; break; } long += d; from--; }
-    const ends = last > 0.6, m = min(n, this.most);
-    if (!ends || from <= 0) for (let i = 0; i < m; i++) row(i, p[i * 3], p[i * 3 + 1], 1, p[i * 3 + 2]);
-    else {
-      const x = p[from * 3] + (p[from * 3 - 3] - p[from * 3]) * f, z = p[from * 3 + 1] + (p[from * 3 - 2] - p[from * 3 + 1]) * f;
-      for (let i = 0; i < min(from, m); i++) row(i, p[i * 3], p[i * 3 + 1], 1, p[i * 3 + 2]);
-      row(from - 1, x, z, 1, last); row(from - 1, x, z, 3.1, last); row(n - 1, p[(n - 1) * 3], p[(n - 1) * 3 + 1], 0.02, last);
-    }
-    this.mesh.geometry.setDrawRange(0, (q - 1) * 6);
-    this.mesh.geometry.getAttribute('position').needsUpdate = true; this.mesh.geometry.getAttribute('edge').needsUpdate = true;
-    this.mesh.visible = true;
+  /** Lay sign `i` flat with its middle at a point: half its size along two directions of the world. */
+  put(i: number, kind: number, at: V3, x: V3, z: V3, o: { gold?: number; alpha?: number; line?: number } = {}) {
+    for (const [k, [a, b]] of [[-1, -1], [1, -1], [1, 1], [-1, 1]].entries()) { this.pos.setXYZ(i * 4 + k, at[0] + x[0] * a + z[0] * b, at[1] + x[1] * a + z[1] * b, at[2] + x[2] * a + z[2] * b); this.tone.setXYZW(i * 4 + k, kind, o.gold ?? 0, o.alpha ?? 1, o.line ?? 0.14); }
+    this.pos.needsUpdate = this.tone.needsUpdate = true;
   }
-  hide() { this.mesh.visible = false; }
-}
-const C: V3 = [0, 0, 0];
-
-/** A golf ball: dimples, and a thin red line around it by which one sees it roll. It shines a little in the dark. */
-export class Ball3 {
-  readonly mesh: THREE.Mesh;
-  private x = 0; private z = 0; private axis = new THREE.Vector3(); private q = new THREE.Quaternion(); private fresh = true;
-  readonly color = new THREE.Color(1, 1, 1);
-  constructor(name = 'lawn-ball') {
-    const m = lambert({
-      name: 'golfball', uniforms: { uSkin: { value: this.color } }, vHead: 'varying vec3 vO;', vBegin: 'vO = position;', fHead: 'varying vec3 vO; uniform vec3 uSkin;',
-      // Dimples in rows around the ball, each row turned by half a step.
-      color: `vec3 o = normalize(vO); float px = length(fwidth(o)), la = asin(clamp(o.y, -1.0, 1.0)) * 5.1, row = floor(la + 0.5), ring = max(1.0, floor(cos(row / 5.1) * 32.0 + 0.5)), lo = (atan(o.z, o.x) / 6.2831853 + 0.5) * ring + mod(row, 2.0) * 0.5;
-        float d = length(vec2((fract(lo) - 0.5) * 6.2831853 * cos(row / 5.1) / ring * 5.1, la - row)), dim = 1.0 - smoothstep(0.26, 0.42, d);
-        vec3 c = uSkin * (1.0 - 0.20 * dim * (1.0 - smoothstep(0.03, 0.16, px)));
-        c = mix(c, vec3(0.62, 0.02, 0.04), clamp((0.055 - abs(o.y)) / max(px, 0.004) + 0.5, 0.0, 1.0) * step(0.35, abs(o.x)) * (1.0 - smoothstep(0.3, 1.0, px)));
-        diffuseColor.rgb = c; glow = c * (0.05 + 0.42 * uNight);`,
-    });
-    m.userData.own = true;
-    this.mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), m);
-    this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.frustumCulled = false; this.mesh.visible = false; this.mesh.name = name;
+  /** Flat on level ground. */
+  flat(i: number, kind: number, x: number, y: number, z: number, r: number, o: { gold?: number; alpha?: number; line?: number; turn?: number } = {}) { const c = Math.cos(o.turn ?? 0) * r, s = Math.sin(o.turn ?? 0) * r; this.put(i, kind, [x, y, z], [c, 0, -s], [s, 0, c], o); }
+  hide(i: number) { for (let k = 0; k < 4; k++) this.tone.setZ(i * 4 + k, 0); this.tone.needsUpdate = true; }
+  clear() { for (let i = 0; i < this.n; i++) this.hide(i); this.gold([], () => [0, 0, 0], 0); }
+  /** The gold: rows of [across, from, to], and where such a place is in the world. */
+  gold(rows: readonly (readonly [number, number, number])[], at: (u: number, w: number) => V3, alpha: number) {
+    const n = Math.min(this.rows, rows.length);
+    for (let i = 0; i < n; i++) { const [w, a, b] = rows[i]; this.gpos.setXYZ(i * 2, ...at(a, w)); this.gpos.setXYZ(i * 2 + 1, ...at(b, w)); }
+    this.gpos.needsUpdate = true; this.uGold.value = alpha; this.patch.geometry.setDrawRange(0, n > 1 ? (n - 1) * 6 : 0); this.patch.visible = n > 1 && alpha > 0;
   }
-  /** Put it somewhere, `r` is half its size. It turns by itself as far as it has rolled. */
-  put(x: number, y: number, z: number, r: number, color = 0xffffff, rolls = true) {
-    const o = this.mesh, dx = x - this.x, dz = z - this.z, d = hypot(dx, dz);
-    if (!this.fresh && rolls && d > 1e-5 && d < 0.6) { this.axis.set(dz / d, 0, -dx / d); o.quaternion.premultiply(this.q.setFromAxisAngle(this.axis, d / 0.026)); }
-    this.fresh = false; this.x = x; this.z = z; this.color.setHex(color, THREE.SRGBColorSpace);
-    o.position.set(x, y, z); o.scale.setScalar(r); o.visible = true;
-  }
-  hide() { this.mesh.visible = false; this.fresh = true; }
+  set glow(alpha: number) { this.uGold.value = alpha; }
+  dispose() { this.root.removeFromParent(); for (const m of [this.mesh, this.patch]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } }
 }
