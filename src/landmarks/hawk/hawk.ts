@@ -17,6 +17,7 @@ import { CLOSED } from '../street/closed';
 import type { Car } from './block';
 import { body, KEYS, SPAN } from './bodies';
 import { chart } from './chart';
+import './hawk.css';
 import { Eye } from './eye';
 import { wrap, type Doing } from './legs';
 import { PLACES, type Place, type Tip } from './places';
@@ -28,7 +29,7 @@ const { hypot, min, max, abs, atan2, sin, cos, exp, floor, PI } = Math, D = PI /
 const clamp = (v: number, a = 0, b = 1) => min(b, max(a, v)), soft = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const REACH = key('Space', 'Space', 'Reach'), RUN = key('KeyW', 'W A S D', 'Run'), LEAVE = key('KeyE', 'E', 'Leave'), VIEW = key('KeyV', 'V', 'View'), THROW = key('Space', 'Space', 'Throw it back'), KEEP = key('KeyE', 'E', 'Keep it'), AGAIN = key('Space', 'Space', 'Again');
 /** Signs, in the order in which they are drawn. */
-const SHADE = 0, TARGET = 1, CLOSING = 2, HOOP = 3, MARK = 4, GLARE = 5, LAMP = 6, SIGNS = ['shade', 'spot', 'spot', 'ring', 'dot', 'dot', 'dot', 'dot'] as const;
+const SHADE = 0, TARGET = 1, CLOSING = 2, GLARE = 3, LAMP = 4, SIGNS = ['shade', 'spot', 'spot', 'dot', 'dot', 'dot'] as const;
 
 /** What the radio knows about whoever comes up. It is always right, but it does not say much. */
 const HINT: Record<Tip, readonly string[]> = {
@@ -44,7 +45,7 @@ const SAY = { fly: 'On the fly', hop: 'After one hop', pick: 'Picked up' } as co
 export class Hawk {
   private act: Act; on = false; private R: Round | null = null; private place!: Place;
   private live: { place: Place; people: People; mates: Person[]; rail: Person[]; bars: THREE.Mesh; glove: THREE.Object3D; root: THREE.Object3D; heap: THREE.Mesh | null } | null = null;
-  private group = new THREE.Group(); private white = ballShape(); private trail = new Trail(150); private signs = new Signs(SIGNS); private words: Words; private radio: Radio; private mitt = glove();
+  private group = new THREE.Group(); private white = ballShape(); private trail = new Trail(150); private signs = new Signs(SIGNS); /** Seen through trees. */ private hoop = new Signs(['dot', 'ring']); private words: Words; private radio: Radio; private mitt = glove();
   private eye: Eye; private first = false; private foot: 'first' | 'third' = 'third';
   private S = new Sketch(); private W = new Sketch(); private was: Doing | 'show' | 'heave' | 'wait' = 'run'; private mixed = 1;
   private pressed = { t: -1e9 }; private last = { yaw: 0, pitch: 0 }; private clock = 0; private hush = 0; private over = 0; private seen = false; private glint = { from: 9, till: 9 };
@@ -53,8 +54,8 @@ export class Hawk {
   private at = new THREE.Vector3(); private ago = 0;
 
   constructor(private g: Game) {
-    this.eye = new Eye(g.world, PI); this.words = new Words(g, 3); this.radio = new Radio(g);
-    this.group.add(this.white, this.trail.mesh, this.signs.mesh); this.group.visible = false; this.group.name = 'hawk';
+    this.eye = new Eye(PI); this.words = new Words(g, 3); this.radio = new Radio(g);
+    this.group.add(this.white, this.trail.mesh, this.signs.mesh, this.hoop.mesh); (this.hoop.mesh.material as THREE.Material).depthTest = false; this.group.visible = false; this.group.name = 'hawk';
     this.white.frustumCulled = false; this.white.receiveShadow = false;
     g.stage.scene.add(this.group);
     this.act = { title: 'Ballhawk', game: 'hawk', keys: [], why: 'Finish the round first, or leave it with E', update: (dt) => this.update(dt), view: (dt, cam) => this.view(dt, cam), pose: (dt) => this.pose(dt), cancel: () => this.clean() };
@@ -107,14 +108,14 @@ export class Hawk {
   private deal() {
     const { g, place: p, live } = this;
     card(g).close(); this.over = 0; this.alarm = null; this.hush = 0; this.seen = false; this.was = 'run'; this.mixed = 1;
-    CLOSED.box = p.shut; live!.bars.visible = true;
+    CLOSED.box = p.shut; live!.bars.visible = true; document.body.classList.add('hawking');
     this.R = new Round(g.world, p, tamed(g.stage.conditions.wind)); this.R.say = (e) => this.heard(e);
     if (this.rounds++) { this.eye.begin(p.start[2]); this.R.T = -2.4; }
     this.pile(0); this.trail.clear(); this.stand();
     // Six people at the rail over the street, their backs to it.
     for (const q of live!.rail) live!.people.remove(q);
-    const rnd = Math.random; live!.rail = p.rail.map(([x, y, z]) => live!.people.add({ x: x + 0.8 * (rnd() - 0.5), y, z: z + 0.3, yaw: PI + 0.5 * (rnd() - 0.5), mode: 'stand', scale: 0.95 + 0.1 * rnd(), phase: rnd(), folk: folk(rnd, { fan: true, cold: this.cold }) }));
-    this.errs = p.rail.map(() => { const a = rnd() * 2 * PI, r = 3.6 * Math.sqrt(rnd()); return [cos(a) * r, sin(a) * r]; });
+    const rnd = Math.random; live!.rail = p.rail.map(([x, y, z], i) => live!.people.add({ x: x + 0.8 * (rnd() - 0.5), y, z: z + 0.3, yaw: PI + 0.5 * (rnd() - 0.5), mode: 'stand', scale: 0.95 + 0.1 * rnd(), phase: rnd(), folk: { ...folk(rnd, { fan: true, cold: this.cold }), ...(this.cold ? {} : { top: [0xe9e4d6, 0xc94a3f, 0xe9e4d6, 0xe3c46a, 0xc94a3f, 0xe9e4d6][i] }) } }));
+    this.runs.fill(0); this.errs = p.rail.map(() => { const a = rnd() * 2 * PI, r = 3.6 * Math.sqrt(rnd()); return [cos(a) * r, sin(a) * r]; });
   }
   private errs: number[][] = [];
   private stand() { const P = this.g.player, m = this.R!.me; P.x = m.x; P.z = m.z; P.y = m.y; P.vx = P.vz = P.vy = 0; P.grounded = true; P.eyeY = P.y + EYE; P.yaw = this.last.yaw = this.eye.yaw; P.pitch = this.last.pitch = 0; }
@@ -124,8 +125,8 @@ export class Hawk {
   private clean() {
     if (!this.on) return;
     const { g, live } = this, P = g.player, m = this.R!.me, st = g.stage;
-    this.on = false; CLOSED.box = null; card(g).close();
-    this.mitt.removeFromParent(); this.group.visible = false; this.trail.clear(); this.signs.clear(); this.words.clear();
+    this.on = false; CLOSED.box = null; card(g).close(); document.body.classList.remove('hawking');
+    this.mitt.removeFromParent(); this.group.visible = false; this.trail.clear(); this.signs.clear(); this.hoop.clear(); this.words.clear();
     if (live) { live.bars.visible = false; live.glove.visible = true; this.pile(0); for (const q of live.rail) live.people.remove(q); live.rail = []; const [x, z, yaw] = live.place.chair; live.mates.forEach((q, i) => { const a = yaw + (i ? -0.9 : 0.95); q.x = x - sin(a) * 1.5; q.z = z - cos(a) * 1.5; q.y = g.world.surface(q.x, q.z).y; q.mode = 'stand'; q.speed = 0; q.pose = null; q.yaw = atan2(q.x - x, q.z - z); q.look = null; }); }
     g.avatar.part('head').visible = true; g.avatar.change(0.2);
     st.zoom = 0; st.lens(); g.rig.cut(); g.store.data.camera.foot = this.foot;
@@ -145,7 +146,7 @@ export class Hawk {
     this.eye.turn(wrap(P.yaw - this.last.yaw), P.pitch - this.last.pitch, raw);
     const go = I.hit('Space') || I.hit('Mouse0') || I.hit('Enter'), hold = I.held('Space') || I.held('Enter');
     if (go) { I.eat('Space'); I.eat('Mouse0'); I.eat('Enter'); }
-    if (R.phase === 'over') { this.over += raw; if (go && this.over > 0.9) { this.deal(); return; } this.stay(); this.keys(); return; }
+    if (R.phase === 'over') { this.over += raw; if (go && this.over > 0.9) { this.deal(); return; } R.step(raw, IDLE); this.stay(); this.keys(); return; }
     const [f, r0] = I.move(), r = clamp(r0 + (I.held('ArrowRight') ? 1 : 0) - (I.held('ArrowLeft') ? 1 : 0), -1, 1), a = this.eye.yaw + this.eye.off, w = { ...IDLE, x: -sin(a) * f + cos(a) * r, z: -cos(a) * f - sin(a) * r, hold, keep };
     // Half a frame ago is the best guess for a controller, which is only read once a frame.
     this.ago = I.padded ? raw / 2 : clamp((performance.now() - this.pressed.t) / 1000, 0, raw);
@@ -230,7 +231,7 @@ export class Hawk {
 
   private finish() {
     const { g } = this, R = this.R!, n = (h: string) => R.marks.filter((m) => m.how === h).length, back = R.marks.filter((m) => m.back).length;
-    this.over = 0;
+    this.over = 0; document.body.classList.remove('hawking'); // what is said now belongs below the titles
     const j = judge(g, 'hawk', R.points);
     card(g).show({ title: 'Ballhawk', big: String(R.points), unit: `of ${MOST}`, ...j, pic: chart(g.world, this.place, R.marks), facts: [['On the fly', String(n('fly'))], ['After a hop, or picked up', String(n('hop') + n('pick'))], ['Thrown back', `${back} of 2`]] }, 600);
     if (n('fly') >= 5 && !g.quests.has('glovework')) g.quests.complete('glovework');
@@ -270,18 +271,23 @@ export class Hawk {
     const out = R.outward, caught = R.phase === 'mine' && R.got!.how === 'fly', chant = R.phase === 'throw' && !this.hush;
     L.rail.forEach((q, i) => {
       const x0 = this.place.rail[i], turned = R.phase !== 'lull' && !(R.phase === 'air' && (R.T < 1.2 + 0.12 * i || R.hit!.dud)) && R.phase !== 'over', s = R.hit && turned ? R.hit.spot : null, e = this.errs[i], tx = s ? s.x + e[0] : q.x, tz = s ? s.z + e[1] : 0;
-      const yaw = s ? atan2(q.x - tx, q.z - tz) : PI + 0.4 * sin(i * 2.1); q.yaw = wrap(q.yaw + wrap(yaw - q.yaw) * (1 - exp(-9 * dt))); q.z += ((turned ? x0[2] - 0.12 : x0[2] + 0.35) - q.z) * (1 - exp(-5 * dt));
-      q.mode = caught ? (i % 2 ? 'clap' : 'cheer') : chant ? (i % 3 ? 'clap' : 'shout') : 'stand';
+      // They stream along the rail to where it will come down: that is seen from far away. Whoever is there leans over and points.
+      const goal = out ? clamp(out.x + e[0] * 0.7 + (i - 2.5) * 0.8, this.place.rail[0][0] - 2, this.place.rail[L.rail.length - 1][0] + 2) : x0[0], go = goal - q.x, v = (out ? R.T > 1.2 + 0.09 * i : R.phase === 'lull' || R.phase === 'over') && abs(go) > 0.25 ? clamp(go * 2.4, -1, 1) * (out ? 4.2 : 2) : 0;
+      this.runs[i] += (v - this.runs[i]) * (1 - exp(-7 * dt)); const u = this.runs[i], runs = abs(u) > 0.6; q.x += u * dt;
+      const yaw = runs ? (u > 0 ? -PI / 2 : PI / 2) : s ? atan2(q.x - tx, q.z - tz) : PI + 0.4 * sin(i * 2.1); q.yaw = wrap(q.yaw + wrap(yaw - q.yaw) * (1 - exp(-9 * dt))); q.z += ((turned ? x0[2] - 0.12 : x0[2] + 0.35) - q.z) * (1 - exp(-5 * dt));
+      q.mode = runs ? 'walk' : caught ? (i % 2 ? 'clap' : 'cheer') : chant ? (i % 3 ? 'clap' : 'shout') : 'stand'; q.speed = abs(u);
       const far = s ? hypot(tx - q.x, tz - q.z) : 9, down = atan2(q.y + 1.4 - R.me.y, far);
-      q.pose = out ? () => aimArm(this.Q[i], down, i) : null; q.look = R.ball && turned ? R.ball : null;
+      q.pose = out && !runs ? () => aimArm(this.Q[i], down, i) : null; q.look = R.ball && turned && !runs ? R.ball : null;
     });
   }
+  /** How fast each of them runs along the rail. */
+  private runs = new Float32Array(8);
   private M = [new Sketch(), new Sketch()]; private Q = Array.from({ length: 8 }, () => new Sketch());
 
   // ----------------------------------------------------------------- pictures --
   private draw() {
     const { g, signs: S, white, trail } = this, R = this.R!, cam = g.stage.camera, C = cam.position, me = R.me, b = R.ball, W = g.world, px = (2 * Math.tan((cam.fov * D) / 2)) / innerHeight, touch = g.hud.touch;
-    S.clear();
+    S.clear(); this.hoop.clear();
     const seen = !!b && (R.phase === 'air' || R.phase === 'loose') && !(R.T > this.glint.from && R.T < this.glint.till);
     // In sight as soon as nothing is between it and the eye.
     if (b && R.phase === 'air' && !this.seen && R.T > 1.4) this.seen = R.block.sees(C.x, C.y, C.z, b.x, b.y, b.z);
@@ -309,7 +315,7 @@ export class Hawk {
     if (R.phase === 'throw' && !R.flung) {
       // Over the wall, straight ahead: a small ring that a large one closes on.
       const a = atan2(this.place.bat[0] - me.x, -(this.place.bat[2] - me.z)), x = me.x + sin(a) * 9, z = me.z - cos(a) * 9, y = me.y + 6.6, left = HEAVE.wind - R.wind, k = R.wind < 0 ? 1 : max(0, left) / HEAVE.wind, now = R.wind >= 0 && abs(left) < HEAVE.off;
-      S.put(MARK, x, y, z, 0.13, 0.7, now ? GOLD : PALE); S.put(HOOP, x, y, z, 0.34 + 1.5 * k, R.wind < 0 ? 0.45 : 0.95, now ? GOLD : PALE);
+      this.hoop.put(0, x, y, z, 0.13, 0.7, now ? GOLD : PALE); this.hoop.put(1, x, y, z, 0.34 + 1.5 * k, R.wind < 0 ? 0.45 : 0.95, now ? GOLD : PALE);
     }
     const A = this.alarm; if (A && (A.t * 2.4) % 1 > 0.5) for (const s of [0, 1]) { const u = A.car.l - 0.1, v = (s ? 1 : -1) * (A.car.w - 0.2), e = (A.car.hx * (C.x - A.car.x) + A.car.hz * (C.z - A.car.z)) > 0 ? 1 : -1; S.put(LAMP + s, A.car.x + e * u * A.car.hx - v * A.car.hz, A.car.y + 0.72, A.car.z + e * u * A.car.hz + v * A.car.hx, 0.2, 0.95, [1, 0.62, 0.12]); }
   }

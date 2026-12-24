@@ -158,6 +158,20 @@ export class Block implements Surroundings {
     if (deflect(b, nx, nz, keep, 0.72)) this.say(what, b); else { b.vx *= -0.3; b.vz *= -0.3; b.hits++; }
   }
 
+  /** Would a camera stand in something there? Houses of the map do not count: their walls are drawn from outside only, so from inside one looks straight through them. */
+  shuts(x: number, y: number, z: number) {
+    if (y < this.world.surface(x, z).y + 0.25) return true;
+    for (const p of this.cell(x, z).houses) if (p.style === -1 && x > p.minX && x < p.maxX && z > p.minZ && z < p.maxZ && p.z0 < y + 0.15 && topAt(p, x, z) > y - 0.15 && inPrism(p, x, z)) return true;
+    return this.cars.some((c) => y < c.top + 0.15 && on(c, x, z, 0.1));
+  }
+
+  /** Is this the narrow space between two houses? A camera in there sees nothing but walls, while one inside a house sees the street. */
+  narrow(x: number, y: number, z: number) {
+    if (this.place.field.some((b) => within(b, x, z, 0.5))) return false;
+    const k = this.world.surface(x, z).cls;
+    return k !== C.STREET && k !== C.SIDEWALK && k !== C.PAINT_WHITE && k !== C.PAINT_YELLOW && !this.cell(x, z).houses.some((p) => p.style >= 0 && p.z1 > y && x > p.minX && x < p.maxX && z > p.minZ && z < p.maxZ && inPrism(p, x, z));
+  }
+
   /** Can one see a point from another: is there nothing of the ballpark or a house in between? */
   sees(x: number, y: number, z: number, X: number, Y: number, Z: number) {
     const W = this.world, d = hypot(X - x, Y - y, Z - z), n = Math.ceil(d / 1.1);

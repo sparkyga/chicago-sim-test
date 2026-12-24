@@ -1,6 +1,6 @@
 import type { World } from '../../world/world';
 import { GRAB, Grab, follow, meet, where, type Spot, type Way } from '../baseball/catch';
-import { MPH, STEP, carry, launch, step, type Ball } from '../baseball/flight';
+import { MPH, STEP, STREET, carry, launch, step, type Ball, type Surroundings } from '../baseball/flight';
 import { AIM } from '../wrigley/plan';
 import { Block, on, type Car, type Event } from './block';
 import { FISH, Legs, wrap } from './legs';
@@ -40,6 +40,8 @@ export interface Hit {
 export interface Wish { /** Where to run, at most 1 long. */ x: number; z: number; /** The button went down, and how many seconds ago. */ press: boolean; ago: number; /** It is down. */ hold: boolean; /** Keep the ball of the visitors. */ keep: boolean }
 export const IDLE: Wish = { x: 0, z: 0, press: false, ago: 0, hold: false, keep: false };
 
+/** Nothing in the way: a good throw goes over whatever stands there. */
+const FREE: Surroundings = { floor: () => -1e9, ground: () => STREET, wind: [0, 0] };
 /** Somebody who has done this for thirty years: not fast, but there. They walk round cars. */
 export class Mate {
   vx = 0; vz = 0; y = 0; yaw = PI;
@@ -157,7 +159,8 @@ export class Round {
   get outward() { return this.phase === 'air' && this.T > 1.2 && !this.hit!.dud ? this.hit!.spot : null; }
 
   step(dt: number, w: Wish) {
-    if (dt <= 0 || this.phase === 'over') return;
+    if (dt <= 0) return;
+    if (this.phase === 'over') { this.me.step(dt, 0, 0); this.regulars(dt, this.me); return; }
     this.T += dt; this.since += dt;
     const { me } = this;
     if (this.phase === 'lull') {
@@ -269,7 +272,7 @@ export class Round {
     this.late = this.wind - (w.hold ? 0 : w.ago) - HEAVE.wind;
     if (this.late < -0.42) { this.wind = -1; return; } // let go long before: nothing has been thrown yet
     const ok = abs(this.late) <= HEAVE.off;
-    this.flung = { t: 0, ok, way: follow(this.lob(ok), this.live.reset(), this.surface, HEAVE.flies + 1) }; this.say(ok ? 'thrown' : 'short');
+    this.flung = { t: 0, ok, way: follow(this.lob(ok), ok ? FREE : this.live.reset(), this.surface, HEAVE.flies + 1) }; this.say(ok ? 'thrown' : 'short');
   }
   /** The throw: over the wall, or against it. */
   private lob(ok: boolean): Ball {
@@ -299,7 +302,9 @@ export class Round {
       if (this.mateHas >= 0) this.end('theirs');
     } else for (const m of mates) {
       if (this.phase === 'mine' && this.since < 0.05 && this.got?.how === 'fly' && hypot(m.x - me.x, m.z - me.z) < 7) { m.does = 'tip'; m.since = 0; m.goal = null; if (this.since - dt <= 0) this.say('tip'); }
-      if (this.phase === 'theirs' || this.phase === 'mine' || (m.does !== 'wait' && m.since < 1.3 && m.does !== 'go')) continue;
+      // Whoever has the ball gets some room, and the view.
+      const ax = m.x - me.x; if (m.does !== 'tip' && hypot(ax, m.z - me.z) < 2.7 && !m.goal) m.goal = [me.x + (ax < 0 ? -3.2 : 3.2), m.z];
+      if (this.phase === 'over') { m.does = 'wait'; m.plan = null; } else if (this.phase === 'theirs' || this.phase === 'mine' || (m.does !== 'wait' && m.since < 1.3 && m.does !== 'go')) continue;
       if (m.does !== 'wait') { m.does = 'wait'; m.plan = null; }
       if (!m.goal && hypot(m.x - m.home[0], m.z - m.home[1]) > 1.2) m.goal = [m.home[0], m.home[1]];
     }
