@@ -4,7 +4,7 @@ every time. Behind the leaves, in the same octave, a slow line of strings has be
 them, and one can see the lake."""
 from studio import *
 
-t = Track("Leaf by Leaf", bpm=94, key="B minor", meter=3, seed=1031, where="park lake:.4 home:.4", days="autumn", hour="day gold night:.5", line="One can see the lake again")
+t = Track("Leaf by Leaf", bpm=94, key="B minor", meter=3, seed=1031, where="park lake:.4 home:.4", days="autumn", hour="day gold night:.5", line="You can see the lake again")
 t.breathe(4, 0.035)
 t.tempo((0, 92), (44, 94), (54, 100), (55.8, 78), (56, 86), (74, 86), (83, 66))
 ROUND = "| Bm9 | . | Gmaj9 | . | D69/F# | . | Em11 | . | Bm9 | . | F#m7 | . | Gmaj9 | . | A9sus4 | . |"

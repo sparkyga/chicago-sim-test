@@ -66,7 +66,7 @@ export function grounds(g: Game, groups: Group[]) {
   if (!roof) return;
   const c = nearest(roof, CLARK), [x, z] = c.world(1.6, -c.side * (c.w - 0.6));
   g.locals.add({
-    id: 'etta', name: 'Etta', job: 'window cleaner', x, z, y: c.y(0, 0), yaw: c.yaw(1) + 0.9, hours: [8, 21], scale: 0.99,
+    id: 'etta', name: 'Etta', job: 'window washer', x, z, y: c.y(0, 0), yaw: c.yaw(1) + 0.9, hours: [8, 21], scale: 0.99,
     folk: { skin: 0x9a6038, hair: 0x2c1f18, top: 0x5f7f92, low: 0x3b4450, accent: 0xb5652f, wear: WEAR.cap },
     lines: [
       'All day I look in through other people\'s windows. Up here there are none, so I play.',

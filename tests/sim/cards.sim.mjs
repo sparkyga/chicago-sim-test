@@ -17,7 +17,7 @@ const t = suite('cards');
   const wrong = [];
   ORDERS.forEach((o, i) => { if (o.length !== 28 || new Set(o).size !== 28 || o.some((c) => !(c >= 0 && c < 52))) wrong.push(`order ${i} has cards twice`); for (let k = 0; k < 7; k++) if (walk(o, k) !== ends[i]) wrong.push(`order ${i} from ${k}: ${called(o[walk(o, k)])}`); if (ends[i] < 7) wrong.push(`order ${i} ends in the first row`); });
   const last = ORDERS.map((o, i) => o[ends[i]]); t.ok(ORDERS.length === 9 && !wrong.length && new Set(last).size === 9, `nine orders, from every card of the first row the same end, nine different ones: ${last.map(called).join(', ')}${some(wrong)}`);
-  const want = JSON.parse(readFileSync(`${process.env.SIM_ROOT}/.v2/briefs/w3-cards/decks.json`, 'utf8').toString()).decks; t.ok(want.every((d, i) => card(d.card) === last[i] && d.cards.every((c, k) => card(c) === ORDERS[i][k])), 'they are those that were checked beforehand');
+  const want = JSON.parse(readFileSync(`${process.env.SIM_ROOT}/tests/sim/decks.json`, 'utf8').toString()).decks; t.ok(want.every((d, i) => card(d.card) === last[i] && d.cards.every((c, k) => card(c) === ORDERS[i][k])), 'they are those that were checked beforehand');
   t.ok(Array.from({ length: 13 }, (_, c) => word(c).length).join('') === '3354435543454', 'three to five letters in every word');
 }
 // ---------------------------------------------------------------- what is in a hand

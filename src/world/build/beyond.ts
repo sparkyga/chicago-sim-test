@@ -22,7 +22,7 @@ export interface PlanJob { id: number; type: 'plan'; url: string; /** Half the d
 export interface LandGeo { x: number; z: number; pos: Float32Array; nrm: Int8Array; cls: Uint8Array; idx: Uint16Array | Uint32Array }
 export interface PlanGeo { near: Sheet; far: Sheet; land: LandGeo[]; decks: { pos: Float32Array; cls: Uint8Array; idx: Uint32Array }; /** Outlines of the walls in the lake. */ walls: Float32Array[]; cls: { near: Uint8Array; far: Uint8Array } }
 /** A picture of the ground: colours, and in alpha what kind of ground it is. */
-export interface Sheet { px: Uint8Array; w: number; h: number; box: [number, number, number, number] }
+export interface Sheet { px: Uint8Array; w: number; h: number; box: [number, number, number, number]; /** Width and height of the map it was made of, and of how many points one was taken. */ of: [number, number, number] }
 
 /** What the alpha of the ground picture says. */
 export const ROAD = 170, WET = 100;
@@ -125,7 +125,7 @@ export function buildPlan(p: Pack, lite: boolean): PlanGeo {
 }
 
 /** Colours for a raster of ground classes. Roofs differ from cell to cell. `step` 2 makes one pixel of four. */
-function sheet(cls: Uint8Array, w: number, h: number, box: Sheet['box'], step: number): Sheet {
+export function sheet(cls: Uint8Array, w: number, h: number, box: Sheet['box'], step: number): Sheet {
   const W = w / step, H = h / step, px = new Uint8Array(W * H * 4), R = PALETTE.map((c) => (c >> 16) & 255), G = PALETTE.map((c) => (c >> 8) & 255), B = PALETTE.map((c) => c & 255);
   for (const [k, c] of [[C.BUILDING, 0xa39c92], [C.LAKE, 0xb9b4aa], [C.RIVER, 0xa8a497]]) { R[k] = c >> 16; G[k] = (c >> 8) & 255; B[k] = c & 255; } // water is drawn by itself: its colour here must not stain the shore
   const alpha = new Uint8Array(256).fill(255);
@@ -140,5 +140,5 @@ function sheet(cls: Uint8Array, w: number, h: number, box: Sheet['box'], step: n
     const n = step * step;
     px[o] = Math.min(255, r / n); px[o + 1] = Math.min(255, g / n); px[o + 2] = Math.min(255, b / n); px[o + 3] = q / n;
   }
-  return { px, w: W, h: H, box };
+  return { px, w: W, h: H, box, of: [w, h, step] };
 }

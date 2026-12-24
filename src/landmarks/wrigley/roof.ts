@@ -27,13 +27,13 @@ export function roofs(): Kit {
   // Plates at both ends, back to back in one plane.
   for (const k of [0, FRAMES]) for (const [a, b] of [[e0, ridge], [ridge, e1]]) for (const r of [false, true]) K.end(k + (k ? 0.01 : -0.01), a[0], b[0], (q, s) => roofY(q, s) - 0.42, (q, s) => roofY(q, s) + 0.05, PAINT.steel, 0, r);
   // Seams of the roofing down the slope, and the ridge cap.
-  for (let k = 0; k <= FRAMES; k++) for (const [a, b] of [[e0, ridge], [ridge, e1]]) K.bar(K.p(k, a[0] + 0.1, a[1] + 0.02), K.p(k, b[0], b[1] + 0.02), 0.06, shade(PAINT.roof, 0.88));
-  for (const [a, b] of runs(0, FRAMES)) K.bar(K.p(a, ridge[0], ridge[1] + 0.02), K.p(b, ridge[0], ridge[1] + 0.02), 0.14, shade(PAINT.roof, 0.8));
+  for (let k = 0; k <= FRAMES; k++) for (const [a, b] of [[e0, ridge], [ridge, e1]]) K.bar(K.p(k, a[0] + 0.1, a[1] + 0.02), K.p(k, b[0], b[1] + 0.02), 0.06, shade(PAINT.roof, 0.88), 0, 0, 0);
+  for (const [a, b] of runs(0, FRAMES)) K.bar(K.p(a, ridge[0], ridge[1] + 0.02), K.p(b, ridge[0], ridge[1] + 0.02), 0.14, shade(PAINT.roof, 0.8), 0, 0, 0);
   // Trusses.
   const lo = 32.02, ns = [0.7, 3.8, 6.9, ridge[0], 12.9, 15.6, 18];
   for (let k = 0; k <= FRAMES; k++) {
     const hi = (s: number) => roofY(k, s) - th - 0.1;
-    K.bar(K.p(k, ns[0], lo), K.p(k, ns[6], lo), 0.14, g, 0, 1).bar(K.p(k, ns[0], hi(ns[0])), K.p(k, ridge[0], hi(ridge[0])), 0.14, g, 0, 1).bar(K.p(k, ridge[0], hi(ridge[0])), K.p(k, ns[6], hi(ns[6])), 0.14, g);
+    K.bar(K.p(k, ns[0], lo), K.p(k, ns[6], lo), 0.14, g, 0, 1).bar(K.p(k, ns[0], hi(ns[0])), K.p(k, ridge[0], hi(ridge[0])), 0.14, g, 0, 1, 2).bar(K.p(k, ridge[0], hi(ridge[0])), K.p(k, ns[6], hi(ns[6])), 0.14, g, 0, 0, 2);
     for (let i = 1; i < 6; i++) { K.rod(K.p(k, ns[i], lo), K.p(k, ns[i], hi(ns[i])), 0.09, g); if (i < 3) K.rod(K.p(k, ns[i], lo), K.p(k, ns[i + 1], hi(ns[i + 1])), 0.08, g); else if (i > 3) K.rod(K.p(k, ns[i], lo), K.p(k, ns[i - 1], hi(ns[i - 1])), 0.08, g); }
   }
   for (const s of [ns[1], ns[2], ns[4], ns[5]]) for (const [a, b] of runs(0, FRAMES)) K.bar(K.p(a, s, roofY(a, s) - th - 0.08), K.p(b, s, roofY(a, s) - th - 0.08), 0.12, g);
@@ -43,7 +43,7 @@ export function roofs(): Kit {
   // Lower roof.
   K.sheet(0, FRAMES, S_BACK, l1[0], lowRoofY, shade(PAINT.roof, 0.96)).walk(0, FRAMES, S_BACK, l1[0], lowRoofY, th, C.DECK).sheet(0, FRAMES, S_BACK - 0.1, l1[0], under(lowRoofY), shade(PAINT.cream, 0.7), M.BOARDS, true);
   K.face(0, FRAMES, l1[0], l1[1] - 0.45, l1[1] + 0.05, PAINT.steel, 0, true).face(0, FRAMES, l1[0] - 0.05, l1[1] - 0.45, l1[1] - 0.15, PAINT.steel).sheet(0, FRAMES, l1[0] - 0.05, l1[0], l1[1] - 0.45, PAINT.steel, 0, true);
-  for (let k = 0; k <= FRAMES; k++) K.bar(K.p(k, S_BACK, lowRoofY(k, S_BACK) - th - 0.12), K.p(k, l1[0] - 0.1, l1[1] - th - 0.12), 0.22, g).bar(K.p(k, S_BACK + 0.2, lowRoofY(k, S_BACK) + 0.02), K.p(k, l1[0] - 0.05, l1[1] + 0.02), 0.06, shade(PAINT.roof, 0.84));
+  for (let k = 0; k <= FRAMES; k++) K.bar(K.p(k, S_BACK, lowRoofY(k, S_BACK) - th - 0.12), K.p(k, l1[0] - 0.1, l1[1] - th - 0.12), 0.22, g, 0, 0, 2).bar(K.p(k, S_BACK + 0.2, lowRoofY(k, S_BACK) + 0.02), K.p(k, l1[0] - 0.05, l1[1] + 0.02), 0.06, shade(PAINT.roof, 0.84), 0, 0, 0);
   for (const k of [0, FRAMES]) for (const r of [false, true]) K.end(k + (k ? 0.01 : -0.01), l0[0], l1[0], (q, s) => lowRoofY(q, s) - 0.45, (q, s) => lowRoofY(q, s) + 0.05, PAINT.steel, 0, r);
   for (const k of VENTS) house(K, k, k === 17 || k === 33);
   club(K, 23.04, 27.96); crown(K, 15, 40);

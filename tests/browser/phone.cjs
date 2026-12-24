@@ -39,6 +39,9 @@ const { devices } = require('playwright');
     // "Starboard" was missing at the wheel of the beach house: phones hid every word of nine letters.
     r = await run(() => { sim.game.onKeys([{ code: 'KeyA', name: 'A', label: 'Port' }, { code: 'KeyD', name: 'D', label: 'Starboard' }], ''); return [...document.querySelectorAll('.pads button')].map((e) => [e.textContent, e.getBoundingClientRect().width, e.scrollWidth <= e.clientWidth + 1]); });
     t.ok(r.length === 2 && r.every(([, w, fits]) => w > 40 && fits), `${side}: a round button with a long word shows, and the word fits (${r.map(([n, w]) => `${n} ${w.toFixed(0)}`).join(', ')})`);
+    // Left is on the left, however the rows break.
+    r = await run(() => ['Space KeyA KeyD KeyE KeyV', 'Space KeyA KeyD KeyE', 'KeyA KeyD', 'Space KeyE KeyA KeyD', 'KeyD KeyA KeyE', 'Space KeyW KeyA KeyD KeyS'].filter((l) => { sim.game.onKeys(l.split(' ').map((code) => ({ code, name: code, label: { KeyA: 'Left', KeyD: 'Right' }[code] ?? 'Other' })), ''); const at = (t) => [...document.querySelectorAll('.pads button')].find((e) => e.textContent === t).getBoundingClientRect(), a = at('Left'), d = at('Right'); return a.x >= d.x; }));
+    t.ok(!r.length, `${side}: the left button is left of the right one ${r.join('; ')}`);
 
     // Two thumbs at once: walk and look.
     const sx = 86, sy = H - 92;

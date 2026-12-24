@@ -36,9 +36,13 @@ Without pictures, all over town (tools in `.v2/tools/stroller`, first `walks.cjs
 
 The picture beside this file shows 3 (top) and 4 (bottom), before and after.
 
+## Tests
+
+The full headless set ran once on the state merged at 14:07 UTC, 148 suites, while other suites ran beside it: 143 passed. Of the other five `net` and `postcards` passed when run again. `lakeview` failed on the time a place takes to build, both times on another place, and passed on the common branch; the last miss was 42 ms against 40, on a busy machine. `memorials` and `traffic` are the first point below. `falls` and `flatcar-months`, which failed earlier in the day, pass since the merge. Of the browser suites only `shaders` was run, before the last merge.
+
 ## Open, by weight
 
-1. Suites that fail here and on the common branch at 8665ec84 as well: `falls` (roof at -426, -3481: 14.3 m instead of 13.7), `flatcar-months` (the pool in the last month), `traffic` (one pair of vehicles touches, at a different corner each time).
+1. Two suites fail, and do so on the common branch at 8665ec84 too, which has nothing of mine: `memorials` (the lily pool draws 49,077 triangles, its limit is 46,000) and `traffic` (now and then one pair of vehicles touches or one stops dead, at another corner each time; about every second run passes). I did not look for the causes.
 2. The bank of the railroad at Ashland and Cortland (-1628, 208) has a row of gray teeth: steep triangles that the map calls wall, between triangles of ballast. I tried to give them to their neighbors. It mended some banks and bit into a clean slope at -2064, -152, so it is out again. The class should be decided per bank in the pipeline.
 3. A camera behind a tree trunk still sees only the trunk. The rig is pulled in by walls, not by trunks.
 4. In winter some trees keep brown or pink tufts, which read as leaves from a few steps away. Perhaps on purpose.

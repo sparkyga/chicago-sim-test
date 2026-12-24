@@ -19,7 +19,7 @@ const LINES = {
   land: ['The map ends about here. The city goes on, the drawing does not.', 'Past the barrier. There is another block of this, then you turn around.', 'This part opens in phase two. Phase one is running late.', 'Road closed, map closed. A little farther, if you like.'],
   back: ['Detour: back the way you came.', 'End of the detour. It was a loop.', 'Nothing farther out has a permit yet.'],
   water: ['Past the buoys. The current runs home from here.', 'Beyond the buoys the lake belongs to Michigan. The current agrees.'],
-  air: ['Headwind. The map ends ahead, and the wind knows it.', 'Strong wind off the edge of the map. It will bring you round.'],
+  air: ['Headwind. The map ends ahead, and the wind knows it.', 'Strong wind off the edge of the map. It will turn you around.'],
 };
 
 /** The edge of the map, for everybody who moves: a street that leads nowhere, wind in the air, a current on the lake.
@@ -118,7 +118,7 @@ export class Edge {
     if (d < TURN) {
       if (d < 7) this.turned = false;
       if (this.lost > 9 && this.turned && !this.free) { this.fetch(); return; } // on the way home, and wedged
-      if (this.lost > 9 && !this.told) { this.told = true; g.hud.say(g.hud.how('R takes you back to this side of the works', 'Menu, then Get unstuck, takes you back to this side')); }
+      if (this.lost > 9 && !this.told) { this.told = true; g.hud.say(g.hud.how('R takes you back to this side of the road work', 'Menu, then Get unstuck, takes you back to this side')); }
       if (this.lost > 18) { this.fetch(); return; } // held up by something else, such as a car that waits for this one
       if (this.turned && !this.free && !long && sp > 0.3) this.homeward(dx, dz, nx, nz, (v ? 1.1 : 0.9) * dt);
       this.yaw = P.yaw;

@@ -69,9 +69,9 @@ export function walsh(g: Game) {
     lines: [
       (q) => (found(q, 'walsh') ? 'Buckets all the way down. He told me so. I said eat your lunch.' : 'Somebody left a red bucket by the slide. Upside down. Every kid walks around it and nobody touches it.'),
       'The 606 ends right behind you. It was a freight line until 2001, and a park since 2015.',
-      (q) => (found(q, 'walsh') ? 'A key? Then somewhere there is a door that has been waiting a long time.' : 'My son says there is a bucket under the bucket. He is four. He is usually right.'),
-      'Grown-ups fit on the swings. I have seen it. Hold on until the top.',
-      (q) => (q.stage.conditions.snowCover > 0.25 ? 'Slide is faster in snow. That is physics, or possibly the snow pants.' : 'The dog park is on the other side of the hill. That is why it is so quiet here. It is never quiet there.'),
+      (q) => (found(q, 'walsh') ? 'A key? Then somewhere there’s a door that has been waiting a long time.' : 'My son says there’s a bucket under the bucket. He’s four. He’s usually right.'),
+      'Grown-ups fit on the swings. I’ve seen it. Hold on until the top.',
+      (q) => (q.stage.conditions.snowCover > 0.25 ? 'Slide is faster in snow. That’s physics, or possibly the snow pants.' : 'The dog park is on the other side of the hill. That’s why it’s so quiet here. It’s never quiet there.'),
     ],
   });
 }

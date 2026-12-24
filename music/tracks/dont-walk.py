@@ -5,7 +5,7 @@ the whole avenue turns green, a wave from near to far, five fifths on top of eac
 whistle. The next light turns red again, but by then nobody listens to it any more."""
 from studio import *
 
-t = Track("Don't Walk", bpm=88, key="F major", seed=3, where="busy home river:.6 rail:.4", hour="late", after=40, line="Nobody there, and one still waits at red")
+t = Track("Don't Walk", bpm=88, key="F major", seed=3, where="busy home river:.6 rail:.4", hour="late", after=40, line="Nobody there, and you still wait at red")
 t.tempo((0, 88), (26, 88), (30, 90), (60, 90), (76, 84))
 
 t.section("a block", 0)

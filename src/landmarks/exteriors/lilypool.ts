@@ -29,17 +29,17 @@ const track = (x: number, z: number) => { let d = 1e9; for (const P of PATHS) fo
 const shore = (x: number, z: number) => { let d = 1e9; for (let i = 0; i < POND.length; i++) d = Math.min(d, seg(x, z, POND[i], POND[(i + 1) % POND.length])); return inRing(FLAT, x, z) ? -d : d; };
 
 // -------------------------------------------------------------- stones ----
-/** Upright sides and a level top for an outline of any turn. */
-function prism(S: Shape, ring: XZ[], y0: number, y1: number, color: number, code: number = M.ROCK, top = color) {
+/** Upright sides and a level top for an outline of any turn. No side that lies whole behind `back`. */
+function prism(S: Shape, ring: XZ[], y0: number, y1: number, color: number, code: number = M.ROCK, top = color, back = -1e9) {
   let a = 0; ring.forEach(([x, z], i) => { const [u, v] = ring[(i + 1) % ring.length]; a += x * v - u * z; }); const R = a > 0 ? [...ring].reverse() : ring;
-  R.forEach((p, i) => { const q = R[(i + 1) % R.length]; S.quad([p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], [p[0], y1, p[1]], color, code); });
+  R.forEach((p, i) => { const q = R[(i + 1) % R.length]; if (p[0] < back && q[0] < back) return; S.quad([p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], [p[0], y1, p[1]], color, code); });
   for (let i = 1; i + 1 < R.length; i += 2) { const p = R[0], q = R[i], r = R[i + 1], s = R[Math.min(i + 2, R.length - 1)]; S.quad([p[0], y1, p[1]], [q[0], y1, q[1]], [r[0], y1, r[1]], [s[0], y1, s[1]], top, 0); }
 }
 /** Broken outline of a flat stone, `d` deep and `w` wide. */
 const broken = (x: number, z: number, d: number, w: number, r: () => number): XZ[] => ([[0.5, 0.32], [0.46, -0.36], [0.05, -0.5], [-0.5, -0.4], [-0.48, 0.38], [0.02, 0.5]] as XZ[]).map(([u, v]) => [x + d * (u + (r() - 0.5) * 0.17), z + w * (v + (r() - 0.5) * 0.15)]);
-/** Flat stones on top of each other from y0 up to y1, each a little out of line. Gives the outline of the top one. */
-function stack(S: Shape, x: number, z: number, d: number, w: number, y0: number, y1: number, r: () => number, back = 0.06) {
-  let y = y0, R: XZ[] = [], i = 0; while (y < y1 - 0.03) { const t = Math.min(y1 - y, 0.09 + r() * 0.085), k = 1 - r() * 0.16; R = broken(x - back * i + (r() - 0.5) * 0.2, z + (r() - 0.5) * 0.24, d * k, w * (1 - r() * 0.14), r); prism(S, R, y - 0.01, y + t, STONE[Math.floor(r() * 5)]); y += t; i++; } return R;
+/** Flat stones on top of each other from y0 up to y1, each a little out of line. Gives the outline of the top one. Stones whose top lies below `wet` are not drawn: the water is dark. Nor are the backs of those below `bank`: they stick in it. */
+function stack(S: Shape, x: number, z: number, d: number, w: number, y0: number, y1: number, r: () => number, back = 0.06, wet = -99, bank = -99) {
+  let y = y0, R: XZ[] = [], i = 0; while (y < y1 - 0.03) { const t = Math.min(y1 - y, 0.09 + r() * 0.085), k = 1 - r() * 0.16; R = broken(x - back * i + (r() - 0.5) * 0.2, z + (r() - 0.5) * 0.24, d * k, w * (1 - r() * 0.14), r); const c = STONE[Math.floor(r() * 5)]; if (y + t > wet) prism(S, R, y - 0.01, y + t, c, M.ROCK, c, y + t < bank ? x - back * i - d * 0.3 : -1e9); y += t; i++; } return R;
 }
 
 // --------------------------------------------------------------- banks ----
@@ -55,7 +55,7 @@ function banks(k: Kit, water: number, P: Meadow) {
       const ledge = drift(x, z, 13, 3), wide = W * (1.05 + r() * 0.35), A = Math.atan2(-nz, nx);
       if (ledge > 0.4) {
         // One stack at the water, a second step behind it where the bank is high enough for one.
-        p.frame(x - nx * 0.35 - 1326, 0, z - nz * 0.35 + 548, A); const top = Math.max(0.25, h + 0.05 + (r() - 0.5) * 0.16), R = stack(D, 0.05, 0, 1.5, wide, -0.3, top, r); turn(p, R, -0.4, top);
+        p.frame(x - nx * 0.35 - 1326, 0, z - nz * 0.35 + 548, A); const top = Math.max(0.25, h + 0.05 + (r() - 0.5) * 0.16), R = stack(D, 0.05, 0, 1.5, wide, -0.3, top, r, 0.06, -0.04, h - 0.03); turn(p, R, -0.4, top);
         if (ledge > 0.62 && track(x - nx * 1.9, z - nz * 1.9) > 2.2) { const y1 = top + 0.24 + r() * 0.3, R2 = stack(D, -1.25, (r() - 0.5) * 0.6, 1.25, wide * 0.9, h - 0.1, y1, r); turn(p, R2, h - 0.2, y1); if (ledge > 0.74) { const R3 = stack(D, -2.1, (r() - 0.5) * 0.8, 0.95, wide * 0.8, h, y1 + 0.3, r); turn(p, R3, h, y1 + 0.3); } }
         p.frame();
       } else if (r() < 0.85) { for (const [o, e] of [[0.35, -0.45], [0.05, 0.4]]) { const X = x + nx * o + ux * e * W, Z = z + nz * o + uz * e * W, c = r(); if (track(X, Z) < 1.5) continue; if (o > 0.2 && c < 0.6) P.reeds(X, water, Z, 0.7 + r() * 0.35); else P.sedge(X, Math.max(water, k.ground(X, Z)), Z, 1.2 + r() * 0.7); } }
@@ -153,7 +153,7 @@ function fall(k: Kit, water: number) {
 // --------------------------------------------------------------- water ----
 /** Lilies from bank to bank, with dark water between the drifts: many small leaves nearby, fewer big ones from afar. */
 function lilies(k: Kit, water: number, near: boolean) {
-  const P = new Meadow(k.x, k.y, k.z, near ? 58 : 59), r = dice(near ? 90210 : 90211), lite = k.g.world.lite, st = near ? (lite ? 0.85 : 0.62) : 1.5, big = near ? (lite ? 1.45 : 1.1) : 2.6;
+  const P = new Meadow(k.x, k.y, k.z, near ? 58 : 59), r = dice(near ? 90210 : 90211), lite = k.g.world.lite, st = near ? (lite ? 0.9 : 0.62) : 1.75, big = near ? (lite ? 1.53 : 1.1) : 3;
   for (let x = 1304; x < 1345; x += st) for (let z = -603; z < -495; z += st) {
     const X = x + (r() - 0.5) * st * 0.7, Z = z + (r() - 0.5) * st * 0.7, c = r(), d = r(), e = r(); if (shore(X, Z) > -0.55 - big * 0.2) continue;
     const g = drift(X, Z, 15, 5) * 0.75 + drift(X, Z, 5, 6) * 0.25; { const dx = X - PAVILION[0], dz = Z - PAVILION[1], u = dx * Math.cos(TURN) - dz * Math.sin(TURN), v = dx * Math.sin(TURN) + dz * Math.cos(TURN); if (u < 6.6 && v > -10 && v < 10) continue; } // clear water before the terrace

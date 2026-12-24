@@ -1,4 +1,4 @@
-// Is a course fair? Made-up people fly it with mouse, keys and thumb, new, fair and good.   node .v2/tools/plane/run.mjs .v2/tools/plane/people.mjs course [seeds]
+// Is a course fair? Made-up people fly it with mouse, keys and thumb, new, fair and good.   node tests/tools/making/plane/run.mjs tests/tools/making/plane/people.mjs course [seeds]
 import { boot } from '@/tests/sim/boot.mjs';
 import { layout } from '@/src/game/race';
 import { way } from '@/src/game/race/way';

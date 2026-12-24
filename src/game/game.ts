@@ -103,6 +103,8 @@ export interface Act {
   cancel?: () => void;
   /** Calling a vehicle simply ends it. */
   easy?: boolean;
+  /** While a score runs no single key ends it: a vehicle key then does what the first E does, it asks. True if it has asked, false if there is nothing to lose; `easy` decides then. */
+  asks?: () => boolean;
   /** Keys that it wants although nobody is told: digits, which would call a vehicle. */
   takes?: (code: string) => boolean;
   /** The floor goes along, as in a train: a question is not taken back because of the way it makes. */
@@ -271,7 +273,7 @@ export class Game {
     this.garage = new Garage(world, stage.scene, this.player, this.avatar, this.fx, {
       say: (t) => hud.say(t),
       unlocked: (d) => this.unlocked(d),
-      busy: () => { if (this.act?.easy) this.leaveAct(); return this.act ? this.act.why ?? 'Not right now' : null; },
+      busy: () => { if (this.act?.asks?.()) return this.act.why ?? 'Not right now'; if (this.act?.easy) this.leaveAct(); return this.act ? this.act.why ?? 'Not right now' : null; },
       // The player and not the camera, which is still inside when one has just stepped out of the door.
       indoors: () => { const P = this.player, r = this.rooms.at(P.x, P.y + 1, P.z); return !!r && r.keep < 0.5; },
       steering: () => ({ mouse: settings.flyByMouse, invert: settings.invertY, calm: STILL }),
@@ -723,7 +725,7 @@ export class Game {
     const { settings: s, hud } = this, live = s.time === 'live', lent = s.weather === this.lent?.now ? this.lent : null;
     this.lent = null;
     this.outdoors({ time: live && !lent ? 'noon' : 'live', ...(lent ? { weather: lent.was } : {}) });
-    hud.say(s.time !== 'live' ? hud.how('Daylight on. N goes back to Chicago time.', 'Daylight on') : live ? 'Back to the weather of before' : 'Back to Chicago time');
+    hud.say(s.time !== 'live' ? hud.how('Daylight on. N goes back to Chicago time.', 'Daylight on') : live ? 'Back to the earlier weather' : 'Back to Chicago time');
   }
 
   private markT = 0;

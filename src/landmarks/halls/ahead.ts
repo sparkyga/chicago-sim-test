@@ -9,6 +9,8 @@ export class Ahead<T> {
   private out: T | undefined;
   constructor(private make: () => Generator<void, T>) {}
   get ready() { return this.out !== undefined; }
+  /** Something of it is there, if only a part. */
+  get begun() { return this.ready || this.run !== null; }
   /** Spend up to this many milliseconds on it. */
   work(ms: number): boolean {
     if (this.out !== undefined) return true;
@@ -18,6 +20,8 @@ export class Ahead<T> {
     return false;
   }
   get(): T { this.work(Infinity); return this.out!; }
+  /** Let go of it. Whoever wants it again has it made again. */
+  forget(free: (o: T) => void) { const o = this.out; this.run = null; this.out = undefined; if (o !== undefined) free(o); }
 }
 
 /** Geometry that outlives the place it stands in, so coming back costs nothing. */
