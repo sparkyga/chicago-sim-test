@@ -95,7 +95,7 @@ function level(a: Record<string, any>, L: Straight[], size: number) {
     }
     const at = (x: number, z: number) => { const s = (x - x0) * ux + (z - z0) * uz; let i = 0; while (i < y.length - 2 && y[i + 1][0] < s) i++; const [a, b] = [y[i], y[i + 1]], f = Math.min(1, Math.max(0, (s - a[0]) / (b[0] - a[0]))); return Math.round((a[1] + (b[1] - a[1]) * f) * 100); };
     for (const [X, Y] of [['dxy', 'dz'], ['dex', 'dez'], ['dkbx', 'dkbz']]) if (a[X]) for (let i = 0; i < a[Y].length; i++) { const x = a[X][i * 2] * q, z = a[X][i * 2 + 1] * q; if (inRing(ring, x, z)) a[Y][i] = at(x, z); }
-    if (a.dk) for (let i = 0; i < a.dk.length; i++) if ((a.dk[i] === C.PAINT_WHITE || a.dk[i] === C.PAINT_YELLOW) && inRing(ring, a.dxy[i * 2] * q, a.dxy[i * 2 + 1] * q)) a.dk[i] = C.STREET; // the module paints its own lines
+    if (to && a.dk) for (let i = 0; i < a.dk.length; i++) if ((a.dk[i] === C.PAINT_WHITE || a.dk[i] === C.PAINT_YELLOW) && inRing(ring, a.dxy[i * 2] * q, a.dxy[i * 2 + 1] * q)) a.dk[i] = C.STREET; // whoever moves the lines of the slab paints its own
   }
 }
 
