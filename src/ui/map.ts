@@ -28,16 +28,15 @@ const COLOR = (() => {
 const RGBA = new Uint32Array(COLOR.map((h, i) => !i ? 0 : ((255 << 24) | ((h & 255) << 16) | (h & 0xff00) | (h >> 16)) >>> 0));
 const TILE = 256;
 
-/** The ground map as pictures: one coarse sheet and sharp tiles made when needed. */
-export class MapBase {
+/** A raster of ground classes as pictures: one coarse sheet, and sharp tiles made when needed. */
+class Sheet {
   private mid: HTMLCanvasElement | null = null;
-  private far: HTMLCanvasElement | null = null;
   private tiles = new Map<number, HTMLCanvasElement>();
-  constructor(readonly world: World) {}
+  constructor(private cls: Uint8Array, private w: number, private h: number, private x: number, private z: number, private res: number) {}
 
   private sheet() {
     if (this.mid) return this.mid;
-    const { w, h } = this.world.man.overview, o = this.world.overview, W = w >> 1, H = h >> 1, e = document.createElement('canvas');
+    const { w, h, cls: o } = this, W = w >> 1, H = h >> 1, e = document.createElement('canvas');
     e.width = W; e.height = H;
     const c = e.getContext('2d')!, im = c.createImageData(W, H), d = im.data, R = COLOR.map((v) => v >> 16), G = COLOR.map((v) => (v >> 8) & 255), B = COLOR.map((v) => v & 255);
     for (let y = 0, q = 0; y < H; y++) for (let x = 0, p = y * 2 * w; x < W; x++, p += 2, q += 4) {
@@ -49,7 +48,42 @@ export class MapBase {
     return (this.mid = e);
   }
 
-  /** Lake and land outside the mapped area. */
+  private tile(i: number, j: number) {
+    const k = j * 64 + i, t = this.tiles.get(k);
+    if (t) return t;
+    const { w, cls: o } = this, e = document.createElement('canvas');
+    e.width = e.height = TILE;
+    const c = e.getContext('2d')!, im = c.createImageData(TILE, TILE), d = new Uint32Array(im.data.buffer);
+    for (let y = 0, n = Math.min(TILE, w - i * TILE); y < TILE; y++) for (let x = 0, p = (j * TILE + y) * w + i * TILE; x < n; x++) d[y * TILE + x] = RGBA[o[p + x]];
+    c.putImageData(im, 0, 0);
+    this.tiles.set(k, e);
+    return e;
+  }
+
+  /** X and Z turn metres into pixels, s is pixels per metre. */
+  draw(c: CanvasRenderingContext2D, W: number, H: number, X: (x: number) => number, Z: (z: number) => number, cx: number, cz: number, s: number) {
+    const { w, h, x: x0, z: z0, res } = this;
+    if (s * res < 0.84) { c.drawImage(this.sheet(), X(x0), Z(z0), w * res * s, h * res * s); return; }
+    const m = TILE * res, i0 = Math.max(0, Math.floor((cx - W / 2 / s - x0) / m)), i1 = Math.min(Math.ceil(w / TILE) - 1, Math.floor((cx + W / 2 / s - x0) / m)), j0 = Math.max(0, Math.floor((cz - H / 2 / s - z0) / m)), j1 = Math.min(Math.ceil(h / TILE) - 1, Math.floor((cz + H / 2 / s - z0) / m));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const ax = Math.round(X(x0 + i * m)), az = Math.round(Z(z0 + j * m)), bx = Math.round(X(x0 + (i + 1) * m)), bz = Math.round(Z(z0 + (j + 1) * m));
+      c.drawImage(this.tile(i, j), ax, az, bx - ax, bz - az);
+    }
+  }
+}
+
+/** The ground map: the mapped area, and around it the rest of the city as soon as that has loaded. */
+export class MapBase {
+  private far: HTMLCanvasElement | null = null;
+  private around: Sheet[] = [];
+  private map: Sheet;
+  constructor(readonly world: World) {
+    const { x0, z0, overview: { w, h, res } } = world.man;
+    this.map = new Sheet(world.overview, w, h, x0, z0, res);
+    world.beyond.onReady.push(() => { this.around = world.beyond.sheets.map((q) => new Sheet(q.cls, q.w, q.h, q.x, q.z, q.res)); });
+  }
+
+  /** Lake and land outside the mapped area, until more is known. */
   private beyond() {
     if (this.far) return this.far;
     const { cls, n } = this.world.outer, e = document.createElement('canvas');
@@ -58,18 +92,6 @@ export class MapBase {
     for (let i = 0; i < n * n; i++) d[i] = cls[i] === C.LAKE ? RGBA[C.LAKE] : land;
     c.putImageData(im, 0, 0);
     return (this.far = e);
-  }
-
-  private tile(i: number, j: number) {
-    const k = j * 64 + i, t = this.tiles.get(k);
-    if (t) return t;
-    const { w } = this.world.man.overview, o = this.world.overview, e = document.createElement('canvas');
-    e.width = e.height = TILE;
-    const c = e.getContext('2d')!, im = c.createImageData(TILE, TILE), d = new Uint32Array(im.data.buffer);
-    for (let y = 0; y < TILE; y++) for (let x = 0, p = (j * TILE + y) * w + i * TILE; x < TILE; x++) d[y * TILE + x] = RGBA[o[p + x]];
-    c.putImageData(im, 0, 0);
-    this.tiles.set(k, e);
-    return e;
   }
 
   /** Draw the map centred on (cx, cz) with s pixels per metre, `k` pixels to a point of the screen. What lies past the road works is faded. */
@@ -83,20 +105,14 @@ export class MapBase {
     c.restore();
   }
   private ground(c: CanvasRenderingContext2D, W: number, H: number, cx: number, cz: number, s: number) {
-    const { x0, z0 } = this.world.man, { w, h, res } = this.world.man.overview, X = (x: number) => (x - cx) * s + W / 2, Z = (z: number) => (z - cz) * s + H / 2;
+    const X = (x: number) => (x - cx) * s + W / 2, Z = (z: number) => (z - cz) * s + H / 2;
     c.fillStyle = '#e4dccb';
     c.fillRect(0, 0, W, H);
-    const O = this.world.outer;
-    c.imageSmoothingEnabled = true;
-    c.drawImage(this.beyond(), X(-O.half), Z(-O.half), O.n * O.res * s, O.n * O.res * s);
     c.imageSmoothingEnabled = true;
     c.imageSmoothingQuality = 'high';
-    if (s < 0.42) { c.drawImage(this.sheet(), X(x0), Z(z0), w * res * s, h * res * s); return; }
-    const m = TILE * res, i0 = Math.max(0, Math.floor((cx - W / 2 / s - x0) / m)), i1 = Math.min(w / TILE - 1, Math.floor((cx + W / 2 / s - x0) / m)), j0 = Math.max(0, Math.floor((cz - H / 2 / s - z0) / m)), j1 = Math.min(h / TILE - 1, Math.floor((cz + H / 2 / s - z0) / m));
-    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-      const ax = Math.round(X(x0 + i * m)), az = Math.round(Z(z0 + j * m)), bx = Math.round(X(x0 + (i + 1) * m)), bz = Math.round(Z(z0 + (j + 1) * m));
-      c.drawImage(this.tile(i, j), ax, az, bx - ax, bz - az);
-    }
+    const O = this.world.outer;
+    if (!this.around.length) c.drawImage(this.beyond(), X(-O.half), Z(-O.half), O.n * O.res * s, O.n * O.res * s);
+    for (const l of [...this.around, this.map]) l.draw(c, W, H, X, Z, cx, cz, s);
   }
 }
 
