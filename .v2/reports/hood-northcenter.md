@@ -1,6 +1,6 @@
 # North Center
 
-26 pages in `src/world/book/northcenter.ts`, hand-made pieces in `src/landmarks/hoods/northcenter-*.ts`. Pictures: `hood-northcenter-schools-churches.jpg`, `hood-northcenter-parks-corners.jpg`. Scores are my own, from comparing with the photos.
+25 pages in `src/world/book/northcenter.ts`, hand-made pieces in `src/landmarks/hoods/northcenter-*.ts`. Pictures: `hood-northcenter-schools-churches.jpg`, `hood-northcenter-parks-corners.jpg`. Scores are my own, from comparing with the photos.
 
 | Building | Source | What was done | Before | After |
 |---|---|---|---|---|
@@ -26,7 +26,7 @@
 | Belmont and Damen, two houses | two photos | pages | 3 | 6 |
 | Brownstone, post office, Constellation, Cornelia Arts | one photo each | pages; letters and flag at the post office | 3 | 5 |
 
-Not touched for lack of a photo that surely shows the building: Galilee Baptist Church, Church of the Good News, Lock Up, Ace Hardware, Timber Lanes, Boys & Girls Club, Mary Crane Center, 3936 N Leavitt (its page only says that something stands at its walls).
+Not touched for lack of a photo that surely shows the building: Galilee Baptist Church, Church of the Good News, Lock Up, Ace Hardware, Timber Lanes, Boys & Girls Club, Mary Crane Center, 3932 and 3936 N Leavitt (their pages only say that something stands at their walls).
 
 ## For LOG.md: what is guessed
 
@@ -39,7 +39,7 @@ Not touched for lack of a photo that surely shows the building: Galilee Baptist 
 
 ## Checks
 
-- `tsc` clean. `book` 4/4, `fronts` 8/8, `visit` 12/12. `free` 12/12 with everything but the schools of St. Benedict and the driveways of the firehouses, which came later.
-- `houses` 4/4 on this branch before merging. After merging the common branch it names five spots, all of other parts: waller, nnskinner, archery, nnjoseph, grounds:clark.
+- `tsc` clean. `book` 4/4, `fronts` 8/8, `visit` 12/12, `free` 12/12. `visit` ran before the last changes (the bay of the tied house, the driveways of the firehouses).
+- `houses` 3/4: after merging the common branch it names five spots, all of other parts: waller, nnskinner, archery, nnjoseph, grounds:clark. None of North Center.
 - On foot in steps of half a metre, from the sidewalk and back: both tennis courts, the key basket, pool deck, playgrounds, dog park, field house and all doors listed above are reached.
 - Triangles close by, in a picture 720 high: Bell 10,000, St. Benedict 8,600 and its tower 4,400, Alcott 6,500, Jahn 6,400, the others under 3,000. That is over the 6,000 of the brief for Bell and St. Benedict; everything around any one place stays under 25,000.
