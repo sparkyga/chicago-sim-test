@@ -112,6 +112,8 @@ def main():
         os.execv(str(PY), [str(PY), __file__, *sys.argv[1:]])
     import logging
     import warnings
+    if all((Path.home() / ".cache/huggingface/hub" / f"models--{n}").exists() for n in ("facebook--audiobox-aesthetics", "laion--clap-htsat-unfused", "laion--larger_clap_music_and_speech")):
+        os.environ["HF_HUB_OFFLINE"] = "1"  # everything is here: ask nobody
     warnings.filterwarnings("ignore")
     logging.disable(logging.WARNING)
     e = Ear()

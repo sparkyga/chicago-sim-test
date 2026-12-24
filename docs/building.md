@@ -64,6 +64,7 @@ export function kiosk(g: Game) {
 
 - Trees, street furniture and parked cars come from the map data and may stand in the way. `g.world.clearing(ring, { trees, furniture, cars })` leaves them out inside a ring of `[x, z]` corners. With `buildings` or `decks` set it also drops mapped buildings (you draw them then) or platforms and footbridges. `g.world.cut(x, z, top)` lowers a building with a wrong height. Call these when the module registers, not in `build()`.
 - `g.world.enclose(ring, [x, z, yaw])` marks a yard or a pond nobody is to be put into, and where people are let out of it. Teleports, R, vehicles that are called and getting off them keep to it. Only for places without a gate. Call it when the module registers.
+- `src/landmarks/ice.ts` freezes the harbor beside the old angler and North Pond from December 15 to March 5. The ice is a floor like any other (class `C.ICE`). `iceAt(x, z)` gives its height, or null where there is none now; `sweep(x, z, r)` keeps a round spot free of snow; `onIce` hears when a sheet forms or melts. Another sheet is one more outline in `SHEETS`.
 - Positions that two modules share are in `src/landmarks/spots.ts`.
 - A place on the map goes into `src/game/places.ts`. Where a jump to it ends, and what the player looks at from there, goes into `FRONTS` in `src/landmarks/exteriors/fronts.ts`. The suite `fronts` checks that nothing stands in the way. For the pin of a quest or a game, `look: [x, z]` is what the player faces on arrival; the suite `visit` checks it.
 
@@ -85,7 +86,9 @@ A closed interior needs a `Room`: `{ x, z, a, hx, hz, y0, y1, color, level, keep
 - Input: `g.input.hit('Space')`, `held`, `eat`, `move()` for the direction keys or thumb stick, `key(code, name, label)` for the list.
 - `g.quests.complete(id)`, `has(id)`; `g.progress.gain(n, 'why')`; `g.store.data.counts[k]` and `best[k]` for anything to remember, then `g.store.touch()`.
 - An act with `easy: true` ends by itself when the player calls a vehicle. In first person the figure is hidden; `landmarks/courts/hands.ts` draws a pair of arms for something held in the hands.
-- A small game with a best result: `g.games.add({ id, name, say, low?, x, z, look? })` when the module registers, `g.games.result(id, value)` at the end of a round. It handles records, XP (20 for the first round, 10 for a new best, three times a day at most) and the journal.
+- An act with `game: '<id>'` is a small game: unlock messages wait until it is over, and on a phone the small map, the street sign and the buttons at the top make room for it.
+- A small game with a best result: `g.games.add({ id, name, say, low?, x, z, look?, spots?, medals?, top? })` when the module registers, `g.games.result(id, value)` at the end of a round. It handles records, XP (20 for the first round, 10 for a new best, three times a day at most; 30, 50 and 80 for each medal, once) and the journal. `top` is a fourth medal, 100 XP, that nobody hears of before reaching it.
+- At the end of a round every small game shows the same card: `card(g).show({ title, big: '17', unit: 'of 30', ...judge(g, id, 17), dots, facts, who, says })` from `src/ui/card.ts`. `judge` hands the result to `g.games` and gives the medal, the difference to the best and what the next medal asks for. The card goes away after 8 seconds or with `close()`; its keys (Space "Again", E "Leave") belong into the `keys` of the act.
 - `g.fx.burst(...)`, `g.fx.add(...)` for particles. `audio.play(name, level)`, `audio.loop(name, level)`, `audio.tone(...)`, `audio.hiss(...)`; multiply by `audio.near(x, z, range)` for sounds that belong to a place.
 - Time and weather: `g.stage.conditions` (time, cloud, rain, snow, wind, wet), `U.uNight.value` from 0 to 1, `g.live.data.cubs`.
 - `g.each.push((dt) => …)` runs every frame, everywhere, also behind the start screen and while loading. Return early when the player is far away.
@@ -106,6 +109,16 @@ g.marks.push({ id: 'races', title: 'Races', pins: () => list, line: () => course
 - A new setting needs a field in `Settings` and `DEFAULTS` (`src/core/settings.ts`). `k.pick`, `k.toggle` and `k.slide` read, change and save it. `g.onSettings.push((s) => …)` hears about every change.
 - `pins` and `line` are asked up to 20 times a second: return lists that are kept. A pin has `name`, `sub`, `what`, `icon: 'flag'` or a dot with `color`, `medal` and one button `act`. In a line, `dots` are gates, the next one first.
 - A secret quest shows ??? in the journal. `g.quests.hint(id)` shows its `hint` from then on: call it when the player has come close.
+
+## Music
+
+`g.music` (`src/game/soundtrack.ts`) plays songs from `public/music` by itself, chosen by place, hour, weather and what the player does. How songs are written: `music/README.md`. What a module can tell it:
+
+- An act says what kind of moment it is with `music: 'fish' | 'game' | 'race' | 'ride' | 'walk'`, or `'none'` for silence. Without it the title of the act decides. A race of `g.races` is noticed by itself: it cuts in with a song that has a beat.
+- A place with music of its own calls `audio.own()` every frame while that music can be heard. The song that plays fades out, and the next one waits.
+- A record lying around: `g.music.discs` lists the songs that have to be found, `g.music.unlock(id)` puts one into the journal and plays it. It gives false if it was known already.
+- `g.hud.line` and the sounds `fanfare`, `level`, `found`, `organ`, `cheer` and `thunder` make the music step back by themselves.
+- In the tests `sim.game.music.box` is the chooser (`now`, `wait`, `play(id)`, `next`, `stop`) and `deck.state` says what is heard. Without a browser nothing is played: `new Soundtrack(game, deck, random)` takes a stand-in.
 
 ## People
 

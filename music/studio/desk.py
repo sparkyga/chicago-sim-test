@@ -145,7 +145,7 @@ class Part:
     def play(self, bar, what, v=0.5, key=None, octave=4, up=0, long=1.0, shape=0.006, **how):
         """A melody: text or a Line. `v` may be a curve over the whole line, such as (0.4, 0.6, 0.45). High notes come a little louder, the last a little softer."""
         t = self.track
-        l = line(what, t.key if key is None and any(w[0].isdigit() for w in what.replace("+", " ").split()) else key, octave, t.meter) if isinstance(what, str) else what
+        l = line(what, t.key_at(bar * t.meter) if key is None and any(w[0].isdigit() for w in what.replace("+", " ").split()) else key, octave, t.meter) if isinstance(what, str) else what
         if not l.tones:
             return self
         mid = np.mean([e.m for e in l.tones])
@@ -243,7 +243,8 @@ class Part:
         return self
 
     def drops(self, a, b, each=2.0, lo=67, hi=91, v=0.4, grid=0.5, long=3.0, seed=0, leap=14, **how):
-        """Single notes that fall by chance, about one every `each` beats: always notes of the chord, never the same twice, no jump wider than `leap`, more often off the beat than on it."""
+        """Single notes that fall by chance, about one every `each` beats: always notes of the chord, never the same twice, no jump wider than `leap`,
+        more often off the beat than on it. Over a major seventh they leave out the root, which would rub against it."""
         t, m = self.track, self.track.meter
         r, at, last = dice(t.seed, self.name, "drops", a, seed), a * m, None
         while True:
@@ -252,7 +253,8 @@ class Part:
             if q >= b * m - 1e-6:
                 return self
             c = t.chord_at(q)
-            some = [n for n in c.notes(lo, hi) if n != last and (last is None or abs(n - last) <= leap)] or c.notes(lo, hi)
+            good = [n for n in c.notes(lo, hi) if n % 12 != c.root or (c.root + 11) % 12 not in c.tones]
+            some = [n for n in good if n != last and (last is None or abs(n - last) <= leap)] or good
             w = np.array([(0.6 if n % 12 == c.root else 1.0) * (1.6 if last is not None and 2 < abs(n - last) < 8 else 1.0) for n in some])
             last = int(r.choice(some, p=w / w.sum()))
             self.notes.append((q, last, long, float(np.clip(v * r.uniform(0.7, 1.15), 0.05, 1)), how))
@@ -350,12 +352,12 @@ EARLY = {"clap": 0.0105, "shaker": 0.014}  # their loudest moment comes after th
 class Track:
     """A piece: its time, its chords, its parts, and where in the city it fits."""
 
-    def __init__(self, title, bpm=70, key="C major", meter=4, seed=1, loud=-20.0, kind="calm", swing=0.0, where="", hour="", sky="", days="", doing="", after=0, rare=1.0, disc=False, line=""):
+    def __init__(self, title, bpm=70, key="C major", meter=4, seed=1, loud=-20.0, kind="calm", swing=0.0, where="", hour="", sky="", days="", doing="", early=False, after=0, rare=1.0, disc=False, line=""):
         self.title, self.key, self.meter, self.seed, self.loud, self.kind, self.swing, self.blurb = title, key, meter, seed, loud, kind, swing, line
-        self.fits = dict(where=tags(where, WHERE, "where"), hour=tags(hour, HOURS, "hour"), sky=tags(sky, SKIES, "sky"), days=tags(days, DAYS, "days"), doing=tags(doing, DOING, "doing"), after=after, rare=rare, disc=disc)
+        self.fits = dict(where=tags(where, WHERE, "where"), hour=tags(hour, HOURS, "hour"), sky=tags(sky, SKIES, "sky"), days=tags(days, DAYS, "days"), doing=tags(doing, DOING, "doing"), early=early, after=after, rare=rare, disc=disc)
         self.parts, self.harmony, self.form, self._tempo, self._breath, self._clock = {}, [], [], [(0, bpm)], None, None
         self.bars, self.tail, self.spaces, self.echo, self.free = 0, 6.0, {}, dict(beats=0.75, keep=0.42, times=6, low=260, high=3600), []
-        self.excused = {}
+        self.excused, self.turns = {}, []
 
     # ----------------------------------------------------------------- time --
     def tempo(self, *points):
@@ -417,6 +419,13 @@ class Track:
     def chord_at(self, beat) -> Chord:
         return next((c for a, b, c in self.spans() if a - 1e-6 <= beat < b - 1e-6), self.harmony[-1][1])
 
+    def into(self, key, bar, to):
+        """Between two bars the piece is in another key: for steps written as digits, and so that the checks know its notes."""
+        self.turns.append((bar * self.meter, to * self.meter, key))
+
+    def key_at(self, beat):
+        return next((k for a, b, k in self.turns if a - 1e-6 <= beat < b - 1e-6), self.key)
+
     def section(self, name, bar):
         """A name for a part of the form, for the pictures and the checks."""
         self.form.append((bar, name))
@@ -432,9 +441,9 @@ class Track:
         self.parts[name] = p
         return p
 
-    def allow(self, bar, to, why):
-        """Says that notes which rub between these bars are meant."""
-        self.free.append((bar * self.meter, to * self.meter, why))
+    def allow(self, bar, to, why, what=""):
+        """Says that notes which rub between these bars are meant. With what="low" only close intervals in the bass are."""
+        self.free.append((bar * self.meter, to * self.meter, why, what))
 
     def excuse(self, check, why):
         """Says that a limit of check.py does not hold for this track, and why: excuse("silence", "the wait before the last verse is the point")."""

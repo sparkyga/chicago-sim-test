@@ -12,7 +12,7 @@ About 40 to 60 seconds; parts that did not change are not played again. `music/e
 
 ## A new track in an hour
 
-1. **Idea, ten minutes, no code.** One sentence that says where one stands, at what hour, and what happens in the music. One motif of three to five notes that can be sung. A key, a tempo, three to five instruments. Look at the table below for what is missing, and choose what no other track has: another key, another metre, another lead.
+1. **Idea, ten minutes, no code.** One sentence that says where one stands, at what hour, and what happens in the music. One motif of three to five notes that can be sung. A key, a tempo, three to five instruments. Look at the tables at the end for what is missing, and choose what no other track has: another key, another metre, another lead.
 2. **Copy** `tracks/first-light.py` (free, melodic), `tracks/late-train.py` (steady, layered) or `tracks/full-ahead.py` (a beat) to `tracks/<id>.py`. The file name, with dashes, is the id for ever: saves refer to it.
 3. **Chords and form first**, then the lead, then the bass, then what lies between. `python music/check.py` reads all scores in two seconds without playing them: mend rubs, low intervals and strangers there.
 4. **Render**, read the checks, look at the picture, write down three things that a strict teacher would say, change them. At least three rounds. `--only felt pad` plays parts by themselves.
@@ -41,6 +41,7 @@ The variable must be called `t`. Everything else about the notation is in the do
 - A `Line` can be turned over: `line("...").steps(2, t.key)`, `.slow(2)`, `.flip(t.key)`, `.back()`, `.cut(0, 4)`, `.only(0, 2)`. Vary a motif this way instead of writing a new one.
 - `hold` long chords, `comp` chords in a rhythm, `arp` broken chords (a pattern that does not fill a bar runs on across the bar lines and takes long to repeat), `roots` the bass, `drops` single notes by chance out of the chord, `beat` drums, `bed` a sound of a place.
 - `level` is loudness against the lead (0), measured and set by the desk: -5 is a second voice, -9 lies behind, -15 to -22 is a colour or a noise of the place. `room=-14, hall=-8, sky=-10, echo=-7` are sends. `ride((bar, dB), ...)` is the fader.
+- `t.into("E major", 20, 28)` says that the piece is in another key between two bars.
 - `v` is how hard it is played, 0.2 to 0.7, and may be a curve over the line. Change it: it also changes the colour of the instrument.
 
 ### Where it plays
@@ -54,6 +55,7 @@ All of it is optional. What is named and true makes a track likelier, what is na
 | `sky` | clear cloud rain snow storm fog heat |
 | `days` | spring summer autumn winter holidays firstsnow opening |
 | `doing` | walk ride fish game race |
+| `early` | True: friendly and easy to remember, comes more often in the first half hour |
 | `after` | minutes one must have played before it can come |
 | `rare` | 1 is normal, 0.2 is a surprise |
 | `disc` | True: a record that has to be found |
@@ -66,11 +68,15 @@ Name two or three things at most. A track that wants dawn, fog, the lake and a f
 - It begins when nothing happens and it ends without a point. No introduction that promises something, no final cadence. The last chord is a question or simply the end of the sound. But the first second is music already: twelve seconds of only wheels or waves sound like a fault.
 - **One figure that comes back in the same shape.** Three to five notes, said at least three times in the first half: the same rhythm, another step, another chord under it. Change what is around it before you change it. A tune that wanders on and on is correct in every bar and nobody remembers it.
 - Short questions, long rests. The lead is silent for a third of the time or more. Rests are longer than one dares.
-- One place where the light changes: another lead, another key, a higher register. Once is enough. Both calm tracks give their question to another instrument there.
+- One place where the light changes: another lead, another key, a higher register. Once is enough. When it ends, let something hold on (two notes of the strings, fading): where everything stops at once there is a hole.
+- An idea that is more than a mood makes a piece out of a loop: a tune that only falls over a piano that only climbs, one drop that never changes while the chords wander, a bass that lies at anchor and then moves.
 - Look for the line that is hidden in the chords (sevenths and thirds that fall by steps) and give it to somebody low and quiet: `late-train.py`, the cello.
 - Warm and dark on top. Major sevenths, ninths, sus chords, modes. Few dominant sevenths that want to go home.
+- A lead lives between C4 and C6. Above that violin, celesta, music box and glass are all glare: let a warm instrument have the tune and gild it an octave higher.
+- **Whoever leads owns the octave.** Held chords and broken chords go above it or below it. This was the commonest fault in the first versions here: a horn whose every second note was already in the pad.
 - Every register has one owner. Two or three layers at a time, that come and go. Two parts in the same octave are one part too many: move one, or take it out. If a part can go, it goes.
 - The game makes the sounds of the city itself: lake, rain, wind, crickets, trains. A track does not repeat them. Hiss, crackle and waves cost more than they give; use one for a few bars at most.
+- The game rings on top of it: the gates of a race are C D E G A, a find is C E G, a fanfare C major. Races therefore live in A minor, D dorian, C, F or G; elsewhere the music only steps back for a second.
 - No drums, or a brush and a tick. Tracks with a beat are for races, games and riding, and are `kind="groove"`. What the trailer does against its plucked tune (0): kick +4, bass and piano +2.5, clap -1, electric piano -2, pad -3.5, congas -5, hats -7.5.
 - Loudness: -20 LUFS for calm tracks, about -18 for a light groove, -16 for races. The game sets it beside footsteps and traffic: what is quieter than 12 LU below the rest is lost in a street.
 - Two to four minutes. No loops: bars that come back should come back changed.
@@ -87,9 +93,10 @@ Name two or three things at most. A track that wants dawn, fog, the lake and a f
 | strangers, hanging | Long notes outside chord and key, or a half step above a chord note |
 | parallels | Bass and top of the pad move in fifths or octaves. Let one of them stay |
 | line | For parts at level -3 or louder: range, steps against leaps, where the highest note is (once, after the middle), how much is silent, the longest phrase in beats |
+| doubled | How much of the time another part holds the lead's own note. Then one hears one voice less than is written. Move held and broken chords out of the lead's octave |
 | again | Share of bars that are exact copies |
 | balance | Ten octaves against the reference: the middle between the trailer and 77 pieces by people. The limits are where nine out of ten of those stay: dark is fine, too much between 200 and 700 Hz is not. Mend it in the score: too many instruments between C3 and C4 |
-| mud, harsh, whistle | Moments when 200 to 400 Hz stands alone, when a third between 2 and 5 kHz jumps out, or one overtone does. A bell cut on that part helps: `fx=[tone(("bell", 2900, -5, 0.8))]` |
+| mud, harsh, whistle | Moments when 200 to 400 Hz stands alone, when a third between 2 and 5 kHz jumps out, or one overtone does. `check.py <id> --at 89` lists the strongest tones of every part at that second. Often the part simply plays too high; else a bell cut helps: `fx=[tone(("bell", 2900, -5, 0.8))]` |
 | held | The limiter presses single peaks down, usually crackle, a kick or a joint at too high a level |
 | covered | 0 to 1: how much of a part one can hear while it plays. Below 0.3 move it to another register before making it louder |
 | stereo, tuning, clicks, dc, end, start | As they say. A click names the part and the second |
@@ -107,9 +114,9 @@ They are no part of the game. They tell noise from Beethoven and a good clip fro
 | soundtracks, ambient, classical by people (the middle of each) | 6.8 to 7.2 | 7.3 to 7.5 |
 | the best tenth of them | 7.6 | 8.2 |
 | the first versions of First Light and Late Train | 6.1, 6.9 | 7.1, 7.0 |
-| as they are now, and Full Ahead | 6.8, 7.6, 7.7 | 7.9, 8.1, 8.4 |
+| the ten that are here now | 7.1 to 7.7 | 7.8 to 8.4 |
 
-Use: a calm solo track should reach about 6.8 and a full one 7.3, and no ten seconds before the end should fall more than one below the rest. Compare versions, not tracks: sparse music gets less than full music, and it should still be sparse. When it falls, find the reason in the score.
+Use: a sparse track should reach about 7.0 and a full one 7.4, and no ten seconds before the end should fall more than one below the rest. Compare versions, not tracks: sparse music gets less than full music, and it should still be sparse. When it falls, find the reason in the score.
 
 ## The studio
 
@@ -133,5 +140,18 @@ Known weak spots: a horn alone still sounds a little like an organ, the choir on
 | Track | Mood | Key, metre, tempo | Lead |
 | --- | --- | --- | --- |
 | First Light | lake at dawn | D lydian, 4, 60 | felt piano, then cello |
+| Side Street | houses, afternoon | G major, 4, 84 light swing | clarinet, nylon guitar |
+| Long Shadows | park, golden hour | F major, 4, 60 | the trailer's plucked line, electric piano, horn |
 | Late Train | L at night | E dorian, 4, 78 | muted guitar, far trumpet |
+| Rain Delay | rain | A flat major, 4, 54 | vibraphone, one drop of felt piano |
+| Lake Effect | snow | D flat major, 3, 72 | felt piano with celesta, violin and choir |
+| No Wake | on the water | B flat major, 6, 52 in twos | flute over kalimba |
+| Porch Light | houses at night | E flat major, 4, 66 light swing | electric piano and guitar by turns, a whistle |
+| High Rise | lake and park at night | C lydian and three more, 4, 54 | harp, reed piano, strings |
 | Full Ahead | a race, on water first of all | A dorian, 4, 126 | plucked line, the trailer's band |
+
+## What is missing most
+
+The game runs on Chicago's own clock, and people play in the evening. Between four in the afternoon and midnight it is night for 61 % of the time over the year, 86 % in December. So **every third song should fit a clear night**, on foot, among houses, in busy streets, in the park.
+Then: fishing, high in the air, river and industry, storm, fog, heat, small games, a second race on land, something for after an hour. Of a place or an hour that has only two songs one gets tired in one evening.
+Songs that name no place or no hour help everywhere. Free keys: C major, B major, G flat, and every minor one.

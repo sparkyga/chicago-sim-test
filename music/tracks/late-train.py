@@ -1,5 +1,5 @@
 """Late Train. The last car of an L train, after midnight. A muted guitar counts windows in sevens while the wheels count in fours. Somebody far below plays a
-trumpet: a call that falls, the same call lower, and an answer that climbs, over a cello that goes down in half steps. On the bridge (bar 28) the wheels go quiet and the electric piano remembers it.
+trumpet: a call that falls, the same call lower, and an answer that climbs in the same rhythm, over a cello that goes down in half steps. On the bridge (bar 28) the wheels go quiet and the electric piano remembers it.
 At the last stop only the first note of the call is left."""
 from studio import *
 
@@ -10,13 +10,13 @@ ROUND = "| Em9 | . | A13 | . | Cmaj9 | . | Bm7 | Bm11 |", "| Em9 | . | A13 | . |
 t.section("windows", 0)
 t.chords("| Em9 | . | . | . |"), t.chords(ROUND[0]), t.chords(ROUND[1])
 t.section("trumpet", 20)
-t.chords(ROUND[1].replace("Cmaj9", "Cmaj9/E"))
+t.chords(ROUND[1].replace("Cmaj9", "G6"))  # bass and cello go down in tenths
 t.section("bridge", 28)
 t.chords("| Cmaj9 | . | Bm11 | . | Am9 | . | D9sus4 | . |")
 t.section("windows", 36)
 t.chords(ROUND[0])
 t.section("trumpet", 44)
-t.chords(ROUND[1].replace("Cmaj9", "Cmaj9/E"))
+t.chords(ROUND[1].replace("Cmaj9", "G6"))
 t.section("last stop", 52)
 t.chords("| Em9 | . | A13 | . | Em9 | . | . | . | . |")
 
@@ -56,8 +56,8 @@ k.hold(52, 61, 4, 52, 71, v=(.42, .24), over=.2)
 
 call = line("-:1 f#5:2 e5:.5 d5 | b4:3 -:1 | -:1 c#5:2 b4:.5 a4 | f#4:3 -:1")
 h = t.part("trumpet", level=-2, far=1.0, hall=-2, sky=-10, pan=0.25, fx=[tone(("high", 1900, -7, 0.6))])
-h.play(20, call, v=(.46, .5)).play(24, "-:1 g4:.5 a4 b4 c5 e5:1 | g5:2.5 e5:.5 -:1 | d5:1.5 e5:.5 b4:2 | a4:3 -:1", v=(.42, .6, .42))
-h.play(44, call.cut(0, 8), v=(.5, .54)).play(46, "-:.5 e5 c#5:1.5 b4:.5 a4 c#5 | f#5:3 -:1 | -:.5 g4 a4 b4 c5 e5 g5:1 | b5:2.5 g5:.5 e5:1 | d5:1.5 e5:.5 b4:2 | a4:3 -:1", v=(.54, .64, .42))
+h.play(20, call, v=(.46, .5)).play(24, "-:1 g4:2 a4:.5 b4 | e5:3 -:1 | d5:1.5 e5:.5 b4:2 | a4:3 -:1", v=(.42, .6, .42))
+h.play(44, call.cut(0, 8), v=(.5, .54)).play(46, "-:.5 e5 c#5:1.5 b4:.5 a4 c#5 | f#5:3 -:1 | -:1 b4:2 c5:.5 e5 | g5:3 -:1 | d5:1.5 e5:.5 b4:2 | a4:3 -:1", v=(.54, .64, .42))
 h.play(54, "-:1 f#5:6", v=.36)
 
 # Under the trumpet a cello walks down in half steps, D C# C B A: the sevenths and thirds of the chords.
@@ -65,7 +65,7 @@ c = t.part("cello", level=-6, mute=0.7, hall=-8, pan=-0.1)
 c.play(20, "d3:8 c#3:8 c3:8 b2:4 a2:4", v=(.45, .55))
 c.play(36, "d3:8 c#3:8 e3:8 d3:4 b2:4 d3:8 c#3:8 c3:8 b2:4 a2:4 b2:8", v=(.42, .62, .4))
 a = t.part("pad", level=-11, top=1300, a=2.0, d=3.0, hall=-6, spread=0.5)
-a.hold(28, 36, 3, 59, 79, v=.5)
+a.play(28, "e4+g4:8 e4+a4:8 e4+g4:16", v=.5)
 a.play(52, "b4+d5:8 b4+c#5:8 b4+d5:12", v=(.5, .3))
 f = t.part("train", level=-20)
 f.bed(0, 12, (0.5, 8))

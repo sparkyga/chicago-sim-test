@@ -170,8 +170,8 @@ def vibes(m, v, s, r, hard=1100, motor=0.0):
     """Vibraphone with soft mallets. `motor` is how fast the discs turn, in turns a second; 0 leaves them open."""
     x = bar(m, v, s, r, "vibes", (1, 3.98, 10.3), (1, 0.16, 0.05), (1, 0.30, 0.07), 3.4, hard, 0.7, 0.16, knock=0.02, box=(300, 1800))
     if motor:
-        w = np.sin(TAU * (motor * np.arange(len(x)) / SR) + r.uniform(0, 6))
-        x = np.array([x * (1 - 0.22 * (1 + w)), x * (1 - 0.22 * (1 + np.roll(w, int(0.12 * SR / motor))))], F)
+        w = TAU * (motor * np.arange(len(x)) / SR) + r.uniform(0, 6)
+        x = np.array([x * (1 - 0.22 * (1 + np.sin(w - late))) for late in (0, 0.75)], F)
     return x
 
 
@@ -285,7 +285,7 @@ def guitar(m, v, s, r, mute=0.0, ring=1.0, where=0.13, tone=2200):
     return (x * gone(s, 0.3, 0.045) * soft(n, 0.0022, 0.01)).astype(F) * (0.35 + 0.65 * v)
 
 
-@voice("note", 43, 96, 64)
+@voice("note", 34, 96, 64)
 def harp(m, v, s, r, ring=1.0):
     """Harp: gut strings that nobody dampens."""
     f, n = float(hz(m + dice("gut", m).normal(0, 1.3) / 100)), int((s + 0.8) * SR)
@@ -328,13 +328,13 @@ def upright(m, v, s, r, ring=1.0):
 
 
 @voice("note", 24, 60, 36)
-def bass(m, v, s, r, open=1.0):
-    """The round bass of the trailer: the overtones of a string through a filter that closes."""
-    f, t = float(hz(m)), clock(s + 0.06)
+def bass(m, v, s, r, open=1.0, a=0.005, d=0.055):
+    """The round bass of the trailer: the overtones of a string through a filter that closes. With a=0.15, d=0.4 it comes and goes softly, for calm parts."""
+    f, t = float(hz(m)), clock(s + max(0.06, d))
     x, cut = np.zeros(len(t)), 230 + (260 + 480 * v) * open * np.exp(-t / 0.08)
     for k in range(1, 17):
         x += np.sin(TAU * k * f * t) * k ** -0.8 / (1 + (k * f / cut) ** 2.4)
-    return (np.tanh(1.1 * x * (0.72 + 0.28 * np.exp(-t / 0.22))) * soft(len(t), 0.005, 0.055)).astype(F) * v
+    return (np.tanh(1.1 * x * (0.72 + 0.28 * np.exp(-t / 0.22))) * soft(len(t), a, d)).astype(F) * v
 
 
 @voice("note", 21, 55, 33)
@@ -500,9 +500,9 @@ def overtones(p, g, shape, r, most=24, breath=None):
         if h.max() < 1e-4:
             continue
         out += (np.sin(TAU * ((k * turns) % 1.0)) * np.interp(np.arange(n), c, h)).astype(F)
-    if breath:  # air that hangs around the tones: noise that turns with them
+    if breath:  # air that hangs around the upper tones: noise that turns with them
         loud, width = breath
-        for k, q in ((1, 1.0), (2, 0.8), (3, 0.55), (4, 0.4)):
+        for k, q in ((2, 0.5), (3, 0.5), (4, 0.4)):
             a = band(r.standard_normal((2, n)), None, width, 1) * np.sqrt(SR / width / 3)
             out += (loud * q * g * (a[0] * np.sin(TAU * ((k * turns) % 1.0)) + a[1] * np.cos(TAU * ((k * turns) % 1.0)))).astype(F)
     return out
@@ -513,7 +513,7 @@ def _blown(notes, r, shape, hiss=(0.0, 1000, 6000), chiff=0.0, breath=None, most
     g = g * (1 + 0.10 * v)
     x = overtones(p, g, shape, r, most, breath)
     n = len(x)
-    air = noise(n, r, *hiss[1:], 1) * g.astype(F) ** 0.7 * hiss[0]
+    air = noise(n, r, *hiss[1:], 2) * g.astype(F) ** 0.7 * hiss[0]  # on real ones it lies 35 to 45 dB below the tones above 1 kHz, and 50 to 60 below that
     if chiff:
         for t0, m, s_v, s in notes:
             i = int(max(0, t0 - 0.01) * SR)
@@ -527,7 +527,7 @@ def flute(notes, r, air=1.0):
     """Wooden flute, more air than metal. Loud low notes get an octave in them."""
     def shape(k, f, g):
         return g ** 1.1 * np.array([0, 1, 0.30, 0.13, 0.06, 0.03, 0.015])[k] * (0.35 + 0.9 * g) ** (k - 1) * np.minimum(1, (900 / f) ** 0.25) if k < 7 else 0 * f
-    return _blown(notes, r, shape, (0.020 * air, 900, 7000), 0.05 * air, (0.030 * air, 160), 6, a=0.075, d=0.11, vib=(4.7, 11, 0.30), glide=0.028)
+    return _blown(notes, r, shape, (0.013 * air, 1300, 9000), 0.04 * air, (0.012 * air, 140), 6, a=0.075, d=0.11, vib=(4.7, 11, 0.30), glide=0.028)
 
 
 @voice("line", 50, 86, 62)
@@ -537,7 +537,7 @@ def clarinet(notes, r, air=1.0):
         high = np.clip((f / k - 380) / 300, 0, 1)
         even = 0.03 + 0.35 * high
         return g ** 1.15 * (1.0 if k % 2 else even) * k ** -(0.95 - 0.1 * g) / (1 + (f / (900 + 1500 * g)) ** 2.6)
-    return _blown(notes, r, shape, (0.007 * air, 700, 5000), 0.012 * air, (0.010 * air, 120), 19, a=0.06, d=0.10, vib=(4.6, 3, 0.8), glide=0.022, wander=2.0, swell=0.3)
+    return _blown(notes, r, shape, (0.0065 * air, 1200, 9000), 0.012 * air, (0.006 * air, 110), 19, a=0.06, d=0.10, vib=(4.6, 3, 0.8), glide=0.022, wander=2.0, swell=0.3)
 
 
 HORN = np.log2([80, 110, 165, 220, 262, 330, 440, 550, 700, 860, 1050, 1310, 1570, 1830, 2100, 2600, 3300, 5000, 9000])
@@ -561,11 +561,11 @@ def trumpet(notes, r, far=0.6):
     """Trumpet with a mute in it, somewhere down the street at night."""
     def shape(k, f, g):
         return g ** 1.15 * k ** -0.15 / (1 + (f / (700 + 2300 * g)) ** 2.4) * (0.35 + 0.65 / (1 + (420 / f) ** 2))
-    x = _blown(notes, r, shape, (0.010, 1500, 7000), 0.01, (0.010, 150), 26, a=0.05, d=0.10, vib=(5.3, 14, 0.4), glide=0.03, swell=0.25)
+    x = _blown(notes, r, shape, (0.010, 1200, 3500), 0.01, (0.006, 140), 26, a=0.05, d=0.10, vib=(5.3, 14, 0.4), glide=0.03, swell=0.25)
     return eq(x, ("bell", 1500, 5.0, 1.6), ("bell", 550, -4.0, 1.0), ("high", 3400, -9 * far))
 
 
-def bowed(notes, r, who, take=0, mute=0.35, press=0.4, vib=(5.3, 17, 0.35)):
+def bowed(notes, r, who, take=0, mute=0.35, press=0.4, vib=(5.3, 17, 0.35), fine=6.5):
     """One bowed string: the harder the bow the more of the edge, a grip that is never even, some hair on the string, and the box it all goes through."""
     p, g, v = phrase(notes, r, a=0.11, d=0.20, vib=vib, glide=0.032, dip=0.22, swell=0.42, wander=4.0)
     n, f0 = len(p), float(hz(np.mean([m for _, m, _, _ in notes])))
@@ -579,7 +579,7 @@ def bowed(notes, r, who, take=0, mute=0.35, press=0.4, vib=(5.3, 17, 0.35)):
         i, e = int(t0 * SR), np.arange(5000) / 500
         k = noise(5000, r, 250, 4500, 1) * np.exp(-e / 2.6) * np.minimum(1, e) * 0.10 * vv
         x[i:i + 5000] += k[:max(0, n - i)][:len(x[i:i + 5000])]
-    return fftconvolve(x, wood(who, take))[:n].astype(F)
+    return fftconvolve(x, wood(who, take, fine))[:n].astype(F)
 
 
 @voice("line", 36, 81, 57)
@@ -600,8 +600,9 @@ def lead(notes, r, glide=0.07, bright=0.35, warble=6):
 # ------------------------------------------------------------ later arrivals --
 @voice("line", 55, 100, 74)
 def violin(notes, r, mute=0.45, press=0.4):
-    """One violin, somebody practising two floors up."""
-    return bowed(notes, r, "violin", 0, mute, press, (5.6, 16, 0.3))
+    """One violin, somebody practising two floors up. `mute` is a real one, a clamp on the bridge: it takes the glare between 2 and 4 kHz away."""
+    x = bowed(notes, r, "violin", 6, mute, press, (5.6, 16, 0.3), 4.5)  # the sixth of twelve: the one without a hill where the ear is sorest
+    return eq(x, ("bell", 2450, -8 * mute, 0.6), ("high", 4200, -6 * mute, 0.6))
 
 
 @voice("note", 33, 96, 60)
