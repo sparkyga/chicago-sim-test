@@ -106,7 +106,7 @@ export class Hud {
   ready(label = 'Start', again = '') { this.go.disabled = false; text(this.go, label); if (again) text(this.again, again); show(this.again, !!again); this.go.focus(); }
   private failed = false;
   /** How much of the map has arrived, 0 to 1. Null while there is no connection. */
-  loading(share: number | null) { if (this.go.disabled && !this.failed) text(this.go, share === null ? 'Waiting for a connection' : `Loading map, ${Math.min(99, Math.floor(share * 100))}%`); }
+  loading(share: number | null) { if (this.go.disabled && !this.failed) text(this.go, share === null ? 'Waiting for a connection' : share >= 1 ? 'Building the city' : `Loading map, ${Math.floor(share * 100)}%`); }
   fail(t: string) { this.failed = true; this.go.disabled = true; text(this.go, 'Could not load'); text(this.lead, t); text(this.again, 'Try again'); this.again.onclick = () => location.reload(); show(this.again, true); show(this.root, false); show(this.start, true); }
   showStart(on: boolean) { show(this.start, on); show(this.root, !on); }
   toggleDebug() { this.debug.hidden = !this.debug.hidden; }

@@ -112,6 +112,15 @@ const { open, suite } = require('./lib.cjs');
   r = await run(() => { const o = [sim.settings.time]; tap('KeyN'); o.push(sim.settings.time); tap('KeyN'); o.push(sim.settings.time); tap('KeyP'); o.push(document.body.classList.contains('bare')); tap('KeyP'); o.push(document.body.classList.contains('bare')); return o; });
   t.ok(r[1] === 'live' && r[2] === 'noon' && r[3] && !r[4], `N switches daylight, P hides the interface and shows it again (${r})`);
 
+  // The mouse is lost: with Escape the menu opens. The late notice of a menu that has let go of it by itself, and is closed again by then, opens nothing.
+  r = await run(async () => {
+    const nap = (t) => new Promise((r) => setTimeout(r, t)), lost = async () => { document.dispatchEvent(new Event('pointerlockchange')); await nap(160); const o = sim.menu.isOpen; if (o) sim.menu.close(); return o; }, ask = HTMLElement.prototype.requestPointerLock;
+    Object.defineProperty(document, 'pointerLockElement', { configurable: true, get: () => null }); let answer; HTMLElement.prototype.requestPointerLock = () => new Promise((r) => { answer = r; });
+    sim.menu.open('map'); sim.menu.close(); const o = [await lost()]; await nap(700); o.push(await lost()); answer(); await nap(520); o.push(await lost()); answer(); await nap(520); sim.input.padded = true; o.push(await lost()); sim.input.padded = false;
+    HTMLElement.prototype.requestPointerLock = ask; delete document.pointerLockElement; sim.advance(0.2); return o;
+  });
+  t.ok(r.join() === 'false,false,true,false', `Escape opens the menu, a late notice about the mouse does not (${r})`);
+
   // A damaged save does not break the start.
   await run(() => { sim.store.tick = () => {}; sim.store.flush = () => {}; localStorage.setItem('chicago-sim.save', '{"v":1,"xp":"lots","places":7,"look":null,"at":{"x":"a"},"keys":{},"counts":[],"best":3}'); localStorage.setItem('chicago-sim.settings', '{"fov":"wide","viewRadius":320}'); });
   await p.reload(); await p.waitForFunction(() => window.sim && !document.querySelector('.go').disabled, null, { timeout: 150000 });

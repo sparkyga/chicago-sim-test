@@ -242,7 +242,7 @@ Finding the way:
 Music:
 
 - All instruments are computed. A horn alone sounds a little like an organ, the choir on "oo" is nearly a pad, and a long ride cymbal lies over a song like haze.
-- Houses and busy streets by day have one song that was written for them. After it come songs that were meant for other places.
+- Houses and busy streets by day have three songs that were written for them. After those come songs that were meant for other places.
 - Only Chromium was tried. Whether music goes on beside other apps on an iPhone is unknown. On the loudspeaker of a phone the songs lose bass.
 - Thunder needs 4.7 seconds a mile, not the five that the song counts.
 

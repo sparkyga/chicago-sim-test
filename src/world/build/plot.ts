@@ -1,5 +1,4 @@
 import { HERB } from '../../render/species';
-import { f32, i8, u32, u8 } from './mesh';
 
 /** Everything small and green, and what stands beside it: fences, hedges, shrubs, flowers, garden furniture. Drawn by render/yard.ts.
  *  `col` is colour and kind, `ext` height over the ground (1/100 m), a number of its own, shade (or the height of a fence), and how easily it moves.
@@ -25,7 +24,21 @@ const DOME = [0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4
 
 export const dice = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
-interface Heap { pos: ReturnType<typeof f32>; nrm: ReturnType<typeof i8>; col: ReturnType<typeof u8>; ext: ReturnType<typeof u8>; idx: ReturnType<typeof u32>; n: number }
+/** Vertices and faces of one kind of part in one tile. Room is made for whole vertices, not for each of their numbers: a chunk has twenty thousand and more. */
+class Heap {
+  pos = new Float32Array(1536); nrm = new Int8Array(2048); col = new Uint8Array(2048); ext = new Uint8Array(2048); idx = new Uint32Array(1536);
+  n = 0; ni = 0; private room = 512;
+  more() {
+    if (this.n < this.room) return;
+    this.room *= 2;
+    const wider = <T extends Float32Array | Int8Array | Uint8Array>(a: T) => { const b = new (a.constructor as new (n: number) => T)(a.length * 2); b.set(a as never); return b; };
+    this.pos = wider(this.pos); this.nrm = wider(this.nrm); this.col = wider(this.col); this.ext = wider(this.ext);
+  }
+  tri(a: number, b: number, c: number) {
+    if (this.ni + 3 > this.idx.length) { const w = new Uint32Array(this.idx.length * 2); w.set(this.idx); this.idx = w; }
+    const I = this.idx, n = this.ni; I[n] = a; I[n + 1] = b; I[n + 2] = c; this.ni = n + 3;
+  }
+}
 export class Plot {
   private heaps = new Map<number, Heap>();
   private tile = 0;
@@ -38,40 +51,50 @@ export class Plot {
   /** `ground`: height of the ground as it is drawn, in chunk metres. x0, z0: corner of the chunk in the world. */
   constructor(readonly ground: (x: number, z: number) => number, private x0: number, private z0: number) { this.part(0); }
   /** 0 for all year, 1 for the leafy season, 2 for the bare one. */
-  part(season: number) { const k = this.tile * 8 + (this.fine ? (season === 1 ? PART.BLOOM : PART.FINE) : season); let h = this.heaps.get(k); if (!h) this.heaps.set(k, (h = { pos: f32(1500), nrm: i8(2000), col: u8(2000), ext: u8(2000), idx: u32(1500), n: 0 })); this.h = h; }
+  part(season: number) { const k = this.tile * 8 + (this.fine ? (season === 1 ? PART.BLOOM : PART.FINE) : season); let h = this.heaps.get(k); if (!h) this.heaps.set(k, (h = new Heap())); this.h = h; }
   private spot(x: number, z: number) { this.tile = Math.floor(Math.min(255, Math.max(0, z)) / TILE) * 16 + Math.floor(Math.min(255, Math.max(0, x)) / TILE); }
 
   /** A frame of one's own: x forward along the heading `a` (0 east, a quarter turn north), z to the right. Heights count from the ground there, or from \`y\`. */
   at(x: number, z: number, a = 0, y = this.ground(x, z)) { this.ox = x; this.oy = y; this.oz = z; this.c = Math.cos(a); this.s = Math.sin(a); this.spot(x, z); return this; }
   world(x: number, z: number): [number, number] { return [this.ox + x * this.c + z * this.s, this.oz - x * this.s + z * this.c]; }
 
-  put(x: number, y: number, z: number, n: V3, h: number, k: number, tone: number, shade = 1, flex = 0, high = y) {
-    const l = Math.hypot(n[0], n[1], n[2]) || 1;
-    const q = this.h;
-    q.pos.push(this.x0 + this.ox + x * this.c + z * this.s, this.oy + y, this.z0 + this.oz - x * this.s + z * this.c);
-    q.nrm.push(((n[0] * this.c + n[2] * this.s) / l) * 127, (n[1] / l) * 127, ((-n[0] * this.s + n[2] * this.c) / l) * 127, 0);
-    q.col.push((h >> 16) & 255, (h >> 8) & 255, h & 255, k);
-    q.ext.push(Math.min(255, Math.max(0, high * 100)), tone * 255, Math.min(255, shade * 255), flex * 255);
-    return q.n++;
+  put(x: number, y: number, z: number, n: V3, h: number, k: number, tone: number, shade = 1, flex = 0, high = y) { return this.add(x, y, z, n[0], n[1], n[2], h, k, tone, shade, flex, high); }
+  /** The same with the direction as three numbers, which leaves no garbage behind. */
+  private add(x: number, y: number, z: number, nx: number, ny: number, nz: number, h: number, k: number, tone: number, shade: number, flex: number, high: number) {
+    const l = Math.hypot(nx, ny, nz) || 1, q = this.h, c = this.c, s = this.s, n = q.n, i = n * 3, j = n * 4;
+    q.more();
+    const { pos, nrm, col, ext } = q;
+    pos[i] = this.x0 + this.ox + x * c + z * s; pos[i + 1] = this.oy + y; pos[i + 2] = this.z0 + this.oz - x * s + z * c;
+    nrm[j] = ((nx * c + nz * s) / l) * 127; nrm[j + 1] = (ny / l) * 127; nrm[j + 2] = ((-nx * s + nz * c) / l) * 127;
+    col[j] = (h >> 16) & 255; col[j + 1] = (h >> 8) & 255; col[j + 2] = h & 255; col[j + 3] = k;
+    ext[j] = Math.min(255, Math.max(0, high * 100)); ext[j + 1] = tone * 255; ext[j + 2] = Math.min(255, shade * 255); ext[j + 3] = flex * 255;
+    q.n = n + 1;
+    return n;
   }
-  tri(...i: number[]) { this.h.idx.push(...i); }
+  tri(a: number, b: number, c: number, d = -1, e = 0, f = 0) { const q = this.h; q.tri(a, b, c); if (d >= 0) q.tri(d, e, f); }
 
   /** Four corners, counter-clockwise from outside. */
   quad(a: V3, b: V3, c: V3, d: V3, h: number, k: number = K.PAINT, tone = 0, shade = 1, flex: number | [number, number, number, number] = 0) {
-    this.part(seasonOf(k));
-    const u = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], w = [d[0] - b[0], d[1] - b[1], d[2] - b[2]], n: V3 = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], o = this.n;
-    [a, b, c, d].forEach((p, i) => this.put(p[0], p[1], p[2], n, h, k, tone, shade, typeof flex === 'number' ? flex : flex[i]));
-    this.tri(o, o + 1, o + 2, o, o + 2, o + 3);
+    const n = typeof flex === 'number', o = this.face(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], d[0], d[1], d[2], h, k, tone, shade, n ? flex : 0);
+    if (!n) for (let i = 0; i < 4; i++) this.h.ext[(o + i) * 4 + 3] = flex[i] * 255;
   }
-  /** Centre of the foot, then the size. \`skip\` may name faces to leave out: t b f k l r. */
+  private face(ax: number, ay: number, az: number, bx: number, by: number, bz: number, cx: number, cy: number, cz: number, dx: number, dy: number, dz: number, h: number, k: number, tone: number, shade = 1, flex = 0) {
+    this.part(seasonOf(k));
+    const u0 = cx - ax, u1 = cy - ay, u2 = cz - az, w0 = dx - bx, w1 = dy - by, w2 = dz - bz, n0 = u1 * w2 - u2 * w1, n1 = u2 * w0 - u0 * w2, n2 = u0 * w1 - u1 * w0;
+    const o = this.add(ax, ay, az, n0, n1, n2, h, k, tone, shade, flex, ay);
+    this.add(bx, by, bz, n0, n1, n2, h, k, tone, shade, flex, by); this.add(cx, cy, cz, n0, n1, n2, h, k, tone, shade, flex, cy); this.add(dx, dy, dz, n0, n1, n2, h, k, tone, shade, flex, dy);
+    this.tri(o, o + 1, o + 2, o, o + 2, o + 3);
+    return o;
+  }
+  /** Centre of the foot, then the size. `skip` may name faces to leave out: t b f k l r. */
   box(x: number, y: number, z: number, sx: number, sy: number, sz: number, h: number, k: number = K.PAINT, skip = 'b', tone = 0) {
     const x0 = x - sx / 2, x1 = x + sx / 2, y1 = y + sy, z0 = z - sz / 2, z1 = z + sz / 2;
-    if (!skip.includes('t')) this.quad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], h, k, tone);
-    if (!skip.includes('b')) this.quad([x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], h, k, tone);
-    if (!skip.includes('f')) this.quad([x1, y, z1], [x1, y, z0], [x1, y1, z0], [x1, y1, z1], h, k, tone);
-    if (!skip.includes('k')) this.quad([x0, y, z0], [x0, y, z1], [x0, y1, z1], [x0, y1, z0], h, k, tone);
-    if (!skip.includes('r')) this.quad([x0, y, z1], [x1, y, z1], [x1, y1, z1], [x0, y1, z1], h, k, tone);
-    if (!skip.includes('l')) this.quad([x1, y, z0], [x0, y, z0], [x0, y1, z0], [x1, y1, z0], h, k, tone);
+    if (!skip.includes('t')) this.face(x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0, h, k, tone);
+    if (!skip.includes('b')) this.face(x0, y, z0, x1, y, z0, x1, y, z1, x0, y, z1, h, k, tone);
+    if (!skip.includes('f')) this.face(x1, y, z1, x1, y, z0, x1, y1, z0, x1, y1, z1, h, k, tone);
+    if (!skip.includes('k')) this.face(x0, y, z0, x0, y, z1, x0, y1, z1, x0, y1, z0, h, k, tone);
+    if (!skip.includes('r')) this.face(x0, y, z1, x1, y, z1, x1, y1, z1, x0, y1, z1, h, k, tone);
+    if (!skip.includes('l')) this.face(x1, y, z0, x0, y, z0, x0, y1, z0, x1, y1, z0, h, k, tone);
   }
   /** Upright cylinder or cone with n sides, with a lid if it is wide enough for one. */
   cyl(x: number, z: number, y0: number, y1: number, r0: number, r1: number, n: number, h: number, k: number = K.PAINT, lid = true, tone = 0) {
@@ -97,7 +120,7 @@ export class Plot {
       const k = 1 + 0.16 * Math.sin(v[0] * 4.1 + t) * Math.sin(v[1] * 3.7 + t * 2) + 0.12 * Math.sin(v[2] * 6.3 + t * 3), q = Math.max(0, v[1] * 0.60 + 0.47) * k;
       this.put(x + v[0] * r * k, y + q * h - (v[1] < -0.8 ? 0.05 : 0), z + v[2] * r * k, [v[0], v[1] * 0.8 + 0.35, v[2]], 0x7a9a50, code, tone, 0.45 + 0.55 * Math.min(1, q * 1.2), 0.25 * q);
     }
-    this.tri(...DOME.map((i) => o + i));
+    for (let i = 0; i < DOME.length; i += 3) this.h.tri(o + DOME[i], o + DOME[i + 1], o + DOME[i + 2]);
     if (bareInWinter(herb)) this.twigs(x, z, r, h, herb, tone, y);
   }
   /** What is left of a shrub in winter: four pictures of twigs that lean out from one foot. */
@@ -164,14 +187,14 @@ export class Plot {
   open(x: number, z: number, season = 0) { this.at(0, 0, 0, 0); this.spot(x, z); this.part(season); return this.n; }
 
   done(): PlotGeo | null {
-    const H = [...this.heaps].filter(([, h]) => h.idx.n), sum = (f: (h: Heap) => number) => H.reduce((s, [, h]) => s + f(h), 0), n = sum((h) => h.n);
+    const H = [...this.heaps].filter(([, h]) => h.ni), sum = (f: (h: Heap) => number) => H.reduce((s, [, h]) => s + f(h), 0), n = sum((h) => h.n);
     if (!n) return null;
-    const out: PlotGeo = { pos: new Float32Array(n * 3), nrm: new Int8Array(n * 4), col: new Uint8Array(n * 4), ext: new Uint8Array(n * 4), idx: new Uint32Array(sum((h) => h.idx.n)), parts: new Float64Array(H.length * 6) };
+    const out: PlotGeo = { pos: new Float32Array(n * 3), nrm: new Int8Array(n * 4), col: new Uint8Array(n * 4), ext: new Uint8Array(n * 4), idx: new Uint32Array(sum((h) => h.ni)), parts: new Float64Array(H.length * 6) };
     let v = 0, i = 0;
     H.forEach(([k, h], q) => {
-      out.pos.set(h.pos.a.subarray(0, h.n * 3), v * 3); out.nrm.set(h.nrm.a.subarray(0, h.n * 4), v * 4); out.col.set(h.col.a.subarray(0, h.n * 4), v * 4); out.ext.set(h.ext.a.subarray(0, h.n * 4), v * 4); out.idx.set(h.idx.a.subarray(0, h.idx.n), i);
-      const t = k >> 3; out.parts.set([this.x0 + ((t % 16) + 0.5) * TILE, this.z0 + (Math.floor(t / 16) + 0.5) * TILE, k & 7, v, i, i + h.idx.n], q * 6);
-      v += h.n; i += h.idx.n;
+      out.pos.set(h.pos.subarray(0, h.n * 3), v * 3); out.nrm.set(h.nrm.subarray(0, h.n * 4), v * 4); out.col.set(h.col.subarray(0, h.n * 4), v * 4); out.ext.set(h.ext.subarray(0, h.n * 4), v * 4); out.idx.set(h.idx.subarray(0, h.ni), i);
+      const t = k >> 3; out.parts.set([this.x0 + ((t % 16) + 0.5) * TILE, this.z0 + (Math.floor(t / 16) + 0.5) * TILE, k & 7, v, i, i + h.ni], q * 6);
+      v += h.n; i += h.ni;
     });
     return out;
   }

@@ -31,7 +31,7 @@ export function medals(c: Course, have: number) {
 /** What races put on the screen: the clock at the top, the arrow at the edge, and the two cards. */
 export class Panel {
   private top = el('div', 'race'); private time = el('strong'); private lap = el('span', 'lap'); private gate = el('span', 'gates'); private bar = el('div', 'racebar'); private me = el('i', 'me'); private other = el('i', 'other');
-  private place = el('small'); private diff = el('b'); private delta = el('div', 'racesplit', this.place, this.diff); private hint = el('p'); private hold = el('div', 'racehold', el('i'), el('span')); private lampRow = el('div', 'racelights', el('i'), el('i'), el('i'));
+  private place = el('small'); private diff = el('b'); private delta = el('div', 'racesplit', this.place, this.diff); private hint = el('p'); private hold = el('div', 'racehold', el('i'), el('span')); private told = -9; private lampRow = el('div', 'racelights', el('i'), el('i'), el('i'));
   private arrow = el('div', 'racearrow', el('i'), el('span'));
   readonly card = el('div', 'ask racecard');
   private deltaT = 0; private cardAge = 0;
@@ -66,7 +66,10 @@ export class Panel {
     if (!hint && r.state === 'lights' && !this.races.runs(r.course.id)) { show(this.hint, true); this.hint.classList.remove('hot'); text(this.hint, H.how(`${H.name('KeyW', 'W')} just as they turn green gives a clean start`, 'Push the stick just as they turn green for a clean start')); }
     // Nobody has to take the lesson first. Whoever did not is told how a plane is steered, while it still runs along the water.
     if (!hint && r.state === 'run' && r.course.kind === 'air' && r.time > 0.8 && r.time < 7 && !this.races.runs(r.course.id) && !this.g.quests.has('solo')) { show(this.hint, true); this.hint.classList.remove('hot'); text(this.hint, H.how(this.g.settings.flyByMouse ? 'It takes off by itself. The mouse steers.' : 'It takes off by itself. A and D steer.', 'It takes off by itself. Your left thumb steers.', 'It takes off by itself. The left stick steers.')); }
-    show(this.hold, held > 0.02); if (held > 0.02) { (this.hold.firstElementChild as HTMLElement).style.transform = `scaleX(${Math.min(1, held).toFixed(2)})`; text(this.hold.lastElementChild as HTMLElement, key === 'KeyR' ? 'Hold to restart' : 'Hold to leave'); }
+    // Who only tapped the button reads what it wants, too.
+    if (held > 0.02) this.told = r.clock + 1.4;
+    const tell = held > 0.02 || (this.told > r.clock && this.told < r.clock + 1.5);
+    show(this.hold, tell); if (tell) { (this.hold.firstElementChild as HTMLElement).style.transform = `scaleX(${Math.min(1, held).toFixed(2)})`; text(this.hold.lastElementChild as HTMLElement, key === 'KeyR' ? 'Hold to restart' : 'Hold to leave'); }
     const L = r.lamps;
     show(this.lampRow, L >= 0);
     if (L >= 0) { this.lampRow.classList.toggle('go', L > 3); [...this.lampRow.children].forEach((e, i) => e.classList.toggle('on', i < L)); }
