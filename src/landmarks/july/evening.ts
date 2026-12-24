@@ -113,7 +113,7 @@ export class Evening {
     cast.ring(r, (q) => { if (!this.leaving) this.powder(q); if (q.w === 'cooks') screen(audio.near(q.p.x, q.p.z, 40)); });
     if (dt > 0) ring.veil.show(y, r, moves && r > 1 ? Math.min(1, (r - 1) / 2.5) * (r > 45 ? Math.max(0, 1 - (r - 45) / 14) : 1) : 0);
     // Things that stand about by themselves.
-    const at = (k: Item, x: number, z: number, a: number, more = 0) => { if (Math.hypot(x - MIDDLE.x, z - MIDDLE.z) < r - 0.3) things.put(k, x, g.world.surface(x, z).y + more, z, a); else things.hide(k); }, I = space('ironing'), B = space('bar');
+    const at = (k: Item, x: number, z: number, a: number, more = 0) => { if (Math.hypot(x - MIDDLE.x, z - MIDDLE.z) < r - (k === 'table' || k === 'chalk' ? 1.4 : 0.6)) things.put(k, x, g.world.surface(x, z).y + more, z, a); else things.hide(k); }, I = space('ironing'), B = space('bar');
     at('cooler', COOLER.x, COOLER.z, COOLER.a); at('grill', GRILL.x, GRILL.z, GRILL.a); at('table', TABLE.x, TABLE.z, TABLE.a); if (this.winter) things.hide('chalk'); else at('chalk', CHALK.x, CHALK.z, CHALK.a); at('deck', I.x, I.z, I.a, 0.742); at('radio', B.x + 0.45, B.z + 0.25, B.a + 0.4); at(this.winter ? 'fountain' : 'sprinkler', SPRINKLER.x, SPRINKLER.z, 0.55);
     const wet = !this.winter && things.shows('sprinkler') ? 1 : 0, tall = g.stage.renderer.domElement.height || 800; if (this.spray.update(dt, wet, tall)) swish(audio.near(SPRINKLER.x, SPRINKLER.z, 26));
     this.dog.here = Math.hypot(this.dog.c.x - MIDDLE.x, this.dog.c.z - MIDDLE.z) < r - 0.3; this.dog.update(dt);
