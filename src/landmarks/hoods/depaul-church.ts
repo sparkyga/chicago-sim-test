@@ -27,14 +27,14 @@ function tower(p: Place, x: number, z: number, out: number) {
     for (const [y, t, a] of [[10.6, 4.2, 0], [15.7, 4.2, 0], [20.9, 3.9, 1]]) for (const e of [1, -1]) { light(S, y, e * 1.05, 0.72, t, { arch: !!a, rows: 3, glass, frame: dark, trim: pale, sill: false, lit: 0.2, x: 0.02 }); if (a) arc(S, 0, y + t - 0.36, e * 1.05, 0.44, 0.7, 0.16, pale, 0, 0, Math.PI, 6); S.box(0.06, y + 1.9, e * 1.72, 0.14, 4.4, 0.24, stone, ST, 'ktb'); }
     S.box(0.06, 17.4, 0, 0.14, 14, 0.3, stone, ST, 'ktb');
     if (own) { // the ground floor: three small arches on short columns
-      for (const e of [-1.7, 0, 1.7]) { fill(S, 0.26, 3.6, e, 0.6, 1.6, glass, M.WINDOW, 8); ring(S, 0.22, 3.6, e, 0.6, 0.28, 1.6, 0.2, pale, 0, { n: 8 }); S.box(0.27, 4.3, e, 0.05, 1.5, 0.06, dark, 0, 'ktb'); } course(S, 3.4, h * 2 + 0.44, 0.3, pale, 0.42); course(S, 5.3, 4.8, 0.2, pale, 0.34);
+      for (const e of [-1.7, 0, 1.7]) { fill(S, 0.26, 3.6, e, 0.6, 1.6, glass, M.WINDOW, 6); ring(S, 0.22, 3.6, e, 0.6, 0.28, 1.6, 0.2, pale, 0, { n: 6 }); S.box(0.27, 4.3, e, 0.05, 1.5, 0.06, dark, 0, 'ktb'); } course(S, 3.4, h * 2 + 0.44, 0.3, pale, 0.42); course(S, 5.3, 4.8, 0.2, pale, 0.34);
     }
   });
   // Small blind openings between brackets, a band of copper, three arches a side for the bells, the eaves and the roof.
   four(p, x, z, h, (S) => {
-    course(S, top, h * 2, 0.3, pale, 0.24); face(S, 0.02, -h, h, top, 28.4, stone, ST); for (let j = 0; j < 6; j++) { const e = -2.25 + j * 0.9; face(S, 0.05, e - 0.24, e + 0.24, top + 0.5, top + 1.6, 0x4b4740); } for (let j = 0; j < 7; j++) S.box(0.14, top + 1.15, -2.7 + j * 0.9, 0.26, 1.6, 0.26, pale, CUT, 'kb');
+    course(S, top, h * 2, 0.3, pale, 0.24); face(S, 0.02, -h, h, top, 28.4, stone, ST); for (let j = 0; j < 6; j++) { const e = -2.25 + j * 0.9; face(S, 0.05, e - 0.24, e + 0.24, top + 0.5, top + 1.6, 0x4b4740); } for (let j = 0; j < 7; j++) S.box(0.14, top + 1.15, -2.7 + j * 0.9, 0.26, 1.6, 0.26, pale, CUT, 'ktb');
     course(S, 28.25, h * 2, 0.34, pale, 0.34); teeth(S, 0, [[-h, 28.9], [h, 28.9]], 0.02, 0.24, 0.42, 0.34, 0.92, pale); course(S, 29.25, h * 2, 0.72, copper, 0.55); course(S, 29.68, h * 2, 0.16, pale, 0.62);
-    arcade(S, -0.05, 0.6, -h + 0.05, h - 0.05, 29.6, 33.2, [-1.75, 0, 1.75], 0.66, 31.5, stone, ST, 6); for (const e of [-1.75, 0, 1.75]) arc(S, -0.05, 31.5, e, 0.66, 0.9, 0.1, pale, 0, 0, Math.PI, 6); for (const e of [-2.62, -0.875, 0.875, 2.62]) { S.cyl(0.1, e, 29.8, 31.4, 0.15, 0.13, 7, pale, CUT, false); S.box(0.08, 31.5, e, 0.42, 0.24, 0.42, pale, CUT); }
+    arcade(S, -0.05, 0.6, -h + 0.05, h - 0.05, 29.6, 33.2, [-1.75, 0, 1.75], 0.66, 31.5, stone, ST, 6); for (const e of [-1.75, 0, 1.75]) arc(S, -0.05, 31.5, e, 0.66, 0.9, 0.1, pale, 0, 0, Math.PI, 6); for (const e of [-2.62, -0.875, 0.875, 2.62]) { S.cyl(0.1, e, 29.8, 31.4, 0.15, 0.13, 5, pale, CUT, false); S.box(0.08, 31.5, e, 0.42, 0.24, 0.42, pale, CUT, 'kt'); }
     course(S, 33.05, h * 2, 0.34, pale, 0.3); teeth(S, 0, [[-h, 33.6], [h, 33.6]], 0.02, 0.26, 0.5, 0.36, 1.0, pale); course(S, 33.75, h * 2, 0.34, copper, 0.72);
   });
   flat(D, [[x - h, z - h], [x + h, z - h], [x + h, z + h], [x - h, z + h]], 29.7, dim, CUT); D.ball(x, 31.6, z, 0.75, 0.7, 0.75, 8, 0x4a4334, G);
@@ -43,14 +43,14 @@ function tower(p: Place, x: number, z: number, out: number) {
 
 /** Gable with a coping, a round arch over a wheel window that ends straight below, on a wall that faces +x. `r` is half the window. */
 function wheelGable(p: Place, half: number, eave: number, top: number, r: number, y: number, foot: number, orb = true) {
-  const D = p.draw, N = 20, P = (a: number, e: number, d: number) => [d, y + Math.sin(a) * e, Math.cos(a) * e];
+  const D = p.draw, N = 16, P = (a: number, e: number, d: number) => [d, y + Math.sin(a) * e, Math.cos(a) * e];
   D.quad([0, eave, half], [0, eave, -half], [0, top, 0], [0, top, 0], stone, ST); face(D, 0, -half, half, -1, eave, stone, ST);
   // Panes behind lead: grey blue by day.
   for (let i = 0; i < N; i++) { const a = (Math.PI * 2 * i) / N, b = (Math.PI * 2 * (i + 1)) / N, c = [0.05, y, 0]; D.quad(c, c, P(b, r, 0.05), P(a, r, 0.05), glass, M.WINDOW); } face(D, 0.045, -r, r, foot, y, glass, M.WINDOW);
   for (const [e, w] of [[r * 0.28, 0.13], [r * 0.6, 0.13], [r - 0.07, 0.16]]) arc(D, 0.09, y, 0, e - w / 2, e + w / 2, 0, pale, 0, 0, Math.PI * 2, N); for (let i = 0; i < 12; i++) { const a = (i * Math.PI) / 6; D.beam(P(a, r * 0.28, 0.08), P(a, r - 0.1, 0.08), 0.08, pale); }
   for (const e of [-0.62, 0.62]) face(D, 0.08, e * r - 0.05, e * r + 0.05, foot, y - r * 0.75, pale); for (let v = foot + 1.1; v < y - r * 0.7; v += 1.1) for (const s of [1, -1]) face(D, 0.08, s > 0 ? r * 0.62 : -r, s > 0 ? r : -r * 0.62, v - 0.04, v + 0.04, pale);
   // Three rings of moulding, each further out.
-  for (const [e, w, d] of [[r, 0.3, 0.16], [r + 0.3, 0.42, 0.3], [r + 0.72, 0.34, 0.5]]) { arc(D, 0, y, 0, e, e + w, d, d > 0.4 ? pale : stone, CUT, 0, Math.PI, 16); if (d < 0.4) for (const s of [1, -1]) D.box(d / 2, (y + foot) / 2, s * (e + w / 2), d, y - foot, w, stone, CUT, 'ktb'); }
+  for (const [e, w, d] of [[r, 0.3, 0.16], [r + 0.3, 0.42, 0.3], [r + 0.72, 0.34, 0.5]]) { arc(D, 0, y, 0, e, e + w, d, d > 0.4 ? pale : stone, CUT, 0, Math.PI, 12); if (d < 0.4) for (const s of [1, -1]) D.box(d / 2, (y + foot) / 2, s * (e + w / 2), d, y - foot, w, stone, CUT, 'ktb'); }
   for (const s of [1, -1]) { const l = half - r - 0.7; if (l > 0.3) { D.box(0.24, y, s * (half - l / 2), 0.48, 0.36, l, pale, CUT, 'k'); teeth(D, 0, [[s * (half - l), y - 0.15], [s * half, y - 0.15]].sort((a, b) => a[0] - b[0]) as [number, number][], 0, 0.22, 0.34, 0.24, 0.7, pale); } bar(D, [-0.1, eave + 0.1, s * (half + 0.1)], [-0.1, top + 0.25, 0], 0.62, pale, CUT); }
   if (orb) { D.box(-0.1, top + 0.4, 0, 0.6, 0.7, 0.6, pale, CUT); arc(D, -0.18, top + 1.35, 0, 0.3, 0.55, 0.2, pale, 0, 0, Math.PI * 2, 12); D.box(-0.08, top + 1.35, 0, 0.18, 1.2, 0.16, pale); D.box(-0.08, top + 1.35, 0, 0.18, 0.16, 1.2, pale); }
 }
@@ -59,8 +59,8 @@ function wheelGable(p: Place, half: number, eave: number, top: number, r: number
 function doorway(p: Place, w: number, deep: number, eave: number, top: number, r: number, f: number, spring: number, roof = true) {
   const D = p.draw, h = w / 2; for (const s of [1, -1]) { D.box(deep / 2, eave / 2, s * (h - (h - r - 0.5) / 2), deep, eave + 1, h - r - 0.5, stone, ST, 'k'); D.quad([deep, eave, s > 0 ? h : 0], [deep, eave, s > 0 ? 0 : -h], [deep, s > 0 ? top : eave, s > 0 ? 0 : -h], [deep, s > 0 ? eave : top, s > 0 ? h : 0], stone, ST); }
   face(D, deep - 0.1, -r - 0.5, r + 0.5, spring + r + 0.3, eave + 0.1, stone, ST);
-  for (const [e, q, x] of [[r + 0.5, 0.36, deep], [r + 0.22, 0.3, deep - 0.25], [r, 0.24, deep - 0.5]]) arc(D, x - 0.3, spring, 0, e, e + q, 0.34, pale, CUT, 0, Math.PI, 12);
-  for (const s of [1, -1]) for (const [e, x] of [[r + 0.55, deep - 0.05], [r + 0.25, deep - 0.4]]) { D.cyl(x, s * e, f + 0.3, spring - 0.3, 0.16, 0.14, 8, pale, CUT, false); D.box(x, spring - 0.12, s * e, 0.42, 0.36, 0.42, pale, CUT); D.box(x, f + 0.15, s * e, 0.42, 0.32, 0.42, pale, CUT, 'b'); }
+  for (const [e, q, x] of [[r + 0.5, 0.36, deep], [r + 0.22, 0.3, deep - 0.25], [r, 0.24, deep - 0.5]]) arc(D, x - 0.3, spring, 0, e, e + q, 0.34, pale, CUT, 0, Math.PI, 8);
+  for (const s of [1, -1]) for (const [e, x] of [[r + 0.55, deep - 0.05], [r + 0.25, deep - 0.4]]) { D.cyl(x, s * e, f + 0.3, spring - 0.3, 0.16, 0.14, 6, pale, CUT, false); D.box(x, spring - 0.12, s * e, 0.42, 0.36, 0.42, pale, CUT); D.box(x, f + 0.15, s * e, 0.42, 0.32, 0.42, pale, CUT, 'b'); }
   const x = Math.max(0.04, deep - 0.75); fill(D, x, f, 0, r, spring - f, dim, CUT, 10); D.box(x + 0.06, spring - 0.1, 0, 0.12, 0.24, r * 2, pale, CUT, 'k');
   for (const s of [1, -1]) { D.box(x + 0.07, (f + spring) / 2 - 0.1, s * r * 0.5, 0.1, spring - f - 0.24, r * 0.93, red, M.BOARDS, 'kb'); for (const v of [0.22, 0.6]) D.box(x + 0.125, f + (spring - f) * v + 0.25, s * r * 0.5, 0.03, (spring - f) * 0.28, r * 0.6, 0x8c2c18, 0, 'k'); D.box(x + 0.17, f + 1.05, s * 0.12, 0.06, 0.3, 0.05, 0xc9a24a, G); }
   arc(D, x + 0.02, spring, 0, 0, r * 0.45, 0.06, pale, CUT, 0, Math.PI, 8);

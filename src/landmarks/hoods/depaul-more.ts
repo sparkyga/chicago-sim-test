@@ -110,7 +110,7 @@ function parking(k: Kit, R: XZ[], y: number, H: number, levels: number, way: (i:
       for (let f = 0; f < levels; f++) { const a = 3.9 + f * step, top = f === levels - 1; if (top) { for (const e of [-w / 4, w / 4]) { face(S, 0.03, z + e - w * 0.2, z + e + w * 0.2, a + 0.5, a + step * 0.62, dk); S.box(0.05, a + step * 0.62 + 0.15, z + e, 0.12, 0.3, w * 0.42, con, CUT, 'klrt'); } } else { face(S, 0.03, z - w / 2, z + w / 2, a, a + step * 0.62, dk); S.box(0.05, a - 0.12, z, 0.14, 0.24, w + 0.2, con, CUT, 'klrb'); for (let b = 1; b < 4; b++) face(S, 0.06, z - w / 2, z + w / 2, a + b * step * 0.155 - 0.04, a + b * step * 0.155 + 0.04, 0x3f3a38); } for (const e of [-w / 4, 0, w / 4]) if (!top) face(S, 0.05, z + e - 0.06, z + e + 0.06, a, a + step * 0.62, 0x3f3a38); }
       for (const e of [-w / 4, 0, w / 4]) if (!open) face(S, 0.05, z + e - 0.05, z + e + 0.05, 1.5, 3.4, 0x3f3a38);
     });
-    for (let j = 0; j <= n; j++) { const z = -l / 2 + u * j, t = H - step * 0.72; S.box(0.17, 0.9, z, 0.34, 3.0, 1.0, con, CUT, 'kb'); S.box(0.14, (2.4 + t) / 2, z, 0.28, t - 2.4, 0.8, br, B, 'kb'); S.quad([0.3, t - 0.1, z + 0.42], [0.3, t - 0.1, z - 0.42], [0, t + 0.7, z - 0.42], [0, t + 0.7, z + 0.42], con, CUT); }
+    for (let j = 0; j <= n; j++) { const z = -l / 2 + u * j, t = H - step * 0.72; S.box(0.17, 0.9, z, 0.34, 3.0, 1.0, con, CUT, 'kb'); S.box(0.14, (2.4 + t) / 2, z, 0.28, t - 2.4, 0.8, br, B, 'ktb'); S.quad([0.3, t - 0.1, z + 0.42], [0.3, t - 0.1, z - 0.42], [0, t + 0.7, z - 0.42], [0, t + 0.7, z + 0.42], con, CUT); }
   });
 }
 export const garage = (k: Kit) => parking(k, [[-288.31, -551.6], [-286.85, -480.1], [-248.6, -480.8], [-250, -552.3]], k.ground(-291, -516), 9.8, 2, (i, z) => i === 0 && z < -26 && z > -33);

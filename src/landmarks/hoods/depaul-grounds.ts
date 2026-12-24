@@ -21,7 +21,7 @@ export function signs(k: Kit) { k.cast = 0; for (const [x, z, a] of [[-382.4, -4
 
 /** The way in from Fullerton. The map has an open gatehouse here and no photo shows it: brick posts under a hipped roof, like the shelter beside the academic center. */
 export function gate(k: Kit) {
-  const p = k.at(-532.75, -572.5, 0.02), S = p.draw, br = 0x7f5143; for (const a of [-3.6, 3.6]) for (const b of [-3.4, 0, 3.4]) { p.box(a, 1.6, b, 0.8, 3.4, 0.8, br, B, 'b'); S.box(a, 0.2, b, 0.94, 0.6, 0.94, LIMB, CUT, 'b'); }
+  const p = k.at(-532.75, -572.5, 0.02), S = p.draw, br = 0x7f5143; p.floor(-4.5, -4.3, 4.5, 4.3, 0.04, 0xcfc6b2, CUT, 0.3); for (const a of [-3.6, 3.6]) for (const b of [-3.4, 0, 3.4]) { p.box(a, 1.6, b, 0.8, 3.4, 0.8, br, B, 'b'); S.box(a, 0.2, b, 0.94, 0.6, 0.94, LIMB, CUT, 'b'); }
   for (const s of [1, -1]) { S.box(0, 3.5, s * 3.5, 8.4, 0.6, 0.9, LIMB, CUT); S.box(s * 3.65, 3.5, 0, 0.9, 0.6, 7.8, LIMB, CUT); p.board(5, 0.4, (c, w, h) => { box(c, 0, 0, w, h, '#d2c9b4'); write(c, 'DEPAUL UNIVERSITY', w / 2, h / 2, w * 0.9, h * 0.72, '#4a453c', { font: SERIF, weight: 700 }); }, 0, 3.5, s * 3.97, { a: (-s * Math.PI) / 2, key: 'gate', px: 80 }); }
   roofed(p, [-2.2, 0], [2.2, 0], 4.8, 3.8, 6.3, 0x6d7478, M.CORRUGATED, { hipA: 2.1, hipB: 2.1, over: 0.2 }); S.quad([-4, 3.78, -3.9], [4, 3.78, -3.9], [4, 3.78, 3.9], [-4, 3.78, 3.9], 0x8a8478); S.box(0, 3.7, 0, 0.5, 0.16, 0.5, 0xffe2a6, M.LAMP);
 }
