@@ -146,4 +146,12 @@ if (!only) {
   const ph = all.filter((_, i) => i % 10 === 2).map((w) => w.m.phase), len = Math.hypot(ph.reduce((a, p) => a + Math.cos(p * 6.283), 0), ph.reduce((a, p) => a + Math.sin(p * 6.283), 0)) / ph.length;
   ok(len < 0.75, `people of one speed are at different parts of the stride (${ph.map((p) => p.toFixed(2)).join(' ')})`);
 }
+// Somebody may appear while they are pushed backwards, for instance out of a wall they were put too close to.
+if (!only) {
+  const bad = [];
+  for (const [n, vx, vz, ground] of [['forwards', 0, -2.4, true], ['backwards', 0, 2.4, true], ['backwards fast', 0, 6, true], ['sideways', 2.4, 0, true], ['backwards in the air', 0, 2.4, false]]) {
+    const m = new Mover(2); try { for (let i = 0; i < 60; i++) { Object.assign(m.go, { x: (vx * i) / 60, y: 0, z: (vz * i) / 60, yaw: 0, vx, vy: 0, vz, ground: ground || i > 20 }); m.update(1 / 60); } if (m.body.p.some((v) => !Number.isFinite(v))) bad.push(`${n}: a joint is nowhere`); } catch (e) { bad.push(`${n}: ${e.message}`); }
+  }
+  ok(!bad.length, `who appears in the middle of a movement goes on with it${bad.length ? `: ${bad.join('; ')}` : ''}`);
+}
 S.done();
