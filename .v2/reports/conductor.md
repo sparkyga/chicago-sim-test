@@ -4,7 +4,7 @@ For whoever takes over. Times are UTC, 24 December. All session titles begin wit
 
 ## In the common branch
 
-figure, moves, border, green, bugs, kit, music, composers A to C, volleyball, bags, race, plane, street with the city beyond, landmarks Old Town, Lake View south and west, tennis, hoops, baseball, ballhawk, fishing, golf, riding, animals, acting, free, bottle, dryer, rush, arcade, gap, farm, pinball.
+figure, moves, border, green, bugs, kit, music, composers A to C, volleyball, bags, race, plane, street with the city beyond, landmarks Old Town, Lake View south and west, tennis, hoops, baseball, ballhawk, fishing, golf, riding, animals, acting, free, bottle, dryer, rush, arcade, gap, farm, pinball, hud, sealions, records, table, landmarks park and north.
 
 ## At work
 
@@ -24,7 +24,10 @@ figure, moves, border, green, bugs, kit, music, composers A to C, volleyball, ba
 | booth | session_011MEMNh3TRQuzpBRc1ALi4N | woken 08:29, may still wait for a place |
 | parade | session_011MEMNjdrS14iicwaWDSo3a | woken 08:29, may still wait for a place |
 | benches | session_011MEMNg5iKVm9RuZFoDNrkZ | woken 08:29, may still wait for a place |
-| landmarks-park, landmarks-north, houses, hud | the old builders (max) | asked at 07:40 to merge the common branch as their last step |
+| landmarks-west | session_011MEMNjW4sn686ZHQMuhwrj (max) | fits its bridges to the new map; river.ts, crossings.ts, banks.ts are its files |
+| houses | session_011MEMNh4h5z9WYNoWFZRJwZ (max) | asked for its merged state at 08:28 |
+| tunes | session_011MEMNhAVpoMxgVg6orguTK | since 08:59: no borrowed melodies |
+| company, wedding, walk | | created 09:01 |
 
 ## Open
 
@@ -36,3 +39,7 @@ figure, moves, border, green, bugs, kit, music, composers A to C, volleyball, ba
 ## Not started
 
 switches and light (after houses), then july, thirteen, postcards, wrigley; company, wedding, walk; echo late; flag last and alone.
+
+## Usage meter
+
+06:42 0.42, 07:06 0.44, 08:05 0.49, 08:47 0.52
