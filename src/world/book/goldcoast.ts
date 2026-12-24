@@ -210,6 +210,8 @@ export const goldcoast: Page[] = [
   { at: [1638, 2108], what: '1012 N Dearborn, the William Waller house, 1876, now the Palette and Chisel', kind: 'greystone', floors: 2, high: 11.4, flat: true, wall: 0xb8a684, side: 0x8c7060, door: 0.75, ...by },
   { at: [1728, 1199], what: '1448 N State, tan brick with a folded bay and a glass cylinder', kind: 'modern', floors: 3, high: 11.1, flat: true, wall: 0x9c8370, side: 0x9c8370, door: 0.7, ...by },
   { at: [1699, 1946], what: '1117 N Dearborn, the Dearborn apartments, 1931', kind: 'brick', floors: 9, high: 31.8, flat: true, wall: 0x92867a, side: 0x92867a, door: 0.5, ...by },
+  { at: [1911, 2066], what: '33 E Bellevue, flats of red brown brick over grey stone with iron balconies', kind: 'brick', floors: 6, high: 21.4, flat: true, wall: 0x8c6659, side: 0x8c6659, door: 0.5, ...by },
+  { at: [1832, 1555], what: '20 E Goethe, seven storeys of tan brick with two bays', kind: 'brick', floors: 7, high: 23, flat: true, wall: 0xa68a70, side: 0xa68a70, door: 0.5, ...by },
   // Bellevue Place at the lake
   { at: [2068, 2015], what: '120 E Bellevue, the Fortnightly, the Bryan Lathrop house by Charles McKim, 1892', kind: 'brick', floors: 3, high: 12.8, flat: true, wall: 0x674f49, side: 0x674f49, door: 0.4, ...by },
 ];

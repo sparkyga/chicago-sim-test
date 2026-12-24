@@ -1,6 +1,6 @@
 import { M } from '../../game/art';
 import type { Kit } from '../exteriors/kit';
-import { bow, front, type W } from './goldcoast-kit';
+import { bow, front, type Panel, type W } from './goldcoast-kit';
 
 const B = M.BRICK, CUT = M.CONCRETE, DK = 0x25282a, SL = 0x5c6a7c;
 
@@ -51,6 +51,33 @@ export function dearborn1117(k: Kit) {
   for (const u of [1.75, 4.95, L - 4.95, L - 1.75]) { q.win(u, 0.9, 1.7, 1.4, { ...o, cols: 2 }).win(u, 3.8, 2.0, 2.2, { ...o, cols: 3, ring: 0.26 }); for (const h of y) q.win(u, h, 2.4, 1.75, { ...o, cols: 3 }); }
   for (const u of [0.18, 6.7, L - 6.7, L - 0.18]) q.pilaster(u, 6.9, 30.9, 0.36, st, 0.14); f.course(3.0, 3.3, 0.12, st); f.course(6.6, 7.1, 0.14, st); f.course(30.9, 31.2, 0.18, st); f.course(31.6, 32.0, 0.12, st); for (const u of [3.3, L / 2, L - 3.3]) q.box(u, 6.5, 0.5, 0.75, 0.2, st);
   f.done();
-  // The round awning of green cloth over the door.
-  const S = q.go(), P = (i: number, j: number) => { const a = (Math.PI * i) / 10, b = (Math.PI * j) / 8; return [Math.sin(a) * Math.cos(b) * 1.7, 2.75 + Math.sin(b) * 1.1, Math.cos(a) * Math.cos(b) * 1.9]; }; for (let i = 0; i < 10; i++) { for (let j = 0; j < 4; j++) S.quad(P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1), gr, M.FABRIC, true); const [a, b] = [P(i, 0), P(i + 1, 0)]; S.quad([a[0], 2.5, a[2]], [b[0], 2.5, b[2]], b, a, gr, M.FABRIC, true); }
+  dome(q, L / 2, 2.5, 3.8, 1.35, 1.7, gr);
+}
+/** Round awning over a door, `y` at its lower edge. */
+export function dome(q: Panel, u: number, y: number, w: number, h: number, d: number, color: number) {
+  const S = q.go(u), P = (i: number, j: number) => { const a = (Math.PI * i) / 10, b = (Math.PI * j) / 8; return [Math.sin(a) * Math.cos(b) * d, y + 0.25 + Math.sin(b) * (h - 0.25), (Math.cos(a) * Math.cos(b) * w) / 2]; };
+  for (let i = 0; i < 10; i++) { for (let j = 0; j < 4; j++) S.quad(P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1), color, M.FABRIC, true); const [a, b] = [P(i, 0), P(i + 1, 0)]; S.quad([a[0], y, a[2]], [b[0], y, b[2]], b, a, color, M.FABRIC, true); }
+}
+/** 33 East Bellevue Place, flats of red brown brick over a tall floor of grey stone: balconies of iron on stone brackets, a heavy cornice below the attic, a black iron canopy over
+ *  a door of gilded bars. After photos of 2023. */
+export function bellevue33(k: Kit) {
+  const br = 0x9f7161, st = 0xc9c3b4, gs = 0xb3b3ae, bl = 0x1f2325, f = front(k, [[1926.95, 2059.7], [1926.9, 2057.6], [1919.5, 2057.9], [1919.5, 2059.5], [1905.0, 2060.0], [1904.9, 2057.8], [1897.4, 2058.1], [1897.5, 2061.0]], 21.6, [[5.2, gs, CUT], [17.2, br, B], [18.4, st, CUT], [21.6, br, B]], 5.3), P = f.panels, m = P[3], L = m.l, o: W = { frame: bl, cols: 2, rows: [0.25, 0.5, 0.75], trim: st, head: 0.45, key: true };
+  const bay = (q: Panel, u: number, w: number, rail: boolean) => { q.win(u, 6.1, w, 2.9, o).win(u, 10.6, w * 0.92, 2.3, { ...o, sill: !rail }).win(u, 14.0, w * 0.9, 2.0, { ...o, sill: !rail }).win(u, 19.3, w * 0.85, 1.1, { frame: bl, rows: [], cols: 2, trim: st }); if (rail) { q.balcony(u - w * 0.75, u + w * 0.75, 10.55, 0.8, st, { h: 0.95 }); q.balcony(u - w * 0.68, u + w * 0.68, 13.95, 0.65, st, { h: 0.85 }); } };
+  const us = [1.75, 5.35, L - 5.35, L - 1.75]; for (const u of us) bay(m, u, 1.5, true); for (const u of [us[0], us[0] + 1.9, us[3] - 1.9, us[3]]) m.win(u, 1.7, 0.95, 1.4, { frame: 0xd8d6cc, cols: 2, rows: [0.5], trim: gs });
+  for (const i of [1, 5]) { bay(P[i], P[i].l / 2, 2.2, false); for (const u of [1.4, P[i].l - 1.4]) P[i].win(u, 1.7, 0.95, 1.4, { frame: 0xd8d6cc, cols: 2, rows: [0.5], trim: gs }); } for (const i of [2, 4, 6]) bay(P[i], P[i].l / 2, 0.95, false);
+  m.door(L / 2, 0.3, 1.7, 3.3, 0xa8823a, { leaves: 2, ring: 0.3, trim: st }); m.stoop(L / 2, 2.4, 0.3, { color: st, iron: false });
+  f.course(0, 0.5, 0.1, gs); f.course(5.0, 5.35, 0.16, gs); f.course(9.9, 10.15, 0.12, st); f.course(17.0, 17.3, 0.12, st); f.cornice(17.7, 0.7, 0.65, st, 0.35); f.course(21.1, 21.6, 0.3, st);
+  for (const u of [3.55, L / 2, L - 3.55]) m.box(u, 19.4, 1.3, 0.9, 0.08, st);
+  // Rounded gables over the two wings.
+  f.done(); for (const i of [1, 5]) { const q = P[i], S = q.go(), h = q.l / 2, N = 10, at = (n: number) => { const z = h - (q.l * n) / N; return [z, 21.6 + 1.25 * Math.sqrt(Math.max(0, 1 - (z / h) ** 2))]; }; for (let n = 0; n < N; n++) { const [a, ya] = at(n), [b, yb] = at(n + 1); S.quad([0.02, 21.6, a], [0.02, 21.6, b], [0.02, yb, b], [0.02, ya, a], st, CUT); S.quad([-0.5, 21.6, b], [-0.5, 21.6, a], [-0.5, ya, a], [-0.5, yb, b], st, CUT); S.quad([0.2, ya, a], [0.2, yb, b], [-0.5, yb, b], [-0.5, ya, a], st, CUT, true); S.quad([0.2, ya - 0.22, a], [0.2, yb - 0.22, b], [0.2, yb, b], [0.2, ya, a], st, CUT); } }
+  { const S = m.go(), D = 2.4, N = 12, top = (n: number): [number, number] => { const t = n / N, z = 2.4 - 4.8 * t; return [z, 4.35 + 0.75 * Math.sin(Math.PI * t) ** 2]; }; for (let n = 0; n < N; n++) { const [a, ya] = top(n), [b, yb] = top(n + 1); S.quad([D, ya, a], [D, yb, b], [0, yb, b], [0, ya, a], bl, M.GLOSS, true); S.quad([D, ya - 0.3, a], [D, yb - 0.3, b], [D, yb + 0.06, b], [D, ya + 0.06, a], bl, CUT, true); }
+    for (const z of [2.2, -2.2]) { S.box(D / 2, 4.2, z, D, 0.3, 0.12, bl, CUT); let q = [0.05, 2.5, z]; for (let n = 1; n <= 6; n++) { const t = (Math.PI / 2) * (n / 6), c = [Math.sin(t) * 0 + (1 - Math.cos(t)) * 1.7 + 0.05, 2.5 + Math.sin(t) * 1.6, z]; S.beam(q, c, 0.1, bl); q = c; } S.box(0.06, 3.3, z, 0.1, 1.9, 0.14, bl, CUT); S.ball(D - 0.05, 4.75, z, 0.1, 0.2, 0.1, 6, bl); } S.box(1.2, 3.75, 0, 0.26, 0.45, 0.26, 0xe8d9a8, M.WINDOW); S.box(1.2, 4.3, 0, 0.04, 0.8, 0.04, bl); }
+}
+/** 20 East Goethe Street, seven storeys of tan brick with two bays that begin over the ground floor, a balcony high up in the middle and a round blue awning. After a photo. */
+export function goethe20(k: Kit) {
+  const br = 0xa98d75, dk = 0x937760, st = 0xc4bca9, f = front(k, [[1824.9, 1564.9], [1838.8, 1564.7]], 23.2, [[1.0, st, CUT], [23.2, br, B]], 5.8), q = f.panels[0], L = q.l, o: W = { frame: 0x6f6a60, trim: st }, y = [0, 1, 2, 3, 4].map((i) => 5.5 + i * 3.35);
+  q.door(L / 2, 0.15, 1.8, 2.5, 0x2a2e33, { leaves: 2 }); for (const h of y) q.win(L / 2, h, 1.25, 1.75, o); for (const u of [2.9, L - 2.9]) q.win(u - 1.0, 1.7, 1.4, 1.8, o).win(u + 1.0, 1.7, 1.4, 1.8, o);
+  for (const e of [0.28, L - 0.28]) for (let i = 0; i < 27; i++) q.box(e, 1.2 + i * 0.82, 0.5, 0.42, 0.06, dk, B);
+  for (const u of [2.9, L - 2.9]) q.oriel(u - 2.1, u + 2.1, 4.4, 22.2, 0.95, br, B, (w, i) => { for (const h of y) w.win(w.l / 2, h, i === 1 ? 1.75 : 0.62, 1.75, o); }, { foot: 0.5, capColor: st, slant: 0.85 });
+  q.balcony(L / 2 - 1.2, L / 2 + 1.2, y[4] - 0.15, 0.9, st, { h: 0.95 }); f.course(0.9, 1.1, 0.08, st); f.course(22.7, 23.2, 0.12, st); f.done(); dome(q, L / 2, 2.55, 3.0, 1.45, 1.9, 0x26344e);
 }

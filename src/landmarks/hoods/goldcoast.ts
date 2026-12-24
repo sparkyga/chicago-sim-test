@@ -66,6 +66,8 @@ export function goldcoast(g: Game) {
     ['gc-fortnightly', 2068, 2025, 230, R.fortnightly],
     ['gc-state1448', 1738, 1198, 230, Y.state1448],
     ['gc-dearborn1117', 1676, 1946, 260, Y.dearborn1117],
+    ['gc-bellevue33', 1912, 2058, 260, Y.bellevue33],
+    ['gc-goethe20', 1832, 1565, 240, Y.goethe20],
     ['gc-waller', 1650, 2106, 230, Y.waller],
     ['gc-cedar', 1945, 1940, 230, R.cedar30, R.cedar42],
   ]);
