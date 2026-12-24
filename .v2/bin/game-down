@@ -1,2 +1,0 @@
-#!/bin/bash
-[ -f $OUT/serve.pid ] && kill $(cat $OUT/serve.pid) 2>/dev/null; rm -f $OUT/serve.pid; echo stopped
