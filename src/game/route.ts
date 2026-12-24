@@ -51,8 +51,8 @@ export class Router {
     this.scout = new Scout(world, this.w, this.h, RES);
   }
 
-  /** The survey of the whole map comes with the first wish. Until it is there, or without it, everything counts as open that the map of the ground says so. */
-  private load() { if (this.asked) return; this.asked = true; loadPack(`${this.world.base}/ways.bin`).then((p) => { if (p.m.w === this.w && p.m.h === this.h) this.scout.base = p.a.ways as Uint8Array; }).catch(() => {}); }
+  /** Fetch the survey of the whole map, 105 KB. Until it is there, or without it, everything counts as open that the map of the ground says so. */
+  load() { if (this.asked) return; this.asked = true; loadPack(`${this.world.base}/ways.bin`).then((p) => { if (p.m.w !== this.w || p.m.h !== this.h) return; const L = p.a.links ?? [], links = new Map<number, number[]>(), lay = (a: number, b: number) => { const l = links.get(a); if (l) l.push(b); else links.set(a, [b]); }; for (let i = 0; i < L.length; i += 2) { lay(L[i], L[i + 1]); lay(L[i + 1], L[i]); } this.scout.links = links; this.scout.base = p.a.ways as Uint8Array; }).catch(() => {}); }
   private asked = false;
   /** Is the survey there? Then the ways found before can be looked for once more. */
   get surveyed() { return !!this.scout.base; }
@@ -216,17 +216,19 @@ export class Router {
 
   /** Can one get from a square to the one beside it, as far as the scout knows? */
   private passes(a: number, b: number) { const i = (b % this.w) - (a % this.w), j = ((b / this.w) | 0) - ((a / this.w) | 0); for (let d = 0; d < 8; d++) if (DX[d] === i && DZ[d] === j) return this.scout.open(a, d); return true; }
-  /** The squares a line runs over, to be asked again later whether it is still open. */
-  under(l: Line): number[] {
-    const out: number[] = [];
-    for (let i = 1; i < l.length; i++) { const dx = l[i][0] - l[i - 1][0], dz = l[i][1] - l[i - 1][1], n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / (RES / 2))); for (let s = 0; s <= n; s++) { const k = this.j(l[i - 1][1] + (dz * s) / n) * this.w + this.i(l[i - 1][0] + (dx * s) / n); if (k !== out[out.length - 1]) out.push(k); } }
-    return out;
-  }
-  /** Has something on these squares turned out to be closed? The first and the last few do not count: there one stands beside the map's way. */
-  closed(squares: number[]) { for (let i = 2; i < squares.length - 2; i++) if (!this.passes(squares[i - 1], squares[i])) return true; return false; }
+  /** The squares the search went over to find a line. The line itself is moved to the middle of the sidewalk afterwards, so it may cut a corner that one cannot. */
+  private crossed = new WeakMap<Line, number[]>();
+  /** The squares of a way, one beside the other, to be felt out by the scout and to be asked again later whether they are still open. */
+  under(l: Line): number[] { return this.crossed.get(l) ?? []; }
+  /** Has something on these squares turned out to be closed? The last two do not count: a door may be a little beside them. */
+  closed(squares: number[]) { for (let i = 1; i < squares.length - 2; i++) if (!this.passes(squares[i - 1], squares[i])) return true; return false; }
 
   private *find(way: Way, from: [number, number], to: [number, number]): Generator<void, Line | null> {
     if (way === 'air') return [from, to];
+    // Whoever stands in a niche, or wants to go into one, gets a way as well, only without a promise for its first and last steps.
+    return (yield* this.look(way, from, to, false)) ?? (way === 'foot' || way === 'bike' || way === 'car' ? yield* this.look(way, from, to, true) : null);
+  }
+  private *look(way: Way, from: [number, number], to: [number, number], loose: boolean): Generator<void, Line | null> {
     const M = yield* this.map(way), { w } = this, n = w * this.h;
     if (!this.g) { const g = new Float32Array(2 * n); yield; this.back = new Uint8Array(2 * n); yield; this.head = new Uint8Array(2 * n); yield; this.mark = new Uint16Array(2 * n); this.g = g; yield; }
     if (this.turn > 65000) { this.mark.fill(0); this.turn = 0; }
@@ -234,12 +236,12 @@ export class Router {
     // it has been worked off: it is not opened again for a slightly better way, or tiny gains at the corners would go round for seconds.
     const { back, head, mark } = this, g = this.g, a = this.open(M, ...from), b = this.open(M, ...to), seen = ++this.turn * 1, corner = TURN[way], S = way === 'water' || way === 'hover' ? null : this.scout;
     if (a < 0 || b < 0) return null;
-    const bi = b % w, bj = (b / w) | 0, guess = (k: number) => { const u = Math.abs((k % w) - bi), v = Math.abs(((k / w) | 0) - bj); return (Math.max(u, v) + 0.4142 * Math.min(u, v)) * 9.6; };
+    const bi = b % w, bj = (b / w) | 0, ai = a % w, aj = (a / w) | 0, tight = (i: number, j: number) => loose && (Math.max(Math.abs(i - ai), Math.abs(j - aj)) < 2 || Math.max(Math.abs(i - bi), Math.abs(j - bj)) < 2), guess = (k: number) => { const u = Math.abs((k % w) - bi), v = Math.abs(((k / w) | 0) - bj); return (Math.max(u, v) + 0.4142 * Math.min(u, v)) * 9.6; };
     // A heap of squares, the most promising one first.
     const K: number[] = [], F: number[] = [];
     const push = (k: number, f: number) => { let i = K.length; K.push(k); F.push(f); while (i) { const p = (i - 1) >> 1; if (F[p] <= f) break; K[i] = K[p]; F[i] = F[p]; i = p; } K[i] = k; F[i] = f; };
     const pop = () => { const k = K[0], lk = K.pop()!, lf = F.pop()!, m = K.length; if (m) { let i = 0; for (;;) { let c = i * 2 + 1; if (c >= m) break; if (c + 1 < m && F[c + 1] < F[c]) c++; if (F[c] >= lf) break; K[i] = K[c]; F[i] = F[c]; i = c; } K[i] = lk; F[i] = lf; } return k; };
-    const START = 255, SHUT = 16;
+    const START = 255, SHUT = 16, LINK = 32, links = way === 'foot' || way === 'bike' ? this.scout.links : null, via = new Map<number, number>(); // places reached by a link, and from where
     g[a * 2] = 0; mark[a * 2] = seen; back[a * 2] = START; push(a * 2, guess(a));
     let count = 0, hit = -1;
     while (K.length) {
@@ -252,7 +254,7 @@ export class Router {
         const u = i + DX[d], v = j + DZ[d], q = v * w + u;
         if (u < 0 || v < 0 || u >= w || v >= this.h || !M[q]) continue;
         if (d & 1 && (!M[j * w + u] || !M[v * w + i])) continue; // not between two corners
-        if (S && !S.open(k, d)) continue;
+        if (S && !S.open(k, d) && !tight(i, j)) continue;
         // The way one was going follows the steps with a little delay, so that a slanted street is straight and a corner is not.
         const go = d * 32, off = first ? 0 : ((go - was + 3 * 128) & (RING - 1)) - 128, stray = Math.abs(off);
         const c = g[p] + ((M[k] + M[q]) / 2) * (d & 1 ? 1.4142 : 1) + (stray > STRAY ? (corner * (stray - STRAY)) / (64 - STRAY) : 0);
@@ -260,31 +262,40 @@ export class Router {
         if (mark[o] === seen && (back[o] & SHUT || c >= g[o])) continue;
         mark[o] = seen; g[o] = c; back[o] = d + ((p & 1) << 3); head[o] = h; push(o, c + guess(q));
       }
+      // Below a bridge, or over one, where the squares in between belong to the other level.
+      if (links?.has(k)) for (const q of links.get(k)!) {
+        const du = (q % w) - i, dv = ((q / w) | 0) - j, go = (Math.round(Math.atan2(dv, du) / (Math.PI / 4)) & 7) * 32, off = first ? 0 : Math.abs(((go - was + 3 * 128) & (RING - 1)) - 128), o = q * 2 + ((go + 32) & 64 ? 0 : 1);
+        const c = g[p] + ((M[k] + M[q]) / 2) * Math.hypot(du, dv) + (off > STRAY ? (corner * (off - STRAY)) / (64 - STRAY) : 0);
+        if (!M[q] || (mark[o] === seen && (back[o] & SHUT || c >= g[o]))) continue;
+        mark[o] = seen; g[o] = c; back[o] = LINK; via.set(o, p); head[o] = go; push(o, c + guess(q));
+      }
       if (++count % 200 === 0) yield;
     }
     if (hit < 0) return null;
     const way0: number[] = [], cost: number[] = [0];
-    for (let p = hit; ; ) { way0.push(p >> 1); const s = back[p]; if (s === START) break; const d = s & 7; p = ((p >> 1) - DX[d] - DZ[d] * w) * 2 + ((s >> 3) & 1); }
+    for (let p = hit; ; ) { way0.push(p >> 1); const s = back[p]; if (s === START) break; const d = s & 7; p = s & LINK ? via.get(p)! : ((p >> 1) - DX[d] - DZ[d] * w) * 2 + ((s >> 3) & 1); }
     way0.reverse();
-    for (let i = 1; i < way0.length; i++) { const p = way0[i - 1], q = way0[i], e = Math.abs(q - p); cost.push(cost[i - 1] + ((M[p] + M[q]) / 2) * (e === 1 || e === w ? 1 : 1.4142)); }
+    for (let i = 1; i < way0.length; i++) { const p = way0[i - 1], q = way0[i]; cost.push(cost[i - 1] + ((M[p] + M[q]) / 2) * Math.hypot((q % w) - (p % w), ((q / w) | 0) - ((p / w) | 0))); }
     yield;
-    // Pull it straight: from each point on to the farthest one that can be reached directly at the same cost.
-    const direct = (p: number, q: number) => {
+    // Pull it straight: from each point on to the farthest one that can be reached directly at the same cost. `over` hears of the squares in between.
+    const direct = (p: number, q: number, over?: (k: number) => void) => {
       const u = p % w, v = (p / w) | 0, du = (q % w) - u, dv = ((q / w) | 0) - v, m = Math.max(Math.abs(du), Math.abs(dv)) * 2, step = Math.hypot(du, dv) / m;
       let c = 0, last = p;
       for (let s = 0; s <= m; s++) {
         const at = s === m ? q : Math.round(v + (dv * (s + 0.5)) / m) * w + Math.round(u + (du * (s + 0.5)) / m), e = M[at];
-        if (!e || (S && at !== last && !this.passes(last, at))) return Infinity;
+        if (!e || (S && at !== last && !this.passes(last, at) && !tight(last % w, (last / w) | 0))) return Infinity;
         if (s < m) c += e * step;
+        if (at !== last) over?.(at);
         last = at;
       }
       return c;
     };
-    const out: [number, number][] = [];
+    const out: [number, number][] = [], squares = [way0[0]];
     for (let i = 0; i < way0.length - 1;) {
       out.push(this.seat(way0[i], way));
       let j = i + 1;
       for (let s = 2; s > 0 && i + s < way0.length; s = Math.min(s + 2, s * 1.5 | 0)) { if (direct(way0[i], way0[i + s]) <= (cost[i + s] - cost[i]) * 1.015 + 2) j = i + s; else if (s > (j - i) * 1.6 + 6) break; }
+      if (j === i + 1) squares.push(way0[j]); else direct(way0[i], way0[j], (k) => squares.push(k));
       i = j;
       yield;
     }
@@ -293,6 +304,7 @@ export class Router {
     const near = (p: [number, number], q: [number, number]) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 7;
     if (near(from, out[0])) out[0] = from; else out.unshift(from);
     if (near(to, out[out.length - 1])) out[out.length - 1] = to; else out.push(to);
+    this.crossed.set(out, squares);
     return out;
   }
 }

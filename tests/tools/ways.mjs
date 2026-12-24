@@ -1,6 +1,7 @@
 // Surveys the whole map on foot and writes public/data/ways.bin: where one can stand, and between which squares of the router a fence, a bank or
-// a wall is in the way (src/game/scout.ts). Routes use it. Run it again after a change to ground, buildings, bridges, fences or hand-built places.
-// It takes about two minutes on four cores. Without it routes still work, but they learn about a fence only when the player comes near.
+// a wall is in the way (src/game/scout.ts). A square has one level: streets come first, then trails, then whoever is first. What that cuts off
+// below a bridge or on top of one is kept as links between two squares. Routes use it. Run it again after a change to ground, buildings, bridges, fences or hand-built places.
+// It takes about six minutes on four cores. Without it routes still work, but they learn about a fence only when the player comes near.
 //   node tests/tools/ways.mjs [--parts 4] [--look out.pgm]
 import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -18,10 +19,10 @@ if (codes.some((c) => c)) { console.log('a part failed, nothing written'); proce
 const heads = codes.map((_, i) => JSON.parse(readFileSync(`${out}/part${i}.json`, 'utf8'))), { w, h, res } = heads[0], all = new Uint8Array(w * h);
 heads.forEach((q, i) => { const b = readFileSync(`${out}/part${i}`); for (let k = 0; k < all.length; k++) if (k % w >= q.i0 && k % w < q.i1) all[k] = b[k]; });
 // The same container as all other map files: a header, then the arrays (src/world/format.ts).
-const head = Buffer.from(JSON.stringify({ a: { ways: ['u1', 0, all.length] }, m: { w, h, res } })), pad = Buffer.alloc((4 - (head.length % 4)) % 4, 32), n = Buffer.alloc(8);
+const links = Int32Array.from(heads.flatMap((q) => q.links).sort((p, q) => p[0] - q[0] || p[1] - q[1]).flat()), gap = Buffer.alloc((4 - (all.length % 4)) % 4), head = Buffer.from(JSON.stringify({ a: { ways: ['u1', 0, all.length], links: ['i4', all.length + gap.length, links.length] }, m: { w, h, res } })), pad = Buffer.alloc((4 - (head.length % 4)) % 4, 32), n = Buffer.alloc(8);
 n.write('CHI1', 'latin1'); n.writeUInt32LE(head.length + pad.length, 4);
-const file = gzipSync(Buffer.concat([n, head, pad, all]), { level: 9 });
+const file = gzipSync(Buffer.concat([n, head, pad, all, gap, Buffer.from(links.buffer)]), { level: 9 });
 writeFileSync(`${root}/public/data/ways.bin`, file);
 if (opt('--look')) writeFileSync(opt('--look'), Buffer.concat([Buffer.from(`P5 ${w} ${h} 255\n`), Buffer.from(all.map((v) => (v & 1 ? (v & 2 ? 150 : 255) : 0) - (v & 0xf0 ? 70 : 0)))]));
 let stands = 0, shut = 0; for (const v of all) { if (v & 1) { stands++; for (const e of [16, 32, 64, 128]) if (v & e) shut++; } }
-console.log(`ways.bin: ${stands} squares one can stand on, ${shut} closed ways, ${Math.round(file.length / 1024)} KB, ${Math.round((Date.now() - t0) / 1000)} s`);
+console.log(`ways.bin: ${stands} squares one can stand on, ${shut} closed ways, ${links.length / 2} links on a second level (${heads.reduce((s, q) => s + q.bent, 0)} places without a straight one), ${Math.round(file.length / 1024)} KB, ${Math.round((Date.now() - t0) / 1000)} s`);

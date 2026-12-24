@@ -5,6 +5,8 @@ import type { World } from '../world/world';
 export const DX = [1, 1, 0, -1, -1, -1, 0, 1], DZ = [0, 1, 1, 1, 0, -1, -1, -1];
 /** How high one steps up, how far one lets oneself drop, and how far around the player it looks, in metres: less where the survey has been already. */
 const STEP = 0.55, DROP = 1.4, REACH = 96, SURE = 48;
+/** Nobody has set foot on the way yet. */
+const BESIDE = -2;
 /** Metres to the side at which it looks for a gate. */
 const ASIDE = [1.3, -1.3, 2.5, -2.5];
 export type Stand = [number, number, number];
@@ -18,6 +20,8 @@ export class Scout {
   readonly bits: Uint8Array;
   /** The same high bits from the survey, and bit 0 where one can stand at all, 1 on a bridge, 2 below one. Null until it is loaded. */
   base: Uint8Array | null = null;
+  /** The survey keeps one level for each square. On the other one, below a bridge or on top of it, one can walk straight from a square to each of these. */
+  links: Map<number, number[]> | null = null;
   /** Goes up whenever something turns out to be closed that was thought open. */
   news = 0;
   /** Where one stands in a square: x, y, z. This also says on which level, on a bridge or below it. */
@@ -47,11 +51,14 @@ export class Scout {
     const t0 = performance.now();
     if (stands) this.begin([P.x, P.y, P.z]);
     if ((this.lookT -= dt) < 0) { this.lookT = 0.4; const r = this.rim; this.rim = []; for (const k of r) (near(k) ? this.queue : this.rim).push(k); }
-    if (!this.busy && this.next >= this.queue.length) { this.queue.length = this.next = 0; return false; }
+    if (!this.busy && this.next >= this.queue.length) { this.queue.length = this.next = 0; if (!this.base) return false; }
     const M = this.W.collision.moving, cars = M.splice(0); // traffic does not close a street
     while (performance.now() - t0 < ms) {
       if (this.busy) { if (this.busy.next().done) this.busy = null; continue; }
-      if (this.next >= this.queue.length) break;
+      // The survey knows the rest. Only somebody who stands beside the way has to look around for it.
+      const e = this.base ? this.due() : BESIDE;
+      if (e >= 0) { this.busy = this.feel(e >> 3, e & 7); continue; }
+      if (e !== BESIDE || this.next >= this.queue.length) break;
       const k = this.queue[this.next++]; if (near(k)) this.busy = this.look(k); else this.rim.push(k);
     }
     M.push(...cars);
@@ -59,29 +66,52 @@ export class Scout {
     return !!this.busy || this.next < this.queue.length;
   }
 
-  /** The square it is busy with. */
+  /** Squares the player is about to cross, one beside the other, set by the finder. */
+  path: readonly number[] = [];
+  /** The next step along them that nobody has tried: square * 8 + direction. -1 if there is none, BESIDE if no place on them has been reached yet. */
+  private due(): number {
+    const p = this.path, { w } = this;
+    let e = BESIDE;
+    for (let n = 0; n + 1 < p.length; n++) {
+      const k = p[n], s = this.spots.get(k);
+      if (!s) continue;
+      e = -1;
+      const i = (p[n + 1] % w) - (k % w), j = ((p[n + 1] / w) | 0) - ((k / w) | 0), d = DX.findIndex((v, a) => v === i && DZ[a] === j);
+      if (d < 0 || this.tried(k, d)) continue;
+      return this.W.surface(s[0], s[2]).loaded && this.there(k, d) ? k * 8 + d : -1;
+    }
+    return p.length > 1 ? e : -1;
+  }
+
+  /** Is the ground on that side loaded? Before that there are no walls on it, and no bridge. */
+  private there(k: number, d: number) { const q = k + DX[d] + DZ[d] * this.w; return this.W.surface(this.x(q), this.z(q)).loaded; }
+
+  /** What it is busy with. It can pause after every walk, since a dozen of them through a building take their time. */
   private busy: Generator<void, void> | null = null;
-  /** Try all ways out of a square. It can pause after every walk, since a dozen of them through a building take their time. */
+  /** Try all ways out of a square. */
   private *look(k: number): Generator<void, void> {
     const s = this.spots.get(k)!;
     if (!this.W.surface(s[0], s[2]).loaded) { this.rim.push(k); return; }
-    for (let d = 0; d < 8; d++) {
-      if (this.tried(k, d)) continue;
-      const q = k + DX[d] + DZ[d] * this.w, i = q % this.w, j = (q / this.w) | 0;
-      if (i < 1 || j < 1 || i > this.w - 2 || j > this.h - 2) continue;
-      // Where somebody has stood already one has to come to that very spot, or a fence between the two would go unnoticed. Else any place in the square will do.
-      const x = this.x(q), z = this.z(q), there = this.spots.get(q), near = there ? 0.35 : 2.4;
-      let end = there ? this.walk(s, there[0], there[2], near) : this.walk(s, x, z, near);
-      yield;
-      if (end && there && Math.abs(end[1] - there[1]) > 1.5) { this.note(k, d, false); continue; } // that one is on another level, above or below a bridge
-      // Not straight? Perhaps a little to the side, through a gate, or the other way round, down a step.
-      const l = Math.hypot(DX[d], DZ[d]), nx = -DZ[d] / l, nz = DX[d] / l;
-      for (const o of ASIDE) { if (end) break; const a = this.walk(s, s[0] + nx * o, s[2] + nz * o, 0.5); yield; if (!a) continue; const b = this.walk(a, x + nx * o, z + nz * o, 0.5); if (b && (end = there ? this.walk(b, there[0], there[2], near) : b)) this.bends.set(k * 8 + d, o); }
-      if (!end) { const y = this.W.floor(x, z, s[1] + 1.2).y, from: Stand = there ?? [x, y, z], p = there ? null : this.W.collision.resolve(x, z, y, y + HEIGHT, RADIUS, STEP); if (Math.abs(from[1] - s[1]) < 1.6 && !(p && (p.hx || p.hz)) && this.walk(from, s[0], s[2], 0.35)) end = from; }
-      this.note(k, d, !!end);
-      if (end && !there) { this.spots.set(q, end); this.queue.push(q); }
-      yield;
-    }
+    let later = false;
+    for (let d = 0; d < 8; d++) if (!this.tried(k, d)) { if (this.there(k, d)) yield* this.feel(k, d); else later = true; }
+    if (later) this.rim.push(k);
+  }
+  /** Try one way out of a square. */
+  private *feel(k: number, d: number): Generator<void, void> {
+    const s = this.spots.get(k)!;
+    const q = k + DX[d] + DZ[d] * this.w, i = q % this.w, j = (q / this.w) | 0;
+    if (i < 1 || j < 1 || i > this.w - 2 || j > this.h - 2) { this.note(k, d, false); return; }
+    // Where somebody has stood already one has to come to that very spot, or a fence between the two would go unnoticed. Else any place in the square will do.
+    const x = this.x(q), z = this.z(q), there = this.spots.get(q), near = there ? 0.35 : 2.4;
+    let end = there ? this.walk(s, there[0], there[2], near) : this.walk(s, x, z, near);
+    yield;
+    if (end && there && Math.abs(end[1] - there[1]) > 1.5) { this.note(k, d, false); return; } // that one is on another level, above or below a bridge
+    // Not straight? Perhaps a little to the side, through a gate, or the other way round, down a step.
+    const l = Math.hypot(DX[d], DZ[d]), nx = -DZ[d] / l, nz = DX[d] / l;
+    for (const o of ASIDE) { if (end) break; const a = this.walk(s, s[0] + nx * o, s[2] + nz * o, 0.5); yield; if (!a) continue; const b = this.walk(a, x + nx * o, z + nz * o, 0.5); if (b && (end = there ? this.walk(b, there[0], there[2], near) : b)) this.bends.set(k * 8 + d, o); }
+    if (!end) { const y = this.W.floor(x, z, s[1] + 1.2).y, from: Stand = there ?? [x, y, z], p = there ? null : this.W.collision.resolve(x, z, y, y + HEIGHT, RADIUS, STEP); if (Math.abs(from[1] - s[1]) < 1.6 && !(p && (p.hx || p.hz)) && this.walk(from, s[0], s[2], 0.35)) end = from; }
+    this.note(k, d, !!end);
+    if (end && !there) { this.spots.set(q, end); this.queue.push(q); }
   }
 
   /** The places one passes on the way over these squares, as far as they have been tried: gates to the side of the straight line included. */

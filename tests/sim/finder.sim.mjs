@@ -3,7 +3,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { boot, dice, suite } from './boot.mjs';
 import { PLACES } from '../../src/game/places';
 import { blocks, wait } from '../../src/game/finder';
-import { code, pair } from '../../src/game/grid';
+import { code, gridAt, pair } from '../../src/game/grid';
+import { span } from '../../src/game/route';
+import { DX, DZ } from '../../src/game/scout';
+import { RAMP } from '../../src/landmarks/street/net';
 import { DEFAULTS } from '../../src/core/settings';
 import { front, FRONTS } from '../../src/landmarks/exteriors/fronts';
 import { PRESETS, preset, SHOWN } from '../../src/ui/screen';
@@ -47,6 +50,29 @@ for (const [a, b, way] of [['grant', 'northbeach'], ['massacre', 'oldtownschool'
   t.ok(r.ok && r.k < 2.2 && r.done, `${way === 'bike' ? 'by bike' : 'on foot'} from ${from} to ${to}, following the arrow: ${r.why ?? `${Math.round(r.total)} m (${r.k.toFixed(2)} times the straight line) in ${r.time.toFixed(0)} s, held up ${r.held} times${r.ok ? '' : `, ends ${r.end.toFixed(0)} m away`}`}`);
 }
 t.ok(existsSync('public/data/ways.bin') && F.router.surveyed && F.router.worst < 25, `the survey of the map is in use, and no slice of the work took longer than ${F.router.worst.toFixed(1)} ms`);
+
+// ---- the survey: every street and every sidewalk can be followed from end to end, over the river too
+{ const N = G.street.net, R = F.router, S = R.scout, w = S.w, B = W.play, fresh = S.bits.slice(); S.bits.fill(0); // only what the survey says, not what was felt out on the walks above
+  const inside = (x, z) => { let c = false; for (let a = 0, b = B.length - 2; a < B.length; b = a, a += 2) if (B[a + 1] > z !== B[b + 1] > z && x < B[a] + ((z - B[a + 1]) * (B[b] - B[a])) / (B[b + 1] - B[a + 1])) c = !c; return c; };
+  R.now('foot', [0, 0], [30, 30]); const M = [...R.maps].find(([k]) => k.startsWith('foot'))[1], flat = [];
+  /** Is there a way beside this line, at most three squares off, from its first point to its last? */
+  const follow = (p) => {
+    const line = []; for (let a = 0; a + 3 < p.length; a += 2) { const dx = p[a + 2] - p[a], dz = p[a + 3] - p[a + 1], m = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 2)); for (let e = 0; e <= m; e++) { const x = p[a] + (dx * e) / m, z = p[a + 1] + (dz * e) / m; if (inside(x, z)) line.push([x, z]); } }
+    if (line.length < 8) return null;
+    const zone = new Set(), [from, to] = [line[0], line[line.length - 1]].map(([x, z]) => S.at(x, z)), near = (k, t) => Math.max(Math.abs((k % w) - (t % w)), Math.abs(((k / w) | 0) - ((t / w) | 0))) <= 2;
+    for (const [x, z] of line) { const k = S.at(x, z); if (k >= 0) for (let u = -3; u <= 3; u++) for (let v = -3; v <= 3; v++) zone.add(k + u + v * w); }
+    const stack = [...zone].filter((k) => M[k] && near(k, from)), seen = new Set(stack);
+    while (stack.length) { const k = stack.pop(); if (near(k, to)) return ''; for (let d = 0; d < 8; d++) { const t = k + DX[d] + DZ[d] * w; if (zone.has(t) && !seen.has(t) && M[t] && S.open(k, d)) { seen.add(t); stack.push(t); } } }
+    return gridAt(...line[line.length >> 1]).text;
+  };
+  const all = (n, take) => { const l = []; for (let q = 0; q < n; q++) if (take(q)) { const e = follow(flat); if (e !== null) l.push(e); } return [l.length, l.filter(Boolean)]; };
+  const [streets, shut] = all(N.links, (q) => N.kind[q] > RAMP && (N.street(q, flat), true)), [walks, gone] = all(N.walks, (q) => (N.trace(q, flat), true));
+  t.ok(streets > 2000 && walks > 7000 && shut.length < 1 && gone.length < 1, `${streets} streets and ${walks} sidewalks can be followed from end to end${shut.length + gone.length ? `, but not ${[...shut, ...gone].slice(0, 12).join('; ')}` : ''}`);
+  // From one bank of the river to the other, and to the far side of the expressway.
+  const door = (id) => { const p = place(id), f = front({ x: p.x, z: p.z, place: id }); return [f.x, f.z]; }, far = PLACES.filter((p) => p.x < -900), here = PLACES.filter((p) => p.x > -300 && p.x < 900), rnd = dice(12), odd = []; let most = 0, n = 0;
+  for (const way of ['foot', 'bike']) for (let i = 0; i < 10; i++) { const a = far[(rnd() * far.length) | 0], b = here[(rnd() * here.length) | 0], [A, C] = [door(a.id), door(b.id)], l = R.now(way, A, C), k = l ? span(l) / Math.hypot(A[0] - C[0], A[1] - C[1]) : 99; n++; most = Math.max(most, k); if (k > 1.75) odd.push(`${way} ${a.id} to ${b.id} ${k.toFixed(2)}`); }
+  t.ok(!odd.length, `${n} ways across the river, the longest ${most.toFixed(2)} times the straight line${odd.length ? `: ${odd.join(', ')}` : ''}`);
+  S.bits.set(fresh); }
 
 // ---- where there is no way, and other ways of travel
 await s.go(1493, -700, {}); s.run(0.3); let got; F.probe({ x: 3000, z: 0, label: 'Out on the lake' }, (l) => { got = l; }); for (let i = 0; i < 900 && got === undefined; i++) s.run(1 / 30, null, 1 / 30);

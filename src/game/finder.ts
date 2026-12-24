@@ -69,13 +69,14 @@ export class Finder {
   private update(dt: number) {
     const { g, router: R } = this, P = g.player, w = doorstep(g.waypoint), m = this.mode(), v = Math.hypot(P.vx, P.vz);
     if (v > 1.5 && !g.act) this.pace[m] += (Math.max(PACE[m] * 0.6, v * 0.93) - this.pace[m]) * (1 - Math.exp(-dt / 25));
+    if (g.settled && g.input.active) R.load();
     R.work(g.input.active ? 2 : 6);
     if (!w || g.settings.route === 'off') { if (this.key) { this.key = ''; this.course = null; R.stop(); this.onRoute(); } this.trail.mesh.visible = false; return; }
     // Only once one has settled on a way of travelling: a hop off the bike is not a change of plans.
     if (m !== this.wish) { this.wish = m; this.since = 0; }
     this.since += dt;
     const way = this.since > 0.5 || !this.key ? m : this.way, key = `${w.x} ${w.z} ${way}`, train = !!g.act;
-    if (R.surveyed !== this.knew) { this.knew = R.surveyed; if (this.course) this.key += '?'; }
+    if (R.surveyed !== this.knew && !R.seeks('way')) this.key += '?'; // it came while that route was being looked for
     if (g.settled && !train && key !== this.key) { if (!this.key.startsWith(`${w.x} ${w.z} `)) this.course = null; this.key = key; this.way = way; this.none = ''; this.seek(w.x, w.z); }
     const c = this.course, land = this.way === 'foot' || this.way === 'bike' || this.way === 'car';
     if (land && !train && g.settled && g.input.active) R.scout.work(R.surveyed ? 0.8 : 1.4, P, g.garage.walking ? P.grounded && !P.swimming && P.on.kind !== 'roof' : !!g.garage.current?.grounded, dt);
@@ -99,13 +100,14 @@ export class Finder {
    *  from there for the next one, through gates to the side as well. */
   private lead(c: Course, land: boolean) {
     const P = this.g.player, S = this.router.scout, far = Math.max(14, Math.min(45, Math.hypot(P.vx, P.vz) * 2.4)), dots = this.g.settings.route === 'ground';
-    this.steps = [];
+    this.steps = []; S.path = [];
     if (land && c.under.length) {
       const near = (i: number) => Math.hypot(S.x(c.under[i]) - P.x, S.z(c.under[i]) - P.z);
       let i = 0, bd = Infinity;
       // The nearest square of the way, but rather one just ahead than one behind the next fence, where the way comes back.
       for (let k = Math.max(0, this.was - 6); k < c.under.length && k < this.was + 40; k++) { const d = near(k) + Math.max(0, k - this.was) * 1.2; if (d < bd) { bd = d; i = k; } }
       this.was = i;
+      S.path = c.under.slice(i, i + (dots ? 36 : 14)); // to be felt out next
       let at: Stand = [P.x, P.y, P.z], from = 0, gone = c.gone, y = P.y;
       // First along the line itself: it runs in the middle of the sidewalk, or of the street.
       for (let leg = 0; leg < (dots ? 6 : 1); leg++) {
@@ -137,6 +139,7 @@ export class Finder {
   private was = 0;
   private seek(x: number, z: number) {
     const P = this.g.player, from: [number, number] = [P.x, P.z];
+    this.knew = this.router.surveyed;
     this.router.ask(this.way, from, [x, z], (l) => { this.course = l ? new Course(l) : null; if (this.course) { this.course.under = this.router.under(l!); this.was = 0; this.course.follow(this.g.player.x, this.g.player.z); this.lead(this.course, this.way === 'foot' || this.way === 'bike' || this.way === 'car'); } if (!l) this.none = `${from[0]} ${from[1]}`; this.onRoute(); });
   }
   /** Look for the way to a spot that is only being looked at. Gives null where there is none, as on the lake for somebody on foot. */

@@ -125,7 +125,7 @@ Everything over the picture belongs to `src/ui/hud.ts` and stands in one of five
 
 - `src/game/grid.ts`: `gridAt(x, z).text` is "2436 N, 912 W", `fromGrid(2436, 'N', 912, 'W')` goes back, `code(x, z)` is what stands behind the `#` of a link.
 - `g.finder` knows the way. Set `g.waypoint = { x, z, label }` and the route, the arrow, the line on both maps and the dashes on the ground follow, for whatever the player travels with. `probe(spot, done)` looks for a way without setting anything, `tell(x, z)` gives "6 blocks north, 3 west" and "9 min on foot, 4 min by bike", `save()` keeps a pin, `due(station)` the next trains.
-- Routes (`src/game/route.ts`) run on squares of 6 m. Which of them one can stand on, and between which there is a fence or a wall, has been felt out for the whole map in advance and lies in `public/data/ways.bin`. **After a change to ground, buildings, bridges, fences or hand-built places run `node tests/tools/ways.mjs`** (three to five minutes, four processes). Without it routes still work, but may lead against a new wall until the player comes near.
+- Routes (`src/game/route.ts`) run on squares of 6 m. Which of them one can stand on, and between which there is a fence or a wall, has been felt out for the whole map in advance and lies in `public/data/ways.bin`. **After a change to ground, buildings, bridges, fences or hand-built places run `node tests/tools/ways.mjs`** (about six minutes, four processes). Without it routes still work, but may lead against a new wall until the player comes near.
 - A place whose door is not where its pin is needs a line in `FRONTS` (`src/landmarks/exteriors/fronts.ts`): routes end on the ground in front of it.
 
 ## People
