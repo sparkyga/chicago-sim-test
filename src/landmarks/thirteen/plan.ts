@@ -27,6 +27,8 @@ export const line = (x: number, z: number): [number, number] => { const u = x - 
 /** Height of a back above the lawn at the foot of the line. */
 export const back = (i: number) => RISE * (i + 1);
 export const END = along(GEESE - 1) + NEXT / 2;
+/** Where one stands on the last back: before the neck begins. */
+export const TOP = END - 0.42;
 
 // -------------------------------------------------------------------- the hour --
 /** Seconds from stroke to stroke, before the first, and when the thirteenth comes. */

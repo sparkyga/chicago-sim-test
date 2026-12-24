@@ -3,13 +3,13 @@ import { boot, pause, suite } from './boot.mjs';
 import { peek } from '../../src/landmarks/thirteen';
 import { leaf } from '../../src/landmarks/thirteen/door';
 import { season } from '../../src/landmarks/thirteen/hang';
-import { along, back, BENCHES, END, EVERY, GEESE, HEADING, line, spot, TEN, WAY } from '../../src/landmarks/thirteen/plan';
+import { along, back, BENCHES, END, EVERY, GEESE, HEADING, line, spot, TEN } from '../../src/landmarks/thirteen/plan';
 import { NOTES } from '../../src/landmarks/thirteen/sound';
 import { EMOTES } from '../../src/game/emotes';
 import { QUESTS } from '../../src/game/quests';
 import { U } from '../../src/render/materials';
 
-const part = process.env.THIRTEEN ?? 'all', t = suite('thirteen'), NIGHT = '2026-12-24T22:30:00-06:00', s = await boot({ time: NIGHT }), { game: G, player: P, world: W, input } = s, on = (p) => part === 'all' || part === p;
+const part = process.env.THIRTEEN ?? 'all', t = suite('thirteen'), NIGHT = '2026-12-24T22:30:00-06:00', s = await boot({ time: NIGHT }), { game: G, player: P, world: W, input } = s, on = (p) => part === 'all' || part.split(',').includes(p);
 /** The drops as render/atmosphere.ts makes them, in a snowfall. */
 const drops = Float32Array.from({ length: 15000 }, () => Math.random()), clean = drops.slice(), blown = { x: 3, y: 1 };
 const snow = (k = 0.6) => { Object.assign(s.conditions, { snow: k, cloud: k ? 1 : 0, snowCover: k ? 0.8 : 0 }); s.stage.air.falling = { seed: { array: drops, needsUpdate: false }, u: { uKind: { value: 1 }, uAmt: { value: 0.12 + 0.88 * k }, uBlown: { value: blown } } }; };
@@ -22,7 +22,7 @@ const label = () => G.prompts.current?.label, forget = () => { delete s.store.da
 /** Everything as before? Gives what is not. */
 const left = () => [G.holding && 'the world stands', leaf.open > 0 && 'the door is open', G.ambience.hush > 0 && 'silence', peek.stage && `stage ${peek.stage}`, drops.some((v, i) => v !== clean[i]) && 'flakes are missing', peek.hang.on && 'things hang', G.avatar.carrying && 'something in the hand', G.act && 'busy',
   s.stage.scene.children.some((o) => o.name === 'hanging') && 'a mesh'].filter(Boolean).join(', ');
-const still = async () => { forget(); await sit(0); if (!until(() => peek.stage === 'out', 40)) throw new Error('no thirteenth stroke'); };
+const still = async () => { forget(); await sit(0); if (!until(() => peek.stage === 'out', 40)) throw new Error(`no thirteenth stroke: ${[label(), !!G.act, peek.clock, peek.count, peek.minute.left, peek.flock?.part, P.x.toFixed(1), P.z.toFixed(1), Object.keys(s.store.data.counts).filter((k) => /thirt/.test(k))].join(' | ')}`); };
 const jump = () => { s.face(...spot(along(TEN) + 1)); input.set('KeyW', true); s.run(0.12); input.set('Space', true); s.run(0.1); input.set('Space', false); s.run(0.72); input.set('KeyW', false); s.run(0.1); };
 
 if (on('play')) {
@@ -80,12 +80,13 @@ if (on('stairs')) {
     s.run(0.9, null, 1 / 30); if (!Number.isFinite(P.y) || (!P.grounded && !P.swimming && !P.climb)) { stuck.push(`${k}: in the air`); continue; }
     let best = 0; const q = [P.x, P.y, P.z]; for (let d = 0; d < 4 && best < 0.6; d++) { [P.x, P.y, P.z] = q; P.vx = P.vz = P.vy = 0; P.yaw = d * 1.571; s.hold(['KeyW'], 0.8); best = Math.max(best, Math.hypot(P.x - q[0], P.z - q[2])); } if (best < 0.6) stuck.push(`${k}: ${q.map((v) => v.toFixed(1))}`);
   }
-  t.ok(!stuck.length, `${N} random walks begun up there, and nobody gets stuck ${stuck.slice(0, 4).join('; ')}`); void WAY;
+  t.ok(!stuck.length, `${N} random walks begun up there, and nobody gets stuck ${stuck.slice(0, 4).join('; ')}`);
+  await s.go(600, -3700); s.run(0.5); t.ok(!left(), `and a teleport from the backs clears it all away ${left()}`);
 }
 
 if (on('broken')) {
   /** Every stage of it, and how to get there from the one before. */
-  const to = { out: async () => {}, met: async () => until(() => peek.stage === 'met', 30), seek: async () => until(() => peek.stage === 'seek', 45), has: async () => { if (G.act) s.tap('KeyE'); s.run(1.4); const [x, z] = spot(END - 0.15); P.place(x, z, 0); P.y = peek.flock.base + back(GEESE - 1) + 0.2; s.run(0.4); s.tap('KeyE'); }, winds: async () => { P.place(peek.ansel.x - 1, peek.ansel.z, 0); s.run(0.4); s.tap('KeyE'); s.run(1); }, sit: async () => until(() => peek.stage === 'sit', 40) };
+  const to = { out: async () => {}, met: async () => until(() => peek.stage === 'met', 30), seek: async () => until(() => peek.stage === 'seek', 45), has: async () => { if (G.act) s.tap('KeyE'); s.run(1.4); const [x, z] = spot(END - 0.5); P.place(x, z, 0); P.y = peek.flock.base + back(GEESE - 1) + 0.2; s.run(0.4); s.tap('KeyE'); }, winds: async () => { P.place(peek.ansel.x - 1, peek.ansel.z, 0); s.run(0.4); s.tap('KeyE'); s.run(1); }, sit: async () => until(() => peek.stage === 'sit', 40) };
   const names = Object.keys(to), wrong = [];
   const ways = {
     teleport: async () => { G.goTo(600, -3700); await s.go(600, -3700); s.run(0.6); return left(); },

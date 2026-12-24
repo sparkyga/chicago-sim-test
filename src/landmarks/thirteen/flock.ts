@@ -9,7 +9,7 @@ import { Floors } from '../../world/walk';
 import { BUILDS, LOOKS } from '../animals/kinds';
 import { lookOf } from '../animals/looks';
 import { FAN, LOOK, NUMS, OPEN, SIZE, Troupe, WHO, X, Y, Z } from '../animals/skin';
-import { along, back, END, GEESE, HALF, HEADING, LIFT, NEXT, RISE, spot, TEN, TOWER } from './plan';
+import { along, back, END, GEESE, HALF, HEADING, LIFT, NEXT, RISE, spot, TEN, TOP, TOWER } from './plan';
 import { clack } from './sound';
 
 const { sin, cos, min, max, PI, hypot, atan2, exp, random, floor } = Math, TAU = PI * 2;
@@ -64,7 +64,7 @@ export class Flock {
         // Never with the wings straight up: somebody has to get past them.
         beat: [2.2, 3.6, 1.5, 4.6, 2.9, 1.75, 4.2, 3.2, 1.6, 2.5, 4.75, 3.9, 1.9, 3.0, 4.4, 2.35, 1.55, 3.4][i], x: x0, y: y0, z: z0, a: a0, v: 0, bank: 0, wait: rnd() * 0.4, prints: false, x2: 0, y2: 0, z2: 0, far: 0 });
     }
-    { const [x1, z1] = spot(END + 0.40, -0.10), [x0, z0] = spot(END + 24, 7), y1 = this.base + back(GEESE - 1) + 1.66 + 0.15 - SEES; this.gull = { f: new Fowl(q.bones as never, fowlManner(BUILDS.gull.how), 1), p: new Float32Array(NUMS), act: 'stand', t: 0, left: 0, side: 1, x0, z0, y0: y1 + 5, a0: HEADING + PI, x1, z1, y1, long: 3.4, beat: 5.45, x: x0, y: y1 + 5, z: z0, a: HEADING + PI, v: 0, bank: 0, wait: 0.1, prints: false, x2: 0, y2: 0, z2: 0, far: 0 }; }
+    { const [x1, z1] = spot(TOP + 0.52, -0.10), [x0, z0] = spot(END + 24, 7), y1 = this.base + back(GEESE - 1) + 1.66 + 0.04 - SEES; this.gull = { f: new Fowl(q.bones as never, fowlManner(BUILDS.gull.how), 1), p: new Float32Array(NUMS), act: 'stand', t: 0, left: 0, side: 1, x0, z0, y0: y1 + 5, a0: HEADING + PI, x1, z1, y1, long: 3.4, beat: 5.45, x: x0, y: y1 + 5, z: z0, a: HEADING + PI, v: 0, bank: 0, wait: 0.1, prints: false, x2: 0, y2: 0, z2: 0, far: 0 }; }
     // A loose crowd between the benches and the tower, the gull before all the others.
     for (const [i, b] of [...this.all, this.gull].entries()) { const u = i === GEESE ? 0 : ((i * 0.618) % 1) * 11 - 5.5, v = i === GEESE ? -3.2 : (i % 3) * 1.7 - 1; b.x2 = 719.6 + 0.72 * v + 0.69 * u; b.z2 = -3539.4 - 0.69 * v + 0.72 * u; b.y2 = this.base + (i === GEESE ? 4.4 : 4.6 + ((i * 0.382) % 1) * 4.4); b.far = hypot(b.x2 - b.x1, b.z2 - b.z1) / 12.5 + 0.7; }
     for (const [i, b] of [...this.all, this.gull].entries()) { b.p[LOOK] = i < GEESE ? 0 : 1; b.p[SIZE] = 1; b.p[WHO] = (i * 0.37) % 1; b.f.place(0, 0, 0, b.a); }

@@ -13,7 +13,7 @@ import { leaf } from './thirteen/door';
 import { Flock, key } from './thirteen/flock';
 import { Hang } from './thirteen/hang';
 import { Minute } from './thirteen/minute';
-import { along, at, BENCHES, DOOR, END, EVERY, GAP, GEESE, HALF, HEADING, ID, LAST, LIFT, line, NEXT, RISE, SIT, spot, STROKES, TEN, THROAT, TOWER, WAY } from './thirteen/plan';
+import { along, at, BENCHES, DOOR, END, EVERY, GAP, GEESE, HALF, HEADING, ID, LAST, LIFT, line, NEXT, RISE, SIT, spot, STROKES, TEN, THROAT, TOP, TOWER, WAY } from './thirteen/plan';
 import { hinge, honk, stroke, throat, tick, wake, wind } from './thirteen/sound';
 import { go, stands, stop } from './thirteen/still';
 
@@ -37,7 +37,7 @@ export function thirteen(g: Game) {
 
   let flock: Flock | null = null, ansel: Ansel | null = null, mine: THREE.Object3D | null = null;
   /** Seconds since the clock began, -1 while it does not, and how many strokes there have been. `seat`: somebody sits and counts. */
-  let clock = -1, count = 0, seat = false;
+  let clock = -1, count = 0, seat = false, lifted = -1;
   let show: { s: Stage; t: number; said: number; flew: boolean; open: number; shut: boolean; turns: number; near: number; sat: number; told: number } | null = null;
   const root = new THREE.Group(); root.name = 'thirteen';
   /** What falls out of the door, as far as he goes, and what the four lit dials leave on the backs of the geese. */
@@ -70,10 +70,12 @@ export function thirteen(g: Game) {
   };
 
   // ------------------------------------------------------------- the strokes --
-  const begin = (sits: boolean) => { if (!flock) return; clock = 0; count = 0; seat = sits; if (flock.part !== 'lawn') flock.settle(); throat(); };
+  const begin = (sits: boolean) => { if (!flock) return; clock = 0; count = 0; lifted = -1; seat = sits; if (flock.part !== 'lawn') flock.settle(); throat(); };
   const strike = (dt: number) => {
     const F = flock!; clock += dt; audio.own();
     if (seat ? !bench() : !g.garage.walking || hypot(P.x - TOWER.x, P.z - TOWER.z) > 130 || !!g.act) { clock = -1; if (F.part === 'up') F.go('off'); return; }
+    // Behind the player's back somebody has had enough of the noise.
+    const lifts = floor((clock - (LAST - 6.2)) / 0.45); if (lifts >= 0 && lifts < 12 && lifts !== lifted) { lifted = lifts; const b = F.all[GEESE - 1 - lifts], L = audio.near(b.x, b.z, 95), dx = b.x - P.x, dz = b.z - P.z, d = hypot(dx, dz) || 1; audio.pan = max(-0.8, min(0.8, (dx * Math.cos(P.yaw) - dz * Math.sin(P.yaw)) / d)); if (lifts % 3 !== 2) audio.play('honk', 0.28 * L); for (let i = 0; i < 6; i++) audio.hiss(700 + 90 * (i % 3), 0.9, 0.09 * L, 0.05, i * 0.1, 0.006); audio.pan = 0; }
     while (count < STROKES && clock >= THROAT + count * EVERY) { count++; stroke(count === STROKES); if (count === STROKES) { still(); return; } }
   };
   const still = () => {
@@ -163,7 +165,7 @@ export function thirteen(g: Game) {
     push = side ? push + dt : max(0, push - 2 * dt); if (push > 0.4) loose = true;
     let S = s, O = o; if (!loose && abs(o) > most) O = most * Math.sign(o);
     // At the last back, and before the jump, walking on is no reason to fall.
-    if (!loose && s > END - 0.12) S = END - 0.12;
+    if (!loose && s > TOP) S = TOP;
     if (!loose && s > EDGE - 0.1 && s < EDGE + 0.05 && v > 0) { mild += dt; if (mild < 0.9) S = EDGE - 0.1; } else mild = max(0, mild - dt);
     if (S !== s || O !== o) [P.x, P.z] = spot(S, O);
     const i = s > EDGE ? TEN + floor((s - along(TEN) + NEXT / 2) / NEXT) : floor((s + NEXT / 2) / NEXT);
@@ -203,7 +205,7 @@ export function thirteen(g: Game) {
     if (show && ansel) {
       ansel.update(dt); const A = ansel, d = hypot(P.x - A.x, P.z - A.z);
       if ((show.s === 'met' || show.s === 'seek' || show.s === 'out') && flock.held) {
-        const [x, z] = spot(END + 0.12), y = flock.gull.y1 + 0.2, l = hypot(P.x - x, P.z - z), up = abs(P.y + 1.66 - y);
+        const [x, z] = spot(TOP + 0.1), y = flock.gull.y1 + 0.2, l = hypot(P.x - x, P.z - z), up = abs(P.y + 1.66 - y);
         if (g.garage.walking && !g.garage.riding && l < 1.1 && up < 0.9) { if (!g.act) g.prompts.offer({ label: 'Take the key', dist: l * 0.5, act: () => take(false) }); } else if (g.garage.riding && l < 3.4 && abs(P.y + 1 - y) < 3) take(true);
       }
       if (has() && d < 2.3 && !g.act && abs(P.y - A.he.y) < 1.2 && g.garage.walking) g.prompts.offer({ label: 'Give back the key', dist: d * 0.4, act: give });
