@@ -20,7 +20,7 @@ const ROLES: readonly Role[] = [
   { w: 'eatsR', at: put(P, 0, 0.42), folk: f(0x9a6038, 0x1f1a19, 0xb59a62, 0x3b4650, 0xb0563f, WEAR.longHair | WEAR.skirt), coat: 0x6f4a55, july: [['forkR', 'handR'], ['plateR', 'hips']], january: [['mugC', 'handR']] },
   { w: 'straddles', at: put(space('kitchen'), 0, 0), folk: f(0xe3ad88, 0xa9a7a3, 0x6f7f95, 0x6b5b4b, 0x55606a), coat: 0x3f4a55 },
   { w: 'asleep', at: put(space('recliner'), 0, 0), folk: f(0xf0c4a4, 0x7a5232, 0xb7b0a0, 0x7f8a72, 0x7d8b92, WEAR.shorts | WEAR.barefoot), coat: 0x54645a, july: [['hat', 'head']] },
-  { w: 'spins', at: put(space('piano'), 0, 0), scale: 0.78, folk: f(0x704327, 0x1f1a19, 0xa8674a, 0x4b5a70, 0x4b6f63, WEAR.shorts), coat: 0x8a4a3a },
+  { w: 'spins', at: put(space('piano'), 0, 0), scale: 0.78, folk: f(0x704327, 0x1f1a19, 0x8fa9b5, 0x4b5a70, 0x4b6f63, WEAR.shorts), coat: 0x8a4a3a },
   { w: 'cardsR', at: put(I, 1.0, 0, PI), folk: f(0x704327, 0xa9a7a3, 0x9c8f74, 0x4a4f56, 0x8a4a3a, WEAR.cap), coat: 0x4a4f42, july: [['fanR', 'handL']], january: [['fanR', 'handL']], chair: 'chairB' },
   { w: 'cardsL', at: put(I, -1.0, 0), scale: 0.95, folk: f(0xe3ad88, 0xa5806a, 0x7e8fa6, 0xa39474, 0xb0563f, WEAR.longHair), coat: 0x7b4a4f, july: [['fanL', 'handL']], january: [['fanL', 'handL']], chair: 'chairA' },
   { w: 'cooks', at: put(GRILL, 0.58, 0, PI), folk: f(0x4b2c1c, 0x1f1a19, 0x5d7f74, 0x3b424a, 0xcfc6b0, WEAR.apron | WEAR.shorts), coat: 0x4c5a6a, july: [['tongs', 'handR']], january: [['tongs', 'handR']] },

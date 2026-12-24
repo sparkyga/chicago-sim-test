@@ -70,11 +70,26 @@ const grill: Draw = (S) => {
   S.ball(0, 0.83, 0, 0.29, 0.25, 0.29, 18, K, M.GLOSS, -1, 0.0); S.cyl(0, 0, 0.822, 0.842, 0.295, 0.295, 22, 0x34373a, M.GLOSS, false); S.disc(0, 0, 0, 0.001, 3, K); S.cyl(0, 0, 0.76, 0.775, 0.26, 0.26, 18, 0x35201a); for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.07 * Math.sqrt(i); S.ball(cos(a) * r, 0.782, sin(a) * r, 0.035, 0.02, 0.03, 6, i % 2 ? 0xe0561c : 0x6a5a52, i % 2 ? M.LIT : 0); }
   for (let i = -4; i <= 4; i++) { const x = i * 0.058, l = Math.sqrt(0.278 ** 2 - x * x); S.beam([x, 0.843, -l], [x, 0.843, l], 0.007, 0x9ca2a6, M.GLOSS); }
   for (const [x, z] of [[0.1, 0.08], [-0.05, 0.13], [0.03, -0.05]]) S.ball(x, 0.862, z, 0.052, 0.014, 0.052, 10, 0x5b3222, M.GLOSS); for (const z of [-0.13, -0.17, -0.21]) S.tube([[-0.09, 0.862, z], [0.07, 0.862, z]], [0.013, 0.013], 7, 0xa8431f, M.GLOSS);
-  S.ball(0, 0.62, -0.38, 0.29, 0.29, 0.05, 16, K, M.GLOSS);
+  S.tube([[0, 0.6, 0.31], [0, 0.6, 0.36], [0, 0.6, 0.42], [0, 0.6, 0.45]], [0.28, 0.265, 0.18, 0.03], 18, 0x2b2e31);
 };
 const radio: Draw = (S) => { S.box(0, 0.095, 0, 0.09, 0.17, 0.28, 0x8c4a2f); S.box(0.047, 0.095, -0.05, 0.004, 0.13, 0.15, 0xd8cba8, M.FABRIC); S.box(0.047, 0.13, 0.09, 0.004, 0.05, 0.07, WHITE, M.LIT); S.ball(0.05, 0.065, 0.09, 0.008, 0.018, 0.018, 8, 0xe9e2cf); rod(S, [[-0.02, 0.18, 0.12], [-0.05, 0.5, 0.2]], 0.003, 0xd9dde0, M.GLOSS, 5); };
 /** The game so far: a deck and what has been played. */
 const deck: Draw = (S) => { const card = (x: number, z: number, a: number, y: number, c: number) => { const u = 0.044, v = 0.031, p = (i: number, j: number) => [x + i * u * cos(a) + j * v * sin(a), y, z - i * u * sin(a) + j * v * cos(a)]; S.quad(p(-1, 1), p(1, 1), p(1, -1), p(-1, -1), WHITE, 0, true); S.quad(p(-0.35, 0.35).map((q, i) => (i === 1 ? q + 0.001 : q)), p(0.35, 0.35).map((q, i) => (i === 1 ? q + 0.001 : q)), p(0.35, -0.35).map((q, i) => (i === 1 ? q + 0.001 : q)), p(-0.35, -0.35).map((q, i) => (i === 1 ? q + 0.001 : q)), c); }; S.box(0.12, 0.014, -0.07, 0.088, 0.024, 0.062, WHITE); S.box(0.12, 0.0268, -0.07, 0.078, 0.002, 0.052, 0x2f4f8f); [[-0.06, 0.03, 0.3], [-0.02, 0.01, 1.2], [0.0, 0.05, -0.5], [-0.05, -0.02, 2.0], [0.02, 0.03, 0.1]].forEach(([x, z, a], i) => card(x, z, a, 0.004 + i * 0.0022, i % 2 ? 0xb5282c : 0x26282c)); };
+/** Bowls, a jug, mustard, and a candle against mosquitoes. There is no ketchup on it. */
+const table: Draw = (S) => {
+  const y = 0.72; for (const x of [0.62, -0.62]) for (const s of [1, -1]) rod(S, [[x, 0.01, 0.3 * s], [x * 0.94, y, -0.24 * s]], 0.013, 0x7d8488, M.GLOSS); S.box(0, y, 0, 1.5, 0.03, 0.7, 0xded8c8);
+  for (let i = 0; i < 10; i++) for (let j = 0; j < 5; j++) if ((i + j) % 2) S.box(-0.675 + i * 0.15, y + 0.017, -0.28 + j * 0.14, 0.15, 0.003, 0.14, 0xb5483a, M.FABRIC); for (const s of [1, -1]) for (let i = 0; i < 10; i++) S.box(-0.675 + i * 0.15, y - 0.06, s * 0.353, 0.15, 0.15, 0.004, i % 2 ? 0xb5483a : 0xf1ece0, M.FABRIC);
+  const bowl = (x: number, z: number, r: number, c: number, f: number) => { S.tube([[x, y + 0.02, z], [x, y + 0.05, z], [x, y + 0.1, z]], [r * 0.5, r * 0.85, r], 14, c); S.ball(x, y + 0.085, z, r * 0.9, 0.035, r * 0.9, 12, f, 0, 0, 1); }; bowl(-0.45, 0.1, 0.13, 0x4a7f9a, 0xf0e3b0); bowl(-0.12, -0.14, 0.12, 0xe9e2cf, 0x7fa850); bowl(0.5, -0.12, 0.11, 0xc9a24a, 0xb5442f);
+  S.tube([[0.16, y + 0.02, 0.12], [0.16, y + 0.2, 0.12], [0.16, y + 0.24, 0.12]], [0.055, 0.06, 0.045], 12, 0xf2dc7a, M.GLOSS); rod(S, [[0.22, y + 0.19, 0.12], [0.265, y + 0.17, 0.12], [0.265, y + 0.09, 0.12], [0.218, y + 0.07, 0.12]], 0.008, 0xe9e2cf); S.tube([[0.33, y + 0.02, 0.2], [0.33, y + 0.13, 0.2], [0.33, y + 0.15, 0.2], [0.33, y + 0.18, 0.2]], [0.026, 0.026, 0.012, 0.005], 9, 0xf2c010, M.GLOSS);
+  S.tube([[-0.2, y + 0.02, 0.2], [-0.2, y + 0.075, 0.2]], [0.045, 0.05], 12, 0x7a3b2e); S.ball(-0.2, y + 0.095, 0.2, 0.007, 0.018, 0.007, 6, 0xffc45a, M.LIT);
+};
+/** Hopscotch, and a sun with a face, in chalk. */
+const chalk: Draw = (S) => {
+  const C = [0xe9e4d6, 0xe3b5bd, 0xb7d3e0, 0xe8dca0], y = 0.035, l = (a: number[], b: number[], c: number, w = 0.022) => { const dx = b[0] - a[0], dz = b[1] - a[1], k = w / Math.hypot(dx, dz), n = [-dz * k, dx * k]; S.quad([a[0] + n[0], y, a[1] + n[1]], [b[0] + n[0], y, b[1] + n[1]], [b[0] - n[0], y, b[1] - n[1]], [a[0] - n[0], y, a[1] - n[1]], c, 0, true); };
+  const sq = (x: number, z: number, c: number) => { const h = 0.2; l([x - h, z - h], [x + h, z - h + 0.01], c); l([x + h, z - h], [x + h - 0.01, z + h], c); l([x + h, z + h], [x - h, z + h - 0.01], c); l([x - h, z + h], [x - h + 0.01, z - h], c); l([x - 0.05, z - 0.07], [x + 0.06, z + 0.06], c, 0.014); };
+  let x = -1.5; [1, 1, 2, 1, 2, 1].forEach((n, i) => { if (n === 1) sq(x, 0, C[i % 4]); else { sq(x, 0.21, C[i % 4]); sq(x, -0.21, C[(i + 1) % 4]); } x += 0.42; });
+  const X = 1.75, Z = 0.1, n = 14; for (let i = 0; i < n; i++) { const a = (i / n) * TAU, b = ((i + 1) / n) * TAU; l([X + cos(a) * 0.3, Z + sin(a) * 0.3], [X + cos(b) * 0.3, Z + sin(b) * 0.3], C[3], 0.018); if (i % 2) l([X + cos(a) * 0.38, Z + sin(a) * 0.38], [X + cos(a) * 0.55, Z + sin(a) * 0.55], C[3], 0.018); } l([X - 0.1, Z - 0.1], [X - 0.1, Z - 0.03], C[0], 0.02); l([X - 0.1, Z + 0.1], [X - 0.1, Z + 0.03], C[0], 0.02); l([X + 0.08, Z - 0.12], [X + 0.14, Z], C[1], 0.016); l([X + 0.14, Z], [X + 0.08, Z + 0.12], C[1], 0.016);
+};
 const sled: Draw = (S) => { for (const z of [0.17, -0.17]) S.tube([[-0.5, 0.03, z], [0.35, 0.03, z], [0.52, 0.1, z], [0.56, 0.2, z]], [0.012, 0.012, 0.012, 0.01], 6, 0xa7302a, M.GLOSS); for (const z of [0.15, 0.05, -0.05, -0.15]) S.box(-0.02, 0.15, z, 0.94, 0.016, 0.08, PALE, M.BOARDS); for (const x of [-0.36, 0, 0.32]) { S.box(x, 0.135, 0, 0.05, 0.02, 0.38, WOOD); for (const z of [0.17, -0.17]) S.box(x, 0.08, z, 0.03, 0.1, 0.012, 0xa7302a); } };
 /** A small bicycle; the wheels and the crank turn by themselves elsewhere. */
 export const WHEELS = { r: 0.23, back: -0.36, front: 0.38, crank: [-0.04, 0.23] as const };
@@ -120,7 +135,7 @@ const boot: Draw = (S) => { const c = 0x4a5a4a, d = 0x2a2624, y = -0.085; S.tube
 
 const LIST = {
   kitchen, piano, bar, plank, recliner, ironing, stroller,
-  chairA: folding(0x8a5a34), chairB: folding(0x55758a), chairC: folding(0x6d7f57), chairD: folding(0x8a5a34), cooler, grill, radio, deck, sled, bike, sprinkler, fountain, wheelF: wheel, wheelB: wheel,
+  chairA: folding(0x8a5a34), chairB: folding(0x55758a), chairC: folding(0x6d7f57), chairD: folding(0x8a5a34), cooler, grill, radio, deck, table, chalk, sled, bike, sprinkler, fountain, wheelF: wheel, wheelB: wheel,
   plateL: plate(1), plateR: plate(0), plateE: plate(3), paddle, canE: tin(0xc9a24a), canB: tin(0x4a7f9a), mugE: mug(0x3f6f9a), mugB: mug(0xa84a34), mugK: mug(0x5f8a55), mugC: mug(0xd8a53c), fanL: fan, fanR: fan, tongs, forkL: fork, forkR: fork, spark1: sparkler, spark2: sparkler, bootR: boot, bootL: boot, baby: baby(0x7d6a58), hat: hatOn,
 } satisfies Record<string, Draw>;
 export type Item = keyof typeof LIST;

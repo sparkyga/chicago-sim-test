@@ -8,8 +8,8 @@ export type Side = 'summer' | 'winter';
 interface Patch { set(o: { x: number; z: number; r: number; to: Side }): void; clear(seconds?: number): void }
 const patch = (g: Game) => (g as Game & { patch?: Patch }).patch ?? null;
 
-/** Hour and sky of the other season. */
-const SKY = { summer: { hour: 20.17, late: 20.72, weather: 'clear' }, winter: { hour: 16.55, late: 17.15, weather: 'cloudy' } } as const;
+/** Hour and sky of the other season. The evening begins while the sun still reaches the upper windows, is at ten past eight when the food comes, and ends with the lamps on. */
+const SKY = { summer: { hour: 19.8, late: 20.62, weather: 'clear' }, winter: { hour: 16.55, late: 17.15, weather: 'cloudy' } } as const;
 
 /** The circle in which it is the other season: small below the chair as long as somebody is around, and out to the ends of the block during the show. */
 export class Ring {

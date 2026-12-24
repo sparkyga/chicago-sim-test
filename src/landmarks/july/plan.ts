@@ -9,7 +9,7 @@ export const ID = 'july';
 /** Seconds of the show. */
 export const T = {
   /** The ring goes out, and how long it takes. */ out: 4, wide: 14,
-  firefly: 19, hello: 19.6, shovel: 25, ice: 32, city: 37.5, food: 42, small: 52, flake: 129, does: 130.6, back: 133, closed: 146.5, end: 148.5, over: 151,
+  firefly: 19, hello: 19.6, shovel: 25, ice: 33.3, city: 42, food: 46.6, small: 56, flake: 129, does: 130.6, back: 133, closed: 146.5, end: 148.5, over: 151,
 } as const;
 /** How far July reaches, in metres: at first, at its widest, and what is left at one's feet at the end. */
 export const R = { still: 0.8, wide: 60, feet: 0.85 };
@@ -35,7 +35,9 @@ export const beside = (s: { x: number; z: number; a: number }, u: number, v: num
 
 /** Only there while it is the other season. */
 export const COOLER = { x: SPOT.x + 1.2, z: SPOT.z + 0.98, a: S - 0.42, h: 0.42 };
-export const GRILL = { x: -1036.9, z: -2703.5, a: N + 0.35 };
+export const GRILL = { x: -1036.9, z: -2703.4, a: 0.5 };
+/** What there is to eat, and what the children have drawn on the street. */
+export const TABLE = { x: -1046.3, z: -2702.7, a: 0.18 }, CHALK = { x: -1044.8, z: -2706.7, a: 0.12 };
 /** On a front lawn across the street: the sprinkler of July is the frozen fountain of January. */
 export const SPRINKLER = { x: -1044.6, z: -2698.6 };
 /** The street where no car drives in the meantime. */

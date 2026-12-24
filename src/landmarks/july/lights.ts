@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { U } from '../../render/materials';
 
 /** Fireflies over the lawns and the street, and the drops of the sprinkler: two clouds of points, worked out on the graphics card. */
-const FLIES = 30, DROPS = 420;
+const FLIES = 30, DROPS = 700;
 const points = (n: number, data: Record<string, number[]>, m: THREE.ShaderMaterial) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Array(n * 3).fill(0), 3)); for (const [k, v] of Object.entries(data)) g.setAttribute(k, new THREE.Float32BufferAttribute(v, v.length / n)); const p = new THREE.Points(g, m); p.frustumCulled = false; p.visible = false; return p; };
 const SIZE = 'uniform float uH; float sized(float s, vec4 p) { return clamp(s * uH * projectionMatrix[1][1] / max(0.1, -p.z), 1.5, 60.0); }';
 
@@ -17,8 +17,8 @@ export class Fireflies {
         float s = seed.x * 6.283, T = uT * (0.8 + 0.4 * seed.x); vec3 p = at + vec3(1.1 * sin(T * 0.31 + s) + 0.4 * sin(T * 0.9 + s * 3.0), 0.75 + 0.55 * seed.x + 0.35 * sin(T * 0.43 + s * 2.0), 1.1 * cos(T * 0.27 + s * 1.7) + 0.35 * sin(T * 0.8 + s));
         // A light that comes up quickly, goes slowly, and rises while it does.
         float c = fract(uT / (3.4 + 2.6 * seed.x) + seed.x * 5.3 * step(0.5, seed.y)); on = smoothstep(0.0, 0.06, c) * (1.0 - smoothstep(0.1, 0.30, c)) * smoothstep(seed.y, seed.y + 0.8, uN); p.y += 0.35 * smoothstep(0.0, 0.3, c);
-        vec4 q = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * q; gl_PointSize = on > 0.003 ? sized(0.17, q) : 0.0; }`,
-      fragmentShader: `varying float on; void main() { float d = length(gl_PointCoord - 0.5) * 2.0, a = on * (exp(-d * d * 5.0) * 0.55 + smoothstep(0.24, 0.1, d)); if (d > 1.0 || a < 0.004) discard; gl_FragColor = vec4(vec3(0.86, 1.0, 0.28) * a * 1.25, 1.0);
+        vec4 q = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * q; gl_PointSize = on > 0.003 ? sized(0.11, q) : 0.0; }`,
+      fragmentShader: `varying float on; void main() { float d = length(gl_PointCoord - 0.5) * 2.0, a = on * (exp(-d * d * 7.0) * 0.4 + smoothstep(0.24, 0.1, d)); if (d > 1.0 || a < 0.004) discard; gl_FragColor = vec4(vec3(0.86, 1.0, 0.28) * a * 1.25, 1.0);
         #include <colorspace_fragment>
       }` })) as typeof this.mesh; this.mesh.name = 'july-flies'; this.mesh.renderOrder = 16;
   }
@@ -33,13 +33,13 @@ export class Spray {
   /** Radians the bar is turned at the moment: the whole sheet of water leans that way. */
   angle = 0; private t = 0;
   constructor(x: number, y: number, z: number, a: number) {
-    const seed: number[] = []; for (let i = 0; i < DROPS; i++) seed.push((i % 14) / 13 - 0.5, (i * 0.618034) % 1, (i * 0.381) % 1);
+    const seed: number[] = []; for (let i = 0; i < DROPS; i++) seed.push((i % 11) / 10 - 0.5 + 0.03 * Math.sin(i * 91.7), (Math.abs(Math.sin(i * 12.9898) * 43758.5453)) % 1, (Math.abs(Math.sin(i * 78.233) * 9631.17)) % 1);
     this.mesh = points(DROPS, { seed }, new THREE.ShaderMaterial({ name: 'july-spray', transparent: true, depthWrite: false, uniforms: this.u,
       vertexShader: `uniform float uT, uK; attribute vec3 seed; varying float a; ${SIZE} void main() {
         // Each drop left its hole a while ago, and the bar stood differently then.
-        float age = seed.y * 1.45, T = uT - age, ang = 0.95 * sin(T * 0.85), out0 = seed.x * 0.75; vec3 v = vec3(sin(out0), 1.0, 0.0) * 5.4; v = vec3(v.x, v.y * cos(ang), v.y * sin(ang) * 0.62); v *= 0.94 + 0.12 * seed.z;
-        vec3 p = vec3(seed.x * 0.4, 0.09, 0.0) + v * age + vec3(0.0, -4.9 * age * age * 0.92, 0.0); a = uK * step(0.0, p.y) * (0.75 - 0.35 * seed.y);
-        vec4 q = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * q; gl_PointSize = a > 0.0 ? sized(0.03 + 0.022 * seed.y, q) : 0.0; }`,
+        float age = mod(seed.y * 1.45 + uT, 1.45), T = uT - age, ang = 0.95 * sin(T * 0.85), out0 = seed.x * 0.75; vec3 v = vec3(sin(out0), 1.0, 0.0) * 5.4; v = vec3(v.x, v.y * cos(ang), v.y * sin(ang) * 0.62); v *= 0.94 + 0.12 * seed.z;
+        vec3 p = vec3(seed.x * 0.4, 0.09, 0.0) + v * age + vec3(0.0, -4.9 * age * age * 0.92, 0.0); a = uK * step(0.0, p.y) * (0.75 - 0.35 * age);
+        vec4 q = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * q; gl_PointSize = a > 0.0 ? sized(0.022 + 0.03 * age * seed.z, q) : 0.0; }`,
       fragmentShader: `uniform float uNight; varying float a; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; if (d > 1.0) discard; gl_FragColor = vec4(mix(vec3(0.94, 0.96, 1.0), vec3(0.42, 0.50, 0.62), uNight), a * (1.0 - d * d));
         #include <colorspace_fragment>
       }` })) as typeof this.mesh; this.mesh.name = 'july-spray'; this.mesh.position.set(x, y, z); this.mesh.rotation.y = a; this.mesh.renderOrder = 13;

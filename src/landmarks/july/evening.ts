@@ -7,7 +7,7 @@ import { BARS, CLOSED, type Shut } from '../street/closed';
 import { Cast, type Member } from './cast';
 import { Fireflies, Spray } from './lights';
 import { Mine } from './mine';
-import { COOLER, going, GRILL, ID, MIDDLE, R, SEAT, SHUT, space, SPRINKLER, T } from './plan';
+import { CHALK, COOLER, going, GRILL, ID, MIDDLE, R, SEAT, SHUT, space, SPRINKLER, T, TABLE } from './plan';
 import type { Ring, Side } from './ring';
 import { choose, Dog, Kid, type Small, smalls } from './small';
 import { chime, Crickets, drop, screen, swish, whoosh } from './sounds';
@@ -42,6 +42,8 @@ export class Evening {
     const f = (x: number, z: number) => [x, z, W.surface(x, z).y] as const; this.flies = new Fireflies([f(-1041.6, -2704.9), f(-1046, -2697.2), f(-1035, -2696.8), f(-1039, -2694.6), f(-1050, -2695.4), f(-1029, -2695.2), f(-1044, -2705.6)]);
     this.spray = new Spray(SPRINKLER.x, W.surface(SPRINKLER.x, SPRINKLER.z).y, SPRINKLER.z, 0.55);
     g.stage.scene.add(this.things.mesh, this.ring.veil.mesh, this.flies.mesh, this.spray.mesh);
+    this.bars = [[SHUT[0] - 3, 0, -2703.1, 1.2], [SHUT[0] - 3, 0, -2706.6, 1.2], [SHUT[1] + 3, 0, -2703.1, 1.2], [SHUT[1] + 3, 0, -2706.6, 1.2]].map(([x, , z, r]) => [x, W.surface(x, z).y, z, r]);
+    if (import.meta.env?.DEV && typeof window !== 'undefined') (window as unknown as { __ev?: Cast }).__ev = this.cast;
     this.make = smalls({ g, cast: this.cast, things: this.things, winter: w, dog: this.dog, kid: this.kid }); this.list = choose(visits, Math.random);
     this.act = show(g, {
       x: SEAT.x, y, z: SEAT.z, yaw: SEAT.yaw, h: SEAT.h, title: this.first ? 'A lawn chair' : 'Newport Avenue', keys: [], leave: 'Get up', length: T.over,
@@ -63,8 +65,8 @@ export class Evening {
     if (!this.first) return [...all, [T.hello + 1, () => { const i = (this.visits - 1) % AGAIN.length; this.eddie(AGAIN[i]); if (i === 4) { const wife = this.cast.of('cardsL'); wife.h.wave(); this.cast.stare(true, [wife]); } if (i === 0) this.serve(Math.random() < 0.5 ? 'burger' : 'hotdog'); }], [T.hello + 5.2, () => { this.cast.stare(false); if (!this.given) this.serve(Math.random() < 0.5 ? 'burger' : 'hotdog'); }]];
     return [...all,
       s(T.hello, 'You are the one who put the chair back.'),
-      ...(w ? [s(T.shovel, 'I shoveled this spot on the second of January.'), s(T.shovel + 3.8, 'In July I miss it. Do not tell my wife.'), s(T.ice, 'Under the grass was the street. Under the street was ice, and under the ice was January.')] : [s(T.shovel, 'I shoveled this spot on the second of January.'), s(T.shovel + 3.8, 'My wife said, Eddie, that is enough. I did not think so.'), s(T.ice, 'Under the snow was ice. Under the ice was the street.'), s(T.ice + 4.4, 'Under the street was grass, and under the grass was July.')]),
-      s(T.city + 0.2, 'We do not tell the city. They would put a meter on it.'),
+      ...(w ? [s(T.shovel, 'I shoveled this spot on the second of January.'), s(T.shovel + 3.8, 'In July I miss it. Do not tell my wife.'), s(T.ice, 'Under the grass was the street. Under the street was ice, and under the ice was January.')] : [s(T.shovel, 'I shoveled this spot on the second of January.'), s(T.shovel + 3.8, 'My wife said, Eddie, that is enough. I did not think so.'), s(T.ice, 'Under the snow was ice. Under the ice was the street.'), s(T.ice + 4.3, 'Under the street was grass, and under the grass was July.')]),
+      s(T.city, 'We do not tell the city. They would put a meter on it.'),
       [T.food, () => { void this.menu(); }],
     ];
   }
@@ -113,11 +115,11 @@ export class Evening {
     ring.veil.show(y, r, moves && r > 1 ? Math.min(1, (r - 1) / 2.5) * (r > 45 ? Math.max(0, 1 - (r - 45) / 14) : 1) : 0);
     // Things that stand about by themselves.
     const at = (k: Item, x: number, z: number, a: number, more = 0) => { if (Math.hypot(x - MIDDLE.x, z - MIDDLE.z) < r - 0.3) things.put(k, x, g.world.surface(x, z).y + more, z, a); else things.hide(k); }, I = space('ironing'), B = space('bar');
-    at('cooler', COOLER.x, COOLER.z, COOLER.a); at('grill', GRILL.x, GRILL.z, GRILL.a); at('deck', I.x, I.z, I.a, 0.742); at('radio', B.x + 0.45, B.z + 0.25, B.a + 0.4); at(this.winter ? 'fountain' : 'sprinkler', SPRINKLER.x, SPRINKLER.z, 0.55);
+    at('cooler', COOLER.x, COOLER.z, COOLER.a); at('grill', GRILL.x, GRILL.z, GRILL.a); at('table', TABLE.x, TABLE.z, TABLE.a); if (this.winter) things.hide('chalk'); else at('chalk', CHALK.x, CHALK.z, CHALK.a); at('deck', I.x, I.z, I.a, 0.742); at('radio', B.x + 0.45, B.z + 0.25, B.a + 0.4); at(this.winter ? 'fountain' : 'sprinkler', SPRINKLER.x, SPRINKLER.z, 0.55);
     const wet = !this.winter && things.shows('sprinkler') ? 1 : 0, tall = g.stage.renderer.domElement.height || 800; if (this.spray.update(dt, wet, tall)) swish(audio.near(SPRINKLER.x, SPRINKLER.z, 26));
     this.dog.here = Math.hypot(this.dog.c.x - MIDDLE.x, this.dog.c.z - MIDDLE.z) < r - 0.3; this.dog.update(dt);
     // Small things, one after the other.
-    if (this.small) { this.small.t += dt; this.small.it.tick(this.small.t, dt); if (this.small.t >= this.small.it.long) { this.next(null); this.rest = 0.7; } } else if (!this.leaving && t > (this.first ? T.small : T.hello + 9) && t < T.flake - 8 && !this.asking && (this.rest -= dt) <= 0 && this.list.length) this.next(this.list.shift()!);
+    if (this.small) { this.small.t += dt; this.small.it.tick(this.small.t, dt); if (this.small.t >= this.small.it.long) { this.next(null); this.rest = 0.4; } } else if (!this.leaving && t > (this.first ? T.small : T.hello + 9) && t < T.flake - 8 && !this.asking && (this.rest -= dt) <= 0 && this.list.length) this.next(this.list.shift()!);
     for (let i = this.jobs.length - 1; i >= 0; i--) { const j = this.jobs[i]; if ((j[0] -= dt) <= 0) { this.jobs.splice(i, 1); if (!this.leaving) j[1](); } }
     if (this.said > 0 && (this.said -= dt) <= 0) cast.stare(false, [cast.eddie]);
     if (this.shake > 0) { this.shake -= dt; cast.eddie.p.nod = this.shake > 0 ? [0.34 * Math.sin(this.shake * 8.5) * Math.min(1, this.shake * 2), 0.1, 0] : null; }
@@ -135,7 +137,7 @@ export class Evening {
     cast.update(dt); things.flush();
     if (this.leaving && this.leaving.t >= this.leaving.seconds) this.dispose();
   }
-  private bars: typeof BARS = [[SHUT[0] - 3, 0, -2703.1, 1.2], [SHUT[0] - 3, 0, -2706.6, 1.2], [SHUT[1] + 3, 0, -2703.1, 1.2], [SHUT[1] + 3, 0, -2706.6, 1.2]].map(([x, , z, r]) => [x, this.g.world.surface(x, z).y, z, r]);
+  private bars: typeof BARS;
   private open() { if (CLOSED.box === this.box) CLOSED.box = null; for (const b of this.bars) { const i = BARS.indexOf(b); if (i >= 0) BARS.splice(i, 1); } }
   private cold = 1;
   private breath(dt: number) { if ((this.cold -= dt) > 0) return; this.cold = 2.9; const { g } = this, s = Math.sin(SEAT.yaw), c = Math.cos(SEAT.yaw); for (let i = 0; i < 6; i++) this.later(i * 0.05, () => g.fx.add(SEAT.x - s * 0.24, this.y + SEAT.h + 0.68, SEAT.z - c * 0.24, -s * (0.35 + 0.1 * i), 0.05, -c * (0.35 + 0.1 * i), 1.3, 0.05, 0xf2f6fb, 0.2, 0.24, 0)); }

@@ -43,7 +43,8 @@ export const live: { evening: Evening | null; ring: Ring | null; steps: Footstep
 /** One sits down in the lawn chair of "Dibs", in the snow, and July goes out from it like a ring. In July it is January. */
 export function july(g: Game) {
   const W = g.world, ring = new Ring(g), steps = new Footsteps(g.stage.scene); let evening: Evening | null = null; Object.assign(live, { evening: null, ring, steps });
-  for (const { x, z } of SPACES) W.clearing([[x - 1.7, z - 1.3], [x + 1.7, z - 1.3], [x + 1.7, z + 1.3], [x - 1.7, z + 1.3]], { trees: false, furniture: false });
+  // A car whose middle is this close would stand in what saves the space, or in Eddie.
+  for (const { x, z } of [SPOT, ...SPACES]) W.clearing([[x - 4.1, z - 1.3], [x + 4.1, z - 1.3], [x + 4.1, z + 1.3], [x - 4.1, z + 1.3]], { trees: false, furniture: false });
   g.news.add({ id: ID, ad: 'PARKING SPACE, one car length. Not for sale. Do not ask what is under it.', head: 'IT WAS WARMER ON NEWPORT. NOBODY WILL SAY WHY.', when: (d) => !!d.quests.dibs });
   bottom({ id: 'julyshorts', name: 'Shorts and snow boots', color: 0x6f7f5a, need: { quest: ID, text: 'One car length of July' } }, { cut: 'short', boots: 0x4a5a4a });
 
