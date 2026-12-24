@@ -180,7 +180,7 @@ async function boot() {
       menu.tick(dt);
       if (started && settings.minimap) mini.update(dt, Math.hypot(player.vx, player.vz));
       mini.el.hidden = !settings.minimap;
-      if (started && settings.showCompass && !menu.isOpen) aim(dt);
+      if (started && !menu.isOpen) { if (settings.showCompass) aim(dt); screen.tick(dt); }
       mini.dim(U.uNight.value > 0.55);
       widget.update(new Date(), stage.conditions.time, live, settings);
       // Behind the veil, or before the start, a picture now and then is enough. The time goes into loading.

@@ -38,8 +38,8 @@ export const preset = (s: Settings) => PRESETS.find((p) => SHOWN.every((q) => p.
 
 export const COLORS = ACCENTS;
 
-/** Who gives way when a window is too small for everything, the most important first: what one has to press or answer, what is being said, then the rest. */
-const ORDER = ['.ring, .ask, .task, .job, .fishing, .result, .race, .racelights, .bases, .rocalls, .gapfeet, .lidsay div', '.sight, .rushtip, .gaptip, .pinsay', '.prompt', '.pads button, .topkeys button', '.note', '.live, .ride', '.arrive', '.mini', '.sign', '.way', '.area', '.xp', '.placeline', '.song, .gains > *', '.coord', '.hintline', '.strip'];
+/** Who gives way when a window is too small for everything, the most important first: questions and what a game is about, what one has to press, pictures and hints, what is being said, then the rest. */
+const ORDER = ['.ring, .ask, .task, .job, .fishing, .result, .race > *, .racelights, .bases, .rocalls, .gapfeet, .lidsay div', '.prompt', '.pads button, .topkeys button', '.sight, .rushtip, .gaptip, .pinsay.on', '.note', '.live, .ride', '.arrive', '.mini', '.sign', '.way', '.area', '.xp', '.placeline', '.song, .gains > *', '.coord', '.hintline', '.strip'];
 /** The groups whose height others have to know, and what it is called in the style sheet. */
 const GROUPS = { tl: '.tl', tr: '.tr', bl: '.bl', br: '.br', mid: '.mid', title: '.arrive' };
 
@@ -59,7 +59,7 @@ export class Screen {
   }
 
   /** From here on, follow everything that can grow. Call it again when something new has been put on the screen. */
-  watch() { this.sizes.disconnect(); this.hud.root.querySelectorAll('.corner, .corner > *, .mid, .arrive, .strip, .pads, .topkeys, .ring, .result, .race, .sight, .bases, .rocalls, .rushtip').forEach((e) => this.sizes.observe(e)); }
+  watch() { this.sizes.disconnect(); this.hud.root.querySelectorAll('.corner, .corner > *, .mid, .arrive, .strip, .pads, .topkeys, .ring, .result, .race, .sight, .bases, .rocalls, .rushtip, .gapfeet, .gaptip, .pinsay, .lidsay div').forEach((e) => this.sizes.observe(e)); }
 
   /** How big it can be in this window before things run into each other. */
   scale() {
@@ -98,6 +98,10 @@ export class Screen {
     for (const [n, q] of Object.entries(GROUPS)) { const t = `${root.querySelector<HTMLElement>(q)?.offsetHeight ?? 0}px`; if (root.style.getPropertyValue(`--${n}`) !== t) root.style.setProperty(`--${n}`, t); }
     this.clear(root);
   }
+
+  /** Look again now and then: a game can move things without changing their size, and then no observer says anything. */
+  tick(dt: number) { if ((this.next -= dt) < 0) { this.next = 0.5; this.clear(); } }
+  private next = 0;
 
   /** Whatever still lies on something more important, or reaches out of the window, steps back. It keeps its place while it is away, so nothing jumps and nothing flickers. */
   clear(root = this.hud.root) {
