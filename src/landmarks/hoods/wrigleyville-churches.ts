@@ -43,6 +43,7 @@ export function carmel(k: Kit) {
   volume(p, rect(-45.7, -3.4, -10.5, 10.4), -0.6, 12.2, st, ST, { parapet: 0.3 }); volume(p, rect(-45.5, -28.9, 10.4, 16.3), -0.6, 8.6, st, ST);
   roofed(p, [-1.2, -0.05], [-45.5, -0.05], 10.3, 12.1, 19.6, slate, TILE, { wall: st, wallCode: ST });
   D.box(-24.5, 12.1, 0, 42.6, 0.5, 21.6, trim, CUT, 'b');
+  p.box(-32.2, 5.4, -10.85, 5.3, 12, 0.8, st, ST); // closes the crack to the rectory, which is narrower than a person
   // Buttressed bays along both sides.
   for (const s of [1, -1]) for (let i = 0; i < 7; i++) {
     const x = -8.4 - i * 5.5, low = s > 0 && i > 2; p.frame(x, 0, s > 0 ? 10.4 : -10.5, -s * Q);

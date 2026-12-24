@@ -36,7 +36,7 @@ Left out on purpose: a yellow residence hall that an architects' site shows for 
 
 Pictures: [hood-wrigleyville-1.jpg](hood-wrigleyville-1.jpg), [hood-wrigleyville-2.jpg](hood-wrigleyville-2.jpg).
 
-Costs: Mount Carmel 7,400 triangles and Optima 8,600 are above the 6,000 of the brief when one stands before them, the officers' house 6,200; all others are below. Far away only a part of them is drawn.
+Costs: Mount Carmel 7,400 triangles and Optima 8,000 are above the 6,000 of the brief when one stands before them, the officers' house 6,200; all others are below. Far away only a part of them is drawn.
 
 Weak: the shingles of Lake View Presbyterian look like large blocks close up. The trees of the map hide the letters on the library and on Broadway Methodist from some places.
 
