@@ -57,7 +57,7 @@ export function leaves(k: Kit, p: Place, w: Way): Works {
       for (let j = 0; j < 2; j++) flat(j ? 0 : R0, j ? R1 : 0, 0.01, GRATE, M.CORRUGATED); flat(L0, R0, CURB_H, 0xa08a6c, M.PLANKS); flat(R1, L1, CURB_H, 0xa08a6c, M.PLANKS); for (const z of [-5.7, 6.1]) flat(z - 0.06, z + 0.06, 0.03, 0xf4f1ea, 0);
       D.quad([s0, y(s0) + 0.01, R1], [s1, y(s1) + 0.01, R1], [s1, y(s1) + CURB_H, R1], [s0, y(s0) + CURB_H, R1], BROWN, G, true); D.quad([s0, y(s0) + 0.01, R0], [s1, y(s1) + 0.01, R0], [s1, y(s1) + CURB_H, R0], [s0, y(s0) + CURB_H, R0], BROWN, G, true);
       D.quad([s0, y(s0) - 0.3, L0], [s1, y(s1) - 0.3, L0], [s1, y(s1) - 0.3, L1], [s0, y(s0) - 0.3, L1], 0x3b2c2a, G);
-      const P = (s: number, z: number, up: number) => p.world(s, y(s) + up, z), lay = (z0: number, z1: number, up: number, cls: number) => shut.floors.quad(P(s0, z0, up), P(s1, z0, up), P(s1, z1, up), P(s0, z1, up), 1, cls);
+      const P = (s: number, z: number, up: number) => p.world(s, y(s) + up, z), e0 = h > 0 && !i ? MID : s0, e1 = h < 0 && i === n - 1 ? MID : s1, lay = (z0: number, z1: number, up: number, cls: number) => shut.floors.quad(P(e0, z0, up), P(e1, z0, up), P(e1, z1, up), P(e0, z1, up), 1, cls); // across the slit between the tips
       lay(R0, R1, 0, C.STREET); lay(L0, R0, CURB_H, C.SIDEWALK); lay(R1, L1, CURB_H, C.SIDEWALK);
     }
     // Beams under it, and the broad one at the tip that takes the knocks.
