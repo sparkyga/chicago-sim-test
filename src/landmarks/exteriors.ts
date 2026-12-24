@@ -34,7 +34,7 @@ import { birds, club, dogBeach, station } from './exteriors/lakeside';
 import { arcades, lathrop, play } from './exteriors/lathrop';
 import * as A from './exteriors/lincolnpark';
 import * as I from './exteriors/lincolnmonuments';
-import { grant, PASSAGE } from './exteriors/grant';
+import { grant, PASSAGE, THORNS } from './exteriors/grant';
 import { kostka, kostkaFar, kostkaFront, kostkaTop } from './exteriors/kostka';
 import { orthodox, orthodoxFar, orthodoxTop } from './exteriors/orthodox';
 import { chopin } from './exteriors/chopin';
@@ -101,6 +101,7 @@ export function exteriors(g: Game) {
   for (const [x, z, r] of [[1586, 273, 6], [2074.5, 964.5, 4], [1541.2, 785.4, 4]]) clear(g, x, z, r, { trees: false, furniture: false, buildings: true });
   for (const [x, z, r] of [[1588, 272, 16], [2074.5, 964.5, 15], [1541.2, 785.4, 7]]) clear(g, x, z, r);
   // Under the terrace the footpath from the pond runs through to the drive.
+  for (const [x, z, h, r] of THORNS) g.world.plant(x, z, h, r);
   g.world.regrade(PASSAGE.path, -99); for (const q of PASSAGE.stairs) g.world.regrade(q, -99); for (const q of PASSAGE.flanks) repave(g, q, { [C.STEPS]: C.GRASS }); repave(g, PASSAGE.ring, { [C.GRASS]: C.PATH, [C.LAWN]: C.PATH, [C.MEADOW]: C.PATH });
   group(g, 'grant', 1588, 272, 'chunk', grant);
   group(g, 'chess', 2074, 964, 'chunk', I.chess);
