@@ -5,13 +5,12 @@ import type { World } from '../world/world';
 import { ANKLE, type Pose } from './avatar';
 import { Hull } from './boats';
 import { Flight, V } from './flight';
-import { animate, EYE, pilot } from './seaplane';
+import { animate, EYE } from './seaplane';
 import { plane } from './ride/cockpit';
 import * as M from './models';
 import type { Model } from './models';
 import { Feel } from './ride/feel';
 import { arrival, touches } from './ride/flair';
-import { RIDERS, type Going } from './riders';
 import { free } from './sites';
 
 export type Kind = 'ground' | 'water' | 'hover' | 'air' | 'pack' | 'plane';
@@ -119,8 +118,6 @@ export class Vehicle {
   private t = Math.random() * 10;
   private roll0 = 0;
   private dry: [number, number, number] | null = null;
-  private crank = 0;
-  private legs = 0;
   private slope = 0;
   /** How the seaplane flies. */
   readonly flight: Flight | null;
@@ -418,14 +415,9 @@ export class Vehicle {
     if (!dt) return;
     for (const w of m.wheels) w.o.rotation.z -= (this.speed * dt) / w.r;
     for (const g of m.steer) g.rotation.y = this.steer * (d.kind === 'water' ? -0.6 : 1);
-    const power = d.kind === 'air' ? (this.live ? 1 : 0) : d.kind === 'hover' ? 0.15 + this.throttle : 1;
-    this.spin += (power - this.spin) * (1 - Math.exp(-1.6 * dt));
-    for (const r of m.spin) r.o.rotation[r.axis] += r.rate * this.spin * dt;
-    if (m.helm) m.helm.rotation.x = -this.steer * 1.8;
-    if (m.crank) { if (Math.abs(this.throttle) > 0.05 || d.kind === 'water') this.crank += (this.speed / (d.kind === 'water' ? 0.8 : 0.95)) * dt; m.crank.rotation.z = -this.crank; }
     if (m.beast) this.trot(dt, m.beast.billy, m.beast.mount);
   }
-  /** The goat walks on its own legs: its feet find the steps, stones and slopes under them. The saddle, and with it the rider, goes where its back goes. */
+  /** The goat walks on its own legs: its feet find the steps, stones and slopes under them. */
   private trot(dt: number, b: Billy, mount: THREE.Group) {
     const W = this.world, y0 = this.y, a = this.yaw + Math.PI / 2, q = b.quad, still = Math.abs(this.speed) < 0.3, under = (x: number, z: number) => { const f = W.floor(x, z, y0 + 0.75).y; return Math.abs(f - y0) < 0.8 ? f : y0; };
     q.aloft = !this.grounded; q.climb = this.vy; this.idle = still && this.grounded ? this.idle + dt : 0;
@@ -433,24 +425,10 @@ export class Vehicle {
     b.update(dt, this.x, this.y, this.z, a, under, still ? { jaw: this.idle > 2 ? 0.03 + 0.07 * Math.max(0, Math.sin(this.t * 7)) * (Math.sin(this.t * 0.6) > -0.2 ? 1 : 0) : 0, neck: 0.03 * Math.sin(this.t * 0.5) } : { neck: 0.05, ears: -0.1 }, this.live);
     // Its bones know the way it looks and the slope it stands on. Only the lean into a bend comes from here.
     mount.quaternion.copy(this.model.root.quaternion).invert().multiply(TURN.setFromAxisAngle(UP, a)).multiply(LEAN.setFromAxisAngle(AHEAD, this.roll)).multiply(TURN.setFromAxisAngle(UP, -a));
-    const s = b.seat(), c = Math.cos(this.pitch), n = Math.sin(this.pitch), back = (x: number, y: number): [number, number] => [x * c + y * n, y * c - x * n], h = 1.12;
-    const [bx, by] = back(0.03 + s.x, h + s.y), [nx, ny] = back(0.45 + s.nx, 1.25 + s.ny); this.saddle = { x: bx - 0.03, y: by - h, tilt: s.tilt - this.pitch, nx: nx - 0.45, ny: ny - 1.25 }; this.legs = q.S.phase * Math.PI;
   }
-  private idle = 0; private saddle: Going['saddle'];
+  private idle = 0;
   /** Someone is driving. */
   live = false;
-  private spin = 0;
-
-  /** The rider now: see riders.ts. A vehicle without an entry there has somebody who sits still. */
-  riderPose(): Pose | null {
-    if (this.flight) return pilot(this.flight, this.throttle, this.roll);
-    const p = this.def.seat, f = RIDERS[this.def.id], H = this.hull && this.def.id !== 'swan' ? this.hull : null;
-    if (!p || !f) return p;
-    const P = f({ steer: this.steer, speed: this.speed, roll: this.roll, pitch: this.pitch, grounded: this.grounded || !!H, vy: this.vy, throttle: this.throttle, crank: this.crank, legs: this.legs, t: this.t, saddle: this.saddle });
-    // On the water one sits with the hull: into the turn, and off the seat where it jumps. In a boat with a wheel and chairs, less so.
-    if (H) { const k = this.def.id === 'jetski' ? 1 : 0.4; P.hip = [P.hip[0], P.hip[1] + H.rise * k, P.hip[2] + H.shift * k]; P.lean += H.rise * k * 0.7; }
-    return P;
-  }
 
   takeBump() { const b = this.bump; this.bump = 0; return b; }
 

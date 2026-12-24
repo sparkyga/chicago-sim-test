@@ -637,23 +637,10 @@ export class Game {
     this.shift.on = false; { const e = this.peer; e.a = e.b = e.y = e.x = e.z = 0; }
     if (v && !pack && v.model.craft && !(v.def.closed && this.studio !== null)) { this.eyes(v.yaw); this.aboard.ride(dt, v, this.first); this.faceYaw = v.yaw; return; }
     if (this.studio === null && !this.emote && this.aboard.foot(dt, P.x, P.y, P.z, Math.hypot(P.vx, P.vz) > 0.5, this.first)) { this.faceYaw = R.rotation.y - Math.PI / 2; return; }
-    if (v && !pack) {
-      const seat = v.def.closed ? null : v.riderPose();
-      A.root.visible = !!seat && v.age > 0.1;
-      if (!seat) {
-        R.rotation.set(0, v.yaw + Math.PI / 2, 0);
-        if (this.studio !== null) { // nobody to see at the wheel of a bus: stand beside it to change clothes
-          const [x, z] = v.forward(v.def.eye[0], -v.def.r - 1.1);
-          R.position.set(x, this.world.floor(x, z, v.y + 1).y, z); A.root.visible = true;
-          A.update(dt, 'stand', 0);
-        }
-      }
-      if (seat) {
-        R.position.copy(v.model.root.position); R.quaternion.copy(v.model.root.quaternion);
-        A.update(dt, 'ride', 0, { pose: seat });
-      }
-      this.faceYaw = v.yaw;
-      return;
+    if (v && !pack) { // nobody to see at the wheel of a bus: beside it one can change clothes
+      const [x, z] = v.forward(v.def.eye[0], -v.def.r - 1.1);
+      R.rotation.set(0, v.yaw + Math.PI / 2, 0); R.position.set(x, this.world.floor(x, z, v.y + 1).y, z); A.update(dt, 'stand', 0);
+      this.faceYaw = v.yaw; return;
     }
     const sp = Math.hypot(P.vx, P.vz), aim = this.first || (pack && !v!.grounded) ? P.yaw : sp > 0.4 ? Math.atan2(-P.vx, -P.vz) : this.faceYaw;
     let d = (aim - this.faceYaw) % (Math.PI * 2);
@@ -747,25 +734,15 @@ export class Game {
     if (this.act?.own === 'own') this.hud.dot(false); // nothing to aim at with one's hands in one's lap
     if (first) {
       if (v && !pack) {
-        // Somebody who sits there has their eyes in front of the neck and goes along when it leans or stands up; from side to side only as much as the view sways.
-        const e = this.rider, d = v.def.eye, c = v.model.craft;
-        if (c && this.avatar.root.visible) {
-          const n = this.avatar.joint('neck', this.neck), w = { off: 0.1, gentle: 0.5, full: 1 }[this.settings.sway], k = 1 - Math.exp(-15 * dt), q = 1 - Math.exp(-3.5 * dt);
-          if (this.seat !== v || Math.abs(n[1] - e.h) > 0.5) { e.x = n[0]; e.h = e.y = n[1]; e.m = e.z = n[2]; this.seat = v; }
-          e.h += (n[1] - e.h) * q; e.m += (n[2] - e.m) * q; // where the neck is on average, and what of its moves the view takes along
-          e.x += (n[0] - e.x) * k; e.y += (e.h + (n[1] - e.h) * w - e.y) * k; e.z += (e.m + (n[2] - e.m) * w - e.z) * k;
-          const t = Math.min(1, Math.max(0, (-P.pitch - 0.4) / 0.6)), ahead = c.brow[0] + Math.max(0, 0.13 - c.brow[0]) * t * t * (3 - 2 * t); // looking down one bends the neck
-          this.eye.set(e.x + ahead, e.y + c.brow[1], e.z).applyQuaternion(c.frame.q).add(c.frame.p);
-          rig.first(this.eye.x, this.eye.y, this.eye.z, P.yaw, P.pitch, v.def.kind === 'ground' ? -v.roll * 0.35 : -v.roll * 0.6, dt);
-          return;
-        }
-        if (v.def.seat && this.avatar.root.visible) {
-          const n = this.avatar.joint('neck', this.neck), k = 1 - Math.exp(-11 * dt), w = { off: 0, gentle: 0.4, full: 1 }[this.settings.sway], near = (a: number, b: number) => Math.max(b - 0.3, Math.min(b + 0.3, a));
-          if (this.seat !== v) { e.x = d[0]; e.y = d[1]; e.z = d[2]; e.m = n[2]; this.seat = v; }
-          e.m += (n[2] - e.m) * (1 - Math.exp(-2 * dt));
-          e.x += (near(n[0] + 0.13, d[0]) - e.x) * k; e.y += (near(n[1] + 0.175, d[1]) - e.y) * k; e.z += (d[2] + (n[2] - e.m) * w - e.z) * k;
-        } else { e.x = d[0]; e.y = d[1]; e.z = d[2]; this.seat = null; }
-        this.eye.set(e.x, e.y, e.z).applyQuaternion(v.model.root.quaternion).add(v.model.root.position);
+        // Whoever rides has their eyes in front of the neck and goes along when it leans or comes up, with bumps and sway only as much as the settings let them.
+        const e = this.rider, c = v.model.craft!;
+        const n = this.avatar.joint('neck', this.neck), w = { off: 0.1, gentle: 0.5, full: 1 }[this.settings.sway], k = 1 - Math.exp(-15 * dt), q = 1 - Math.exp(-3.5 * dt);
+        if (this.seat !== v || Math.abs(n[1] - e.h) > 0.5) { e.x = n[0]; e.h = e.y = n[1]; e.m = e.z = n[2]; this.seat = v; }
+        e.h += (n[1] - e.h) * q; e.m += (n[2] - e.m) * q; // where the neck is on average, and what of its moves the view takes along
+        e.x += (n[0] - e.x) * k; e.y += (e.h + (n[1] - e.h) * w - e.y) * k; e.z += (e.m + (n[2] - e.m) * w - e.z) * k;
+        e.x = Math.max(e.x, n[0] - 0.03); e.y = Math.max(e.y, n[1] - 0.04); // however hard it stops, the eyes never end up in the chest
+        const t = Math.min(1, Math.max(0, (-P.pitch - 0.4) / 0.6)), ahead = c.brow[0] + Math.max(0, 0.13 - c.brow[0]) * t * t * (3 - 2 * t); // looking down one bends the neck
+        this.eye.set(e.x + ahead, e.y + c.brow[1], e.z).applyQuaternion(c.frame.q).add(c.frame.p);
         rig.first(this.eye.x, this.eye.y, this.eye.z, P.yaw, P.pitch, v.def.kind === 'ground' ? -v.roll * 0.35 : -v.roll * 0.6, dt);
       } else {
         // Whoever looks down bends the neck: the eyes come forward and a little lower.
