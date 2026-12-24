@@ -28,7 +28,7 @@ export class Doors {
     const S = new Shape(), W = new Shape(), one = (): THREE.Object3D => { const q = new THREE.Group(); q.add(this.board.clone()); return q; };
     leaf(S, DOOR.leaf, DOOR.h); this.board = solid(S); this.leaves = [one(), one()];
     const note = panel(paint(256, 190, (c, w, h) => { c.fillStyle = '#f2ead2'; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(120,90,50,0.12)'; for (let i = 0; i < 9; i++) c.fillRect(0, 26 + i * 19, w, 2); words(c, 'CLOSED AT NIGHT.', w / 2, h * 0.36, w * 0.86, h * 0.2, '#3a2c22', 800); words(c, 'NOTHING HAPPENS.', w / 2, h * 0.64, w * 0.86, h * 0.2, '#3a2c22', 800); c.fillStyle = '#9aa0a4'; for (const x of [0.06, 0.94]) { c.beginPath(); c.arc(w * x, h * 0.09, 4, 0, 7); c.fill(); } }), 0.42, 0.31);
-    note.rotation.y = -Math.PI / 2; note.position.set(0, 1.5, 0.095); this.leaves[1].add(note);
+    note.rotation.y = -Math.PI / 2; note.position.set(0, 1.92, 0.12); this.leaves[1].add(note);
     leaf(W, 1.3, 2.7); this.west = new THREE.Group(); for (const s of [-0.65, 0.65]) { const q = s < 0 ? solid(W) : (this.west.children[0].clone()); q.position.set(-10.9, 0, -5.1 + s); q.rotation.y = Math.PI / 2; this.west.add(q); }
     // Light that falls out through the gap.
     const pool = paint(64, 128, (c, w, h) => { const q = c.createLinearGradient(0, 0, 0, h); q.addColorStop(0, 'rgba(255,208,140,0.85)'); q.addColorStop(1, 'rgba(255,190,110,0)'); c.fillStyle = q; c.fillRect(0, 0, w, h); }), G = new THREE.BufferGeometry(), out: number[] = [], uv: number[] = [], idx: number[] = [], n = 8;
@@ -46,8 +46,8 @@ export class Doors {
   private stop(i: 0 | 1, on: boolean) { if (this.stops[i] === on) return; this.stops[i] = on; const C = this.g.world.collision, s = i ? this.side : this.wall; if (on) C.add(s); else C.remove(s); }
   update(dt: number, lit: number) {
     const d = this.to - this.k; if (d) { this.k += Math.sign(d) * Math.min(Math.abs(d), dt * 1.05); this.place(); }
-    const m = this.glow.material as THREE.MeshBasicMaterial; m.opacity = lit * (0.34 + 0.1 * this.k); this.glow.visible = lit > 0.02;
+    const m = this.glow.material as THREE.MeshBasicMaterial; m.opacity = lit * (0.95 - 0.45 * this.k); this.glow.visible = lit > 0.02;
   }
-  private place() { const e = this.k * this.k * (3 - 2 * this.k), shut = DOOR.leaf / 2 + GAP / 2, x = shut + (DOOR.open - shut) * e; this.leaves[0].position.set(-x, 0, DOOR.z + 0.09); this.leaves[1].position.set(x, 0, DOOR.z + 0.09); this.glow.scale.x = 0.16 + 1.5 * e; this.stop(0, this.k < 0.62); }
+  private place() { const e = this.k * this.k * (3 - 2 * this.k), shut = DOOR.leaf / 2 + GAP / 2, x = shut + (DOOR.open - shut) * e; this.leaves[0].position.set(-x, 0, DOOR.z + 0.09); this.leaves[1].position.set(x, 0, DOOR.z + 0.09); this.glow.scale.x = 0.24 + 1.5 * e; this.stop(0, this.k < 0.62); }
   dispose() { this.stop(0, false); this.stop(1, false); }
 }

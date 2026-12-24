@@ -31,7 +31,7 @@ export class Barn {
   private queue: Item[] = []; private wait = 0; private line: { who: Who; say: string; stop: () => void; t: number; long: number } | null = null;
   /** What goes on in the dark at the moment, so what is seen when it ends. */ sight: Sight | null = null; private played = new Set<number>(); private after: 'talk' | 'between' | 'end' | 'hum' | 'rest' = 'talk';
   /** Talks heard while sitting here, and how often the eyes were shut. */ private heard = 0; private times = 0; private told = false; private evening = false;
-  private still = 0; private glow = 0; private lit = false; private stopHum: (() => void) | null = null; private cutAt = 0; private aim = { yaw: 0, pitch: 0, fov: 60 }; private act: Act | null = null; private shown: Sight | 'row' = 'row'; private blinkAt = -1; private third = 0;
+  private still = 0; private glow = 0; private lit = false; private stopHum: (() => void) | null = null; private cutAt = 0; private aim = { yaw: 0, pitch: 0, fov: 60 }; private act: Act | null = null; private shown: Sight | 'row' = 'row'; private blinkAt = -1;
   private lids = el('div', 'lids'); private up = el('i', 'up'); private low = el('i', 'low'); private fire = el('u', ''); private says = el('div', 'lidsay'); private box = el('div', ''); private who = el('small', ''); private words = el('span', '');
 
   constructor(private g: Game) {
@@ -48,10 +48,10 @@ export class Barn {
     const [x, y, z] = at(SEAT.x, 0, SEAT.z - 0.12);
     this.on = true; this.shut = false; this.lid = 0; this.t = 0; this.heard = this.times = 0; this.told = this.evening = false; this.sight = null; this.played.clear(); this.queue = []; this.line = null; this.shown = 'row'; this.blinkAt = -1; this.look('row', true); this.after = 'talk'; this.humming = 0;
     this.act = sit(g, { x, y, z, yaw: DAIRY.yaw(0, -1), h: 0.42, title: 'On a bale', leave: 'Get up', keys: [key('Space', 'Space', g.hud.touch ? 'Close your eyes' : 'Hold to close your eyes')], update: (dt) => this.update(dt), view: (dt, cam) => this.view(dt, cam), done: () => this.leave() });
-    this.act.music = 'none'; this.act.own = 'own'; P.yaw = this.aim.yaw; P.pitch = this.aim.pitch; show(this.lids, true); this.draw();
+    this.act.music = 'none'; this.act.own = 'own'; P.yaw = this.aim.yaw; P.pitch = this.aim.pitch; show(this.lids, true); document.body.classList.add('onbale'); this.draw();
   }
   private leave() {
-    if (!this.on) return; const { g } = this; this.on = false; this.shut = false; this.act = null; this.cut(); this.quiet(); this.lid = 0; this.queue = []; show(this.lids, false); show(this.says, false); document.body.classList.remove('eyesshut'); g.stage.lens();
+    if (!this.on) return; const { g } = this; this.on = false; this.shut = false; this.act = null; this.cut(); this.quiet(); this.lid = 0; this.queue = []; show(this.lids, false); show(this.says, false); document.body.classList.remove('onbale'); g.stage.lens();
     if (this.told) this.finish(); if (this.stage && this.stage.now !== 'row') this.stage.be('row');
   }
   private finish() { const { g } = this; if (!g.quests.has(ID)) g.quests.complete(ID); }
@@ -68,7 +68,7 @@ export class Barn {
     this.glow += ((this.shut && this.lit ? 1 : 0) - this.glow) * min(1, dt * (this.lit ? 0.9 : 6)); this.draw();
   }
   private want(shut: boolean) {
-    if (shut === this.shut) return; this.shut = shut; this.t = 0; document.body.classList.toggle('eyesshut', shut);
+    if (shut === this.shut) return; this.shut = shut; this.t = 0;
     if (shut) { this.times++; this.still = 0; this.queue = []; this.wait = HUSH; this.played.clear(); this.blinkAt = -1; show(this.says, false); this.line = null; this.after = 'talk'; noise('straw'); this.prelude(); } else this.open();
   }
 
@@ -77,6 +77,7 @@ export class Barn {
   private prelude() {
     if (this.eve && !this.evening) { this.queue.push(...EVE); }
     if (this.told) { this.after = 'hum'; this.queue.push({ rest: 1.5 }); return; }
+    if (this.times > 1 && this.next() >= 4) this.after = 'between'; // it rings, or it is very quiet: that comes before any talk
     this.queue.push(...(this.g.quests.has(ID) && this.times === 1 ? KNOWN : this.times === 1 ? FIRST : AGAIN));
   }
   /** What comes next: a talk, something one would like to see, a talk, and at last the end. */
@@ -127,16 +128,16 @@ export class Barn {
     // Opened too soon: nobody has begun anything yet.
     const early = this.times > 0 && !this.log.length; let s: Sight | 'row' = this.told ? 'friends' : early ? 'row' : this.sight === 'friends' ? 'cards' : this.sight ?? SIGHTS[max(0, this.next())];
     if (s === 'phone' && !this.sight) s = 'cards'; // no telephone without having heard it ring
-    if (s !== 'row' && s !== 'friends') { n['moo:seen'] = (n['moo:seen'] ?? 0) | (1 << SIGHTS.indexOf(s)); this.g.store.touch(); } this.sight = null; S.be(s); this.look(s, true); this.third++;
+    if (s !== 'row' && s !== 'friends') { n['moo:seen'] = (n['moo:seen'] ?? 0) | (1 << SIGHTS.indexOf(s)); this.g.store.touch(); } this.sight = null; S.be(s); this.look(s, true);
   }
   private bright() {
     const S = this.stage!, v = VIEW[this.shown], { t } = this; S.eye = [SEAT.x, 1.16, SEAT.z];
     if (this.cutAt > 0 && t > this.cutAt) { this.cutAt = 0; show(this.says, false); }
-    if (this.shown === 'row') return;
-    if (this.shown === 'empty') { if (S.now === 'row') { this.shown = 'row'; } return; }
+    if (this.shown === 'row' && this.blinkAt < 0) return;
+    if (this.shown === 'empty') { if (S.now === 'row') this.shown = 'row'; return; }
     // One has to blink sometimes. That is all they need.
-    if (this.blinkAt < 0 && t > v.s) { this.blinkAt = t; }
-    if (this.blinkAt >= 0) { const k = t - this.blinkAt; this.lid = k < 0.10 ? k / 0.10 : k < 0.30 ? 1 : max(0, 1 - (k - 0.30) / 0.12); if (k >= 0.10 && S.now !== 'row') { scramble(); S.be('row'); this.look('row', true); } if (k > 0.42 && S.now === 'row') { this.blinkAt = -1; this.shown = 'row'; if (this.told) { this.told = false; this.finish(); } } }
+    if (this.blinkAt < 0 && t > v.s) this.blinkAt = t;
+    if (this.blinkAt >= 0) { const k = t - this.blinkAt; this.lid = k < 0.10 ? k / 0.10 : k < 0.30 ? 1 : max(0, 1 - (k - 0.30) / 0.12); if (k >= 0.10 && S.now !== 'row') { scramble(); S.be('row'); this.look('row', true); } if (k > 0.42 && S.now === 'row') { this.blinkAt = -1; if (this.told) { this.told = false; this.finish(); } } }
   }
   /** The pig has said it. */
   moo() { const c = CAST.pig; utter('Moo.', c.voice, 1.1, 0.15); if (this.on) { this.log.push({ who: 'pig', say: 'Moo.' }); this.caption('', 'Moo.', 0, true); this.cutAt = this.t + 1.7; } else this.g.hud.line('The pig', 'Moo.', 2.4); }
