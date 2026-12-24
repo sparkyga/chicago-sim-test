@@ -8,7 +8,7 @@ import { inCut } from '../ground';
 import { AIM, HOME, YAW_OUT, diamondY, fence, fieldY, fromHome, toHome } from '../plan';
 import type { Crowd } from './crowd';
 import { DOTS, MEETS, RING, SHADE, Signs, SPOT, Trail, Words, ball as ballShape, bat as batShape, snowy } from './draw';
-import { FEET, MPH, STEP, carry, step, tamed, type Ball } from './flight';
+import { FEET, MPH, STEP, carry, step, tamed, type Ball } from '../../baseball/flight';
 import { Park, type Event } from './park';
 import { batter, between, SWING, WHOLE } from './stance';
 import { along, contact, LOFT, MEET, NAMES, nameOf, off, RIGHT, round, verdict, type Aim, type Hit, type Kind, type Pitch } from './swing';
