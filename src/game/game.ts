@@ -700,7 +700,7 @@ export class Game {
   /** The figure is drawn as the player's own body, without its head. How far it stands behind the camera and how much higher. */
   private own = false; private back = 0.13; private lift = 0; private neck: [number, number, number] = [0, 0, 0];
   /** The eyes of a rider in the frame of the vehicle, and where their neck is on average from side to side. */
-  private readonly rider = { x: 0, y: 0, z: 0, m: 0 }; private seat: unknown = null;
+  private readonly rider = { x: 0, y: 0, z: 0, m: 0, h: 0 }; private seat: unknown = null;
   /** The view goes a little with the head: sideways and up, and where the head is on average. */
   private readonly nod = { x: 0, y: 0, mx: 0, my: 0 };
   private swaying(dt: number) {
@@ -713,6 +713,8 @@ export class Game {
 
   /** What was ridden in the last picture. */
   private rode: Vehicle | null = null;
+  /** Seconds in which the eyes still go down to what the hands hold, after getting on. */
+  private lower = 0;
   /** How far the view behind a boat hangs back in a turn, and how much it leans. */
   private sway = 0; private heel = 0; private hoist = 0;
   private view(dt: number, zoom: boolean) {
@@ -722,18 +724,20 @@ export class Game {
     const seen = this.act?.view?.(dt, this.stage.camera);
     if (seen) { if (near.k || this.leant) this.lean(dt); this.hud.dot(false); this.avatar.ghost(seen === 'own' ? 'own' : 'none'); return; }
     const { player: P, garage: G, rig, stage, world: W } = this, v = G.riding ? G.current! : null, pack = v?.def.kind === 'pack', first = this.first;
-    if (v !== this.rode) { this.rig.glide(); this.rode = v; }
+    const gaze = v?.model.craft?.gaze ?? -0.05;
+    if (v !== this.rode) { this.rig.glide(); this.rode = v; this.lower = v && !pack && first && !v.flight ? 0.9 : 0; }
+    if ((this.lower -= dt) > 0) { if (this.still > 0.3) P.pitch += (gaze - P.pitch) * (1 - Math.exp(-6 * dt)); else this.lower = 0; }
     if (v && !pack && v.def.kind !== 'air' && !v.flight && this.still > 1.3 && Math.abs(v.speed) > 2) {
       // Ease the view back behind the vehicle once the mouse has rested.
       let d = (v.yaw + (v.speed < 0 ? Math.PI : 0) - P.yaw) % (Math.PI * 2);
       if (d > Math.PI) d -= Math.PI * 2; else if (d < -Math.PI) d += Math.PI * 2;
       const k = 1 - Math.exp(-2.2 * dt);
-      P.yaw += d * k; P.pitch += ((first ? -0.05 : -0.17) - P.pitch) * k * 0.6;
+      P.yaw += d * k; P.pitch += ((first ? gaze : -0.17) - P.pitch) * k * 0.6;
     }
     const fast = v?.flight ? Math.max(0, Math.min(1, (Math.abs(v.flight.v) - 22) / 46)) * 16 : Math.min(1, Math.hypot(P.vx, P.vz) / 45) * (v ? 14 : 4) + (v?.hull ? v.hull.whip * 5 : 0), want = zoom ? 24 - this.settings.fov : fast;
     if (first && near.k && !zoom) this.lean(dt); else if (this.leant = false, Math.abs(stage.zoom - want) > 0.05) { stage.zoom += (want - stage.zoom) * (1 - Math.exp(-9 * dt)); stage.lens(); }
     if (first && this.act?.pose && !this.act.arms && !this.act.own && !this.act.drives) this.own = this.under(dt) === 'own';
-    this.avatar.ghost(first ? this.act?.own ?? (v && !pack || this.own ? 'own' : 'all') : rig.dist && rig.dist < 0.9 ? 'all' : 'none');
+    this.avatar.ghost(first ? this.act?.own ?? ((v && !pack || this.own) && rig.away < 0.3 /* on the way from here to there nobody sees themselves from outside */ ? 'own' : 'all') : rig.dist && rig.dist < 0.9 ? 'all' : 'none');
     if (v?.flight) {
       if (first) G.pilot.first(dt, rig, stage.camera, v, P); else G.pilot.third(dt, rig, v, P, stage.camera.aspect);
       const m = G.pilot.mark(v, stage.camera); this.hud.dot(!!m, m);
@@ -744,7 +748,17 @@ export class Game {
     if (first) {
       if (v && !pack) {
         // Somebody who sits there has their eyes in front of the neck and goes along when it leans or stands up; from side to side only as much as the view sways.
-        const e = this.rider, d = v.def.eye;
+        const e = this.rider, d = v.def.eye, c = v.model.craft;
+        if (c && this.avatar.root.visible) {
+          const n = this.avatar.joint('neck', this.neck), w = { off: 0.1, gentle: 0.5, full: 1 }[this.settings.sway], k = 1 - Math.exp(-15 * dt), q = 1 - Math.exp(-3.5 * dt);
+          if (this.seat !== v || Math.abs(n[1] - e.h) > 0.5) { e.x = n[0]; e.h = e.y = n[1]; e.m = e.z = n[2]; this.seat = v; }
+          e.h += (n[1] - e.h) * q; e.m += (n[2] - e.m) * q; // where the neck is on average, and what of its moves the view takes along
+          e.x += (n[0] - e.x) * k; e.y += (e.h + (n[1] - e.h) * w - e.y) * k; e.z += (e.m + (n[2] - e.m) * w - e.z) * k;
+          const t = Math.min(1, Math.max(0, (-P.pitch - 0.4) / 0.6)), ahead = c.brow[0] + Math.max(0, 0.13 - c.brow[0]) * t * t * (3 - 2 * t); // looking down one bends the neck
+          this.eye.set(e.x + ahead, e.y + c.brow[1], e.z).applyQuaternion(c.frame.q).add(c.frame.p);
+          rig.first(this.eye.x, this.eye.y, this.eye.z, P.yaw, P.pitch, v.def.kind === 'ground' ? -v.roll * 0.35 : -v.roll * 0.6, dt);
+          return;
+        }
         if (v.def.seat && this.avatar.root.visible) {
           const n = this.avatar.joint('neck', this.neck), k = 1 - Math.exp(-11 * dt), w = { off: 0, gentle: 0.4, full: 1 }[this.settings.sway], near = (a: number, b: number) => Math.max(b - 0.3, Math.min(b + 0.3, a));
           if (this.seat !== v) { e.x = d[0]; e.y = d[1]; e.z = d[2]; e.m = n[2]; this.seat = v; }

@@ -11,7 +11,7 @@ import type { Plan } from './transit';
 
 const { sin, cos, abs, max, min, sqrt, PI } = Math;
 const LAMP = 1, GLOSS = 10, GLOW = 12, WHITE = 0xf5f4ee, RED = 0xd31f36, DARK = 0x2c3135, BLACK = 0x17191b, STEEL = 0xb9bec2, SKY = 0x8fcbe8;
-const FLOOR = 0.87, HIP = { x: 0.5, y: 1.2 }, STICK = { x: 0.88, y: 0.89, l: 0.42 }, LIFT = { x: 0.34, y: 0.96, z: -0.3, l: 0.42 }, MAST = { x: -0.25, y: 3.0 }, TAIL = { x: -5.75, y: 2.35, z: 0.16 };
+const FLOOR = 0.76, HIP = { x: 0.48, y: 1.27 }, STICK = { x: 0.86, y: 0.79, l: 0.56 }, LIFT = { x: 0.34, y: 1.02, z: -0.3, l: 0.42 }, MAST = { x: -0.25, y: 3.0 }, TAIL = { x: -5.75, y: 2.35, z: 0.16 };
 /** The bubble is made of rings across its length. `a` goes from the bottom of a ring over its right side to the top. */
 const MID = 1.58, fat = (x: number) => sqrt(max(0, 1 - ((x - 0.62) / 1.26) ** 2)), egg = (x: number, a: number, k = 1): P => { const c = cos(a), f = fat(x) * k; return [x, MID - c * f * (c > 0 ? 1.02 : 0.95), sin(a) * f * 0.9]; };
 /** Where a ring is as low as `y`. */
@@ -27,10 +27,10 @@ export function heli(): Model {
   S.ball(-0.5, 2.42, 0, 0.66, 0.3, 0.4, 16, WHITE, GLOSS); S.tube([[MAST.x, 2.5, 0], [MAST.x, MAST.y, 0]], [0.09, 0.06], 10, DARK); S.tube([[-1.2, 2.2, 0.2], [-1.55, 2.38, 0.24]], [0.08, 0.075], 10, STEEL, GLOSS);
   for (const s of [0.95, -0.95]) { S.tube([[-1.5, 0.16, s], [-1.4, 0.1, s], [1.3, 0.1, s], [1.62, 0.26, s]], [0.035, 0.04, 0.04, 0.03], 7, DARK); for (const x of [-0.65, 0.7]) S.tube([[x, 0.1, s], [x, 0.5, s * 0.8], [x, 0.78, s * 0.5]], [0.028, 0.03, 0.035], 7, DARK); S.box(0.62, 0.135, s, 0.5, 0.02, 0.13, 0x4b5257); }
   // Under the glass: a belly, a floor, a chair, a post with the instruments, pedals. It flies without its doors.
-  const near = [BACK, 0.45, 0.7, 0.92, DOOR], nose = [DOOR, 1.3, 1.44, 1.56, 1.655]; sheet(S, seq(-1, 1, 12).map((t) => [...near, ...nose.slice(1)].map((x) => egg(x, t * low(x, SILL)))), WHITE, GLOSS); sheet(S, seq(-1, 1, 6).map((t) => [BACK, 0.45, 0.7, 0.92, DOOR, 1.3, 1.42, 1.5].map((x): P => [x, FLOOR, -0.985 * t * sin(low(x, FLOOR)) * fat(x) * 0.9])), 0x4b5257);
+  const near = [BACK, 0.45, 0.7, 0.92, DOOR], nose = [DOOR, 1.3, 1.44, 1.56, 1.655]; sheet(S, seq(-1, 1, 12).map((t) => [...near, ...nose.slice(1)].map((x) => egg(x, t * low(x, SILL)))), WHITE, GLOSS); sheet(S, seq(-1, 1, 6).map((t) => [BACK, 0.45, 0.7, 0.92, DOOR, 1.22, 1.3, 1.34].map((x): P => [x, FLOOR, -0.985 * t * sin(low(x, FLOOR)) * fat(x) * 0.9])), 0x4b5257);
   sheet(S, seq(-1, 1, 12).map((t) => [...near, ...nose.slice(1)].map((x) => egg(x, -t * low(x, SILL), 0.985))), 0x6c757c);
-  S.box(0.44, 0.96, 0, 0.46, 0.18, 0.5, DARK); S.tube([[0.24, 1.06, 0], [0.28, 1.06, 0], [0.64, 1.08, 0], [0.7, 1.06, 0]], [[0.22, 0.03], [0.25, 0.06], [0.25, 0.055], [0.2, 0.03]], 12, 0x7a3b2a); S.tube([[0.29, 1.11, 0], [0.265, 1.4, 0], [0.25, 1.72, 0]], [[0.25, 0.05], [0.25, 0.05], [0.19, 0.035]], 12, 0x7a3b2a);
-  S.box(1.46, 1.02, 0, 0.1, 0.32, 0.14, DARK); S.box(1.43, 1.22, 0, 0.1, 0.2, 0.36, DARK); for (const [y, q] of [[1.27, 0.12], [1.27, 0], [1.27, -0.12], [1.17, 0.06], [1.17, -0.06]]) S.disc(1.378, y, q, 0.043, 12, 0xf5f4ee, 0, -1); S.box(LIFT.x - 0.02, 0.92, LIFT.z, 0.2, 0.1, 0.07, DARK);
+  S.box(0.44, 0.94, 0, 0.44, 0.36, 0.48, DARK); S.tube([[0.24, 1.13, 0], [0.28, 1.13, 0], [0.62, 1.15, 0], [0.68, 1.13, 0]], [[0.22, 0.03], [0.25, 0.06], [0.25, 0.055], [0.2, 0.03]], 12, 0x7a3b2a); S.tube([[0.28, 1.18, 0], [0.26, 1.46, 0], [0.245, 1.78, 0]], [[0.25, 0.05], [0.25, 0.05], [0.19, 0.035]], 12, 0x7a3b2a);
+  S.box(1.46, 1.02, 0, 0.1, 0.32, 0.14, DARK); S.box(1.43, 1.22, 0, 0.1, 0.2, 0.36, DARK); for (const [y, q] of [[1.27, 0.12], [1.27, 0], [1.27, -0.12], [1.17, 0.06], [1.17, -0.06]]) S.disc(1.378, y, q, 0.043, 12, 0xf5f4ee, 0, -1); S.box(LIFT.x - 0.02, 0.96, LIFT.z, 0.2, 0.14, 0.07, DARK);
   S.ball(1.35, 0.76, 0, 0.1, 0.08, 0.1, 8, 0xfff5dc, LAMP); S.ball(-5.98, 3.08, 0, 0.05, 0.05, 0.05, 6, 0xff2020, GLOW); for (const [a, h] of [[1.15, 0x30ff70], [-1.15, 0xff3030]]) { const q = hull(1, a); S.ball(q[0], q[1], q[2], 0.05, 0.035, 0.03, 6, h, GLOW); }
   // The frame that holds the glass: round the back, round the front of the doors, along the sill and over them.
   const hoop = (x: number, w: number, k = 1.004) => { const a = low(x, SILL); S.tube(seq(a, 2 * PI - a, 26).map((q) => egg(x, q, k)), Array(27).fill(w), 6, WHITE, GLOSS); }; hoop(BACK + 0.012, 0.022); hoop(DOOR, 0.016);
@@ -40,7 +40,7 @@ export function heli(): Model {
   const blades = [1, -1].map((s) => { const B = new Shape(); B.box(s * 2.7, 0, 0, 5.1, 0.028, 0.3, 0x2b3034); B.box(s * 5.0, 0.002, 0, 0.5, 0.03, 0.302, 0xf3c10f); return B; }), R = new Shape(); R.cyl(0, 0, -0.06, 0.1, 0.15, 0.11, 10, DARK); R.box(0, 0.02, 0, 0.5, 0.05, 0.16, STEEL); const head = part(m.root, R, MAST.x, MAST.y + 0.05), wing = blades.map((B) => part(head, B, 0, 0.03)), disc = veil(5.24, 0.04, true); disc.position.set(MAST.x, MAST.y + 0.08, 0); m.root.add(disc);
   const T = new Shape(); T.box(0, 0, 0, 1.5, 0.12, 0.02, 0x2b3034); T.box(0, 0, 0, 0.12, 1.5, 0.02, 0x2b3034); T.cylZ(0, 0, 0, 0.05, 0.1, 8, STEEL); const tail = part(m.root, T, TAIL.x, TAIL.y, TAIL.z), blur = veil(0.76, 0.08); blur.position.set(TAIL.x, TAIL.y, TAIL.z); blur.rotation.y = PI / 2; m.root.add(blur);
   // Stick between the knees, lever at the left, pedals.
-  const A = new Shape(); A.tube([[0, 0, 0], [0.03, 0.2, 0], [0, STICK.l - 0.1, 0]], [0.013, 0.012, 0.012], 7, STEEL); A.tube([[0, STICK.l - 0.1, 0], [-0.012, STICK.l + 0.045, 0]], [0.021, 0.025], 9, BLACK); A.ball(-0.01, STICK.l + 0.06, 0, 0.012, 0.01, 0.012, 6, RED); const stick = part(m.root, A, STICK.x, STICK.y), L = new Shape(); L.tube([[0, 0, 0], [LIFT.l - 0.1, 0, 0]], [0.013, 0.013], 7, STEEL); L.tube([[LIFT.l - 0.12, 0, 0], [LIFT.l + 0.04, 0, 0]], [0.022, 0.024], 9, BLACK); const lift = part(m.root, L, LIFT.x, LIFT.y, LIFT.z), pedals = [1, -1].map((s) => { const Q = new Shape(); Q.box(0, 0.05, 0, 0.02, 0.12, 0.09, BLACK); Q.beam([0, 0, 0], [0.12, -0.05, 0], 0.016, STEEL); return part(m.root, Q, 1.2, 0.93, s * 0.16); });
+  const A = new Shape(); A.tube([[0, 0, 0], [0.03, 0.2, 0], [0, STICK.l - 0.1, 0]], [0.013, 0.012, 0.012], 7, STEEL); A.tube([[0, STICK.l - 0.1, 0], [-0.012, STICK.l + 0.045, 0]], [0.021, 0.025], 9, BLACK); A.ball(-0.01, STICK.l + 0.06, 0, 0.012, 0.01, 0.012, 6, RED); const stick = part(m.root, A, STICK.x, STICK.y), L = new Shape(); L.tube([[0, 0, 0], [LIFT.l - 0.1, 0, 0]], [0.013, 0.013], 7, STEEL); L.tube([[LIFT.l - 0.12, 0, 0], [LIFT.l + 0.04, 0, 0]], [0.022, 0.024], 9, BLACK); const lift = part(m.root, L, LIFT.x, LIFT.y, LIFT.z), pedals = [1, -1].map((s) => { const Q = new Shape(); Q.box(0, 0.05, 0, 0.02, 0.12, 0.09, BLACK); Q.beam([0, 0, 0], [0.12, -0.05, 0], 0.016, STEEL); return part(m.root, Q, 1.19, 0.84, s * 0.17); });
   new Heli(m, { head, wing, disc, tail, blur, stick, lift, pedals });
   return m;
 }
@@ -53,7 +53,7 @@ const IN: Plan = {
 };
 
 export class Heli extends Craft {
-  plan = IN; hop = null; half: [number, number] = [1.6, 1.05];
+  plan = IN; gaze = -0.17; hop = null; half: [number, number] = [1.6, 1.05];
   private rev = 0; private sx = 0; private sz = 0; private up = 0; private yaw2 = 0; private readonly lay = new Spring(); private readonly fore = new Spring(); private readonly side = new Spring();
   constructor(m: Model, private o: { head: THREE.Object3D; wing: THREE.Object3D[]; disc: THREE.Object3D; tail: THREE.Object3D; blur: THREE.Object3D; stick: THREE.Object3D; lift: THREE.Object3D; pedals: THREE.Object3D[] }) { super(m); }
   reset(_f: Feel) { for (const s of [this.lay, this.fore, this.side]) s.set(0); }
@@ -64,7 +64,7 @@ export class Heli extends Craft {
     // The blades hang when they rest, and rise when they carry.
     const fast = this.rev > 0.42; o.disc.visible = fast; for (const [i, w] of o.wing.entries()) { w.visible = !fast; w.rotation.z = (i ? 1 : -1) * (0.045 - 0.05 * soft(0, 0.4, this.rev)); } o.head.rotation.y += min(0.9, this.rev * 30 * dt); o.disc.rotation.set(-this.sz * 0.25, o.disc.rotation.y + 1.9 * dt, this.sx * 0.25); o.disc.position.y = MAST.y + 0.08 + 0.05 * this.up;
     o.tail.visible = !fast; o.blur.visible = fast; o.tail.rotation.z += min(1.1, this.rev * 46 * dt); o.blur.rotation.z += 2.7 * dt;
-    o.stick.rotation.set(this.sz, 0, this.sx); o.lift.rotation.z = 0.25 + 0.5 * this.up; o.pedals.forEach((p, i) => { p.position.x = 1.2 + (i ? -1 : 1) * -0.05 * this.yaw2; });
+    o.stick.rotation.set(this.sz, 0, this.sx); o.lift.rotation.z = 0.25 + 0.5 * this.up; o.pedals.forEach((p, i) => { p.position.x = 1.19 + (i ? -1 : 1) * -0.05 * this.yaw2; });
     if (on && this.rev > 0.1) { const R = this.model.root, k = 0.0035 * this.rev * (V.grounded ? 1 : 0.4); R.position.y += k * sin(f.t * 71); R.position.x += k * sin(f.t * 63); }
     this.frame.take(this.model.root);
   }
@@ -75,7 +75,7 @@ export class Heli extends Craft {
     // Right hand on the stick, left hand on the lever at the side, feet on the pedals.
     const l = STICK.l - 0.02, ux = -sin(sx), uy = cos(sx) * cos(sz), uz = sin(sz); s.hand(0, STICK.x + ux * l, STICK.y + uy * l, uz * l).bar(0, ux - 0.08, uy, uz); p.grip[0] = 0.88; if (f.horn < 0.4) p.thumb[0] = 1;
     const a = 0.25 + 0.5 * this.up, e = LIFT.l - 0.04; s.hand(1, LIFT.x + cos(a) * e, LIFT.y + sin(a) * e, LIFT.z).bar(1, cos(a), sin(a), 0); p.grip[1] = 0.88;
-    for (const i of [0, 1] as const) { const z = i ? -1 : 1; s.foot(i, 1.07 + z * -0.05 * this.yaw2, 0.98, z * 0.16, 0.62, 0.05); p.knee[i] = 0.34; }
+    for (const i of [0, 1] as const) { const z = i ? -1 : 1; s.foot(i, 1.06 + z * -0.05 * this.yaw2, 0.885, z * 0.17, 0.6, 0.05); p.knee[i] = 0.3; }
     this.floor = null; this.holds(s, 0.55);
     this.head(f, s, dt, { down: 0.1 + 0.25 * max(0, -this.up + (f.vy < -1 ? 0.3 : 0)) + 0.1 * abs(f.pitch), level: 0.6, reach: 0.9 });
   }

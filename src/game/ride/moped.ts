@@ -54,7 +54,7 @@ const ON: Plan = {
 
 /** A moped with a floor for the feet: one sits upright as on a chair, puts a foot down at the lights and feels the springs. */
 export class Moped extends Cycle {
-  plan = ON; pipe = [-0.84, 0.29, 0.19] as const;
+  plan = ON; gaze = -0.17; pipe = [-0.84, 0.29, 0.19] as const;
   private readonly springs: Sprung; private readonly bob = new Spring(); private readonly fore = new Spring(); private readonly side = new Spring(); private bend = 0;
 
   constructor(m: Model, private o: { body: THREE.Object3D; stand: THREE.Object3D; turns: THREE.Object3D[] }, private lamps: Lamps) { super(m); this.springs = new Sprung(o.body, { dive: 0.0062, lean: 0, hz: 2, firm: 0.42, room: 0.05, cy: 0.35 }); for (const l of this.legs) { l.back = -0.32; l.ahead = 0.3; l.pace = 0.2; } }

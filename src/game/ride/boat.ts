@@ -48,7 +48,7 @@ const IN: Plan = {
 
 /** One hand on the wheel, the other on the throttle. At speed whoever drives stands up and lets the knees take the waves. */
 export class Boat extends Craft {
-  plan = IN; wet = true;
+  plan = IN; gaze = -0.12; wet = true;
   private turn2 = 0; private throw = 0; private stands = 0; private readonly knees = new Spring(); private readonly fore = new Spring(); private readonly side = new Spring(); private hit = 0;
   constructor(m: Model, private o: { helm: THREE.Object3D; lever: THREE.Object3D; motor: THREE.Object3D; flag: THREE.Object3D }) { super(m); }
   reset(_f: Feel) { this.turn2 = this.throw = this.stands = 0; for (const s of [this.knees, this.fore, this.side]) s.set(0); }

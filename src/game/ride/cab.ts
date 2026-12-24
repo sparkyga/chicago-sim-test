@@ -147,7 +147,7 @@ export abstract class Driver extends Craft {
 }
 
 export class Cab extends Driver {
-  plan = IN; hop = null; half: [number, number] = [2.6, 0.95]; pipe = [-2.62, 0.3, 0.52] as const;
+  plan = IN; gaze = -0.1; hop = null; half: [number, number] = [2.6, 0.95]; pipe = [-2.62, 0.3, 0.52] as const;
   private readonly swing = new Spring(); private readonly sway = new Spring();
   constructor(m: Model, private o: { body: THREE.Object3D; doors: Door[]; helm: THREE.Object3D; tree: THREE.Object3D }, lamps: Lamps) {
     super(m, new Hands(WHEEL_AT), new Sprung(o.body, { dive: 0.0052, lean: 0.0068, hz: 1.45, firm: 0.34, room: 0.07, cy: 0.42 }), lamps);

@@ -94,7 +94,7 @@ const IN: Plan = {
 };
 
 export class Bus extends Driver {
-  plan = IN; hop = null; half: [number, number] = [6.1, 1.3]; pipe = [-6.08, 0.5, -0.95] as const;
+  plan = IN; gaze = -0.12; brow = [0.155, 0.195] as const; hop = null; half: [number, number] = [6.1, 1.3]; pipe = [-6.08, 0.5, -0.95] as const;
   private k = 0; private want = 0; private knee = 0; private hit = 0;
   constructor(m: Model, private o: { body: THREE.Object3D; leaves: THREE.Object3D[][]; helm: THREE.Object3D }, lamps: Lamps) { super(m, new Hands(WHEEL_AT, [0.3, PI - 0.3], 1.25, 0.2), new Sprung(o.body, { dive: 0.0042, lean: 0.0085, hz: 1.05, firm: 0.32, room: 0.09, cy: 0.6 }), lamps); }
   doorway(_side: 1 | -1, open: boolean) { const w = open ? 1 : 0; if (w !== this.want) { this.want = w; audio.hiss(2600, 0.6, 0.14, 0.35, 0, 0.02, 'bandpass', 1400); } }

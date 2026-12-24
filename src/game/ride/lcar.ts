@@ -90,7 +90,7 @@ const IN: Plan = {
 
 /** An L car without tracks: there is nothing to steer, so the left hand has the power and the right one the height. */
 export class LCar extends Craft {
-  plan = IN; hop = null; half: [number, number] = [7.6, 1.5];
+  plan = IN; gaze = -0.15; hop = null; half: [number, number] = [7.6, 1.5];
   private p1 = 0; private p2 = 0; private k = 0; private want = 0; private readonly fore = new Spring(); private readonly side = new Spring(); private readonly lay = new Spring();
   constructor(m: Model, private o: { power: THREE.Object3D; lift: THREE.Object3D; door: THREE.Object3D }) { super(m); }
   reset(_f: Feel) { for (const s of [this.fore, this.side, this.lay]) s.set(0); }

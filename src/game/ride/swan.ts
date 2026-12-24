@@ -6,6 +6,7 @@ import { blank, part, type Model } from '../models';
 import type { Drive, Vehicle } from '../vehicles';
 import { ball, Craft } from './craft';
 import { clamp, type Feel, lag, mix, soft, Spring, wrap } from './feel';
+import { plate } from './kit';
 import type { Plan } from './transit';
 
 const { sin, cos, abs, PI } = Math;
@@ -15,7 +16,7 @@ const Z = -0.27, HUB = { x: 0.42, y: 0.62, r: 0.15, z: 0.17 }, HIP = { x: -0.37,
 
 export function swan(): Model {
   const m = blank(), S = new Shape();
-  S.ball(-0.1, 0.28, 0, 1.75, 0.62, 0.92, 22, PLUME, GLOSS, -1, 0.25); S.ball(-1.5, 0.6, 0, 0.42, 0.36, 0.38, 14, PLUME, GLOSS);
+  S.ball(-0.1, 0.28, 0, 1.75, 0.62, 0.92, 22, PLUME, GLOSS, -1, 0.25); S.ball(-1.5, 0.6, 0, 0.42, 0.36, 0.38, 14, PLUME, GLOSS); S.ball(1.08, 0.37, 0, 0.5, 0.2, 0.6, 26, PLUME, GLOSS); plate(S, Array.from({ length: 32 }, (_, i) => { const a = (-i / 32) * 2 * PI; return [-0.1 + 1.71 * cos(a), 0.385, 0.9 * sin(a)]; }), PLUME, GLOSS);
   S.quad([-0.78, 0.4, 0.62], [0.9, 0.4, 0.62], [0.9, 0.4, -0.62], [-0.78, 0.4, -0.62], WOOD); S.box(-0.35, 0.62, 0, 0.5, 0.12, 1.1, RED); S.box(-0.35, 0.5, 0, 0.44, 0.16, 1.04, 0x7a1220); S.tube([[-0.62, 0.66, 0], [-0.66, 0.9, 0], [-0.71, 1.18, 0]], [[0.55, 0.05], [0.56, 0.055], [0.5, 0.04]], 12, RED); S.ball(1.52, 1.02, 0, 0.05, 0.05, 0.05, 6, 0xfff4d8, LAMP);
   S.box(HUB.x, 0.47, 0, 0.14, 0.16, 0.9, WOOD); S.box(LEVER.x, 0.43, 0, 0.16, 0.04, 0.1, STEEL);
   m.root.add(solid(S));
@@ -42,7 +43,7 @@ const F1: [number, number, number] = [0, 0, 0];
 
 /** A bird made of plastic. One leans back, pedals, and it nods with every stroke. */
 export class Swan extends Craft {
-  plan = IN; wet = true;
+  plan = IN; gaze = -0.16; wet = true;
   private q = 0.6; private spin = 0; private push = 0; private hard = 0; private readonly lay = new Spring(); private readonly bow = new Spring(); private readonly sway = new Spring();
   constructor(m: Model, private o: { wings: THREE.Object3D[]; tail: THREE.Object3D; neck: THREE.Object3D; head: THREE.Object3D; cranks: THREE.Object3D[]; pedals: THREE.Object3D[][]; lever: THREE.Object3D }) { super(m); }
   reset(_f: Feel) { this.spin = this.push = this.hard = 0; for (const s of [this.lay, this.bow, this.sway]) s.set(0); }
