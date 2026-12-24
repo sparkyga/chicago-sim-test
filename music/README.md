@@ -114,7 +114,7 @@ They are no part of the game. They tell noise from Beethoven and a good clip fro
 | soundtracks, ambient, classical by people (the middle of each) | 6.8 to 7.2 | 7.3 to 7.5 |
 | the best tenth of them | 7.6 | 8.2 |
 | the first versions of First Light and Late Train | 6.1, 6.9 | 7.1, 7.0 |
-| the 26 that are here now | 7.1 to 7.9 | 7.6 to 8.4 |
+| the 33 that are here now | 7.1 to 7.9 | 7.6 to 8.4 |
 
 Use: a sparse track should reach about 7.0 and a full one 7.4, and no ten seconds before the end should fall more than one below the rest. Compare versions, not tracks: sparse music gets less than full music, and it should still be sparse. When it falls, find the reason in the score.
 
@@ -163,12 +163,20 @@ Known weak spots: a horn alone still sounds a little like an organ, the choir on
 | Home Opener | around opening day | A major, B major at the end, 4, 104 | guitar asks, organ answers |
 | Once a Year | winter holidays | E flat major, 6, 43 in twos | music box, felt piano |
 | Nearly Midnight | winter holidays at night | D flat major, 7, 60 | five church bells, the trailer's electric piano |
+| Where the Lake Was | fog | D flat major, 6, 66 | horn, harp |
+| How Far Off | a thunderstorm | F minor, 5, 60 | piano, cello, violin |
+| Window Fan | a very hot day | B major, 3, 52 | slide guitar |
+| Open Late | a busy street, evening | F sharp major, 4, 91 | electric piano |
+| Other People's Windows | houses in the evening | G major, 4, 72 | piano, violin, guitar, music box |
+| Some Nights, Michigan | the lake on a clear night | D dorian, 7, 72 | piano and its mirror image |
+| Don't Walk | streets after midnight | F major and D dorian, 4, 88 | walking bass, a person who whistles |
 | Four Right Turns | streets at night, after an hour | C lydian and up in minor thirds, 7, 88 | felt piano, forwards and backwards |
 | Side B | the rare record that has to be found | C major, 4 slow, 66 | cello as the singer, violin |
 
 ## What is missing most
 
 The game runs on Chicago's own clock, and people play in the evening. Between four in the afternoon and midnight it is night for 61 % of the time over the year, 86 % in December. So **every third song should fit a clear night**, on foot, among houses, in busy streets, in the park.
-**Houses and busy streets by day** have one song that was written for them, Side Street; after it one hears songs from the lake and the river there. Next the L by day, storm, fog, heat, dusk in a busy street, deep night. Of a place or an hour that has only two songs one gets tired in one evening.
+**Houses and busy streets by day** have one song that was written for them, Side Street; after it one hears songs from the lake and the river there. Next the L by day. Of a place or an hour that has only two songs one gets tired in one evening.
 Songs that name no place or no hour help everywhere. A song for one kind of weather is three times as likely while that weather lasts.
-Four songs now name one thing only that is rarely true. That is right for them, and enough: a song nobody meets is work nobody hears.
+Several songs now wait for something that is rarely true: a storm, fog, a very hot day, the holidays, opening day. That is right for them, and enough: a song nobody meets is work nobody hears.
+All of them together are 74 MB, about 2.2 each. That is where it should stay: a new one takes the place of an old one, or the lead agrees to more.
