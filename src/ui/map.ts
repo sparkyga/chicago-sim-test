@@ -296,7 +296,9 @@ export class MapView {
   }
 
   /** Look at a point and select it. */
-  select(p: Pin, scale = 0.7) { this.sel = p; this.cx = p.x; this.cz = p.z; this.s = Math.max(this.s, scale); this.fitted = true; this.refresh(); this.paint(); }
+  select(p: Pin, scale = 0.7) { this.sel = { ...p, ...this.known(p) }; this.cx = p.x; this.cz = p.z; this.s = Math.max(this.s, scale); this.fitted = true; this.refresh(); this.paint(); }
+  /** What stands at this very spot, so that its card says the same as after a click on it. */
+  private known(p: Pin): { mark?: Mark; quest?: Quest } { const at = (q: { x?: number; z?: number }) => q.x === p.x && q.z === p.z, mark = this.m.marks().flatMap((l) => l.pins?.() ?? []).find((q) => at(q) && q.name === p.label), quest = this.m.quests().find((q) => at(q) && q.name === p.label); return mark ? { mark } : quest ? { quest } : {}; }
   center() { const p = this.m.at(); this.cx = p.x; this.cz = p.z; this.s = Math.max(this.s, 0.5); this.paint(); }
   private way() { if (!this.sel) return; const w = this.m.waypoint(), same = w && Math.hypot(w.x - this.sel.x, w.z - this.sel.z) < 2; this.m.mark(same ? null : this.sel); this.refresh(); this.paint(); }
 

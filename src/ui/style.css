@@ -236,6 +236,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .extra { margin-top: 34px; }
 .leaf .places h4 { margin: 14px 0 4px; }
 .leaf .seg + .places { margin-top: 18px; }
+.chips + .empty { margin-top: 14px; }
 .empty { margin: 0 0 14px; max-width: 58ch; color: #42515b; }
 .gauge { display: block; height: 5px; border-radius: 3px; background: linear-gradient(#4aa5d8 0 0) 0 0 / calc(var(--p, 0) * 100%) 100% no-repeat #17252f1f; }
 .over > .score .gauge { max-width: 340px; margin-top: 9px; }
