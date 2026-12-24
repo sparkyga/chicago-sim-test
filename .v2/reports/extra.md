@@ -29,3 +29,22 @@ Reward: 300 XP, the boater, and a poster in the lobby with a still from one's ow
 `src/landmarks/extra.ts` (quest, who asks what, marquee, poster) and `src/landmarks/extra/`: `moves` (13 falls and poses, keyed), `reel`, `plank`, `house`, `africa`, `lion`, `cast` (costumes and hats), `set`, `studio` (the camera and the film stock), `takes`, `cutter`, `cinema`, `shoot`, `premiere`, `score`, `lot`, `poster`.
 Outside: `Show` in `musicbox/show.ts` takes a `Bill`, `Board.say`, `Audience` can laugh at other seconds and turn around, `Seat.busy` in `shows/kit.ts` (E may do something else first), `Stage.instead`, `Save.film`.
 
+## Tested
+
+- `extra` (16 checks): every scene with a bot that does it right, one that does nothing and one that does something at all times; how early and late one may duck and jump; 200 films from random players, all 45 to 75 s long, with all cards and everything that happened in them, and each plays again exactly as it was shot; damaged and foreign films.
+- `extraday` (25): question, shoot, broken off at 16 moments by E, teleport and from outside, marquee, Dot, premiere, sliding down, bow, leaving in the middle, the goat again, a second film with either answer, an old save, a film that this version cannot show.
+- `extra` and `extrabow` are in the list of `meet-shows`.
+- Browser `extra` (11): shaders, tones of the picture, the buttons of an iPhone both ways up, the film on the screen, no errors. `shows` 12, `shows-walls` 5, `wardrobe` 4 pass: the goat film is untouched.
+- All headless suites once, in two parts, before the last merge. `benches`, `bugs`, `green`, `hawk`, `music`, `pages`, `plane`, `stations`, `stones`, `traffic` and `visit` failed, and fail the same way on the common branch without this one (921c8989). `tennis` failed once and passed three times when repeated.
+- Cost: 0.15 to 0.25 ms a picture for the actors; the stage has up to 39,000 triangles and 52 draw calls with shadows, and while one shoots the city is not drawn at all.
+
+## Wrong or approximate (for `LOG.md`)
+
+- **Nobody has heard it.** Piano, drum, crank and the lion were written from numbers. That needs a pair of ears first.
+- Not tried on a real phone or with a real controller, only on emulated ones. The film needs render targets with half floats; every browser with WebGL 2 on phones has them as far as I know.
+- Whoever changes the timing of `plank`, `house` or `africa` must raise `VERSION`.
+- The film shows nothing of the street, the weather apart from snow, or the hour.
+- The mouths of the figures always smile a little. A straight face would be funnier, but the figure has only this one.
+- The set is 35 to 52 draw calls, more than the 20 of the brief, because every hat, plank and actor is a thing of its own.
+- In the lobby the poster covers the first of the four.
+- The studio at Byron and Western and the lion hunt of 1909 are from the brief; I did not look them up again.
