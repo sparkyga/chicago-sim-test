@@ -10,9 +10,9 @@ import { flat, pitched, walls, type XZ } from './roofs';
  *  the park. Outlines and years from the map, fronts house by house after photos. The heights the laser found are those of the stands, so the eaves are set by hand. */
 const B = M.BRICK, CUT = M.CONCRETE, G = M.GLASS, SILVER = 0xb4babc, GREEN = 0x23493a;
 
-interface Stand { /** Corners on the map, the front edge first. */ q: XZ[]; /** Height of the roof under it. */ y: number; lift?: number; rise?: number; tread?: number; seat: number; steel?: number; backs?: boolean; /** Middle of each stair, 0 to 1 along the front. */ stairs?: number[]; front?: boolean }
+export interface Stand { /** Corners on the map, the front edge first. */ q: XZ[]; /** Height of the roof under it. */ y: number; lift?: number; rise?: number; tread?: number; seat: number; steel?: number; backs?: boolean; /** Middle of each stair, 0 to 1 along the front. */ stairs?: number[]; front?: boolean }
 /** Rows of seats on a steel frame: open underneath, stairs with yellow edges, rails at the sides and the back. */
-function stand(p: Place, o: Stand) {
+export function stand(p: Place, o: Stand) {
   const { y, lift = 0.2, rise = 0.4, tread = 0.8, seat, steel = SILVER, backs = false, stairs = [0.5], front = false } = o, S = p.frame().draw, [a, b, c, d] = mine(p, o.q), W = Math.hypot(b[0] - a[0], b[1] - a[1]), D = Math.hypot(d[0] - a[0], d[1] - a[1]), n = Math.max(3, Math.round(D / tread)), dim = (v: number, f: number) => [16, 8, 0].reduce((s, e) => s | (Math.min(255, Math.round(((v >> e) & 255) * f)) << e), 0), mix = (u: XZ, v: XZ, f: number): XZ => [u[0] + (v[0] - u[0]) * f, u[1] + (v[1] - u[1]) * f];
   const P = (f: number, g: number, h: number): [number, number, number] => { const [x, z] = mix(mix(a, b, f), mix(d, c, f), g); return [x, y + h, z]; }, at = (g: number) => lift + Math.max(0, Math.min(n - 1, Math.floor(g * n - 1e-6))) * rise, s = 0.55 / W, cuts = [0, ...[...stairs].sort((u, v) => u - v).flatMap((f) => [Math.max(0, f - s), Math.min(1, f + s)]), 1];
   for (let r = 0; r < n; r++) {

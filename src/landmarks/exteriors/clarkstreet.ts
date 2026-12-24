@@ -2,6 +2,7 @@ import { M } from '../../game/art';
 import { canopy, cornice, each, globe, mine, shellTop, volume, win } from './facade';
 import { awning, blade, box, glow, label, lamplight, SERIF, write, type Draw, type Kit } from './kit';
 import { fascia } from './lakeview';
+import { stand } from './rooftops';
 import type { XZ } from './roofs';
 
 /** Clark Street and the corner behind the bleachers: the concert hall, the bars, the pub with the relief over its door. */
@@ -31,7 +32,7 @@ export function metro(k: Kit) {
     for (const e of [-1.05, 0, 1.05]) win(D, 0.2, 13.35, z + e, 0.86, 2, { cols: 2, rows: 4, trim: light, sill: false, frame: iron, lit: e === 0 && z > 0 }); D.box(0.28, 13.2, z, 0.2, 0.26, 3.4, light, 0, 'k');
   }
   for (const z of [6.05, 2.02, -2.02, -6.05]) { D.box(0.32, 8.3, z, 0.26, 6.6, 0.56, deep, CUT, 'k'); D.box(0.38, 11.7, z, 0.36, 0.34, 0.74, light, 0, 'k'); D.disc(0.5, 10.55, z, 0.36, 12, light); D.ball(0.46, 10.55, z, 0.12, 0.24, 0.2, 8, deep); D.box(0.34, 14.3, z, 0.3, 2.2, 0.42, deep, CUT, 'k'); D.cyl(0.42, z, H + 0.1, H + 1.3, 0.22, 0.1, 6, light); D.ball(0.42, H + 1.42, z, 0.17, 0.22, 0.17, 7, deep); }
-  p.board(12.2, 0.46, (c, w, h) => { box(c, 0, 0, w, h, '#c79a5e'); write(c, 'NORTH SIDE    AUDITORIUM    BUILDING', w / 2, h / 2, w * 0.9, h * 0.66, '#f3e6c6', { font: SERIF, weight: 700 }); }, 0.215, 11.99, 0, { px: 100 });
+  ['NORTH SIDE', 'AUDITORIUM', 'BUILDING'].forEach((t, i) => p.board(3.1, 0.46, (c, w, h) => { box(c, 0, 0, w, h, '#c79a5e'); write(c, t, w / 2, h / 2, w * 0.94, h * 0.72, '#f3e6c6', { font: SERIF, weight: 700 }); }, 0.215, 11.99, 4.04 - i * 4.04, { px: 100 })); // one word between two pilasters each
   cornice(D, 0.2, 12.25, 0, 12.6, 0.8, 0.6, light, { step: 0.55, ends: 0.05 });
   // Outer fields: three storeys of windows, small gables on the second, iron balconies on the top one, a shell above.
   for (const s of [1, -1]) {
@@ -95,9 +96,14 @@ export function murphys(k: Kit) {
   const n = k.at(-347.4, -3215.05, Math.PI / 2, y), E = n.draw; E.box(0.16, 4.35, 2.3, 0.3, 2.3, 1.9, 0x2d6a55); E.ball(0.32, 5.6, 2.3, 0.1, 0.3, 0.3, 12, 0xf1ede0);
   n.board(1.7, 1.85, (c, w, h) => { glow(c, 0, 0, w, h, '#f6f1e0'); ['THE GAME', 'IS ACROSS', 'THE STREET', 'BEER IS HERE'].forEach((t, i) => write(c, t, w / 2, h * (0.15 + i * 0.235), w * 0.86, h * 0.15, '#22201c', { weight: 700 })); }, 0.325, 4.2, 2.3, { px: 130 });
   // Waveland side: long windows with their own awnings, and the beer garden behind a rail.
-  for (let i = 0; i < 3; i++) { const z = -1.6 - i * 3.1; win(E, 0, 1.2, z, 2.2, 1.6, { cols: 3, rows: 1, trim: stone, frame: 0x1f3328, lit: i !== 1 }); canopy(n, 0, z, 2.7, 2.85, 0.75, 1.05, awn, 0.22, 0x76a38c); }
-  for (let i = 0; i < 12; i++) { const z = 4 - i * 1.15; E.tube([[0.12, 6.35, z], [0.14, 6.15, z - 0.57], [0.12, 6.35, z - 1.15]], [0.015, 0.015, 0.015], 4, 0x2b2b2b); E.ball(0.14, 6.1, z - 0.57, 0.06, 0.08, 0.06, 6, 0xffe2a6, M.LAMP); }
-  for (const z of [4, -1, -6, -10]) globe(E, 0.3, 6.1, z, 0.35, 0.14, 0x2b2f31);
+  for (const [i, z] of [-2, 5.4, 8.8].entries()) { win(E, 0, 1.2, z, 2.2, 1.6, { cols: 3, rows: 1, trim: stone, frame: 0x1f3328, lit: i !== 1 }); canopy(n, 0, z, 2.7, 2.85, 0.75, 1.05, awn, 0.22, 0x76a38c); }
+  for (let i = 0; i < 13; i++) { const z = 11 - i * 1.15; E.tube([[0.12, 6.35, z], [0.14, 6.15, z - 0.57], [0.12, 6.35, z - 1.15]], [0.015, 0.015, 0.015], 4, 0x2b2b2b); E.ball(0.14, 6.1, z - 0.57, 0.06, 0.08, 0.06, 6, 0xffe2a6, M.LAMP); }
+  for (const z of [-4, 1, 6, 11]) globe(E, 0.3, 6.1, z, 0.35, 0.14, 0x2b2f31);
+  // On the roof of the back house: benches toward the field, and behind them a brick gable with a ball that wears glasses.
+  { const T = 10.8; stand(p, { q: [[-335.4, -3214.5], [-335.3, -3201.9], [-329.2, -3202], [-329.3, -3214.6]], y: T, seat: 0xb9bfc0, stairs: [0.1, 0.9], lift: 0.25, front: true });
+    const r = k.at(-326.8, -3208.2, Math.PI, y), F = r.draw, w = 5.2, e = 2.7, top = 6.4, brown = 0x6b3530, W = (x: number, h: number, z: number) => [x, T + h, z]; 
+    r.block([[-9.6, -w], [0, -w], [0, w], [-9.6, w]], T, T + e); r.slopes([0, 0], [-9.6, 0], w, T + e, T + top); F.quad(W(0, 0, w), W(0, 0, -w), W(0, e, -w), W(0, e, w), brown, B); F.quad(W(0, e, w), W(0, e, -w), W(0, top, 0), W(0, top, 0), brown, B); for (const s of [1, -1]) { F.quad(W(0, 0, s * w), W(-9.6, 0, s * w), W(-9.6, e, s * w), W(0, e, s * w), brown, B); F.quad(W(0.6, e - 0.5, s * (w + 0.7)), W(-9.8, e - 0.5, s * (w + 0.7)), W(-9.8, top + 0.12, 0), W(0.6, top + 0.12, 0), 0x3f4f47, M.SHINGLE); F.beam(W(0.6, e - 0.5, s * (w + 0.7)), W(0.6, top + 0.12, 0), 0.24, 0x8a8a80); } F.quad(W(-9.6, 0, w), W(-9.6, 0, -w), W(-9.6, e, -w), W(-9.6, e, w), brown, B); F.quad(W(-9.6, e, w), W(-9.6, e, -w), W(-9.6, top, 0), W(-9.6, top, 0), brown, B);
+    for (const z of [3, 0, -3]) win(F, 0, T + 0.2, z, 1.9, 2, { cols: 2, rows: 1, frame: 0x1f3328, sill: false, lit: z === 0 }); r.board(2.7, 2.7, (c, q, h) => { c.clearRect(0, 0, q, h); c.fillStyle = '#f3efe2'; c.beginPath(); c.arc(q / 2, h / 2, q / 2 - 2, 0, 7); c.fill(); c.strokeStyle = '#b3372c'; c.lineWidth = q * 0.014; for (const s of [1, -1]) { c.beginPath(); c.arc(q / 2 + s * q * 0.72, h / 2, q * 0.42, 0, 7); c.stroke(); } c.strokeStyle = '#191a1c'; c.lineWidth = q * 0.045; for (const s of [1, -1]) { c.beginPath(); c.roundRect(q / 2 + s * q * 0.17 - q * 0.135, h * 0.36, q * 0.27, h * 0.22, q * 0.06); c.stroke(); } c.beginPath(); c.moveTo(q * 0.465, h * 0.44); c.lineTo(q * 0.535, h * 0.44); c.moveTo(q * 0.2, h * 0.44); c.lineTo(q * 0.05, h * 0.4); c.moveTo(q * 0.8, h * 0.44); c.lineTo(q * 0.95, h * 0.4); c.stroke(); }, 0.06, T + 3.9, 0, { cut: true, px: 70 }); }
 }
 
 /** A bar's ground floor over the mapped one: dark woodwork, windows with light behind, a name board, a blade, sometimes an awning. */

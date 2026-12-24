@@ -32,7 +32,7 @@ export function centerOnHalsted(k: Kit) {
   }
   { const [u, , v] = p.local(14, 0, -3222.4); p.frame(u, 0, v, Math.PI / 2); curtain(D, 0.06, 0.3, 3.9, -11, 6, 9, 1, { seed: 2, lit: 0.85, glass: 0x55666d }); D.box(0.25, 4.3, -2.6, 0.7, 0.3, 17.6, slab, 0, 'k'); p.frame(); }
   // The old front: golden terra cotta, green arched windows upstairs, a shaped parapet, green awnings over the shops.
-  const old = R(-16, -3176, -3150.4), gold = 0xd9b56f, pale = 0xe9d3a0, green = 0x4f7a5c; volume(p, old, -0.6, 8.6, gold, B);
+  const old = R(-16, -3176, -3150.4), gold = 0xcbb081, pale = 0xe0cfa6, green = 0x4f7a5c; volume(p, old, -0.6, 8.6, gold, B);
   wall(-3163.2); {
     const L = 25.4, n = 5; D.box(0.1, 8.7, 0, 0.44, 0.28, L, pale, CUT, 'k'); D.box(0.14, 4.35, 0, 0.36, 0.34, L, pale, CUT, 'k'); D.box(0.08, 0.3, 0, 0.2, 0.9, L, 0x8d8069, CUT, 'kb');
     for (let i = 0; i <= n; i++) { const z = -L / 2 + (L * i) / n, e = i === 0 ? 0.35 : i === n ? -0.35 : 0; D.box(0.16, 4.4, z + e, 0.34, 8.8, 0.7, pale, ST, 'kb'); D.box(0.2, 9.35, z + e, 0.5, 1.1, 0.8, pale, CUT, 'b'); D.ball(0.2, 10.1, z + e, 0.24, 0.32, 0.24, 8, gold); D.disc(0.35, 7.9, z + e, 0.24, 10, gold); }
