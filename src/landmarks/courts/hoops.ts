@@ -232,6 +232,7 @@ export class Hoops {
   enter(y: Yard) {
     const { g } = this, P = g.player;
     this.yard = y;
+    g.garage.makeRoom((x, z) => this.off(y, x, z) + 1.2); // what stands on the paving, not the bike beside it
     this.dress(y.group.x, y.group.z);
     g.stage.scene.add(this.arms!.mesh);
     this.reach = 0; this.tally.t = this.word.t = this.mark.t = 9; this.calm = 0; this.eager = false; this.move = null; this.ball = null; this.forget(); this.hand = 1; this.cross = 0;

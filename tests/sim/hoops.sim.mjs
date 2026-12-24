@@ -105,7 +105,7 @@ t.ok(g.games.best('hoops') === 48, 'and the old best still stands');
   const med = (a) => [...a].sort((x, y) => x - y)[a.length >> 1], N = 20, points = [30, 60, 144].map((f) => med(Array.from({ length: N }, () => { K.play(); play(() => K.crates.phase === 'card', { dt: 1 / f, sd: 0.05 }); return K.crates.points; }))); H.leave();
   t.ok(max(...points) - min(...points) <= 3, `five crates at 30, 60 and 144 frames a second: ${points.join(', ')} points`);
   // The finger comes down and lifts at the same moments, whenever the game looks. What is left is half a frame.
-  const fly = (f) => { const d = 1 / f; Math.random = dice(77); H.enter(Y); H.give(Y.balls[0], 0); at(C.hoops[0], 5); for (let i = 0; i < f; i++) quick(d); for (let n = 0; n < f * 1.2 && H.state !== 'loose'; n++) { input.set('Space', n * d < 0.72); quick(d); } const v = H.shots.at(-1).late; H.leave(); return v * 1000; }, v = [30, 60, 90, 144].map(fly);
+  const fly = (f) => { const d = 1 / f; Math.random = dice(77); H.enter(Y); H.give(Y.balls[0], 0); at(C.hoops[0], 5); for (let i = 0; i < f; i++) quick(d); for (let n = 0; n < f * 1.2 && H.state !== 'loose'; n++) { input.set('Space', n * d < 0.72); quick(d); } const v = H.shots.filter((q) => !q.by).at(-1).late; H.leave(); return v * 1000; }, v = [30, 60, 90, 144].map(fly);
   t.ok(max(...v) - min(...v) < 17, `the same press is as late at 30, 60, 90 and 144 frames: ${v.map((q) => q.toFixed(0)).join(', ')} ms`);
   Math.random = dice(3);
 }
