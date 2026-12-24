@@ -27,7 +27,7 @@ for (const [i, want] of [[0, { l: 24, star0: 60, star1: 60, star2: 40, star3: 40
 // ---------------------------------------------------------------- everywhere, at any speed
 {
   const inside = (at, x, y) => { let c = false; for (let i = 0, j = at.length - 1; i < at.length; j = i++) if ((at[i][1] > y) !== (at[j][1] > y) && x < ((at[j][0] - at[i][0]) * (y - at[i][1])) / (at[j][1] - at[i][1]) + at[i][0]) c = !c; return c; };
-  const P = spots(13), rnd = dice(3), stray = [], stuck = [], nan = []; let still = 0, n = 0;
+  const P = spots(12), rnd = dice(3), stray = [], stuck = [], nan = []; let still = 0, n = 0;
   for (const [x, y] of P) {
     const f = new Field(++n), b = ball(), a = rnd() * 6.283, v = rnd() * 7.4; Object.assign(b, { at: 'play', x: x / 1000, y: y / 1000, vx: Math.cos(a) * v, vy: Math.sin(a) * v, wz: (rnd() - 0.5) * 400 }); f.balls.push(b); f.set('gate', rnd() < 0.5); for (let i = 0; i < 4; i++) f.set(`star${i}`, rnd() < 0.5);
     f.heard = (w) => { if (w === 'still') { still++; f.shove(rnd() < 0.5 ? 0.8 : -0.8, 0.9); } if (w === 'lost') stray.push(`lost from ${x}, ${y}`); }; const flips = n % 2; let hold = 0;

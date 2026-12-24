@@ -14,8 +14,8 @@ import { IN, RIG, SAL, STAND } from './plan';
 import { BALLS, INNINGS, type Note, Round } from './rules';
 import * as sound from './sounds';
 
-/** Points for bronze, silver, gold and the dark medal. From whole games by made-up players, see tests/sim/pinball.sim.mjs. */
-export const MEDALS: [number, number, number] = [20000, 60000, 150000], TOP = 300000;
+/** Points for bronze, silver, gold and the dark medal. From whole games by made-up players, 150 each: a beginner has bronze in every second game, somebody with a few evenings behind them silver in every third, a good one gold in one of fourteen. */
+export const MEDALS: [number, number, number] = [20000, 60000, 150000], TOP = 250000;
 export const points = (n: number) => `${n.toLocaleString('en-US')} points`;
 const LEAVE = key('KeyE', 'E', 'Leave'), AGAIN = key('Space', 'Space', 'Again'), FLIPS = [key('KeyA', 'A', 'Left flipper'), key('KeyD', 'D', 'Right flipper')], HALVES = ['KeyA', 'KeyD'] as const;
 /** Every key for each of the two buttons. */
@@ -61,7 +61,7 @@ export class Play {
   /** E, a teleport, starting over: everything is as before. */
   private end() {
     const { g } = this, d = this.den; if (!this.act) return; this.act = null; this.round = null; this.den = null;
-    document.body.classList.remove('pinball'); sound.roll.stop(); card(g).close(); this.box.classList.remove('on'); g.stage.lens(); g.rig.cut();
+    document.body.classList.remove('pinball'); g.world.root.visible = true; sound.roll.stop(); card(g).close(); this.box.classList.remove('on'); g.stage.lens(); g.rig.cut();
     if (d) { d.machine.over = 0; d.machine.onDrum = () => {}; POWER.value = LAMP.value = 1; d.lamp(1, 0); d.crew.look(false); }
     this.onLeave();
   }
@@ -123,7 +123,7 @@ export class Play {
     this.raiding(dt, r, D);
     const b = r.field.balls.find((q) => q.at !== 'gone'); sound.roll.set(r.phase === 'raid' ? [] : r.field.balls);
     if (b) { const q = this.ballAt.set(b.y, b.z, b.x - 0.255); D.machine.table.localToWorld(q); }
-    act!.keys = over ? [AGAIN, LEAVE] : [key('Space', 'Space', r.field.balls.some((q) => q.at === 'rest') ? 'Plunger' : 'Nudge'), ...FLIPS, LEAVE];
+    act!.keys = over ? [AGAIN, LEAVE] : r.phase === 'raid' ? [LEAVE] : [key('Space', 'Space', r.field.balls.some((q) => q.at === 'rest') ? 'Plunger' : 'Nudge'), ...FLIPS, LEAVE];
     act!.note = over ? 'Game over' : r.phase === 'raid' ? 'You are here for a haircut' : `Ball ${r.ball} of ${BALLS}`;
   }
   /** For those who sit around: 1 it gets good, 2 very good. */
@@ -152,7 +152,7 @@ export class Play {
     const [x, y, z] = B.world(RIG.x + f.x, f.y, RIG.z); this.eye.set(x, y, z); this.turn.setFromEuler(this.flat.set(f.pitch, B.yaw(1, 0), 0)); let fov = f.fov, seen = false;
     if (r && r.phase === 'raid') { const long = r.raid, a = long < 6 ? 0.75 : 1.0, b = long - (long < 6 ? 1.05 : 1.6); if (this.raidT > a && this.raidT < b) { // from the corner behind the table: the board, those around it, and the curtain
       const k = (this.raidT - a) / (b - a), [ex, ey, ez] = B.world(IN.x1 - 0.22 - 0.1 * k, 2.02, 5.75 - 0.25 * k), [lx, ly, lz] = B.world(12.0, 0.98, 2.75); cam.position.set(ex, ey, ez); cam.up.set(0, 1, 0); cam.lookAt(lx, ly, lz); this.lens(cam, tall ? 74 : 52); return true; } else seen = this.raidT < a; }
-    from.t = Math.min(1, from.t + dt / 0.55); const k = ease(0, 1, from.t); void seen;
+    from.t = Math.min(1, from.t + dt / 0.55); const k = ease(0, 1, from.t); void seen; if (k >= 1) g.world.root.visible = false; // the city behind the walls need not be drawn
     if (k < 1) { cam.position.lerpVectors(from.p, this.eye, k); cam.quaternion.slerpQuaternions(from.q, this.turn, k); fov = mix(from.fov, fov, k); } else { cam.position.copy(this.eye); cam.quaternion.copy(this.turn); }
     this.lens(cam, fov);
     return 'all';

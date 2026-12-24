@@ -4,7 +4,7 @@ import type { Note, Round } from './rules';
 
 /** What one hears of the machine: steel on wood, three chimes, a knocker, reels, coils. All of it is made here; `level` is how near one stands. */
 let level = 1;
-const L = (v: number) => v * level;
+const L = (v: number) => 2.2 * v * level;
 
 /** The ball while it rolls: noise from the wood that gets brighter with its speed, and the rattle of the wires on the L. Two loops of its own on the desk. */
 class Roll {
@@ -27,8 +27,8 @@ class Roll {
     for (const b of balls) { const s = Math.hypot(b.vx, b.vy); if (b.at === 'play' && b.z <= 0.001) v = Math.max(v, s); else if (b.at === 'track') w = Math.max(w, s); }
     if (!this.wood && (v + w < 0.02 || !this.make())) return;
     const t = audio.desk!.c.currentTime;
-    this.wood!.gain.setTargetAtTime(L(0.5) * Math.min(1, v / 1.6) ** 1.1, t, 0.02); this.low.frequency.setTargetAtTime(170 + 330 * Math.min(2.6, v), t, 0.03);
-    this.wire.gain.setTargetAtTime(L(0.55) * Math.min(1, w / 0.8), t, 0.02); this.beat.frequency.setTargetAtTime(6 + 26 * w, t, 0.03);
+    this.wood!.gain.setTargetAtTime(level * 0.055 * Math.min(1, v / 1.6) ** 1.1, t, 0.02); this.low.frequency.setTargetAtTime(170 + 330 * Math.min(2.6, v), t, 0.03);
+    this.wire.gain.setTargetAtTime(level * 0.24 * Math.min(1, w / 0.8), t, 0.02); this.beat.frequency.setTargetAtTime(6 + 26 * w, t, 0.03);
   }
   stop() { const w = this.wood; if (!w) return; this.wood = null; const t = audio.desk!.c.currentTime; for (const g of [w, this.wire]) g.gain.setTargetAtTime(0, t, 0.04); for (const s of this.all) s.stop(t + 0.4); this.all = []; }
 }
@@ -81,7 +81,7 @@ export const whistle = (v = 1) => { for (const [at, s] of [[0, 0.32], [0.42, 0.7
 /** A wooden lid as wide as a table. */
 export const lid = (v = 1) => { audio.tone(92, 0.55 * v, 0.2, 'sine', 0, 0.002, 48); audio.hiss(420, 0.7, 0.8 * v, 0.09, 0, 0.002, 'lowpass'); audio.hiss(1500, 1, 0.14 * v, 0.03, 0.012, 0.001); audio.tone(120, 0.18 * v, 0.1, 'sine', 0.11, 0.002, 70); };
 export const swing = (v = 1) => { audio.tone(150, 0.05 * v, 0.55, 'sawtooth', 0, 0.12, 230, [420, 3]); audio.hiss(300, 0.8, 0.18 * v, 0.5, 0, 0.2, 'lowpass'); };
-export const rap = (v = 1) => { for (const at of [0, 0.19, 0.5]) { audio.tone(168, 0.3 * v, 0.06, 'sine', at, 0.001, 110); audio.hiss(760, 0.9, 0.35 * v, 0.03, at, 0.001, 'lowpass'); } };
+export const rap = (v = 1) => { for (const at of [0, 0.19, 0.5]) { audio.tone(168, 0.13 * v, 0.06, 'sine', at, 0.001, 110); audio.hiss(760, 0.9, 0.2 * v, 0.03, at, 0.001, 'lowpass'); } };
 export const slot = (v = 1) => { audio.hiss(2100, 1.5, 0.12 * v, 0.11, 0, 0.03, 'bandpass', 1300); audio.hiss(900, 1, 0.2 * v, 0.025, 0.12, 0.001); };
 export const bolts = (v = 1) => { for (const at of [0, 0.3, 0.52]) { audio.hiss(1700, 1.6, 0.16 * v, 0.07, at, 0.02); audio.tone(240, 0.12 * v, 0.05, 'triangle', at + 0.08, 0.001, 160); } };
 /** The motor of the pole needs oil. */
