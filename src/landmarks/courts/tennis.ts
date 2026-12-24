@@ -166,9 +166,9 @@ export class Tennis {
       mate: { body: this.player(group.id + 3, kind), own, host: local ? host : null, local, who: own, lent: false, x: hx, z: hz, yaw: spot.yaw(1) + 0.9, vx: 0, vz: 0, home, spot, waved: false, has: !tennis, next: 0, idle: 0.5 },
       count: { mine: n[KIT - 1], mate: n[MATE + 1], pairs: n[n.length - 1] }, dealt: { x: 1e9, z: 0, taken: null, pairs: -1 },
     };
-    own.drive = y.mate.body.drive;
+    own.bones = y.mate.body.bones;
     if (local) local.then ??= () => { this.later = { l: local, t: 2.6 }; };
-    for (const p of pairs) p.who.forEach((w, i) => { w.drive = p.bodies[i].drive; w.hidden = true; });
+    for (const p of pairs) p.who.forEach((w, i) => { w.bones = p.bodies[i].bones; w.hidden = true; });
     cast.mesh.userData.court = y; cast.mesh.userData.tennis = this; // for the tests
     this.yards.push(y);
     return y;
@@ -242,7 +242,7 @@ export class Tennis {
   private start(y: Yard, court: Court, mode: 'hit' | 'points', lesson = 0) {
     const { g } = this, P = g.player, [u] = court.local(P.x, P.z), end = u > 0 ? -1 : 1, f = new Frame(court, end, g), K = this.kind(court, y.kind, y.place), r = (this.rally = new Rally(Math.random, mode, K)), m = y.mate, C = g.stage.camera;
     this.yard = y; this.frame = f; this.lesson = lesson; this.down = '';
-    this.borrow(y); y.cast.hide(MATE + 1);
+    this.borrow(y); y.mate.who.keen = true; y.cast.hide(MATE + 1);
     [r.near.x, r.near.z] = f.local(P.x, P.z);
     [r.far.x, r.far.z] = f.local(m.x, m.z);
     // Whoever plays with him jogs over from the side when he was farther off, and around the post when he is on this side of the net.
@@ -282,9 +282,9 @@ export class Tennis {
     if (m.lent || !m.local || !this.regular(y)) return;
     const q = this.g.locals.lend(m.local);
     if (!q) return;
-    m.who = q; m.lent = true; m.x = q.x; m.z = q.z; m.yaw = q.yaw; q.drive = m.body.drive;
+    m.who = q; m.lent = true; m.x = q.x; m.z = q.z; m.yaw = q.yaw; q.bones = m.body.bones; q.keen = true;
   }
-  private release(y: Yard) { const m = y.mate; if (!m.lent) return; m.lent = false; m.who.drive = null; if (m.local) this.g.locals.back(m.local); m.who = m.own; }
+  private release(y: Yard) { const m = y.mate; if (!m.lent) return; m.lent = false; m.who.bones = null; m.who.keen = false; if (m.local) this.g.locals.back(m.local); m.who = m.own; }
 
   // ------------------------------------------------------------------------- end --
   /** Everything back as it was: the racket on its post, the picture, the feet on the ground. */
@@ -297,7 +297,7 @@ export class Tennis {
     if (r.mode === 'points' && !r.done && r.pts[0] < r.pts[1] && this.row(y)) this.setRow(y, 0);
     [m.x, m.z] = f.world(r.far.x, r.far.z);
     if (!m.lent) { m.spot = c; m.home = this.home(c, f.end); } // by the net again, on his side
-    this.yard = this.frame = null; this.old = []; this.down = ''; m.body.feel(''); m.has = true; m.next = 0; m.idle = 3;
+    this.yard = this.frame = null; this.old = []; this.down = ''; m.body.feel(''); m.has = true; m.next = 0; m.idle = 3; m.own.keen = false;
     for (let i = 0; i < KIT; i++) y.cast.hide(i);
     y.signs.hideAll();
     marks.over(null); strings.room(0); card(g).close();
@@ -536,7 +536,7 @@ export class Tennis {
     const f = this.frame, y = this.yard, A = this.g.avatar, a = this.me;
     if (!f || !y) return;
     A.root.position.set(a.x, a.y, a.z); A.root.rotation.set(0, a.yaw + PI / 2, 0);
-    A.update(dt, 'ride', 0, { motion: { motion: a.motion, t: 0, grip: a.grip } });
+    A.update(dt, 'ride', 0, { motion: { motion: a.motion, t: 0 } });
     this.balls(y, f, this.rally);
   }
 
@@ -658,7 +658,7 @@ export class Tennis {
     const { g } = this, m = y.mate, P = g.player, host = this.regular(y);
     if (dt <= 0) return;
     // The regular is moved by the locals while he only stands there: he talks and turns to people. After a game he walks back first.
-    if (host && !m.lent) { const q = g.locals.figure(m.local!)!; if (m.who !== q) { m.who = q; q.drive = m.body.drive; } m.x = q.x; m.z = q.z; m.yaw = q.yaw; m.vx = m.vz = 0; m.home = [m.local!.x, q.y, m.local!.z]; if (q.mode === 'wave') m.body.feel('wave'); } else if (!m.lent && m.who !== m.own) { m.who = m.own; }
+    if (host && !m.lent) { const q = g.locals.figure(m.local!)!; if (m.who !== q) { m.who = q; q.bones = m.body.bones; } m.x = q.x; m.z = q.z; m.yaw = q.yaw; m.vx = m.vz = 0; m.home = [m.local!.x, q.y, m.local!.z]; if (q.mode === 'wave') m.body.feel('wave'); } else if (!m.lent && m.who !== m.own) { m.who = m.own; }
     const w = m.who, dx = m.home[0] - m.x, dz = m.home[2] - m.z, d = hypot(dx, dz), away = hypot(P.x - m.x, P.z - m.z), close = away < 7 && abs(P.y - w.y) < 3;
     if (close && !m.waved && !g.act && away > 2.5 && !m.body.manners.busy) { m.waved = true; m.body.feel('wave'); } else if (away > 25) m.waved = false;
     if (host && !m.lent) this.stroll(m, w.y, dt); else {

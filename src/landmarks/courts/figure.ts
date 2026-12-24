@@ -70,11 +70,11 @@ export class Athlete {
 
   constructor(readonly seed = 1) { this.mover = new Mover(seed); this.own = (seed * 0.618) % 1; this.mover.onstep = (_f, force, x, z) => this.onstep?.(x, z, force, 0); }
 
-  /** For whoever draws it: hips and turns of the body as they are now, and how far the hands are closed. */
-  readonly motion: Motion = { length: 1, loop: true, sample: (_t, b) => { b.hips.set(this.body.hips); b.q.set(this.body.q); } };
+  /** How far the hands are closed. */
   readonly grip: [number, number] = [0.92, 0.3];
-  /** For `Person.drive`. */
-  readonly drive = (b: Body) => { b.copy(this.body); this.grip[1] = this.left; return this.grip; };
+  /** For whoever draws it, as the player or as somebody else: the body as it is now. */
+  readonly motion: Motion = { length: 1, loop: true, grips: this.grip, sample: (_t, b) => { b.hips.set(this.body.hips); b.q.set(this.body.q); } };
+  readonly bones = { body: this.body, grip: this.grip };
 
   /** Start again where the player is, after a jump. */
   reset() { this.fresh = true; }
