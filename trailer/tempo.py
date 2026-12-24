@@ -63,7 +63,7 @@ HITS = [
     (69.0, 3, "straight up: drums stop, everything lifts off"),
     (72.0, 1, "somebody to talk to"), (75.0, 1, "a question"), (77.0, 1, "the wheel of gestures"),
     (78.5, 1, "wave"), (79.0, 1, "and back"),
-    (80.0, 1, "dogs"), (81.5, 2, "pigeons: a run upwards"), (83.0, 1, "lions"), (84.5, 1, "the pond"),
+    (80.5, 2, "pigeons: a run upwards"), (81.5, 1, "a lion, low; at 82.2 it roars and the music makes room"), (83.0, 1, "a giraffe"), (84.5, 1, "flamingos"),
     (86.0, 0, "the pitch: nothing but a heart"),
     (88.0, 3, "THE BAT"),
     (90.0, 2, "over the wall"), (93.0, 2, "into the glove"),

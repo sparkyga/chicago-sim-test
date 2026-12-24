@@ -132,11 +132,12 @@ const MORE = {
   '206-dive': [...whoosh(0.15, 0.9, 0.7, 900, 400), ...p(1.1, 'splash', 1.6), ...hiss(1.11, 0, 180, 0.7, 0.5, 0.5, 0, 0.01, 'lowpass')], '207-swim': SHOTS['207-swim'],
   '208-ladder': [...p(0.05, 'splash', 0.5), ...hiss(0.35, -0.1, 2600, 0.6, 0.1, 0.9, 0, 0.05), ...every(0.9, 1.5, 0.13, (t) => tone(t, 0.1, rnd(900, 1500), 0.03, 0.04, 'sine', 0, 0.003, 1900))],
   '302-pin': SHOTS['302-pin'], '303-route': SHOTS['303-route'], '306-skip': whoosh(0.5, 1.4, 0.9, 260, 2600), '506-pigeons': wings(0.5, 1.45, 1.1), '808-journal': SHOTS['808-journal'], '1001-look': SHOTS['1001-look'],
-  '412-jetski': p(0.4, 'splash', 0.7), '413-swan': SHOTS['413-swan'].filter((e) => e[1] !== 'loop'), '705-swans': SHOTS['705-swans'].filter((e) => e[1] !== 'loop'), '707-pylons': whoosh(1.2, 0.6, 1, 900, 250, 0.4),
+  '412-jetski': p(0.4, 'splash', 0.7), '413-swan': SHOTS['413-swan'].filter((e) => e[1] !== 'loop'), '705-swans': SHOTS['705-swans'].filter((e) => e[1] !== 'loop'), '706-towers': [...whoosh(0.5, 0.5, 1, 800, 300, 0.4), ...whoosh(1.9, 0.6, 0.7, 700, 300, -0.6)], '707-pylons': whoosh(1.2, 0.6, 1, 900, 250, 0.4),
   '611-fish': every(1.25, 1.9, 0.13, (t) => hiss(t, 0, 1500, 0.7, 0.16, 0.07)), // it does not like to be held
   '804-band': [...bird(0.2, 0.8, 0.6), ...[0.55, 0.7, 1.05].flatMap((t) => clack(t, 1.6, -0.2)), ...hiss(0.9, 0.2, 800, 0.8, 0.05, 0.3, 0, 0.1)], // valves, a breath: they wait
   '201-sand': [...wave(0.2, 1, -0.2), ...wave(1.8, 0.8, 0.2)], '205-chair': [...p(0.05, 'step-wood', 0.8), ...p(0.28, 'step-wood', 0.8), ...thud(0.5, 0.5)], '301-corner': [...p(1.35, 'click', 1.6), ...whoosh(1.4, 0.4, 0.5, 400, 1600)],
   '402-bike': every(0.45, 1.5, 0.06, (t) => clack(t, 0.7)), '410-hover': p(0.45, 'splash', 0.7), '415-lcar': [...p(0.05, 'train-horn', 0.6), ...whoosh(0, 0.5, 0.9, 1200, 300)],
+  '505-dogs': [...tone(0.38, 0, 88, 0.4, 0.75, 'sawtooth', 0, 0.32, 56), ...tone(0.4, 0, 133, 0.16, 0.6, 'sawtooth', 0, 0.3, 82), ...hiss(0.38, 0, 260, 0.6, 0.5, 0.7, 0, 0.32, 'bandpass', 150)], // a lion, whatever the shot is called
   '507-lions': [...hiss(0.75, 0.1, 3000, 0.7, 0.1, 0.3, 0, 0.08), ...hiss(1.15, 0.1, 2600, 0.7, 0.08, 0.25, 0, 0.06)], // a giraffe and the leaves
   '601-bat': [...whoosh(1.7, 0.3, 0.3, 500, 900), ...p(2.12, 'cheer', 1)], '603-glove': p(1.1, 'cheer', 0.5),
   '802-stars': p(0.5, 'click', 1.6), '803-projector': SHOTS['803-projector'], '809-secret': SHOTS['809-secret'], '901-summer': [...bird(0.4, 1, 0.5), ...bird(1.3, 1, -0.5, 3800)], '902-rain': [...p(0.1, 'step-water', 0.8), ...p(0.8, 'step-water', 0.8)],

@@ -82,10 +82,10 @@ Small and warm, call and answer. Cuts sit well every 1.5 s.
 | 1:17.0 | 77 | 2310 | 38.3 | 1 | the wheel of gestures |
 | 1:18.5 | 78.5 | 2355 | 39.2 | 1 | wave |
 | 1:19.0 | 79 | 2370 | 39.3 | 1 | and back |
-| 1:20.0 | 80 | 2400 | 40.1 | 1 | dogs |
-| 1:21.5 | 81.5 | 2445 | 40.4 | 2 | pigeons: a run upwards |
-| 1:23.0 | 83 | 2490 | 41.3 | 1 | lions |
-| 1:24.5 | 84.5 | 2535 | 42.2 | 1 | the pond |
+| 1:20.5 | 80.5 | 2415 | 40.2 | 2 | pigeons: a run upwards |
+| 1:21.5 | 81.5 | 2445 | 40.4 | 1 | a lion, low; at 82.2 it roars and the music makes room |
+| 1:23.0 | 83 | 2490 | 41.3 | 1 | a giraffe |
+| 1:24.5 | 84.5 | 2535 | 42.2 | 1 | flamingos |
 
 ## Games: 1:26.0 to 1:58.0, bars 43 to 59
 

@@ -218,7 +218,7 @@ run.arp(16, 17.25, "0 - 2 - 1 - 3 -", .25, 4, 62, 80, v=.4).arp(18.25, 19, "0 1 
 run.arp(28, 29, "0 1 2 3 1 2 3 0+ 2 3 0+ 1+ 3 0+ 1+ 2+", .25, 4, 60, 77, v=(.5, .85))  # the bar of points fills
 run.arp(60, 61.25, "0 2 1 3 2 1", .25, 4, 60, 77, v=.6).arp(63.5, 66, "0 2 1 3 2 1", .25, 4, 60, 79, v=(.6, .75)).arp(82, 83, "0 1 2 3 2 1", .25, 4, 62, 84, v=(.45, .85))
 harp = t.part("harp", level=-4, hall=-7, room=-14)
-S(harp, 10.5, "g4:.125 b4 d5 e5 g5 b5 d6 e6 g6:2", v=(.35, .6)), S(harp, 81.5, "eb4:.125 f4 g4 bb4 c5 d5 eb5 f5 g5 bb5 c6 d6 eb6 g6 bb6:1.25", v=(.45, .75))
+S(harp, 10.5, "g4:.125 b4 d5 e5 g5 b5 d6 e6 g6:2", v=(.35, .6)), S(harp, 80.5, "eb4:.125 f4 g4 bb4 c5 d5 eb5 f5 g5 bb5 c6 d6 eb6 g6 bb6:1.25", v=(.45, .75))
 harp.arp(34.5, 36, "0 1 2 3 0+ 1+", .5, 4, 56, 74, v=.5).arp(80, 82, "0 2 1 3 0+ 2 1+ 3", .25, 4, 62, 79, v=.36)
 S(harp, 168.5, "g3:.25 d4 f#4 a4 b4 d5 f#5 a5 b5 d6 f#6:1", v=(.5, .3))
 bell = t.part("bell", "celesta", level=-5, hall=-5, echo=-12)
@@ -231,14 +231,14 @@ S(vio, 69, "g5:1 c6:2 f6:2 eb6:.9", v=(.65, .85, .6)), S(vio, 168.5, "f#6:3.9", 
 hn = t.part("horn", level=-1, far=.6, hall=-3, pan=.15)
 S(hn, 11, "g3:3 c4:3", v=.55), S(hn, 69, "c4:3 ab3:3", v=.55), S(hn, 160, "c4:3 d4:1", v=.5), S(hn, 162, "f4:2 g4 a4 b4", v=(.6, .85))
 cel = t.part("cello", level=-2, mute=.5, hall=-5, pan=-.2)
-S(cel, 158, "-:.5 d4 g4:.75 bb3:1.25! f4:1 c4:2.5 a3:1.5", v=.7), S(cel, 75, "d4:.5 f4 bb3:1 g3:1.5", v=.62), S(cel, 83, "eb3:1 g3:.5 f3:1.5", v=.55)
+S(cel, 158, "-:.5 d4 g4:.75 bb3:1.25! f4:1 c4:2.5 a3:1.5", v=.7), S(cel, 75, "d4:.5 f4 bb3:1 g3:1.5", v=.62), S(cel, 81.5, "eb3:1 g3:.5 f3:1.5", v=.6)
 WAY = "a3:3 c4:1 f4:3 e4:1 d4:3 c4:1 f3:2 g3:1.8"
 HOME = "f#3:3 a3:1 d4:2"
 for one, more in ((hn, .02), (cel, 0)):  # the breath of the one and the edge of the other
     S(one, 48, WAY, v=.5 + more), S(one, 110, "d4:3 c4:1 b3:3 d4:1 c4:2 b3:1.8", v=.64 + more), S(one, 170.5, HOME, v=.6 + more), S(one, 176, "b3:1 d4:2 e4:2 a3:6", v=(.8 + more, .9, .5))
 cl = t.part("clarinet", level=0, hall=-9, room=-10, pan=.1)
 S(cl, 72, "-:.5 a4 d5:.75 f4:1.25 c5:1.5", v=.6)  # what one says; the cello has the question at 75
-S(cl, 80, "bb4:.25 c5 g4:.5 bb4:.25 c5 eb5:.75", v=.6), S(cl, 66, "e4:.5 a4:.55 c4:.9", v=.62), S(cl, 126, "b4:.5 e5:.55 g4:.9", v=.62)  # the swans, twice
+S(cl, 83, "bb4:.25 c5 g4:.5 bb4:.25 c5 eb5:.75", v=.6), S(cl, 66, "e4:.5 a4:.55 c4:.9", v=.62), S(cl, 126, "b4:.5 e5:.55 g4:.9", v=.62)  # the swans, twice
 gt = t.part("nylon", level=-1, room=-10, hall=-12, pan=-.25)
 S(gt, 78.5, "bb4:.5 d5:.5 g4:.5 bb4:1", v=.66), S(gt, 77, "f4:.5 bb4 d5", v=.5), gt.arp(41.5, 42.5, "0 2 1 3 2 1", .5, 4, 55, 74, v=.42), gt.arp(77, 80, "0 2 1 3 2 1 3 2", .5, 4, 55, 72, v=(.5, .6))
 
