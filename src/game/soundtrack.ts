@@ -11,7 +11,7 @@ const PLAYING = /hoops|tennis|batting|bags|stones|golf|milking|swing|locks|targe
 /** Seconds the music steps back for these sounds. */
 const LOUD: Record<string, number> = { fanfare: 2.4, level: 1.6, found: 1.2, organ: 1.8, cheer: 2.6, thunder: 2.5 };
 /** Vehicles one can hardly hear a song beside: a boat at full speed is at -29 LUFS. */
-const LOUDLY = new Set(['engine', 'jet', 'rotor', 'hover', 'hum']);
+const LOUDLY = new Set(['engine', 'jet', 'rotor', 'hover', 'hum', 'prop']);
 const HOUR = 3600000, one = (v: number) => Math.max(0, Math.min(1, v));
 
 /** Hours as the light has them. Neighbours overlap. */
