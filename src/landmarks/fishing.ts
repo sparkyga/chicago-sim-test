@@ -331,6 +331,7 @@ class Fishing {
   private clean() {
     if (!this.angler) return;
     const { g } = this;
+    if (this.derby && !this.derby.over) g.games.keep('fishderby', this.derby.inches);
     this.angler = null;
     this.pay();
     this.drop();

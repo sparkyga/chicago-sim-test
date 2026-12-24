@@ -151,7 +151,7 @@ export function range(g: Game, kit: Kit) {
       pose: (dt) => { g.avatar.root.visible = true; const [fx, fz] = sw.stance(x, z, P.yaw), s = sw.shot; sw.body(dt, fx, FLOOR, fz, P.yaw, tee, s ? [PI / 2 + turnTo(P.yaw, yawTo(x, z, s.x, s.z)), -clamp(Math.atan2(s.y - tee[1] - 1.4, hypot(s.x - x, s.z - z)), -0.2, 0.6)] : [PI / 2, 0], phase === 'told' && yards >= 250 ? 'yes' : 'swing'); },
     };
     sw.take(4); next();
-    kit.start(a, () => { T.end(); card(g).close(); P.pitch = 0; });
+    kit.start(a, () => { T.end(); card(g).close(); P.pitch = 0; g.games.keep('drive', longest); });
   }
   /** The ball picker is a large, slow target. */
   function bump(q: Shot) {

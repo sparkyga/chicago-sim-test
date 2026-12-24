@@ -38,6 +38,9 @@ export class Games {
   /** Medal for the best result: 0 none, 1 bronze, 2 silver, 3 gold, 4 the dark one. */
   medal(id: string, value = this.best(id)) { const p = this.list.find((q) => q.id === id); return value === undefined || !p?.medals ? 0 : [...p.medals, ...(p.top === undefined ? [] : [p.top])].filter((m) => (p.low ? value <= m : value >= m)).length; }
 
+  /** A round that somebody walks out of, or that a teleport ends: what was reached so far still counts if it is the best. Nothing for a round that `result` has already seen. */
+  keep(id: string, value: number) { if (value > (this.best(id) ?? 0)) this.result(id, value); }
+
   /** Call once at the end of a round. XP for the very first round, for each medal once, and for a new best, a few times a day at most.
    *  Returns true for a new best. */
   result(id: string, value: number): boolean {
