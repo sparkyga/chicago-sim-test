@@ -150,11 +150,11 @@ export class Kit extends Builder {
   /** Posts and four rails, or two rails with plates between them. Level or sloped; the barrier follows the slope. `last` is false when another piece follows on. */
   railing(ax: number, ay: number, az: number, bx: number, by: number, bz: number, h = 1.07, step = 1.9, last = true) {
     const l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / step)), D = this.draw, { panel } = this.look, p = (f: number, y: number) => [ax + (bx - ax) * f, ay + (by - ay) * f + y, az + (bz - az) * f];
-    for (let i = 0; i < n + (last ? 1 : 0); i++) D.beam(p(i / n, 0), p(i / n, h), 0.05, this.bars);
+    for (let i = 0; i < n + (last ? 1 : 0); i++) { const [x, y, z] = p(i / n, h / 2); D.box(x, y, z, 0.05, h, 0.05, this.bars, 0, 'tb'); }
     D.beam(p(0, h), p(1, h), 0.06, this.bars);
     if (this.panels && h > 1 && Math.abs(by - ay) < 0.05 && l > 0.6) this.sieve(p, l, h);
     else this.fine(() => {
-      for (const y of panel ? [0.14] : [0.16, 0.46, 0.76]) D.beam(p(0, y), p(1, y), panel ? 0.045 : 0.028, this.bars);
+      for (const y of panel ? [0.14] : [0.16, 0.46, 0.76]) { const t = panel ? 0.022 : 0.014; D.quad(p(0, y - t), p(1, y - t), p(1, y + t), p(0, y + t), this.bars, 0, true); } // flat strips: a beam would cost three times as much and look the same
       if (panel) for (let i = 0; i < n * 2; i++) { const a = (i + (i % 2 ? 0.05 : 0.1)) / (n * 2), b = (i + (i % 2 ? 0.9 : 0.95)) / (n * 2); D.quad(p(a, 0.2), p(b, 0.2), p(b, 0.95), p(a, 0.95), panel, M.TILE, true); } // two pierced plates between posts
     });
     const k = Math.abs(by - ay) < 0.05 ? 1 : Math.max(1, Math.ceil(Math.abs(by - ay) / 0.5));
