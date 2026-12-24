@@ -7,7 +7,7 @@ const N = 24;
 const TAIL = 1.6;
 
 /** Where the ghost has just been, as a ribbon of light on the water or on the ground: the line it takes, and how far ahead it is. */
-export class Trail {
+export class Ribbon {
   readonly mesh: THREE.Mesh;
   private p = new Float32Array(N * 6); private P = new THREE.BufferAttribute(this.p, 3); private x = new Float32Array(N); private y = new Float32Array(N); private z = new Float32Array(N);
   private u: { uCol: { value: THREE.Color }; uA: { value: number }; uNight: { value: number }; uSwA: { value: THREE.Vector4 }; uSwB: { value: THREE.Vector4 }; uSwT: { value: number } };
