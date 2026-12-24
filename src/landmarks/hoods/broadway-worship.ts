@@ -107,3 +107,36 @@ export function peter(k: Kit) {
   const h = k.wall(392.1, -2215.33, 379.15, -2215.12, 5), E = h.draw; E.box(0.12, 2.2, -1.2, 0.36, 5, 3.6, lt, CUT, 'kb'); ogive(E, 0.31, 0.3, -1.2, 2.2, 3.5, 0xc9bfa8, 0x1f3a30); E.box(0.38, 1.3, -1.2, 0.08, 2.1, 1.9, 0x54301f, M.BOARDS, 'kb'); E.box(0.43, 1.3, -1.2, 0.05, 2.1, 0.05, 0x24140c); h.board(2.6, 0.42, label("ST. PETER'S PARISH HOUSE", '#4a4234', '#b8ad96', { pad: 0.1 }), 0.32, 4.4, -1.2, { px: 60 });
   h.board(1.2, 1.5, (c, W, Hh) => { box(c, 0, 0, W, Hh, '#26356b'); box(c, W * 0.06, Hh * 0.05, W * 0.88, Hh * 0.9, '#f4f1e8'); write(c, "ST. PETER'S", W / 2, Hh * 0.24, W * 0.76, Hh * 0.14, '#26356b', { weight: 700 }); write(c, 'EPISCOPAL', W / 2, Hh * 0.42, W * 0.76, Hh * 0.12, '#26356b'); write(c, 'CHURCH', W / 2, Hh * 0.57, W * 0.76, Hh * 0.12, '#26356b'); write(c, 'ALL ARE WELCOME', W / 2, Hh * 0.8, W * 0.76, Hh * 0.09, '#a8201c'); }, 0.12, 2.2, 3.6, { px: 64 }); E.box(0.05, 2.2, 3.6, 0.1, 1.6, 1.3, 0x26356b);
 }
+
+/** The former Wellington Avenue church of 1911, now a Jewish community center, after two drawings of its new owners: a broad brick gable with stepped shoulders, a deep arch with five lancets, two porches, a long tiled roof. */
+export function wellington(k: Kit) {
+  const p = k.wall(433.8, -1820.9, 415.3, -1820.4), D = p.draw, br = 0x8a6357, dk = 0x6e4c44, lt = 0xc3b7a0, G = 0.3, tile = 0x6a4438;
+  const half: XZ[] = [[9.25, 7.9], [8.1, 7.9], [8.1, 9.1], [6.9, 9.1], [6.9, 10.4], [5.6, 10.4], [5.6, 12.1], [4.2, 12.1], [4.2, 11.7], [0, 12.9]];
+  const face = (a: XZ, b: XZ) => { // a on the reader's left
+    if (a[0] - b[0] < 0.01) return; D.quad([G, -0.6, a[0]], [G, -0.6, b[0]], [G, b[1], b[0]], [G, a[1], a[0]], br, B); D.quad([-0.35, 7, b[0]], [-0.35, 7, a[0]], [-0.35, a[1], a[0]], [-0.35, b[1], b[0]], br, B);
+    const m = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2; if (Math.abs(a[1] - b[1]) < 0.01) D.box(0, y + 0.1, m, 0.85, 0.24, a[0] - b[0] + 0.12, lt, CUT);
+    else { D.quad([0.42, a[1] - 0.1, a[0]], [0.42, b[1] - 0.1, b[0]], [0.42, b[1] + 0.2, b[0]], [0.42, a[1] + 0.2, a[0]], lt, CUT); D.quad([0.42, a[1] + 0.2, a[0]], [0.42, b[1] + 0.2, b[0]], [-0.42, b[1] + 0.2, b[0]], [-0.42, a[1] + 0.2, a[0]], lt, CUT); }
+  };
+  const all: XZ[] = [...half, ...half.slice(0, -1).reverse().map(([z, y]): XZ => [-z, y])]; for (let i = 0; i + 1 < all.length; i++) face(all[i], all[i + 1]);
+  for (const s of [1, -1]) for (const [z, y0, y1] of [[8.1, 7.9, 9.1], [6.9, 9.1, 10.4], [5.6, 10.4, 12.1]]) { const a = [G, y0, s * z], b = [-0.35, y0, s * z], c = [-0.35, y1, s * z], d = [G, y1, s * z]; if (s > 0) D.quad(a, b, c, d, br, B); else D.quad(b, a, d, c, br, B); }
+  for (const s of [1, -1]) { const a = [G, -0.6, s * 9.25], b = [-0.35, -0.6, s * 9.25], c = [-0.35, 7.9, s * 9.25], d = [G, 7.9, s * 9.25]; if (s > 0) D.quad(a, b, c, d, br, B); else D.quad(b, a, d, c, br, B); }
+  p.bump(-0.35, 0.4, -9.25, 9.25, -0.5, 7.9);
+  // The big arch: rings of darker brick, coloured glass in five lancets above a row of five windows.
+  const r = 3.05, sp = 6.35, N = 10, arc = (e: number, i: number, x: number) => { const a = (Math.PI * i) / N; return [x, sp + Math.sin(a) * (r + e), Math.cos(a) * (r + e)]; };
+  for (const [e0, e1, x, c] of [[0.35, 0.75, 0.5, br], [0, 0.35, 0.42, dk]]) { for (let i = 0; i < N; i++) { D.quad(arc(e0, i, x), arc(e1, i, x), arc(e1, i + 1, x), arc(e0, i + 1, x), c, B); D.quad(arc(e1, i, x), arc(e1, i, G), arc(e1, i + 1, G), arc(e1, i + 1, x), c, B); } for (const s of [1, -1]) D.box(x - 0.06, (2.95 + sp) / 2, s * (r + (e0 + e1) / 2), 0.12, sp - 2.95, e1 - e0, c, B, 'kb'); }
+  for (let i = 0; i < N; i++) D.quad([0.33, sp, 0], [0.33, sp, 0], arc(0, i + 1, 0.33), arc(0, i, 0.33), dk, B); D.quad([0.33, 2.95, r], [0.33, 2.95, -r], [0.33, sp, -r], [0.33, sp, r], dk, B);
+  for (let i = -2; i <= 2; i++) { const z = i * 1.16, h = [3.45, 3.0, 2.05][Math.abs(i)]; plainArch(D, 0.36, 5.3, z, 0.78, h, br, { glass: [0x7d3b55, 0x35537d, 0x8a5a34][Math.abs(i)] }); win(D, 0.36, 3.2, z, 0.82, 1.65, { cols: 1, rows: 1, frame: 0x3a2b26, trim: br, sill: false, glass: 0x6a4256 }); }
+  D.box(0.44, 2.82, 0, 0.5, 0.26, 7.8, lt, CUT, 'k'); for (let i = -2; i <= 2; i++) win(D, G, 0.35, i * 1.35, 0.95, 1.2, { cols: 1, rows: 1, trim: lt });
+  p.board(6.4, 0.95, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'CHABAD EAST LAKEVIEW', w / 2, h * 0.27, w * 0.98, h * 0.42, '#e9dfc8', { weight: 700 }); write(c, 'COMMUNITY CENTER', w / 2, h * 0.74, w * 0.74, h * 0.38, '#e9dfc8', { weight: 700 }); }, G + 0.03, 2.16, 0, { px: 60, cut: true });
+  // Stone lines on the shoulders and tall slots of pale brick in the piers.
+  for (const s of [1, -1]) { D.box(G + 0.05, 6.5, s * 6.75, 0.14, 0.2, 5, lt, CUT, 'k'); for (const [z, y, h] of [[4.9, 8.2, 3], [6.25, 7.4, 2.1], [7.5, 6.9, 1.4]]) { D.box(G + 0.03, y + h / 2, s * z, 0.08, h, 0.42, 0xb58a6c, B, 'k'); D.box(G + 0.06, y - 0.08, s * z, 0.16, 0.16, 0.62, lt, CUT, 'k'); } }
+  // Porches: the main one on the right, a lower one on the left.
+  for (const [z, w, d, e, t, dw, f] of [[-6.35, 3.5, 1.3, 4.1, 5.05, 1.9, 0.9], [7.1, 2.5, 0.8, 3.3, 4.05, 1.25, 0.6]] as const) {
+    const x = G + d, a = z + w / 2, b = z - w / 2; D.box(G + d / 2, e / 2 - 0.3, z, d, e + 0.6, w, br, B, 'kb'); D.quad([x, e, a], [x, e, b], [x, t, z], [x, t, z], br, B); D.quad([x + 0.12, e, a + 0.15], [x + 0.12, t + 0.12, z], [G, t + 0.12, z], [G, e, a + 0.15], lt, CUT); D.quad([x + 0.12, t + 0.12, z], [x + 0.12, e, b - 0.15], [G, e, b - 0.15], [G, t + 0.12, z], lt, CUT);
+    for (const [u, v] of [[a + 0.15, z], [z, b - 0.15]]) { const y0 = u === z ? t + 0.12 : e, y1 = v === z ? t + 0.12 : e; D.quad([x + 0.12, y0 - 0.24, u], [x + 0.12, y1 - 0.24, v], [x + 0.12, y1, v], [x + 0.12, y0, u], lt, CUT); }
+    plainArch(D, x, f, z, dw, e - f - 0.35, dk, { glass: 0xe0b878, t: 0.38 }); D.box(x + 0.07, f + (e - f - 0.35 - dw / 2) / 2, z, 0.08, e - f - 0.35 - dw / 2, dw, 0x5a3b26, M.BOARDS, 'kb'); D.box(x + 0.13, f + 1, z, 0.04, 2, 0.05, 0x24170f);
+    p.block([[0, a], [0, b], [x, b], [x, a]], -0.4, e); p.floor(x, z - dw / 2 - 0.35, x + 0.9, z + dw / 2 + 0.35, f, 0xb5ada0, CUT, f + 0.4); p.stairs(x + 0.9 + f * 1.6, 0, z, x + 0.85, f, z, dw + 0.7, 0xb5ada0, CUT);
+  }
+  // The long roof over the nave and its gable at the back.
+  const L = -26, e = 7.6, h = 12, w = 8.6; for (const s of [1, -1]) { const a = [-0.3, e, s * w], b = [L, e, s * w], c = [L, h, 0], d = [-0.3, h, 0]; if (s > 0) D.quad(a, b, c, d, tile, M.TILE); else D.quad(b, a, d, c, tile, M.TILE); } D.quad([L, e, -w], [L, e, w], [L, h, 0], [L, h, 0], br, B); D.box(L / 2, h + 0.05, 0, -L, 0.2, 0.35, dk);
+}
