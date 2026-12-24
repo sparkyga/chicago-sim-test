@@ -25,7 +25,7 @@ export class Binder<D extends Desk> {
 
   /** Open a section, or the one the player is busy with, or the last one. */
   open(id?: string) {
-    const l = this.src.list, s = (id ? l.find((q) => q.id === id || this.src.parts(q.id).some((p) => p.id === id)) : l.find((q) => q.now?.()) ?? l.find((q) => q.id === this.at)) ?? l[0];
+    const l = this.src.list, s = (id ? l.find((q) => q.id === id || this.src.parts(q.id).some((p) => p.id === id)) : l.find((q) => this.src.asks(q, 'now', false)) ?? l.find((q) => q.id === this.at)) ?? l[0];
     if (!s) return;
     this.at = s.id;
     this.names();

@@ -4,7 +4,7 @@ import type { Game } from '../../../game/game';
 import { U } from '../../../render/materials';
 import type { Mode, People, Person } from '../../../render/people';
 import { BLOCKS } from '../outfield';
-import { HOME, type P2, type Tier } from '../plan';
+import { HOME, OX, OZ, type P2, type Tier } from '../plan';
 import { anySeat } from '../seats';
 import { visitor } from './team';
 
@@ -104,6 +104,7 @@ export class Crowd {
     let d = 1e9;
     for (const f of this.fans) d = Math.min(d, Math.hypot(f.p.x - P.x, f.p.z - P.z));
     audio.loop('crowd', n ? 0.035 * Math.min(1, n / 24) * Math.max(0.35, 1 - d / 90) : 0, 0.9);
+    if (n > 5 && P.x > OX - 50 && P.x < OX + 99 && P.z > OZ - 96 && P.z < OZ + 64) audio.own(); // a ballpark has its organ: no other music in here while there are people
     if ((this.organ -= dt) <= 0 && !ball) { this.organ = (playing ? 26 : 70) + Math.random() * 40; if (n > 5) this.play(playing ? 0.5 : 0.3); }
   }
 
@@ -111,7 +112,6 @@ export class Crowd {
   play(level: number) {
     const P = PHRASES[this.tune++ % PHRASES.length];
     let t = 0;
-    this.g.music.deck.duck?.(3);
     for (const [f, l] of P) { if (f) { audio.tone(f, 0.05 * level, l * 0.92, 'square', t, 0.012); audio.tone(f * 2, 0.035 * level, l * 0.9, 'sine', t, 0.012); audio.tone(f / 2, 0.05 * level, l * 0.95, 'triangle', t, 0.015); } t += l; }
   }
 }

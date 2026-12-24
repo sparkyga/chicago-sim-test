@@ -46,5 +46,7 @@ New field `hint` and `g.quests.hint(id)`: call it when the player has come close
 
 ## Tested
 
-`npx tsc --noEmit` clean. `tests/sim/run.mjs pages`: 11 of 11 on the merged state (order, replacing, parts, all sections and blocks on a new and a used save, a setting with listener, hints, steps).
-`tests/browser/{ui,animals,fishing-gear}.cjs` are changed to the sections but NOT RUN YET, and the new pages have NOT BEEN LOOKED AT: my picture runs waited about ten minutes for a browser and never got one. That is the first thing to do in the next session.
+Every page and block looked at with pretend modules at 1920x1080, 1280x720, 390x844 and 844x390 with a notch, twice, by two sessions. `npx tsc --noEmit` clean, `tests/sim/run.mjs pages` 12 of 12.
+In the browser, on the merged state: `ui` 25/25, `start` 15/15, `phone` 47/47, `pad` 9/9, `fit` 23/23, `animals` 12/12, `fishing-gear` 14/14, `tennis` 20/20, `lawn` 12/12.
+`desk.show(x, z, label)` with the place and the name of a mark or a quest opens the full card of it, with its own button.
+A section whose `build`, `count`, `when` or `now` throws is logged and leaves the others alone. On narrow pages `side` moves below the text by itself.
