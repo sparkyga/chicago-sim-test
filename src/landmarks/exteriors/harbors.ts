@@ -99,8 +99,8 @@ export function afloat(g: Game) {
 }
 
 /** What makes a dock a dock: the hinged bridge from the wall, cleats, posts with a light and a tap. */
-export const docks = (list: Dock[]) => (k: Kit) => {
-  const W = k.g.world, S = k.S, cls = (x: number, z: number) => { k.look(x, z); return W.classAt(x, z); }, steel = 0x9aa3a6, cleats: THREE.Matrix4[] = [], m = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), at = new THREE.Vector3();
+export const docks = (list: Dock[]) => (kit: Kit) => {
+  const k = kit, W = k.g.world, S = k.S, cls = (x: number, z: number) => { k.look(x, z); return W.classAt(x, z); }, steel = 0x9aa3a6, cleats: THREE.Matrix4[] = [], ladders: THREE.Matrix4[] = [], m = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), at = new THREE.Vector3();
   S.at(-k.x, -k.y, -k.z, 0);
   for (const [ax, az, bx, bz] of list) {
     const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, p = (t: number, w = 0): [number, number] => [ax + ux * t - uz * w, az + uz * t + ux * w];
@@ -120,10 +120,19 @@ export const docks = (list: Dock[]) => (k: Kit) => {
       const [x0, z0] = p(t0 + 0.3, s * e), [x1, z1] = p(t1, s * e), N = 4;
       for (let i = 0; i < N; i++) { const a = i / N, b = (i + 1) / N, X = x0 + (x1 - x0) * a, Z = z0 + (z1 - z0) * a, U = x0 + (x1 - x0) * b, V = z0 + (z1 - z0) * b, ya = Y(t0 + (t1 - t0) * a), yb = Y(t0 + (t1 - t0) * b); k.solids.segs.push({ ax: X, az: Z, bx: U, bz: V, y0: yb - 0.2, y1: ya + 1, minX: Math.min(X, U), maxX: Math.max(X, U), minZ: Math.min(Z, V), maxZ: Math.max(Z, V) }); }
     }
+    /** Half the width of the dock on one side, or 0 where a finger starts. */
+    const wide = (t: number, s: number) => { let w = 0.4; for (const e of [0.25, 0.05]) while (w < 2.3 && cls(...p(t, s * (w + e))) === C.PIER) w += e; return w > 2.2 || w < 0.7 ? 0 : w; };
+    // Swimmers get up anywhere. A ladder now and then says so.
+    for (let t = Math.max(t1, 0) + 7, s = 1; t < L - 2; t += 36, s = -s) for (let d = 0; d < 12; d += 0.6) {
+      const k = d < 6 ? s : -s, a = [-0.45, 0, 0.45].map((e) => wide(t + (d % 6) + e, k)), w = Math.min(...a);
+      if (!w || Math.max(...a) - w > 0.12) continue;
+      const [x, z] = p(t + (d % 6), k * w);
+      ladders.push(m.compose(at.set(x - kit.x, DOCK - kit.y, z - kit.z), q.setFromAxisAngle(up, Math.atan2(-ux * k, -uz * k)), one).clone());
+      break;
+    }
     for (let t = t1 + 1.2, i = 0; t < L; t += 3.6, i++) for (const s of [1, -1]) {
-      let w = 0.4;
-      while (w < 3 && cls(...p(t, s * (w + 0.25))) === C.PIER) w += 0.25;
-      if (w > 2.2 || w < 0.7) continue; // a finger starts here
+      const w = wide(t, s);
+      if (!w) continue;
       const [x, z] = p(t, s * (w - 0.16));
       cleats.push(m.compose(at.set(x - k.x, DOCK - k.y, z - k.z), q.setFromAxisAngle(up, Math.atan2(-uz, ux)), one).clone());
       if (i % 4 === 1 && s === (i % 8 === 1 ? 1 : -1)) {
@@ -137,7 +146,14 @@ export const docks = (list: Dock[]) => (k: Kit) => {
   const T = new Shape();
   for (const x of [-0.06, 0.06]) T.box(x, 0.035, 0, 0.04, 0.07, 0.05, steel, G, 'b');
   T.box(0, 0.085, 0, 0.32, 0.035, 0.045, steel, G);
-  const o = new THREE.InstancedMesh(geometry(T.done()), PROP, cleats.length);
-  cleats.forEach((e, i) => o.setMatrixAt(i, e)); o.receiveShadow = true; o.computeBoundingSphere();
-  k.extra.push(o);
+  // Two bent pipes over the edge, +x outward, and rungs down into the water.
+  const R = new Shape(), chrome = 0xc3cbcd;
+  for (const z of [-0.21, 0.21]) { const a: [number, number, number][] = [[-0.34, 0, z], [-0.34, 0.5, z], [-0.24, 0.62, z], [-0.02, 0.62, z], [0.09, 0.5, z], [0.09, -1.45, z]]; for (let i = 0; i + 1 < a.length; i++) R.beam(a[i], a[i + 1], 0.04, chrome, M.GLOSS); }
+  for (let y = -0.2; y > -1.45; y -= 0.29) R.box(0.09, y, 0, 0.075, 0.03, 0.42, chrome, M.GLOSS);
+  for (const [S, l] of [[T, cleats], [R, ladders]] as [Shape, THREE.Matrix4[]][]) {
+    if (!l.length) continue;
+    const o = new THREE.InstancedMesh(geometry(S.done()), PROP, l.length);
+    l.forEach((e, i) => o.setMatrixAt(i, e)); o.receiveShadow = true; o.computeBoundingSphere();
+    k.extra.push(o);
+  }
 };

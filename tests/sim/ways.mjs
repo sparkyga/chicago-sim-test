@@ -6,22 +6,29 @@ import { Player } from '../../src/player/player';
 
 export const CELL = 0.5, VOID = -32000, SKY = 32000;
 /** What is known about a cell: its top layer is water, is a street or a sidewalk; it can be played in; there are places under its top; its top is a real place to stand
- *  (not the rim of a wall or a railing one passes over); it lies in an enclosure people are let out of. */
-export const WET = 1, STREET = 2, PLAY = 4, MORE = 8, REAL = 16, PEN = 32;
+ *  (not the rim of a wall or a railing one passes over); it lies in an enclosure people are let out of; it lies beyond the line around the map, where one can still go for a while. */
+export const WET = 1, STREET = 2, PLAY = 4, MORE = 8, REAL = 16, PEN = 32, OUT = 64;
+/** So far beyond the line places are looked at: behind that game/edge.ts turns people around. */
+export const BEYOND = 60;
 const R = 0.34, BODY = 1.8, ROADS = new Set([C.STREET, C.PAINT_WHITE, C.PAINT_YELLOW, C.PAINT_GREEN, C.SIDEWALK]);
 
 /** Loads the map and the hand-built places around a point, also those a little out of reach: for who comes from there they are still up. */
 export async function load(s, x, z, r = 60) {
   const { world: W, game, player: P } = s;
-  if (!s.wide) { s.wide = true; for (const q of game.sites.list) if (typeof q.r === 'number') q.r += 115; }
+  // Some modules add their places only when data of theirs has arrived, such as the works at the edge of the map.
+  if (!s.wide) { s.wide = new Set(); for (let n = -1, t = 0; t < 12; t++) { if (game.sites.list.length !== n) { n = game.sites.list.length; t = 0; } W.update(x, z); await new Promise((f) => setTimeout(f, 60)); } }
+  for (const q of game.sites.list) if (typeof q.r === 'number' && !s.wide.has(q)) { s.wide.add(q); q.r += 115; }
   P.x = x; P.z = z; game.landing = null;
   /** Built, but only as a promise: it waits for more ground, as the parts of the zoo do. */
   const waits = () => game.sites.list.some((q) => { const b = game.sites.live.get(q.id); return b && !b.root && !b.solids && b.update && typeof q.r === 'number' && Math.hypot(q.x - x, q.z - z) < q.r - 115 + r; });
-  for (let i = 0; i < 9000; i++) {
+  /** Large places reach in here from a middle that lies farther away: a net, a fence. They are built when the ground there has come. */
+  const large = game.sites.list.filter((q) => typeof q.r === 'number' && q.r < 420 && Math.hypot(q.x - x, q.z - z) < Math.min(q.r - 115 + r, 300) && Math.hypot(q.x - x, q.z - z) > r - 45), there = () => large.every((q) => W.isReady(q.x, q.z, 30));
+  for (const t0 = Date.now(), late = (ms) => Date.now() - t0 > ms; !late(15000);) {
     W.update(x, z); game.sites.update(0, x, z); game.ladders?.update(x, z);
-    if (W.isReady(x, z, r) && game.sites.ready(x, z) && !game.ladders?.todo.length && (i > 2500 || !waits())) { for (let k = 0; game.ladders && k < 240; k++) game.ladders.update(x, z); return true; }
+    if (W.isReady(x, z, r) && (there() || (late(6000) && (s.blind = (s.blind ?? 0) + 1))) && game.sites.ready(x, z) && !game.ladders?.todo.length && (!waits() || late(4000))) { for (let k = 0; game.ladders && k < 240; k++) game.ladders.update(x, z); return true; }
     await new Promise((f) => setImmediate(f));
   }
+  s.blind = (s.blind ?? 0) + 1;
   return false;
 }
 
@@ -46,7 +53,7 @@ export class Field {
       const x = X(i), z = Z(j), q = W.surface(x, z), o = j * n + i;
       let b = 0;
       if (q.water) b |= WET; else if (ROADS.has(q.cls)) b |= STREET;
-      if (W.inPlay(x, z)) b |= PLAY;
+      if (W.inPlay(x, z)) b |= PLAY; else if (W.within?.(x, z, BEYOND)) b |= PLAY | OUT;
       if (W.enclosed(x, z)) b |= PEN;
       g[o] = q.water ? q.y - Math.min(1.3, W.depth(x, z, q.cls)) : q.y; bits[o] = b;
     }
@@ -80,7 +87,7 @@ export class Field {
       A.push(-1e9); B.push(g[o]); S.push(true); order.push(0);
       for (let k = head[o]; k >= 0; k = next[k]) { order.push(A.length); A.push(lo[k]); B.push(hi[k]); S.push(sure[k]); }
       order.sort((a, b) => B[b] - B[a] || S[b] - S[a]);
-      let above = null, b0 = bits[o] & (PLAY | PEN), most = true;
+      let above = null, b0 = bits[o] & (PLAY | PEN | OUT), most = true;
       for (const k of order) {
         const t = B[k];
         if (above !== null && above - t < 0.02) continue;
@@ -114,7 +121,7 @@ export class Field {
   at(p) { return p < this.N ? p : this.xc[p - this.N]; }
   height(p) { return (p < this.N ? this.top[p] : this.xh[p - this.N]) / 100; }
   over(p) { return p < this.N ? SKY : this.xo[p - this.N]; }
-  flags(p) { return p < this.N ? this.bits[p] : this.xf[p - this.N] | (this.bits[this.xc[p - this.N]] & (PLAY | PEN)); }
+  flags(p) { return p < this.N ? this.bits[p] : this.xf[p - this.N] | (this.bits[this.xc[p - this.N]] & (PLAY | PEN | OUT)); }
   state(p) { return p < this.N ? this.vis[p] : this.xv[p - this.N]; }
   mark(p, v, d = 0) { if (p < this.N) { this.vis[p] = v; this.dist[p] = d; } else { this.xv[p - this.N] = v; this.xd[p - this.N] = d; } }
   steps(p) { return p < this.N ? this.dist[p] : this.xd[p - this.N]; }
@@ -181,7 +188,7 @@ export class Field {
 
 /** Somebody who can be put anywhere and told where to push. No picture, no traffic: only the real player and the real map. */
 export class Walker {
-  constructor(s) { this.s = s; this.W = s.world; this.P = new Player(s.world); this.door = (x, y, z) => !!s.game.ladders?.door?.(x, y, z); if (s.game.ladders) this.P.ladders = s.game.ladders.around; this.keys = new Set(); this.fwd = 1; this.input = { move: () => [this.fwd, 0], held: (...c) => c.some((k) => this.keys.has(k)) }; }
+  constructor(s) { this.s = s; this.W = s.world; this.P = new Player(s.world); this.door = (x, y, z) => !!s.game.ladders?.door?.(x, y, z); this.doors = (x, z) => { const c = s.world.chunkAt(x, z); return (c && s.game.ladders?.exits?.get(`${c.i},${c.j}`)) ?? []; }; if (s.game.ladders) this.P.ladders = s.game.ladders.around; this.keys = new Set(); this.fwd = 1; this.input = { move: () => [this.fwd, 0], held: (...c) => c.some((k) => this.keys.has(k)) }; }
   put(x, y, z) {
     const P = this.P, q = this.W.surface(x, z), wet = q.water && y < q.y - 0.9;
     Object.assign(P, { x, y, z, vx: 0, vy: 0, vz: 0, grounded: !wet, swimming: wet, climb: null, ahead: false, stuck: false, held: 0, look: 0, off: 0, pushing: 0 });
@@ -203,9 +210,10 @@ export class Walker {
  *  `good` may ask for something else than an open place, `from` is an exact spot to start at. `known`: the places around lead to the street, so go by their steps and not as the crow flies. */
 export function search(F, w, p0, most = 4000, good = (p) => F.state(p) === 1, from = null, known = false) {
   const P = w.P, [x0, y0, z0] = from ?? [F.x(F.at(p0)), F.height(p0), F.z(F.at(p0))], key = (x, y, z) => `${Math.round(x / 0.6)},${Math.round(y / 0.7)},${Math.round(z / 0.6)}`;
-  // Toward a ladder if there is one on this level, else toward the nearest open place.
+  // Toward a ladder or a door if there is one on this level, else toward the nearest open place.
   let goal = null, gd = 60;
   for (const l of P.ladders?.(x0, z0) ?? []) { const d = Math.hypot(l.x - x0, l.z - z0); if (Math.abs(l.y0 - y0) < 1.6 && d < gd) { gd = d; goal = [l.x, l.z]; } }
+  for (const l of w.doors(x0, z0)) { const d = Math.hypot(l.x - x0, l.z - z0); if (Math.abs(l.y - y0) < 1.6 && d < gd) { gd = d; goal = [l.x, l.z]; } }
   for (let r = 1; r < 60 && !goal; r += r < 8 ? 0.5 : 2) for (let i = 0; i < 24; i++) { const u = x0 + Math.cos(i * 0.2618) * r, v = z0 + Math.sin(i * 0.2618) * r; for (const p of F.all(F.cell(u, v))) if (good(p)) { goal = [u, v]; break; } if (goal) break; }
   const far = (x, z, y, d = 0) => { if (!known) return goal ? Math.hypot(goal[0] - x, goal[1] - z) : 0; let b = d + 1; for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) for (const p of F.all(F.cell(x + u * CELL, z + v * CELL))) if (F.state(p) === 1 && Math.abs(F.height(p) - y) < 0.7) b = Math.min(b, F.steps(p) * CELL); return b; };
   const nodes = [{ x: x0, y: y0, z: z0, from: -1, t: 0, d: far(x0, z0, y0, known ? F.steps(p0) * CELL : 0) }], open = [0], seen = new Set([key(x0, y0, z0)]);

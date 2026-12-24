@@ -5,12 +5,12 @@ import { boot, dice } from './boot.mjs';
 import { answers, keys, off, ram, sail, Water } from './afloat.mjs';
 import { png } from './draw.mjs';
 import { budge, home, rush, WHEELS, WINGS } from './drivers.mjs';
-import { CELL, doorway, entered, Field, follow, load, MORE, PEN, PLAY, REAL, rungs, search, STREET, VOID, Walker, WET } from './ways.mjs';
+import { BEYOND, CELL, doorway, entered, Field, follow, load, MORE, OUT, PEN, PLAY, REAL, rungs, search, STREET, VOID, Walker, WET } from './ways.mjs';
 
 const [phase, file, part, parts, ...more] = process.argv.slice(2).map((a, i) => (i > 1 && a !== '' && !isNaN(a) ? Number(a) : a));
 /** The outline of the map, least x, greatest x, least z, greatest z. */
 const SPAN = [-3207, 3000, -3903, 2304];
-const X0 = -3210, Z0 = -3906, NX = 11960, NZ = 12428, T = 160, t0 = Date.now(), sec = () => ((Date.now() - t0) / 1000).toFixed(0);
+const X0 = -3290, Z0 = -3986, NX = 12120, NZ = 12732, T = 160, t0 = Date.now(), sec = () => ((Date.now() - t0) / 1000).toFixed(0);
 /** Rows of tiles, cut into as many strips as there are parts, about equal in work. */
 const strip = (k) => { const rows = Math.ceil((NZ * CELL) / T); return [Math.floor((rows * k) / parts), Math.floor((rows * (k + 1)) / parts)]; };
 const NAMES = [['top', Int16Array], ['bits', Uint8Array], ['xc', Uint32Array], ['xh', Int16Array], ['xo', Int16Array], ['xf', Uint8Array]];
@@ -34,13 +34,13 @@ function whole(state = true) {
 const GROUP = 12, next = () => new Promise((ok) => { process.once('message', ok); process.send('next'); });
 
 if (phase === 'scan') {
-  const s = await boot({ radius: 350, settings: { life: 0 } }), W = s.world, [r0, r1] = strip(part), j0 = (r0 * T) / CELL, j1 = Math.min(NZ, (r1 * T) / CELL), F = new Field(X0, Z0 + j0 * CELL, NX, j1 - j0);
+  const s = await boot({ radius: 350, settings: { life: 0 }, time: process.env.SIM_TIME || undefined }), W = s.world, [r0, r1] = strip(part), j0 = (r0 * T) / CELL, j1 = Math.min(NZ, (r1 * T) / CELL), F = new Field(X0, Z0 + j0 * CELL, NX, j1 - j0);
   let n = 0;
   for (let r = r0; r < r1; r++) {
     const xs = []; for (let x = X0; x < X0 + NX * CELL; x += T) xs.push(x);
     for (const x of (r - r0) % 2 ? xs.reverse() : xs) {
       const z = Z0 + r * T;
-      if (![0, 0.5, 1].some((a) => [0, 0.5, 1].some((b) => W.inPlay(x + a * T, z + b * T)))) continue;
+      if (![0, 0.5, 1].some((a) => [0, 0.5, 1].some((b) => (W.within ? W.within(x + a * T, z + b * T, BEYOND) : W.inPlay(x + a * T, z + b * T))))) continue;
       if (!(await load(s, x + T / 2, z + T / 2, T * 0.72))) console.log(`did not load: ${x}, ${z}`);
       F.tile(W, x, z, T); n++;
     }
@@ -48,7 +48,7 @@ if (phase === 'scan') {
   F.done();
   for (const [k] of NAMES) writeFileSync(`${file}.${part}.${k}`, F[k]);
   writeFileSync(`${file}.${part}.json`, JSON.stringify({ from: j0, rows: j1 - j0 }));
-  console.log(`scan ${part}: ${n} tiles, ${F.xc.length} places under something, ${sec()} s, ${(process.memoryUsage().rss / 1e6).toFixed(0)} MB`);
+  console.log(`scan ${part}: ${n} tiles, ${F.xc.length} places under something, ${s.blind ?? 0} times not all was there, ${sec()} s, ${(process.memoryUsage().rss / 1e6).toFixed(0)} MB`);
 }
 
 if (phase === 'flood') {
@@ -83,7 +83,7 @@ if (phase === 'flood') {
 }
 
 if (phase === 'try') {
-  const s = await boot({ radius: 350, settings: { life: 0 } }), F = whole(), w = new Walker(s), { list } = JSON.parse(readFileSync(`${file}.pieces.json`)), ok = PLAY | REAL, D = [1, -1, NX, -NX, NX + 1, NX - 1, -NX + 1, -NX - 1];
+  const s = await boot({ radius: 350, settings: { life: 0 }, time: process.env.SIM_TIME || undefined }), F = whole(), w = new Walker(s), { list } = JSON.parse(readFileSync(`${file}.pieces.json`)), ok = PLAY | REAL, D = [1, -1, NX, -NX, NX + 1, NX - 1, -NX + 1, -NX - 1];
   const closed = [], how = {}, slow = [], found = [];
   let at = [1e9, 1e9], n = 0, tried = 0, sealed = 0;
   for (let k = await next(); k * GROUP < list.length; k = await next()) for (const e of list.slice(k * GROUP, (k + 1) * GROUP)) {
@@ -94,10 +94,12 @@ if (phase === 'try') {
     for (let h = 0; h < q.length; h++) { const c = F.at(q[h]), y = F.height(q[h]); for (const d of D) for (const p of F.all(c + d)) if (!has.has(p) && (F.flags(p) & ok) === ok && F.state(p) !== 1 && Math.abs(F.height(p) - y) < 0.6) { has.add(p); q.push(p); } }
     for (const p of q) {
       if (F.state(p)) { found.push(p, F.state(p)); continue; }
-      const r = search(F, w, p, e.n > 4000 ? 6000 : 2500);
+      // Off a roof into a pen is a way out as well: a keeper shows people to the street from there.
+      const free = !(F.flags(p) & PEN), r = search(F, w, p, e.n > 4000 ? 6000 : 2500, free ? (q) => F.state(q) === 1 || !!(F.flags(q) & PEN) : undefined);
       tried++;
       if (r.path) {
-        const seeds = [p, ...r.path.map((m) => F.find(m.x, m.y, m.z))].filter((i) => i >= 0 && !F.state(i)); for (const i of new Set(seeds)) F.mark(i, 1); F.spread([...new Set(seeds)]);
+        { const m = r.path.at(-1), i = F.find(m.x, m.y, m.z); if (free && i >= 0 && F.flags(i) & PEN) m.how = 'keeper'; }
+        const seeds = [p, ...r.path.map((m) => F.find(m.x, m.y, m.z))].filter((i) => i >= 0 && !F.state(i) && (!free || !(F.flags(i) & PEN))); for (const i of new Set(seeds)) F.mark(i, 1); F.spread([...new Set(seeds)]);
         const k = r.path.reduce((m, v) => (v.how ? new Set([...m, v.how]) : m), new Set()); const name = [...k].sort().join('+') || 'on foot'; how[name] = (how[name] ?? 0) + 1;
         found.push(p, 1);
         if (r.time > 20) slow.push([+F.x(F.at(p)).toFixed(1), +F.z(F.at(p)).toFixed(1), +F.height(p).toFixed(1), +r.time.toFixed(0)]);
@@ -109,7 +111,7 @@ if (phase === 'try') {
         for (let h = 0; h < c.length; h++) { const a = F.at(c[h]), y = F.height(c[h]); y0 = Math.min(y0, y); for (const d of D) for (const i of F.all(a + d)) if (!F.state(i) && F.flags(i) & REAL && F.height(i) - y < 0.5 && y - F.height(i) < 3) { F.mark(i, 3); c.push(i); } }
         if (c.every((i) => i >= F.N) && !entered(F, w, c)) { sealed++; for (const i of c) F.mark(i, 8); continue; }
         const f = c.map((i) => F.flags(i)), X = c.map((i) => F.x(F.at(i))), Z = c.map((i) => F.z(F.at(i))), mid = (a) => a.reduce((m, v) => m + v, 0) / a.length, m = mid(X), o = mid(Z), near = c.reduce((b, i) => { const d = Math.hypot(F.x(F.at(i)) - m, F.z(F.at(i)) - o); return d < b[0] ? [d, i] : b; }, [1e9, p])[1];
-        closed.push({ x: +F.x(F.at(near)).toFixed(2), z: +F.z(F.at(near)).toFixed(2), y: +F.height(near).toFixed(2), m2: +(c.length * CELL * CELL).toFixed(1), w: +(Math.max(...X) - Math.min(...X) + CELL).toFixed(1), d: +(Math.max(...Z) - Math.min(...Z) + CELL).toFixed(1), under: c.every((i) => i >= F.N), wet: f.filter((v) => v & WET).length > c.length / 2, pen: f.filter((v) => v & PEN).length > c.length / 2, sure: !!r.all, cells: c.length > 4000 ? c.filter((_, i) => i % 9 === 0) : c });
+        closed.push({ x: +F.x(F.at(near)).toFixed(2), z: +F.z(F.at(near)).toFixed(2), y: +F.height(near).toFixed(2), m2: +(c.length * CELL * CELL).toFixed(1), w: +(Math.max(...X) - Math.min(...X) + CELL).toFixed(1), d: +(Math.max(...Z) - Math.min(...Z) + CELL).toFixed(1), under: c.every((i) => i >= F.N), wet: f.filter((v) => v & WET).length > c.length / 2, pen: f.filter((v) => v & PEN).length > c.length / 2, out: f.filter((v) => v & OUT).length > c.length / 2, sure: !!r.all, cells: c.length > 4000 ? c.filter((_, i) => i % 9 === 0) : c });
       }
     }
   }
@@ -123,7 +125,7 @@ function tried(F) { for (let i = 0; i < parts; i++) { const a = read(`${file}.tr
 
 if (phase === 'ladders') {
   // Out of a closed place: a ladder on its lowest wall, tried by the real player. What stays closed is said.
-  const s = await boot({ radius: 350, settings: { life: 0 } }), W = s.world, F = whole(), w = new Walker(s), J = JSON.parse(readFileSync(`${file}.json`)), all = J.closed.filter((c) => !c.pen), out = [], doors = [], shut = [], old = s.game.ladders.around;
+  const s = await boot({ radius: 350, settings: { life: 0 }, time: process.env.SIM_TIME || undefined }), W = s.world, F = whole(), w = new Walker(s), J = JSON.parse(readFileSync(`${file}.json`)), all = J.closed.filter((c) => !c.pen), out = [], doors = [], shut = [], old = s.game.ladders.around;
   tried(F);
   const row = (e) => Math.floor((e.z - Z0) / T); all.sort((a, b) => row(a) - row(b) || (row(a) % 2 ? b.x - a.x : a.x - b.x));
   let at = [1e9, 1e9];
@@ -241,7 +243,7 @@ if (phase === 'keep') {
 
 if (phase === 'walk') {
   // Places that are said to lead to the street: does the real player get there, without standing still for long?
-  const s = await boot({ radius: 350, settings: { life: 0 } }), F = whole(), w = new Walker(s), [want = 300, seed = 1] = more, rnd = dice(seed * 100 + part), [r0, r1] = strip(part), bad = [], spots = [];
+  const s = await boot({ radius: 350, settings: { life: 0 }, time: process.env.SIM_TIME || undefined }), F = whole(), w = new Walker(s), [want = 300, seed = 1] = more, rnd = dice(seed * 100 + part), [r0, r1] = strip(part), bad = [], spots = [];
   while (spots.length < want) { const i = Math.floor(rnd() * NX), j = Math.floor(((r0 + rnd() * (r1 - r0)) * T) / CELL), a = j * NX + i; if (j >= NZ) continue; const l = [...F.all(a)].filter((p) => F.state(p) === 1 && (F.flags(p) & (REAL | PLAY)) === (REAL | PLAY) && !(F.flags(p) & STREET)); if (l.length) { const p = l[Math.floor(rnd() * l.length)]; if (!(F.flags(p) & WET) || rnd() < 0.12) spots.push(p); } }
   const tile = (p) => [Math.floor((F.z(F.at(p)) - Z0) / T), Math.floor((F.x(F.at(p)) - X0) / T)]; spots.sort((a, b) => { const [i, j] = tile(a), [k, l] = tile(b); return i - k || (i % 2 ? l - j : j - l); });
   let at = [1e9, 1e9], time = 0, helped = 0;
@@ -251,9 +253,11 @@ if (phase === 'walk') {
     const r = follow(F, w, p, 90);
     time += r.t;
     if (r.ok) continue;
-    // At a loss at a corner: the player looks for a way on from exactly there, ten metres further along it.
-    const on = search(F, w, r.here, 700, (q) => F.state(q) === 1 && F.steps(q) < Math.max(3, r.left - 20), r.at, true);
-    if (on.path) helped++; else bad.push({ x, z, y: F.height(p), ends: r.at.map((v) => +v.toFixed(2)), left: r.left, tried: on.tried, all: !!on.all });
+    const [hx, hy, hz] = r.at, f = s.world.floor(hx, hz, hy + 0.1), on0 = `${f.kind} ${f.y.toFixed(2)}${f.prism ? ` of ${f.prism.style} from ${f.prism.z0.toFixed(1)} to ${f.prism.z1.toFixed(1)}` : ''}`;
+    // At a loss at a corner: the player looks for a way on from exactly there, ten metres further along it, or for any way to a street, such as a ladder.
+    let on = search(F, w, r.here, 400, (q) => F.state(q) === 1 && F.steps(q) < Math.max(3, r.left - 20), r.at, true);
+    if (!on.path) { const [u, , v] = r.at, S = 260; await load(s, u, v, 180); at = [u, v]; const G = new Field(Math.floor(u - S / 2), Math.floor(v - S / 2), S / CELL, S / CELL); G.tile(s.world, G.x0, G.z0, S); G.done(); G.spread(G.streets()); on = search(G, w, 0, 6000, undefined, r.at); }
+    if (on.path) helped++; else bad.push({ x, z, y: F.height(p), ends: r.at.map((v) => +v.toFixed(2)), left: r.left, on: on0, tried: on.tried, all: !!on.all });
   }
   writeFileSync(`${file}.walk.${part}.json`, JSON.stringify({ n: spots.length, time, helped, bad }));
   console.log(`walk ${part}: ${spots.length} players, ${helped} had to look for the way for a moment, ${bad.length} do not get on, ${(time / spots.length).toFixed(1)} s each on the way, ${sec()} s`);
@@ -261,9 +265,9 @@ if (phase === 'walk') {
 
 if (phase === 'sum') {
   const F = whole(), { all, left, list } = JSON.parse(readFileSync(`${file}.pieces.json`)), J = Array.from({ length: parts }, (_, i) => JSON.parse(readFileSync(`${file}.try.${i}.json`))), closed = J.flatMap((j) => j.closed).sort((a, b) => b.m2 - a.m2), how = {}; for (const j of J) for (const [k, v] of Object.entries(j.how)) how[k] = (how[k] ?? 0) + v;
-  const pens = closed.filter((c) => c.pen), rest = closed.filter((c) => !c.pen), kinds = [['100 m2 and more', 100, 1e9], ['10 to 100', 10, 100], ['2 to 10', 2, 10], ['under 2', 0, 2]];
+  const pens = closed.filter((c) => c.pen), beyond = closed.filter((c) => !c.pen && c.out), rest = closed.filter((c) => !c.pen && !c.out), kinds = [['100 m2 and more', 100, 1e9], ['10 to 100', 10, 100], ['2 to 10', 2, 10], ['under 2', 0, 2]];
   console.log(`${list.length} pieces tried: ${Object.entries(how).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${v} ${k}`).join(', ')}`);
-  console.log(`${closed.length} places without a way out: ${pens.length} in enclosures, ${rest.length} elsewhere (${kinds.map(([n, a, b]) => `${rest.filter((c) => c.m2 >= a && c.m2 < b).length} of ${n}`).join(', ')}), ${rest.reduce((a, c) => a + c.m2, 0).toFixed(0)} m2`);
+  console.log(`${closed.length} places without a way out: ${pens.length} in enclosures, ${beyond.length} beyond the edge of the map, where one is brought back,  ${rest.length} elsewhere (${kinds.map(([n, a, b]) => `${rest.filter((c) => c.m2 >= a && c.m2 < b).length} of ${n}`).join(', ')}), ${rest.reduce((a, c) => a + c.m2, 0).toFixed(0)} m2`);
   for (const c of rest.slice(0, 30)) console.log(`  ${c.m2} m2 at (${c.x}, ${c.z}) y ${c.y}${c.wet ? ' water' : ''}${c.under ? ' under something' : ''}${c.sure ? '' : ' (not all tried)'}`);
   writeFileSync(`${file}.json`, JSON.stringify({ all, left, pieces: list.length, how, sealed: J.reduce((n, j) => n + j.sealed, 0), closed, slow: J.flatMap((j) => j.slow) }));
   // Picture, two metres to a pixel.

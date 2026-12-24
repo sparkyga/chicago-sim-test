@@ -273,9 +273,16 @@ export class Vehicle {
     for (let r = 0; r < far && r < cost; r += boat ? 1 : 0.75) for (let i = 0; i < (r ? 12 : 1); i++) {
       const x = this.x + Math.cos(i * 0.5236) * r, z = this.z + Math.sin(i * 0.5236) * r, y = boat ? undefined : this.world.floor(x, z, this.y + this.def.step + 0.1).y;
       if (this.world.enclosed(x, z) || (boat ? !this.world.surface(x, z).water : Math.abs(y! - this.y) > 1)) continue;
-      for (let t = 0; t < 16; t++) { const a = boat ? t * 0.3927 : this.yaw + Math.ceil(t / 2) * (t % 2 ? 0.3927 : -0.3927), c = r + Math.abs(Math.atan2(Math.sin(a - this.yaw), Math.cos(a - this.yaw))) * 1.5; if (c >= cost) continue; const e = this.fits(x, z, a, y); if (e === null) continue; const d = clear(x, z, a, boat ? 1 : way, e) ? 0 : !boat && clear(x, z, a, -way, e) ? 0.6 : 9; if (d < 9 && c + d < cost) { cost = c + d; best = [x, z, a]; } }
+      const shut = r && this.shut(x, z) ? 7 : 0; // the far side of a wall or a dock is for those who have nothing else
+      for (let t = 0; t < 16; t++) { const a = boat ? t * 0.3927 : this.yaw + Math.ceil(t / 2) * (t % 2 ? 0.3927 : -0.3927), c = r + shut + Math.abs(Math.atan2(Math.sin(a - this.yaw), Math.cos(a - this.yaw))) * 1.5; if (c >= cost) continue; const e = this.fits(x, z, a, y); if (e === null) continue; const d = clear(x, z, a, boat ? 1 : way, e) ? 0 : !boat && clear(x, z, a, -way, e) ? 0.6 : 9; if (d < 9 && c + d < cost) { cost = c + d; best = [x, z, a]; } }
     }
     return best;
+  }
+  /** Is there something solid on the straight line from the middle of this vehicle to that point? */
+  private shut(x: number, z: number) {
+    const W = this.world, dx = x - this.x, dz = z - this.z, n = Math.ceil(Math.hypot(dx, dz) / 0.35), boat = this.def.kind === 'water', y = this.y;
+    for (let i = 1; i <= n; i++) { const u = this.x + (dx * i) / n, v = this.z + (dz * i) / n, p = W.collision.resolve(u, v, y + (boat ? 0.1 : 0.75), y + (boat ? 0.6 : 1.3), 0.1, 0); if (p.hx || p.hz || (boat && !this.open(W, u, v))) return true; }
+    return false;
   }
   /** Drift to such a place, slowly, whatever is in between. Whoever wants the other way now gets it, as soon as the hull has room. */
   private ease(h: number, q: Drive) {
