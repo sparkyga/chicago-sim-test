@@ -326,7 +326,7 @@ export class Router {
     // It begins and ends where one really is and wants to go: inside a building the way starts at the nearest street.
     const near = (p: [number, number], q: [number, number]) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 7;
     if (near(from, out[0])) out[0] = from; else out.unshift(from);
-    if (near(to, out[out.length - 1])) out[out.length - 1] = to; else out.push(to);
+    if (near(to, out[out.length - 1]) && out.length > 1) out[out.length - 1] = to; else out.push(to);
     this.crossed.set(out, squares);
     return out;
   }

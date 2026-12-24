@@ -90,6 +90,7 @@ export const HUNG: number[][] = [
   [-3148, -622, 1], // edge:26
   [-3147.8, -615.6, 1], // edge:26
   [-3147.5, -356.4, 1], // edge:23
+  [-3147.1, -783.9, 1], // edge:27
   [-3147, -768, 1], // edge:27
   [-3146.8, -332.1, 1], // edge:23
   [-3146.4, 301.8, 1], // edge:17, edge:18
@@ -219,6 +220,7 @@ export const HUNG: number[][] = [
   [-3111.9, 1551.6, 1], // edge:6
   [-3111.8, 1155, 1], // edge:10
   [-3111.8, 1490.6, 1], // edge:7
+  [-3111.8, 1559.1, 1], // edge:6
   [-3111.2, 1185.5, 1], // edge:10
   [-3111.1, 1178.9, 1], // edge:10
   [-3111.1, 1507.1, 1], // edge:7
@@ -246,6 +248,7 @@ export const HUNG: number[][] = [
   [-3104.9, 1628, 1], // edge:5, edge:6
   [-3104.7, 1641.6, 1], // edge:5, edge:6
   [-3103, 1672.8, 1], // edge:5
+  [-3102.6, 1432, 1], // edge:7
   [-3102.3, 1513.9, 1], // edge:6, edge:7
   [-3102.2, 1529.7, 1], // edge:6, edge:7
   [-3102.2, 1666, 1], // edge:5
@@ -284,6 +287,7 @@ export const HUNG: number[][] = [
   [-3080.9, 2238.3, 1], // edge:0
   [-3080.6, 2261.4, 1], // edge:0
   [-3013.1, 2319.1, 1], // edge:141
+  [-3012.7, 1888.1], // ext:walkway
   [-2971.6, 2306.7, 1], // edge:141
   [-2966.8, 2316.7, 1], // edge:141
   [-2948.5, -3811.5, 1], // edge:57
@@ -369,15 +373,29 @@ export const HUNG: number[][] = [
   [-2592.7, 2301.4, 1], // edge:138
   [-2584.3, 2301.1, 1], // edge:138
   [-2582, 2300, 1], // edge:138
+  [-2568.2, 2295.8, 1], // edge:137
+  [-2567.1, 2301, 1], // edge:137
+  [-2561, 2301, 1], // edge:137
+  [-2560, 2294.9, 1], // edge:137
+  [-2551.4, 2297, 1], // edge:137
+  [-2549, 2301, 1], // edge:137
+  [-2538, 2300.5, 1], // edge:137
+  [-2531.4, 2300.6, 1], // edge:137
   [-2531.2, -3814.7, 1], // edge:61
-  [-2519.2, -3811.9, 1], // edge:61
+  [-2527.1, 2298.9, 1], // edge:137
+  [-2520.2, 2298.7, 1], // edge:137
   [-2517.7, -3811.5, 1], // edge:61
+  [-2517.2, 2294.4, 1], // edge:137
   [-2516.9, -1305.9], // ext:lathropfar
-  [-2516.3, -3812.2, 1], // edge:61
+  [-2511.8, -3811.6, 1], // edge:61
+  [-2509.5, 2295.9, 1], // edge:137
   [-2506.8, -3816.9, 1], // edge:61
+  [-2505.4, 2294.6, 1], // edge:137
   [-2500, -3812.2, 1], // edge:61
   [-2499.1, -3816.1, 1], // edge:61
-  [-2487.1, -3812.1, 1], // edge:61
+  [-2498.1, 2297.7, 1], // edge:137
+  [-2494, 2294.6, 1], // edge:137
+  [-2478.7, 2294.2, 1], // edge:137
   [-2456.1, -3815.1, 1], // edge:61
   [-2448.9, 640.1, 1], // ext:606:3, ext:606:garden-2528
   [-2445.8, 2304.8, 1], // edge:136
@@ -479,8 +497,10 @@ export const HUNG: number[][] = [
   [-2060.3, -3007.4, 1], // station:addison-brown
   [-2059.5, -3011.8, 1], // station:addison-brown
   [-2058.9, -3025.9, 1], // station:addison-brown
+  [-2058.5, -3772.7, 1], // station:irving-park
   [-2056.6, -3823.8, 1], // edge:65
   [-2045.1, -3038.5, 1], // station:addison-brown
+  [-2044.2, -3044, 1], // station:addison-brown
   [-2027.5, 2285.4, 1], // edge:132, edge:133
   [-2014, -3824.7, 1], // edge:65
   [-2011.9, 2284.1, 1], // edge:132
@@ -543,9 +563,10 @@ export const HUNG: number[][] = [
   [-1642.1, -3832.2, 1], // edge:68
   [-1594.2, -1024.4], // strikeout:prescott
   [-1594.1, -1024.4], // strikeout:prescott
-  [-1532.9, 2283.1, 1], // edge:128
+  [-1532.9, 2283.1, 1], // edge:127, edge:128
   [-1520.1, -3845.4, 1], // edge:70
-  [-1519, 2275.1, 1], // edge:128
+  [-1519, 2275.1, 1], // edge:127, edge:128
+  [-1463.1, 2282.6, 1], // edge:127, edge:128
   [-1431, -3829.5, 1], // edge:70, edge:71
   [-1430.9, 1886.8], // pinball-rooms
   [-1427.8, 2274.8, 1], // edge:127
@@ -622,9 +643,8 @@ export const HUNG: number[][] = [
   [-1154.5, 2265.4, 1], // edge:125
   [-1152.5, 2270.1, 1], // edge:125
   [-1146.4, 2270, 1], // edge:125
-  [-1145.6, -3325.4], // musicbox-front, musicbox-hall, musicbox-lobby
-  [-1142.3, -3360.3], // ext:southport
   [-1141.7, 2268.1, 1], // edge:125
+  [-1139.6, -3235.4], // ext:southport
   [-1136.1, -3832.3, 1], // edge:73
   [-1135.9, 2266.8, 1], // edge:125
   [-1134.2, -2652.8, 1], // station:southport, station:southport:near
@@ -641,8 +661,12 @@ export const HUNG: number[][] = [
   [-942.9, 2272.6, 1], // edge:122, edge:123
   [-907.3, 2258.4, 1], // edge:122, edge:123
   [-761.2, 1482.3], // ext:saltshed, seventeen-17
+  [-748.3, -3335.9], // ext:clarksigns, ext:offices
   [-743.2, 1509.8], // ext:saltshed
-  [-739.6, -3310.5], // ext:metro
+  [-739.6, -3310.5], // ext:clarksigns, ext:metro
+  [-716.7, -3274.4], // ext:clarksigns, ext:offices
+  [-715, 937.9], // ext:northbridge, ext:northroad
+  [-701, -3257.4], // ext:clarksigns, ext:offices
   [-698.9, 2258.7, 1], // edge:120, edge:121
   [-689.8, -3141], // courts:19, grounds:ballpark
   [-677.2, 2260.7, 1], // edge:120, edge:121
@@ -653,65 +677,21 @@ export const HUNG: number[][] = [
   [-600, 2254.5, 1], // edge:120
   [-587.7, 2252.2, 1], // edge:119, edge:120
   [-561.8, 2251.5, 1], // edge:119, edge:120
-  [-554.6, -3550.5], // ext:altavista
-  [-553.7, -3587.1], // ext:altavista
-  [-553.7, -3609.8], // ext:altavista
-  [-553.6, -3594.8], // ext:altavista
-  [-553.1, -3469.6], // ext:altavista
-  [-552.9, -3572.6], // ext:altavista
-  [-552.8, -3602], // ext:altavista
-  [-552.7, -3557.7], // ext:altavista
-  [-552.6, -3565.2], // ext:altavista
-  [-552.6, -3579.9], // ext:altavista
-  [-552.4, -3506.6], // ext:altavista
+  [-560, -3537.9], // ext:altavista2
   [-552.3, -3852.9, 1], // edge:78
-  [-552.3, -3528.5], // ext:altavista
-  [-552.3, -3543.4], // ext:altavista
-  [-552.1, -3491.7], // ext:altavista
-  [-551.8, -3521.2], // ext:altavista
-  [-551.7, -3513.9], // ext:altavista
-  [-551.2, -3499.2], // ext:altavista
-  [-551.1, -3484.3], // ext:altavista
-  [-549.9, -3477.1], // ext:altavista
-  [-548.2, -3204.3], // wrigley:annex, wrigley:street
-  [-531.2, -3255.5], // wrigley:roofs0
-  [-530.1, -3580.3], // ext:altavista
-  [-529.7, -3602.5], // ext:altavista
-  [-529.6, -3595.2], // ext:altavista
-  [-529.6, -3610], // ext:altavista
-  [-529.5, -3551.2], // ext:altavista
-  [-529.3, -2946.7], // ext:sluggers
-  [-528.4, -3499.8], // ext:altavista
-  [-528.2, -3529.3], // ext:altavista
-  [-528.1, -3573.4], // ext:altavista
-  [-528, -3478.2], // ext:altavista
-  [-528, -3521.8], // ext:altavista
-  [-528, -3566.1], // ext:altavista
-  [-527.6, -3507], // ext:altavista
-  [-527.6, -3514.7], // ext:altavista
-  [-527.5, -3587.6], // ext:altavista
-  [-527.1, -3485.8], // ext:altavista
-  [-526.9, -3558.4], // ext:altavista
-  [-526.8, -3470.1], // ext:altavista
-  [-526.6, -3544.2], // ext:altavista
-  [-525.5, -3536.7], // ext:altavista
-  [-524.5, -3493.3], // ext:altavista
-  [-523.8, -3250.6], // wrigley:roofs0
-  [-516.5, -3254], // wrigley:roofs0
-  [-493.5, -3249.5], // wrigley:roofs1
+  [-529.3, -2946.7], // ext:addisonsigns, ext:sluggers
+  [-492.8, -2995.5], // ext:clarkaddison
   [-490.2, -1681], // ext:terracotta
-  [-485.9, -3240.8], // wrigley:roofs1
-  [-478.8, -3245.7], // wrigley:roofs1
+  [-482, -3254.7], // ext:waveland
   [-457.5, -1562.8, 1], // courts:18
-  [-418.3, -3046.8], // wrigley:gallery, wrigley:ring, wrigley:roof, wrigley:street
+  [-431.2, -2900.1], // ext:clarkaddison
   [-407.3, -3776, 1], // station:sheridan, station:sheridan:near
-  [-391.9, -3049], // wrigley:gallery, wrigley:street
   [-391.7, -3755.1, 1], // station:sheridan, station:sheridan:near
   [-386.6, -3754.3, 1], // station:sheridan, station:sheridan:near
+  [-386.3, -3283.2], // ext:murphys
   [-350.4, -352.3], // ext:studentcenter
-  [-332.1, -3095.2], // wrigley:roofs1
-  [-331.9, -3085.4], // wrigley:roofs1
-  [-330.6, -3208.2], // ext:murphys
+  [-333.5, -3196.3], // ext:murphys
+  [-326.1, -3054.1], // ext:clarkaddison, ext:sheffield
   [-318, -3066, 1], // station:addison-red, station:addison-red:near
   [-315, -3060.6, 1], // station:addison-red, station:addison-red:near
   [-314.7, -3047.9, 1], // station:addison-red, station:addison-red:near
@@ -746,12 +726,7 @@ export const HUNG: number[][] = [
   [-17.4, -3856.6, 1], // edge:83
   [-9.2, -3853.1, 1], // edge:83
   [-2.6, -744.7], // ext:lincolnave
-  [0.3, -3173.3], // ext:halsted1
   [0.4, 2242.4, 1], // edge:114, edge:115
-  [4.7, -3165.1], // ext:halsted1
-  [4.7, -3181.4], // ext:halsted1
-  [6, -3054.9], // ext:halsted2
-  [11.2, -3855.9, 1], // edge:83
   [15.5, -657], // ext:lincolnave
   [21.3, -724.2], // ext:lincolnave
   [26.4, -697.2], // ext:lincolnave
@@ -788,17 +763,14 @@ export const HUNG: number[][] = [
   [364.2, 2230.7, 1], // edge:111
   [389.9, 2230.1, 1], // edge:111
   [401.7, 2229.4, 1], // edge:111
-  [405, -2401.8], // strikeout:nettelhorst
-  [417, -2380.8], // strikeout:nettelhorst
   [417.9, 2261.7, 1], // edge:110
   [424.6, -2251.4], // records-shop
   [428, 2229.4, 1], // edge:111
   [429.8, 2274.2, 1], // edge:110
-  [436.4, -2393.7], // ext:nettelhorst
+  [437.8, 2229.5, 1], // edge:110
   [499.6, 2225.3, 1], // edge:110
   [501.9, -1136], // ext:pawnshop, wieners
   [685.5, -1460], // ext:brewster
-  [730.5, -3547.4], // ext:clocktower
   [731.1, 2228.7, 1], // edge:107, edge:108
   [739.5, 2228.4, 1], // edge:107, edge:108
   [755.9, 2227.8, 1], // edge:107

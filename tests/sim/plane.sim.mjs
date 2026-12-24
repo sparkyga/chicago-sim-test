@@ -82,7 +82,7 @@ t.ok(!lost.length, `none was lost${lost.length ? `: ${lost.slice(0, 5).join('; '
 await s.put(-1700, -250); for (let i = 0; i < 9 && G.def?.id !== 'plane'; i++) { if (!G.riding) G.summon('jetpack'); s.hold('Space', 2); G.summon('plane'); } v = G.current; f = v.flight;
 let kept = 0, many = 0; for (let i = 0; i < 60; i++) { const yaw = -Math.PI / 2 + (rnd() - 0.5) * 1.6 + (i % 2) * Math.PI, r = 25 + rnd() * 25, x = -1700 + Math.sin(yaw) * r, z = -260 + Math.cos(yaw) * r; if (!W.surface(x, z).water) continue; news.length = 0; air(x, 0.6 + rnd() * 7, z, yaw, 30 + rnd() * 30); let by = 0; s.hold([[], ['Space'], ['KeyW'], ['KeyA', 'Space']][i % 4], 6, (k) => { if (k > 3) by = Math.max(by, Math.hypot(v.x + 1700, v.z + 260)); }); if (news.filter((n) => n === 'wall').length > 14) many++; if (by < 14 && !v.grounded) kept++; }
 t.ok(!many && !kept, `under a low bridge nobody gets caught (${many} bounced about, ${kept} still there)`);
-air(-1725, 1, -260, -Math.PI / 2, 46); news.length = 0; s.run(1.1); t.ok(!news.includes('wall') && v.x > -1690, `and with 3 m of air one fits under it (${v.x.toFixed(0)}, ${v.y.toFixed(1)} m)`);
+air(-1725, 1, -254.8, -Math.PI / 2, 46); /* between two rows of piles */ news.length = 0; s.run(1.1); t.ok(!news.includes('wall') && v.x > -1690, `and with 3 m of air one fits under it (${v.x.toFixed(0)}, ${v.y.toFixed(1)} m)`);
 
 // Low things are hopped over: it does not turn round, and it goes on.
 { await s.put(-560, 1500); for (let i = 0; i < 9 && G.def?.id !== 'plane'; i++) { if (!G.riding) G.summon('jetpack'); s.hold('Space', 2); G.summon('plane'); } v = G.current; f = v.flight; let over = 0, back = 0, all = 0;

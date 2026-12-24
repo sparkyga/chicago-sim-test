@@ -1,4 +1,6 @@
 import type { Pack } from '../format';
+import { CURB_H } from '../classes';
+import { inRing } from '../collision';
 import type { HeightGrid } from './ground';
 import { houseTrim } from './houseTrim';
 import { Shape, type ShapeGeo } from './shape';
@@ -16,7 +18,7 @@ export function buildProps(p: Pack, size: number, H: HeightGrid, posts: Posts, s
   const a = p.a, S = new Shape();
   S.twoSided = true;
   if (a.px) furniture(a, size, H, S, posts);
-  if (a.txy) tracks(a, size, S);
+  if (a.txy) tracks(a, size, S, H);
   if (a.dek) railings(a, size, S);
   if (a.bstyle) houseTrim(a, size, S, H, posts, steps, doors, pads);
   return S.done();
@@ -169,15 +171,17 @@ function bike(S: Shape, x: number, z: number, f = 0x5fc3ea) {
 }
 
 /** Rail lines: rails and ties, plus girders where the line is raised. */
-function tracks(a: Pack['a'], size: number, S: Shape) {
-  const { t0, txy, tz, tf } = a, legs: number[] = [];
+function tracks(a: Pack['a'], size: number, S: Shape, H: HeightGrid) {
+  const { t0, txy, tz, tf } = a, legs: number[] = [], bare = (a as unknown as { bare?: Float32Array[] }).bare;
+  // The heights are those of the survey, and the ballast is drawn a curb higher: on the ground, ties lie on top of it.
+  const top = (i: number, l: number) => { const y = tz[i] * 0.01; return tf[i] & 1 || (i > t0[l] && tf[i - 1] & 1) ? y : Math.max(y, H.at(size / 2 + txy[i * 2] * 0.01, size / 2 + txy[i * 2 + 1] * 0.01) + CURB_H + 0.17); };
   S.at(size / 2, 0, size / 2);
   for (let i = 0; i < (a.pt?.length ?? 0); i++) if (a.pt[i] === P.COLUMN) legs.push((a.px[i] / 65535 - 0.5) * size, (a.py[i] / 65535 - 0.5) * size);
   for (let l = 0; l + 1 < t0.length; l++) {
-    let run = 0.4, beam = 3;
+    let run = 0.4, beam = 3, rib = 0.5;
     const laid: number[] = []; // middles of the cross-beams
     for (let i = t0[l]; i + 1 < t0[l + 1]; i++) {
-      const ax = txy[i * 2] * 0.01, az = txy[i * 2 + 1] * 0.01, ay = tz[i] * 0.01, bx = txy[i * 2 + 2] * 0.01, bz = txy[i * 2 + 3] * 0.01, by = tz[i + 1] * 0.01;
+      const ax = txy[i * 2] * 0.01, az = txy[i * 2 + 1] * 0.01, ay = top(i, l), bx = txy[i * 2 + 2] * 0.01, bz = txy[i * 2 + 3] * 0.01, by = top(i + 1, l);
       const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz);
       if (L < 0.05) continue;
       const ux = dx / L, uz = dz / L, nx = -uz, nz = ux, up = tf[i] & 1, metra = tf[i] & 2;
@@ -198,7 +202,18 @@ function tracks(a: Pack['a'], size: number, S: Shape) {
         S.quad(at(run - hw, -hl, y - 0.2), at(run + hw, -hl, y - 0.2), at(run + hw, hl, y - 0.2), at(run - hw, hl, y - 0.2), 0x55483d);
       }
       run -= L;
-      if (up) {
+      if (up && bare?.some((q) => inRing(q, size / 2 + (ax + bx) / 2, size / 2 + (az + bz) / 2))) continue; // a hand-built bridge carries the rails
+      // Over streets the railroad lies between two plate girders as high as a table, on a thin floor: there is little room above the trucks.
+      if (up && metra) {
+        const y0 = -0.7, y1 = 0.85, w = 0.09;
+        S.quad(at(0, -2, y0), at(L, -2, y0), at(L, 2, y0), at(0, 2, y0), GIRDER); S.quad(at(0, 2, -0.36), at(L, 2, -0.36), at(L, -2, -0.36), at(0, -2, -0.36), GIRDER);
+        for (const o of [-2.08, 2.08]) {
+          S.quad(at(0, o + w, y0), at(L, o + w, y0), at(L, o + w, y1), at(0, o + w, y1), GIRDER); S.quad(at(L, o - w, y0), at(0, o - w, y0), at(0, o - w, y1), at(L, o - w, y1), GIRDER);
+          for (const [e, d] of [[y1, 1], [y0 + 0.05, -1]]) { const b = 0.2, q = [at(0, o + b, e), at(L, o + b, e), at(L, o - b, e), at(0, o - b, e)]; if (d < 0) q.reverse(); S.quad(q[0], q[1], q[2], q[3], GIRDER); }
+          for (let e = rib; e < L; e += 1.9) for (const k of [-0.17, 0.17]) S.quad(at(e, o + k, y0), at(e, o, y0), at(e, o, y1), at(e, o + k, y1), GIRDER, 0, true);
+        }
+        rib += Math.ceil((L - rib) / 1.9) * 1.9 - L;
+      } else if (up) {
         for (const o of [-0.95, 0.95]) {
           const y0 = -1.5, y1 = -0.35;
           S.quad(at(0, o, y0), at(L, o, y0), at(L, o, y1), at(0, o, y1), GIRDER, 0, true);

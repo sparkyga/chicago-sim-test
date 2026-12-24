@@ -1,5 +1,7 @@
 # Builder "light": sky, sun, water, night and weather
 
+Go by worth for the picture, not by the order of the list, and push after each finished step: sky and sun first, then water, then night, then weather. Time per frame may not rise by more than 5 % on phones: `speed` works on that at the same time. `switches` works in `patch.ts` and the clock. The last push is due at 13:30 UTC.
+
 The bar goes up a step, within the art style: low-poly, clean, flat colours. No higher resolution, no photo look. The cheapest way to lift every single picture of the game at once is light and air. Today: the sky is a plain gradient with a few specks of cloud, evening light hardly warms anything, things stand on the ground without any darkening where they touch it, the lake is a flat blue with stripes, night is dark blue with lit windows.
 Files: `src/render/{atmosphere,stage,glsl,materials,fx}.ts`, water in `src/world` and `src/render`, lamps in `src/world/build/props.ts`. Three other builders have just changed materials (foliage, houses, haze): read `.v2/reports/{green,houses,beyond}.md` and build on what they made.
 

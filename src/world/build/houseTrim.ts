@@ -133,6 +133,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
   for (let b = 0; b < bstyle.length; b++) {
     if (bflag[b] & 4) continue;
     if (bstyle[b] === STYLE.CANOPY) { canopy(b); continue; }
+    if (a.pz0[bp0[b]] > bgmed[b] + 200) continue; // a walkway over a street
     const st = bstyle[b], sd = bseed[b], g = bgmed[b] * 0.01, q = bp0[b], K = lookOf(a, b), b0 = K.b0, top = pz1[q] * 0.01, shop = K.open, pitched = proof[q] >= 0, r = pr0[q], s = rv0[r], e = rv0[r + 1], roof = pitched ? roofParams(a, q) : undefined;
     // The same heights as in facades.ts, or porches and steps would miss the floors.
     const H0 = (roof ? eaveOf(a, q, roof) : top + (PARAPET[st] ?? 0)) - g, { n: lv, h: fh } = floors(K, shop, bfl[b], H0, !roof), z0 = (k: number) => (shop ? (k ? SHOP_H + (k - 1) * fh : 0.1) : b0 + k * fh);

@@ -73,7 +73,7 @@ export class Barn {
   }
 
   // -------------------------------------------------------------- in the dark --
-  private get eve() { const t = this.g.stage.conditions.time, d = new Date(t.getTime() - 5 * 3600000), [m, k] = DATE.format(d).split('/').map(Number); return m === 12 && k === 24 && (chicagoHour(t) >= 22 || chicagoHour(t) < 5); }
+  private get eve() { const t = this.g.truth.time, d = new Date(t.getTime() - 5 * 3600000), [m, k] = DATE.format(d).split('/').map(Number); return m === 12 && k === 24 && (chicagoHour(t) >= 22 || chicagoHour(t) < 5); }
   private prelude() {
     if (this.eve && !this.evening) { this.queue.push(...EVE); }
     if (this.told) { this.after = 'hum'; this.queue.push({ rest: 1.5 }); return; }
