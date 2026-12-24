@@ -124,7 +124,7 @@ export class Locals {
     if (y === null) { if (was) { W.remove(all(was)); this.bodies.delete(l); } return; }
     if (was && Math.abs(was.x - x) + Math.abs(was.z - z) < 0.02) { was.y0 = y - 0.1; was.y1 = y + 1.7; return; }
     if (was) W.remove(all(was));
-    const p = { x, z, r: 0.24, y0: y - 0.1, y1: y + 1.7 };
+    const p: Post = { x, z, r: 0.24, y0: y - 0.1, y1: y + 1.7, soft: false }; // nobody squeezes through a person, they step aside
     this.bodies.set(l, p); W.add(all(p));
   }
   /** They take up what they do. */

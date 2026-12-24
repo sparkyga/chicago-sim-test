@@ -65,6 +65,7 @@ export const TURF_GLSL = /* glsl */ `
 uniform mediump sampler2DArray uCover;
 uniform sampler2D uLayer;
 uniform float uFallen, uBloom, uFall, uGreen, uDeep;
+uniform vec2 uWind;
 ${NOISE_GLSL}
 void coverAt(vec2 w, out vec4 m, out vec4 o) {
   vec2 g = (w - uGrid.xy) / uGrid.z;
@@ -130,10 +131,12 @@ void turf(inout vec3 c, int k, vec2 w, float px, vec4 m, vec4 o, vec3 A, vec4 B,
       c = mix(c, vec3(0.62, 0.55, 0.12), 0.05 * where * (1.0 - mid));
     }
   } else if (k == 16) {
-    float wet = 1.0 - smoothstep(0.6, 2.2, m.w + (B.b - 0.5) * 0.8), line = 2.9 + 1.3 * A.g + 0.5 * B.g, weed = (1.0 - smoothstep(0.08, 0.34, abs(m.w - line))) * smoothstep(0.42, 0.60, F.r);
+    float wet = 1.0 - smoothstep(0.6, 2.2, m.w + (B.b - 0.5) * 0.8), line = 2.9 + 1.3 * A.g + 0.5 * B.g;
+    vec4 rag = noise4(w, 1.7); // the distance to the water comes in steps of its raster, so what the waves left lies in scraps and not along a line
+    float weed = (1.0 - smoothstep(0.10, 0.80, abs(m.w - line + (rag.g - 0.5) * 1.4))) * smoothstep(0.52, 0.66, rag.r * 0.7 + F.r * 0.3);
     c *= 1.0 + 0.10 * (B.r - 0.5) + 0.07 * mid * (B.b - 0.5) + 0.10 * fine * (F.a - 0.5);
     c = mix(c, c * vec3(0.62, 0.60, 0.58), wet);
-    c = mix(c, vec3(0.13, 0.12, 0.06), weed * 0.7 * mid);
+    c = mix(c, vec3(0.13, 0.12, 0.06), weed * 0.55 * mid);
     float foot = mid > 0.0 ? 1.0 - smoothstep(-0.03, 0.03, prints(w, 2.6, 0.45)) : 0.0;
     c *= 1.0 - 0.20 * foot * (1.0 - wet) * (1.0 - smoothstep(0.03, 0.12, px));
   } else if (k == 3 || k == 6) { // weeds and moss in the cracks and along the edges
@@ -199,6 +202,12 @@ vec3 groundSnow(vec3 c, int k, vec3 n, vec2 w, float px, vec4 m, vec4 o, vec3 A,
   float mid = 1.0 - smoothstep(0.06, 0.4, px), fine = 1.0 - smoothstep(0.008, 0.035, px), much = smoothstep(0.0, 0.4, uSnow);
   vec2 q = snowOn(k, w, m, o, A, B, hold);
   if (!deep) c *= mix(1.0, roadway(k) ? 0.80 : 0.88, much * (1.0 - uFall * 0.5)); // damp
+  float gale = length(uWind);
+  if (!deep && gale > 4.0 && uSnow > 0.3 && uWet < 0.5) { // dry snow snakes over the street with the wind
+    vec2 d = uWind / gale, s = vec2(dot(w, d), dot(w, vec2(-d.y, d.x))); s.y += 0.8 * sin(s.x * 0.21 + uTime * 0.7);
+    float v = noise4(vec2(s.x * 0.16 - uTime * gale * 0.13, s.y), 14.0).b * 0.6 + noise4(vec2(s.x * 0.10 - uTime * gale * 0.09, s.y * 1.3 + 5.0), 25.0).b * 0.4;
+    c = mix(c, SNOW * 0.94, smoothstep(0.52, 0.76, v) * smoothstep(4.0, 9.0, gale) * (0.35 + 0.45 * uFall));
+  }
   if (roadway(k)) c = mix(c, vec3(0.40, 0.41, 0.43), 0.30 * much * (1.0 - uFall) * smoothstep(0.40, 0.66, B.g * 0.6 + A.b * 0.4)); // salt
   if (k == 8) c = mix(c, vec3(dot(c, vec3(0.4))) * vec3(1.0, 0.93, 0.82), 0.6 * much);
   float grain = deep ? (B.b - 0.5) * 0.50 + (B.a - 0.5) * 0.30 + ((F.b - 0.5) * 0.55 + (F.a - 0.5) * 0.55) * fine + (A.b - 0.5) * 0.45 : (B.b - 0.5) * 0.34 + (B.a - 0.5) * 0.16 * mid;
