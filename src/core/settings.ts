@@ -11,6 +11,11 @@ export interface Settings {
   /** Multiplier on the device pixel ratio. */
   renderScale: number;
   volume: number;
+  /** The soundtrack: on or off, its loudness, how much of the time, and a line with the title. */
+  music: boolean;
+  musicVolume: number;
+  musicOften: 'rare' | 'often' | 'always';
+  musicTitle: boolean;
   time: 'live' | 'morning' | 'noon' | 'sunset' | 'night';
   weather: 'live' | 'clear' | 'cloudy' | 'rain' | 'storm' | 'snow' | 'fog';
   season: 'live' | 'spring' | 'summer' | 'autumn' | 'winter';
@@ -39,6 +44,10 @@ export const DEFAULTS: Settings = {
   shadows: true,
   renderScale: 1,
   volume: 0.7,
+  music: true,
+  musicVolume: 0.5,
+  musicOften: 'often',
+  musicTitle: true,
   time: 'live',
   weather: 'live',
   season: 'live',

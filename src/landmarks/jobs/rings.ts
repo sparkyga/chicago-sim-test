@@ -68,7 +68,7 @@ export function rings(g: Game) {
   function begin() {
     let t = 0, missed = 0, e = true;
     const first = !g.quests.has(ID), n = V.length;
-    if (!R.start({ id: ID, name: NAME, over: () => { next = -1; }, tick(dt): Status | null {
+    if (!R.start({ id: ID, name: NAME, music: 'race', over: () => { next = -1; }, tick(dt): Status | null {
       const P = g.player, held = g.input.held('KeyE', 'Leave');
       t += dt; missed -= dt;
       // E is spent on "Land first" by the time this runs, so look at the key itself.

@@ -114,7 +114,7 @@ export function buoys(g: Game) {
     let t = 0, miss = 0, off = 0, note = '', noteT = 0, prev: P2 = [g.player.x, g.player.z];
     const first = !g.quests.has(ID);
     if (R.current) R.stop();
-    if (!R.start({ id: ID, name: NAME, over: () => { next = -1; }, tick(dt): Status | null {
+    if (!R.start({ id: ID, name: NAME, music: 'race', over: () => { next = -1; }, tick(dt): Status | null {
       const P = g.player, now: P2 = [P.x, P.z], n = BUOYS.length, aim = next < n ? BUOYS[next] : GATE, d = Math.hypot(P.x - aim[0], P.z - aim[1]);
       t += dt; noteT -= dt;
       if (next < n) {
