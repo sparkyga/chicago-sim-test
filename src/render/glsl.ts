@@ -31,6 +31,8 @@ vec3 skyAt(vec3 d) {
   float s = max(dot(d, uSunDir), 0.0);
   return c + uSunCol * (0.05 * pow(s, 6.0) + 0.10 * pow(s, 48.0));
 }
+/** Share of the sky in a pane that mirrors along R at height y: low down it shows the houses across the street, not the bright horizon. */
+float open_(vec3 R, float y) { return mix(0.3, 1.0, smoothstep(0.0, 0.25, R.y + (y - 13.0) * 0.035)); }
 /** x: street-lamp light, y: distance from shore in metres (0..60), z: open water. */
 vec3 auxAt(vec2 w) { return texture(uAux, (w - uGrid.xy) / (uGrid.z * uGrid.w)).rgb * vec3(1.0, 63.75, 1.0); }
 float band(float x, float a, float b, float w) { return clamp((x - a) / w + 0.5, 0.0, 1.0) * clamp((b - x) / w + 0.5, 0.0, 1.0); }
@@ -58,6 +60,16 @@ vec3 fogged(vec3 c, vec3 wp) {
   d /= max(r, 0.001);
   d.y = max(d.y, 0.0) * 0.6;
   return mix(c, linearToOutputTexel(vec4(skyAt(normalize(d + vec3(0.0, 1e-4, 0.0))), 1.0)).rgb, f);
+}
+`;
+
+/** Shadow of a hand over the city: a palm with its fingers, and the arm behind it. */
+export const UNDER = /* glsl */ `
+uniform vec4 uOver; uniform vec2 uOverD;
+float overhead(vec3 p) {
+  float h = max(uOver.y - p.y, 0.0); vec2 q = p.xz - uOver.xz + uSunDir.xz * min(h / max(uSunDir.y, 0.28), 900.0); q = vec2(dot(q, uOverD), dot(q, vec2(-uOverD.y, uOverD.x)));
+  float palm = length(q / vec2(250.0, 125.0)), arm = abs(q.y) / 105.0 + smoothstep(-60.0, 120.0, q.x) * 9.0 + smoothstep(-500.0, -1100.0, q.x) * 2.0;
+  return uOver.w * step(0.0, h - 1.0) * (1.0 - smoothstep(0.55, 1.15, min(palm, arm)));
 }
 `;
 
@@ -92,171 +104,6 @@ vec3 beam(vec3 albedo, vec3 n) {
   L /= max(d, 0.01);
   float c = dot(-L, uBeamD.xyz);
   return albedo * vec3(1.0, 0.93, 0.80) * (uBeamP.w * smoothstep(uBeamD.w, mix(uBeamD.w, 1.0, 0.45), c) * (0.25 + 0.75 * max(dot(n, L), 0.0)) / (1.0 + d * d * 0.0045) * smoothstep(90.0, 50.0, d));
-}
-`;
-
-/** Procedural walls: windows, doors, shopfronts and trim drawn from the wall
- *  coordinates. Sets col, glow and shine. */
-export const FACADE = /* glsl */ `
-vec3 pick(float s, vec3 a, vec3 b, vec3 c, vec3 d) { return s < 0.25 ? a : s < 0.5 ? b : s < 0.75 ? c : d; }
-void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 F, vec3 wp, float pu, float pv) {
-  float st = inf.x, lv = max(1.0, inf.z), sd = inf.w;
-  int fl = int(inf.y + 0.5), kind = fl & 3;
-  bool shop = (fl & 8) != 0 && kind == 2 && (fl & 16) != 0, ground = (fl & 16) != 0, ent = (fl & 4) != 0;
-  float px = max(pu, pv), r1 = h11(sd + 0.5), r2 = h11(sd * 3.7 + 9.0);
-  if ((fl & 64) != 0) { col *= 0.94 + 0.10 * vnoise(F.xy * 0.7 + sd); return; }
-  if ((fl & 128) != 0) {
-    if (N.y < 0.97) { // shingles
-      float k = 1.0 - smoothstep(0.08, 0.3, px);
-      float row = floor(F.y / 0.3);
-      col *= 1.0 + k * (h21(vec2(row, floor(F.x / 0.4 + row * 0.5))) - 0.5) * 0.16 - k * 0.12 * band(fract(F.y / 0.3), 0.0, 0.14, pv / 0.3);
-    } else {
-      float k = 1.0 - smoothstep(0.1, 0.5, px);
-      col *= 0.93 + 0.14 * vnoise(wp.xz * 0.23) + k * 0.05 * (vnoise(wp.xz * 6.0) - 0.5);
-      col *= 1.0 - 0.10 * k * band(fract(wp.x / 1.8), 0.0, 0.03, pu / 1.8 + 0.01);
-    }
-    return;
-  }
-  float u = F.x, v = F.y, L = F.z, H = F.w;
-  vec3 wall = col;
-  // Masonry: tint per course so walls do not look like plastic.
-  float near = 1.0 - smoothstep(0.05, 0.22, px);
-  bool brick = st > 1.5 && st < 6.5 || st > 6.5 && st < 11.5 || st > 12.5 && st < 13.5;
-  if (st > 0.5 && st < 1.5) wall *= 1.0 - 0.13 * near * smoothstep(0.75, 1.0, fract(v / 0.19));
-  else if (brick) {
-    float row = floor(v / 0.16);
-    wall *= 1.0 + near * 0.13 * (h21(vec2(row, floor(u / 0.44 + row * 0.5) + sd)) - 0.5) - near * 0.06 * band(fract(v / 0.16), 0.0, 0.16, pv / 0.16);
-  }
-  wall *= 0.95 + 0.10 * vnoise(vec2(u, v) * 0.16 + sd);
-  vec3 trim = vec3(0.70, 0.66, 0.57), frameC = vec3(0.80, 0.79, 0.75);
-  float b0 = 0.0, sp = 2.7, ww = 1.15, s0 = 0.85, s1 = 0.55, skip = 0.0, top = 0.8, mull = 0.0;
-  bool stone = false, tower = false;
-  if (st < 0.5) { sp = 99.0; }
-  else if (st < 1.5) { b0 = 0.8; ww = 1.0; top = 0.4; frameC = vec3(0.88, 0.87, 0.83); }
-  else if (st < 2.5) { b0 = 1.1; stone = true; }
-  else if (st < 3.5) { b0 = 1.3; sp = 2.4; ww = 1.2; stone = true; trim = vec3(0.62, 0.60, 0.53); }
-  else if (st < 4.5) { b0 = 1.1; sp = 2.8; ww = 1.5; stone = true; mull = 1.0; }
-  else if (st < 5.5) { stone = true; sp = 2.5; }
-  else if (st < 6.5) { b0 = 0.2; sp = 3.1; ww = 2.0; s0 = 0.4; s1 = 0.45; frameC = vec3(0.10, 0.10, 0.11); mull = 1.0; }
-  else if (st < 7.5) { sp = 4.0; ww = 3.0; s0 = 1.0; s1 = 0.5; mull = 3.0; frameC = vec3(0.16, 0.19, 0.18); }
-  else if (st < 8.5) { sp = 9.0; ww = 4.0; s0 = 2.2; skip = 0.5; }
-  else if (st < 9.5) { b0 = 1.0; sp = 3.4; ww = 2.3; stone = true; mull = 2.0; }
-  else if (st < 10.5) { sp = 2.6; ww = 1.25; stone = true; tower = true; }
-  else if (st < 11.5) { sp = 3.4; ww = 2.7; s0 = 0.6; s1 = 0.35; mull = 1.0; tower = true; frameC = vec3(0.24, 0.24, 0.25); }
-  else if (st < 12.5) { sp = 1.55; ww = 1.43; s0 = 0.08; s1 = 0.75; tower = true; frameC = vec3(0.35, 0.42, 0.46); }
-  else if (st < 13.5) { b0 = 1.6; sp = 3.6; ww = 1.3; top = 1.4; }
-  else { sp = 99.0; }
-  if (!tower) {
-    if (kind == 1) { sp *= 1.75; ww *= 0.8; skip = max(skip, 0.42); }
-    else if (kind == 3) { sp *= 1.15; ww = min(ww, 1.1); skip = max(skip, 0.12); }
-  }
-  bool bay = (fl & 32) != 0, blank = kind == 0 || L < (bay ? 0.8 : 1.7) || sp > 50.0;
-  float fh = max(2.2, (H - b0 - top) / lv);
-  if (st > 12.5 && st < 13.5) fh = max(4.0, H - b0 - top);
-  float n = max(1.0, floor((L - 0.5) / sp)), cw = L / n;
-  ww = min(bay ? 1.25 : ww, cw - (bay ? 0.24 : 0.35) * step(sp, 50.0));
-  float iu = floor(u / cw), fu = u - (iu + 0.5) * cw, iv = floor((v - b0) / fh), fv = v - b0 - iv * fh;
-  float lo = min(s0, fh * 0.32), hi = fh - min(s1, fh * 0.2), a = ww * 0.5;
-  float on = blank || iv < 0.0 || iv >= lv ? 0.0 : step(skip, h21(vec2(iu * 3.1 + sd, floor(L * 7.0))));
-  vec2 id = vec2(iu + sd * 1.7, iv * 1.3 + floor(L * 3.0));
-  // The front door takes the place of one ground-floor window.
-  float du = 0.0;
-  bool door = ent && kind == 2 && !shop && ground && L > 2.6 && st > 0.5 && st < 13.5;
-  if (door) { float at = clamp(L * (0.2 + 0.15 * mod(sd, 5.0)), 1.1, L - 1.1); du = u - at; if (iv < 0.5 && abs((iu + 0.5) * cw - at) < a + 0.95) on = 0.0; } // the whole window, not a slice of it
-  if (shop && v < 4.1) on = 0.0;
-  // Base and cornice.
-  if (stone && b0 > 0.0 && ground) wall = mix(wall, trim * 0.92, band(v, -9.0, b0 * 0.75, pv));
-  if (stone && kind == 2) wall = mix(wall, trim, band(v, H - 0.62, H + 0.05, pv) * 0.9 + 0.5 * band(v, H - 0.95, H - 0.85, pv));
-  vec3 c = wall;
-  // Window surround, frame and glass.
-  float e = max(pu, 0.001), g = max(pv, 0.001), arch = 0.0;
-  if (st > 12.5 && st < 13.5) arch = a - sqrt(max(a * a - fu * fu, 0.0));
-  float box = band(fu, -a, a, e) * band(fv, lo, hi - arch, g) * on;
-  if (stone) c = mix(c, trim, on * max(band(fu, -a - 0.18, a + 0.18, e) * band(fv, hi, hi + 0.26, g), band(fu, -a - 0.14, a + 0.14, e) * band(fv, lo - 0.18, lo, g)));
-  c = mix(c, frameC, on * band(fu, -a - 0.07, a + 0.07, e) * band(fv, lo - 0.06, hi - arch + 0.06, g));
-  float fres = 0.10 + 0.75 * pow(1.0 - max(dot(N, V), 0.0), 3.0);
-  vec3 refl = skyAt(reflect(-V, N)), dark = vec3(0.045, 0.06, 0.075);
-  float rnd = h21(id), blind = step(0.45, h21(id + 7.0)) * step(st, 11.5);
-  vec3 glass = mix(dark, vec3(0.36, 0.33, 0.28), blind * band(fv, mix(lo, hi, 0.35 + 0.6 * rnd), hi, g) * 0.8);
-  glass = mix(glass, refl, fres * (st > 11.5 && st < 12.5 ? 1.0 : 0.8) + (st > 11.5 && st < 12.5 ? 0.18 : 0.0));
-  glass *= 1.0 - 0.45 * band(fv, hi - arch - 0.16, hi, g) - 0.2 * band(fu, -a, -a + 0.08, e);
-  float bars = 0.0;
-  if (mull < 0.5 && st < 11.5) bars = band(fv, (lo + hi) * 0.5 - 0.035, (lo + hi) * 0.5 + 0.035, g);
-  else if (mull > 0.5) {
-    float m = mull < 1.5 ? 2.0 : mull < 2.5 ? 3.0 : 4.0, q = fract((fu + a) / ww * m);
-    bars = band(q, -0.5, 0.035 * m / ww, e * m / ww) + band(q, 1.0 - 0.035 * m / ww, 1.5, e * m / ww);
-    if (mull > 1.5) bars += band(fract((fv - lo) / (hi - lo) * 3.0), 0.0, 0.07, g * 3.0 / (hi - lo));
-  }
-  glass = mix(glass, frameC, clamp(bars, 0.0, 1.0));
-  c = mix(c, glass, box);
-  float lit = step(1.0 - uLitP, h21(id + 3.3)) * uNight;
-  vec3 warm = pick(h21(id + 5.1), vec3(1.0, 0.70, 0.36), vec3(1.0, 0.80, 0.52), vec3(0.95, 0.86, 0.72), vec3(0.62, 0.74, 1.0) * 0.8);
-  vec3 lamp = warm * lit * (0.55 + 0.45 * h21(id + 1.7)) * (0.75 + 0.5 * (fv - lo) / fh);
-  glow += lamp * box * (1.0 - clamp(bars, 0.0, 1.0));
-  // Too small to draw: fall back to the average so far walls do not shimmer.
-  float cov = blank ? 0.0 : (1.0 - skip) * ww * (hi - lo) / (cw * fh) * step(b0, v) * step(v, b0 + lv * fh);
-  float far = smoothstep(0.35, 1.1, px);
-  c = mix(c, mix(wall, mix(dark * 2.0, refl, fres * 0.8), cov), far);
-  // At night some windows stay lit: single ones first, small groups far away. Fewer and brighter than close up, as city lights look.
-  vec2 many = floor(vec2(iu, iv) / exp2(ceil(log2(max(px * 0.42, 1.0))))) + vec2(sd * 1.7, floor(L * 3.0));
-  glow = mix(glow, pick(h21(many + 5.1), vec3(1.0, 0.70, 0.36), vec3(1.0, 0.80, 0.52), vec3(0.95, 0.86, 0.72), vec3(0.62, 0.74, 1.0) * 0.8) * cov * uNight * mix(uLitP * 0.5, 2.0 * step(1.0 - uLitP * 0.42, h21(many + 3.3)), 0.8), far);
-  // Styles with their own patterns.
-  if (st > 11.5 && st < 12.5) c = mix(c, vec3(0.30, 0.37, 0.42), (1.0 - far) * 0.5 * band(fv, hi, fh + 0.1, g));
-  if (st > 10.5 && st < 11.5 && kind != 0) c = mix(c, col * 1.08, (1.0 - far) * band(fv, fh - 0.28, fh + 1.0, g));
-  if (st > 13.5 && st < 14.5) { // parking deck: open bands
-    float o = band(mod(v, 3.1), 1.15, 2.75, pv) * step(v, H - 0.6) * (1.0 - band(abs(fract(u / 8.0) - 0.5) * 8.0, 3.7, 9.0, pu));
-    c = mix(col, vec3(0.05, 0.05, 0.055), o * 0.9);
-    glow += vec3(0.75, 0.8, 0.85) * o * uNight * 0.18;
-  }
-  if (st < 0.5 && (kind == 3 || kind == 2) && L > 3.2) { // garage door
-    float d = band(u, 0.45, L - 0.45, pu) * band(v, -1.0, 2.25, pv);
-    vec3 dc = pick(r1, vec3(0.78), vec3(0.62, 0.60, 0.55), vec3(0.45, 0.33, 0.26), vec3(0.70, 0.72, 0.70));
-    c = mix(c, dc * (1.0 - 0.18 * near * band(fract(v / 0.55), 0.0, 0.09, pv / 0.55)), d);
-  }
-  if (shop && v < 4.1) { // shopfront
-    float m = max(1.0, floor(L / 6.5)), sw = L / m, iS = floor(u / sw), us = u - iS * sw;
-    vec2 q = vec2(iS + sd, floor(L));
-    vec3 sign = pick(h21(q), vec3(0.42, 0.08, 0.07), vec3(0.05, 0.19, 0.30), vec3(0.06, 0.24, 0.16), vec3(0.62, 0.44, 0.10)) * (0.7 + 0.6 * h21(q + 2.0));
-    vec3 pier = mix(wall, trim, 0.25);
-    float inb = band(us, 0.3, sw - 0.3, pu);
-    float mu = band(fract((us - 0.3) / 1.7), 0.0, 0.045, pu / 1.7) * step(us, sw - 0.6);
-    float gl = inb * band(v, 0.5, 3.0, pv) * (1.0 - mu);
-    // Shelves of goods behind the glass.
-    vec2 gd = vec2(floor(us / 0.34), floor(v / 0.62));
-    float item = h21(gd + q), sh = band(fract(us / 0.34), 0.12, 0.88, pu / 0.34) * band(fract(v / 0.62), 0.06, 0.25 + 0.6 * item, pv / 0.62) * step(0.3, item) * step(v, 2.3) * near;
-    vec3 inside = mix(vec3(0.06, 0.058, 0.055), vec3(0.17, 0.145, 0.11), smoothstep(0.4, 3.0, v));
-    inside = mix(inside, pick(h21(gd * 1.7 + q), vec3(0.36, 0.12, 0.08), vec3(0.10, 0.22, 0.28), vec3(0.42, 0.34, 0.16), vec3(0.30, 0.30, 0.28)) * 0.7, sh);
-    c = mix(pier, vec3(0.10, 0.10, 0.10), inb * band(v, 0.0, 3.05, pv));
-    c = mix(c, mix(inside, refl, fres * 0.85), gl);
-    if (sw > 3.4) { // the door, at the right end; buildProps in world/build/props.ts knows where
-      float dx = us - sw + 1.1;
-      c = mix(c, mix(pier, sign, 0.6) * 0.5, band(dx, -0.6, 0.6, pu) * band(v, 0.0, 3.05, pv));
-      c = mix(c, mix(vec3(0.085, 0.08, 0.072), refl, fres * 0.8), band(dx, -0.45, 0.45, pu) * (band(v, 0.3, 2.14, pv) + band(v, 2.3, 2.94, pv)));
-      c = mix(c, vec3(0.62, 0.60, 0.54), band(dx, -0.4, -0.35, pu) * band(v, 0.85, 1.4, pv));
-      gl *= 1.0 - band(dx, -0.6, 0.6, pu) * 0.6;
-    }
-    float sg = inb * band(v, 3.15, 3.85, pv);
-    c = mix(c, sign, sg);
-    c = mix(c, vec3(0.86, 0.83, 0.75), sg * band(v, 3.36, 3.64, pv) * band(us, sw * 0.5 - 1.5, sw * 0.5 + 1.5, pu) * step(0.42, fract(us * 2.6 + h21(q) * 3.0)) * 0.9);
-    float open = step(h21(q + 4.0), 0.72);
-    glow += uNight * open * (gl * vec3(1.0, 0.78, 0.48) * (0.20 + 0.30 * smoothstep(0.3, 3.0, v) + inside * 1.5) + sg * sign * 1.3);
-    if (h21(q + 6.0) < 0.45) { // awning
-      vec3 aw = mod(floor(us / 0.45), 2.0) < 1.0 ? sign * 1.25 : vec3(0.80, 0.77, 0.70);
-      c = mix(c, aw * mix(0.7, 1.1, (v - 2.45) / 0.7), inb * band(v, 2.45, 3.15, pv));
-    }
-  }
-  if (door) {
-    vec3 dc = pick(r2, vec3(0.05, 0.12, 0.09), vec3(0.28, 0.06, 0.05), vec3(0.06, 0.09, 0.16), vec3(0.24, 0.13, 0.07));
-    float dy = v - b0;
-    c = mix(c, trim, band(du, -0.78, 0.78, pu) * band(dy, -0.1, 2.75, pv));
-    c = mix(c, dc, band(du, -0.52, 0.52, pu) * band(dy, 0.0, 2.1, pv));
-    c = mix(c, mix(dark, refl, fres), band(du, -0.3, 0.3, pu) * band(dy, 1.0, 1.85, pv) + band(du, -0.52, 0.52, pu) * band(dy, 2.2, 2.6, pv));
-    glow += uNight * LAMP * 0.5 * exp(-(du * du * 1.4 + (dy - 2.5) * (dy - 2.5) * 0.9));
-  }
-  // Contact shade at the foot of the wall and under the cornice.
-  if (ground) c *= mix(0.70, 1.0, smoothstep(-0.2, 1.7, v));
-  if (stone) c *= 1.0 - 0.22 * band(v, H - 1.25, H - 0.62, max(pv, 0.25));
-  col = c;
 }
 `;
 
@@ -313,6 +160,22 @@ void groundDetail(inout vec3 c, int k, vec2 w, float px, inout float hold) {
   else if (k == 30 || k == 31 || k == 38) { c *= 0.92 + 0.10 * n2 - 0.12 * mid * step(0.8, vnoise(w * 5.0)); hold = 0.72; }
   else if (k == 21) { c *= 0.95 + 0.06 * n2; }
   else if (k == 45) { vec2 f = fract(w / 0.07) - 0.5; c *= 0.9 + 0.1 * n2 + (1.0 - smoothstep(0.01, 0.03, px)) * 0.3 * (0.4 - smoothstep(0.02, 0.09, dot(f, f))); } // ribbed plate at a crosswalk
+  else if (k == 46 || k == 47) { // bricks in herringbone, 12 by 24 cm: cells of four kinds, two lie across and two along
+    vec2 q = w / 0.12, i = floor(q), f = fract(q); float m = mod(i.x - i.y, 4.0), u, v; vec2 id = i;
+    if (m < 0.5) { u = f.x; v = f.y; } else if (m < 1.5) { u = 1.0 + f.x; v = f.y; id.x -= 1.0; } else if (m < 2.5) { u = 1.0 + f.y; v = f.x; id.y -= 1.0; } else { u = f.y; v = f.x; }
+    float near = 1.0 - smoothstep(0.03, 0.11, px), r = h21(id);
+    c *= 0.90 + 0.10 * n1 + 0.08 * n2 + near * (k == 46 ? 0.42 : 0.24) * (r - 0.5);
+    if (k == 46) c = mix(c, c * vec3(0.72, 0.70, 0.86), near * step(0.82, r));
+    c *= 1.0 - 0.38 * near * (1.0 - smoothstep(0.05, 0.05 + 0.04 + px * 4.0, min(min(u, 2.0 - u), min(v, 1.0 - v))));
+    hold = 0.86;
+  }
+  else if (k == 48) { // brick pavers, with a pale band every few metres
+    float r = floor(w.y / 0.115), u = w.x / 0.23 + r * 0.5, t = h21(vec2(floor(u), r));
+    c *= 0.93 + 0.08 * n1 + 0.06 * n2; c = mix(c, c * mix(vec3(0.74, 0.76, 0.80), vec3(1.16, 1.04, 0.98), t), 0.25 + 0.75 * fine);
+    c *= 1.0 - 0.20 * fine * max(1.0 - band(fract(w.y / 0.115), 0.07, 1.2, px / 0.115), 1.0 - band(fract(u), 0.035, 1.2, px / 0.23));
+    vec2 b = abs(fract((w + 1.3) / 5.6) - 0.5) * 5.6; c = mix(c, vec3(0.60, 0.44, 0.31), 0.75 * (1.0 - smoothstep(0.25, 0.9, px)) * (1.0 - clamp((min(b.x, b.y) - 0.12) / px + 0.5, 0.0, 1.0)));
+    hold = 0.86;
+  }
 }
 `;
 
@@ -337,6 +200,10 @@ void surface(inout vec3 c, inout vec3 glow, int k, vec3 p, vec3 m, vec3 n, vec3 
     float r = floor(q.y / 0.14), j = floor(q.x / 2.4 + r * 0.37);
     c *= 0.90 + 0.10 * n1 + mid * 0.20 * (h21(vec2(r, j)) - 0.5) + near * 0.08 * vnoise(vec2(q.x * 1.6, q.y * 40.0));
     c *= 1.0 - 0.4 * near * (1.0 - band(fract(q.y / 0.14), 0.05, 1.2, px / 0.14));
+  } else if (k == 61) { // open wooden stairs: a tread every 19 cm, and one sees through between them from below
+    float f = fract(p.y / 0.19); c *= (0.86 + 0.14 * n1) * mix(0.72, mix(0.42, 1.08, band(f, 0.36, 1.2, px / 0.19)), mid);
+  } else if (k == 60) { // a front walk: slabs in the grass. It throws no shadow, see thinDepth
+    c *= 0.92 + 0.10 * n1 + 0.05 * n2; vec2 f = fract(p.xz / 1.3); c *= 1.0 - 0.12 * mid * max(1.0 - band(f.x, 0.012, 1.2, px / 1.3), 1.0 - band(f.y, 0.012, 1.2, px / 1.3));
   } else if (k == 23) { // concrete
     c *= 0.90 + 0.10 * n1 + 0.06 * n2 + near * 0.06 * (h21(floor(q * 40.0)) - 0.5);
     vec2 f = fract(q / 2.4);
@@ -361,6 +228,10 @@ void surface(inout vec3 c, inout vec3 glow, int k, vec3 p, vec3 m, vec3 n, vec3 
     // plaid, the fence turns into an even veil, one pixel in four; the change goes by blocks of pixels, not by chance, which would sparkle.
     vec2 P = floor(gl_FragCoord.xy), B = mod(floor(P * 0.5), 2.0);
     if (smoothstep(0.013, 0.027, px) > (B.x * 2.0 + abs(B.x - B.y)) * 0.25 + 0.125 ? mod(P.x, 2.0) + mod(P.y, 2.0) > 0.5 : max(f.x, f.y) < 0.5 - (k == 41 ? 0.055 + px * 2.5 : 0.035 + px * 5.0)) discard;
+  } else if (k == 40) { // thin upright bars
+    // Further away fewer and thicker ones, or they would crumble to dots. At last only the rail is left.
+    float gap = px < 0.02 ? 0.13 : 0.39;
+    if (px > 0.075 || abs(fract(q.x / gap) - 0.5) < 0.5 - max(0.011, px * 0.9) / gap) discard;
   } else if (k == 29) { c *= 0.86 + 0.14 * n1 + 0.14 * (1.0 - smoothstep(0.026, 0.068, px)) * sin(q.x * 6.2832 / 0.16); } // corrugated sheet; like the bricks gone before it makes rings
   else if (k == 30) { c *= 1.0 - 0.45 * mid * mix(0.28, 1.0 - band(fract(q.y / 0.12), 0.28, 1.2, px / 0.12), 1.0 - smoothstep(0.02, 0.051, px)); } // louvers, an even tone from afar
   else if (k == 32) { // pool water

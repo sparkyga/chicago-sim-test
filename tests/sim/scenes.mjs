@@ -43,6 +43,12 @@ export async function fresh(s, x, z, yaw = 0, y) {
   s.store.data.camera.foot = s.store.data.camera.ride = 'third';
   await s.put(x, z, yaw, y); s.run(0.4);
 }
+/** In the lantern of The Robey, at the table, with something from the shelf in the hand or nothing. */
+const inLantern = async (s, carry = null) => {
+  await s.go(-2337.8, 1049.5); const T = s.game.table, P = s.player; for (let i = 0; i < 900 && !T.ready; i++) { s.frame(); await pause(2); } if (!T.ready) throw new Error('no room in the lantern');
+  s.game.act?.cancel?.(); s.game.act = null; T.swap(true); T.stand(P, -1.78, 0.1, 62.7, -Math.PI / 2); T.carry = carry; T.layout(); s.run(0.2); return T;
+};
+const atTable = async (s, carry) => { const T = await inLantern(s, carry); s.tap('KeyE'); if (s.game.act?.title !== 'The whole city') throw new Error(`no table: ${s.game.prompts.current?.label}`); s.run(1.4); return T; };
 /** A fish wears a picture, and strips draw none: the same shape in one color. */
 const plain = (o) => { if (!o?.visible) return null; const m = o.clone(); o.updateWorldMatrix(true, false); m.traverse((q) => { if (q.isMesh) { q.material = q.material.clone(); q.material.map = null; q.material.color.set(0x7f9ca8); q.material.side = 2; } }); m.matrixAutoUpdate = false; m.matrix.copy(o.matrixWorld); return m; };
 /** At the edge of a groyne with a rod in the hands. `prep` gets the angler and helpers; `each` runs before every frame. The strip is seen from where the feet were at its start. */
@@ -374,6 +380,9 @@ export const SCENES = {
   async ruth(s) { s.conditions.time = new Date('2026-07-10T13:00:00-05:00'); await s.go(1340.8, 306.0); s.run(1.5); await take(s, 'Challenge Ruth', 1339.8, 307.2, { r: 2 }); s.run(5); s.tap('KeyD'); s.tap('Space'); return { length: 2 }; },
   /** On a bale in the dairy barn at night, eyes shut in the middle of a talk. */
   async moo(s) { s.conditions.time = new Date('2026-07-10T23:00:00-05:00'); await s.go(1358.3, 266.5); s.run(2); const f = 5.8; await fresh(s, 1358.2, 263.9, 0, f + 0.3); s.run(0.4); if (s.game.prompts.current?.label === 'Slide the door open') { s.tap('KeyE'); s.run(1.6); } await take(s, 'Sit down', 1357.6, 257.2, { y: f + 0.3 }); s.input.set('Space', true); s.run(6); return { length: 2 }; },
+/** The concert of the seventeen sea lions, some seconds into the song; and the gesture that one gets for it. */
+  async sealions(s) { for (let i = 1; i <= 17; i++) s.store.data.counts[`lion:${i}`] = 1; delete s.store.data.quests.seventeen; await s.go(1700, 1300); s.run(0.4); await s.go(1294.5, -184.2, Math.PI); s.run(0.4); if (s.game.prompts.current?.label !== 'Listen') throw new Error(`no concert: ${s.game.prompts.current?.label}`); s.tap('KeyE'); s.run(5); return { length: 4 }; },
+  async ork(s) { await fresh(s, 1246, -1500, 0.4); s.store.data.quests.seventeen = 1; s.game.gesture(EMOTES.findIndex((e) => e.id === 'ork')); s.run(1 / 60); return { length: 2.4 }; },
   async bottle(s) { await s.go(2146, 601); s.run(4.5); await take(s, 'Pick up the bottle', 2151, 601, { r: 2 }); return { length: 2.5 }; },
   /** The last night at the water, three times with the flashlight. Only for the suites: a strip has nothing to show here. */
   async bottleblink(s) { const c = s.conditions; Object.assign(c, { time: new Date('2026-07-10T23:10:00-05:00'), cloud: 0.1, visibility: 16000, rain: 0, wet: 0, wind: [2, 0] }); Object.assign(s.store.data.counts, { 'bottle:n': 6, 'bottle:read': 6, 'bottle:hat': 1 }); await s.go(2146, 601); s.run(4.5); await fresh(s, 2151.4, 601, -Math.PI / 2); s.run(0.4); const l = s.game.prompts.current?.label; if (l !== 'Blink three times') throw new Error(`no light at the water, only: ${l}`); s.tap('KeyE'); s.run(3.6); return { length: 2 }; },
@@ -424,6 +433,11 @@ export const SCENES = {
   async guard(s) { const [x, z] = CHAIRS[0]; await take(s, 'Climb the lifeguard chair', x, z, { r: 2 }); s.run(0.6); return { length: 1.5 }; },
   async lounger(s) { await take(s, 'Lie back', SHIP.x, SHIP.z, { y: SHIP.y + 5.5, r: 30 }); s.run(0.6); return { length: 1.5 }; },
   async stool(s) { await take(s, 'Sit down', SHIP.x, SHIP.z, { y: SHIP.y + 5.5, r: 30 }); s.run(0.6); return { length: 1.5 }; },
+  /** The lift of The Robey, the little door of its lantern, a hand over the city, and something it puts down there. */
+  async tablelift(s) { await take(s, 'Elevator to the roof', -2337.8, 1048.4, { y: 6.2, r: 1.2 }); s.run(0.4); return { length: 1.2 }; },
+  async tabledoor(s) { const T = await inLantern(s); T.swap(false); T.stand(s.player, -1.45, -0.5, 61.35, -1.2); s.run(0.2); s.tap('KeyE'); if (!s.game.act) throw new Error('no way in'); s.run(1.6); return { length: 1.6 }; },
+  async tablereach(s) { await atTable(s, null); s.input.set('KeyW', true); s.run(1); s.input.set('KeyW', false); return { length: 3 }; },
+  async tableput(s) { await atTable(s, 'duck'); s.input.set('KeyW', true); s.run(1.2); s.input.set('KeyW', false); s.run(0.3); s.tap('Space'); s.run(0.9); return { length: 1.4 }; },
   async helm(s) { await take(s, 'Take the wheel', SHIP.x + 29.5 * Math.cos(SHIP.a), SHIP.z - 29.5 * Math.sin(SHIP.a), { y: SHIP.y + 6, r: 4 }); keys(s, ['KeyA']); s.run(0.5); return { length: 2 }; },
   // The audience of the Music Box: two who came together, before the film, at a joke and at the end; and the organist.
   async audience(s) { return house(s, 0, 0, 8); }, async audiencejoke(s) { return house(s, 0, 40.0, 4); }, async audienceclap(s) { return house(s, 0, 19.6, 6); }, async corn(s) { return house(s, 2, 30, 6); }, async organist(s) { return house(s, -1, 9, 5); },

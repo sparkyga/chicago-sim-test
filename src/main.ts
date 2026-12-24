@@ -1,4 +1,4 @@
-import { Vector3 } from 'three';
+import { type Object3D, Vector3 } from 'three';
 import './ui/style.css';
 import { audio } from './core/audio';
 import { Input, typing } from './core/input';
@@ -8,21 +8,27 @@ import { Store } from './core/save';
 import { loadSettings, saveSettings, type Settings } from './core/settings';
 import { Atlas } from './game/atlas';
 import { Game } from './game/game';
+import { gridAt, pair } from './game/grid';
 import { PLACES } from './game/places';
 import { QUESTS } from './game/quests';
-import { FRONTS } from './landmarks/exteriors/fronts';
+import { front, FRONTS } from './landmarks/exteriors/fronts';
 import { landmarks } from './landmarks';
 import { U } from './render/materials';
 import { Stage } from './render/stage';
+import { sunAt, moonAt } from './core/sun';
+import { LAT, LON } from './render/atmosphere';
+import { Compass, type Bearing } from './ui/compass';
 import { el } from './ui/dom';
 import { Hud } from './ui/hud';
 import { LiveWidget } from './ui/live';
 import { MapBase, MiniMap, type MapModel } from './ui/map';
 import { Menu } from './ui/menu';
 import { PadMenu } from './ui/pad';
-import { photo } from './ui/photo';
+import { Booth } from './ui/photo';
+import { Screen } from './ui/screen';
 import { Touch } from './ui/touch';
 import { loadManifest } from './world/manifest';
+import { C } from './world/classes';
 import { World } from './world/world';
 
 const BASE = `${import.meta.env.BASE_URL}data`;
@@ -43,8 +49,10 @@ async function boot() {
     stage.scene.add(world.root);
     stage.before.push((cam, reach) => world.view(cam, stage.air.yearday, reach, stage.renderer.domElement.height));
     const game = new Game(world, atlas, live, stage, input, hud, settings, store), player = game.player;
-    // Only where the browser can say when it is done. Asking the others would mean waiting for them.
-    if (stage.renderer.getContext().getExtension('KHR_parallel_shader_compile')) game.sites.warm = (o) => stage.renderer.compileAsync(o, stage.camera, stage.scene);
+    // Hand-built places wait for their programs only where the browser can say when it is done. Asking the others (Firefox) would mean waiting for them.
+    // The walls of the houses are begun early everywhere, while the map is still on its way.
+    const tells = stage.renderer.getContext().getExtension('KHR_parallel_shader_compile'), warm = (o: Object3D) => stage.renderer.compileAsync(o, stage.camera, stage.scene);
+    if (tells) game.sites.warm = world.warm = warm; else world.warm = async (o) => stage.renderer.compile(o, stage.camera, stage.scene);
     world.onLoad = (share) => hud.loading(share);
     addEventListener('offline', () => hud.loading(null));
     await world.init();
@@ -54,6 +62,7 @@ async function boot() {
     const veil = el('div', 'veil'), widget = new LiveWidget(), base = new MapBase(world);
     hud.root.before(veil); // under the interface, or nobody could read that a block is still loading
     game.onVeil = (on) => veil.classList.toggle('on', on);
+    const screen = new Screen(hud, settings);
     const model: MapModel = {
       at: () => player,
       vehicle: () => { const v = game.garage.current; return v && !game.garage.riding ? { x: v.x, z: v.z, name: v.def.name } : null; },
@@ -63,10 +72,13 @@ async function boot() {
       hoodVisited: (n) => store.data.hoods.includes(n),
       quests: () => QUESTS.filter((q) => q.x !== undefined && !q.secret && !game.quests.has(q.id)),
       marks: () => game.marks,
+      finder: game.finder, settings, size: () => screen.map(),
+      keep: () => { saveSettings(settings); game.applySettings(); },
       stuck: () => game.stuck,
       close: () => menu.close(),
       go: (p) => {
         menu.close();
+        game.finder.went(p);
         const at = (q: { x?: number; z?: number }) => q.x === p.x && q.z === p.z, f = FRONTS[p.place ?? PLACES.find(at)?.id ?? ''], q = [...QUESTS, ...game.games.list, ...game.games.list.flatMap((v) => v.spots ?? []), ...game.marks.flatMap((l) => l.pins?.() ?? [])].find(at);
         if (game.waypoint && Math.hypot(game.waypoint.x - p.x, game.waypoint.z - p.z) < 60) game.waypoint = null;
         if (f) { game.goTo(f[0], f[1], { face: [f[2], f[3]] }); return; }
@@ -75,6 +87,27 @@ async function boot() {
       },
     };
     const mini = new MiniMap(base, atlas, model), menu = new Menu(document.body, game, base, model);
+    const compass = new Compass();
+    game.onSettings.push(() => screen.apply());
+    game.mirror = {
+      hud, screen, mini, compass, map: () => new MiniMap(base, atlas, model, true),
+      aim: () => aim(9),
+      still: (w) => {
+        const c = document.createElement('canvas'), o = stage.renderer.domElement;
+        c.width = w; c.height = Math.round((w * innerHeight) / innerWidth);
+        stage.renderer.render(stage.scene, stage.camera); // it can only be read in the same task that drew it
+        c.getContext('2d')!.drawImage(o, 0, 0, c.width, c.height);
+        return c;
+      },
+    };
+    let sky: Bearing[] = [], skyT = 0;
+    /** Everything the compass points at. */
+    const bearings = (dt: number): Bearing[] => {
+      const to = (x: number, z: number) => Math.atan2(x - player.x, player.z - z), w = front(game.waypoint);
+      if ((skyT -= dt) < 0) { skyT = 5; const t = stage.conditions.time, s = sunAt(t, LAT, LON), m = moonAt(t, LAT, LON); sky = s.elevation > -0.01 ? [{ a: s.azimuth, color: '', kind: 'sun' }] : m.elevation > 0 ? [{ a: m.azimuth, color: '', kind: 'moon' }] : []; }
+      return [...sky, ...game.finder.saved().filter((p) => Math.hypot(p.x - player.x, p.z - player.z) < 1600).slice(0, 6).map((p): Bearing => ({ a: to(p.x, p.z), color: p.color, kind: 'dot' })), ...(w ? [{ a: to(w.x, w.z), color: '#e4002b', kind: 'pin' } as Bearing] : [])];
+    };
+    const aim = (dt: number) => compass.update(stage.camera.rotation.y, bearings(dt), world.classAt(player.x, player.z) !== C.LAKE, screen.scale(), screen.side ? 176 : 300);
     game.studioBox = () => menu.free();
     hud.right.append(widget.el);
     hud.low.insertBefore(mini.el, hud.low.lastElementChild);
@@ -85,24 +118,31 @@ async function boot() {
     hud.tappable(input);
     hud.touch = input.touch;
     game.onKeys = (k, run) => touch.keys(k, run);
-    input.onTouch = (on) => { hud.touch = on; touch.mode(on); };
+    input.onTouch = (on) => { hud.touch = on; touch.mode(on); screen.apply(); };
+    screen.strip = compass.el;
     landmarks(game);
+    screen.apply(); screen.watch();
 
     // Where to begin: the beach the first time, the last position after that.
     // Whoever left the tutorial open but has been around since does not have to start over.
-    const was = store.data.at, at = was && world.clampToPlay(was.x, was.z), known = store.data.tutorial || store.data.xp >= 100, back = !!at && known && Math.hypot(at[0] - was.x, at[1] - was.z) < 30, first = back ? { x: at[0], z: at[1], yaw: was.yaw } : SPAWN;
+    const was = store.data.at, at = was && world.clampToPlay(was.x, was.z), known = store.data.tutorial || store.data.xp >= 100, back = !!at && known && Math.hypot(at[0] - was.x, at[1] - was.z) < 30, last = back ? { x: at[0], z: at[1], yaw: was.yaw } : SPAWN;
+    /** A link to a spot, such as "…/#2436N-912W". It is used once: loading the page again goes on where one is. */
+    const linked = () => { let p: [number, number] | null = null; try { p = pair(decodeURIComponent(location.hash)); } catch { /* a damaged link is no link */ } if (location.hash) history.replaceState(history.state, '', location.pathname + location.search); return p && world.clampToPlay(...p); };
+    const link = linked(), first = link ? { x: link[0], z: link[1], yaw: 0 } : last;
     if (known) store.data.tutorial = true;
     [player.x, player.z] = [first.x, first.z];
     player.yaw = first.yaw;
 
-    let unseen = 0, started = false, told = false, last = performance.now(), fps = 0, frames = 0, fpsAt = last, slow = 0;
+    const booth = new Booth(game);
+    document.body.append(booth.root);
+    let unseen = 0, started = false, told = false, seen = performance.now(), fps = 0, frames = 0, fpsAt = seen, slow = 0, linkT = 0;
     const play = () => {
       started = true; input.active = true; hud.showStart(false); input.lock(); audio.start(); audio.hush(false);
       // A press on a controller does not count for browsers when it comes to sound.
       if (input.padded) setTimeout(() => { if (audio.waits && input.padded && !told) { told = true; hud.say('No sound yet: this browser wants a click or a key first', 6); } }, 1500);
     };
     /** Controller buttons that belong to the interface: closing menus, answering questions. */
-    const pads = new PadMenu(menu, hud, input), pad = (dt: number) => {
+    const pads = new PadMenu(menu, hud, input, booth), pad = (dt: number) => {
       const down = input.pressed, Q = game.question, any = (...b: number[]) => b.some((i) => down.has(i));
       if (pads.update(dt, started)) { if (down.size) input.clear(); return; }
       if (!down.size) return;
@@ -115,22 +155,31 @@ async function boot() {
     };
     const frame = (dt: number, render: boolean) => {
       input.poll(dt);
+      if (booth.on) { pads.shoot(dt); booth.frame(dt); if (render) stage.render(0, stage.camera.position.y - world.surface(player.x, player.z).y); input.endFrame(); return; }
       pad(dt);
       game.frame(dt);
-      if (!game.settled && !started && world.isReady(player.x, player.z) && game.sites.ready(player.x, player.z)) {
+      if (booth.asked) booth.open();
+      if (link && !game.settled && !started && !linkT && world.isReady(player.x, player.z) && game.sites.ready(player.x, player.z)) {
+        // Arrive as after a teleport. Whoever only looks at the link and goes away again has not moved.
+        linkT = 1; const keep = store.data.at;
+        game.goTo(link[0], link[1]); game.frame(0); store.data.at = keep; veil.classList.remove('on');
+        hud.ready(`Start at ${gridAt(...link).text}`, back ? `Continue in ${game.explore.areaAt(last.x, last.z).replace(/^The /, 'the ')}`.replace('in Lake Michigan', 'at Lake Michigan').replace('in the lakefront', 'at the lakefront') : 'Go to the beach');
+      } else if (!link && !game.settled && !started && world.isReady(player.x, player.z) && game.sites.ready(player.x, player.z)) {
         const wet = world.surface(player.x, player.z).water, ride = back && !(store.data.ride === 'plane' && !wet) ? store.data.ride : '', up = back ? game.perch(player.x, player.z, was!.y) : null, spot = back && up === null && !(ride && wet) ? game.openSpot(player.x, player.z) : null;
         game.settled = true;
         world.beyond.load().catch((e) => console.error('The city around the map did not load', e)); // from here on there is time for it
         game.arrive(spot?.[0] ?? player.x, spot?.[1] ?? player.z, player.yaw, back ? 0 : -0.04, up);
         if (ride || (back && up === null && !spot && wet)) game.garage.summon(ride || 'boat'); // on the lake nobody should come back swimming
-        hud.ready(back ? `Continue in ${game.explore.areaAt(player.x, player.z).replace(/^The /, 'the ')}`.replace('in Lake Michigan', 'at Lake Michigan').replace('in the lakefront', 'at the lakefront') : 'Start', back);
+        hud.ready(back ? `Continue in ${game.explore.areaAt(player.x, player.z).replace(/^The /, 'the ')}`.replace('in Lake Michigan', 'at Lake Michigan').replace('in the lakefront', 'at the lakefront') : 'Start', back ? 'Go to the beach' : '');
       }
       hud.setPad(input.padded && !input.touch);
       hud.message(stage.gone && performance.now() - stage.gone > 2500 ? 'The picture is gone: the browser needed the graphics memory. If it does not come back, reload the page. Your progress is kept.' : started && (!game.settled || !world.isReady(player.x, player.z, 20)) ? !world.missing(player.x, player.z) ? 'Loading this block' : navigator.onLine === false ? 'No connection. This block comes as soon as there is one.' : `This block does not arrive. I keep trying. ${hud.how('M opens the map.', 'You can go elsewhere with Map.')}` : null);
       if (game.question.root.hidden && !game.races.on) hud.tick(dt); // place names wait until a question is answered or a race is over
       store.tick(dt);
+      menu.tick(dt);
       if (started && settings.minimap) mini.update(dt, Math.hypot(player.vx, player.vz));
       mini.el.hidden = !settings.minimap;
+      if (started && settings.showCompass && !menu.isOpen) aim(dt);
       mini.dim(U.uNight.value > 0.55);
       widget.update(new Date(), stage.conditions.time, live, settings);
       // Behind the veil, or before the start, a picture now and then is enough. The time goes into loading.
@@ -164,9 +213,9 @@ async function boot() {
     };
     const loop = (t: number) => {
       requestAnimationFrame(loop);
-      if (settings.calm && t - last < 31) return;
-      const dt = Math.max(0, Math.min(0.1, (t - last) / 1000)); // the first frame can carry a time from before the game was ready
-      last = t;
+      if (settings.calm && t - seen < 31) return;
+      const dt = Math.max(0, Math.min(0.1, (t - seen) / 1000)); // the first frame can carry a time from before the game was ready
+      seen = t;
       frames++;
       if (t - fpsAt > 500) { fps = (frames * 1000) / (t - fpsAt); frames = 0; fpsAt = t; if (started && !sim.paused) adapt(); }
       if (!sim.paused) frame(dt, true);
@@ -174,20 +223,24 @@ async function boot() {
 
     hud.onStart = (fresh) => {
       started = true;
-      if (fresh) { game.goTo(SPAWN.x, SPAWN.z, { yaw: SPAWN.yaw }); }
+      if (fresh) { const to = link && back ? last : SPAWN; game.goTo(to.x, to.z, { yaw: to.yaw }); }
       play();
       if (!store.data.tutorial) game.tutorial.begin();
     };
     game.menu = (t, section) => { menu.open(t, section); };
-    game.photo = () => { void photo(stage, (t) => hud.say(t, 2.4)); };
+    game.photo = () => { booth.asked = true; };
+    booth.onOpen = () => audio.hush(true);
+    booth.onClose = () => { if (started) play(); };
+    // A link opened in the same tab while the game runs.
+    addEventListener('hashchange', () => { const p = linked(); if (!p || !started || game.stuck) return; booth.close(); menu.close(); game.goTo(p[0], p[1]); hud.say(`This is ${gridAt(...p).text}`, 5); });
     menu.onOpen = () => { input.active = false; input.clear(); input.unlock(); audio.hush(true); show(true); };
     menu.onClose = () => { game.studio = null; stage.lens(); show(false); input.clear(); if (started) play(); }; // the key that closed it must not open it again
     const show = (on: boolean) => { hud.root.classList.toggle('under', on); if (on && menu.tab === 'map') game.mapOpened = true; };
     store.onLost = () => hud.say('This browser does not keep your progress: its storage is full or switched off. A code under Settings, Move to another device, saves it.', 9);
     input.onRefused = () => hud.say('Click to look around', 5);
     // Losing the mouse, as with Escape, opens the menu. Notices can come late, so look again a moment later.
-    input.onLockChange = (on) => { if (!on) setTimeout(() => { if (!input.locked && started && input.active && !menu.isOpen) menu.open('help'); }, 90); };
-    addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.repeat && started && input.active && !menu.isOpen) { e.stopImmediatePropagation(); menu.open('help'); } }, true);
+    input.onLockChange = (on) => { if (!on) setTimeout(() => { if (!input.locked && started && input.active && !menu.isOpen && !booth.on) menu.open('help'); }, 90); };
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.repeat && started && input.active && !menu.isOpen) { e.stopImmediatePropagation(); if (booth.on) booth.close(); else menu.open('help'); } }, true);
     // Turn the avatar in the Look tab.
     let turning = -1, turnX = 0;
     menu.root.addEventListener('pointerdown', () => { turning = -1; });
@@ -198,7 +251,7 @@ async function boot() {
     // Android: a swipe from the edge means Back, which would leave the game. Open or close the menu instead.
     if (/Android/i.test(navigator.userAgent)) {
       const guard = () => history.pushState({ sim: 1 }, '');
-      addEventListener('popstate', () => { if (!started) return; guard(); if (menu.isOpen) menu.close(); else menu.open('help'); });
+      addEventListener('popstate', () => { if (!started) return; guard(); if (booth.on) booth.close(); else if (menu.isOpen) menu.close(); else menu.open('help'); });
       hud.onStart = ((start) => (fresh: boolean) => { if (!started) guard(); start(fresh); })(hud.onStart);
     }
     // A phone switches its screen off after half a minute without a touch, in the middle of a train ride or a film, and a laptop while somebody
@@ -223,7 +276,7 @@ async function boot() {
 
     /** Hooks for tests and the browser console. */
     const sim = {
-      paused: false, play, world, game, player, stage, input, settings, store, hud, menu, live, atlas, audio, garage: game.garage,
+      paused: false, play, world, game, player, stage, input, settings, store, hud, menu, booth, live, atlas, audio, garage: game.garage,
       /** Advance the simulation without drawing. */
       advance(seconds: number, dt = 1 / 60) { for (let t = 0; t < seconds - 1e-9; t += dt) frame(dt, false); },
       draw() { frame(0, true); },

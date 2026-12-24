@@ -5,9 +5,11 @@ import { house, planting, prepare, roomAt } from './conservatory/house';
 import { garden } from './conservatory/garden';
 import { about, type PlantId } from './conservatory/labels';
 import { BENCH, BENCH2, F, FERN, LABELS, POOL, SITE } from './conservatory/plan';
-import { FOUNTAIN } from './conservatory/parterre';
+import { FOUNTAIN, PARTERRE } from './conservatory/parterre';
 import { seasonOf } from './conservatory/season';
 import { sit } from './halls/sit';
+import { group } from './exteriors/kit';
+import { BENCHES, forecourt, paving } from './conservatory/forecourt';
 
 const C = Math.cos(SITE.a), S = Math.sin(SITE.a);
 /** From the building's frame to the world and back: x east, z south. */
@@ -20,12 +22,17 @@ const yaw = (t: number) => { const x = Math.cos(t), z = Math.sin(t); return Math
 export function conservatory(g: Game) {
   const P = g.player, season = () => seasonOf(g.stage.conditions.time);
   // The laser took glass for leaves, so the map has trees where the houses stand.
-  g.world.clearing([at(-28, -13), at(-28, 13), at(-20, 14), at(-12.5, 14), at(-12.5, 25), at(-5, 31), at(5, 31), at(12.5, 25), at(12.5, 14), at(21, 14), at(28, 7), at(28, 0), at(33, 0), at(41, 17), at(64, 12), at(68, -20), at(56, -65), at(48, -103), at(10, -97), at(8, -82), at(-19, -82), at(-19, -52), at(-27, -44), at(-18.5, -36), at(-18.5, -13)]);
+  g.world.clearing([at(-28, -13), at(-28, 13), at(-22, 14), at(-22, 27), at(-19, 34), at(-15, 58), at(15, 58), at(19, 34), at(22, 27), at(22, 14), at(28, 7), at(28, 0), at(33, 0), at(41, 17), at(64, 12), at(68, -20), at(56, -65), at(48, -103), at(10, -97), at(8, -82), at(-19, -82), at(-19, -52), at(-27, -44), at(-18.5, -36), at(-18.5, -13)]);
+  for (const [bed] of PARTERRE) g.world.clearing(bed, { trees: false, furniture: false, cars: false, plants: true }); // planted by hand in garden.ts
   const [px, pz] = at(-2, -14);
   g.sites.add(
-    { id: 'conservatory', x: SITE.x, z: SITE.z, r: 'chunk', build: house }, { id: 'conservatory-plants', x: px, z: pz, r: 105, build: () => planting(g, season) },
+    { id: 'conservatory', x: SITE.x, z: SITE.z, r: 'chunk', build: () => house(g) }, { id: 'conservatory-plants', x: px, z: pz, r: 105, build: () => planting(g, season) },
     { id: 'conservatory-garden', x: FOUNTAIN.x, z: FOUNTAIN.z, r: 170, build: () => garden(g, () => g.stage.conditions.time, (X, Z) => { const [x, z] = local(X, Z); return z < -2 && !!roomAt(x, z); }) },
   );
+
+  { const [x, z] = at(0, 27); group(g, 'glassfront', x, z, 'chunk', forecourt); }
+  // Nobody is put down where the doors swing: arrivals stand on the forecourt and see the whole front.
+  g.world.enclose([at(-2.7, 23.3), at(2.7, 23.3), at(2.7, 26.6), at(-2.7, 26.6)], [...at(0.6, 29.2), yaw(-Math.PI / 2)]);
 
   const [gx, gz] = at(-2.9, 15.4);
   g.locals.add({
@@ -50,7 +57,10 @@ export function conservatory(g: Game) {
     const [x, z] = local(P.x, P.z);
     here = P.y > 4.8 && P.y < 22 ? roomAt(x, z) : null;
     sounds(dt, x, z);
-    if (!here || g.act || !g.garage.walking) return;
+    if (g.act || !g.garage.walking) return;
+    // The benches outside: whoever comes from the lawn looks at the house, whoever comes out of the door looks at the garden.
+    if (!here && z > 29 && z < 34.5) for (const [bx, bz] of BENCHES) { const d = Math.hypot(x - bx, z - bz); if (d < 1.4) { const [wx, wz] = at(bx, bz), out = z < bz ? -1 : 1; g.prompts.offer({ label: 'Sit down', dist: d + 0.2, act: () => sit(g, { x: wx, y: paving((u, v) => g.world.surface(...at(u, v)).y)(bx, bz), z: wz, yaw: yaw((out * Math.PI) / 2) }) }); } }
+    if (!here) return;
     for (const id of PLANTS) { const l = LABELS[id], fx = Math.cos(l.t), fz = Math.sin(l.t), d = Math.hypot(x - l.x - fx * 0.5, z - l.z - fz * 0.5); if (d < 1.7 && Math.abs(P.y - l.y) < 0.9) g.prompts.offer({ label: 'Read the label', dist: d, act: () => read(g, id) }); }
     for (const b of [BENCH, BENCH2]) { const d = Math.hypot(x - b.x, z - b.z); if (d < 1.5) { const [bx, bz] = at(b.x, b.z); g.prompts.offer({ label: 'Sit down', dist: d + 0.2, act: () => sit(g, { x: bx, y: F, z: bz, yaw: yaw(b.t) }) }); } }
   });
