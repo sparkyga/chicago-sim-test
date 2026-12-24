@@ -27,7 +27,7 @@ const gauss = () => Math.sqrt(-2 * Math.log(Math.random() + 1e-9)) * cos(6.2832 
 /** Best five turns in a row out of all that were played, or all of them while there are fewer. */
 export const five = (turns: number[]) => { let best = 0; for (let i = 0; i < turns.length; i++) best = max(best, turns.slice(i, i + 5).reduce((a, b) => a + b, 0)); return best; };
 
-interface Here { l: Lane; many: BagSet; mate: Person | null; busy: boolean; end: number; t: number; tremble: (y: number) => void; him: Thrower | null }
+interface Here { l: Lane; many: BagSet; mate: Person | null; busy: boolean; end: number; t: number; tremble: (y: number) => void; they: Thrower | null }
 
 export function bags(g: Game, kit: Kit) {
   const W = g.world, P = g.player, S = () => g.store.data, sight = new Sight(g.hud.root), live = new Map<string, Here>(), won = (l: Lane) => !!S().counts[`bags:won:${l.id}`], beaten = () => LANES.filter(won).length;
@@ -62,10 +62,10 @@ export function bags(g: Game, kit: Kit) {
   // ------------------------------------------------------------ the lane --
   function build(l: Lane): Built {
     const wood = buildLane(g, l), many = new BagSet(8), cold = g.stage.conditions.snow > 0 || g.settings.season === 'winter', w = l.who, look = cold ? { ...w.folk, top: w.coat!, wear: ((w.folk.wear & ~WEAR.skirt & ~WEAR.apron & ~WEAR.cap & ~WEAR.vest) | WEAR.coat | WEAR.beanie) } : w.folk;
-    const here: Here = { l, many, mate: null, busy: false, end: 1, t: Math.random() * 6, tremble: wood.tremble, him: null };
+    const here: Here = { l, many, mate: null, busy: false, end: 1, t: Math.random() * 6, tremble: wood.tremble, they: null };
     live.set(l.id, here);
     const flip = { motion: FLIP, t: 0 }, eye = { x: 0, y: 0, z: 0 };
-    const arrive = () => { const [x, z] = home(l, 1); here.mate = kit.people.add({ x, y: W.surface(x, z).y, z, yaw: l.a - PI / 2, mode: 'stand', folk: look, scale: w.scale ?? 1, move: flip }); here.mate.holds = [new THREE.Object3D(), new THREE.Object3D()]; here.him = new Thrower(thrower(w.drop, w.swing)); };
+    const arrive = () => { const [x, z] = home(l, 1); here.mate = kit.people.add({ x, y: W.surface(x, z).y, z, yaw: l.a - PI / 2, mode: 'stand', folk: look, scale: w.scale ?? 1, move: flip }); here.mate.holds = [new THREE.Object3D(), new THREE.Object3D()]; here.they = new Thrower(thrower(w.drop, w.swing)); };
     if (around(l)) arrive();
     dress(here, 0); idle(here);
     g.stage.scene.add(many.mesh);
@@ -106,7 +106,7 @@ export function bags(g: Game, kit: Kit) {
 
   // ------------------------------------------------------------- the game --
   function play(l: Lane, versus: boolean) {
-    const here = live.get(l.id)!, { many, mate } = here, him = here.him, who = l.who, rung = LADDER[LANES.indexOf(l)], hold = new Hold(kit), me = new Thrower(thrower()), set: Bag[] = Array.from({ length: 8 }, (_, i) => bag(i < 4)), marks = new Marks(12), foot = [footing(g, l, -1), footing(g, l, 1)], show = card(g);
+    const here = live.get(l.id)!, { many, mate } = here, they = here.they, who = l.who, rung = LADDER[LANES.indexOf(l)], hold = new Hold(kit), me = new Thrower(thrower()), set: Bag[] = Array.from({ length: 8 }, (_, i) => bag(i < 4)), marks = new Marks(12), foot = [footing(g, l, -1), footing(g, l, 1)], show = card(g);
     const HOW = ['Hold Space, let go while the ring is on the gold', 'Hold Throw, let go while the ring is on the gold'] as const;
     let tip = kit.how('bags', ...HOW), eyes = true, shot: Shot = 'slide', aim = 0, push = 0, leaned = 0;
     /** s: +1 throws from the first board to the second. It starts at the end where the player is. */
@@ -163,7 +163,7 @@ export function bags(g: Game, kit: Kit) {
 
     // ---- course of the game ----
     /** Everybody stands at this end with four bags in the left hand. */
-    const fresh = () => { thrown = []; cur = null; set.forEach((b) => { b.at = 'hand'; b.on = false; b.drop = 0; b.a = 0; }); me.reset(); him?.reset(); dents.length = 0; still = wait = theirs = 0; flown = 9; aimed = plot = null; shook = 0; for (const k in off) delete off[k]; here.end = s; stand(); cut = true; hold.take(); ring.on = false; };
+    const fresh = () => { thrown = []; cur = null; set.forEach((b) => { b.at = 'hand'; b.on = false; b.drop = 0; b.a = 0; }); me.reset(); they?.reset(); dents.length = 0; still = wait = theirs = 0; flown = 9; aimed = plot = null; shook = 0; for (const k in off) delete off[k]; here.end = s; stand(); cut = true; hold.take(); ring.on = false; };
     const stand = () => { const [x, z] = spot(ME.u, ME.w); kit.feet(x, z); P.yaw = lane(); P.pitch = 0; if (mate && versus) { const [X, Z] = spot(THEY.u, THEY.w); Object.assign(mate, { x: X, z: Z, y: W.surface(X, Z).y, yaw: lane() + THEY.turn }); } };
     const swayAt = (t: number) => 0.035 * sin(sway[0] + (t * 2 * PI) / 1.9) * min(1, t / 0.25) + (t > 1.3 ? min(0.05, (t - 1.3) * 0.045) * sin(sway[1] + t * 5.1) : 0);
     const launch = (mine: boolean, q: { u: number; w: number; shot: Shot }) => {
@@ -198,7 +198,7 @@ export function bags(g: Game, kit: Kit) {
       else show.show({ title: 'Twenty bags', big: String(n), unit: 'of 60', ...j, dots: rows }, Infinity);
       if (j.good || new_) chord();
       if (new_) { g.progress.gain(40, `Beat ${who.name} at bags`); S().counts['bags:set'] = patternOf(l.id); if (beaten() === LANES.length) g.quests.complete('bags-all'); }
-      me.reset(); him?.reset(); me.more = false; if (him) him.more = false; clap = 0;
+      me.reset(); they?.reset(); me.more = false; if (they) they.more = false; clap = 0;
     };
     let rows: number[][] = [], clap = 0;
     const again = () => { show.close(); turn = 1; you = them = 0; turns = []; rows = []; first = true; done = false; said = 0; stage = 'play'; s = -s; dress(here); fresh(); sight.open(); };
@@ -209,7 +209,7 @@ export function bags(g: Game, kit: Kit) {
       if (stage === 'count') { wait = 9; return; }
       if (aimed) return;
       if (thrown.some(moving)) { settle(thrown, wind(), 9, heard); for (const b of thrown) if (moving(b)) b.at = 'still'; still = 9; return; }
-      if (next() === 'them') { launch(false, plot ?? think()); plot = null; theirs = 0; if (him) { him.mode = 'out'; him.jump = 0; } settle(thrown, wind(), 9, heard); still = 9; }
+      if (next() === 'them') { launch(false, plot ?? think()); plot = null; theirs = 0; if (they) { they.mode = 'out'; they.jump = 0; } settle(thrown, wind(), 9, heard); still = 9; }
     };
 
     const a: Play = {
@@ -256,14 +256,14 @@ export function bags(g: Game, kit: Kit) {
         const on = train; train = overhead(); if (train !== on && fleet) audio.hiss(90, 0.5, 0.1, 0.6);
         here.tremble(train ? 0.004 * sin(clock * 61) : 0);
         const rolling = thrown.some(moving); still = rolling || aimed ? 0 : still + dt;
-        if (versus && him && stage === 'play') {
-          him.more = theirLeft() > 0;
+        if (versus && they && stage === 'play') {
+          they.more = theirLeft() > 0;
           if (next() === 'them' && !aimed && !thrown.some((b) => b.at === 'air')) {
-            if (him.mode !== 'go') { theirs += dt; him.back(min(0.8, theirs * 2.1), dt); }
-            if (him.mode === 'back' && still > PAUSE && theirs > DRAW) { plot = think(); him.shot = plot.shot; him.go(); }
+            if (they.mode !== 'go') { theirs += dt; they.back(min(0.8, theirs * 2.1), dt); }
+            if (they.mode === 'back' && still > PAUSE && theirs > DRAW) { plot = think(); they.shot = plot.shot; they.go(); }
           }
-          him.update(dt);
-          if (him.gone && plot) { launch(false, plot); plot = null; theirs = 0; }
+          they.update(dt);
+          if (they.gone && plot) { launch(false, plot); plot = null; theirs = 0; }
         }
 
         if (thrown.some(moving)) {
@@ -277,7 +277,7 @@ export function bags(g: Game, kit: Kit) {
 
         const [x, z] = spot(ME.u, ME.w); kit.feet(x, z);
         if (mate && !versus) { const b = cur ?? null, p = b ? place(b) : place({ u: 0.7, w: 0, y: 0.2 }); mate.look = Object.assign(gaze, { x: p[0], y: p[1], z: p[2] }); }
-        if (mate && versus) { const b = cur && moving(cur) ? place(cur) : null; if (b) Object.assign(gaze, { x: b[0], y: b[1], z: b[2] }); else if (hold.on) Object.assign(gaze, { x, y: P.y + 1.3, z }); else { const p = place({ u: 0.7, w: 0, y: 0.2 }); Object.assign(gaze, { x: p[0], y: p[1], z: p[2] }); } mate.look = theirs || him?.mode === 'go' ? null : gaze; mate.move = him!.play; }
+        if (mate && versus) { const b = cur && moving(cur) ? place(cur) : null; if (b) Object.assign(gaze, { x: b[0], y: b[1], z: b[2] }); else if (hold.on) Object.assign(gaze, { x, y: P.y + 1.3, z }); else { const p = place({ u: 0.7, w: 0, y: 0.2 }); Object.assign(gaze, { x: p[0], y: p[1], z: p[2] }); } mate.look = theirs || they?.mode === 'go' ? null : gaze; mate.move = they!.play; }
         lay3d(dt);
         sight.draw(l.id, l.ground, g.stage.conditions.snowCover, { bags: thrown, look: (b) => pattern(set.indexOf(b)), ring: stage === 'play' && (can || hold.on || aimed) ? ring : null, gold: gold[shot], shot, pulse: clock });
       },
@@ -292,7 +292,7 @@ export function bags(g: Game, kit: Kit) {
     const landed = () => {
       still = 0;
       const b = cur; if (!b) return;
-      const d = hypot(b.u - BOARD.hole, b.w), t = b.mine ? me : him, how = b.at === 'in' ? (Math.random() < 0.35 ? 1 : 0) : d < 0.16 && b.on ? (Math.random() < 0.35 ? -1 : 0) : 0;
+      const d = hypot(b.u - BOARD.hole, b.w), t = b.mine ? me : they, how = b.at === 'in' ? (Math.random() < 0.35 ? 1 : 0) : d < 0.16 && b.on ? (Math.random() < 0.35 ? -1 : 0) : 0;
       if (b.mine && b.at !== 'in' && !b.on) kit.word(b.u < 0 ? 'Short' : b.u > BOARD.len ? 'Long' : 'Wide', ...place({ u: b.u, w: b.w, y: 0.45 }), 1.1, 'bags');
       if (t && (b.mine ? mineLeft() : theirLeft())) t.rest(how); else if (t && how) t.rest(how);
     };
@@ -324,7 +324,7 @@ export function bags(g: Game, kit: Kit) {
       });
       for (const mine of [true, false]) {
         if (!mine && !versus) { for (let i = 4; i < 8; i++) pile(here, i, true); continue; }
-        const t = mine ? me : him!, gone = thrown.filter((b) => b.mine === mine).length, left = stage === 'over' ? 0 : each() - gone, first = (mine ? 0 : 4) + gone, right = left > 0 && t.loaded ? 1 : 0;
+        const t = mine ? me : they!, gone = thrown.filter((b) => b.mine === mine).length, left = stage === 'over' ? 0 : each() - gone, first = (mine ? 0 : 4) + gone, right = left > 0 && t.loaded ? 1 : 0;
         for (let k = 0; k < left; k++) { const h = k < right ? (mine ? inHand(0) : palm(here, 0)) : mine ? inHand(1, left - 1 - k) : palm(here, 1, left - 1 - k); many.put(first + k, h.at.x, h.at.y, h.at.z, h.turn, 1.12); }
         for (let i = gone + left; i < 4; i++) many.hide((mine ? 0 : 4) + i);
       }
@@ -340,8 +340,8 @@ export function bags(g: Game, kit: Kit) {
     /** After the last turn both stand at the boards; whoever won is pleased. */
     const theEnd = (dt: number) => {
       clap += dt; ways += (0 - ways) * lag(3, dt);
-      if (clap > 0.35 && clap - dt <= 0.35) { me.mode = 'out'; me.rest(!versus ? (five(turns) > 23 ? 1 : 0) : you > them ? 1 : -1); if (him && versus) { him.mode = 'out'; him.rest(you > them ? -1 : 1); } }
-      me.update(dt); if (versus && him && mate) { him.update(dt); mate.move = him.play; mate.look = clap > 1.8 ? Object.assign(gaze, { x: P.x, y: P.y + 1.5, z: P.z }) : null; }
+      if (clap > 0.35 && clap - dt <= 0.35) { me.mode = 'out'; me.rest(!versus ? (five(turns) > 23 ? 1 : 0) : you > them ? 1 : -1); if (they && versus) { they.mode = 'out'; they.rest(you > them ? -1 : 1); } }
+      me.update(dt); if (versus && they && mate) { they.update(dt); mate.move = they.play; mate.look = clap > 1.8 ? Object.assign(gaze, { x: P.x, y: P.y + 1.5, z: P.z }) : null; }
       marks.clear();
     };
 
