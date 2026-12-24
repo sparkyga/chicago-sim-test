@@ -1,6 +1,6 @@
 import { M } from '../../game/art';
 import { body, Clay, curls, face, mix, type Joints, type V } from './clay';
-import { plants } from './garden';
+import { flowers } from './garden';
 import { box, warm, write, type Kit, type Place } from './kit';
 
 // The four bronzes of the park, modelled after photos: Goethe, Hamilton, The Alarm and A Signal of Peace. Sizes from the park's lists and from the horizon in the pictures.
@@ -48,7 +48,7 @@ export function goethe(k: Kit) {
   const h = j.head, u = j.u, [gx, gy, gz] = Q(h[0] + u[0] * 0.137, h[1] + u[1] * 0.137, h[2] + u[2] * 0.137); p.frame(0.25 + gx, 3.5 + gy, -0.5 + gz, 1.2); for (const s of [0.035, -0.035]) D.beam([0, 0, s], [0, 0.1, s], 0.014, 0xd9a05a); D.ball(0, 0.19, 0, 0.19, 0.1, 0.095, 9, 0xf6f5f0); D.ball(-0.05, 0.215, 0, 0.21, 0.075, 0.1, 9, 0xaeb6bb); D.beam([-0.2, 0.22, 0], [-0.33, 0.2, 0], 0.045, 0x3a3d40); D.ball(0.17, 0.31, 0, 0.068, 0.062, 0.058, 8, 0xf9f8f4); D.tube([[0.1, 0.22, 0], [0.16, 0.29, 0]], [0.07, 0.055], 7, 0xf6f5f0); D.beam([0.22, 0.3, 0], [0.3, 0.29, 0], 0.024, 0xe6b43c);
   });
   // Beds round it.
-  const at = (a: number, r: number): [number, number] => { const [X, , Z] = p.world(Math.cos(a) * r, 0, Math.sin(a) * r); return [X, Z]; }; if (warm()) for (const s of [-1, 1]) plants(k, [at(s * 0.18, 6.6), at(s * 0.42, 6.8), at(s * 0.68, 7.2), at(s * 0.68, 6.1), at(s * 0.42, 5.7), at(s * 0.18, 5.5)], 0.42, 0.27, [0x6f9a4a, 0x7fa957, 0xb8475a, 0x8fae52, 0xc9697a], 5 + s);
+  const at = (a: number, r: number): [number, number] => { const [X, , Z] = p.world(Math.cos(a) * r, 0, Math.sin(a) * r); return [X, Z]; }; if (warm()) for (const s of [-1, 1]) flowers(k, [at(s * 0.18, 6.6), at(s * 0.42, 6.8), at(s * 0.68, 7.2), at(s * 0.68, 6.1), at(s * 0.42, 5.7), at(s * 0.18, 5.5)], 0x6a9648, [0xd2405a, 0xe0607a, 0xc7304a], { step: 0.38, h: 0.24, seed: 5 + s });
 }
 
 /** Alexander Hamilton in gold leaf from head to foot, right hand on his hip, hat in the other, on a block of dark red granite with a hedge round it. */
@@ -76,7 +76,7 @@ export function hamilton(k: Kit) {
   });
   // Clipped yew all round, low enough to look over, and two beds of white flowers on the lawn in front.
   for (const [x, z, w, d] of [[2.9, 0, 0.9, 6.7], [-2.9, 0, 0.9, 6.7], [0, 2.9, 4.9, 0.9], [0, -2.9, 4.9, 0.9]]) { const g = p.under(x, z); p.box(x, g + 0.38, z, w, 0.9, d, 0x628a50, M.FOLIAGE, 'b'); }
-  if (warm()) for (const s of [1, -1]) { const at = (r: number, a: number): [number, number] => { const [X, , Z] = p.world(Math.cos(a) * r, 0, Math.sin(a) * r); return [X, Z]; }, o = [0.2, 0.45, 0.7].map((a) => s * a); plants(k, [...o.map((a) => at(9.6, a)), ...[...o].reverse().map((a) => at(8.5, a))], 0.55, 0.36, [0xa9b7ad, 0xb9c4b8, 0x9fb09f], 11 + s); plants(k, [...o.map((a) => at(8.4, a)), ...[...o].reverse().map((a) => at(6.9, a))], 0.55, 0.52, [0xf4f3ea, 0xeef0df, 0x7fa559, 0xf7f6f0], 21 + s); }
+  if (warm()) for (const s of [1, -1]) { const at = (r: number, a: number): [number, number] => { const [X, , Z] = p.world(Math.cos(a) * r, 0, Math.sin(a) * r); return [X, Z]; }, o = [0.2, 0.32, 0.45, 0.58, 0.7].map((a) => s * a), arc = (r0: number, r1: number) => [...o.map((a) => at(r0, a)), ...[...o].reverse().map((a) => at(r1, a))]; flowers(k, arc(9.3, 8.5), 0xa3bba6, [], { step: 0.38, h: 0.2, seed: 11 + s }); flowers(k, arc(8.4, 6.9), 0x6f9a4c, [0xffffff, 0xf6f4e6], { seed: 21 + s }); }
 }
 
 /** Two bands of discs and grooves under the cornice, red stones with cut pictures: the pedestal of The Alarm. */

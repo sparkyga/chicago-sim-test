@@ -45,11 +45,20 @@ export function bed(k: Kit, ring: XZ[], color: number, code = 0, lift = 0.1) {
   const q = k.at(ring[0][0], ring[0][1], 0, k.y), P: XZ[] = ring.flatMap((a, i) => { const b = ring[(i + 1) % ring.length], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2)); return Array.from({ length: n }, (_, j): XZ => [a[0] + ((b[0] - a[0]) * j) / n, a[1] + ((b[1] - a[1]) * j) / n]); }), t = earcut(P.flat()), v = (i: number) => [P[i][0] - ring[0][0], k.ground(P[i][0], P[i][1]) - k.y + lift, P[i][1] - ring[0][1]];
   for (let i = 0; i < t.length; i += 3) { const [a, b, c] = [v(t[i]), v(t[i + 1]), v(t[i + 2])], up = (b[0] - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (b[2] - a[2]) < 0; if (up) q.draw.quad(a, b, c, c, color, code); else q.draw.quad(a, c, b, b, color, code); }
 }
+const within = (ring: XZ[]) => (x: number, z: number) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) if (ring[i][1] > z !== ring[j][1] > z && x < ((ring[j][0] - ring[i][0]) * (z - ring[i][1])) / (ring[j][1] - ring[i][1]) + ring[i][0]) c = !c; return c; };
 /** Low plants in rows on a bed, a few of them in flower. */
 export function plants(k: Kit, ring: XZ[], step: number, h: number, colors: number[], seed = 3) {
-  const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), inside = (x: number, z: number) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) if (ring[i][1] > z !== ring[j][1] > z && x < ((ring[j][0] - ring[i][0]) * (z - ring[i][1])) / (ring[j][1] - ring[i][1]) + ring[i][0]) c = !c; return c; };
+  const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), inside = within(ring);
   let e = seed; const r = () => (e = (e * 16807) % 2147483647) / 2147483647;
   for (let x = Math.min(...X) + step / 2; x < Math.max(...X); x += step) for (let z = Math.min(...Z) + step / 2; z < Math.max(...Z); z += step) { const u = x + (r() - 0.5) * step * 0.7, v = z + (r() - 0.5) * step * 0.7, s = 0.7 + r() * 0.6, c = colors[Math.floor(r() * colors.length)]; if (!inside(u, v)) continue; const p = k.at(u, v); p.draw.ball(0, h * s * 0.45 + 0.05, 0, h * s * 0.75, h * s * 0.6, h * s * 0.75, 5, c, M.IVY); }
+}
+/** A bed of summer flowers: low tufts close together on dark soil, each with a few small blossoms on top. Without `bloom` only leaves, narrow and silvery. */
+export function flowers(k: Kit, ring: XZ[], leaf: number, bloom: number[], o: { step?: number; h?: number; seed?: number } = {}) {
+  const { step = 0.44, h = 0.24 } = o, inside = within(ring), X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), min = Math.min, max = Math.max; let e = o.seed ?? 5; const r = () => (e = (e * 16807) % 2147483647) / 2147483647; bed(k, ring, 0x5d4839, 0, 0.06);
+  for (let x = min(...X) + step / 2; x < max(...X); x += step) for (let z = min(...Z) + step / 2; z < max(...Z); z += step) {
+    const u = x + (r() - 0.5) * step * 0.5, v = z + (r() - 0.5) * step * 0.5; if (!inside(u, v)) continue; const p = k.at(u, v, r() * 3), D = p.draw, t = h * (0.85 + r() * 0.35); if (bloom.length) D.ball(0, 0.05 + t * 0.4, 0, step * 0.56, t * 0.6, step * 0.56, 6, leaf, M.IVY); else for (let i = 0; i < 11; i++) { const a = i * 2.4, q = step * (0.2 + (i % 4) * 0.13), c = Math.cos(a), w = Math.sin(a); D.quad([-w * 0.05, 0.04, c * 0.05], [w * 0.05, 0.04, -c * 0.05], [c * q + w * 0.025, t * (1.35 - (i % 4) * 0.22), w * q - c * 0.025], [c * q - w * 0.025, t * (1.35 - (i % 4) * 0.22), w * q + c * 0.025], i % 3 ? leaf : 0xc9d8c6, 0, true); }
+    if (bloom.length) for (let i = 0; i < 4; i++) { const a = i * 1.7 + 0.4, q = step * (i ? 0.3 : 0.05); D.box(Math.cos(a) * q, 0.05 + t * (i ? 0.86 : 1.02), Math.sin(a) * q, 0.075, 0.05, 0.075, bloom[Math.floor(r() * bloom.length)], 0, 'b'); }
+  }
 }
 
 /** The self-portrait by Keith Haring, thirty feet of deep green plate: head, body, hooked arm and bent leg are cut from one sheet, the raised arm and the other leg from a
