@@ -12,6 +12,7 @@ import { Film } from './musicbox/film';
 import { lobby } from './musicbox/lobby';
 import { BOOTH, builder, CONSOLE, floorAt, FRONT_Y, HOUSE, IN, MID, PER_ROW, ROWS, seatAt, STAGE } from './musicbox/plan';
 import { Show, TAKEN } from './musicbox/show';
+import { Audience, organist } from './musicbox/audience';
 import { beam, nightSky, skyGeometry } from './musicbox/sky';
 import { dice, door, GLAZE, Prints, roomy, Slow } from './shows/kit';
 
@@ -63,7 +64,7 @@ export function musicbox(g: Game) {
   const plaster = new Slow(function* () { const B = builder(); roomy(B.draw, 74000); roomy(B.thin, 15000); return { B, ...(yield* auditorium(B, show.house, show.pipes)) }; });
   g.sites.add({ id: 'musicbox-hall', x: middle.x, z: middle.z, r: 62, build() {
     const { B, walls, green, mat, lamps } = plaster.take(), film = new Film();
-    const seats = new THREE.InstancedMesh(geometry(seatShape(false).done()), PROP, ROWS * PER_ROW), open = new THREE.InstancedMesh(geometry(seatShape(true).done()), PROP, TAKEN.length + 1);
+    const seats = new THREE.InstancedMesh(geometry(seatShape(false).done()), PROP, ROWS * PER_ROW), open = new THREE.InstancedMesh(geometry(seatShape(true).done()), PROP, TAKEN.length + 2);
     const left = drape(mat, lamps, 1), right = drape(mat, lamps, -1), dust = beam([MID, 5.6, IN.z0 + 0.5], show.lamp), sky = new THREE.Mesh(skyGeometry(), nightSky(show.dark));
     const pic = new THREE.MeshBasicMaterial({ map: film.map }), screen = new THREE.Mesh(new THREE.PlaneGeometry((STAGE.high * 4) / 3, STAGE.high), pic);
     pic.userData.own = true;
@@ -76,9 +77,11 @@ export function musicbox(g: Game) {
     show.furnish(show.hands);
     // The organist, and a few people who came for the goat.
     const crowd = new People(TAKEN.length + 1, 60, 45), r = dice(19), yaw = B.yaw(0, 1);
-    const player = crowd.add({ ...at(CONSOLE.x, FRONT_Y, CONSOLE.z + 0.02), yaw, mode: 'sit', folk: { skin: 0xe3ad88, hair: 0xa9a7a3, top: 0x26262c, low: 0x26262c, accent: 0x7a1a20, wear: 0 }, phase: 0.3 });
-    for (const [row, k] of TAKEN) { const s = seatAt(row, k), f = folk(r); f.wear &= WEAR.longHair | WEAR.skirt; crowd.add({ ...at(s.x, floorAt(s.z), s.z - 0.04), yaw: yaw + (r() - 0.5) * 0.12, mode: 'sit', scale: 0.95 + r() * 0.08, folk: f, phase: r() }); }
-    g.stage.scene.add(crowd.root);
+    const player = crowd.add({ ...at(CONSOLE.x, FRONT_Y, CONSOLE.z + 0.14), yaw, mode: 'sit', seat: 0.45, motion: organist(0.45, () => show.organ), folk: { skin: 0xe3ad88, hair: 0xa9a7a3, top: 0x26262c, low: 0x26262c, accent: 0x7a1a20, wear: 0 }, phase: 0.3 });
+    const came = [];
+    for (const [row, k] of TAKEN) { const s = seatAt(row, k), f = folk(r); f.wear &= WEAR.longHair | WEAR.skirt; came.push(crowd.add({ ...at(s.x, floorAt(s.z), s.z - 0.04), yaw: yaw + (r() - 0.5) * 0.12, mode: 'sit', scale: 0.95 + r() * 0.08, folk: f, phase: r() })); }
+    const audience = new Audience(g, came);
+    crowd.root.name = 'musicbox-crowd'; g.stage.scene.add(crowd.root);
     const home = { x: player.x, z: player.z };
     let sway = 0;
     const out = B.built({
@@ -90,6 +93,7 @@ export function musicbox(g: Game) {
         sway += dt;
         const k = show.organ ? 1 : 0, s = Math.sin(sway * 6.9) * 0.035 * k; // rocks along the bench in time
         player.x = home.x + s * Math.cos(yaw); player.z = home.z - s * Math.sin(yaw); player.yaw = yaw + s * 1.6;
+        audience.update(dt, show.film, show.playing, show.claps);
         crowd.update(g.stage.camera.position);
       },
       dispose: () => { show.hands = null; crowd.root.removeFromParent(); crowd.dispose(); film.map.dispose(); },

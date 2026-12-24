@@ -42,14 +42,15 @@ Pictures: `landmarks-lakeview.jpg` (each place before V2 and now, same camera), 
 
 - `src/landmarks/exteriors/`: `schubas.ts`, `row.ts` (Terra Cotta Row), `lathrop.ts`, `garden.ts` (AIDS Garden, benches, globe lamps, rocks, beds, flowers), `totl.ts`, `notebaert.ts`, `bronzes.ts` (Goethe, Hamilton, The Alarm, A Signal of Peace), `dewes.ts`, `lakeside.ts` (dog beach, bird sanctuary, both yacht clubs), `northpond.ts` (restaurant, Oglesby), `clay.ts`. Changed: `facades.ts`, `churches.ts`, `houses.ts`, `statues.ts`, `shore.ts`, `fronts.ts`, `kit.ts` (only additions).
 - `src/landmarks/elks/`: rotunda and outside rebuilt; `pen.ts` draws, `eye.ts` leaves out what cannot be seen.
-- `src/landmarks/trains/`: `lakeview.ts`, `diversey.ts`, `wellington.ts`. The other twelve stations are unchanged. Tracks and trains were not touched.
+- `src/landmarks/trains/`: `lakeview.ts`, `diversey.ts`, `wellington.ts`. Other stations, tracks and trains were not touched.
 - `src/game/places.ts`: new texts for `notebaert`, `dewes`, `northpond`; North Pond is counted from 135 m, not 112 m.
 
 ## Good to know for others
 
 - `Clay` (`clay.ts`) models figures: rounded pieces that flow together under one skin. `Kit.slow(key, place, function* …)` runs such work a little per frame while the player is on the way, and keeps the result.
-- New surface codes in `src/game/art.ts`: `METAL` 16 (gold, bronze), `MESH` 38, `PLANKS` 39. Two branches had taken METAL's number, so it moved twice. Free are 17 to 19, then 40 and up.
-- `flowers(k, ring, leaf, bloom)` in `garden.ts` makes a flower bed. `g.world.clearing(ring, { earth: true })` turns bare earth into lawn.
+- New surface codes in `src/game/art.ts`: `METAL` 16 (gold, bronze), `MESH` 41, `PLANKS` 42. Three branches had picked the same numbers, and the merge does not notice when they stand in different lines. Free are 17 to 19, then 43 and up.
+- A jump to a landmark now waits until it is built on all of its ground (`waits` in `group()`, `kit.ts`). Before, four places vanished for a moment after landing, Theater on the Lake among them. This holds for every group of every builder; landings take no longer.
+- `flowers(k, ring, leaf, bloom)` in `garden.ts` makes a flower bed. `g.world.clearing(ring, { earth: true })` turns bare earth into lawn, and keeps yards and their fences out.
 - `work(run)` in `tests/sim/boot.mjs` measures work instead of the clock. Suites that measured milliseconds went red on a busy machine.
 - The elks lie at the sidewalk now, 15.3 m to either side of the axis. Both can be patted, the southern one has the shiny nose. `tests/sim/halls.sim.mjs` and `tests/browser/halls.cjs` walk there; what they check is the same.
 
@@ -63,7 +64,23 @@ Pictures: `landmarks-lakeview.jpg` (each place before V2 and now, same camera), 
 
 ## Tests
 
-TESTS
+Full round on `d8a9080`, the state that has been taken into the common branch: type check clean, data tests 9 of 9, headless 61 of 62 suites without a fault, browser 15 of 16 (halls 18, exteriors 20, places 5, trains 7, trains-way 9, trains-clear 3, trains-cost 3 with both stations added, trains-brown 5, neighbors 37, fit 23, wieners 18, walls 2, stream 4, gpu 3, phone 47).
+
+- `benches` failed then, on the common branch alone as well (a bench at the DePaul student center). It passes now, 14 of 14.
+- `sidewalk` passes 14 of 14 or 13 of 14 by chance. It is the open item of the tester, always at (-51, -2226).
+
+After that the common branch was merged twice more. On the state handed in I ran what is near my work: headless `lakeview` 22, `stations` 6, `halls` 36, `fronts` 7, `benches` 14, `visit` 12, `pins` 5 (the last two one merge earlier), browser `halls` 18, `neighbors` 37, `trains-cost` 3 (one merge earlier), all passed.
+
+- `exteriors` fails 1 of 22: "boats: 779 in summer, 559 in winter". It counts every repeated part of the harbor, and the new docks stay in winter. The check has to count boats only. I left it to whoever drew the docks.
+
+New suites:
+
+- `lakeview`: thirteen ways over porches, terraces, bridge, birdwalk and beach, up and back; three modelled statues are finished more than 60 m before one gets there; nothing vanishes after ten jumps; cost of 30 groups. In the browser the heaviest has 66,000 triangles, the slowest (a part of Lathrop) builds in 17 ms at best and 27 ms in the middle of 14 tries on this busy machine, none needs more than 5 draw calls.
+- `stations`: nothing drawn in the way of trains or people, every platform reached on foot, pedestrians get past both fronts.
+
+Changed checks: `halls` pats the elk at its new place. `halls` and `neighbors` wait until a person has finished speaking, which is a rule now. `neighbors` also empties the queue of messages before each line: it talked faster than the interface can show, and the tenth message was dropped.
+
+Not tested: a real graphics card, a real phone.
 
 ## Wrong or approximate, for LOG.md
 

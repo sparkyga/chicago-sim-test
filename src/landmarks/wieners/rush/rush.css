@@ -1,18 +1,18 @@
 /* A night shift at the order window: the picture belongs to the counter. What Ro calls stands at the top, a hint for the first dogs at the bottom. */
 body.rush .hud :is(.tl, .tr, .mini, .xp, .hintline, .dot) { display: none !important; }
-body.rush:not(.is-touch) .br { bottom: auto; top: 18px; }
+body.rush:not(.is-touch) .br { bottom: auto; top: 18px; transform-origin: 100% 0; }
 body.rush:not(.is-touch) .hud:not(:has(.ask:not([hidden]))) .mid { left: 18px; bottom: 18px; transform: none; justify-items: start; width: min(420px, 40vw); }
 /* On a phone what the city has to say stands in the corner in which nobody works. */
 body.rush.is-touch .hud:not(:has(.ask:not([hidden]))) .mid { left: calc(10px + env(safe-area-inset-left)); right: auto; bottom: calc(12px + env(safe-area-inset-bottom)); transform: none; justify-items: start; width: 192px; }
 body.rush .stick { display: none; }
-.rocalls { position: absolute; left: 50%; top: 3.2vh; transform: translateX(-50%); display: flex; align-items: baseline; gap: 0 12px; white-space: nowrap; background: #17252fe6; border-radius: 6px; padding: 9px 18px 6px; font: 750 33px/1.05 var(--display); pointer-events: none; }
+.rocalls { position: absolute; left: 50%; top: 3.2vh; transform: translateX(-50%); display: flex; align-items: baseline; gap: 0 12px; white-space: nowrap; background: rgb(23 37 47 / calc(0.9 * var(--back, 1))); scale: var(--ui, 1); transform-origin: 0 0; max-width: calc((100vw - 24px) / var(--ui, 1)); border-radius: 6px; padding: 9px 18px 6px; font: 750 33px/1.05 var(--display); pointer-events: none; }
 .rocalls b { font: 700 18px/1 var(--display); color: #ffc44d; }
 .rocalls em { font-style: normal; color: #ff6b57; }
 .rocalls.in { animation: rocalls .16s cubic-bezier(.2,.8,.2,1); }
 .rocalls.plain { font-size: 23px; }
 @keyframes rocalls { from { opacity: .2; transform: translateX(-50%) translateY(-7px) scale(.96); } }
 @media (max-width: 1240px) { body.rush:not(.is-touch) .br { top: 78px; } }
-.rushtip { position: absolute; left: 50%; bottom: 1.6vh; transform: translateX(-50%); background: #17252fe6; border-radius: 6px; padding: 10px 17px 8px; font-weight: 700; font-size: 17px; text-align: center; text-wrap: balance; pointer-events: none; }
+.rushtip { position: absolute; left: 50%; bottom: 1.6vh; transform: translateX(-50%); scale: var(--ui, 1); transform-origin: 0 100%; background: rgb(23 37 47 / calc(0.9 * var(--back, 1))); border-radius: 6px; padding: 10px 17px 8px; font-weight: 700; font-size: 17px; text-align: center; text-wrap: balance; pointer-events: none; }
 .rushtip kbd { margin: 0 3px; }
 .rushkey { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; background: #f7f5ee; color: var(--ink); font: 800 19px/1 var(--display); border-radius: 7px; padding: 8px 12px 6px; box-shadow: 0 3px 0 #17252f80; }
 .rushveil { position: fixed; inset: 0; background: #0b0908; opacity: 0; pointer-events: none; transition: opacity .16s; }
@@ -24,11 +24,11 @@ body.rush .stick { display: none; }
 .is-touch .rushtip { font-size: 15px; padding: 8px 13px 7px; }
 @media (orientation: portrait) {
   .rocalls { white-space: normal; text-wrap: balance; }
-  .is-touch .rocalls { top: calc(78px + env(safe-area-inset-top)); left: 12px; right: 12px; transform: none; justify-content: center; flex-wrap: wrap; text-align: center; }
+  .is-touch .rocalls { top: calc(78px + env(safe-area-inset-top)); left: 12px; right: auto; width: calc((100vw - 24px) / var(--ui, 1)); transform: none; justify-content: center; flex-wrap: wrap; text-align: center; }
   .is-touch .rocalls.in { animation-name: rocallsup; }
   .is-touch .rocalls.much { font-size: 18.5px; gap: 0 7px; padding: 8px 8px 6px; } /* one line, or it stands in front of faces */
   .is-touch .rocalls.much b { font-size: 13px; }
-  .is-touch .rushtip { top: calc(124px + env(safe-area-inset-top)); bottom: auto; left: 24px; right: 24px; transform: none; }
+  .is-touch .rushtip { top: calc(124px + env(safe-area-inset-top)); bottom: auto; left: 24px; right: auto; width: calc((100vw - 48px) / var(--ui, 1)); transform: none; transform-origin: 0 0; }
 }
 @keyframes rocallsup { from { opacity: .2; transform: translateY(-7px); } }
 /* On a phone held sideways the buttons stand one above the other beside the counter, or they would lie on the last tubs. */

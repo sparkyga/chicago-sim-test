@@ -2,15 +2,17 @@ import { loadPack, type Arr } from '../../world/format';
 
 /** Link classes, what a track ends at, and kinds of movement, as written by pipeline/build_streets.py. */
 export const FAST = 0, RAMP = 1, MAIN = 2, MINOR = 3, DRIVE = 4, SIDE = 5;
-export const FREE = 0, STOP = 1, NS = 2, EW = 3, MERGE = 4;
-export const AHEAD = 0, LEFT = 1;
+export const FREE = 0, STOP = 1, SIGNAL = 2, MERGE = 3;
+export const AHEAD = 0, LEFT = 1, RIGHT = 2;
 /** Kinds of track: through lane, left and right turn lane, bicycle. */
 export const THROUGH = 0, TURN_L = 1, TURN_R = 2, BIKE = 3;
-/** Kinds of walk: sidewalk, crossing without lights, crossings that go with the north-south or east-west green. */
-export const WALK = 0, CROSS = 1, CROSS_NS = 2, CROSS_EW = 3;
+/** Kinds of walk: sidewalk, crossing without lights, crossing with lights. */
+export const WALK = 0, CROSS = 1, CROSS_LIT = 2;
 
 /** A line to drive along. For tracks `r` is the distance along the middle of the street and `d` how far right of it. */
 export interface Path { n: number; x: Float32Array; z: Float32Array; s: Float32Array; r: Float32Array; d: Float32Array; /** Fastest speed that is comfortable at each point, and anywhere. */ cap: Float32Array; top: number; len: number }
+
+export interface BusStop { id: number; way: number; r: number; x: number; z: number; shelter: number }
 
 const enum Lat { Accel = 2.3 }
 
@@ -118,7 +120,7 @@ function bend(pen: Pen, px: number, pz: number, ux: number, uz: number, qx: numb
   if (Math.abs(th) > 0.2) {
     const a = (wx * vz - wz * vx) / x, b = (ux * wz - uz * wx) / x;
     if (a > 1.5 && b > 1.5) {
-      const t = Math.tan(Math.abs(th) / 2), l = Math.min(a, b, 60 * t), r = l / t, sg = th > 0 ? 1 : -1, cx = px + ux * (a - l), cz = pz + uz * (a - l), nx = -uz * sg, nz = ux * sg, m = Math.max(4, Math.ceil(Math.abs(th) * r));
+      const t = Math.tan(Math.abs(th) / 2), l = Math.min(a, b, 60 * t), r = l / t, sg = th > 0 ? 1 : -1, cx = px + ux * (a - l), cz = pz + uz * (a - l), nx = -uz * sg, nz = ux * sg, m = Math.max(4, Math.ceil(Math.abs(th) * r), Math.ceil(Math.abs(th) / 0.08));
       if (a - l > 0.05) pen.add(px, pz, 0, 0);
       for (let k = 0; k <= m; k++) { const f = (Math.abs(th) * k) / m, S = r * Math.sin(f), C = r * (1 - Math.cos(f)); pen.add(cx + ux * S + nx * C, cz + uz * S + nz * C, 0, 0); }
       if (b - l > 0.05) pen.add(qx, qz, 0, 0);
@@ -140,16 +142,18 @@ export class Net {
   readonly links: number;
   readonly tracks: number;
   readonly moves: number;
-  /** Link class and speed limit in m/s. */
-  readonly kind: Uint8Array; readonly limit: Float32Array;
+  /** Link class, speed limit in m/s, and whether it is a one-way street. */
+  readonly kind: Uint8Array; readonly limit: Float32Array; readonly oneWay: Uint8Array;
   /** Link middle line: vertices from lv[i] to lv[i + 1]. */
   private lv: Uint32Array; private vx: Float32Array; private vz: Float32Array; private vs: Float32Array;
   readonly length: Float32Array;
   /** Junction at each end of a link, or 65535 at the edge of the map. */
   readonly from: Uint16Array; readonly to: Uint16Array;
   private lh: Uint32Array; private hz: Int16Array; private dstep: number;
-  /** Track: link * 2 + direction, kind, lane counted from the middle of the road, control at its end, bus route. */
-  readonly way: Uint16Array; readonly sort: Uint8Array; readonly base: Uint8Array; readonly ctrl: Uint8Array; readonly route: Uint8Array;
+  /** Track: link * 2 + direction, kind, lane counted from the middle of the road, control at its end, the light there, bus route. */
+  readonly way: Uint16Array; readonly sort: Uint8Array; readonly base: Uint8Array; readonly ctrl: Uint8Array; readonly sign: Uint8Array; readonly route: Uint8Array;
+  /** Bus stops by way: distance along it where the front of the bus stops, the pole, and the side of the shelter seen from the street (0 none, 1 right, 2 left). */
+  readonly stops = new Map<number, BusStop[]>();
   /** 1 where a bicycle track is a painted lane. */
   readonly painted: Uint8Array;
   private t0: Uint16Array; private t1: Uint16Array; private tp: Uint32Array; private bs: Uint16Array; private bd: Int16Array;
@@ -170,7 +174,7 @@ export class Net {
   readonly off: Uint8Array;
   /** Corners of the walking network, and the walks between them. */
   readonly fx: Float32Array; readonly fz: Float32Array;
-  readonly wa: Uint16Array; readonly wb: Uint16Array; readonly wk: Uint8Array; readonly busy: Uint8Array;
+  readonly wa: Uint16Array; readonly wb: Uint16Array; readonly wk: Uint8Array; readonly busy: Uint8Array; /** For a crossing with lights: the light of the street that is crossed. */ readonly over: Uint8Array;
   private wv: Uint32Array; private wx: Float32Array; private wz: Float32Array;
   readonly walks: number;
   /** Walks that meet at corner i are at[c0[i]] to at[c0[i + 1]]. */
@@ -180,8 +184,8 @@ export class Net {
 
   constructor(a: Record<string, Arr>, m: Record<string, number>) {
     const L = (this.links = m.links), T = (this.tracks = m.tracks);
-    this.kind = a.lk as Uint8Array;
-    this.limit = Float32Array.from(a.lm, (v, i) => v * 0.44704 * (a.lk[i] === FAST ? 1.08 : 1));
+    this.kind = Uint8Array.from(a.lk, (v) => v & 7); this.oneWay = Uint8Array.from(a.lk, (v) => v >> 3);
+    this.limit = Float32Array.from(a.lm, (v, i) => v * 0.44704 * (this.kind[i] === FAST ? 1.08 : 1));
     this.from = a.la as Uint16Array; this.to = a.lb as Uint16Array;
     this.lv = offsets(a.lv);
     const n = this.lv[L];
@@ -196,7 +200,7 @@ export class Net {
       this.length[i] = this.vs[this.lv[i + 1] - 1];
     }
     this.lh = offsets(a.lh); this.hz = a.hz as Int16Array; this.dstep = m.dstep;
-    this.way = a.tl as Uint16Array; this.ctrl = a.tc as Uint8Array; this.route = a.tr as Uint8Array;
+    this.way = a.tl as Uint16Array; this.ctrl = a.tc as Uint8Array; this.sign = a.tg as Uint8Array; this.route = a.tr as Uint8Array;
     this.sort = Uint8Array.from(a.tk, (v) => v & 3); this.base = Uint8Array.from(a.tk, (v) => (v >> 2) & 7); this.painted = Uint8Array.from(a.tk, (v) => (v >> 6) & 1);
     this.t0 = a.t0 as Uint16Array; this.t1 = a.t1 as Uint16Array; this.tp = offsets(a.tp); this.bs = a.bs as Uint16Array; this.bd = a.bd as Int16Array;
     this.m0 = offsets(a.tm); this.out = a.mo as Uint16Array; this.moves = this.out.length;
@@ -219,8 +223,10 @@ export class Net {
       o += k;
     }
 
+    for (let i = 0; i < (a.bw?.length ?? 0); i++) { const l = this.stops.get(a.bw[i]), b = { id: i, way: a.bw[i], r: a.bo[i] * 0.1, x: a.bx[i] * 0.01, z: a.bz[i] * 0.01, shelter: a.bv[i] }; if (l) l.push(b); else this.stops.set(b.way, [b]); }
+
     this.fx = Float32Array.from(a.fx, (v) => v * 0.1 + m.ox); this.fz = Float32Array.from(a.fz, (v) => v * 0.1 - m.oz);
-    this.wa = a.wa as Uint16Array; this.wb = a.wb as Uint16Array; this.wk = a.wk as Uint8Array; this.busy = a.ww as Uint8Array;
+    this.wa = a.wa as Uint16Array; this.wb = a.wb as Uint16Array; this.wk = a.wk as Uint8Array; this.over = a.ww as Uint8Array; this.busy = this.over.map((v, i) => (this.wk[i] === WALK ? v : 0));
     const W = (this.walks = m.walks);
     this.off = new Uint8Array(W);
     this.wv = offsets(a.wv);
@@ -276,6 +282,8 @@ export class Net {
   /** First track of a way, and how many it has. */
   first(way: number) { return this.wayAt[way]; }
   count(way: number) { return this.wayN[way]; }
+  /** Where a track ends along its way. */
+  t1Of(t: number) { const w = this.way[t]; return w & 1 ? this.length[w >> 1] - this.t0[t] * 0.1 : this.t1[t] * 0.1; }
   /** Junction a way leads to. */
   joint(way: number) { return way & 1 ? this.from[way >> 1] : this.to[way >> 1]; }
 
@@ -357,6 +365,8 @@ export class Net {
   bridged(way: number) { const l = way >> 1; return this.lh[l + 1] > this.lh[l]; }
   get heightStep() { return this.dstep; }
 
+  /** The middle of a street from one junction to the next, as x, z pairs. */
+  street(i: number, out: number[]) { out.length = 0; for (let v = this.lv[i]; v < this.lv[i + 1]; v++) out.push(this.vx[v], this.vz[v]); }
   /** The points of a walk as x, z pairs, without the work of making a path of it. */
   trace(w: number, out: number[]) {
     out.length = 0;
@@ -399,7 +409,14 @@ export function at(P: Path, s: number, out: [number, number]): [number, number] 
   return out;
 }
 
-/** What a light shows: 0 green, 1 yellow, 2 red. The same 60-second cycle as the light heads in the prop shader. */
-export function light(time: number, phase: number) { const t = (((time + (phase === EW ? 30 : 0)) % 60) + 60) % 60; return t < 25 ? 0 : t < 28 ? 1 : 2; }
+/** Traffic lights run on programs of 60 seconds. A light is one byte: the program in the low three bits, and above them when it starts, in
+ *  steps of 60/32 s, so that not all lights in the city change at once. pipeline/network.py hands them out; the lamps in the shader
+ *  (render/materials.ts, code 14) go by the same table. */
+const GREEN = [25, 25, 15, 15, 15, 33, 17, 25], START = [0, 30, 0, 20, 40, 0, 38, 0], YELLOW = 3;
+const clock = (time: number, sign: number) => { const t = (time - (sign >> 3) * 1.875 - START[sign & 7]) % 60; return t < 0 ? t + 60 : t; };
+/** What a light shows: 0 green, 1 yellow, 2 red. */
+export function light(time: number, sign: number) { const t = clock(time, sign), g = GREEN[sign & 7]; return t < g ? 0 : t < g + YELLOW ? 1 : 2; }
 /** Seconds of green left, or 0. */
-export function greenLeft(time: number, phase: number) { const t = (((time + (phase === EW ? 30 : 0)) % 60) + 60) % 60; return t < 25 ? 25 - t : 0; }
+export function greenLeft(time: number, sign: number) { return Math.max(0, GREEN[sign & 7] - clock(time, sign)); }
+/** Seconds until a street gets green again while its light is red, or 0. That is when one can walk across it. */
+export function redLeft(time: number, sign: number) { const t = clock(time, sign); return t < GREEN[sign & 7] + YELLOW + 1 ? 0 : 60 - t; }

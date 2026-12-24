@@ -51,7 +51,7 @@ for bar, what in enumerate("aDGCDG"):
 v = t.part("violin", level=-1, hall=-7, room=-12, pan=0.3, mute=0.6)
 v.play(14, tune, v=(.42, .60, .42))
 s = t.part("strings", level=-8, a=2.2, d=2.4, hall=-5, spread=0.4, mute=0.7)
-s.play(13, "d4+a5:36", v=.48).play(30, "b3+d4+a4:8 b3+d4+g4:8 c4+e4+g4:8 c4+e4+a4:8", v=(.55, .48))
+s.play(13, "d4+a5:36", v=.48).play(30, "b3+d4+a4:8 b3+d4+g4:8 c4+e4+g4:8 c4+e4+a4:8", v=(.55, .48)).play(45, "d4+a5:11", v=.40)
 
 # The record: another key, a guitar and three friends, and it swings.
 OLD = tape(wow=0.6, flutter=0.4, drive=0.25, age=0.35)

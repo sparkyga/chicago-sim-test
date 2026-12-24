@@ -53,4 +53,11 @@ export function roofColor(style: number, seed: number, pitched = false): number[
   const p = pitched ? PITCH : style === STYLE.MODERN && seed % 3 || style === STYLE.BIGBOX || style === STYLE.TOWER_GLASS || style === STYLE.TOWER_CONCRETE ? SHEET : FLAT;
   return p[(seed * 53) % p.length];
 }
-export const PAINT = [0xe9e8e4, 0x23262b, 0x8d9297, 0xc4c8cb, 0x5a6068, 0x7d1f22, 0x23436b, 0x3a4d42, 0xb9ad96, 0xa33d2a, 0x2f5f86, 0xd2b43f];
+
+/** Paints of cars, the common ones several times. Yellow is for taxis. */
+export const PAINT = [0xe9e8e4, 0x23262b, 0x8d9297, 0xe9e8e4, 0x23262b, 0x5a6068, 0xc4c8cb, 0x23436b, 0xe9e8e4, 0x23262b, 0x5a6068, 0xc4c8cb, 0x8d9297, 0x7d1f22, 0x2f5f86, 0x23262b, 0x3a4d42, 0xb9ad96, 0xa33d2a];
+
+/** Sizes of car bodies: length, half width, height. In this order: sedan, SUV, hatchback, pickup, minivan, delivery van. */
+export const CARS: [number, number, number][] = [[4.75, 0.92, 1.45], [4.65, 0.94, 1.72], [4.15, 0.89, 1.53], [5.7, 0.99, 1.88], [5.1, 0.98, 1.78], [5.9, 1.02, 2.55]];
+/** Which body a number between 0 and 255 stands for. The same rule as in pipeline/build_curbs.py. */
+export const carOf = (v: number) => { const q = (v * 7) % 100; return q < 36 ? 0 : q < 72 ? 1 : q < 83 ? 2 : q < 91 ? 3 : q < 97 ? 4 : 5; };

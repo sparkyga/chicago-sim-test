@@ -133,6 +133,8 @@ export class CollisionWorld {
 
   /** Poles and trunks within r metres of a point. */
   columns(x: number, z: number, r: number): Post[] { return this.posts.near(x, z, r, []); }
+  /** Fences and thin walls within r metres of a point. */
+  fences(x: number, z: number, r: number): Seg[] { return this.segs.near(x, z, r, []); }
 
   /** Highest building surface at (x, z) that is not above `maxY`. */
   floor(x: number, z: number, maxY: number): { y: number; prism: Prism | null } {

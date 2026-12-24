@@ -1,0 +1,72 @@
+// Ten minutes of traffic at twenty places (or SIM_SECS seconds at SIM_SPOTS places): do vehicles overlap, slide sideways, turn on the
+// spot, jump, brake harder than anyone can, vanish before the player's eyes, or stand still for ever?
+//   SIM_SECS=600 SIM_SPOTS=20 node tests/sim/run.mjs traffic
+import { boot, dice, suite } from './boot.mjs';
+
+const rnd = dice(Number(process.env.SIM_SEED ?? 5));
+Math.random = rnd;
+const t = suite('traffic'), s = await boot({ radius: 160, time: process.env.SIM_TIME ?? '2026-06-23T17:10:00-05:00', settings: { life: 1 } }), { player: P, world: W } = s, L = s.game.street;
+for (let i = 0; i < 400 && !L.ready; i++) { s.frame(); await new Promise((r) => setTimeout(r, 5)); }
+const T = L.traffic, N = L.net, DT = 1 / 30, SECS = Number(process.env.SIM_SECS ?? 60);
+const SPOTS = [
+  ['Belmont and Clark', -51.5, -2226.8], ['North, Damen and Milwaukee', -2284, 1085], ['Kennedy at Fullerton', -2240, -560], ['Kennedy at Division', -905, 1880], ['Lake Shore Drive at North Avenue', 1972, 1130],
+  ['Lincoln, Fullerton and Halsted', 85, -590], ['Milwaukee Avenue', -2190, 1160], ['Elston and Webster', -1960, -150], ['Clark and Addison', -330, -3050], ['Ashland and Cortland', -1553, 420],
+  ['Old Town', 1255, 970], ['Damen under The 606', -2285, 652], ['Lake Shore Drive at Belmont', 700, -2300], ['Kennedy ramps at North Avenue', -1210, 1050], ['Racine and Cortland', -1050, 360],
+  ['Oak Street', 1960, 2120], ['Division and Milwaukee', -1440, 1860], ['Western Avenue', -3090, -1100], ['Lakeview side streets', -640, -2700], ['Six corners at Diversey', 60, -1440],
+].slice(0, Number(process.env.SIM_SPOTS ?? 6));
+const box = (c) => { const l = c.len / 2 - 0.07, w = c.hw - 0.07; // a hand's breadth does not count: bumpers and tyres are round
+  return [[l, w], [l, -w], [-l, -w], [-l, w]].map(([a, b]) => [c.x + c.hx * a - c.hz * b, c.z + c.hz * a + c.hx * b]); };
+const touch = (a, b) => {
+  if (Math.abs(a.x - b.x) > 13 || Math.abs(a.z - b.z) > 13 || Math.abs(a.y - b.y) > 2.5) return false;
+  const A = box(a), B = box(b);
+  for (const c of [a, b]) for (const [ux, uz] of [[c.hx, c.hz], [-c.hz, c.hx]]) { const f = (Q) => { const d = Q.map(([x, z]) => x * ux + z * uz); return [Math.min(...d), Math.max(...d)]; }, [a0, a1] = f(A), [b0, b1] = f(B); if (a1 < b0 || b1 < a0) return false; }
+  return true;
+};
+/** The player stands on the nearest sidewalk: cars stop for somebody in the street. */
+const kerb = (x, z) => { let best = [1e9, x, z]; for (const w of N.walksNear(x, z, 70, [])) { if (N.wk[w]) continue; const l = N.line(w); for (let i = 0; i < l.n; i++) { const d = Math.hypot(l.x[i] - x, l.z[i] - z); if (d < best[0]) best = [d, l.x[i], l.z[i]]; } } return [best[1], best[2]]; };
+const bad = { overlap: [], slide: [], spin: [], jump: [], brake: [], gone: [], stuck: [], red: 0 }, all = [];
+const at = (q) => `${Math.round(q.x)},${Math.round(q.z)}`;
+for (const [name, x, z] of SPOTS) {
+  const [px, pz] = kerb(x, z);
+  await s.put(px, pz, rnd() * 6.28);
+  const was = new Map(), seen = new Set(), ms = [], red0 = T.faults.red, mean = { n: 0, cars: 0, fast: 0, v: 0, slow: 0, worst: 0, moved: 0, buses: 0, stops: 0 };
+  let crawl = 0, k = 0;
+  s.run(SECS, () => {
+    k++; ms.push(L.ms); mean.n++; mean.cars += T.cars.length;
+    const now = new Set();
+    let fv = 0, fn = 0;
+    for (const c of T.cars) {
+      now.add(c.id);
+      const rx = c.x + c.hx * c.rear, rz = c.z + c.hz * c.rear, q = was.get(c.id), fast = N.kind[N.way[c.track] >> 1] === 0;
+      if (fast) { fv += c.v; fn++; }
+      if (q) {
+        const dx = rx - q.rx, dz = rz - q.rz, l = Math.hypot(dx, dz), side = Math.abs(dz * (c.hx + q.hx) - dx * (c.hz + q.hz)) / 2, yaw = Math.abs(Math.atan2(q.hx * c.hz - q.hz * c.hx, q.hx * c.hx + q.hz * c.hz));
+        if (l > c.v * DT + 0.3) bad.jump.push(at(c));
+        if (l > 0.03 && side / l > 0.1) bad.slide.push(`${at(c)} ${((side / l) * 57).toFixed(0)}°`);
+        if (l < 0.004 && yaw > 0.004) bad.spin.push(at(c));
+        if ((q.v - c.v) / DT > 12 && q.v > 1.5) bad.brake.push(`${at(c)} ${((q.v - c.v) / DT).toFixed(0)}`);
+        if (c.halt > 0 && !q.halt) mean[c.kind === 4 ? 'buses' : 'stops']++;
+      }
+      was.set(c.id, { rx, rz, hx: c.hx, hz: c.hz, v: c.v, x: c.x, y: c.y, z: c.z, halt: c.halt, whole: T.whole(c), end: c.move < 0 });
+      if (c.still > 110) { bad.stuck.push(at(c)); c.still = 0; }
+    }
+    for (const [id, q] of was) if (!now.has(id)) { if (!q.end && q.whole > 0.1 && Math.hypot(q.x - P.x, q.z - P.z) < 320 && !L.hidden(q.x, q.y, q.z)) bad.gone.push(at(q)); was.delete(id); }
+    mean.fast += fn; mean.v += fn ? fv / fn : 0; crawl = fn > 8 && fv / fn < 2.5 ? crawl + DT : 0; mean.worst = Math.max(mean.worst, crawl);
+    if (k % 5 === 0) for (let a = 0; a < T.cars.length; a++) for (let b = a + 1; b < T.cars.length; b++) if (touch(T.cars[a], T.cars[b])) { const e = `${T.cars[a].id}/${T.cars[b].id}`; if (!seen.has(e)) { seen.add(e); bad.overlap.push(at(T.cars[a])); } }
+  }, DT);
+  bad.red += T.faults.red - red0;
+  if (mean.worst > 45) bad.stuck.push(`${name}: fast road crawls for ${mean.worst.toFixed(0)} s`);
+  const q = ms.sort((a, b) => a - b);
+  all.push(...q);
+  console.log(`     ${name}: ${(mean.cars / mean.n).toFixed(0)} vehicles, ${(mean.fast / mean.n).toFixed(0)} on fast roads at ${((mean.v / mean.n) * 2.237).toFixed(0)} mph, ${mean.buses} bus stops, ${mean.stops} deliveries, ${q[q.length >> 1].toFixed(2)} ms, at worst ${q[Math.floor(q.length * 0.99)].toFixed(1)}`);
+}
+const few = (l) => { const u = [...new Set(l)]; return u.length ? `${u.length}: ${u.slice(0, 10).join(' ')}` : ''; };
+t.ok(bad.overlap.length <= SECS * SPOTS.length / 6000, `vehicles do not touch ${few(bad.overlap)}`);
+t.ok(!bad.slide.length, `nor slide sideways ${few(bad.slide)}`);
+t.ok(!bad.spin.length, `nor turn on the spot ${few(bad.spin)}`);
+t.ok(!bad.jump.length, `nor jump ${few(bad.jump)}`);
+t.ok(bad.brake.length <= SECS * SPOTS.length / 1200, `nor stop dead ${few(bad.brake)}`);
+t.ok(!bad.gone.length, `nor vanish in view ${few(bad.gone)}`);
+t.ok(!bad.stuck.length, `nobody stands still for ever ${few(bad.stuck)}`);
+t.ok(bad.red === 0, `nobody runs a red light (${bad.red})`);
+t.done();

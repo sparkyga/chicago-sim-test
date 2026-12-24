@@ -10,7 +10,7 @@ interface NamesFile {
 }
 export interface Hood { name: string; x: number; z: number; rings: Float32Array[] }
 export interface Station { n: string; lines: string[]; color: string; x: number; z: number }
-export interface Hit { label: string; sub: string; x: number; z: number; id?: string }
+export interface Hit { label: string; sub: string; x: number; z: number; id?: string; /** What it is, for the small sign in front of it, and its colour. */ kind?: 'way' | 'ride' | 'train' | 'pin' | 'last'; color?: string }
 
 const CELL = 96, key = (i: number, j: number) => (i + 512) * 1024 + j + 512;
 const PLAIN = /Trail|Expressway|^The /;
@@ -102,6 +102,19 @@ export class Atlas {
         }
       }
     return [...best].map(([s, d]) => ({ s, d })).sort((a, b) => a.d - b.d);
+  }
+
+  /** Streets within r metres, nearest first, each with the way it runs at the point that is closest. */
+  roads(x: number, z: number, r: number): { s: number; d: number; dx: number; dz: number }[] {
+    const best = new Map<number, { s: number; d: number; dx: number; dz: number }>();
+    for (let p = Math.floor((x - r) / CELL); p <= Math.floor((x + r) / CELL); p++) for (let q = Math.floor((z - r) / CELL); q <= Math.floor((z + r) / CELL); q++) {
+      const c = this.grid.get(key(p, q));
+      if (c) for (let k = 0; k < c.length; k += 2) {
+        const l = this.lines[c[k]], i = c[k + 1], ex = l[i + 2] - l[i], ez = l[i + 3] - l[i + 1], n = Math.hypot(ex, ez) || 1, t = Math.max(0, Math.min(1, ((x - l[i]) * ex + (z - l[i + 1]) * ez) / (n * n))), d = Math.hypot(x - l[i] - ex * t, z - l[i + 1] - ez * t);
+        if (d < r && d < (best.get(l[0])?.d ?? Infinity) && !PLAIN.test(this.names[l[0]])) best.set(l[0], { s: l[0], d, dx: ex / n, dz: ez / n });
+      }
+    }
+    return [...best.values()].sort((a, b) => a.d - b.d);
   }
 
   /** The nearest point on any street and the direction the street runs there. */

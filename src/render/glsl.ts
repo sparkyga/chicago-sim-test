@@ -49,13 +49,25 @@ vec3 weathered(vec3 c, vec3 n, vec2 w, float hold) {
   }
   return c;
 }
+/** Share of haze in front of what is this many metres away. */
+float hazeTo(float r) { return 1.0 - exp(-pow(max(r - uFog.x, 0.0) * uFog.y, 1.2)); }
 vec3 fogged(vec3 c, vec3 wp) {
   vec3 d = wp - cameraPosition;
   float r = length(d);
-  float f = 1.0 - exp(-pow(max(r - uFog.x, 0.0) * uFog.y, 1.2));
+  float f = 1.0 - (1.0 - hazeTo(r)) * (1.0 - smoothstep(9000.0, 16000.0, r)); // nothing is left where the world ends
   d /= max(r, 0.001);
   d.y = max(d.y, 0.0) * 0.6;
   return mix(c, linearToOutputTexel(vec4(skyAt(normalize(d + vec3(0.0, 1e-4, 0.0))), 1.0)).rgb, f);
+}
+`;
+
+/** Shadow of a hand over the city: a palm with its fingers, and the arm behind it. */
+export const UNDER = /* glsl */ `
+uniform vec4 uOver; uniform vec2 uOverD;
+float overhead(vec3 p) {
+  float h = max(uOver.y - p.y, 0.0); vec2 q = p.xz - uOver.xz + uSunDir.xz * min(h / max(uSunDir.y, 0.28), 900.0); q = vec2(dot(q, uOverD), dot(q, vec2(-uOverD.y, uOverD.x)));
+  float palm = length(q / vec2(250.0, 125.0)), arm = abs(q.y) / 105.0 + smoothstep(-60.0, 120.0, q.x) * 9.0 + smoothstep(-500.0, -1100.0, q.x) * 2.0;
+  return uOver.w * step(0.0, h - 1.0) * (1.0 - smoothstep(0.55, 1.15, min(palm, arm)));
 }
 `;
 
@@ -145,6 +157,16 @@ void groundDetail(inout vec3 c, int k, vec2 w, float px, inout float hold) {
   }
   else if (k == 30 || k == 31 || k == 38) { c *= 0.92 + 0.10 * n2 - 0.12 * mid * step(0.8, vnoise(w * 5.0)); hold = 0.72; }
   else if (k == 21) { c *= 0.95 + 0.06 * n2; }
+  else if (k == 45) { vec2 f = fract(w / 0.07) - 0.5; c *= 0.9 + 0.1 * n2 + (1.0 - smoothstep(0.01, 0.03, px)) * 0.3 * (0.4 - smoothstep(0.02, 0.09, dot(f, f))); } // ribbed plate at a crosswalk
+  else if (k >= 46) { // bricks in herringbone, 12 by 24 cm: cells of four kinds, two lie across and two along
+    vec2 q = w / 0.12, i = floor(q), f = fract(q); float m = mod(i.x - i.y, 4.0), u, v; vec2 id = i;
+    if (m < 0.5) { u = f.x; v = f.y; } else if (m < 1.5) { u = 1.0 + f.x; v = f.y; id.x -= 1.0; } else if (m < 2.5) { u = 1.0 + f.y; v = f.x; id.y -= 1.0; } else { u = f.y; v = f.x; }
+    float near = 1.0 - smoothstep(0.03, 0.11, px), r = h21(id);
+    c *= 0.90 + 0.10 * n1 + 0.08 * n2 + near * (k == 46 ? 0.42 : 0.24) * (r - 0.5);
+    if (k == 46) c = mix(c, c * vec3(0.72, 0.70, 0.86), near * step(0.82, r));
+    c *= 1.0 - 0.38 * near * (1.0 - smoothstep(0.05, 0.05 + 0.04 + px * 4.0, min(min(u, 2.0 - u), min(v, 1.0 - v))));
+    hold = 0.86;
+  }
 }
 `;
 
@@ -191,6 +213,7 @@ void surface(inout vec3 c, inout vec3 glow, int k, vec3 p, vec3 m, vec3 n, vec3 
     c = mix(bare, g, smoothstep(0.25, 0.6, l + (a - 0.5) * 0.8));
   } else if (k == 26) { c *= 0.92 + 0.08 * n2 + near * 0.16 * (h21(floor(q * 90.0)) - 0.5); } // fabric
   else if (k == 27 || k == 41 || k == 46) { // chain link, square mesh, welded wire
+    bool link = k == 27;
     vec2 f = abs(fract(k == 27 ? vec2(q.x + q.y, q.x - q.y) / 0.075 : q / (k == 41 ? 0.055 : 0.075)) - 0.5);
     // Close up the wires, a little thicker with every metre so that they stay whole. Before they are as fine as the pixels, which would make
     // plaid, the fence turns into an even veil, one pixel in four; the change goes by blocks of pixels, not by chance, which would sparkle.

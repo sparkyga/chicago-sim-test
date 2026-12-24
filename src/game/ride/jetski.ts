@@ -35,9 +35,16 @@ const IN: Plan = {
   hold: { a: 0, b: 0.4 }, reach: { a: 0.1, b: 0.6 }, bow: [[0.25, 0.4, 0.25, 0.5], [0.6, 0.4, 0.15, 0.15], [1, 0, 0, 0]], down: 0.95,
 };
 
+/** Out of the water: a knee into the footwell, up along the seat, a leg over it. */
+const PULL: Plan = {
+  time: 0.78, beside: [-0.35, 1.0, 0.6],
+  hip: { a: 0, b: 0.96, via: [[-0.42, 0.18, 0.92], [-0.42, 0.72, 0.66], [-0.42, 1.04, 0.36]] }, near: { a: 0, b: 0.62, via: [[-0.3, -0.35, 1.05], [-0.25, 0.46, 0.78]] }, far: { a: 0.12, b: 0.96, via: [[-0.5, -0.4, 1.1], [-0.72, 0.4, 0.86], [-0.95, 1.08, 0.14], [-0.5, 0.8, -0.34]] },
+  hold: { a: 0, b: 0.6, via: [[0.0, 0.42, 0.56], [0.02, 0.5, 0.52]] }, reach: { a: 0, b: 0.8, via: [[-0.5, 0.86, 0.1], [-0.5, 0.88, 0.08], [-0.2, 0.95, 0]] }, bow: [[0.3, 0.55, 0.1, 1.0], [0.6, 0.5, 0.1, 0.35], [1, 0, 0, 0]],
+};
+
 /** Down behind the bars when it goes fast, up on both legs when the water gets rough, and into the bend with the whole body. */
 export class JetSki extends Craft {
-  plan = IN; gaze = -0.17; wet = true;
+  plan = IN; swim = PULL; gaze = -0.17; wet = true;
   private readonly knees = new Spring(); private readonly fore = new Spring(); private readonly lean = new Spring(); private up = 0; private rough = 0; private bend = 0; private shake = 0;
   constructor(m: Model, private bars2: THREE.Object3D) { super(m); }
   reset(_f: Feel) { for (const s of [this.knees, this.fore, this.lean]) s.set(0); this.up = this.rough = this.bend = 0; }

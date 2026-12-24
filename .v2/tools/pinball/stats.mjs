@@ -1,7 +1,7 @@
 // node stats.mjs [games each] [good middle beginner]   Whole games by the made-up players, on four cores: scores, length of a ball, what pays, where balls are lost, how often a shot comes off.
 import { fork } from 'node:child_process';
 import { game, SKILL, pick } from '../../../tests/sim/pinbot.mjs';
-const N = Number(process.argv[2] ?? 40), who = process.argv.slice(3).length ? process.argv.slice(3) : ['good', 'middle', 'beginner'], K = 4;
+const N = Number(process.argv[2] ?? 40), who = process.argv.slice(3).length ? process.argv.slice(3) : ['good', 'middle', 'beginner'], K = Number(process.env.CORES ?? 4);
 if (process.env.PART) {
   const p = Number(process.env.PART) - 1, out = {};
   for (const w of who) { out[w] = []; for (let i = p; i < N; i += K) { const r = game(SKILL[w], i + 1); delete r.round; r.log = r.log.map((q) => [q.goal, q.kind, q.hit]); out[w].push(r); } }

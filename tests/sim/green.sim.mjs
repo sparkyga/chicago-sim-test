@@ -18,7 +18,7 @@ async function visit(x, z) { await s.put(x, z, 0); s.run(0.2); const fresh = [];
 // ------------------------------------------------------------------ yards --
 const onRoad = [], onWalk = [], before = [], weights = [], plants = [], wrongPlace = [], underFloor = [], far = new Map();
 let doors = 0, fences = 0, things = 0, sprigs = 0, trees = 0, mixed = 0, alone = 0;
-for (const f of W.farTrees) { const pos = f.g.getAttribute('tpos').array, dat = f.g.getAttribute('tdat').array; for (let i = 0; i * 4 < pos.length; i++) { const x = pos[i * 4] + f.x, z = pos[i * 4 + 2] + f.z, k = `${Math.floor(x / 2)},${Math.floor(z / 2)}`; if (!far.has(k)) far.set(k, []); far.get(k).push([x, z, Math.floor(dat[i * 3 + 2])]); } }
+for (const f of W.fars) { if (!f.trees) continue; const pos = f.trees.getAttribute('tpos').array, dat = f.trees.getAttribute('tdat').array; for (let i = 0; i * 4 < pos.length; i++) { const x = pos[i * 4] + f.x, z = pos[i * 4 + 2] + f.z, k = `${Math.floor(x / 2)},${Math.floor(z / 2)}`; if (!far.has(k)) far.set(k, []); far.get(k).push([x, z, Math.floor(dat[i * 3 + 2])]); } }
 const other = [], out = [], yards = [];
 for (const [X, Z] of [...HOMES, ...GARDENS, ...WILD]) {
   for (const [k, c] of await visit(X, Z)) {
