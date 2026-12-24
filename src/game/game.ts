@@ -85,6 +85,8 @@ export interface Act {
   cancel?: () => void;
   /** Calling a vehicle simply ends it. */
   easy?: boolean;
+  /** On phones: the left and the right half of the picture are these two keys, for whatever needs two fingers at once. They get no buttons then. */
+  halves?: readonly [string, string];
   /** Walking and driving go on as usual, and `update` runs after them: a race. */
   drives?: boolean;
   /** On phones: the button that goes faster, if there is one. */
@@ -868,6 +870,7 @@ export class Game {
     const { garage: G, player: P, hud, act } = this, v = G.riding && !act ? G.current! : null;
     hud.aloft(G.riding && !!G.current!.flight && !G.current!.grounded);
     if (!!act?.game !== this.playing) { this.playing = !!act?.game; document.body.classList.toggle('playing', this.playing); hud.hold(this.playing); if (!this.playing) this.progress.check(); }
+    this.input.halves = act?.halves ?? null;
     if (act) { hud.setRide(act.title || act.keys ? { name: act.title ?? '', note: act.note, keys: act.keys ?? [], ...(act.drives ? { speed: Math.hypot(P.vx, P.vz) * MPH } : {}) } : null); this.onKeys(act.keys ?? [], act.run ?? ''); return; }
     if (!v) { hud.setRide(null); this.onKeys(P.swimming ? [VIEW] : [key('Space', 'Space', 'Jump'), VIEW], P.swimming ? '' : 'Run'); return; }
     const d = v.def, air = d.kind === 'air' || d.kind === 'pack', keys: Key[] = [];
