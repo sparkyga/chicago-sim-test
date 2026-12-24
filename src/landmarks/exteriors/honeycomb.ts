@@ -36,7 +36,7 @@ export function honeycomb(k: Kit) {
     for (const [e, r] of [[-0.012, -0.5], [0, 0.35], [0.012, -0.5]]) { const m = at(wave(i, a + e) - toward * (THIN + 0.004), a + e, r * DEEP), u = at(0, a + e + 0.001, r * DEEP), v = at(0, a + e, (r + 0.1) * DEEP), o = at(0, a + e, r * DEEP), l = Math.hypot(u[1] - o[1], u[2] - o[2]), ty = ((u[1] - o[1]) / l) * 0.014, tz = ((u[2] - o[2]) / l) * 0.014, w = Math.hypot(v[1] - o[1], v[2] - o[2]), ry = ((v[1] - o[1]) / w) * 0.014, rz = ((v[2] - o[2]) / w) * 0.014; facing(D, [m[0], m[1] - ty - ry, m[2] - tz - rz], [m[0], m[1] + ty - ry, m[2] + tz - rz], [m[0], m[1] + ty + ry, m[2] + tz + rz], [m[0], m[1] - ty + ry, m[2] - tz + rz], [-toward, 0, 0], 0x8d8a80, M.GLOSS); }
   }
   // Shells: each fills the cell between two bands, on the outside, where nobody can reach.
-  const pos: number[] = [], nrm: number[] = [], idx: number[] = [], U = 8, V = 4;
+  const pos: number[] = [], nrm: number[] = [], idx: number[] = [], U = 6, V = 2;
   for (let i = 0; i < RIBS; i++) for (let c = i % 2 ? 0 : -0.5; c < CELLS; c++) {
     const a0 = c / CELLS, a1 = (c + 1) / CELLS; if (a0 < 0.02 || a1 > 0.98 || Math.min(at(0, a0)[1], at(0, a1)[1]) < 1.7) continue;
     const base = pos.length / 3;

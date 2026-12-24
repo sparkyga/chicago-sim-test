@@ -16,6 +16,8 @@ import { oakStreet } from './exteriors/oakbeach';
 import { southPond } from './exteriors/southpond';
 import { farmGate, southGate, westGate } from './exteriors/zoogates';
 import { zooGrounds } from './exteriors/zoogrounds';
+import { laflin } from './exteriors/laflin';
+import { visitorCourt } from './exteriors/visitor';
 import * as T from './exteriors/oldtown';
 import { COUNCIL, lilyPool, PAVILION } from './exteriors/lilypool';
 import * as Y from './exteriors/parkhouses';
@@ -125,7 +127,7 @@ export function exteriors(g: Game) {
   group(g, 'ambassador', 1780, 1549, 180, T.ambassador);
   group(g, 'esquire', 1993, 2121, 210, T.esquire);
   oakStreet(g); southPond(g);
-  group(g, 'zoowest', 1250.6, -189.7, 220, westGate); group(g, 'zoosouth', 1364.4, 51.4, 200, southGate); group(g, 'farmgate', 1322.6, 264.3, 170, farmGate); zooGrounds(g);
+  group(g, 'zoowest', 1250.6, -189.7, 220, westGate); group(g, 'zoosouth', 1364.4, 51.4, 200, southGate); group(g, 'farmgate', 1322.6, 264.3, 170, farmGate); zooGrounds(g); laflin(g); visitorCourt(g);
   group(g, 'moody', 1440, 896, 'chunk', H.moody);
 
   // Wicker Park, Bucktown and the river.

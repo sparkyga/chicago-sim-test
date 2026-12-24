@@ -23,7 +23,7 @@ const CURB = 0xb7aea0, MULCH = 0x57412f, IRON = 0x23282a, WINE = [0x7a2340, 0x8e
 const shift = (ring: XZ[], d: number): XZ[] => { const n = ring.length, w = ring.reduce((s, a, i) => { const b = ring[(i + 1) % n]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) > 0 ? 1 : -1; return ring.map((q, i) => { const a = ring[(i + n - 1) % n], b = ring[(i + 1) % n], u = [q[0] - a[0], q[1] - a[1]], v = [b[0] - q[0], b[1] - q[1]], l = Math.hypot(u[0], u[1]) || 1, m = Math.hypot(v[0], v[1]) || 1, nx = u[1] / l + v[1] / m, nz = -(u[0] / l + v[0] / m), k = Math.max(0.35, Math.hypot(nx, nz) ** 2 / 2); return [q[0] + (nx * w * d) / k, q[1] + (nz * w * d) / k]; }); };
 
 /** Stone edge of a bed. */
-function edge(k: Kit, p: Place, ring: XZ[]) {
+export function edge(k: Kit, p: Place, ring: XZ[]) {
   const D = p.draw;
   ring.forEach((a, i) => {
     { const y = k.ground(...a); D.cyl(a[0] - k.x, a[1] - k.z, y - 0.16, y + 0.2, 0.12, 0.12, 8, CURB, M.CONCRETE); }
@@ -31,13 +31,16 @@ function edge(k: Kit, p: Place, ring: XZ[]) {
     for (let j = 0; j < c; j++) { const x = a[0] + ((b[0] - a[0]) * (j + 0.5)) / c, z = a[1] + ((b[1] - a[1]) * (j + 0.5)) / c, y = k.ground(x, z); p.frame(x - k.x, y, z - k.z, t); D.box(0, 0.02, 0, l / c + 0.02, 0.36, 0.24, CURB, M.CONCRETE, 'b'); p.bump(-l / c / 2, l / c / 2, -0.12, 0.12, -0.2, 0.2); p.frame(); }
   });
 }
+/** Leaves of a bed, from its edge to its middle, and the flowers in between. */
+export interface Palette { rim: number[]; next: number[]; core: number[]; flowers: number[]; /** The rim is a clipped hedge that stays green. */ hedge?: boolean }
+export const HEDGE: Palette = { rim: YEW, next: [0x9fb09c, 0xb3c0ae, 0x8da08c], core: [0x8a3a34, 0x9c4a3c, 0x74302f], flowers: [0xf4f0e4, 0xe2a0b4], hedge: true };
 /** What grows in a bed: wine-red leaves along the edge, then taller things and flowers, grasses and evergreens in the middle. */
-function fill(k: Kit, ring: XZ[], P: Meadow, n: number) {
+export function fill(k: Kit, ring: XZ[], P: Meadow, n: number, o: Palette = { rim: n % 3 === 1 ? LIMEY : WINE, next: n % 3 === 1 ? WINE : HOSTA, core: YEW, flowers: n % 2 ? ROSY : SUN }) {
   const q = dice(n * 97 + 5), m = ring.length, flat = new Float32Array(ring.flat());
   const rows: [number, number][] = [[0.38, 0.55], [0.85, 0.62]];
-  rows.forEach(([d, gap], e) => { const R = shift(ring, -d); R.forEach((a, i) => { const b = R[(i + 1) % m], l = Math.hypot(b[0] - a[0], b[1] - a[1]), c = Math.floor(l / gap); for (let j = 0; j < c; j++) { const x = a[0] + ((b[0] - a[0]) * (j + 0.5)) / c, z = a[1] + ((b[1] - a[1]) * (j + 0.5)) / c; if (!inRing(flat, x, z)) continue; const y = k.ground(x, z) + 0.05; if (e === 0) P.mound(x, y, z, 0.27 + q() * 0.06, 0.24 + q() * 0.08, n % 3 === 1 ? LIMEY : WINE); else P.mound(x, y, z, 0.32 + q() * 0.08, 0.36 + q() * 0.12, n % 3 === 1 ? WINE : HOSTA, { flowers: n % 2 ? ROSY : SUN }); } }); });
+  rows.forEach(([d, gap], e) => { const R = shift(ring, -d); R.forEach((a, i) => { const b = R[(i + 1) % m], l = Math.hypot(b[0] - a[0], b[1] - a[1]), c = Math.floor(l / gap); for (let j = 0; j < c; j++) { const x = a[0] + ((b[0] - a[0]) * (j + 0.5)) / c, z = a[1] + ((b[1] - a[1]) * (j + 0.5)) / c; if (!inRing(flat, x, z)) continue; const y = k.ground(x, z) + 0.05; if (e === 0) P.mound(x, y, z, o.hedge ? 0.36 : 0.27 + q() * 0.06, o.hedge ? 0.5 : 0.24 + q() * 0.08, o.rim, { green: o.hedge }); else P.mound(x, y, z, 0.32 + q() * 0.08, (o.hedge ? 0.5 : 0.36) + q() * 0.12, o.next, { flowers: o.flowers }); } }); });
   const X = ring.map((a) => a[0]), Z = ring.map((a) => a[1]), I = new Float32Array(shift(ring, -1.35).flat());
-  for (let x = Math.min(...X); x < Math.max(...X); x += 0.8) for (let z = Math.min(...Z); z < Math.max(...Z); z += 0.8) { const u = x + q() * 0.5, v = z + q() * 0.5; if (!inRing(I, u, v) || !inRing(flat, u, v)) continue; const y = k.ground(u, v) + 0.04, s = q(); if (s < 0.4) P.grass(u, y, v, 0.8); else if (s < 0.7) P.mound(u, y, v, 0.42, 0.55, YEW, { green: true }); else P.bloom(u, y, v, s < 0.8 ? 1 : s < 0.9 ? 2 : 3, 0.85); }
+  for (let x = Math.min(...X); x < Math.max(...X); x += 0.8) for (let z = Math.min(...Z); z < Math.max(...Z); z += 0.8) { const u = x + q() * 0.5, v = z + q() * 0.5; if (!inRing(I, u, v) || !inRing(flat, u, v)) continue; const y = k.ground(u, v) + 0.04, s = q(); if (s < 0.4) P.grass(u, y, v, 0.8); else if (s < 0.7) P.mound(u, y, v, 0.42, o.hedge ? 0.85 : 0.55, o.core, { green: !o.hedge }); else P.bloom(u, y, v, s < 0.8 ? 1 : s < 0.9 ? 2 : 3, 0.85); }
 }
 
 /** Lamp post with an acorn light; `flag` hangs two banners from it. +x is the way the banners' edge points. */
