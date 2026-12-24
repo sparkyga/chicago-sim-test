@@ -1,8 +1,8 @@
 // Mini golf without a browser: whole rounds on foot and with the card, strokes that wait, stars, made-up players of different skill, and somebody who presses everything.
 import { boot, dice, suite } from './boot.mjs';
 import { crowds, putters } from './golfkit.mjs';
-import { HOLES, toWorld } from '../../src/landmarks/lawn/course';
-import { ball, hit, play, range, trace } from '../../src/landmarks/lawn/putt';
+import { again, DRAW, HOLES, toWorld } from '../../src/landmarks/lawn/course';
+import { ball, hit, play, range, step, STEP, trace } from '../../src/landmarks/lawn/putt';
 
 const t = suite('golf'), s = await boot({ radius: 220, save: { xp: 5000 }, settings: { life: 0 } }), { game: g, player: P, world: W, input: I, store, stage } = s, S = store.data, rnd = dice(Number(process.env.SIM_SEED ?? 11));
 const { C, peek, label, until, press, traces, inHand, walk, think, still, stroke, finish } = putters(s, HOLES);
@@ -146,4 +146,10 @@ const toTee = (h) => { const near = new RegExp(`hole ${h.id}$`); walk(...toWorld
   for (const h of HOLES) { back(); P.place(...toWorld(h, -0.6, 0)); s.run(0.3); s.tap('KeyE'); mash(`hole ${h.id}`, 25); }
   t.ok(!bad.length, `${games} games with random hands on the keys, ${secs.toFixed(0)} s: nothing hangs, nothing is left over${bad.length ? `: ${[...new Set(bad)].slice(0, 5).join('; ')}` : ''}`);
 }
+{ // A stroke from the middle of the bridge that goes into the river: the ball is not given back into the gap.
+  const h = HOLES[5], x = (DRAW.x0 + DRAW.x1) / 2, at = [], fell = []; let gaps = 0;
+  for (let tm = 0; tm < 40; tm += 0.37) { if (h.h(x, 0.1, tm) !== null) continue; gaps++; const p = again(h, [x, 0.1], tm), b = ball(...p); at.push(p[0]); for (let k = 0; k < 20 / STEP; k++) step(h, b, tm + k * STEP); if (b.state !== 'rest') fell.push(tm.toFixed(1)); }
+  t.ok(gaps > 5 && !fell.length && Math.max(...at) < DRAW.x0 && Math.min(...at) > DRAW.x0 - 0.4 && again(h, [2, 0.3], 1).join() === '2,0.3', `a ball lost from the open bridge lies ${(DRAW.x0 - at[0]).toFixed(2)} m before it and stays there (${gaps} moments)`);
+}
+
 t.done();

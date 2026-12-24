@@ -3,7 +3,7 @@ import { key } from '../../core/input';
 import { solid } from '../../game/art';
 import type { Game } from '../../game/game';
 import { card, judge } from '../../ui/card';
-import { ahead, HOLES, MOST, toLocal, toWorld, type Hole } from './course';
+import { again, ahead, HOLES, MOST, toLocal, toWorld, type Hole } from './course';
 import { Golfer, golferOf, LONG, type Doing } from './golfer';
 import { golf as sound } from './golfsounds';
 import { buildCourse, clearCourse, course, HUT, MID } from './greens';
@@ -186,7 +186,7 @@ export class Rounds {
       if (count && !this.book.has(h.id)) {
         // A ball that is still rolling rolls to its end first.
         if (phase === 'roll') play(h, b, course.clock[h.id]);
-        if (b.state === 'in' || count >= MOST - 1) { this.book.set(h.id, b.state === 'in' ? count : MOST); this.open.delete(h.id); g.hud.say(b.state === 'in' ? `It went in. Hole ${no} in ${count}.` : `Picked up. Hole ${no} counts ${MOST}.`); } else { this.open.set(h.id, { n: count, at: b.state === 'lost' ? from : [b.x, b.z] }); g.hud.say(`Hole ${no} waits with ${strokes(count)}.`); }
+        if (b.state === 'in' || count >= MOST - 1) { this.book.set(h.id, b.state === 'in' ? count : MOST); this.open.delete(h.id); g.hud.say(b.state === 'in' ? `It went in. Hole ${no} in ${count}.` : `Picked up. Hole ${no} counts ${MOST}.`); } else { this.open.set(h.id, { n: count, at: b.state === 'lost' ? again(h, from, course.clock[h.id]) : [b.x, b.z] }); g.hud.say(`Hole ${no} waits with ${strokes(count)}.`); }
       }
       if (this.on && !this.after(n, h)) { show(); return; }
       kit.stop();
@@ -242,7 +242,7 @@ export class Rounds {
           else if (b.state === 'roll' && d < 0.25 && v > 0.05 && v < 3 && b.vx * cx + b.vz * cz > 0 && hypot(h.cup[0] - from[0], h.cup[1] - from[1]) > 0.9) { close = { t: 0, x: b.vx / v, z: b.vz / v }; kit.cut(); }
           if (close && b.state !== 'in' && close.t > HUSH && d > 0.3) { close = null; kit.cut(); }
           if (b.state === 'in') finish(count, count === 1 ? 'Hole in one' : `In ${count}`);
-          else if (b.state === 'lost') { if ((wait += real) > 0.9) { wait = 0; Object.assign(b, ball(...from)); if (!this.drops++) g.hud.say('Back to where it was. The stroke counts.'); settle(); } }
+          else if (b.state === 'lost') { if ((wait += real) > 0.9) { wait = 0; Object.assign(b, ball(...again(h, from, T))); if (!this.drops++) g.hud.say('Back to where it was. The stroke counts.'); settle(); } }
           else if (b.state === 'rest' || b.run > 26) { b.state = 'rest'; b.vx = b.vz = 0; settle(); }
         } else if (phase === 'end') {
           sunk = min(1, sunk + real * 4); swing += real;

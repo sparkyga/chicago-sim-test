@@ -184,6 +184,12 @@ export const MOST = 7;
 export const toWorld = (h: { x: number; z: number; a: number }, x: number, z: number): P2 => { const c = Math.cos(h.a), s = Math.sin(h.a); return [h.x + x * c + z * s, h.z - x * s + z * c]; };
 export const toLocal = (h: { x: number; z: number; a: number }, X: number, Z: number): P2 => { const c = Math.cos(h.a), s = Math.sin(h.a), dx = X - h.x, dz = Z - h.z; return [dx * c - dz * s, dx * s + dz * c]; };
 
+/** Where a lost ball is put back: where it was hit from, or, if the floor there has gone, such as on a bridge that has opened, just before that. */
+export function again(h: Hole, [x, z]: P2, t: number): P2 {
+  if (h.h(x, z, t) !== null) return [x, z];
+  for (let k = x - 0.05; k > h.tee[0]; k -= 0.05) if (!h.wet?.(k + 0.1, z) && h.h(k, z, t) !== null) return [k, z];
+  return [...h.tee];
+}
 /** How far along the path a spot is: what is left to the cup, the next point to play toward, and which way the lane goes there. */
 export function ahead(h: Hole, x: number, z: number): { left: number; to: P2; way: number } {
   const p = h.path;
