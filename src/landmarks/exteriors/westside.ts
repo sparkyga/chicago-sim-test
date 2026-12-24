@@ -1,5 +1,7 @@
-import { M } from '../../game/art';
-import { box, SANS, SERIF, write, type Kit, type Place } from './kit';
+import { M, solid } from '../../game/art';
+import { Shape } from '../../world/build/shape';
+import { ribbon } from './bloomingdale/places';
+import { box, SANS, SERIF, warm, write, type Kit, type Place } from './kit';
 import { bar, inset, skirt, square, type XZ } from './roofs';
 import { sash } from './windows';
 
@@ -36,6 +38,28 @@ export function holsteinHouse(k: Kit) {
   S.cyl(1.3, 4.6, -0.2, 9.5, 0.06, 0.04, 8, 0xc3c8ca, G); S.ball(1.3, 9.55, 4.6, 0.1, 0.1, 0.1, 8, 0xc9a24a, G); s.post(1.3, 4.6, 0.12, 0, 9); s.board(1.8, 1.1, (c, W, h) => { box(c, 0, 0, W, h, '#ffffff'); box(c, 0, h / 6, W, h / 6, '#8fcbe8'); box(c, 0, (h * 4) / 6, W, h / 6, '#8fcbe8'); c.fillStyle = '#e4002b'; for (let j = 0; j < 4; j++) { c.beginPath(); for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2, r = h * (i % 2 ? 0.06 : 0.135); c.lineTo(W * (0.2 + 0.2 * j) + Math.sin(a) * r, h / 2 - Math.cos(a) * r); } c.fill(); } }, 1.3, 8.85, 5.55, { both: true, px: 70 });
   s.board(1.5, 1, (c, W, h) => { box(c, 0, 0, W, h, '#2f4a35'); write(c, 'TODAY', W / 2, h * 0.2, W * 0.5, h * 0.15, '#f2ead2'); ['DANCE  9', 'SWIMMING  1', 'BASKETBALL  4', 'CHESS  6'].forEach((t, i) => write(c, t, W / 2, h * (0.42 + i * 0.15), W * 0.8, h * 0.1, '#d9cfae', { font: SANS, weight: 600 })); }, 0.13, 1.9, -3.9, { px: 120 }); S.box(0.06, 1.9, -3.9, 0.12, 1.1, 1.6, 0x24382a, 0, 'k');
 }
+
+/** Something laid on the ground from corner to corner, in squares that follow its height. `skip` leaves squares out by their middle. */
+function carpet(k: Kit, p: Place, [x0, z0, x1, z1]: number[], color: number, code: number, skip: (x: number, z: number) => boolean = () => false, up = 0.03) {
+  const cuts = (a: number, b: number) => { const l = [a]; for (let v = Math.ceil(a / 2) * 2; v < b; v += 2) if (v > a + 0.01) l.push(v); return [...l, b]; }, X = cuts(x0, x1), Z = cuts(z0, z1), v = (x: number, z: number) => [x - p.x, k.ground(x, z) + up - p.y, z - p.z];
+  for (let j = 0; j + 1 < Z.length; j++) for (let i = 0; i + 1 < X.length; i++) if (!skip((X[i] + X[i + 1]) / 2, (Z[j] + Z[j + 1]) / 2)) p.draw.quad(v(X[i], Z[j + 1]), v(X[i + 1], Z[j + 1]), v(X[i + 1], Z[j]), v(X[i], Z[j]), color, code);
+}
+/** The pool behind the fieldhouse: a deck of concrete behind a fence, lanes on the floor, two high chairs. Empty when it is cold. */
+const POOL = [-2935.3, -229.9, -2889.3, -215.1], YARD = [-2940.6, -233.3, -2885.6, -202.9];
+export function holsteinPool(k: Kit) {
+  const on = warm(), y = Math.max(...[[0, 1], [2, 1], [0, 3], [2, 3]].map(([i, j]) => k.ground(POOL[i], POOL[j]))), p = k.at(-2912.3, -222.5, 0, y), D = p.draw, X = 23, Z = 7.4, T = new Shape();
+  carpet(k, p, YARD, 0xc9c3b6, CUT, (x, z) => x > POOL[0] && x < POOL[2] && z > POOL[1] && z < POOL[3]);
+  for (const s of [1, -1]) { D.box(0, 0.05, s * (Z + 0.16), X * 2 + 0.9, 0.3, 0.55, 0xe9e6dc, CUT, 'b'); D.box(s * (X + 0.16), 0.05, 0, 0.55, 0.3, Z * 2 - 0.2, 0xe9e6dc, CUT, 'b'); D.box(0, 0.13, s * (Z - 0.125), X * 2, 0.14, 0.03, 0x2f62a0, M.TILE); }
+  D.quad([-X, 0.09, Z], [X, 0.09, Z], [X, 0.09, -Z], [-X, 0.09, -Z], on ? 0x7fd0dc : 0xb9d3d6, on ? M.POOL : CUT); for (let i = -2; i <= 2; i++) D.box(0, 0.095, i * 2.4, X * 2 - 3, 0.012, 0.24, on ? 0x2f7fa0 : 0x47779a); 
+  for (const [x, s] of [[-17, 1], [17, 1], [-17, -1], [17, -1]]) for (const e of [0.3, -0.3]) D.tube([[x + e, 0.06, s * (Z - 0.2)], [x + e, 0.85, s * (Z - 0.05)], [x + e, 1, s * (Z + 0.2)], [x + e, 0.85, s * (Z + 0.45)], [x + e, 0.2, s * (Z + 0.5)]], [0.025, 0.025, 0.025, 0.025, 0.025], 6, 0xd5dadb, G);
+  for (const x of [-10, 10]) { p.frame(x, 0.12, Z + 1.1, Q); for (const e of [0.45, -0.45]) { D.beam([0.35, 0, e], [0.12, 1.75, e], 0.07, 0xf1efe6); D.beam([-0.55, 0, e], [-0.2, 2.5, e], 0.07, 0xf1efe6); D.beam([0.2, 2.05, e], [-0.3, 2.05, e], 0.06, 0xf1efe6); } for (let i = 0; i < 4; i++) D.box(0.3 - i * 0.045, 0.38 + i * 0.4, 0, 0.06, 0.06, 0.9, 0xf1efe6); D.box(-0.05, 1.78, 0, 0.5, 0.06, 0.94, 0xf1efe6); D.box(-0.22, 2.2, 0, 0.05, 0.5, 0.94, 0xc8392f); if (on) { D.cyl(-0.3, 0, 1.8, 3.6, 0.025, 0.025, 6, 0xe5e2d8); D.cyl(-0.3, 0, 3.15, 3.65, 1.15, 0.03, 8, 0xc8392f, 0, false); D.cyl(-0.3, 0, 3.13, 3.15, 1.15, 1.15, 8, 0xa32f27); } p.bump(-0.6, 0.4, -0.5, 0.5, 0, 1.8); p.frame(); }
+  // Fence with a way in on both sides, next to the house.
+  const [x0, z0, x1, z1] = YARD, line: XZ[][] = [[[x1, z1 - 2.2], [x1, z0], [x0, z0], [x0, z1 - 2.2]]], h = 2.2;
+  for (const l of line) for (let i = 0; i + 1 < l.length; i++) { const [a, b] = [l[i], l[i + 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(L / 3), at = (t: number, u: number) => { const x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t; return [x - p.x, k.ground(x, z) + u - p.y, z - p.z]; }; for (let j = 0; j < n; j++) { const q = at(j / n, 0), r = at((j + 1) / n, 0), qt = at(j / n, h), rt = at((j + 1) / n, h); D.beam(q, qt, 0.06, 0x8f9799, G); D.beam(qt, rt, 0.05, 0x8f9799, G); T.quad(at(j / n, 0.05), at((j + 1) / n, 0.05), rt, qt, 0xa7afb3, M.CHAINLINK); p.fence(q[0], q[2], r[0], r[2], Math.min(q[1], r[1]) - 0.3, Math.max(qt[1], rt[1])); } D.beam(at(1, 0), at(1, h), 0.06, 0x8f9799, G); }
+  const m = solid(T, true); m.position.set(p.x - k.x, p.y - k.y, p.z - k.z); k.extra.push(m);
+}
+/** What leads up to the front door: a walk from the sidewalk, lamps and benches. */
+export function holsteinWalk(k: Kit) { ribbon(k, [[-2911, -175], [-2911, -173.9], [-2913, -173.5], [-2919, -173.6], [-2928, -176.4], [-2940.6, -177.2]], 2.4); for (const [x, z] of [[-2914.6, -175.1], [-2907.4, -175.1]]) globe(k.at(x, z), 3.2); }
 
 /** Wicker Park: a low brick house with cut corners under a tiled roof, and a lantern in the middle. */
 const WICKER: XZ[] = [[-2233.93, 1320.38], [-2233.76, 1337.15], [-2230.73, 1340.06], [-2227.54, 1339.94], [-2227.55, 1341.16], [-2230.93, 1344.48], [-2230.96, 1348.75], [-2227.78, 1351.52], [-2223.2, 1351.41], [-2223.22, 1353.54], [-2213.02, 1353.32], [-2213.0, 1351.64], [-2208.58, 1351.52], [-2205.36, 1348.35], [-2205.47, 1343.92], [-2208.8, 1340.85], [-2208.79, 1339.48], [-2206.5, 1339.49], [-2203.28, 1336.47], [-2203.45, 1319.87], [-2206.47, 1316.95], [-2231.02, 1317.5]];

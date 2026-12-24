@@ -134,7 +134,8 @@ export function exteriors(g: Game) {
   group(g, 'drive2', 966, -2275, 220, endWalls(14));
   group(g, 'drive3', 1962, 781, 220, endWalls(15));
   group(g, 'walsh', -1564, 719, 130, W.walshSign);
-  group(g, 'holstein', -2920, -140, 190, W.holsteinSign, E.holsteinHouse);
+  clear(g, -2911, -171.5, 6.5, { furniture: false, cars: false }); // trees before the door
+  group(g, 'holstein', -2920, -140, 190, W.holsteinSign, E.holsteinHouse, E.holsteinWalk); group(g, 'holsteinpool', -2912, -218, 170, E.holsteinPool);
 
   // Churches: the map has them as stepped blocks, so near the player they are built from scratch.
   clear(g, 770, 846.7, 13, { trees: false, furniture: false, buildings: true }); // its corners average in the next chunk

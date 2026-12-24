@@ -5,7 +5,7 @@ import type { Kit } from '../kit';
 import { bar } from '../roofs';
 import { acorn, bench, bin, bleachers, board, bow, drink, fingers, hoops, mile, rock, spot, toward } from './props';
 import { DASH, EDGE, flatPlace, HALF, LANE, PALE, WALL, wire, ZINC } from './strip';
-import { dirAt, LOOP, midZ, pathY, type P2 } from './line';
+import { dirAt, EAST, LOOP, midZ, pathY, type P2 } from './line';
 
 /** The ways up to The 606 and the small parks at them, from the map and from photographs. */
 const G = M.GLOSS, CUT = M.CONCRETE, RAIL = 0xa87642;
@@ -20,9 +20,10 @@ function smooth(pts: P2[], step = 1.5): P2[] {
 /** Sideways unit vectors, to the right of the way, at each point. */
 const sideways = (p: P2[]): P2[] => p.map((_, i) => { const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });
 
-/** A concrete path that lies on the ground, evened out along the way. With `lanes` it is the trail itself. `from` and `to` set the height of an end. */
-export function ribbon(k: Kit, pts: P2[], w: number, o: { lanes?: boolean; from?: number; to?: number } = {}) {
-  const p = flatPlace(k), D = p.draw, L = smooth(pts), R = sideways(L), n = L.length, H = L.map(([x, z], i) => { let y = -99; for (const t of [-0.95, -0.5, 0, 0.5, 0.95]) y = Math.max(y, k.ground(x + (R[i][0] * w * t) / 2, z + (R[i][1] * w * t) / 2)); return y; });
+/** A concrete path that lies on the ground, evened out along the way. With `lanes` it is the trail itself. `from` and `to` set the height
+ *  of an end, `start` turns the first cut across it, to meet something that is already there. */
+export function ribbon(k: Kit, pts: P2[], w: number, o: { lanes?: boolean; from?: number; to?: number; start?: P2 } = {}) {
+  const p = flatPlace(k), D = p.draw, L = smooth(pts), R = sideways(L).map((v, i) => (i || !o.start ? v : o.start)), n = L.length, H = L.map(([x, z], i) => { let y = -99; for (const t of [-0.95, -0.5, 0, 0.5, 0.95]) y = Math.max(y, k.ground(x + (R[i][0] * w * t) / 2, z + (R[i][1] * w * t) / 2)); return y; });
   const flat = H.map((_, i) => { let s = 0, c = 0; for (let j = -3; j <= 3; j++) { const v = H[Math.min(n - 1, Math.max(0, i + j))]; s += v; c++; } return Math.max(s / c, H[i] - 0.05) + 0.05; });
   const ease = (y: number, at: number) => { for (let i = 0; i < n; i++) { const d = Math.abs(i - at) * 1.5; if (d < 7) flat[i] = Math.max(flat[i] + (y - flat[at]) * (1 - d / 7), H[i] + 0.03); } }; if (o.from !== undefined) { const y = o.from; ease(y, 0); flat[0] = y; } if (o.to !== undefined) { const y = o.to; ease(y, n - 1); flat[n - 1] = y; }
   const P = (i: number, t: number, up = 0) => [L[i][0] + R[i][0] * t - k.x, flat[i] + up - k.y, L[i][1] + R[i][1] * t - k.z], lay = (i: number, a: number, b: number, c: number, code: number, up = 0) => D.quad(P(i, b, up), P(i + 1, b, up), P(i + 1, a, up), P(i, a, up), c, code);
@@ -117,7 +118,7 @@ export function wood(k: Kit) {
 }
 /** Walsh Park: the trail comes down in a loop round a lawn. */
 export function walsh(k: Kit) {
-  ribbon(k, LOOP, EDGE * 2, { lanes: true, from: pathY(-1523.3) });
+  const [u0, w0] = dirAt(EAST); ribbon(k, [[EAST, midZ(EAST)], ...LOOP.slice(1)], EDGE * 2, { lanes: true, from: pathY(EAST), start: [-w0, u0] });
   for (const [x, z, a] of [[-1499.3, 617.4, Math.PI], [-1500.9, 607, Math.PI - 0.3], [-1507.7, 599, 2.3]]) bench(k.at(x, z, a, k.ground(x, z) + 0.02), 2.6); for (const [x, z, u, w] of [[-1517.4, 635.2, -1518.4, 632.4], [-1500.4, 622.6, -1504, 620.5], [-1504.6, 599.6, -1508, 602]]) bow(spot(k, x, z, k.ground(x, z), u, w)); hoops(k.at(-1499.4, 628.6, 1.2), 4); bin(k.at(-1534.6, 596.4, 1.3));
 }
 export const lampAt = (k: Kit, x: number, side: 1 | -1) => { const m = midZ(x), [u, w] = dirAt(x), o = side * (EDGE + 0.62), X = x - w * o, Z = m + u * o; bow(spot(k, X, Z, pathY(x) + 0.04, x, m)); };
