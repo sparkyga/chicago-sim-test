@@ -85,8 +85,10 @@ export function off(s) {
   const G = s.garage, v = G.current, P = s.player, W = s.world, d = v.def;
   let dry = null;
   for (let u = -3.6; u <= 3.6 && !dry; u += 0.3) for (let r = 0; r <= 1; r += 0.25) for (const k of [1, -1]) {
-    const f = Math.max(-1, Math.min(1, u / 3.6)) * (Math.max(...d.off) + d.r), [x, z] = v.forward(f, k * (d.r + 0.4 + r)), q = W.floor(x, z, v.y + 1.4);
-    if (q.kind !== 'water' && Math.abs(q.y - v.y) < 1.4 && !W.surface(x, z).water && W.inPlay(x, z) && !W.enclosed(x, z)) { const p = W.collision.resolve(x, z, q.y, q.y + 1.8, 0.36, 0.5); if (!p.hx && !p.hz && W.ceiling(x, z, q.y + 0.5) > q.y + 1.8) { dry = [x, z]; break; } }
+    const f = Math.max(-1, Math.min(1, u / 3.6)) * (Math.max(...d.off) + d.r), [x, z] = v.forward(f, k * (d.r + 0.4 + r));
+    // Dry ground with a little room on it: a strip a few centimetres wide in front of a wall does not count.
+    const stand = (a, b) => { const q = W.floor(a, b, v.y + 1.4); if (q.kind === 'water' || Math.abs(q.y - v.y) >= 1.4 || W.surface(a, b).water || !W.inPlay(a, b) || W.enclosed(a, b)) return false; const p = W.collision.resolve(a, b, q.y, q.y + 1.8, 0.37, 0.5); return !p.hx && !p.hz && W.ceiling(a, b, q.y + 0.5) > q.y + 1.8; };
+    if (stand(x, z) && [[0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]].filter(([a, b]) => stand(x + a, z + b)).length > 1) { dry = [x, z]; break; }
   }
   const left = G.leave();
   s.run(0.3);

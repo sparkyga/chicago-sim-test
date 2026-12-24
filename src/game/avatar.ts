@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Afloat } from '../anim/afloat';
 import type { Motion } from '../anim/clips';
 import { Figure } from '../anim/figure';
-import { Mover } from '../anim/mover';
+import { Mover, type Beat } from '../anim/mover';
 import { B, Body, type Bone, type V3 } from '../anim/rig';
 import { type Part, PARTS } from '../anim/skin';
 import { ANKLE, between, cloth, fingers, grab, HIP, nudge, plant, pose as solve, reach, read, stand, toward, type Pose, type Reach } from '../anim/solve';
@@ -26,6 +26,8 @@ export interface Extra {
   look?: number; face?: number;
   /** A way to walk: a name from STYLES in anim/gait.ts. */
   style?: string;
+  /** Music to walk to: see `Beat` in anim/mover.ts. */
+  beat?: Beat | null;
   /** What they stand on, if that moves as a whole, such as a train: its place and turn. The feet go along with it. */
   on?: { x: number; y: number; z: number; a: number } | null;
   /** A gesture of the upper body on top of walking, and the time in it when it begins. */
@@ -169,7 +171,7 @@ export class Avatar {
   /** On the ground and in the air: the engine of anim/mover.ts. */
   private walk(dt: number, air: boolean, extra: Extra, landed: boolean) {
     const m = this.mover, g = m.go, l = this.carrying;
-    g.x = this.X; g.y = this.Y; g.z = this.Z; g.yaw = this.yaw; g.vx = this.vx; g.vz = this.vz; g.vy = extra.vy ?? 0; g.style = extra.style ?? 'plain'; g.floor = this.base ? null : this.terrain;
+    g.x = this.X; g.y = this.Y; g.z = this.Z; g.yaw = this.yaw; g.vx = this.vx; g.vz = this.vz; g.vy = extra.vy ?? 0; g.style = extra.style ?? 'plain'; g.beat = extra.beat ?? null; g.floor = this.base ? null : this.terrain;
     const at = l && !Array.isArray(l) ? l.hands : l;
     const e = 1 - exp(-13 * dt); g.hands[1] += ((at?.[1] ? 1 : 0) - g.hands[1]) * e; g.hands[0] += ((at?.[0] ? 1 : this.held ? 0.55 : 0) - g.hands[0]) * e;
     if (extra.look === undefined && extra.face === undefined) g.look = null; else { g.look = this.sight; this.sight.pitch = -(extra.look ?? 0); this.sight.yaw = extra.face ?? 0; }
@@ -211,6 +213,13 @@ export class Avatar {
     this.last.copy(this.body);
   }
   private half: [number, number] = [0.35, 0.35];
+
+  /** Do in this picture what another figure does, down to the fingers and the eyelids. Its `root` belongs to whoever calls this. */
+  mimic(o: Avatar, dt: number) {
+    const F = this.figure, f = o.figure; this.clock += dt; this.step = dt; this.turnTo('mimic');
+    this.body.copy(o.body); this.blended(dt);
+    F.bend.more.set(f.bend.more); this.grips.set(o.grips); this.points.set(o.points); this.thumbs.set(o.thumbs); this.flaps.set(o.flaps); F.shut = f.shut; F.set(this.body);
+  }
 
   /** Doing something else than before? Then the limbs find their way instead of jumping. */
   private turnTo(what: unknown) { if (what === this.doing) return false; if (this.doing) this.change(typeof what === 'string' ? 0.22 : 0.28); this.doing = what; return true; }

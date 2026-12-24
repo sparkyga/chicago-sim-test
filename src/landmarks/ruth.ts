@@ -1,3 +1,4 @@
+import { U } from '../render/materials';
 import * as THREE from 'three';
 import { tee } from '../anim/wardrobe';
 import { chicagoHour, sunDay } from '../core/clock';
@@ -55,7 +56,7 @@ export function ruth(g: Game) {
       root, solids: booth.B.solids, floors: booth.B.floors, rooms: [glow],
       update: (dt, dist) => {
         if ((clock -= dt) <= 0) { clock = 1; look(); if (!play.on) pose(); const t = NOTE(n['ruth:lost'] ?? 0); if (t[1] !== note) { note = t[1]; booth.hang(t); } if (!play.on && day) booth.blink(-1); }
-        if (!play.on && day && dist < 60) booth.blink(Math.floor(performance.now() / 640) % 2);
+        if (!play.on && day && dist < 60) booth.blink(Math.floor(U.uTime.value / 0.64) % 2);
         const few = g.input.touch || g.world.lite;
         if (dist < 60 || first) { if (day) play.idle(dt); if (!out && (play.on || dist < 14 || ++beat % 3 === 0)) hen.update(play.on || dist < 14 ? dt : Math.min(0.1, dt * 3)); cow.update(dt, few || dist > 25); }
         herd.detail((i, q) => (!i && out ? GONE : (dist < (i ? 16 : 9) + (q & FINE ? 2 : 0) ? FINE : PLAIN) | (dist < 30 ? DARK : 0))); herd.sync(); first = false;

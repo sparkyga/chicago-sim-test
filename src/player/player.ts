@@ -18,6 +18,8 @@ export class Player {
   running = false;
   /** How fast one walks: some ways to walk are slower. */
   pace = WALK;
+  /** Somebody walks behind and has to keep up: metres a second at a walk and in a hurry. Whoever sets it takes it away again. */
+  keeps: [number, number] | null = null;
   /** What is underfoot. */
   on: Floor = { y: 0, cls: 0, kind: 'ground', prism: null };
   /** Smoothed eye height, so kerbs do not jolt the view. In the air it goes along with the body, or the neck would pass the camera at every take-off. */
@@ -68,7 +70,7 @@ export class Player {
     const turn = (input.held('ArrowLeft') ? 1 : 0) - (input.held('ArrowRight') ? 1 : 0);
     this.yaw += turn * 1.9 * dt;
     this.running = input.held('ShiftLeft', 'ShiftRight');
-    const speed = this.swimming ? (this.running ? CRAWL : SWIM) : this.running ? RUN : this.pace;
+    const speed = this.swimming ? (this.running ? CRAWL : SWIM) : this.running ? this.keeps?.[1] ?? RUN : this.keeps?.[0] ?? this.pace;
     const l = Math.max(1, Math.hypot(f, r));
     const sin = Math.sin(this.yaw), cos = Math.cos(this.yaw);
     const wx = ((-sin * f + cos * r) / l) * speed, wz = ((-cos * f - sin * r) / l) * speed;
@@ -259,6 +261,12 @@ export class Player {
       this.grounded = !this.swimming;
     } else if (this.grounded && this.vy <= 0 && this.y - floor < 0.4) this.y = floor; // stay glued when walking down
     else this.grounded = false;
+    // Nobody falls into a crack narrower than they are, as there are between many houses, nor through a small hole in a floor: the edges on both sides carry them, and one walks across.
+    if (!this.grounded && !this.swimming && this.vy <= 0 && from - floor > STEP) {
+      const { x, z } = this, C = W.collision, low = this.y - 0.26, over = (a: number) => { const u = x + Math.cos(a) * 0.27, v = z + Math.sin(a) * 0.27; return W.floor(u, v, from + 0.12).y > this.y - 0.02; };
+      let held = false; for (let k = 0; k < 4 && !held; k++) held = over(k * 0.7854) && over(k * 0.7854 + Math.PI);
+      if (held || (C.narrow(x, z, low, low + HEIGHT, RADIUS, 0.25) && !C.narrow(x, z, from, from + HEIGHT, RADIUS, 0.25))) { this.y = from; this.vy = 0; this.grounded = true; }
+    }
   }
 
   /** Move along one axis unless the ground ahead rises more than a step. */

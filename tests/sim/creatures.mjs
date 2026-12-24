@@ -62,7 +62,7 @@ export function local(kind, plan, seconds, { dt = 1 / 120, warm = 1.5, look = 0 
   }
   return F;
 }
-const CITY = { pigeon: [0.44, 0.72], gull: [0.62, 0.62], goose: [1.35, 0.78], mallard: [0.7, 0.6], sparrow: [0.2, 0.68], cardinal: [0.3, 0.68], squirrel: [0.62, 0.45], rabbit: [0.72, 0.45], rat: [0.55, 0.35], coyote: [1.7, 0.56], labrador: [1.65, 0.56], shepherd: [1.75, 0.58], beagle: [1.1, 0.58], terrier: [1.0, 0.62] };
+const CITY = { pigeon: [0.44, 0.72], gull: [0.62, 0.62], goose: [1.35, 0.78], mallard: [0.7, 0.6], sparrow: [0.2, 0.68], cardinal: [0.3, 0.68], squirrel: [0.62, 0.45], rabbit: [0.72, 0.45], rat: [0.55, 0.35], coyote: [1.7, 0.56], labrador: [1.65, 0.56], shepherd: [1.75, 0.58], beagle: [1.1, 0.58], terrier: [1.0, 0.62], cat: [0.8, 0.52] };
 function town(name0, what, n) {
   const [kind, nth = 0] = name0.split('#'), one = (plan, seconds, o) => local(kind, plan, seconds, { look: +nth, ...o });
   const [R, h] = CITY[kind], R0 = R, bird = kind in BUILDS, reach = R, cell = { n, reach, high: R * h, low: R * 0.07, names: bird ? ['R', 'L'] : undefined }, [name, num] = what.split('@'), v = +num, still = { trail: false, bars: false, dots: false };

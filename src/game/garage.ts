@@ -3,7 +3,7 @@ import { audio } from '../core/audio';
 import type { Input } from '../core/input';
 import type { Prompts } from '../core/prompts';
 import type { Fx } from '../render/fx';
-import { U } from '../render/materials';
+import { snowAt, U, wetAt } from '../render/materials';
 import { HEIGHT, RADIUS, type Player } from '../player/player';
 import { C } from '../world/classes';
 import type { Prism } from '../world/collision';
@@ -224,6 +224,8 @@ export class Garage {
     audio.play('mount');
   }
 
+  /** Asked to get off where there was no room: which vehicle, and when. */
+  private refused: [Vehicle, number] | null = null;
   /** Get off. With `away` the vehicle is put away instead of parked. */
   leave(away = false): boolean {
     const v = this.current, P = this.player, W = this.world;
@@ -231,8 +233,13 @@ export class Garage {
     const pack = v.def.kind === 'pack', down = v.down;
     if ((v.def.kind === 'air' || v.def.kind === 'plane' || pack) && !down && !(pack && W.surface(v.x, v.z).water && v.y < W.surface(v.x, v.z).y + 0.4 && this.isWet(v))) { this.hooks.say('Land first'); audio.play('nope'); return false; }
     if (v.flight && Math.abs(v.flight.v) > 9) { this.hooks.say('Let it slow down first'); audio.play('nope'); return false; }
-    const at = pack ? [v.x, v.y, v.z] : this.exit(v);
-    if (!at) { this.hooks.say('No room to get off here'); audio.play('nope'); return false; }
+    let at = pack ? [v.x, v.y, v.z] : this.exit(v);
+    if (!at) {
+      // Nobody stays tied to a vehicle in a gap: whoever asks again stands where it was, and it is gone.
+      if (this.refused?.[0] !== v || v.age - this.refused[1] > 8) { this.refused = [v, v.age]; this.hooks.say('No room beside it. Once more to leave it behind'); audio.play('nope'); return false; }
+      at = [v.x, v.y, v.z]; away = true;
+    }
+    this.refused = null;
     this.riding = false;
     v.live = false;
     v.speed = v.vx = v.vz = 0;
@@ -261,7 +268,7 @@ export class Garage {
     const open = (f: number, s: number, y: number) => { const m = Math.max(tail, Math.min(nose, f)), n = Math.ceil(Math.hypot(f - m, s) / 0.2), h = Math.max(v.y, y) + 0.9; for (let i = 1; i < n; i++) { const [x, z] = v.forward(m + ((f - m) * i) / n, (s * i) / n), p = W.collision.resolve(x, z, h, h + 0.6, 0.06, 0); if (p.hx || p.hz) return false; } return true; };
     const seat = d.seat?.hip[0] ?? d.eye[0], side = d.r + RADIUS + 0.25, end = nose + d.r + 0.6, spots: [number, number][] = [...(d.door ? [[d.door[0], d.door[1] * side] as [number, number]] : []), [seat, -side], [seat, side], [0, -side], [0, side], [-end, 0], [end, 0], [-end, -side], [-end, side], [end, -side], [end, side]];
     if (!wet) for (let r = 1; r < 5; r++) spots.push([-end - r, 0], [end + r, 0]); // in a slit too narrow for a person: at its ends
-    if (wet) for (let r = 1; r < 4; r++) for (let i = 0; i < 16; i++) spots.push([Math.cos(i * 0.3927) * (end + r), Math.sin(i * 0.3927) * (side + r)]);
+    if (wet) for (let r = 0; r < 3.6; r += 0.4) for (let i = 0; i < 24; i++) spots.push([Math.cos(i * 0.2618) * (end + r), Math.sin(i * 0.2618) * (side + r)]); // close enough together not to step over a narrow strip of shore
     // Level with it, or a jump down, for aircraft come to rest on parked cars and walls. On the far side of a fence only if there is nothing else.
     let water: [number, number, number] | null = null;
     for (const fair of [true, false]) {
@@ -412,10 +419,10 @@ export class Garage {
       fx.add(px, v.y + 0.75, pz, v.vx * 0.5 + r(), -4 + v.vy * 0.5, v.vz * 0.5 + r(), 0.7, 0.16, 0xf0ece4, 0.3 * (0.4 + v.throttle), 0.9, 0);
       const g = this.world.floor(v.x, v.z, v.y).y;
       if (v.y - g < 3) fx.add(v.x + r(), g + 0.1, v.z + r(), r() * 5, 0.5, r() * 5, 0.7, 0.3, 0xcfc7b8, 0.25, 1.4, 0);
-    } else if (d.kind === 'ground' && v.grounded && s > 5 && (v.cls === C.SAND || v.cls === C.DIRT || v.cls === C.INFIELD || U.uSnow.value > 0.3)) {
+    } else if (d.kind === 'ground' && v.grounded && s > 5 && (v.cls === C.SAND || v.cls === C.DIRT || v.cls === C.INFIELD || snowAt(v.x, v.z) > 0.3)) {
       const [px, pz] = v.forward(-d.base / 2);
-      fx.add(px + r() * d.r, v.y + 0.1, pz + r() * d.r, r(), 1.1, r(), 0.8, 0.3, U.uSnow.value > 0.3 ? 0xf2f6fa : 0xdcc797, 0.35, 0.9, 1);
-    } else if (d.kind === 'ground' && v.grounded && s > 5 && U.uWet.value > 0.4) {
+      fx.add(px + r() * d.r, v.y + 0.1, pz + r() * d.r, r(), 1.1, r(), 0.8, 0.3, snowAt(v.x, v.z) > 0.3 ? 0xf2f6fa : 0xdcc797, 0.35, 0.9, 1);
+    } else if (d.kind === 'ground' && v.grounded && s > 5 && wetAt(v.x, v.z) > 0.4) {
       const [px, pz] = v.forward(-d.base / 2 - 0.3);
       fx.add(px + r() * d.r, v.y + 0.1, pz + r() * d.r, r(), 1.3, r(), 0.5, 0.18, 0xdfe8ec, 0.3, 0.5, 5);
     }
