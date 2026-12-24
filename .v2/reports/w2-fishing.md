@@ -51,14 +51,14 @@ Made-up players on the rules alone (`angling.sim.mjs`):
 Hammering the button earns 0 in all three ways.
 
 - **The golden fish** has the odds of V1 per cast. Per hour of fishing without a break: V1 once in 2.5 hours, now bobber 2.5, lure 2.2, ice 2.6 (average player, 12 kinds known, 300 casts).
-- `shores.sim.mjs`: 300 places along all shores, offered at 300, 299 casts, nobody in the water.
+- `shores.sim.mjs`: 300 places along all shores, offered at all of them, 298 or 299 casts, nobody in the water.
 - `fishing-winter.sim.mjs`: 70 ways to leave (E, teleport, journal, phone call, bike at 14 moments), old and damaged saves, own holes, a derby, the list, the smelt.
 - Sounds drawn into memory (`hear.cjs`), loudest 50 ms: a bite -32 dB, the strike -34, a line that snaps -34, the drag at full run -30, a footstep of the game -40, the bell of the buoy -20 at 12 m and -28 at 120 m. The strike and the snap were as quiet as a footstep before.
 - Drawing: harbor and ice 5 to 10 draw calls and at most 5,638 triangles (limit 12 and 25,000), the smelt 10 and 10,500. 0.39 ms a frame at a hole against 0.22 beside it, in Node.
 - Looked at from the player's camera: noon, sunset, 6 pm in December, sunrise, night; phone upright and sideways; controller; every move as a strip.
-TRIAL
+- Trial merge with `origin/claude/v2-free` (docks, ladders, lake depth) at `a10915e`, from my state just before the races and the seaplane came in: one small conflict (imports in `scenes.mjs`), and `ice`, `fishing`, `fishing-winter` and `shores` pass on the result. The common branch of today and `v2-free` do clash in `boats.ts`, `game.ts` and `garage.ts`; that is not about fishing.
 
-FINAL_NUMBERS
+Final state, after the merge with races, seaplane and tester: type check clean, data tests 7 of 7, all 51 headless suites pass (new: `angling`, `shores`, `fishing-winter`, `meetfishing`, `ice`), and in the browser `fishing`, `fishing-gear`, `fishing-odds`, `fishing-ice` (new), `stones`, `phone`, `pad`, `ui` and `sound`, 213 checks.
 
 Faults that only showed up late, all fixed and with a check of their own:
 

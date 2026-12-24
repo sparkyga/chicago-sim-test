@@ -109,8 +109,8 @@ export function smelt(g: Game) {
     const fill = () => { heap.count = min(40, Math.ceil(L.smelt.n / 5)); for (let i = 0; i < heap.count; i++) { const [a, b, c, h] = place[i]; e.set(h * 3, c, 0.3 * sin(c)); q.setFromEuler(e); heap.setMatrixAt(i, mat.compose(v.set(a * 0.24, 0.03 + (i / 40) * 0.29 + h * 0.1, b * 0.24), q, one1)); } heap.instanceMatrix.needsUpdate = true; };
     fill();
 
-    /** Take the rope. */
     const first = () => g.store.data.camera.foot === 'first';
+    /** Take the rope. */
     const take = () => {
       const P = g.player, A = g.avatar, b = new Body(), flow = new Flow(), r = row(), now = row();
       let hold = 0, was = '', bite = -1, mouse = false, seen = first(), told = false;
