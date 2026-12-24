@@ -50,6 +50,8 @@ const { edge, wall, kin, E, W, V, G, A, mid, wild } = (() => { const M = COVER *
 const SOLID = new Uint8Array(256).map((_, c) => (c === C.BUILDING || isWater(c) ? 1 : 0));
 /** Metres over which the shade behind a building runs out. */
 const LEE = 14;
+/** A chunk knows its own trees only. What they do to the ground fades over so many metres before its end, or it would be cut off along a line. */
+const RIM = 5;
 
 // Every stage is a function of its own. In one long function the browser throws its translated code away again and again, whenever it comes to a part it had not seen yet when it translated it.
 /** What kind of ground every cell is, and where houses and water are. Says whether there is any prairie or wood. */
@@ -80,7 +82,8 @@ function means(cls: Uint8Array, out: Uint8Array, per: number) {
 function widths() {
   W.fill(0);
   const mids: number[] = [], order = new Uint32Array(TOP + 2);
-  for (let j = 1; j < M - 1; j++) for (let i = 1; i < M - 1; i++) { const o = j * M + i, e = E[o] + 1e-3; if (E[o] > 0.9 && e >= E[o - 1] && e >= E[o + 1] && e >= E[o - M] && e >= E[o + M]) { mids.push(o); order[TOP - A[o] + 1]++; } }
+  // The rim counts too: a lawn that goes on in the next chunk is widest there, and would pass for a strip along the street otherwise.
+  for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) { const o = j * M + i, e = E[o] + 1e-3; if (E[o] > 0.9 && (!i || e >= E[o - 1]) && (i === M - 1 || e >= E[o + 1]) && (!j || e >= E[o - M]) && (j === M - 1 || e >= E[o + M])) { mids.push(o); order[TOP - A[o] + 1]++; } }
   // The largest first. There are few different widths, so they are counted instead of compared.
   for (let q = 1; q <= TOP; q++) order[q] += order[q - 1];
   const from = new Uint32Array(mids.length); for (const o of mids) from[order[TOP - A[o]]++] = o;
@@ -97,12 +100,12 @@ function smooth(step: number) {
 /** The second page. */
 function lies(cls: Uint8Array, out: Uint8Array, any: boolean) {
   const lee = new Float32Array(M);
-  for (let j = M - 1; j >= 0; j--) for (let i = 0; i < M; i++) { // the sun stands in the south
+  for (let j = M - 1; j >= 0; j--) for (let i = 0; i < M; i++) { // the sun stands in the south. The next chunk to the north does not know this one's houses, so their shade is gone where it begins
     const o = j * M + i, q = P + o * 4;
     let meadow = 0, woods = 0, n = 1;
     if (any && wild[o]) { const a = Math.max(0, i * 2 - 1), b = Math.min(N, i * 2 + 3), c = Math.max(0, j * 2 - 1), d = Math.min(N, j * 2 + 3); n = (b - a) * (d - c); for (let v = c; v < d; v++) for (let u = a; u < b; u++) { const t = cls[v * N + u]; if (t === C.MEADOW) meadow++; else if (t === C.WOODS) woods++; } }
     const l = (lee[i] = mid[o] === C.BUILDING ? 1 : Math.max(0, lee[i] - 1 / LEE));
-    out[q] = Math.min(255, ((W[o] || E[o]) / WIDE) * 255); if (meadow) out[q + 1] = (meadow / n) * 255; if (woods) out[q + 2] = (woods / n) * 255; out[q + 3] = l * 255;
+    out[q] = Math.min(255, ((W[o] || E[o]) / WIDE) * 255); if (meadow) out[q + 1] = (meadow / n) * 255; if (woods) out[q + 2] = (woods / n) * 255; out[q + 3] = l * Math.min(1, (j + 0.5) / 9) * 255;
   }
 }
 const soft = (i: number, j: number) => G[Math.min(M - 1, Math.max(0, j)) * M + Math.min(M - 1, Math.max(0, i))] === 3;
@@ -131,9 +134,9 @@ function crowns(out: Uint8Array, trees: Instances) {
   for (let t = 0; t < trees.n; t++) {
     const q = t * 16, x = trees.m[q + 12], z = trees.m[q + 14], r = Math.hypot(trees.m[q], trees.m[q + 2]) * 1.15, R = Math.ceil(r + 1), ci = Math.floor(x), cj = Math.floor(z);
     for (let j = Math.max(0, cj - R); j <= Math.min(M - 1, cj + R); j++) for (let i = Math.max(0, ci - R); i <= Math.min(M - 1, ci + R); i++) {
-      const u = i + 0.5 - x, v = j + 0.5 - z, dd = u * u + v * v, o = (j * M + i) * 4, c = (1 - dd / (r * r)) * 200;
+      const u = i + 0.5 - x, v = j + 0.5 - z, dd = u * u + v * v, o = (j * M + i) * 4, rim = Math.min(1, (Math.min(i, j, M - 1 - i, M - 1 - j) + 0.5) / RIM), c = (1 - dd / (r * r)) * 200 * rim;
       if (c > 0) out[o + 1] = Math.min(255, out[o + 1] + c * (1 - out[o + 1] / 300));
-      if (dd < 9) out[o + 2] = Math.max(out[o + 2], (1 - Math.sqrt(dd) / 3) * 255);
+      if (dd < 9) out[o + 2] = Math.max(out[o + 2], (1 - Math.sqrt(dd) / 3) * 255 * rim);
     }
   }
 }
