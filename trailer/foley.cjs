@@ -125,12 +125,19 @@ const SHOTS = {
   '1103-edge': [...run('water', [0, 0.22], [2, 0.18]), ...p(0.1, 'creak', 0.3, -0.1), ...every(0.15, 0.95, 0.36, (t, i) => hiss(t, i % 2 ? 0.15 : -0.15, 700, 0.8, 0.12, 0.16, 0, 0.04, 'bandpass', 420)), ...thud(1.0, 0.25, 0.1), ...FISH],
 };
 
-/** What the game does not know about and the film needs, whatever was filmed. */
+/** What the game does not know about and the film needs, on top of the list of a filmed shot. The times are read off the clips. */
 const MORE = {
-  '101-lake': SHOTS['101-lake'], '206-dive': [...hiss(1.11, 0, 180, 0.7, 0.5, 0.5, 0, 0.01, 'lowpass')], '207-swim': SHOTS['207-swim'],
+  '101-lake': SHOTS['101-lake'], '104-roofs': SHOTS['104-roofs'], '203-run': gull(1.2, 0.6, 0.5), '204-jump': [...whoosh(0.5, 0.4, 0.6), ...p(0.93, 'land', 1)],
+  '206-dive': [...whoosh(0.15, 0.9, 0.7, 900, 400), ...p(1.1, 'splash', 1.6), ...hiss(1.11, 0, 180, 0.7, 0.5, 0.5, 0, 0.01, 'lowpass')], '207-swim': SHOTS['207-swim'],
+  '208-ladder': [...p(0.05, 'splash', 0.5), ...hiss(0.35, -0.1, 2600, 0.6, 0.1, 0.9, 0, 0.05), ...every(0.9, 1.5, 0.13, (t) => tone(t, 0.1, rnd(900, 1500), 0.03, 0.04, 'sine', 0, 0.003, 1900))],
   '302-pin': SHOTS['302-pin'], '303-route': SHOTS['303-route'], '306-skip': whoosh(0.5, 1.4, 0.9, 260, 2600), '506-pigeons': wings(0, 1.4, 1), '808-journal': SHOTS['808-journal'], '1001-look': SHOTS['1001-look'],
+  '412-jetski': p(0.4, 'splash', 0.7), '413-swan': p(0.05, 'creak', 0.35), '705-swans': SHOTS['705-swans'].filter((e) => e[1] !== 'loop'), '707-pylons': whoosh(1.2, 0.6, 1, 900, 250, 0.4),
+  '611-fish': every(1.25, 1.9, 0.13, (t) => hiss(t, 0, 1500, 0.7, 0.16, 0.07)), // it does not like to be held
+  '804-band': [...bird(0.2, 0.8, 0.6), ...[0.55, 0.7, 1.05].flatMap((t) => clack(t, 1.6, -0.2)), ...hiss(0.9, 0.2, 800, 0.8, 0.05, 0.3, 0, 0.1)], // valves, a breath: they wait
   '1004-screen': SHOTS['1004-screen'], '1103-edge': FISH,
 };
+/** What the game played and the film does not want: people one cannot see, a message that is not in the picture. */
+const SKIP = { '104-roofs': (e) => e[1] !== 'loop', '611-fish': (e) => e[2][0] === 'found' };
 
 /** Backgrounds in seconds of the film. `loud` is what they reach in LUFS where they are loudest, `in` and `out` how long they take to come and go. */
 const OVER = [
@@ -144,4 +151,4 @@ const OVER = [
   { id: 'corner', start: 154, seconds: 12, loud: -36, in: 0.6, out: 0.5, list: run('city', [0, 0.8], [12, 0.8]) },
   { id: 'night', start: 176, seconds: 6.1, loud: -37, in: 0.5, out: 0.4, list: [...run('crickets', [0, 0.4], [8, 0.4]), ...run('city', [0, 0.6], [8, 0.6])] },
 ];
-module.exports = { SHOTS, MORE, OVER };
+module.exports = { SHOTS, MORE, SKIP, OVER };
