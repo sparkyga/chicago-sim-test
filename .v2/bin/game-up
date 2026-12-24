@@ -1,5 +1,5 @@
 #!/bin/bash
-# serve   Starts the game server on $URL if it is not running (no reload when files change; reload the page) and waits for it. `unserve` stops it.
+# game-up   Starts the game server on $URL if it is not running (no reload when files change; reload the page) and waits for it. `game-down` stops it.
 [ -n "$PORT" ] || { echo "first: . .v2/setup"; exit 2; }
 curl -s -m 5 -o /dev/null http://localhost:$PORT/ && { echo "running on $PORT"; exit 0; }
 R=$(git rev-parse --show-toplevel); cd $R
