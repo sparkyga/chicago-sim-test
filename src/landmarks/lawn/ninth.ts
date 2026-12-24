@@ -183,7 +183,7 @@ export function ninth(g: Game, kit: Kit) {
       const q = ease(clamp(k / 0.94)), d = mix(LONG_ - 9, -3.45, q), o = 0.12, h = 2.3 + 20 * sin(PI * clamp(q)) ** 1.3 * (0.35 + 0.65 * (1 - q)), [x, z] = along(d, mix(-3, o, q)), y = mix(top(W, ...PIN), at[1], q) + h, ty = top(W, ...PIN) + 1.4, far = hypot(PIN[0] - x, PIN[1] - z), look = Math.atan2(ty - y, far);
       cam.position.set(x, y, z); cam.rotation.set(mix(look, -0.32, ease(clamp((k - 0.72) / 0.28))), yawTo(x, z, PIN[0], PIN[1]), 0); T.zoom(50);
     }
-    g.hud.announce('The ninth', '323 yards toward the clock tower, par 4', '', true, true); P.yaw = yawTo(...FROM, ...PIN); flag?.light(0);
+    g.hud.entitle('The ninth', '323 yards toward the clock tower, par 4'); P.yaw = yawTo(...FROM, ...PIN); flag?.light(0);
     kit.room((x, z) => hypot(x - FROM[0], z - FROM[1]) - 1.6);
     kit.start(a, () => { T.end(); pen.hide(); flag?.light(-1); flag?.pull(0, 0); if (slopes) slopes.visible = false; card(g).close(); P.pitch = 0; if (me.holding === putter) me.take('putter', null); });
   }

@@ -35,8 +35,8 @@ export class Hud {
   private ride = el('div', 'ride');
   private rideName = el('b'); private rideSpeed = el('span', 'num'); private rideAlt = el('span', 'num alt'); private rideKeys = el('div', 'keysline'); private rideNote = el('div', 'ridenote');
   private arrive = el('div', 'arrive');
-  private arriveQ: { big: string; small: string; xp: string; soft: boolean; here: boolean }[] = [];
-  private arriveHere = false;
+  private arriveQ: { big: string; small: string; xp: string; soft: boolean; here: boolean; own?: boolean }[] = [];
+  private arriveHere = false; private arriveOwn = false;
   private arriveT = 0;
   private fixed = el('div', 'note');
   private aim = el('div', 'dot');
@@ -215,8 +215,11 @@ export class Hud {
    *  `here` marks a card about where the player is right now. */
   announce(big: string, small: string, xp = '', soft = false, here = false) { if (this.arriveQ.length < 4 && !(soft && (this.arriveQ.length || this.arriveT > 0))) this.arriveQ.push({ big, small, xp, soft, here }); }
 
+  /** A title that belongs to the small game that is on, such as the name of a hole: it does not wait, and goes with the game. */
+  entitle(big: string, small: string) { this.arriveQ = [{ big, small, xp: '', soft: true, here: true, own: true }, ...this.arriveQ.filter((q) => !q.own)]; if (this.arriveT > 0) this.arriveT = Math.min(this.arriveT, 0.01); }
+
   /** Title cards wait while a small game is played. One that is on the screen goes. */
-  hold(on: boolean) { this.held = on; if (on && this.arriveT > 0) this.arriveT = Math.min(this.arriveT, 0.35); }
+  hold(on: boolean) { this.held = on; if (!on) this.arriveQ = this.arriveQ.filter((q) => !q.own); if (this.arriveT > 0 && on !== this.arriveOwn) this.arriveT = Math.min(this.arriveT, 0.35); }
   private held = false;
 
   /** The player is suddenly elsewhere: cards about the last place are out of date. */
@@ -224,13 +227,13 @@ export class Hud {
 
   tick(dt: number) {
     if (this.arriveT > 0) { this.arriveT -= dt; if (this.arriveT < 0.35) this.arrive.classList.add('out'); if (this.arriveT <= 0) show(this.arrive, false); return; }
-    if (this.held) return;
+    if (this.held && !this.arriveQ[0]?.own) return;
     const q = this.arriveQ.shift();
     if (!q) return;
     this.arrive.replaceChildren(el('strong', '', q.big), el('span', '', q.small), q.xp ? el('em', '', q.xp) : '');
     this.arrive.classList.remove('out');
     this.arrive.classList.toggle('soft', q.soft);
-    this.arriveHere = q.here;
+    this.arriveHere = q.here; this.arriveOwn = !!q.own;
     show(this.arrive, true);
     this.arriveT = this.arriveQ.length ? 2.6 : q.soft ? 2.4 : 4;
   }

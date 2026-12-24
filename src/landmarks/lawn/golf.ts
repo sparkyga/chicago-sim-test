@@ -149,7 +149,7 @@ export class Rounds {
     // ---- a look at the hole the first time: from the cup back to the player ----
     const flight = this.survey(n, h, base);
     let gone = 0;
-    if (!was && !this.seen.has(h.id)) { phase = 'look'; g.hud.announce(h.name, `Hole ${no}, par ${h.par}`, '', true, true); }
+    if (!was && !this.seen.has(h.id)) { phase = 'look'; g.hud.entitle(h.name, `Hole ${no}, par ${h.par}`); }
     this.seen.add(h.id);
 
     // ---- what one hears ----
