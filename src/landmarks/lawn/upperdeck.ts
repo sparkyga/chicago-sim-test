@@ -4,7 +4,6 @@ import type { Game } from '../../game/game';
 import type { Built } from '../../game/sites';
 import { geometry } from '../../render/models';
 import { Shape } from '../../world/build/shape';
-import type { Team } from '../wrigley/game/team';
 import { frames, Kit as Park, PAINT, shade } from '../wrigley/kit';
 import { lightByTowers } from '../wrigley/light';
 import { at, BOARD, DIAMOND, diamondY, fence, FIELD, fieldY, fromHome, GATES, inside, out, OX, OZ, PLATFORM, toHome, WALKS } from '../wrigley/plan';
@@ -56,15 +55,14 @@ export function upperdeck(g: Game, kit: Kit) {
     if (!inside(FIELD, s.x, s.z)) return a && f > 60 ? 'A souvenir' : 'In the seats';
     return hypot(s.x - DIAMOND.rubber[0], s.z - DIAMOND.rubber[1]) < 21 ? 'Infield fly' : '';
   };
-  const team = () => g.stage.scene.getObjectByName('ballgame')?.userData.team as Team | undefined;
-  /** Whoever practises down there goes to the dugout and watches. */
-  function aside() { const t = team(); if (!t) return; for (const f of t.field) f.to = null; [t.pitcher, ...t.field.map((f) => f.p)].forEach((p, i) => { p.x = -492.2; p.z = -3137.6 + i * 2.4 + (i % 2) * 0.5; p.y = diamondY(p.x, p.z); p.mode = 'stand'; p.speed = 0; }); }
+  /** Whoever practises down there takes a break: balls come from above now. */
+  const players = (on_: boolean) => { const o = g.stage.scene.getObjectByName('ballplayers'); if (o) o.visible = on_; };
 
   function play() {
-    on = true; aside();
+    on = true; players(false);
     pins(g, kit, {
       name: 'Wrigley Field, upper deck', tee: TEE, floor: PLATFORM.y, drop: TEE[1] - 5.9, pins: PINS, flags, field: field(), odd: (s) => { const w = odd(s); hit = false; return w; },
-      end: () => { on = false; hit = false; team()?.reset(); },
+      end: () => { on = false; hit = false; players(true); },
     });
   }
 

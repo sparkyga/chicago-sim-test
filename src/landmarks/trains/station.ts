@@ -185,7 +185,7 @@ export class Station {
     const heat = heatMesh(warm, 0, 0, 0), left = warm.map(() => 0), lamp: Room[] = warm.map((w) => { const [a, b, c, d] = w.box, [x, z] = this.world((a + b) / 2, (c + d) / 2); return { x, z, a: plan.a, hx: (b - a) / 2 + 0.1, hz: (d - c) / 2 + 0.25, y0: w.y - 0.1, y1: w.y + 2.4, color: 0xffa55c, level: 0.4, keep: 0.92 }; });
     const extra = [...B.meshes(), boards.mesh, ...heat], root = B.group(...extra);
     root.children[0].castShadow = false;
-    B.floors.tri.push(...hard.floors.tri);
+    B.floors.tri.push(...hard.floors.tri); B.floors.flights.push(...hard.floors.flights);
     let side = 0;
     return {
       root, floors: B.floors,

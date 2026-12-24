@@ -1,0 +1,181 @@
+// The body of the player and of everybody else: joints bend the way joints do, feet stand on the ground and stay where they stand, changes flow, and nothing blows up on a slow machine.
+// Then the player's own eyes: the camera never gets into the body.
+import { boot, dice, suite, THREE } from './boot.mjs';
+import { triangles } from './draw.mjs';
+import { clip, ready } from '../../src/anim/clips';
+import { DOING, Sketch } from '../../src/anim/modes';
+import { B, Body, N } from '../../src/anim/rig';
+import { pose, stand } from '../../src/anim/solve';
+import { FRESH } from '../../src/core/save';
+import { Avatar } from '../../src/game/avatar';
+import { EMOTES } from '../../src/game/emotes';
+import { SLOTS } from '../../src/game/looks';
+import { RIDERS } from '../../src/game/riders';
+import { VEHICLES } from '../../src/game/vehicles';
+import { MODES, People, WEAR } from '../../src/render/people';
+import { U } from '../../src/render/materials';
+
+await ready;
+const t = suite('figure'), deg = 180 / Math.PI, FPS = 60, HALF = Math.PI / 2;
+const turn = (q, i, x, y, z) => { const a = q[i], b = q[i + 1], c = q[i + 2], w = q[i + 3], X = 2 * (b * z - c * y), Y = 2 * (c * x - a * z), Z = 2 * (a * y - b * x); return [x + w * X + b * Z - c * Y, y + w * Y + c * X - a * Z, z + w * Z + a * Y - b * X]; };
+const at = (b, name, x = 0, y = 0, z = 0) => { const i = B[name], d = turn(b.w, i * 4, x, y, z); return [b.p[i * 3] + d[0], b.p[i * 3 + 1] + d[1], b.p[i * 3 + 2] + d[2]]; };
+/** Bend of a joint in degrees; negative is the way it cannot go. */
+const knee = (b, s) => { const d = turn(b.q, B[`shin${s}`] * 4, 0, -1, 0); return Math.atan2(-d[0], -d[1]) * deg; }, elbow = (b, s) => { const d = turn(b.q, B[`fore${s}`] * 4, 0, -1, 0); return Math.atan2(d[0], -d[1]) * deg; };
+/** Lowest point of the soles. */
+const sole = (b) => Math.min(...['R', 'L'].flatMap((s) => [at(b, `foot${s}`, -0.085, -0.075, 0)[1], at(b, `toe${s}`, 0, -0.03, 0)[1], at(b, `toe${s}`, 0.075, -0.03, 0)[1]]));
+/** What is wrong with a body: a joint the wrong way, a sole in the ground, a number that is none. */
+function faults(b, floor = true) {
+  const out = [];
+  for (const v of b.p) if (!Number.isFinite(v)) return ['a joint is nowhere'];
+  for (const s of ['R', 'L']) { const k = knee(b, s), e = elbow(b, s); if (k < -1.5 || k > 165) out.push(`knee ${s} ${k.toFixed(0)}`); if (e < -2 || e > 168) out.push(`elbow ${s} ${e.toFixed(0)}`); }
+  const low = sole(b); if (floor && low < -0.03) out.push(`sole ${(low * 100).toFixed(1)} cm under the ground`);
+  return out;
+}
+/** Collects the first things that go wrong under a name. */
+const wrong = (list) => { const m = new Map(); for (const [n, f] of list) if (f.length && !m.has(n)) m.set(n, f[0]); return m; }, say = (m) => (m.size ? `: ${[...m].slice(0, 6).map(([n, f]) => `${n} (${f})`).join(', ')}` : '');
+
+// ---- poses ----
+{
+  const S = new Sketch(), b = new Body(), bad = [];
+  for (const m of MODES) if (DOING[m]) for (let ph = 0.02; ph < 1; ph += 0.13) for (let k = 0; k <= 12; k++) { S.rest(); DOING[m](S, k * 0.37, ph, k / 12); pose(b, S.p); bad.push([`${m} ${ph.toFixed(2)}`, faults(b)]); }
+  const w = wrong(bad); t.ok(!w.size, `all ${MODES.length} modes in eight ways each${say(w)}`);
+}
+{
+  const bad = [], b = new Body();
+  for (const e of EMOTES) for (let k = 0; k < 40; k++) { const s = (k / 39) * (e.length ?? 6); pose(b, e.pose(s)); bad.push([e.id, faults(b)]); }
+  const w = wrong(bad); t.ok(!w.size, `${EMOTES.length} gestures${say(w)}`);
+}
+{
+  const bad = [], b = new Body(), rnd = dice(7), r = (a, c) => a + (c - a) * rnd();
+  for (const [id, f] of Object.entries(RIDERS)) for (let k = 0; k < 60; k++) { pose(b, f({ steer: r(-0.5, 0.5), speed: r(-3, 15), roll: r(-0.4, 0.4), pitch: r(-0.3, 0.3), grounded: rnd() > 0.2, vy: r(-4, 4), throttle: rnd(), crank: r(0, 9), legs: r(0, 9), t: r(0, 9) }), null); bad.push([id, faults(b, false)]); }
+  for (const v of VEHICLES) if (v.seat && !RIDERS[v.id]) { pose(b, v.seat, null); bad.push([v.id, faults(b, false)]); }
+  const w = wrong(bad); t.ok(!w.size, `${Object.keys(RIDERS).length} kinds of riders, steering, leaning and hopping${say(w)}`);
+}
+
+// ---- the player's figure on the move ----
+/** Leads an avatar and measures: how far a foot that carries slides, how far any joint goes in one frame, and what is wrong. */
+function lead(A, fps, seconds, drive) {
+  const dt = 1 / fps, P = { x: 0, y: 0, z: 0, yaw: -HALF, vx: 0, vz: 0, vy: 0, ground: true }, last = new Float32Array(N * 3), nail = [null, null], out = { slip: 0, jump: 0, at: 0, far: 0, bad: [] };
+  let first = true;
+  for (let s = 0; s < seconds; s += dt) {
+    const d = drive(s, P) ?? {}, k = 1 - Math.exp(-14 * dt), was = [P.vx, P.vz];
+    P.vx += ((d.vx ?? 0) - P.vx) * k; P.vz += ((d.vz ?? 0) - P.vz) * k; P.x += P.vx * dt; P.z += P.vz * dt; if (d.yaw !== undefined) P.yaw += (d.yaw - P.yaw) * (1 - Math.exp(-12 * dt));
+    void was;
+    A.root.position.set(P.x, P.y, P.z); A.root.rotation.set(0, P.yaw + HALF, 0);
+    if (d.act) d.act(A, dt, s); else A.update(dt, 'stand', Math.hypot(P.vx, P.vz), d.extra);
+    const b = A.body, f = faults(b); if (f.length && !out.bad.length) out.bad.push(`${f[0]} at ${s.toFixed(2)}`);
+    for (let i = 0; i < N * 3; i++) { const g = Math.abs(b.p[i] - last[i]); if (!first && g > out.jump) { out.jump = g; out.at = s; } last[i] = b.p[i]; out.far = Math.max(out.far, Math.abs(b.p[i])); }
+    first = false;
+    if (!d.act) for (const i of [0, 1]) {
+      const [x, , z] = at(b, i ? 'toeL' : 'toeR'), a = P.yaw + HALF, c = Math.cos(a), n = Math.sin(a), X = P.x + x * c + z * n, Z = P.z - x * n + z * c, F = A.mover.weight[i];
+      if (F < 0.5) nail[i] = null; else if (!nail[i]) nail[i] = [X, Z]; else out.slip = Math.max(out.slip, Math.hypot(X - nail[i][0], Z - nail[i][1]));
+    }
+  }
+  return out;
+}
+{
+  const rows = [], bad = [];
+  for (const v of [0.8, 1.4, 2.6, 3.6, 6, 9]) { const r = lead(new Avatar(FRESH.look), FPS, 5, (s) => ({ vx: s > 0.4 && s < 4 ? v : 0 })); rows.push(`${v} m/s ${(r.slip * 100).toFixed(1)}`); if (r.slip > 0.03 || r.bad.length) bad.push([`${v} m/s`, r.bad.length ? r.bad : [`${(r.slip * 100).toFixed(1)} cm`]]); }
+  const w = wrong(bad); t.ok(!w.size, `a foot that carries stays where it is, from start to stop${say(w)}`); console.log(`     slides at most, in cm: ${rows.join(', ')}`);
+}
+{
+  const bad = [];
+  for (const fps of [8, 12, 15, 20, 30, 45, 90, 144]) { const r = lead(new Avatar(FRESH.look), fps, 12, (s) => ({ vx: s % 3 < 2 ? 9 * Math.cos(Math.floor(s / 3)) : 0, vz: s % 3 < 2 ? 9 * Math.sin(Math.floor(s / 3)) : 0, yaw: s % 3 < 2 ? -HALF - Math.floor(s / 3) : undefined })); if (r.bad.length || r.far > 2.2) bad.push([`${fps} a second`, r.bad.length ? r.bad : [`a joint ${r.far.toExponential(1)} m away`]]); }
+  const w = wrong(bad); t.ok(!w.size, `nothing blows up between 8 and 144 pictures a second${say(w)}`);
+}
+{
+  // From everything to everything else. Nothing goes farther in a frame than a fast arm does.
+  const pose1 = { ...stand(), hands: [[0.35, 1.3, 0.2], [0.35, 1.3, -0.2]], lean: 0.2 }, sit = VEHICLES.find((v) => v.id === 'moped').seat, bar = { ...stand(), hands: [[0.35, 1.1, 0.05], [0.33, 1.02, 0]], bar: [[0, 1, 0], [0, 1, 0]] };
+  const doing = {
+    stand: (A, dt) => A.update(dt, 'stand', 0), walk: (A, dt) => { A.root.position.x += 1.4 * dt; A.update(dt, 'stand', 1.4); }, run: (A, dt, s) => { A.root.position.x += 7 * (1 - Math.exp(-14 * s)) * dt; A.update(dt, 'stand', 7); },
+    swim: (A, dt) => { A.root.position.x += 2.4 * dt; A.update(dt, 'swim', 2.4); }, tread: (A, dt) => A.update(dt, 'swim', 0), fly: (A, dt) => { A.root.position.x += 15 * dt; A.update(dt, 'fly', 15, { vy: 1 }); },
+    ride: (A, dt) => A.update(dt, 'ride', 0, { pose: sit }), pose: (A, dt) => A.update(dt, 'ride', 0, { pose: pose1 }), hold: (A, dt) => A.update(dt, 'ride', 0, { pose: bar }), clip: (A, dt, s) => A.update(dt, 'ride', 0, { motion: { motion: clip('cheer'), t: s } }),
+    guide: (A, dt) => { A.root.position.x += 1.4 * dt; A.update(dt, 'stand', 1.4); A.adjust((p) => { p.hands[0] = [0.4, 1.3, 0.2]; p.bend[0] = [-0.5, -1, 0.5]; p.twist = 0.3; }); },
+    carry: (A, dt) => { A.root.position.x += 1.4 * dt; A.carrying = [[0.36, 1, 0.27], [0.36, 1, -0.27]]; A.update(dt, 'stand', 1.4); A.carrying = null; },
+  }, names = Object.keys(doing), rows = [];
+  for (const a of names) for (const b of names) {
+    if (a === b || (a === 'carry' && b === 'guide')) continue; // nobody is guided with their hands full
+    const A = new Avatar(FRESH.look), last = new Float32Array(N * 3); let most = 0, where = '';
+    for (let i = 0; i < 40; i++) doing[a](A, 1 / FPS, i / FPS);
+    last.set(A.body.p);
+    for (let i = 0; i < 50; i++) { doing[b](A, 1 / FPS, i / FPS); for (let e = 0; e < N * 3; e += 3) { const g = Math.hypot(A.body.p[e] - last[e], A.body.p[e + 1] - last[e + 1], A.body.p[e + 2] - last[e + 2]); if (g > most) { most = g; where = `${Object.keys(B)[e / 3]} in frame ${i}`; } } last.set(A.body.p); if (A.body.p.some((v) => !Number.isFinite(v))) most = Infinity; }
+    rows.push([most, `${a} to ${b} (${where})`]);
+  }
+  rows.sort((p, q) => q[0] - p[0]);
+  t.ok(rows[0][0] < 0.24, `${rows.length} changes from one thing to another without a jump: at most ${(rows[0][0] * 100).toFixed(0)} cm in a frame, ${rows.slice(0, process.env.WHERE ? 30 : 3).map(([v, n]) => `${n} ${(v * 100).toFixed(0)}`).join(', ')}`);
+}
+
+// ---- everybody else ----
+{
+  const P = new People(1, 1e4, 1e4), me = P.add({ x: 0, y: 0, z: 0, yaw: -HALF, phase: 0.37 }), last = new Float32Array(N * 3), list = MODES.filter((m) => !['pitch', 'bat', 'toss'].includes(m)), rows = [], bad = [];
+  let a = 'stand';
+  const rnd = dice(3);
+  for (let k = 0; k < 160; k++) {
+    const b = list[Math.floor(rnd() * list.length)]; me.mode = b; me.speed = b === 'walk' ? 0.7 + 3 * rnd() : 0; let most = 0, where = '';
+    const spin = b !== 'sit' && rnd() < 0.3 ? 2.5 : 0;
+    for (let i = 0; i < 70; i++) {
+      U.uTime.value += 1 / FPS; if (b === 'walk') { me.x -= Math.sin(me.yaw) * me.speed / FPS; me.z -= Math.cos(me.yaw) * me.speed / FPS; } me.yaw += spin / FPS;
+      P.update({ x: me.x + 3, y: 1.5, z: me.z });
+      const q = [...P.acts.values()][0].body;
+      if (k) for (let e = 0; e < N * 3; e += 3) { const g = Math.hypot(q.p[e] - last[e], q.p[e + 1] - last[e + 1], q.p[e + 2] - last[e + 2]); if (g > most) { most = g; where = `${Object.keys(B)[e / 3]} in frame ${i}`; } }
+      last.set(q.p); const f = faults(q, b !== 'sit' && a !== 'sit'); if (f.length) bad.push([`${a} to ${b}`, f]);
+    }
+    rows.push([most, `${a} to ${b} (${where})`]); a = b;
+  }
+  rows.sort((p, q) => q[0] - p[0]); const w = wrong(bad);
+  t.ok(!w.size, `people change what they do 160 times and stay whole${say(w)}`);
+  t.ok(rows[0][0] < 0.2, `and flow from one into the other: at most ${(rows[0][0] * 100).toFixed(0)} cm in a frame, ${rows.slice(0, 3).map(([v, n]) => `${n} ${(v * 100).toFixed(0)}`).join(', ')}`);
+}
+{
+  // In a train that starts, brakes and goes round a bend: feet go along with the floor.
+  const P = new People(2, 1e4, 1e4), on = { x: 0, y: 0, z: 0, a: 0 }, me = P.add({ x: 0, y: 0, z: 0, mode: 'stand', on, phase: 0.1 }); let v = 0, slide = 0; const last = [null, null];
+  for (let i = 0; i < 600; i++) {
+    const s = i / FPS; v = Math.max(0, Math.min(16, v + (s < 4 ? 5 : -4) / FPS)); on.a += (s > 2 && s < 5 ? 0.5 : 0) / FPS; on.x += Math.cos(on.a) * v / FPS; on.z -= Math.sin(on.a) * v / FPS; U.uTime.value += 1 / FPS;
+    const w = i > 200 && i < 320 ? (i - 200) / FPS : i >= 320 ? 2 : 0; // somebody walks two metres along the car
+    me.mode = i > 200 && i < 320 ? 'walk' : 'stand'; me.speed = 1; me.x = on.x + w * Math.cos(on.a); me.z = on.z - w * Math.sin(on.a); me.yaw = on.a - HALF; P.update({ x: me.x + 2, y: 1.5, z: me.z });
+    const b = [...P.acts.values()][0].body;
+    if (i < 180 || i > 420) for (const k of [0, 1]) { const f = at(b, k ? 'toeL' : 'toeR'); if (last[k]) slide = Math.max(slide, Math.hypot(f[0] - last[k][0], f[2] - last[k][2])); last[k] = f; } else last[0] = last[1] = null;
+  }
+  t.ok(slide < 0.01, `somebody who stands in a moving train does not run on the spot (feet move ${(slide * 1000).toFixed(1)} mm a frame at most)`);
+}
+
+// ---- clothes ----
+{
+  const bad = []; let most = 0, n = 0;
+  const A = new Avatar(FRESH.look);
+  for (const [slot, , list] of SLOTS) for (const l of list) { A.dress({ ...FRESH.look, [slot]: l.id }); n++; const g = A.root.children.find((o) => o.isMesh).geometry, p = g.attributes.position.array; most = Math.max(most, g.index.count / 3); if (p.some((v) => !Number.isFinite(v))) bad.push([`${slot} ${l.id}`, ['corners nowhere']]); if (g.index.count / 3 > 6200) bad.push([`${slot} ${l.id}`, [`${g.index.count / 3} triangles`]]); }
+  const w = wrong(bad); t.ok(!w.size, `${n} things to wear, ${most} triangles at most${say(w)}`);
+  void WEAR;
+}
+
+// ---- the player's own eyes ----
+const s = await boot({ save: { xp: 1e5 } }), { game, player: P } = s, A = game.avatar;
+/** How deep in the picture the closest point of the figure is. Closer than the near plane it would be cut open. */
+function closest() {
+  const T = triangles(A.root), cam = s.stage.camera, c = cam.position, V = T.V, S = [[1, 0, 0], [0, 1, 0], [0, 0, 1], [0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5], [0.33, 0.33, 0.34]], q = new THREE.Vector3(), up = Math.tan((cam.fov / 2) * Math.PI / 180), wide = up * 1.78; let d = 9, what = '';
+  cam.updateMatrixWorld(true);
+  for (let o = 0; o < V.length; o += 9) {
+    if (Math.abs(V[o] - c.x) + Math.abs(V[o + 1] - c.y) + Math.abs(V[o + 2] - c.z) > 0.8) continue;
+    for (const [i, j, k] of S) {
+      const x = V[o] * i + V[o + 3] * j + V[o + 6] * k, y = V[o + 1] * i + V[o + 4] * j + V[o + 7] * k, z = V[o + 2] * i + V[o + 5] * j + V[o + 8] * k; q.set(x, y, z).applyMatrix4(cam.matrixWorldInverse); const deep = -q.z;
+      if (deep > 0.01 && deep < d && Math.abs(q.y) < up * deep && Math.abs(q.x) < wide * deep) { d = deep; A.root.worldToLocal(q.set(x, y, z)); what = `${q.toArray().map((e) => e.toFixed(2)).join(' ')} colour ${T.C.slice(o, o + 3).map((e) => e.toFixed(0)).join(' ')} neck ${A.joint('neck').map((e) => e.toFixed(2)).join(' ')} camera ${A.root.worldToLocal(c.clone()).toArray().map((e) => e.toFixed(2)).join(' ')}`; }
+    }
+  }
+  if (d < 0.125 && process.env.WHERE) console.log('       ', d.toFixed(3), 'pitch', P.pitch.toFixed(2), 'at', what);
+  return d;
+}
+{
+  const bad = [], rows = []; s.store.data.camera.foot = s.store.data.camera.ride = 'first';
+  const look = async (name, prep, keys, seconds = 2.5) => {
+    await s.put(1246, -1500, 3.2); s.run(0.3); await prep?.(); let least = 9;
+    for (const k of keys) s.input.set(k, true);
+    for (let i = 0; i < seconds * FPS; i++) { P.pitch = -0.75 + 0.8 * Math.sin(i * 0.045); if (name !== 'bike') P.yaw += 0.6 * Math.sin(i * 0.03) / FPS; s.frame(1 / FPS); if (i % 5 === 0) least = Math.min(least, closest()); }
+    for (const k of keys) s.input.set(k, false);
+    rows.push(`${name} ${least > 1 ? 'nothing' : (least * 100).toFixed(0)}`); if (least < 0.125) bad.push([name, [`${(least * 100).toFixed(1)} cm`]]);
+    if (game.garage.riding) game.garage.leave(true); s.run(0.5);
+  };
+  await look('standing', null, []); await look('walking', null, ['KeyW']); await look('running', null, ['KeyW', 'ShiftLeft']); await look('aside', null, ['KeyD']); await look('backward', null, ['KeyS']); await look('jumping', null, ['KeyW', 'Space']);
+  for (const id of ['bike', 'scooter', 'moped', 'hotdog', 'goat', 'jetpack']) await look(id, () => { game.garage.summon(id); s.run(0.6); }, id === 'jetpack' ? ['KeyW', 'Space'] : ['KeyW'], 3);
+  const w = wrong(bad); t.ok(!w.size, `the camera stays out of the player's own body${say(w)}`); console.log(`     closest, in cm: ${rows.join(', ')}`);
+}
+t.done();

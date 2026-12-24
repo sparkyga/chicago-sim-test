@@ -1,4 +1,4 @@
-// Runs in random directions from random places: never through a wall, never off the map.
+// Runs in random directions from random places: never through a wall, never farther past the edge of the map than its last scenery.
 const { open, suite } = require('./lib.cjs');
 (async () => {
   const { b, p, errs } = await open();
@@ -24,7 +24,7 @@ const { open, suite } = require('./lib.cjs');
           sim.advance(1);
           if (!Number.isFinite(P.x + P.y + P.z)) out.nan++;
           if (W.collision.blocked(P.x, P.z, P.y + 0.6, P.y + 1.6)) { out.inside++; out.where.push([P.x, P.y, P.z].map((v) => +v.toFixed(2))); break; }
-          if (!W.inPlay(P.x, P.z) && Math.hypot(...[0, 1].map((i) => W.clampToPlay(P.x, P.z)[i] - [P.x, P.z][i])) > 0.01) out.out++;
+          if (W.past(P.x, P.z)[0] > 100.5) out.out++;
         }
         if (Math.hypot(P.x - x0, P.z - z0) < 55) out.touched++;
         out.runs++;

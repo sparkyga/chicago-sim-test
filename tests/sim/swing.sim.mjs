@@ -56,14 +56,14 @@ const bay = async (i, up) => { const b = RANGE.bays[i], y = up ? RANGE.deck : RA
 
 // ------------------------------------------------------------- the upper deck of the ballpark --
 {
-  const miss = [], got = [], waits = [], words = {}, [tx, , tz] = UPPER.tee, team = () => stage.scene.getObjectByName('ballgame').userData.team, greens = () => { let v = null; stage.scene.traverse((o) => { if (o.name === 'golf-greens') v = o.visible; }); return v; };
+  const miss = [], got = [], waits = [], words = {}, [tx, , tz] = UPPER.tee, players = () => stage.scene.getObjectByName('ballplayers')?.visible, greens = () => { let v = null; stage.scene.traverse((o) => { if (o.name === 'golf-greens') v = o.visible; }); return v; };
   await s.put(...at(24.5, 19), 0, 16.2); s.run(0.4); const below = greens();
   for (const [k, o] of [[24.5, 16], [24.5, 11], [24.5, 6], [24.5, 3.2], [25.2, 3.2], [25.8, 3]]) walk(...at(k, o), 0.5);
   walk(tx, tz, 0.5, /flags/); const up = label();
-  s.tap('KeyE'); s.run(0.2); const aside = team().field.every((f) => D(f.p.x - f.home[0], f.p.z - f.home[1]) > 25);
+  s.tap('KeyE'); s.run(0.2); const aside = players() === false;
   for (let n = 0; n < 10 && peek(); n++) { until(() => peek().phase === 'aim', 9); s.run(0.1); const k = think(); P.yaw = k.yaw; s.run(0.1); swing(k.p); s.run(0.04); waits.push(until(() => !/fly|told/.test(peek()?.phase), 12, 1 / 60)); }
   got.push(peek()?.points); const shown = greens(); s.run(0.7); s.tap('KeyE'); s.run(1.2); if (traces()) miss.push(`leaves ${traces()}`);
-  t.ok(up === 'Ten balls at the flags' && peek() === null && got[0] >= 75 && Math.max(...waits) <= 6.05 && aside && shown && !below && team().field.every((f) => D(f.p.x - f.home[0], f.p.z - f.home[1]) < 1) && !miss.length, `from the gallery up the stairs to the upper deck, "${up}": ${got[0]} of 100, at most ${Math.max(...waits).toFixed(1)} s from ball to ball; the outfielders make room and come back, greens only show from up there${miss.length ? `; ${miss}` : ''}`);
+  t.ok(up === 'Ten balls at the flags' && peek() === null && got[0] >= 75 && Math.max(...waits) <= 6.05 && aside && shown && !below && players() === true && !miss.length, `from the gallery up the stairs to the upper deck, "${up}": ${got[0]} of 100, at most ${Math.max(...waits).toFixed(1)} s from ball to ball; the players make room and come back, greens only show from up there${miss.length ? `; ${miss}` : ''}`);
   // Too long: into the ivy, over the wall. Every ball ends somewhere.
   for (let r = 0; r < 3; r++) { P.place(tx, tz, 0); P.y = PLATFORM.y; s.run(0.3); s.tap('KeyE'); for (let n = 0; n < 10 && peek()?.game === 'pins'; n++) { until(() => peek().phase === 'aim', 9); for (let i = 0; i < 5 && peek().club !== ['hybrid', 'wood', 'driver'][(n + r) % 3]; i++) { s.hold('KeyW', 0.08); s.run(0.08); } P.yaw = peek().yaw + (rnd() - 0.5) * 0.5; swing(0.8 + rnd() * 0.3, (rnd() - 0.5) * 0.06); if (!until(() => peek().phase === 'told', 9)) miss.push('a ball that never ends'); const q = peek(); words[q.word.replace(/\d+ /, 'n ')] = (words[q.word.replace(/\d+ /, 'n ')] ?? 0) + 1; if (![q.x, q.y, q.z].every(Number.isFinite) || q.y < 4 || q.y > 60) miss.push(`a ball at ${q.y}`); } s.run(0.7); if (peek()?.phase === 'card') s.tap('KeyE'); s.run(0.5); if (g.act) { g.act.cancel?.(); g.act = null; } }
   t.ok(!miss.length && words['Ground rule double'] > 0 && words['A souvenir'] > 0, `thirty balls hit too far end as ${Object.entries(words).map(([k, n]) => `${k} (${n})`).join(', ')}${miss.length ? `; ${miss.slice(0, 3)}` : ''}`);

@@ -36,6 +36,9 @@
 .boxes .under b { background: #2f8f57; }
 .boxes .over b { background: #f7f5ee24; color: #f3c9a8; }
 .boxes .on b { box-shadow: 0 0 0 2px #f7f5ee; }
+.result canvas { width: 168px; height: 126px; border-radius: 4px; justify-self: center; margin: 2px 0; }
+@media (max-height: 600px) { .result canvas { width: 132px; height: 99px; } }
+@media (max-height: 380px) { body:not(.is-touch) .result canvas { display: none; } }
 
 /* A title card about something else goes above it, and lines about XP stay where they are. */
 .under .result, .bare .result { visibility: hidden; }
