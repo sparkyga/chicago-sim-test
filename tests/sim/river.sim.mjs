@@ -4,6 +4,7 @@ import { boot, suite } from './boot.mjs';
 import { along, RIVER } from '../../src/landmarks/exteriors/banks';
 import { WAY } from '../../src/landmarks/exteriors/river';
 import { long, spot, top } from '../../src/landmarks/exteriors/crossings';
+import { HEEL, P as FIELD, RAIL } from '../../src/landmarks/exteriors/bascule';
 
 const t = suite('river'), s = await boot({ settings: { life: 0 } }), { player: P, world: W, game: G } = s, some = (a) => (a.length ? `: ${a.slice(0, 8).join('; ')}` : '');
 for (let i = 0; i < 400 && !G.street.net; i++) await new Promise((r) => setTimeout(r, 10));
@@ -56,4 +57,10 @@ t.ok(!lost.length, `their floors lie where they are drawn${some(lost)}`);
 // Up the stairs to the terrace over the yard of the Salt Shed, and along it.
 await s.put(-742.9, 1520.6, 0); s.run(0.5); for (const [x, z] of [[-742.6, 1523.4], [-741.5, 1531.7], [-742.3, 1533.4], [-738.9, 1559.6]]) s.hold(['KeyW'], 14, () => { s.face(x, z); return Math.hypot(P.x - x, P.z - z) < 0.6; });
 t.ok(P.y > 8.5 && Math.hypot(P.x + 738.9, P.z - 1559.6) < 1.5, `the stairs lead to the terrace over the yard of the Salt Shed (${P.y.toFixed(1)} m high at ${P.x.toFixed(1)}, ${P.z.toFixed(1)})`);
+// Over the lift bridge of the railroad, along the planks on both sides. Trains and people have room under the frame that carries the slabs.
+{ const c = Math.cos(HEEL.a), n = Math.sin(HEEL.a), at = (x, z) => [HEEL.x + c * x + n * z, HEEL.z - n * x + c * z], bad = []; let least = 99;
+  for (const [z, from, to] of [[-5.7, -33, 68], [5.95, 68, -33]]) { const [x0, z0] = at(from, z), [x1, z1] = at(to, z); await s.put(x0, z0, 0, 8.6); s.run(0.4); Object.assign(P, { x: x0, z: z0, y: W.floor(x0, z0, 9).y, vx: 0, vy: 0, vz: 0, grounded: true }); let low = 99; s.hold(['KeyW', 'ShiftLeft'], 40, () => { s.face(x1, z1); low = Math.min(low, P.y); return Math.hypot(P.x - x1, P.z - z1) < 1.5; }); if (Math.hypot(P.x - x1, P.z - z1) > 2 || low < 7.8) bad.push(`at ${P.x.toFixed(1)}, ${P.z.toFixed(1)}, ${P.y.toFixed(1)} m high`); }
+  // Every frame between the trusses and the machine room has to be found: a ceiling that nobody finds would look like plenty of room.
+  const over = [1, 2, 3, 4, 5].map((i) => i * FIELD).concat(-23), open = []; for (const x of over) for (const z of [-2.2, 0, 2.2]) { const [X, Z] = at(x, z), room = W.ceiling(X, Z, RAIL + 1) - RAIL; if (room > 15) open.push(`nothing overhead at ${x.toFixed(0)}, ${z}`); least = Math.min(least, room); }
+  t.ok(!bad.length && !open.length && least > 5, `the railroad's lift bridge is walked across on both sides, ${least.toFixed(1)} m of room between its rails and what hangs over them${some([...bad, ...open])}`); }
 t.done();
