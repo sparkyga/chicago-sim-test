@@ -1,10 +1,10 @@
 import { C } from '../classes';
 import type { Pack } from '../format';
-import { STYLE, buildingColor, roofColor } from '../palette';
+import { STYLE } from '../palette';
 import { STOOP, inRing } from '../collision';
 import type { HeightGrid } from './ground';
 import { eaveOf, roofParams, roofY } from './roofs';
-import { PORCH, SHOP_H, TRIMS, dice, floors, frontOf, lookOf, shopDoors, type Look } from './look';
+import { PORCH, SHOP_H, TRIMS, dice, floors, frontOf, lookOf, paintOf, shopDoors, type Look } from './look';
 import { PARAPET, PLAIN, goesOn } from './facades';
 import type { Posts } from './props';
 import type { Shape } from './shape';
@@ -138,7 +138,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
     const st = bstyle[b], sd = bseed[b], g = bgmed[b] * 0.01, q = bp0[b], K = lookOf(a, b), b0 = K.b0, top = pz1[q] * 0.01, shop = K.open, pitched = proof[q] >= 0, r = pr0[q], s = rv0[r], e = rv0[r + 1], roof = pitched ? roofParams(a, q) : undefined;
     // The same heights as in facades.ts, or porches and steps would miss the floors.
     const H0 = (roof ? eaveOf(a, q, roof) : top + (PARAPET[st] ?? 0)) - g, { n: lv, h: fh } = floors(K, shop, bfl[b], H0, !roof), z0 = (k: number) => (shop ? (k ? SHOP_H + (k - 1) * fh : 0.1) : b0 + k * fh);
-    const iron = [0x1d1f20, 0x1d1f20, 0x24332b, 0x2b2422][K.row % 4], tc = TRIMS[K.trim], face = hex(buildingColor(st, a.btone?.[b] ?? sd, K.row, sd)), masonry = st >= STYLE.BRICK && st <= STYLE.STORE || st === STYLE.MODERN;
+    const iron = [0x1d1f20, 0x1d1f20, 0x24332b, 0x2b2422][K.row % 4], tc = TRIMS[K.trim], face = hex(paintOf(a, b).front), masonry = st >= STYLE.BRICK && st <= STYLE.STORE || st === STYLE.MODERN;
     let porch = 0, escape = 0;
     for (let i = s; i < e; i++) {
       const j = i + 1 < e ? i + 1 : s, ax = vxy[i * 2] * 0.01, az = vxy[i * 2 + 1] * 0.01, dx = vxy[j * 2] * 0.01 - ax, dz = vxy[j * 2 + 1] * 0.01 - az, L = Math.hypot(dx, dz);
@@ -297,7 +297,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
       t0 = Math.min(t0, t); t1 = Math.max(t1, t); span[0] = Math.max(span[0], v); span[1] = Math.max(span[1], -v);
       if ((vf[i] & 3) === 2 && L > most) { most = L; fx = -dz / L; fz = dx / L; }
     }
-    const along = fx * ca - fz * sa, front = most > 0 && Math.abs(along) < 0.5, len = t1 - t0, sides = front ? [-fx * sa - fz * ca > 0 ? 1 : -1] : dice(sd, 62) < 0.45 ? [1] : dice(sd, 62) < 0.8 ? [-1] : [1, -1], wall = st === STYLE.FRAME ? hex(buildingColor(st, a.btone?.[b] ?? sd, K.row, sd)) : [0x6b655d, 0x7c766c, 0x575c60, 0x8a8274][K.row % 4], skin = st === STYLE.FRAME ? BOARDS : SHINGLE, top = hex(roofColor(st, sd, true)), tc = TRIMS[K.trim], lit = dice(sd, 63) < 0.4 ? 13 : 9;
+    const along = fx * ca - fz * sa, front = most > 0 && Math.abs(along) < 0.5, len = t1 - t0, sides = front ? [-fx * sa - fz * ca > 0 ? 1 : -1] : dice(sd, 62) < 0.45 ? [1] : dice(sd, 62) < 0.8 ? [-1] : [1, -1], wall = st === STYLE.FRAME ? hex(paintOf(a, b).front) : [0x6b655d, 0x7c766c, 0x575c60, 0x8a8274][K.row % 4], skin = st === STYLE.FRAME ? BOARDS : SHINGLE, top = hex(paintOf(a, b, true).roof), tc = TRIMS[K.trim], lit = dice(sd, 63) < 0.4 ? 13 : 9;
     for (const side of sides) {
       const x1 = span[side > 0 ? 0 : 1] * 0.66, n = front ? Math.max(1, Math.min(3, Math.floor(len / 4.6))) : 1;
       for (let k = 0; k < n; k++) {
@@ -365,7 +365,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
       }
     }
     if (st === STYLE.TOWER_OLD || st === STYLE.TOWER_CONCRETE || st === STYLE.TOWER_GLASS) { // machinery of the elevators, in the colours of the house
-      const w = Math.min(bl * 0.42, 14), e = Math.min(deep * 0.42, 9), f = buildingColor(st, a.btone?.[b] ?? sd, K.row, sd), h = 3.4 + 2.2 * d(3), col = hex(f.map((v) => v * 0.86));
+      const w = Math.min(bl * 0.42, 14), e = Math.min(deep * 0.42, 9), f = paintOf(a, b).front, h = 3.4 + 2.2 * d(3), col = hex(f.map((v) => v * 0.86));
       if (at(bl * 0.5, deep * 0.5, w, e)) { S.box(0, h / 2, 0, w, h, e, col, st === STYLE.TOWER_OLD ? BRICK : CONCRETE, 'b'); S.quad([-w * 0.3, h * 0.35, e / 2 + 0.03], [w * 0.3, h * 0.35, e / 2 + 0.03], [w * 0.3, h * 0.75, e / 2 + 0.03], [-w * 0.3, h * 0.75, e / 2 + 0.03], 0x5c5d5b, LOUVER); }
       if (st === STYLE.TOWER_OLD && at(bl * 0.2, deep * 0.5, 3, 3)) { S.cyl(0, 0, 0.8, 4, 1.5, 1.5, 10, 0x6d5642, BOARDS, false); S.cyl(0, 0, 4, 4.9, 1.6, 0.05, 10, 0x57534e, 0, false); }
       for (let k = 0; k < 3; k++) if (at(bl * (0.72 + 0.09 * k), deep * 0.3, 2, 2)) S.box(0, 0.9, 0, 1.9, 1.8, 1.9, 0xa3a199, LOUVER, 'b');

@@ -261,7 +261,8 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
     else if (win == 6) { ww = 2.0; sp = 3.2; s0 = 0.95; s1 = 0.4; m2 = 2.0; dep = 0.07; } else if (win == 7) { ww = 1.75; sp = 2.9; s0 = 0.08; m2 = 2.0; } else if (win == 4) { ww = 3.0; sp = 4.0; }
     if (st < 1.5) dep = 0.05;
   #ifdef BIG
-    if (st > 8.5 && st < 9.5) { sp = 3.4; ww = 2.3; }
+    // Public buildings: groups of three as a rule, and in schools of the book a whole row of tall sashes for every classroom.
+    if (st > 8.5 && st < 9.5) { if (win == 2 || win == 3) { sp = 3.4; ww = 2.3; } else if (win == 5) { sp = 8.0; ww = 6.9; m2 = 6.0; s0 = 0.95; s1 = 0.55; } }
     if (st > 9.5) { sp = win == 1 ? 3.1 : 2.5; tower = true; }
   } else if (st < 7.5) { sp = 4.2; ww = 3.2; s0 = 0.95; s1 = 0.45; dep = 0.18; }
   else if (st < 8.5) { sp = 9.0; ww = 4.0; s0 = 2.2; skip = 0.55; if (store && !side) { ww = 5.8; s0 = 0.7; s1 = 0.3; skip = 0.25; } }
@@ -450,7 +451,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
     if (store) gl *= from(fract((q.x + a) / 1.45), 0.035, e / 1.45);
     else if (st > 6.5 && st < 7.5 || win == 4) { vec2 z = fract(vec2((q.x + a) / 0.5, (q.y - lo) / 0.55)); gl *= from(z.x, 0.06, e / 0.5) * from(z.y, 0.055, g / 0.55); }
     else if (art) gl *= 1.0 - band(y, 0.735, 0.775, g / (hi - lo));
-    else if (win == 5 || st > 11.5) { gl *= 1.0 - band(y, 0.24, 0.27, g / (hi - lo)) * step(st, 11.5); }
+    else if (win == 5 && st < 8.5 || st > 11.5) { gl *= 1.0 - band(y, 0.24, 0.27, g / (hi - lo)) * step(st, 11.5); }
     else if (win != 6 && win != 7) { gl *= 1.0 - band(y, 0.485, 0.515, g / (hi - lo)); if (win == 3 && y > 0.5) { vec2 z = fract(vec2((x + half_) / half_ * 1.5, (y - 0.5) * 4.0)); gl *= band(z.x, 0.05, 1.05, e / half_ * 1.5) * band(z.y, 0.06, 1.05, g / (hi - lo) * 4.0); } }
     // What one sees in it: a dark room, curtains, a shade half down, now and then a plant or a cat.
     float rnd = h21(id), what = h21(id + 7.0);

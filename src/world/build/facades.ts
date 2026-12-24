@@ -1,8 +1,8 @@
 import earcut from 'earcut';
 import type { Pack } from '../format';
-import { STYLE, buildingColor, roofColor, sideColor } from '../palette';
+import { STYLE } from '../palette';
 import { capIndices } from './buildings';
-import { CUT, TURRET, METALS, SHOP_H, TOP, MARK, TRIMS, dice, floors, frontOf, grand, lookOf, nameOf, signOf } from './look';
+import { CUT, TURRET, METALS, SHOP_H, TOP, MARK, TRIMS, dice, floors, frontOf, grand, lookOf, nameOf, paintOf, signOf } from './look';
 import { f32, i16, i8, packIndex, u32, u8 } from './mesh';
 import { eaveOf, roofParams, roofPlanes, roofY, wallCuts } from './roofs';
 
@@ -109,18 +109,20 @@ export function buildFacades(p: Pack): FacadeGeo {
     own[b] = v;
     if (bflag[b] & 4) continue; // drawn by a landmark module
     const st = bstyle[b], sd = bseed[b], s8 = sd & 255, g = bgmed[b] * 0.01, base = Math.min(bbase[b] * 0.01, g) - 0.5, K = lookOf(a, b), shop = K.open;
-    const front = buildingColor(st, a.btone?.[b] ?? sd, K.row, sd), side = sideColor(st, sd, front), back = side.map((v) => v * 0.8);
+    const { front, side } = paintOf(a, b), back = side.map((v) => v * 0.8);
     const large = shop || st === STYLE.STORE || st >= STYLE.INDUSTRIAL && st !== STYLE.CANOPY, trim = rgb(TRIMS[K.trim]), metal = rgb(METALS[K.metal]);
     sb = st + 16 * Math.round(K.b0 / 0.15); l0 = K.win + K.head * 8 + K.orn * 64; l1 = K.trim + K.frame * 8 + K.metal * 64; l2 = K.mark;
     let storey = 3.3, high = 0; // of the part on the ground; the parts on top of it go on like that
     for (let q = bp0[b]; q < bp0[b + 1]; q++) high = Math.max(high, pz1[q] * 0.01 - g);
     for (let q = bp0[b]; q < bp0[b + 1]; q++) {
-      const ground = pz0[q] <= bgmed[b] + (q === bp0[b] ? 200 : 40), roof = roofParams(a, q), top = roofColor(st, sd, !!roof);
+      const ground = pz0[q] <= bgmed[b] + (q === bp0[b] ? 200 : 40), roof = roofParams(a, q), top = paintOf(a, b, !!roof).roof;
       const lo = ground ? base : pz0[q] * 0.01, hi = pz1[q] * 0.01, canopy = st === STYLE.CANOPY, y0 = canopy ? hi - 0.5 : lo, o = ground ? g : lo;
       // Under a pitched roof the windows end at the lowest eave, or the roof would cut through them.
       const eave = roof ? eaveOf(a, q, roof) : hi;
       const para = roof ? 0 : PARAPET[st] ?? 0, tall = eave - o + para, main = !ground && bfl[b] > 5 && tall > high * 0.55, // a tower over a low part has the floors that are written down
-        Q = floors(ground ? K : { ...K, b0: 0.3 }, shop && ground, ground || main ? bfl[b] : Math.max(1, Math.round(tall / storey)), tall, !roof), levels = Q.n + 64 * Q.x, fh = Q.h;
+        // With a storey from the book: as many as there are up to the top of this block, less those under it.
+        over = K.unit > 0 && !ground ? Math.max(1, Math.round((eave + para - g - K.b0 - 0.8) / K.unit) - Math.round((lo - g - K.b0) / K.unit)) : 0,
+        Q = over ? { n: over, h: Math.max(2.2, (tall - 1.1) / over), x: 0 } : floors(ground ? K : { ...K, b0: 0.3 }, shop && ground, ground || main ? bfl[b] : Math.max(1, Math.round(tall / storey)), tall, !roof), levels = Q.n + 64 * Q.x, fh = Q.h;
       if (ground) storey = fh;
       sb = st + 16 * Math.round((ground ? K.b0 : 0.3) / 0.15);
       const flat: number[] = [], holes: number[] = [];
@@ -175,7 +177,7 @@ export function buildFacades(p: Pack): FacadeGeo {
           flat.push(ax, az);
           const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz);
           if (L < 0.02) continue;
-          const f = (vf[i] & 7) | (shop && ground ? SHOP : 0) | (ground ? GROUND : 0), kind = f & 3, c = kind === 2 ? front : side, plain = !!(vf[i] & PLAIN);
+          const f = (K.round && vf[i] & 3 ? (vf[i] & 4) | 2 : vf[i] & 7) | (shop && ground ? SHOP : 0) | (ground ? GROUND : 0), kind = f & 3, c = kind === 2 ? front : side, plain = !!(vf[i] & PLAIN);
           const hid = ground || canopy ? [] : covered(b, q, ax, az, bx, bz), up = PARAPET[st] ?? 0;
           const foot = (t: number) => { for (let k = 0; k < hid.length; k += 2) if (t > hid[k] && t < hid[k + 1]) return y0 + up; return y0; };
           const ux = dx / L, uz = dz / L, nx = -uz, nz = ux, up1 = kind === 2 && !canopy && r === pr0[q], on = !canopy && bp0[b + 1] - bp0[b] > 1 && goesOn(a, b, q, ax, az, bx, bz), home = up1 && (ground || hid.length > 0);

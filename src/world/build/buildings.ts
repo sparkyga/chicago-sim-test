@@ -1,6 +1,7 @@
 import earcut from 'earcut';
 import type { Pack } from '../format';
-import { STYLE, buildingColor, roofColor, sideColor } from '../palette';
+import { STYLE } from '../palette';
+import { paintOf } from './look';
 import { f32, i8, packIndex, u32, u8 } from './mesh';
 import { roofParams, roofPlanes, roofY, wallCuts } from './roofs';
 
@@ -25,7 +26,7 @@ export function buildFar(p: Pack): BoxGeo {
   for (const b of order) {
     while (steps.length < STEPS.length && high[b] < STEPS[steps.length]) steps.push(idx.n);
     if (high[b] >= TALL) tall = -1; else if (tall < 0) tall = idx.n;
-    const st = bstyle[b], sd = bseed[b], f = buildingColor(st, a.btone?.[b] ?? sd, a.brow?.[b] ?? 0, sd), s = sideColor(st, sd, f), wall = f.map((q, i) => (q + s[i]) / 2);
+    const st = bstyle[b], sd = bseed[b], { front: f, side: s } = paintOf(a, b), wall = f.map((q, i) => (q + s[i]) / 2);
     const vert = (x: number, y: number, z: number, nx: number, ny: number, nz: number, c: number[]) => {
       pos.push(x, y, z);
       nrm.push(nx * 127, ny * 127, nz * 127, 0);
@@ -35,7 +36,7 @@ export function buildFar(p: Pack): BoxGeo {
       return v++;
     };
     for (let q = bp0[b]; q < bp0[b + 1]; q++) {
-      const roof = roofParams(a, q), top = roofColor(st, sd, !!roof), hi = pz1[q] * 0.01, y0 = st === STYLE.CANOPY ? hi - 0.5 : pz0[q] * 0.01 - 1.2;
+      const roof = roofParams(a, q), top = paintOf(a, b, !!roof).roof, hi = pz1[q] * 0.01, y0 = st === STYLE.CANOPY ? hi - 0.5 : pz0[q] * 0.01 - 1.2;
       const flat: number[] = [], holes: number[] = [];
       for (let r = pr0[q]; r < pr0[q + 1]; r++) {
         if (r > pr0[q]) holes.push(flat.length / 2);

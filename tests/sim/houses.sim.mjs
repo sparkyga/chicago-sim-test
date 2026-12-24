@@ -78,7 +78,7 @@ Worker.prototype.postMessage = post;
   const { man } = W, S = man.chunk, looks = (await loadPack('data/houses.bin')).a, bad = []; let stoops = 0, porches = 0, steep = 0;
   for (const [i, j] of man.chunks) {
     const p = await loadPack(`data/c/${i}_${j}.bin`), a = p.a; if (!a.bstyle) continue;
-    dress(a, looks, j * man.nx + i); cutCorners(a); settle(a, S);
+    dress(a, looks, j * man.nx + i, [man.x0 + (i + 0.5) * S, man.z0 + (j + 0.5) * S]); cutCorners(a); settle(a, S);
     const steps = [], pads = [], x0 = man.x0 + i * S, z0 = man.z0 + j * S; buildProps(p, S, new HeightGrid(a.hgt), [], steps, [], pads);
     const rings = Array.from(a.bstyle, (st, b) => { const r = [], n = a.pr0[a.bp0[b]]; for (let k = a.rv0[n]; k < a.rv0[n + 1]; k++) r.push(S / 2 + a.vxy[k * 2] / 100, S / 2 + a.vxy[k * 2 + 1] / 100); const X = r.filter((_, k) => k % 2 === 0), Z = r.filter((_, k) => k % 2); return { r, st, box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)] }; }).filter((q) => q.st !== 15); // canopies are open
     const at = (x, z) => { if (x < 0 || z < 0 || x >= S || z >= S) return ''; const k = a.cls[Math.floor(z * 2) * 512 + Math.floor(x * 2)]; return k >= 1 && k <= 6 ? 'pavement' : rings.some(({ r, box: b }) => x > b[0] && x < b[1] && z > b[2] && z < b[3] && inRing(r, x, z)) ? 'a house' : ''; };
