@@ -18,6 +18,8 @@ Branch `claude/v2-join`. Pictures: `join-bridges.jpg`, `join-streets.jpg`, `join
 | Railroad bridges over those walks | They ended at the curb, and since the banks were cut the ties lay on air over the walk | The bridge reaches as far as the wall (`span()` in `worker.ts`), picture `join-ties.jpg`, above before |
 | Sheridan | A car touched the platform by 2 cm in the bend | The edge keeps 2 cm more there |
 | Diversey | No leg of the elevated was missing: the check looked at the old places | It reads all legs from the map (71) and finds them |
+| Halsted, Diversey | Two metres beside the walk before the bridge had no railing above the water | Railings (`guard` in `river.ts`) |
+| Diversey, pedestrians | Whoever walked against the end of the station's wall turned round after 1.6 s, 3 to 6 in 50 | They step to the side; 145 of 149 got past, 4 left the street as people do |
 | Leavitt under The 606 | Piers in the road | Fixed by the tester at the same time; theirs is kept |
 | Ballhawk on Sheffield Ave | The new street is 8 to 9 m wide, the map has no parked cars there | Ten cars of the neighbours while the street is closed |
 | Ballhawk everywhere | Three of the six new car bodies were not known as cars; the camera leapt up to 2.8 m when a porch came between | Both fixed |
@@ -30,7 +32,8 @@ Branch `claude/v2-join`. Pictures: `join-bridges.jpg`, `join-streets.jpg`, `join
 - `stations`: see Diversey.
 - `guests`: the check on the children watches until one has been there for half a minute, instead of hoping that one comes.
 - All 46 underpasses looked at from above and from the walk. Lake Shore Drive at North Avenue is whole: the three walks there are in again, with a cut that ends in front of the wall of the map; the largest step on the pavement is 0.10 m with and without them. No other road above was touched.
-- The full headless set is still running (36 suites done). `animals` and `finder` failed in it on the overloaded machine and pass alone (28/28, 29/29). `river` has 11/12: "nobody steps off a walk into the depth" at Halsted and Diversey fails the same way on the common branch without this work.
+- `terrain` (browser): the "65 of 190 railings" were on the Kennedy, 600 m from the player, and the map there had been put away while the suite ran. With the map there none of them can be walked through; the suite now waits for it. The beach check stood on the concrete shore at z = 850, which has the same heights as in the old map. It wades out from the sand at z = 600 now.
+- On the merged state: `river` 12/12, `lanes` 10/10, `stations` 6/6, `street` 10/10, `street-player` 6/6, `people` 5/5, `guests` 8/8, `free` 12/12, `terrain` 7/7. The full headless set is still running.
 
 ## For others
 
