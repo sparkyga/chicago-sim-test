@@ -9,11 +9,13 @@ import { cutCorners, dress, settle } from '../../src/world/build/look';
 import { buildProps } from '../../src/world/build/props';
 import { STOOP, inRing } from '../../src/world/collision';
 import { loadPack } from '../../src/world/format';
-import { HUNG } from '../../src/world/hung';
+import { HUNG as LIST } from '../../src/world/hung';
+import { PAGES } from '../../src/world/book';
 
 // Gardens take half of the time and do not matter here, so every block is ordered without them (`PEN`, as in the enclosures of the zoo).
 const post = Worker.prototype.postMessage;
 Worker.prototype.postMessage = function (m) { post.call(this, m.type === 'near' ? { ...m, clear: [...(m.clear ?? []), { what: PEN, ring: new Float32Array([-9, -9, 999, -9, 999, 999, -9, 999]) }] } : m); };
+const HUNG = [...LIST, ...PAGES.filter((p) => p.made).map((p) => p.at)];
 const t = suite('houses'), s = await boot({ radius: 170, settings: { life: 0 } }), { game, world: W } = s, sites = game.sites.list, parts = new Map(), seen = new Set(), found = new Map(), v = new THREE.Vector3();
 // Hand-made things first: every corner of every site, sorted by the chunk it lies in. What moves, such as people at work, does not count: `was` is where everything stood a second ago.
 const stand = (id) => { const b = game.sites.live.get(id), at = new Map(); if (b?.root) { b.root.updateMatrixWorld(true); b.root.traverse((o) => { if (o.isMesh) at.set(o, o.matrixWorld.clone()); }); } return at; };

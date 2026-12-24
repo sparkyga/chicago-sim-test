@@ -79,7 +79,7 @@ HUNG=1 node tests/sim/run.mjs houses && .venv/bin/python -I pipeline/build_house
 - `at` is a point well inside the outline, `pipeline/look.py near X Z 40` finds it. Count the storeys in a photograph and compare the height that `look.py` gives. The survey measures the highest thing on the roof, so walls often end lower: say where with `high`.
 - `round` is for buildings that stand free. Every wall then has the windows and the cornice of the front. Public buildings without neighbors have it by rule, and schools get rows of classroom windows.
 - `win: 'class'` exists for kind `civic` only.
-- What a page cannot say, such as a tower, a portal, a name over the door or a fence, is built in `src/landmarks/hoods/` with the parts of `exteriors/kit.ts`, on top of the walls that the page gives. Buildings with hand-made things on them are listed in `src/world/hung.ts` and keep plain walls, but a page counts for them too.
+- What a page cannot say, such as a tower, a portal, a name over the door or a fence, is built in `src/landmarks/hoods/` with the parts of `exteriors/kit.ts`, on top of the walls that the page gives. Then the page says `made: true`, and the rules leave these walls flat. (`src/world/hung.ts` is the older list for the same purpose. A page counts for its buildings too.)
 - The suite `book` checks that every page finds its house and that its storeys have a height people can live with.
 
 ## A module

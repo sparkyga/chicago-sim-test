@@ -60,6 +60,8 @@ export interface Page {
   shop?: boolean;
   /** For kind `church`: pointed windows or round ones. */
   arch?: 'pointed' | 'round';
+  /** Something made by hand stands at its walls or hangs on them (landmarks/hoods). Then the rules leave them flat: no bays, porches, awnings or signs. */
+  made?: boolean;
 }
 
 export const KIND = { garage: 0, frame: 1, brick: 2, greystone: 3, courtyard: 4, store: 5, modern: 6, industrial: 7, bigbox: 8, civic: 9, towerOld: 10, towerConcrete: 11, towerGlass: 12, church: 13, deck: 14, canopy: 15 } as const;

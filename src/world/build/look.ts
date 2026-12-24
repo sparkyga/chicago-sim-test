@@ -99,6 +99,7 @@ function read(a: Pack['a'], cx: number, cz: number) {
       if (p.kind) bstyle[b] = KIND[p.kind];
       if (p.is) btrade[b] = (btrade[b] & 128) | IS[p.is];
       if (p.shop !== undefined) bflag[b] = p.shop ? bflag[b] | 1 : bflag[b] & ~1;
+      if (p.made) bflag[b] |= 16;
       if (p.arch) bseed[b] = (bseed[b] & 0xff00) | (p.arch === 'pointed' ? 7 : 2); // the shader draws lots with it, see `gothic`
       if (p.high) for (let q = bp0[b], top = Math.round((bgmed?.[b] ?? pz0[q]) + p.high * 100); q < bp0[b + 1]; q++, top -= 5) if (pz1[q] > top || proof[q] >= 0 && p.flat) { pz1[q] = Math.min(pz1[q], top); pz0[q] = Math.min(pz0[q], pz1[q]); proof[q] = -1; }
       break;
