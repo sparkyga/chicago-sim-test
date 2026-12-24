@@ -80,14 +80,17 @@ for (const p of PARKS) {
     const [x, z] = spot(p, C, 'board'), [bx, bz] = spot(p, C, 'ball'), l = hypot(bx - x, bz - z); put(x + ((bx - x) / l) * 1.2, z + ((bz - z) / l) * 1.2); s.run(0.2);
     if (g.prompts.current?.label !== 'Set out five crates') no(`the board offers "${g.prompts.current?.label}"`);
     s.tap('KeyE'); s.run(0.5);
-    if (H.round !== K.crates) no('the crates do not come'); else { play(() => K.crates.phase === 'card'); told.push(`${p.name} ${K.crates.points}`); if (K.crates.n !== 25 || K.crates.points < 12) no(`${K.crates.n} balls, ${K.crates.points} points`); s.run(0.8); s.tap('KeyE'); s.run(0.6); }
+    if (H.round !== K.crates) no('the crates do not come'); else { play(() => K.crates.phase === 'card'); told.push(`${p.name} ${K.crates.points}`); if (K.crates.n !== 25 || K.crates.points < 12) no(`${K.crates.n} balls, ${K.crates.points} points`); s.run(0.8); s.tap('Space'); play(() => K.crates.n === 2, { most: 30 }); if (K.crates.n !== 2) no('Space does not set the crates out again'); s.tap('KeyE'); s.run(0.6); }
     if (g.act) no('the crates do not end');
   }
   // The regular: talk, then Goat, to the last letter.
   const r = K.regular; s.run(12, () => r.has && !r.swing);
   for (let i = 0; i < 8 && !g.prompts.current?.label.startsWith('Talk to'); i++) { put(r.x + 1.3 * cos(i * 0.8), r.z + 1.3 * sin(i * 0.8)); s.run(0.4); }
+  // Nobody walks through them, from any side.
+  for (const a of [0, 1.57, 3.14, 4.71]) { put(r.x + sin(a) * 1.4, r.z + cos(a) * 1.4, a); let close = 9; s.hold(['KeyW'], 0.9, () => { close = min(close, hypot(P.x - r.x, P.z - r.z)); }); if (close < 0.42) no(`the player walks through ${r.who.name} (${close.toFixed(2)} m)`); }
+  for (let i = 0; i < 8 && !g.prompts.current?.label.startsWith('Talk to'); i++) { put(r.x + 1.3 * cos(i * 0.8), r.z + 1.3 * sin(i * 0.8)); s.run(0.4); }
   const talk = g.prompts.current?.label; s.tap('KeyE'); s.run(0.3); const ask = g.prompts.current?.label; s.tap('KeyE'); s.run(0.6);
-  if (H.round !== K.goat) no(`no game of Goat: "${talk}", then "${ask}"`); else { play(() => K.goat.phase === 'card'); const G = K.goat; if (G.phase !== 'card' || max(G.mine, G.theirs) !== 4) no(`Goat stops at ${G.phase} ${G.mine}:${G.theirs}`); s.run(0.8); s.tap('KeyE'); s.run(0.3); if (g.act) no('Goat does not end'); }
+  if (H.round !== K.goat) no(`no game of Goat: "${talk}", then "${ask}"`); else { play(() => K.goat.phase === 'card'); const G = K.goat; if (G.phase !== 'card' || max(G.mine, G.theirs) !== 4) no(`Goat stops at ${G.phase} ${G.mine}:${G.theirs}`); s.run(0.8); s.tap('Space'); play(() => G.phase === 'answer' && G.calls === 0, { most: 60 }); if (G.phase !== 'answer') no(`Space does not begin another game of Goat: ${G.phase}`); s.tap('KeyE'); s.run(0.3); if (g.act) no('Goat does not end'); }
 }
 t.ok(!wrong.length, `ball, crates and Goat can be played at all ${PARKS.length} places (crates: ${told.join(', ')})${list(wrong)}`);
 t.ok(g.games.best('hoops') === 48, 'and the old best still stands');

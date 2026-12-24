@@ -61,7 +61,8 @@ export class Goat implements Round {
   tick(dt: number) {
     const { H } = this, P = H.g.player;
     this.dt = dt; this.quiet -= dt;
-    if (this.script?.next().done) this.script = null;
+    const now = this.script; // which may begin another one: the next game
+    if (now?.next().done && this.script === now) this.script = null;
     if (H.round !== this) return;
     // Where the player may shoot from.
     const c = this.called, d = hypot(P.x - this.hoop.x, P.z - this.hoop.z), held = H.state === 'hands' || H.state === 'load';

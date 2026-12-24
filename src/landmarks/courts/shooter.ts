@@ -81,7 +81,8 @@ export class Shooter {
     if (dt <= 0) return;
     this.dt = dt; this.drawn = false; this.puppet.asleep = (this.worn -= dt) < 0;
     this.wasX = this.x; this.wasZ = this.z;
-    if (this.script?.next().done) this.script = null;
+    const now = this.script;
+    if (now?.next().done && this.script === now) this.script = null;
     if (!this.drawn) this.stand();
     this.apart();
     if (this.has) { const b = this.ball, q = this.yard.turn[this.i]; this.H.roll(q, b, dt); this.yard.cast.put(this.i + 2, b.x, b.y, b.z, q); }
@@ -93,7 +94,7 @@ export class Shooter {
     this.worn = 0.5;
     const C = this.H.g.stage.camera.position, close = hypot(q.x - C.x, q.y - C.y, q.z - C.z) < 31;
     q.x = this.x; q.y = this.y; q.z = this.z; q.yaw = this.yaw; q.scale = this.skill.size; q.pose = null;
-    q.bones ??= { body: this.puppet.body, grip: this.puppet.grip };
+    if (q.bones?.body !== this.puppet.body) q.bones = { body: this.puppet.body, grip: this.puppet.grip };
     [q.mode, q.speed] = close ? ['stand', 0] : this.far;
     q.look = this.eyes;
   }
@@ -175,6 +176,7 @@ export class Shooter {
       if (d < near) break;
       let dx = (x - this.x) / d, dz = (z - this.z) / d;
       const px = P.x - this.x, pz = P.z - this.z, q = hypot(px, pz);
+      if (q < 0.8 && hypot(P.x - x, P.z - z) < 0.7) break; // somebody stands there: near enough
       if (q < 1.7 && d > q * 0.7 && px * dx + pz * dz > 0) { const side = px * -dz + pz * dx > 0 ? -1 : 1, k = (1.7 - q) * 1.5 * side, ox = dx; dx -= dz * k; dz += ox * k; const l = hypot(dx, dz) || 1; dx /= l; dz /= l; }
       const turn = turnTo(this.yaw, atan2(-dx, -dz));
       this.yaw += max(-9 * dt, min(9 * dt, turn));
