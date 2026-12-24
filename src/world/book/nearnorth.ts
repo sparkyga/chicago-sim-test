@@ -9,4 +9,6 @@ export const nearnorth: Page[] = [
   { at: [-146, 1270], what: 'iO Theater, 1501 N Kingsbury, an old warehouse: tan brick, two floors, a corbelled band under the roof, few dark windows under low arches', kind: 'brick', floors: 2, wall: 0xc3aa7e, side: 0xb99f76, roof: 0x8d8a82, flat: true, trim: 'cream', frame: 'black', win: 'small', head: 'arch', top: 'coping', edge: 'corbel', shop: false, bay: 'none', made: true },
   { at: [15, 1470], what: '1440 N Dayton, loft offices: an old works of brick painted white, four floors of dark steel windows between piers', kind: 'industrial', wall: 0xe4e2da, side: 0xd9d6cc, roof: 0x5b5d60, trim: 'white', frame: 'black', win: 'steel', head: 'none', top: 'piers', edge: 'band', shop: false },
   { at: [-200.1, 1314.4], what: 'Kids Science Labs, 1500 N Kingsbury, against the south end of the market', made: true },
+  { at: [188, 1368], what: 'Garage of the tower at 1457 N Halsted, wall to wall with NewCity', made: true },
+  { at: [180.3, 1307.8], what: 'Podium and tower of NewCity, 1457 N Halsted, wall to wall with the shops: its own look belongs to the towers', made: true },
 ];

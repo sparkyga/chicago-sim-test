@@ -1,6 +1,6 @@
 # Near North Side
 
-Files: `src/world/book/nearnorth.ts` (6 pages), `src/landmarks/hoods/nearnorth.ts` and `nearnorth-{kit,schools,churches,parks,homes,stores}.ts`. Pictures: `nearnorth-1.jpg` (schools, churches, police), `nearnorth-2.jpg` (parks, housing, stores).
+Files: `src/world/book/nearnorth.ts` (8 pages), `src/landmarks/hoods/nearnorth.ts` and `nearnorth-{kit,schools,churches,parks,homes,stores}.ts`. Pictures: `nearnorth-1.jpg` (schools, churches, police), `nearnorth-2.jpg` (parks, housing, stores).
 
 Most of this part is modern, with shapes a page cannot say, so nearly everything is drawn whole from its mapped outline and the mapped house is left out (`world.cut`).
 Scores are my own, 0 to 10, ours beside the photo. "Before" is what the rules drew.
