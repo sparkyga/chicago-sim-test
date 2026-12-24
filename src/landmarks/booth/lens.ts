@@ -43,8 +43,10 @@ export function sheet(a: V, b: V, c: V, d: V, map: Gray | undefined, color = 0xf
   const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = sqrt(n[0] ** 2 + n[1] ** 2 + n[2] ** 2) || 1;
   return { P: new Float32Array([...a, ...b, ...c, ...d]), N: new Float32Array([0, 1, 2, 3].flatMap(() => [n[0] / l, n[1] / l, n[2] / l])), G: new Float32Array(4).fill(grayOf(color)), I: [0, 1, 2, 0, 2, 3], uv: [0, 1, 1, 1, 1, 0, 0, 0], map };
 }
-/** The gray of what is drawn on a canvas. Null where nothing can be read from one. */
-export function grayMap(e: HTMLCanvasElement | null | undefined): Gray | undefined {
+const READ = new WeakMap<HTMLCanvasElement, Gray>();
+/** The gray of what is drawn on a canvas, read once. Nothing where nothing can be read from one. */
+export function grayMap(e: HTMLCanvasElement | null | undefined): Gray | undefined { const was = e && READ.get(e); if (was) return was; const g = read(e); if (e && g) READ.set(e, g); return g; }
+function read(e: HTMLCanvasElement | null | undefined): Gray | undefined {
   try {
     if (!e?.width) return undefined;
     const d = e.getContext('2d')!.getImageData(0, 0, e.width, e.height).data, n = e.width * e.height, g = new Float32Array(n), a = new Float32Array(n);
@@ -71,14 +73,14 @@ export function* expose(w: number, h: number, V: View, list: readonly Solid[], d
   // What the lamp sees first.
   const [lf, lr, lu] = axes(L, V.to), lk = SHADE / 2 / tan(min(1.25, V.fov * 0.95)); const LOW = new Float32Array(SHADE * SHADE).fill(1e9);
   for (const s of list) if (!s.flat) {
-    const { P, I } = s, n = P.length / 3, X = new Float32Array(n), Y = new Float32Array(n), D = new Float32Array(n);
+    const { P, I } = s, n = P.length / 3, X = new Float32Array(n), Y = new Float32Array(n), D = new Float32Array(n); if ((work += n * 6) > REST) { work = 0; yield; }
     for (let i = 0; i < n; i++) { const x = P[i * 3] - L[0], y = P[i * 3 + 1] - L[1], z = P[i * 3 + 2] - L[2], d = x * lf[0] + y * lf[1] + z * lf[2]; D[i] = d; X[i] = SHADE / 2 + ((x * lr[0] + y * lr[1] + z * lr[2]) / d) * lk; Y[i] = SHADE / 2 - ((x * lu[0] + y * lu[1] + z * lu[2]) / d) * lk; }
     for (let t = 0; t < I.length; t += 3) {
       const a = I[t], b = I[t + 1], c = I[t + 2]; if (!(D[a] > 0.05 && D[b] > 0.05 && D[c] > 0.05)) continue;
       const ax = X[a], ay = Y[a], bx = X[b], by = Y[b], cx = X[c], cy = Y[c], e = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay); if (!e) continue;
       const x0 = max(0, ceil(min(ax, bx, cx) - 0.5)), x1 = min(SHADE - 1, floor(max(ax, bx, cx) - 0.5)), y0 = max(0, ceil(min(ay, by, cy) - 0.5)), y1 = min(SHADE - 1, floor(max(ay, by, cy) - 0.5));
-      work += 12 + max(0, x1 - x0 + 1) * max(0, y1 - y0 + 1); if (work > REST) { work = 0; yield; }
-      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const px = x + 0.5, py = y + 0.5, wb = ((px - ax) * (cy - ay) - (cx - ax) * (py - ay)) / e, wc = ((bx - ax) * (py - ay) - (px - ax) * (by - ay)) / e; if (wb < 0 || wc < 0 || wb + wc > 1) continue; const d = D[a] + (D[b] - D[a]) * wb + (D[c] - D[a]) * wc, q = y * SHADE + x; if (d < LOW[q]) LOW[q] = d; }
+      work += 12;
+      for (let y = y0; y <= y1; y++) { if ((work += max(0, x1 - x0 + 1)) > REST) { work = 0; yield; } for (let x = x0; x <= x1; x++) { const px = x + 0.5, py = y + 0.5, wb = ((px - ax) * (cy - ay) - (cx - ax) * (py - ay)) / e, wc = ((bx - ax) * (py - ay) - (px - ax) * (by - ay)) / e; if (wb < 0 || wc < 0 || wb + wc > 1) continue; const d = D[a] + (D[b] - D[a]) * wb + (D[c] - D[a]) * wc, q = y * SHADE + x; if (d < LOW[q]) LOW[q] = d; } }
     }
   }
   const lit = (x: number, y: number, z: number, slope: number) => { // 1 in the light, 0 in the shadow, soft at its edge
@@ -89,16 +91,16 @@ export function* expose(w: number, h: number, V: View, list: readonly Solid[], d
     return v / 9;
   };
   for (const s of list) {
-    const { P, N, G, I, uv, map } = s, n = P.length / 3, X = new Float32Array(n), Y = new Float32Array(n), D = new Float32Array(n), shine = s.shine ?? 0.06;
+    const { P, N, G, I, uv, map } = s, n = P.length / 3, X = new Float32Array(n), Y = new Float32Array(n), D = new Float32Array(n), shine = s.shine ?? 0.06; if ((work += n * 6) > REST) { work = 0; yield; }
     for (let i = 0; i < n; i++) { const x = P[i * 3] - V.at[0], y = P[i * 3 + 1] - V.at[1], z = P[i * 3 + 2] - V.at[2], d = x * f[0] + y * f[1] + z * f[2]; D[i] = d; X[i] = w / 2 + ((x * r[0] + y * r[1] + z * r[2]) / d) * k; Y[i] = h / 2 - ((x * u[0] + y * u[1] + z * u[2]) / d) * k; }
     for (let t = 0; t < I.length; t += 3) {
       const a = I[t], b = I[t + 1], c = I[t + 2]; if (!(D[a] > 0.08 && D[b] > 0.08 && D[c] > 0.08)) continue;
       const ax = X[a], ay = Y[a], bx = X[b], by = Y[b], cx = X[c], cy = Y[c], e = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay); if (e >= 0) continue; // seen from behind: y runs down here
       const x0 = max(0, ceil(min(ax, bx, cx) - 0.5)), x1 = min(w - 1, floor(max(ax, bx, cx) - 0.5)), y0 = max(0, ceil(min(ay, by, cy) - 0.5)), y1 = min(h - 1, floor(max(ay, by, cy) - 0.5));
-      work += 12 + max(0, x1 - x0 + 1) * max(0, y1 - y0 + 1) * 2; if (work > REST) { work = 0; yield; }
+      work += 12;
       if (x1 < x0 || y1 < y0) continue;
       const ia = 1 / D[a], ib = 1 / D[b], ic = 1 / D[c];
-      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      for (let y = y0; y <= y1; y++) { if ((work += (x1 - x0 + 1) * 2) > REST) { work = 0; yield; } for (let x = x0; x <= x1; x++) {
         const px = x + 0.5, py = y + 0.5; let wb = ((px - ax) * (cy - ay) - (cx - ax) * (py - ay)) / e, wc = ((bx - ax) * (py - ay) - (px - ax) * (by - ay)) / e, wa = 1 - wb - wc; if (wa < 0 || wb < 0 || wc < 0) continue;
         const inv = wa * ia + wb * ib + wc * ic, d = 1 / inv, q = y * w + x; if (d >= Z[q]) continue;
         wa *= ia * d; wb *= ib * d; wc *= ic * d;
@@ -113,7 +115,7 @@ export function* expose(w: number, h: number, V: View, list: readonly Solid[], d
         let v = fill * (0.55 + 0.45 * ny) * (0.35 + 0.65 * face);
         if (nd > 0) { const sh = lit(wx, wy, wz, 1 - nd); if (sh > 0) { const far = (reach / ld) ** 2; let hx = lx + ex, hy = ly + ey, hz = lz + ez; const hl = sqrt(hx * hx + hy * hy + hz * hz); hx /= hl; hy /= hl; hz /= hl; const sp = max(0, nx * hx + ny * hy + nz * hz) ** 26; v += nd * far * sh; out[q] = g * v + shine * sp * far * sh; continue; } }
         out[q] = g * v;
-      }
+      } }
     }
   }
   return out;

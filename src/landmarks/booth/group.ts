@@ -36,7 +36,7 @@ const sitting = (r: () => number): Pose => ({ hip: [0, 0.6, 0], lean: 0.04 + r()
 
 /** The whole of it, developed onto `c`, which is GW by GH. With a look somebody stands in the gap, and everybody near has an arm around them. */
 export function* group(c: CanvasRenderingContext2D, look: Look | null, k = 2): Generator<void> {
-  const l: Solid[] = wall(), bodies: Sitter[] = [];
+  const l: Solid[] = wall(), bodies: Sitter[] = []; yield;
   for (const o of [{ vest: 0x3c4048 }, { vest: CLOTH[1], coat: true, tie: 0x2a2a30 }, { vest: CLOTH[3], coat: true, tie: 0x8c4a40 }, { vest: CLOTH[4], coat: true, tie: 0x33302c }, { vest: CLOTH[2], shirt: 0xd8d6cc, tie: 0x24262c }, { vest: CLOTH[6], coat: true, tie: null }, { vest: CLOTH[0], coat: true, tie: 0x5a5a60 }]) { bodies.push(gusBody(o)); yield; }
   for (const [i, q] of PLACES.entries()) {
     const r = dice(1936 + i * 31), warmth = (r(), r()), gus = q.row === 1 && q.z > GAP.z && q.z < GAP.z + STEP * 1.2, lady = i % 5 === 2, at = gus ? 0 : lady ? 5 : 1 + Math.floor(r() * 6) % 6 + 0, p = q.row ? stand() : sitting(r), near = q.row === 1 ? Math.round((q.z - GAP.z) / STEP) : 0, body = bodies[at];
@@ -56,7 +56,7 @@ export function* group(c: CanvasRenderingContext2D, look: Look | null, k = 2): G
     parts.push(placed(hat, J));
     for (const s of parts) l.push(moved(s, q.x, q.y, q.z, (r() - 0.5) * 0.06 + q.z * 0.07)); yield;
   }
-  if (look) { const y = dressed(look), p = stand(); p.look = -0.02; p.hands = [[0.05, 0.86, 0.24], [0.05, 0.86, -0.24]]; for (const s of y.hold(p)) l.push(moved(s, GAP.x + 0.06, GAP.y, GAP.z, 0.0)); y.dispose(); }
+  yield; if (look) { const y = dressed(look), p = stand(); yield; p.look = -0.02; p.hands = [[0.05, 0.86, 0.24], [0.05, 0.86, -0.24]]; for (const s of y.hold(p)) l.push(moved(s, GAP.x + 0.06, GAP.y, GAP.z, 0.0)); y.dispose(); } yield;
   const plate = yield* expose(GW * k, GH * k, VIEW, l, 0.3);
   yield* develop(c, plate, 36, k, GW, GH, { warm: 1, grain: 0.75 });
   for (const b of bodies) b.dispose();
