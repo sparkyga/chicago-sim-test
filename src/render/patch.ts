@@ -21,7 +21,7 @@ export const LIGHTS = {
   /** How much of it shows, within how many metres of one of how many points; and those. */
   uPaintE: { value: new THREE.Vector4(0, 1e6, 0, 0) },
   uPaintP: { value: Array.from({ length: 5 }, () => new THREE.Vector2()) },
-  /** A ring that wakes the houses: middle, x and z, radius, and the share of windows lit behind it (0: none, all as always). */
+  /** A ring that wakes the houses: middle, x and z, radius, and the share of windows lit behind it, more than 1 for all of them (0: none, all as always). */
   uWake: { value: new THREE.Vector4() },
   /** A place without lamps and windows: middle, radius, and how dark it is. */
   uDark: { value: new THREE.Vector4() },
