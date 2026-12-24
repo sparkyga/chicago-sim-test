@@ -15,8 +15,9 @@ import { Rooms, type Room } from '../render/rooms';
 import type { Stage } from '../render/stage';
 import { Ask } from '../ui/ask';
 import type { Hud } from '../ui/hud';
-import type { Pin } from '../ui/map';
+import type { Layer, Pin } from '../ui/map';
 import type { Tab } from '../ui/menu';
+import { journalSections, settingSections } from '../ui/pages';
 import { Wheel } from '../ui/wheel';
 import { C } from '../world/classes';
 import type { World } from '../world/world';
@@ -26,6 +27,7 @@ import { Avatar } from './avatar';
 import { Beacon } from './beacon';
 import { EMOTES, type Emote } from './emotes';
 import { Explore } from './explore';
+import { far, Finder, minutes } from './finder';
 import { Games } from './games';
 import { Garage } from './garage';
 import { Locals } from './locals';
@@ -35,7 +37,7 @@ import { Sites } from './sites';
 import { Tutorial } from './tutorial';
 import { VEHICLES, type Def } from './vehicles';
 
-const MPH = 2.23694, FT = 3.28084, MILE = 1609.34;
+const MPH = 2.23694, FT = 3.28084;
 /** XP for every kilometre covered. */
 const PER_KM = { foot: 25, wheels: 10, water: 10, air: 4, rail: 8 };
 
@@ -63,6 +65,8 @@ export interface Act {
   cancel?: () => void;
   /** Calling a vehicle simply ends it. */
   easy?: boolean;
+  /** Id of the small game it belongs to: the journal then opens at the games. */
+  game?: string;
 }
 
 /** Everything that happens in the world each frame. */
@@ -84,14 +88,25 @@ export class Game {
   /** People who will talk. */
   readonly locals: Locals;
   readonly beacon = new Beacon();
+  /** Routes, saved pins, last places, trains, search. */
+  readonly finder: Finder;
   /** Lit interiors of hand-built places. */
   readonly rooms = new Rooms();
   /** The closed room the camera is in, or null outdoors. */
   inside: Room | null = null;
   readonly wheel = new Wheel(EMOTES);
   readonly question = new Ask();
+  /** Sections of the journal. A module adds its own: `g.pages.add({ id, title, build })`. */
+  readonly pages = journalSections();
+  /** Blocks of the settings: `g.options.add({ id, title, build })`. */
+  readonly options = settingSections();
+  /** Runs after every change of a setting. When a module registers it reads `g.settings` itself. */
+  readonly onSettings: ((s: Settings) => void)[] = [];
+  /** What modules draw on both maps: pins, and one line such as a race course. */
+  readonly marks: Layer[] = [];
   /** The gesture being made. */
-  emote: { e: Emote; t: number } | null = null;
+  emote: { e: Emote; t: number; m?: ReturnType<NonNullable<Emote['motion']>> } | null = null;
+  private gestured = 0;
   /** Called when the player makes a gesture, so people and animals nearby can react. */
   readonly onEmote: ((id: string) => void)[] = [];
   private wheelT = 0;
@@ -112,8 +127,8 @@ export class Game {
   readonly each: ((dt: number) => void)[] = [];
   /** Save a picture of the view. Set by main. */
   photo: () => void = () => {};
-  /** Opens a menu tab. Set by main. */
-  menu: (t: Tab) => void = () => {};
+  /** Opens a menu tab, and in the journal or the settings one of the sections. Set by main. */
+  menu: (t: Tab, section?: string) => void = () => {};
   /** Turning the avatar in the Look tab: angle, or null when closed. */
   studio: number | null = null;
   /** Neighborhoods and places visited when the quests about them were last looked at. */
@@ -151,6 +166,7 @@ export class Game {
     this.ambience = new Ambience(this);
     this.progress.quiet = () => this.tutorial.running;
     this.locals = new Locals(this);
+    this.finder = new Finder(this);
     this.wheel.onPick = (i) => { this.wheel.close(); this.gesture(i); };
     this.question.onPick = (i) => this.answer(i);
     this.applySettings();
@@ -167,6 +183,7 @@ export class Game {
     this.hud.hints = s.hints;
     this.stage.apply();
     this.clock = 0;
+    for (const f of this.onSettings) f(s);
   }
 
   /** Begin again from nothing. */
@@ -251,7 +268,7 @@ export class Game {
   gesture(i: number) {
     const e = EMOTES[i], no = this.locked(i) ? `${e.name}: ${this.locked(i)}` : this.garage.riding && !this.garage.walking ? 'Get off first' : this.player.swimming ? 'Not while swimming' : this.act ? this.act.why ?? 'Not right now' : null;
     if (no) { this.hud.say(no, 2.4); audio.play('nope'); return; }
-    this.emote = { e, t: 0 };
+    this.emote = { e, t: 0, m: e.motion?.(this.gestured++) };
     this.player.autoRun = false;
     for (const f of this.onEmote) f(e.id);
   }
@@ -341,7 +358,7 @@ export class Game {
   }
 
   /** Open a page of the menu if its key was pressed. */
-  private pages(): boolean {
+  private tabs(): boolean {
     for (const [k, t] of [['KeyM', 'map'], ['KeyG', 'garage'], ['KeyJ', 'journal'], ['KeyL', 'look'], ['KeyO', 'settings']] as const) if (this.input.active && this.input.hit(k)) { this.menu(t); return true; }
     return false;
   }
@@ -358,7 +375,7 @@ export class Game {
     this.still = mx || my ? 0 : this.still + dt;
     if (input.active) this.looked += (Math.abs(mx) + Math.abs(my)) * s + (G.walking && input.held('ArrowLeft') !== input.held('ArrowRight') ? 1.9 * dt : 0);
     if (input.hit('F3') || input.hit('Backquote')) hud.toggleDebug();
-    if (!this.settled && this.pages()) return;
+    if (!this.settled && this.tabs()) return;
     if (!this.settled || !input.active) { this.wheel.close(); if (this.settled && this.studio !== null) this.pose(dt); this.view(dt, zoom); this.shelter(dt); this.sites.update(dt, P.x, P.z); this.others(dt); return; }
 
     if (this.asking) {
@@ -368,7 +385,7 @@ export class Game {
     }
     this.emoting(dt, mx0, my0);
     KEYS.forEach(([k], i) => { if (input.hit(k)) { G.summon(VEHICLES[i].id); this.rig.cut(); } });
-    if (this.pages()) return;
+    if (this.tabs()) return;
     if (input.hit('KeyN')) this.daylight();
     if (input.hit('KeyK')) this.photo();
     if (input.hit('KeyP')) { document.body.classList.toggle('bare'); if (document.body.classList.contains('bare')) setTimeout(() => hud.say('P shows it again', 2, true), 0); }
@@ -477,7 +494,8 @@ export class Game {
     if (!w) { hud.setWay(null); return; }
     const d = Math.hypot(w.x - P.x, w.z - P.z);
     if (d < 14) { this.waypoint = null; hud.say(`You are at ${w.label.replace(/^Your /, 'your ')}`); audio.play('found', 0.6); return; }
-    hud.setWay(`${w.label}, ${d < 160 ? `${Math.round((d * FT) / 10) * 10} ft` : `${(d / MILE).toFixed(1)} mi`}`, P.yaw - Math.atan2(P.x - w.x, P.z - w.z));
+    const { left, to } = this.finder.ahead(w.x, w.z); // along the route, if there is one
+    hud.setWay(`${w.label}, ${far(left)}${left > 400 ? `, ${minutes(this.finder.eta(left))}` : ''}`, P.yaw - Math.atan2(P.x - to[0], P.z - to[1]));
   }
 
   /** Place and animate the avatar. */
@@ -512,7 +530,7 @@ export class Game {
     R.position.set(P.x, P.y + (this.first ? 0 : P.eyeY - P.y - EYE), P.z);
     R.rotation.set(0, this.faceYaw + Math.PI / 2, 0);
     const gait = pack && !v!.grounded ? 'fly' : P.swimming ? 'swim' : P.grounded || P.vy > -2 && P.vy <= 0 ? 'stand' : 'air';
-    if (this.emote) { A.update(dt, 'ride', 0, { pose: this.emote.e.pose(this.emote.t) }); return; }
+    if (this.emote) { const { e, t, m } = this.emote; A.update(dt, 'ride', 0, m ? { motion: { motion: m.motion, t: t + (m.from ?? 0) } } : { pose: e.pose(t) }); return; }
     A.update(dt, gait, sp, { vy: P.vy, look: this.first ? 0 : Math.max(-0.5, Math.min(0.5, -P.pitch * 0.5)) });
   }
 

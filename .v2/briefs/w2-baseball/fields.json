@@ -1,0 +1,307 @@
+{
+ "note": "Measured from the laser data (dirt shows darker than grass) and the map. World metres. turn: compass heading from home over second base, in degrees. edge: metres from home to the edge of the mapped pitch, from the left line to the right line in steps of 15 degrees. dirt: middle and radius of the bare infield. tree: a backstop that the laser took for a tree, to be cleared (height in metres).",
+ "fields": [
+  {
+   "name": "Lincoln Park, clock tower",
+   "home": [
+    560.6,
+    -3422.1
+   ],
+   "turn": 31,
+   "dirt": [
+    572.1,
+    -3441.7,
+    26.2
+   ],
+   "edge": [
+    59,
+    62,
+    66,
+    71,
+    67,
+    63,
+    61
+   ],
+   "tree": [
+    558.5,
+    -3417.5,
+    4.4
+   ],
+   "id": "w211196056"
+  },
+  {
+   "name": "Lincoln Park, south",
+   "home": [
+    1661.0,
+    641.5
+   ],
+   "turn": 134,
+   "dirt": [
+    1678.7,
+    656.2,
+    26.5
+   ],
+   "edge": [
+    79,
+    83,
+    87,
+    91,
+    83,
+    76,
+    74
+   ],
+   "tree": [
+    1659.5,
+    640.5,
+    4.4
+   ],
+   "id": "w35566542"
+  },
+  {
+   "name": "Trebes Park",
+   "home": [
+    -673.2,
+    -253.4
+   ],
+   "turn": 134,
+   "dirt": [
+    -665.9,
+    -243.4,
+    16.6
+   ],
+   "edge": [
+    38,
+    41,
+    44,
+    44,
+    43,
+    41,
+    37
+   ],
+   "id": "w608422973"
+  },
+  {
+   "name": "Wicker Park",
+   "home": [
+    -2161.9,
+    1348.1
+   ],
+   "turn": 177,
+   "dirt": [
+    -2160.6,
+    1360.8,
+    17.5
+   ],
+   "edge": [
+    43,
+    47,
+    47,
+    45,
+    44,
+    43,
+    41
+   ],
+   "id": "w178543463"
+  },
+  {
+   "name": "Clemente field",
+   "home": [
+    -3038.5,
+    1796.6
+   ],
+   "turn": 44,
+   "dirt": [
+    -3029,
+    1787.7,
+    20
+   ],
+   "edge": [
+    94,
+    97,
+    108,
+    109,
+    110,
+    99,
+    96
+   ],
+   "note": "a real baseball infield: grass square inside the dirt, a mound; the map draws only lawn",
+   "id": "w39170444"
+  },
+  {
+   "name": "Hamlin Park",
+   "home": [
+    -2366,
+    -1796
+   ],
+   "turn": 314,
+   "dirt": [
+    -2382,
+    -1810,
+    23.5
+   ],
+   "edge": [
+    118,
+    122,
+    135,
+    148,
+    136,
+    122,
+    118
+   ],
+   "note": "one of four diamonds that share an outfield; the others: middle -2452.3 -1873.2 r 23.7, -2380.4 -1881.3 r 17, -2455 -1803.8 r 16.5",
+   "id": "w23989714"
+  }
+ ],
+ "spare": [
+  {
+   "name": "Oz Park",
+   "home": [
+    264.7,
+    -28.7
+   ],
+   "turn": 44,
+   "dirt": [
+    278,
+    -41,
+    23.1
+   ],
+   "edge": [
+    57,
+    59,
+    61,
+    63,
+    60,
+    60,
+    59
+   ],
+   "id": "w1329931615"
+  },
+  {
+   "name": "Stanton Park",
+   "home": [
+    281.5,
+    1644.8
+   ],
+   "turn": 44,
+   "dirt": [
+    291.3,
+    1635.5,
+    16.9
+   ],
+   "tree": [
+    281.5,
+    1644.5,
+    4.6
+   ],
+   "id": "w177422733"
+  },
+  {
+   "name": "Jonquil Park",
+   "home": [
+    -335.4,
+    -922.1
+   ],
+   "turn": 314,
+   "dirt": [
+    -345,
+    -933,
+    17.5
+   ],
+   "id": "w1380917714"
+  },
+  {
+   "name": "Payton Prep",
+   "home": [
+    1275.5,
+    2143.3
+   ],
+   "turn": 314,
+   "dirt": [
+    1262.7,
+    2128.2,
+    15
+   ],
+   "note": "the row of 7 m trees along the outfield is its fence",
+   "id": "w608424541"
+  }
+ ],
+ "other trees that are backstops": [
+  [
+   522.5,
+   -3550.5
+  ],
+  [
+   694.5,
+   -3449.5
+  ],
+  [
+   657.5,
+   -3589.5
+  ],
+  [
+   1685.5,
+   548.5
+  ],
+  [
+   1809.5,
+   765.5
+  ]
+ ],
+ "walls": [
+  {
+   "name": "Prescott School",
+   "box": [
+    -1583.6,
+    -1001.8
+   ],
+   "faces": 89,
+   "wall": 22,
+   "free": 88,
+   "building": "w209885925"
+  },
+  {
+   "name": "Mayer School",
+   "box": [
+    -628.8,
+    -317.2
+   ],
+   "faces": 269,
+   "wall": 44,
+   "free": 78,
+   "building": "w35567844"
+  },
+  {
+   "name": "LaSalle II",
+   "box": [
+    -1997.7,
+    2004.4
+   ],
+   "faces": 269,
+   "wall": 102,
+   "free": 72,
+   "building": "w209846966"
+  },
+  {
+   "name": "Nettelhorst School",
+   "box": [
+    409.7,
+    -2387.2
+   ],
+   "faces": 179,
+   "wall": 25,
+   "free": 52,
+   "building": "w210330763"
+  },
+  {
+   "name": "St. Alphonsus School (spare, a church beside it)",
+   "box": [
+    -1265.1,
+    -1741.4
+   ],
+   "faces": 179,
+   "wall": 10,
+   "free": 68,
+   "building": "w209880576"
+  }
+ ]
+}
