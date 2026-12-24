@@ -46,7 +46,14 @@ What is left are runs of five notes that dozens of songs share.
 
 ## Tests
 
-The full headless set is still running; its results follow here.
+With the common branch as of 137f7070:
+- `npx tsc --noEmit` clean, `tests/data.test.mjs` 15 of 15, all 35 scores without an error.
+- `music` headless 49 of 49, `records` 20 of 20. `tests/browser/music.cjs` 15 of 15 and, with music off, 3 of 3. The browser suite ran shortly before the last merge.
+- All 127 headless suites once: 122 pass.
+  - `benches` (eight benches left out), `visit` (four locals that one walks through) fail in the same words on the common branch without my work.
+  - `street` fails there too, at other places and with one more check: it differs from run to run.
+  - `bottle` (the swash moved the bottle by 0.03 m, just too little) and `parade` (there at eight lights, nine are needed) failed once. Each passed twice more here and twice on the common branch. Both depend on chance that has no seed.
+- Outside `music/`, `trailer/`, the songs and this folder I changed one line of `LOG.md` and the size in `tests/sim/music.sim.mjs`.
 
 ## Open
 
