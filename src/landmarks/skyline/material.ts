@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import { SPRAWL } from '../../render/glsl';
-import { lambert, U, WATER } from '../../render/materials';
+import { lambert, U } from '../../render/materials';
 
 /** Wall types. The numbers are written by pipeline/build_skyline.py. */
 export const W = {
@@ -56,7 +55,8 @@ void tower(inout vec3 c, inout vec3 glow, int k, float sd, vec4 F, vec3 n, vec3 
   // Lit windows. Finer than the pixels they turn into fewer, brighter points with the same light in all.
   float sc = max(1.0, exp2(ceil(log2(max(px, 0.02) * 1.3)))), kf = smoothstep(0.35, 0.9, px), share = uLitP * (0.6 + 0.8 * fract(sd * 13.7));
   vec2 id = floor(vec2(u, v)), far = floor(vec2(u, v) / sc) + sc * 3.0;
-  float lit = mix(step(1.0 - share, h21(id + sd * 71.0)) * gu * gv, step(1.0 - share * P.y * up * 1.15, h21(far + sd * 71.0)), kf) * on * (1.0 - belt), hue = h21((kf > 0.5 ? far : id) + 3.7);
+  float spot = smoothstep(0.62, 0.12, length(fract(vec2(u, v) / sc) - 0.5)) * 1.75; // a point of light, not a lit tile
+  float lit = mix(step(1.0 - share, h21(id + sd * 71.0)) * gu * gv, step(1.0 - share * P.y * up * 1.15, h21(far + sd * 71.0)) * spot, kf) * on * (1.0 - belt), hue = h21((kf > 0.5 ? far : id) + 3.7);
   vec3 lamp = hue < 0.55 ? vec3(1.0, 0.74, 0.44) : hue < 0.82 ? vec3(1.0, 0.85, 0.62) : vec3(0.80, 0.88, 1.0) * 0.9;
   glow += lamp * uNight * lit * Q.z * (0.55 + 0.6 * h21(id + 9.1));
   glow += c * LAMP * uNight * 0.30 * exp(-max(F.y, 0.0) / 13.0); // street light on the lowest storeys
@@ -79,44 +79,6 @@ export function towerMaterial() {
       diffuseColor.rgb = weathered(c, n, w, 1.0);`,
     glow: '',
   });
-}
-
-/** Colours of the ground map, by class. Water has the colour of paving, so the shore has no dark fringe when the map is smoothed. */
-const GROUND = [0x000000, 0xb3ada2, 0x66676f, 0x86ab63, 0xb9b4aa, 0x94877b, 0xa09890, 0xb9b4aa, 0xf0ddab, 0xb9b4aa];
-/** What the map's alpha says: open lake, river, street, anything else. */
-const ALPHA = [255, 255, 170, 255, 0, 255, 255, 255, 255, 50];
-
-/** The land under downtown: a small coloured map, with the same water as everywhere else around it. */
-export function groundMaterial(classes: Uint8Array, m: Record<string, number>) {
-  const px = new Uint8Array(classes.length * 4);
-  classes.forEach((k, i) => {
-    const c = GROUND[k], j = k === 6 ? 0.86 + 0.28 * (((i * 7919) >> 5) & 15) / 15 : 1, o = i * 4;
-    px[o] = Math.min(255, ((c >> 16) & 255) * j); px[o + 1] = Math.min(255, ((c >> 8) & 255) * j); px[o + 2] = Math.min(255, (c & 255) * j); px[o + 3] = ALPHA[k];
-  });
-  const t = new THREE.DataTexture(px, m.gw, m.gh, THREE.RGBAFormat);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8;
-  t.needsUpdate = true;
-  return lambert({
-    name: 'skyground',
-    uniforms: { uPlan: { value: t }, uPlanBox: { value: new THREE.Vector4(m.gx, m.gz, m.gw * m.gres, m.gh * m.gres) } },
-    vHead: 'attribute float cls;\nflat varying float vCls;',
-    vBegin: 'vCls = cls;',
-    fHead: `flat varying float vCls;\nuniform sampler2D uPlan;\nuniform vec4 uPlanBox;\nuniform vec3 uGrassTint;\nuniform vec2 uWind;\nuniform float uWaves;\nuniform vec3 uPal[48];\n${SPRAWL}\n${WATER}`,
-    color: `vec4 q = texture(uPlan, (w - uPlanBox.xy) / uPlanBox.zw);
-      int k = int(vCls + 0.5);
-      if (k == 27 || k == 0 && q.a < 0.4) k = q.a > 0.1 ? 28 : 27;
-      if (k == 41) diffuseColor.rgb = weathered(vec3(0.42, 0.40, 0.37) * (0.85 + 0.3 * vnoise(vec2(w.x + w.y, vWP.y) * 0.4)), n, w, 0.8);
-      else if (k > 0) { vec3 c = uPal[k]; water(c, glow, k, w + vec2(9000.0, 0.0), V, length(cameraPosition - vWP)); diffuseColor.rgb = c; } // shifted past the map's edge, where it counts as open lake
-      else {
-        vec3 c = q.rgb;
-        float green = smoothstep(0.02, 0.10, c.g - max(c.r, c.b)), road = 1.0 - smoothstep(0.10, 0.30, abs(q.a - 0.667));
-        c = mix(c, c * uGrassTint, green) * (0.90 + 0.18 * vnoise(w * 0.03) + 0.08 * vnoise(w * 0.21));
-        diffuseColor.rgb = weathered(c, vec3(0.0, 1.0, 0.0), w, 0.9);
-        glow += LAMP * uNight * (0.012 + road * 0.20 * smoothstep(0.42, 0.85, vnoise(w * 0.045)) + 0.045 * road);
-      }`,
-    glow: '',
-  }, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -8 });
 }
 
 /** Red lamps on the tallest roofs and masts, blinking in turn. `lamp` is phase and size; a phase below 0 burns steadily. */

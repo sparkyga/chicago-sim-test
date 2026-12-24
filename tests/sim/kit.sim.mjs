@@ -163,7 +163,8 @@ const spot = [P.x, P.z], seat = () => ({ x: spot[0], y: W.surface(...spot).y, z:
 {
   await s.go(2067, 655); const D = store.data, fresh = () => { D.counts = {}; D.quests = {}; D.tutorial = true; return (G.claims = new Claims(G)); };
   G.each.splice(G.each.length - 1, 0); // (each new session below adds its own clock)
-  QUESTS.push({ id: 'fourteen', name: 'x', what: 'y', xp: 1, secret: true }, { id: 'bottle', name: 'x', what: 'y', xp: 1, secret: true });
+  // At night, when the first of them can call at all. Both are in the game by now; at the end they are taken out for a moment.
+  const noon = s.conditions.time; s.conditions.time = new Date('2026-06-21T23:40:00-05:00'); s.run(0.5);
   const ask = () => ['fourteen', 'bottle'].map((q) => (G.claims.calls('beach', q) ? 1 : 0)).join('');
   fresh(); D.tutorial = false; s.run(100, null, 0.1); const learning = ask(); D.tutorial = true; s.run(80, null, 0.1); const soon = ask(); s.run(11, null, 0.1); const first = ask(); s.run(300, null, 0.1); const later1 = ask();
   t.ok(learning === '00' && soon === '00' && first === '10' && later1 === '10', `a new game: quiet in the tutorial (${learning}) and for 90 s after it (${soon}), then the first one only (${first}, ${later1})`);
@@ -172,13 +173,16 @@ const spot = [P.x, P.z], seat = () => ({ x: spot[0], y: W.surface(...spot).y, z:
   fresh(); await s.go(2067, 200); s.run(95, null, 0.1); ask(); G.claims = new Claims(G); s.run(91, null, 0.1); t.ok(ask() === '10', 'a turn far from the beach was none'); await s.go(2067, 655);
   fresh(); D.quests = { homerun: 1, dibs: 1 }; D.xp = 5000; s.run(91, null, 0.1); t.ok(ask() === '10' && G.claims.calls('elsewhere', 'x') && !G.claims.calls('beach', 'third'), 'an old save: the same order; other places have no queue, and whoever is not in it waits at its end');
   G.claims.answer('fourteen'); G.claims.answer('bottle'); t.ok(ask() === '11' && G.claims.calls('beach', 'third'), 'answered without a quest');
-  QUESTS.splice(QUESTS.length - 2, 2); fresh(); s.run(91, null, 0.1); t.ok(G.claims.calls('beach', 'bottle'), 'one that is not in the game keeps nobody waiting');
+  s.conditions.time = noon; fresh(); s.run(91, null, 0.1); t.ok(G.claims.calls('beach', 'bottle'), 'by day nobody blinks on the 14th floor, and the next one need not wait for that');
+  const both = QUESTS.filter((q) => ['fourteen', 'bottle'].includes(q.id)); for (const q of both) QUESTS.splice(QUESTS.indexOf(q), 1);
+  fresh(); s.run(91, null, 0.1); G.claims.passes('fourteen', false); t.ok(both.length === 2 && G.claims.calls('beach', 'bottle'), 'one that is not in the game keeps nobody waiting'); QUESTS.push(...both);
 }
 
 // ---------------------------------------------------------------- the paper, and "come back tonight"
 {
+  const had = G.news.list.length; // games of the city write there too
   G.news.add({ id: 'dibs', ad: 'Lost: one lawn chair, Newport Avenue.', head: 'CHAIR FOUND' }, { id: 'homer', ad: 'Batters wanted.', head: (d) => `BALL FLIES ${d.best.homer} FEET`, when: (d) => d.xp > 10 }); G.news.add({ id: 'dibs', ad: 'Still lost.', head: 'CHAIR FOUND' });
-  store.data.best.homer = 431; const [a, b] = G.news.list; t.ok(G.news.list.length === 2 && a.ad === 'Still lost.' && b.head(store.data) === 'BALL FLIES 431 FEET' && b.when(store.data), 'small ads and headlines, a new one with the same id replaces the old');
+  store.data.best.homer = 431; const own = G.news.list.filter((n) => n.id === 'dibs' || n.id === 'homer'), [a, b] = own; t.ok(own.length === 2 && a.ad === 'Still lost.' && b.head(store.data) === 'BALL FLIES 431 FEET' && b.when(store.data), 'small ads and headlines, a new one with the same id replaces the old');
   const asked = []; { const open = G.question.open.bind(G.question); G.question.open = (who, line, options, leave, k) => { asked.push([who, line, ...options, leave]); open(who, line, options, leave, k); }; }
   const answer = async (need, key, walk) => { let r; const n = asked.length; const p = later(G, 'Walt', 'It opens when it is dark.', need).then((v) => { r = v; }); s.frame(); if (key) s.tap(key); if (walk) { P.x += 5; s.frame(); } for (let i = 0; i < 20 && r === undefined; i++) { s.frame(); await pause(); } await p; return [r, asked.length - n]; };
   settings.time = 'live'; settings.weather = 'live'; stage.conditions.time = new Date('2026-06-21T15:40:00-05:00'); const l = G.each.length; said.length = 0;

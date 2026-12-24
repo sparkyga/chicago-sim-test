@@ -19,7 +19,7 @@ const round = (x: number, z: number, side: 'left' | 'right', yaw: number, y: Y):
 /** Where the boards stand, and the way they face: 0 east, a quarter turn north. Whoever comes stands before the board and sees the course behind it. */
 export const BOARDS: Record<string, { x: number; z: number; a: number }> = {
   pylons: { x: 1731, z: -621.5, a: 2.6 }, postcards: { x: 1724.5, z: -632.5, a: 2.9 }, edges: { x: 2262, z: 756, a: 2.4 }, shore: { x: 1321, z: -2376, a: S },
-  towers: { x: 2104, z: 1004, a: S }, river: { x: -1700, z: -330, a: W }, lamps: { x: 2226, z: 1812, a: 2.2 },
+  towers: { x: 2099.4, z: 1004, a: S }, river: { x: -1700, z: -330, a: W }, lamps: { x: 2226, z: 1812, a: 2.2 },
 };
 const at = (id: string) => { const b = BOARDS[id], c = Math.cos(b.a), s = Math.sin(b.a), k = 0.75; return { x: b.x + c * 2.1 + s * k, z: b.z - s * 2.1 + c * k, look: [b.x - c * 9 + s * k * 1.6, b.z + s * 9 + c * k * 1.6] as [number, number] }; };
 const LOW: Y = [0, 27];
@@ -65,7 +65,8 @@ export const AIR: Course[] = [
     line: 'Down the North Branch and away along the canal. Over the bridges or under them. Under is faster.',
     at: at('river'), start: { x: -1902, z: -380, yaw: -2.35 },
     // The dotted line goes over the bridges: under them there are 6 m of air, and piers in the stream.
-    gates: ([[-1788, -283, 10], [-1648, -264, 13], [-1501, -212, 16, 'Ashland Avenue'], [-1428, -78, 12, 'Webster Avenue'], [-1298, 112, 11], [-1207, 238, 14], [-1160, 425, 13, 'Cortland Street'], [-1040, 492, 9, 'Bloomingdale Line'], [-915, 430, 11], [-755, 565, 10], [-652, 790, 9], [-590, 940, 13], [-448, 1082, 16, 'North Avenue'], [-340, 1190, 11], [-215, 1408, 9], [-88, 1628, 8]] as [number, number, number, string?][])
+    // At North Avenue it runs between the pylons, where the cables hang low.
+    gates: ([[-1788, -283, 10], [-1648, -264, 13], [-1501, -212, 16, 'Ashland Avenue'], [-1428, -78, 12, 'Webster Avenue'], [-1298, 112, 11], [-1207, 238, 14], [-1160, 425, 13, 'Cortland Street'], [-1040, 492, 9, 'Bloomingdale Line'], [-915, 430, 11], [-755, 565, 10], [-652, 790, 9], [-590, 940, 13], [-562, 1022, 16, 'North Avenue'], [-448, 1082, 14], [-340, 1190, 11], [-215, 1408, 9], [-88, 1628, 8]] as [number, number, number, string?][])
       .map(([x, z, y, name]) => ({ ...ring(x, z, 13, undefined, 38), line: [0, y] as [number, number], ...(name ? { name } : {}) })),
     medals: [92, 68, 54.5, 48.9],
   },

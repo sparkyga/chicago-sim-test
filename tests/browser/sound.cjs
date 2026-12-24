@@ -3,13 +3,14 @@ const { open, suite } = require('./lib.cjs');
 (async () => {
   const { b, p, errs } = await open({ w: 480, h: 270, settings: { viewRadius: 320, shadows: false } }), t = suite('sound');
   const r = await p.evaluate(async () => {
+    sim.audio.onStart.splice(0); // the songs are files: they cannot be played into memory, and nothing here is about them
     const { audio } = sim, out = {};
     /** Play `f` into a buffer of some seconds and measure it: loudest sample, and the average loudness in dB. */
     const hear = async (name, sec, f) => {
       let off;
-      const real = window.AudioContext, was = { ctx: audio.ctx, out: audio.out, noise: audio.noise, loops: audio.loops };
+      const real = window.AudioContext, was = { ctx: audio.ctx, out: audio.out, noise: audio.noise, loops: audio.loops, onStart: audio.onStart };
       window.AudioContext = function () { return (off = new OfflineAudioContext(2, 44100 * sec, 44100)); };
-      audio.ctx = null; audio.loops = new Map(); audio.start(); audio.out.gain.value = 1;
+      audio.ctx = null; audio.loops = new Map(); audio.onStart = []; /* the music has players of its own, which cannot be recorded this way */ audio.start(); audio.out.gain.value = 1;
       window.AudioContext = real;
       f(audio);
       const B = await off.startRendering(), d = [B.getChannelData(0), B.getChannelData(1)];

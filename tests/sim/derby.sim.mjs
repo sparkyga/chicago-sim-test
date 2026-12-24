@@ -35,6 +35,9 @@ await step(s, 'nine', 21);
   s.run(1); s.tap('Space'); const w = play(s, B, [{ late: 0.17 }]); t.ok(w.strikeouts === 9 && w.t.swings === 27, '27 misses are nine strikeouts');
   s.run(0.2); s.tap('KeyE'); t.ok(!gone(s).length, 'E on the card leaves at once'); }
 
+// With a controller the two other games are on buttons it has.
+{ await step(s, 'practice', 9); Object.defineProperty(s.input, 'padded', { configurable: true, value: true }); play(s, B, [{ late: 0.17 }]); s.run(1); const keys = game.act.keys.map((k) => `${k.code} ${k.label}`).join(', '); s.tap('KeyC'); s.run(0.2); t.ok(keys === 'Space Again, KeyH Derby, KeyC Nine, KeyE Leave' && B.round?.mode === 'nine', `on a controller: ${keys}`); delete s.input.padded; s.tap('KeyE'); }
+
 // Leaving at any moment, by key or by the map.
 { const at = { title: ['derby', () => s.run(1)], ready: ['practice', () => s.run(0.3)], windup: ['practice', () => { until(s, () => B.phase === 'windup'); s.run(0.4); }], pitch: ['nine', () => { until(s, () => B.phase === 'pitch'); s.run(0.3); }], swing: ['practice', () => swing(s, B, {})], miss: ['practice', () => { swing(s, B, { late: 0.2 }); s.run(0.6); }], ball: ['practice', () => { swing(s, B, {}); s.run(1.2); }], street: ['practice', () => { swing(s, B, { late: -0.018 }); until(s, () => B.peek().cut, 7); s.run(0.3); }], hero: ['practice', () => { swing(s, B, {}); until(s, () => B.phase === 'hero', 12); s.run(1.4); }], three: ['derby', () => { for (let i = 0; i < 3; i++) swing(s, B, {}); s.run(0.4); }], over: ['practice', () => { play(s, B, [{ late: 0.17 }]); s.run(0.1); }], side: ['practice', () => { s.run(1); s.tap('KeyF'); s.run(0.3); }], eyes: ['practice', () => { s.tap('KeyV'); swing(s, B, {}); s.run(0.05); }] }, left = [];
   for (const [m, [mode, f]] of Object.entries(at)) for (const way of ['E', 'map']) {

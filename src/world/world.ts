@@ -4,20 +4,23 @@ import { CollisionWorld, inRing, stoop, type Post, type Prism, type Seg, type So
 import { loadPack, type Arr } from './format';
 import type { Manifest } from './manifest';
 import { Pool } from './pool';
+import { Beyond, pieces } from './beyond';
 import { DeckGrid, type DeckPack } from './decks';
 import { LANDINGS } from './landings';
 import { treadAt, Walks } from './walk';
 import { Green } from './green';
 import { PEN, type Grown } from './build/grow';
-import { HeightGrid, type GroundGeo } from './build/ground';
+import { HeightGrid, docked, type GroundGeo, type Level } from './build/ground';
 import type { BoxGeo } from './build/buildings';
 import type { FacadeGeo } from './build/facades';
 import type { Instances } from './build/plants';
 import type { ShapeGeo } from './build/shape';
 import { roofParams } from './build/roofs';
-import { carGeometry, farTreeGeometry, geometry } from '../render/models';
+import { bodies, CABINS, parkedDepth, parkedMaterial } from '../render/bodies';
+import { FAR_TREE, farTreeGeometry, geometry } from '../render/models';
+import { CARS } from './palette';
 import { Spread } from '../render/spread';
-import { U, carMaterial, facadeMaterial, farDeckMaterial, farGroundMaterial, farMaterial, farTreeMaterial, groundMaterial, propMaterial, waterMaterial } from '../render/materials';
+import { U, facadeMaterial, farDeckMaterial, farGroundMaterial, farMaterial, farTreeMaterial, groundMaterial, propMaterial, waterMaterial } from '../render/materials';
 
 export interface Chunk {
   i: number; j: number; x0: number; z0: number;
@@ -26,11 +29,15 @@ export interface Chunk {
   cls: Uint8Array | null;
   pl: Int16Array | null;
   H: HeightGrid;
+  /** Docks that lie on the water, and the ends of the paths to them, have a height of their own. */
+  level: Level | null;
   decks: DeckGrid | null;
   buildings: number;
   raw: Record<string, Arr>;
   /** Street furniture, rails and railings: hidden far away, and without shadows at a middle distance. */
   props: THREE.Mesh | null;
+  /** Front doors, four numbers each: x, z in chunk metres, the angle out, and how far one walks straight on. */
+  doors: Float32Array;
   /** One matrix per tree, column-major, in chunk metres. `onChunk` callbacks may still change them. Species: `world.grove.kinds(world.key(i, j))`. */
   trees: Float32Array;
 }
@@ -39,8 +46,8 @@ export interface Surface { y: number; cls: number; water: boolean; loaded: boole
 export interface Floor { y: number; cls: number; kind: 'ground' | 'water' | 'roof' | 'deck'; prism: Prism | null }
 
 interface NearResult {
-  ground: GroundGeo; facades: FacadeGeo | null; props: ShapeGeo; trees: Instances; cars: { sets: Instances[]; box: Float32Array };
-  decks: DeckPack | null; keep: Record<string, Arr>; posts: Float32Array; steps: Float32Array; ms: number;
+  ground: GroundGeo; facades: FacadeGeo | null; props: ShapeGeo; trees: Instances; cars: { set: Instances; box: Float32Array };
+  decks: DeckPack | null; keep: Record<string, Arr>; posts: Float32Array; steps: Float32Array; doors: Float32Array; ms: number;
 }
 interface NearResult extends Grown {}
 
@@ -50,7 +57,7 @@ export const FENCE = 100;
 const KEEP = 110; // chunks linger this far past the load radius
 const OVER = 0.42; // the overview's part of the bytes of the distant layer
 /** Outer edges of the detail bands in metres. */
-const FULL = { cars: [70, 400] }, LITE = { cars: [40, 260] };
+const FULL = { cars: [46, 140, 400] }, LITE = { cars: [24, 80, 260] };
 
 export class World {
   readonly root = new THREE.Group();
@@ -70,18 +77,20 @@ export class World {
   readonly play: Float32Array;
   /** How far the playable area reaches: least x, greatest x, least z, greatest z. */
   readonly span: [number, number, number, number];
-  private mat = { ground: groundMaterial(), water: waterMaterial(), facade: facadeMaterial(), prop: propMaterial(), car: carMaterial(), far: farMaterial(), farTree: farTreeMaterial(), farDeck: farDeckMaterial() };
+  private mat = { ground: groundMaterial(), water: waterMaterial(), facade: facadeMaterial(), prop: propMaterial(), car: parkedMaterial(), far: farMaterial(), farTree: farTreeMaterial(), farDeck: farDeckMaterial() };
   private farTree = farTreeGeometry();
+  /** The city around the map. Loads by itself once `beyond.load()` was called. */
+  readonly beyond = new Beyond(this);
+  /** What stands in for it until then: a coarse sheet of land and lake. */
+  private horizon: THREE.Mesh | null = null;
   /** Trees, yards, small plants and the snow on them. */
   readonly green: Green;
   get grove() { return this.green.grove; }
   get yards() { return this.green.yards; }
   get sprigs() { return this.green.sprigs; }
-  private cars = [0, 1, 2].map((t) => new Spread([{ lod: [carGeometry(t, true), carGeometry(t, false)], mat: this.mat.car }], true, [70, 400], 1));
-  /** Trees of the distant layer, thinned out with distance. */
-  private farTrees: { g: THREE.InstancedBufferGeometry; n: number; x: number; z: number }[] = [];
-  /** Tiles of distant buildings. The tall ones come first in each. */
-  private fars: { g: THREE.BufferGeometry; tall: number; all: number; x: number; z: number }[] = [];
+  private cars = new Spread([{ lod: [0, 1, 2].map((l) => bodies(new THREE.BufferGeometry(), l as 0)), mat: this.mat.car, depth: parkedDepth() }], true, [46, 140, 400], 1);
+  /** Tiles of distant buildings, the tall ones first in each, and their trees, thinned out with distance. */
+  private fars: { g: THREE.BufferGeometry; tall: number; /** Those over 20 m. */ high: number; all: number; x: number; z: number; I: number; J: number; trees: THREE.InstancedBufferGeometry | null; n: number }[] = [];
   /** Fewer details for phones. */
   lite = false;
   private fx = 0;
@@ -89,7 +98,7 @@ export class World {
   overview!: Uint8Array;
   /** Lake or land far beyond the map: a square raster `n` cells wide, `res` metres each, centred on the origin. */
   outer!: { cls: Uint8Array; n: number; res: number; half: number };
-  /** Four bytes per 4 m cell: street-lamp light, distance from shore (quarter metres), openness of the water, unused. */
+  /** Four bytes per 4 m cell: street-lamp light, distance from shore and from the nearest beach (both in quarter metres, the beach in the last one), openness of the water. */
   private aux!: Uint8Array;
   private rough!: Int16Array;
   stats = { buildMs: 0, built: 0, errors: 0 };
@@ -99,10 +108,10 @@ export class World {
     this.play = new Float32Array(man.play.flat());
     { const X = man.play.map((p) => p[0]), Z = man.play.map((p) => p[1]); this.span = [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)]; }
     addEventListener('online', () => { for (const k of this.failed.keys()) this.again.add(k); });
-    this.root.add(...this.cars.map((c) => c.root));
+    this.root.add(this.cars.root, this.beyond.root);
     this.green = new Green(man, this.walks, (x, z) => this.mapped(x, z));
     this.root.add(this.green.root);
-    U.uMask.value = byteTexture(new Uint8Array(man.nx * man.nz), man.nx, man.nz);
+    U.uMask.value = byteTexture(new Uint8Array(man.nx * (man.nz + 1)), man.nx, man.nz + 1); // the last row stays 0, for what no chunk ever hides
     U.uGrid.value.set(man.x0, man.z0, man.chunk, man.nx);
   }
 
@@ -140,35 +149,45 @@ export class World {
       a.push(m.ohalf);
       return a;
     };
-    const X = axis(x0, this.span[1]), Z = axis(z0, 0), nx = X.length, nz = Z.length, pos = new Float32Array(nx * nz * 3), nrm = new Float32Array(nx * nz * 3), idx: number[] = [];
+    const X = axis(x0, this.span[1]), Z = axis(z0, 0), nx = X.length, nz = Z.length, pos = new Float32Array(nx * nz * 3), nrm = new Float32Array(nx * nz * 3), idx: number[] = [], tile = this.man.chunk * 7, tiles = new Map<number, number[]>();
     const lake = (x: number, z: number) => outer[Math.min(m.on - 1, Math.max(0, Math.floor((z + m.ohalf) / m.ores))) * m.on + Math.min(m.on - 1, Math.max(0, Math.floor((x + m.ohalf) / m.ores)))] === C.LAKE;
     Z.forEach((z, j) => X.forEach((x, i) => {
       const o = (j * nx + i) * 3, inside = x >= x0 && x <= x0 + S && z >= z0 && z <= z0 + S;
       pos[o] = x; pos[o + 2] = z; nrm[o + 1] = 1;
       // Where the lake has no chunks, this is the water one floats on.
       pos[o + 1] = lake(x, z) && !this.mapped(x, z) ? 0 : (inside ? this.roughHeight(x, z) : lake(x, z) ? 0 : 5) - 0.12;
-      if (i && j) { const q = j * nx + i; idx.push(q - nx - 1, q - 1, q, q - nx - 1, q, q - nx); }
+      if (!i || !j) return;
+      const q = j * nx + i, u = X[i - 1], v = Z[j - 1], k = u >= x0 && v >= z0 && x <= x0 + S && z <= z0 + S ? Math.floor((v - z0) / tile) * 64 + Math.floor((u - x0) / tile) : -1; // under the map in tiles, so that only those in view are drawn
+      let t = k < 0 ? idx : tiles.get(k);
+      if (!t) tiles.set(k, (t = []));
+      t.push(q - nx - 1, q - 1, q, q - nx - 1, q, q - nx);
     }));
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
-    g.setIndex(idx);
-    const mesh = new THREE.Mesh(g, farGroundMaterial(byteTexture(this.overview, w, h), res, byteTexture(outer, m.on, m.on), m.ohalf));
-    mesh.frustumCulled = false;
-    this.root.add(mesh);
+    const mat = farGroundMaterial(byteTexture(this.overview, w, h), res, byteTexture(outer, m.on, m.on), m.ohalf);
+    for (const t of [idx, ...tiles.values()]) {
+      const of = new Map<number, number>(), g = new THREE.BufferGeometry(), I = t.map((q) => { let n = of.get(q); if (n === undefined) of.set(q, (n = of.size)); return n; }), P = new Float32Array(of.size * 3), N = new Float32Array(of.size * 3);
+      for (const [q, n] of of) { P.set(pos.subarray(q * 3, q * 3 + 3), n * 3); N[n * 3 + 1] = 1; }
+      g.setAttribute('position', new THREE.BufferAttribute(P, 3));
+      g.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+      g.setIndex(I);
+      const mesh = new THREE.Mesh(g, mat);
+      if (t === idx) this.horizon = mesh;
+      this.root.add(mesh);
+    }
   }
 
+  /** The city around the map has arrived: take away what stood in for it. */
+  around(there: boolean) { this.horizon!.visible = !there; U.uAround.value = there ? 1 : 0; }
+
   private async loadFarDecks() {
-    const { a } = await loadPack(`${this.base}/far/decks.bin`), pos = new Float32Array(a.pos.length);
-    for (let i = 0; i < pos.length; i += 3) { pos[i] = a.pos[i] / 8; pos[i + 1] = a.pos[i + 1] / 32; pos[i + 2] = a.pos[i + 2] / 8; }
+    const { a, m } = await loadPack(`${this.base}/far/decks.bin`), pos = new Float32Array(a.pos.length), { cx = 0, cz = 0 } = m;
+    for (let i = 0; i < pos.length; i += 3) { pos[i] = a.pos[i] / 8 + cx; pos[i + 1] = a.pos[i + 1] / 32; pos[i + 2] = a.pos[i + 2] / 8 + cz; }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('cls', new THREE.BufferAttribute(a.k, 1));
     g.setAttribute('ch', new THREE.BufferAttribute(a.ch, 1));
     g.setIndex(new THREE.BufferAttribute(a.i, 1));
-    const mesh = new THREE.Mesh(g, this.mat.farDeck);
-    mesh.frustumCulled = false;
-    this.root.add(mesh);
+    const n = this.man.nx, F = this.man.far * 2;
+    for (const q of pieces(g, (v) => Math.floor(a.ch[v] / n / F) * 64 + Math.floor((a.ch[v] % n) / F))) this.root.add(new THREE.Mesh(q, this.mat.farDeck));
   }
 
   private async loadFar() {
@@ -179,34 +198,59 @@ export class World {
         const r = await this.pool.run<{ boxes: BoxGeo; trees: { pos?: Float32Array; dat?: Float32Array }; m: Record<string, number> }>({ type: 'far', url: this.abs(`far/${f[0]}_${f[1]}.bin`) }).catch((e) => { console.error(`far ${f[0]},${f[1]}:`, e); return null; });
         this.onLoad(OVER + ((1 - OVER) * ++n) / all);
         if (!r) continue; // a gap on the horizon is better than no game
-        const g = new THREE.BufferGeometry(), b = r.boxes;
-        g.setAttribute('position', new THREE.BufferAttribute(b.pos, 3));
-        g.setAttribute('normal', new THREE.BufferAttribute(b.nrm, 4, true));
-        g.setAttribute('color', new THREE.BufferAttribute(b.col, 4, true));
-        g.setAttribute('ch', new THREE.BufferAttribute(b.ch, 1));
-        g.setAttribute('fst', new THREE.BufferAttribute(b.fst, 2));
-        g.setIndex(new THREE.BufferAttribute(b.idx, 1));
-        const mesh = new THREE.Mesh(g, this.mat.far);
+        const mesh = this.farHouses(r.boxes);
         mesh.position.set(r.m.cx, 0, r.m.cz);
         this.root.add(mesh);
-        this.fars.push({ g, tall: b.tall, all: b.idx.length, x: r.m.cx, z: r.m.cz });
-        if (r.trees.pos) {
-          this.green.name(r.trees.pos, r.trees.dat!, r.m.cx, r.m.cz);
-          const t = new THREE.InstancedBufferGeometry();
-          for (const k of ['position', 'normal']) t.setAttribute(k, this.farTree.getAttribute(k));
-          t.setIndex(this.farTree.getIndex());
-          t.setAttribute('tpos', new THREE.InstancedBufferAttribute(r.trees.pos, 4));
-          t.setAttribute('tdat', new THREE.InstancedBufferAttribute(r.trees.dat!, 3));
-          t.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 15, 0), 780);
-          const tm = new THREE.Mesh(t, this.mat.farTree);
-          tm.position.copy(mesh.position);
-          this.root.add(tm);
-          this.farTrees.push({ g: t, n: r.trees.pos.length / 4, x: r.m.cx, z: r.m.cz });
-        }
+        if (r.trees.pos) this.green.name(r.trees.pos, r.trees.dat!, r.m.cx, r.m.cz);
+        const tm = r.trees.pos ? this.farTreeMesh(r.trees.pos, r.trees.dat!, 512) : null;
+        if (tm) { tm.position.copy(mesh.position); this.root.add(tm); }
+        this.fars.push({ g: mesh.geometry, tall: r.boxes.tall, high: r.boxes.steps[1], all: r.boxes.idx.length, x: r.m.cx, z: r.m.cz, I: r.m.I, J: r.m.J, trees: (tm?.geometry as THREE.InstancedBufferGeometry) ?? null, n: (r.trees.pos?.length ?? 0) / 4 });
       }
     };
     await Promise.all(Array.from({ length: Math.max(1, this.pool.size - 1) }, one));
   }
+
+  /** Houses seen from afar, as one mesh. */
+  farHouses(b: BoxGeo) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(b.pos, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(b.nrm, 4, true));
+    g.setAttribute('color', new THREE.BufferAttribute(b.col, 4, true));
+    g.setAttribute('ch', new THREE.BufferAttribute(this.shown(b.ch), 1));
+    g.setAttribute('fst', new THREE.BufferAttribute(b.fst, 2));
+    g.setIndex(new THREE.BufferAttribute(b.idx, 1));
+    return new THREE.Mesh(g, this.mat.far);
+  }
+  /** Trees seen from afar, spread over a square: x, y, z and chunk of each, then height, radius and a spare. */
+  farTreeMesh(pos: Float32Array, dat: Float32Array, half: number) {
+    const t = new THREE.InstancedBufferGeometry(), none = this.man.nx * this.man.nz;
+    for (let i = 3; i < pos.length; i += 4) if (pos[i] > none) pos[i] = none;
+    for (const k of ['position', 'normal']) t.setAttribute(k, this.farTree.getAttribute(k));
+    t.setIndex(this.farTree.getIndex());
+    t.setAttribute('tpos', new THREE.InstancedBufferAttribute(pos, 4));
+    t.setAttribute('tdat', new THREE.InstancedBufferAttribute(dat, 3));
+    t.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 15, 0), half * 1.45 + 30);
+    return new THREE.Mesh(t, this.mat.farTree);
+  }
+  /** Chunk numbers that mean "never hidden" point to the spare row of the mask. */
+  private shown(ch: Uint16Array) { const none = this.man.nx * this.man.nz; for (let i = 0; i < ch.length; i++) if (ch[i] > none) ch[i] = none; return ch; }
+  /** Where the world is loaded around. */
+  get at() { return { x: this.fx, z: this.fz }; }
+  /** Share of the far trees that is drawn at a distance. The shader widens them to make up for the missing ones. */
+  share(d: number) { return Math.min(1, Math.max(0.2, (1050 / Math.max(d, 1050)) ** 1.2)) * (this.lite ? 0.6 : 1); }
+
+  /** Choose how much of the distance is drawn for an eye at this place. Called before every picture. */
+  see(eye: THREE.Vector3) {
+    this.beyond.see(eye, Math.max(0, eye.y - this.roughHeight(eye.x, eye.z)));
+    // Farther off rows of blocks stand in for the houses. Until those have loaded, the painted ground does.
+    for (const t of this.fars) {
+      const d = Math.hypot(t.x - eye.x, t.z - eye.z), s = this.beyond.single(t.I, t.J);
+      t.g.setDrawRange(0, s ?? d < (this.lite ? 1500 : 3400) ? t.all : this.lite && d > 4000 ? t.high : t.tall);
+      if (t.trees) this.thin(t.trees, s === false ? 0 : t.n * this.share(d), d);
+    }
+  }
+  /** Draw so many of the trees of a tile, and far away in their simplest shape. */
+  thin(g: THREE.InstancedBufferGeometry, n: number, d: number) { const [from, count] = d > (this.lite ? 900 : 1500) ? FAR_TREE.simple : FAR_TREE.full; g.instanceCount = Math.ceil(n); g.setDrawRange(from, count); }
 
   private abs(p: string) { return new URL(`${this.base}/${p}`, location.href).href; }
 
@@ -224,11 +268,7 @@ export class World {
       if (d > out) this.detach(k); else if (c.props) { c.props.visible = d < (this.lite ? 260 : 520); c.props.castShadow = d < (this.lite ? 30 : 90); }
     }
     U.uThin.value = this.lite ? 1.25 : 1;
-    for (const c of this.cars) { c.set(this.lite ? LITE.cars : FULL.cars, 1); c.update(x, z); }
-    // Houses far away are left out, sooner on phones: from the street other buildings hide them, from the air the painted ground stands in for them.
-    for (const t of this.fars) t.g.setDrawRange(0, Math.hypot(t.x - x, t.z - z) > (this.lite ? 1500 : 3400) ? t.tall : t.all);
-    // The shader widens far trees to make up for the missing ones.
-    for (const t of this.farTrees) { const d = Math.hypot(t.x - x, t.z - z); t.g.instanceCount = Math.ceil(t.n * (d < 1200 ? 1 : d < 2200 ? 0.6 : 0.36) * (this.lite ? 0.6 : 1)); }
+    this.cars.set(this.lite ? LITE.cars : FULL.cars, 1); this.cars.update(x, z);
     if (this.pool.free > 0 && this.ready.length < 3) {
       const want: [number, number, number][] = [];
       const n = Math.ceil(this.radius / this.man.chunk) + 1;
@@ -254,15 +294,21 @@ export class World {
     return Math.hypot(Math.max(x0 - this.fx, 0, this.fx - x0 - s), Math.max(z0 - this.fz, 0, this.fz - z0 - s));
   }
 
-  private clearings: { ring: [number, number][]; box: number[]; what: number }[] = [];
+  private clearings: { ring: [number, number][]; box: number[]; what: number; y?: number; flat?: Float32Array }[] = [];
   /** Leave out mapped things inside a ring of world [x, z] corners. Call it while the module registers, before any chunk
    *  loads. `buildings` leaves out those whose middle is inside: the module then draws them itself, floor included, from
    *  a site with r: 'chunk'. `decks` leaves out platforms, footbridges and raised stairs, `doors` front doors and their steps. `bare` strips every wall whose
-   *  middle is inside of its windows, cornice, bay and door, for modules that put a front of their own on it. */
-  clearing(ring: [number, number][], o: { trees?: boolean; furniture?: boolean; cars?: boolean; buildings?: boolean; decks?: boolean; doors?: boolean; bare?: boolean } = {}) {
-    const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), { trees = true, furniture = true, cars = true, buildings = false, decks = false, doors = false, bare = false } = o;
-    this.clearings.push({ ring, box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], what: (trees ? 1 : 0) | (furniture ? 2 : 0) | (cars ? 4 : 0) | (buildings ? 8 : 0) | (decks ? 16 : 0) | (doors ? 32 : 0) | (bare ? 64 : 0) });
+   *  middle is inside of its windows, cornice, bay and door, for modules that put a front of their own on it. `rails` hides the
+   *  railings of bridges, which still hold people: the module draws others. `raised` takes painted lines and slivers of sidewalk and
+   *  lawn out of a road the module paves, above that many metres; with `beside` only what is drawn of slivers, where the module has a sidewalk.
+   *  `earth` turns bare earth into lawn, where the map still has a building site.
+   *  `posts` leaves out the posts under a canopy. `swept` keeps the blanket of snow off a convex ring, `plants` yards and small plants off any. */
+  clearing(ring: [number, number][], o: { trees?: boolean; furniture?: boolean; cars?: boolean; buildings?: boolean; decks?: boolean; doors?: boolean; bare?: boolean; rails?: boolean; raised?: number; beside?: boolean; earth?: boolean; posts?: boolean; swept?: boolean; plants?: boolean } = {}) {
+    const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), { trees = true, furniture = true, cars = true, buildings = false, decks = false, doors = false, bare = false, rails = false, raised, beside = false, earth = false, posts = false, swept = false, plants = false } = o;
+    this.clearings.push({ ring, box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], what: (trees ? 1 : 0) | (furniture ? 2 : 0) | (cars ? 4 : 0) | (buildings ? 8 : 0) | (decks ? 16 : 0) | (doors ? 32 : 0) | (bare ? 64 : 0) | (rails ? 128 : 0) | (raised === undefined ? 0 : beside ? 512 : 256) | (earth ? 1024 : 0) | (posts ? 2048 : 0) | (swept ? 8192 : 0) | (plants ? PEN : 0), y: raised });
   }
+  /** Whether a module paves the road at a point itself, on a ring of `raised` clearing. */
+  paved(x: number, z: number) { return this.clearings.some((c) => c.what & 256 && inRing(new Float32Array(c.ring.flat()), x, z)); }
   private cuts: number[][] = [];
   /** Lower the mapped building that stands on a spot to `top` metres above the lake, or leave it out when `top` is 0.
    *  For wrong heights and for buildings that are gone. Call it while the module registers. */
@@ -273,6 +319,16 @@ export class World {
   enclose(ring: [number, number][], out: [number, number, number]) { const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]); this.pens.push({ ring: new Float32Array(ring.flat()), box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], out }); }
   /** Where people are let out of the enclosure around a point, or null when it is in none. */
   enclosed(x: number, z: number) { return this.pens.find(({ ring, box: b }) => x > b[0] && x < b[1] && z > b[2] && z < b[3] && inRing(ring, x, z))?.out ?? null; }
+  /** Lower the plain boxes of the far view inside a ring of world [x, z] corners to `top` metres above the lake: for a building whose
+   *  spire or dome a module draws for the distance, too. Call it while the module registers. */
+  lowerFar(ring: [number, number][], top: number, from = top) {
+    const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), R = new Float32Array(ring.flat()), [x0, x1, z0, z1] = [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)];
+    for (const { g, x, z } of this.fars) {
+      const w = (this.man.far * this.man.chunk) / 2 + 100; if (x1 < x - w || x0 > x + w || z1 < z - w || z0 > z + w) continue;
+      const q = g.getAttribute('position') as THREE.BufferAttribute, p = q.array;
+      for (let i = 0; i < p.length; i += 3) if (p[i + 1] > from && p[i] > x0 - x && p[i] < x1 - x && p[i + 2] > z0 - z && p[i + 2] < z1 - z && inRing(R, p[i] + x, p[i + 2] + z)) { p[i + 1] = top; q.needsUpdate = true; }
+    }
+  }
   /** No wooden back porch on the mapped house that stands on a spot. */
   noPorch(x: number, z: number) { this.cuts.push([x, z, -1]); }
 
@@ -285,18 +341,42 @@ export class World {
    *  steel, then optionally how far to move it in x and z. Rails higher than `under` stay as they are. The ground is cut back beside rails that lie on it. */
   regrade(path: number[][], under: number) { this.grades.push({ path, under }); }
 
+  private caps: { box: [number, number, number, number]; top: (x: number, z: number) => number }[] = [];
+  /** Cut the ground down to `top(x, z)` metres wherever it is higher inside a box of world x0, z0, x1, z1, before streets, trees, cars and lamps
+   *  are put on it. The survey knows a height every two metres, which turns upright walls into slopes and bridges into hills. Call it while the module registers. */
+  lower(box: [number, number, number, number], top: (x: number, z: number) => number) { this.caps.push({ box, top }); }
+  private levels: { ring: [number, number][]; line: [number, number, number, number]; y: [number, number][] }[] = [];
+  /** Straighten the mapped bridge deck inside a ring: its height follows a profile, given as [metres, height] along a line from
+   *  (x0, z0) to (x1, z1). Where the survey took a truss or an arch for the road. Call it while the module registers. */
+  level(ring: [number, number][], line: [number, number, number, number], y: [number, number][]) { this.levels.push({ ring, line, y }); }
+  private rafts: { line: number[]; r: number; y: number; path: number }[] = [];
+  /** Put a mapped dock at a height over the lake: everything of class PIER within `r` metres of a line (ax, az, bx, bz). Call it while the module registers. */
+  float(line: [number, number, number, number], r: number, y: number) { this.rafts.push({ line, r, y, path: 0 }); }
+  /** The mapped ground along a line lies level at a height, `r` metres to both sides, and blends into what is around: the end of a path at a harbor wall. */
+  abut(line: [number, number, number, number], r: number, y: number) { this.rafts.push({ line, r, y, path: 1 }); }
+
+  /** Those of the block with this corner, in its own metres. */
+  private afloat(x0: number, z0: number) { const s = this.man.chunk; return this.rafts.filter(({ line: l, r }) => Math.max(l[0], l[2]) + r + 3 > x0 && Math.min(l[0], l[2]) - r - 3 < x0 + s && Math.max(l[1], l[3]) + r + 3 > z0 && Math.min(l[1], l[3]) - r - 3 < z0 + s).map(({ line: l, r, y, path }) => [l[0] - x0, l[1] - z0, l[2] - x0, l[3] - z0, r, y, path]); }
+
   private request(i: number, j: number) {
     const k = this.key(i, j);
     this.loading.add(k);
     this.again.delete(k);
     const s = this.man.chunk, x0 = this.man.x0 + i * s, z0 = this.man.z0 + j * s;
-    const clear = this.clearings.filter((c) => c.box[0] < x0 + s && c.box[1] > x0 && c.box[2] < z0 + s && c.box[3] > z0).map((c) => ({ what: c.what, ring: new Float32Array(c.ring.flatMap(([x, z]) => [x - x0, z - z0])) }));
-    for (const p of this.pens) if (p.box[0] < x0 + s && p.box[1] > x0 && p.box[2] < z0 + s && p.box[3] > z0) clear.push({ what: PEN, ring: p.ring.map((v, i) => v - (i % 2 ? z0 : x0)) }); // pens have a ground of their own
+    const clear = this.clearings.filter((c) => c.box[0] < x0 + s && c.box[1] > x0 && c.box[2] < z0 + s && c.box[3] > z0).map((c) => ({ what: c.what, y: c.y, ring: new Float32Array(c.ring.flatMap(([x, z]) => [x - x0, z - z0])) }));
+    for (const p of this.pens) if (p.box[0] < x0 + s && p.box[1] > x0 && p.box[2] < z0 + s && p.box[3] > z0) clear.push({ what: PEN, y: undefined, ring: p.ring.map((v, i) => v - (i % 2 ? z0 : x0)) }); // pens have a ground of their own
     const cut = this.cuts.filter((c) => c[0] > x0 - 90 && c[0] < x0 + s + 90 && c[1] > z0 - 90 && c[1] < z0 + s + 90).map((c) => [c[0] - x0, c[1] - z0, c[2]]);
     const grade = this.grades.map((g) => ({ under: g.under, path: g.path.filter((q) => q[0] > x0 - 5 && q[0] < x0 + s + 5 && q[1] > z0 - 5 && q[1] < z0 + s + 5).map((q) => [q[0] - x0, q[1] - z0, ...q.slice(2)]) })).filter((g) => g.path.length);
+    const float = this.afloat(x0, z0);
     const face = this.faces.filter((c) => c[0] > x0 - 2 && c[0] < x0 + s + 2 && c[1] > z0 - 2 && c[1] < z0 + s + 2).map((c) => [c[0] - x0, c[1] - z0, c[2]]);
     const land = LANDINGS.filter(([x, z]) => x > x0 && x < x0 + s && z > z0 && z < z0 + s).map(([x, z, ...e]) => [x - x0, z - z0, ...e]);
-    this.pool.run<NearResult>({ type: 'near', url: this.abs(`c/${i}_${j}.bin`), size: s, clear, cut, grade, face, land })
+    let cap: Int16Array | undefined;
+    for (const { box: b, top } of this.caps) if (b[0] < x0 + s && b[2] > x0 && b[1] < z0 + s && b[3] > z0) {
+      cap ??= new Int16Array(129 * 129).fill(32767);
+      for (let v = Math.max(0, Math.ceil((b[1] - z0) / 2)); v <= Math.min(128, (b[3] - z0) / 2); v++) for (let u = Math.max(0, Math.ceil((b[0] - x0) / 2)); u <= Math.min(128, (b[2] - x0) / 2); u++) cap[v * 129 + u] = Math.min(cap[v * 129 + u], top(x0 + u * 2, z0 + v * 2) * 100);
+    }
+    const level = this.levels.filter((c) => c.ring.some(([x, z]) => x > x0 - 90 && x < x0 + s + 90 && z > z0 - 90 && z < z0 + s + 90)).map((c) => ({ y: c.y, line: c.line.map((v, n) => v - (n % 2 ? z0 : x0)), ring: new Float32Array(c.ring.flatMap(([x, z]) => [x - x0, z - z0])) }));
+    this.pool.run<NearResult>({ type: 'near', url: this.abs(`c/${i}_${j}.bin`), size: s, clear, cut, grade, level, cap, face, land, float })
       .then((r) => this.ready.push({ k, r }))
       .catch((e) => {
         this.loading.delete(k);
@@ -352,12 +432,12 @@ export class World {
     }
     const props = r.props.idx.length ? own(geometry(r.props), this.mat.prop, true) : null;
     this.green.add(k, r, x0, z0, group);
-    r.cars.sets.forEach((t, q) => this.cars[q].add(k, t, x0, z0));
+    this.cars.add(k, r.cars.set, x0, z0);
     this.root.add(group);
 
     const solids: Solids = { prisms: makePrisms(r.keep, x0 + s / 2, z0 + s / 2), segs: [], posts: [] };
     const B = r.cars.box;
-    for (let q = 0; q < B.length; q += 5) solids.prisms.push(carPrism(x0 + B[q], z0 + B[q + 1], B[q + 2], B[q + 3], B[q + 4]));
+    for (let q = 0; q < B.length; q += 5) solids.prisms.push(...carPrisms(x0 + B[q], z0 + B[q + 1], B[q + 2], B[q + 3], B[q + 4]));
     for (let q = 0; q < r.steps.length; q += 6) solids.prisms.push(...stoop(x0 + r.steps[q], z0 + r.steps[q + 1], r.steps[q + 2], r.steps[q + 3], r.steps[q + 4], r.steps[q + 5]));
     for (let q = 0; q < r.posts.length; q += 5) solids.posts.push({ x: x0 + r.posts[q], z: z0 + r.posts[q + 1], r: r.posts[q + 2], y0: r.posts[q + 3], y1: r.posts[q + 4] } as Post);
     if (r.decks) for (let q = 0, g = r.decks.segs; q < g.length; q += 6) {
@@ -366,10 +446,11 @@ export class World {
     }
     for (let q = 0, g = r.yards.segs; q < g.length; q += 6) { const ax = x0 + g[q], az = z0 + g[q + 1], bx = x0 + g[q + 2], bz = z0 + g[q + 3]; solids.segs.push({ ax, az, bx, bz, y0: g[q + 4], y1: g[q + 5], minX: Math.min(ax, bx), maxX: Math.max(ax, bx), minZ: Math.min(az, bz), maxZ: Math.max(az, bz) } as Seg); }
     this.collision.add(solids);
+    const float = this.afloat(x0, z0);
     const c: Chunk = {
       i, j, x0, z0, group, solids, props, trees: r.trees.m, raw: r.keep, buildings: r.keep.bstyle?.length ?? 0,
       cls: (r.keep.cls as Uint8Array) ?? null, pl: (r.keep.pl as Int16Array) ?? null,
-      H: new HeightGrid(r.keep.hgt as Int16Array), decks: r.decks && new DeckGrid(r.decks, x0, z0),
+      doors: r.doors, H: new HeightGrid(r.keep.hgt as Int16Array), level: float.length ? docked(float) : null, decks: r.decks && new DeckGrid(r.decks, x0, z0),
     };
     this.chunks.set(k, c);
     this.setMask(k, 255);
@@ -384,7 +465,7 @@ export class World {
     this.root.remove(c.group);
     c.group.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
     this.green.remove(k);
-    for (const s of this.cars) s.remove(k);
+    this.cars.remove(k);
     this.collision.remove(c.solids);
     this.chunks.delete(k);
     this.setMask(k, 0);
@@ -484,15 +565,34 @@ export class World {
     if (U.uAux.value) U.uAux.value.needsUpdate = true;
   }
 
+  /** How far away along (dx, dz) the edge of a bank or a dock is drawn, from `back` metres behind the point to `far` before it, or null. The raster one walks on follows that
+   *  line only by half a metre, so whatever is seen at the edge, such as hands or a ladder, has to ask here. */
+  brink(x: number, z: number, dx: number, dz: number, back = 0.6, far = 1): number | null {
+    const c = this.chunkAt(x, z), b = c?.raw.banks;
+    if (!c || !b) return null;
+    const px = x - c.x0, pz = z - c.z0; let best: number | null = null;
+    for (let o = 0; o < b.length; o += 4) {
+      const ax = b[o] - px, az = b[o + 1] - pz, bx = b[o + 2] - px, bz = b[o + 3] - pz, u = ax * dz - az * dx, v = bx * dz - bz * dx;
+      if (u * v > 0 || u === v) continue;
+      const k = u / (u - v), s = (ax + (bx - ax) * k) * dx + (az + (bz - az) * k) * dz;
+      if (s > -back && s < far && (best === null || Math.abs(s) < Math.abs(best))) best = s;
+    }
+    return best;
+  }
+
   /** Bare ground or water surface at a point, ignoring buildings and decks. */
   surface(x: number, z: number): Surface {
     const c = this.chunkAt(x, z), cls = this.classAt(x, z);
     if (isWater(cls)) return { y: this.waterLevel(x, z, cls), cls, water: true, loaded: !!c };
-    return { y: (c ? c.H.at(x - c.x0, z - c.z0) : this.roughHeight(x, z)) + RAISE[cls], cls, water: false, loaded: !!c };
+    const y = (c ? c.H.at(x - c.x0, z - c.z0) : this.roughHeight(x, z)) + RAISE[cls];
+    return { y: c?.level ? c.level(x - c.x0, z - c.z0, cls, y) : y, cls, water: false, loaded: !!c };
   }
 
   /** How high the snow lies on soft ground at a spot, as it is drawn close by. People sink into it, birds stand on it. */
-  snow(x: number, z: number) { return this.green.depth(x, z, this.classAt(x, z)); }
+  snow(x: number, z: number) {
+    const d = this.green.depth(x, z, this.classAt(x, z));
+    return d && this.clearings.some((c) => c.what & 8192 && x > c.box[0] && x < c.box[1] && z > c.box[2] && z < c.box[3] && inRing((c.flat ??= new Float32Array(c.ring.flat())), x, z)) ? 0 : d;
+  }
 
   waterLevel(x: number, z: number, cls: number) {
     if (cls !== C.POND) return 0;
@@ -502,8 +602,8 @@ export class World {
     return c.pl[v * 32 + u] * 0.01;
   }
 
-  /** Depth to the bed. Beaches shelve; everything else drops off. */
-  depth(x: number, z: number, cls: number) { return cls === C.LAKE ? Math.min(3.4, 0.12 + this.shore(x, z) * 0.085) : cls === C.POND ? 1.3 : 2.6; }
+  /** Depth to the bed. Beaches shelve, grassy banks drop off fast; walls, docks and rocks stand in deep water. */
+  depth(x: number, z: number, cls: number) { return cls === C.LAKE ? Math.min(3.4, 0.12 + this.auxAt(x, z, 3) * 0.02125) : cls === C.POND ? 1.3 : 2.6; }
 
   /** Every deck over a point. Tracks reach a little way into the next chunk, so near a border the neighbours are asked too. */
   private decks(x: number, z: number, take: (y: number, th: number, cls: number) => void) {
@@ -621,12 +721,14 @@ function byteTexture(a: Uint8Array, w: number, h: number) {
   return t;
 }
 
-/** Box around a parked car: low bonnet and boot are ignored. */
-function carPrism(x: number, z: number, a: number, y: number, type: number): Prism {
-  const c = Math.cos(a), s = Math.sin(a), l = [2.3, 2.32, 2.5][type], w = [0.91, 0.91, 0.97][type], r = new Float32Array(8);
-  [[l, w], [l, -w], [-l, -w], [-l, w]].forEach(([p, q], i) => { r[i * 2] = x + p * c + q * s; r[i * 2 + 1] = z - p * s + q * c; });
-  const ex = Math.abs(l * c) + Math.abs(w * s), ez = Math.abs(l * s) + Math.abs(w * c);
-  return { minX: x - ex, maxX: x + ex, minZ: z - ez, maxZ: z + ez, z0: y - 0.3, z1: y + [1.43, 1.72, 2.05][type], rings: [r], style: -1 };
+/** A parked car as it is drawn (render/bodies.ts): its body up to the windows, and the cabin on top of it. One can stand on either. */
+function carPrisms(x: number, z: number, a: number, y: number, type: number): Prism[] {
+  const c = Math.cos(a), s = Math.sin(a), { x: X, belt, roof, half } = CABINS[type], l = CARS[type][0] / 2, box = (x0: number, x1: number, w: number, z0: number, z1: number): Prism => {
+    const r = new Float32Array(8);
+    [[x1, w], [x1, -w], [x0, -w], [x0, w]].forEach(([p, q], i) => { r[i * 2] = x + p * c + q * s; r[i * 2 + 1] = z - p * s + q * c; });
+    return { minX: Math.min(r[0], r[2], r[4], r[6]), maxX: Math.max(r[0], r[2], r[4], r[6]), minZ: Math.min(r[1], r[3], r[5], r[7]), maxZ: Math.max(r[1], r[3], r[5], r[7]), z0, z1, rings: [r], style: -1 };
+  };
+  return [box(-l, l, half, y - 0.3, y + belt), box((X[0] + X[1]) / 2, (X[2] + X[3]) / 2, half - 0.1, y + belt, y + roof)];
 }
 
 function makePrisms(a: Record<string, Arr>, cx: number, cz: number): Prism[] {

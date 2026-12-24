@@ -1,6 +1,5 @@
 # Builder "sealions": Party of seventeen
 
-**Owner's wish, in our words:** more fun things to do, spread across the map, like the treasure hunt but easier.
 
 Seventeen sea lions got out. One is in each neighborhood of the map, where it should not be, and each can bark exactly one note. Start after `.v2/briefs/w3-kit.md` and `animals` (the zoo).
 Read `.v2/README.md`, `docs/building.md`, `.v2/briefs/w3-kit.md`, `src/landmarks/zoo/{seapool,kinds,life}.ts` in their newest version, `src/landmarks/zoo.ts` (Inez), `src/landmarks/neighbors.ts` (how one places a small thing), `src/landmarks/trains/station.ts`, `src/landmarks/musicbox/hall.ts` (seats).

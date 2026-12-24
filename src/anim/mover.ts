@@ -191,6 +191,8 @@ export class Mover {
   stop(fade?: number) { const a = this.act; if (a && !a.out) { a.out = true; if (fade !== undefined) a.o = { ...a.o, out: fade }; } }
   /** Is a move being played? */
   get playing(): Motion | null { return this.act && !this.act.own ? this.act.m : null; }
+  /** And how many seconds of it have gone by. */
+  get played() { return this.act && !this.act.own ? this.act.t : 0; }
 
   // ---- frames ----
   // The body is worked out in a frame at the figure's place that faces `face`: x ahead, z to the right.
@@ -307,7 +309,7 @@ export class Mover {
       for (let e = 0; e < FOOT; e++) n[e] = f[i * FOOT + e];
       const low = n[1] + g.y - this.ground(this.wx(n[0], n[2]), this.wz(n[0], n[2]));
       F.down = false; F.torn = false; F.known = 0; F.calm = -1; F.since = 1; F.T = 0; F.from = 0; F.tilt = 0;
-      if (this.mode === 'stand' && low < 0.045 && abs(n[3]) < 0.5) { const r = n[3], t = n[8]; this.nail(F, n[0], n[2], this.turnOf(F)); n[3] = r; n[8] = t; }
+      if (this.mode === 'stand' && low < 0.045 && abs(n[3]) < 0.5) { const r = n[3], t = n[8]; this.nail(F, n[0], n[2], this.turnOf(F)); n[3] = r; n[8] = t; } else if (this.mode === 'stand' && hypot(g.vx, g.vz) > 0.34) this.stepTo(F, 0.22); // taken over in the middle of a stride: the foot in the air goes on from where it is
       const J = i * 3, o = (i ? B.thighL : B.thighR) * 3; for (let e = 0; e < 3; e++) this.joint[J + e] = b.p[o + e];
     }
   }
@@ -565,7 +567,7 @@ export class Mover {
     // Which way it goes, seen from where it faces. Backwards is forwards in reverse.
     if (v > 0.15) {
       const a = atan2(-s, f), turning = this.om * a > 0 && abs(this.om) > 1.2, back = this.back ? abs(a) > 1.45 && !turning : abs(a) > 1.95 && !turning, want = clamp(back ? wrap(a - PI) : a, -1.25, 1.25);
-      if (back !== this.back) { this.back = back; for (let i = 0; i < 2; i++) { const F = this.feet[i]; if (!F.down) this.release(F, i as 0 | 1); } this.keep(0, 14); }
+      if (back !== this.back) { this.back = back; if (this.mix.a) for (let i = 0; i < 2; i++) { const F = this.feet[i]; if (!F.down) this.release(F, i as 0 | 1); } this.keep(0, 14); } // without a gait yet: just appeared, there is nothing to let go of
       this.dirV += ((want - this.dir) * 260 - this.dirV * 30) * dt; this.dir += this.dirV * dt;
       if (abs(this.dir) < 0.004 && abs(want) < 0.004) this.dir = this.dirV = 0;
     }

@@ -60,20 +60,20 @@ const { open, suite } = require('./lib.cjs');
   t.ok(floors.up[1] > 8.5 && floors.grant[1] > 8.5 && floors.grant[0] < 1597.5, `up from the lawn to Grant's terrace, and its parapet holds (y ${floors.up[1].toFixed(1)}, then ${floors.grant[1].toFixed(1)} at x ${floors.grant[0].toFixed(1)})`);
   t.ok(floors.pavilion > 0.05 && floors.pavilion < 1.2, `the Chess Pavilion has a floor (${floors.pavilion.toFixed(2)} m up)`);
 
-  // The bridges of The 606 rest on walls, with headroom up to them, and the road between them stays open.
+  // The bridges of The 606 end at walls that hold, columns stand no nearer than the curbs, there is headroom, and the road between them stays open.
   const trail = await p.evaluate(async () => {
-    const bad = [], W = sim.world;
-    for (const [x, z, west, east] of [[-3096, 675, 9, 15], [-2488, 637.5, 5, 5], [-2285, 652, 5, 0], [-2184.5, 652, 5, 6], [-1881, 646, 5, 6], [-1577, 637.5, 4, 5]]) {
+    const bad = [], W = sim.world, { CROSSINGS } = await import('/src/landmarks/exteriors/bloomingdale/line.ts');
+    for (const [x, z] of [[-3096, 675], [-2488, 637.5], [-2285, 652], [-2184.5, 652], [-1881, 646], [-1577, 637.5]]) {
       await go(x, z + 24, x, z); hold(['KeyW', 'ShiftLeft'], 5.5); if (at()[2] > z - 12) bad.push(`${x}: no way through (z ${at()[2].toFixed(0)})`);
-      const y = W.surface(x, z).y;
-      for (const [d, least] of [[-1, west], [1, east]]) if (least) { let u = 0, room = 99; for (; u < 25 && !W.collision.blocked(x + d * u, z, y + 1, y + 1.6); u += 0.2) room = Math.min(room, W.ceiling(x + d * u, z, y + 1.2) - W.surface(x + d * u, z).y); if (u < least || u > least + 6 || room < 2.5) bad.push(`${x} ${d < 0 ? 'west' : 'east'}: wall at ${u.toFixed(1)} m, ${room.toFixed(1)} m of headroom`); }
+      const y = W.surface(x, z).y, c = CROSSINGS.find((q) => x > q.a[0] && x < q.b[0]);
+      for (const [d, curb, wall] of [[-1, x - c.curb[0], x - c.a[0]], [1, c.curb[1] - x, c.b[0] - x]]) { let u = 0, room = 99; for (; u < 25 && !W.collision.resolve(x + d * u, z, y + 1, y + 1.6, 0.1, 0).hx; u += 0.1) room = Math.min(room, W.ceiling(x + d * u, z, y + 1.2) - W.surface(x + d * u, z).y); if (u < curb - 0.8 || u > wall + 0.3 || room < 2.5) bad.push(`${x} ${d < 0 ? 'west' : 'east'}: wall at ${u.toFixed(1)} m instead of ${wall.toFixed(1)}, ${room.toFixed(1)} m of headroom`); }
     }
     return bad;
   });
   t.ok(!trail.length, `six bridges of The 606 rest on walls and have a road between them ${trail.join(', ')}`);
 
-  // Run at the front of each replaced building for a few seconds. `dot` is how far it got towards the wall.
-  const FRONTS = [['St. Michael', 762.5, 796, 762.5, 802.3], ['Moody Church', 1404, 911, 1412.4, 911], ['St. Alphonsus', -1146, -1763, -1155, -1763], ['St. Stanislaus', -1046, 1560, -1038, 1560], ['Holy Trinity', -1045, 1962.8, -1057.4, 1962.8], ['Orthodox cathedral', -2664, 1996.6, -2654, 1996.6], ['St. Mary', -1785, 472.3, -1801.6, 472.3], ['Archbishop', 1769, 1011, 1777.9, 1011], ['Charnley', 1848, 1371, 1860.2, 1371], ['Salt Shed stack', -806, 1476.5, -799.2, 1476.5], ['Hideout', -1034.4, 700.2, -1038.7, 692.3], ['Terra Cotta Row', -509.6, -1710, -509.6, -1718.4]];
+  // Run at the front of each replaced building for a few seconds, through an open porch up to its doors. `dot` is how far it got towards the wall.
+  const FRONTS = [['St. Michael', 762.5, 796, 762.5, 802.3], ['Moody Church', 1404, 911, 1412.4, 911], ['St. Alphonsus', -1146, -1763, -1155, -1763], ['St. Stanislaus', -1046, 1560, -1038, 1560], ['Holy Trinity', -1045, 1962.8, -1058.65, 1962.8], ['Orthodox cathedral', -2664, 1996.6, -2653, 1996.6], ['St. Mary', -1785, 472.3, -1803.7, 472.3], ['Chopin Theatre', -1395, 1855, -1395.1, 1864.8], ['The Robey', -2337.5, 1056, -2337.5, 1046.45], ['Flat Iron', -2252, 1056, -2252, 1064.9], ['Archbishop', 1769, 1011, 1777.9, 1011], ['Charnley', 1848, 1371, 1860.2, 1371], ['Salt Shed', -789.9, 1558.5, -779.6, 1557.1], ['Hideout', -1034.4, 700.2, -1038.7, 692.3], ['Terra Cotta Row', -509.6, -1710, -509.6, -1718.4]];
   const held = await p.evaluate(async (F) => {
     const r = [];
     for (const [n, x, z, tx, tz] of F) {
@@ -87,7 +87,7 @@ const { open, suite } = require('./lib.cjs');
 
   // Land on roofs.
   const roofs = await p.evaluate(async () => {
-    const r = {}; for (const [n, x, z] of [['stmichael', 763.2, 850], ['alphonsus', -1185, -1763], ['moody', 1440, 919], ['hideout', -1046, 679]]) { await go(x, z + 40, x, z); const g = sim.world.surface(x, z).y; r[n] = [+(sim.world.floor(x, z, 1e4).y - g).toFixed(1), +(sim.world.floor(x + 4, z + 4, 1e4).y - g).toFixed(1)]; } return r;
+    const r = {}; for (const [n, x, z] of [['stmichael', 763.2, 850], ['alphonsus', -1185, -1763], ['moody', 1440, 919], ['hideout', -1041, 688.2]]) { await go(x, z + 40, x, z); const g = sim.world.surface(x, z).y; r[n] = [+(sim.world.floor(x, z, 1e4).y - g).toFixed(1), +(sim.world.floor(x + 4, z + 4, 1e4).y - g).toFixed(1)]; } return r;
   });
   t.ok(roofs.stmichael[0] > 28 && roofs.stmichael[1] < roofs.stmichael[0] - 1 && roofs.alphonsus[0] > 26 && roofs.moody[0] > 24 && roofs.hideout[0] > 8, `roofs carry at their slope: ${JSON.stringify(roofs)}`);
 
@@ -133,11 +133,11 @@ const { open, suite } = require('./lib.cjs');
 
   // In winter the harbors are empty and the fountains are off.
   const winter = await p.evaluate(async () => {
-    const n = async () => { await go(1000, -2560, 1000, -2700); sim.advance(2); const s = sim.game.sites.live.get('ext:belmontharbor'); let c = 0; s?.root.traverse((o) => { if (o.isInstancedMesh) c += o.count; }); return [!!s, c]; };
+    const n = async () => { await go(1000, -2560, 1000, -2700); sim.advance(2); const s = sim.game.sites.live.get('ext:belmontharbor'); let c = 0, dock = 0; s?.root.traverse((o) => { if (o.name === 'boats') c += o.count; else if (o.isInstancedMesh) dock += o.count; }); return [!!s, c, dock]; };
     const summer = await n(); const live = () => sim.game.sites.live.get('ext:belmontharbor'), was = live(); sim.game.settings.season = 'winter'; sim.game.applySettings(); sim.advance(0.5); sim.draw(); sim.advance(0.5); const swept = !!live() && live() !== was;
     const cold = await n(); await go(1708.6, 871.9, 1707.55, 870.94); return { summer, cold, swept, prompt: label() };
   });
-  t.ok(winter.summer[1] > 40 && winter.swept && winter.cold[0] && winter.cold[1] === 0 && winter.prompt === '', `boats: ${winter.summer[1]} in summer, ${winter.cold[1]} in winter, and no drink from a dry fountain`);
+  t.ok(winter.summer[1] > 40 && winter.swept && winter.cold[0] && winter.cold[1] === 0 && winter.cold[2] > 100 && winter.cold[2] === winter.summer[2] && winter.prompt === '', `boats: ${winter.summer[1]} in summer, ${winter.cold[1]} in winter, when ${winter.cold[2]} cleats and ladders stay on the docks, and no drink from a dry fountain`);
   t.end(errs);
   await b.close();
 })();

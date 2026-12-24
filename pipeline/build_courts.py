@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import classes as K
 import numpy as np
 import shapely
-from common import CHUNK, CX0, CY1, NCX, NCY, OUT, WORK, Grid, content_polygon, log, play_polygon
+from common import CHUNK, CX0, CY1, NCX, NCY, OUT, WORK, Grid, content_polygon, inner_polygon, log, play_polygon
 from scipy import ndimage as ndi
 
 FULL, HALF, TENNIS, PICKLE = range(4)
@@ -37,7 +37,7 @@ BLOCKED = {"w1144169452", "w1144169453"}
 osm = pickle.loads((WORK / "osm.pkl").read_bytes())
 B = pickle.loads((WORK / "buildings2.pkl").read_bytes())
 btree = shapely.STRtree([b["poly"] for b in B])
-region, play = content_polygon(), play_polygon()
+region, play, inner = content_polygon(), play_polygon(), inner_polygon()
 x0, y1, res = np.load(WORK / "dem_meta.npy")
 D = np.load(WORK / "dem.npy", mmap_mode="r")
 dem = Grid(D, x0, y1, res)
@@ -122,6 +122,8 @@ for wid, (g, t) in areas.items():
     c, u, lu, lv = rect(g)
     v, sp, hoops = turn(u), t["sport"], int(t.get("hoops", 0) or 0)
     f = (PRIVATE if t.get("access") == "private" else 0) | (ASPHALT if t.get("surface") in ("asphalt", "concrete", "paved") else 0)
+    if lv < 5:  # a hoop on a driveway, not a court
+        continue
     if "basketball" in sp:
         f |= CHAIN if t.get("surface") in ("asphalt", "concrete", "paved") and not f & PRIVATE else 0
         if hoops == 1 or (lu < 16.5 and hoops != 2):  # half court; a side of about 15 m is its baseline
@@ -239,7 +241,7 @@ def root(i):
 for a, b in adj.T:
     if (C[a]["y"] is None) == (C[b]["y"] is None):
         label[root(a)] = root(b)
-ids = sorted({root(i) for i in range(len(C))}, key=lambda k: (round(float(C[k]["c"][0]) / 500), float(C[k]["c"][1])))
+ids = sorted({root(i) for i in range(len(C))}, key=lambda k: (not inner.contains(shapely.Point(C[k]["c"])), round(float(C[k]["c"][0]) / 500), float(C[k]["c"][1])))
 G = {k: n for n, k in enumerate(ids)}
 
 # Ground under the paving, evened out over a few metres.

@@ -164,7 +164,10 @@ export function plan(openings: Opening[]) {
     if (own(o, text)) { prev = o.plan!.front ?? ''; return; }
     if (o.name === 'Rush St') { o.plan = { name: 'velvet', text, front: null, build: velvet }; prev = ''; return; }
     if (h >= 7.5) { wide(o, text, next); prev = o.plan!.front!; return; }
-    let k = n++ % STREETS.length; for (let t = 0; t < STREETS.length && STREETS[k].h > h; t++) k = (k + 4) % STREETS.length;
+    let k = n++ % STREETS.length;
+    // The next one in turn that fits, and that nobody has seen on the last blocks: how many streets there are between two of a kind changes with the map.
+    const seen = (D: Side) => all.some((q) => q.plan?.name === D.name && Math.hypot(q.x - o.x, q.z - o.z) < 850);
+    for (const far of [true, false]) { let t = 0, e = k; while (t < STREETS.length && (STREETS[e].h > h || (far && seen(STREETS[e])))) { t++; e = (e + 4) % STREETS.length; } if (t < STREETS.length) { k = e; break; } }
     const D = STREETS[k], u = used.get(D.name) ?? 0; used.set(D.name, u + 1);
     const f = other(D.fronts, u, next); prev = f; plain(o, text, D, f);
   });

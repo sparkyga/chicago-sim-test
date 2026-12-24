@@ -1,3 +1,4 @@
+import { PICTURE, STANDS } from '../../anim/company';
 import * as THREE from 'three';
 import { audio } from '../../core/audio';
 import { DISPLAY, M, paint, panel, solid } from '../../game/art';
@@ -47,6 +48,8 @@ export class Crowd {
   private mood = 0; private calm: Person['mode'][] = []; private flashes = new Flashes(); private due = 0;
   /** What they look at: the heads follow it all the way, the bodies turn after it. */
   private eye = { x: SHOW.x, y: 30, z: SHOW.z }; private things = new THREE.Group(); private walls: Prism[] = [];
+  /** Those who are taking a picture. */
+  private snaps: { p: Person; t: number }[] = [];
   constructor(private g: Game) {
     let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, W = g.world, S = new Shape(), T = new Shape(), y = (x: number, z: number) => W.surface(x, z).y;
     /** A place on the sand: along the water's edge from the middle, and back from it. */
@@ -100,7 +103,8 @@ export class Crowd {
     this.flashes.update(dt);
     if (!this.people.root.visible) return;
     // Somebody always takes a picture, and everybody does when something happens.
-    if ((this.due -= dt * (0.7 + 22 * this.mood)) < 0) { this.due = 0.4 + Math.random(); const p = all[Math.floor(Math.random() * all.length)]; this.flashes.pop(p.x, p.y + (p.mode === 'crouch' ? 1.05 : 1.6), p.z); }
+    if ((this.due -= dt * (0.7 + 22 * this.mood)) < 0) { this.due = 0.4 + Math.random(); const p = all[Math.floor(Math.random() * all.length)]; this.flashes.pop(p.x, p.y + (p.mode === 'crouch' ? 1.05 : 1.6), p.z); if (p.mode === 'stand' && !p.over) { p.over = STANDS.picture(); p.prop = 'phone'; this.snaps.push({ p, t: PICTURE }); } }
+    for (let k = this.snaps.length - 1; k >= 0; k--) { const s = this.snaps[k]; if ((s.t -= dt) < 0 || s.p.mode !== 'stand') { s.p.over = null; s.p.prop = null; this.snaps.splice(k, 1); } }
     all.forEach((p, i) => {
       if (at) { p.look = this.eye; let d = Math.atan2(p.x - this.eye.x, p.z - this.eye.z) - p.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); p.yaw += d * Math.min(1, dt * 2.4); }
       const k = (i * 0.618) % 1; p.mode = this.mood > 0.12 + k * 0.7 ? (['cheer', 'clap', 'cheer', 'wave', 'clap'] as const)[i % 5] : this.calm[i];

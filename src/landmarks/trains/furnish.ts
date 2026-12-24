@@ -54,6 +54,7 @@ function bench(B: Kit, x: number, y: number, z: number, s: number) {
   for (const e of [-0.14, 0.14]) D.box(x, y + 0.43, z + e, 1.75, 0.045, 0.2, WOOD, 0);
   D.box(x, y + 0.74, z + s * 0.24, 1.75, 0.24, 0.04, WOOD, 0);
   for (const e of [-0.72, 0.72]) { D.box(x + e, y + 0.21, z, 0.06, 0.4, 0.42, IRON, 0, 'b'); D.box(x + e, y + 0.62, z + s * 0.27, 0.05, 0.46, 0.04, IRON, 0, 'b'); }
+  for (const e of [-0.42, 0.42]) B.seats.push([...B.world(x + e, y, z), B.yaw(0, -s)]);
   B.block([[x - 0.88, z - 0.25], [x + 0.88, z - 0.25], [x + 0.88, z + 0.25], [x - 0.88, z + 0.25]], y, y + 0.88);
 }
 
@@ -110,7 +111,7 @@ export class Warm {
     this.k = k; this.back = back; this.deep = deep;
     this.button = [x + 1.64, this.y + 1.2, back - k * Math.min(1, deep - 0.25)];
   }
-  private k: number; private back: number; private deep: number;
+  protected k: number; protected back: number; protected deep: number;
   /** Panels that glow, lit by `Heat`. */
   glow(S: Shape) { const [x0, x1, z0, z1] = this.box, z = (z0 + z1) / 2, y = this.y + 2.262; for (const e of [-0.85, 0.85]) S.box((x0 + x1) / 2 + e, y, z, 1.2, 0.05, 0.16, 0xffffff, 0, 't'); }
   build(B: Kit) {
@@ -141,20 +142,21 @@ export function fareGates(B: Kit, q: NonNullable<Plan['gates']>[number], G: numb
   for (const [a, b] of [[from, l0 - 0.16], [l1 + 0.16, to]]) if (b - a > 0.15) { const p = P(a, 0), r = P(b, 0); B.railing(p[0], G, p[1], r[0], G, r[1]); }
 }
 
-/** Card machine with a lit screen. */
-export function fareMachine(B: Kit, x: number, z: number, dx: number, dz: number, G: number, color: number) {
+/** Card machine with a lit screen, dark or in bare steel with blue and yellow plates. */
+export function fareMachine(B: Kit, x: number, z: number, dx: number, dz: number, G: number, color: number, steel = false) {
   const D = B.draw, w = 0.78, d = 0.5, sx = dx ? d : w, sz = dx ? w : d, f = (o: number, t: number): [number, number] => [x + dx * o + (dx ? 0 : t), z + dz * o + (dx ? t : 0)];
-  B.box(x, G + 0.92, z, sx, 1.84, sz, 0x59656a, 0, 'b');
+  B.box(x, G + 0.92, z, sx, 1.84, sz, steel ? 0xa5acad : 0x59656a, 0, 'b');
   const plate = (o: number, y: number, t: number, pw: number, h: number, c: number, m = 0) => { const [u, v] = f(d / 2 + o, t); D.box(u, y, v, dx ? 0.02 : pw, h, dx ? pw : 0.02, c, m); };
+  if (steel) { plate(0.01, G + 1.71, 0, w - 0.1, 0.13, 0xe4eccb, M.LIT); plate(0.006, G + 1.2, -0.12, 0.46, 0.8, 0x2f52a3); plate(0.006, G + 1.2, 0.25, 0.2, 0.8, 0x24407f); plate(0.012, G + 1.06, 0.25, 0.13, 0.2, 0xe2b93a); plate(0.012, G + 1.38, -0.12, 0.36, 0.26, 0x9fd6ee, M.LIT); plate(0.012, G + 1.42, 0.25, 0.12, 0.16, DARK); plate(0.012, G + 0.98, -0.12, 0.36, 0.1, 0xdfe3e4); plate(0.012, G + 0.56, 0, 0.44, 0.16, DARK); return; }
   plate(0.01, G + 1.68, 0, w - 0.04, 0.2, color); plate(0.012, G + 1.3, -0.12, 0.4, 0.3, 0x9fd6ee, M.LIT); plate(0.012, G + 1.28, 0.24, 0.16, 0.2, DARK); plate(0.012, G + 0.92, 0, 0.56, 0.12, 0xc9ced0); plate(0.012, G + 0.6, 0, 0.44, 0.16, DARK);
 }
 
-/** Booth of the station attendant: panels below, glass above. */
-export function booth(B: Kit, [x0, x1, z0, z1]: Box, G: number, color: number) {
-  const D = B.draw, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, w = x1 - x0, d = z1 - z0, h = 2.45;
-  D.box(cx, G + 0.5, cz, w, 1.0, d, 0x6f7f7d, 0, 'b'); D.box(cx, G + 1.02, cz, w + 0.1, 0.05, d + 0.1, STEEL); D.box(cx, G + 0.72, cz, w + 0.02, 0.12, d + 0.02, color, 0, 'tb');
-  D.box(cx, G + h + 0.07, cz, w + 0.3, 0.16, d + 0.3, 0x55625f); D.box(cx, G + h - 0.03, cz, w * 0.5, 0.05, 0.2, 0xfff4de, M.LIT, 't');
-  for (const [x, z] of [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]) D.beam([x, G, z], [x, G + h, z], 0.08, 0x55625f);
+/** Booth of the station attendant: panels below, glass above. `steel` is one in bare ribbed steel, without a band in the line's colour. */
+export function booth(B: Kit, [x0, x1, z0, z1]: Box, G: number, color: number, steel = false) {
+  const D = B.draw, [body, top, post] = steel ? [0xa7aeaf, 0x9aa1a2, 0x8b9394] : [0x6f7f7d, 0x55625f, 0x55625f], cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, w = x1 - x0, d = z1 - z0, h = 2.45;
+  D.box(cx, G + 0.5, cz, w, 1.0, d, body, steel ? M.CORRUGATED : 0, 'b'); D.box(cx, G + 1.02, cz, w + 0.1, 0.05, d + 0.1, STEEL); if (!steel) D.box(cx, G + 0.72, cz, w + 0.02, 0.12, d + 0.02, color, 0, 'tb');
+  D.box(cx, G + h + (steel ? 0.13 : 0.07), cz, w + (steel ? 0.12 : 0.3), steel ? 0.3 : 0.16, d + (steel ? 0.12 : 0.3), top, steel ? M.CORRUGATED : 0); D.box(cx, G + h - 0.03, cz, w * 0.5, 0.05, 0.2, 0xfff4de, M.LIT, 't');
+  for (const [x, z] of [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]) D.beam([x, G, z], [x, G + h, z], 0.08, post);
   for (const [a, b, c, e] of [[x0, z0, x1, z0], [x1, z0, x1, z1], [x1, z1, x0, z1], [x0, z1, x0, z0]]) B.pane(a, b, c, e, G + 1.04, G + h, false);
   D.box(cx - 0.2, G + 1.2, cz, 0.06, 0.34, 0.5, DARK); D.box(cx - 0.24, G + 1.21, cz, 0.01, 0.28, 0.44, 0x9fd6ee, M.LIT); // screen
   B.block([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], G, G + h);

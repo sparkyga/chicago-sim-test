@@ -26,13 +26,18 @@ STEP = 2.0  # spacing of the deck height lattice
 EXT = 7.0  # how far decks run onto the approaches
 
 
-def init():
+def rasters():
     ras = WORK / "ras"
     G.update(json.loads((ras / "grid.json").read_text()))
     for k in ("omax", "gsum", "gcnt"):
         G[k] = np.load(ras / f"{k}.npy", mmap_mode="r")
+
+
+def init():
+    rasters()
     x0, y1, res = np.load(WORK / "dem_meta.npy")
     G["dem"] = Grid(np.load(WORK / "dem.npy", mmap_mode="r"), x0, y1, res)
+    G["bank"] = Grid(np.load(WORK / "dem0.npy", mmap_mode="r"), x0, y1, res)  # before the streets were cut through
 
 
 def cells(x, y):
@@ -235,13 +240,46 @@ def group(job):
     return dict(id=gid, tri=c, z=z, k=tk, kerb=np.array(kerb).reshape(-1, 6), edge=E, drop=drop, kind=main, area=U.area, flat=flat, fpaint=fpaint)
 
 
+def slabs():
+    """The walls that hold the banks beside streets (grade_streets.py), each with a slab behind it at the height of the bank."""
+    q, out = pickle.loads((WORK / "banks.pkl").read_bytes()), []
+    keep, houses = q["keep"], q["houses"]
+    for n, b in enumerate(q["banks"]):
+        face, back, top, foot, end = (np.asarray(b[k], float) for k in ("face", "back", "top", "foot", "end"))
+        for i in range(len(face)):  # not over a trail that runs along the top, nor into a house
+            for f in (0.05,) if b["thin"][i] else (1, 0.8, 0.6, 0.45, 0.3, 0.12):
+                g = shapely.LineString([face[i], face[i] + (back[i] - face[i]) * f]).buffer(0.3)
+                if not keep.intersects(g) and not (houses is not None and houses.intersects(g)):
+                    break
+            back[i] = face[i] + (back[i] - face[i]) * f
+            end[i] = end[i] if f == 1 else top[i]
+        cls, tri, z = getattr(K, b["cls"]), [], []
+        for i in range(len(face) - 1):
+            for t in ((0, 1, 2), (0, 2, 3)):
+                P, h = [face[i], back[i], back[i + 1], face[i + 1]], [top[i], end[i], end[i + 1], top[i + 1]]
+                tri.append([P[k] for k in t])
+                z.append([h[k] for k in t])
+        E, kind, thick = [], [], []
+        for i in range(len(face) - 1):
+            E.append((*face[i + 1], top[i + 1], *face[i], top[i]))
+            kind.append(5)
+            thick.append(max(top[i] - foot[i], top[i + 1] - foot[i + 1]) + 0.4)
+        for i, (u, v) in ((0, (face, back)), (-1, (back, face))):
+            h = {id(face): top, id(back): end}
+            E.append((*u[i], h[id(u)][i], *v[i], h[id(v)][i]))
+            kind.append(6)
+            thick.append(top[i] - foot[i] + 0.4)
+        out.append(dict(id=200000 + n, tri=np.array(tri), z=np.array(z), k=np.full(len(tri), cls, np.uint8), kerb=np.zeros((0, 6)), edge=np.array(E), drop=np.zeros(len(E)), kind="bank", area=0.0,
+                        ekind=np.array(kind), ethick=np.array(thick)))
+    return out
+
+
 # -------------------------------------------------------------------- main --
 def main():
     t0 = time.time()
     init()
     osm = pickle.loads((WORK / "osm.pkl").read_bytes())
     roads = pickle.loads((WORK / "roads2.pkl").read_bytes())
-    lay = pickle.loads((WORK / "layers.pkl").read_bytes())
     region = content_polygon()
     shapely.prepare(region)
     # Which nodes touch ordinary ground ways: decks run on past those.
@@ -312,7 +350,7 @@ def main():
             groups[k][0].append({q: v for q, v in feats[i].items() if q != "line"})
         else:
             groups[k][1].append(allg[i])
-    dp = lay["deck_paint"]
+    dp = pickle.loads((WORK / "paint.pkl").read_bytes())["deck"]
     ptree = shapely.STRtree([p for _k, p in dp])
     jobs = []
     for n, (fs, ps) in enumerate(groups.values()):
@@ -337,7 +375,8 @@ def main():
             p = shapely.get_coordinates(shapely.line_interpolate_point(m, s))
             near = bt.query_nearest(shapely.points(p), all_matches=False)[1]
             el = np.array([L[k][1] for k in near])
-            dem = G["dem"].bilinear(p[:, 0], p[:, 1])
+            dem, bank = G["dem"].bilinear(p[:, 0], p[:, 1]), G["bank"].bilinear(p[:, 0], p[:, 1])
+            el |= bank - dem > 1.2  # a street passes below, whatever the map says
             ob, og = observations(p[:, 0], p[:, 1], 2.5)
             z = np.full(n, np.nan)
             for q in range(n):
@@ -382,6 +421,7 @@ def main():
                 fpaint += r.pop("fpaint")
                 if r:
                     D.append(r)
+    D += slabs()
     log("decks", len(D), "triangles", sum(len(d["tri"]) for d in D), "edges", sum(len(d["edge"]) for d in D), f"{time.time()-t0:.0f}s")
     log("left to the ground at the ends", len(flat), "pieces", round(sum(p.area for _k, p in flat)), "m2")
     kinds = defaultdict(int)

@@ -82,7 +82,11 @@ export class Kit extends Builder {
   steel = BEAM; bars = IRON; panels = false;
   /** Places where a stair meets a floor: no railing there. */
   readonly mouths: Box[] = [];
+  /** Places to sit on benches: x, y, z in the world and the way one faces. */
+  readonly seats: [number, number, number, number][] = [];
   private edges: [number[], number[]][] = [];
+  /** Another make of railing for level pieces. Gives false for those that stay as usual. */
+  plates: ((a: number[], b: number[], h: number) => boolean) | null = null;
 
   constructor(x: number, z: number, a: number) { super(x, 0, z, a); }
 
@@ -94,8 +98,8 @@ export class Kit extends Builder {
 
   /** Draw something that needs no shadow of its own: thin things, and tops, since only faces turned away from the light throw one. */
   fine(f: () => void) { if (this.inFine) { f(); return; } const a = this.draw.idx.n; this.inFine = true; f(); this.inFine = false; this.soft.push([a, this.draw.idx.n]); }
-  private inFine = false;
-  private soft: [number, number][] = [];
+  protected inFine = false;
+  protected soft: [number, number][] = [];
 
   /** Shadow passes draw only the first part of the triangles, so the fine ones go last. */
   override group(...extra: THREE.Object3D[]) {
@@ -113,6 +117,9 @@ export class Kit extends Builder {
     return g;
   }
 
+  /** After `group`: something that leaves out small parts when seen from `d` metres away, or null. */
+  lod(): ((d: number) => void) | null { return null; }
+
   /** Remember the open side of a floor. It gets a railing in `guard()` unless a stair arrives there. */
   edge(ax: number, ay: number, az: number, bx: number, by: number, bz: number) { if (Math.hypot(bx - ax, bz - az) > 0.12) this.edges.push([[ax, ay, az], [bx, by, bz]]); }
 
@@ -128,7 +135,7 @@ export class Kit extends Builder {
         let on = -1;
         for (let i = 0; i <= n; i++) {
           const ok = i < n && free((i + 0.5) / n);
-          if (ok && on < 0) on = i; else if (!ok && on >= 0) { if ((i - on) * (l / n) > 0.2) { const q = at(on / n), s = at(i / n); this.railing(q[0], q[1], q[2], s[0], s[1], s[2], 1.07, 1.9, i < n || k + 2 >= p.length); } on = -1; }
+          if (ok && on < 0) on = i; else if (!ok && on >= 0) { if ((i - on) * (l / n) > 0.2) { const q = at(on / n), s = at(i / n); if (!this.plates?.(q, s, 1.07)) this.railing(q[0], q[1], q[2], s[0], s[1], s[2], 1.07, 1.9, i < n || k + 2 >= p.length); } on = -1; }
         }
       }
     }

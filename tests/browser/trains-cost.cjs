@@ -7,7 +7,7 @@ const { open, suite } = require('./lib.cjs');
   const cost = await p.evaluate(async () => {
     const g = sim.game, T = g.trains, P = sim.player, R = sim.stage.renderer.info, out = [];
     sim.world.radius = 500;
-    for (const id of ['belmont', 'addison-red', 'southport']) {
+    for (const id of ['belmont', 'addison-red', 'southport', 'diversey', 'wellington']) {
       const st = T.stations.find((s) => s.plan.id === id), q = st.plan.plats[0], r = q.lo ?? q.hi, l = T.lines[r], h = l.halts.findIndex((k) => k.id === id);
       await sim.teleport(...st.world(...st.plan.door)); for (let i = 0; i < 300 && !g.sites.live.has(`station:${id}:near`); i++) sim.advance(1 / 30, 1 / 30);
       T.fleet.clock = l.phase + 3 * T.HEADWAY + l.halts[h].from + 6;

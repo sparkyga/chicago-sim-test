@@ -22,6 +22,15 @@ const LINES = {
   start: ['Good seats left. Most of them, in fact.', 'Nobody has asked for the score yet. There is none.'],
 } as const;
 export type Call = keyof typeof LINES;
+/** What is different where there are no seats, no ivy and no rooftops. */
+export const PARK: Partial<Record<Call, readonly string[]>> = {
+  homer: ['Gone. The left fielder did not turn around.', 'Over the pennants. That one was not found today.', 'Out of here. The coach asks for a new one.', 'High, far, and somebody else\'s.', 'Over the line, past the bench, into the neighborhood.', 'A dog has it now. It is the dog\'s ball.'],
+  far: ['{ft} feet. That is most of a city block.', '{ft} feet, and it did not look tired.', '{ft} feet. Somebody call the planning department.'],
+  wall: ['Caught at the line. One more sandwich and it was gone.', 'Caught, with one hand on the pennants.'],
+  foul: ['Foul. Mind the parked cars.', 'Foul. Somebody will bring it back. Somebody always does.'],
+  hot: ['{n} of them now. Somebody check the bat.', '{n} home runs. The neighbors have stopped counting and started ducking.'],
+  start: ['Plenty of room today. It is a park.', 'Nobody has asked for the score yet. There is none.'],
+};
 /** Seconds between two lines. */
 export const PAUSE = 8;
 
@@ -29,7 +38,7 @@ export class Radio {
   private quiet = 0; private next = 0; private rest = 0; private high = 0;
   /** Lines of each kind that have not been said yet. */
   private bag: Partial<Record<Call, string[]>> = {};
-  constructor(private g: Game, private who = 'Radio', private rnd: () => number = Math.random) {}
+  constructor(private g: Game, private who = 'Radio', private rnd: () => number = Math.random, private own: Partial<Record<Call, readonly string[]>> = {}) {}
 
   /** Every frame. `level` from 0 to 1 is how well one hears it, `heat` how much there is to tell right now. */
   update(dt: number, level: number, heat = 0) {
@@ -51,7 +60,7 @@ export class Radio {
   say(kind: Call, words: Record<string, string | number> = {}, must = false): boolean {
     if (this.quiet > 0 && !must) return false;
     let b = this.bag[kind];
-    if (!b?.length) { b = this.bag[kind] = [...LINES[kind]]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(this.rnd() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } }
+    if (!b?.length) { b = this.bag[kind] = [...(this.own[kind] ?? LINES[kind])]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(this.rnd() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } }
     this.quiet = PAUSE;
     this.g.hud.line(this.who, b.pop()!.replace(/\{(\w+)\}/g, (_, k) => String(words[k] ?? '')), 3.6);
     return true;

@@ -70,17 +70,17 @@ export class Zone {
   extra(m: Meeting, kind: KindId, look: number, at: P2, turn: number, habits: Partial<Habits>, size = 1, yard = m.yard) { this.plan.push({ kind, look, size, yard, at, turn, meet: m, habits: { ...kindOf(kind), ...habits } }); if (!m.kinds.includes(kind)) m.kinds.push(kind); }
 
   private look = 0;
-  /** Spend triangles where they can be seen: all sides close by, shadows only there. */
+  /** Spend triangles where they can be seen: all sides close by, large animals from farther off than small ones, and shadows only near. */
   private detail(e: Env) {
     this.kit.thin(e.x, e.z);
-    this.herd?.detail((i, was) => { const { a } = this.animals[i]; if (a.away) return GONE; const d = Math.hypot(a.x - e.x, a.z - e.z) - a.body.half * a.size; return (d < (was & FINE ? 32 : 28) ? FINE : PLAIN) | (d < 36 ? DARK : 0); });
+    this.herd?.detail((i, was) => { const { a } = this.animals[i]; if (a.away) return GONE; const d = Math.hypot(a.x - e.x, a.z - e.z) - a.body.half * a.size; return (d < 10 + 6 * a.body.half * a.size + (was & FINE ? 3 : 0) ? FINE : PLAIN) | (d < 36 ? DARK : 0); });
   }
 
   /** Bring everything to life. */
   done(reach: number, env: Env): Built {
     const P = this.plan, y = this.kit.y(this.x, this.z);
     if (P.length) {
-      this.herd = new Herd(P.map((p) => body(p.kind, p.look).breed.model), [this.x, y, this.z], reach, P.map((p) => far(p.kind, p.look)));
+      this.herd = new Herd(P.map((p) => body(p.kind, p.look).model), [this.x, y, this.z], reach, P.map((p) => far(p.kind, p.look)));
       P.forEach((p, i) => { const a = new Animal(p.kind, p.habits ?? kindOf(p.kind), body(p.kind, p.look), this.herd!.beasts[i], p.yard, p.at, p.turn, p.size); this.animals.push({ kind: p.kind, a }); p.meet.animals.push(a); });
     }
     return {
