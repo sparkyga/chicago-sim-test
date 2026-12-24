@@ -20,7 +20,7 @@ export class Dial {
     for (const o of [-0.8, 0.8]) B.box(0, H / 2, o, 0.12, H, 0.12, 0x3a3f41, M.STEEL); B.tube([[-0.1, H + 0.35, 0], [0.02, H + 0.35, 0]], [R + 0.1, R + 0.1], 32, 0xc79a2e, M.GLOSS); B.box(-0.03, H - 1.55, 0, 0.1, 0.78, 2.3, 0x23312f);
     N.quad([0, -0.16, -0.045], [0, -0.16, 0.045], [0, 1.0, 0.012], [0, 1.0, -0.012], 0xd9341f, M.SHOW, true); N.tube([[-0.02, 0, 0], [0.02, 0, 0]], [0.1, 0.1], 14, 0xd9341f, M.GLOSS);
     const map = paint(512, 768, (c) => { this.c = c; }) as THREE.CanvasTexture; map.colorSpace = THREE.SRGBColorSpace; this.tex = map; this.draw(best, own);
-    const face = panel(map, R * 2, R * 3); face.position.set(-0.11, H + 0.35 - R / 2, 0); face.rotation.y = -PI / 2;
+    const face = panel(map, R * 2, R * 3); face.position.set(-0.11, H + 0.35 - R / 2, 0); face.rotation.y = PI;
     this.needle = solid(N); this.needle.position.set(-0.15, H + 0.35, 0); this.root.add(solid(B), face, this.needle); this.root.position.set(x, y, z); this.root.rotation.y = S.turn; this.point(0); S.g.stage.scene.add(this.root);
   }
   private draw(best: number, own: string) {
@@ -31,7 +31,7 @@ export class Dial {
     for (let f = 0; f <= 50; f += 5) { const a = turnAt(f), k = f % 10 ? 196 : 184; c.strokeStyle = '#23312f'; c.lineWidth = f % 10 ? 5 : 9; c.beginPath(); c.moveTo(R + cos(a) * 214, R - sin(a) * 214); c.lineTo(R + cos(a) * k, R - sin(a) * k); c.stroke(); if (f % 10 === 0) { c.fillStyle = '#23312f'; c.font = `800 56px ${DISPLAY}`; c.fillText(`${f}`, R + cos(a) * 142, R - sin(a) * 142 + 4); } }
     c.fillStyle = '#23312f'; c.font = `700 34px ${DISPLAY}`; c.fillText('FEET OF AIR', R, 366);
     // Painted on by hand, a new line for every record.
-    c.fillStyle = '#f4f1ea'; c.font = `800 ${own ? 78 : 92}px ${DISPLAY}`; c.fillText(best ? `${best} FT` : 'NOBODY YET', R, own ? 560 : 582, 440); if (own) { c.font = `600 34px ${DISPLAY}`; c.fillText(own, R, 632, 440); }
+    c.fillStyle = '#f4f1ea'; c.font = `800 ${own ? 78 : 92}px ${DISPLAY}`; c.fillText(best ? `${best} FT` : 'NOBODY YET', R, own ? 622 : 648, 440); if (own) { c.font = `600 34px ${DISPLAY}`; c.fillText(own, R, 688, 440); }
     this.tex.needsUpdate = true;
   }
   record(best: number, own: string) { this.draw(best, own); }

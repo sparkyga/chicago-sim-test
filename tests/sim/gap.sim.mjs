@@ -9,7 +9,7 @@ const t = suite('gap'), feet = (l) => (l.gap - gapAt(0)) * FT, list = (a) => (a.
 const fly = (w, how, e = CAB, slick = 0) => { const l = new Leap(w, e, slick); for (let i = 0; i < 12000 && !l.done; i++) { if (how && l.part === 'air' && i % 6 === 0) { const f = l.ahead(); l.nose = how === 'best' ? (f.miss > 0.06 ? -1 : f.miss < -0.06 ? 1 : 0) : how; } l.step(); } return l; };
 // The whole range of waits in steps of a tenth of a second.
 { const odd = [], raw = []; let best = 0, at = 0, plain = 0, last = -1, lands = true, stuck = 0, flat = 0;
-  for (let w = 0; w <= 40; w += 0.1) { const l = fly(w, 'best'), q = fly(w, 0); if (!l.done || !q.done) stuck++; if (l.landed) { if (!lands) odd.push(`lands again at ${w.toFixed(1)}`); if (feet(l) <= last) odd.push(`less air at ${w.toFixed(1)}`); last = feet(l); best = last; at = w; if (l.past > 14.4 * Math.cos(l.slope + 0.06)) flat++; } else lands = false; if (q.landed) plain = feet(q); raw.push(l); }
+  for (let w = 0; w <= 40; w += 0.1) { const l = fly(w, 'best'), q = fly(w, 0); if (!l.done || !q.done) stuck++; if (l.landed) { if (!lands) odd.push(`lands again at ${w.toFixed(1)}`); if (feet(l) <= last) odd.push(`less air at ${w.toFixed(1)}`); last = feet(l); best = last; at = w; if (l.past > 14.4 * Math.cos(angle(l.t)) - 0.5) flat++; } else lands = false; if (q.landed) plain = feet(q); raw.push(l); }
   t.ok(!odd.length && !stuck, `401 waits: every tenth of a second is worth more air, up to one last moment, and all of them end${list(odd)}`);
   t.ok(best > TOP + 0.5 && best < TOP + 4, `the most the cab can do is ${best.toFixed(1)} ft after ${at.toFixed(1)} s; medals at ${MEDALS} and ${TOP}`);
   t.ok(plain > MEDALS[1] && plain < MEDALS[2], `with the button alone ${plain.toFixed(1)} ft: silver, but not gold`);
@@ -34,7 +34,7 @@ t.ok(until(() => X().S.a > 0.3, 40), 'after the lamps and the gates it opens'); 
 t.ok(until(() => X().ducks.on, 40), 'and a duck swims through'); t.ok(until(() => !X().act, 60) && X().S.a === 0 && whole() && X().S.gate[0] === 0, 'then it is shut again, gates up');
 t.ok(G.quests.at('gap') === 1 && !G.quests.has('gap') && G.claims.free('cortland', 'x'), 'the journal knows about the cab, the place is free');
 // Somebody on the deck.
-{ s.tap('KeyE'); const ok = X().act; await stand(20, 5); s.said.length = 0; s.run(8); t.ok(ok && X().S.a === 0 && s.said.some((l) => W2(l)), `with somebody on it nothing moves (${s.said.join(' / ')})`); await stand(-6, 5); t.ok(until(() => X().S.a > 0.2, 20), 'and once they are off, it does');
+{ s.run(0.2); s.tap('KeyE'); const ok = X().act; await stand(20, 5); s.said.length = 0; s.run(8); t.ok(ok && X().S.a === 0 && s.said.some((l) => W2(l)), `with somebody on it nothing moves (${s.said.join(' / ')})`); await stand(-6, 5); t.ok(until(() => X().S.a > 0.2, 20), 'and once they are off, it does');
   const [x, z] = at(18, 5); P.x = x; P.z = z; P.y = top(w, 18) + 6; P.grounded = false; s.run(0.1); t.ok(X().act?.part === 'down', 'whoever comes down on it from above is let down'); await stand(-6, 5); until(() => !X().act, 60); t.ok(X().S.a === 0 && whole(), 'and it is a bridge again'); }
 function W2(l) { return /bridge|standing|middle/i.test(l); }
 

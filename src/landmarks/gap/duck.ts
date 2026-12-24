@@ -12,18 +12,18 @@ export class Ducks {
   private all: THREE.Mesh[] = []; private t = -1; private said = 0;
   constructor(private S: Span) {}
   /** Seconds until the last one is through. */
-  static long = (n: number) => 9 + n * 0.8;
+  static long = (n: number) => 18.5 + n * 0.8;
   get on() { return this.t >= 0; }
   start(n: number) { this.stop(); for (let i = 0; i < n; i++) { const m = solid(duck(i === 0)); m.scale.setScalar(i ? 0.8 : 1.35); this.all.push(m); this.S.g.stage.scene.add(m); } this.t = 0; this.said = 0; this.update(0); }
   stop() { for (const m of this.all) { m.removeFromParent(); m.geometry.dispose(); } this.all = []; this.t = -1; }
   update(dt: number) {
     if (this.t < 0) return; this.t += dt; const { S } = this, fx = S.g.fx;
     this.all.forEach((m, i) => {
-      // From the north, down the middle of the river. In the gap the first one stops, looks, and goes on.
-      const u = this.t - i * 0.8, way = u * 5.2 - (u > 3.6 ? Math.min(1.8, u - 3.6) * 3.4 : 0), o = -23 + way, [x, z] = spot(S.way, MID + 0.9 * sin(o * 0.11) + (i % 2 ? 0.3 : -0.2), o), look = i === 0 && u > 3.8 && u < 5.2 ? 0.6 * sin((u - 3.8) * 4.4) : 0;
+      // From the north, down the middle of the river. Before the open bridge the first one stops, looks, and goes on.
+      const u = this.t - i * 0.8, stop = 4.4, way = u * 3.2 - (u > stop ? Math.min(1.9, u - stop) * 2.9 : 0), o = -36 + way, [x, z] = spot(S.way, MID + 0.9 * sin(o * 0.11) + (i % 2 ? 0.3 : -0.2), o), look = i === 0 && u > stop + 0.2 && u < stop + 1.7 ? 0.6 * sin((u - stop - 0.2) * 4.2) : 0;
       m.position.set(x, 0.02 + 0.02 * sin(u * 5 + i), z); m.rotation.set(0.04 * sin(u * 9), S.turn - Math.PI / 2 + look, 0); m.visible = u > 0; if (dt > 0 && u > 0 && Math.random() < 0.25) fx.foam.add(x, 0.03, z, 0.14 * m.scale.x, 1.4, 0.5, 0.4);
     });
-    if (this.t > 3.8 + this.said * 1.2 && this.said < 2) { this.said++; const [x, z] = spot(S.way, MID, 0), l = audio.near(x, z, 90); for (const at of [0, 0.22, 0.4]) { audio.tone(330, 0.10 * l, 0.13, 'sawtooth', at, 0.01, 240, [1100, 2.4]); } }
+    if (this.t > 4.7 + this.said * 1.2 && this.said < 2) { this.said++; const [x, z] = spot(S.way, MID, 0), l = audio.near(x, z, 90); for (const at of [0, 0.22, 0.4]) { audio.tone(330, 0.10 * l, 0.13, 'sawtooth', at, 0.01, 240, [1100, 2.4]); } }
     if (this.t > Ducks.long(this.all.length)) this.stop();
   }
 }

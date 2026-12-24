@@ -11,7 +11,7 @@ import { Shape } from '../world/build/shape';
 import { card, judge } from '../ui/card';
 import { el, show, text } from '../ui/dom';
 import { spot, top } from './exteriors/crossings';
-import { rung } from './gap/bell';
+import { RINGS, rung } from './gap/bell';
 import { Drive, LANE, LINE } from './gap/drive';
 import { Ducks } from './gap/duck';
 import { angle, CAB, DEG, EAST, ENGINES, FULL, gapAt, MID } from './gap/model';
@@ -93,11 +93,12 @@ export function gap(g: Game) {
   const block = (on: boolean) => { const { collision: K } = g.world; if (box) { K.remove({ prisms: [box], segs: [], posts: [] }); box = null; } if (!on || !drive) return; const v = drive.car, l = max(...v.def.off) + v.def.r * 0.8, w = v.def.r * 0.85, c = [v.forward(l, w), v.forward(l, -w), v.forward(-l, -w), v.forward(-l, w)], X = c.map((q) => q[0]), Z = c.map((q) => q[1]); box = { minX: min(...X), maxX: max(...X), minZ: min(...Z), maxZ: max(...Z), z0: v.y - 0.2, z1: v.y + v.def.h * 0.92, rings: [new Float32Array(c.flat())], style: -1 }; K.add({ prisms: [box], segs: [], posts: [] }); };
   const come = () => {
     if (!mark) { mark = line(S, LINE + 2.75, LANE); g.stage.scene.add(mark); } if (!dial) dial = new Dial(S, best(), own());
+    if (known()) lamp(true);
     if (known() && !drive) { drive = new Drive(g, S); drive.home(); drive.hears = heard; block(true); }
   };
   const go = () => { block(false); drive?.dispose(); drive = null; dial?.dispose(); dial = null; if (mark) { mark.removeFromParent(); mark.geometry.dispose(); mark = null; } lamp(false); if (!known()) out = 0; };
   /** A lamp in the tender's house. */
-  const lamp = (on: boolean) => { if (on === !!lit) return; if (!on) { lit!.removeFromParent(); lit!.geometry.dispose(); lit = null; return; } const D = new Shape(), w = S.way, [x, z] = at(47.55, -15.7); for (const u of [-1.8, 0]) D.box(u, 8.65, 1.95, 1.0, 1.45, 0.02, 0xffd98a, M.LIT); for (const u of [-0.9, 0.9]) D.box(-2.97, 8.65, u, 0.02, 1.45, 1.0, 0xffd98a, M.LIT); lit = solid(D); lit.castShadow = false; lit.position.set(x, 0, z); lit.rotation.y = S.turn; g.stage.scene.add(lit); void w; };
+  const lamp = (on: boolean) => { if (on === !!lit) return; if (!on) { lit!.removeFromParent(); lit!.geometry.dispose(); lit = null; return; } const D = new Shape(), w = S.way, [x, z] = at(47.55, -15.7); for (const u of [-1.8, 0]) D.box(u, 8.65, 1.95, 1.0, 1.45, 0.02, 0xa8864a, M.LIT); for (const u of [-0.9, 0.9]) D.box(-2.97, 8.65, u, 0.02, 1.45, 1.0, 0xa8864a, M.LIT); lit = solid(D); lit.castShadow = false; lit.position.set(x, 0, z); lit.rotation.y = S.turn; g.stage.scene.add(lit); void w; };
 
   const board = async () => {
     const D = drive; if (!D || g.act) return; let id = 'cab';
@@ -122,7 +123,7 @@ export function gap(g: Game) {
       case 'crash': audio.play('bump', 1); audio.hiss(700, 0.5, 0.6, 0.35); for (const f of [330, 470, 890]) audio.tone(f, 0.09, 0.5, 'square', Math.random() * 0.05, 0.001, f * 0.6, [f, 2]); break;
       case 'splash': audio.play('splash', 1); audio.hiss(220, 0.5, 0.9, 1.1, 0, 0.02, 'lowpass', 80); audio.hiss(2600, 0.4, 0.2, 1.4, 0.1, 0.2); break;
       case 'over': finish(); break;
-      case 'again': card(g).close(); veil.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => veil.classList.remove('on'))); audio.play('mount', 0.4); break;
+      case 'again': card(g).close(); veil.classList.add('on'); setTimeout(() => veil.classList.remove('on'), 60); audio.play('mount', 0.4); break;
       case 'leave': left(); break;
     }
   };
@@ -143,13 +144,16 @@ export function gap(g: Game) {
   };
 
   // --------------------------------------------------------------- frames --
-  const place = new THREE.Vector3(); let near = false, phase = '';
+  const place = new THREE.Vector3(); let near = false, phase = '', shed = 0;
   g.each.push((dt) => {
     if (!S.way) return; const [mx, mz] = at(MID, 0), d = hypot(P.x - mx, P.z - mz), was = near; near = d < (near ? NEAR + 40 : NEAR) && S.ready;
     if (near !== was) { if (!near) { go(); if (act || S.a) { settle(); S.set(0); S.gate[0] = S.gate[1] = 0; } if (g.claims.by('cortland') === ID && !g.act) g.claims.give('cortland', ID); } }
     if (!near || !(dt > 0) || !g.settled) return;
     come(); dial?.update(dt); ducks.update(dt); if (out > 0 && out < 1) out = min(1, out + dt / 1.5);
-    const D = drive;
+    const D = drive; RINGS.busy = !!act || S.a > 0;
+    // Snow that lay on the street comes down when the street stands up.
+    if (S.a > 0.12 && !shed && g.stage.conditions.snowCover > 0.22) shed = 1.6; else if (S.a === 0) shed = 0;
+    if (shed > 0) { shed = max(-1, shed - dt) || -1; for (let i = 0; i < 9; i++) { const h = Math.random() < 0.5 ? 1 : -1 as const, k = Math.random(), [x, y, z] = S.on(h, 2 + 12 * k, 0.25, S.way.edge[0] + 26 * Math.random()); g.fx.add(x, y, z, h * 1.6, -0.6, 0, 1.1 + Math.random(), 0.3 + 0.55 * Math.random(), 0xf4f8fb, 0.9, 0.2, 7); } if (Math.random() < dt * 9) audio.hiss(320, 0.6, 0.22 * audio.near(mx, mz, 160), 0.35, 0, 0.05, 'lowpass'); }
     if (act) { if (g.claims.by('cortland') !== ID) settle(); else play(dt); }
     else if (!D?.act && (S.a > 0 || S.gate[0] > 0 || S.gate[1] > 0)) { S.set(S.a - max(8 * DEG, S.a * 0.9) * dt); S.bars(dt, S.a > 0.4); } // nobody is there any more: it comes down empty, in three seconds
     if (D?.act) {

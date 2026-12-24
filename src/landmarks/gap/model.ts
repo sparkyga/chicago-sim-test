@@ -19,7 +19,7 @@ export const gapAt = (a: number) => 2 * SLIT + 2 * ARM * (1 - cos(a));
 export const feet = (m: number) => Math.round(m * FT * 10) / 10;
 
 export interface Engine { /** Where it stands before the hinge, how it goes, and how fast: cold, and what every second of waiting with the engine running adds to that, up to the most. */ run: number; a: number; cold: number; warm: number; top: number; /** What it may be off by when it lands: clean, and at all. */ clean: number; rough: number }
-export const CAB: Engine = { run: 46, a: 4.6, cold: 10.4, warm: 0.37, top: 18, clean: 12 * DEG, rough: 30 * DEG };
+export const CAB: Engine = { run: 46, a: 4.6, cold: 9.6, warm: 0.415, top: 18, clean: 12 * DEG, rough: 30 * DEG };
 
 /** One's own, for whoever has a medal already. They do not count for it. */
 export const ENGINES: Record<string, Engine> = {
