@@ -31,6 +31,7 @@ Everything in the brief is built, the smelt included.
 - On the ice the ice rod is always lent, whoever comes. The board in the harbor asks "From the wall" or "On the ice".
 - The last three holes of your own are kept in the save until the thaw.
 - News waits until the catch is no longer held up, and in a derby until the end.
+- The derby board at South Pond stands on the grass at 1555.4, 322.5, not on the dock. The new pile of skipping stones lies there, and stones come first within 3 m.
 - The smelt stands 4 m north of the planned spot, on a small plank platform, because the wall slopes there and the derby board is close. The first five evenings of May count, so that "spring" in the settings (May 4) shows it.
 - The poses run on a small tool of my own (`fishing/keys.ts`), not on `src/anim/keys.ts`: it blends several moves at once, carries speed from one to the next and keeps the feet where they stand.
 
@@ -52,18 +53,26 @@ Hammering the button earns 0 in all three ways.
 - **The golden fish** has the odds of V1 per cast. Per hour of fishing without a break: V1 once in 2.5 hours, now bobber 2.5, lure 2.2, ice 2.6 (average player, 12 kinds known, 300 casts).
 - `shores.sim.mjs`: 300 places along all shores, offered at 300, 299 casts, nobody in the water.
 - `fishing-winter.sim.mjs`: 70 ways to leave (E, teleport, journal, phone call, bike at 14 moments), old and damaged saves, own holes, a derby, the list, the smelt.
+- Sounds drawn into memory (`hear.cjs`), loudest 50 ms: a bite -32 dB, the strike -34, a line that snaps -34, the drag at full run -30, a footstep of the game -40, the bell of the buoy -20 at 12 m and -28 at 120 m. The strike and the snap were as quiet as a footstep before.
 - Drawing: harbor and ice 5 to 10 draw calls and at most 5,638 triangles (limit 12 and 25,000), the smelt 10 and 10,500. 0.39 ms a frame at a hole against 0.22 beside it, in Node.
 - Looked at from the player's camera: noon, sunset, 6 pm in December, sunrise, night; phone upright and sideways; controller; every move as a strip.
-- Trial merge with `origin/claude/v2-free` (docks, ladders, lake depth) at `ca3289c`: two small conflicts (imports in `world.ts`, scenes for strips), all fishing suites pass on the result.
+TRIAL
 
 FINAL_NUMBERS
 
-Older checks I changed, because the behaviour changed: `fishing.sim`, `slips.sim`, `fishing.cjs` stand at the edge now; `fishing-gear.cjs` allows 10 draw calls instead of 8 (the tackle box); `ice.sim` gives a jet ski two seconds to stop sliding.
+Faults that only showed up late, all fixed and with a check of their own:
+
+- A phone had no button for "By hand". The key worked, so every test passed.
+- Whoever drilled had the right hand half a turn beside the crank. The film strip was too small to show it.
+- In first person on the ice, looking back showed an empty collar.
+- A boat in the slip that freezes lay with its bow against the ice (found by the tester). It now gets a place with 16 m of free way ahead.
+
+Older checks I changed, because the behaviour changed: `fishing.sim`, `slips.sim` and `fishing.cjs` stand at the edge now; `fishing-gear.cjs` allows 10 draw calls instead of 8 (the tackle box); `ice.sim` gives a jet ski two seconds to stop sliding.
 
 ## What is wrong or approximate (for `LOG.md`)
 
 - No person has played this. The three skills are numbers for reaction, timing and knowledge.
-- The sounds were measured and never heard.
+- Nobody has heard the sounds. They are only measured.
 - Only the slip beside Casimir and North Pond freeze. The rest of the harbor, the river and the other ponds stay open all winter. The ice comes and goes at once, on fixed dates, whatever the weather is.
 - When one looks back over the shoulder in first person, the own body disappears. The shadow stays.
 - At South Pond the boardwalk is too narrow to follow a fish; one stays where one is.
@@ -79,4 +88,4 @@ Older checks I changed, because the behaviour changed: `fishing.sim`, `slips.sim
 - `fishing-winter.sim.mjs` now checks that no two games, places or people share an id.
 - Another derby board is a line in `BOARDS` (`derby.ts`), another open hole a line in `OPEN` (`icefield.ts`), another known place a line in `KNOWN` (`odds.ts`) and in `spotAt` (`places.ts`).
 - Strips: `scene:fishcast`, `fishsit`, `fishheavy`, `fishjump`, `fishland`, `fishhand`, `fishsmall`, `fishround`, `icesit`, `icejig`, `iceperch`, `icetrout`.
-- `.v2/tools/fishing/`: `pic.cjs` (pictures of any moment, `--phone`, `--side`, `--clock`), `ingame.mjs` (made-up players in the real game), `econ.mjs`, `derby.mjs`, `tune-lure.mjs`.
+- `.v2/tools/fishing/`: `pic.cjs` (pictures of any moment, `--phone`, `--side`, `--clock`), `hear.cjs`, `ingame.mjs` (made-up players in the real game), `econ.mjs`, `derby.mjs`, `tune-lure.mjs`.

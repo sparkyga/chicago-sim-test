@@ -186,6 +186,12 @@ export const SCENES = {
   icejig: icing(2.4, (h) => h.sit(), (t, h) => h.hold([0.3, 1.2].some((k) => t > k && t < k + 0.06))),
   iceperch: icing(4.6, (h) => { h.sit(); h.bites('perch'); h.F.angler.fish.energy = 0; h.until(() => { h.play(); return h.F.angler.phase === 'land'; }); }, (t, h) => h.play()),
   icetrout: icing(4.6, (h) => { h.sit(); h.bites('brown'); h.F.angler.fish.energy = 0; h.until(() => { h.play(); return h.F.angler.phase === 'land'; }); }, (t, h) => h.play()),
+  /** Half way through the ice with the hand auger. */
+  async icedrill(s) { s.conditions.time = new Date('2026-12-20T18:00:00-06:00'); await fresh(s, 1290, -1069.5, -1.2, 0.18); s.run(1.5); s.tap('KeyE'); s.input.set('Space', true); s.run(1.4); s.input.set('Space', false); s.run(0.2); },
+  /** A derby at the lake wall, the first line in the water. */
+  async fishderby(s) { await fresh(s, 1578.5, -1096, -1.57); s.run(2.6); s.tap('KeyE'); s.run(1.6); s.input.set('Space', true); s.run(0.8); s.input.set('Space', false); s.run(2.5); },
+  /** The smelt in April, the net on its way up. */
+  async smelt(s) { s.conditions.time = new Date('2027-04-22T21:10:00-05:00'); await fresh(s, 1578.9, -1104, -1.57); s.run(1.6); s.tap('KeyE'); s.run(0.4); s.input.set('Space', true); s.run(0.6); s.input.set('Space', false); },
   /** A few seconds into the first laps, in a borrowed motorboat. */
   async race(s) { await fresh(s, 1500, 520); s.game.races.begin('oval', false); for (let i = 0; i < 4000 && s.game.races.on?.state !== 'run'; i++) { s.frame(1 / 30); if (i % 10 === 0) await pause(); } keys(s, ['KeyW']); s.run(2.5); return { length: 2 }; },
   // people one can talk to
