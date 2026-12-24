@@ -57,6 +57,25 @@ def strips():
     (WORK / "strips.pkl").write_bytes(pickle.dumps([p for g in out[keep] for p in polys(g) if p.area > 1.5]))
 
 
+def settle(q, wall, free):
+    """Triangles at the foot of a wall that go with their neighbours, so that it does not end in teeth across the lane. q: corners, free: who may change."""
+    code = (q[..., 0].astype(np.uint64) << np.uint64(16)) | q[..., 1].astype(np.uint64)
+    a, b = code[:, [0, 1, 2]].ravel(), code[:, [1, 2, 0]].ravel()
+    key = np.stack([np.minimum(a, b), np.maximum(a, b)], 1)
+    _u, side = np.unique(key, axis=0, return_inverse=True)
+    side, own = side.ravel(), np.repeat(np.arange(len(q)), 3)
+    order = np.argsort(side, kind="stable")
+    s, o = side[order], own[order]
+    pair = np.flatnonzero(s[1:] == s[:-1])
+    m, n = np.r_[o[pair], o[pair + 1]], np.r_[o[pair + 1], o[pair]]
+    wall = wall.copy()
+    for _turn in range(4):
+        by = np.bincount(m, wall[n], len(q))
+        all_ = np.bincount(m, minlength=len(q))
+        wall = np.where(free, np.where(wall, by >= np.minimum(2, all_), by >= 2), wall)
+    return wall
+
+
 def banks(x0, y1, around=24):
     """Where the ground is as steep as a wall for more than a few metres, on a grid of 2 m around a chunk. Single steep triangles in a
     lawn are not concrete."""
@@ -89,6 +108,13 @@ def init(flat):
     x0, y1, res = np.load(WORK / "dem_meta.npy")
     G["dem"] = Grid(np.load(WORK / "dem.npy", mmap_mode="r"), x0, y1, res)
     G["region"] = content_polygon()
+    if not flat:
+        osm = pickle.loads((WORK / "osm.pkl").read_bytes())
+        river = shapely.union_all([g for _i, g, t in osm["areas"] if t.get("natural") == "water" and t.get("water") in ("river", "canal")])
+        shapely.prepare(river)
+        G["hand"] = shapely.union_all([g.buffer(100) for _w, g, _r, t, _c in osm["lines"] if t.get("highway") and (
+            t.get("bridge") not in (None, "no") and g.intersects(river) or "Bloomingdale" in t.get("name", "") or "606" in t.get("name", ""))])
+        shapely.prepare(G["hand"])
     b = WORK / "buildings_simple.pkl"
     if b.exists():
         g = pickle.loads(b.read_bytes())
@@ -270,7 +296,13 @@ def chunk(job):
         u, v = np.concatenate([c[:, 1] - c[:, 0], (h[:, 1] - h[:, 0])[:, None]], 1), np.concatenate([c[:, 2] - c[:, 0], (h[:, 2] - h[:, 0])[:, None]], 1)
         n = np.cross(u, v)
         steep = np.hypot(n[:, 0], n[:, 1]) / np.maximum(np.abs(n[:, 2]), 1e-9)
-        tk = np.where((steep > 0.42) & np.isin(tk, (K.STREET, K.HIGHWAY, K.PAINT_WHITE, K.PAINT_YELLOW, K.PAINT_GREEN)) | (steep > 0.95) & (area2 > 0.02) & banks(x0, y1).nearest(*c.mean(1).T) & ~np.isin(tk, (*K.WATER, K.ROCK, K.SAND, K.STEPS, K.PIER)), K.WALL, tk).astype(np.uint8)
+        road = np.isin(tk, (K.STREET, K.HIGHWAY, K.PAINT_WHITE, K.PAINT_YELLOW, K.PAINT_GREEN))
+        mid = c.mean(1)
+        near = shapely.contains_xy(G["hand"], *mid.T)  # the crossings built by hand are fitted to the ground as it was with 0.42
+        wall = (steep > 0.95) & (area2 > 0.02) & banks(x0, y1).nearest(*mid.T) & ~np.isin(tk, (*K.WATER, K.ROCK, K.SAND, K.STEPS, K.PIER))
+        up = road & (steep > np.where(near, 0.42, 0.8))
+        up[~near] = settle(q, up | wall, road & ~near)[~near] & road[~near]
+        tk = np.where(up | wall, K.WALL, tk).astype(np.uint8)
     # Edges where the surface height jumps: kerbs and water banks.
     code = (q[..., 0].astype(np.uint64) << np.uint64(16)) | q[..., 1].astype(np.uint64)
     e0 = code[:, [0, 1, 2]].ravel()

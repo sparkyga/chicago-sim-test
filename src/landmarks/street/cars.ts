@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { DISPLAY, paint } from '../../game/art';
 import { bodies, BODY as LOOKUP, bodyUniform, CABINS, CODE, HUB_Y } from '../../render/bodies';
 import { cabin, CABIN_V, COACH, crew } from '../../render/cabin';
+import { contactMaterial, quad } from '../../render/contact';
 import { lambert, U } from '../../render/materials';
 import { Shape } from '../../world/build/shape';
 import { BUS, CYCLE, TAXI, type Car } from './traffic';
@@ -172,11 +173,14 @@ function shade(name: 'car' | 'bus' | 'cycle') {
 const FIELDS: [string, number][] = [['at', 4], ['mo', 4], ['kd', 4], ['who', 4], ['tint', 3]];
 class Batch {
   readonly mesh: THREE.Mesh;
+  /** What lies in the dark under each of them. */
+  readonly under = new THREE.InstancedBufferGeometry();
   private a: Record<string, THREE.InstancedBufferAttribute> = {};
   private box = new THREE.Box3(); private at = new THREE.Vector3();
   n = 0;
   constructor(readonly max: number, g: THREE.InstancedBufferGeometry, mat: THREE.Material, depth: THREE.Material) {
-    for (const [k, s] of FIELDS) { const b = (this.a[k] = new THREE.InstancedBufferAttribute(new Float32Array(max * s), s)); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, b); }
+    for (const [k, s] of FIELDS) { const b = (this.a[k] = new THREE.InstancedBufferAttribute(new Float32Array(max * s), s)); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, b); if (k === 'at' || k === 'mo') this.under.setAttribute(k, b); }
+    { const q = quad(); this.under.setAttribute('position', q.getAttribute('position')); this.under.setIndex(q.getIndex()); this.under.instanceCount = 0; }
     g.instanceCount = 0;
     this.mesh = new THREE.Mesh(g, mat);
     this.mesh.customDepthMaterial = depth;
@@ -196,7 +200,7 @@ class Batch {
   /** Of those put in, all throw a shadow and the first `seen` are drawn. */
   end(seen = this.n) {
     const g = this.mesh.geometry as THREE.InstancedBufferGeometry;
-    g.instanceCount = seen;
+    g.instanceCount = seen; this.under.instanceCount = seen;
     this.mesh.visible = this.n > 0;
     if (seen < this.n) { const all = this.n; this.mesh.onBeforeShadow = () => { g.instanceCount = all; }; this.mesh.onAfterShadow = () => { g.instanceCount = seen; }; } else this.mesh.onBeforeShadow = this.mesh.onAfterShadow = () => {};
     if (this.n) { this.box.getBoundingSphere(g.boundingSphere!); g.boundingSphere!.radius += 7; } // so that nobody draws what is out of sight
@@ -224,12 +228,15 @@ const SKINS = [0xf3cfb3, 0xc78a5f, 0x9a6038, 0x4b2c1c], SHIRTS = [0x8a4a46, 0x4b
 /** Palette of the riders: shirts first, then skins. */
 export const RIDER = { shirts: SHIRTS.length, skins: SKINS.length };
 
+const SHADE = contactMaterial('car', 'float a = at.w + 1.5707963, c = cos(a), s = sin(a); vec2 k = q * uSize * mo.w; p = vec3(k.x * c + k.y * s, 0.05 + k.x * sin(mo.x), k.y * c - k.x * s) + at.xyz;', 'attribute vec4 at, mo; uniform vec2 uSize;');
+SHADE.uniforms.uSize = { value: new THREE.Vector2(1, 1) };
 /** Draws all vehicles: four meshes, plus one for the light they throw at night. */
 export class Fleet {
   readonly root = new THREE.Group();
   private near: Batch; private far: Batch; private buses: Batch; private bikes: Batch;
   private glow: Glow;
   private close: Car[] = [];
+  private shades: [THREE.Mesh, Batch][] = [];
   /** Drawn in the last frame, for tests. */
   drawn = { near: 0, far: 0, bus: 0, bike: 0 };
 
@@ -252,6 +259,9 @@ export class Fleet {
     this.bikes = new Batch(16, geometry(y, { limb: [y.limb, 1] }), rider, shade('cycle'));
     this.glow = new Glow();
     this.root.add(this.near.mesh, this.far.mesh, this.buses.mesh, this.bikes.mesh, this.glow.mesh);
+    for (const [b, long, wide] of [[this.near, 2.62, 1.28], [this.far, 2.62, 1.28], [this.buses, 6.5, 1.75]] as const) {
+      const m = new THREE.Mesh(b.under, SHADE); m.frustumCulled = false; m.renderOrder = 1; m.onBeforeRender = () => { SHADE.uniforms.uSize.value.set(long, wide); SHADE.uniformsNeedUpdate = true; }; this.shades.push([m, b]); this.root.add(m);
+    }
   }
 
   /** Send everyone to the graphics card. `fade` gives the size of a car from its distance to the middle of the scene. */
@@ -275,6 +285,7 @@ export class Fleet {
     const seen = far.n;
     for (const c of this.close) far.put(c, fade(c), c.kind === TAXI ? 8 : c.body, 0, 0);
     near.end(); far.end(seen); buses.end(); bikes.end(); glow.end();
+    for (const [m, b] of this.shades) m.visible = b.under.instanceCount! > 0;
     // Shadows cost as much as the things themselves: only for what is close, and not for everything at once.
     buses.mesh.castShadow = bus < 150 * 150;
     bikes.mesh.castShadow = bike < 60 * 60 && !(buses.mesh.castShadow && buses.n);
