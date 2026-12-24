@@ -93,3 +93,17 @@ export function paintedwall(k: Kit) {
   }, 0.12, 3.75, 0, { px: 32 });
   for (const z of [-6, -2, 2, 6]) win(D, 0.13, 4.75, z, 1.7, 1.55, { cols: 2, rows: 2, frame: 0x24282b, trim: 0x25364a }); D.box(0.1, 7.25, 0, 0.3, 0.3, 17.8, 0xcfc5ae, CUT, 'k');
 }
+
+/** The south end of the greystone row of 1891 on Pine Grove Avenue: a broad gable with an arched window and a pier on the corner, a carved pediment with a spike, a round bay with a drum on top. */
+export function greystones(k: Kit) {
+  const st = 0xb7ad97, lt = 0xcac1ab, dk = 0x76726a, slate = 0x5c5d5c, HW = M.HEWN;
+  const gable = (D: Shape, x: number, z: number, h: number, y0: number, y1: number, back: number, roof: boolean) => {
+    D.quad([x, y0, z + h], [x, y0, z - h], [x, y1, z], [x, y1, z], st, HW); for (const s of [1, -1]) { const e = z + s * (h + 0.15), a = [x + 0.16, y0 + 0.02, e], b = [x + 0.16, y1 + 0.02, z], c = [x + 0.16, y1 + 0.32, z], d = [x + 0.16, y0 + 0.32, e], a2 = [x - (roof ? back : 0.4), y0 + 0.32, e], c2 = [x - (roof ? back : 0.4), y1 + 0.32, z]; if (s > 0) { D.quad(a, b, c, d, dk, CUT); D.quad(d, c, c2, a2, roof ? slate : dk, roof ? M.SHINGLE : CUT); } else { D.quad(b, a, d, c, dk, CUT); D.quad(c, d, a2, c2, roof ? slate : dk, roof ? M.SHINGLE : CUT); } }
+    D.quad([x - back, y0, z - h], [x - back, y0, z + h], [x - back, y1, z], [x - back, y1, z], st);
+  };
+  { const p = k.wall(732.6, -1496.3, 732.9, -1489.9), D = p.draw; gable(D, 0.12, 0, 3.05, 9.1, 12.9, 16, true); plainArch(D, 0.12, 9.7, 0.1, 1.05, 1.9, lt, { t: 0.24 }); D.box(0.2, 9.15, 0, 0.5, 0.3, 6.3, lt, CUT, 'k');
+    D.box(0.05, 10.6, -2.95, 0.9, 3.6, 0.7, st, HW, 'b'); D.box(0.05, 12.5, -2.95, 1.1, 0.24, 0.9, dk, CUT); D.box(0.05, 12.95, -2.95, 0.5, 0.7, 0.4, dk, CUT, 'b'); D.box(0.3, 8.6, -1, 0.5, 0.5, 2.4, lt, CUT); }
+  { const p = k.wall(732.4, -1502.1, 732.6, -1496.3), D = p.draw, z = -1.1; D.box(0.45, 4.6, z, 0.9, 10.2, 2.9, st, HW, 'kb'); for (const [y, h] of [[1.9, 2.3], [5.9, 2.2]]) win(D, 0.9, y, z, 1.7, h, { trim: lt, head: 0.35, cols: 2, rows: 2 }); D.box(0.55, 9.55, z, 1.1, 0.3, 3.1, lt, CUT); gable(D, 0.9, z, 1.4, 9.7, 11.9, 2.2, false); D.ball(1.02, 10.45, z, 0.12, 0.42, 0.6, 8, lt, CUT); D.cyl(0.8, z, 12, 13.3, 0.13, 0.02, 6, dk, CUT); p.bump(-0.3, 0.9, z - 1.45, z + 1.45, -0.5, 9.7); }
+  { const p = k.wall(730.5, -1505.6, 730.5, -1502.3), D = p.draw, r = 1.55; D.cyl(-0.2, 0, -0.4, 12, r, r, 12, st, HW, false); for (const y of [1, 4.4, 7.7, 11.1]) D.cyl(-0.2, 0, y - 0.1, y + 0.12, r + 0.1, r + 0.1, 12, lt, CUT); D.cyl(-0.2, 0, 11.9, 12.15, r + 0.18, r + 0.18, 12, lt, CUT, true);
+    for (const a of [-0.8, 0, 0.8]) { p.frame(-0.2, 0, 0, a); for (const y of [1.6, 5, 8.3]) win(p.draw, r - 0.03, y, 0, 0.8, 2, { cols: 1, rows: 2, trim: lt, head: 0.22 }); } p.frame(); p.bump(-0.5, r - 0.2, -r, r, -0.4, 12); }
+}
