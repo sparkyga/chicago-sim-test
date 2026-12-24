@@ -47,7 +47,11 @@ export function triangles(root, from = new THREE.Matrix4(), out = { V: [], N: []
     if (o.userData.instance) { M.multiplyMatrices(from, o.matrixWorld); Q.getNormalMatrix(M); crowd(o, (p, n, c) => { for (let e = 0; e < 9; e += 3) { v.set(p[e], p[e + 1], p[e + 2]).applyMatrix4(M); out.V.push(v.x, v.y, v.z); v.set(n[e], n[e + 1], n[e + 2]).applyMatrix3(Q).normalize(); out.N.push(v.x, v.y, v.z); out.C.push(...c); } out.both.push(0); }); return; }
     if (!o.isMesh || !o.geometry?.attributes.position || mat.colorWrite === false || mat.type === 'ShaderMaterial' || mat.opacity < 0.5 || mat.map) return;
     const g = o.geometry, { P, N } = corners(o), I = g.index, n = I ? I.count : g.attributes.position.count, start = g.drawRange.start, end = Math.min(n, start + g.drawRange.count), pc = g.attributes.pcol, base = mat.color ? hex(mat.color.getHex(THREE.SRGBColorSpace)) : [200, 200, 200], dbl = mat.side === THREE.DoubleSide;
-    M.multiplyMatrices(from, o.matrixWorld); Q.getNormalMatrix(M);
+    // Many small things of one shape, such as bags: each at its own place, in its own colour.
+    for (let k = 0; k < (o.isInstancedMesh ? o.count : 1); k++) {
+    M.multiplyMatrices(from, o.matrixWorld); if (o.isInstancedMesh) { const own = new THREE.Matrix4(); o.getMatrixAt(k, own); if (Math.abs(own.determinant()) < 1e-9) continue; M.multiply(own); }
+    Q.getNormalMatrix(M);
+    const tint = o.userData.tints?.[k] ?? null;
     for (let t = start; t < end; t += 3) {
       const id = [0, 1, 2].map((k) => (I ? I.getX(t + k) : t + k));
       if (Number.isNaN(P[id[0] * 3])) continue; // a hidden part
@@ -57,9 +61,10 @@ export function triangles(root, from = new THREE.Matrix4(), out = { V: [], N: []
         v.set(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]).applyMatrix4(M); out.V.push(v.x, v.y, v.z);
         if (f) v.copy(f); else v.set(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]);
         v.applyMatrix3(Q).normalize(); out.N.push(v.x, v.y, v.z);
-        if (pc) out.C.push(pc.getX(i) * 255, pc.getY(i) * 255, pc.getZ(i) * 255); else out.C.push(...base);
+        if (tint) out.C.push(...tint); else if (pc) out.C.push(pc.getX(i) * 255, pc.getY(i) * 255, pc.getZ(i) * 255); else out.C.push(...base);
       }
       out.both.push(dbl ? 1 : 0);
+    }
     }
   });
   return out;
