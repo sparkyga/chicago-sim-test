@@ -193,7 +193,7 @@ export function lookOf(a: Pack['a'], b: number): Look {
   } else if (st === STYLE.INDUSTRIAL) { L.win = WIN.STEEL; L.head = r(4) < 0.4 ? HEAD.ARCH : HEAD.BRICK; L.trim = 1; L.frame = of(5, 2, 5, 0, 3); L.mark = MARK.CORBEL; L.top = r(6) < 0.3 ? TOP.STEP : TOP.COPING; }
   else if (st === STYLE.CIVIC) { L.win = L.trade === PUBLIC.FIRE ? WIN.SMALL : WIN.TRIPLE; L.head = HEAD.FULL; L.frame = of(5, 1, 4, 0); L.top = TOP.STONE; L.mark = MARK.BAND | MARK.BELT | MARK.QUOINS | MARK.ROUGH; }
   else if (st === STYLE.TOWER_OLD) { L.win = of(4, WIN.TALL, WIN.PAIR); L.trim = of(5, 0, 2, 0); L.frame = of(6, 0, 1, 2); L.top = TOP.STONE; L.mark = MARK.BAND | MARK.ROUGH | (r(9) < 0.5 ? MARK.QUOINS : 0); }
-  else if (st === STYLE.CHURCH) { L.door = 0.5; L.trim = of(5, 0, 0, 1); L.head = HEAD.ROUND; L.mark = MARK.CORBEL | MARK.ROUGH; }
+  else if (st === STYLE.CHURCH) { L.door = 0.5; L.trim = of(5, 0, 0, 1); L.head = HEAD.ROUND; L.mark = MARK.CORBEL | MARK.ROUGH; if (!pitched) L.top = TOP.GABLE; }
   else if (st === STYLE.GARAGE) { L.win = Math.floor(r(4) * 3); L.frame = Math.floor(dice(seed, 5) * 8); }
   if (era < 1960 && st <= STYLE.STORE) L.mark |= MARK.OLD;
   if ((st === STYLE.STORE || st === STYLE.BRICK && shop || st === STYLE.INDUSTRIAL) && dice(seed, 14) < 0.4) L.mark |= MARK.AD;
@@ -261,7 +261,7 @@ export function frontOf(k: Look, L: number, lv: number, shop: boolean, door: boo
     return { bays, doors: [Math.min(Math.max(L * k.door, 1.15), L - 1.15)], n: 1 };
   }
   // Long fronts repeat: an entrance between two bays every dozen metres, as the six-flats and corridor buildings do.
-  const late = k.era > 1945, n = Math.max(1, Math.round(L / ((late ? 21 : 12) + 3.5 * dice(k.row, 31)))), S = L / n, bays: Bay[] = [], doors: number[] = [];
+  const late = k.era > 1945, n = st === STYLE.CHURCH ? 1 : Math.max(1, Math.round(L / ((late ? 21 : 12) + 3.5 * dice(k.row, 31)))), S = L / n, bays: Bay[] = [], doors: number[] = [];
   if (some && !(st === STYLE.MODERN && k.win === WIN.WIDE && dice(k.row, 33) < 0.4)) {
     const one = st === STYLE.MODERN && late, w = one ? Math.min(4.2, S * 0.24) : Math.min(k.bay === 2 ? 3.4 : 3.2, S * 0.27), d = k.bay === 2 ? 0.62 : 0.85, side = S * (one ? 0.27 : 0.23);
     for (let s = 0; s < n; s++) bays.push({ u: s * S + side, w, d, kind: k.bay === 3 ? 1 : k.bay }, { u: (s + 1) * S - side, w, d, kind: k.bay === 3 ? 1 : k.bay });

@@ -209,6 +209,9 @@ def main():
     log("styles after ", np.bincount(style, minlength=16).tolist())
     log("shops with a known trade", int(((sell & 31) > 0).sum()), "public buildings by kind", np.bincount(sell[st == CIVIC] & 31).tolist(), "canopies over pumps", int((sell[st == CANOPY] & 1).sum()))
     num = np.array([0 if b["style"] in (GARAGE, 14, 15) else number(b) for b in B])
+    # Garages carry the number of the house in front of them.
+    own, garages = np.flatnonzero((num > 0) & fronted), np.flatnonzero(st == GARAGE)
+    num[garages] = num[own[shapely.STRtree(geo[own]).nearest(geo[garages])]]
     log("house numbers", int((num > 0).sum()), "of them on the map or in the records", sum(1 for b in B if b["style"] and (b["tags"].get("addr:housenumber") or (b["city"] or {}).get("label_hous"))))
     # ---- in the order of the chunks ----
     nx, nz, size_, x0, z0 = man["nx"], man["nz"], man["chunk"], man["x0"], man["z0"]

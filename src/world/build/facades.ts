@@ -174,10 +174,11 @@ export function buildFacades(p: Pack): FacadeGeo {
           // The cut corner of a corner shop: its door is there, and over it a turret or just the next floors. The walls beside it end at the turret.
           const nook = (q: number) => { const n = e - s, w = s + ((q - s + n) % n), x = s + ((w - s + 1) % n), l = Math.hypot(vxy[x * 2] - vxy[w * 2], vxy[x * 2 + 1] - vxy[w * 2 + 1]) * 0.01; return shop && ground && !roof && kind === 2 && !plain && vf[w] === 2 && Math.abs(l - CUT * 1.4142) < 0.22 && (vf[s + ((w - s - 1 + n) % n)] & 3) === 2 && (vf[x] & 3) === 2; };
           const here = nook(i), towered = Q.n > 1 && !on && K.era < 1932 && dice(K.row, 82) < 0.62, lim0 = towered && nook(i - 1) ? TURRET : 0, lim1 = L - (towered && nook(i + 1) ? TURRET : 0);
-          const F = frontOf(on || plain || roof ? { ...K, bay: 0 } : K, L, Q.n, shop, home && !!(vf[i] & 4) && !shop), at0 = F.doors[0] ?? 0, door = Math.round((at0 / L) * 255), sign = signOf(K.trade, sd);
+          const F = frontOf(on || plain || roof ? { ...K, bay: 0 } : K, L, Q.n, shop, home && !!(vf[i] & 4) && !shop), at0 = F.doors[0] ?? 0, door = st === STYLE.GARAGE ? a.bnum?.[b] >> 8 : Math.round((at0 / L) * 255), sign = signOf(K.trade, sd);
           const bays = home && ground && !plain && !roof && !on && !here ? F.bays.filter((q) => q.u - q.w / 2 > lim0 + (lim0 && 0.3) - 0.01 && q.u + q.w / 2 < lim1 - (lim1 < L ? 0.3 : 0) + 0.01) : [], square = bays[0]?.kind === 2, inset = (w: number) => (square ? 0.02 : Math.min(0.85, w * 0.28));
           // No edge where the wall goes on above or ends under a pitched roof. On other sides than the front, 1 says so.
           l2 = on || roof ? (K.mark & ~3) | (kind === 2 ? 0 : 1) : kind === 2 ? K.mark : K.mark & ~3;
+          if (st === STYLE.GARAGE) l2 = a.bnum?.[b] & 255; // no marks, but the number of its house, here and in place of the door
           if (st === STYLE.CHURCH && kind && !plain && !canopy && ground && L > 7 && !on) {
             // Buttresses between the windows, in the rhythm of the shader.
             const n = Math.max(1, Math.floor((L - 0.35) / (kind === 2 ? 3.6 : kind === 1 ? 5.58 : 3.78))), cw = L / n, h = Math.min(eave - o - 1.6, 7.5), d = 0.5, w = 0.26, dr = vf[i] & 4 ? L / 2 : -9;
@@ -314,7 +315,7 @@ export function buildFacades(p: Pack): FacadeGeo {
               if (k + 2 === line.length && t1 === null) piece(B, P(m1, -0.2, m), P(m1, -0.2, t), up(B, t), cc);
             }
           }
-          if (L > 4.4 && !plain && !corner && !lim0 && lim1 === L && L < 90 && ground) for (let part = 0, S = L / F.n; part < F.n; part++) {
+          if (L > 4.4 && !plain && (!corner || st === STYLE.CHURCH) && !lim0 && lim1 === L && L < 90 && ground) for (let part = 0, S = L / F.n; part < F.n; part++) {
             /** Brick over the edge of the roof, from one point of a line to the next, capped with stone, o metres out from the wall. */
             const raise = (line: [number, number][], o: number) => { for (let k = 0; k + 1 < line.length; k++) {
               const [m0, h0] = line[k], [m1, h1] = line[k + 1], lip = o + 0.05;
@@ -325,10 +326,11 @@ export function buildFacades(p: Pack): FacadeGeo {
               } else { const A = P(m0, o - (h1 > h0 ? 0.21 : 0), hw + Math.min(h0, h1)), B = P(m0, o - (h1 > h0 ? 0 : 0.21), hw + Math.min(h0, h1)), y = hw + Math.max(h0, h1); piece(A, B, [B[0], y, B[2]], [A[0], y, A[2]], trim); }
             } };
             // Crests over the middle of the front: steps, a low arch or a small gable. Or short piers at its ends and over the bays.
-            const m = (part + 0.5) * S, w = Math.min(S * 0.36, 3.2), lift = K.top === TOP.STEP ? 0.55 : 0.75;
-            const line: [number, number][] | null = K.top === TOP.STEP ? [[m - w, 0], [m - w, lift * 0.5], [m - w * 0.55, lift * 0.5], [m - w * 0.55, lift], [m + w * 0.55, lift], [m + w * 0.55, lift * 0.5], [m + w, lift * 0.5], [m + w, 0]]
+            const m = (part + 0.5) * S, nave = st === STYLE.CHURCH, w = nave ? S * 0.555 : Math.min(S * 0.36, 3.2), lift = nave ? Math.min(2.6, S * 0.2) : K.top === TOP.STEP ? 0.55 : 0.75;
+            const line: [number, number][] | null = nave && (!(vf[i] & 4) || L > 34) ? null : K.top === TOP.STEP ? [[m - w, 0], [m - w, lift * 0.5], [m - w * 0.55, lift * 0.5], [m - w * 0.55, lift], [m + w * 0.55, lift], [m + w * 0.55, lift * 0.5], [m + w, lift * 0.5], [m + w, 0]]
               : K.top === TOP.CURVE ? [-1, -0.6, -0.2, 0.2, 0.6, 1].map((q) => [m + w * 0.8 * q, lift * Math.sqrt(1 - q * q * 0.98)] as [number, number]) : K.top === TOP.GABLE ? [[m - w * 0.9, 0], [m, lift * 1.25], [m + w * 0.9, 0]] : null;
             if (line) raise(line, 0);
+            if (nave && line) for (const [cw, y0, y1] of [[0.09, 0, 1.6], [0.42, 0.95, 1.12]]) { const y = hw + lift * 1.25 + 0.03; for (const [o, k] of [[-0.05, 1], [-0.16, -1]]) piece(P(m - cw * k, o, y + y0), P(m + cw * k, o, y + y0), P(m + cw * k, o, y + y1), P(m - cw * k, o, y + y1), metal); }
             if (K.top === TOP.PIERS) {
               const pier = (u: number, w: number, h: number, o: number) => raise([[u - w / 2, 0], [u - w / 2, h], [u + w / 2, h], [u + w / 2, 0]], o), mine = bays.filter((q) => q.u > part * S && q.u < (part + 1) * S), wide = 0.75;
               for (const { u, w, d: D } of mine) { const e = inset(w); if (w - 2 * e > 1.3) { pier(u - w / 2 + e + wide * 0.35, wide * 0.7, 0.3, D); pier(u + w / 2 - e - wide * 0.35, wide * 0.7, 0.3, D); } }

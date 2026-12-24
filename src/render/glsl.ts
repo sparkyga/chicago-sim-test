@@ -264,7 +264,7 @@ vec4 shopRoom(vec2 p, vec2 eye, int tr, float r, float px) {
 void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, vec4 F, vec3 wp, float pu, float pv) {
   float b0 = floor(inf.x / 16.0), st = inf.x - b0 * 16.0, lv = max(1.0, mod(inf.z, 64.0)), spare = floor(inf.z / 64.0) * 0.4, sd = inf.w;
   b0 *= 0.15;
-  int fl = int(inf.y + 0.5), kind = fl & 3, L0 = int(lk.x + 0.5), L1 = int(lk.y + 0.5), mark = int(lk.z + 0.5), win = L0 & 7, head = (L0 >> 3) & 7, orn = L0 >> 6;
+  int fl = int(inf.y + 0.5), kind = fl & 3, L0 = int(lk.x + 0.5), L1 = int(lk.y + 0.5), mark = st < 0.5 ? 0 : int(lk.z + 0.5), win = L0 & 7, head = (L0 >> 3) & 7, orn = L0 >> 6;
   bool ground = (fl & 16) != 0, shopH = (fl & 8) != 0, shop = shopH && kind == 2 && ground, ent = (fl & 4) != 0, bay = (fl & 32) != 0;
   vec3 trim = TRIM[L1 & 7], frameC = FRAME[(L1 >> 3) & 7], metal = METAL[L1 >> 6], Tn = vec3(N.z, 0.0, -N.x);
   float px = max(pu, pv), u = F.x, v = F.y, L = F.z, H = F.w, e = max(pu, 0.001), g = max(pv, 0.001);
@@ -336,8 +336,9 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
     }
     if (kind == 2) wall = mix(wall, trim, max(band(u, -1.0, 0.13, e), band(u, L - 0.13, L + 1.0, e)) * (bay ? 0.0 : 1.0));
   } else if (st < 0.5) { // garages: brick, boards or blocks
-    float m = 1.0 - smoothstep(0.03, 0.10, px);
+    float m = 1.0 - smoothstep(0.03, 0.10, px); vec3 board = fract(sd * 0.27) < 0.55 ? vec3(0.60, 0.58, 0.53) : fract(sd * 0.27) < 0.8 ? vec3(0.055, 0.06, 0.065) : col * 0.55;
     wall = win == 0 ? bricks(wall, vec2(u, v), px, 0.8, sd) : wall * (0.94 + 0.1 * vnoise(vec2(u, v) * 0.5 + sd)) * (1.0 - 0.2 * m * band(fract(v / (win == 1 ? 0.16 : 0.2)), 0.0, 0.14, pv / 0.18));
+    wall = mix(wall, board, max(band(v, H - 0.19, H + 0.02, g), win == 1 ? max(band(u, -1.0, 0.10, e), band(u, L - 0.10, L + 1.0, e)) * step(v, H) : 0.0)); wall *= 1.0 - 0.3 * band(v, H - 0.27, H - 0.19, g); // boards along the edge of the roof and at the corners
   } else if (face) wall = ashlar(wall, vec2(u, v), px, rough * 0.6, sd);
   else if (masonry) wall = bricks(wall, vec2(u, v), px, side && st < 5.5 ? 1.0 : 0.15, sd);
   else {
@@ -358,7 +359,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   wall *= 1.0 - (side ? 0.14 : 0.07) * smoothstep(0.45, 0.9, vnoise(vec2(u * 1.3, v * 0.12) + sd));
   float topH = (st > 0.5 && st < 1.5 ? 0.4 : 0.8) + spare;
   int band_ = mark & 3;
-  bool quoins = (mark & 8) != 0 && kind == 2 && !bay;
+  bool quoins = (mark & 8) != 0 && kind == 2 && !bay && L > 1.4;
   if (st > 1.5) {
     if (!side) {
       if (ground && !shop && b0 > 0.5 && (mark & 32) != 0) wall = mix(wall, ashlar(face ? col * 0.93 : trim * 0.92, vec2(u, v), px, 1.0, sd), band(v, -9.0, b0 - 0.05, g));
@@ -619,6 +620,10 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
     if (h11(sd * 1.3) > 0.6) dc = mix(dc, vec3(0.05, 0.06, 0.07), band(fract(y), 0.25, 0.8, g / 0.54) * band(fract((x + hw) / 0.62), 0.18, 0.88, e / 0.62) * band(y, 3.0, 4.0, g / 0.54));
     c = mix(c, vec3(0.42, 0.40, 0.36), band(x, -hw - 0.12, hw + 0.12, e) * band(v, -1.0, 2.29, g));
     c = mix(c, dc * (1.0 - 0.45 * band(v, 2.0, 2.16, g)), k);
+    if (lk.z + lk.w > 0.5 && H > 2.7) { // the number of the house it belongs to
+      float num = lk.z + 256.0 * lk.w, len = num > 999.5 ? 4.0 : num > 99.5 ? 3.0 : num > 9.5 ? 2.0 : 1.0; vec2 q = vec2(x, v - 2.485);
+      c = mix(c, vec3(0.03), band(abs(q.x), -1.0, 0.25, e) * band(q.y, -0.10, 0.10, g)); c = mix(c, vec3(0.72, 0.70, 0.64), digits(num, len, vec2(q.x / (len * 0.078) + 0.5, q.y / 0.14 + 0.5), g / 0.14));
+    }
     vec2 z = vec2(x - hw - 0.28, v - 1.95); c = mix(c, vec3(0.05), band(z.x, -0.07, 0.07, e) * band(z.y, -0.1, 0.1, g));
     glow += uNight * LAMP * step(0.45, h11(sd * 2.1)) * (0.5 * exp(-dot(z, z) * 1.6) + 1.2 * band(z.x, -0.07, 0.07, e) * band(z.y, -0.1, 0.1, g));
   }
