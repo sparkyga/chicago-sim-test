@@ -7,10 +7,17 @@ import { flat, walls, type XZ } from '../exteriors/roofs';
 
 const ST = M.STONE, CUT = M.CONCRETE, B = M.BRICK;
 
+/** A plain arched window in a flat stone band, some 25 triangles: for the many small ones and for those high up. */
+export function plainArch(S: Shape, x: number, y: number, z: number, w: number, h: number, trim: number, o: { glass?: number; t?: number; bar?: number } = {}) {
+  const { glass = 0x2c353b, t = w * 0.16, bar } = o, r = w / 2, foot = h - r, N = 5, P = (e: number, i: number, d: number) => { const a = (Math.PI * i) / N; return [x + d, y + foot + Math.sin(a) * e, z + Math.cos(a) * e]; }, c = [x + 0.03, y + foot, z];
+  S.quad([x + 0.03, y, z + r], [x + 0.03, y, z - r], [x + 0.03, y + foot, z - r], [x + 0.03, y + foot, z + r], glass, M.GLASS); for (let i = 0; i < N; i++) { S.quad(c, c, P(r, i + 1, 0.03), P(r, i, 0.03), glass, M.GLASS); S.quad(P(r, i, 0.07), P(r + t, i, 0.07), P(r + t, i + 1, 0.07), P(r, i + 1, 0.07), trim, CUT); }
+  for (const s of [1, -1]) { const a = z + s * (r + (s > 0 ? t : 0)), b = z + s * (r + (s > 0 ? 0 : t)); S.quad([x + 0.07, y, a], [x + 0.07, y, b], [x + 0.07, y + foot, b], [x + 0.07, y + foot, a], trim, CUT); }
+  if (bar !== undefined) { S.quad([x + 0.05, y, z + 0.04], [x + 0.05, y, z - 0.04], [x + 0.05, y + h, z - 0.04], [x + 0.05, y + h, z + 0.04], bar); for (const v of [y + h * 0.3, y + foot]) S.quad([x + 0.05, v - 0.04, z + r], [x + 0.05, v - 0.04, z - r], [x + 0.05, v + 0.04, z - r], [x + 0.05, v + 0.04, z + r], bar); }
+}
 /** Row of small arches on slim columns, `n` of them, `w` wide in all, with the sill at y. */
 function arches(S: Shape, y: number, z: number, n: number, w: number, h: number, trim: number, x = 0) {
-  const s = w / n; for (let i = 0; i < n; i++) { const u = z - w / 2 + s * (i + 0.5); win(S, x, y, u, s * 0.74, h, { arch: true, cols: 1, rows: 1, frame: 0x2a2b2a, trim, sill: false, surround: s * 0.12 }); }
-  for (let i = 0; i <= n; i++) S.cyl(x + 0.14, z - w / 2 + s * i, y, y + h - s * 0.4, s * 0.1, s * 0.09, 6, trim, CUT); S.box(x + 0.14, y - 0.12, z, 0.34, 0.24, w + 0.5, trim, CUT, 'k');
+  const s = w / n; for (let i = 0; i < n; i++) { const u = z - w / 2 + s * (i + 0.5); plainArch(S, x, y, u, s * 0.72, h, trim); }
+  for (let i = 0; i <= n; i++) S.cyl(x + 0.14, z - w / 2 + s * i, y, y + h - s * 0.4, s * 0.1, s * 0.09, 4, trim, CUT, false); S.box(x + 0.14, y - 0.12, z, 0.34, 0.24, w + 0.5, trim, CUT, 'k');
 }
 
 /** Opening with a pointed head, a flat pane of any colour in a stone frame. */
@@ -39,14 +46,14 @@ export function temple(k: Kit) {
   walls(D, oct, LOW - 0.3, MID, st, ST); p.block(oct, 5, MID); flat(D, oct, MID - 0.1, 0x8d877b, CUT);
   each(p, oct, (S, l, i) => {
     if (!i) return;
-    corbels(S, 0, MID - 1.25, -l / 2, l / 2, lt, CUT, { step: 0.75, h: 0.55, d: 0.26 }); S.box(0.16, MID - 0.3, 0, 0.5, 0.5, l + 0.4, lt, CUT, 'k'); for (const y of [9.2, 13.4]) S.box(0.03, y, 0, 0.1, 0.5, l + 0.05, lt, CUT, 'k');
+    corbels(S, 0, MID - 1.25, -l / 2, l / 2, lt, CUT, { step: 1.25, h: 0.6, d: 0.26 }); S.box(0.16, MID - 0.3, 0, 0.5, 0.5, l + 0.4, lt, CUT, 'k'); for (const y of [9.2, 13.4]) S.box(0.03, y, 0, 0.1, 0.5, l + 0.05, lt, CUT, 'k');
     if (i === 1 || i === 3 || i === 5) { const c = i === 1 ? 1.6 : i === 5 ? -1.6 : 0; // three tall arches, a column between them
-      for (const e of [-1, 0, 1]) win(S, 0, up(7.4), c + e * 3.05, 2.15, 8.1, { arch: true, cols: 3, rows: 7, frame: 0x2d2f2c, trim: lt, surround: 0.3, glass: 0x27323a });
+      for (const e of [-1, 0, 1]) win(S, 0, up(7.4), c + e * 3.05, 2.15, 8.1, { arch: true, cols: 3, rows: 5, frame: 0x2d2f2c, trim: lt, surround: 0.3, glass: 0x27323a });
       for (const e of [-0.5, 0.5]) { S.cyl(0.3, c + e * 3.05, 7.6, 13.6, 0.26, 0.24, 10, lt, CUT); S.box(0.3, 13.8, c + e * 3.05, 0.7, 0.5, 0.75, lt, CUT); S.box(0.3, 7.4, c + e * 3.05, 0.7, 0.4, 0.75, lt, CUT); } S.box(0.2, 7.1, c, 0.5, 0.34, 10, lt, CUT, 'k'); }
   });
   const cx = 0.8, up2: XZ[] = [[-13.4, -7], [-13.4, 7], [-7, 14.6], [8.6, 14.6], [15, 8.2], [15, -8.2], [8.6, -14.6], [-7, -14.6]], C: XZ = [cx, 0];
   walls(D, up2, MID - 0.2, TOP, st, ST); p.block(up2, MID - 0.5, TOP);
-  each(p, up2, (S, l) => { corbels(S, 0, TOP - 1.1, -l / 2, l / 2, lt, CUT, { step: 0.7, h: 0.5, d: 0.24 }); S.box(0.18, TOP - 0.2, 0, 0.56, 0.44, l + 0.4, lt, CUT, 'k'); S.box(0.03, MID + 1.2, 0, 0.1, 0.4, l, lt, CUT, 'k'); for (const e of l > 12 ? [-3.4, 3.4] : [0]) arches(S, MID + 2.1, e, 3, 3.6, 2.7, lt); });
+  each(p, up2, (S, l, i) => { corbels(S, 0, TOP - 1.1, -l / 2, l / 2, lt, CUT, { step: 1.3, h: 0.55, d: 0.24 }); S.box(0.18, TOP - 0.2, 0, 0.56, 0.44, l + 0.4, lt, CUT, 'k'); S.box(0.03, MID + 1.2, 0, 0.1, 0.4, l, lt, CUT, 'k'); if (i) for (const e of l > 12 ? [-3.4, 3.4] : [0]) arches(S, MID + 2.1, e, 3, 3.6, 2.7, lt); });
   // Eight slopes of slate up to a small flat top.
   const eave = up2.map(([x, z]): XZ => [cx + (x - cx) * 1.035, z * 1.035]), cap = up2.map(([x, z]): XZ => [cx + (x - cx) * 0.13, z * 0.13]);
   eave.forEach((a, i) => { const b = eave[(i + 1) % 8], c = cap[(i + 1) % 8], d = cap[i]; D.quad([a[0], TOP, a[1]], [b[0], TOP, b[1]], [c[0], 32.6, c[1]], [d[0], 32.6, d[1]], i % 2 ? roof : 0x76736c, M.SHINGLE); D.beam([a[0], TOP + 0.05, a[1]], [d[0], 32.65, d[1]], 0.22, 0x5b5953); });
