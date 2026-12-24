@@ -17,32 +17,36 @@ export const BENCHES: Bench[] = [...[-BAY, 0, BAY].map((z) => ({ x: 4.6, z: z + 
  *  from `hi`, are only there for a tall picture: the far half of the ceiling goes on over the ridge, or one would see the sky above it. */
 export interface Cut { lo: number; west: number; east: number; hi: number; all: number }
 
-/** The hall: roof, curtains, lamps and what stands beside the courts. `S` is seen from one side, `T` from both, `V` is netting. */
-export function inside(B: Builder, S: Shape, T: Shape, V: Shape, G: Shape, art: Prints, dark: Shades): { S: Cut; V: Cut } {
-  beyond(S, -1);
-  const lo = S.idx.n;
+/** The hall: roof, curtains, lamps and what stands beside the courts. `S` is seen from one side, `T` from both, `V` is netting, `G` glass. Made in small
+ *  pieces, a few of them per frame, while the player walks up to the door. */
+export function* inside(B: Builder, S: Shape, T: Shape, V: Shape, G: Shape, art: Prints, dark: Shades): Generator<void, { S: Cut; V: Cut; dark: Cut }> {
+  beyond(S, dark, -1);
+  const lo = S.idx.n, dlo = dark.n;
   half(S, -1);
   // The rail of the back curtain goes with the roof: from behind it would cross the picture.
   S.beam([WEST - 0.04, 3.03, -22.7], [WEST - 0.04, 3.03, 22.9], 0.07, STEEL);
-  const west = S.idx.n;
-  floors(B, S, dark); walls(S); curtains(B, S, T, V, dark); lamps(S);
-  for (const z of [-BAY, 0, BAY]) court(B, S, dark, z);
-  strip(B, S, art, dark);
-  const east = S.idx.n, net = V.idx.n;
-  half(S, 1);
-  damen(B, S, V, art, dark);
-  lobby(B, S, T, G, art, dark);
-  const hi = S.idx.n;
-  beyond(S, 1);
-  painted(S); painted(T);
-  return { S: { lo, west, east, hi, all: S.idx.n }, V: { lo: 0, west: 0, east: net, hi: V.idx.n, all: V.idx.n } };
+  dark.quad([[WEST, -22.86, 0.4], [WEST + 1.1, -22.86, 0], [WEST + 1.1, 22.86, 0], [WEST, 22.86, 0.4]]);
+  const west = S.idx.n, dwest = dark.n;
+  yield;
+  floors(B, S, dark); walls(S); yield;
+  curtains(B, S, T, V, dark); yield;
+  lamps(S); strip(B, S, art, dark); yield;
+  for (const z of [-BAY, 0, BAY]) { court(B, S, dark, z); yield; }
+  const east = S.idx.n, net = V.idx.n, deast = dark.n;
+  half(S, 1); yield;
+  damen(B, S, V, art, dark); yield;
+  yield* lobby(B, S, T, G, art, dark);
+  const hi = S.idx.n, dhi = dark.n;
+  beyond(S, dark, 1);
+  yield* painted(S); yield* painted(T);
+  return { S: { lo, west, east, hi, all: S.idx.n }, V: { lo: 0, west: 0, east: net, hi: V.idx.n, all: V.idx.n }, dark: { lo: dlo, west: dwest, east: deast, hi: dhi, all: dark.n } };
 }
 /** For a tall picture: one half of the ceiling, drawn on past the ridge, and the floor behind the other baseline, drawn on past the wall. */
-function beyond(S: Shape, s: 1 | -1) { const x = (d: number) => RIDGE - s * d, y = (d: number) => deck(RIDGE) + d * FALL, n = 6; for (let i = 0; i < n; i++) for (let j = 0; j < 8; j++) { const a = i * 2.6, b = a + 2.6, z = IN.z0 + (j * (IN.z1 - IN.z0)) / 8, w = z + (IN.z1 - IN.z0) / 8; facing(S, [x(a), y(a), z], [x(b), y(b), z], [x(b), y(b), w], [x(a), y(a), w], [-s * FALL, -1, 0], BOARD, M.BOARDS); } const e = s > 0 ? WEST + 0.03 : EAST - 0.03; facing(S, [e, -0.004, -22.86], [e - s * 9, -0.004, -22.86], [e - s * 9, -0.004, 22.86], [e, -0.004, 22.86], [0, 1, 0], 0x567f63); }
+function beyond(S: Shape, dark: Shades, s: 1 | -1) { const x = (d: number) => RIDGE - s * d, y = (d: number) => deck(RIDGE) + d * FALL, n = 6; for (let i = 0; i < n; i++) for (let j = 0; j < 8; j++) { const a = i * 2.6, b = a + 2.6, z = IN.z0 + (j * (IN.z1 - IN.z0)) / 8, w = z + (IN.z1 - IN.z0) / 8; facing(S, [x(a), y(a), z], [x(b), y(b), z], [x(b), y(b), w], [x(a), y(a), w], [-s * FALL, -1, 0], BOARD, M.BOARDS); } const e = s > 0 ? WEST + 0.03 : EAST - 0.03; facing(S, [e, -0.004, -22.86], [e - s * 9, -0.004, -22.86], [e - s * 9, -0.004, 22.86], [e, -0.004, 22.86], [0, 1, 0], 0x567f63); const w = s > 0 ? WEST : IN.x1; dark.quad([[w, -22.86, dim(w, 5)], [w - s * 9, -22.86, 0.34], [w - s * 9, 22.86, 0.34], [w, 22.86, dim(w, 5)]]); }
 
 /** One side of the roof from below: boards, beams along the hall, and its half of the four frames. */
 function half(S: Shape, s: 1 | -1) {
-  const end = s > 0 ? IN.x1 : IN.x0, nx = 9, nz = 13, X = (i: number) => RIDGE + ((end - RIDGE) * i) / nx, Z = (j: number) => IN.z0 + ((IN.z1 - IN.z0) * j) / nz, down: P3 = [0, -1, 0];
+  const end = s > 0 ? IN.x1 : IN.x0, nx = 9, nz = 13, X = (i: number) => (s < 0 && i === 7 ? CUT[1][0] : RIDGE + ((end - RIDGE) * i) / nx), Z = (j: number) => IN.z0 + ((IN.z1 - IN.z0) * j) / nz, down: P3 = [0, -1, 0];
   // In the northwest the outer corner is cut off.
   const nw = (x: number, z: number): P3 => { const lim = CUT[0][1] + ((x - CUT[0][0]) / (CUT[1][0] - CUT[0][0])) * (CUT[1][1] - CUT[0][1]); return [x, deck(x), s < 0 ? Math.max(z, Math.max(lim, IN.z0)) : z]; };
   for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) facing(S, nw(X(i), Z(j)), nw(X(i + 1), Z(j)), nw(X(i + 1), Z(j + 1)), nw(X(i), Z(j + 1)), down, BOARD, M.BOARDS);
@@ -72,6 +76,8 @@ function half(S: Shape, s: 1 | -1) {
 }
 
 const NET = 0x2f6350;
+/** How dark the floor is at a point. */
+const dim = (x: number, z: number) => { const e = Math.max(0, Math.abs(x) - 9) / 9, m = Math.abs(Math.abs(((z / BAY) % 1 + 1) % 1 - 0.5) * 2); return 0.04 + 0.2 * e * e + 0.09 * (1 - m); };
 const flat = (S: Shape, x0: number, z0: number, x1: number, z1: number, n = 1, k = 1) => { for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const a = x0 + ((x1 - x0) * i) / n, b = x0 + ((x1 - x0) * (i + 1)) / n, c = z0 + ((z1 - z0) * j) / k, d = z0 + ((z1 - z0) * (j + 1)) / k; S.quad([a, 0, d], [b, 0, d], [b, 0, c], [a, 0, c], FLOOR, M.CONCRETE); } };
 /** What one walks on outside the courts. The paving of the courts lies level with it. */
 function floors(B: Builder, S: Shape, dark: Shades) {
@@ -80,19 +86,25 @@ function floors(B: Builder, S: Shape, dark: Shades) {
   flat(S, PASS.x0 - 0.05, IN.z0 - 0.3, PASS.x1 + 0.05, IN.z0);
   B.floors.poly(([[WEST - 0.4, -22.5], [WEST, -22.86], [CUT[1][0], IN.z0], [IN.x1 + 0.1, IN.z0], [IN.x1 + 0.1, IN.z1], [WEST - 0.4, IN.z1]] as [number, number][]).map(([x, z]) => { const p = B.world(x, 0, z); return [p[0], p[2]]; }), B.y, 0.2);
   // The lamps hang between the courts, so it gets darker toward the walls.
-  const dim = (x: number, z: number) => { const e = Math.max(0, Math.abs(x) - 9) / 9, m = Math.abs(Math.abs(((z / BAY) % 1 + 1) % 1 - 0.5) * 2); return 0.04 + 0.2 * e * e + 0.09 * (1 - m) * (Math.abs(z) < 23 ? 1 : 0); }, nx = 18, nz = 26, X = (i: number) => WEST + ((IN.x1 - WEST) * i) / nx, Z = (j: number) => -22.86 + ((IN.z1 + 22.86) * j) / nz;
+  const nx = 18, nz = 26, X = (i: number) => WEST + ((IN.x1 - WEST) * i) / nx, Z = (j: number) => -22.86 + ((IN.z1 + 22.86) * j) / nz;
   for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) dark.quad([[X(i), Z(j), dim(X(i), Z(j))], [X(i + 1), Z(j), dim(X(i + 1), Z(j))], [X(i + 1), Z(j + 1), dim(X(i + 1), Z(j + 1))], [X(i), Z(j + 1), dim(X(i), Z(j + 1))]], 0.01, X(i) > EAST - 1 ? 0.25 : 1);
 }
 
 function walls(S: Shape) {
-  const bands: [number, number, number][] = [[1.15, DADO, M.STONE], [99, CREAMY, M.STONE]];
+  const bands: [number, number, number][] = [[1.15, DADO, M.TILE], [99, CREAMY, M.STONE]];
   // North, with the window and the passage to the lobby; then the cut corner, west and south.
   const N = new Face(S, CUT[1][0], 0, IN.z0, 1, 0), at = (x: number) => x - CUT[1][0];
-  lining(N, IN.x1 - CUT[1][0], (u) => deck(CUT[1][0] + u), [{ u0: at(PASS.x0), u1: at(PASS.x1), v0: 0, v1: PASS.h }, { u0: at(VIEW.x0), u1: at(VIEW.x1), v0: VIEW.y0, v1: VIEW.y1 }], bands);
+  lining(N, IN.x1 - CUT[1][0], (u) => deck(CUT[1][0] + u), [{ u0: at(PASS.x0), u1: at(PASS.x1), v0: 0, v1: PASS.h }, { u0: at(VIEW.x0), u1: at(VIEW.x1), v0: VIEW.y0, v1: VIEW.y1 }], bands, 1.9, at(RIDGE));
   const l = Math.hypot(CUT[1][0] - CUT[0][0], CUT[1][1] - CUT[0][1]), rx = (CUT[1][0] - CUT[0][0]) / l;
   lining(new Face(S, CUT[0][0], 0, CUT[0][1], rx, (CUT[1][1] - CUT[0][1]) / l), l, (u) => deck(CUT[0][0] + rx * u), [], bands);
   lining(new Face(S, IN.x0, 2.9, IN.z1, 0, -1), IN.z1 - CUT[0][1], () => deck(IN.x0) - 2.9, [], [[99, CREAMY, M.STONE]]);
-  lining(new Face(S, IN.x1, 0, IN.z1, -1, 0), IN.x1 - IN.x0, (u) => deck(IN.x1 - u), [], bands);
+  lining(new Face(S, IN.x1, 0, IN.z1, -1, 0), IN.x1 - IN.x0, (u) => deck(IN.x1 - u), [], bands, 1.9, IN.x1 - RIDGE);
+  // Somebody painted the way of a ball on both ends of the hall, high up: a lob, a bounce, and gone. Pale, or one would play at it.
+  for (const [F, x, s] of [[new Face(S, 0, 0, IN.z0, 1, 0), -11.5, 1], [new Face(S, 0, 0, IN.z1, -1, 0), -11, 1]] as const) {
+    const way = (u: number) => (u < 14 ? 4.7 + 3.6 * (1 - ((u - 5.2) / 8.8) ** 2) : 4.7 + 1.5 * (1 - ((u - 18.4) / 4.4) ** 2));
+    for (let u = 0.2; u < 20.6; u += 0.86) { const v = way(u); if (v < deck(F.p(x + u * s, 0)[0]) - 0.5) F.disc(x + u * s, v, 0.13, 0.02, 14, 0x6f9a85); }
+    F.disc(x + 21.4 * s, way(21.4), 0.42, 0.02, 24, 0xc9bf62); for (const e of [-1, 1]) F.ring(x + 21.4 * s + e * 0.5, way(21.4) - e * 0.12, 0.31, 0.365, 0.02, 0.026, 0xe9e2d1, 0, e < 0 ? -0.13 : 0.37, e < 0 ? 0.13 : 0.63, 8);
+  }
   // Timber round the window and the passage.
   for (const [x0, x1, y0, y1] of [[PASS.x0, PASS.x1, 0, PASS.h], [VIEW.x0, VIEW.x1, VIEW.y0, VIEW.y1]]) {
     const w = 0.09, q = (a: number, b: number, c: number, d: number) => { N.bar(at(a), b, at(c), d, -0.28, 0.03, TIMBER); N.back(at(a), b, at(c), d, -0.3, TIMBER); };
@@ -105,11 +117,10 @@ function curtains(B: Builder, S: Shape, T: Shape, V: Shape, dark: Shades) {
   // Behind the baselines in the west: heavy cloth, seen only from the front, so that a camera behind it looks through.
   cloth(S, WEST, 22.86, WEST, -22.86, 0.03, 3.0, 0.07, 0.62, CLOTH, 5);
   B.block([[IN.x0 - 0.05, -22.45], [WEST - 0.02, -22.86], [WEST - 0.02, IN.z1], [IN.x0 - 0.05, IN.z1]], -0.2, 3.02);
-  dark.quad([[WEST, -22.86, 0.4], [WEST + 1.1, -22.86, 0], [WEST + 1.1, 22.86, 0], [WEST, 22.86, 0.4]]);
   // Between the courts, and beside the outer ones: a skirt of cloth that no ball gets under, netting above it.
   for (const z of ROWS) {
     const south = z > 22;
-    cloth(T, WEST, z, EAST, z, 0.03, SKIRT, 0.02, 0.95, CLOTH, 4);
+    cloth(T, WEST, z, EAST, z, 0.03, SKIRT, 0.007, 1.1, CLOTH, 4);
     const n = 9; for (let i = 0; i < n; i++) { const a = WEST + ((EAST - WEST) * i) / n, b = WEST + ((EAST - WEST) * (i + 1)) / n; V.quad([a, SKIRT - 0.04, z], [b, SKIRT - 0.04, z], [b, SIDETOP, z], [a, SIDETOP, z], NET, 0); }
     S.beam([WEST - 0.3, SIDETOP, z], [EAST + 0.05, SIDETOP, z], 0.022, 0x8c9490);
     S.beam([WEST, SKIRT, z], [EAST, SKIRT, z], 0.03, DARKGREEN);
@@ -127,7 +138,7 @@ function lamps(S: Shape) {
     for (const x of [-11.6, -5.8, 0, 5.8, 11.6]) S.beam([x, y, z], [x, deck(x) - 0.3, z], 0.022, 0x6b736f);
     for (const x of LAMPS) {
       S.beam([x, GLOW + 0.3, z], [x, y, z], 0.03, 0x6b736f);
-      S.cyl(x, z, GLOW, GLOW + 0.26, 0.4, 0.11, 12, 0x2f5a49, M.GLOSS, false); S.cyl(x, z, GLOW + 0.26, GLOW + 0.36, 0.11, 0.08, 8, 0x2f5a49, M.GLOSS);
+      S.cyl(x, z, GLOW, GLOW + 0.26, 0.4, 0.11, 12, 0x2f5a49, 0, false); S.cyl(x, z, GLOW + 0.26, GLOW + 0.36, 0.11, 0.08, 8, 0x2f5a49);
       const n = 12, p = (i: number, q: number, h: number): P3 => [x + Math.cos((i / n) * 6.28319) * q, GLOW + h, z + Math.sin((i / n) * 6.28319) * q];
       for (let i = 0; i < n; i++) { S.quad(p(i, 0.4, 0), p(i + 1, 0.4, 0), p(i + 1, 0.2, 0.16), p(i, 0.2, 0.16), 0xfff1d2, M.LIT); S.quad(p(i, 0.2, 0.16), p(i + 1, 0.2, 0.16), p(i + 1, 0, 0.16), p(i, 0, 0.16), 0xfffaf0, M.LIT); }
     }
@@ -167,10 +178,10 @@ function strip(B: Builder, S: Shape, art: Prints, dark: Shades) {
   dark.quad([[CUT[1][0], IN.z0, 0.34], [IN.x1, IN.z0, 0.34], [IN.x1, IN.z0 + 0.7, 0], [CUT[1][0], IN.z0 + 0.7, 0]]);
   // Clock: hands are added by the hall itself.
   art.on(N, art.paint(256, 256, dial), CLOCK.x - CLOCK.r, CLOCK.y - CLOCK.r, CLOCK.x + CLOCK.r, CLOCK.y + CLOCK.r, 0.05);
-  N.ring(CLOCK.x, CLOCK.y, CLOCK.r - 0.02, CLOCK.r + 0.06, 0, 0.09, DARKGREEN, M.GLOSS, 0, 1, 28);
+  N.ring(CLOCK.x, CLOCK.y, CLOCK.r - 0.02, CLOCK.r + 0.06, 0, 0.09, DARKGREEN, 0, 0, 1, 28);
   // A ball machine under its cover, rolled-up nets, a ladder on hooks.
   turned(S, -9.4, 0, -24.7, 0.2, () => {
-    S.box(0, 0.42, 0, 0.62, 0.62, 0.52, 0x35506e, M.GLOSS); S.quad([-0.42, 1.12, 0.36], [0.42, 1.12, 0.36], [0.31, 0.74, 0.26], [-0.31, 0.74, 0.26], 0xc9cdc9, 0, true); S.quad([0.42, 1.12, -0.36], [-0.42, 1.12, -0.36], [-0.31, 0.74, -0.26], [0.31, 0.74, -0.26], 0xc9cdc9, 0, true); S.quad([0.42, 1.12, 0.36], [0.42, 1.12, -0.36], [0.31, 0.74, -0.26], [0.31, 0.74, 0.26], 0xc9cdc9, 0, true); S.quad([-0.42, 1.12, -0.36], [-0.42, 1.12, 0.36], [-0.31, 0.74, 0.26], [-0.31, 0.74, -0.26], 0xc9cdc9, 0, true);
+    S.box(0, 0.42, 0, 0.62, 0.62, 0.52, 0x35506e); S.quad([-0.42, 1.12, 0.36], [0.42, 1.12, 0.36], [0.31, 0.74, 0.26], [-0.31, 0.74, 0.26], 0xc9cdc9, 0, true); S.quad([0.42, 1.12, -0.36], [-0.42, 1.12, -0.36], [-0.31, 0.74, -0.26], [0.31, 0.74, -0.26], 0xc9cdc9, 0, true); S.quad([0.42, 1.12, 0.36], [0.42, 1.12, -0.36], [0.31, 0.74, -0.26], [0.31, 0.74, 0.26], 0xc9cdc9, 0, true); S.quad([-0.42, 1.12, -0.36], [-0.42, 1.12, 0.36], [-0.31, 0.74, 0.26], [-0.31, 0.74, -0.26], 0xc9cdc9, 0, true);
     S.disc(0.312, 0.5, 0, 0.09, 12, 0x15191b); for (const s of [-1, 1]) S.cylZ(-0.2, 0.11, s * 0.3, 0.11, 0.05, 12, 0x23282a);
   });
   B.block(turnedRing(-9.4, -24.7, 0.2, 0.42, 0.36), -0.2, 1.12); dark.foot(-9.7, -24.95, -9.1, -24.45, 0.3, 0.42);
@@ -221,7 +232,7 @@ function damen(B: Builder, S: Shape, V: Shape, art: Prints, dark: Shades) {
   });
   // The wall: green to the elbow, cream above, and the old factory windows with two rows of glass blocks left.
   const E = new Face(S, IN.x1, 0, IN.z0, 0, 1), L = IN.z1 - IN.z0, bays = [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5].map((k) => k * LINE), at = (z: number) => z - IN.z0;
-  lining(E, L, () => deck(IN.x1), bays.map((z) => ({ u0: at(z - 2.35), u1: at(z + 2.35), v0: BLOCKS, v1: HEAD })), [[1.15, DADO, M.STONE], [99, CREAMY, M.STONE]]);
+  lining(E, L, () => deck(IN.x1), bays.map((z) => ({ u0: at(z - 2.35), u1: at(z + 2.35), v0: BLOCKS, v1: HEAD })), [[1.15, DADO, M.TILE], [99, CREAMY, M.STONE]]);
   E.bar(0, 1.15, L, 1.21, 0, 0.03, WOOD);
   const G = new Face(V, IN.x1, 0, IN.z0, 0, 1);
   for (const z of bays) { G.rect(at(z - 2.35), BLOCKS, at(z + 2.35), HEAD, -0.07, 0x9fb9ba, 1); E.bar(at(z - 2.45), BLOCKS - 0.06, at(z + 2.45), BLOCKS, -0.07, 0.07, 0xd8cfbb); E.bar(at(z - 2.35), HEAD - 0.03, at(z + 2.35), HEAD, -0.07, 0, 0xc9bfa9, 0, 'f'); }

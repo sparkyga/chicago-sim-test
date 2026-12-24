@@ -72,7 +72,7 @@ export function outside(B: Builder, art: Prints) {
   row(east, [1.48, 9.1, 16.72, 24.34, 31.96, 39.58, 47.2, 54.82, 63.35, 69.6], 4.7, true, [0, 7], [door, big, small]);
   row(west, [0, 7.06, 14.68, 22.3, 29.92, 37.54, 45.5], 4.4, false);
   row(south1, [0, 11.65], 5.4, false, [], [], true);
-  wall(step1, [], false); wall(step2, [], false); wall(cut, [], false);
+  wall(step1, [], false); wall(step2, [], false); wall(cut, [], true);
   row(south2, [0, 5.2, 10.4], 3.3, false, [], [], true);
   wall(south3, [], true);
   row(north, [0, 6.37, 12.74, 19.1], 3.7, false, [1], [], true);

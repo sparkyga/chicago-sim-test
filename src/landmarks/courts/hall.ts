@@ -9,34 +9,45 @@ import { WEAR } from '../../render/people';
 import type { Room } from '../../render/rooms';
 import { Shape } from '../../world/build/shape';
 import { sit } from '../halls/sit';
-import { Prints, roomy } from '../shows/kit';
+import { Prints, roomy, Slow } from '../shows/kit';
 import type { Group } from './data';
 import { BENCHES, CLOCK, HEATERS, inside } from './hall/inside';
-import { Shades, spots, VEIL } from './hall/light';
+import { Shades, SHELL, spots, VEIL } from './hall/light';
 import { BELL, MACHINE, SEAT, SHEET, SMALL } from './hall/lobby';
 import { outside } from './hall/outside';
-import { builder, DOOR, FENCE, group, HALL, IN, LOBBY, OUT } from './hall/plan';
+import { builder, deck, DOOR, EAST, FENCE, group, HALL, IN, LOBBY, OUT, WEST } from './hall/plan';
 import { furnish } from './look';
 import type { Place } from './tennis';
 
 /** What the camera can see of the hall from where it is now. */
-interface Eyes { /** The player is under this roof. */ in: boolean; /** Somebody plays: the camera stands outside, behind the wall. 1 looks east. */ play: 0 | 1 | -1; shell: boolean; rooms: boolean }
+interface Eyes { /** The player is under this roof. */ in: boolean; /** A game is on, seen toward the east (1) or the west. */ play: 0 | 1 | -1; /** The same once the camera has gone out through wall or roof. */ cut: 0 | 1 | -1; shell: boolean; rooms: boolean }
 
 /** Indoor courts at 2445 North Elston Avenue: three of them side by side, for the winter. `open` puts rackets, balls and a partner on them. */
 export function hall(g: Game, open: (q: Group, p: Place) => { meshes: THREE.Mesh[]; close: () => void } | null) {
   const B0 = builder(), W = g.world, P = g.player, cam = g.stage.camera, q = group(), mid = q.courts[0];
   const at = (x: number, z: number): [number, number] => { const p = B0.world(x, 0, z); return [p[0], p[2]]; }, c = Math.cos(HALL.a), s = Math.sin(HALL.a);
   W.clearing(OUT.map(([x, z]) => at(x, z)), { buildings: true });
-  // Room in front of the door. Trees that stand so close that their branches would come through the wall, and one in the lettering.
+  // Room in front of the door, and trees that stand right at a wall or in the lettering.
   const away = (x0: number, z0: number, x1: number, z1: number, o = {}) => W.clearing([[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([x, z]) => at(x, z)), { furniture: false, cars: false, ...o });
   away(18.9, -33, 22.7, -22.6, { cars: true }); away(18.9, 6.5, 20.4, 11); away(-17.5, -30.2, 1, -26.2); away(4.6, 32.4, 7, 34.8); away(-10, 23.6, -7, 26);
+  // The crowns along Damen Avenue are cut back to the wall, or their branches would come through it.
+  W.onChunk.push((k, on) => {
+    if (!on || Math.abs(k.x0 + 128 - HALL.x) > 170 || Math.abs(k.z0 + 128 - HALL.z) > 170) return;
+    for (let i = 0, T = k.trees; i < T.length; i += 16) {
+      const x = (k.x0 + T[i + 12] - HALL.x) * c - (k.z0 + T[i + 14] - HALL.z) * s, z = (k.x0 + T[i + 12] - HALL.x) * s + (k.z0 + T[i + 14] - HALL.z) * c, r = Math.hypot(T[i], T[i + 2]) * 1.28, f = (x - 18.95) / r;
+      if (x < 19 || x > 24 || z < -38 || z > 32 || f >= 1) continue;
+      for (const e of [0, 2, 8, 10]) T[i + e] *= f;
+      T[i + 5] *= (1 + f) / 2;
+    }
+  });
 
-  const eyes: Eyes = { in: false, play: 0, shell: true, rooms: false };
+  const eyes: Eyes = { in: false, play: 0, cut: 0, shell: true, rooms: false };
   const covers = (x: number, y: number, z: number) => y > -0.6 && y < 10.3 && ((x > IN.x0 - 0.1 && x < IN.x1 + 0.2 && z > LOBBY.z1 && z < IN.z1 + 0.1) || (x > LOBBY.x0 - 0.1 && x < LOBBY.x1 + 0.2 && z > LOBBY.z0 - 0.1 && z <= LOBBY.z1));
   const look = () => {
     const px = (P.x - HALL.x) * c - (P.z - HALL.z) * s, pz = (P.x - HALL.x) * s + (P.z - HALL.z) * c, e = cam.position, cx = (e.x - HALL.x) * c - (e.z - HALL.z) * s, cz = (e.x - HALL.x) * s + (e.z - HALL.z) * c, eye = covers(cx, e.y - HALL.y, cz);
     eyes.in = covers(px, P.y - HALL.y, pz);
     eyes.play = eyes.in && g.act?.title === 'Tennis' ? (Math.sin(P.yaw - HALL.a) < 0 ? 1 : -1) : 0;
+    eyes.cut = cx < WEST + 0.5 || cx > EAST - 0.5 || e.y - y > deck(cx) - 0.5 ? eyes.play : 0;
     // From the courts nothing of the street can be seen, and from the street only what is behind the door on Damen Avenue.
     eyes.shell = !eyes.play && !(eyes.in && eye && pz > -16 && cz > -16);
     eyes.rooms = eyes.in || eye || (cx > 17.4 && Math.hypot(cx - 18.8, cz - DOOR.z) < 75);
@@ -60,13 +71,14 @@ export function hall(g: Game, open: (q: Group, p: Place) => { meshes: THREE.Mesh
       out.root!.visible = eyes.shell; shut.visible = !(eyes.rooms && inner);
       porch.level = 0.34 * U.uNight.value;
     } });
+    (out.root!.children[0] as THREE.Mesh).material = SHELL;
     return out;
   } });
 
   let inner = false;
+  const works = new Slow(function* () { const B = builder(), art = new Prints(1800, 1040), V = new Shape(), G = new Shape(), dark = new Shades(), cut = yield* inside(B, roomy(B.draw, 34000), roomy(B.thin, 4000), V, G, art, dark); return { B, art, V, G, dark, cut }; });
   g.sites.add({ id: 'courts:hall', x: HALL.x, z: HALL.z, r: 130, build() {
-    const B = builder(), l = furnish(q), art = new Prints(1560, 900), S = roomy(B.draw, 60000), V = new Shape(), G = new Shape(), dark = new Shades();
-    const cut = inside(B, S, roomy(B.thin, 9000), V, G, art, dark), prints = art.mesh(), glass = new THREE.Mesh(geometry(G.done()), PANE), veil = new THREE.Mesh(geometry(V.done()), VEIL), shade = dark.mesh(), feet = spots(2), doors = new Doors(), hands = new Hands();
+    const { B, art, V, G, dark, cut } = works.take(), l = furnish(q), prints = art.mesh(), glass = new THREE.Mesh(geometry(G.done()), PANE), veil = new THREE.Mesh(geometry(V.done()), VEIL), shade = dark.mesh(), feet = spots(2), doors = new Doors(), hands = new Hands();
     glass.renderOrder = 4; veil.renderOrder = 5; veil.receiveShadow = true;
     const house = B.group(prints, glass, veil, shade, feet, ...doors.meshes, hands.mesh), main = house.children[0] as THREE.Mesh, rally = open(q, { floor: 'fast', hall: true, fence: FENCE }), root = new THREE.Group();
     root.add(house, l.near, l.nets!, ...(rally?.meshes ?? []));
@@ -74,7 +86,7 @@ export function hall(g: Game, open: (q: Group, p: Place) => { meshes: THREE.Mesh
     root.traverse((o) => { o.castShadow = false; });
     B.solids.prisms.push(...l.solids.prisms); B.solids.segs.push(...l.solids.segs); B.solids.posts.push(...l.solids.posts); B.floors.tri.push(...l.floors.tri);
     const mate = rally?.meshes.find((m) => m.userData.court)?.userData.court.mate as { x: number; z: number } | undefined, m4 = new THREE.Matrix4();
-    const range = (m: THREE.Mesh, k: { lo: number; west: number; east: number; hi: number; all: number }) => { const tall = cam.aspect < 1, a = eyes.play > 0 ? k.west : eyes.play < 0 && tall ? 0 : k.lo, b = eyes.play < 0 ? k.east : eyes.play > 0 && tall ? k.all : k.hi; m.geometry.setDrawRange(a, b - a); };
+    const range = (m: THREE.Mesh, k: { lo: number; west: number; east: number; hi: number; all: number }) => { const tall = cam.aspect < 1, a = eyes.cut > 0 ? k.west : eyes.cut < 0 && tall ? 0 : k.lo, b = eyes.cut < 0 ? k.east : eyes.cut > 0 && tall ? k.all : k.hi; m.geometry.setDrawRange(a, b - a); };
     inner = true;
     return {
       root, solids: B.solids, floors: B.floors, rooms: [big, small],
@@ -83,7 +95,7 @@ export function hall(g: Game, open: (q: Group, p: Place) => { meshes: THREE.Mesh
         // Only the three nearest rooms are lit. These two step aside while nobody can see them, and the hall grows over the place where the camera stands during a game.
         big.x = home[0] + (eyes.rooms ? 0 : 9e4); small.x = home[1] + (eyes.rooms && !eyes.play ? 0 : 9e4); big.hx = eyes.play ? 29 : wide; big.y1 = y + (eyes.play ? 27 : 10.3);
         if (!eyes.rooms) return;
-        range(main, cut.S); range(veil, cut.V); prints.geometry.setDrawRange(0, eyes.play < 0 ? 6 : Infinity); // the clock was painted first
+        range(main, cut.S); range(veil, cut.V); range(shade, cut.dark); prints.geometry.setDrawRange(0, eyes.cut < 0 ? 6 : Infinity); // the clock was painted first
         doors.update(dt, g, eyes); hands.update(g);
         // A soft shadow under whoever stands there.
         const put = (i: number, x: number, z: number, on: boolean) => { const u = (x - HALL.x) * c - (z - HALL.z) * s, v = (x - HALL.x) * s + (z - HALL.z) * c; feet.setMatrixAt(i, m4.makeScale(on ? 0.5 : 0, 1, on ? 0.5 : 0).setPosition(u, 0.016 + i * 0.001, v)); };
@@ -112,6 +124,7 @@ export function hall(g: Game, open: (q: Group, p: Place) => { meshes: THREE.Mesh
   const seats = [...BENCHES, SEAT].map((b) => { const [x, z] = at(b.x, b.z); return { x, y, z, yaw: B0.yaw(b.dx, b.dz) }; }), near = (p: readonly number[], x: number, z: number) => Math.hypot(p[0] - x, p[2] - z);
   let rung = 0, drunk = 0;
   g.each.push(() => {
+    if (!inner) { const d = Math.hypot(P.x - HALL.x, P.z - HALL.z); if (d < 240) works.step(2.5); else if (d > 320) works.drop(); }
     if (!inner || !eyes.in || g.act || !g.garage.walking || Math.abs(P.y - y) > 0.7) return;
     const x = (P.x - HALL.x) * c - (P.z - HALL.z) * s, z = (P.x - HALL.x) * s + (P.z - HALL.z) * c;
     let b: (typeof seats)[number] | null = null, bd = 1.25;

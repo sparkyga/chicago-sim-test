@@ -1,33 +1,32 @@
 import * as THREE from 'three';
-import { lambert } from '../../../render/materials';
+import { lambert, propMaterial } from '../../../render/materials';
 import type { Shape } from '../../../world/build/shape';
 import { BAY, GLOW, IN, LAMPS, LOBBY, ROWS } from './plan';
 
-const { hypot, max, min } = Math;
-const FAR = LAMPS[LAMPS.length - 1] + 0.4;
+const { max, min, sqrt } = Math, FAR = LAMPS[LAMPS.length - 1] + 0.4, MID = [(LOBBY.x0 + LOBBY.x1) / 2, LOBBY.h - 0.3, (LOBBY.z0 + LOBBY.z1) / 2];
 
 /** How much of the lamp light arrives at a point of a surface, 0 to 1: each row of lamps counts as one long lamp that shines down.
  *  A room has the same light everywhere for the shaders, so this is worked out once and stored in the colours of the corners. */
 export function lit(x: number, y: number, z: number, nx: number, ny: number, nz: number) {
   if (z < IN.z0 - 0.1) { // the lobby: one lamp in the middle of its ceiling
-    const dx = (LOBBY.x0 + LOBBY.x1) / 2 - x, dy = LOBBY.h - 0.3 - y, dz = (LOBBY.z0 + LOBBY.z1) / 2 - z, d = hypot(dx, dy, dz) + 0.01;
+    const dx = MID[0] - x, dy = MID[1] - y, dz = MID[2] - z, d = sqrt(dx * dx + dy * dy + dz * dz) + 0.01;
     return min(1, 0.6 + 0.1 * max(0, -ny) + (1.35 * max(0, (nx * dx + ny * dy + nz * dz) / d)) / (1.2 + d));
   }
   let s = 0.44 + 0.03 * max(0, -ny);
   const dx = max(-FAR, min(FAR, x)) - x, dy = GLOW - y;
-  for (const r of ROWS) { const dz = r - z, d = hypot(dx, dy, dz) + 0.01, f = (nx * dx + ny * dy + nz * dz) / d; if (f > 0 && dy > -0.4) s += (2.0 * f * min(1, 0.3 + max(0, dy) / d)) / (2.4 + d); }
+  if (dy > -0.4) for (let k = 0; k < 4; k++) { const dz = ROWS[k] - z, f = nx * dx + ny * dy + nz * dz; if (f > 0) { const d = sqrt(dx * dx + dy * dy + dz * dz) + 0.01; s += (2.0 * f * min(1, 0.3 + max(0, dy) / d)) / (d * (2.4 + d)); } }
   return min(1, s / 0.76);
 }
-/** Lamp light on everything drawn into a shape since corner `from`. What glows by itself (codes 1 to 13) stays as it is. */
-export function painted(S: Shape, from = 0) {
+/** Lamp light on everything drawn into a shape. What glows by itself (codes 1 to 13) stays as it is. Stops now and then. */
+export function* painted(S: Shape): Generator<void> {
   const P = S.pos.a, N = S.nrm.a, C = S.col.a;
-  for (let i = from; i < S.v; i++) {
+  for (let i = 0; i < S.v; i++) {
+    if (i % 5000 === 4999) yield;
     const p = i * 3, c = i * 4, m = C[c + 3];
     if (m === 1 || m === 8 || m === 12 || m === 13) continue;
     const k = lit(P[p], P[p + 1], P[p + 2], N[c] / 127, N[c + 1] / 127, N[c + 2] / 127) ** 0.4545;
     C[c] *= k; C[c + 1] *= k; C[c + 2] *= k;
   }
-  return S;
 }
 
 /** Darkness on the floor: under benches, at the foot of curtains, away from the lamps. */
@@ -56,6 +55,8 @@ const SHINE = new THREE.ShaderMaterial({
 });
 export class Shades {
   private pos: number[] = []; private f: number[] = []; private idx: number[] = [];
+  /** Corners used so far, to leave parts out later. */
+  get n() { return this.idx.length; }
   /** Four corners in order around the edge, each as dark as its number says. */
   quad(p: readonly (readonly [x: number, z: number, a: number])[], y = 0.012, shine = 0) {
     const k = this.pos.length / 3, turn = (p[2][0] - p[0][0]) * (p[3][1] - p[1][1]) - (p[2][1] - p[0][1]) * (p[3][0] - p[1][0]);
@@ -84,6 +85,15 @@ export function spots(n: number) {
   const m = new THREE.InstancedMesh(g, DARK, n);
   m.renderOrder = 3; m.frustumCulled = false;
   return m;
+}
+
+/** For walls and roof as the street sees them: the box of light around the courts is higher than the eaves, and without this the roof would
+ *  be lit by the lamps under it and have no snow. */
+export const SHELL = propMaterial();
+{
+  const was = SHELL.onBeforeCompile;
+  SHELL.name = 'prop-shell'; SHELL.customProgramCacheKey = () => 'prop-shell';
+  SHELL.onBeforeCompile = (q, r) => { was.call(SHELL, q, r); q.fragmentShader = q.fragmentShader.replace('vec4 rm = roomAt(vWP);', 'vec4 rm = roomAt(vWP); if (rm.a < 0.9) rm = vec4(0.0, 0.0, 0.0, 1.0);'); };
 }
 
 /** Green netting, and glass blocks seen from inside. Alpha code 0 is a net: cords close up, an even veil from farther away. Code 1 are the blocks:

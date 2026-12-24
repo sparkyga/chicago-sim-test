@@ -6,11 +6,11 @@ import { turned, turnedRing } from '../../shows/furniture';
 import type { Shades } from './light';
 import { ball, CREAM, GREEN } from './outside';
 
-export const CREAMY = 0xe9e1cd, DADO = 0x3c6a56, CLOTH = 0x2a5243, TIMBER = 0xb98a56, WOOD = 0xc79a66, BOARD = 0xd9c7a4, FLOOR = 0x8d877c, STEEL = 0x59625f, DARKGREEN = 0x23463a;
+export const CREAMY = 0xe9e2d1, DADO = 0x3c6a56, CLOTH = 0x2a5243, TIMBER = 0xb08a5e, WOOD = 0xc09a6d, BOARD = 0xdccbaa, FLOOR = 0x8d877c, STEEL = 0x59625f, DARKGREEN = 0x23463a;
 
-/** Inner face of a wall that reaches up to the roof, cut into cells so that lamp light can be painted on it. */
-export function lining(F: Face, L: number, top: (u: number) => number, holes: { u0: number; u1: number; v0: number; v1: number }[], bands: [to: number, color: number, code: number][], cell = 1.9) {
-  const cuts = [0, L, ...holes.flatMap((h) => [h.u0, h.u1])], rows = new Set([0]);
+/** Inner face of a wall that reaches up to the roof, cut into cells so that lamp light can be painted on it. `ridge` is where its top bends. */
+export function lining(F: Face, L: number, top: (u: number) => number, holes: { u0: number; u1: number; v0: number; v1: number }[], bands: [to: number, color: number, code: number][], cell = 1.9, ridge = -1) {
+  const cuts = [0, L, ...holes.flatMap((h) => [h.u0, h.u1]), ...(ridge > 0 ? [ridge] : [])], rows = new Set([0]);
   for (let i = 1, n = Math.round(L / cell); i < n; i++) { const u = (L * i) / n; if (cuts.every((c) => Math.abs(c - u) > cell * 0.3)) cuts.push(u); }
   const U = cuts.sort((a, b) => a - b);
   for (const h of holes) { rows.add(h.v0); rows.add(h.v1); }
@@ -35,11 +35,11 @@ export function cloth(S: Shape, x0: number, z0: number, x1: number, z1: number, 
 
 export interface Bench { x: number; z: number; dx: number; dz: number }
 /** Slatted bench on two steel feet, 1.8 m long. It looks along local z of the turned frame. */
-export function bench(B: Builder, S: Shape, b: Bench, dark: Shades, back = false) {
+export function bench(B: Builder, S: Shape, b: Bench, dark: Shades, back = false, color = WOOD) {
   const a = Math.atan2(b.dx, b.dz);
   turned(S, b.x, 0, b.z, a, () => {
-    for (const k of [-0.14, 0, 0.14]) S.box(0, 0.44, k, 1.8, 0.035, 0.115, WOOD, M.BOARDS);
-    if (back) for (const y of [0.62, 0.78]) S.box(0, y, -0.23, 1.8, 0.115, 0.03, WOOD, M.BOARDS);
+    for (const k of [-0.14, 0, 0.14]) S.box(0, 0.44, k, 1.8, 0.035, 0.115, color, M.BOARDS);
+    if (back) for (const y of [0.62, 0.78]) S.box(0, y, -0.23, 1.8, 0.115, 0.03, color, M.BOARDS);
     for (const s of [-0.66, 0.66]) { S.box(s, 0.4, 0, 0.05, 0.045, 0.36, STEEL); for (const k of [-0.15, 0.15]) S.box(s, 0.2, k, 0.05, 0.4, 0.045, STEEL, 0, 'tb'); if (back) S.beam([s, 0.4, -0.17], [s, 0.86, -0.25], 0.045, STEEL); }
   });
   B.block(turnedRing(b.x, b.z, a, 0.9, 0.2), -0.2, 0.46);
