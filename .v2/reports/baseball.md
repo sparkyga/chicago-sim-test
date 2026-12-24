@@ -42,14 +42,15 @@ Quests: "Home run" stays, "Short-handed" (16-inch in three parks), secret "Froze
 - Ball in the hand at release within 1 cm, on the bat within 8 cm, in a glove within 14 cm. No bone turns by more than 53° in a picture in any of 17 movements, on either side.
 - The camera turns by at most 90° a second in third person. It finds a place in the street for 34 of 34 balls that land there, in at most 4 ms.
 - 400 random hits on each of the six fields come to rest. The same round at 30, 60 and 144 pictures a second and with mouse, controller and touch.
-- Cost at bat: 219,947 triangles in all (common branch before: 220,157), 48 draw calls, 8 of them the game. A derby in front of 1,800 people: 270,343 in 49; phones get 600 people. A park game: 10,000 to 29,000 triangles in 8 to 10 calls. Computing time as when standing around (about 1 ms here).
+- Cost at bat: 219,427 triangles in all (before my work: 220,157), 48 draw calls, 8 of them the game. A derby in front of 1,800 people: 269,683 in 49; phones get 600 people. A park game: 10,000 to 29,000 triangles in 8 to 10 calls. Computing time as when standing around (about 1 ms here).
 
 ## Tests
 
-- New headless suites: `atbat`, `derby`, `softball`, `grounds`. `batting.sim.mjs` is rewritten, because it measured the old swing. Every old check is still there or has a successor: the direction keys now move the bat instead of the aim, and "Right on it" became the table of home runs by timing.
+- New headless suites: `atbat`, `derby`, `softball`, `diamonds` (Clemente field and Hamlin Park). `batting.sim.mjs` is rewritten, because it measured the old swing. Every old check is still there or has a successor: the direction keys now move the bat instead of the aim, and "Right on it" became the table of home runs by timing.
 - `batting.cjs` and `batting-phone.cjs` are rewritten for the new game, `softball.cjs` is new (desktop, upright, sideways).
 - `scenes.mjs` has `sixteen` and `hamlin`, and the suite `meet` breaks them off in every way.
-- RESULTS
+- Results: on the state merged with the common branch of 07:00 UTC all 62 headless suites ran once, 61 passed; `benches` missed one bench, and does so on the common branch without my work. On the state after the next merge (ballhawk, golf, fishing, climbing): `batting` 25, `atbat` 18, `derby` 16, `softball` 23, `diamonds` 8, `ballpark` 18, `odds` 31 checks, all passed; in the browser `batting` 15, `batting-phone` 19, `softball` 8, 6 and 6, `wrigley` 23, `ui` 25, all passed.
+- `meet.mjs`: it counts only things that belong to no place around. Its home corner stands at the edge of the range of a piece of the river bank, so it failed in about half of my runs; now 13 of 13 pass. It also names what it finds.
 
 ## Changes to shared files
 
@@ -57,12 +58,8 @@ Quests: "Home run" stays, "Short-handed" (16-inch in three parks), secret "Froze
 - `ui/card.ts`, `card.css`: `Result.art`, a small drawing on the card. `ui/hud.ts`: title cards wait while somebody plays.
 - `render/people.ts`: `keen` (full detail and a pose in every picture, however far) and `simple` (the opposite).
 - `anim/solve.ts`: with a bar in both hands, `tips` says which way the fingers lie. `core/audio.ts`: a band for `tone`.
+- `g.news`: ads and headlines for `shorthanded`, `derby` and `nine`.
 - `trailer/shots/play.cjs` uses the new at-bat; I have not run the trailer.
-
-## For the merge with "ballhawk"
-
-I tried it with their commit 4ed1d05: three conflicts, then types are clean and `hawk`, `odds`, `batting`, `softball` pass.
-`baseball/batting.ts`: take mine (`V.place` names the claim) and drop their getter `ground`. `landmarks/index.ts` and `tests/sim/scenes.mjs`: keep both sides.
 
 ## What is wrong or approximate, for LOG.md
 

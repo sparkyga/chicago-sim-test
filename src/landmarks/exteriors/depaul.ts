@@ -1,7 +1,7 @@
-import * as THREE from 'three';
 import { M } from '../../game/art';
-import { carGeometry } from '../../render/models';
+import { bodyMesh, CODE } from '../../render/bodies';
 import type { Shape } from '../../world/build/shape';
+import { CARS } from '../../world/palette';
 import { fill, lantern, opening, path, pave, ring } from './arches';
 import { person } from './figures';
 import { box, label, SERIF, write, type Kit, type Place } from './kit';
@@ -111,12 +111,11 @@ export function studentCenter(k: Kit) {
   const F1 = 18, arc = 2.9 / F1, fw = 2 * 1.235 * Math.tan(arc / 2); for (let i = 0; i < F1; i++) { const a = ((F1 - 1) / 2 - i) * arc; m.board(fw, 0.4, (h, w, v) => { box(h, 0, 0, w, v, '#d6c8b0'); h.save(); h.translate(-i * w, 0); write(h, 'MONSIGNOR JOHN EGAN', (F1 * w) / 2, v * 0.33, F1 * w * 0.8, v * 0.36, '#6b5b45', { font: SERIF, weight: 700 }); write(h, 'A TWENTIETH CENTURY PRIEST', (F1 * w) / 2, v * 0.74, F1 * w * 0.8, v * 0.24, '#6b5b45', { font: SERIF, weight: 700 }); h.restore(); }, Math.cos(a) * 1.237, 0.56, Math.sin(a) * 1.237, { a: -a, px: 170 }); }
 }
 
-const CARS: THREE.BufferGeometry[] = [];
 /** A car parked on ground of its own, world x and z. It goes into the shell of the group, so it costs no draw call. */
 function parked(k: Kit, type: number, x: number, z: number, a: number, paint: number) {
-  const g = (CARS[type] ??= carGeometry(type, true)), P = g.getAttribute('position').array, N = g.getAttribute('normal').array, C = g.getAttribute('pcol').array, p = k.at(x, z, a), S = p.draw, v = S.v, half = type === 2 ? 2.5 : 2.32;
-  for (let i = 0; i < P.length / 3; i++) { const c = (C[i * 4] << 16) | (C[i * 4 + 1] << 8) | C[i * 4 + 2], body = C[i * 4 + 3] > 127, glass = c === 0x1c2429; S.put(P[i * 3], P[i * 3 + 1], P[i * 3 + 2], N[i * 4] / 127, N[i * 4 + 1] / 127, N[i * 4 + 2] / 127, body ? paint : c, body ? M.GLOSS : glass ? M.GLASS : 0); }
-  for (const i of g.index!.array) S.idx.push(v + i);
+  const g = bodyMesh(type), P = g.pos, N = g.nrm, C = g.col, p = k.at(x, z, a), S = p.draw, v = S.v, half = CARS[type][0] / 2;
+  for (let i = 0; i < P.length / 3; i++) { const c = (C[i * 4] << 16) | (C[i * 4 + 1] << 8) | C[i * 4 + 2], code = C[i * 4 + 3], roof = code === CODE.SIGN; S.put(P[i * 3], roof ? 1 : P[i * 3 + 1], P[i * 3 + 2], N[i * 4] / 127, N[i * 4 + 1] / 127, N[i * 4 + 2] / 127, code === CODE.PAINT ? paint : c, code === CODE.PAINT ? M.GLOSS : code === CODE.GLASS ? M.GLASS : 0); }
+  for (const i of g.idx) S.idx.push(v + i);
   p.bump(-half, half, -0.94, 0.94, 0, 1.5);
 }
 
@@ -145,7 +144,7 @@ export function massacre(k: Kit) {
     edge(-18.6, -13.9, -4.62, -4.27); edge(-23.3, -18.5, -6.82, -6.42); edge(-13.95, -7.2, -6.72, -5.9); edge(-23.4, -23, -16.4, -6.42); D.box(-23.17, y + h / 2, -6.65, 0.34, h, 0.34, white, CUT, 'b'); for (const x of [-7.5, -10.8, -13.7]) D.box(x, y + h / 2, -6.1, 0.3, h, 0.3, white, CUT, 'b'); }
   // Cars as in the photo: a green van with its nose at the lawn, one across the end of the row, white ones by the alley. A skip across the alley.
   { const y = p.under(-40, 5); D.box(-40.2, y + 0.65, 5, 1.1, 1.3, 1.9, 0x9c2f2a, 0, 'b'); D.box(-40.2, y + 1.34, 5, 1.2, 0.08, 2, 0x26282a); p.bump(-40.8, -39.6, 4, 6, y, y + 1.35); }
-  const A = 0, V = 2, H = 1, S = -Math.PI / 2, out = Math.PI, car = (type: number, x: number, z: number, a: number, c: number) => parked(k, type, ...W(x, z), t + a, c);
+  const A = 0, V = 4, H = 1, S = -Math.PI / 2, out = Math.PI, car = (type: number, x: number, z: number, a: number, c: number) => parked(k, type, ...W(x, z), t + a, c);
   car(V, -15.6, 8.6, 0, 0x4a635c); car(A, -18.8, 3.4, 0.02, 0x27332f); car(V, -15.2, 0.6, S, 0x34383d); car(V, -28.1, 7, 0, 0xc9ccca); car(A, -28.2, 4.2, 0.02, 0xd9dad6); car(H, -28.3, 1.5, out, 0x2a333c); car(A, -28.2, 12.5, out, 0x33433a);
   trees(k, two.map(([x, z, r, h]) => [...W(x, z), r, h]));
 }

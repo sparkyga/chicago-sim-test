@@ -19,6 +19,7 @@ import * as K from './exteriors/germania';
 import * as C from './exteriors/goldcoast';
 import * as Y from './exteriors/latin';
 import * as D from './exteriors/houses';
+import { FRONTS } from './exteriors/fronts';
 import { clear, clearWall, group } from './exteriors/kit';
 import * as L from './exteriors/lakeview';
 import { birds, club, dogBeach, station } from './exteriors/lakeside';
@@ -59,6 +60,11 @@ import * as W from './exteriors/west';
 /** Signs, statues and small structures that make the places on the map recognisable from the street.
  *  Each group is one site of 150 to 250 m with two draw calls, plus one or two where something moves. */
 export function exteriors(g: Game) {
+  // Whoever jumps to a place looks at its front. The map parks its cars by rule, so one could stand right before their eyes.
+  for (const [x, z, u, v] of Object.values(FRONTS)) {
+    const l = Math.hypot(u - x, v - z), a = (u - x) / l, b = (v - z) / l, at = (f: number, s: number): [number, number] => [x + a * f - b * s, z + b * f + a * s], d = Math.min(l, 6);
+    g.world.clearing([at(-0.5, -2.7), at(d, -2.7), at(d, 2.7), at(-0.5, 2.7)], { trees: false, furniture: false });
+  }
   clear(g, 1463, 240, 13);
   group(g, 'honeycomb', 1463, 240, 'chunk', honeycomb);
 

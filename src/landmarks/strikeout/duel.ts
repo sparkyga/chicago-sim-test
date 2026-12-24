@@ -61,6 +61,8 @@ export class Duel {
   thrown = 0; readonly marks: Mark[] = [];
   /** The player had a chance at a ball: when the button went down, seconds beside the moment. */
   private pressed: number | null = null; caught = false; private wait = PAUSE.first; private done = false;
+  /** The pitcher is still on the way back to the line: the next pitch waits. Whoever draws them says so. */
+  away = false;
   say: (e: Said) => void = () => {};
   readonly y: number; private ground = (x: number, z: number) => this.world.surface(x, z).y;
 
@@ -82,7 +84,7 @@ export class Duel {
       const k = 1 - Math.exp(-14 * dt), x = max(-1, min(1, w.sx)) * SPOT.side, y = w.sy >= 0 ? BOX.mid + min(1, w.sy) * (SPOT.high - BOX.mid) : BOX.mid + max(-1, w.sy) * (BOX.mid - SPOT.low);
       this.spot.x += (x - this.spot.x) * k; this.spot.y += (y - this.spot.y) * k;
     }
-    if (this.phase === 'next') { if (this.t > this.wait) this.go('set'); } else if (this.phase === 'back') { if (this.t > PAUSE.back) this.go('set'); }
+    if (this.phase === 'next') { if (this.t > this.wait && !this.away) this.go('set'); } else if (this.phase === 'back') { if (this.t > PAUSE.back && !this.away) this.go('set'); }
     if (this.phase === 'set') { if (w.press) { this.go('wind'); this.t = w.ago; this.say('wind'); } } else if (this.phase === 'wind') {
       if (w.hold && this.t < WIND + 0.25) return;
       const e = this.t - (w.hold ? 0 : w.ago) - WIND;

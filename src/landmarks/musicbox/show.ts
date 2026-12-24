@@ -52,6 +52,9 @@ export class Show {
     this.music = overture(near); this.piano = pit(near);
   }
 
+  /** Second of the film, or -1, and whether there is applause. */
+  get film() { return this.t !== null && this.t > FILM && this.t < END ? this.t - FILM : -1; }
+  get claps() { return this.clap > 0; }
   get playing() { return this.t !== null; }
   get organ() { return this.t !== null && this.t > ORGAN - 0.4 && this.t < CURTAIN - 0.6; }
 
@@ -107,7 +110,7 @@ export class Show {
     const a = this.t!, t = (this.t = a + dt), { g } = this, was = (s: number) => a < s && t >= s;
     audio.own();
     if (t > ORGAN && t < CURTAIN) this.music.play(t - ORGAN);
-    if (was(CURTAIN - 0.9) || was(END + 0.2)) this.clap = 2.6;
+    if (was(CURTAIN - 0.9) || was(END + 0.2)) this.clap = 4.6;
     if (was(CURTAIN)) audio.hiss(900, 0.6, 0.05, 2.2, 0, 0.6);
     if (t > FILM && t < END) {
       const f = t - FILM;

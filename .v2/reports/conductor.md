@@ -17,11 +17,14 @@ figure, moves, border, green, bugs, kit, music, composers A to C, volleyball, ba
 | records | session_011MEMNj4aBsM1GP6zenrnH3 | since 07:19 |
 | farm | session_011MEMNhTRp3dc9HEe2wvLmt | since 07:19 |
 | table | session_011MEMNgAKtkf6cnSeZpbULr | since 07:20 |
+| pinball | session_011MEMNiFuoN9V5WXCk3nQ98 | started by the lead at 07:17 |
+| acting | session_011MEMNjNVDQREbaktC4bbez | started by the lead at 07:14 |
+| riding | session_011MEMNg8hQNF4AnTFEArdxT | started by the lead at 07:20 |
 | landmarks-park, landmarks-north, houses, hud | the old builders (max) | asked at 07:40 to merge the common branch as their last step |
 
 ## Open
 
 - After houses: somebody brings down the time to build a block (164 to 217 ms since green, 7 to 34 before).
 - `light` after street and houses; `switches` after street and houses.
-- pinball needs a builder for the room, the act and the suite.
 - Each merge: headless suites do not compile shaders. Take one browser picture before pushing.
+- After houses and street: make `public/data/ladders.bin` again (how: `free.md`). Until then `tinker` fails at the mini golf hut, where an old way out offers itself before the putter.
