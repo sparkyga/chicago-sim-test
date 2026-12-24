@@ -29,7 +29,7 @@ image = lambda l: l.flip(t.key, WATER)
 
 p = t.part("shore", "piano", level=0, pedal=True, room=-14, hall=-9, spread=0.1, pan=0.06, felt=0.15, fx=[width(0.7)])
 p.play(0, shore, v=(.46, .54, .48)).play(8, near, v=(.48, .56, .50)).play(17, shore.cut(28, 49), v=(.40, .36)).play(21, near, v=(.54, .66, .52))
-q = t.part("image", "piano", level=-2, pedal=True, hall=-4, sky=-7, spread=0.1, pan=0.12, felt=0.1, fx=[tape(wow=0.9, flutter=0.3, drive=0.1, age=0.1)])
+q = t.part("image", "piano", level=-2, pedal=True, hall=-4, sky=-7, spread=0.1, pan=0.12, felt=0.1, fx=[tape(wow=0.9, flutter=0.3, drive=0.1, age=0.1), tone(("bell", 2370, -5, 2.0))])
 q.play(9, image(shore), v=(.38, .50, .30)).play(21, image(near).up(12), v=(.50, .62, .50)).play(29, image(shore).up(12).cut(0, 42), v=(.50, .52, .36))
 
 # The left hand. Two, one and a half, one and a half, two: it goes up and comes back.
@@ -55,8 +55,9 @@ v.play(21, "f4+a4:6.6 -:.4 g4+b4:6.6 -:.4 a4+c5:6.6 -:.4 g4+c5:6.6 -:.4 g4+b4:6.
 v.play(29, "a4:14 g4:14", v=(.40, .30))
 
 # Lights on the water, here and there. Only D, G and A, which are next to nothing in this scale.
-g = t.part("glints", "celesta", level=-10, hall=-6, echo=-9, spread=0.8, fx=[tone(("bell", 2350, -5, 1.5))])
+g = t.part("glints", "pluck", level=-9, hall=-6, echo=-9, spread=0.8, fx=[tone(("bell", 2349, -8, 2.0))])
 g.drops(0, 8, 3.4, 84, 95, .34, .5, 2).drops(8, 17, 2.6, 84, 95, .38, .5, 2).drops(17, 21, 5, 84, 95, .30, .5, 2).drops(21, 29, 2.0, 84, 95, .40, .5, 2).drops(29, 35, 3.4, 84, 95, .34, .5, 2)
 g.notes = [e for e in g.notes if e[1] % 12 in (2, 7, 9)]
+t.excuse("balance", "a piano, voices and soft plucks: nothing here reaches above ten kilohertz")
 t.echo.update(beats=1.5, keep=0.4)
 t.tail = 10
