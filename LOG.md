@@ -325,11 +325,14 @@ Wrong or approximate:
 
 After version 2, 23 parts of the city were gone through with photographs, landmark reports and public records, building by building: schools first, then parks, houses of worship, landmarks and the rows on the main streets.
 
-- 6,184 buildings have a page of their own in `src/world/book`. Several hundred carry something built by hand (`src/landmarks/hoods`): portals, towers, signs, fences, playgrounds, or stand there drawn whole. All other buildings follow the rules.
+- About 6,180 buildings have a page of their own in `src/world/book`. Several hundred carry something built by hand (`src/landmarks/hoods`): portals, towers, signs, fences, playgrounds, or stand there drawn whole. All other buildings follow the rules.
 - A page can rest on a photo, on a written description, or only on a year and a number of storeys. What it is says `what`; pages without a photo mostly have guessed colours.
 - Wood or brick: for 17,507 homes the records of the Cook County Assessor (2025) say it, `pipeline/homes.py`. Before, lots were drawn, and about one in three was wrong. Homes without a number on the map and condominiums are still by lot. Siding over wood is not known.
 - `flat` in a page only works together with `high`. 873 pages say `flat` without it and still show the roof of the survey, often a gable.
-- Of the pages of the last round, made from catalogs and photos in bulk, one in two to one in five was looked at in the game, and about 90 were corrected. The others can still hold such mistakes: a loud colour, a shop front too many, a new house on the outline of an old one.
+- Of the pages of the last round, made from catalogs and photos in bulk, one in two to one in five was looked at in the game, and about 100 were corrected. The others can still hold such mistakes: a loud colour, a shop front too many, a new house on the outline of an old one.
+- Doors in the air: the map is built in blocks of 256 m, and where a house looks across the seam of a block, no steps can be built. At 1,189 houses the door is at the ground now. 97 more at the seams keep the height that their page gives, and 422 raised doors have other causes and are as they were.
+- Small faults seen and left: 1932 W School shows half a gable. In the row at 1755 N Hermitage all houses follow the rules again, because only one of them had a page.
+- The check in `hawk` that nobody is wedged at the end of a hedge finds no hedge end in the two playing fields any more, since the yards there have changed. It tests nothing until one grows there again. The check in `street` that vehicles do not touch allows one pair and finds one or two, by chance.
 - The draw of colours, porches and bays stays with the rules wherever no page says otherwise.
 - Backs, and sides that no photo shows, are guessed nearly everywhere. Photos are from 1910 to 2026, so a shop or a coat of paint can be older or newer than its neighbor's.
 - Where two people had drawn the same house, the one who had the neighborhood was kept.

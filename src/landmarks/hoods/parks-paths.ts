@@ -1,5 +1,6 @@
 import { M } from '../../game/art';
 import type { Game } from '../../game/game';
+import { FRONTS } from '../exteriors/fronts';
 import { group, type Kit, type Place } from '../exteriors/kit';
 import { PATH_BENCHES, PATH_LAMPS } from './parks-paths.data';
 
@@ -18,7 +19,8 @@ function bench(p: Place) {
 /** In squares of 120 m, so that only what is near is there. */
 export function paths(g: Game) {
   const S = 120, tiles = new Map<string, { L: typeof PATH_LAMPS; N: typeof PATH_BENCHES }>(), tile = (x: number, z: number) => { const k = `${Math.floor(x / S)},${Math.floor(z / S)}`; let t = tiles.get(k); if (!t) tiles.set(k, (t = { L: [], N: [] })); return t; };
-  for (const q of PATH_LAMPS) tile(q[0], q[1]).L.push(q); for (const q of PATH_BENCHES) tile(q[0], q[1]).N.push(q);
+  for (const q of PATH_LAMPS) tile(q[0], q[1]).L.push(q); // Where the map puts somebody down there is no bench: it would offer a seat before anything else, such as an answer to the tower at the beach.
+  for (const q of PATH_BENCHES) if (!Object.values(FRONTS).some(([x, z]) => Math.hypot(q[0] - x, q[1] - z) < 5)) tile(q[0], q[1]).N.push(q);
   for (const [k, { L, N }] of tiles) { const [i, j] = k.split(',').map(Number); group(g, `paths${k}`, (i + 0.5) * S, (j + 0.5) * S, 230, (q: Kit) => { q.cast = 90; for (const [x, z] of L) lamp(q.at(x, z)); for (const [x, z, a] of N) bench(q.at(x, z, a)); }); }
   g.world.lamps(PATH_LAMPS, 0.8);
 }
