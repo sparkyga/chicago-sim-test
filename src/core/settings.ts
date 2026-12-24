@@ -17,7 +17,16 @@ export interface Settings {
   /** The way to the waypoint: on the maps, on the ground as well, or not at all. */
   route: 'maps' | 'ground' | 'off';
   minimap: boolean;
+  /** The small map: size and zoom as a share of the usual, turning along with the player, round. */
+  mapSize: number; mapZoom: number; mapTurn: boolean; mapRound: boolean;
+  /** What both maps leave out: ids of `PARTS` in ui/map.ts and of layers from modules, with commas. */
+  mapHide: string;
   hints: boolean;
+  /** The other parts of the screen, see ui/screen.ts. */
+  showSign: boolean; showGrid: boolean; showArea: boolean; showWay: boolean; showCompass: boolean; showClock: boolean; showXp: boolean; showTitles: boolean;
+  showNotes: boolean; showTalk: boolean; showPrompt: boolean; showRide: boolean; showDot: boolean;
+  /** Size of all that, how solid its boxes are (0.85 is as drawn), and the color of bars and marks. */
+  uiScale: number; uiBack: number; uiColor: string;
   /** Lower the picture quality by itself when frames get slow. */
   auto: boolean;
   /** Draw at most 30 frames a second, which keeps phones and laptops cool. */
@@ -38,7 +47,12 @@ export const DEFAULTS: Settings = {
   life: 1,
   route: 'maps',
   minimap: true,
+  mapSize: 1, mapZoom: 1, mapTurn: false, mapRound: false,
+  mapHide: '',
   hints: true,
+  showSign: true, showGrid: true, showArea: true, showWay: true, showCompass: false, showClock: true, showXp: true, showTitles: true,
+  showNotes: true, showTalk: true, showPrompt: true, showRide: true, showDot: true,
+  uiScale: 1, uiBack: 0.85, uiColor: '#b3ddf2',
   auto: true,
   calm: false,
 };

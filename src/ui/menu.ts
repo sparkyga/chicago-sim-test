@@ -7,7 +7,8 @@ import type { Game } from '../game/game';
 import { Binder } from './binder';
 import { button, el, show } from './dom';
 import { journal } from './journal';
-import { MapView, type MapBase, type MapModel } from './map';
+import type { MapBase, MapModel } from './map';
+import { MapView } from './mapview';
 import { kit, options } from './options';
 import type { Desk, Kit } from './pages';
 
@@ -87,6 +88,8 @@ export class Menu {
     if (tab === 'help') this.help();
     if (tab !== 'map') this.panes.get(tab)!.scrollTop = 0;
   }
+  /** Every frame, also while the world stands still. */
+  tick(dt: number) { if (this.isOpen && this.tab === 'map') this.map.tick(dt); }
   /** The binder of the page that is open, if it is one. */
   get binder() { return !this.isOpen ? null : this.tab === 'journal' ? this.journal : this.tab === 'settings' ? this.settings : null; }
   private leave() { this.binder?.shut(); }

@@ -15,7 +15,7 @@ export class Tutorial {
     const P = g.player, G = g.garage, go = (need: number, ok: () => boolean) => (dt: number) => { if (ok()) this.a += Math.hypot(P.vx, P.vz) * dt; return this.a / need; };
     this.steps = [
       { text: 'Look around', tap: 'Drag on the right side to look around', keys: ['Mouse'], pad: ['Look around', ['Right stick']], done: () => Math.min(1, g.looked / 2.2) },
-      { text: 'Walk down the path. Shift runs, Space jumps.', tap: 'Walk down the path with your left thumb', keys: ['W', 'A', 'S', 'D'], pad: ['Walk down the path. Press the stick to run, A jumps.', ['Left stick']], done: go(14, () => G.walking) },
+      { text: 'Walk a little. Shift runs, Space jumps.', tap: 'Walk with your left thumb', keys: ['W', 'A', 'S', 'D'], pad: ['Walk a little. Press the stick to run, A jumps.', ['Left stick']], done: go(14, () => G.walking) },
       { text: 'Get your bike', tap: 'Tap Rides and pick the bike', keys: ['1'], pad: ['Open the garage and get your bike', ['Up']], done: () => (G.def?.id === 'bike' ? 1 : 0) },
       { text: 'Ride it. E gets you off, H rings the bell.', tap: 'Ride it. The left thumb steers.', keys: ['W'], pad: ['Ride it. X gets you off, LB rings the bell.', ['Left stick']], done: go(45, () => G.def?.id === 'bike') },
       { text: 'Put on the jetpack', tap: 'Tap Rides again and put on the jetpack', keys: ['2'], pad: ['Open the garage again and put on the jetpack', ['Up']], done: () => (G.def?.id === 'jetpack' ? 1 : 0) },

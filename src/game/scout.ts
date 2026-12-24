@@ -1,0 +1,123 @@
+import { HEIGHT, RADIUS } from '../player/player';
+import type { World } from '../world/world';
+
+/** Eight ways to go from a square, clockwise on the map, beginning in the east. */
+export const DX = [1, 1, 0, -1, -1, -1, 0, 1], DZ = [0, 1, 1, 1, 0, -1, -1, -1];
+/** How high one steps up, how far one lets oneself drop, and how far around the player it looks, in metres. */
+const STEP = 0.55, DROP = 1.4, REACH = 96;
+/** Metres to the side at which it looks for a gate. */
+const ASIDE = [1.3, -1.3, 2.5, -2.5];
+export type Stand = [number, number, number];
+
+/** Finds out between which squares of the router one can really get. Fences, garden walls, banks and railings are not on the map of the
+ *  ground, so this feels its way outward from where the player stands, with the same walls, steps and floors the player walks with, a little
+ *  in every frame. tests/tools/ways.mjs has done the same for the whole map and left the result in ways.bin; what is found here goes over it,
+ *  so that a fence that was moved since makes no difference. What nobody knows counts as open. */
+export class Scout {
+  /** For each square its ways east, southeast, south and southwest: the low four bits say tried, the high ones closed. */
+  readonly bits: Uint8Array;
+  /** The same high bits from the survey, and bit 0 where one can stand at all, 1 on a bridge, 2 below one. Null until it is loaded. */
+  base: Uint8Array | null = null;
+  /** Goes up whenever something turns out to be closed that was thought open. */
+  news = 0;
+  /** Where one stands in a square: x, y, z. This also says on which level, on a bridge or below it. */
+  readonly spots = new Map<number, Stand>();
+  /** Ways that only work some metres to the side: square * 8 + direction. */
+  private bends = new Map<number, number>();
+  private queue: number[] = []; private next = 0;
+  /** Squares at the rim, to go on from once the player has come closer. */
+  private rim: number[] = [];
+  private lookT = 0;
+
+  constructor(private W: World, private w: number, private h: number, private res: number) { this.bits = new Uint8Array(w * h); }
+
+  at(x: number, z: number) { const i = Math.floor((x - this.W.man.x0) / this.res), j = Math.floor((z - this.W.man.z0) / this.res); return i < 1 || j < 1 || i > this.w - 2 || j > this.h - 2 ? -1 : j * this.w + i; }
+  x(k: number) { return this.W.man.x0 + ((k % this.w) + 0.5) * this.res; }
+  z(k: number) { return this.W.man.z0 + (((k / this.w) | 0) + 0.5) * this.res; }
+
+  private tried(k: number, d: number) { return !!(this.bits[d < 4 ? k : k + DX[d] + DZ[d] * this.w] & (1 << (d & 3))); }
+  /** May one go this way? Yes, as long as nothing else is known. */
+  open(k: number, d: number) { const o = d < 4 ? k : k + DX[d] + DZ[d] * this.w, e = d & 3; return !((this.bits[o] & (1 << e) || !this.base ? this.bits[o] : this.base[o]) & (16 << e)); }
+  private note(k: number, d: number, ok: boolean) { const was = this.open(k, d), o = d < 4 ? k : k + DX[d] + DZ[d] * this.w, e = d & 3; this.bits[o] = (this.bits[o] & ~(16 << e)) | (1 << e) | (ok ? 0 : 16 << e); if (was && !ok) this.news++; }
+
+  /** Begin somewhere: one stands there. */
+  begin(s: Stand) { const k = this.at(s[0], s[2]); if (k >= 0 && !this.spots.has(k)) { this.spots.set(k, s); this.queue.push(k); } }
+  /** Go on for some milliseconds, around the player or wherever `near` says. `stands`: the player is on firm ground. Gives true while there is something left to try. */
+  work(ms: number, P: { x: number; y: number; z: number }, stands: boolean, dt: number, near = (k: number) => Math.hypot(this.x(k) - P.x, this.z(k) - P.z) < REACH) {
+    const t0 = performance.now();
+    if (stands) this.begin([P.x, P.y, P.z]);
+    if ((this.lookT -= dt) < 0) { this.lookT = 0.4; const r = this.rim; this.rim = []; for (const k of r) (near(k) ? this.queue : this.rim).push(k); }
+    if (this.next >= this.queue.length) { this.queue.length = this.next = 0; return false; }
+    const M = this.W.collision.moving, cars = M.splice(0); // traffic does not close a street
+    while (this.next < this.queue.length && performance.now() - t0 < ms) { const k = this.queue[this.next++]; if (near(k)) this.look(k); else this.rim.push(k); }
+    M.push(...cars);
+    if (this.next > 4000) { this.queue.splice(0, this.next); this.next = 0; }
+    return this.next < this.queue.length;
+  }
+
+  /** Try all ways out of a square. */
+  private look(k: number) {
+    const s = this.spots.get(k)!;
+    if (!this.W.surface(s[0], s[2]).loaded) { this.rim.push(k); return; }
+    for (let d = 0; d < 8; d++) {
+      if (this.tried(k, d)) continue;
+      const q = k + DX[d] + DZ[d] * this.w, i = q % this.w, j = (q / this.w) | 0;
+      if (i < 1 || j < 1 || i > this.w - 2 || j > this.h - 2) continue;
+      // Where somebody has stood already one has to come to that very spot, or a fence between the two would go unnoticed. Else any place in the square will do.
+      const x = this.x(q), z = this.z(q), there = this.spots.get(q), near = there ? 0.35 : 2.4;
+      let end = there ? this.walk(s, there[0], there[2], near) : this.walk(s, x, z, near);
+      if (end && there && Math.abs(end[1] - there[1]) > 1.5) { this.note(k, d, false); continue; } // that one is on another level, above or below a bridge
+      // Not straight? Perhaps a little to the side, through a gate, or the other way round, down a step.
+      const l = Math.hypot(DX[d], DZ[d]), nx = -DZ[d] / l, nz = DX[d] / l;
+      for (const o of ASIDE) { if (end) break; const a = this.walk(s, s[0] + nx * o, s[2] + nz * o, 0.5); if (!a) continue; const b = this.walk(a, x + nx * o, z + nz * o, 0.5); if (b && (end = there ? this.walk(b, there[0], there[2], near) : b)) this.bends.set(k * 8 + d, o); }
+      if (!end) { const y = this.W.floor(x, z, s[1] + 1.2).y, from: Stand = there ?? [x, y, z], p = there ? null : this.W.collision.resolve(x, z, y, y + HEIGHT, RADIUS, STEP); if (Math.abs(from[1] - s[1]) < 1.6 && !(p && (p.hx || p.hz)) && this.walk(from, s[0], s[2], 0.35)) end = from; }
+      this.note(k, d, !!end);
+      if (end && !there) { this.spots.set(q, end); this.queue.push(q); }
+    }
+  }
+
+  /** The places one passes on the way over these squares, as far as they have been tried: gates to the side of the straight line included. */
+  trail(squares: number[], from: number, most: number): Stand[] {
+    const out: Stand[] = [];
+    for (let n = from; n + 1 < squares.length && out.length < most; n++) {
+      const k = squares[n], q = squares[n + 1], a = this.spots.get(k), b = this.spots.get(q), i = (q % this.w) - (k % this.w), j = ((q / this.w) | 0) - ((k / this.w) | 0), d = DX.findIndex((v, e) => v === i && DZ[e] === j);
+      if (!a || !b || d < 0) break;
+      const o = this.bends.get(k * 8 + d) ?? -(this.bends.get(q * 8 + ((d + 4) & 7)) ?? 0);
+      if (o) { const l = Math.hypot(i, j), nx = (-j / l) * o, nz = (i / l) * o; out.push([a[0] + nx, a[1], a[2] + nz], [b[0] + nx, b[1], b[2] + nz]); }
+      out.push(b);
+    }
+    return out;
+  }
+
+  /** Can one simply walk there? */
+  straight(s: Readonly<Stand>, x: number, z: number, y?: number) { const e = this.walk(s, x, z, 0.45, 230); return !!e && (y === undefined || Math.abs(e[1] - y) < 1.5); }
+  /** A step to the side or back from which one can walk on to one of these places: out of a niche between a stoop and a tree. */
+  aside(s: Readonly<Stand>, goals: Stand[]): Stand | null {
+    for (const r of [1.6, 3, 5]) for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2, p = this.walk(s, s[0] + Math.cos(a) * r, s[2] + Math.sin(a) * r, 0.4); if (p && goals.some((g) => this.straight(p, g[0], g[2], g[1]))) return p; }
+    return null;
+  }
+
+  /** Walk straight to a point, sliding along whatever stands there. Gives the place one gets to, or null if it is not at least this close. */
+  private walk(s: Readonly<Stand>, tx: number, tz: number, close: number, most = 80): Stand | null {
+    const W = this.W;
+    let [x, y, z] = s, best = Infinity, idle = 0;
+    for (let i = 0; i < most; i++) {
+      const dx = tx - x, dz = tz - z, d = Math.hypot(dx, dz);
+      if (d < 0.3) return [x, y, z];
+      if (d > best - 0.02) { if (++idle > 5) return d < close ? [x, y, z] : null; } else { idle = 0; best = d; }
+      const k = Math.min(0.21, d) / d, x0 = x, z0 = z, free = (u: number, v: number) => { const g = W.surface(u, v), top = g.water ? y : Math.max(y, g.y); return !((!g.water && g.y > y + STEP) || W.slab(u, v, top + STEP, top + HEIGHT - 0.1)); };
+      if (free(x + dx * k, z)) x += dx * k;
+      if (free(x, z + dz * k)) z += dz * k;
+      const p = W.collision.resolve(x, z, y, y + HEIGHT, RADIUS, STEP);
+      if (Math.hypot(p.x - x, p.z - z) > 0.6) return null;
+      // Pushed out on the far side of a thin thing, or still wedged in after that, as between a stoop and a tree: one does not get through there.
+      let tight = (p.x - x) * dx + (p.z - z) * dz > 0.1 * d;
+      if (!tight && (p.hx || p.hz)) { const q = W.collision.resolve(p.x, p.z, y, y + HEIGHT, RADIUS - 0.03, STEP); tight = !!(q.hx || q.hz); }
+      if (tight) { x = x0; z = z0; idle += 2; } else { x = p.x; z = p.z; }
+      const f = W.floor(x, z, y + STEP + 0.02);
+      if (f.kind === 'water' || f.y < y - DROP) return null;
+      y = f.y;
+    }
+    return Math.hypot(tx - x, tz - z) < close ? [x, y, z] : null;
+  }
+}
