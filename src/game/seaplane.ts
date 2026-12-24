@@ -249,10 +249,11 @@ export function animate(m: Model, f: Flight, v: { y: number; grounded: boolean; 
 
 /** Hands closed around the stick and the knob of the throttle, feet on the pedals. The head looks into the turn and stays level as far as it can. */
 export function pilot(f: Flight, throttle: number, roll = 0): Pose {
-  const S = f.stick, r = S.roll * 0.3, p = S.pull * 0.3, l = GRIP[1] - HINGE[1] - 0.015, a = 0.45 - throttle * 0.95, lean = Math.max(-0.35, Math.min(0.35, Math.atan2(Math.sin(roll), Math.cos(roll)) * 0.35));
+  const S = f.stick, r = S.roll * 0.3, p = S.pull * 0.3, l = GRIP[1] - HINGE[1] + 0.015, a = 0.45 - throttle * 0.95, lean = Math.max(-0.35, Math.min(0.35, Math.atan2(Math.sin(roll), Math.cos(roll)) * 0.35));
   const up: [number, number, number] = [-Math.sin(p), Math.cos(p) * Math.cos(r), Math.cos(p) * Math.sin(r)];
   return {
-    seat: true, hip: [-1.55, 1.93, 0], lean: 0.02 + S.pull * 0.03 - f.load * 0.03, look: -0.05 - f.load * 0.06, face: -S.roll * 0.22, tilt: -lean, chest: [0, 0, -lean * 0.4],
+    seat: true, hip: [-1.71, 1.93, 0], // so far back that the neck is behind the eyes: whoever looks down sees hands and knees
+    lean: 0.02 + S.pull * 0.03 - f.load * 0.03, look: -0.05 - f.load * 0.06, face: -S.roll * 0.22, tilt: -lean, chest: [0, 0, -lean * 0.4],
     hands: [[HINGE[0] + up[0] * l, HINGE[1] + up[1] * l, up[2] * l], [LEVER[0] - Math.sin(a) * 0.19, LEVER[1] - 0.17 + Math.cos(a) * 0.19, LEVER[2] - 0.02]], bar: [up, [0, 0, 1]], bend: [[-0.45, -0.88, 0.05], [-0.45, -0.88, 0.05]],
     feet: [[-0.8 - S.yaw * 0.05, 1.72, 0.14], [-0.8 + S.yaw * 0.05, 1.72, -0.14]], toe: [0.5, 0.5],
   };

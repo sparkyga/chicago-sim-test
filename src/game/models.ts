@@ -20,8 +20,10 @@ export interface Model {
   legs: THREE.Object3D[];
   /** Moving parts of the seaplane. */
   air?: Air;
+  /** Arms of the jetpack, which fold down on the ground. */
+  grips: THREE.Object3D[];
 }
-export const blank = (): Model => ({ root: new THREE.Group(), wheels: [], steer: [], spin: [], flames: [], legs: [] });
+export const blank = (): Model => ({ root: new THREE.Group(), wheels: [], steer: [], spin: [], flames: [], legs: [], grips: [] });
 
 /** Put a finished shape into a pivot at (x, y, z). Shape points are relative to the pivot. */
 export function part(parent: THREE.Object3D, S: Shape, x = 0, y = 0, z = 0) {
@@ -329,5 +331,10 @@ export function jetpack(): Model {
   }
   S.box(-0.1, 0.02, 0, 0.1, 0.36, 0.2, DARK); S.box(-0.22, 0.14, 0, 0.05, 0.05, 0.05, 0x66e0ff, GLOW);
   m.root.add(solid(S));
+  // An arm on each side with a grip to steer by. On the ground they fold down.
+  for (const s of [1, -1]) {
+    const H = new Shape(), z = 0.092 * s; H.tube([[0, 0, 0], [0.09, -0.012, z * 0.8], [0.3, -0.03, z]], [0.02, 0.018, 0.016], 6, 0x3a3f42); H.beam([0.318, -0.045, z], [0.352, 0.09, z], 0.036, BLACK); H.ball(0.354, 0.1, z, 0.022, 0.018, 0.022, 7, RED);
+    m.grips.push(part(m.root, H, -0.08, -0.27, 0.17 * s));
+  }
   return m;
 }
