@@ -23,6 +23,7 @@ import * as P from './exteriors/parks';
 import * as S from './exteriors/statues';
 import { endWalls, UNDER } from './exteriors/trail';
 import * as W from './exteriors/west';
+import { homestead } from './zoo/homestead';
 import { zooHouses } from './exteriors/zoohouses';
 
 /** Signs, statues and small structures that make the places on the map recognisable from the street.
@@ -103,7 +104,7 @@ export function exteriors(g: Game) {
   group(g, 'lilygate', 1386, -471, 150, A.lilyGate);
   group(g, 'clocktower', 730, -3547, 'chunk', A.clockTower);
 
-  zooHouses(g);
+  zooHouses(g); homestead(g);
   clearPasserelle(g);
   group(g, 'passerelle', PASSERELLE.x, PASSERELLE.z, 'chunk', passerelle);
   lakefront(g); hook(g);

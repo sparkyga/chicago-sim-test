@@ -117,6 +117,9 @@ class Barn {
   /** Timber post, solid. */
   timber(x: number, z: number, y0: number, y1: number, w = 0.24) { this.S.box(x, (y0 + y1) / 2, z, w, y1 - y0, w, POST, M.BOARDS, 'tb'); this.B.post(x, z, w * 0.62, y0 - 0.2, y1); }
 
+  /** Lamp on a bent arm outside, over a door: on after dark. */
+  hook(P: Plane, d: number, c: number, y: number) { const { S } = this, o = outward(P), q = (h: number, e: number) => P.at(c, y + h, d + o * e), e = q(0, 0.56), C = 0x33463f; S.tube([q(0.1, 0.02), q(0.32, 0.18), q(0.34, 0.42), q(0.16, 0.56)], [0.022, 0.022, 0.022, 0.022], 5, C, M.GLOSS + OPEN); S.cyl(e[0], e[2], y + 0.02, y + 0.17, 0.23, 0.06, 9, C, M.GLOSS + OPEN, false); S.ball(e[0], y + 0.04, e[2], 0.09, 0.09, 0.09, 7, 0xffe9bd, M.LAMP + OPEN); }
+
   lamp(x: number, y: number, z: number, up: number) { this.S.beam([x, y, z], [x, up, z], 0.025, 0x2c2c2c); this.S.cyl(x, z, y - 0.08, y + 0.14, 0.24, 0.05, 10, 0x33463f, 0, false); this.S.cyl(x, z, y + 0.14, y - 0.08, 0.05, 0.24, 10, 0x33463f, 0, false); this.S.ball(x, y - 0.06, z, 0.09, 0.09, 0.09, 7, 0xffe9bd, M.LIT); }
 }
 
@@ -154,6 +157,7 @@ function dairy(k: Kit, rooms: Room[]) {
   b.sign(S_, z1 + 0.06, 0, F + 3.8, 3.2, 'dairy'); b.leaf(S_, z1 + 0.06, 0, 1.6, 10.5, 1.7); for (const u of [-H, H]) b.trim(S_, z1 + 0.06, u, 5.9, u, 12, 0.2);
   b.frame(W, -10.87, pass); b.leaf(W, -10.87, pass.c + 2.05, 1.36, F, 2.7, true); b.sign(W, -10.87, -4.87, F + 3.05, 1.15, 'dairy');
   b.sill(S_, z1 + 0.06, 0, 3.2, F); b.sill(W, -10.87, pass.c, 2.6, F);
+  for (const u of [-2.62, 2.62]) b.hook(S_, z1 + 0.06, u, F + 3.75); b.hook(W, -10.87, pass.c - 2.0, F + 2.75);
   // Vents on the ridge.
   for (const z of [-3.6, 3.6]) { b.cupola(z, 0.45, 15.2, top); S.quad([-0.6, 15.2, z - 0.6], [0.6, 15.2, z - 0.6], [0.6, 15.2, z + 0.6], [-0.6, 15.2, z + 0.6], ROOF, OPEN); S.quad([-0.6, 15.2, z + 0.6], [0.6, 15.2, z + 0.6], [0, 15.85, z], [0, 15.85, z], ROOF, OPEN); S.quad([0.6, 15.2, z + 0.6], [0.6, 15.2, z - 0.6], [0, 15.85, z], [0, 15.85, z], ROOF, OPEN); S.quad([0.6, 15.2, z - 0.6], [-0.6, 15.2, z - 0.6], [0, 15.85, z], [0, 15.85, z], ROOF, OPEN); S.quad([-0.6, 15.2, z - 0.6], [-0.6, 15.2, z + 0.6], [0, 15.85, z], [0, 15.85, z], ROOF, OPEN); }
 
@@ -206,6 +210,7 @@ function main(k: Kit, rooms: Room[]) {
   b.sign(N, z0, 0, F + 4.35, 3.6, 'mainbarn'); b.leaf(N, z0, 0, 2, 11.7, 2.2); S.beam([0, 15.6, z0 + 0.2], [0, 15.6, z0 - 1.3], 0.18, POST, M.BOARDS); S.beam([0, 15.55, z0 - 1.15], [0, 14.9, z0 - 1.15], 0.03, 0x2c2c2c); for (const u of [-H, H]) b.trim(N, z0, u, 6.5, u, 12.5, 0.2);
   b.frame(E, 14.7, side); b.leaf(E, 14.7, side.c + 2.95, 2.8, F, 2.5, true); 
   b.sill(N, z0 - 0.06, 0, 3.6, F); b.sill(E, 14.76, side.c, 2.8, F);
+  for (const u of [-3.3, 3.3]) b.hook(N, z0, u, F + 4.15); b.hook(E, 14.7, side.c - 1.9, F + 2.75);
   // Wing at the back.
   const back: P2[] = [[-10.6, 9.1], [-0.8, 12.4], [4.05, 8.9]], bt = Barn.at(back);
   const closed = { foot: 6.5, free: true };
@@ -259,7 +264,7 @@ function plain(k: Kit) {
     const b = new Barn(k, x, z, a), { S } = b, prof: P2[] = [[-H, eave], [0, ridge], [H, eave]], top = Barn.at(prof);
     for (const [P, d] of [[N, -L], [S_, L]] as const) {
       b.wall(P, d, -H, H, y - 1.2, top, [], { cuts: [0], foot: y + 0.4, free: true }); for (const u of [-H, H]) b.trim(P, d, u, y + 0.35, u, eave, 0.17);
-      const h = door(0, doors[0], y + 0.02, doors[1]); b.frame(P, d, h); b.leaf(P, d, -doors[0] / 4, doors[0] / 2, h.sill, doors[1]); b.leaf(P, d, doors[0] / 4, doors[0] / 2, h.sill, doors[1]);
+      const h = door(0, doors[0], y + 0.02, doors[1]); b.frame(P, d, h); b.leaf(P, d, -doors[0] / 4, doors[0] / 2, h.sill, doors[1]); b.leaf(P, d, doors[0] / 4, doors[0] / 2, h.sill, doors[1]); b.hook(P, d, 0, h.sill + doors[1] + 0.42);
       if (H > 6) for (const u of [-H * 0.62, H * 0.62]) b.pane(P, d, u, y + 1.1, 1, 1);
     }
     for (const [P, d] of [[W, -H], [E, H]] as const) { b.wall(P, d, -L, L, y - 1.2, eave, [], { foot: y + 0.4, free: true }); for (let i = 0; i < windows; i++) b.pane(P, d, -L + ((i + 0.5) * 2 * L) / windows, y + 1.15, 0.95, 0.95); }
