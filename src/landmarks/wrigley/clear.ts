@@ -20,4 +20,11 @@ export function clearings(w: World) {
   w.clearing([[-364, -3114.5], [-359, -3114.5], [-359, -3126], [-364, -3126]], { trees: true, furniture: true, cars: true });
   w.clearing([[-366, -3073], [-378, -3069], [-376, -3062], [-363, -3062]], { trees: true, furniture: true, cars: false });
   w.clearing([[-368, -3204], [-381, -3218], [-378, -3225], [-364, -3224], [-362, -3208]], { trees: true, furniture: false, cars: false });
+  // Brick all around: no beds, tufts and weeds of the map come up through it. The lawn of the plaza keeps its daisies.
+  const none = { trees: false, furniture: false, cars: false, doors: true };
+  for (const r of [
+    [[-543.5, -3026.3], [-606.1, -3131], [-530, -3131], [-520, -3026]], [[-606.1, -3131], [-625.2, -3163], [-595.8, -3163], [-595.8, -3158.9], [-601.4, -3156.6], [-601.6, -3152], [-589.6, -3132.6], [-589.6, -3131]],
+    [[-564.6, -3131], [-564.6, -3163], [-540, -3163], [-540, -3131]], [[-625.2, -3163], [-663.5, -3227], [-555, -3227], [-555, -3163]], [[-555, -3214], [-555, -3227], [-361.5, -3227], [-361.5, -3214]],
+    [[-372, -3214], [-361.4, -3214], [-358.6, -3021.7], [-372, -3021.7]], [[-520, -3026], [-520, -3034], [-372, -3034], [-372, -3021.7]],
+  ] as [number, number][][]) w.clearing(r, none);
 }

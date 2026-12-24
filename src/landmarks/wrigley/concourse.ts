@@ -5,7 +5,7 @@ import { HALLS, HALL_S, concourseY } from './ground';
 import { Kit, PAINT, Signs, TUCK, UP, readK, shade } from './kit';
 import { AISLES, BREAKS, FRAMES, RAMPS, S_COL, S_INNER, S_SHOPS, TUNNELS, WALKS, at, lift, out, tier, type P2 } from './plan';
 import { K_LEFT, X_RIGHT, bayWidth, kRight, rowS, wellHalf, wellRows } from './seats';
-import { Y_BRICK, minus } from './ring';
+import { minus } from './ring';
 
 /** Underside of the seats, seen from the concourse. */
 const LINE: P2[] = [[-9, 7.2], [1.92, 9.36], [3.1, 9.55], [18, 13.85]];
@@ -156,8 +156,7 @@ function hall(K: Kit, a: number, b: number, signs: Signs) {
   const s0 = S_SHOPS, s1 = 29.42, floor = shade(PAINT.floor, 0.95), cream = shade(PAINT.cream, 0.92), green = shade(PAINT.steel, 1.25), Y = (k: number, s: number) => concourseY(k, s) + 0.006;
   for (const [p, q] of [[S_SHOPS + 0.37, HALL_S[0]], [HALL_S[0], 19], [19, HALL_S[1]], [HALL_S[1], s1]]) K.sheet(a, b, p, q, Y, floor, M.CONCRETE); // over the edge of the floor in the concourse, which is cut at other places, and under that of the sidewalk
   K.sheet(a, b, s0, 29.31, HALL_Y, shade(PAINT.cream, 0.7), M.BOARDS, true).walk(a, b, s0, 29.31, HALL_Y + 0.25, 0.25, C.BUILDING).face(a, b, s0, HALL_Y, (k) => soffit(k, s0), cream, M.BRICK);
-  for (let k = a; k < b; k++) { const e = 0.45 / bayWidth(k, 29.3); K.face(k + e, k + 1 - e, 29.3, Y_BRICK, HALL_Y, cream, M.CONCRETE); } // over the gates, between the piers
-  for (const [k, right] of [[a, true], [b, false]] as const) for (const [p, q] of [[s0, HALL_S[0]], [HALL_S[0], HALL_S[1]], [HALL_S[1], 29.31]]) { K.end(k, p, q, (kk, s) => Y(kk, s) - 0.1, (kk, s) => Y(kk, s) + 1.25, green, M.TILE, right).end(k, p, q, (kk, s) => Y(kk, s) + 1.25, HALL_Y, cream, M.BRICK, right); }
+  for (const [k, right] of [[a, true], [b, false]] as const) for (const [p, q] of [[s0, HALL_S[0]], [HALL_S[0], HALL_S[1]], [HALL_S[1], 29.31]]) { K.end(k, p, q, (kk, s) => Y(kk, s) - 0.1, (kk, s) => Y(kk, s) + 1.25, green, M.TILE, right).end(k, p, q, (kk, s) => Y(kk, s) + 1.25, HALL_Y, q > HALL_S[1] ? shade(PAINT.steel, 0.95) : shade(PAINT.cream, 0.42), M.BRICK, right); } // dark next to the street, so that the openings look dark from there by day
   for (const [k, o] of [[a, -0.03], [b, 0.03]]) K.mass(Math.min(k, k + o), Math.max(k, k + o), s0, 29.31, 4.5, 12);
   for (let k = a; k <= b; k++) for (const s of k > a && k < b ? [s0 + 0.2, 20.5] : []) { K.boxK(k, s, Y(k, s) - 0.3, Y(k, s) + 1.5, 0.5, 0.5, green, 0, false, 'b').boxK(k, s, Y(k, s) + 1.5, HALL_Y, 0.44, 0.44, cream, 0, false, 'tb'); const q = K.p(k, s, 0); K.post(q[0], q[2], 0.32, 4.5, HALL_Y); }
   for (let k = a; k <= b; k++) K.bar(K.p(k, s0, HALL_Y - 0.15), K.p(k, 29.3, HALL_Y - 0.15), 0.3, green);

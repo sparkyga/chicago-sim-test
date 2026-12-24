@@ -56,7 +56,9 @@ Faults of my own and of the session before me that strips and tests brought up, 
 
 ## Tests
 
-Full round at `7dcaa84`, with the common branch at `444f462`:
+Last state (common branch up to `e14062df`), only what is near the change: `tsc` clean, `data.test.mjs` 14/14. Headless `animals` 28/28, `dogs` 10/10, `gaits` 12/12, `zoo` 3/3, `zoo-walls` 17/17, `rides` 11/11, `steps` 95/95, `figure` 14/14, `kit` 66/66. Browser `animals` 12/12, `hunt` 19/19. These fail the same way on the common branch without my changes: browser `ride` 20/21 (a bike in the lake), `street` 19/20 (vehicles left behind after 14 jumps), `neighbors` (lines of four of them). Headless `street` shows one to three odd moments a run on both branches, different ones each time.
+
+Full round one merge earlier, at `7dcaa84`, with the common branch at `444f462`:
 
 - `npx tsc --noEmit` clean, `data.test.mjs` 9/9. Headless 76 of 82 suites in one run, among them `animals` 28/28, `dogs` 10/10, `gaits` 12/12, `zoo` 3/3, `zoo-walls` 17/17, `rides` 11/11, `steps` 94/94, `kit` 66/66.
 - The other six: `goat` and `tennis` (games) failed beside other suites and pass alone. `benches`, `hall`, `hawk` and `tinker` fail on the common branch without my changes too, with the same numbers.
@@ -66,7 +68,7 @@ Full round at `7dcaa84`, with the common branch at `444f462`:
 - `street` counts triangles, limit 60,000, and that depends on the traffic: ten measurements each gave one above the limit here (62,108) and one on the common branch (62,912, at `8027a30`).
 - `kit` missed a time limit of 50 µs in two earlier full runs. Alone it takes 19 to 29. This branch does not touch what it measures.
 - `animals` failed once in a full run: a pigeon at 22.2 m/s, limit 22, when it joined its flock from far off. Corrected in `flight.ts`: birds now join no faster than they can fly sideways.
-- `dogs` passes with 18 different seeds, `gaits` with five (`SEED=2 node tests/sim/run.mjs gaits`). The streets differ from run to run, so one seed proves little; the many seeds brought up the curbs, corners and turns below.
+- `dogs` passes with ten different seeds on the last state (18 before the last merges), `gaits` with five (`SEED=2 node tests/sim/run.mjs gaits`). The streets differ from run to run, so one seed proves little; the many seeds brought up the curbs, corners, turns and companions.
 - `animals` failed by chance now and then, others saw it too. Four causes, all dealt with: another flock came down in view while the player looked away from the goose (the check now has only one flock); no rabbit was out (the check looks up to ten times); a squirrel stood on the road for a moment (it now keeps to the sidewalk, also when it swings wide, and takes no trees at the curb); "a pigeon in a wall" was a pigeon under a passer-by, because people close to the player are solid (it now flutters up). Counted at the two places where it had been seen: before, 1 squirrel in 60 arrivals in the park, 4 pigeons in 810 and 1 squirrel in 270 at the station. Now nothing in 840 arrivals.
 - Changes to checks in `animals.sim.mjs`, besides goose and rabbit: "Animals stand on the ground as it is drawn" wants to see more than 15 of them; once there were only 6, so it now visits its three lawns twice. The limit of 2 cm is the same. The squirrel's check also looks at its legs now.
 
@@ -74,7 +76,7 @@ Full round at `7dcaa84`, with the common branch at `444f462`:
 
 - Poses are worked out on the processor and sent as bones. The old shader poses are gone.
 - Feet decide, the body follows. Whoever writes behavior only says where the animal is, what it does and what it looks at.
-- One person in five walks a dog in the streets, two in five in the parks, at most 7 dogs at a time (3 on a phone). People with bags or trays have none.
+- One person in five walks a dog in the streets, two in five in the parks, at most 7 dogs at a time (3 on a phone). People with bags or trays have none. Two who walk together have it on their free side. Nobody takes one into a shop, to a bench or onto a bus (one condition in `street/walkers.ts`); before, the dog vanished at the shop door.
 - Who has a dog keeps walking with the engine of `mover.ts`. A pose of their own would have left them out of it, and their feet would have been the only ones to slide. So only the hand with the leash is solved on top.
 - Horses, deer and camels rest a hind foot now and then. Grazers move on by a step or two with the nose down.
 - Large zoo animals get their fine shape from farther off than small ones. That pays for the new bones.
@@ -85,7 +87,7 @@ Full round at `7dcaa84`, with the common branch at `444f462`:
 - Haunches of lying cattle and horses are flatter than real ones.
 - No animal sleeps on its side.
 - Down from a curb of 16 cm the leading paw of a small dog hangs in the air for about three frames, until its body has followed. A real one hops.
-- When a dog has to go round something, its leash can be too long for a moment: 9 cm in the last full run, 13 cm at most so far. The suite allows 15.
+- When a house corner or a passer-by holds a dog up, its leash can be too long for a moment: 7 cm at most in the last ten runs. The suite allows 15.
 - At a dead run the joints of a squirrel's legs give by about a centimeter for single frames.
 - A kangaroo leaves the ground with its knees still bent; a real one stretches its legs further.
 - Beyond about 15 m the bones are worked out every second frame. Seen from there a walking foot trembles by about one pixel.
@@ -93,7 +95,7 @@ Full round at `7dcaa84`, with the common branch at `444f462`:
 
 ## What others must know
 
-- "street": the leash hangs on `walkers.all` (`p`, `vx`, `vz`, `scale`) and on `people.hand(p, i)`. A dog's person has `Person.led` set as long as the dog is there.
+- "street": the leash hangs on `walkers.all` (`p`, `vx`, `vz`, `scale`, `mate`, `way`) and on `people.hand(p, i)`. A dog's person has `Person.led` set as long as the dog is there, and nobody with `led` goes on an errand.
 - Whoever changes the size of people far away: dogs shrink with their person through `p.scale / who.scale`.
 - `Model.legs` for vehicles is gone; a vehicle that is an animal has `Model.beast`.
 - The two new suites take about 35 s together.

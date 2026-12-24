@@ -8,7 +8,7 @@ import { conditions, type Live } from '../core/live';
 import { Prompts } from '../core/prompts';
 import type { Store } from '../core/save';
 import { saveSettings, type Settings } from '../core/settings';
-import { front } from '../landmarks/exteriors/fronts';
+import { doorstep, front } from '../landmarks/exteriors/fronts';
 import { Rig } from '../player/camera';
 import { EYE, HEIGHT, OWN, Player, RADIUS } from '../player/player';
 import { Fx } from '../render/fx';
@@ -20,6 +20,7 @@ import { Ask } from '../ui/ask';
 import type { Hud } from '../ui/hud';
 import type { Layer, Pin } from '../ui/map';
 import type { Tab } from '../ui/menu';
+import type { Mirror } from '../ui/preview';
 import { journalSections, settingSections } from '../ui/pages';
 import { Wheel, type Choice } from '../ui/wheel';
 import { C } from '../world/classes';
@@ -37,6 +38,7 @@ import type { Gear } from './gear';
 import { Explore } from './explore';
 import { far, Finder, minutes } from './finder';
 import { Games } from './games';
+import { gridAt } from './grid';
 import { Garage } from './garage';
 import { Locals } from './locals';
 import { Passing } from './passing';
@@ -90,6 +92,8 @@ export interface Act {
   easy?: boolean;
   /** The floor goes along, as in a train: a question is not taken back because of the way it makes. */
   moves?: boolean;
+  /** On phones: the left and the right half of the picture are these two keys, for whatever needs two fingers at once. They get no buttons then. */
+  halves?: readonly [string, string];
   /** Walking and driving go on as usual, and `update` runs after them: a race. */
   drives?: boolean;
   /** On phones: the button that goes faster, if there is one. */
@@ -169,7 +173,7 @@ export class Game {
   /** A question is on the screen, and somebody waits for the answer. */
   get asks() { return !!this.asking; }
   private asking: { done: (i: number | null) => void; n: number; x: number; z: number } | null = null;
-  private coverT = 0;
+  private coverT = 0; private coverAt = [0, 0];
   /** False while the ground around the player is still loading. */
   settled = false;
   /** Radians the view has turned, for the tutorial. */
@@ -190,6 +194,8 @@ export class Game {
   private doing: Act | null = null;
   /** Called every frame after the player has moved. Landmarks add themselves here. */
   readonly each: ((dt: number) => void)[] = [];
+  /** For the small copy of the screen in the settings. Set by main. */
+  mirror: Mirror | null = null;
   /** Save a picture of the view. Set by main. */
   photo: () => void = () => {};
   /** Opens a menu tab, and in the journal or the settings one of the sections. Set by main. */
@@ -305,7 +311,8 @@ export class Game {
       let far = 0;
       find: for (const k of [0, 8, -8, 17, -17, 28, -28]) for (const s of [1, -1]) for (let r = 5; r < 17; r++) {
         const u = l.x + dx * k - dz * r * s, v = l.z + dz * k + dx * r * s;
-        if (W.surface(u, v).cls !== C.SIDEWALK) continue;
+        const on = W.surface(u, v).cls;
+        if (on !== C.SIDEWALK && on !== C.BRICKS) continue;
         const o = this.openSpot(u, v);
         if (!o || Math.hypot(o[0] - u, o[1] - v) > 2) continue;
         for (const a of to) { const d = this.open(o[0], o[1], a); if (d > far + 2) { far = d; at[0] = o[0]; at[1] = o[1]; l.yaw = a; } }
@@ -502,7 +509,7 @@ export class Game {
     if (input.hit('KeyN')) this.daylight();
     if (input.hit('KeyK')) this.photo();
     if (input.hit('KeyP')) { document.body.classList.toggle('bare'); if (document.body.classList.contains('bare')) setTimeout(() => hud.say(hud.how('P shows it again', 'P shows it again'), 2, true), 0); }
-    if (input.hit('KeyV')) { const k = this.cam, c = this.store.data.camera; c[k] = c[k] === 'first' ? 'third' : 'first'; this.store.touch(); }
+    if (input.hit('KeyV') && !this.act?.keys?.some((q) => q.code === 'KeyV' && q.label !== 'View')) { const k = this.cam, c = this.store.data.camera; c[k] = c[k] === 'first' ? 'third' : 'first'; this.store.touch(); }
     if (input.hit('KeyR')) this.unstick();
     if (!this.act && input.hit('KeyX')) { P.autoRun = !P.autoRun; hud.say(P.autoRun ? hud.how('Auto-walk on. X or S to stop.', 'Auto-walk on') : 'Auto-walk off', 2); }
     // With the jetpack on, E also does what the prompt says, but nothing that is only on offer because the jetpack is off.
@@ -596,12 +603,21 @@ export class Game {
     }
   }
 
+  /** Photo mode: nothing moves on. Only what depends on the camera follows, and with `fresh` lamps and windows too, after the hour or the weather has changed. */
+  hold(dt: number, fresh: boolean) {
+    const P = this.player;
+    this.world.update(P.x, P.z);
+    this.shelter(dt);
+    if (fresh) { this.sites.update(0, P.x, P.z); this.others(0); }
+  }
+
   /** Is there a roof over the camera? */
   private shelter(dt: number) {
     const c = this.stage.camera.position;
     this.rooms.update(c);
-    if ((this.coverT -= dt) > 0) return;
-    this.coverT = 0.12;
+    const far = Math.hypot(c.x - this.coverAt[0], c.z - this.coverAt[1]) > 5; // after a jump the last answer is worth nothing
+    if ((this.coverT -= dt) > 0 && !far) return;
+    this.coverT = 0.12; this.coverAt = [c.x, c.z];
     this.inside = this.rooms.at(c.x, c.y, c.z);
     this.stage.air.sheltered = !!this.inside && this.inside.keep < 0.9;
     this.stage.air.cover = this.inside || this.world.ceiling(c.x, c.z, c.y) < Infinity ? 5 : 0;
@@ -676,16 +692,18 @@ export class Game {
   /** Street sign, waypoint and XP bar. */
   private guide() {
     const { player: P, hud, explore: E, store } = this, l = E.street >= 0 ? this.atlas.label(E.street, P.x, P.z) : null;
-    hud.setWhere({ street: l?.name ?? '', block: l?.number ? `${Math.floor(l.number / 100) * 100} ${l.side}` : '', area: E.area, place: E.place?.n ?? '' });
+    hud.setWhere({ street: l?.name ?? '', block: l?.number ? `${Math.floor(l.number / 100) * 100} ${l.side}` : '', grid: gridAt(P.x, P.z).text, area: E.area, place: E.place?.n ?? this.finder.here() });
     const n = this.progress.next;
     hud.setXp(store.data.xp, n?.from ?? 0, n?.def.xp ?? null, n ? `${n.def.name} at ${n.def.xp.toLocaleString('en-US')}` : store.data.door ? 'Every ride unlocked' : 'One ride is left', store.data.door ? 3 : store.data.keys.length);
     const w = front(this.waypoint);
     this.beacon.show(w, w ? this.world.surface(w.x, w.z).y : 0, this.stage.camera.position);
     if (!w) { hud.setWay(null); return; }
     const d = Math.hypot(w.x - P.x, w.z - P.z);
-    if (d < 14) { this.waypoint = null; hud.say(`You are at ${w.label.replace(/^Your /, 'your ')}`); audio.play('found', 0.6); return; }
+    const step = doorstep(this.waypoint)!;
+    // The middle of a harbor lies in the water: there one has arrived where the ground ends.
+    if (d < 14 || Math.hypot(step.x - P.x, step.z - P.z) < 6 || (!!w.place && E.place?.id === w.place && this.finder.course?.ended)) { this.waypoint = null; hud.say(`You are at ${w.label.replace(/^Your /, 'your ')}`); audio.play('found', 0.6); return; }
     const { left, to } = this.finder.ahead(w.x, w.z); // along the route, if there is one
-    hud.setWay(`${w.label}, ${far(left)}${left > 400 ? `, ${minutes(this.finder.eta(left))}` : ''}`, P.yaw - Math.atan2(P.x - to[0], P.z - to[1]));
+    hud.setWay(w.label, `${far(left)}${left > 400 ? `, ${minutes(this.finder.eta(left))}` : ''}`, P.yaw - Math.atan2(P.x - to[0], P.z - to[1]));
   }
 
   /** Place and animate the avatar. */
@@ -903,6 +921,7 @@ export class Game {
     const { garage: G, player: P, hud, act } = this, v = G.riding && !act ? G.current! : null;
     hud.aloft(G.riding && !!G.current!.flight && !G.current!.grounded);
     if (!!act?.game !== this.playing) { this.playing = !!act?.game; document.body.classList.toggle('playing', this.playing); hud.hold(this.playing); if (!this.playing) this.progress.check(); }
+    this.input.halves = act?.halves ?? null;
     if (act) { hud.setRide(act.title || act.keys ? { name: act.title ?? '', note: act.note, keys: act.keys ?? [], ...(act.drives ? { speed: Math.hypot(P.vx, P.vz) * MPH } : {}) } : null); this.onKeys(act.keys ?? [], act.run ?? ''); return; }
     if (!v) { hud.setRide(P.climb?.ladder && !hud.touch ? { name: 'Ladder', keys: [key('KeyW', 'W', 'Up'), key('KeyS', 'S', 'Down'), key('Space', 'Space', 'Let go')] } : null); this.onKeys(P.climb?.ladder ? [key('Space', 'Space', 'Let go'), VIEW] : P.swimming ? [key('Space', 'Space', 'Climb out'), VIEW] : [key('Space', 'Space', P.ahead ? 'Climb' : 'Jump'), VIEW], P.swimming ? 'Faster' : 'Run'); return; }
     const d = v.def, air = d.kind === 'air' || d.kind === 'pack', keys: Key[] = [];
