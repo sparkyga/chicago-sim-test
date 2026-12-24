@@ -4,8 +4,8 @@ import { bethlehem, damenChurch, lutheran, stPaul } from './wickerpark-churches'
 import { burr, clemente, josephinum, pritzker, sabin } from './wickerpark-modern';
 import { dean, park529, walshTower } from './wickerpark-parks';
 import { deDiego } from './wickerpark-schools';
-import { aloysius, baths, bigStar, blueBay, damen1889, engine35, greenTurret, homeBank, kling, library, montessori, nazareth, niederman, noel, phyllis, tiperith } from './wickerpark-streets';
-import { arneson, brownstone, cottage, gehrke, greenhouse, greystone, grusendorf, kirkeby, lookout, mustard, nelson, rapp, runge, thorp, weinhardt } from './wickerpark-villas';
+import { aloysius, baths, bigStar, blueBay, damen1889, engine35, greenTurret, homeBank, kling, library, milwaukeeGables, montessori, nazareth, niederman, noel, phyllis, tiperith } from './wickerpark-streets';
+import { arneson, brownstone, cottage, gehrke, greenhouse, greystone, grusendorf, kirkeby, lookout, mustard, nelson, rapp, runge, sandstone, thorp, towerHouse, weinhardt } from './wickerpark-villas';
 
 /** Wicker Park: what is added by hand to schools, churches, parks and houses, see world/book/wickerpark.ts for the walls themselves. */
 export function wickerpark(g: Game) {
@@ -21,7 +21,7 @@ export function wickerpark(g: Game) {
   clear(g, -1646, 1236, 6, whole); clearWall(g, -1637.7, 1221.9, -1655.9, 1222.3, 5); clear(g, -1659.5, 1232, 2.5); group(g, 'bethlehem', -1646, 1238, 'chunk', bethlehem);
   clear(g, -2295.8, 1533.8, 4, whole); clearWall(g, -2281.4, 1542, -2281.6, 1525.3, 6); group(g, 'damenchurch', -2295, 1534, 'chunk', damenChurch);
   // The mansions. Each takes the place of the mapped house, whose outline is about the same.
-  for (const [id, x, z, r, f] of [['rapp', -2443, 1401, 8, rapp], ['thorp', -2662, 881, 5, thorp], ['gehrke', -2632.5, 881, 5, gehrke], ['nelson', -2618, 880, 5, nelson], ['kirkeby', -2602.5, 881, 5, (k) => kirkeby(k, -2602.2, 886)], ['runge', -2604, 1155, 7, runge], ['weinhardt', -2599.4, 1214, 6, weinhardt], ['brownstone', -2363.8, 1151, 5, brownstone], ['mustard', -2503, 1121.4, 6, mustard], ['lookout', -2565, 1156, 5, lookout], ['grusendorf', -2502, 1239.5, 5, grusendorf], ['greenhouse', -2453.5, 1120.3, 5, greenhouse], ['cottage', -2447.2, 1622.8, 4, cottage], ['greystone', -2548, 1156, 5, greystone], ['arneson', -2450.3, 1338.9, 5, arneson]] as [string, number, number, number, (k: Kit) => void][]) {
+  for (const [id, x, z, r, f] of [['rapp', -2443, 1401, 8, rapp], ['thorp', -2662, 881, 5, thorp], ['gehrke', -2632.5, 881, 5, gehrke], ['nelson', -2618, 880, 5, nelson], ['kirkeby', -2602.5, 881, 5, (k) => kirkeby(k, -2602.2, 886)], ['runge', -2604, 1155, 7, runge], ['weinhardt', -2599.4, 1214, 6, weinhardt], ['brownstone', -2363.8, 1151, 5, brownstone], ['mustard', -2503, 1121.4, 6, mustard], ['lookout', -2565, 1156, 5, lookout], ['grusendorf', -2502, 1239.5, 5, grusendorf], ['greenhouse', -2453.5, 1120.3, 5, greenhouse], ['cottage', -2447.2, 1622.8, 4, cottage], ['greystone', -2548, 1156, 5, greystone], ['arneson', -2450.3, 1338.9, 5, arneson], ['tower', -2522.5, 1583.5, 5, towerHouse], ['sandstone', -2630.5, 1164.5, 5, sandstone]] as [string, number, number, number, (k: Kit) => void][]) {
     clear(g, x, z, r, whole); clear(g, x, z, 13.5, { furniture: false, doors: true, trees: false }); group(g, `villa:${id}`, x, z, 'chunk', f);
   }
   clear(g, -1544.6, 658.5, 4); group(g, 'walshtower', -1544.6, 660, 160, walshTower);
@@ -35,4 +35,5 @@ export function wickerpark(g: Game) {
   group(g, 'nazareth', -2779.6, 1931, 3000, nazareth); clear(g, -2537, 823, 5); group(g, 'wplibrary', -2530, 826, 'chunk', library);
   clearWall(g, -2288, 1203, -2288, 1191, 4, { furniture: false }); group(g, 'montessori', -2304, 1197, 'chunk', montessori); group(g, 'niederman', -2016, 1280, 160, niederman); group(g, 'bigstar', -2258, 1203, 160, bigStar);
   clearWall(g, -2050.4, 1703.8, -2050.6, 1718.1, 3, { furniture: false }); group(g, 'tiperith', -2048, 1711, 'chunk', tiperith); clear(g, -1860.3, 1206.1, 2.5, { furniture: false }); group(g, 'greenturret', -1860, 1206, 220, greenTurret); group(g, 'engine35', -2267, 972, 160, engine35);
+  group(g, 'milwaukee1425', -1940, 1345, 200, milwaukeeGables);
 }

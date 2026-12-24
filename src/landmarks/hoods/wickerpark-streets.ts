@@ -154,3 +154,8 @@ export function engine35(k: Kit) {
   { const z = 2.9, w = 8.9; const n = 6; for (const s of [1, -1]) for (let i = 0; i < n; i++) { const f = (e: number) => 9.7 + 2.3 * e * e * (3 - 2 * e) * 0.8 + e * 0.35, a = i / n, b = (i + 1) / n, za = z + (s * w * (1 - a)) / 2, zb = z + (s * w * (1 - b)) / 2; D.quad([0.05, 9.4, za], [0.05, 9.4, zb], [0.05, f(b), zb], [0.05, f(a), za], R, B, true); D.beam([0.05, f(a), za], [0.05, f(b), zb], 0.26, S, CUT); } D.disc(0.1, 10.2, z, 0.85, 18, S, CUT); D.disc(0.14, 10.2, z, 0.62, 14, 0xb8694f, CUT); D.ball(0.1, 12.2, z, 0.2, 0.3, 0.2, 6, S, CUT); }
   D.box(0.05, 4.9, 0, 0.14, 0.3, 14.6, S, CUT, 'k'); D.box(0.08, 9.3, -4.4, 0.26, 0.2, 5.8, S, CUT, 'k'); for (let i = 0; i < 8; i++) D.box(0.1, 8.9, -7 + i * 0.74, 0.24, 0.6, 0.3, S, B, 'k'); p.frame();
 }
+const GABLES = [[-1939.8, 1345.3, -1929.6, 1354], [-1951.5, 1335.3, -1940.3, 1345]];
+/** The two pediments of pressed metal over 1425 to 1433 N Milwaukee. */
+export function milwaukeeGables(k: Kit) {
+  for (const [ax, az, bx, bz] of GABLES) { const p = k.wall(ax, az, bx, bz), D = p.draw, C = 0x8fa39a, y = 15.9; D.quad([0.3, y, 2.6], [0.3, y, -2.6], [0.3, y + 1.9, 0], [0.3, y + 1.9, 0], C, 0, true); for (const s of [1, -1]) D.beam([0.4, y, s * 2.8], [0.4, y + 2, 0], 0.3, 0x7a8f86); D.box(0.36, y, 0, 0.5, 0.24, 5.8, 0x7a8f86); for (let i = 0; i < 5; i++) D.box(0.36, y + 0.4, -1.4 + i * 0.7, 0.1, 0.5, 0.2, 0xa9bab2); }
+}
