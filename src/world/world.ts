@@ -5,7 +5,7 @@ import { loadPack, type Arr } from './format';
 import type { Manifest } from './manifest';
 import { Pool } from './pool';
 import { DeckGrid, type DeckPack } from './decks';
-import { Walks } from './walk';
+import { treadAt, Walks } from './walk';
 import { HeightGrid, type GroundGeo } from './build/ground';
 import type { BoxGeo } from './build/buildings';
 import type { FacadeGeo } from './build/facades';
@@ -477,6 +477,19 @@ export class World {
     const take = (y: number, _t: number, cls: number) => { if (y <= maxY && y > f.y) { f.y = y; f.kind = 'deck'; f.cls = cls; f.prism = null; } };
     this.decks(x, z, take);
     return f;
+  }
+
+  /** Where a foot stands over a point: like `floor`, but on steps the way they are drawn. `from` is where somebody comes from: stairs and slopes may
+   *  lead higher than `maxY` from there, walls and decks overhead do not. */
+  footing(x: number, z: number, maxY: number, from: { x: number; y: number; z: number } | null = null) {
+    let f = this.floor(x, z, maxY);
+    if (from) {
+      const far = Math.hypot(x - from.x, z - from.z), h = far > 0.15 ? this.floor(x, z, maxY + far * 0.95) : f;
+      // Halfway there it has to be half as high.
+      if (h.y > maxY && Math.abs(this.floor((x + from.x) / 2, (z + from.z) / 2, maxY + far * 0.5).y - (h.y + from.y) / 2) < 0.2) f = h;
+    }
+    const s = f.prism?.steps, t = s ? treadAt(s, x, z) : null;
+    return t ?? (f.kind === 'deck' ? this.walks.step(x, z, f.y) : f.y);
   }
 
   /** Lowest underside at or above minY. */
