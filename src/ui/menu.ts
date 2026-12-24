@@ -8,7 +8,8 @@ import type { Game } from '../game/game';
 import { Binder } from './binder';
 import { button, el, show, text } from './dom';
 import { journal } from './journal';
-import { MapView, type MapBase, type MapModel } from './map';
+import type { MapBase, MapModel } from './map';
+import { MapView } from './mapview';
 import { kit, options } from './options';
 import type { Desk, Kit } from './pages';
 
@@ -17,7 +18,7 @@ const TABS: [Tab, string, string][] = [['map', 'Map', 'M'], ['garage', 'Garage',
 const CONTROLS: [string, [string[], string][]][] = [
   ['On foot', [[['W', 'A', 'S', 'D'], 'Walk'], [['Mouse'], 'Look around'], [['Shift'], 'Run'], [['Space'], 'Jump, or climb what is in the way'], [['E'], 'Use what is in front of you'], [['T'], 'Gestures'], [['X'], 'Walk by itself'], [['Z'], 'Zoom in']]],
   ['Riding', [[['1'], 'Bike'], [['2'], 'Jetpack'], [['3'], 'Boat, near water'], [['G'], 'All vehicles'], [['E'], 'Get on or off'], [['Space'], 'Hop, brake or climb'], [['C'], 'Descend'], [['H'], 'Horn or bell'], [['F'], 'Light']]],
-  ['Finding your way', [[['M'], 'Map, search and teleport'], [['J'], 'Journal and quests'], [['L'], 'Change your look'], [['V'], 'First or third person'], [['R'], 'Get unstuck'], [['N'], 'Daylight on or off'], [['K'], 'Take a picture'], [['P'], 'Hide the interface']]],
+  ['Finding your way', [[['M'], 'Map, search and teleport'], [['J'], 'Journal and quests'], [['L'], 'Change your look'], [['V'], 'First or third person'], [['R'], 'Get unstuck'], [['N'], 'Daylight on or off'], [['K'], 'Photo mode'], [['P'], 'Hide the interface']]],
 ];
 const FINGERS: [string, string[]][] = [
   ['Moving', ['Left thumb: walk, ride, steer. Put it down anywhere on the left.', 'Right side: drag to look around.', 'Run and Faster stay on until you tap them again.']],
@@ -25,6 +26,9 @@ const FINGERS: [string, string[]][] = [
   ['Finding your way', ['Map: tap a spot, then teleport or set a waypoint. Two fingers zoom.', 'Journal: quests, places and neighborhoods.', 'Tap the clock for weather, air and lake.']],
 ];
 const STICKS: [string, [string[], string][]] = ['Controller', [[['Left stick'], 'Walk, ride. Press it to run'], [['Right stick'], 'Look around'], [['A'], 'Jump, hop or climb'], [['X'], 'Use what is in front of you'], [['Y'], 'First or third person'], [['B'], 'Descend, stop, close'], [['LB', 'RB'], 'Horn, light'], [['Up'], 'Garage'], [['Down'], 'Journal'], [['Left'], 'Look'], [['Right'], 'Gestures'], [['Back'], 'Map'], [['Start'], 'This page']]];
+
+/** For whoever does not know the city: how it is laid out. Below "Finding your way". */
+const LAID = 'The lake is always east. The numbers under the street sign count from State and Madison, 800 to a mile, so 2400 N is three miles north.';
 
 /** Full-screen menu with one tab per hotkey. */
 export class Menu {
@@ -88,6 +92,8 @@ export class Menu {
     if (tab === 'help') this.help();
     if (tab !== 'map') this.panes.get(tab)!.scrollTop = 0;
   }
+  /** Every frame, also while the world stands still. */
+  tick(dt: number) { if (this.isOpen && this.tab === 'map') this.map.tick(dt); }
   /** The binder of the page that is open, if it is one. */
   get binder() { return !this.isOpen ? null : this.tab === 'journal' ? this.journal : this.tab === 'settings' ? this.settings : null; }
   private leave() { this.binder?.shut(); }
@@ -147,6 +153,11 @@ export class Menu {
   }
 
   private help() {
-    this.panes.get('help')!.replaceChildren(el('div', 'cols three', ...(this.game.hud.touch ? FINGERS.map(([h, rows]) => el('section', '', el('h3', '', h), ...rows.map((t) => el('p', 'tip', t)))) : [...CONTROLS, ...(this.game.input.padded || this.game.input.sees ? [STICKS] : [])].map(([h, rows]) => el('section', '', el('h3', '', h), el('dl', 'keysdl', ...rows.flatMap(([k, t]) => [el('dt', '', ...k.map((q) => el('kbd', '', cap(q)))), el('dd', '', t)])))))), el('div', 'row', button('Back to the street', () => this.close(), 'go'), button('Run the tutorial', () => { this.close(); this.game.tutorial.begin(); }, 'plain'), button('Take a picture', () => { this.close(); setTimeout(() => this.game.photo(), 60); }, 'plain'), button('Get unstuck', () => { this.close(); this.game.unstick(); }, 'plain')));
+    const g = this.game, tip = (h: string, cls: string) => (h === 'Finding your way' ? el('p', cls, LAID) : null);
+    const fingers = () => FINGERS.map(([h, rows]) => el('section', '', el('h3', '', h), ...rows.map((t) => el('p', 'tip', t)), tip(h, 'tip')));
+    const keys = () => [...CONTROLS, ...(g.input.padded || g.input.sees ? [STICKS] : [])].map(([h, rows]) => el('section', '', el('h3', '', h), el('dl', 'keysdl', ...rows.flatMap(([k, t]) => [el('dt', '', ...k.map((q) => el('kbd', '', cap(q)))), el('dd', '', t)])), tip(h, 'tip laid')));
+    this.panes.get('help')!.replaceChildren(el('div', 'cols three', ...(g.hud.touch ? fingers() : keys())), el('div', 'row',
+      button('Back to the street', () => this.close(), 'go'), button('Run the tutorial', () => { this.close(); g.tutorial.begin(); }, 'plain'),
+      button('Take a picture', () => { this.close(); setTimeout(() => g.photo(), 60); }, 'plain'), button('Get unstuck', () => { this.close(); g.unstick(); }, 'plain')));
   }
 }

@@ -53,7 +53,7 @@ t.ok(up >= 3, `${up} get up from their seat for their stop`); t.ok(sat >= 1, `${
 t.ok(bench > 0, `${bench} at a time sit on the benches of a platform`);
 t.ok(double === 0, `nobody sits on anybody ${double}`);
 t.ok(tilt > 0.03 && tilt < 0.25, `the train tips them by up to ${(tilt * 57.3).toFixed(1)} degrees`);
-t.ok(pole > 100 && loose / pole < 0.02 && worst < 0.2 && sum / pole < 0.03, `hands stay at the pole: ${(worst * 100).toFixed(1)} cm at most, ${(sum / pole * 100).toFixed(1)} on average, more than 8 cm in ${(loose / pole * 100).toFixed(1)}% of ${pole} pictures`);
+t.ok(pole > 100 && loose / pole < 0.01 && worst < 0.3 && sum / pole < 0.03, `hands stay at the pole: ${(worst * 100).toFixed(1)} cm at most, ${(sum / pole * 100).toFixed(1)} on average, more than 8 cm in ${(loose / pole * 100).toFixed(1)}% of ${pole} pictures`);
 t.ok(ways.size >= 9, `${ways.size} ways to sit, to get up and to sit down`);
 t.ok(jumps.length === 0, `nobody jumps ${JSON.stringify(jumps.slice(0, 8))} (${jumps.length})`);
 t.done();

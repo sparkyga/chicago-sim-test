@@ -1,12 +1,15 @@
 import { View } from '../anim/view';
 import { audio } from '../core/audio';
 import { chicagoHour } from '../core/clock';
+import { talk } from '../core/murmur';
 import type { Game } from '../game/game';
 import type { Built } from '../game/sites';
 import { EYE, RADIUS } from '../player/player';
 import { U } from '../render/materials';
 import { WEAR } from '../render/people';
 import { inRing } from '../world/collision';
+import { CAST } from './moo/talk';
+import { cow as line, LOSSES } from './ruth/otto';
 import { barns } from './zoo/barns';
 import { CAROUSEL, carveNext, Ride, terrace } from './zoo/carousel';
 import { body, far, kindOf, LOOKS, out, type KindId } from './zoo/kinds';
@@ -64,7 +67,7 @@ class Zoo {
       p.make(z);
       const b = z.done(p.reach, this.env), drop = b.dispose;
       this.zones.set(p.id, z);
-      z.greet = (m, kind) => { const n = this.nearest(m, kind); if (n) { n[0].greet(this.env); this.met(kind); } };
+      z.greet = (m, kind) => { const n = this.nearest(m, kind); if (n) this.hail(n[0], kind); };
       this.roster(true);
       return { ...b, dispose: () => { this.zones.delete(p.id); drop?.(); } };
     }) });
@@ -117,7 +120,7 @@ class Zoo {
     const cam = g.stage.camera;
     for (const z of this.zones.values()) z.cold = this.cold;
     for (const z of this.zones.values()) for (const { kind, a } of z.animals) {
-      const away = !out(kind, e.night, this.cold);
+      const away = a.called || !out(kind, e.night, this.cold);
       if (away === a.away) continue;
       const dx = a.x - cam.position.x, dz = a.z - cam.position.z, d = Math.hypot(dx, dz), ahead = -dx * Math.sin(cam.rotation.y) - dz * Math.cos(cam.rotation.y);
       if (!first && d < 60 && ahead > 0 && this.now - this.jump > 2) continue;
@@ -180,7 +183,7 @@ class Zoo {
         if (inside && dist > 3) continue;
         // Two kinds in one yard: the board one is reading comes first, then whoever has not been greeted.
         const met = !!g.store.data.counts[`zoo:${kind}`], reading = m.kinds.length > 1 && z.kit.boards.some(([x, w, n]) => n === kind && Math.hypot(x - e.x, w - e.z) < 2);
-        g.prompts.offer({ label: `Say hello to the ${kindOf(kind).name}`, dist: (inside ? dist * 0.5 : d) + (met ? 0.5 : 0) - (reading ? 0.9 : 0) + Math.min(0.3, dist * 0.004), act: () => { a.greet(e); this.met(kind); } });
+        g.prompts.offer({ label: `Say hello to the ${kindOf(kind).name}`, dist: (inside ? dist * 0.5 : d) + (met ? 0.5 : 0) - (reading ? 0.9 : 0) + Math.min(0.3, dist * 0.004), act: () => this.hail(a, kind) });
       }
       if (inside && !m.open) g.prompts.offer({ label: 'Ask the keeper to let you out', dist: 2.2, act: () => this.letOut(m) });
       if (!m.animals.some((a) => !a.away) && this.now - (this.told.get(m) ?? -99) > 90 && e.still > 0.8) {
@@ -195,6 +198,12 @@ class Zoo {
     let best: [Meeting['animals'][number], number] | null = null;
     for (const a of m.animals) if (!a.away && a.kind === kind) { const d = Math.hypot(a.x - this.env.x, a.z - this.env.z); if (!best || d < best[1]) best = [a, d]; }
     return best;
+  }
+
+  /** It answers. The pig has said moo ever since somebody sat in the barn with their eyes shut. */
+  private hail(a: Meeting['animals'][number], kind: KindId) {
+    const moo = kind === 'pig' && this.g.quests.has('moo') && !a.asleep && a.hello < 0; a.greet(this.env, moo); if (moo) talk(this.g, 'The pig', 'Moo.', CAST.pig.voice, [a.x, a.z]);
+    this.met(kind);
   }
 
   /** The first hello to each kind counts. */
@@ -212,7 +221,7 @@ class Zoo {
   /** Waving works as well as words. */
   private wave() {
     const e = this.env;
-    for (const z of this.zones.values()) for (const m of z.meetings) if (inRing(m.grounds ?? m.yard.ring, e.x, e.z) || away(m.lines, e.x, e.z) < 4) for (const kind of m.kinds) { const n = this.nearest(m, kind); if (n) { n[0].greet(e); this.met(kind); return; } }
+    for (const z of this.zones.values()) for (const m of z.meetings) if (inRing(m.grounds ?? m.yard.ring, e.x, e.z) || away(m.lines, e.x, e.z) < 4) for (const kind of m.kinds) { const n = this.nearest(m, kind); if (n) { this.hail(n[0], kind); return; } }
   }
 
   private letOut(m: Meeting) { const [x, z, yaw] = m.out; this.g.arrive(x, z, yaw); this.g.hud.say('A keeper shows you out. No questions asked.', 3.5); }
@@ -236,10 +245,13 @@ function staff(g: Game) {
     folk: { skin: 0xe3ad88, hair: 0xa9a7a3, top: 0x4f6f9a, low: 0x55606a, accent: 0x9c3b2e, wear: WEAR.vest | WEAR.cap },
     lines: [
       'The gates are open, walk in. The goats will check your pockets.',
+      () => (g.quests.has('ruth') ? 'She had not lost since 1994. We do not bring it up.' : 'Ruth? She has not lost since 1994.'),
       'Want to milk her? Left, right, left, right. She keeps count.',
+      'She practices at night. I hear the lamps.',
       'The pig has a plan for that mud. I stay out of it.',
+      () => line(g),
       () => (cold() ? 'Cold morning. The cow is the warmest thing on this farm.' : 'Ponies are not small horses, they tell me. They are, though.'),
-    ],
+    ].map((q) => (h: Game) => ((h.store.data.counts['ruth:won'] ?? 0) >= LOSSES && !h.store.data.counts['ruth:hint'] && !h.quests.has('ruth') ? line(h) : typeof q === 'function' ? q() : q)),
   });
 }
 

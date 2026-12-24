@@ -288,7 +288,8 @@ export const GLAZE = lambert({
   fHead: 'varying vec3 vL;',
   color: `float f = pow(1.0 - abs(dot(n, V)), 3.0);
     diffuseColor.rgb = vec3(0.022, 0.028, 0.034);
-    glow = skyAt(reflect(-V, n)) * (0.16 + 0.6 * f) * (1.0 - 0.8 * gDry) + pow(vL, vec3(2.2)) * uNight * 1.15;`,
+    vec3 R = reflect(-V, n);
+    glow = skyAt(R) * open_(R, vWP.y) * (0.16 + 0.6 * f) * (1.0 - 0.8 * gDry) + pow(vL, vec3(2.2)) * uNight * 1.15;`,
   glow: '',
 });
 

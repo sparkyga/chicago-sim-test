@@ -40,7 +40,7 @@ export function landMaterial() {
     uniforms: PLAN,
     vHead: 'attribute float cls;\nflat varying float vCls;',
     vBegin: 'vCls = cls;',
-    fHead: `flat varying float vCls;\nuniform vec2 uWind;\nuniform float uWaves;\nuniform vec3 uPal[48];\n${PLANS}\n${WATER}`,
+    fHead: `flat varying float vCls;\nuniform vec2 uWind;\nuniform float uWaves;\nuniform vec3 uPal[49];\n${PLANS}\n${WATER}`,
     color: `vec4 q = planAt(w);
       int k = int(vCls + 0.5);
       if (k == 0 && q.a > 0.30 && q.a < 0.50) k = 29;
@@ -121,7 +121,7 @@ export function spanMaterial() {
     name: 'beyond-spans',
     vHead: 'attribute float cls;\nflat varying float vCls;',
     vBegin: 'vCls = cls;',
-    fHead: 'flat varying float vCls;\nuniform vec3 uPal[48];',
+    fHead: 'flat varying float vCls;\nuniform vec3 uPal[49];',
     // 44: the steel sides of the river bridges and of the L.
     color: 'int k = int(vCls + 0.5);\nvec3 c = k == 44 ? vec3(0.13, 0.055, 0.045) : uPal[k];\ndiffuseColor.rgb = weathered(c * (0.93 + 0.12 * vnoise(w * 0.2)), n, w, 0.8);\nglow += LAMP * uNight * (k == 1 || k == 2 ? 0.05 : 0.0);',
     glow: '',

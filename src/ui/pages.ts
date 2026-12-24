@@ -46,8 +46,8 @@ export interface Section<D extends Desk = Desk> {
 }
 
 /** Where the usual sections stand. Whatever is not named here comes after them, in the order it was added. */
-const JOURNAL: Record<string, number> = { overview: 0, quests: 10, games: 20, races: 30, finds: 40, places: 50, wildlife: 60, locals: 70, fishing: 80, music: 90 };
-const SETTINGS: Record<string, number> = { outside: 0, sound: 10, music: 12, controls: 20, picture: 30, screen: 40, races: 50, progress: 100 };
+const JOURNAL: Record<string, number> = { overview: 0, quests: 10, games: 20, races: 30, finds: 40, places: 50, wildlife: 60, locals: 70, fishing: 80, music: 90, messages: 92 };
+const SETTINGS: Record<string, number> = { outside: 0, sound: 10, music: 12, controls: 20, picture: 30, screen: 40, maps: 42, races: 50, progress: 100 };
 
 /** Sections that modules have put into the journal or the settings. */
 export class Sections<D extends Desk = Desk> {
