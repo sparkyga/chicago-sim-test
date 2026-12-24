@@ -162,7 +162,7 @@ One day, from the first light to the last train. Whoever has seen it knows how t
   - Camera: from a corner, pans with it left to right
   - What: moped through the turn, leaning; a checker cab enters at the end
 - **405-cab** · 0:54.5 · 1.5 s · camera B · 06-20 09:40
-  - Where: Under the L (Franklin and Orleans, or Lincoln, Fullerton and Sheffield)
+  - Where: Webster Avenue under the Brown Line
   - Camera: low behind the cab, tilts up to the train
   - What: checker cab passes under the tracks, the train crosses over it
   - Keys: `Shift`
@@ -172,18 +172,19 @@ One day, from the first light to the last train. Whoever has seen it knows how t
   - What: the hot dog car. Points come in, the bar of points fills
   - Caption: "Points for whatever you find"
 - **407-bus** · 0:57.5 · 1.5 s · camera B · 06-20 10:00 · interface on
-  - Where: Lake Shore Drive at Fullerton or Belmont, the lake beside it
+  - Where: Lake Shore Drive, under the Passerelle
   - Camera: high beside the bus, coming down
   - What: the bar is full, the lock opens: City bus. The bus is already there
+  - Keys: `0`
   - Mind: the message about the unlocked bus has to be the game's own
 - **408-platform** · 0:59.0 · 2 s · camera B · 06-20 17:30
-  - Where: An L platform (not Armitage, that was the first trailer): Fullerton, Belmont or Southport
+  - Where: Belmont station
   - Camera: close along the edge of the platform, the train comes toward the lens
   - What: people wait and step back, doors open
   - Caption: "The L runs on a timetable"
   - Keys: `E`
 - **409-inside** · 1:01.0 · 2 s · camera B · 06-20 17:35
-  - Where: In the train on a curve with a view, Brown Line south of Sedgwick or at Chicago
+  - Where: In the train, the curve south of Sedgwick
   - Camera: from the seat past other passengers to the window
   - What: lean into the curve, roofs and downtown go by, another train passes
 - **410-hover** · 1:03.0 · 1 s · camera B · 06-20 18:20
@@ -195,7 +196,6 @@ One day, from the first light to the last train. Whoever has seen it knows how t
   - Where: Out of Belmont or Diversey Harbor
   - Camera: close over the bow
   - What: motorboat between moored boats
-  - Keys: `3`
 - **412-jetski** · 1:05.0 · 1 s · camera B · 06-20 18:30
   - Where: Off Oak Street, skyline behind
   - Camera: at water level, it jumps over the lens
