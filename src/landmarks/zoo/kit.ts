@@ -110,27 +110,7 @@ export class Kit {
   }
 
   /** Something painted on the ground: the outline is cut along the drawn triangles, so it lies on them exactly. */
-  decal(ring: P2[], color: number, code = 0, lift = 0.025) {
-    const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), x0 = Math.min(...X), x1 = Math.max(...X), z0 = Math.min(...Z), z1 = Math.max(...Z);
-    for (const c of this.g.world.chunks.values()) {
-      if (c.x0 > x1 || c.x0 + 256 < x0 || c.z0 > z1 || c.z0 + 256 < z0) continue;
-      const s = soil(c);
-      if (!s) continue;
-      const { p, I, cells } = s, seen = new Set<number>(), at = (v: number) => Math.min(CELLS - 1, Math.max(0, Math.floor(v / CELL)));
-      for (let u = at(x0 - c.x0); u <= at(x1 - c.x0); u++) for (let v = at(z0 - c.z0); v <= at(z1 - c.z0); v++) for (const i of cells[v * CELLS + u] ?? []) {
-        if (seen.has(i)) continue;
-        seen.add(i);
-        const A = I[i] * 3, B = I[i + 1] * 3, E = I[i + 2] * 3, ax = p[A] + c.x0, ay = p[A + 1], az = p[A + 2] + c.z0, bx = p[B] + c.x0, by = p[B + 1], bz = p[B + 2] + c.z0, cx = p[E] + c.x0, cy = p[E + 1], cz = p[E + 2] + c.z0;
-        if (Math.min(ax, bx, cx) > x1 || Math.max(ax, bx, cx) < x0 || Math.min(az, bz, cz) > z1 || Math.max(az, bz, cz) < z0) continue;
-        const D = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
-        if (Math.abs(D) < 1e-6) continue;
-        let P = ring;
-        for (const [px, pz, qx, qz] of [[ax, az, bx, bz], [bx, bz, cx, cz], [cx, cz, ax, az]]) { const s = Math.sign(D); P = clip(P, (x, z) => ((qx - px) * (z - pz) - (qz - pz) * (x - px)) * s); if (P.length < 3) break; }
-        if (P.length > 2) this.sheet(P, (x, z) => { const f = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / D, h = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / D; return f * ay + h * by + (1 - f - h) * cy + lift; }, color, code);
-      }
-    }
-    return this;
-  }
+  decal(ring: P2[], color: number, code = 0, lift = 0.025) { onSoil(this.g, ring, (P, y) => this.sheet(P, (x, z) => y(x, z) + lift, color, code)); return this; }
 
   /** Low deck that follows the ground a hand's breadth above it, to walk on. */
   drape(ring: P2[], color = WALK, code: number = M.CONCRETE, lift = 0.17) {
@@ -404,6 +384,28 @@ function soil(c: { group: THREE.Object3D }): Soil | null {
 }
 /** The drawn ground of a map chunk. */
 const groundOf = (c: { group: THREE.Object3D }) => c.group.children.find((o) => o instanceof THREE.Mesh && o.geometry.getAttribute('cls') && o.geometry.getAttribute('normal')) as THREE.Mesh | undefined;
+
+/** Cuts an outline along the drawn triangles of the ground and gives every piece with the height at its corners. */
+export function onSoil(g: Game, ring: P2[], put: (piece: P2[], y: (x: number, z: number) => number) => void) {
+  const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), x0 = Math.min(...X), x1 = Math.max(...X), z0 = Math.min(...Z), z1 = Math.max(...Z);
+  for (const c of g.world.chunks.values()) {
+    if (c.x0 > x1 || c.x0 + 256 < x0 || c.z0 > z1 || c.z0 + 256 < z0) continue;
+    const s = soil(c);
+    if (!s) continue;
+    const { p, I, cells } = s, seen = new Set<number>(), at = (v: number) => Math.min(CELLS - 1, Math.max(0, Math.floor(v / CELL)));
+    for (let u = at(x0 - c.x0); u <= at(x1 - c.x0); u++) for (let v = at(z0 - c.z0); v <= at(z1 - c.z0); v++) for (const i of cells[v * CELLS + u] ?? []) {
+      if (seen.has(i)) continue;
+      seen.add(i);
+      const A = I[i] * 3, B = I[i + 1] * 3, E = I[i + 2] * 3, ax = p[A] + c.x0, ay = p[A + 1], az = p[A + 2] + c.z0, bx = p[B] + c.x0, by = p[B + 1], bz = p[B + 2] + c.z0, cx = p[E] + c.x0, cy = p[E + 1], cz = p[E + 2] + c.z0;
+      if (Math.min(ax, bx, cx) > x1 || Math.max(ax, bx, cx) < x0 || Math.min(az, bz, cz) > z1 || Math.max(az, bz, cz) < z0) continue;
+      const D = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
+      if (Math.abs(D) < 1e-6) continue;
+      let P = ring;
+      for (const [px, pz, qx, qz] of [[ax, az, bx, bz], [bx, bz, cx, cz], [cx, cz, ax, az]]) { const s = Math.sign(D); P = clip(P, (x, z) => ((qx - px) * (z - pz) - (qz - pz) * (x - px)) * s); if (P.length < 3) break; }
+      if (P.length > 2) put(P, (x, z) => { const f = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / D, h = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / D; return f * ay + h * by + (1 - f - h) * cy; });
+    }
+  }
+}
 
 /** The map has no ground under its buildings. Where one of them is left out and nothing else is built, this puts the ground back,
  *  from corner to corner in world metres. It looks like the rest and lies 3 cm lower, so it stays hidden wherever there is ground. */
