@@ -14,7 +14,7 @@ type V = [number, number, number];
 const { sqrt, min, max, floor, ceil, tan, cos, sin } = Math;
 
 /** How film sees a colour: reds come out darker than blues of the same strength. */
-export const gray = (r: number, g: number, b: number) => { const l = (v: number) => (v / 255) ** 2.2; return 0.26 * l(r) + 0.52 * l(g) + 0.22 * l(b); };
+export const gray = (r: number, g: number, b: number) => { const l = (v: number) => (v / 255) ** 2.2; return 0.97 * (0.28 * l(r) + 0.52 * l(g) + 0.2 * l(b)) ** 0.84; };
 const grayOf = (h: number) => gray(h >> 16 & 255, h >> 8 & 255, h & 255);
 
 /** From a Shape. `at` puts it into its place: matrix as three.js has it, column by column. */
@@ -54,7 +54,7 @@ export function grayMap(e: HTMLCanvasElement | null | undefined): Gray | undefin
   } catch { return undefined; }
 }
 
-const SHADE = 512, LOW = new Float32Array(SHADE * SHADE);
+const SHADE = 512;
 /** Axes of a camera: ahead, to the right, up. */
 function axes(at: V, to: V, roll = 0): [V, V, V] {
   const f: V = [to[0] - at[0], to[1] - at[1], to[2] - at[2]], l = sqrt(f[0] ** 2 + f[1] ** 2 + f[2] ** 2); f[0] /= l; f[1] /= l; f[2] /= l;
@@ -62,11 +62,14 @@ function axes(at: V, to: V, roll = 0): [V, V, V] {
   return [f, [r[0] * c + u[0] * s, r[1] * c + u[1] * s, r[2] * c + u[2] * s], [u[0] * c - r[0] * s, u[1] * c - r[1] * s, u[2] * c - r[2] * s]];
 }
 
-/** One plate: `w` by `h` dots of light, 0 black, 1 white and more where it burns. */
-export function expose(w: number, h: number, V: View, list: readonly Solid[], dark = 0): Float32Array {
+/** Dots looked at between two pauses. */
+const REST = 45000;
+/** One plate: `w` by `h` dots of light, 0 black, 1 white and more where it burns. In steps of a few milliseconds, or the game would stutter with every flash. */
+export function* expose(w: number, h: number, V: View, list: readonly Solid[], dark = 0): Generator<void, Float32Array> {
+  let work = 0;
   const out = new Float32Array(w * h).fill(dark), Z = new Float32Array(w * h).fill(1e9), [f, r, u] = axes(V.at, V.to, V.roll), k = h / 2 / tan(V.fov / 2), fill = V.fill ?? 0.12, reach = V.reach ?? 1.2, L = V.lamp;
   // What the lamp sees first.
-  const [lf, lr, lu] = axes(L, V.to), lk = SHADE / 2 / tan(min(1.25, V.fov * 0.95)); LOW.fill(1e9);
+  const [lf, lr, lu] = axes(L, V.to), lk = SHADE / 2 / tan(min(1.25, V.fov * 0.95)); const LOW = new Float32Array(SHADE * SHADE).fill(1e9);
   for (const s of list) if (!s.flat) {
     const { P, I } = s, n = P.length / 3, X = new Float32Array(n), Y = new Float32Array(n), D = new Float32Array(n);
     for (let i = 0; i < n; i++) { const x = P[i * 3] - L[0], y = P[i * 3 + 1] - L[1], z = P[i * 3 + 2] - L[2], d = x * lf[0] + y * lf[1] + z * lf[2]; D[i] = d; X[i] = SHADE / 2 + ((x * lr[0] + y * lr[1] + z * lr[2]) / d) * lk; Y[i] = SHADE / 2 - ((x * lu[0] + y * lu[1] + z * lu[2]) / d) * lk; }
@@ -74,6 +77,7 @@ export function expose(w: number, h: number, V: View, list: readonly Solid[], da
       const a = I[t], b = I[t + 1], c = I[t + 2]; if (!(D[a] > 0.05 && D[b] > 0.05 && D[c] > 0.05)) continue;
       const ax = X[a], ay = Y[a], bx = X[b], by = Y[b], cx = X[c], cy = Y[c], e = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay); if (!e) continue;
       const x0 = max(0, ceil(min(ax, bx, cx) - 0.5)), x1 = min(SHADE - 1, floor(max(ax, bx, cx) - 0.5)), y0 = max(0, ceil(min(ay, by, cy) - 0.5)), y1 = min(SHADE - 1, floor(max(ay, by, cy) - 0.5));
+      work += 12 + max(0, x1 - x0 + 1) * max(0, y1 - y0 + 1); if (work > REST) { work = 0; yield; }
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const px = x + 0.5, py = y + 0.5, wb = ((px - ax) * (cy - ay) - (cx - ax) * (py - ay)) / e, wc = ((bx - ax) * (py - ay) - (px - ax) * (by - ay)) / e; if (wb < 0 || wc < 0 || wb + wc > 1) continue; const d = D[a] + (D[b] - D[a]) * wb + (D[c] - D[a]) * wc, q = y * SHADE + x; if (d < LOW[q]) LOW[q] = d; }
     }
   }
@@ -91,6 +95,7 @@ export function expose(w: number, h: number, V: View, list: readonly Solid[], da
       const a = I[t], b = I[t + 1], c = I[t + 2]; if (!(D[a] > 0.08 && D[b] > 0.08 && D[c] > 0.08)) continue;
       const ax = X[a], ay = Y[a], bx = X[b], by = Y[b], cx = X[c], cy = Y[c], e = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay); if (e >= 0) continue; // seen from behind: y runs down here
       const x0 = max(0, ceil(min(ax, bx, cx) - 0.5)), x1 = min(w - 1, floor(max(ax, bx, cx) - 0.5)), y0 = max(0, ceil(min(ay, by, cy) - 0.5)), y1 = min(h - 1, floor(max(ay, by, cy) - 0.5));
+      work += 12 + max(0, x1 - x0 + 1) * max(0, y1 - y0 + 1) * 2; if (work > REST) { work = 0; yield; }
       if (x1 < x0 || y1 < y0) continue;
       const ia = 1 / D[a], ib = 1 / D[b], ic = 1 / D[c];
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
