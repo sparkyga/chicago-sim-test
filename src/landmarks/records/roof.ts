@@ -34,7 +34,7 @@ const oh = (v: number) => { if (v < 0.004) return; audio.tone(138, 0.16 * v, 0.5
 
 export function chimney(g: Game, book: Book, glint: Glint) {
   const P = g.player, W = g.world, foot = { x: L.x - L.nx * 0.46, z: L.z - L.nz * 0.46 }, head = { x: L.x + L.nx * 0.95, z: L.z + L.nz * 0.95 }, yaw = Math.atan2(-L.nx, -L.nz), low = () => W.surface(foot.x - L.nx * 0.5, foot.z - L.nz * 0.5).y;
-  let t = 0, was = 0, misses = 0, rec: THREE.Mesh | null = null, seed = 0;
+  let t = 0, misses = 0, rec: THREE.Mesh | null = null, seed = 0;
   glint.add(4, () => (rec && !book.has(4) ? [Q.x, Q.roof + RIM + 0.05, Q.z] : null));
   { const c = (u: number, v: number): [number, number] => [L.x + L.nx * u - L.nz * v, L.z + L.nz * u + L.nx * v]; g.world.clearing([c(-6, -3.2), c(-0.3, -3.2), c(-0.3, 3.2), c(-6, 3.2)], { trees: true, furniture: true, cars: false }); }
   g.sites.add({ id: 'records-roof', x: Q.x, z: Q.z, r: 430, build() {
@@ -55,7 +55,7 @@ export function chimney(g: Game, book: Book, glint: Glint) {
     const smoke = rings(), flags = smoke.geometry.getAttribute('fade') as THREE.InstancedBufferAttribute, m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), k = new THREE.Vector3(); smoke.visible = book.has(4);
     const root = new THREE.Group(), here = mesh; root.add(B.group(mesh), smoke); smoke.position.set(Q.x, Q.roof, Q.z); seed = t;
     return { root, solids: B.solids, update: (dt, d) => {
-      if (!(dt > 0)) return; was = t; t += dt;
+      if (!(dt > 0)) return; t += dt;
       const v = audio.near(Q.x, Q.z, 55) * (P.y > Q.roof - 4 ? 1 : 0.35), [wx, wz] = g.stage.conditions.wind, wind = min(1, 6 / (1 + hypot(wx, wz)));
       if (!book.has(4)) {
         const h = lift(t); here.position.y = RIM + 0.004 + h; here.rotation.set(0.5 * h * sin(t * 9), t * 0.4, 0.5 * h * cos(t * 7));
@@ -106,9 +106,8 @@ export function chimney(g: Game, book: Book, glint: Glint) {
   const grab = () => {
     const h = max(lift(t), lift(t - 0.09), misses > 2 ? lift(t + 0.12) : 0, misses > 2 ? lift(t - 0.2) : 0);
     if (h < LOOSE || !rec) { misses++; tack(1, true); if (misses === 1 || misses % 3 === 0) g.hud.say(misses === 1 ? 'It sits tight between two puffs. Wait for a big one.' : 'Tack, tack, tack, and then a big one.', 4); return; }
-    const m = rec, a = Math.atan2(P.x - Q.x, P.z - Q.z); takeRecord(g, book, { n: 4, from: { x: Q.x + sin(a) * 0.84, z: Q.z + cos(a) * 0.84 }, lies: flat(Q.x, Q.roof + RIM + max(0.15, m.position.y - RIM), Q.z, t * 0.4), dust: 1, color: 0x57534e, grab: () => { m.visible = false; seed = t + 2.2; was = t; }, done: () => { seed = min(seed, t); } });
+    const m = rec, a = Math.atan2(P.x - Q.x, P.z - Q.z); takeRecord(g, book, { n: 4, from: { x: Q.x + sin(a) * 0.84, z: Q.z + cos(a) * 0.84 }, lies: flat(Q.x, Q.roof + RIM + max(0.15, m.position.y - RIM), Q.z, t * 0.4), dust: 1, color: 0x57534e, grab: () => { m.visible = false; seed = t + 2.2; }, done: () => { seed = min(seed, t); } });
   };
-  void was;
 }
 /** Hands and feet on rungs that are 30 cm apart. */
 function rungs(h: number): Pose {

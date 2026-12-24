@@ -3,6 +3,7 @@ import { BROAD, FAN, KINDS, SPREAD, VARIANTS, broadIndex, broadleaf, wears, vari
 import { G, YEAR, pictures } from './leaves';
 import { U, lambert } from './materials';
 import { NOISE, NOISE_GLSL, noise, LEAF_GLSL } from './noise';
+import { PATCH, PATCH_AT } from './patch';
 
 /** Texels in a row of the two tables. */
 const W = 1024;
@@ -55,20 +56,35 @@ const FANS = `vec4 fan = vec4(0.0); float leafy = 0.0;
     leafy = max(fan.g * step(h21(cell + floor(vTone * 91.0)), vMuch * 1.15), fan.b * step(0.04, vMuch) * min(1.0, vMuch * 2.5));
   }`;
 
+/** In a patch of another season (patch.ts) every pixel of a tree decides for itself which day it is, so both trees have to be there: the least and the most that its crown is full. */
+const BOTH = 'if (uPatch.z > 0.0) { uDay = uIn[2].y; float f = wear(gw.x, gw.y, 0).a; least = min(least, f); most = max(most, f); }';
+const TURNED = `vFull = aFull; vMuch = aMuch; vLeaf = aLeaf; vBit = aBit;
+      if (season_ > 0.5) { vec4 l = wear(vSort, vTone, 0), b = wear(vSort, vTone, 1); vLeaf = l.rgb; vFull = l.a; vBit = b.rgb; vMuch = b.a; }`;
+
 function material(uniforms: Record<string, { value: unknown }>) {
   const m = lambert({
     name: 'grove', uniforms: { ...G, ...NOISE, ...uniforms, uBark: { value: bark } },
-    vHead: `${READ}\n${YEAR}\nvarying vec2 vP;\nflat varying float vKind, vTone, vFull, vMuch, vSort;\nflat varying vec3 vLeaf, vBit;\nvarying float vShade, vAway, vThin;\nvarying vec3 vOut;`,
+    vHead: `${READ}\n${YEAR}\nvarying vec2 vP;\nflat varying float vKind, vTone, aFull, aMuch, vSort;\nflat varying vec3 aLeaf, aBit;\nvarying float vShade, vAway, vThin;\nvarying vec3 vOut;`,
     vNormal: 'vec3 gp, gn, gf; vec4 gm, gw; float gs, gd, gt; vec3 go; grow(gp, gn, gm, gw, gs, gf, gd, go, gt); vec3 objectNormal = gn;',
     vBegin: `transformed = gp; vP = gm.xy; vKind = gm.z; vTone = gw.y; vSort = gw.x; vShade = gs; vAway = gd; vOut = gm.z > 2.5 ? gp - gf : go; vThin = gt;
-      { vec4 l = wear(gw.x, gw.y, 0), b = wear(gw.x, gw.y, 1); vLeaf = l.rgb; vFull = l.a; vBit = b.rgb; vMuch = b.a; }
-      bool gone = gm.z > 0.5 && gm.z < 1.5 && vFull < 0.02;
+      uDay = w_uDay; // instead of seasonNow: a tree is not in or out as a whole
+      { vec4 l = wear(gw.x, gw.y, 0), b = wear(gw.x, gw.y, 1); aLeaf = l.rgb; aFull = l.a; aBit = b.rgb; aMuch = b.a; }
+      float least = aFull, most = aFull; ${BOTH}
+      bool gone = gm.z > 0.5 && gm.z < 1.5 && most < 0.02;
       #ifdef HAZE
       gone = gone && gd < 55.0;
       #endif
-      if (gone || gm.z > 1.5 && gm.z < 2.5 && vFull > 0.93) transformed = vec3(0.0, -99999.0, 0.0);`,
-    fHead: `uniform sampler2D uFan;\nuniform vec3 uBark[${KINDS}];\nuniform float uFest;\nvarying vec2 vP;\nflat varying float vKind, vTone, vFull, vMuch, vSort;\nflat varying vec3 vLeaf, vBit;\nvarying float vShade, vAway, vThin;\nvarying vec3 vOut;\n${NOISE_GLSL}\n${LEAF_GLSL}`,
-    color: `vec3 c = uBark[int(vSort + 0.5)] * (1.05 + 0.5 * vTone);
+      if (gone || gm.z > 1.5 && gm.z < 2.5 && least > 0.93) transformed = vec3(0.0, -99999.0, 0.0);`,
+    fHead: `uniform sampler2D uFan;\nuniform vec3 uBark[${KINDS}];\nuniform float uFest;\n${YEAR}\nvarying vec2 vP;\nflat varying float vKind, vTone, aFull, aMuch, vSort;\nflat varying vec3 aLeaf, aBit;\nfloat vFull, vMuch;\nvec3 vLeaf, vBit;\nvarying float vShade, vAway, vThin;\nvarying vec3 vOut;\n${NOISE_GLSL}\n${LEAF_GLSL}`,
+    color: `${TURNED}
+      if (uPatch.z > 0.0) { // what the corners would have left out
+        if (vKind > 1.5 && vKind < 2.5 && vFull > 0.93) discard;
+        #ifdef HAZE
+        if (vAway < 55.0)
+        #endif
+        if (vKind > 0.5 && vKind < 1.5 && vFull < 0.02) discard;
+      }
+      vec3 c = uBark[int(vSort + 0.5)] * (1.05 + 0.5 * vTone);
       float hold = 0.8, a = 1.0;
       vec3 lean = vec3(0.0);
       ${FANS}
@@ -160,17 +176,20 @@ function depth(uniforms: Record<string, { value: unknown }>) {
   const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   m.customProgramCacheKey = () => 'grove-depth';
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uTime: U.uTime, uWind: U.uWind }, G, uniforms);
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime;\nuniform vec2 uWind;\n${READ}\n${YEAR}\nvarying vec3 vWP;\nvarying vec2 vP;\nflat varying float vKind, vTone, vFull, vMuch;`)
+    Object.assign(s.uniforms, { uTime: U.uTime, uWind: U.uWind }, G, PATCH, uniforms);
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime;\nuniform vec2 uWind;\n${READ}\n${YEAR.replace('uniform float uDay;', 'uniform float uDay; uniform vec4 uPatch, uIn[5];').replace('float seed, int row)', 'float seed, int row, float uDay)')}\nvarying vec3 vWP;\nvarying vec2 vP;\nflat varying float vKind, vTone;\nflat varying vec4 vWas;`)
       .replace('#include <begin_vertex>', `vec3 gn, gf; vec4 gm, gw; float gs, gd, gt; vec3 transformed, go; grow(transformed, gn, gm, gw, gs, gf, gd, go, gt);
-        vWP = transformed; vP = gm.xy; vKind = gm.z; vTone = gw.y; vFull = wear(gw.x, gw.y, 0).a; vMuch = wear(gw.x, gw.y, 1).a;
-        if (gm.z > 0.5 && gm.z < 1.5 && vFull < 0.02 || gm.z > 1.5 && gm.z < 2.5 && vFull > 0.93) transformed = vec3(0.0, -99999.0, 0.0);`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uFan;\nvarying vec3 vWP;\nvarying vec2 vP;\nflat varying float vKind, vTone, vFull, vMuch;
+        vWP = transformed; vP = gm.xy; vKind = gm.z; vTone = gw.y; vWas = vec4(wear(gw.x, gw.y, 0, uDay).a, wear(gw.x, gw.y, 1, uDay).a, 0.0, 0.0); float least = vWas.x, most = vWas.x;
+        if (uPatch.z > 0.0) { vWas.zw = vec2(wear(gw.x, gw.y, 0, uIn[2].y).a, wear(gw.x, gw.y, 1, uIn[2].y).a); least = min(least, vWas.z); most = max(most, vWas.z); }
+        if (gm.z > 0.5 && gm.z < 1.5 && most < 0.02 || gm.z > 1.5 && gm.z < 2.5 && least > 0.93) transformed = vec3(0.0, -99999.0, 0.0);`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uFan;\nvarying vec3 vWP;\nvarying vec2 vP;\nflat varying float vKind, vTone;\nflat varying vec4 vWas;\n${PATCH_AT}
       float h21(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
       float h31(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
       float vnoise3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec2 e = vec2(0.0, 1.0);
         vec4 a = mix(vec4(h31(i), h31(i + e.xxy), h31(i + e.xyx), h31(i + e.xyy)), vec4(h31(i + e.yxx), h31(i + e.yxy), h31(i + e.yyx), h31(i + e.yyy)), f.x); vec2 b = mix(a.xy, a.zw, f.y); return mix(b.x, b.y, f.z); }`)
-      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${FANS}\nif (vKind > 1.5 && vKind < 2.5 && max(fan.r, leafy) < 0.30) discard;\n#ifdef HALF\n${HOLES}\n#endif`);
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+        bool in_ = uPatch.z > 0.0 && inPatch(vWP) > 0.15; float vFull = in_ ? vWas.z : vWas.x, vMuch = in_ ? vWas.w : vWas.y;
+        if (uPatch.z > 0.0 && (vKind > 0.5 && vKind < 1.5 && vFull < 0.02 || vKind > 1.5 && vKind < 2.5 && vFull > 0.93)) discard;\n${FANS}\nif (vKind > 1.5 && vKind < 2.5 && max(fan.r, leafy) < 0.30) discard;\n#ifdef HALF\n${HOLES}\n#endif`);
   };
   return m;
 }
@@ -316,17 +335,33 @@ export class Grove {
   kinds(key: number) { return this.lots.get(key)?.kind; }
   tones(key: number) { return this.lots.get(key)?.tone; }
 
+  /** The other day of the year if a patch of another season (patch.ts) reaches a tree, or 0. Only then the trees are drawn with everything they may need. */
+  private patched() {
+    const { x, y: z, z: r } = PATCH.uPatch.value;
+    if (r <= 0) { this.open[2] = -1; return 0; }
+    const o = this.open;
+    if (o[2] < 0 || this.lots.size !== o[3] || Math.hypot(x - o[0], z - o[1]) > 1) {
+      let best = 1e6;
+      for (const l of this.lots.values()) if (Math.abs(l.x + 128 - x) < 400 && Math.abs(l.z + 128 - z) < 400) for (let k = 0; k < l.n; k++) { const m = l.m, q = k * 16; best = Math.min(best, Math.hypot(m[q + 12] + l.x - x, m[q + 14] + l.z - z) - Math.hypot(m[q], m[q + 2])); }
+      this.open = [x, z, Math.max(0, best), this.lots.size];
+    }
+    return r + 2 > this.open[2] ? PATCH.uIn.value[2].y : 0;
+  }
+  /** Where that was asked last, metres from there to the nearest crown, and how many chunks there were. */
+  private open = [0, 0, -1, 0]; private other = 0;
+
   /** Once a frame, with the camera as it will be used. `reach`: how far shadows are drawn. */
   update(cam: THREE.PerspectiveCamera, day: number, lite: boolean, reach: number, height: number) {
     const eye = G.uEye.value.copy(cam.position), S = this.stand, E = lite ? [26, 62, 130, 1e6] : [60, 130, 230, 1e6], far = lite ? 110 : reach;
     if (E[0] !== S.edges[0] || far !== S.reach) { S.edges = E; S.reach = far; S.split = lite ? 32 : 58; this.dirty = true; }
     if (this.dirty || eye.distanceTo(this.at) > 7) { this.dirty = false; this.at.copy(eye); S.sort(this.lots.values(), eye); }
     G.uPx.value = (2 * Math.tan((cam.fov * Math.PI) / 360)) / Math.max(1, height);
-    if (Math.abs(day - this.day) > 0.2) {
-      this.day = G.uDay.value = day;
+    const other = this.patched();
+    if (Math.abs(day - this.day) > 0.2 || other !== this.other) {
+      this.day = G.uDay.value = day; this.other = other;
       let lo = 255, hi = 0, sum = 0;
-      for (let k = 0; k < BROAD; k++) for (const d of [-SPREAD / 2 - 2, 0, SPREAD / 2 + 2]) { const f = wears(k, (day + d + 366) % 366)[3]; lo = Math.min(lo, f); hi = Math.max(hi, f); sum += f / 255; }
-      this.mode = hi < 4 ? 'bare' : lo > 251 ? 'leaf' : 'half'; this.full = sum / BROAD / 3;
+      for (let k = 0; k < BROAD; k++) for (const o of other ? [day, other] : [day]) for (const d of [-SPREAD / 2 - 2, 0, SPREAD / 2 + 2]) { const f = wears(k, (o + d + 366) % 366)[3]; lo = Math.min(lo, f); hi = Math.max(hi, f); sum += f / 255; }
+      this.mode = hi < 4 ? 'bare' : lo > 251 ? 'leaf' : 'half'; this.full = other && this.mode === 'half' ? 1 : sum / BROAD / 3; // where some are full, all may throw full shadows
     }
     // How far to each side the picture reaches, measured on the ground: more when the camera looks up or down.
     const d = this.dir; cam.getWorldDirection(d);

@@ -3,6 +3,7 @@ import { Grove } from '../render/grove';
 import { U, driftMaterial } from '../render/materials';
 import { LIMBED, T, own, speciesAt, variantOf } from '../render/species';
 import { Sprigs } from '../render/sprigs';
+import { PATCH, within } from '../render/patch';
 import { Covers } from '../render/turf';
 import { Yards } from '../render/yard';
 import type { Grown } from './build/grow';
@@ -87,12 +88,13 @@ export class Green {
     this.yards.update(x, z, lite, day);
     if (this.walks.version !== this.floors) { this.floors = this.walks.version; this.sprigs.recheck(); }
     this.sprigs.update(cam.position, this.grove.az, this.grove.half, lite);
-    for (const d of this.drifts.values()) d.mesh.visible = U.uDeep.value > 0.012 && Math.hypot(Math.max(0, Math.abs(d.x - x) - half), Math.max(0, Math.abs(d.z - z) - half)) < near;
+    const P = PATCH.uPatch.value;
+    for (const d of this.drifts.values()) d.mesh.visible = (U.uDeep.value > 0.012 || P.z > 0 && P.w === 2 && Math.hypot(Math.max(0, Math.abs(d.x - P.x) - half), Math.max(0, Math.abs(d.z - P.y) - half)) < P.z + 1) && Math.hypot(Math.max(0, Math.abs(d.x - x) - half), Math.max(0, Math.abs(d.z - z) - half)) < near;
   }
 
   /** How high the snow lies on ground of class `cls`, as it is drawn close by. */
   depth(x: number, z: number, cls: number) {
-    const d = U.uDeep.value;
+    const k = within(x, z), d = k ? U.uDeep.value * (1 - k) + PATCH.uIn.value[2].x * k : U.uDeep.value;
     return d > 0.012 && lifts(cls) ? d * (0.8 + 0.2 * Math.sin(x * 0.61 + Math.sin(z * 0.37) * 1.7) * Math.sin(z * 0.53 + Math.sin(x * 0.29) * 1.3)) : 0;
   }
 }

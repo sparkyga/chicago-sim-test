@@ -22,5 +22,6 @@ for (const [x0, z0] of wet) {
   }
 }
 const bad = spots.filter((q) => !q[2]).map((q) => { let d = q[3]; for (const o of spots) if (o[2]) d = Math.min(d, Math.hypot(o[0] - q[0], o[1] - q[1])); return [...q, d]; }), far = bad.filter((q) => q[6] > 30).sort((a, b) => b[6] - a[6]);
+if (process.env.BAD) (await import('node:fs')).writeFileSync(`${process.env.BAD}.${part}.json`, JSON.stringify(bad.map((q) => [q[0], q[1], +q[3].toFixed(1), +q[4].toFixed(2), q[5], +q[6].toFixed(1)])));
 console.log(JSON.stringify({ part, n, direct: spots.length - bad.length, within30: bad.length - far.length, far: far.map((q) => [q[0], q[1], +q[6].toFixed(0), +q[4].toFixed(1), q[5]]), s: (Date.now() - T0) / 1000 | 0 }));
 process.exit(0);

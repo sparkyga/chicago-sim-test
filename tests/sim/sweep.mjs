@@ -1,16 +1,18 @@
 // The parts of the full sweep. tests/tools/sweep.mjs bundles this and runs it, several at a time:   sweep.mjs PHASE FILES PART PARTS [more]
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { boot, dice } from './boot.mjs';
 import { answers, keys, off, ram, sail, Water } from './afloat.mjs';
 import { png } from './draw.mjs';
 import { budge, home, rush, WHEELS, WINGS } from './drivers.mjs';
-import { BEYOND, CELL, doorway, entered, Field, follow, load, MORE, OUT, PEN, PLAY, REAL, rungs, search, STREET, VOID, Walker, WET } from './ways.mjs';
+import { BEYOND, CELL, doorway, entered, enters, Field, follow, load, MORE, OUT, PEN, PLAY, REAL, rungs, search, slots, straight, STREET, VOID, Walker, WET } from './ways.mjs';
 
 const [phase, file, part, parts, ...more] = process.argv.slice(2).map((a, i) => (i > 1 && a !== '' && !isNaN(a) ? Number(a) : a));
 /** The outline of the map, least x, greatest x, least z, greatest z. */
 const SPAN = [-3207, 3000, -3903, 2304];
-const X0 = -3290, Z0 = -3986, NX = 12120, NZ = 12732, T = 160, t0 = Date.now(), sec = () => ((Date.now() - t0) / 1000).toFixed(0);
+// --shift 0.25,0.25 moves the grid: a gap between two houses that is hardly wider than a person may lie between two rows of cells.
+const [DX, DZ] = (process.env.SWEEP_SHIFT || '0,0').split(',').map(Number);
+const X0 = -3290 + DX, Z0 = -3986 + DZ, NX = 12120, NZ = 12732, T = 160, t0 = Date.now(), sec = () => ((Date.now() - t0) / 1000).toFixed(0);
 /** Rows of tiles, cut into as many strips as there are parts, about equal in work. */
 const strip = (k) => { const rows = Math.ceil((NZ * CELL) / T); return [Math.floor((rows * k) / parts), Math.floor((rows * (k + 1)) / parts)]; };
 const NAMES = [['top', Int16Array], ['bits', Uint8Array], ['xc', Uint32Array], ['xh', Int16Array], ['xo', Int16Array], ['xf', Uint8Array]];
@@ -83,6 +85,7 @@ if (phase === 'flood') {
 }
 
 if (phase === 'try') {
+  rmSync(`${file}.gaps.${part}.json`, { force: true });
   const s = await boot({ radius: 350, settings: { life: 0 }, time: process.env.SIM_TIME || undefined }), F = whole(), w = new Walker(s), { list } = JSON.parse(readFileSync(`${file}.pieces.json`)), ok = PLAY | REAL, D = [1, -1, NX, -NX, NX + 1, NX - 1, -NX + 1, -NX - 1];
   const closed = [], how = {}, slow = [], found = [];
   let at = [1e9, 1e9], n = 0, tried = 0, sealed = 0;
@@ -123,6 +126,34 @@ if (phase === 'try') {
 /** Add what the parts of `try` have found out to the state of the flood. Places without a way out stay at 0, so that what opens one of them spreads. */
 function tried(F) { for (let i = 0; i < parts; i++) { const a = read(`${file}.try.${i}.state`, Uint32Array); for (let e = 0; e < a.length; e += 2) if (a[e + 1] !== 3 && !F.state(a[e])) F.mark(a[e], a[e + 1], 60000); } }
 
+/** Spots in gaps that hang together, as one closed place. */
+function strings(l) {
+  const left = new Set(l), out = [];
+  for (const a of l) { if (!left.delete(a)) continue; const q = [a]; for (let h = 0; h < q.length; h++) for (const b of left) if (Math.hypot(b.x - q[h].x, b.z - q[h].z) < 1.7 && Math.abs(b.y - q[h].y) < 0.8) { left.delete(b); q.push(b); } const m = q[q.length >> 1], X = q.map((c) => c.x), Z = q.map((c) => c.z); out.push({ ...m, m2: +(q.length * 0.3).toFixed(1), w: +(Math.max(...X) - Math.min(...X) + 0.7).toFixed(1), d: +(Math.max(...Z) - Math.min(...Z) + 0.7).toFixed(1), sure: q.every((c) => c.sure), spots: q.map((c) => [c.x, c.y, c.z]) }); }
+  return out;
+}
+
+if (phase === 'gaps') {
+  // What the cells miss: gaps hardly wider than a person. The real player from each that has no open place beside it.
+  const s = await boot({ radius: 350, settings: { life: 0 }, time: process.env.SIM_TIME || undefined }), W = s.world, F = whole(), w = new Walker(s), closed = [], tiles = [], LOT = 6, sum = { cells: 0, room: 0, slots: 0, tried: 0, sealed: 0 }, how = {};
+  tried(F);
+  for (let r = 0; r * T < NZ * CELL; r++) { const row = []; for (let c = 0; c * T < NX * CELL; c++) if ([0, 0.5, 1].some((a) => [0, 0.5, 1].some((b) => W.within(X0 + (c + a) * T, Z0 + (r + b) * T, BEYOND)))) row.push([c, r]); tiles.push(...(r % 2 ? row.reverse() : row)); }
+  for (let k = await next(); k * LOT < tiles.length; k = await next()) for (const [c, r] of tiles.slice(k * LOT, (k + 1) * LOT)) {
+    await load(s, X0 + (c + 0.5) * T, Z0 + (r + 0.5) * T, T * 0.72);
+    const n = T / CELL, l = slots(F, W, c * n, r * n, (c + 1) * n, (r + 1) * n), fine = []; sum.cells += l.cells; sum.room += l.room; sum.slots += l.length;
+    let away = false;
+    for (const e of l) {
+      if (fine.some((q) => Math.hypot(q.x - e.x, q.z - e.z) < 1.3 && Math.abs(q.y - e.y) < 0.55 && straight(W, e, q))) { fine.push(e); continue; }
+      const good = (q) => F.state(q) === 1 || !!(F.flags(q) & PEN), at = [e.x, e.y, e.z]; sum.tried++;
+      let o = search(F, w, -1, 2500, good, at); if (!o.path) { await load(s, e.x, e.z, 120); away = true; o = search(F, w, -1, 2500, good, at); }
+      if (o.path) { fine.push(e, ...o.path); const name = [...new Set(o.path.map((m) => m.how).filter(Boolean))].sort().join('+') || 'on foot'; how[name] = (how[name] ?? 0) + 1; } else if (W.ceiling(e.x, e.z, e.y + 0.9) < 1e6 && !enters(F, w, at)) sum.sealed++; else closed.push({ x: +e.x.toFixed(3), z: +e.z.toFixed(3), y: +e.y.toFixed(2), m2: 0.1, w: 0.5, d: 0.5, gap: true, pen: false, out: !W.inPlay(e.x, e.z), wet: W.surface(e.x, e.z).water, sure: !!o.all, cells: [] });
+      if (away) { away = false; await load(s, X0 + (c + 0.5) * T, Z0 + (r + 0.5) * T, T * 0.72); }
+    }
+  }
+  writeFileSync(`${file}.gaps.${part}.json`, JSON.stringify({ closed, sum, how }));
+  console.log(`gaps ${part}: ${sum.cells} cells beside something, ${sum.room} with room next to it, ${sum.slots} spots in gaps the cells miss, ${sum.tried} searches, ${closed.length} without a way out, ${sum.sealed} where nobody gets in, ${sec()} s`);
+}
+
 if (phase === 'ladders') {
   // Out of a closed place: a ladder on its lowest wall, tried by the real player. What stays closed is said.
   const s = await boot({ radius: 350, settings: { life: 0 }, time: process.env.SIM_TIME || undefined }), W = s.world, F = whole(), w = new Walker(s), J = JSON.parse(readFileSync(`${file}.json`)), all = J.closed.filter((c) => !c.pen), out = [], doors = [], shut = [], old = s.game.ladders.around;
@@ -133,10 +164,22 @@ if (phase === 'ladders') {
   /** The part of the places that hangs together with the first one. */
   const basin = (l) => { const has = new Set(l), q = [l[0]]; has.delete(l[0]); for (let h = 0; h < q.length; h++) { const a = F.at(q[h]), y = F.height(q[h]); for (const d of [1, -1, NX, -NX, NX + 1, NX - 1, -NX + 1, -NX - 1]) for (const p of F.all(a + d)) if (has.has(p) && Math.abs(F.height(p) - y) < 0.6) { has.delete(p); q.push(p); } } return q; };
   const open = (p) => { F.mark(p, 1); F.spread([p]); };
-  for (let k = await next(); k * GROUP < all.length; k = await next()) for (let turn = 0; turn < 2; turn++) for (const c of all.slice(k * GROUP, (k + 1) * GROUP)) {
-    if (turn && !shut.includes(c)) continue; // the second time around, what the first one opened may help
-    if (turn) shut.splice(shut.indexOf(c), 1);
+  for (let k = await next(); k * GROUP < all.length; k = await next()) for (let turn = 0, from = shut.length; turn < 2; turn++) for (const c of turn ? shut.splice(from) : all.slice(k * GROUP, (k + 1) * GROUP)) { // the second time around, what the first one opened may help
     if (Math.hypot(c.x - at[0], c.z - at[1]) > 30) { await load(s, c.x, c.z, 90); at = [c.x, c.z]; }
+    if (c.gap) {
+      // The same for a gap: from each of its spots by what is there already, or by a ladder or a door right there.
+      const lost = [];
+      for (const [x, y, z] of c.spots) {
+        const there = [...old(x, z), ...out.filter((l) => Math.hypot(l.x - x, l.z - z) < 60)], go = (most) => search(F, w, -1, most, undefined, [x, y, z]).path; near = there;
+        if (go(300)) continue;
+        const one = Object.assign(Object.create(F), { at: (p) => (p === -9 ? p : F.at(p)), x: (a) => (a === -9 ? x : F.x(a)), z: (a) => (a === -9 ? z : F.z(a)), height: (p) => (p === -9 ? y : F.height(p)), flags: (p) => (p === -9 ? PLAY | REAL : F.flags(p)) });
+        let ok = false, tries = 0; for (const l of rungs(one, W, [-9], 16)) { near = [...there, l]; if (go(24)) { out.push(l); ok = true; break; } if (++tries > 8) break; }
+        if (!ok) { const d = doorway(one, W, [-9]); if (d) { doors.push(d); ok = true; } }
+        if (!ok) lost.push([x, y, z]);
+      }
+      if (lost.length) shut.push({ ...c, spots: lost });
+      continue;
+    }
     const mine = [], still = () => (left = left.filter((p) => !F.state(p))), put = (l) => { near = [...old(l.x, l.z), ...mine, l]; const r = search(F, w, l.p, 24); if (r.path) { mine.push(l); out.push(l); open(l.p); } return !!r.path; };
     let left = c.cells.filter((p) => !F.state(p)), lost = 0;
     near = [...old(c.x, c.z), ...out.filter((l) => Math.hypot(l.x - c.x, l.z - c.z) < 60)];
@@ -270,9 +313,10 @@ if (phase === 'walk') {
 }
 
 if (phase === 'sum') {
-  const F = whole(), { all, left, list } = JSON.parse(readFileSync(`${file}.pieces.json`)), J = Array.from({ length: parts }, (_, i) => JSON.parse(readFileSync(`${file}.try.${i}.json`))), closed = J.flatMap((j) => j.closed).sort((a, b) => b.m2 - a.m2), how = {}; for (const j of J) for (const [k, v] of Object.entries(j.how)) how[k] = (how[k] ?? 0) + v;
+  const F = whole(), { all, left, list } = JSON.parse(readFileSync(`${file}.pieces.json`)), J = Array.from({ length: parts }, (_, i) => JSON.parse(readFileSync(`${file}.try.${i}.json`))), G = Array.from({ length: parts }, (_, i) => `${file}.gaps.${i}.json`).filter((f) => existsSync(f)).map((f) => JSON.parse(readFileSync(f))), closed = [...J.flatMap((j) => j.closed), ...strings(G.flatMap((j) => j.closed))].sort((a, b) => b.m2 - a.m2), how = {}; for (const j of J) for (const [k, v] of Object.entries(j.how)) how[k] = (how[k] ?? 0) + v;
   const pens = closed.filter((c) => c.pen), beyond = closed.filter((c) => !c.pen && c.out), rest = closed.filter((c) => !c.pen && !c.out), kinds = [['100 m2 and more', 100, 1e9], ['10 to 100', 10, 100], ['2 to 10', 2, 10], ['under 2', 0, 2]];
   console.log(`${list.length} pieces tried: ${Object.entries(how).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${v} ${k}`).join(', ')}`);
+  if (G.length) { const t = (k) => G.reduce((n, j) => n + j.sum[k], 0), by = {}; for (const j of G) for (const [k, v] of Object.entries(j.how)) by[k] = (by[k] ?? 0) + v; console.log(`${t('slots')} spots in gaps hardly wider than a person, ${t('tried')} searches: ${Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${v} ${k}`).join(', ')}; ${closed.filter((c) => c.gap).length} of these gaps have no way out`); }
   console.log(`${closed.length} places without a way out: ${pens.length} in enclosures, ${beyond.length} beyond the edge of the map, where one is brought back,  ${rest.length} elsewhere (${kinds.map(([n, a, b]) => `${rest.filter((c) => c.m2 >= a && c.m2 < b).length} of ${n}`).join(', ')}), ${rest.reduce((a, c) => a + c.m2, 0).toFixed(0)} m2`);
   for (const c of rest.slice(0, 30)) console.log(`  ${c.m2} m2 at (${c.x}, ${c.z}) y ${c.y}${c.wet ? ' water' : ''}${c.under ? ' under something' : ''}${c.sure ? '' : ' (not all tried)'}`);
   writeFileSync(`${file}.json`, JSON.stringify({ all, left, pieces: list.length, how, sealed: J.reduce((n, j) => n + j.sealed, 0), closed, slow: J.flatMap((j) => j.slow) }));

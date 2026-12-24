@@ -29,8 +29,13 @@ let greens: Promise<Pack | null> | null = null;
 const greensFrom = (url: string) => (greens ??= loadPack(url).catch((e) => { console.warn(e); greens = null; return null; }));
 
 /** Comes after everything else, because it stays out of its way. Adds what is solid in yards to `posts`. `doors` and `pads`: the front doors and the porches, see houseTrim.ts. */
-export async function grow(p: Pack, j: NearJob, H: HeightGrid, ground: GroundGeo, trees: Instances, posts: Posts, steps: number[], doors: number[], pads: number[]): Promise<Grown> {
-  const want = j.want ?? WANT.ALL, size = j.size, plan = withHouses(p, size, pads), cover = j.cover ?? (plan && buildCover(plan, trees, size)), out: Grown = { cover, drift: null, sprigs: null, yards: { geo: null, segs: new Float32Array(0) } };
+export async function grow(p: Pack, j: NearJob, H: HeightGrid, ground: GroundGeo, trees: Instances, posts: Posts, steps: number[], doors: number[], pads: number[], decks: Float32Array | null = null): Promise<Grown> {
+  const want = j.want ?? WANT.ALL, size = j.size, plan = withHouses(p, size, pads), over: number[] = [];
+  if (decks && !j.cover) for (let i = 0; i < decks.length; i += 11) { // see decks.ts: x, z, y of three corners. Only what one can walk under
+    const T = decks.subarray(i, i + 9), x = (T[0] + T[3] + T[6]) / 3, z = (T[1] + T[4] + T[7]) / 3;
+    if ((T[2] + T[5] + T[8]) / 3 - H.at(x, z) > 2.4) over.push(T[0], T[1], T[3], T[4], T[6], T[7]);
+  }
+  const cover = j.cover ?? (plan && buildCover(plan, trees, size, over)), out: Grown = { cover, drift: null, sprigs: null, yards: { geo: null, segs: new Float32Array(0) } };
   if (!(want & (WANT.GREEN | WANT.SNOW))) return out;
   const swept = (j.clear ?? []).filter((c) => c.what & 8192).map((c) => Array.from({ length: c.ring.length / 2 }, (_, i): [number, number] => [c.ring[i * 2], c.ring[i * 2 + 1]]));
   const [, u, v] = /(\d+)_(\d+)\.bin/.exec(j.url) ?? [], map = await greensFrom(j.url.replace(/c\/[^/]*$/, 'green.bin'));

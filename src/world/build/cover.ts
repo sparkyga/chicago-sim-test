@@ -47,7 +47,8 @@ const SOLID = new Uint8Array(256).map((_, c) => (c === C.BUILDING || isWater(c) 
 /** Metres over which the shade behind a building runs out. */
 const LEE = 14;
 
-export function buildCover(cls: Uint8Array, trees: Instances, size: number): Uint8Array {
+/** `over`: x and z of the corners of what hangs over the ground, such as the tracks of the L: three corners each. It is as dim there as right behind a house. */
+export function buildCover(cls: Uint8Array, trees: Instances, size: number, over: number[] = []): Uint8Array {
   const M = COVER, N = M * 2, k = 2, per = (size / N) / 5, P = M * M * 4, out = new Uint8Array(P * PAGES), B = N + 2, edge = new Uint16Array(B * B).fill(FAR), wall = new Uint16Array(B * B).fill(FAR);
   const kin = new Uint8Array(B * B); let wild = false; // any prairie or wood here?
   for (let j = 0, o = 0; j < N; j++) for (let i = 0, q = (j + 1) * B + 1; i < N; i++, o++, q++) { const c = cls[o]; kin[q] = GROUP[c]; if (SOLID[c]) wall[q] = 0; else if (c === C.MEADOW || c === C.WOODS) wild = true; }
@@ -82,6 +83,13 @@ export function buildCover(cls: Uint8Array, trees: Instances, size: number): Uin
     if (wild) { const a = Math.max(0, i * k - 1), b = Math.min(N, i * k + k + 1), c = Math.max(0, j * k - 1), d = Math.min(N, j * k + k + 1); n = (b - a) * (d - c); for (let v = c; v < d; v++) for (let u = a; u < b; u++) { const t = cls[v * N + u]; if (t === C.MEADOW) meadow++; else if (t === C.WOODS) woods++; } }
     const l = (lee[i] = mid[o] === C.BUILDING ? 1 : Math.max(0, lee[i] - 1 / LEE));
     out[q] = Math.min(255, ((W[o] || E[o]) / WIDE) * 255); if (meadow) out[q + 1] = (meadow / n) * 255; if (woods) out[q + 2] = (woods / n) * 255; out[q + 3] = l * 255;
+  }
+  for (let t = 0; t < over.length; t += 6) {
+    const [ax, az, bx, bz, cx, cz] = over.slice(t, t + 6), D = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (Math.abs(D) < 1e-6) continue;
+    for (let j = Math.max(0, Math.floor(Math.min(az, bz, cz))); j <= Math.min(M - 1, Math.max(az, bz, cz)); j++) for (let i = Math.max(0, Math.floor(Math.min(ax, bx, cx))); i <= Math.min(M - 1, Math.max(ax, bx, cx)); i++) {
+      const x = i + 0.5, z = j + 0.5, p = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / D, q = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / D;
+      if (p > -0.02 && q > -0.02 && p + q < 1.02) { const o = P + (j * M + i) * 4 + 3; out[o] = Math.max(out[o], 245); }
+    }
   }
   for (let t = 0; t < trees.n; t++) {
     const q = t * 16, x = trees.m[q + 12], z = trees.m[q + 14], r = Math.hypot(trees.m[q], trees.m[q + 2]) * 1.15, R = Math.ceil(r + 1), ci = Math.floor(x), cj = Math.floor(z);

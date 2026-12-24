@@ -1,8 +1,12 @@
 import * as THREE from 'three';
 import { M, solid } from '../../game/art';
 import { Builder } from '../../game/builder';
+import { bodies, parkedDepth, parkedMaterial } from '../../render/bodies';
+import { srgb } from '../../world/build/plants';
 import { Shape } from '../../world/build/shape';
-import type { World } from '../../world/world';
+import type { Solids } from '../../world/collision';
+import { PAINT } from '../../world/palette';
+import { carPrisms, type World } from '../../world/world';
 import type { Place } from './places';
 
 /** What the regulars have brought: a folding chair, a radio that is older than it looks, a bucket. And the sawhorses that close the street. */
@@ -56,4 +60,16 @@ export function bars(w: World, p: Place): THREE.Mesh {
   }
   const m = solid(S); m.position.set(ox, y0, oz); m.name = 'sawhorses'; m.visible = m.castShadow = false;
   return m;
+}
+
+/** The neighbours' cars along the closed street, as solid as those of the map. They look the way the traffic goes on their side. */
+export function neighbours(w: World, p: Place): { mesh: THREE.InstancedMesh; solids: Solids } | null {
+  if (!p.parked) return null;
+  const mesh = new THREE.InstancedMesh(bodies(new THREE.BufferGeometry(), 0), parkedMaterial(), p.parked.length), m = new THREE.Matrix4(), c = new THREE.Color(), solids: Solids = { prisms: [], segs: [], posts: [] }, mid = p.parked.reduce((s, q) => s + q[0], 0) / p.parked.length;
+  p.parked.forEach(([x, z, t], i) => {
+    const y = w.surface(x, z).y, h = PAINT[(i * 5 + 3) % PAINT.length], a = Math.PI / 2 + (x > mid ? 0 : Math.PI) + 0.012 * Math.sin(i * 7); m.makeRotationY(a).setPosition(x, y, z); mesh.setMatrixAt(i, m);
+    mesh.setColorAt(i, c.setRGB(srgb((h >> 16) & 255) + t * 2, srgb((h >> 8) & 255), srgb(h & 255))); // the body rides on the red, as in world/build/plants.ts
+    solids.prisms.push(...carPrisms(x, z, a, y, t));
+  });
+  mesh.castShadow = mesh.receiveShadow = true; mesh.customDepthMaterial = parkedDepth(); mesh.frustumCulled = false; return { mesh, solids };
 }
