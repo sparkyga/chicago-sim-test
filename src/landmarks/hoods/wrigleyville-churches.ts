@@ -180,7 +180,7 @@ export function trinity(k: Kit) {
 // --------------------------------------------- First Swedish Baptist, now another church ----
 /** 1242 W Addison: brown brick, a wide flat arch of glass between two square wings, stone panels along the edge of the roof, a door with a hood in each wing. */
 export function swedish(k: Kit) {
-  const p = k.at(-899.6, -3025.35, -Q - 0.015, 7.3), D = p.draw, br = 0x8d5242, st = 0xcfc4b0, H = 12.3;
+  const p = k.at(-899.6, -3025.35, -Q - 0.015, 7.3), D = p.draw, br = 0x865c4c, st = 0xcfc4b0, H = 12.3;
   volume(p, rect(-33.4, 0, -9.6, 9.6), -0.6, H, br, B, { parapet: 0.8 }); volume(p, rect(-20.4, -4.2, -11.6, 11.2), -0.6, H - 1.4, br, B);
   D.box(-0.8, H + 0.7, 0, 1.6, 1.5, 11.4, br, B, 'b');
   // The wings stand out a little.

@@ -5,7 +5,7 @@ import { manor, MUMFORD, mumford } from './wrigleyville-manor';
 import { ends, garden as beds, LAMPS, play, walk, wallOf } from './wrigleyville-park';
 import { CLINIC, clinic, optima, OPTIMA } from './wrigleyville-new';
 import { byrons, STAND, YOUTH, youth } from './wrigleyville-irving';
-import { academy, garden, merlo, terrace } from './wrigleyville-civic';
+import { academy, merlo, terrace } from './wrigleyville-civic';
 
 /** Wrigleyville and Northalsted: what is added by hand to schools, churches, parks and houses, see world/book/wrigleyville.ts for the walls themselves. */
 export function wrigleyville(g: Game) {
@@ -17,7 +17,7 @@ export function wrigleyville(g: Game) {
   own(-899.6, -3040.6); group(g, 'w:swedish', -900, -3038, 'chunk', swedish); clear(g, -899.6, -3018, 7, { furniture: false });
   own(423.8, -2552.5); group(g, 'w:methodist', 424, -2547, 'chunk', methodist); clear(g, 446, -2543, 7, { furniture: false });
   own(312.6, -2257.4); group(g, 'w:merlo', 314, -2250, 'chunk', merlo); clear(g, 314, -2234, 7, { furniture: false });
-  group(g, 'w:academy', 195, -2240, 260, academy); group(g, 'w:garden', 281, -2240, 220, garden);
+  group(g, 'w:academy', 195, -2240, 260, academy);
   own(207.5, -2997.2); group(g, 'w:manor', 205, -2997, 'chunk', manor); g.world.clearing(MUMFORD, { trees: false, cars: false, buildings: true }); group(g, 'w:mumford', 180, -2957, 'chunk', mumford);
   g.world.clearing([[146, -2984], [186, -2984], [211, -2974], [216, -2966], [146, -2965]], { trees: false, furniture: false, cars: false, plants: true });
   group(g, 'w:terrace', 370, -2680, 200, terrace); clear(g, 370, -2680.5, 6, { furniture: false, doors: true });

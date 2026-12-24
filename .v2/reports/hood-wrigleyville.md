@@ -1,6 +1,6 @@
 # Wrigleyville and Northalsted
 
-Files: `src/world/book/wrigleyville.ts` (4 pages), `src/landmarks/hoods/wrigleyville*.ts` (20 places by hand, those marked "whole" replace the mapped box). Scores are my own, out of 10, against the source named.
+Files: `src/world/book/wrigleyville.ts` (5 pages), `src/landmarks/hoods/wrigleyville*.ts` (16 places by hand in 19 groups, those marked "whole" replace the mapped box). Scores are my own, out of 10, against the source named.
 
 | Building | Source | What was done | Before | After |
 |---|---|---|---|---|
@@ -13,7 +13,7 @@ Files: `src/world/book/wrigleyville.ts` (4 pages), `src/landmarks/hoods/wrigleyv
 | Rectory of Mount Carmel | seen behind trees in photos of the library | page | 3 | 6 |
 | Church house of Lake View Presbyterian | edge of one photo | page, colour from the church | 2 | 5 |
 | Merlo Library, 644 W Belmont | 2 photos after the renovation of 2020 | whole: long window, glass porch, carved figures, letters, steps, ramp, flags | 2 | 8 |
-| Officers' college, Tilt house, 700 W Brompton | 4 photos in an architecture blog | whole: gables, bays, porch with a room over it, chimneys | 2 | 7 |
+| Officers' college, Tilt house, 700 W Brompton | 4 photos in an architecture blog | whole: gables, bays, porch with a room over it, chimneys | 2 | 8 |
 | Mumford Hall | 1 photo at night, 1 aerial drawing | whole: glass ground floor, hall with a thin white roof | 2 | 6 |
 | Dormitory of the college | the same drawings | page | 2 | 6 |
 | John Kelly Park, 3800 N Seminary | Park District: text and 2 photos | playground with fence and gate, lamps, benches, fountain, signs, wall toward the cemetery with openings | 3 | 7 |
@@ -29,6 +29,12 @@ Looked at and left as they were, because they were made with care before: the ba
 No photo found, so left to the rules: Christ Church (701 W Buckingham), Northside Calvary Baptist (a directory lists it as closed), the school's community building (728 W Belmont) and the part between school and church (710), Hotel Carlos, the AT&T office, Wrigley Hostel, Northland Hall, Trickery, Sidetrack, the banks and chain stores.
 
 Left out on purpose: a yellow residence hall that an architects' site shows for the college on Addison Street. There are only drawings of it, and the map has a parking lot and an older house there.
+
+Pictures: [hood-wrigleyville-1.jpg](hood-wrigleyville-1.jpg), [hood-wrigleyville-2.jpg](hood-wrigleyville-2.jpg).
+
+Costs: Mount Carmel 7,400 triangles and Optima 8,600 are above the 6,000 of the brief when one stands before them, the officers' house 6,200; all others are below. Far away only a part of them is drawn.
+
+Weak: the shingles of Lake View Presbyterian look like large blocks close up. The trees of the map hide the letters on the library and on Broadway Methodist from some places.
 
 ## Lines for LOG.md
 
