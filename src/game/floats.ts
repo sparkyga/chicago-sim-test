@@ -17,8 +17,8 @@ export class Floats {
   /** It has come down on the water: 0.2 is gentle, 1 is a splash. */
   hit(n: number) { this.flare = Math.max(this.flare, n); this.dry = 0; }
 
-  /** Once a frame. `y` is the water below it, `wet` whether the floats are in it. */
-  update(dt: number, v: Vehicle, y: number, wet: boolean) {
+  /** Once a frame. `y` is the water below it, `wet` whether the floats are in it, `low` from 0 to 1 how much of it the wing tips lift off on a low pass. */
+  update(dt: number, v: Vehicle, y: number, wet: boolean, low = 0) {
     this.on = true;
     const s = Math.abs(v.flight!.v), rate = dt ? Math.atan2(Math.sin(v.yaw - this.yaw), Math.cos(v.yaw - this.yaw)) / dt : 0;
     this.yaw = v.yaw; this.turn += (clamp(rate, -2, 2) - this.turn) * (1 - Math.exp(-8 * dt));
@@ -26,6 +26,11 @@ export class Floats {
     this.flare *= Math.exp(-3.4 * dt);
     const stir = wet ? clamp((s - 1) / 14, 0, 1) : 0;
     this.wakes.forEach((w, i) => { if (!stir) { w.update(dt); return; } if (!w.mesh.parent) this.scene.add(w.mesh); const [x, z] = v.forward(-1.9, i ? -HALF : HALF); w.update(dt, x, y + 0.045, z, v.yaw, 0.3 + 0.2 * stir, 0.1 + 0.8 * stir); });
+    if (low > 0.03 && this.dry > 0.6) {
+      if (!this.spray.mesh.parent) this.scene.add(this.spray.mesh);
+      this.spray.update(dt, [1, -1].map((e) => ({ x0: -2.4, r0: e * 2.9, x1: -1.6, r1: e * 4.1, out0: e * 3.2, out1: e * 1.7, up: 0.8 + 1.9 * low, low: 0.35, life: 0.72, k: 0.08 + 0.36 * low, soft: true })), v.x, y + 0.02, v.z, v.yaw, v.vx, v.vz, this.turn, 0);
+      return;
+    }
     if (this.dry > 1.1 || (s < 2.2 && this.flare < 0.1)) { this.spray.update(dt); return; }
     if (!this.spray.mesh.parent) this.scene.add(this.spray.mesh);
     const long = Math.min(1, 15 / Math.max(1, s)), big = clamp((s - 2) / 18, 0, 1), climb = Math.exp(-(((s - 11) / 6) ** 2)), run = clamp((s - 10) / 9, 0, 1), sheets: Sheet[] = [];

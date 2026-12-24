@@ -48,7 +48,7 @@ export class Panel {
 
   // ------------------------------------------------------------ the race --
   begin(r: Race) {
-    show(this.top, true); show(this.card, false); show(this.delta, false); this.deltaT = 0;
+    show(this.top, false); show(this.card, false); show(this.delta, false); this.deltaT = 0;
     show(this.lap, (r.course.laps ?? 1) > 1); show(this.other, !!r.rival); this.card.classList.remove('done');
   }
   end() { for (const e of [this.top, this.lampRow, this.arrow, this.card]) show(e, false); }

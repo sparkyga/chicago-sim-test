@@ -100,11 +100,18 @@ export class Pilot {
     this.rise += ((v.grounded ? 2.9 : 3.9) - this.rise) * ease(2.5, dt);
   }
 
-  /** From behind. On a phone held upright from further away, or the wings would fill the picture. */
+  /** Metres the camera goes down to get under a bridge. */
+  private duck = 0;
+  /** From behind. On a phone held upright from further away, or the wings would fill the picture. Under a bridge it ducks together with the plane, and begins to in time. */
   third(dt: number, rig: Rig, v: Vehicle, P: Player, aspect: number) {
-    if (this.cut) { rig.cut(); this.cut = false; this.dist = 10.5; this.rise = 2.9; }
+    if (this.cut) { rig.cut(); this.cut = false; this.dist = 10.5; this.rise = 2.9; this.duck = 0; }
     const k = 1 + 0.4 * clamp((1 - aspect) / 0.5, 0, 1);
-    rig.third(dt, v.x, v.y + this.rise * (0.6 + 0.4 * k), v.z, P.yaw, P.pitch, this.dist * k, 0, -this.roll);
+    const D = this.dist * k, y = v.y + this.rise * (0.6 + 0.4 * k), sn = Math.sin(v.yaw), cs = Math.cos(v.yaw);
+    let roof = Infinity;
+    if (v.flight!.over < 14) for (const d of [-D - 1.5, -D / 2, 0, 12, 24]) roof = Math.min(roof, this.world.ceiling(v.x - sn * d, v.z - cs * d, v.y + 2.2));
+    const low = clamp(y + Math.max(0, -Math.sin(P.pitch)) * D + 1.1 - roof, 0, this.rise);
+    this.duck += (low - this.duck) * ease(low > this.duck ? 11 : 2.6, dt);
+    rig.third(dt, v.x, y - this.duck, v.z, P.yaw, P.pitch, D, 0, -this.roll);
   }
 
   /** From the seat. Rolls and loops go all the way round; in turns the horizon leans a little less than the wings. */
@@ -156,13 +163,11 @@ export class Pilot {
     if (f.smoke && !this.smoke.points.parent) this.scene.add(this.smoke.points);
     this.a.set(-1.2, MID - 0.55, 0).applyQuaternion(R.quaternion).add(R.position);
     this.smoke.to(this.a.x, this.a.y, this.a.z, f.smoke && Math.abs(f.v) > 4);
-    // Water: wakes and sheets from the floats, and a flattened patch under a low pass.
-    this.floats.update(dt, v, f.wet ? this.world.surface(v.x, v.z).y : 0, v.grounded && f.wet);
+    // Water: wakes and sheets from the floats, and the mist that the wing tips lift off it on a low pass.
+    this.floats.update(dt, v, f.wet ? this.world.surface(v.x, v.z).y : 0, v.grounded && f.wet, !v.grounded && f.wet ? clamp(1.1 - f.over / 4, 0, 1) * clamp((f.v - 30) / 16, 0, 1) : 0);
     if ((this.spray += dt) < 0.03) return;
     this.spray = 0;
-    const s = Math.abs(f.v);
-    if (!v.grounded && f.wet && f.over < 5 && s > 30) { const [x, z] = v.forward(-5, r() * 5); fx.foam.add(x, this.world.surface(v.x, v.z).y + 0.04, z, 0.5, 0.9, 2.2, 0.28 * (1 - f.over / 5)); }
-    else if (v.grounded && !f.wet && s > 5) { const [x, z] = v.forward(-1.5, r() * 2.4); fx.add(x, v.y + 0.1, z, r(), 0.9, r(), 0.8, 0.3, 0xdccfae, 0.3, 0.9, 1); }
+    if (v.grounded && !f.wet && Math.abs(f.v) > 5) { const [x, z] = v.forward(-1.5, r() * 2.4); fx.add(x, v.y + 0.1, z, r(), 0.9, r(), 0.8, 0.3, 0xdccfae, 0.3, 0.9, 1); }
   }
 
   sounds(v: Vehicle | null) {
