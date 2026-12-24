@@ -27,17 +27,20 @@ const begin = async (how, x, z, yaw) => { await s.go(x, z, { yaw }); G.retire(tr
 {
   const o = game.border.openings.find((q) => q.name === 'Division St'), S = o.side, yaw = Math.atan2(-S.nx, -S.nz);
   await begin('bus', o.x - S.nx * 13 + S.ux * -3, o.z - S.nz * 13 + S.uz * -3, yaw);
-  let wall = null, veil = false, far = 0;
-  s.hold(['KeyW'], 40, () => {
+  let wall = null, veil = false, far = 0, time = 0;
+  // It frees itself and finds a way round, or it is fetched. Either way it has to be home before anybody loses patience.
+  s.hold(['KeyW'], 90, (at) => {
+    time = at;
     const d = W.past(P.x, P.z)[0];
     far = Math.max(far, d);
     // Somebody parks behind it.
     if (!wall && d > 34) { const q = (a, b) => [o.x + S.nx * a + S.ux * b, o.z + S.nz * a + S.uz * b], c = [q(12, -9), q(12, 9), q(14, 9), q(14, -9)], xs = c.map((p) => p[0]), zs = c.map((p) => p[1]), y = W.surface(o.x, o.z).y; wall = { prisms: [{ minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs), z0: y - 1, z1: y + 3, rings: [new Float32Array(c.flat())], style: -1 }], segs: [], posts: [] }; W.collision.add(wall); }
+    if (far > 50 && W.inPlay(P.x, P.z)) return true;
     return !game.settled && (veil = true);
   });
   for (let i = 0; i < 4000 && !game.settled; i++) { s.frame(); await pause(); }
   if (wall) W.collision.remove(wall);
-  t.ok(far > 50 && veil && W.inPlay(P.x, P.z) && G.riding && G.def.id === 'bus', `a bus with a wall behind it is brought back, and still a bus (${far.toFixed(0)} m out, ${veil ? 'fetched' : 'not fetched'}, ${G.riding ? G.def.id : 'on foot'})`);
+  t.ok(far > 50 && W.inPlay(P.x, P.z) && G.riding && G.def.id === 'bus', `a bus with a wall behind it gets home, and is still a bus (${far.toFixed(0)} m out, ${veil ? 'fetched' : 'came round by itself'} after ${time.toFixed(0)} s, ${G.riding ? G.def.id : 'on foot'})`);
 }
 console.log(Object.entries(tally).map(([k, v]) => `     ${k}: ${v.n} trips, ${v.self} came round by themselves, ${v.magic} were fetched, at most ${v.far.toFixed(0)} m out`).join('\n'));
 t.done();

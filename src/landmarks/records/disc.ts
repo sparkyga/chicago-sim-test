@@ -6,7 +6,7 @@ import { JOBS } from './spots';
 
 /** The records as things: black vinyl whose grooves catch the light as real ones do, labels, and eight sleeves in two colors each. Labels and sleeves are on one sheet, painted once. */
 type C = CanvasRenderingContext2D;
-const { sin, cos, PI, min, max } = Math, TAU = PI * 2;
+const { sin, cos, PI, min } = Math, TAU = PI * 2;
 /** Radius of a record, its label and its hole; edge of a sleeve. */
 export const R = 0.151, LABEL = 0.05, HOLE = 0.0037, SLEEVE = 0.315;
 export const title = (n: number) => SONGS.find((s) => s.id === JOBS[n - 1].song)?.title ?? 'Side A';
@@ -133,6 +133,3 @@ function vinyl(looks: Looks) {
 }
 /** One record by itself, flat, label up. */
 export const record = (n: number, o: Omit<Piece, 'n' | 'what'> = {}, over: Partial<Looks> = {}) => pressing([{ n, what: 'record', ...o }], over);
-/** The whole sheet, for anybody who needs a sleeve elsewhere, such as the journal. */
-export const sheetOf = () => art();
-export const clampK = (v: number) => max(0, min(1, v));
