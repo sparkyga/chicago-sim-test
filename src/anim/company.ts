@@ -186,7 +186,8 @@ const there = (z: 1 | -1) => once(`there${z}`, () => {
 /** Hands behind the back, a slow lean forward: what does it say on that sign? */
 const study = () => once('study', () => {
   const back: Fill = (s) => { s.hand(0, -0.165, 0.94, 0.05).hand(1, -0.18, 0.92, -0.05).bend(0, -0.9, 0, 0.7).bend(1, -0.9, 0, -0.7).tips(0, -0.1, -0.5, -0.85).tips(1, -0.1, -0.5, 0.85); };
-  return waits([{ t: 0, p: back, hold: 4 }, { t: 1, p: on(back, (s) => { s.p.spine[1] = 0.2; s.p.chest[1] = 0.18; s.p.look = -0.1; }), hold: 3.4 }, { t: 0.9, p: on(back, (s) => { s.p.tilt = 0.16; }), hold: 2.6 }, { t: 0.9, p: on(folded, (s) => { s.hand(0, 0.19, 1.42, 0.02).palm(0, -1, 0.1, -0.2).tips(0, -0.2, 0.8, -0.4); s.p.grip[0] = 0.75; s.p.look = 0.06; }), hold: 4 }, { t: 1, p: back }]);
+  const beside: Fill = (s) => { s.hand(0, -0.02, 0.93, 0.3).hand(1, -0.02, 0.93, -0.3).bend(0, -0.8, 0, 0.8).bend(1, -0.8, 0, -0.8); }; // round the hips, not through them
+  return waits([{ t: 0, p: back, hold: 4 }, { t: 1, p: on(back, (s) => { s.p.spine[1] = 0.2; s.p.chest[1] = 0.18; s.p.look = -0.1; }), hold: 3.4 }, { t: 0.9, p: on(back, (s) => { s.p.tilt = 0.16; }), hold: 2.6 }, { t: 0.5, p: beside }, { t: 0.6, p: on(folded, (s) => { s.hand(0, 0.19, 1.42, 0.02).palm(0, -1, 0.1, -0.2).tips(0, -0.2, 0.8, -0.4); s.p.grip[0] = 0.75; s.p.look = 0.06; }), hold: 4 }, { t: 0.6, p: beside }, { t: 0.5, p: back }]);
 });
 export const STANDS = { peerRight: () => peer(1), peerLeft: () => peer(-1), wrist, cold, paper, picture, thereRight: () => there(1), thereLeft: () => there(-1), study } as const;
 export type Stand = keyof typeof STANDS;

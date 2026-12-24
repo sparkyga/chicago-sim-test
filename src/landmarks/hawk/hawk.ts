@@ -281,6 +281,8 @@ export class Hawk {
     const flung = R.flung, heave = R.phase === 'throw' && (R.wind >= 0 || (flung && flung.t < HEAVE.done)), what: Hawk['was'] = heave ? 'heave' : me.doing === 'catch' ? 'run' : me.doing;
     if (what !== this.was) { if (what === 'run') this.mover.adopt(A.body); this.was = what; }
     if (what === 'run') {
+      const has = R.phase === 'mine' || R.phase === 'throw' ? R.phase : ''; // the hands go from one thing to the next instead of being there at once, and down when the ball is gone
+      if (has !== this.had) { A.change(has === 'mine' ? 0.12 : 0.34); if (!has) this.up = 0; this.had = has; }
       this.go(dt); this.arms(dt); // real steps below, and the arms on top of them
       A.update(dt, 'ride', 0, { motion: { motion: this.gait, t: 0, grip: 0.3 } });
     } else {
@@ -303,8 +305,8 @@ export class Hawk {
     q.hands[1] = this.up; this.mover.update(dt);
   }
   private does: Record<string, Motion> = {};
-  /** How far the glove is up, 0 to 1. */
-  private up = 0;
+  /** How far the glove is up, 0 to 1, and what the hands had to do with the ball. */
+  private up = 0; private had = '';
   private arms(dt: number) {
     const R = this.R!, m = R.me, b = this.mover.body, left = R.left, caught = R.phase === 'mine' || R.phase === 'throw', t = R.since;
     const want = caught ? 1 : (R.phase === 'air' || (R.phase === 'loose' && R.grab)) && !R.hit!.dud ? soft(0.8, 0.28, left) : 0;

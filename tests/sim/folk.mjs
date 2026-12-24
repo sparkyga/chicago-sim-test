@@ -21,7 +21,7 @@ export async function filmed(s, opt) {
     const [m, v, once, style] = list[Math.min(list.length - 1, Math.floor(t / each))];
     me.mode = m === 'turn' ? 'stand' : m; me.speed = once ? Math.min(1, t) : v; me.style = style; if (m === 'walk') { this.go += v * dt; me.x += v * dt; } if (m === 'turn') me.yaw += Math.max(0, Math.min(1, 3 * (Math.PI / 2 - me.yaw))) * 3 * dt;
     P.update({ x: me.x + away, y: 1, z: 0 });
-  }, shot: () => ({ T: triangles(P.root, new THREE.Matrix4().makeRotationY(me.yaw + Math.PI / 2).setPosition(me.x, 0, 0).invert()), J: P.acts.size ? joints([...P.acts.values()][0].body) : joints({ p: new Float32Array(63) }) }) };
+  }, body: () => [...P.acts.values()][0]?.body, shot: () => ({ T: triangles(P.root, new THREE.Matrix4().makeRotationY(me.yaw + Math.PI / 2).setPosition(me.x, 0, 0).invert()), J: P.acts.size ? joints([...P.acts.values()][0].body) : joints({ p: new Float32Array(63) }) }) };
 }
 
 /** Somebody at work (`Trade`), or saying a line: `coffee`, `coffee!You can sit anywhere.`, `-!A line with both hands free.` */
@@ -34,7 +34,7 @@ export async function working(s, opt) {
   if (say) { me.over = say.motion; me.look = eye; me.nod = [0, 0, 0]; } else if (T.whole) me.motion = T.work; else me.over = T.work;
   let t = 0;
   return { name: `trade:${s}`, length: say ? say.length + 0.4 : T.work.length, go: 0, step(dt) { t += dt; U.uTime.value += dt; if (say) { say.nod(t, me.nod); if (t > say.length && me.over === say.motion) me.over = T.still ?? null; } P.update({ x: 3, y: 1, z: 0 }); T.live?.({ fx: { burst() {} } }, me, P, say ? -1 : t, dt); if (T.pole) stand(me); },
-    shot: () => ({ T: triangles(P.root, new THREE.Matrix4().makeRotationY(me.yaw + Math.PI / 2).invert()), J: P.acts.size ? joints([...P.acts.values()][0].body) : joints({ p: new Float32Array(63) }) }) };
+    body: () => [...P.acts.values()][0]?.body, shot: () => ({ T: triangles(P.root, new THREE.Matrix4().makeRotationY(me.yaw + Math.PI / 2).invert()), J: P.acts.size ? joints([...P.acts.values()][0].body) : joints({ p: new Float32Array(63) }) }) };
 }
 
 /** Somebody at work and the player: comes from the right, stands there, hears a line, asks nothing, and goes on past them. `coffee`, `coffee!A line.`, `coffee!A line.!bow` (answers with it), `chess` sits. The view does not turn with them. */
@@ -53,7 +53,7 @@ export async function meets(s, opt) {
     if (gone && t > gone + 1.2) { const k = (t - gone - 1.2) * 3.4; x = 1.3 - k * 0.5; z = 1.3 + k * 0.86; }
     M.update(dt, { x, y: 1.55, z, d: Math.hypot(x, z) }, -Math.PI / 2, false);
     P.update({ x: 3, y: 1, z: 0 }); T.live?.({ fx: { burst() {} } }, me, P, M.at ? P.clock(me) : -1, dt); if (T.pole) stand(me);
-  }, shot: () => ({ T: triangles(P.root, new THREE.Matrix4()), J: P.acts.size ? joints([...P.acts.values()][0].body) : joints({ p: new Float32Array(63) }) }) };
+  }, body: () => [...P.acts.values()][0]?.body, shot: () => ({ T: triangles(P.root, new THREE.Matrix4()), J: P.acts.size ? joints([...P.acts.values()][0].body) : joints({ p: new Float32Array(63) }) }) };
 }
 
 /** Somebody who is only there (src/anim/company.ts): `idle:doze`, a way to sit; `idle:peerRight`, a way to stand; `idle:chat` and `idle:chat1`, two who talk; `idle:sitchat`, `idle:popcorn`, `idle:applause`, `idle:chuckle`. `#0.4` is who. */
@@ -69,5 +69,5 @@ export async function idles(s, opt) {
   else if (sits) { const [m, prop] = one ? one() : [C.sitting(name, h, seed), { phone: 'phone', book: 'book' }[name]]; who(0, 0, 0, { mode: 'sit', seat: h, motion: m, prop }); long = m.length; }
   else { const m = C.STANDS[name]?.(); if (!m) { console.log(`Nobody does ${name}. There are: ${[...C.SITS, ...Object.keys(C.STANDS), 'popcorn', 'applause', 'chuckle', 'chat', 'sitchat'].join(', ')}`); process.exit(1); } who(0, 0, 0, { lives: true, over: m, prop: { paper: 'paper', picture: 'phone' }[name] }); long = Math.min(26, Math.max(4, m.length)); }
   for (const p of P.all) p.phase = 0;
-  return { name: `idle:${s}`, length: long, go: 0, step(dt) { U.uTime.value += dt; P.update({ x: 3, y: 1, z: 0 }); }, shot: () => ({ T: triangles(P.root, new THREE.Matrix4()), J: P.acts.size ? joints([...P.acts.values()][0].body) : joints({ p: new Float32Array(63) }) }) };
+  return { name: `idle:${s}`, length: long, go: 0, step(dt) { U.uTime.value += dt; P.update({ x: 3, y: 1, z: 0 }); }, body: () => [...P.acts.values()][0]?.body, shot: () => ({ T: triangles(P.root, new THREE.Matrix4()), J: P.acts.size ? joints([...P.acts.values()][0].body) : joints({ p: new Float32Array(63) }) }) };
 }
