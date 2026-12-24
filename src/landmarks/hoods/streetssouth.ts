@@ -185,7 +185,7 @@ const COPPER = 0x74a892, PATINA = 0x8fbda8;
 function bank1229(k: Kit) {
   const c = 0xe6e0d1, l = 0xd0c8b5, side = (w: [number, number, number, number], n: number) => {
     const [p, D, W, H] = front(k, w, 22), u = W / n, T = H - 2.1;
-    slab(D, -W / 2, W / 2, 4.15, 5.1, 0.24, c); slab(D, -W / 2, W / 2, 8.55, 9.25, 0.16, c); slab(D, -W / 2, W / 2, 11.7, 12.6, 0.12, c); slab(D, -W / 2, W / 2, T - 0.35, H, 0.16, c); if (W > 3) p.board(W - 0.4, 0.5, fret(Math.round(W * 1.6), 1, '#e6e0d1', '#b9ae96', 'o'), 0.26, 4.65, 0);
+    slab(D, -W / 2, W / 2, 5.0, H - 0.1, 0.05, c); slab(D, -W / 2, W / 2, 4.15, 5.1, 0.24, c); slab(D, -W / 2, W / 2, 8.55, 9.25, 0.16, c); slab(D, -W / 2, W / 2, 11.7, 12.6, 0.12, c); slab(D, -W / 2, W / 2, T - 0.35, H, 0.16, c); if (W > 3) p.board(W - 0.4, 0.5, fret(Math.round(W * 1.6), 1, '#e6e0d1', '#b9ae96', 'o'), 0.26, 4.65, 0);
     for (let i = 0; i <= n; i++) { const z = W / 2 - u * i, e = i % n ? 0.3 : 0.28; slab(D, Math.max(-W / 2, z - e), Math.min(W / 2, z + e), 5.1, H - 0.2, 0.3, c); if (i % n) { knob(D, 0.3, 8.75, z, 0.24, 0.34, l, 6); knob(D, 0.36, H + 0.35, z, 0.16, 0.5, l, 5); } }
     for (let i = 0; i < n; i++) {
       const z = W / 2 - u * (i + 0.5), h = u / 2 - 0.3, two = i % 2 === 0;
@@ -495,7 +495,7 @@ function clark1908(k: Kit) {
     for (const e of [w / 2 - 1.7, -0.2, -w / 2 + 5.5]) D.box(0.25, 4.72, e, 0.5, 0.26, 2.9, 0x3c3f41, 0, 'k'); chimney(D, w / 2 - 6.0 - 3.2, E + 3.1); chimney(D, -w / 2 + 0.6, E + 3.1);
   }
   {
-    const [p, D, w] = front(k, [1202.92, 324.68, 1199.92, 318.41], 22.3), E = 12.85, red = 0x8f4635, pink = 0xb8897a, z = -w / 2 + 1.85; D.quad([0.15, E, w / 2], [0.15, E, -w / 2], [-1.6, E + 3.2, -w / 2], [-1.6, E + 3.2, w / 2], 0x35373b, M.SHINGLE); D.quad([-1.6, E - 0.2, -w / 2], [-1.6, E - 0.2, w / 2], [-1.6, E + 3.2, w / 2], [-1.6, E + 3.2, -w / 2], 0x35373b); for (const s of [1, -1]) { const a = [0.15, E, (s * w) / 2], b = [-1.6, E + 3.2, (s * w) / 2], c = [-1.6, E, (s * w) / 2]; if (s > 0) D.tri(a, b, c, red, B); else D.tri(c, b, a, red, B); }
+    const [p, D, w] = front(k, [1202.92, 324.68, 1199.92, 318.41], 22.3), E = 12.85, red = 0x8f4635, pink = 0xb8897a, z = -w / 2 + 2.6; D.quad([0.15, E, w / 2], [0.15, E, -w / 2], [-1.6, E + 3.2, -w / 2], [-1.6, E + 3.2, w / 2], 0x35373b, M.SHINGLE); D.quad([-1.6, E - 0.2, -w / 2], [-1.6, E - 0.2, w / 2], [-1.6, E + 3.2, w / 2], [-1.6, E + 3.2, -w / 2], 0x35373b); for (const s of [1, -1]) { const a = [0.15, E, (s * w) / 2], b = [-1.6, E + 3.2, (s * w) / 2], c = [-1.6, E, (s * w) / 2]; if (s > 0) D.tri(a, b, c, red, B); else D.tri(c, b, a, red, B); }
     oriel(p, slant(z, 3.3, 0.85), -0.2, E, { body: red, trim: pink, rows: [[1.6, 2.4], [5.3, 2.4], [9.1, 2.3]], frame: iron, panel: red, tail: 0, teeth: false, roof: 0x35373b });
     gable(D, z, 3.5, E - 0.05, 3.4, -1.0, 0.9, red, B, 0x35373b); arc(D, 0.9, E + 0.95, z, 0, 0.85, 0.03, GLASS, M.WINDOW, 0, Math.PI, 10); strip(D, 0.93, z - 0.85, z + 0.85, E + 0.2, E + 0.95, GLASS, M.WINDOW); arc(D, 0.9, E + 0.95, z, 0.85, 1.15, 0.12, pink, CUT, 0, Math.PI, 10); strip(D, 0.96, z - 0.05, z + 0.05, E + 0.2, E + 1.8, iron);
     const u = w / 2 - 1.5; D.box(-0.2, E + 0.7, u, 0.8, 1.9, 1.7, red, B, 'kb'); gable(D, u, 1.9, E + 1.6, 1.5, -1.0, 0.25, red, B, 0x35373b); strip(D, 0.23, u - 0.45, u + 0.45, E + 0.15, E + 1.4, GLASS, M.WINDOW); arc(D, 0.2, E + 1.4, u, 0, 0.45, 0.03, GLASS, M.WINDOW, 0, Math.PI, 8); arc(D, 0.2, E + 1.4, u, 0.45, 0.65, 0.12, pink, CUT, 0, Math.PI, 8);
