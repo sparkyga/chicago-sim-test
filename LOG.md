@@ -270,6 +270,8 @@ Quests and secrets:
 - Characters, letters, shops and machines are invented, and so are the insides of their houses. Outlines and heights are from the map.
 - Whether hints are enough, jokes land and tricks fool anybody is a guess. Everybody who tested them knew the answer.
 - A flashlight 54 miles away would be below the horizon. The postcard from Lake Erie comes against the stream.
+- In the postcards of 1909 streets are bare of cars and houses that came later sink into the ground. What stood in their place is not shown. A tavern keeps its modern sign.
+- The ride above the four stars turns on about 15,000 lamps that the city does not have, or the picture would not show. The stars and their roofs are invented.
 - The clock of the device decides how long a bottle has been on its way, and how late it is for those who only work at night.
 - The snowman takes trees, people and cars for air when it asks whether somebody is looking. Farther than 62 m nobody counts as looking.
 - In a silent film only the moves are kept. It shows the set, not the street, the hour or the weather around it.

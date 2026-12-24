@@ -21,12 +21,13 @@ t.ok(blocks(0, 0, 0, -1207) === '6 blocks north' && /^\d blocks? south, \d+ east
 
 // ---- on foot, where the arrow points
 /** Teleports to a place, sets the other one as waypoint, looks where the arrow points and holds W and Shift. */
-async function walk(a, b, way = 'foot') {
-  const f = FRONTS[a], p = place(a), q = place(b); await s.go(f ? f[0] : p.x, f ? f[1] : p.z, f ? { face: [f[2], f[3]] } : {}); s.run(0.3); if (s.garage.riding) s.garage.forget();
+async function walk(a, b, way = 'foot', from = null) {
+  const f = FRONTS[a], p = place(a), q = place(b); await s.go(from ? from[0] : f ? f[0] : p.x, from ? from[1] : f ? f[1] : p.z, f && !from ? { face: [f[2], f[3]] } : {}); s.run(0.3); if (s.garage.riding) s.garage.forget();
   if (way === 'bike') { s.tap('Digit1'); s.run(0.6); }
   const goal = front({ x: q.x, z: q.z, place: b }); G.waypoint = { x: q.x, z: q.z, label: q.n, place: b };
   for (let i = 0; i < 900 && !F.course; i++) { s.run(1 / 30, null, 1 / 30); if (i % 20 === 0) await new Promise((r) => setTimeout(r, 1)); }
   if (!F.course) { G.waypoint = null; return { ok: false, why: 'no way' }; }
+  if (from) { P.x = from[2]; P.z = from[3]; P.y = W.floor(P.x, P.z, W.surface(P.x, P.z).y + 0.5).y; P.vx = P.vy = P.vz = 0; s.run(0.1); }
   /** A rider sees a tree or a parked car and steers round it: of all ways to turn, the one nearest to the arrow that is free for the next few metres. */
   const look = (d, v) => {
     const free = (turn) => { const yaw = v.yaw + turn, far = Math.min(9, 3.5 + Math.abs(v.speed) * 0.7); for (let q = 0.8; q <= far; q += 0.4) { const x = P.x - Math.sin(yaw) * q, z = P.z - Math.cos(yaw) * q, y = W.floor(x, z, P.y + 0.9).y, r = W.collision.resolve(x, z, y, y + 1.8, 0.5, 0.4); if (r.hx || r.hz || Math.abs(y - P.y) > 0.45 + q * 0.5) return q; } return 99; };
@@ -41,7 +42,9 @@ async function walk(a, b, way = 'foot') {
       // Held up at a bench or a parked car one goes round it.
       if (still > 1) { s.input.set('KeyA', (time | 0) % 4 < 2); s.input.set('KeyD', (time | 0) % 4 >= 2); s.input.set('Space', (time * 2 | 0) % 2 === 0); } else for (const k of ['KeyA', 'KeyD', 'Space']) s.input.set(k, false);
     }
-    const t0 = performance.now(); s.run(0.1, null, 1 / 30); slow = Math.max(slow, performance.now() - t0); time += 0.1; if (!W.isReady(P.x, P.z, 40)) await new Promise((r) => setTimeout(r, 2));
+    const t0 = performance.now(); s.run(0.1, null, 1 / 30); slow = Math.max(slow, performance.now() - t0); time += 0.1;
+    // Here a second takes a blink, so the map may be behind: nobody walks where there are no walls yet.
+    for (let q = 0; q < 3000 && !W.isReady(P.x, P.z, 60); q++) { W.update(P.x, P.z); await new Promise((r) => setTimeout(r, 2)); }
     if (++m % 10 === 0) { still = Math.hypot(P.x - last[0], P.z - last[1]) < 0.8 ? still + 1 : 0; last = [P.x, P.z]; if (still === 2) held++; }
   }
   for (const k of ['KeyW', 'KeyS', 'KeyA', 'KeyD', 'ShiftLeft', 'Space']) s.input.set(k, false);
@@ -57,6 +60,9 @@ for (const [a, b, way] of [['grant', 'northbeach'], ['massacre', 'oldtownschool'
   const r = await walk(a, b, way), [from, to] = [place(a).n, place(b).n];
   t.ok(r.ok && r.k < 2.2 && r.done, `${way === 'bike' ? 'by bike' : 'on foot'} from ${from} to ${to}, following the arrow: ${r.why ?? `${Math.round(r.total)} m (${r.k.toFixed(2)} times the straight line) in ${r.time.toFixed(0)} s, held up ${r.held} times${r.ok ? '' : `, ends ${r.end.toFixed(0)} m away`}`}`);
 }
+// Slanted walls at the mouth of a tunnel cut squares of the map in two. Whoever gets behind one of them while the route is already there, over the wall or
+// from another direction, is led out again round its end.
+{ const r = await walk('signal', 'hamilton', 'foot', [1195, -2048, 1178.6, -2052.25]); t.ok(r.ok, `out of the corner behind a wall that the route goes round: ${r.why ?? `${Math.round(r.total)} m in ${r.time.toFixed(0)} s, held up ${r.held} times${r.ok ? '' : `, ends ${r.end.toFixed(0)} m away`}`}`); }
 // One pause of the garbage collector may fall into a slice, with other suites beside this one also two or three.
 t.ok(existsSync('public/data/ways.bin') && F.router.surveyed && F.router.late < 5, `the survey of the map is in use, and ${F.router.late} slices of the work took longer than a frame has, the longest ${F.router.worst.toFixed(1)} ms`);
 

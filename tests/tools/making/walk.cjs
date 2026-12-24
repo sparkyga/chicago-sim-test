@@ -1,7 +1,7 @@
 // Pictures of "Walk" at its moments, taken by somebody who walks beside him.
-//   node .v2/tools/walk.cjs out.png [--stage 2] [--cols 4] [--size 720x405] [--weather snow] [--season winter] [--third] [--phone] [--ui] moment[+seconds] ...     moments are T.now in walk/tale.ts
+//   node tests/tools/making/walk.cjs out.png [--stage 2] [--cols 4] [--size 720x405] [--weather snow] [--season winter] [--third] [--phone] [--ui] moment[+seconds] ...     moments are T.now in walk/tale.ts
 if (!process.env.URL) process.env.URL = `http://localhost:${process.env.PORT || 5173}/`;
-const { writeFileSync } = require('fs'), { open } = require('../../tests/browser/lib.cjs');
+const { writeFileSync } = require('fs'), { open } = require('../../browser/lib.cjs');
 (async () => {
   const a = process.argv.slice(2), out = a.shift(), o = { cols: 4, size: '720x405', stage: 0 }, want = [];
   for (let i = 0; i < a.length; i++) if (a[i].startsWith('--')) { const k = a[i].slice(2); o[k] = ['third', 'ui', 'phone', 'nolamp'].includes(k) ? true : a[++i]; } else want.push(a[i]);

@@ -80,7 +80,7 @@ export class Stage {
   render(dt = 0, height = 2) {
     if (this.instead) { this.air.apply(this.conditions, this.camera.position, this.still ? 0 : dt, this.still); this.instead(this.renderer, this.camera.aspect); return; }
     this.place(dt, height);
-    this.sun.shadow.autoUpdate = this.sun.intensity > 0.03; // no light, no shadows to draw
+    this.sun.shadow.autoUpdate = this.sun.intensity > 0.03 && height < 1700; // no light, no shadows to draw, nor from where they do not reach the ground
     this.renderer.render(this.scene, this.camera);
   }
   /** Ask the graphics chip for the programs of everything that would be in the picture now, without drawing it. It works on them in the background; only who draws has to wait. */

@@ -71,7 +71,9 @@ export class Finder {
     this.held = m === 'foot' && v < 1.5 && !g.act && g.input.move().some(Boolean) ? this.held + dt : 0;
     if (v > 1.5 && !g.act) this.pace[m] += (Math.max(PACE[m] * 0.6, v * 0.93) - this.pace[m]) * (1 - Math.exp(-dt / 25));
     if (g.settled && g.input.active) { R.load(); R.ready(this.mode()); }
-    R.work(R.idle ? 1 : g.input.active ? 2 : 6);
+    // Where frames are long there are fewer of them, so each does more: about an eighth of the time at most.
+    const share = Math.max(1, Math.min(2.5, dt * 60));
+    R.work((R.idle ? 1 : g.input.active ? 2 : 6) * share);
     if (!w || g.settings.route === 'off') { if (this.key) { this.key = ''; this.course = null; R.stop(); this.onRoute(); } this.trail.mesh.visible = false; return; }
     // Only once one has settled on a way of travelling: a hop off the bike is not a change of plans.
     if (m !== this.wish) { this.wish = m; this.since = 0; }
@@ -81,7 +83,7 @@ export class Finder {
     if (g.settled && !train && key !== this.key) { if (!this.key.startsWith(`${w.x} ${w.z} `)) this.course = null; this.key = key; this.way = way; this.none = ''; this.seek(w.x, w.z); }
     const c = this.course, land = this.way === 'foot' || this.way === 'bike' || this.way === 'car';
     if (land) R.scout.ride(this.way !== 'foot');
-    if (land && !train && g.settled && g.input.active) R.scout.work(R.surveyed ? 0.8 : 1.4, P, g.garage.walking ? P.grounded && !P.swimming && P.on.kind !== 'roof' : !!g.garage.current?.grounded, dt);
+    if (land && !train && g.settled && g.input.active) R.scout.work((R.surveyed ? 0.8 : 1.4) * share, P, g.garage.walking ? P.grounded && !P.swimming && P.on.kind !== 'roof' : !!g.garage.current?.grounded, dt);
     if ((this.rest -= dt) <= 0) {
       this.rest = 0.2;
       if (c) {
@@ -90,7 +92,9 @@ export class Finder {
         // A fence came to light on the way.
         if (land && R.scout.news !== this.heard && !R.seeks('way') && !train) { this.heard = R.scout.news; if (R.closed(c.under)) this.seek(w.x, w.z); }
         this.lostT = c.off > (this.way === 'water' || this.way === 'car' ? 70 : 40) && this.way !== 'air' ? this.lostT + 0.2 : 0;
-        if (g.settled && !train && !R.seeks('way') && (this.lostT > 1 || this.way === 'air')) { this.lostT = 0; this.seek(w.x, w.z); }
+        // Far off the line, or pushing against something round which there is no way in sight: a new route from here.
+        const stuck = land && this.held > 2.4 && !this.dodge; if (stuck) this.held = 0.6;
+        if (g.settled && !train && !R.seeks('way') && (this.lostT > 1 || stuck || this.way === 'air')) { this.lostT = 0; this.seek(w.x, w.z); }
       } else if (this.none && g.settled && !train && !R.seeks('way')) { const [x, z] = this.none.split(' ').map(Number); if (Math.hypot(P.x - x, P.z - z) > 250) { this.none = ''; this.seek(w.x, w.z); } }
     }
     this.trail.show(g.settings.route === 'ground' && c && !train && this.way !== 'air' ? this.steps : null, c, P, g.world, this.way);

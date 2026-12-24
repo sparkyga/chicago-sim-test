@@ -38,6 +38,8 @@ interface Hooks {
 export class Garage {
   current: Vehicle | null = null;
   riding = false;
+  /** Both hands are free for something else, such as throwing papers: the arrow keys, H and F do nothing here then. */
+  hands = false;
   /** Vehicles shrinking out of sight. */
   private ghosts: Vehicle[] = [];
   private solid: Prism | null = null;
@@ -324,7 +326,7 @@ export class Garage {
   update(dt: number, input: Input, prompts: Prompts, wind: number) {
     for (const g of this.ghosts) { g.age += dt; g.pose(0); if (g.age > 0.25) g.dispose(); }
     this.ghosts = this.ghosts.filter((g) => g.age <= 0.25);
-    if (input.active && input.hit('KeyF')) { this.lampOn = !this.lit; this.lampAuto = false; audio.play('click'); }
+    if (input.active && !this.hands && input.hit('KeyF')) { this.lampOn = !this.lit; this.lampAuto = false; audio.play('click'); }
     const v = this.current, P = this.player;
     if (v) {
       v.wind = wind;
@@ -356,9 +358,9 @@ export class Garage {
     if (v.hull) [fwd, right, space] = helm(input); else if (!aim && (input.stick[0] || input.stick[1])) { fwd = steer(fwd, 0.22); right = steer(right, 0.12); }
     if (fwd < -0.4) P.autoRun = false;
     if (P.autoRun) fwd = 1;
-    const side = -right + (aim ? 0 : (input.held('ArrowLeft') ? 1 : 0) - (input.held('ArrowRight') ? 1 : 0));
+    const side = -right + (aim || this.hands ? 0 : (input.held('ArrowLeft') ? 1 : 0) - (input.held('ArrowRight') ? 1 : 0));
     if (aim) P.yaw += ((input.held('ArrowLeft') ? 1 : 0) - (input.held('ArrowRight') ? 1 : 0)) * 1.9 * dt;
-    if (input.active && input.hit('KeyH')) { audio.play(d.horn); v.feel.horn = 0; }
+    if (input.active && !this.hands && input.hit('KeyH')) { audio.play(d.horn); v.feel.horn = 0; }
     if (d.kind === 'pack' && v.grounded) {
       // Walking with the pack on. Space takes off.
       v.x = P.x; v.y = P.y; v.z = P.z; v.vx = P.vx; v.vz = P.vz;

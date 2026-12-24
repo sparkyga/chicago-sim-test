@@ -34,7 +34,7 @@ export function neighbors(g: Game) {
     then: () => F.offer(LILY),
   };
   const walt: Local = {
-    id: 'walt', name: 'Walt', job: 'chess player', x: 2084.86, z: 959.8, yaw: WEST, mode: 'sit', seat: 0.45, does: 'chess', hours: [7, 23],
+    id: 'walt', name: 'Walt', job: 'chess player', x: 2085.86, z: 959.8, yaw: WEST, mode: 'sit', seat: 0.45, does: 'chess', hours: [7, 23],
     folk: { skin: 0x704327, hair: 0xa9a7a3, top: 0x5a6b78, low: 0x3f4247, accent: 0x6d5f4c, wear: WEAR.vest },
     lines: [
       'I play both sides. So far it is even.',
