@@ -4,10 +4,6 @@ import { U } from '../../render/materials';
 import { ID, MIDDLE, R } from './plan';
 
 export type Side = 'summer' | 'winter';
-/** What `g.patch` of the switches offers. Without it the whole city changes for a while, which is not half as good but keeps the evening. */
-interface Patch { set(o: { x: number; z: number; r: number; to: Side }): void; clear(seconds?: number): void }
-const patch = (g: Game) => (g as Game & { patch?: Patch }).patch ?? null;
-
 /** Hour and sky of the other season. The evening begins while the sun still reaches the upper windows, is at ten past eight when the food comes, and ends with the lamps on. */
 const SKY = { summer: { hour: 19.8, late: 20.62, weather: 'clear' }, winter: { hour: 16.55, late: 17.15, weather: 'cloudy' } } as const;
 
@@ -20,9 +16,9 @@ export class Ring {
   readonly veil: Veil;
   constructor(private g: Game) { this.veil = new Veil(); }
 
-  set(r: number, to: Side) { this.r = r; this.to = to; const p = patch(this.g); if (r > 0) p?.set({ x: MIDDLE.x, z: MIDDLE.z, r, to }); else p?.clear(0); }
+  set(r: number, to: Side) { this.r = r; this.to = to; const p = this.g.patch; if (r > 0) p.set({ x: MIDDLE.x, z: MIDDLE.z, r, to }); else p.clear(); }
   /** Ten past eight on an evening in July, and in the course of the next minutes the light goes. */
-  evening(fade: number, late = false) { const { g, to } = this, s = SKY[to]; this.spell = true; g.spell.cast({ id: ID, hour: late ? s.late : s.hour, weather: s.weather, season: to, ...(patch(g) ? { land: false } : {}) }, { fade }); }
+  evening(fade: number, late = false) { const { g, to } = this, s = SKY[to]; this.spell = true; g.spell.cast({ id: ID, hour: late ? s.late : s.hour, weather: s.weather, season: to, land: false }, { fade }); }
   /** The light of the real day comes back. */
   morning(fade: number) { if (this.spell) this.g.spell.end(ID, fade); this.spell = false; }
   /** At once, and nothing stays behind. */

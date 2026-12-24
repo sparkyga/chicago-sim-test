@@ -15,7 +15,7 @@ import { chirp } from './july/sounds';
 import { type Item, Things } from './july/things';
 import { SWEPT } from './lawn/kit';
 
-const QUEST: Quest = { id: ID, name: 'One car length of July', xp: 300, x: -1041, z: -2706, look: [-1041, -2709], what: 'Something is green under that chair on Newport Avenue. Sit down.' };
+const QUEST: Quest = { id: ID, name: 'One car length of July', xp: 300, x: SPOT.x, z: -2706, look: [SPOT.x, -2709], what: 'Something is green under that chair on Newport Avenue. Sit down.' };
 const { cos, sin, hypot, PI } = Math;
 
 /** What lies under the chair all year: a square of grass with a dandelion, or, in the warm months, a square of snow. */

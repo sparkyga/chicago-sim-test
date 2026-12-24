@@ -1,5 +1,7 @@
 import { SPOT } from '../jobs/dibs';
 
+/** The block was drawn up when the space lay 3.5 m farther east: everything keeps its place around the chair. */
+export const DX = SPOT.x + 1040.85;
 /** Where the player sits: in the lawn chair of the quest "Dibs", facing the street. */
 export const SEAT = { x: SPOT.x - 0.1, z: SPOT.z, yaw: -Math.PI + 0.12, h: 0.4 };
 /** Everything goes out from here. */
@@ -21,13 +23,13 @@ export type ThingId = 'kitchen' | 'piano' | 'bar' | 'plank' | 'recliner' | 'iron
 export interface Space { id: ThingId; x: number; z: number; a: number; /** On the porch, in the months without snow. */ porch: readonly [x: number, z: number, a: number] }
 const S = -Math.PI / 2, N = Math.PI / 2;
 export const SPACES: readonly Space[] = [
-  { id: 'kitchen', x: -1067, z: -2708.3, a: S + 0.35, porch: [-1062.2, -2717.6, S + 0.2] },
-  { id: 'piano', x: -1054, z: -2708.2, a: S + 0.2, porch: [-1053.4, -2717.7, S] },
-  { id: 'bar', x: -1028, z: -2708.2, a: S - 0.35, porch: [-1029.6, -2718.4, S - 0.2] },
-  { id: 'plank', x: -1071, z: -2701.1, a: N, porch: [-1070.2, -2691.4, N] },
-  { id: 'recliner', x: -1058, z: -2701.2, a: N - 0.5, porch: [-1058.6, -2691.8, N - 0.3] },
-  { id: 'ironing', x: -1040.6, z: -2701, a: 0.05, porch: [-1040.6, -2691.6, 0.05] },
-  { id: 'stroller', x: -1028, z: -2701.1, a: N + 0.5, porch: [-1027.2, -2692.2, N + 0.2] },
+  { id: 'kitchen', x: -1067 + DX, z: -2708.3, a: S + 0.35, porch: [-1062.2, -2717.6, S + 0.2] },
+  { id: 'piano', x: -1054 + DX, z: -2708.2, a: S + 0.2, porch: [-1053.4, -2717.7, S] },
+  { id: 'bar', x: -1028 + DX, z: -2708.2, a: S - 0.35, porch: [-1029.6, -2718.4, S - 0.2] },
+  { id: 'plank', x: -1071 + DX, z: -2701.1, a: N, porch: [-1070.2, -2691.4, N] },
+  { id: 'recliner', x: -1058 + DX, z: -2701.2, a: N - 0.5, porch: [-1058.6, -2691.8, N - 0.3] },
+  { id: 'ironing', x: -1040.6 + DX, z: -2701, a: 0.05, porch: [-1040.6, -2691.6, 0.05] },
+  { id: 'stroller', x: -1028 + DX, z: -2701.1, a: N + 0.5, porch: [-1027.2, -2692.2, N + 0.2] },
 ];
 export const space = (id: ThingId) => SPACES.find((s) => s.id === id)!;
 /** A point beside a thing, in its own frame: ahead of it and to its right. */
@@ -35,11 +37,11 @@ export const beside = (s: { x: number; z: number; a: number }, u: number, v: num
 
 /** Only there while it is the other season. */
 export const COOLER = { x: SPOT.x + 1.2, z: SPOT.z + 0.98, a: S - 0.42, h: 0.42 };
-export const GRILL = { x: -1036.9, z: -2703.4, a: 0.5 };
+export const GRILL = { x: -1036.9 + DX, z: -2703.4, a: 0.5 };
 /** What there is to eat, and what the children have drawn on the street. */
-export const TABLE = { x: -1046.3, z: -2702.7, a: 0.18 }, CHALK = { x: -1044.8, z: -2706.7, a: 0.12 };
+export const TABLE = { x: -1046.3 + DX, z: -2702.7, a: 0.18 }, CHALK = { x: -1044.8 + DX, z: -2706.7, a: 0.12 };
 /** On a front lawn across the street: the sprinkler of July is the frozen fountain of January. */
-export const SPRINKLER = { x: -1044.6, z: -2698.6 };
+export const SPRINKLER = { x: -1044.6 + DX, z: -2698.6 };
 /** The street where no car drives in the meantime. */
 export const SHUT = [-1090, -990, -2710, -2699.3] as const;
 export const FAR = 80;

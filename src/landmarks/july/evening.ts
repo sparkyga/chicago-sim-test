@@ -7,7 +7,7 @@ import { BARS, CLOSED, type Shut } from '../street/closed';
 import { Cast, type Member } from './cast';
 import { Fireflies, Spray } from './lights';
 import { Mine } from './mine';
-import { CHALK, COOLER, going, GRILL, ID, MIDDLE, R, SEAT, SHUT, space, SPRINKLER, T, TABLE } from './plan';
+import { CHALK, COOLER, DX, going, GRILL, ID, MIDDLE, R, SEAT, SHUT, space, SPRINKLER, T, TABLE } from './plan';
 import type { Ring, Side } from './ring';
 import { choose, Dog, Kid, type Small, smalls } from './small';
 import { chime, Crickets, drop, screen, swish, whoosh } from './sounds';
@@ -39,7 +39,7 @@ export class Evening {
   constructor(private g: Game, private ring: Ring, readonly visits: number, private finish: (full: boolean) => void) {
     this.to = warm(g) ? 'winter' : 'summer'; const w = (this.winter = this.to === 'winter'), W = g.world; this.first = !visits; this.wasFirst = g.first;
     const y = (this.y = W.surface(SEAT.x, SEAT.z).y); this.things = new Things({ x: MIDDLE.x, y, z: MIDDLE.z }, SHOW); this.cast = new Cast(g, this.things, w); this.dog = new Dog(g); this.kid = new Kid(g, this.cast, this.things, w); this.mine = new Mine(g);
-    const f = (x: number, z: number) => [x, z, W.surface(x, z).y] as const; this.flies = new Fireflies([f(-1041.6, -2704.9), f(-1046, -2697.2), f(-1035, -2696.8), f(-1039, -2694.6), f(-1050, -2695.4), f(-1029, -2695.2), f(-1044, -2705.6)]);
+    const f = (u: number, z: number) => { const x = u + DX; return [x, z, W.surface(x, z).y] as const; }; this.flies = new Fireflies([f(-1041.6, -2704.9), f(-1046, -2697.2), f(-1035, -2696.8), f(-1039, -2694.6), f(-1050, -2695.4), f(-1029, -2695.2), f(-1044, -2705.6)]);
     this.spray = new Spray(SPRINKLER.x, W.surface(SPRINKLER.x, SPRINKLER.z).y, SPRINKLER.z, 0.55);
     g.stage.scene.add(this.things.mesh, this.ring.veil.mesh, this.flies.mesh, this.spray.mesh);
     this.bars = [[SHUT[0] - 3, 0, -2703.1, 1.2], [SHUT[0] - 3, 0, -2706.6, 1.2], [SHUT[1] + 3, 0, -2703.1, 1.2], [SHUT[1] + 3, 0, -2706.6, 1.2]].map(([x, , z, r]) => [x, W.surface(x, z).y, z, r]);

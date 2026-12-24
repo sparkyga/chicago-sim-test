@@ -8,7 +8,7 @@ import type { Draw } from '../animals/band';
 import { FRAMES, LOOKS } from '../animals/kinds';
 import { Critter } from '../animals/moves';
 import type { Cast, Member } from './cast';
-import { SEAT, SPRINKLER } from './plan';
+import { DX, SEAT, SPRINKLER } from './plan';
 import { TIMES } from './sits';
 import { buzz, crackle, FarOrgan, flap, Radio, Truck } from './sounds';
 import { type Things, WHEELS } from './things';
@@ -21,7 +21,7 @@ export interface Small { id: string; long: number; tick(t: number, dt: number): 
 /** The dog of the block. It belongs to everybody. */
 export class Dog {
   readonly c = new Critter(FRAMES.beagle, LOOKS.beagle, 1.05);
-  here = false; private guest: { draw(d: Draw): void }; private home = { x: -1038.4, z: -2702.9, yaw: 2.3 }; private to: { x: number; z: number; v: number } | null = null; private v = 0;
+  here = false; private guest: { draw(d: Draw): void }; private home = { x: -1038.4 + DX, z: -2702.9, yaw: 2.3 }; private to: { x: number; z: number; v: number } | null = null; private v = 0;
   constructor(private g: Game) {
     this.c.put(this.home.x, g.world.surface(this.home.x, this.home.z).y, this.home.z, this.home.yaw); this.c.mood = 'sit';
     this.guest = { draw: (d) => { if (this.here) d.beast(this.c, 'beagle', this.c.y, 0.6); } }; this.fauna?.guests.push(this.guest);
@@ -74,11 +74,11 @@ export function smalls(S: Stage): Record<string, () => Small> {
   return {
     /** The dog goes through the sprinkler, is surprised, and goes through it again. */
     dog: () => { const to = (x: number) => atan2(dog.c.x - x, dog.c.z - SPRINKLER.z), E = once([
-      [0, () => dog.run(-1037.6, Z, 2.2)], [2.2, () => dog.run(-1047.4, Z, 4.8)], [3.7, () => { if (!winter) for (let i = 0; i < 3; i++) audio.hiss(2600, 0.8, 0.06 * near(SPRINKLER.x, Z), 0.12, i * 0.07); }], [5.4, () => { dog.stand(to(SPRINKLER.x)); dog.shake(); }], [5.5, () => { if (!winter) { g.fx.burst(dog.c.x, dog.c.y + 0.35, dog.c.z, 26, 1.7, { color: [0xdfe8f2, 0xb8c8da], size: 0.03, life: 0.6, up: 1.2, fall: 6, alpha: 0.7 }); audio.hiss(1900, 0.8, 0.10 * near(dog.c.x, dog.c.z), 0.7, 0, 0.1); } }],
-      [6.2, () => { for (const q of [cast.of('cardsL'), cast.of('cardsR'), cast.of('cooks')]) look(q, dog.c.x, dog.c.y + 0.3, dog.c.z); }], [7.7, () => dog.run(-1038.3, Z, 5.2)], [8.6, () => { cast.of('cooks').h.laugh(); cast.of('cardsL').h.laugh(); if (!winter) audio.hiss(2600, 0.8, 0.06 * near(SPRINKLER.x, Z), 0.2); }], [10.6, () => { dog.shake(); dog.stand(to(SPRINKLER.x)); }], [11.4, () => { rest(); dog.sit(to(SPRINKLER.x)); }]]);
+      [0, () => dog.run(-1037.6 + DX, Z, 2.2)], [2.2, () => dog.run(-1047.4 + DX, Z, 4.8)], [3.7, () => { if (!winter) for (let i = 0; i < 3; i++) audio.hiss(2600, 0.8, 0.06 * near(SPRINKLER.x, Z), 0.12, i * 0.07); }], [5.4, () => { dog.stand(to(SPRINKLER.x)); dog.shake(); }], [5.5, () => { if (!winter) { g.fx.burst(dog.c.x, dog.c.y + 0.35, dog.c.z, 26, 1.7, { color: [0xdfe8f2, 0xb8c8da], size: 0.03, life: 0.6, up: 1.2, fall: 6, alpha: 0.7 }); audio.hiss(1900, 0.8, 0.10 * near(dog.c.x, dog.c.z), 0.7, 0, 0.1); } }],
+      [6.2, () => { for (const q of [cast.of('cardsL'), cast.of('cardsR'), cast.of('cooks')]) look(q, dog.c.x, dog.c.y + 0.3, dog.c.z); }], [7.7, () => dog.run(-1038.3 + DX, Z, 5.2)], [8.6, () => { cast.of('cooks').h.laugh(); cast.of('cardsL').h.laugh(); if (!winter) audio.hiss(2600, 0.8, 0.06 * near(SPRINKLER.x, Z), 0.2); }], [10.6, () => { dog.shake(); dog.stand(to(SPRINKLER.x)); }], [11.4, () => { rest(); dog.sit(to(SPRINKLER.x)); }]]);
       return { id: 'dog', long: 12.5, tick: E, stop: () => { rest(); if (!dog.there) dog.sit(); } }; },
     /** A child goes by. In January the dog draws the sled. */
-    bike: () => { const X0 = -1024, X1 = -1064, V = winter ? 2.9 : 3.3, z = (x: number) => -2705.55 + 0.22 * sin(x * 0.45), long = (X0 - X1) / V + 0.6; let last = 0, slid = 0;
+    bike: () => { const X0 = -1024 + DX, X1 = -1064 + DX, V = winter ? 2.9 : 3.3, z = (x: number) => -2705.55 + 0.22 * sin(x * 0.45), long = (X0 - X1) / V + 0.6; let last = 0, slid = 0;
       return { id: 'bike', long, tick: (t, dt) => {
         const x = X0 - V * t, e = 0.05, yaw = atan2(e * 2, -(z(x - e) - z(x + e))); if (x < X1) { kid.hide(); return; }
         kid.ride(x, z(x), yaw, V * t, 0.05 * sin(x * 0.45)); const n = Math.floor((V * t) / WHEELS.r / (PI / 3)); if (!winter && n !== last) { last = n; flap(near(x, z(x), 34)); }
@@ -96,7 +96,7 @@ export function smalls(S: Stage): Record<string, () => Small> {
     /** The baby stirs. Nobody on this side of the street breathes until it has thought it over. */
     baby: () => { const h = cast.of('holds'), all = [h, cast.of('fans'), cast.of('cooks'), cast.of('tends'), cast.of('cardsL'), cast.of('cardsR')], coo = (f: number, at = 0) => audio.tone(f, 0.05 * near(h.p.x, h.p.z), 0.32, 'triangle', at, 0.06, f * 1.25), E = once([[0.6, () => { coo(520); coo(470, 0.5); }], [1.1, () => { for (const q of all) { q.h.stop(true); if (q !== h) look(q, h.p.x, h.y + 0.9, h.p.z); } }], [3.4, () => coo(560)], [6.4, () => { rest(); for (const q of all) q.h.stop(false); }], [6.9, () => { cast.of('fans').h.laugh(); }]]); return { id: 'baby', long: 8.5, tick: (t) => { E(t); g.ambience.hush = max(0, min(0.85, (t - 1) * 2, (6.8 - t) * 1.5)); }, stop: () => { rest(); g.ambience.hush = 0; for (const q of all) q.h.stop(false); } }; },
     /** Something is written into the dark, and it stays for as long as one looks. */
-    sparkler: () => { const m = new THREE.Matrix4(), T0 = 0.9; let due = 0; const path = (t: number) => { const u = t * 0.48; return [-1041.4 + 2.3 * cos(u + 2.6), -2705.3 + 0.75 * sin(2 * (u + 2.6))]; };
+    sparkler: () => { const m = new THREE.Matrix4(), T0 = 0.9; let due = 0; const path = (t: number) => { const u = t * 0.48; return [-1041.4 + DX + 2.3 * cos(u + 2.6), -2705.3 + 0.75 * sin(2 * (u + 2.6))]; };
       return { id: 'sparkler', long: 13, tick: (t, dt) => {
         if (dt <= 0) return; const [x, z] = path(t), [x1, z1] = path(t + 0.05), vx = (x1 - x) / 0.05, vz = (z1 - z) / 0.05; if (t > 12.6) { kid.hide(); return; }
         kid.foot(x, z, atan2(-vx, -vz), hypot(vx, vz), dt); kid.p.led = { hand: 0, at: () => [0.26 + 0.09 * cos(t * 5.2), 1.72 + 0.17 * sin(t * 5.2), 0.24 + 0.24 * cos(t * 2.6)], bar: [0.1, 0.9, 0.35] };

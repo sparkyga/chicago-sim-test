@@ -5,7 +5,7 @@ import { live } from '../../src/landmarks/july';
 const t = suite('july'), WINTER = '2026-01-17T13:00:00-06:00';
 const s = await boot({ radius: 160, time: WINTER, save: { tutorial: true, quests: { dibs: 1 } } }), { game: G, player: P } = s;
 Object.assign(s.conditions, { snowCover: 0.9, cloud: 0.5 });
-await s.go(-1041, -2706.6); s.run(1.5);
+await s.put(-1044.5, -2707.1); s.run(1.5);
 t.ok(G.prompts.current?.label === 'Sit down', `the chair offers a seat (${G.prompts.current?.label})`);
 s.tap('KeyE'); s.run(0.2); t.ok(G.act?.title === 'A lawn chair', 'one sits');
 const log = [], t0 = Date.now(); let n = s.said.length;
