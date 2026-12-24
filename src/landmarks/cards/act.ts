@@ -117,7 +117,7 @@ export class Evening {
     const w = this.want, shot = this.side ? (K.shot === 'table' ? 'face' : 'table') : K.shot, [a, p] = this.glance(dt, yaw); place(shot, w, cam.fov, cam.aspect); const jump = this.cuts !== K.cut; this.cuts = K.cut;
     if (jump) { this.eye.copy(w.eye); this.aim.copy(w.to); } else { const k = 1 - exp(-(shot === 'wall' ? 5 : 3.4) * dt); this.eye.lerp(w.eye, k); this.aim.lerp(w.to, k); }
     // What matters stands beside the question, or over the words, and not in the middle.
-    const h = Math.tan((cam.fov * PI) / 360), wide = cam.aspect > 1.9, tall = cam.aspect < 0.8, [ox, oy] = shot === 'stuck' ? (wide ? [-0.56, 0.05] : tall ? [0, 0.42] : [0, 0.27]) : shot === 'table' || shot === 'palm' ? (tall ? [0, 0.16] : [0, 0]) : shot === 'mine' ? [0, 0.12] : [0, 0], k = 1 - exp(-4 * dt); if (jump) this.off = [ox, oy]; else this.off = [this.off[0] + (ox - this.off[0]) * k, this.off[1] + (oy - this.off[1]) * k];
+    const h = Math.tan((cam.fov * PI) / 360), wide = cam.aspect > 1.9, tall = cam.aspect < 0.8, [ox, oy] = shot === 'stuck' ? (wide ? [-0.54, 0.02] : tall ? [0, 0.42] : [0, 0.27]) : shot === 'table' || shot === 'palm' ? (tall ? [0, 0.16] : [0, 0]) : shot === 'mine' ? [0, 0.12] : [0, 0], k = 1 - exp(-4 * dt); if (jump) this.off = [ox, oy]; else this.off = [this.off[0] + (ox - this.off[0]) * k, this.off[1] + (oy - this.off[1]) * k];
     const e = this.world(this.from.copy(this.eye)), t = this.world(w.to.copy(this.aim)); cam.position.copy(e); const dx = t.x - e.x, dy = t.y - e.y, dz = t.z - e.z; cam.rotation.set(Math.atan2(dy, hypot(dx, dz)) + p - Math.atan(h * this.off[1]), Math.atan2(-dx, -dz) + a + Math.atan(h * cam.aspect * this.off[0]), 0, 'YXZ');
   }
   private off: [number, number] = [0, 0];

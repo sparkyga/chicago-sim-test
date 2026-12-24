@@ -110,7 +110,7 @@ export class Leopold {
     this.front = front(); this.apron = apron();
     for (const o of [this.front, this.apron, this.head]) o.matrixAutoUpdate = false;
     this.root.add(this.head, this.front, this.apron, this.arms[0].hand.mesh, this.arms[1].hand.mesh, this.napkin.mesh);
-    const [skullL, nose, neck, sr, sl] = this.lumps; skullL.r.set(0.133, 0.152, 0.121); nose.r.set(0.062, 0.042, 0.044); neck.r.set(0.12, 0.1, 0.11); sr.r.set(0.1, 0.09, 0.12); sl.r.copy(sr.r); this.napkin.lumps = this.lumps;
+    const [skullL, nose, neck, sr, sl] = this.lumps; skullL.r.set(0.139, 0.158, 0.127); nose.r.set(0.062, 0.042, 0.044); neck.r.set(0.12, 0.1, 0.11); sr.r.set(0.1, 0.09, 0.12); sl.r.copy(sr.r); this.napkin.lumps = this.lumps;
   }
 
   // -------------------------------------------------------------- doing --

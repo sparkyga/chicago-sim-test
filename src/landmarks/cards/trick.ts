@@ -37,6 +37,8 @@ const V = new THREE.Vector3(), Q = new THREE.Quaternion(), Q2 = new THREE.Quater
 const facing = (up: V3, out: V3, o = new THREE.Quaternion()) => { const y = new THREE.Vector3(...up).normalize(), z = new THREE.Vector3(...out); z.addScaledVector(y, -z.dot(y)).normalize(); return o.setFromRotationMatrix(Mx.makeBasis(new THREE.Vector3().crossVectors(y, z), y, z)); };
 /** How high a card lies: its shadow needs room under it. */
 const LOW = 0.0022;
+/** In the air and on the wall, three metres away, they are drawn larger by so much. */
+const BIG = 0.8;
 /** On the table, to be read from the chair. */
 const FLAT = facing([-1, 0, 0], UP);
 /** In the heap they lie across. */
@@ -105,7 +107,7 @@ export class Trick {
   /** Every frame. `at` is what he looks at when nothing else matters: the player's eyes. */
   update(dt: number, at: THREE.Vector3) {
     this.t += dt; this.at.copy(at); this.script.update(dt); this.leo.update(dt); if (this.state === 'count') this.calm += dt;
-    for (const [l, h] of this.held) { Mx.copy(this.leo.arms[h.side].hand.wrist).multiply(h.m).decompose(l.p, l.q, V); l.under = under(l.p.x, l.p.z, l.p.y); }
+    let top = 0; for (const [l, h] of this.held) { Mx.copy(this.leo.arms[h.side].hand.wrist).multiply(h.m).decompose(l.p, l.q, V); l.under = top++ < 3 ? under(l.p.x, l.p.z, l.p.y) : -99; } // a pack has the shadow of a few cards, not of 28 on top of each other
     for (const [l, h] of this.hung) Mx.copy(this.leo.joint(4, new THREE.Matrix4())).multiply(h.m).decompose(l.p, l.q, V);
     if (this.guest.mesh.visible) this.lay(dt);
     this.cards.send();
@@ -311,12 +313,12 @@ export class Trick {
   }
   /** To the wall. One stays there, one comes down on his head, all others come down like leaves. */
   private *fly(l: Leaf, stays: boolean, crowns: boolean, hit: () => void): Task {
-    const p0 = l.p.clone(), q0 = l.q.clone(), to = stays ? SPOT.clone() : new THREE.Vector3(ROOM.x0 + 0.03, SPOT.y + gauss() * 0.42, SPOT.z - 0.1 + gauss() * 0.62), long = stays ? 0.4 : 0.36 + random() * 0.22, axis = new THREE.Vector3(random() - 0.5, random() - 0.5, random() - 0.5).normalize(), speed = 8 + random() * 16, q1 = facing([0, 1, 0.07], [1, 0, 0]), rise = 0.1 + random() * 0.12;
-    for (let t = 0; t < long;) { t += yield; const k = min(1, t / long); l.p.lerpVectors(p0, to, k); l.p.y += rise * 4 * k * (1 - k); l.q.copy(q0).premultiply(Q.setFromAxisAngle(axis, speed * t)); if (stays) l.q.slerp(q1, smooth(k * 1.05)); l.curl = 3 * sin(t * 40); l.size = 1 + 0.5 * k; l.under = under(l.p.x, l.p.z, l.p.y); }
+    const p0 = l.p.clone(), q0 = l.q.clone(), to = stays ? SPOT.clone() : new THREE.Vector3(ROOM.x0 + 0.03, min(ROOM.top - 0.12, SPOT.y + 0.05 + gauss() * 0.62), SPOT.z - 0.12 + gauss() * 1.05), long = stays ? 0.4 : 0.36 + random() * 0.22, axis = new THREE.Vector3(random() - 0.5, random() - 0.5, random() - 0.5).normalize(), speed = 8 + random() * 16, q1 = facing([0, 1, 0.07], [1, 0, 0]), rise = 0.1 + random() * 0.12;
+    for (let t = 0; t < long;) { t += yield; const k = min(1, t / long); l.p.lerpVectors(p0, to, k); l.p.y += rise * 4 * k * (1 - k); l.q.copy(q0).premultiply(Q.setFromAxisAngle(axis, speed * t)); if (stays) l.q.slerp(q1, smooth(k * 1.05)); l.curl = 3 * sin(t * 40); l.size = 1 + BIG * k; l.under = under(l.p.x, l.p.z, l.p.y); }
     hit();
     if (stays) { l.p.copy(SPOT); l.q.copy(q1); l.under = -99; for (let t = 0; t < 0.5;) { t += yield; const e = Math.exp(-t * 9) * sin(t * 70); l.curl = 5 * e; l.q.copy(q1).multiply(Q.setFromAxisAngle(AZ, 0.05 * e)); } l.curl = 0.6; l.q.copy(q1); return; }
     if (crowns) { yield* this.crowned(l); return; }
-    yield* this.flutter(l, new THREE.Vector3(0.5 + random() * 1.5, random() * 0.7, gauss() * 0.7));
+    yield* this.flutter(l, new THREE.Vector3(0.6 + random() * 1.9, random() * 0.9, gauss() * 1.1));
   }
   private flutter(l: Leaf, v: THREE.Vector3): Task { return flutter(l, v, () => this.env.sound('leaf', 0.5)); }
   /** Very slowly onto the napkin. */
@@ -351,7 +353,7 @@ export class Trick {
   private *pocket(l: Leaf): Task { const L = this.leo; yield* L.to(0, { at: [POST.x + 0.24, TOP - 0.05, T.z + 0.3], of: PINCH, tips: [0.4, -0.8, -0.2], palm: [-0.6, -0.2, -0.7] }, 0.6); this.held.delete(l); l.on = false; yield* this.settle(0.5); }
   /** To the wall and the card off it. */
   private *peel(l: Leaf): Task {
-    const L = this.leo; L.free(0); L.free(1); L.lean = 0; L.look = SPOT; L.go(SPOT.x + 0.52, SPOT.z - 0.12, PI / 2, 1.05); yield* until(() => L.arrived); l.size = 1; yield* wait(0.1);
+    const L = this.leo; L.free(0); L.free(1); L.lean = 0; L.look = SPOT; L.go(SPOT.x + 0.52, SPOT.z - 0.12, PI / 2, 1.05); this.script.run((function* (): Task { for (let t = 0; t < 1.2;) { t += yield; l.size = 1 + BIG * (1 - smooth(t / 1.2)); } })()); yield* until(() => L.arrived); yield* wait(0.1);
     yield* L.to(0, { at: [SPOT.x + 0.03, SPOT.y - 0.02, SPOT.z - 0.026], of: PINCH, tips: [-0.72, 0.5, 0.45], palm: [-0.5, -0.1, 0.85] }, 0.7, { grip: 'let' }); L.arms[0].hand.grip('pinch', 14); yield* wait(0.22);
     // A corner first, then all of it.
     this.env.sound('peel'); const p0 = l.p.clone(), q0 = l.q.clone(); for (let t = 0; t < 0.3;) { t += yield; const k = smooth(t / 0.3); l.curl = 0.6 + 5 * k; l.roll = 3 * k; l.p.copy(p0); l.p.x += 0.012 * k; l.q.copy(q0).multiply(Q.setFromAxisAngle(AY, 0.25 * k)); }

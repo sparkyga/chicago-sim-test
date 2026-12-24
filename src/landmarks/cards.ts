@@ -56,7 +56,7 @@ export function cards(g: Game) {
 
   g.sites.add({ id: 'cards-room', x: hall.x, z: hall.z, r: 70, build() {
     const B = builder(), fine = !g.hud.touch, map = faces(fine), art = new Prints(1024, 512), people = new People(6, 60, 40), F = room(B, art, map, fine), look = g.store.data.look, top = pick(TOPS, look.top), K = new Trick(people, map, me.env, pick(SKIN, look.skin).color, top.color), guests = new Guests(people), extra = new THREE.Group(), eye = new THREE.Vector3(), cam = new THREE.Vector3();
-    up = new THREE.Group(); up.position.copy(K.top); { const n = new THREE.Vector3(0, -1, 0), y = new THREE.Vector3(-1, 0, 0.12).normalize(); up.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(n, y, new THREE.Vector3().crossVectors(n, y))); } const own = up; hang();
+    up = new THREE.Group(); up.position.copy(K.top); { const n = new THREE.Vector3(0, -1, 0), y = new THREE.Vector3(1, 0, -0.12).normalize(); up.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(n, y, new THREE.Vector3().crossVectors(n, y))); } const own = up; hang();
     const lit = at((ROOM.x0 + HOUSE.long) / 2, 0, HOUSE.deep / 2), room0 = { x: lit.x, z: lit.z, a: HOUSE.a, hx: (HOUSE.long - ROOM.x0) / 2 - 0.02, hz: HOUSE.deep / 2 - 0.12, y0: HOUSE.y - 0.03, y1: HOUSE.y + ROOM.top + 0.03, color: 0xffdcae, level: 0.62, keep: 0.06 };
     const H = { trick: K, extra, up: (s: number) => { guests.up = s; }, old: F.old }; me.hands = H; let ajar = 0, fork = 1.5, slow = 0;
     return B.built({
