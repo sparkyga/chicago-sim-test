@@ -1,16 +1,17 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { box, label, write, type Kit } from '../exteriors/kit';
-import { corbels, lancet } from '../exteriors/arches';
-import { each, mine, win } from '../exteriors/facade';
+import { corbels, lancet, path } from '../exteriors/arches';
+import { each, mine } from '../exteriors/facade';
+import { lit, win } from './broadway-win';
 import { flat, walls, type XZ } from '../exteriors/roofs';
 
 const ST = M.STONE, CUT = M.CONCRETE, B = M.BRICK;
 
 /** A plain arched window in a flat stone band, some 25 triangles: for the many small ones and for those high up. */
 export function plainArch(S: Shape, x: number, y: number, z: number, w: number, h: number, trim: number, o: { glass?: number; t?: number; bar?: number } = {}) {
-  const { glass = 0x2c353b, t = w * 0.16, bar } = o, r = w / 2, foot = h - r, N = 5, P = (e: number, i: number, d: number) => { const a = (Math.PI * i) / N; return [x + d, y + foot + Math.sin(a) * e, z + Math.cos(a) * e]; }, c = [x + 0.03, y + foot, z];
-  S.quad([x + 0.03, y, z + r], [x + 0.03, y, z - r], [x + 0.03, y + foot, z - r], [x + 0.03, y + foot, z + r], glass, M.GLASS); for (let i = 0; i < N; i++) { S.quad(c, c, P(r, i + 1, 0.03), P(r, i, 0.03), glass, M.GLASS); S.quad(P(r, i, 0.07), P(r + t, i, 0.07), P(r + t, i + 1, 0.07), P(r, i + 1, 0.07), trim, CUT); }
+  const { glass = 0x2c353b, t = w * 0.16, bar } = o, r = w / 2, foot = h - r, N = 5, P = (e: number, i: number, d: number) => { const a = (Math.PI * i) / N; return [x + d, y + foot + Math.sin(a) * e, z + Math.cos(a) * e]; }, c = [x + 0.03, y + foot, z], m = lit(y, z, w) ? M.WINDOW : M.GLASS;
+  S.quad([x + 0.03, y, z + r], [x + 0.03, y, z - r], [x + 0.03, y + foot, z - r], [x + 0.03, y + foot, z + r], glass, m); for (let i = 0; i < N; i++) { S.quad(c, c, P(r, i + 1, 0.03), P(r, i, 0.03), glass, m); S.quad(P(r, i, 0.07), P(r + t, i, 0.07), P(r + t, i + 1, 0.07), P(r, i + 1, 0.07), trim, CUT); }
   for (const s of [1, -1]) { const a = z + s * (r + (s > 0 ? t : 0)), b = z + s * (r + (s > 0 ? 0 : t)); S.quad([x + 0.07, y, a], [x + 0.07, y, b], [x + 0.07, y + foot, b], [x + 0.07, y + foot, a], trim, CUT); }
   if (bar !== undefined) { S.quad([x + 0.05, y, z + 0.04], [x + 0.05, y, z - 0.04], [x + 0.05, y + h, z - 0.04], [x + 0.05, y + h, z + 0.04], bar); for (const v of [y + h * 0.3, y + foot]) S.quad([x + 0.05, v - 0.04, z + r], [x + 0.05, v - 0.04, z - r], [x + 0.05, v + 0.04, z - r], [x + 0.05, v + 0.04, z + r], bar); }
 }
@@ -21,7 +22,7 @@ function arches(S: Shape, y: number, z: number, n: number, w: number, h: number,
 }
 
 /** Opening with a pointed head, a flat pane of any colour in a stone frame. */
-function ogive(S: Shape, x: number, y: number, z: number, w: number, h: number, trim: number, fill: number, code: number = M.GLASS) {
+export function ogive(S: Shape, x: number, y: number, z: number, w: number, h: number, trim: number, fill: number, code: number = M.GLASS) {
   const r = w / 2, t = 0.2, N = 5, foot = h - w * 0.866, arc = (e: number): XZ[] => Array.from({ length: N + 1 }, (_, i) => { const b = Math.acos(r / (w + e)) * (i / N); return [(w + e) * Math.cos(b) - r, foot + (w + e) * Math.sin(b)]; }), inn: XZ[] = [[r, 0], ...arc(0)], out: XZ[] = [[r + t, 0], ...arc(t)], P = (d: number, [s, v]: XZ, m: number) => [x + d, y + v, z + s * m];
   for (let i = 0; i <= N; i++) { S.quad(P(0.03, inn[i], 1), P(0.03, inn[i], -1), P(0.03, inn[i + 1], -1), P(0.03, inn[i + 1], 1), fill, code); for (const m of [1, -1]) { const a = P(0.14, out[i], m), b = P(0.14, inn[i], m), c = P(0.14, inn[i + 1], m), d = P(0.14, out[i + 1], m), e = P(0, out[i], m), f = P(0, out[i + 1], m); if (m > 0) { S.quad(a, b, c, d, trim, CUT); S.quad(e, a, d, f, trim, CUT); } else { S.quad(b, a, d, c, trim, CUT); S.quad(a, e, f, d, trim, CUT); } } }
 }
@@ -48,7 +49,7 @@ export function temple(k: Kit) {
     if (!i) return;
     corbels(S, 0, MID - 1.25, -l / 2, l / 2, lt, CUT, { step: 1.25, h: 0.6, d: 0.26 }); S.box(0.16, MID - 0.3, 0, 0.5, 0.5, l + 0.4, lt, CUT, 'k'); for (const y of [9.2, 13.4]) S.box(0.03, y, 0, 0.1, 0.5, l + 0.05, lt, CUT, 'k');
     if (i === 1 || i === 3 || i === 5) { const c = i === 1 ? 1.6 : i === 5 ? -1.6 : 0; // three tall arches, a column between them
-      for (const e of [-1, 0, 1]) win(S, 0, up(7.4), c + e * 3.05, 2.15, 8.1, { arch: true, cols: 3, rows: 5, frame: 0x2d2f2c, trim: lt, surround: 0.3, glass: 0x27323a });
+      for (const e of [-1, 0, 1]) win(S, 0, up(7.4), c + e * 3.05, 2.15, 8.1, { arch: true, cols: 3, rows: 5, frame: 0x2d2f2c, trim: lt, surround: 0.3, glass: 0x27323a, lit: true });
       for (const e of [-0.5, 0.5]) { S.cyl(0.3, c + e * 3.05, 7.6, 13.6, 0.26, 0.24, 10, lt, CUT); S.box(0.3, 13.8, c + e * 3.05, 0.7, 0.5, 0.75, lt, CUT); S.box(0.3, 7.4, c + e * 3.05, 0.7, 0.4, 0.75, lt, CUT); } S.box(0.2, 7.1, c, 0.5, 0.34, 10, lt, CUT, 'k'); }
   });
   const cx = 0.8, up2: XZ[] = [[-13.4, -7], [-13.4, 7], [-7, 14.6], [8.6, 14.6], [15, 8.2], [15, -8.2], [8.6, -14.6], [-7, -14.6]], C: XZ = [cx, 0];
@@ -58,6 +59,7 @@ export function temple(k: Kit) {
   const eave = up2.map(([x, z]): XZ => [cx + (x - cx) * 1.035, z * 1.035]), cap = up2.map(([x, z]): XZ => [cx + (x - cx) * 0.13, z * 0.13]);
   eave.forEach((a, i) => { const b = eave[(i + 1) % 8], c = cap[(i + 1) % 8], d = cap[i]; D.quad([a[0], TOP, a[1]], [b[0], TOP, b[1]], [c[0], 32.6, c[1]], [d[0], 32.6, d[1]], i % 2 ? roof : 0x76736c, M.SHINGLE); D.beam([a[0], TOP + 0.05, a[1]], [d[0], 32.65, d[1]], 0.22, 0x5b5953); });
   flat(D, cap, 32.6, 0x5b5953); for (const [r, y] of [[0.75, 27], [0.5, 29.4], [0.26, 31.6]]) p.block(up2.map(([x, z]): XZ => [C[0] + (x - cx) * r, z * r]), TOP - 0.5, y);
+  path(p, 22.1, 28, -8.6, 8.6, 0xc9c0ac); for (const s of [1, -1]) { D.cyl(24.6, s * 9.4, 0, 2.7, 0.09, 0.07, 8, 0x24282a); D.cyl(24.6, s * 9.4, 2.7, 3.3, 0.14, 0.24, 6, 0xffe6ac, M.LAMP, false); D.cyl(24.6, s * 9.4, 3.3, 3.55, 0.3, 0.04, 6, 0x24282a); p.post(24.6, s * 9.4, 0.12, 0, 3); for (let i = 0; i < 6; i++) D.ball(22.9 + (i % 2) * 0.4, 0.4, s * (10.2 + i * 0.75), 0.5, 0.5, 0.55, 6, i % 2 ? 0x44693a : 0x527a42, M.FOLIAGE); }
   // The name on a low stone at the corner of the lawn.
   p.box(24.2, 0.55, 13.4, 0.5, 1.5, 4.6, lt, CUT, 'b'); p.board(4.2, 0.8, label('TEMPLE SHOLOM', '#3a332a', '#cfc3a8', { pad: 0.14 }), 24.47, 0.72, 13.4, { px: 56 });
 }

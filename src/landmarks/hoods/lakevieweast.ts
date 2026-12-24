@@ -5,14 +5,14 @@ import { clear, clearWall, group } from '../exteriors/kit';
 import { repave } from '../ground';
 import { RINGS, ansheEmet, baptistHall, resurrection, swedishBaptist, trinity, unitarian } from './lakevieweast-churches';
 import { OUTPATIENT, advancedCare, graceHall, medicalOffices, outpatient, panorama, sheffields, zell } from './lakevieweast-streets';
-import { vautravers } from './lakevieweast-landmarks';
+import { netterstrom, parishHouse, seminary2801, vautravers } from './lakevieweast-landmarks';
 import * as P from './lakevieweast-parks';
 import { TUBMAN, greeley, hawthorne, interAmerican, letters, tubman, tubmanWalls } from './lakevieweast-schools';
 
 /** Lake View between Southport Avenue and Broadway: what is added by hand to schools, churches, parks and houses, see world/book/lakevieweast.ts for the walls themselves. */
 export function lakevieweast(g: Game) {
   // The survey took trees near walls for poplars that grow out of them.
-  for (const [a, b, c, d, deep] of [[-88.72, -3204.03, -141.89, -3202.91, 9], [-140.4, -3202, -139.43, -3142, 4], [-89.7, -3142, -89.7, -3193, 3], [-637.55, -2419.04, -622.11, -2419.36, 5], [-638.1, -2533, -637.55, -2419.04, 1.2], [-612, -2431.7, -616.9, -2533, 3.4], [-513.24, -1556.08, -513.02, -1545.56, 5], [-513.2, -1586, -513, -1517, 1], [-90.84, -3652.07, -39.47, -3653.03, 3], [-535.01, -2437.9, -534.53, -2422.21, 5], [283.57, -2002.3, 297.3, -2003.05, 6], [186.42, -3472.88, 176.51, -3495.58, 5], [-609.96, -1993.66, -627.55, -1993.01, 2], [-627.8, -1994, -627.8, -1978, 2], [-525.4, -2037.3, -525.1, -2015, 2], [-527, -2014.6, -500.5, -2018.3, 2], [59.19, -1849.76, 57.76, -1895.35, 2], [-355.09, -2396.9, -355.16, -2404.5, 2], [120.94, -3435.93, 96.69, -3424.57, 2], [98.51, -3401.83, 106.41, -3383.02, 2]] as const) clearWall(g, a, b, c, d, deep);
+  for (const [a, b, c, d, deep] of [[-88.72, -3204.03, -141.89, -3202.91, 9], [-140.4, -3202, -139.43, -3142, 4], [-89.7, -3142, -89.7, -3193, 3], [-637.55, -2419.04, -622.11, -2419.36, 5], [-638.1, -2533, -637.55, -2419.04, 1.2], [-612, -2431.7, -616.9, -2533, 3.4], [-513.24, -1556.08, -513.02, -1545.56, 5], [-513.2, -1586, -513, -1517, 1], [-90.84, -3652.07, -39.47, -3653.03, 3], [-535.01, -2437.9, -534.53, -2422.21, 5], [283.57, -2002.3, 297.3, -2003.05, 6], [186.42, -3472.88, 176.51, -3495.58, 5], [-609.96, -1993.66, -627.55, -1993.01, 2], [-627.8, -1994, -627.8, -1978, 2], [-525.4, -2037.3, -525.1, -2015, 2], [-527, -2014.6, -500.5, -2018.3, 2], [59.19, -1849.76, 57.76, -1895.35, 2], [-355.09, -2396.9, -355.16, -2404.5, 2], [120.94, -3435.93, 96.69, -3424.57, 2], [98.51, -3401.83, 106.41, -3383.02, 2], [-51.27, -2402.65, -59.04, -2402.56, 6]] as const) clearWall(g, a, b, c, d, deep);
   for (const r of [TUBMAN, OUTPATIENT, ...Object.values(RINGS)]) vacate(g, r, [r.reduce((a, q) => a + q[0], 0) / r.length, r.reduce((a, q) => a + q[1], 0) / r.length], 3);
   repave(g, [[-150, -3201], [-121, -3201.5], [-121, -3208.5], [-110.5, -3208.5], [-110.5, -3201.5], [-83.5, -3201], [-83.8, -3218.6], [-110.5, -3218.2], [-110.5, -3209], [-121, -3209], [-121, -3218], [-150, -3217.2]], { [C.PAVED]: C.LAWN });
   repave(g, [[-149.6, -3201], [-140, -3201], [-140, -3174.5], [-149, -3174.5]], { [C.PAVED]: C.LAWN }); repave(g, [[-148.9, -3166.5], [-139.6, -3166.5], [-139.4, -3141], [-148.3, -3141]], { [C.PAVED]: C.LAWN });
@@ -44,4 +44,7 @@ export function lakevieweast(g: Game) {
   group(g, 'zell', 90, -3415, 330, zell);
   group(g, 'gracehall', -47, -3452, 260, graceHall);
   group(g, 'advancedcare', -165, -1990, 260, advancedCare);
+  group(g, 'netterstrom', -55, -2404, 240, netterstrom);
+  group(g, 'parishhouse', -457, -2022, 260, parishHouse);
+  group(g, 'seminary2801', -511, -1420, 240, seminary2801);
 }

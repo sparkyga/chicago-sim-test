@@ -90,16 +90,23 @@ export class High {
     const c = (s: number, d: number): P2 => [e.a[0] + e.u[0] * s - e.n[0] * d, e.a[1] + e.u[1] * s - e.n[1] * d];
     this.hat([c(s0, d0), c(s1, d0), c(s1, d1), c(s0, d1)], y0, y1, 0, h, m);
   }
+  /** Always the same lot from 0 to 1 for a window. */
+  static lot(a: number, b: number, c: number) { const v = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453; return v - Math.floor(v); }
+  /** Rooms with somebody home behind a skin of glass: by day panes like the others, lit at night. A bay every `w` metres, `n` floors from y0 on, each `h` high. */
+  home(e: Edge, w: number, y0: number, n: number, h: number, d: number, share = 0.34) {
+    if (this.far) d += 0.5; const c = Math.max(1, Math.round(e.l / w)), q = e.l / c, seed = e.a[0] + e.b[1];
+    for (let i = 0; i < c; i++) for (let f = 0; f < n; f++) if (High.lot(i, f, seed) < share) { const a = i * q + 0.25, b = (i + 1) * q - 0.25, y = y0 + f * h; this.S.quad(this.on(e, a, d, y + 0.55), this.on(e, b, d, y + 0.55), this.on(e, b, d, y + h - 0.45), this.on(e, a, d, y + h - 0.45), 0x46545c, M.WINDOW); }
+  }
   /** Walls of a tower that the survey has wrong, from y0 to y1: windows in every cell of `step` metres on `n` floors, plain wall around them. `open`: every so many cells a loggia,
    *  dark and with a rail in front. */
   tower(r: P2[], y0: number, y1: number, n: number, o: { wall: number; m?: number; step: number; w: number; sill: number; head: number; open?: number; rail?: number; lid?: number }) {
     const h = (y1 - y0) / n; this.hat(r, y0, y1, 0, o.wall, o.m ?? M.CONCRETE, o.lid ?? o.wall);
     for (const e of this.edges(r)) {
       const c = Math.floor((e.l - 0.35) / o.step), w = e.l / c;
-      if (this.far) { for (let i = 0; i < c; i += 2) this.panel(e, (i + 0.15) * w, (i + 0.85) * w, y0 + 1, y1 - 1, 0.3, 0x6a6e6c); continue; }
+      if (this.far) { for (let i = 0; i < c; i += 2) this.panel(e, (i + 0.15) * w, (i + 0.85) * w, y0 + 1, y1 - 1, 0.3, 0x6a6e6c); this.home(e, o.step * 1.5, y0, n, h, 0.4, 0.3); continue; }
       for (let i = 0; i < c; i++) for (let f = 0; f < n; f++) {
         const s = (i + 0.5) * w, y = y0 + f * h, open = o.open && c > 3 && i % o.open === 1;
-        if (open) { this.panel(e, s - w * 0.44, s + w * 0.44, y + 0.1, y + h - 0.35, 0.06, 0x2b2b2c); this.balcony(e, s - w * 0.46, s + w * 0.46, y + 0.05, 0.7, o.wall, o.rail ?? 0x3a3634); } else this.panel(e, s - o.w / 2, s + o.w / 2, y + o.sill, y + h - o.head, 0.06, 0x46545c, M.WINDOW);
+        if (open) { this.panel(e, s - w * 0.44, s + w * 0.44, y + 0.1, y + h - 0.35, 0.06, 0x2b2b2c); this.balcony(e, s - w * 0.46, s + w * 0.46, y + 0.05, 0.7, o.wall, o.rail ?? 0x3a3634); } else this.panel(e, s - o.w / 2, s + o.w / 2, y + o.sill, y + h - o.head, 0.06, 0x46545c, High.lot(i, f, e.a[0]) < 0.45 ? M.WINDOW : M.GLASS);
       }
     }
   }

@@ -12,7 +12,7 @@ const B = M.BRICK, CUT = M.CONCRETE, ST = M.STONE, Q = Math.PI / 2;
 const mass = (p: Place, r: XZ[], y: number, color: number, code: number, roof = 0x6d6a66) => { walls(p.draw, r, -0.8, y, color, code); flat(p.draw, r, y, roof, CUT); p.block(r, -0.8, y); };
 const text = (t: string, bg: string, ink: string, font = SERIF): Draw => (c, w, h) => { box(c, 0, 0, w, h, bg); write(c, t, w / 2, h / 2, w * 0.92, h * 0.68, ink, { font, weight: 700 }); };
 /** Hipped roof on a rectangle: the same slope on all sides, a short ridge along x. */
-const hip = (D: Shape, x0: number, x1: number, z0: number, z1: number, y0: number, y1: number, c: number, over: number) => { const a = x0 - over, b = x1 + over, e = z0 - over, f = z1 + over, r = Math.min(b - a, f - e) / 2, m = (e + f) / 2, u = Math.min(a + r, (a + b) / 2), v = Math.max(b - r, (a + b) / 2);
+export const hip = (D: Shape, x0: number, x1: number, z0: number, z1: number, y0: number, y1: number, c: number, over: number) => { const a = x0 - over, b = x1 + over, e = z0 - over, f = z1 + over, r = Math.min(b - a, f - e) / 2, m = (e + f) / 2, u = Math.min(a + r, (a + b) / 2), v = Math.max(b - r, (a + b) / 2);
   D.quad([a, y0, f], [b, y0, f], [v, y1, m], [u, y1, m], c, M.SHINGLE); D.quad([b, y0, e], [a, y0, e], [u, y1, m], [v, y1, m], c, M.SHINGLE); D.quad([b, y0, f], [b, y0, e], [v, y1, m], [v, y1, m], c, M.SHINGLE); D.quad([a, y0, e], [a, y0, f], [u, y1, m], [u, y1, m], c, M.SHINGLE); };
 
 /** Beside St. Clement on Deming Place, after photos of 2025: the priests' house of smooth limestone with an open-looking top floor under wide eaves and dark green tiles, a lower wing

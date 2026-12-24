@@ -69,7 +69,7 @@ export function residence(k: Kit) {
   }); { const q = k.at(-378.05, -294.5, Math.PI, k.ground(-381, -289)); q.floor(0.9, -1.7, 2.4, 1.7, 1.25, li, CUT, 1.5); steps(q, 2.4, 4.2, 1.25, 0, 3.4, li, [1.6, -1.6]); }
 }
 
-/** What stands out from houses that a page of the book draws: the glass gable of the music center on Halsted, the entrance of the welcome center, the crown of Ozanam Hall, the
+/** What stands out from houses that a page of the book draws: the glass gable of the music center on Halsted, the crown of Ozanam Hall, the
  *  stair tower of the parking deck. */
 export function music(k: Kit) {
 
@@ -78,16 +78,22 @@ export function music(k: Kit) {
   letters(q, 'HOLTSCHNEIDER PERFORMANCE CENTER', 2.95, 5.0, 0, 9.6, 0.6, '#ece8dc'); S.box(2.8, 5.0, 0, 0.24, 0.9, 10.2, g); S.box(3.6, 3.3, 0, 1.9, 0.2, 6, g);
   { const h = k.at(52, -488, 0, q.y), T = h.draw; h.box(0, 17, 0, 36, 5.4, 22, 0xcdc8ba, M.CORRUGATED, 'b'); T.box(0, 19.8, 0, 36.6, 0.3, 22.6, 0xa9a59a); }
 }
+/** The welcome center turns to the lot on Sheffield: a stone attic with the name over three arches, slopes of grey metal over the wide windows beside them. */
 export function welcome(k: Kit) {
-  const y = k.ground(-407, -602.5), p = k.at(-407.7, -604.7, -Math.PI / 2, y), S = p.draw, br = 0xa9775a; // toward Fullerton
-  p.box(0.4, 3.6, 0, 2.6, 7.4, 8.4, br, B, 'b'); S.box(0.45, 7.6, 0, 3.0, 1.5, 8.8, LIMB, CUT); letters(p, 'WELCOME CENTER', 1.97, 7.6, 0, 7.4, 0.72, '#5a5140'); light(S, 0.1, 0, 4.4, 4.6, { arch: true, cols: 4, rows: 2, frame: FR, glass: 0x4a4436, trim: LIMB, ring: 0.4, x: 1.7, lit: 1, sill: false }); letters(p, 'DEPAUL UNIVERSITY', 1.75, 6.1, 0, 5, 0.5, '#efe9d8');
-  for (const s of [1, -1]) { for (let i = 0; i < 4; i++) { const z = s * (8.2 + i * 5.6); if (z > 28) continue; S.quad([0.9, 4.7, z + 2.7], [0.9, 4.7, z - 2.7], [0.05, 6.3, z - 2.7], [0.05, 6.3, z + 2.7], 0x6f767b, M.CORRUGATED, true); } }
+  const y = k.ground(-372, -628.5), p = k.at(-375.4, -628.5, 0.02, y), S = p.draw, br = 0xa9775a;
+  p.box(0.6, 3.5, 0, 3.0, 7.2, 7.2, br, B, 'b'); S.box(0.65, 7.5, 0, 3.4, 1.4, 7.6, LIMB, CUT); letters(p, 'WELCOME CENTER', 2.37, 7.6, 0, 6.6, 0.66, '#5a5140'); light(S, 0.1, 0, 3.7, 4.7, { arch: true, cols: 4, rows: 2, frame: FR, glass: 0x4a4436, trim: LIMB, ring: 0.45, x: 2.1, lit: 1, sill: false }); letters(p, 'DEPAUL UNIVERSITY', 2.14, 6.3, 0, 4.4, 0.42, '#efe9d8');
+  for (const s of [1, -1]) { p.frame(0.6, 0, s * 3.62, s > 0 ? -Math.PI / 2 : Math.PI / 2); light(S, 0.1, 0, 1.7, 4.2, { arch: true, cols: 2, rows: 2, frame: FR, glass: 0x4a4436, trim: LIMB, ring: 0.3, lit: 1, sill: false }); p.frame(); }
+  for (const [z, w] of [[-13, 15], [13.6, 15]]) S.quad([-1.9, 4.6, z + w / 2], [-1.9, 4.6, z - w / 2], [-3.1, 6.4, z - w / 2], [-3.1, 6.4, z + w / 2], 0x6f767b, M.CORRUGATED, true);
+}
+/** The door of University Hall on Clifton: set back in the dark under a field of stone, a ramp with rails before it. */
+export function university(k: Kit) {
+  const p = k.at(-586.3, -535.5, Math.PI, k.ground(-589, -535.5)), S = p.draw; S.box(0.15, 12.1, 0, 0.3, 1.9, 6.4, LIMB, CUT, 'kb'); S.box(0.2, 13.1, 0, 0.5, 0.3, 6.8, LIMB, CUT); S.box(0.12, 1.5, 0, 0.24, 3.2, 5.2, 0x2a2422, 0, 'kb'); light(S, 0.3, 0, 3.4, 2.5, { cols: 4, rows: 1, frame: 0x3a2c28, glass: 0x6a5a40, lit: 1, sill: false, x: 0.26 }); S.box(0.3, 3.3, 0, 0.6, 0.35, 5.6, LIMB, CUT, 'k'); p.board(1.2, 1.2, (c, w, h) => { c.clearRect(0, 0, w, h); c.strokeStyle = '#a89f8a'; c.lineWidth = w * 0.06; c.beginPath(); c.arc(w / 2, h / 2, w * 0.38, 0, 7); c.stroke(); c.beginPath(); c.moveTo(w / 2, h * 0.2); c.lineTo(w / 2, h * 0.8); c.moveTo(w * 0.3, h * 0.42); c.lineTo(w * 0.7, h * 0.42); c.stroke(); }, 0.32, 12.1, 0, { cut: true, px: 60 });
 }
 export function ozanam(k: Kit) {
   const y = k.ground(-612, -582), p = k.at(-615.4, -575.4, Math.PI / 4, y), S = p.draw, c = 0xc9bfa8; S.cyl(0, 0, 22.6, 24.6, 4.1, 4.1, 8, c, CUT); S.cyl(0, 0, 24.6, 24.95, 4.6, 4.9, 8, 0xd8d0bb, CUT); S.cyl(0, 0, 22.4, 22.8, 4.7, 4.7, 8, 0xd8d0bb, CUT); p.block([[-3.4, -3.4], [3.4, -3.4], [3.4, 3.4], [-3.4, 3.4]], 22, 25.4);
 }
 export function deck(k: Kit) {
-  const p = k.at(-610.2, -546.6, 0, k.ground(-607, -548)), S = p.draw, H = 19.4; p.box(0, H / 2 - 0.5, 0, 6.2, H + 1, 6.2, 0x2f3a40, 0, 'b'); for (let i = 0; i < 4; i++) { p.frame(Math.cos(i * Math.PI / 2) * 3.12, 0, -Math.sin(i * Math.PI / 2) * 3.12, i * Math.PI / 2); if (i !== 2) glaze(S, 0.02, 0.2, H - 0.2, -3, 3, 6, 18, { glass: 0x51686f, bar: 0x2a3034, lit: 0.45, seed: i }); } p.frame(); S.box(0, H + 0.1, 0, 6.8, 0.3, 6.8, 0x8d9192, CUT);
+  const p = k.at(-610.2, -544.6, 0, k.ground(-607, -548)), S = p.draw, H = 19.4; p.box(0, H / 2 - 0.5, 0, 6.2, H + 1, 6.2, 0x2f3a40, 0, 'b'); for (let i = 0; i < 4; i++) { p.frame(Math.cos(i * Math.PI / 2) * 3.12, 0, -Math.sin(i * Math.PI / 2) * 3.12, i * Math.PI / 2); if (i !== 2) glaze(S, 0.02, 0.2, H - 0.2, -3, 3, 6, 18, { glass: 0x51686f, bar: 0x2a3034, lit: 0.45, seed: i }); } p.frame(); S.box(0, H + 0.1, 0, 6.8, 0.3, 6.8, 0x8d9192, CUT);
 }
 
 /** Corcoran Hall: four low storeys of tan brick in long level bands, dark windows between white boards, a flat dark porch on posts toward the field. */
@@ -114,7 +120,7 @@ function parking(k: Kit, R: XZ[], y: number, H: number, levels: number, way: (i:
   });
 }
 export const garage = (k: Kit) => parking(k, [[-288.31, -551.6], [-286.85, -480.1], [-248.6, -480.8], [-250, -552.3]], k.ground(-291, -516), 9.8, 2, (i, z) => i === 0 && z < -26 && z > -33);
-export function clifton(k: Kit) { parking(k, [[-647.63, -547.36], [-645.73, -469.99], [-607.77, -470.48], [-610.95, -548.33]], k.ground(-606, -510), 16.2, 4, (i, z) => i === 2 && z > 8 && z < 21); deck(k); }
+export function clifton(k: Kit) { parking(k, [[-647.55, -545.3], [-645.73, -469.99], [-607.77, -470.48], [-610.9, -546.9]], k.ground(-606, -510), 16.2, 4, (i, z) => i === 2 && z > 8 && z < 21); deck(k); }
 
 /** The older half of the School of Music: upright strips of brick and dark glass between fins of concrete, a dark band under the roof. */
 export function strips(k: Kit) {
@@ -130,4 +136,20 @@ export function strips(k: Kit) {
 export function mayer(k: Kit) {
   const p = k.wall(-608.72, -288.81, -610.14, -368.68), S = p.draw, z = -1.5; S.box(0.1, 1.9, z, 0.2, 4.2, 8.6, 0xcfc6b2, CUT, 'kb'); light(S, 0.12, z, 5.6, 2.8, { cols: 6, rows: 1, frame: 0x8f9698, glass: 0x4f5a5e, lit: 1, sill: false, x: 0.2 }); p.box(1.6, 3.5, z, 3.2, 0.32, 9.4, 0xd6cfbf, CUT); for (const s of [1, -1]) { p.box(2.8, 1.6, z + s * 4.2, 0.22, 3.6, 0.22, 0x5b6468, 0, 'b'); }
   letters(p, 'OSCAR MAYER SCHOOL', 0.23, 4.5, z, 6.6, 0.55, '#4a4438');
+}
+
+/** Sanctuary Townhomes: three storeys of brick, and before it grey bays with low gables, two rows of small windows in each; in the middle a round arch
+ *  with a round window over it. */
+export function townhomes(k: Kit) {
+  const R: XZ[] = [[-385.62, -572.96], [-384.04, -500.87], [-345.51, -501.7], [-345.75, -512.77], [-371.26, -512.22], [-372.58, -572.62], [-368.17, -572.72], [-368.11, -570.12], [-361.33, -570.26], [-361.41, -573.93], [-363.22, -573.89], [-363.3, -577.76], [-354.92, -577.94], [-355.08, -585.76], [-379.47, -585.24], [-379.3, -577.38], [-376.34, -577.44], [-376.25, -573.16]], H = 9.2, br = 0x8a4e3e, gry = 0x9a968a, y = k.ground(-386.4, -543);
+  body(k, { ring: R, y, h: H, wall: br, parapet: 0.3, coping: 0x6b675f }, (S, l, i) => {
+    brick(S, l, H, br); if (l < 6) { return; }
+    if (i !== 0) { for (const z of spots(l, Math.round(l / 4))) for (const v of [1.2, 4, 6.8]) light(S, v, z, 1.3, 1.4, { cols: 2, rows: 1, frame: 0x5d7f9a, glass: 0x4a6478, trim: LIMB, seed: i }); return; }
+    const n = 9, u = l / n; for (let j = 0; j < n; j++) {
+      const z = -l / 2 + u * (j + 0.5); if (j === 4) { // the way through
+        S.quad([0.5, H, z + u * 0.3], [0.5, H, z - u * 0.3], [0.5, H + 1.5, z], [0.5, H + 1.5, z], br, B); S.box(0.25, H / 2, z, 0.5, H, u * 0.62, br, B, 'kb'); arc(S, 0.5, 3.2, z, 0, 1.5, 0.05, 0x2a2422, 0, 0, Math.PI, 10); face(S, 0.55, z - 1.5, z + 1.5, -0.2, 3.2, 0x2a2422); arc(S, 0.5, 3.2, z, 1.5, 2.0, 0.14, 0x9c5a48, B, 0, Math.PI, 10); arc(S, 0.5, H - 0.6, z, 0, 0.5, 0.06, 0x4a6478, M.GLASS, 0, Math.PI * 2, 10); arc(S, 0.5, H - 0.6, z, 0.5, 0.75, 0.12, 0x9c5a48, B, 0, Math.PI * 2, 10); continue; }
+      const w = u * 0.66, x = 1.3; S.box(x / 2, 6.1, z, x, 6.2, w, gry, CUT, 'k'); S.quad([x, 9.2, z + w / 2], [x, 9.2, z - w / 2], [x, 10.5, z], [x, 10.5, z], gry, CUT); for (const s of [1, -1]) { S.quad([x + 0.15, 9.15, z + s * (w / 2 + 0.15)], [x + 0.15, 10.6, z], [-3, 10.6, z], [-3, 9.15, z + s * (w / 2 + 0.15)], 0x5c6a62, M.SHINGLE, true); S.beam([x + 0.12, 9.15, z + s * (w / 2 + 0.1)], [x + 0.12, 10.62, z], 0.18, 0x4f6458); }
+      for (const v of [4.0, 7.0]) { for (const e of [-1.75, -0.85, 0.85, 1.75]) light(S, v, z + e, 0.62, 1.15, { frame: 0x5d7f9a, glass: 0x4a6478, sill: false, rows: 2, x, seed: j }); } S.box(x + 0.1, 5.9, z, 0.25, 0.7, 1.9, 0x8d897d, CUT, 'k'); face(S, 0.04, z - w / 2, z + w / 2, 0, 2.9, 0x2a2624); light(S, 0.1, z - 0.8, 0.95, 2.1, { rows: 1, frame: 0x3c4c48, glass: 0x54483a, lit: 1, sill: false, x: 0.05 }); light(S, 0.6, z + 1, 1.7, 1.5, { cols: 2, rows: 1, frame: 0x5d7f9a, glass: 0x4a6478, sill: false, x: 0.05 });
+    }
+  });
 }
