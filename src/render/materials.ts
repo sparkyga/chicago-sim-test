@@ -289,7 +289,7 @@ export function treeMaterial(far = false) {
       ? `float sd = fract(tpos.x * 0.37 + tpos.z * 0.71);
          float away = distance(cameraPosition.xz, tpos.xz + modelMatrix[3].xz), wide = tdat.y * uThin * (1.0 + mix(0.5 * smoothstep(900.0, 2300.0, away), 0.55 * smoothstep(1800.0, 6000.0, away), tdat.z)); // z is 1 for a clump of trees
          transformed = vec3(tpos.x + position.x * wide, tpos.y + position.y * tdat.x, tpos.z + position.z * wide);
-         vT = vec4(1.0, sd, position.y, 0.0);
+         vT = vec4(1.0, sd, position.y, tdat.z);
          { int c = int(tpos.w + 0.5), n = int(uGrid.w); if (texelFetch(uMask, ivec2(c % n, c / n), 0).r > 0.5) transformed = vec3(0.0, -99999.0, 0.0); }`
       : `float sd = fract(dot(instanceMatrix[3].xz, vec2(0.37, 0.71)));
          if (crown > 0.5) transformed = mix(hub, transformed, 0.84 + 0.16 * uLeaf);
@@ -307,9 +307,9 @@ export function treeMaterial(far = false) {
         c = leaf * (0.50 + 0.85 * g);
         ${far ? `// Bare trees far away are a see-through haze of twigs (alpha to coverage).
         float full = smoothstep(0.1, 0.8, uLeaf);
-        diffuseColor.a = mix(0.42, 1.0, full);
-        c = mix(vec3(0.105, 0.088, 0.075), c, full);` : ''}
-        c *= 0.62 + 0.5 * smoothstep(0.25, 1.0, vT.z);
+        diffuseColor.a = mix(mix(0.42, 0.20, vT.w), 1.0, full); // a clump of trees has more air in it than one crown
+        c = mix(mix(vec3(0.105, 0.088, 0.075), vec3(0.19, 0.165, 0.145), vT.w), c, full);` : ''}
+        c *= ${far ? '0.57 + 0.47' : '0.62 + 0.5'} * smoothstep(0.25, 1.0, vT.z);
       }
       diffuseColor.rgb = weathered(c, n, w, ${far ? '0.8 * uLeaf' : '0.8'});`,
     glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, 5.0) * 0.55;',

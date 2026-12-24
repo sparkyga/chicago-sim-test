@@ -502,7 +502,27 @@ def lamps(osm):
     P = P[P[:, 2] == 0]
     A = np.vstack([A, np.column_stack([P[:, :2], np.where(P[:, 4] > 0, 9.2, 7.4)])])
     A[:, 2] += ground(A[:, 0], A[:, 1])
-    return A
+    return np.column_stack([A, np.zeros(len(A))])
+
+
+def traffic(osm):
+    """Straight stretches of the expressways and main streets for the lights of cars at night: start, end, height, metres per second."""
+    out = []
+    for _i, g, t, _c in osm["lines"]:
+        hw = t.get("highway")
+        fast = hw in ("motorway", "trunk")
+        if not (fast or hw in ("primary", "secondary")) or tunnel(t) or g.length < 40:
+            continue
+        c = shapely.get_coordinates(g.simplify(5))
+        c = shapely.get_coordinates(shapely.segmentize(shapely.LineString(c), 900))
+        d = np.diff(c, axis=0)
+        n = np.stack([d[:, 1], -d[:, 0]], 1) / np.maximum(np.hypot(*d.T), 1e-6)[:, None] * (3.0 if t.get("oneway") != "yes" else 0)  # the right-hand side
+        ways = [(c[:-1] + n, c[1:] + n)] + ([(c[1:] - n, c[:-1] - n)] if t.get("oneway") != "yes" else [])
+        for a, b in ways:
+            m = np.hypot(*(b - a).T) > 25
+            z = np.maximum(ground(a[:, 0], a[:, 1]), ground(b[:, 0], b[:, 1])) + (6.5 if t.get("bridge") not in (None, "no") and fast else 1.0)
+            out.append(np.column_stack([a, b, z, np.full(len(a), 24 if fast else 11)])[m])
+    return np.vstack(out)
 
 
 def tile_of(x, y):
@@ -572,7 +592,10 @@ def tiles():
     inn = shapely.contains_xy(region, one[:, 0], one[:, 1])
     log("trees", len(one), "on the map", int(inn.sum()), "(it has", len(load("props.pkl")["trees"]), "itself), height pct", np.percentile(one[:, 2], [5, 50, 95]).round(1), "radius", np.percentile(one[:, 3], [5, 50, 95]).round(1), "clumps", len(many), "height", np.percentile(many[:, 2], [5, 50, 95]).round(1), "radius", np.percentile(many[:, 3], [5, 50, 95]).round(1), f"{time.time() - T0:.0f}s")
     one = one[~inn & (shapely.distance(region, shapely.points(one[:, :2])) < BEYOND_NEAR) & (one[:, 2] > 4.5) & (one[:, 3] > 1.0)]
-    one, many, lit = split(one), split(many), split(lamps(osm))
+    lit = lamps(osm)
+    red = [(c.x, c.y, b["gmed"] + b["h"] + 2.5, 1) for b in S if b["h"] > 75 for c in [b["poly"].centroid]]  # aircraft lamps outside downtown, where the skyline has its own
+    log("lamps", len(lit), "red ones", len(red))
+    one, many, lit, cars = split(one), split(many), split(np.vstack([lit, red])), split(traffic(osm))
     index = dict(tile=T, x0=TX0, z0=-TY1, nx=NTX, nz=NTY, around=AROUND, far=[], near=[])
     blob, at, tot = [], 0, Counter()
     for J in range(NTY):
@@ -589,13 +612,17 @@ def tiles():
                 A.update(trees_of(many[k], cx, cy, "k"))
             if k in lit:
                 l = lit[k]
-                A.update(mx=np.round((l[:, 0] - cx) * 50).astype(np.int16), mz=np.round(-(l[:, 1] - cy) * 50).astype(np.int16), my=np.round(l[:, 2] * 50).astype(np.int16))
+                A.update(mx=np.round((l[:, 0] - cx) * 50).astype(np.int16), mz=np.round(-(l[:, 1] - cy) * 50).astype(np.int16), my=np.round(l[:, 2] * 50).astype(np.int16), mk=l[:, 3].astype(np.uint8))
+            if k in cars:
+                v = cars[k]
+                A.update(vx=np.round((v[:, 0] - cx) * 20).astype(np.int16), vz=np.round(-(v[:, 1] - cy) * 20).astype(np.int16), vu=np.round((v[:, 2] - v[:, 0]) * 20).astype(np.int16), vw=np.round(-(v[:, 3] - v[:, 1]) * 20).astype(np.int16),
+                         vy=np.round(v[:, 4] * 50).astype(np.int16), vs=v[:, 5].astype(np.uint8))
             if A:
                 b = pack(A, {"I": I, "J": J, "cx": cx, "cz": -cy})
                 index["far"].append([I, J, at, len(b)])
                 blob.append(b)
                 at += len(b)
-                tot.update(rows=len(R), wide=len(wide[k]), clumps=len(many.get(k, ())), lamps=len(lit.get(k, ())))
+                tot.update(rows=len(R), wide=len(wide[k]), clumps=len(many.get(k, ())), lamps=len(lit.get(k, ())), cars=len(cars.get(k, ())))
             if near[k] or k in one:
                 N = pack_buildings(near[k], cx, cy, False, far=True)
                 if k in one:

@@ -5,11 +5,17 @@ import { buildingColor, roofColor, sideColor } from '../palette';
 import { buildFar, capIndices } from './buildings';
 import { f32, i8, packIndex, u8, u32 } from './mesh';
 
-/** Tall and wide buildings and rows of houses of one or more tiles, in one buffer. The index holds the tall ones first, then the wide ones, then the rows. */
-export interface BlockGeo { pos: Float32Array; nrm: Int8Array; pcol: Uint8Array; fst: Uint8Array; idx: Uint16Array | Uint32Array; tall: number; wide: number }
-export interface BeyondTile { solid: BlockGeo | null; crowns: { pos: Float32Array; dat: Float32Array } | null; lamps: Float32Array | null }
-/** `x`, `z`: how far the middle of the tile lies from the middle of the mesh. */
-export interface BlockJob { id: number; type: 'blocks'; parts: { data: ArrayBuffer; x: number; z: number }[] }
+/** Buildings of one or more tiles in one buffer. The index holds the first `wide` for wide buildings, then rows of houses. */
+export interface BlockGeo { pos: Float32Array; nrm: Int8Array; pcol: Uint8Array; fst: Uint8Array; idx: Uint16Array | Uint32Array; wide: number }
+export interface BeyondTile {
+  solid: BlockGeo | null; crowns: { pos: Float32Array; dat: Float32Array } | null;
+  /** x, y, z and kind of each lamp: 0 street, 1 red. */
+  lamps: Float32Array | null;
+  /** Lights of cars: where a stretch of road starts, the way along it, and its length, metres per second and how far along the car is. */
+  cars: { from: Float32Array; way: Float32Array; run: Float32Array } | null;
+}
+/** `high`: what is seen from everywhere, that is tall buildings and lights. Otherwise the rest. `x`, `z`: how far the middle of a tile lies from the middle of the mesh. */
+export interface BlockJob { id: number; type: 'blocks'; high: boolean; parts: { data: ArrayBuffer; x: number; z: number }[] }
 export interface PlanJob { id: number; type: 'plan'; url: string; /** Half the detail, for phones. */ lite: boolean }
 export interface LandGeo { x: number; z: number; pos: Float32Array; nrm: Int8Array; cls: Uint8Array; idx: Uint16Array | Uint32Array }
 export interface PlanGeo { near: Sheet; far: Sheet; land: LandGeo[]; decks: { pos: Float32Array; cls: Uint8Array; idx: Uint32Array }; cls: { near: Uint8Array; far: Uint8Array } }
@@ -22,30 +28,40 @@ export const ROW = 64;
 export const ROAD = 170, WET = 100;
 
 export async function buildBlocks(j: BlockJob): Promise<BeyondTile> {
-  const pos = f32(1 << 16), nrm = i8(1 << 16), col = u8(1 << 16), fst = u8(1 << 15), first = u32(1 << 15), second = u32(1 << 14), third = u32(1 << 15);
-  const tp: number[] = [], td: number[] = [], lamps: number[] = [], long: { a: Pack['a']; i: number; x: number; z: number; size: number }[] = [];
+  const pos = f32(1 << 16), nrm = i8(1 << 16), col = u8(1 << 16), fst = u8(1 << 15), idx = u32(1 << 15);
+  const tp: number[] = [], td: number[] = [], lamps: number[] = [], from: number[] = [], way: number[] = [], run: number[] = [], long: { a: Pack['a']; i: number; x: number; z: number; size: number }[] = [];
   let v = 0;
   for (const part of j.parts) {
     const p = parsePack(await unzip(part.data), 'tile'), a = p.a;
     if (a.bstyle) {
-      const b = buildFar(withChunks(p)), n = b.pos.length / 3;
-      for (let i = 0; i < n; i++) {
-        pos.push(b.pos[i * 3] + part.x, b.pos[i * 3 + 1], b.pos[i * 3 + 2] + part.z); nrm.push(b.nrm[i * 4], b.nrm[i * 4 + 1], b.nrm[i * 4 + 2], 0);
-        col.push(b.col[i * 4], b.col[i * 4 + 1], b.col[i * 4 + 2], 0); fst.push(b.fst[i * 2], b.fst[i * 2 + 1]);
+      const b = buildFar(withChunks(p)), of = new Map<number, number>(); // tall ones come first in its index
+      for (let k = j.high ? 0 : b.tall, end = j.high ? b.tall : b.idx.length; k < end; k++) {
+        const i = b.idx[k];
+        let q = of.get(i);
+        if (q === undefined) {
+          of.set(i, (q = v++));
+          pos.push(b.pos[i * 3] + part.x, b.pos[i * 3 + 1], b.pos[i * 3 + 2] + part.z); nrm.push(b.nrm[i * 4], b.nrm[i * 4 + 1], b.nrm[i * 4 + 2], 0);
+          col.push(b.col[i * 4], b.col[i * 4 + 1], b.col[i * 4 + 2], 0); fst.push(b.fst[i * 2], b.fst[i * 2 + 1]);
+        }
+        idx.push(q);
       }
-      for (let i = 0; i < b.idx.length; i++) (i < b.tall ? first : second).push(b.idx[i] + v);
-      v += n;
+    }
+    if (j.high) {
+      if (a.mx) for (let i = 0; i < a.mx.length; i++) lamps.push(a.mx[i] * 0.02 + part.x, a.my[i] * 0.02, a.mz[i] * 0.02 + part.z, a.mk[i]);
+      if (a.vx) for (let i = 0; i < a.vx.length; i++) {
+        const u = a.vu[i] * 0.05, w = a.vw[i] * 0.05, l = Math.hypot(u, w), n = Math.max(1, Math.round(l / (a.vs[i] > 15 ? 42 : 95)));
+        for (let k = 0; k < n; k++) { from.push(a.vx[i] * 0.05 + part.x, a.vy[i] * 0.02, a.vz[i] * 0.05 + part.z); way.push(u / l, w / l); run.push(l, a.vs[i], ((k + 0.5 * (((i * 7919 + k * 104729) % 97) / 97)) / n) * l); }
+      }
+      continue;
     }
     if (a.rx) for (let i = 0; i < a.rx.length; i++) long.push({ a, i, x: part.x, z: part.z, size: a.rl[i] * a.rw[i] * (20 + a.rh[i]) });
     if (a.kx) for (let i = 0; i < a.kx.length; i++) { tp.push(a.kx[i] * 0.02 + part.x, a.kg[i] * 0.01, a.ky[i] * 0.02 + part.z, NOWHERE); td.push(a.kh[i] * 0.2, a.kr[i] * 0.05, 1); }
-    if (a.mx) for (let i = 0; i < a.mx.length; i++) lamps.push(a.mx[i] * 0.02 + part.x, a.my[i] * 0.02, a.mz[i] * 0.02 + part.z);
   }
+  const wide = idx.n;
   long.sort((p, q) => q.size - p.size); // the largest first: far away the rest is left out
-  for (const { a, i, x, z } of long) v = row(a, i, x, z, v, { pos, nrm, col, fst, idx: third });
-  const idx = new Uint32Array(first.n + second.n + third.n);
-  idx.set(first.done()); idx.set(second.done(), first.n); idx.set(third.done(), first.n + second.n);
-  const solid = v ? { pos: pos.done() as Float32Array, nrm: nrm.done() as Int8Array, pcol: col.done() as Uint8Array, fst: fst.done() as Uint8Array, idx: packIndex(idx, v), tall: first.n, wide: first.n + second.n } : null;
-  return { solid, crowns: tp.length ? mixed(tp, td) : null, lamps: lamps.length ? new Float32Array(lamps) : null };
+  for (const { a, i, x, z } of long) v = row(a, i, x, z, v, { pos, nrm, col, fst, idx });
+  const solid = v ? { pos: pos.done() as Float32Array, nrm: nrm.done() as Int8Array, pcol: col.done() as Uint8Array, fst: fst.done() as Uint8Array, idx: packIndex(idx.done() as Uint32Array, v), wide } : null;
+  return { solid, crowns: tp.length ? mixed(tp, td) : null, lamps: lamps.length ? new Float32Array(lamps) : null, cars: run.length ? { from: new Float32Array(from), way: new Float32Array(way), run: new Float32Array(run) } : null };
 }
 
 /** Number of a chunk that never loads: nothing hides what carries it. World leaves it a place in the mask. */

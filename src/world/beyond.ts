@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { blockMaterial, lampPoints, landMaterial, setPlan, spanMaterial } from '../render/beyond';
+import { blockMaterial, carPoints, lampPoints, landMaterial, setPlan, spanMaterial } from '../render/beyond';
 import { U } from '../render/materials';
 import type { BeyondTile, BlockGeo, PlanGeo } from './build/beyond';
 import type { BoxGeo } from './build/buildings';
@@ -7,13 +7,15 @@ import type { World } from './world';
 
 /** public/data/beyond/index.json, written by pipeline/build_beyond.py. */
 interface Index { tile: number; x0: number; z0: number; nx: number; nz: number; /** Tiles before the map begins, west and north. */ around: number; /** Column, row, offset and length in far.bin. */ far: [number, number, number, number][]; /** Column, row, bytes, houses. */ near: [number, number, number, number][] }
-/** One tile of the map or of the city around it, or four of them where it is far away. */
-interface Patch { x: number; z: number; half: number; solid: THREE.Mesh | null; /** How far the index goes for tall buildings, tall and wide ones, and with all rows. */ tall: number; wide: number; all: number; crowns: THREE.Mesh | null; n: number; lamps: THREE.Points | null; /** Tile of single houses, if there is one. */ url: string; own: Own | null; state: 'none' | 'asked' | 'there'; failed: number; /** The map has houses of its own here. */ mapped: boolean; /** Shows single houses now, not rows. */ single: boolean }
+/** One tile of the map or of the city around it, or four of them where it is far away. Its tall buildings are not in here. */
+interface Patch { x: number; z: number; half: number; solid: THREE.Mesh | null; /** How far the index goes for wide buildings, and with all rows. */ wide: number; all: number; crowns: THREE.Mesh | null; n: number; /** Tile of single houses, if there is one. */ url: string; own: Own | null; state: 'none' | 'asked' | 'there'; failed: number; /** The map has houses of its own here. */ mapped: boolean; /** Shows single houses now, not rows. */ single: boolean }
 interface Own { houses: THREE.Mesh; trees: THREE.Mesh | null; n: number }
 
 /** Distances in metres to the nearest side of a tile, for an eye in the street and one high up: single houses and trees to the first, rows
  *  and clumps to the second, from there on only what is tall. From the street other houses hide what is far away. */
-const FULL = { one: [900, 2200], rows: [2800, 7600], lamps: 9000 }, LITE = { one: [560, 1050], rows: [1500, 3400], lamps: 5200 };
+const FULL = { one: [900, 2200], rows: [2800, 7600] }, LITE = { one: [560, 1050], rows: [1500, 3400] };
+/** Tiles along each side of a piece of the city's tall buildings and lights. */
+const BIG = 4;
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /** The city around the map, to the horizon. Seen, never reached: nothing here is solid. The map itself uses its rows, clumps and lamps
@@ -28,7 +30,9 @@ export class Beyond {
   onReady: (() => void)[] = [];
   private patches: Patch[] = [];
   private byTile = new Map<number, Patch>();
-  private mat = { land: landMaterial(), block: blockMaterial(), span: spanMaterial(), lamp: lampPoints() };
+  /** Lamps and cars, drawn at night only. */
+  private lights: THREE.Points[] = [];
+  private mat = { land: landMaterial(), block: blockMaterial(), span: spanMaterial(), lamp: lampPoints(), car: carPoints() };
   private busy = 0;
   private index: Index | null = null;
   private eye = new THREE.Vector3(1e9, 0, 0);
@@ -57,14 +61,17 @@ export class Beyond {
     const mid = (s: { i: number; j: number; n: number }): [number, number] => [index.x0 + (s.i + s.n / 2) * T, index.z0 + (s.j + s.n / 2) * T], [px, pz] = [this.world.at.x, this.world.at.z];
     sets.sort((p, q) => Math.hypot(mid(p)[0] - px, mid(p)[1] - pz) - Math.hypot(mid(q)[0] - px, mid(q)[1] - pz));
     this.ground(await plan);
+    const parts = (keys: number[], x: number, z: number) => keys.map((k) => { const f = at.get(k)!; return { data: far.slice(f[2], f[2] + f[3]), x: index.x0 + (f[0] + 0.5) * T - x, z: index.z0 + (f[1] + 0.5) * T - z }; });
+    const big: { i: number; j: number; n: number; keys: number[] }[] = [];
+    for (let j = 0; j < index.nz; j += BIG) for (let i = 0; i < index.nx; i += BIG) { const keys = [...at.keys()].filter((k) => Math.floor((k % index.nx) / BIG) * BIG === i && Math.floor(k / index.nx / BIG) * BIG === j); if (keys.length) big.push({ i, j, n: BIG, keys }); }
+    const high = async () => { for (let s = big.shift(); s; s = big.shift()) { const [x, z] = mid(s); this.tall(x, z, await this.job<BeyondTile>({ type: 'blocks', high: true, parts: parts(s.keys, x, z) })); } };
     const one = async () => {
       for (let s = sets.shift(); s; s = sets.shift()) {
-        const [x, z] = mid(s), parts = s.keys.map((k) => { const f = at.get(k)!; return { data: far.slice(f[2], f[2] + f[3]), x: index.x0 + (f[0] + 0.5) * T - x, z: index.z0 + (f[1] + 0.5) * T - z }; });
-        const r = parts.length ? await this.job<BeyondTile>({ type: 'blocks', parts }) : null;
+        const [x, z] = mid(s), r = s.keys.length ? await this.job<BeyondTile>({ type: 'blocks', high: false, parts: parts(s.keys, x, z) }) : null;
         this.patch(x, z, (T * s.n) / 2, r, s.n === 1 ? near.get(s.j * index.nx + s.i) ?? '' : '', s.n === 1 ? s.j * index.nx + s.i : -1, s.n === 1 && inner(s.i, s.j));
       }
     };
-    await Promise.all([one(), one()]);
+    await Promise.all([high(), one()]);
     this.ready = true;
     this.eye.x = 1e9;
     for (const f of this.onReady) f();
@@ -102,17 +109,25 @@ export class Beyond {
     this.world.around(true);
   }
 
+  /** Tall buildings and lights of a large piece of the city: there from any distance. */
+  private tall(x: number, z: number, r: BeyondTile) {
+    if (r.solid) this.add(new THREE.Mesh(solidGeometry(r.solid), this.mat.block), x, 0, z);
+    const points = (mat: THREE.ShaderMaterial, attrs: Record<string, [Float32Array, number]>) => {
+      const g = new THREE.BufferGeometry(), o = new THREE.Points(g, mat);
+      for (const [n, [v, k]] of Object.entries(attrs)) g.setAttribute(n, new THREE.BufferAttribute(v, k));
+      g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 10, 0), (BIG / 2) * this.index!.tile * 1.5);
+      o.onBeforeRender = (q, _s, c) => { mat.uniforms.uScale.value = (q.getDrawingBufferSize(SIZE).y / 2) * c.projectionMatrix.elements[5]; };
+      o.renderOrder = 4; o.visible = false;
+      this.lights.push(this.add(o, x, 0, z));
+    };
+    if (r.lamps) points(this.mat.lamp, { position: [r.lamps.filter((_, i) => i % 4 < 3), 3], kind: [r.lamps.filter((_, i) => i % 4 === 3), 1] });
+    if (r.cars) points(this.mat.car, { position: [r.cars.from, 3], way: [r.cars.way, 2], run: [r.cars.run, 3] });
+  }
+
   private patch(x: number, z: number, half: number, r: BeyondTile | null, url: string, key: number, mapped: boolean) {
-    const p: Patch = { x, z, half, solid: null, tall: 0, wide: 0, all: 0, crowns: null, n: 0, lamps: null, url, own: null, state: 'none', failed: 0, mapped, single: false };
-    if (r?.solid) { p.solid = this.add(new THREE.Mesh(solidGeometry(r.solid), this.mat.block), x, 0, z); p.tall = r.solid.tall; p.wide = r.solid.wide; p.all = r.solid.idx.length; }
+    const p: Patch = { x, z, half, solid: null, wide: 0, all: 0, crowns: null, n: 0, url, own: null, state: 'none', failed: 0, mapped, single: false };
+    if (r?.solid) { p.solid = this.add(new THREE.Mesh(solidGeometry(r.solid), this.mat.block), x, 0, z); p.wide = r.solid.wide; p.all = r.solid.idx.length; }
     if (r?.crowns) { p.crowns = this.add(this.world.farTreeMesh(r.crowns.pos, r.crowns.dat, half), x, 0, z); p.n = r.crowns.pos.length / 4; }
-    if (r?.lamps) {
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.BufferAttribute(r.lamps, 3));
-      p.lamps = this.add(new THREE.Points(g, this.mat.lamp), x, 0, z);
-      p.lamps.onBeforeRender = (q, _s, c) => { this.mat.lamp.uniforms.uScale.value = (q.getDrawingBufferSize(SIZE).y / 2) * c.projectionMatrix.elements[5]; };
-      p.lamps.renderOrder = 4;
-    }
     this.patches.push(p);
     if (key >= 0) this.byTile.set(key, p);
     this.eye.x = 1e9; // look at everything again
@@ -121,7 +136,7 @@ export class Beyond {
   /** Whether the far tile of the map with this column and row is to show its single houses. Undefined while nothing else could stand in for them. */
   single(I: number, J: number): boolean | undefined {
     const q = this.index, p = q && this.byTile.get((J + q.around) * q.nx + I + q.around);
-    return p?.solid ? p.single : undefined;
+    return p ? p.single : undefined;
   }
 
   private up = 0;
@@ -139,13 +154,12 @@ export class Beyond {
         // Until its single houses are there a tile keeps its rows.
         p.single = here && (p.url ? !!own : p.mapped);
         if (own) { own.houses.visible = here; if (own.trees) { own.trees.visible = here; this.world.thin(own.trees.geometry as THREE.InstancedBufferGeometry, own.n * this.world.share(d + p.half), d + p.half); } }
-        if (p.solid) { const n = p.single ? p.wide : d < F ? p.wide + (p.all - p.wide) * (1 - 0.55 * smooth(2500, 7000, d)) : p.tall; p.solid.visible = n > 0; p.solid.geometry.setDrawRange(0, Math.ceil(n / 30) * 30); } // the largest rows come first
+        if (p.solid) { const n = p.single ? p.wide : d < F ? p.wide + Math.ceil(((p.all - p.wide) / 30) * (1 - 0.55 * smooth(2500, 7000, d))) * 30 : 0; p.solid.visible = n > 0; p.solid.geometry.setDrawRange(0, n); } // the largest rows come first
         if (p.crowns) { p.crowns.visible = !p.single && d < F; this.world.thin(p.crowns.geometry as THREE.InstancedBufferGeometry, p.n * (this.world.lite ? 0.6 : 1) * (1 - 0.7 * smooth(1800, 6000, d)), 1e9); } // the shader widens the rest
-        if (p.lamps) p.lamps.userData.near = d < (this.world.lite ? LITE : FULL).lamps;
       }
     }
-    this.mat.lamp.uniforms.uFrom.value = this.world.lite ? 230 : 480; // up to there the lamps themselves can be seen
-    for (const p of this.patches) if (p.lamps) p.lamps.visible = dark && p.lamps.userData.near;
+    this.mat.lamp.uniforms.uFrom.value = this.mat.car.uniforms.uFrom.value = this.world.lite ? 230 : 480; // up to there the lamps and cars themselves can be seen
+    for (const o of this.lights) o.visible = dark;
   }
 
   private async fetch(p: Patch) {

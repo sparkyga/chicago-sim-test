@@ -62,16 +62,16 @@ export function blockMaterial() {
     vHead: 'attribute vec4 pcol;\nattribute vec2 fst;\nvarying vec3 vCol;\nflat varying vec3 vSt;',
     vBegin: 'vCol = pcol.rgb;\nvSt = vec3(fst, pcol.a * 3.14159 * 255.0 / 256.0);',
     fHead: 'varying vec3 vCol;\nflat varying vec3 vSt;',
-    color: `vec3 c = pow(vCol, vec3(2.2));
+    color: `vec3 c = vCol; // taken as it is, like the colours of all other houses
       float st = vSt.x, sd = vSt.y, gap = 0.0;
       bool row = st > 63.5;
       if (row) {
         st -= 64.0;
         float a = dot(w, vec2(cos(vSt.z), -sin(vSt.z))) / 7.62 + sd * 0.37, e = fwidth(a), k = floor(a), h = h21(vec2(k, sd)), h2 = h21(vec2(k + 31.0, sd));
-        vec3 other = h < 0.40 ? c : h < 0.56 ? c * vec3(1.35, 1.32, 1.25) : h < 0.70 ? c * 0.68 : h < 0.84 ? vec3(0.50, 0.46, 0.38) : n.y > 0.5 ? vec3(0.16, 0.155, 0.155) : vec3(0.31, 0.14, 0.09);
-        c = mix(other, c * 1.02, smoothstep(0.5, 1.6, e));
+        vec3 other = h < 0.40 ? c : h < 0.56 ? min(c * 1.14, vec3(0.93, 0.91, 0.86)) : h < 0.70 ? c * 0.84 : h < 0.84 ? vec3(0.76, 0.73, 0.67) : n.y > 0.5 ? vec3(0.47, 0.46, 0.45) : vec3(0.62, 0.36, 0.28);
+        c = mix(other, c, smoothstep(0.5, 1.6, e));
         if (abs(dot(n.xz, vec2(cos(vSt.z), -sin(vSt.z)))) < 0.5) gap = band(fract(a), -0.5, 0.13, e) + band(fract(a), 0.985, 1.5, e); // not on the end walls
-        c *= 1.0 - 0.55 * min(gap, 1.0);
+        c *= 1.0 - 0.42 * min(gap, 1.0);
       }
       if (n.y < 0.5) {
         bool glass = st > 11.5 && st < 12.5;
@@ -82,7 +82,7 @@ export function blockMaterial() {
         float fr = 0.12 + 0.6 * pow(1.0 - max(dot(n, V), 0.0), 3.0);
         vec3 gl = mix(vec3(0.07, 0.085, 0.10), skyAt(reflect(-V, n)), glass ? 0.55 : fr);
         c = mix(c, gl, mix(b, 0.29, k) * on * 0.9);
-        float sc = exp2(ceil(log2(max(px, 0.02) * 1.4))), lit = step(1.0 - uLitP, h21(id + sd)), lit2 = step(1.0 - uLitP * 0.42, h21(floor(vec2(u, v) / max(sc, 1.0)) + sd * 1.7));
+        float sc = exp2(ceil(log2(max(px, 0.02) * 1.4))), lit = step(1.0 - uLitP, h21(id + sd)), lit2 = step(1.0 - uLitP * 0.42, h21(floor(vec2(u, v) / max(sc, 1.0)) + sd * 1.7)) * smoothstep(0.60, 0.15, length(fract(vec2(u, v) / max(sc, 1.0)) - 0.5)) * 1.7;
         glow = vec3(1.0, 0.74, 0.44) * uNight * on * mix(b * lit, mix(0.16 * uLitP, 0.62 * lit2, 0.8), k) * 0.8;
         glow += c * LAMP * uNight * 0.22; // light of the street on the walls
       } else c *= 0.92 + 0.13 * vnoise(w * 0.12);
@@ -104,19 +104,38 @@ export function spanMaterial() {
   }, { side: THREE.DoubleSide });
 }
 
-/** The street lamps of the whole city as points of light. Close by, where the real ones stand, they are not drawn. */
-export function lampPoints() {
-  return new THREE.ShaderMaterial({
-    name: 'beyond-lamps', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    uniforms: { uNight: U.uNight, uFog: U.uFog, uScale: { value: 800 }, uFrom: { value: 560 } },
-    vertexShader: `uniform float uNight, uScale, uFrom; uniform vec2 uFog; varying float vA;
-      void main() {
-        vec4 w = modelMatrix * vec4(position, 1.0), p = viewMatrix * w;
-        float r = length(p.xyz), f = 1.0 - exp(-pow(max(r - uFog.x, 0.0) * uFog.y, 1.2)) * (1.0 - smoothstep(9000.0, 16000.0, r)), px = uScale * 1.35 / r; // 1.35 m of glow, in pixels
-        vA = uNight * (1.0 - f) * smoothstep(uFrom, uFrom + 260.0, r) * min(1.0, px * px / 3.2 + 0.10);
-        gl_Position = projectionMatrix * p;
-        gl_PointSize = vA < 0.004 ? 0.0 : clamp(px, 1.8, 7.0);
-      }`,
-    fragmentShader: 'varying float vA; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(vec3(1.0, 0.70, 0.40) * vA * smoothstep(1.0, 0.25, d), 1.0); }',
-  });
+/** What lights far away share: how big a point is, and how much of it haze and distance leave. Lamps close together at the horizon must not add up to white. */
+const LIGHT = /* glsl */ `
+uniform float uNight, uScale, uFrom, uTime; uniform vec2 uFog; varying vec3 vC;
+void light(vec3 at, vec3 c, float size) {
+  vec4 p = viewMatrix * vec4(at, 1.0);
+  float r = length(p.xyz), f = 1.0 - exp(-pow(max(r - uFog.x, 0.0) * uFog.y, 1.2)) * (1.0 - smoothstep(9000.0, 16000.0, r)), px = uScale * size / r, least = 1.7 * pow(max(uScale / 370.0, 0.6), 0.8);
+  vC = c * uNight * (1.0 - f) * smoothstep(uFrom, uFrom + 300.0, r) * 0.95 / (1.0 + r / 1700.0);
+  gl_Position = projectionMatrix * p;
+  vec4 q = projectionMatrix * vec4(p.xyz * (1.0 - 16.0 / max(r, 40.0)), 1.0); // it shines through the crown next to it, but not through houses farther in front
+  gl_Position.z = q.z / q.w * gl_Position.w;
+  gl_PointSize = uNight < 0.02 || r < uFrom ? 0.0 : clamp(px, least, 9.0);
 }
+`;
+const DOT = 'varying vec3 vC; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(vC * smoothstep(1.0, 0.3, d), 1.0); }';
+const points = (name: string, vertexShader: string) => new THREE.ShaderMaterial({
+  name, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: LIGHT + vertexShader, fragmentShader: DOT,
+  uniforms: { uNight: U.uNight, uFog: U.uFog, uTime: U.uTime, uScale: { value: 370 }, uFrom: { value: 480 } },
+});
+
+/** The street lamps of the whole city as points of light, and red lamps on tall roofs. Close by, where the real ones stand, they are not drawn. */
+export const lampPoints = () => points('beyond-lamps', `attribute float kind;
+  void main() {
+    vec4 w = modelMatrix * vec4(position, 1.0);
+    float h = fract(sin(dot(w.xz, vec2(12.9898, 78.233))) * 43758.5);
+    light(w.xyz, kind > 0.5 ? vec3(1.0, 0.06, 0.03) * (h < 0.5 ? 1.3 : 0.25 + 1.6 * pow(max(0.0, sin(uTime * 2.1 + h * 40.0)), 3.0)) : h < 0.72 ? vec3(1.0, 0.62, 0.30) : vec3(1.0, 0.84, 0.62), kind > 0.5 ? 2.6 : 1.5);
+  }`);
+
+/** Cars on the expressways and main streets at night: white where they come towards the eye, red where they go away. They move along their stretch of road by themselves. */
+export const carPoints = () => points('beyond-cars', `attribute vec2 way; attribute vec3 run;
+  void main() {
+    float s = mod(run.z + uTime * run.y, run.x);
+    vec4 w = modelMatrix * vec4(position + vec3(way.x * s, 0.0, way.y * s), 1.0);
+    float to = dot(way, normalize(cameraPosition.xz - w.xz));
+    light(w.xyz, to > 0.0 ? vec3(1.0, 0.93, 0.78) * (0.35 + 0.75 * to) : vec3(1.0, 0.09, 0.05) * (0.25 - 0.55 * to), 1.3);
+  }`);

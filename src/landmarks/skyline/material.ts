@@ -55,7 +55,8 @@ void tower(inout vec3 c, inout vec3 glow, int k, float sd, vec4 F, vec3 n, vec3 
   // Lit windows. Finer than the pixels they turn into fewer, brighter points with the same light in all.
   float sc = max(1.0, exp2(ceil(log2(max(px, 0.02) * 1.3)))), kf = smoothstep(0.35, 0.9, px), share = uLitP * (0.6 + 0.8 * fract(sd * 13.7));
   vec2 id = floor(vec2(u, v)), far = floor(vec2(u, v) / sc) + sc * 3.0;
-  float lit = mix(step(1.0 - share, h21(id + sd * 71.0)) * gu * gv, step(1.0 - share * P.y * up * 1.15, h21(far + sd * 71.0)), kf) * on * (1.0 - belt), hue = h21((kf > 0.5 ? far : id) + 3.7);
+  float spot = smoothstep(0.62, 0.12, length(fract(vec2(u, v) / sc) - 0.5)) * 1.75; // a point of light, not a lit tile
+  float lit = mix(step(1.0 - share, h21(id + sd * 71.0)) * gu * gv, step(1.0 - share * P.y * up * 1.15, h21(far + sd * 71.0)) * spot, kf) * on * (1.0 - belt), hue = h21((kf > 0.5 ? far : id) + 3.7);
   vec3 lamp = hue < 0.55 ? vec3(1.0, 0.74, 0.44) : hue < 0.82 ? vec3(1.0, 0.85, 0.62) : vec3(0.80, 0.88, 1.0) * 0.9;
   glow += lamp * uNight * lit * Q.z * (0.55 + 0.6 * h21(id + 9.1));
   glow += c * LAMP * uNight * 0.30 * exp(-max(F.y, 0.0) / 13.0); // street light on the lowest storeys
