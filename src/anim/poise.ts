@@ -35,7 +35,7 @@ export function bearing(act: FowlAct, t: number, k: FowlBones, side: number, gra
       return { dip: 1, lean: lean * (n < 0 ? 0.72 : 1), pitch: -0.95 - 0.1 * w, mouth: n < 0 ? 0.62 : 0.30 * (1 - w), hx: pecking(k, lean, -1) * (n < 0 ? 0.9 : 0.97 - 0.1 * Math.abs(z)), hz: z, yaw: -z * 0.8, jaw: 0.25 * w, tail: 0.18 };
     }
     case 'preen': {
-      const e = Math.floor(t / 2.3), [x, y, z, p, yw, lean] = FEATHERS[(e * 7 + (side > 0 ? 1 : 0)) % 4], s = e % 5 === 3 ? -side : side, nib = Math.sin(t * 23) * sat(Math.sin(t * 2.7) * 3 + 1.4), draw = ((t / 2.3) % 1) * 0.10;
+      const e = 40 + Math.floor(t / 2.3), [x, y, z, p, yw, lean] = FEATHERS[(e * 7 + (side > 0 ? 1 : 0)) % 4], s = e % 5 === 3 ? -side : side, nib = Math.sin(t * 23) * sat(Math.sin(t * 2.7) * 3 + 1.4), draw = ((t / 2.3) % 1) * 0.10;
       const far = grazes && !tall && k.long > 0.2 ? 1.45 : 1; return { hx: x * far - draw * 0.5, hy: y * (far > 1 ? 1.35 : 1) + draw + 0.018 * nib, hz: z * s, pitch: p + 0.05 * nib, yaw: -yw * s, lean, tilt: 0.25 * s, jaw: 0.06 + 0.06 * nib, wing: (e * 7) % 4 === 1 ? 0.12 : 0, roll: 0.05 * s };
     }
     case 'sleep': return { ...(k.long > 0.2 && !tall ? { hx: -0.72, hy: -0.70 } : { hx: -0.34, hy: -0.46 }), hz: 0.12 * side, pitch: -0.28, yaw: -2.75 * side, sit: tall || afloat ? 0 : 0.95, one: tall ? 1 : 0, lean: 0.012 * Math.sin(t * 1.7) };

@@ -98,11 +98,11 @@ export class Troupe {
   readonly table: THREE.DataTexture;
 
   /** Bones of everyone in sight, a row each. */
-  private bones: THREE.DataTexture; private data: Float32Array; private wide: number; private n = 0;
+  private bones: THREE.DataTexture; private data: Float32Array; private n = 0;
 
   constructor(name: 'fowl' | 'beast', looks: Look[], near: number, max: number) {
     const s = new Skins(looks), J = looks[0].near[0].joints.length, tail = name === 'fowl' ? looks[0].near[0].id.tail : -1;
-    this.wide = J * 12; this.data = new Float32Array(this.wide * (near + max));
+    this.data = new Float32Array(J * 12 * (near + max));
     this.bones = new THREE.DataTexture(this.data, J * 3, near + max, THREE.RGBAFormat, THREE.FloatType);
     this.bones.minFilter = this.bones.magFilter = THREE.NearestFilter; this.bones.generateMipmaps = false; this.bones.needsUpdate = true;
     const mat = material(name, s.tex, this.bones, tail);
@@ -118,7 +118,7 @@ export class Troupe {
     const s = fine && this.near.n < this.near.max ? this.near : this.far; if (s.n >= s.max) return;
     P.write(this.data, this.n * P.joints.length, P.joints.length, 0, 0, 0); s.put(p, this.n++, size);
   }
-  end() { this.near.end(); this.far.end(); if (this.n) { this.bones.clearUpdateRanges(); this.bones.addUpdateRange(0, this.n * this.wide); this.bones.needsUpdate = true; } }
+  end() { this.near.end(); this.far.end(); if (this.n) this.bones.needsUpdate = true; }
 }
 
 /** Soft shadows on the ground. The shadow map is far too coarse for something the size of a pigeon, and leaves out the last

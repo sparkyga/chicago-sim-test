@@ -48,6 +48,7 @@ export class Bird {
   /** Metres per second over the ground. */ pace = 0;
   /** Seconds it goes on calling, bill open. */ cry = 0;
   /** About to jump off. */ ready = false;
+  /** Way swum since the last ripple. */ trail = 0;
   readonly lie = lie();
   private t = Math.random() * 50; private due = 0; private mind: number | null = null;
   private up: { climb: number; bank: number; effort: number; brake: number; slope: number } | null = null;

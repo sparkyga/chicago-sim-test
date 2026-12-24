@@ -237,6 +237,8 @@ export class Fauna implements Draw {
     const p = b.p;
     if (this.due(d, fine, b.air > 0)) b.pose(fine && d < 14 * this.zoom ? this.foothold : null);
     this.fowl.put(p, b.body.P, fine, grow);
+    // Whoever swims leaves a wedge of ripples behind.
+    if (b.afloat && b.pace > 0.12 && d < 34 * this.zoom && (b.trail += b.pace * this.scene.dt) > 0.10 + k.long * 0.5) { b.trail = 0; const s = Math.sin(b.yaw), c = Math.cos(b.yaw), o = k.long * b.size, y = b.y + b.low + 0.012; for (const q of [-1, 1]) this.g.fx.foam.add(b.x + s * o * 0.5 + c * q * k.wide * 1.1, y, b.z + c * o * 0.5 - s * q * k.wide * 1.1, 0.05 + o * 0.16, 1.5 + o * 2, 0.10 + 0.22 * b.pace, 0.16 + 0.16 * Math.min(1, b.pace)); }
     if (ground < -90 || d > 70) return;
     const high = b.y + b.low - ground, open = p[OPEN], w = SPAN[kind]! * b.size;
     if (high < 0.4) { this.land.foot(b, ground); this.shades.put(b.x, ground, b.z, b.yaw, b.lie, k.long * b.size, k.wide * b.size * (1 - open) + w * 0.7 * open, k.tall * b.size + high, sun, grow); return; }
