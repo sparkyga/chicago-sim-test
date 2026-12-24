@@ -12,7 +12,7 @@ import { bentDepth, lambert, U, type Bending } from './materials';
 export const MODES = ['stand', 'walk', 'sit', 'cheer', 'wave', 'clap', 'point', 'shout', 'work', 'carry', 'phone', 'pitch', 'bat', 'lean', 'dance', 'crouch', 'toss'] as const;
 export type Mode = (typeof MODES)[number];
 /** Things a person may wear or carry. */
-export const WEAR = { cap: 1, longHair: 2, backpack: 4, coat: 8, beanie: 16, apron: 32, tray: 64, bag: 128, skirt: 256, vest: 512 } as const;
+export const WEAR = { cap: 1, longHair: 2, backpack: 4, coat: 8, beanie: 16, apron: 32, tray: 64, bag: 128, skirt: 256, vest: 512, shorts: 1024, barefoot: 2048 } as const;
 
 export interface Folk { skin: number; hair: number; top: number; low: number; /** Colour of the cap, apron, vest or bag. */ accent: number; wear: number }
 export interface Person {
@@ -281,7 +281,7 @@ function parts() {
     vNormal: 'person();\nvec3 objectNormal = nv;',
     vBegin: `transformed = pv;
       int k = int(pcol.a * 255.0 + 0.5), on = int(doing.z + 0.5);
-      vCol = k == ${CODE.SKIN} ? cSkin : k == ${CODE.TOP} ? cTop : k == ${CODE.LOW} ? cLow : k == ${CODE.HAIR} ? cHair : k == ${CODE.ACC} ? cAcc : k == ${CODE.FORE} ? ((on & ${WEAR.coat}) != 0 ? cTop : cSkin) : k == ${CODE.SHIN} ? ((on & ${WEAR.skirt}) != 0 ? cSkin : cLow) : pow(pcol.rgb, vec3(2.2));`,
+      vCol = k == ${CODE.SKIN} ? cSkin : k == ${CODE.TOP} ? cTop : k == ${CODE.LOW} ? cLow : k == ${CODE.HAIR} ? cHair : k == ${CODE.ACC} ? cAcc : k == ${CODE.FORE} ? ((on & ${WEAR.coat}) != 0 ? cTop : cSkin) : k == ${CODE.SHIN} ? ((on & ${WEAR.skirt | WEAR.shorts}) != 0 ? cSkin : cLow) : k == ${CODE.SHOE} && (on & ${WEAR.barefoot}) != 0 ? cSkin : pow(pcol.rgb, vec3(2.2));`,
     fHead: 'varying vec3 vCol;',
     color: 'diffuseColor.rgb = weathered(vCol, n, w, 0.25);',
   });

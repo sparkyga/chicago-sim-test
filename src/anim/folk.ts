@@ -6,8 +6,9 @@ import { around, BIND, type Field, HIPS, J, melt, onto, put, Skin, soft, SPREAD,
 /** The body of everybody but the player: the same skeleton and the same shapes with fewer corners, in plain cloth. Colours are numbers that stand for skin, top,
  *  trousers, hair and one more; what only some of them wear carries the number of its place in WEAR and is folded away on the others. */
 
-/** What a colour code stands for. The forearm is skin or, under a coat, sleeve; the shin is trouser leg or, with a skirt or shorts, skin. */
-export const CODE = { SKIN: 200, TOP: 201, LOW: 202, HAIR: 203, ACC: 204, FORE: 205, SHIN: 206 } as const;
+/** What a colour code stands for. The forearm is skin or, under a coat, sleeve; the shin is trouser leg or, with a skirt or shorts, skin. Shoes keep their own
+ *  colour unless somebody goes barefoot. */
+export const CODE = { SKIN: 200, TOP: 201, LOW: 202, HAIR: 203, ACC: 204, FORE: 205, SHIN: 206, SHOE: 207 } as const;
 const W = 0xffffff, SHOE = 0x2a2a2c, { sin, cos, PI, min, max, hypot } = Math, TAU = PI * 2;
 const { SKIN, TOP, LOW, HAIR, ACC, FORE, SHIN } = CODE;
 /** Places in WEAR, counted from 1. */
@@ -24,13 +25,16 @@ export function closeUp() {
   // Trousers down to above the knee, and on from there as a piece of their own, which may be bare.
   trousers(S, W, 0.857, 0, 0, LOW, true);
   shins(S);
-  shoes(S, SHOE, 0x1d1d1f, 0, false, 0, true);
+  shoed(S, () => shoes(S, SHOE, 0x1d1d1f, 0, false, 0, true));
   hands(S);
   S.piece('torso', W, SKIN, () => { S.bands([[0.585, 0.044, 0.012], [0.52, 0.046, 0.006], [0.47, 0.056, 0]].map(([y, r, x]) => S.ring(around(6, [x, HIPS + y, 0], [1, 0, 0], [0, 0, 1], r, r), ([, Y]) => (Y - HIPS < 0.5 ? [J.neck, 0.2] : Y - HIPS < 0.55 ? [J.neck, 1] : [J.head, 0.8])))); });
   face(S);
   options(S, made.trunk, T, true);
   return S.geometry();
 }
+
+/** Marks what is drawn in between as shoes. */
+function shoed(S: Skin, f: () => void) { const a = S.n; f(); for (let i = a; i < S.n; i++) S.col[i * 4 + 3] = CODE.SHOE; }
 
 /** The lower half of the trouser leg is drawn again in its own colour code, a hair outside. */
 function shins(S: Skin) {
@@ -125,7 +129,7 @@ export function distant() {
     S.piece('torso', W, SKIN, () => { const R = S.bands([A(0.48, 0.031, [ha, 0.4]), A(0.63, 0.029, [J[`fingers${X}`], 1])]); S.lid(R[1], arm(k, 0.65), [ha, 1]); });
     S.piece('torso', W, LOW, () => { S.bands([L(0, 0.084, [th, 0.35]), L(0.28, 0.074, [th, 1])]); });
     S.piece('torso', W, SHIN, () => { S.bands([L(0.28, 0.074, [th, 1]), L(0.43, 0.062, [sh, 0.5]), L(0.86, 0.055, [sh, 1])]); });
-    const D = new Shape(); D.box(0.05, -0.035, 0, 0.27, 0.08, 0.105, SHOE, 0, 'b'); S.flip = false; S.shape(D, 'footR', stiff(ft), ft);
+    const D = new Shape(); D.box(0.05, -0.035, 0, 0.27, 0.08, 0.105, SHOE, 0, 'b'); S.flip = false; shoed(S, () => S.shape(D, 'footR', stiff(ft), ft));
   }
   const at = J.head, w = stiff(at), D = new Shape();
   D.ball(0.004, 0.08, 0, 0.112, 0.14, 0.1, 6, W, SKIN); D.ball(-0.016, 0.112, 0, 0.12, 0.15, 0.113, 6, W, HAIR, 0.22, 1); D.box(-0.06, 0.08, 0, 0.1, 0.13, 0.19, W, HAIR, 'tbf');
