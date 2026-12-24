@@ -4,6 +4,7 @@ import { floods } from './floods';
 import { box, glow, label, lamplight, railing, SERIF, write, type Kit, type Place } from './kit';
 import { bar, pitched, type XZ } from './roofs';
 import { skin } from './stages';
+import { potted } from './trees';
 
 const G = M.GLOSS, B = M.BRICK, CUT = M.CONCRETE, IRON = 0x24282a;
 
@@ -42,7 +43,7 @@ export function zanies(k: Kit) {
   // Its sign hangs out on an arm, black with yellow letters.
   E.beam([0.1, 5.1, 3.2], [2.5, 5.1, 3.2], 0.07, IRON); E.box(1.45, 4.55, 3.2, 1.9, 0.95, 0.1, 0x1a1a1c); for (const s of [1, -1]) q.board(1.86, 0.91, (c, W, h) => { box(c, 0, 0, W, h, '#1a1a1c'); ['UP', 'DOWN', 'TOBACCO SHOP'].forEach((t, i) => { c.save(); c.textAlign = 'left'; write(c, t, W * (i === 2 ? 0.5 : i ? 0.24 : 0.14), h * (0.22 + i * 0.28), W * (i === 2 ? 0.86 : i ? 0.4 : 0.2), h * 0.22, '#e8b63c', { lit: true }); c.restore(); }); }, 1.45, 4.55, 3.2 + s * 0.065, { a: -s * Q, key: 'updown', px: 110 });
   // Concrete tubs with mums on the sidewalk, a small spruce between them.
-  const tub = (o: Place, x: number, z: number, w: number, l: number, f: number[]) => { o.box(x, 0.28, z, w, 0.62, l, 0xbfb298, CUT, 'b'); o.draw.box(x, 0.6, z, w + 0.08, 0.07, l + 0.08, 0xd2c6ad); const n = Math.round(l / 0.24), m = Math.round(w / 0.3); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) o.draw.ball(x - w / 2 + (w * (j + 0.5)) / m, 0.74 + ((i * 3 + j) % 3) * 0.04, z - l / 2 + (l * (i + 0.5)) / n, 0.19, 0.17, 0.19, 6, f[(i + j * 2) % f.length], M.FOLIAGE); };
+  const tub = (o: Place, x: number, z: number, w: number, l: number, f: number[]) => { o.box(x, 0.28, z, w, 0.62, l, 0xbfb298, CUT, 'b'); o.draw.box(x, 0.6, z, w + 0.08, 0.07, l + 0.08, 0xd2c6ad); const n = Math.round(l / 0.24), m = Math.round(w / 0.3), c = potted(f); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) o.draw.ball(x - w / 2 + (w * (j + 0.5)) / m, 0.74 + ((i * 3 + j) % 3) * 0.04, z - l / 2 + (l * (i + 0.5)) / n, 0.19, 0.17, 0.19, 6, c[(i + j * 2) % c.length], M.FOLIAGE); };
   p.frame(); tub(p, 2.0, 1.9, 0.75, 1.5, [0x5a7f3c, 0x9c2f4a, 0x6a8f46]); tub(p, 2.0, -0.2, 0.75, 0.8, [0x4c7a3a, 0x5a7f3c]); D.cyl(2.0, -0.2, 0.65, 1.9, 0.3, 0.03, 9, 0x3a6636, M.FOLIAGE); q.frame(); tub(q, 2.6, 1.6, 0.9, 2.2, [0xa03a5a, 0x5a7f3c, 0xb84a6a]); tub(q, 2.6, -2.0, 0.9, 1.6, [0xa03a5a, 0x6a8f46]);
 }
 
