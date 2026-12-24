@@ -229,6 +229,8 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
   function mat(l: Lot, u: number, v: number, wall: number, out: number, D: (t: number) => [number, number], edge: (t: number) => number, inner: number) {
     S.fine = false;
     const n = Math.max(1, Math.round((v - u) / 1.0)), m = Math.max(1, Math.round((out - wall) / 1.0)), code = K.PLANT + P.IVY * 4 + 3, tone = own(l);
+    // Where the bed would reach over a curb that the outline of the lot does not know, there is none.
+    for (let i = 0; i <= n; i++) { const w = u + ((v - u) * i) / n, hi = Math.min(D(w)[1], edge(w)) - inner; if (KERB.has(at(...spot(l, hi, w)))) return; }
     const o = S.open(...spot(l, 1, (u + v) / 2));
     for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const t = u + ((v - u) * i) / n, lo = D(t)[0], hi = Math.min(D(t)[1], edge(t)) - inner, d = lo + ((hi - lo) * j) / m, [x, z] = spot(l, d, t), rim = i === 0 || i === n || j === m; S.put(x, L.y(x, z) + (rim ? -0.02 : 0.13 + 0.05 * hash(i + 31, j + l.seed)), z, [0, 1, 0], 0x688c48, code, tone, rim ? 0.6 : 1, 0, rim ? 0 : 0.13); }
     for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const q = o + i * (m + 1) + j, r = q + m + 1; S.tri(q, r + 1, q + 1, q, r, r + 1); }
@@ -377,7 +379,7 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
         const show = kind === 1, step = show ? 2.3 : 1.7;
         grid(step, step, (x, z, k) => {
           const X = x + (hash(Math.round(x0 + x) * 3, Math.round(z0 + z)) - 0.5) * step * 0.7, Z = z + (hash(Math.round(z0 + z) * 5, Math.round(x0 + x)) - 0.5) * step * 0.7;
-          if (!bloomy(x0 + X, z0 + Z, kind) || !mine(X, Z) || !inside(X, Z, 0.45) || trunk(X, Z, 0.9)) return;
+          if (!bloomy(x0 + X, z0 + Z, kind) || !mine(X, Z) || !inside(X, Z, 0.45) || trunk(X, Z, 0.9) || curbed(X, Z, 0.8)) return;
           beds.push(X, Z, 0, step * 0.55, step * 0.55); if (k > (show ? 0.62 : 0.55)) return;
           const kin = hash(Math.floor((x0 + X) / 7), Math.floor((z0 + Z) / 7) + id); S.at(X, Z, k * 6); S.fine = false;
           if (kin < 0.26) hydra(0, 0, 0.55, 0.85 + 0.3 * k, k); else if (kin < 0.46) roses(0, 0, 0.48, 0.8, k);
@@ -387,10 +389,10 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
     }
     for (const L of G.hedges) for (let i = 0; i + 1 < L.length; i++) { // cut at the border of the chunk
       const [ax, az] = L[i], [bx, bz] = L[i + 1], l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / 3)); S.fine = false;
-      for (let k = 0; k < n; k++) { const e = (t: number): [number, number] => [ax + ((bx - ax) * t) / n, az + ((bz - az) * t) / n], A = e(k), B = e(k + 1), x = (A[0] + B[0]) / 2, z = (A[1] + B[1]) / 2; if (mine(x, z) && !trunk(x, z, 1.2)) { S.hedge([A, B], 0.8, 0.95, P.BOX, hash(i, k)); solid(A, B, 0.9); } }
+      for (let k = 0; k < n; k++) { const e = (t: number): [number, number] => [ax + ((bx - ax) * t) / n, az + ((bz - az) * t) / n], A = e(k), B = e(k + 1), x = (A[0] + B[0]) / 2, z = (A[1] + B[1]) / 2; if (mine(x, z) && !trunk(x, z, 1.2) && !KERB.has(at(x, z))) { S.hedge([A, B], 0.8, 0.95, P.BOX, hash(i, k)); solid(A, B, 0.9); } }
     }
     for (const [k, x, z] of G.things) {
-      if (shut(x, z) || trunk(x, z, 0.9)) continue;
+      if (shut(x, z) || trunk(x, z, 0.9) || curbed(x, z, 0.8)) continue; // the map has it where the pavement is wider in truth
       const own = hash(Math.round(x0 + x), Math.round(z0 + z)); S.at(x, z, own * 3.14); S.fine = false;
       if (k === 0) { S.box(0, 0.72, 0, 0.76, 0.05, 1.8, 0x9a7754, K.PAINT, ''); for (const q of [-0.68, 0.68]) S.box(q, 0.42, 0, 0.26, 0.05, 1.8, 0x9a7754, K.PAINT, ''); for (const q of [-0.6, 0.6]) { S.bar([-0.66, 0, q], [0.24, 0.72, q], 0.07, 0x8a6a48); S.bar([0.66, 0, q], [-0.24, 0.72, q], 0.07, 0x8a6a48); S.bar([-0.74, 0.38, q], [0.74, 0.38, q], 0.06, 0x8a6a48); } posts.push(x, z, 0.75, L.y(x, z) - 0.1, L.y(x, z) + 0.76); }
       else if (k === 1) { S.box(0, 0, 0, 0.9, 0.55, 0.9, 0xb0a998, K.WALL, 'b'); S.bush(0, 0, 0.42, 0.7, P.POT, own, 0.5); S.sow(0, 0, Q.POTTED, 0.62, 45, own, 0.5); posts.push(x, z, 0.55, L.y(x, z) - 0.1, L.y(x, z) + 0.6); }
@@ -398,6 +400,8 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
     }
   }
 
+  /** Is a street or an alley within this distance? The map draws some gardens over the curb. */
+  function curbed(x: number, z: number, r: number) { for (let q = 0; q < 8; q++) if (KERB.has(at(x + r * Math.cos(q * 0.785), z + r * Math.sin(q * 0.785)))) return true; return KERB.has(at(x, z)); }
   /** Around street trees: soil and a low fence where the walk is paved, sometimes flowers or stones on the strip along the curb. */
   function pits() {
     for (let i = 0; i < trees.n; i++) {
