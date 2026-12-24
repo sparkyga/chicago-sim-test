@@ -1,6 +1,5 @@
 # Builder "benches": Nine benches
 
-**Owner's wish, in our words:** more fun things to do, spread across the map, like the treasure hunt but easier.
 
 Nine of the city's 281 benches have a brass plate. Sit down, read it, stay, and after five seconds something comes by that was made for this bench. One sits down and is given a present: that is the whole rule. Start after `.v2/briefs/w3-kit.md` (it makes every bench a seat and has `Cues`, `talk`, `sitting(g)`), the new bodies, `animals` and `street`.
 Read `.v2/README.md`, `docs/building.md`, `.v2/briefs/w3-kit.md`, `src/landmarks/halls/sit.ts`, `src/render/people.ts`, the geese in `src/landmarks/animals/`, `src/landmarks/street/life.ts` (how to keep the real traffic away for a while).

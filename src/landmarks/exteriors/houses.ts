@@ -1,0 +1,75 @@
+import { M } from '../../game/art';
+import { Shape } from '../../world/build/shape';
+import { arch, pane } from './facades';
+import { box, lamplight, type Kit, type Place } from './kit';
+import { flat, type XZ } from './roofs';
+import { cut } from './statues';
+
+// Houses and halls drawn from their measured outlines. Outlines are in world coordinates and run so that `Kit.wall` faces out of every edge.
+const G = M.GLOSS, CUT = M.CONCRETE, B = M.BRICK, DARK = 0x1c1f22, GLASS = 0x2b343b;
+
+/** Every wall of an outline in turn, as a place facing out of it: `f` gets the place, its length and its number. */
+export function edges(k: Kit, ring: XZ[], y: number, f: (p: Place, l: number, i: number) => void) { ring.forEach((a, i) => { const b = ring[(i + 1) % ring.length]; f(k.wall(a[0], a[1], b[0], b[1], y), Math.hypot(b[0] - a[0], b[1] - a[1]), i); }); }
+/** A place at the middle of an outline, turned like the world, and the outline in its frame. */
+function on(k: Kit, ring: XZ[], y: number): [Place, XZ[]] { const x = ring.reduce((s, q) => s + q[0], 0) / ring.length, z = ring.reduce((s, q) => s + q[1], 0) / ring.length; return [k.at(x, z, 0, y), ring.map(([a, b]): XZ => [a - x, b - z])]; }
+/** Closed block on an outline, with its roof. `foot` is how far the walls go into the ground. */
+export function mass(k: Kit, ring: XZ[], y: number, y0: number, y1: number, roof: number, code = 0) { const [p, R] = on(k, ring, y); flat(p.draw, R, y1, roof, code); p.block(R, y0, y1); }
+export const spread = (l: number, step: number, edge = 0) => { const n = Math.max(0, Math.round((l - edge) / step)); return Array.from({ length: n }, (_, i) => -(l - edge) / 2 + ((l - edge) * (i + 0.5)) / n); };
+
+/** A paved walk along a line of world points, laid over the ground. */
+export function walk(k: Kit, pts: XZ[], w = 1.7, color = 0xd3ccbf) {
+  const q = k.at(pts[0][0], pts[0][1], 0, k.y);
+  for (let i = 0; i + 1 < pts.length; i++) { const [a, b] = [pts[i], pts[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(l / 2.5), ux = ((b[0] - a[0]) / l) * w / 2, uz = ((b[1] - a[1]) / l) * w / 2; for (let j = 0; j < n; j++) { const e = (t: number, m: number) => { const x = a[0] + ((b[0] - a[0]) * t) / n - uz * m, z = a[1] + ((b[1] - a[1]) * t) / n + ux * m; return [x - pts[0][0], k.ground(x, z) - k.y + 0.11, z - pts[0][1]]; }; const c = [e(j, 1), e(j + 1, 1), e(j + 1, -1), e(j, -1)]; q.draw.quad(c[0], c[1], c[2], c[3], color, CUT); } }
+}
+
+// -------------------------------------------------------------- Brewster ----
+/** The Brewster: eight floors of rough brown granite, round turrets on the corners towards Pine Grove, and a black top floor set back from the edge. */
+export function brewster(k: Kit) {
+  const y = k.ground(697, -1436.5), st = 0x80706a, light = 0x8d7c75, trim = 0x98867d, F = 4.7, S = 3.72, TOP = F + 7 * S, H = 32.6, U = M.ROCK;
+  const R: XZ[] = [[688.88, -1485.46], [689.27, -1476.32], [690.63, -1476.31], [690.89, -1470.06], [689.22, -1470.07], [689.45, -1461.54], [690.66, -1460.46], [689.58, -1459.4], [689.71, -1455.9], [691.08, -1455.89], [691.2, -1452.08], [689.53, -1451.93], [689.65, -1447.97], [690.85, -1446.74], [689.48, -1445.53], [689.88, -1438.51], [706.9, -1439.0], [706.7, -1485.9]];
+  const win = (D: Shape, x: number, yy: number, z: number, w: number, h: number, on2: boolean) => { D.box(x + 0.005, yy + h / 2, z, 0.05, h + 0.1, w + 0.12, 0xcfc6ba, 0, 'ktb'); D.box(x + 0.02, yy + h / 2, z, 0.05, h, w, GLASS, on2 ? M.WINDOW : M.GLASS, 'ktb'); D.box(x + 0.05, yy + h * 0.5, z, 0.04, 0.09, w, 0x241f1d, 0, 'k'); D.box(x + 0.06, yy - 0.12, z, 0.16, 0.24, w + 0.3, light, CUT, 'k'); D.box(x + 0.05, yy + h + 0.17, z, 0.12, 0.34, w + 0.4, light, U, 'k'); };
+  const some = (a: number, b: number) => (a * 7 + b * 13) % 9 < 3;
+  edges(k, R, y, (p, l, i) => {
+    const D = p.draw; D.box(0, F / 2 - 0.3, 0, 0.1, F + 0.6, l + 0.04, light, U, 'kbt'); D.box(-0.02, (F + H) / 2, 0, 0.1, H - F, l + 0.04, st, U, 'kbt');
+    for (const [h, t, o] of [[F, 0.34, 0.2], [TOP - S + 0.1, 0.3, 0.16]]) D.box(o / 2, h, 0, o + 0.06, t, l + 0.1, trim, CUT, 'k');
+    if (l > 3) for (let e = -l / 2 + 0.3; e < l / 2; e += 0.62) D.box(0.12, TOP - S - 0.2, e, 0.2, 0.3, 0.3, light, 0, 'k');
+    // Carved frieze and the cornice.
+    D.box(0.06, TOP + 0.95, 0, 0.16, 1.5, l + 0.08, trim, CUT, 'k'); if (l > 3) for (const e of spread(l, 0.95)) { D.disc(0.16, TOP + 0.95, e, 0.33, 8, 0x8a7365); D.disc(0.18, TOP + 0.95, e, 0.14, 6, trim); }
+    D.box(0.24, H - 0.62, 0, 0.56, 0.24, l + 0.5, trim, CUT, 'k'); D.box(0.4, H - 0.34, 0, 0.9, 0.36, l + 0.9, light, CUT, 'k'); D.box(0.1, H - 0.05, 0, 0.3, 0.3, l + 0.1, 0x5d5049);
+    if (i === 16) return; // Pine Grove Avenue has its bays below
+    if (l > 1.4) for (let f = 1; f < 8; f++) for (const z of l > 2.6 ? spread(l, 2.05, 0.7) : [0]) win(D, 0.03, F + (f - 1) * S + 1.0, z, l > 2.6 ? 1.05 : 0.8, 2.05, some(f + i, Math.round(z)));
+  });
+  const [p, L] = on(k, R, y), D = p.draw; flat(D, L, H - 0.1, 0x6b6660); p.block(L, -1, H);
+  // Pine Grove Avenue: three shallow bays from the second floor to the seventh, windows in pairs between them.
+  const e = k.wall(706.9, -1439.0, 706.7, -1485.9, y), E = e.draw, bays = [11.6, 0, -11.6];
+  for (const z of bays) {
+    const w = 2.0, o = 1.15, a = 1.2, y0 = F + 0.1, y1 = TOP - 0.4, pts: XZ[] = [[0, z + w + a], [o, z + w], [o, z - w], [0, z - w - a]];
+    for (let i = 0; i < 3; i++) { const [q, r] = [pts[i], pts[i + 1]]; E.quad([q[0], y0, q[1]], [r[0], y0, r[1]], [r[0], y1, r[1]], [q[0], y1, q[1]], st, U); E.quad([0, y0 - 1.1, z], [0, y0 - 1.1, z], [r[0], y0, r[1]], [q[0], y0, q[1]], light, CUT); E.quad([0, y1 + 1.0, z], [0, y1 + 1.0, z], [q[0], y1, q[1]], [r[0], y1, r[1]], 0x9a6a52, M.SHINGLE); }
+    e.block([[0, z + w + a], [o, z + w], [o, z - w], [0, z - w - a]], y0, y1);
+    const an = Math.atan2(o, a) ? Math.PI / 2 - Math.atan2(a, o) : 0;
+    for (let f = 1; f < 8; f++) { const h = F + (f - 1) * S + 1.0; if (h + 2 > y1) continue; for (const s of [1, -1]) win(E, o, h, z + s * 0.95, 1.05, 2.05, some(f, Math.round(z) + s)); for (const s of [1, -1]) { e.frame(o / 2, 0, z + s * (w + a / 2), -s * an); win(E, 0.03, h, 0, 0.8, 2.05, some(f + 3, Math.round(z) - s)); e.frame(); } }
+  }
+  for (const z of [19.4, 17.1, 7.0, 4.7, -4.7, -7.0, -17.1, -19.4]) for (let f = 1; f < 8; f++) win(E, 0.03, F + (f - 1) * S + 1.0, z, 1.05, 2.05, some(f, Math.round(z)));
+  // Street floor: shops behind black awnings at the corner, windows along the rest and the old way in under an arch.
+  for (const z of [18.6, 14.4]) { E.box(0.08, 1.9, z, 0.08, 2.9, 2.9, DARK); E.box(0.12, 1.9, z, 0.04, 2.6, 2.6, GLASS, M.WINDOW, 'k'); e.thin.quad([0.06, 4.1, z + 1.6], [1.1, 3.05, z + 1.6], [1.1, 3.05, z - 1.6], [0.06, 4.1, z - 1.6], 0x17181a, M.FABRIC); e.thin.quad([1.1, 3.05, z + 1.6], [1.1, 2.75, z + 1.6], [1.1, 2.75, z - 1.6], [1.1, 3.05, z - 1.6], 0x17181a, M.FABRIC); }
+  for (const z of [9.6, 7.2, 4.8, -4.8, -7.2, -9.6, -12, -14.4, -16.8, -19.2]) win(E, 0.07, 1.35, z, 1.15, 2.2, z > 6);
+  arch(E, 0.05, 0.5, 2.5, 0, 1.35, 0.7, light, 2.9, U); pane(E, 0.1, 2.5, 0, 1.35, 2.8, 0x33231c); E.box(0.14, 1.2, 0, 0.06, 2.6, 2.3, 0x4a3126, M.BOARDS, 'k'); for (const s of [1, -1]) E.box(0.18, 1.45, s * 0.58, 0.04, 1.5, 0.8, GLASS, M.WINDOW, 'k');
+  // Round turrets on both corners.
+  for (const [x, z, n] of [[706.2, -1440.1, 0], [705.9, -1484.9, 1]] as [number, number, number][]) {
+    const q = k.at(x, z, 0, y), T = q.draw, r = 2.15, a0 = n ? Math.PI * 0.25 : -Math.PI * 0.25;
+    T.cyl(0, 0, F - 0.9, F + 0.15, 0.7, r + 0.05, 16, light, CUT, false); T.cyl(0, 0, F, H, r, r, 16, st, U, false); for (const [h, t, o] of [[F, 0.34, 0.12], [TOP - S + 0.1, 0.3, 0.1], [TOP + 0.95, 1.5, 0.1], [H - 0.6, 0.24, 0.4], [H - 0.3, 0.4, 0.62]]) T.cyl(0, 0, h - t / 2, h + t / 2, r + o, r + o, 16, trim, CUT); T.cyl(0, 0, H - 0.1, H + 0.7, r + 0.1, r - 0.5, 16, 0x5d5049);
+    q.post(0, 0, r, F - 0.5, H + 0.6);
+    for (let f = 1; f < 9; f++) for (const t of [-0.95, -0.32, 0.32, 0.95]) { const a = a0 + t; q.frame(Math.cos(a) * (r - 0.02), 0, -Math.sin(a) * (r - 0.02), a); if (f < 8) win(q.draw, 0.02, F + (f - 1) * S + 1.0, 0, 0.86, 2.05, some(f, Math.round(t * 4))); q.frame(); }
+  }
+  // The top floor under black metal, all windows.
+  const t: XZ[] = [[691.6, -1484.6], [692.4, -1440.4], [705.9, -1440.8], [705.6, -1484.6]];
+  edges(k, t, y, (q, w) => { q.draw.box(0, H + 1.45, 0, 0.1, 3.1, w, 0x2b2d2f, M.LOUVER, 'kb'); for (const z of spread(w, 2.6, 1)) { q.draw.box(0.08, H + 1.6, z, 0.06, 1.5, 2.0, GLASS, some(Math.round(w), Math.round(z)) ? M.WINDOW : M.GLASS, 'k'); q.draw.box(0.12, H + 1.6, z, 0.04, 1.5, 0.08, DARK, 0, 'k'); } q.draw.box(0.12, H + 3.08, 0, 0.4, 0.2, w + 0.4, 0x1f2123, 0); }); mass(k, t, y, H - 0.5, H + 3.05, 0x54514d);
+  for (const z of [-1452, -1466, -1476]) k.at(700, z, 0, y).draw.box(0, H + 3.7, 0, 1.3, 1.5, 0.8, 0x9a5b47, B, 'b');
+  // The way in on Diversey Parkway, between polished columns.
+  const v = k.wall(689.9, -1438.51, 704.4, -1438.95, y), V = v.draw, pol = 0x7a453c;
+  v.box(0.35, 2.55, 0, 0.7, 5.5, 7, light, U, 'kb'); V.box(0.45, 5.45, 0, 1, 0.36, 7.5, trim, CUT, 'k');
+  v.board(2.6, 3.5, (c, W, h) => { box(c, 0, 0, W, h, '#2b1d18'); c.fillStyle = '#4a3126'; c.fillRect(W * 0.08, h * 0.3, W * 0.4, h * 0.7); c.fillRect(W * 0.52, h * 0.3, W * 0.4, h * 0.7); for (const x of [0.13, 0.57]) lamplight(c, W * x, h * 0.36, W * 0.3, h * 0.38); lamplight(c, W * 0.08, h * 0.05, W * 0.84, h * 0.2); }, 0.715, 1.7, 0, { px: 90 });
+  for (const s of [1, -1]) { v.column(1.05, s * 1.85, 0.5, 3.5, 0.24, pol, G, 16); V.box(1.05, 0.2, s * 1.85, 0.7, 0.8, 0.7, light, U, 'b'); V.box(1.05, 3.62, s * 1.85, 0.66, 0.28, 0.66, trim, CUT); v.block([[0.7, s * 1.85 - 0.35], [1.4, s * 1.85 - 0.35], [1.4, s * 1.85 + 0.35], [0.7, s * 1.85 + 0.35]], -0.2, 0.6); V.box(0.76, 2.6, s * 2.9, 0.2, 0.5, 0.2, 0xffe2a6, M.LAMP); }
+  V.box(0.98, 4.05, 0, 0.9, 0.62, 5, trim, CUT); cut(v, 'THE BREWSTER', 4.6, 0.46, 1.445, 4.05, 0, '#b09c8f', '#33241f');
+  for (const z of [5.4, -5.4]) { V.box(0.1, 1.9, z, 0.08, 2.9, 2.7, DARK); V.box(0.14, 1.9, z, 0.04, 2.6, 2.4, GLASS, M.WINDOW, 'k'); v.thin.quad([0.06, 4.1, z + 1.45], [1.1, 3.05, z + 1.45], [1.1, 3.05, z - 1.45], [0.06, 4.1, z - 1.45], 0x17181a, M.FABRIC); }
+}

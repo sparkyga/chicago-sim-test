@@ -35,7 +35,7 @@ const { open, suite } = require('./lib.cjs');
 
   r = await run(() => { said(); tap('KeyE'); const a = sim.game.act; sim.advance(3.4); return { title: a?.title, keys: a?.keys.map((k) => k.name + ' ' + k.label).join(), x: T.rally.near.x, far: T.rally.far.x, back: Math.hypot(...T.frame.local(sim.stage.camera.position.x, sim.stage.camera.position.z)), up: sim.stage.camera.position.y - P.y }; });
   t.ok(r.title === 'Tennis' && /Serve/.test(r.keys) && r.x < -11.5 && r.far > 10 && r.back > 18 && r.up > 3.5, `both jog to their baselines (${r.x.toFixed(1)}, ${r.far.toFixed(1)}), the picture comes from ${r.back.toFixed(0)} m behind the net and ${r.up.toFixed(1)} m up`);
-  r = await run(() => { const x0 = P.x, z0 = P.z; hold(['KeyD'], 0.7); const d = [P.x - x0, P.z - z0], c = T.frame.court.dir(0, T.frame.end); hold(['ArrowLeft'], 0.7); return { side: d[0] * c[0] + d[1] * c[1], again: Math.hypot(P.x - x0, P.z - z0) }; });
+  r = await run(() => { const x0 = P.x, z0 = P.z; hold(['KeyD'], 0.7); const d = [P.x - x0, P.z - z0], c = T.frame.court.dir(0, T.frame.end); hold(['ArrowLeft'], 0.92); /* turning round costs a moment: feet have to brake first */ return { side: d[0] * c[0] + d[1] * c[1], again: Math.hypot(P.x - x0, P.z - z0) }; });
   t.ok(r.side > 2 && r.again < 1.2, `D runs right ${r.side.toFixed(1)} m, the left arrow back`);
 
   r = await run(() => { let best = 0, tries = 0; const notes = []; for (; tries < 6 && best < 12; tries++) { bot(3, (q) => q.phase === 'live'); bot(150, true); sim.advance(0.3); best = sim.store.data.best.tennis ?? 0; notes.push(sim.game.act.note); } return { best, tries, notes, rounds: sim.store.data.counts['rounds:tennis'], label: sim.game.act.keys[0].label }; });
@@ -102,7 +102,7 @@ const { open, suite } = require('./lib.cjs');
     const h = sim.game.locals.list.find((l) => l.id === 'irene'); await sim.teleport(h.x, h.z, 0); sim.advance(1.4); window.T = mine('courts:29').tennis; window.Y = mine('courts:29').court;
     const c = Y.mate.spot, [x, z] = c.world(1.1, c.side * (c.w + 0.3)); stand(x, z, 0); sim.advance(0.4); const label = sim.game.prompts.current?.label; const on = await begin('Points'); const r = T.rally, first = r.server; r.pts = [6, 5]; r.skill = { ...r.skill, err: 0.9 };
     bot(200, (q) => q.done, 'good'); sim.advance(1); const card = document.querySelector('.card, .result'), text = [...document.querySelectorAll('body *')].filter((e) => /^(You win|Not this time)/.test(e.textContent) && !e.children.length).map((e) => e.textContent)[0];
-    return { label, on, first, pts: r.pts, done: r.done, won: r.won, row: sim.store.data.counts['row:tennis'] ?? 0, best: sim.store.data.best['tennis-points'] ?? 0, text, keys: sim.game.act.keys.map((k) => k.label).join(), score: Y.signs.look[3].x > 0, card: !!card };
+    return { label, on, first, pts: r.pts, done: r.done, won: r.won, row: sim.store.data.counts['row:tennis'] ?? 0, best: sim.store.data.best['tennis-points'] ?? 0, text, keys: sim.game.act.keys.map((k) => k.label).join(), score: Y.signs.look[Y.signs.kinds.findIndex((k) => Array.isArray(k) && k[1] === 0)].x > 0, card: !!card };
   });
   t.ok(r.label === 'Play with Irene' && r.on === 'Tennis' && r.done && Math.max(...r.pts) >= 7 && /Again/.test(r.keys) && r.row === (r.won === 1 ? 1 : 0) && r.text && r.score, `for points against Irene: ${r.pts.join(' : ')}, "${r.text}", ${r.row} in a row`);
   r = await run(() => { tap('Space'); sim.advance(0.4); const o = { pts: T.rally.pts.join(), act: sim.game.act?.title }; tap('KeyE'); return o; });

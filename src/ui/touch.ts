@@ -76,7 +76,7 @@ export class Touch {
     want.forEach(([code, label], i) => {
       let b = this.made.get(code);
       if (!b) { b = this.make(code); this.made.set(code, b); }
-      if (b.textContent !== label) { b.textContent = label; b.classList.toggle('long', /\S{9}/.test(label)); }
+      if (b.textContent !== label) { b.textContent = label; b.classList.toggle('many', /\S{9}/.test(label)); } // not `long`: that is hidden on phones
       b.classList.toggle('big', i === 0);
       if (this.pads.children[i] !== b) this.pads.insertBefore(b, this.pads.children[i] ?? null);
     });

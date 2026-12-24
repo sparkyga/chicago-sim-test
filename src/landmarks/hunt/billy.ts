@@ -1,3 +1,4 @@
+import type { Vector3 } from 'three';
 import { manner, Quad, type Stance } from '../../anim/quad';
 import type { Skeleton } from '../../anim/skeleton';
 import type { Ground } from '../../anim/steps';
@@ -21,6 +22,8 @@ function tack(m: Model, R: Ring[]) {
   m.loft(n, [g(-0.12, 1.10), g(0.22, 1.10)], 12, RED, COAT.PLAIN);
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tx = (b[1] - a[1]) / l, ty = -(b[0] - a[0]) / l, d = (a[5] ?? a[4]) * 1.1 + 0.03; m.ball(n, a[0] + tx * d, a[1] + ty * d, 0, 0.034, 0.038, 0.034, 8, 0xe0b23c, COAT.BRASS);
 }
+/** Places of the tack as it is drawn: see tack(). */
+const TACK = { saddle: [-0.03, 0.724, 0], iron: [0.062, 0.268, 0.193], rein: [0.225, 0.8125, 0.06] } as const;
 let near: ReturnType<typeof goat> | null = null, far: ReturnType<typeof goat> | null = null;
 const HEX = [0xf0ebe0, 0xe8dfce] as const;
 
@@ -49,5 +52,12 @@ export class Billy {
     const back = at(k.loin, -0.02, 0.69), neck = at(k.neck[1], k.joints[k.neck[1]].x, k.joints[k.neck[1]].y); P.way(k.loin, 1, 0, 0);
     return { x: back[0] + ((k.sho[0] + k.hip[0]) / 2) * s, y: back[1], tilt: Math.asin(Math.max(-1, Math.min(1, P.y))), nx: neck[0] + ((k.sho[0] + k.hip[0]) / 2) * s, ny: neck[1] };
   }
+  /** Where something of its tack is now, in the group it hangs in: the middle of the saddle, a stirrup, the end of a rein, right (1) or left (-1). The bones that move the vertices there move this. */
+  spot(o: Vector3, what: keyof typeof TACK, side: 1 | -1): Vector3 {
+    const [x, y, z] = TACK[what], P = this.quad.P, M = near!.model, w = (this.held[`${what}${side}`] ??= (() => { let best = 1e9, k = 0; for (let i = 0; i < M.v; i++) { const d = Math.hypot(M.pos[i * 3] - x, M.pos[i * 3 + 1] - y, M.pos[i * 3 + 2] - z * side); if (d < best) { best = d; k = i; } } return [M.rig[k * 3], M.rig[k * 3 + 1], M.rig[k * 3 + 2]]; })());
+    P.at(w[0], x, y, z * side); o.set(P.x, P.y, P.z); if (w[2] > 0 && w[1] !== w[0]) { P.at(w[1], x, y, z * side); o.x += (P.x - o.x) * w[2]; o.y += (P.y - o.y) * w[2]; o.z += (P.z - o.z) * w[2]; }
+    return o;
+  }
+  private readonly held: Record<string, number[]> = {};
   dispose() { this.herd.dispose(); }
 }
