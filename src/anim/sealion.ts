@@ -5,7 +5,7 @@
 import { Lids, Puppet, type Joint } from './puppet';
 import { clamp, gain, hyp, TAU } from './steps';
 
-const { sin, cos, PI, abs, max, min } = Math;
+const { sin, cos, PI, max, min } = Math;
 /** Joints from the middle forward and back, and half the height of the body there: what it lies on. Metres of an animal of size 1, 2.1 m from nose to flippers. */
 export const SPINE = { belly: 0, chest: 0.24, n1: 0.44, n2: 0.59, n3: 0.73, head: 0.87, loin: -0.2, hip: -0.44, tail: -0.64, ankle: -0.79 };
 const FRONT = ['chest', 'n1', 'n2', 'n3', 'head'] as const, BACK = ['loin', 'hip', 'tail'] as const;
@@ -52,6 +52,7 @@ export class Sealion {
   /** Where the head looks, against the body: left and up. null looks about by itself. */ eye: number | null = null; eyeUp = 0; tilt = 0;
   sleeps = false; /** Tongue out, 0 to 1. */ tongue = 0; /** Holds still, as bronze does. */ still = false; /** Off the ground, or in the water: nothing is pressed to it. */ free = false;
   /** How far the skin swells with breath. */ breath = 1;
+  /** Lips in a strong wind, 0 to 1. */ flap = 0;
   /** How hard it barks just now, 0 to 1, for whoever draws and listens. */ mouth = 0;
   /** Where the tip of the nose is, from the place of the animal. */ readonly nose = [0, 0, 0];
   /** How high its middle is. */ height = 0;
@@ -59,7 +60,7 @@ export class Sealion {
   /** Where they are, in the world. */ readonly spots: number[][] = [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]];
   private readonly lids = new Lids();
   private readonly s = new Float64Array(12); private readonly up = new Float64Array(9);
-  private t = Math.random() * 50; private w = 0; private go = 0; private barks = 9; private long = 0.3; private hard = 1; private ny = 0; private nu = 0; private nt = 0; private bend = 0; private a = NaN; private gasp = 0; private first = true; private wag = 0;
+  private t = Math.random() * 50; private w = 0; private go = 0; private barks = 9; private long = 0.3; private hard = 1; private ny = 0; private nu = 0; private nt = 0; private bend = 0; private a = NaN; private first = true; private wag = 0;
   private x0 = NaN; private z0 = NaN; private readonly from: number[][] = [[0, 0], [0, 0], [0, 0], [0, 0]]; private wasDown = [true, true, true, true];
 
   constructor(readonly k: LionBones, readonly size = 1) {
@@ -88,25 +89,25 @@ export class Sealion {
     // Barking: a pump from the chest to the nose, and the mouth.
     this.barks += dt; const b = this.barks, l = this.long, open = b < l + 0.14 ? clamp(b / 0.05, 0, 1) * clamp((l + 0.14 - b) / 0.14, 0, 1) : 0, pump = b < l + 0.5 ? (b < 0.09 ? b / 0.09 : max(0, 1 - (b - 0.09) / (l + 0.41)) ** 1.4) * this.hard : 0; this.mouth = open;
     // Breath, and a head that is never quite still.
-    const air = sin(q * (this.sleeps ? 1.15 : 1.9)) * calm; this.gasp = air;
+    const air = sin(q * (this.sleeps ? 1.15 : 1.9)) * calm;
     const lookY = this.eye !== null ? clamp(this.eye, -2.1, 2.1) : calm * (0.55 * sin(q * 0.31) * sin(q * 0.17 + 1) + 0.18 * sin(q * 0.73)) * (this.sleeps ? 0 : 1), lookU = this.eyeUp + (this.eye === null ? calm * 0.1 * sin(q * 0.43) * (this.sleeps ? 0 : 1) : 0);
     this.ny += (lookY - this.ny) * near(3.2); this.nu += (lookU - this.nu) * near(3.2); this.nt += (this.tilt + calm * 0.05 * sin(q * 0.37) - this.nt) * near(3);
     if (swims) this.wag = (this.wag + dt * (0.35 + 0.5 * v)) % 1;
     const sw = swims ? clamp(v / 1.2, 0.12, 1) : 0, wg = (at: number) => sin((this.wag - at) * TAU) * sw;
     const at = (i: number) => (u[i] * (1 - g) + (GA[i] + GB[i] * wave(GL[i])) * D * g) + (swims ? [0.16, 0.12, 0.07, 0.04, 0.03, 0.02, 0, 0, 0][i] * wg(0.5 - i * 0.06) : 0) + pump * [0, 0, 0.02, 0.05, 0.1, 0.04, -0.1, -0.12, 0.3][i] + air * [0, 0, 0.008, 0.012, 0.016, 0.01, 0, 0, 0][i] + this.nu * [0, 0, 0, 0, 0.03, 0.1, 0.25, 0.5, 1][i];
     // Lay out the spine around the hips, which stay where they are when the front rises.
-    const tail = at(0), hip = at(1), loin = at(2), belly = at(3), roll = s[10] + 0.05 * calm * g * wave(0.1) * 0;
-    const long = (n: number, ang: number) => [n * cos(ang), n * sin(ang)], [lx, ly] = long(SPINE.belly - SPINE.loin, loin), [hx, hy] = long(SPINE.loin - SPINE.hip, hip), X = (lx + hx) * S - (SPINE.belly - SPINE.hip) * S * (1 - g * 0) + 0, ca = cos(a), sa = sin(a);
+    const tail = at(0), hip = at(1), loin = at(2), belly = at(3), roll = s[10];
+    const X = ((SPINE.belly - SPINE.loin) * cos(loin) + (SPINE.loin - SPINE.hip) * cos(hip) - (SPINE.belly - SPINE.hip)) * S, ca = cos(a), sa = sin(a);
     B.set(id.belly, X * ca, 0, -X * sa, belly, a, roll);
     let up = belly; const ny = this.ny, yaw = [0.06, 0.2, 0.26, 0.26, 0.22], bow = this.bend;
     FRONT.forEach((n, i) => { const p = at(4 + i); B.turn(id[n], p - up, ny * yaw[i] + bow * 0.5, i === 4 ? this.nt : 0); up = p; });
-    up = belly; BACK.forEach((n, i) => { const p = [loin, hip, tail][i]; B.turn(id[n], p - up, -bow * 0.6 + (swims ? 0 : 0), 0); up = p; });
+    up = belly; BACK.forEach((n, i) => { const p = [loin, hip, tail][i]; B.turn(id[n], p - up, -bow * 0.6, 0); up = p; });
     // Sink until it lies on something, or hang at the height the water gives it.
-    let lo = 1e9, hi = 0; if (!swims) for (const [n, rx, r] of REST) { B.at(id[n], rx, 0, 0); const f = floor ? floor(x + B.x, z + B.z) : 0, y = B.y - r * S - f; if (y < lo) { lo = y; hi = f; } }
-    const y = swims ? 0 : -lo + (s[11] + g * (0.03 + 0.15 * max(0, wave(0.27)) ** 1.3) + 0.0 * hi) * S; this.height = y; if (y) for (let o = 7; o < 14 * 12 && o < B.m.length; o += 12) B.m[o] += y;
+    let lo = 1e9; if (!swims) for (const [n, rx, r] of REST) { B.at(id[n], rx, 0, 0); const f = floor ? floor(x + B.x, z + B.z) : 0, y = B.y - r * S - f; if (y < lo) lo = y; }
+    const y = swims ? 0 : -lo + (s[11] + g * (0.03 + 0.15 * max(0, wave(0.27)) ** 1.3)) * S; this.height = y; if (y) for (let o = 7; o < 14 * 12 && o < B.m.length; o += 12) B.m[o] += y;
     if (calm) { const o = id.chest * 12, c = 1 + 0.018 * air * this.breath; for (const q0 of [id.belly * 12, o]) for (let r = 0; r < 12; r += 4) { B.m[q0 + r + 1] *= c; B.m[q0 + r + 2] *= c; } }
-    this.arms(dt, x, z, a, L, floor); this.feet(x, z, a, L, floor, wg);
-    const J = 0.52 * open * (0.6 + 0.4 * this.hard) + this.tongue * 0.22 + (this.sleeps ? 0.03 * max(0, air) : 0); B.turn(id.jaw, -J); B.turn(id.tongue, -0.1 * this.tongue); if (this.tongue < 0.02) B.shrink(id.tongue, 0.02); else { const o = id.tongue * 12, k = this.tongue; for (let r = 0; r < 12; r += 4) { const c = B.m[o + r]; B.m[o + r] *= k; B.m[o + r + 3] += c * (1 - k) * 1.02; } }
+    this.arms(x, z, a, L, floor); this.feet(x, z, a, L, floor, wg);
+    const J = 0.4 * this.flap + 0.52 * open * (0.6 + 0.4 * this.hard) + this.tongue * 0.22 + (this.sleeps ? 0.03 * max(0, air) : 0); B.turn(id.jaw, -J); B.turn(id.tongue, -0.1 * this.tongue); if (this.tongue < 0.02) B.shrink(id.tongue, 0.02); else { const o = id.tongue * 12, k = this.tongue; for (let r = 0; r < 12; r += 4) { const c = B.m[o + r]; B.m[o + r] *= k; B.m[o + r + 3] += c * (1 - k) * 1.02; } }
     B.lid(id.eyes, id.head, this.still ? 1 : this.lids.go(dt, this.sleeps) * (1 - 0.45 * open));
     B.at(id.head, 1.17, -0.005, 0); this.nose[0] = B.x; this.nose[1] = B.y; this.nose[2] = B.z;
   }
@@ -122,7 +123,7 @@ export class Sealion {
     this.wasDown[i] = this.down[i];
   }
 
-  private arms(dt: number, x: number, z: number, a: number, L: number, floor?: (x: number, z: number) => number) {
+  private arms(x: number, z: number, a: number, L: number, floor?: (x: number, z: number) => number) {
     const { P: B, k: { id }, s, size: S } = this, g = this.go, plant = min(1, s[0] + g), ca = cos(a), sa = sin(a);
     if (Number.isNaN(this.x0) || hyp(x - this.x0, 0, z - this.z0) > 1.5) { this.x0 = NaN; }
     for (let i = 0; i < 2; i++) {

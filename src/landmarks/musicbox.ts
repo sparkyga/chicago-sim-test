@@ -63,7 +63,7 @@ export function musicbox(g: Game) {
   const plaster = new Slow(function* () { const B = builder(); roomy(B.draw, 74000); roomy(B.thin, 15000); return { B, ...(yield* auditorium(B, show.house, show.pipes)) }; });
   g.sites.add({ id: 'musicbox-hall', x: middle.x, z: middle.z, r: 62, build() {
     const { B, walls, green, mat, lamps } = plaster.take(), film = new Film();
-    const seats = new THREE.InstancedMesh(geometry(seatShape(false).done()), PROP, ROWS * PER_ROW), open = new THREE.InstancedMesh(geometry(seatShape(true).done()), PROP, TAKEN.length + 1);
+    const seats = new THREE.InstancedMesh(geometry(seatShape(false).done()), PROP, ROWS * PER_ROW), open = new THREE.InstancedMesh(geometry(seatShape(true).done()), PROP, TAKEN.length + 2);
     const left = drape(mat, lamps, 1), right = drape(mat, lamps, -1), dust = beam([MID, 5.6, IN.z0 + 0.5], show.lamp), sky = new THREE.Mesh(skyGeometry(), nightSky(show.dark));
     const pic = new THREE.MeshBasicMaterial({ map: film.map }), screen = new THREE.Mesh(new THREE.PlaneGeometry((STAGE.high * 4) / 3, STAGE.high), pic);
     pic.userData.own = true;

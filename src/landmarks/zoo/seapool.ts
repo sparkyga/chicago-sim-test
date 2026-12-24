@@ -23,8 +23,8 @@ const SLOPE: P2[] = [[1306.3, -160.2], ...[40, 48, 56, 64, 72, 81, 90, 99, 108, 
 const HUT: P2[] = [[1304.7, -172.6], [1304.9, -166.9], [1306.2, -166.7]];
 /** Everything inside these fences, and where people stand who come out. */
 export const BASIN: P2[] = [...RAIL, ...HUT, ...SLOPE, ...WEST.slice(1, -1)], ASIDE: [number, number, number] = [1294.5, -184.5, Math.PI];
-/** Swimming line around the rocks. */
-const LAP: P2[] = [[1290.4, -168.4], [1289.4, -173], [1291.4, -177.2], [1296.5, -177.9], [1301.3, -175.9], [1300.4, -174.6], [1296.9, -175.7], [1291.6, -175.2], [1290.8, -170], [1292.2, -165.4], [1293.3, -161.9], [1296.6, -159.8], [1301.3, -159.8], [1302.4, -158.5], [1299, -156.9], [1294, -156.2], [1289.6, -157], [1286.6, -159.9], [1288, -163.2]];
+/** Swimming line around the rocks, clear of those of the choir (src/landmarks/seventeen) along the north rim. */
+const LAP: P2[] = [[1289.8, -169], [1289.9, -172.4], [1291.6, -174.3], [1294.6, -174.7], [1296.4, -173.9], [1295.2, -173.2], [1292.4, -172.9], [1291.3, -170.6], [1292.2, -165.4], [1293.3, -161.9], [1296.6, -159.8], [1301.3, -159.8], [1302.4, -158.5], [1299, -156.9], [1294, -156.2], [1289.6, -157], [1286.6, -159.9], [1288, -163.2]];
 
 /** Doors to the window below the water: where to stand, and which way the door looks. */
 const DOORS: { x: number; z: number; yaw: number }[] = [{ x: 1274.7, z: -165.1, yaw: 0 }, { x: 1314.6, z: -157.3, yaw: -Math.PI / 2 }];
