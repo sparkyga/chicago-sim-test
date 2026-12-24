@@ -1,5 +1,6 @@
 import type { Game } from '../game/game';
 import { acts } from './exteriors/acts';
+import { brauer } from './exteriors/brauer';
 import * as H from './exteriors/churches';
 import { BELMONT, boats, DIVERSEY } from './exteriors/harbors';
 import { honeycomb } from './exteriors/honeycomb';
@@ -23,6 +24,8 @@ import * as S from './exteriors/statues';
 import { endWalls, UNDER } from './exteriors/trail';
 import * as W from './exteriors/west';
 import { zooHouses } from './exteriors/zoohouses';
+import { C } from '../world/classes';
+import { repave } from './ground';
 
 /** Signs, statues and small structures that make the places on the map recognisable from the street.
  *  Each group is one site of 150 to 250 m with two draw calls, plus one or two where something moves. */
@@ -98,7 +101,10 @@ export function exteriors(g: Game) {
   group(g, 'terracotta', -500, -1726, 'chunk', A.terracotta);
   group(g, 'notebaert', 1235, -697, 200, A.notebaert);
   group(g, 'theateronthelake', 1605, -788, 'chunk', A.onTheLake);
-  group(g, 'brauer', 1332, 97, 'chunk', Y.brauer);
+  // The paths of the park lead through under both arms of the house; shrubs instead of two small trees on its terrace.
+  repave(g, [[1326.2, 111.6], [1328.8, 112.2], [1336.8, 114.4], [1338.2, 119.3], [1330.9, 123.6], [1328.6, 125], [1325.4, 122.6], [1325.2, 116]], { [C.GRASS]: C.PLAZA }); repave(g, [[1333.6, 81.6], [1336, 82.9], [1344.2, 84.8], [1347.2, 80.2], [1343.3, 74.2], [1341.3, 71.5], [1338.2, 73.6], [1334.6, 78.6]], { [C.GRASS]: C.PLAZA });
+  clear(g, 1347.5, 117.5, 2, { furniture: false }); clear(g, 1355.5, 88.5, 2, { furniture: false });
+  group(g, 'brauer', 1332, 97, 'chunk', brauer);
   group(g, 'lilygate', 1386, -471, 150, A.lilyGate);
   group(g, 'clocktower', 730, -3547, 'chunk', A.clockTower);
 
