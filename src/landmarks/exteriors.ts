@@ -9,7 +9,7 @@ import { honeycomb } from './exteriors/honeycomb';
 import * as D from './exteriors/houses';
 import { clear, clearWall, group, shell } from './exteriors/kit';
 import * as L from './exteriors/lakeview';
-import { birds, dogBeach, station } from './exteriors/lakeside';
+import { birds, club, dogBeach, station } from './exteriors/lakeside';
 import { arcades, lathrop, play } from './exteriors/lathrop';
 import * as A from './exteriors/lincolnpark';
 import * as N from './exteriors/monuments';
@@ -103,7 +103,7 @@ export function exteriors(g: Game) {
   group(g, 'oglesby', 1071.5, -1127.3, 260, oglesby);
   group(g, 'harborhouses', 1080, -2782, 260, Q.belmontClub);
   group(g, 'comfort', 876, -2599, 180, Q.comfort);
-  group(g, 'diverseyclub', 1310, -917, 220, Q.diverseyClub);
+  g.world.cut(1310, -917); g.world.clearing([[1311.4, -936.6], [1321.2, -938.6], [1328.7, -903.4], [1318.9, -901.3]], { furniture: false, cars: false }); group(g, 'diverseyclub', 1310, -917, 'chunk', club);
   group(g, 'belmontharbor', 1005, -2715, 330, boats(BELMONT, 0.5));
   group(g, 'diverseyharbor', 1340, -1120, 340, boats(DIVERSEY, 0.5));
 

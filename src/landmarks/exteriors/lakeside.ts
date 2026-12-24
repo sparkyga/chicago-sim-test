@@ -2,9 +2,11 @@ import * as THREE from 'three';
 import { M } from '../../game/art';
 import { Shape } from '../../world/build/shape';
 import { C } from '../../world/classes';
+import { cafe } from '../shows/furniture';
 import { bird, dog } from './figures';
-import { edges, spread } from './houses';
-import { box, SANS, SERIF, shell, warm, write, type Kit, type Place } from './kit';
+import { edges, mass, spread } from './houses';
+import { awning, box, SANS, SERIF, shell, warm, write, type Kit, type Place } from './kit';
+import { fascia } from './lakeview';
 import { bar, flat, inset, pitched, skirt, type XZ } from './roofs';
 import { parkSign } from './northside';
 import { link, prairie, reeds, WOOD } from './shore';
@@ -98,4 +100,30 @@ export function station(k: Kit) {
       D.box(0.85, F, 0, 1.7, 0.24, l + 3.4, 0xe6e3d9, 0); D.box(1.68, F + 0.62, 0, 0.1, 1.1, l + 3.4, WHITE, 0); for (const z of spread(l + 3, 3.6)) { D.box(1.6, F / 2 - 0.1, z, 0.16, F, 0.16, WHITE, 0, 'tb'); D.box(1.6, (F + H) / 2 + 0.5, z, 0.12, H - F - 1.2, 0.12, WHITE, 0, 'tb'); } p.block([[0, l / 2 + 1.7], [1.72, l / 2 + 1.7], [1.72, -l / 2 - 1.7], [0, -l / 2 - 1.7]], F - 0.12, F + 0.12); p.fence(1.68, -l / 2 - 1.7, 1.68, l / 2 + 1.7, F, F + 1.2); });
     const x = 1226.9, z = -2257.9, p = k.at(x, z, 0, y), L = R.map(([a, b]): XZ => [a - x, b - z]), O = inset(L, -2.3); p.block(L, -1, H); skirt(p.draw, O, H, H + 2.6, 5.2, 0xc9b99c, M.SHINGLE, 0xbfae90); p.block(inset(L, 1), H, H + 1.8);  for (let i = 0; i < 4; i++) bar(p.draw, [O[i][0], H - 0.05, O[i][1]], [O[(i + 1) % 4][0], H - 0.05, O[(i + 1) % 4][1]], 0.26, WHITE);
     const f = k.wall(R[3][0], R[3][1], R[0][0], R[0][1], y); f.stairs(3.6, 0.1, 5.2, 3.6, F + 0.12, -0.6, 1.2, 0xd8d4c8, CUT); }
+}
+
+/** Diversey Yacht Club, after a photo from the air and pictures of its bar: one long storey of white painted brick under a flat roof, tall panes in white frames towards the
+ *  boats, a terrace under a blue awning where the outline juts out. The side to the parking lot is a guess. */
+export function club(k: Kit) {
+  const R: XZ[] = [[1297.07, -933.24], [1304.43, -898.57], [1319.88, -901.65], [1312.39, -936.67]], H = 3.6, y = k.ground(1296, -916) + 0.05, NAVY = 0x24406e, BLUE = 0x2b5bd0, WALL = 0xf1eee5, PANE = 0x2f3d48;
+  const frames = (D: Place['draw'], z: number, w: number, y0: number, y1: number, n: number, code: number) => { D.box(0.08, (y0 + y1) / 2, z, 0.06, y1 - y0, w, PANE, code, 'k'); for (let i = 0; i <= n; i++) D.box(0.13, (y0 + y1) / 2, z - w / 2 + (w * i) / n, 0.1, y1 - y0, i % n ? 0.09 : 0.16, WHITE, 0, 'ktb'); for (const h of [y0, y1, ...(y1 - y0 > 1.6 ? [y0 + 0.5, y1 - 0.45] : [])]) D.box(0.13, h, z, 0.1, h === y0 || h === y1 ? 0.12 : 0.07, w + 0.12, WHITE, 0, 'k'); };
+  edges(k, R, y, (p, l, i) => {
+    const D = p.draw; D.box(0.02, H / 2 - 0.4, 0, 0.14, H + 0.8, l + 0.12, WALL, M.BRICK, 'kb'); D.box(0.16, H - 0.12, 0, 0.36, 0.52, l + 0.5, NAVY, 0, 'k'); D.box(0.18, H + 0.18, 0, 0.46, 0.1, l + 0.6, WHITE, 0, 'k'); D.box(0.1, -0.1, 0, 0.12, 0.5, l + 0.2, 0xb9b5aa, CUT, 'kb');
+    if (i === 0) { // the drive: a door under a small canopy, windows in pairs
+      for (const z of [-14, -10, -6, -2, 7.4, 11.4, 15]) frames(D, z, 2.3, 1.15, 2.75, 3, z % 4 ? M.GLASS : M.WINDOW);
+      D.box(0.1, 1.2, 2.8, 0.08, 2.5, 1.9, WHITE, 0, 'kb'); for (const s of [1, -1]) { D.box(0.15, 1.2, 2.8 + s * 0.45, 0.06, 2.3, 0.78, NAVY, G, 'kb'); D.box(0.19, 1.6, 2.8 + s * 0.45, 0.03, 1.1, 0.5, PANE, M.WINDOW, 'k'); } awning(p, 2.8, 2.9, 2.62, 1.3, BLUE); p.floor(0.1, 1.5, 1.7, 4.1, 0.03, 0xc9c4b8, CUT, 0.3);
+      fascia(p, 'DIVERSEY YACHT CLUB', -4, H - 0.12, 8.6, 0.42, '#fbf8ee', '#24406e', { font: SERIF, weight: 700, out: 0.36 }); if (warm()) for (const z of [-15.5, -12, -8, -4, 0.2, 5.6, 9.4, 13.2]) D.ball(0.75, 0.3, z, 0.55, 0.45, 0.8, 7, z % 3 ? 0x6b8f4a : 0x5d8042, M.IVY);
+    } else if (i === 2) { // the harbor
+      frames(D, -8.2, 17.6, 0.72, 2.98, 13, M.WINDOW); frames(D, 9.6, 11.6, 0.72, 2.98, 8, M.WINDOW); D.box(0.1, 1.25, 2.2, 0.1, 2.6, 1.3, WHITE, 0, 'kb'); D.box(0.16, 1.45, 2.2, 0.04, 1.9, 0.95, PANE, M.WINDOW, 'k');
+      fascia(p, 'DIVERSEY YACHT CLUB', -8, H - 0.12, 8.6, 0.42, '#fbf8ee', '#24406e', { font: SERIF, weight: 700, out: 0.36 });
+      // The terrace: a slab, white posts, blue cloth with a white hem, tables for whoever is not on the water.
+      const [a, b, d] = [2.73, 16.22, 4.1], T = p.thin; p.floor(0, a, d, b, 0.08, 0xcfc8ba, CUT, 0.4); T.quad([0.2, 3.42, b], [d + 0.15, 2.72, b], [d + 0.15, 2.72, a], [0.2, 3.42, a], BLUE, M.FABRIC); T.quad([d + 0.15, 2.42, b], [d + 0.15, 2.42, a], [d + 0.15, 2.72, a], [d + 0.15, 2.72, b], BLUE, M.FABRIC); T.quad([d + 0.17, 2.42, b], [d + 0.17, 2.42, a], [d + 0.17, 2.49, a], [d + 0.17, 2.49, b], WHITE, M.FABRIC); for (const z of [a, b]) T.quad([0.2, 3.42, z], [0.2, 2.72, z], [d + 0.15, 2.72, z], [d + 0.15, 2.72, z], BLUE, M.FABRIC);
+      for (let j = 0; j < 5; j++) { const z = a + 0.1 + ((b - a - 0.2) * j) / 4; D.cyl(d, z, 0, 2.74, 0.05, 0.05, 8, WHITE); p.post(d, z, 0.09, 0, 2.7); D.beam([0.15, 2.7, z], [d, 2.7, z], 0.05, WHITE); }
+      for (const [z, c] of [[5, 0x24406e], [9.4, 0xb23a35], [13.8, 0x24406e]]) { cafe(p, 2.2, 0.08, z, 0.5, 0xf0ece2); for (const t of [0.7, 2.3, 3.9, 5.5]) { p.frame(2.2 + Math.cos(t) * 0.82, 0.08, z - Math.sin(t) * 0.82, t + Math.PI); D.box(0, 0.44, 0, 0.44, 0.05, 0.44, c); D.box(-0.21, 0.72, 0, 0.04, 0.34, 0.42, c); for (const e of [0.19, -0.19]) { D.beam([0.19, 0, e], [0.19, 0.43, e], 0.03, WHITE); D.beam([-0.21, 0, e], [-0.21, 0.88, e], 0.03, WHITE); } } p.frame(); }
+      // The mast: a yard across it and, while the boats are out, code flags from end to end.
+      const mx = 3.2, mz = -2.4, gy = p.under(mx, mz); D.cyl(mx, mz, gy - 0.1, gy + 0.5, 0.3, 0.26, 10, 0xd6d0c3, CUT); D.cyl(mx, mz, gy + 0.4, 10.6, 0.085, 0.045, 8, WHITE); D.beam([mx, 7.1, mz - 2.1], [mx, 7.1, mz + 2.1], 0.07, WHITE); D.ball(mx, 10.66, mz, 0.1, 0.1, 0.1, 8, 0xd9b04a, M.METAL); p.post(mx, mz, 0.3, gy, gy + 0.5); p.post(mx, mz, 0.1, gy, 10.6);
+      if (warm()) for (const e of [1, -1]) { D.beam([mx, 10.5, mz], [mx, 7.12, mz + e * 2.05], 0.012, 0xe8e6de); [0xd8432f, 0xf4d13d, 0x3568c4, 0xf3efe5, 0x2a2f36, 0xe07a2c].forEach((c, j) => { const t = 0.1 + j * 0.15, q = (v: number, o: number): [number, number, number] => [mx + o * 0.42, 10.5 - v * 3.38 - o * 0.05, mz + e * 2.05 * v]; T.quad(q(t + 0.11, 0), q(t + 0.11, 1), q(t, 1), q(t, 0), e > 0 ? c : [0x3568c4, 0xf3efe5, 0xd8432f, 0xe07a2c, 0xf4d13d, 0x2a2f36][j], M.FABRIC); }); }
+    }
+  });
+  mass(k, R, y, -1, H + 0.12, 0xc3c8c9); const p = k.at(1308.4, -917.5, -1.3616, y), D = p.draw; for (const [x, z, w, d] of [[-9, 1.4, 2.6, 1.8], [2, -2, 1.8, 1.8], [10.5, 1.6, 2.2, 1.5]]) { D.box(x, H + 0.6, z, w, 0.95, d, 0xb7bcbd, M.LOUVER, 'b'); D.cyl(x, z, H + 1.07, H + 1.16, 0.55, 0.55, 12, 0x7f8587); }
 }

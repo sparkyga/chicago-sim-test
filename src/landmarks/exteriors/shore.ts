@@ -77,13 +77,6 @@ export function belmontClub(k: Kit) {
   const f = k.wall(O[0][0], O[0][1], O[1][0], O[1][1], y), l = Math.hypot(O[1][0] - O[0][0], O[1][1] - O[0][1]); fascia(f, 'BELMONT HARBOR', 0, 2.62, Math.min(6, l - 1), 0.42, '#ffffff', '#2f5f86', { font: SERIF, weight: 700, out: 0.2 });
   p.frame(); if (warm()) for (const [i, c] of ([0xd8432f, 0xf4d13d, 0x3568c4, 0xf3efe5] as const).entries()) p.thin.quad([0, H + 5.0 - i * 0.42, 1.0], [0.5, H + 4.95 - i * 0.42, 1.1], [0.5, H + 4.7 - i * 0.42, 1.1], [0, H + 4.68 - i * 0.42, 1.0], c, M.FABRIC);
 }
-/** Yacht club at Diversey Harbor: a long low boathouse with a porch towards the boats. */
-export function diverseyClub(k: Kit) {
-  const R: XZ[] = [[1297.07, -933.24], [1304.43, -898.57], [1319.88, -901.65], [1319.48, -903.29], [1323.55, -904.03], [1320.65, -917.29], [1316.74, -916.5], [1312.39, -936.67]], y = k.ground(1296, -916), H = 3.7;
-  edges(k, R, y, (p, l, i) => { siding(p, l, H, 0xe6dcc0, 0x3f6b4f); if (l < 3) return; for (const [j, z] of spread(l, 2.7, 0.6).entries()) { if (i === 0 && j === 6) { p.draw.box(0.14, 1.2, z, 0.12, 2.5, 1.5, 0x3f6b4f, 0, 'kb'); p.draw.box(0.22, 1.5, z, 0.04, 1.3, 1.0, 0x2b343b, M.WINDOW, 'k'); } else sash(p.draw, 0.1, 1.0, z, 1.5, 1.5, 0xf6f1e2, (i + j) % 3 === 0); } });
-  const x = 1309, z = -917.5, p = k.at(x, z, 0, y), L = R.map(([a, b]): XZ => [a - x, b - z]); skirt(p.draw, inset(L, -0.6), H - 0.1, H + 2.4, 4.6, 0x5b6f63, M.SHINGLE, 0x5b6f63);
-  fascia(k.wall(1297.07, -933.24, 1304.43, -898.57, y), 'DIVERSEY YACHT CLUB', 0, 3.05, 9, 0.62, '#fbf6e4', '#24406e', { font: SERIF, weight: 700, out: 0.24, border: '#d8b65a' });
-}
 /** Comfort station on the lakefront trail: brick with a tiled roof. */
 export function comfort(k: Kit) {
   const R: XZ[] = [[870.84, -2599.56], [874.3, -2593.63], [882.11, -2598.16], [878.64, -2604.09]], y = k.ground(873, -2603), H = 3.6;
