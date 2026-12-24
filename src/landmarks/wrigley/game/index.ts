@@ -44,7 +44,7 @@ export function ballgame(g: Game) {
   const lunch = new Carry(g, [OX, OZ], 190), counter = new Counter(g, people, (i) => { if (i === 0) lunch.give('mustard'); });
   const seats = new Seats(g, (x, z) => crowd.fans.some((f) => Math.hypot(f.x - x, f.z - z) < 0.42), lunch);
   people.root.visible = false; people.root.name = 'ballgame'; people.root.userData = { batting, crew, crowd, scores, stands, hawks, counter, seats, lunch }; // for the tests
-  people.root.add(field.root, stands.mesh, net);
+  field.root.name = 'ballplayers'; people.root.add(field.root, stands.mesh, net);
   g.stage.scene.add(people.root);
   g.sites.add({ id: 'wrigley:loft', x: BOARD.x, z: BOARD.z, r: 75, build: loft });
   g.sites.add({ id: 'wrigley:goods', x: counter.at.x, z: counter.at.z, r: 32, build: () => goods(counter.at) });

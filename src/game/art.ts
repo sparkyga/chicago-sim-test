@@ -16,11 +16,13 @@ export const M = {
   /** Lit sign. */ SIGN: 8,
   /** Dark reflecting glass. */ GLASS: 9,
   GLOSS: 10,
+  /** Old paint on steel: streaks and rust, dull. */ STEEL: 44,
   /** Red tail light. */ TAIL: 11,
   /** A window with somebody home: glass by day, lit at night. */ WINDOW: 13,
   /** Bright at any hour. */ LIT: 12,
   /** Gloss paint that small lamps light up at night. */ SHOW: 15,
   /** Amber warning lamp that blinks. */ FLASH: 14,
+  /** Bronze, copper, gold: what is mirrored in it takes its colour. */ METAL: 16,
   BRICK: 20, STONE: 21, BOARDS: 22, CONCRETE: 23, TILE: 24,
   /** Follows the season. */ IVY: 25,
   FABRIC: 26,
@@ -31,6 +33,9 @@ export const M = {
   /** Rock-faced stone blocks in courses. */ HEWN: 38,
   /** Sheet metal with rows of square holes. */ PUNCHED: 39,
   /** Milky sheet over somebody's head: the day shines through. */ MILKY: 40,
+  /** Square wire mesh, see-through like CHAINLINK. */ MESH: 41,
+  /** Boards along z where BOARDS run along x. */ PLANKS: 42,
+  /** Panel of welded wire you can see through. Use solid(S, true). */ WIRE: 46,
 } as const;
 
 export function solid(S: Shape, both = false) {
