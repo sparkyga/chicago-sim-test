@@ -5,14 +5,15 @@ import { CROSSINGS, EAST, midZ, northZ, pathY, sideAt, southZ } from '../../src/
 import { TRAIL } from '../../src/landmarks/jobs/trail';
 
 const t = suite('bloomingdale'), s = await boot({ radius: 330 }), { player: P, world: W, garage, input } = s, rnd = dice(606);
-/** Walk or ride along points, turning toward the next one. Gives where it ended when it did not get through. */
+/** Walk or ride along points, turning toward the next one. Points may have a height, which has to be right to a metre: who rides under the path has not
+ *  come along it. Gives where it ended when it did not get through. */
 async function way(pts, { ride = null, near = 1.1, max = 60 } = {}) {
   const [a, b] = pts; await s.put(a[0], a[1], Math.atan2(a[0] - b[0], a[1] - b[1]), a[2]);
   if (ride) { garage.summon(ride); s.run(0.3); }
   let i = 1, time = 0, best = 1e9, stuck = 0;
   while (i < pts.length && time < max) {
     const [x, z] = pts[i], d = Math.hypot(P.x - x, P.z - z), want = Math.atan2(P.x - x, P.z - z);
-    if (d < near + (ride ? 1.6 : 0)) { i++; best = 1e9; stuck = 0; continue; }
+    if (d < near + (ride ? 1.6 : 0)) { if (Math.abs(P.y - (pts[i][2] ?? P.y)) > 1) break; i++; best = 1e9; stuck = 0; continue; }
     if (d < best - 0.05) { best = d; stuck = 0; } else if ((stuck += 1 / 20) > 3) break;
     if (ride && garage.riding) { let e = want - garage.current.yaw; e = Math.atan2(Math.sin(e), Math.cos(e)); const v = Math.hypot(P.vx, P.vz); input.set('KeyA', e > 0.05); input.set('KeyD', e < -0.05); input.set('KeyW', v < (Math.abs(e) > 0.35 ? 1.8 : d < 9 ? 3.2 : 8)); input.set('KeyS', v > (Math.abs(e) > 0.35 ? 3 : d < 9 ? 4.2 : 10)); } else { P.yaw = want; input.set('KeyW', true); }
     s.run(1 / 20, null, 1 / 40); time += 1 / 20;
@@ -45,8 +46,8 @@ for (const [name, x0, x1, y0] of [['Western Avenue', -3078, -3025, 5.7], ['Milwa
 }
 // All the way, both directions, in pieces so that the map can keep up.
 for (const back of [false, true]) {
-  const line = []; for (let x = -3100; x < EAST; x += 7) line.push([x, midZ(x)]); line.push(...TRAIL.p.slice(-5).map(([x, z]) => [x, z])); if (back) line.reverse();
-  let bad = null; for (let i = 0; i + 1 < line.length && !bad; i += 24) { const y = back && !i ? 5 : pathY(Math.min(EAST, line[i][0])), leg = line.slice(i, i + 26); bad = await way([[...leg[0], i || !back ? y + 0.5 : 6], ...leg.slice(1)], { ride: 'bike', max: 90 }); }
+  const line = []; for (let x = -3100; x < EAST; x += 7) line.push([x, midZ(x), pathY(x)]); line.push(...TRAIL.p.slice(-5).map(([x, z]) => [x, z])); if (back) line.reverse();
+  let bad = null; for (let i = 0; i + 1 < line.length && !bad; i += 24) { const y = back && !i ? 5 : pathY(Math.min(EAST, line[i][0])), leg = line.slice(i, i + 26); await s.put(leg.at(-1)[0], leg.at(-1)[1]); /* the next piece of the map has to be in before the bike gets there */ bad = await way([[leg[0][0], leg[0][1], i || !back ? y + 0.5 : 6], ...leg.slice(1)], { ride: 'bike', max: 90 }); }
   t.ok(!bad, `a bike gets ${back ? 'from Walsh Park to Western Avenue' : 'from Western Avenue to Walsh Park'}${bad ? `, but stops at ${bad}` : ''}`);
 }
 // Railings.
@@ -58,7 +59,8 @@ for (let n = 0; n < 60; n++) {
 }
 t.ok(!off.length, `${tried} runs against the railings stay up there${off.length ? `, except ${off.join('; ')}` : ''}`);
 t.ok(!low.length, `the path carries everywhere${low.length ? `, except ${low.slice(0, 5).join('; ')}` : ''}`);
-// The streets below.
+// The streets below, without the cars that are parked there: they are solid. Far away for a moment, so that the map there loads anew.
+W.clearing([[-3300, 540], [-1480, 540], [-1480, 730], [-3300, 730]], { trees: false, furniture: false }); await s.put(1500, -2000, 0); s.run(0.5);
 for (const c of CROSSINGS) {
   if (!c.name || c.name === 'Artesian') continue;
   const m = (c.curb[0] + c.curb[1]) / 2; await s.put(m, midZ(m) + 30, 0); let head = 99, bump = 0, wall = [];
