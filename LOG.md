@@ -207,11 +207,13 @@ People and animals:
 - Beyond about 15 m people on trains fall back to simple movements, so a book or a phone vanishes. When one looks away and back, they begin anew.
 - People in cars are drawn within 30 to 46 m. They do not get in or out.
 - A hand on a pole of a train is up to 20 cm off for a moment. Two who come in at once can brush through each other.
+- Feet slide by 40 to 58 cm after a shot on the run in basketball and at the crates, and after a dive of the ballhawk. In strikeout one slides to a ground ball in a crouch.
+- Getting off the hovercraft, the helicopter or the plane, a forearm goes through the body for about 0.15 s.
 - No animal sleeps on its side. A small dog's leading paw hangs in the air for three pictures when it steps off a curb.
 
 Houses, yards and trees:
 
-- Material and colour of a house are inferred from its year and place; the city records neither. Windows, doors, bays, porches
+- Material and color of a house are inferred from its year and place; the city records neither. Windows, doors, bays, porches
   and roofs stand by rule. Murals, old advertisements, shop names and flags are invented. Numbers without an entry come from the address grid.
 - Schools and clinics share one kind of entrance. Long halls by the river and concrete towers are plain from close by.
 - 18 of 20,667 stoops have steps higher than 36 cm, because the sidewalk begins right before the house.
@@ -232,16 +234,24 @@ Landmarks:
 - Mercury Theater, North Pond's back, the clubs' inner rooms, Pequod's and the back of The Robey are guessed. The hot dog on a roof on Clark Street is invented.
 - Zoo: lamps, crags, bowls and planting are placed by eye. Farm: beds, beehives, scarecrow and wagon are invented.
 - The 606: the murals, the sculpture on the plaza and the rise of the arch at Milwaukee are our own. The look-out in Walsh Park is missing.
+- Damen: the lamps of the porch are simplified. Western: the transfer bridge, the elevators and the second stairs in the west are missing.
+- A few windows of The Robey flicker when one sees it from a mile away.
 - Most sentences on boards were compared with one source. A few come from memory.
-- 4 of 234 places on the banks of the river have no way out of the water within 35 m.
+- In a few places on the river the next way out of the water is more than 35 m away. From everywhere else one gets out sooner.
 - 46 sidewalks go level under railroads and Lake Shore Drive, because the laser survey had buried them in the banks. Their walls, tiles and lamps are guessed.
 - At (452, -3856) a slit of sky shows at the foot of a bank.
 - At Ashland Avenue and Cortland Street gray triangles show on the railroad bank, and the top of a wall lies across the tracks.
 - Now and then two cars touch at a corner, or one stands still for no reason. It happens in about every second hour of driving around.
 
+Weight and speed:
+
+- After 30 jumps across the map the game holds about twice the memory of version 1 (379 MB against 171, phone settings, development server). It does not grow without end.
+- Landmarks are built in one go while one comes near. That took up to 50 ms on the test machine, so a phone can stutter there for a moment.
+- Traffic and people with a bicycle close by take 14 draw calls. The goal was 12, and the browser suite `street` stays red for it.
+
 Finding the way:
 
-- Half of the house numbers are off by less than 6 m. Routes know no one-way streets and no traffic. From an enclosed spot such as a roof the first metres can be wrong.
+- Half of the house numbers are off by less than 6 m. Routes know no one-way streets and no traffic. From an enclosed spot such as a roof the first meters can be wrong.
 
 Music:
 
