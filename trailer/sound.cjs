@@ -1,11 +1,11 @@
-// Makes the sound of all shots of the cut. The rig wrote down what the game wanted to hear and when (clips/<shot>.sound.json, or out/<shot>/sound.json).
+// Makes the sound of all shots of the cut. The rig wrote down what the game wanted to hear and when (clips/<shot>.sound.json, lists/<shot>.sound.json or out/<shot>/sound.json).
 // Here the game's own sound engine plays that into memory, picture by picture, and the result goes to out/sound/<shot>.wav. A shot that is not filmed yet
 // gets the sounds that foley.cjs has for it, and the backgrounds that run across the cuts are made too.
 //   node trailer/sound.cjs [--fetch] [shot id ...]          without ids: every shot. 60 is all that begin with 60. --fetch brings the lists of the cameras first
 // The dev server is URL, or http://localhost:5173/. Only src/core/audio.ts is loaded from it, not the game.
 process.env.PLAYWRIGHT_BROWSERS_PATH ??= '0';
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
-const { SHOTS, MORE, OVER } = require('./foley.cjs');
+const { SHOTS, MORE, SKIP, OVER } = require('./foley.cjs');
 const FPS = 30, CLIPS = path.join(__dirname, 'clips'), OUT = path.join(__dirname, 'out'), SOUND = path.join(OUT, 'sound');
 const RATE = 48000, TAIL = 1; // seconds after the last picture, so that a cheer need not stop dead at a cut
 
@@ -46,10 +46,10 @@ const dB = (v) => (v > 1e-6 ? `${(20 * Math.log10(v)).toFixed(1)} dB` : 'silent'
 
 /** All sounds of a shot, in the form of the rig: what the game wrote down, or else what foley.cjs says, and what it always adds. */
 function sounds(shot, start, seconds) {
-  const files = [path.join(CLIPS, `${shot}.sound.json`), path.join(OUT, shot, 'sound.json')], f = files.find((e) => fs.existsSync(e)), hand = (l) => (l ?? []).map(([t, ...e]) => [Math.round(t * FPS), ...e]);
+  const files = [path.join(CLIPS, `${shot}.sound.json`), path.join(__dirname, 'lists', `${shot}.sound.json`), path.join(OUT, shot, 'sound.json')], f = files.find((e) => fs.existsSync(e)), hand = (l) => (l ?? []).map(([t, ...e]) => [Math.round(t * FPS), ...e]);
   if (!f) return { log: hand(SHOTS[shot]), from: 'by hand' };
   // Backgrounds that already run across the cuts are not needed twice.
-  const under = OVER.some((o) => o.start <= start + 0.1 && o.start + o.seconds >= start + seconds - 0.1), log = JSON.parse(fs.readFileSync(f, 'utf8')).filter((e) => !(under && e[1] === 'loop' && ['city', 'breeze', 'crickets'].includes(e[2][0])));
+  const under = OVER.some((o) => o.start <= start + 0.1 && o.start + o.seconds >= start + seconds - 0.1), log = JSON.parse(fs.readFileSync(f, 'utf8')).filter((e) => !SKIP[shot]?.(e) && !(under && e[1] === 'loop' && ['city', 'breeze', 'crickets'].includes(e[2][0])));
   return { log: [...log, ...hand(MORE[shot])].sort((a, b) => a[0] - b[0]), from: `game${MORE[shot] ? ' and by hand' : ''}` };
 }
 /** Brings the lists of the cameras from their branches: only text, no films. */

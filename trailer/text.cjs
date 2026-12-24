@@ -6,7 +6,7 @@ const { css, LAYER } = require('./layer.cjs');
 const a = process.argv.slice(2), opt = (k, d) => { const i = a.indexOf(`--${k}`); return i < 0 ? d : a.splice(i, 2)[1]; }, clips = path.resolve(opt('clips', path.join(__dirname, 'clips'))), out = path.resolve(opt('out', path.join(__dirname, 'text')));
 const cut = JSON.parse(fs.readFileSync(path.join(__dirname, 'cut.json'), 'utf8')), url = process.env.URL || 'http://localhost:5173/', FPS = 30, SRC = fs.readFileSync(path.join(__dirname, 'layer.cjs'), 'utf8') + fs.readFileSync(__filename, 'utf8');
 /** The body of a phone with a hole for the picture: 1083 by 500 points 52 points from the top of 1280 by 720. */
-const phone = `<div class="phone" style="position:absolute;left:98.5px;top:52px;width:1083px;height:500px;border-radius:44px;box-shadow:0 0 0 3px #4a5560,0 0 0 15px #11181d,0 0 0 17px #56616b,0 26px 70px 14px #05090ccc"></div>`;
+const phone = `<div class="phone" style="position:absolute;left:98.5px;top:52px;width:1083px;height:500px;border-radius:44px;box-shadow:0 0 0 3px #4a5560,0 0 0 20px #11181d,0 0 0 22px #56616b,0 26px 70px 14px #05090ccc"></div>`;
 (async () => {
   const list = a.length ? cut.filter((c) => a.includes(c.shot)) : cut, b = await chromium.launch(), t0 = Date.now(); let made = 0, kept = 0;
   try {
