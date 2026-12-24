@@ -336,7 +336,7 @@ export function speciesAt(x: number, z: number, h: number, r: number, cls: (x: n
   const around = (d: number, S: Set<number>) => { let n = 0; for (const [c, s] of RING) if (S.has(cls(x + c * d, z + s * d))) n++; return n; };
   const road = around(3, ROAD) + around(6, ROAD), wet = around(9, WATER) + around(16, WATER), park = (PARKLAND.has(here) ? 4 : 0) + around(10, PARKLAND);
   if (wet > 2 && !road) { if (h < 16 && slim < 1.35 && p < 0.55) return T.WILLOW; if (p > 0.55) return T.COTTONWOOD; }
-  if (h > 5 && !road && slim > 1.25 && r < 4.6 && q < (park > 6 ? 0.30 : 0.24)) return h > 9 && p < 0.35 ? T.PINE : T.SPRUCE;
+  if (h > 5 && !road && slim > 1.25 && slim < 3 && r < 4.6 && q < (park > 6 ? 0.30 : 0.24)) return h > 9 && p < 0.35 ? T.PINE : T.SPRUCE;
   if (h < 6.5 && r > 1.2 && !road && p < 0.72) return q < 0.62 ? T.CRAB : T.HAWTHORN;
   if (road) {
     if (slim > 1.7 && q < 0.6) return p < 0.55 ? T.PEAR : T.GINKGO;
@@ -344,6 +344,7 @@ export function speciesAt(x: number, z: number, h: number, r: number, cls: (x: n
     const block = hash(Math.floor((x + z * 0.13) / 118) + 900, Math.floor((z - x * 0.13) / 104) - 300), kind = pick(STREET, q < 0.62 ? block : p);
     return kind === T.PEAR && r > 5 ? T.MAPLE : kind === T.CRAB && h > 8 ? T.LOCUST : kind;
   }
+  if (slim > 2.6) return p < 0.6 ? T.GINKGO : T.PEAR; // slim and upright
   if (h < 4) return p < 0.5 ? T.CRAB : T.HAWTHORN;
   const kind = pick(park > 5 ? PARK : YARD, p);
   return (kind === T.CRAB || kind === T.HAWTHORN) && h > 9 ? (q < 0.5 ? T.OAK : T.MAPLE) : kind;

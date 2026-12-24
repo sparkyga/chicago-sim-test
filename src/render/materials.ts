@@ -136,7 +136,13 @@ export function groundMaterial() {
       vec3 c = uPal[k];
       float hold = 1.0;
       ${LOOK}
-      if (n.y > 0.5) { if (!soft(k)) groundDetail(c, k, w, px, hold); turf(c, k, w, px, lies, wide, nA, nB, nF); } else c *= 0.92 + 0.1 * vnoise(vec2(w.x + w.y, vWP.y) * 1.7);
+      if (n.y > 0.5) { if (!soft(k)) groundDetail(c, k, w, px, hold); turf(c, k, w, px, lies, wide, nA, nB, nF); }
+      else if (k == 24) { // the bank of a pond: earth and roots, stones, and green that creeps down
+        vec4 q = noise4(vec2(w.x + w.y, vWP.y * 1.7), 3.1), r = noise4(vec2((w.x - w.y) * 0.8, vWP.y), 1.3);
+        c = SOIL * (0.75 + 0.9 * q.b) * (0.8 + 0.5 * r.b);
+        c = mix(c, vec3(0.27, 0.255, 0.23) * (0.75 + 0.5 * r.a), smoothstep(0.58, 0.66, q.g * 0.55 + 0.45 * q.b));
+        c = mix(c, uPal[14] * (0.45 + 0.4 * r.b), smoothstep(0.42, 0.62, r.g) * (0.25 + 0.45 * uGreen));
+      } else c *= 0.92 + 0.1 * vnoise(vec2(w.x + w.y, vWP.y) * 1.7);
       diffuseColor.rgb = groundSnow(c, k, n, w, px, lies, wide, nA, nB, nF, hold, bump);`,
   });
 }
