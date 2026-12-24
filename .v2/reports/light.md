@@ -51,9 +51,10 @@ Software drawing at 480x270, phone settings (`viewRadius` 320), old against new,
 ## Tests
 
 - New headless suite `light`, 17 checks. It found two mistakes: clouds that grew by 40 % within a minute at noon, and moonlight that came on at once (that one was there before).
-- On the final state: `tsc`, data 15 of 15, `light` 17, `visit` 12, browser `shaders` 3, `stream` 4. `phone` 54 of 55: the card of the clock and its daylight fail on the common branch too.
+- After the last merge: `tsc`, data 15 of 15, `light` 17, browser `shaders` 3, `green` 14. Before it, with the same code of the light: `visit` 12, browser `stream` 4, `phone` 54 of 55: the card of the clock and its daylight fail on the common branch too.
 - All 132 headless suites once, on commit 8ad91943 (before the last merge, three at a time beside browsers): 126 passed. The other six: `city`, `guests`, `net`, `traffic` and `visit` pass when they run alone; `stations` misses its 25 ms (25 to 31 ms here, 32 ms without any of this work). The full set was not run again after the last merge.
-- Earlier today: `glasshouse` 19, `live` 13, `places` 5. Failing on the common branch as well: `terrain` (two railings and wading at the beach, already on bc298de9), `photo` (the button on the page with the controls), headless `green` (corners of yards on streets, on 1c950810). The browser suite `green` did not finish.
+- Earlier today: `glasshouse` 19, `live` 13, `places` 5. Failing on the common branch as well: `terrain` (two railings and wading at the beach, already on bc298de9) and `photo` (the button on the page with the controls).
+- The browser suite `green` failed by one point: it wants more than 12 colored points between hedges with and without their lights in December, and there were 82 to 70. The halos of the lamps are fainter on clear nights now, and it is 83 to 70. That is still right at the limit, here and on the common branch: any change of the light at dusk can tip it.
 - Looked at: a season patch, a blackout with `g.lamps.dark`, third person, phone settings. The time-lapse (`turning`) was not watched.
 
 ## Decisions, and what is not right
