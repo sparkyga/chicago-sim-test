@@ -12,13 +12,13 @@ export function rush(s, rnd, seconds) {
   keys(s);
 }
 
-/** Does the throttle move it, forward or back, within three seconds each? Gives the seconds until it had moved a metre, or null. */
+/** Does the throttle move it, forward or back, within four seconds and a half each? That is long enough to notice that it is wedged, and to turn on the spot. Gives the seconds until it had moved a metre, or null. */
 export function budge(s) {
   const G = s.garage, v = G.current;
   let t = 0;
   for (const k of ['KeyW', 'KeyS']) {
     const x = v.x, z = v.z; let ok = false;
-    keys(s, k); s.run(3.2, () => { t += 1 / 60; return (ok = G.current !== v || !G.riding || Math.hypot(v.x - x, v.z - z) > 1); }); keys(s);
+    keys(s, k); s.run(4.5, () => { t += 1 / 60; return (ok = G.current !== v || !G.riding || Math.hypot(v.x - x, v.z - z) > 1); }); keys(s);
     if (ok) return t;
   }
   return null;

@@ -1,4 +1,4 @@
-import type { Motion } from '../../anim/clips';
+import { clip, type Motion } from '../../anim/clips';
 import { chatting, HOLDS, sitting, STANDS, type Sit } from '../../anim/company';
 import { sitDown, standUp } from '../../anim/made';
 import { U } from '../../render/materials';
@@ -6,7 +6,7 @@ import { chicagoHour } from '../../core/clock';
 import type { Game } from '../../game/game';
 import { People, WEAR, folk, type Folk, type Person } from '../../render/people';
 import { DOOR, SEATS, STAND } from './car';
-import { Fleet, sway, type Train } from './fleet';
+import { Fleet, shut, sway, type Train } from './fleet';
 import { closing, EDGE, FLOOR, type Pose } from './line';
 import type { Station } from './station';
 import type { V3 } from '../../anim/rig';
@@ -26,6 +26,7 @@ const nearest = (x: number, z: number) => POLES.reduce((a, b) => (Math.hypot(b[0
 const facing = (x: number, z: number, left: boolean) => { const [px, pz] = nearest(x, z); return Math.atan2(-(pz - z), px - x) + (left ? -0.85 : 0.85); };
 /** In front of a seat, where one turns round and sits down; and how one gets there from the aisle. */
 const before = (j: number): [number, number] => { const [x, z, f] = SEATS[j]; return [x - 0.03 + FRONT * Math.cos(f), z - FRONT * Math.sin(f)]; };
+const WAVE = () => clip('wave'), CHEER = () => clip('cheer');
 const BENCHED: Sit[] = ['phone', 'ease', 'folded', 'book'];
 const together = (m: Motion): Motion => { const t0 = U.uTime.value; return { get length() { return m.length; }, loop: true, grips: m.grips, points: m.points, sample: (_, o) => m.sample(U.uTime.value - t0, o) }; };
 const hash = (a: number, b: number, c: number) => { let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -102,6 +103,11 @@ export class Crowd {
   /** One of those who were in the train all along. */
   private sits(tr: Train, car: number, seat: number) { return this.g.settings.life > 0 && hash(id(tr), car + 1, seat + 1) < 0.17 * this.share && !this.left.get(tr.key)?.has(car * 100 + seat); }
 
+  /** Nobody on this seat, for as long as the train runs. */
+  vacate(tr: Train, car: number, seat: number) { let s = this.left.get(tr.key); if (!s) this.left.set(tr.key, (s = new Set())); s.add(car * 100 + seat); }
+  /** Somebody on a train has rung a bell: everybody who waits looks there and waves, one after the other. The trains set it for as long as that goes on. */
+  hail: { x: number; y: number; z: number; since: number } | null = null;
+
   begin(dt: number) { this.beat++; this.dt = dt; }
 
   private put(key: number, who: number, x: number, y: number, z: number, yaw: number, mode: Person['mode'], speed = 0, on: Person['on'] = null, light = mode === 'sit'): Part | null {
@@ -130,7 +136,7 @@ export class Crowd {
   }
 
   private riders(tr: Train, i: number, q: Pose) {
-    if (!this.g.settings.life) return;
+    if (!this.g.settings.life || shut(tr, i)) return;
     const c = Math.cos(q.a), s = Math.sin(q.a), sp = Math.sin(q.p), me = this.mine?.tr === tr && this.mine.car === i ? this.mine : null, k = id(tr);
     const on = this.floor(tr, i, q);
     const at = (n: number, x: number, z: number, turn: number, who: number, mode: Person['mode']) => this.put((tr.key * 8 + i) * 100 + n, who, q.x + x * c + z * s, q.y + FLOOR + sp * x, q.z - x * s + z * c, q.a + turn - Math.PI / 2, mode, 0, on);
@@ -181,6 +187,7 @@ export class Crowd {
       if (!c || !p) continue;
       p.look = w.eye; p.over = w.state === 'wait' && !w.act ? w.over : null; p.lives = w.state === 'wait' && !w.act;
       const note = w.state === 'wait' || w.state === 'ride' ? this.g.passing.mind(p, dt, !!w.act, w.mode === 'phone') : null; if (note) { p.look = note.look; if (note.over && w.state === 'wait') p.over = note.over; }
+      if (this.hail && w.state === 'wait' && w.act !== 'down' && Math.hypot(w.x - this.hail.x, w.z - this.hail.z) < 48 && this.hail.since > 0.9 * hash(w.who, 9, 1)) { p.look = this.hail; if (!w.act) { p.mode = 'stand'; p.over = hash(w.who, 9, 2) < 0.6 ? WAVE() : CHEER(); } }
       if (w.act === 'sit') { if (w.bench) { p.seat = BENCH; const m = (w.over ??= sitting(BENCHED[w.who % BENCHED.length], BENCH, hash(w.who, 2, 6))); p.motion = m; p.prop = HOLDS.get(m) ?? null; } else this.seat(c, this.pastime(w.tr!, w.car, w.seat, w.as, false)); } else { p.prop = null; p.motion = w.act === 'up' ? standUp(w.bench ? BENCH : SEAT) : w.act === 'down' ? sitDown(w.bench ? BENCH : SEAT) : null; if (w.act) p.seat = w.bench ? BENCH : SEAT; }
       if (w.state === 'ride' && w.grips) this.hold(c, w.cx, w.cz, w.turn); else p.led = null;
     }
@@ -291,11 +298,11 @@ export class Crowd {
         let more = many;
         // In the cars close by those who sit or stand there get up. Farther off nobody sees where they come from.
         for (let car = 0; car < tr.cars; car++) {
-          tr.line.car(Fleet.carAt(tr, car), Q); if (Math.hypot(Q.x - cam.x, Q.z - cam.z) > RIDERS) continue;
+          tr.line.car(Fleet.carAt(tr, car), Q); if (Math.hypot(Q.x - cam.x, Q.z - cam.z) > RIDERS || shut(tr, car) || car === tr.flat) continue;
           const own = this.mine?.tr === tr && this.mine.car === car;
           for (let n = own ? 2 : 1; n > 0 && W.length < 26; n--) this.rises(tr, car, side, i, n); more--;
         }
-        for (let k = 0; k < more && W.length < 26; k++) { const car = Math.floor(hash(id(tr), k, 3) * tr.cars), x = hash(id(tr), k, 7) < 0.5 ? DOOR : -DOOR; tr.line.car(Fleet.carAt(tr, car), Q); if (Math.hypot(Q.x - cam.x, Q.z - cam.z) > RIDERS && !W.some((w) => w.tr === tr && w.car === car && w.off === x)) W.push({ ...BLANK, who: this.serial, as: this.serial++, state: 'ride', plat: i, route: l.index, tr, car, cx: x, cz: side * 0.55, tx: x, tz: side * 0.55, off: x }); }
+        for (let k = 0; k < more && W.length < 26; k++) { const car = Math.floor(hash(id(tr), k, 3) * tr.cars), x = hash(id(tr), k, 7) < 0.5 ? DOOR : -DOOR; tr.line.car(Fleet.carAt(tr, car), Q); if (Math.hypot(Q.x - cam.x, Q.z - cam.z) > RIDERS && !shut(tr, car) && car !== tr.flat && !W.some((w) => w.tr === tr && w.car === car && w.off === x)) W.push({ ...BLANK, who: this.serial, as: this.serial++, state: 'ride', plat: i, route: l.index, tr, car, cx: x, cz: side * 0.55, tx: x, tz: side * 0.55, off: x }); }
       }
       if (tr.halt < 0) { // here it comes: heads turn, one after the other, and whoever sits gets up
         const h = tr.line.at(tr.s + (tr.cars * 14.6) / 2, HEAD), far = l.halts[n].s - tr.s;
@@ -306,7 +313,7 @@ export class Crowd {
       if (!end && left > 3) for (const w of W) if (w.state === 'wait' && w.plat === i && w.route === l.index) {
         if (w.act) { if (w.act === 'sit') { w.act = 'up'; w.at = 0; this.forward(w); } continue; }
         let best = 0, bd = 1e9;
-        for (let d = 0; d < tr.cars * 2; d++) { const q = this.door(tr, d >> 1, d & 1 ? DOOR : -DOOR), e = Math.hypot(q[0] - w.x, q[2] - w.z); if (e < bd) { bd = e; best = d; } }
+        for (let d = 0; d < tr.cars * 2; d++) { if (shut(tr, d >> 1) || d >> 1 === tr.flat) continue; const q = this.door(tr, d >> 1, d & 1 ? DOOR : -DOOR), e = Math.hypot(q[0] - w.x, q[2] - w.z); if (e < bd) { bd = e; best = d; } }
         if (bd / PACE > left - 1.2) continue;
         w.tr = tr; w.car = best >> 1; w.cx = best & 1 ? DOOR : -DOOR; w.state = 'board'; w.over = null; w.eye = null; if (w.mate) { w.mate.mate = null; w.mate.over = null; w.mate = null; } w.path = [this.door(tr, w.car, w.cx)];
       }

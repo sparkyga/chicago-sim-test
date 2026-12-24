@@ -278,5 +278,5 @@ function green(k: Kit, p: Place, all: XZ[]) {
   // Ivy over the corner of the south pavilion that looks at the water.
   for (const [i, j, z0, z1, h] of [[8, 9, 0.1, 2.3, 3.7], [8, 9, 2.3, 4.4, 2.9], [8, 9, 4.4, 5.6, 1.9], [7, 8, -2.6, -0.1, 3.8], [7, 8, -4.4, -2.6, 2.6]]) { const l = face(p, all[i], all[j]), c = z0 >= 0 ? l / 2 - (z0 + z1) / 2 : -l / 2 - (z0 + z1) / 2; D.box(0.09, h / 2 - 0.7, c, 0.16, h + 1.4, Math.abs(z1 - z0) + 0.05, 0x5f8a44, M.IVY, 'kb'); } p.frame();
   for (const [x, z, s] of [[15.9, 11.6, 1], [16.4, 12.3, 1.1], [15.8, 13.0, 0.9], [16.1, -11.4, 1], [15.6, -12.2, 1.1], [16.6, -12.7, 0.9]]) { const [X, , Z] = p.world(x, 0, z); P.grass(X, k.ground(X, Z), Z, 1.5 * s); }
-  if (P.size) k.extra.push(P.mesh());
+  if (P.size) k.patch(P.mesh());
 }

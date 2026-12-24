@@ -39,7 +39,7 @@ export const preset = (s: Settings) => PRESETS.find((p) => SHOWN.every((q) => p.
 export const COLORS = ACCENTS;
 
 /** Who gives way when a window is too small for everything, the most important first: what one has to press or answer, what is being said, then the rest. */
-const ORDER = ['.ring, .ask, .task, .job, .fishing, .result, .race, .racelights, .bases, .rocalls', '.sight, .rushtip', '.prompt', '.pads button, .topkeys button', '.note', '.live, .ride', '.arrive', '.mini', '.sign', '.way', '.area', '.xp', '.placeline', '.song, .gains > *', '.coord', '.hintline', '.strip'];
+const ORDER = ['.ring, .ask, .task, .job, .fishing, .result, .race, .racelights, .bases, .rocalls, .gapfeet, .lidsay div', '.sight, .rushtip, .gaptip, .pinsay', '.prompt', '.pads button, .topkeys button', '.note', '.live, .ride', '.arrive', '.mini', '.sign', '.way', '.area', '.xp', '.placeline', '.song, .gains > *', '.coord', '.hintline', '.strip'];
 /** The groups whose height others have to know, and what it is called in the style sheet. */
 const GROUPS = { tl: '.tl', tr: '.tr', bl: '.bl', br: '.br', mid: '.mid', title: '.arrive' };
 
