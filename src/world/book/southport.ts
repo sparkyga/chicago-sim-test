@@ -29,5 +29,22 @@ export const southport: Page[] = [
   // Roscoe Street.
   { at: [-2703, -2592], what: '2142 W Roscoe, red brick over a ground floor of smooth pale stone with shops', kind: 'store', floors: 3, flat: true, wall: 0x8f4d3f, trim: 'limestone', frame: 'black', win: 'pair', head: 'stone', top: 'stone', edge: 'band', marks: ['belt'], shop: true },
   { at: [-2675, -2593], what: '2132 W Roscoe, brown red brick over a tavern front painted dark blue', kind: 'store', floors: 2, flat: true, wall: 0x8a5344, trim: 'dark', frame: 'black', win: 'tall', head: 'arch', top: 'coping', edge: 'corbel', bay: 'none', shop: true },
-  { at: [-2756, -2955], what: '2159 W Addison, a corner tavern of rough dark red brick, round arches of long bricks over the windows', kind: 'store', floors: 2, wall: 0x8c4a3c, trim: 'limestone', frame: 'black', win: 'tall', head: 'round', top: 'metal', metal: 'brown', edge: 'corbel', marks: ['belt'], shop: true },
+  { at: [-2756, -2955], what: '2159 W Addison, a corner tavern of rough dark red brick, round arches of long bricks over the windows', kind: 'store', floors: 2, wall: 0x8d4d3e, trim: 'limestone', frame: 'black', win: 'tall', head: 'round', top: 'metal', metal: 'brown', edge: 'corbel', marks: ['belt'], shop: true, made: true },
+  { at: [-2539, -2547], what: '2055 W Roscoe, two storeys of dark red brown brick over a tavern', kind: 'store', floors: 2, flat: true, wall: 0x74443a, trim: 'limestone', frame: 'grey', win: 'pair', head: 'stone', top: 'coping', edge: 'band', bay: 'none', shop: true, made: true },
+  { at: [-2136.5, -2563], what: '1845 W Roscoe, a tavern in a frame house with cream siding', kind: 'frame', floors: 2, wall: 0xd8cfb4, trim: 'white', frame: 'white', win: 'tall', head: 'none', porch: 'none', made: true },
+  // The shops north of Cornelia, which a plan of the street lists house by house; brick after a photo of 2026.
+  { at: [-1191, -2971], what: '3550 N Southport, two storeys of brown red brick with toothed stone round the windows, over a ground floor of grey stone', kind: 'store', floors: 2, flat: true, wall: 0x92634f, trim: 'cream', frame: 'white', win: 'pair', head: 'stone', top: 'coping', edge: 'corbel', marks: ['belt'], set: 0, bay: 'none', shop: true, made: true },
+  { at: [-1190, -2957], what: '3544 N Southport, three storeys of tan orange brick with strips of cream terra cotta between the windows', kind: 'store', floors: 3, flat: true, wall: 0xac7c5a, trim: 'cream', frame: 'white', win: 'pair', head: 'stone', top: 'stone', edge: 'frieze', marks: ['belt', 'quoins'], bay: 'none', shop: true },
+  { at: [-1185, -2986], what: '3554 N Southport, red brown brick with a shop', kind: 'store', wall: 0x8a5746, trim: 'limestone', shop: true },
+  { at: [-1191, -2926], what: '3532 N Southport, one long storey of shops', kind: 'store', shop: true },
+  { at: [-1188, -2945], what: '3542 N Southport, a shop with a flat over it', kind: 'store', floors: 2, shop: true },
+  { at: [-1184, -2902], what: '3526 N Southport, flats over shops', kind: 'store', shop: true },
+  { at: [-1140, -2923], what: '3533 N Southport, flats over shops', kind: 'store', shop: true },
+  { at: [-1135, -2939], what: '3539 N Southport, flats over shops', kind: 'store', shop: true },
+  { at: [-1136, -2955], what: '3541 N Southport, flats over shops', kind: 'store', shop: true },
+  { at: [-1139, -2967], what: '3549 N Southport, flats over a shop', kind: 'store', shop: true },
+  { at: [-1139, -2976], what: '3553 N Southport, flats over a shop', kind: 'store', shop: true },
+  { at: [-1132, -2989], what: '3555 N Southport, a corner with shops', kind: 'store', shop: true },
+  // Clark Street.
+  { at: [-997, -3683], what: 'Mary Hartwell Catherwood Apartments of 1969, nine storeys of brown brick with small white windows in rows', kind: 'modern', flat: true, wall: 0x8c654c, side: 0x8c654c, round: true, trim: 'grey', frame: 'white', win: 'slider', head: 'none', top: 'coping', edge: 'none', marks: [], set: 0, bay: 'none' },
 ];

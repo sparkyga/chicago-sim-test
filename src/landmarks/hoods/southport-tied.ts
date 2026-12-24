@@ -6,8 +6,8 @@ import { box, group, write, type Draw, type Kit, type Place } from '../exteriors
 import { flat, stage, type XZ } from '../exteriors/roofs';
 import { rectangle, to } from './southport-play';
 
-/** Two corner taverns with towers, drawn whole after photos from both streets: the tied house of 1898 at Southport and Henderson, for decades a bowling alley with
- *  a painted globe on its wall, and the Beat Kitchen at Belmont and Hoyne. In the frame of a wall +x points out and z runs to the reader's left. */
+/** Three corner taverns, drawn whole after photos from both streets: the tied house of 1898 at Southport and Henderson, for decades a bowling alley with
+ *  a painted globe on its wall, the Beat Kitchen at Belmont and Hoyne, and the pub at Addison and Leavitt. In the frame of a wall +x points out and z runs to the reader's left. */
 const B = M.BRICK, CUT = M.CONCRETE, Q = Math.PI / 8;
 const sheet = (S: Shape, x: number, z0: number, z1: number, y0: number, y1: number, c: number, m = 0) => S.quad([x, y0, z1], [x, y0, z0], [x, y1, z0], [x, y1, z1], c, m);
 /** Every side of an eight-sided tower stage: +x out of it, its width in `f`. */
@@ -116,6 +116,28 @@ export function beat(k: Kit) {
   { const [a, b] = to(p, [-2567.6, S0]); p.frame(a, 0, b, -Math.PI / 2); const D = p.draw; D.beam([0, 5.1, 0], [2.6, 5.1, 0], 0.05, 0x1a1c1e); D.beam([0, 6.2, 0], [2.4, 5.1, 0], 0.025, 0x1a1c1e); for (const x of [0.5, 2.3]) D.beam([x, 5.1, 0], [x, 4.75, 0], 0.025, 0x1a1c1e); for (const s of [1, -1]) p.board(2.3, 1.25, (c, w, h) => { c.clearRect(0, 0, w, h); const rag = (m: number, col: string) => { c.fillStyle = col; c.beginPath(); for (let i = 0; i < 44; i++) { const q = i / 44, e = (i % 2 ? 0.05 : 0) + m, u = q < 0.32 ? q / 0.32 : q < 0.5 ? 1 : q < 0.82 ? 1 - (q - 0.5) / 0.32 : 0, v = q < 0.32 ? 0 : q < 0.5 ? (q - 0.32) / 0.18 : q < 0.82 ? 1 : 1 - (q - 0.82) / 0.18; c.lineTo(w * (e + u * (1 - 2 * e)), h * (e * 1.6 + v * (1 - 3.2 * e))); } c.closePath(); c.fill(); }; rag(0.01, '#ece8dc'); rag(0.05, '#1f4f4a'); write(c, 'BEAT', w / 2, h * 0.35, w * 0.6, h * 0.32, '#7fc0a8', { lit: true }); write(c, 'KITCHEN', w / 2, h * 0.68, w * 0.72, h * 0.26, '#d9604a', { lit: true }); }, 1.4, 4.12, s * 0.05, { on: true, a: (-s * Math.PI) / 2, px: 80, cut: true, key: 'beat' }); p.frame(); }
 }
 
+// ----------------------------------------------------- Addison, Leavitt ----
+/** The pub at Addison and Leavitt: rough dark red brick, the corner cut off below and hanging over the door above, round arches of long bricks over windows that were made smaller. */
+const RUST = 0x8d4d3e, PALE = 0xcdc3b0;
+function arched(S: Shape, z: number, w: number, y0: number, sp: number, fill: number, glass: boolean) {
+  const r = w / 2, n = 10, P = (i: number, e: number, x: number) => { const a = (Math.PI * i) / n; return [x, sp + Math.sin(a) * e, z + Math.cos(a) * e]; }, c = [0.04, sp, z];
+  for (let i = 0; i < n; i++) { S.quad(c, c, P(i + 1, r, 0.04), P(i, r, 0.04), fill, glass ? M.WINDOW : 0); S.quad(P(i, r, 0.09), P(i, r + 0.55, 0.09), P(i + 1, r + 0.55, 0.09), P(i + 1, r, 0.09), i % 2 ? 0x7c4134 : 0x9a5746, 0, true); S.quad(P(i, r + 0.55, 0.09), P(i, r + 0.55, 0), P(i + 1, r + 0.55, 0), P(i + 1, r + 0.55, 0.09), 0x7c4134, 0, true); }
+  sheet(S, 0.03, z - r, z + r, -0.2, y0, 0xa8604a, B); win(S, 0.03, y0, z, w, sp - y0, { cols: 2, rows: 1, frame: 0x2a2d2f, trim: PALE, lit: true }); for (const s of [1, -1]) { S.box(0.07, sp / 2 - 0.1, z + s * (r + 0.24), 0.18, sp + 0.2, 0.48, PALE, CUT, 'kb'); S.box(0.1, sp + 0.02, z + s * (r + 0.26), 0.26, 0.2, 0.62, PALE, CUT, 'k'); }
+}
+export function pub(k: Kit) {
+  const y = k.ground(-2756, -2967), F = 3.95, H = 7.5, W = -2759.35, E = -2752.6, N = -2965.3, X = -2945.3, C = 1.9, up: XZ[] = [[W, N], [W, X], [E, X], [E, N]], low: XZ[] = [[W, N + C], [W, X], [E, X], [E, N], [W + C, N]];
+  const p = k.at(-2756, -2955, 0, y), l = mine(p, low), u = mine(p, up), S0 = p.draw, side = 0x8a6352;
+  each(p, l, (S, w, i) => sheet(S, 0, -w / 2, w / 2, -1, F, i === 0 || i > 2 ? RUST : side, B)); each(p, u, (S, w, i) => { const own = i % 3 === 0; sheet(S, 0, -w / 2, w / 2, F, H, own ? RUST : side, B); S.quad([-0.25, H - 0.6, -w / 2], [-0.25, H - 0.6, w / 2], [-0.25, H, w / 2], [-0.25, H, -w / 2], side, B); S.box(-0.12, H + 0.04, 0, 0.32, 0.1, w, 0x6b4a38, CUT); if (own) { S.box(0.14, H - 0.2, 0, 0.4, 0.36, w + 0.2, 0x6b4a38, 0, 'k'); for (let j = 0, n = Math.round(w / 0.7); j < n; j++) S.box(0.1, H - 0.52, -w / 2 + (w * (j + 0.5)) / n, 0.24, 0.26, 0.2, 0x7c4134, B, 'k'); S.box(0.07, F + 0.05, 0, 0.18, 0.22, w, 0xb0836a, CUT, 'k'); } });
+  flat(S0, u, H - 0.6, 0x8f8a80, CUT); { const c = u.map(([a, b]) => [a, F, b]); S0.quad(c[0], c[1], c[2], c[3], 0x7c5a48, 0, true); } p.block(l, -1, F); p.block(u, F, H - 0.6); u.forEach((a, i) => p.fence(...a, ...u[(i + 1) % 4], H - 0.8, H));
+  // Signs of carved wood, green with golden letters, three lamps over each.
+  const name = (at: number) => { const S = p.draw; p.board(4, 0.86, (c, w, h) => { box(c, 0, 0, w, h, '#d6c06a'); box(c, w * 0.012, h * 0.05, w * 0.976, h * 0.9, '#2f8a80'); write(c, 'ROSCOE VILLAGE PUB', w / 2, h / 2, w * 0.86, h * 0.6, '#efc94c', { font: 'Georgia, serif', outline: '#1d3a3a' }); }, 0.2, 4.25, at, { on: true, px: 72, key: 'pub' }); S.box(0.12, 4.25, at, 0.14, 0.88, 4.04, 0x2a6f68); for (const e of [-1.3, 0, 1.3]) { S.beam([0.1, 4.9, at + e], [0.6, 5, at + e], 0.03, 0x9a9c98); S.cyl(0.6, at + e, 4.76, 4.98, 0.13, 0.05, 7, 0xd9d6cc); } };
+  wall(p, u, 3, (S, w) => { for (const z of [1.7, -1.3]) { for (const e of [0.52, -0.52]) sash(S, z + e, 5.05, 0.92, 1.65, 0x4a4540, e > 0, PALE); } name(w / 2 - 4.4); });
+  wall(p, l, 3, (S, w) => { arched(S, -w / 2 + 1.85, 2.2, 1.15, 2.3, 0x777d76, false); arched(S, w / 2 - 0.75, 0.8, 0.1, 2.1, 0x3a2a22, false); S.box(0.05, 0.1, 0, 0.14, 0.5, w, PALE, CUT, 'kb'); });
+  wall(p, u, 0, (S, w) => { for (const z of [w / 2 - 2.6, w / 2 - 7.4, w / 2 - 11.6, w / 2 - 16.4]) for (const e of [0.52, -0.52]) sash(S, z + e, 5.05, 0.92, 1.65, 0x4a4540, z < 0, PALE); name(w / 2 - 2.6); });
+  wall(p, l, 0, (S, w) => { arched(S, w / 2 - 1.6, 1.9, 1.15, 2.3, 0x777d76, false); for (const [z, e] of [[w / 2 - 6, 0.8], [w / 2 - 9.5, 0.8], [w / 2 - 15.5, 1]] as const) sash(S, z, 1.4, e, 1.3, 0x2a2d2f, false, PALE); win(S, 0.02, 0.1, w / 2 - 12.6, 1, 2.2, { cols: 1, rows: 2, frame: 0x4a3226, sill: false }); S.box(0.05, 0.1, 0, 0.14, 0.5, w, PALE, CUT, 'kb'); });
+  wall(p, l, 4, (S, w) => { S.box(0.06, 1.25, 0, 0.16, 3.1, w, PALE, CUT, 'kb'); const n = 8, P = (i: number, e: number) => { const a = (Math.PI * i) / n; return [0.16, 2.75 + Math.sin(a) * e, Math.cos(a) * e]; }; for (let i = 0; i < n; i++) { S.quad([0.16, 2.75, 0], [0.16, 2.75, 0], P(i + 1, 0.55), P(i, 0.55), 0x3a474c, M.WINDOW); S.quad(P(i, 0.55), P(i, 0.95), P(i + 1, 0.95), P(i + 1, 0.55), i % 2 ? 0x7c4134 : 0x9a5746, 0, true); } win(S, 0.15, 0.2, 0, 1.05, 2.45, { cols: 1, rows: 2, frame: 0x3d2c22, sill: false, lit: true, bar: 0.1 }); S.box(0.5, 0.02, 0, 0.9, 0.3, w - 0.2, PALE, CUT, 'b'); });
+}
+
 /** The column for posters on Roscoe Street, under a green hat with the name of the neighborhood. */
 const POSTER = (n: number): Draw => (c, w, h) => { const P = ['#e0b13a', '#2f6fb0', '#c43d56', '#f0ead8', '#3f8f62', '#7a4a9a', '#e07a34', '#22303c']; box(c, 0, 0, w, h, '#1f6b45'); for (let i = 0; i < 9; i++) { const x = (i % 3) * 0.335 + 0.01, y = Math.floor(i / 3) * 0.335 + 0.01, a = P[(i * 3 + n) % 8], b = P[(i * 5 + n + 3) % 8]; box(c, w * x, h * y, w * 0.31, h * 0.315, a); box(c, w * (x + 0.03), h * (y + 0.03 + (i % 3) * 0.04), w * 0.25, h * 0.11, b === a ? '#f4f0e4' : b); for (let j = 0; j < 3; j++) box(c, w * (x + 0.04), h * (y + 0.2 + j * 0.03), w * (0.23 - j * 0.05), h * 0.012, '#1c1f22'); } };
 export function kiosk(k: Kit) {
@@ -125,7 +147,7 @@ export function kiosk(k: Kit) {
 const KIOSK: XZ = [-2534, -2567.4];
 
 export function tied(g: Game) {
-  for (const r of [rectangle(-1140.6, -2491, -1122.45, -2482.05), rectangle(-2571.3, -2204, -2561.6, -2180.2)]) g.world.clearing(r, { cars: false, buildings: true, doors: true });
+  for (const r of [rectangle(-1140.6, -2491, -1122.45, -2482.05), rectangle(-2571.3, -2204, -2561.6, -2180.2), rectangle(-2759.8, -2965.6, -2752.2, -2945)]) g.world.clearing(r, { cars: false, buildings: true, doors: true });
   g.world.clearing(rectangle(-1139.4, -2481.6, -1138, -2475.3), { trees: false, furniture: false, cars: false, bare: true, doors: true }); g.world.clearing(rectangle(-1147, -2494.6, -1138.8, -2474.8), { cars: false }); g.world.clearing(rectangle(-1139, -2494.6, -1122.6, -2489.6), { cars: false }); g.world.clearing(rectangle(-2563.2, -2204, -2555, -2174.5), { cars: false }); g.world.clearing(rectangle(-2571, -2181.8, -2563, -2174.5), { cars: false }); g.world.clearing(rectangle(KIOSK[0] - 1.8, KIOSK[1] - 1.8, KIOSK[0] + 1.8, KIOSK[1] + 1.8), { cars: false });
-  group(g, 'southportlanes', -1132, -2484, 'chunk', lanes); group(g, 'beatkitchen', -2567, -2192, 'chunk', beat); group(g, 'roscoekiosk', KIOSK[0], KIOSK[1], 160, kiosk);
+  group(g, 'southportlanes', -1132, -2484, 'chunk', lanes); g.world.clearing(rectangle(-2766, -2972, -2752, -2958), { cars: false }); group(g, 'roscoepub', -2756, -2956, 'chunk', pub); group(g, 'beatkitchen', -2567, -2192, 'chunk', beat); group(g, 'roscoekiosk', KIOSK[0], KIOSK[1], 160, kiosk);
 }
