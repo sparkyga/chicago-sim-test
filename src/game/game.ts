@@ -8,7 +8,7 @@ import { conditions, type Live } from '../core/live';
 import { Prompts } from '../core/prompts';
 import type { Store } from '../core/save';
 import { saveSettings, type Settings } from '../core/settings';
-import { front } from '../landmarks/exteriors/fronts';
+import { doorstep, front } from '../landmarks/exteriors/fronts';
 import { Rig } from '../player/camera';
 import { EYE, HEIGHT, OWN, Player, RADIUS } from '../player/player';
 import { Fx } from '../render/fx';
@@ -20,6 +20,7 @@ import { Ask } from '../ui/ask';
 import type { Hud } from '../ui/hud';
 import type { Layer, Pin } from '../ui/map';
 import type { Tab } from '../ui/menu';
+import type { Mirror } from '../ui/preview';
 import { journalSections, settingSections } from '../ui/pages';
 import { Wheel, type Choice } from '../ui/wheel';
 import { C } from '../world/classes';
@@ -37,6 +38,7 @@ import type { Gear } from './gear';
 import { Explore } from './explore';
 import { far, Finder, minutes } from './finder';
 import { Games } from './games';
+import { gridAt } from './grid';
 import { Garage } from './garage';
 import { Locals } from './locals';
 import { Passing } from './passing';
@@ -190,6 +192,8 @@ export class Game {
   private doing: Act | null = null;
   /** Called every frame after the player has moved. Landmarks add themselves here. */
   readonly each: ((dt: number) => void)[] = [];
+  /** For the small copy of the screen in the settings. Set by main. */
+  mirror: Mirror | null = null;
   /** Save a picture of the view. Set by main. */
   photo: () => void = () => {};
   /** Opens a menu tab, and in the journal or the settings one of the sections. Set by main. */
@@ -596,6 +600,14 @@ export class Game {
     }
   }
 
+  /** Photo mode: nothing moves on. Only what depends on the camera follows, and with `fresh` lamps and windows too, after the hour or the weather has changed. */
+  hold(dt: number, fresh: boolean) {
+    const P = this.player;
+    this.world.update(P.x, P.z);
+    this.shelter(dt);
+    if (fresh) { this.sites.update(0, P.x, P.z); this.others(0); }
+  }
+
   /** Is there a roof over the camera? */
   private shelter(dt: number) {
     const c = this.stage.camera.position;
@@ -676,16 +688,18 @@ export class Game {
   /** Street sign, waypoint and XP bar. */
   private guide() {
     const { player: P, hud, explore: E, store } = this, l = E.street >= 0 ? this.atlas.label(E.street, P.x, P.z) : null;
-    hud.setWhere({ street: l?.name ?? '', block: l?.number ? `${Math.floor(l.number / 100) * 100} ${l.side}` : '', area: E.area, place: E.place?.n ?? '' });
+    hud.setWhere({ street: l?.name ?? '', block: l?.number ? `${Math.floor(l.number / 100) * 100} ${l.side}` : '', grid: gridAt(P.x, P.z).text, area: E.area, place: E.place?.n ?? this.finder.here() });
     const n = this.progress.next;
     hud.setXp(store.data.xp, n?.from ?? 0, n?.def.xp ?? null, n ? `${n.def.name} at ${n.def.xp.toLocaleString('en-US')}` : store.data.door ? 'Every ride unlocked' : 'One ride is left', store.data.door ? 3 : store.data.keys.length);
     const w = front(this.waypoint);
     this.beacon.show(w, w ? this.world.surface(w.x, w.z).y : 0, this.stage.camera.position);
     if (!w) { hud.setWay(null); return; }
     const d = Math.hypot(w.x - P.x, w.z - P.z);
-    if (d < 14) { this.waypoint = null; hud.say(`You are at ${w.label.replace(/^Your /, 'your ')}`); audio.play('found', 0.6); return; }
+    const step = doorstep(this.waypoint)!;
+    // The middle of a harbor lies in the water: there one has arrived where the ground ends.
+    if (d < 14 || Math.hypot(step.x - P.x, step.z - P.z) < 6 || (!!w.place && E.place?.id === w.place && this.finder.course?.ended)) { this.waypoint = null; hud.say(`You are at ${w.label.replace(/^Your /, 'your ')}`); audio.play('found', 0.6); return; }
     const { left, to } = this.finder.ahead(w.x, w.z); // along the route, if there is one
-    hud.setWay(`${w.label}, ${far(left)}${left > 400 ? `, ${minutes(this.finder.eta(left))}` : ''}`, P.yaw - Math.atan2(P.x - to[0], P.z - to[1]));
+    hud.setWay(w.label, `${far(left)}${left > 400 ? `, ${minutes(this.finder.eta(left))}` : ''}`, P.yaw - Math.atan2(P.x - to[0], P.z - to[1]));
   }
 
   /** Place and animate the avatar. */

@@ -365,6 +365,8 @@ export class Net {
   bridged(way: number) { const l = way >> 1; return this.lh[l + 1] > this.lh[l]; }
   get heightStep() { return this.dstep; }
 
+  /** The middle of a street from one junction to the next, as x, z pairs. */
+  street(i: number, out: number[]) { out.length = 0; for (let v = this.lv[i]; v < this.lv[i + 1]; v++) out.push(this.vx[v], this.vz[v]); }
   /** The points of a walk as x, z pairs, without the work of making a path of it. */
   trace(w: number, out: number[]) {
     out.length = 0;

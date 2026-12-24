@@ -39,5 +39,7 @@ export function atFront<T extends { id: string; x: number; z: number }>(places: 
   return [best, best ? bd : Infinity];
 }
 
+/** Where one stands to look at a place. The way to it ends there. */
+export function doorstep<T extends { x: number; z: number; place?: string }>(p: T | null): T | null { const f = FRONTS[p?.place ?? '']; return p && f ? { ...p, x: f[0], z: f[1] } : p; }
 /** A pin on the map, moved to the front of its place. */
 export function front<T extends { x: number; z: number; place?: string }>(p: T | null): T | null { const f = FRONTS[p?.place ?? '']; return p && f ? { ...p, x: f[2], z: f[3] } : p; }

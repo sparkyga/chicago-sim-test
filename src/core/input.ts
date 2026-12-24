@@ -53,6 +53,8 @@ export class Input {
   wheel = 0;
   /** When false (menus open) movement keys are ignored. */
   active = false;
+  /** Photo mode: the mouse stays free and looks around only while a button is held, and Tab, arrows and Space work on what has the focus. */
+  loose = false;
   /** The last input was a finger rather than a mouse or a keyboard. */
   touch = handheld();
   onLockChange: (locked: boolean) => void = () => {};
@@ -78,7 +80,7 @@ export class Input {
     addEventListener('keydown', (e) => {
       if (typing(e.target)) return;
       if (e.metaKey || e.altKey || (e.ctrlKey && e.code !== 'ControlLeft')) return;
-      if ((this.active && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) || e.code === 'F3') e.preventDefault(); // F3 would open the search of the browser, which takes the keyboard away
+      if ((this.active && !this.loose && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) || e.code === 'F3') e.preventDefault(); // F3 would open the search of the browser, which takes the keyboard away
       const code = codeOf(e), was = this.as.get(e.code);
       if (was && was !== code) this.down.delete(was); // the layout was changed while it was held
       this.as.set(e.code, code);
@@ -106,7 +108,7 @@ export class Input {
     });
     el.addEventListener('mousedown', (e) => {
       if (!this.active || this.touch) return;
-      if (!this.locked) { this.dragging = true; this.lock(); } else if (e.button === 0 || e.button === 2) { const c = e.button ? 'Mouse2' : 'Mouse0'; this.edge.add(c); this.down.add(c); this.lost.delete(c); this.times.set(c, e.timeStamp); }
+      if (!this.locked) { this.dragging = true; if (!this.loose) this.lock(); } else if (e.button === 0 || e.button === 2) { const c = e.button ? 'Mouse2' : 'Mouse0'; this.edge.add(c); this.down.add(c); this.lost.delete(c); this.times.set(c, e.timeStamp); }
     });
     addEventListener('mouseup', (e) => { this.dragging = false; const c = e.button ? 'Mouse2' : 'Mouse0'; if (e.button !== 1 && this.down.delete(c)) this.times.set(c, e.timeStamp); });
     // The buttons at the side of a mouse mean back and forward, which would leave the game.
@@ -114,7 +116,7 @@ export class Input {
     el.addEventListener('wheel', (e) => { if (this.active) this.wheel += e.deltaY; }, { passive: true });
     document.addEventListener('pointerlockchange', () => {
       // The browser can grant the mouse late, when a menu is already open again.
-      if (this.locked && !this.active) { this.unlock(); return; }
+      if (this.locked && (!this.active || this.loose)) { this.unlock(); return; }
       const own = this.freed && !this.locked;
       this.freed = false;
       if (!own) this.onLockChange(this.locked);
