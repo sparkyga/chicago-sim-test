@@ -3,7 +3,7 @@ import type { Game } from '../../game/game';
 import type { Shape } from '../../world/build/shape';
 import { dentils } from '../exteriors/facades';
 import { cornice, glaze, shellTop, win } from '../exteriors/facade';
-import { awning, box, group, quarter, SANS, SERIF, write, type Draw, type Kit, type Place } from '../exteriors/kit';
+import { awning, blade, box, group, quarter, SANS, SERIF, write, type Draw, type Kit, type Place } from '../exteriors/kit';
 import { arc, fan, knob, run, strip, type ZY } from '../exteriors/masonry';
 import type { XZ } from '../exteriors/roofs';
 import { paintedWall } from './parts';
@@ -162,6 +162,22 @@ const WALLS: [[number, number, number, number], number, number, number, number, 
   [[-1951.67, 1395.78, -1935.05, 1376.1], 5.6, -6, 11, 9, ['MILWAUKEE AVENUE', 'WORK CLOTHES', 'MADE TO LAST SINCE 1879']],
   [[-2009.77, 1361.94, -1985.31, 1333.18], 5.6, -8, 9.5, 11.3, ['THE BEST SOFA', 'ON THE AVENUE', 'IS THE ONE YOU SIT ON']],
 ];
+
+// ------------------------------------------------------------ Division and Wood ----
+/** 1757 W Division, 1891: a round corner of cream metal, two more bays, and a frieze of pendants along both streets. */
+function wood(k: Kit) {
+  const y = 5.75, p = k.at(-1846, 1873, 0, y), H = 17.7 + 0.55 - y, cream = 0xd3c59c, red = 0x7c3f33, frame = 0x2f3d39, at = (l: number[][]): XZ[] => l.map(([x, z]) => [x + 1846, z - 1873]);
+  const bay = { body: cream, trim: red, rows: [[4.85, 2.3], [8.55, 2.2]] as [number, number][], frame, panel: 0xded2ac, tail: 0.25, panes: 1.4, roof: 0x5b4a42, teeth: false };
+  oriel(p, at([[-1845.9, 1873.1], [-1846.1, 1871.75], [-1848.4, 1871.5], [-1849.85, 1872.9], [-1849.85, 1875.4], [-1848.1, 1876.1]]), 4.25, H - 1.25, bay);
+  oriel(p, at([[-1833.4, 1873.1], [-1833.9, 1871.75], [-1837.2, 1871.8], [-1837.75, 1873.15]]), 4.25, H - 1.25, bay);
+  oriel(p, at([[-1848.0, 1885.6], [-1849.0, 1886.4], [-1848.95, 1889.2], [-1847.9, 1890.0]]), 4.25, H - 1.25, bay);
+  const pendants: Draw = (c, W, Y) => { box(c, 0, 0, W, Y, '#7c3f33'); const n = 7, u = W / n; for (let i = 0; i < n; i++) { const x = u * (i + 0.5); c.fillStyle = '#d9cca6'; c.beginPath(); c.moveTo(x - u * 0.45, 0); c.lineTo(x + u * 0.45, 0); c.lineTo(x + u * 0.45, Y * 0.62); c.lineTo(x + u * 0.16, Y * 0.8); c.lineTo(x + u * 0.16, Y); c.lineTo(x - u * 0.16, Y); c.lineTo(x - u * 0.16, Y * 0.8); c.lineTo(x - u * 0.45, Y * 0.62); c.fill(); box(c, x - u * 0.13, Y * 0.2, u * 0.26, Y * 0.34, '#7c3f33'); } };
+  for (const w of [[-1833.4, 1871.7, -1848.4, 1871.45], [-1849.9, 1872.9, -1849.75, 1876.0], [-1848.25, 1876.0, -1847.62, 1910.67], [-1848.4, 1871.45, -1849.9, 1872.9]] as [number, number, number, number][]) { // cornice and frieze follow the wall, with a step out at the bays
+    const q = k.wall(...w, y), l = Math.hypot(w[2] - w[0], w[3] - w[1]), n = Math.max(1, Math.round(l / 5)); q.draw.box(-0.25, H - 0.62, 0, 0.62, 1.3, l + 0.06, cream, 0, 'k'); for (let i = 0; i < n; i++) q.board(l / n, 1.2, pendants, 0.085, H - 0.66, l / 2 - (l * (i + 0.5)) / n, { key: `pendants${Math.round(l / n)}`, px: 56 });
+    q.draw.box(0.1, H + 0.1, 0, 0.8, 0.26, l + 0.5, red, 0); q.draw.box(0.02, H - 0.12, 0, 0.4, 0.16, l + 0.2, red, 0, 'k');
+  }
+  const f = k.wall(-1825.78, 1872.9, -1832.6, 1872.2, y); blade(f, '*TAVERN', { z: -1.2, y: 4.6, h: 5.2, d: 0.85, body: 0x5a2f28, css: '#5a2f28', color: '#f2ead6', gap: 1.4, edge: 0xcdb27a });
+}
 
 // ------------------------------------------------------------ Ashland Avenue at the Polish Triangle ----
 const COPPER = 0x74a892, PATINA = 0x8fbda8;
@@ -472,7 +488,7 @@ function studios(k: Kit) {
 
 /** Fronts without a tree before them. */
 const OPEN = [[-2404.07, 1068.64, -2420.47, 1069.05], [-2214.98, 1136.45, -2220.65, 1131.24], [-2122.45, 1215.68, -2139.35, 1201.46], [-2168.62, 1176.42, -2174.23, 1171.65], [-2158.43, 1158.67, -2146.77, 1168.52], [-1996.82, 1323.64, -2002.73, 1318.56],
-  [-2037.54, 1288.72, -2042.68, 1283.96], [-2032.94, 1265.89, -2010.48, 1284.99], [-1968.91, 1320.66, -1963.3, 1324.98], [-1848.72, 1422.69, -1837.44, 1432.56], [-1691.74, 1556.97, -1686.44, 1561.58], [-1644.88, 1624.40, -1650.33, 1619.78], [1937.39, 1791.62, 1921.57, 1792.19], [1888.78, 1792, 1842.73, 1794.5], [-2267.85, 967.14, -2267.49, 979.80], [1050.61, -69.73, 1067.51, -29.51], [-1438.8, 1700, -1438.08, 1742], [812.29, -548.73, 805.4, -564.61], [1215.25, 348.49, 1202, 320], [1201.9, 996.87, 1194.15, 997.0]];
+  [-2037.54, 1288.72, -2042.68, 1283.96], [-2032.94, 1265.89, -2010.48, 1284.99], [-1968.91, 1320.66, -1963.3, 1324.98], [-1848.72, 1422.69, -1837.44, 1432.56], [-1691.74, 1556.97, -1686.44, 1561.58], [-1644.88, 1624.40, -1650.33, 1619.78], [1937.39, 1791.62, 1921.57, 1792.19], [1888.78, 1792, 1842.73, 1794.5], [-2267.85, 967.14, -2267.49, 979.80], [1050.61, -69.73, 1067.51, -29.51], [-1438.8, 1700, -1438.08, 1742], [812.29, -548.73, 805.4, -564.61], [1215.25, 348.49, 1202, 320], [1201.9, 996.87, 1194.15, 997.0], [-1825.78, 1872.2, -1849.6, 1872], [-1849.6, 1872, -1848.6, 1892]];
 
 /** Main streets south of Fullerton Avenue: what is added by hand, see world/book/streetssouth.ts for the walls themselves. */
 export function streetssouth(g: Game) {
@@ -486,6 +502,7 @@ export function streetssouth(g: Game) {
     ['milwaukee1380', -1843, 1428, 200, n1391, n1389], ['milwaukee1360', -1790, 1500, 180, n1360],
     ['milwaukee1310', -1668, 1590, 220, n1323, n1308],
   ]);
+  group(g, 'divisionwood', -1842, 1880, 220, wood);
   group(g, 'alehouse', 1198, 996, 180, alehouse);
   group(g, 'clark2350', 809, -556, 200, n2350);
   quarter(g, 'polishtriangle', -1438, 1722, [['ashland1229', -1437, 1735, 220, bank1229], ['ashland1239', -1438, 1714, 220, n1237, n1239]]);
