@@ -17,7 +17,7 @@ npm install
 npm start
 ```
 
-Your browser opens at http://localhost:5173. The map data is already in `public/data`.
+Your browser opens at http://localhost:5173. If that port is taken, set the environment variable `PORT` to another number. The map data is already in `public/data`.
 Use a current Chrome, Edge, Firefox or Safari.
 
 ## Play it on a phone
@@ -47,7 +47,8 @@ phone's camera. It stops when you press Ctrl+C. Nothing is put on the internet.
 npm run build
 ```
 
-This makes the folder `dist`, about 55 MB of plain files. Any web host can serve it. There is no server part.
+This makes the folder `dist`, about 55 MB of plain files. Any web host can serve it from the top of a domain
+or subdomain, not from a subfolder. There is no server part.
 On Cloudflare Pages, connect the repository and set the build command to `npm run build` and the output
 directory to `dist`.
 

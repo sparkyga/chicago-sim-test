@@ -51,7 +51,7 @@ export class Hud {
   /** A controller is in use, so its buttons are named instead of keys. */
   private pad = false;
   setPad(on: boolean) { if (on === this.pad) return; this.pad = on; this.keyLine = this.taskKey = ''; this.hint.replaceChildren(...hints(on)); }
-  private name(code: string, name: string) { return this.pad ? PADS[code] ?? name : name; }
+  name(code: string, name: string) { return this.pad ? PADS[code] ?? name : name; }
   /** Runs when a start button is pressed. True means begin at the beach. */
   onStart: (fresh: boolean) => void = () => {};
 

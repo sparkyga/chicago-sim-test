@@ -10,11 +10,11 @@ export class Ask {
 
   constructor() { this.root.append(this.who, this.line, this.list); this.root.hidden = true; this.root.setAttribute('role', 'group'); }
 
-  open(who: string, line: string, options: string[], leave: string) {
+  open(who: string, line: string, options: string[], leave: string, key = 'Backspace') {
     text(this.who, who); text(this.line, line); show(this.line, !!line);
     const make = (i: number | null, cls = '') => { const b = button('', () => {}, cls); b.onclick = null; press(b, () => this.onPick(i)); return b; };
     const out = make(null, 'leave');
-    out.append(el('kbd', '', 'Backspace'), el('span', '', leave));
+    out.append(el('kbd', '', key), el('span', '', leave));
     this.list.replaceChildren(...options.map((o, i) => { const b = make(i); b.append(el('kbd', '', String(i + 1)), el('span', '', o)); return b; }), out);
     this.at = -1;
     show(this.root, true);

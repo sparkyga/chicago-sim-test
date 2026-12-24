@@ -239,7 +239,7 @@ export class Game {
   /** Ask the player to pick an answer. Gives its index, or null when they walk away. */
   ask(who: string, line: string, options: string[], leave = 'Never mind'): Promise<number | null> {
     this.answer(null);
-    this.question.open(who, line, options, leave);
+    this.question.open(who, line, options, leave, this.hud.name('Backspace', 'Backspace'));
     return new Promise((done) => { this.asking = { done, n: options.length, x: this.player.x, z: this.player.z }; });
   }
   private answer(i: number | null) { const a = this.asking; this.asking = null; this.question.close(); if (a) { if (i !== null) audio.play('click'); a.done(i); } }

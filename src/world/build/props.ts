@@ -72,7 +72,11 @@ function furniture(a: Pack['a'], size: number, H: HeightGrid, S: Shape, posts: P
           for (const k of [-1.9, 1.9]) S.box(0.65, 1.2, k, 0.1, 2.4, 0.1, 0x2e3436, 0, 'tb');
           S.quad([-0.7, 0.3, 1.85], [-0.7, 0.3, -1.85], [-0.7, 2.2, -1.85], [-0.7, 2.2, 1.85], 0x9fb9c0, 0, true);
           S.box(-0.35, 0.5, 0, 0.4, 0.06, 2.4, 0x5b5f5f);
-          S.box(0.0, 1.3, 1.95, 1.2, 1.7, 0.08, 0xd8e2e0, 8);
+          // A plain poster in the light box, both sides.
+          S.box(0.0, 1.3, 1.95, 1.2, 1.7, 0.08, 0x2e3436);
+          S.box(0.0, 1.55, 1.95, 1.08, 1.06, 0.1, 0x4f7d5a, 8);
+          S.box(0.0, 0.76, 1.95, 1.08, 0.44, 0.1, 0xa89868, 8);
+          S.box(0.0, 1.72, 1.95, 0.5, 0.34, 0.12, 0xa89868, 8);
         }
         break;
       case P.HYDRANT:

@@ -4,7 +4,7 @@ How to add a hand-built place, a person, a quest or a game. Read `src/landmarks/
 
 ## Ground rules
 
-- Everything runs in the browser on the player's own computer or phone. No deployment, no online features, no accounts. Nothing is fetched except live weather and scores, which `src/core/live.ts` handles.
+- Everything runs in the browser on the player's own computer or phone. No server part, no online features, no accounts. Nothing is fetched except live weather and scores, which `src/core/live.ts` handles.
 - No downloaded models, textures, sounds or fonts. Geometry and sound are made in code. Artwork is drawn on a canvas.
 - No logos. A name in plain lettering is fine. Do not copy lyrics, scripts or long quotes.
 - Real positions, sizes and heights wherever the map data has them. Write down whatever is guessed, for `LOG.md`.

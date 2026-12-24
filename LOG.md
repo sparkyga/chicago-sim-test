@@ -83,6 +83,7 @@ Wrong or approximate:
 
 - Vehicles follow simple rules, not real physics. They do not tip over, take damage or run out of fuel.
 - The ceiling is a game rule. The tallest building on the map reaches 249 m.
+- Coming back to the game puts you on the ground, even if you left it on an L platform or a roof.
 - One personal vehicle at a time. Calling another one, a teleport, or walking 180 m away removes the old one.
 - Boats can beach anywhere the water ends. Docks have no moorings.
 - Cars, the bus and the helicopter treat fences and railings as walls, and drive through hedges and small signs.
