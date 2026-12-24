@@ -22,6 +22,8 @@ export interface Settings {
   auto: boolean;
   /** Draw at most 30 frames a second, which keeps phones and laptops cool. */
   calm: boolean;
+  /** The ghost in races: one's own best run, a run at gold pace, or none. */
+  raceAgainst: 'best' | 'gold' | 'off';
   /** How much the view goes with the steps, through one's own eyes. */
   sway: 'off' | 'gentle' | 'full';
 }
@@ -43,6 +45,7 @@ export const DEFAULTS: Settings = {
   hints: true,
   auto: true,
   calm: false,
+  raceAgainst: 'best',
   sway: 'gentle',
 };
 
@@ -56,7 +59,7 @@ const KEY = 'chicago-sim.settings';
 type Of<T> = { [K in keyof Settings]: Settings[K] extends T ? K : never }[keyof Settings];
 /** What makes sense. A damaged entry must not leave the player with a view of 3 degrees and no way to see the settings. */
 const RANGE: Record<Of<number>, [number, number]> = { sensitivity: [0.2, 3], fov: [55, 100], viewRadius: [160, 760], renderScale: [0.3, 1], volume: [0, 1], life: [0, 2] };
-const ONE_OF: Record<Of<string>, readonly unknown[]> = { time: ['live', 'morning', 'noon', 'sunset', 'night'], weather: ['live', 'clear', 'cloudy', 'rain', 'storm', 'snow', 'fog'], season: ['live', 'spring', 'summer', 'autumn', 'winter'], route: ['maps', 'ground', 'off'], sway: ['off', 'gentle', 'full'] };
+const ONE_OF: Record<Of<string>, readonly unknown[]> = { time: ['live', 'morning', 'noon', 'sunset', 'night'], weather: ['live', 'clear', 'cloudy', 'rain', 'storm', 'snow', 'fog'], season: ['live', 'spring', 'summer', 'autumn', 'winter'], route: ['maps', 'ground', 'off'], sway: ['off', 'gentle', 'full'], raceAgainst: ['best', 'gold', 'off'] };
 
 export function loadSettings(): Settings {
   try {
