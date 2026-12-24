@@ -54,7 +54,7 @@ export function around(p: Place, x: number, z: number, half: number, f: (D: Shap
 
 // ------------------------------------------------- seen from everywhere ----
 /** Spires, domes and tower tops, which show from far beyond the detailed blocks. In world coordinates; one draw call, always there.
- *  Those of Wicker Park and the river are in polish.ts and sixcorners.ts. */
+ *  The one of the Robey is in sixcorners.ts; churches with files of their own have stand-ins there, see standins.ts. */
 export function steeples() {
   const S = new Shape(), at = (n: Name) => { const [x, y, z, a] = AT[n]; S.at(x, y, z, a); };
 

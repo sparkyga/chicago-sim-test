@@ -10,7 +10,7 @@ import * as L from './exteriors/lakeview';
 import * as A from './exteriors/lincolnpark';
 import * as N from './exteriors/monuments';
 import { kostka, kostkaFar, kostkaFront, kostkaTop } from './exteriors/kostka';
-import * as K from './exteriors/polish';
+import { orthodox, orthodoxFar, orthodoxTop } from './exteriors/orthodox';
 import { trinity, trinityFar, trinityFront, trinityTop } from './exteriors/trinity';
 import * as O from './exteriors/northside';
 import * as T from './exteriors/oldtown';
@@ -156,14 +156,16 @@ export function exteriors(g: Game) {
   group(g, 'alphonsus', -1192, -1763, 'chunk', H.alphonsus);
   group(g, 'kostka', -1009, 1559, 'chunk', kostka);
   group(g, 'trinity', -1084, 1964, 'chunk', trinity);
-  group(g, 'orthodox', -2638, 1996, 'chunk', K.orthodox);
+  clear(g, -2631, 2012, 6, { trees: false, furniture: false, buildings: true }); // the rectory
+  group(g, 'orthodox', -2638, 1996, 'chunk', orthodox);
   group(g, 'angels', -1832, 472, 'chunk', angels);
   // Spires and domes show from much further away than that.
-  const S0 = H.steeples(); K.polishSteeples(S0); W6.crown(S0);
+  const S0 = H.steeples(); W6.crown(S0);
   const far = new Standins(g, S0);
   far.add('angelsfront', -1804, 472, angelsFar, angelsFront, angelsTop);
   far.add('kostkafront', -1036, 1559, kostkaFar, kostkaFront, kostkaTop);
   far.add('trinityfront', -1057, 1963, trinityFar, trinityFront, trinityTop);
+  far.add('orthodoxtower', -2650, 1997, orthodoxFar, orthodoxTop);
   g.stage.scene.add(far.mesh());
   acts(g);
 }
