@@ -22,6 +22,7 @@ export class Booth {
   private lamps: THREE.CanvasTexture; private strip: THREE.CanvasTexture; private numbers: THREE.CanvasTexture; private note: THREE.CanvasTexture;
   readonly ring: THREE.Mesh; readonly blind: THREE.Mesh; readonly egg: THREE.Mesh; readonly grain: THREE.Mesh;
   readonly heat: THREE.Mesh;
+  /** Lamps on the painted boards: bright by day, nearly off when she is not at work. */ readonly shine = { value: 1.1 };
   private shown = ''; private said = '?'; private read = '';
 
   constructor(readonly y: number, last: string) {
@@ -78,8 +79,8 @@ export class Booth {
     const canvas = (w: number, h: number) => { const e = document.createElement('canvas'); e.width = w; e.height = h; return new THREE.CanvasTexture(e); }, plate = (t: THREE.Texture, u0: number, v0: number, u1: number, v1: number, x1: number, m: THREE.Material) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([p(u0, v0, x1), p(u1, v0, x1), p(u1, v1, x1), p(u0, v1, x1)].flat(), 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); g.setIndex([0, 1, 2, 0, 2, 3]); t.colorSpace = THREE.SRGBColorSpace; if (m !== PANE) m.userData.own = true; return new THREE.Mesh(g, m); };
     this.lamps = canvas(384, 384); this.strip = canvas(COLS * 8, ROWS * 8 + 8); this.numbers = canvas(512, 220); this.note = canvas(384, 384);
     const L = plate(this.lamps, g0[0] - d, g0[1] - d, g1[0] + d, g1[1] + d, F - 0.02, new THREE.MeshBasicMaterial({ map: this.lamps, transparent: true, depthWrite: false })); L.renderOrder = 2;
-    const U = plate(this.strip, -STRIP.w, STRIP.y0, STRIP.w, STRIP.y1, STRIP.x, new THREE.MeshBasicMaterial({ map: this.strip })), N = plate(this.numbers, -0.005, HEAD.y0 + 0.155, HEAD.w - 0.13, HEAD.y1 - 0.075, HEAD.x + 0.006, decalMaterial(this.numbers, 1.1));
-    this.blind = plate(this.note, -W + 0.06, Y0 + 0.02, mull - 0.02, Y1 - 0.02, F - 0.028, decalMaterial(this.note, 0.35));
+    const U = plate(this.strip, -STRIP.w, STRIP.y0, STRIP.w, STRIP.y1, STRIP.x, new THREE.MeshBasicMaterial({ map: this.strip })), N = plate(this.numbers, -0.005, HEAD.y0 + 0.155, HEAD.w - 0.13, HEAD.y1 - 0.075, HEAD.x + 0.006, decalMaterial(this.numbers, 1));
+    this.blind = plate(this.note, -W + 0.06, Y0 + 0.02, mull - 0.02, Y1 - 0.02, F + 0.006, decalMaterial(this.note, 0.35));
     const glass = plate(this.lamps, -W + 0.07, Y0 + 0.01, W - 0.07, Y1 - 0.01, F - 0.004, PANE); glass.renderOrder = 4;
     const R = new Shape(), rs = LAMPS.size / 2 + 0.012; for (const [a, b] of [[[-rs, -rs], [rs, -rs]], [[rs, -rs], [rs, rs]], [[rs, rs], [-rs, rs]], [[-rs, rs], [-rs, -rs]]]) R.beam(p(a[0], a[1], 0), p(b[0], b[1], 0), 0.017, 0xffd76a, M.LIT); this.ring = solid(R); this.ring.castShadow = false; this.ring.visible = false;
     const E = new Shape(); E.ball(0, 0.026, 0, 0.026, 0.026, 0.021, 12, 0xf6e8d2, M.GLOSS); this.egg = solid(E); this.egg.position.set(...(NEST as [number, number, number])); this.egg.rotation.y = 0.5; this.egg.visible = false;
@@ -88,7 +89,7 @@ export class Booth {
 
     // Nobody walks through it.
     B.block([[K, -W], [F + 0.05, -W], [F + 0.05, W + 0.1], [K, W + 0.1]], -0.6, 2.5);
-    const print = art.mesh(1.1); // it stands with its face to the north, and lamps shine on what it says print.castShadow = false;
+    const shone = <T extends THREE.Mesh>(m: T) => { const q = m.material as THREE.Material, f = q.onBeforeCompile.bind(q); q.onBeforeCompile = (e, r) => { f(e, r); e.uniforms.uLit = this.shine; }; return m; }; shone(N); const print = shone(art.mesh(1)); // it stands with its face to the north, and lamps shine on what it says print.castShadow = false;
     this.root = B.group(print, ...this.bulbs, U, N, L, this.blind, glass, this.ring, this.egg, this.grain, this.heat);
     this.board('.........', null, false); this.say(last); this.count(0, 0);
   }
@@ -136,7 +137,7 @@ export class Booth {
   /** What hangs in the glass when she is not at work. */
   hang(text: [string, string]) {
     const c = (this.note.image as HTMLCanvasElement).getContext('2d')!, w = 384, h = 384; c.fillStyle = '#ece0c2'; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(120,90,50,0.10)'; for (let i = 0; i < 24; i++) c.fillRect(0, i * 16, w, 7); c.strokeStyle = '#8f2620'; c.lineWidth = 8; c.strokeRect(20, 20, w - 40, h - 40);
-    words(c, text[0].split('|')[0], w / 2, h * 0.30, w * 0.76, h * 0.19, '#8f2620', 900); words(c, text[0].split('|')[1], w / 2, h * 0.49, w * 0.76, h * 0.19, '#8f2620', 900); text[1].split('|').forEach((s, i, l) => words(c, s, w / 2, h * (0.73 + (i - (l.length - 1) / 2) * 0.10), w * 0.76, h * 0.085, '#4a3a2c', 700, "'Overpass', Arial, sans-serif")); this.note.needsUpdate = true;
+    words(c, text[0].split('|')[0], w / 2, h * 0.26, w * 0.80, h * 0.24, '#8f2620', 900); words(c, text[0].split('|')[1], w / 2, h * 0.49, w * 0.80, h * 0.24, '#8f2620', 900); text[1].split('|').forEach((s, i, l) => words(c, s, w / 2, h * (0.73 + (i - (l.length - 1) / 2) * 0.115), w * 0.80, h * 0.105, '#4a3a2c', 700, "'Overpass', Arial, sans-serif")); this.note.needsUpdate = true;
   }
 
   /** Which half of the bulbs is on: 0, 1, both (2) or none (-1). */

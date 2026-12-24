@@ -46,7 +46,7 @@ export function ruth(g: Game) {
     k.solids.posts.push({ x: cx + Math.cos(COW.turn) * 0.55, z: cz - Math.sin(COW.turn) * 0.55, r: 0.42, y0: y - 1, y1: y + 1.6 }, { x: cx - Math.cos(COW.turn) * 0.35, z: cz + Math.sin(COW.turn) * 0.35, r: 0.45, y0: y - 1, y1: y + 1.6 });
     const pose = () => {
       const s = day ? 'day' : out ? 'out' : 'dusk'; if (s === was) return; was = s; if (play.on) return;
-      booth.blind.visible = !day; booth.blink(day ? 0 : -1); glow.level = day ? 0.8 : out ? 0.10 : 0.34; glow.color = day ? 0xffdca6 : 0xff9a5a; hen.beast.size = out ? 0 : 1.14; booth.heat.visible = !out;
+      booth.blind.visible = !day; booth.blink(day ? 0 : -1); glow.level = day ? 0.8 : out ? 0.10 : 0.34; booth.shine.value = day ? 1.1 : out ? 0.12 : 0.26; glow.color = day ? 0xffdca6 : 0xff9a5a; hen.beast.size = out ? 0 : 1.14; booth.heat.visible = !out;
       const p = play.at(0.30, 0, -0.02); hen.be(day ? 'look' : 'sleep'); hen.put(p[0], y + CASE.floor + 0.005, p[2], BOOTH.a + (day ? -0.45 : 0.9)); cow.asleep = !day; first = true;
     };
     play.rest(); booth.egg.visible = g.quests.has(ID); pose();
