@@ -3,6 +3,7 @@ import type { Game } from '../game/game';
 import type { Room } from '../render/rooms';
 import { U } from '../render/materials';
 import { LIT, withCourts, type Court, type Group } from './courts/data';
+import { grounds } from './courts/grounds';
 import { Hoops } from './courts/hoops';
 import { settle } from './courts/hosts';
 import { furnish } from './courts/look';
@@ -38,6 +39,7 @@ export function courts(g: Game) {
   const hoops = new Hoops(g), tennis = new Tennis(g);
   shine(g.stage.sun);
   withCourts((groups) => {
+    grounds(g, groups);
     // The regulars wait beside the net, on the side away from the racket.
     settle(g, (h) => { const c = groups.flatMap((q) => q.courts).find((q) => Math.hypot(q.x - h.x, q.z - h.z) < 6); if (!c) return null; const [x, z] = c.world(1.6, -c.side * (c.w - 0.6)); return { x, z, yaw: c.yaw(1) + 0.9 }; });
     for (const q of groups) {
