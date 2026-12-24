@@ -25,7 +25,9 @@ const widget = (p) => p.evaluate(async () => { const t0 = performance.now(); whi
   let log = [];
   await go({ device: { viewport: { width: 640, height: 360 }, timezoneId: 'Asia/Tokyo' }, before: async (ctx, p) => { await at('2026-04-10T15:07:00-05:00')(ctx, p); await serve(log, { api: meteo({ weather_code: 63, rain: 1.1 }), 'air-quality-api': { current: { us_aqi: 57.4 } }, 'marine-api': { current: { wave_height: 5.2 } }, statsapi: ball })(ctx); } }, async (p) => {
     const w = await widget(p);
-    t.ok(w.clock === '3:07 PM' && w.day === 'Fri, Apr 10', `shows Chicago time on a computer in Tokyo (${w.clock}, ${w.day})`);
+    // The clock starts at 3:07 and runs on while the map loads, which takes over a minute on a busy machine.
+    const past = await p.evaluate(() => (Date.now() - Date.parse('2026-04-10T15:07:00-05:00')) / 60000), [, h, m] = /^(\d+):(\d+) PM$/.exec(w.clock) ?? [], ran = h * 60 + +m - 187;
+    t.ok(past >= 0 && past < 30 && ran <= past && ran > past - 1.2 && w.day === 'Fri, Apr 10', `shows Chicago time on a computer in Tokyo (${w.clock}, ${w.day})`);
     t.ok(/^Sets 7:2\d PM$/.test(w.sun), `knows the sunset (${w.sun})`);
     t.ok(w.temp === '41°' && w.sky === 'Rain, feels 33°' && /18 mph NE/.test(w.more) && /Air 57/.test(w.more) && /Waves 5 ft/.test(w.more), `shows the weather (${w.temp} ${w.sky}, ${w.more})`);
     t.ok(w.cubs === 'Cubs lost to Brewers 5–3, Apr 9' && w.flag === 'W', `last game and the flag after the last home game (${w.cubs}, ${w.flag})`);
