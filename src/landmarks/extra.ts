@@ -23,7 +23,7 @@ export function extra(g: Game) {
   hat({ id: 'boater', name: 'Straw boater', color: 0xeed79b, need: { quest: 'extra', text: 'Be in a silent film' } }, boater, { hair: 'over' });
   g.quests.add({
     id: 'extra', name: 'Extra wanted', xp: 300, x: HIRE.x, z: HIRE.z, look: [LOT_AT.x, LOT_AT.z - 1],
-    what: 'They are shooting a silent film at Byron and Western. They need somebody who can fall down.', steps: ['The film opens at the Music Box tonight. Dot is expecting you.'],
+    what: 'They are shooting a silent film at Byron and Western. They need somebody who can fall down.', steps: ['The film opens at the Music Box tonight. Dot is expecting you.'], done: 'The film is at the Music Box. Cleo at Byron and Western would make another.',
   });
   const film = () => unpack(g.store.data.film), title = (p: Print) => titleOf(p.look), C = g.store.data.counts;
   g.news.add({ id: 'extra', ad: 'EXTRA WANTED. No lines. Bring own hat. Byron and Western.', head: (d) => { const p = unpack(d.film); return `'${p ? title(p) : 'THE EXTRA'}' OPENS. LION UNAVAILABLE FOR COMMENT.`; } });

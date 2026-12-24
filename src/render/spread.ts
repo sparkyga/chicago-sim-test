@@ -40,6 +40,10 @@ export class Spread {
   /** Change the bands, for a lighter or a fuller picture. */
   set(edges: number[], cast: number) { if (edges.some((e, i) => e !== this.edges[i]) || cast !== this.cast) { this.edges = edges; this.cast = cast; this.dirty = true; } }
 
+  /** None within r metres of a point: x, z, r. */
+  without(gap: readonly [number, number, number] | null) { if (gap !== this.gap) { this.gap = gap; this.dirty = true; } }
+  private gap: readonly [number, number, number] | null = null;
+
   /** Sort again once the camera has moved a few metres. */
   update(x: number, z: number) {
     if (this.dirty || Math.hypot(x - this.at[0], z - this.at[1]) >= 7) this.sort(x, z);
@@ -58,7 +62,7 @@ export class Spread {
       const o = i * 16, X = l.m[o + 12] + l.x, Z = l.m[o + 14] + l.z, d = (X - x) ** 2 + (Z - z) ** 2;
       let b = 0;
       while (b < L && d >= E[b]) b++;
-      if (b === L) continue;
+      if (b === L || (this.gap && (X - this.gap[0]) ** 2 + (Z - this.gap[1]) ** 2 < this.gap[2] ** 2)) continue;
       const s = B[b], q = s.n * 16, A = s.im.array;
       for (let k = 0; k < 16; k++) A[q + k] = l.m[o + k];
       A[q + 12] = X; A[q + 14] = Z;

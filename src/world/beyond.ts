@@ -114,8 +114,10 @@ export class Beyond {
     this.walls = p.walls;
     const [a, b] = [p.near, p.far];
     this.sheets = [{ cls: p.cls.far, ...size(p.cls.far, b.box), x: b.box[0], z: b.box[1] }, { cls: p.cls.near, ...size(p.cls.near, a.box), x: a.box[0], z: a.box[1] }];
-    this.root.visible = true;
-    this.world.around(true);
+    // Its programs first, or the picture would stand still while the graphics chip gets them ready.
+    const some = new THREE.Group(), none = new THREE.BufferGeometry(), show = () => { this.root.visible = true; this.world.around(true); this.eye.x = 1e9; };
+    for (const k of ['position', 'normal']) none.setAttribute(k, new THREE.BufferAttribute(new Float32Array(9), 3)); for (const m of [this.mat.land, this.mat.block, this.mat.row, this.mat.span]) some.add(new THREE.Mesh(none, m));
+    if (this.world.warm) this.world.warm(some).then(show, show); else show();
   }
 
   /** Tall and wide buildings and lights of a large piece of the city. */

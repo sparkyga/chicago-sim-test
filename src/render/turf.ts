@@ -81,7 +81,7 @@ void coverAt(vec2 w, out vec4 m, out vec4 o) {
   o = textureLod(uCover, vec3(fract(g), l + 1.0), 0.0) * vec4(${WIDE.toFixed(1)}, 1.0, 1.0, 1.0);
 }
 /** The share of the sky over a spot: see gSky. */
-float skyOver(int k, vec4 m, vec4 o) { return 1.0 - max(k == 16 ? 0.0 : 0.40 * exp(-m.w * 0.75), 0.42 * smoothstep(0.55, 0.95, o.w)) - 0.20 * m.y; }
+float skyOver(int k, vec4 m, vec4 o) { return 1.0 - max(k == 16 ? 0.0 : 0.40 * exp(-m.w * 0.75), 0.42 * smoothstep(0.80, 0.97, o.w)) - 0.20 * m.y; }
 const vec3 SOIL = vec3(0.150, 0.098, 0.056), SNOW = vec3(0.94, 0.97, 1.015);
 bool roadway(int k) { return k == 1 || k == 2 || k == 30 || k == 31 || k == 32; }
 bool soft(int k) { return k >= 11 && k <= 15 || k == 19 || k == 24; }

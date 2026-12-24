@@ -33,5 +33,5 @@ export function invitation(g: Game, read: () => void) {
   const rustle = () => { audio.hiss(3600, 0.9, 0.05, 0.12, 0, 0.02); audio.hiss(2200, 0.8, 0.03, 0.10, 0.09, 0.02); }, done = () => { box.remove(); if (!said) { said = true; read(); } }, turn = () => { over = !over; both.classList.toggle('over', over); rustle(); };
   press(both, turn); g.hud.root.prepend(box); rustle();
   const P = g.player, [x, y, z] = [P.x, P.y, P.z];
-  g.act = { title: 'Mail', music: 'walk', keys: [key('Space', 'Space', 'Turn it over'), key('KeyE', 'E', 'Put it away')], update: () => { P.x = x; P.y = y; P.z = z; P.vx = P.vz = 0; if (g.input.hit('Space')) turn(); if (g.input.hit('KeyE')) { g.input.eat('KeyE'); g.act = null; done(); } }, cancel: done };
+  g.act = { title: 'Mail', game: 'wedding', music: 'walk', keys: [key('Space', 'Space', 'Turn it over'), key('KeyE', 'E', 'Put it away')], update: () => { P.x = x; P.y = y; P.z = z; P.vx = P.vz = 0; if (g.input.hit('Space')) turn(); if (g.input.hit('KeyE')) { g.input.eat('KeyE'); g.act = null; done(); } }, cancel: done };
 }

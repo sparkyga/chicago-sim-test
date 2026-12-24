@@ -5,6 +5,7 @@ import { U } from '../../src/render/materials';
 import { Breakers } from '../../src/game/breakers';
 import { buildCover, COVER } from '../../src/world/build/cover';
 import { C } from '../../src/world/classes';
+import { P } from '../../src/world/build/props';
 
 const t = suite('light'), sun = new THREE.DirectionalLight(), air = new Atmosphere(sun), eye = new THREE.Vector3(0, 5, 0), at = (time, o = {}, dt = 0) => { air.flash = 0; air.apply({ ...CLEAR, cloud: 0.12, ...o, time: new Date(time) }, eye, dt); };
 const lum = (c) => c.r * 0.3 + c.g * 0.6 + c.b * 0.1, SKIES = { clear: {}, broken: { cloud: 0.5 }, grey: { cloud: 1 }, rain: { cloud: 1, rain: 0.65, wet: 1, visibility: 7000 }, storm: { cloud: 1, rain: 1, wet: 1, visibility: 4500, wind: [9, 7] }, snow: { cloud: 1, snow: 0.7, snowCover: 0.9, visibility: 3000 }, fog: { cloud: 0.85, visibility: 260 } };
@@ -47,10 +48,10 @@ const watch = () => [U.uSkyTop, U.uSkyMid, U.uSkyLow, U.uSkyWarm].flatMap((u) =>
 }
 { // the light of a shop window, and the dark under a deck: a block of walk with a lawn on it
   const N = 512, cls = new Uint8Array(N * N).fill(C.SIDEWALK), none = { n: 0, m: new Float32Array(0) }; for (let j = 0; j < 40; j++) cls.fill(C.BUILDING, j * N, j * N + N); for (let j = 60; j < 200; j++) cls.fill(C.LAWN, j * N + 300, j * N + 400);
-  const m = buildCover(cls, none, 256, [], [100, 200, 140, 200, 100, 240], [40, 20, 60, 20, 0, 1]), P = COVER * COVER * 4, px = (x, z, k) => m[P + (z * COVER + x) * 4 + k], plain = buildCover(cls, none, 256);
+  const m = buildCover(cls, none, 256, [100, 200, 140, 200, 100, 240], [40, 20, 60, 20, 0, 1]), PAGE = COVER * COVER * 4, px = (x, z, k) => m[PAGE + (z * COVER + x) * 4 + k], plain = buildCover(cls, none, 256);
   t.ok(px(50, 21, 2) > 150 && px(50, 24, 2) < px(50, 21, 2) && px(50, 30, 2) === 0 && px(90, 21, 2) === 0, 'a shop window lights the walk before it, less with every metre, and nothing else');
   t.ok(px(108, 208, 3) > 200 && px(200, 208, 3) === 0, 'it is dim under a deck');
-  let soft = 0; for (let j = 0; j < COVER; j++) for (let i = 0; i < COVER; i++) if (cls[j * 2 * N + i * 2] === C.LAWN && px(i, j, 2) !== plain[P + (j * COVER + i) * 4 + 2]) soft++;
+  let soft = 0; for (let j = 0; j < COVER; j++) for (let i = 0; i < COVER; i++) if (cls[j * 2 * N + i * 2] === C.LAWN && px(i, j, 2) !== plain[PAGE + (j * COVER + i) * 4 + 2]) soft++;
   t.ok(!soft, 'no lawn takes it for a wood');
 }
 { // breakers
@@ -58,8 +59,10 @@ const watch = () => [U.uSkyTop, U.uSkyMid, U.uSkyLow, U.uSkyWarm].flatMap((u) =>
   await s.put(2180, 590, 0); s.run(0.3);
   const storm = tries(2199, 590, [9, 8], undefined, 0), swell = tries(2199, 590, [1, 0], 8, 0), calm = tries(2199, 590, [2, 1], undefined, 0), ice = tries(2199, 590, [9, 8], undefined, 1);
   t.ok(storm > 20 && swell > 10 && !calm && !ice, `waves break on the wall off the beach: ${storm} in 40 s of storm, ${swell} in a swell, ${calm} when it is calm, ${ice} in ice`);
-  await s.put(-67, 296, 0); s.run(0.3); const heads = [...W.halos.lots.values()].reduce((n, l) => n + l.length / 3, 0);
+  await s.put(-67, 296, 0); s.run(0.3);
+  // Every lamp of the blocks that are there, and the tall ones on expressways twice: they have two arms.
+  const heads = [...W.halos.lots.values()].reduce((n, l) => n + l.length / 3, 0), lamps = [...W.chunks.values()].reduce((n, c) => { const { pt, pv } = c.raw; let k = 0; if (pt) for (let i = 0; i < pt.length; i++) if (pt[i] === P.LAMP) k += pv[i] === 3 ? 2 : 1; return n + k; }, 0);
   t.ok(!tries(-67, 296, [9, 8], undefined, 0), 'none in a street');
-  t.ok(heads > 40 && heads < 1600, `${heads} street lamps glow around a side street, fewer than there is room for`);
+  t.ok(heads > 0 && heads === lamps && heads < 1600, `${heads} heads of lamps glow around a side street, all of the ${lamps} in the map, fewer than there is room for`);
 }
 t.done();

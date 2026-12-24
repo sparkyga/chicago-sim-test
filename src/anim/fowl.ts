@@ -87,7 +87,7 @@ export class Fowl {
   /** Seconds of ruffling its feathers. */ shake = 0;
   /** Folded wings 0, spread 1, for the shape; the tail likewise. */ open = 0; fan = 0;
   afloat = false; private paddle = Math.random(); private wet = 0;
-  /** In the air: 0 on foot, 1 flying. */ air = 0; private wingAt = Math.random() * TAU; private gear = 0; private effort = 0; private up = 0;
+  /** In the air: 0 on foot, 1 flying. */ air = 0; /** Where in its beat the wings are: 0 up, half a turn down. */ wingAt = Math.random() * TAU; private gear = 0; private effort = 0; private up = 0;
   readonly tall: number;
   private R = new Reach(); private far: number; private t = Math.random() * 60; private go = 0;
   private rel = 0; private thrust = 0; private step = false; private sag = 0; private rise = 0;

@@ -5,17 +5,19 @@
 .lids i.low { bottom: 0; border-radius: 50% 50% 0 0 / 14% 14% 0 0; }
 .lids u { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse 60% 48% at 62% 60%, #d9661fd0 0%, #8a3410a8 38%, #2a0e0670 70%, transparent 100%); }
 .lidsay { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); padding: 0 7vw; pointer-events: none; color: #f3ead8; font-weight: 600; font-size: clamp(20px, 2.5vw, 32px); line-height: 1.32; text-shadow: 0 1px 10px #000c; }
-.lidsay div { max-width: 19em; margin: 0 auto; text-align: center; transform: translateX(calc(var(--pan, 0) * 14vw)); }
+.lidsay div { max-width: min(19em, 100%, 86vw / var(--ui, 1)); margin: 0 auto; text-align: center; scale: var(--ui, 1); transform: translateX(calc(var(--pan, 0) * 14vw)); }
 .lidsay small { display: block; font-size: 0.52em; letter-spacing: 0.02em; color: #cfa56b; margin-bottom: 0.25em; }
 .lidsay.in div { animation: lidsay .22s ease-out; }
 .lidsay.cut { top: auto; bottom: 21%; font-size: clamp(17px, 1.8vw, 24px); transform: none; }
-.lidsay.cut div { background: #17252fe6; width: max-content; max-width: 84vw; border-radius: 6px; padding: 8px 15px; transform: none; }
+.lidsay.cut div { background: rgb(23 37 47 / calc(.9 * var(--back, 1))); width: max-content; max-width: min(100%, 84vw / var(--ui, 1)); border-radius: 6px; padding: 8px 15px; transform: none; transform-origin: 50% 100%; }
 .lidsay.cut small { display: none; }
+body:not(.is-touch) .w1360 .lidsay.cut { bottom: max(21%, calc(212px * var(--ui, 1))); } /* above the messages, which stand higher in a narrow window */
 @keyframes lidsay { from { opacity: 0; } to { opacity: 1; } }
 body.onbale .hud :is(.tl, .tr, .mini, .xp, .hintline, .dot, .task) { visibility: hidden; }
 body.onbale.is-touch :is(.topkeys, .stick) { display: none; }
 .bare :is(.lidsay, .lids), .under :is(.lidsay, .lids) { visibility: hidden; }
 .is-touch .lidsay div { transform: translateX(calc(var(--pan, 0) * 4vw)); }
 .is-touch .lidsay { top: 44%; }
-.is-touch .lidsay.cut { top: auto; bottom: 34%; }
+.is-touch .lidsay.cut { top: auto; bottom: max(34%, calc(26px + 94px * var(--ui, 1) + env(safe-area-inset-bottom))); } /* above the buttons */
+@media (orientation: portrait) { .is-touch .lidsay.cut { bottom: max(34%, calc((var(--floor, 188px) + var(--mid, 0px) + 14px) * var(--ui, 1) + env(safe-area-inset-bottom))); } } /* and above the messages */
 @media (prefers-reduced-motion: reduce) { .lidsay.in div { animation: none; } }

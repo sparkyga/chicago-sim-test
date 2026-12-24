@@ -4,7 +4,7 @@ import { climbPose } from '../player/pose';
 import * as THREE from 'three';
 import { audio } from '../core/audio';
 import { key, type Input, type Key } from '../core/input';
-import { atHour, worldTime } from '../core/clock';
+import { atHour, pass, present, worldTime } from '../core/clock';
 import { Lamps } from './lamps';
 import { Patch } from './patch';
 import { Spell } from './spell';
@@ -111,6 +111,8 @@ export interface Act {
   halves?: readonly [string, string];
   /** Walking and driving go on as usual, and `update` runs after them: a race. */
   drives?: boolean;
+  /** False: no speed is shown beside its title. */
+  speed?: false;
   /** On phones: the button that goes faster, if there is one. */
   run?: string;
   /** What the soundtrack should know: a small game, fishing, a race, or `none` for silence. */
@@ -278,6 +280,7 @@ export class Game {
     this.tutorial = new Tutorial(this);
     this.ambience = new Ambience(this);
     this.music = new Soundtrack(this);
+    hud.busy = () => !!this.act?.game || this.races?.on != null;
     this.progress.quiet = () => this.tutorial.running || !!this.act?.game; // news waits until a small game is over
     this.locals = new Locals(this);
     this.passing = new Passing(this);
@@ -380,12 +383,14 @@ export class Game {
     if (this.input.padded) this.question.step(1); // so that A takes the first one
     return new Promise((done) => { this.asking = { done, n: options.length, x: this.player.x, z: this.player.z }; });
   }
+  /** Whoever asked does not wait any longer: the question goes, as if the player had walked away. */
+  unask() { this.answer(null); }
   private answer(i: number | null) { const a = this.asking; this.asking = null; this.question.close(); if (a) { if (i !== null) audio.play('click'); a.done(i); } }
 
   /** What keeps a gesture from being used, or null. */
-  private locked(i: number) { const n = EMOTES[i].need; return !n || earned(n, this.store.data) ? null : n.text ?? '???'; }
+  private locked(i: number) { const n = EMOTES[i].need; return !n || earned(n, this.store.data) ? EMOTES[i].wait?.() ?? null : n.text ?? '???'; }
   /** Everything for the wheel: first what one can do, then what is locked. Some keep quiet until they are earned. */
-  private choices(): Choice[] { const l = EMOTES.map((e, i) => ({ i, e, locked: this.locked(i) })).filter((c) => c.locked === null || !c.e.need!.hush); return [...l.filter((c) => c.locked === null), ...l.filter((c) => c.locked !== null)]; }
+  private choices(): Choice[] { const l = EMOTES.map((e, i) => ({ i, e, locked: this.locked(i) })).filter((c) => c.locked === null || !c.e.need?.hush || earned(c.e.need, this.store.data)); return [...l.filter((c) => c.locked === null), ...l.filter((c) => c.locked !== null)]; }
   private unfold() { this.wheel.open(this.choices(), this.hud.touch ? '' : this.input.padded ? 'RB' : 'Tab'); }
 
   /** Make a gesture by its place in the list. */
@@ -509,7 +514,7 @@ export class Game {
     const { player: P, world: W, input, garage: G, settings, hud } = this;
     if (this.held && !this.holds()) this.hold(false);
     const world = this.held ? 0 : dt; // the time of the world, and that of the player
-    U.uTime.value += world;
+    U.uTime.value += world; pass(dt - world, world);
     audio.beat();
     // A fast plane sees the ground coming: load ahead of it.
     const ahead = G.riding && G.current!.flight ? Math.min(2.2, (0.35 * W.radius) / Math.max(1, Math.hypot(P.vx, P.vz))) : 0;
@@ -702,7 +707,7 @@ export class Game {
     if ((this.clock -= dt) > 0) return;
     this.clock = 1;
     const d = this.live.data;
-    const h = this.races.on?.course.hour, now = new Date();
+    const h = this.races.on?.course.hour, now = present();
     this.real = conditions(h === undefined ? worldTime(now, this.settings) : atHour(worldTime(now, this.settings), h), this.live.age < 180 ? d.weather : null, d.waves, this.settings);
   }
 
@@ -976,6 +981,7 @@ export class Game {
   /** The direction nearest to `a` from which the whole avatar can be seen. */
   viewFrom(a: number) { const t = Array.from({ length: 13 }, (_, i) => a + Math.ceil(i / 2) * (i % 2 ? 0.45 : -0.45)); return t.find((q) => this.room(q, 5) >= 5) ?? t.reduce((m, q) => (this.room(q, 5) > this.room(m, 5) ? q : m)); }
 
+  private brow = new THREE.Vector3();
   /** Camera for the Look tab: in front of the avatar. */
   private portrait() {
     const cam = this.stage.camera, R = this.avatar.root, a = this.studio!, W = innerWidth, H = innerHeight, [bx, by, bw, bh] = this.studioBox();
@@ -983,7 +989,8 @@ export class Game {
     // Slide the picture so the figure stands in the part of the screen that the panel leaves free.
     cam.setViewOffset(W, H, W / 2 - bx - bw / 2, H / 2 - by - bh / 2, W, H);
     this.avatar.ghost('none');
-    const need = Math.max(2.15 * (H / Math.max(80, bh)), (1.5 * H) / Math.max(80, bw)), y = R.position.y + 1;
+    const up = Math.max(0, this.avatar.part('head').getWorldPosition(this.brow).y - R.position.y - 1.56); // on the goat the head is higher
+    const need = Math.max((2.15 + up) * (H / Math.max(80, bh)), (1.5 * H) / Math.max(80, bw)), y = R.position.y + 1 + up / 2;
     const r = Math.max(1.6, this.room(a, Math.min(11, need / 2 / Math.tan((34 * Math.PI) / 360))));
     cam.position.set(R.position.x + Math.sin(a) * r, y + 0.06, R.position.z + Math.cos(a) * r);
     cam.rotation.set(-0.02, a, 0);
@@ -995,7 +1002,7 @@ export class Game {
     hud.aloft(G.riding && !!G.current!.flight && !G.current!.grounded);
     if (!!act?.game !== this.playing) { this.playing = !!act?.game; document.body.classList.toggle('playing', this.playing); hud.hold(this.playing); if (!this.playing) this.progress.check(); }
     this.input.halves = act?.halves ?? null;
-    if (act) { hud.setRide(act.title || act.keys ? { name: act.title ?? '', note: act.note, keys: act.keys ?? [], ...(act.drives ? { speed: Math.hypot(P.vx, P.vz) * MPH } : {}) } : null); this.onKeys(act.keys ?? [], act.run ?? ''); return; }
+    if (act) { hud.setRide(act.title || act.keys ? { name: act.title ?? '', note: act.note, keys: act.keys ?? [], ...(act.drives && act.speed !== false ? { speed: Math.hypot(P.vx, P.vz) * MPH } : {}) } : null); this.onKeys(act.keys ?? [], act.run ?? ''); return; }
     if (!v) { hud.setRide(P.climb?.ladder && !hud.touch ? { name: 'Ladder', keys: [key('KeyW', 'W', 'Up'), key('KeyS', 'S', 'Down'), key('Space', 'Space', 'Let go')] } : null); this.onKeys(P.climb?.ladder ? [key('Space', 'Space', 'Let go'), VIEW] : P.swimming ? [key('Space', 'Space', 'Climb out'), VIEW] : [key('Space', 'Space', P.ahead ? 'Climb' : 'Jump'), VIEW], P.swimming ? 'Faster' : 'Run'); return; }
     const d = v.def, air = d.kind === 'air' || d.kind === 'pack', keys: Key[] = [];
     if (v.flight) {

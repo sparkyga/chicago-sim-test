@@ -7,6 +7,7 @@ import { inRing } from './collision';
 export const LANDINGS: [x: number, z: number, ux: number, uz: number, half: number][] = [
   [1514.8, -1410.7, 0, -1, 3.4], [1514.8, -1370.4, 0, 1, 3.4], // the two lanes of the Lakefront Trail over the channel of Diversey Harbor
   [1474.9, -1409.4, 0, -1, 1.7], [1474.4, -1370.4, 0, 1, 1.7], // the path on the other side of the Drive
+  [-458.4, 1050.3, 0, -1, 3.7], [-457.5, 1102.8, 0, 1, 3.7], // the track on the Cherry Avenue bridge and the walks beside it, from the avenue to the island
 ];
 /** How far the ground is raised, how steep the ramp is at most, and how steep its sides. */
 const REACH = 16, SLOPE = 0.05, SIDE = 0.5;

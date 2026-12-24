@@ -18,7 +18,7 @@ import { HeightGrid, docked, type GroundGeo, type Level } from './build/ground';
 import type { BoxGeo } from './build/buildings';
 import type { FacadeGeo } from './build/facades';
 import type { Instances } from './build/plants';
-import type { ShapeGeo } from './build/shape';
+import type { PropGeo } from './build/props';
 import { roofParams } from './build/roofs';
 import { bodies, CABINS, parkedDepth, parkedMaterial } from '../render/bodies';
 import { FAR_TREE, farTreeGeometry, geometry } from '../render/models';
@@ -48,13 +48,15 @@ export interface Chunk {
   walls: { g: THREE.BufferGeometry; mesh: THREE.Mesh; shell: number; all: number } | null;
   /** One matrix per tree, column-major, in chunk metres. `onChunk` callbacks may still change them. Species: `world.grove.kinds(world.key(i, j))`. */
   trees: Float32Array;
+  /** Which corners of walls and props belong to which house, and to which piece of street furniture: where each begins, and where the last one ends. */
+  own: { walls: Uint32Array | null; houses: Uint32Array; items: Uint32Array };
 }
 
 export interface Surface { y: number; cls: number; water: boolean; loaded: boolean }
 export interface Floor { y: number; cls: number; kind: 'ground' | 'water' | 'roof' | 'deck'; prism: Prism | null }
 
 interface NearResult {
-  ground: GroundGeo; facades: FacadeGeo | null; props: ShapeGeo; trees: Instances; cars: { set: Instances; box: Float32Array };
+  ground: GroundGeo; facades: FacadeGeo | null; props: PropGeo; trees: Instances; cars: { set: Instances; box: Float32Array };
   decks: DeckPack | null; keep: Record<string, Arr>; posts: Float32Array; steps: Float32Array; doors: Float32Array; pads: Float32Array; ms: number;
 }
 interface NearResult extends Grown {}
@@ -62,6 +64,8 @@ interface NearResult extends Grown {}
 const RAS = 512; // class raster cells per chunk side
 /** Metres past the line where even the last scenery is about to end. */
 export const FENCE = 100;
+/** Metres around the player within which the far tiles are there before one can start. */
+const SOON = 1500;
 const KEEP = 110; // chunks linger this far past the load radius
 const OVER = 0.42; // the overview's part of the bytes of the distant layer
 /** Outer edges of the detail bands in metres. */
@@ -91,7 +95,7 @@ export class World {
   readonly play: Float32Array;
   /** How far the playable area reaches: least x, greatest x, least z, greatest z. */
   readonly span: [number, number, number, number];
-  private mat = { ground: groundMaterial(), water: waterMaterial(), facade: facadeMaterial(), big: facadeMaterial(true), prop: propMaterial(true), car: parkedMaterial(), far: farMaterial(), farTree: farTreeMaterial(), farDeck: farDeckMaterial() };
+  private mat = { ground: groundMaterial(), water: waterMaterial(), facade: facadeMaterial(), big: facadeMaterial(true), prop: propMaterial(true, undefined, true), car: parkedMaterial(), far: farMaterial(), farTree: farTreeMaterial(), farDeck: farDeckMaterial() };
   /** Railings throw no shadow: solid sheets would, for the sun. */
   private bars = thinDepth();
   /** Gets the graphics chip ready for something in the background, see main.ts. The programs for walls are the longest ones, so they are asked for
@@ -111,7 +115,8 @@ export class World {
   get sprigs() { return this.green.sprigs; }
   /** The glow around street lamps. */
   readonly halos = new Halos();
-  private cars = new Spread([{ lod: [0, 1, 2].map((l) => bodies(new THREE.BufferGeometry(), l as 0)), mat: this.mat.car, depth: parkedDepth() }, { lod: [quad(), quad(), quad()], mat: parkedShade(), flat: 2 }], true, [46, 140, 400], 1);
+  /** Parked cars. */
+  readonly cars = new Spread([{ lod: [0, 1, 2].map((l) => bodies(new THREE.BufferGeometry(), l as 0)), mat: this.mat.car, depth: parkedDepth() }, { lod: [quad(), quad(), quad()], mat: parkedShade(), flat: 2 }], true, [46, 140, 400], 1);
   /** Tiles of distant buildings, the tall ones first in each, and their trees, thinned out with distance. */
   private fars: { g: THREE.BufferGeometry; tall: number; /** Those over 20 m. */ high: number; all: number; x: number; z: number; I: number; J: number; trees: THREE.InstancedBufferGeometry | null; n: number }[] = [];
   /** Fewer details for phones. */
@@ -145,8 +150,8 @@ export class World {
 
   /** Hears how much of the distant layer has arrived, 0 to 1. */
   onLoad: (share: number) => void = () => {};
-  /** Load the always-present distant layer. */
-  async init() {
+  /** Load the always-present distant layer. With a point it only waits for the tiles around it; the others follow while one can walk already. */
+  async init(from?: [number, number]) {
     const ov = await loadPack(`${this.base}/overview.bin`, 4, (k) => this.onLoad(k * OVER));
     this.overview = ov.a.cls as Uint8Array;
     this.aux = ov.a.aux as Uint8Array;
@@ -158,7 +163,7 @@ export class World {
     U.uAux.value = t;
     this.outer = { cls: ov.a.outer as Uint8Array, n: ov.m.on, res: ov.m.ores, half: ov.m.ohalf };
     this.farGround(ov.a.outer as Uint8Array, ov.m);
-    await Promise.all([this.loadFar(), this.loadFarDecks().catch((e) => console.error('far decks:', e))]);
+    await Promise.all([this.loadFar(from), this.loadFarDecks().catch((e) => console.error('far decks:', e))]);
   }
 
   private farGround(outer: Uint8Array, m: Record<string, number>) {
@@ -213,13 +218,15 @@ export class World {
     for (const q of pieces(g, (v) => Math.floor(a.ch[v] / n / F) * 64 + Math.floor((a.ch[v] % n) / F))) this.root.add(new THREE.Mesh(q, this.mat.farDeck));
   }
 
-  private async loadFar() {
-    const todo = [...this.man.fars], all = todo.length;
+  private async loadFar(from?: [number, number]) {
+    const side = this.man.far * this.man.chunk, away = (f: readonly number[]) => (from ? Math.hypot(Math.max(0, Math.abs(this.man.x0 + (f[0] + 0.5) * side - from[0]) - side / 2), Math.max(0, Math.abs(this.man.z0 + (f[1] + 0.5) * side - from[1]) - side / 2)) : 0);
+    const list = [...this.man.fars].sort((a, b) => away(a) - away(b)), near = from ? list.filter((f) => away(f) < SOON) : list, all = near.length;
     let n = 0;
-    const one = async () => {
+    const load = async (todo: typeof list, later: boolean) => {
       for (let f = todo.shift(); f; f = todo.shift()) {
+        while (later && (!this.pool.free || (this.pending > 0 && this.pool.free < 2 && this.pool.size > 1))) await new Promise((r) => setTimeout(r, 15)); // the ground under the player's feet comes first
         const r = await this.pool.run<{ boxes: BoxGeo; trees: { pos?: Float32Array; dat?: Float32Array }; m: Record<string, number> }>({ type: 'far', url: this.abs(`far/${f[0]}_${f[1]}.bin`), looks: this.abs('houses.bin') }).catch((e) => { console.error(`far ${f[0]},${f[1]}:`, e); return null; });
-        this.onLoad(OVER + ((1 - OVER) * ++n) / all);
+        if (!later) this.onLoad(OVER + ((1 - OVER) * ++n) / all);
         if (!r) continue; // a gap on the horizon is better than no game
         const mesh = this.farHouses(r.boxes);
         mesh.position.set(r.m.cx, 0, r.m.cz);
@@ -228,9 +235,12 @@ export class World {
         const tm = r.trees.pos ? this.farTreeMesh(r.trees.pos, r.trees.dat!, 512) : null;
         if (tm) { tm.position.copy(mesh.position); this.root.add(tm); }
         this.fars.push({ g: mesh.geometry, tall: r.boxes.tall, high: r.boxes.steps[1], all: r.boxes.idx.length, x: r.m.cx, z: r.m.cz, I: r.m.I, J: r.m.J, trees: (tm?.geometry as THREE.InstancedBufferGeometry) ?? null, n: (r.trees.pos?.length ?? 0) / 4 });
+        const t = this.fars[this.fars.length - 1]; for (const l of this.lows) this.press(t, ...l); if (later) for (const f of this.onFar) f(mesh);
       }
     };
-    await Promise.all(Array.from({ length: Math.max(1, this.pool.size - 1) }, one));
+    const rest = list.filter((f) => !near.includes(f));
+    await Promise.all(Array.from({ length: Math.max(1, this.pool.size - 1) }, () => load(near, false)));
+    this.farther = load(rest, true);
   }
 
   /** Houses seen from afar, as one mesh. */
@@ -336,6 +346,12 @@ export class World {
     this.stats.buildMs += r.ms;
   }
 
+  /** One small piece of everything the first picture will have, for the graphics chip to get ready while the map is still on its way. The walls follow in prepare(), when the season is known. */
+  samples() {
+    const o = new THREE.Group(), geo = (...A: string[]) => { const g = new THREE.BufferGeometry(); for (const k of A) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(9), 3)); return g; }, full = geo('position', 'normal'), bare = geo('position'); // a program for a mesh without normals is another one
+    for (const [k, m] of Object.entries(this.mat)) if (m instanceof THREE.Material && k !== 'facade' && k !== 'big') { const q = new THREE.Mesh(k === 'water' || k === 'farDeck' || k === 'car' ? bare : full, m); q.receiveShadow = q.castShadow = true; o.add(q); }
+    return o;
+  }
   private prepare() {
     const go = () => { if (this.walled === 2) return; this.walled = 2; for (const c of this.chunks.values()) if (c.walls) c.walls.mesh.visible = true; };
     if (!this.warm) { go(); return; }
@@ -385,13 +401,18 @@ export class World {
   enclosed(x: number, z: number) { return this.pens.find(({ ring, box: b }) => x > b[0] && x < b[1] && z > b[2] && z < b[3] && inRing(ring, x, z))?.out ?? null; }
   /** Lower the plain boxes of the far view inside a ring of world [x, z] corners to `top` metres above the lake: for a building whose
    *  spire or dome a module draws for the distance, too. Call it while the module registers. */
-  lowerFar(ring: [number, number][], top: number, from = top) {
+  lowerFar(ring: [number, number][], top: number, from = top) { this.lows.push([ring, top, from]); for (const t of this.fars) this.press(t, ring, top, from); }
+  /** Kept for tiles that come later. */
+  private lows: [[number, number][], number, number][] = [];
+  /** Hears of every far tile that comes after the start. */
+  onFar: ((houses: THREE.Mesh) => void)[] = [];
+  /** Done when all far tiles are there. */
+  farther: Promise<void> = Promise.resolve();
+  private press({ g, x, z }: { g: THREE.BufferGeometry; x: number; z: number }, ring: [number, number][], top: number, from: number) {
     const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), R = new Float32Array(ring.flat()), [x0, x1, z0, z1] = [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)];
-    for (const { g, x, z } of this.fars) {
-      const w = (this.man.far * this.man.chunk) / 2 + 100; if (x1 < x - w || x0 > x + w || z1 < z - w || z0 > z + w) continue;
-      const q = g.getAttribute('position') as THREE.BufferAttribute, p = q.array;
-      for (let i = 0; i < p.length; i += 3) if (p[i + 1] > from && p[i] > x0 - x && p[i] < x1 - x && p[i + 2] > z0 - z && p[i + 2] < z1 - z && inRing(R, p[i] + x, p[i + 2] + z)) { p[i + 1] = top; q.needsUpdate = true; }
-    }
+    const w = (this.man.far * this.man.chunk) / 2 + 100; if (x1 < x - w || x0 > x + w || z1 < z - w || z0 > z + w) return;
+    const q = g.getAttribute('position') as THREE.BufferAttribute, p = q.array;
+    for (let i = 0; i < p.length; i += 3) if (p[i + 1] > from && p[i] > x0 - x && p[i] < x1 - x && p[i + 2] > z0 - z && p[i + 2] < z1 - z && inRing(R, p[i] + x, p[i + 2] + z)) { p[i + 1] = top; q.needsUpdate = true; }
   }
   /** No wooden back porch on the mapped house that stands on a spot. */
   noPorch(x: number, z: number) { this.cuts.push([x, z, -1]); }
@@ -536,7 +557,7 @@ export class World {
     this.collision.add(solids);
     const float = this.afloat(x0, z0);
     const c: Chunk = {
-      i, j, x0, z0, group, solids, has: want, props, walls, trees: r.trees.m, raw: r.keep, buildings: r.keep.bstyle?.length ?? 0,
+      own: { walls: r.facades?.own ?? null, houses: r.props.houses, items: r.props.items }, i, j, x0, z0, group, solids, has: want, props, walls, trees: r.trees.m, raw: r.keep, buildings: r.keep.bstyle?.length ?? 0,
       cls: (r.keep.cls as Uint8Array) ?? null, pl: (r.keep.pl as Int16Array) ?? null,
       doors: r.doors, H: new HeightGrid(r.keep.hgt as Int16Array), level: float.length ? docked(float) : null, decks: r.decks && new DeckGrid(r.decks, x0, z0),
     };
@@ -856,7 +877,7 @@ function makePrisms(a: Record<string, Arr>, cx: number, cz: number): Prism[] {
       }
       // On a slope the wall goes down to the lowest ground, as it is drawn.
       const z1 = pz1[q] * 0.01, canopy = bstyle[b] === 15, foot = pz0[q] <= bgmed[b] + (q === bp0[b] ? 200 : 40) ? Math.min(bbase[b], bgmed[b]) * 0.01 - 0.5 : pz0[q] * 0.01;
-      out.push({ minX, minZ, maxX, maxZ, z0: canopy ? z1 - 0.5 : foot, z1, rings, roof: roofParams(a as never, q, cx, cz), style: bstyle[b] });
+      out.push({ minX, minZ, maxX, maxZ, z0: canopy ? z1 - 0.5 : foot, z1, rings, roof: roofParams(a as never, q, cx, cz), style: bstyle[b], b });
     }
   }
   return out;

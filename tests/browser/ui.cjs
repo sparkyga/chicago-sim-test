@@ -30,7 +30,14 @@ const { open, suite } = require('./lib.cjs');
 
   // XP unlocks.
   r = await run(() => { said(); sim.game.progress.gain(1000, 'test'); return { said: said(), next: document.querySelector('.next').textContent }; });
-  t.ok(/Unlocked: E-scooter/.test(r.said) || /Unlocked: Checker cab/.test(r.said), `XP unlocks vehicles and says so (${r.said.slice(0, 90)})`);
+  t.ok(/Unlocked: [^.|]*Checker cab/.test(r.said), `XP unlocks vehicles and says so (${r.said.slice(0, 90)})`);
+  // What came with it is told in one line of a kind, one line at a time, and not while a task or a menu is up.
+  {
+    const wait = async (n) => { const seen = []; let most = 0; for (let i = 0; i < n; i++) { const l = await run(() => { sim.advance(0.1); return [...document.querySelectorAll('.notes .note')].map((e) => e.textContent); }); most = Math.max(most, l.length); for (const q of l) if (!seen.includes(q)) seen.push(q); await p.waitForTimeout(150); } return { seen, most }; };
+    await run(() => { said(); sim.advance(9); sim.hud.setTask({ text: 'Look around', keys: [], i: 0, n: 7, p: 0 }); sim.hud.news('look', ['Cap']); sim.hud.news('look', ['Scarf', 'Cap']); sim.hud.news('ride', ['Moped'], '6'); });
+    const during = await wait(10); await run(() => sim.menu.open('garage')); await run(() => sim.hud.setTask(null)); const menu = await wait(10); await run(() => sim.menu.close()); const after = await wait(60);
+    t.ok(!during.seen.length && !menu.seen.length && after.most === 1 && after.seen[0] === 'New in Look: Cap, Scarf. Press L.' && after.seen[1] === 'Unlocked: Moped. Press 6.', `news waits for a quiet moment and comes in one line of a kind (${[...during.seen, ...menu.seen].join(' | ') || 'nothing'} before, then ${after.seen.join(' | ')}, ${after.most} at a time)`);
+  }
   r = await run(() => { tap('Digit7'); sim.advance(0.5); const id = sim.garage.def?.id; sim.garage.forget(); return id; });
   t.ok(r === 'cab', 'an unlocked vehicle can be called');
 
@@ -111,6 +118,15 @@ const { open, suite } = require('./lib.cjs');
   t.ok(r.every(Boolean), `the same key opens and closes a menu page ${r}`);
   r = await run(() => { const o = [sim.settings.time]; tap('KeyN'); o.push(sim.settings.time); tap('KeyN'); o.push(sim.settings.time); tap('KeyP'); o.push(document.body.classList.contains('bare')); tap('KeyP'); o.push(document.body.classList.contains('bare')); return o; });
   t.ok(r[1] === 'live' && r[2] === 'noon' && r[3] && !r[4], `N switches daylight, P hides the interface and shows it again (${r})`);
+
+  // The mouse is lost: with Escape the menu opens. The late notice of a menu that has let go of it by itself, and is closed again by then, opens nothing.
+  r = await run(async () => {
+    const nap = (t) => new Promise((r) => setTimeout(r, t)), lost = async () => { document.dispatchEvent(new Event('pointerlockchange')); await nap(160); const o = sim.menu.isOpen; if (o) sim.menu.close(); return o; }, ask = HTMLElement.prototype.requestPointerLock;
+    Object.defineProperty(document, 'pointerLockElement', { configurable: true, get: () => null }); let answer; HTMLElement.prototype.requestPointerLock = () => new Promise((r) => { answer = r; });
+    sim.menu.open('map'); sim.menu.close(); const o = [await lost()]; await nap(700); o.push(await lost()); answer(); await nap(520); o.push(await lost()); answer(); await nap(520); sim.input.padded = true; o.push(await lost()); sim.input.padded = false;
+    HTMLElement.prototype.requestPointerLock = ask; delete document.pointerLockElement; sim.advance(0.2); return o;
+  });
+  t.ok(r.join() === 'false,false,true,false', `Escape opens the menu, a late notice about the mouse does not (${r})`);
 
   // A damaged save does not break the start.
   await run(() => { sim.store.tick = () => {}; sim.store.flush = () => {}; localStorage.setItem('chicago-sim.save', '{"v":1,"xp":"lots","places":7,"look":null,"at":{"x":"a"},"keys":{},"counts":[],"best":3}'); localStorage.setItem('chicago-sim.settings', '{"fov":"wide","viewRadius":320}'); });

@@ -1,5 +1,5 @@
 // The same places in many kinds of light, on one sheet: a row for every place, a column for every mood.
-//   . .v2/setup; node .v2/tools/light/sheet.cjs out.jpg places moods [WxH]      names with commas, or `all`; `phone` as a fourth word for the light version
+//   . .v2/setup; node .v2/tools/light/sheet.cjs out.jpg places moods [WxH]      names with commas, or `all`; or place:mood,place:mood and - for the moods; `phone` as a fourth word for the light version
 const { writeFileSync } = require('fs');
 const { open } = require('../../../tests/browser/lib.cjs');
 // x, z, metres above the ground, yaw, pitch
@@ -21,24 +21,24 @@ const M = {
 exports.P = P; exports.M = M; exports.W = W;
 (async () => {
   if (require.main !== module) return;
-  const [out, ps, ms, size = '640x360', phone] = process.argv.slice(2), [w, h] = size.split('x').map(Number), pl = ps === 'all' ? Object.keys(P) : ps.split(','), mo = ms === 'all' ? Object.keys(M) : ms.split(',');
+  const [out, ps, ms, size = '640x360', phone] = process.argv.slice(2), [w, h] = size.split('x').map(Number), pairs = ps.includes(':') ? ps.split(',').map((q) => q.split(':')) : null, pl = pairs ? [...new Set(pairs.map((q) => q[0]))] : ps === 'all' ? Object.keys(P) : ps.split(','), mo = pairs ? [ms] : ms === 'all' ? Object.keys(M) : ms.split(',');
   const { b, p, errs } = await open({ w, h, settings: phone ? { viewRadius: 320, shadows: true } : {}, save: { tutorial: true } }), shots = [], t0 = Date.now();
   await p.evaluate(() => { for (const e of document.querySelectorAll('body > *:not(#app)')) e.style.visibility = 'hidden'; });
   for (const k of pl) {
     const [x, z, up, yaw, pitch] = P[k];
     await p.evaluate(async ([x, z, yaw]) => { const at = sim.world.clampToPlay(x, z); await sim.teleport(at[0], at[1], yaw, 0); sim.game.avatar.root.visible = false; for (let i = 0; i < 4; i++) sim.advance(0.1, 1 / 10); sim.game.avatar.root.visible = false; }, [x, z, yaw]);
-    for (const m of mo) {
+    for (const m of pairs ? pairs.filter((q) => q[0] === k).map((q) => q[1]) : mo) {
       await p.evaluate(async ([x, z, up, yaw, pitch, time, c, bolt]) => {
         const S = sim.stage, C = S.camera, on = sim.world.surface(x, z).y;
         S.conditions = { ...c, time: new Date(time) };
         C.position.set(x, Math.max(on, 0) + up, z); C.rotation.set(pitch, yaw, 0); sim.game.rooms.update(C.position); S.air.day = null; S.air.flash = 0;
         sim.world.see(C.position); for (let i = 0; i < 300; i++) { if (sim.world.beyond.settled()) break; await new Promise((r) => setTimeout(r, 20)); }
-        S.render(0, up); S.render(5, up); if (bolt) { S.air.skyU.uBolt.value.set(Math.sin(1.35), -Math.cos(1.35), 23, 1.3); S.render(0, up); } if (Math.hypot(...c.wind) > 8 && x > 1200) { for (let i = 0; i < 40; i++) { sim.game.breakers.update(0.05, sim.world, sim.game.fx, C.position, c.wind, undefined, 0); sim.game.fx.update(0.05, innerHeight); } S.render(0, up); }
+        S.render(0, up); S.render(5, up); if (bolt) { S.air.skyU.uBolt.value.set(Math.sin(1.35), -Math.cos(1.35), 23, 1.3); S.render(0, up); } if (Math.hypot(...c.wind) > 8 && x > 1200 && sim.game.breakers) { for (let i = 0; i < 40; i++) { sim.game.breakers.update(0.05, sim.world, sim.game.fx, C.position, c.wind, undefined, 0); sim.game.fx.update(0.05, innerHeight); } S.render(0, up); }
       }, [x, z, up, yaw, pitch, M[m][0], { ...W, ...(M[m][1] ?? {}) }, m === 'bolt']);
       shots.push([`${k} ${m}`, (await p.screenshot({ type: 'jpeg', quality: 88 })).toString('base64')]);
     }
   }
-  const cols = mo.length === 1 ? Math.min(3, pl.length) : mo.length, rows = Math.ceil(shots.length / cols), q = await b.newPage({ viewport: { width: cols * w, height: rows * h } });
+  const cols = pairs ? Math.min(3, shots.length) : mo.length === 1 ? Math.min(3, pl.length) : mo.length, rows = Math.ceil(shots.length / cols), q = await b.newPage({ viewport: { width: cols * w, height: rows * h } });
   await q.setContent(`<style>body{margin:0;display:grid;grid-template-columns:repeat(${cols},${w}px);font:600 14px sans-serif}div{position:relative}img{display:block;width:${w}px;height:${h}px}span{position:absolute;left:0;top:0;background:#000b;color:#fff;padding:1px 5px}</style>${shots.map(([n, s]) => `<div><img src="data:image/jpeg;base64,${s}"><span>${n}</span></div>`).join('')}`);
   writeFileSync(out, await q.screenshot({ type: 'jpeg', quality: 86 }));
   console.log(`${out} ${shots.length} views ${((Date.now() - t0) / 1000).toFixed(0)} s${errs.length ? '\n' + errs.join('\n').slice(0, 1500) : ''}`);

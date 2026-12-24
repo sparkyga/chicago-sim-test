@@ -402,9 +402,13 @@ export class People {
     for (const c of People.crowds) for (const p of c.all) if (!p.hidden && Math.abs(p.x - x) < r && Math.abs(p.z - z) < r && Math.abs(p.y - y) < 1 && Math.hypot(p.x - x, p.z - z) < r) return p;
     return null;
   }
+  /** Somebody of today who is not to be seen for a while. */
+  static away: ((c: People, p: Person) => boolean) | null = null;
   /** A foot of somebody close by comes down: where, and how hard. */
   static onstep: ((x: number, z: number, y: number, force: number) => void) | null = null;
 
+  /** The clock they move by. Somebody who goes on while the world stands still brings one of their own. */
+  clocked = () => U.uTime.value;
   constructor(readonly max: number, private far = 170, private split = 26) {
     const p = parts();
     this.near = new Batch(Math.min(max, 60), p.near, p.mat, p.depth, true);
@@ -429,19 +433,19 @@ export class People {
   /** Someone far away: a picture out of a reel. */
   private seen(p: Person) {
     if (p.mode === 'walk') { const r = walking(gaitOf(styleOf(p), p.speed)); return r.base + Math.floor(((p.phase + p.stride) % 1) * r.n); }
-    const r = reel(p.mode, Math.floor(p.phase * 97), p.mode === 'sit' && (p.seat ?? 0) > 0.4), t = ONCE.has(p.mode) ? Math.min(0.999, p.speed) : U.uTime.value / r.long + p.phase * 7;
+    const r = reel(p.mode, Math.floor(p.phase * 97), p.mode === 'sit' && (p.seat ?? 0) > 0.4), t = ONCE.has(p.mode) ? Math.min(0.999, p.speed) : this.clocked() / r.long + p.phase * 7;
     return r.base + Math.floor((((t % 1) + 1) % 1) * r.n);
   }
 
   /** Send everyone to the graphics card. Call once per frame with the camera position. */
   update(cam: { x: number; y: number; z: number }) {
-    const { near, plain, all, acts } = this, T = U.uTime.value, dt = Math.min(0.2, Math.max(0, T - this.then));
+    const { near, plain, all, acts } = this, T = this.clocked(), dt = Math.min(0.2, Math.max(0, T - this.then));
     this.then = T; this.frame++;
     near.n = plain.n = 0; this.held.begin();
     for (let k = 0; k < all.length; k++) {
       const p = all[k];
       const d = (p.x - cam.x) ** 2 + (p.y - cam.y) ** 2 + (p.z - cam.z) ** 2;
-      if (p.hidden || d > this.far * this.far) { this.leave(p); continue; }
+      if (p.hidden || d > this.far * this.far || People.away?.(this, p)) { this.leave(p); continue; }
       let a = acts.get(p), close = p.keen || d < (a ? OUT * OUT : IN * IN) || ((!!p.pose || !!p.move || !!p.motion || !!p.bones || !!p.holds || !!p.over || !!p.lives) && d < this.split * this.split);
       if (close && !a && POOL.free.length) { a = this.idle.pop() ?? new Actor(); a.take(p, POOL.free.pop()!); acts.set(p, a); a.wait = 1; }
       if (!close && a) { this.leave(p); a = undefined; }
