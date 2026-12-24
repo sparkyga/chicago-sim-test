@@ -2,12 +2,15 @@ import * as THREE from 'three';
 import { audio } from '../core/audio';
 import { key, type Key } from '../core/input';
 import type { Act, Game } from './game';
+import { helm } from './helm';
 import type { Pastime } from './games';
 import { Replay, Shade, Shelf, spot, Tape, type Run, type Spot } from './race/ghost';
 import { Marks } from './race/marks';
+import { pages } from './race/page';
 import { build, swell, type Bumps } from './race/bumps';
 import { DONE, Panel } from './race/panel';
 import { byId, type Vehicle } from './vehicles';
+import type { Mark as MapPin } from '../ui/map';
 import './race.css';
 
 /** Racing against oneself. A course is data; everything else is here: grid, lights, gates, clock, penalties, ghosts, medals, records.
@@ -144,6 +147,7 @@ export class Races {
 
   constructor(readonly g: Game) {
     this.panel = new Panel(g, this);
+    pages(g, this);
     g.each.push((dt) => this.update(dt));
   }
 
@@ -222,7 +226,6 @@ export class Races {
     g.store.touch();
     if (xp) g.progress.gain(xp); else if (record) g.progress.check();
     const r: Result = { course: c, time, splits, laps, misses, medal, had, was, record, xp, clean: !misses };
-    this.kept = null;
     c.done?.(r);
     for (const f of this.onFinish) f(r);
     return r;
@@ -244,11 +247,16 @@ export class Races {
     this.panel.tick(dt);
   }
 
-  private kept: { x: number; z: number; name: string; sub: string; what: string; icon: 'flag'; medal: 0 | 1 | 2 | 3 | 4; act: [string, () => void] }[] | null = null;
-  /** Start places for the maps. */
-  pins() {
-    return (this.kept ??= this.list.filter((c) => !this.locked(c.id)).map((c) => { const b = this.best(c.id), m = this.medal(c.id) as 0 | 1 | 2 | 3 | 4; return { x: c.at.x, z: c.at.z, name: c.name, sub: b === null ? `Race, not ${DONE[c.kind]} yet` : `Race, best ${stamp(b)}${m ? `, ${MEDALS[m].toLowerCase()}` : ''}`, what: c.line, icon: 'flag' as const, medal: m, act: ['Race', () => this.begin(c.id)] as [string, () => void] }; }));
+  private kept: MapPin[] | null = null; private keptFor = '';
+  /** Start places for the maps. The other way round is a choice on the card, so it has no pin of its own. */
+  pins(): readonly MapPin[] {
+    const now = this.list.map((c) => `${c.id}${this.best(c.id) ?? ''}`).join();
+    if (this.kept && now === this.keptFor) return this.kept;
+    this.keptFor = now;
+    return (this.kept = this.list.filter((c) => !c.after).map((c) => { const b = this.best(c.id), m = this.medal(c.id) as 0 | 1 | 2 | 3 | 4; return { x: c.at.x, z: c.at.z, name: c.name, sub: b === null ? `Race, not ${DONE[c.kind]} yet` : `Race, best ${stamp(b)}${m ? `, ${MEDALS[m].toLowerCase()}` : ''}`, what: c.line, icon: 'flag' as const, medal: m, ...(c.at.look ? { look: c.at.look } : {}), act: ['Race', () => this.begin(c.id)] as [string, () => void] }; }));
   }
+  /** The same marks the other way round, or the way one began with: another course at the same place, if there is one. */
+  other(c: Course): Course | null { return c.after ? this.list.find((q) => q.id === c.after && !q.after) ?? null : this.list.find((q) => q.after === c.id) ?? null; }
   /** Records of all courses for lists that know small games. */
   pastimes(): Pastime[] { return this.list.map((c) => ({ id: this.slot(c), name: c.name, low: true, say: stamp, x: c.at.x, z: c.at.z, look: c.at.look, medals: [c.medals[0], c.medals[1], c.medals[2]] })); }
 }
@@ -388,7 +396,7 @@ export class Race {
   private lit = 0; private patience = 0;
   /** Lights that are on: 0 to 3, and 4 for green. */
   get lamps() { return this.state === 'lights' ? this.lit : this.state === 'run' && this.clock < 0.9 ? 4 : -1; }
-  private throttle() { const { input: I, player: P } = this.g; return I.move()[0] > 0.4 || (this.course.kind === 'air' && I.held('Space')) || P.autoRun; }
+  private throttle() { const { input: I, player: P } = this.g; return (this.v?.hull ? helm(I)[0] : I.move()[0]) > 0.4 || (this.course.kind === 'air' && I.held('Space')) || P.autoRun; }
   /** The throttle came with the green light. */
   private launch() { if (this.clean) return; this.clean = true; if (this.v) this.v.kick(1); this.say('Clean start', 1.4); audio.hiss(900, 0.7, 0.16, 0.5, 0, 0.02, 'bandpass', 2600); }
 
@@ -400,7 +408,8 @@ export class Race {
       if (!r) break;
       const wrong = r.off > 0 ? null : l.g.rule?.(v) ?? null;
       if (r.off > (l.b - l.a) * 2 + 60) break; // that was somewhere else altogether
-      if (r.off > 0 && l.must) { this.say(l.last ? 'Through the arch, please. Go back.' : 'That one cannot be left out. Go back.', 4, true); audio.play('nope'); break; }
+      // On the wrong side of a turning point nothing is lost yet: one can still go round it.
+      if (r.off > 0 && l.must) { this.say(l.last ? 'Through the arch, please. Go back.' : l.mark === 'left' || l.mark === 'right' ? `Go round it: ${l.mark === 'left' ? 'green on your left' : 'red on your right'}.` : 'That one cannot be left out. Go back.', 3, l.last); break; }
       if (r.off > 0 || wrong) {
         // Never cheaper than going round: twice the distance it was missed by, at full speed.
         const s = Math.round(((c.miss ?? 3) + (r.off * 2) / Math.max(4, v?.def.fast ?? 9)) * 10) / 10;
@@ -485,7 +494,7 @@ export class Race {
     if (this.state === 'over') { this.races.panel.overKeys(this); return; }
     // Before anything moves in this frame, so that the push falls on the same step at any frame rate.
     if (this.state === 'run' && !this.clean && this.t < CLEAN[1] && !this.gas && this.throttle()) this.launch();
-    if (this.state === 'fly') { if (this.clock > 0.25 && ['Space', 'Enter', 'KeyW', 'KeyE', 'KeyR', 'Mouse0'].some((k) => I.hit(k) && (I.eat(k), true))) this.lights(); return; }
+    if (this.state === 'fly') { if (this.clock > 0.25 && (Math.hypot(...I.stick) > 0.3 || ['Space', 'Enter', 'KeyW', 'KeyE', 'KeyR', 'Mouse0'].some((k) => I.hit(k) && (I.eat(k), true)))) this.lights(); return; }
     const k = I.held('KeyR') ? 'KeyR' : I.held('KeyE') ? 'KeyE' : I.held('Backspace') ? 'Backspace' : '';
     for (const q of ['KeyR', 'KeyE', 'Backspace']) { if (I.hit(q)) this.fresh = q; I.eat(q); }
     if (!k || k !== this.fresh) { this.held = Math.max(0, this.held - dt * 3); if (!k) this.fresh = ''; return; }

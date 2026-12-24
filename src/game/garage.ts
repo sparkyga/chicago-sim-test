@@ -9,6 +9,7 @@ import { C } from '../world/classes';
 import type { Prism } from '../world/collision';
 import type { World } from '../world/world';
 import type { Avatar } from './avatar';
+import { helm, steer } from './helm';
 import { Pilot, type Steering } from './pilot';
 import { byId, IDLE, Vehicle, type Def, type Drive } from './vehicles';
 import { Wash } from './wash';
@@ -17,21 +18,6 @@ const SOFT = new Set<number>([C.LAWN, C.GRASS, C.SAND, C.MEADOW, C.WOODS, C.FLOW
 
 /** Parked vehicles farther away than this are removed. */
 export const FORGET = 180;
-
-/** Thumb-stick feel for driving: a dead zone, then a quick rise, so a tilted thumb does not cost speed. */
-const steer = (v: number, dead: number) => (Math.abs(v) < dead ? 0 : Math.sign(v) * Math.min(1, ((Math.abs(v) - dead) / (1 - dead)) * 1.35));
-
-/** Throttle, rudder to the right, and the key for sliding and hopping, for whoever is at the wheel of a boat. On foot, going diagonally is no faster than
- *  going straight; here the throttle stays open in a turn. A thumb or a stick gives gas by how far it is pushed, whatever the direction, and
- *  backs up when it points down. On a controller the right trigger is a throttle, too, and the left one brakes. */
-function helm(input: Input): [number, number, boolean] {
-  const on = (...k: string[]) => (input.held(...k) ? 1 : 0), [tx, ty] = input.stick, [px, py] = input.active ? input.sticks : [0, 0], rt = input.padded && input.active ? input.trigger(7) : 0, lt = input.padded && input.active ? input.trigger(6) : 0;
-  let f = on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown'), r = on('KeyD') - on('KeyA'), space = input.held('Space');
-  for (const [x, y] of [[tx, ty], [px, py]]) { const m = Math.hypot(x, y); if (m < 0.12 || !input.active) continue; r += steer(x, 0.12); if (!(rt || lt)) f += y > -0.45 * m ? Math.min(1, m * 1.3) : -Math.min(1, m * 1.2); }
-  if (rt || lt) { f += rt > 0.04 ? Math.min(1, rt * 1.1) : lt > 0.04 ? -lt : 0; space = input.trigger(0) > 0.4; }
-  const lim = (v: number) => Math.max(-1, Math.min(1, v));
-  return [lim(f), lim(r), space];
-}
 
 interface Hooks {
   /** Short message at the bottom of the screen. */
@@ -382,9 +368,10 @@ export class Garage {
 
   private sounds() {
     const v = this.riding ? this.current : null, kind = v?.def.sound ?? 'none', s = v ? Math.min(1, Math.abs(v.speed) / v.def.fast) : 0, t = v?.throttle ?? 0;
-    const H = v?.hull; // boats have no gears
-    audio.loop('engine', kind === 'engine' ? 0.10 + 0.10 * t : 0, H ? (v!.def.id === 'jetski' ? 1.05 : 0.75) + H.rev * 1.25 : 0.8 + s * 2.4 - Math.floor(s * 3.2) * 0.45 + t * 0.2);
-    audio.loop('motor', kind === 'motor' ? 0.02 + 0.10 * Math.max(t * 0.6, s) : 0, 0.5 + s * 2.2);
+    // Boats have no gears. An outboard growls, a jet ski sings on top of it, a loaded hull holds both down, and a bridge throws them back.
+    const H = v?.hull, jet = v?.def.id === 'jetski', back = 1 + 0.55 * this.wash.roof;
+    audio.loop('engine', kind === 'engine' ? (0.10 + 0.10 * t) * back : 0, H ? (jet ? 1.05 : 0.75) + H.rev * 1.25 : 0.8 + s * 2.4 - Math.floor(s * 3.2) * 0.45 + t * 0.2);
+    audio.loop('motor', kind === 'motor' ? 0.02 + 0.10 * Math.max(t * 0.6, s) : H && kind === 'engine' ? (0.03 + (jet ? 0.075 : 0.04) * Math.min(1.2, H.rev)) * back : 0, H ? (jet ? 1.15 : 0.7) + H.rev * (jet ? 1.7 : 0.85) : 0.5 + s * 2.2);
     audio.loop('jet', kind === 'jet' && !v!.grounded ? 0.07 + 0.15 * t : 0, 0.75 + 0.5 * t);
     audio.loop('rotor', kind === 'rotor' ? 0.20 + 0.10 * t : 0, 0.9 + 0.2 * t);
     audio.loop('hover', kind === 'hover' ? 0.10 + 0.14 * t : 0, 0.75 + 0.5 * t);

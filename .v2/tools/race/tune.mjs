@@ -14,13 +14,17 @@ s0.world.radius = big ? 300 : span; await s0.put((x0 + x1) / 2, (z0 + z1) / 2);
 if (!big) for (let i = 0; i < 6000 && !(s0.game.sites.ready(P[0].x, P[0].z) && P.every((p) => s0.world.isReady(p.x, p.z, 60))); i++) { s0.frame(); await new Promise((r) => setImmediate(r)); }
 const v = new Vehicle(byId(c.rides[0]), s0.world), plan = layout(c), total = plan.length * (c.laps ?? 1); if (big) v.afloat = () => true;
 v.pose = () => {}; v.wind = c.sea ?? 3; v.hull.over = c.over ?? null;
+// The buoys one can touch, as in the race itself.
+const posts = plan.flatMap((l) => l.mark === 'pair' ? [l.a, l.b].map((k) => [l.x + l.rx * k, l.z + l.rz * k]) : l.mark === 'left' || l.mark === 'right' ? [[l.x, l.z]] : []), reach = v.def.r + 0.7;
+const touch = () => posts.some(([x, z]) => Math.abs(x - v.x) < 6 && Math.abs(z - v.z) < 6 && v.def.off.some((o) => { const [a, b] = v.forward(o); return Math.hypot(a - x, b - z) < reach; }));
 export const dt = 1 / 60;
 function run(line, most) {
   const pilot = new Pilot(c, line), h = v.hull; v.place(c.start.x, s0.world.surface(c.start.x, c.start.z).y, c.start.z, c.start.yaw); h.ready(); v.kick(1);
-  let t = 0, pay = 0, n = 0, was = { x: v.x, y: 0, z: v.z }, miss = 0;
+  let t = 0, pay = 0, n = 0, sore = 0, was = { x: v.x, y: 0, z: v.z }, miss = 0;
   while (t < most) {
     v.update(dt, pilot.drive(v, dt, n)); t += dt;
     if (id === 'swans') for (let i = 0; i < LANES.length; i++) { const q = lane(i, t), [x, z] = v.forward(0); if (Math.hypot(x - q.x, z - q.z) < 2.6) pay += 0.15; }
+    if ((sore -= dt) <= 0 && touch()) { v.slow(0.84); sore = 0.5; }
     if (v.bump > 0.05) { pay += v.bump * 2; v.bump = 0; }
     const now = { x: v.x, y: v.y, z: v.z };
     for (let k = 0; k < 3 && n < total; k++) {
@@ -28,7 +32,7 @@ function run(line, most) {
       if (r.off > 0 && l.must) { pay += 2; break; } if (l.g.rule?.(v)) { miss++; pay += 4; }
       if (r.off > 0) { miss++; pay += 3 + (r.off * 2) / v.def.fast; }
       // Leave the width of the hull, or it would touch the buoy.
-      const k0 = (was.x + (now.x - was.x) * r.s - l.x) * l.rx + (was.z + (now.z - was.z) * r.s - l.z) * l.rz, need = v.def.r + 0.75; pay += Math.max(0, need - Math.min(l.mark === 'right' ? 9 : k0 - l.a, l.mark === 'left' ? 9 : l.b - k0)) * 0.6;
+      const k0 = (was.x + (now.x - was.x) * r.s - l.x) * l.rx + (was.z + (now.z - was.z) * r.s - l.z) * l.rz, need = v.def.r + 0.75; pay += Math.max(0, need - Math.min(l.mark === 'right' ? 9 : k0 - l.a, l.mark === 'left' ? 9 : l.b - k0)) * 0.1;
       n++; if (n >= total) return { t: t - dt * (1 - r.s) + pay, clean: t - dt * (1 - r.s), miss, n };
     }
     was = now; if (pay + t > most + 40) break;

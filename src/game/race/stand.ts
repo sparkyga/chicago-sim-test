@@ -2,10 +2,11 @@ import * as THREE from 'three';
 import { DISPLAY, M, paint, panel, solid, star } from '../art';
 import { Builder } from '../builder';
 import type { Game } from '../game';
-import { layout, stamp, type Course } from '../race';
+import { stamp, type Course } from '../race';
 import { C } from '../../world/classes';
 import { Shape } from '../../world/build/shape';
 import { byId } from '../vehicles';
+import { sketch } from './sketch';
 
 /** Where a course is entered: a painted board with a flag, and on the water a small floating jetty with the boat tied to it. */
 export interface Stand {
@@ -20,20 +21,6 @@ export interface Stand {
 }
 
 const MEDAL = ['', '#c98452', '#c3ccd2', '#ffc83a', '#22303a'];
-/** The course as a line on a board: smooth from gate to gate, fitted into a box. */
-export function sketch(c: CanvasRenderingContext2D, course: Course, x: number, y: number, w: number, h: number, ink: string, dots: string) {
-  const L = layout(course), loop = (course.laps ?? 1) > 1, mid = (l: (typeof L)[number]) => { const k = l.mark === 'left' ? 9 : l.mark === 'right' ? -9 : 0; return [l.x + l.rx * k, l.z + l.rz * k]; }, p = [...(loop ? [] : [[course.start.x, course.start.z]]), ...L.map(mid)], X = p.map((q) => q[0]), Z = p.map((q) => q[1]);
-  const x0 = Math.min(...X), x1 = Math.max(...X), z0 = Math.min(...Z), z1 = Math.max(...Z), turn = (x1 - x0) / (z1 - z0 || 1) < 0.8 !== w / h < 0.8, W = turn ? z1 - z0 : x1 - x0, H = turn ? x1 - x0 : z1 - z0, s = Math.min(w / Math.max(20, W), h / Math.max(20, H));
-  const at = ([a, b]: number[]): [number, number] => { const u = turn ? b - (z0 + z1) / 2 : a - (x0 + x1) / 2, v = turn ? -(a - (x0 + x1) / 2) : b - (z0 + z1) / 2; return [x + w / 2 + u * s, y + h / 2 + v * s]; };
-  const q = p.map(at), n = q.length, g = (i: number) => (loop ? q[(i + n) % n] : q[Math.max(0, Math.min(n - 1, i))]);
-  c.lineJoin = c.lineCap = 'round'; c.strokeStyle = ink; c.lineWidth = Math.max(4, Math.min(w, h) * 0.035);
-  c.beginPath(); c.moveTo(...g(0));
-  for (let i = 0; i < (loop ? n : n - 1); i++) { const [a, b, d, e] = [g(i - 1), g(i), g(i + 1), g(i + 2)]; c.bezierCurveTo(b[0] + (d[0] - a[0]) / 6, b[1] + (d[1] - a[1]) / 6, d[0] - (e[0] - b[0]) / 6, d[1] - (e[1] - b[1]) / 6, d[0], d[1]); }
-  c.stroke();
-  c.fillStyle = dots;
-  L.forEach((l) => { const [u, v] = at([l.x, l.z]); c.beginPath(); c.arc(u, v, c.lineWidth * (l.last ? 1.5 : 0.85), 0, 7); c.fill(); });
-}
-
 function drawBoard(c: CanvasRenderingContext2D, W: number, H: number, g: Game, course: Course) {
   const R = g.races, b = R.best(course.id), m = R.medal(course.id);
   c.fillStyle = '#f7f5ee'; c.fillRect(0, 0, W, H); c.fillStyle = '#1f5f8f'; c.fillRect(0, 0, W, 118); c.fillStyle = '#8fcbe8'; c.fillRect(0, 118, W, 12);
@@ -73,7 +60,7 @@ export function stand(g: Game, id: string, at: Stand) {
     for (const s of [1, -1]) S.box(0, 0.95, s * (w / 2 + 0.05), 0.09, 1.95, 0.09, 0x7a5a3c, M.BOARDS);
     S.box(0, 1.27, 0, 0.05, h, w, 0x7a5a3c); S.box(0, 1.93, 0, 0.3, 0.05, w + 0.34, 0x24406e); S.box(0, 0.66, 0, 0.09, 0.07, w + 0.02, 0x7a5a3c, M.BOARDS);
     const frame = new THREE.Group(), tex = paint(640, 495, (c, a, b) => drawBoard(c, a, b, g, course())); frame.add(solid(S));
-    for (const s of [1, -1]) { const p = panel(tex, w - 0.04, h - 0.04, 0.25); p.position.set(s * 0.03, 1.27, 0); if (s < 0) p.rotation.y = Math.PI; frame.add(p); }
+    for (const s of [1, -1]) { const p = panel(tex, w - 0.04, h - 0.04, 0.5); p.position.set(s * 0.03, 1.27, 0); if (s < 0) p.rotation.y = Math.PI; frame.add(p); }
     frame.position.set(bd.x, by, bd.z); frame.rotation.y = bd.a; extra.push(frame);
     { const c = Math.cos(bd.a), s = Math.sin(bd.a), k = w / 2 + 0.1; B.block([[bd.x + s * k + c * 0.08, bd.z + c * k - s * 0.08], [bd.x - s * k + c * 0.08, bd.z - c * k - s * 0.08], [bd.x - s * k - c * 0.08, bd.z - c * k + s * 0.08], [bd.x + s * k - c * 0.08, bd.z + c * k + s * 0.08]], by - 0.3, by + 1.95); }
     // The flag, to be seen from the water and from the path.
@@ -83,7 +70,7 @@ export function stand(g: Game, id: string, at: Stand) {
     // The boat one gets, tied up on the free side.
     const ride = wet && course().rides[0] ? byId(course().rides[0]).make() : null;
     if (ride) { ride.root.position.set(x0 + 4.6, sea, -2.9); extra.push(ride.root); B.block([[x0 + 1.8, -3.8], [x0 + 7.4, -3.8], [x0 + 7.4, -2], [x0 + 1.8, -2]], sea - 1, sea + 0.9); }
-    const [bx, bz] = flat(bd.x + Math.cos(bd.a) * 0.7, bd.z - Math.sin(bd.a) * 0.7), [ex, ez] = flat(x0 + 9, 0);
+    const [bx, bz] = flat(bd.x + Math.cos(bd.a) * 0.7, bd.z - Math.sin(bd.a) * 0.7), [ex, ez] = wet ? flat(x0 + 9, 0) : [at.x, at.z];
     let drawn = `${R.best(id)}`, t = 0;
     return B.built({ extra, update(dt, dist) {
       const P = g.player, now = `${R.best(id)}`;
@@ -96,8 +83,8 @@ export function stand(g: Game, id: string, at: Stand) {
       if (g.act || R.card || R.on || g.tutorial.early) return;
       const G = g.garage, d = Math.hypot(P.x - bx, P.z - bz);
       if (G.walking && d < 2.6 && Math.abs(P.y - y - by) < 1.6) g.prompts.offer({ label: `Race: ${course().name}`, dist: d, act: () => R.open(id) });
-      // Afloat it only asks whoever has come to a stop beside the jetty.
-      else if (wet && G.riding && !G.walking && course().rides.includes(G.def!.id)) { const e = Math.hypot(P.x - ex, P.z - ez); if (e < 11 && Math.abs(G.current!.speed) < 2.5) g.prompts.offer({ label: `Race: ${course().name}`, dist: e, ...(g.input.padded ? { key: 'Space', keyName: 'Space' } : { key: 'Enter', keyName: 'Enter' }), act: () => R.open(id) }); }
+      // Afloat it only asks whoever has come to a stop beside the jetty, or below the board where there is none.
+      else if (course().kind === 'water' && G.riding && !G.walking && course().rides.includes(G.def!.id)) { const e = Math.hypot(P.x - ex, P.z - ez); if (e < (wet ? 11 : 32) && Math.abs(G.current!.speed) < 2.5) g.prompts.offer({ label: `Race: ${course().name}`, dist: e, ...(g.input.padded ? { key: 'Space', keyName: 'Space' } : { key: 'Enter', keyName: 'Enter' }), act: () => R.open(id) }); }
     } });
   } });
 }

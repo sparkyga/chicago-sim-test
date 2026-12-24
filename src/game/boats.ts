@@ -36,6 +36,8 @@ export class Hull {
   rev = 0;
   /** Out of the water for so many seconds, and how hard it last came down, until somebody asks. */
   air = 0; slap = 0;
+  /** What whoever drives does with their body, in metres: to the right, into the turn, and up from the seat over waves and in the air. */
+  shift = 0; rise = 0;
   /** Ramps and waves of the course it is on. */
   over: Bumps | null = null;
   readonly feel: Feel;
@@ -44,7 +46,7 @@ export class Hull {
   constructor(private v: Vehicle, private W: World) { this.feel = FEEL[v.def.id] ?? FEEL.boat; }
 
   /** Back to rest, after being put somewhere. */
-  still() { this.gas = this.tilt = this.w = this.slide = this.load = this.whip = this.angle = this.turned = this.air = this.slap = this.gain = this.bite = 0; this.inside = this.slewing = false; this.last = [NaN, NaN]; }
+  still() { this.gas = this.tilt = this.w = this.slide = this.shift = this.rise = this.load = this.whip = this.angle = this.turned = this.air = this.slap = this.gain = this.bite = 0; this.inside = this.slewing = false; this.last = [NaN, NaN]; }
   kick(k: number) { this.v.push(4 * k); }
   /** Lie on the water as it is at second 0: every race begins from exactly the same. */
   ready() { const V = this.v; this.t = 0; const [y, p, r] = this.waves(this.W.surface(V.x, V.z).y); V.y = y; V.vy = 0; V.pitch = p; this.tilt = V.roll = r; V.grounded = true; this.air = this.slap = this.gas = this.gain = 0; }
@@ -137,6 +139,8 @@ export class Hull {
     const into = V.speed < -0.3 ? this.w / F.turn : 0.6 * (V.steer / 0.55) + 0.4 * clamp(this.w / F.turn, -1.4, 1.4);
     this.tilt += (r - into * Math.min(1, (a + Math.abs(this.slide)) / 9) * F.lean * (1 + 0.25 * this.load) - this.tilt) * ease(7, h);
     V.roll = this.tilt;
+    this.shift += (-clamp(this.w / F.turn, -1.2, 1.2) * 0.17 * Math.min(1, a / 12) - this.shift) * ease(7, h);
+    this.rise += (clamp(this.air > 0.12 ? 0.17 : -V.vy * 0.045, -0.05, 0.17) - this.rise) * ease(9, h);
     this.rev += (0.25 * thrust + 0.75 * Math.min(1.1, a / d.fast) + (V.grounded ? 0 : 0.3 * thrust) - this.load * 0.12 + this.whip * 0.12 - this.rev) * ease(V.grounded ? 7 : 14, h);
   }
 

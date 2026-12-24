@@ -414,7 +414,11 @@ export class Vehicle {
   riderPose(): Pose | null {
     if (this.flight) return pilot(this.flight, this.throttle, this.roll);
     const p = this.def.seat, f = RIDERS[this.def.id];
-    return p && (f ? f({ steer: this.steer, speed: this.speed, roll: this.roll, pitch: this.pitch, grounded: this.grounded, vy: this.vy, throttle: this.throttle, crank: this.crank, legs: this.legs, t: this.t }) : p);
+    if (!p) return null;
+    const q = f ? f({ steer: this.steer, speed: this.speed, roll: this.roll, pitch: this.pitch, grounded: this.grounded, vy: this.vy, throttle: this.throttle, crank: this.crank, legs: this.legs, t: this.t }) : p;
+    // On the water one sits with the hull: into the turn, and off the seat where it jumps. In a boat with a wheel and chairs, less so.
+    if (this.hull && this.def.id !== 'swan') { const { shift, rise } = this.hull, k = this.def.id === 'jetski' ? 1 : 0.4; return { ...q, hip: [q.hip[0], q.hip[1] + rise * k, q.hip[2] + shift * k], lean: q.lean + rise * k * 0.7, twist: (q.twist ?? 0) - shift * k }; }
+    return q;
   }
 
   takeBump() { const b = this.bump; this.bump = 0; return b; }

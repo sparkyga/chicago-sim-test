@@ -110,6 +110,28 @@ g.marks.push({ id: 'races', title: 'Races', pins: () => list, line: () => course
 - `pins` and `line` are asked up to 20 times a second: return lists that are kept. A pin has `name`, `sub`, `what`, `icon: 'flag'` or a dot with `color`, `medal` and one button `act`. In a line, `dots` are gates, the next one first.
 - A secret quest shows ??? in the journal. `g.quests.hint(id)` shows its `hint` from then on: call it when the player has come close.
 
+## Races
+
+Racing against one's own time, on the water, in the air, on wheels or on foot. A course is data; grid, lights, clock, penalties, ghosts, medals, records, journal page, pins and the line on the maps come with it.
+
+```ts
+g.races.add({
+  id: 'oval', name: 'First laps', line: 'One or two sentences for the card.', kind: 'water', rides: ['boat'], // the first is lent to whoever is on something else
+  start: { x: 2288, z: 868, yaw: Math.PI }, laps: 2, w: 24,
+  gates: [{ x: 2286, z: 990 }, { x: 2322, z: 1068, mark: 'left', yaw: 3.7 }, { x: 2286, z: 890, w: 26, name: 'Home' }],
+  medals: [84, 70, 62, 57.5], // seconds for bronze, silver, gold and the fourth, which nobody hears about before gold
+  at: { x: 2317.6, z: 786, look: [2318, 800] },
+});
+stand(g, 'oval', { x: 2318, z: 789, a: -Math.PI / 2, jetty: 9.5 }); // src/game/race/stand.ts: board, flag, and a jetty with the boat
+```
+
+- The comments in `src/game/race.ts` are the full text. Ids are unique over all kinds: adding one again replaces it. The last gate is the finish. `left` and `right` are single buoys that stay on that side: green cans left, red cones right, always.
+- Ramps, floating booms and one field of steep waves are `over`. Anything else on a course is a `scene`: it gets the running race every frame and may place the camera with `view`. Let it go by `race.t`, so that everybody meets the same thing at the same second. `race.say(text)` puts a line below the clock.
+- Weather never decides: races use `sea`, not the wind. `hour` fixes the time of day.
+- Everything that moves a racer has to run on a fixed step (`STEP` in `vehicles.ts`), or times differ between screens. `tests/sim/races.sim.mjs` plays the same keys at 30, 60 and 144 frames a second and compares.
+- Boats: `src/game/boats.ts`. The table `FEEL` says how each one answers. After a change there every recorded run is wrong: run the suite `courses`, search new lines, record new ghosts, set the medals (`tests/sim/pilot.mjs` has the bot and three kinds of simulated people).
+- `g.races.gold[id]` takes a fast run that ships with the game. It drives at the pace of the next medal, and as it was recorded once gold is won.
+
 ## People
 
 There are two kinds, and neither may be mistaken for a player's avatar. The game is for one player now, but avatars should stay recognisable.
