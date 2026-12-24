@@ -2,7 +2,7 @@
 
 Files: `src/world/book/goldcoast.ts`, `src/landmarks/hoods/goldcoast.ts` and `goldcoast-*.ts`. Pictures: `hood-goldcoast-1.jpg`, `hood-goldcoast-2.jpg`.
 
-201 pages. 175 of them have a front laid by hand over the walls of the map, drawn from the outline of the house and a photo. Four houses are drawn whole. The map carries the porch up to the roof at 1449 and 1500 Astor and 1438 Dearborn, and it has 1221 Astor too low.
+218 pages. 175 of them have a front laid by hand over the walls of the map, drawn from the outline of the house and a photo. Four houses are drawn whole. The map carries the porch up to the roof at 1449 and 1500 Astor and 1438 Dearborn, and it has 1221 Astor too low.
 
 Scores are my own, 0 to 10, for the likeness with the photo from the street. "Before" is what the rules drew. Nobody else has checked them. Unless it says otherwise, the source is photos on Commons (Gold Coast, mostly of 2023 to 2025), one to six of each house. House numbers were matched by number of bays, widths, neighbours and numbers on doors.
 
@@ -45,12 +45,15 @@ Scores are my own, 0 to 10, for the likeness with the photo from the street. "Be
 | Goudy Square Park | Park District text, photos | turtle fountain, playground, fence, paths, sign | 2 | 6 |
 | Mariano Park | photo and text | shelter, fountain, tables | 2 | 6 |
 | 19 towers: Lake Shore Drive 1000, 1010, 1110, 1120, 1150, 1200, 1212, 1240, 1242, 1300, 1350, 1360, 1400, 1418, 1430, 1440 and 1500, 1313 Ritchie Court, 1415 Dearborn | panorama from Oak Street Beach and photos from near by | pages: colour, kind and storeys; 1212 with cream end walls by hand | 4 | 6 to 7 |
+| East Lake Shore Drive 181, 199, 209, the Drake and the Drake Tower | one photo from Oak Street Beach, hazy | pages: colour, kind, storeys | 4 | 6 |
+| 1420 N Lake Shore Drive; 1555 N Astor | seen small in the panorama, 1555 not for certain | pages | 4 | 5 |
+| Ten towers behind the front row: 10 W and 4 E Elm, Viceroy, Astor Tower, 1260 and 1301 Astor, Canterbury Court, Constellation, 20 E Cedar, 1440 State | photos from the street | pages; the frame of Astor Tower on its open foot is not drawn | 4 | 6 |
 | E Elm 64 and 72, beside the synagogue | no photo | pages, so that they are houses and not churches | 1 | 4 |
 
 ## Not done, and why
 
-- About 85 towers of the 107 between North Avenue and Oak Street have no page. The job came late: first the front row on the Drive, and of that only what the panorama shows clearly. Still without a page there: 1040, 1130, 1420, 1448, 1540, and East Lake Shore Drive with the Drake.
-- 1100 N Lake Shore Drive should be a tower of forty storeys. The survey in the game has only a foot of about 9 m there. It has to be drawn by hand.
+- About 70 towers of the 107 between North Avenue and Oak Street have no page. The job came late. 1040, 1448 and 1540 N Lake Shore Drive are among them: no photo and no description of their colour was found.
+- 1100 N Lake Shore Drive should be a tower of forty storeys. The survey in the game has only a foot of about 9 m there. The Drake Tower stands, but its page gives no storeys, because the survey counts its low foot as the main part. It has to be drawn by hand.
 - No crowns or setbacks were made by hand.
 
 - Elm Street, the south side of Cedar and of Bellevue, State 1234 to 1252 and 1328 to 1336, 1347 to 1353, Astor 1214 to 1222, Dearborn 1421, 1435, 1446 to 1454: no photo found. They keep the look of the rules.
@@ -69,7 +72,7 @@ Scores are my own, 0 to 10, for the likeness with the photo from the street. "Be
 - Mariano Park: number and place of the tables are a guess.
 - Four ladders out of light wells had lost their wall, since roofs are now as high as on the photos and lower than in the survey. Brick heads on those roofs bring the ladders back. A slit of half a metre behind 15 E Burton was closed.
 
-- Towers: colours come from one panorama on a cloudy day. The north end wall of 1212 is taken to be like the south one.
+- Towers: colours come from a panorama on a cloudy day and, for East Lake Shore Drive, from a hazy photo. Which photo shows 1301 and which 1260 Astor was not settled, so both got the same look. The north end wall of 1212 is taken to be like the south one.
 
 ## Checks
 
