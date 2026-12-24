@@ -1,8 +1,8 @@
 import { M } from '../../game/art';
-import { corbels, lancet, lantern, opening, quoins, ring, fill, Q } from './arches';
-import { box, column, front, glow, label, lamplight, SANS, SERIF, write, type Kit, type Place } from './kit';
+import { lantern, opening, Q } from './arches';
+import { box, column, front, glow, label, lamplight, SANS, write, type Kit, type Place } from './kit';
 import { fascia } from './lakeview';
-import { flat, pitched, stage, walls, type XZ } from './roofs';
+import { bar, flat, pitched, walls, type XZ } from './roofs';
 import { sash } from './windows';
 
 const G = M.GLOSS, B = M.BRICK, CUT = M.CONCRETE, IRON = 0x24282a;
@@ -69,10 +69,15 @@ export function kingston(k: Kit) {
   D.cyl(0.95, -0.75, 0.68, 0.76, 0.18, 0.18, 10, 0x8c2f2a); D.cyl(0.95, -0.75, 0, 0.68, 0.04, 0.04, 6, 0x3a3a3a); D.cyl(0.95, -0.75, 0, 0.05, 0.2, 0.2, 10, 0x3a3a3a); p.post(0.95, -0.75, 0.2, 0, 0.8);
 }
 
+/** The letters of the great sign as strokes in a box 0.8 wide and 1 high, from the top left. */
+const LETTER: Record<string, XZ[][]> = {
+  S: [[[0.74, 0.17], [0.6, 0.05], [0.3, 0.05], [0.1, 0.17], [0.14, 0.39], [0.66, 0.6], [0.72, 0.82], [0.52, 0.95], [0.2, 0.95], [0.05, 0.82]]], T: [[[0.04, 0.06], [0.76, 0.06]], [[0.4, 0.06], [0.4, 0.98]]], E: [[[0.72, 0.06], [0.1, 0.06], [0.1, 0.94], [0.74, 0.94]], [[0.1, 0.49], [0.6, 0.49]]], P: [[[0.1, 0.98], [0.1, 0.06], [0.54, 0.06], [0.72, 0.17], [0.72, 0.4], [0.54, 0.52], [0.1, 0.52]]],
+  N: [[[0.08, 0.98], [0.08, 0.04], [0.72, 0.96], [0.72, 0.02]]], W: [[[0.0, 0.03], [0.2, 0.95], [0.4, 0.35], [0.6, 0.95], [0.8, 0.03]]], O: [[[0.4, 0.04], [0.64, 0.14], [0.74, 0.5], [0.64, 0.86], [0.4, 0.96], [0.16, 0.86], [0.06, 0.5], [0.16, 0.14], [0.4, 0.04]]], L: [[[0.12, 0.02], [0.12, 0.94], [0.74, 0.94]]], F: [[[0.72, 0.06], [0.1, 0.06], [0.1, 0.98]], [[0.1, 0.5], [0.58, 0.5]]],
+};
 const STEP: XZ[] = [[90.7, 804.7], [91.8, 843], [96.8, 842.9], [96.9, 846.3], [101.8, 846.2], [101.6, 837.7], [128.1, 837], [127.4, 803.6]];
 /** Steppenwolf: grey brick on a stone foot with deep square openings, a concrete frame full of windows, and the name in red on a black truss. */
 export function steppenwolf(k: Kit) {
-  const p = k.wall(128.1, 837, 127.4, 803.6), D = p.draw, grey = 0x77737a, stone = 0xcdbf9f, con = 0xb9b2a2, dark = 0x1d1f22, L = 16.7, H = 17.6, F = 4.7, R = STEP.map(([x, z]): XZ => { const [a, , b] = p.local(x, 0, z); return [a, b]; });
+  const p = k.wall(128.1, 837, 127.4, 803.6), D = p.draw, grey = 0x6c6d7d, stone = 0xcdbf9f, con = 0xb9b2a2, dark = 0x1d1f22, L = 16.7, H = 17.6, F = 4.7, R = STEP.map(([x, z]): XZ => { const [a, , b] = p.local(x, 0, z); return [a, b]; });
   const back = R.map(([x, z]): XZ => [Math.min(x, -11), z]);
   // Lobby in front, stage house behind it.
   walls(D, back, H - 0.5, 27.4, 0xc6b999, B); flat(D, back, 27.4, 0x77766f); p.block(back, -0.5, 27.4);
@@ -94,29 +99,9 @@ export function steppenwolf(k: Kit) {
   for (const [z, t] of [[4.9, 'TONIGHT'], [-8.2, 'ON STAGE']] as [number, string][]) { D.box(1.5, 6.3, z, 1.5, 2.3, 0.16, dark); D.beam([0.1, 7.1, z], [0.8, 7.1, z], 0.08, dark); for (const s of [1, -1]) p.board(1.4, 2.2, (c, w, h) => { box(c, 0, 0, w, h, '#1d1f22'); glow(c, w * 0.06, h * 0.05, w * 0.88, h * 0.16, '#f4f1e8'); write(c, t, w / 2, h * 0.13, w * 0.76, h * 0.1, '#1d1f22'); box(c, w * 0.06, h * 0.25, w * 0.88, h * 0.7, z > 0 ? '#8c2f3c' : '#2c4a5e'); c.fillStyle = '#e9dcc0'; c.beginPath(); c.arc(w * 0.42, h * 0.5, w * 0.13, 0, 7); c.fill(); c.beginPath(); c.ellipse(w * 0.42, h * 0.8, w * 0.24, h * 0.15, 0, Math.PI, 0); c.fill(); }, 1.5, 6.3, z + s * 0.1, { a: -s * Q, key: `sw:${t}` }); }
   const z = -9.9, y0 = 5.2, y1 = 19, X0 = 0.7, X1 = 2.1; for (const x of [X0, X1]) for (const e of [0.16, -0.16]) D.beam([x, y0, z + e], [x, y1, z + e], 0.08, dark); const n = 11, st = (y1 - y0) / n;
   for (let i = 0; i <= n; i++) { for (const e of [0.16, -0.16]) D.beam([X0, y0 + st * i, z + e], [X1, y0 + st * i, z + e], 0.06, dark); if (i < n) D.beam([i % 2 ? X0 : X1, y0 + st * i, z], [i % 2 ? X1 : X0, y0 + st * (i + 1), z], 0.05, dark); } for (const y of [6, 9.5, 13, 16.5]) D.beam([0.1, y, z], [X0, y, z], 0.1, dark);
-  // Letters in open cases, one a panel.
-  for (const s of [1, -1]) [...'STEPPENWOLF'].forEach((t, i) => p.board(1.16, 1.08, (c, w, h) => { box(c, 0, 0, w, h, '#1d1f22'); write(c, t, w / 2, h / 2, w * 0.86, h * 0.86, '#ff4a3a', { lit: true, font: SERIF, weight: 900 }); }, (X0 + X1) / 2, y1 - st * (i + 0.5), z + s * 0.23, { a: -s * Q, key: `sw${t}`, px: 80 })); D.box((X0 + X1) / 2, (y0 + y1) / 2, z, 1.1, y1 - y0 - 0.2, 0.34, dark);
+  // Red letters with black backs, one set to each side and nothing behind them but the truss and the sky.
+  for (const s of [1, -1]) [...'STEPPENWOLF'].forEach((t, i) => { const h = 0.98, y = y1 - st * (i + 0.5) + h / 2, P = ([u, v]: XZ, d: number) => [(X0 + X1) / 2 + s * (u - 0.4) * h * 1.12, y - v * h, z + s * d]; for (const q of LETTER[t]) for (let j = 0; j + 1 < q.length; j++) { bar(D, P(q[j], 0.11), P(q[j + 1], 0.11), 0.21, dark); bar(D, P(q[j], 0.2), P(q[j + 1], 0.2), 0.15, 0xe23a2c, M.SIGN); } });
   p.block([[X0, z - 0.2], [X1, z - 0.2], [X1, z + 0.2], [X0, z + 0.2]], y0, y1);
-}
-
-/** The Aldine of 1896, home of the Old Town School: red brick, round arches, and a turret over the door. */
-export function oldTownSchool(k: Kit) {
-  const p = k.wall(-111.1, 216.7, -126, 217.1), D = p.draw, brick = 0x8f4b3b, st = 0xc3a98a, H = 10, cz = -0.05, R = 2.35, green = 0x2a4d42;
-  skin(p, -7.45, 7.45, -0.4, H, brick); D.box(0.12, 0.35, 0, 0.24, 1.1, 14.9, st, M.ROCK, 'kb'); D.box(0.2, 4.55, 0, 0.36, 0.34, 14.95, st, CUT, 'k'); D.box(0.3, H + 0.1, 0, 0.7, 0.45, 15.1, 0x6f3a2e, 0); corbels(D, 0.14, H - 0.75, -7.3, 7.3, brick, B, { step: 0.62, h: 0.45, course: st });
-  for (const s of [1, -1]) { quoins(D, 0.14, 0.9, s * 7.45, 3.5, -s as 1 | -1, st); D.box(0.2, 5, s * 7.05, 0.24, 10, 0.7, brick, B, 'kb'); }
-  // Upstairs: two round-headed windows on each side of the turret.
-  for (const z of [5.75, 3.45, -3.55, -5.85]) { lancet(D, 0.14, 5.4, z, 1.25, 2.8, { trim: st, band: 0.26, glass: 0x2b343b, code: Math.abs(z) > 5 ? M.WINDOW : M.GLASS, bars: 1, n: 10 }); }
-  // The round bay, up to a pointed roof.
-  const x0 = -0.75; D.cyl(x0, cz, 4.4, H + 1.4, R, R, 20, brick, B, false); D.cyl(x0, cz, 4.2, 4.7, R + 0.18, R + 0.22, 20, st, CUT); D.cyl(x0, cz, 4.05, 4.22, R - 0.5, R + 0.18, 20, st); D.cyl(x0, cz, 8.45, 8.7, R + 0.1, R + 0.1, 20, st); D.cyl(x0, cz, H + 1.3, H + 1.65, R + 0.28, R + 0.36, 20, st); stage(D, x0, cz, H + 1.62, H + 5.2, R + 0.4, 0.05, 12, 0x5f8576, M.SHINGLE); D.ball(x0, H + 5.3, cz, 0.16, 0.26, 0.16, 8, 0xc9a24a, G);
-  for (const a of [-0.78, 0, 0.78]) { p.frame(x0 + Math.cos(a) * R, 0, cz - Math.sin(a) * R, a); sash(D, 0, 5.3, 0, 0.95, 2.5, st, a === 0); D.box(0.04, 9.95, 0, 0.1, 0.9, 0.95, 0x2b343b, M.GLASS, 'k'); p.frame(); } p.block(Array.from({ length: 10 }, (_, i): XZ => [x0 + Math.cos(i * 0.628) * R, cz + Math.sin(i * 0.628) * R]), 4.1, H + 2);
-  // Street level: shop windows, and an arched door in the middle.
-  for (const z of [4.85, -4.9]) { D.box(0.18, 2.35, z, 0.1, 3.5, 4.3, 0x2b1a14, 0, 'k'); p.board(4.1, 3.3, (c, W, h) => { lamplight(c, 0, 0, W, h, '#3a4146'); box(c, 0, h * 0.24, W, h * 0.03, '#2b1a14'); box(c, W * 0.49, 0, W * 0.02, h, '#2b1a14'); box(c, 0, h * 0.86, W, h * 0.14, '#5a2f24'); if (z < 0) for (const [u, s, col] of [[0.18, 1, '#c98a45'], [0.34, 0.8, '#7a3a22'], [0.68, 0.72, '#d8b06a'], [0.84, 1, '#5b2c1a']] as [number, number, string][]) { c.fillStyle = col; const Y = h * 0.72, r = h * 0.075 * s; c.beginPath(); c.arc(W * u, Y, r * 1.25, 0, 7); c.arc(W * u, Y - r * 1.7, r * 0.95, 0, 7); c.fill(); c.fillStyle = '#24170f'; c.beginPath(); c.arc(W * u, Y - r * 0.8, r * 0.42, 0, 7); c.fill(); c.fillRect(W * u - r * 0.14, Y - r * 5.6, r * 0.28, r * 4); c.fillRect(W * u - r * 0.28, Y - r * 6.2, r * 0.56, r * 0.9); } else ['GUITAR', 'BANJO', 'FIDDLE', 'NO', 'EXPERIENCE', 'NEEDED'].forEach((t, i) => write(c, t, W * (i < 3 ? 0.25 : 0.75), h * (0.4 + (i % 3) * 0.15), W * 0.38, h * 0.09, '#f7ecca', { font: SERIF, weight: 700 })); }, 0.24, 2.35, z, { px: 90 }); D.box(0.32, 4.12, z, 0.5, 0.14, 4.6, st); }
-  D.box(0.95, 2.0, cz, 0.55, 4.6, 4.5, st, M.ROCK, 'kb'); D.box(0.6, 4.35, cz, 1.4, 0.2, 4.7, st, CUT); ring(D, 1.225, 0.1, cz, 1.05, 0.34, 2.2, 0.12, 0xd8c3a3, CUT); fill(D, 1.24, 0.1, cz, 1.05, 2.2, 0x2b343b, M.WINDOW); for (const s of [1, -1]) { D.box(1.27, 1.15, cz + s * 0.5, 0.06, 2.1, 0.94, green, 0, 'k'); D.box(1.31, 1.5, cz + s * 0.5, 0.03, 1.1, 0.6, 0x39464c, M.GLASS, 'k'); D.box(1.32, 1.1, cz + s * 0.09, 0.05, 0.3, 0.05, 0xc9a24a, G); } D.box(1.28, 2.25, cz, 0.08, 0.12, 2.1, green); p.block([[0, cz - 2.25], [1.23, cz - 2.25], [1.23, cz + 2.25], [0, cz + 2.25]], -0.4, 4.4);
-  p.board(3.4, 0.5, label('THE ALDINE  1896', '#4a3324', '#c3a98a', { font: SERIF, weight: 700 }), 1.24, 3.95, cz, { px: 120 });
-  for (const s of [1, -1]) lantern(D, 1.24, 2.6, cz + s * 1.65, 0.9);
-  for (const [t, z] of [['OLD TOWN SCHOOL', 4.85], ['OF FOLK MUSIC', -4.9]] as [string, number][]) { D.box(0.24, 4.58, z, 0.3, 0.66, 4.6, green); p.board(4.5, 0.56, label(t, '#fbf0cf', '#2a4d42', { lit: true }), 0.405, 4.58, z, { px: 110 }); }
-  // A banjo hangs out over the pavement as the shop sign.
-  const bz = -7, bx = 1.05; D.beam([0.1, 8.6, bz], [1.5, 8.6, bz], 0.07, 0x24282a); D.tube([[bx, 6.1, bz - 0.1], [bx, 6.1, bz + 0.1]], [0.52, 0.52], 20, 0x6a4326, G); D.tube([[bx, 6.1, bz - 0.13], [bx, 6.1, bz + 0.13]], [0.44, 0.44], 20, 0xefe9da); D.box(bx, 7.4, bz, 0.13, 1.7, 0.16, 0x3b271a); D.box(bx, 8.3, bz, 0.22, 0.36, 0.12, 0x6a4326); D.box(bx, 5.95, bz, 0.3, 0.05, 0.3, 0x3b271a); for (let i = 0; i < 3; i++) for (const s of [1, -1]) D.box(bx - 0.035 + i * 0.035, 7.1, bz + s * 0.15, 0.008, 2.3, 0.008, 0xf4efe2, G); D.beam([bx, 8.45, bz], [bx, 8.6, bz], 0.04, 0x24282a);
 }
 
 /** Pequod's: a narrow brick house with three hooded windows, a pleated blue awning wider than the house, and tables out in front. After the restaurant's own drawing of it. */

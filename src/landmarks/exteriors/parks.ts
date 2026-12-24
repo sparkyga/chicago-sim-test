@@ -1,14 +1,18 @@
 import { M, solid } from '../../game/art';
 import { Shape } from '../../world/build/shape';
-import { dog, person } from './figures';
+import { pave } from './arches';
+import { person } from './figures';
 import { box, SERIF, warm, write, type Kit, type Place } from './kit';
 import { band, square } from './roofs';
 import { BRONZE, GRANITE, LIME } from './statues';
 
 const G = M.GLOSS;
 
-/** Yellow bricks, a round patch of them under each friend of Dorothy's. */
-function bricks(p: Place, r: number) { const y = Math.max(...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => p.under(Math.cos(i * 0.785) * r, Math.sin(i * 0.785) * r))) + 0.04; p.draw.cyl(0, 0, y - 0.6, y, r, r, 22, 0xe0b23c, M.BRICK); }
+/** Yellow bricks, a round patch of them under each friend of Dorothy's: laid in rings, with the odd dark one. */
+function bricks(p: Place, r: number) {
+  const y = Math.max(...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => p.under(Math.cos(i * 0.785) * r, Math.sin(i * 0.785) * r))) + 0.04; p.draw.cyl(0, 0, y - 0.6, y, r, r, 22, 0xd2a233, M.CONCRETE);
+  p.board(r * 2, r * 2, (c, W, H) => { c.clearRect(0, 0, W, H); c.translate(W / 2, H / 2); c.fillStyle = '#9a7420'; c.beginPath(); c.arc(0, 0, W / 2, 0, 7); c.fill(); const n = 13, u = W / 2 / n; for (let i = 1; i <= n; i++) { const m = Math.max(4, Math.round((i - 0.5) * 3.1)); for (let j = 0; j < m; j++) { const a = ((j + (i % 2) / 2) / m) * 6.2832, b = a + 6.2832 / m, g = 0.09 / (i - 0.3); c.fillStyle = ['#e9bd45', '#dcaa35', '#f0cc62', '#e2b23b', '#c98f2a'][(i * 7 + j * 5 + ((i * j) % 3)) % 5]; c.beginPath(); c.arc(0, 0, u * i - u * 0.08, a + g, b - g); c.arc(0, 0, u * (i - 1) + u * 0.08, b - g, a + g, true); c.fill(); } } }, 0, y + 0.012, 0, { lean: Math.PI / 2, cut: true, key: 'ozbricks', px: 110 });
+}
 
 /** Pale block, wider at the foot, with a bronze plate towards the path. */
 function block(p: Place, h: number, name: string, lines: string[]) {
@@ -16,6 +20,8 @@ function block(p: Place, h: number, name: string, lines: string[]) {
   p.board(0.92, h * 0.68, (c, W, H) => { box(c, 0, 0, W, H, '#c9ab62'); box(c, 4, 4, W - 8, H - 8, '#4a3626'); write(c, name, W / 2, H * 0.24, W * 0.86, H * 0.2, '#e9d29a', { font: SERIF, weight: 700 }); lines.forEach((t, i) => write(c, t, W / 2, H * (0.52 + i * 0.2), W * 0.86, H * 0.12, '#e9d29a', { font: SERIF })); }, 0.875, h * 0.47, 0, { lean: Math.atan2(0.24, h + 0.15), px: 170 });
 }
 export function tinMan(k: Kit) {
+  // A bit of the road to him from the corner of the park.
+  pave(k, [[497.4, -200.2], [498.6, -199.2], [491.3, -192.6], [490.3, -193.7]], 0xe0b23c, M.BRICK);
   const p = k.at(489.6, -193.1, 0.95), D = p.draw, tin = 0xc3cacd, dark = 0x8d979b;
   bricks(p, 1.9); p.post(0, 0, 0.5, 0, 3.5); block(p, 0.8, 'TIN MAN', ['The first to arrive, in 1995,', 'made of old car bumpers.']);
   p.frame(0, 0.83, 0);
@@ -63,9 +69,11 @@ export function dorothy(k: Kit) {
   person(D, { k: 0.98, look: [-0.1, 0.12], rh: [0.12, 0.98, 0.28], lh: [0.14, 0.9, -0.3], rf: [0.08, 0, 0.09], lf: [-0.03, 0, -0.09] }, { skin, cloth: white, legs: skin, shoe: 0xc0202e, hair: 0x33302f, code: G, hem: 0.5, flare: 1.75, skirt: blue, sleeve: 0 });
   D.tube([[0, 1.02, 0], [0.005, 1.2, 0], [0.01, 1.38, 0]].map((v) => v.map((e) => e * 0.98)), [[0.152, 0.116], [0.16, 0.122], [0.172, 0.118]], 11, blue, G);
   for (const s of [1, -1]) { D.tube([[-0.03, 1.62, s * 0.09], [0.02, 1.45, s * 0.14], [0.07, 1.26, s * 0.13]], [0.035, 0.032, 0.016], 6, 0x33302f, G); D.box(0.05, 1.36, s * 0.13, 0.05, 0.05, 0.09, blue, G); }
-  // The basket, and Toto at her feet.
+  // The basket, and Toto, up on his hind legs with his paws on her skirt.
   D.box(0.16, 0.66, 0.34, 0.24, 0.2, 0.36, 0x9a6f3c, M.BOARDS); D.box(0.16, 0.77, 0.34, 0.27, 0.04, 0.39, 0x7d9a92, G); D.tube([[0.14, 0.76, 0.18], [0.14, 0.96, 0.3], [0.14, 0.76, 0.46]], [0.014, 0.014, 0.014], 5, 0x9a6f3c);
-  p.frame(0.42, H, 0.36, -0.2); dog(D, 0.62, 0x2e2a27, G, { shaggy: true, sit: true }); D.ball(0.318, 0.418, 0, 0.022, 0.02, 0.022, 8, 0xe2b84f, G); p.frame(); // the nose is worn bright
+  p.frame(0.44, H, 0.3, 2.45); const fur = 0x3a332e, tuft = (x: number, y: number, z: number, r: number) => D.ball(x, y, z, r, r * 1.1, r * 0.95, 7, fur, G);
+  D.tube([[-0.02, 0.17, 0], [0.03, 0.3, 0], [0.09, 0.44, 0], [0.13, 0.56, 0]], [0.085, 0.105, 0.1, 0.075], 9, fur, G); for (const s of [1, -1]) { D.tube([[-0.02, 0.2, s * 0.07], [0.05, 0.11, s * 0.08], [-0.03, 0.03, s * 0.08]], [0.06, 0.045, 0.03], 7, fur, G); D.ball(0.01, 0.025, s * 0.08, 0.055, 0.025, 0.035, 6, fur, G); D.tube([[0.11, 0.5, s * 0.07], [0.22, 0.48, s * 0.07], [0.33, 0.54, s * 0.055]], [0.042, 0.034, 0.028], 6, fur, G); D.tube([[0.13, 0.7, s * 0.06], [0.11, 0.8, s * 0.075]], [0.032, 0.008], 5, fur, G); D.ball(0.22, 0.69, s * 0.035, 0.012, 0.014, 0.012, 5, 0x14110f, G); }
+  D.ball(0.16, 0.66, 0, 0.085, 0.085, 0.08, 9, fur, G); D.tube([[0.2, 0.67, 0], [0.29, 0.71, 0]], [0.055, 0.032], 7, fur, G); for (const [x, y, z, r] of [[0.0, 0.34, 0.08, 0.06], [0.0, 0.34, -0.08, 0.06], [0.05, 0.46, 0.08, 0.055], [0.05, 0.46, -0.08, 0.055], [-0.05, 0.24, 0, 0.07], [0.17, 0.6, 0.05, 0.05], [0.17, 0.6, -0.05, 0.05], [0.24, 0.65, 0, 0.045]]) tuft(x, y, z, r); D.tube([[-0.07, 0.2, 0], [-0.15, 0.27, 0], [-0.14, 0.36, 0]], [0.035, 0.03, 0.012], 6, fur, G); D.ball(0.315, 0.722, 0, 0.024, 0.021, 0.024, 8, 0xe2b84f, G); p.frame(); // the nose is worn bright
 }
 
 /** Charles Wicker, sweeping the walk, as his granddaughter remembered him. */
