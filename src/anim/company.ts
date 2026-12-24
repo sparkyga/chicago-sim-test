@@ -93,6 +93,8 @@ const TALKS: readonly (readonly string[])[] = [
   ['We could walk down there, along the water, and then across.', 'It is a long way.', 'It is not. Ten minutes, and there is coffee at the corner.', 'You said that the last time.', 'The last time it was closed.'],
   ['She keeps all of them. Every single one, in a box, by year.', 'What for?', 'Who knows. I asked, and she looked at me like you do now.', 'I would keep one or two, the small ones.', 'That is how it begins.'],
 ];
+/** One sentence while walking along, with one hand or two: number `n` of a few dozen. */
+export function remark(n: number): { motion: Motion; length: number } { const all = TALKS.flat(), s = speech(all[n % all.length], n % 3 ? 'right' : 'left'); return { motion: s.motion!, length: s.length }; }
 interface Turn { who: 0 | 1; at: number; s: Speech }
 const scripts = new Map<number, { turns: Turn[]; long: number }>();
 function script(n: number) {

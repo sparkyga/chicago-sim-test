@@ -90,7 +90,7 @@ export class Crowd {
 
   constructor(private g: Game, private fleet: Fleet, private stations: Station[]) {
     const r = rnd(4711), light = (f: Folk) => ({ ...f, wear: f.wear & ~(WEAR.backpack | WEAR.bag | WEAR.skirt) });
-    for (let i = 0; i < 60; i++) { const a = folk(r), b = folk(r, { cold: true }); this.looks[0].push(a); this.looks[1].push(b); this.looks[2].push(light(a)); this.looks[3].push(light(b)); }
+    for (let i = 0; i < 60; i++) { const a = folk(r), b = folk(r, { cold: true }); a.wear &= ~WEAR.bag; b.wear &= ~WEAR.bag; this.looks[0].push(a); this.looks[1].push(b); this.looks[2].push(light(a)); this.looks[3].push(light(b)); }
     for (let i = 0; i < MAX; i++) this.free.push(this.people.add({ x: 0, y: -99, z: 0, folk: this.looks[0][0], phase: r(), hidden: true }));
     for (const m of this.people.root.children) m.castShadow = false;
     fleet.onCar.push((tr, i, q, d) => { if (d < RIDERS) this.riders(tr, i, q); });
@@ -119,7 +119,7 @@ export class Crowd {
     const w = hash(who, 17, 3), window = beside(j) >= 0 && !(j % 2), way: Sit = window && w < 0.55 ? (z > 0 ? 'right' : 'left') : (['phone', 'phone', 'book', 'doze', 'ease', 'folded', 'book', 'phone'] as const)[Math.floor(hash(who, 5, n) * 8)];
     return sitting(way, SEAT, hash(who, 2, 6));
   }
-  private seat(c: Part | null, m: Motion) { if (!c) return; const p = c.p; p.seat = SEAT; p.motion = m; p.prop = HOLDS.get(m) ?? null; }
+  private seat(c: Part | null, m: Motion) { if (!c) return; const p = c.p; p.look = this.g.passing.mind(p, this.dt, true)?.look ?? null; p.seat = SEAT; p.motion = m; p.prop = HOLDS.get(m) ?? null; }
   /** A hand on the pole that is nearest to a place in the car. `turn` is how far they have turned to the left from the way the train goes. */
   private hold(c: Part | null, x: number, z: number, turn: number) {
     if (!c) return;
@@ -180,6 +180,7 @@ export class Crowd {
       const f = w.state === 'ride' && w.tr ? this.floors.get((w.tr.key * 8 + w.car) * 100) : undefined, on = f && f.beat === this.beat ? f : null, c = this.put(-w.who, w.as, w.x, w.y, w.z, w.yaw, w.mode, PACE, on, w.light), p = c?.p;
       if (!c || !p) continue;
       p.look = w.eye; p.over = w.state === 'wait' && !w.act ? w.over : null; p.lives = w.state === 'wait' && !w.act;
+      const note = w.state === 'wait' || w.state === 'ride' ? this.g.passing.mind(p, dt, !!w.act, w.mode === 'phone') : null; if (note) { p.look = note.look; if (note.over && w.state === 'wait') p.over = note.over; }
       if (w.act === 'sit') { if (w.bench) { p.seat = BENCH; const m = (w.over ??= sitting(BENCHED[w.who % BENCHED.length], BENCH, hash(w.who, 2, 6))); p.motion = m; p.prop = HOLDS.get(m) ?? null; } else this.seat(c, this.pastime(w.tr!, w.car, w.seat, w.as, false)); } else { p.prop = null; p.motion = w.act === 'up' ? standUp(w.bench ? BENCH : SEAT) : w.act === 'down' ? sitDown(w.bench ? BENCH : SEAT) : null; if (w.act) p.seat = w.bench ? BENCH : SEAT; }
       if (w.state === 'ride' && w.grips) this.hold(c, w.cx, w.cz, w.turn); else p.led = null;
     }

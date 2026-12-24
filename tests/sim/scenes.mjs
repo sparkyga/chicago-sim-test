@@ -193,12 +193,20 @@ async function rider(s, want, length = 6, aboard = true) {
   const p = st.plan.plats[0], x = (p.from + p.to) / 2 + 9, [a, b] = st.span(p, x), [wx, wz] = st.world(x, (a + b) / 2); P.x = wx; P.z = wz; P.y = st.height(p, x, (a + b) / 2) + 0.05; s.run(1);
   if (aboard) { let tr; for (let i = 0; i < 12000 && !tr; i++) { s.frame(dt); tr = T.fleet.list.find((q) => q.halt >= 0 && q.halt < q.line.halts.length - 5 && q.open > 0.95 && q.line.halts[q.halt].id === 'belmont'); } T.ride.board(tr, 3, 3.55, 0); }
   let me = null;
-  for (let i = 0; i < 9000 && !me; i++) { s.frame(dt); for (const [k, c] of C.cast) if (C.people.acts.has(c.p) && (!aboard || i > 200) && want(C.walkers.find((w) => -w.who === k) ?? null, c.p)) { me = c.p; break; } }
+  for (let i = 0; i < 9000 && !me; i++) { if (i % 20 === 0) await pause(1); s.frame(dt); for (const [k, c] of C.cast) if (C.people.acts.has(c.p) && (!aboard || i > 200) && want(C.walkers.find((w) => -w.who === k) ?? null, c.p)) { me = c.p; break; } }
   return { length, at: () => ({ x: me.x, y: me.y, z: me.z, yaw: me.yaw }), with: () => [C.people.root] };
+}
+async function guest(s, want, length = 8, sky = {}) {
+  s.game.settings.life = 2;
+  Object.assign(s.game.stage.conditions, sky); await s.go(1330, 60); for (let i = 0; i < 40; i++) { s.frame(1 / 30); await pause(5); } const G = s.game.zoo.guests; let me = null;
+  for (let i = 0; i < 9000 && !me; i++) { if (i % 20 === 0) await pause(1); s.frame(1 / 30); Object.assign(s.game.stage.conditions, sky); if (i > 60) me = G.all.find((o) => G.people.acts.has(o.q) && want(o)) ?? null; if (!me && i % 200 === 199) { const o = G.all.find((q) => q.mate && !q.boss) ?? G.all[0]; if (o) { s.player.x = o.q.x + 3; s.player.z = o.q.z + 3; } } }
+  if (!me) throw new Error('nobody does that'); s.player.x = me.q.x + 5; s.player.z = me.q.z + 5;
+  return { length, at: () => ({ x: me.q.x, y: me.q.y, z: me.q.z, yaw: me.q.yaw }), with: () => [G.people.root], each: () => Object.assign(s.game.stage.conditions, sky) };
 }
 export const SCENES = {
   // Somebody in a train or on a platform of the L: who holds on to a pole, sits, gets up for the stop, comes in and sits down; two who talk, somebody who waits, a bench.
   async riderhold(s) { return rider(s, (w, p) => p.led && !w); }, async ridersit(s) { return rider(s, (w, p) => p.mode === 'sit' && !w); }, async riderup(s) { return rider(s, (w) => w?.state === 'ride' && w.act === 'up' && w.at < 0.1, 5); }, async riderdown(s) { return rider(s, (w) => w?.state === 'ride' && w.seat >= 0 && !w.act && w.via.length > 1, 7); },
+  async zoochat(s) { return guest(s, (o) => o.wait && !o.boss && o.act && o.mate?.act && o.long > 8, 9); }, async zoowalk(s) { return guest(s, (o) => !o.wait && !o.boss && o.mate && !o.mate.kid, 9); }, async zookid(s) { return guest(s, (o) => o.wait > 6 && o.mate?.kid && o.q.speed === 0, 9); }, async zoorain(s) { return guest(s, (o) => o.q.prop === 'paper' && !o.wait, 3, { rain: 0.8 }); },
   async waitchat(s) { return rider(s, (w) => w?.state === 'wait' && w.mate && w.over, 14, false); }, async waitbench(s) { return rider(s, (w) => w?.act === 'down', 3, false); }, async waitup(s) { return rider(s, (w) => w?.bench && w.act === 'up' && w.at < 0.1, 6, false); },
   /** Carrying the lawn chair, seen from inside. */
   async eyescarry(s) { await take(s, 'Pick up the lawn chair', BLOWN.x, BLOWN.z); s.store.data.camera.foot = 'first'; s.player.pitch = -0.35; keys(s, ['KeyW']); s.run(0.5); return { length: 1 }; },

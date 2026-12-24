@@ -32,7 +32,7 @@ const CLOSED: [P2[], [number, number, number]][] = [...Object.entries({ ...LET_O
 const RAISED = [HOUSES.carousel as P2[], LOOP.map(([a, b]) => hall(a, b))].map((r) => new Float32Array(r.flat()));
 
 /** Lincoln Park Zoo: enclosures, animals to greet, the Lion House, the farm and the carousel. */
-export function zoo(g: Game) { new Zoo(g); }
+export function zoo(g: Game) { Object.assign(g, { zoo: new Zoo(g) }); }
 
 class Zoo {
   readonly zones = new Map<string, Zone>();
