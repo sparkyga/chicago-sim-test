@@ -10,7 +10,7 @@ import { FRESH } from '../../src/core/save';
 import { Avatar } from '../../src/game/avatar';
 import { EMOTES } from '../../src/game/emotes';
 import { SLOTS } from '../../src/game/looks';
-import { RIDERS } from '../../src/game/riders';
+import { seated } from '../../src/game/ride/seated';
 import { VEHICLES } from '../../src/game/vehicles';
 import { MODES, People, WEAR } from '../../src/render/people';
 import { U } from '../../src/render/materials';
@@ -48,9 +48,10 @@ const wrong = (list) => { const m = new Map(); for (const [n, f] of list) if (f.
 }
 {
   const bad = [], b = new Body(), rnd = dice(7), r = (a, c) => a + (c - a) * rnd();
-  for (const [id, f] of Object.entries(RIDERS)) for (let k = 0; k < 60; k++) { pose(b, f({ steer: r(-0.5, 0.5), speed: r(-3, 15), roll: r(-0.4, 0.4), pitch: r(-0.3, 0.3), grounded: rnd() > 0.2, vy: r(-4, 4), throttle: rnd(), crank: r(0, 9), legs: r(0, 9), t: r(0, 9) }), null); bad.push([id, faults(b, false)]); }
-  for (const v of VEHICLES) if (v.seat && !RIDERS[v.id]) { pose(b, v.seat, null); bad.push([v.id, faults(b, false)]); }
-  const w = wrong(bad); t.ok(!w.size, `${Object.keys(RIDERS).length} kinds of riders, steering, leaning and hopping${say(w)}`);
+  // How somebody rides comes from the vehicle itself now; the suite `riding` has more of it.
+  const all = VEHICLES.filter((v) => v.id !== 'jetpack');
+  for (const v of all) { const m = v.make(); for (let k = 0; k < 12; k++) { const p = seated(m, { steer: r(-0.5, 0.5), v: r(-3, 15), roll: r(-0.4, 0.4), pitch: r(-0.3, 0.3), air: rnd() > 0.8 ? 0.4 : 0, vy: r(-4, 4), gas: r(-1, 1), w: r(-1, 1), a: r(-9, 6) }, 20) ?? v.seat; pose(b, p); bad.push([v.id, faults(b, false)]); } }
+  const w = wrong(bad); t.ok(!w.size, `${all.length} kinds of riders, steering, leaning and hopping${say(w)}`);
 }
 
 // ---- the player's figure on the move ----
