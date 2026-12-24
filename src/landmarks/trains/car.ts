@@ -209,7 +209,7 @@ export function panes() {
   return S.done2();
 }
 
-/** Artwork sheet: 8 rows. 0 to 5 destination signs, one per route; 6 notices. Line maps sit on the right half, one per line. */
+/** Artwork sheet: 8 rows. 0 to 5 destination signs, one per route; 6 notices; 7 the sign of a train with a flatcar. Line maps sit on the right half, one per line. */
 const SHEET = { w: 2048, h: 512, rows: 8 };
 /** Stops along each line, west or north first. The ones inside this map are printed bold. */
 const STOPS: Record<string, [string, number, string[]]> = {
@@ -228,6 +228,7 @@ export function sheet(routes: { to: string; color: string; line: string }[]) {
       const t = r.to === 'the Loop' ? 'Loop' : r.to;
       c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 46px ${DISPLAY}`; c.fillText(t, 256, (i + 0.55) * rh);
     });
+    c.fillStyle = '#0c0e0f'; c.fillRect(0, 7 * rh, 512, rh); c.fillStyle = '#ffb63d'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 46px ${DISPLAY}`; c.fillText('NOT IN SERVICE', 256, 7.55 * rh);
     ['Stand clear of the doors', 'Please give up this seat to someone who needs it'].forEach((t, i) => { const x = i * 512; c.fillStyle = '#f4f1e8'; c.fillRect(x, 6 * rh, 510, rh); c.fillStyle = '#1d3f8f'; c.fillRect(x, 6 * rh, 14, rh); c.fillStyle = '#1b2430'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `700 ${i ? 23 : 34}px ${DISPLAY}`; c.fillText(t, x + 262, 6.54 * rh); });
     ['Brown', 'Red', 'Blue'].forEach((k, j) => {
       const [col, , list] = STOPS[k], y0 = j * rh * 2, x0 = 640, x1 = w - 92;
@@ -266,7 +267,7 @@ export function signs() {
 /** Per car: line colour and route number; doors right and left, place in the train (1 first, 2 last, 3 both), a number of its own. */
 const INST = 'attribute vec4 iLine;\nattribute vec4 iDoor;\nattribute vec2 part;\n';
 const SLIDE = 'if (part.x > 0.5) { float o = part.x < 2.5 ? iDoor.x : iDoor.y; transformed.x += (part.x == 1.0 || part.x == 3.0 ? 1.0 : -1.0) * o * 0.645; }';
-/** The lamps are always on, but only count once it gets dark outside. */
+/** The lamps are always on, but only count once it gets dark outside. A car whose own number is below 0 has none. */
 const LIGHT = 'rm = vec4(vec3(1.0, 0.95, 0.86) * mix(0.46, 0.64, uNight), 0.5);\ngDry = 1.0;';
 
 export function trainMaterial() {
@@ -278,7 +279,8 @@ export function trainMaterial() {
     color: `int k = int(vCol.a * 255.0 + 0.5);
       vec3 c = pow(vCol.rgb, vec3(2.2));
       float px = max(length(fwidth(vOP)), 1e-4), fr = pow(1.0 - abs(dot(n, V)), 3.0);
-      if (vRole.z > 0.5) { ${LIGHT} }
+      float on = step(-0.5, vRole.y);
+      if (vRole.z > 0.5) { ${LIGHT} rm.rgb *= mix(0.07, 1.0, on); }
       if (k == 40) { // stainless steel, fluted below the windows and over them
         float rib = (vOP.y < 1.66 && vOP.y > 0.98 || vOP.y > 2.9) && abs(n.y) < 0.8 ? 1.0 - smoothstep(0.012, 0.05, px) : 0.0;
         c *= 0.93 + 0.05 * vnoise(vec2(vOP.x * 1.3, vOP.y * 4.0) + vRole.y * 7.0);
@@ -286,18 +288,18 @@ export function trainMaterial() {
         glow = skyAt(reflect(-V, n)) * (0.11 + 0.34 * fr);
       } else if (k == 41) { c = vLine.rgb; glow = c * (0.03 + 0.16 * uNight) + skyAt(reflect(-V, n)) * 0.12 * fr; }
       else if (k == 42 || k == 43 || k == 62 || k == 63) {
-        float on = k == 42 || k == 62 ? step(0.5, mod(vRole.x, 2.0)) : step(1.5, vRole.x);
+        float lit = k == 42 || k == 62 ? step(0.5, mod(vRole.x, 2.0)) : step(1.5, vRole.x);
         bool lamp = k == 42 || k == 43;
-        glow = k > 60 ? vec3(0.0) : c * on * (k == 42 ? 2.6 : 1.7); if (!lamp) c *= 0.35;
-      } else if (k == 44) glow = c * mix(0.55, 1.25, uNight);
+        glow = k > 60 ? vec3(0.0) : c * lit * (k == 42 ? 2.6 : 1.7); if (!lamp) c *= 0.35;
+      } else if (k == 44) { glow = c * mix(0.55, 1.25, uNight) * on; c *= mix(0.4, 1.0, on); }
       else if (k == 45) c *= 0.86 + 0.2 * h21(floor(vOP.xz * 46.0)) * (1.0 - smoothstep(0.01, 0.05, px)) + 0.1 * vnoise(vOP.xz * 1.7);
       else if (k == 46) { // windows from far off: dark glass by day, a lit car at night
         float w = vnoise(vec2(vOP.x * 2.6 + vRole.y * 31.0, sign(vOP.z) * 3.0));
-        glow = skyAt(reflect(-V, n)) * (0.10 + 0.6 * fr) + vec3(1.0, 0.88, 0.66) * uNight * (0.42 + 0.30 * w) * (0.75 + 0.35 * smoothstep(1.9, 2.9, vOP.y));
+        glow = skyAt(reflect(-V, n)) * (0.10 + 0.6 * fr) + vec3(1.0, 0.88, 0.66) * uNight * on * (0.42 + 0.30 * w) * (0.75 + 0.35 * smoothstep(1.9, 2.9, vOP.y));
       } else if (k == 48) {
         float a = abs(vOP.x), g = max(max(step(a, 2.14), step(4.98, a) * step(a, 6.5)), step(3.01, a) * step(a, 4.09)), v = vnoise(vec2(vOP.x * 2.6 + vRole.y * 31.0, sign(vOP.z) * 3.0));
         c = mix(c, vec3(0.005, 0.008, 0.01), g);
-        glow = mix(skyAt(reflect(-V, n)) * (0.11 + 0.34 * fr), skyAt(reflect(-V, n)) * (0.10 + 0.6 * fr) + vec3(1.0, 0.88, 0.66) * uNight * (0.42 + 0.30 * v), g);
+        glow = mix(skyAt(reflect(-V, n)) * (0.11 + 0.34 * fr), skyAt(reflect(-V, n)) * (0.10 + 0.6 * fr) + vec3(1.0, 0.88, 0.66) * uNight * on * (0.42 + 0.30 * v), g);
       } else if (k == 47) c *= 0.84 + 0.2 * h31(floor(vOP * 70.0) + 3.0) * (1.0 - smoothstep(0.006, 0.03, px)) + 0.08 * vnoise(vOP.xz * 6.0 + vOP.y * 5.0);
       else if (k == 10) glow = skyAt(reflect(-V, n)) * (0.05 + 0.3 * fr) * (0.35 + 0.4 * uNight);
       diffuseColor.rgb = weathered(c, n, vOP.xz + vRole.y * 13.0, 0.55); // snow stays put on a moving roof`,
@@ -322,7 +324,7 @@ export function signMaterial(map: THREE.Texture) {
   const m = lambert({
     name: 'trainsign',
     vHead: `${INST}varying vec2 vRole;`,
-    vBegin: `vRole = part;\nvec2 q = uv; if (part.x < 0.5) q.y = 1.0 - (iLine.a + 1.0) / 8.0 + uv.y; else if (part.x < 1.5) q.y = 1.0 - (floor(iLine.a / 2.0) + 1.0) / 4.0 + uv.y;\nvMapUv = q;`,
+    vBegin: `vRole = part;\nvec2 q = uv; if (part.x < 0.5) q.y = 1.0 - (iLine.a + 1.0) / 8.0 + uv.y; else if (part.x < 1.5) q.y = 1.0 - (floor(mod(iLine.a, 7.0) / 2.0) + 1.0) / 4.0 + uv.y;\nvMapUv = q;`,
     fHead: 'varying vec2 vRole;',
     color: `if (vRole.y > 0.5) { ${LIGHT} }\nif (vRole.x < 0.5) glow = diffuseColor.rgb * (0.16 + 1.0 * uNight);`,
     glow: '',

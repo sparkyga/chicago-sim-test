@@ -183,20 +183,32 @@ export class Boards {
     return gone < H.to - H.from - 2 ? ['Now', say(wait)] : [say(wait), say(wait + HEADWAY)];
   }
 
+  /** The next train with a flatcar that stops here, in seconds until it does (0 while it stands), or null: there are none now, or it ends here. */
+  private special(route: number, clock: number) {
+    const l = this.lines[route], h = l.halts.findIndex((q) => q.id === this.st.plan.id), H = l.halts[h];
+    if (h < 0 || h === l.halts.length - 1) return null;
+    for (let run = Math.ceil((clock - l.phase - H.to + 2) / HEADWAY), n = 0; n < 5; run++, n++) if (l.flat(run, clock - l.phase - run * HEADWAY) >= 0) return Math.max(0, run * HEADWAY + l.phase + H.from - clock);
+    return null;
+  }
+
   update(dt: number, clock: number) {
     if ((this.wait -= dt) > 0) return;
     this.wait = 0.5;
+    const turn = Math.floor(clock / 5) % 2 === 0;
     this.st.plan.plats.forEach((p, i) => {
-      const rows = [p.lo, p.hi].filter((r) => r !== undefined).flatMap((r) => this.next(r!, clock).slice(0, p.lo !== undefined && p.hi !== undefined ? 1 : 2).map((t) => [r!, t] as const)).filter(([, t]) => t), key = rows.join();
+      const both = p.lo !== undefined && p.hi !== undefined, rows: [number, string, boolean?][] = [p.lo, p.hi].filter((r) => r !== undefined).flatMap((r) => this.next(r!, clock).slice(0, both ? 1 : 2).map((t): [number, string] => [r!, t])).filter(([, t]) => t);
+      // A train that is not in service takes the last line of its route, by turns with the usual one where there is no other.
+      for (const r of [p.lo, p.hi]) { const s = r === undefined ? null : this.special(r, clock); if (s === null || (both && !turn && s > 45)) continue; let at = rows.length - 1; while (at > 0 && rows[at][0] !== r) at--; if (s < 150) at = rows.findIndex((o) => o[0] === r); rows[at] = [r!, s <= 0 ? 'Now' : s < 45 ? 'Due' : `${Math.round(s / 60)} min`, true]; }
+      const key = rows.join();
       if (key === this.shown[i]) return;
       this.shown[i] = key;
       this.sheet.again(this.cells[i], (c, w, h) => {
         c.fillStyle = '#0b0d0e'; c.fillRect(0, 0, w, h);
-        rows.forEach(([r, t], k) => {
+        rows.forEach(([r, t, odd], k) => {
           const y = 4 + k * 45;
           c.fillStyle = this.lines[r].route.color; c.fillRect(8, y + 5, 16, 33);
           c.fillStyle = '#ffb63d'; c.textBaseline = 'middle'; c.font = "700 38px 'Overpass', sans-serif";
-          c.textAlign = 'left'; c.fillText(TO[r] === 'the Loop' ? 'Loop' : TO[r], 38, y + 25); c.textAlign = 'right'; c.fillText(t, w - 12, y + 25);
+          c.textAlign = 'left'; c.fillText(odd ? 'NOT IN SERVICE' : TO[r] === 'the Loop' ? 'Loop' : TO[r], 38, y + 25); c.textAlign = 'right'; c.fillText(t, w - 12, y + 25);
         });
       });
       const m = this.mesh?.material as THREE.MeshLambertMaterial | undefined;

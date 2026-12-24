@@ -200,7 +200,8 @@ export class Station {
     for (const [x, z, dx, dz] of m) fareMachine(B, x, z, dx, dz, G, new THREE.Color(color).getHex(), !!own);
     if (plan.booth) booth(B, plan.booth, G, new THREE.Color(color).getHex(), !!own);
     // Minutes to the next trains, hung by the stairs.
-    plan.plats.forEach((p, i) => this.gantry(B, p, i, 6.4, (x, y, z, w) => { for (const e of [1, -1]) boards.sheet.hang(boards.cells[i], x + e * 0.06, y, z, e, 0, w, w * 0.189); B.draw.box(x, y, z, 0.1, w * 0.189 + 0.066, w + 0.1, 0x14181a); }));
+    this.counts = plan.plats.map(() => []);
+    plan.plats.forEach((p, i) => this.gantry(B, p, i, 6.4, (x, y, z, w) => { this.counts[i].push([x, z]); for (const e of [1, -1]) boards.sheet.hang(boards.cells[i], x + e * 0.06, y, z, e, 0, w, w * 0.189); B.draw.box(x, y, z, 0.1, w * 0.189 + 0.066, w + 0.1, 0x14181a); }));
     boards.mesh = boards.sheet.mesh(1);
     const heat = heatMesh(warm, 0, 0, 0), left = warm.map(() => 0), lamp: Room[] = warm.map((w) => { const [a, b, c, d] = w.box, [x, z] = this.world((a + b) / 2, (c + d) / 2); return { x, z, a: plan.a, hx: (b - a) / 2 + 0.1, hz: (d - c) / 2 + 0.25, y0: w.y - 0.1, y1: w.y + 2.4, color: 0xffa55c, level: 0.4, keep: 0.92 }; });
     if (plan.blue) repaint(B, plan.blue);
@@ -406,6 +407,8 @@ export class Station {
     this.boards(B, S, p, i);
   }
 
+  /** Where the boards that count the minutes hang, for each platform. */
+  counts: [number, number][][] = [];
   /** Hanging direction boards by the stairs. */
   private boards(B: Kit, S: Sheet, p: Plat, i: number) { const [plus, minus] = this.cells(S).way[i]; this.gantry(B, p, i, 2.6, (x, y, z, w) => { S.hang(minus, x + 0.04, y, z, 1, 0, w, w * 0.183); S.hang(plus, x - 0.04, y, z, -1, 0, w, w * 0.183); }); }
 

@@ -32,7 +32,8 @@ export class Presence {
     g.stage.scene.add(this.arc);
   }
 
-  update(dt: number, on: { tr: Train; car: number } | null) {
+  /** `open`: the player rides in the open air, where wheels and track are heard as from the street. */
+  update(dt: number, on: { tr: Train; car: number } | null, open = false) {
     const { g, fleet } = this, P = g.player, night = U.uNight.value;
     if ((this.look -= dt) <= 0) { this.look = 1; fleet.lines.forEach((l, i) => { this.ear[i] = l.nearest(P.x, P.z).s; }); }
     let sum = 0, fast = 0, best: Train | null = null, bd = 95, head: Train | null = null, hd = 170;
@@ -54,7 +55,7 @@ export class Presence {
     }
     if (this.squeal <= 0) this.squeal = 0.3;
     if (this.open.size > 40) this.open.clear();
-    if (on) { audio.loop('train', 0.05 + 0.13 * Math.min(1, on.tr.v / 18), 0.55 + on.tr.v / 24); audio.loop('motor', 0.05 * Math.min(1, on.tr.v / 7), 0.6 + on.tr.v / 8); } else audio.loop('train', Math.min(0.36, 0.34 * Math.sqrt(sum)), 0.5 + fast / 26);
+    if (on && open) { const k = Math.min(1, on.tr.v / 18); audio.loop('train', 0.03 + 0.21 * k, 0.6 + on.tr.v / 24); audio.loop('wind', 0.02 + 0.13 * k * k, 0.8 + 0.5 * k); audio.loop('hum', 0.012, 1.6); } else if (on) { audio.loop('train', 0.05 + 0.13 * Math.min(1, on.tr.v / 18), 0.55 + on.tr.v / 24); audio.loop('motor', 0.05 * Math.min(1, on.tr.v / 7), 0.6 + on.tr.v / 8); } else audio.loop('train', Math.min(0.36, 0.34 * Math.sqrt(sum)), 0.5 + fast / 26);
     this.light(dt, on ? null : best, on ? null : head, night, bd);
   }
 
