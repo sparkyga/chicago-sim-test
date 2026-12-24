@@ -170,23 +170,25 @@ type Mode = 'leaf' | 'half' | 'bare';
 /** What is drawn of the index of a band: in summer no thin limbs and no twigs, in winter no clumps where nothing needs them. */
 const range = (b: Band, mode: Mode, shade: boolean): [number, number] => { const { all, wood, thin, finest } = b.cut; return mode === 'leaf' ? [0, b.level || shade ? thin : finest] : mode === 'bare' && !b.firs && (shade || !b.level) ? [wood, all - wood] : [0, all]; };
 
-/** All trees of the detailed chunks: three bands of distance around the eye, and two lists of their own for the shadows, in simpler shapes. */
+/** All trees of the detailed chunks: four bands of distance around the eye, and two lists of their own for the shadows, in simpler shapes. */
 class Stand {
   readonly root = new THREE.Group();
   /** Bands that are seen, then the near and the far list of those that throw shadows. */
   seen: Band[] = []; shade: Band[] = [];
+  /** For the weeks in which the crowns are bare: the far list again with nothing but limbs and twigs, and the evergreens of it. */
+  private twigs: Band; private firs: Band;
   private data = new Float32Array(W * 4 * 4);
   private trees = { value: table(this.data, THREE.FloatType) };
   private cap = 256;
   /** Trees in the last picture. */
   drawn = 0;
-  edges = [60, 170, 1e6];
+  edges = [60, 130, 230, 1e6];
   /** How far shadows reach, and where the near list ends. */
   reach = 340; private split = 58;
 
   constructor() {
     pictures(); noise();
-    const shapes = [0, 1, 2].map((level) => {
+    const shapes = [0, 1, 2, 3].map((level) => {
       const { idx, n, ...cut } = broadIndex(level), d = new Uint16Array(Math.ceil((n * 4 * KINDS * VARIANTS) / W) * W * 4);
       for (let k = 0; k < KINDS; k++) for (let v = 0; v < VARIANTS; v++) { const s = broadleaf(k, v, level); if (s.n !== n) throw new Error(`tree ${k}: ${s.n} vertices, not ${n}`); const o = (k * VARIANTS + v) * n * 16; for (let q = 0; q < s.v.length; q++) d[o + q] = THREE.DataUtils.toHalfFloat(s.v[q]); }
       return { value: table(d, THREE.HalfFloatType), n, idx, cut: { ...cut, all: idx.length } };
@@ -199,9 +201,10 @@ class Stand {
       this.root.add(mesh);
       return { mesh, mat, ring, near, cut: s.cut, level, start: new Uint32Array(BINS + 1), n: 0, firs: 0 };
     };
-    this.seen = [0, 1, 2].map((l) => make(l, false)); this.shade = [1, 2].map((l) => make(l, true));
-    // These two exist for the shadows only: outside of that pass they have no trees.
-    this.shade.forEach((B, i) => {
+    this.seen = [0, 1, 2, 3].map((l) => make(l, false)); this.shade = [1, 3].map((l) => make(l, true));
+    this.twigs = make(2, true); this.firs = make(3, true);
+    // These exist for the shadows only: outside of that pass they have no trees.
+    [...this.shade, this.twigs, this.firs].forEach((B, i) => {
       const g = B.mesh.geometry;
       B.mesh.onBeforeShadow = (_r, _o, _c, cam) => { g.instanceCount = i && (cam as THREE.OrthographicCamera).right < this.split * 0.7 ? 0 : B.mesh.userData.count ?? 0; };
       B.mesh.onAfterShadow = () => { g.instanceCount = 0; };
@@ -212,9 +215,9 @@ class Stand {
   sort(lots: Iterable<Lot>, eye: THREE.Vector3) {
     let all = 0;
     const L = [...lots]; for (const l of L) all += l.n;
-    const rows = Math.ceil((all * 4) / W + 0.01);
+    const rows = Math.ceil((all * 6) / W + 0.01);
     if (this.data.length < rows * W * 4) { this.trees.value.dispose(); this.data = new Float32Array(Math.ceil(rows * 1.3) * W * 4); this.trees.value = table(this.data, THREE.FloatType); }
-    const E = this.edges.map((e) => e * e), S = [this.split ** 2, (this.reach + 40) ** 2], bands = [...this.seen, ...this.shade], N = this.seen.length, where = new Int32Array(all), shade = new Int32Array(all), count = new Uint32Array(bands.length * BINS);
+    const E = this.edges.map((e) => e * e), S = [this.split ** 2, (this.reach + 40) ** 2], bands = [...this.seen, ...this.shade, this.firs], N = this.seen.length, where = new Int32Array(all), shade = new Int32Array(all), green = new Int32Array(all).fill(-1), count = new Uint32Array(bands.length * BINS);
     for (const B of bands) B.firs = 0;
     let i = 0;
     for (const l of L) for (let k = 0; k < l.n; k++, i++) {
@@ -224,7 +227,7 @@ class Stand {
       const x = m[o + 12] + l.x - eye.x, y = m[o + 13] + m[o + 5] * 0.5 - eye.y, z = m[o + 14] + l.z - eye.z, d = x * x + y * y + z * z, dir = Math.floor(((Math.atan2(z, x) / 6.283186) + 0.5) * BINS) & (BINS - 1), fir = l.kind[k] >= BROAD ? 1 : 0;
       let b = 0; while (b < N - 1 && d >= E[b]) b++;
       count[(where[i] = b * BINS + dir)]++; bands[b].firs += fir;
-      if (d < S[1]) { b = d < S[0] ? N : N + 1; count[(shade[i] = b * BINS + dir)]++; bands[b].firs += fir; }
+      if (d < S[1]) { b = d < S[0] ? N : N + 1; count[(shade[i] = b * BINS + dir)]++; bands[b].firs += fir; if (fir && b > N) count[(green[i] = (N + 2) * BINS + dir)]++; }
     }
     let at = 0, most = 0;
     const next = new Uint32Array(count.length);
@@ -234,14 +237,15 @@ class Stand {
     for (const l of L) for (let k = 0; k < l.n; k++, i++) {
       if (where[i] < 0) continue;
       const o = k * 16, m = l.m, x = m[o + 12] + l.x, z = m[o + 14] + l.z, tone = l.tone[k], turn = Math.atan2(-m[o + 2], m[o]), r = Math.hypot(m[o], m[o + 2]), sort = l.kind[k] * VARIANTS + (Math.floor(tone * 977) % VARIANTS);
-      for (const s of [where[i], shade[i]]) { if (s < 0) continue; const q = next[s]++ * 8; D[q] = x; D[q + 1] = m[o + 13]; D[q + 2] = z; D[q + 3] = turn; D[q + 4] = r; D[q + 5] = m[o + 5]; D[q + 6] = sort; D[q + 7] = tone; }
+      for (const s of [where[i], shade[i], green[i]]) { if (s < 0) continue; const q = next[s]++ * 8; D[q] = x; D[q + 1] = m[o + 13]; D[q + 2] = z; D[q + 3] = turn; D[q + 4] = r; D[q + 5] = m[o + 5]; D[q + 6] = sort; D[q + 7] = tone; }
     }
+    { const F = this.shade[1], T_ = this.twigs; T_.ring.set(F.ring.x, F.ring.y, 0, T_.ring.w); T_.start = F.start; T_.n = F.n; T_.firs = F.firs; }
     this.trees.value.needsUpdate = true;
-    if (most > this.cap) { this.cap = Math.ceil(most * 1.3); const a = this.numbers(); for (const B of bands) renumber(B.mesh.geometry, a); }
+    if (most > this.cap) { this.cap = Math.ceil(most * 1.3); const a = this.numbers(); for (const B of [...bands, this.twigs]) renumber(B.mesh.geometry, a); }
   }
 
-  /** Which part of each band is drawn: `az` is where the camera looks, `half` how far to each side it sees. */
-  aim(az: number, half: number, mode: Mode, lite: boolean) {
+  /** Which part of each band is drawn: `az` is where the camera looks, `half` how far to each side it sees. `full` says how full the crowns are on the whole. */
+  aim(az: number, half: number, mode: Mode, full: number, lite: boolean) {
     this.drawn = 0;
     /** The trees of a band within `h` to both sides: the first one, and how many. */
     const part = (B: Band, h: number): [number, number] => {
@@ -253,15 +257,17 @@ class Stand {
       const inner = b ? this.edges[b - 1] : 0, [first, n] = part(B, b ? half + Math.asin(Math.min(1, 17 / inner)) : 9), g = B.mesh.geometry;
       B.ring.z = first; g.instanceCount = n; g.setDrawRange(...range(B, mode, false)); B.mesh.visible = n > 0; this.drawn += n;
       // The last few metres belong to the next shape already: the trees are sorted again only after some steps.
-      const e = this.edges[b]; if (b < 2) B.near.set(e * 0.68, e - 8.5);
+      const e = this.edges[b]; if (b < 3) B.near.set(e * 0.68, e - 8.5);
       this.dress(B.mat, mode === 'leaf' ? THREE.FrontSide : THREE.DoubleSide, mode !== 'leaf', { HALF: mode === 'half', RAG: !b, FRAY: b === 1 && !lite, HAZE: b > 0 && mode !== 'leaf' });
     });
-    this.shade.forEach((B, b) => {
-      const [first, n] = part(B, b ? half + 0.6 : 9);
-      B.ring.z = first; B.mesh.userData.count = n; B.mesh.visible = n > 0; B.mesh.geometry.setDrawRange(...range(B, mode, true));
+    const bare = mode === 'bare' || full < 0.3;
+    [this.shade[0], bare ? this.twigs : this.shade[1], ...(bare ? [this.firs] : [])].forEach((B, b) => {
+      const [first, n] = part(B, b ? half + 0.6 : 9), { all, wood } = B.cut;
+      B.ring.z = first; B.mesh.userData.count = n; B.mesh.visible = n > 0; B.mesh.geometry.setDrawRange(...(b ? (B === this.twigs ? [wood, all - wood] : [0, all]) as [number, number] : range(B, mode, true)));
       B.mesh.material.side = mode === 'leaf' ? THREE.FrontSide : THREE.DoubleSide; // the shadow pass asks this one
       this.dress(B.mat, B.mesh.material.side, false, { HALF: mode === 'half' });
     });
+    for (const B of bare ? [this.shade[1]] : [this.twigs, this.firs]) B.mesh.visible = false;
   }
   /** Give a material its switches. It is compiled again only when they change. */
   private dress(m: THREE.Material, side: THREE.Side, samples: boolean, want: Record<string, boolean>) {
@@ -282,7 +288,7 @@ export class Grove {
   private at = new THREE.Vector3(1e9, 0, 0);
   private dirty = false;
   private day = -1;
-  private mode: Mode = 'leaf';
+  private mode: Mode = 'leaf'; private full = 1;
   private dir = new THREE.Vector3();
   /** Where the camera looks, and how far to each side it sees, on the ground. */
   az = 0; half = 9;
@@ -298,15 +304,15 @@ export class Grove {
 
   /** Once a frame, with the camera as it will be used. `reach`: how far shadows are drawn. */
   update(cam: THREE.PerspectiveCamera, day: number, lite: boolean, reach: number, height: number) {
-    const eye = G.uEye.value.copy(cam.position), S = this.stand, E = lite ? [30, 110, 1e6] : [60, 170, 1e6], far = lite ? 110 : reach;
+    const eye = G.uEye.value.copy(cam.position), S = this.stand, E = lite ? [30, 75, 150, 1e6] : [60, 130, 230, 1e6], far = lite ? 110 : reach;
     if (E[0] !== S.edges[0] || far !== S.reach) { S.edges = E; S.reach = far; this.dirty = true; }
     if (this.dirty || eye.distanceTo(this.at) > 7) { this.dirty = false; this.at.copy(eye); S.sort(this.lots.values(), eye); }
     G.uPx.value = (2 * Math.tan((cam.fov * Math.PI) / 360)) / Math.max(1, height);
     if (Math.abs(day - this.day) > 0.2) {
       this.day = G.uDay.value = day;
-      let lo = 255, hi = 0;
-      for (let k = 0; k < BROAD; k++) for (const d of [-SPREAD / 2 - 2, 0, SPREAD / 2 + 2]) { const f = wears(k, (day + d + 366) % 366)[3]; lo = Math.min(lo, f); hi = Math.max(hi, f); }
-      this.mode = hi < 4 ? 'bare' : lo > 251 ? 'leaf' : 'half';
+      let lo = 255, hi = 0, sum = 0;
+      for (let k = 0; k < BROAD; k++) for (const d of [-SPREAD / 2 - 2, 0, SPREAD / 2 + 2]) { const f = wears(k, (day + d + 366) % 366)[3]; lo = Math.min(lo, f); hi = Math.max(hi, f); sum += f / 255; }
+      this.mode = hi < 4 ? 'bare' : lo > 251 ? 'leaf' : 'half'; this.full = sum / BROAD / 3;
     }
     // How far to each side the picture reaches, measured on the ground: more when the camera looks up or down.
     const d = this.dir; cam.getWorldDirection(d);
@@ -315,6 +321,6 @@ export class Grove {
     if (pitch + up > 1.2 || Math.abs(d.y) > 0.95) half = 9;
     else for (const [i, j] of [[1, 1], [1, 0], [1, -1], [-1, 1], [-1, 0], [-1, -1]]) { d.set(i, j, 0.5).unproject(cam).sub(cam.position); let a = Math.atan2(d.z, d.x) - az; a -= Math.round(a / 6.283186) * 6.283186; half = Math.max(half, Math.abs(a)); }
     this.az = az; this.half = half;
-    S.aim(az, half, this.mode, lite);
+    S.aim(az, half, this.mode, this.full, lite);
   }
 }

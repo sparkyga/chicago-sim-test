@@ -46,14 +46,16 @@ export interface Shape { v: number[]; n: number }
 export const WOOD = 0, LEAF = 1, TWIG = 2, NEEDLE = 3;
 
 /** One detail level: how many clumps (and whether they are round), limbs and twigs. Every species fills the same places, so that they share one index list. */
-export interface Level { lobes: number; fine: boolean; trunk: [number, number]; main: [number, number, number]; second: [number, number, number]; third: number; cards: number }
+export interface Level { lobes: number; fine: boolean; /** Clumps with eight faces instead of twenty. */ plain?: boolean; trunk: [number, number]; main: [number, number, number]; second: [number, number, number]; third: number; cards: number }
 export const LEVELS: Level[] = [
   { lobes: 14, fine: true, trunk: [3, 7], main: [8, 3, 4], second: [20, 2, 3], third: 40, cards: 112 },
   { lobes: 14, fine: false, trunk: [2, 5], main: [8, 2, 3], second: [20, 1, 3], third: 0, cards: 58 },
   { lobes: 7, fine: false, trunk: [1, 4], main: [5, 1, 3], second: [0, 1, 3], third: 0, cards: 18 },
+  { lobes: 7, fine: false, plain: true, trunk: [1, 3], main: [0, 1, 3], second: [0, 1, 3], third: 0, cards: 0 },
 ];
+const LAST = LEVELS.length - 1;
 /** Twigs that stay for the next level grow by this much to fill in for the others. */
-const GROW = [1, 1.22, 1.75];
+const GROW = [1, 1.22, 1.75, 1.75];
 
 const dice = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const mix = (a: V3, b: V3, t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -126,6 +128,13 @@ function skin(l: Lobe, v: V3): V3 {
   return [x * f, l.c[1] + v[1] * l.ry * k, z * f];
 }
 
+/** The plainest clump: six corners, turned a little for each, and somewhat larger, because a body with eight faces looks smaller than a ball. */
+const OCT: V3[] = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], OCT_FACES = [0, 2, 4, 0, 5, 2, 1, 4, 2, 1, 2, 5, 0, 4, 3, 0, 3, 5, 1, 3, 4, 1, 5, 3];
+const turned = (v: V3, a: number): V3 => [v[0] * Math.cos(a) + v[2] * Math.sin(a), v[1], v[2] * Math.cos(a) - v[0] * Math.sin(a)];
+const corner = (l: Lobe, i: number): V3 => { const p = skin(l, turned(OCT[i], l.s)); return [l.c[0] + (p[0] - l.c[0]) * 1.14, l.c[1] + (p[1] - l.c[1]) * 1.10, l.c[2] + (p[2] - l.c[2]) * 1.14]; };
+/** Where a direction meets the faces of the plainest clump. */
+function onPlain(l: Lobe, d: V3): V3 { const v = turned(d, -l.s), s = Math.abs(v[0]) + Math.abs(v[1]) + Math.abs(v[2]), P = [corner(l, v[0] > 0 ? 0 : 1), corner(l, v[1] > 0 ? 2 : 3), corner(l, v[2] > 0 ? 4 : 5)]; return [0, 1, 2].map((k) => (P[0][k] * Math.abs(v[0]) + P[1][k] * Math.abs(v[1]) + P[2][k] * Math.abs(v[2])) / s) as V3; }
+
 const plans = new Map<number, ReturnType<typeof plan>>();
 const planOf = (k: number, v: number) => { let p = plans.get(k * 8 + v); if (!p) plans.set(k * 8 + v, (p = plan(k, v))); return p; };
 
@@ -159,21 +168,23 @@ export function broadleaf(k: number, variant: number, level: number): Shape {
   const put = (p: V3, r: number, n: V3, shade: number, q: V3, r2: number, a: number, b: number, kind: number, flex: number) => v.push(p[0], p[1], p[2], r, n[0], n[1], n[2], shade, q[0], q[1], q[2], r2, a, b, kind, flex);
   // Leaves. The shade tells how deep in the crown a point is: dark inside and below, bright on top.
   const mid = B.rings.reduce((s, r) => s + r[0] * r[1], 0) / 14;
-  const leaf = (l: Lobe, d: V3, to: V3, i: number) => {
-    const p = skin(l, d), c = unit([p[0], (p[1] - mid) * TALL + 0.25, p[2]]), n = unit([d[0] * 0.62 + c[0] * 0.5, d[1] * 0.62 + c[1] * 0.5 + 0.1, d[2] * 0.62 + c[2] * 0.5]);
+  const leaf = (l: Lobe, d: V3, to: V3, i: number, p = skin(l, d)) => {
+    const c = unit([p[0], (p[1] - mid) * TALL + 0.25, p[2]]), n = unit([d[0] * 0.62 + c[0] * 0.5, d[1] * 0.62 + c[1] * 0.5 + 0.1, d[2] * 0.62 + c[2] * 0.5]);
     const deep = Math.min(1, Math.hypot(p[0], (p[1] - mid) * TALL * 0.8, p[2]) / 0.95);
     put(p, d[0], n, Math.min(1, 0.30 + 0.42 * deep * deep + 0.28 * (d[1] * 0.5 + 0.5) + 0.14 * (p[1] - mid)), to, d[1], d[2], i, LEAF, 0.25 + 0.75 * p[1] * p[1]);
   };
-  const lobes = level === 2 ? P.merged : P.lobes;
+  const lobes = level > 1 ? P.merged : P.lobes;
   if (k === T.SPRUCE) {
-    const mine = tiers(variant, level === 2 ? 7 : 14), next = level === 1 ? tiers(variant, 7) : mine;
-    mine.forEach((t, i) => { for (let j = 0; j < (L.fine ? 42 : 12); j++) {
+    const mine = tiers(variant, level > 1 ? 7 : 14), next = level === 1 ? tiers(variant, 7) : mine;
+    if (L.plain) mine.forEach((t) => OCT.forEach((d, j) => { const a = Math.atan2(d[2], d[0]), s: [number, number, boolean] = j === 2 ? [0, 0, false] : j === 3 ? [0, 0, true] : [1, a, false], p = onTier(t, s); put(p, 0, s[2] ? [0, -1, 0] : unit([Math.cos(a + t.turn) * (0.3 + s[0]), 0.55, Math.sin(a + t.turn) * (0.3 + s[0])]), s[2] ? 0.15 : 0.18 + 0.82 * s[0], p, 0, (a + t.turn) / 6.2832, s[2] ? 2 : 1 - s[0], NEEDLE, p[1] * p[1] * 0.5); }));
+    else    mine.forEach((t, i) => { for (let j = 0; j < (L.fine ? 42 : 12); j++) {
       const s = tierAt(j), p = onTier(t, s), a = s[1] + t.turn, to = level === 1 ? onTier(next[i >> 1], s) : j < 12 ? p : mix(onTier(t, tierAt(MID[j - 12][0])), onTier(t, tierAt(MID[j - 12][1])), 0.5);
       put(p, 0, s[2] ? [0, -1, 0] : unit([Math.cos(a) * (0.3 + s[0]), 0.55, Math.sin(a) * (0.3 + s[0])]), s[2] ? 0.15 : 0.18 + 0.82 * Math.max(0, (s[0] - 0.45) / 0.55) ** 0.8, to, 0, a / 6.2832, s[2] ? 2 : 1 - s[0], NEEDLE, p[1] * p[1] * 0.5);
     } });
-  } else lobes.forEach((l, i) => {
+  } else if (L.plain) lobes.forEach((l, i) => OCT.forEach((d, j) => { const p = corner(l, j); leaf(l, turned(d, l.s), p, i, p); }));
+  else lobes.forEach((l, i) => {
     const pair = level === 1 ? P.merged[P.pairs.findIndex((q) => q.includes(i))] : null, ico = ICO.map((d) => skin(l, d));
-    ICO.forEach((d, j) => leaf(l, d, pair ? skin(pair, d) : ico[j], i));
+    ICO.forEach((d, j) => leaf(l, d, pair ? skin(pair, d) : level === 2 ? onPlain(l, d) : ico[j], i));
     if (L.fine) for (const [a, b] of MID) leaf(l, unit(mix(ICO[a], ICO[b], 0.5)), mix(ico[a], ico[b], 0.5), i);
   });
   // Wood. Thickness counts in trunk radii, so that limbs stay round whatever the tree measures.
@@ -181,11 +192,11 @@ export function broadleaf(k: number, variant: number, level: number): Shape {
     const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], u = unit([b[0] - a[0], (b[1] - a[1]) * TALL, b[2] - a[2]]), s = unit(Math.abs(u[1]) > 0.95 ? cross(u, [1, 0, 0]) : cross(u, [0, 1, 0])), t = cross(s, u);
     for (let q = 0; q < n; q++) { const c = Math.cos((q / n) * 6.2832 + bend), e = Math.sin((q / n) * 6.2832 + bend); put(p, r[i], [s[0] * c + t[0] * e, s[1] * c + t[1] * e, s[2] * c + t[2] * e], 1, p, r2[i], q / n, i, WOOD, i ? 0.2 * p[1] * p[1] : 0.2 * p[1] * p[1]); }
   });
-  { const f = P.B.fork, h = [[-0.04, 0.05, f, P.top], [-0.04, f, P.top], [-0.04, Math.min(P.top, 0.6)]][level], w = [[1.5, 1.04, 0.80, 0.10], [1.2, 0.80, 0.10], [1.1, 0.30]][level]; tube(h.map(P.stem), w, w, L.trunk[1], 0.3); }
+  { const f = P.B.fork, low = [-0.04, Math.min(P.top, 0.6)], h = [[-0.04, 0.05, f, P.top], [-0.04, f, P.top], low, low][level], w = [[1.5, 1.04, 0.80, 0.10], [1.2, 0.80, 0.10], [1.1, 0.30], [1.1, 0.30]][level]; tube(h.map(P.stem), w, w, L.trunk[1], 0.3); }
   const limbs = (S: Limb[], [n, seg, side]: [number, number, number], stay: boolean) => { for (let i = 0; i < n; i++) { if (k === T.SPRUCE) { tube(Array.from({ length: seg + 1 }, (): V3 => [0, 0.5, 0]), Array(seg + 1).fill(0), Array(seg + 1).fill(0), side, 0); continue; } const l = S[i], t = Array.from({ length: seg + 1 }, (_, q) => q / seg), r = t.map((q) => l.r0 + (l.r1 - l.r0) * q); tube(t.map((q) => P.at(l, q)), r, stay ? r : r.map(() => 0), side, i); } };
   limbs(P.main, L.main, level > 0 || true); limbs(P.second, L.second, level === 0); limbs(P.third, [L.third, 1, 3], false);
   // Twigs
-  const next = LEVELS[Math.min(2, level + 1)].cards, g0 = GROW[level], g1 = GROW[Math.min(2, level + 1)];
+  const next = LEVELS[Math.min(LAST, level + 1)].cards, g0 = GROW[level], g1 = GROW[Math.min(LAST, level + 1)];
   for (let i = 0; i < L.cards; i++) {
     const c = P.cards[i], n = unit([c.a[0] + c.d[0] * 0.5, 0.7 + (c.a[1] - mid), c.a[2] + c.d[2] * 0.5]), w = 0.46, q = (a: number, b: number, g: number): V3 => [c.a[0] + (c.d[0] * b + c.s[0] * a * w * 2) * c.l * g, c.a[1] + ((c.d[1] * b + c.s[1] * a * w * 2) * c.l * g) / TALL, c.a[2] + (c.d[2] * b + c.s[2] * a * w * 2) * c.l * g];
     const F = [[-0.5, -0.04], [0.5, -0.04], [0.5, 1], [-0.5, 1]] as const, most = k === T.WILLOW ? 1.20 : 1.10;
@@ -197,7 +208,7 @@ export function broadleaf(k: number, variant: number, level: number): Shape {
 }
 /** Triangles of a level, the same for every species: clumps first, then trunk and limbs from thick to thin, then twigs. */
 export function broadIndex(level: number) {
-  const L = LEVELS[level], idx: number[] = [], F = L.fine ? FINE : FACES, per = L.fine ? 42 : 12;
+  const L = LEVELS[level], idx: number[] = [], F = L.fine ? FINE : L.plain ? OCT_FACES : FACES, per = L.fine ? 42 : L.plain ? 6 : 12;
   let o = 0;
   for (let i = 0; i < L.lobes; i++, o += per) for (const f of F) idx.push(o + f);
   const wood = idx.length, tube = (seg: number, n: number) => { for (let s = 0; s < seg; s++) for (let q = 0; q < n; q++) { const a = o + s * n + q, b = o + s * n + ((q + 1) % n); idx.push(a, b + n, b, a, a + n, b + n); } o += (seg + 1) * n; };
