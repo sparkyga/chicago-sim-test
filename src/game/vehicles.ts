@@ -1,6 +1,7 @@
 import { C } from '../world/classes';
 import type { World } from '../world/world';
 import { ANKLE, type Pose } from './avatar';
+import { Hull } from './boats';
 import * as M from './models';
 import type { Model } from './models';
 import { free } from './sites';
@@ -68,6 +69,9 @@ export const byId = (id: string) => VEHICLES.find((v) => v.id === id)!;
 
 const SOFT = new Set<number>([C.LAWN, C.GRASS, C.MEADOW, C.WOODS, C.FLOWERS, C.SAND, C.ROCK, C.BALLAST, C.DIRT, C.PITCH, C.INFIELD]);
 
+/** Boats run on a fixed step, so that the time for a course does not depend on the frame rate. */
+export const STEP = 1 / 120;
+
 export interface Drive { fwd: number; side: number; up: number; boost: boolean; jump: boolean; brake: boolean; /** Camera heading, which aircraft follow. */ yaw: number }
 export const IDLE: Drive = { fwd: 0, side: 0, up: 0, boost: false, jump: false, brake: false, yaw: 0 };
 
@@ -101,9 +105,18 @@ export class Vehicle {
   private legs = 0;
   private slope = 0;
 
+  /** How a boat drives and floats. */
+  readonly hull: Hull | null;
+  /** Held in its place, with the engine running: the grid of a race. */
+  hold = false;
+  /** Time that has not made a whole step yet, and how far the hull is shown ahead of its last step for it. */
+  private rest = 0;
+  private ahead: [number, number, number] = [0, 0, 0];
+
   constructor(readonly def: Def, private world: World) {
     this.model = def.make();
     this.model.root.rotation.order = 'YZX';
+    this.hull = def.kind === 'water' ? new Hull(this, world) : null;
   }
 
   get kmh() { return Math.hypot(this.vx, this.vz) * 3.6; }
@@ -116,8 +129,12 @@ export class Vehicle {
     this.vx = this.vy = this.vz = this.speed = this.steer = this.pitch = this.roll = 0;
     this.sunk = false;
     this.dry = null;
+    this.rest = 0; this.ahead = [0, 0, 0];
+    this.hull?.still();
     this.pose();
   }
+  /** Start the count of steps here, so that the green light of a race falls on one. */
+  sync() { this.rest = 0; }
 
   /** Could this vehicle stand here without touching anything? */
   fits(x: number, z: number, yaw: number, y0?: number): number | null {
@@ -152,11 +169,44 @@ export class Vehicle {
     this.t += dt;
     this.age += dt;
     this.capped = false;
-    // By its own speed: a push out of a wall also shows in vx and vz, and would multiply the steps without end.
-    const pace = this.def.kind === 'ground' ? Math.abs(this.speed) : Math.hypot(this.vx, this.vz), n = Math.min(24, Math.max(1, Math.ceil(dt / (1 / 60)), Math.ceil((pace * dt) / 0.35)));
-    for (let i = 0; i < n; i++) this.step(dt / n, q);
+    const { x, z, yaw } = this;
+    if (this.def.kind === 'water') this.sail(dt, q); else {
+      // By its own speed: a push out of a wall also shows in vx and vz, and would multiply the steps without end.
+      const pace = this.def.kind === 'ground' ? Math.abs(this.speed) : Math.hypot(this.vx, this.vz), n = Math.min(24, Math.max(1, Math.ceil(dt / (1 / 60)), Math.ceil((pace * dt) / 0.35)));
+      for (let i = 0; i < n; i++) this.step(dt / n, this.hold ? { ...IDLE, brake: true, yaw: this.yaw } : q);
+    }
+    if (this.hold) { this.x = x; this.z = z; this.yaw = yaw; this.vx = this.vz = this.speed = 0; this.ahead = [0, 0, 0]; }
     this.throttle += (Math.min(1, Math.abs(q.fwd) + Math.abs(q.up) + (this.def.kind === 'air' ? Math.abs(q.side) : 0)) * (q.boost ? 1 : 0.7) - this.throttle) * (1 - Math.exp(-6 * dt));
     this.pose(dt);
+  }
+
+  /** Boats: whole steps only. What is left of the frame is made up for by showing the hull a little ahead. */
+  private sail(dt: number, q: Drive) {
+    const A = this.ahead;
+    this.x -= A[0]; this.z -= A[1]; this.yaw -= A[2];
+    let turn = 0;
+    for (this.rest += dt; this.rest > STEP - 1e-7; this.rest -= STEP) { const a = this.yaw; this.hull!.drive(STEP, this.hold ? IDLE : q); this.glide(STEP); this.hull!.float(STEP); turn = (this.yaw - a) / STEP; }
+    A[0] = this.vx * this.rest; A[1] = this.vz * this.rest; A[2] = turn * this.rest;
+    this.x += A[0]; this.z += A[1]; this.yaw += A[2];
+  }
+
+  /** Move a boat past the shore, docks and walls. */
+  private glide(h: number) {
+    const W = this.world, d = this.def, s = Math.sin(this.yaw), c = Math.cos(this.yaw), ox = this.x, oz = this.z;
+    const ok = (x: number, z: number) => d.off.every((o) => this.afloat(x - s * o, z - c * o)), nx = ox + this.vx * h, nz = oz + this.vz * h;
+    if (ok(nx, nz)) { this.x = nx; this.z = nz; } else {
+      this.hit(Math.hypot(this.vx, this.vz), 0.6);
+      if (ok(nx, oz)) { this.x = nx; this.vz *= -0.2; } else if (ok(ox, nz)) { this.z = nz; this.vx *= -0.2; } else {
+        this.vx *= -0.3; this.vz *= -0.3;
+        // Wedged against the shore: ease out toward deeper water.
+        let best = -1, bx = 0, bz = 0;
+        for (let i = 0; i < 12; i++) { const a = i * 0.5236, x = ox + Math.cos(a) * 1.2, z = oz + Math.sin(a) * 1.2; let g = 0; for (const o of d.off) if (this.afloat(x - s * o, z - c * o)) g++; if (g > best) { best = g; bx = Math.cos(a); bz = Math.sin(a); } }
+        if (best > 0) { this.x += bx * 0.9 * h; this.z += bz * 0.9 * h; }
+      }
+    }
+    this.walls(h, this.y - 0.4, 0.1);
+    this.cls = W.surface(this.x, this.z).cls;
+    this.speed = -this.vx * Math.sin(this.yaw) - this.vz * Math.cos(this.yaw);
   }
 
   private step(h: number, q: Drive) {
@@ -214,9 +264,9 @@ export class Vehicle {
     else if (this.grounded && !w.water && f.kind !== 'water' && b.kind !== 'water') this.dry = [this.x, this.z, this.yaw];
   }
 
-  /** Boats and the hovercraft: momentum carries on through turns. */
+  /** The hovercraft: momentum carries on through turns. */
   private stepSlide(h: number, q: Drive) {
-    const W = this.world, d = this.def, water = d.kind === 'water';
+    const W = this.world, d = this.def;
     const v = this.drive(h, q, 1), turn = Math.max(0.25 * Math.abs(q.fwd), Math.min(1, Math.abs(this.speed) / 5)) * (this.speed < -0.3 ? -1 : 1);
     const lock = Math.min(d.lock, Math.atan((d.grip * 4.5 * d.base) / Math.max(1, this.speed * this.speed)));
     this.steer += (q.side * lock - this.steer) * (1 - Math.exp(-4 * h));
@@ -225,53 +275,22 @@ export class Vehicle {
     let lat = this.vx * c - this.vz * s;
     lat *= Math.exp(-d.grip * h);
     this.vx = -s * v + c * lat; this.vz = -c * v - s * lat;
-    const ox = this.x, oz = this.z;
-    if (water) {
-      const ok = (x: number, z: number) => d.off.every((o) => this.afloat(x - s * o, z - c * o)), nx = ox + this.vx * h, nz = oz + this.vz * h;
-      if (ok(nx, nz)) { this.x = nx; this.z = nz; } else {
-        this.hit(Math.hypot(this.vx, this.vz), 0.6);
-        if (ok(nx, oz)) { this.x = nx; this.vz *= -0.2; } else if (ok(ox, nz)) { this.z = nz; this.vx *= -0.2; } else {
-          this.vx *= -0.3; this.vz *= -0.3;
-          // Wedged against the shore: ease out toward deeper water.
-          let best = -1, bx = 0, bz = 0;
-          for (let i = 0; i < 12; i++) { const a = i * 0.5236, x = ox + Math.cos(a) * 1.2, z = oz + Math.sin(a) * 1.2; let g = 0; for (const o of d.off) if (this.afloat(x - s * o, z - c * o)) g++; if (g > best) { best = g; bx = Math.cos(a); bz = Math.sin(a); } }
-          if (best > 0) { this.x += bx * 0.9 * h; this.z += bz * 0.9 * h; }
-        }
-      }
-    } else {
-      const [lx, lz] = [ox + this.vx * h + Math.sign(this.vx) * 0.9, oz + this.vz * h + Math.sign(this.vz) * 0.9], a = W.surface(lx, lz);
-      if ((!a.water && a.y > this.y + d.step) || W.slab(lx, lz, this.y + d.step, this.y + d.h)) { this.hit(Math.hypot(this.vx, this.vz), 0.8); this.vx *= -0.2; this.vz *= -0.2; } else { this.x += this.vx * h; this.z += this.vz * h; }
-    }
-    this.walls(h, water ? this.y - 0.4 : this.y, water ? 0.1 : d.step);
+    const ox = this.x, oz = this.z, [lx, lz] = [ox + this.vx * h + Math.sign(this.vx) * 0.9, oz + this.vz * h + Math.sign(this.vz) * 0.9], g = W.surface(lx, lz);
+    if ((!g.water && g.y > this.y + d.step) || W.slab(lx, lz, this.y + d.step, this.y + d.h)) { this.hit(Math.hypot(this.vx, this.vz), 0.8); this.vx *= -0.2; this.vz *= -0.2; } else { this.x += this.vx * h; this.z += this.vz * h; }
+    this.walls(h, this.y, d.step);
     const surf = W.surface(this.x, this.z);
     this.cls = surf.cls;
     this.speed = -this.vx * s - this.vz * c;
-    if (water) {
-      this.vy -= 12 * h;
-      if (this.grounded && q.jump && d.jump) { this.vy = d.jump; this.grounded = false; }
-      const [bob, p, r] = this.waves(surf.y), plane = Math.min(1, Math.abs(this.speed) / d.fast);
-      this.y += this.vy * h;
-      if (this.y <= bob || this.grounded) { if (!this.grounded && this.vy < -2) this.bump = Math.max(this.bump, 0.3); this.y += (bob + plane * 0.14 - this.y) * (1 - Math.exp(-8 * h)); this.vy = 0; this.grounded = true; }
-      this.pitch += (p + plane * 0.11 - (this.grounded ? 0 : this.vy * 0.05) - this.pitch) * (1 - Math.exp(-5 * h));
-      this.roll0 += (r - this.steer * Math.min(1, Math.abs(this.speed) / 9) * 0.5 - this.roll0) * (1 - Math.exp(-5 * h));
-      this.roll = this.roll0;
-    } else {
-      const [fx, fz] = this.forward(1.3), [bx, bz] = this.forward(-1.3), at = (x: number, z: number) => { const f = W.floor(x, z, this.y + d.step + 0.05), w = W.surface(x, z); return f.kind === 'water' ? Math.max(f.y, w.y) : f.y; };
-      const a = at(fx, fz), b = at(bx, bz), m = at(this.x, this.z), y = Math.max(m, (a + b) / 2) + 0.12 + (surf.water ? Math.sin(this.t * 1.4) * 0.05 : 0);
-      this.vy -= 14 * h;
-      this.y += this.vy * h;
-      if (this.y <= y || (this.grounded && this.y - y < 0.5)) { this.y += (y - this.y) * (1 - Math.exp(-9 * h)); this.vy = 0; this.grounded = true; } else this.grounded = false;
-      this.pitch += (Math.max(-0.5, Math.min(0.5, Math.atan2(a - b, 2.6))) - this.pitch) * (1 - Math.exp(-7 * h));
-      this.roll0 += (this.steer * -0.16 - this.roll0) * (1 - Math.exp(-4 * h));
-      this.roll = this.roll0;
-    }
+    const [fx, fz] = this.forward(1.3), [bx, bz] = this.forward(-1.3), at = (x: number, z: number) => { const f = W.floor(x, z, this.y + d.step + 0.05), w = W.surface(x, z); return f.kind === 'water' ? Math.max(f.y, w.y) : f.y; };
+    const a = at(fx, fz), b = at(bx, bz), m = at(this.x, this.z), y = Math.max(m, (a + b) / 2) + 0.12 + (surf.water ? Math.sin(this.t * 1.4) * 0.05 : 0);
+    this.vy -= 14 * h;
+    this.y += this.vy * h;
+    if (this.y <= y || (this.grounded && this.y - y < 0.5)) { this.y += (y - this.y) * (1 - Math.exp(-9 * h)); this.vy = 0; this.grounded = true; } else this.grounded = false;
+    this.pitch += (Math.max(-0.5, Math.min(0.5, Math.atan2(a - b, 2.6))) - this.pitch) * (1 - Math.exp(-7 * h));
+    this.roll0 += (this.steer * -0.16 - this.roll0) * (1 - Math.exp(-4 * h));
+    this.roll = this.roll0;
   }
 
-  /** Height, pitch and roll of the water at the hull. */
-  private waves(level: number): [number, number, number] {
-    const W = this.world, wind = this.wind, A = 0.02 + 0.16 * W.open(this.x, this.z) * Math.min(1, wind / 9), t = this.t, s = 9 / this.def.base;
-    return [level + A * (Math.sin(t * 1.5 + this.x * 0.12) + 0.5 * Math.sin(t * 2.3 + this.z * 0.2)), A * 0.32 * Math.sin(t * 1.7 + 0.9) * Math.min(1.3, s / 3), A * 0.4 * Math.sin(t * 1.25 + this.z * 0.1) * Math.min(1.3, s / 3)];
-  }
   /** Wind speed in m/s, set by the garage. */
   wind = 3;
 
