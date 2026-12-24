@@ -5,7 +5,7 @@ import { burr, josephinum, pritzker, sabin } from './wickerpark-modern';
 import { dean, park529, walshTower } from './wickerpark-parks';
 import { deDiego } from './wickerpark-schools';
 import { aloysius, baths, bigStar, blueBay, damen1889, greenTurret, homeBank, kling, library, montessori, noel, phyllis, tiperith } from './wickerpark-streets';
-import { arneson, brownstone, castle, cottage, gabled, gehrke, greenhouse, greystone, grusendorf, kirkeby, lookout, mustard, nelson, rapp, runge, sandstone, thorp, towerHouse, weinhardt } from './wickerpark-villas';
+import { arneson, brownstone, castle, cohn, cottage, gabled, gehrke, greenhouse, greystone, grusendorf, kirkeby, lookout, mustard, nelson, quales, rapp, runge, sandstone, thorp, towerHouse, weinhardt } from './wickerpark-villas';
 
 /** Wicker Park: what is added by hand to schools, churches, parks and houses, see world/book/wickerpark.ts for the walls themselves. */
 export function wickerpark(g: Game) {
@@ -23,6 +23,7 @@ export function wickerpark(g: Game) {
   for (const [id, x, z, r, f] of [['rapp', -2443, 1401, 8, rapp], ['thorp', -2662, 881, 5, thorp], ['gehrke', -2632.5, 881, 5, gehrke], ['nelson', -2618, 880, 5, nelson], ['kirkeby', -2602.5, 881, 5, (k) => kirkeby(k, -2602.2, 886)], ['runge', -2604, 1155, 7, runge], ['weinhardt', -2599.4, 1214, 6, weinhardt], ['brownstone', -2363.8, 1151, 5, brownstone], ['mustard', -2503, 1121.4, 6, mustard], ['lookout', -2565, 1156, 5, lookout], ['grusendorf', -2502, 1239.5, 5, grusendorf], ['greenhouse', -2453.5, 1120.3, 5, greenhouse], ['cottage', -2447.2, 1622.8, 4, cottage], ['greystone', -2548, 1156, 5, greystone], ['arneson', -2450.3, 1338.9, 5, arneson], ['tower', -2522.5, 1583.5, 5, towerHouse], ['sandstone', -2630.5, 1164.5, 5, sandstone], ['castle', -2498.5, 1540.2, 5, castle], ['gabled', -2441, 1371, 6, gabled]] as [string, number, number, number, (k: Kit) => void][]) {
     clear(g, x, z, r, whole); clear(g, x, z, 13.5, { furniture: false, doors: true, trees: false }); group(g, `wp:villa:${id}`, x, z, 'chunk', f);
   }
+  clearWall(g, -2188.6, 1441.4, -2199, 1442.6, 4, { furniture: false, doors: true }); group(g, 'wp:villa:cohn', -2193, 1441, 'chunk', cohn); clear(g, -2219, 1446.5, 2.6, { furniture: false }); group(g, 'wp:villa:quales', -2219, 1447, 'chunk', quales);
   clear(g, -1544.6, 658.5, 4); group(g, 'wp:walshtower', -1544.6, 660, 160, walshTower);
   clear(g, -1717.4, 1465.6, 9); clear(g, -1744.6, 1429.6, 2.5); group(g, 'wp:dean', -1722, 1450, 150, dean); clear(g, -2672.5, 853.5, 2, { furniture: false }); group(g, 'wp:park529', -2672.5, 853.5, 120, park529);
   // Banks and others on the main streets.
