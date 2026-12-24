@@ -46,4 +46,10 @@ The rats and other animals (the suite `gaits` passes), fishing beyond the number
 
 ## Tests
 
-TESTS
+No full headless run: 50 suites in all, chosen near the changes.
+
+- On this branch with the common branch of 15:21 in it: gaits, steps, made (32/32), people, kit, company, moves, figure (16/16), bags, lawn, riding, rides, volley, tennis, swing, strokes, benches, cards, booth, parade, fishing, extra, dryer, thirteen, batting, atbat, softball, slips, stones, meet, zero, street-player, wedding, derby, both, odds: all pass. For most of them `strikeout.ts` still had the change I have since taken out; the file is now that of the common branch.
+- Before that merge: seats, halls, hawk, bottle, records, hoops, ballpark, falls, walk, over-land, crates, echo: all pass. Not run again after it.
+- **july 34/35:** "Eddie says nine things in their order" fails. It fails the same way on the common branch at 36ffd2ff without my work. I have not looked for the cause.
+- **lakeview:** 22/22 on the last run. Three runs before it on this branch failed one check each, every time another one, and always one that measures time; two of them had other suites beside them, one ran alone. The common branch passed both times I ran it. I touched nothing it builds, but the limits are close on a machine like this.
+- `tsc` clean. In the browser: `gestures` 26/26. `shaders.cjs` was not run, because nothing about rendering changed.
