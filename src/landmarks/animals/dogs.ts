@@ -103,7 +103,7 @@ export class Dogs {
     let x = c.x - Math.sin(c.yaw) * d.v * dt, z = c.z - Math.cos(c.yaw) * d.v * dt;
     // The leash is as long as it is.
     const lx = x - p.x, lz = z - p.z, l = Math.hypot(lx, lz) || 1e-3; if (l > d.long) { x = p.x + (lx / l) * d.long; z = p.z + (lz / l) * d.long; }
-    if (l < 0.36 && level0(c.y, p.y)) { const k = ((0.36 - l) * gain(16, dt)) / l, ax = lx + Math.cos(p.yaw) * d.side * 0.1, az = lz - Math.sin(p.yaw) * d.side * 0.1; x += ax * k; z += az * k; } // out of the way of somebody who turns round
+    if (l < 0.36 && level0(c.y, p.y)) { const k = Math.max((0.36 - l) * gain(16, dt), 0.27 - l) / l, ax = lx + Math.cos(p.yaw) * d.side * 0.1, az = lz - Math.sin(p.yaw) * d.side * 0.1; x += ax * k; z += az * k; } // out of the way of somebody who turns round
     const y0 = this.land.ground(x, z, c.y), hit = this.land.g.world.collision;
     for (let i = 0; i < 4; i++) { // a wall pushes it out and the leash pulls it back: together that leads along the wall
       const q = hit.resolve(x, z, y0 + 0.05, y0 + T, 0.15, 0.12); x = q.x; z = q.z; if (!q.hx && !q.hz) break; if (!i && d.mind === 'heel' && l > 0.9) d.side = d.side < 0 ? 1 : -1;

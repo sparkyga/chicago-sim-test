@@ -323,7 +323,7 @@ export class Quad {
       { const L = [l1, l2, sole ? 0 : l3]; let X = R.hx, Z = R.hz; L.forEach((v, e) => { X += D[e * 3] * v; Z += D[e * 3 + 2] * v; }); this.folded[i * 2] = c * X - n * Z + (sole || paws ? (so[0] - o[0]) * s : 0); this.folded[i * 2 + 1] = n * X + c * Z; }
     }
     // The joints give a little to hold a foot. Down from a high curb that is not enough: there the foot hangs in the air until the body has followed.
-    const below = smooth(0.06, 0.16, (this.Y - S.y[i]) / T), give = (k: number) => Math.min(1, (k * T) / Math.max(short, 1e-6)); lay(P, l, R, down ? (1 - tuck) * (1 - wet) * (1 - hand) * (1 - kick) * (1 - this.fly) * mix(S.leap > 0.3 || m.crawl ? 1 : give(0.06), give(0.04), below) : 0);
+    const below = smooth(0.06, 0.16, (this.Y - S.y[i]) / T), give = (k: number) => Math.min(1, (k * T) / Math.max(short, 1e-6)); lay(P, l, R, down ? (1 - tuck) * (1 - wet) * (1 - hand) * (1 - kick) * (1 - this.fly) * mix((S.leap > 0.3 && T < 0.22) || m.crawl ? 1 : give(0.06), give(0.04), below) : 0);
     if (hand > 0.001) { const D = R.d, e = l.j[3] < 0 ? 3 : 6, p = Math.atan2(D[e + 1], hyp(D[e], D[e + 2])); fp = mix(fp, p - k.palm - 0.25, hand); fy = this.a; }
     P.set(l.j[4], R.x, R.y, R.z, fp, fy, 0);
   }

@@ -8,6 +8,8 @@ await pause(300); // the net of streets and sidewalks
 const go = async (x, z) => { sky.time = new Date('2026-06-21T13:00:00-05:00'); await s.go(x, z); for (let i = 0; i < 900 && !W.isReady(P.x, P.z, 260); i++) { s.frame(); await pause(2); } F.fresh = true; s.run(0.5); };
 const step = (x, z) => { P.x = x; P.z = z; P.y = W.surface(x, z).y; P.vx = P.vy = P.vz = 0; F.last = [x, z]; };
 const away = (q, x = P.x, z = P.z) => Math.hypot(q.x - x, q.z - z), walked = () => all.filter((d) => !d.post).sort((a, b) => away(a.c) - away(b.c));
+/** Walk to a place, quickly but without a jump. */
+const walk = (x, z, each = () => {}) => { const n = Math.ceil(Math.hypot(x - P.x, z - P.z) / 1.5), x0 = P.x, z0 = P.z; for (let i = 1; i <= n; i++) { step(x0 + ((x - x0) * i) / n, z0 + ((z - z0) * i) / n); s.run(1 / 30, each); } };
 /** Somebody who walks by gets a dog: who has one is a matter of luck otherwise. */
 const lend = (ok = () => true) => { const f = game.street.walkers.all.filter((f) => f.p.mode === 'walk' && !(f.p.folk.wear & (WEAR.bag | WEAR.tray)) && away(f.p) < 140 && !all.some((d) => d.who === f) && ok(f)).sort((a, b) => away(a.p) - away(b.p))[0]; if (!f) return null; const d = F.dogs.join(f); all.push(d); return d; };
 /** How long a leg is now, as a share of its bones. */
@@ -49,11 +51,15 @@ t.ok(paws > 1000 && long < 1.08 && hangs < 0.03 * paws, `seen from close by, no 
 {
   // Somebody with room around them, who stands still when told to: people on a crossing do not.
   await go(-307, -2215); let d = null; const tried = new Set(), still = (w) => { w.pace = 0; w.p.speed = 0; };
-  for (let i = 0; i < 12 && !d; i++) { let c = null; s.run(8, () => !!(c = lend((f) => !tried.has(f) && F.land.free(f.p.x, f.p.z, 1.3)))); if (!c) continue; tried.add(c.who); s.run(2, () => still(c.who)); if (all.includes(c) && Math.hypot(c.who.vx, c.who.vz) < 0.1 && F.land.free(c.who.p.x, c.who.p.z, 1.3)) d = c; }
+  for (let i = 0; i < 25 && !d; i++) {
+    let c = null; s.run(4, () => !!(c = lend((f) => !tried.has(f) && F.land.free(f.p.x, f.p.z, 0.9)))); if (!c) { tried.clear(); continue; }
+    tried.add(c.who); s.run(2, () => still(c.who)); const room = Math.hypot(c.who.vx, c.who.vz) < 0.1 && F.land.free(c.who.p.x, c.who.p.z, 0.9); // asked from afar: next to the player people are solid themselves
+    if (room) walk(c.who.p.x + 9, c.who.p.z + 3, () => still(c.who)); if (room && all.includes(c)) d = c; else if (all.includes(c)) all.splice(all.indexOf(c), 1);
+  }
   const w = d?.who, moods = new Set(), said = new Set(), stay = () => { still(w); moods.add(d.c.mood); said.add(d.mind); };
   if (d) s.run(16, stay);
   t.ok(d && all.includes(d) && said.has('wait') && moods.has('sit') && away(d.c, w.p.x, w.p.z) < 1.2, `its person stops: ${d?.kind} waits and sits down beside them (${[...moods].join(', ')})`);
-  if (d) { const n = Math.ceil(Math.hypot(w.p.x + 2 - P.x, w.p.z + 0.5 - P.z) / 2), x0 = P.x, z0 = P.z; for (let i = 1; i <= n; i++) { step(x0 + ((w.p.x + 2 - x0) * i) / n, z0 + ((w.p.z + 0.5 - z0) * i) / n); s.run(0.1, stay); } said.clear(); let wag = 0; s.run(14, () => { stay(); wag = Math.max(wag, d.c.body.wag); }); t.ok(said.has('greet') && wag > 0.1, `the player stands there: it comes and wags its tail (${[...said].join(', ')})`); }
+  if (d) { walk(w.p.x + 2, w.p.z + 0.5, stay); said.clear(); let wag = 0; s.run(14, () => { stay(); wag = Math.max(wag, d.c.body.wag); }); t.ok(said.has('greet') && wag > 0.1, `the player stands there: it comes and wags its tail (${[...said].join(', ')})`); }
   if (d) { said.clear(); for (let i = 0; i < 60; i++) { step(w.p.x - 9 + i * 0.3, w.p.z + 1.6); P.vx = 9; s.run(1 / 30, stay); } t.ok(said.has('shy') || d.mind === 'shy', `somebody rushes past: it hides behind its person (${[...said].join(', ')})`); }
 }
 
