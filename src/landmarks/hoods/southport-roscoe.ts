@@ -5,6 +5,7 @@ import { canopy } from '../exteriors/facade';
 import { box, group, quarter, write, type Kit, type Place } from '../exteriors/kit';
 import { stage, type XZ } from '../exteriors/roofs';
 import { rectangle, to } from './southport-play';
+import { balcony } from './southport-rows';
 import { shop } from './southport-shops';
 import { light, oriel, sides, type Look } from './southport-tied';
 
@@ -73,7 +74,22 @@ function wines(k: Kit) {
   const p = k.wall(-1183.2, -3264.6, -1183.3, -3271.1), T = p.thin, S = p.draw, red = 0xc41f33, z = 0, w = 1.9, y = 3.7, d = 3.1; T.quad([0.03, y + 0.75, z], [d, y + 0.5, z], [d, y, z - w / 2], [0.03, y + 0.25, z - w / 2], red, M.FABRIC); T.quad([0.03, y + 0.25, z + w / 2], [d, y, z + w / 2], [d, y + 0.5, z], [0.03, y + 0.75, z], red, M.FABRIC); T.quad([d, y - 0.3, z + w / 2], [d, y - 0.3, z - w / 2], [d, y, z - w / 2], [d, y, z + w / 2], red, M.FABRIC); T.quad([d, y, z + w / 2], [d, y, z - w / 2], [d, y + 0.5, z], [d, y + 0.5, z], red, M.FABRIC); for (const s of [1, -1]) T.quad([0.03, y - 0.05, z + (s * w) / 2], [d, y - 0.3, z + (s * w) / 2], [d, y, z + (s * w) / 2], [0.03, y + 0.25, z + (s * w) / 2], red, M.FABRIC);
   for (const s of [1, -1]) { S.cyl(d - 0.05, z + (s * w) / 2, -0.4, y - 0.05, 0.035, 0.035, 6, INK); p.post(d - 0.05, z + (s * w) / 2, 0.05, -0.4, y); } word(p, 'WINES', 1.2, 0.34, d + 0.03, y - 0.02, z, '#5a5a5a', '#f0eee8'); canopy(p, 0.05, 2.1, 1.7, 2.4, 0.6, 0.9, 0x1f9aa3, 0.2);
 }
+/** 2139 and 2151 W Roscoe: a tower of rough pale stone over the door between two stacks of iron balconies; 1924, balconies of the long courtyard. */
+function towers(k: Kit) {
+  for (const [a, b, h] of [[[-2684.9, -2559.4], [-2698.8, -2559.2], 10.6], [[-2722.1, -2557.7], [-2735.9, -2557.5], 10.5]] as [XZ, XZ, number][]) {
+    const p = k.wall(...a, ...b), S = p.draw, X = 0.85, st = 0xd3ccba; S.box(X / 2, h / 2 + 0.3, 0, X, h + 0.9, 2.5, st, M.STONE, 'k'); for (const s of [1, -1]) { S.box(0.2, h / 2, s * 1.65, 0.4, h + 0.3, 0.8, 0xbb8350, B, 'k'); S.box(0.2, h / 2, s * 6.65, 0.4, h + 0.3, 0.6, 0xbb8350, B, 'k'); for (const y of [3.9, 7.2]) balcony(p, S, s * 4.2, 4.2, y, 1.1); }
+    S.box(X + 0.02, 1.35, 0, 0.08, 2.9, 1.5, 0xe2dccb, CUT); sheet(S, X + 0.07, -0.55, 0.55, 0.05, 2.3, 0x2a2f30, M.GLASS); for (const y of [4.6, 7.9]) for (const z of [-0.6, 0, 0.6]) for (const e of [0, 0.85]) { sheet(S, X + 0.02, z - 0.23, z + 0.23, y + e, y + e + 0.75, 0x33424b, e ? M.WINDOW : M.GLASS); }
+    p.block([[0, -1.25], [X, -1.25], [X, 1.25], [0, 1.25]], -0.5, h);
+  }
+  { const p = k.wall(-2251.1, -2591.8, -2237.2, -2592), S = p.draw; for (const z of [4.2, -4.2]) for (const y of [4.2, 7.3]) balcony(p, S, z, 3.2, y, 1.2); }
+}
+/** Belmont Avenue: 2107 and 2222, long iron balconies between the piers of brick. */
+function rails(k: Kit) {
+  { const p = k.wall(-2570.7, -2158.5, -2592.6, -2158.6), S = p.draw; for (const z of [7.2, 0, -7.2]) { S.box(0.14, 6.7, z + 3.6, 0.3, 14, 1.1, 0xa8694a, B, 'kb'); for (const y of [4.3, 7.5, 10.6]) balcony(p, S, z, 5.8, y, 1.1); } S.box(0.14, 6.7, -10.4, 0.3, 14, 1, 0xa8694a, B, 'kb'); }
+  { const p = k.wall(-2847.4, -2179.4, -2817.8, -2180), S = p.draw; for (let i = 0; i < 6; i++) { const z = -14.1 + i * 5.64; S.box(0.16, 9, z, 0.34, 18.6, 1.1, 0x8c4d3e, B, 'kb'); for (let y = 5; y < 18; y += 3) S.box(0.17, y, z, 0.36, 0.22, 1.14, 0xd6ccb4, CUT, 'k'); if (i < 5) for (const y of [4.6, 8.2, 11.7, 15.2]) balcony(p, S, z + 2.82, 4.4, y, 0.9); } for (const z of [-5.6, 5.6]) canopy(p, 0.04, z, 4, 2.7, 0.9, 1.1, 0x2a86b8, 0.24); }
+}
 export function roscoe(g: Game) {
+  quarter(g, 'roscoeleavitt', -2700, -2555, [['rotowers', -2710, -2560, 'chunk', towers]]); group(g, 'sprails', -2700, -2170, 'chunk', rails);
   g.world.clearing(rectangle(-1183, -3271.2, -1177.5, -3264.4), { furniture: false, cars: false }); group(g, 'spwines', -1183, -3268, 'chunk', wines);
   g.world.clearing(rectangle(-2372.5, -2596, -2358, -2582), { furniture: false, cars: false });
   quarter(g, 'roscoedamen', -2430, -2577, [['rocone', -2372, -2596, 'chunk', cone], ['ronorth', -2465, -2594, 'chunk', north], ['rosouth', -2440, -2562, 'chunk', south], ['ropanels', -2498, -2562, 'chunk', panels, thrift]]);
