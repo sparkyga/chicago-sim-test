@@ -25,7 +25,7 @@ const SLANT = 40 * D, CS = cos(SLANT), SS = sin(SLANT);
 const SIDE = 0.004, DOWNHAND = 0.064, OUT = 0.032, APART = 0.041;
 /** As far as an arm goes without being stiff. */
 const ARM = 0.513;
-const S = new Float64Array(3), F = new Float64Array(3), T = new Float64Array(3), X = new Float64Array(3), W = [new Float64Array(3), new Float64Array(3)], PALM = new Float64Array(3), R: Reach = { at: W[0], palm: PALM, tips: T, grip: 1, exact: true };
+const S = new Float64Array(3), F = new Float64Array(3), T = new Float64Array(3), X = new Float64Array(3), W = [new Float64Array(3), new Float64Array(3)], PALM = new Float64Array(3), R: Reach = { at: W[0], palm: PALM, tips: T, grip: 1, wrist: true };
 const unit = (o: Float64Array) => { const l = hypot(o[0], o[1], o[2]) || 1; o[0] /= l; o[1] /= l; o[2] /= l; };
 
 /** Both fists around a grip. `at` is its middle, `shaft` the way to the head of the club, `face` where the face of the club looks. The left hand is nearer to the end of the

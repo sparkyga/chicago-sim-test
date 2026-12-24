@@ -19,6 +19,8 @@ export interface Pastime {
   medals?: [number, number, number];
   /** A fourth one for very few, the dark medal with the skyline. Nobody hears of it before reaching it. */
   top?: number;
+  /** One more number for the journal, such as a record from before the rules changed: "best turn 12". */
+  also?: () => string;
 }
 
 const FIRST = 20, RECORD = 10, PER_DAY = 3;
