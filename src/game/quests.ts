@@ -17,6 +17,8 @@ export interface Quest {
   secret?: boolean;
   /** For a secret one: a short line in the journal below the ???, from the moment the player has come close to it. See `Quests.hint`. */
   hint?: string;
+  /** What the journal says once it is done, where `what` would no longer be true. */
+  done?: string;
   /** What the journal says at each stage, for a quest with more than one. The first one replaces `what` as soon as it has begun. */
   steps?: string[];
   /** Progress in words, such as "3 of 8". */
@@ -31,7 +33,7 @@ export const QUESTS: Quest[] = [
   { id: 'hotdog', name: 'Order like a local', what: 'Get a hot dog at The Wieners Circle. Mind the toppings.', xp: 150, x: 509, z: -1128 },
   { id: 'trail606', name: 'End to end', what: 'Walk or ride The 606 from Western Avenue to Walsh Park, or back. It counts by itself.', xp: 300, x: -3081.4, z: 669.4, look: [-3081, 671.9] },
   { id: 'movie', name: 'Night at the movies', what: 'Take a seat at the Music Box Theatre and stay until the curtain opens.', xp: 150, x: -1135, z: -3309 },
-  { id: 'dibs', name: 'Dibs', what: 'A lawn chair blew away from a parking spot on Newport Avenue. Put it back.', xp: 150, x: -1041, z: -2706, look: [-1039.2, -2709.8] },
+  { id: 'dibs', name: 'Dibs', what: 'A lawn chair blew away from a parking spot on Newport Avenue. Put it back.', xp: 150, x: -1044.5, z: -2705.9, look: [-1042.7, -2709.7] },
   { id: 'buoys', name: 'Harbor slalom', what: 'Take a boat round the ten buoys off Belmont Harbor: red on your right, green on your left. Two misses at most.', xp: 250, x: 1294, z: -2402, look: [1293.6, -2404.6] },
   { id: 'rings', name: 'Ring run', what: 'Fly the jetpack through eleven rings over South Pond in under 1:15.', xp: 250, x: 1475.5, z: 270.6, look: [1476.6, 272.2] },
   { id: 'sprint', name: 'Lakefront sprint', what: 'Bike the lakefront from Oak Street Beach to the North Avenue beach house in under two minutes.', xp: 250, x: 2190, z: 1888, look: [2191.6, 1886.7] },
@@ -56,12 +58,14 @@ export class Quests {
   /** Go on to a stage. Never back. */
   step(id: string, n = this.at(id) + 1) { if (n <= this.at(id) || this.has(id)) return; this.store.data.counts[`step:${id}`] = n; this.store.touch(); }
   /** What the journal says about a quest right now. */
-  text(q: Quest) { return q.secret && !this.has(q.id) ? '???' : q.steps?.[this.at(q.id) - 1] && !this.has(q.id) ? q.steps[this.at(q.id) - 1] : q.what; }
+  text(q: Quest) { return this.has(q.id) ? q.done ?? q.what : q.secret ? '???' : q.steps?.[this.at(q.id) - 1] ?? q.what; }
 
   /** Somebody came close to a secret without finding it: from now on the journal shows its `hint`. */
   hint(id: string) { const c = this.store.data.counts, k = `hint:${id}`; if (c[k] || this.has(id)) return; c[k] = 1; this.store.touch(); }
   /** Does the journal show the hint of this one? */
   hinted(q: Quest) { return !!q.hint && !!this.store.data.counts[`hint:${q.id}`]; }
+  /** The line below the ??? of a secret one: its hint, and once it has begun what comes next. Nothing before the player has come close. */
+  clue(q: Quest) { return q.steps?.[this.at(q.id) - 1] ?? (this.hinted(q) ? q.hint! : ''); }
   /** Has the player begun with it? Either it has reached a stage, or there is something to count already. */
   begun(q: Quest) { return !this.has(q.id) && (this.at(q.id) > 0 || /^[1-9]/.test(this.count(q.id))); }
 
@@ -85,9 +89,8 @@ export class Quests {
     audio.play('fanfare');
     this.progress.gain(q.xp);
     // Whatever it unlocks, in every slot of the Look tab and on the wheel.
-    const got = SLOTS.flatMap(([, , items]) => items).filter((i) => i.need?.quest === id), moves = EMOTES.filter((e) => e.need?.quest === id), names = (l: { name: string }[]) => l.map((i) => i.name).join(', ');
-    if (got.length) this.hud.say(`New in Look: ${names(got)}.${this.hud.how(' Press L.', '')}`, 7);
-    if (moves.length) this.hud.say(`New gesture: ${names(moves)}.${this.hud.how(' Hold T.', '')}`, 7);
+    const got = SLOTS.flatMap(([, , items]) => items).filter((i) => i.need?.quest === id), moves = EMOTES.filter((e) => e.need?.quest === id);
+    this.hud.news('look', got.map((i) => i.name)); this.hud.news('move', moves.map((e) => e.name));
   }
 
   /** Quests that follow from the visited lists. */

@@ -73,7 +73,7 @@ export function ninth(g: Game, kit: Kit) {
   function play() {
     if (!edge) measure(W);
     const T = teeOf(g, kit), sw = T.swing, me = sw.me, F: Field = { ...ground(W), wind: mild(g.stage.conditions.wind), touch: trunk }, G = green(W), pen = (line ??= (() => { const l = new Line(140, 'lawn-putt'); g.stage.scene.add(l.mesh); return l; })()), way = new Float32Array(140 * 3), hold = new Hold(kit), b: Ball = ball(...PIN);
-    const HOW = ['Hold Space to swing back, let go, tap when the ring is closed', 'Hold Swing, let go, tap when the ring is closed'] as const;
+    const HOW = ['Hold Space, let go, tap when the ring closes', 'Hold Swing, let go, tap when the ring is closed'] as const;
     let phase: 'look' | 'aim' | 'fly' | 'told' | 'putt' | 'stroke' | 'roll' | 'end' | 'card' = 'look', at: V3 = [FROM[0], top(W, ...FROM) + 0.045, FROM[1]], lie = TEE, count = 0, putts = 0, longest = 0, left = LONG_, yaw = 0, was = 0, clock = 0, wait = 0, cut = false, jump = true, landed = false, spot: V3 = at, close = false, tip = kit.how('swing', ...HOW), told = '', best = 1e9;
     // With the putter: strength, seconds since it was let go, how far it swings through, where the ball came from, seconds down beside the cup.
     let high = false, s = 0, swing = 0, fall = 0.2, back = 0, acc = 0, beside: { t: number; x: number; z: number } | null = null, out = 0, sunk = 0;

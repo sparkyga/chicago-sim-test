@@ -85,4 +85,7 @@ if (icy) { // Nobody counts on the ice, but every hop is heard, and the stones s
   t.ok(offer === 'Throw stones on the ice' && far.length === 12 && q.phase !== 'over' && q.n === 0 && S().counts['rounds:skips'] === was && lie === 10 && Math.min(...far) > 25, `"${offer}": twelve throws from ${Math.min(...far).toFixed(0)} to ${Math.max(...far).toFixed(0)} m, no count, no card, the last ${lie} stones lie there`);
   t.ok(!bad.length, `a minute of random keys on the ice${list(bad)}`);
 }
+// Whoever jumps to the driving range stands at the foot of the stairs and is told so, until the first ball has been hit.
+{ const B = s.store.data.best, keep = { ...B }, told = []; for (const best of [undefined, 200]) { delete B.pins; if (best) B.drive = best; else delete B.drive; s.said.length = 0; await s.go(1239.4, -1553); s.run(0.2); told.push(/upper tier/.test(s.said.join())); } Object.assign(B, keep);
+  t.ok(told.join() === 'true,false', `the way up to the tees is told to who has never been there (${told})`); }
 t.done();

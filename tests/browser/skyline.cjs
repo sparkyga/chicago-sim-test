@@ -32,8 +32,8 @@ const { open, suite } = require('./lib.cjs');
     }
     // Near a group: within its own reach. Buildings stay as long as their map chunk does, so those count up to 300 m.
     for (const a of out) {
-      const y = sim.world.surface(a.x, a.z).y + 1.7; a.near = { tri: 0, calls: 0, with: [] };
-      out.forEach((q, i) => { if (Math.hypot(a.x - q.x, a.z - q.z) >= (q.r === 'chunk' ? 300 : q.r)) return; const d = made[i].userData.drawn?.(a.x, y, a.z, 720) ?? q; a.near.tri += Math.round(d.tri); a.near.calls += d.calls; a.near.with.push(`${q.id} ${Math.round(d.tri)}/${d.calls}`); });
+      const y = sim.world.surface(a.x, a.z).y + 1.7; a.near = { tri: 0, calls: 0, with: [] }; const shared = new Set(); // these are drawn in one call for all groups, see landmarks/exteriors/bulk.ts
+      out.forEach((q, i) => { if (Math.hypot(a.x - q.x, a.z - q.z) >= (q.r === 'chunk' ? 300 : q.r)) return; const d = made[i].userData.drawn?.(a.x, y, a.z, 720) ?? q; a.near.tri += Math.round(d.tri); a.near.calls += d.calls; a.near.with.push(`${q.id} ${Math.round(d.tri)}/${d.calls}`); for (const s of d.shared ?? []) shared.add(s); }); a.near.calls += shared.size;
     }
     return out;
   });

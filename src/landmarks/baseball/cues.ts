@@ -170,6 +170,8 @@ export class Signs {
   dispose() { this.mesh.removeFromParent(); this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose(); }
 }
 export const PALE = [0.97, 0.96, 0.92] as const;
+/** The same on snow, where nobody sees a pale one. */
+export const INK = [0.07, 0.15, 0.24] as const;
 
 // ------------------------------------------------------------------- words --
 const MARK = 'position:absolute;left:0;top:0;pointer-events:none;font:750 30px/1 var(--display);color:#fff;white-space:nowrap;text-shadow:0 1px 3px #17252fee,0 0 14px #17252f99;will-change:transform;transition:opacity .25s;';

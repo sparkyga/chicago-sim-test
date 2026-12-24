@@ -438,7 +438,7 @@ export class Hoops {
     } else if (this.state === 'load' && b && m) {
       this.lift(dt, m);
       const T = m.rise + (m.drive ? 0.3 : 0.62);
-      if (!input.held('Space')) { if (input.slipped('Space') || m.t < FEINT) { const slipped = input.slipped('Space'); this.unhand(); if (!slipped && (!this.tries || this.round)) { this.note = g.hud.how('Hold Space longer, let go in the gold', 'Hold Shoot longer, let go in the gold'); this.hint = 2; } } else this.let(dt); } else if (m.t > T) this.unhand();
+      if (!input.held('Space')) { if (input.slipped('Space') || m.t < FEINT) { const slipped = input.slipped('Space'); this.unhand(); if (!slipped && (!this.tries || this.round)) { this.note = g.hud.how('Hold Space longer, let go in the gold', 'Hold Shoot longer, let go in the gold'); this.hint = 2; } } else this.let(dt); } else if (m.t > T) { this.unhand(); this.note = 'Held too long. Let go in the gold'; this.hint = 2; }
     } else if (b && this.state !== 'none') {
       this.home -= dt;
       if (input.hit('Space') && this.coming) this.eager = true;
@@ -446,6 +446,8 @@ export class Hoops {
       if (this.state === 'back') { this.bring(dt); return; }
       // Walk into the ball to have it again, or catch it out of the air.
       if (this.t > 0.5 && near < 0.95 && b.y - P.y < 2.15 && b.y > P.y - 1.2 && !this.planted) { this.caught(b); this.grab(); return; }
+      // Whoever still stands there after a while does not know that nobody brings it.
+      if (!this.round && this.t > 3 && near > 2 && speed < 0.35) { this.note = 'Walk to the ball, it comes to your hands'; }
       const wild = this.off(y, b.x, b.z);
       this.outside = wild > 0.3 ? this.outside + dt : 0;
       if (wild > OUT || this.outside > 1.6 || (wild > 0.2 && g.world.collision.blocked(b.x, b.z, b.y - 0.1, b.y + 0.1))) this.back();

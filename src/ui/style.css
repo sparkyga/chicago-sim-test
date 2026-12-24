@@ -22,6 +22,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: non
 button { touch-action: manipulation; }
 .glyph { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 #app, #app > canvas { position: fixed; inset: 0; display: block; }
+/* Until the ground is there the camera stands below it, with the grass of the dunes in the sky. */
+#app > canvas { transition: opacity .5s; }
+body:has(.start .go:disabled) #app > canvas { opacity: 0; }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--flag-red); outline-offset: 2px; }
 
@@ -68,7 +71,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .ride b { font: 700 19px/1.1 var(--display); letter-spacing: .01em; margin-right: auto; }
 .num { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 19px; line-height: 1.1; min-width: 4.4em; text-align: right; }
 .num.hot { color: #ffb4bf; }
-.keysline { display: flex; gap: 12px; font-size: 13px; opacity: .92; }
+.keysline { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 13px; opacity: .92; }
 .keysline span { display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; }
 .arrive { position: absolute; left: 50%; top: 13%; max-width: max(280px, calc(100vw / var(--ui) - 66px - 2 * max(232px, (100vw / var(--ui) - 1010px) / 2))); transform: translateX(-50%); transform-origin: 0 0; display: grid; justify-items: center; gap: 2px; text-align: center; text-shadow: 0 1px 3px #17252fcc, 0 0 26px #17252f99; /* large letters */ animation: arrive .5s cubic-bezier(.2,.8,.2,1); transition: opacity .35s; }
 .arrive.out { opacity: 0; }
@@ -136,6 +139,9 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .arrive.soft strong { font-size: clamp(28px, calc(3.6vw / var(--ui)), 46px); }
 .bare .corner, .bare .mid, .bare .dot, .bare .touch, .bare .arrive { visibility: hidden; }
 .bare .always { visibility: visible; }
+/* A show that needs the whole picture: only its keys stay. */
+.corner { transition: opacity .8s; }
+.story .corner:not(.br), .story.still .br { opacity: 0; }
 .no-showSign .sign, .no-showGrid .coord, .no-showArea :is(.area, .placeline), .no-showWay .way, .no-showCompass .strip, .no-showClock .live, .no-minimap .mini, .no-showXp :is(.xp, .gains), .no-showTitles .arrive, .no-showNotes .note:not(.speech, .always), .no-showTalk .speech, .no-showPrompt .prompt, .no-showRide .ride, .no-hints .hintline, .no-showDot .dot { display: none !important; }
 
 /* ---- live corner ---- */
@@ -149,7 +155,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .wx { display: flex; align-items: center; gap: 7px; margin-top: 6px; font-weight: 600; }
 .ico { display: flex; }
 .temp { font: 750 25px/1 var(--display); padding-top: 1px; }
-.more { display: flex; gap: 12px; margin-top: 5px; font-size: 13px; }
+.more { display: flex; flex-wrap: wrap; gap: 3px 12px; margin-top: 5px; font-size: 13px; }
 .more span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .more span span { display: inline; }
 .cubs { font-size: 13px; margin-top: 4px; }
@@ -240,6 +246,9 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .legend .sw:not(:first-child) { margin-left: 10px; }
 .osm { position: absolute; right: 18px; bottom: 16px; background: #f7f5eed9; border-radius: 4px; padding: 5px 9px 4px; font-size: 12px; font-weight: 600; color: #4b5a64; text-decoration: none; }
 .osm:hover { text-decoration: underline; }
+/* Too narrow for the legend and the source side by side: the source moves up a line. */
+.legend { white-space: nowrap; }
+@media (max-width: 640px) { .osm { bottom: 52px; } .here { bottom: 84px; } }
 .sw { display: inline-block; width: 14px; height: 14px; flex: none; }
 .sw.star { background: var(--ink); clip-path: polygon(50% 0, 63% 27%, 93% 25%, 76% 50%, 93% 75%, 63% 73%, 50% 100%, 37% 73%, 7% 75%, 24% 50%, 7% 25%, 37% 27%); position: relative; }
 .sw.star.on { background: var(--flag-red); }
@@ -337,6 +346,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .secrets span { display: block; font-size: 14.5px; line-height: 1.35; }
 .secrets .warm { border-style: solid; background: #fff; }
 .secrets .warm b { color: var(--ink); }
+@media (max-width: 520px) { /* those that say nothing side by side, or they would be a page of their own */ .secrets { grid-template-columns: repeat(4, 1fr); } .secrets .warm { grid-column: 1 / -1; } .secrets li:not(.warm) { padding: 9px 0 7px; text-align: center; } }
 .told { list-style: none; margin: 0; padding: 0; }
 .leaf > .told { max-width: 680px; }
 .told li { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 0 12px; padding: 9px 0 7px; border-top: 1px solid var(--line); }
@@ -466,6 +476,8 @@ body:not(.is-touch) .w820 .arrive { top: calc(18px + (max(var(--tl), var(--tr)) 
 .h560 .note:nth-last-child(n+3), .h480 .note:nth-last-child(n+2) { display: none; }
 .w1360 .mid { bottom: calc(74px * var(--ui)); }
 /* The panel of a vehicle or a game needs the corner, so messages move above it. */
+/* The box with the keys ends where the messages begin. In a narrower window they stand above it. */
+body:not(.is-touch) .hud:not(.w1360) .ride { max-width: calc(50vw / var(--ui) - 248px); }
 body:not(.is-touch) .w1360:has(.ride:not([hidden])) .mid { bottom: calc(142px * var(--ui)); }
 /* While somebody teaches from across the net, what they say stands at the upper edge, one line at a time: the player and the ball stay in sight. */
 body.coached .hud:has(.ride:not([hidden])) .mid { bottom: auto; top: calc(18px + env(safe-area-inset-top)); transform-origin: 0 0; }
@@ -539,7 +551,7 @@ body:not(.is-touch) .w1360.aloft:not(:has(.ask:not([hidden]))) .mid { bottom: au
 .is-touch .way b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .is-touch .way div i { display: none; }
 .is-touch .bl { left: calc(var(--edge) + env(safe-area-inset-left)); top: calc(var(--edge) + env(safe-area-inset-top)); bottom: auto; gap: 6px; transform-origin: 0 0; }
-.is-touch .mini { width: calc(86px * var(--k)); height: calc(86px * var(--k)); }
+.is-touch .mini { width: calc(86px * var(--k)); height: calc(86px * var(--k)); pointer-events: auto; }
 .is-touch .xp { width: 86px; padding: 5px 7px 6px; gap: 4px; }
 .is-touch .xprow { flex-wrap: wrap; gap: 3px 6px; }
 .is-touch .xprow b { font-size: 15px; }
@@ -558,6 +570,8 @@ body:not(.is-touch) .w1360.aloft:not(:has(.ask:not([hidden]))) .mid { bottom: au
 .is-touch .live:not(.open) .clock { font-size: 22px; }
 .is-touch .live:not(.open) .temp { font-size: 21px; }
 .is-touch .live.open { width: 224px; }
+.live .daylit { display: none; }
+.is-touch .live.open .daylit { display: block; pointer-events: auto; appearance: none; width: 100%; margin-top: 9px; min-height: 42px; border: 0; border-radius: 5px; background: #f7f5ee24; color: inherit; font: inherit; font-weight: 700; }
 .is-touch .more { flex-wrap: wrap; gap: 3px 12px; }
 .is-touch .br { right: calc(var(--edge) + env(safe-area-inset-right)); top: calc(var(--edge) + 122px * var(--ui) + env(safe-area-inset-top)); bottom: auto; transform-origin: 100% 0; }
 .is-touch .ride { padding: 6px 11px 4px; gap: 2px; }
@@ -624,6 +638,8 @@ body:not(.is-touch) .w1360.aloft:not(:has(.ask:not([hidden]))) .mid { bottom: au
 .is-touch .legend { bottom: calc(12px + env(safe-area-inset-bottom)); left: calc(12px + env(safe-area-inset-left)); }
 .is-touch .spot:not([hidden]) ~ .legend { display: none; }
 .is-touch .osm { right: calc(12px + env(safe-area-inset-right)); bottom: calc(12px + env(safe-area-inset-bottom)); }
+@media (max-width: 480px) { .is-touch .legend { gap: 5px; padding: 6px 9px 5px 7px; font-size: 12px; } .is-touch .legend .sw:not(:first-child) { margin-left: 5px; } }
+@media (max-width: 370px) { .is-touch .legend { gap: 3px; font-size: 11px; } .is-touch .legend .sw:not(:first-child) { margin-left: 2px; } }
 @media (orientation: portrait) { .is-touch .osm { bottom: calc(48px + env(safe-area-inset-bottom)); } .is-touch .spot:not([hidden]) ~ .osm { display: none; } }
 .is-touch .panel { width: min(380px, 56%); }
 .is-touch .scroll { touch-action: pan-y; overscroll-behavior: contain; padding: 16px calc(16px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) 16px; }
@@ -669,6 +685,7 @@ body:not(.is-touch) .w1360.aloft:not(:has(.ask:not([hidden]))) .mid { bottom: au
   .is-touch:not(.playing) .hud:has(.pads > :nth-child(5)):not(:has(:is(.prompt, .ask):not([hidden]))) .mid { --r: calc(84px * var(--ui)); bottom: auto; top: calc(var(--edge) + (var(--head) + var(--br) + 15px) * var(--ui) + env(safe-area-inset-top)); transform-origin: 0 0; }
   .is-touch:not(.playing) .hud:has(.pads > :nth-child(5)):has(.mid :is(.note, .job:not([hidden]), .task:not([hidden]))) .arrive { bottom: calc((var(--floor) + 12px) * var(--ui) + env(safe-area-inset-bottom)); }
 }
+@media (orientation: portrait) { .is-touch .mid:has(.task:not([hidden])) .note:nth-last-child(n+2) { display: none; } }
 /* A small game has the screen of a phone to itself: only the clock, its own panel and its buttons stay. */
 .is-touch.playing .hud :is(.mini, .xp, .topkeys, .tl) { display: none; }
 .is-touch.playing .br { top: calc(var(--edge) + env(safe-area-inset-top)); right: auto; left: calc(var(--edge) + env(safe-area-inset-left)); justify-items: start; transform-origin: 0 0; }

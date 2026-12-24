@@ -80,8 +80,8 @@ export class Player {
     if (this.climb || this.reach(dt, wx, wz, Math.hypot(f, r) > 0.3, input)) this.climbing(dt, f, input);
     else {
       for (let i = 0; i < n; i++) this.step(dt / n, wx, wz, input);
-      const wants = Math.min(1, Math.hypot(f, r)) * speed * dt, got = (this.x - sx) * wx + (this.z - sz) * wz;
-      this.held = this.wet && wants > 0 && got < 0.65 * wants * speed ? this.held + dt : 0; // also when one slides along it at an angle
+      const wants = (wx * wx + wz * wz) * dt, got = (this.x - sx) * wx + (this.z - sz) * wz; // both with the push squared, or a stick pushed half way would count as held up in open water
+      this.held = this.wet && wants > 0 && got < 0.65 * wants ? this.held + dt : 0; // also when one slides along it at an angle
       this.remember(dt, !!(f || r));
     }
     const k = 1 - Math.exp(-18 * dt);
@@ -262,7 +262,8 @@ export class Player {
     } else if (this.grounded && this.vy <= 0 && this.y - floor < 0.4) this.y = floor; // stay glued when walking down
     else this.grounded = false;
     // Nobody falls into a crack narrower than they are, as there are between many houses, nor through a small hole in a floor: the edges on both sides carry them, and one walks across.
-    if (!this.grounded && !this.swimming && this.vy <= 0 && from - floor > STEP) {
+    // Not when the ground is right below: then the roof one is about to land on would count as such an edge.
+    if (!this.grounded && !this.swimming && this.vy <= 0 && this.y - floor > STEP) {
       const { x, z } = this, C = W.collision, low = this.y - 0.26, over = (a: number) => { const u = x + Math.cos(a) * 0.27, v = z + Math.sin(a) * 0.27; return W.floor(u, v, from + 0.12).y > this.y - 0.02; };
       let held = false; for (let k = 0; k < 4 && !held; k++) held = over(k * 0.7854) && over(k * 0.7854 + Math.PI);
       if (held || (C.narrow(x, z, low, low + HEIGHT, RADIUS, 0.25) && !C.narrow(x, z, from, from + HEIGHT, RADIUS, 0.25))) { this.y = from; this.vy = 0; this.grounded = true; }

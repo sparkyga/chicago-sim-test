@@ -89,7 +89,7 @@ function boardwalk(k: Kit, s0: number, s1: number) {
     if (s + G < s1 + 1.5) for (const e of [1, -1]) if (high(s, e * 1.35) > 1.6 && high(s + G, e * 1.35) > 1.6) for (const [h, g] of [[-0.45, WATER + 0.05], [0, 0]] as const) { const a = at(s, e * 1.44), b = at(s + G, e * 1.44); if (h) D.beam([a[0], a[1] + h, a[2]], [b[0], g, b[2]], 0.13, PILE, M.BOARDS); else D.beam([a[0], WATER + 0.05, a[2]], [b[0], b[1] - 0.45, b[2]], 0.13, PILE, M.BOARDS); }
   }
   for (const [from, to, side] of RUNS) { const a = Math.max(s0, from), b = Math.min(s1, to); if (b - a < 0.6) continue; const m = Math.max(1, Math.round((b - a) / 3.8)); rail(p, Array.from({ length: m + 1 }, (_, i) => at(a + ((b - a) * i) / m, side * (WIDE - 0.08)))); }
-  { const m = B.mesh(); k.extra.push(m); k.each.push((_, d) => { m.castShadow = d < 95; }); }
+  { const m = B.mesh(); m.userData.still = true; k.extra.push(m); k.each.push((_, d) => { m.castShadow = d < 95; }); }
   // Benches on the land side, facing the water.
   for (let s = Math.ceil(s0 / 62) * 62 + 20; s < s1 - 3; s += 62) { const [x, z] = LOOP.off(s, WIDE + 0.75), [u, v] = LOOP.off(s, 0); if (k.g.world.surface(x, z).water || height(s) - k.ground(x, z) > 0.7) continue; bench(p, [x - k.x, k.ground(x, z), z - k.z], Math.atan2(-(v - z), u - x)); }
 }
@@ -121,7 +121,7 @@ function decks(k: Kit) {
     B.quad(q.map((v): P3 => [v[0] - k.x, v[1] - k.y - 0.004, v[2] - k.z]), [[0, 0], [l, 0], [l, w], [0, w]]); p.floors.quad(q[0], q[1], q[2], q[3], 0.3, C.BOARDWALK);
     for (const [i, j] of [[0, 1], [2, 3]]) D.quad([q[i][0] - k.x, q[i][1] - 0.3, q[i][2] - k.z], [q[j][0] - k.x, q[j][1] - 0.3, q[j][2] - k.z], [q[j][0] - k.x, q[j][1], q[j][2] - k.z], [q[i][0] - k.x, q[i][1], q[i][2] - k.z], EDGE, 0, true);
   }
-  { const m = B.mesh(); k.extra.push(m); k.each.push((_, d) => { m.castShadow = d < 95; }); }
+  { const m = B.mesh(); m.userData.still = true; k.extra.push(m); k.each.push((_, d) => { m.castShadow = d < 95; }); }
   for (const [q, a] of [[[1437.6, 371.2], 1.05], [[1441.4, 376.4], 0.2], [[1482.4, 275.6], -0.9]] as [XZ, number][]) bench(p, L(q, 4.5), a);
 }
 
@@ -178,12 +178,12 @@ export function shore(x: number, z: number) {
 }
 /** How far a point is from the stone edge in front of Café Brauer, where nothing grows. */
 const quay = (x: number, z: number) => { const ex = 13.5, ez = -57.2, t = Math.max(0, Math.min(1, ((x - 1356.6) * ex + (z - 133.8) * ez) / (ex * ex + ez * ez))); return Math.hypot(x - 1356.6 - ex * t, z - 133.8 - ez * t); };
-const TILE = 64, NATURE = new Set<number>([C.MEADOW, C.GRASS, C.WOODS, C.LAWN]);
+const TILE = 32, NATURE = new Set<number>([C.MEADOW, C.GRASS, C.WOODS, C.LAWN]);
 /** Points along the loop, two metres apart, to keep plants off it. */
 const TRACK = Array.from({ length: Math.floor(LOOP.length / 2) }, (_, i) => LOOP.off(i * 2, 0));
 
 /** How far away a patch turns into its coarse version. */
-const FINE = (g: Game) => (g.world.lite ? 32 : 52);
+const FINE = (g: Game) => (g.world.lite ? 25 : 37);
 function plants(k: Kit, x0: number, z0: number, fine: boolean) {
   const W = k.g.world, step = W.lite ? 1.25 : 0.95, P = new Meadow(k.x, k.y, k.z, x0 * 7 + z0, !fine), track = TRACK.filter(([x, z]) => x > x0 - 6 && x < x0 + TILE + 6 && z > z0 - 6 && z < z0 + TILE + 6);
   const rnd = (i: number, j: number, e: number) => { const q = Math.sin(i * 12.9898 + j * 78.233 + e * 37.719) * 43758.5453; return q - Math.floor(q); };
@@ -202,7 +202,7 @@ function plants(k: Kit, x0: number, z0: number, fine: boolean) {
     if (b > 0.63 && rnd(i, j, 6) < 0.5) P.bloom(x, y, z, a < 0.4 ? 0 : a < 0.55 ? 1 : a < 0.68 ? 0 : a < 0.8 ? 2 : 3, 0.85 + rnd(i, j, 7) * 0.3); else P.grass(x, y, z, (fine ? 0.8 : 1.05) + rnd(i, j, 8) * 0.45);
   }
   if (!P.size) return;
-  const m = P.mesh(); k.extra.push(m); k.each.push((_, d) => { m.visible = d < FINE(k.g) === fine; });
+  k.patch(P.mesh(), fine ? 0 : FINE(k.g), fine ? FINE(k.g) : Infinity);
 }
 
 /** Everything at the South Pond, in pieces that come and go with the player. */
@@ -220,5 +220,5 @@ export function southPond(g: Game) {
   const n = Math.round(LOOP.length / 180); for (let i = 0; i < n; i++) { const a = (LOOP.length * i) / n, b = (LOOP.length * (i + 1)) / n, [x, z] = LOOP.off((a + b) / 2, 0); group(g, `boards${i}`, x, z, 290, (k) => { k.cast = 95; boardwalk(k, a, b); }); }
   group(g, 'ponddecks', 1470, 330, 300, (k) => { k.cast = 110; decks(k); }); group(g, 'pondbridge', BRIDGE.x, BRIDGE.z, 380, (k) => { k.cast = 130; bridge(k); });
   group(g, 'pondsays', 1460, 270, 230, ...SAYS.map((_, i) => (k: Kit) => { k.cast = 0; says(k, i); }));
-  for (let x = 1336; x < 1600; x += TILE) for (let z = 46; z < 440; z += TILE) { const cx = x + TILE / 2, cz = z + TILE / 2; if (Math.abs(shore(cx, cz)) < 26 + TILE * 0.71) for (const fine of [false, true]) scenery(group(g, `reeds${fine ? 1 : 0}:${x},${z}`, cx, cz, fine ? 70 : 165, (k) => plants(k, x, z, fine))); }
+  for (let x = 1336; x < 1600; x += TILE) for (let z = 46; z < 440; z += TILE) { const cx = x + TILE / 2, cz = z + TILE / 2; if (Math.abs(shore(cx, cz)) < 26 + TILE * 0.71) for (const fine of [false, true]) scenery(group(g, `reeds${fine ? 1 : 0}:${x},${z}`, cx, cz, fine ? 55 : 165, (k) => plants(k, x, z, fine))); }
 }

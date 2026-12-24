@@ -1,12 +1,13 @@
 /** Where the map puts someone who jumps to a place, and what they look at from there: [x, z, front x, front z]. Across the
  *  street from the front, on the sidewalk where there is one. Without an entry it is the open ground nearest to the pin. */
 export const FRONTS: Record<string, readonly [number, number, number, number]> = {
-  wrigley: [-553, -3012, -533.6, -3044.2], musicbox: [-1176.7, -3317.6, -1157.5, -3317], wieners: [525.7, -1124.4, 517.4, -1134.6], northbeach: [2067, 655, 2105, 706],
+  wrigley: [-553, -3012, -533.6, -3044.2], musicbox: [-1176.7, -3315.2, -1157.5, -3317], wieners: [525.7, -1124.4, 517.4, -1134.6], northbeach: [2067, 655, 2105, 706],
   murphys: [-371, -3223, -345, -3214], sluggers: [-496, -2963.5, -513, -2956], metro: [-712, -3325, -730, -3317], mercury: [-1179, -3358, -1157, -3360],
   clocktower: [696.1, -3525.8, 730, -3547], totem: [640, -3225, 627, -3219], aidsgarden: [1290, -2108.5, 1312, -2115.4], nettelhorst: [454.5, -2354.5, 441, -2362],
   alta: [-541, -3530, -542.5, -3585], hamlin: [-2353.5, -1776, -2358.5, -1783], birds: [857.5, -3216, 846.5, -3221.5], dogbeach: [792.4, -2808, 806, -2812.6], belmontharbor: [990, -2600, 900, -2640], diverseyharbor: [1354, -1056, 1250, -1090], legacywalk: [46, -2549, 50, -2600],
-  center: [48, -3206, 26, -3216], townhall: [50.5, -3066, 27, -3056], vic: [-345.3, -2158.9, -330, -2168], briar: [54.2, -2113.5, 75, -2104],
+  center: [48, -3206, 26, -3216], townhall: [50.5, -3066, 27, -3056], vic: [-346.2, -2160.4, -330, -2168], briar: [54.2, -2113.5, 75, -2104],
   schubas: [-1153.2, -2179.6, -1132.6, -2183], alphonsus: [-1112, -1782.6, -1152, -1764], athenaeum: [-1141, -1708.5, -1155, -1721],
+  southpond: [1391, 300, 1420, 300], // before the fence round the meadow: the pin lies in the water
   northpond: [1020.6, -1078.4, 1036, -1081], lathrop: [-2395, -1191, -2406, -1180], alarm: [1441.7, -1802.3, 1449, -1806.4], signal: [1537.4, -1457.4, 1542.4, -1465.3], goethe: [930, -1392, 944, -1400],
   hamilton: [961.2, -1288.5, 959, -1301], dewes: [716.6, -1180.6, 702, -1162], brewster: [691.5, -1422, 697, -1439], notebaert: [1275.5, -733.6, 1256, -731],
   totl: [1645.5, -737, 1627, -759], lilypool: [1397, -478, 1386, -471.5], brauer: [1300, 84, 1322, 95], honeycomb: [1454, 222, 1463, 240],

@@ -90,6 +90,8 @@ export class Atmosphere {
     uLid: { value: 0 }, uHigh: { value: 0 }, uCloudCol: { value: new THREE.Color() }, uCloudDark: { value: new THREE.Color() }, uMoonDir: { value: new THREE.Vector3() }, uMoonLit: { value: 1 }, uMoonSide: { value: 1 },
     uStars: { value: 0 }, uDrift: { value: new THREE.Vector2() }, uDisc: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3() }, uTown: { value: new THREE.Vector4() }, uBolt: { value: new THREE.Vector4(1, 0, 0, 0) },
   };
+  /** Where the drops hang: `seed` times the size of their box and what wind and time add, see the shader. One whose second seed is above 1 is not drawn. */
+  falling!: { seed: THREE.InstancedBufferAttribute; u: { uKind: { value: number }; uAmt: { value: number }; uBlown: { value: THREE.Vector2 } } };
   private dropU = { uKind: { value: 0 }, uAmt: { value: 0 }, uCam: { value: new THREE.Vector3() }, uCover: { value: 0 }, uTint: { value: new THREE.Color() }, uBlown: { value: new THREE.Vector2() } };
   private blown = 0;
   private col = Array.from({ length: 7 }, () => new THREE.Color());
@@ -136,7 +138,12 @@ export class Atmosphere {
           vec2 at = v.xz / (h + 0.10);
           if (uHigh > 0.0 && v.y > 0.06) { // ice clouds, combed by the wind
             vec2 p = vec2(at.x * 0.94 + at.y * 0.34, at.y * 0.94 - at.x * 0.34) + uDrift * 0.4; vec4 a = soft4(p, 29.0); p.y += 0.4 * a.r;
-            float n = soft4(p * vec2(0.26, 1.0), 6.0).g * 0.5 + soft4(p * vec2(0.40, 2.7) + 3.0, 8.5).b * 0.5, k = smoothstep(0.55, 0.80, n + 0.45 * (a.g * 0.6 + a.r * 0.4 - 0.55));
+            #ifdef LITE
+              vec4 e = soft4(p * vec2(0.30, 1.6), 8.0); float n = e.g * 0.5 + e.b * 0.5;
+            #else
+              float n = soft4(p * vec2(0.26, 1.0), 6.0).g * 0.5 + soft4(p * vec2(0.40, 2.7) + 3.0, 8.5).b * 0.5;
+            #endif
+            float k = smoothstep(0.55, 0.80, n + 0.45 * (a.g * 0.6 + a.r * 0.4 - 0.55));
             c = mix(c, uCloudCol, k * uHigh * smoothstep(0.06, 0.35, v.y) * (1.0 - 0.6 * smoothstep(0.5, 0.95, v.y)));
           }
           if (uLid > 0.0 && v.y > 0.0) { // a grey lid: broad billows in three soft tones, lighter toward the horizon
@@ -158,6 +165,7 @@ export class Atmosphere {
           }
           gl_FragColor = vec4(c, 1.0);
           #include <colorspace_fragment>
+          gl_FragColor.rgb = aged(gl_FragColor.rgb, uAged);
         }`,
     }));
     this.sky.frustumCulled = false;
@@ -168,7 +176,7 @@ export class Atmosphere {
     for (let i = 0; i < seed.length; i++) seed[i] = Math.random();
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), 3));
     g.setIndex([0, 1, 2, 0, 2, 3]);
-    g.setAttribute('seed', new THREE.InstancedBufferAttribute(seed, 3));
+    g.setAttribute('seed', new THREE.InstancedBufferAttribute(seed, 3)); this.falling = { seed: g.getAttribute('seed') as THREE.InstancedBufferAttribute, u: this.dropU };
     this.drops = new THREE.Mesh(g, new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, side: THREE.DoubleSide,
       uniforms: { uTime: U.uTime, uWind: U.uWind, uAux: U.uAux, uGrid: U.uGrid, uNight: U.uNight, ...PATCH, ...this.dropU } as never,
@@ -182,13 +190,14 @@ export class Atmosphere {
           if (snow > 0.5) p.xz += vec2(sin(uTime * 0.9 + seed.z * 40.0), cos(uTime * 0.7 + seed.x * 40.0)) * 0.35;
           p = mod(p - uCam, size) - size * 0.5 + uCam;
           if (uKind > 1.5) p += vec3(sin(uTime * 1.3 + seed.x * 60.0), 0.5 * sin(uTime * 1.9 + seed.y * 50.0), cos(uTime * 1.1 + seed.z * 70.0)) * mix(0.8, 0.5, fluff);
+          bool away = seed.y > uAmt || uPatch.z > 0.0 && !(uKind > 0.5 && uKind < 1.5 && uPatch.w > 1.5) && inPatch(vec3(p.x, uPatchE.x, p.z)) > 0.0; // nothing falls in there, but snow does in January; for all four corners together, or a flake on the edge of a patch is torn into a long line
           vec3 view = normalize(cameraPosition - p), dir = snow > 0.5 ? vec3(0.0, 1.0, 0.0) : normalize(-vel), side = normalize(cross(dir, view));
           float len = mix(0.55, 0.055, snow), w = mix(0.006, 0.026, snow), dist = distance(cameraPosition, p);
           if (snow > 0.5) dir = cross(view, side);
           if (leaf > 0.5) { float a = uTime * (2.0 + 3.0 * seed.x) + seed.z * 60.0, b = uTime * 1.7 + seed.x * 40.0; side = vec3(cos(a), 0.35 * sin(b), sin(a)); dir = normalize(vec3(-sin(a) * cos(b), sin(b), cos(a) * cos(b))); w = 0.045; len = 0.12; }
           if (fluff > 0.5) { w *= 0.7; len *= 0.7; }
           p += side * position.x * w * (1.0 + dist * 0.05) + dir * position.y * len * (1.0 + snow * dist * 0.05);
-          if (seed.y > uAmt || uPatch.z > 0.0 && inPatch(vec3(p.x, uPatchE.x, p.z)) > 0.0) p = vec3(0.0, -1e5, 0.0);
+          if (away) p = vec3(0.0, -1e5, 0.0);
           if (uKind > 1.5 && texture2D(uAux, (p.xz - uGrid.xy) / (uGrid.z * uGrid.w)).g > 0.12) p = vec3(0.0, -1e5, 0.0); // not out on the lake
           lit = uNight > 0.0 ? uNight * texture2D(uAux, (p.xz - uGrid.xy) / (uGrid.z * uGrid.w)).r * smoothstep(9.5, 2.0, p.y - cameraPosition.y + 1.7) : 0.0; // it glitters under the lamps
           q = position.xy; fade = smoothstep(size * 0.5, size * 0.3, dist) * smoothstep(uCover + 0.4, uCover + 1.4, dist);
@@ -209,6 +218,7 @@ export class Atmosphere {
 
   /** Sun, moon, stars and clouds. */
   private heavens(q: Conditions, el: number, night: number, s: [number, number, number], md: [number, number, number], m: { lit: number; waxing: boolean }, grey: THREE.Color, k: number, cam: THREE.Vector3, dt: number) {
+    { const m = this.sky.material as THREE.ShaderMaterial; if (this.lite !== !!m.defines?.LITE) { m.defines = this.lite ? { LITE: 1 } : {}; m.needsUpdate = true; } }
     const S = this.skyU, C = this.clouds, K = C.u, [, , low, , sunC, litC, shadeC] = this.col, { cloud } = q, d = Math.floor((q.turning?.to ?? q.time).getTime() / 86400000);
     // Summer afternoons pile them up, winter keeps them flat. High streaks on two days of three, when there is a sky to see them in.
     const summer = smooth(135, 175, this.yearday) * (1 - smooth(245, 275, this.yearday)), late = smooth(28, 45, el) * 0.4 + smooth(0.1, -0.3, s[0]) * (smooth(4, 14, el) * 0.6 + 0.4 * (1 - smooth(45, 60, el)));

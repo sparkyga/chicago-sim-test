@@ -209,4 +209,8 @@ const spot = [P.x, P.z], seat = () => ({ x: spot[0], y: W.surface(...spot).y, z:
 
 // ---------------------------------------------------------------- cost of all this in a frame
 { const C = G.claims, t0 = performance.now(); for (let i = 0; i < 20000; i++) C.update(0); const a = (performance.now() - t0) / 20000; t.ok(a < 0.005, `claims take ${(a * 1000).toFixed(2)} µs a frame`); }
+
+// ---------------------------------------------------------------- a secret keeps its name
+{ store.data.best = {}; const names = QUESTS.filter((q) => q.secret && !G.quests.has(q.id)).map((q) => q.name), told = names.filter((n) => G.games.list.some((q) => q.name === n) || G.finder.search(n).some((h) => h.label.startsWith(n)));
+  t.ok(names.length > 5 && !told.length, `neither the list of games nor the search names one of ${names.length} secrets${told.length ? `, except ${told.join(', ')}` : ''}`); }
 t.done();

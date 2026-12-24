@@ -81,7 +81,7 @@ Name two or three things at most. A track that wants dawn, fog, the lake and a f
 - Loudness: -20 LUFS for calm tracks, about -18 for a light groove, -16 for races. The game sets it beside footsteps and traffic: what is quieter than 12 LU below the rest is lost in a street.
 - Two to four minutes. No loops: bars that come back should come back changed.
 - No melody, title or progression that belongs to somebody. No voice that says words.
-- **A good figure of four or five notes is usually taken.** Two people who had written none of the first 33 songs compared them with tens of thousands of known tunes, in steps of the scale and in other metres: more than twenty places were too close, and none of the composers had noticed. Often one other note is enough. Let somebody else look for the twin of every new tune, with exactly that question.
+- **A good figure of four or five notes is usually taken.** Two people who had written none of the first 33 songs compared them with tens of thousands of known tunes, in steps of the scale and in other metres: more than twenty places were too close, and none of the composers had noticed. A program finds what it knows and the eye finds the rest: of the two latest songs one draft began like Moon River, which only the eye saw, and the next like Everybody Loves Somebody, which only the program saw. Often one other note is enough. Let somebody else look for the twin of every new tune, with exactly that question.
   So that nobody brings them back (`'` octave up, `,` down; more in `.v2/reports/tunes.md`): 3 5 2' 1' ("Edelweiss", "Je te veux"), 5 3 2' 1' ("Talking to the Moon"), 5 2' 1' ("Moon River"), 1 3 6 5 3 ("Secunda"), 5 7 3' 2' 7 (the Pokémon Center), 3 2 6, 1 (the title piece of the model), 1 b3 2 5, in three ("A Time for Us"), b3 4 5, 6 5 4 2 in three ("Greensleeves"), 1 3 5 | 6 5 ("See You Again"), 5 5 | 5' 4' ("Let It Snow"), 5 5 5' 3' (the birthday song), 5 b7 1' b7 5 ("Scarborough Fair", "Smoke on the Water"), 5 1' b7 | 5 2' ("Day Tripper"), 5 6 5 3 ("Silent Night"), 5 3 4 5 | 7 ("Basket Case"), 5, b7, 1 b3 4 ("Misty Mountains"), 3 3 5 6 1' ("Mo Li Hua"), #2 3 1' ("Stormy Weather"), 5 3 5 6 5 3 2 ("Camptown Races", "L-O-V-E").
 
 ## What the checks mean
@@ -116,7 +116,7 @@ They are no part of the game. They tell noise from Beethoven and a good clip fro
 | soundtracks, ambient, classical by people (the middle of each) | 6.8 to 7.2 | 7.3 to 7.5 |
 | the best tenth of them | 7.6 | 8.2 |
 | the first versions of First Light and Late Train | 6.1, 6.9 | 7.1, 7.0 |
-| the 33 that are here now | 7.1 to 7.9 | 7.6 to 8.4 |
+| the 35 that are here now | 7.1 to 7.9 | 7.6 to 8.4 |
 
 Use: a sparse track should reach about 7.0 and a full one 7.4, and no ten seconds before the end should fall more than one below the rest. Compare versions, not tracks: sparse music gets less than full music, and it should still be sparse. When it falls, find the reason in the score.
 
@@ -143,6 +143,8 @@ Known weak spots: a horn alone still sounds a little like an organ, the choir on
 | --- | --- | --- | --- |
 | First Light | lake at dawn | D lydian, 4, 60 | felt piano, then cello |
 | Side Street | houses, afternoon | G major, 4, 84 light swing | clarinet, nylon guitar |
+| After You | busy street, day | C major, B flat major, 4, 88 | violin from below, clarinet from above, they pass |
+| The Way Back | houses, day | A major, 4, 78, in rounds of 8, 7, 6, 5, 4, 3, 2, 1 bars | reed piano, cello |
 | Long Shadows | park, golden hour | F major, 4, 60 | the trailer's plucked line, electric piano, horn |
 | Late Train | L at night | E dorian, 4, 78 | muted guitar, far trumpet |
 | Rain Delay | rain | A flat major, 4, 54 | vibraphone, one drop of felt piano |
@@ -178,9 +180,9 @@ Known weak spots: a horn alone still sounds a little like an organ, the choir on
 ## What is missing most
 
 The game runs on Chicago's own clock, and people play in the evening. Between four in the afternoon and midnight it is night for 61 % of the time over the year, 86 % in December. So **every third song should fit a clear night**, on foot, among houses, in busy streets, in the park.
-**Houses and busy streets by day** have one song that was written for them, Side Street; after it one hears songs from the lake and the river there. Next the L by day. Of a place or an hour that has only two songs one gets tired in one evening.
+**Houses and busy streets by day** have three songs that were written for them: Side Street, The Way Back and After You. Next the L by day. Of a place or an hour that has only two songs one gets tired in one evening.
 Songs that name no place or no hour help everywhere. A song for one kind of weather is three times as likely while that weather lasts.
 Several songs now wait for something that is rarely true: a storm, fog, a very hot day, the holidays, opening day. That is right for them, and enough: a song nobody meets is work nobody hears.
-All of them together are 70 MB, about 2.1 each. That is where it should stay: a new one takes the place of an old one, or the lead agrees to more.
+All of them together are 74 MB, about 2.1 each, and `tests/sim/music.sim.mjs` stops at 80. That is where it should stay: a new one takes the place of an old one, or the lead agrees to more.
 
 Eight of them lie about in the city as records (`src/landmarks/records`, the table `JOBS` in `spots.ts`): Above Freezing, Whose Turn Is It, Four Right Turns, One Sailboat, Home Opener, Nothing Biting, Bucket Brigade and Side B. Whoever finds one can play it from then on. Seven also come by themselves in their season or their moment; only Side B is kept back (`disc=True`).

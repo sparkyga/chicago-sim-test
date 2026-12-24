@@ -30,6 +30,13 @@ await pause();
   t.ok(!bad.length, `beside a wall the camera stays out of it in ${n - bad.length} of ${n} views${bad.length ? ` (${bad.slice(0, 5).join('; ')})` : ''}`);
 }
 
+// A thumb that pushes the stick only half way, out on the water: the game said that the wall was too high to climb, and there was no wall.
+{
+  await s.go(1250, -2500); await s.put(1250, -2500, 1.57); let most = 0; const x = P.x;
+  for (const k of [0.3, 0.6, 1]) s.run(3, () => { I.stick = [0, k]; most = Math.max(most, P.against); }); I.stick = [0, 0];
+  t.ok(P.swimming && Math.abs(P.x - x) > 4 && most < 0.3, `nothing is in the way of a swimmer in open water (${Math.abs(P.x - x).toFixed(1)} m, held up for ${most.toFixed(1)} s)`);
+}
+
 // Somebody who does exactly what the tutorial says, and presses something else once along the way. The bike or the jetpack was gone then, while the line
 // went on asking to ride or to rise, and who had found the bike early got nowhere with the step about walking.
 {

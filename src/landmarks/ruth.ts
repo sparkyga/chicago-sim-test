@@ -23,7 +23,7 @@ export function ruth(g: Game) {
   games.push(play);
   const ring = (x0: number, x1: number, w: number) => [at(x0, -w), at(x1, -w), at(x1, w), at(x0, w)];
   g.world.clearing(ring(-0.8, 3.4, 1.3), { cars: false }); g.world.clearing(ring(-7.4, -3.6, 3.2), { cars: false });
-  g.quests.add({ id: ID, name: 'Nobody beats Ruth', xp: 200, x: px, z: pz, look: [BOOTH.x, BOOTH.z], what: 'There is a hen at the zoo farm who plays tic-tac-toe. She has not lost since 1994.' });
+  g.quests.add({ id: ID, name: 'Nobody beats Ruth', xp: 200, x: px, z: pz, look: [BOOTH.x, BOOTH.z], what: 'There is a hen at the zoo farm who plays tic-tac-toe. She has not lost since 1994.', done: 'Ruth had not lost since 1994. Nobody at the farm brings it up.' });
   g.games.add({ id: ID, name: 'Tic-tac-toe with Ruth', say: (v) => `${v} in a row without losing`, x: px, z: pz, look: [BOOTH.x, BOOTH.z], medals: MEDALS });
   g.news.add({ id: ID, ad: 'HEN seeks challenger. Bring patience.', head: (d) => (d.quests[ID] ? 'HEN LOSES. INQUIRY OPENED.' : 'HEN WINS.') });
   tee({ id: 'chicken', name: 'Chicken tee', color: 0xf2c53d, need: { quest: ID, text: 'Beat Ruth at tic-tac-toe' } }, (c, w, h) => {
