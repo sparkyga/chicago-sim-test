@@ -73,10 +73,10 @@ module.exports = [
     },
     frame(t) { if (!t) this.camera(0); this.play(t); },
     camera(t) { const y = sim.world.surface(-540, -3500).y, [x, h, z, a, b, c] = this.way([[0, -539.0, 2.0, -3482, -553, 3.6, -3497], [1.5, -538.6, 3.4, -3491, -553, 4.8, -3507], [3.35, -537.5, 15.5, -3499, -558, 7, -3526]], t); R.look([x, y + h, z], [a, y + b, c], 52); } },
-  // Over all the roofs toward downtown.
+  // Up from the edge of the roofs until all of them lie open, downtown behind.
   { ...kit, id: '104-roofs', fly: true, date: '2026-06-20T06:12:00-05:00', weather: { cloud: 0.18, visibility: 16000, wind: 6 },
-    async setup() { await R.go(480, 400); await this.dice(34); },
-    camera(t) { const [x, y, z, a, b, c] = this.way([[0, 400, 58, 300, 1420, 0, 1500], [1.7, 440, 84, 348, 1420, 10, 1500], [3.35, 486, 118, 402, 1420, 22, 1500]], t); R.look([x, y, z], [a, b, c], 48); } },
+    async setup() { await R.go(-1500, 1290); await this.dice(34); },
+    camera(t) { const [x, y, z, a, b, c] = this.way([[0, -1530, 19, 1262, -1280, 20, 1390], [0.9, -1514, 34, 1274, -1180, 14, 1430], [2, -1484, 72, 1296, -1000, 8, 1510], [3.35, -1440, 112, 1326, -760, 6, 1640]], t); R.look([x, y, z], [a, b, c], 50); } },
 
   // --------------------------------------------------------- first steps --
   // Down at the feet, up, and round from the lake to the beach house.
@@ -90,29 +90,20 @@ module.exports = [
   { ...kit, id: '203-run', date: '2026-06-20T07:30:00-05:00', weather: calm, settings: { life: 2 }, save: { camera: { foot: 'third', ride: 'third' } },
     line: [[2041.44, 1190.54], [2047.67, 1260.45], [2052.76, 1299.91], [2069.44, 1392.22]],
     head() { const P = sim.player, L = this.line, z = P.z + 5; let i = 1; while (i < L.length - 1 && L[i][1] < z) i++; const [ax, az] = L[i - 1], [bx, bz] = L[i], k = (z - az) / (bz - az); return this.to(ax + (bx - ax) * k, z); },
-    async setup() { await R.go(2042.3, 1200, Math.PI); await this.dice(36); await this.run(1.4, () => { R.keys('KeyW'); this.aim(this.head(), 0); }); },
-    frame(t) { if (!t) this.camera(0); if (t < 0.5) R.keys('KeyW'); else R.keys('KeyW', 'ShiftLeft'); this.aim(this.head(), 0); },
-    camera(t) { const P = sim.player, [back, side, h] = this.way([[0, 3.6, -3.0, 1.0], [1.2, 3.9, -2.8, 1.0], [2.35, 5.2, -2.4, 1.05]], t); R.look([P.x + side, P.y + h, P.z + back - 7.2], [P.x + 0.2, P.y + 1.25, P.z + 0.4], 40); } },
+    async setup() { await R.go(2042.3, 1200, Math.PI); await this.dice(36); await this.run(1.4, () => { R.keys('KeyW'); this.aim(this.head(), 0); });
+      this.cast([{ v: 2.8, line: [[2047.6, 1228], [2045.6, 1190]], folk: { skin: 0xc78a5f, hair: 0x2a2220, top: 0xf0c040, low: 0x2b2e33, accent: 0xf1efe8, wear: 1024 } }]); },
+    frame(t) { if (!t) this.camera(0); this.play(t); if (t < 0.5) R.keys('KeyW'); else R.keys('KeyW', 'ShiftLeft'); this.aim(this.head(), 0); },
+    camera(t) { const P = sim.player, [back, side, h] = this.way([[0, 3.6, -3.0, 1.55], [1.2, 3.9, -2.8, 1.5], [2.35, 5.2, -2.4, 1.45]], t); R.look([P.x + side, P.y + h, P.z + back - 7.2], [P.x + 0.2, P.y + 1.25, P.z + 0.4], 40); } },
   // Over the low wall onto the trail. The camera lies on the asphalt.
   { ...kit, id: '204-jump', date: '2026-06-20T07:30:00-05:00', weather: calm, settings: { life: 2 }, save: { camera: { foot: 'third', ride: 'third' } },
-    async setup() { await R.go(2028.4, 1216, -1.6); await this.dice(42); this.yaw = -1.7; await this.run(0.88, () => { R.keys('KeyW', 'ShiftLeft'); this.aim(this.yaw, 0); }); },
+    async setup() { await R.go(2028.4, 1216, -1.6); await this.dice(42); this.yaw = -1.7; await this.run(1.25, () => { R.keys('KeyW', 'ShiftLeft'); this.aim(this.yaw, 0); }); },
     frame(t) { if (!t) this.camera(0); R.keys('KeyW', 'ShiftLeft'); this.aim(this.yaw, 0); if (sim.player.x > 2040.1 && !this.j) { this.j = true; R.tap('Space'); } },
-    camera(t) { const P = sim.player, y = sim.world.surface(2045, 1217).y, k = R.ease((t - 0.45) / 0.5), tx = 2039 + (P.x - 0.4 - 2039) * k, tz = 1217.4 + (P.z - 1217.4) * k; R.look([2046.2 + 0.4 * t, y + 0.45 + 0.1 * t, 1214.2 - 0.3 * t], [tx, y + 1.5 - 0.25 * k, tz], 56); } },
-  // Up the lifeguard's chair, through the eyes: the horizon opens at the top. The game is up there at once, the camera takes the ladder.
-  { ...kit, id: '205-chair', date: '2026-06-20T07:05:00-05:00', weather: calm, settings: { life: 2 }, save: { camera: { foot: 'first', ride: 'third' } },
-    async setup() { await R.go(2153.9, 642.3, -1.2); await this.dice(37); await this.run(0.55, () => { R.keys('KeyW'); this.aim(this.to(2158, 641), 0.12); }); },
-    frame(t) {
-      if (t < 0.4) R.keys('KeyW'); else R.keys();
-      if (t < 0.4) this.aim(this.a = this.to(2158, 641), 0.12);
-      if (t >= 0.45 && !this.up) { this.up = true; R.tap('KeyE'); }
-      if (t > 0.45) { const [y, p] = R.at([[0.45, 0, 0.12], [1.35, 0.85, -0.03], [2.35, 0.35, 0.05]], t); this.aim(this.a + (-0.8 - this.a) * y, p); }
-    },
-    camera(t) {
-      const C = sim.stage.camera.position; this.alone = t < 1.4;
-      if (!sim.game.act) { this.eye = [C.x, C.y, C.z]; this.t0 = t; return; }
-      const u = Math.min(1, (t - this.t0) / 0.85), e = this.eye, top = C.y + 0.62, k = R.ease((u - 0.4) / 0.6); // over the back of the seat, not through it
-      C.set(e[0] + (C.x - e[0]) * k, u < 0.62 ? e[1] + (top - e[1]) * R.ease(u / 0.62) : top + (C.y - top) * R.ease((u - 0.62) / 0.38), e[2] + (C.z - e[2]) * k);
-    } },
+    camera(t) { const P = sim.player, y = sim.world.surface(2045, 1217).y, k = R.ease((t - 0.3) / 0.55), tx = 2039 + (P.x - 0.4 - 2039) * k, tz = 1217.4 + (P.z - 1217.4) * k; R.look([2046.2 + 0.4 * t, y + 0.45 + 0.1 * t, 1214.2 - 0.3 * t], [tx, y + 1.5 - 0.25 * k, tz], 56); } },
+  // Up on the lifeguard's chair: along the ladder, past the red back rest and round, until lake and city lie behind.
+  { ...kit, id: '205-chair', date: '2026-06-20T07:05:00-05:00', weather: calm, settings: { life: 2 }, save: { camera: { foot: 'third', ride: 'third' } },
+    async setup() { await R.go(2156.6, 641.9, -0.95); await this.dice(37); await this.run(0.3); },
+    frame(t) { if (!t) this.camera(0); if (t >= 0.2 && !this.up) { this.up = true; R.tap('KeyE'); } },
+    camera(t) { this.alone = t < 0.24; const y = sim.world.surface(2158, 641).y, [x, h, z, a, b, c] = this.way([[0, 2155.2, 0.45, 642.5, 2157.9, 2.3, 641.0], [0.55, 2154.4, 1.6, 641.0, 2157.9, 2.35, 641.0], [1.2, 2155.0, 2.8, 638.2, 2158.3, 2.4, 641.6], [2.35, 2156.5, 2.95, 636.7, 2158.9, 2.55, 641.6]], t); R.look([x, y + h, z], [a, y + b, c], 50); } },
   // Off the corner of the pier, the sun behind. From the water.
   { ...kit, id: '206-dive', date: '2026-06-20T07:15:00-05:00', weather: calm, save: { camera: { foot: 'third', ride: 'third' } },
     async setup() { await R.go(1979, 360); await this.dice(38); this.yaw = -0.12; this.stand(1978.6, 361.2, this.yaw); await this.run(0.45, () => { R.keys('KeyW', 'ShiftLeft'); this.aim(this.yaw, 0); }); },
@@ -135,7 +126,7 @@ module.exports = [
   { ...kit, id: '209-bench', date: '2026-06-20T07:50:00-05:00', weather: calm, settings: { life: 2 }, save: { camera: { foot: 'third', ride: 'third' } },
     async setup() { await R.go(1483.4, 275.6, -2.48); await this.dice(41); await this.run(0.5); },
     frame(t) { if (!t) this.camera(0); if (t >= 0.03 && !this.e) { this.e = true; R.tap('KeyE'); } },
-    camera(t) { const y = sim.world.floor(1481, 273, 8).y, [x, h, z, a, b, c] = this.way([[0, 1480.7, 1.75, 274.3, 1494.7, 2.1, 291.4], [1.85, 1479.9, 1.95, 273.5, 1494.7, 1.9, 291.4]], t); R.look([x, y + h, z], [a, y + b, c], 48); } },
+    camera(t) { const y = sim.world.floor(1481, 273, 8).y, [x, h, z, a, b, c] = this.way([[0, 1479.8, 1.2, 274.0, 1492, 1.35, 289], [1.85, 1479.2, 1.35, 273.5, 1492, 1.3, 289.4]], t); R.look([x, y + h, z], [a, y + b, c], 50); } },
   // ------------------------------------------- one corner through the year --
   corner('901-summer', 0, '2026-06-20T08:00:00-05:00', { temp: 71, feels: 71, wind: 6 }),
   corner('902-rain', 1, '2026-06-20T17:00:00-05:00', { kind: 'rain', text: 'Rain', cloud: 1, rain: 0.9, visibility: 6000, wind: 11, temp: 63, feels: 62 }),
@@ -147,19 +138,21 @@ module.exports = [
   corner('906-now', 5, '2026-01-20T19:00:00-06:00', { kind: 'snow', text: 'Snow', cloud: 1, snow: 0.6, depth: 4, visibility: 6000, wind: 6, temp: 21, feels: 13 }, {
     hud: true, settings: { life: 2, minimap: true },
     ready() { this.tidy(); this.style('.hud .corner:not(.tr), .hud .topkeys { visibility: hidden !important; } .tr { transform-origin: 100% 0; }'); },
-    each(t) { const k = R.ease(t / 0.9), q = 0.03 * t; document.querySelector('.hud .tr').style.transform = `translate(${-330 * k}px, ${196 * k}px) scale(${1 + 1.3 * k + q})`; },
+    each(t) { const k = R.ease(t / 0.9), q = 0.03 * t; document.querySelector('.hud .tr').style.transform = `translate(${-300 * k}px, ${52 * k}px) scale(${1 + 1.5 * k + q})`; },
   }),
 
   // --------------------------------------------------------------- night --
-  // The L over Webster Avenue.
+  // The L over Webster Avenue, from the street, close to it. Somebody is on the way home.
   { ...kit, id: '1101-train', alone: true, date: '2026-06-20T22:30:00-05:00', weather: { cloud: 0.2, ...calm }, settings: { life: 2 },
     async setup() {
-      await R.go(-196, -188); await this.dice(51); sim.advance(5, 1 / 15);
-      // One that does not stop here. Its head is at the edge of the picture when the shot begins.
-      const T = sim.game.trains, l = T.lines[this.line ?? 3], n = l.nearest(-226, -194), v = l.pos(200) < l.pos(201) ? 1 : -1; let t = 0; while (t < 4000 && (l.pos(t) - n.s) * v < -30) t += 0.05;
+      await R.go(-206, -188); await this.dice(51); sim.advance(5, 1 / 15);
+      // One that does not stop here. It is in the picture from the first moment to the last.
+      const T = sim.game.trains, l = T.lines[3], n = l.nearest(-226, -194), v = l.pos(200) < l.pos(201) ? 1 : -1; let t = 0; while (t < 4000 && (l.pos(t) - n.s) * v < -16) t += 0.05;
       T.fleet.clock = l.phase + 200 * T.HEADWAY + t - 2; sim.advance(2, 1 / 30);
+      this.cast([{ v: 1.35, line: [[-213, -189.2], [-245, -189.6]], folk: { skin: 0xe3ad88, hair: 0x7a5232, top: 0xd8a03a, low: 0x3a4250, accent: 0x8d3a32, wear: 4 } }, { v: 1.2, phase: 0.7, line: [[-216, -201], [-190, -200.4]], folk: { skin: 0x9a6038, hair: 0x2a2220, top: 0xcfe0ea, low: 0x3a3d42, accent: 0xd9d2c0, wear: 0 } }]);
     },
-    camera(t) { const y = sim.world.surface(-190, -192).y, [x, h, z, a, b, c] = this.way([[0, -190, 1.4, -198.4, -226, 3.9, -194], [1.3, -192, 1.7, -198.0, -226, 5.6, -194], [2.85, -195, 2.2, -197.6, -226, 7.2, -194]], t); R.look([x, y + h, z], [a, y + b, c], 42); } },
+    frame(t) { if (!t) this.camera(0); this.play(t); },
+    camera(t) { const y = sim.world.surface(-206, -190).y, [x, h, z, a, b, c] = this.way([[0, -200.5, 1.5, -195.6, -226, 4.7, -196.6], [1.3, -202, 1.8, -195.5, -226, 5.5, -196.8], [2.85, -204, 2.3, -195.3, -226, 6.2, -197]], t); R.look([x, y + h, z], [a, y + b, c], 36); } },
   // The city at night, over the water.
   { ...kit, id: '1102-title', alone: true, date: '2026-06-20T22:40:00-05:00', weather: { cloud: 0.15, ...calm },
     async setup() { await R.go(2330, 1500); await this.dice(52); },
