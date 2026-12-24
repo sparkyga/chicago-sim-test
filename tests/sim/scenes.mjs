@@ -50,7 +50,7 @@ async function hired(s) { s.store.data.film = ''; await take(s, 'Talk to Cleo', 
 const onField = (id, s) => ahead(diamond(FIELDS.find((p) => p.id === id), s.world), -1.3, 1.4);
 const OPEN = [1246, -1500, 3.2], keys = (s, list, on = true) => { for (const k of list) s.input.set(k, on); };
 /** Sit down on one of the nine benches and stay for so many seconds. */
-async function onPlate(s, id, t) { const n = NOOKS.find((q) => q.id === id); await take(s, 'Sit down', n.x - Math.sin(n.yaw) * 0.95, n.z - Math.cos(n.yaw) * 0.95, { r: 1 }); s.run(8, () => !!plays.now, 1 / 30); s.run(t + 6, () => !plays.now || plays.now.t >= t, 1 / 30); if (!plays.now) throw new Error(`nothing comes by at ${id}`); return { length: 4 }; }
+async function onPlate(s, id, t) { const n = NOOKS.find((q) => q.id === id); await fresh(s, n.x - Math.sin(n.yaw) * 0.95, n.z - Math.cos(n.yaw) * 0.95, n.yaw); /* a bench looks round twice a second */ s.run(4, () => s.game.prompts.current?.label === 'Sit down'); if (s.game.prompts.current?.label !== 'Sit down') throw new Error(`no seat at ${id}`); s.tap('KeyE'); s.run(8, () => !!plays.now, 1 / 30); s.run(t + 6, () => !plays.now || plays.now.t >= t, 1 / 30); if (!plays.now) throw new Error(`nothing comes by at ${id}`); return { length: 4 }; }
 /** Third person, everything let go, nothing going on. */
 export async function fresh(s, x, z, yaw = 0, y) {
   s.input.clear?.();

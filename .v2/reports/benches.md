@@ -42,12 +42,12 @@ Branch `claude/v2-benches`. Nine benches of the city have a brass plate. One sit
 
 ## How it was tested
 
-On the merged state `4cc4cce7` (common branch at `6ad540fb`): types clean; headless `plates` 20 of 20, `meet-shows` with all scenes in five parts, 5 of 5 each; browser `plates` 7 of 7, `animals` 12, `sidewalk` 14, `phone` 49, all passed.
+On the last state, `d3189849` (common branch at `bb6c5ee8`): types clean, headless `plates` 20 of 20, `meet-shows` with the nine benches 5 of 5, browser `plates` 7 of 7. One merge earlier, at `4cc4cce7` (common branch at `6ad540fb`): types clean; headless `plates` 20 of 20, `meet-shows` with all scenes in five parts, 5 of 5 each; browser `plates` 7 of 7, `animals` 12, `sidewalk` 14, `phone` 49, all passed.
 
 - `tests/sim/plates.sim.mjs` (new): every show to its end, nobody appears or vanishes in view (people within 80 m; animals and things are not checked, they start out of the picture by their distances), nothing left behind, left in the middle on foot and by the map, a snowy night, a storm, the basket, the quest, the plate of one's own and that there is only one. `SIM_FULL=1` leaves every show at every second in both ways: passed before the last merge, but for one check that expected the basket not to count at 21 s, when it had already knocked. The check was corrected and repeated for the basket only.
 - `tests/browser/plates.cjs` (new): shaders, plate, interface, rubbings, one's own plate.
 - The full headless set ran once, 123 suites, at `768f9349`, one merge earlier. Red were `benches`, `free`, `green` and `visit` (the same on the common branch without my changes; in `free` one more, a moped at (-1962, -2566), which comes by chance) and `traffic`, which passed 9 of 9 three times when repeated, once on the common branch and twice here.
-- One run of the whole `meet-shows` list failed in its first check, and I had cut off the line that says which scene. In parts, after the next merge, all passed.
+- Two runs of `meet-shows` failed in their first check now and then: the scene looked for the seat while hopping on every 0.05 s, and a bench looks round only twice a second. The scene stands still now. 40 visits of 40 to the bus bench offer the seat within a second.
 - Browser `trains` 6 of 7 (gap at the doors), the same on the common branch. `street` 19 of 20: 14 draw calls for traffic and people, 12 allowed; measured alone at the same three places the common branch has up to 17.
 - A frame of the whole game in Node takes at most 2.1 ms on average in any show. At most 20,000 triangles each without the flock, which has 88,000 on a desktop and 24,000 on a phone.
 - Looked at from the seat as contact sheets by day, and by night or in snow (geese, race, bus, train, river, basket, Martha), on phones (geese, race, river, leash, Martha upright; the hat sideways), the flock also from the air.
