@@ -68,25 +68,25 @@ bell.visible = g.claims.calls('beach', 'fourteen');
 - Take it **in the same moment the act begins**: then it is given back when that act ends, whatever ends it. Taken without an act it stays until `give` or until the player is 300 m away; a module that asks every frame simply calls `take` every frame. Another name than the six works too and lies where the player stands.
 - Batting practice takes `wrigley` as `batting`, the film takes `musicbox` as `film`. The lawn chair of "Dibs" takes `newport` as `dibs` while it is carried. All three offer nothing while somebody else has the place; the chair itself stays where it is.
 - `calls`: `who` is the id of the quest. It counts as answered once the quest has reached a step or is done. The 90 seconds run in every session, old saves included. Ids that are not in the game keep nobody waiting. The order is one line in `claims.ts`.
-- `g.act` is a pair of get and set now, which is how claims hear of it. Nothing changes for whoever uses it.
+- `g.act` is a pair of get and set now, which is how claims hear of it. Nothing changes for whoever uses it, but one thing: an act that is set while another one runs ends that one first (its `cancel` runs). `g.leaveAct()` is public.
 
 ## 6. `g.news` and `later`, both in `src/game/news.ts`
 
 ```ts
 g.news.add({ id, ad, head, when? }); g.news.list       // when(save) leaves it out; the same id again replaces it
-later(g, who, line, { night?: true, snow?: true }): Promise<boolean>
-dark(g), snowy(g)                                      // + is it so already?
+later(g, who, line, { night?: true, snow?: true, clear?: true /* + */, say?: 'Make it evening' /* + the button */ }): Promise<boolean>
+dark(g), snowy(g), clear(g)                            // + is it so already?
 
 if (!(await later(g, 'Walt', 'It opens when it is dark.', { night: true }))) return;   // night has fallen when this comes back
 ```
 
-It asks only if it is not so already. "Make it night" / "I will come back"; for snow "Let it snow". N goes back, also from the snow. After the `await` check `g.act` again: the player may have done something else.
+It asks only if it is not so already. "Make it night", "Make it a clear night", "Let it snow" / "I will come back". N goes back, also with the weather. After the `await` check `g.act` again: the player may have done something else.
 
 ## Also changed
 
 - `Act.music`, the field of the branch "music", in the same words. `show` sets it to `none`.
 - Starting over from the menu ends the running act first (`cancel` runs), as the comment on `Act.cancel` always said.
-- `sit` no longer puts the player back on their feet beside the seat when something in it has teleported them.
+- `sit`: however it ends, the player stands where they stood before, never on the seat. Something in it may teleport them.
 - The Music Box leans in with `lean`; on a phone held upright the view no longer jumps when one sits down.
 
-Suites: `tests/sim/kit.sim.mjs` (62 checks), `tests/browser/murmur.cjs` (7).
+Suites: `tests/sim/kit.sim.mjs` (65 checks), `tests/browser/murmur.cjs` (7).

@@ -1,7 +1,7 @@
 # Builder "kit": small parts that all new shows and games share
 
 First of all. The other `w3-*` builders write against the names below while you are still at work, so build exactly these names; add, never rename. Read `.v2/README.md`, `docs/building.md`, `src/landmarks/shows/kit.ts`,
-`src/game/{quests,emotes,looks,progress,game}.ts`, `src/ui/{wheel,touch,pad}.ts`, `src/anim/body.ts`. No shaders here: weather, lamps and time are in `.v2/briefs/w3-switches.md`. Hand in after part 1 to 6 (about two hours), then again at the end.
+`src/game/{quests,emotes,looks,progress,game}.ts`, `src/ui/{wheel,touch,pad}.ts`, `src/anim/body.ts`. No shaders here: weather, lamps and time are in `.v2/briefs/w3-switches.md`. Hand in parts 1 to 6 as soon as they work, because others wait for them, then again at the end.
 
 ## 1. Shows: `src/landmarks/shows/cues.ts`
 
@@ -51,6 +51,16 @@ The wheel draws ten and knows only XP and the treasure hunt. Make it take any nu
 ## 9. Sit on every bench
 
 The map has 281 benches (`P.BENCH` in `props.ts`) and none can be sat on. `src/landmarks/benches.ts`: the nearest one within 1.3 m offers "Sit down", unless something is in the way; three places on each, feet on the ground, look around freely, any step or E stands up. Turn the ones at ponds, harbor and lake to the water. `sitting(g): { x, z, yaw, seconds } | null` for others. One loop over the benches near the player, twice a second.
+
+## House rules for all `w3-*` jobs
+
+- Two lines at a time, then something to see. Shows that need no words are the better ones.
+- People belong to their show: few, quiet until one starts, no speech mark. Hints are in the journal and in the paper, nowhere else: no posters, nobody who sends one around.
+- What needs the dark says so and offers it (`later`); secrets just wait.
+- E leaves at any second; so do a teleport, the menu and another act. Nothing stays behind, nobody is left standing in a wall.
+- Games: the first round begins within five seconds, the next within one. A press counts by its own time stamp. Steps of 1/120 s, so that no record depends on the computer. The result is the card (`src/ui/card.ts`), and a record leaves a mark in the city.
+- No names of real shops or of living people, no numbers of homes, at most three flashes a second, no blood, no graves for fun.
+- A name for a person is taken once: `.v2/reports/program.md` has the list.
 
 ## 10. In print
 

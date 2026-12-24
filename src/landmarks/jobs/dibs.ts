@@ -3,6 +3,7 @@ import { audio } from '../../core/audio';
 import { DISPLAY, M, paint, panel, solid } from '../../game/art';
 import { Builder } from '../../game/builder';
 import { free } from '../../game/sites';
+import type { Load } from '../../game/avatar';
 import type { Game } from '../../game/game';
 import { Shape } from '../../world/build/shape';
 import type { Post } from '../../world/collision';
@@ -12,6 +13,9 @@ import { runs, wrap, type Status } from './run';
 /** The space on Newport Avenue, 8 m between two parked cars, and where the wind left the chair. */
 export const SPOT = { x: -1040.85, z: -2708.48, a: 0.02 }, BLOWN = { x: -979.6, z: -2699.3 };
 const ID = 'dibs', NAME = 'Dibs', FT = 3.28084;
+
+/** Hands on the armrests while it is carried. */
+const LOAD: Load = { hands: [[0.42, 1.02, 0.27], [0.42, 1.02, -0.27]], bar: [[1, -0.05, 0], [1, -0.05, 0]] };
 
 /** Folding lawn chair: aluminium tube and plastic webbing. Faces +x, feet at y = 0. */
 function chair() {
@@ -52,7 +56,7 @@ export function dibs(g: Game) {
     if (body) W.collision.add({ prisms: [], segs: [], posts: [body] });
   };
   const show = () => { if (!o) { o = chair(); o.rotation.order = 'YXZ'; g.stage.scene.add(o); } };
-  const hide = () => { if (o) { g.stage.scene.remove(o); free(o); o = null; } solidAt(false); };
+  const hide = () => { if (o) { o.removeFromParent(); free(o); o = null; } solidAt(false); };
   const drop = () => { if (state !== 'held') return; g.avatar.carrying = null; g.claims.give('newport', ID); };
   /** Free to use the chair: on foot, and nothing else is going on in the street. */
   const able = () => g.garage.walking && !g.act && g.claims.free('newport', ID);
@@ -130,6 +134,7 @@ export function dibs(g: Game) {
     if (state === 'blown') { at.set(BLOWN.x, W.surface(BLOWN.x, BLOWN.z).y, BLOWN.z); turn.a = 0.7; turn.tip = 1; }
     if (state === 'home' && at.x !== SPOT.x - 0.1) { at.set(SPOT.x - 0.1, W.surface(SPOT.x - 0.1, SPOT.z).y, SPOT.z); turn.a = -Math.PI / 2 + 0.12; turn.tip = 0; }
     if (!body && state !== 'held' && at.lengthSq()) solidAt(true);
+    if (c.parent !== (state === 'held' ? g.avatar.root : g.stage.scene)) (state === 'held' ? g.avatar.root : g.stage.scene).add(c);
     if (state !== 'held') {
       sway += dt;
       const gust = state === 'blown' ? Math.max(0, Math.sin(sway * 1.1) - 0.55) * 0.09 * Math.sin(sway * 20) : 0;
@@ -151,7 +156,7 @@ export function dibs(g: Game) {
       if (!g.claims.take('newport', ID)) return;
       state = 'held'; bob = 0;
       solidAt(false);
-      g.avatar.carrying = [[0.36, 1.0, 0.27], [0.36, 1.0, -0.27]];
+      g.avatar.carrying = LOAD;
       audio.play('step-metal');
       if (R.current?.id !== ID) search();
       g.hud.say(spotLive ? 'It belongs in the empty space up the street, by the note.' : 'It belongs in an empty parking space up the street.', 5);
@@ -171,11 +176,10 @@ export function dibs(g: Game) {
     audio.play('step-metal', 0.8);
   }
 
-  /** In front of the body from outside, low in the picture from inside. */
+  /** By both armrests, its back away from the body. */
   function carry(dt: number, c: THREE.Group) {
     const P = g.player, v = Math.hypot(P.vx, P.vz);
     bob += dt * (3 + v * 1.5);
-    const s = Math.sin(P.yaw), k = Math.cos(P.yaw), up = Math.sin(bob) * 0.012 * Math.min(1, v / 2);
-    if (g.first) { c.position.set(P.x - s * 0.8, P.eyeY - 1.46 + up, P.z - k * 0.8); c.rotation.set(0, P.yaw - Math.PI / 2, 0.06); } else { const A = g.avatar.root, a = A.rotation.y; c.position.set(A.position.x + Math.cos(a) * 0.34, A.position.y + 0.385 + up, A.position.z - Math.sin(a) * 0.34); c.rotation.set(0, a, 0.1); }
+    c.position.set(0.48, 0.4 + Math.sin(bob) * 0.008 * Math.min(1, v / 2), 0); c.rotation.set(0, Math.PI, 0.06);
   }
 }
