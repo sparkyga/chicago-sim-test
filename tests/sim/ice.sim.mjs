@@ -36,7 +36,7 @@ for (const [q, x, z, want] of [[harbor, 1306, -1074, OVER], [pond, 1060, -930, 0
     if (!G.riding) { bad.push(`no ${id}`); continue; }
     const v = G.current; v.place(v.x, v.y, v.z, Math.atan2(v.x - 1330, v.z + 1087)); P.yaw = v.yaw;
     s.hold(['KeyW', 'ShiftLeft'], 6, () => { if (inRing(harbor.ring, v.x, v.z)) bad.push(`${id} is on the ice`); }); hits++;
-    const x0 = v.x, z0 = v.z; s.hold('KeyS', 4); if (Math.hypot(v.x - x0, v.z - z0) < 2) bad.push(`${id} does not get away from it (${Math.hypot(v.x - x0, v.z - z0).toFixed(1)} m)`);
+    s.hold('KeyS', 2); const x0 = v.x, z0 = v.z; s.hold('KeyS', 3); if (Math.hypot(v.x - x0, v.z - z0) < 2) bad.push(`${id} does not get away from it (${Math.hypot(v.x - x0, v.z - z0).toFixed(1)} m)`); // two seconds to stop sliding along the edge
     G.forget();
   }
   t.ok(hits === 4 && !bad.length, `boats at full speed stop at its edge and get away again${bad.length ? `, but ${[...new Set(bad)].join('; ')}` : ''}`);
