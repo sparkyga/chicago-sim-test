@@ -77,7 +77,7 @@ export function places(g: Game) {
 /** Brick heads on the roofs where the ladders out of the light wells arrive. Those ladders were measured for the taller roofs of the survey; these stand as high as they
  *  need, or a ladder finds no wall and nobody gets out. Foot of the wall (x, z), the way up over it as a yaw, roof, top, width and depth. */
 const HEADS: [number, number, number, number, number, number, number][] = [
-  [1801.34, 1280.71, 1.4545, 20.41, 24.4, 1.7, 1.7], [1856.89, 1618.77, -1.6485, 14.34, 15.4, 1.4, 1.3], [2068.74, 2005.37, 0.0168, 17.01, 18.4, 1.5, 0.7],
+  [1801.34, 1280.71, 1.4545, 20.41, 24.4, 1.7, 1.7], [1856.89, 1618.77, -1.6485, 14.34, 15.4, 1.4, 1.3], [2068.74, 2005.37, 0.0168, 17.01, 18.4, 1.5, 0.7], [1921.47, 2079.81, 1.7624, 26.64, 28.9, 1.5, 1.5],
 ];
 export const heads = HEADS.map(([x, z, yaw, roof, top, w, d]) => (k: Kit) => {
   {
