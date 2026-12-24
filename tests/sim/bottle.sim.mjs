@@ -101,6 +101,12 @@ const answer = async (i, hold = 0.7) => { s.tap('KeyE'); s.run(3.4); let turned 
   t.ok(young === null && from.slice(0, 2).every((h) => h === 0.7) && from.slice(2).every((h) => h !== null && h < 0.03), `it glints, seen from the path half a metre over the sand that hides it (${from.map((h) => h?.toFixed(2) ?? 'not at all').join(', ')})`);
 }
 
+// The bottle is in the hand when the frame is drawn, and not only when the act has put it there: in first person the game may move the figure afterwards.
+{
+  const far = {}; for (const foot of ['first', 'third']) { store.data.camera.foot = foot; await goTo(); s.tap('KeyE'); s.run(1.3); let most = 0; const V = new THREE.Vector3(); s.run(1.1, () => { const h = g.avatar.hand(0); g.avatar.root.updateMatrixWorld(true); h.updateWorldMatrix(true, false); V.set(0.012, -0.072, -0.036).applyMatrix4(h.matrixWorld); most = Math.max(most, V.distanceTo(spot())); }); far[foot] = most; s.tap('KeyE'); s.run(0.6); }
+  store.data.camera.foot = 'first'; t.ok(far.first < 0.004 && far.third < 0.004, `the bottle stays in the hand, ${(far.first * 1000).toFixed(1)} and ${(far.third * 1000).toFixed(1)} mm off at most`);
+}
+
 // Leaving, at every moment and in every way: the bottle is back in the sand with its letter, nothing stays behind.
 {
   await goTo(); const count = things(), body = document.body.classList, clean = () => !g.act && !body.contains('reading') && !body.contains('posting') && !body.contains('hushed') && Math.abs(stage.zoom) < 0.01 && things() === count && flask().visible;

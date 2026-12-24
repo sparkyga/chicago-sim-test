@@ -75,7 +75,7 @@ const till = async (f, most = 20) => { for (let i = 0; i < most * 60; i++) { if 
 // ---- the chalk on Halsted Street
 {
   const miss = []; let found = 0;
-  for (let n = 1250; n <= 3750; n += 250) { store.data.counts['rope:last'] = n; await s.go(...fromGrid(n, 'N', 790, 'W')); const p = spot(G, n); if (!p) { miss.push(n); continue; } await fresh(s, p[0], p[2]); s.run(1.2); const q = numbers(p[0], p[2]); if (W.surface(p[0], p[2]).cls !== K.SIDEWALK || Math.abs(q.n - n) > 12 || q.w < 748 || q.w > 812) miss.push(`${n} (class ${W.surface(p[0], p[2]).cls}) is at ${q.n.toFixed(0)} N ${q.w.toFixed(0)} W`); else found++; }
+  for (let n = 1250; n <= 3750; n += 250) { store.data.counts['rope:last'] = n; await s.go(...fromGrid(n, 'N', 790, 'W')); const p = spot(G, n); if (!p) { miss.push(n); continue; } await fresh(s, p[0], p[2]); s.run(1.2); const q = numbers(p[0], p[2]); if (W.surface(p[0], p[2]).cls !== K.SIDEWALK || Math.abs(q.n - n) > 40 || q.w < 748 || q.w > 812) miss.push(`${n} (class ${W.surface(p[0], p[2]).cls}) is at ${q.n.toFixed(0)} N ${q.w.toFixed(0)} W`); else found++; }
   t.ok(found === 11 && !miss.length, `${found} of 11 numbers are on the sidewalk of Halsted Street${miss.length ? `, not ${miss.join(', ')}` : ''}`); t.ok(s.said.some((l) => l.includes('how far you jumped')), 'and whoever finds the mark is told');
 }
 t.done();

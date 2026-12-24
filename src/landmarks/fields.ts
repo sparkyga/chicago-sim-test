@@ -18,6 +18,7 @@ export function fields(g: Game) {
   const parks = FIELDS.filter((p) => p.games.includes('sixteen')), look = (p: (typeof FIELDS)[number]): [number, number] => ahead(diamond(p, W), 11.6, 0), stand = (p: (typeof FIELDS)[number]) => { const [x, z] = ahead(diamond(p, W), -1.3, 1.4); return { x, z, look: look(p) }; };
   g.games.add({ id: 'sixteen', name: '16-inch softball', say: (n) => `${n} ${n === 1 ? 'run' : 'runs'}`, medals: [3, 6, 11], ...stand(parks[0]), spots: parks.map((p) => ({ name: p.name, ...stand(p) })) });
   g.quests.add({ id: 'shorthanded', name: 'Short-handed', what: 'Bat an inning of 16-inch softball in three parks. They are always short.', xp: 300, ...stand(parks[0]), count: () => `${Math.min(3, parks.filter((p) => g.store.data.counts[`sixteen:${p.id}`]).length)} of 3` });
+  g.news.add({ id: 'shorthanded', ad: 'Softball in four parks, sixteen inches, no gloves. Batter wanted. Ghosts are provided.', head: 'SOMEBODY SHOWED UP: SHORT-HANDED TEAMS PLAY ON' });
 
   // Practice and derby have one record each, wherever they are played.
   for (const id of ['homer', 'derby'] as const) { const q = g.games.list.find((k) => k.id === id); if (q?.x !== undefined) q.spots = [{ name: 'Wrigley Field', x: q.x, z: q.z!, look: q.look }, ...FIELDS.filter((p) => p.games.includes(id === 'homer' ? 'practice' : 'derby')).map((p) => ({ name: p.name, ...stand(p) }))]; }

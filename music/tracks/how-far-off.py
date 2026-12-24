@@ -5,7 +5,7 @@ the tune falls instead of climbing. When the storm has gone the drops find a pat
 for the first time. The last flash gets no answer."""
 from studio import *
 
-t = Track("How Far Off", bpm=60, key="F minor", meter=5, seed=5, sky="storm", line="Count from the flash. Five is a mile")
+t = Track("How Far Off", bpm=60, key="F minor", meter=5, seed=5, sky="storm", rare=2, line="Count from the flash. Five is a mile")
 
 t.section("four miles", 0)
 t.chords("| Fm9 | . | . | . | Eb6 | . | . . . . Dbmaj9 | . | . | . . Cm11 . . | . | Bbm9 | . . . . Abm9 | . | . Gbmaj9#11 . . . | . . Fm7b5 . . | . Ebm9 . . Ddim7 | . |")

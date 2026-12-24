@@ -142,7 +142,7 @@ export class Rope {
     g.garage.makeRoom((x, z) => max(0, hypot(x - PAD.x, z - PAD.z) - 5.5));
     const [u, , v] = this.place.B.local(P.x, P.y, P.z); this.from = [u, v]; this.at = [u, v]; this.yaw = P.yaw; this.cam.set = false; this.cam.k = 0; this.tries = 0; this.to('out');
     this.button.clear(); card(g).close();
-    const act: Act = { title: 'How far north can you jump?', game: 'rope', music: 'none', keys: [], why: 'Not while two ropes are turning', update: (dt) => this.run(dt), pose: (dt) => this.pose(dt), view: (dt, cam) => this.view(dt, cam), cancel: () => this.stop() };
+    const act: Act = { title: 'How far north?', game: 'rope', music: 'none', keys: [], why: 'Not while two ropes are turning', update: (dt) => this.run(dt), pose: (dt) => this.pose(dt), view: (dt, cam) => this.view(dt, cam), cancel: () => this.stop() };
     this.act = act; g.act = act;
     if (!g.games.rounds('rope')) this.say(0, g.hud.how('Go when the pink one slaps. Then once for every slap.', 'Go when the pink one slaps. Then tap for every slap.'));
   }
@@ -165,13 +165,13 @@ export class Rope {
       // Out of the ropes, and round to where one waits.
       const k = min(1, this.s / max(0.35, hypot(this.from[0] - WAIT[0], this.from[1] - WAIT[1]) / 2.1)), q = k * k * (3 - 2 * k); this.at = [this.from[0] + (WAIT[0] - this.from[0]) * q, this.from[1] + (WAIT[1] - this.from[1]) * q];
       this.yaw = turnTo(this.yaw, k < 0.7 && this.from[1] < 1 ? -PI / 2 : PI / 2 - 0.25, dt * 7); this.fall = max(0, this.fall - dt * 2.2);
-      if (k >= 1 && this.fall <= 0) { this.caught = null; const was = this.amp; this.amp = min(1, this.amp + dt * 1.8); if (was < 0.05) { this.first = floor(this.p); this.zero = this.T; this.planned = this.first; } if (this.amp >= 1) { this.to('wait'); this.told = 2 * Math.ceil((this.turn() + 1) / 2); this.said = -1; } }
+      if (k >= 1 && this.fall <= 0) { this.caught = null; const was = this.amp; this.amp = min(1, this.amp + dt * 1.8); if (was < 0.05) { this.first = floor(this.p); this.zero = this.T; this.planned = this.first; } if (this.amp >= 1) { this.to('wait'); this.told = 2 * Math.ceil((this.turn() + (this.g.games.rounds('rope') ? 1 : 5)) / 2); this.said = -1; } }
       act.note = '';
     } else if (s === 'wait') {
       this.yaw = turnTo(this.yaw, PI / 2 - 0.25, dt * 7); act.note = 'Go when the pink rope slaps'; place.sign('Division St', '1200 N');
       if (hit !== null) {
         const q = this.first + (hit - this.judge.late - this.zero) / BEAT, k = 2 * round(q / 2), off = (q - k) * BEAT; this.wrong = abs(off) > 0.19;
-        this.zero += (k + 2 - this.first) * BEAT; this.first = k + 2; this.from = [this.at[0], this.at[1]]; this.to('in');
+        this.zero += (k + 2 - this.first) * BEAT; this.first = k + 2; this.from = [this.at[0], this.at[1]]; g.hud.unsay(); this.to('in');
       }
     } else if (s === 'in') this.enter(dt);
     else if (s === 'jump') this.north(dt, hit);
@@ -225,7 +225,7 @@ export class Rope {
     if (soon && !n.extra && ASLANT[n.at + 50]) { audio.tone(this.pair.hz * 1.5, 0.05, 0.12, 'triangle', 0, 0.01); audio.tone(this.pair.hz * 1.5, 0.05, 0.16, 'triangle', n.gap * 0.5, 0.01); }
   }
   /** A rope hangs around an ankle. */
-  private catch(rope: 0 | 1) { this.caught = { rope, x: this.at[0] + (this.skip ? 0.1 : -0.04), y: 0.085, z: this.at[1] + (this.skip ? 0 : -0.12) }; this.to('trip'); this.said = 0; audio.hiss(380, 0.8, 0.12, 0.12); audio.tone(130, 0.08, 0.16, 'triangle', 0.02, 0.005, 70); }
+  private catch(rope: 0 | 1) { this.g.hud.unsay(); this.caught = { rope, x: this.at[0] + (this.skip ? 0.1 : -0.04), y: 0.085, z: this.at[1] + (this.skip ? 0 : -0.12) }; this.to('trip'); this.said = 0; audio.hiss(380, 0.8, 0.12, 0.12); audio.tone(130, 0.08, 0.16, 'triangle', 0.02, 0.005, 70); }
 
   /** The round is over: the best address, the card, and a chalk mark far from here. */
   private count(show: boolean) {
@@ -264,7 +264,7 @@ export class Rope {
     F.k = min(1, F.k + dt / 1.1); const k = F.k * F.k * (3 - 2 * F.k), a = cam.aspect;
     // From the side, so that one sees the ropes come; on an upright phone more along them, so that all three fit.
     // The feet are above the lines of the rhyme, and the sign is still in the picture.
-    const up = a < 0.8, off = up ? 0.55 : 1.18, far = up ? 7.6 : 6.2, h = up ? 2.3 : 1.7, high = up ? 8.0 : 5.3, [x, y, z] = B.world(-cos(off) * far, h, sin(off) * far), [tx, ty, tz] = B.world(up ? 0.25 : 0.7, up ? 0.35 : 0.62, up ? -0.15 : -0.35);
+    const up = a < 0.8, off = up ? 0.55 : 1.18, far = up ? 7.6 : 6.2, h = up ? 2.3 : 1.7, high = up ? 8.0 : 5.3, [x, y, z] = B.world(-cos(off) * far, h, sin(off) * far), [tx, ty, tz] = B.world(up ? 0.25 : 0.95, up ? 0.35 : 0.62, up ? -0.15 : -0.35);
     EYE.set(x, y, z); AIM.set(tx, ty, tz); MAT.lookAt(EYE, AIM, UPWARD); TURN.setFromRotationMatrix(MAT);
     cam.position.copy(F.pos).lerp(EYE, k); cam.quaternion.copy(F.turn).slerp(TURN, k);
     const { stage: S, settings: { fov } } = g; S.zoom = 0; S.lens(); const lens = (2 * Math.atan(high / 2 / far) * 180) / PI; S.zoom = fov * ((cam.fov * (lens / cam.fov) ** k) / cam.fov - 1); S.lens();

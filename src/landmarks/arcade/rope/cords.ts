@@ -19,10 +19,8 @@ export class Cords {
   private rest = [0, 1].map(() => Array.from({ length: N + 1 }, () => new THREE.Vector3()));
 
   constructor() {
-    const S = new Shape(); S.cyl(0, 0, -0.5, 0.5, 1, 1, 6, 0xffffff);
-    this.bits = [0xf26a8d, 0xf4c63a].map((c) => {
-      const m = solid(S), I = new THREE.InstancedMesh(m.geometry, new THREE.MeshLambertMaterial({ color: c }), N); I.frustumCulled = false; I.castShadow = true; this.root.add(I); return I;
-    });
+    // The same material as everything built by hand, so that floodlights and lamps reach them.
+    this.bits = [0xf26a8d, 0xf4c63a].map((c) => { const S = new Shape(); S.cyl(0, 0, -0.5, 0.5, 1, 1, 6, c); const m = solid(S), I = new THREE.InstancedMesh(m.geometry, m.material, N); I.frustumCulled = false; I.castShadow = true; this.root.add(I); return I; });
     for (let i = 0; i < 4; i++) { const H = new Shape(); H.cyl(0, 0, -0.065, 0.065, 0.017, 0.015, 8, 0x3b3f46, M.FABRIC); const h = solid(H); this.knobs.push(h); this.root.add(h); }
   }
 
@@ -54,6 +52,6 @@ export class Cords {
       for (const e of [0, 1]) { const h = this.knobs[k * 2 + e], at = P[e ? N : 0], to = P[e ? N - 1 : 1]; D.subVectors(to, at).normalize(); h.position.copy(at); h.quaternion.setFromUnitVectors(Y, D); }
     }
   }
-  dispose() { this.root.removeFromParent(); for (const b of this.bits) { b.geometry.dispose(); (b.material as THREE.Material).dispose(); b.dispose(); } for (const k of this.knobs) (k as THREE.Mesh).geometry.dispose(); }
+  dispose() { this.root.removeFromParent(); for (const b of this.bits) { b.geometry.dispose(); b.dispose(); } for (const k of this.knobs) (k as THREE.Mesh).geometry.dispose(); }
 }
 const D = new THREE.Vector3(), T = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(), Q = new THREE.Quaternion(), X = new THREE.Matrix4();

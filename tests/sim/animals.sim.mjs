@@ -163,8 +163,8 @@ await go(-1430, 1816, NOON);
   }
   t.ok(up && down && long < 1.3 && sunk < 0, `a squirrel runs up a tree and comes down again, on legs of its own length (${(long * 100).toFixed(0)} % at the most)`);
   await go(1700, 600, DUSK);
-  const r = of('rabbit')[0]; let gone = 0;
-  if (r && beside(r.c, 9)) { walkTo(r, 5, () => r.bolt > 0); s.run(3); gone = Math.hypot(r.x - P.x, r.z - P.z); }
+  let gone = 0; // whether one is out just now is a matter of luck
+  for (let i = 0; i < 10 && !gone; i++) { if (i) fresh(); const r = of('rabbit')[0]; if (!r || !beside(r.c, 9)) continue; walkTo(r, 5, () => r.bolt > 0); s.run(3); gone = Math.hypot(r.x - P.x, r.z - P.z); }
   t.ok(gone > 7, `a rabbit runs ${gone.toFixed(0)} m away`);
 }
 
@@ -244,10 +244,10 @@ await go(-1430, 1816, NOON);
   for (const k of Object.keys(C)) if (k.startsWith('seen:')) delete C[k];
   await go(1575, 340, NOON);
   const b = of('goose').find((q) => !q.wet), c = middle(b);
-  for (const q of of('goose')) if (q !== b) F.bands.splice(F.bands.indexOf(q), 1); // only these
+  const alone = () => { for (const q of of('goose')) if (q !== b) F.bands.splice(F.bands.indexOf(q), 1); }; alone(); // only these: now and then another flock comes down where one happens to look
   beside(c, 12);
   P.yaw += Math.PI; for (const k of Object.keys(C)) if (k.startsWith('seen:')) delete C[k];
-  s.run(2); const behind = !!C['seen:goose'];
+  s.run(2, alone); const behind = !!C['seen:goose'];
   F.hush = 0; const xp = s.store.data.xp; s.face(c.x, c.z); s.run(2);
   const got = s.store.data.xp - xp, kinds = Object.keys(C).filter((k) => k.startsWith('seen:'));
   s.run(4); const again = s.store.data.xp - xp - got, more = Object.keys(C).filter((k) => k.startsWith('seen:')).length - kinds.length;
