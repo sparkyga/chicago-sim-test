@@ -8,6 +8,7 @@ import * as L from './exteriors/lakeview';
 import * as A from './exteriors/lincolnpark';
 import * as N from './exteriors/monuments';
 import * as O from './exteriors/northside';
+import * as F from './exteriors/facades';
 import * as T from './exteriors/oldtown';
 import * as P from './exteriors/parks';
 import * as S from './exteriors/statues';
@@ -43,15 +44,15 @@ export function exteriors(g: Game) {
   group(g, 'rat', -2229, -2590, 110, P.rat);
 
   // Lake View: theatres and taverns.
-  for (const w of [[-724.2, -3308, -735.8, -3326.6], [-507.3, -2946.7, -519.2, -2965.9], [-1157.6, -3366, -1157.3, -3354], [-330, -2176, -329.4, -2160], [73.4, -2110.3, 73.9, -2087.4], [-1118, -2186.2, -1132.2, -2185.9], [-1153.6, -1714.4, -1153.8, -1724.1], [-340, -3215, -351.9, -3214.9], [-351.9, -3214.9, -351.8, -3206.4]]) clearWall(g, w[0], w[1], w[2], w[3]);
+  for (const w of [[-724.2, -3308, -735.8, -3326.6], [-507.3, -2946.7, -519.2, -2965.9], [-1157.6, -3366, -1157.3, -3354], [-330.1, -2181.2, -329.2, -2154.6], [73.4, -2110.3, 73.9, -2087.4], [111.2, -2111.2, 73.4, -2110.3], [-1095.6, -2186.6, -1132.2, -2185.9], [-1134.6, -2187.6, -1133, -2178.4], [-1153.4, -1701, -1154, -1737], [-340, -3215, -351.9, -3214.9], [-351.9, -3214.9, -351.8, -3206.4]]) clearWall(g, w[0], w[1], w[2], w[3]);
   group(g, 'metro', -730, -3317, 190, L.metro);
   group(g, 'murphys', -340, -3211, 190, L.murphys);
   group(g, 'sluggers', -513, -2956, 180, L.sluggers);
   group(g, 'southport', -1157, -3360, 180, L.mercury);
-  group(g, 'vic', -330, -2168, 180, L.vic);
-  group(g, 'briar', 74, -2099, 190, L.briar);
-  group(g, 'schubas', -1120, -2184, 180, L.schubas);
-  group(g, 'athenaeum', -1155, -1720, 200, L.athenaeum);
+  group(g, 'vic', -330, -2168, 180, F.vic);
+  group(g, 'briar', 74, -2099, 190, F.briar);
+  group(g, 'schubas', -1120, -2184, 180, F.schubas);
+  group(g, 'athenaeum', -1155, -1720, 200, F.athenaeum);
   for (const [x, z] of O.PYLONS) clear(g, x, z, 2.2, { cars: true });
   clearWall(g, 25.8, -3212, 25.6, -3222.4); clearWall(g, 27, -3047.8, 26.8, -3063.4, 5); clear(g, 446.5, -2365, 3); clear(g, 845, -3221, 6); clear(g, 789.4, -2803.5, 4); clear(g, -966, -3757, 8);
   group(g, 'halsted1', 38, -3270, 210, O.pylons(-3420, -3150), O.centerOnHalsted);
