@@ -62,7 +62,7 @@ export class Afternoon {
     if (card.wagon) { put(wagon(g, C, card.wagon, card.drives ?? 9)); yield; }
     card.walks.forEach((w, i) => { const l = hypot(w[2] - w[0], w[3] - w[1]), n = max(2, min(6, Math.round(l / 13))); for (let k = 0; k < n; k++) { const j = i * 5 + k, kind = (['lady', 'gent', 'worker', 'lady', 'gent', 'boy'] as const)[j % 6]; C.stroll(kind, j * 3 + card.id.length, w, ((k + 0.35 + 0.3 * ((j * 0.37) % 1)) / n) % 1, kind === 'boy' ? 1.45 : 0.95 + 0.12 * (j % 3), { side: k % 2 ? 0.42 : -0.42, back: k % 2 === 1 }); } });
     yield;
-    if (!this.she) { const [x, z, yaw] = who.at; this.she = C.add(who.wears, 1, x, g.world.floor(x, z, 60).y, z, yaw); }
+    if (!this.she) { const [x, z, yaw] = who.at; this.she = C.add(who.wears, who.wears === 'agent' ? 5 : card.id.length + card.id.charCodeAt(0), x, g.world.floor(x, z, 60).y, z, yaw); }
     this.still();
   }
 

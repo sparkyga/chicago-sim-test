@@ -151,7 +151,8 @@ export function carline(g: Game, C: Crowd, [ax, az, bx, bz]: [number, number, nu
   // Poles beside the street, with an arm for the wire, and six wires more for the telegraph.
   const G = 32; let last: number[][] | null = null;
   for (let s = poles; s < L; s += G) {
-    let o = 5; for (; o < 14; o += 0.4) { const q = W.surface(ax + ux * s - uz * o, az + uz * s + ux * o); if (q.cls === 6 || q.cls === 45) break; } o += 0.5; const x = ax + ux * s - uz * o, z = az + uz * s + ux * o, h = W.surface(x, z).y - Y[0], X = x - ax, Z = z - az;
+    let o = 5; for (; o < 14; o += 0.4) { const q = W.surface(ax + ux * s - uz * o, az + uz * s + ux * o); if (q.cls === 6 || q.cls === 45) break; } if (o >= 14) continue; o += 0.5; // not in the middle of a crossing
+    const x = ax + ux * s - uz * o, z = az + uz * s + ux * o, h = W.surface(x, z).y - Y[0], X = x - ax, Z = z - az;
     S.at(X, h, Z, a); S.cyl(0, 0, 0, 8.6, 0.15, 0.10, 7, 0x6a5442); S.beam([0, WIRE + 0.55, 0], [0, WIRE + 0.28, -o], 0.05, IRON); const now: number[][] = [];
     for (const [k, w] of [[8.2, 1.1], [7.7, 0.9]]) { S.box(0, k, 0, 0.09, 0.1, w * 2, 0x6a5442); for (const e of [-1, -0.45, 0.45, 1]) { S.cyl(0, e * w * 0.95, k + 0.05, k + 0.17, 0.03, 0.022, 5, 0x9fb4a8); now.push([X + e * w * 0.95 * sin(a), h + k + 0.17, Z + e * w * 0.95 * cos(a)]); } }
     S.at(0, 0, 0, 0);

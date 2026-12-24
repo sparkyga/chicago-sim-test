@@ -7,9 +7,11 @@ import { U } from '../render/materials';
 import { button, el } from '../ui/dom';
 import { drawMailbox } from '../world/build/props';
 import { Shape } from '../world/build/shape';
+import { inPrism } from '../world/collision';
 import { Glint, spark } from './bottle/glass';
 import { AFTERNOON, CARDS, EYES, FIELD, NEAR, type Card } from './postcards/cards';
 import { Afternoon, enamel } from './postcards/day';
+import { carrier } from './postcards/hat';
 import { doorsOf, THEN } from './postcards/past';
 import { CardView, pictureOf, Still } from './postcards/view';
 
@@ -35,7 +37,7 @@ export function advice(o: ReturnType<typeof off>): string {
 /** Eight picture postcards from 1909, their mailboxes, and what happens where they were taken. */
 export class Postcards {
   /** The card in hand and how far things have come: looked for, pulled into place, spilled over the street, the afternoon, and on the way back. */
-  now: { card: Card; view: CardView; phase: 'card' | 'snap' | 'spill' | 'free'; t: number; act: Act; tried: number; from: [number, number, number, number]; fit: number; still: Still | null; left: number } | null = null;
+  now: { card: Card; view: CardView; phase: 'card' | 'snap' | 'spill' | 'free'; t: number; act: Act; tried: number; from: [number, number, number, number]; fit: number; still: Still | null; left: number; /** Seconds E has been held. */ away: number } | null = null;
   day: Afternoon | null = null;
   /** The last picture on its way out, while the houses come up. */
   private last: { still: Still; t: number } | null = null;
@@ -76,7 +78,7 @@ export class Postcards {
   private plates() {
     const { g } = this;
     for (const c of CARDS) { const [px, pz] = c.plate ? [c.plate[0], c.plate[2]] : [c.x, c.z]; g.sites.add({ id: `postcard-plate-${c.id}`, x: px, z: pz, r: 90, build: () => {
-      const root = enamel(c.number), d = c.plate ? null : doorsOf(g, c)[0], [x, h, z, a] = c.plate ?? (d ? [d.x - 0.78 * sin(d.a) + 0.03 * cos(d.a), 1.95, d.z - 0.78 * cos(d.a) - 0.03 * sin(d.a), d.a] : [c.x, -9, c.z, 0]);
+      const root = enamel(c.number), d = c.plate ? null : doorsOf(g, c)[0], wall = (e: number) => !!d && g.world.collision.near(d.x, d.z, 3).some((p) => p.b !== undefined && inPrism(p, d.x + e * sin(d.a) - 0.3 * cos(d.a), d.z + e * cos(d.a) + 0.3 * sin(d.a))), e = wall(-1.25) || !wall(1.25) ? -0.93 : 0.93, [x, h, z, a] = c.plate ?? (d ? [d.x + e * sin(d.a) + 0.03 * cos(d.a), 1.95, d.z + e * cos(d.a) - 0.03 * sin(d.a), d.a] : [c.x, -9, c.z, 0]);
       root.position.set(x, g.world.floor(x + 0.5 * cos(a), z - 0.5 * sin(a), g.world.surface(x + 0.5 * cos(a), z - 0.5 * sin(a)).y + 2.2).y + h, z); root.rotation.set(0.05, a, 0); root.visible = this.given(c);
       return { root, update: () => { root.visible = this.given(c); } };
     } }); }
@@ -90,7 +92,7 @@ export class Postcards {
     if (!this.found(c)) { this.counts[`card:${c.id}`] = 1; g.store.touch(); this.enlist(); }
     audio.hiss(2600, 0.9, 0.16, 0.12, 0, 0.02); audio.hiss(4200, 1.2, 0.08, 0.08, 0.1, 0.01);
     const view = new CardView(g, c), act: Act = { title: c.title, drives: true, speed: false, easy: true, game: 'postcard', why: 'You have a card in your hand', music: 'walk', keys: [], update: (dt) => this.update(dt), view: (dt, cam) => this.eyes(dt, cam), cancel: () => this.drop() };
-    this.now = { card: c, view, phase: 'card', t: 0, act, tried: 0, from: [0, 0, 0, 0], fit: 0, still: null, left: LASTS };
+    this.now = { card: c, view, phase: 'card', t: 0, act, tried: 0, from: [0, 0, 0, 0], fit: 0, still: null, left: LASTS, away: 0 };
     this.keys(); g.act = act; document.body.classList.add('postcard');
   }
   private keys() {
@@ -109,7 +111,8 @@ export class Postcards {
     if (!g.garage.walking || P.swimming) { g.leaveAct(); return; }
     if (n.phase === 'card') {
       const o = off(n.card, P.x, P.z, P.yaw, P.pitch), going = hypot(P.vx, P.vz) > 0.6;
-      if (I.hit('KeyQ')) { I.eat('KeyQ'); g.leaveAct(); return; }
+      n.away = I.held('KeyE') ? n.away + dt : 0;
+      if (I.hit('KeyQ') || n.away > 0.8) { I.eat('KeyQ'); g.leaveAct(); return; } // E, which turns it, puts it away when it is held
       if (I.hit('Space')) { I.eat('Space'); if (v.held === 'up') v.hold('low'); else { v.turned = false; v.hold('up'); } audio.hiss(2400, 0.8, 0.07, 0.10, 0, 0.02); this.keys(); }
       if (I.hit('KeyE')) { I.eat('KeyE'); if (v.held === 'up' || v.held === 'low') { v.hold('look'); v.turned = false; } else v.turned = !v.turned; audio.hiss(3000, 0.9, 0.10, 0.09, 0, 0.015); this.keys(); }
       if (going && v.held === 'look' && n.t > 0.8) { v.hold('low'); this.keys(); }
@@ -226,6 +229,7 @@ const g_quiet = (g: Game) => { g.ambience.hush = 1; };
 const TUNE: [number, number][] = [[67, 2], [72, 1], [76, 2], [72, 1], [74, 2], [71, 1], [67, 3], [69, 2], [74, 1], [77, 2], [74, 1], [76, 2], [72, 1], [67, 3], [79, 2], [76, 1], [72, 2], [76, 1], [77, 2], [74, 1], [71, 3], [69, 1], [71, 1], [72, 1], [74, 2], [71, 1], [72, 5], [0, 3]];
 
 export function postcards(g: Game) {
+  carrier();
   const p = new Postcards(g); Object.assign(g, { postcards: p });
   if (CARDS.some((c) => p.found(c))) p.enlist();
   g.news.add({ id: 'postcards', ad: 'TO WHOEVER LIVED HERE: your card is still waiting.', get head() { return `MAIL ARRIVES. ${g.truth.time.getFullYear() - THEN} YEARS LATE, POSTAGE PAID.`; } });

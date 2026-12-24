@@ -1,3 +1,4 @@
+import { U } from '../render/materials';
 import { audio } from '../core/audio';
 import { chicago, chicagoHour, clockText, sunDay } from '../core/clock';
 import { key } from '../core/input';
@@ -40,6 +41,8 @@ export class Booth {
   private lens = el('input'); private lensT = el('b');
   private sky = new Map<string, HTMLButtonElement>();
   private you: HTMLButtonElement; private rim: HTMLButtonElement;
+  /** Brown, with soft edges, as on a postcard: for whoever has delivered all of those from 1909. */
+  private brown: HTMLButtonElement; private old = false;
   private said = el('p'); private shot = el('div', 'shot', this.said); private help = el('div', 'boothkeys');
   private yaw = 0; private pitch = 0; private vx = 0; private vy = 0; private vz = 0; private reach = REACH;
   private was: { q: Conditions; zoom: number; seen: boolean } | null = null;
@@ -65,10 +68,11 @@ export class Booth {
     this.you = button('You', () => { this.shown = !this.shown; if (this.shown) this.back(); this.marks(); });
     this.rim = button('Frame', () => { g.settings.photoFrame = !g.settings.photoFrame; saveSettings(g.settings); this.marks(); });
     this.you.title = 'Show or hide your figure'; this.rim.title = 'A white edge with the address and the date';
+    this.brown = button('1909', () => { this.old = !this.old; U.uAged.value = this.old ? 1 : 0; this.marks(); }); this.brown.title = 'As on an old postcard';
     this.shutter = button('', () => { void this.take(); }, 'go');
     const k = el('kbd', '', cap('K')); this.shutter.append('Take the picture', k); onLayout(() => { text(k, cap('K')); this.padded = null; });
     const done = button('', () => this.close(), 'quit'); done.append('Done', el('kbd', '', 'Esc'));
-    this.panel.append(hour, skies, lens, el('div', 'yes', this.you, this.rim), this.shutter, done);
+    this.panel.append(hour, skies, lens, el('div', 'yes', this.you, this.rim, this.brown), this.shutter, done);
     this.panel.setAttribute('role', 'dialog'); this.panel.setAttribute('aria-label', 'Photo mode');
     // A click leaves no focus behind, or Space would press the button again instead of moving the camera up.
     this.panel.addEventListener('click', (e) => { if (e.detail) (document.activeElement as HTMLElement | null)?.blur?.(); });
@@ -90,6 +94,7 @@ export class Booth {
     this.asked = false;
     if (this.on || !g.settled) return;
     this.on = true;
+    this.brown.hidden = !g.quests.has('postcards'); this.old = false;
     this.was = { q: stage.conditions, zoom: stage.zoom, seen: avatar.root.visible };
     this.kind = 'now'; this.moved = false; this.vx = this.vy = this.vz = 0;
     // From one's own eyes the figure would be in the way, so it starts without it.
@@ -113,7 +118,7 @@ export class Booth {
   close() {
     if (!this.on) return;
     const { stage, avatar, input, hud } = this.g, w = this.was!;
-    this.on = false; this.was = null;
+    this.on = false; this.was = null; if (this.old) { this.old = false; U.uAged.value = 0; }
     stage.conditions = w.q; stage.zoom = w.zoom; stage.lens();
     avatar.root.visible = w.seen;
     show(this.root, false);
@@ -134,7 +139,7 @@ export class Booth {
   }
 
   private marks() {
-    for (const [b, on] of [[this.you, this.shown], [this.rim, this.g.settings.photoFrame], ...SKIES.map(([id]) => [this.sky.get(id)!, id === this.kind])] as [HTMLElement, boolean][]) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
+    for (const [b, on] of [[this.you, this.shown], [this.rim, this.g.settings.photoFrame], [this.brown, this.old], ...SKIES.map(([id]) => [this.sky.get(id)!, id === this.kind])] as [HTMLElement, boolean][]) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
     this.g.avatar.root.visible = this.shown;
   }
 
@@ -196,7 +201,7 @@ export class Booth {
       if (want > size) R.setPixelRatio(want);
       stage.render(0, height);
       const c = document.createElement('canvas'), o = R.domElement;
-      if (g.settings.photoFrame) this.print(c, o); else { c.width = o.width; c.height = o.height; c.getContext('2d')!.drawImage(o, 0, 0); }
+      if (this.old) this.card(c, o); else if (g.settings.photoFrame) this.print(c, o); else { c.width = o.width; c.height = o.height; c.getContext('2d')!.drawImage(o, 0, 0); }
       if (want > size) { stage.resize(); stage.render(0, height); }
       const blob = await new Promise<Blob | null>((done) => c.toBlob(done, 'image/png'));
       if (!blob) { text(this.said, 'That did not work'); return; }
@@ -220,6 +225,15 @@ export class Booth {
     i.src = u; i.alt = 'The picture just taken';
     this.shot.prepend(i);
     setTimeout(() => i.classList.add('out'), 4200); setTimeout(() => { i.remove(); URL.revokeObjectURL(u); }, 4700);
+  }
+
+  /** A postcard: soft edges that fade into a pale rim, and in the rim, if there is to be a frame, the place in italics. */
+  private card(c: HTMLCanvasElement, o: HTMLCanvasElement) {
+    const { g } = this, W = o.width, H = o.height, m = Math.round(Math.min(W, H) * 0.05), foot = g.settings.photoFrame ? Math.round(m * 1.9) : m, x = c.getContext('2d')!, P = g.player, rim = '#efe4c9';
+    c.width = W + 2 * m; c.height = H + m + foot; x.fillStyle = rim; x.fillRect(0, 0, c.width, c.height); x.drawImage(o, m, m);
+    x.save(); x.translate(m + W / 2, m + H / 2); x.scale(W / H, 1); const q = x.createRadialGradient(0, 0, H * 0.36, 0, 0, H * 0.74); q.addColorStop(0, 'rgba(239,228,201,0)'); q.addColorStop(0.55, 'rgba(226,206,168,.20)'); q.addColorStop(1, 'rgba(239,228,201,.96)'); x.fillStyle = q; x.fillRect(-H / 2, -H / 2, H, H); x.restore();
+    if (!g.settings.photoFrame) return;
+    const place = [g.explore.place?.n, g.explore.area].filter(Boolean).join(', ') || gridAt(P.x, P.z).text; x.fillStyle = '#5c3d26'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.font = `italic 500 ${Math.round(m * 0.82)}px Georgia, 'Times New Roman', serif`; x.fillText(`${place}, Chicago`, c.width / 2, m + H + foot * 0.62, W);
   }
 
   /** A print with a white edge: address and place at the left, date and hour at the right, the four stars of the flag between them. */

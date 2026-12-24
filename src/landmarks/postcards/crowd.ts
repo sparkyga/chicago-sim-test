@@ -27,7 +27,7 @@ const HATS: Record<string, (S: Shape, c: number) => void> = {
   toque(S, c) { S.cyl(-0.008, 0, 0.15, 0.24, 0.128, 0.13, 12, c, M.FABRIC, false); S.ball(-0.012, 0.25, 0, 0.16, 0.07, 0.155, 10, c, M.FABRIC); },
 };
 /** A knot of hair under a lady's hat. */
-const bun = (S: Shape, c: number) => { S.ball(-0.115, 0.115, 0, 0.055, 0.05, 0.062, 8, c); S.ball(-0.02, 0.13, 0, 0.138, 0.085, 0.134, 10, c, 0, -0.55, 0.35); };
+const bun = (S: Shape, c: number) => { S.ball(-0.115, 0.115, 0, 0.055, 0.05, 0.062, 8, c); S.ball(-0.045, 0.115, 0, 0.098, 0.10, 0.125, 10, c, 0, -0.6, 0.6); };
 /** A skirt down to the shoes, in the frame of the hips but upright: ruffled at the hem, longer behind. */
 function skirt(S: Shape, c: number, long: number, apron = 0) {
   const n = 18, R = [[0.045, 0.142, 0.112], [-0.09, 0.178, 0.150], [-0.40, 0.225, 0.196], [-0.72, 0.292, 0.262], [-long, 0.350, 0.318]] as const;
