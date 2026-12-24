@@ -617,3 +617,39 @@ def tines(m, v, s, r):
     x = x + 0.22 * v * np.sin(w + 1.3 * np.exp(-t / 0.2) * np.sin(9 * w)) * np.exp(-t / 0.45)
     x = x + 0.06 * v * noise(len(t), r, 250, 1800) * np.exp(-t / 0.007)
     return (np.array([x + 0.3 * one(-3.5), x + 0.3 * one(3.5)]) * gone(s, 0.45, 0.07) * soft(len(t), 0.0022, 0.08)).astype(F) * (0.35 + 0.65 * v)
+
+
+@voice("line", 43, 84, 64)
+def slide(notes, r, ring=1.0, scoop=0.7, glide=0.15, shake=8, pick=1.0, tone=1500):
+    """Slide guitar: a glass tube on the strings, through a small clean amplifier. Notes that touch are slid into and picked again only after `pick` seconds, the first
+    of a phrase comes from `scoop` half steps below, and long ones shake by `shake` cents once they have arrived."""
+    n = int((max(t + s for t, m, v, s in notes) + 0.7) * SR)
+    t, p, wob, picked = np.arange(n) / SR, np.full(n, notes[0][1] - scoop), np.zeros(n), []
+    for i, (t0, m, v, s) in enumerate(notes):
+        tied = i > 0 and t0 <= notes[i - 1][0] + notes[i - 1][3] + 0.04
+        a = notes[i - 1][1] if tied else m - scoop
+        w = glide * (0.7 + 0.09 * abs(m - a)) if tied else 0.6 * glide
+        at = t0 - 0.4 * w * tied
+        p = np.where(t >= at, a + (m - a) * (0.5 - 0.5 * np.cos(np.pi * np.clip((t - at) / w, 0, 1))), p)
+        wob = np.where((t >= t0) & (t < t0 + s + 0.3), np.clip((t - t0 - 0.32) / 0.7, 0, 1) * min(1, s / 0.9), wob)
+        if not tied or t0 - notes[picked[-1]][0] > pick:
+            picked.append(i)
+    p = p + (shake * np.sin(TAU * np.cumsum(5.0 * (1 + 0.07 * drift(n, 0.6, r))) / SR) * _smooth(wob, np.hanning(int(0.16 * SR) + 1)) + 2.0 * drift(n, 0.8, r)) / 100
+    x = np.zeros(n)
+    for i, after in zip(picked, picked[1:] + [len(notes)]):  # a string that stays on one note, read faster and slower
+        t0, m, v, s = notes[i]
+        held = notes[after - 1][0] + notes[after - 1][3] - t0
+        o = slice(int(t0 * SR), min(n, int((t0 + held + 0.6) * SR)))
+        at = np.cumsum(2 ** ((p[o] - m) / 12)) - 1
+        f, long, t60, finger = float(hz(m)), int(at[-1]) + 8, ring * 12.0 * 2 ** ((52 - m) / 40), 1100 + 2400 * v
+        high = min(0.9, 700 / f)  # with more than this the loop of `string` would grow instead of fade
+        y = 0.6 * string(f, long, 0.6 * t60, 0.8 * high, 0.16, finger, r, 0.02) + 0.4 * string(f * 2 ** (0.9 / 1200), long, t60, high, 0.16, finger)
+        k = max(1, int(0.23 * SR / f))  # the pickup, as on the other electric guitar
+        y = warp((y - 0.75 * np.r_[np.zeros(k), y[:-k]]).astype(F), at) * np.exp(-np.maximum(0, t[:len(at)] - held) / 0.09) * soft(len(at), 0.003, 0.05)
+        x[o] += y * (0.35 + 0.65 * v)
+    e = np.sqrt(fftconvolve(x ** 2, np.hanning(int(0.06 * SR) + 1), "same").clip(0)) + 1e-9
+    x = x * (e / e.max() + 0.03) ** -0.35  # the amplifier holds on to what grows quiet
+    top = np.abs(x).max()
+    x = eq((np.tanh(1.3 * x / top) * top).astype(F), ("bell", 230, 2.0), ("bell", 520, -1.5, 1.0), ("bell", tone, 3.0, 1.1))
+    glass = np.minimum(1, np.abs(np.gradient(p)) * SR / 30) * noise(n, r, 1100, 4200) * 0.004 * np.abs(x).max()
+    return (band(band(x, 80, None), None, 1.7 * tone, 3) + glass).astype(F)
