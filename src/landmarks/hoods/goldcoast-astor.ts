@@ -37,7 +37,7 @@ export function astor1246(k: Kit) {
 }
 export function astor1250(k: Kit) {
   // Smooth limestone: three arches, three tall windows with rails, three small ones, a cornice on blocks.
-  const st = 0xd3c7aa, hi = 0xddd2b8, f = front(k, [[1878.47, 1615.0], [1878.0, 1606.1]], 12, [[12, st, CUT]]), q = f.panels[0]; for (const [i, u] of [1.6, 4.4, 7.2].entries()) { if (i < 2) q.win(u, 0.75, 1.6, 2.9, { arch: 'round', ring: 0.2, trim: hi, cols: 2, on: i === 1 }); else q.door(u, 0.2, 1.7, 3.45, 0x1f2325, { arch: 'round', ring: 0.2, trim: hi, fan: true }); q.win(u, 4.95, 1.35, 2.5, { ring: 0.22, trim: hi, iron: true, cols: 2 }); q.win(u, 8.75, 1.25, 1.55, { ring: 0.16, trim: hi, cols: 2 }); }
+  const st = 0xd3c7aa, hi = 0xddd2b8, f = front(k, [[1878.47, 1615.0], [1878.03, 1606.7]], 12, [[12, st, CUT]]), q = f.panels[0]; for (const [i, u] of [1.6, 4.4, 7.2].entries()) { if (i < 2) q.win(u, 0.75, 1.6, 2.9, { arch: 'round', ring: 0.2, trim: hi, cols: 2, on: i === 1 }); else q.door(u, 0.2, 1.7, 3.45, 0x1f2325, { arch: 'round', ring: 0.2, trim: hi, fan: true }); q.win(u, 4.95, 1.35, 2.5, { ring: 0.22, trim: hi, iron: true, cols: 2 }); q.win(u, 8.75, 1.25, 1.55, { ring: 0.16, trim: hi, cols: 2 }); }
   for (let i = 0; i < 5; i++) f.course(0.55 + i * 0.75, 0.58 + i * 0.75, 0.012, 0xb3a88e); f.course(4.15, 4.45, 0.16, hi); f.course(8.1, 8.25, 0.08, hi); f.cornice(10.95, 0.8, 0.6, hi, 0.55); for (let i = 0; i < 9; i++) { const S = q.go(0.6 + i * 0.96); S.ball(-0.4, 12.2, 0, 0.3, 0.34, 0.5, 6, i % 2 ? 0x56803f : 0x486f37, M.FOLIAGE); } f.done();
 }
 
@@ -55,7 +55,7 @@ export function astor1347(k: Kit) {
 }
 export function astor1345(k: Kit) {
   // Red and yellow sandstone in rough blocks: two low round arches, a wide window over them, a gable with three small ones.
-  const st = 0xa67048, trim = 0x8a5638, f = front(k, [[1869.75, 1420.74], [1870.34, 1427.45]], 9.2, [[9.2, st, H]]), q = f.panels[0]; q.door(1.75, 1.0, 1.9, 2.9, 0x6a3a22, { arch: 'round', ring: 0.45, trim }).win(4.9, 1.2, 2.1, 2.7, { arch: 'round', ring: 0.45, trim, frame: 0x4a4a44, cols: 2 }); q.win(3.35, 5.3, 1.75, 1.95, { arch: 'seg', cols: 3, rows: [0.75], frame: 0x4a4a44, ring: 0.14, trim, on: true }); for (const u of [1.2, 5.5]) q.win(u, 5.7, 0.75, 1.25, { arch: 'round', ring: 0.12, trim });
+  const st = 0xb98a56, trim = 0x9c6c46, f = front(k, [[1869.75, 1420.74], [1870.34, 1427.45]], 9.2, [[9.2, st, H]]), q = f.panels[0]; q.door(1.75, 1.0, 1.9, 2.9, 0x6a3a22, { arch: 'round', ring: 0.45, trim }).win(4.9, 1.2, 2.1, 2.7, { arch: 'round', ring: 0.45, trim, frame: 0x4a4a44, cols: 2 }); q.win(3.35, 5.3, 1.75, 1.95, { arch: 'seg', cols: 3, rows: [0.75], frame: 0x4a4a44, ring: 0.14, trim, on: true }); for (const u of [1.2, 5.5]) q.win(u, 5.7, 0.75, 1.25, { arch: 'round', ring: 0.12, trim });
   f.course(4.75, 4.9, 0.06, trim); q.gable(0, q.l, 9.2, 13.4, st, H, { trim: 0x4a5a50, roof: 0x6a4a42, back: 10, over: 0.3 }); for (const u of [2.3, 3.36, 4.42]) q.win(u, 9.0, 0.72, 1.3, { on_: true, frame: 0xd8d2c2, trim }); q.stoop(1.75, 1.9, 1.0, { color: 0xb08a68 }); f.done();
 }
 export function astorCourt(k: Kit) {
@@ -80,7 +80,7 @@ export function astor1406(k: Kit) {
 }
 export function astor1412(k: Kit) {
   // The Thomas Hinde house, 1892: rows of leaded windows between bands of grey carved stone, orange brick, a broad gable.
-  const br = 0xc08a4c, st = 0x8f9184, dk = 0x4a4c42, f = front(k, [[1847.95, 1314.62], [1847.8, 1308.1]], 10.2, [[0.95, st, CUT], [10.2, br, B]]), q = f.panels[0], L = q.l, o = { frame: dk, sill: false, rows: [0.55] };
+  const br = 0xb39468, st = 0x8f9184, dk = 0x4a4c42, f = front(k, [[1847.95, 1314.62], [1847.8, 1308.1]], 10.2, [[0.95, st, CUT], [10.2, br, B]]), q = f.panels[0], L = q.l, o = { frame: dk, sill: false, rows: [0.55] };
   q.wins(0.35, 4.75, 4, 1.35, 0.92, 2.0, o); q.door(5.6, 0.75, 1.1, 2.6, 0x3a2a20, { trim: st, ring: 0.15 }); q.wins(0.35, L - 0.35, 5, 4.6, 1.0, 1.95, o); q.wins(0.75, L - 0.75, 5, 7.9, 0.85, 1.7, { ...o, arch: undefined }); for (let i = 0; i <= 5; i++) { q.box(0.35 + ((L - 0.7) * i) / 5, 4.5, 0.2, 2.15, 0.12, st); q.box(0.75 + ((L - 1.5) * i) / 5, 7.8, 0.18, 1.9, 0.1, st); }
   for (const [y, h, d] of [[1.0, 0.3, 0.1], [3.4, 1.1, 0.12], [6.6, 1.2, 0.14], [9.65, 0.5, 0.12]]) f.course(y, y + h, d, st); for (const y of [3.45, 6.65]) for (let i = 0; i < 9; i++) q.box(0.45 + (i * (L - 0.9)) / 8, y + 0.3, 0.36, 0.42, 0.17, 0x7e8074); q.gable(0, L, 10.2, 14.3, br, B, { trim: st, back: 12, roof: 0x55504c, over: 0.25 }); q.wins(2.1, L - 2.1, 2, 10.9, 0.8, 1.1, { on_: true, frame: dk, rows: [0.5], sill: false }); q.box(L / 2, 10.55, 3.2, 0.2, 0.1, st); q.box(L / 2, 12.15, 2.6, 0.22, 0.1, st); q.stoop(5.6, 1.4, 0.75, { x: 0.5, color: st }); f.done();
 }

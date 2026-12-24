@@ -13,7 +13,7 @@ export function nearnorth(g: Game) {
   // These are drawn whole: the mapped house goes. A point well inside each of them.
   const gone = (...at: [number, number][]) => { for (const [x, z] of at) g.world.cut(x, z); };
   gone([1240, 2020], [1155, 2017], [380, 1635], [100, 1370], [534, 1866], [1388, 1893], [1460, 2091], [1085, 1969], [982, 1925], [466, 1568], [492, 1527], [762, 1990], [772, 1837], [732.5, 1705.7],
-    [850, 1840], [880, 1870], [690, 1836], [585, 1860], [588, 1970], [595, 2120], [478, 1750], [283, 1285], [1505, 1811], [1457, 1897], [586, 1780], [-239, 1252], [1338, 2048], [760, 1785], [20, 1315], [57, 1104], [-81, 1307]);
+    [850, 1840], [880, 1870], [690, 1836], [585, 1860], [588, 1970], [595, 2120], [478, 1750], [283, 1285], [1505, 1811], [1457, 1897], [586, 1780], [-239, 1252], [1338, 2048], [760, 1785], [20, 1315], [57, 1104], [-81, 1307], [591, 2026]);
   for (const o of H.ROWS) { const [a, b, c] = o.ring; g.world.cut(b[0] + (a[0] - b[0]) * 0.4 + (c[0] - b[0]) * 0.1, b[1] + (a[1] - b[1]) * 0.4 + (c[1] - b[1]) * 0.1); }
   // Trees and lamps that the map has inside walls, canopies and doorways.
   clearWall(g, 392, 1644.7, 403, 1644.5, 9); clearWall(g, 548.6, 1905, 548.5, 1830, 4.5); clearWall(g, 1276.2, 2052.4, 1274.6, 2029, 4);
@@ -64,5 +64,7 @@ export function nearnorth(g: Game) {
   group(g, 'nnwhole', -240, 1235, 'chunk', T.wholefoods); group(g, 'nntarget', 478, 1747, 'chunk', T.target); group(g, 'nntwain', 1505, 1811, 'chunk', T.twain);
   quarter(g, 'nncity', 260, 1300, [['nncity', 270, 1310, 'chunk', T.newcity], ['nnrocks', 217, 1270, 240, T.boulders]]);
   scenery(group(g, 'nnmile', -160, 1470, 260, P.wildmile)); group(g, 'nnweeds', 57, 1104, 'chunk', T.weeds);
+  group(g, 'nntank', -131.6, 1399.6, 420, T.tank); group(g, 'nnmanor', 1061, 1927.5, 320, T.manor);
+  group(g, 'nnholy', 591, 2030, 'chunk', C.holyfamily); clear(g, 582, 2044.5, 4);
   group(g, 'nnpolice', 535, 1870, 'chunk', S.police);
 }

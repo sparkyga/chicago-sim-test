@@ -1,7 +1,7 @@
 # Lincoln Park south of Fullerton, west of Halsted
 
-269 pages in `src/world/book/lincolnwest.ts`; made by hand in `src/landmarks/hoods/lincolnwest-church.ts`, `-park.ts`, `-corners.ts` (turrets and bays of pressed metal in `-parts.ts`).
-Pictures: `hood-lincolnwest-1.jpg`, `hood-lincolnwest-2.jpg`. Scores are mine, 0 to 10, against photographs.
+396 pages in `src/world/book/lincolnwest.ts`; made by hand in `src/landmarks/hoods/lincolnwest-church.ts`, `-park.ts`, `-corners.ts` (turrets and bays of pressed metal in `-parts.ts`).
+Pictures: `hood-lincolnwest-1.jpg`, `hood-lincolnwest-2.jpg`, `hood-lincolnwest-3.jpg` (last round). Scores are mine, 0 to 10, against photographs.
 
 | Building | Seen in | What was done | Before | After |
 |---|---|---|---|---|
@@ -32,10 +32,16 @@ Pictures: `hood-lincolnwest-1.jpg`, `hood-lincolnwest-2.jpg`. Scores are mine, 0
 | Halsted, west side, 1910 to 2206 | street camera 2022, 1 photo | 52 pages, bank at Armitage, cornice of 2002, bays | 4 | 7 |
 | Webster, 814 to 1005 | street camera 2022, 10 photos | 44 pages | 4 | 7 |
 | Fremont, Dayton, Dickens, Clifton, Kenmore, Bissell | one photo each | single pages; 2102-2144 N Fremont in part after one photo of the whole block | 4 | 6 to 7 |
+| Halsted, west side, 2200 to 2250 | street camera 2022 | 16 pages | 4 | 7 |
+| Halsted, west side, 1600 and 1712 to 1944 | street camera 2022, some fronts half behind trees | 24 pages | 4 | 6 to 7 |
+| Seminary, 1932 to 2245 | one photo each, with house numbers | 15 pages | 4 | 7 |
+| Bissell, 1838 to 2052 and 2219 to 2245 | one photo each, with house numbers | 17 pages | 4 | 7 |
+| Fremont, Dayton, Clifton, Maud, Kenmore, Racine, Belden, Sheffield, Webster, Dickens, Wisconsin, further houses | one photo each, most with house numbers | 43 pages | 4 | 6 to 7 |
+| Clybourn, 1647 to 1965, and the hall on Marcey | photos of 2006, 2019 and 2022 | 12 pages. The hall has two rows of arched windows, the real one has one tall row over a low basement | 4 | 6 |
 
-Not done: Mount Olive Church on Willow (no photograph found; one listing even gives another address), the shops at North and Sheffield, the south side of Armitage west of Kenmore. They follow the rules.
+Not done: Mount Olive Church on Willow (no photograph found; one listing even gives another address), the shops at North and Sheffield (Container Store, World Market, CVS, Binny's), Clybourn Galleria, 1021 W Armitage and most of the south side of Armitage west of Kenmore: no usable photograph of the front. Houses whose photograph shows them being torn down have no page either: 2143 N Racine, 2143 N Clifton, 1942 N Sheffield, 1037 W Webster, 2120 to 2128 and 2145 N Dayton, 2141 N Fremont, 2242 N Seminary. They follow the rules.
 
-Checks: `book` 4/4, `fronts` 8/8. `houses` 3/4: Saint James School has two outlines and a page reaches one of them, so `src/world/hung.ts` needs the spot [-53.4, -24.1] (`HUNG=1 node tests/sim/run.mjs houses` writes it).
+Checks: `book` 4/4, `fronts` 9/9. `houses` 3/4: Saint James School has two outlines and its page, which has `made`, reaches only one of them; a second page fails in `book`. So `src/world/hung.ts` needs the spot [-53.4, -24.1] (`HUNG=1 node tests/sim/run.mjs houses` writes it).
 Cost at the most crowded spot (Armitage and Clifton): 52,000 triangles and 12 draw calls of everything by hand in the picture, 21,000 of them from here.
 The full sweep with this branch and the common branch of 19:24 UTC finds no place without a way out in this part. It finds four on the Gold Coast side that are not from here: (1855.25, 1619.25), (1802.75, 1281.25), (1189.75, 323.25), (1696.75, 1187.25).
 

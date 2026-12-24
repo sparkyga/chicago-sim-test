@@ -1,10 +1,14 @@
 import type { Game } from '../../game/game';
+import { C } from '../../world/classes';
 import { clearWall, group } from '../exteriors/kit';
+import { repave } from '../ground';
 import { burtonrow, gardenGate, wings } from './oldtown-burton';
+import { engine22, nearnorthlib } from './oldtown-civic';
 import { alehouse, threecrosses, willow, yondorf } from './oldtown-corners';
 import { grounds } from './oldtown-grounds';
 import { crilly } from './oldtown-crilly';
-import { corner172, gables, goldgarden, stjames, studio309, wacker } from './oldtown-triangle';
+import { corner172, dates, gables, gardenwalls, goldgarden, names, stjames, studio309, wacker } from './oldtown-triangle';
+import { carling, haas, marshall, parish, plaza, sliver, steelbox } from './oldtown-lasalle';
 import { temple } from './oldtown-temple';
 import { burton, emmel, glunz, hotel, sandburg, stpaul } from './oldtown-south';
 
@@ -36,5 +40,19 @@ export function oldtown(g: Game) {
   group(g, 'sandburgrows', 1494, 1400, 220, sandburg);
   clearWall(g, 1427.87, 1548.13, 1428.33, 1566.58, 5);
   group(g, 'firststpaul', 1440, 1560, 260, stpaul);
+  group(g, 'carling', 1385, 1146, 190, carling);
+  group(g, 'marshallhotel', 1397, 1683, 190, marshall);
+  group(g, 'lasalletowers', 1439, 1732, 700, haas);
+  group(g, 'steelbox', 124, 1043, 260, steelbox);
+  group(g, 'larrabeeplaza', 500, 264, 160, plaza);
+  group(g, 'eugenietriangle', 1402, 755, 150, sliver);
+  group(g, 'icparish', 1137, 1290, 150, parish);
+  group(g, 'crillynames', 1189, 750, 170, names);
+  group(g, 'triangledates', 1040, 650, 260, dates);
+  group(g, 'fernwall', 874, 777, 170, gardenwalls(true));
+  group(g, 'lincolnwall', 1146, 433, 170, gardenwalls(false));
+  { const apron: [number, number][] = [[487.4, 200.6], [502.3, 200.6], [502.3, 209.3], [487.4, 209.5]]; g.world.clearing(apron, { doors: true, plants: true }); repave(g, apron, { [C.LAWN]: C.PAVED, [C.GRASS]: C.PAVED }); }
+  group(g, 'engine22', 500, 210, 220, engine22);
+  group(g, 'nearnorthlib', 1114, 1770, 220, nearnorthlib);
   grounds(g);
 }

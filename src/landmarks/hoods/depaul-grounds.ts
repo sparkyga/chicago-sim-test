@@ -5,7 +5,7 @@ import { box, clear, SERIF, warm, write, type Kit, type Place } from '../exterio
 import { roofed, square, type XZ } from '../exteriors/roofs';
 import { shrub } from '../exteriors/townhouses';
 import { repave } from '../ground';
-import { B, body, course, CUT, face, light } from './depaul-parts';
+import { B, CUT } from './depaul-parts';
 import * as P from './parts';
 
 /** Grounds around DePaul: the signs of the campus, the middle of its quad, Jonquil Park with the Eagle Columns, Trebes Park, the dog park called Wiggly Field, and St. George. */
@@ -80,18 +80,6 @@ export function wiggly(k: Kit) {
   for (const [x, z, a, b] of [[-9, -12, 5.2, 4], [6.5, -9, 6, 3.6], [-7, 6, 6.4, 4.2], [8, 9.5, 4.6, 4.6]]) { const y = p.under(x, z); for (const [u, v, l, w] of [[0, -b / 2, a, 0.26], [0, b / 2, a, 0.26], [-a / 2, 0, 0.26, b], [a / 2, 0, 0.26, b]]) S.box(x + u, y + 0.16, z + v, l, 0.62, w, tie, M.BOARDS, 'b'); S.box(x, y + 0.14, z, a - 0.2, 0.5, b - 0.2, 0x7a6448, M.ROCK, 'b'); p.block([[x - a / 2, z - b / 2], [x + a / 2, z - b / 2], [x + a / 2, z + b / 2], [x - a / 2, z + b / 2]], y - 0.2, y + 0.45); }
   for (const [x, z] of [[-13.2, -2], [0.5, 1.5], [12.5, 0.5]]) { const h = p.under(x, z); S.cyl(x, z, h, h + 0.7, 0.24, 0.2, 8, 0x7a4a3a, CUT); S.cyl(x, z, h + 0.7, h + 0.79, 0.62, 0.62, 12, 0x8a5a48, CUT); p.post(x, z, 0.5, h, h + 0.8); for (let i = 0; i < 3; i++) { const a = i * 2.09 + 0.4; S.cyl(x + Math.cos(a) * 1.05, z + Math.sin(a) * 1.05, h, h + 0.44, 0.16, 0.24, 8, 0x7a4a3a, CUT); } }
   { const x = -14.5, z = -8, h = p.under(x, z); S.cyl(x, z, h, h + 0.85, 0.12, 0.1, 8, 0x2f5a48, G); S.cyl(x, z, h + 0.85, h + 0.95, 0.12, 0.26, 10, 0xaeb2b2, G); S.cyl(x + 0.45, z, h, h + 0.16, 0.24, 0.26, 10, 0xaeb2b2, G); } P.parkSign(k.at(-305.6, -1171.5, Math.PI), { name: 'WIGGLY FIELD', lines: ['NOETHLING PARK'] });
-}
-
-/** St. George on Sheffield at Schubert, after a photo taken from the dog park: dark brick, a steep hipped roof of slate, a gable toward Schubert with pairs of round windows; the low
- *  hall beside it toward the tracks. What the photo does not show, the front on Sheffield, follows the south side. */
-export function george(k: Kit) {
-  const br = 0x6f4a3e, tr = 0xc9b99a, y = k.ground(-305, -1225), E = 10.4, Rg = 17.6, main: XZ[] = [[-302.42, -1256.11], [-301.9, -1236.9], [-302.68, -1232.87], [-302.27, -1215.77], [-300.27, -1215.81], [-281.7, -1217.5], [-282.5, -1256.6]], low: XZ[] = [[-282.4, -1256.6], [-281.67, -1214.88], [-275.03, -1215.03], [-275.01, -1213.85], [-268.69, -1214.01], [-269.19, -1234.09], [-269.84, -1256.88]];
-  body(k, { ring: low, y, h: 6.4, wall: 0x7a4e40, parapet: 0.4, coping: tr }, (S, l, i) => { face(S, 0, -l / 2, l / 2, -1, 6.4, 0x7a4e40, B); if (l < 5) return; for (const z of l > 12 ? [-l / 4, l / 4] : [0]) light(S, 1.2, z, 1.6, 3.8, { cols: 2, rows: 4, frame: 0x3a3230, trim: tr, seed: i }); });
-  const { p } = body(k, { ring: main, y, h: E, wall: br, parapet: 0.2, coping: tr }, (S, l, i) => { face(S, 0, -l / 2, l / 2, -1, E, br, B); face(S, 0.05, -l / 2, l / 2, -1, 0.9, 0x8d8474, M.STONE); course(S, 0.95, l, 0.2, tr, 0.1); course(S, E - 0.2, l, 0.3, tr, 0.24); if (l < 5) return; const n = Math.max(2, Math.round(l / 3.4)); for (let j = 0; j < n; j++) { const z = -l / 2 + (l * (j + 0.5)) / n; light(S, 1.7, z, 1.2, 2.2, { arch: true, cols: 2, frame: 0x3a3230, glass: 0x5a5568, trim: tr, ring: 0.24, seed: i }); light(S, 5.4, z, 1.15, 3.6, { arch: true, cols: 2, rows: 4, frame: 0x3a3230, glass: 0x5a5568, trim: tr, ring: 0.24, seed: i }); } });
-  const D = p.frame().draw, o = (x: number, z: number): XZ => { const [u, , v] = p.local(x, 0, z); return [u, v]; }; roofed(p, o(-292.3, -1255), o(-291.9, -1218), 10.2, E, Rg, 0x5a5d60, M.SHINGLE, { hipA: 8, hipB: 8, over: 0.3 });
-  // The gable toward Schubert, and one like it over the doors on Sheffield.
-  for (const [x, z, a, w] of [[-291.6, -1216.6, -Math.PI / 2, 8.6], [-302.5, -1224.5, Math.PI, 8.4]] as const) { const [u, v] = o(x, z); p.frame(u, 0, v, a); D.box(0.15, E / 2, 0, 0.5, E + 2, w, br, B, 'kb'); D.quad([0.4, E, w / 2], [0.4, E, -w / 2], [0.4, E + 4.8, 0], [0.4, E + 4.8, 0], br, B); for (const s of [1, -1]) { D.beam([0.3, E - 0.1, s * (w / 2 + 0.15)], [0.3, E + 5, 0], 0.42, tr, CUT); D.quad([0.4, E, s * w / 2], [-5, E, s * w / 2], [-5, E + 4.8, 0], [0.4, E + 4.8, 0], 0x5a5d60, M.SHINGLE, true); } for (const s of [1, -1]) { light(D, 5.4, s * 2.0, 1.4, 4.4, { arch: true, cols: 2, rows: 5, frame: 0x3a3230, glass: 0x5a5568, trim: tr, ring: 0.28, x: 0.4 }); if (a < 0) light(D, 1.6, s * 2.0, 1.4, 2.4, { arch: true, cols: 2, frame: 0x3a3230, glass: 0x5a5568, trim: tr, ring: 0.28, x: 0.4 }); } light(D, E + 1, 0, 1.3, 1.9, { arch: true, frame: 0x3a3230, glass: 0x5a5568, trim: tr, ring: 0.24, x: 0.4 }); p.frame(); }
-  { const q = k.at(-302.95, -1224.5, Math.PI, y); P.portal(q, { doors: 2, arch: 'round', name: 'ST GEORGE', trim: tr }); }
 }
 
 /** What changes on the map itself: called while the city registers. */

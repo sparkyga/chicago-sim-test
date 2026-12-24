@@ -1,9 +1,10 @@
 """How the ordinary buildings are dressed: which ones were built as a row, of what material and brick, what the shops sell, and
 the number on the front door.
 
-Real: year, height, storeys, outline, which walls touch, the kind of shop, most house numbers. Inferred: material, and the colour of the brick, by year
+Real: year, height, storeys, outline, which walls touch, the kind of shop, most house numbers, wood or brick for most homes (homes.py). Inferred: the
+material of all others, and the colour of the brick, by year
 and by part of the city (red pressed brick of the 1880s in Lincoln Park and Old Town, brown and buff of the 1910s further west and
-north). The city records no material. Reads buildings2.pkl and osm.pkl and writes public/data/houses.bin beside the chunks, in the
+north). Reads buildings2.pkl and osm.pkl and writes public/data/houses.bin beside the chunks, in the
 order of the buildings in them. Run it after write_chunks.py; the game falls back to a lottery where the two do not match. Houses that
 only the chunks know, because somebody built them from a newer list, are taken over from there: without address, but with all the rest.
 """
@@ -197,6 +198,13 @@ def main():
     hung = re.findall(r"^\s*\[(-?[\d.]+), (-?[\d.]+)\]", (Path(__file__).resolve().parents[1] / "src/world/hung.ts").read_text(), re.M)
     made = set(tree.query(shapely.points([(float(x), -float(z)) for x, z in hung]), predicate="intersects")[1].tolist()) if hung else set()
     log("buildings with hand-made things on them", len(made))
+    # What the county knows: a home of wood or of brick, see homes.py.
+    known_walls, homes = {}, Path(__file__).resolve().parent / "homes.json"
+    if homes.exists():
+        rec = json.loads(homes.read_text())
+        for q, i in zip(*tree.query(shapely.points([(x, -z) for x, z, _ in rec]), predicate="intersects").tolist()):
+            known_walls[i] = rec[q][2]
+    log("homes whose walls the county knows", len(known_walls))
     # ---- material and colour, one decision per row ----
     style, tone, look, sell = st.copy(), np.zeros(len(B), int), np.zeros(len(B), int), np.zeros(len(B), int)
     for i, b in enumerate(B):
@@ -230,6 +238,8 @@ def main():
                 s = GREYSTONE if dice(key, "stone") < (0.12, 0.26, 0.2, 0.3)[part] else BRICK
             else:
                 s = BRICK
+            if i in known_walls:
+                s = FRAME if known_walls[i] == 1 else GREYSTONE if s == GREYSTONE else BRICK
         style[i] = s
         r = dice(key, "tone")
         if s in (BRICK, STORE, COURTYARD):  # red, deep red, brown red, orange red | brown, plum | buff, cream, tan

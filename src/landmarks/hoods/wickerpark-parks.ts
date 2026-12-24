@@ -26,4 +26,4 @@ export function dean(k: Kit) {
   ironFence(k, [[-1696.4, 1467.6], [-1711.2, 1454.9], [-1733.5, 1435.8], [-1749.6, 1422]], { h: 1.3, gates: [[-1711.2, 1454.9], [-1741, 1429.4]], gap: 3 });
   parkSign(k.at(-1744.6, 1429.6, 0.86), { name: 'DEAN PLAYGROUND' }); for (const [x, z, a] of [[-1728.6, 1458.2, -0.8], [-1733.6, 1449.6, 0.86], [-1740.6, 1443.8, 0.86]]) bench(k.at(x, z, a));
 }
-export const park529 = (k: Kit) => parkSign(k.at(-2674.6, 851.6, Math.PI - 0.6), { name: 'PARK NO. 529', lines: ['CHICAGO PARK DISTRICT'] });
+export const park529 = (k: Kit) => parkSign(k.at(-2672.5, 853.5, Math.PI - 0.6), { name: 'PARK NO. 529', lines: ['CHICAGO PARK DISTRICT'] });

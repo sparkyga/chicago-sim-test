@@ -21,7 +21,9 @@ type Zone = [y0: number, y1: number, color: number, code: number];
 
 /** One flat stretch of a front. u runs from its left end, y from the street. */
 export class Panel {
-  readonly holes: Hole[] = [];
+  holes: Hole[] = [];
+  /** The wall is drawn: what comes now goes on its face at once. */
+  private laid = false;
   /** Its own wall, if that differs from the rest of the front. */
   own?: Zone[];
   paint(...z: ([number, number] | [number, number, number])[]) { this.own = zoned(z, this.f.y0); return this; }
@@ -29,7 +31,7 @@ export class Panel {
   /** Draw in the frame of this panel: +x out, z to the reader's left from its middle, x = 0 on its face. */
   go(u = this.l / 2, x = 0, y = 0) { const s = this.l / 2 - u, c = Math.cos(this.t), e = Math.sin(this.t); this.f.p.frame(this.x + c * x + e * s, y, this.z - e * x + c * s, this.t); return this.f.p.draw; }
   /** The middle `u`, the foot, width and height. */
-  win(u: number, y: number, w: number, h: number, o: W = {}) { this.holes.push({ a: u - w / 2, b: u + w / 2, y0: y, y1: y + h, w: o }); return this; }
+  win(u: number, y: number, w: number, h: number, o: W = {}) { const q = { a: u - w / 2, b: u + w / 2, y0: y, y1: y + h, w: o }; if (this.laid) { this.holes = [{ ...q, w: { ...o, on_: true } }]; this.lay([[-0.6, -0.6, 0, 0]]); } else this.holes.push(q); return this; }
   door(u: number, y: number, w: number, h: number, color: number, o: W = {}) { return this.win(u, y, w, h, { sill: false, ...o, door: color }); }
   /** The same window `n` times, spread evenly from u0 to u1. */
   wins(u0: number, u1: number, n: number, y: number, w: number, h: number, o: W = {}) { for (let i = 0; i < n; i++) this.win(u0 + ((u1 - u0) * (i + 0.5)) / n, y, w, h, { ...o, on: o.on ?? (i * 7 + Math.round(y * 3)) % 5 === 1 }); return this; }
@@ -39,7 +41,7 @@ export class Panel {
   /** Upright strip with foot and head: a pilaster. */
   pilaster(u: number, y0: number, y1: number, w: number, color: number, d = 0.14) { this.box(u, y0, w, y1 - y0, d, color); this.box(u, y0, w + 0.14, 0.25, d + 0.06, color); this.box(u, y1 - 0.3, w + 0.16, 0.3, d + 0.09, color); return this; }
   /** A free column with its load on top left to others. */
-  column(u: number, x: number, y0: number, y1: number, r: number, color: number) { const S = this.go(u, x); S.cyl(0, 0, y0, y1, r, r * 0.86, 10, color, CUT); S.box(0, y0 + 0.08, 0, r * 2.7, 0.16, r * 2.7, color, CUT); S.box(0, y1 - 0.09, 0, r * 2.8, 0.18, r * 2.8, color, CUT); if (y0 < 2.5) this.f.p.bump(-r, r, -r, r, y0, y1); return this; }
+  column(u: number, x: number, y0: number, y1: number, r: number, color: number) { color = mute(color); const S = this.go(u, x); S.cyl(0, 0, y0, y1, r, r * 0.86, 10, color, CUT); S.box(0, y0 + 0.08, 0, r * 2.7, 0.16, r * 2.7, color, CUT); S.box(0, y1 - 0.09, 0, r * 2.8, 0.18, r * 2.8, color, CUT); if (y0 < 2.5) this.f.p.bump(-r, r, -r, r, y0, y1); return this; }
   /** Pitched top of a wall: a triangle on the face, coping, and a roof that runs back. */
   gable(u0: number, u1: number, y0: number, y1: number, color: number, code: number, o: { roof?: number; back?: number; trim?: number; over?: number; tip?: boolean } = {}) {
     color = mute(color); const { roof = C.slate, back = 6, trim = C.lime, over = 0.16, tip = false } = o, S = this.go(), a = this.l / 2 - u0, b = this.l / 2 - u1, m = (a + b) / 2, x = 0.01; S.tri([x, y0, a], [x, y0, b], [x, y1, m], color, code);
@@ -70,7 +72,9 @@ export class Panel {
   }
   /** Stone steps down to the street from a landing at `y`. `x` is how deep the landing is. */
   stoop(u: number, w: number, y: number, o: { x?: number; color?: number; iron?: boolean; walls?: boolean; run?: number } = {}) {
-    const { x = 1, color = C.lime, iron = true, walls = false } = o, run = o.run ?? Math.max(0.5, Math.round(y / 0.17) * 0.27), p = this.f.p; if (y < 0.12) return this; const [px, pz] = this.spot(u, 0), c = Math.cos(this.t), e = Math.sin(this.t), q = (a: number, s: number): XZ => [px + c * a + e * s, pz - e * a + c * s];
+    const { iron = true, walls = false } = o, color = mute(o.color ?? C.lime), p = this.f.p; let x = o.x ?? 1, run = o.run ?? Math.max(0.5, Math.round(y / 0.17) * 0.27);
+    // Steps end before the sidewalk: steeper first, then with less of a landing.
+    const paved = () => [-w / 2, 0, w / 2].some((s) => { const [a, b] = this.spot(u + s, x + run + 0.1), [X, , Z] = p.world(a, 0, b); if (!p.kit.g.world.chunkAt(X, Z)) return false; const c = p.kit.g.world.surface(X, Z).cls; return c >= 1 && c <= 6; }), least = Math.round(y / 0.17) * 0.2; while (run > Math.max(0.4, least) && paved()) run -= 0.05; while (x > 0.55 && !o.x && paved()) x -= 0.05; if (y < 0.12) return this; const [px, pz] = this.spot(u, 0), c = Math.cos(this.t), e = Math.sin(this.t), q = (a: number, s: number): XZ => [px + c * a + e * s, pz - e * a + c * s];
     // Floors are given in the frame of the place, so the steps are set out by corners.
     p.frame(); const n = Math.max(1, Math.round(y / 0.17)), S = this.go(u); S.box(x / 2, y / 2 - 0.3, 0, x, y + 0.6, w, color, CUT, 'kb'); for (let i = 1; i < n; i++) { const h = y - (y * i) / n; S.box(x + (run * (i - 0.5)) / (n - 1), h / 2 - 0.3, 0, run / (n - 1), h + 0.6, w, color, CUT, 'kb'); }
     const W3 = (a: number, h: number, s: number) => { const [X, Z] = q(a, s); return p.world(X, h, Z); }; p.floors.quad(W3(0, y, w / 2), W3(x, y, w / 2), W3(x, y, -w / 2), W3(0, y, -w / 2), 0.2, 6); { const [A, B, D] = W3(x, y, 0), [E, F, H] = W3(x + run, 0, 0); p.floors.ramp(A, B, D, E, F, H, w, 0.3, 6, n); }
@@ -85,7 +89,7 @@ export class Panel {
   }
   /** Bay that begins above the ground: its own front on `n` flat sides, closed below and above, with a foot that tapers. */
   oriel(u0: number, u1: number, y0: number, y1: number, d: number, color: number, code: number, each: (q: Panel, i: number) => void, o: { round?: boolean; n?: number; foot?: number; cap?: number; capColor?: number; roof?: number; cone?: number; slant?: number } = {}) {
-    const { foot = 0.8, capColor = color, cone = 0, roof = C.slate } = o, m = (u0 + u1) / 2, r = (u1 - u0) / 2, n = o.n ?? 6, sl = o.slant ?? d * 0.8, L: [number, number][] = o.round ? Array.from({ length: n + 1 }, (_, i): [number, number] => { const a = (Math.PI * i) / n; return [m - Math.cos(a) * r, Math.sin(a) * d]; }) : [[u0, 0], [u0 + sl, d], [u1 - sl, d], [u1, 0]];
+    color = mute(color); const { foot = 0.8, cone = 0, roof = C.slate } = o, capColor = mute(o.capColor ?? color), m = (u0 + u1) / 2, r = (u1 - u0) / 2, n = o.n ?? 6, sl = o.slant ?? d * 0.8, L: [number, number][] = o.round ? Array.from({ length: n + 1 }, (_, i): [number, number] => { const a = (Math.PI * i) / n; return [m - Math.cos(a) * r, Math.sin(a) * d]; }) : [[u0, 0], [u0 + sl, d], [u1 - sl, d], [u1, 0]];
     const pts = L.map(([u, x]) => this.spot(u, x)), g = new Front(this.f.p, pts, y0, y1, [[y0, y1, color, code]], 0); g.panels.forEach(each); g.done(false); this.f.p.frame(); const S = this.f.p.draw, w = this.f.p, top = (y: number, k: number, u: number, x: number): number[] => { const [X, Z] = this.spot(m + (u - m) * k, x * k); return [X, y, Z]; };
     for (let i = 0; i + 1 < L.length; i++) { const [a, b] = [L[i], L[i + 1]]; if (foot) S.quad(top(y0 - foot, 0.25, a[0], a[1]), top(y0 - foot, 0.25, b[0], b[1]), top(y0, 1, b[0], b[1]), top(y0, 1, a[0], a[1]), capColor, CUT); if (cone) S.tri(top(y1, 1.1, a[0], a[1]), top(y1, 1.1, b[0], b[1]), top(y1 + cone, 0, m, 0), roof, M.SHINGLE); } 
     flat(S, pts, y1 + 0.02, capColor); flat(S, [...pts].reverse(), y0, capColor); g.course(y1 - 0.12, y1 + 0.12, 0.12, capColor); g.course(y0, y0 + 0.18, 0.08, capColor); w.block(pts, y0, y1); return g;
@@ -95,12 +99,13 @@ export class Panel {
 
   /** Lay the wall round the holes and fill them. */
   lay(zones: Zone[]) {
+    this.laid = true;
     const S = this.go(), h = this.l / 2, z = (u: number) => h - u, deep = this.holes.filter((q) => !q.w.on_), us = [...new Set([0, this.l, ...deep.flatMap((q) => [q.a, q.b])])].filter((u) => u >= 0 && u <= this.l + 1e-6).sort((a, b) => a - b);
     for (const [y0, y1, c, code] of zones) { let from = 0, was = ''; const put = (a: number, b: number, v: number[]) => { for (let i = 0; i < v.length; i += 2) if (v[i + 1] - v[i] > 1e-3) S.quad([0, v[i], z(a)], [0, v[i], z(b)], [0, v[i + 1], z(b)], [0, v[i + 1], z(a)], c, code); }; let v: number[] = [];
       for (let i = 0; i + 1 < us.length; i++) { const m = (us[i] + us[i + 1]) / 2, w = [y0]; for (const q of deep.filter((q) => q.a < m && q.b > m && q.y1 > y0 && q.y0 < y1).sort((a, b) => a.y0 - b.y0)) w.push(Math.max(q.y0, y0), Math.min(q.y1, y1)); w.push(y1); const k = w.join(); if (k !== was) { if (was) put(from, us[i], v); from = us[i]; was = k; v = w; } } put(from, this.l, v); }
     const at = (y: number) => zones.find((q) => y >= q[0] && y < q[1]) ?? zones[zones.length - 1];
     for (const q of this.holes) {
-      const { a, b, y0, y1, w } = q, m = z((a + b) / 2), r = (b - a) / 2, X = w.on_ ? 0.02 : -DEEP, [, , c, code] = at(y1 - 0.05), rise = w.arch === 'round' ? r : w.arch === 'seg' ? r * 0.34 : 0, ys = y1 - rise, N = w.arch === 'round' ? 10 : 6, T = mute(w.trim ?? C.lime), P = (i: number, e = 0, x = 0): number[] => { const t = (Math.PI * i) / N; return [x, ys + Math.sin(t) * (rise + e), m + Math.cos(t) * (r + e)]; };
+      const { a, b, y0, y1, w } = q, m = z((a + b) / 2), r = (b - a) / 2, X = w.on_ ? 0.02 : -DEEP, [, , c, code] = at(y1 - 0.05), rise = w.arch === 'round' ? r : w.arch === 'seg' ? r * 0.34 : 0, ys = y1 - rise, N = w.arch === 'round' ? (r < 0.62 ? 6 : 8) : 4, T = mute(w.trim ?? C.lime), P = (i: number, e = 0, x = 0): number[] => { const t = (Math.PI * i) / N; return [x, ys + Math.sin(t) * (rise + e), m + Math.cos(t) * (r + e)]; };
       if (!w.on_) { S.quad([X, y0, m + r], [0, y0, m + r], [0, ys, m + r], [X, ys, m + r].slice() as number[], c, code, true); S.quad([0, y0, m - r], [X, y0, m - r], [X, ys, m - r], [0, ys, m - r], c, code, true); S.quad([X, y0, m + r], [0, y0, m + r], [0, y0, m - r], [X, y0, m - r], T, CUT, true); if (!rise) S.quad([X, y1, m - r], [0, y1, m - r], [0, y1, m + r], [X, y1, m + r], c, code, true); }
       if (rise && !w.on_) for (let i = 0; i < N; i++) { const p = P(i), s = P(i + 1); S.quad([0, y1, p[2]], p, s, [0, y1, s[2]], c, code, true); S.quad(P(i, 0, X), P(i), P(i + 1), P(i + 1, 0, X), c, code, true); }
       pane(S, X, m, y0, r * 2, y1 - y0, { ...w, on: w.on, rise });
@@ -119,7 +124,7 @@ export function bars(S: Shape, x: number, a: number, b: number, y: number, h: nu
 }
 /** Glass, frame and bars of a window, or the leaves of a door, in the plane x. `m` is the middle, `w` the width. */
 function pane(S: Shape, x: number, m: number, y: number, w: number, h: number, o: W & { rise?: number }) {
-  const { frame = C.dark, cols = 1, rows = o.arch ? [] : [0.52], rise = 0, on = false, glass = 0x2c3842, fan = false } = o, r = w / 2, ys = y + h - rise, N = o.arch === 'round' ? 10 : 6, code = on ? M.WINDOW : G, P = (i: number, k: number, e: number): number[] => { const t = (Math.PI * i) / N; return [x + e, ys + Math.sin(t) * (rise - k), m + Math.cos(t) * (r - k)]; }, sheet = (z0: number, z1: number, a: number, b: number, e: number, c: number, q = 0) => S.quad([x + e, a, z1], [x + e, a, z0], [x + e, b, z0], [x + e, b, z1], c, q), t = 0.075;
+  const { frame = C.dark, cols = 1, rows = o.arch ? [] : [0.52], rise = 0, on = false, glass = 0x2c3842, fan = false } = o, r = w / 2, ys = y + h - rise, N = o.arch === 'round' ? (r < 0.62 ? 6 : 8) : 4, code = on ? M.WINDOW : G, P = (i: number, k: number, e: number): number[] => { const t = (Math.PI * i) / N; return [x + e, ys + Math.sin(t) * (rise - k), m + Math.cos(t) * (r - k)]; }, sheet = (z0: number, z1: number, a: number, b: number, e: number, c: number, q = 0) => S.quad([x + e, a, z1], [x + e, a, z0], [x + e, b, z0], [x + e, b, z1], c, q), t = 0.075;
   sheet(m - r, m + r, y, ys, 0, glass, code); if (rise) for (let i = 0; i < N; i++) { S.tri([x, ys, m], P(i, 0, 0), P(i + 1, 0, 0), glass, code); S.quad(P(i, t, 0.03), P(i, 0, 0.03), P(i + 1, 0, 0.03), P(i + 1, t, 0.03), frame); }
   for (const s of [1, -1]) sheet(m + s * r - (s > 0 ? t : 0), m + s * r + (s > 0 ? 0 : t), y, ys, 0.03, frame); sheet(m - r, m + r, y, y + t, 0.03, frame); if (!rise) sheet(m - r, m + r, y + h - t, y + h, 0.03, frame); else if (fan || o.door !== undefined) sheet(m - r, m + r, ys - 0.04, ys + 0.04, 0.03, frame);
   if (fan) for (const a of [0.25, 0.5, 0.75]) S.beam([x + 0.03, ys, m], [x + 0.03, ys + Math.sin(a * Math.PI) * rise, m + Math.cos(a * Math.PI) * r], 0.035, frame);
@@ -144,7 +149,12 @@ export class Front {
   /** A band along the whole front from y0 to y1 that stands `d` out, closed above and below. `from` and `to` are panels, if it does not run through. */
   course(y0: number, y1: number, d: number, color: number, from = 0, to = this.panels.length, d0 = d) {
     color = mute(color); this.p.frame(); const S = this.p.draw, L = this.line.slice(from, to + 1), O = off(L, d), I = off(L, d0), n = L.length - 1, v = (q: XZ, y: number) => [q[0], y, q[1]];
-    for (let i = 0; i < n; i++) { S.quad(v(I[i], y0), v(I[i + 1], y0), v(O[i + 1], y1), v(O[i], y1), color, CUT); S.quad(v(L[i], y1), v(O[i], y1), v(O[i + 1], y1), v(L[i + 1], y1), color, CUT); if (y0 > 2) S.quad(v(L[i + 1], y0), v(I[i + 1], y0), v(I[i], y0), v(L[i], y0), color, CUT); }
+    for (let i = 0; i < n; i++) {
+      // A low band stops at a door or a porch that it would run across.
+      const q = this.panels[from + i], cuts = y1 > 3.4 ? [] : q.holes.filter((h) => h.w.sill === false && h.y0 < y1 - 0.02 && h.y1 > y0 && !h.w.on_).map((h) => [Math.max(0, h.a / q.l), Math.min(1, h.b / q.l)]).sort((a, b) => a[0] - b[0]), runs: number[][] = []; let t = 0; for (const [a, b] of cuts) { if (a - t > 0.01) runs.push([t, a]); t = Math.max(t, b); } if (1 - t > 0.01) runs.push([t, 1]);
+      const at = (a: XZ, b: XZ, f: number): XZ => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+      for (const [a, b] of runs) { const La = at(L[i], L[i + 1], a), Lb = at(L[i], L[i + 1], b), Oa = at(O[i], O[i + 1], a), Ob = at(O[i], O[i + 1], b), Ia = at(I[i], I[i + 1], a), Ib = at(I[i], I[i + 1], b); S.quad(v(Ia, y0), v(Ib, y0), v(Ob, y1), v(Oa, y1), color, CUT); S.quad(v(La, y1), v(Oa, y1), v(Ob, y1), v(Lb, y1), color, CUT); if (y0 > 2) S.quad(v(Lb, y0), v(Ib, y0), v(Ia, y0), v(La, y0), color, CUT); if (a > 0) S.quad(v(La, y0), v(Ia, y0), v(Oa, y1), v(La, y1), color, CUT, true); if (b < 1) S.quad(v(Ib, y0), v(Lb, y0), v(Lb, y1), v(Ob, y1), color, CUT, true); }
+    }
     S.quad(v(L[0], y0), v(I[0], y0), v(O[0], y1), v(L[0], y1), color, CUT, true); S.quad(v(I[n], y0), v(L[n], y0), v(L[n], y1), v(O[n], y1), color, CUT, true); return this;
   }
   /** Cornice: a bed, brackets or teeth `step` metres apart, a slab `d` out. */
@@ -181,3 +191,5 @@ export function bow(a: XZ, b: XZ, c: XZ, n = 6): XZ[] {
   const t = (v: XZ) => Math.atan2(v[1] - z, v[0] - x), r = Math.hypot(a[0] - x, a[1] - z), A = t(a), turn = (e: number) => { let w = e - A; while (w > Math.PI) w -= Math.PI * 2; while (w < -Math.PI) w += Math.PI * 2; return w; }, w = turn(t(c));
   return Array.from({ length: n + 1 }, (_, i): XZ => { const e = A + (w * i) / n; return [x + Math.cos(e) * r, z + Math.sin(e) * r]; });
 }
+/** Corners at the given shares of the way from a to b: a straight front in several panels. */
+export const parts = (a: XZ, b: XZ, ...t: number[]): XZ[] => [0, ...t, 1].map((f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]);

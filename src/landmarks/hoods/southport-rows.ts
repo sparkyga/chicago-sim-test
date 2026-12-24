@@ -7,7 +7,7 @@ import { box, clearWall, group, quarter, write, type Kit, type Place } from '../
 /** What hangs on the houses along Southport Avenue and Roscoe Street, after photos: gables, balconies, signs. The walls come from their pages in the book. */
 const B = M.BRICK, CUT = M.CONCRETE, IRON = 0x1f2326, STONE = 0xd3c9b2;
 /** An iron balcony on brackets, `w` wide and `d` deep, its floor at y. */
-function balcony(p: Place, S: Shape, z: number, w: number, y: number, d = 1.3) {
+export function balcony(p: Place, S: Shape, z: number, w: number, y: number, d = 1.3) {
   S.box(d / 2, y - 0.07, z, d, 0.14, w, 0x4a4744); for (const s of [1, -1]) S.quad([0, y - 0.7, z + s * (w / 2 - 0.2)], [0, y - 0.14, z + s * (w / 2 - 0.2)], [d * 0.8, y - 0.14, z + s * (w / 2 - 0.2)], [0, y - 0.7, z + s * (w / 2 - 0.2)], IRON, 0, true);
   const n = Math.round(w / 0.16); for (let i = 0; i <= n; i++) { const v = z - w / 2 + (w * i) / n; S.quad([d, y, v + 0.012], [d, y, v - 0.012], [d, y + 1, v - 0.012], [d, y + 1, v + 0.012], IRON, 0, true); } for (const s of [1, -1]) for (let i = 1; i < 7; i++) { const x = (d * i) / 7; S.quad([x - 0.012, y, z + (s * w) / 2], [x + 0.012, y, z + (s * w) / 2], [x + 0.012, y + 1, z + (s * w) / 2], [x - 0.012, y + 1, z + (s * w) / 2], IRON, 0, true); }
   S.box(d, y + 1, z, 0.06, 0.05, w + 0.06, IRON); for (const s of [1, -1]) S.box(d / 2, y + 1, z + (s * w) / 2, d, 0.05, 0.06, IRON); p.block([[0, z - w / 2], [d, z - w / 2], [d, z + w / 2], [0, z + w / 2]], y - 0.14, y);

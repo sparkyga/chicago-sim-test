@@ -1,3 +1,4 @@
+import { corner } from './lakeviewwest-covenant';
 import type { Game } from '../../game/game';
 import { clear, clearWall, group } from '../exteriors/kit';
 import { academy } from './lakeviewwest-alphonsus';
@@ -37,5 +38,6 @@ export function lakeviewwest(g: Game) {
   clear(g, -1536, -2507, 10, { doors: true }); group(g, 'ashlanddrum', -1534.6, -2508, 300, drum);
   clearWall(g, -1545.4, -2876.7, -1545.6, -2861.9, 4, { doors: false }); group(g, 'artis', -1542, -2868, 260, artis);
   group(g, 'zentemple', -1804, -2802, 180, (k) => { const p = k.wall(-1810.32, -2801.65, -1798.28, -2801.86); P.portal(p, { trim: P.CREAM, arch: 'flat', steps: 0.4, name: 'ZEN BUDDHIST TEMPLE' }); });
+  corner(g);
   clear(g, -1769.6, -2783.6, 2); group(g, 'corneliabaptist', -1770, -2784, 160, (k) => P.parishSign(k.at(-1769.8, -2783.6, 0.8), { name: 'CORNELIA AVENUE', lines: ['BAPTIST CHURCH', '1709 W CORNELIA'] }));
 }

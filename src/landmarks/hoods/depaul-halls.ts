@@ -65,6 +65,7 @@ export function centennial(k: Kit) {
     const n = Math.round(l / 5.2), u = l / n; bays(S, l, n, [{ y: street ? 0.3 : 1, w: u - 1.3, h: street ? 3.2 : 2, cols: 4, rows: 2, lit: 0.8 }, { y: 4.9, w: u - 1.6, h: 2.1, cols: 4, rows: 1 }, ...[8.2, 11.5, 14.8, 18.1].map((y) => ({ y, w: 1.5, h: 1.9, at: [-1.05, 1.05], cols: 2, rows: 1 }))].map((e) => ({ frame: e.y < 8 ? FR : 0xd9d5c8, glass: 0x2f4358, trim: LIMB, ...e })), { seed: i, pier: { w: 0.7, d: 0.22, h: H - 0.4, c: br } });
     for (const z of spots(l, n)) for (const y of [7.7, 11, 14.3, 17.6]) for (const e of [-1.05, 1.05]) S.box(0.05, y - 0.1 + 0.05, z + e, 0.1, 0.75, 1.7, tan, CUT, 'k'); if (street) for (const z of spots(l, n)) { canopy(q, 0.05, z, u - 1.1, 5.9, 1.3, 1.5, cloth); if (i === 0) canopy(q, 0.05, z, u - 1.1, 2.7, 1.1, 1.3, cloth); }
   });
+  { const [a, , b] = p.local(-267, 0, -569); p.frame(); p.box(a, H + 1.9, b, 24, 5, 20, 0xb5a68c, CUT, 'b'); } // the plant room, tan and as big as a house, as one sees it from the platform
   const D = p.frame().draw, [u, , v] = p.local(-284.9, 0, -582.9); for (const [a, y0, y1, r0, r1] of [[0, H - 0.2, H + 1.1, 3.6, 6.2], [0, H + 1.1, H + 1.45, 6.3, 6.3], [0, H + 1.45, H + 2.6, 6.2, 1]]) D.cyl(u, v, y0, y1, r0 + a, r1, 8, y0 > H + 1.2 ? 0x8b8375 : 0xb9ad94, CUT);
 }
 
@@ -91,12 +92,13 @@ export function seton(k: Kit) {
 /** DePaul Art Museum beside the tracks: three tall storeys of brick, blind fields with stone lintels at the sides, a round arch of glass on Fullerton. */
 export function museum(k: Kit) {
   const R: XZ[] = [[-216.33, -586.24], [-215.51, -555.31], [-202.02, -555.4], [-202.32, -572.77], [-198.7, -572.94], [-198.87, -576.29], [-202.49, -576.29], [-202.68, -586.24]], H = 14.6, br = 0x87543f, GR = 0xb9b4a8;
-  body(k, { ring: R, y: k.ground(-209, -589), h: H, wall: br, parapet: 0.5, coping: 0x5c3c30 }, (S, l, i, q) => {
+  const { p } = body(k, { ring: R, y: k.ground(-209, -589), h: H, wall: br, parapet: 0.5, coping: 0x5c3c30 }, (S, l, i, q) => {
     brick(S, l, H, br); face(S, 0.05, -l / 2, l / 2, -1, 0.6, 0x33302e); for (const [y, d] of [[H - 0.8, 0.14], [H - 0.35, 0.34], [H, 0.5]]) course(S, y, l, 0.4, 0x7a4b39, d); if (l < 9) return;
     if (i === 7) { for (const y of [4.7, 9.4]) course(S, y, l, 0.34, GR, 0.2); for (const s of [1, -1]) for (const e of [1.45, 3.9]) for (const y of [5.4, 10]) { light(S, y, s * e, 1.7, 3.1, { rows: 3, frame: 0x8d9290, glass: 0x7f8f96, trim: GR, head: 0.3 }); } for (const z of [-5.6, 0, 5.6]) S.box(0.14, 9.2, z, 0.28, 9.2, 0.8, br, B, 'k');
       S.box(0.05, 1.3, 0, 0.1, 2.6, 3.8, 0x4c5a60, 0, 'kb'); light(S, 0.2, 0, 3.6, 3.7, { arch: true, cols: 4, rows: 2, frame: FR, glass: 0x74868c, lit: 1, sill: false, x: 0.1 }); ring(S, 0.02, 0.2, 0, 1.85, 0.35, 1.85, 0.2, br, B, { n: 10 }); for (const s of [1, -1]) { light(S, 0.1, s * 4.4, 1.8, 3.3, { cols: 2, rows: 1, frame: FR, glass: 0x5d6d72, lit: 1, sill: false }); S.box(0.06, 3.75, s * 4.4, 0.12, 0.5, 2.0, FR, 0, 'k'); } letters(q, 'ART MUSEUM', 0.22, 5.25, 0, 7.6, 0.5, '#d9d4c6'); return; }
     const n = Math.round(l / 3.4); for (const y of [4.6, 9.3]) course(S, y, l, 0.26, GR, 0.12); spots(l, n).forEach((z, j) => { S.box(0.1, 6.8, z + l / n / 2, 0.2, 12.4, 0.7, br, B, 'k'); for (const [f, y] of [[0, 3.2], [1, 7.9], [2, 12.6]]) { S.box(0.04, y + 0.25, z, 0.08, 0.5, 1.9, GR, CUT, 'k'); if (i !== 1 && (j === 4 || j === 6)) light(S, y - 2.8, z, 1.0, 2.7, { rows: 3, frame: 0x8d9290, glass: 0x7f8f96, trim: GR, seed: f }); } });
   });
+  const [u, , v] = p.frame().local(-209.4, 0, -569); p.box(u, H + 1.3, v, 8.4, 3.6, 17, 0x7d8286, M.CORRUGATED, 'b');
 }
 
 /** McCabe Hall: seven storeys of orange brick, a lift shaft higher than the roof, and at the end toward the tracks a wall painted from the ground to the roof. The picture is ours. */

@@ -1,6 +1,6 @@
 # Bucktown
 
-45 pages in `src/world/book/bucktown.ts`, hand-made pieces in `src/landmarks/hoods/bucktown-*.ts`. Pictures: `hood-bucktown-before-after.jpg`, `hood-bucktown-corners.jpg`. Scores are my own, from comparing with the photos. Where there was no photo, the score says how sure I am of the building, not how nice it looks.
+69 pages in `src/world/book/bucktown.ts`, hand-made pieces in `src/landmarks/hoods/bucktown-*.ts`. Pictures: `hood-bucktown-before-after.jpg`, `hood-bucktown-corners.jpg`. Scores are my own, from comparing with the photos. Where there was no photo, the score says how sure I am of the building, not how nice it looks.
 
 | Building | Source | What was done | Before | After |
 |---|---|---|---|---|
@@ -22,7 +22,7 @@
 | Midtown Athletic Club | an aerial photo, one from the street, one of the pool | gabled halls, black block, glass hotel, pool behind planks | 1 | 7 |
 | Triangle Square and 1701 W Webster | six photos and drawings | both drawn whole, the map has an empty lot there | 0 | 8 |
 | Self-storage loft, 2001 N Elston | one photo | page, red letters on the roof | 3 | 7 |
-| 2211 N Elston, 2525 N Elston, car dealer, three stores | one photo of each, most from the air | pages, glass front of the dealer | 3 | 5 |
+| 2211 N Elston, 2525 N Elston, three stores | one photo of each, most from the air | pages | 3 | 5 |
 | WhirlyBall | one photo of the building site | page | 3 | 5 |
 | Margie's corner, Western and Milwaukee | three photos | page, yellow band, awnings, chairs | 2 | 8 |
 | Irazú | one photo at dusk | page, awnings, planters, lights, sign | 2 | 7 |
@@ -34,10 +34,20 @@
 | Tavern at Webster and Seeley | one photo | page, sign | 3 | 6 |
 | 1880 N Milwaukee, 2044 N Damen | the architects' picture, one photo of the building site | drawn whole on lots where the map has nothing or a low shop | 0 | 7 |
 | 1914, 1900, 1876 and 1920 N Milwaukee, A.M. 1980 | one photo each, of 1999 and 2018 | pages | 3 | 6 |
+| Car dealer, 2501 N Elston | a photo from the avenue, found later | glass hall, silver band, white slab | 3 | 7 |
+| Western Avenue from the trail to the station, nine houses | two photos from above the street | pages; letters and yellow foot at Delgado's | 3 | 6 |
+| The Art of Chicken, 2041 N Western | one photo | page, black front with a rooster of our own | 3 | 6 |
+| 2044, 2104, 2165 and 2237 N Western, 1910 W Fullerton | one photo each, mostly of the ground floor | pages | 3 | 5 |
+| Corner store at Armitage and Leavitt | two photos | page | 3 | 7 |
+| 2117, 2119, 2125 and 2131 N Damen | two photos | pages | 3 | 6 |
+| 1802 N Damen at the ramp, corner of Damen and Armitage, 1813 N Milwaukee | one or two photos each | pages | 3 | 6 |
+| 2044 W Armitage | the architects' picture, the house is not finished | page | 3 | 5 |
 | Seven houses on Wolcott, Wood and Winchester | three photos that name the address | pages | 3 | 6 |
 | 2343 N Damen, 2036 W Armitage, brick block at the trail | one photo each | pages | 3 | 6 |
 
-Not touched for lack of a photo that surely shows the building: Bubbles Academy, Chicago Actors Studio, the convent of Saint Mary of the Angels, Green Dolphin Street, the banks and clinics, Target, Home Depot, Kohl's, Best Buy, Mariano's and the other large stores.
+Not touched for lack of a photo that surely shows the building: Bubbles Academy, Chicago Actors Studio, the convent of Saint Mary of the Angels, Green Dolphin Street, the Leavitt Street Inn, Red June, Remedy, Sam's Red Hots, the bank and clinics, Target, Home Depot, Kohl's, Best Buy, Mariano's and the other large stores.
+
+New houses of 2024 and later at 2115 N Damen, 1950 W Dickens and 2127 N Damen are not there: a page cannot make a house taller than the survey.
 
 ## For LOG.md: what is guessed
 
@@ -48,10 +58,19 @@ Not touched for lack of a photo that surely shows the building: Bubbles Academy,
 - Triangle Square, 1701 W Webster, 1880 N Milwaukee and 2044 N Damen are younger than the survey. Their heights are counted in floors. 1880 N Milwaukee follows the architects' picture, not the finished house.
 - 1951 W Dickens stands as it was in 2025. A permit for a new house there was given in 2026.
 - 1655 W Cortland, the shop fronts and the signs show the years of their photos, 2009 to 2026.
+- On Western Avenue and Damen Avenue several photos show only the shop front or one side; the rest of those houses follows the rules.
+- 1802 N Damen: that the green wall in one photo and the red front in another belong to the same house is a conclusion from where they were taken.
 - From far away the new houses on Elston Avenue show only when their block of the map has loaded.
 
 ## Checks
 
-- `tsc` clean, `book` 4/4, `fronts` 8/8 at 18:25.
-- `houses` 3/4 after merging the common branch at 19:14: it names 17 spots, all of other parts, none of Bucktown.
-- The full sweep of 18:50 found one trap on the whole map, the closed roof yard of Triangle Square in its first form. The house was rebuilt since, with the yard open toward the pool.
+On the last code, common branch of 20:15 merged:
+
+- `tsc` clean, `book` 4/4, `fronts` 9/9, `playgrounds` 2/2.
+- `houses` 3/4. It names 22 spots at buildings with hand-made things on them, all in other parts, none in Bucktown: walk-street, edge:124, edge:79, tn2960, tn3150, clark, jamesschool, astor1240 with goethe.
+- The full sweep finds no trap in Bucktown. Four small places without a way out are left elsewhere: (1855, 1619), (1803, 1281), (1190, 323), (1697, 1187).
+
+On earlier code of the evening:
+
+- `visit` 12/12, at about 19:30.
+- The first full sweep found one trap on the whole map, the closed roof yard of Triangle Square in its first form. The house was rebuilt with the yard open toward the pool.
