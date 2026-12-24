@@ -14,6 +14,10 @@ const BARS = 40, BRICK = 20, BOARDS = 22, CONCRETE = 23, CLOTH = 26, LOUVER = 30
 const AWNING = [0x7a2420, 0x224834, 0x1e2e4e, 0x26282a, 0x5c2834, 0x3a545c, 0x6b5a3a], ROOFS = [0x55504c, 0x4a4b4f, 0x5e5048, 0x474f4d, 0x63483f];
 const hex = (c: number[]) => (Math.round(c[0]) << 16) | (Math.round(c[1]) << 8) | Math.round(c[2]);
 
+/** The seven bars of a digit: left, right, bottom, top. And which of them make which digit. */
+const LED: Record<string, number[]> = { a: [0.05, 0.27, 0.70, 0.78], b: [0.24, 0.32, 0.42, 0.74], c: [0.24, 0.32, 0.06, 0.38], d: [0.05, 0.27, 0, 0.08], e: [0, 0.08, 0.06, 0.38], f: [0, 0.08, 0.42, 0.74], g: [0.05, 0.27, 0.35, 0.43] };
+const LEDS = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
+
 /** What stands before, behind and on top of the ordinary houses: steps and porches, balconies, canopies, the wooden stairs of the alleys, chimneys,
  *  coolers, tanks. All placed by rule, in the measure of `floors` and `frontOf`, so that doors meet steps. */
 export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, posts: Posts, steps: number[], doors: number[], pads: number[]) {
@@ -96,6 +100,21 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
       S.box(0, 1.05, 0, 0.85, 1.75, 0.5, 0xd8d5cc, 0, 'b'); S.box(0, 1.86, 0, 0.9, 0.26, 0.54, paint, 8, 'b'); S.quad([0.26, 1.05, 0.262], [-0.26, 1.05, 0.262], [-0.26, 1.5, 0.262], [0.26, 1.5, 0.262], 0x24282b, 9); S.quad([-0.26, 1.05, -0.262], [0.26, 1.05, -0.262], [0.26, 1.5, -0.262], [-0.26, 1.5, -0.262], 0x24282b, 9);
       for (const o of [-1.15, 1.15]) S.cyl(o, 0, 0.1, 1.05, 0.08, 0.08, 6, 0xc79a2c);
       posts.push(X, Z, 0.55, y, y + 1.9);
+    }
+    // The sign with the prices, crosswise at the nearest sidewalk. The numbers are made up.
+    let spot: number[] | null = null;
+    for (let k = 0; k < 16; k++) for (let d = 3, dx = Math.cos((k * Math.PI) / 8), dz = Math.sin((k * Math.PI) / 8); d < 26; d += 0.5) {
+      const x = mx + dx * d, z = mz + dz * d, q = kind(c + x, c + z); if (q === 1 || wall(x, z)) break;
+      if (q === 6) { const X = x - dx * 1.5, Z = z - dz * 1.5; if ((!spot || d < spot[0]) && !inRing(r, X - dx * 0.9, Z - dz * 0.9) && !wall(X - dx, Z - dz) && !empty(c + X, c + Z)) spot = [d, c + X, c + Z, dx, dz]; break; }
+    }
+    if (!spot || spot[1] < 1 || spot[2] < 1 || spot[1] > size - 1 || spot[2] > size - 1) return;
+    const [, X, Z, dx, dz] = spot, y = H.at(X, Z) + 0.12;
+    S.at(X, y, Z, Math.atan2(-dx, -dz)); S.box(0, 3.72, 0, 0.26, 3.0, 1.9, 0x1b1e21, 0, ''); S.box(0, 4.92, 0, 0.32, 0.72, 1.98, paint, 8, '');
+    for (const o of [-0.7, 0.7]) { S.box(0, 1.1, o, 0.15, 2.4, 0.15, 0x3a3d40, 0, 'tb'); posts.push(X + dx * o, Z + dz * o, 0.14, y, y + 5.2); }
+    for (const s of [1, -1]) for (let row = 0; row < 2; row++) {
+      const v = 2.42 + row * 1.08, bar = (u0: number, u1: number, v0: number, v1: number, h: number) => S.quad([s * 0.14, v + v0, -s * u0], [s * 0.14, v + v0, -s * u1], [s * 0.14, v + v1, -s * u1], [s * 0.14, v + v1, -s * u0], h, 8), lit = row ? 0xe8e4d8 : 0x6fd08a;
+      bar(-0.86, -0.42, 0.16, 0.6, row ? 0xd8d3c6 : 0x3f8f58);
+      [3 + (bseed[b] % 2), Math.floor(dice(bseed[b], 95 + row) * 10), 9].forEach((n, k) => { const u = -0.3 + k * 0.42; for (const q of LEDS[n]) { const [u0, u1, v0, v1] = LED[q]; bar(u + u0, u + u1, v0, v1, lit); } });
     }
   };
   /** A railing of thin bars with a rail on top: from one local point to another, both at the foot. */

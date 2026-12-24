@@ -246,11 +246,12 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   float topH = (st > 0.5 && st < 1.5 ? 0.4 : 0.8) + spare, sp = 2.45, ww = 1.0, s0 = 0.72, s1 = 0.42, skip = 0.0, dep = 0.13, m2 = 1.0;
   int band_ = mark & 3;
   #ifdef BIG
+  bool steel = st > 11.5 && st < 12.5 && col.g < 0.06, flats = st > 11.5 && st < 12.5 && col.g > 0.54;
   bool tower = false, store = st > 7.5 && st < 8.5 && !shopH, tall_ = st > 12.5 && st < 13.5, hall = bay && ent, engines = st > 8.5 && st < 9.5 && win == 3 && ent && !side && !bay;
   if (st > 13.5) sp = 99.0;
   else if (st < 6.5 || st > 8.5 && st < 10.5) {
   #else
-  const bool tower = false, store = false, tall_ = false, hall = false, engines = false, loggia = false, lobby = false, dock = false;
+  const bool steel = false, tower = false, store = false, tall_ = false, hall = false, engines = false, loggia = false, lobby = false, dock = false;
   if (st < 0.5) sp = 99.0;
   else {
   #endif
@@ -263,7 +264,10 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   } else if (st < 7.5) { sp = 4.2; ww = 3.2; s0 = 0.95; s1 = 0.45; dep = 0.18; }
   else if (st < 8.5) { sp = 9.0; ww = 4.0; s0 = 2.2; skip = 0.55; if (store && !side) { ww = 5.8; s0 = 0.7; s1 = 0.3; skip = 0.25; } }
   else if (st < 11.5) { sp = 3.4; ww = 2.7; s0 = 0.6; s1 = 0.35; m2 = 2.0; tower = true; dep = 0.2; }
-  else if (st < 12.5) { sp = 1.55; ww = 1.43; s0 = 0.08; s1 = 0.75; tower = true; dep = 0.02; }
+  else if (st < 12.5) { // glass: with a frame of its tint, in black steel with a fin at every pane, or flats between the white edges of their floors
+    sp = 1.55; ww = 1.43; s0 = 0.08; s1 = 0.75; tower = true; dep = 0.02;
+    if (steel) { ww = 1.36; s0 = 0.30; s1 = 0.62; dep = 0.09; } else if (flats) { sp = 3.3; ww = 3.2; s0 = 0.05; s1 = 0.34; m2 = 2.0; dep = 0.06; }
+  }
   else { sp = 3.6; ww = 1.3; topH = 1.4; dep = 0.25; }
   #else
   }
@@ -288,7 +292,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   if (!tower && !tall_ && st < 6.5) hi = min(hi, lo + 2.25); else if (store) hi = min(hi, side ? lo + 1.4 : 3.2);
   float on = blank || iv < 0.0 || iv >= lvw ? 0.0 : step(skip, h21(vec2(iu * 3.1 + sd, floor(L * 7.0))));
   #ifdef BIG
-  bool loggia = st > 10.5 && st < 11.5 && kind != 0 && fract(sd * 0.37) < 0.6 && mod(iu + floor(sd * 0.1), fract(sd * 0.73) < 0.5 ? 2.0 : 3.0) < 0.5 && L > 9.0 && iv > 0.5; // open balconies, one over the other
+  bool loggia = (st > 10.5 && st < 11.5 && fract(sd * 0.37) < 0.6 || flats) && kind != 0 && mod(iu + floor(sd * 0.1), fract(sd * 0.73) < 0.5 ? 2.0 : 3.0) < 0.5 && L > 9.0 && iv > 0.5; // open balconies, one over the other
   bool lobby = st > 10.5 && st < 12.5 && ground && !shopH && !hall && kind == 2 && iv < 0.5 && fh > 2.6;
   if (lobby) { a = cw * 0.5 - 0.22; lo = 0.05; hi = fh - 0.45; dep = 0.7; on = 1.0; loggia = false; }
   if (loggia) { a = cw * 0.5 - 0.12; lo = 0.06; hi = fh - 0.30; dep = 1.15; }
@@ -469,7 +473,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
     #endif
     vec3 inside = mix(room, cloth * 0.62, cur * 0.9);
     bool glassy = st > 11.5 && st < 12.5;
-    vec3 pane_ = mix(inside * shade, refl, glassy ? fres + 0.16 : fres * 0.8);
+    vec3 pane_ = mix(inside * shade, refl, glassy ? fres + (steel ? 0.03 : 0.16) : fres * 0.8);
     #ifdef BIG
     if (tall_) pane_ = mix(lead * 0.42, refl, fres * 0.55); // by day coloured glass is dark from outside
     #endif
@@ -586,7 +590,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
     }
   }
   // Styles with their own patterns.
-  if (st > 11.5 && st < 12.5) c = mix(c, vec3(0.10, 0.14, 0.17), (1.0 - far) * 0.5 * band(fv, hi, fh + 0.1, g));
+  if (st > 11.5 && st < 12.5 && !steel && !flats) c = mix(c, vec3(0.10, 0.14, 0.17), (1.0 - far) * 0.5 * band(fv, hi, fh + 0.1, g));
   if (st > 10.5 && st < 11.5 && kind != 0) c = mix(c, col * 1.10, (1.0 - far) * band(fv, fh - 0.28, fh + 1.0, g));
   if (st > 13.5 && st < 14.5) { // a parking deck: one looks in under lamps, over the rows of cars
     float y = mod(v, 3.1), w = max(6.0, L / max(1.0, floor(L / 8.0))), x = mod(u, w), top_ = step(H - 1.5, v), way = ent && !side && ground && floor(u / w) == floor(0.5 * L / w) && v < 3.1 ? 1.0 : 0.0;
