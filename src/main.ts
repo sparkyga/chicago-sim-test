@@ -2,6 +2,7 @@ import { Vector3 } from 'three';
 import './ui/style.css';
 import { audio } from './core/audio';
 import { Input } from './core/input';
+import { readLayout } from './core/keys';
 import { Live } from './core/live';
 import { Store } from './core/save';
 import { loadSettings, saveSettings, type Settings } from './core/settings';
@@ -35,6 +36,7 @@ async function boot() {
     let stage: Stage;
     try { stage = new Stage(host, settings); } catch (e) { console.error(e); throw new Error('This browser gives no 3D graphics (WebGL 2). Switch on graphics acceleration in its settings, or use another browser.'); }
     const input = new Input(stage.renderer.domElement);
+    void readLayout();
     document.body.classList.toggle('is-touch', input.touch);
     const [man, atlas] = await Promise.all([loadManifest(BASE), Atlas.load(BASE)]);
     const world = new World(man, BASE, settings.viewRadius), live = new Live();
@@ -106,14 +108,14 @@ async function boot() {
       pad(dt);
       game.frame(dt);
       if (!game.settled && !started && world.isReady(player.x, player.z) && game.sites.ready(player.x, player.z)) {
-        const wet = world.surface(player.x, player.z).water, ride = back ? store.data.ride : '', spot = back && !(ride && wet) ? game.openSpot(player.x, player.z) : null;
+        const wet = world.surface(player.x, player.z).water, ride = back ? store.data.ride : '', up = back ? game.perch(player.x, player.z, was!.y) : null, spot = back && up === null && !(ride && wet) ? game.openSpot(player.x, player.z) : null;
         game.settled = true;
-        game.arrive(spot?.[0] ?? player.x, spot?.[1] ?? player.z, player.yaw, back ? 0 : -0.04);
-        if (ride || (back && !spot && wet)) game.garage.summon(ride || 'boat'); // on the lake nobody should come back swimming
+        game.arrive(spot?.[0] ?? player.x, spot?.[1] ?? player.z, player.yaw, back ? 0 : -0.04, up);
+        if (ride || (back && up === null && !spot && wet)) game.garage.summon(ride || 'boat'); // on the lake nobody should come back swimming
         hud.ready(back ? `Continue in ${game.explore.areaAt(player.x, player.z).replace(/^The /, 'the ')}`.replace('in Lake Michigan', 'at Lake Michigan').replace('in the lakefront', 'at the lakefront') : 'Start', back);
       }
       hud.setPad(input.padded && !input.touch);
-      hud.message(started && (!game.settled || !world.isReady(player.x, player.z, 20)) ? 'Loading this block' : null);
+      hud.message(started && (!game.settled || !world.isReady(player.x, player.z, 20)) ? !world.missing(player.x, player.z) ? 'Loading this block' : navigator.onLine === false ? 'No connection. This block comes as soon as there is one.' : `This block does not arrive. I keep trying. ${hud.how('M opens the map.', 'You can go elsewhere with Map.')}` : null);
       if (game.question.root.hidden) hud.tick(dt); // place names wait until a question is answered
       store.tick(dt);
       if (started && settings.minimap) mini.update(dt, Math.hypot(player.vx, player.vz));
@@ -170,6 +172,7 @@ async function boot() {
     menu.onOpen = () => { input.active = false; input.clear(); input.unlock(); audio.hush(true); show(true); };
     menu.onClose = () => { game.studio = null; stage.lens(); show(false); input.clear(); if (started) play(); }; // the key that closed it must not open it again
     const show = (on: boolean) => { hud.root.classList.toggle('under', on); if (on && menu.tab === 'map') game.mapOpened = true; };
+    store.onLost = () => hud.say('This browser does not keep your progress: its storage is full or switched off. A code under Settings, Move to another device, saves it.', 9);
     input.onRefused = () => hud.say('Click to look around', 5);
     // Losing the mouse, as with Escape, opens the menu. Notices can come late, so look again a moment later.
     input.onLockChange = (on) => { if (!on) setTimeout(() => { if (!input.locked && started && input.active && !menu.isOpen) menu.open('help'); }, 90); };
@@ -212,7 +215,7 @@ async function boot() {
     requestAnimationFrame(loop);
   } catch (e) {
     console.error(e);
-    hud.fail(`${e instanceof Error ? e.message : e}`);
+    hud.fail(e instanceof Error && e.cause ? 'The map did not arrive. Check the connection.' : `${e instanceof Error ? e.message : e}`);
   }
 }
 

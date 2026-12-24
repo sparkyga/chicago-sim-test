@@ -88,7 +88,7 @@ function regrade(a: Record<string, any>, grades: NonNullable<NearJob['grade']>, 
 self.onmessage = async (e: MessageEvent<Job>) => {
   const j = e.data;
   try {
-    const p = await loadPack(j.url), a = p.a;
+    const p = await loadPack(j.url, j.type === 'near' ? 1 : 4), a = p.a;
     let res: Record<string, unknown>;
     if (j.type === 'near') {
       if (j.clear?.length) { clear(a, j.clear, j.size); clearDecks(a, j.clear, j.size); }

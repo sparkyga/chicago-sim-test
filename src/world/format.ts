@@ -1,3 +1,5 @@
+import { get } from '../core/get';
+
 /** Reader for the chunk container written by pipeline/binfmt.py. */
 export type Arr = Uint8Array | Int8Array | Uint16Array | Int16Array | Uint32Array | Int32Array | Float32Array;
 export interface Pack { a: Record<string, Arr>; m: Record<string, number>; buffer: ArrayBuffer }
@@ -6,10 +8,14 @@ const CTOR: Record<string, new (b: ArrayBuffer, o: number, n: number) => Arr> = 
   u1: Uint8Array, i1: Int8Array, u2: Uint16Array, i2: Int16Array, u4: Uint32Array, i4: Int32Array, f4: Float32Array,
 };
 
-export async function loadPack(url: string): Promise<Pack> {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
-  let buf = await res.arrayBuffer();
+export async function loadPack(url: string, tries = 4): Promise<Pack> {
+  let buf: ArrayBuffer;
+  // The connection can also break in the middle of a file.
+  for (let i = 1; ; i++) {
+    const res = await get(url, tries);
+    if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+    try { buf = await res.arrayBuffer(); break; } catch (e) { if (i >= tries) throw e; }
+  }
   const h = new Uint8Array(buf, 0, 2);
   if (h[0] === 0x1f && h[1] === 0x8b) {
     const s = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));

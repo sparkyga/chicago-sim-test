@@ -1,3 +1,4 @@
+import { codeOf } from './keys';
 import { handheld } from './settings';
 
 /** A control worth showing: physical key code, the name printed on the key, and what it does.
@@ -7,16 +8,15 @@ export const key = (code: string, name: string, label: string): Key => ({ code, 
 
 const PAD: [number, string][] = [[0, 'Space'], [1, 'KeyC'], [2, 'KeyE'], [3, 'KeyV'], [4, 'KeyH'], [5, 'KeyF'], [6, 'KeyC'], [7, 'Space'], [8, 'KeyM'], [9, 'Escape'], [10, 'ShiftLeft'], [11, 'KeyR'], [12, 'KeyG'], [13, 'KeyJ'], [14, 'KeyL'], [15, 'KeyT']];
 
-/** The digits of the number block count as the ones in the top row. */
-const plain = (code: string) => code.replace(/^Numpad(\d)$/, 'Digit$1');
-
 /** Is somebody writing in a text field? A slider is an input too, but takes no letters. */
 export const typing = (t: EventTarget | null) => t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement || (t instanceof HTMLInputElement && t.type !== 'range');
 
-/** Keyboard, mouse, touch and gamepad state. Keys are physical codes, so WASD
- *  sits in the same place on every layout. */
+/** Keyboard, mouse, touch and gamepad state. Keys go by their code. WASD sits in the same place on every
+ *  layout, the other letters are where they are printed (core/keys.ts). */
 export class Input {
   private down = new Set<string>();
+  /** What each physical key was taken for when it went down. */
+  private as = new Map<string, string>();
   private edge = new Set<string>();
   private dx = 0;
   private dy = 0;
@@ -69,14 +69,19 @@ export class Input {
       if (typing(e.target)) return;
       if (e.metaKey || e.altKey || (e.ctrlKey && e.code !== 'ControlLeft')) return;
       if (this.active && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
-      const code = plain(e.code);
+      const code = codeOf(e);
+      this.as.set(e.code, code);
       this.padded = false;
       if (!e.repeat) this.edge.add(code);
       this.down.add(code);
       this.lost.delete(code);
       this.mode(false);
     });
-    addEventListener('keyup', (e) => this.down.delete(plain(e.code)));
+    addEventListener('keyup', (e) => {
+      this.down.delete(this.as.get(e.code) ?? e.code);
+      // A Mac says nothing about keys that come up while Command is held. Let go of them all, or one would walk on for ever.
+      if (e.key === 'Meta') for (const c of this.down) this.cancel(c);
+    });
     addEventListener('blur', () => { for (const c of this.down) this.cancel(c); this.stick = [0, 0]; this.escape = false; });
     addEventListener('pointerdown', (e) => this.mode(e.pointerType === 'touch'), true);
     addEventListener('mousemove', (e) => {

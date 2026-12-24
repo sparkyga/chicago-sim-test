@@ -46,16 +46,19 @@ export const handheld = () => matchMedia('(pointer: coarse)').matches && (!match
 const PHONE: Partial<Settings> = { viewRadius: 320, renderScale: 0.8 };
 
 const KEY = 'chicago-sim.settings';
+/** What makes sense. A damaged entry must not leave the player with a view of 3 degrees and no way to see the settings. */
+const RANGE: Partial<Record<keyof Settings, [number, number]>> = { sensitivity: [0.2, 3], fov: [55, 100], viewRadius: [160, 760], renderScale: [0.3, 1], volume: [0, 1], life: [0, 2] };
+const ONE_OF: Partial<Record<keyof Settings, readonly unknown[]>> = { time: ['live', 'morning', 'noon', 'sunset', 'night'], weather: ['live', 'clear', 'cloudy', 'rain', 'storm', 'snow', 'fog'], season: ['live', 'spring', 'summer', 'autumn', 'winter'] };
 
 export function loadSettings(): Settings {
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Settings>;
+    const raw = (JSON.parse(localStorage.getItem(KEY) ?? 'null') ?? {}) as Partial<Settings>;
     const s = { ...DEFAULTS, ...(handheld() ? PHONE : {}) };
     for (const k of Object.keys(DEFAULTS) as (keyof Settings)[])
-      if (typeof raw[k] === typeof DEFAULTS[k]) (s as Record<string, unknown>)[k] = raw[k];
+      if (typeof raw[k] === typeof DEFAULTS[k] && (!ONE_OF[k] || ONE_OF[k].includes(raw[k]!))) (s as Record<string, unknown>)[k] = RANGE[k] ? Math.min(RANGE[k][1], Math.max(RANGE[k][0], raw[k] as number)) : raw[k];
     return s;
   } catch {
-    return { ...DEFAULTS };
+    return { ...DEFAULTS, ...(handheld() ? PHONE : {}) };
   }
 }
 

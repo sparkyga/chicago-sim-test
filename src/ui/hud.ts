@@ -1,4 +1,5 @@
 import type { Input, Key } from '../core/input';
+import { cap, onLayout } from '../core/keys';
 import type { Offer } from '../core/prompts';
 import { handheld } from '../core/settings';
 import { button, el, noClick, press, show, text } from './dom';
@@ -12,7 +13,7 @@ export interface RideInfo { name: string; speed?: number; altitude?: number | nu
 
 /** What the keys are called on a controller. The mapping itself is in core/input.ts. */
 const PADS: Record<string, string> = { Space: 'A', KeyC: 'B', KeyE: 'X', KeyV: 'Y', KeyH: 'LB', KeyF: 'RB', KeyM: 'Back', KeyG: 'Up', KeyJ: 'Down', KeyL: 'Left', KeyT: 'Right', KeyR: 'R3', Backspace: 'B' };
-const hints = (pad: boolean) => [['KeyM', 'M', 'Map'], ['KeyG', 'G', 'Garage'], ['KeyJ', 'J', 'Journal'], ['KeyL', 'L', 'Look'], ['KeyN', 'N', 'Daylight']].filter(([c]) => !pad || PADS[c]).map(([c, k, t]) => el('span', '', el('kbd', '', pad ? PADS[c] : k), t));
+const hints = (pad: boolean) => [['KeyM', 'M', 'Map'], ['KeyG', 'G', 'Garage'], ['KeyJ', 'J', 'Journal'], ['KeyL', 'L', 'Look'], ['KeyN', 'N', 'Daylight']].filter(([c]) => !pad || PADS[c]).map(([c, k, t]) => el('span', '', el('kbd', '', pad ? PADS[c] : cap(k)), t));
 
 /** Everything drawn over the world while playing. */
 export class Hud {
@@ -51,7 +52,7 @@ export class Hud {
   /** A controller is in use, so its buttons are named instead of keys. */
   private pad = false;
   setPad(on: boolean) { if (on === this.pad) return; this.pad = on; this.keyLine = this.taskKey = ''; this.hint.replaceChildren(...hints(on)); }
-  name(code: string, name: string) { return this.pad ? PADS[code] ?? name : name; }
+  name(code: string, name: string) { return this.pad ? PADS[code] ?? cap(name) : cap(name); }
   /** Runs when a start button is pressed. True means begin at the beach. */
   onStart: (fresh: boolean) => void = () => {};
 
@@ -79,6 +80,7 @@ export class Hud {
     this.root.append(this.aim, this.left, this.right, this.low, (this.mid = el('div', 'mid', this.fixed, this.notes, this.task, this.prompt)), el('div', 'corner br', this.hint, this.ride), this.arrive);
     for (const e of [this.debug, this.prompt, this.ride, this.arrive, this.fixed, this.root, this.task, this.way]) e.hidden = true;
     host.append(this.root, this.debug, this.start);
+    onLayout(() => { this.keyLine = this.taskKey = ''; this.hint.replaceChildren(...hints(this.pad)); });
   }
 
   hints = true;
@@ -89,7 +91,7 @@ export class Hud {
   /** The aiming dot only helps in first person. */
   dot(on: boolean) { show(this.aim, on); }
   ready(label = 'Start', again = false) { this.go.disabled = false; text(this.go, label); show(this.again, again); this.go.focus(); }
-  fail(t: string) { this.go.disabled = true; text(this.go, 'Could not load'); text(this.lead, t); }
+  fail(t: string) { this.go.disabled = true; text(this.go, 'Could not load'); text(this.lead, t); text(this.again, 'Try again'); this.again.onclick = () => location.reload(); show(this.again, true); show(this.root, false); show(this.start, true); }
   showStart(on: boolean) { show(this.start, on); show(this.root, !on); }
   toggleDebug() { this.debug.hidden = !this.debug.hidden; }
   get debugOpen() { return !this.debug.hidden; }
@@ -201,7 +203,7 @@ export class Hud {
     if (!t) { this.taskKey = ''; return; }
     if (this.taskKey !== t.text + this.touch) {
       this.taskKey = t.text + this.touch;
-      this.taskKeys.replaceChildren(...(this.touch ? [] : (this.pad && t.pad ? t.pad[1] : t.keys).map((k) => el('kbd', '', k))));
+      this.taskKeys.replaceChildren(...(this.touch ? [] : (this.pad && t.pad ? t.pad[1] : t.keys.map(cap)).map((k) => el('kbd', '', k))));
       text(this.taskText, this.pad && t.pad ? t.pad[0] : t.text);
       const skip = el('small', '', this.touch ? 'Skip' : this.pad ? '' : 'Backspace skips');
       press(skip, () => this.skip());

@@ -1,3 +1,4 @@
+import { get } from '../core/get';
 import { inRing } from '../world/collision';
 
 export interface Route { line: string; to: string; color: string; step: number; p: number[]; stops: [string, number][] }
@@ -72,7 +73,7 @@ export class Atlas {
   }
 
   static async load(base: string) {
-    const r = await fetch(`${base}/names.json`);
+    const r = await get(`${base}/names.json`);
     if (!r.ok) throw new Error('names.json is missing from public/data');
     return new Atlas(await r.json());
   }

@@ -56,7 +56,9 @@ export class World {
   onChunk: ((c: Chunk, on: boolean) => void)[] = [];
   private known = new Set<number>();
   private loading = new Set<number>();
+  /** Blocks that did not come, how often, and the ones whose turn has come again. */
   private failed = new Map<number, number>();
+  private again = new Set<number>();
   private ready: { k: number; r: NearResult }[] = [];
   readonly play: Float32Array;
   /** How far the playable area reaches: least x, greatest x, least z, greatest z. */
@@ -88,7 +90,7 @@ export class World {
     for (const [i, j] of man.chunks) this.known.add(this.key(i, j));
     this.play = new Float32Array(man.play.flat());
     { const X = man.play.map((p) => p[0]), Z = man.play.map((p) => p[1]); this.span = [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)]; }
-    addEventListener('online', () => this.failed.clear());
+    addEventListener('online', () => { for (const k of this.failed.keys()) this.again.add(k); });
     this.root.add(this.trees.root, ...this.cars.map((c) => c.root));
     U.uMask.value = byteTexture(new Uint8Array(man.nx * man.nz), man.nx, man.nz);
     U.uGrid.value.set(man.x0, man.z0, man.chunk, man.nx);
@@ -111,7 +113,7 @@ export class World {
     U.uAux.value = t;
     this.outer = { cls: ov.a.outer as Uint8Array, n: ov.m.on, res: ov.m.ores, half: ov.m.ohalf };
     this.farGround(ov.a.outer as Uint8Array, ov.m);
-    await Promise.all([this.loadFar(), this.loadFarDecks()]);
+    await Promise.all([this.loadFar(), this.loadFarDecks().catch((e) => console.error('far decks:', e))]);
   }
 
   private farGround(outer: Uint8Array, m: Record<string, number>) {
@@ -160,7 +162,8 @@ export class World {
     const todo = [...this.man.fars];
     const one = async () => {
       for (let f = todo.shift(); f; f = todo.shift()) {
-        const r = await this.pool.run<{ boxes: BoxGeo; trees: { pos?: Float32Array; dat?: Float32Array }; m: Record<string, number> }>({ type: 'far', url: this.abs(`far/${f[0]}_${f[1]}.bin`) });
+        const r = await this.pool.run<{ boxes: BoxGeo; trees: { pos?: Float32Array; dat?: Float32Array }; m: Record<string, number> }>({ type: 'far', url: this.abs(`far/${f[0]}_${f[1]}.bin`) }).catch((e) => { console.error(`far ${f[0]},${f[1]}:`, e); return null; });
+        if (!r) continue; // a gap on the horizon is better than no game
         const g = new THREE.BufferGeometry(), b = r.boxes;
         g.setAttribute('position', new THREE.BufferAttribute(b.pos, 3));
         g.setAttribute('normal', new THREE.BufferAttribute(b.nrm, 4, true));
@@ -222,7 +225,7 @@ export class World {
         for (let i = ci - n; i <= ci + n; i++) {
           if (i < 0 || j < 0 || i >= this.man.nx || j >= this.man.nz) continue;
           const k = this.key(i, j);
-          if (!this.known.has(k) || this.chunks.has(k) || this.loading.has(k) || (this.failed.get(k) ?? 0) > 2) continue;
+          if (!this.known.has(k) || this.chunks.has(k) || this.loading.has(k) || (this.failed.has(k) && !this.again.has(k))) continue;
           const d = this.dist(i, j);
           if (d <= this.radius) want.push([d, i, j]);
         }
@@ -265,6 +268,7 @@ export class World {
   private request(i: number, j: number) {
     const k = this.key(i, j);
     this.loading.add(k);
+    this.again.delete(k);
     const s = this.man.chunk, x0 = this.man.x0 + i * s, z0 = this.man.z0 + j * s;
     const clear = this.clearings.filter((c) => c.box[0] < x0 + s && c.box[1] > x0 && c.box[2] < z0 + s && c.box[3] > z0).map((c) => ({ what: c.what, ring: new Float32Array(c.ring.flatMap(([x, z]) => [x - x0, z - z0])) }));
     const cut = this.cuts.filter((c) => c[0] > x0 - 90 && c[0] < x0 + s + 90 && c[1] > z0 - 90 && c[1] < z0 + s + 90).map((c) => [c[0] - x0, c[1] - z0, c[2]]);
@@ -274,7 +278,7 @@ export class World {
       .catch((e) => {
         this.loading.delete(k);
         this.failed.set(k, (this.failed.get(k) ?? 0) + 1);
-        setTimeout(() => this.failed.delete(k), 4000); // the network may be back by then
+        setTimeout(() => this.again.add(k), 4000); // the network may be back by then
         this.stats.errors++;
         console.error(`chunk ${i},${j}:`, e);
       });
@@ -282,6 +286,7 @@ export class World {
 
   private attach(k: number, r: NearResult) {
     this.loading.delete(k);
+    this.failed.delete(k);
     const i = k % this.man.nx, j = Math.floor(k / this.man.nx), s = this.man.chunk;
     if (this.dist(i, j) > this.radius + KEEP) return;
     const x0 = this.man.x0 + i * s, z0 = this.man.z0 + j * s, group = new THREE.Group();
@@ -380,6 +385,15 @@ export class World {
         if (d <= r && !this.chunks.has(k)) return false;
       }
     return true;
+  }
+
+  /** Has a block near the point failed to load? It is asked for again every few seconds. */
+  missing(x: number, z: number, r = 60) {
+    for (const k of this.failed.keys()) {
+      const i = k % this.man.nx, j = Math.floor(k / this.man.nx), s = this.man.chunk, x0 = this.man.x0 + i * s, z0 = this.man.z0 + j * s;
+      if (!this.chunks.has(k) && Math.hypot(Math.max(x0 - x, 0, x - x0 - s), Math.max(z0 - z, 0, z - z0 - s)) <= r) return true;
+    }
+    return false;
   }
 
   get pending() { return this.loading.size + this.ready.length; }

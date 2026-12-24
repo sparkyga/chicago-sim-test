@@ -1,0 +1,42 @@
+// Progress in storage: from version 1, damaged, with no room left, forbidden, from another tab and from another device.
+import './env.mjs';
+import { suite } from './boot.mjs';
+import { FRESH, Store, packSave, unpackSave } from '../../src/core/save';
+import { DEFAULTS, loadSettings } from '../../src/core/settings';
+
+const t = suite('saves'), KEY = 'chicago-sim.save', real = globalThis.localStorage, put = (v) => real.setItem(KEY, typeof v === 'string' ? v : JSON.stringify(v));
+const swap = (v) => Object.defineProperty(globalThis, 'localStorage', { configurable: true, ...v });
+
+// A save as version 1 wrote it.
+const old = { v: 1, xp: 2345, hoods: ['Lake View'], places: ['wrigley'], quests: { lride: 1766000000000 }, best: { hoops: 7 }, look: { skin: 'deep', hair: 'bun', hairColor: 'red', top: '606', bottom: 'shorts', hat: 'cap', glasses: 'round' }, known: ['cab'], keys: ['beach'], door: false, tutorial: true, at: { x: -459, z: -3018, yaw: 0.3 }, pin: null, ride: 'bike', camera: { foot: 'third', ride: 'third' }, far: { foot: 1200.5 }, counts: { animals: 3 }, fish: { ...FRESH.fish, landed: 2, kinds: { perch: { n: 2, len: 9, lb: 0.4, at: 1 } } } };
+put(old);
+{ const d = new Store().data; t.ok(Object.keys(old).every((k) => JSON.stringify(d[k]) === JSON.stringify(old[k])), 'a save of version 1 comes back whole'); }
+
+// Damage of every kind.
+const bad = { ...old, xp: 'many', hoods: ['Lake View', 4, null, 'Lake View'], places: {}, quests: { lride: 'yes', talk: 5 }, best: { hoops: 'seven', tennis: 9, golf: null }, look: { skin: 7, hair: 'bun' }, at: { x: 1, z: null, yaw: 0 }, pin: { x: 3 }, camera: 'third', far: { foot: null, wheels: 'x' }, counts: { a: {}, b: 2 }, fish: { casts: 'x', kinds: [], junk: 4 } };
+put(bad);
+{ const d = new Store().data, all = [...Object.values(d.best), ...Object.values(d.counts), ...Object.values(d.far), ...Object.values(d.quests)]; t.ok(d.xp === 0 && d.hoods.join() === 'Lake View' && d.places.length === 0 && d.at === null && d.pin === null && d.camera.foot === 'first' && all.every(Number.isFinite) && d.best.tennis === 9 && d.counts.b === 2, `what is broken falls back, the rest stays (${JSON.stringify([d.best, d.counts, d.far, d.quests])})`); }
+{ const odd = ['', 'null', '[]', '{', '7', '"x"', '{"v":2}', JSON.stringify(old).slice(0, 200)], r = odd.map((q) => { put(q); try { return new Store().data.xp; } catch (e) { return String(e); } }); t.ok(r.every((q) => q === 0), `half a save starts afresh (${r})`); }
+
+// No room: it says so once, goes on, and writes as soon as there is room.
+put(old);
+{
+  let full = true, said = 0;
+  swap({ value: { getItem: (k) => real.getItem(k), removeItem: (k) => real.removeItem(k), setItem(k, v) { if (full) throw new DOMException('full', 'QuotaExceededError'); real.setItem(k, v); } } });
+  const s = new Store(); s.onLost = () => { said++; };
+  for (let i = 0; i < 5; i++) { s.data.xp += 10; s.touch(); s.tick(1.1); }
+  const during = JSON.parse(real.getItem(KEY)).xp, moved = s.replace({ ...structuredClone(FRESH), xp: 9 }), kept = s.data.xp;
+  full = false; s.tick(1.1);
+  t.ok(said === 1 && during === 2345 && !moved && kept === 2395 && JSON.parse(real.getItem(KEY)).xp === 2395, `full storage: said ${said} time, a code is not taken over half, and it is written once there is room (${JSON.parse(real.getItem(KEY)).xp} XP)`);
+  full = true; s.reset(); t.ok(real.getItem(KEY) === null, 'erasing works with full storage too');
+}
+// Forbidden: every touch of it throws.
+swap({ get() { throw new DOMException('no', 'SecurityError'); } });
+{ let said = 0; const s = new Store(); s.onLost = () => { said++; }; s.data.xp = 5; s.touch(); s.tick(2); s.tick(2); s.reset(); t.ok(said === 1 && loadSettings().fov === DEFAULTS.fov, 'forbidden storage: one word about it, no errors'); }
+swap({ value: real });
+
+// After a code was taken over nothing of the old game may be written on the way out.
+{ put(old); const s = new Store(), code = await packSave({ ...structuredClone(FRESH), xp: 777 }), q = await unpackSave(`  ${code.slice(0, 30)}\n${code.slice(30)}`), ok = s.replace(q); s.data.xp = 1; s.touch(); s.flush(); t.ok(ok && JSON.parse(real.getItem(KEY)).xp === 777, 'a code replaces the save, and the old game keeps its hands off'); }
+// Settings.
+{ const r = [['null', DEFAULTS.fov], ['{"fov":"wide"}', DEFAULTS.fov], ['{"fov":1e9}', 100], ['{"fov":-3,"time":"teatime","viewRadius":1e6,"sensitivity":0,"life":9}', 55]].map(([q, f]) => { real.setItem('chicago-sim.settings', q); const s = loadSettings(); return s.fov === f && s.time === 'live' && s.viewRadius <= 760 && s.sensitivity >= 0.2 && s.life <= 2; }); t.ok(r.every(Boolean), `settings that make no sense do no harm (${r})`); }
+t.done();

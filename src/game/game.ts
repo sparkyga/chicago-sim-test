@@ -153,6 +153,7 @@ export class Game {
     this.locals = new Locals(this);
     this.wheel.onPick = (i) => { this.wheel.close(); this.gesture(i); };
     this.question.onPick = (i) => this.answer(i);
+    store.onLeave = () => { if (this.settled && this.store.data.at && !this.act) this.mark(); };
     this.applySettings();
   }
 
@@ -215,8 +216,7 @@ export class Game {
     const yaw = l.face && Math.hypot(l.face[0] - at[0], l.face[1] - at[1]) > 1.5 ? Math.atan2(at[0] - l.face[0], at[1] - l.face[1]) : l.yaw ?? pen?.[2] ?? this.outlook(at[0], at[1], this.player.yaw);
     this.arrive(at[0], at[1], yaw);
     this.settled = true;
-    this.store.data.at = { x: Math.round(at[0]), z: Math.round(at[1]), yaw: Math.round(yaw * 100) / 100 };
-    this.store.touch();
+    this.mark();
     audio.play('pop');
     if (wet && W.surface(l.x, l.z).water && W.depth(l.x, l.z, W.surface(l.x, l.z).cls) > 1) this.garage.summon('boat');
     this.onVeil(false);
@@ -277,12 +277,13 @@ export class Game {
   }
 
   /** Put the player down somewhere. Nothing follows. */
-  arrive(x: number, z: number, yaw = this.player.yaw, pitch = 0) {
+  arrive(x: number, z: number, yaw = this.player.yaw, pitch = 0, y: number | null = null) {
     this.leaveAct();
     if (!this.garage.parkedBy(x, z)) this.garage.forget();
     this.explore.reset();
     this.lastAt = [x, z];
     this.player.place(x, z, yaw);
+    if (y !== null) { this.player.y = y; this.player.eyeY = y + EYE; this.player.grounded = true; }
     this.player.pitch = pitch;
     this.faceYaw = yaw;
     this.rig.cut();
@@ -395,7 +396,7 @@ export class Game {
     this.others(dt);
     this.explore.update(dt, P.x, P.y, P.z, Math.hypot(P.vx, P.vz), this.tutorial.early);
     { const d = this.store.data, n = d.hoods.length + d.places.length; if (n !== this.seen) { this.seen = n; this.quests.check(); } }
-    this.travel();
+    this.travel(dt);
     this.tutorial.update(dt);
     this.prompts.update(dt, input);
     hud.setPrompt(this.prompts.current, this.prompts.progress);
@@ -450,10 +451,35 @@ export class Game {
     this.hud.say(s.time === 'live' ? 'Back to Chicago time' : this.hud.how('Daylight on. N goes back to Chicago time.', 'Daylight on'));
   }
 
+  private markT = 0;
+  /** Height of the platform, bridge, floor or roof underfoot, or null on plain ground, in the water and in the air. */
+  private get high(): number | null {
+    const P = this.player, W = this.world, y = this.garage.riding && !this.garage.walking ? this.garage.current!.y : P.y;
+    if (this.garage.flying || (this.garage.walking && !P.grounded)) return null;
+    const f = W.floor(P.x, P.z, y + 0.3);
+    return (f.kind === 'deck' || f.kind === 'roof') && Math.abs(f.y - y) < 0.3 ? Math.round(f.y * 100) / 100 : null;
+  }
+  /** Remember where the player is, for the next visit. */
+  private mark() {
+    const P = this.player, y = this.high;
+    this.markT = 2;
+    this.store.data.at = { x: Math.round(P.x * 10) / 10, z: Math.round(P.z * 10) / 10, yaw: Math.round(P.yaw * 100) / 100, ...(y === null ? {} : { y }) };
+    this.store.touch();
+  }
+  /** Is there still something to stand on where the player was, up on a platform or a roof? Gives its height. */
+  perch(x: number, z: number, y: number | undefined): number | null {
+    const W = this.world;
+    if (y === undefined || !W.inPlay(x, z) || W.enclosed(x, z)) return null;
+    const f = W.floor(x, z, y + 0.6);
+    return (f.kind === 'deck' || f.kind === 'roof') && Math.abs(f.y - y) < 0.6 && !W.collision.blocked(x, z, f.y + 0.6, f.y + HEIGHT) && W.ceiling(x, z, f.y + 0.6) >= f.y + HEIGHT ? f.y : null;
+  }
+
   /** Count distance by way of travel, with a little XP for it. */
-  private travel() {
+  private travel(dt: number) {
     const P = this.player, d = Math.hypot(P.x - this.lastAt[0], P.z - this.lastAt[1]), on = this.garage.def?.id ?? '';
     if (on !== this.store.data.ride) { this.store.data.ride = on; this.store.touch(); }
+    const at = this.store.data.at;
+    if (!this.act && (this.markT -= dt) < 0 && (!at || Math.hypot(P.x - at.x, P.z - at.z) > 1 || Math.abs((this.high ?? 1e4) - (at.y ?? 1e4)) > 0.6)) this.mark();
     if (d < 8) return;
     this.lastAt = [P.x, P.z];
     if (d > 60) return;
@@ -462,7 +488,6 @@ export class Game {
     S.far[k] = (S.far[k] ?? 0) + d;
     this.trip += (d / 1000) * PER_KM[k];
     if (this.trip >= 5) { const n = Math.floor(this.trip); this.trip -= n; this.progress.gain(n); }
-    if (!this.act) S.at = { x: Math.round(P.x), z: Math.round(P.z), yaw: Math.round(P.yaw * 100) / 100 };
     this.store.touch();
   }
 
