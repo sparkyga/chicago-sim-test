@@ -5,15 +5,15 @@ import { lambert } from '../../../render/materials';
 import type { Scene } from './month';
 
 /** Windows on the second floor beside the track, at the height of the eyes of whoever stands on the flatcar, and who is at home. They come to the window for this train and for no other.
- *  Middle of the pane and the way it looks. Found on the walls of the map by a tool: straight for a metre and a half, no farther than nine from the track, not behind a platform. */
+ *  Middle of the pane and the way it looks. Found on the walls of the map by a tool: straight for a metre and a half, no farther than ten from the track, not behind a platform, and only where somebody lives: no church, no garage, no gym; and where the wall has no window of its own, by a picture of each. */
 const AT: [number, number, number, number][] = [
-  [-1830.78, 17.47, -2636.92, -1.549], [-1641.81, 16.73, -2639.63, -1.55], [-1476.94, 16.57, -2646.37, -1.582], [-1389.7, 16.5, -2637.27, 1.592], [-1284.88, 16.39, -2647.57, -1.549], [-786.7, 17.28, -2643.31, 1.622], [-616.07, 17.5, -2665.55, -1.554],
-  [-495.74, 17.62, -2647.37, 1.559], [-320.12, 17.95, -2570.63, 0.024], [-298.7, 17.08, -2402.1, 0.017], [-290.52, 15.72, -2117.24, 0.024], [-286.5, 15.55, -1970.36, -0.008], [-283.26, 15.26, -1727.33, 0.027], [-279.65, 15.2, -1694.45, 0.025],
-  [-272.43, 15.13, -1595.56, 0.016], [-271.62, 15.1, -1562.69, 0.026], [-270.38, 15.05, -1529.7, 0.027], [-272.32, 15.04, -1493.72, 0.011], [-269.72, 15.15, -1250.66, 0.029], [-268.81, 15.2, -1217.75, 0.018], [-253.95, 15.18, -872.95, 0.025],
-  [-257.78, 15.05, -833.84, 0.023], [-252.15, 14.83, -788.99, 0.025], [-251, 14.75, -746.99, 0.025], [-249.99, 14.42, -693.03, 0.016], [-248.95, 14.15, -651.03, 0.025], [-249.15, 14.14, -491.91, 0.034], [-243.83, 14.1, -432.07, 0.027], [-247.45, 14.15, -380.95, 0.025],
-  [-246.2, 14.1, -339.01, 0.025], [-245.37, 14.05, -306.01, 0.025], [-244.6, 14.12, -273, 0.026], [-242.85, 14.15, -183, 0.025], [-238.95, 14.07, -129.11, 0.025], [-241.33, 14, -45.05, 0.153], [-229.52, 13.8, 302.82, 0.029], [-226.83, 13.85, 377.74, 0.026],
-  [-164.61, 13.62, 727.88, -2.275], [-104.27, 13.5, 786.29, -2.339], [12.37, 13.5, 898.46, -2.351], [215.29, 14.25, 1054.24, 0.795], [370.01, 14.2, 1063.42, -1.533], [403.04, 14.2, 1062.69, -1.536], [558.88, 14.2, 1062.3, -1.551], [613.2, 14.2, 1076.67, 1.593],
-  [763.17, 14.2, 1074.92, 1.593], [814.17, 14.2, 1074.32, 1.592],
+  [-1830.78, 17.47, -2636.92, -1.549], [-1815.77, 17.28, -2638.55, -1.091], [-1809.46, 17.22, -2622.42, 1.592], [-1638.79, 16.72, -2639.69, -1.519], [-1617.84, 16.7, -2641.63, -1.583], [-1476.94, 16.57, -2646.37, -1.582], [-1383.7, 16.48, -2637.38, 1.592],
+  [-1236.92, 16.3, -2649.21, -1.553], [-1218.94, 16.27, -2649.62, -1.549], [-771.84, 17.3, -2649.07, 1.625], [-736.1, 17.35, -2662.38, -1.55], [-579.84, 17.55, -2652.1, 1.587], [-492.73, 17.63, -2647.38, 1.593], [-410.25, 17.79, -2651.31, 1.59],
+  [-320.05, 17.95, -2567.4, 0.028], [-298.6, 17.07, -2399.1, 0.017], [-295, 16.37, -2312.41, 0.042], [-294.63, 16.23, -2297.42, 0.041], [-290.52, 15.72, -2117.24, 0.024], [-286.5, 15.55, -1970.36, -0.008], [-283.26, 15.26, -1727.33, 0.027],
+  [-279.65, 15.2, -1694.45, 0.025], [-279.47, 15.2, -1685.45, 0.025], [-272.34, 15.12, -1592.58, 0.013], [-270.02, 15.1, -1583.74, 0.028], [-271.93, 15.1, -1574.7, 0.025], [-271.55, 15.1, -1559.71, 0.055], [-272.27, 15.03, -1490.71, 0.046],
+  [-257.22, 14.97, -815.83, 0.025], [-251.97, 14.81, -779.99, 0.025], [-251.6, 14.78, -764.99, 0.025], [-250.92, 14.74, -743.99, 0.026], [-249.76, 14.32, -684.07, 0.043], [-249.43, 14.23, -669.07, 0.045], [-242.85, 14.15, -183, 0.025], [-238.95, 14.07, -129.11, 0.025],
+  [-241.33, 14, -45.05, 0.153], [-229.45, 13.8, 305.83, 0.031], [-226.83, 13.85, 377.74, 0.026], [14.56, 13.5, 900.51, -2.318], [619.18, 14.2, 1076.5, 1.624], [628.19, 14.2, 1076.17, 1.592], [781.16, 14.2, 1074.7, 1.591], [814.17, 14.2, 1074.32, 1.592],
+  [832, 14.2, 1074.18, 1.538],
 ];
 const W = 1.12, H = 1.62, KINDS = 8, ROWS = 3, CW = 128, CH = 184, { sin, PI, hypot } = Math;
 
@@ -57,7 +57,7 @@ export class Panes {
     for (const s of [1, -1]) { const z = s * W / 2; quad(s > 0 ? [[0, -H / 2, z], [0.05, -H / 2, z], [0.05, H / 2, z], [0, H / 2, z]] : [[0.05, -H / 2, z], [0, -H / 2, z], [0, H / 2, z], [0.05, H / 2, z]], [0, 0, s], flat); }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
     this.row = new THREE.InstancedBufferAttribute(new Float32Array(AT.length * 2), 2); this.row.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('who', this.row);
-    const mat = lambert({ name: 'flatcar-panes', vHead: 'attribute vec2 who; varying float vIn;', vBegin: `vIn = step(0.045, position.x) * step(position.x, 0.055) * step(0.5, normal.x);\nvMapUv = (vec2(who.x, ${ROWS - 1}.0 - who.y) + uv) / vec2(${KINDS}.0, ${ROWS}.0);`, fHead: 'varying float vIn;', color: 'glow = diffuseColor.rgb * vIn * (0.10 + 0.95 * uNight);' }, { map }), m = (this.mesh = new THREE.InstancedMesh(geo, mat, AT.length)), M = new THREE.Matrix4();
+    const mat = lambert({ name: 'flatcar-panes', vHead: 'attribute vec2 who; varying float vIn;', vBegin: `vIn = step(0.045, position.x) * step(position.x, 0.055) * step(0.5, normal.x);\nvMapUv = (vec2(who.x, ${ROWS - 1}.0 - who.y) + uv) / vec2(${KINDS}.0, ${ROWS}.0);`, fHead: 'varying float vIn;', color: 'glow = diffuseColor.rgb * vIn * (0.06 + 0.5 * uNight);' }, { map }), m = (this.mesh = new THREE.InstancedMesh(geo, mat, AT.length)), M = new THREE.Matrix4();
     AT.forEach(([x, y, z, a], i) => { m.setMatrixAt(i, M.makeRotationY(a).setPosition(x, y, z)); this.row.setXY(i, (i * 5 + (i >> 3)) % KINDS, 0); });
     m.frustumCulled = false; m.receiveShadow = true; m.name = 'flatcar-panes'; this.g.stage.scene.add(m);
     return m;
