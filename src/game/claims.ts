@@ -53,6 +53,10 @@ export class Claims {
     return true;
   }
 
+  /** Whoever cannot call at the moment, such as a lamp by day, says so, and those behind them do not wait. */
+  passes(who: string, yes: boolean) { if (yes) this.off.add(who); else this.off.delete(who); }
+  private off = new Set<string>();
+
   /** Told by the game when an act begins or ends. What was taken in this frame goes over to the act that begins now, also when that ends another one:
    *  a show may start while its player still sits on a bench. */
   acts(a: Act | null) {
@@ -81,7 +85,8 @@ export class Claims {
     if (this.played < FIRST) return false;
     for (const q of l.order) {
       if (q === who) break;
-      // One that is not in the game keeps nobody waiting.
+      // One that is not in the game keeps nobody waiting, nor one that cannot call now.
+      if (this.off.has(q)) continue;
       if (!this.answered(q) && !this.before.has(`call:${q}`) && (this.asked.has(q) || QUESTS.some((e) => e.id === q))) return false;
     }
     const c = g.store.data.counts, k = `call:${who}`;

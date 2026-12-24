@@ -23,7 +23,7 @@ const { open, suite } = require('./lib.cjs');
           else {
             const m = Math.hypot(q.x - e.x, q.z - e.z); o.walked += m; if (m > 0.15) o.jump++;
             e.idle = m < 0.004 ? e.idle + 1 / 30 : 0; if (e.idle > 62) o.stuck.push(at(q));
-            if (w.walk !== e.walk) { if (N.wk[w.walk]) { o.crossed++; const k = N.wk[w.walk]; if (k > 1) { const s = (((T.time + (k === 3 ? 30 : 0)) % 60) + 60) % 60; if (s > 28) o.red++; } } e.walk = w.walk; }
+            if (w.walk !== e.walk) { if (N.wk[w.walk]) { o.crossed++; const k = N.wk[w.walk]; if (k > 1) { const c = N.over[w.walk], s = (((T.time - (c >> 3) * 1.875 - [0, 30, 0, 20, 40, 0, 38, 0][c & 7]) % 60) + 60) % 60; if (s < [25, 25, 15, 15, 15, 33, 17, 25][c & 7] + 3) o.red++; } } e.walk = w.walk; }
             e.x = q.x; e.z = q.z; e.y = q.y; e.d = d;
           }
           if (i % 3) continue;

@@ -63,7 +63,7 @@ let hum: PeriodicWave | null = null, hums: unknown = null;
 
 /** Puts a line on the air. One string for all of it, so that nothing begins or ends with a jolt. `most` seconds: it hurries if it would take longer.
  *  Gives the loudness knob too, or null when nobody listens. */
-function sing(text: string, v: Voice, level: number, most = Infinity): { seconds: number; knob: GainNode | null } {
+function sing(text: string, v: Voice, level: number, most = Infinity, pan = 0): { seconds: number; knob: GainNode | null } {
   const { notes, seconds } = tones(text, v.quick), k = Math.min(1, most / seconds), long = seconds * k, d = audio.on ? audio.desk : null;
   if (!d || !notes.length) return { seconds: long, knob: null };
   const { c, out } = d, t0 = c.currentTime + 0.03, hz = Math.min(700, Math.max(50, v.hz)), rough = Math.min(1, Math.max(0, v.rough ?? 0));
@@ -95,7 +95,7 @@ function sing(text: string, v: Voice, level: number, most = Infinity): { seconds
     lfo.connect(depth).connect(shake.gain); mouth.connect(shake); tail = shake;
     lfo.start(t0); lfo.stop(over + 0.25);
   }
-  tail.connect(knob).connect(out);
+  if (pan && c.createStereoPanner) { const side = c.createStereoPanner(); side.pan.value = pan; tail.connect(knob).connect(side).connect(out); } else tail.connect(knob).connect(out);
   o.start(t0); o.stop(over + 0.25);
   o.onended = () => knob.disconnect();
   return { seconds: long, knob };
@@ -103,6 +103,12 @@ function sing(text: string, v: Voice, level: number, most = Infinity): { seconds
 
 /** Say something without words. Gives the seconds it takes, also when nobody can hear it. */
 export function murmur(text: string, v: Voice, level = 1): number { return sing(text, v, Math.min(1, Math.max(0, level))).seconds; }
+
+/** The same from one side, -1 the left ear and 1 the right one, and it can be broken off in the middle of a word. */
+export function utter(text: string, v: Voice, level = 1, pan = 0): { seconds: number; stop: () => void } {
+  const { seconds, knob } = sing(text, v, level, Infinity, pan);
+  return { seconds, stop: () => { if (knob) knob.gain.setTargetAtTime(0, knob.context.currentTime, 0.015); } };
+}
 
 /** How far one hears somebody talk, in metres. */
 const EAR = 24;

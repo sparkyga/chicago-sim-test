@@ -107,6 +107,7 @@ export class Show {
     if (this.sat === null) this.beat += dt * PER;
     if (this.after !== null) { this.after += dt; if (this.after > 1.9 && this.wide === 0 && this.after < 19) { this.wide = 1; H.film.off(); noise('peg', 0.5); audio.tone(210, 0.05, 0.7, 'triangle', 0.05, 0.1, 340); this.warmth = 7; } if (!this.waiting && this.after > 24) { this.after = null; this.close(); } }
     else if (this.sat === null && this.waiting !== !!this.wide) { if (this.waiting) this.after = 1.6; else this.close(); } // somebody began a new game, or came with another save
+    H.film.near(this.sat !== null && this.sat > 2.5 && g.first);
     // Lamps, by the second.
     const want = this.sat !== null && this.after === null ? steps(this.sat, OUT) : this.after !== null && this.after < 1.6 ? steps(this.after, BACK) : 1;
     this.lamp += (want - this.lamp) * (1 - Math.exp(-(want < this.lamp ? 60 : this.sat === null ? 6 : 45) * dt)); H.on.value = this.lamp;

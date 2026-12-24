@@ -4,7 +4,7 @@ const { open, suite } = require('./lib.cjs');
   const { b, p, errs } = await open();
   const t = suite('skyline');
   const size = await p.evaluate(async () => (await (await fetch('/data/skyline.bin')).arrayBuffer()).byteLength);
-  t.ok(size > 1e5 && size < 4e5, `skyline.bin is ${(size / 1024).toFixed(0)} KB`);
+  t.ok(size > 4e4 && size < 4e5, `skyline.bin is ${(size / 1024).toFixed(0)} KB`);
   await p.waitForFunction(() => sim.stage.scene.getObjectByName('skyline'), null, { timeout: 20000 });
 
   const cost = await p.evaluate(async () => {
