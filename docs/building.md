@@ -166,6 +166,12 @@ node tests/sim/run.mjs pins people
 node tests/tools/sketch.mjs /tmp/out.png --holes --cols 3 look:-590,10,-3010,-545,16,-3075 me:2067,655,-2.95,0
 ```
 
+`tests/tools/strip.mjs` draws film strips of people the same way, also in a few seconds: gestures, walking at any speed, the modes of `People`, riders, recorded movement, a `Pose` or bones turned by your own code, and moments from the game (`tests/sim/scenes.mjs`, add yours). Movement cannot be judged from one picture: look at a strip from the side and from three quarters, with `--trail` and `--curves`, before you call a move finished. Its first lines explain everything.
+
+```bash
+node tests/tools/strip.mjs /tmp/out.png --trail --curves knee,elbow gait:stand@1.4 emote:wave "pose:(t) => ({ ...stand(), lean: 0.2 * t })"
+```
+
 ```bash
 npm run typecheck
 ```

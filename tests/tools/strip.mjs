@@ -1,0 +1,32 @@
+// Film strips of people without a browser, in a few seconds: moments in a row, seen from the sides you ask for.
+//   node tests/tools/strip.mjs out.png [options] what [what ...]
+// What:
+//   emote:wave              a gesture of the player (src/game/emotes.ts)
+//   gait:stand@1.3          the player's figure walking or running at that speed; also air@-4 (up or down), swim@2.4, fly@17, stand@0
+//   mode:walk@1.4           someone drawn by People (src/render/people.ts), with speed, or progress where the mode has one
+//   clip:walk               a recorded movement (src/anim/clips.ts)
+//   seat:bike               the rider of a vehicle (src/game/vehicles.ts)
+//   scene:bat               a moment from the game: names in tests/sim/scenes.mjs
+//   pose:{ hip: ... }       a Pose, or a function of the time that gives one: "pose:(t) => ({ ...stand(), lean: 0.1 * t })"
+//   body:code               code that turns the bones of a Body (src/anim/rig.ts); runs every frame with b, t, dt, B, rig, X
+//   js:code                 code that runs every frame with A (an Avatar), t, dt, X
+//   game:setup;;each        the whole game without drawing: `setup` runs once and gets s from tests/sim/boot.mjs, `each` before every frame gets s, t, dt
+// Options:
+//   --sheet gestures|modes|gaits|clips|seats|scenes      all of them, one row each
+//   --sides side,quarter    any of side, quarter, front, left, back, behind, rear, top     --n 8 moments   --size 130x210   --zoom 1
+//   --from 0 --to 2         seconds    --at 0,0.1,0.25  exact moments    --slow 2  time stretched
+//   --trail                 the paths of hands (red right, blue left), feet (orange, green) and hips (gray)      --ghost 3  that many fainter figures in between
+//   --go                    the figure moves along the ground instead of the ground under it       --curves knee,elbow,hip,...  angles below ("all" for all)
+//   --look '{"top":"hoodie"}'   clothes of the player     --with file.ts  a module of yours, given to the code as X     --cols 2  rows side by side     --numbers  prints the angles
+// What is under the floor is magenta. The marks on the ground move with it, 25 cm apart: a foot that carries weight keeps its mark.
+import { spawnSync } from 'node:child_process';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { build } from 'vite';
+
+const root = fileURLToPath(new URL('../..', import.meta.url)).replace(/[\\/]$/, ''), out = `${process.env.SIM_OUT ?? `${root}/node_modules/.cache/sim`}/strip`, args = process.argv.slice(2);
+if (args.length < 2) { console.log('usage: node tests/tools/strip.mjs out.png [options] what ...  (see the top of the file)'); process.exit(1); }
+const w = args.indexOf('--with'), mine = w < 0 ? null : resolve(args.splice(w, 2)[1]);
+const given = { name: 'with', resolveId: (id) => (id === 'virtual:with' ? '\0with' : null), load: (id) => (id === '\0with' ? (mine ? `export * from ${JSON.stringify(mine)};` : 'export {};') : null) };
+await build({ root, configFile: false, logLevel: 'error', publicDir: false, plugins: [given], ssr: { noExternal: true }, build: { ssr: true, outDir: out, emptyOutDir: false, minify: false, target: 'es2023', rollupOptions: { input: { strip: `${root}/tests/sim/strip.mjs` }, output: { entryFileNames: '[name].mjs' } } } });
+process.exit(spawnSync(process.execPath, [`${out}/strip.mjs`, ...args], { stdio: 'inherit', env: { ...process.env, SIM_ROOT: root } }).status ?? 1);
