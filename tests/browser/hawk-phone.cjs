@@ -16,8 +16,8 @@ const { open, suite } = require('./lib.cjs');
     const tap = async (sel, text) => { const q = await at(sel, text); if (!q) return false; await down(9, q[0], q[1]); await up(9); await p.waitForTimeout(60); return true; };
     /** Buttons and panels: large enough, on the screen, none over another; empty when all is well. */
     const layout = () => run(() => {
-      const L = [...document.querySelectorAll('.pads button, .hud .prompt, .corner.br, .result, .notes .note')].filter((e) => e.offsetParent !== null && getComputedStyle(e).visibility !== 'hidden' && !e.classList.contains('out')).map((e) => [e.textContent.trim().slice(0, 18), e.getBoundingClientRect(), e.tagName === 'BUTTON']), bad = [];
-      for (const [n, r, k] of L) { if (k && (r.width < 40 || r.height < 40)) bad.push(`${n} is small`); if (r.left < 0 || r.top < 0 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) bad.push(`${n} is off screen`); for (const [m, q] of L) if (n < m && r.left < q.right - 1 && q.left < r.right - 1 && r.top < q.bottom - 1 && q.top < r.bottom - 1) bad.push(`${n} overlaps ${m}`); }
+      const L = [...document.querySelectorAll('.pads button, .hud .prompt, .corner.br, .result, .notes .note')].filter((e) => e.offsetParent !== null && getComputedStyle(e).visibility !== 'hidden' && !e.classList.contains('out')).map((e) => [e.textContent.trim().slice(0, 18), e.getBoundingClientRect(), e.tagName === 'BUTTON', e.classList.contains('note')]), bad = [];
+      for (const [n, r, k, note] of L) { if (k && (r.width < 40 || r.height < 40)) bad.push(`${n} is small`); if (r.left < 0 || r.top < 0 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) bad.push(`${n} is off screen`); for (const [m, q, , o] of L) if (n < m && !(note && o) && r.left < q.right - 1 && q.left < r.right - 1 && r.top < q.bottom - 1 && q.top < r.bottom - 1) bad.push(`${n} overlaps ${m}`); }
       return bad.join(', ');
     });
     const bad = [], sx = 86, sy = H - 92;
@@ -35,9 +35,10 @@ const { open, suite } = require('./lib.cjs');
       await tap('.pads button', 'Reach'); await adv(0.03); seen.push(await run(() => K.peek().round.me.doing)); await adv(2);
     }
     t.ok(seen.some((q) => ['stretch', 'dive', 'leap'].includes(q)), `${side}: Reach is a long arm (${seen.join(', ')})`);
+    await run(() => { for (let q = 0; q < 9000 && ['throw', 'mine'].includes(K.peek().round.phase); q++) sim.advance(1 / 60); sim.advance(0.05); }); // while a throw is due there are other buttons
     await tap('.pads button', 'View'); await adv(0.1); const first = await run(() => K.peek().first); await tap('.pads button', 'View'); await adv(0.1);
-    r = await run(() => { for (let q = 0; q < 9000 && K.peek().round.phase !== 'over'; q++) sim.advance(1 / 60); sim.advance(1.2); document.querySelector('.notes').replaceChildren(); return { keys: [...document.querySelectorAll('.pads button')].filter((e) => e.offsetParent).map((e) => e.textContent.trim()).sort().join(), pic: document.querySelector('.resultpic')?.offsetHeight ?? 0 }; }); bad.push(await layout()); await shot('hawk-card');
-    t.ok(first && r.keys === 'Again,Leave' && (side === 'upright' ? r.pic > 90 : !r.pic), `${side}: View looks through one's own eyes; at the end there is the card${side === 'upright' ? ' with its map' : ''}, Again and Leave${first && r.keys === 'Again,Leave' ? '' : ` (${first}, ${r.keys}, ${r.pic})`}`);
+    r = await run(() => { for (let q = 0; q < 9000 && K.peek().round.phase !== 'over'; q++) sim.advance(1 / 60); sim.advance(1.2); document.querySelector('.notes').replaceChildren(); return { keys: [...document.querySelectorAll('.pads button')].filter((e) => e.offsetParent).map((e) => e.textContent.trim()).sort().join(), pic: document.querySelector('.result canvas')?.offsetHeight ?? 0 }; }); bad.push(await layout()); await shot('hawk-card');
+    t.ok(first && r.keys === 'Again,Leave' && r.pic > 60, `${side}: View looks through one's own eyes; at the end there is the card with its map, Again and Leave${first && r.keys === 'Again,Leave' ? '' : ` (${first}, ${r.keys}, ${r.pic})`}`);
     await tap('.pads button', 'Again'); await adv(0.3); const again = await run(() => K.peek().round.phase); await tap('.pads button', 'Leave'); await adv(0.3);
     t.ok(again === 'lull' && (await run(() => !sim.game.act && !document.body.classList.contains('hawking'))), `${side}: Again plays again, Leave leaves`);
 

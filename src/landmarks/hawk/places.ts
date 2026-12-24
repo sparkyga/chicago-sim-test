@@ -27,8 +27,11 @@ export interface Place {
   rail: readonly (readonly [x: number, y: number, z: number])[];
   /** Two regulars and where they wait. */
   mates: readonly (readonly [x: number, z: number])[];
-  /** Which part of the zone a point is in: the first of these it lies beyond. `x` or `z`, the line, and on which side of it: 1 is where the number is larger. */
-  parts: readonly (readonly [tip: Tip, axis: 'x' | 'z', line: number, side: 1 | -1])[];
+  /** Which part of the zone a point is in: the first of these it lies beyond. `x`, `z`, or metres `ahead` as one looks from the start, the line, and on which side of it: 1 is where the number is larger. */
+  parts: readonly (readonly [tip: Tip, axis: 'x' | 'z' | 'ahead', line: number, side: 1 | -1])[];
+  /** A field in a park instead of a ballpark with a street behind it: the big soft ball, bare hands, somebody at bat whom one can see, and a runner on third instead of the visitors.
+   *  `turn` is the compass heading from home over second base, in degrees. */
+  park?: { turn: number };
   /** Trees that would hide the whole sky from where one waits. */
   felled?: readonly (readonly [x: number, z: number])[];
 }
@@ -61,7 +64,21 @@ export const SHEFFIELD: Place = {
   parts: [['deep', 'x', -352, 1], ['north', 'z', -3156, -1], ['south', 'z', -3128, 1], ['short', 'x', -361, -1]],
   felled: [[-353.5, -3149.5]],
 };
-export const PLACES: readonly Place[] = [WAVELAND, SHEFFIELD];
+/** Center field of the first diamond in Lincoln Park, where nobody has ever worn a glove. The field itself is in ../fields/. */
+export const LINCOLN: Place = {
+  id: 'lincoln', name: 'Lincoln Park',
+  chair: [601.6, -3464.2, 2.3], start: [586, -3465, 2.607],
+  zone: [562, 610, -3489, -3441],
+  field: [[548, 626, -3504, -3430]],
+  bars: [], shut: [536, 640, -3516, -3404],
+  bat: [560.85, 4.5, -3422.5],
+  mph: [54, 88], up: [40, 54], air: [3, 4.1],
+  rail: [],
+  mates: [[572.5, -3476], [600.5, -3452]],
+  parts: [['deep', 'ahead', -3292, -1], ['short', 'ahead', -3268, 1], ['west', 'x', 576, -1], ['east', 'x', 597, 1]],
+  park: { turn: 31 },
+};
+export const PLACES: readonly Place[] = [WAVELAND, SHEFFIELD, LINCOLN];
 
 /** The way one looks at the ballpark from there, ahead and to the right; how far ahead the zone ends, a few metres before the wall; and its middle, to the right. */
 export interface Facing { fx: number; fz: number; rx: number; rz: number; end: number; mid: number }

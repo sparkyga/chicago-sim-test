@@ -89,6 +89,20 @@ function thinker(hold, spot, change) {
   Object.defineProperty(navigator, 'getGamepads', { value: had, configurable: true, writable: true }); I.poll(0.01);
   await begin(); s.run(0.6); I.turn(120, 0); s.frame(); s.run(0.8); const x1 = S_.peek().duel.spot.x; s.run(0.8); const x2 = S_.peek().duel.spot.x; t.ok(x1 > 0.2 && abs(x2 - x1) < 0.03, `the mouse moves the spot ${f1(x1 * 100)} cm, and it stays`); s.tap('KeyE');
 }
+// Wherever a ball is hit, one sees it: from over the windows, or from behind the pitcher when it comes right back.
+{
+  const C = s.stage.camera, was = C.aspect, lens = s.stage.lens, v = C.position.clone(), see = (x, y, z) => { C.updateMatrixWorld(); v.set(x, y, z).project(C); return v.z < 1 && abs(v.x) < 1 && abs(v.y) < 1; }, say = []; s.stage.lens = () => { C.fov = s.settings.fov + s.stage.zoom; C.updateProjectionMatrix(); };
+  for (const [name, aspect] of [['wide', 1.78], ['upright', 0.46]]) {
+    C.aspect = aspect; await begin(); let hits = 0, on = 0, all = 0, me = 0, had = 0;
+    for (let q = 0; hits < 36 && q < 60000; q++) {
+      const d = S_.peek().duel; if (d.phase !== 'set') { d.runs = 0; d.on = [false, false, false]; d.n = min(d.n, 6); s.frame(); continue; }
+      d.pitch = { kind: 'heater', ax: 0, ay: 0.8, x: 0, y: 0.8, t: 0.56, hang: 0, e: 0, go: true, late: 0, hit: { v: 30 + 45 * rnd(), up: -8 + 60 * rnd(), side: -44 + 88 * rnd() } }; d.phase = 'pitch'; d.t = d.due(d.pitch) - 0.01; d.done = false; s.frame(); if (d.phase !== 'play') continue; hits++;
+      while (d.phase === 'play') { s.frame(); const b = S_.peek().ball; if (d.phase !== 'play' || d.t < 0.15) continue; all++; if (see(b.x, b.y, b.z)) on++; if (d.play.spot && d.coming > 0) { had++; if (see(P.x, P.y + 1, P.z)) me++; } }
+    }
+    say.push([name, on / all, me / had]); s.tap('KeyE');
+  }
+  C.aspect = was; s.stage.lens = lens; t.ok(say.every(([, a, b]) => a > 0.93 && b > 0.9), `after a hit the ball is in the picture ${say.map(([n, a, b]) => `${(100 * a).toFixed(0)}% of the time on ${n === 'wide' ? 'a wide' : 'an upright'} screen (the pitcher who can have it ${(100 * b).toFixed(0)}%)`).join(', ')}`);
+}
 // Leaving at any moment, by key or by a jump on the map.
 {
   let bad = 0; const seen = [], T = thinker((on) => I.set('Space', on), () => {}, () => {}), count = () => g.stage.scene.children.length + S_.peek().live.people.all.length; await begin(); s.tap('KeyE'); s.run(0.2); const was = count();

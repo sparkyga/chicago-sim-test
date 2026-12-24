@@ -141,12 +141,13 @@ export class Strikeout {
       case 'wall': { audio.hiss(780, 1.4, 0.55, 0.05, 0, 0.001); audio.tone(210, 0.32, 0.07, 'triangle', 0, 0.001, 150); audio.hiss(700, 1.2, 0.13, 0.06, 0.21, 0.002); audio.hiss(620, 1, 0.06, 0.08, 0.4, 0.004); this.trail.clear(); const p = d.pitch!; if (abs(p.x) > 0.24 || p.y > 1.15) audio.hiss(2600, 2, 0.05, 0.3, 0.01, 0.002); break; }
       case 'bat': {
         const h = d.pitch!.hit!, v = clamp((h.v - 35) / 45); audio.hiss(1500, 1.2, 0.35 + 0.4 * v, 0.055, 0, 0.001); audio.tone(520, 0.24, 0.06, 'triangle', 0, 0.001, 330); this.trail.clear(); this.ball = { ...d.play!.ball }; this.acc = 0; d.block.reset();
-        const s = d.play!.spot; this.out = !this.first && !(s && s.t < 1.05); this.fresh = this.out; if (g.hud.touch) navigator.vibrate?.(14);
+        const s = d.play!.spot; this.out = !(s && s.t < 1.05); this.fresh = this.out; // one that comes right back is seen from behind the pitcher if (g.hud.touch) navigator.vibrate?.(14);
         if (d.play!.worth && !this.hits++ && (g.store.data.counts['how:strikeout'] ?? 0) < 4) g.hud.say('They had seen that one. Slower, or somewhere else.', 5);
         d.block.say = (k, b) => { const n = audio.near(b.x, b.z, 90); if (k === 'hop') audio.hiss(380, 0.9, 0.4 * n, 0.05, 0, 0.001); else if (k === 'side' || k === 'roof') { audio.hiss(170, 0.9, 0.7 * n, 0.16, 0, 0.001); audio.tone(120, 0.3 * n, 0.3, 'triangle', 0, 0.001, 88); } else if (k === 'wall') audio.hiss(780, 1.3, 0.5 * n, 0.05, 0, 0.001); else if (k === 'leaves') audio.hiss(3000, 0.5, 0.3 * n, 0.5, 0, 0.03); };
         break;
       }
       case 'whiff': audio.hiss(520, 0.7, 0.16, 0.16, 0, 0.05, 'bandpass', 1500); break;
+      case 'dropped': if (!this.out) this.out = this.fresh = true; break; // past the pitcher, and past the camera behind them
       case 'caught': audio.hiss(560, 0.9, 0.7, 0.05, 0, 0.001); this.ball = null; if (g.hud.touch) navigator.vibrate?.(25); break;
       case 'call': {
         const c = d.call!, big = c === 'k' || c === 'klooking', good = big || c === 'out'; this.words.on(0, WORDS[c], 0.5, g.hud.touch && innerWidth < innerHeight ? 0.24 : 0.2, big ? 1.6 : 1.1, big ? 46 : 34);
@@ -254,7 +255,7 @@ export class Strikeout {
     if (d.phase !== 'play' && this.out) { this.out = false; this.fresh = true; }
     const [back, right, up, v, h, lens] = SEATS[first ? (tall ? 'tallEyes' : 'eyes') : tall ? 'tall' : 'wide']; let fov = lens;
     if (this.out && b) { // from over the windows beside the box: the ball flies over the pitcher, across the arcs
-      const s = this.yard.view, k = soft(0.25, 1.1, d.t); to.set(F.x(0.7, s), y + 4.2, F.z(0.7, s)); aim.set(mix(this.at.x, b.x, 0.35 + 0.5 * k), mix(y + 1, max(y + 0.8, b.y), 0.4 + 0.4 * k), mix(this.at.z, b.z, 0.35 + 0.5 * k)); fov = tall ? 66 : 48;
+      const s = this.yard.view, k = tall ? soft(0.05, 0.5, d.t) : soft(0.2, 0.9, d.t); to.set(F.x(0.7, s), y + 4.2, F.z(0.7, s)); aim.set(mix(this.at.x, b.x, 0.35 + 0.5 * k), mix(y + 1, max(y + 0.8, b.y), 0.4 + 0.4 * k), mix(this.at.z, b.z, 0.35 + 0.5 * k)); fov = tall ? 66 : 48;
     } else {
       const ahead = first ? 0.9 * soft(0, 0.35, this.thrown) * (1 - soft(1, 1.8, this.thrown)) : 0; to.set(F.x(LINE + back - ahead, right), y + up, F.z(LINE + back - ahead, right)); // the eyes go along with the throw
       aim.set(F.x(0, v), y + h, F.z(0, v));
@@ -262,7 +263,7 @@ export class Strikeout {
         const s = d.play!.spot, L: THREE.Vector3[] = [a1.set(b.x, max(y + 0.4, b.y), b.z), ...(first ? [] : [a2.set(this.at.x, y + 0.9, this.at.z)]), ...(s ? [a3.set(s.x, max(y + 0.5, s.y), s.z)] : [])], at = first || !this.fresh ? eye : to;
         for (const q of L) q.sub(at).normalize(); aim.set(0, 0, 0); for (const q of L) aim.add(q); aim.normalize(); let wide = 0, high = 0;
         for (const q of L) { wide = max(wide, abs(wrap(atan2(q.x, q.z) - atan2(aim.x, aim.z)))); high = max(high, abs(Math.asin(q.y) - Math.asin(aim.y))); }
-        fov = clamp(max(2 * high / D + 12, 2 * Math.atan(Math.tan(wide + 0.05) / cam.aspect) / D), first ? 40 : 22, 66); aim.multiplyScalar(12).add(at);
+        fov = clamp(max(2 * high / D + 12, 2 * Math.atan(Math.tan(wide + 0.05) / cam.aspect) / D), first ? 40 : 22, tall ? 84 : 66); aim.multiplyScalar(12).add(at);
       }
     }
     const k = this.fresh ? 1 : 1 - exp(-(this.out ? 7 : 6) * dt); eye.lerp(to, k); look.lerp(aim, k); this.fov += (fov - this.fov) * (this.fresh ? 1 : 1 - exp(-6 * dt)); this.fresh = false;

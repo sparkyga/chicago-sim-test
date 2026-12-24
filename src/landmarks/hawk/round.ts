@@ -102,7 +102,8 @@ export class Round {
   private surface = (x: number, z: number) => this.world.surface(x, z).y;
 
   constructor(private world: World, readonly place: Place, wind: [number, number], private rnd: () => number = Math.random) {
-    this.face = facing(place); this.block = new Block(world, place, wind); this.live = new Block(world, place, wind);
+    const ground = place.park ? { shut: place.shut, field: place.field, yard: world.surface(place.start[0], place.start[1]).y } : place;
+    this.face = facing(place); this.block = new Block(world, ground, wind); this.live = new Block(world, ground, wind);
     this.live.say = (e) => { if (e === 'hop' || e === 'roof') this.hopped++; this.say(e); };
     const [x, z, yaw] = place.start; this.view = yaw;
     this.me = new Legs(world, this.block, x, z, yaw);
@@ -136,12 +137,14 @@ export class Round {
     const S = place.shut, way = follow(b, this.block.reset(), this.block.under_, 15, (q) => q.hits > 0 && (!this.block.outside || !within(S, q.x, q.z, 6))), s = way.hands[0]; // no further than anybody would follow it
     if (!s || !way.down || s.hops || !this.block.gone || !within(place.zone, s.x, s.z) || !this.stands(s.x, s.z) || way.down.up > 2.1 || s.t < place.air[0] - more * 10 || s.t > place.air[1] + more * 10) return null;
     this.tries = 0; this.last = [s.x, s.z];
-    const tip: Tip | null = place.parts.find(([, axis, line, side]) => (s[axis] - line) * side > 0)?.[0] ?? null;
+    if (place.park && hypot(s.x - place.start[0], s.z - place.start[1]) > 26) return null;
+    const F = this.face, tip: Tip | null = place.parts.find(([, axis, line, side]) => ((axis === 'ahead' ? s.x * F.fx + s.z * F.fz : s[axis]) - line) * side > 0)?.[0] ?? null;
     return { ball: b, way, spot: s, visitors, lefty: tip === 'east' || tip === 'south' || (tip !== 'west' && tip !== 'north' && rnd() < 0.4), tip, dud: false, shown: place.mates.map(([mx, mz]) => this.shown(way, mx, mz)) };
   }
   /** One that comes down in a glove at the foot of the wall. */
   private dud(visitors: boolean): Hit {
-    const { place, rnd, face } = this, [x, z] = spotAt(face, face.end + 21 + 3 * rnd(), face.mid + 24 * (rnd() - 0.5)), b = aimed(place, this.block.wind, x, z, 8, 30 + 6 * rnd());
+    // In a park somebody in the infield has it.
+    const { place, rnd, face, place: { park, bat } } = this, [x, z] = spotAt(face, park ? bat[0] * face.fx + bat[2] * face.fz - 15 - 6 * rnd() : face.end + 21 + 3 * rnd(), park ? bat[0] * face.rx + bat[2] * face.rz + 14 * (rnd() - 0.5) : face.mid + 24 * (rnd() - 0.5)), b = aimed(place, this.block.wind, x, z, park ? bat[1] : 8, (park ? 58 : 30) + 6 * rnd());
     const way = follow(b, this.block.reset(), this.block.under_, 7, (q) => q.hits > 0), s = way.down ?? way.end;
     return { ball: b, way, spot: s, visitors, lefty: rnd() < 0.4, tip: null, dud: true, shown: [] };
   }
@@ -261,7 +264,7 @@ export class Round {
     if (this.flung) {
       const f = this.flung; f.t += dt;
       if (f.t >= HEAVE.done && f.t - dt < HEAVE.done) me.along(this.ahead);
-      if (f.t < HEAVE.flies) return;
+      if (f.t < this.flies) return;
       if (f.ok) { this.points += POINTS.back; const m = this.marks[this.marks.length - 1]; m.back = true; m.points += POINTS.back; this.say('back'); }
       this.go(); return;
     }
@@ -275,12 +278,15 @@ export class Round {
     this.late = this.wind - (w.hold ? 0 : w.ago) - HEAVE.wind;
     if (this.late < -0.42) { this.wind = -1; return; } // let go long before: nothing has been thrown yet
     const ok = abs(this.late) <= HEAVE.off;
-    this.flung = { t: 0, ok, way: follow(this.lob(ok), ok ? FREE : this.live.reset(), this.surface, HEAVE.flies + 1) }; this.say(ok ? 'thrown' : 'short');
+    this.flung = { t: 0, ok, way: follow(this.lob(ok), ok ? FREE : this.live.reset(), this.surface, this.flies + 1) }; this.say(ok ? 'thrown' : 'short');
   }
   /** How far ahead the throw has taken whoever plays: the figure knows. */
   ahead = 0;
-  /** The throw: over the wall, or against it. */
+  /** Seconds until a throw is over: a wall is near, home plate is not. */
+  private get flies() { return this.place.park ? 2.3 : HEAVE.flies; }
+  /** The throw: over the wall, or against it. In a park it goes to home plate, or somewhere else. */
   private lob(ok: boolean): Ball {
+    if (this.place.park) { const { me, place: { bat } } = this, dx = bat[0] - me.x, dz = bat[2] - me.z, d = hypot(dx, dz), a = atan2(dx, -dz) + (ok ? 0 : this.late < 0 ? 0.2 : -0.16), up = (ok ? 27 : this.late < 0 ? 40 : 14) * D; return launch(me.x + sin(a) * 0.9, me.y + 1.9, me.z - cos(a) * 0.9, a, Math.sqrt((9.81 * d * d) / (2 * cos(up) ** 2 * (d * Math.tan(up) + 1))) * (ok ? 1.1 : 0.94), up, 0, 0, 0, 'big'); }
     const { me, place, face: F } = this, side = me.x * F.rx + me.z * F.rz, [tx, tz] = spotAt(F, F.end + 14, side + (place.bat[0] * F.rx + place.bat[2] * F.rz - side) * 0.22), d = hypot(tx - me.x, tz - me.z), a = atan2(tx - me.x, -(tz - me.z)), up = ok ? 47 * D : (this.late < 0 ? 62 : 22) * D, v = ok ? Math.sqrt((9.81 * d * d) / (2 * cos(up) ** 2 * max(2, d * Math.tan(up) - 9))) * 1.06 : 16;
     return launch(me.x + sin(a) * 0.9, me.y + 1.9, me.z - cos(a) * 0.9, a, v, up, 0, 20, 0, 'hard');
   }
@@ -323,11 +329,11 @@ export class Round {
 
 /** A launch that comes down at x, z when nothing is in its way. */
 export function aimed(p: Place, wind: readonly [number, number], x: number, z: number, y: number, up: number): Ball {
-  const [bx, by, bz] = p.bat, far = hypot(x - bx, z - bz), to = atan2(x - bx, -(z - bz));
-  let v = 48, side = to - AIM, b!: Ball;
+  const [bx, by, bz] = p.bat, far = hypot(x - bx, z - bz), to = atan2(x - bx, -(z - bz)), aim = p.park ? p.park.turn * D : AIM;
+  let v = p.park ? 30 : 48, side = to - aim, b!: Ball;
   for (let i = 0; i < 6; i++) {
-    b = launch(bx, by, bz, AIM, v, up * D, side, max(-160, min(330, 60 + 7.42 * up)), max(-0.35, min(0.35, side * 0.3)));
-    const c = carry(b, y, wind), d = hypot(c.x - bx, c.z - bz), a = atan2(c.x - bx, -(c.z - bz));
+    b = p.park ? launch(bx, by, bz, aim, v, up * D, side, 0, 0, 'big') : launch(bx, by, bz, aim, v, up * D, side, max(-160, min(330, 60 + 7.42 * up)), max(-0.35, min(0.35, side * 0.3)));
+    const c = carry(b, y, wind, p.park ? { level: y, open: true } : {}), d = hypot(c.x - bx, c.z - bz), a = atan2(c.x - bx, -(c.z - bz));
     if (abs(d - far) < 0.2 && abs(wrap(a - to)) * far < 0.2) break;
     v *= (far / d) ** 0.75; side -= wrap(a - to);
   }

@@ -1,13 +1,12 @@
 // Ballhawk: where the balls come down, what made-up players of different skill get, that nobody gets stuck, that the street opens again, and a round played with keys.
 import { boot, dice, pause, suite } from './boot.mjs';
 import { STEP, step } from '../../src/landmarks/baseball/flight';
-import { Block } from '../../src/landmarks/hawk/block';
 import { PLACES, within } from '../../src/landmarks/hawk/places';
 import { BALLS, HEAVE, MEDALS, MOST, Round } from '../../src/landmarks/hawk/round';
 import { CLOSED, shutIn } from '../../src/landmarks/street/closed';
 
 const t = suite('hawk'), rnd = dice(2026), { hypot, max, min, sqrt, log, cos, floor, abs } = Math, gauss = () => sqrt(-2 * log(1 - rnd())) * cos(6.2832 * rnd()), mid = (L, q = 0.5) => [...L].sort((a, b) => a - b)[min(L.length - 1, floor(q * L.length))], f1 = (v) => v.toFixed(1);
-const s = await boot({ settings: { life: 2 } }), { game: g, world: W, player: P, input: I, store } = s;
+const s = await boot({ settings: { life: 2 }, save: { version: 1, best: { putt: 21, wrigley: 3 }, medals: { wrigley: 1 }, counts: {} } }), { game: g, world: W, player: P, input: I, store } = s;
 
 /** Players: `late` how far beside the moment they press, `space` how often they think of it, `sees` seconds until they run after the ball has come into sight, `err` how badly they judge it,
  *  `rail` the same for the people at the rail, `arms` how badly they read them. */
@@ -40,10 +39,11 @@ for (const p of PLACES) {
   const out = balls.filter(([h]) => !within(p.zone, h.spot.x, h.spot.z)), T = balls.map(([h]) => h.spot.t), mph = balls.map(([h]) => hypot(h.ball.vx, h.ball.vy, h.ball.vz) / 0.44704);
   t.ok(balls.length >= 200 && !out.length, `${p.name}: ${balls.length} balls come down in the zone, after ${f1(min(...T))} to ${f1(max(...T))} s, hit at ${min(...mph).toFixed(0)} to ${max(...mph).toFixed(0)} mph`);
   // The ball itself does what was worked out for it.
-  let off = 0; for (const [h, R] of balls.slice(0, 25)) { const b = { ...h.ball }, B = new Block(W, p, R.block.wind).reset(); while (b.t < h.spot.t - STEP / 2) step(b, B); off = max(off, hypot(b.x - h.spot.x, b.y - h.spot.y, b.z - h.spot.z)); }
+  let off = 0; for (const [h, R] of balls.slice(0, 25)) { const b = { ...h.ball }, B = R.block.reset(); while (b.t < h.spot.t - STEP / 2) step(b, B); off = max(off, hypot(b.x - h.spot.x, b.y - h.spot.y, b.z - h.spot.z)); }
   t.ok(off < 0.02, `the ball agrees with its forecast (${(off * 100).toFixed(1)} cm off at most)`);
   const L = {}; let stuck = 0, ring = 0, hid = 0, where = []; const times = []; for (const [k, n] of [['ring', 14], ['sight', 12], ['rail', 12]]) { L[k] = []; for (let i = 0; i < n; i++) { const q = play(p, k); L[k].push(q.R.points); if (q.stuck > stuck) { stuck = q.stuck; where = q.where; } ring += q.ring; hid += q.hid; times.push(q.time); if (q.R.n !== BALLS || q.R.points > MOST) t.ok(false, `a round of ${q.R.n} balls and ${q.R.points} points`); } }
-  t.ok(mid(L.ring) >= 9 && mid(L.ring) <= 17 && mid(L.sight) >= 16 && mid(L.sight) <= 26 && mid(L.rail) >= 23 && mid(L.ring) < mid(L.sight) && mid(L.sight) < mid(L.rail) + 1, `medians: ${mid(L.ring)} for who waits for the ring, ${mid(L.sight)} for who runs when the ball shows, ${mid(L.rail)} for who follows the people at the rail (medals ${MEDALS.join(', ')} of ${MOST})`);
+  const read = p.park ? 'who judges it from the bat' : 'who follows the people at the rail';
+  t.ok(mid(L.ring) >= 9 && mid(L.ring) <= 17 && mid(L.sight) >= 16 && mid(L.sight) <= 26 && mid(L.rail) >= 23 && mid(L.ring) < mid(L.sight) && mid(L.sight) < mid(L.rail) + 1, `medians: ${mid(L.ring)} for who waits for the ring, ${mid(L.sight)} for who runs when the ball shows, ${mid(L.rail)} for ${read} (medals ${MEDALS.join(', ')} of ${MOST})`);
   t.ok(stuck < 1.4, `nobody stands before an obstacle for long (${f1(stuck)} s at most${stuck > 1.4 ? `, at ${where.map(f1).join(' ')}` : ''}), a round takes ${mid(times).toFixed(0)} s`);
   t.ok(hid < ring * 0.03, `behind whoever waits under a ring, where the picture is taken from, one of the regulars stands ${((100 * hid) / ring).toFixed(1)}% of the time`);
   if (p === PLACES[0]) { const same = [30, 60, 144].map((f) => mid(Array.from({ length: 9 }, (_, i) => play(p, 'sight', f, dice(900 + i)).R.points))); t.ok(max(...same) - min(...same) <= 5, `about the same at 30, 60 and 144 pictures a second: ${same.join(', ')}`); }
@@ -83,21 +83,38 @@ for (const p of PLACES) {
   const x = P.x, z = P.z; s.hold('KeyW', 1); t.ok(hypot(P.x - x, P.z - z) > 0.8, 'and one walks on');
 }
 
-// A round with keys: whoever runs to the ring gets something, it is kept, and Space plays again.
+// Rounds with keys, seen through the real lens, on a wide and on an upright screen: whoever runs to the ring gets something, it is kept, and Space plays again.
 {
-  const p = PLACES[0], H = g.hawk, K = ['KeyW', 'KeyS', 'KeyA', 'KeyD'], old = Math.random; Math.random = dice(77); await s.put(p.chair[0] - 1.3, p.chair[1] - 0.6, 0); s.run(0.2); s.said.length = 0; s.tap('KeyE');
-  let time = 0, turn = 0, yaw = null, pic = [0, 0, 0]; const cam = g.stage.camera, v = cam.position.clone(), see = (x, y, z) => { v.set(x, y, z).project(cam); return v.z < 1 && abs(v.x) < 1 && abs(v.y) < 1; };
-  while (H.peek().round.phase !== 'over' && time < 160) {
-    const R = H.peek().round, E = H.peek().eye, S = R.grab?.spot, to = R.phase === 'loose' && !S ? [R.ball.x, R.ball.z] : (R.phase === 'air' || R.phase === 'loose') && S && R.T > 1.8 ? [S.x, S.z] : R.phase === 'lull' ? p.start : null, on = [];
-    if (to) { const dx = to[0] - R.me.x, dz = to[1] - R.me.z, d = hypot(dx, dz), a = E.yaw + E.off, f = -dx * Math.sin(a) - dz * cos(a), r = dx * cos(a) - dz * Math.sin(a); if (d > 0.45) { if (f > d * 0.38) on.push('KeyW'); if (f < -d * 0.38) on.push('KeyS'); if (r > d * 0.38) on.push('KeyD'); if (r < -d * 0.38) on.push('KeyA'); } }
-    for (const k of K) I.set(k, on.includes(k)); I.set('Space', R.phase === 'throw' && R.since > 0.6 && !R.flung && R.wind < HEAVE.wind); s.frame(); time += 1 / 60;
-    const y = cam.rotation.y; if (R.phase === 'air') { if (yaw !== null) turn = max(turn, abs(Math.atan2(Math.sin(y - yaw), cos(y - yaw))) * 60 * 57.3); yaw = y; if (R.grab && R.left < 1.2 && R.left > 0.1) { cam.updateMatrixWorld(); pic[0]++; pic[1] += see(S.x, R.me.y, S.z); pic[2] += see(R.me.x, R.me.y + 1.2, R.me.z); } } else yaw = null;
+  const H = g.hawk, K = ['KeyW', 'KeyS', 'KeyA', 'KeyD'], old = Math.random, cam = g.stage.camera, lens = g.stage.lens, was = cam.aspect, v = cam.position.clone(), see = (x, y, z) => { cam.updateMatrixWorld(); v.set(x, y, z).project(cam); return v.z < 1 && abs(v.x) < 1 && abs(v.y) < 1; };
+  g.stage.lens = () => { cam.fov = s.settings.fov + g.stage.zoom; cam.updateProjectionMatrix(); };
+  for (const [screen, aspect, p, ringed, seed] of [['wide', 1.78, PLACES[0], 0.97, 77], ['upright', 0.46, PLACES[1], 0.86, 78]]) {
+    cam.aspect = aspect; Math.random = dice(seed); await s.put(p.chair[0] - 1.3, p.chair[1] - 0.6, 0); s.run(0.2); s.tap('KeyE'); let time = 0, turn = 0, yaw = null; const n = { ring: [0, 0], me: [0, 0], ball: [0, 0] }, add = (k, on) => { n[k][0]++; if (on) n[k][1]++; }, part = (k) => n[k][1] / n[k][0];
+    while (H.peek().round.phase !== 'over' && time < 170) {
+      const R = H.peek().round, E = H.peek().eye, S = R.grab?.spot, to = R.phase === 'loose' && !S ? [R.ball.x, R.ball.z] : (R.phase === 'air' || R.phase === 'loose') && S && R.T > 1.8 ? [S.x, S.z] : R.phase === 'lull' ? p.start : null, on = [];
+      if (to) { const dx = to[0] - R.me.x, dz = to[1] - R.me.z, d = hypot(dx, dz), a = E.yaw + E.off, f = -dx * Math.sin(a) - dz * cos(a), r = dx * cos(a) - dz * Math.sin(a); if (d > 0.45) { if (f > d * 0.38) on.push('KeyW'); if (f < -d * 0.38) on.push('KeyS'); if (r > d * 0.38) on.push('KeyD'); if (r < -d * 0.38) on.push('KeyA'); } }
+      for (const k of K) I.set(k, on.includes(k)); I.set('Space', R.phase === 'throw' && R.since > 0.6 && !R.flung && R.wind < HEAVE.wind); s.frame(); time += 1 / 60;
+      if (R.phase !== 'air') { yaw = null; continue; }
+      const y = cam.rotation.y; if (yaw !== null) turn = max(turn, abs(Math.atan2(Math.sin(y - yaw), cos(y - yaw))) * 60 * 57.3); yaw = y;
+      if (R.grab && !R.hit.dud) { add('me', see(R.me.x, R.me.y + 1.2, R.me.z)); if (R.left < R.grab.rules.ring - 0.35 && R.left > 0.05) add('ring', see(S.x, R.me.y, S.z)); if (H.peek().seen) add('ball', see(R.ball.x, R.ball.y, R.ball.z)); }
+    }
+    for (const k of K) I.set(k, false); const R = H.peek().round, d = store.data;
+    t.ok(R.phase === 'over' && R.points > 10 && R.marks.length === BALLS && d.best.hawk >= R.points, `${p.name} with keys on ${screen === 'wide' ? 'a wide' : 'an upright'} screen: ${R.points} points in ${time.toFixed(0)} s, ${R.marks.map((m) => m.how).join(' ')}`);
+    t.ok(turn < 62 && part('ring') > ringed && part('me') > 0.95 && part('ball') > 0.88, `the camera turns ${turn.toFixed(0)}° a second at most; the ring is in the picture ${(100 * part('ring')).toFixed(0)}% of the time, oneself ${(100 * part('me')).toFixed(0)}%, the ball ${(100 * part('ball')).toFixed(0)}%`);
+    if (screen === 'wide') {
+      const fly = R.marks.filter((m) => m.how === 'fly').length, back = R.marks.some((m) => m.back); t.ok(g.quests.has('glovework') === fly >= 5 && g.quests.has('sender') === back, `${fly} on the fly, ${back ? 'one thrown back' : 'none thrown back'}: the quests know`);
+      s.run(1.2); s.tap('Space'); s.run(0.3); t.ok(H.peek().round.phase !== 'over' && H.peek().round.points === 0, 'Space plays again');
+    }
+    s.tap('KeyE'); s.run(0.2);
   }
-  for (const k of K) I.set(k, false); const R = H.peek().round, d = store.data; Math.random = old;
-  t.ok(R.phase === 'over' && R.points > 10 && R.marks.length === BALLS && d.best.hawk === R.points, `with keys: ${R.points} points in ${time.toFixed(0)} s, ${R.marks.map((m) => m.how).join(' ')}`);
-  t.ok(turn < 62 && pic[1] > pic[0] * 0.9 && pic[2] > pic[0] * 0.95, `the camera turns ${turn.toFixed(0)}° a second at most; ring and figure are in the picture ${((100 * pic[1]) / pic[0]).toFixed(0)}% and ${((100 * pic[2]) / pic[0]).toFixed(0)}% of the last second`);
-  const fly = R.marks.filter((m) => m.how === 'fly').length, back = R.marks.some((m) => m.back);
-  t.ok(g.quests.has('glovework') === fly >= 5 && g.quests.has('sender') === back, `${fly} on the fly, ${back ? 'one thrown back' : 'none thrown back'}: the quests know`);
-  s.run(1.2); s.tap('Space'); s.run(0.3); t.ok(H.peek().round.phase !== 'over' && H.peek().round.points === 0, 'Space plays again'); s.tap('KeyE');
+  Math.random = old; cam.aspect = was; g.stage.lens = lens;
+}
+// With a controller: the left stick runs, A reaches, Y looks through one's own eyes, X leaves. And a save from before keeps what it had.
+{
+  const B = Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })), G = { mapping: 'standard', connected: true, buttons: B, axes: [0, 0, 0, 0] }, had = navigator.getGamepads; Object.defineProperty(navigator, 'getGamepads', { value: () => [G], configurable: true, writable: true });
+  const frame = () => { I.poll(1 / 60); s.frame(); }, hit = (i) => { B[i].pressed = true; B[i].value = 1; frame(); B[i].pressed = false; B[i].value = 0; frame(); }, p = PLACES[0], H = g.hawk; await s.put(p.chair[0] - 1.3, p.chair[1] - 0.6, 0); s.run(0.2); hit(2); const on = !!g.act; for (let i = 0; i < 60; i++) frame();
+  const R = H.peek().round, z = R.me.z; G.axes[1] = -1; for (let i = 0; i < 60; i++) frame(); const far = R.me.z - z; G.axes[1] = 0; hit(3); const eyes = H.peek().first; hit(3);
+  let did = ''; for (let i = 0; i < 9000 && !did; i++) { frame(); if (R.phase === 'air' && !R.hit.dud && R.left < 0.25 && R.left > 0.1 && R.me.free) { R.me.x = R.grab.spot.x + 1.6; R.me.z = R.grab.spot.z; R.me.vx = R.me.vz = 0; hit(0); did = R.me.doing; } }
+  for (let i = 0; i < 200 && g.act; i++) { frame(); if (R.phase !== 'throw' && i % 20 === 0) hit(2); } t.ok(on && far > 3 && eyes && ['stretch', 'dive', 'leap'].includes(did) && !g.act, `with a controller: the stick runs ${f1(far)} m, Y is the view, A is a ${did}, X leaves`);
+  Object.defineProperty(navigator, 'getGamepads', { value: had, configurable: true, writable: true }); I.poll(0.01); t.ok(store.data.best.putt === 21 && store.data.medals.wrigley === 1, 'a save from before keeps its records');
 }
 t.done();

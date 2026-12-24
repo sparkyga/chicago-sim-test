@@ -62,23 +62,26 @@ export class Eye {
 
     // ---- which way ----
     let to = this.base;
-    const toward = (x: number, z: number) => atan2(me.x - x, me.z - z), F = R.face, side = me.x * F.rx + me.z * F.rz;
+    const toward = (x: number, z: number) => atan2(me.x - x, me.z - z), F = R.face, side = me.x * F.rx + me.z * F.rz, park = !!R.place.park;
     if (phase === 'throw') to = toward(R.place.bat[0], R.place.bat[2]);
     else if (flying && spot) {
-      const d = hypot(spot.x - me.x, spot.z - me.z), ball = toward(b.x, b.z), there = d > 2.5 ? toward(spot.x, spot.z) : ball, k = ring ? (tall ? 0.85 : 0.6) : 0;
+      const d = hypot(spot.x - me.x, spot.z - me.z), ball = toward(b.x, b.z), there = d > 2.5 ? toward(spot.x, spot.z) : ball, k = ring ? (tall ? 1 : park ? 0.9 : 0.6) : 0;
       to = ball + wrap(there - ball) * k * soft(2, 6, d);
     } else if (phase === 'loose' && b) { if (hypot(b.x - me.x, b.z - me.z) > 1.6) to = toward(b.x, b.z); else to = this.yaw; } else to = toward(...spotAt(F, F.end + 7, mix(side, F.mid, 0.25)));
-    const most = phase === 'loose' ? PI : tall ? TALL : WIDE;
+    const most = phase === 'loose' ? PI : tall || park ? TALL : WIDE;
     to = this.base + clamp(wrap(to - this.base), -most, most);
     const turn = wrap(to - this.yaw);
-    if (this.fresh && phase !== 'air' && phase !== 'loose') this.yaw = to; else this.yaw = wrap(this.yaw + clamp(turn * min(1, 3.2 * dt), -TURN * dt, TURN * dt));
+    if (this.fresh && phase !== 'air' && phase !== 'loose') this.yaw = to; else this.yaw = wrap(this.yaw + clamp(turn * min(1, (ring ? 7 : 3.2) * dt), -TURN * dt, TURN * dt));
 
     // ---- from where ----
     const yaw = this.yaw + this.off, fx = -sin(yaw), fz = -cos(yaw), aim = flying && ring && spot ? spot : phase === 'loose' && b ? b : null;
     // For a ball high above it sinks and steps back, or feet, ring and ball would not fit into one picture. What lies behind the figure has to come in front of the camera.
     const steep = flying && seen ? soft(26 * D, 58 * D, this.rise) : 0, near_ = 3.6 + 1.3 * steep;
     let far = near_;
-    if (aim) far = clamp(3.6 - ((aim.x - me.x) * fx + (aim.z - me.z) * fz), near_, tall ? 11 : 9.5);
+    if (aim) { // back until it is before the camera; on an upright screen, which sees little to the sides, also for what lies beside the figure
+      const ahead = (aim.x - me.x) * fx + (aim.z - me.z) * fz, aside = Math.abs((aim.x - me.x) * cos(yaw) - (aim.z - me.z) * sin(yaw));
+      far = clamp(max(3.6 - ahead, tall ? 1.25 * aside - 0.5 * ahead : park ? 1.05 * aside - 0.6 * ahead : 0), near_, park ? 17 : tall ? 12 : 9.5);
+    }
     if (phase === 'throw') far = 3.9;
     [this.dist, this.vd] = this.fresh ? [far, 0] : this.glide(this.dist, this.vd, far, 5, dt);
     const y0 = me.y; this.lift = this.fresh ? y0 : this.lift + (y0 - this.lift) * (1 - exp(-9 * dt));
@@ -100,14 +103,16 @@ export class Eye {
     const el = (x: number, y: number, z: number) => { const f = (x - at.x) * fx + (z - at.z) * fz, h = hypot(x - at.x, z - at.z); return atan2(y - at.y, f > 0.3 ? h : max(0.3, h * 0.4)); };
     const feet = el(me.x, this.lift, me.z), ball = b && (flying || phase === 'loose') ? el(b.x, b.y, b.z) : 0; this.rise = ball;
     const lens = tall ? 88 : 78; let lo = feet * 0.8, hi = lo + 60 * D;
-    if (phase === 'throw') { lo = -9 * D; hi = 46 * D; } else if (flying && spot) {
+    if (phase === 'throw') { lo = R.place.park ? -22 * D : -9 * D; hi = R.place.park ? 34 * D : 46 * D; } else if (flying && spot) {
       // Figure below, ball above. In the last moments the ring counts, and the ball comes back into the picture by itself.
       const e = seen ? ball : max(20 * D, ball * 0.6), down = soft(0.95, 0.35, left), r = el(spot.x, spot.y - spot.up, spot.z), low = min(feet, r) - 4 * D;
       // Once the ring is there it stays in the picture, whatever becomes of the ball.
       const l1 = ring ? low : lo, h0 = min(l1 + lens * D, max(l1 + 56 * D, e + 5 * D)), l0 = ring ? l1 : max(l1, e + 5 * D - lens * D);
       lo = mix(l0, low, down); hi = mix(h0, low + 64 * D, down);
     } else if (phase === 'loose') { lo = min(feet, ball) - 5 * D; hi = lo + 58 * D; }
-    const fov = clamp((hi - lo) / D, 56, lens), pitch = (hi + lo) / 2 + this.tip, quick = left < 0.9 ? 9 : 6.5;
+    // And as wide as it takes to have the ring in it, too.
+    let wide = 0; if (flying && ring && spot) { const f = (spot.x - at.x) * fx + (spot.z - at.z) * fz, r = (spot.x - at.x) * cos(yaw) - (spot.z - at.z) * sin(yaw); wide = (2 * atan2(Math.tan(min(Math.abs(atan2(r, max(0.5, f))) + 6 * D, 60 * D)), cam.aspect)) / D; }
+    const fov = clamp(max((hi - lo) / D, wide), 56, lens), pitch = (hi + lo) / 2 + this.tip, quick = left < 0.9 ? 9 : 6.5;
     if (this.fresh) { this.pitch = pitch; this.fov = fov; this.vp = this.vf = 0; } else { [this.pitch, this.vp] = this.glide(this.pitch, this.vp, pitch, quick, dt); [this.fov, this.vf] = this.glide(this.fov, this.vf, fov, 5, dt); }
     this.fresh = false;
     cam.position.copy(at); cam.rotation.set(clamp(this.pitch, -1.45, 1.45), yaw, 0);

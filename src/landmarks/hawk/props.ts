@@ -44,7 +44,7 @@ export function heap(n: number): THREE.Mesh | null {
 }
 /** Sawhorses across the street, a pair of legs every two metres and a striped board. World metres, around the middle of the first one. */
 export function bars(w: World, p: Place): THREE.Mesh {
-  const S = new Shape(), [ox, oz] = p.bars[0], y0 = w.surface(ox, oz).y;
+  const S = new Shape(), [ox, oz] = p.bars[0] ?? p.chair, y0 = w.surface(ox, oz).y;
   for (const [x0, z0, x1, z1] of p.bars) {
     const l = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(l / 2.5)), a = Math.atan2(-(z1 - z0), x1 - x0);
     for (let i = 0; i < n; i++) {
