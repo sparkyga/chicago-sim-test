@@ -1,0 +1,544 @@
+# The film: three minutes and four seconds
+
+This page is written by `node trailer/plan.cjs` from `trailer/cut.json` and `trailer/plan.head.md`. Change those, not this.
+
+One day, from the first light to the last train. Whoever has seen it knows how to play and has not noticed a lesson. Calm, dry, exact: the pictures are generous, the words are few.
+
+## Rules for every shot
+
+- **Beat.** 120 beats a minute, a beat is 15 pictures, a bar 2 seconds. Every shot is a whole number of half beats long. Where the plan says "sync", the thing happens at that second of the shot, to the picture.
+- **Files.** Camera X writes its shots into `trailer/shots/x.cjs` (`a.cjs`, `b.cjs`, …), with the ids of the plan. Shared tools are in `trailer/kit.cjs` (`way`, `dice`, `first`, `hands`). The model is `202-stride` in `trailer/shots/model.cjs`, and the shots of the first film (`cinema.cjs`, `play.cjs`) show how nearly everything is set up. Nobody but the director changes `rig.cjs`, `layer.cjs`, `cut.json`.
+- **Length, caption, keys, fades, interface on or off** come from `cut.json`. Do not write them into the shot. The rig films 10 pictures more than the cut needs.
+- **Words are not in the picture.** Full takes are clean, and captions and key caps are laid over them afterwards, so a word can change without a new take. `--every` and `--sheet` draw them in, `--text` always does. Leave them room: a caption stands low in the middle (high in the middle when the interface is on), key caps in the lower right corner (at the bottom in the middle when the interface is on), the name of a chapter at the left edge at half height. No face and nothing that matters there.
+- **Key caps go down by themselves** when the shot really presses the key: `R.keys(...)`, `R.tap(...)`, `sim.input.set(...)`, the stick (`thumb`, counts as W A S D), `sim.input.turn` or `aim` (the mouse). So play the shot with keys, and every cap is true. A game's action needs its key even if the camera is your own.
+- **Clicks and the pointer**: `hands.mouse(x, y, down)`. **Phone** (`phone: true` in the plan): the rig films a screen of 812 by 375 points with touch. `fingers(t)` in the shot gives a list of `[x, y]` for the thumbs to draw. The phone around it comes in the cut.
+- **Picture.** Something moves in the front, the middle and the back. The camera moves slowly and on a curve and never stops dead before the cut. Light from the side: keep to the hours of the plan or move them by an hour, never to noon. People are on their way through. No wall fills the picture, nobody pops up, nothing flickers. A picture has one thing to look at.
+- **Hand over.** The movement of one shot goes on in the next: same direction on the screen, the same height, the same speed. Look at your neighbor's shot in the plan.
+- **The player** is the same person all day, the default look, with a visible change only in `1001-look`. Third person shows the new way of walking.
+- **Interface on** means: exactly what a player sees, tidied with `hands.tidy()`. Messages have to be the game's own. Interface off means nothing at all, except in games whose marks belong to the picture (a ring, a line): decide by eye.
+- **Places** are proposals. If another corner is better, take it and say so in one line. What happens and what it teaches is not a proposal. Do not go where the first film went if there is another place as good.
+- **Secrets.** Not in any picture: how a secret quest is found, the three keys, the chest, the small door, how a quest ends. If one of them is in the background, turn the camera.
+
+## How to hand in
+
+1. First all your shots rough: `node trailer/rig.cjs <ids> --size 960x540 --every 6 --sheet`. Repair, then push one page per shot as `trailer/sheets/<shot>.jpg` (under 400 KB) by 19:00 UTC, and send the director one message: which are good, which are not, what you changed.
+2. Then in full, the ones that are clear first, without waiting for an answer: `node trailer/rig.cjs <ids>`, two or three at once, then `node trailer/clip.cjs <ids>`. That makes `trailer/clips/<shot>.mp4`, `<shot>.sound.json` and `<shot>.keys.json`. Look at each clip at full speed (a strip of every third picture) before you push it. Push after every few clips.
+3. A shot that still does not look good after two honest tries: say so early. The director cuts it or gives you another. Cut shots, not care.
+
+93 shots, 3:04.0. Camera A: 22 shots, 52 s. Camera B: 24 shots, 40 s. Camera C: 22 shots, 38 s. Camera D: 25 shots, 54 s.
+
+## Dawn, 0:00.0
+
+- **101-lake** · 0:00.0 · 5 s · camera A · 06-21 05:05, sun comes up during the shot, haze
+  - Where: Off North Avenue Beach, 1 m over the water
+  - Camera: slow glide over the swell toward the shore, rises to 6 m on a curve
+  - What: out of black. gulls cross close and far, the skyline comes out of the haze, a buoy or a breakwater passes in front
+- **102-street** · 0:05.0 · 3 s · camera A · 06-20 05:40
+  - Where: A long street of old houses in Lincoln Park (Lincoln Avenue or Halsted near Armitage)
+  - Camera: low down the middle of the street, a slow crane up through the crowns
+  - What: lamps go out, one early walker with a dog, a car far off, long light from the side
+  - Caption: "Every street."
+- **103-house** · 0:08.0 · 3 s · camera A · 06-20 05:55
+  - Where: A row of houses with stoops, porches and yards, Alta Vista Terrace or Burling Street
+  - Camera: sideways past the fronts, trees slide by in front, then up over the edge of the roofs
+  - What: somebody comes down their steps. The next shot continues the climb
+  - Caption: "Every house."
+- **104-roofs** · 0:11.0 · 3 s · camera A · 06-20 06:08
+  - Where: High over Lincoln Park, looking southeast over all roofs to downtown and the lake
+  - Camera: forward and gently up, 60 m to 120 m
+  - What: first sun on every roof, smoke or birds in the middle, a train far below
+  - Caption: "59,785 real buildings", below it "56,462 of them measured by laser"
+
+## First steps, 0:14.0
+
+- **201-sand** · 0:14.0 · 3 s · camera A · 06-20 07:20
+  - Where: North Avenue Beach near the start point
+  - Camera: the game's own first person: down at the feet in the sand, then up and around to the lake and the beach house
+  - What: waves run up to the toes, two joggers cross, gulls land
+  - Caption: "You start at the beach"
+  - Keys: `Mouse`
+- **202-stride** · 0:17.0 · 3 s · camera A · 06-20 07:25
+  - Where: Along the water at North Avenue Beach
+  - Camera: first person, and in mid stride over the shoulder (V at 1.5 s), the camera swings out to three quarters
+  - What: walks past people on towels
+  - Caption: "Eyes, or over the shoulder"
+  - Keys: `W` `A` `S` `D` `V`
+- **203-run** · 0:20.0 · 2 s · camera A · 06-20 07:30
+  - Where: The Lakefront Trail by the beach
+  - Camera: beside the runner at hip height, long lens, posts and people whip by in front
+  - What: from walk to run, overtakes a jogger, gulls fly up
+  - Keys: `W` `Shift`
+- **204-jump** · 0:22.0 · 1.5 s · camera A · 06-20 07:30
+  - Where: A low wall or railing at the beach house
+  - Camera: low, from ahead, they come over the camera
+  - What: runs, vaults, lands and goes on
+  - Keys: `Space`
+- **205-chair** · 0:23.5 · 2 s · camera A · 06-20 07:35
+  - Where: A lifeguard's chair (CHAIRS in landmarks/beachhouse/sand.ts)
+  - Camera: up along the ladder with the hands, the horizon opens at the top
+  - What: climbs the chair, stands up there
+  - Keys: `E`
+- **206-dive** · 0:25.5 · 1.5 s · camera A · 06-20 07:40
+  - Where: The pier at North Avenue (or the lake wall by the chess pavilion)
+  - Camera: from the water, looking up, sun behind the figure
+  - What: runs off the edge and dives, splash over the lens on the cut
+  - Caption: "The water is fine"
+  - Keys: `Space`
+- **207-swim** · 0:27.0 · 2 s · camera A · 06-20 07:40
+  - Where: Beside the pier
+  - Camera: at water level, half a swell in front of the lens, drifting back
+  - What: swims toward the ladder, skyline behind
+  - Keys: `W`
+- **208-ladder** · 0:29.0 · 1.5 s · camera A · 06-20 07:42
+  - Where: A real ladder at that wall
+  - Camera: close from the top of the wall, hands first, then over the edge
+  - What: comes up out of the water
+  - Caption: "There is always a ladder"
+- **209-bench** · 0:30.5 · 1.5 s · camera A · 06-20 07:45
+  - Where: A bench at the lake, skyline behind
+  - Camera: slow pull back from the shoulder
+  - What: sits down, leans back, a bike passes in front
+  - Caption: "Every bench is a seat"
+  - Keys: `E`
+
+## The way, 0:32.0
+
+- **301-corner** · 0:32.0 · 2.5 s · camera D · 06-20 08:30 · interface on
+  - Where: From the bench of 209, over the shoulder
+  - Camera: the game's own view. The small map in the corner grows until it is the picture
+  - What: first time that the whole interface is there: sign, clock, small map, points. The big map opens
+  - Caption: "Where to?"
+  - Keys: `M`
+- **302-pin** · 0:34.5 · 2 s · camera D · 06-20 08:30 · interface on
+  - Where: The big map
+  - Camera: the map glides north to Wrigley Field and comes closer
+  - What: pointer or cross hair, the pin drops on a beat, its card opens
+  - Caption: "Pick a spot"
+- **303-route** · 0:36.5 · 1.5 s · camera D · 06-20 08:30 · interface on
+  - Where: The big map
+  - Camera: the map follows the head of the line
+  - What: the blue line runs through the streets from here to there, blocks and minutes appear
+  - Caption: "It knows the way"
+- **304-walk** · 0:38.0 · 2.5 s · camera D · 06-20 08:50 · interface on
+  - Where: Southport Avenue or Clark Street toward Addison, shops, awnings, trees
+  - Camera: third person from low behind on a curve, dashes of the route on the ground lead on
+  - What: passers-by, a dog, a bus; the sign with street and address counts up
+  - Caption: "Real streets, real addresses"
+  - Keys: `W`
+- **305-hood** · 0:40.5 · 1.5 s · camera D · 06-20 08:55 · interface on
+  - Where: Where the name of a neighborhood comes up (Lake View or Wrigleyville)
+  - Camera: on, under the tracks of the L at Addison or Roscoe
+  - What: the name of the neighborhood is announced, a train above
+- **306-skip** · 0:42.0 · 2 s · camera D · 06-20 09:00 · interface on
+  - Where: The big map again, for one second, card of Wrigley Field
+  - Camera: straight on
+  - What: click on Teleport, the picture blinks
+  - Caption: "Or skip the walk"
+- **307-wrigley** · 0:44.0 · 4 s · camera D · 06-20 09:00 · interface on
+  - Where: Wrigley Field, Clark and Addison
+  - Camera: from behind the player up over the marquee until the field lies open
+  - What: the name of the place comes up, one more place is counted, XP
+
+## Wheels, wings, water, 0:48.0
+
+- **401-garage** · 0:48.0 · 2 s · camera B · 06-20 09:10 · interface on
+  - Where: The garage page
+  - Camera: the cards slide by, the bicycle is picked on the last beat
+  - What: card by card on half beats
+  - Caption: "Fourteen ways to get around"
+  - Keys: `G`
+- **402-bike** · 0:50.0 · 1.5 s · camera B · 06-20 09:15
+  - Where: The 606 or the Lakefront Trail
+  - Camera: low beside the front wheel, the e-scooter comes in from behind
+  - What: bicycle bell, overtaken by the e-scooter, which leads into the next shot
+  - Keys: `1`
+- **403-scooter** · 0:51.5 · 1.5 s · camera B · 06-20 09:20
+  - Where: Wells Street, Old Town, under the iron arch
+  - Camera: ahead of it, going backward, then it passes the lens left to right
+  - What: shops, people at tables
+- **404-moped** · 0:53.0 · 1.5 s · camera B · 06-20 09:30
+  - Where: Milwaukee Avenue at the six corners, Flat Iron and The Robey
+  - Camera: from a corner, pans with it left to right
+  - What: moped through the turn, leaning; a checker cab enters at the end
+- **405-cab** · 0:54.5 · 1.5 s · camera B · 06-20 09:40
+  - Where: Under the L (Franklin and Orleans, or Lincoln, Fullerton and Sheffield)
+  - Camera: low behind the cab, tilts up to the train
+  - What: checker cab passes under the tracks, the train crosses over it
+  - Keys: `Shift`
+- **406-hotdog** · 0:56.0 · 1.5 s · camera B · 06-20 09:50 · interface on
+  - Where: Clark Street by The Wieners Circle
+  - Camera: third person of the game
+  - What: the hot dog car. Points come in, the bar of points fills
+  - Caption: "Points for whatever you find"
+- **407-bus** · 0:57.5 · 1.5 s · camera B · 06-20 10:00 · interface on
+  - Where: Lake Shore Drive at Fullerton or Belmont, the lake beside it
+  - Camera: high beside the bus, coming down
+  - What: the bar is full, the lock opens: City bus. The bus is already there
+  - Mind: the message about the unlocked bus has to be the game's own
+- **408-platform** · 0:59.0 · 2 s · camera B · 06-20 17:30
+  - Where: An L platform (not Armitage, that was the first trailer): Fullerton, Belmont or Southport
+  - Camera: close along the edge of the platform, the train comes toward the lens
+  - What: people wait and step back, doors open
+  - Caption: "The L runs on a timetable"
+  - Keys: `E`
+- **409-inside** · 1:01.0 · 2 s · camera B · 06-20 17:35
+  - Where: In the train on a curve with a view, Brown Line south of Sedgwick or at Chicago
+  - Camera: from the seat past other passengers to the window
+  - What: lean into the curve, roofs and downtown go by, another train passes
+- **410-hover** · 1:03.0 · 1 s · camera B · 06-20 18:20
+  - Where: From a street over the sand into the lake (Oak Street or North Avenue Beach)
+  - Camera: from the side, low, spray
+  - What: hovercraft: street, beach, lake in one second and a half beat
+  - Caption: "Street, beach, lake"
+- **411-boat** · 1:04.0 · 1 s · camera B · 06-20 18:25
+  - Where: Out of Belmont or Diversey Harbor
+  - Camera: close over the bow
+  - What: motorboat between moored boats
+  - Keys: `3`
+- **412-jetski** · 1:05.0 · 1 s · camera B · 06-20 18:30
+  - Where: Off Oak Street, skyline behind
+  - Camera: at water level, it jumps over the lens
+  - What: jet ski over a wave
+  - Keys: `Space`
+- **413-swan** · 1:06.0 · 1 s · camera B · 06-20 18:35
+  - Where: South Pond, Honeycomb and skyline behind
+  - Camera: quite still
+  - What: a swan boat pedals through the picture at its own pace, ducks overtake it
+  - Caption: "No hurry"
+- **414-heli** · 1:07.0 · 1 s · camera B · 06-20 18:50
+  - Where: Along the river, Goose Island, bridges
+  - Camera: beside it, in a turn
+  - What: helicopter
+- **415-lcar** · 1:08.0 · 1 s · camera B · 06-20 19:00
+  - Where: Between the towers of the Gold Coast
+  - Camera: it comes over the camera from behind
+  - What: the flying L car
+  - Caption: "No tracks, no transfers"
+- **416-up** · 1:09.0 · 3 s · camera B · 06-20 19:10
+  - Where: Up from the corner of Wells and North, or from South Pond
+  - Camera: straight up with the jetpack, looks down more and more until the city lies there like the map of 303
+  - What: feet with the flames in the front, streets shrink to a grid, lake to the edge of the picture
+  - Caption: "Up to 1,000 feet"
+  - Keys: `2` `Space`
+
+## People, 1:12.0
+
+- **501-walt** · 1:12.0 · 3 s · camera D · 06-20 17:00 · interface on
+  - Where: Chess Pavilion, Walt (2085.9, 959.8)
+  - Camera: from behind a chess board on a slow curve to both faces
+  - What: steps up, Walt looks up, E, his line in the speech box; somebody moves a piece behind
+  - Caption: "People have something to say"
+  - Keys: `E`
+- **502-order** · 1:15.0 · 2 s · camera D · 06-20 17:30 · interface on
+  - Where: The window of The Wieners Circle, Vern
+  - Camera: from inside past Vern, or over the shoulder, never as in the first trailer
+  - What: a question with answers, one is picked, and the answer to it
+  - Caption: "Do not ask for ketchup"
+- **503-wheel** · 1:17.0 · 2 s · camera D · 06-20 17:40 · interface on
+  - Where: A sidewalk with a view, Lincoln Park or Wells Street
+  - Camera: third person of the game
+  - What: the wheel of gestures opens, Wave is picked, the arm goes up
+  - Caption: "Say hello"
+  - Keys: `T`
+- **504-back** · 1:19.0 · 1 s · camera D · 06-20 17:40
+  - Where: The same place, the other side
+  - Camera: long lens on a passer-by
+  - What: the passer-by waves back without stopping
+- **505-dogs** · 1:20.0 · 1.5 s · camera C · 06-20 17:50
+  - Where: Belmont Harbor Dog Beach, Paula (798.7, -2809.3)
+  - Camera: at the height of a dog, sideways
+  - What: dogs run through the water toward the lens and past
+- **506-pigeons** · 1:21.5 · 1.5 s · camera C · 06-20 18:00
+  - Where: A square with pigeons (the fountain in Wicker Park, a station plaza)
+  - Camera: low and still, the player runs into the picture
+  - What: all the pigeons go up through the picture
+- **507-lions** · 1:23.0 · 1.5 s · camera C · 06-20 18:10
+  - Where: Lincoln Park Zoo, Lion House outside or another large animal (giraffe, gorilla, polar bear)
+  - Camera: slow past a head to the visitors behind
+  - What: an animal that does something: gets up, eats, turns its head
+  - Caption: "The zoo is free"
+- **508-pond** · 1:24.5 · 1.5 s · camera C · 06-20 18:15
+  - Where: Flamingos or seals or swans at the zoo, city behind
+  - Camera: low over the water
+  - What: they all move at once
+
+## Games, 1:26.0
+
+- **601-bat** · 1:26.0 · 4 s · camera C · 06-20 18:30
+  - Where: At the plate in Wrigley Field
+  - Camera: from the pitcher's shoulder or low behind the catcher, a slow push in; after the crack the camera goes up with the ball
+  - What: the pitch comes, the bat meets the ball exactly 2.0 s after the first picture (first beat of the groove at 1:28.0)
+  - Keys: `Space`
+  - Mind: sync: contact at 2.000 s
+- **602-out** · 1:30.0 · 2 s · camera C · 06-20 18:30
+  - Where: Over the left field wall and the bleachers
+  - Camera: with the ball, over the wall, Waveland Avenue below, rooftops opposite
+  - What: the ball sails out, people on the street look up
+  - Caption: "Waveland Avenue"
+- **603-glove** · 1:32.0 · 2 s · camera C · 06-20 18:30
+  - Where: Waveland and Kenmore, the game Ballhawk
+  - Camera: the game's own camera on springs or low from the curb
+  - What: runs, looks up, reaches, the ball lands in the glove on a beat (1.0 s)
+  - Caption: "Somebody has to catch it"
+  - Mind: sync: glove at 1.0 s
+- **604-strike** · 1:34.0 · 1.5 s · camera C · 06-20 17:20
+  - Where: Prescott School or Nettelhorst School, the box on the wall (landmarks/strikeout/places.ts)
+  - Camera: past the pitcher's arm to the wall
+  - What: throw, the ball smacks into the painted box (1.0 s)
+  - Caption: "The box on the school wall"
+  - Mind: sync 1.0 s
+- **605-softball** · 1:35.5 · 1.5 s · camera C · 06-20 17:30
+  - Where: Lincoln Park south field, or by the clock tower
+  - Camera: low from third base
+  - What: a grounder, a fielder dives or throws to first
+  - Caption: "16-inch softball"
+- **606-hoops** · 1:37.0 · 1.5 s · camera C · 06-20 18:00
+  - Where: A court with the skyline or the L behind, not the one of the first trailer
+  - Camera: under the net, looking up
+  - What: jump shot, the ball falls through (1.0 s)
+  - Caption: "Basketball"
+  - Mind: sync 1.0 s
+- **607-tennis** · 1:38.5 · 1.5 s · camera C · 06-20 18:05
+  - Where: Tennis courts by the lake (602, -3380)
+  - Camera: along the net, long lens
+  - What: serve and return
+  - Caption: "Tennis, pickleball"
+  - Mind: serve matches the throw before it
+- **608-volley** · 1:40.0 · 1.5 s · camera C · 06-20 18:10
+  - Where: The net at North Avenue Beach (2240, 703), Joss
+  - Camera: from the sand up against the sky
+  - What: set and spike (1.0 s), sand flies
+  - Caption: "Beach volleyball"
+  - Mind: sync 1.0 s
+- **609-bags** · 1:41.5 · 1.5 s · camera C · 06-20 19:00
+  - Where: Bags in a park with lights on strings (landmarks/lawn/lanes.ts)
+  - Camera: behind the board, looking at the thrower
+  - What: the bag flies at the lens and slides into the hole (1.0 s)
+  - Caption: "Bags"
+  - Mind: sync 1.0 s
+- **610-stones** · 1:43.0 · 1.5 s · camera C · 06-20 19:10
+  - Where: South Pond or the lake wall, low sun
+  - Camera: low over the water beside the stone
+  - What: the stone jumps once per half beat and leaves rings
+  - Caption: "Skipping stones"
+  - Mind: jumps on half beats, as near as it goes
+- **611-fish** · 1:44.5 · 2 s · camera C · 06-20 19:15
+  - Where: Belmont or Diversey Harbor, a fish on the line
+  - Camera: at the water line, then the fish in both hands
+  - What: the bobber goes under, cut or pan, the fish is out and splashes
+  - Caption: "Fishing"
+- **612-ice** · 1:46.5 · 2 s · camera C · 01-20 08:20, snow on the ground, clear
+  - Where: The holes in the ice of Diversey Harbor
+  - Camera: close over the hole, then up to the angler and the white harbor
+  - What: breath in the air, a fish comes up through the hole
+  - Caption: "Also in winter"
+- **613-putt** · 1:48.5 · 1.5 s · camera C · 06-20 19:20
+  - Where: Mini golf at Diversey, the hole with the best view
+  - Camera: at the height of the ball, rolling along with it
+  - What: the ball rolls toward the cup and drops on the cut (1.4 s). It becomes the ball of the next shot
+  - Caption: "Mini golf"
+- **614-pinball** · 1:50.0 · 1.5 s · camera C · night, inside
+  - Where: The pinball machine, close. Never show the shop, its door or the street
+  - Camera: over the glass, following the ball
+  - What: ball, flippers, bumpers on the beats
+  - Caption: "Pinball"
+  - Mind: the room is a secret: only the machine
+- **615-rope** · 1:51.5 · 1.5 s · camera C · 06-20 18:30
+  - Where: The jump rope with the street numbers (404, 1583)
+  - Camera: low, the rope goes through the picture
+  - What: one jump on the beat
+  - Caption: "Jump rope"
+- **616-rush** · 1:53.0 · 1.5 s · camera C · 02:00 at night
+  - Where: The Wieners Circle, the two o'clock rush, behind the counter
+  - Camera: from behind the counter to a line of guests
+  - What: hands, buns, orders pile up
+  - Caption: "The two o'clock rush"
+- **617-papers** · 1:54.5 · 1.5 s · camera C · 06-20 06:30
+  - Where: The paper round on the bike (951, 788)
+  - Camera: ahead of the bike, going backward
+  - What: a paper flies from the left hand onto a porch
+  - Caption: "The paper round"
+- **618-best** · 1:56.0 · 2 s · camera C · as the game before it · interface on
+  - Where: The card at the end of any round with a medal and a new best
+  - Camera: straight on, the city out of focus behind
+  - What: number, medal, 'your best'
+  - Caption: "Every game remembers your best"
+
+## Races, 1:58.0
+
+- **701-lights** · 1:58.0 · 2 s · camera B · 06-20 18:45 · interface on
+  - Where: Harbor sprint, start (landmarks/races/water.ts)
+  - Camera: over the bow to the start lights, low
+  - What: three lights on 0.0, 0.5 and 1.0 s, go at 1.5 s, the boats jump forward
+  - Caption: "Eighteen races", below it "On the water and in the air"
+  - Mind: sync: the lights
+- **702-ghost** · 2:00.0 · 2.5 s · camera B · 06-20 18:46 · interface on
+  - Where: Harbor sprint, among moored boats
+  - Camera: beside both boats, water in the front
+  - What: neck and neck with one's own ghost and its ribbon
+  - Caption: "The other boat is you"
+- **703-bridge** · 2:02.5 · 2 s · camera B · 06-20 19:00
+  - Where: Under the bridges, the river at Cortland Street, the leaves standing open if possible
+  - Camera: from the water, the boat passes under toward the light
+  - What: the bridge, its towers, a train on the next bridge
+  - Mind: if the bridge cannot be open during a race, film it without the interface
+- **704-waves** · 2:04.5 · 1.5 s · camera B · 06-20 19:10
+  - Where: Rough water, jet ski
+  - Camera: long lens from the side
+  - What: off a wave, in the air, down again
+  - Keys: `Shift`
+- **705-swans** · 2:06.0 · 1 s · camera B · 06-20 19:15
+  - Where: Swan boat derby, South Pond
+  - Camera: as serious as the shots around it
+  - What: two swans, bow to bow, very slowly
+  - Caption: "Also a race"
+- **706-towers** · 2:07.0 · 3 s · camera B · 06-20 19:30 · interface on
+  - Where: Gold Coast slalom, seaplane
+  - Camera: behind the plane through two rings between towers, then beside it
+  - What: banks hard, windows flash by, wing tip near the water
+- **707-pylons** · 2:10.0 · 2 s · camera B · 06-20 19:40
+  - Where: Pylon laps or Shoreline run, seaplane
+  - Camera: from a pylon, it comes, turns on its wing and is gone
+  - What: knife edge around the pylon, spray
+- **708-medal** · 2:12.0 · 2 s · camera B · 06-20 19:45 · interface on
+  - Where: The finish and the page of the race
+  - Camera: straight on
+  - What: the time stops, the medal lands on the page (1.0 s), the record changes
+  - Caption: "Gold, for now"
+  - Mind: sync 1.0 s
+
+## Quests, 2:14.0
+
+- **801-marquee** · 2:14.0 · 3.5 s · camera D · 06-20 21:10
+  - Where: The Music Box Theatre on Southport
+  - Camera: across the wet or dark street, a slow curve toward the lights
+  - What: people go in, the player among them. The marquee lights the sidewalk
+  - Caption: "Tonight at the Music Box"
+- **802-stars** · 2:17.5 · 3 s · camera D · 06-20 21:15
+  - Where: Inside, the hall with its night sky
+  - Camera: from the ceiling with stars and clouds down to the rows
+  - What: people sit, the lights go down at 0.5 s
+  - Keys: `E`
+- **803-projector** · 2:20.5 · 2 s · camera D · 06-20 21:15
+  - Where: Inside, against the beam of the projector
+  - Camera: from the screen toward the faces, or along the beam
+  - What: the projector starts on the first picture, light flickers on faces. What is shown on the screen stays out of the picture
+  - Mind: sync 0.0 s
+- **804-band** · 2:22.5 · 1.5 s · camera D · 06-20 17:50
+  - Where: A brass band waits at the light, Fullerton and Stockton (1153.6, -611.7)
+  - Camera: along the instruments
+  - What: shining brass, everybody looks at the player and waits
+  - Caption: "After you"
+  - Mind: no ending
+- **805-dryer** · 2:24.0 · 1.5 s · camera D · 06-21 01:00
+  - Where: The laundromat on Broadway (349, -2793.6)
+  - Camera: through the window, neon, toward the drum of number 7
+  - What: an empty room, one dryer turns
+  - Caption: "Dryer No. 7"
+  - Mind: no ending
+- **806-gap** · 2:25.5 · 1.5 s · camera D · 06-20 20:10
+  - Where: The Cortland Street bridge, opened, and a cab at the line (-1241, 357)
+  - Camera: low behind the cab, the street rises like a wall
+  - What: engine, rear lights, cut before anything happens
+  - Caption: "The gap"
+  - Mind: cut before the jump
+- **807-echo** · 2:27.0 · 2.5 s · camera D · 06-20 07:00 · interface on
+  - Where: A coin box of The North Side Echo on a corner
+  - Camera: down to the front page
+  - What: the box opens, the front page with a story about the player
+  - Caption: "It was in the paper"
+  - Keys: `E`
+- **808-journal** · 2:29.5 · 3 s · camera D · 06-20 21:30 · interface on
+  - Where: The journal: Quests, Wildlife, Postcards, Places
+  - Camera: page after page, one per beat
+  - What: names, ticks, pictures. The last page is Quests
+  - Caption: "About fifty quests"
+  - Keys: `J`
+- **809-secret** · 2:32.5 · 1.5 s · camera D · 06-20 21:30 · interface on
+  - Where: The journal, three lines that say ???
+  - Camera: quite still
+  - What: only the three lines, no hint can be read
+  - Caption: "Some have not been introduced"
+  - Mind: no hints in the picture
+
+## It is Chicago out there, 2:34.0
+
+- **901-summer** · 2:34.0 · 2 s · camera A · 06-20 08:00, clear
+  - Where: One corner for all six: a corner with shops, trees, lamps and the L in the back (Armitage and Halsted, Webster and Lincoln). Fixed camera position
+  - Camera: a very slow push in that runs through all five shots without a jump
+  - What: the person walks in from the left. Full crowns, morning shadows
+  - Caption: "One corner"
+  - Mind: the person is at the same place at the cut and walks 1/5 of the way in each shot
+- **902-rain** · 2:36.0 · 2 s · camera A · 06-20 17:00, rain
+  - Where: The same corner
+  - Camera: a very slow push in that runs through all five shots without a jump
+  - What: the same step goes on: umbrellas, wet street, lights mirror
+  - Mind: the person is at the same place at the cut and walks 1/5 of the way in each shot
+- **903-fall** · 2:38.0 · 2 s · camera A · 10-20 16:30
+  - Where: The same corner
+  - Camera: a very slow push in that runs through all five shots without a jump
+  - What: the same step goes on: yellow and red crowns, leaves on the ground, low sun
+  - Mind: the person is at the same place at the cut and walks 1/5 of the way in each shot
+- **904-snow** · 2:40.0 · 2 s · camera A · 01-20 16:00, snow falls, 10 cm on the ground
+  - Where: The same corner
+  - Camera: a very slow push in that runs through all five shots without a jump
+  - What: the same step goes on: bare trees, roofs and cars white, breath, footprints
+  - Mind: the person is at the same place at the cut and walks 1/5 of the way in each shot
+- **905-night** · 2:42.0 · 2 s · camera A · 01-20 19:00, snow, dark
+  - Where: The same corner
+  - Camera: a very slow push in that runs through all five shots without a jump
+  - What: the same step goes on: lamps, windows, a train with lit windows crosses
+  - Caption: "All year"
+  - Mind: the person is at the same place at the cut and walks 1/5 of the way in each shot
+- **906-now** · 2:44.0 · 2 s · camera A · 01-20 19:00 · interface on
+  - Where: The same corner
+  - Camera: the clock of the game comes large into the picture
+  - What: the panel opens: time, temperature, wind, lake
+  - Caption: "Right now, in Chicago", below it "Time and weather are the real ones"
+
+## Yours, 2:46.0
+
+- **1001-look** · 2:46.0 · 2.5 s · camera D · 06-20 19:00 · interface on
+  - Where: The page Look
+  - Camera: the figure turns slowly
+  - What: another outfit on every beat, among them one that was locked and opens
+  - Caption: "Dress for it"
+  - Keys: `L`
+- **1002-photo** · 2:48.5 · 2 s · camera D · 06-20 19:30 · interface on
+  - Where: Photo mode in the middle of something that flies (pigeons, a splash)
+  - Camera: the world stops, the camera goes around it
+  - What: the slider of the hour moves, the light goes with it
+  - Caption: "Stop the world"
+  - Keys: `K`
+- **1003-song** · 2:50.5 · 1.5 s · camera D · 06-20 19:50 · interface on
+  - Where: A walk along the harbor, low sun
+  - Camera: third person of the game
+  - What: the name of the song comes up, then the page Music with its list
+  - Caption: "35 songs"
+- **1004-screen** · 2:52.0 · 1.5 s · camera D · 06-20 20:00 · interface on
+  - Where: The same view, On screen
+  - Camera: quite still
+  - What: part after part of the interface goes, on half beats, until only the city is left
+  - Caption: "As much screen as you like"
+- **1005-phone** · 2:53.5 · 2.5 s · camera D · 06-20 20:10 · interface on · phone
+  - Where: The same city on a phone, held sideways, riding along the lake
+  - Camera: the picture stands in a phone, a thumb on the left moves the stick
+  - What: the thumb pushes, the bike goes; the buttons for what can be done now
+  - Caption: "The same city, in your pocket", below it "Your progress moves with a code"
+
+## Night, 2:56.0
+
+- **1101-train** · 2:56.0 · 2.5 s · camera A · 06-20 22:30
+  - Where: A street under the L at night, the Brown Line crossing
+  - Camera: slow, from the street up to the train
+  - What: the last train passes over the street, windows light up faces and house fronts
+- **1102-title** · 2:58.5 · 3.5 s · camera A · 06-20 22:40
+  - Where: Over the lake, the skyline at night
+  - Camera: slow along the shore, lights on the water
+  - What: the title comes on the first beat and stays
+  - Caption: "Chicago walk sim", below it "Runs in your browser"
+- **1103-edge** · 3:02.0 · 2 s · camera A · 06-20 22:50
+  - Where: The edge of the map as road works at night, Roz with the paddle (2127.3, 2153.3)
+  - Camera: quite still
+  - What: the player comes up to the barrier, amber lamps blink, Roz turns the paddle to STOP (1.2 s). Black
+  - Mind: the joke: here the city ends, and so does the film
