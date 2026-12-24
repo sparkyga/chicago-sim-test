@@ -176,6 +176,8 @@ export function shore(x: number, z: number) {
   for (const R of [POND, ISLE]) for (let i = 0; i < R.length; i++) { const a = R[i], b = R[(i + 1) % R.length], ex = b[0] - a[0], ez = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * ex + (z - a[1]) * ez) / (ex * ex + ez * ez))); d = Math.min(d, Math.hypot(x - a[0] - ex * t, z - a[1] - ez * t)); }
   return inRing(FLAT, x, z) && !inRing(DRY, x, z) ? -d : d;
 }
+/** How far a point is from the stone edge in front of Café Brauer, where nothing grows. */
+const quay = (x: number, z: number) => { const ex = 13.5, ez = -57.2, t = Math.max(0, Math.min(1, ((x - 1356.6) * ex + (z - 133.8) * ez) / (ex * ex + ez * ez))); return Math.hypot(x - 1356.6 - ex * t, z - 133.8 - ez * t); };
 const TILE = 64, NATURE = new Set<number>([C.MEADOW, C.GRASS, C.WOODS, C.LAWN]);
 /** Points along the loop, two metres apart, to keep plants off it. */
 const TRACK = Array.from({ length: Math.floor(LOOP.length / 2) }, (_, i) => LOOP.off(i * 2, 0));
@@ -186,7 +188,7 @@ function plants(k: Kit, x0: number, z0: number, fine: boolean) {
   const W = k.g.world, step = W.lite ? 1.25 : 0.95, P = new Meadow(k.x, k.y, k.z, x0 * 7 + z0, !fine), track = TRACK.filter(([x, z]) => x > x0 - 6 && x < x0 + TILE + 6 && z > z0 - 6 && z < z0 + TILE + 6);
   const rnd = (i: number, j: number, e: number) => { const q = Math.sin(i * 12.9898 + j * 78.233 + e * 37.719) * 43758.5453; return q - Math.floor(q); };
   k.look(x0 + TILE / 2, z0 + TILE / 2);
-  const free = (x: number, z: number, r: number) => track.every(([a, b]) => Math.hypot(a - x, b - z) > r) && LINKS.every(([a, b]) => Math.hypot((a[0] + b[0]) / 2 - x, (a[1] + b[1]) / 2 - z) > 4.4) && DECKS.every(({ ring }) => !inRing(new Float32Array(ring.flat()), x, z));
+  const free = (x: number, z: number, r: number) => track.every(([a, b]) => Math.hypot(a - x, b - z) > r) && LINKS.every(([a, b]) => Math.hypot((a[0] + b[0]) / 2 - x, (a[1] + b[1]) / 2 - z) > 4.4) && DECKS.every(({ ring }) => !inRing(new Float32Array(ring.flat()), x, z)) && quay(x, z) > 5;
   const open = (x: number, z: number, r: number) => [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].every(([a, b]) => { const c = W.classAt(x + a, z + b); return NATURE.has(c) || c === C.POND; });
   for (let j = Math.floor(z0 / step); j * step < z0 + TILE; j++) for (let i = Math.floor(x0 / step); i * step < x0 + TILE; i++) {
     const x = (i + rnd(i, j, 1) * 0.9) * step, z = (j + rnd(i, j, 2) * 0.9) * step; if (x < x0 || x >= x0 + TILE || z < z0 || z >= z0 + TILE) continue;

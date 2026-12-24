@@ -1,5 +1,6 @@
 import type { Game } from '../game/game';
 import { acts } from './exteriors/acts';
+import { brauer } from './exteriors/brauer';
 import * as H from './exteriors/churches';
 import { BELMONT, boats, DIVERSEY } from './exteriors/harbors';
 import { honeycomb } from './exteriors/honeycomb';
@@ -10,9 +11,10 @@ import { lakefront } from './exteriors/lakefront';
 import * as L from './exteriors/lakeview';
 import * as A from './exteriors/lincolnpark';
 import * as I from './exteriors/lincolnmonuments';
-import * as N from './exteriors/monuments';
+import { grant, PASSAGE } from './exteriors/grant';
 import * as O from './exteriors/northside';
 import { oakStreet } from './exteriors/oakbeach';
+import { moody } from './exteriors/moody';
 import { southPond } from './exteriors/southpond';
 import { farmGate, southGate, westGate } from './exteriors/zoogates';
 import { zooGrounds } from './exteriors/zoogrounds';
@@ -27,6 +29,8 @@ import * as S from './exteriors/statues';
 import { endWalls, UNDER } from './exteriors/trail';
 import * as W from './exteriors/west';
 import { zooHouses } from './exteriors/zoohouses';
+import { C } from '../world/classes';
+import { repave } from './ground';
 
 /** Signs, statues and small structures that make the places on the map recognisable from the street.
  *  Each group is one site of 150 to 250 m with two draw calls, plus one or two where something moves. */
@@ -39,7 +43,9 @@ export function exteriors(g: Game) {
   // These the map only knows as boxes, so they are drawn here instead.
   for (const [x, z, r] of [[1586, 273, 6], [2074.5, 964.5, 4], [1541.2, 785.4, 4]]) clear(g, x, z, r, { trees: false, furniture: false, buildings: true });
   for (const [x, z, r] of [[1588, 272, 16], [2074.5, 964.5, 15], [1541.2, 785.4, 7]]) clear(g, x, z, r);
-  group(g, 'grant', 1588, 272, 'chunk', N.grant);
+  // Under the terrace the footpath from the pond runs through to the drive.
+  g.world.regrade(PASSAGE.path, -99); for (const q of PASSAGE.stairs) g.world.regrade(q, -99); for (const q of PASSAGE.flanks) repave(g, q, { [C.STEPS]: C.GRASS }); repave(g, PASSAGE.ring, { [C.GRASS]: C.PATH, [C.LAWN]: C.PATH, [C.MEADOW]: C.PATH });
+  group(g, 'grant', 1588, 272, 'chunk', grant);
   group(g, 'chess', 2074, 964, 'chunk', I.chess);
   group(g, 'couch', 1541, 785, 'chunk', I.couch);
   group(g, 'kwanusila', 627, -3219, 220, S.totem);
@@ -102,7 +108,10 @@ export function exteriors(g: Game) {
   group(g, 'terracotta', -500, -1726, 'chunk', A.terracotta);
   group(g, 'notebaert', 1235, -697, 200, A.notebaert);
   group(g, 'theateronthelake', 1605, -788, 'chunk', A.onTheLake);
-  group(g, 'brauer', 1332, 97, 'chunk', Y.brauer);
+  // The paths of the park lead through under both arms of the house; shrubs instead of two small trees on its terrace.
+  repave(g, [[1326.2, 111.6], [1328.8, 112.2], [1336.8, 114.4], [1338.2, 119.3], [1330.9, 123.6], [1328.6, 125], [1325.4, 122.6], [1325.2, 116]], { [C.GRASS]: C.PLAZA }); repave(g, [[1333.6, 81.6], [1336, 82.9], [1344.2, 84.8], [1347.2, 80.2], [1343.3, 74.2], [1341.3, 71.5], [1338.2, 73.6], [1334.6, 78.6]], { [C.GRASS]: C.PLAZA });
+  clear(g, 1347.5, 117.5, 2, { furniture: false }); clear(g, 1355.5, 88.5, 2, { furniture: false });
+  group(g, 'brauer', 1332, 97, 'chunk', brauer);
   group(g, 'lilygate', 1386, -471, 150, A.lilyGate);
   group(g, 'clocktower', 730, -3547, 'chunk', A.clockTower);
 
@@ -110,6 +119,11 @@ export function exteriors(g: Game) {
   clearPasserelle(g);
   group(g, 'passerelle', PASSERELLE.x, PASSERELLE.z, 'chunk', passerelle);
   lakefront(g); hook(g);
+  // One surface of paving between the Chess Pavilion and the new edge at the water, where the map has slivers of lawn and gravel. Lawn around the Couch Tomb, up to its fence and inside.
+  repave(g, [[2078.4, 948], [2081.8, 948], [2083.2, 975], [2083.2, 996], [2078.4, 996]], { [C.PATH]: C.PAVED });
+  repave(g, [[2081.2, 964.2], [2085.5, 963.2], [2092.8, 956.2], [2096.2, 958.4], [2090.6, 965], [2088.5, 978.5], [2081.2, 978.5]], { [C.GRASS]: C.PAVED, [C.PATH]: C.PAVED, [C.ROCK]: C.PAVED });
+  repave(g, [[2088, 958.4], [2094, 951], [2103, 940], [2107, 948], [2104, 958.4]], { [C.PLAZA]: C.PAVED }); repave(g, [[2086.4, 957.8], [2096.6, 945.4], [2099.8, 945.4], [2090.4, 957.8]], { [C.ROCK]: C.GRASS });
+  repave(g, Array.from({ length: 16 }, (_, i): [number, number] => [1541.2 + Math.cos(i * 0.3927) * 9.6, 785.4 + Math.sin(i * 0.3927) * 9.6]), { [C.PLAZA]: C.GRASS, [C.PATH]: C.GRASS });
   clear(g, PAVILION[0], PAVILION[1], 7); clear(g, COUNCIL[0], COUNCIL[1], 5.5); clear(g, 1306, -601, 3);
   group(g, 'lilypool', 1326, -548, 190, lilyPool);
 
@@ -119,6 +133,8 @@ export function exteriors(g: Game) {
   for (const [x, z, r] of [[1795.1, 1012.1, 7], [1863.5, 1370, 5], [1438, 893, 14]]) clear(g, x, z, r, { trees: false, furniture: false, buildings: true });
   group(g, 'wells', 1255, 990, 210, T.secondCity, T.zanies);
   vacate(g, Y.MUSEUM, [1543.5, 901.2], 14);
+  // Trees that would hide the glass corner, the name and the entrance.
+  for (const [x, z, r] of [[1520, 943, 3], [1530.5, 942.5, 2.5], [1514.3, 930.6, 2], [1502.2, 902.4, 2.5]]) clear(g, x, z, r, { furniture: false });
   group(g, 'history', 1534, 890, 'chunk', Y.history);
   group(g, 'playboy', 1744, 1431, 170, T.playboy);
   group(g, 'archbishop', 1794, 1012, 'chunk', T.archbishop);
@@ -126,10 +142,12 @@ export function exteriors(g: Game) {
   group(g, 'charnley', 1864, 1370, 'chunk', T.charnley);
   group(g, 'ambassador', 1780, 1549, 180, T.ambassador);
   group(g, 'esquire', 1993, 2121, 210, T.esquire);
+  // Light under the lamps of Café Brauer, Grant and the lily pool.
+  g.world.lamps([[1351.6, 118.9], [1352.9, 100.6], [1356.6, 88.9], [1349.6, 131.2], [1316.3, 83.9], [1311.7, 102.1], [1601.3, 275.6], [1597.5, 263.4], [1588.0, 283.2], [1582.2, 264.9], [1574.2, 282.3], [1571.2, 273.8]], 0.8); g.world.lamps([[1322.3, -541.6], [1322.4, -535.3], [1348.6, -556]], 0.45);
   oakStreet(g); southPond(g);
   g.world.lamps([[1252, -194], [1322.6, 264.3]], 0.6);
   group(g, 'zoowest', 1250.6, -189.7, 220, westGate); group(g, 'zoosouth', 1364.4, 51.4, 200, southGate); group(g, 'farmgate', 1322.6, 264.3, 170, farmGate); zooGrounds(g); laflin(g); visitorCourt(g);
-  group(g, 'moody', 1440, 896, 'chunk', H.moody);
+  group(g, 'moody', 1440, 896, 'chunk', moody);
 
   // Wicker Park, Bucktown and the river.
   for (const w of [[-2220.6, 1131.2, -2232.4, 1121.5], [-2351.3, 1047.1, -2323, 1046.2], [-2270.7, 1912, -2270.9, 1903], [-1388.5, 1863.3, -1402.8, 1863.6], [-800.3, 1442.1, -800.2, 1458.1]]) clearWall(g, w[0], w[1], w[2], w[3], 6);
