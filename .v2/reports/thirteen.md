@@ -42,9 +42,9 @@ One sits down on one of the two benches after dark, or stands within 100 m at mi
 - `thirteen` and `thirteenstill` are in `scenes.mjs` and `meet-shows` (5 of 5).
 - Two pictures five seconds apart during a hold (`.v2/tools/still.cjs`, before the new sky was merged): on the beach 18 of 518,400 pixels differ, by Belmont station 7, at the tower 469, which is the far skyline still loading. On the merged state the browser suite compares the tower again.
 - Cost: 4 draw calls and 9,100 triangles; 0.28 ms a frame for the standing geese close by, 0.02 ms while they hang, 0.37 ms for looking through 5,000 flakes, every tenth of a metre.
-- All headless suites, in parts, because the first run was cut off after 30 minutes: 53 on the state before the last two merges, the rest after the first of them. Eight failed at some point (`animals`, `benches`, `city`, `free`, `hawk`, `lakeview`, `net`, `visit`), and all eight passed when repeated on a merged state; for the last four the common branch was run beside it and passes too. They were time limits and chance under load, or older data. Suites that came with the very last merge have not been run here.
+- All headless suites, in parts, because the first run was cut off after 30 minutes: 53 on the state before the last three merges, the rest after the first of them. Eight failed at some point (`animals`, `benches`, `city`, `free`, `hawk`, `lakeview`, `net`, `visit`), and all eight passed when repeated on a merged state; for the last four the common branch was run beside it and passes too. They were time limits and chance under load, or older data. Suites that came with the very last merge have not been run here.
 - `tsc` clean, data tests 15 of 15.
-- Browser, on the state before the very last merge, all passed: `thirteen` 11, `gestures` 26, `shaders` 3, `sound` 8, `phone` 55, `exteriors` 23, `photo` 18, `start` 15, `live` 13, `animals` 12. After the last merge again: `thirteen` headless 52, BENCH and `thirteen` in the browser.
+- Browser, on the state before the very last merge, all passed: `thirteen` 11, `gestures` 26, `shaders` 3, `sound` 8, `phone` 55, `exteriors` 23, `photo` 18, `start` 15, `live` 13, `animals` 12. After the last merge again: `thirteen` headless 52, `benches` 14, `kit` 68 and `thirteen` in the browser.
 
 ## Wrong or approximate (for `LOG.md`)
 
