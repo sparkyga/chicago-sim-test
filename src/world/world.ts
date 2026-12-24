@@ -13,6 +13,8 @@ import type { Instances } from './build/plants';
 import type { ShapeGeo } from './build/shape';
 import { lifts, type DriftGeo } from './build/drift';
 import type { PlotGeo } from './build/plot';
+import type { SprigGeo } from './build/sprigs';
+import { Sprigs } from '../render/sprigs';
 import { Yards } from '../render/yard';
 import { G } from '../render/leaves';
 import { roofParams } from './build/roofs';
@@ -46,7 +48,7 @@ export interface Floor { y: number; cls: number; kind: 'ground' | 'water' | 'roo
 
 interface NearResult {
   ground: GroundGeo; facades: FacadeGeo | null; props: ShapeGeo; trees: Instances; cars: { sets: Instances[]; box: Float32Array };
-  decks: DeckPack | null; cover: Uint8Array | null; drift: DriftGeo | null; yards: { geo: PlotGeo | null; segs: Float32Array }; keep: Record<string, Arr>; posts: Float32Array; steps: Float32Array; ms: number;
+  decks: DeckPack | null; cover: Uint8Array | null; drift: DriftGeo | null; sprigs: SprigGeo | null; yards: { geo: PlotGeo | null; segs: Float32Array }; keep: Record<string, Arr>; posts: Float32Array; steps: Float32Array; ms: number;
 }
 
 const RAS = 512; // class raster cells per chunk side
@@ -74,6 +76,8 @@ export class World {
   private farTree = farTreeGeometry();
   /** Fences, hedges, gardens and what stands in yards. */
   readonly yards: Yards;
+  /** Tufts, weeds, prairie, reeds and other small plants close by. */
+  readonly sprigs: Sprigs;
   /** Trees near the player, by species. */
   readonly grove = new Grove();
   private covers: Covers;
@@ -102,7 +106,8 @@ export class World {
     this.root.add(this.grove.root, ...this.cars.map((c) => c.root));
     this.covers = new Covers(man.nx, man.nz);
     this.yards = new Yards(man.chunk);
-    this.root.add(this.yards.mesh);
+    this.sprigs = new Sprigs(man.chunk, (x, y, z) => { let on = false; this.walks.each(x, z, (h) => { if (h > y - 0.04 && h < y + 1.5) on = true; }); return on; });
+    this.root.add(this.yards.mesh, this.sprigs.mesh);
     U.uMask.value = byteTexture(new Uint8Array(man.nx * man.nz), man.nx, man.nz);
     U.uGrid.value.set(man.x0, man.z0, man.chunk, man.nx);
   }
@@ -242,6 +247,14 @@ export class World {
     }
   }
 
+  /** What depends on the camera: trees and small plants in sight. Once before every picture. */
+  view(cam: THREE.PerspectiveCamera, day: number, reach: number, height: number) {
+    this.grove.update(cam, day, this.lite, reach, height);
+    if (this.walks.version !== this.floors) { this.floors = this.walks.version; this.sprigs.recheck(); }
+    this.sprigs.update(cam.position, this.grove.az, this.grove.half, this.lite);
+  }
+  private floors = 0;
+
   private dist(i: number, j: number) {
     const s = this.man.chunk, x0 = this.man.x0 + i * s, z0 = this.man.z0 + j * s;
     return Math.hypot(Math.max(x0 - this.fx, 0, this.fx - x0 - s), Math.max(z0 - this.fz, 0, this.fz - z0 - s));
@@ -345,6 +358,7 @@ export class World {
       drift.visible = false;
     }
     if (r.yards.geo) this.yards.add(k, r.yards.geo, x0, z0);
+    if (r.sprigs) this.sprigs.add(k, r.sprigs, x0, z0);
     const M = r.trees.m, look = (x: number, z: number) => this.mapped(x, z), kinds = new Uint8Array(r.trees.n);
     for (let q = 0; q < r.trees.n; q++) kinds[q] = speciesAt(x0 + M[q * 16 + 12], z0 + M[q * 16 + 14], M[q * 16 + 5], Math.hypot(M[q * 16], M[q * 16 + 2]), look);
     if (r.cover) this.covers.add(k, r.cover);
@@ -383,6 +397,7 @@ export class World {
     this.grove.remove(k);
     this.covers.remove(k);
     this.yards.remove(k);
+    this.sprigs.remove(k);
     for (const s of this.cars) s.remove(k);
     this.collision.remove(c.solids);
     this.chunks.delete(k);

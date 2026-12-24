@@ -29,15 +29,18 @@ const CELL = 4, K = 11, key = (i: number, j: number) => (i + 8192) * 16384 + j +
 /** All hand-built floors that are present now. */
 export class Walks {
   private cells = new Map<number, { o: number; f: Floors }[]>();
+  /** Goes up whenever a floor comes or goes. */
+  version = 0;
 
   private each2(f: Floors, o: number, go: (k: number) => void) {
     const T = f.tri, x0 = Math.min(T[o], T[o + 3], T[o + 6]), x1 = Math.max(T[o], T[o + 3], T[o + 6]), z0 = Math.min(T[o + 2], T[o + 5], T[o + 8]), z1 = Math.max(T[o + 2], T[o + 5], T[o + 8]);
     for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++) for (let j = Math.floor(z0 / CELL); j <= Math.floor(z1 / CELL); j++) go(key(i, j));
   }
 
-  add(f: Floors) { for (let o = 0; o < f.tri.length; o += K) this.each2(f, o, (k) => { const c = this.cells.get(k); if (c) c.push({ o, f }); else this.cells.set(k, [{ o, f }]); }); }
+  add(f: Floors) { this.version++; for (let o = 0; o < f.tri.length; o += K) this.each2(f, o, (k) => { const c = this.cells.get(k); if (c) c.push({ o, f }); else this.cells.set(k, [{ o, f }]); }); }
 
   remove(f: Floors) {
+    this.version++;
     const seen = new Set<number>();
     for (let o = 0; o < f.tri.length; o += K) this.each2(f, o, (k) => seen.add(k));
     for (const k of seen) { const r = (this.cells.get(k) ?? []).filter((e) => e.f !== f); if (r.length) this.cells.set(k, r); else this.cells.delete(k); }

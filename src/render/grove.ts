@@ -240,7 +240,7 @@ class Stand {
       for (const s of [where[i], shade[i]]) { if (s < 0) continue; const q = next[s]++ * 8; D[q] = x; D[q + 1] = m[o + 13]; D[q + 2] = z; D[q + 3] = turn; D[q + 4] = r; D[q + 5] = m[o + 5]; D[q + 6] = sort; D[q + 7] = tone; }
     }
     this.trees.value.needsUpdate = true;
-    if (most > this.cap) { this.cap = Math.ceil(most * 1.3); const a = this.numbers(); for (const B of bands) B.mesh.geometry.setAttribute('ii', a); }
+    if (most > this.cap) { this.cap = Math.ceil(most * 1.3); const a = this.numbers(); for (const B of bands) renumber(B.mesh.geometry, a); }
   }
 
   /** Which part of each band is drawn: `az` is where the camera looks, `half` how far to each side it sees. */
@@ -274,6 +274,9 @@ class Stand {
   }
 }
 
+/** Give a set more room. The renderer remembers how many instances the first attribute had room for, and would never draw more. */
+export function renumber(g: THREE.InstancedBufferGeometry, a: THREE.InstancedBufferAttribute) { g.setAttribute('ii', a); delete (g as { _maxInstanceCount?: number })._maxInstanceCount; }
+
 /** From 0 to 1, a tree's own shade and how early it is in the year. */
 export const tint = (x: number, z: number) => { const v = Math.abs(Math.round(x * 2) * 0.3713 + Math.round(z * 2) * 0.7177); return v - Math.floor(v); };
 
@@ -287,6 +290,8 @@ export class Grove {
   private day = -1;
   private mode: Mode = 'leaf';
   private dir = new THREE.Vector3();
+  /** Where the camera looks, and how far to each side it sees, on the ground. */
+  az = 0; half = 9;
   constructor() { this.root.matrixAutoUpdate = false; }
 
   /** `m` has one matrix per tree, column-major, and may still change until the next frame. `kind` is the species of each. */
@@ -313,6 +318,7 @@ export class Grove {
     let half = 0;
     if (pitch + up > 1.2 || Math.abs(d.y) > 0.95) half = 9;
     else for (const [i, j] of [[1, 1], [1, 0], [1, -1], [-1, 1], [-1, 0], [-1, -1]]) { d.set(i, j, 0.5).unproject(cam).sub(cam.position); let a = Math.atan2(d.z, d.x) - az; a -= Math.round(a / 6.283186) * 6.283186; half = Math.max(half, Math.abs(a)); }
+    this.az = az; this.half = half;
     S.aim(az, half, this.mode, lite);
   }
 }

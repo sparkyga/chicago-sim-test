@@ -7,8 +7,8 @@ export const NAMES = ['elm', 'maple', 'oak', 'honey locust', 'pear', 'ginkgo', '
 export const BROAD = 10, KINDS = 12, VARIANTS = 2;
 /** What is smaller than a tree. In the calendar these come after the trees. BOX stands for boxwood and yew, DAISY for all tall summer flowers,
  *  PLUME for grass in gardens, POT for whatever is planted into pots by the season, BLOOM for the flowers of the prairie. */
-export const HERB = { BOX: 0, HYDRANGEA: 1, ROSE: 2, HOSTA: 3, DAISY: 4, PLUME: 5, SHRUB: 6, POT: 7, IVY: 8, CROP: 9, PRAIRIE: 10, REED: 11, BLOOM: 12, MARRAM: 13, WEED: 14, TUFT: 15 } as const;
-export const HERBS = 16, ROWS = KINDS + HERBS;
+export const HERB = { BOX: 0, HYDRANGEA: 1, ROSE: 2, HOSTA: 3, DAISY: 4, PLUME: 5, SHRUB: 6, POT: 7, IVY: 8, CROP: 9, PRAIRIE: 10, REED: 11, BLOOM: 12, MARRAM: 13, WEED: 14, TUFT: 15, PAD: 16, BRUSH: 17, CLOVER: 18 } as const;
+export const HERBS = 19, ROWS = KINDS + HERBS;
 
 type V3 = [number, number, number];
 /** A shape is made for a crown radius of 1 and a height of 1. Things that should keep their proportions count on this height. */
@@ -194,7 +194,7 @@ export function broadIndex(level: number) {
   const L = LEVELS[level], idx: number[] = [], F = L.fine ? FINE : FACES, per = L.fine ? 42 : 12;
   let o = 0;
   for (let i = 0; i < L.lobes; i++, o += per) for (const f of F) idx.push(o + f);
-  const wood = idx.length, tube = (seg: number, n: number) => { for (let s = 0; s < seg; s++) for (let q = 0; q < n; q++) { const a = o + s * n + q, b = o + s * n + ((q + 1) % n); idx.push(a, b, b + n, a, b + n, a + n); } o += (seg + 1) * n; };
+  const wood = idx.length, tube = (seg: number, n: number) => { for (let s = 0; s < seg; s++) for (let q = 0; q < n; q++) { const a = o + s * n + q, b = o + s * n + ((q + 1) % n); idx.push(a, b + n, b, a, a + n, b + n); } o += (seg + 1) * n; };
   tube(...L.trunk); for (let i = 0; i < L.main[0]; i++) tube(L.main[1], L.main[2]);
   const thin = idx.length;
   for (let i = 0; i < L.second[0]; i++) tube(L.second[1], L.second[2]);
@@ -239,6 +239,9 @@ const YEARS: Year[] = [
   [[0, 0xc8b484, 0.9, 0, 0], [95, 0xbcac7c, 0.8, 0, 0], [140, 0xa4b878, 0.9, 0, 0], [200, 0xa0b478, 1, 0xd0bc8c, 0.5], [280, 0xb8b078, 1, 0xd4c090, 0.9], [330, 0xc8b484, 0.95, 0xd0bc8c, 0.4]], // beach grass
   [[0, 0x9a8460, 0.5, 0x8a7050, 0.4], [92, 0x90a85c, 0.1, 0, 0], [128, 0x86b058, 0.6, 0xf0c830, 0.7], [170, 0x80a854, 1, 0xe8e4d8, 0.4], [250, 0x8ca654, 1, 0xd8c890, 0.5], [300, 0xa89858, 0.9, 0x9a8058, 0.6], [335, 0x9a8460, 0.6, 0x8a7050, 0.5]], // weeds
   [[0, 0xa09a6c, 0.85, 0, 0], [92, 0x9aa062, 0.7, 0, 0], [115, 0x8cb45c, 0.8, 0, 0], [140, 0x84b85a, 1, 0, 0], [250, 0x92b262, 1, 0, 0], [308, 0x94aa62, 1, 0, 0], [335, 0xa09a6c, 0.9, 0, 0]], // a tuft of lawn
+  [[0, 0x8a7a50, 0, 0, 0], [120, 0x9a7a50, 0, 0, 0], [145, 0x86a858, 0.8, 0, 0], [170, 0x74a054, 1, 0xf4f0ec, 0.3], [215, 0x74a054, 1, 0xf4f0ec, 0.45], [262, 0x8a9a50, 1, 0xf4e4e8, 0.1], [292, 0xa89048, 0.7, 0, 0], [312, 0x8a7a50, 0, 0, 0]], // water lilies
+  [[0, 0x7a5a48, 0, 0x8a4a34, 0.10], [96, 0x9ab864, 0, 0xa0c068, 0.35], [118, 0x90b85c, 0.8, 0x90b85c, 0.3], [150, 0x7ea852, 1, 0x7ea852, 0], [275, 0x86a050, 1, 0x86a050, 0], [300, 0xb09a48, 0.8, 0xb09a48, 0.3], [322, 0x9a8a48, 0.15, 0x8a4a34, 0.25], [334, 0x7a5a48, 0, 0x8a4a34, 0.14]], // undergrowth: first green in spring and last in fall
+  [[0, 0x8a9460, 0.3, 0, 0], [96, 0x7ea858, 0.6, 0, 0], [140, 0x74a852, 1, 0xf0ece4, 0.8], [185, 0x74a852, 1, 0xf0ece4, 0.55], [262, 0x7aa854, 1, 0xf0ece4, 0.15], [310, 0x86a05a, 0.8, 0, 0], [338, 0x8a9460, 0.4, 0, 0]], // clover
 ];
 const rgb = (h: number) => [(h >> 16) & 255, (h >> 8) & 255, h & 255];
 /** What species `k` wears on a day: [r, g, b, full, r, g, b, bits], each 0 to 255. */
