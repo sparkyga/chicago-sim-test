@@ -9,11 +9,14 @@ import { LIGHTS, LIGHTS_AT } from './patch';
 /** The two coloured pictures of the ground, fine around the map and coarse to the horizon. Shared with the far ground of the map itself. */
 export const PLAN = { uNear: { value: null as THREE.DataTexture | null }, uWide: { value: null as THREE.DataTexture | null }, uNearBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uWideBox: { value: new THREE.Vector4(0, 0, 1, 1) } };
 
-export function setPlan(near: Sheet, wide: Sheet) {
+/** `again` paints one of them once more. They are 13 MB on phones and 50 on computers, so only the graphics chip keeps them; it asks for them again when the browser had taken its memory away. */
+export function setPlan(near: Sheet, wide: Sheet, again: (s: Sheet) => Uint8Array) {
   for (const [s, t, b] of [[near, PLAN.uNear, PLAN.uNearBox], [wide, PLAN.uWide, PLAN.uWideBox]] as const) {
     const q = new THREE.DataTexture(s.px, s.w, s.h, THREE.RGBAFormat);
     q.colorSpace = THREE.SRGBColorSpace;
     q.magFilter = THREE.LinearFilter; q.minFilter = THREE.LinearMipmapLinearFilter; q.generateMipmaps = true; q.anisotropy = 8;
+    let px: Uint8Array | null = s.px; s.px = new Uint8Array(0);
+    Object.defineProperty(q.image, 'data', { get: () => (px ??= again(s)) }); q.onUpdate = () => { px = null; };
     q.needsUpdate = true;
     t.value?.dispose();
     t.value = q; b.value.set(...s.box);

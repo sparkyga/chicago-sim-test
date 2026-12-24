@@ -184,5 +184,7 @@ export class Shape {
   /** Short cylinder with its axis along local z. */
   cylZ(cx: number, cy: number, cz: number, r: number, w: number, n: number, h: number, m = 0) { this.tube([[cx, cy, cz - w / 2], [cx, cy, cz + w / 2]], [r, r], n, h, m); }
 
+  /** After `done`: whoever still knows this shape does not hold on to its numbers. */
+  let() { this.pos = f32(0); this.nrm = i8(0); this.col = u8(0); this.idx = u32(0); }
   done(): ShapeGeo { return { pos: this.pos.done() as Float32Array, nrm: this.nrm.done() as Int8Array, col: this.col.done() as Uint8Array, idx: packIndex(this.idx.done() as Uint32Array, this.v) }; }
 }

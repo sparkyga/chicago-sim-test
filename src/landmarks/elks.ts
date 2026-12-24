@@ -14,7 +14,7 @@ import { SHEET } from './elks/paint';
 import { RELIEF } from './elks/frieze';
 import { AIRY, BODY, BRONZES, details, MASS, outside } from './elks/outside';
 import { ARCHES, ELK, HALL, IN, R, Y } from './elks/plan';
-import { HALL_LIGHT, INSIDE } from './elks/stone';
+import { CARVED, HALL_LIGHT, INSIDE } from './elks/stone';
 
 const C = Math.cos(HALL.a), S0 = Math.sin(HALL.a);
 /** From the building's frame to the world: x towards the park, z to the south. */
@@ -43,8 +43,8 @@ export function elks(g: Game) {
     if (c < 1.9 && within()) g.prompts.offer({ label: 'Look up', dist: c, act: () => lookUp(g) });
   });
   steps(g, within);
-  // Shape the stone on the way there, a few milliseconds per frame.
-  g.each.push(() => { if (Math.hypot(P.x - HALL.x, P.z - HALL.z) < 1100 && BODY.work(3) && MASS.work(3) && RELIEF.work(3) && BRONZES.work(3) && SHEET.work(3)) ROTUNDA.work(3); });
+  // Shape the stone on the way there, a few milliseconds per frame. The two sheets of drawings are 30 MB, as much again on the graphics chip: far away they go.
+  g.each.push(() => { if (Math.hypot(P.x - HALL.x, P.z - HALL.z) < 1100 && BODY.work(3) && MASS.work(3) && RELIEF.work(3) && BRONZES.work(3) && SHEET.work(3)) ROTUNDA.work(3); else if ((SHEET.begun || RELIEF.begun) && Math.hypot(P.x - HALL.x, P.z - HALL.z) > 1300 && !g.sites.live.has('elks') && !g.sites.live.has('elks-hall')) { const free = (t: THREE.Texture) => { t.dispose(); (t.image as HTMLCanvasElement).width = 0; }; HALL_LIGHT.art.value = CARVED.art.value = null; CARVED.done.value = 0; SHEET.forget(free); RELIEF.forget(free); } });
 
   const [gx, gz] = at(7.1, 5.0);
   g.locals.add({
