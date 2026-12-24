@@ -130,10 +130,12 @@ void turf(inout vec3 c, int k, vec2 w, float px, vec4 m, vec4 o, vec3 A, vec4 B,
       c = mix(c, vec3(0.62, 0.55, 0.12), 0.05 * where * (1.0 - mid));
     }
   } else if (k == 16) {
-    float wet = 1.0 - smoothstep(0.6, 2.2, m.w + (B.b - 0.5) * 0.8), line = 2.9 + 1.3 * A.g + 0.5 * B.g, weed = (1.0 - smoothstep(0.08, 0.34, abs(m.w - line))) * smoothstep(0.42, 0.60, F.r);
+    float wet = 1.0 - smoothstep(0.6, 2.2, m.w + (B.b - 0.5) * 0.8), line = 2.9 + 1.3 * A.g + 0.5 * B.g;
+    vec4 rag = noise4(w, 1.7); // the distance to the water comes in steps of its raster, so what the waves left lies in scraps and not along a line
+    float weed = (1.0 - smoothstep(0.10, 0.80, abs(m.w - line + (rag.g - 0.5) * 1.4))) * smoothstep(0.52, 0.66, rag.r * 0.7 + F.r * 0.3);
     c *= 1.0 + 0.10 * (B.r - 0.5) + 0.07 * mid * (B.b - 0.5) + 0.10 * fine * (F.a - 0.5);
     c = mix(c, c * vec3(0.62, 0.60, 0.58), wet);
-    c = mix(c, vec3(0.13, 0.12, 0.06), weed * 0.7 * mid);
+    c = mix(c, vec3(0.13, 0.12, 0.06), weed * 0.55 * mid);
     float foot = mid > 0.0 ? 1.0 - smoothstep(-0.03, 0.03, prints(w, 2.6, 0.45)) : 0.0;
     c *= 1.0 - 0.20 * foot * (1.0 - wet) * (1.0 - smoothstep(0.03, 0.12, px));
   } else if (k == 3 || k == 6) { // weeds and moss in the cracks and along the edges
