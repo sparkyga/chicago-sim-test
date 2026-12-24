@@ -3,6 +3,7 @@ import { acts } from './exteriors/acts';
 import * as H from './exteriors/churches';
 import * as Z from './exteriors/bronzes';
 import { BELMONT, boats, DIVERSEY } from './exteriors/harbors';
+import { dewes } from './exteriors/dewes';
 import { garden } from './exteriors/garden';
 import { honeycomb } from './exteriors/honeycomb';
 import * as D from './exteriors/houses';
@@ -121,7 +122,8 @@ export function exteriors(g: Game) {
   group(g, 'pequods', -1200, -205, 170, A.pequods);
   clearWall(g, 488.6, -1128.3, 517.2, -1137.9, 3, { furniture: false }); clearWall(g, 517.2, -1137.9, 515.2, -1143.7, 3, { furniture: false });
   group(g, 'pawnshop', 505, -1135, 190, F.pawnshop);
-  group(g, 'dewes', 702, -1153, 'chunk', D.dewes);
+  for (const q of [[[686, -1162], [702, -1169], [697, -1181], [682, -1174]], [[707, -1167], [716, -1144], [724, -1147], [714, -1171]]] as [number, number][][]) g.world.clearing(q, { furniture: false, cars: false }); // trees right in front of the porch and the tower
+  group(g, 'dewes', 702, -1153, 'chunk', dewes);
   group(g, 'brewster', 698, -1462, 'chunk', D.brewster);
   group(g, 'depaul', -83, -500, 150, A.depaul);
   group(g, 'massacre', 1010, -107, 150, A.massacre);

@@ -48,7 +48,7 @@ export const PLACES: Place[] = [
   p('elks', 'Elks National Memorial', 858, 1369, 45, 'A domed hall for Elks who died in World War I. Dedicated in 1926.', { big: true, alt: 'rotunda dome' }),
   p('goethe', 'Goethe Monument', 944, 1400, 22, 'A bronze giant from 1914 with an eagle on his knee.', { alt: 'statue' }),
   p('hamilton', 'Alexander Hamilton', 959, 1301, 20, 'The gilded statue, set up in 1952.', { alt: 'statue gold' }),
-  p('dewes', 'Dewes Mansion', 702, 1152, 20, 'Built for brewer Francis Dewes in 1896.'),
+  p('dewes', 'Dewes Mansion', 702, 1160, 28, 'Built for brewer Francis Dewes in 1896. Two people of stone have held up the balcony ever since.'),
   p('brewster', 'The Brewster', 698, 1466, 22, 'Stone apartments from 1893, seen in Child’s Play.', { alt: 'Chucky apartments' }),
   p('northpond', 'North Pond', 1052, 950, 112, 'A nature preserve that used to be a dump.'),
   p('notebaert', 'Peggy Notebaert Nature Museum', 1240, 738, 46, 'Known for its butterfly house. Outside stairs lead up to a birdwalk over the pond.', { alt: 'butterfly birdwalk' }),

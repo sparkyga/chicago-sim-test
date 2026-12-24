@@ -1,9 +1,8 @@
 import { M } from '../../game/art';
 import { Shape } from '../../world/build/shape';
-import { arch, dentils, pane } from './facades';
-import { person } from './figures';
-import { box, lamplight, plinth, type Kit, type Place } from './kit';
-import { flat, inset, skirt, type XZ } from './roofs';
+import { arch, pane } from './facades';
+import { box, lamplight, type Kit, type Place } from './kit';
+import { flat, type XZ } from './roofs';
 import { cut } from './statues';
 
 // Houses and halls drawn from their measured outlines. Outlines are in world coordinates and run so that `Kit.wall` faces out of every edge.
@@ -73,50 +72,4 @@ export function brewster(k: Kit) {
   for (const s of [1, -1]) { v.column(1.05, s * 1.85, 0.5, 3.5, 0.24, pol, G, 16); V.box(1.05, 0.2, s * 1.85, 0.7, 0.8, 0.7, light, U, 'b'); V.box(1.05, 3.62, s * 1.85, 0.66, 0.28, 0.66, trim, CUT); v.block([[0.7, s * 1.85 - 0.35], [1.4, s * 1.85 - 0.35], [1.4, s * 1.85 + 0.35], [0.7, s * 1.85 + 0.35]], -0.2, 0.6); V.box(0.76, 2.6, s * 2.9, 0.2, 0.5, 0.2, 0xffe2a6, M.LAMP); }
   V.box(0.98, 4.05, 0, 0.9, 0.62, 5, trim, CUT); cut(v, 'THE BREWSTER', 4.6, 0.46, 1.445, 4.05, 0, '#b09c8f', '#33241f');
   for (const z of [5.4, -5.4]) { V.box(0.1, 1.9, z, 0.08, 2.9, 2.7, DARK); V.box(0.14, 1.9, z, 0.04, 2.6, 2.4, GLASS, M.WINDOW, 'k'); v.thin.quad([0.06, 4.1, z + 1.45], [1.1, 3.05, z + 1.45], [1.1, 3.05, z - 1.45], [0.06, 4.1, z - 1.45], 0x17181a, M.FABRIC); }
-}
-
-// ----------------------------------------------------------------- Dewes ----
-/** Dewes Mansion: pale stone with a garland over every window, a slate mansard, and a stone man and woman holding up an iron balcony. */
-export function dewes(k: Kit) {
-  const y = k.ground(695, -1163.5), st = 0xcfc9ba, pale = 0xe2ddd0, fig = 0xf1ede2, slate = 0x4f565c, H = 11.0, css = '#cfc9ba';
-  const R: XZ[] = [[691.25, -1159.99], [699.47, -1140.56], [713.24, -1146.4], [711.73, -1149.92], [710.21, -1149.32], [708.27, -1153.9], [708.73, -1155.43], [707.98, -1157.26], [706.47, -1157.58], [704.67, -1162.01], [705.6, -1164.6], [701.65, -1166.31], [701.03, -1164.18]];
-  /** Tall window in a carved frame. */
-  const tall = (D: Shape, yy: number, z: number, w: number, h: number, on2: boolean, hood: number) => {
-    D.box(0.13, yy + h / 2, z, 0.12, h + 0.4, w + 0.56, pale, CUT, 'k'); D.box(0.2, yy + h / 2, z, 0.04, h, w, GLASS, on2 ? M.WINDOW : M.GLASS, 'ktb'); D.box(0.22, yy + h * 0.68, z, 0.05, 0.1, w, 0x7f9a93); D.box(0.22, yy + h / 2, z, 0.05, h, 0.08, 0x7f9a93, 0, 'ktb'); D.box(0.22, yy - 0.16, z, 0.36, 0.18, w + 0.8, pale, 0, 'k');
-    if (hood) { arch(D, 0.08, 0.36, yy + h + 0.12, z, w * 0.42, 0.2, pale, 0, CUT, 8); D.ball(0.26, yy + h + 0.42, z, 0.1, 0.24, 0.2, 7, fig); for (const s of [1, -1]) D.tube([[0.22, yy + h + 0.3, z + s * 0.24], [0.24, yy + h + 0.18, z + s * w * 0.34], [0.22, yy + h - 0.2, z + s * (w * 0.5 + 0.12)]], [0.11, 0.09, 0.05], 6, fig); }
-    else { D.box(0.24, yy + h + 0.32, z, 0.42, 0.16, w + 0.8, pale, 0, 'k'); D.ball(0.2, yy + h + 0.1, z, 0.1, 0.17, 0.3, 7, fig); }
-  };
-  edges(k, R, y, (p, l, i) => {
-    const D = p.draw, E = l + 0.04;
-    D.box(0.12, 0.65, 0, 0.24, 2.3, E + 0.2, 0xb5afa0, M.STONE, 'kb'); D.box(0.02, H / 2 + 0.6, 0, 0.12, H - 1.2, E, st, CUT, 'kbt'); for (let h = 2.25; h < 5.6; h += 0.56) D.box(0.075, h, 0, 0.03, 0.05, E, 0xa39d8f, 0, 'k');
-    D.box(0.14, 1.85, 0, 0.36, 0.2, E + 0.3, pale, 0, 'k'); D.box(0.16, 5.95, 0, 0.36, 0.34, E + 0.3, pale, CUT, 'k'); if (l > 2) dentils(D, 0.2, H - 0.62, -l / 2, l / 2, pale, 0.5, 0.26); D.box(0.12, H - 0.95, 0, 0.26, 0.3, E + 0.2, pale, CUT, 'k'); D.box(0.36, H - 0.24, 0, 0.84, 0.3, E + 0.8, pale, 0, 'k'); D.box(0.2, H, 0, 0.5, 0.2, E + 0.4, 0x6e7f78, G, 'k');
-    if (i === 0) return; // the brother's house stands against this side
-    const z = i === 12 ? [-3.7, 3.7] : l > 9 ? spread(l, 3.2, 1) : l > 3 ? spread(l, 2.2) : l > 1.9 ? [0] : [];
-    for (const q of z) { const w = l > 3 ? 1.25 : 1.0; tall(D, 2.35, q, w, 2.75, (i + Math.round(q)) % 3 === 0, 1); tall(D, 6.95, q, w, 2.2, (i + Math.round(q)) % 4 === 1, 0); if (l > 3) D.box(0.27, 0.7, q, 0.04, 0.6, 0.9, GLASS, M.GLASS, 'k'); }
-  });
-  const [p, L] = on(k, R, y); p.block(L, -1, H + 0.1); const top = skirt(p.draw, inset(L, 0.1), H + 0.05, 14.1, 0.95, slate, M.SHINGLE, 0x6b7074); p.block(top, H, 14.1);
-  // Dormers with round windows and a scroll on each side, iron cresting along the edge of the roof.
-  edges(k, R, y, (q, l, i) => {
-    if (i === 0 || l < 3) return; const D = q.draw;
-    for (const z of i === 12 ? [-3.2, 0, 3.2] : spread(l, 3.6, 0.6)) {
-      D.box(-0.75, 12.35, z, 1.5, 2.1, 1.5, pale, CUT, 'kb'); D.tube([[-0.05, 12.45, z], [0.05, 12.45, z]], [0.54, 0.54], 16, st); D.disc(0.06, 12.45, z, 0.42, 16, GLASS, z ? M.GLASS : M.WINDOW); D.box(0.07, 12.45, z, 0.03, 0.84, 0.06, 0x7f9a93, 0, 'k'); D.box(0.07, 12.45, z, 0.03, 0.06, 0.84, 0x7f9a93, 0, 'k');
-      arch(D, -1.4, 0.16, 13.35, z, 0.5, 0.3, pale, 0, CUT, 8); pane(D, 0.02, 13.35, z, 0.52, 0, st, 0, 8); for (const s of [1, -1]) D.tube([[-0.5, 11.75, z + s * 0.95], [0.06, 11.75, z + s * 0.95]], [0.26, 0.26], 10, pale);
-    }
-  });
-  edges(k, inset(R, 1.1), y, (q, l) => { q.draw.box(0, 14.18, 0, 0.12, 0.12, l, DARK); for (const z of spread(l, 0.5)) q.draw.box(0, 14.4, z, 0.04, 0.4, 0.04, DARK, 0, 'b'); });
-  // The front door.
-  const d = k.wall(701, -1164.2, 691.2, -1160, y), D = d.draw;
-  d.box(0.12, 2.3, 0, 0.24, 4.7, 5.34, st, M.STONE, 'k');
-  d.board(2.3, 3.5, (c, W, h) => { box(c, 0, 0, W, h, css); c.fillStyle = '#3a2418'; c.beginPath(); c.moveTo(W * 0.06, h); c.lineTo(W * 0.06, h * 0.33); c.arc(W / 2, h * 0.33, W * 0.44, Math.PI, 0); c.lineTo(W * 0.94, h); c.fill(); for (const x of [0.13, 0.54]) { lamplight(c, W * x, h * 0.42, W * 0.33, h * 0.34); box(c, W * x, h * 0.8, W * 0.33, h * 0.13, '#5a3a26'); } c.save(); c.beginPath(); c.arc(W / 2, h * 0.31, W * 0.36, Math.PI, 0); c.clip(); lamplight(c, 0, 0, W, h * 0.36); c.restore(); }, 0.25, 2.1, 0, { px: 90 });
-  for (const s of [1, -1]) {
-    plinth(d, 0.95, s * 1.85, 0.8, 0.8, 1.35, pale); d.frame(0.98, 1.35, s * 1.85);
-    person(D, { k: 1.24, chest: [0.09, 1.44, 0], rh: [0.1, 1.98, 0.17], lh: [0.1, 1.98, -0.17], re: [0.5, 0.1, 1], le: [0.5, 0.1, -1], rf: [0.1, 0, 0.1], lf: [-0.06, 0, -0.1], look: [s * 0.25, 0.35] }, s > 0 ? { skin: fig, cloth: fig, code: CUT, bare: true, sleeve: 0, hem: 0.52, flare: 1.05, bulk: 1.12, beard: true } : { skin: fig, cloth: fig, code: CUT, hem: 0.06, flare: 1.25, long: true, bare: true, sleeve: 0 });
-    d.frame();
-  }
-  // Balcony: a curved slab on their hands, with a bellied iron rail.
-  const N = 12, q = (i: number, r: number, yy: number) => { const a = Math.PI * (i / N - 0.5); return [0.1 + Math.cos(a) * 1.75 * r, yy, -Math.sin(a) * 2.75 * r]; };
-  d.block(Array.from({ length: N + 1 }, (_, i): XZ => { const v = q(i, 1, 0); return [v[0], v[2]]; }), 3.85, 4.2);
-  for (let i = 0; i < N; i++) { D.quad([0.1, 4.2, 0], [0.1, 4.2, 0], q(i, 1.03, 4.2), q(i + 1, 1.03, 4.2), pale, CUT); D.quad([0.1, 3.85, 0], [0.1, 3.85, 0], q(i + 1, 0.95, 3.85), q(i, 0.95, 3.85), pale); D.quad(q(i + 1, 0.95, 3.85), q(i, 0.95, 3.85), q(i, 1.03, 4.2), q(i + 1, 1.03, 4.2), pale, CUT, true); for (const h of [4.32, 5.1]) D.beam(q(i, h > 5 ? 0.98 : 0.94, h), q(i + 1, h > 5 ? 0.98 : 0.94, h), h > 5 ? 0.08 : 0.05, DARK); for (const e of [0, 0.5]) D.tube([q(i + e, 0.94, 4.2), q(i + e, 1.03, 4.5), q(i + e, 0.95, 4.85), q(i + e, 0.98, 5.1)], [0.025, 0.025, 0.025, 0.025], 4, DARK); }
-  D.box(0.3, 5.55, 0, 0.2, 2.9, 1.5, 0x7f9a93, 0, 'k'); for (const s of [1, -1]) D.box(0.42, 5.6, s * 0.36, 0.04, 2.5, 0.56, GLASS, M.WINDOW, 'k'); arch(D, 0.08, 0.5, 6.9, 0, 0.75, 0.24, pale, 2.7, CUT, 10); pane(D, 0.38, 6.9, 0, 0.75, 0, GLASS, M.WINDOW, 10); tall(D, 7.9, 0, 1.25, 1.5, false, 0);
-  for (const [e, h] of [[1.9, 0.12], [1.5, 0.26], [1.1, 0.4]]) D.box(e / 2 + 0.24, h / 2 - 0.15, 0, e, h + 0.3, 2.6, 0xb5afa0, CUT, 'kb');
 }
