@@ -1,66 +1,48 @@
-# Animals: handover (branch `wt/animals`, commit dd5fc6c)
+# Animals: handover 2 (branch `claude/v2-animals`)
 
-State: V1 is judged, tools stand, the core of a new engine is begun. **The game itself is unchanged**: nothing uses `src/anim/puppet.ts` or `steps.ts` yet.
-Baseline: `node tests/sim/run.mjs animals zoo` 28/28 and 3/3; 0.24 ms for 43 animals at the beach; at most 12,537 triangles. `tsc` passes. No browser suite was run.
+State: the new engine drives all city animals and all 27 zoo kinds, in the game. `tsc` passes. **Not finished**: dogs, Biscuit, cat, raccoon and both goats are still V1, there is no suite for gaits yet, and no browser suite has been run. Judge everything below again by strips; I looked at most strips only on large, scaled-down pages.
 
-## How V1 works
-- City (`src/landmarks/animals/*`): `Bird`/`Critter` in `moves.ts` write 28 angles per animal, `shader.ts` bends the skin on the graphics card, `skin.ts` draws all looks of a body plan instanced (near 24 + far 150 birds, 7 + 40 beasts). `band.ts`, `flock.ts`, `pond.ts`, `wild.ts`, `garden.ts`, `flight.ts` decide what they do.
-- Zoo (`src/landmarks/zoo/*`): `Beast` in `rig.ts` has joints on the CPU, matrices in one texture per zone (`Herd`); `motion.ts` poses, `stances.ts` postures, `life.ts` behaviour, `furred/hoofed/feathered.ts` shapes, `kinds.ts` habits.
-- Goat: stiff parts, `game/models.ts:296`, `game/vehicles.ts:360` (ridden), `hunt/goat.ts:48` (standing free). Biscuit, the one dog on a leash: `neighbors/things.ts:125`, a statue whose head and tail turn.
-- There are no cats, raccoons or dog walkers in the game, although the brief names them. Swans are a zoo kind (`feathered.ts:45`).
+## Tests, last results
+- `zoo` 3/3, `zoo-walls` 17/17, both on the committed code.
+- `animals`: 27/28, then 28/28 on the same game code. The check that failed once is "spotting a goose" (0 XP for 1 kind). Cause not looked into: chance in the suite, or a real fault. It did not fail in the first two runs of the day.
+- Cost: 0.58 to 0.69 ms for 35 to 41 animals at the beach (V1 0.24, budget 1). The cost of the zoo was not measured. At most 11,985 triangles in the city.
+- Not run: `tests/browser/{animals,zoo*}.cjs`, `data.test.mjs`, the other headless suites, anything on a phone.
+- Foot slide in strips is 0.0 cm for walking kinds, **partly by construction**: `lay(..., hold)` stretches the joints of a leg that is a little too short so the foot stays. How far they stretch is not measured. The kangaroo's hop shows about 75 cm for its forefeet, which are hands in the air then.
 
-## Faults (from V1 strips; slide is the median per stance)
-City contact is guessed from foot height (below 10 to 12 % of the hip), so those numbers are upper bounds and include some swing. Zoo: below 2 %.
+## How it works now
+- `src/anim/skeleton.ts`: hangs a drawn model on new bones (back in two, neck and tail in chains, shoulder blades, legs of up to four parts). `parts.ts` `legs()` draws the legs; `boned()` makes the bones once.
+- `src/anim/quad.ts`: `Quad`, everything on four legs. `want: Partial<Stance>` is the posture, `Manner` the way a kind moves (`zoo/manners.ts`, `FRAMES` in `animals/kinds.ts`). Head and neck angles are against the ground. `dip` lets the mouth find the ground by itself; `stoop` lowers the shoulders when the neck is not long enough.
+- `src/anim/fowl.ts`: `Fowl`, birds: neck as a curve of fixed length to a head with its own place, walk, hop, swim, `fly`. `src/anim/poise.ts`: postures. `src/anim/seal.ts`: seals.
+- `src/anim/steps.ts`: turning on the spot is fixed (`turn`, radians per stride); `reach` limits how far a leg swings; `crawl` and `hop` for the kangaroo.
+- `limb` in `puppet.ts` had a wrong sign: elbows and stifles bent the wrong way. Fixed and checked with numbers on the zebra.
+- City: `Bird` and `Critter` in `moves.ts` only collect time; bones are worked out in `pose()` when drawn, less often far away. `skin.ts` sends bones in a texture, `looks.ts` holds shapes with bones.
+- Zoo: `zoo/body.ts` (`Body`, `stride()` for the carousel and the bronze lion), `life.ts` (behaviour, greetings), `stances.ts`. `zoo/motion.ts` is gone.
 
-| Kind | Fault | Where | Shows / seen |
-|---|---|---|---|
-| pigeon | feet run on a sine, slide 10 cm; steps of 6.7 cm instead of about 10; head bob is a shift of the whole head, not held in space; neck breaks with a sharp edge when preening and sleeping | `moves.ts:82, 95, 74, 75` | strong / always |
-| gull, goose, mallard | slide 14, 36, 19 cm; goose neck kinks into a zigzag when preening and asleep; no weight shift | same | strong / often |
-| sparrow, cardinal | hop without crouch or landing, feet leave the ground line | `moves.ts:85` | medium / often |
-| all birds in the air | wing is a plate that swings up and down: no fold on the way up, no jump at takeoff, legs only swing at landing, body bobs with the head | `moves.ts:110` | strong / often |
-| ducks, geese afloat | glide, no paddling, no wake, tail-up without feet | `moves.ts:98`, `pond.ts` | medium / often |
-| squirrel, rabbit | bound floats too high (3 to 6 cm; real flight of 0.1 s gives 1 to 2 cm), slide 2 to 6 cm, worst 17 | `moves.ts:195` | strong / often |
-| rat | same formula, fore and hind out of order | same | small / rare |
-| coyote | slide about 60 cm at walk and trot, 13 at run; hind leg has no stifle | same, `beasts.ts` | strong / rare |
-| all zoo quadrupeds | legs have two parts: hoofed ones lack elbow and stifle, cats, dogs and bears lack wrist and stifle; back is one stiff piece; heads of thighs show as lumps | `parts.ts:30`, `motion.ts:85` | strong / often |
-| giraffe, camel | walk like the horse (lag 0.25) instead of nearly pacing; slide 4.5 and 6.1; no neck swing; giraffe grazes without spreading its forelegs | `motion.ts:29, 115` | strong / often |
-| gorilla, chimp, macaque | same order as a horse; apes use the diagonal one; flat hands, no knuckles; gorilla slides 9.1 | same, `furred.ts:85` | strong / often |
-| zebra, rhino, cow, deer | slide 4.3 to 5.0; neck joint makes a step at the withers when grazing | `hoofed.ts` | medium / often |
-| polar and black bear, lion | polar slides 6.1; no roll, no shoulder blades; lion's head looks like a dog's | `furred.ts:5, 38` | medium / often |
-| kangaroo | slides 23.8 cm per hop; no five-legged walk | `motion.ts:85` | strong / some |
-| ostrich, flamingo, chicken | slide 3.9, 2.4, 1.1; chicken's head is not held still | `motion.ts` | medium / some |
-| penguin | feet and roll have nothing to do with the way (no step found) | `motion.ts:151` | strong / some |
-| swan, seal | swan's neck lies flat on the water when feeding; seal is a stiff body with a waving tail | `stances.ts`, `life.ts:294` | medium / some |
-| goats | hip joints only, no knees, gallop from a phase table | see above | strong when ridden |
-| all | turn on the spot by spinning (`life.ts:251`), lie down in one ease, no gait but the walk in the zoo | | medium |
+## Tools
+- `node tests/tools/creatures.mjs out.png --n 8 --w 1500 zebra:walk@1.1 "lion:>lie" "lion:>lie<" "goose:=stand,peck,preen+3" dog:turn@1.5 pigeon:fly@9 pigeon:start gull:land mallard:swim@0.4 "mallard:=dabble~+2"` (`+n` another moment, `~` afloat). About 2 s. For several pages at once build once, then run `$SIM_OUT/creatures/creatures.mjs` directly.
+- `node .v2/tools/animals-look.cjs out.png x,z kind zoo:kind ...`: close-ups in the game. A kind that is not there says "no ..." and repeats the last picture.
+- V1 strips: `.v2/tools/animals-before/run.mjs`. Source the setup without a pipe (`. .v2/setup >/dev/null`), or `$OUT` stays empty.
 
-## Decided
-- One engine on the CPU for all animals; matrices go to a texture, as in `Herd`. The city keeps instancing and its folded/open wing shapes, but its shader reads two matrices per vertex instead of bending. All 28 posture numbers go.
-- Feet are locked in the world while they carry; body height, roll and spine follow from where the feet are and how much each carries (`load`, `ahead`), so starts, stops and turns come out right by themselves.
-- Legs: shoulder blade, upper, lower, cannon, foot. Hind legs fold like a pantograph. Apes, bears, squirrel, rabbit, raccoon walk on the whole foot; birds bend at the ankle.
-- Necks as a curve of fixed length from the breast to the head, one joint per ring. The head has a goal in space: held still (pigeon, chicken), muzzle to the ground, bill to a feather.
-- One skin from rump to poll instead of body plus neck. Tail and ears on lazy springs. Breathing swells the chest.
-- Far animals update every 2nd to 4th frame. Budgets stay (under 1 ms, 25,000 triangles in the city; 120,000 and 35 calls in the zoo).
+## Seen and still wrong
+- Swan feeding: in the game its neck lies stretched flat over the water, the same fault V1 had. Needs an arch.
+- Seal: a hard edge shows between neck and head.
+- Cow and giraffe standing or grazing: check again after the last change to `stoop`; not looked at since. Lying hooves sink slightly below the ground line in the strips.
+- Goose: legs look long and thin. Sleeping goose and ostrich: neck cuts through the back.
+- Mallard's tail-up dive (`dabble`): never seen in a strip, both moments I drew were the shallow one.
+- Takeoff: the push from the ground hardly shows. Wing beats judged from nine moments only.
+- Kangaroo: hands move on `S` feet while hopping; the zoo speed is now 0.9 m/s on all fours, 2.9 when it hops for more than 4 m. Not seen in the game.
+- Greetings (roar, beat, rear, howl, slap, bow, spread), swimming of polar bear, otter and beaver, the squirrel on a trunk, the carousel animals and the bronze lion: rewritten, **never looked at**.
+- Ripples behind swimmers use `fx.foam`; seen in one picture, faint.
 
-## Built
-- `tests/sim/film.mjs` (drawing board, PNG, letters), `tests/sim/strips.mjs`: `sheet(file, rows)` side and three-quarter rows, foot paths, bars of who carries; `steps(frames)` gives slide, share on the ground, order of landing.
-- `.v2/tools/animals-before/run.mjs city1|zoo1 outdir`: all V1 strips again (takes V1 from commit 91ce124), `montage.py` puts several on a page.
-- `src/anim/puppet.ts`: bones, `turn`, `aim`, `limb` (reaches with 2 or 3 segments). Compiles, **never run**.
-- `src/anim/steps.ts`: feet for 2 or 4 legs, gaits by speed. Smoke test with a dog of 0.5 m: slide 0.00 cm; walk LH LF RH RF, trot in diagonals, gallop LH RH RF LF; 1.5, 2.0, 2.7 strides a second at 1.2, 3 and 7 m/s. **Fault: turning on the spot** goes wrong (0.5 strides a second, hind feet 0.43 m from home, on the ground only 13 to 29 %): `arm` uses only the forefoot and the stride for turning is too long.
-
-## Plan
-1. Fix the turn. `src/anim/quad.ts`: hips and chest from the feet, legs, neck curve, tail, ears, postures. Try it on the coyote with strips.
-2. `src/anim/fowl.ts`: walk with held head, hop, waddle, swim, wing cycle with folding, takeoff, landing. Longer hidden legs in `birds.ts:102` ff. (pigeon reaches 5 cm of step now, needs 10).
-3. City: `skin.ts`/`shader.ts` to matrices, then pigeon, gull, goose, duck, squirrel, rabbit, sparrow, rat, coyote; wakes; behaviour in `band.ts`, `flock.ts`, `pond.ts`, `wild.ts`.
-4. Dogs on a leash beside passers-by (only read `walkers.all`: `p.x`, `p.z`, `vx`, `vz`; "street" is rewriting that file), Biscuit, then cat and raccoon.
-5. Zoo: new legs and necks for all 27 kinds, gaits by kind (lag: horse 0.25, dog 0.18, bear 0.17, giraffe and camel 0.1, apes 0.7), lying down and getting up (cattle rise hind end first, horses front first).
-6. Goat ridden and free, carousel poses (`carousel.ts` `carve` uses `apply`, `rest`, `freeze` and joint names `fr1` … `hl3`).
-7. Suites with slide under 1 cm and footfall order, strips after, browser pictures, report.
+## Left from the plan
+1. The points above.
+2. Dogs on a leash beside passers-by (`walkers.all`: `p.x`, `p.z`, `vx`, `vz`; "street" rewrites that file), Biscuit (`neighbors/things.ts:125`), then cat and raccoon. The painted dog of the zoo and the coyote show how a dog can be built.
+3. Goat, ridden and free (`game/models.ts:296`, `game/vehicles.ts:360`, `hunt/goat.ts`). Idea, not tried: a `Quad` in a small `Herd` below the vehicle's root. Keep the saddle at the height in `vehicles.ts:65`.
+4. Suite `tests/sim/gaits.sim.mjs`: slide, footfall order by kind and speed, knees bending the right way, how far `hold` stretches a leg, no NaN, cost of the zoo. `quad`, `local` and `report` in `tests/sim/creatures.mjs` can be used for it.
+5. All suites, strips after for every kind, pictures, `.v2/reports/animals.md`, merge of the common branch, message to the lead.
 
 ## Traps
-- `film.mjs` cuts heads off when `high` is too small; give each row its own.
-- Turned models: `a = yaw + π/2`; pitch is front up, yaw to the left, roll right side down.
-- All looks of a city body plan must have the same number of vertices and triangles, or `Skins` throws.
-- `tests/browser/animals.cjs:62` expects 11 kinds of wildlife; new kinds change that and the journal.
-- `farm.ts` (milking) and `carousel.ts` depend on fixed poses of cow and mounts. `zoo.ts` finds the lion with a mane by `triangles > 2000`.
-- `figure` replaces `render/people.ts`, `free` may touch pens and climbing, `riding` later poses the rider on the goat: keep the saddle at the height in `vehicles.ts:65`.
+- All looks of a city body plan need the same number of vertices and triangles, or `Skins` throws. Its packed numbers allow at most 32 joints per body plan: beasts have 27, birds 20.
+- Uploading parts of the bone texture with `addUpdateRange` fails in three.js when a range covers more than one row; the whole texture goes up each frame.
+- `tests/browser/animals.cjs:62` expects 11 kinds of wildlife.
+- `farm.ts` (milking) depends on where the tied cow stands; `Body.mid` keeps the drawn origin at the animal's place.
