@@ -1,5 +1,5 @@
 import type { Shape } from '../../world/build/shape';
-import { loft, mix, sheet, smooth, TAU, type Ring, type V3 } from '../halls/form';
+import { face3, loft, mix, sheet, smooth, TAU, type Ring, type V3 } from '../halls/form';
 
 const { sin, cos, abs, exp, PI, hypot, min, max, floor } = Math;
 /** Frame for a figure: feet at (x, y, z), turned like the player's models (0 faces +x, positive turns towards +z), k times life size. */
@@ -9,7 +9,12 @@ class Block {
   p = (q: number[]): V3 => { const c = cos(this.t), s = sin(this.t), k = this.k; return [this.x + (q[0] * c - q[2] * s) * k, this.y + q[1] * k, this.z + (q[0] * s + q[2] * c) * k]; };
   /** Direction only. */
   d = (q: number[]): V3 => { const c = cos(this.t), s = sin(this.t); return [q[0] * c - q[2] * s, q[1], q[0] * s + q[2] * c]; };
-  tube(R: (Omit<Ring, 'p'> & { p: number[] })[], n: number, up: number[] = [0, 0, 1], h = this.h) { loft(this.S, R.map((r) => ({ ...r, p: this.p(r.p), a: r.a * this.k, b: (r.b ?? r.a) * this.k })), this.n(n), h, this.m, { up: this.d(up) }); return this; }
+  tube(R: (Omit<Ring, 'p'> & { p: number[] })[], n: number, up: number[] = [0, 0, 1], h = this.h) {
+    const N = this.n(n), { S } = this, v = S.v; loft(S, R.map((r) => ({ ...r, p: this.p(r.p), a: r.a * this.k, b: (r.b ?? r.a) * this.k })), N, h, this.m, { up: this.d(up), ends: false });
+    // Ends are closed only where they are wide enough to be looked into.
+    for (const i of [0, R.length - 1]) if (min(R[i].a, R[i].b ?? R[i].a) > 0.013) { const c = this.p(R[i].p), at = (j: number) => { const o = (v + i * (N + 1) + j) * 3; return [S.pos.a[o], S.pos.a[o + 1], S.pos.a[o + 2]]; }; for (let j = 0; j < N; j++) if (i) face3(S, c, at(j + 1), at(j), h, this.m); else face3(S, c, at(j), at(j + 1), h, this.m); }
+    return this;
+  }
   ball(q: number[], rx: number, ry: number, rz: number, n: number, h = this.h) { const c = this.p(q); this.S.at(c[0], c[1], c[2], -this.t); this.S.ball(0, 0, 0, rx * this.k, ry * this.k, rz * this.k, this.n(n), h, this.m); this.S.at(0, 0, 0); return this; }
   beam(a: number[], b: number[], w: number, h = this.h) { this.S.beam(this.p(a), this.p(b), w * this.k, h, this.m); return this; }
   box(q: number[], sx: number, sy: number, sz: number, turn = 0, h = this.h) { const c = this.p(q); this.S.at(c[0], c[1], c[2], -this.t - turn); this.S.box(0, 0, 0, sx * this.k, sy * this.k, sz * this.k, h, this.m); this.S.at(0, 0, 0); return this; }
@@ -151,7 +156,7 @@ export function group(S: Shape, x: number, y: number, z: number, s: number, h: n
 /** Bull elk lying down, head high, in dark bronze on a slab of its own. Its nose points along +z when s is 1, along -z when s is -1, and it looks out over its shoulder to +x. */
 export function elk(S: Shape, x: number, top: number, z: number, s: number, h: number, m: number, nose = 0x8a6a3a) {
   S.box(x, top + 0.035, z, 1.32, 0.07, 2.3, h, m, 'b'); S.box(x, top + 0.1, z, 1.2, 0.06, 2.16, h, m, 'b');
-  const b = new Block(S, x - 0.02, top + 0.13, z - s * 0.1, s > 0 ? PI / 2 : -PI / 2, 1, h, m), T = -s * 0.42;
+  const b = new Block(S, x - 0.02, top + 0.13, z - s * 0.1, s > 0 ? PI / 2 : -PI / 2, 1, h, m, 0.84), T = -s * 0.42;
   /** Neck and head turn towards the street from the shoulder on. */
   const f = (q: number[], k = 1): number[] => { const t = T * k, X = q[0] - 0.5; return [0.5 + X * cos(t) - q[2] * sin(t), q[1], X * sin(t) + q[2] * cos(t)]; };
   // Body: rump, belly, ribs, chest. Shaggy along the back and the flanks.
@@ -180,6 +185,13 @@ export function elk(S: Shape, x: number, top: number, z: number, s: number, h: n
   b.tube([{ p: [0.42, 0.3, s * -0.24], a: 0.11, b: 0.13 }, { p: [0.74, 0.17, s * -0.32], a: 0.07 }, { p: [0.4, 0.07, s * -0.37], a: 0.048 }, { p: [0.2, 0.05, s * -0.37], a: 0.045 }], 9);
   b.tube([{ p: [0.42, 0.3, s * 0.24], a: 0.11, b: 0.13 }, { p: [0.72, 0.2, s * 0.3], a: 0.07 }, { p: [0.92, 0.08, s * 0.29], a: 0.048 }, { p: [1.03, 0.055, s * 0.28], a: 0.05 }, { p: [1.12, 0.035, s * 0.28], a: 0.03 }], 9);
   b.tube([{ p: [-0.94, 0.44, 0], a: 0.05 }, { p: [-1.0, 0.34, 0], a: 0.045 }, { p: [-1.01, 0.24, 0], a: 0.012 }], 7);
+}
+
+/** A few plain lumps and sticks that throw the shadow of the elk. */
+export function elkShade(S: Shape, x: number, top: number, z: number, s: number) {
+  const q = (a: number, y: number, c: number) => [x - 0.02 + c, top + 0.13 + y, z - s * 0.1 + s * a]; S.box(x, top + 0.06, z, 1.3, 0.12, 2.28, 0);
+  S.tube([q(-1.0, 0.36, 0), q(-0.6, 0.42, 0), q(0.2, 0.43, 0), q(0.7, 0.5, 0)], [0.12, 0.38, 0.36, 0.15], 6, 0); S.tube([q(0.5, 0.65, 0), q(0.72, 1.05, 0.1), q(0.85, 1.42, 0.18), q(1.3, 1.32, 0.38)], [0.26, 0.17, 0.11, 0.05], 5, 0);
+  for (const e of [1, -1]) { const P = [[0.86, 1.55, 0.06], [0.78, 1.72, 0.2], [0.5, 2.05, 0.44], [0.1, 2.44, 0.5]].map(([a, y, c]) => q(a, y, 0.17 + c * e)); for (let i = 0; i < 3; i++) S.beam(P[i], P[i + 1], 0.07, 0); S.beam(P[1], q(1.1, 1.92, 0.2 + 0.28 * e), 0.045, 0); S.beam(P[0], q(1.2, 1.76, 0.2 + 0.2 * e), 0.045, 0); S.beam(P[2], q(0.7, 2.25, 0.17 + 0.5 * e), 0.045, 0); }
 }
 
 /** Eagle with its wings half open, looking to one side. */

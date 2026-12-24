@@ -11,7 +11,7 @@ const PICTURE = 40;
 const picture = (n: number) => ({ vHead: `${VARY.vHead}\nuniform vec4 uCell[${n}];`, vBegin: `${VARY.vBegin}\nif (pcol.a * 255.0 > ${PICTURE - 0.5}) { vec4 q = uCell[int(pcol.b * 255.0 + 0.5)]; vTx = q.xy + pcol.rg * q.zw; }` });
 
 /** What the last byte of the colour means on the outside. From 20 to 37 the codes of `M` in art.ts hold. */
-export const O = { PLAIN: 0, /** Coursed limestone on walls round the middle, whose joints follow the curve, and on flat ones. */ ROUND: 1, FLAT: 2, GLASS: 3, BRONZE: 4, /** Lamp glass. */ LAMP: 5, /** Carved, cast and lettered pictures. */ RELIEF: 40, CAST: 41, SIGN: 42 } as const;
+export const O = { PLAIN: 0, /** Coursed limestone on walls round the middle, whose joints follow the curve, and on flat ones. */ ROUND: 1, FLAT: 2, GLASS: 3, BRONZE: 4, /** Lamp glass. */ LAMP: 5, /** Leaves of the small trees: green, then russet, then only a few. */ LEAF: 6, /** Carved, cast and lettered pictures. */ RELIEF: 40, CAST: 41, SIGN: 42 } as const;
 const uRelief = { value: null as THREE.Texture | null }, uCarved = { value: 0 };
 /** The sheet of reliefs, and 1 once it is there to be seen. */
 export const CARVED = { art: uRelief, done: uCarved };
@@ -45,6 +45,7 @@ export const OUTSIDE = lambert({
     else if (k == 4 || k == 41) { float f = pow(1.0 - max(dot(n, V), 0.0), 3.0), z = 1.0 - smoothstep(0.004, 0.03, px); // cast bronze is never quite smooth
       vec3 R = normalize(reflect(-V, n) + 0.34 * z * (vec3(vnoise3(vOP * vec3(24.0, 11.0, 24.0)), vnoise3(vOP * vec3(24.0, 11.0, 24.0) + 5.0), vnoise3(vOP * vec3(24.0, 11.0, 24.0) + 9.0)) - 0.5)); c *= 0.8 + 0.4 * vnoise3(vOP * vec3(9.0, 4.0, 9.0)) * z + 0.2 * (1.0 - z); glow = mix(vec3(dot(skyAt(vec3(R.x, max(R.y, 0.0), R.z)), vec3(0.3, 0.5, 0.2))), skyAt(vec3(R.x, max(R.y, 0.0), R.z)), 0.45) * (0.035 + 0.24 * f) * smoothstep(-0.5, 0.4, R.y) * (k == 41 ? 0.3 + 2.0 * c.g : 1.0) + uSunCol * 0.14 * pow(max(dot(R, uSunDir), 0.0), 14.0); }
     else if (k == 5) glow = c * (0.10 + 1.7 * uNight);
+    else if (k == 6) { float a = h31(floor(vOP * 2.6)); if (a > 0.45 + 1.2 * uLeaf) discard; c = mix(vec3(0.33, 0.175, 0.085) * (0.7 + 0.6 * a), c * uLeafTint * (0.75 + 0.45 * a), smoothstep(0.25, 0.65, uLeaf + 0.3 * (a - 0.5))); }
     else if (k >= 20 && k < 40) surface(c, glow, k, vOP, m, n, V, px, hold);
     diffuseColor.rgb = weathered(c, n, w, k == 3 ? 0.3 : hold);
     if (uNight > 0.0 && k != 3 && k != 5) {

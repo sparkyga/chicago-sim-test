@@ -1,3 +1,4 @@
+import type * as THREE from 'three';
 import type { Room } from '../../render/rooms';
 import { Shape } from '../../world/build/shape';
 import { Ahead, kept } from '../halls/ahead';
@@ -33,18 +34,27 @@ const frame = (t: number) => { const c = cos(t), s = sin(t); return (u: number, 
 /** Side walls of a passage: `d` 1 is the right one. Each runs to the right as seen from the middle, `u0` to `u1` outwards. */
 const jamb = (t: number, d: number, v: number, u0: number, u1: number): Face => { const p = frame(t), q = d > 0 ? p(u1, 0, v) : p(u0, 0, -v); return flatFace(q[0], q[2], d > 0 ? t + PI : t); };
 
-/** The round hall, drawn. Its walls and floor are solid from outside.ts on. */
+/** The round hall, drawn: floor and ledge, eight sectors from arch to arch, the dome. Its walls and floor are solid from outside.ts on. */
 export const ROTUNDA = new Ahead(function* () {
-  const S = new Shape();
-  lathe(S, [[16.0, Y.floor], [10.5, Y.floor], [5, Y.floor], [0.01, Y.floor]], PALE, H.FLOOR, { n: 72 }); yield;
-  for (let i = 0; i < 8; i++) { pier(S, ARCHES[i] * DEG, (ARCHES[(i + 1) % 8] + (i === 7 ? 360 : 0)) * DEG, i); yield; arch(S, ARCHES[i] * DEG, i); yield; behind(S, ARCHES[i] * DEG, i); yield; }
-  for (const k of Object.keys(NICHES) as Virtue[]) { shrine(S, NICHES[k] * DEG, k); yield; }
-  belt(S); yield;
-  for (let i = 0; i < 24; i++) { upper(S, i); if (i % 4 === 3) yield; }
-  yield* ringed(S);
-  yield* dome(S);
-  return kept(S);
+  const C = new Shape(), D = new Shape(), sectors: THREE.BufferGeometry[] = [];
+  lathe(C, [[16.0, Y.floor], [10.5, Y.floor], [5, Y.floor], [0.01, Y.floor]], PALE, H.FLOOR, { n: 72 }); belt(C); yield;
+  for (let i = 0; i < 8; i++) {
+    const S = new Shape(), a = ARCHES[i], b = i < 7 ? ARCHES[i + 1] : 360; pier(S, a * DEG, b * DEG, i); yield; arch(S, a * DEG, i); yield; behind(S, a * DEG, i); yield;
+    for (const k of Object.keys(NICHES) as Virtue[]) if (NICHES[k] > a && NICHES[k] < b) { shrine(S, NICHES[k] * DEG, k); yield; }
+    for (let k = 0; k < 24; k++) if (k * 15 >= a && k * 15 < b) upper(S, k); yield;
+    sectors.push(kept(S)); yield;
+  }
+  yield* ringed(D); yield* dome(D);
+  return { core: kept(C), sectors, dome: kept(D) };
 });
+/** Which parts of the hall an eye at (x, y, z) in the building's frame can see: all of it from inside; from the steps what lies in line with the open door; nothing from anywhere else. */
+export function seen(x: number, y: number, z: number, within: boolean) {
+  if (within) return { core: true, dome: true, sector: () => true };
+  if (x < GATE.x + 0.1) return { core: false, dome: false, sector: () => false };
+  /** Where the line past a door post meets the far wall, 0 to 360 degrees. */
+  const far = (v: number) => { const dx = GATE.x - x, dz = v - z, a = dx * dx + dz * dz, b = x * dx + z * dz, t = (-b + sqrt(max(0, b * b - a * (x * x + z * z - 121)))) / a; return ((Math.atan2(z + dz * t, x + dx * t) / DEG) + 360) % 360; }, a = far(1.2) - 9, b = far(-1.2) + 9;
+  return { core: true, dome: (12.0 - y) / max(0.1, x - GATE.x) > 0.42, sector: (i: number) => i === 0 || i === 7 || (ARCHES[i] < b && ARCHES[i + 1] > a) };
+}
 
 /** Smooth column between two heights: plinth, round foot, shaft, plain capital. */
 function post(S: Shape, x: number, z: number, y0: number, y1: number, r: number, shaft: number, code: number, t: number, o: { base?: number; cap?: number; n?: number; plinth?: number } = {}) {
