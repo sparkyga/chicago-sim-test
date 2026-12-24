@@ -43,7 +43,7 @@ export class Plates {
   keep(e: CanvasImageSource) { this.from = canvas(W, H); this.from.getContext('2d')!.drawImage(e, 0, 0); this.mode = ''; this.forget(); }
   private forget() { this.last.fill(-1); this.sig = ''; }
   /** Fonts have arrived, or somebody else has painted here. */
-  again() { this.mode = ''; this.forget(); this.pics.length = 0; this.art.clear(); this.strip = null; }
+  again() { this.mode = ''; this.forget(); this.pics.length = 0; this.art.clear(); this.stills.clear(); this.strip = null; }
 
   // -------------------------------------------------------------- pictures that are made once
   /** One big plate on two hooks, without its shadow. */
@@ -168,6 +168,15 @@ export class Plates {
     this.small = n; return n > 0;
   }
 
+  private stills = new Map<string, HTMLCanvasElement>();
+  /** The board before a wave (0) and after it (1). */
+  private ahead(k: keyof typeof WAVES, side: 0 | 1): HTMLCanvasElement {
+    const id = k === 'ten' && side || k === 'end' && !side ? 'great' : `${k}${side}`, was = this.stills.get(id); if (was) return was;
+    const [a, d] = WAVES[k], e = this.still((q) => (id === 'great' ? this.great(q) : this.whole(q, side ? a + d + TURN : a - 0.01))); this.stills.set(id, e); return e;
+  }
+  /** Both are painted in the second before, one in a picture, so that no picture has to wait for two. */
+  private prepare(t: number) { for (const k of ['open', 'ten', 'end'] as const) { const s = WAVES[k][0] - t; if (s > 0 && s < 0.4) this.ahead(k, 1); else if (s > 0 && s < 0.8 && k !== 'open') this.ahead(k, 0); } }
+
   /** Bring the board to second `t`. True if anything was painted. `full` paints all of it, for a canvas nobody has painted on. */
   paint(c: Pen, t: number, full = false): boolean {
     const k = wave(t), after = t >= WAVES.ten[0] + WAVES.ten[1] && t < WAVES.end[0], before = t < WAVES.open[0], mode = k ?? (after ? 'great' : before ? 'before' : t < WAVES.ten[0] ? 'play' : 'last');
@@ -175,12 +184,13 @@ export class Plates {
     if (mode !== this.mode || full) {
       const was = this.mode; this.mode = mode; this.forget(); this.seen.fill(0);
       if (k) {
-        if (k === 'ten') this.from = this.still((q) => this.whole(q, WAVES.ten[0] - 0.01)); else if (k === 'end') this.from = this.still((q) => this.great(q)); else this.from ??= this.still((q) => this.whole(q, 2));
-        this.to = this.still((q) => (k === 'ten' ? this.great(q) : this.whole(q, k === 'open' ? WAVES.open[0] + WAVES.open[1] + TURN : WAVES.end[0] + WAVES.end[1] + TURN)));
+        if (k !== 'open') this.from = this.ahead(k, 0); else this.from ??= this.still((q) => this.whole(q, 2));
+        this.to = this.ahead(k, 1);
         if (full || !was) { c.clearRect(0, 0, W, H); c.drawImage(this.from, 0, 0); }
       } else if (mode === 'great') { this.great(c); return true; } else if (mode === 'before') { if (this.from) { c.clearRect(0, 0, W, H); c.drawImage(this.from, 0, 0); } return true; } else { this.whole(c, t); for (let i = 0; i < 240; i++) this.last[i] = plate(i, t); return true; }
     }
     if (k) return this.sweep(c, k, WAVES[k][1], t - WAVES[k][0]) || full;
+    if (mode !== 'last') this.prepare(t);
     if (mode === 'great' || mode === 'before') return false;
     // The row, if anybody in it has moved by as much as one can see.
     const l = cast(t), wet = rain(t); let sig = '';
@@ -206,5 +216,5 @@ export class Plates {
   close(now: CanvasImageSource, plain: (c: Pen) => void) { this.from = canvas(W, H); this.from.getContext('2d')!.drawImage(now, 0, 0); this.to = this.still(plain); this.seen.fill(0); this.mode = 'close'; }
   closing(c: Pen, s: number, long: number): boolean { return this.sweep(c, 'close', long, s); }
   /** Give the memory back. */
-  rest() { this.from = this.to = null; this.pics.length = 0; this.art.clear(); this.strip = null; this.forget(); this.mode = ''; }
+  rest() { this.stills.clear(); this.from = this.to = null; this.pics.length = 0; this.art.clear(); this.strip = null; this.forget(); this.mode = ''; }
 }
