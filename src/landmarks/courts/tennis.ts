@@ -197,8 +197,8 @@ export class Tennis {
     return q === 'clay' ? { ...K, up: 0.74, on: 0.62 } : q === 'fast' ? { ...K, on: 0.8 } : K;
   }
   /** Fence, edge and wind as the near player sees them. */
-  private around(f: Frame, p: Place): Around {
-    const c = f.court, o: Around = {}, turn = (q: number[]): [number, number, number, number] => (f.end > 0 ? [-c.l - q[1], c.l + q[0], -c.w - q[3], c.w + q[2]] : [-c.l - q[0], c.l + q[1], -c.w - q[2], c.w + q[3]]);
+  private around(f: Frame, own: Place): Around {
+    const p = own.at ? { ...own, ...own.at(f.court) } : own, c = f.court, o: Around = {}, turn = (q: number[]): [number, number, number, number] => (f.end > 0 ? [-c.l - q[1], c.l + q[0], -c.w - q[3], c.w + q[2]] : [-c.l - q[0], c.l + q[1], -c.w - q[2], c.w + q[3]]);
     if (p.fence) o.fence = [...turn(p.fence), p.fence[4]];
     if (p.edge) o.edge = turn(p.edge);
     if (p.windy) { // the ball is moved by up to 80 cm on its way
@@ -247,8 +247,11 @@ export class Tennis {
     [r.far.x, r.far.z] = f.local(m.x, m.z);
     // Whoever plays with him jogs over from the side when he was farther off, and around the post when he is on this side of the net.
     if (hypot(r.far.x - 6, r.far.z) > 16) { r.far.x = 5; r.far.z = sign(r.far.z || 1) * 9.5; }
-    r.rush = 1.25; r.round = postAt(court) + 0.55; r.around = this.around(f, y.place); r.grip = y.place.floor === 'clay' ? 7 : 13;
+    r.rush = 1.25; r.around = this.around(f, y.place); r.grip = y.place.floor === 'clay' ? 7 : 13;
     r.wide = court.w + min(2.2, max(0.4, min(court.m[2], court.m[3]) - 0.35)); r.back = min(K.id === 'pickle' ? 2.1 : 4.2, max(1, court.m[end > 0 ? 1 : 0] - 0.5));
+    // Benches and baskets stay where they are, and so does the net of the next court.
+    for (let u = -K.L - r.back; u < -1.8; u += 0.45) for (const q of [1, -1]) for (let v = court.w - 0.4; v < r.wide; v += 0.2) if (!this.clear(f, u, v * q)) r.wide = max(court.w - 0.4, v - 0.3);
+    const post = postAt(court), way = sign(r.far.z || 1); r.round = post + ([0.55, 0.42, 0.7, 0.32, 0.85, 1.1].find((d) => [-0.8, -0.3, 0.3, 0.8].every((u) => this.clear(f, u, way * (post + d)))) ?? 0.4);
     if (mode === 'points') r.begin(this.rounds++ % 2 ? -1 : 1);
     this.level(y, r);
     const me = this.me; me.reset(); me.feel(''); m.body.feel(''); me.long = m.body.long; me.clay = m.body.clay = y.place.floor === 'clay';
@@ -268,6 +271,8 @@ export class Tennis {
     g.act = this.act;
     this.figures(0);
   }
+  /** Is there room for somebody at this point of the court? */
+  private clear(f: Frame, u: number, v: number) { const [x, z] = f.world(u, v), y = f.y(u, v), q = this.g.world.collision.resolve(x, z, y, y + 1.7, 0.25, 0.5); return !q.hx && !q.hz; }
   /** Whoever comes next is as good as the row behind the player asks for. */
   private level(y: Yard, r: Rally) { if (r.mode !== 'points') return; const h = this.regular(y); r.skill = skill(min(1.5, this.strength(y)), r.K, h?.lob ?? 0.06, h?.drop ?? 0.04); }
 
