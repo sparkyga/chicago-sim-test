@@ -124,11 +124,13 @@ module.exports = [
   // Under the tracks, where the next neighborhood begins.
   { ...mine, id: '305-hood', date: '2026-06-20T08:55:00-05:00', save: { xp: 1265, camera: third, places: been, pin: GOAL }, weather: morning, settings: { fov: 66 },
         async setup() {
-      const T = sim.game.trains, l = T.lines[2]; await R.go(-278.5, -3019.1, 1.4); await this.luck(45); sim.game.waypoint = this.goal; await this.run(1); this.tidy();
+      const T = sim.game.trains, l = T.lines[2]; await R.go(-283, -3019.1, 1.4); await this.luck(45); sim.game.waypoint = this.goal; await this.run(1); this.tidy();
       const s = l.nearest(-299, -3030).s; let a = 0; while (l.pos(a) < s - 25 && a < 4000) a += 0.05; T.fleet.clock = l.phase + 200 * T.HEADWAY + a; T.fleet.update(0); this.hood = sim.game.explore.areaAt(sim.player.x, sim.player.z);
       await this.run(0.6, () => { sim.input.stick = [0, 0.44]; this.aim(1.36, 0.14); });
     },
-    frame(t) { this.at(t, 0, () => this.fresh(this.hood)); sim.input.stick = [0, 0.44]; const [y, p] = R.at([[0, 1.36, 0.14], [1.9, 1.56, 0.08]], t); this.aim(y, p); } },
+    frame(t) { this.first(t); this.at(t, 0, () => this.fresh(this.hood)); sim.input.stick = [0, 0.44]; this.aim(1.56, 0); },
+    // From the curb, past the tree that stands on the sidewalk.
+    camera(t) { const y = sim.world.surface(-279, -3022).y, [x, h, z, a, k, b] = this.way([[0, -277.2, 1.5, -3024.0, -292, 3.5, -3021.4], [1.9, -279.8, 1.6, -3023.5, -294, 4.1, -3021.2]], t); R.look([x, y + h, z], [a, y + k, b], 56); } },
 
   // The map once more: Teleport.
   { ...mine, id: '306-skip', date: '2026-06-20T09:00:00-05:00', save: { xp: 1290, camera: third, places: been, pin: GOAL }, weather: morning, 
