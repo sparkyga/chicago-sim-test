@@ -25,6 +25,7 @@ export class Eye {
   constructor(private base: number) { this.yaw = base; }
   /** Begin the next picture without a glide. */
   cut() { this.fresh = true; }
+
   begin(base: number) { this.base = this.yaw = base; this.t = 0; this.off = this.tip = 0; this.cut(); }
 
   /** Turned by hand: it goes along, and comes back when nobody turns it any more. */

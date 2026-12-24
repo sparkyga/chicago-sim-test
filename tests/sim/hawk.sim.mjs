@@ -8,6 +8,7 @@ import { follow } from '../../src/landmarks/baseball/catch';
 import { STEP, step } from '../../src/landmarks/baseball/flight';
 import { following, through } from '../../src/landmarks/hawk/ahead';
 import { PLACES, within } from '../../src/landmarks/hawk/places';
+import { neighbours } from '../../src/landmarks/hawk/props';
 import { BALLS, HEAVE, MEDALS, MOST, Round } from '../../src/landmarks/hawk/round';
 import { CLOSED, shutIn } from '../../src/landmarks/street/closed';
 import { BOARD, fromHome } from '../../src/landmarks/wrigley/plan';
@@ -45,6 +46,7 @@ function play(p, k, fps = 60, r = rnd) {
 
 for (const p of PLACES) {
   await s.put(p.start[0], p.start[1], 0);
+  const own = neighbours(W, p); if (own) W.collision.add(own.solids); // as when a round begins
   // Real launches, one after the other, until there are 200.
   const balls = []; let asks = 0, wait = 0;
   for (let n = 0; balls.length < 200 && n < 30; n++) { const R = new Round(W, p, [9 * (rnd() - 0.5), 9 * (rnd() - 0.5)], rnd); for (let i = 1, a = R.block.asked; !R.prepare(); i++) { asks = max(asks, R.block.asked - a); a = R.block.asked; if (!R.next.length) wait = max(wait, i); } for (const h of R.next) if (!h.dud) balls.push([h, R]); }
@@ -66,7 +68,22 @@ for (const p of PLACES) {
 
   // Running about without any plan, everywhere, for five minutes: one always gets on.
   { const R = new Round(W, p, [0, 0], rnd), m = R.me; let a = 0, n = 0, still = 0, worst = 0, vaults = 0, was = 'run', x = m.x, z = m.z; for (let i = 0; i < 18000; i++) { if (n-- <= 0) { a = rnd() * 6.2832; n = 20 + rnd() * 90; } m.step(1 / 60, cos(a), Math.sin(a)); if (m.doing === 'vault' && was !== 'vault') vaults++; was = m.doing; if (hypot(m.x - x, m.z - z) > 0.8) { x = m.x; z = m.z; still = 0; } else worst = max(worst, still += 1 / 60); }
-    t.ok(worst < 9 && (p !== PLACES[0] /* nobody parks along the ballpark on Sheffield Avenue */ || (vaults > 2 && R.block.cars.length > 7 && R.block.cars.every((c) => c.cabin && c.top > c.hood + 0.4))) && !W.collision.blocked(m.x, m.z, m.y + 0.8, m.y + 1.6), `five minutes of running about: never longer than ${f1(worst)} s in one place, ${vaults} jumps over ${R.block.cars.length} cars`); }
+    t.ok(worst < 9 && (p.park ? !R.block.cars.some((c) => p.field.some((b) => within(b, c.x, c.z))) : vaults > 2 && R.block.cars.length > 7 && R.block.cars.every((c) => c.cabin && c.top > c.hood + 0.4)) && !W.collision.blocked(m.x, m.z, m.y + 0.8, m.y + 1.6), `five minutes of running about: never longer than ${f1(worst)} s in one place, ${vaults} jumps over ${R.block.cars.length} cars`); }
+  if (own) W.collision.remove(own.solids);
+}
+
+// Hedges grow anew with every map (once two of them on Sheffield Avenue left half a metre between them, too little for anybody). Whoever runs into the end of any hedge within reach, or along it,
+// gets on, or at least back out again.
+{
+  const out = [];
+  for (const p of PLACES.slice(0, 2)) {
+    await s.put(p.start[0], p.start[1], 0); const R = new Round(W, p, [0, 0], rnd), m = R.me, near = (x, z) => p.field.some(([a, b, c, d]) => within([a - 1, b + 1, c - 1, d + 1], x, z));
+    for (const f of R.block.hedges) for (const [ax, az, bx, bz] of [[f.ax, f.az, f.bx, f.bz], [f.bx, f.bz, f.ax, f.az]]) for (const o of [-0.45, 0, 0.45]) {
+      const l = hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, x = ax - ux * 1.6 - uz * o, z = az - uz * 1.6 + ux * o; if (!near(ax, az) || !p.field.some((q) => within(q, x, z)) || W.collision.blocked(x, z, W.surface(x, z).y + 0.3, W.surface(x, z).y + 1.6)) continue;
+      m.stand(); m.x = x; m.z = z; m.y = W.surface(x, z).y; for (let i = 0; i < 150; i++) m.step(1 / 60, ux, uz); const on = hypot(m.x - x, m.z - z), u = m.x, v = m.z; for (let i = 0; i < 150; i++) m.step(1 / 60, -ux, -uz); out.push(max(on, hypot(m.x - u, m.z - v)));
+    }
+  }
+  t.ok(out.length > 3 && min(...out) > 4, `nobody is wedged at the end of a hedge: ${out.length} runs, ${f1(min(...out))} m at least after 2.5 s`);
 }
 
 // Two hedges that leave half a metre between them, too little for anybody, as there once were on Sheffield Avenue. Whoever runs into that from either end comes out again on the side where it goes on.
@@ -131,8 +148,8 @@ for (const p of PLACES) {
 {
   const H = g.hawk, K = ['KeyW', 'KeyS', 'KeyA', 'KeyD'], old = Math.random, cam = g.stage.camera, lens = g.stage.lens, was = cam.aspect, v = cam.position.clone(), see = (x, y, z) => { cam.updateMatrixWorld(); v.set(x, y, z).project(cam); return v.z < 1 && abs(v.x) < 1 && abs(v.y) < 1; };
   g.stage.lens = () => { cam.fov = s.settings.fov + g.stage.zoom; cam.updateProjectionMatrix(); };
-  // On an upright screen a single round says little: the share of the ring goes from 83 to 97 in a hundred, and is about 90 over ten rounds. So three of them there.
-  for (const [screen, aspect, p, ringed, seeds] of [['wide', 1.78, PLACES[0], 0.97, [77]], ['upright', 0.46, PLACES[1], 0.85, [78, 79, 80]]]) {
+  // A single round says little: on an upright screen the share of the ring goes from 83 to 97 in a hundred, and is about 90 over ten rounds; on a wide one a single ball that comes down far beside the figure costs 7. So several of them.
+  for (const [screen, aspect, p, ringed, seeds] of [['wide', 1.78, PLACES[0], 0.97, [77, 81, 82]], ['upright', 0.46, PLACES[1], 0.85, [78, 79, 80, 81, 82]]]) {
     let turn = 0, jump = 0, held = 0, pole = 0; const n = { ring: [0, 0], me: [0, 0], ball: [0, 0] }, add = (k, on) => { n[k][0]++; if (on) n[k][1]++; }, part = (k) => n[k][1] / n[k][0];
     for (const seed of seeds) {
     cam.aspect = aspect; Math.random = dice(seed); await s.put(p.chair[0] - 1.3, p.chair[1] - 0.6, 0); s.run(0.2); s.tap('KeyE'); let time = 0, yaw = null, from = null;

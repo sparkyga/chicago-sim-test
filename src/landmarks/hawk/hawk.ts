@@ -19,6 +19,7 @@ import { STUFF, tamed } from '../baseball/flight';
 import { play } from '../baseball/moves';
 import { Radio } from '../baseball/radio';
 import { CLOSED } from '../street/closed';
+import type { Solids } from '../../world/collision';
 import type { Car } from './block';
 import { body, KEYS, stride } from './bodies';
 import { chart } from './chart';
@@ -26,7 +27,7 @@ import './hawk.css';
 import { Eye } from './eye';
 import { wrap, type Doing } from './legs';
 import { PLACES, type Place, type Tip } from './places';
-import { bars, corner, heap } from './props';
+import { bars, corner, heap, neighbours } from './props';
 import { BALLS, HEAVE, IDLE, MEDALS, MOST, PACE, Round, type Said } from './round';
 
 /** Ballhawk: home runs come over the wall, and somebody has to be there. The rules are in round.ts, the camera in eye.ts; here is what one sees and hears, and the buttons. */
@@ -55,7 +56,7 @@ const PLAIN = ['Next one up.', 'Here comes another one.', 'Somebody is on deck. 
 /** Words for how one got it. */
 const SAY = { fly: 'On the fly', hop: 'After one hop', pick: 'Picked up' } as const, HOW: Partial<Record<Doing, string>> = { dive: 'Flat out', leap: 'Off the ground', stretch: 'At full stretch', fish: 'From under a car' };
 
-interface Corner { place: Place; people: People; mates: Person[]; rail: Person[]; bars: THREE.Mesh; glove: THREE.Object3D; root: THREE.Object3D; heap: THREE.Mesh | null }
+interface Corner { place: Place; people: People; mates: Person[]; rail: Person[]; bars: THREE.Mesh; glove: THREE.Object3D; root: THREE.Object3D; heap: THREE.Mesh | null; cars: Solids | null }
 export class Hawk {
   private act: Act; on = false; private R: Round | null = null; private place: Place = PLACES[0];
   /** The corners that are built just now, by place. */
@@ -84,15 +85,16 @@ export class Hawk {
 
   // -------------------------------------------------------------- the corner --
   build(p: Place): Built {
-    const { g } = this, w = g.world, B = corner(w, p), people = new People(p.rail.length + p.mates.length + 2, 190, 62), sheet = bars(w, p), mitt = mitten(), [x, z, yaw] = p.chair;
+    const { g } = this, w = g.world, B = corner(w, p), people = new People(p.rail.length + p.mates.length + 2, 190, 62), sheet = bars(w, p), own = neighbours(w, p), mitt = mitten(), [x, z, yaw] = p.chair;
     mitt.visible = !p.park; mitt.position.set(0.02, 0.50, 0.02); mitt.rotation.set(1.35, 0.5, 0.2);
     // The regulars stand about by the chair until something happens. One has a grey beard's worth of patience, both have a cap.
     const cold = this.cold, wear = (i: number): Folk => ({ skin: [0xe3ad88, 0x9a6038][i], hair: [0xa9a7a3, 0x2c1f18][i], top: [0x5a6b86, 0x8a6f58][i], low: [0x55606a, 0x6b5b4b][i], accent: [0x33486b, 0x4a5a44][i], wear: WEAR.cap | (cold ? WEAR.coat : i ? WEAR.vest : 0) });
     const mates = p.mates.map((_, i) => { const a = yaw + (i ? -0.9 : 0.95), X = x - sin(a) * 1.5, Z = z - cos(a) * 1.5; return people.add({ x: X, z: Z, y: w.surface(X, Z).y, yaw: atan2(X - x + (i ? 0.6 : -0.6), Z - z), mode: 'stand', scale: [0.97, 1.03][i], phase: 0.17 + i * 0.4, folk: wear(i), holds: p.park ? undefined : [null, mitten()] }); });
     g.stage.scene.add(people.root); people.root.name = 'hawk people';
     const root = B.group(mitt); root.children[1].castShadow = false; // the webbing of the chair
+    if (own) { own.mesh.position.copy(sheet.position).negate(); sheet.add(own.mesh); } // they come and go with the sawhorses
     sheet.position.sub(root.position); sheet.position.applyAxisAngle(new THREE.Vector3(0, 1, 0), -root.rotation.y); sheet.rotation.y = -root.rotation.y; root.add(sheet);
-    this.all.set(p, { place: p, people, mates, rail: [], bars: sheet, glove: mitt, root, heap: null });
+    this.all.set(p, { place: p, people, mates, rail: [], bars: sheet, glove: mitt, root, heap: null, cars: own?.solids ?? null });
     return { root, solids: B.solids, floors: B.floors, dispose: () => { if (this.on && this.place === p) this.leave(); people.dispose(); people.root.removeFromParent(); for (const m of mates) m.holds?.[1]?.removeFromParent(); this.all.delete(p); } };
   }
   private get cold() { return U.uSnow.value > 0.05 || U.uLeaf.value < 0.25; }
@@ -122,6 +124,7 @@ export class Hawk {
     this.white.visible = false; this.white = this.balls[p.park ? 'big' : 'hard']; this.r = STUFF[p.park ? 'big' : 'hard'].r; this.stick.visible = !!p.park;
     this.group.visible = true; if (!p.park) g.avatar.hand(1).add(this.mitt); this.live!.glove.visible = false; this.team(true);
     this.eye.begin(p.start[2]); P.autoRun = false;
+    if (this.live?.cars) g.world.collision.add(this.live.cars);
     this.deal();
     if (how < 3) {
       g.store.data.counts['how:hawk'] = how + 1; g.store.touch();
@@ -155,6 +158,7 @@ export class Hawk {
     const { g, live } = this, P = g.player, m = this.R!.me, st = g.stage;
     this.on = false; CLOSED.box = null; g.claims.give(this.place.claim ?? this.place.id, 'hawk'); card(g).close(); document.body.classList.remove('hawking');
     this.mitt.removeFromParent(); this.team(false); this.group.visible = false; this.trail.clear(); this.signs.clear(); this.hoop.clear(); this.words.clear();
+    if (live?.cars) g.world.collision.remove(live.cars);
     if (live) { live.bars.visible = false; live.glove.visible = !live.place.park; this.pile(0); for (const q of live.rail) live.people.remove(q); live.rail = []; const [x, z, yaw] = live.place.chair; live.mates.forEach((q, i) => { const a = yaw + (i ? -0.9 : 0.95); q.x = x - sin(a) * 1.5; q.z = z - cos(a) * 1.5; q.y = g.world.surface(q.x, q.z).y; q.mode = 'stand'; q.speed = 0; q.pose = null; q.yaw = atan2(q.x - x, q.z - z); q.look = null; }); }
     g.avatar.part('head').visible = true; g.avatar.change(0.2);
     st.zoom = 0; st.lens(); g.rig.cut(); g.store.data.camera.foot = this.foot;

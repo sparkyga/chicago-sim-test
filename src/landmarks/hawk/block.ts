@@ -1,9 +1,9 @@
 import { CABINS } from '../../render/bodies';
-import { CARS } from '../../world/palette';
 import { U } from '../../render/materials';
 import { C } from '../../world/classes';
 import type { Post, Prism, Seg } from '../../world/collision';
 import { topAt, inPrism } from '../../world/collision';
+import { CARS } from '../../world/palette';
 import type { World } from '../../world/world';
 import { GRASS, SNOW, STREET, deflect, radius, type Ball, type Ground, type Surroundings } from '../baseball/flight';
 import { Park } from '../wrigley/game/park';
@@ -38,7 +38,7 @@ function asCar(p: Prism): Car | null {
   const b = CABINS.findIndex((c, i) => same(l, CARS[i][0] / 2) && same(w, c.half) && (same(h, c.belt) || same(h, c.roof)));
   if (b < 0) return null;
   const { x: [back, , , front], belt, roof } = CABINS[b], low: number[] = [];
-  if (l - front > 0.6) low.push((front + l) / 2); if (back + l > 0.6) low.push((back - l) / 2);
+  if (b < 5) { if (l - front > 0.6) low.push((front + l) / 2); if (back + l > 0.6) low.push((back - l) / 2); } // nobody goes over a delivery van
   return { x: (r[0] + r[4]) / 2, z: (r[1] + r[5]) / 2, hx: (r[0] - r[6]) / 2 / l, hz: (r[1] - r[7]) / 2 / l, l, w, y, top: y + roof, hood: y + belt, low, solid: p, cabin: null };
 }
 

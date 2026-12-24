@@ -34,6 +34,8 @@ export interface Place {
   /** A field in a park instead of a ballpark with a street behind it: the big soft ball, bare hands, somebody at bat whom one can see, and a runner on third instead of the visitors.
    *  `turn` is the compass heading from home over second base, in degrees. */
   park?: { turn: number };
+  /** Cars of the neighbours, at the curbs for as long as the street is closed: x, z, and the body (render/bodies.ts). With traffic there is no room for them. */
+  parked?: readonly (readonly [x: number, z: number, body: number])[];
   /** Trees that would hide the whole sky from where one waits. */
   felled?: readonly (readonly [x: number, z: number])[];
   /** Stop signs that are taken down: they are drawn only, so no camera can know that it looks at the back of one. */
@@ -68,6 +70,7 @@ export const SHEFFIELD: Place = {
   mates: [[-350.8, -3158.5], [-358.2, -3129]],
   parts: [['deep', 'x', -352, 1], ['north', 'z', -3156, -1], ['south', 'z', -3128, 1], ['short', 'x', -361, -1]],
   felled: [[-353.5, -3149.5]],
+  parked: [[-358.6, -3189.8, 0], [-357.7, -3150.5, 1], [-357.2, -3138.9, 0], [-356.2, -3107.4, 1], [-356.2, -3101.2, 0], [-364.3, -3191.2, 1], [-363.8, -3165.5, 0], [-363.1, -3147.2, 1], [-362.8, -3114, 2], [-362.4, -3094.7, 0]],
 };
 /** Center field of the first diamond in Lincoln Park, where nobody has ever worn a glove. The field itself is in ../fields/. */
 export const LINCOLN: Place = {
