@@ -32,7 +32,7 @@ export const M = {
   FOLIAGE: 34, SHINGLE: 35, ROCK: 36, MOWN: 37,
   /** Rock-faced stone blocks in courses. */ HEWN: 38,
   /** Sheet metal with rows of square holes. */ PUNCHED: 39,
-  /** Milky sheet over somebody's head: the day shines through. */ MILKY: 40,
+  /** Milky sheet over somebody's head: the day shines through. */ MILKY: 50,
   /** Square wire mesh, see-through like CHAINLINK. */ MESH: 41,
   /** Boards along z where BOARDS run along x. */ PLANKS: 42,
   /** Panel of welded wire you can see through. Use solid(S, true). */ WIRE: 46,
