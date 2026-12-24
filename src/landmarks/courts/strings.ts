@@ -39,7 +39,7 @@ export const strings = {
   /** Soles on a hard court when somebody stops short. */
   squeak(n: number) { const f = 1500 + r() * 700; audio.tone(f, 0.035 * n, 0.07, 'sawtooth', 0, 0.012, f * 1.22); audio.hiss(2600, 3, 0.04 * n, 0.07, 0, 0.01); },
   /** Feet that slide on clay. */
-  slide(n: number, long: number) { audio.hiss(900, 0.5, 0.2 * n, max(0.12, min(0.5, long)), 0, 0.04, 'bandpass', 480); },
+  slide(n: number, long: number) { audio.hiss(900, 0.5, 0.11 * n, max(0.12, min(0.5, long)), 0, 0.04, 'bandpass', 480); },
   step(n: number, on: 'hard' | 'clay' | 'snow' | 'hollow') { if (on === 'snow') audio.play('step-soft', n); else if (on === 'clay') audio.hiss(420 + r() * 160, 0.6, 0.3 * n, 0.07, 0, 0.008); else audio.play('step', n * 0.7); },
   /** Two or three people on the bench. */
   clap(n: number, times = 2) { for (let i = 0; i < times; i++) for (const o of [0, 0.045 + r() * 0.03]) audio.hiss(1400 + r() * 600, 1.1, 0.16 * n, 0.045, i * 0.27 + o, 0.001); },
@@ -47,5 +47,5 @@ export const strings = {
   tap(n: number) { audio.tone(420, 0.08 * n, 0.05, 'triangle', 0, 0.001, 300); audio.hiss(1100, 1, 0.08 * n, 0.03, 0, 0.001); },
   toss(n: number) { audio.hiss(900, 0.6, 0.03 * n, 0.12, 0, 0.03); },
   /** A point, softly: up when it is mine, down when it is not. */
-  point(mine: boolean) { const f = mine ? [523, 659] : [392, 330]; f.forEach((v, i) => audio.tone(v, 0.045, 0.28, 'triangle', i * 0.09, 0.006)); },
+  point(mine: boolean) { const f = mine ? [523, 659] : [392, 330]; f.forEach((v, i) => audio.tone(v, 0.032, 0.28, 'triangle', i * 0.09, 0.006)); },
 };
