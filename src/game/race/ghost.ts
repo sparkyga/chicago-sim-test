@@ -3,7 +3,7 @@ import { U } from '../../render/materials';
 import { Avatar } from '../avatar';
 import type { Look } from '../../core/save';
 import { MID } from '../flight';
-import { RIDERS } from '../riders';
+import { seated } from '../ride/seated';
 import { byId, type Vehicle } from '../vehicles';
 
 /** Where a racer is, and how it is turned. */
@@ -142,10 +142,10 @@ export class Shade {
   constructor(ride: string | null, look: Look, color: number) {
     const all = { p: [] as number[], i: [] as number[] };
     if (ride) {
-      const d = byId(ride), m = d.make();
+      const d = byId(ride), m = d.make(), pose = seated(m, { v: d.top * 0.8 });
       bake(m.root, all);
       m.root.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
-      if (d.seat || d.kind === 'pack') this.rider(look, d.seat && (RIDERS[ride]?.({ steer: 0, speed: d.top, roll: 0, pitch: 0, grounded: true, vy: 0, throttle: 0.7, crank: 0, legs: 0, t: 0 }) ?? d.seat), all);
+      if (d.seat || d.kind === 'pack') this.rider(look, d.seat && ((pose ?? d.seat)), all);
     } else this.rider(look, null, all);
     const g = (this.geo = new THREE.BufferGeometry());
     g.setAttribute('position', new THREE.Float32BufferAttribute(all.p, 3)); g.setIndex(all.i); g.computeVertexNormals();

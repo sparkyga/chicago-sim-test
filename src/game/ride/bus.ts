@@ -15,7 +15,7 @@ const { sin, cos, abs, min, PI } = Math;
 const LAMP = 1, GLOSS = 10, TAIL = 11, GLOW = 12;
 const WHITE = 0xf2f3f1, BLUE = 0x1f62a8, RED = 0xc8102e, DARK = 0x2c3135, BLACK = 0x17191b, STEEL = 0xb9bec2, TYRE = 0x1c1c1e, SEAT = 0x2f5f9e, GREY = 0xc9ccca, FLOOR = 0x5a5f63, YELLOW = 0xf3c10f, AMBER = 0xff9a1f;
 const L = 6, HW = 1.27, LOW = 0.44, HIGH = 0.78, WINDOW = [1.22, 2.36] as const;
-const WHEEL_AT: Rim = { x: 5.44, y: 1.66, z: -0.62, r: 0.235, rake: 0.95 }, HIP = { x: 4.99, y: 1.32, z: -0.62 };
+const WHEEL_AT: Rim = { x: 5.44, y: 1.66, z: -0.62, r: 0.235, rake: 0.95 }, HIP = { x: 5.04, y: 1.32, z: -0.62 };
 /** Doors on the right side: where they begin. Each has two leaves. */
 const DOORS = [4.02, -0.78], WIDE = 1.3;
 const z = (y: number) => HW - 0.05 * soft(0.9, 2.9, y) - 0.02 * soft(0.7, 0.3, y);

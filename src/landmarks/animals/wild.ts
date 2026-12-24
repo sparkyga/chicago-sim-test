@@ -19,6 +19,8 @@ abstract class Loner extends Band {
   protected shown = 1; protected hide = 0;
   /** Gets under things that others have to go round. */
   protected creeps = false;
+  /** Where it sets its feet. Null: it crosses roads as well. */
+  protected on: Set<number> | null = GROUND;
   /** Seconds without getting on. */
   private jam = 0;
 
@@ -42,8 +44,10 @@ abstract class Loner extends Band {
     if (this.creeps || this.step(s.land, x, z) || !s.land.free(c.x, c.z, 0.04)) { c.put(x, c.y, z); this.jam = 0; } else { c.pace *= 0.4; if ((this.jam += dt) > 0.7) this.giveUp(); }
     return false;
   }
-  /** Can it set its feet there? Not into a wall and not over a ledge. */
-  private step(land: Land, x: number, z: number) { return land.free(x, z, 0.04) && Math.abs(land.ground(x, z, this.floor) - this.c.lie.y) < 0.25; }
+  /** Can it set its feet there? Not into a wall, not over a ledge, and not off the curb onto the road. */
+  private step(land: Land, x: number, z: number) { return land.free(x, z, 0.04, this.only(land)) && Math.abs(land.ground(x, z, this.floor) - this.c.lie.y) < 0.25; }
+  /** What it keeps to from here. Whoever is off it already may go anywhere, to get back. */
+  protected only(land: Land) { return this.on?.has(land.cls(this.c.x, this.c.z)) ? this.on : null; }
   /** No way through after all. */
   protected giveUp() { this.jam = 0; this.goal = null; }
   /** Come to a halt within a step or two. */
@@ -105,7 +109,7 @@ export class Squirrel extends Loner {
   private bolting = false;
   protected override giveUp() { super.giveUp(); this.bolting = false; }
 
-  /** The best tree to run to: big enough, not towards (x, z), nothing in the way, and with room and level ground all round the trunk. */
+  /** The best tree to run to: big enough, not towards (x, z), nothing in the way, no road to cross, and with room and level ground all round the trunk. */
   private nearest(land: Land, r: number, x?: number, z?: number) {
     const { c } = this, K = land.g.world.collision, l: [number, Tree][] = [];
     for (const t of land.trees(c.x, c.z, r)) {
@@ -113,12 +117,12 @@ export class Squirrel extends Loner {
       const d = Math.hypot(t.x - c.x, t.z - c.z), toward = x === undefined ? 0 : ((t.x - c.x) * (x - c.x) + (t.z - c.z) * (z! - c.z)) / (d * Math.hypot(x - c.x, z! - c.z) || 1);
       l.push([d * (1 + Math.max(0, toward) * 2.5), t]);
     }
-    return l.sort((a, b) => a[0] - b[0]).find(([, t]) => { const e = girth(t, t.y) + 0.35; for (let i = 0; i < 6; i++) { const px = t.x + Math.cos(i * 1.047) * e, pz = t.z + Math.sin(i * 1.047) * e; if (K.blocked(px, pz, t.y + 0.3, t.y + 3) || Math.abs(land.ground(px, pz) - t.y) > 0.25) return false; } const l = Math.hypot(c.x - t.x, c.z - t.z), k = (e - 0.1) / l; return l < 1 || land.clear(c.x, c.z, t.x + (c.x - t.x) * k, t.z + (c.z - t.z) * k, 0.06); })?.[1] ?? null;
+    return l.sort((a, b) => a[0] - b[0]).find(([, t]) => { const e = girth(t, t.y) + 0.35; for (let i = 0; i < 6; i++) { const px = t.x + Math.cos(i * 1.047) * e, pz = t.z + Math.sin(i * 1.047) * e; if (!GROUND.has(land.cls(px, pz)) || K.blocked(px, pz, t.y + 0.3, t.y + 3) || Math.abs(land.ground(px, pz) - t.y) > 0.25) return false; } const l = Math.hypot(c.x - t.x, c.z - t.z), k = (e - 0.1) / l; return l < 1 || land.clear(c.x, c.z, t.x + (c.x - t.x) * k, t.z + (c.z - t.z) * k, 0.06, this.only(land)); })?.[1] ?? null;
   }
   /** Foot of the trunk, on the side it comes from, and a little round the corner from the player if there is a way. */
   private foot(s: Scene, t: Tree): Spot {
     const { c } = this, a = Math.atan2(c.z - t.z, c.x - t.x), r = girth(t, t.y) + 0.16, at = (q: number): Spot => ({ x: t.x + Math.cos(q) * r, y: t.y, z: t.z + Math.sin(q) * r }), hidden = at(a + clamp(turnBy(a, Math.atan2(t.z - s.z, t.x - s.x)), -0.9, 0.9));
-    return s.land.clear(c.x, c.z, hidden.x, hidden.z, 0.06) ? hidden : at(a);
+    return s.land.clear(c.x, c.z, hidden.x, hidden.z, 0.06, this.only(s.land)) ? hidden : at(a);
   }
   private flee(s: Scene) {
     const { c } = this;
@@ -167,7 +171,7 @@ export class Squirrel extends Loner {
     c.p[PITCH] = -Math.PI / 2; c.p[ROLL] = turnBy(0, c.p[ROLL] - Math.PI);
     this.state = 'ground'; c.steep = false; this.floor = c.y;
     const x = c.x + ox * 0.9, z = c.z + oz * 0.9;
-    this.goal = s.land.clear(c.x, c.z, x, z, 0.1) ? { x, y: 0, z } : null; this.left = 0.6 + Math.random();
+    this.goal = s.land.clear(c.x, c.z, x, z, 0.1, GROUND) ? { x, y: 0, z } : null; this.left = 0.6 + Math.random();
   }
   startle(s: Scene, x: number, z: number) { if (this.state === 'ground' && Math.hypot(x - this.x, z - this.z) < 12 && !this.bolting) this.flee(s); }
 }
@@ -254,6 +258,7 @@ export class Rat extends Loner {
 
 /** A coyote on its rounds. It crosses somewhere ahead, stops for a long look, and trots off. */
 export class Coyote extends Loner {
+  protected override on = null;
   private state: 'trot' | 'look' | 'off' = 'trot';
   private yaw = 0; private eyed = 0; private stuck = 0; private side: number;
   constructor(at: Spot, to: { x: number; z: number }, rnd: () => number) { super('coyote', at, 0, 0.95 + 0.1 * rnd()); this.side = rnd() < 0.5 ? 1 : -1; this.yaw = heading(to.x - at.x, to.z - at.z); this.c.p[3] = this.yaw; }

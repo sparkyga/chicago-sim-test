@@ -2,7 +2,7 @@ import type { Game } from '../game/game';
 import type { Local } from '../game/locals';
 import { WEAR, type Folk } from '../render/people';
 import { favors, type Favor } from './neighbors/favors';
-import { accordion, biscuit, bookcart, chesstable, glasses } from './neighbors/things';
+import { accordion, biscuit, bookcart, chesstable } from './neighbors/things';
 import { cold, month } from './street/cold';
 
 const WEST = Math.PI / 2;
@@ -22,7 +22,7 @@ const TIN: Favor = {
 export function neighbors(g: Game) {
   const F = favors(g, LILY, TIN);
   const lorna: Local = {
-    id: 'lorna', name: 'Lorna', job: 'birder', x: 853.7, z: -3214.2, yaw: WEST, mode: 'stand', scale: 0.97, hours: [5, 21],
+    id: 'lorna', name: 'Lorna', job: 'birder', x: 853.7, z: -3214.2, yaw: WEST, does: 'birds', scale: 0.97, hours: [5, 21],
     folk: { skin: 0xe3ad88, hair: 0xa9a7a3, top: 0x6f7a5c, low: 0x5b564a, accent: 0x8a7f63, wear: WEAR.cap | WEAR.vest },
     lines: F.lines(LILY, [
       (q) => `Shh. ${month(q) < 3 || month(q) > 11 ? 'There may be an owl. There may also be a pine cone.' : month(q) > 5 && month(q) < 9 ? 'Green heron, second branch. No, that is a leaf.' : 'Warblers. They came a thousand miles and they are the size of a thumb.'}`,
@@ -34,7 +34,7 @@ export function neighbors(g: Game) {
     then: () => F.offer(LILY),
   };
   const walt: Local = {
-    id: 'walt', name: 'Walt', job: 'chess player', x: 2084.86, z: 959.8, yaw: WEST, mode: 'sit', seat: 0.45, hours: [7, 23],
+    id: 'walt', name: 'Walt', job: 'chess player', x: 2084.86, z: 959.8, yaw: WEST, mode: 'sit', seat: 0.45, does: 'chess', hours: [7, 23],
     folk: { skin: 0x704327, hair: 0xa9a7a3, top: 0x5a6b78, low: 0x3f4247, accent: 0x6d5f4c, wear: WEAR.vest },
     lines: [
       'I play both sides. So far it is even.',
@@ -46,7 +46,7 @@ export function neighbors(g: Game) {
     ],
   };
   const bruno: Local = {
-    id: 'bruno', name: 'Bruno', job: 'busker', x: -2286.6, z: 1138.4, yaw: -WEST, mode: 'carry', scale: 1.02, hours: [9, 1],
+    id: 'bruno', name: 'Bruno', job: 'busker', x: -2286.6, z: 1138.4, yaw: -WEST, scale: 1.02, hours: [9, 1],
     folk: { skin: 0xc78a5f, hair: 0x2c1f18, top: 0x7a4a44, low: 0x2f3338, accent: 0x54493d, wear: WEAR.cap | WEAR.vest },
     lines: [
       'Any requests? I know four songs, so choose carefully.',
@@ -58,7 +58,7 @@ export function neighbors(g: Game) {
     ],
   };
   const paula: Local = {
-    id: 'paula', name: 'Paula', job: 'dog owner', x: 798.7, z: -2809.3, yaw: WEST, scale: 0.98, hours: [6, 22],
+    id: 'paula', name: 'Paula', job: 'dog owner', x: 798.7, z: -2809.3, yaw: WEST, does: 'leash', scale: 0.98, hours: [6, 22],
     folk: { skin: 0xd9a27c, hair: 0x4e3020, top: 0x57798a, low: 0x4a4f57, accent: 0x9a8f7a, wear: WEAR.longHair },
     lines: [
       'This is Biscuit. He is white. You will have to trust me on that.',
@@ -69,7 +69,7 @@ export function neighbors(g: Game) {
     ],
   };
   const nadia: Local = {
-    id: 'nadia', name: 'Nadia', job: 'bookseller', x: -2222.5, z: 1128.45, yaw: -0.73, mode: 'stand', scale: 0.95, hours: [9, 23],
+    id: 'nadia', name: 'Nadia', job: 'bookseller', x: -2222.5, z: 1128.45, yaw: -0.73, does: 'read', scale: 0.95, hours: [9, 23],
     folk: { skin: 0x9a6038, hair: 0x1f1a19, top: 0x7b6a7d, low: 0x33363c, accent: 0x5f6d58, wear: WEAR.apron | WEAR.longHair },
     lines: F.lines(TIN, [
       'Three floors of used books. The good ones are upstairs. So are the others.',
@@ -84,7 +84,6 @@ export function neighbors(g: Game) {
   for (const l of [lorna, walt, bruno, paula, nadia]) Object.defineProperty(l, 'y', { get: () => g.world.surface(l.x, l.z).y });
   g.locals.add(lorna, walt, bruno, paula, nadia);
 
-  glasses(g, lorna);
   chesstable(g, walt);
   accordion(g, bruno);
   biscuit(g, paula);

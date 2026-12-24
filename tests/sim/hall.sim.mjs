@@ -1,6 +1,7 @@
 // The indoor courts on Elston: in from Damen Avenue to every court and out again, a game on each of them from both sides of the net,
 // nothing in the way of the camera, nobody stuck, no snow inside, and what it all costs.
 import { boot, dice, suite, THREE } from './boot.mjs';
+import { Keys } from './rackets.mjs';
 import { BAY, builder, EAST, FENCE, gate, group, HALL, IN, LOBBY, OUT, roof, WEST } from '../../src/landmarks/courts/hall/plan';
 import { BENCHES, FOUNTAIN } from '../../src/landmarks/courts/hall/inside';
 import { BELL, MACHINE, SEAT, SHEET } from '../../src/landmarks/courts/hall/lobby';
@@ -69,8 +70,9 @@ for (const tall of [false, true]) for (const [i, z] of [-BAY, 0, BAY].entries())
   }
   { const h = live().root.children[0].children[0].geometry.drawRange; drawn.add(`${h.start}-${h.start + h.count}`); }
   // Then a rally by somebody who hits well.
-  r.reset(); r.near.x = -12.5; r.near.z = 0; let best = 0, press = 0, was = null, pz = 0, off = 0; T0.t = 1;
-  s.run(40, () => { const p = r.near; if (r.phase === 'ready' && !r.eager && r.t - r.since > 0.6) input.set('Space', true); else if (r.phase === 'over' && r.t - r.since > 1) input.set('Space', true); else input.set('Space', false); let d = 0; if (r.phase === 'live' && r.turn === 1) { if (r.path !== was) { was = r.path; const due = r.path.when(p.x + 0.35) ?? r.t + 1.5, o = r.path.at(due); pz = o.z - (o.z > p.z ? 1 : -1) * 0.75; press = due - 0.15; } d = Math.abs(pz - p.z) > 0.15 ? Math.sign(pz - p.z) : 0; if (press && r.t >= press) { input.set('Space', true); press = 0; } } input.set('KeyD', d > 0); input.set('KeyA', d < 0); const o = r.ball({ x: 0, y: 0, z: 0 }); if (o) { const w = [o.x * -end, o.y, z + o.z * -end]; if (w[0] < WEST - 0.1 || w[0] > EAST + 0.1 || Math.abs(w[2] - z) > BAY / 2 + 0.05 || w[1] > 9) off++; } best = Math.max(best, r.n); return best >= 6; }, 1 / 30);
+  r.reset(); r.near.x = -12.5; r.near.z = 0; let best = 0, off = 0; T0.t = 1; const key = new Keys(s, 'good', dice(began.length + 5));
+  for (let t = 0; t < 40 && best < 6; t += 1 / 60) { key.frame(T0); s.frame(); const o = r.ball({ x: 0, y: 0, z: 0 }); if (o) { const w = [o.x * -end, o.y, z + o.z * -end]; if (w[0] < WEST - 0.1 || w[0] > EAST + 0.1 || Math.abs(w[2] - z) > BAY / 2 + 0.05 || w[1] > 9) off++; } best = Math.max(best, r.n); }
+  key.clear();
   input.clear(); if (best < 6) began.push(`${name}: only ${best} strokes`); if (off) lost.push(`${name}: the ball leaves the court`);
   s.tap('KeyE'); s.run(0.3); m = me(); if (g.act || !inside() || !free(m.x, m.z)) left.push(`${name}: the player at ${spot()}`);
 }

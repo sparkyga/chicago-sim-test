@@ -316,6 +316,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .slide output { min-width: 3.4em; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
 .fine { font-size: 13.5px; max-width: 60ch; margin: 16px 0 0; }
 .tip { margin: 0 0 9px; max-width: 46ch; }
+.tip.under { margin: 9px 0 0; }
 .keysdl { display: grid; grid-template-columns: auto 1fr; gap: 9px 16px; margin: 0; align-items: center; }
 .keysdl dt { display: flex; gap: 3px; }
 .keysdl dt kbd, .help kbd { box-shadow: inset 0 0 0 1px #17252f40, inset 0 -2px 0 #17252f2e; background: #fff; }
@@ -384,7 +385,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .stick i { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px; border-radius: 50%; background: #f7f5eed9; box-shadow: 0 1px 5px #17252f66; }
 .pads { position: absolute; right: calc(16px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); width: 224px; display: flex; flex-flow: row-reverse wrap-reverse; gap: 10px; align-items: center; }
 .pads button { appearance: none; width: 66px; height: 66px; border-radius: 50%; border: 2px solid #f7f5ee8c; background: #17252f8c; color: var(--paper); font-weight: 700; font-size: 13.5px; line-height: 1.05; padding: 3px 2px 0; pointer-events: auto; touch-action: none; display: grid; place-items: center; text-align: center; }
-.pads .long { font-size: 11.5px; }
+.pads .many { font-size: 11.5px; }
 .pads .big { width: 84px; height: 84px; font-size: 16px; }
 .pads .down { background: #f7f5eee6; color: var(--ink); }
 .pads .on { background: var(--flag-blue); border-color: var(--flag-blue); color: var(--ink); }
