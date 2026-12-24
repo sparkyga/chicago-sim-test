@@ -53,7 +53,7 @@ function altgeld(k: Kit) {
     coat(c, K, j, { hem: 0.6, open: 0.3 }); legs(c, K, j); c.egg([0, 0.02, 0], [1.05, 0.14, 1.0]); for (let i = 0; i < 7; i++) c.stone([Math.cos(i * 0.9 + 0.3) * 0.72, 0.06, Math.sin(i * 0.9 + 0.3) * 0.72], [0.28, 0.13, 0.26], 40 + i, 9, 0.05);
     // Under his left hand: a man who kneels, a woman who leans on him, and a child between them.
     const kin = (x: number, z: number, s: number, bend: number, woman = false) => { const q = (a: number, b: number, e: number): V => [(x + a * s) * K, (0.05 + b * s) * K, (z + e * s) * K]; c.egg(q(0, 0.32, 0), [0.15 * K * s, 0.2 * K * s, 0.17 * K * s]); c.egg(q(0.06 + bend, 0.56, 0), [0.14 * K * s, 0.2 * K * s, 0.18 * K * s]); c.egg(q(0.13 + bend, 0.84, 0), [0.088 * K * s, 0.108 * K * s, 0.078 * K * s]); if (woman) c.egg(q(0.08 + bend, 0.87, 0), [0.1 * K * s, 0.11 * K * s, 0.095 * K * s]); for (const e of [1, -1]) { c.limb([q(0.02, 0.28, e * 0.1), q(0.33, 0.42 - (e > 0 ? 0 : 0.26), e * 0.13), q(0.24 - (e > 0 ? 0 : 0.42), 0.05, e * 0.13)], [0.095 * K * s, 0.075 * K * s, 0.055 * K * s]); c.limb([q(0.06 + bend, 0.68, e * 0.17), q(0.2 + bend, 0.45, e * 0.22), q(0.36, 0.44, e * 0.08)], [0.062 * K * s, 0.05 * K * s, 0.04 * K * s]); } }; kin(0.14, -0.28, 0.94, 0.05); kin(-0.18, -0.46, 0.88, 0.02, true); kin(0.32, -0.08, 0.52, 0);
-    yield* c.skin(D, 0, 0, T); yield* face(D, K, j, blend(...GREEN, 0.8), 0, mane(0, false, 0.02), { cell: CELL });
+    yield* c.skin(D, 0, 0, T); yield* face(D, K, j, blend(...GREEN, 0.8), 0, mane(-0.06, false, 0.03), { cell: CELL });
   });
 }
 
@@ -117,16 +117,11 @@ function laSalle(k: Kit) {
   });
 }
 
-/** Garibaldi, 1901 by Victor Gherardi: cap, cloak and sword on a cairn of rough stone. */
+/** What is left of Garibaldi: the plinth of rough stone with his name. The bronze of 1901 went to a park on the Near West Side in 1982. How high the stones still stand is guessed. */
 function garibaldi(k: Kit) {
-  const p = k.at(1555.4, 422.8, -2.5), D = p.draw, K = 1.45, top = 4.0, stone = [0xb1a99b, 0xa39b8d, 0xbdb5a6, 0x9a9285];
-  p.box(0, 0.05, 0, 3.8, 0.6, 3.8, 0xa39b8d, M.ROCK, 'b'); for (let j = 0; j < 8; j++) { const y = 0.35 + j * 0.45, r = 1.6 - j * 0.115; for (let i = 0; i < 4; i++) { const a = (i * PI) / 2 + (j % 2) * 0.09; p.frame(0, y + 0.22, 0, a); for (const s of [-0.5, 0.5]) D.box(r - 0.35 + ((i + j) % 3) * 0.05, 0, s * r, 0.7, 0.46, r * 0.98, stone[(i * 3 + j + (s > 0 ? 1 : 0)) % 4], M.ROCK); } } p.frame(); D.box(0, top + 0.02, 0, 1.6, 0.12, 1.6, 0xb1a99b, CUT); p.block([[-1.55, -1.55], [1.55, -1.55], [1.55, 1.55], [-1.55, 1.55]], 0, 2); p.block([[-1, -1], [1, -1], [1, 1], [-1, 1]], 2, top);
-  p.board(1.3, 0.3, words('GARIBALDI', '#4d473e'), 1.8, 1.15, 0, { px: 140, cut: true }); p.post(0, 0, 0.5, top, top + 2.7);
-  k.slow('garibaldi', p, function* (p) {
-    const D = p.draw, Q = scale(K); p.frame(-0.05, top + 0.08, 0); const c = clay(0.042, 0.042), j = body(c, K, { hips: [0, 0.96, 0], chest: [-0.01, 1.46, 0], look: [0.2, -0.04], rf: [0.06, 0, 0.12], lf: [0.02, 0, -0.12], rh: [0.24, 1.04, 0.05], lh: [0.24, 0.98, -0.04], re: [-0.5, -0.2, 0.9], le: [-0.5, -0.2, -0.9] }); legs(c, K, j);
-    const rows: V[][] = []; for (const [y, r] of [[1.54, 0.12], [1.42, 0.235], [1.15, 0.27], [0.85, 0.285], [0.55, 0.31]]) rows.push(Array.from({ length: 21 }, (_, i) => { const a = 0.62 + ((PI * 2 - 1.24) * i) / 20, f = 1 + 0.07 * Math.cos(i * 2.2) * (1.6 - y); return Q(Math.cos(a) * r * f * 0.85, y, Math.sin(a) * r * f); })); c.cloth(rows, 0.075, 0.02); c.egg(Q(0.04, 1.2, 0), [0.17, 0.42, 0.22]);
-    yield* c.skin(D, 0, 0, tint(GREEN, 2.6)); D.beam(Q(0.27, 1.06, 0), Q(0.32, 0.02, 0), 0.05, blend(...GREEN, 0.7), G); yield* face(D, K, j, blend(...GREEN, 0.8), 0, (f, a, q, o) => { mane(0.05, false, 0.07)(f, a, q, o); f.bar(a(-0.01, 0.1, 0), a(-0.01, 0.13, 0), 0.095 * q, 0.09 * q, 0.01 * q); }, { cell: CELL });
-  });
+  const p = k.at(1555.4, 422.8, -2.5), D = p.draw, stone = [0xb1a99b, 0xa39b8d, 0xbdb5a6, 0x9a9285], top = 0.35 + 4 * 0.45; k.cast = 60;
+  p.box(0, 0.05, 0, 3.8, 0.6, 3.8, 0xa39b8d, M.ROCK, 'b'); for (let j = 0; j < 4; j++) { const y = 0.35 + j * 0.45, r = 1.6 - j * 0.115; for (let i = 0; i < 4; i++) { const a = (i * PI) / 2 + (j % 2) * 0.09; p.frame(0, y + 0.22, 0, a); for (const s of [-0.5, 0.5]) D.box(r - 0.35 + ((i + j) % 3) * 0.05, 0, s * r, 0.7, 0.46, r * 0.98, stone[(i * 3 + j + (s > 0 ? 1 : 0)) % 4], M.ROCK); } } p.frame(); D.box(0, top + 0.02, 0, 2.5, 0.12, 2.5, 0xb1a99b, CUT); p.block([[-1.5, -1.5], [1.5, -1.5], [1.5, 1.5], [-1.5, 1.5]], 0, top + 0.08);
+  p.board(1.3, 0.3, words('GARIBALDI', '#4d473e'), 1.52, 1.47, 0, { px: 140, cut: true });
 }
 
 /** G. V. Black, dentist, 1918 by Frederick Hibbard: he sits before an upright wall of granite on a round front, dark against the pale stone. */
@@ -154,11 +149,11 @@ function field(k: Kit) {
   });
 }
 
-/** Andersen, 1896 by Johannes Gelert: he sits on a stump with a book, a swan at his feet. Built from descriptions only. */
+/** Andersen, 1896 by Johannes Gelert: he sits on a stump, hands over the knee, the swan looks around him. A block of dark polished granite. */
 function andersen(k: Kit) {
-  const p = k.at(1272.2, 44.1, PI), D = p.draw, st = 0xa89a8a, b = foot(p, 1.6), K = 1.4; p.box(0, b / 2 + 0.05, 0, 3.1, 0.5 - b, 3.1, st, CUT, 'b'); taper(p, 0.28, 1.65, 1.2, 1.08, 0xb5a797); D.box(0, 1.72, 0, 2.35, 0.16, 2.35, st, CUT); p.post(0, 0, 0.8, 1.7, 3.8); p.board(1.7, 0.42, (c, W, H) => { c.clearRect(0, 0, W, H); write(c, 'HANS CHRISTIAN', W / 2, H * 0.27, W * 0.8, H * 0.36, '#554a40', { font: SERIF, weight: 700 }); write(c, 'ANDERSEN', W / 2, H * 0.74, W * 0.7, H * 0.4, '#554a40', { font: SERIF, weight: 700 }); }, 1.19, 1.0, 0, { px: 140, cut: true, lean: 0.087 });
-  k.slow('andersen', p, (p) => seated(p, { K, x: -0.3, y: 1.8, tone: GREEN, look: [0.15, 0.1], rh: [0.3, 0.76, 0.1], lh: [0.12, 0.72, -0.26], rf: [0.56, 0.0, 0.08], lf: [0.4, 0.0, -0.12], hair: mane(0.02), more(c, Q) {
-    c.egg([0.2, 0.0, 0], [0.95, 0.09, 0.9]); c.stone(Q(-0.05, 0.24, 0), [0.42, 0.42, 0.46], 12, 12); c.egg(Q(0.32, 0.8, 0.1), [0.14, 0.03, 0.18]);
+  const p = k.at(1272.2, 44.1, PI), D = p.draw, st = 0x4c3f3d, b = foot(p, 1.6), K = 1.4; p.box(0, b / 2 + 0.05, 0, 3.0, 0.4 - b, 3.0, 0x9d948a, CUT, 'b'); taper(p, 0.24, 1.72, 1.18, 1.14, st, G); D.quad([-1.14, 1.72, 1.14], [1.14, 1.72, 1.14], [1.14, 1.72, -1.14], [-1.14, 1.72, -1.14], 0x574947, G); D.box(0, 1.77, 0, 2.2, 0.1, 2.2, blend(...GREEN, 0.8)); p.post(0, 0, 0.8, 1.7, 3.8); p.board(1.7, 0.42, (c, W, H) => { c.clearRect(0, 0, W, H); write(c, 'HANS CHRISTIAN', W / 2, H * 0.27, W * 0.8, H * 0.36, '#b9ada3', { font: SERIF, weight: 700 }); write(c, 'ANDERSEN', W / 2, H * 0.74, W * 0.7, H * 0.4, '#b9ada3', { font: SERIF, weight: 700 }); }, 1.185, 1.0, 0, { px: 140, cut: true, lean: 0.027 });
+  k.slow('andersen', p, (p) => seated(p, { K, x: -0.3, y: 1.8, tone: GREEN, look: [0.15, 0.1], rh: [0.34, 0.77, -0.03], lh: [0.33, 0.75, 0.05], rf: [0.56, 0.0, 0.08], lf: [0.4, 0.0, -0.12], hair: mane(0.02), more(c, Q) {
+    c.egg([0.2, 0.0, 0], [0.95, 0.09, 0.9]); c.stone(Q(-0.05, 0.24, 0), [0.42, 0.42, 0.46], 12, 12);
     c.egg([0.5, 0.25, 0.62], [0.42, 0.2, 0.2]); c.limb([[0.8, 0.3, 0.62], [0.98, 0.5, 0.6], [0.88, 0.74, 0.56], [0.96, 0.86, 0.52], [1.08, 0.8, 0.5]], [0.1, 0.06, 0.05, 0.062, 0.03], 0.03); c.egg([0.22, 0.32, 0.62], [0.3, 0.1, 0.16], { f: [1, -0.6, 0] });
   } }));
 }
@@ -172,24 +167,30 @@ function swedenborg(k: Kit) {
   });
 }
 
-/** Sheridan, 1924 by Gutzon Borglum: the general throws his arm back and his horse slides to a halt on its haunches, at the top of a green mound. */
+/** Sheridan, 1924 by Gutzon Borglum: the horse throws up its head on a rock, one foreleg in the air, and the general, without a hat, turns and swings his arm back at his men. Two rounds of granite to sit on, a block that spreads at the foot, the name on the long side. That he looks west by north follows from the houses behind him in the photograph. */
 function sheridan(k: Kit) {
-  const p = k.at(892.2, -2273.1, 2.75), D = p.draw, st = 0xb0a89c, b = foot(p, 3); p.box(0, b / 2, 0, 7.0, 0.6 - b, 4.6, st, CUT, 'b'); D.box(0, 0.4, 0, 6.2, 0.24, 3.8, 0xbab2a6, CUT); taper2(p, 0.5, 2.0, [2.5, 1.35], [2.25, 1.1], st); D.box(0, 2.08, 0, 4.8, 0.18, 2.5, 0xbab2a6, CUT); p.post(-0.7, 0, 0.9, 2, 5.6); p.post(0.8, 0, 0.8, 2, 5.6);
-  p.board(1.7, 0.36, words('SHERIDAN', '#574f46'), 2.4, 1.3, 0, { px: 130, cut: true, lean: 0.165 });
+  const p = k.at(892.2, -2273.1, 2.7), D = p.draw, st = 0xb3aea6, lt = 0xbeb9b1; for (const [r, y0, y1] of [[4.5, -0.4, 0.62], [3.75, 0.62, 1.2]]) { D.cyl(0, 0, y0, y1 - 0.14, r, r - 0.12, 40, st, CUT, false); D.cyl(0, 0, y1 - 0.14, y1, r, r, 40, lt, CUT); p.post(0, 0, r, y0, y1); p.floors.poly(Array.from({ length: 20 }, (_, i) => { const v = p.world(Math.cos((i / 10) * PI) * r, 0, Math.sin((i / 10) * PI) * r); return [v[0], v[2]] as [number, number]; }), p.y + y1); }
+  taper2(p, 1.2, 1.55, [2.45, 1.45], [2.45, 1.45], lt); D.box(0, 1.56, 0, 4.9, 0.02, 2.9, lt, CUT); taper2(p, 1.57, 1.8, [2.35, 1.35], [2.02, 1.05], st); taper2(p, 1.8, 2.05, [2.02, 1.05], [1.88, 0.92], st); taper2(p, 2.05, 3.1, [1.88, 0.92], [1.84, 0.88], st); D.box(0, 3.08, 0, 3.68, 0.06, 1.76, lt, CUT); p.post(-0.6, 0, 0.8, 3, 6.4); p.post(0.7, 0, 0.8, 3, 6.4);
+  for (const a of [0, PI]) p.board(1.9, 0.36, words('SHERIDAN', '#4f6a5e'), 0, 2.62, a ? -0.93 : 0.93, { a: a ? PI / 2 : -PI / 2, px: 130, cut: true, lean: 0.04 });
   k.slow('sheridan', p, function* (p) {
-    const D = p.draw, s0 = 1.5, T = tint([0x2c4a42, 0x6fa08e], 4.6), c = clay(0.056, 0.075), q = (x: number, y: number, z: number): V => [(x + 0.1) * s0, y * s0, z * s0], R = (v: number) => v * s0; p.frame(-0.15, 2.17, 0);
-    c.egg([0, 0.04, 0], [2.2, 0.12, 1.0]);
-    // The horse: haunches low, the front coming down with stiff legs, head up and mouth open.
-    c.egg(q(-0.62, 0.86, 0), [R(0.34), R(0.32), R(0.27)]); c.egg(q(-0.1, 1.08, 0), [R(0.56), R(0.27), R(0.26)], { f: [1, 0.42, 0] }); c.egg(q(0.36, 1.3, 0), [R(0.3), R(0.32), R(0.24)]); c.limb([q(0.42, 1.38, 0), q(0.6, 1.72, 0), q(0.7, 2.04, 0)], [R(0.22), R(0.15), R(0.11)]); c.limb([q(0.34, 1.56, 0), q(0.48, 1.86, 0), q(0.62, 2.14, 0)], [R(0.08), R(0.07), R(0.055)]); c.limb([q(0.7, 2.1, 0), q(0.88, 2.04, 0), q(1.08, 1.9, 0)], [R(0.1), R(0.085), R(0.058)], 0.04); c.limb([q(0.84, 1.96, 0), q(1.02, 1.8, 0)], [R(0.055), R(0.036)], 0.02); for (const z of [1, -1]) c.limb([q(0.66, 2.16, z * 0.05), q(0.6, 2.28, z * 0.07)], [R(0.036), R(0.012)], 0.02);
-    for (const [z, d] of [[1, 0], [-1, 0.14]]) { c.limb([q(0.42, 1.12, z * 0.14), q(0.74 + d, 0.74, z * 0.15), q(0.98 + d, 0.3, z * 0.15), q(1.06 + d, 0.08, z * 0.15), q(1.13 + d, 0.05, z * 0.15)], [R(0.12), R(0.062), R(0.042), R(0.05), R(0.055)], 0.035); c.limb([q(-0.62, 0.78, z * 0.17), q(-0.32 + d, 0.48, z * 0.19), q(-0.66 + d, 0.28, z * 0.18), q(-0.42 + d, 0.08, z * 0.18), q(-0.34 + d, 0.05, z * 0.18)], [R(0.19), R(0.085), R(0.05), R(0.05), R(0.055)], 0.035); } c.limb([q(-0.9, 1.02, 0), q(-1.12, 0.92, 0.04), q(-1.24, 0.6, 0.06), q(-1.2, 0.24, 0.05)], [R(0.06), R(0.09), R(0.09), R(0.03)]);
+    const D = p.draw, s0 = 1.45, T = tint([0x2f4f46, 0x7aa593], 4.4), c = clay(0.052, 0.07), q = (x: number, y: number, z: number): V => [x * s0, y * s0, z * s0], R = (v: number) => v * s0; p.frame(0, 3.1, 0);
+    // The rock, highest under the forefoot.
+    for (const [x, y, z, a, h, w, n] of [[-0.6, 0.02, 0, 0.75, 0.2, 0.5, 3], [0.25, 0.08, 0.05, 0.7, 0.34, 0.5, 5], [0.85, 0.0, 0, 0.45, 0.2, 0.42, 8], [-1.0, 0.0, 0.1, 0.35, 0.14, 0.4, 11]]) c.stone(q(x, y, z), [R(a), R(h), R(w)], n, 11, 0.06);
+    // The horse: haunches under it, chest up, neck nearly upright, nose to the sky.
+    c.egg(q(-0.62, 1.1, 0), [R(0.34), R(0.31), R(0.27)]); c.egg(q(-0.12, 1.22, 0), [R(0.56), R(0.27), R(0.26)], { f: [1, 0.26, 0] }); c.egg(q(0.36, 1.38, 0), [R(0.29), R(0.33), R(0.25)]); c.limb([q(0.42, 1.5, 0), q(0.56, 1.9, 0), q(0.6, 2.26, 0)], [R(0.22), R(0.145), R(0.11)]); c.limb([q(0.32, 1.66, 0), q(0.45, 2.0, 0), q(0.52, 2.34, 0)], [R(0.08), R(0.07), R(0.055)]);
+    c.limb([q(0.6, 2.32, 0), q(0.76, 2.42, 0), q(0.98, 2.52, 0)], [R(0.1), R(0.085), R(0.056)], 0.04); c.limb([q(0.68, 2.28, 0), q(0.9, 2.3, 0)], [R(0.055), R(0.036)], 0.02); for (const z of [1, -1]) c.limb([q(0.52, 2.36, z * 0.05), q(0.4, 2.42, z * 0.07)], [R(0.036), R(0.012)], 0.02);
+    c.limb([q(0.42, 1.22, 0.14), q(0.42, 0.84, 0.14), q(0.4, 0.5, 0.13), q(0.4, 0.36, 0.13), q(0.46, 0.32, 0.13)], [R(0.13), R(0.066), R(0.045), R(0.05), R(0.058)], 0.035); c.limb([q(0.46, 1.26, -0.14), q(0.88, 1.36, -0.16), q(0.92, 1.0, -0.16), q(0.76, 0.9, -0.16)], [R(0.13), R(0.07), R(0.046), R(0.056)], 0.035);
+    for (const [z, d] of [[1, 0], [-1, 0.16]]) c.limb([q(-0.66, 1.0, z * 0.17), q(-0.46 + d, 0.72, z * 0.19), q(-0.74 + d, 0.44, z * 0.18), q(-0.58 + d, 0.18, z * 0.18), q(-0.5 + d, 0.14, z * 0.18)], [R(0.2), R(0.09), R(0.052), R(0.05), R(0.058)], 0.035); c.limb([q(-0.9, 1.24, 0), q(-1.1, 1.3, 0.02), q(-1.26, 1.16, 0.04), q(-1.24, 0.96, 0.05)], [R(0.07), R(0.11), R(0.12), R(0.06)]);
     yield* c.skin(D, 0, 0, T);
-    const K = 1.46, r = clay(0.044, 0.045), Q = scale(K), j = body(r, K, { bulk: 1.06, hips: [-0.14, 1.5, 0], chest: [-0.24, 1.98, 0], twist: 0.35, look: [0.3, -0.04], rf: [0.2, 0.78, 0.34], lf: [0.2, 0.78, -0.34], rk: [1, 0.5, 0.8], lk: [1, 0.5, -0.8], rh: [-0.62, 2.2, 0.46], re: [-0.2, -1, 0.3], lh: [0.18, 1.72, -0.06], le: [-0.4, 0, -1] }); coat(r, K, j, { hem: 1.34, open: 0.8, cuff: true }); legs(r, K, j, true); r.egg(Q(-0.72, 2.26, 0.5), [0.24, 0.05, 0.24], { u: [-0.5, 1, 0.3], k: 0.02 }); r.egg(Q(-0.74, 2.3, 0.51), [0.13, 0.11, 0.12], { k: 0.02 }); r.cloth([[Q(0.12, 1.42, 0.2), Q(-0.4, 1.42, 0.2)], [Q(0.08, 1.12, 0.29), Q(-0.42, 1.08, 0.29)]], 0.08, 0.02); r.cloth([[Q(0.12, 1.42, -0.2), Q(-0.4, 1.42, -0.2)], [Q(0.08, 1.12, -0.29), Q(-0.42, 1.08, -0.29)]], 0.08, 0.02);
-    yield* r.skin(D, 0, 0, T); yield* face(D, K, j, 0x648f7f, 0, (f, a, e, o) => { mane(0)(f, a, e, o); f.bar(a(0.086, -0.044, 0.018), a(0.07, -0.06, 0.036), 0.011 * e, 0.007 * e, 0.004 * e); f.bar(a(0.086, -0.044, -0.018), a(0.07, -0.06, -0.036), 0.011 * e, 0.007 * e, 0.004 * e); }, { cell: CELL }); for (const z of [1, -1]) D.beam(q(1.0, 1.9, z * 0.05), Q(0.18, 1.72, z * 0.03), 0.02, 0x4c7365, G);
+    // The rider looks down over his right shoulder.
+    const K = 1.4, r = clay(0.042, 0.042), Q = scale(K), j = body(r, K, { bulk: 1.06, hips: [-0.12, 1.62, 0], chest: [-0.17, 2.1, 0.02], twist: -0.75, look: [-1.15, 0.3], rf: [0.16, 0.92, 0.36], lf: [0.16, 0.92, -0.36], rk: [1, 0.5, 0.8], lk: [1, 0.5, -0.8], rh: [-0.6, 1.84, 0.42], re: [-0.2, -1, 0.3], lh: [0.2, 1.86, -0.05], le: [-0.4, 0, -1] }); coat(r, K, j, { hem: 1.48, open: 0.8, cuff: true }); legs(r, K, j, true); r.bar(Q(-0.62, 1.83, 0.43), Q(-0.72, 1.76, 0.46), 0.1, 0.07);
+    r.cloth([[Q(0.12, 1.54, 0.2), Q(-0.4, 1.54, 0.2)], [Q(0.08, 1.26, 0.29), Q(-0.42, 1.22, 0.29)]], 0.08, 0.02); r.cloth([[Q(0.12, 1.54, -0.2), Q(-0.4, 1.54, -0.2)], [Q(0.08, 1.26, -0.29), Q(-0.42, 1.22, -0.29)]], 0.08, 0.02);
+    yield* r.skin(D, 0, 0, T); yield* face(D, K, j, 0x6b9786, 0, (f, a, e, o) => { mane(-0.06)(f, a, e, o); for (const z of [1, -1]) f.bar(a(0.088, -0.044, z * 0.004), a(0.07, -0.06, z * 0.034), 0.014 * e, 0.009 * e, 0.004 * e); }, { cell: CELL }); for (const z of [1, -1]) D.beam(q(0.92, 2.42, z * 0.05), Q(0.2, 1.86, z * 0.03 - 0.03), 0.02, 0x4c7365, G);
   });
 }
 function taper2(p: Place, y0: number, y1: number, a: [number, number], b: [number, number], color: number) { const D = p.draw; for (const s of [1, -1]) { D.quad([-a[0] * s, y0, a[1] * s], [a[0] * s, y0, a[1] * s], [b[0] * s, y1, b[1] * s], [-b[0] * s, y1, b[1] * s], color, CUT); D.quad([a[0] * s, y0, a[1] * s], [a[0] * s, y0, -a[1] * s], [b[0] * s, y1, -b[1] * s], [b[0] * s, y1, b[1] * s], color, CUT); } p.block([[-a[0], -a[1]], [a[0], -a[1]], [a[0], a[1]], [-a[0], a[1]]], y0, y1); }
 
 export function statues(g: Game) {
-  const all: [string, number, number, number, (k: Kit) => void][] = [['altgeld', 1034, -1355, 6.5, altgeld], ['schiller', 1228.6, -223.4, 5, schiller], ['shakespeare', 1143.6, -424.8, 4, shakespeare], ['franklin', 1568.3, 688.2, 4, franklin], ['lasalle', 1431.2, 735.9, 4, laSalle], ['garibaldi', 1555.4, 422.8, 5, garibaldi], ['gvblack', 1851.4, 955.2, 4.5, black], ['dreamlady', 1482.2, -127.3, 4, field], ['andersen', 1272.2, 44.1, 4, andersen], ['swedenborg', 1519.1, -1274.2, 3, swedenborg], ['sheridan', 892.2, -2273.1, 7, sheridan]];
+  const all: [string, number, number, number, (k: Kit) => void][] = [['altgeld', 1034, -1355, 6.5, altgeld], ['schiller', 1228.6, -223.4, 5, schiller], ['shakespeare', 1143.6, -424.8, 4, shakespeare], ['franklin', 1568.3, 688.2, 4, franklin], ['lasalle', 1431.2, 735.9, 4, laSalle], ['garibaldi', 1555.4, 422.8, 5, garibaldi], ['gvblack', 1851.4, 955.2, 4.5, black], ['dreamlady', 1482.2, -127.3, 4, field], ['andersen', 1272.2, 44.1, 4, andersen], ['swedenborg', 1519.1, -1274.2, 3, swedenborg], ['sheridan', 892.2, -2273.1, 8, sheridan]];
   for (const [id, x, z, r, f] of all) { clear(g, x, z, r); group(g, id, x, z, 170, f); }
 }
