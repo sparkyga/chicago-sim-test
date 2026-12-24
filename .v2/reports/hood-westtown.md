@@ -1,6 +1,6 @@
 # West Town
 
-15 buildings by page in `src/world/book/westtown.ts`, 42 drawn whole in `src/landmarks/hoods/westtown-*.ts`, grounds in `westtown-grounds.ts`. Pictures: `hood-westtown-schools-park.jpg`, `hood-westtown-streets.jpg`. Scores are my own, from comparing with the photos.
+16 buildings by page in `src/world/book/westtown.ts`, 38 drawn whole in `src/landmarks/hoods/westtown-*.ts`, grounds in `westtown-grounds.ts`. Pictures: `hood-westtown-schools-park.jpg`, `hood-westtown-streets.jpg`. Scores are my own, from comparing with the photos.
 
 | Building | Source | What was done | Before | After |
 |---|---|---|---|---|
