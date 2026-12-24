@@ -113,22 +113,23 @@ export class Bulbs {
     g.setAttribute('position', f(3, (b) => b.at)); g.setAttribute('kind', f(4, (b, i) => [b.tone, b.size ?? 1, b.turn ?? 0.5 - b.at[0] / (2 * LONG + 0.4) + 0.012 * sin(i * 9.1), b.hang ?? 0]));
     this.points = new THREE.Points(g, new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: this.u, name: 'flatcar-bulbs',
-      vertexShader: `attribute vec4 kind; uniform float uTime, uNight, uH, uOut, uSwing, uWave, uBig; uniform vec3 uTone[7]; uniform vec2 uFog; varying vec3 c; varying float vCore;
+      vertexShader: `attribute vec4 kind; uniform float uTime, uNight, uH, uOut, uSwing, uWave, uBig; uniform vec3 uTone[7]; uniform vec2 uFog; varying vec3 c; varying float vCore, vHalo;
         void main() {
           vec3 q = position; q.z += uSwing * kind.w; vec4 p = modelViewMatrix * vec4(q, 1.0); float d = max(0.2, -p.z);
           p.xyz *= 1.0 - min(0.06 / d, 0.3); gl_Position = projectionMatrix * p;
           float on = 1.0 - smoothstep(kind.z * 0.94, kind.z * 0.94 + 0.012, uOut), blink = 1.0 - uWave * (0.5 + 0.5 * sin(q.x * 1.7 - uTime * 2.6 + kind.x * 1.3));
           float r = uH * projectionMatrix[1][1] * 0.5 / d, want = min(r * 0.5, uH * 0.11) * kind.y * uBig, px = clamp(want, 3.0, uH * 0.4);
           gl_PointSize = on < 0.01 ? 0.0 : px; vCore = clamp(r * 0.021 * uBig / px * 2.0, 0.085, 0.5);
+          vHalo = mix(1.0, 0.4, smoothstep(5.0, 14.0, d) * (1.0 - smoothstep(30.0, 70.0, d)) * step(uBig, 1.01)); // a string seen along its wire would run together to a white line
           float far = 1.0 - exp(-pow(max(d - uFog.x, 0.0) * uFog.y, 1.2));
           c = uTone[int(kind.x + 0.5)] * on * blink * mix(0.35, 1.0, uNight) * (1.0 - far) * mix(1.0, 0.75, smoothstep(40.0, 400.0, d)); }`,
-      fragmentShader: `varying vec3 c; varying float vCore;
+      fragmentShader: `varying vec3 c; varying float vCore, vHalo;
         void main() { float d = length(gl_PointCoord - 0.5) * 2.0, core = 1.0 - smoothstep(vCore * 0.7, vCore * 1.25, d), a = pow(max(0.0, 1.0 - d), 2.8) * 0.42;
           gl_FragColor = vec4(mix(c, vec3(1.0, 0.97, 0.9) * max(c.r, max(c.g, c.b)), 0.34), 1.0);
           #include <colorspace_fragment>
           vec3 heart = gl_FragColor.rgb; gl_FragColor = vec4(c, 1.0);
           #include <colorspace_fragment>
-          gl_FragColor.rgb = gl_FragColor.rgb * a * (1.0 - core) + heart * core; }`,
+          gl_FragColor.rgb = gl_FragColor.rgb * a * vHalo * (1.0 - core) + heart * core; }`,
     }));
     this.points.frustumCulled = false; this.points.renderOrder = 12;
   }

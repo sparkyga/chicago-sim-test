@@ -8,7 +8,7 @@ Pictures: `flatcar-months.jpg` (every month), `flatcar-views.jpg` (platform, str
 
 - **The train.** Signs on all cars say NOT IN SERVICE, the two cars beside the flatcar are dark and shut. Boards at all stations before Sedgwick show the minutes for it. The loudspeaker: "This train is not in service. Please board."
 - **The car.** Planks, railing, gates that swing open on the side of the platform, 220 bulbs on two strings, one soft light that goes along on planks, houses and street. It leans in curves. Hands go to the railing when one stands there and looks out.
-- **47 windows** beside the track with somebody at home, painted, one draw call. They come to the window for this train only, and wave.
+- **45 windows** beside the track with somebody at home, painted, one draw call. They come to the window for this train only, and wave. Only on walls that were bare, and only where the map does not say church, garage or gym.
 - **By day** the pin at Diversey and the boards offer "Read the board": "Not in service comes after five." / "Make it evening". In the evening one can let the time pass there ("Wait 6 min …").
 - **Journal** as in the brief, 100 XP, 40 for each further month, "n of 7 months". The conductor cap comes with the second month. Ad and a headline for each month.
 
@@ -52,8 +52,8 @@ Pictures: `flatcar-months.jpg` (every month), `flatcar-views.jpg` (platform, str
 - `trains` (432 doors), `trains-cost` (Belmont and Wellington 95k triangles, the limit is 90k) and `stations` (legs of the track at Sheridan and Diversey) fail, and they fail in the same way on the common branch without this work: I ran them there.
 - Nobody has heard it. The waltz and the bells were checked as spectrograms only; at first the wheels drowned the waltz, now it stands clear of them.
 - Twenty runs from each station, as the brief asks, were not made: one full ride for each month and one stop on and off at each station.
-- The rows of 220 bulbs run together to a white line where one looks along the wire.
-- People at the windows are painted flat, and there are eight kinds of them for 47 windows.
+- Where one looks along the wire the bulbs still run together a little.
+- People at the windows are painted flat, and there are eight kinds of them for 45 windows.
 - In June and October guests and players stand close between chairs; when the guests get up they brush the row in front.
 - In May the lawn is empty after Sedgwick only because the train is dark; Walt stays on it.
 - In November the seat is at the front end: from the rear gate "Sit down" takes one there at once.
