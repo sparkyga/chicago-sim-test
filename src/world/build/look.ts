@@ -216,6 +216,8 @@ export function settle(a: Pack['a'], size: number) {
   if (cls) for (let b = 0; b < n; b++) for (let s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1], i = s; i < e; i++) {
     if ((vf[i] & 7) !== 6) continue;
     const j = i + 1 < e ? i + 1 : s, ax = c + vxy[i * 2] * 0.01, az = c + vxy[i * 2 + 1] * 0.01, dx = c + vxy[j * 2] * 0.01 - ax, dz = c + vxy[j * 2 + 1] * 0.01 - az, l = Math.hypot(dx, dz) || 1;
+    // Across the edge of the block nothing is known of the ground, and nobody builds steps there (houseTrim.ts). 0 stands for that, and the door goes down to the ground.
+    if ([0.15, 0.5, 0.85].some((t) => { const x = ax + dx * t, z = az + dz * t; return x < 0 || z < 0 || x > size || z > size; })) { yard[b] = 0; continue; }
     for (const t of [0.15, 0.5, 0.85]) for (let d = 0.5; d < 7; d += 0.25) {
       const x = ax + dx * t - (dz / l) * d, z = az + dz * t + (dx / l) * d;
       if (x < 0 || z < 0 || x >= size || z >= size) break;
@@ -306,7 +308,7 @@ export function lookOf(a: Pack['a'], b: number): Look {
   }
   const page = pageOf(a, b); if (page) bookish(L, page, a, b);
   // Steps end before the sidewalk. Where there is no room for any, the door is at its level.
-  if (L.b0 > 0.15 && yard < 3.4 && !made) { L.b0 = yard < STOOP.landing + 0.45 ? 0.15 : Math.min(L.b0, yard < STOOP.landing + 3.6 * STOOP.tread ? 0.6 : 0.9); if (L.b0 < 1) L.mark &= ~MARK.GARDEN; }
+  if (L.b0 > 0.15 && yard < 3.4 && !made && !(yard === 0 && page?.base !== undefined)) { L.b0 = yard < STOOP.landing + 0.45 ? 0.15 : Math.min(L.b0, yard < STOOP.landing + 3.6 * STOOP.tread ? 0.6 : 0.9); if (L.b0 < 1) L.mark &= ~MARK.GARDEN; }
   return L;
 }
 
