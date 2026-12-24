@@ -565,7 +565,7 @@ export class Mover {
     // Which way it goes, seen from where it faces. Backwards is forwards in reverse.
     if (v > 0.15) {
       const a = atan2(-s, f), turning = this.om * a > 0 && abs(this.om) > 1.2, back = this.back ? abs(a) > 1.45 && !turning : abs(a) > 1.95 && !turning, want = clamp(back ? wrap(a - PI) : a, -1.25, 1.25);
-      if (back !== this.back) { this.back = back; for (let i = 0; i < 2; i++) { const F = this.feet[i]; if (!F.down) this.release(F, i as 0 | 1); } this.keep(0, 14); }
+      if (back !== this.back) { this.back = back; if (this.mix.a) for (let i = 0; i < 2; i++) { const F = this.feet[i]; if (!F.down) this.release(F, i as 0 | 1); } this.keep(0, 14); } // without a gait yet: just appeared, there is nothing to let go of
       this.dirV += ((want - this.dir) * 260 - this.dirV * 30) * dt; this.dir += this.dirV * dt;
       if (abs(this.dir) < 0.004 && abs(want) < 0.004) this.dir = this.dirV = 0;
     }

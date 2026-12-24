@@ -254,16 +254,20 @@ export class World {
     return Math.hypot(Math.max(x0 - this.fx, 0, this.fx - x0 - s), Math.max(z0 - this.fz, 0, this.fz - z0 - s));
   }
 
-  private clearings: { ring: [number, number][]; box: number[]; what: number }[] = [];
+  private clearings: { ring: [number, number][]; box: number[]; what: number; y?: number }[] = [];
   /** Leave out mapped things inside a ring of world [x, z] corners. Call it while the module registers, before any chunk
    *  loads. `buildings` leaves out those whose middle is inside: the module then draws them itself, floor included, from
    *  a site with r: 'chunk'. `decks` leaves out platforms, footbridges and raised stairs, `doors` front doors and their steps. `bare` strips every wall whose
-   *  middle is inside of its windows, cornice, bay and door, for modules that put a front of their own on it.
+   *  middle is inside of its windows, cornice, bay and door, for modules that put a front of their own on it. `rails` hides the
+   *  railings of bridges, which still hold people: the module draws others. `raised` takes painted lines and slivers of sidewalk and
+   *  lawn out of a road the module paves, above that many metres; with `beside` only what is drawn of slivers, where the module has a sidewalk.
    *  `earth` turns bare earth into lawn, where the map still has a building site. */
-  clearing(ring: [number, number][], o: { trees?: boolean; furniture?: boolean; cars?: boolean; buildings?: boolean; decks?: boolean; doors?: boolean; bare?: boolean; earth?: boolean } = {}) {
-    const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), { trees = true, furniture = true, cars = true, buildings = false, decks = false, doors = false, bare = false, earth = false } = o;
-    this.clearings.push({ ring, box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], what: (trees ? 1 : 0) | (furniture ? 2 : 0) | (cars ? 4 : 0) | (buildings ? 8 : 0) | (decks ? 16 : 0) | (doors ? 32 : 0) | (bare ? 64 : 0) | (earth ? 128 : 0) });
+  clearing(ring: [number, number][], o: { trees?: boolean; furniture?: boolean; cars?: boolean; buildings?: boolean; decks?: boolean; doors?: boolean; bare?: boolean; rails?: boolean; raised?: number; beside?: boolean; earth?: boolean } = {}) {
+    const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), { trees = true, furniture = true, cars = true, buildings = false, decks = false, doors = false, bare = false, rails = false, raised, beside = false, earth = false } = o;
+    this.clearings.push({ ring, box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], what: (trees ? 1 : 0) | (furniture ? 2 : 0) | (cars ? 4 : 0) | (buildings ? 8 : 0) | (decks ? 16 : 0) | (doors ? 32 : 0) | (bare ? 64 : 0) | (rails ? 128 : 0) | (raised === undefined ? 0 : beside ? 512 : 256) | (earth ? 1024 : 0), y: raised });
   }
+  /** Whether a module paves the road at a point itself, on a ring of `raised` clearing. */
+  paved(x: number, z: number) { return this.clearings.some((c) => c.what & 256 && inRing(new Float32Array(c.ring.flat()), x, z)); }
   private cuts: number[][] = [];
   /** Lower the mapped building that stands on a spot to `top` metres above the lake, or leave it out when `top` is 0.
    *  For wrong heights and for buildings that are gone. Call it while the module registers. */
@@ -274,6 +278,16 @@ export class World {
   enclose(ring: [number, number][], out: [number, number, number]) { const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]); this.pens.push({ ring: new Float32Array(ring.flat()), box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], out }); }
   /** Where people are let out of the enclosure around a point, or null when it is in none. */
   enclosed(x: number, z: number) { return this.pens.find(({ ring, box: b }) => x > b[0] && x < b[1] && z > b[2] && z < b[3] && inRing(ring, x, z))?.out ?? null; }
+  /** Lower the plain boxes of the far view inside a ring of world [x, z] corners to `top` metres above the lake: for a building whose
+   *  spire or dome a module draws for the distance, too. Call it while the module registers. */
+  lowerFar(ring: [number, number][], top: number, from = top) {
+    const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), R = new Float32Array(ring.flat()), [x0, x1, z0, z1] = [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)];
+    for (const { g, x, z } of this.fars) {
+      const w = (this.man.far * this.man.chunk) / 2 + 100; if (x1 < x - w || x0 > x + w || z1 < z - w || z0 > z + w) continue;
+      const q = g.getAttribute('position') as THREE.BufferAttribute, p = q.array;
+      for (let i = 0; i < p.length; i += 3) if (p[i + 1] > from && p[i] > x0 - x && p[i] < x1 - x && p[i + 2] > z0 - z && p[i + 2] < z1 - z && inRing(R, p[i] + x, p[i + 2] + z)) { p[i + 1] = top; q.needsUpdate = true; }
+    }
+  }
   /** No wooden back porch on the mapped house that stands on a spot. */
   noPorch(x: number, z: number) { this.cuts.push([x, z, -1]); }
 
@@ -286,18 +300,33 @@ export class World {
    *  steel, then optionally how far to move it in x and z. Rails higher than `under` stay as they are. The ground is cut back beside rails that lie on it. */
   regrade(path: number[][], under: number) { this.grades.push({ path, under }); }
 
+  private caps: { box: [number, number, number, number]; top: (x: number, z: number) => number }[] = [];
+  /** Cut the ground down to `top(x, z)` metres wherever it is higher inside a box of world x0, z0, x1, z1, before streets, trees, cars and lamps
+   *  are put on it. The survey knows a height every two metres, which turns upright walls into slopes and bridges into hills. Call it while the module registers. */
+  lower(box: [number, number, number, number], top: (x: number, z: number) => number) { this.caps.push({ box, top }); }
+  private levels: { ring: [number, number][]; line: [number, number, number, number]; y: [number, number][] }[] = [];
+  /** Straighten the mapped bridge deck inside a ring: its height follows a profile, given as [metres, height] along a line from
+   *  (x0, z0) to (x1, z1). Where the survey took a truss or an arch for the road. Call it while the module registers. */
+  level(ring: [number, number][], line: [number, number, number, number], y: [number, number][]) { this.levels.push({ ring, line, y }); }
+
   private request(i: number, j: number) {
     const k = this.key(i, j);
     this.loading.add(k);
     this.again.delete(k);
     const s = this.man.chunk, x0 = this.man.x0 + i * s, z0 = this.man.z0 + j * s;
-    const clear = this.clearings.filter((c) => c.box[0] < x0 + s && c.box[1] > x0 && c.box[2] < z0 + s && c.box[3] > z0).map((c) => ({ what: c.what, ring: new Float32Array(c.ring.flatMap(([x, z]) => [x - x0, z - z0])) }));
-    for (const p of this.pens) if (p.box[0] < x0 + s && p.box[1] > x0 && p.box[2] < z0 + s && p.box[3] > z0) clear.push({ what: PEN, ring: p.ring.map((v, i) => v - (i % 2 ? z0 : x0)) }); // pens have a ground of their own
+    const clear = this.clearings.filter((c) => c.box[0] < x0 + s && c.box[1] > x0 && c.box[2] < z0 + s && c.box[3] > z0).map((c) => ({ what: c.what, y: c.y, ring: new Float32Array(c.ring.flatMap(([x, z]) => [x - x0, z - z0])) }));
+    for (const p of this.pens) if (p.box[0] < x0 + s && p.box[1] > x0 && p.box[2] < z0 + s && p.box[3] > z0) clear.push({ what: PEN, y: undefined, ring: p.ring.map((v, i) => v - (i % 2 ? z0 : x0)) }); // pens have a ground of their own
     const cut = this.cuts.filter((c) => c[0] > x0 - 90 && c[0] < x0 + s + 90 && c[1] > z0 - 90 && c[1] < z0 + s + 90).map((c) => [c[0] - x0, c[1] - z0, c[2]]);
     const grade = this.grades.map((g) => ({ under: g.under, path: g.path.filter((q) => q[0] > x0 - 5 && q[0] < x0 + s + 5 && q[1] > z0 - 5 && q[1] < z0 + s + 5).map((q) => [q[0] - x0, q[1] - z0, ...q.slice(2)]) })).filter((g) => g.path.length);
+    let cap: Int16Array | undefined;
+    for (const { box: b, top } of this.caps) if (b[0] < x0 + s && b[2] > x0 && b[1] < z0 + s && b[3] > z0) {
+      cap ??= new Int16Array(129 * 129).fill(32767);
+      for (let v = Math.max(0, Math.ceil((b[1] - z0) / 2)); v <= Math.min(128, (b[3] - z0) / 2); v++) for (let u = Math.max(0, Math.ceil((b[0] - x0) / 2)); u <= Math.min(128, (b[2] - x0) / 2); u++) cap[v * 129 + u] = Math.min(cap[v * 129 + u], top(x0 + u * 2, z0 + v * 2) * 100);
+    }
+    const level = this.levels.filter((c) => c.ring.some(([x, z]) => x > x0 - 90 && x < x0 + s + 90 && z > z0 - 90 && z < z0 + s + 90)).map((c) => ({ y: c.y, line: c.line.map((v, n) => v - (n % 2 ? z0 : x0)), ring: new Float32Array(c.ring.flatMap(([x, z]) => [x - x0, z - z0])) }));
     const face = this.faces.filter((c) => c[0] > x0 - 2 && c[0] < x0 + s + 2 && c[1] > z0 - 2 && c[1] < z0 + s + 2).map((c) => [c[0] - x0, c[1] - z0, c[2]]);
     const land = LANDINGS.filter(([x, z]) => x > x0 && x < x0 + s && z > z0 && z < z0 + s).map(([x, z, ...e]) => [x - x0, z - z0, ...e]);
-    this.pool.run<NearResult>({ type: 'near', url: this.abs(`c/${i}_${j}.bin`), size: s, clear, cut, grade, face, land })
+    this.pool.run<NearResult>({ type: 'near', url: this.abs(`c/${i}_${j}.bin`), size: s, clear, cut, grade, level, cap, face, land })
       .then((r) => this.ready.push({ k, r }))
       .catch((e) => {
         this.loading.delete(k);

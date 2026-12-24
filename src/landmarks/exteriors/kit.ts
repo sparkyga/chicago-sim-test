@@ -147,6 +147,8 @@ export class Kit {
   readonly extra: THREE.Object3D[] = [];
   /** Runs when the group goes: for what it put outside its own root. */
   readonly ends: (() => void)[] = [];
+  /** Has a parent as soon as it is in the picture. */
+  readonly root = new THREE.Group();
 
   constructor(readonly g: Game, readonly x: number, readonly z: number) { this.y = g.world.surface(x, z).y; }
 
@@ -171,7 +173,7 @@ export class Kit {
   }
 
   built(): Built {
-    const root = new THREE.Group(), b = this.boards.mesh();
+    const { root } = this, b = this.boards.mesh();
     if (this.T.v) fold(this.S, this.T);
     if (this.S.v) root.add(shell(this.S));
     // Signs are painted a little at a time while the player is still on the way, and at once when he is near or on a jump.
