@@ -1,0 +1,13 @@
+#!/bin/bash
+# Run once on a new machine, from anywhere: packages, map look-up data, tools in PATH. About a minute.   . .v2/setup
+R=$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel); cd "$R" || return 1
+export V2="$R/.v2" OUT=/tmp/v2out PORT=${PORT:-5173}; export URL=http://localhost:$PORT/ SIM_OUT=$OUT/sim VITE_CACHE=$OUT/vite
+mkdir -p $OUT; case ":$PATH:" in *":$V2/bin:"*) ;; *) export PATH="$V2/bin:$PATH";; esac
+[ -d node_modules/three ] || npm ci --no-audit --no-fund --loglevel=error
+[ -x .venv/bin/python ] || python3 -m venv .venv
+.venv/bin/python -c 'import numpy, scipy, shapely, PIL' 2>/dev/null || .venv/bin/python -m pip install -q numpy scipy shapely pillow
+if [ ! -f data/work/buildings2.pkl ]; then
+  mkdir -p data/work $OUT/pack && git fetch -q --depth 1 origin claude/v2-data && git archive FETCH_HEAD | tar -x -C $OUT/pack && .venv/bin/python -I $V2/unpack.py $OUT/pack data/work && rm -rf $OUT/pack
+fi
+grep -qsx .v2-out .git/info/exclude || printf '/data/work\n/.venv\n.v2-out\n' >> .git/info/exclude
+echo "ready: $(node -v), $(.venv/bin/python -V), map data $(ls data/work | tr '\n' ' ')"
