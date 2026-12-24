@@ -15,6 +15,7 @@ import { roofParams } from './build/roofs';
 import { carGeometry, farTreeGeometry, geometry } from '../render/models';
 import { Spread } from '../render/spread';
 import { Grove } from '../render/grove';
+import { Covers } from '../render/turf';
 import { speciesAt } from '../render/species';
 import { U, carMaterial, facadeMaterial, farDeckMaterial, farGroundMaterial, farMaterial, farTreeMaterial, groundMaterial, propMaterial, waterMaterial } from '../render/materials';
 
@@ -39,7 +40,7 @@ export interface Floor { y: number; cls: number; kind: 'ground' | 'water' | 'roo
 
 interface NearResult {
   ground: GroundGeo; facades: FacadeGeo | null; props: ShapeGeo; trees: Instances; cars: { sets: Instances[]; box: Float32Array };
-  decks: DeckPack | null; keep: Record<string, Arr>; posts: Float32Array; steps: Float32Array; ms: number;
+  decks: DeckPack | null; cover: Uint8Array | null; keep: Record<string, Arr>; posts: Float32Array; steps: Float32Array; ms: number;
 }
 
 const RAS = 512; // class raster cells per chunk side
@@ -67,6 +68,7 @@ export class World {
   private farTree = farTreeGeometry();
   /** Trees near the player, by species. */
   readonly grove = new Grove();
+  private covers: Covers;
   private cars = [0, 1, 2].map((t) => new Spread([{ lod: [carGeometry(t, true), carGeometry(t, false)], mat: this.mat.car }], true, [70, 400], 1));
   /** Trees of the distant layer, thinned out with distance. */
   private farTrees: { g: THREE.InstancedBufferGeometry; n: number; x: number; z: number }[] = [];
@@ -90,6 +92,7 @@ export class World {
     { const X = man.play.map((p) => p[0]), Z = man.play.map((p) => p[1]); this.span = [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)]; }
     addEventListener('online', () => this.failed.clear());
     this.root.add(this.grove.root, ...this.cars.map((c) => c.root));
+    this.covers = new Covers(man.nx, man.nz);
     U.uMask.value = byteTexture(new Uint8Array(man.nx * man.nz), man.nx, man.nz);
     U.uGrid.value.set(man.x0, man.z0, man.chunk, man.nx);
   }
@@ -322,6 +325,7 @@ export class World {
     const props = r.props.idx.length ? own(geometry(r.props), this.mat.prop, true) : null;
     const M = r.trees.m, look = (x: number, z: number) => this.mapped(x, z), kinds = new Uint8Array(r.trees.n);
     for (let q = 0; q < r.trees.n; q++) kinds[q] = speciesAt(x0 + M[q * 16 + 12], z0 + M[q * 16 + 14], M[q * 16 + 5], Math.hypot(M[q * 16], M[q * 16 + 2]), look);
+    if (r.cover) this.covers.add(k, r.cover);
     this.grove.add(k, M, kinds, x0, z0);
     r.cars.sets.forEach((t, q) => this.cars[q].add(k, t, x0, z0));
     this.root.add(group);
@@ -354,6 +358,7 @@ export class World {
     this.root.remove(c.group);
     c.group.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
     this.grove.remove(k);
+    this.covers.remove(k);
     for (const s of this.cars) s.remove(k);
     this.collision.remove(c.solids);
     this.chunks.delete(k);

@@ -177,7 +177,7 @@ export class Atmosphere {
     const hour = Number(HOUR.format(q.time));
     U.uLitP.value = hour >= 17 && hour < 22 ? 0.52 : hour === 22 ? 0.38 : hour === 23 ? 0.24 : hour < 5 ? 0.10 : hour < 8 ? 0.30 : 0.35;
     U.uWet.value += (q.wet - U.uWet.value) * Math.min(1, dt * 0.5 + (dt === 0 ? 1 : 0));
-    U.uSnow.value = q.snowCover;
+    U.uSnow.value = q.snowCover; U.uFall.value = Math.min(1, q.snow * 1.3);
     U.uWind.value.set(...q.wind);
     U.uWaves.value = q.waves === undefined ? -1 : q.waves;
     U.uFog.value.set(Math.min(250, q.visibility * 0.05), 1.15 / Math.min(9500, Math.max(180, q.visibility * 0.62)));
@@ -194,6 +194,7 @@ export class Atmosphere {
     const y = q.time.getUTCFullYear(), se = season((this.yearday = this.day ?? (q.time.getTime() - Date.UTC(y, 0, 1)) / 86400000));
     U.uLeaf.value = se.leaf;
     U.uLeafTint.value.setRGB(se.tint[0], se.tint[1], se.tint[2]);
+    { const d = this.yearday; U.uFallen.value = Math.max(smooth(272, 312, d) * (1 - 0.8 * smooth(322, 350, d)), 0.2 * (1 - smooth(60, 100, d))); U.uBloom.value = smooth(108, 124, d) * (1 - 0.75 * smooth(148, 175, d)) * (1 - smooth(250, 280, d)); }
     U.uGrassTint.value.setRGB(se.grass[0], se.grass[1], se.grass[2]);
 
     const D = this.dropU, amt = Math.max(q.rain, q.snow);

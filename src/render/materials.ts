@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { PALETTE } from '../world/classes';
 import { G, YEAR } from './leaves';
+import { FAR_SNOW, TURF, TURF_GLSL } from './turf';
 import { BEAM, FACADE, GROUND, LIB, SPRAWL, SURFACE } from './glsl';
 
 const color = (h: number) => new THREE.Color().setHex(h, THREE.SRGBColorSpace);
@@ -18,6 +19,8 @@ export const U = {
   /** 1 full summer leaf, 0 bare. */
   uLeaf: { value: 1 },
   uLeafTint: { value: new THREE.Color(1, 1, 1) },
+  /** Leaves on the ground, dandelions and clover, falling snow: each 0 to 1. */
+  uFallen: { value: 0 }, uBloom: { value: 0 }, uFall: { value: 0 },
   uGrassTint: { value: new THREE.Color(1, 1, 1) },
   uWind: { value: new THREE.Vector2(2, 0.6) },
   /** Wave height on the lake in feet, or -1 to follow the wind. */
@@ -106,16 +109,17 @@ const GRASSY = 'if (k >= 11 && k <= 15 || k == 19) c *= uGrassTint;';
 /** Ground and decks: colour and pattern come from the class id per vertex. */
 export function groundMaterial() {
   return lambert({
-    name: 'ground',
+    name: 'ground', uniforms: TURF,
     vHead: 'attribute float cls;\nflat varying float vCls;',
     vBegin: 'vCls = cls;',
-    fHead: `flat varying float vCls;\nuniform vec3 uPal[48];\nuniform vec3 uGrassTint;\n${GROUND}`,
+    fHead: `flat varying float vCls;\nuniform vec3 uPal[48];\nuniform vec3 uGrassTint;\n${GROUND}\n${TURF_GLSL}`,
     color: `int k = int(vCls + 0.5);
       vec3 c = uPal[k];
       ${GRASSY}
       float hold = 1.0, px = max(fwidth(vWP.x), fwidth(vWP.z));
-      if (n.y > 0.5) groundDetail(c, k, w, px, hold); else c *= 0.92 + 0.1 * vnoise(vec2(w.x + w.y, vWP.y) * 1.7);
-      diffuseColor.rgb = weathered(c, n, w, hold);`,
+      vec4 lies = coverAt(w);
+      if (n.y > 0.5) { groundDetail(c, k, w, px, hold); turf(c, k, w, px, lies); } else c *= 0.92 + 0.1 * vnoise(vec2(w.x + w.y, vWP.y) * 1.7);
+      diffuseColor.rgb = groundSnow(c, k, n, w, px, lies, hold);`,
   });
 }
 
@@ -294,7 +298,7 @@ export function farTreeMaterial() {
     fHead: 'varying vec4 vT;\nflat varying vec4 vWear;',
     // Bare trees far away are a see-through haze of twigs (alpha to coverage).
     color: `float g = vnoise(vWP.xz * 0.6);
-      vec3 c = vWear.rgb * mix(1.0, 0.62 + 0.62 * g, vWear.a) * mix(vec3(0.94, 0.96, 1.05), vec3(1.10, 1.05, 0.86), vT.y) * (0.55 + 0.5 * smoothstep(0.25, 1.0, vT.z));
+      vec3 c = mix(vec3(dot(vWear.rgb, vec3(0.3, 0.6, 0.1))), vWear.rgb, 0.84) * mix(1.0, 0.50 + 0.52 * g, vWear.a) * mix(vec3(0.94, 0.96, 1.05), vec3(1.10, 1.05, 0.86), vT.y) * (0.55 + 0.5 * smoothstep(0.25, 1.0, vT.z));
       diffuseColor.a = mix(0.42, 1.0, vWear.a);
       diffuseColor.rgb = weathered(c, n + vec3(0.0, 0.2 * vT.x, 0.0), w, mix(0.45, 0.8, vWear.a));`,
     glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, 5.0) * 0.55;',
@@ -334,7 +338,7 @@ export function farGroundMaterial(classes: THREE.DataTexture, res: number, outer
   return lambert({
     name: 'farground',
     uniforms: { uCls: { value: classes }, uOuter: { value: outer }, uRes: { value: new THREE.Vector2(res, half) } },
-    fHead: `uniform sampler2D uCls;\nuniform sampler2D uOuter;\nuniform vec2 uRes;\nuniform vec3 uPal[48];\nuniform vec3 uGrassTint;\nuniform vec2 uWind;\nuniform float uWaves;\nuniform sampler2D uMask;\n${SPRAWL}\n${WATER}\nbool loaded(vec2 g) { return g.x >= 0.0 && g.y >= 0.0 && g.x < uGrid.w && g.y < uGrid.w && texelFetch(uMask, ivec2(g), 0).r > 0.5; }`,
+    fHead: `uniform sampler2D uCls;\nuniform sampler2D uOuter;\nuniform vec2 uRes;\nuniform vec3 uPal[48];\nuniform vec3 uGrassTint;\nuniform vec2 uWind;\nuniform float uWaves;\nuniform sampler2D uMask;\n${SPRAWL}\n${WATER}\n${FAR_SNOW}\nbool loaded(vec2 g) { return g.x >= 0.0 && g.y >= 0.0 && g.x < uGrid.w && g.y < uGrid.w && texelFetch(uMask, ivec2(g), 0).r > 0.5; }`,
     color: `
       vec2 g = (w - uGrid.xy) / uGrid.z;
       ivec2 q = ivec2(floor((w - uGrid.xy) / uRes.x)), sz = textureSize(uCls, 0);
@@ -350,7 +354,7 @@ export function farGroundMaterial(classes: THREE.DataTexture, res: number, outer
       if (k >= 27 && k <= 29) water(c, glow, k, w, V, length(cameraPosition - vWP));
       else {
         if (k == 36) c = sprawl(w, max(fwidth(w.x), fwidth(w.y)));
-        c = weathered(c * (0.93 + 0.12 * vnoise(w * 0.03)), vec3(0.0, 1.0, 0.0), w, 0.9);
+        c = farSnow(c * (0.93 + 0.12 * vnoise(w * 0.03)), k, w);
         if (k == 36) glow += LAMP * uNight * (0.03 + 0.5 * step(0.985, h21(floor(w / 14.0))) * smoothstep(9.0, 2.0, fwidth(w.x)));
       }
       diffuseColor.rgb = c;`,

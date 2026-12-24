@@ -1,0 +1,53 @@
+import { C, isWater } from '../classes';
+import type { Instances } from './plants';
+
+/** What lies on the ground depends on more than its class. One texel per metre: distance to the next other surface, how much crown is overhead,
+ *  how near a trunk is, and how near a wall or the water. */
+export const COVER = 256;
+/** Metres that the first and the last channel reach. */
+export const EDGE = 8, WALL = 12;
+
+const GROUP = new Uint8Array(256).fill(7);
+for (const c of [C.STREET, C.HIGHWAY, C.PAINT_WHITE, C.PAINT_YELLOW, C.PAINT_GREEN]) GROUP[c] = 1;
+for (const c of [C.SIDEWALK, C.PLAZA, C.PAVED, C.CURB, C.STEPS]) GROUP[c] = 2;
+for (const c of [C.LAWN, C.GRASS, C.MEADOW, C.WOODS, C.FLOWERS, C.DIRT, C.PITCH]) GROUP[c] = 3;
+for (const c of [C.ALLEY, C.SERVICE, C.PARKING, C.LOT_PAINT]) GROUP[c] = 4;
+for (const c of [C.PATH, C.TRAIL]) GROUP[c] = 5;
+for (const c of [C.LAKE, C.RIVER, C.POND]) GROUP[c] = 6;
+GROUP[C.SAND] = 8;
+
+/** Steps to the nearest marked cell of an n x n raster, straight 5 and across 7. */
+function spread(d: Uint16Array, n: number) {
+  for (let j = 0, o = 0; j < n; j++) for (let i = 0; i < n; i++, o++) {
+    let v = d[o]; if (!v) continue;
+    if (i) v = Math.min(v, d[o - 1] + 5); if (j) { v = Math.min(v, d[o - n] + 5); if (i) v = Math.min(v, d[o - n - 1] + 7); if (i < n - 1) v = Math.min(v, d[o - n + 1] + 7); }
+    d[o] = v;
+  }
+  for (let j = n - 1, o = n * n - 1; j >= 0; j--) for (let i = n - 1; i >= 0; i--, o--) {
+    let v = d[o]; if (!v) continue;
+    if (i < n - 1) v = Math.min(v, d[o + 1] + 5); if (j < n - 1) { v = Math.min(v, d[o + n] + 5); if (i < n - 1) v = Math.min(v, d[o + n + 1] + 7); if (i) v = Math.min(v, d[o + n - 1] + 7); }
+    d[o] = v;
+  }
+}
+
+export function buildCover(cls: Uint8Array, trees: Instances, size: number): Uint8Array {
+  const N = Math.round(Math.sqrt(cls.length)), M = COVER, k = N / M, per = (size / N) / 5, out = new Uint8Array(M * M * 4), edge = new Uint16Array(N * N).fill(9999), wall = new Uint16Array(N * N).fill(9999);
+  for (let j = 0, o = 0; j < N; j++) for (let i = 0; i < N; i++, o++) {
+    const c = cls[o], g = GROUP[c];
+    if ((i && GROUP[cls[o - 1]] !== g) || (j && GROUP[cls[o - N]] !== g) || (i < N - 1 && GROUP[cls[o + 1]] !== g) || (j < N - 1 && GROUP[cls[o + N]] !== g)) edge[o] = 2;
+    if (c === C.BUILDING || isWater(c)) wall[o] = 0;
+  }
+  // The first pass leaves zeros alone, so edges start at 2: the border runs along the side of a cell, not through its middle.
+  spread(edge, N); spread(wall, N);
+  const at = (d: Uint16Array, i: number, j: number) => { let s = 0; for (let b = 0; b < k; b++) for (let a = 0; a < k; a++) s += d[(j * k + b) * N + i * k + a]; return (s / (k * k)) * per; };
+  for (let j = 0, o = 0; j < M; j++) for (let i = 0; i < M; i++, o += 4) { out[o] = Math.min(255, (at(edge, i, j) / EDGE) * 255); out[o + 3] = Math.min(255, (at(wall, i, j) / WALL) * 255); }
+  for (let t = 0; t < trees.n; t++) {
+    const q = t * 16, x = trees.m[q + 12], z = trees.m[q + 14], r = Math.hypot(trees.m[q], trees.m[q + 2]) * 1.15, R = Math.ceil(r + 1), ci = Math.floor(x), cj = Math.floor(z);
+    for (let j = Math.max(0, cj - R); j <= Math.min(M - 1, cj + R); j++) for (let i = Math.max(0, ci - R); i <= Math.min(M - 1, ci + R); i++) {
+      const d = Math.hypot(i + 0.5 - x, j + 0.5 - z), o = (j * M + i) * 4, c = Math.max(0, 1 - (d / r) ** 2) * 200;
+      if (c) out[o + 1] = Math.min(255, out[o + 1] + c * (1 - out[o + 1] / 300));
+      out[o + 2] = Math.max(out[o + 2], Math.max(0, 1 - d / 3) * 255);
+    }
+  }
+  return out;
+}

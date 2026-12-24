@@ -88,7 +88,8 @@ function material(uniforms: Record<string, { value: unknown }>) {
         ${HOLES}
         #endif
         n = normalize(mix(n, facet, vKind > 2.5 ? 0.25 : 0.38));
-        c = vLeaf * mix(vec3(0.94, 0.96, 1.05), vec3(1.10, 1.05, 0.86), vTone) * (0.70 + 0.55 * g) * (0.90 + 0.22 * h31(floor(facet * 5.0) + floor(vTone * 50.0))) * (0.42 + 0.72 * vShade);
+        vec3 lf = mix(vec3(dot(vLeaf, vec3(0.3, 0.6, 0.1))), vLeaf, 0.84);
+        c = lf * mix(vec3(0.94, 0.96, 1.05), vec3(1.10, 1.05, 0.86), vTone) * (0.58 + 0.50 * g) * (0.90 + 0.22 * h31(floor(facet * 5.0) + floor(vTone * 50.0))) * (0.42 + 0.72 * vShade);
         // Sun through the leaves, seen from below.
         if (vKind < 1.5) glow += vLeaf * uSunCol * (0.16 * pow(max(dot(-V, uSunDir), 0.0), 3.0) + 0.05) * (0.4 + g) * vShade * (1.0 - uSnow * 0.5);
         if (vKind > 2.5) {

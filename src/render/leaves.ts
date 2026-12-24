@@ -18,5 +18,8 @@ vec4 wear(float kind, float seed, int row) {
   float d = mod(uDay + (seed - 0.5) * ${SPREAD.toFixed(1)} + 366.0, 366.0) * 0.5 - 0.5, i = floor(d);
   int y = int(kind + 0.5) * 2 + row;
   vec4 a = texelFetch(uYear, ivec2(int(mod(i + ${CAL}.0, ${CAL}.0)), y), 0), b = texelFetch(uYear, ivec2(int(mod(i + 1.0, ${CAL}.0)), y), 0), c = mix(a, b, d - i);
-  return vec4(pow(c.rgb, vec3(2.2)), c.a);
+  c.rgb = pow(c.rgb, vec3(2.2));
+  // No two maples turn alike: some go gold, some stay orange.
+  if (kind > 0.5 && kind < 1.5) c.rgb = mix(c.rgb, vec3(0.70, 0.37, 0.05), smoothstep(0.25, 0.85, fract(seed * 5.31)) * clamp((c.r - c.g) * 3.0, 0.0, 1.0));
+  return c;
 }`;
