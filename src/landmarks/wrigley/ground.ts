@@ -159,7 +159,7 @@ function carve(g: THREE.BufferGeometry, ring: P2[]) {
 }
 
 /** The whole block of the ballpark is paved with brick, from the walls to the curbs and across the plaza. The map has it as sidewalk, plaza, gravel path and strips of grass. */
-const BLOCK: P2[] = [[-543.5, -3026.3], [-358.6, -3021.7], [-361.5, -3227], [-663.5, -3227]], [BX0, BX1, BZ0, BZ1] = xs(BLOCK), PAVING = new Set<number>([C.PATH, C.PLAZA, C.SIDEWALK, C.PAVED]), SOFT = new Set<number>([C.LAWN, C.GRASS, C.FLOWERS]);
+const BLOCK: P2[] = [[-543.5, -3026.3], [-358.6, -3021.7], [-361.5, -3227], [-663.5, -3227]], [BX0, BX1, BZ0, BZ1] = xs(BLOCK), PAVING = new Set<number>([C.PATH, C.PLAZA, C.SIDEWALK, C.PAVED, C.STEPS]), SOFT = new Set<number>([C.LAWN, C.GRASS, C.FLOWERS]);
 /** The one lawn that stays. */
 const LAWN: P2[] = [[-601.6, -3152], [-589.6, -3132.6], [-581.5, -3131.4], [-571, -3134.4], [-567.8, -3138.6], [-564.6, -3139.6], [-564.6, -3157.2], [-568.6, -3162.6], [-577.4, -3162.8], [-595.8, -3158.9], [-601.4, -3156.6]];
 function repave(c: Chunk) {

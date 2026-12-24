@@ -45,7 +45,7 @@ function bronze(S: Shape, x: number, y: number, z: number, a: number, f: Figure,
 }
 /** Statue on a granite block. `yaw` is the way it looks, as for the player. */
 function statue(K: Kit, x: number, z: number, y: number, yaw: number, f: Figure, h = 1.1) {
-  const D = K.draw, a = yaw + Math.PI / 2, X = x - K.x, Z = z - K.z, g = 0x6d6a66;
+  const D = K.draw, a = yaw + Math.PI / 2, X = x - K.x, Z = z - K.z, g = 0x4b494a;
   D.at(X, y, Z, a); D.box(0, 0.08, 0, 1.7, 0.3, 1.7, shade(g, 0.85), M.STONE, 'b'); D.box(0, h / 2 + 0.1, 0, 1.36, h, 1.36, g, M.GLOSS, 'b'); D.box(0.69, h * 0.6, 0, 0.03, 0.34, 0.72, PAINT.brass, M.GLOSS); D.at(0, 0, 0, 0);
   bronze(D, X, y + h + 0.1, Z, a, f);
   K.post(X, Z, 0.88, y - 1, y + h + 0.1); K.post(X, Z, 0.45, y, y + h + 2.3);

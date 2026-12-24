@@ -28,6 +28,18 @@ export function house(k: Kit, o: House, front: (S: Shape, l: number, i: number, 
 export function plain(S: Shape, y: number, z: number, w: number, h: number, lit: boolean) { const q = (x: number, a: number, b: number, lo: number, hi: number, c: number, m = 0) => S.quad([x, lo, z + b], [x, lo, z + a], [x, hi, z + a], [x, hi, z + b], c, m), r = w / 2; q(0.02, -r - 0.07, r + 0.07, y - 0.05, y + h + 0.05, DARK); q(0.035, -r, r, y, y + h, 0x2c353b, lit ? M.WINDOW : G); q(0.05, -r, r, y + h * 0.5, y + h * 0.5 + 0.06, DARK); q(0.03, -r - 0.15, r + 0.15, y - 0.25, y - 0.05, LIME, CUT); q(0.03, -r - 0.15, r + 0.15, y + h + 0.05, y + h + 0.28, LIME, CUT); }
 export const edge = (r: XZ[], i: number): [number, number, number, number] => { const a = r[i], b = r[(i + 1) % r.length]; return [a[0], a[1], b[0], b[1]]; };
 
+/** Coping on a wall round an outline, mitred at the corners: `out` metres over the wall outside, `inn` inside. */
+export function rim(S: Shape, r: XZ[], y0: number, y1: number, out: number, inn: number, color: number, code = CUT) {
+  const n = r.length, side = (i: number): XZ => { const [ax, az, bx, bz] = edge(r, (i + n) % n), l = Math.hypot(bx - ax, bz - az); return [-(bz - az) / l, (bx - ax) / l]; };
+  const at = (i: number, d: number, y: number) => { const [a, b] = side(i - 1), [c, e] = side(i), k = d / Math.max(0.35, 1 + a * c + b * e), v = r[i % n]; return [v[0] + (a + c) * k, y, v[1] + (b + e) * k]; };
+  for (let i = 0; i < n; i++) { const j = i + 1; S.quad(at(i, out, y1), at(j, out, y1), at(j, -inn, y1), at(i, -inn, y1), color, code); S.quad(at(i, out, y0), at(j, out, y0), at(j, out, y1), at(i, out, y1), color, code); S.quad(at(j, -inn, y0), at(i, -inn, y0), at(i, -inn, y1), at(j, -inn, y1), color, code); }
+}
+/** A shrub `h` high on the ground at `y`, with `n` small blossoms on its upper half. */
+export function shrub(S: Shape, x: number, y: number, z: number, r: number, h: number, green: number, n = 0, color = 0xe9e4da, turn = 0) {
+  S.ball(x, y, z, r, h, r, 5, green, M.FOLIAGE, -0.1);
+  for (let i = 0; i < n; i++) { const a = turn + i * 2.4, e = 0.25 + (0.62 * i) / n, k = Math.cos(e * Math.PI / 2); S.ball(x + Math.cos(a) * r * k * 0.98, y + Math.sin(e * Math.PI / 2) * h * 0.98, z + Math.sin(a) * r * k * 0.98, 0.055, 0.045, 0.055, 4, color); }
+}
+
 /** An opening in a front: from z0 to z1 and from y0 to y1, `d` deep. `back` draws what is at its end, in the plane x = -d. */
 export interface Hole { z: [number, number]; y: [number, number]; d: number; floor?: number; inner?: number; back?: (x: number) => void }
 /** Front wall with openings one can look into. */

@@ -203,7 +203,8 @@ export class Game {
       let far = 0;
       find: for (const k of [0, 8, -8, 17, -17, 28, -28]) for (const s of [1, -1]) for (let r = 5; r < 17; r++) {
         const u = l.x + dx * k - dz * r * s, v = l.z + dz * k + dx * r * s;
-        if (W.surface(u, v).cls !== C.SIDEWALK) continue;
+        const on = W.surface(u, v).cls;
+        if (on !== C.SIDEWALK && on !== C.BRICKS) continue;
         const o = this.openSpot(u, v);
         if (!o || Math.hypot(o[0] - u, o[1] - v) > 2) continue;
         for (const a of to) { const d = this.open(o[0], o[1], a); if (d > far + 2) { far = d; at[0] = o[0]; at[1] = o[1]; l.yaw = a; } }

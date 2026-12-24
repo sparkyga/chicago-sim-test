@@ -6,7 +6,7 @@ import { Bay } from './bay';
 import { face } from './faces';
 import { Kit, PAINT, Signs, UP, readK, shade } from './kit';
 import { GALLERY_Y, S_WALL, at, out, type P2 } from './plan';
-import { MARQUEE_K, TERRACE_BAYS, lower } from './street';
+import { MARQUEE_K, SLANTS, TERRACE_BAYS, lower } from './street';
 import { bayWidth } from './seats';
 
 /** The red marquee over the main gate and the building at the Gallagher Way gate. */
@@ -25,6 +25,8 @@ export function marquee(): { K: Kit; extra: THREE.Object3D[]; night: (on: boolea
   for (const s of [1, -1]) { K.bar(P(s * 5.12, 0.2, OUT0 - 0.12), P(s * 5.12, 5.3, OUT0 - 0.12), 0.16, PAINT.steel); for (let i = 0; i < 8; i++) K.bar(P(s * 4.7, 0.6 + i * 0.66, OUT0 - 0.24), P(s * 5.95, 0.6 + i * 0.66, OUT0 - 0.24), 0.11, PAINT.steel, 0, 3); for (const y of [0.5, 2.3, 4.6]) K.bar(P(s * 4.6, y, OUT0 + 0.02), P(s * 4.6, y, S_WALL + 0.2), 0.13, PAINT.steel); }
   K.block([[-5.3, OUT0], [5.3, OUT0], [5.3, OUT1], [-5.3, OUT1]].map(([x, s]): [number, number] => { const p = P(x, 0, s); return [p[0], p[2]]; }), FOOT, FOOT + 6);
   for (const x of [-3.9, -1.3, 1.3, 3.9]) { const y = -0.14; K.bar(P(x, 0, OUT0 + 0.12), P(x, y - 0.12, OUT0 + 0.12), 0.07, PAINT.steel); D.quad(P(x - 0.2, y, OUT0 - 0.02), P(x + 0.2, y, OUT0 - 0.02), P(x + 0.2, y - 0.22, OUT0 + 0.24), P(x - 0.2, y - 0.22, OUT0 + 0.24), 0xffe2b0, M.LAMP, true); } // small floodlights on the wall below
+  // Slanted poles left and right; their flags fly with the others on the roof.
+  for (const { foot: f, top: t } of SLANTS) { const a = K.w(f[0], f[2], f[1]), b = K.w(t[0], t[2], t[1]); K.bar(a, b, 0.09, 0xe6e2d6); D.box(a[0], a[1] - 0.05, a[2], 0.3, 0.42, 0.3, PAINT.steel); D.ball(b[0], b[1] + 0.05, b[2], 0.1, 0.1, 0.1, 6, PAINT.brass); }
   // Front, drawn on a sheet of its own; the neon on a second one that shows after dark.
   const w = Math.round(10.6 * PX), h = Math.round(TOP * PX), X = (x: number) => w / 2 + x * PX, Y = (y: number) => h - y * PX;
   const sheet = (draw: (c: CanvasRenderingContext2D) => void, lit: number) => {
@@ -48,7 +50,7 @@ export function marquee(): { K: Kit; extra: THREE.Object3D[]; night: (on: boolea
     for (const y of [1.45, 1.3]) { c.beginPath(); c.moveTo(X(-5.2), Y(y)); c.lineTo(X(5.2), Y(y)); c.stroke(); }
   };
   const day = sheet((c) => {
-    c.fillStyle = '#c5322f'; c.fillRect(0, 0, w, h); c.fillStyle = '#b92b2b'; c.fillRect(0, Y(4.05), w, h); c.fillStyle = '#cf3a35'; c.fillRect(0, Y(1.2), w, h);
+    c.fillStyle = '#d63a30'; c.fillRect(0, 0, w, h); c.fillStyle = '#cc332c'; c.fillRect(0, Y(4.05), w, h); c.fillStyle = '#dc4135'; c.fillRect(0, Y(1.2), w, h);
     c.fillStyle = 'rgba(120,16,18,.35)'; for (const y of [5.25, 4.5]) c.fillRect(0, Y(y), w, 2); for (let x = 1; x < 6; x++) c.fillRect((w * x) / 6, 0, 2, Y(3.4)); // seams of the sheet metal
     trim(c, '#f6e9df', 4); c.fillStyle = '#14110f'; c.fillRect(X(-4.55), Y(3.18), 9.1 * PX, 1.56 * PX);
     words(c, (px) => (q) => { c.fillStyle = '#7f1719'; c.fillText(q, 3, px * 0.05 + 4); c.fillStyle = '#fbf4e8'; c.fillText(q, 0, px * 0.05); c.strokeStyle = '#e3a79c'; c.lineWidth = px * 0.035; c.strokeText(q, 0, px * 0.05); });

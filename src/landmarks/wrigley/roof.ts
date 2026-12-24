@@ -1,11 +1,11 @@
 import { M } from '../../game/art';
 import { C } from '../../world/classes';
-import { flagMesh, number, plain, stripes, year, type Flag } from './flags';
+import { city, flagMesh, number, plain, stripes, word, year, type Flag } from './flags';
 import { Bay } from './bay';
 import { Kit, PAINT, frames, shade } from './kit';
 import { FRAMES, LOWROOF, MAST, POLES, ROOF, S_BACK, TOWERS, at, fieldY, type P2 } from './plan';
 
-import { COLS, STUCCO } from './street';
+import { COLS, SLANTS, STUCCO } from './street';
 
 /** Paint of the light towers and of the rails between them. */
 const WHITE = 0xd3d6d0;
@@ -137,5 +137,6 @@ export function flags() {
   POLES.forEach((p, i) => (i ? ['23', '26', '31'] : ['10', '14', '31']).forEach((n, j) => F.push({ x: p.x, y: fieldY(p.x, p.z) + p.h - 1.1 - j * 2, z: p.z, w: 2.2, h: 1.5, art: n })));
   F.push({ x: MAST.x, y: MAST.y1 - 0.1, z: MAST.z, w: 2.9, h: 1.7, art: 'us' });
   for (const o of [-MAST.half + 0.1, 0, MAST.half - 0.1]) for (let i = 0; i < 5; i++) F.push({ x: MAST.x + o * 0.73, y: MAST.yard - 0.2 - i * 0.82, z: MAST.z + o * 0.683, w: 1.15, h: 0.6, art: colors[(i + Math.round(o + 3)) % 3] });
-  return flagMesh(F, { blue: plain('#24478f', '#f4f1ea'), red: plain('#b9292f', '#f4f1ea'), white: plain('#f4f1ea', '#24478f'), us: stripes, y1907: year('1907'), y1908: year('1908'), y2016: year('2016'), 10: number('10'), 14: number('14'), 23: number('23'), 26: number('26'), 31: number('31') });
+  SLANTS.forEach(({ top: [x, z, y] }, i) => F.push({ x, y: y - 0.05, z, w: 1.75, h: 1.15, art: ['city', 'cubs', 'home', 'us', 'cubs', 'city'][i], hang: 0.45 }));
+  return flagMesh(F, { blue: plain('#24478f', '#f4f1ea'), red: plain('#b9292f', '#f4f1ea'), white: plain('#f4f1ea', '#24478f'), us: stripes, y1907: year('1907'), y1908: year('1908'), y2016: year('2016'), 10: number('10'), 14: number('14'), 23: number('23'), 26: number('26'), 31: number('31'), cubs: word('CUBS', '#24478f', '#f4f1ea'), home: word('CHICAGO', '#f4f1ea', '#b9292f'), city });
 }

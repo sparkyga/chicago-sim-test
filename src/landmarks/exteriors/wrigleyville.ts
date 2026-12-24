@@ -5,6 +5,7 @@ import { Shape } from '../../world/build/shape';
 import type { World } from '../../world/world';
 import { curtain, each, glaze, mine, volume } from './facade';
 import { box, glow, warm, write, type Kit, type Place } from './kit';
+import { rim, shrub } from './houses';
 import { flat, walls, type XZ } from './roofs';
 
 /** What stands around the ballpark: the hotel across Clark Street, the offices at the head of Gallagher Way with their shops and the big screen, the
@@ -117,9 +118,9 @@ export function plazaSigns(k: Kit) {
     for (const f of [0, Math.PI]) p.board(2.1, 5.8, (c, W, H) => { box(c, 0, 0, W, H, '#26282b'); c.save(); c.translate(W / 2, H / 2); c.rotate(Math.PI / 2); write(c, 'GALLAGHER WAY', 0, 0, H * 0.9, W * 0.5, '#f6f6f2', { lit: true }); c.restore(); }, f ? -0.27 : 0.27, 4.2, 0, { a: f, key: 'pylon', px: 90 }); }
   for (const r of BEDS) {
     const c = r.reduce((q, v) => [q[0] + v[0] / r.length, q[1] + v[1] / r.length], [0, 0]), p = k.at(c[0], c[1]), D = p.draw, q = mine(p, r), T = 0.72 + Math.max(...q.map(([x, z]) => p.under(x, z)));
-    walls(D, q, T - 1.4, T, 0x9a5a42, B); flat(D, q, T - 0.1, 0x5a4634); p.block(q, T - 1.6, T); q.forEach((a, i) => { const e = q[(i + 1) % q.length]; D.beam([a[0], T + 0.02, a[1]], [e[0], T + 0.02, e[1]], 0.26, 0xb8a58c, CUT); });
+    walls(D, q, T - 1.4, T, 0x9a5a42, B); flat(D, q, T - 0.1, 0x5a4634); p.block(q, T - 1.6, T); rim(D, q, T - 0.1, T + 0.04, 0.05, 0.3, 0xb8a58c);
     const inside = (x: number, z: number) => { let o = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) { const [a, b] = q[i], [e, f] = q[j]; if (b > z !== f > z && x < ((e - a) * (z - b)) / (f - b) + a) o = !o; } return o; }, X = q.map((v) => v[0]), Z = q.map((v) => v[1]), x0 = Math.min(...X), z0 = Math.min(...Z), dx = Math.max(...X) - x0, dz = Math.max(...Z) - z0;
-    for (let i = 0, n = 0; i < 900 && n < 46; i++) { const x = x0 + dx * ((i * 0.618034) % 1), z = z0 + dz * ((i * 0.754878) % 1); if (![[0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]].every(([a, b]) => inside(x + a, z + b))) continue; n++; const h = 0.3 + ((i * 7) % 5) * 0.07; D.ball(x, T - 0.1, z, 0.26, h, 0.26, 5, n % 3 ? 0x5f8a43 : 0x4f7a3c, M.FOLIAGE, -0.1); if (n % 3) D.box(x, T - 0.1 + h, z, 0.2, 0.1, 0.2, [0xf0c53c, 0xe8963a, 0xf4d766][n % 3], 0, 'b'); }
+    for (let i = 0, n = 0; i < 900 && n < 46; i++) { const x = x0 + dx * ((i * 0.618034) % 1), z = z0 + dz * ((i * 0.754878) % 1); if (![[0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]].every(([a, b]) => inside(x + a, z + b))) continue; n++; const h = 0.3 + ((i * 7) % 5) * 0.07; shrub(D, x, T - 0.1, z, 0.28, h, n % 3 ? 0x5f8a43 : 0x4f7a3c, n % 3 ? 6 : 0, [0xf0c53c, 0xe8963a, 0xf4e3a0, 0xc8455a][(n * 7) % 4], i); }
   }
   fountain(k);
 }

@@ -11,7 +11,7 @@ export const GATE_TOP = 11.2, Y_EAVE = 11.45;
 const Y_TILE = 12.3, Y_BRICK = 15.15, Y_BEAM = 15.8, Y_RAIL = 16.62, Y_HAND = 17.5, Y_BAND = 20.72;
 /** The wall stands this far before the line of the plan, and is this thick. */
 const PROUD = 0.2, IN = -0.5;
-export const STUCCO = 0xcdc6b4, STEEL = PAINT.steel, TILE = 0x9a4a3a;
+export const STUCCO = 0xd3cbae, STEEL = PAINT.steel, TILE = 0xb05a43;
 const SILL = 0xefece3, GLASS = 0x2b343a, SASH = 0x24332c, BAND = 0xe3dfd2;
 
 /** Frames at which a column stands before the wall. Where the stands bend they are far apart at the street, so three bays share two frames there, or four share three. */
@@ -20,6 +20,9 @@ for (let k = 0; k <= FRAMES; k++) { if (k <= 20 || (k >= 32 && k <= 36) || k >= 
 const LINE = COLS.map((k): P2 => at(k, S_WALL + PROUD));
 /** Bay `i` between two columns, straight, in the frame of a kit. */
 export const bayAt = (K: Kit, i: number) => Bay.chain(K, LINE.map(([x, z]): P2 => [x - K.x, z - K.z]), i);
+
+/** Poles that lean out over the sidewalk on both sides of the marquee, from the columns: foot and top. */
+export const SLANTS = [24, 74 / 3, 76 / 3, 80 / 3, 82 / 3, 28].map((k) => ({ foot: [...at(k, S_WALL + 0.62), 13.7] as [number, number, number], top: [...at(k, S_WALL + 4.3), 18.1] as [number, number, number] }));
 
 const isRamp = (k: number) => RAMPS.some((r) => k >= Math.min(r.a, r.b) - 0.01 && k < Math.max(r.a, r.b) - 0.01);
 export type Kind = 'gate' | 'covered' | 'iron' | 'wall' | 'store' | 'tickets';
@@ -97,7 +100,7 @@ export function facade(signs: Signs): { street: Kit; upper: Kit } {
     const k = COLS[i], kind = kindOf(k), deep = reach(k), ends = `${i ? (reach(COLS[i - 1]) !== deep || covers(COLS[i - 1]) ? 'l' : '') : 'L'}${i < n - 1 ? (reach(COLS[i + 1]) !== deep || covers(COLS[i + 1]) ? 'r' : '') : 'R'}`, B = Bay.chain(K, chain, i), V = Bay.chain(U, chain, i), w = B.w, m = w / 2, door = TERRACE_BAYS.includes(k);
     lower(B, V, signs, { kind, g: Math.min(street(k), street(COLS[i + 1])), i, ramp: isRamp(k), door, covered: covers(k), deep, ends });
     columns(V, Y_BEAM, Y_BAND + 0.1, true);
-    V.strip(0, 20.3, w, 20.3, -0.2, 0.16, STEEL).strip(0, 20.35, w * 0.16, Y_BAND - 1.4, -0.2, 0.09, STEEL).strip(w, 20.35, w * 0.84, Y_BAND - 1.4, -0.2, 0.09, STEEL);
+    V.strip(0, 20.3, w, 20.3, -0.2, 0.16, STEEL).strip(0, Y_BAND - 1.4, w * 0.16, 20.3, -0.2, 0.09, STEEL).strip(w, Y_BAND - 1.4, w * 0.84, 20.3, -0.2, 0.09, STEEL); // knee braces up to the beam
     // Right under the edge of the roof: pale panels between green flanges at the corner, a pale lattice girder along both sides.
     V.box(0, w, Y_BAND, Y_BAND + 0.17, 0.26, 0.52, STEEL, 0, 'klr');
     if (k > 20.5 && k < 31.9) V.rect(0, w, Y_BAND + 0.17, 21.75, 0.45, BAND).back(0, w, Y_BAND, 21.75, 0.26, shade(STEEL, 0.7));
