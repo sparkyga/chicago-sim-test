@@ -7,7 +7,8 @@ import { FLOOR } from './line';
 
 /** Half width over the doors and over the inner walls, half length of the body, door positions and half opening. */
 export const SIDE = 1.4, INNER = 1.3, BODY = 7.15, DOOR = 3.55, GAPE = 0.66;
-const SILL = 1.96, HEAD = 2.86, EAVE = 3.14, TOP = 3.62;
+export const SILL = 1.96, HEAD = 2.86;
+const EAVE = 3.14, TOP = 3.62;
 /** Seats: x, z, and the way the sitter faces (0 is forward). Benches by the car ends face the aisle. */
 export const SEATS: [number, number, number][] = [];
 for (const s of [1, -1]) {

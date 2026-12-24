@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { audio } from '../../core/audio';
-import { key } from '../../core/input';
+import { key, type Key } from '../../core/input';
 import type { Pose as Figure } from '../../game/avatar';
 import type { Act, Game } from '../../game/game';
 import { EYE, OWN } from '../../player/player';
@@ -15,7 +15,7 @@ const WALK = 2.3, SITTING = 1.2;
 const E = (label: string) => key('KeyE', 'E', label), SPACE = (label: string) => key('Space', 'Space', label), V = (label: string) => key('KeyV', 'V', label);
 
 /** Aboard: which train and car, where in it, and what the player is up to. */
-interface Trip {
+export interface Trip {
   tr: Train; car: number;
   /** Feet in the car's frame. */
   x: number; z: number;
@@ -31,11 +31,27 @@ interface Trip {
   lift: number; dist: number;
 }
 
+/** Somebody who has something at the player's seat, such as window.ts. */
+export interface Guest {
+  keys(): Key[];
+  takes(code: string): boolean;
+  /** Before the ride looks at the keys: true while hands and eyes are busy. */
+  input(dt: number, t: Trip): boolean;
+  /** The car has turned by so much. */
+  turned(d: number): void;
+  /** Move the eyes; `a` is the turn of the car. */
+  view(cam: THREE.PerspectiveCamera, a: number): void;
+  /** Where the figure is in the end, from its seat, in the frame of the car. */
+  body(x: number, y: number, z: number): void;
+  pose(sit: Figure): Figure;
+}
+
 /** Getting on, riding and getting off. */
 export class Ride {
   trip: Trip | null = null;
+  guest: Guest | null = null;
   private room: Room = { x: 0, z: 0, a: 0, hx: 7.2, hz: INNER + 0.04, y0: 0, y1: 0, color: 0xfff0d8, level: 0, keep: 0.46 };
-  private act!: Act;
+  act!: Act;
   private step = 0;
   private told = 0;
 
@@ -86,7 +102,7 @@ export class Ride {
     this.trip = { tr, car, x, z, seat: -1, from: tr.line.halts[tr.halt].id, outside: false, inYaw: 0, inPitch: 0, a: Q.a, next: -1, at: tr.halt, warned: false, lift: 0, dist: 12 };
     g.rooms.add(this.room);
     audio.play('step');
-    this.act = { title: Ride.title(tr), note: '', keys: [], why: 'You are on a train', update: (dt) => this.ride(dt), view: (dt, cam) => this.view(dt, cam), pose: (dt) => this.pose(dt), cancel: () => this.end() };
+    this.act = { title: Ride.title(tr), note: '', keys: [], why: 'You are on a train', update: (dt) => this.ride(dt), view: (dt, cam) => this.view(dt, cam), pose: (dt) => this.pose(dt), cancel: () => this.end(), takes: (c) => !!this.guest?.takes(c) };
     g.act = this.act;
     this.words();
   }
@@ -122,10 +138,10 @@ export class Ride {
   private words() {
     const t = this.trip!, { tr } = t, L2 = tr.line, n = L2.next(tr.t);
     this.act.note = tr.halt >= 0 ? `At ${L2.halts[tr.halt].name}` : n >= 0 ? `Next stop ${L2.halts[n].name}` : '';
-    const id = `${t.seat >= 0}${t.outside}`;
+    const more = this.guest?.keys() ?? [], id = `${t.seat >= 0}${t.outside}${more.map((k) => k.code + k.label).join()}`;
     if (this.wordsId === id && this.act.keys!.length) return;
     this.wordsId = id;
-    this.act.keys = [E('Get off'), SPACE(t.seat >= 0 ? 'Stand' : 'Sit'), V(t.outside ? 'Inside' : 'Outside')];
+    this.act.keys = [E('Get off'), ...(more.some((k) => k.code === 'Space') ? [] : [SPACE(t.seat >= 0 ? 'Stand' : 'Sit')]), V(t.outside ? 'Inside' : 'Outside'), ...more];
   }
   private wordsId = '';
 
@@ -140,13 +156,13 @@ export class Ride {
 
   /** Runs instead of walking. */
   private ride(dt: number) {
-    const { g } = this, t = this.trip!, { tr } = t, P = g.player, I = g.input, open = tr.halt >= 0 && tr.open > 0.7 ? tr.side : 0;
+    const { g } = this, t = this.trip!, { tr } = t, P = g.player, I = g.input, open = tr.halt >= 0 && tr.open > 0.7 ? tr.side : 0, busy = !!this.guest?.input(dt, t);
     if (I.hit('KeyV')) { // the game has just switched its own walking camera: put that back
       const c = g.store.data.camera; c.foot = c.foot === 'first' ? 'third' : 'first';
       t.outside = !t.outside;
       if (t.outside) { t.inYaw = P.yaw; t.inPitch = P.pitch; P.yaw = t.a - Math.PI / 2 - 0.62; P.pitch = -0.2; t.dist = 9; t.lift = 0; } else { P.yaw = t.inYaw; P.pitch = t.inPitch; }
     }
-    if (I.hit('Space')) { I.eat('Space'); this.sit(); }
+    if (!busy && I.hit('Space')) { I.eat('Space'); this.sit(); }
     if (I.hit('KeyE')) {
       I.eat('KeyE');
       if (open) { const d = t.x > 0 ? DOOR : -DOOR; this.off(d, (EDGE + 0.75) * open, true); return; }
@@ -154,7 +170,7 @@ export class Ride {
       g.hud.say(tr.halt >= 0 ? (tr.t < tr.line.halts[tr.halt].from + 3 ? 'The doors are about to open' : 'The doors are closing. Next stop then.') : n >= 0 ? `The doors open at ${tr.line.halts[n].name}` : 'Wait for the next stop', 2.6);
     }
     P.yaw += ((I.held('ArrowLeft') ? 1 : 0) - (I.held('ArrowRight') ? 1 : 0)) * 1.9 * dt;
-    if (!t.outside) {
+    if (!t.outside && !busy) {
       const [f, r] = I.move(), m = Math.hypot(f, r);
       if (m > 0.15) {
         if (t.seat >= 0) { if (m > 0.5) this.sit(); } else {
@@ -209,7 +225,7 @@ export class Ride {
     t.tr.line.car(s, Q);
     let d = (Q.a - t.a) % (Math.PI * 2);
     if (d > Math.PI) d -= Math.PI * 2; else if (d < -Math.PI) d += Math.PI * 2;
-    P.yaw += d; t.inYaw += d; t.a = Q.a;
+    P.yaw += d; t.inYaw += d; t.a = Q.a; this.guest?.turned(d);
     const c = Math.cos(Q.a), sn = Math.sin(Q.a);
     P.x = Q.x + t.x * c + t.z * sn; P.z = Q.z - t.x * sn + t.z * c; P.y = Q.y + FLOOR + Math.sin(Q.p) * t.x;
     P.vx = c * t.tr.v; P.vz = -sn * t.tr.v; P.vy = 0; P.eyeY = P.y + (t.seat >= 0 ? SITTING : EYE); P.grounded = true; P.swimming = false;
@@ -231,9 +247,12 @@ export class Ride {
     if (!t.outside) {
       const h = P.eyeY - P.y, z = t.z - roll * h; // leaning with the car
       cam.position.set(Q.x + t.x * c + z * s, P.eyeY + roll * t.z, Q.z - t.x * s + z * c);
+      this.guest?.view(cam, Q.a);
       const along = P.yaw - (Q.a - Math.PI / 2);
       cam.rotation.set(P.pitch + Q.p * Math.cos(along) + roll * Math.sin(along), P.yaw, -roll * Math.cos(along) + Q.p * Math.sin(along));
-      return g.under(dt, cam.position, t.seat < 0);
+      const own = g.under(dt, cam.position, t.seat < 0), R = g.avatar.root.position, x = R.x - P.x, y = R.z - P.z;
+      this.guest?.body(x * c - y * s, R.y - P.y, x * s + y * c);
+      return own;
     }
     // Outside: look for a height from which nothing stands in the way.
     P.pitch = Math.max(-1.35, Math.min(0.12, P.pitch));
@@ -255,7 +274,7 @@ export class Ride {
     t.tr.line.car(Fleet.carAt(t.tr, t.car), Q);
     R.position.set(P.x, P.y, P.z); R.rotation.set(0, yaw, 0);
     if (!t.outside && !sits) R.scale.setScalar(OWN);
-    if (sits) A.update(dt, 'ride', 0, { pose: SIT }); else A.update(dt, 'stand', 0, { on: Q });
+    if (sits) A.update(dt, 'ride', 0, { pose: this.guest?.pose(SIT) ?? SIT }); else A.update(dt, 'stand', 0, { on: Q });
     if (t.outside) return;
     const roll = sway(t.tr, t.car, this.fleet.clock);
     R.position.y += roll * t.z;
