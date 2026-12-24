@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { audio } from '../../core/audio';
 import { key } from '../../core/input';
 import type { Act, Game } from '../../game/game';
+import type { Pastime } from '../../game/games';
 import type { Local } from '../../game/locals';
 import { EYE } from '../../player/player';
 import { U } from '../../render/materials';
@@ -31,6 +32,8 @@ const OLD = 3, KITS = 3;
 /** Parts of a cast: the player's racket and the balls, what leans on the posts, the partner's racket and the ball he plays with while he waits, then two rackets and a ball for every pair. */
 const BALLS = 1, KIT = BALLS + OLD + 1, MATE = KIT + KITS * 2, PAIRS = MATE + 2;
 const RED = 0xc8432f;
+/** Where pickleball is played, by a point near the court that the pin leads to. */
+const PICKLES: [name: string, x: number, z: number][] = [['Throop Street', -802.6, 1287.6], ['Throop Street, south', -945.45, 764.46], ['Elston, beside the tennis hall', -2353.6, -741.2], ['Roof by the ballpark', -694.8, -3136.7], ['Oz Park', 467.2, -42.5], ['Wells Street', 1150.3, 2207.9]];
 
 /** A court seen by the near player of a game: x toward the net, z to the right. `end` -1 mirrors it for someone on the other side. */
 class Frame implements Ground {
@@ -122,6 +125,14 @@ export class Tennis {
     g.each.push((dt) => this.each(dt));
   }
 
+  /** Where on the map all this can be played: the pins end at the net, beside whoever waits there. */
+  pins(groups: Group[]) {
+    const { g } = this, at = (name: string, c: Court) => { const [x, z] = c.world(2.4, -c.side * (c.w + 0.1)), look = c.world(1.6, -c.side * (c.w - 0.6)); return { name, x, z, look }; }, set = (id: string, spots: NonNullable<Pastime['spots']>) => { const p = g.games.list.find((q) => q.id === id)!; p.spots = [...(p.spots ?? []), ...spots]; };
+    const all = groups.flatMap((q) => q.courts), hosts = HOSTS.flatMap((h) => { const c = all.find((q) => q.kind === COURT && hypot(q.x - h.x, q.z - h.z) < 12); return c ? [at(h.place, c)] : []; });
+    set('tennis', hosts); set('tennis-points', hosts);
+    set('pickle', PICKLES.flatMap(([name, x, z]) => { const c = all.filter((q) => q.kind === PADDLES).reduce<Court | null>((a, q) => (hypot(q.x - x, q.z - z) < (a ? hypot(a.x - x, a.z - z) : 60) ? q : a), null); return c ? [at(name, c)] : []; }));
+  }
+
   /** Winter: everybody wears long sleeves, and the ball is orange. */
   get cold() { return U.uSnow.value > 0.05 || U.uLeaf.value < 0.25; }
 
@@ -154,6 +165,7 @@ export class Tennis {
       count: { mine: n[KIT - 1], mate: n[MATE + 1], pairs: n[n.length - 1] }, dealt: { x: 1e9, z: 0, taken: null, pairs: -1 },
     };
     own.drive = y.mate.body.drive;
+    if (local) local.then ??= () => { this.later = { l: local, t: 2.6 }; };
     for (const p of pairs) p.who.forEach((w, i) => { w.drive = p.bodies[i].drive; w.hidden = true; });
     cast.mesh.userData.court = y; cast.mesh.userData.tennis = this; // for the tests
     this.yards.push(y);
@@ -206,13 +218,23 @@ export class Tennis {
   async ask(y: Yard, court: Court) {
     const { g } = this, h = this.regular(y), C = g.store.data.counts;
     if (!h && y.kind === 'tennis') { this.start(y, court, 'hit'); return; }
-    const first = h?.id === 'dana' && !C['tennis:lesson'], points = (C['tennis:mode'] ?? 0) === 1, list = points ? ['Points', 'Just hitting'] : ['Just hitting', 'Points'], n = this.row(y);
-    if (first) { this.start(y, court, 'hit', 1); return; }
-    const i = await g.ask(h?.name ?? 'At the net', h ? (n > 1 ? `${n} in a row, I hear. ${h.ask}` : h.ask) : 'Somebody is up for a game.', list);
+    const first = h?.id === 'dana' && !C['tennis:lesson'], points = (C['tennis:mode'] ?? 0) === 1, list = [...(first ? ['Three balls to learn it'] : []), ...(points ? ['Points', 'Just hitting'] : ['Just hitting', 'Points'])], n = this.row(y);
+    const i = await g.ask(h?.name ?? 'At the net', first ? 'New here? I throw three, and you hit them.' : h ? (n > 1 ? `${n} in a row, I hear. ${h.ask}` : h.ask) : 'Somebody is up for a game.', list, 'Not now');
     if (i === null || g.act || !this.yards.includes(y)) return;
+    if (first && !i) { this.start(y, court, 'hit', 1); return; }
     const mode = list[i] === 'Points' ? 'points' : 'hit';
     C['tennis:mode'] = mode === 'points' ? 1 : 0; g.store.touch();
     this.start(y, court, mode);
+  }
+
+  /** After a word with a regular comes the question, once the word has been read. */
+  private later: { l: Local; t: number } | null = null;
+  private invite(dt: number) {
+    const { g, later } = this, P = g.player;
+    if (!later || (later.t -= dt) > 0) return;
+    this.later = null;
+    const y = this.yards.find((q) => q.mate.local === later.l);
+    if (y && !g.act && g.question.root.hidden && g.input.active && this.regular(y) && hypot(P.x - later.l.x, P.z - later.l.z) < 4) void this.ask(y, y.mate.spot);
   }
 
   private start(y: Yard, court: Court, mode: 'hit' | 'points', lesson = 0) {
@@ -555,6 +577,7 @@ export class Tennis {
     if (on && !g.input.active && this.yard && this.frame && !r.done && r.phase !== 'ready' && !(r.phase === 'over' && r.mode === 'points')) { this.count(); r.reset(); this.down = ''; this.note = ''; this.act.keys = SERVE; this.act.note = ''; this.balls(this.yard, this.frame, r); }
     // The Look tab shows the player from close up.
     if (on && g.studio !== null && g.stage.camera.near > 1) { g.stage.camera.near = 0.12; g.stage.camera.updateProjectionMatrix(); }
+    this.invite(dt);
     for (const y of this.yards) this.tend(y, dt, on && y === this.yard);
     this.crew.update(g.stage.camera.position);
   }

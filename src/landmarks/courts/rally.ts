@@ -30,10 +30,12 @@ export interface Odds {
   v0: number; v1: number; pace: number; aim0: number; aim1: number; err0: number; err1: number; floor: number;
   /** How deep and how far to the side they play, and how much worse they get when they have to run. */
   deep: number; wide: number; hurry: number;
+  /** How much worse they get with somebody at the net in front of them. */
+  press: number;
   /** How far from the right place they still get by, and how long it takes them to be at full speed. */
   reach: number; start: number;
 }
-const ODDS: Odds = { calm: 5.188, nerve: 0.038, low: 0.531, tired: 0.053, wild: 1.389, v0: 2.555, v1: 1.711, pace: 0.913, aim0: 0.296, aim1: 0.698, err0: 0.326, err1: 0.283, floor: 0.138, deep: 8.4, wide: 2.203, hurry: 3.157, reach: 0.26, start: 0.05 };
+const ODDS: Odds = { calm: 4.6, nerve: 0.038, low: 0.47, tired: 0.05, wild: 1.39, v0: 2.65, v1: 1.7, pace: 0.88, aim0: 0.3, aim1: 0.7, err0: 0.29, err1: 0.27, floor: 0.14, deep: 8.4, wide: 2.2, hurry: 2.7, press: 1.6, reach: 0.23, start: 0.05 };
 
 /** What differs between the two games, and between the grounds they are played on. */
 export interface Kind {
@@ -542,8 +544,8 @@ export class Rally {
 
   /** In a game: away from the other one, into the net or out now and then. */
   private answer(p: Player, s: Stroke, plan: Plan, k: Skill) {
-    const K = this.K, o = this.near, f = p.face, hurry = min(1, plan.need / k.v), g = K.L / L, incoming = hypot(this.path!.legs[0].vx, this.path!.legs[0].vz) / (26 * (0.4 + 0.6 * g));
-    const bad = this.rnd() < k.err * (1 + K.odds.tired * max(0, this.n - K.odds.calm)) * (0.35 + K.odds.hurry * hurry ** 2 + max(0, incoming - 0.62) + (s.y < 0.45 ? 0.5 : 0) - (s.kind === 'over' ? 0.2 : 0)), open = -sign(o.z || this.rnd() - 0.5), away = this.rnd() < k.aim ? open : 0;
+    const K = this.K, o = this.near, f = p.face, up = abs(o.x) < K.L * 0.62, hurry = min(1, plan.need / k.v), g = K.L / L, incoming = hypot(this.path!.legs[0].vx, this.path!.legs[0].vz) / (26 * (0.4 + 0.6 * g));
+    const bad = this.rnd() < k.err * (1 + K.odds.tired * max(0, this.n - K.odds.calm)) * (0.35 + K.odds.hurry * hurry ** 2 + max(0, incoming - 0.62) + (s.y < 0.45 ? 0.5 : 0) - (s.kind === 'over' ? 0.2 : 0) + (up ? K.odds.press : 0)), open = -sign(o.z || this.rnd() - 0.5), away = this.rnd() < k.aim * (up ? 1 - 0.5 * hurry : 1) ? open : 0;
     const close = clamp((K.L - abs(p.x)) / K.L, 0, 1);
     let z = (away * (K.odds.wide + min(1, k.aim)) + (away ? 0 : this.gauss() * 0.9) + this.gauss() * (0.35 + 0.5 * hurry)) * (K.side / 3), x = f * (K.odds.deep + 1.4 * this.rnd()) * g, T = (K.slow + 0.08 - (K.fast + 0.03) * k.pace * (1 - 0.6 * hurry)) * (1 - 0.4 * close) * (s.volley ? 0.9 : 1);
     s.q = 1 - 0.45 * hurry ** 2; s.aim = [abs(x), z];

@@ -4,7 +4,7 @@ import { LOAD, PICKLE, Rally, skill, SWING, TENNIS } from '../../src/landmarks/c
 
 export { PICKLE, skill, TENNIS };
 /** react: seconds until they run; sd: spread of the timing in seconds; bias: always that much late; aim: how often they pick a corner; load: how much of the swing they use.
- *  And for special people: soft: how often they play from below, drop: how many of those are drop shots; net: how often they come forward behind their own stroke. */
+ *  And for special people: soft: how often they play from below, drop: how many of those are drop shots; net: how often they come forward behind their own stroke, wise: only if it was a good one into a corner. */
 export const PEOPLE = {
   'first time': { react: 0.48, sd: 0.11, bias: 0.01, aim: 0, load: 0 },
   newcomer: { react: 0.42, sd: 0.085, bias: 0, aim: 0.25, load: 0.3 },
@@ -55,10 +55,10 @@ export class Hand {
       return [0, 0];
     }
     if (r.turn !== 1) {
-      if (this.plan) this.near = this.rnd() < (this.me.net ?? 0); // forward behind this one?
+      if (this.plan) { const s = m.stroke; this.near = this.rnd() < (this.me.net ?? 0) && (m.x > -K.L * 0.75 || !this.me.wise || (s?.q > 0.7 && s.load > 0.5 && Math.abs(s.aim?.[1] ?? 0) > K.side * 0.6)); } // forward behind this one?
       this.plan = null; const net = this.near || (this.me.net && m.x > -K.L * 0.6), [x, z] = net ? [-K.L * 0.27, (r.path?.at(r.path.bounce(1)).z ?? 0) * 0.35] : [-K.L - 0.5, 0], d = Math.hypot(x - m.x, z - m.z); const k = net ? 1 : 0.65; return d > 0.3 ? [((x - m.x) / d) * k, ((z - m.z) / d) * k] : [0, 0];
     }
-    if (r.path !== this.seen) { this.seen = r.path; this.plan = this.read(r); this.done = false; }
+    if (r.path !== this.seen) { this.seen = r.path; this.plan = this.read(r); this.done = false; if (this.me.wise && r.fate === 'out' && r.near.x > -K.L * 0.6 && this.rnd() < 0.6) this.plan = null; } // that one flies out: whoever stands at the net sees it more often than not
     const p = this.plan;
     if (!p || r.t < p.from) return [0, 0];
     const c = r.cue, dx = p.x - m.x, dz = p.z - m.z, d = Math.hypot(dx, dz);
@@ -92,4 +92,15 @@ export function match(who, s, seed, { K = TENNIS, dt, setup, foe } = {}) {
 /** Wins in a row, each one makes the next opponent stronger. */
 export function row(who, seed, { first = 0.1, step = 0.12, ...o } = {}) { let n = 0; while (n < 25 && match(who, first + step * n, seed * 131 + n * 7 + 1, o).won) n++; return n; }
 export function rally(who, seed, { K = TENNIS, dt } = {}) { const rnd = dice(seed), r = new Rally(rnd, 'hit', K), h = new Hand(typeof who === 'string' ? PEOPLE[who] : who, rnd); r.press(); r.release(); play(r, h, dt, 400); return r; }
+/** Somebody at the keys of the real game: `s` is what boot.mjs gives, `T` the tennis of the place. Call `frame` before every frame of the game. */
+export class Keys {
+  constructor(s, who, rnd = Math.random) { this.s = s; this.hand = new Hand(typeof who === 'string' ? PEOPLE[who] : who, rnd); this.on = {}; }
+  set(k, on) { if (!!this.on[k] !== on) { this.on[k] = on; this.s.input.set(k, on); } }
+  frame(T, dt = 1 / 60) {
+    const r = T.rally, still = Object.create(r, { step: { value: () => {} } }); // the model turns its stick with a tiny step of the rules; here the keys do that
+    const [x, z] = this.hand.act(still, (soft) => this.set(soft ? 'KeyC' : 'Space', true), () => { this.set('Space', false); this.set('KeyC', false); }, dt);
+    this.set('KeyW', x > 0.3); this.set('KeyS', x < -0.3); this.set('KeyD', z > 0.3); this.set('KeyA', z < -0.3);
+  }
+  clear() { for (const k of Object.keys(this.on)) this.set(k, false); }
+}
 export { Rally, SWING };
