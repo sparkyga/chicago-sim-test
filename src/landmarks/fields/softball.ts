@@ -102,7 +102,7 @@ export class Softball {
   /** At the plate, and free? */
   offer() {
     const { g, d } = this, P = g.player, l = hypot(P.x - d.x, P.z - d.z);
-    if (this.on || g.act || !g.garage.walking || !g.question.root.hidden || l > 2.6 || abs(P.y - d.y(P.x, P.z)) > 0.8) return;
+    if (this.on || g.act || !g.garage.walking || !g.question.root.hidden || l > 2.6 || abs(P.y - d.y(P.x, P.z)) > 0.8 || !g.claims.free(`field:${this.field.id}`, 'sixteen')) return;
     g.prompts.offer({ label: 'Bat an inning', dist: l * 0.6, act: () => this.start() });
   }
   /** Every frame while the player is near and nobody bats. */
@@ -110,6 +110,7 @@ export class Softball {
 
   // --------------------------------------------------------------- the round --
   start() {
+    if (!this.on && !this.g.claims.take(`field:${this.field.id}`, 'sixteen')) return;
     const { g, d } = this, P = g.player, v = g.garage.current, [mx, mz] = ahead(d, 6, 0), fresh = !this.on, C = g.store.data.counts;
     if (v && (g.garage.riding || hypot(v.x - mx, v.z - mz) < 15)) g.garage.forget();
     this.I = new Inning(); this.fakes = 0; this.clock = 0;
@@ -141,7 +142,7 @@ export class Softball {
     const { g } = this, P = g.player;
     this.on = false; this.plate.leave(); this.group.visible = false; this.trail.clear(); this.ball = null; this.what = null; this.words.clear(); this.bases.hide();
     for (const q of this.ghosts) this.people.remove(q.p); this.ghosts.length = 0;
-    this.crew.rest(); this.crew.home(); card(g).close(); frame(false); this.eye.release(); g.store.data.camera.foot = this.foot;
+    this.crew.rest(); this.crew.home(); card(g).close(); frame(false); g.claims.give(`field:${this.field.id}`, 'sixteen'); this.eye.release(); g.store.data.camera.foot = this.foot;
     P.vx = P.vy = P.vz = 0; P.yaw = -this.d.aim; P.pitch = 0; P.eyeY = P.y + EYE; P.autoRun = false;
   }
   private leave() { this.g.act = null; this.clean(); }

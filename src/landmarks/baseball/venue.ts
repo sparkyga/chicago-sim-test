@@ -21,6 +21,8 @@ export interface Rules extends Surroundings {
 export type Places = readonly { x: number; y: number; z: number }[];
 type XZ = readonly { x: number; z: number }[];
 export interface Venue {
+  /** What `g.claims` calls the place: one thing at a time happens there. */
+  place: string;
   d: Diamond;
   /** Height of the field without the pitcher's hill. */
   flat: (x: number, z: number) => number;

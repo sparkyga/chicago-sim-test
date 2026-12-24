@@ -32,7 +32,7 @@ export function ballgame(g: Game) {
   const people = new People(MOST + 4, 240, 15), field = new People(12, 260, 60), d = { x: HOME.x, z: HOME.z, aim: AIM, y: diamondY }, crew = new Crew(d, field, TEAM), crowd = new Crowd(g, people), scores = new Scores(g), stands = new Stands(), hawks = new Hawks(field, g.world);
   const net = screen(d, 16.35), S = g.store.data, wall = fence(0).d;
   const venue: Venue = {
-    d, flat: fieldY, base: 27.43, mound: 18.44, speed: SPEED, wall, outline: () => FENCE.map(([x, z]) => toHome(x, z)), modes: ['practice', 'derby', 'nine'], ask: 'At the plate',
+    place: 'wrigley', d, flat: fieldY, base: 27.43, mound: 18.44, speed: SPEED, wall, outline: () => FENCE.map(([x, z]) => toHome(x, z)), modes: ['practice', 'derby', 'nine'], ask: 'At the plate',
     rules: (W) => new Park(W), short, corner, street: (b) => (b.x > -372 ? 'onto Sheffield Avenue' : 'onto Waveland Avenue'), echo: [[0.19, 0.20], [0.34, 0.11]],
     begin: (_, snow) => { if (snow) g.quests.hint('snowball'); },
     out: (street, snow, where) => { g.quests.complete('homerun'); if (snow) g.quests.complete('snowball'); if (street && !S.counts.waveland) { S.counts.waveland = 1; g.store.touch(); g.progress.gain(100, `Hit one ${where}`); } },

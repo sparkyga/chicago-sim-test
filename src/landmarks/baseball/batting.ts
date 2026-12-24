@@ -97,7 +97,7 @@ export class Batting {
   /** Is the player close enough to the plate, and free? */
   offer() {
     const { g, V } = this, P = g.player, d = hypot(P.x - V.d.x, P.z - V.d.z);
-    if (this.on || g.act || !g.garage.walking || !g.question.root.hidden || d > 2.6 || abs(P.y - V.flat(P.x, P.z)) > 0.6) return;
+    if (this.on || g.act || !g.garage.walking || !g.question.root.hidden || d > 2.6 || abs(P.y - V.flat(P.x, P.z)) > 0.6 || !g.claims.free(V.place, 'batting')) return;
     g.prompts.offer({ label: 'Step up to the plate', dist: d * 0.6, act: () => void this.choose() });
   }
   private get modes() { return MODES.filter((m) => this.V.modes.includes(m.id)); }
@@ -111,6 +111,7 @@ export class Batting {
 
   // ------------------------------------------------------------------ round --
   start(mode: Mode) {
+    if (!this.on && !this.g.claims.take(this.V.place, 'batting')) return; // the place is busy with something else
     const { g, V } = this, P = g.player, v = g.garage.current, [mx, mz] = this.from(9, 0), fresh = !this.on, small = g.hud.touch;
     // No jetpack on the back, and no bicycle between the pitcher and the plate.
     if (v && (g.garage.riding || hypot(v.x - mx, v.z - mz) < 17)) g.garage.forget();
@@ -163,6 +164,7 @@ export class Batting {
     crew.rest(); crew.home(); crew.gold = false; crew.stand(this.V.mound, BESIDE); crew.change(null); for (const f of crew.field) f.p.hidden = false; this.V.screen(false);
     this.V.boards.idle(); this.V.stands.close(); this.V.crowd.heat = 0;
     card(g).close(); frame(false);
+    g.claims.give(this.V.place, 'batting');
     this.eye.release(); g.store.data.camera.foot = this.foot;
     for (const f of this.flies.splice(1)) { f.white.removeFromParent(); f.white.geometry.dispose(); f.trail.dispose(); }
     P.vx = P.vy = P.vz = 0; P.yaw = -this.V.d.aim; P.pitch = 0; P.eyeY = P.y + EYE; P.autoRun = false;

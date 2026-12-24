@@ -91,8 +91,8 @@ export class Touch {
     if (code === 'run') { b.addEventListener('pointerdown', (e) => { e.preventDefault(); this.sprint(!this.run); }); b.setAttribute('aria-pressed', 'false'); this.runBtn = b; return b; }
     // Let go only of what this button pressed: the same key may be held on a keyboard.
     // A cancelled touch, as when the phone rings, is not the same as letting go.
-    const off = (e: Event) => { if (b.classList.contains('down')) { b.classList.remove('down'); if (e.type === 'pointerup' || e.type === 'drop') this.input.set(code, false); else this.input.cancel(code); } };
-    b.addEventListener('pointerdown', (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { /* a synthetic event */ } b.classList.add('down'); this.input.set(code, true); });
+    const off = (e: Event) => { if (b.classList.contains('down')) { b.classList.remove('down'); if (e.type === 'pointerup' || e.type === 'drop') this.input.set(code, false, e.timeStamp); else this.input.cancel(code); } };
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { /* a synthetic event */ } b.classList.add('down'); this.input.set(code, true, e.timeStamp); });
     for (const t of ['pointerup', 'pointercancel', 'lostpointercapture', 'drop']) b.addEventListener(t, off);
     return b;
   }

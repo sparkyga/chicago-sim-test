@@ -135,6 +135,8 @@ if (!only) {
   for (let i = 0; i < 60; i++) m.update(1 / 60);
   const f = at(m.body, 'head', 1, 0), yaw = Math.atan2(-(f[2] - m.body.p[B.head * 3 + 2]), f[0] - m.body.p[B.head * 3]);
   ok(yaw > 0.7 && yaw < 1.3, `looks to the left when asked to (${(yaw * D).toFixed(0)} of 69 degrees)`);
+  // Somebody may be on the way already in the very first frame, in any direction.
+  { const bad = []; for (let i = 0; i < 8; i++) for (const v of [0.4, 1.3, 5]) { const M = new Mover(i + 1), a = i * 0.785; M.go.vx = Math.cos(a) * v; M.go.vz = Math.sin(a) * v; try { for (let k = 0; k < 30; k++) M.update(1 / 60); if (!M.body.p.every(Number.isFinite)) bad.push(`${(a * D).toFixed(0)}° at ${v}`); } catch (e) { bad.push(`${(a * D).toFixed(0)}° at ${v}: ${e.message.slice(0, 60)}`); } } ok(!bad.length, `the first frame may be a step in any direction${bad.length ? `: ${bad.join('; ')}` : ''}`); }
   // Sixty of them, as a crowd near the player.
   const all = Array.from({ length: 60 }, (_, i) => new Walker(() => ({ f: 0.9 + (i % 10) * 0.35 }), { seed: i + 1 }));
   for (const w of all) for (let i = 0; i < 90; i++) w.step(1 / 60);

@@ -38,6 +38,8 @@ class Audio {
 
   /** Is anybody listening? */
   get on() { return !!this.ctx && !this.hushed && this.vol > 0; }
+  /** The sound engine and the way to the loudspeaker, for whoever builds a longer sound of their own; null before the first click. */
+  get desk() { return this.ctx ? { c: this.ctx, out: this.out as AudioNode } : null; }
   /** Side of the next notes, -1 left to 1 right. Set it back to 0 afterwards. */
   pan = 0;
 
@@ -126,7 +128,7 @@ class Audio {
   }
 
   /** Continuous sound, adjusted every frame. Level 0 fades it out. */
-  loop(name: 'engine' | 'motor' | 'jet' | 'rotor' | 'hover' | 'water' | 'wind' | 'rain' | 'train' | 'crowd' | 'surf' | 'hum' | 'city' | 'breeze' | 'crickets' | 'cicadas', level: number, pitch = 1) {
+  loop(name: 'engine' | 'motor' | 'jet' | 'rotor' | 'hover' | 'water' | 'wind' | 'rain' | 'train' | 'crowd' | 'surf' | 'hum' | 'city' | 'breeze' | 'crickets' | 'cicadas' | 'prop', level: number, pitch = 1) {
     const l = this.loops.get(name);
     if (!this.ctx) return;
     if (l) l.set(level, pitch); else if (level > 0.001) { const n = this.make(name); this.loops.set(name, n); n.set(level, pitch); }
@@ -161,6 +163,7 @@ class Audio {
       case 'motor': osc(120, 'triangle', 0.16); osc(241, 'sine', 0.06); break;
       case 'jet': air(420, 0.5, 0.75); air(1500, 0.7, 0.28); break;
       case 'rotor': air(170, 0.7, 0.8, 'bandpass', 11); osc(68, 'sawtooth', 0.10, 220); break;
+      case 'prop': osc(74, 'sawtooth', 0.3, 520); osc(37, 'square', 0.16, 260); osc(111.6, 'triangle', 0.12); air(240, 0.8, 0.42, 'bandpass', 37); break;
       case 'hover': air(260, 0.7, 0.6, 'bandpass', 23); osc(92, 'sawtooth', 0.12, 260); break;
       case 'water': air(900, 0.5, 0.4); break;
       case 'wind': air(380, 0.8, 0.6); break;
