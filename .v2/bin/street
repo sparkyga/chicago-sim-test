@@ -13,7 +13,7 @@ except ImportError: V = os.path.join(os.path.dirname(os.path.abspath(__file__)),
 K = 111320 * math.cos(math.radians(41.92)); xz = lambda la, lo: ((lo + 87.65) * K, -(la - 41.92) * 111320)
 def get(u, f):
     f = f'{R}/{f}'
-    if not os.path.exists(f): time.sleep(0.8); d = urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=40).read(); open(f, 'wb').write(d)
+    if not os.path.exists(f): time.sleep(0.8); d = urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=40).read(); open(f + '.part', 'wb').write(d); os.replace(f + '.part', f)
     return f
 F = R + '/all.json'; A = json.load(open(F)) if os.path.exists(F) else {}
 def load(s):
