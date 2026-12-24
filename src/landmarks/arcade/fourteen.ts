@@ -103,6 +103,7 @@ export class Fourteen {
     const wall = this.wall!, halo = this.halo!, eye = g.stage.camera.position, far = hypot(eye.x - M14[0], eye.y - M14[1], eye.z - M14[2]);
     this.paper!.visible = !this.night && d < 260 && g.quests.at('fourteen') >= 0;
     if (dt > 0 && g.input.active) this.rest = max(0, this.rest - dt);
+    g.claims.passes('fourteen', !this.night);
     if (this.act) { halo.visible = false; wall.update(dt, far); return; }
     if (!this.calls) { if (this.lit || wall.busy) { wall.all(null); wall.update(dt, far); this.lit = false; } halo.visible = false; this.gaze = this.seen = this.clock = 0; this.asked.length = 0; return; }
     // Five times, and then it waits for the other two.

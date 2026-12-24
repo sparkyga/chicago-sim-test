@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { M, solid } from '../../../game/art';
 import { Shape } from '../../../world/build/shape';
+import { TOP } from './scene';
 
 const { sin, cos, min, max, PI, hypot } = Math;
 /** Pieces of a rope. */
@@ -36,12 +37,12 @@ export class Cords {
         // Sideways it swings out as far as the rope is long; what would be below the ground lies on it.
         v.set(a.x + (b.x - a.x) * s, a.y + (b.y - a.y) * s - q * c * (c > 0 ? DOWN : UP), a.z + (b.z - a.z) * s + q * side * (APART - OUT * sin(w)));
         v.z = v.z * q + (a.z + (b.z - a.z) * s) * (1 - q); 
-        if (v.y < THICK) v.y = THICK;
+        if (v.y < TOP + THICK) v.y = TOP + THICK;
       }
       if (fall > 0) {
         for (let i = 0; i <= N; i++) {
           const s = i / N, r = R[i], hang = min(1, min(s, 1 - s) * 5.2), near = s < 0.5 ? a : b;
-          r.set(a.x + (b.x - a.x) * s, max(THICK, near.y * (1 - hang) ** 1.7), (k ? -0.42 : 0.42) * hang * (0.6 + 0.4 * sin(s * 9 + k * 2)) + (a.z + (b.z - a.z) * s) * (1 - hang));
+          r.set(a.x + (b.x - a.x) * s, max(TOP + THICK, near.y * (1 - hang) ** 1.7), (k ? -0.42 : 0.42) * hang * (0.6 + 0.4 * sin(s * 9 + k * 2)) + (a.z + (b.z - a.z) * s) * (1 - hang));
           if (caught && caught.rope === k) { const g = max(0, 1 - Math.abs(s - 0.5) * 3.4), e = g * g * (3 - 2 * g); r.x += (caught.x + (s - 0.5) * 0.5 - r.x) * e; r.y += (caught.y - r.y) * e; r.z += (caught.z + 0.07 * cos((s - 0.5) * 9) - r.z) * e; }
           P[i].lerp(r, fall);
         }

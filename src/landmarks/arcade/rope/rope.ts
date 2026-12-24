@@ -13,7 +13,7 @@ import { type Hop, jumper, leap, rock, trip, turner } from './bodies';
 import { LAST } from './chalk';
 import { Cords } from './cords';
 import { ASLANT, BEAT, HOME, HOWARD, Judge, RHYME, Skip, SLAPS, street, WIDE } from './rules';
-import { END, PAD, Place, WAIT } from './scene';
+import { END, PAD, Place, TOP, WAIT } from './scene';
 
 const { min, max, hypot, abs, sin, cos, atan2, floor, round, PI } = Math;
 type Stage = 'idle' | 'wait' | 'in' | 'jump' | 'trip' | 'rest' | 'out';
@@ -55,7 +55,7 @@ export class Rope {
   private dress() {
     const { g } = this, w = this.late ? WOMEN : GIRLS, cold = !warm(g) || g.stage.conditions.snowCover > 0.2; this.pair = w; this.hours = w === WOMEN ? 1 : 0;
     for (const p of this.two) g.locals.dismiss(p);
-    const looks = w.folk(cold); this.two = [0, 1].map((e) => { const [x, y, z] = this.place!.B.world(e ? END : -END, 0.02, 0); return g.locals.extra({ x, y, z, yaw: e ? PI : 0, scale: w.size[e], folk: looks[e], mode: 'stand', phase: 0.2 + 0.5 * e, pose: () => this.S[e].p }); });
+    const looks = w.folk(cold); this.two = [0, 1].map((e) => { const [x, y, z] = this.place!.B.world(e ? END : -END, TOP, 0); return g.locals.extra({ x, y, z, yaw: e ? PI : 0, scale: w.size[e], folk: looks[e], mode: 'stand', phase: 0.2 + 0.5 * e, pose: () => this.S[e].p }); });
   }
 
   /** When a slap is, in seconds of the clock. */
@@ -132,7 +132,7 @@ export class Rope {
     const w = this.pair, tired = this.stage === 'trip' || this.stage === 'rest' ? ease(this.s, 0.5, 1.1) : 0, nod = this.nod > 1.2 && this.nod < 2 ? 0.16 * sin(((this.nod - 1.2) / 0.8) * PI * 2) ** 2 : 0; void dt;
     for (const e of [0, 1] as const) {
       const S = this.S[e]; turner(S, this.p, e, this.amp * (1 - this.fall * 0.9), w.size[e], this.T, e ? nod : 0, tired);
-      for (const i of [0, 1] as const) { const h = S.p.hands[i], k = w.size[e], rope = e ? 1 - i : i; this.hands[rope][e].set((e ? END : -END) + (e ? -1 : 1) * h[0] * k, 0.02 + h[1] * k, (e ? -1 : 1) * h[2] * k); }
+      for (const i of [0, 1] as const) { const h = S.p.hands[i], k = w.size[e], rope = e ? 1 - i : i; this.hands[rope][e].set((e ? END : -END) + (e ? -1 : 1) * h[0] * k, TOP + h[1] * k, (e ? -1 : 1) * h[2] * k); }
     }
   }
 
@@ -180,7 +180,7 @@ export class Rope {
       if (this.s > 1.0 && this.said !== -7) { this.said = -7; if (!this.skip?.done) this.say((this.tries & 1) as 0 | 1, FAULTS[(this.tries++) % FAULTS.length]); }
       if (this.s > 2.1) { this.count(true); this.to('rest'); this.s = 2.1; }
     } else if (s === 'rest' && (hit !== null || I.hit('Space'))) { card(g).close(); this.again(); }
-    [P.x, , P.z] = place.B.world(this.at[0], 0, this.at[1]); P.y = place.B.y + 0.02; P.eyeY = P.y + 1.66; P.yaw = this.yaw;
+    [P.x, , P.z] = place.B.world(this.at[0], 0, this.at[1]); P.y = place.B.y + TOP; P.eyeY = P.y + 1.66; P.yaw = this.yaw;
     if (this.act) act.keys = this.keys();
   }
   private again() { this.from = [this.at[0], this.at[1]]; this.skip = null; this.hop = null; this.doom = false; this.to('out'); this.place?.sign('Division St', '1200 N'); }
@@ -206,7 +206,7 @@ export class Rope {
     if (hit !== null && !K.over && K.press(hit - this.zero)) {
       const h = this.hop, at = max(hit - this.zero, now - 0.03, h ? h.at + h.air + 0.015 : -9);
       // As long in the air as the rope needs: whoever was early stays up a little longer.
-      const air = min(0.36, max(0.2, min(0.3, 0.5 * S.gap + 0.03), S.t + 0.29 * S.gap - at)); this.hop = { at, air, foot: h ? (-h.foot as 1 | -1) : 1 };
+      const air = min(0.38, max(0.2, min(0.3, 0.5 * S.gap + 0.03), S.t + 0.34 * S.gap - at)); this.hop = { at, air, foot: h ? (-h.foot as 1 | -1) : 1 };
       if (K.fault) this.doom = true; else this.show(K);
       if (U.uSnow.value > 0.2) { const { g } = this, [x, y, z] = this.place!.B.world(0, 0.05, 0); g.fx.burst(x, y, z, 5, 0.6, { color: 0xffffff, size: 0.05, life: 0.5, fall: 3 }); }
     }
@@ -225,7 +225,7 @@ export class Rope {
     if (soon && !n.extra && ASLANT[n.at + 50]) { audio.tone(this.pair.hz * 1.5, 0.05, 0.12, 'triangle', 0, 0.01); audio.tone(this.pair.hz * 1.5, 0.05, 0.16, 'triangle', n.gap * 0.5, 0.01); }
   }
   /** A rope hangs around an ankle. */
-  private catch(rope: 0 | 1) { this.g.hud.unsay(); this.caught = { rope, x: this.at[0] + (this.skip ? 0.1 : -0.04), y: 0.085, z: this.at[1] + (this.skip ? 0 : -0.12) }; this.to('trip'); this.said = 0; audio.hiss(380, 0.8, 0.12, 0.12); audio.tone(130, 0.08, 0.16, 'triangle', 0.02, 0.005, 70); }
+  private catch(rope: 0 | 1) { this.g.hud.unsay(); this.caught = { rope, x: this.at[0] + (this.skip ? 0.1 : -0.04), y: TOP + 0.075, z: this.at[1] + (this.skip ? 0 : -0.12) }; this.to('trip'); this.said = 0; audio.hiss(380, 0.8, 0.12, 0.12); audio.tone(130, 0.08, 0.16, 'triangle', 0.02, 0.005, 70); }
 
   /** The round is over: the best address, the card, and a chalk mark far from here. */
   private count(show: boolean) {

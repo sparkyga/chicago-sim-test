@@ -55,7 +55,7 @@ export function jumper(S: Sketch, t: number, h: Hop | null, next: number, gap: n
   const stretch = air ? 0.018 * (1 - ease(s, 0, 0.45)) : 0;
   S.hip(0.012 * sin(t * 1.3), HIP - 0.006 + y + stretch - low - 0.012 * q, 0.02 * f * (2 * k - 1));
   P.lean = 0.055 + 0.9 * low; P.twist = yaw + 0.07 * f * (2 * k - 1); P.hips[0] = -0.05 * f * (2 * k - 1); P.spine[1] = 0.03 + 0.8 * low; P.chest[1] = -0.3 * low;
-  const tuck = 0.028 * q, tip = air ? -0.62 * ease(s, 0, 0.16) * (1 - 0.45 * ease(s, 0.6, 1)) : -0.30 * (1 - ease(land, 0, 0.07)) - 0.16 * ease(t, next - 0.045, next);
+  const tuck = 0.045 * q, tip = air ? -0.62 * ease(s, 0, 0.16) * (1 - 0.45 * ease(s, 0.6, 1)) : -0.30 * (1 - ease(land, 0, 0.07)) - 0.16 * ease(t, next - 0.045, next);
   foot(S, 0, a, 0.095, ANKLE + y + tuck + (air ? 0.03 : 0)); foot(S, 1, -a, -0.095, ANKLE + y + tuck + (air ? 0.03 : 0));
   P.toe[0] = P.toe[1] = tip;
   // Forearms carried in front, loose from the elbow; they come after the body, a moment late.
