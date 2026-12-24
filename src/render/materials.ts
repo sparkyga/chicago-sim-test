@@ -16,6 +16,8 @@ export const U = {
   uLitP: { value: 0.4 },
   uWet: { value: 0 },
   uSnow: { value: 0 },
+  /** Ice along the banks and the shore, 0 to 1. */
+  uIce: { value: 0 },
   /** 1 full summer leaf, 0 bare. */
   uLeaf: { value: 1 },
   uLeafTint: { value: new THREE.Color(1, 1, 1) },
@@ -170,6 +172,21 @@ export function waterMaterial() {
 }
 
 export const WATER = /* glsl */ `
+/** Ice at the edge of the water in deep winter: a sheet as wide as the cold makes it, its rim ragged, and pancakes that float before it.
+ *  \`sh\` metres to the bank, \`wide\` how far it reaches. x: how much of it covers this spot, y: how white it is. */
+vec2 rimIce(vec2 w, float sh, float wide, float dist) {
+  wide *= uIce * (0.45 + 1.1 * vnoise(w * 0.040 + 7.0));
+  float in_ = wide - sh + 2.2 * (vnoise(w * 0.30) - 0.5) + 0.8 * (vnoise(w * 1.4) - 0.5), px = max(fwidth(w.x), fwidth(w.y)), lie = smoothstep(-px, px + 0.06, in_);
+  float snow = smoothstep(0.55 - 0.5 * uSnow, 0.95 - 0.5 * uSnow, vnoise(w * 0.5 + 3.0) * 0.6 + 0.4 * vnoise(w * 2.3) + 0.12 * min(in_, 3.0)), crack = 1.0 - smoothstep(0.004, 0.022 + px, abs(vnoise(w * 0.55 + 20.0) - 0.5) * 0.9);
+  float white = max(snow, 0.55 * crack * (1.0 - smoothstep(0.1, 0.5, px)));
+  if (lie < 0.99 && in_ > -6.0 && px < 0.5) { // pancakes, fewer the farther out
+    vec2 q = (w + 0.10 * vec2(sin(uTime * 0.7 + w.y * 0.5), cos(uTime * 0.6 + w.x * 0.4))) / 1.15, i = floor(q), f = fract(q) - 0.5;
+    float r = h21(i + 5.0), size = 0.20 + 0.24 * h21(i + 9.0), d = length(f - (vec2(h21(i + 1.0), h21(i + 2.0)) - 0.5) * 0.4) + 0.07 * (vnoise(w * 4.0) - 0.5), b = px / 1.15;
+    float cake = (1.0 - smoothstep(size - b, size + b, d)) * step(r, 0.92 + in_ * 0.16) * (1.0 - smoothstep(0.2, 0.5, px));
+    white = mix(mix(0.35 + 0.5 * uSnow, 0.95, smoothstep(size - 0.09, size - 0.03, d)), white, lie); lie = max(lie, cake);
+  }
+  return vec2(lie, white);
+}
 void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
   vec3 ax = k == 27 ? auxAt(w) : vec3(0.0);
   vec2 gu = (w - uGrid.xy) / (uGrid.z * uGrid.w);
@@ -204,10 +221,15 @@ void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
     c = mix(c, vec3(0.86, 0.90, 0.90), foam);
     fr *= 1.0 - foam;
   } else c *= 0.9 + 0.2 * vnoise(w * 0.05);
+  float open_ = 1.0;
+  if (uIce > 0.0 && k != 28) {
+    float sh = k == 27 ? ax.y : texture(uAux, gu).a * 63.75;
+    if (sh < 28.0) { vec2 ice = rimIce(w, sh, k == 27 ? mix(3.5, 11.0, open) : 4.2, dist); c = mix(c, mix(vec3(0.27, 0.36, 0.41), vec3(0.88, 0.92, 0.98), ice.y * (k == 27 ? 1.0 : smoothstep(3.4, 0.8, sh) * 0.75 + 0.25)), ice.x); open_ = 1.0 - ice.x; fr *= 1.0 - 0.85 * ice.x; }
+  }
   c *= 1.0 - fr;
   glow += skyAt(R) * fr;
   float s = max(dot(R, uSunDir), 0.0);
-  glow += uSunCol * (pow(s, 220.0) * 1.6 + pow(s, 24.0) * 0.10);
+  glow += uSunCol * (pow(s, 220.0) * 1.6 + pow(s, 24.0) * 0.10) * open_;
   // Street lamps along the shore leave streaks in the water.
   if (uNight > 0.0) glow += LAMP * uNight * fr * 1.6 * auxAt(w - V.xz * (5.0 + 14.0 * mix(0.6, abs(sin(a2)), see.y))).x;
 }
@@ -352,7 +374,7 @@ export function farTreeMaterial() {
     // Bare trees far away are a see-through haze of twigs (alpha to coverage).
     color: `float g = vnoise(vWP.xz * 0.6);
       vec3 c = mix(vec3(dot(vWear.rgb, vec3(0.3, 0.6, 0.1))), vWear.rgb, 0.84) * mix(1.0, 0.50 + 0.52 * g, vWear.a) * mix(vec3(0.94, 0.96, 1.05), vec3(1.10, 1.05, 0.86), vT.y) * (0.55 + 0.5 * smoothstep(0.25, 1.0, vT.z));
-      diffuseColor.a = mix(0.42, 1.0, vWear.a);
+      diffuseColor.a = mix(0.62, 1.0, vWear.a);
       diffuseColor.rgb = weathered(c, n + vec3(0.0, 0.2 * vT.x, 0.0), w, mix(0.45, 0.8, vWear.a));`,
     glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, 5.0) * 0.55;',
   // Alpha only decides how many samples a far tree covers. It must not reach the canvas, or the page would show through.

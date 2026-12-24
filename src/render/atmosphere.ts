@@ -204,6 +204,7 @@ export class Atmosphere {
     // Strings of lights from the end of November until the first days of January, switched on at dusk.
     G.uFest.value = this.yearday > 324 || this.yearday < 5.5 ? 0.10 + 0.90 * smooth(0.15, 0.6, U.uNight.value) : 0;
     U.uGreen.value = se.green;
+    { const d = this.yearday; U.uIce.value = d > 200 ? smooth(349, 370, d) : 1 - smooth(48, 68, d); } // from the middle of December until the first week of March
     if (Math.abs(this.yearday - this.dressed) > 0.2) dressLand(U.uPal.value, (this.dressed = this.yearday));
     U.uGrassTint.value.setRGB(se.grass[0], se.grass[1], se.grass[2]);
 

@@ -156,7 +156,7 @@ vec2 snowOn(int k, vec2 w, vec4 m, vec4 o, vec3 A, vec4 B, float hold) {
   // Thin snow goes first in the sun and stays behind houses.
   if (soft(k) || k == 16 || k == 17 || k == 20 || k == 21 || k == 22 || k == 34 || k == 39) {
     float a = s * 1.75 + 0.30 * (o.w - 0.35) * (1.0 - s) - 0.20 * m.y * (1.0 - s) + 0.08;
-    if (k == 16) a *= smoothstep(0.7, 2.4, m.w + wob);
+    if (k == 16) a *= mix(smoothstep(0.7, 2.4, m.w + wob), 1.0, uIce); // waves lick it off, until the shore is frozen
     return vec2(a, 0.0);
   }
   if (roadway(k)) {

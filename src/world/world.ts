@@ -92,7 +92,7 @@ export class World {
   overview!: Uint8Array;
   /** Lake or land far beyond the map: a square raster `n` cells wide, `res` metres each, centred on the origin. */
   outer!: { cls: Uint8Array; n: number; res: number; half: number };
-  /** Four bytes per 4 m cell: street-lamp light, distance from shore (quarter metres), openness of the water, unused. */
+  /** Four bytes per 4 m cell: street-lamp light, distance from shore (quarter metres), openness of the water, distance from the bank in ponds. */
   private aux!: Uint8Array;
   private rough!: Int16Array;
   stats = { buildMs: 0, built: 0, errors: 0 };
@@ -111,6 +111,16 @@ export class World {
     U.uGrid.value.set(man.x0, man.z0, man.chunk, man.nx);
   }
 
+  /** Fills the free fourth byte of the 4 m cells: how far it is to the bank of a pond, as the second one says it for the lake. */
+  private banks(w: number, h: number, n: number) {
+    const A = this.aux, O = this.overview, m = w / n, far = 60 * 4, D = new Uint8Array(n * n);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) D[j * n + i] = O[Math.min(h - 1, Math.floor((j + 0.5) * m)) * w + Math.floor((i + 0.5) * m)] === C.POND ? far : 0;
+    const near = (o: number, q: number, d: number) => { if (D[q] + d < D[o]) D[o] = D[q] + d; };
+    for (let j = 1; j < n - 1; j++) for (let i = 1, o = j * n + 1; i < n - 1; i++, o++) if (D[o]) { near(o, o - 1, 16); near(o, o - n, 16); near(o, o - n - 1, 22); near(o, o - n + 1, 22); }
+    for (let j = n - 2; j > 0; j--) for (let i = n - 2, o = j * n + n - 2; i > 0; i--, o--) if (D[o]) { near(o, o + 1, 16); near(o, o + n, 16); near(o, o + n + 1, 22); near(o, o + n - 1, 22); }
+    for (let o = 0; o < D.length; o++) A[o * 4 + 3] = Math.max(0, D[o] - 8);
+  }
+
   key(i: number, j: number) { return j * this.man.nx + i; }
   private cell(x: number, z: number): [number, number] {
     return [Math.floor((x - this.man.x0) / this.man.chunk), Math.floor((z - this.man.z0) / this.man.chunk)];
@@ -122,7 +132,8 @@ export class World {
     this.overview = ov.a.cls as Uint8Array;
     this.aux = ov.a.aux as Uint8Array;
     this.rough = ov.a.hgt as Int16Array;
-    const n = this.man.nx * 64, t = new THREE.DataTexture(this.aux, n, n, THREE.RGBAFormat);
+    const n = this.man.nx * 64; this.banks(this.man.overview.w, this.man.overview.h, n);
+    const t = new THREE.DataTexture(this.aux, n, n, THREE.RGBAFormat);
     t.minFilter = t.magFilter = THREE.LinearFilter;
     t.needsUpdate = true;
     U.uAux.value = t;

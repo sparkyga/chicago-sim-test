@@ -1,7 +1,7 @@
 /** Shader code shared by every material: hashes, sky colour, weather on
  *  surfaces, street-lamp light and fog. */
 export const LIB = /* glsl */ `
-uniform float uTime, uNight, uWet, uSnow, uLitP;
+uniform float uTime, uNight, uWet, uSnow, uIce, uLitP;
 uniform vec3 uSunDir, uSunCol, uSkyTop, uSkyMid, uSkyLow;
 uniform vec2 uFog;
 uniform sampler2D uAux;
