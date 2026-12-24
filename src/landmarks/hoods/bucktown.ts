@@ -2,7 +2,7 @@ import type { Game } from '../../game/game';
 import { vacate } from '../exteriors/house';
 import { group, quarter } from '../exteriors/kit';
 import { CONDOS, cottage, dealer, delgados, lofts, lotties, NARROW, narrow, TRIANGLE, triangle } from './bucktown-cortland';
-import { bouchon, cornerBar, dickens, irazu } from './bucktown-corners';
+import { bouchon, cornerBar, dickens, irazu, rooster } from './bucktown-corners';
 import { angelsSchool, candies, covenant, engine35, midtown, pool, storage, webPub } from './bucktown-elston';
 import { HEDWIG, hedwig } from './bucktown-hedwig';
 import { ANNEX, annex, CICS, churchyard, cics, DRUMMOND, drummond, hedwigSchool, PULASKI, pulaski, RECTORY, rectory, SCHOOL } from './bucktown-schools';
@@ -23,4 +23,5 @@ export function bucktown(g: Game) {
   g.world.clearing([[-2985, 506], [-2952, 533], [-2932, 511], [-2965, 485]], { cars: false }); group(g, 'lofts1880', -2959, 509, 'chunk', lofts);
   vacate(g, NARROW, [-2316, 99.8], 2.5); group(g, 'damen2044', -2316, 100, 'chunk', narrow);
   group(g, 'delgados', -3082, 555, 150, delgados);
+  group(g, 'rooster', -3090, 134, 150, rooster);
 }
