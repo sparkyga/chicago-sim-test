@@ -6,4 +6,5 @@ export const ukrainian: Page[] = [
   { at: [-2478, 2259], what: 'Christ English Lutheran Church, 1893, now Moorish Science Temple, 1000 N Hoyne, drawn whole in hoods/ukrainian-temple.ts', kind: 'church', arch: 'pointed', wall: 0xa4503c, roof: 0x8c5449, made: true },
   { at: [-2998, 1931], what: 'Roberto Clemente Community Academy, 1147 N Western, 1974, drawn whole in hoods/ukrainian-clemente.ts', kind: 'towerConcrete', floors: 8, base: 6.1, wall: 0x6a5f55, round: true, made: true },
   { at: [-3012.6, 1888], what: 'Bridge of Clemente High School over Division Street, trusses in hoods/ukrainian-clemente.ts', kind: 'garage', wall: 0x565b5f, side: 0x565b5f, roof: 0x8f8d86, flat: true, top: 'coping', edge: 'none', marks: [], trim: 'dark', round: true, made: true },
+  { at: [-2615, 2258], what: 'Ruth Bader Ginsburg Elementary School (Columbus until 2024), 1003 N Leavitt, 1910, drawn whole in hoods/ukrainian-ginsburg.ts', kind: 'civic', is: 'school', floors: 3, base: 1.6, wall: 0x8a4640, round: true, win: 'class', top: 'stone', made: true },
 ];

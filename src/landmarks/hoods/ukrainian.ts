@@ -1,8 +1,11 @@
 import type { Game } from '../../game/game';
+import { C } from '../../world/classes';
 import { Shape } from '../../world/build/shape';
-import { group, quarter } from '../exteriors/kit';
+import { clear, group, quarter } from '../exteriors/kit';
+import { repave } from '../ground';
 import { Standins } from '../exteriors/standins';
 import { clemente, clementeBridge, clementeSign } from './ukrainian-clemente';
+import { ginsburg, ginsburgYard } from './ukrainian-ginsburg';
 import { temple, templeFar } from './ukrainian-temple';
 import { volodymyr, volodymyrFar } from './ukrainian-volodymyr';
 
@@ -17,4 +20,10 @@ export function ukrainian(g: Game) {
   // Clemente High School stands on columns, which no mapped box does.
   g.world.clearing([[-3036, 1905.8], [-2960, 1905.8], [-2960, 1955.2], [-3036, 1955.2]], { buildings: true, doors: true, cars: false }); g.world.clearing([[-3049, 1926], [-3056, 1926], [-3056, 1951], [-3049, 1951]], { cars: false });
   group(g, 'clemente', -2998, 1930.6, 'chunk', clemente); quarter(g, 'clem', -3030, 1920, [['clementesign', -3052, 1938, 260, clementeSign], ['clementebridge', -3012.6, 1888, 330, clementeBridge]]);
+  // Ginsburg School. Its track is a path of concrete round a field of turf.
+  g.world.clearing([[-2639.5, 2229.8], [-2569.8, 2229.8], [-2569.8, 2269.8], [-2639.5, 2269.8]], { buildings: true, doors: true, cars: false, trees: false, furniture: false }); g.world.clearing([[-2570, 2234.5], [-2551, 2234.5], [-2551, 2258], [-2570, 2258]], { cars: false });
+  clear(g, -2556.5, 2265.2, 4.5, { furniture: false }); repave(g, [[-2568, 2232], [-2551, 2232], [-2551, 2258], [-2568, 2258]], { [C.PLAYGROUND]: C.PAVED });
+  const turf = Array.from({ length: 28 }, (_, i): [number, number] => { const a = (i / 28) * Math.PI * 2, e = (v: number) => Math.sign(v) * Math.abs(v) ** 0.6; return [-2536.9 + e(Math.cos(a)) * 12.4, 2247.5 + e(Math.sin(a)) * 13.4]; });
+  repave(g, [[-2553, 2230.5], [-2521, 2230.5], [-2521, 2264.5], [-2553, 2264.5]], { [C.TRACK]: C.SIDEWALK }); repave(g, turf, { [C.SIDEWALK]: C.LAWN, [C.TRACK]: C.LAWN, [C.PAVED]: C.LAWN });
+  group(g, 'ginsburg', -2612, 2252, 'chunk', ginsburg); group(g, 'ginsburgyard', -2575, 2255, 260, ginsburgYard);
 }
