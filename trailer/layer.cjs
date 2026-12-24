@@ -2,16 +2,15 @@
 // can be changed without filming again: rig.cjs draws it into quick looks, text.cjs draws it alone for the film.
 const css = `
   .film { position: fixed; inset: 0; pointer-events: none; z-index: 99; color: #fff; font-family: var(--display); }
-  .film .cap { position: absolute; left: 0; right: 0; margin: 0 auto; width: max-content; display: grid; justify-items: center; text-align: center; white-space: nowrap; text-shadow: 0 2px 5px #0e1a20b0, 0 0 26px #0e1a2090; }
+  .film .cap { position: absolute; left: 0; right: 0; margin: 0 auto; width: max-content; display: grid; justify-items: center; text-align: center; white-space: nowrap; text-shadow: 0 2px 4px #0e1a20cc, 0 0 12px #0e1a2080, 0 0 34px #0e1a20a0; }
   .film .cap.low { bottom: 58px; } .film .cap.high { top: 84px; } .film .cap.mid { top: 50%; }
   .film .cap b { font: 800 62px/1 var(--display); letter-spacing: .2px; }
   .film .cap span { font: 600 21px/1.35 var(--body); margin-top: 7px; }
   .film .cap.mid span { font-size: 31px; margin-top: 14px; }
   .film .cap i { display: block; height: 5px; width: 74px; border-radius: 3px; background: var(--flag-red); margin-bottom: 13px; }
   .film .cap.plate { background: #17252fe8; border-radius: 8px; padding: 13px 24px 11px; text-shadow: none; }
-  .film .chapter { position: absolute; left: 34px; top: 50%; display: flex; align-items: center; gap: 11px; font: 800 33px/1 var(--display); letter-spacing: .3px; text-shadow: 0 2px 5px #0e1a20b0, 0 0 26px #0e1a2090; }
-  .film .chapter.plate { background: #17252fe8; border-radius: 8px; padding: 10px 18px 9px 14px; text-shadow: none; }
-  .film .chapter svg { position: static; width: 25px; height: 25px; filter: drop-shadow(0 1px 2px #0e1a2070); }
+  .film .chapter { position: absolute; left: 34px; top: 50%; display: flex; align-items: center; gap: 11px; font: 800 33px/1 var(--display); letter-spacing: .3px; background: #17252fe8; border-radius: 8px; padding: 10px 18px 9px 14px; }
+  .film .chapter svg { position: static; width: 29px; height: 29px; filter: drop-shadow(0 1px 2px #0e1a2070); }
   .film .keys { position: absolute; left: 0; right: 0; bottom: 34px; display: flex; justify-content: center; align-items: flex-end; gap: 14px; }
   .film .keys.side { right: 46px; bottom: 46px; justify-content: flex-end; } /* without the interface that corner is free, and the caption keeps its place */
   .film .keys .four { display: grid; grid-template-columns: repeat(3, auto); gap: 6px; } .film .keys .four > :first-child { grid-column: 2; } .film .keys .four > :nth-child(2) { grid-column: 1; }
@@ -31,7 +30,7 @@ const LAYER = (css) => {
   const CODE = { Shift: 'ShiftLeft', Space: 'Space', Mouse: 'Mouse', Esc: 'Escape' }, code = (k) => CODE[k] ?? (/^\d$/.test(k) ? `Digit${k}` : `Key${k}`);
   /** Is this key down in picture f? A short tap stays down for a sixth of a second, so that one sees it. */
   const down = (press, c, f) => { let on = 0, at = -99; for (const [g, k, v] of press) { if (g > f) break; if (k !== c) continue; on = v; if (v) at = g; } return on || f - at < 5; };
-  const STAR = Array.from({ length: 12 }, (_, i) => { const r = i % 2 ? 4.6 : 12, a = (i * Math.PI) / 6; return `${(12 + r * Math.sin(a)).toFixed(2)},${(12 - r * Math.cos(a)).toFixed(2)}`; }).join(' ');
+  const STAR = Array.from({ length: 12 }, (_, i) => { const r = i % 2 ? 5.6 : 12, a = (i * Math.PI) / 6; return `${(12 + r * Math.sin(a)).toFixed(2)},${(12 - r * Math.cos(a)).toFixed(2)}`; }).join(' ');
   const write = (t, S, press = []) => {
     film.replaceChildren();
     const f = Math.round(t * 30), end = S.seconds, fades = (a, b, i = 0.3, o = 0.2) => Math.min(ease((t - a) / i), ease((b - t) / o));
@@ -43,7 +42,7 @@ const LAYER = (css) => {
       for (const k of S.keys) if (!four || !'WASD'.includes(k)) cap(k, row);
     }
     if (S.chapter && S.chapterName !== false) {
-      const a = S.chapterFrom ?? 0.1, b = Math.min(S.chapterTo ?? 1.9, end); if (t >= a && t <= b) { const e = div(`chapter${S.chapterPlate ? ' plate' : ''}`); e.style.opacity = fades(a, b, 0.25, 0.25); e.style.transform = `translate(${px((1 - ease((t - a) / 0.35)) * -16)}, -50%)`; e.innerHTML = `<svg viewBox="0 0 24 24"><polygon points="${STAR}" fill="#e4002b"/></svg>`; e.append(S.chapter); }
+      const a = S.chapterFrom ?? 0.1, b = Math.min(S.chapterTo ?? 1.9, end); if (t >= a && t <= b) { const e = div('chapter'); e.style.opacity = fades(a, b, 0.25, 0.25); e.style.transform = `translate(${px((1 - ease((t - a) / 0.35)) * -16)}, -50%)`; e.innerHTML = `<svg viewBox="0 0 24 24"><polygon points="${STAR}" fill="#e4002b"/></svg>`; e.append(S.chapter); }
     }
     for (const c of [S.caption ?? []].flat()) {
       const a = c.from ?? (end <= 1.5 ? 0 : 0.2), b = c.to ?? end, quick = end <= 1.5; if (t < a || t > b) continue;
