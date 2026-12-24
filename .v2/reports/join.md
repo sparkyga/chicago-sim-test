@@ -1,0 +1,50 @@
+# join: the new streets and what stands on them
+
+Branch `claude/v2-join`. Pictures: `join-bridges.jpg`, `join-streets.jpg`.
+
+## What did not fit, and what was done
+
+| Place | Fault on the merged map | Now |
+| --- | --- | --- |
+| Ten street bridges on the North Branch | Slabs narrower and shifted, curbs somewhere else: holes, steps, walks that end | The slab is pulled into the shape of the bridge that stands on it (`was` in `river.ts`), approaches and lane lines follow the new curbs and lanes |
+| Lake Shore Drive at Belmont Harbor (1161, -2041) | The road sagged by 1.4 m, cars drove 1.1 to 1.6 m above it | The pedestrian tunnel that is there in reality, open, with the road level above it |
+| Division St (-3012, 1888), Commonwealth Ave (995, -1566) | Walkways between two houses stood on the street as walls, traffic drove through | They hang over the street |
+| Ashland Ave (-1475, 352), Honore St (-2125, 1260) | A lift shaft and a signal box in the middle of the street | Gone |
+| Elston Ave (-1336, 244) | Concrete mixers stuck out into a lane | Moved into the yard |
+| Greenview Passage (-1343, -1268) | A lane led through a row of houses; the map has no archway | Closed for cars |
+| Kennedy beyond the line (-857, 2273) | A bank lay on two lanes | Cut |
+| Railroad viaducts | Girders 1.4 m deep, buses drove through them | Thin floor between two plate girders, as Chicago has them: 0.85 m more room |
+| 46 sidewalks under the railroad and the expressways | The survey's bank lay on them, up to the girders | Level walks and upright abutment walls |
+| Sheridan | A car touched the platform by 2 cm in the bend | The edge keeps 2 cm more there |
+| Diversey | No leg of the elevated was missing: the check looked at the old places | It reads all legs from the map (71) and finds them |
+| Leavitt under The 606 | Piers in the road | Fixed by the tester at the same time; theirs is kept |
+| Ballhawk on Sheffield Ave | The new street is 8 to 9 m wide, the map has no parked cars there | Ten cars of the neighbours while the street is closed |
+| Ballhawk everywhere | Three of the six new car bodies were not known as cars; the camera leapt up to 2.8 m when a porch came between | Both fixed |
+
+## Checks
+
+- New suite `lanes` drives every lane and turn of the traffic by points of 1.5 m: road under the wheels, no step, nothing solid, 3.2 m of room (2.4 m in alleys), then the walks under the railroad and the tunnel. By default the mended places and a random fifth of the map; `SIM_ALL=1` for everything. The whole map had 487 bad points of 650,000 at the beginning. 44 were left: 30 in alleys and a side street with 2.5 to 3.2 m of room, the rest at road works, one alley and three small bumps.
+- New suite `ramps` watches the expressway ramps from beside the road. All 21 places, 180 s each: nobody stood for more than 43 s, and that was at a red light.
+- `hawk`: the check for two hedges on Sheffield Avenue had lost its hedges. It now runs into the ends of all hedges within reach. The camera is judged over 3 and 5 rounds instead of 1 and 3, because one ball moves the result by 7 %; the limits are the same. "No cars" in Lincoln Park means none on the field: the new map has some at a curb 46 m away.
+- `stations`: see Diversey.
+- @SUITES@
+
+## For others
+
+- `world.raise(box, low)` fills the ground up, the opposite of `lower`. `world.hang(x, z, under, top)` lifts a mapped house over a street. `world.level` takes `was` and `to` and pulls a slab into shape.
+- `src/landmarks/exteriors/mends.ts` has single places, `underpasses.ts` with `underpasses.data.ts` the walks. After a new pipeline run: empty `STRETCHES`, run `.v2/tools/join/underpass.mjs` and `underpass.py`, look at new numbers of walks before they go into `USE`.
+- After a new pipeline run the numbers `was`, `deck`, `ends` and `lines` in `river.ts` have to be measured again: `crossings.mjs`, `lanes.mjs`, `paint.mjs`, then `plot.py` in `.v2/tools/join/`.
+- After a merge the game server has to be restarted (`game-down`, `game-up`): it does not notice changed files, and the page then fails with "does not provide an export".
+
+## Ladders
+
+@LADDERS@
+
+## Wrong or approximate, for `LOG.md`
+
+- Cortland Street stays 26.6 m wide; the map's outline of the real bridge is 18.4 m. The game "The gap" is built on this width, so it was not changed.
+- The roadways of Damen, North and Ashland are wider between their trusses than the streets that lead to them. The outer lanes are painted, but no car uses them.
+- Parked cars on Sheffield appear when a round begins and go when it ends.
+- The walk below the Drive at Belmont is uneven at the foot of the wall.
+- The abutment walls, the tiles and lamps of the tunnel and the legs under the school's walkway are guessed.
+- Seen once in four runs on the common branch before the newest traffic fixes, not since: a jam of seven cars on Belmont Avenue at (43, -2217).
