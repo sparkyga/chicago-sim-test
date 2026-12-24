@@ -46,6 +46,7 @@ const LAYER = (css) => {
     for (const c of [S.caption ?? []].flat()) {
       const a = c.from ?? (end <= 1.5 ? 0 : 0.2), b = c.to ?? end, quick = end <= 1.5; if (t < a || t > b) continue;
       const at = c.at ?? (S.hud ? 'high' : 'low'), i = ease((t - a) / (quick ? 0.16 : 0.3)), o = Math.min(i, b >= end ? 1 : ease((b - t) / 0.2)), e = div(`cap ${at}${c.plate ? ' plate' : ''}`); e.style.opacity = o; e.style.transform = `translateY(${px((1 - i) * 16)})${at === 'mid' ? ' translateY(-50%)' : ''}`;
+      if (c.bottom != null) e.style.bottom = px(c.bottom);
       if (c.bar !== false) { const n = document.createElement('i'); n.style.width = px(74 * ease((t - a - 0.06) / 0.3)); e.append(n); }
       const w = document.createElement('b'); w.textContent = c.text; if (c.size) w.style.fontSize = px(c.size); e.append(w); if (c.sub) { const s = document.createElement('span'); s.textContent = c.sub; e.append(s); }
     }

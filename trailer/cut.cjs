@@ -1,25 +1,42 @@
-// Puts the filmed shots in order and makes the film: node trailer/cut.cjs [--frames dir] [--track file.wav] [--out film.mp4] [--rate 30] [--draft]
-// Needs ffmpeg. Missing pictures are reported; with --draft the last one there is stands in for them.
-const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
-const FPS = 30, a = process.argv.slice(2), opt = (k, d) => { const i = a.indexOf(`--${k}`); return i < 0 ? d : a[i + 1]; }, draft = a.includes('--draft');
-const frames = path.resolve(opt('frames', path.join(__dirname, 'out'))), track = opt('track', path.join(__dirname, 'out', 'track.wav')), film = path.resolve(opt('out', path.join(__dirname, 'out', 'trailer.mp4')));
-const cut = JSON.parse(fs.readFileSync(path.join(__dirname, 'cut.json'), 'utf8')), seq = path.join(frames, '.seq'), gone = [];
-fs.rmSync(seq, { recursive: true, force: true }); fs.mkdirSync(seq, { recursive: true });
-let n = 0, at = 0, last = null;
-for (const c of cut) {
-  if (Math.abs(c.start - at) > 1e-6) throw new Error(`${c.shot} starts at ${c.start}, but the film is at ${at}`);
-  const N = Math.round(c.seconds * FPS), dir = path.join(frames, c.shot); let miss = 0;
-  for (let f = 0; f < N; f++) { const p = path.join(dir, `${String(f).padStart(5, '0')}.jpg`); if (fs.existsSync(p)) last = p; else miss++; if (last) fs.symlinkSync(last, path.join(seq, `${String(n).padStart(5, '0')}.jpg`)); n++; }
-  if (miss) gone.push(`${c.shot}: ${miss} of ${N}`);
-  at += c.seconds;
+// Puts the film together: node trailer/cut.cjs [--clips dir] [--text dir] [--track file.wav] [--out film.mp4] [--draft] [--only 601,602] [--mb 90]
+// Every shot of cut.json comes from clips/<shot>.mp4 (clip.cjs) and gets its words from text/<shot> (text.cjs). A shot without a clip is a gray
+// card with its number; without --draft that is an error. Finished pieces are kept in seg/ and made again only when something about them changed.
+// In cut.json: "from": 0.5 leaves out the beginning of a clip, "gamma": 1.2 makes it lighter, "sat": 1.1 stronger in colour, "speed": 1.5 faster, "zoom": 1.06 closer.
+const fs = require('fs'), path = require('path'), crypto = require('crypto'), { spawn, spawnSync } = require('child_process');
+const FPS = 30, a = process.argv.slice(2), opt = (k, d) => { const i = a.indexOf(`--${k}`); return i < 0 ? d : a[i + 1]; }, draft = a.includes('--draft'), at = (d) => path.join(__dirname, d);
+const clips = path.resolve(opt('clips', at('clips'))), text = path.resolve(opt('text', at('text'))), track = path.resolve(opt('track', at('out/track.wav'))), film = path.resolve(opt('out', at('out/film.mp4'))), seg = at(draft ? 'seg/draft' : 'seg/full'), only = opt('only', '').split(',').filter(Boolean);
+const cut = JSON.parse(fs.readFileSync(at('cut.json'), 'utf8')).filter((c) => !only.length || only.some((o) => c.shot.startsWith(o))), gone = [], size = draft ? [960, 540] : [1920, 1080], [W, H] = size;
+fs.mkdirSync(seg, { recursive: true }); fs.mkdirSync(path.dirname(film), { recursive: true });
+const run = (args) => new Promise((ok, no) => { const p = spawn('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', ...args], { stdio: ['ignore', 'inherit', 'inherit'] }); p.on('close', (c) => (c ? no(new Error(`ffmpeg ${c}: ${args.join(' ')}`)) : ok())); });
+const time = (f) => (fs.existsSync(f) ? fs.statSync(f).mtimeMs : 0);
+async function piece(c) {
+  const N = Math.round(c.seconds * FPS), clip = path.join(clips, `${c.shot}.mp4`), have = fs.existsSync(clip), words = path.join(text, c.shot), said = fs.existsSync(path.join(words, '00000.png')), v = c.speed ?? 1;
+  if (!have) gone.push(c.shot);
+  const id = crypto.createHash('md5').update(JSON.stringify([c, time(clip), time(path.join(words, 'stamp')), size, 4])).digest('hex').slice(0, 10), file = path.join(seg, `${c.shot}-${id}.mp4`);
+  if (fs.existsSync(file)) return file;
+  for (const f of fs.readdirSync(seg)) if (f.startsWith(`${c.shot}-`)) fs.rmSync(path.join(seg, f));
+  const src = have ? ['-ss', String(c.from ?? 0), '-i', clip] : ['-f', 'lavfi', '-i', `color=0x55606a:s=${W}x${H}:r=${FPS}:d=${c.seconds}`];
+  const tone = [v !== 1 ? `setpts=PTS/${v}` : '', c.gamma ? `lutyuv=y='16+219*pow(clip((val-16)/219\\,0\\,1)\\,${(1 / c.gamma).toFixed(4)})'` : '', c.sat ? `lutyuv=u='128+(val-128)*${c.sat}':v='128+(val-128)*${c.sat}'` : ''].filter(Boolean).map((s) => `${s},`).join(''), z = c.zoom ?? 1;
+  const base = c.phone && have
+    ? `[0:v]${tone}split[p0][p1];[p0]scale=${W}:-2,crop=${W}:${H * 0.83}:0:(ih-${H * 0.83})/2,scale=${W}:${H},gblur=sigma=${W / 60},lutyuv=y='16+(val-16)*0.42'[back];[p1]scale=${Math.round((W * 1624) / 1920)}:${Math.round((W * 750) / 1920)}:flags=lanczos[glass];[back][glass]overlay=(W-w)/2:${(H * 52) / 720}`
+    : `[0:v]${tone}scale=${Math.round((W * z) / 2) * 2}:${Math.round((H * z) / 2) * 2}:flags=lanczos,crop=${W}:${H}`;
+  const pad = `fps=${FPS},tpad=stop_mode=clone:stop_duration=2`;
+  const card = have ? '' : `,drawtext=text='${c.shot}':fontcolor=white@0.6:fontsize=${H / 12}:x=(w-tw)/2:y=h*0.3`;
+  await run([...src, ...(said ? ['-framerate', String(FPS), '-i', path.join(words, '%05d.png')] : []), '-filter_complex', `${base},${pad}${card}[a]${said ? `;[1:v]scale=${W}:${H}:in_range=full:out_range=tv:out_color_matrix=bt709,format=yuva444p[w];[a][w]overlay=0:0:format=yuv420[o]` : ''}`, '-map', said ? '[o]' : '[a]', '-frames:v', String(N), '-an', '-r', String(FPS), '-video_track_timescale', '15360', '-c:v', 'libx264', '-preset', draft ? 'ultrafast' : 'fast', '-crf', draft ? '26' : '12', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', file]);
+  return file;
 }
-console.log(`${at} seconds, ${n} pictures${gone.length ? `\nmissing: ${gone.join(', ')}` : ''}`);
-if (gone.length && !draft) process.exit(1);
-// "gamma": 1.2 in the cut list makes a dark shot lighter. It comes after the conversion: before it, ffmpeg would squeeze the range of the whole film a second time.
-// By time, not by picture number: that one starts again when a picture has another JPEG format than the one before.
-const lift = cut.filter((c) => c.gamma).map((c) => `lutyuv=y='16+219*pow(clip((val-16)/219\\,0\\,1)\\,${(1 / c.gamma).toFixed(4)})':u='128+(val-128)*1.2':v='128+(val-128)*1.2':enable='between(t\\,${(c.start - 0.01).toFixed(2)}\\,${(c.start + c.seconds - 0.02).toFixed(2)})'`);
-const sound = fs.existsSync(track) ? ['-i', track, '-c:a', 'aac', '-b:a', '224k'] : [];
-const r = spawnSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'warning', '-framerate', String(FPS), '-i', path.join(seq, '%05d.jpg'), ...sound, '-vf', ['scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p', ...lift].join(','), '-c:v', 'libx264', '-preset', draft ? 'veryfast' : 'slow', '-crf', draft ? '26' : '20', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', ...(sound.length ? ['-shortest'] : []), film], { stdio: 'inherit' });
-fs.rmSync(seq, { recursive: true, force: true });
-if (r.status) process.exit(r.status);
-console.log(`${film}, ${(fs.statSync(film).size / 1e6).toFixed(1)} MB`);
+(async () => {
+  const files = Array(cut.length), todo = cut.map((c, i) => [c, i]), one = async () => { for (let w = todo.shift(); w; w = todo.shift()) files[w[1]] = await piece(w[0]); };
+  await Promise.all([one(), one(), one()]);
+  const S = cut.reduce((n, c) => n + c.seconds, 0); console.log(`${cut.length} shots, ${S} s${gone.length ? `\nno clip yet (${gone.length}): ${gone.join(' ')}` : ''}`);
+  if (gone.length && !draft) process.exit(1);
+  const list = path.join(seg, 'list.txt'); fs.writeFileSync(list, files.map((f) => `file '${f}'`).join('\n'));
+  const sound = fs.existsSync(track) && !only.length ? ['-i', track, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '224k', '-ar', '48000'] : [], put = ['-f', 'concat', '-safe', '0', '-i', list];
+  const colour = ['-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709'];
+  if (draft) await run([...put, ...sound, '-c:v', 'copy', '-movflags', '+faststart', film]);
+  else { // in two passes, as good as the size allows
+    const rate = Math.floor((Number(opt('mb', '90')) * 8000) / S - 232), log = path.join(seg, 'pass'), x = ['-c:v', 'libx264', '-preset', 'slow', '-tune', 'animation', '-b:v', `${rate}k`, '-maxrate', `${rate * 3}k`, '-bufsize', `${rate * 6}k`, '-profile:v', 'high', ...colour, '-r', String(FPS), '-passlogfile', log];
+    await run([...put, '-an', ...x, '-pass', '1', '-f', 'null', '-']); await run([...put, ...sound, ...x, '-pass', '2', '-movflags', '+faststart', film]);
+  }
+  console.log(`${film}, ${(fs.statSync(film).size / 1e6).toFixed(1)} MB${sound.length ? '' : ', silent'}`);
+})().catch((e) => { console.error(e.message); process.exit(1); });
