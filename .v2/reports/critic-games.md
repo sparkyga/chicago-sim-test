@@ -25,6 +25,8 @@ Three rounds in the real game in a browser, in software drawing, with the clock 
 | "Go there" looked past whoever starts the game | seaplane games, five crates | `pins` still passes |
 | The first hint lay under the clock, or over the dial (in a small window it still touches the dial) | fishing derby on phones, driving range, flags, the ninth | none |
 | The clock began at 0:60 | sixty seconds | none |
+| A shot held past the gold came back without a word | basketball | none |
+| The quest did not say that the line stands there at night | the two o'clock rush | none |
 | The board began a new round with the last home run | Wrigley | none |
 
 `g.games.keep(id, value)` is new: call it when a round is left early. It counts only what is better than the best.
@@ -34,10 +36,8 @@ Three rounds in the real game in a browser, in software drawing, with the clock 
 1. `tests/browser/batting.cjs` fails its triangle budgets at Wrigley. The same numbers come on the common branch without these changes. Cause not looked for.
 2. A vehicle key (1 to 9) in the middle of a tennis or volleyball match ends it at once. In tennis that also skips the question "are you sure" that E asks when a row is at stake. The suites `tennis` and `volley` want the bicycle to end it. Proposal: only while just hitting, and "Finish the match first" when points are played.
 3. Five crates and pinball forget an unfinished round. Crates end by the clock anyway; pinball counts at the end of the third ball.
-4. The two o'clock rush by day: the pin leads to the window, where one can only order. The quest says there is a line, but not when. Proposal: "late at night" in its text.
-5. Basketball: holding the button past the gold takes the shot back without a word.
-6. Bronze is given for getting round: with 10 of 18 gates missed in Knife and butter, 6 of 20 in Rough water. That may be meant.
-7. A boat that is steered into the corner between a pier and its posts under the bridges stays there as long as one only pushes forward. Backwards frees it.
+4. Bronze is given for getting round: with 10 of 18 gates missed in Knife and butter, 6 of 20 in Rough water. That may be meant.
+5. A boat that is steered into the corner between a pier and its posts under the bridges stays there as long as one only pushes forward. Backwards frees it.
 
 ## Good
 
