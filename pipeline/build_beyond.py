@@ -124,6 +124,10 @@ def areas_by_class(osm):
             L["sand"].append(g)
         elif lei in ("park", "golf_course", "garden", "dog_park") or lu in ("grass", "recreation_ground", "cemetery", "village_green"):
             L["grass"].append(g)
+        elif t.get("man_made") in ("breakwater", "groyne"):
+            L["stone"].append(g)
+        elif t.get("man_made") in ("pier", "quay"):
+            L["pier"].append(g)
         elif lei == "pitch":
             L["court" if t.get("sport") in ("tennis", "basketball") else "pitch"].append(g)
     return L
@@ -133,7 +137,7 @@ def paint(S, osm, L, water, foot):
     """Streets, lots, parks and roofs on one sheet."""
     lake, river, land = water
     S.a[:] = K.LAWN
-    order = (("paved", K.PAVED), ("dirt", K.DIRT), ("grass", K.GRASS), ("meadow", K.MEADOW), ("woods", K.WOODS), ("pitch", K.PITCH), ("court", K.COURT), ("rail", K.BALLAST), ("parking", K.PARKING), ("sand", K.SAND), ("pond", K.POND))
+    order = (("pier", K.PIER), ("paved", K.PAVED), ("dirt", K.DIRT), ("grass", K.GRASS), ("meadow", K.MEADOW), ("woods", K.WOODS), ("pitch", K.PITCH), ("court", K.COURT), ("rail", K.BALLAST), ("parking", K.PARKING), ("sand", K.SAND), ("pond", K.POND))
     for n, k in order:
         S.fill(L[n], k)
     by = defaultdict(list)
@@ -153,6 +157,7 @@ def paint(S, osm, L, water, foot):
     S.fill(foot, K.BUILDING)
     S.fill([river], K.RIVER)
     S.fill([lake], K.LAKE)
+    S.fill(L["stone"], K.ROCK)  # breakwaters, thin as they are
     return S.a
 
 
@@ -260,7 +265,7 @@ def terrain(frame, lake, river, thin, wide):
     rim = shapely.segmentize(hole.exterior, 9)
     hole = shapely.Polygon(rim)
     n0 = 0
-    for zone, size in ((inner.difference(hole), 64.0), (outer.difference(inner), 256.0), (frame.difference(outer), 2048.0)):
+    for zone, size in ((inner.difference(hole), 64.0), (outer.difference(inner).difference(hole), 256.0), (frame.difference(outer), 2048.0)):
         box = zone.bounds
         for g, kind, top in ((dry, 0, z), (river, 2, 0.0)):
             a = g.intersection(zone)
@@ -363,6 +368,7 @@ def plan():
     frame, lake = shoreline()
     lake = shapely.union_all([lake, *[g.buffer(3) for g in L["harbor"]]]).intersection(frame)
     thin, wide = breakwaters(osm, lake)
+    L["stone"].append(thin)
     river = shapely.union_all([g for g in L["river"] if g.area > 900]).difference(lake)
     land = frame.difference(lake).union(wide)
     bld = load("beyond_bld.pkl")
@@ -500,7 +506,8 @@ def lamps(osm):
     A = A[~shapely.contains_xy(region, A[:, 0], A[:, 1])]
     P = load("props.pkl")["props"]
     P = P[P[:, 2] == 0]
-    A = np.vstack([A, np.column_stack([P[:, :2], np.where(P[:, 4] > 0, 9.2, 7.4)])])
+    h, arm = np.array([(7.4, 1.85), (9.2, 2.65), (8.9, 2.45), (12.5, 0)])[P[:, 4].astype(int).clip(0, 3)].T  # by variant, as the app draws them: here the light has to sit in the head of the lamp
+    A = np.vstack([A, np.column_stack([P[:, 0] + arm * np.cos(P[:, 3]), P[:, 1] + arm * np.sin(P[:, 3]), h])])
     A[:, 2] += ground(A[:, 0], A[:, 1])
     return np.column_stack([A, np.zeros(len(A))])
 
@@ -589,7 +596,7 @@ def tiles():
     c2 = canopy("wide", BEYOND, 2.0)
     many = crowns(c2, BEYOND[0], BEYOND[3], 2.0, 2.8, 26, 1.5, 13)
     del c2
-    BAD = (K.HIGHWAY, K.LAKE, K.RIVER, K.POND, K.BALLAST, K.DIRT)  # no trees there: gantries, masts, and what stood on a building site before it was cleared
+    BAD = (K.HIGHWAY, K.LAKE, K.RIVER, K.POND, K.BALLAST, K.DIRT, K.ROCK, K.PIER)  # no trees there: gantries, masts, and what stood on a building site before it was cleared
     one, many = (A[~np.isin(where(A[:, 0], A[:, 1]), BAD)] for A in (one, many))
     many = many[many[:, 3] > 3.4]
     inn = shapely.contains_xy(region, one[:, 0], one[:, 1])

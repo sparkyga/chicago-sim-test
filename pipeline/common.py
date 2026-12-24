@@ -92,12 +92,15 @@ CUSTOM = {
     "w186667195": "South Pond pavilion",
 }
 
-# Downtown towers with a shape of their own in src/landmarks/skyline/towers.ts, over the same outlines. Nothing else draws them.
+# What has a shape of its own in src/landmarks/skyline/, over the same outlines. Nothing else draws it.
 HAND = {
     "w31064573": "875 North Michigan", "w380868216": "Willis Tower", "w64594680": "Trump Tower", "w64388609": "Aon Center",
     "w464802811": "St. Regis", "w64388666": "Two Prudential", "w64627674": "Water Tower Place", "r19385699": "Lake Point Tower",
     "w150408224": "Lake Point Tower", "w284822929": "Marina City", "w1177923716": "Marina City", "w230613007": "Chase Tower",
     "w210671717": "150 North Michigan", "w64398410": "Franklin Center", "w686996484": "Centennial Wheel",
+    # Navy Pier, in pier.ts
+    "w752899916": "Family Pavilion", "w752899914": "Crystal Gardens", "w741288462": "Pier Park", "w742046949": "parking", "w753474606": "Shakespeare Theater",
+    "w752904676": "Festival Hall", "w741288423": "loading dock", "w752904679": "Lakeview Terrace", "w151989533": "Grand Ballroom",
 }
 
 CHUNK = 256.0
@@ -127,6 +130,14 @@ def content_polygon():
     import shapely
 
     return shapely.Polygon(MAPPED).buffer(CONTENT_MARGIN, join_style="mitre")
+
+
+def inner_polygon():
+    """The map without most of its outer strip. Whatever is numbered or drawn by lot starts in here, so that it stays the same
+    when the strip changes: doors, games and quests have been placed between these parked cars."""
+    import shapely
+
+    return shapely.Polygon(MAPPED).buffer(125, join_style="mitre")
 
 
 def chunk_box(i, j):

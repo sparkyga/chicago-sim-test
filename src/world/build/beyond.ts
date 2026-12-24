@@ -5,8 +5,8 @@ import { buildingColor, roofColor, sideColor } from '../palette';
 import { buildFar, capIndices } from './buildings';
 import { f32, i8, packIndex, u8, u32 } from './mesh';
 
-/** Tall and wide buildings of several tiles in one buffer. The index holds the first `tall` for the tall ones. */
-export interface BlockGeo { pos: Float32Array; nrm: Int8Array; pcol: Uint8Array; fst: Uint8Array; idx: Uint16Array | Uint32Array; tall: number }
+/** Tall and wide buildings of several tiles in one buffer, the highest first. `upTo` says how much of the index covers those of at least 32, 20 and 12.5 m, and all. */
+export interface BlockGeo { pos: Float32Array; nrm: Int8Array; pcol: Uint8Array; fst: Uint8Array; idx: Uint16Array | Uint32Array; upTo: number[] }
 /** Rows of houses, one box each, the largest first. at: x, foot, z, turn. size: half length, half width, height, number of lots. wall and roof: colour, then seed and share of pitched roofs. */
 export interface RowGeo { at: Float32Array; size: Float32Array; wall: Uint8Array; roof: Uint8Array; kind: Uint8Array; n: number }
 export interface BeyondTile {
@@ -28,7 +28,7 @@ export interface Sheet { px: Uint8Array; w: number; h: number; box: [number, num
 export const ROAD = 170, WET = 100;
 
 export async function buildBlocks(j: BlockJob): Promise<BeyondTile> {
-  const pos = f32(1 << 16), nrm = i8(1 << 16), col = u8(1 << 16), fst = u8(1 << 15), idx = u32(1 << 15), low = u32(1 << 14);
+  const pos = f32(1 << 16), nrm = i8(1 << 16), col = u8(1 << 16), fst = u8(1 << 15), sorts = [15, 15, 15, 14].map((n) => u32(1 << n));
   const tp: number[] = [], td: number[] = [], lamps: number[] = [], from: number[] = [], way: number[] = [], run: number[] = [], long: { a: Pack['a']; i: number; x: number; z: number; size: number }[] = [];
   let v = 0;
   for (const part of j.parts) {
@@ -39,7 +39,8 @@ export async function buildBlocks(j: BlockJob): Promise<BeyondTile> {
         pos.push(b.pos[i * 3] + part.x, b.pos[i * 3 + 1], b.pos[i * 3 + 2] + part.z); nrm.push(b.nrm[i * 4], b.nrm[i * 4 + 1], b.nrm[i * 4 + 2], 0);
         col.push(b.col[i * 4], b.col[i * 4 + 1], b.col[i * 4 + 2], 255); fst.push(b.fst[i * 2], b.fst[i * 2 + 1]);
       }
-      for (let i = 0; i < b.idx.length; i++) (i < b.tall ? idx : low).push(b.idx[i] + v);
+      const cuts = [0, ...b.steps, b.tall, b.idx.length];
+      sorts.forEach((s, k) => { for (let i = cuts[k]; i < cuts[k + 1]; i++) s.push(b.idx[i] + v); });
       v += n;
     }
     if (j.high) {
@@ -53,9 +54,8 @@ export async function buildBlocks(j: BlockJob): Promise<BeyondTile> {
     if (a.rx) for (let i = 0; i < a.rx.length; i++) long.push({ a, i, x: part.x, z: part.z, size: a.rl[i] * a.rw[i] * (20 + a.rh[i]) });
     if (a.kx) for (let i = 0; i < a.kx.length; i++) { tp.push(a.kx[i] * 0.02 + part.x, a.kg[i] * 0.01, a.ky[i] * 0.02 + part.z, NOWHERE); td.push(a.kh[i] * 0.2, a.kr[i] * 0.05, 1); }
   }
-  const tall = idx.n;
-  for (let i = 0; i < low.n; i++) idx.push(low.a[i]);
-  const solid = v ? { pos: pos.done() as Float32Array, nrm: nrm.done() as Int8Array, pcol: col.done() as Uint8Array, fst: fst.done() as Uint8Array, idx: packIndex(idx.done() as Uint32Array, v), tall } : null;
+  const idx = u32(sorts.reduce((n, s) => n + s.n, 0)), upTo = sorts.map((s) => { for (let i = 0; i < s.n; i++) idx.push(s.a[i]); return idx.n; });
+  const solid = v ? { pos: pos.done() as Float32Array, nrm: nrm.done() as Int8Array, pcol: col.done() as Uint8Array, fst: fst.done() as Uint8Array, idx: packIndex(idx.done() as Uint32Array, v), upTo } : null;
   return { solid, rows: long.length ? rows(long.sort((p, q) => q.size - p.size)) : null, crowns: tp.length ? mixed(tp, td) : null, lamps: lamps.length ? new Float32Array(lamps) : null, cars: run.length ? { from: new Float32Array(from), way: new Float32Array(way), run: new Float32Array(run) } : null };
 }
 

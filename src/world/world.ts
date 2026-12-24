@@ -74,7 +74,7 @@ export class World {
   ], false, [70, 190, 1e6], 3);
   private cars = [0, 1, 2].map((t) => new Spread([{ lod: [carGeometry(t, true), carGeometry(t, false)], mat: this.mat.car }], true, [70, 400], 1));
   /** Tiles of distant buildings, the tall ones first in each, and their trees, thinned out with distance. */
-  private fars: { g: THREE.BufferGeometry; tall: number; all: number; x: number; z: number; I: number; J: number; trees: THREE.InstancedBufferGeometry | null; n: number }[] = [];
+  private fars: { g: THREE.BufferGeometry; tall: number; /** Those over 20 m. */ high: number; all: number; x: number; z: number; I: number; J: number; trees: THREE.InstancedBufferGeometry | null; n: number }[] = [];
   /** Fewer details for phones. */
   lite = false;
   private fx = 0;
@@ -179,7 +179,7 @@ export class World {
         this.root.add(mesh);
         const tm = r.trees.pos ? this.farTreeMesh(r.trees.pos, r.trees.dat!, 512) : null;
         if (tm) { tm.position.copy(mesh.position); this.root.add(tm); }
-        this.fars.push({ g: mesh.geometry, tall: r.boxes.tall, all: r.boxes.idx.length, x: r.m.cx, z: r.m.cz, I: r.m.I, J: r.m.J, trees: (tm?.geometry as THREE.InstancedBufferGeometry) ?? null, n: (r.trees.pos?.length ?? 0) / 4 });
+        this.fars.push({ g: mesh.geometry, tall: r.boxes.tall, high: r.boxes.steps[1], all: r.boxes.idx.length, x: r.m.cx, z: r.m.cz, I: r.m.I, J: r.m.J, trees: (tm?.geometry as THREE.InstancedBufferGeometry) ?? null, n: (r.trees.pos?.length ?? 0) / 4 });
       }
     };
     await Promise.all(Array.from({ length: Math.max(1, this.pool.size - 1) }, one));
@@ -220,7 +220,7 @@ export class World {
     // Farther off rows of blocks stand in for the houses. Until those have loaded, the painted ground does.
     for (const t of this.fars) {
       const d = Math.hypot(t.x - eye.x, t.z - eye.z), s = this.beyond.single(t.I, t.J);
-      t.g.setDrawRange(0, s ?? d < (this.lite ? 1500 : 3400) ? t.all : t.tall);
+      t.g.setDrawRange(0, s ?? d < (this.lite ? 1500 : 3400) ? t.all : this.lite && d > 4000 ? t.high : t.tall);
       if (t.trees) this.thin(t.trees, s === false ? 0 : t.n * this.share(d), d);
     }
   }
@@ -440,7 +440,8 @@ export class World {
   /** Lake or city past the mapped area. Out on the lake there are no chunks. */
   private afar(x: number, z: number): number {
     const O = this.outer, i = O ? Math.floor((x + O.half) / O.res) : -1, j = O ? Math.floor((z + O.half) / O.res) : -1;
-    return i < 0 || j < 0 || i >= O.n || j >= O.n ? C.NONE : O.cls[j * O.n + i];
+    const c = i < 0 || j < 0 || i >= O.n || j >= O.n ? C.NONE : O.cls[j * O.n + i];
+    return c === C.LAKE ? this.beyond.classAt(x, z) || c : c; // a breakwater is thinner than the cells of this raster
   }
 
   /** Terrain height from the 8 m grid that is always in memory. */
@@ -468,6 +469,7 @@ export class World {
   surface(x: number, z: number): Surface {
     const c = this.chunkAt(x, z), cls = this.classAt(x, z);
     if (isWater(cls)) return { y: this.waterLevel(x, z, cls), cls, water: true, loaded: !!c };
+    if (cls === C.ROCK && !c && !this.mapped(x, z)) return { y: 1.9, cls, water: false, loaded: false }; // breakwaters of the harbor downtown
     return { y: (c ? c.H.at(x - c.x0, z - c.z0) : this.roughHeight(x, z)) + RAISE[cls], cls, water: false, loaded: !!c };
   }
 

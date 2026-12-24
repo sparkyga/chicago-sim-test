@@ -3,6 +3,7 @@ import { blockMaterial, carPoints, lampPoints, landMaterial, rowMaterial, setPla
 import { U } from '../render/materials';
 import type { BeyondTile, PlanGeo, RowGeo } from './build/beyond';
 import type { BoxGeo } from './build/buildings';
+import { C } from './classes';
 import type { World } from './world';
 
 /** public/data/beyond/index.json, written by pipeline/build_beyond.py. */
@@ -30,8 +31,8 @@ export class Beyond {
   /** Tells whoever draws a map that there is more to draw now. */
   onReady: (() => void)[] = [];
   private patches: Patch[] = [];
-  /** Tall and wide buildings in large pieces. Close enough all are drawn, farther out only the `tall` part of the index. */
-  private blocks: (Spot & { mesh: THREE.Mesh; tall: number })[] = [];
+  /** Tall and wide buildings in large pieces. Close enough all are drawn, farther out only the higher ones, which come first in the index. */
+  private blocks: (Spot & { mesh: THREE.Mesh; upTo: number[] })[] = [];
   private byTile = new Map<number, Patch>();
   /** Lamps and cars, drawn at night only. */
   private lights: THREE.Points[] = [];
@@ -41,6 +42,12 @@ export class Beyond {
   private eye = new THREE.Vector3(1e9, 0, 0);
 
   constructor(private world: World) { this.root.name = 'beyond'; this.root.visible = false; }
+
+  /** Kind of ground at a point around the map, 0 where the fine plan does not reach or has not loaded. */
+  classAt(x: number, z: number) {
+    const q = this.sheets[1], u = q ? Math.floor((x - q.x) / q.res) : -1, v = q ? Math.floor((z - q.z) / q.res) : -1;
+    return u < 0 || v < 0 || u >= q.w || v >= q.h ? C.NONE : q.cls[v * q.w + u];
+  }
 
   /** Up to how far single houses, or rows of them, are drawn for an eye this high above the ground. */
   reach(up: number, what: 'one' | 'rows' = 'one') { const [a, b] = (this.world.lite ? LITE : FULL)[what]; return a + (b - a) * smooth(8, 150, up); }
@@ -119,7 +126,7 @@ export class Beyond {
       const { solid: b } = r, g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.BufferAttribute(b.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(b.nrm, 4, true)); g.setAttribute('pcol', new THREE.BufferAttribute(b.pcol, 4, true)); g.setAttribute('fst', new THREE.BufferAttribute(b.fst, 2));
       g.setIndex(new THREE.BufferAttribute(b.idx, 1));
-      this.blocks.push({ x, z, half, mesh: this.add(new THREE.Mesh(g, this.mat.block), x, 0, z), tall: b.tall });
+      this.blocks.push({ x, z, half, mesh: this.add(new THREE.Mesh(g, this.mat.block), x, 0, z), upTo: b.upTo });
     }
     const points = (mat: THREE.ShaderMaterial, attrs: Record<string, [Float32Array, number]>) => {
       const g = new THREE.BufferGeometry(), o = new THREE.Points(g, mat);
@@ -166,9 +173,11 @@ export class Beyond {
         if (p.rows) { p.rows.visible = !p.single && d < F; (p.rows.geometry as THREE.InstancedBufferGeometry).instanceCount = Math.ceil(p.nr * (1 - 0.55 * smooth(2500, 7000, d))); } // the largest come first
         if (p.crowns) { p.crowns.visible = !p.single && d < F; this.world.thin(p.crowns.geometry as THREE.InstancedBufferGeometry, p.nc * (this.world.lite ? 0.6 : 1) * (1 - 0.7 * smooth(1800, 6000, d)), 1e9); } // the shader widens the rest
       }
-      for (const b of this.blocks) { const n = this.at(b) < F ? Infinity : b.tall; b.mesh.visible = n > 0; b.mesh.geometry.setDrawRange(0, n); }
+      const [near, far] = this.world.lite ? [F, F + 2500] : [9000, 13000]; // from there on only what is over 20 m and over 32 m high
+      for (const b of this.blocks) { const d = this.at(b), n = b.upTo[d < F ? 3 : d < near ? 2 : d < far ? 1 : 0]; b.mesh.visible = n > 0; b.mesh.geometry.setDrawRange(0, n); }
     }
-    this.mat.lamp.uniforms.uFrom.value = this.mat.car.uniforms.uFrom.value = this.world.lite ? 230 : 480; // up to there the lamps and cars themselves can be seen
+    this.mat.car.uniforms.uFrom.value = this.world.lite ? 230 : 480; // up to there the cars themselves can be seen
+    this.mat.lamp.uniforms.uUp.value = this.mat.car.uniforms.uUp.value = up;
     for (const o of this.lights) o.visible = dark;
   }
 

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { PROP } from '../../game/art';
 import { Shape } from '../../world/build/shape';
 import { geometry } from '../../render/models';
-import { circle, rect, wind, type Massing, type Ring } from './massing';
+import { circle, rect, type Massing, type Ring } from './massing';
 import { W } from './material';
 import type { Lamp } from './towers';
 
@@ -40,9 +40,7 @@ export function pier(m: Massing, L: Lamp[]) {
   ([[28, 12, 24, 20], [24, 20, 15, 26], [15, 26, 5, 29]] as const).forEach(([a, b, c, d]) => m.loft(dome(a), y + b, dome(c), y + d, W.PLAIN, 0xc7b299));
   m.cap(dome(5), y + 29, 0xc7b299).pole(x, z, y + 29, y + 34, 2, 0.4, 8, PALE);
   twins(m, 4175, 3126, 25, y + 27);
-  // Filtration plant and lighthouses.
-  m.prism(wind([[3560, 2720], [3560, 2905], [3930, 2905], [3930, 2720]]), 0, 9, W.PLAIN, 0xb7a78f, 1, { roof: 0xa9a294 });
-  m.prism(rect(3570, 2812, 28, 32), 0, 20, W.PUNCHED, 0xb99a7d, 1).prism(rect(3745, 2812, 12, 90), 9, 16, W.PUNCHED, 0xb99a7d, 1);
+  // Lighthouses.
   light(m, L, 4934, 3401, 25, 0xf2f1ec); light(m, L, 3935, 3516, 12, 0xb9392f); light(m, L, 3496.5, 1878, 9, 0xf2f1ec); light(m, L, 2714, 2064.5, 7, 0xf2f1ec);
 }
 

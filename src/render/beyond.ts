@@ -124,15 +124,17 @@ export function spanMaterial() {
   }, { side: THREE.DoubleSide });
 }
 
-/** What lights far away share: how big a point is, and how much of it haze and distance leave. Lamps close together at the horizon must not add up to white. */
+/** What lights far away share: how big a point is, and how much of it haze and distance leave. Down a straight street many lamps fall into
+ *  one spot of the picture. From the air they may add up to a bright line, but seen from the street they would end in a white blot. */
 const LIGHT = /* glsl */ `
-uniform float uNight, uScale, uFrom, uTime; uniform vec2 uFog; varying vec3 vC;
+uniform float uNight, uScale, uFrom, uTime, uUp; uniform vec2 uFog; varying vec3 vC;
 void light(vec3 at, vec3 c, float size) {
   vec4 p = viewMatrix * vec4(at, 1.0);
   float r = length(p.xyz), f = 1.0 - exp(-pow(max(r - uFog.x, 0.0) * uFog.y, 1.2)) * (1.0 - smoothstep(9000.0, 16000.0, r)), px = uScale * size / r, least = 1.7 * pow(max(uScale / 370.0, 0.6), 0.8);
-  vC = c * uNight * (1.0 - f) * smoothstep(uFrom, uFrom + 300.0, r) * 0.95 / (1.0 + r / 1700.0);
+  float high = smoothstep(12.0, 90.0, uUp), many = least / uScale * r * r / (40.0 * max(8.0, abs(cameraPosition.y - at.y)));
+  vC = c * uNight * (1.0 - f) * smoothstep(uFrom, uFrom * 1.6, r) * mix(1.0, 1.25, high) / ((1.0 + r / 2600.0) * pow(1.0 + many, mix(0.95, 0.35, high)));
   gl_Position = projectionMatrix * p;
-  vec4 q = projectionMatrix * vec4(p.xyz * (1.0 - 16.0 / max(r, 40.0)), 1.0); // it shines through the crown next to it, but not through houses farther in front
+  vec4 q = projectionMatrix * vec4(p.xyz * (1.0 - min(0.04, mix(16.0, 34.0, high) / r)), 1.0); // it shines through the crown next to it, but not through houses farther in front
   gl_Position.z = q.z / q.w * gl_Position.w;
   gl_PointSize = uNight < 0.02 || r < uFrom ? 0.0 : clamp(px, least, 9.0);
 }
@@ -140,10 +142,10 @@ void light(vec3 at, vec3 c, float size) {
 const DOT = 'varying vec3 vC; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(vC * smoothstep(1.0, 0.3, d), 1.0); }';
 const points = (name: string, vertexShader: string) => new THREE.ShaderMaterial({
   name, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: LIGHT + vertexShader, fragmentShader: DOT,
-  uniforms: { uNight: U.uNight, uFog: U.uFog, uTime: U.uTime, uScale: { value: 370 }, uFrom: { value: 480 } },
+  uniforms: { uNight: U.uNight, uFog: U.uFog, uTime: U.uTime, uScale: { value: 370 }, uFrom: { value: 70 }, uUp: { value: 0 } },
 });
 
-/** The street lamps of the whole city as points of light, and red lamps on tall roofs. Close by, where the real ones stand, they are not drawn. */
+/** The street lamps of the whole city as points of light, and red lamps on tall roofs. On the map they sit in the heads of the real ones, which are too small to see from afar. */
 export const lampPoints = () => points('beyond-lamps', `attribute float kind;
   void main() {
     vec4 w = modelMatrix * vec4(position, 1.0);

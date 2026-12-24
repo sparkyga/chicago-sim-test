@@ -29,7 +29,7 @@ const RGBA = new Uint32Array(COLOR.map((h, i) => !i ? 0 : ((255 << 24) | ((h & 2
 const TILE = 256;
 
 /** A raster of ground classes as pictures: one coarse sheet, and sharp tiles made when needed. */
-class Layer {
+class Sheet {
   private mid: HTMLCanvasElement | null = null;
   private tiles = new Map<number, HTMLCanvasElement>();
   constructor(private cls: Uint8Array, private w: number, private h: number, private x: number, private z: number, private res: number) {}
@@ -75,12 +75,12 @@ class Layer {
 /** The ground map: the mapped area, and around it the rest of the city as soon as that has loaded. */
 export class MapBase {
   private far: HTMLCanvasElement | null = null;
-  private around: Layer[] = [];
-  private map: Layer;
+  private around: Sheet[] = [];
+  private map: Sheet;
   constructor(readonly world: World) {
     const { x0, z0, overview: { w, h, res } } = world.man;
-    this.map = new Layer(world.overview, w, h, x0, z0, res);
-    world.beyond.onReady.push(() => { this.around = world.beyond.sheets.map((q) => new Layer(q.cls, q.w, q.h, q.x, q.z, q.res)); });
+    this.map = new Sheet(world.overview, w, h, x0, z0, res);
+    world.beyond.onReady.push(() => { this.around = world.beyond.sheets.map((q) => new Sheet(q.cls, q.w, q.h, q.x, q.z, q.res)); });
   }
 
   /** Lake and land outside the mapped area, until more is known. */
