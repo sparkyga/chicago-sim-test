@@ -68,11 +68,12 @@ const block: Key[] = [
 /** Too far to run: a long step, one arm under the ball, chest down to the sand and up again. */
 const dig: Key[] = [
   { ...WAIT, t: -0.5 },
-  { t: -0.2, hip: [0.2, 0.62, 0.02], hy: -8, cy: -14, hl: 34, cl: 44, look: [0, 14], R: [0.72, 0.7, 0.2], L: [0.5, 0.78, -0.3], rf: [0.62, 0.16, -6, 0], lf: [-0.3, -0.16, 6, 55], fR: [0.9, -0.3, 0], pR: [0.2, 1, 0] },
-  { t: 0, hip: [0.52, 0.42, 0], hy: -6, cy: -14, hl: 62, cl: 74, look: [0, 26], R: [1.36, 0.36, 0.18], L: [1.02, 0.12, -0.34], eR: [0, -0.8, 0.5], eL: [-0.6, 0.4, -0.7], rf: [0.42, 0.16, -4, 50], lf: [-0.42, -0.14, 4, 72, 0.04], fR: [1, 0.1, 0], pR: [0, 1, 0], ball: [1.44, 0.52, 0.18] },
-  { t: 0.16, hip: [0.66, 0.24, 0], hy: -2, cy: -4, hl: 78, cl: 80, look: [0, 34], R: [1.42, 0.26, 0.24], L: [1.22, 0.08, -0.36], eR: [-0.3, 0.3, 0.8], eL: [-0.3, 0.5, -0.8], rf: [-0.1, 0.16, 0, 74, 0.03], lf: [-0.2, -0.14, 0, 78, 0.05], ball: null },
-  { t: 0.42, hip: [0.62, 0.3, 0], hl: 60, cl: 56, look: [0, 26], R: [1.1, 0.09, 0.3], L: [1.08, 0.09, -0.3], eR: [-0.6, 0.3, 0.8], eL: [-0.6, 0.3, -0.8], rf: [0.1, 0.18, 0, 70], lf: [-0.1, -0.16, 0, 74], ball: null },
-  { t: 0.72, hip: [0.56, 0.56, 0], hl: 40, cl: 44, look: [0, 16], R: [0.92, 0.52, 0.26], L: [0.9, 0.56, -0.26], rf: [0.7, 0.2, 0, 0], lf: [0.14, -0.18, 0, 60], ball: null },
+  { t: -0.2, hip: [0.2, 0.62, 0.02], hy: -8, cy: -14, hl: 34, cl: 44, look: [0, 14], R: [0.72, 0.7, 0.2], L: [0.5, 0.78, -0.3], rf: [0.62, 0.16, -6, 0], lf: [-0.3, -0.16, 6, 55], fR: [0.9, -0.3, 0], pR: [0.2, 1, 0], ball: null },
+  { t: 0, hip: [0.52, 0.42, 0], hy: -6, cy: -14, hl: 62, cl: 74, look: [0, 26], R: [1.36, 0.36, 0.18], L: [1.02, 0.14, -0.34], eR: [0, -0.8, 0.5], eL: [-0.6, 0.4, -0.7], rf: [0.16, 0.16, -4, 62, 0.03], lf: [-0.42, -0.14, 4, 72, 0.04], fR: [1, 0.1, 0], pR: [0, 1, 0], ball: [1.44, 0.52, 0.18] },
+  { t: 0.16, hip: [0.66, 0.24, 0], hy: -2, cy: -4, hl: 78, cl: 80, look: [0, 34], R: [1.42, 0.27, 0.24], L: [1.22, 0.1, -0.36], eR: [-0.3, 0.3, 0.8], eL: [-0.3, 0.5, -0.8], rf: [-0.14, 0.16, 0, 74, 0.04], lf: [-0.2, -0.14, 0, 78, 0.06], ball: null },
+  { t: 0.4, hip: [0.63, 0.32, 0], hl: 62, cl: 58, look: [0, 26], R: [1.1, 0.11, 0.3], L: [1.08, 0.11, -0.3], eR: [-0.6, 0.3, 0.8], eL: [-0.6, 0.3, -0.8], rf: [-0.05, 0.18, 0, 72, 0.02], lf: [-0.1, -0.16, 0, 74], ball: null },
+  { t: 0.58, hip: [0.58, 0.46, 0], hl: 50, cl: 50, look: [0, 20], R: [1.0, 0.24, 0.28], L: [1.0, 0.16, -0.28], eR: [-0.6, 0.2, 0.8], eL: [-0.6, 0.2, -0.8], rf: [0.42, 0.22, 0, 20, 0.13], lf: [0.0, -0.17, 0, 68], ball: null },
+  { t: 0.74, hip: [0.56, 0.57, 0], hl: 40, cl: 44, look: [0, 16], R: [0.92, 0.5, 0.26], L: [0.9, 0.52, -0.26], rf: [0.7, 0.2, 0, 0], lf: [0.14, -0.18, 0, 60], ball: null },
   { ...WAIT, t: 1.05, hip: [0.52, 0.78, 0], R: [0.94, 0.8, 0.2], L: [0.94, 0.8, -0.2], rf: [0.62, 0.28, -10, 8], lf: [0.72, -0.28, 10, 8] },
 ];
 /** Standing float serve: the left hand lifts the ball, the right one hits through its middle, a step into the court. */
@@ -108,8 +109,8 @@ export const GO: Record<Move, (t: number) => number> = {
   dig: path([[-0.5, -0.52], [-0.2, -0.32], [0, 0], [0.16, 0.14], [0.42, 0.1], [0.72, 0.04], [1.05, 0]]),
   float: path([[-0.28, -0.18], [0, 0], [0.12, 0.06], [0.45, 0.18]]),
 };
-/** Do the keys already move with the body? */
-export const ROLLS: Partial<Record<Move, boolean>> = { spike: true, tip: true };
+/** Do the keys already move with the body? If not, this is where the body is in them at t = 0. */
+export const ROLLS: Partial<Record<Move, boolean>> = { spike: true, tip: true }, BASE: Partial<Record<Move, number>> = { dig: 0.52, float: 0.18 };
 /** Where the ball is at the touch, seen from the body as it stands then: ahead, up, right. */
 export const TOUCH: Record<Move, V> = { bump: [0.5, 1.03, 0], push: [0.5, 1.03, 0], set: [0.27, 1.96, 0], spike: [0.42, 2.44, 0.08], tip: [0.42, 2.4, 0.08], block: [0.62, 2.42, 0], dig: [0.92, 0.52, 0.18], float: [0.38, 2.04, 0.1], highfive: [0.42, 1.85, 0.1] };
 /** When a move begins and ends, and from when to when its feet stay where they are. */

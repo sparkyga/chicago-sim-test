@@ -71,6 +71,8 @@ export interface Doing {
   loose: number | null;
   /** Height of the jump against a full one. */
   lift: number;
+  /** The ball at the touch. */
+  ball: P3;
 }
 export interface Man {
   readonly id: number; readonly side: 0 | 1; readonly human: boolean;
@@ -223,7 +225,7 @@ export class Match {
     this.tossAt = this.t + 1.0;
     m.face = m.side ? PI : 0; m.vx = m.vz = 0;
     const [x, z] = fwd(m.face, GO.float(0) - GO.float(-1.05));
-    m.doing = { move: 'float', at: this.tossAt, x: m.x + x, z: m.z + z, face: m.face, held: false, loose: null, lift: 1 };
+    m.doing = { move: 'float', at: this.tossAt, x: m.x + x, z: m.z + z, face: m.face, held: false, loose: null, lift: 1, ball: at3(0, 0, 0) }; m.doing.ball = this.held(m);
     m.busy = this.tossAt + SPAN.float.to;
   }
   private serve(m: Man, q: number, e: number | null) {
@@ -256,7 +258,7 @@ export class Match {
     if (!p.man.human) { if (p.man.busy <= this.t) p.man.doing = this.doing(p); if (p.man.side === 0 && !n) this.tell({ what: 'mine', man: p.man }); }
   }
   /** The move for a plan. */
-  private doing(p: Plan, held = false): Doing { return { move: p.move, at: p.at, x: p.x, z: p.z, face: p.face, held, loose: null, lift: clamp((p.ball.y - 2.02) / 0.42, 0.1, 1) }; }
+  private doing(p: Plan, held = false): Doing { return { move: p.move, at: p.at, x: p.x, z: p.z, face: p.face, held, loose: null, lift: clamp((p.ball.y - 2.02) / 0.42, 0.1, 1), ball: p.ball }; }
 
   /** Where the body stands so that this move meets the ball, looking this way. */
   private stand(ball: P3, move: Move, face: number): { x: number; z: number; face: number } { const T = TOUCH[move], [x, z] = fwd(face, T[0], T[2]); return { x: ball.x - x, z: ball.z - z, face }; }
@@ -309,8 +311,8 @@ export class Match {
     if (this.takes(m, S.x, S.z) + 0.15 > t - this.t) this.stretch(p, 0.15);
     return p;
   }
-  /** Where somebody wants the ball for a hit. */
-  private spot(m: Man): P3 { return at3(this.X(m.side, 0.9), HIGH[1], clamp(m.z * 0.8, -2.9, 2.9)); }
+  /** Where somebody wants the ball for a hit: on his side of the setter, so that nobody runs into the other. */
+  private spot(m: Man): P3 { const s = this.other(m), z = clamp(m.z * 0.6 + m.half * 0.95, -2.9, 2.9), d = z - s.z; return at3(this.X(m.side, 0.9), HIGH[1], abs(d) < 1.3 ? clamp(s.z + (d || m.half) / abs(d || 1) * 1.3, -3, 3) : z); }
 
   /** The third touch: a jump if there is time for one, else over from below. */
   private third(a: Arc): Plan {
@@ -441,7 +443,7 @@ export class Match {
   // ----------------------------------------------------------------- at the net --
   private jump(m: Man) {
     if (m.busy > this.t || m.doing) return;
-    m.doing = { move: 'block', at: this.t + 0.36, x: m.x, z: m.z, face: m.side ? PI : 0, held: false, loose: this.t, lift: 1 };
+    m.doing = { move: 'block', at: this.t + 0.36, x: m.x, z: m.z, face: m.side ? PI : 0, held: false, loose: this.t, lift: 1, ball: at3(0, NET + 0.18, m.z) };
     m.busy = this.t + 0.75;
     this.tell({ what: 'jump', man: m });
   }
@@ -556,7 +558,7 @@ export class Match {
   /** Where somebody belongs who does not play the ball now, and how fast he goes there. */
   place(m: Man): [number, number, number] {
     const s = m.side, X = (dd: number) => this.X(s, dd), rally = this.phase === 'rally', p = this.plan;
-    if ((this.phase === 'ready' || this.phase === 'point') && this.serving === m) { const l = this.line(m); return [l.x, l.z, 2.6]; }
+    if ((this.phase === 'ready' || this.phase === 'point') && this.serving === m) { const l = this.line(m); return [l.x, l.z, hypot(l.x - m.x, l.z - m.z) > 3 ? 2.7 : 1.7]; }
     if (rally && this.side === s) { // our ball, and it is the other one's
       const h = this.spot(m);
       if (this.n === 0) return [X(1.6), p ? p.ball.z * 0.3 : m.z * 0.4, 9]; // I will set
@@ -570,7 +572,7 @@ export class Match {
       if (w && (alone || (w.endsWith('right') ? 1 : -1) * m.half > 0)) return [X(w.startsWith('deep') ? 6.6 : 3.4), w.endsWith('right') ? 2.8 : -2.8, 9]; // seen this before
       return alone ? [X(5.6), -z0 * 0.35, 9] : [X(5.3), m.half * 2.05, 9];
     }
-    return [X(rally ? 5.2 : 5.3), m.half * 2.05, rally ? 3.4 : 2.6];
+    return [X(rally ? 5.2 : 5.3), m.half * 2.05, rally ? 3.4 : 1.7];
   }
   private turn(m: Man, p: Plan | null, d: number) {
     const v = hypot(m.vx, m.vz), run = v > 1.8 && p?.kind !== 'hit', ahead = m.side ? PI : 0, b = this.where(P), want = p && !run ? p.face : run ? toward(0, 0, m.vx, m.vz) : clamp2(toward(m.x, m.z, b.x, b.z) - ahead) * 0.6 + ahead;
