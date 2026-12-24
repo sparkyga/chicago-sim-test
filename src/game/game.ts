@@ -68,8 +68,6 @@ export interface Act {
   view?: (dt: number, cam: THREE.PerspectiveCamera) => boolean | 'own';
   /** Avatar pose while it runs. Null hides the avatar. */
   pose?: (dt: number) => void;
-  /** The view is from the player's own eyes: of the figure only arms and legs are drawn. */
-  limbs?: boolean;
   /** Called when a teleport or a restart ends it. */
   cancel?: () => void;
   /** Calling a vehicle simply ends it. */

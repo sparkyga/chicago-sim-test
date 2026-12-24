@@ -347,7 +347,7 @@ export function bags(g: Game, kit: Kit) {
 
     // ---- the camera ----
     const C = new THREE.Vector3(), T = new THREE.Vector3(), now = new THREE.Vector3(), seen = new THREE.Vector3();
-    const look = (dt: number, cam: THREE.PerspectiveCamera) => {
+    const look = (dt: number, cam: THREE.PerspectiveCamera): true | 'own' => {
       const tall = cam.aspect < 1, eye = !eyes && stage === 'play', flying = !!cur && (moving(cur) || still < 0.45) && !hold.on && stage === 'play' && (flown > 0.12 || !cur.mine);
       watch += ((flying ? 1 : 0) - watch) * lag(flying ? 5 : 7, dt);
       const set3 = (v: THREE.Vector3, u: number, w: number, y: number) => { const [x, z] = spot(u, w); v.set(x, y, z); }, y0 = ground(ME.u, ME.w), yb = base();
@@ -357,7 +357,7 @@ export function bags(g: Game, kit: Kit) {
         if (tall) { set3(C, ME.u - 3.2, ME.w - 0.5, y0 + 1.75); set3(T, 0.55, 0.32, yb + 0.6); } else { set3(C, ME.u - 3.1, ME.w - 0.7, y0 + 1.6); set3(T, 0.55, mix(1.0, 0.45, watch), yb + 0.7); }
         const b = cur; if (b && watch > 0.01) { const p = place(b); T.lerp(V.set(p[0], min(p[1], yb + 2.2), p[2]), 0.32 * watch); T.y -= 0.28 * watch; }
         want = mix(40, 30, watch);
-        if (eye) { const A = g.avatar, h = A.body.p, o = 4 * 3; A.root.updateMatrixWorld(true); C.set(h[o] * 0.6 + 0.1, 1.62 + (h[o + 1] - 1.5) * 0.5, h[o + 2] * 0.5).applyMatrix4(A.root.matrixWorld); want = mix(46, 32, watch); soft = 20; }
+        if (eye) { const A = g.avatar, n = A.joint('neck'); A.root.updateMatrixWorld(true); C.set(n[0] + 0.13, n[1] + 0.17, n[2]).applyMatrix4(A.root.matrixWorld); want = mix(46, 32, watch); soft = 26; }
       } else if (stage === 'count') { set3(C, -0.75, 1.15, yb + 0.72); set3(T, 0.72, -0.02, yb + 0.16); want = tall ? 58 : 40; } else {
         // From in front, the two of them left of the card.
         const m = versus ? (ME.w + THEY.w) / 2 : ME.w; set3(C, ME.u + (tall ? 5.4 : 4.4), m - 0.9, y0 + 1.5); set3(T, ME.u, m - (tall ? 0 : 0.95), y0 + (tall ? 0.55 : 1.02)); want = 40;
@@ -371,8 +371,7 @@ export function bags(g: Game, kit: Kit) {
       // The lens is in degrees from top to bottom, wherever the settings are. A phone held upright sees at least 25 degrees across.
       const st = g.stage, across = 2 * Math.atan(Math.tan((lens * D) / 2) * cam.aspect), v = across < 25 * D ? (2 * Math.atan(Math.tan(12.5 * D) / cam.aspect)) / D : lens;
       st.zoom = 0; st.lens(); st.zoom = g.settings.fov * (v / cam.fov - 1); st.lens();
-      a.limbs = eye;
-      return true;
+      return eye ? 'own' : true;
     };
 
     kit.room((x, z) => { const [u, w] = into(l, x, z); return max(Math.abs(u) - HALF - 4, Math.abs(w) - 2.2); });
