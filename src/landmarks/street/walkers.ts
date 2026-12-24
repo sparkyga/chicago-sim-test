@@ -60,6 +60,8 @@ export class Walkers {
   mild = true; open = true; riders = 1;
   /** People who stand about: locals to walk around. */
   posts: { x: number; z: number }[] = [];
+  /** Others who walk about: see `StreetLife.guests`. */
+  guests: readonly { x: number; y: number; z: number }[][] = [];
   private seats: Seat[] = []; private doors: Door[] = [];
   /** Bus stops around the player that have their people already, and when the next ones come there. */
   private served = new Map<number, number>();
@@ -327,6 +329,7 @@ export class Walkers {
       if (Math.abs(you.y - P.y) < 2) mind(you.x, you.z, you.r, 2.8 + you.r);
       for (const o of this.all) if (o !== w && Math.abs(o.p.x - P.x) < 2.8 && Math.abs(o.p.z - P.z) < 2.8) { mind(o.p.x, o.p.z, BODY, 2); if (o.mate) mind(o.mate.x, o.mate.z, BODY, 2); }
       for (const o of this.posts) if (Math.abs(o.x - P.x) < 2.8 && Math.abs(o.z - P.z) < 2.8) mind(o.x, o.z, BODY + 0.1, 2.4);
+      for (const l of this.guests) for (const o of l) if (Math.abs(o.x - P.x) < 4 && Math.abs(o.z - P.z) < 4 && Math.abs(o.y - P.y) < 2) mind(o.x, o.z, BODY + 0.15, 3);
       if (go && this.crossing(w)) for (const c of T.cars) { // a car that stands on the crossing
         const dx = c.x - P.x, dz = c.z - P.z;
         if (dx * dx + dz * dz > 80 || Math.abs(c.y - P.y) > 3) continue;
