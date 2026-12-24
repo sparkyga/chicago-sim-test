@@ -518,7 +518,8 @@ export class Game {
     A.root.visible = true; R.scale.setScalar(1);
     if (this.studio !== null) A.whole();
     if (this.act && this.studio !== null) { R.position.set(P.x, P.y, P.z); R.rotation.set(0, P.yaw + Math.PI / 2, 0); A.update(dt, 'stand', 0); return; } // to change clothes one stands up
-    if (this.act) { if (this.act.pose) this.act.pose(dt); else A.root.visible = false; return; }
+    this.own = false;
+    if (this.act) { if (this.act.pose) { this.act.pose(dt); if (this.first && !this.act.view) this.under(); } else A.root.visible = false; return; }
     if (v && !pack) {
       const seat = v.riderPose();
       A.root.visible = !!seat && v.age > 0.1;
@@ -556,6 +557,15 @@ export class Game {
     A.update(dt, gait, sp, { vy: P.vy, high: gait === 'fly' ? P.y - this.world.floor(P.x, P.z, P.y).y : undefined, over: this.emote?.over ?? null, ...eyes });
   }
 
+  /** An act that leaves the camera where it always is, such as a seat: the body goes under the eyes, if it is about there anyway. */
+  private under() {
+    const { player: P, avatar: A } = this, R = A.root, n = A.joint('neck', this.neck), v = this.eye.set(1, 0, 0).applyQuaternion(R.quaternion), l = Math.hypot(v.x, v.z) || 1, ax = v.x / l, az = v.z / l;
+    if (!R.visible) return;
+    v.set(n[0], n[1], n[2]).applyQuaternion(R.quaternion).add(R.position);
+    const dx = P.x - ax * 0.13 - v.x, dy = P.eyeY - 0.18 - v.y, dz = P.z - az * 0.13 - v.z;
+    if (Math.hypot(dx, dz) > 0.45 || Math.abs(dy) > 0.35) return;
+    R.position.x += dx; R.position.y += dy; R.position.z += dz; this.own = true;
+  }
   /** The figure is drawn as the player's own body, without its head. How far it stands behind the camera and how much higher. */
   private own = false; private back = 0.13; private lift = 0; private neck: [number, number, number] = [0, 0, 0];
   /** The eyes of a rider in the frame of the vehicle, and where their neck is on average from side to side. */
