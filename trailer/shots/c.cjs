@@ -191,9 +191,10 @@ module.exports = [
   { ...play, id: '507-lions', date: '2026-06-20T18:10:00-05:00', empty: true,
     async setup() {
       await R.go(1328, -380, 0); await this.luck(57); await this.run(1.5); const Z = (this.Z = sim.game.zoo), A = Z.zones.get('africa').animals; this.note(A.map(({ kind, a }) => [kind, +a.x.toFixed(1), +a.y.toFixed(1), +a.z.toFixed(1), +a.beast.a.toFixed(2), a.act]));
-      const all = A.filter((q) => q.kind === 'giraffe' && !q.a.away).map((q) => q.a), l = (this.l = all.find((a) => a.act !== 'browse') ?? all[0]); l.greet(Z.env); await this.run(0.1); this.w = l.beast.a; this.q = [l.x, l.y, l.z];
+      const all = A.filter((q) => q.kind === 'giraffe' && !q.a.away).map((q) => q.a), l = (this.l = all.find((a) => a.act !== 'browse') ?? all[0]);
+      Object.assign(l.beast, { x: 1351.7, y: 5.9, z: -402, a: 3.94 }); l.goal = null; await this.run(0.2); /* in the open part of its yard, whoever stood where */ l.greet(Z.env); await this.run(0.1); this.w = l.beast.a; this.q = [l.x, l.y, l.z];
     },
-    camera(t) { const [x, y, z] = this.q, w = this.w, f = [Math.cos(w), -Math.sin(w)], r = [-f[1], f[0]], p = (u, v, h) => [x + f[0] * u + r[0] * v, y + h, z + f[1] * u + r[1] * v]; this.see(p(4.9 - 0.2 * t, 2.7 - 0.6 * t, 1.7), p(1.0, 0.1, 2.55), 54); } },
+    camera(t) { const [x, y, z] = this.q, w = this.w, f = [Math.cos(w), -Math.sin(w)], r = [-f[1], f[0]], p = (u, v, h) => [x + f[0] * u + r[0] * v, y + h, z + f[1] * u + r[1] * v]; this.see(p(4.7 - 0.2 * t, 2.5 - 0.6 * t, 1.9), p(1.1, 0.1, 2.6), 52); } },
 
   { ...play, id: '508-pond', date: '2026-06-20T18:15:00-05:00',
     async setup() { await R.go(1350, -45, 0); await this.luck(58); await this.run(1.5); const Z = sim.game.zoo; this.L = Z.zones.get('water').animals.filter((q) => q.kind === 'flamingo').map((q) => q.a); this.Z = Z; this.note(this.L.map((a) => [+a.x.toFixed(1), +a.z.toFixed(1), a.act])); const n = this.L.length, mid = [this.L.reduce((q, a) => q + a.x, 0) / n, 0, this.L.reduce((q, a) => q + a.z, 0) / n], l = this.L.reduce((a, b) => (b.x < a.x ? b : a)); this.c = [l.x, l.y, l.z]; this.to = [l.x + (mid[0] - l.x) * 0.35, l.y, l.z + (mid[2] - l.z) * 0.35]; },
