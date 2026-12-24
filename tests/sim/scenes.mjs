@@ -136,6 +136,9 @@ export const SCENES = {
   async cross(s) { const c = await court(s, 21, 11, 0); keys(s, ['KeyW']); s.run(0.9); return { length: 1.3, with: c.with, each(t, dt) { if (t > 0.1 && t < 0.6) s.player.yaw -= 3.4 * dt; } }; },
   async crates(s) { const c = await court(s, 35, 8, 0), { H } = c; s.tap('KeyE'); let K; for (const m of s.game.sites.live.get('courts:35').root.children) if (m.userData.corner) K = m.userData.corner; K.play(); s.run(4, () => K.crates.phase === 'hands'); return { length: 2.6, with: c.with, each() { s.input.set('Space', H.state === 'hands' || (H.state === 'load' && H.move.t < 0.69)); } }; },
   async cratesjog(s) { const c = await court(s, 35, 8, 0), { H } = c; s.tap('KeyE'); let K; for (const m of s.game.sites.live.get('courts:35').root.children) if (m.userData.corner) K = m.userData.corner; K.play(); const each = () => { s.input.set('Space', H.state === 'hands' || (H.state === 'load' && H.move.t < 0.69)); }; s.run(12, () => { each(); return K.crates.n === 5; }); return { length: 2.2, with: c.with, each }; },
+  /** Bending down for a ball on the ground, and picking one up on the way past. */
+  async scoop(s) { const c = await court(s, 21, 6, 0); s.tap('KeyE'); s.run(1.4); const b = c.Y.balls[0], P = s.player; c.stand(b.x - 0.7, b.z, -Math.PI / 2); s.run(0.6); return { length: 1.1, with: () => { orange.position.set(b.x, b.y, b.z); return [orange]; }, each(t) { s.input.set('KeyE', t > 0.05 && t < 0.1); } }; },
+  async dip(s) { const c = await court(s, 21, 9, 0), { H, h } = c, P = s.player, b = H.ball; H.state = 'loose'; H.t = 1; H.move = null; b.place(P.x - h.dx * 2.3 + 0.2, P.y + 0.12, P.z - h.dz * 2.3); b.still = true; keys(s, ['KeyW']); s.run(0.25); return { length: 1.1, with: c.with }; },
   regular: regular(21, (r) => r.swing && r.swing.t < 0.05),
   regularwalk: regular(35, (r) => r.has && r.v > 1.2),
   regularfetch: regular(21, (r) => !r.has && !r.swing, 2.6),

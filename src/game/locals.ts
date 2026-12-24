@@ -131,7 +131,7 @@ export class Locals {
     near.sort((a, b) => a[0] - b[0]);
     this.marks.forEach((s, i) => {
       const n = near[i];
-      s.visible = !!n && !document.body.classList.contains('bare');
+      s.visible = !!n && !document.body.classList.contains('bare') && !g.act?.game; // nobody talks to them in the middle of a game
       if (!n) return;
       const [d, l, q] = n;
       s.position.set(q.x, q.y + (l.mode === 'sit' ? 1.4 : 1.94) * q.scale, q.z);

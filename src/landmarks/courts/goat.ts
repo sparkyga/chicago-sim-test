@@ -11,7 +11,7 @@ import { HOW, type Kind, type Shot } from './shots';
 import { sound } from './sounds';
 import { chance } from './throw';
 
-const { sin, cos, atan2, hypot, max } = Math;
+const { sin, cos, atan2, hypot, max, min } = Math;
 const WORD = 'GOAT', SHOOT = key('Space', 'Space', 'Shoot'), SKIP = key('Space', 'Space', 'Skip'), STOP = key('KeyE', 'E', 'Stop'), VIEW = key('KeyV', 'V', 'View'), OVER: Key[] = [key('Space', 'Space', 'Again'), key('KeyE', 'E', 'Leave'), VIEW];
 /** How close to the X one has to stand. A call has to come from farther out than CLOSE. And the X lies in front of the feet. */
 const REACH = 0.8, CLOSE = 1.8, AHEAD = 0.34;
@@ -136,7 +136,7 @@ export class Goat implements Round {
   private *regulars(): Step {
     const { H, watch: r, who, hoop: h } = this, L = who.calls;
     let k = this.rnd() * L.reduce((s, l) => s + l[1], 0);
-    const [kind, , near, far] = L.find((l) => (k -= l[1]) <= 0) ?? L[0], [x, z] = r.place(near, far, runs(kind) ? 0.6 : kind === 'glass' ? 0.95 : 1.15), yaw = atan2(x - h.x, z - h.z), c: Call = { x, z, yaw, far: hypot(x - h.x, z - h.z), kind };
+    const [kind, , near, far] = L.find((l) => (k -= l[1]) <= 0) ?? L[0], [x, z] = r.place(near, far, runs(kind) ? 0.6 : kind === 'glass' ? 0.95 : 1.15, (x, z) => 2.5 * this.shows(x, z)), yaw = atan2(x - h.x, z - h.z), c: Call = { x, z, yaw, far: hypot(x - h.x, z - h.z), kind };
     this.phase = 'theirs'; this.style = null; this.called = null; this.turn = `${who.name} calls`;
     this.y.cues.hide(CUE.X);
     yield* this.go(c);
@@ -160,6 +160,11 @@ export class Goat implements Round {
     yield* this.until(() => s.done);
     if (made && s.made) this.say(this.pick(who.goat.praise), 2.4, 0.6);
     yield* this.score(s.made, made);
+  }
+  /** Would the player see somebody there, or is their own back in the way? 0 to 1. */
+  private shows(x: number, z: number) {
+    const { g } = this.H, c = g.stage.camera.position, P = g.player, a = atan2(x - c.x, z - c.z), d = (b: number) => { const e = Math.abs(b) % (2 * Math.PI); return e > Math.PI ? 2 * Math.PI - e : e; };
+    return min(1, d(a - atan2(-sin(P.yaw), -cos(P.yaw))) < 0.8 ? 1 : 0.3) * (g.first ? 1 : min(1, d(a - atan2(P.x - c.x, P.z - c.z)) / 0.16));
   }
   /** The player calls: whatever they shoot, from wherever they stand. */
   private *yours(): Step {

@@ -264,7 +264,12 @@ export class Hoops {
     b.touches.length = 0; b.still = false;
     const v = hypot(b.vx, b.vy, b.vz); if (v > 2.5) sound.slap(min(1, v / 8)); else sound.hands();
     if (this.from[2] < -0.12) this.hand = -1; else this.hand = 1;
+    // One that lies on the ground has to be picked up: whoever stands bends down for it, whoever walks dips on the way.
+    const P = this.g.player, low = this.from[1] < 0.5 && P.grounded && !this.round, still = hypot(P.vx, P.vz) < 1.2;
+    this.scoops = low && still && !this.seen; this.dip = low && !still ? 1 - this.from[1] : 0;
   }
+  /** Bending down for the ball right now, and how deep on the way past it. */
+  private scoops = false; private dip = 0;
 
   /** Finish: the ball drops where it is, and the run counts. */
   private end() {
@@ -397,7 +402,8 @@ export class Hoops {
       if (this.fresh && this.tries && input.held('Space')) this.eager = true; // a key that is still down from before the catch counts as well
       this.fresh = false;
       if (speed > 0.35) this.calm = 0;
-      this.dribble(dt, speed);
+      if (this.scoops && (speed > 0.8 || this.t > 0.5)) { this.scoops = false; this.from = toLocal(this.here, b.x, b.y, b.z); this.t = 0; this.beat.b = 0; }
+      if (this.scoops) this.place(dt, this.here, at.ball(take('scoop', max(0.2, this.t), this.r3)), smooth(0.02, 0.2, this.t), 0); else this.dribble(dt, speed);
       if (ready && (hit || (this.eager && input.held('Space')))) { const quick = this.eager && !hit; this.eager = false; this.press(quick); } else if (this.t > 0.1 && !input.held('Space')) this.eager = false;
     } else if (this.state === 'load' && b && m) {
       this.lift(dt, m);
@@ -452,9 +458,9 @@ export class Hoops {
   private dribble(dt: number, speed: number) {
     const b = this.ball!, A = this.g.avatar.body.p, lead = A[FOOT_R] - A[FOOT_L], waits = this.waiting;
     if (waits) { this.beat.b = 0; this.hold(dt, waits); return; }
-    if (this.t > 0.16 && this.beat.update(dt, speed, lead, HIT, this.hand, this.cross ? 1.3 : 1)) { sound.bounce(4.2, 0.6); marks.add(b.x, b.z, 0.12); }
+    if (this.t > (this.dip ? 0.28 : 0.16) && this.beat.update(dt, speed, lead, HIT, this.hand, this.cross ? 1.3 : 1)) { sound.bounce(4.2, 0.6); marks.add(b.x, b.z, 0.12); }
     if (this.cross && this.beat.b > 0.76) { this.hand = -this.hand as 1 | -1; this.cross = 0; }
-    this.place(dt, this.here, this.bounced(speed).ball, smooth(0, 0.18, this.t), 3);
+    this.place(dt, this.here, this.bounced(speed).ball, smooth(0, this.dip ? 0.3 : 0.18, this.t), 3);
   }
   /** Standing for a while, or waiting for a round to begin, one holds the ball. */
   private get waiting(): 'hold' | 'hip' | null { const P = this.g.player; if (hypot(P.vx, P.vz) > 0.35 || !P.grounded) return null; if (this.round && !this.round.free) return 'hold'; return this.calm > 4.5 ? 'hip' : null; }
@@ -672,16 +678,16 @@ export class Hoops {
     this.reach += ((this.coming ? 1 : 0) - this.reach) * (1 - exp(-10 * dt));
     doll.eye = first ? P.eyeY : null;
     const k = this.reach, has = b && this.state === 'hands', local = (s: Spot): V3 => toLocal(s, b!.x, b!.y, b!.z);
-    if (!(has && this.waiting)) this.waited = null;
+    if (!(has && this.waiting) || this.scoops) this.waited = null;
     const own = this.round?.body?.(this.r1);
     if (own) doll.play(dt, here, own, this.r1, b && this.state !== 'loose' ? local(here) : null, 0.16);
     else if (m) doll.play(dt, { ...m.spot, y: m.spot.y }, `shot${m.kind}`, motion(m, this.r1), b && m.out < 0 ? local(m.spot) : null, 0.16);
     else if (sp > 0.35 || !P.grounded) {
-      const gait = P.grounded || (P.vy > -2 && P.vy <= 0) ? 'stand' : 'air', d = has ? this.bounced(sp) : null, i = this.hand > 0 ? 0 : 1, o = 1 - i, easing = smooth(0, 0.18, this.t);
+      const gait = P.grounded || (P.vy > -2 && P.vy <= 0) ? 'stand' : 'air', d = has ? this.bounced(sp) : null, i = this.hand > 0 ? 0 : 1, o = 1 - i, easing = smooth(0, this.dip ? 0.3 : 0.18, this.t), deep = this.dip * sin(PI * min(1, this.t / 0.42));
       if (d) {
         // A hand that is on the ball is where the ball is.
         const on = handed(this.beat.b), q = local(here), top: V3 = on ? [q[0] - 0.01, q[1] + R, q[2]] : easing < 1 ? lerp([q[0], q[1] + R, q[2]], d.palm, easing) : d.palm;
-        doll.walk(dt, here, gait, sp, look, (p) => { p.lean += 0.15; p.hip[1] -= 0.045; arm(p, i as 0 | 1, top); if (d.other) arm(p, o as 0 | 1, d.other); }, [i ? d.other : top, i ? top : d.other]);
+        doll.walk(dt, here, gait, sp, look, (p) => { p.lean += 0.15 + 0.55 * deep; p.hip[1] -= 0.045 + 0.2 * deep; arm(p, i as 0 | 1, top); if (d.other) arm(p, o as 0 | 1, d.other); }, [i ? d.other : top, i ? top : d.other]);
       } else if (k > 0.03 || (!P.grounded && b)) {
         // Hands up for the ball: in front for one that comes, high for a rebound.
         const high = !P.grounded && b && b.y - P.y > 1.6 ? 1 : 0, w = high || k;
@@ -690,13 +696,13 @@ export class Hoops {
     } else {
       const r = this.r1, w = this.waiting;
       let kind: string;
-      if (has && w) { take(w, 0, r); this.idle(r); kind = w; } else if (has) {
+      if (has && this.scoops) { take('scoop', this.t, r); kind = 'scoop'; } else if (has && w) { take(w, 0, r); this.idle(r); if (w === 'hip') at.tap(r, this.calm - 7); kind = w; } else if (has) {
         const d = this.bounced(sp), on = handed(this.beat.b), q = local(here), u = smooth(0, 0.18, this.t), top: V3 = on || u < 1 ? [q[0] - 0.01, q[1] + R, q[2]] : d.palm;
         take('low', 0, r); this.idle(r); kind = `low${this.hand}`;
         if (this.hand < 0) mirror(r, r);
         at.palm(r, this.hand > 0 ? 0 : 1, top);
       } else { take('reach', k, r); this.idle(r); kind = 'wait'; }
-      doll.play(dt, here, kind, r, has && w ? local(here) : null, 0.22);
+      doll.play(dt, here, kind, r, has && (w || (this.scoops && this.t > 0.16)) ? local(here) : null, kind === 'scoop' ? 0.12 : 0.22);
     }
     if (!first || !this.arms) return;
     const S = this.sight, A = this.arms;

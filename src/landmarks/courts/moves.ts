@@ -227,6 +227,8 @@ export const at = {
   /** Place of a foot, which side it is, and how high. */
   foot(r: Row, i: 0 | 1, x: number, z: number, y = r[FT + i * 3 + 1], toe = r[TOE + i]) { r[FT + i * 3] = x; r[FT + i * 3 + 1] = y; r[FT + i * 3 + 2] = z; r[TOE + i] = toe; },
   feet: (r: Row, i: 0 | 1): V3 => [r[FT + i * 3], r[FT + i * 3 + 1], r[FT + i * 3 + 2]],
+  /** Toes that tap: somebody waits. `t` in seconds. */
+  tap(r: Row, t: number) { const u = t % 7.3; if (u < 1.35) r[TOE] += 0.3 * Math.abs(sin((u / 0.45) * Math.PI)); },
   look(r: Row, left: number, down: number) { r[FACE] = left; r[LOOK] = down; },
   /** Take a hand off the ball and put its palm there instead. */
   palm(r: Row, i: 0 | 1, p: V3) { const o = HANDS + i * WIDE; for (let e = 0; e < 3; e++) r[o + PALM + e] = p[e]; r[o + ON] = 0; },

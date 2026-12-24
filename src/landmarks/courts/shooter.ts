@@ -143,7 +143,7 @@ export class Shooter {
       return;
     }
     if (how === 'wait') take('reach', 0, r); else take(how, 0, r);
-    this.breathe(r);
+    this.breathe(r); if (how === 'hip') at.tap(r, U.uTime.value + this.i * 2.9);
     const k = smooth(0, 0.3, this.waves) * (1 - smooth(1.5, 1.9, this.waves));
     if (k > 0) {
       // The ball goes to the other side, and the right hand up.
@@ -278,13 +278,13 @@ export class Shooter {
     sound.slap(0.6 * this.near(20));
   }
 
-  /** Somewhere on the paving, that far from the ring and not where the player is. */
-  place(near: number, far: number, wide = 1.25): [number, number] {
+  /** Somewhere on the paving, that far from the ring and not where the player is. `worth` is one more thing that counts, about 1 for a good place. */
+  place(near: number, far: number, wide = 1.25, worth: (x: number, z: number) => number = () => 0): [number, number] {
     const { hoop: h, court: c, rnd } = this, P = this.H.g.player, base = atan2(h.dz, h.dx);
     let best: [number, number] = [h.x + h.dx * near, h.z + h.dz * near], score = -1e9;
     for (let i = 0; i < 12; i++) {
       const a = base + (rnd() * 2 - 1) * wide, d = near + (far - near) * rnd(), x = h.x + cos(a) * d, z = h.z + sin(a) * d, [u, v] = c.local(x, z), [a0, a1, b0, b1] = c.ends;
-      const s = min(0.4, u - a0, a1 - u, v - b0, b1 - v) * 8 + min(2.2, hypot(P.x - x, P.z - z)) + min(1.5, hypot(this.x - x, this.z - z)) * 0.6 + rnd() * 0.5;
+      const s = min(0.4, u - a0, a1 - u, v - b0, b1 - v) * 8 + min(2.2, hypot(P.x - x, P.z - z)) + min(1.5, hypot(this.x - x, this.z - z)) * 0.6 + rnd() * 0.5 + worth(x, z);
       if (s > score) { score = s; best = [x, z]; }
     }
     return best;
