@@ -4,10 +4,11 @@ import { audio } from '../../../core/audio';
 import { M, solid } from '../../../game/art';
 import { EMOTES } from '../../../game/emotes';
 import type { Game } from '../../../game/game';
+import { dry } from '../../bottle/glass';
 import { Shape } from '../../../world/build/shape';
 
 const { sin, cos, PI, min, max, exp, hypot, random } = Math;
-const YELLOW = 0xf2b91d, SHADE = 0xdba312, WOOD = 0x6e4a2c, STEEL = 0x8a9096, N = 8, R = 0.56, DEEP = 0.21, LONG = 0.62;
+const YELLOW = 0xf2b91d, SHADE = 0xdba312, WOOD = 0x6e4a2c, STEEL = 0x8a9096, N = 8, R = 0.56, DEEP = 0.25, LONG = 0.62;
 type V = [number, number, number];
 
 /** A yellow umbrella. The fist is at 0, the stick goes up. `flip` 1 is the way it should be, below 0 it has turned inside out. */
@@ -20,10 +21,10 @@ export class Brolly {
     S.tube([[0, 0.03, 0], [0, -0.09, 0], [0.012, -0.125, 0], [0.042, -0.14, 0], [0.070, -0.122, 0], [0.076, -0.09, 0]], [0.011, 0.011, 0.011, 0.011, 0.011, 0.010], 7, WOOD);
     // Eight panels between ribs: each hangs in a little between its two, and its edge is an arch.
     const at = (i: number, k: number, sag: number): V => { const a = (i / N) * 2 * PI, r = R * sin(k * 1.25) / sin(1.25), y = -DEEP * (1 - cos(k * 1.25)) / (1 - cos(1.25)); return [cos(a) * r * (1 - 0.055 * sag * k), y + 0.018 * sag * k * k, sin(a) * r * (1 - 0.055 * sag * k)]; };
-    for (let i = 0; i < N; i++) for (let s = 0; s < 3; s++) for (let j = 0; j < 5; j++) { const u = i + s / 3, v = i + (s + 1) / 3, a = j / 5, b = (j + 1) / 5, f = (q: number) => sin((q - i) * PI), c = s === 1 ? YELLOW : 0xeeb31a; C.quad(at(u, a, f(u)), at(v, a, f(v)), at(v, b, f(v)), at(u, b, f(u)), c, M.FABRIC); }
-    for (let i = 0; i < N; i++) { const p = [0.15, 0.6, 1].map((k) => { const q = at(i, k, 0); q[1] -= 0.006; return q; }); C.tube(p, [0.0022, 0.0022, 0.0022], 4, STEEL); const e = at(i, 1, 0); C.ball(e[0], e[1], e[2], 0.006, 0.006, 0.006, 5, WOOD); }
-    this.top = solid(C, true); this.top.position.y = LONG + 0.035; this.root.add(solid(S), this.top); this.root.name = 'umbrella';
-    this.root.traverse((o) => { o.castShadow = true; });
+    for (let i = 0; i < N; i++) for (let s = 0; s < 3; s++) for (let j = 0; j < 5; j++) { const u = i + s / 3, v = i + (s + 1) / 3, a = j / 5, b = (j + 1) / 5, f = (q: number) => sin((q - i) * PI), c = s === 1 ? YELLOW : 0xeeb31a; C.quad(at(u, a, f(u)), at(v, a, f(v)), at(v, b, f(v)), at(u, b, f(u)), c, 0, true); }
+    for (let i = 0; i < N; i++) { const p = [0.02, 0.2, 0.4, 0.6, 0.8, 1].map((k) => { const q = at(i, k, 0); q[1] -= 0.003; return q; }); C.tube(p, Array(6).fill(0.0022), 4, STEEL); const e = at(i, 1, 0); C.ball(e[0], e[1], e[2], 0.006, 0.006, 0.006, 5, WOOD); }
+    this.top = solid(C); this.top.position.y = LONG + 0.035; this.root.add(solid(S), this.top); this.root.name = 'umbrella';
+    this.root.traverse((o) => { o.castShadow = true; }); dry(this.root); // it would be white in no time
   }
   set flip(k: number) { this.top.scale.set(1 - 0.25 * (1 - Math.abs(k)), Math.abs(k) < 0.05 ? 0.05 : k, 1 - 0.25 * (1 - Math.abs(k))); }
   /** Opening: 0 is still folded. */
@@ -40,7 +41,7 @@ export function folded() {
   S.tube([[0, 0.74, 0], [0, 0.85, 0], [0.012, 0.885, 0], [0.042, 0.90, 0], [0.070, 0.882, 0], [0.076, 0.85, 0]], [0.011, 0.011, 0.011, 0.011, 0.011, 0.010], 7, WOOD);
   for (let j = 0; j + 1 < rows.length; j++) for (let i = 0; i < n; i++) { const p = (k: number, q: number): V => { const [y, r] = rows[q], a = (k / n) * 2 * PI + y * 2.2, w = r * (1 + (k % 2 ? 0.12 : -0.12)); return [cos(a) * w, y, sin(a) * w]; }; S.quad(p(i + 1, j), p(i, j), p(i, j + 1), p(i + 1, j + 1), i % 2 ? YELLOW : SHADE, M.FABRIC); }
   S.tube([0, 1, 2, 3, 4, 5, 6, 7, 8].map((i): V => [cos(i * PI / 4) * 0.045, 0.47, sin(i * PI / 4) * 0.045]), Array(9).fill(0.006), 4, SHADE);
-  const m = solid(S); m.name = 'umbrella-folded'; return m;
+  const m = solid(S); m.name = 'umbrella-folded'; dry(m); return m;
 }
 
 /** Up it goes, and there it stays: over the head, a little ahead. */

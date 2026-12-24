@@ -13,7 +13,7 @@ const AHEAD = 6.4;
 /** Whoever has been playing. They stand on the platform at Belmont under a yellow umbrella, raise a hand once, and are gone. */
 export class Friend {
   person: Person | null = null;
-  private brolly: Brolly | null = null; private t = 0; private up = 0; private looked = 0; private S = new Sketch(); private at = { x: 0, y: 0, z: 0 };
+  private brolly: Brolly | null = null; private t = 0; private up = 0; private looked = 0; private from = -1; private S = new Sketch(); private at = { x: 0, y: 0, z: 0 };
   constructor(private g: Game) {}
 
   /** The doors have shut. `x`, `z` is the player in the frame of the car `q`, `way` the side they look to: 1 right. False where there is nothing to stand on. */
@@ -29,7 +29,7 @@ export class Friend {
       const [ex, ez] = world(x + AHEAD * 0.55, 0); // they look to where the player will be
       this.brolly = new Brolly(); const held = this.brolly.held(); held.name = 'window-umbrella';
       this.person = g.locals.extra({ x: X, y, z: Z, yaw: atan2(X - ex, Z - ez), mode: 'stand', phase: 0.3, scale: 1, folk: { skin: 0x9a6038, hair: 0x2a2220, top: 0x31465e, low: 0x2b2e33, accent: 0x31465e, wear: WEAR.coat | WEAR.longHair }, holds: [held, null], pose: () => this.pose() });
-      this.at = { x: X, y, z: Z }; this.t = this.up = this.looked = 0;
+      this.at = { x: X, y, z: Z }; this.t = this.up = this.looked = 0; this.from = -1;
       return true;
     }
     return false;
@@ -48,10 +48,10 @@ export class Friend {
     this.t += dt;
     const d = hypot(eye.x - a.x, eye.z - a.z), shows = seen(g, a.x, a.y + 1.5, a.z, 0.35);
     // One hand, for three seconds.
-    const T = this.t; this.up = ease(T, 1.5, 2.0) * (1 - ease(T, 4.7, 5.3));
+    const T = this.t; if (this.from < 0 && (T > 1.6 && d < 7.6 || T > 4)) this.from = T; const h = this.from < 0 ? -1 : T - this.from; this.up = ease(h, 0, 0.5) * (1 - ease(h, 3.1, 3.7));
     p.look = eye;
     if (shows && this.up > 0.4 && d < 16) this.looked += dt;
-    if (T > 3 && !shows && d > 5 && (this.up < 0.05 || d > 14) || T > 14) { const was = this.looked; this.go(); return was > 0.5; }
+    if (T > 3.5 && !shows && d > 5 && (h > 3.7 || d > 14) || T > 14) { const was = this.looked; this.go(); return was > 0.5; }
     return false;
   }
   go() { if (this.person) this.g.locals.dismiss(this.person); this.person = null; this.brolly?.free(); this.brolly = null; }

@@ -108,7 +108,7 @@ export class WindowSeat {
     if (this.away > 0.30) { this.stop(); return true; }
     const hold = this.tap ? this.tap.down : I.held('Mouse0', 'Space'), hit = !this.auto && hold && !this.down;
     I.eat('Space'); I.eat('Mouse0');
-    if (hit) { this.down = true; this.pts = [this.fx, this.fy]; this.mist?.line(this.pts, 0, 0, 0.013); this.mist?.send(); }
+    if (hit) { this.down = true; this.pts = [this.fx, this.fy]; } // nothing to see before it moves: a tap becomes a ring
     else if (this.down && hold) this.draw(dt);
     if (this.down && !hold) { this.down = false; this.lift(); }
     if (this.tap && !this.tap.down) this.tap = null;
@@ -138,7 +138,7 @@ export class WindowSeat {
         const [x, y] = place(R, this.cx, max(0, at[0]), max(0, at[1])), f = min(1, (e * 0.8) / q.size); this.rings.set(`${max(0, at[0]) - R.left},${max(0, at[1]) - R.top}`, { p: thin(p).map((v, i) => ((i % 2 ? q.y : q.x) + (v - (i % 2 ? q.y : q.x)) * f - (i % 2 ? y : x)) / e) }); this.answered(at); return;
       }
     }
-    if (q.long < 0.004) p.push(p[0] + 0.001, p[1]);
+    if (q.long < 0.004) { p.push(p[0] + 0.001, p[1]); this.mist?.line(p, 0, 1, 0.013); this.mist?.send(); }
     const s = { p: thin(p) }, m = this.drawn.get(this.at) ?? { l: [], n: 0 }; m.l.push(s); if (m.l.length > 60) m.l.shift(); m.n = 0; this.drawn.set(this.at, m); if (this.drawn.size > 12) this.drawn.delete(this.drawn.keys().next().value!);
     this.mist?.weep(s, 0.3);
   }
@@ -212,9 +212,11 @@ export class WindowSeat {
 
   // -------------------------------------------------------------- the glass --
   private get key() { const R = this.rules; return `${this.at}|${R.part}${R.legs}${R.done}${R.w}${R.h}`; }
+  /** Belmont is next, and its platform is not on this side. */
+  private get other() { const t = this.trip; if (!t) return false; const l = t.tr.line, h = l.halts[l.next(t.tr.t)]; return h?.id === 'belmont' && this.fleet.sideAt(l, l.halts.indexOf(h)) !== this.s; }
   /** Draw what is on the pane now. */
   private write(again = false) {
-    const m = this.mist!, own = this.drawn.get(this.at), game = this.cold ? sheet(this.rules, this.cx, this.g.store.data.look, { own: this.rings, seed: 1 }) : [];
+    const m = this.mist!, own = this.drawn.get(this.at), game = this.cold ? sheet(this.rules, this.cx, this.g.store.data.look, { own: this.rings, seed: 1, other: this.other }) : [];
     if (this.rules.field.filter((v) => v === 2).length === 0) this.rings.clear();
     if (own && !again) { own.n++; if (own.n > 3) this.drawn.delete(this.at); }
     m.show(own && own.n <= 1 ? [...game, ...own.l] : game, own && own.n > 1 ? own.l : []); this.shown = this.key;

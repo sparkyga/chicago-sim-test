@@ -83,11 +83,11 @@ const fish = (x: number, y: number, e: number): Stroke[] => { const k = e * 0.32
 const face = (x: number, y: number, r: number): Stroke[] => [ring(x, y, r / 0.29, 5), { p: [x - r * 0.36, y + r * 0.28, x - r * 0.35, y + r * 0.2] }, { p: [x + r * 0.34, y + r * 0.3, x + r * 0.35, y + r * 0.21] }, { p: [x - r * 0.42, y - r * 0.32, x + r * 0.44, y - r * 0.3] }];
 
 /** Everything that is on the glass at this stage. `cx` is the middle of the first field. `own` are rings the player has made by hand, by their square, in parts of it around its middle: those stay as they were. */
-export function sheet(R: Rules, cx: number, look: Look, o: { own?: Map<string, Stroke>; seed?: number } = {}): Stroke[] {
+export function sheet(R: Rules, cx: number, look: Look, o: { own?: Map<string, Stroke>; seed?: number; /** The platform will be on the other side of the car. */ other?: boolean } = {}): Stroke[] {
   const p = R.part, seed = (o.seed ?? 1) * 97, out: Stroke[] = [];
   if (p === 'free' || p === 'gone') return out;
   if (p === 'umbrella') return [...words('IT IS GOING', PANE.w / 2, 0.53, 0.115, 3), ...words('TO RAIN.', PANE.w / 2, 0.33, 0.115, 4)];
-  if (p === 'bye') return [...words('GETTING OFF', PANE.w / 2, 0.66, 0.105, 5), ...words('AT BELMONT.', PANE.w / 2, 0.49, 0.105, 6), ...words('THANK YOU.', PANE.w / 2, 0.24, 0.09, 7)];
+  if (p === 'bye') return [...words('GETTING OFF', PANE.w / 2, 0.68, 0.105, 5), ...words('AT BELMONT.', PANE.w / 2, 0.51, 0.105, 6), ...words('THANK YOU.', PANE.w / 2, 0.31, 0.09, 7), ...(o.other ? words('OTHER WINDOW.', PANE.w / 2, 0.11, 0.062, 14) : [])];
   if (p === 'portrait') return [...portrait(look, max(0.3, min(PANE.w - 0.3, cx)), 0.50, 0.36), ...words(look.hat === 'none' ? 'COLD EARS?' : 'NICE HAT.', max(0.36, min(PANE.w - 0.36, cx)), 0.075, 0.08, 8)];
   if (p === 'draw') return [...words('CALL IT', PANE.w / 2 - 0.12, 0.60, 0.12, 10), ...words('A DRAW.', PANE.w / 2 - 0.08, 0.40, 0.12, 12), ...house(PANE.w / 2 + 0.38, 0.27, 0.36).map((s) => ({ ...s, w: 0.012 })), ...fish(0.30, 0.20, 0.24).map((s) => ({ ...s, w: 0.011 }))];
   const e = side(R), b = R.field;
