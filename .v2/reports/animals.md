@@ -58,11 +58,11 @@ Faults of my own and of the session before me that strips and tests brought up, 
 On the merged state (common branch up to `aba3ecb`):
 
 - `npx tsc --noEmit` clean, `data.test.mjs` 7/7, all 32 headless suites pass: `animals` 28/28, `dogs` 8/8, `gaits` 10/10, `zoo` 3/3, `zoo-walls` 17/17 among them. After that I only capped the number of poses a frame (`animals.ts`); `animals`, `dogs`, `gaits` and `zoo` were run again and pass.
-- Browser: `animals` 12/12, `zoo` 14/14, `zoo-budget` 5/5, `zoo-phone` 4/4, `zoo-rides` 18/18, `hunt` 19/19, `ride` 21/21, `rides` 10/10, `neighbors` 37/37, `street` 20/20 (one merge earlier).
+- Browser: `animals` 12/12, `zoo` 14/14, `zoo-budget` 5/5, `zoo-phone` 4/4, `zoo-rides` 18/18, `hunt` 19/19, `ride` 21/21, `rides` 10/10, `neighbors` 37/37, `street` 20/20.
 - `figures` 5/6: a person near by has 2,352 triangles (limit 2,300), far away 428 (limit 420). That is the body of the people; this branch does not touch those files.
 - `gaits` and `dogs` pass with five different seeds each (`SEED=2 node tests/sim/run.mjs gaits`).
 - The check "spotting a goose" that failed once in the first session did not fail again in nine runs. I did not find a cause.
-- Two checks in `animals.sim.mjs` were changed, neither made easier: lawns are visited twice, because the number of animals standing on them is luck, and the squirrel's check also looks at its legs.
+- Two checks in `animals.sim.mjs` changed. "Animals stand on the ground as it is drawn" wants to see more than 15 of them; once there were only 6, so it now visits its three lawns twice. The limit of 2 cm is the same. The squirrel's check also looks at its legs now.
 
 ## Decisions
 
