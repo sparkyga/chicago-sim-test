@@ -13,3 +13,5 @@ test-results/
 __pycache__/
 trailer/out/
 music/out/
+trailer/text/
+trailer/seg/
