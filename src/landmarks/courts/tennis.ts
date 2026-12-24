@@ -143,7 +143,9 @@ export class Tennis {
     if (!all.length) return null;
     return { meshes: all.flatMap((y) => [y.cast.mesh, y.signs.mesh]), close: () => { for (const y of all) this.close(y); } };
   }
-  private lay(group: Group, courts: Court[], kind: 'tennis' | 'pickle', place: Place): Yard | null {
+  private lay(group: Group, all: Court[], kind: 'tennis' | 'pickle', place: Place): Yard | null {
+    // The edge of the map runs across some of them. Nobody plays where a wide ball would lead out of it.
+    const W = this.g.world, courts = all.filter((c) => [1, -1].every((a) => [1, -1].every((b) => W.inPlay(...c.world(a * (c.l + 3), b * (c.w + 1.5))))));
     if (!courts.length) return null;
     const { g } = this, P = g.player, cold = this.cold && !place.hall, tennis = kind === 'tennis';
     const host = tennis ? HOSTS.find((h) => courts.some((c) => hypot(c.x - h.x, c.z - h.z) < 12)) ?? null : null, local = host ? g.locals.list.find((l) => l.id === host.id) ?? null : null;

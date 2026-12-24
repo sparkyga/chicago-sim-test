@@ -1,18 +1,19 @@
 // Every tennis and pickleball net in the city: whoever asks for a game gets one, from both ends, a rally gets going, and afterwards everything is as it was.
 import { boot, dice, pause, suite } from './boot.mjs';
+import { PICKLE, withCourts } from '../../src/landmarks/courts/data';
 import { Keys } from './rackets.mjs';
 
 const t = suite('nets'), s = await boot({ radius: 160 }), { game: g, player: P, world: W } = s, rnd = dice(Number(process.env.SIM_SEED ?? 7));
 /** The answers of the last question at a net. */
 let asked = null; { const ask = g.ask.bind(g); g.ask = (who, line, options, leave) => { asked = options; return ask(who, line, options, leave); }; }
 /** Some courts are on roofs, so everything happens at the height of the paving. */
-let high = 0, ends = 0, far = 0;
+let high = 0, ends = 0, mapped = 0;
 const stand = (x, z) => { P.x = x; P.z = z; P.y = W.floor(x, z, high + 1).y; P.eyeY = P.y + 1.66; P.vx = P.vy = P.vz = 0; };
 const free = (x, z) => { const y = W.floor(x, z, high + 1).y, r = W.collision.resolve(x, z, y, y + 1.8, 0.34, 0.5); return !r.hx && !r.hz; };
 const nets = { tennis: 0, pickle: 0 }, away = [], slow = [], lost = [], left = [], list = (a) => (a.length ? `: ${a.slice(0, 12).join('; ')}${a.length > 12 ? ` and ${a.length - 12} more` : ''}` : '');
 
+withCourts((G) => { mapped = G.flatMap((q) => q.courts).filter((c) => c.kind === PICKLE).length; });
 for (const q of g.sites.list.filter((o) => o.id.startsWith('courts:')).sort((a, b) => Math.floor(a.x / 700) - Math.floor(b.x / 700) || a.z - b.z)) {
-  if (!W.inPlay(q.x, q.z)) { if (Math.hypot(q.x - 1150.3, q.z - 2207.9) < 30) far += 6; continue; } // seen from inside the map, but out of reach
   await s.put(q.x, q.z, 0);
   for (const m of g.sites.live.get(q.id)?.root.children ?? []) {
     const { court: Y, tennis: T } = m.userData;
@@ -32,10 +33,11 @@ for (const q of g.sites.list.filter((o) => o.id.startsWith('courts:')).sort((a, 
       if (first > 6) slow.push(`${name}: ${first.toFixed(1)} s`);
       if (best < 5) lost.push(`${name}: ${best}`);
       s.tap('KeyE'); s.run(0.2);
+      if (!W.inPlay(P.x, P.z)) left.push(`${name}: it leads out of the map`);
       if (g.act || !free(P.x, P.z)) left.push(`${name}: the player at (${P.x.toFixed(1)}, ${P.z.toFixed(1)})`);
     }
   }
 }
-t.ok(!away.length && !slow.length && !lost.length && nets.pickle + far === 41, `a rally gets going from ${ends} ends of ${nets.tennis} tennis and ${nets.pickle} pickleball courts, ${far} more lie beyond the edge of the map${list([...away, ...slow, ...lost])}`);
+t.ok(!away.length && !slow.length && !lost.length && mapped === 41 && nets.pickle >= 35, `a rally gets going from ${ends} ends of ${nets.tennis} tennis and ${nets.pickle} pickleball courts, ${mapped - nets.pickle} more lie on or beyond the edge of the map${list([...away, ...slow, ...lost])}`);
 t.ok(!left.length, `and everything is put back${list(left)}`);
 t.done();
