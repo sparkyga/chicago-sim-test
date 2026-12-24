@@ -1,6 +1,6 @@
 # Near North Side
 
-Files: `src/world/book/nearnorth.ts` (8 pages), `src/landmarks/hoods/nearnorth.ts` and `nearnorth-{kit,schools,churches,parks,homes,stores}.ts`. Pictures: `nearnorth-1.jpg` (schools, churches, police), `nearnorth-2.jpg` (parks, housing, stores).
+Files: `src/world/book/nearnorth.ts` (50 pages), `src/landmarks/hoods/nearnorth.ts` and `nearnorth-{kit,schools,churches,parks,homes,stores}.ts`. Pictures: `nearnorth-1.jpg` (schools, churches, police), `nearnorth-2.jpg` (parks, housing, stores).
 
 Most of this part is modern, with shapes a page cannot say, so nearly everything is drawn whole from its mapped outline and the mapped house is left out (`world.cut`).
 Scores are my own, 0 to 10, ours beside the photo. "Before" is what the rules drew.
@@ -17,7 +17,7 @@ Scores are my own, 0 to 10, ours beside the photo. "Before" is what the rules dr
 | LaSalle Street Church | Wikimedia | stone front, great window, gabled porch, tower and copper spire | 3 | 8 |
 | Annunciation Cathedral | Wikimedia | two towers, porch of three arches, steps, pediment, dome, side arms | 3 | 8 |
 | Church of the Ascension | one street photo, plan, garden photo | nave gable, doorway, wing with ivy, garden with fountain; roof and east side guessed | 2 | 7 |
-| St. Joseph | one photo from the train | nave, round choir, concrete bell tower; west front is a guess | 2 | 6 |
+| St. Joseph | one photo from the train, two views from the air | nave, round choir; since the second views the cream west front with the bell tower and its arched doorway in the middle | 2 | 8 |
 | Stranger's Home Church | two photos | gable front, piers, porch, washed pattern of our own instead of the mural | 2 | 7 |
 | Seward Park | park district, Wikimedia | fieldhouse, ramp, mosaic of our own, clock, playground, piers and fence, two diamonds; fountain guessed | 2 | 8 |
 | Stanton Park | park district photo | natatorium, playgrounds, spray pool, two diamonds, sign; fieldhouse by page only, colour guessed | 2 | 7 |
@@ -37,16 +37,29 @@ Scores are my own, 0 to 10, ours beside the photo. "Before" is what the rules dr
 | Mark Twain Hotel | photo, National Register file | buff brick, white bays, carved panels, round corner, shops | 3 | 7 |
 | Engine Company 4 | photo of the doors | red band, four doors, strip of windows; other sides guessed | 3 | 7 |
 | Weeds Tavern | photo | corner door under a blind arch, boards, painted name | 1 | 8 |
+| Carbit Paint | photo from the river | page: tan brick; the 35 m "tower" of the survey is its water tank, now built | 2 | 8 |
+| 1111 N Wells | view from the air | page: grey stone, six floors; the tall green windows are only hinted at | 3 | 6 |
+| Margaret Manor | view from the air | page: dark brick, five floors; pointed stair tower by hand | 3 | 7 |
+| Atrium Village | view from the air | page: brown brick, a pale band at every floor | 4 | 7 |
+| 343 W Old Town Court, animal hospital on Division, white store at 1129 N Wells | view from the air | pages; the hospital's white vaults are missing | 3 | 6 |
+| School south of Seward Park | view from the air | page: white, ribbons of windows; its light blue panel is missing | 3 | 6 |
+| Holy Family Lutheran, Park Community Church | view from the air, small | pages: cream and flat; red brick works | 3 | 5 |
+| 27 Parkside row houses at Hobbie and Oak | view from the air | pages: brick colours only | 3 | 5 |
+| Outdoor store, 860 W Evergreen | photos from the canal | page: grey metal, big black windows | 2 | 6 |
+| Burlingham Building | National Register text | page: red brick, sandstone, iron cornice | 6 | 7 |
 | iO Theater | photos | page, round sign, canvas roof | 3 | 7 |
 | 1440 N Dayton | photo | page: white brick, steel windows | 3 | 6 |
 
-By page alone, without a photo of the front: brick church on Cambridge at Elm. No photo or description found, so left to the rules: Truth/ChicagoQuest school at 1443 N Ogden, the school at 950,2055, Cornerstone, Holy Family Lutheran, Park Community Church,
-Winfield Moody Health Center, Lower North Center, Atrium Village, The Oliver, Park LaSalle, Drucker Center, Carbit Paint and the gas stations. The Burlingham Building already looks like its description (red brick, bracketed cornice).
+By page alone, seen only from the air: brick church on Cambridge at Elm. By page after the year in the records, without any photo: Truth school (1971) and its pavilion (1970) on Ogden, the store of 1899 at 1596 N Kingsbury.
+
+Left to the rules, because no photo or description was found: the church at 1000 N Orleans, Winfield Moody Health Center, Lower North Center, North Town Village and Northtown Village, Old Town Park II, The Oliver, The Park LaSalle, Drucker Center, La-Z-Boy,
+West Marine, Bjorn Cakes, Atlas, PRYSM, the bank and the gas stations. Air Mask Services keeps the firehouse front of the rules. Towers of 36 m and more belong to `towerssouth`.
 
 ## For LOG.md
 
-- Near North Side: guessed are the west front of St. Joseph, the doors of Jenner School, the colours of the store at Division and Larrabee, the fountain at Division and Orleans, the rows of City Farm, and which corner of the Parkside houses has a blue or a purple bay.
+- Near North Side: guessed are the doors of Jenner School, the colours of the store at Division and Larrabee, the fountain at Division and Orleans, the rows of City Farm, and which corner of the Parkside houses has a blue or a purple bay.
 - Post Chicago on Blackhawk Street stood half built when the laser flew over. It has the height of its nine floors, 29.6 m.
 - The great mural of 1972 on Stranger's Home Church is painted over today. The faint pattern there is our own.
+- The church at 1000 N Orleans, the schools at 1409 and 1443 N Ogden and about fifteen other buildings have no photo behind them: they follow the rules or the style of their year.
 - Signs of shops are plain letters. No logos.
 - The basketball courts in Seward and Stanton Park are red and green in reality, blue in the game.
