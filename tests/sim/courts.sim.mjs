@@ -1,9 +1,12 @@
 // Every basketball and tennis court in the city: nothing stands on them, a well-timed shot goes in at every basket and the ball
 // comes back, and a rally gets going from both ends of every net. Then somebody who presses everything.
-import { boot, dice, suite } from './boot.mjs';
+import { boot, dice, pause, suite } from './boot.mjs';
+import { Keys } from './rackets.mjs';
 
 const t = suite('courts'), s = await boot({ radius: 220 }), { game: g, player: P, world: W, input, store } = s, rnd = dice(Number(process.env.SIM_SEED ?? 7));
 const groups = g.sites.list.filter((q) => q.id.startsWith('courts:')), part = (id, k) => { for (const m of g.sites.live.get(id)?.root.children ?? []) if (m.userData[k]) return m.userData[k]; return null; };
+const nets = { tennis: 0, pickle: 0 };
+let asked = null; { const ask = g.ask.bind(g); g.ask = (who, line, options, leave) => { asked = options; return ask(who, line, options, leave); }; }
 /** Some courts are on roofs, so everything happens at the height of the paving. */
 let high = 0;
 const stand = (x, z, yaw = P.yaw) => { P.x = x; P.z = z; P.y = W.floor(x, z, high + 1).y; P.eyeY = P.y + 1.66; P.vx = P.vy = P.vz = 0; P.yaw = yaw; };
@@ -41,39 +44,27 @@ for (const q of groups) {
     s.tap('KeyE');
     if (g.act || !s.run(15, () => B.still)) left.push(`${q.id}: ball of court ${i}`);
   }
-  if (tennis) for (const c of tennis.courts) for (const side of [1, -1]) {
-    if (tennis.pair?.on && tennis.pair.court === c) continue; // taken
+  // Tennis and pickleball: whoever asks for a game at a net gets one, from both ends.
+  for (const m of g.sites.live.get(q.id)?.root.children ?? []) if (m.userData.tennis && m.userData.court) { const Y = m.userData.court; for (const p of Y.pairs) p.on = false; nets[Y.kind] += Y.courts.length; for (const c of Y.courts) for (const side of [1, -1]) { // the pairs that play here have gone home
     ends++;
-    const name = `${q.id}, court ${c.id}, ${side > 0 ? 'one' : 'the other'} side`;
-    stand(...c.world(1.2 * side, c.side * (c.w + 0.3))); s.run(0.3); s.tap('KeyE');
-    if (T.frame?.court !== c) { away.push(name); continue; }
-    s.tap('Space');
-    let press = 0, seen = null, pz = 0, best = 0, first = 0;
-    s.run(45, (time) => {
-      const r = T.rally, m = r.near;
-      if (!first && r.phase !== 'ready') first = time;
-      if ((r.phase === 'ready' && time > 0.6 && !r.eager) || (r.phase === 'over' && r.t - r.since > 1)) input.set('Space', true); else input.set('Space', false);
-      let d = 0;
-      if (r.phase === 'live' && r.turn === 1) {
-        if (r.path !== seen) { seen = r.path; const due = r.path.when(m.x + 0.35) ?? r.t + 1.5, o = r.path.at(due); pz = o.z - (o.z > m.z ? 1 : -1) * 0.75; press = due - 0.15 + 0.04 * gauss(); }
-        d = Math.abs(pz - m.z) > 0.15 ? Math.sign(pz - m.z) : 0;
-        if (press && r.t >= press) { input.set('Space', true); press = 0; }
-      }
-      input.set('KeyD', d > 0); input.set('KeyA', d < 0);
-      best = Math.max(best, r.n);
-      return best >= 5;
-    }, 1 / 30);
-    input.clear();
-    if (first > 5) slow.push(`${name}: ${first.toFixed(1)} s`);
+    const name = `${q.id}, ${Y.kind} court ${c.id}, ${side > 0 ? 'one' : 'the other'} side`;
+    stand(...c.world(1.2 * side, c.side * (c.w + 0.3))); s.run(0.3); asked = null; s.tap('KeyE'); await pause(1); s.run(0.04);
+    if (asked) { s.tap(`Digit${asked.findIndex((o) => o === 'Just hitting') + 1}`); await pause(1); s.run(0.04); }
+    if (T.frame?.court !== c) { away.push(name); s.tap('Backspace'); continue; }
+    // Somebody with an ordinary eye, at the keys.
+    const key = new Keys(s, 'ordinary', rnd), r = T.rally; let best = 0, first = 0;
+    s.run(70, (time) => { if (!first && r.phase !== 'ready') first = time; best = Math.max(best, r.n); if (best >= 5) return true; key.frame(T, 1 / 30); return false; }, 1 / 30);
+    key.clear();
+    if (first > 6) slow.push(`${name}: ${first.toFixed(1)} s`);
     if (best < 5) lost.push(`${name}: ${best}`);
     s.tap('KeyE'); s.run(0.2);
     if (g.act || !free(P.x, P.z)) left.push(`${name}: the player at (${P.x.toFixed(1)}, ${P.z.toFixed(1)})`);
-  }
+  } }
 }
 const list = (a) => (a.length ? `: ${a.slice(0, 12).join('; ')}${a.length > 12 ? ` and ${a.length - 12} more` : ''}` : '');
 t.ok(!things.length, `nothing stands on the courts${list(things)}`);
 t.ok(!missed.length && made > tries * 0.9, `${made} of ${tries} well-timed shots at ${hoops} baskets go in, and the ball is back within ${back.toFixed(1)} s${list(missed)}`);
-t.ok(!away.length && !slow.length && !lost.length, `a rally gets going from ${ends} ends of tennis courts${list([...away, ...slow, ...lost])}`);
+t.ok(!away.length && !slow.length && !lost.length && nets.pickle === 41, `a rally gets going from ${ends} ends of ${nets.tennis} tennis and ${nets.pickle} pickleball courts${list([...away, ...slow, ...lost])}`);
 t.ok(!left.length, `everything is put down and put back${list(left)}`);
 
 // Somebody who presses everything at a park with both games.
@@ -91,7 +82,7 @@ for (const id of ['courts:21', 'courts:27']) {
     if (![P.x, P.y, P.z, P.yaw, P.eyeY, g.stage.camera.position.x, g.stage.camera.position.y].every(Number.isFinite)) odd.add('a position is not a number');
     if (g.act) continue;
     if (H?.arms?.mesh.parent) odd.add('arms without a ball');
-    if (yard?.cues.mesh.visible || tennis?.cues.mesh.visible) odd.add('signs without a game');
+    if (yard?.cues.mesh.visible || tennis?.signs.mesh.visible) odd.add('signs without a game');
     if (Math.abs(g.stage.camera.near - 0.12) > 1e-6) odd.add('the picture keeps the lens of the tennis court');
     if (store.data.camera.foot !== foot) { odd.add('tennis changes the view for walking'); foot = store.data.camera.foot; }
     if (H?.run) odd.add('a run goes on without the ball');

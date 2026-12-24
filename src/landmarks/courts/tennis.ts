@@ -14,7 +14,7 @@ import { PICKLE as PADDLES, TENNIS as COURT, type Court, type Group } from './da
 import { Athlete, type Ground } from './figure';
 import { HOSTS, pick, type Host } from './hosts';
 import { blade, marks, NETS, paddle, plain, postAt, racket } from './look';
-import { L, PICKLE, Rally, skill, TENNIS, type Around, type Event, type Kind, type Path } from './rally';
+import { L, PICKLE, Rally, skill, TENNIS, type Around, type Event, type Kind, type Path, type Stroke } from './rally';
 import { CROSS, FLASH, LAND, MARK, RING, SHADE, Signs, WORDS } from './signs';
 import { strings } from './strings';
 import { LONG, PADDLE } from './strokes';
@@ -258,7 +258,7 @@ export class Tennis {
     this.act.title = y.kind === 'tennis' ? 'Tennis' : 'Pickleball';
     const best = g.games.best('tennis'), how = g.hud.how('Hold Space, let go when the rings meet', 'Hold Swing, let go when the rings meet');
     this.note = mode === 'points' ? (this.row(y) ? `${this.row(y)} in a row` : 'First to 7, two ahead') : best && best > 4 && y.kind === 'tennis' ? `Best rally ${best}` : how;
-    if (lesson) this.teach(1);
+    this.swung = null; this.twice = false; if (lesson) this.teach(1);
     strings.room(y.place.hall ? 1 : 0);
     card(g).close();
     P.autoRun = false;
@@ -360,22 +360,29 @@ export class Tennis {
     this.note = this.row(y) ? `${this.row(y)} in a row` : 'First to 7, two ahead';
   }
 
-  /** Three easy balls from a coach. */
+  /** Three easy balls from a coach: when to let go, where to aim, how hard. She lets each one land and says what she thinks. */
   private teach(n: number) {
-    const { g } = this, S = g.hud.how('Space', 'Swing'), lines = ['', `Hold ${S} when it comes. Let go when the white ring meets the gold one.`, 'Good. Hold it again, and lean to one side while you do. That is where it goes.', 'Now hold it longer. The longer the hold, the harder it flies.', 'That is the whole game. The rest is running. Your serve.'];
-    g.hud.line('Dana', lines[n], 6);
+    const S = this.g.hud.how('Space', 'Swing');
+    this.dana(['', `Hold ${S} when it comes. Let go when the white ring meets the gold one.`, 'Good. Now hold it again, and lean to one side while you do. That is where it goes.', `And one for the arm: hold ${S} as soon as the ball leaves my racket. The longer, the harder.`, 'That is the whole game. The rest is running. Your serve.'][n]);
   }
+  private dana(line: string) { this.g.hud.line('Dana', line, 6); }
   private wait = 0;
+  /** The stroke that sent the last ball over, and whether this one is done for the second time: nobody has to do it a third time. */
+  private swung: Stroke | null = null; private twice = false;
   private coach(dt: number) {
     const r = this.rally, { g } = this;
     if (this.coming) { this.wait = 1.2; return; }
-    if (r.phase === 'live' || r.phase === 'toss') { this.wait = 1.5; return; }
+    if (r.phase === 'live' || r.phase === 'toss') { if (r.phase === 'live' && r.turn === -1) r.leave(); this.wait = 1.5; return; }
     if (r.phase === 'over' && this.wait === 1.5) {
-      const hit = r.lost === 'wide' || r.lost === '';
-      this.keep();
-      if (hit) { this.lesson++; this.teach(this.lesson); } else g.hud.line('Dana', r.lost === 'early' ? 'A bit early. Wait for the rings.' : r.lost === 'late' ? 'A bit late. It lights up just before.' : r.lost === 'net' ? 'That happens. Again.' : 'Again. Watch the white ring, not me.', 4);
-      this.wait = this.lesson > 3 ? 1 : 2.6;
-      if (this.lesson > 3) { this.lesson = 0; g.store.data.counts['tennis:lesson'] = 1; g.store.touch(); r.reset(); r.skill = new Rally().skill; return; }
+      const s = this.swung, hit = r.lost === 'wide' && s, K = r.K;
+      this.keep(); this.swung = null; this.wait = 2.6;
+      if (!hit) this.dana(r.lost === 'early' ? 'A bit early. Wait for the rings.' : r.lost === 'late' ? 'A bit late. It lights up just before.' : r.lost === 'net' ? 'That happens. Again.' : 'Again. Watch the white ring, not me.');
+      else if (this.lesson === 2 && !this.twice && abs(s.aim?.[1] ?? 0) < K.side * 0.3) { this.twice = true; this.dana('Clean, but straight at me. Lean left or right while you hold.'); }
+      else if (this.lesson === 3 && !this.twice && s.load < 0.55) { this.twice = true; this.dana('Longer. Start holding while the ball is still on its way.'); }
+      else {
+        this.twice = false; this.teach(++this.lesson);
+        if (this.lesson > 3) { this.lesson = 0; g.store.data.counts['tennis:lesson'] = 1; g.store.touch(); r.reset(); return; }
+      }
     }
     if ((this.wait -= dt) < 0) { r.reset(); r.give(); this.wait = 1.5; }
   }
@@ -387,7 +394,7 @@ export class Tennis {
       const s = e.stroke, v = s?.load ?? 0.4;
       (r.K.id === 'pickle' ? strings.paddle : strings.hit)(e.v, !!s?.perfect, v, n);
       if (mine && s?.perfect && e.who === 1 && s.kind !== 'feed') this.flash = 0;
-      if (mine) { this.fresh = r.mode === 'hit' ? 0 : this.fresh; }
+      if (mine) { this.fresh = r.mode === 'hit' ? 0 : this.fresh; if (e.who === 1 && s) this.swung = s; }
     } else if (e.k === 'floor') {
       strings.bounce(e.v, n, on);
       if (mine) { marks.add(x, z, 0.09); if (clay && n > 0.05) this.dust(x, f.y(e.x, e.z), z, 4); if (snow) this.g.fx.burst(x, f.y(e.x, e.z) + 0.03, z, 3, 0.6, { size: 0.05, life: 0.4, color: 0xf4f7fa, alpha: 0.5, up: 0.7 }); }

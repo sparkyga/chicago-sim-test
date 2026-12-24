@@ -8,7 +8,7 @@ const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 /** Seconds from letting go of the button to the strings meeting the ball. */
 export const SWING = 0.15;
 /** Seconds by which one may be early or late, and up to which it is perfect. A press shorter than TAP is a tap: with it coming down counts as much as going up. */
-export const WINDOW = 0.17, PERFECT = 0.035, TAP = 0.2;
+export const WINDOW = 0.17, PERFECT = 0.035, TAP = 0.2, BRIEF = 0.78;
 /** Seconds of holding for a full swing. */
 export const LOAD = 0.45;
 /** The first throw of a serve: the ball leaves the hand after LIFT, the rings meet TOSS later, the strings meet it after another SWING. */
@@ -55,16 +55,16 @@ export interface Kind {
   /** Highest point and landing of a lob and of a drop shot. */
   lob: [number, number]; drop: [number, number];
   run: number;
-  /** As near to the net as one gets. */
-  close: number;
+  /** As near to the net as one gets, and what a ball out of the air leaves of the time window. */
+  close: number; brisk: number;
   /** A ball above `high` is an overhead; on its way down one reaches it at `top`. */
   high: number; top: number;
   /** Serve: seconds in the air, what a perfect one takes off, where it lands beyond the net, and from what height. */
   serve: [slow: number, fast: number, x: number, y: number];
   odds: Odds;
 }
-export const TENNIS: Kind = { id: 'tennis', L, W, S: 6.4, net: NET, post: POST, posts: POSTS, r: 0.033, up: 0.69, on: 0.74, ahead: 0.42, beside: 0.78, slow: 1.42, fast: 0.47, side: 3.0, deep: 9.3, deeper: 10.7, short: 6.2, lob: [5.5, 10.5], drop: [1.7, 2.6], run: 5.2, close: 1.5, high: 1.9, top: 2.45, serve: [1.02, 0.32, 5.6, 2.56], odds: ODDS };
-export const PICKLE: Kind = { id: 'pickle', L: 6.705, W: 3.05, S: 2.13, net: 0.86, post: 0.914, posts: 3.36, r: 0.037, up: 0.62, on: 0.70, ahead: 0.42, beside: 0.62, slow: 1.0, fast: 0.35, side: 2.1, deep: 5.1, deeper: 5.9, short: 3.1, lob: [3.6, 5.8], drop: [1.25, 1.35], run: 4.3, close: 0.9, high: 1.75, top: 2.2, serve: [1.05, 0.2, 5.0, 0.75], odds: { ...ODDS } };
+export const TENNIS: Kind = { id: 'tennis', L, W, S: 6.4, net: NET, post: POST, posts: POSTS, r: 0.033, up: 0.69, on: 0.74, ahead: 0.42, beside: 0.78, slow: 1.42, fast: 0.47, side: 3.0, deep: 9.3, deeper: 10.7, short: 6.2, lob: [5.5, 10.5], drop: [1.7, 2.6], run: 5.2, close: 1.5, brisk: 0.5, high: 1.9, top: 2.45, serve: [1.02, 0.32, 5.6, 2.56], odds: ODDS };
+export const PICKLE: Kind = { id: 'pickle', L: 6.705, W: 3.05, S: 2.13, net: 0.86, post: 0.914, posts: 3.36, r: 0.037, up: 0.62, on: 0.70, ahead: 0.42, beside: 0.62, slow: 1.0, fast: 0.35, side: 2.1, deep: 5.1, deeper: 5.9, short: 3.1, lob: [3.6, 5.8], drop: [1.25, 1.35], run: 4.3, close: 0.9, brisk: 0.85, high: 1.75, top: 2.2, serve: [1.05, 0.2, 5.0, 0.75], odds: { ...ODDS, nerve: 0.046, wild: 0.7, v1: 2, aim0: 0.27, aim1: 0.55, err1: 0.29, floor: 0.09, wide: 1.9, hurry: 2.35, press: 2.4, start: 0.06 } };
 
 /** What is around a court: the wind, as an acceleration; a fence that throws the ball back, with its height; a roof's edge, behind which the ball is gone. */
 export interface Around { wx?: number; wz?: number; fence?: [x0: number, x1: number, z0: number, z1: number, high: number] | null; edge?: [x0: number, x1: number, z0: number, z1: number] | null }
@@ -314,7 +314,7 @@ export class Rally {
     const m = this.near.meet;
     return m && this.phase === 'live' && this.turn === 1 && !(this.near.stroke?.hit) ? { left: m.t - SWING - this.t, win: this.window(m) } : null;
   }
-  private window(m: Meet) { return WINDOW * (m.over ? 0.75 : m.volley ? 0.5 : 1) * (this.mode === 'points' ? max(this.K.odds.low, 1 - this.K.odds.nerve * max(0, this.n - this.K.odds.calm)) : left(this.n)); }
+  private window(m: Meet) { return WINDOW * (m.over ? 0.75 : m.volley ? this.K.brisk : 1) * (this.mode === 'points' ? max(this.K.odds.low, 1 - this.K.odds.nerve * max(0, this.n - this.K.odds.calm)) : left(this.n)); }
 
   /** Where a shot would go now, by the stick: beyond the net and to the side. Null is the friendly ball to the middle. */
   aim(soft = this.near.load?.soft ?? false): [number, number] | null {
@@ -347,6 +347,8 @@ export class Rally {
   /** Just hitting: the ball is dropped and played over, with one tap. */
   private feedOff() { const p = this.near; this.go('toss'); p.stroke = { ...this.blank(p, 'feed', this.t + 0.62), hit: true, y: 1.02 }; }
 
+  /** The far player lets this one go. */
+  leave() { this.plan = null; }
   /** The far player drops the ball and plays an easy one to the near player's forehand: for a lesson. */
   give() { const p = this.far; this.go('toss'); this.turn = 1; p.stroke = { ...this.blank(p, 'feed', this.t + 0.62), hit: true, y: 1.02 }; }
   private given(s: Stroke) {
@@ -415,16 +417,16 @@ export class Rally {
   private swing(l: { from: number; soft: boolean }, lag: number) {
     const p = this.near, f = p.face, K = this.K, m = this.look(), held = max(0, this.t - lag - l.from), P = this.path;
     if (this.t < this.free || this.turn !== 1) return;
-    // Of a short press either end may have been the one that was meant: what is nearer to the right moment counts.
-    let e = m ? this.t - lag + SWING - m.t : 0;
-    if (held < TAP && abs(e - held) < abs(e)) e -= held;
+    // Of a short press either end may have been the one that was meant: what is nearer to the right moment counts. Two chances in place of one, so it has to be a bit nearer.
+    const tap = held < TAP; let e = m ? this.t - lag + SWING - m.t : 0;
+    if (tap && abs(e - held) < abs(e)) e -= held;
     if (m && e < -0.4) return; // long before the ball: the racket is lowered again, and nothing is lost
     const s = (p.stroke = this.blank(p, 'fore', this.t + SWING));
     s.soft = l.soft; s.load = min(1, held / LOAD); s.q = 0; s.late = e;
     this.free = this.t + 0.42;
     if (!m || !P) { this.tried = 'reach'; return; }
     s.volley = m.volley; s.kind = m.over ? 'over' : m.back ? 'back' : 'fore';
-    const win = this.window(m), late = e / win;
+    const win = this.window(m) * (tap ? BRIEF : 1), late = e / win;
     if (abs(late) > 1) { this.tried = e < 0 ? 'early' : 'late'; return; }
     this.tried = 'reach';
     // Early swings meet the ball farther in front, late ones farther back.
