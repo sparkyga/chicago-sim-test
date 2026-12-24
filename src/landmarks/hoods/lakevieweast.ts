@@ -5,7 +5,7 @@ import { clear, clearWall, group } from '../exteriors/kit';
 import { repave } from '../ground';
 import { RINGS, ansheEmet, baptistHall, resurrection, swedishBaptist, trinity, unitarian } from './lakevieweast-churches';
 import { OUTPATIENT, advancedCare, graceHall, medicalOffices, outpatient, panorama, sheffields, zell } from './lakevieweast-streets';
-import { netterstrom, vautravers } from './lakevieweast-landmarks';
+import { netterstrom, parishHouse, seminary2801, vautravers } from './lakevieweast-landmarks';
 import * as P from './lakevieweast-parks';
 import { TUBMAN, greeley, hawthorne, interAmerican, letters, tubman, tubmanWalls } from './lakevieweast-schools';
 
@@ -45,4 +45,6 @@ export function lakevieweast(g: Game) {
   group(g, 'gracehall', -47, -3452, 260, graceHall);
   group(g, 'advancedcare', -165, -1990, 260, advancedCare);
   group(g, 'netterstrom', -55, -2404, 240, netterstrom);
+  group(g, 'parishhouse', -457, -2022, 260, parishHouse);
+  group(g, 'seminary2801', -511, -1420, 240, seminary2801);
 }
