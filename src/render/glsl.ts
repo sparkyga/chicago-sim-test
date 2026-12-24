@@ -213,7 +213,7 @@ vec4 shopRoom(vec2 p, vec2 eye, int tr, float r, float px) { // for phones: tabl
   if (cosy) {
     vec2 q = p - eye * 1.7; float x = (fract(q.x / 1.15) - 0.5) * 1.15, bulb = step(length(vec2(x, (q.y - 2.12) * 1.3)), 0.115);
     c = b.y < 1.1 ? vec3(0.12, 0.07, 0.04) : c * 0.85; c = mix(c, vec3(0.22, 0.13, 0.07), step(abs(q.y - 0.75), 0.03) * step(abs(x), 0.36)); c = mix(c, vec3(0.42, 0.32, 0.18), bulb); lamp = bulb * 2.6;
-  } else if (b.y > 0.18 && b.y < 2.3) { vec2 s = vec2(b.x / 0.6, (b.y - 0.18) / 0.36); c = mix(vec3(0.08, 0.055, 0.035), pick(h21(floor(s) + r * 97.0), vec3(0.26, 0.07, 0.04), vec3(0.06, 0.12, 0.17), vec3(0.34, 0.26, 0.12), vec3(0.24, 0.24, 0.21)), 0.75 * step(fract(s.y), 0.7)); }
+  } else if (b.y > 0.18 && b.y < 2.3) { vec2 s = vec2(b.x / 0.6, (b.y - 0.18) / 0.36); vec3 a = pick(fract(r * 11.0), vec3(0.24, 0.12, 0.06), vec3(0.10, 0.14, 0.13), vec3(0.28, 0.22, 0.13), vec3(0.20, 0.19, 0.17)), e = pick(fract(r * 23.0), vec3(0.30, 0.27, 0.21), vec3(0.24, 0.08, 0.05), vec3(0.08, 0.12, 0.18), vec3(0.32, 0.24, 0.09)); c = mix(vec3(0.075, 0.055, 0.04), mix(a, e, step(0.62, h21(floor(s) + r * 97.0))) * (0.75 + 0.5 * h21(floor(s) + 3.0)), step(fract(s.y), 0.5 + 0.3 * h21(floor(s) + 5.0))); }
   if (b.y < 0.0) c = vec3(0.11, 0.09, 0.07); else if (b.y > 2.95) { c = vec3(0.26, 0.25, 0.23); lamp = cosy ? 0.0 : 0.3; }
   return vec4(c, lamp);
 }
@@ -501,6 +501,16 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
       float lit = lobby ? 1.0 : step(1.0 - uLitP, h21(id + 3.3)), tv = lobby ? 0.0 : step(0.94, h21(id + 13.0));
       vec3 lamp = lobby ? room * vec3(3.4, 3.0, 2.4) : warmth(h21(id + 5.1)) * (0.42 + 0.42 * h21(id + 1.7)) * (0.62 + 0.55 * y);
       lamp = mix(lamp, vec3(0.30, 0.42, 0.75) * (0.35 + 0.4 * h11(floor(uTime * 3.0) + rnd * 91.0)), tv);
+      #ifndef LITE
+      if (lit > 0.5 && tv < 0.5 && !lobby && !tall_ && !store && px < 0.06) { // a room one can look into: a picture or shelves on the back wall, floor and ceiling, a lamp that hangs from it
+        vec2 b = q - eye * 3.1; float r = h21(id + 17.0), at = (h21(id + 19.0) - 0.5) * 1.5, soft = 1.0 - smoothstep(0.02, 0.06, px); vec3 w = vec3(1.0); vec2 z = vec2(b.x - at, b.y - 1.62);
+        if (r < 0.52) { if (abs(z.x) < 0.46 && abs(z.y) < 0.36) w = abs(z.x) > 0.41 || abs(z.y) > 0.31 ? vec3(0.34, 0.28, 0.24) : mix(vec3(0.42, 0.62, 0.72), vec3(0.95, 0.72, 0.42), step(z.y, 0.10 * sin(z.x * 9.0 + r * 40.0))); }
+        else if (r < 0.80) { vec2 s = vec2(b.x / 0.062, (b.y - 0.08) / 0.34); if (abs(z.x) < 0.75 && s.y > 0.0 && s.y < 6.0) w = fract(s.y) > 0.88 ? vec3(0.55, 0.45, 0.36) : fract(s.y) > 0.62 + 0.24 * h21(floor(s) + id) ? vec3(0.36, 0.31, 0.27) : mix(vec3(0.72, 0.30, 0.20), vec3(0.34, 0.50, 0.56), h21(floor(s) + id + 3.0)) * (0.6 + 0.6 * h21(floor(s) + id)); }
+        if (b.y < 0.0) w = vec3(0.50, 0.40, 0.32); else if (b.y > fh - 0.28) w = vec3(0.86);
+        lamp *= mix(vec3(1.0), w, soft);
+        vec2 l = q - eye * 1.7 - vec2((h21(id + 23.0) - 0.5) * a, fh - 1.02); if (r > 0.30) { lamp = mix(lamp, vec3(0.10, 0.08, 0.07), step(abs(l.x), 0.012) * step(0.0, l.y) * soft); lamp = mix(lamp, vec3(1.35, 1.12, 0.74), step(length(l * vec2(1.0, l.y > 0.0 ? 1.5 : 2.6)), 0.21)); }
+      }
+      #endif
       if (store && !side) { lamp = room * vec3(3.0, 2.8, 2.4); lit = step(0.2, h11(sd + 8.0)); tv = 0.0; }
       if (tall_) { lamp = stained(q, px, sd) * 2.4; lit = step(0.45, h11(sd + 2.0)); cur = 0.0; }
       glow += lamp * lit * uNight * box * in_ * gl * (1.0 - far) * mix(1.0, 0.62, cur) * mix(vec3(1.0), cloth * 1.9, cur * 0.6);
@@ -834,7 +844,9 @@ void surface(inout vec3 c, inout vec3 glow, int k, vec3 p, vec3 m, vec3 n, vec3 
     float r = floor(q.y / 0.14), j = floor(q.x / 2.4 + r * 0.37);
     c *= 0.90 + 0.10 * n1 + mid * 0.20 * (h21(vec2(r, j)) - 0.5) + near * 0.08 * vnoise(vec2(q.x * 1.6, q.y * 40.0));
     c *= 1.0 - 0.4 * near * (1.0 - band(fract(q.y / 0.14), 0.05, 1.2, px / 0.14));
-  } else if (k == 46) { // a front walk: slabs in the grass. It throws no shadow, see thinDepth
+  } else if (k == 61) { // open wooden stairs: a tread every 19 cm, and one sees through between them from below
+    float f = fract(p.y / 0.19); c *= (0.86 + 0.14 * n1) * mix(0.72, mix(0.42, 1.08, band(f, 0.36, 1.2, px / 0.19)), mid);
+  } else if (k == 60) { // a front walk: slabs in the grass. It throws no shadow, see thinDepth
     c *= 0.92 + 0.10 * n1 + 0.05 * n2; vec2 f = fract(p.xz / 1.3); c *= 1.0 - 0.12 * mid * max(1.0 - band(f.x, 0.012, 1.2, px / 1.3), 1.0 - band(f.y, 0.012, 1.2, px / 1.3));
   } else if (k == 23) { // concrete
     c *= 0.90 + 0.10 * n1 + 0.06 * n2 + near * 0.06 * (h21(floor(q * 40.0)) - 0.5);

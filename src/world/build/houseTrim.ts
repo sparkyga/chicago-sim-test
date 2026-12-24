@@ -8,8 +8,8 @@ import { PARAPET, PLAIN, goesOn } from './facades';
 import type { Posts } from './props';
 import type { Shape } from './shape';
 
-/** Surface codes of railings made of thin bars, brick, boards, concrete, cloth, louvers, shingles and front walks. */
-const BARS = 40, BRICK = 20, BOARDS = 22, CONCRETE = 23, CLOTH = 26, LOUVER = 30, SHINGLE = 35, WALK = 46;
+/** Surface codes of railings made of thin bars, brick, boards, concrete, cloth, louvers, shingles, front walks and open stairs. */
+const BARS = 40, BRICK = 20, BOARDS = 22, CONCRETE = 23, CLOTH = 26, LOUVER = 30, SHINGLE = 35, WALK = 60, TREADS = 61;
 const AWNING = [0x7a2420, 0x224834, 0x1e2e4e, 0x26282a, 0x5c2834, 0x3a545c, 0x6b5a3a], ROOFS = [0x55504c, 0x4a4b4f, 0x5e5048, 0x474f4d, 0x63483f];
 const hex = (c: number[]) => (Math.round(c[0]) << 16) | (Math.round(c[1]) << 8) | Math.round(c[2]);
 
@@ -210,7 +210,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
             S.quad([0, y + 0.03, w / 2], [D, y + 0.03, w / 2], [D, y + 0.03, -w / 2], [0, y + 0.03, -w / 2], col, BOARDS, true); S.quad([D, y - 0.2, w / 2], [D, y - 0.2, -w / 2], [D, y + 0.03, -w / 2], [D, y + 0.03, w / 2], col); for (const o of [1, -1]) S.quad([o > 0 ? 0 : D, y - 0.2, (o * w) / 2], [o > 0 ? D : 0, y - 0.2, (o * w) / 2], [o > 0 ? D : 0, y + 0.03, (o * w) / 2], [o > 0 ? 0 : D, y + 0.03, (o * w) / 2], col);
             rail([D - 0.03, y, w / 2], [D - 0.03, y, -w / 2], 1.02, col); for (const o of [-1, 1]) rail([0, y, (o * w) / 2], [D, y, (o * w) / 2], 1.02, col);
           }
-          const flight = (x0: number, x1: number, ya: number, za: number, yb: number, zb: number) => { S.quad([x0, ya, za], [x1, ya, za], [x1, yb, zb], [x0, yb, zb], col, 0, true); S.quad([x1, ya - 0.12, za], [x1, yb - 0.12, zb], [x1, yb + 0.14, zb], [x1, ya + 0.14, za], col, 0, true); };
+          const flight = (x0: number, x1: number, ya: number, za: number, yb: number, zb: number) => { S.quad([x0, ya, za], [x1, ya, za], [x1, yb, zb], [x0, yb, zb], col, TREADS, true); S.quad([x1, ya - 0.12, za], [x1, yb - 0.12, zb], [x1, yb + 0.14, zb], [x1, ya + 0.14, za], col, 0, true); };
           if (k) flight(D - 0.95, D - 0.15, z0(k - 1), dir * (-w / 2 + 0.3), y, dir * (w / 2 - 0.9)); else if (y > 0.3) flight(D - 0.95, D - 0.15, -0.1, dir * (-w / 2 - 1.2), y, dir * (-w / 2 + 0.1));
         }
         for (const o of [-1, 1]) S.box(D - 0.07, h / 2 - 0.2, o * (w / 2 - 0.07), 0.15, h + 0.4, 0.15, col, 0, 'tb');
@@ -224,7 +224,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
         for (let k = 1; k < Math.min(lv, 7); k++) {
           const y = z0(k) + 0.1;
           S.quad([0, y, w], [D, y, w], [D, y, -w], [0, y, -w], ic, BARS, true); S.quad([D, y - 0.1, w], [D, y - 0.1, -w], [D, y + 0.02, -w], [D, y + 0.02, w], ic, 0, true); rail([D, y, w], [D, y, -w], 0.95, ic); for (const o of [1, -1]) rail([0, y, o * w], [D, y, o * w], 0.95, ic);
-          if (k > 1) { const ya = z0(k - 1) + 0.1; S.quad([D - 0.12, ya, dir * -1.1], [D - 0.6, ya, dir * -1.1], [D - 0.6, y, dir * 1.1], [D - 0.12, y, dir * 1.1], ic, 0, true); S.quad([D - 0.12, ya + 0.8, dir * -1.1], [D - 0.12, ya + 0.86, dir * -1.1], [D - 0.12, y + 0.86, dir * 1.1], [D - 0.12, y + 0.8, dir * 1.1], ic, 0, true); }
+          if (k > 1) { const ya = z0(k - 1) + 0.1; S.quad([D - 0.12, ya, dir * -1.1], [D - 0.6, ya, dir * -1.1], [D - 0.6, y, dir * 1.1], [D - 0.12, y, dir * 1.1], ic, TREADS, true); S.quad([D - 0.12, ya + 0.8, dir * -1.1], [D - 0.12, ya + 0.86, dir * -1.1], [D - 0.12, y + 0.86, dir * 1.1], [D - 0.12, y + 0.8, dir * 1.1], ic, 0, true); }
           else for (const o of [0.2, -0.2]) S.quad([D + 0.02, 2.6, o - 0.03], [D + 0.02, 2.6, o + 0.03], [D + 0.02, y, o + 0.03], [D + 0.02, y, o - 0.03], ic, 0, true);
         }
       }

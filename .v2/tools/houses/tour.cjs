@@ -17,7 +17,7 @@ const COND = {
   spots = spots.filter((_, i) => i % parts === part - 1);
   const { b, p, errs } = await open({ w, h, settings: { viewRadius: Number(o.near), ...(o.lite ? { renderScale: 0.8 } : {}) }, save: { tutorial: true } });
   await p.evaluate(() => { sim.game.outside = () => {}; for (const e of document.querySelectorAll('body > *:not(#app)')) e.style.visibility = 'hidden'; });
-  if (o.lite) await p.evaluate(() => { sim.world.lite = true; });
+  await p.evaluate((lite) => { sim.world.lite = lite; }, !!o.lite); // the short view alone would switch the game to what phones show
   if (o.pre) await p.evaluate(o.pre);
   console.log(`open after ${((Date.now() - t0) / 1000).toFixed(0)} s`);
   for (const s of spots) {
