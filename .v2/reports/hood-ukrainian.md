@@ -48,7 +48,6 @@ Scores from 0 to 10 are my own, from comparing with the photos. A dash means tha
 
 ## Checks
 
-- `book` 4/4 on the merged state. `tsc`: nothing in the files of this part; two unused imports in `streetssouth.ts` came with the merge.
-- Before that merge: `houses` 3/4 and `fronts` 7/8. The spots and doors they name are all in other parts.
-- Full sweep for places nobody gets out of, before the hospital's health center was built: 16 places, none in this part.
-- Still running on the merged state: `houses`, `fronts`, `visit`, `free` and a second sweep.
+- `tsc` clean. `book` 4/4, `free` 12/12 on the last state. `fronts` 9/9 and `visit` 12/12 ran before three pages were moved to the right houses.
+- `houses` 3/4 on the last state: the 14 spots it names are all in other parts.
+- Full sweep for places nobody gets out of, with everything built by hand here: 20 places, none in this part. The gaps between houses were still being tried when this was written.
