@@ -42,6 +42,7 @@ Not touched for lack of a photo: Chabad on Wellington, CVS, Walgreens at Belmont
 
 ## Checks
 
-- `tsc`, `parts`, `fronts` and `skyline` pass. The sweep over the whole map (with `gaps`) at 18:40 to 19:10 found no place without a way out except the enclosures; what came after that (Sheridan and Briar, 3160 N Broadway, paved courts) was not in it.
+- On the last merge (19:50) `tsc`, `book`, `parts` and `fronts` pass; `skyline` passed at 19:00. `houses` (state of 19:25, before the greystone row) names no spot in this part.
+- Two sweeps over the whole map with `gaps`. The second, on the state of 19:25, holds everything but the greystone row, which is pages only: no place without a way out in this part.
 - Triangles: Temple Sholom 6,600, Pine Grove Apartments 6,100, Century 4,800, four houses on Wellington Avenue 9,600 together, all others under 5,000.
 - `head: 'none'` on the kinds brick, courtyard, greystone and store gives a building coolers under its windows and a stair behind glass blocks. For houses before 1950 take `'brick'`.
