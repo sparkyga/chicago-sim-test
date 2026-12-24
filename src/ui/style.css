@@ -490,6 +490,10 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
   .is-touch .mid:has(:is(.job, .task):not([hidden])) .note:nth-last-child(n+2) { display: none; }
   .is-touch .hud:has(.mid .note):has(:is(.job, .task):not([hidden])) .br { visibility: hidden; }
 }
+/* A small game has the screen of a phone to itself: only the clock, its own panel and its buttons stay. */
+.is-touch.playing .hud :is(.mini, .xp, .topkeys, .tl) { display: none; }
+.is-touch.playing .br { top: calc(var(--edge) + env(safe-area-inset-top)); right: auto; left: calc(var(--edge) + env(safe-area-inset-left)); justify-items: start; }
+.is-touch.playing .bl { top: calc(var(--edge) + 66px + env(safe-area-inset-top)); }
 /* One thing at a time on a small screen. With five buttons or more, a title takes the place of the panel for its few seconds. */
 .is-touch .hud:has(.pads > :nth-child(5)):has(.arrive:not([hidden])) .br { visibility: hidden; }
 .is-touch .hud:has(.live.open) :is(.topkeys, .br) { visibility: hidden; }
