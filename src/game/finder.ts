@@ -141,7 +141,7 @@ export class Finder {
   private seek(x: number, z: number) {
     const P = this.g.player, from: [number, number] = [P.x, P.z];
     this.knew = this.router.surveyed;
-    this.router.ask(this.way, from, [x, z], (l) => { this.course = l ? new Course(l) : null; if (this.course) { this.course.under = this.router.under(l!); this.course.tail = this.tail(this.course, x, z); this.was = 0; this.course.follow(this.g.player.x, this.g.player.z); this.lead(this.course, this.way === 'foot' || this.way === 'bike' || this.way === 'car'); } if (!l) this.none = `${from[0]} ${from[1]}`; this.onRoute(); });
+    this.router.ask(this.way, from, [x, z], (l) => { this.course = l && l.length > 1 ? new Course(l) : null; if (this.course) { this.course.under = this.router.under(l!); this.course.tail = this.tail(this.course, x, z); this.was = 0; this.course.follow(this.g.player.x, this.g.player.z); this.lead(this.course, this.way === 'foot' || this.way === 'bike' || this.way === 'car'); } if (!l) this.none = `${from[0]} ${from[1]}`; this.onRoute(); });
   }
   /** How much of a line leads on from the last square one can stand on. */
   private tail(c: Course, x: number, z: number) { const S = this.router.scout, k = c.under[c.under.length - 1], L = c.line; if (k === undefined || L.length < 2) return 0; const [a, b] = L[L.length - 2]; return Math.hypot(S.x(k) - x, S.z(k) - z) < 9 ? 0 : Math.hypot(a - x, b - z); }

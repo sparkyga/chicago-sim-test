@@ -7,7 +7,7 @@ import { geometry } from '../../render/models';
 import type { Room } from '../../render/rooms';
 import { Shape } from '../../world/build/shape';
 import { zooMesh, Prints } from './art';
-import { fingers, gate } from './gates';
+import { fingers } from './gates';
 import { KINDS } from './kinds';
 import type { P2 } from './life';
 import { veil, veils } from './kit';
@@ -23,8 +23,8 @@ const SLOPE: P2[] = [[1306.3, -160.2], ...[40, 48, 56, 64, 72, 81, 90, 99, 108, 
 const HUT: P2[] = [[1304.7, -172.6], [1304.9, -166.9], [1306.2, -166.7]];
 /** Everything inside these fences, and where people stand who come out. */
 export const BASIN: P2[] = [...RAIL, ...HUT, ...SLOPE, ...WEST.slice(1, -1)], ASIDE: [number, number, number] = [1294.5, -184.5, Math.PI];
-/** Swimming line around the rocks. */
-const LAP: P2[] = [[1290.4, -168.4], [1289.4, -173], [1291.4, -177.2], [1296.5, -177.9], [1301.3, -175.9], [1300.4, -174.6], [1296.9, -175.7], [1291.6, -175.2], [1290.8, -170], [1292.2, -165.4], [1293.3, -161.9], [1296.6, -159.8], [1301.3, -159.8], [1302.4, -158.5], [1299, -156.9], [1294, -156.2], [1289.6, -157], [1286.6, -159.9], [1288, -163.2]];
+/** Swimming line around the rocks, clear of those of the choir (src/landmarks/seventeen) along the north rim. */
+const LAP: P2[] = [[1289.8, -169], [1289.3, -172], [1290.2, -173.8], [1291.8, -173.7], [1292, -171.8], [1291.2, -169.8], [1292.2, -165.4], [1293.3, -161.9], [1296.6, -159.8], [1301.3, -159.8], [1302.4, -158.5], [1299, -156.9], [1294, -156.2], [1289.6, -157], [1286.6, -159.9], [1288, -163.2]];
 
 /** Doors to the window below the water: where to stand, and which way the door looks. */
 const DOORS: { x: number; z: number; yaw: number }[] = [{ x: 1274.7, z: -165.1, yaw: 0 }, { x: 1314.6, z: -157.3, yaw: -Math.PI / 2 }];
@@ -37,10 +37,13 @@ export function seapool(z: Zone) {
   k.fence(WEST, { style: 'rail' });
   // The little building has a low roof that people can climb onto from the hill. Nobody leaps from there into the pool.
   k.hold([...RAIL.slice(-4), ...HUT, ...SLOPE.slice(0, 5)], 7, 12);
-  gate(k, 1250.6, -189.7, -0.96, -0.279, 2.9, 'zoo', [0.27, 0.73]);
   fingers(k, 1257, -182.5, [['lions', 1296.3, -189.4], ['giraffes', 1296.3, -189.4], ['seals', 1281.4, -184.8], ['wolves', 1255.3, -168.4]]);
   k.plinth(1281.4, -178.6, -0.62, -0.78, 4.4, 'seapool');
   k.board(1294.5, -182.6, 0, -1, 'seal').board(1294.5, -153.3, 0, 1, 'seal');
+  // A second sheet just under the water: along the edges of the islands from the map the first one has gaps as wide as a hair.
+  k.flat(Array.from({ length: 28 }, (_, i) => on((i * 360) / 28, 12.75)), level - 0.03, 0x67adac);
+  // Rocks the colour of sandstone, worn round: two low ones that carry the islands of the map, and backs that rise from them. The spot where a seal likes to lie stays flat.
+  for (const [x, w, a, b, y, h, t] of [[1299.9, -166.9, 6.7, 5.6, 4.9, 1.15, 0.15], [1282.3, -165.3, 4.7, 4.5, 4.8, 1.5, 0.4], [1303.6, -168.2, 3.3, 2.7, 5.4, 2.3, 0.5], [1302.2, -163.8, 3.3, 2.3, 5.4, 1.9, 2.8], [1298.6, -171, 2.6, 1.6, 5.2, 1.35, 0.1], [1281.6, -167.4, 2.9, 2.3, 5.3, 2.5, 1], [1282.2, -162.6, 2.7, 2.1, 5.5, 1.7, 2.2], [1285.6, -168.6, 1.9, 1.5, 4.9, 1.4, 0.7], [1294.6, -172.8, 1.6, 1.2, 4.9, 0.95, 0.6], [1290, -161, 1.3, 1, 4.9, 0.85, 1.9]] as const) k.rock(x, w, a, b, h, { y, turn: t, worn: true, color: h > 1.6 ? 0xc99c70 : 0xd1a97f, base: 0.8 });
   // Seats on the slope, with the mapped stairs left free.
   for (const r of [15.5, 17.1, 18.7]) for (const [a0, a1] of [[43, 58.5], [66.5, 116.5], [124, 139]]) {
     const n = Math.round((a1 - a0) / 6);

@@ -13,7 +13,7 @@ No errors in `music/check.py`. **Nobody has listened.** What is said about sound
 | Some Nights, Michigan | lake, clear night | D dorian, 7, 71 to 76 | piano and its mirror image | 3:38 | 7.5, 8.1 | 7.2 |
 | Other People's Windows | houses, night and gold | G major, 4, 72 | piano, violin, guitar, music box | 3:02 | 7.3, 8.1 | 7.1 |
 
-These can go into the table in `music/README.md`; I left that file alone, as the others did.
+The seven are in the table in `music/README.md`, sorted in by mood so that rows of the other sets do not collide with them. The paragraph below that table, on what is missing and which keys are free, is out of date now that all three sets are in.
 
 ## The tracks
 
@@ -60,8 +60,9 @@ What is left are agreements of four or five notes in another rhythm. I would let
 ## Tests
 On the state with the common branch as of `3bc0780`, which already holds an earlier state of this set (`d936685`):
 - `npx tsc --noEmit` clean, `tests/data.test.mjs` 10 of 10, all 32 scores without an error, headless suite `music` 44 of 44, `tests/browser/music.cjs` 18 of 18 in Chromium.
-- All headless suites are running while this is written; the result follows here.
-- Four of the seven were rendered again from an empty cache with the merged studio and gave the same MP3 byte for byte.
+- All 96 headless suites: 83 pass, 13 do not (`airraces`, `benches`, `free`, `grounds`, `hall`, `halls`, `hawk`, `meet`, `meet-shows`, `meetfishing`, `river`, `tennis`, `tinker`). None of the checks that fail is about music, and outside `music/`, `public/music` and `src/core/songs` this tree is the same as the
+  common branch at that commit, so they come from there. I did not look further.
+- Where the Lake Was, Window Fan and Don't Walk were rendered again from an empty cache with the merged studio and gave the same MP3 byte for byte.
 
 ## Approximate, for LOG.md
 Thunder needs 4.7 seconds a mile, not five; five is what people count. Lights of the other shore are seen across the lake on rare nights, mostly Chicago from the Michigan side. Horn, slide guitar, whistle and voices are models without recordings.

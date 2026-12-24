@@ -37,7 +37,7 @@ function court(g: Game, B: Builder, nets: Shape, [cx, cz, a]: [number, number, n
 }
 
 /** Tall white chair with a ladder at the back. */
-function chair(B: Builder, x: number, y: number, z: number, a: number) {
+export function chair(B: Builder, x: number, y: number, z: number, a: number) {
   const S = B.draw, W = 0xf7f5ee, H = LADDER;
   turned(S, x, y, z, a, () => {
     for (const s of [1, -1]) { S.beam([0.75, -0.2, s * 0.72], [0.42, H + 0.02, s * 0.46], 0.09, W); S.beam([-0.85, -0.2, s * 0.72], [-0.42, H + 1.35, s * 0.44], 0.09, W); S.beam([0.68, 0.45, s * 0.66], [-0.74, 0.45, s * 0.66], 0.06, W); S.beam([0.45, H + 0.72, s * 0.47], [-0.5, H + 0.72, s * 0.47], 0.075, W); S.beam([0.42, H, s * 0.46], [0.42, H + 0.72, s * 0.47], 0.06, W); }

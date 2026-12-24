@@ -480,7 +480,7 @@ function walls(B: Builder) {
   for (let i = 0; i < 8; i++) {
     const a = ARCHES[i] * DEG, b = (ARCHES[(i + 1) % 8] + (i === 7 ? 360 : 0)) * DEG, e = asin(1.31 / W), n = 5, arc = Array.from({ length: n + 1 }, (_, k): [number, number] => { const t = a + e + ((b - a - 2 * e) * k) / n; return [cos(t) * W, sin(t) * W]; });
     B.block([...arc, p(b, 11.5, -1.31), p(a, 11.5, 1.31)], Y.floor - 0.3, 14.3);
-    if (i === 3 || i === 4) { const f = innerFace(W, (a + b) / 2), q = (s: number, o: number): [number, number] => { const v = f(s, 0, o); return [v[0], v[2]]; }; B.block([q(-1.25, -0.1), q(1.0, -0.1), q(1.0, 0.6), q(-1.25, 0.6)], Y.floor - 0.2, 11); }
+    if (i === 3 || i === 4) { const f = innerFace(W, (a + b) / 2), q = (s: number, o: number): [number, number] => { const v = f(s, 0, o); return [v[0], v[2]]; }; B.block([q(-1.25, -0.1), q(1.0, -0.1), q(1.0, 0.6), q(-1.25, 0.6)], Y.floor - 0.2, 12.4); } // the flags: higher than anybody can pull themselves up, or one would stand on top of them
   }
   for (const t of Object.values(NICHES)) { const f = innerFace(W, t * DEG), q = (s: number, o: number): [number, number] => { const v = f(s, 0, o); return [v[0], v[2]]; }; B.block([q(-1.27, -0.1), q(1.27, -0.1), q(1.27, 0.8), q(-1.27, 0.8)], Y.floor - 0.2, 13.2); for (const s of [-1.84, 1.84]) B.post(...q(s, 0.6), 0.32, Y.floor - 0.2, 10.4); B.post(...q(1.36, 0.95), 0.12, Y.floor - 0.2, 10.2); }
   ring(B, W, R.hall, 14.3, IN.ledge);

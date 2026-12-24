@@ -125,6 +125,8 @@ export class Animal {
   goal: P2 | null = null;
   /** Not out today, or gone in for the night. */
   away = false;
+  /** Has something else to do tonight, somewhere else. */
+  called = false;
   /** Greeting under way: seconds since it began, or -1. */
   hello = -1;
   private left = Math.random() * 6;
@@ -203,12 +205,12 @@ export class Animal {
   }
 
   /** Answer someone who says hello. A sleeper only lifts its head. */
-  greet(e: Env) {
+  greet(e: Env, mute = false) {
     if (this.hello >= 0) return;
     this.hello = 0;
     this.goal = null;
     if (!this.asleep) this.left = Math.max(this.left, 5);
-    VOICES[this.h.voice](Math.min(1, e.near(this.x, this.z, this.h.range) * 1.25 + 0.12) * (this.asleep ? 0.3 : 1));
+    if (!mute) VOICES[this.h.voice](Math.min(1, e.near(this.x, this.z, this.h.range) * 1.25 + 0.12) * (this.asleep ? 0.3 : 1));
   }
 
   /** Time that has gone by since it last moved, and whose turn it is. */

@@ -24,11 +24,15 @@ export function animals(g: Game) { new Fauna(g); }
 
 /** A square of the city that has been looked at: how lucky it was, how well it suits, and who lives there. */
 interface Plot { luck: number; fit: number; bands: Band[]; empty: boolean; x: number; z: number; rule: number; /** A well-known spot in it, and how far they may be off it. */ at: [number, number, number] | null; /** When to try again after nobody could come in unseen. */ next: number }
+/** Metres within which everything solid has to stand before animals are placed. Gulls come from farther away, but over the water. */
+const AWAIT = 200;
 /** Half a wingspan, for shadows of birds in the air. */
 const SPAN: Partial<Record<KindId, number>> = { pigeon: 0.33, gull: 0.56, goose: 0.78, mallard: 0.46, sparrow: 0.11, cardinal: 0.15, monarch: 0.07 };
 
 export class Fauna implements Draw {
   readonly bands: Band[] = [];
+  /** Animals that belong to a quest. Whoever puts them here moves them; they are drawn at every setting of life. */
+  readonly guests: { draw(d: Draw, land: Land): void }[] = [];
   readonly land: Land;
   readonly voices: Voices;
   /** Dogs on a leash, with the people on the sidewalks. */ readonly dogs: Dogs; private folk: Scene['folk'] = [];
@@ -77,13 +81,13 @@ export class Fauna implements Draw {
 
   update(dt: number) {
     const { g, scene: s } = this, P = g.player, t0 = performance.now(), life = g.settings.life;
-    this.root.visible = life > 0 || this.dogs.all.length > 0;
+    this.root.visible = life > 0 || this.dogs.all.length + this.guests.length > 0;
     // The carts in the alleys belong to the city, not to the animals.
     if (g.settled) this.land.survey(P.x, P.z, this.fresh || this.arriving ? 1e5 : 700);
-    if (g.settled && g.sites.ready(P.x, P.z)) this.land.carts.update(P.x, P.z, this.few ? 90 : 150, this.fresh || this.arriving ? 4 : 0.4);
+    if (g.settled && g.sites.ready(P.x, P.z, AWAIT)) this.land.carts.update(P.x, P.z, this.few ? 90 : 150, this.fresh || this.arriving ? 4 : 0.4);
     if (!life) { // nobody is about but a dog that belongs to somebody
       if (this.level) this.clear(); this.level = 0;
-      if (this.dogs.all.length) { this.see(dt); this.dogs.update(s, none, 0, () => null); this.tick++; this.draw(); }
+      if (this.dogs.all.length + this.guests.length) { this.see(dt); this.dogs.update(s, none, 0, () => null); this.tick++; this.draw(); }
       this.ms = performance.now() - t0; return;
     }
     if (!g.settled) { this.fresh = true; return; }
@@ -157,7 +161,7 @@ export class Fauna implements Draw {
       const [n, i, j] = todo.shift()!, r = RULES[n], c = r.cell, k = `${n}:${i}:${j}`, x = i * c, z = j * c;
       let p = plots.get(k);
       if (!p) {
-        if (!g.world.isReady(x + c / 2, z + c / 2, c * 0.75) || !g.sites.ready(P.x, P.z)) continue;
+        if (!g.world.isReady(x + c / 2, z + c / 2, c * 0.75) || !g.sites.ready(P.x, P.z, AWAIT)) continue;
         const d = dice(Math.imul(i * 7919 + j, 2654435761) ^ Math.imul(n + 1, 40503) ^ Math.imul(epoch, 97)), luck = d(), at = HAUNTS.find(([q, a, b]) => q === r.kind && a >= x && a < x + c && b >= z && b < z + c);
         plots.set(k, (p = { luck: at ? 0 : luck, fit: at ? 1 : r.fit(land, x, z, c, d), bands: [], empty: false, x: x + c / 2, z: z + c / 2, rule: n, at: at ? [at[1], at[2], at[3] ?? 11] : null, next: 0 }));
       }
@@ -234,7 +238,7 @@ export class Fauna implements Draw {
     this.view.look(this.g.stage.camera); this.zoom = this.view.zoom;
     fowl.begin(); beasts.begin(); shades.begin(); this.posed = 0;
     for (const b of this.bands) { this.swell = Math.min(1, b.age / 1.5); b.draw(this, this.land); }
-    this.swell = 1; this.dogs.draw(this, this.g.stage.camera.position);
+    this.swell = 1; for (const q of this.guests) q.draw(this, this.land); this.dogs.draw(this, this.g.stage.camera.position);
     fowl.end(); beasts.end(); shades.end();
   }
   /** Newcomers do not pop up at full size. */

@@ -1,4 +1,4 @@
-import { Vector3 } from 'three';
+import { type Object3D, Vector3 } from 'three';
 import './ui/style.css';
 import { audio } from './core/audio';
 import { Input, typing } from './core/input';
@@ -49,8 +49,10 @@ async function boot() {
     stage.scene.add(world.root);
     stage.before.push((cam, reach) => world.view(cam, stage.air.yearday, reach, stage.renderer.domElement.height));
     const game = new Game(world, atlas, live, stage, input, hud, settings, store), player = game.player;
-    // Only where the browser can say when it is done. Asking the others would mean waiting for them.
-    if (stage.renderer.getContext().getExtension('KHR_parallel_shader_compile')) game.sites.warm = (o) => stage.renderer.compileAsync(o, stage.camera, stage.scene);
+    // Hand-built places wait for their programs only where the browser can say when it is done. Asking the others (Firefox) would mean waiting for them.
+    // The walls of the houses are begun early everywhere, while the map is still on its way.
+    const tells = stage.renderer.getContext().getExtension('KHR_parallel_shader_compile'), warm = (o: Object3D) => stage.renderer.compileAsync(o, stage.camera, stage.scene);
+    if (tells) game.sites.warm = world.warm = warm; else world.warm = async (o) => stage.renderer.compile(o, stage.camera, stage.scene);
     world.onLoad = (share) => hud.loading(share);
     addEventListener('offline', () => hud.loading(null));
     await world.init();

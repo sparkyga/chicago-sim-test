@@ -108,7 +108,7 @@ Wrong or approximate, everywhere:
 
 - Nothing was tried on a real phone, a real graphics card or with a real controller. Phones were emulated.
 - Nobody has listened to the sounds. They are made in code. Only their level, length and rhythm were measured.
-- No photographs were used. Outlines and heights are measured. Colours, ornament, signs and most interiors come from
+- In this stage no photographs were used. Outlines and heights are measured. Colours, ornament, signs and most interiors come from
   general knowledge or are invented.
 - Facts on signs and in people's lines come from general knowledge. Most were not looked up.
 - The games were tuned with simulated players, not with people.
@@ -142,7 +142,7 @@ Music Box, Elks memorial, beach house, Wieners Circle:
 
 - The lobby and the hall of the Music Box are invented from descriptions. The second, small screen is missing.
 - The paintings, statues and reliefs in the memorial are my own designs, not copies. Both wings are closed.
-- The beach season is June to September by date. Volleyball courts stand only near the beach house.
+- The beach season is June to September by date.
 - The Wieners Circle's kitchen, menu and yard are guesses. It never closes.
 
 Other landmarks:
@@ -185,7 +185,91 @@ Tested: 7 data checks, 21 suites in which a simulated player walks, rides, jumps
 it as users would and wrote down more than 120 faults. Those are repaired or listed above. An hour of simulated travel did
 not make the page use more memory.
 
-## Version 2: the city goes on past the edge
+## Version 2
+
+Built: a new figure with a skeleton and recorded movement, animals with joints, houses dressed one by one, trees by kind,
+yards, landmarks after photos, streets with real widths, the city around the map, a composed soundtrack, coordinates and routes,
+races on the water and in the air, more courts and games, and many more quests and secrets.
+
+True for all of it:
+
+- Nothing was tried on a real phone, a real graphics card or with a real controller. All of that was emulated.
+- Nobody has listened to music or sounds. They were judged by scores, level, length and spectrum.
+- No person has played the new games. Medals and difficulty come from simulated players with a reaction time, an aim and a memory.
+  First rounds of real people will be worse than the simulated ones.
+- Free photos were the source for the landmarks. Sides that no photo shows are guessed and follow the rules of the front.
+
+People and animals:
+
+- Walking, jogging, idling and most gestures come from recordings. The sprint is made from the fastest run. In six recordings the hands were put in place afterwards.
+- At 15 pictures a second a foot can slip up to 3.7 cm for one picture in a sprint. On stairs toes dip up to 5 cm into a step.
+- Whoever climbs from the water into the seaplane rises 3.3 m in under a second. That is quicker than a person.
+- Beyond about 15 m people on trains fall back to simple movements, so a book or a phone vanishes. When one looks away and back, they begin anew.
+- People in cars are drawn within 30 to 46 m. They do not get in or out.
+- A hand on a pole of a train is up to 20 cm off for a moment. Two who come in at once can brush through each other.
+- No animal sleeps on its side. A small dog's leading paw hangs in the air for three pictures when it steps off a curb.
+
+Houses, yards and trees:
+
+- Material and colour of a house are inferred from its year and place; the city records neither. Windows, doors, bays, porches
+  and roofs stand by rule. Murals, old advertisements, shop names and flags are invented. Numbers without an entry come from the address grid.
+- Schools and clinics share one kind of entrance. Long halls by the river and concrete towers are plain from close by.
+- 18 of 20,667 stoops have steps higher than 36 cm, because the sidewalk begins right before the house.
+- Yards are made up by rule. They fit the lot, not the real garden of an address.
+- A house on the border of a block is unknown to the next block, so a shrub or a fence can end in its wall there.
+- Snow lies equally deep everywhere and does not drift against walls. The ice at the edge of the lake is only drawn: who walks onto it swims.
+- Back porches are only drawn. Ladders in courts stand where they work, not where a house would have them.
+
+Edge of the map:
+
+- 85 streets end at road works, ten stay open for traffic. Flaggers do not hold traffic, and tape stops nobody. The signs joke; they state no facts.
+- Six of the ten open streets have traffic in one direction only, because the street data has no more.
+
+Landmarks:
+
+- The steel of the L is brown everywhere. In reality it changes from cream to ochre by station.
+- The entrances at Paulina, Irving Park, Sheridan and both Addisons follow no photo. The halls inside the stations are simplified. The Purple Line does not run.
+- Mercury Theater, North Pond's back, the clubs' inner rooms, Pequod's and the back of The Robey are guessed. The hot dog on a roof on Clark Street is invented.
+- Zoo: lamps, crags, bowls and planting are placed by eye. Farm: beds, beehives, scarecrow and wagon are invented.
+- The 606: the murals, the sculpture on the plaza and the rise of the arch at Milwaukee are our own. The look-out in Walsh Park is missing.
+- Most sentences on boards were compared with one source. A few come from memory.
+- 4 of 234 places on the banks of the river have no way out of the water within 35 m.
+
+Finding the way:
+
+- Half of the house numbers are off by less than 6 m. Routes know no one-way streets and no traffic. From an enclosed spot such as a roof the first metres can be wrong.
+
+Music:
+
+- All instruments are computed. A horn alone sounds a little like an organ, the choir on "oo" is nearly a pad, and a long ride cymbal lies over a song like haze.
+- Houses and busy streets by day have one song that was written for them. After it come songs that were meant for other places.
+- Only Chromium was tried. Whether music goes on beside other apps on an iPhone is unknown. On the loudspeaker of a phone the songs lose bass.
+- Thunder needs 4.7 seconds a mile, not the five that the song counts.
+
+Races, seaplane, boats:
+
+- Gates, courses, rings and pylons are invented. In winter the boat courses run on open water.
+- The trusses of the bridges are only for the eye: one flies through their lower beams. Decks and piers are solid. The plane bounces off, and nothing breaks.
+- The bridge at Cortland Street opens in the game. In reality it has been closed since September 2025. Its counterweights and motors are missing.
+
+Games:
+
+- Baseball: runners and fielders do not avoid each other. Only Hamlin Park and Wrigley Field have lights at night. The left field bleachers have no ballhawks.
+- Basketball: two balls pass through each other, and so do a ball and a person. The regulars and a low rim are invented.
+- Tennis and pickleball: only drop shots have spin. The two rooftop courts and the hall are guesses inside their mapped outlines.
+- Volleyball: net faults and double touches do not exist. The ball flies through spectators.
+- Mini golf: the ninth hole is easier for very good players than planned. Nobody else plays.
+- Skipping stones: the wind does nothing to a stone, and the stone does not meet the single waves one sees.
+- Fishing: only one slip of Diversey Harbor and North Pond freeze, on fixed dates.
+- Pinball: tuned with 450 whole games of made-up players.
+
+Quests and secrets:
+
+- Characters, letters, shops and machines are invented, and so are the insides of their houses. Outlines and heights are from the map.
+- A flashlight 54 miles away would be below the horizon. The postcard from Lake Erie comes against the stream.
+- The clock of the device decides how long a bottle has been on its way.
+
+### The city past the edge
 
 Built: past the line the real city goes on to the horizon. First 370 m in full detail, like the map itself. Then 36,900
 single houses with their real outlines, heights and roofs up to about 2.5 km from the map, 106,000 rows of houses and

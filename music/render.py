@@ -40,7 +40,7 @@ def one(name, o):
         check.picture(t, f.with_suffix(".png"), ns, M, x, got, facts)
         return True
     made = check.OUT / f"{name}.mp3"
-    master.mp3(x, made, t.title)
+    master.mp3(x, made, t.title, getattr(t, "quality", 5))  # a score may ask for a smaller file: t.quality = 6 saves about an eighth
     y = master.load(made)  # what the browser will get, not what went in
     _, r, ns, M, got = check.whole(t, y, facts, show=not o.quiet)
     if o.quiet:

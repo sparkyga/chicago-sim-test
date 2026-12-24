@@ -168,7 +168,7 @@ function yard(k: Kit) {
   // Bays of concrete blocks with sand, slag and stone; four basins where the drums are washed out.
   for (const [i, col] of [0xc8ad7d, 0x9a9a95, 0xb8b0a0, 0x7f8486].entries()) { const x = -1285 + i * 11.6, z = 206 + i * 17.2; heap(k, x, z, 6.4, 5.2, 3.6, col, 0.98, i * 3 + 2); const q = k.at(x, z, 0.98), E = q.draw; for (const [u, v, l, w] of [[-7.4, 0, 0.8, 13], [0, -6.3, 14, 0.8]]) for (let y = 0; y < 3; y++) for (let j = 0; j < Math.max(l, w) / 1.6; j++) { const s = -Math.max(l, w) / 2 + 0.8 + j * 1.6; E.box(u + (l > w ? s : 0), 0.4 + y * 0.8, v + (l > w ? 0 : s), l > w ? 1.56 : 0.8, 0.78, l > w ? 0.8 : 1.56, (j + y) % 3 ? 0xb3ab9a : 0xa39b8a, CUT); } q.block([[-7.8, -6.7], [-7, -6.7], [-7, 6.5], [-7.8, 6.5]], 0, 2.4); q.block([[-7, -6.7], [7, -6.7], [7, -5.9], [-7, -5.9]], 0, 2.4); }
   for (const [x, z, l, w, a] of [[-1334.6, 190.2, 17, 3.7, -0.5], [-1332.5, 193.8, 17, 3.7, -0.5], [-1332.8, 198, 8.2, 3.2, -0.49], [-1331.3, 201, 8.2, 3.2, -0.49]]) { const q = k.at(x, z, -a), E = q.draw; for (const s of [1, -1]) { q.box(0, 0.5, s * w / 2, l, 1.2, 0.3, 0xb3ab9a, CUT); q.box(s * l / 2, 0.5, 0, 0.3, 1.2, w, 0xb3ab9a, CUT); } E.quad([-l / 2, 0.72, w / 2], [l / 2, 0.72, w / 2], [l / 2, 0.72, -w / 2], [-l / 2, 0.72, -w / 2], 0x8d9488, M.POOL); }
-  for (const [x, z, a] of [[-1327, 246, 1.1], [-1331.6, 243.4, 1.1], [-1336.2, 240.8, 1.1], [-1290, 246, -0.7]]) mixer(k, x, z, a);
+  for (const [x, z, a] of [[-1323.6, 247.6, 1.1], [-1327.6, 242.6, 1.1], [-1331.4, 237.5, 1.1], [-1290, 246, -0.7]]) mixer(k, x, z, a);
   for (const [s, l, c, load] of [[62, 34, 0x3f4a55, 0xb8b0a0], [104, 30, 0x6d3f33, 0xc8ad7d]]) { const [x, z, a] = berth(k.g, 12, s, 4.4); barge(k, x, z, a, l, c, load); } outfall(k, -1219.3, 283.5, 0.15, '37');
 }
 

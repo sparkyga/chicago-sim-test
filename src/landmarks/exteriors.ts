@@ -1,5 +1,11 @@
 import type { Game } from '../game/game';
+import { bates } from './conservatory/fountain';
 import { acts } from './exteriors/acts';
+import { brauer } from './exteriors/brauer';
+import { altaLamps, altaVista, clearRow } from './exteriors/altavista';
+import * as R from './exteriors/clarkstreet';
+import { clockTower, hamlinHouse } from './exteriors/fieldhouses';
+import { centerOnHalsted, townHall } from './exteriors/halsted';
 import { angels, angelsFar, angelsFront, angelsTop } from './exteriors/angels';
 import * as H from './exteriors/churches';
 import * as E from './exteriors/depaul';
@@ -14,18 +20,21 @@ import { afloat, BELMONT, boats, DIVERSEY, docks } from './exteriors/harbors';
 import { dewes } from './exteriors/dewes';
 import { garden } from './exteriors/garden';
 import { honeycomb } from './exteriors/honeycomb';
+import { vacate } from './exteriors/house';
+import { hook } from './exteriors/hook';
+import { lakefront } from './exteriors/lakefront';
 import { Standins } from './exteriors/standins';
 import * as K from './exteriors/germania';
-import * as C from './exteriors/goldcoast';
+import * as GC from './exteriors/goldcoast';
 import * as Y from './exteriors/latin';
 import * as D from './exteriors/houses';
 import { FRONTS } from './exteriors/fronts';
-import { clear, clearWall, group } from './exteriors/kit';
-import * as L from './exteriors/lakeview';
+import { clear, clearWall, group, quarter } from './exteriors/kit';
 import { birds, club, dogBeach, station } from './exteriors/lakeside';
 import { arcades, lathrop, play } from './exteriors/lathrop';
 import * as A from './exteriors/lincolnpark';
-import * as N from './exteriors/monuments';
+import * as I from './exteriors/lincolnmonuments';
+import { grant, PASSAGE, THORNS } from './exteriors/grant';
 import { kostka, kostkaFar, kostkaFront, kostkaTop } from './exteriors/kostka';
 import { orthodox, orthodoxFar, orthodoxTop } from './exteriors/orthodox';
 import { chopin } from './exteriors/chopin';
@@ -33,8 +42,17 @@ import { flatIron } from './exteriors/flatiron';
 import { robey, robeyFar } from './exteriors/robey';
 import { trinity, trinityFar, trinityFront, trinityTop } from './exteriors/trinity';
 import * as O from './exteriors/northside';
+import { oakStreet } from './exteriors/oakbeach';
+import { moody } from './exteriors/moody';
+import { southPond } from './exteriors/southpond';
+import { farmGate, southGate, westGate } from './exteriors/zoogates';
+import { zooGrounds } from './exteriors/zoogrounds';
+import { laflin } from './exteriors/laflin';
+import { visitorCourt } from './exteriors/visitor';
 import * as F from './exteriors/facades';
-import * as T from './exteriors/oldtown';
+import { COUNCIL, lilyPool, PAVILION } from './exteriors/lilypool';
+import { history, MUSEUM } from './exteriors/parkhouses';
+import { clearPasserelle, PASSERELLE, passerelle } from './exteriors/passerelle';
 import * as P from './exteriors/parks';
 import { secondCity } from './exteriors/secondcity';
 import * as G from './exteriors/stages';
@@ -52,10 +70,20 @@ import { endWalls, UNDER } from './exteriors/trail';
 import { banks } from './exteriors/banks';
 import { hideout, saltShed } from './exteriors/elston';
 import { crossings, riverMarks } from './exteriors/river';
+import { mends } from './exteriors/mends';
 import { works } from './exteriors/works';
 import * as U from './exteriors/subway';
 import * as V from './exteriors/wells';
 import * as W from './exteriors/west';
+import { homestead } from './zoo/homestead';
+import { zooHouses } from './exteriors/zoohouses';
+import { C } from '../world/classes';
+import { repave } from './ground';
+import { corner, sheffield, waveland } from './exteriors/rooftops';
+import { school } from './exteriors/nettelhorst';
+import { southport } from './exteriors/southport';
+import { clarkAddison, clarkNorth } from './exteriors/taverns';
+import { lowerFar, offices, plazaSigns, sportsbook, zachary } from './exteriors/wrigleyville';
 
 /** Signs, statues and small structures that make the places on the map recognisable from the street.
  *  Each group is one site of 150 to 250 m with two draw calls, plus one or two where something moves. */
@@ -73,9 +101,12 @@ export function exteriors(g: Game) {
   // These the map only knows as boxes, so they are drawn here instead.
   for (const [x, z, r] of [[1586, 273, 6], [2074.5, 964.5, 4], [1541.2, 785.4, 4]]) clear(g, x, z, r, { trees: false, furniture: false, buildings: true });
   for (const [x, z, r] of [[1588, 272, 16], [2074.5, 964.5, 15], [1541.2, 785.4, 7]]) clear(g, x, z, r);
-  group(g, 'grant', 1588, 272, 'chunk', N.grant);
-  group(g, 'chess', 2074, 964, 'chunk', N.chess);
-  group(g, 'couch', 1541, 785, 'chunk', N.couch);
+  // Under the terrace the footpath from the pond runs through to the drive.
+  for (const [x, z, h, r] of THORNS) g.world.plant(x, z, h, r);
+  g.world.regrade(PASSAGE.path, -99); for (const q of PASSAGE.stairs) g.world.regrade(q, -99); for (const q of PASSAGE.flanks) repave(g, q, { [C.STEPS]: C.GRASS }); repave(g, PASSAGE.ring, { [C.GRASS]: C.PATH, [C.LAWN]: C.PATH, [C.MEADOW]: C.PATH });
+  group(g, 'grant', 1588, 272, 'chunk', grant);
+  group(g, 'chess', 2074, 964, 'chunk', I.chess);
+  group(g, 'couch', 1541, 785, 'chunk', I.couch);
   group(g, 'kwanusila', 627, -3219, 220, S.totem);
   g.world.clearing([[1261, -2124], [1279, -2124], [1291, -2084], [1261, -2084]], { cars: false }); clear(g, 1248, -2101, 5);
   group(g, 'haring', 1296, -2110, 240, garden);
@@ -84,8 +115,8 @@ export function exteriors(g: Game) {
   g.world.clearing([[939, -1412], [954, -1393], [934, -1367], [914, -1384]], { furniture: false, cars: false }); clear(g, 1542.4, -1465.3, 8, { furniture: false }); g.world.clearing([[1536, -1470], [1550, -1461], [1569, -1488], [1555, -1498]], { furniture: false, cars: false }); // the views everyone comes for
   group(g, 'goethe', 944, -1400, 220, Z.goethe);
   group(g, 'hamilton', 959, -1301, 220, Z.hamilton);
-  group(g, 'storks', 1226, -307, 180, S.storks);
-  group(g, 'lincoln', 1665, 840, 200, S.lincoln, S.fountainGirl);
+  group(g, 'storks', 1226, -307, 180, bates);
+  group(g, 'lincoln', 1665, 840, 200, I.lincoln, S.fountainGirl);
   for (const [x, z, r] of [[489.6, -193.1, 4], [466.4, -160.3, 4], [505.7, -21.9, 4], [306.2, -189.3, 4], [-2251.4, 1330.8, 3.5], [-2217.6, 1366.2, 8], [-1425.2, 1824.5, 5], [-2043.6, 2252.7, 2.5], [-2229, -2590.4, 2]]) clear(g, x, z, r);
   group(g, 'oz', 440, -140, 230, P.tinMan, P.scarecrow, P.cowardlyLion, P.dorothy);
   group(g, 'wickerpark', -2235, 1348, 180, P.wicker, WF.gurgoyle, WS.wickerHouse);
@@ -99,10 +130,25 @@ export function exteriors(g: Game) {
 
   // Lake View: theatres and taverns.
   for (const w of [[-724.2, -3308, -735.8, -3326.6], [-507.3, -2946.7, -519.2, -2965.9], [-1157.6, -3366, -1157.3, -3354], [-330.1, -2181.2, -329.2, -2154.6], [73.4, -2110.3, 73.9, -2087.4], [111.2, -2111.2, 73.4, -2110.3], [-1095.6, -2186.6, -1132.2, -2185.9], [-1134.6, -2187.6, -1133, -2178.4], [-1153.4, -1701, -1154, -1737], [-340, -3215, -351.9, -3214.9], [-351.9, -3214.9, -351.8, -3206.4]]) clearWall(g, w[0], w[1], w[2], w[3]);
-  group(g, 'metro', -730, -3317, 190, L.metro);
-  group(g, 'murphys', -340, -3211, 190, L.murphys);
-  group(g, 'sluggers', -513, -2956, 180, L.sluggers);
-  group(g, 'southport', -1157, -3360, 180, L.mercury);
+  g.world.cut(-742, -3311, 24.4); g.world.cut(-525, -2945, 17); // to the cornices the fronts below stop at
+  clear(g, -333, -3208, 10, { trees: false, furniture: false, buildings: true });
+  // Around the ballpark. The survey is from 2017, when these were building sites, so its heights are those of cranes.
+  for (const [x, z] of [[-601, -3082], [-590, -3200], [-385, -3050]]) g.world.cut(x, z);
+  lowerFar(g.world, [[-652, -3114], [-606, -3036], [-564, -3030], [-564, -3044], [-619, -3133]], 36); lowerFar(g.world, [[-438.5, -3041], [-438.5, -3036.5], [-376.5, -3036.5], [-376.5, -3064]], 17.4);
+  // Bars: the corner across from the marquee and the row north of the hotel, without the trees that hide them.
+  for (const [x, z] of [[-551, -2993], [-572, -2990], [-508, -3005], [-480, -3005], [-440, -2990], [-338, -3047], [-661, -3165], [-665, -3176], [-668, -3184], [-674, -3188], [-672, -3199], [-704, -3335]]) g.world.cut(x, z);
+  for (const r of [[[-572, -3015], [-540, -3014], [-530, -2997], [-536, -2990], [-546, -3008], [-572, -3007.5]], [[-655, -3212], [-645, -3190], [-652, -3184], [-663, -3205], [-684, -3207], [-684, -3213]], [[-524, -3016], [-512, -2994], [-520, -2994], [-527, -3010]], [[-357, -3058], [-347, -3058], [-347, -3036], [-330, -3036], [-330, -3030], [-357, -3030]], [[-723, -3343], [-713, -3324], [-705, -3329], [-712, -3347]], [[-731, -3337], [-737, -3333], [-748, -3351], [-742, -3355]]] as [number, number][][]) g.world.clearing(r, { furniture: false, cars: false });
+  // The houses with stands on their roofs, the firehouse and the caretaker's house. Trees stay out of the empty lot and from under the stands.
+  for (const [x, z] of [[-549, -3197], [-541, -3250], [-531, -3253], [-524, -3253], [-516.5, -3254], [-505, -3248], [-493.5, -3255], [-485.5, -3243], [-478.5, -3243], [-395, -3243], [-339, -3066], [-332, -3085], [-332, -3095], [-335, -3109], [-330, -3150], [-330, -3160], [-333, -3172], [-333, -3186]]) g.world.cut(x, z);
+  g.world.clearing([[-347.5, -3117.4], [-347.5, -3145.4], [-313, -3145.8], [-313, -3117.2]], { trees: true, furniture: true, cars: true });
+  for (const r of [[-548, -3238, -537, -3226], [-522, -3236, -487, -3224], [-357, -3180, -347, -3143], [-357, -3098, -347, -3062]]) g.world.clearing([[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]], { furniture: false, cars: false });
+  quarter(g, 'clark', -610, -3165, [['zachary', -600, -3080, 'chunk', zachary], ['offices', -620, -3195, 'chunk', offices, clarkNorth], ['gallagherway', -580, -3125, 200, plazaSigns], ['metro', -730, -3317, 210, R.metro]]);
+  quarter(g, 'waveland', -420, -3215, [['waveland', -510, -3245, 'chunk', waveland], ['murphys', -360, -3225, 'chunk', R.murphys, corner], ['sheffield', -336, -3125, 'chunk', sheffield]]);
+  quarter(g, 'addison', -470, -3010, [['clarkaddison', -480, -3010, 'chunk', clarkAddison, sportsbook], ['sluggers', -513, -2956, 150, R.sluggers]]);
+  // Southport Avenue on both sides of the Music Box, which has a file of its own.
+  for (const [x, z] of [[-1145, -3325], [-1140, -3338], [-1140, -3360], [-1148, -3380], [-1148, -3387], [-1148, -3395], [-1145, -3242], [-1140, -3253]]) g.world.cut(x, z);
+  g.world.clearing([[-1167, -3399], [-1157, -3399], [-1155.5, -3322], [-1166, -3322]], { furniture: false, cars: false }); g.world.clearing([[-1165, -3260], [-1155, -3260], [-1155, -3239], [-1165, -3239]], { furniture: false, cars: false });
+  group(g, 'southport', -1150, -3340, 'chunk', southport);
   group(g, 'vic', -330, -2168, 180, F.vic);
   for (const [x, z] of [[92, -2099], [80, -2106], [106, -2093]]) g.world.cut(x, z);
   group(g, 'briar', 92, -2099, 'chunk', F.briar);
@@ -113,17 +159,24 @@ export function exteriors(g: Game) {
   for (const [x, z] of [[-1165, -1719], [-1165, -1705], [-1165, -1734], [-1200, -1719], [-1188, -1719], [-1210, -1728], [-1210, -1718], [-1154.6, -1719], [-1189, -1733.4], [-1214, -1706]]) g.world.cut(x, z);
   g.world.clearing([[-1157, -1741], [-1157, -1697], [-1147, -1697], [-1147, -1741]], { cars: false });
   group(g, 'athenaeum', -1170, -1719, 'chunk', F.athenaeum);
-  for (const [x, z] of O.PYLONS) clear(g, x, z, 2.2, { cars: true });
-  clearWall(g, 25.8, -3212, 25.6, -3222.4); clearWall(g, 27, -3047.8, 26.8, -3063.4, 5); clear(g, 446.5, -2365, 3); clear(g, 845, -3221, 6); clear(g, 789.4, -2803.5, 4); clear(g, -966, -3757, 8);
-  group(g, 'halsted1', 38, -3270, 210, O.pylons(-3420, -3150), O.centerOnHalsted);
-  group(g, 'halsted2', 42, -3000, 210, O.pylons(-3150, -2850), O.townHall);
+  for (const [x, z] of O.PYLONS) { clear(g, x, z, 2.2, { cars: true }); clear(g, x, z, 5.4, { furniture: false }); } // no crown in front of the rainbow
+  clearWall(g, 25.8, -3212, 25.6, -3222.4); clearWall(g, 27, -3047.8, 26.8, -3063.4, 5); clear(g, 446.5, -2365, 3); clear(g, 845, -3221, 6); clear(g, 789.4, -2803.5, 4); clear(g, -960, -3746, 9);
+  group(g, 'halsted1', 38, -3270, 210, O.pylons(-3420, -3150));
+  clear(g, 3.4, -3160, 9, { trees: false, furniture: false, buildings: true }); clear(g, 4.5, -3053, 6, { trees: false, furniture: false, buildings: true });
+  clearWall(g, 27.1, -3150.4, 26.6, -3176, 7); clearWall(g, 26, -3207, 25.7, -3222, 8); clearWall(g, 27, -3049, 26.8, -3062, 7);
+  group(g, 'center', 5, -3174, 'chunk', centerOnHalsted);
+  group(g, 'townhall', 12, -3055, 'chunk', townHall);
+  group(g, 'halsted2', 42, -3000, 210, O.pylons(-3150, -2850));
   group(g, 'halsted3', 52, -2620, 220, O.pylons(-2850, -2450));
   group(g, 'halsted4', 60, -2250, 220, O.pylons(-2450, -2050));
-  group(g, 'nettelhorst', 440, -2362, 150, O.fabric);
-  group(g, 'altavista', -540, -3540, 190, O.altaVista);
-  group(g, 'wunders1', -716, -3700, 190, O.wunders(0, 10));
-  group(g, 'wunders2', -664, -3700, 190, O.wunders(10, 26));
-  group(g, 'wundersgate', -966, -3757, 160, O.wundersGate);
+  for (const [x, z] of [[436, -2397], [385, -2400]]) g.world.cut(x, z);
+  g.world.clearing([[416, -2380], [458, -2380], [458, -2351], [416, -2351]], { furniture: true, cars: false }); g.world.clearing([[449.5, -2412], [459, -2412], [459, -2378], [449.5, -2378]], { furniture: false, cars: false });
+  group(g, 'nettelhorst', 432, -2385, 'chunk', school);
+  clearRow(g);
+  for (let i = 0; i < 4; i++) group(g, `altavista${i + 1}`, -540, -3483 - i * 37, 'chunk', altaVista(i * 5, i * 5 + 5));
+  group(g, 'altavista', -540, -3540, 190, altaLamps);
+  for (let i = 0; i < 5; i++) group(g, `wunders${i + 1}`, -950 + i * 82, i > 2 ? -3710 : -3762, 150, O.wunders(-991 + i * 82, -909 + i * 82));
+  group(g, 'wundersgate', -960, -3746, 170, O.wundersGate);
   g.world.clearing([[861, -3218], [858, -3211], [846, -3216], [849, -3226]]); group(g, 'birds', 845, -3222, 160, birds); // free sight from the path to the platform
   clear(g, 796, -2811.5, 5, { furniture: false }); clear(g, 789.6, -2807.6, 3.5, { furniture: false }); group(g, 'dogbeach', 793, -2805, 170, dogBeach);
   g.world.cut(1226, -2292); g.world.cut(1227, -2258); group(g, 'yachtclub', 1226.9, -2275, 'chunk', station);
@@ -164,7 +217,7 @@ export function exteriors(g: Game) {
   group(g, 'depaul', -83, -500, 150, E.depaul);
   clear(g, -108.6, -501.2, 6, { trees: false, furniture: false, buildings: true }); g.world.clearing([[-119, -530.5], [-98.5, -530.5], [-98.5, -470.5], [-119, -470.5]], { furniture: false, cars: false });
   group(g, 'commons', -108, -500, 'chunk', E.commons);
-  for (const w of [[-383.7, -368.3, -382.2, -321.5], [-382.2, -321.5, -308.1, -323.6], [-308.1, -323.6, -308.1, -326.4], [-308.1, -326.4, -303.8, -326.4], [-303.8, -326.4, -305.3, -366.9], [-305.3, -366.9, -308.8, -374], [-308.8, -374, -314.5, -376.1], [-314.5, -376.1, -315.9, -383.2], [-315.9, -383.2, -373.7, -381.7]]) clearWall(g, w[0], w[1], w[2], w[3], 3, { bare: true });
+  for (const w of [[-383.7, -368.3, -382.2, -321.5], [-382.2, -321.5, -308.1, -323.6], [-308.1, -323.6, -308.1, -326.4], [-308.1, -326.4, -303.8, -326.4], [-303.8, -326.4, -305.3, -366.9], [-305.3, -366.9, -308.8, -374], [-308.8, -374, -314.5, -376.1], [-314.5, -376.1, -315.9, -383.2], [-315.9, -383.2, -373.7, -381.7]]) clearWall(g, w[0], w[1], w[2], w[3], 3, { bare: true, furniture: false }); // one of the benches at the statue stands close to the wall
   g.world.cut(-340, -350, 20.3); clear(g, -306, -379, 9);
   group(g, 'studentcenter', -318, -362, 210, E.studentCenter);
   // The Red Line runs under ground here; what shows is a station house and four stairs.
@@ -194,9 +247,27 @@ export function exteriors(g: Game) {
   group(g, 'prairie', 1232, -700, 170, prairie);
   g.world.cut(1605, -788); g.world.cut(1584, -773); g.world.clearing([[1610, -748], [1632, -732], [1652, -750], [1645, -770], [1600, -832], [1590, -826]], { furniture: false }); // the laser took edges of the roof for trees
   group(g, 'theateronthelake', 1605, -788, 'chunk', onTheLake);
-  group(g, 'brauer', 1332, 97, 'chunk', A.brauer);
+  // The paths of the park lead through under both arms of the house; shrubs instead of two small trees on its terrace.
+  repave(g, [[1326.2, 111.6], [1328.8, 112.2], [1336.8, 114.4], [1338.2, 119.3], [1330.9, 123.6], [1328.6, 125], [1325.4, 122.6], [1325.2, 116]], { [C.GRASS]: C.PLAZA }); repave(g, [[1333.6, 81.6], [1336, 82.9], [1344.2, 84.8], [1347.2, 80.2], [1343.3, 74.2], [1341.3, 71.5], [1338.2, 73.6], [1334.6, 78.6]], { [C.GRASS]: C.PLAZA });
+  clear(g, 1347.5, 117.5, 2, { furniture: false }); clear(g, 1355.5, 88.5, 2, { furniture: false });
+  group(g, 'brauer', 1332, 97, 'chunk', brauer);
   group(g, 'lilygate', 1386, -471, 150, A.lilyGate);
-  group(g, 'clocktower', 730, -3547, 'chunk', A.clockTower);
+  clear(g, 736, -3541, 9, { trees: false, furniture: false, buildings: true });
+  group(g, 'clocktower', 730, -3547, 'chunk', clockTower);
+  clear(g, -2487, -1918, 14, { trees: false, furniture: false, buildings: true });
+  group(g, 'hamlinhouse', -2487, -1918, 'chunk', hamlinHouse);
+
+  zooHouses(g); homestead(g);
+  clearPasserelle(g);
+  group(g, 'passerelle', PASSERELLE.x, PASSERELLE.z, 'chunk', passerelle);
+  lakefront(g); hook(g);
+  // One surface of paving between the Chess Pavilion and the new edge at the water, where the map has slivers of lawn and gravel. Lawn around the Couch Tomb, up to its fence and inside.
+  repave(g, [[2078.4, 948], [2081.8, 948], [2083.2, 975], [2083.2, 996], [2078.4, 996]], { [C.PATH]: C.PAVED });
+  repave(g, [[2081.2, 964.2], [2085.5, 963.2], [2092.8, 956.2], [2096.2, 958.4], [2090.6, 965], [2088.5, 978.5], [2081.2, 978.5]], { [C.GRASS]: C.PAVED, [C.PATH]: C.PAVED, [C.ROCK]: C.PAVED });
+  repave(g, [[2088, 958.4], [2094, 951], [2103, 940], [2107, 948], [2104, 958.4]], { [C.PLAZA]: C.PAVED }); repave(g, [[2086.4, 957.8], [2096.6, 945.4], [2099.8, 945.4], [2090.4, 957.8]], { [C.ROCK]: C.GRASS });
+  repave(g, Array.from({ length: 16 }, (_, i): [number, number] => [1541.2 + Math.cos(i * 0.3927) * 9.6, 785.4 + Math.sin(i * 0.3927) * 9.6]), { [C.PLAZA]: C.GRASS, [C.PATH]: C.GRASS });
+  clear(g, PAVILION[0], PAVILION[1], 7); clear(g, COUNCIL[0], COUNCIL[1], 5.5); clear(g, 1306, -601, 3);
+  group(g, 'lilypool', 1326, -548, 190, lilyPool);
 
   // Old Town and the Gold Coast.
   for (const w of [[1253.6, 948.2, 1253.1, 910], [1255.4, 967.9, 1255, 948.2], [1225, 968.5, 1255.4, 967.9], [1257.6, 1054.8, 1257.5, 1047.7], [1257.5, 1047, 1257.4, 1038.9], [1254.5, 1062.8, 1254.4, 1055.6], [1278.5, 928.9, 1278.7, 936.6]]) clearWall(g, w[0], w[1], w[2], w[3], 6, { bare: true });
@@ -208,16 +279,19 @@ export function exteriors(g: Game) {
   for (const [x, z, r] of [[1795.1, 1012.1, 7], [1863.5, 1370, 5], [1438, 893, 14]]) clear(g, x, z, r, { trees: false, furniture: false, buildings: true });
   group(g, 'secondcity', 1252, 940, 210, secondCity, V.corcorans);
   group(g, 'wells', 1258, 1030, 190, V.zanies, V.oldTownGate);
-  group(g, 'history', 1534, 890, 220, T.history);
+  vacate(g, MUSEUM, [1543.5, 901.2], 14);
+  // Trees that would hide the glass corner, the name and the entrance.
+  for (const [x, z, r] of [[1520, 943, 3], [1530.5, 942.5, 2.5], [1514.3, 930.6, 2], [1502.2, 902.4, 2.5]]) clear(g, x, z, r, { furniture: false });
+  group(g, 'history', 1534, 890, 'chunk', history);
   g.world.cut(1730, 1431, 18); // the mapped height is that of its roof, which is drawn here
   for (const w of [[1744.8, 1443.4, 1744.4, 1418.9], [1729.2, 1443.5, 1744.8, 1443.4], [1744.4, 1418.9, 1726.4, 1419.3]]) clearWall(g, w[0], w[1], w[2], w[3], 6, { bare: true });
-  group(g, 'playboy', 1744, 1431, 170, C.playboy);
+  group(g, 'playboy', 1744, 1431, 170, GC.playboy);
   group(g, 'archbishop', 1794, 1012, 'chunk', archbishop);
-  group(g, 'surgical', 1949, 1076, 190, C.surgical);
+  group(g, 'surgical', 1949, 1076, 190, GC.surgical);
   clear(g, 1853, 1371, 5, { furniture: false }); // in front of the loggia
   group(g, 'charnley', 1864, 1370, 'chunk', charnley);
   g.world.cut(1799, 1549, 48.8); // to the shoulders; the block above them is drawn, near and far
-  group(g, 'ambassador', 1780, 1549, 180, C.ambassador);
+  group(g, 'ambassador', 1780, 1549, 180, GC.ambassador);
   g.world.cut(1992, 2105, 21.1); // the height of the front in 1938, as measured from a photo: what stands there now is higher
   group(g, 'esquire', 1993, 2121, 210, esquire);
   // The Latin School between Clark Street and Dearborn. The survey took the edges of its roofs and the lamp posts at the crossing for tall trees.
@@ -234,8 +308,12 @@ export function exteriors(g: Game) {
   for (const [x, z] of [[1511.2, 1016.7], [1511.5, 1029.5], [1511.5, 1040.5], [1511.5, 1048.5], [1511.5, 1056.5], [1500.5, 1058.5], [1465.5, 1059.5], [1476.5, 1059.5], [1461.7, 1046.8], [1510.5, 1006.5], [1511.5, 993.5], [1507.7, 988.7]]) clear(g, x, z, 1, { furniture: false });
   group(g, 'germania', 1487, 1042, 'chunk', K.germania);
   group(g, 'fifteenfifty', 1486, 1010, 'chunk', K.fifteenFifty); // on ground the map still knows as three low buildings
-  group(g, 'oakbeach', 2250, 1885, 220, T.oakBeach);
-  group(g, 'moody', 1440, 896, 'chunk', H.moody);
+  // Light under the lamps of Café Brauer, Grant and the lily pool.
+  g.world.lamps([[1351.6, 118.9], [1352.9, 100.6], [1356.6, 88.9], [1349.6, 131.2], [1316.3, 83.9], [1311.7, 102.1], [1601.3, 275.6], [1597.5, 263.4], [1588.0, 283.2], [1582.2, 264.9], [1574.2, 282.3], [1571.2, 273.8]], 0.8); g.world.lamps([[1322.3, -541.6], [1322.4, -535.3], [1348.6, -556]], 0.45);
+  oakStreet(g); southPond(g);
+  g.world.lamps([[1252, -194], [1322.6, 264.3]], 0.6);
+  group(g, 'zoowest', 1250.6, -189.7, 220, westGate); group(g, 'zoosouth', 1364.4, 51.4, 200, southGate); group(g, 'farmgate', 1322.6, 264.3, 170, farmGate); zooGrounds(g); laflin(g); visitorCourt(g);
+  group(g, 'moody', 1440, 896, 'chunk', moody);
 
   // Wicker Park, Bucktown and the river.
   for (const w of [[-2220.6, 1131.2, -2232.4, 1121.5], [-2351.3, 1047.1, -2323, 1046.2], [-2270.7, 1912, -2270.9, 1903], [-1388.5, 1863.3, -1402.8, 1863.6], [-800.3, 1442.1, -800.2, 1458.1]]) clearWall(g, w[0], w[1], w[2], w[3], 6);
@@ -283,9 +361,9 @@ export function exteriors(g: Game) {
   group(g, 'orthodox', -2638, 1996, 'chunk', orthodox);
   group(g, 'angels', -1832, 472, 'chunk', angels);
   // The river: its bridges and banks, and the works beside it.
-  crossings(g); banks(g); works(g);
+  crossings(g); mends(g); banks(g); works(g);
   // Spires and domes show from much further away than that.
-  const S0 = H.steeples(); C.hotelTop(S0); K.parkFar(S0); riverMarks(S0);
+  const S0 = H.steeples(); GC.hotelTop(S0); K.parkFar(S0); riverMarks(S0);
   const far = new Standins(g, S0);
   far.add('angelsfront', -1804, 472, [-1832, 472, 38, 29.7], angelsFar, angelsFront, angelsTop);
   far.add('kostkafront', -1036, 1559, [-1008, 1559, 32, 27.6], kostkaFar, kostkaFront, kostkaTop);

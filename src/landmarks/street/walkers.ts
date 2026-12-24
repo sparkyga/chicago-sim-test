@@ -45,6 +45,10 @@ export interface You { x: number; y: number; z: number; r: number }
 const p: [number, number] = [0, 0], q: [number, number] = [0, 0];
 const turnBy = (from: number, to: number) => { let d = (to - from) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; else if (d < -Math.PI) d += Math.PI * 2; return d; };
 
+/** Others whom walkers go round: animals and things that stand on a walk for a while. Whoever puts something in takes it out again.
+ *  Cars stop for those that move: `v` metres a second along `a`, as in Shape.at. */
+export const IN_THE_WAY: { x: number; z: number; y?: number; v?: number; a?: number }[] = [];
+
 /** People who walk the sidewalks, wait for the light, cross at corners and step around whoever is in the way; who go home and into shops,
  *  come out again, sit down on benches, wait for the bus and get on. */
 export class Walkers {
@@ -198,7 +202,7 @@ export class Walkers {
   /** Now and then somebody turns off the sidewalk: home, into a shop, or to a bench. */
   private stray(w: Walker, you: You) {
     const P = w.p;
-    if (Math.hypot(P.x - you.x, P.z - you.z) < 9 || w.mate) return;
+    if (Math.hypot(P.x - you.x, P.z - you.z) < 9 || w.mate || P.led) return; // no errands with a companion, or with a dog on a leash
     if (this.mild && this.rnd() < 0.5) for (const s of this.seats) {
       if (s.who || Math.hypot(s.x - P.x, s.z - P.z) > 5 || Math.hypot(s.x - you.x, s.z - you.z) < 0.7) continue;
       const fx = s.x - Math.sin(s.yaw) * 0.62, fz = s.z - Math.cos(s.yaw) * 0.62;

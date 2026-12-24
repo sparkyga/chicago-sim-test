@@ -79,7 +79,7 @@ t.ok(store.data.best.tennis === 31 && Object.keys(C).some((k) => k.startsWith('b
   g.stage.lens = () => { cam.fov = s.settings.fov + g.stage.zoom; cam.updateProjectionMatrix(); };
   for (const [name, aspect] of [['wide', 16 / 9], ['phone upright', 390 / 844], ['phone sideways', 844 / 390]]) {
     cam.aspect = aspect; for (let i = 0; i < 30 && Y.mate.lent; i++) s.run(1);
-    beside(Y.mate.spot); if (!(await begin('Points'))) { out.push(`${name}: no game`); continue; }
+    beside(Y.mate.spot); { const l = g.prompts.current?.label ?? 'nothing'; if (!(await begin('Points'))) { out.push(`${name}: no game, offered was ${l}, asked ${asked.join(' or ') || 'nothing'}, ${g.act ? `busy with ${g.act.title}` : 'free'}, ${Math.hypot(P.x - Y.mate.x, P.z - Y.mate.z).toFixed(1)} m from Oskar`); continue; } }
     const key = new Keys(s, 'good', rnd), r = T.rally; let path = null, high = 0;
     for (let i = 0; i < 60 * 45; i++) {
       r.skill = { ...r.skill, lob: 1 }; if (r.done) s.tap('Space'); key.frame(T); s.frame();

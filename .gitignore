@@ -1,5 +1,5 @@
 # local installs
-node_modules/
+node_modules
 .venv/
 # raw downloads and intermediates (re-creatable with pipeline/)
 data/raw/
