@@ -258,7 +258,8 @@ export class MapView {
   }
 
   private world(px: number, py: number): [number, number] { return [(px - this.W / 2) / this.s + this.cx, (py - this.H / 2) / this.s + this.cz]; }
-  private min() { return Math.min(this.W / 6400, this.H / 6400) * 0.92; }
+  /** Scale at which all of it fits. */
+  private min() { const [x0, x1, z0, z1] = this.base.world.span; return Math.min(this.W / (x1 - x0), this.H / (z1 - z0)) * 0.92; }
   /** Move and zoom with a controller: sticks from -1 to 1, `z` how much closer. */
   steer(x: number, y: number, z: number, dt: number) {
     if (!x && !y && !z) return;
@@ -348,7 +349,8 @@ export class MapView {
     if (!W || !H) return;
     if (this.cv.width !== Math.round(W * k) || this.cv.height !== Math.round(H * k)) { this.cv.width = Math.round(W * k); this.cv.height = Math.round(H * k); this.s = Math.max(this.s, this.min()); }
     const c = this.c, s = this.s, X = (x: number) => (x - this.cx) * s + W / 2, Z = (z: number) => (z - this.cz) * s + H / 2;
-    this.cx = Math.max(-3500, Math.min(3300, this.cx)); this.cz = Math.max(-4100, Math.min(2600, this.cz));
+    const [x0, x1, z0, z1] = this.base.world.span;
+    this.cx = Math.max(x0 - 300, Math.min(x1 + 300, this.cx)); this.cz = Math.max(z0 - 300, Math.min(z1 + 300, this.cz));
     c.setTransform(1, 0, 0, 1, 0, 0);
     this.base.draw(c, W * k, H * k, this.cx, this.cz, s * k);
     c.setTransform(k, 0, 0, k, 0, 0);

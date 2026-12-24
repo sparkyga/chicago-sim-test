@@ -57,21 +57,27 @@ LAKE_Z = 175.60
 
 # Playable area, local (E, N) metres. The land sides follow the centrelines of
 # Western, Irving Park and Augusta/Oak (fitted from OSM), pushed out 14 m so both
-# sidewalks of the boundary streets can be walked. The east side is offshore:
-# 350 m past the North Avenue pier, 500-1000 m past the beaches.
+# sidewalks of the boundary streets can be walked. The east side is open water,
+# 1.3 to 2 km off the shore: room for boat races and for aircraft to turn.
 PLAY = [
     (-3207.0, 3795.0),  # Western & Irving Park
     (500.0, 3861.0),    # Irving Park & the lakefront
-    (1750.0, 3885.0),   # offshore, Irving Park line
-    (2300.0, 2272.0),   # offshore, Belmont line
-    (3050.0, -2142.0),  # offshore, Oak line
+    (2700.0, 3903.0),   # offshore, Irving Park line
+    (3300.0, 1900.0),   # offshore, south of Belmont
+    (3800.0, -600.0),   # offshore, 1.3 km past the North Avenue pier
+    (3850.0, -1400.0),  # offshore, north of Division
+    (3560.0, -1840.0),  # the light at the harbor entrance
+    (3400.0, -2142.0),  # offshore, Oak line
     (2200.0, -2150.0),  # Oak Street Beach underpass
     (1546.0, -2174.0),
     (430.0, -2226.0),
     (-250.0, -2242.0),
     (-3076.0, -2304.0),  # Western & Augusta (1000 N)
 ]
-CONTENT_MARGIN = 368.0  # the city goes on in full detail this far past the playable edge; build_beyond.py takes over there
+# The part with map data. On the lake it ends where nothing stands in the water any more: from there on
+# the app makes up the water by itself (World.classAt), and no chunks are needed.
+MAPPED = [*PLAY[:2], (1750.0, 3885.0), (2300.0, 2272.0), (3050.0, -2142.0), *PLAY[8:]]
+CONTENT_MARGIN = 368.0  # the city goes on in full detail this far past the edge of MAPPED; build_beyond.py takes over there
 
 # Buildings drawn by hand in the app, by OSM id. The ground under them is kept
 # and paved, and the client leaves out its own walls for them.
@@ -116,7 +122,9 @@ def play_polygon():
 
 
 def content_polygon():
-    return play_polygon().buffer(CONTENT_MARGIN, join_style="mitre")
+    import shapely
+
+    return shapely.Polygon(MAPPED).buffer(CONTENT_MARGIN, join_style="mitre")
 
 
 def chunk_box(i, j):

@@ -59,6 +59,8 @@ export class World {
   private failed = new Map<number, number>();
   private ready: { k: number; r: NearResult }[] = [];
   readonly play: Float32Array;
+  /** How far the playable area reaches: least x, greatest x, least z, greatest z. */
+  readonly span: [number, number, number, number];
   private mat = { ground: groundMaterial(), water: waterMaterial(), facade: facadeMaterial(), prop: propMaterial(), tree: treeMaterial(), trunk: treeMaterial(), car: carMaterial(), far: farMaterial(), farTree: treeMaterial(true), farDeck: farDeckMaterial() };
   private farTree = farTreeGeometry();
   private trees = new Spread([
@@ -85,6 +87,7 @@ export class World {
   constructor(readonly man: Manifest, readonly base: string, public radius: number) {
     for (const [i, j] of man.chunks) this.known.add(this.key(i, j));
     this.play = new Float32Array(man.play.flat());
+    { const X = man.play.map((p) => p[0]), Z = man.play.map((p) => p[1]); this.span = [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)]; }
     addEventListener('online', () => this.failed.clear());
     this.root.add(this.trees.root, ...this.cars.map((c) => c.root));
     U.uMask.value = byteTexture(new Uint8Array(man.nx * man.nz), man.nx, man.nz);
@@ -113,20 +116,22 @@ export class World {
 
   private farGround(outer: Uint8Array, m: Record<string, number>) {
     const { w, h, res } = this.man.overview, S = this.man.chunk * this.man.nx, step = 32, k = S / step, x0 = this.man.x0, z0 = this.man.z0;
-    const axis = (o: number) => {
-      const a: number[] = [];
+    // The lake that can be sailed reaches past the chunks: there the sheet needs points of its own, or its slope to the next shore would show.
+    const axis = (o: number, far: number) => {
+      const a: number[] = [], end = Math.max(k, Math.ceil((far + 200 - o) / step));
       for (let v = -m.ohalf; v < o - 700; v += 1200) a.push(v);
-      for (let i = 0; i <= k; i++) a.push(o + i * step);
-      for (let v = o + S + 1200; v < m.ohalf; v += 1200) a.push(v);
+      for (let i = 0; i <= end; i++) a.push(o + i * step);
+      for (let v = o + end * step + 1200; v < m.ohalf; v += 1200) a.push(v);
       a.push(m.ohalf);
       return a;
     };
-    const X = axis(x0), Z = axis(z0), nx = X.length, nz = Z.length, pos = new Float32Array(nx * nz * 3), nrm = new Float32Array(nx * nz * 3), idx: number[] = [];
+    const X = axis(x0, this.span[1]), Z = axis(z0, 0), nx = X.length, nz = Z.length, pos = new Float32Array(nx * nz * 3), nrm = new Float32Array(nx * nz * 3), idx: number[] = [];
     const lake = (x: number, z: number) => outer[Math.min(m.on - 1, Math.max(0, Math.floor((z + m.ohalf) / m.ores))) * m.on + Math.min(m.on - 1, Math.max(0, Math.floor((x + m.ohalf) / m.ores)))] === C.LAKE;
     Z.forEach((z, j) => X.forEach((x, i) => {
       const o = (j * nx + i) * 3, inside = x >= x0 && x <= x0 + S && z >= z0 && z <= z0 + S;
       pos[o] = x; pos[o + 2] = z; nrm[o + 1] = 1;
-      pos[o + 1] = (inside ? this.roughHeight(x, z) : lake(x, z) ? 0 : 5) - 0.12;
+      // Where the lake has no chunks, this is the water one floats on.
+      pos[o + 1] = lake(x, z) && !this.mapped(x, z) ? 0 : (inside ? this.roughHeight(x, z) : lake(x, z) ? 0 : 5) - 0.12;
       if (i && j) { const q = j * nx + i; idx.push(q - nx - 1, q - 1, q, q - nx - 1, q, q - nx); }
     }));
     const g = new THREE.BufferGeometry();
@@ -384,16 +389,24 @@ export class World {
     return i < 0 || j < 0 || i >= this.man.nx || j >= this.man.nz ? undefined : this.chunks.get(this.key(i, j));
   }
 
-  /** Surface class from the 0.5 m raster, or the 2 m overview when unloaded. */
+  /** Surface class from the 0.5 m raster, or the 2 m overview when unloaded. Where nothing is mapped it is lake or city. */
   classAt(x: number, z: number): number {
     const c = this.chunkAt(x, z);
     if (c?.cls) {
-      const u = Math.min(RAS - 1, Math.max(0, Math.floor((x - c.x0) * 2))), v = Math.min(RAS - 1, Math.max(0, Math.floor((z - c.z0) * 2)));
-      return c.cls[v * RAS + u];
+      const u = Math.min(RAS - 1, Math.max(0, Math.floor((x - c.x0) * 2))), v = Math.min(RAS - 1, Math.max(0, Math.floor((z - c.z0) * 2))), k = c.cls[v * RAS + u];
+      if (k) return k;
     }
-    const { w, h, res } = this.man.overview;
-    const u = Math.floor((x - this.man.x0) / res), v = Math.floor((z - this.man.z0) / res);
+    return this.mapped(x, z) || this.afar(x, z);
+  }
+  /** Class from the 2 m overview, 0 where the map has nothing. */
+  private mapped(x: number, z: number): number {
+    const { w, h, res } = this.man.overview, u = Math.floor((x - this.man.x0) / res), v = Math.floor((z - this.man.z0) / res);
     return u < 0 || v < 0 || u >= w || v >= h ? C.NONE : this.overview[v * w + u];
+  }
+  /** Lake or city past the mapped area. Out on the lake there are no chunks. */
+  private afar(x: number, z: number): number {
+    const O = this.outer, i = O ? Math.floor((x + O.half) / O.res) : -1, j = O ? Math.floor((z + O.half) / O.res) : -1;
+    return i < 0 || j < 0 || i >= O.n || j >= O.n ? C.NONE : O.cls[j * O.n + i];
   }
 
   /** Terrain height from the 8 m grid that is always in memory. */
@@ -410,6 +423,8 @@ export class World {
   open(x: number, z: number) { return this.auxAt(x, z, 2) / 255; }
 
   private auxAt(x: number, z: number, c: number) {
+    const S = this.man.nx * this.man.chunk;
+    if (x < this.man.x0 || z < this.man.z0 || x > this.man.x0 + S || z > this.man.z0 + S) return c && this.afar(x, z) === C.LAKE ? (c === 1 ? 240 : 255) : 0; // open water, as the shader has it
     const n = this.man.nx * 64, u = Math.min(n - 1.001, Math.max(0, (x - this.man.x0) / 4 - 0.5)), v = Math.min(n - 1.001, Math.max(0, (z - this.man.z0) / 4 - 0.5));
     const i = u | 0, j = v | 0, a = u - i, b = v - j, g = (p: number, q: number) => this.aux[(q * n + p) * 4 + c];
     return (g(i, j) * (1 - a) + g(i + 1, j) * a) * (1 - b) + (g(i, j + 1) * (1 - a) + g(i + 1, j + 1) * a) * b;
