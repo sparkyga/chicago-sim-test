@@ -14,7 +14,7 @@ export class Hull {
 
   /** Throttle, rudder and grip: sets vx, vz and yaw. */
   drive(h: number, q: Drive) {
-    const V = this.v, d = V.def, u = this.engine(h, q), turn = Math.max(0.25 * Math.abs(q.fwd), Math.min(1, Math.abs(V.speed) / 5)) * (V.speed < -0.3 ? -1 : 1);
+    const V = this.v, d = V.def, u = this.engine(h, q), turn = Math.max(0.25 * Math.abs(q.fwd), 0.7 * Math.abs(q.side) /* bow thruster: on the spot */, Math.min(1, Math.abs(V.speed) / 5)) * (V.speed < -0.3 ? -1 : 1);
     const lock = Math.min(d.lock, Math.atan((d.grip * 4.5 * d.base) / Math.max(1, V.speed * V.speed)));
     V.steer += (q.side * lock - V.steer) * (1 - Math.exp(-4 * h));
     V.yaw += (Math.max(4, Math.abs(V.speed)) / d.base) * Math.tan(V.steer) * turn * 0.42 * h;

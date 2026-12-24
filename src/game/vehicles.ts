@@ -131,6 +131,7 @@ export class Vehicle {
     this.dry = null;
     this.rest = 0; this.ahead = [0, 0, 0];
     this.hull?.still();
+    this.sound = [x, z, yaw]; this.drift = null; this.idle = 0;
     this.pose();
   }
   /** Start the count of steps here, so that the green light of a race falls on one. */
@@ -155,7 +156,7 @@ export class Vehicle {
   }
 
   /** Deep, open water with headroom all round the circle. */
-  private afloat(x: number, z: number) {
+  afloat(x: number, z: number) {
     const W = this.world, r = this.def.r * 0.8;
     for (const [a, b] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) {
       const s = W.surface(x + a, z + b);
@@ -185,29 +186,97 @@ export class Vehicle {
     const A = this.ahead;
     this.x -= A[0]; this.z -= A[1]; this.yaw -= A[2];
     let turn = 0;
-    for (this.rest += dt; this.rest > STEP - 1e-7; this.rest -= STEP) { const a = this.yaw; this.hull!.drive(STEP, this.hold ? IDLE : q); this.glide(STEP); this.hull!.float(STEP); turn = (this.yaw - a) / STEP; }
+    for (this.rest += dt; this.rest > STEP - 1e-7; this.rest -= STEP) { const a = this.yaw; this.hull!.drive(STEP, this.hold ? IDLE : q); this.glide(STEP, this.hold ? IDLE : q); this.hull!.float(STEP); turn = (this.yaw - a) / STEP; }
     A[0] = this.vx * this.rest; A[1] = this.vz * this.rest; A[2] = turn * this.rest;
     this.x += A[0]; this.z += A[1]; this.yaw += A[2];
   }
 
-  /** Move a boat past the shore, docks and walls. */
-  private glide(h: number) {
-    const W = this.world, d = this.def, s = Math.sin(this.yaw), c = Math.cos(this.yaw), ox = this.x, oz = this.z;
-    const ok = (x: number, z: number) => d.off.every((o) => this.afloat(x - s * o, z - c * o)), nx = ox + this.vx * h, nz = oz + this.vz * h;
-    if (ok(nx, nz)) { this.x = nx; this.z = nz; } else {
-      this.hit(Math.hypot(this.vx, this.vz), 0.6);
-      if (ok(nx, oz)) { this.x = nx; this.vz *= -0.2; } else if (ok(ox, nz)) { this.z = nz; this.vx *= -0.2; } else {
-        this.vx *= -0.3; this.vz *= -0.3;
-        // Wedged against the shore: ease out toward deeper water.
-        let best = -1, bx = 0, bz = 0;
-        for (let i = 0; i < 12; i++) { const a = i * 0.5236, x = ox + Math.cos(a) * 1.2, z = oz + Math.sin(a) * 1.2; let g = 0; for (const o of d.off) if (this.afloat(x - s * o, z - c * o)) g++; if (g > best) { best = g; bx = Math.cos(a); bz = Math.sin(a); } }
-        if (best > 0) { this.x += bx * 0.9 * h; this.z += bz * 0.9 * h; }
-      }
+  /** Move a boat past the shore, docks and walls. It slides along them, turns with them, and is never left where it cannot float. */
+  private glide(h: number, q: Drive) {
+    const W = this.world, ox = this.x, oz = this.z;
+    if (this.drift) this.ease(h); else {
+      this.x += this.vx * h; this.z += this.vz * h;
+      this.walls(h, this.y - 0.4, 0.1);
+      for (let i = 0; i < 3 && this.ashore(h); i++);
+      const S = this.sound;
+      if (!this.floats(this.x, this.z, this.yaw)) {
+        // No way to slide: back to where it last floated. Turning alone may be what does not fit.
+        const near = Math.hypot(S[0] - this.x, S[1] - this.z) < 4, yaw = this.yaw;
+        if (near) { [this.x, this.z, this.yaw] = S; if (this.floats(S[0], S[1], S[2] + (yaw - S[2]) * 0.3)) this.yaw = S[2] + (yaw - S[2]) * 0.3; const k = Math.exp(-9 * h); this.vx *= k; this.vz *= k; }
+      } else { S[0] = this.x; S[1] = this.z; S[2] = this.yaw; }
+      this.wedged(h, q, Math.hypot(this.x - ox, this.z - oz) / h);
     }
-    this.walls(h, this.y - 0.4, 0.1);
     this.cls = W.surface(this.x, this.z).cls;
     this.speed = -this.vx * Math.sin(this.yaw) - this.vz * Math.cos(this.yaw);
   }
+  /** Where a boat last floated free: x, z, yaw. */
+  private sound: [number, number, number] = [NaN, NaN, 0];
+  private idle = 0;
+  private mark: [number, number, number] = [0, 0, 0];
+  private drift: { to: [number, number, number]; t: number } | null = null;
+
+  /** Is there water under the whole hull, and room for it? */
+  private floats(x: number, z: number, yaw: number) { const s = Math.sin(yaw), c = Math.cos(yaw); return this.def.off.every((o) => this.afloat(x - s * o, z - c * o)); }
+
+  /** Push the hull off the shore, turning it when one end touches. Says whether anything touched. */
+  private ashore(h: number): boolean {
+    const d = this.def, W = this.world, r = d.r * 0.85;
+    let sx = 0, sz = 0, tq = 0, n = 0;
+    for (const o of d.off) {
+      const [px, pz] = this.forward(o);
+      let ax = 0, az = 0, deep = 0;
+      for (let i = 0; i < 12; i++) {
+        const u = Math.cos(i * 0.5236), v = Math.sin(i * 0.5236);
+        if (this.open(W, px + u * r, pz + v * r)) continue;
+        let k = 1; while (k > 0.1 && !this.open(W, px + u * r * (k - 0.25), pz + v * r * (k - 0.25))) k -= 0.25;
+        ax -= u; az -= v; deep = Math.max(deep, r * (1.05 - k + 0.1));
+      }
+      const l = Math.hypot(ax, az);
+      if (l < 0.1) continue;
+      ax *= deep / l; az *= deep / l;
+      sx += ax; sz += az; n++;
+      if (o) tq += (-ax * Math.cos(this.yaw) + az * Math.sin(this.yaw)) / o;
+    }
+    if (!n) return false;
+    const l = Math.hypot(sx, sz);
+    if (l < 1e-4) return false;
+    const ux = sx / l, uz = sz / l, dot = this.vx * ux + this.vz * uz, push = Math.min(l / n, 1.5 * h + Math.max(0, -dot) * h * 1.02);
+    this.x += ux * push; this.z += uz * push;
+    if (dot < 0) { this.hit(dot, 1); this.vx -= dot * ux * 1.08; this.vz -= dot * uz * 1.08; }
+    this.yaw += Math.max(-1.1 * h, Math.min(1.1 * h, tq * 0.5));
+    return true;
+  }
+  private open(W: World, x: number, z: number) { const s = W.surface(x, z); return s.water && W.depth(x, z, s.cls) >= 0.45 && !W.slab(x, z, s.y - 1.5, s.y + this.def.h); }
+
+  /** Two seconds of throttle or rudder without getting anywhere or turning: look for the nearest water with room ahead. */
+  private wedged(h: number, q: Drive, pace: number) {
+    if ((Math.abs(q.fwd) > 0.3 || Math.abs(q.side) > 0.3) && pace < 3 && Math.abs(this.yaw - this.mark[2]) < 0.35 && Math.hypot(this.x - this.mark[0], this.z - this.mark[1]) < 0.7) this.idle += h; else { this.idle = 0; this.mark = [this.x, this.z, this.yaw]; }
+    if (this.idle < 2) return;
+    this.idle = 0;
+    const to = this.wayOff();
+    if (to) this.drift = { to, t: 0 };
+  }
+  /** Nearest pose with a clear run ahead, preferring little turning. */
+  private wayOff(): [number, number, number] | null {
+    const len = Math.max(...this.def.off) + 14, run = (x: number, z: number, a: number) => { for (let k = 2; k < len; k += 1.5) if (!this.afloat(x - Math.sin(a) * k, z - Math.cos(a) * k)) return false; return true; };
+    let best: [number, number, number] | null = null, cost = 1e9;
+    for (let r = 0; r < 14 && r < cost; r += 1) for (let i = 0; i < (r ? 12 : 1); i++) {
+      const x = this.x + Math.cos(i * 0.5236) * r, z = this.z + Math.sin(i * 0.5236) * r;
+      if (!this.world.surface(x, z).water || this.world.enclosed(x, z)) continue;
+      for (let t = 0; t < 16; t++) { const a = t * 0.3927, turn = Math.abs(Math.atan2(Math.sin(a - this.yaw), Math.cos(a - this.yaw))), c = r + turn * 1.5; if (c < cost && this.fits(x, z, a) !== null && run(x, z, a)) { cost = c; best = [x, z, a]; } }
+    }
+    return best;
+  }
+  /** Drift to such a place, slowly, whatever is in between. */
+  private ease(h: number) {
+    const D = this.drift!, [x, z, a] = D.to, dx = x - this.x, dz = z - this.z, l = Math.hypot(dx, dz), da = Math.atan2(Math.sin(a - this.yaw), Math.cos(a - this.yaw)), v = Math.min(l / h, 1.6);
+    this.vx = l > 1e-3 ? (dx / l) * v * 0.2 : 0; this.vz = l > 1e-3 ? (dz / l) * v * 0.2 : 0;
+    if (l > 1e-3) { this.x += (dx / l) * v * h; this.z += (dz / l) * v * h; }
+    this.yaw += Math.sign(da) * Math.min(Math.abs(da), 0.8 * h);
+    if ((D.t += h) > 14 || (l < 0.05 && Math.abs(da) < 0.05)) { this.drift = null; this.sound = [this.x, this.z, this.yaw]; this.vx = this.vz = 0; }
+  }
+  /** Easing off the shore by itself. */
+  get adrift() { return !!this.drift; }
 
   private step(h: number, q: Drive) {
     const k = this.def.kind;

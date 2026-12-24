@@ -117,15 +117,30 @@ export class Garage {
     return out;
   }
 
-  /** Nearest open water, with the bow toward the most room. */
+  /** Water from which a boat of this size gets away: 70 m from where it is, or as far as a small pond goes. Cells are 2.5 m; `known` keeps what was found out. */
+  private leads(v: Vehicle, x: number, z: number, known: Map<string, boolean>): boolean {
+    const S = 2.5, key = (i: number, j: number) => `${i},${j}`, i0 = Math.round(x / S), j0 = Math.round(z / S), q: [number, number][] = [[i0, j0]], seen = new Set([key(i0, j0)]);
+    let ok = known.get(key(i0, j0)), all = 0;
+    if (ok !== undefined) return ok;
+    while (q.length && !ok) {
+      const [i, j] = q.shift()!;
+      if (Math.hypot(i - i0, j - j0) * S > 70 || ++all > 5000) { ok = true; break; }
+      for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = key(i + a, j + b); if (seen.has(k)) continue; seen.add(k); if (v.afloat((i + a) * S, (j + b) * S)) q.push([i + a, j + b]); }
+    }
+    ok ??= all * S * S > 900; // a pond: 900 m2 are enough for a round in a swan
+    for (const k of seen) known.set(k, ok);
+    return ok;
+  }
+
+  /** Nearest open water that leads somewhere, with the bow toward the most room. */
   private findWater(d: Def, x: number, z: number): [number, number, number, number] | null {
-    const v = new Vehicle(d, this.world);
+    const v = new Vehicle(d, this.world), known = new Map<string, boolean>();
     let out: [number, number, number, number] | null = null;
     for (let r = 0; r <= 60 && !out; r += 2.5) {
       let best = -1;
       for (let i = 0; i < (r ? 20 : 1); i++) {
         const a = (i / 20) * Math.PI * 2, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r;
-        if (!this.world.surface(px, pz).water || this.intoPen(x, z, px, pz)) continue;
+        if (!this.world.surface(px, pz).water || this.intoPen(x, z, px, pz) || !v.afloat(px, pz) || !this.leads(v, px, pz, known)) continue;
         for (let t = 0; t < 8; t++) {
           const yaw = (t * Math.PI) / 4, h = v.fits(px, pz, yaw);
           if (h === null) continue;
@@ -175,8 +190,8 @@ export class Garage {
   private exit(v: Vehicle): [number, number, number] | null {
     const W = this.world, d = v.def, wet = d.kind === 'water', free = (x: number, z: number): [number, number, number] | null => {
       if (!W.inPlay(x, z) || this.intoPen(v.x, v.z, x, z)) return null;
-      const f = W.floor(x, z, v.y + 2.3), s = W.surface(x, z), y = f.kind === 'water' ? s.y - 1.2 : f.y;
-      if (f.kind !== 'water' && Math.abs(f.y - v.y) > (wet ? 2.3 : 1.3)) return null;
+      const f = W.floor(x, z, v.y + 2.7), s = W.surface(x, z), y = f.kind === 'water' ? s.y - 1.2 : f.y;
+      if (f.kind !== 'water' && Math.abs(f.y - v.y) > (wet ? 2.7 : 1.3)) return null;
       const p = W.collision.resolve(x, z, y, y + HEIGHT, RADIUS + 0.03, 0.5);
       return p.hx || p.hz || W.ceiling(x, z, y + 0.5) < y + HEIGHT ? null : [x, y, z];
     };
@@ -187,7 +202,7 @@ export class Garage {
     for (const [f, s] of spots) {
       const [x, z] = v.forward(f, s), q = free(x, z);
       if (!q) continue;
-      if (W.floor(x, z, v.y + 2.3).kind === 'water') water ??= q; else return q;
+      if (W.floor(x, z, v.y + 2.7).kind === 'water') water ??= q; else return q;
     }
     return water ?? free(v.x, v.z);
   }
