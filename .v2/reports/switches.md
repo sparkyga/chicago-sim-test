@@ -36,6 +36,7 @@ All five are in and on the game object: `g.spell` and `g.truth`, `g.patch`, `g.h
 - Spell from noon in January to ten past eight in July in four seconds: the sun moves by 0.45 degrees a frame at most.
 - `switches` 79 of 79. Browser: shaders, exteriors, stream, phone, gpu, live, sound, green pass; animals passes alone (one time limit failed once on the busy machine).
 - All 126 headless suites ran once. `benches`, `free` (with the seed that was drawn) and `green` fail, and in the browser `terrain`, `street` and `trains`: each fails in the same checks on the common branch without this work (ed4bba0a).
+- After the last merge of the common branch (142 commits) only the types, `switches` and the shaders in the browser ran again. All other results are from before it, the pictures of `same.cjs` and the hold from before the merge ahead of that.
 - `stations` fails now and then: "pedestrians get past the fronts", always walk 3196 at Diversey. 5 of 18 runs here, 2 of 27 on the common branch, seeds and order of the runs differed. I found nothing in this work that touches it while nothing is held, but the numbers are not equal, so somebody should look at that walk.
 
 ## Weak spots
