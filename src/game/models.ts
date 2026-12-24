@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Shape } from '../world/build/shape';
 import { Billy } from '../landmarks/hunt/billy';
+import type { Air } from './seaplane';
 import { drawFlag, PANE, paint, panel, sign, solid } from './art';
 
 /** Alpha codes understood by the prop material. */
@@ -17,15 +18,17 @@ export interface Model {
   spin: { o: THREE.Object3D; axis: 'x' | 'y' | 'z'; rate: number }[];
   crank?: THREE.Object3D;
   flames: THREE.Object3D[];
+  /** Moving parts of the seaplane. */
+  air?: Air;
   /** Arms of the jetpack, which fold down on the ground. */
   grips: THREE.Object3D[];
   /** An animal that carries somebody, and the group it lives in: that one keeps to the axes of the world, whichever way the root turns. */
   beast?: { billy: Billy; mount: THREE.Group };
 }
-const blank = (): Model => ({ root: new THREE.Group(), wheels: [], steer: [], spin: [], flames: [], grips: [] });
+export const blank = (): Model => ({ root: new THREE.Group(), wheels: [], steer: [], spin: [], flames: [], grips: [] });
 
 /** Put a finished shape into a pivot at (x, y, z). Shape points are relative to the pivot. */
-function part(parent: THREE.Object3D, S: Shape, x = 0, y = 0, z = 0) {
+export function part(parent: THREE.Object3D, S: Shape, x = 0, y = 0, z = 0) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   g.add(solid(S));
