@@ -51,9 +51,10 @@ export class Place {
   /** Free: where the feet are, which way the picture walks (0 north, positive to the left), how far it has come down from the wall (0 to 1), how long it is drawn on the ground. */
   x = 0; z = 0; th = 0; fold = 1; long = 1.55; y = 0; /** Which way his head lies, counted from the way he walks, to the right. Not always square: he is slanted like a long shadow, and his feet stay where they stand all the same. */ up = Math.PI / 2;
   constructor(private g: Game, private base: Base) {}
+  private was = NaN; private wx = 0; private wy = 0;
   /** The world point `h` along and `v` up from somebody who has walked `s`. */
   put(s: number, h: number, v: number, o: number[]) {
-    if (this.mode === 'wall') { const S = s + this.off + h; o[0] = face(S) - OUT; o[1] = this.base.at(S) + v; o[2] = -S; return; }
+    if (this.mode === 'wall') { const S = s + this.off + h; if (S !== this.was) { this.was = S; this.wx = face(S) - OUT; this.wy = this.base.at(S); } o[0] = this.wx; o[1] = this.wy + v; o[2] = -S; return; } // a sheet asks column by column
     if (this.mode === 'room') { const [x, y, z] = B0.world(s + this.off + h, v, AT.panel + 0.14); o[0] = x; o[1] = y; o[2] = z; return; }
     const a = this.fold * Math.PI / 2, c = Math.cos(a), n = Math.sin(a), ux = -Math.sin(this.th), uz = -Math.cos(this.th), r = v * n * (1 + (this.long - 1) * this.fold), ca = Math.cos(this.up), sa = Math.sin(this.up), rx = ux * ca - uz * sa, rz = uz * ca + ux * sa;
     o[0] = this.x + ux * h + rx * r; o[2] = this.z + uz * h + rz * r;

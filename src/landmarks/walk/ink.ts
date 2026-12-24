@@ -8,7 +8,7 @@ export const MOST = 30;
  *  A radius below 0 begins a new limb: the strokes of one limb flow into each other, and the dark line runs around all of them. */
 export class Ink {
   readonly at = new Float32Array(MOST * 4); readonly r = new Float32Array(MOST * 4);
-  n = 0; private fresh = true;
+  n = 0; private fresh = true; /** Hips and shoulders of the last figure drawn, for the suite. */ readonly trunk = new Float32Array(4);
   clear() { this.n = 0; this.fresh = true; return this; }
   /** What comes now is another limb. */
   limb() { this.fresh = true; return this; }
@@ -70,6 +70,7 @@ export function figure(ink: Ink, b: Body, turn: number, x = 0, y = 0, k = 1, loo
   const front = (R: boolean) => { const i = R ? B.handR : B.handL, e = R ? B.foreR : B.foreL; return Math.max(near(i) - near(B.chest), 0.6 * (near(e) - near(B.chest))); }, R = front(true), Lf = front(false), farR = near(B.thighR) < near(B.thighL);
   if (!look.plain) { if (R <= 0) arm(true); if (Lf <= 0) arm(false); }
   leg(farR); leg(!farR);
+  ink.trunk[0] = hx; ink.trunk[1] = hy; ink.trunk[2] = sx; ink.trunk[3] = sy;
   // Trunk: from the hips to between the shoulders, and across them for somebody who is seen from the front.
   ink.limb(); L(H(B.thighR), V(B.thighR) + 0.02 * k, H(B.thighL), V(B.thighL) + 0.02 * k, C.thigh, C.thigh);
   L(hx, hy + 0.03 * k, sx, sy - 0.045 * k, C.waist, C.chest);

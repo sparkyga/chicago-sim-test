@@ -8,6 +8,7 @@ varying vec2 vP;
 uniform vec4 uAt[${MOST}], uR[${MOST}];
 uniform int uN;
 uniform vec4 uInk, uHole;
+uniform float uDark;
 void main() {
   // What lies beyond the edge of the wall is not there.
   if (vP.x > uHole.x && vP.x < uHole.y || vP.x > uHole.z && vP.x < uHole.w) discard;
@@ -26,7 +27,7 @@ void main() {
     all_ = min(all_, s);
   }
   k = max(min(k, cut), on);
-  float rim = 0.72 * (1.0 - smoothstep(0.012, 0.075, all_));
+  float rim = mix(0.72 * (1.0 - smoothstep(0.012, 0.075, all_)), 0.86 * (1.0 - smoothstep(0.05, 0.34, all_)), uDark);
   float a = max(k, rim) * uInk.a;
   if (a < 0.004) discard;
   gl_FragColor = vec4(uInk.rgb * k + vec3(0.03, 0.03, 0.05) * (1.0 - k), a);
@@ -62,11 +63,12 @@ export class Flat {
   private readonly mesh: THREE.Mesh; private readonly glow: THREE.Mesh | null = null;
   readonly color = new THREE.Vector4(0.93, 0.97, 1, 1); /** Two stretches along the wall where there is none. */ readonly hole = new THREE.Vector4(9e3, 9e3, 9e3, 9e3); private readonly spine = new THREE.Vector4(); private readonly n = { value: 0 };
   /** How bright what is behind it gets: less indoors. */ readonly gain = { value: 1 };
+  /** 0 to 1: a wide dark ground around him, for snow. */ readonly dark = { value: 0 };
   /** `shine` is how far its light goes, 0 for none. */
   constructor(shine = 1.15, private readonly cols = 8, private readonly rows = 4) {
     const own = (m: THREE.ShaderMaterial) => { m.userData.own = true; return m; }, uInk = { value: this.color }, uHole = { value: this.hole };
     const base = { transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8, vertexShader: `attribute vec2 at;\n${HEAD}` };
-    this.mesh = new THREE.Mesh(sheet(cols, rows), own(new THREE.ShaderMaterial({ ...base, name: 'walk-ink', fragmentShader: DRAW, uniforms: { uAt: { value: this.ink.at }, uR: { value: this.ink.r }, uN: this.n, uInk, uHole } })));
+    this.mesh = new THREE.Mesh(sheet(cols, rows), own(new THREE.ShaderMaterial({ ...base, name: 'walk-ink', fragmentShader: DRAW, uniforms: { uAt: { value: this.ink.at }, uR: { value: this.ink.r }, uN: this.n, uInk, uHole, uDark: this.dark } })));
     this.mesh.renderOrder = 6; this.mesh.frustumCulled = false; this.root.add(this.mesh);
     if (shine > 0) {
       this.glow = new THREE.Mesh(sheet(cols, rows), own(new THREE.ShaderMaterial({ ...base, name: 'walk-shine', fragmentShader: SHINE, uniforms: { uSpine: { value: this.spine }, uWide: { value: shine }, uGain: this.gain, uInk, uHole }, blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.OneFactor })));
@@ -79,7 +81,7 @@ export class Flat {
   lay(f: Lay) {
     const { ink } = this; let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
     for (let i = 0; i < ink.n * 4; i += 4) {
-      const wheel = ink.r[i + 1] < 0 ? Math.hypot(ink.at[i + 2] - ink.at[i], ink.at[i + 3] - ink.at[i + 1]) : 0, r = Math.max(Math.abs(ink.r[i]), Math.abs(ink.r[i + 1])) + wheel + 0.08;
+      const wheel = ink.r[i + 1] < 0 ? Math.hypot(ink.at[i + 2] - ink.at[i], ink.at[i + 3] - ink.at[i + 1]) : 0, r = Math.max(Math.abs(ink.r[i]), Math.abs(ink.r[i + 1])) + wheel + 0.08 + 0.3 * this.dark.value;
       x0 = Math.min(x0, ink.at[i] - r, ink.at[i + 2] - r); x1 = Math.max(x1, ink.at[i] + r, ink.at[i + 2] + r); y0 = Math.min(y0, ink.at[i + 1] - r, ink.at[i + 3] - r); y1 = Math.max(y1, ink.at[i + 1] + r, ink.at[i + 3] + r);
     }
     this.n.value = ink.n; this.root.visible = ink.n > 0 && this.color.w > 0.01;
@@ -88,8 +90,8 @@ export class Flat {
     if (this.glow) { const s = this.shine, m = (x0 + x1) / 2, w = Math.max(0, (x1 - x0) / 2 - (y1 - y0) / 2); this.spine.set(w ? m - w : m, w ? (y0 + y1) / 2 : y0 + 0.3, w ? m + w : m, w ? (y0 + y1) / 2 : y1 - 0.3); this.fill(this.glow, f, x0 - s, x1 + s, y0 - s * 0.6, y1 + s); }
   }
   private fill(o: THREE.Mesh, f: Lay, x0: number, x1: number, y0: number, y1: number) {
-    const p = o.geometry.attributes.position as THREE.BufferAttribute, a = o.geometry.attributes.at as THREE.BufferAttribute, q = p.array as Float32Array, b = a.array as Float32Array; let n = 0;
-    for (let j = 0; j <= this.rows; j++) for (let i = 0; i <= this.cols; i++, n++) { const h = x0 + ((x1 - x0) * i) / this.cols, v = y0 + ((y1 - y0) * j) / this.rows; f(h, v, P); q[n * 3] = P[0]; q[n * 3 + 1] = P[1]; q[n * 3 + 2] = P[2]; b[n * 2] = h; b[n * 2 + 1] = v; }
+    const p = o.geometry.attributes.position as THREE.BufferAttribute, a = o.geometry.attributes.at as THREE.BufferAttribute, q = p.array as Float32Array, b = a.array as Float32Array; 
+    for (let i = 0; i <= this.cols; i++) for (let j = 0; j <= this.rows; j++) { const n = j * (this.cols + 1) + i, h = x0 + ((x1 - x0) * i) / this.cols, v = y0 + ((y1 - y0) * j) / this.rows; f(h, v, P); q[n * 3] = P[0]; q[n * 3 + 1] = P[1]; q[n * 3 + 2] = P[2]; b[n * 2] = h; b[n * 2 + 1] = v; }
     p.needsUpdate = a.needsUpdate = true;
   }
   hide() { this.root.visible = false; }

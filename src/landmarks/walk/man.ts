@@ -2,6 +2,7 @@
 import type { Motion } from '../../anim/clips';
 import { Mover, type Play } from '../../anim/mover';
 import { B, Body } from '../../anim/rig';
+import { between } from '../../anim/solve';
 import { arms, figure, type Ink, type Look } from './ink';
 import { fingers } from './moves';
 
@@ -10,7 +11,7 @@ export const SIZE = 0.86;
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), { min, max, abs, exp } = Math;
 
 export class Man {
-  readonly M: Mover; readonly look: Look = {}; private readonly shown = new Body();
+  readonly M: Mover; readonly look: Look = {}; private readonly shown = new Body(); private readonly was = new Body(); private readonly mixed = new Body();
   S = 0; /** Height of what he stands on, over the baseline. */ y = 0;
   /** How fast he walks, and how fast he wants to, along the wall: below 0 back. */
   v = 0; want = 0;
@@ -38,12 +39,14 @@ export class Man {
   face(turn: number) { this.to = turn; }
   play(m: Motion, o: Play = {}) { this.M.play(m, o); return m.length; }
   get playing() { return this.M.playing; }
-  /** Sit on something at this height with this move, in a loop. */
-  sit(h: number, m: Motion, turn = this.turn) { if (this.sitting !== m || this.seat === null) this.sat = 0; this.seat = h; this.sitting = m; this.turn = this.to = turn; this.v = this.want = 0; }
+  /** Sit on something at this height with this move, in a loop. `fall` is how much lower the ground is from which that is counted now. */
+  sit(h: number, m: Motion, turn = this.turn, fall = 0) { if (this.sitting !== m || this.seat === null) { this.sat = 0; this.was.copy(this.shown); this.was.hips[1] += ((this.seat ?? 0) + fall - h) / this.size; this.was.solve(); this.y -= fall; } this.M.stop(0); this.seat = h; this.sitting = m; this.to = turn; this.v = this.want = 0; }
   /** Seconds he has sat like this. */
   get since() { return this.sat; }
-  /** Off it, with a move that begins there. It ends `far` ahead of the seat. */
-  rise(m: Motion) { this.seat = null; this.M.reset(); this.M.play(m, { fade: 0, out: 0.12 }); return m.length; }
+  /** A move that carries him somewhere, from the ground or from what he sits on: `land` when it is over. */
+  leap(m: Motion) { this.sit(0, m); return m.length; }
+  /** It has carried him `ahead` and `up`: from now on he stands there. */
+  land(ahead: number, up = 0) { const b = this.shown; b.hips[0] -= ahead / this.size; b.hips[1] -= up / this.size; b.solve(); this.seat = null; this.M.adopt(b); this.S += ahead; this.y += up; this.hx = NaN; }
 
   update(dt: number) {
     if (dt <= 0) return;
@@ -58,13 +61,13 @@ export class Man {
       g.floor = F ? (_x, q) => F(-q * z) / z : null;
       M.update(dt); this.shown.copy(M.body);
       const free = this.M.playing ? 0 : min(1, abs(this.v) / 0.9) * this.proud; this.k += (free - this.k) * (1 - exp(-7 * dt)); arms(this.shown, this.k, 1.9, 1.35);
-    } else { const m = this.sitting!; this.sat += dt; const b = this.shown; b.rest(); m.sample(m.loop ? this.sat % m.length : min(this.sat, m.length), b); b.solve(); }
+    } else { const m = this.sitting!; this.sat += dt; const b = this.shown; b.rest(); m.sample(m.loop ? this.sat % m.length : min(this.sat, m.length), b); b.solve(); if (this.sat < 0.36) { const k = this.sat / 0.36; between(this.was, b, this.mixed, k * k * (3 - 2 * k)); b.copy(this.mixed).solve(); } }
     this.nod(dt); this.point();
   }
   /** The head hangs on a spring: it follows what is under it. */
   private nod(dt: number) {
     const p = this.shown.p, z = this.size, i = B.head * 3, x = this.S + (p[i] * Math.cos(this.turn) + p[i + 2] * Math.sin(this.turn)) * z, y = this.y + (this.seat ?? 0) + p[i + 1] * z, h = this.head;
-    if (this.old || abs(x - this.hx) > 1) { this.old = false; h.fill(0); this.hx = x; this.hy = y; this.vx = this.vy = 0; }
+    if (this.old || !(abs(x - this.hx) < 1)) { this.old = false; h.fill(0); this.hx = x; this.hy = y; this.vx = this.vy = 0; }
     const vx = (x - this.hx) / dt, vy = (y - this.hy) / dt; this.hx = x; this.hy = y;
     // What the neck does, the head does the other way round for a moment.
     h[2] -= (vx - this.vx) * 0.32; h[3] -= (vy - this.vy) * 0.62; this.vx = vx; this.vy = vy;
