@@ -58,3 +58,20 @@ export function row(Match, who, seed, { foe = 0.05, step = 0.09, most = 30, dt =
   }
   return { n, why, cross, time: time / (n + 1) };
 }
+
+/** The same person at the real keys of the game: `V` is the module (landmarks/volley.ts), `input` what the player's fingers do. Call `step` before every frame. */
+export class Hand {
+  constructor(V, input, who, rnd) {
+    const pad = (this.pad = { x: 0, z: 0 }), key = (this.key = 'Space');
+    this.V = V; this.input = input;
+    // What the bot asks and does goes through the keys, so that the game hears of it the way it does from anybody.
+    this.see = new Proxy({}, { get: (_, k) => { const m = V.match; if (k === 'pad') return pad; if (k === 'press') return () => input.set(key, true); if (k === 'let') return () => input.set(key, false); if (k === 'drop') return () => input.set(key, false); if (k === 'hold') return input.held(key); const v = m[k]; return typeof v === 'function' ? v.bind(m) : v; } });
+    this.bot = new Bot(this.see, who, rnd);
+  }
+  step() {
+    const { V, input, pad } = this;
+    if (!V.on || (V.mode !== 'game' && V.mode !== 'lesson')) { input.stick = [0, 0]; return; }
+    this.bot.step();
+    input.stick = V.cam.side ? [pad.x, -pad.z] : [pad.z, pad.x];
+  }
+}

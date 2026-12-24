@@ -419,6 +419,17 @@ export class Match {
     if (!this.blocked(arc, m, side)) this.fly(arc, side, 0, m, soft ? 0.05 : clamp((v - 8) / 11) * (b.y > 2.3 ? 1 : 0.6));
   }
 
+  /** Where the ball of the player would land if he let go now, for the sign in the sand. Null while there is nothing to aim. */
+  aimed(o: P3): P3 | null {
+    const { x, z } = this.pad, p = this.plan, L = this.half, len = hypot(x, z);
+    o.y = 0;
+    if (this.phase === 'toss' && this.serving.human && this.off === null) { o.x = clamp(5.9 + 1.5 * x, 1.8, L - 0.3); o.z = 2.9 * z; return o; }
+    if (!p?.man.human || !this.hold || this.off !== null) return null;
+    if (p.kind === 'hit') { o.x = this.lesson ? L - 2 + 0.8 * x : len < 0.25 ? 5.6 : x < -0.4 ? 3 : x > 0.4 ? L - 0.9 : L - 1.5; o.z = this.lesson ? clamp(p.ball.z * 0.5 + 2.6 * z, -3.6, 3.6) : abs(z) < 0.3 ? p.ball.z * 0.4 : sign(z) * 3.25; return o; }
+    if (p.kind === 'free') { o.x = clamp(5.6 + 1.5 * x, 2.5, L); o.z = clamp(2.7 * z, -3.8, 3.8); return o; }
+    return null;
+  }
+
   /** Somebody at the net with the hands up. */
   private blocked(arc: Arc, by: Man, side: 0 | 1): boolean {
     const t = arc.over, at = arc.at(t);
