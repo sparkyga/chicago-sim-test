@@ -70,6 +70,17 @@ export function buildFacades(p: Pack): FacadeGeo {
   };
   /** Kind of ground at a point in metres from the middle of the chunk. */
   const under = (x: number, z: number) => cls?.[Math.min(511, Math.max(0, Math.floor((z + 128) * 2))) * 512 + Math.min(511, Math.max(0, Math.floor((x + 128) * 2)))] ?? 0;
+  /** Is a point in metres from the middle of the chunk outside every building, and in this chunk? */
+  const free = (x: number, z: number) => {
+    if (Math.abs(x) > 127 || Math.abs(z) > 127) return false;
+    const X = x * 100, Z = z * 100;
+    for (let b = 0; b < nb; b++) {
+      let c = false;
+      for (let s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1], i = s, j = e - 1; i < e; j = i++) { const az = vxy[i * 2 + 1], bz = vxy[j * 2 + 1]; if (az > Z !== bz > Z && X < ((vxy[j * 2] - vxy[i * 2]) * (Z - az)) / (bz - az) + vxy[i * 2]) c = !c; }
+      if (c) return false;
+    }
+    return true;
+  };
   /** The stretches of an upper part's wall, from 0 to 1, that stand in the same plane as the wall of the part under it. The parapet of
    *  that one already covers its foot there, and two walls in one plane would flicker. */
   const covered = (b: number, q: number, ax: number, az: number, bx: number, bz: number): number[] => {
@@ -132,6 +143,19 @@ export function buildFacades(p: Pack): FacadeGeo {
         for (let k = 0; k < 8; k++) { const m = corner(k, R + 0.32, top1), n = corner(k + 1, R + 0.32, top1); piece(m, n, peak, peak, sl, STUFF.SLATE, 0, 1.4, 3); if (k < 5) { piece(corner(k, R + 0.3, top1 - 0.26), corner(k + 1, R + 0.3, top1 - 0.26), n, m, metal); piece(corner(k + 1, R + 0.3, top1 - 0.26), corner(k, R + 0.3, top1 - 0.26), corner(k, R - 0.02, top1 - 0.5), corner(k + 1, R - 0.02, top1 - 0.5), metal.map((v) => v * 0.8)); } }
         piece([peak[0] - 0.04, peak[1] - 0.1, peak[2]], [peak[0] + 0.04, peak[1] - 0.1, peak[2]], [peak[0], peak[1] + 0.8, peak[2]], [peak[0], peak[1] + 0.8, peak[2]], metal); piece([peak[0] + 0.04, peak[1] - 0.1, peak[2]], [peak[0] - 0.04, peak[1] - 0.1, peak[2]], [peak[0], peak[1] + 0.8, peak[2]], [peak[0], peak[1] + 0.8, peak[2]], metal);
       };
+      // The side of a house beside a parking lot or a street, seen from the front: now and then it has no windows, because it was built against
+      // a neighbor. On walls of shops and factories somebody may have painted a picture (1 to 250). 255: with the outline of the house that stood there.
+      let art = -1, pic = 0;
+      const trade = shop || st === STYLE.STORE || st === STYLE.INDUSTRIAL || st === STYLE.BIGBOX, lot = dice(sd, 96);
+      if (q === bp0[b] && !roof && !(bflag[b] & 16) && hi - g > 4 && (st === STYLE.BRICK || st === STYLE.GREYSTONE || st >= STYLE.STORE && st <= STYLE.BIGBOX) && lot < (trade ? 0.62 : 0.3)) {
+        pic = trade && lot < 0.3 ? 1 + ((sd >>> 4) % 250) : K.mark & MARK.AD || dice(sd, 97) < 0.35 ? 254 : 255;
+        let most = 8;
+        for (let s = rv0[pr0[q]], e = rv0[pr0[q] + 1], i = s; i < e; i++) {
+          const j = i + 1 < e ? i + 1 : s, ax = vxy[i * 2] * 0.01, az = vxy[i * 2 + 1] * 0.01, dx = vxy[j * 2] * 0.01 - ax, dz = vxy[j * 2 + 1] * 0.01 - az, L = Math.hypot(dx, dz);
+          if (L < most || L > 60 || (vf[i] & 3) === 2 || vf[i] & PLAIN || (vf[i > s ? i - 1 : e - 1] & 3) !== 2 && (vf[j] & 3) !== 2) continue; // it begins at a corner of the front, so that one sees it from the street
+          if ([0.12, 0.5, 0.88].every((t) => [1.5, 5].every((d) => { const x = ax + dx * t - (dz / L) * d, z = az + dz * t + (dx / L) * d, k = under(x, z); return (k === 1 || k >= 3 && k <= 7 || k === 25) && free(x, z); })) && free(ax + dx / 2 - (dz / L) * 10, az + dz / 2 + (dx / L) * 10)) { most = L; art = i; }
+        }
+      }
       for (let r = pr0[q]; r < pr0[q + 1]; r++) {
         if (r > pr0[q]) holes.push(flat.length / 2);
         const s = rv0[r], e = rv0[r + 1];
@@ -260,7 +284,7 @@ export function buildFacades(p: Pack): FacadeGeo {
           else if (F.doors.length > 1 && !hid.length) run(0, L, y0, hw, true);
           else {
             const ts = [0, ...hid.filter((t) => t > 0.001 && t < 0.999), 1];
-            for (let k = 0; k + 1 < ts.length; k++) wall(ax + dx * ts[k], az + dz * ts[k], ax + dx * ts[k + 1], az + dz * ts[k + 1], L * ts[k], L * ts[k + 1], L, foot((ts[k] + ts[k + 1]) / 2), hw, hw, H, f, c, kind === 2 && shop ? sign : door);
+            for (let k = 0; k + 1 < ts.length; k++) wall(ax + dx * ts[k], az + dz * ts[k], ax + dx * ts[k + 1], az + dz * ts[k + 1], L * ts[k], L * ts[k + 1], L, foot((ts[k] + ts[k + 1]) / 2), hw, hw, H, i === art ? f & ~3 : f, c, i === art ? pic : kind === 2 && shop ? sign : door);
           }
           // The parapet as one sees it from the roof and from the air. It stands a hand inside the edge: a neighbor's wall may stand on the edge itself.
           if (para && hi - lo > 0.3) { const mx = (dz / L) * 0.21, mz = (-dx / L) * 0.21; wall(bx + mx, bz + mz, ax + mx, az + mz, 0, L, L, hi, hw, hw, 1, TRIM, back, 0, STUFF.PLAIN); if (kind && L > 3) piece([ax, hw, az], [bx, hw, bz], [bx + mx, hw, bz + mz], [ax + mx, hw, az + mz], K.mark & MARK.OLD && kind !== 2 ? [138, 84, 64] : trim); }
