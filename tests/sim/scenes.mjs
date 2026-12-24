@@ -60,6 +60,10 @@ const eyes = (press, pitch, before) => async (s) => {
   keys(s, press); s.run(1); return { length: 1.1 };
 };
 export const SCENES = {
+  /** Carrying the lawn chair, seen from inside. */
+  async eyescarry(s) { await take(s, 'Pick up the lawn chair', BLOWN.x, BLOWN.z); s.store.data.camera.foot = 'first'; s.player.pitch = -0.35; keys(s, ['KeyW']); s.run(0.5); return { length: 1 }; },
+  async eyeswieners(s) { await SCENES.wieners(s); s.store.data.camera.foot = 'first'; s.player.pitch = -0.2; s.run(0.8); return { length: 1.5 }; },
+  async putter(s) { await take(s, 'Take a putter', 1246.2, -1537.2, { r: 2 }); keys(s, ['KeyS']); s.run(0.8); return { length: 1 }; },
   eyestand: eyes([], -0.95), eyeswalk: eyes(['KeyW'], -0.75), eyesrun: eyes(['KeyW', 'ShiftLeft'], -0.5), eyesdown: eyes(['KeyW'], -1.5), eyesaside: eyes(['KeyD'], -1.1), eyeslevel: eyes(['KeyW', 'ShiftLeft'], -0.05),
   eyesfly: eyes(['KeyW'], -0.9, async (s) => { s.garage.summon('jetpack'); s.run(0.4); keys(s, ['Space']); s.run(1.2); keys(s, ['Space'], false); }),
   ...Object.fromEntries(['bike', 'scooter', 'moped', 'jetski', 'boat', 'swan', 'hotdog', 'hover', 'goat'].map((id) => [`eyes${id}`, async (s) => { const wet = ['jetski', 'boat', 'swan'].includes(id); await fresh(s, ...(wet ? [...LAKE, 0.4] : OPEN)); s.store.data.camera.ride = 'first'; s.garage.summon(id); s.run(0.6); s.player.pitch = -0.45; keys(s, ['KeyW']); s.run(1); return { length: 1, with: () => [s.garage.current.model.root] }; }])),

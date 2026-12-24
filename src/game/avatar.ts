@@ -28,8 +28,8 @@ export interface Extra {
   /** Metres down to the ground, for somebody who flies. */
   high?: number;
 }
-/** What the hands do while the player walks around with something: places in the frame of the figure, and how they hold it. */
-export type Load = Pose['hands'] | (Pick<Pose, 'hands'> & Partial<Pose>);
+/** What the hands do while the player walks around with something: places in the frame of the figure, and how they hold it. A hand without a place swings as ever. */
+export type Load = Pose['hands'] | (Omit<Partial<Pose>, 'hands'> & { hands: [V3 | null, V3 | null] });
 
 /** Drawn into the shadow map but not on screen, for first person. */
 const GHOST = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
@@ -158,7 +158,8 @@ export class Avatar {
   private walk(dt: number, air: boolean, extra: Extra, landed: boolean) {
     const m = this.mover, g = m.go, l = this.carrying;
     g.x = this.X; g.y = this.Y; g.z = this.Z; g.yaw = this.yaw; g.vx = this.vx; g.vz = this.vz; g.vy = extra.vy ?? 0; g.style = extra.style ?? 'plain'; g.floor = this.base ? null : this.terrain;
-    g.hands[1] = l ? 1 : 0; g.hands[0] = l ? 1 : this.held ? 0.55 : 0;
+    const at = l && !Array.isArray(l) ? l.hands : l;
+    g.hands[1] = at?.[1] ? 1 : 0; g.hands[0] = at?.[0] ? 1 : this.held ? 0.55 : 0;
     if (extra.look === undefined && extra.face === undefined) g.look = null; else { g.look = this.sight; this.sight.pitch = -(extra.look ?? 0); this.sight.yaw = extra.face ?? 0; }
     if (landed) { g.ground = false; g.vy = min(-1.5, this.vyWas); m.update(1e-4); g.vy = 0; } // down from the air with the jetpack: knees give in
     this.vyWas = g.vy; g.ground = !air;
@@ -185,8 +186,10 @@ export class Avatar {
     if (!l || gait === 'swim' || gait === 'fly') return;
     const p = this.now, k = this.laden * this.laden * (3 - 2 * this.laden), at = q ? q.hands : l as Pose['hands'];
     for (const i of [0, 1] as const) {
+      const a = at[i];
+      if (!a) continue;
       p.bar![i] = q?.bar?.[i] ?? null; p.palm![i] = q?.palm?.[i] ?? (q?.bar?.[i] ? null : IN[i]); p.tips![i] = q?.tips?.[i] ?? (q?.bar?.[i] ? null : AHEAD); p.bend![i] = q?.bend?.[i] ?? null;
-      const h = this.now.hands[i]; h[0] = at[i][0]; h[1] = at[i][1]; h[2] = at[i][2];
+      const h = this.now.hands[i]; h[0] = a[0]; h[1] = a[1]; h[2] = a[2];
       p.grip = q?.grip ?? this.half; grab(REACH, p, i); REACH.k = k; reach(this.body, i, REACH);
     }
     this.last.copy(this.body);

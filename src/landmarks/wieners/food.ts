@@ -77,6 +77,8 @@ function serve(d: Dish) {
   return { m, ends };
 }
 
+/** The thumb of the hand that holds a cup, or carries something on its palm. */
+const UPRIGHT: [number, number, number] = [0.05, 1, -0.1], OPEN: [number, number, number] = [0.25, 0.12, 1];
 const BITE = [1.1, 2.9, 4.7];
 /** Seconds until everything has been eaten. */
 export const EATEN = 6.2;
@@ -89,22 +91,22 @@ export class Carry {
   private left = 3;
   private hand: ReturnType<typeof serve> | null = null;
   private free: ReturnType<typeof serve> | null = null;
-  private walk = 0;
 
-  constructor(private g: Game, private home: [number, number], private reach: number) { g.each.push((dt) => this.update(dt)); }
+  constructor(private g: Game, private home: [number, number], private reach: number) { g.each.push(() => this.update()); }
 
   give(d: Dish) {
     this.clear();
     this.dish = d;
     this.hand = serve(d); this.free = serve(d);
-    this.hand.m.position.set(0.03, d === 'lemonade' ? -0.03 : -0.075, 0);
-    if (d === 'lemonade') this.hand.m.position.y = -0.06;
+    // A cup stands in the fist, everything else lies on the open hand.
+    if (d === 'lemonade') { this.hand.m.position.set(0.01, -0.064, -0.034); this.hand.m.rotation.set(0, 0, -Math.PI / 2); } else { this.hand.m.position.set(0.01, -0.07, -0.05); this.hand.m.rotation.set(-Math.PI / 2, 0, 0); }
     this.g.avatar.hold(this.hand.m);
     this.g.stage.scene.add(this.free.m);
     this.set(3);
   }
 
   clear() {
+    if (this.g.avatar.carrying === this.load) this.g.avatar.carrying = null;
     if (this.hand) { this.g.avatar.hold(null); this.hand.m.geometry.dispose(); }
     if (this.free) { this.free.m.removeFromParent(); this.free.m.geometry.dispose(); }
     this.hand = this.free = null;
@@ -135,18 +137,21 @@ export class Carry {
     return t > EATEN;
   }
 
+  private readonly load = { hands: [[0.33, 1.1, 0.2], null] as [[number, number, number] | null, null], bar: [OPEN, null] as Pose['bar'], grip: [0.5, 0.27] as [number, number] };
   private at = new THREE.Vector3(); private eye = new THREE.Vector3(); private turn = new THREE.Euler(0, 0, 0, 'YXZ'); private q = new THREE.Quaternion(); private view = new THREE.Quaternion();
-  private update(dt: number) {
+  private update() {
     if (!this.dish || !this.free) return;
     const { g } = this, P = g.player, G = g.garage, m = this.free.m;
     if (Math.hypot(P.x - this.home[0], P.z - this.home[1]) > this.reach) { const n = NAMES[this.dish]; this.clear(); g.hud.say(n === 'lemonade' ? 'You finished the lemonade on the way' : n === 'cheese fries' ? 'You ate the fries on the way' : 'You ate the hot dog on the way'); return; }
     const eating = this.eating !== null, first = g.first && g.studio === null, busy = (G.riding && !G.walking) || P.swimming || (!!g.act && !eating) || !!g.emote;
-    this.hand!.m.visible = !busy && !eating;
-    m.visible = eating || (first && !busy && g.settled);
+    // Carried before the chest, through one's own eyes a little higher and farther out.
+    const A = g.avatar, carried = !busy && !eating, cup = this.dish === 'lemonade';
+    this.hand!.m.visible = carried;
+    if (carried) { const l = this.load, h = l.hands[0]!; h[0] = first ? 0.53 : 0.33; h[1] = first ? 1.37 : 1.1; h[2] = first ? 0.25 : 0.2; l.bar![0] = cup ? UPRIGHT : OPEN; l.grip![0] = cup ? 0.85 : 0.45; A.carrying = l; } else if (A.carrying === this.load) A.carrying = null;
+    m.visible = eating;
     if (!m.visible) return;
-    const v = Math.hypot(P.vx, P.vz), up = eating ? this.lift(this.eating!) : 0;
-    this.walk += dt * (1.5 + v * 1.5);
-    if (eating && !first) {
+    const up = this.lift(this.eating!);
+    if (!first) {
       // Between the avatar's hands, pointing at the mouth.
       const R = g.avatar.root, near = (3 - this.left) * 0.026;
       this.at.set(0.36 - 0.14 * up - near, 0.45 + 0.46 + 0.2 * up + 0.03, 0).applyEuler(R.rotation).add(R.position);
@@ -156,10 +161,9 @@ export class Carry {
     }
     // In front of the camera, which will stand at the player's eyes this frame.
     this.turn.set(P.pitch, P.yaw, 0, 'YXZ'); this.view.setFromEuler(this.turn);
-    const s = Math.min(1, v / 3.6), bx = Math.sin(this.walk * 1.1) * 0.006 * s, by = Math.abs(Math.cos(this.walk * 1.1)) * 0.008 * s, drink = this.dish === 'lemonade';
-    if (eating) this.at.set(0.06 - 0.06 * up, -0.2 + 0.1 * up, -0.4 + 0.12 * up); else this.at.set(0.23 + bx, -0.21 - by, -0.44);
+    this.at.set(0.06 - 0.06 * up, -0.2 + 0.1 * up, -0.4 + 0.12 * up);
     m.position.copy(this.at.applyQuaternion(this.view)).add(this.eye.set(P.x, P.eyeY, P.z));
-    this.turn.set(drink ? 0.1 : 0.35, eating ? 1.57 - 0.5 * (1 - up) : 2.35, 0, 'YXZ'); // near end toward the mouth
+    this.turn.set(cup ? 0.1 : 0.35, 1.57 - 0.5 * (1 - up), 0, 'YXZ'); // near end toward the mouth
     m.quaternion.copy(this.view).multiply(this.q.setFromEuler(this.turn));
   }
 }
